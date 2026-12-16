@@ -1,0 +1,26 @@
+{
+  "task": "PROG-2-12366",
+  "requests": [
+    {
+      "key": "ui.academy.frozen_modal.title",
+      "zhTW": "還在學府修業中",
+      "screen": "academy",
+      "maxWidth": 10,
+      "note": "修業中按「推進一季」或快進時跳出的置中確認視窗標題；語氣平穩，說明玩家目前被學府留住。"
+    },
+    {
+      "key": "ui.academy.frozen_modal.body",
+      "zhTW": "學府修業中，外界時間靜止，念完這段時間才會往前走。",
+      "screen": "academy",
+      "maxWidth": 30,
+      "note": "視窗說明一句：外界時間因修業而暫停，修業結束後才會繼續推進。"
+    },
+    {
+      "key": "ui.academy.frozen_modal.resume",
+      "zhTW": "回學府繼續",
+      "screen": "academy",
+      "maxWidth": 8,
+      "note": "亮色鈕，點了會打開學府修業畫面。"
+    }
+  ]
+}

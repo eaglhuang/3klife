@@ -6,7 +6,7 @@
 import { TestSuite, assert } from './TestRunner';
 import {
     createStreetEncounterState, declineEncounter, dismissMinor, pickVariantLines, rollMajor, rollMinor,
-    validateStreetEncounters, type StreetEncounterData, type RollContext,
+    appearModeOf, validateStreetEncounters, type StreetEncounterData, type RollContext,
 } from '../assets/scripts/core/life/StreetEncounterRoller';
 import { createLifeRngFor } from '../assets/scripts/core/life/LifeClock';
 import * as fs from 'fs';
@@ -16,7 +16,7 @@ const RAW = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'res
 const DATA = RAW as StreetEncounterData;
 const always = () => 0;          // 一定過機率、挑第一個
 const never = () => 0.99;        // 一定不過機率
-const ctx = (over: Partial<RollContext> = {}): RollContext => ({ sceneId: 'street_main', timeOfDay: 'dusk', season: 0, firstStreetVisit: false, ...over });
+const ctx = (over: Partial<RollContext> = {}): RollContext => ({ sceneId: 'mkt_street', timeOfDay: 'dusk', season: 0, firstStreetVisit: false, ...over });
 
 export function createStreetEncounterRollerSuite(): TestSuite {
     const suite = new TestSuite('StreetEncounterRoller (PROG-2-12369)');
@@ -74,17 +74,17 @@ export function createStreetEncounterRollerSuite(): TestSuite {
     suite.test('條件不合（地點、時段）不出現', () => {
         const st = createStreetEncounterState(0);
         assert.isTrue(rollMinor(DATA, st, ctx({ sceneId: 'nowhere' }), always) === null);
-        const only = rollMinor(DATA, createStreetEncounterState(0), ctx({ timeOfDay: 'night', sceneId: 'edu_daoist' }), always);
+        const only = rollMinor(DATA, createStreetEncounterState(0), ctx({ timeOfDay: 'night', sceneId: 'gov_stargazing' }), always);
         assert.equals('mystery_elder', only?.id);
     });
 
     suite.test('婉拒不罰：只是 2 季內不重提，之後又能遇到', () => {
         const st = createStreetEncounterState(0);
-        const a = rollMinor(DATA, st, ctx({ timeOfDay: 'night', sceneId: 'edu_daoist' }), always)!;
+        const a = rollMinor(DATA, st, ctx({ timeOfDay: 'night', sceneId: 'gov_stargazing' }), always)!;
         declineEncounter(DATA, st, a.id, 0);
         assert.isTrue(st.minorActive.length === 0);
-        assert.isTrue(rollMinor(DATA, st, ctx({ timeOfDay: 'night', sceneId: 'edu_daoist', season: 1 }), always) === null);
-        assert.equals(a.id, rollMinor(DATA, st, ctx({ timeOfDay: 'night', sceneId: 'edu_daoist', season: 2 }), always)?.id);
+        assert.isTrue(rollMinor(DATA, st, ctx({ timeOfDay: 'night', sceneId: 'gov_stargazing', season: 1 }), always) === null);
+        assert.equals(a.id, rollMinor(DATA, st, ctx({ timeOfDay: 'night', sceneId: 'gov_stargazing', season: 2 }), always)?.id);
     });
 
     suite.test('大奇遇每季 1 件；首年四季各出一則不重複', () => {
@@ -125,6 +125,22 @@ export function createStreetEncounterRollerSuite(): TestSuite {
         assert.greaterOrEqual(1, pickVariantLines(cart, null).length);
         assert.greaterOrEqual(1, pickVariantLines(cart, 'Brave').length);
         assert.equals(0, pickVariantLines(cart, 'Nope').length);
+    });
+
+    suite.test('每個地點 id 都必須存在於場景資料（三座城的 spots 聯集）', () => {
+        const ids = new Set<string>();
+        for (const city of ['luoyang', 'xuchang', 'jianye']) {
+            const map = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'resources', 'data', `life-city-map.${city}.json`), 'utf8'));
+            for (const sp of map.spots as { id: string }[]) ids.add(sp.id);
+        }
+        const used = new Set<string>([...(DATA.walkableScenes ?? []), ...DATA.encounters.flatMap((e) => [...e.where.scenes])]);
+        const missing = [...used].filter((id) => !ids.has(id));
+        assert.equals('', missing.join(','), `不存在的場景 id：${missing.join(',')}`);
+    });
+
+    suite.test('走動場景走近才出現、店內一進門就出現', () => {
+        assert.equals('near', appearModeOf(DATA, 'mkt_street'));
+        assert.equals('enter', appearModeOf(DATA, 'mkt_clinic'));
     });
 
     return suite;
