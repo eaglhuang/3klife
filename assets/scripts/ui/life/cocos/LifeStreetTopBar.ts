@@ -58,8 +58,9 @@ export class LifeStreetTopBar {
         placeBox(this.backBtn, bx, by, btnW, btnH);
         this.fit(this.back, 0, 0, btnW, btnH, bh * 0.32);
         const tx = bx + btnW + w * 0.015;
-        this.fit(this.title, tx, top - bh * 0.62, w * 0.4, bh * 0.56, bh * 0.42);
-        this.fit(this.subtitle, tx, top - bh * 0.93, w * 0.4, bh * 0.3, bh * 0.25);
+        const textW = w * (h > w ? 0.62 : 0.4);
+        this.fit(this.title, tx, top - bh * 0.62, textW, bh * 0.56, bh * 0.42);
+        this.fit(this.subtitle, tx, top - bh * 0.93, textW, bh * 0.3, Math.max(bh * 0.25, Math.min(w, h) * 0.031));
         this.fit(this.money, w / 2 - w * 0.015 - w * 0.4, top - bh, w * 0.4, bh, bh * 0.33);
     }
 

@@ -264,6 +264,9 @@ export class LifeStreetEntryButton extends Component {
                         intel: () => s.session.intel,
                         friendship: (id) => friendship.get(roster.realIdOf[id] ?? id),
                         hasBond: (id) => s.session.spouseIds().indexOf(roster.realIdOf[id] ?? id) >= 0,
+                        isVassal: (id) => owned.some((g) => g.id === id),
+                        inquired: (id) => s.session.findInquiredIds().indexOf(roster.realIdOf[id] ?? id) >= 0,
+                        inquire: (id) => { void s.session.recordFindInquiry(roster.realIdOf[id] ?? id); },
                         office: (id) => {
                             const post = s.session.governanceAssignments.find((a) => a.generalUid === (roster.realIdOf[id] ?? id));
                             return post ? TASK_LABEL[post.task as keyof typeof TASK_LABEL] ?? '' : '';
