@@ -57,6 +57,7 @@ export function realBundle(): MissionDataBundle {
     for (const e of index.defs) defsByPath[e.path] = readData(e.path);
     const raw: MissionRawData = {
         balance: readData('mission-balance.json'), themes: readData('mission-themes.json'), boards: readData('mission-boards.json'), index, defsByPath,
+        cards: readData('mission-cards.json'),
     };
     const r = buildMissionDataBundle(raw);
     if (!r.ok) throw new Error(`任務資料包載入失敗：${JSON.stringify(r.issues)}`);
