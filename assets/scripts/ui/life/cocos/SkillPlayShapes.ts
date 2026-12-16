@@ -644,6 +644,15 @@ const DRAW_BASE: Partial<Record<VectorShapeId, (g: G, w: number, h: number, s: S
         fillRect(g, col(90, 180, 110), w * 0.38, 0, w * 0.24, h);
         fillRect(g, col(255, 235, 180), w * s.value - 4, -4, 8, h + 8, 3);
     },
+    pulp_patch: (g, w, h, s) => {
+        const r = 0.2 + 0.4 * s.value;
+        fillEllipse(g, col(236, 230, 205, 90 + Math.round(160 * s.value)), w / 2, h / 2, w * r * 1.2, h * r * 1.2);
+    },
+    even_meter: (g, w, h, s) => {
+        fillRect(g, col(60, 55, 50), 0, 0, w, h, 6);
+        fillRect(g, s.tint === 'good' ? col(120, 200, 110) : col(210, 180, 90), 0, 0, w * s.value, h, 6);
+        line(g, col(255, 235, 180), 3, w * 0.85, -4, w * 0.85, h + 4);
+    },
     noodle: (g, w, h) => {
         for (let i = 0; i < 4; i++) {
             const y = h * (0.2 + i * 0.2);

@@ -1,0 +1,26 @@
+{
+  "task": "PROG-2-12394-paper",
+  "requests": [
+    {
+      "key": "life.play.paper3.hint",
+      "zhTW": "按住往薄的那邊拖，把漿晃勻；過了標線就按「起簾」。",
+      "screen": "life_skill_practice",
+      "maxWidth": 40,
+      "note": "paper 玩法"
+    },
+    {
+      "key": "life.play.paper3.status",
+      "zhTW": "均勻度 {0}%　標線 {1}%",
+      "screen": "life_skill_practice",
+      "maxWidth": 20,
+      "note": "paper 玩法"
+    },
+    {
+      "key": "life.play.paper3.lift",
+      "zhTW": "起簾",
+      "screen": "life_skill_practice",
+      "maxWidth": 4,
+      "note": "paper 玩法"
+    }
+  ]
+}
