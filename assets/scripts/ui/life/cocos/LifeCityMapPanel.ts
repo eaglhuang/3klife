@@ -26,7 +26,7 @@ const C_TEXT = new Color(255, 255, 255, 255);
 const C_GOLD = new Color(255, 214, 120, 255);
 const C_PLATE = new Color(84, 50, 28, 240);
 const C_HERE = new Color(32, 92, 82, 255);
-const C_PARCHMENT = new Color(196, 170, 124, 255);
+const C_PARCHMENT = new Color(232, 200, 140, 255);
 const C_CLEAR = new Color(0, 0, 0, 0);
 
 interface Area { l: number; r: number; t: number; b: number }
@@ -55,7 +55,7 @@ export class LifeCityMapPanel extends Component {
     private h = 720;
     private skillNames: Record<string, string> = {};
     private artPath = '';
-    private artSprite: Sprite | null = null;
+    private artSprites: Sprite[] = [];
     private tipLabel: Label | null = null;
     private artToken = 0;
 
@@ -74,8 +74,8 @@ export class LifeCityMapPanel extends Component {
      */
     private releaseArt(): void {
         this.artToken++;
-        if (this.artSprite && this.artSprite.isValid) this.artSprite.spriteFrame = null;
-        this.artSprite = null;
+        for (const sp of this.artSprites) if (sp.isValid) sp.spriteFrame = null;
+        this.artSprites = [];
         this.artPath = '';
     }
 
@@ -182,6 +182,7 @@ export class LifeCityMapPanel extends Component {
         const barH = h * (portrait ? 0.09 : 0.13);
         const paper = makeBox(this.content, 'Paper', C_PARCHMENT);
         this.put(paper, w / 2, h / 2, w, h);
+        this.loadArt(paper, 'life/scenes/city_map_paper/spriteFrame');
         const cfg = portrait ? areasJson.portrait : areasJson.landscape;
         const size = fitMap(cfg.imageWidth, cfg.imageHeight, w, h - barH);
         const x0 = (w - size.w) / 2;
@@ -195,6 +196,8 @@ export class LifeCityMapPanel extends Component {
             const count = spotsInZone(this.city, z.id).length;
             const cx = x0 + (z.x + z.w / 2) * size.w;
             const zy = y0 + z.y * size.h;
+            // 靠邊的區，名牌往內收，不超出地圖
+            const inMap = (half: number): number => Math.min(x0 + size.w - half - 8, Math.max(x0 + half + 8, cx));
             const zh = z.h * size.h;
             const open = (): void => {
                 this.zoneId = z.id;
@@ -203,9 +206,9 @@ export class LifeCityMapPanel extends Component {
             };
             this.button(`Zone_${z.id}`, C_CLEAR, '', cx, zy + zh / 2, z.w * size.w, zh, open);
             const text = `${this.zoneName(z.id)} ${this.tr('life.citymap.count', '{0} 處').replace('{0}', String(count))}`;
-            this.button(`Plate_${z.id}`, C_PLATE, text, cx, zy + plateH * 0.7, plateH * 5, plateH, open);
+            this.button(`Plate_${z.id}`, C_PLATE, text, inMap(plateH * 2.5), zy + plateH * 0.7, plateH * 5, plateH, open);
             if (z.id === 'mkt') {
-                this.button('Here', C_HERE, this.tr('life.citymap.here', '你在這裡'), cx, zy + zh - plateH * 0.5, plateH * 3.6, plateH, open);
+                this.button('Here', C_HERE, this.tr('life.citymap.here', '你在這裡'), inMap(plateH * 1.8), zy + zh - plateH * 0.5, plateH * 3.6, plateH, open);
             }
         }
 
@@ -279,14 +282,14 @@ export class LifeCityMapPanel extends Component {
     /** 場景圖存在就貼上，缺圖保留色塊占位；換頁時由 releaseArt 釋放。 */
     private loadArt(box: Node, path: string | null): void {
         if (!path) return;
-        const token = ++this.artToken;
+        const token = this.artToken; // 換頁才作廢；同一頁可以同時載多張
         resources.load(path, SpriteFrame, (err, frame) => {
             if (err || !frame) return;
             if (!this.isValid || !box.isValid || token !== this.artToken) return;
             this.artPath = path;
             const sp = box.getComponent(Sprite);
             if (!sp) return;
-            this.artSprite = sp;
+            this.artSprites.push(sp);
             sp.spriteFrame = frame;
             sp.color = new Color(255, 255, 255, 255);
         });
