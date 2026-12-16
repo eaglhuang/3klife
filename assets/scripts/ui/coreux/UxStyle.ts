@@ -22,6 +22,9 @@ export const UX_BOX: Readonly<Record<UxBoxStyle, UxPaint>> = {
     stick: { fill: '#ecc985', edge: '#7a4c1c', line: 3, radius: 6 },
     stickHead: { fill: '#a62a1c', edge: '#6f1a10', line: 3, radius: 86 },
     tube: { fill: '#7a3d1e', edge: '#2b1108', line: 4, radius: 22 },
+    badge: { fill: '#ffd87a', line: 0, radius: 9 },
+    bar: { fill: '#120b07', edge: '#8d6a35', line: 3, radius: 20 },
+    barFill: { fill: '#e0a545', line: 0, radius: 16 },
     tubeBand: { fill: '#d9a548', line: 0, radius: 0 },
 };
 

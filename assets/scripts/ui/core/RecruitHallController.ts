@@ -90,6 +90,11 @@ export class RecruitHallController {
         return this._gallery.pageItems().map((item) => item.portraitKey);
     }
 
+    /** 本頁的武將（最多六位） */
+    public pageGenerals(): GeneralConfig[] { return this._gallery.pageItems().map((item) => item.general); }
+
+    public selectedGeneral(): GeneralConfig | null { return this._gallery.selected()?.general ?? null; }
+
     /** 選本頁第 index 框並招募（測試與舊呼叫端用） */
     public async recruitRow(index: number): Promise<boolean> {
         if (!this._gallery.pageItems()[index]) return false;
