@@ -15,7 +15,7 @@ export interface CaptiveEncounterShape {
 export function captiveCandidateIds(encounter: CaptiveEncounterShape | null | undefined, fallbackEnemyId: string | null): string[] {
     const listed = encounter?.captiveGeneralIds;
     if (Array.isArray(listed) && listed.length > 0) {
-        return [...new Set(listed.filter((id): id is string => typeof id === 'string' && id.length > 0))];
+        return Array.from(new Set(listed.filter((id): id is string => typeof id === 'string' && id.length > 0)));
     }
     const enemyId = encounter?.enemyGeneralId ?? fallbackEnemyId;
     return enemyId ? [enemyId] : [];
