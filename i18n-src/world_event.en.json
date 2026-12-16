@@ -1,0 +1,11 @@
+{
+  "world.event.barbarian_xiongnu_invasion.headline": "Xiongnu riders press the border; half the frontier grain is gone.",
+  "world.event.barbarian_xiongnu_tribute.headline": "Southern Xiongnu envoys bring furs and horses; the Chanyu wants friendship.",
+  "world.event.barbarian_xianbei_plunder.headline": "Small Xianbei bands raid a border village for grain and coin.",
+  "world.event.barbarian_qiang_peace_talks.headline": "A Qiang chief waves a white flag: no more fighting this winter.",
+  "world.event.barbarian_shanyue_uprising.headline": "Shanyue stockades defy us again; Fei Zhan and You Tu block mountain roads.",
+  "world.event.barbarian_nanman_seven_captures.headline": "Meng Huo is captured yet again. Let him go?",
+  "world.event.barbarian_nanman_seven_captures.choice.release": "Feed him a meal, then release him",
+  "world.event.barbarian_nanman_seven_captures.choice.hold": "Hold him until he sees reason",
+  "world.event.barbarian_nanman_seven_captures.choice.ignore": "Ignore him; let subordinates handle it"
+}

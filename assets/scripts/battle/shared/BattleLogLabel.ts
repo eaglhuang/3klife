@@ -111,6 +111,7 @@ const GLYPH_KEYS: Readonly<Record<string, string>> = {
   暴: 'battle.glyph.crit',
   義: 'battle.glyph.kin',
   召: 'battle.glyph.summoned',
+  反: 'battle.glyph.counter',
 };
 
 export function battleGlyphLabel(glyph: string, tr: BattleLabelTranslate = identityTranslate): string {

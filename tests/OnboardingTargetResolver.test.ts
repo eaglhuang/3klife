@@ -10,6 +10,7 @@ import {
 } from '../assets/scripts/ui/core/OnboardingTargetResolver';
 import { findUcufNode } from '../assets/scripts/ui/core/UcufNodeLookup';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 interface FakeNode extends TutorialTargetNode {
     name: string;
     _ucufId?: string;
@@ -98,13 +99,13 @@ export function createOnboardingTargetResolverSuite(): TestSuite {
     });
 
     suite.test('LobbyScene 經由解析器定位，大堂開啟後下一幀再定位一次', () => {
-        const src = readFileSync(join(__dirname, '..', 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const src = readLobbySceneSources();
         assert.contains(src, 'resolveTutorialTargets(actionId');
         assert.contains(src, 'this.scheduleOnce(() => { this._openingPanels?.refreshOnboarding(); }, 0);');
     });
 
     suite.test('開場結束時先開城市層再開大堂，大堂不被城市畫面蓋住（與 start() 同順序）', () => {
-        const src = readFileSync(join(__dirname, '..', 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const src = readLobbySceneSources();
         const branch = src.slice(src.indexOf('} else if (wasInProgress && !this._isOpeningInProgress()) {'));
         const end = branch.indexOf('} else {');
         const body = branch.slice(0, end);

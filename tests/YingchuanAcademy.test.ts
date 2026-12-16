@@ -19,6 +19,7 @@ import {
     YINGCHUAN_MENTOR_CATALOG,
     YINGCHUAN_NEGATIVE_RESTLESS,
     YINGCHUAN_TUNING,
+    yingchuanEpiphanyBoostRange,
     assignYingchuanMentors,
     YingchuanDebateResolver,
     yingchuanStaminaPowerPct,
@@ -176,7 +177,9 @@ export function createYingchuanAcademySuite(): TestSuite {
     });
 
     suite.test('結業：通過荀爽大考且達條件，發放三項專屬產出', () => {
+        // 季初機遇會佔戰法格，這支測試只驗結業發放，關掉機遇以免佔滿格子。
         let state = start();
+        state.opportunitySkill = { grantedSeasons: [1, 2, 3, 4] } as typeof state.opportunitySkill;
         for (let guard = 0; guard < 400; guard++) {
             if (state.pendingInterrupt === 'GRADUATION') break;
             state = resolveAcademyAction(state, manualAction(state), G);
@@ -257,8 +260,33 @@ export function createYingchuanAcademySuite(): TestSuite {
         assert.isTrue(g.mentors[0].epiphanyDone);
         assert.isTrue(g.inspirations.indexOf(guoJia.signatureTactic) >= 0);
         assert.contains(state.chronicles.map((c) => c.kind).join(','), 'YC_EPIPHANY');
+        const range = yingchuanEpiphanyBoostRange();
+        assert.equals(14, range.min);
+        assert.equals(21, range.max);
+        const boost = state.chronicles.filter((c) => c.kind === 'YC_EPIPHANY')[0].descArgs![3] as number;
+        assert.isTrue(boost >= range.min && boost <= range.max, '頓悟加成落在 JSON 設定區間');
         assert.equals(guoJia.signatureTactic, G.comingOfAgeOptions!(state, null as never)[0]);
         assert.equals(3, G.comingOfAgeOptions!(state, null as never).length);
+    });
+
+    suite.test('頓悟加力：同種子兩次重播加成相同，且與清談前後該系能力差相符（未被上限截斷時）', () => {
+        const guoJia = YINGCHUAN_MENTOR_CATALOG.find((m) => m.generalId === 'guo-jia')!;
+        const run = () => {
+            let state = assignYingchuanMentors(start(), [guoJia]);
+            while (state.currentTurn < 6) state = act(state, { actionType: 'REST' });
+            yingchuanStateOf(state).mentors[0].bond = 100;
+            yingchuanStateOf(state).handCards = [card(EssayCardCategory.EARTH, 1, 'a'), card(EssayCardCategory.EARTH, 1, 'b'), card(EssayCardCategory.EARTH, 1, 'c')];
+            const before = state.stats.int;
+            state = resolveAcademyAction(state, { actionType: 'GIMMICK_INTERACT', selectedOptionId: 'DEBATE:0,1,2' }, G);
+            const args = state.chronicles.filter((c) => c.kind === 'YC_EPIPHANY')[0].descArgs!;
+            return { boost: args[3] as number, stat: args[2] as string, before, after: state.stats.int };
+        };
+        const a = run();
+        const b = run();
+        assert.equals(a.boost, b.boost);
+        assert.equals('int', a.stat);
+        assert.isTrue(a.boost >= 14 && a.boost <= 21);
+        assert.isTrue(a.after - a.before >= a.boost, '智力至少增加頓悟加成');
     });
 
     suite.test('事件：第 3 回合水鏡先生之問，未抉擇前不得訓練；A 調高天時牌權重並加智力', () => {

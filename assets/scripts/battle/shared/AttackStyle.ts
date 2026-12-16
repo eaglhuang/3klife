@@ -38,20 +38,40 @@ export const ATTACK_SPINE_CLIP: Readonly<Record<AttackStyle, string | null>> = {
 };
 
 /**
+ * 指定的攻擊分動作缺失時，依序改試的同類分動作（PROG-2-11985）。
+ * 例：槍兵、弓兵骨架沒有 attack_slash，劈砍改借盾擊（下砸）再借突刺，比直接退回通用 duel_attack 更貼近兵種動作。
+ * 弓箭動作不借近戰動作（拿弓刺人不合理），缺時直接退回通用攻擊。只列素材真的有的動作；全都沒有才退回通用攻擊。
+ */
+export const ATTACK_CLIP_SUBSTITUTES: Readonly<Record<string, ReadonlyArray<string>>> = {
+  attack_slash: ['attack_shield', 'attack_spear'],
+  attack_shield: ['attack_slash', 'attack_spear'],
+  attack_spear: ['attack_slash', 'attack_shield'],
+};
+
+/** 攻擊動作解析結果：used 為實際播的動作名；reason 非 null 表示沒用到想要的動作，內容寫明原因（供 log）。 */
+export interface AttackClipPick { clip: ActionClip; wanted: string | null; reason: string | null }
+
+/** 依想要的分動作名挑片段：本身有就用；缺時試 ATTACK_CLIP_SUBSTITUTES；仍缺才退回通用攻擊。時長一律沿用通用攻擊，回合節奏不變。 */
+export function resolveAttackClip(wanted: string | null | undefined, generic: ActionClip, hasAnimation: (name: string) => boolean): AttackClipPick {
+  if (!wanted) return { clip: generic, wanted: null, reason: null };
+  if (hasAnimation(wanted)) return { clip: { name: wanted, loop: false, duration: generic.duration }, wanted, reason: null };
+  const sub = (ATTACK_CLIP_SUBSTITUTES[wanted] ?? []).find(hasAnimation);
+  if (sub) return { clip: { name: sub, loop: false, duration: generic.duration }, wanted, reason: `骨架缺 ${wanted}，改借同類動作 ${sub}` };
+  return { clip: generic, wanted, reason: `骨架缺 ${wanted} 且無同類可借，退回通用攻擊 ${generic.name}` };
+}
+
+/**
  * 決定這次攻擊要播的動作片段：該風格的分動作存在就用它（時長沿用通用攻擊的長度，
- * 才不會因分動作長度不同而改變回合節奏），缺動作或沒有指定時退回通用攻擊動作。
+ * 才不會因分動作長度不同而改變回合節奏），缺動作時先借同類分動作，再退回通用攻擊動作。
  */
 export function pickAttackClip(style: AttackStyle, generic: ActionClip, hasAnimation: (name: string) => boolean): ActionClip {
-  const name = ATTACK_SPINE_CLIP[style];
-  if (name && hasAnimation(name)) return { name, loop: false, duration: generic.duration };
-  return generic;
+  return resolveAttackClip(ATTACK_SPINE_CLIP[style], generic, hasAnimation).clip;
 }
 
 /**
  * 指定分動作名版（PROG-2-11072）：兵種攻擊檔案（TroopAttackProfile）直接指定要播哪個既有分動作，
- * 例如工兵重砸借盾擊、醫護點刺借突刺；骨架沒有該動作或沒指定時退回通用攻擊動作。
+ * 例如工兵重砸借盾擊、醫護點刺借突刺；骨架沒有該動作時同樣先借同類，沒指定時退回通用攻擊動作。
  */
 export function pickAttackClipByName(name: string | null | undefined, generic: ActionClip, hasAnimation: (name: string) => boolean): ActionClip {
-  if (name && hasAnimation(name)) return { name, loop: false, duration: generic.duration };
-  return generic;
+  return resolveAttackClip(name, generic, hasAnimation).clip;
 }

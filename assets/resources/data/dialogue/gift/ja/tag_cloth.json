@@ -1,0 +1,602 @@
+{
+ "diao-chan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "まあ、素敵な反物ですね。ありがとうございます。",
+    "この色合い、舞の衣装にも似合いそうですわ。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "bian-fu-ren": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "上等な布ですね、仕立てて家の者に配りましょう。",
+    "手触りがよいですね、感謝します。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "bu-lian-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "美しい反物ですね、衣に仕立てさせていただきますわ。",
+    "お心遣い、ありがとうございます。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "cao-hua": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "まあ、いい布じゃない。仕立て屋に頼んでみるわ。",
+    "素敵ね、大切に使わせてもらうわ。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "da-qiao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "わあ、綺麗な反物！ありがとう、何かに仕立てようかな。",
+    "色が好みよ、嬉しいわ。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "dong-bai": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "反物ですか、ふふ、少し華やかすぎる気もしますわ。",
+    "まあ、ありがたく使わせてもらいますね。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "fan-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "布なんてあまり興味ないけど、まあ、もらってあげるわ。",
+    "上質な布ね、少しだけ感謝するわ。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "gan-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "綺麗な反物ですね、ありがとう。衣に仕立てましょう。",
+    "布の手触りがよいですね、感謝します。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "meng-da": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "反物か！ありがとうよ、いい服になりそうだ。",
+    "布は好きだぜ、大事に使わせてもらう。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "mi-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "綺麗な布ですね、お礼を言わせてください。",
+    "よい反物ですね、感謝いたします。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "mi-zhu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "綺麗な反物だね、ありがたく使わせてもらうよ。",
+    "布の質がいいね、感謝するよ。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "sun-lu-ban": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "反物なんて、ちょっと嬉しいじゃない。ありがと。",
+    "いい布ね、着物にしてみようかな。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "sun-lu-yu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "反物ですか、ありがとう。仕立てて大事に着ますね。",
+    "素敵な布ですわ、感謝します。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "sun-shang-xiang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "布なんて、戦場じゃ役に立たないわよ。",
+    "動きやすい服の方がいいのよ、持って帰って。"
+   ]
+  }
+ },
+ "tao-qian": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "反物か、民にも分けてやれそうだな。ありがたく受け取ろう。",
+    "布は生活の要だ、感謝する。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "wu-guo-tai": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "まあ、素敵な反物。ありがとう、大切に使うわ。",
+    "目に鮮やかな布ね、嬉しいわ。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "xiahou-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "綺麗な布ですね、ありがとうございます。",
+    "手触りがよいですね、大切に仕立てますね。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "xiao-qiao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "まあ、綺麗な布ですこと。ありがとうございます、大事にしますね。",
+    "素敵な色ね、ありがたくいただきますわ。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "xu-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "上等な布ですね、帳簿とともに管理させていただきます。",
+    "よい品をいただきました、感謝いたします。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "yang-hui-yu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "反物ですか、ありがとうございます。仕立てて楽しみますわ。",
+    "いい布ね、感謝しますわ。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "yuan-shu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "反物か、褒美としては悪くないな。受け取ろう。",
+    "布は実にわかりやすい贈り物だ、感謝する。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "zhang-chun-hua": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "反物ですね、ありがとうございます。",
+    "上品な布ですわ、感謝いたします。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "zhen-ji": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "綺麗な布ですね、ありがとうございます。",
+    "大切に仕立てさせていただきますわ。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "zhang-ning": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "まあ、布なんて気の利いたものをくれるじゃない。",
+    "嬉しいわ、ありがと。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "he-fu-ren": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "美しい反物ですね、感謝いたしますわ。",
+    "上質な布、大切に使わせていただきますね。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "he-fu-ren-mei": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "わあ、きれいな布！ありがとう、何か作ろうかな。",
+    "嬉しいな、ありがたく使うね。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "dong-yi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "布ですか、ありがとうございます。良い品ですね。",
+    "上等な布をいただけて嬉しいです。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "zhen-jiang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "綺麗な布ですね、ありがとうございます。",
+    "お心遣い感謝いたします。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "zou-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "まあ、よい布ね。感謝するわ。",
+    "ありがたく受け取りますね。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "lai-ying-er": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "布ですか、ありがとうございます。仕事に使わせていただきますね。",
+    "綺麗ですね、大切にします。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "du-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "布なんて、ありきたりね。でもありがとう。",
+    "そこそこ嬉しいわ、感謝するわ。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "tang-ji": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "反物など質素すぎますわ。でも、ありがとう。",
+    "まあ、良い布ね、感謝しますわ。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "fu-huanghou": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "布の手触りは悪くないわね。ありがとう。",
+    "美しい布ですわ、感謝いたします。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "dong-gui-ren": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "上等な反物ですわね、受け取って差し上げますわ。",
+    "ありがとう、大切にしますわ。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "jing-ai-zhang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "綺麗な反物ですね、ありがとうございます。",
+    "お心遣いを感謝いたします。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "mu-huanghou-wu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "まあ、布をくださるの？ありがたく受け取りますわ。",
+    "心のこもった贈り物ですね、感謝します。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "hou-zhang-huanghou": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "美しい反物ですね、ありがとうございます。",
+    "大切に使わせていただきますね。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "ding-furen": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "まあ、素敵な布ですこと。ありがとう存じます。",
+    "上品な反物ですね、大切にいたします。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "ang-mu-liu-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "反物ですの、ありがとうございます。",
+    "綺麗な布ですこと、感謝いたします。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "yin-furen": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "布ですね、ありがたく頂戴いたします。",
+    "上質なお品ですわ、感謝します。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "mao-huanghou": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "まあ、綺麗な反物ですわね。ありがとう。",
+    "大切に使わせていただきますわ。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "yan-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "布なんて、わたくしには関係ないわ。でも受け取っておくわね。",
+    "まあ、ありがとう。受け取っておくわ、大切にするわね。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "liu-furen-yuan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "反物ですか、ありがとうございます。",
+    "よい布ですね、感謝します。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "feng-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "綺麗な布ね、少しは気が利くじゃない。",
+    "嬉しいわ、感謝するわ。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "pan-shu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "まあ、いい布ね。ありがとう。",
+    "綺麗な反物ですね、大切に使います。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "wang-furen-wu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "反物ですか、ありがとう。仕立てて楽しみますね。",
+    "上質な布ですこと、感謝いたします。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "quan-hui-jie": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "布ですか、ありがとうございます。",
+    "よい品をいただき感謝いたします。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "teng-fang-lan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "綺麗な反物ね、ありがとう。",
+    "嬉しいわ、大切に使わせてもらうわ。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "xue-lingyun": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "布ですか、ありがとうございます。",
+    "素敵な反物ですね、感謝いたします。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "yu-shi-goguryeo": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "綺麗な布ですね、ありがとう。",
+    "この国にはない色合いですね、感謝します。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ }
+}

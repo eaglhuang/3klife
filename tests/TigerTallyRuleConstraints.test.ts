@@ -52,6 +52,21 @@ export function createTigerTallyRuleConstraintsSuite(): TestSuite {
         }
     });
 
+    suite.test('糧耗：逐格鎖定虎符戰場召喚糧草消耗矩陣規格數字（doc_spec_0598 §2）', () => {
+        const spec: Record<string, number[]> = {
+            R: [50, 60, 75],
+            SR: [80, 95, 115, 140],
+            SSR: [120, 145, 175, 210, 250],
+            UR: [180, 220, 265, 320, 380],
+        };
+        for (const quality of Object.keys(spec)) {
+            spec[quality].forEach((grain, i) => {
+                assert.equals(grain, TALLY_GRAIN_COST[quality][i + 1], `${quality} ${i + 1} 星糧耗`);
+                assert.equals(grain, getTallyGrainCost(quality, i + 1), `${quality} ${i + 1} 星查表`);
+            });
+        }
+    });
+
     suite.test('糧耗：getTallyGrainCost 是唯一查表入口，未知品質回 fallback', () => {
         assert.equals(TALLY_GRAIN_COST.SSR[3], getTallyGrainCost('SSR', 3));
         assert.equals(TALLY_GRAIN_COST_FALLBACK, getTallyGrainCost('XX', 1));

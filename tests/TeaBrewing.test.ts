@@ -36,7 +36,7 @@ export function createTeaBrewingSuite(): TestSuite {
     const suite = new TestSuite('TeaBrewing (新手開場 §19)');
 
     suite.test('資料：三款茶葉齊全、口味都在口味清單內、獎勵三檔齊全', () => {
-        assert.equals(3, cfg.leaves.length);
+        assert.equals(12, cfg.leaves.length);
         for (const leaf of cfg.leaves) {
             assert.isTrue(cfg.tastes.indexOf(leaf.taste) >= 0, `口味 ${leaf.taste} 不在清單`);
             assert.isTrue(leaf.idealTemp[0] <= leaf.idealTemp[1]);

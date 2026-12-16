@@ -40,6 +40,20 @@ export interface CollectionStateV1 {
 
 export const EMPTY_COLLECTION_STATE: CollectionStateV1 = Object.freeze({ unlocked: {}, claimed: {} }) as CollectionStateV1;
 
+/** 讀檔用：缺欄位或型別不對的部分補成空，其餘原樣保留（舊存檔沒有收藏欄位時回空狀態） */
+export function normalizeCollectionState(raw: unknown): CollectionStateV1 {
+    const src = (raw && typeof raw === 'object' ? raw : {}) as Partial<CollectionStateV1>;
+    const unlocked: Record<string, string[]> = {};
+    for (const [k, v] of Object.entries(src.unlocked ?? {})) if (Array.isArray(v)) unlocked[k] = v.filter((x): x is string => typeof x === 'string');
+    const claimed: Record<string, number[]> = {};
+    for (const [k, v] of Object.entries(src.claimed ?? {})) if (Array.isArray(v)) claimed[k] = v.filter((x): x is number => typeof x === 'number');
+    return { unlocked, claimed };
+}
+
+export function isEmptyCollectionState(state: CollectionStateV1): boolean {
+    return Object.keys(state.unlocked).length === 0 && Object.keys(state.claimed).length === 0;
+}
+
 export interface CollectionTierView {
     index: number;
     ratio: number;

@@ -43,6 +43,11 @@ export function usesGraduationSettle(snapshot: Readonly<AcademyStateSnapshot>): 
     return snapshot.yearTrainByStat !== undefined;
 }
 
+/** 學府名稱的 i18n 鍵（與畫面端 ui.academy.flow.name.<slug> 同一組；slug 為學府 id 去掉 ACAD_ 前綴後小寫） */
+export function academyNameKeyOf(academyId: string): string {
+    return `ui.academy.flow.name.${String(academyId).replace(/^ACAD_/, '').toLowerCase()}`;
+}
+
 /** 由快照組出結算輸入；inheritance 需父母因子資料，不在快照內，由呼叫端另給 */
 export function buildGraduationSettleInput(snapshot: Readonly<AcademyStateSnapshot>): AcademyGraduationSettleInput {
     const roster = academyCourseRoster(snapshot);
@@ -53,6 +58,8 @@ export function buildGraduationSettleInput(snapshot: Readonly<AcademyStateSnapsh
         flawlessYear: !(snapshot.chronicles ?? []).some((c) => AcademyTypes.chronicleKindOf(c) === 'TRAIN_FAILED' && c.turn > yearStart),
         tacticsGrantedBySkillApi: true,
         greenCandidates: snapshot.academyHintCandidates,
+        // 風雲榜紀錄需要學府名稱：存 i18n 鍵（畫面端翻譯），不存在地化字串，換語系不會前後不一致
+        academyName: academyNameKeyOf(snapshot.academyId),
     };
     // 沒有教官時不傳，師恩沿用快照已有的 mentorGratitude
     if (roster.length > 0) input.mentorBonds = Object.fromEntries(roster.map((m) => [m.id, m.bond]));

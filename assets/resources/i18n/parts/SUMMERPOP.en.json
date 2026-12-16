@@ -1,0 +1,8 @@
+{
+  "ui.academy.summerpopup.heading": "Summer Training Event",
+  "ui.academy.summerpopup.statsTitle": "Stat Changes",
+  "ui.academy.summerpopup.moodTitle": "Mood Change",
+  "ui.academy.summerpopup.noStats": "No stat changes this time",
+  "ui.academy.summerpopup.stat.entry": "{0} {1}",
+  "ui.academy.summerpopup.confirm": "OK"
+}

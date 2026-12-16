@@ -1,0 +1,621 @@
+{
+  "task": "PROG-2-12198",
+  "requests": [
+    {
+      "key": "mentorline.npc.qiao_xuan.name",
+      "zhTW": "橋玄",
+      "screen": "mentorline",
+      "maxWidth": 8,
+      "note": "武將歷史師承表（尚未接畫面）。老師名字，短詞。"
+    },
+    {
+      "key": "mentorline.cao_cao.reason",
+      "zhTW": "橋玄看出他是亂世能人，就當他的人生導師",
+      "screen": "mentorline",
+      "maxWidth": 23,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.npc.lu_zhi.name",
+      "zhTW": "盧植",
+      "screen": "mentorline",
+      "maxWidth": 8,
+      "note": "武將歷史師承表（尚未接畫面）。老師名字，短詞。"
+    },
+    {
+      "key": "mentorline.liu_bei.reason",
+      "zhTW": "十五歲跟著盧植讀書，同學還有公孫瓚",
+      "screen": "mentorline",
+      "maxWidth": 21,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.sun_quan.reason",
+      "zhTW": "孫家兩代的老臣，帶著年輕主公學治國",
+      "screen": "mentorline",
+      "maxWidth": 21,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.zhuge_liang.reason",
+      "zhTW": "民間說他是水鏡先生的學生，正史沒這回事",
+      "screen": "mentorline",
+      "maxWidth": 23,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.npc.zhou_shang.name",
+      "zhTW": "周尚",
+      "screen": "mentorline",
+      "maxWidth": 8,
+      "note": "武將歷史師承表（尚未接畫面）。老師名字，短詞。"
+    },
+    {
+      "key": "mentorline.zhou_yu.reason",
+      "zhTW": "叔父周尚是丹楊太守，帶他見世面",
+      "screen": "mentorline",
+      "maxWidth": 19,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.npc.pu_jing.name",
+      "zhTW": "普淨",
+      "screen": "mentorline",
+      "maxWidth": 8,
+      "note": "武將歷史師承表（尚未接畫面）。老師名字，短詞。"
+    },
+    {
+      "key": "mentorline.guan_yu.reason",
+      "zhTW": "玉泉山的普淨和尚開導他，亦師亦友",
+      "screen": "mentorline",
+      "maxWidth": 20,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.zhang_fei.reason",
+      "zhTW": "大哥帶著他讀書練字，粗中有細",
+      "screen": "mentorline",
+      "maxWidth": 18,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.npc.tong_yuan.name",
+      "zhTW": "童淵",
+      "screen": "mentorline",
+      "maxWidth": 8,
+      "note": "武將歷史師承表（尚未接畫面）。老師名字，短詞。"
+    },
+    {
+      "key": "mentorline.zhao_yun.reason",
+      "zhTW": "民間傳說他少年跟童淵學槍，出師就是常山趙子龍",
+      "screen": "mentorline",
+      "maxWidth": 26,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.npc.ding_yuan.name",
+      "zhTW": "丁原",
+      "screen": "mentorline",
+      "maxWidth": 8,
+      "note": "武將歷史師承表（尚未接畫面）。老師名字，短詞。"
+    },
+    {
+      "key": "mentorline.lu_bu.reason",
+      "zhTW": "丁原收他當義父，帶他上戰場",
+      "screen": "mentorline",
+      "maxWidth": 17,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.npc.yang_jun.name",
+      "zhTW": "楊俊",
+      "screen": "mentorline",
+      "maxWidth": 8,
+      "note": "武將歷史師承表（尚未接畫面）。老師名字，短詞。"
+    },
+    {
+      "key": "mentorline.sima_yi.reason",
+      "zhTW": "楊俊早早說他是非常之人，就當他的老師",
+      "screen": "mentorline",
+      "maxWidth": 22,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.guo_jia.reason",
+      "zhTW": "荀彧把他推薦給曹操，也算引路人",
+      "screen": "mentorline",
+      "maxWidth": 19,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.npc.han_dan_chun.name",
+      "zhTW": "邯鄲淳",
+      "screen": "mentorline",
+      "maxWidth": 8,
+      "note": "武將歷史師承表（尚未接畫面）。老師名字，短詞。"
+    },
+    {
+      "key": "mentorline.cao_zhi.reason",
+      "zhTW": "招待博學的邯鄲淳，兩人談天說地論文章",
+      "screen": "mentorline",
+      "maxWidth": 22,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.npc.wang_yun.name",
+      "zhTW": "王允",
+      "screen": "mentorline",
+      "maxWidth": 8,
+      "note": "武將歷史師承表（尚未接畫面）。老師名字，短詞。"
+    },
+    {
+      "key": "mentorline.diao_chan.reason",
+      "zhTW": "王允收她當義女，教她歌舞與膽識",
+      "screen": "mentorline",
+      "maxWidth": 19,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.npc.xiangli_laoshi.name",
+      "zhTW": "鄉里老師（未留名）",
+      "screen": "mentorline",
+      "maxWidth": 13,
+      "note": "武將歷史師承表（尚未接畫面）。老師名字，短詞。"
+    },
+    {
+      "key": "mentorline.xiahou_dun.reason",
+      "zhTW": "十四歲跟老師讀書，有人罵老師就出手護師",
+      "screen": "mentorline",
+      "maxWidth": 23,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.npc.shi_a.name",
+      "zhTW": "史阿",
+      "screen": "mentorline",
+      "maxWidth": 8,
+      "note": "武將歷史師承表（尚未接畫面）。老師名字，短詞。"
+    },
+    {
+      "key": "mentorline.cao_pi.reason",
+      "zhTW": "自己寫過跟史阿學劍，學得很熟",
+      "screen": "mentorline",
+      "maxWidth": 18,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.sima_shi.reason",
+      "zhTW": "爸爸是天下第一老狐狸，耳濡目染",
+      "screen": "mentorline",
+      "maxWidth": 19,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.sima_zhao.reason",
+      "zhTW": "跟著爸爸看朝堂怎麼玩心機",
+      "screen": "mentorline",
+      "maxWidth": 16,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.zhong_hui.reason",
+      "zhTW": "媽媽四歲就教他《孝經》，一路教到讀完大經",
+      "screen": "mentorline",
+      "maxWidth": 24,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.npc.wang_su.name",
+      "zhTW": "王肅",
+      "screen": "mentorline",
+      "maxWidth": 8,
+      "note": "武將歷史師承表（尚未接畫面）。老師名字，短詞。"
+    },
+    {
+      "key": "mentorline.wang_yuan_ji.reason",
+      "zhTW": "爸爸是大學者，從小讀書長大",
+      "screen": "mentorline",
+      "maxWidth": 17,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.npc.chen_ji.name",
+      "zhTW": "陳紀",
+      "screen": "mentorline",
+      "maxWidth": 8,
+      "note": "武將歷史師承表（尚未接畫面）。老師名字，短詞。"
+    },
+    {
+      "key": "mentorline.chen_qun.reason",
+      "zhTW": "潁川陳家家學淵源，爸爸帶著讀書",
+      "screen": "mentorline",
+      "maxWidth": 19,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.npc.yang_ci.name",
+      "zhTW": "楊賜",
+      "screen": "mentorline",
+      "maxWidth": 8,
+      "note": "武將歷史師承表（尚未接畫面）。老師名字，短詞。"
+    },
+    {
+      "key": "mentorline.wang_lang.reason",
+      "zhTW": "通經以後拜在太尉楊賜門下",
+      "screen": "mentorline",
+      "maxWidth": 16,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.xun_you.reason",
+      "zhTW": "叔叔荀彧只比他大幾歲，當他的讀書老師",
+      "screen": "mentorline",
+      "maxWidth": 22,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.npc.he_yong.name",
+      "zhTW": "何顒",
+      "screen": "mentorline",
+      "maxWidth": 8,
+      "note": "武將歷史師承表（尚未接畫面）。老師名字，短詞。"
+    },
+    {
+      "key": "mentorline.xun_yu.reason",
+      "zhTW": "何顒一見就說他是王佐之才",
+      "screen": "mentorline",
+      "maxWidth": 16,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.npc.yan_zhong.name",
+      "zhTW": "閻忠",
+      "screen": "mentorline",
+      "maxWidth": 8,
+      "note": "武將歷史師承表（尚未接畫面）。老師名字，短詞。"
+    },
+    {
+      "key": "mentorline.jia_xu.reason",
+      "zhTW": "閻忠說他有張良陳平的本事，當他的伯樂",
+      "screen": "mentorline",
+      "maxWidth": 22,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.zhang_liao.reason",
+      "zhTW": "年輕時被丁原看中，召來帶兵",
+      "screen": "mentorline",
+      "maxWidth": 17,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.npc.han_fu.name",
+      "zhTW": "韓馥",
+      "screen": "mentorline",
+      "maxWidth": 8,
+      "note": "武將歷史師承表（尚未接畫面）。老師名字，短詞。"
+    },
+    {
+      "key": "mentorline.zhang_he.reason",
+      "zhTW": "起家在韓馥手下，學帶兵打仗",
+      "screen": "mentorline",
+      "maxWidth": 17,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.npc.zhang_miao.name",
+      "zhTW": "張邈",
+      "screen": "mentorline",
+      "maxWidth": 8,
+      "note": "武將歷史師承表（尚未接畫面）。老師名字，短詞。"
+    },
+    {
+      "key": "mentorline.dian_wei.reason",
+      "zhTW": "在張邈帳下混出名，學會看人看局勢",
+      "screen": "mentorline",
+      "maxWidth": 20,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.npc.xiangli_laobei.name",
+      "zhTW": "鄉里老輩（無名）",
+      "screen": "mentorline",
+      "maxWidth": 12,
+      "note": "武將歷史師承表（尚未接畫面）。老師名字，短詞。"
+    },
+    {
+      "key": "mentorline.xu_zhu.reason",
+      "zhTW": "帶著鄉親築壁自保，身邊有位老輩出主意",
+      "screen": "mentorline",
+      "maxWidth": 22,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.deng_ai.reason",
+      "zhTW": "被司馬懿徵召，跟著學兵法與屯田",
+      "screen": "mentorline",
+      "maxWidth": 19,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.npc.cai_yong.name",
+      "zhTW": "蔡邕",
+      "screen": "mentorline",
+      "maxWidth": 8,
+      "note": "武將歷史師承表（尚未接畫面）。老師名字，短詞。"
+    },
+    {
+      "key": "mentorline.cai_yan.reason",
+      "zhTW": "爸爸是大學者，琴書都是他教的",
+      "screen": "mentorline",
+      "maxWidth": 18,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.jiang_wei.reason",
+      "zhTW": "投降後拜諸葛亮為師，繼承兵法",
+      "screen": "mentorline",
+      "maxWidth": 18,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.pang_tong.reason",
+      "zhTW": "叔叔龐德公最看重他，叫他去見水鏡先生",
+      "screen": "mentorline",
+      "maxWidth": 22,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.xu_shu.reason",
+      "zhTW": "民間說他和諸葛亮同門，都拜過水鏡先生",
+      "screen": "mentorline",
+      "maxWidth": 22,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.ma_chao.reason",
+      "zhTW": "西涼老爹帶著騎馬射箭",
+      "screen": "mentorline",
+      "maxWidth": 14,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.huang_zhong.reason",
+      "zhTW": "早年在劉表手下帶兵，練出一身本事",
+      "screen": "mentorline",
+      "maxWidth": 20,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.wei_yan.reason",
+      "zhTW": "劉備一路提拔他，從部曲升到大將",
+      "screen": "mentorline",
+      "maxWidth": 19,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.guan_xing.reason",
+      "zhTW": "諸葛亮很器重他，就當他的老師",
+      "screen": "mentorline",
+      "maxWidth": 18,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.zhang_bao.reason",
+      "zhTW": "虎父帶虎子，爸爸手把手教槍法",
+      "screen": "mentorline",
+      "maxWidth": 18,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.npc.huang_chengyan.name",
+      "zhTW": "黃承彥",
+      "screen": "mentorline",
+      "maxWidth": 8,
+      "note": "武將歷史師承表（尚未接畫面）。老師名字，短詞。"
+    },
+    {
+      "key": "mentorline.huang_yue_ying.reason",
+      "zhTW": "爸爸是沔南名士，從小教她學問與巧手",
+      "screen": "mentorline",
+      "maxWidth": 21,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.guan_yin_ping.reason",
+      "zhTW": "民間傳說她跟爸爸學刀，一身好武藝",
+      "screen": "mentorline",
+      "maxWidth": 20,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.sun_jian.reason",
+      "zhTW": "十七歲就退海賊，背後有位老輩教他膽識",
+      "screen": "mentorline",
+      "maxWidth": 22,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.sun_ce.reason",
+      "zhTW": "朱治是爸爸的老部下，帶他上戰場",
+      "screen": "mentorline",
+      "maxWidth": 19,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.npc.lu_kang_elder.name",
+      "zhTW": "陸康",
+      "screen": "mentorline",
+      "maxWidth": 8,
+      "note": "武將歷史師承表（尚未接畫面）。老師名字，短詞。"
+    },
+    {
+      "key": "mentorline.lu_xun.reason",
+      "zhTW": "少年喪父，跟著族祖陸康長大",
+      "screen": "mentorline",
+      "maxWidth": 17,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.lu_kang.reason",
+      "zhTW": "爸爸是大都督，直接當老師",
+      "screen": "mentorline",
+      "maxWidth": 16,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.lu_meng.reason",
+      "zhTW": "被孫權逼著讀書，三日後讓人刮目相看",
+      "screen": "mentorline",
+      "maxWidth": 21,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.npc.su_fei.name",
+      "zhTW": "蘇飛",
+      "screen": "mentorline",
+      "maxWidth": 8,
+      "note": "武將歷史師承表（尚未接畫面）。老師名字，短詞。"
+    },
+    {
+      "key": "mentorline.gan_ning.reason",
+      "zhTW": "蘇飛屢次推薦他，最後還幫他離開",
+      "screen": "mentorline",
+      "maxWidth": 19,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.npc.jiang_qin.name",
+      "zhTW": "蔣欽",
+      "screen": "mentorline",
+      "maxWidth": 8,
+      "note": "武將歷史師承表（尚未接畫面）。老師名字，短詞。"
+    },
+    {
+      "key": "mentorline.zhou_tai.reason",
+      "zhTW": "同在孫策手下，一起打水賊的前輩",
+      "screen": "mentorline",
+      "maxWidth": 19,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.taishi_ci.reason",
+      "zhTW": "孔融被圍時他單騎去救，兩人亦師亦友",
+      "screen": "mentorline",
+      "maxWidth": 21,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.lu_su.reason",
+      "zhTW": "周瑜把他推薦給孫權，也是引路人",
+      "screen": "mentorline",
+      "maxWidth": 19,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.npc.jingshi_laoshi.name",
+      "zhTW": "京師老師（未留名）",
+      "screen": "mentorline",
+      "maxWidth": 13,
+      "note": "武將歷史師承表（尚未接畫面）。老師名字，短詞。"
+    },
+    {
+      "key": "mentorline.zhuge_jin.reason",
+      "zhTW": "年輕時到京師讀《詩》《書》《左傳》",
+      "screen": "mentorline",
+      "maxWidth": 21,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.npc.qiao_gong.name",
+      "zhTW": "喬公",
+      "screen": "mentorline",
+      "maxWidth": 8,
+      "note": "武將歷史師承表（尚未接畫面）。老師名字，短詞。"
+    },
+    {
+      "key": "mentorline.da_qiao.reason",
+      "zhTW": "喬公把兩個女兒教得知書達禮",
+      "screen": "mentorline",
+      "maxWidth": 17,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.xiao_qiao.reason",
+      "zhTW": "跟姊姊一起讀書，爸爸最疼",
+      "screen": "mentorline",
+      "maxWidth": 16,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.npc.wang_chang.name",
+      "zhTW": "王暢",
+      "screen": "mentorline",
+      "maxWidth": 8,
+      "note": "武將歷史師承表（尚未接畫面）。老師名字，短詞。"
+    },
+    {
+      "key": "mentorline.liu_biao.reason",
+      "zhTW": "十七歲拜在同郡王暢門下學習",
+      "screen": "mentorline",
+      "maxWidth": 17,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.npc.yuan_feng.name",
+      "zhTW": "袁逢",
+      "screen": "mentorline",
+      "maxWidth": 8,
+      "note": "武將歷史師承表（尚未接畫面）。老師名字，短詞。"
+    },
+    {
+      "key": "mentorline.yuan_shao.reason",
+      "zhTW": "汝南袁氏名門，家裡長輩手把手教",
+      "screen": "mentorline",
+      "maxWidth": 19,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.npc.nanhua_laoxian.name",
+      "zhTW": "南華老仙",
+      "screen": "mentorline",
+      "maxWidth": 8,
+      "note": "武將歷史師承表（尚未接畫面）。老師名字，短詞。"
+    },
+    {
+      "key": "mentorline.zhang_jue.reason",
+      "zhTW": "山中遇上南華老仙，得到三卷天書",
+      "screen": "mentorline",
+      "maxWidth": 19,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.npc.tianzhushan_xianren.name",
+      "zhTW": "天柱山仙人",
+      "screen": "mentorline",
+      "maxWidth": 9,
+      "note": "武將歷史師承表（尚未接畫面）。老師名字，短詞。"
+    },
+    {
+      "key": "mentorline.zuo_ci.reason",
+      "zhTW": "在天柱山得到遁甲天書",
+      "screen": "mentorline",
+      "maxWidth": 14,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    },
+    {
+      "key": "mentorline.npc.youfang_laoyi.name",
+      "zhTW": "遊方老醫（無名）",
+      "screen": "mentorline",
+      "maxWidth": 12,
+      "note": "武將歷史師承表（尚未接畫面）。老師名字，短詞。"
+    },
+    {
+      "key": "mentorline.hua_tuo.reason",
+      "zhTW": "遊學各地時跟一位老醫學針藥",
+      "screen": "mentorline",
+      "maxWidth": 17,
+      "note": "武將歷史師承表（尚未接畫面）。武將詳情頁師承一行的白話理由，輕鬆口吻，不要加句號以外的符號。"
+    }
+  ]
+}

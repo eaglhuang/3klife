@@ -13,6 +13,7 @@
 import { BlockInputEvents, Color, Component, Graphics, Label, Node, Sprite, SpriteFrame, Texture2D, UIOpacity, UITransform, Vec3, _decorator, sys, view } from 'cc';
 import { buildRadialFlashPixels, createCutinPlayer, flashAreaRatio, flashTint, FLASH_RADIAL_TEX_SIZE, type CutinConfig, type CutinPlayer, type CutinSample, type PlaybackMode, type Rgb } from '../../shared/cutin/cutinCore';
 import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
+import { slideEnterProgress } from '../../battle/shared/ReduceMotionGate';
 import { battleSkillSourceLabel } from '../../shared/BattleSkillPresentation';
 import { SkillSourceType } from '../../shared/SkillRuntimeContract';
 import { PLACEHOLDER_CUTIN_IMAGE_KEY, collectFlashColors, computeSafeInsets, flashColorKey, layoutBustSlot, layoutCutinText } from '../../shared/cutin/cutinSupport';
@@ -239,6 +240,8 @@ interface OverlayParts {
   speed: { node: Node; opacity: UIOpacity } | null;
   /** 入場秒數（半身像斜切入場的時間基準） */
   introSeconds: number;
+  /** 減少動態：半身像與速度線不滑入，直接定位（PROG-2-12105） */
+  reduceMotion: boolean;
   viewW: number;
   viewH: number;
   barMax: number;
@@ -339,7 +342,7 @@ export class UltCutinDriver extends Component {
   private _applyBust(p: OverlayParts, s: CutinSample, ox: number, oy: number): void {
     const slot = p.imageCur;
     const frame = this._frames(PLACEHOLDER_CUTIN_IMAGE_KEY) ?? null;
-    const enter = p.introSeconds > 0 ? Math.max(0, Math.min(1, s.t / p.introSeconds)) : 1;
+    const enter = slideEnterProgress(p.introSeconds > 0 ? Math.max(0, Math.min(1, s.t / p.introSeconds)) : 1, p.reduceMotion);
     let alpha = 0;
     if (s.phase === 'intro') alpha = enter;
     else if (s.phase === 'panel' && s.imageKey === PLACEHOLDER_CUTIN_IMAGE_KEY) alpha = s.panelAlpha;
@@ -360,7 +363,7 @@ export class UltCutinDriver extends Component {
   /** 速度線（PROG-2-10880）：入場段隨半身像一起從右往左收進來，之後淡出；只調位置與 UIOpacity，不重畫 */
   private _applySpeed(p: OverlayParts, s: CutinSample, ox: number, oy: number): void {
     const speed = p.speed!;
-    const enter = p.introSeconds > 0 ? Math.max(0, Math.min(1, s.t / p.introSeconds)) : 1;
+    const enter = slideEnterProgress(p.introSeconds > 0 ? Math.max(0, Math.min(1, s.t / p.introSeconds)) : 1, p.reduceMotion);
     let alpha = 0;
     if (s.phase === 'intro') alpha = enter;
     else if (s.phase === 'panel') alpha = Math.max(0, 1 - (s.t - p.introSeconds) / SPEED_FADE_SECONDS);
@@ -421,7 +424,7 @@ export class UltCutinDriver extends Component {
   }
 }
 
-function buildParts(parent: Node, config: CutinConfig, viewW: number, viewH: number, placeholder: boolean, style: PlaceholderStyle = DEFAULT_PLACEHOLDER_STYLE): OverlayParts {
+function buildParts(parent: Node, config: CutinConfig, viewW: number, viewH: number, placeholder: boolean, style: PlaceholderStyle = DEFAULT_PLACEHOLDER_STYLE, reduceMotion = false): OverlayParts {
   const layer = parent.layer;
   const root = makeNode(ULT_CUTIN_NODE, layer, viewW, viewH);
   // 全螢幕攔截：底下的戰場與按鈕收不到這次點擊
@@ -530,6 +533,7 @@ function buildParts(parent: Node, config: CutinConfig, viewW: number, viewH: num
     placeholder: placeholderParts,
     speed: speedParts,
     introSeconds: config.intro.duration,
+    reduceMotion,
     viewW, viewH, barMax, textHeight,
   };
 }
@@ -541,11 +545,12 @@ function buildParts(parent: Node, config: CutinConfig, viewW: number, viewH: num
 export function playUltCutin(args: UltCutinPlayArgs): Promise<UltCutinOutcome> {
   if (!args.parent.isValid) return Promise.resolve('unplayable');
   return new Promise<UltCutinOutcome>((resolve) => {
+    const reduce = loadReduceMotionPref();
     let player: CutinPlayer;
     try {
       player = createCutinPlayer(args.config, {
         mode: args.mode,
-        reduceMotion: loadReduceMotionPref(),
+        reduceMotion: reduce,
         hasImage: (key) => !!args.frames(key),
         onPauseRequest: args.onPauseRequest,
         onResumeRequest: args.onResumeRequest,
@@ -564,7 +569,7 @@ export function playUltCutin(args: UltCutinPlayArgs): Promise<UltCutinOutcome> {
     const visible = view.getVisibleSize();
     const viewW = host?.width || visible.width || 1920;
     const viewH = host?.height || visible.height || 1080;
-    const parts = buildParts(args.parent, args.config, viewW, viewH, !!args.placeholder, args.placeholderStyle);
+    const parts = buildParts(args.parent, args.config, viewW, viewH, !!args.placeholder, args.placeholderStyle, reduce);
     args.parent.addChild(parts.root);
     parts.root.setPosition(new Vec3(0, 0, 0));
 

@@ -1,0 +1,194 @@
+{
+  "schema": "street-char-popup.v1",
+  "version": 1,
+  "_note": "街上點武將彈窗（PROG-2-12300 熱鬧大街切片）：點武將時說的生活台詞。key 走 i18n；zh 為讀取端缺譯時的中文備援。 venueActions：彈窗第三顆「可做的事」依所在店面不同；沒列到的店面用 default。",
+  "soloLines": [
+    {
+      "id": "s1",
+      "key": "life.street.solo.s1",
+      "zh": "今天天氣真好，適合出來走走。"
+    },
+    {
+      "id": "s2",
+      "key": "life.street.solo.s2",
+      "zh": "這條街越走越熱鬧，我都有點捨不得回去。"
+    },
+    {
+      "id": "s3",
+      "key": "life.street.solo.s3",
+      "zh": "你要是閒著，就陪我去前頭看看。"
+    },
+    {
+      "id": "s4",
+      "key": "life.street.solo.s4",
+      "zh": "剛在店裡吃了點東西，肚子暫時不餓了。"
+    },
+    {
+      "id": "s5",
+      "key": "life.street.solo.s5",
+      "zh": "等忙完這陣子，我想去練練手藝。"
+    }
+  ],
+  "venueActions": {
+    "default": {
+      "key": "life.street.act.default.label",
+      "zh": "一起逛逛",
+      "replies": [
+        {
+          "id": "default.r1",
+          "key": "life.street.act.default.r1",
+          "zh": "好啊，走，前面那家我也想進去瞧瞧。"
+        },
+        {
+          "id": "default.r2",
+          "key": "life.street.act.default.r2",
+          "zh": "人多才熱鬧，一起走吧。"
+        }
+      ]
+    },
+    "mkt_tavern": {
+      "key": "life.street.act.mkt_tavern.label",
+      "zh": "請他喝一杯",
+      "replies": [
+        {
+          "id": "mkt_tavern.r1",
+          "key": "life.street.act.mkt_tavern.r1",
+          "zh": "那就不客氣了，乾！"
+        },
+        {
+          "id": "mkt_tavern.r2",
+          "key": "life.street.act.mkt_tavern.r2",
+          "zh": "好酒配好友，今天不醉不歸。"
+        }
+      ]
+    },
+    "mkt_teahouse": {
+      "key": "life.street.act.mkt_teahouse.label",
+      "zh": "陪他喝茶",
+      "replies": [
+        {
+          "id": "mkt_teahouse.r1",
+          "key": "life.street.act.mkt_teahouse.r1",
+          "zh": "這茶香得很，坐下來慢慢聊。"
+        },
+        {
+          "id": "mkt_teahouse.r2",
+          "key": "life.street.act.mkt_teahouse.r2",
+          "zh": "難得清閒，聽我說段故事吧。"
+        }
+      ]
+    },
+    "mkt_inn": {
+      "key": "life.street.act.mkt_inn.label",
+      "zh": "問問住宿消息",
+      "replies": [
+        {
+          "id": "mkt_inn.r1",
+          "key": "life.street.act.mkt_inn.r1",
+          "zh": "最近客人不少，樓上還剩兩間。"
+        },
+        {
+          "id": "mkt_inn.r2",
+          "key": "life.street.act.mkt_inn.r2",
+          "zh": "想打聽誰，掌櫃那邊最清楚。"
+        }
+      ]
+    },
+    "mkt_theater": {
+      "key": "life.street.act.mkt_theater.label",
+      "zh": "陪他看戲",
+      "replies": [
+        {
+          "id": "mkt_theater.r1",
+          "key": "life.street.act.mkt_theater.r1",
+          "zh": "這齣戲我看了三遍還是想看。"
+        },
+        {
+          "id": "mkt_theater.r2",
+          "key": "life.street.act.mkt_theater.r2",
+          "zh": "你瞧那身段，真是絕了。"
+        }
+      ]
+    },
+    "mkt_gamble": {
+      "key": "life.street.act.mkt_gamble.label",
+      "zh": "陪他玩兩把",
+      "replies": [
+        {
+          "id": "mkt_gamble.r1",
+          "key": "life.street.act.mkt_gamble.r1",
+          "zh": "手氣來了擋都擋不住，再來一把！"
+        },
+        {
+          "id": "mkt_gamble.r2",
+          "key": "life.street.act.mkt_gamble.r2",
+          "zh": "小賭怡情，輸了可別哭。"
+        }
+      ]
+    },
+    "mkt_bath": {
+      "key": "life.street.act.mkt_bath.label",
+      "zh": "邀他泡湯",
+      "replies": [
+        {
+          "id": "mkt_bath.r1",
+          "key": "life.street.act.mkt_bath.r1",
+          "zh": "泡完全身都鬆了，改天再約。"
+        },
+        {
+          "id": "mkt_bath.r2",
+          "key": "life.street.act.mkt_bath.r2",
+          "zh": "水溫剛剛好，舒服。"
+        }
+      ]
+    },
+    "mkt_smithy": {
+      "key": "life.street.act.mkt_smithy.label",
+      "zh": "看他打鐵",
+      "replies": [
+        {
+          "id": "mkt_smithy.r1",
+          "key": "life.street.act.mkt_smithy.r1",
+          "zh": "這火候差一點都不行，站遠些。"
+        },
+        {
+          "id": "mkt_smithy.r2",
+          "key": "life.street.act.mkt_smithy.r2",
+          "zh": "好鋼要百鍊，急不得。"
+        }
+      ]
+    },
+    "mkt_bookshop": {
+      "key": "life.street.act.mkt_bookshop.label",
+      "zh": "陪他翻書",
+      "replies": [
+        {
+          "id": "mkt_bookshop.r1",
+          "key": "life.street.act.mkt_bookshop.r1",
+          "zh": "這本我找好久了，借你先看第一卷。"
+        },
+        {
+          "id": "mkt_bookshop.r2",
+          "key": "life.street.act.mkt_bookshop.r2",
+          "zh": "讀書不嫌多，你也挑一本吧。"
+        }
+      ]
+    },
+    "mkt_clinic": {
+      "key": "life.street.act.mkt_clinic.label",
+      "zh": "問問身體",
+      "replies": [
+        {
+          "id": "mkt_clinic.r1",
+          "key": "life.street.act.mkt_clinic.r1",
+          "zh": "你氣色還行，只是別熬夜。"
+        },
+        {
+          "id": "mkt_clinic.r2",
+          "key": "life.street.act.mkt_clinic.r2",
+          "zh": "小病別拖，來我這兒抓幾帖藥。"
+        }
+      ]
+    }
+  }
+}

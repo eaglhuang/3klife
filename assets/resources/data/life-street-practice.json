@@ -1,0 +1,19 @@
+{
+  "schema": "life-street-practice.v1",
+  "provisional": true,
+  "note": "街上武將練技能與玩家一起練的暫定數值（PROG-2-12265）。全部 provisional，由 PM 調整。chanceByPeriod＝各時段武將去店面練習的機率；skillWeight＝挑技能的權重；join＝一起練的友誼／熟練增量與上限。",
+  "chanceByPeriod": { "morning": 0.35, "noon": 0.2, "afternoon": 0.45, "evening": 0.3, "night": 0 },
+  "skillWeight": { "base": 1, "perLevel": 0.5, "hobbyMultiplier": 2 },
+  "maxPerSpot": 3,
+  "join": {
+    "friendBase": 2,
+    "sameSkillBonus": 2,
+    "hobbyBonus": 1,
+    "dailyCapPerGeneral": 6,
+    "dailyCapTotal": 20,
+    "cooldownSlots": 2,
+    "expBase": 2,
+    "expSameSkillBonus": 1,
+    "expDailyCap": 12
+  }
+}

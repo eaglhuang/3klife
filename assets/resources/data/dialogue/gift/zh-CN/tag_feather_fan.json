@@ -1,0 +1,50 @@
+{
+ "zhuge-liang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "羽扇正合我意，摇一摇便觉心定。",
+    "这把扇子做工精巧，多谢你费心。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "diao-chan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "羽扇轻摇，好风雅！妾身很喜欢，谢谢你。",
+    "这扇子真精致，妾身要天天带着。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "cao-xian": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "羽扇摇来凉快，人家很喜欢，谢谢你呢。",
+    "扇子好看，人家收下了。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "sima-yi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "羽扇我收下了，摇一摇便觉思绪清明。",
+    "这把扇子好，多谢你费心。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ }
+}

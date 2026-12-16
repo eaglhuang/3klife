@@ -5,6 +5,7 @@
   "layer": "Popup",
   "bundle": "lobby_ui",
   "layout": "lobby-deck-select-main",
+  "layoutPortrait": "lobby-deck-select-main.portrait",
   "skin": "lobby-deck-select-default",
   "validation": {
     "devices": [

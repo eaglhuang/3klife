@@ -16,7 +16,7 @@ import {
 } from '../assets/scripts/core/systems/BattleRecordStats';
 import { applySortieResult, FOOD_PER_SEASON, isTroopReserveDepleted, normalizeMilitaryReserve, regenMilitaryOneSeason, STARTER_MILITARY } from '../assets/scripts/core/systems/MilitaryReserve';
 import { BASE_RESOURCE_CAPS } from '../assets/scripts/core/systems/ResourceCap';
-import { formatSortieSummary } from '../assets/scripts/core/systems/SortieDeploy';
+import { formatSortieLossLines, formatSortieSummary } from '../assets/scripts/core/systems/SortieDeploy';
 import { BattleRosterGeneral, settleBattle } from '../assets/scripts/core/systems/BattleRoster';
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
@@ -147,6 +147,17 @@ export function createBattleRecordStatsSuite(): TestSuite {
         });
         assert.equals('出征軍勢 8000｜返還 300｜戰損 700｜糧草 -14', lines[0]);
         assert.equals('城市兵源 10000→9300｜補兵 750/季｜約 1 季恢復', lines[1]);
+    });
+
+    suite.test('GameSession：戰後結算回傳實際入帳的救治傷兵與陣亡（PROG-2-11831）', async () => {
+        const session = new GameSession(7);
+        session.setRosterStore(new InMemoryRosterStore([adult('g')]));
+        const settled = await session.recordBattle(['g'], 'player-win', { sortie: { lostTroops: 1000, foodSpent: 10 } });
+        const loss = settled.sortieLossApplied!;
+        assert.equals(1000, loss.wounded + loss.killed, '傷兵加陣亡等於實際入帳的損兵');
+        assert.equals(600, loss.wounded);
+        assert.equals(400, loss.killed);
+        assert.equals(['救治傷兵 600', '陣亡 400'].join('|'), formatSortieLossLines(loss).join('|'));
     });
 
     suite.test('GameSession：出征設定讀儲備；戰後寫回兵源、糧草、戰績並存檔；換季補兵；讀檔還原', async () => {

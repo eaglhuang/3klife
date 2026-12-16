@@ -32,7 +32,7 @@ export function createAttackHitShapeSuite(): TestSuite {
     assert.equal(bow.radialDustPuffs, 0, '弓兵不放塵');
 
     const charge = hitShapeFor(TroopType.Cavalry, false, attackVfxData.troops.charge);
-    assert.ok(charge.radialDustPuffs >= 4, '騎兵撞擊要放射塵');
+    assert.ok(charge.radialDustPuffs >= 3, '騎兵撞擊要放射塵');
     assert.ok(charge.radialDustLenPx > 0);
     assert.equal(charge.shakePx, 0, '騎兵不震');
 

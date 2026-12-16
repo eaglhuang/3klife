@@ -331,6 +331,23 @@ export class LifeWorksLedger {
         return { outcome, work };
     }
 
+    /**
+     * 專屬玩法成品直接入帳本（PROG-2-12179）：練習小遊戲做出的成品（如鑄劍）不走配方試做，
+     * 以玩法算出的分數定品質，名稱由呼叫端依成品表與語系帶入。回傳新作品。
+     */
+    public addPracticeWork(input: { recipeId: string; name: string; score: number; generalId: string; skillId: string; lv: number; familyName: string; year: number; season: number; seed?: string }): LifeWork {
+        const uid = `w_${this._nextUid++}`;
+        const work: LifeWork = {
+            uid, recipeId: input.recipeId, seed: input.seed ?? `practice:${uid}:${input.year}:${input.season}`,
+            quality: qualityOfScore(this._affix, input.score), score: input.score, affixIds: [], customName: input.name,
+            engraving: { familyName: input.familyName }, makers: [{ generalId: input.generalId, skillId: input.skillId, lv: input.lv }],
+            ownerId: input.generalId, heirloom: false, heirloomChain: [], createdAt: { year: input.year, season: input.season },
+        };
+        this._works.set(uid, work);
+        this.compress();
+        return work;
+    }
+
     public rename(uid: string, name: string): NameResult {
         const w = this._works.get(uid);
         return w ? renameWork(w, name, this._affix) : { ok: false, reason: 'empty' };

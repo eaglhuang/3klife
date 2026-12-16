@@ -6,7 +6,7 @@ import * as crypto from 'crypto';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { generalSpineConfig, parseMountedList, setMountedList } from '../assets/scripts/battle/shared/UnitPresentationConfig';
+import { generalSpineConfig, parseMountedList, setMountedList, troopSpineConfig } from '../assets/scripts/battle/shared/UnitPresentationConfig';
 import { assert, TestSuite } from './TestRunner';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -87,6 +87,17 @@ export function createMountedListWiringSuite(): TestSuite {
         assert.equals('attack_spear', zhao.clips.attack.name);
         assert.equals('gallop', zhao.clips.move.name);
         setMountedList(null);
+    });
+
+    suite.test('小兵騎兵（PROG-2-11746）：騎乘骨架設 cast 施法動作（退 attack_spear）；步兵不設 castClip', () => {
+        const blue = troopSpineConfig('cavalry', false);
+        assert.isTrue(blue.path.includes('soldier_cavalry_blue__mount_horse_bay'));
+        assert.equals('cast', blue.castClip!.name);
+        assert.equals('attack_spear', blue.castClip!.fallback);
+        const red = troopSpineConfig('cavalry', true);
+        assert.isTrue(red.path.includes('soldier_cavalry_red__mount_horse_bay'));
+        assert.equals('cast', red.castClip!.name);
+        assert.equals(undefined, troopSpineConfig('infantry', false).castClip);
     });
 
     suite.test('fallback：表未載入用舊包；表的包缺圖退舊包；舊包也缺圖退步行；tier 0 步行', () => {

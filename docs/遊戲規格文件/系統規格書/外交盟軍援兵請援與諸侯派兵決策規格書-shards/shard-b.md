@@ -207,6 +207,7 @@ laneScore = wPressure * pressure * (0.5 + aggression/100)
 - 暫定權重 `wPressure=1.0`、`wGap=0.8`、`wDanger=0.6`；放 `ally-aid-tuning.json`。
 - 戰場事實（兵力分布、敵將所在、相剋）由戰場專家提供查詢介面；缺資料時退回中路。
 - 上場時機：開戰後 `arriveAfterSec` 到達，顯示「某某從第 N 路來援」。
+- **12/12 實作現況（使用者 12/12 本人確認：依本節權重挑路）**：`ally-aid-battle-tuning.json` 的 `lanePick` 開關預設 `laneScore`（本節公式，權重 1.0／0.8／0.6 放同檔 `laneWeights`）；`fewestPlayer`（挑我方部隊最少的路）留作備案。`danger` 暫以「該路有敵方主將」計（相剋資料戰場尚無介面），`aggression`／`honor`／`caution` 缺值取 50。
 
 ### 5.12 結盟流程、永久、上限 3（使用者裁決）
 

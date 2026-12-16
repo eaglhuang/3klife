@@ -1,0 +1,7 @@
+{
+  "world.event.war_declare_formal.headline": "{actor}が主君に宣戦布告した",
+  "world.event.war_declare_grievance.headline": "{actor}が挙兵し、主君の不義を責める",
+  "world.event.war_declare.choice.appease": "贈り物で和を請う",
+  "world.event.war_declare.choice.fight": "軍を整えて迎え撃つ",
+  "world.event.war_declare.choice.ally": "使者を送り同盟に助けを請う"
+}

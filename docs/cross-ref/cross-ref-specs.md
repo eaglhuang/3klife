@@ -247,27 +247,30 @@
 | 官職權限快照 API | doc_spec_0591 | 權限檢查範例 |
 | SYNC-06 補丁白名單（server/schema/sync06-patch-whitelist.ts） | 見 PROG-2-1396 | doc_spec_1182 5.7（clientOwned／critical 拆分） |
 
-### 雲端伺服器架構（SRV，PROG-2-11639、PROG-2-11660、PROG-2-11679）
+### 雲端伺服器架構（SRV，PROG-2-11639、PROG-2-11660、PROG-2-11679、PROG-2-12010）
 
-> 總綱 doc_spec_1608（Cloudflare Workers ＋ 每位玩家一個 Durable Object ＋ D1）；分規格 doc_spec_1609～1612。母規格為 doc_spec_1182 第 5 章，本組規格是第 5 章「網路 adapter」那一端的落地。錯誤碼提案 E700～E799 已在 doc_spec_1182 5.3 表登記為提案。
+> 總綱 doc_spec_1608（Cloudflare Workers ＋ 每位玩家一個 Durable Object ＋ D1）；分規格 doc_spec_1609～1621（SRV-01～SRV-13）。母規格為 doc_spec_1182 第 5 章，本組規格是第 5 章「網路 adapter」那一端的落地。錯誤碼 E700～E799 已於 2026-12-12 定案，登記在 doc_spec_1182 5.3 表與 doc_spec_0655（PROG-2-11694）。
 
 | doc_id | 規格書 | 說明 |
 |---|---|---|
-| doc_spec_1608 | 雲端伺服器架構總綱規格書.md | SRV-00：元件與部署、A／B／C 資料分級（掛在 5.7 clientOwned／critical）、擴充 5.8 的 hybrid、JWT 帳號、原生本機存檔、成本路線、實作順序、待決題 Q-SRV-01～04、諸侯策略包方向 |
-| doc_spec_1609 | 命令上傳與伺服器重演同步協定規格書.md | SRV-01：持久化 outbox 與遙測佇列分離、CommandRecord（seedRef、configVer、contentVer）、批次裁決、baseRev 衝突、種子批次、伺服器時間夾制、內容下行、/sync 端點遷移、E700～E719 |
-| doc_spec_1610 | 伺服器權威防作弊與收據驗證規格書.md | SRV-02：現有原型三個缺口修法、A 級權威、每小時上限與異常紀錄、Google／Apple／綠界收據與退款、購買帳本、E720～E749 |
-| doc_spec_1611 | 戰鬥決定性重演與雙排行榜規格書.md | SRV-03：三處 Math.random 退路、戰鬥純函式化、重演雜湊契約測試、單機諸侯武將風雲與全球排行榜、對手快照池、E750～E769 |
-| doc_spec_1612 | NPC台詞中台全球快取鍵與配額規格書.md | SRV-04：快取鍵＝所有變因、情境宣告變因、封閉記憶標籤、插槽、Worker 配額與全域預算、審核入庫、E770～E789；npc-brain 端另開卡 |
-| doc_spec_1613 | 雲端伺服器待決題建議方案.md | SRV-05：Q-SRV-01 Web 離線優先兩步走、Q-SRV-03 E7xx 加 E790～E799、Q-SRV-04 四項衝突收斂、Q-SRV-20 綠界遊戲點數詢問清單；Q-SRV-04 已於 12/11 確認並回寫，其餘待使用者確認 |
+| doc_spec_1608 | 雲端伺服器架構總綱規格書.md | SRV-00：元件與部署、A／B／C 資料分級（掛在 5.7 clientOwned／critical）、擴充 5.8 的 hybrid、JWT 帳號、原生本機存檔、成本路線、實作順序、M1／M2／M3 三個里程碑、重演 CPU 與免費額度降級、退出路線、待決題 Q-SRV-01～04、諸侯策略包方向 |
+| doc_spec_1609 | 命令上傳與伺服器重演同步協定規格書.md | SRV-01：持久化 outbox 與遙測佇列分離、CommandRecord（seedRef、configVer、contentVer）、批次裁決、baseRev 衝突、種子批次、伺服器時間夾制、內容下行、/sync 端點遷移、ruleVer、三種裁決深度（記錄／上限／抽樣重演）、先記錄後強制、部分拒絕不連鎖、A 級獨立 aRev、種子依序消耗、E700～E719 |
+| doc_spec_1610 | 伺服器權威防作弊與收據驗證規格書.md | SRV-02：現有原型三個缺口修法、A 級權威、每小時上限與異常紀錄、Google／Apple／綠界收據與退款、購買帳本、跨庫兩段式發貨與補發、電子發票與退款、付費前綁定、額度用完降級、E720～E749 |
+| doc_spec_1611 | 戰鬥決定性重演與雙排行榜規格書.md | SRV-03：三處 Math.random 退路、戰鬥純函式化、重演雜湊契約測試、單機諸侯武將風雲與全球排行榜、對手快照池、整數與定點數、禁用函式自動檢查、穩定排序、V8／JSC 雙引擎一致、全球榜先合理性檢查＋抽樣重演、E750～E769 |
+| doc_spec_1612 | NPC台詞中台全球快取鍵與配額規格書.md | SRV-04：快取鍵＝所有變因、情境宣告變因、封閉記憶標籤、插槽、Worker 配額與全域預算、審核入庫、線上生成預設關閉與開啟條件、每情境鍵數上限、Render 休眠逾時、E770～E789；npc-brain 端另開卡 |
+| doc_spec_1613 | 雲端伺服器待決題建議方案.md | SRV-05：Q-SRV-01 Web 離線優先兩步走、Q-SRV-03 E7xx 加 E790～E799、Q-SRV-04 四項衝突收斂、Q-SRV-20 綠界遊戲點數詢問清單；Q-SRV-04 已於 12/11、Q-SRV-01 與 03 已於 12/12 確認並回寫；Q-SRV-20 由使用者書面詢問綠界 |
 | doc_spec_1614 | 伺服器API端點與命令封包規格書.md | SRV-06：共用規則與 HTTP 狀態對照、端點清單、命令 A／B／C 分級、shared/api/ServerProtocol.ts 型別、DO 內部 RPC、E790～E799、契約測試 |
 | doc_spec_1615 | 伺服器資料表結構規格書.md | SRV-07：PlayerAuthority SQLite 表、D1 表、KV 鍵、R2 路徑、客戶端欄位對照 |
-| doc_spec_1616 | 伺服器部署環境與免費額度成本路線規格書.md | SRV-08：三個環境、wrangler.toml 大綱、祕密清單、GitHub Actions、監控、成本階段（含 Render 現況）、首次設定由使用者本人做的步驟 |
-| doc_spec_1617 | 伺服器程式模組拆分與開發任務規格書.md | SRV-09：server-cf 與 core/api/remote 目錄、引用守門 check-server-imports、流程、開發卡 PROG-2-11661～11677 與依賴 |
+| doc_spec_1616 | 伺服器部署環境與免費額度成本路線規格書.md | SRV-08：三個環境、wrangler.toml 大綱、祕密清單、GitHub Actions、監控、成本階段（含 Render 現況）、首次設定由使用者本人做的步驟、免費額度一覽、重演 CPU 實測（PROG-2-11930） |
+| doc_spec_1617 | 伺服器程式模組拆分與開發任務規格書.md | SRV-09：server-cf 與 core/api/remote 目錄、引用守門 check-server-imports、流程、開發卡 PROG-2-11661～11677 與依賴、里程碑欄、共用程式耦合控制、Express 原型下線 |
 | doc_spec_1618 | 雲端伺服器抗轟炸與連續請求防護規格書.md | SRV-10：WAF／Rate Limiting binding／PlayerAuthority 三層防線、請求等級與建議初值、伺服器指定冷卻（notBefore 冷卻鎖、指數加長、伺服器亂數錯開）、金流冪等與一人一筆、回呼驗簽先行、LLM 同鍵只生成一次與全域併發、斷路器、沿用 E008 不新增碼 |
+| doc_spec_1619 | 伺服器災難復原與營運監控規格書.md | SRV-11：由帳本重建餘額、D1 Time Travel 與 DO 書籤回溯、R2 冷備份、還原演練、告警、DO 延遲遷移、灰度與回退、事故手冊、退出路線 |
+| doc_spec_1620 | 伺服器隱私與帳號刪除規格書.md | SRV-12：個人資料清單、保存期限、App 內刪除帳號（7 天冷靜期、Apple token 撤銷）、資料匯出、存取控制、E796／E797 |
+| doc_spec_1621 | 伺服器測試規格書.md | SRV-13：測試層級與環境、TC-SRV 各區案例、每張開發卡必過測試、測試替身 |
 
 | 規格書 | 被依賴（下游） | 依賴（上游） |
 |---|---|---|
-| doc_spec_1608 | doc_spec_1609、doc_spec_1610、doc_spec_1611、doc_spec_1612 | doc_spec_1182、doc_tech_0010、doc_spec_1247、doc_spec_1287 |
+| doc_spec_1608 | doc_spec_1609～doc_spec_1621 | doc_spec_1182、doc_tech_0010、doc_spec_1247、doc_spec_1287 |
 | doc_spec_1609 | doc_spec_1610、doc_spec_1611、doc_spec_1612 | doc_spec_1608、doc_spec_1182、doc_tech_0010、doc_spec_0662、doc_spec_0469 |
 | doc_spec_1610 | doc_spec_1611 | doc_spec_1608、doc_spec_1609、doc_spec_1182、doc_spec_0469、doc_spec_0683 |
 | doc_spec_1611 | — | doc_spec_1608、doc_spec_1609、doc_spec_1610、doc_spec_1287、doc_spec_0512 |
@@ -278,6 +281,9 @@
 | doc_spec_1616 | doc_spec_1617 | doc_spec_1608、doc_spec_1614、doc_spec_1615 |
 | doc_spec_1617 | — | doc_spec_1608～doc_spec_1616 |
 | doc_spec_1618 | doc_spec_1617 | doc_spec_1608、doc_spec_1610、doc_spec_1612、doc_spec_1614、doc_spec_0656、doc_spec_1182 |
+| doc_spec_1619 | doc_spec_1620、doc_spec_1621 | doc_spec_1608、doc_spec_1615、doc_spec_1616 |
+| doc_spec_1620 | doc_spec_1621 | doc_spec_1608、doc_spec_1615、doc_spec_0683 |
+| doc_spec_1621 | — | doc_spec_1608～doc_spec_1620 |
 
 > 已回寫（Q-SRV-04，12/11，PROG-2-11679）：doc_tech_0010 雜湊不符改 E011（E005 維持 SCHEMA_TOO_OLD）、doc_spec_0469 GCH-14 限本機抽、doc_spec_0007／doc_spec_0512 名將挑戰賽三階段路線、doc_spec_0020 出兵門檻 0.75（暫定）與 14 國。
 
@@ -304,7 +310,7 @@
 |---|---|---|
 | doc_spec_1264 | 學府支援卡與教官池規格書.md | 連線卡（支援卡）：三類同池、等級＋傳承、效果欄、到場與促膝論道、57 段連續事件、點撥、師門牌組與師承組合、風格加權、四池轉蛋與 `POOL_SUPPORT`、共用框架對應、實作卡 SUP-1～15；shard-a～h（doc_spec_1265～1272，e～g 為 25 張卡附錄） |
 | doc_spec_1595 | 學府培育機制拆解_賽馬娘對照.md | 賽馬娘機制拆解與三國化提案、PM 12/06 裁定；§7 為 12/09 逐 PR 實作狀態表（已合併／草稿待截圖／未做）。12/09 規格同步各規格書的「12/09 更新」小節以此表為進度基準 |
-| doc_spec_1570 | 學府培育心情季事件與期中達標規格書.md | §7 12/09 更新：期中門檻 500、季事件池 12 件、彩圈提早（現身率 75%、好感增量 40、冷卻 6 回合）、出遊與療養 |
+| doc_spec_1570 | 學府培育心情季事件與期中達標規格書.md | §7 12/09 更新：期中門檻 600（第 18 回合，12/12 取代 500）、季事件池 42 筆（12/12 取代 12 件）、彩圈提早（現身率 75%、好感增量 40、冷卻 6 回合）、出遊與療養 |
 | doc_spec_1150 | 學府培育畢業評級模型與三份成績單定型規格書.md | 12/09 更新：學府結業評級改用 RatingScore（S≥430／A≥400／B≥250）、結業藍紅綠因子、天賦覺醒寫回 |
 | doc_spec_1599 | 學府培育12-09裁定彙整.md | 12/09 下午使用者 8 條裁定彙整與回寫位置（結業因子進傳承池、女神祈禱、彩圈五維、期中不補考、學制、外出相遇、師恩、台詞庫） |
 | doc_spec_1133 | 學府精力消耗失敗率分段模型與教官同格協同規格書.md | 12/09 更新：出遊（不算休息）與療養（先算休息）的疲勞判定 |
@@ -373,3 +379,10 @@
 | doc_spec_1510 | Q版生活作息與情報找人規格書.md | docs/遊戲規格文件/系統規格書/Q版生活作息與情報找人規格書-shards/shard-a.md | 武將晨午晚夜作息表（8 種作息型＋名將覆寫＋季節節慶疊層＋占用優先）、茶館酒館打聽線索（慣例／實況、準確度公式、口碑、熟客額度）、找到後互動（不扣 6 次的打聽、送禮置頂標星、結緣私塾）、只存接觸過的武將、兩條並行線接點、TC-01～08（QLIFE-04，PROG-2-10348）|
 | doc_spec_1534 | Q版武將主動求助事件規格書.md | docs/遊戲規格文件/系統規格書/Q版武將主動求助事件規格書.md | 武將主動求助事件（HELP-01）：首年前兩季保底每季 1～2 件、十一種白話煩惱、解法連生活技能／拜訪／轉蛋／戰鬥／銀兩、失敗不懲罰、台詞性別參數、任務＋劇情＋獎勵共用框架、台詞系統 helpRequest 擴充欄位、一年不卡關算例、TC-HELP-01～06（PROG-2-10368） |
 | doc_spec_1607 | 學府女神祈禱年度過渡爆發規格書.md | 女神祈禱：每年都演含結業年、先祈禱再評級、壓縮 450 以上 ×0.8／400 以上 ×0.9（12/09 裁定，#3716）、整年累計 yearTrainByStat／yearRingByStat；九格演出與存檔接線未做 |
+
+### 生活技能專屬玩法（PROG-2-12013，2026-12-12）
+
+| Doc ID | 標題 | 相對路徑 | 摘要說明 |
+|---|---|---|---|
+| doc_spec_1634 | 生活技能專屬玩法企劃表.md | docs/遊戲規格文件/系統規格書/生活技能專屬玩法企劃表.md | 52 項技能各一套專屬玩法：框架、6 組企劃表（玩法名稱、核心操作、專屬變化、成功條件、需要的圖案） |
+| doc_spec_1635 | 生活技能專屬玩法缺圖清單.md | docs/遊戲規格文件/系統規格書/生活技能專屬玩法缺圖清單.md | 專屬玩法缺的正式圖案清單，派美術用 |

@@ -49,7 +49,7 @@ export function createJiangdongGimmickSuite(): TestSuite {
         const t = resolveAcademyAction(s, { actionType: 'REST' }, G);
         assert.isTrue(jiangdongPayloadOf(t).inspectionGradeA);
         assert.equals(before + 20, t.stats.lea);
-        assert.isTrue(t.chronicles.some((c) => c.title === '長江大閱兵'));
+        assert.isTrue(t.chronicles.some((c) => c.kind === 'JIANGDONG_PARADE'));
     });
 
     suite.test('結業發放專屬戰法與特質', () => {

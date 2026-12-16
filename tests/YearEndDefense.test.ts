@@ -24,6 +24,7 @@ import { LegacyService } from '../assets/scripts/core/services/LegacyService';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 function readData(name: string): unknown {
     return JSON.parse(readFileSync(join(__dirname, '..', 'assets/resources/data', name), 'utf8'));
 }
@@ -135,7 +136,7 @@ export function createYearEndDefenseSuite(): TestSuite {
     });
 
     suite.test('大廳接線：第 4 季結束先開打守城、打完回大廳自動換年、結算窗不可重打', () => {
-        const lobby = readFileSync(join(__dirname, '..', 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const lobby = readLobbySceneSources();
         assert.isTrue(lobby.includes('if (this._isYearEndDefenseDue()) {'));
         assert.isTrue(lobby.includes('void this._resumeYearEndRollover();'));
         assert.isTrue(lobby.includes('() => this._isYearEndDefenseDue());'));
@@ -144,7 +145,7 @@ export function createYearEndDefenseSuite(): TestSuite {
     });
 
     suite.test('守城回大廳換年不等全部背景面板：換年用面板 id 都在掛載清單、且先補建再換年（PROG-2-10163）', () => {
-        const lobby = readFileSync(join(__dirname, '..', 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const lobby = readLobbySceneSources();
         for (const id of YEAR_END_RESUME_MOUNT_IDS) {
             assert.isTrue(lobby.includes(`{ id: '${id}'`), `背景掛載清單缺 ${id}`);
         }

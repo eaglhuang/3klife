@@ -55,6 +55,21 @@ export interface HallMapEvent {
     /** 兩端根據地（州 id）：行動方（攻方、來使）與對象方。兩端都有時演出畫兩地之間的線。 */
     fromProvinceId?: string;
     toProvinceId?: string;
+    /** 以下為天下大地圖（WorldMapAnimPlanner）用的選填欄位；舊呼叫端不給也照常運作。 */
+    /** 行動方所在城 id（缺則退回 fromProvinceId 的州首府）。 */
+    fromCityId?: string;
+    /** 對象方所在城 id（缺則退回 toProvinceId 的州首府）。 */
+    toCityId?: string;
+    /** 雙方君主 id（[攻方, 守方]）；有值才會在抵達後播君主對撞。 */
+    rulers?: [string, string];
+    /** 本事件被攻克的城 id；有值才會插旗換色。 */
+    capturedCityId?: string;
+    /** 攻克後的新持有者顏色（#RRGGBB）。 */
+    newOwnerColor?: string;
+    /** 攻克前的舊持有者顏色（#RRGGBB）。 */
+    oldOwnerColor?: string;
+    /** 行動方兵力強度（任意正整數刻度，人數分級用）；缺則取最低一級。 */
+    attackPower?: number;
 }
 
 /** 兩地演出線的端點，相對事件標記（事件州中心）的位移，單位同 ping 節點本地像素。 */

@@ -1,0 +1,8 @@
+{
+  "ui.academy.flow.settle.rival.midterm.win": "中間：{0}に勝ちました（{0} {1}、あなた {2}）",
+  "ui.academy.flow.settle.rival.midterm.lose": "中間：{0}がわずかに上でした（{0} {1}、あなた {2}）",
+  "ui.academy.flow.settle.rival.midterm.draw": "中間：{0}と互角でした（{0} {1}、あなた {2}）",
+  "ui.academy.flow.settle.rival.final.win": "期末：{0}に勝ちました（{0} {1}、あなた {2}）",
+  "ui.academy.flow.settle.rival.final.lose": "期末：{0}がわずかに上でした（{0} {1}、あなた {2}）",
+  "ui.academy.flow.settle.rival.final.draw": "期末：{0}と互角でした（{0} {1}、あなた {2}）"
+}

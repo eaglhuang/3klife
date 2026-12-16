@@ -12,6 +12,8 @@ import {
     ACADEMY_MIDTERM_PROGRESS_FALLBACK_ZH_TW,
     ACADEMY_MIDTERM_PROGRESS_TEXT_KEYS,
     ACADEMY_MIDTERM_PROGRESS_TONE_SLOTS,
+    ACADEMY_MIDTERM_RESULT_HOLD_TURNS,
+    isAcademyMidtermBarVisible,
     academyMidtermProgressView,
     buildAcademyMidtermProgressModel,
     type AcademyMidtermProgressTone,
@@ -69,7 +71,7 @@ const identity = (key: string): string => key;
 export function createAcademyMidtermProgressBarSuite(): TestSuite {
     const suite = new TestSuite('AcademyMidtermProgressBar (學府期中目標進度條)');
 
-    suite.test('目標總分與目標回合來自 JSON；目標總分為 600', () => {
+    suite.test('目標總分與目標回合來自 JSON；目標總分為 600（12/12 使用者本人確認）', () => {
         const model = buildAcademyMidtermProgressModel(snapshotWith(300, 3));
         assert.equals(ACADEMY_GROWTH_RULES.midtermGoal.fiveStatTotalAtLeast, model.goalTotal);
         assert.equals(600, model.goalTotal);
@@ -79,7 +81,7 @@ export function createAcademyMidtermProgressBarSuite(): TestSuite {
     suite.test('目前分數為五維加總；進度比例 = 目前 ÷ 目標，夾在 0～1', () => {
         const half = buildAcademyMidtermProgressModel(snapshotWith(300, 3));
         assert.equals(300, half.currentTotal);
-        assert.equals(0.5, half.fillRatio);
+        assert.equals(300 / 600, half.fillRatio);
         const over = buildAcademyMidtermProgressModel(snapshotWith(700, 5));
         assert.equals(1, over.fillRatio, '超過目標時比例夾在 1');
         const zero = buildAcademyMidtermProgressModel(snapshotWith(0, 1));
@@ -193,6 +195,27 @@ export function createAcademyMidtermProgressBarSuite(): TestSuite {
         const screen = readJson<{ layout: string; skin: string }>(path.join(SPEC, SCREEN_FILE));
         assert.equals('academy-midterm-progress-bar-main', screen.layout, 'screen 指向版面');
         assert.equals('academy-midterm-progress-bar-default', screen.skin, 'screen 指向 skin');
+    });
+
+    suite.test('期中已過：結果態看期中旗標（已達標／未達標），不看之後增加的總分；留兩回合', () => {
+        const goalTurn = ACADEMY_GROWTH_RULES.midtermGoal.turn;
+        const goal = ACADEMY_GROWTH_RULES.midtermGoal.fiveStatTotalAtLeast;
+        const missed = buildAcademyMidtermProgressModel(snapshotWith(goal + 50, goalTurn + 1, undefined, true));
+        assert.equals('miss', missed.tone, '期中沒達標：之後練高了也維持未達標');
+        assert.isFalse(missed.met);
+        const hit = buildAcademyMidtermProgressModel(snapshotWith(goal - 100, goalTurn + 1, undefined, false));
+        assert.equals('met', hit.tone);
+        assert.isTrue(hit.met);
+        assert.isTrue(isAcademyMidtermBarVisible(goalTurn + ACADEMY_MIDTERM_RESULT_HOLD_TURNS, goalTurn));
+        assert.isFalse(isAcademyMidtermBarVisible(goalTurn + ACADEMY_MIDTERM_RESULT_HOLD_TURNS + 1, goalTurn));
+    });
+
+    suite.test('舊存檔缺 midtermMissed：期中已過也退回即時判定，沒達標不誤報已達標', () => {
+        const goalTurn = ACADEMY_GROWTH_RULES.midtermGoal.turn;
+        const goal = ACADEMY_GROWTH_RULES.midtermGoal.fiveStatTotalAtLeast;
+        const legacy = buildAcademyMidtermProgressModel(snapshotWith(goal - 100, goalTurn + 1));
+        assert.isFalse(legacy.met, '總分沒到門檻');
+        assert.equals('miss', legacy.tone);
     });
 
     return suite;
