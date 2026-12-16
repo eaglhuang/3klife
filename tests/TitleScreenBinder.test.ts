@@ -2,7 +2,10 @@
  * TitleScreenBinder.test.ts — 遊戲入口標題畫面點擊接線（UI-2-0158）
  */
 import { assert, TestSuite } from './TestRunner';
-import { TitleScreenBinder } from '../assets/scripts/ui/core/TitleScreenBinder';
+import * as fs from 'fs';
+import * as path from 'path';
+import { findUcufNode } from '../assets/scripts/ui/core/UcufNodeLookup';
+import { TitleScreenBinder, TITLE_SIDE_IDS } from '../assets/scripts/ui/core/TitleScreenBinder';
 
 const TAP = 'touch-end';
 
@@ -72,6 +75,24 @@ export function createTitleScreenBinderSuite(): TestSuite {
         new TitleScreenBinder(root, TAP, { onStart: () => { count++; } });
         root.tap([]);
         assert.equals(count, 1, '整頁點擊');
+    });
+
+    suite.test('標題 layout 檔：開始與每顆側邊鈕都帶 _ucufId（只有 id 會讓 runtime 找不到節點，設定／帳號鈕沒綁上）', () => {
+        const dir = path.join(__dirname, '..', 'assets', 'resources', 'ui-spec', 'layouts');
+        for (const file of ['title-screen.layout.json', 'title-screen.json']) {
+            const json = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
+            const toNode = (spec: any): FakeNode => new FakeNode(String(spec.name ?? ''), (spec.children ?? []).map(toNode), typeof spec._ucufId === 'string' ? spec._ucufId : undefined);
+            const root = toNode(json.root);
+            for (const id of ['start', ...TITLE_SIDE_IDS]) {
+                assert.isTrue(findUcufNode(root, `title-screen.${id}`) !== null, `${file} 找不到 title-screen.${id}`);
+            }
+            // 每個寫了語意 id 的節點，_ucufId 都要同值
+            const walk = (spec: any): void => {
+                if (typeof spec.id === 'string' && spec.id.indexOf('title-screen.') === 0) assert.equals(spec.id, spec._ucufId, `${file} ${spec.name} 缺 _ucufId`);
+                (spec.children ?? []).forEach(walk);
+            };
+            walk(json.root);
+        }
     });
 
     return suite;
