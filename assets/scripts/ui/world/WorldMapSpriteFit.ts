@@ -11,6 +11,7 @@ import { Sprite, UITransform } from 'cc';
 export function fitSpriteToSize(sprite: Sprite | null | undefined, w: number, h: number): void {
     if (!sprite) return;
     sprite.sizeMode = Sprite.SizeMode.CUSTOM;
-    const ui = sprite.node.getComponent(UITransform);
+    const host = (sprite as unknown as { node: { getComponent(c: typeof UITransform): UITransform | null } }).node;
+    const ui = host.getComponent(UITransform);
     if (ui) ui.setContentSize(w, h);
 }
