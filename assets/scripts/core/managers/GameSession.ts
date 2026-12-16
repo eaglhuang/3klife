@@ -314,6 +314,7 @@ import { visibleFactorColors as factorColorsVisibleAtLevel } from '../systems/Fa
 import { specialActionFactorTags } from '../systems/BattleSpecialActions';
 import { applyDuplicatePull, RebirthPullResult } from '../systems/Rebirth';
 import { applyInfusionStats, bloodlineInfusionGrant, tallyInfusionLevelOf, type InfusionRecord } from '../systems/DuplicatePullRouting';
+import { resolveChildName, type ChildNameContext, type ChildNameError } from '../systems/ChildNaming';
 import { bondedMercenaryGeneralIds, duplicatePopupGeneralIds, mercenaryRebirthStatCap } from '../systems/MercenaryRebirth';
 import { randomizePulledTactics } from '../systems/TacticRandomization';
 import { resolveReleaseEpiphanyWithTactic, type ReleaseEpiphanyTacticResult } from '../systems/ReleaseEpiphany';
@@ -1019,6 +1020,8 @@ export class AcademyFrozenError extends Error {
 
 /** 合法成品品項 id 集合（讀檔修復用，PROG-2-10949）。 */
 const KNOWN_PRODUCT_ITEM_IDS: ReadonlySet<string> = knownProductItemIds(DEFAULT_LIFE_GOODS);
+
+type NamableChild = { motherId?: string; fatherId?: string; namedByPlayer?: boolean; pregnancySeasonsLeft?: number };
 
 export class GameSession implements AcademyRecordPort {
     private _clock = new GameClock();
@@ -3695,6 +3698,26 @@ export class GameSession implements AcademyRecordPort {
         if (!gift) return;
         const giver = roster.find((g) => g.id === gift.giverId);
         this._emit(GAME_SESSION_EVENTS.OathGiftGiven, { childId, childName: child.name, giverName: giver?.name ?? gift.giverId, giverGender: giver?.gender, gift } satisfies OathGiftGivenPayload);
+    }
+
+    /** 剛出生、玩家還沒取過名的孩子（母親已生產完）；大廳接「孩子出生」頁用 */
+    public pendingChildNaming(): (ChildNameContext & { motherId: string })[] {
+        const roster = this._roster.getAll() as (GeneralConfig & NamableChild)[];
+        const byId = new Map(roster.map((g) => [g.id, g]));
+        return roster
+            .filter((g) => g.motherId && (g.age ?? 0) <= 0 && !g.namedByPlayer && !(byId.get(g.motherId)?.pregnancySeasonsLeft ?? 0))
+            .map((g) => ({ childId: g.id, gender: g.gender, motherId: g.motherId!, motherName: byId.get(g.motherId!)?.name, fatherName: byId.get(g.fatherId ?? '')?.name }));
+    }
+
+    /** 幫孩子取名（只能一次）；空白＝預設名 */
+    public async renameChild(childId: string, input: string): Promise<{ ok: true; name: string } | { ok: false; reason: ChildNameError | 'notFound' }> {
+        const ctx = this.pendingChildNaming().find((c) => c.childId === childId);
+        if (!ctx) return { ok: false, reason: 'notFound' };
+        const result = resolveChildName(input, ctx);
+        if (!result.ok) return result;
+        this._roster.replaceAll(this._roster.getAll().map((g) => (g.id === childId ? ({ ...g, name: result.name, namedByPlayer: true } as GeneralConfig) : g)));
+        if (this._autoSave && this._save) await this.save();
+        return result;
     }
 
     /** 本季剛出生的子嗣（母親本季待產結束）各擲一次誕生贈禮 */
