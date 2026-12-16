@@ -260,8 +260,7 @@ import { BLOODLINE_VIGNETTE_CELL_COUNT, bloodlineVignetteOpenLabel, bloodlineVig
 import { installOfficerTierTable, type OfficerTierRow } from '../../core/systems/OfficerTierTable';
 import { shouldShowMentorUnlockPrompt } from '../../core/systems/MentorGuidance';
 import { buildPromotionHallGuide, buildRankUnlockPopupView, installOfficerFeatureUnlocks, lobbyActionLock, type LobbyActionLock, lockedActionToast, nextRankPreviewLine, PromotionHallGuide } from '../../core/systems/OfficerFeatureUnlocks';
-import { YEAR1_STRIP, year1StripTop } from '../core/Year1StripLayout';
-import { buildLockReason, buildYear1StripWire, lockReasonText } from '../../core/systems/Year1ProgressHint';
+import { buildLockReason, lockReasonText } from '../../core/systems/Year1ProgressHint';
 import { loadRecruitLine, topRarityGeneralId } from '../../core/dialogue/RecruitLineSpeech';
 import { seeGeneralFirstMet } from '../../core/dialogue/FirstMeetLobby';
 import type { RecruitLineSituation } from '../../core/dialogue/RecruitLineService';
@@ -3960,8 +3959,6 @@ export class LobbyScene extends Component {
             get pendingCeremonyYear() { return scene._pendingCeremonyYear; }, set pendingCeremonyYear(v) { scene._pendingCeremonyYear = v; },
             get year1Goals() { return scene._year1Goals; }, set year1Goals(v) { scene._year1Goals = v; },
             get year1Panel() { return scene._year1Panel; }, set year1Panel(v) { scene._year1Panel = v; },
-            get year1Strip() { return scene._year1Strip; }, set year1Strip(v) { scene._year1Strip = v; },
-            get year1StripLabel() { return scene._year1StripLabel; }, set year1StripLabel(v) { scene._year1StripLabel = v; },
             get todayThreeCard() { return scene._todayThreeCard; }, set todayThreeCard(v) { scene._todayThreeCard = v; },
         };
         return this._seasonPanelsCtxCache;
@@ -4199,7 +4196,6 @@ export class LobbyScene extends Component {
         // 新玩家開場（信、名將登場、宿命轉蛋）期間不顯示進度條也不領獎；開場結束後再接手
         if (this._isOpeningInProgress() || services().session.openingPhase !== null) {
             panel.node.active = false;
-            if (this._year1Strip) this._year1Strip.active = false;
             this.unschedule(this._retryYear1Goals);
             this.scheduleOnce(this._retryYear1Goals, 1);
             return;
@@ -4207,22 +4203,13 @@ export class LobbyScene extends Component {
         services().session.syncYear1Goals();
         this._raiseYear1Host();
         panel.refresh(goals.getView());
-        this._refreshYear1Strip();
         await goals.settle();
         if (this.node?.isValid) {
             panel.refresh(goals.getView());
-            this._refreshYear1Strip();
         }
     }
 
-    /** 首年精簡條（PROG-2-11028）：「第 N/6 步：下一步」；節點只建一次，之後只改字與顯示，位置錨在進度卡正下方中央（Year1StripLayout） */
-    private _year1Strip: Node | null = null;
-    private _year1StripLabel: Label | null = null;
-
-    /** 依 Year1ProgressHint 的接線決策更新精簡條；隱藏時只關顯示 */
-    private _refreshYear1Strip(): void { return seasonPanels.refreshYear1Strip(this._seasonPanelsCtx); }
-
-    /** 「下一步」按鈕與精簡條點擊共用：未解鎖只給提示，已解鎖就開對應功能 */
+    /** 「下一步」按鈕：未解鎖只給提示，已解鎖就開對應功能 */
     private _runYear1GoalsNext(): void { return seasonPanels.runYear1GoalsNext(this._seasonPanelsCtx); }
 
     /** Toast 排隊：一次完成多項時逐則播，每則 2.4 秒 */
@@ -7615,13 +7602,10 @@ export class LobbyScene extends Component {
             const t = (key: string): string => services().i18n.t(key);
             const roaster = after.find((g) => g.id === issue.roasterId);
             const host = this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node;
-            // 小報開著時先收起首年目標卡與步驟條，免得壓住小報標題（總 PM 12/16 第 2 段順手修）
+            // 小報開著時先收起首年目標卡，免得壓住小報標題（總 PM 12/16 第 2 段順手修）
             const year1Host = this.node.getChildByName('Year1GoalsHost');
-            const year1StripNode = this._seasonPanelsCtx.year1Strip;
             const year1WasOn = !!year1Host?.active;
-            const stripWasOn = !!year1StripNode?.isValid && year1StripNode.active;
             if (year1Host) year1Host.active = false;
-            if (year1StripNode?.isValid) year1StripNode.active = false;
             try {
             await this._seasonNewsPopup.show(host, {
                 headlines: issue.headlines,
@@ -7632,7 +7616,6 @@ export class LobbyScene extends Component {
             });
             } finally {
                 if (year1Host?.isValid) year1Host.active = year1WasOn;
-                if (year1StripNode?.isValid) year1StripNode.active = stripWasOn;
             }
         } catch (error) {
             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 季末小報組稿失敗，略過', error);

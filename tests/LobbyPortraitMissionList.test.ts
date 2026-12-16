@@ -30,12 +30,11 @@ export function createLobbyPortraitMissionListSuite(): TestSuite {
         assert.equal(new Set(names.map(difficultyTagColor)).size, names.length);
         assert.equal(difficultyTagColor('不認識'), difficultyTagColor('也不認識'));
     });
-    suite.test('首年目標直式兩行：括號玩笑話不放、第一行帶下一步前綴', () => {
+    suite.test('首年目標直式兩行：括號玩笑話不放、第一行只寫第幾步', () => {
         const lines = year1PortraitLines(
-            { progressText: '首年目標 0/6', hintText: '下一步：打贏第一場戰鬥（別怕，對面比你還緊張！）', nextActionText: '打贏第一場戰鬥（別怕，對面比你還緊張！）' },
-            (p) => `下一步・${p}`,
+            { progressText: '首年目標　第 1 步／共 6 步', hintText: '下一步：打贏第一場戰鬥（別怕，對面比你還緊張！）', nextActionText: '打贏第一場戰鬥（別怕，對面比你還緊張！）' },
         );
-        assert.equal(lines.first, '下一步・首年目標 0/6');
+        assert.equal(lines.first, '首年目標　第 1 步／共 6 步');
         assert.equal(lines.second, '打贏第一場戰鬥');
     });
     suite.test('stripTrailingJoke：沒有括號不動、只去結尾括號、半形也算', () => {

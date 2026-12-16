@@ -3,6 +3,7 @@
  * 鎖住：資料驗證（總獎勵 650）、六項目標各自的完成判定、親子談話替代判定、衝刺前三／安慰獎、
  * 一次性領獎（claimed + grantKey）、舊存檔相容、領獎失敗可重試、進度條文字與按鈕導向、四語系、畫面規格與典禮賀詞。
  */
+import { withYear1ZhFallback } from '../assets/scripts/core/systems/Year1I18nFallback';
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
@@ -372,17 +373,19 @@ export function createYear1GoalsSuite(): TestSuite {
         assert.equals(100, await topController.settle());
     });
 
-    suite.test('進度條文字：X/6、下一步提示、結算收尾', async () => {
+    suite.test('進度條文字與亮段用同一個步數、下一步提示、結算收尾', async () => {
         const { session, api } = await newBundle();
-        const controller = controllerOf(session, api, [], tOf('zh-TW'));
+        const controller = controllerOf(session, api, [], withYear1ZhFallback(tOf('zh-TW')));
         const view = controller.getView();
         assert.isTrue(view.visible);
-        assert.equals('首年目標 0/6', view.progressText);
+        assert.equals('首年目標　第 1 步／共 6 步', view.progressText);
+        assert.equals(1 / 6, view.ratio);
         assert.isTrue(view.hintText.startsWith('下一步：打贏第一場戰鬥'));
         assert.equals('battle', view.nextAction);
         session.reportYear1Goal({ type: 'battle-win' });
         const next = controller.getView();
-        assert.equals('首年目標 1/6', next.progressText);
+        assert.equals('首年目標　第 2 步／共 6 步', next.progressText);
+        assert.equals(2 / 6, next.ratio);
         assert.equals('gacha', next.nextAction);
         assert.isFalse(controller.isGrandSlam(1));
         const rest: Year1GoalEvent[] = [{ type: 'recruit' }, { type: 'domestic' }, { type: 'child-talk' }, { type: 'spouse-count', count: 1 }];
@@ -390,10 +393,22 @@ export function createYear1GoalsSuite(): TestSuite {
         assert.isTrue(controller.isGrandSlam(1));
         assert.isFalse(controller.isGrandSlam(2));
         assert.equals('generalList', controller.getView().nextAction);
+        assert.equals('首年目標　第 6 步／共 6 步', controller.getView().progressText);
         session.recordYear1Sprint(1, 8);
         const wrap = controller.getView();
+        assert.equals('首年目標已結算', wrap.progressText);
         assert.equals(null, wrap.nextAction);
         assert.isTrue(wrap.hintText.startsWith('首年目標已結算，下一年繼續加油'));
+    });
+
+    suite.test('六項全完成：寫全數完成、六段全亮，不會出現第 7 步', async () => {
+        const { session, api } = await newBundle();
+        const finished = { ...session.year1Goals, completed: table.goals.map((g) => g.id) };
+        const allDone = Object.create(session, { year1Goals: { value: finished } }) as typeof session;
+        const view = controllerOf(allDone, api, [], withYear1ZhFallback(tOf('zh-TW'))).getView();
+        assert.equals('首年目標全數完成', view.progressText);
+        assert.equals(1, view.ratio);
+        assert.equals(null, view.nextAction);
     });
 
     suite.test('真實事件接線：打贏戰鬥、招募武將都會推進並發 Year1GoalsChanged；輸掉不算；新開局是全空', async () => {
@@ -499,6 +514,13 @@ export function createYear1GoalsSuite(): TestSuite {
             assert.isTrue(!!skin.slots[slot], `skin 缺 slot ${slot}`);
             assert.isTrue(!!settle.slotRoles[slot], `settle 家族缺 slot 對應 ${slot}`);
         }
+        // 進度條段數＝目標數：分隔線少一條，等距切開軌道
+        const card = layout.root.children[0];
+        const track = card.children.find((n: any) => n.id === 'y1BarTrack');
+        const trackW = card.width - track.widget.left - track.widget.right;
+        const dividers = track.children.filter((n: any) => /^y1BarDivider/.test(n.id));
+        assert.equals(table.goals.length - 1, dividers.length);
+        dividers.forEach((n: any, i: number) => assert.isTrue(Math.abs(n.widget.left + n.width / 2 - trackW * (i + 1) / table.goals.length) <= 1, `${n.id} 位置不等距`));
         // 版面用錨點定位（置中），不寫死橫式絕對座標，保留直式與手機橫式彈性
         assert.isTrue(JSON.stringify(layout).includes('"hCenter"'));
     });
