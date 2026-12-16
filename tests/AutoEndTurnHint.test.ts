@@ -4,7 +4,7 @@ import { BattleController } from '../assets/scripts/battle/controllers/BattleCon
 import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
 import { Faction } from '../assets/scripts/core/config/Constants';
 import { services } from '../assets/scripts/core/managers/ServiceLoader';
-import { AUTO_END_TURN_HINT_KEY, duelButtonLabel, isEndTurnLocked, shouldShowAutoEndTurnHint } from '../assets/scripts/battle/shared/AutoEndTurnHint';
+import { AUTO_END_TURN_HINT_KEY, TUTORIAL_AUTO_ADVANCE_KEY, pickAutoEndHint, duelButtonLabel, isEndTurnLocked, shouldShowAutoEndTurnHint } from '../assets/scripts/battle/shared/AutoEndTurnHint';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 // Cocos view 模組使用 CLI register-cc-test-stub
@@ -136,12 +136,32 @@ export function createAutoEndTurnHintSuite(): TestSuite {
         }
         const flowSrc = readFileSync(join(__dirname, '../assets/scripts/battle/views/TurnFlowManager.ts'), 'utf8');
         assert.contains(flowSrc, 'setEndTurnLocked');
-        assert.contains(flowSrc, "{ placement: 'center', transient: true }");
+        assert.contains(flowSrc, 'pickAutoEndHint');
+        assert.contains(flowSrc, '{ placement: hint.placement, transient: true }');
         const toastSrc = readFileSync(join(__dirname, '../assets/scripts/ui/components/ToastMessageComposite.ts'), 'utf8');
         assert.contains(toastSrc, 'filter((t) => !t.transient)');
         assert.contains(toastSrc, 'if (toast.transient && (this._holdTimer');
         const compSrc = readFileSync(join(__dirname, '../assets/scripts/ui/components/ActionCommandComposite.ts'), 'utf8');
         assert.contains(compSrc, 'public setEndTurnLocked');
+    });
+
+    suite.test('新手首戰第一次自動推進：頂部說明一次，之後與一般戰鬥都用置中短提示；說明鍵四語系齊全', () => {
+        const first = pickAutoEndHint(true, false);
+        assert.equals(TUTORIAL_AUTO_ADVANCE_KEY, first.key);
+        assert.equals('top', first.placement);
+        assert.isTrue(first.markExplained);
+        const again = pickAutoEndHint(true, true);
+        assert.equals(AUTO_END_TURN_HINT_KEY, again.key);
+        assert.equals('center', again.placement);
+        assert.isFalse(again.markExplained);
+        const normal = pickAutoEndHint(false, false);
+        assert.equals(AUTO_END_TURN_HINT_KEY, normal.key);
+        assert.equals('center', normal.placement);
+        assert.isFalse(normal.markExplained);
+        for (const lang of ['zh-TW', 'zh-CN', 'en', 'ja']) {
+            const json = JSON.parse(readFileSync(join(__dirname, `../assets/resources/i18n/${lang}.json`), 'utf8'));
+            assert.isTrue(typeof json[TUTORIAL_AUTO_ADVANCE_KEY] === 'string' && json[TUTORIAL_AUTO_ADVANCE_KEY].length > 0, `${lang} 缺 ${TUTORIAL_AUTO_ADVANCE_KEY}`);
+        }
     });
 
     return suite;
