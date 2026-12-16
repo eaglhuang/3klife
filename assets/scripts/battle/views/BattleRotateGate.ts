@@ -1,0 +1,116 @@
+// @spec-source → docs/遊戲規格文件/系統規格書/直屏橫屏切換與區域版面規格書.md（戰場固定橫屏）
+// Unity 對照：Screen.orientation 為直向時蓋一張不透明的全螢幕 Canvas
+import { _decorator, BlockInputEvents, Color, Component, Label, Node, sys, UITransform, view } from 'cc';
+import { battleTr } from '../../core/managers/BattleTr';
+import { SolidBackground } from '../../ui/components/SolidBackground';
+
+const { ccclass } = _decorator;
+
+/** 遮罩邊長：遠大於任何直屏設計尺寸 */
+const COVER_SIZE = 20000;
+const COVER_COLOR = new Color(12, 10, 8, 255);
+const TITLE_COLOR = new Color(255, 224, 136, 255);
+const HINT_COLOR = new Color(214, 206, 190, 255);
+/** 字級占可視寬度的比例（直屏設計寬會隨解析度策略改變，所以用比例） */
+const TITLE_RATIO = 0.08;
+const HINT_RATIO = 0.042;
+
+/** 只有直拿的手機／平板需要轉橫；桌面的窄視窗不擋 */
+export function needsRotate(frameWidth: number, frameHeight: number, isMobile: boolean): boolean {
+  return isMobile && frameWidth > 0 && frameHeight > frameWidth;
+}
+
+/**
+ * 進戰場的「請把手機轉橫」整頁提醒。
+ * 直拿時顯示並擋住輸入，轉橫即收起；戰鬥中又直拿會再出現（只擋畫面，不暫停戰鬥）。
+ */
+@ccclass('BattleRotateGate')
+export class BattleRotateGate extends Component {
+  public static attach(canvas: Node): BattleRotateGate {
+    const node = new Node('BattleRotateGate');
+    node.layer = canvas.layer;
+    node.parent = canvas;
+    node.addComponent(UITransform);
+    const gate = node.addComponent(BattleRotateGate);
+    gate._build();
+    gate._apply();
+    return gate;
+  }
+
+  private _cover: Node | null = null;
+  private _title: Node | null = null;
+  private _hint: Node | null = null;
+  private _waiters: Array<() => void> = [];
+  private _width = 0;
+
+  public get blocking(): boolean {
+    return this._cover?.active === true;
+  }
+
+  /** 已是橫向就立刻完成；直拿時等到轉橫才完成 */
+  public waitForLandscape(): Promise<void> {
+    this._apply();
+    if (!this.blocking) return Promise.resolve();
+    return new Promise((resolve) => this._waiters.push(resolve));
+  }
+
+  lateUpdate(): void {
+    this._apply();
+  }
+
+  private _build(): void {
+    const cover = this._child(this.node, 'Cover');
+    cover.getComponent(UITransform)!.setContentSize(COVER_SIZE, COVER_SIZE);
+    cover.addComponent(BlockInputEvents);
+    cover.addComponent(SolidBackground).color = COVER_COLOR;
+    this._title = this._label(cover, TITLE_COLOR, battleTr('battle.rotate.title', '請把手機轉橫'));
+    this._hint = this._label(cover, HINT_COLOR, battleTr('battle.rotate.hint', '沒反應的話，先關掉直向鎖定'));
+    cover.active = false;
+    this._cover = cover;
+  }
+
+  private _child(parent: Node, name: string): Node {
+    const node = new Node(name);
+    node.layer = parent.layer;
+    node.parent = parent;
+    node.addComponent(UITransform);
+    return node;
+  }
+
+  private _label(parent: Node, color: Color, text: string): Node {
+    const node = this._child(parent, 'Label');
+    const label = node.addComponent(Label);
+    label.string = text;
+    label.color = color;
+    label.horizontalAlign = Label.HorizontalAlign.CENTER;
+    return node;
+  }
+
+  private _apply(): void {
+    const cover = this._cover;
+    if (!cover?.isValid) return;
+    const frame = view.getFrameSize();
+    const blocking = needsRotate(frame.width, frame.height, sys.isMobile);
+    cover.active = blocking;
+    if (!blocking) {
+      for (const resolve of this._waiters.splice(0)) resolve();
+      return;
+    }
+    const parent = this.node.parent;
+    if (parent && this.node.getSiblingIndex() !== parent.children.length - 1) {
+      this.node.setSiblingIndex(parent.children.length - 1);
+    }
+    const width = view.getVisibleSize().width;
+    if (width === this._width) return;
+    this._width = width;
+    this._place(this._title!, width * TITLE_RATIO, width * TITLE_RATIO);
+    this._place(this._hint!, width * HINT_RATIO, -width * HINT_RATIO * 2);
+  }
+
+  private _place(node: Node, fontSize: number, y: number): void {
+    const label = node.getComponent(Label)!;
+    label.fontSize = Math.round(fontSize);
+    label.lineHeight = Math.round(fontSize * 1.4);
+    node.setPosition(0, y, 0);
+  }
+}
