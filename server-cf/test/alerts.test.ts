@@ -25,6 +25,7 @@ import {
     runAlertChecks,
 } from '../src/ops/Alerts';
 import { QUOTA_MODE_KV_KEY } from '../src/quota/degrade';
+import { DEFAULT_DIALOGUE_POLICY } from '../src/dialogue/DialogueGateway';
 import { FakeClock, uniq } from './helpers';
 
 const MIN = 60_000;
@@ -194,7 +195,7 @@ describe('collectAlertMetrics（D1／KV）', () => {
         expect(m.e727Last24h).toBe(4);
         expect(m.grantPending).toEqual({ pendingCount: 3, oldestAgeMs: 4 * HOUR });
         expect(m.regrantExhausted).toBe(1);
-        expect(m.llm).toEqual({ used: 1700, dailyBudget: 2000 });
+        expect(m.llm).toEqual({ used: 1700, dailyBudget: DEFAULT_DIALOGUE_POLICY.globalDaily });
         expect(m.quotaMode).toBe('degraded');
     });
 
@@ -207,7 +208,7 @@ describe('collectAlertMetrics（D1／KV）', () => {
             e727Last24h: 0,
             grantPending: { pendingCount: 0, oldestAgeMs: 0 },
             regrantExhausted: 0,
-            llm: { used: 0, dailyBudget: 2000 },
+            llm: { used: 0, dailyBudget: DEFAULT_DIALOGUE_POLICY.globalDaily },
             quotaMode: 'normal',
         });
     });
