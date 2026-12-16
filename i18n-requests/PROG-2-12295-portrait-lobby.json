@@ -30,13 +30,6 @@
       "note": "☰ 面板分組標題"
     },
     {
-      "key": "ui.portrait.menu.group.system",
-      "zhTW": "設定與存檔",
-      "screen": "lobby-hall-screen",
-      "maxWidth": 6,
-      "note": "☰ 面板分組標題"
-    },
-    {
       "key": "ui.portrait.menu.item.domestic",
       "zhTW": "內政",
       "screen": "lobby-hall-screen",
@@ -119,13 +112,6 @@
       "screen": "lobby-hall-screen",
       "maxWidth": 2,
       "note": "☰ 面板頂端一行"
-    },
-    {
-      "key": "ui.portrait.menu.no_daily_report",
-      "zhTW": "目前沒有日報可看",
-      "screen": "lobby-hall-screen",
-      "maxWidth": 10,
-      "note": "☰ 日報列：目前沒有日報時的提示"
     },
     {
       "key": "ui.portrait.missions.title",
