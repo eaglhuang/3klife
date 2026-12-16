@@ -3,7 +3,7 @@
  * JournalHubController — 大廳晨報彈窗與派遣板的畫面流程（純邏輯，不依賴 cc）。
  *
  * 職責：
- *   - 把晨報行與派遣列裁到規格上限（晨報最多 3 則，派遣板最多 4 列），空時顯示空狀態
+ *   - 把晨報行與派遣列裁到規格上限（晨報最多 3 則，派遣板最多 5 列），空時顯示空狀態
  *   - 輸出扁平 FlowView，key 與晨報／派遣板版面節點 id 一一對應
  *   - 資料來源（晨報 JRN-02、派遣 JRN-03）由呼叫端注入，本控制器不產生資料
  *
@@ -16,7 +16,8 @@ import { journalText, type JournalTextLookup } from './JournalTexts';
 export const MORNING_MAX_LINES = 3;
 /** 離線互動區最多列幾則（新的在上，PROG-2-1856） */
 export const OFFLINE_INTERACTION_MAX_LINES = 2;
-export const DISPATCH_MAX_ROWS = 4;
+/** 和派遣任務清單一樣多，每一件都看得到（PROG-2-12399） */
+export const DISPATCH_MAX_ROWS = 5;
 
 export interface DispatchBoardRow {
     id: string;
