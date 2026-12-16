@@ -13,7 +13,6 @@ const hit = (a: UxRect, b: UxRect): boolean => Math.min(a.x + a.w, b.x + b.w) - 
 
 export function checkUxScreen(size: UxTestSize, f: UxFrame, items: readonly UxItem[]): string[] {
     const errors: string[] = [];
-    // 瀏海會吃掉可用寬高，門檻只放寬到 11px／40px
     const notch = !!size.insets;
     const minFont = 12;
     const minTap = 44;
