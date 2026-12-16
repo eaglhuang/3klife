@@ -46,7 +46,7 @@ export function uxFrame(width: number, height: number, insets: UxInsets = NO_INS
     const portrait = height > width;
     const innerW = Math.max(1, width - insets.left - insets.right);
     const innerH = Math.max(1, height - insets.top - insets.bottom);
-    const scale = portrait ? Math.min(innerW / 390, innerH / 720) : Math.min(innerW / 1600, innerH / 860);
+    const scale = portrait ? Math.min(innerW / 390, innerH / 720) : Math.min(innerW / 1600, innerH / 816);
     return {
         portrait, scale, w: width / scale, h: height / scale,
         safe: { x: insets.left / scale, y: insets.top / scale, w: innerW / scale, h: innerH / scale },
