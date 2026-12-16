@@ -1,0 +1,159 @@
+{
+  "task": "PROG-2-12410",
+  "requests": [
+    {
+      "key": "ui.lords.title",
+      "zhTW": "諸侯榜",
+      "screen": "lords-board",
+      "maxWidth": 12,
+      "note": "諸侯榜的標題、每國一句或阿米的話"
+    },
+    {
+      "key": "ui.lords.sub",
+      "zhTW": "比比看誰家最強",
+      "screen": "lords-board",
+      "maxWidth": 12,
+      "note": "諸侯榜的標題、每國一句或阿米的話"
+    },
+    {
+      "key": "ui.lords.first",
+      "zhTW": "第一名　{0}",
+      "screen": "lords-board",
+      "maxWidth": 12,
+      "note": "諸侯榜的標題、每國一句或阿米的話"
+    },
+    {
+      "key": "ui.lords.me",
+      "zhTW": "我",
+      "screen": "lords-board",
+      "maxWidth": 12,
+      "note": "諸侯榜的標題、每國一句或阿米的話"
+    },
+    {
+      "key": "ui.lords.cities",
+      "zhTW": "城池",
+      "screen": "lords-board",
+      "maxWidth": 12,
+      "note": "諸侯榜的標題、每國一句或阿米的話"
+    },
+    {
+      "key": "ui.lords.go",
+      "zhTW": "去天下沙盤",
+      "screen": "lords-board",
+      "maxWidth": 12,
+      "note": "諸侯榜的標題、每國一句或阿米的話"
+    },
+    {
+      "key": "ui.lords.line.me",
+      "zhTW": "我們家，慢慢來比較快",
+      "screen": "lords-board",
+      "maxWidth": 14,
+      "note": "諸侯榜的標題、每國一句或阿米的話"
+    },
+    {
+      "key": "ui.lords.line.cities",
+      "zhTW": "城最多，搬家都要挑半天",
+      "screen": "lords-board",
+      "maxWidth": 15,
+      "note": "諸侯榜的標題、每國一句或阿米的話"
+    },
+    {
+      "key": "ui.lords.line.troops",
+      "zhTW": "兵最多，吃飯要排很久的隊",
+      "screen": "lords-board",
+      "maxWidth": 16,
+      "note": "諸侯榜的標題、每國一句或阿米的話"
+    },
+    {
+      "key": "ui.lords.line.generals",
+      "zhTW": "武將最多，開會椅子不夠坐",
+      "screen": "lords-board",
+      "maxWidth": 16,
+      "note": "諸侯榜的標題、每國一句或阿米的話"
+    },
+    {
+      "key": "ui.lords.line.MILITARIST",
+      "zhTW": "整天練兵，鄰居都睡不好",
+      "screen": "lords-board",
+      "maxWidth": 15,
+      "note": "諸侯榜的標題、每國一句或阿米的話"
+    },
+    {
+      "key": "ui.lords.line.DIPLOMAT",
+      "zhTW": "到處交朋友，見面先問好",
+      "screen": "lords-board",
+      "maxWidth": 15,
+      "note": "諸侯榜的標題、每國一句或阿米的話"
+    },
+    {
+      "key": "ui.lords.line.GUARDIAN",
+      "zhTW": "守得很穩，門都鎖兩道",
+      "screen": "lords-board",
+      "maxWidth": 14,
+      "note": "諸侯榜的標題、每國一句或阿米的話"
+    },
+    {
+      "key": "ui.lords.line.WARLORD",
+      "zhTW": "脾氣很大，大家都繞路走",
+      "screen": "lords-board",
+      "maxWidth": 15,
+      "note": "諸侯榜的標題、每國一句或阿米的話"
+    },
+    {
+      "key": "ui.lords.line.EXPANSIONIST",
+      "zhTW": "看到空地就想搬過去",
+      "screen": "lords-board",
+      "maxWidth": 13,
+      "note": "諸侯榜的標題、每國一句或阿米的話"
+    },
+    {
+      "key": "ui.lords.line.PASSIVE",
+      "zhTW": "在家過日子，不太出門",
+      "screen": "lords-board",
+      "maxWidth": 14,
+      "note": "諸侯榜的標題、每國一句或阿米的話"
+    },
+    {
+      "key": "ui.lords.line.CAVALRY_LORD",
+      "zhTW": "馬養得好，跑得特別快",
+      "screen": "lords-board",
+      "maxWidth": 14,
+      "note": "諸侯榜的標題、每國一句或阿米的話"
+    },
+    {
+      "key": "ui.lords.line.RAIDER",
+      "zhTW": "神出鬼沒，記得把門關好",
+      "screen": "lords-board",
+      "maxWidth": 15,
+      "note": "諸侯榜的標題、每國一句或阿米的話"
+    },
+    {
+      "key": "ui.lords.say.top",
+      "zhTW": "你排第 1！{0}就在後面追，別太放鬆喔。",
+      "screen": "lords-board",
+      "maxWidth": 25,
+      "note": "諸侯榜的標題、每國一句或阿米的話"
+    },
+    {
+      "key": "ui.lords.say.alone",
+      "zhTW": "天下只剩我們一家了，好安靜喔。",
+      "screen": "lords-board",
+      "maxWidth": 19,
+      "note": "諸侯榜的標題、每國一句或阿米的話"
+    },
+    {
+      "key": "ui.lords.say.cities",
+      "zhTW": "你排第 {0}，前面的{1}多你 {2} 座城！",
+      "screen": "lords-board",
+      "maxWidth": 28,
+      "note": "諸侯榜的標題、每國一句或阿米的話"
+    },
+    {
+      "key": "ui.lords.say.army",
+      "zhTW": "你排第 {0}，前面的{1}贏在兵和武將比較多！",
+      "screen": "lords-board",
+      "maxWidth": 28,
+      "note": "諸侯榜的標題、每國一句或阿米的話"
+    }
+  ]
+}
