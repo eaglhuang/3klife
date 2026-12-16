@@ -43,9 +43,13 @@ def ring(tier):
         glow.putalpha(alpha)
         glow.alpha_composite(img)
         img = glow
-    if tier > 0:  # 數字膠囊直接烘在圈上，少一個節點
-        x, y, h = 25 * K, 46.5 * K, 9.5 * K
-        ImageDraw.Draw(img).rounded_rectangle([C - x, C + y - h, C + x, C + y + h], h, fill='#1a100a', outline=COLORS[tier - 1], width=round(1.8 * K))
+    return img
+
+
+def pill():  # 數字膠囊：白框由程式染成圈的顏色；不寫數字時整格不顯示
+    img = blank()
+    x, y, h = 25 * K, 46.5 * K, 9.5 * K
+    ImageDraw.Draw(img).rounded_rectangle([C - x, C + y - h, C + x, C + y + h], h, fill='#1a100a', outline='#ffffff', width=round(1.8 * K))
     return img
 
 
@@ -101,7 +105,7 @@ def hand():
     return img
 
 
-cells = [ring(0) if t == 0 else ring(t) for t in range(6)] + [sparkle(), disc(False), disc(True), hand()]
+cells = [ring(0) if t == 0 else ring(t) for t in range(6)] + [sparkle(), disc(False), disc(True), hand(), pill()]
 sheet = Image.new('RGBA', (CELL * 4, CELL * 3), (0, 0, 0, 0))
 for i, cell in enumerate(cells):
     sheet.paste(cell.resize((CELL, CELL), Image.LANCZOS), (i % 4 * CELL, i // 4 * CELL))
