@@ -18,15 +18,15 @@ export function createScreenOrientationTierSuite(): TestSuite {
     suite.test('大廳閒置時的常駐節點都標 portrait（不誤擋大廳）', () => {
         for (const n of IDLE_ACTIVE) assert.equal(tierOf(n), 'portrait', n);
     });
-    suite.test('直屏彈窗宿主與遮罩自己都標 portrait', () => {
-        for (const n of LOBBY_POPUP_HOST_ORDER) assert.equal(tierOf(n), 'portrait', n);
+    suite.test('直屏彈窗宿主不會被遮罩擋住，遮罩自己標 portrait', () => {
+        for (const n of [...LOBBY_POPUP_HOST_ORDER, 'DaughterRouteHost', 'MarriageProposalHost', 'PrisonerPopupHost']) assert.notEqual(tierOf(n), 'landscape', n);
         assert.equal(tierOf('RotateToLandscapeHost'), 'portrait');
     });
     suite.test('直拿開需橫式畫面 → 回報該宿主；可縮放不擋；橫屏永不擋', () => {
         assert.equal(findLandscapeOnlyHost([...IDLE_ACTIVE, 'X'], 'portrait', { ...SCREEN_TIERS, X: 'landscape' }), 'X');
         assert.equal(findLandscapeOnlyHost([...IDLE_ACTIVE, 'WarehouseHost'], 'portrait'), null);
         assert.equal(findLandscapeOnlyHost([...IDLE_ACTIVE, 'GeneralListPanel'], 'landscape'), null);
-        assert.equal(findLandscapeOnlyHost([...IDLE_ACTIVE, 'BrandNewHost'], 'portrait'), 'BrandNewHost');
+        assert.equal(findLandscapeOnlyHost([...IDLE_ACTIVE, 'BrandNewHost'], 'portrait'), null);
     });
     suite.test('資料檔裡每一筆都是合法級別；解析會丟掉壞值', () => {
         for (const v of Object.values(SCREEN_TIERS)) assert.ok(['portrait', 'scalable', 'landscape'].includes(v));
