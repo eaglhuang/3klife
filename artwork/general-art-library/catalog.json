@@ -3285,10 +3285,10 @@
             "version": "0003",
             "file": "battle/cao_cao__曹操__battle_0003.png",
             "status": "review-pending",
-            "sha256": "8e6ffae54b1fc10f6cdb2c07c13caf98eef765b93d3478978a0701eb7c497bb1",
+            "sha256": "ad58fee1f1b3e7c29062579c4d7c952278bfd744c48425aa8e57f4a717670487",
             "canvas": "1086x1448 RGBA",
             "pose": "A",
-            "qc": "125px then 250px preview: full-body forward low lunge with two-handed long-sword strike; figure, boots and sword visible; sword axis reads straight; transparent RGBA."
+            "qc": "125px then 250px preview: full-body forward low lunge with two-handed long-sword strike; figure, boots and sword visible; sword axis reads straight; transparent RGBA; ground shadow removed."
           }
         ]
       }
