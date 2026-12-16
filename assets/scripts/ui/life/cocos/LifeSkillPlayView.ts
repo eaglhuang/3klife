@@ -5,7 +5,7 @@
  * 照玩法的「圖案元件表」建節點：背景（現有彈出插圖 + 向量底圖）、操作物、目標物、回饋特效，
  * 以及該技能自己的操作鈕（圖案是技能相關形狀，不是通用色塊鈕）。狀態與判定全在 core/life/skillplay。
  */
-import { Color, Graphics, LabelOutline, Node, Sprite, SpriteFrame, UITransform, resources } from 'cc';
+import { Color, Graphics, LabelOutline, Node, Sprite, SpriteFrame, Texture2D, UITransform, resources } from 'cc';
 import type { PartState, PlayResult, SkillPlayEntry, SkillPlayInstance } from '../../../core/life/skillplay/SkillPlayTypes';
 import { drawShape } from './SkillPlayShapes';
 import type { ShapeStyle } from './SkillPlayShapes';
@@ -145,11 +145,15 @@ export class LifeSkillPlayView {
 
     /** 背景等有現有圖的元件：載入後蓋在向量圖上（半透明，向量圖保底） */
     private loadSprite(partId: string, path: string): void {
-        resources.load(`${path}/spriteFrame`, SpriteFrame, (err, sf) => {
-            if (err || !sf || !this.alive) return;
+        // 插圖 png 的 meta 是 texture 型別，沒有 spriteFrame 子資產：載 Texture2D 再包成 SpriteFrame
+        resources.load(`${path}/texture`, Texture2D, (err, tex) => {
+            if (err || !tex) { console.warn(`[SkillPlayView] 背景圖載入失敗 ${path}: ${err?.message ?? 'no texture'}`); return; }
+            if (!this.alive) { resources.release(`${path}/texture`, Texture2D); return; }
             const p = this.parts.get(partId);
-            if (!p || !p.node.isValid) return;
-            this.loaded.push(`${path}/spriteFrame`);
+            if (!p || !p.node.isValid) { resources.release(`${path}/texture`, Texture2D); return; }
+            this.loaded.push(`${path}/texture`);
+            const sf = new SpriteFrame();
+            sf.texture = tex;
             const n = newUiNode('Art', p.node);
             placeBox(n, 0, 0, p.w, p.h);
             n.setSiblingIndex(0);

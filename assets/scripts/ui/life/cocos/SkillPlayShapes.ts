@@ -426,7 +426,7 @@ const DRAW_BASE: Partial<Record<VectorShapeId, (g: G, w: number, h: number, s: S
     saw: (g, w, h) => {
         fillRect(g, col(150, 150, 160), 0, h * 0.3, w * 0.72, h * 0.3, 4);
         fillRect(g, col(120, 80, 50), w * 0.72, h * 0.1, w * 0.28, h * 0.8, 6);
-        for (let i = 0; i < 6; i++) fillPoly(g, col(200, 200, 210), [[w * (0.05 + i * 0.11), h * 0.6], [w * (0.1 + i * 0.11), h * 0.9], [w * (0.15 + i * 0.11), h * 0.6]]);
+        for (let i = 0; i < 6; i++) fillPoly(g, col(200, 200, 210), [[w * (0.05 + i * 0.11), h * 0.3], [w * (0.1 + i * 0.11), h * 0.02], [w * (0.15 + i * 0.11), h * 0.3]]);
     },
     ink_line: (g, w, h, s) => {
         const amp = h * 0.4 * Math.max(0.1, clamp01(s.value));
