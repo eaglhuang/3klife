@@ -3,6 +3,8 @@
   "version": 1,
   "slots": {
     "prison.entry.bg": { "kind": "color-rect", "color": "primary", "alpha": 220 },
+    "pending.pow.avatar": { "kind": "sprite-frame", "path": "sprites/ui_avatars/unknown_avatar_m", "expectedWidth": 256, "expectedHeight": 256 },
+    "pending.pow.dot": { "kind": "label-style", "font": "fonts/notosans_tc/notosans_tc", "fontSize": 28, "lineHeight": 34, "color": "#E5392F", "overflow": "SHRINK", "isBold": true },
     "prison.entry.label": { "kind": "label-style", "font": "fonts/notosans_tc/notosans_tc", "fontSize": 24, "lineHeight": 30, "color": "secondaryLight", "overflow": "SHRINK", "isBold": true },
     "auto.lobby-main-screen.lobbymainscreen_div_1": {
       "kind": "label-style",
