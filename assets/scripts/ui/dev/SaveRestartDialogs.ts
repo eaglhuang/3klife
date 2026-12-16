@@ -21,6 +21,16 @@ function t(key: string): string {
     return text === key ? (SAVE_RESTART_FALLBACK[key] ?? key) : text;
 }
 
+/** 確認視窗尺寸與字級（設計單位）。手機橫拿約 2.8 單位＝1 點，內文 34 約 12 點。 */
+const PANEL_W = 900;
+const PANEL_H = 540;
+const TEXT_W = 840;
+const TITLE_SIZE = 44;
+const BODY_SIZE = 34;
+const BTN_FONT = 36;
+const BTN_H = 92;
+const BTN_W = 360;
+
 function box(parent: Node, name: string, w: number, h: number, color: Color | null): Node {
     const node = new Node(name);
     node.parent = parent;
@@ -43,9 +53,9 @@ function text(parent: Node, name: string, w: number, h: number, value: string, s
 }
 
 function btn(parent: Node, name: string, x: number, y: number, w: number, label: string, color: Color, onClick: () => void): Node {
-    const node = box(parent, name, w, 56, color);
+    const node = box(parent, name, w, BTN_H, color);
     node.setPosition(x, y, 0);
-    text(node, 'Label', w - 20, 48, label, 24);
+    text(node, 'Label', w - 20, BTN_H - 8, label, BTN_FONT);
     node.addComponent(Button).transition = Button.Transition.NONE;
     node.on(Button.EventType.CLICK, onClick);
     return node;
@@ -75,16 +85,16 @@ export async function showRestartConfirm(parent: Node, kind: RestartKind, onDone
 
     const root = box(parent, kind === 'restart' ? 'SaveRestartConfirm' : 'SaveRestoreConfirm', 4000, 4000, new Color(8, 12, 20, 210));
     root.addComponent(BlockInputEvents);
-    const panel = box(root, 'Panel', 640, 420, new Color(24, 32, 46, 252));
-    text(panel, 'Title', 580, 56, t(`save.${kind}.confirm.title`), 32).node.setPosition(0, 160, 0);
+    const panel = box(root, 'Panel', PANEL_W, PANEL_H, new Color(24, 32, 46, 252));
+    text(panel, 'Title', TEXT_W, 64, t(`save.${kind}.confirm.title`), TITLE_SIZE).node.setPosition(0, 215, 0);
     const bodyKey = kind === 'restart' ? 'save.restart.confirm.body' : (current ? 'save.restore.confirm.body' : 'save.restore.confirm.body_nocur');
-    text(panel, 'Body', 580, 190, composeBriefBody(t(bodyKey), current, kind === 'restore' ? backup : null), 21).node.setPosition(0, 40, 0);
-    const status = text(panel, 'Status', 580, 56, '', 21);
-    status.node.setPosition(0, -68, 0);
+    text(panel, 'Body', TEXT_W, 250, composeBriefBody(t(bodyKey), current, kind === 'restore' ? backup : null), BODY_SIZE).node.setPosition(0, 45, 0);
+    const status = text(panel, 'Status', TEXT_W, 80, '', BODY_SIZE);
+    status.node.setPosition(0, -120, 0);
     let busy = false;
     const close = (): void => { if (!busy) root.destroy(); };
-    btn(panel, 'Cancel', -140, -150, 240, t('ui.cancel'), CANCEL_COLOR, close);
-    btn(panel, 'Ok', 140, -150, 240, t(`save.${kind}.confirm.ok`), DANGER_COLOR, () => {
+    btn(panel, 'Cancel', -200, -205, BTN_W, t('ui.cancel'), CANCEL_COLOR, close);
+    btn(panel, 'Ok', 200, -205, BTN_W, t(`save.${kind}.confirm.ok`), DANGER_COLOR, () => {
         if (busy) return;
         busy = true;
         status.string = t(`save.${kind}.working`);
@@ -105,10 +115,10 @@ export async function showRestartConfirm(parent: Node, kind: RestartKind, onDone
 function showMessage(parent: Node, title: string, body: string): Node {
     const root = box(parent, 'SaveRestartMessage', 4000, 4000, new Color(8, 12, 20, 210));
     root.addComponent(BlockInputEvents);
-    const panel = box(root, 'Panel', 560, 300, new Color(24, 32, 46, 252));
-    text(panel, 'Title', 500, 56, title, 30).node.setPosition(0, 90, 0);
-    text(panel, 'Body', 500, 100, body, 22).node.setPosition(0, 10, 0);
-    btn(panel, 'Ok', 0, -90, 240, t('save.io.close'), CANCEL_COLOR, () => { root.destroy(); });
+    const panel = box(root, 'Panel', PANEL_W, 400, new Color(24, 32, 46, 252));
+    text(panel, 'Title', TEXT_W, 64, title, TITLE_SIZE).node.setPosition(0, 135, 0);
+    text(panel, 'Body', TEXT_W, 140, body, BODY_SIZE).node.setPosition(0, 20, 0);
+    btn(panel, 'Ok', 0, -130, BTN_W, t('save.io.close'), CANCEL_COLOR, () => { root.destroy(); });
     root.setSiblingIndex(parent.children.length - 1);
     return root;
 }
