@@ -8,7 +8,7 @@
  *
  * Unity 對照：一個可重用的 Prefab 腳本，SetData() 換頭像與外框。
  */
-import { Color, Label, Mask, Node, Rect, Sprite, SpriteFrame, Texture2D, Tween, tween, UITransform } from 'cc';
+import { Color, Label, Mask, Node, Rect, Size, Sprite, SpriteFrame, Texture2D, Tween, tween, UITransform } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
 import {
@@ -21,7 +21,7 @@ export interface GeneralRingAvatarView {
     tier: GeneralRingTier;
     /** 圈上的數字；generalId 為 null 時忽略 */
     gain: number;
-    /** 圈上改寫別的字，例如縣令的「+34%」 */
+    /** 圈上改寫別的字，例如縣令的「+34%」；空字串表示不寫數字，膠囊也不畫 */
     gainText?: string;
     /** 這位正在舉手 */
     raising?: boolean;
@@ -32,17 +32,19 @@ const HAND_SCALE = 0.36;
 
 let _sheet: Promise<readonly SpriteFrame[]> | null = null;
 
-/** 圖集只載一次並切成 10 格；載入失敗下次重試，畫面先沒有圈但不會壞 */
+/** 圖集只載一次並切成 11 格；載入失敗下次重試，畫面先沒有圈但不會壞 */
 function loadRingFrames(): Promise<readonly SpriteFrame[]> {
     if (!_sheet) {
         _sheet = services().resource.loadSpriteFrame(RING_SHEET_PATH).then((source) => {
             const texture = source.texture as Texture2D;
-            return Array.from({ length: RING_FRAME.hand + 1 }, (_, index) => {
+            return Array.from({ length: RING_FRAME.pill + 1 }, (_, index) => {
                 const cell = ringFrameRect(index);
                 const frame = new SpriteFrame();
                 // 先給貼圖再設範圍：設貼圖會把範圍重設成整張
                 frame.texture = texture;
                 frame.rect = new Rect(cell.x, cell.y, cell.width, cell.height);
+                // 原始尺寸也要改成單格，否則不裁邊時會照整張圖的比例縮成一小點
+                frame.originalSize = new Size(cell.width, cell.height);
                 return frame;
             });
         });
@@ -59,8 +61,11 @@ export class GeneralRingAvatar {
     private readonly _ring: Sprite;
     private readonly _sparkle: Sprite;
     private readonly _hand: Sprite;
+    private readonly _pill: Sprite;
     private readonly _gain: Label;
     private _size = 0;
+    private _tier: GeneralRingTier = 0;
+    private _dim = false;
     private _seq = 0;
     private _shownId: string | null = null;
 
@@ -75,6 +80,7 @@ export class GeneralRingAvatar {
         this._face = this._sprite('Avatar', this._mask);
         this._sparkle = this._sprite('Sparkle', this.node);
         this._ring = this._sprite('Ring', this.node);
+        this._pill = this._sprite('Pill', this.node);
         this._gain = this._child('Gain', this.node).addComponent(Label);
         this._gain.horizontalAlign = Label.HorizontalAlign.CENTER;
         this._gain.verticalAlign = Label.VerticalAlign.CENTER;
@@ -90,7 +96,7 @@ export class GeneralRingAvatar {
         this._size = size;
         this.node.getComponent(UITransform)!.setContentSize(size, size);
         const cell = size * RING_CELL_SCALE;
-        for (const sprite of [this._disc, this._ring, this._sparkle]) sprite.node.getComponent(UITransform)!.setContentSize(cell, cell);
+        for (const sprite of [this._disc, this._ring, this._sparkle, this._pill]) sprite.node.getComponent(UITransform)!.setContentSize(cell, cell);
         const face = size * RING_FACE_SCALE;
         this._mask.getComponent(UITransform)!.setContentSize(face, face);
         this._face.node.getComponent(UITransform)!.setContentSize(face, face);
@@ -108,9 +114,13 @@ export class GeneralRingAvatar {
         const seq = ++this._seq;
         const id = view.generalId;
         const tier = id ? view.tier : 0;
-        this._gain.node.active = !!id && tier > 0;
+        const showGain = !!id && tier > 0 && view.gainText !== '';
+        this._gain.node.active = showGain;
+        this._pill.node.active = showGain;
+        this._tier = tier;
         this._gain.string = view.gainText ?? ringGainText(view.gain);
         this._gain.color = new Color().fromHEX(RING_COLORS[tier]);
+        this._paint();
         this._hand.node.active = !!id && !!view.raising;
         this._spin(tier === 5);
         this._mask.active = !!id && id === this._shownId;
@@ -120,6 +130,7 @@ export class GeneralRingAvatar {
             this._disc.spriteFrame = frames[id ? RING_FRAME.disc : RING_FRAME.empty];
             this._sparkle.spriteFrame = frames[RING_FRAME.sparkle];
             this._hand.spriteFrame = frames[RING_FRAME.hand];
+            this._pill.spriteFrame = frames[RING_FRAME.pill];
         }).catch(() => undefined);
         if (!id || id === this._shownId) return;
         this._shownId = null;
@@ -134,8 +145,14 @@ export class GeneralRingAvatar {
 
     /** 不能派的人變暗 */
     public setDim(dim: boolean): void {
-        const color = dim ? new Color(120, 120, 120, 255) : Color.WHITE;
+        this._dim = dim;
+        this._paint();
+    }
+
+    private _paint(): void {
+        const color = this._dim ? new Color(120, 120, 120, 255) : Color.WHITE;
         for (const sprite of [this._disc, this._face, this._ring]) sprite.color = color;
+        this._pill.color = new Color().fromHEX(RING_COLORS[this._tier]).multiply(color);
     }
 
     /** 收起時呼叫：停動畫並放開頭像，圖集留著共用 */

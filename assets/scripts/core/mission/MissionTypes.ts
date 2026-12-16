@@ -399,4 +399,11 @@ export interface MissionDetailView {
     status: 'OPEN' | 'ACTIVE';
     canRecon: boolean;
     canWait: boolean;
+    /** 任務本身看重的能力（畫彩圈用）；分支另有要求時不透露，那是還沒探到的真相。舊檔任務沒有 */
+    keyStats?: Partial<Record<MissionStatKey, number>>;
+    /** 再打聽一次、多留一季各會讓情報加多少；不能做時為 0 */
+    reconGain?: number;
+    waitGain?: number;
+    /** 已經打聽過幾次 */
+    reconCount?: number;
 }
