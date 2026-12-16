@@ -100,6 +100,9 @@ export function validateLineageCompat(c: LineageCompatConfig): LineageCompatConf
     return c;
 }
 
+/** 名冊還沒有武將時，景點練習由主角自己練：經驗記在此 id 下（人人可練，含主角；存檔格式不變，只是多一個 id 鍵）。 */
+export const PROTAGONIST_PRACTICE_ID = 'protagonist';
+
 export const DEFAULT_LIFE_SKILLS: LifeSkillsConfig = validateLifeSkillsConfig(configData as unknown as LifeSkillsConfig);
 export const DEFAULT_LIFE_SKILLS_PROFILE: LifeSkillsProfileFile = profileData as unknown as LifeSkillsProfileFile;
 export const DEFAULT_LINEAGE_COMPAT: LineageCompatConfig = validateLineageCompat(compatData as unknown as LineageCompatConfig);

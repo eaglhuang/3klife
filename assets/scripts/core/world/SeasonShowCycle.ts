@@ -11,6 +11,7 @@
 import {
     generateSeasonEvents, initialGenState, type GenCity, type GenRoad, type SeasonEventGenParams, type SeasonEventGenState,
 } from './SeasonEventGenerator';
+import { generateFrontierRaids, type FrontierRaidParams } from './FrontierRaidEvents';
 import type { GradedEvent } from './SeasonShowTypes';
 import type { ShowScriptInput } from './SeasonShowStage';
 
@@ -38,10 +39,15 @@ export interface SeasonCycle {
     step(seasonIndex: number): SeasonCycleStep;
 }
 
-export function createSeasonCycle(opts: { world: SeasonCycleWorld; params: SeasonEventGenParams; seed: number; startSeason?: number }): SeasonCycle {
+export function createSeasonCycle(opts: {
+    world: SeasonCycleWorld; params: SeasonEventGenParams; seed: number; startSeason?: number;
+    /** 邊疆部族事件參數（PROG-2-12335）；沒給＝不產生部族事件，行為與以前相同。部族事件只用於演出，不進 state */
+    frontier?: FrontierRaidParams;
+}): SeasonCycle {
     let state = initialGenState(opts.world.startOwners);
     let next = opts.startSeason ?? 0;
     let last: SeasonCycleStep | null = null;
+    let raidSeen = false;
     return {
         get state(): SeasonEventGenState { return state; },
         get nextSeason(): number { return next; },
@@ -59,6 +65,14 @@ export function createSeasonCycle(opts: { world: SeasonCycleWorld; params: Seaso
                 });
                 state = r.state;
                 events = r.events;
+                if (opts.frontier) {
+                    const raids = generateFrontierRaids({
+                        season: s, seed: opts.seed, cities: opts.world.cities, cityOwner: r.state.cityNation, strength: r.strength,
+                        otherEventCount: r.events.length, raidSeenSoFar: raidSeen, params: opts.frontier,
+                    });
+                    if (raids.length > 0) raidSeen = true;
+                    events = r.events.concat(raids);
+                }
                 exiled = r.exiled;
             }
             next = seasonIndex + 1;
