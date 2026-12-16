@@ -1281,7 +1281,7 @@ export class LifeProtoScene extends Component {
             back: `‹ ${this.t(street ? 'life.street_entry.back' : 'life.practice.backToStreet')}`,
             title: `${(cityNameJson as { name: string }).name}・${place}`,
             subtitle: `${this.t('ui.season.display', String(session.gameTime.currentYear), this.t(`life.panel.season.${season}`))}　${this.t(`life.panel.slot.${slotOfSeq(this.slotSeq) - 1}`)}`,
-            money: `${this.t('UI_SHOP_TAB_GOLD')} ${gold}　　${this.t('ui.resource.silver')} ${silver}`,
+            money: `${this.t('UI_SHOP_TAB_GOLD')} ${gold ?? '—'}　　${this.t('ui.resource.silver')} ${silver}`,
         });
     }
 
