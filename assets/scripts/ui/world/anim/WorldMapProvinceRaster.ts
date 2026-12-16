@@ -92,3 +92,78 @@ export function paintOverlay(
     }
     return out;
 }
+
+/**
+ * 從全尺寸遮罩 RGBA 以最近鄰取樣成 dw×dh 的州序陣列（程式自己取樣，不靠瀏覽器縮圖）。
+ * 瀏覽器縮圖在部分瀏覽器（Safari）即使關掉平滑也可能混色，邊界會出現 1..N 之間的假州序。
+ * 取像素中心，值不在 1..maxLabel 的視為 0。
+ */
+export function sampleLabelsNearest(
+    rgba: ArrayLike<number>,
+    sw: number,
+    sh: number,
+    dw: number,
+    dh: number,
+    maxLabel: number,
+): Uint8Array {
+    const out = new Uint8Array(dw * dh);
+    for (let y = 0; y < dh; y++) {
+        const sy = Math.min(sh - 1, Math.floor(((y + 0.5) * sh) / dh));
+        for (let x = 0; x < dw; x++) {
+            const sx = Math.min(sw - 1, Math.floor(((x + 0.5) * sw) / dw));
+            const v = rgba[(sy * sw + sx) * 4];
+            out[y * dw + x] = v >= 1 && v <= maxLabel ? v : 0;
+        }
+    }
+    return out;
+}
+
+/**
+ * 去雜點：四連通同州序的小塊面積不足 minArea 者，改成周圍最多的州序（無鄰居則 0）。
+ * 用來吃掉解碼誤差造成的孤立點與細線，州色整片平塗。
+ */
+export function despeckleLabels(labels: Uint8Array, w: number, h: number, minArea: number): Uint8Array {
+    const out = labels.slice();
+    const seen = new Uint8Array(w * h);
+    const stack: number[] = [];
+    for (let start = 0; start < out.length; start++) {
+        if (seen[start]) continue;
+        const v = out[start];
+        const comp: number[] = [];
+        const around = new Map<number, number>();
+        stack.push(start);
+        seen[start] = 1;
+        while (stack.length > 0) {
+            const i = stack.pop() as number;
+            comp.push(i);
+            const x = i % w;
+            const y = (i - x) / w;
+            for (let k = 0; k < 4; k++) {
+                const nx = x + DX[k];
+                const ny = y + DY[k];
+                if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+                const j = ny * w + nx;
+                if (out[j] === v) {
+                    if (!seen[j]) {
+                        seen[j] = 1;
+                        stack.push(j);
+                    }
+                } else {
+                    around.set(out[j], (around.get(out[j]) ?? 0) + 1);
+                }
+            }
+        }
+        // 背景（0）大塊不處理；只吃小塊的州序與小洞
+        if (comp.length >= minArea) continue;
+        let best = 0;
+        let bestN = -1;
+        for (const [lab, n] of around) {
+            if (n > bestN) {
+                best = lab;
+                bestN = n;
+            }
+        }
+        for (const i of comp) out[i] = best;
+    }
+    return out;
+}
