@@ -5,8 +5,10 @@
  * 照玩法的「圖案元件表」建節點：背景（現有彈出插圖 + 向量底圖）、操作物、目標物、回饋特效，
  * 以及該技能自己的操作鈕（圖案是技能相關形狀，不是通用色塊鈕）。狀態與判定全在 core/life/skillplay。
  */
-import { Color, Graphics, LabelOutline, Node, Sprite, SpriteFrame, Texture2D, UITransform, resources } from 'cc';
+import { Color, EventTouch, Graphics, LabelOutline, Node, Sprite, SpriteFrame, Texture2D, UITransform, Vec3, resources } from 'cc';
 import type { PartState, PlayResult, SkillPlayEntry, SkillPlayInstance } from '../../../core/life/skillplay/SkillPlayTypes';
+import { DragTracker } from '../../../core/life/skillplay/SkillPlayDrag';
+import type { DragPhase } from '../../../core/life/skillplay/SkillPlayDrag';
 import { drawShape } from './SkillPlayShapes';
 import type { ShapeStyle } from './SkillPlayShapes';
 import { fitLabel, makeLabel, newUiNode, placeBox } from './LifeUiKit';
@@ -104,11 +106,15 @@ export class LifeSkillPlayView {
                 const ol = lb.node.addComponent(LabelOutline); ol.color = new Color(250, 240, 215, 255); ol.width = 3; // 深色底也看得清
                 fitLabel(lb, c.fw * aw, c.fh * ah, 4);
             }
-            const down = (): void => this.inst.press(c.id, true);
-            const up = (): void => { if (c.kind === 'hold') this.inst.press(c.id, false); };
-            n.on(Node.EventType.TOUCH_START, down);
-            n.on(Node.EventType.TOUCH_END, up);
-            n.on(Node.EventType.TOUCH_CANCEL, up);
+            if (c.kind === 'drag') {
+                this.bindDrag(n, c.id, c.fw * aw, c.fh * ah);
+            } else {
+                const down = (): void => this.inst.press(c.id, true);
+                const up = (): void => { if (c.kind === 'hold') this.inst.press(c.id, false); };
+                n.on(Node.EventType.TOUCH_START, down);
+                n.on(Node.EventType.TOUCH_END, up);
+                n.on(Node.EventType.TOUCH_CANCEL, up);
+            }
             this.ctrlNodes.push(n);
         }
         const sbox = newUiNode('Status', this.area);
@@ -162,6 +168,21 @@ export class LifeSkillPlayView {
             sp.spriteFrame = sf;
             sp.color = new Color(255, 255, 255, 55); // 背景插圖壓暗：字與按鈕要看得清楚
         });
+    }
+
+    /** 拖曳控制區：Cocos 的觸控事件在網頁版也涵蓋滑鼠 */
+    private bindDrag(n: Node, id: string, w: number, h: number): void {
+        const tracker = new DragTracker(w, h);
+        const feed = (phase: DragPhase) => (e: EventTouch): void => {
+            const p = e.getUILocation();
+            const l = n.getComponent(UITransform)!.convertToNodeSpaceAR(new Vec3(p.x, p.y, 0));
+            const input = tracker.feed(phase, e.getID() ?? 0, l.x, l.y);
+            if (input) this.inst.drag?.(id, input);
+        };
+        n.on(Node.EventType.TOUCH_START, feed('start'));
+        n.on(Node.EventType.TOUCH_MOVE, feed('move'));
+        n.on(Node.EventType.TOUCH_END, feed('end'));
+        n.on(Node.EventType.TOUCH_CANCEL, feed('cancel'));
     }
 
     public tick(dt: number): void {

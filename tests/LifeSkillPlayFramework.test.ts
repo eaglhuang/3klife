@@ -16,6 +16,7 @@ import { SMITH_GOOD_HI, SMITH_GOOD_LO } from '../assets/scripts/core/life/skillp
 import { ARCHERY_ARROWS, archeryRingScore } from '../assets/scripts/core/life/skillplay/games/ArcheryPlay';
 import { CHESS_SIZE, CHESS_WIN, chessAiMove, chessWinner } from '../assets/scripts/core/life/skillplay/games/ChessPlay';
 import { COOK_STEPS } from '../assets/scripts/core/life/skillplay/games/CookingPlay';
+import { DragTracker } from '../assets/scripts/core/life/skillplay/SkillPlayDrag';
 
 const DOC_DIR = path.join(__dirname, '..', 'docs', '遊戲規格文件', '系統規格書');
 const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'resources', 'data', 'life-skill-catalog.json'), 'utf8')) as { skills: { id: string }[] };
@@ -271,6 +272,20 @@ export function createLifeSkillPlayFrameworkSuite(): TestSuite {
         assert.isTrue(miss('life.play.carving2.status', '80').includes('80'));
         assert.isTrue(withPlayFallback((k) => (k === 'life.play.carving2.name' ? 'Carve' : k))('life.play.carving2.name') === 'Carve');
         assert.isTrue(miss('x.y.z') === 'x.y.z');
+    });
+
+    suite.test('拖曳輸入：像素換 0..1、拖出界夾邊但位移保留、只追第一根手指、放開後可再拖', () => {
+        const d = new DragTracker(200, 100);
+        const a = d.feed('start', 1, 50, 50)!;
+        assert.isTrue(a.x === 0.25); assert.isTrue(a.y === 0.5); assert.isTrue(a.dx === 0);
+        assert.isTrue(d.feed('start', 2, 0, 0) === null, '第二根手指忽略');
+        assert.isTrue(d.feed('move', 2, 0, 0) === null);
+        const m = d.feed('move', 1, 300, -20)!;
+        assert.isTrue(m.x === 1); assert.isTrue(m.y === 0); assert.isTrue(m.dx === 1.25); assert.isTrue(m.startX === 0.25);
+        assert.isTrue(d.feed('end', 1, 300, -20)!.phase === 'end');
+        assert.isTrue(d.feed('move', 1, 10, 10) === null, '放開後的移動忽略');
+        assert.isTrue(d.feed('start', 3, 10, 10) !== null);
+        assert.isTrue(d.feed('cancel', 3, 10, 10)!.phase === 'cancel');
     });
 
     return suite;
