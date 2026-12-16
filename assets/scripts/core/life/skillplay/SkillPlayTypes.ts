@@ -20,6 +20,7 @@ export type ArtSlot = 'background' | 'tool' | 'target' | 'feedback';
 export type VectorShapeId =
     | 'noodle_pull' | 'puppet_cue'
     | 'drag_area' | 'rx_slip' | 'herb_icon' | 'steelyard_beam' | 'steelyard_pan' | 'steelyard_weight'
+    | 'stool_top' | 'mortise' | 'tenon_piece' | 'knock_meter'
     | 'tea_table' | 'teapot' | 'tea_leaf' | 'thermo' | 'thermo_band' | 'tea_cup' | 'steam'
     | 'smithy_wall' | 'anvil' | 'iron_bar' | 'hammer' | 'furnace' | 'spark' | 'heat_gauge'
     | 'pond' | 'bobber' | 'fish_shadow' | 'ripple' | 'catch_gauge' | 'lane'

@@ -615,6 +615,35 @@ const DRAW_BASE: Partial<Record<VectorShapeId, (g: G, w: number, h: number, s: S
         line(g, col(220, 220, 220), 2, w / 2, h, w / 2, h * 0.7);
         fillCircle(g, col(110, 110, 120), w / 2, h * 0.38, Math.min(w, h) * 0.45);
     },
+    stool_top: (g, w, h) => {
+        fillRect(g, col(200, 147, 90), 0, h * 0.2, w, h * 0.7, 6);
+        line(g, col(150, 105, 60), 3, w * 0.03, h * 0.55, w * 0.97, h * 0.55);
+    },
+    mortise: (g, w, h) => {
+        g.strokeColor = col(255, 235, 190, 150); g.lineWidth = 3; g.roundRect(2, 2, w - 4, h - 4, 6); g.stroke();
+    },
+    /** 帶榫頭的料：value＝轉向/4（0＝榫頭朝上，順時針），value2＝1 是橫檔；鬆＝tint bad、緊＝good */
+    tenon_piece: (g, w, h, s) => {
+        const body = s.tint === 'good' ? col(215, 165, 95) : s.tint === 'bad' ? col(185, 120, 80) : col(200, 147, 90);
+        const tip = col(70, 45, 20);
+        const r = Math.round(s.value * 4) % 4;
+        const cx = w / 2; const cy = h / 2;
+        const bar = s.value2 > 0.5;
+        const long = bar ? w * 0.9 : h * 0.8;
+        const short = bar ? h * 0.3 : w * 0.4;
+        const vertical = bar ? r % 2 === 1 : r % 2 === 0;
+        const bw = vertical ? short : long; const bh = vertical ? long : short;
+        fillRect(g, body, cx - bw / 2, cy - bh / 2, bw, bh, 4);
+        if (bar) return;
+        const e = long / 2; const t = short * 0.5;
+        const [tx, ty] = r === 0 ? [cx, cy + e] : r === 1 ? [cx + e, cy] : r === 2 ? [cx, cy - e] : [cx - e, cy];
+        fillRect(g, tip, tx - t / 2, ty - t / 2, t, t, 2);
+    },
+    knock_meter: (g, w, h, s) => {
+        fillRect(g, col(60, 50, 45), 0, 0, w, h, 6);
+        fillRect(g, col(90, 180, 110), w * 0.38, 0, w * 0.24, h);
+        fillRect(g, col(255, 235, 180), w * s.value - 4, -4, 8, h + 8, 3);
+    },
     noodle: (g, w, h) => {
         for (let i = 0; i < 4; i++) {
             const y = h * (0.2 + i * 0.2);
