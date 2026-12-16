@@ -1,0 +1,19 @@
+{
+  "task": "PROG-2-12181",
+  "requests": [
+    {
+      "key": "life.practice.result.product",
+      "zhTW": "成品：{0} ×{1}",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "技能練習結算頁；{0} 成品名稱，{1} 數量；告知玩家這次入庫了什麼。"
+    },
+    {
+      "key": "life.practice.result.again",
+      "zhTW": "再來一局",
+      "screen": "life",
+      "maxWidth": 4,
+      "note": "技能練習結算頁按鈕；同一個技能再玩一局。"
+    }
+  ]
+}

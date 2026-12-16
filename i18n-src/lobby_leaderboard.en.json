@@ -1,0 +1,7 @@
+{
+  "lobby.leaderboard.title": "Battle Rankings",
+  "lobby.leaderboard.metric.damage": "Total Damage",
+  "lobby.leaderboard.metric.kills": "Kills",
+  "lobby.leaderboard.metric.guardian": "Guardian",
+  "lobby.leaderboard.empty": "No records yet"
+}

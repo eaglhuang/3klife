@@ -11,7 +11,9 @@
  * Unity 對照：像一份 ScriptableObject 事件表加一個只回傳「該播哪一段」的查詢函式。
  */
 import chainJson from '../../../../resources/data/academy-support-bond-chains.json';
-import type { AcademyStatKey } from './AcademyTypes';
+import { ACADEMY_STAT_KEYS, type AcademyStatKey, type AcademyStats } from './AcademyTypes';
+// 五維上限沿用訓練路徑的同一條規則（單項 ACADEMY_STAT_CAP、總量 ACADEMY_STAT_TOTAL_CAP）
+import { addAcademyStatCapped } from './AcademyTrainingEngine';
 
 export interface BondChainStep {
     readonly eventId: string;
@@ -82,4 +84,69 @@ export function listDueBondEvents(
         if (step) out.push({ cardId, step });
     }
     return out;
+}
+
+/** 已播過的羈絆事件 id 存放位置（gimmickStatePayload 底下的鍵；舊存檔缺值視為空） */
+export const SUPPORT_BOND_FIRED_KEY = 'supportBondFired';
+
+/** 接線用的最小快照形狀：只讀屬性、羈絆表與 gimmick payload，不依賴完整快照型別 */
+export interface SupportBondSnapshotLike {
+    readonly stats: Readonly<Partial<Record<AcademyStatKey, number>>>;
+    readonly schoolMentorBond?: Readonly<Record<string, number>>;
+    readonly gimmickStatePayload: Readonly<Record<string, unknown>>;
+}
+
+/** 本次場上的支援卡：cardId 對應羈絆鏈，bondKey 是它現有羈絆值在 schoolMentorBond 的鍵 */
+export interface SupportBondMentor {
+    readonly cardId: string;
+    readonly bondKey: string;
+}
+
+export interface SupportBondSettleResult<T extends SupportBondSnapshotLike> {
+    readonly snapshot: T;
+    readonly steps: readonly BondChainStep[];
+}
+
+/** 已播事件 id 清單（容錯：非陣列或非字串一律忽略） */
+export function firedSupportBondIds(payload: Readonly<Record<string, unknown>>): string[] {
+    const raw = payload[SUPPORT_BOND_FIRED_KEY];
+    return Array.isArray(raw) ? raw.filter((x): x is string => typeof x === 'string') : [];
+}
+
+/**
+ * 把到期的羈絆事件結算進快照：每張卡每次最多播一段（避免一步內連播）。
+ * 有到期事件才回傳新物件（屬性加 statGain、schoolMentorBond 加 bondGain、已播 id 追加）；沒有則原樣回傳同一物件。
+ * 不修改傳入物件。
+ */
+export function settleSupportBondStep<T extends SupportBondSnapshotLike>(
+    snapshot: T,
+    mentors: readonly SupportBondMentor[],
+    config: AcademySupportBondConfig = ACADEMY_SUPPORT_BOND_CONFIG,
+): SupportBondSettleResult<T> {
+    if (!config.enabled || mentors.length === 0) return { snapshot, steps: [] };
+    const bondByCard: Record<string, number> = {};
+    for (const m of mentors) bondByCard[m.cardId] = snapshot.schoolMentorBond?.[m.bondKey] ?? 0;
+    const fired = firedSupportBondIds(snapshot.gimmickStatePayload);
+    const due = listDueBondEvents(mentors.map((m) => m.cardId), bondByCard, fired, config);
+    if (due.length === 0) return { snapshot, steps: [] };
+
+    const stats = {} as AcademyStats;
+    for (const k of ACADEMY_STAT_KEYS) stats[k] = snapshot.stats[k] ?? 0;
+    const bonds: Record<string, number> = { ...(snapshot.schoolMentorBond ?? {}) };
+    const nextFired = [...fired];
+    for (const { cardId, step } of due) {
+        for (const [k, v] of Object.entries(step.statGain) as Array<[AcademyStatKey, number]>) {
+            addAcademyStatCapped(stats, k, v); // 超過單項或總量上限的部分被夾掉（與訓練同規則）
+        }
+        const mentor = mentors.find((m) => m.cardId === cardId);
+        if (mentor && step.bondGain !== 0) bonds[mentor.bondKey] = (bonds[mentor.bondKey] ?? 0) + step.bondGain;
+        nextFired.push(step.eventId);
+    }
+    const snapshotNext = {
+        ...snapshot,
+        stats,
+        schoolMentorBond: bonds,
+        gimmickStatePayload: { ...snapshot.gimmickStatePayload, [SUPPORT_BOND_FIRED_KEY]: nextFired },
+    } as T;
+    return { snapshot: snapshotNext, steps: due.map((d) => d.step) };
 }

@@ -5,6 +5,7 @@
   "layer": "Popup",
   "bundle": "lobby_ui",
   "layout": "lobby-leaderboard-main",
+  "layoutPortrait": "lobby-leaderboard-main.portrait",
   "skin": "lobby-leaderboard-default",
   "contentRequirements": {
     "schemaId": "lobby-leaderboard-content",

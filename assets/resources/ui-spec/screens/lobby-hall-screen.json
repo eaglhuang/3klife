@@ -3,6 +3,7 @@
   "version": 2,
   "uiId": "lobby-hall-screen",
   "layout": "lobby-hall-screen",
+  "layoutPortrait": "lobby-hall-screen.layout.portrait",
   "skin": "lobby-hall-screen.skin",
   "bundle": "lobby_ui",
   "meta": {

@@ -5,6 +5,7 @@
   "layer": "Popup",
   "bundle": "lobby_ui",
   "layout": "lobby-season-hud-main",
+  "layoutPortrait": "lobby-season-hud-main.portrait",
   "skin": "lobby-season-hud-default",
   "validation": {
     "devices": ["phone-16-9", "phone-19_5-9", "tablet-4-3"],

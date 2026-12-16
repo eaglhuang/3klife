@@ -67,5 +67,6 @@
   "sortie.block.retiredMentor": "Retired mentor",
   "sortie.block.retiredMentor.fix": "Retired mentors cannot fight; pick someone else",
   "sortie.block.dead": "Dead",
-  "sortie.block.dead.fix": "The fallen cannot march out"
+  "sortie.block.dead.fix": "The fallen cannot march out",
+  "sortie.invite.noAlly": "No allied forces to invite right now"
 }

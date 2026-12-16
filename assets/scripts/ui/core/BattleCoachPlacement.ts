@@ -232,7 +232,7 @@ export function battleCoachIsObstacle(name: string, r: CoachRect, width: number,
 }
 
 /**
- * 教學卡卡高隨內容（不寫死）：依文字估算行數，卡高至少放得下全文，但不超過畫面可用高度。
+ * 教學卡卡高隨內容（不寫死）：依文字估算行數，卡高剛好放得下全文（短文字會縮小），但不超過畫面可用高度。
  * 字寬以字級比例估（CJK 約滿字級、拉丁字母約半字級）；估得不準的部分由文字 Label 的 SHRINK 收尾。
  */
 export interface CoachTextFit { fontSize: number; lineHeight: number; chromeHeight: number; insetX: number; cjkWidthRatio: number; latinWidthRatio: number }
@@ -254,7 +254,8 @@ export function fitCoachCardsToText(cards: readonly CoachCardSize[], text: strin
     return cards.map(card => {
         const w = Math.min(card.maxWidth, Math.max(card.minWidth, width * card.widthRatio));
         const need = coachTextLineCount(text, w, fit) * fit.lineHeight + fit.chromeHeight;
-        return { ...card, height: Math.max(card.height, Math.min(cap, need)) };
+        // 卡高跟著字數走：一行字就只佔一行字＋按鈕列的高度（設定檔的 height 只當沒有文字時的下限參考，不再撐高）
+        return { ...card, height: Math.min(cap, need) };
     });
 }
 /** 依目前文字與畫面大小，回傳卡高已夠放全文的擺放設定（理想與後備兩組都套用） */

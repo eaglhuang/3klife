@@ -15,6 +15,7 @@ import { UCUFLogger, LogCategory } from './UCUFLogger';
 import { restyleSkinSlots } from './ThemeSkinRestyle';
 import { ThemeService } from './ThemeService';
 import type { ThemeRegistry } from './UIThemeResolver';
+import { pickLayoutId, type Orientation } from './OrientationRegions';
 
 const { ccclass } = _decorator;
 
@@ -425,14 +426,14 @@ export class UISpecLoader {
      * 載入完整的畫面規格（Screen + Layout + Skin）
      * @returns 三層規格的組合包
      */
-    async loadFullScreen(screenId: string): Promise<{
+    async loadFullScreen(screenId: string, orientation: Orientation = 'landscape'): Promise<{
         screen: UIScreenSpec;
         layout: UILayoutSpec;
         skin: UISkinManifest;
     }> {
         const screen = await this.loadScreen(screenId);
         const [layout, skin] = await Promise.all([
-            this.loadLayout(screen.layout),
+            this.loadLayout(pickLayoutId(screen, orientation)),
             this.loadSkin(screen.skin),
         ]);
         return { screen, layout, skin };

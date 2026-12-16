@@ -256,6 +256,8 @@ export interface KaimengPopupDeps<H extends MentorHoldingsHostLike> {
     /** 束脩：目前銀兩與扣款（扣款走共通 API；餘額不足回 false 且不扣） */
     silver(): number;
     payFee(amount: number): Promise<boolean>;
+    /** 寫入紀錄失敗時退還已扣的束脩；回 false 代表退款也失敗（宿主需記錄） */
+    refundFee(amount: number): Promise<boolean>;
     /** 開蒙成功後存檔；失敗只回報，不中斷流程 */
     persist(): Promise<unknown>;
     toast(message: string): void;
@@ -367,18 +369,22 @@ export class KaimengPopupController<H extends MentorHoldingsHostLike> {
                 policy,
                 compatSymbol: child.compatSymbol,
             };
+            // 先扣款、後寫紀錄：權威端拒絕扣款時不寫入；寫入失敗則退款
+            const fee = vm.preview?.feeSilverDue ?? 0;
+            if (fee > 0 && !(await this._deps.payFee(fee))) {
+                this._deps.toast(this._deps.t('ui.kaimeng.fail.silver_low'));
+                this._refresh();
+                return;
+            }
             const result = performKaimengWithFamilyArt(input, this._deps.saveSlice);
             if (!result.ok) {
+                if (fee > 0) await this._deps.refundFee(fee);
                 const message = result.reason === 'ROSTER_GENDER_MISSING'
                     ? fill(this._deps.t('ui.kaimeng.state_deferred'), [(result.missingGenders ?? []).map((g) => this._deps.t(g === 'male' ? 'ui.kaimeng.gender_male' : 'ui.kaimeng.gender_female')).join(this._deps.t('ui.kaimeng.gender_sep'))])
                     : this._deps.t(REASON_KEY[result.reason] ?? 'ui.kaimeng.fail.save_failed');
                 this._deps.toast(message);
                 this._refresh();
                 return;
-            }
-            // 開蒙紀錄已寫入；扣款前已檢查餘額，若權威端仍拒絕只提示，不回滾紀錄
-            if (result.feeSilverDue > 0 && !(await this._deps.payFee(result.feeSilverDue))) {
-                this._deps.toast(this._deps.t('ui.kaimeng.fail.silver_low'));
             }
             await this._deps.persist();
             this._deps.toast(fill(this._deps.t('ui.kaimeng.toast_done'), [child.displayName]));

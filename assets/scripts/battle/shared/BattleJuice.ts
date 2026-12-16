@@ -25,7 +25,8 @@ export interface ShakeTier {
 
 export type Rgb = [number, number, number];
 export type EaseName = 'linear' | 'quadIn' | 'quadOut' | 'quadInOut' | 'sineIn' | 'sineOut' | 'sineInOut' | 'cubicIn' | 'cubicOut' | 'cubicInOut' | 'backOut';
-export interface FlashCurveSpec { holdFrames: number; fadeSec: number; fadePower: number }
+/** peak：白色強度上限（0～1，預設 1 = 全白）；總 PM 12/15 指定命中 70%、爆擊 100%。 */
+export interface FlashCurveSpec { holdFrames: number; fadeSec: number; fadePower: number; peak?: number; /** 受擊放大回彈峰值倍率（1＝不放大） */ punchScale?: number; /** 放大回彈總秒數 */ punchSec?: number }
 /** 衝擊環／輝光共用的一組外觀參數。 */
 export interface FxSpec { radiusPx: number; sec: number; widthPx: number; color: Rgb; alpha: number }
 /** 飛濺火花一組參數：count 顆、初速 speedPx、重力 gravityPx（畫面像素／秒²，往下）、存活 sec、長寬。 */
@@ -58,7 +59,7 @@ export interface UltCastSpec {
   shake: ShakeTierName | null;
 }
 /** 火花朝向：aim 讓火花往「被打飛的方向」噴成扇形（coneDeg 半角、liftDeg 整體上抬），streakLenPx 是沿打擊方向的一道收尖亮線。 */
-export interface SparkAim { enabled: boolean; coneDeg: number; liftDeg: number; streakLenPx: number }
+export interface SparkAim { enabled: boolean; coneDeg: number; liftDeg: number; streakLenPx: number; streakSec: number; streakHold: number }
 /** 死亡碎光：倒地後先停 holdSec 再淡出 fadeSec，同時一團碎光往上飄散。 */
 export interface DeathShardSpec { count: number; riseSpeedPx: number; spreadPx: number; sec: number; sizePx: number; alpha: number }
 export interface DeathFxConfig { enabled: boolean; maxActive: number; holdSec: number; fadeSec: number; color: Rgb; troop: DeathShardSpec; general: DeathShardSpec }
@@ -114,7 +115,7 @@ export interface BattleJuiceConfig {
   /** 命中輝光（一團加色光暈，比衝擊環更短更亮）。 */
   glow: { enabled: boolean; maxActive: number; normal: FxSpec; crit: FxSpec; ultimate: FxSpec; heavy: FxSpec; guard: FxSpec };
   /** 命中爆點三層之一：飛濺火花／碎屑（帶重力下落）；與 impactRing（外圈）、glow（中心白熱）合成完整爆點。 */
-  sparks: { enabled: boolean; maxActive: number; normal: SparkSpec; crit: SparkSpec; ultimate: SparkSpec; heavy: SparkSpec; guard: SparkSpec; aim: SparkAim };
+  sparks: { enabled: boolean; maxActive: number; normal: SparkSpec; crit: SparkSpec; ultimate: SparkSpec; heavy: SparkSpec; guard: SparkSpec; aim: SparkAim; unitWidthPx: number; diameterUnitMul: number };
   /** 死亡：碎光＋倒地淡出（PROG-2-10317）。 */
   deathFx: DeathFxConfig;
   /** 爆點色階：暖白→橙→暗紅，隨存活時間漸變（衝擊環與火花共用）。 */
@@ -125,7 +126,7 @@ export interface BattleJuiceConfig {
    * 放招節奏（PROG-2-10317）：蓄力光環收束 → 放招瞬間閃白＋衝擊環＋頓格＋鏡頭震＋受影響單位反應 → （奧義）暗幕／衝擊波／速度線／大字。
    * 三種 profile 各自外觀；maxActive 限制同時播放的蓄力／爆發特效數（共用 BattleJuiceFx 的槽位，不新增節點）。
    */
-  cast: { enabled: boolean; maxActive: number; maxReactCells: number; profiles: Record<CastProfile, CastProfileSpec>; ult: UltCastSpec; ultRelease: UltReleaseSpec };
+  cast: { enabled: boolean; maxActive: number; maxReactCells: number; gatherLightSec: number; profiles: Record<CastProfile, CastProfileSpec>; ult: UltCastSpec; ultRelease: UltReleaseSpec };
   /** 殘影：攻擊衝刺時留在身後的速度殘影（漸隱的色塊，不複製骨架）。 */
   afterimage: { enabled: boolean; maxActive: number; count: number; sec: number; spacingPx: number; widthPx: number; heightPx: number; yOffsetPx: number; color: Rgb; alpha: number };
   floatPop: {
@@ -181,11 +182,11 @@ export const DEFAULT_BATTLE_JUICE: BattleJuiceConfig = {
   },
   flash: {
     enabled: true,
-    normal: { holdFrames: 2, fadeSec: 0.05, fadePower: 2 },
-    crit: { holdFrames: 3, fadeSec: 0.08, fadePower: 2 },
-    ultimate: { holdFrames: 4, fadeSec: 0.12, fadePower: 1.5 },
-    heavy: { holdFrames: 3, fadeSec: 0.07, fadePower: 2 },
-    guard: { holdFrames: 1, fadeSec: 0.04, fadePower: 2 },
+    normal: { holdFrames: 0, fadeSec: 0.06, fadePower: 2, peak: 0.7, punchScale: 1, punchSec: 0.12 },
+    crit: { holdFrames: 0, fadeSec: 0.1, fadePower: 2, peak: 1, punchScale: 1.15, punchSec: 0.12 },
+    ultimate: { holdFrames: 4, fadeSec: 0.12, fadePower: 1.5, peak: 1, punchScale: 1, punchSec: 0.12 },
+    heavy: { holdFrames: 3, fadeSec: 0.07, fadePower: 2, peak: 1, punchScale: 1, punchSec: 0.12 },
+    guard: { holdFrames: 1, fadeSec: 0.04, fadePower: 2, peak: 1, punchScale: 1, punchSec: 0.12 },
   },
   knockback: { enabled: true, ratioMul: 1, critMul: 1.4, ultimateMul: 2, heavyMul: 1.2, guardMul: 0.3 },
   ease: {
@@ -211,12 +212,13 @@ export const DEFAULT_BATTLE_JUICE: BattleJuiceConfig = {
   },
   sparks: {
     enabled: true, maxActive: 6,
-    normal: { count: 6, speedPx: 150, gravityPx: 420, sec: 0.26, lenPx: 16, widthPx: 3.2, alpha: 0.95 },
-    crit: { count: 9, speedPx: 200, gravityPx: 460, sec: 0.32, lenPx: 20, widthPx: 3.8, alpha: 1 },
+    normal: { count: 7, speedPx: 150, gravityPx: 420, sec: 0.2, lenPx: 18, widthPx: 2.6, alpha: 0.95 },
+    crit: { count: 8, speedPx: 200, gravityPx: 460, sec: 0.2, lenPx: 22, widthPx: 3, alpha: 1 },
     ultimate: { count: 10, speedPx: 260, gravityPx: 480, sec: 0.35, lenPx: 24, widthPx: 4.4, alpha: 1 },
-    heavy: { count: 8, speedPx: 180, gravityPx: 440, sec: 0.3, lenPx: 18, widthPx: 3.5, alpha: 1 },
+    heavy: { count: 8, speedPx: 180, gravityPx: 440, sec: 0.2, lenPx: 20, widthPx: 2.8, alpha: 1 },
     guard: { count: 7, speedPx: 210, gravityPx: 260, sec: 0.2, lenPx: 12, widthPx: 2.2, alpha: 0.95 },
-    aim: { enabled: true, coneDeg: 62, liftDeg: 18, streakLenPx: 34 },
+    aim: { enabled: true, coneDeg: 62, liftDeg: 18, streakLenPx: 60, streakSec: 0.24, streakHold: 0.4 },
+    unitWidthPx: 90, diameterUnitMul: 0.6,
   },
   deathFx: {
     enabled: true, maxActive: 6, holdSec: 0.9, fadeSec: 0.55, color: [255, 236, 190],
@@ -225,17 +227,17 @@ export const DEFAULT_BATTLE_JUICE: BattleJuiceConfig = {
   },
   burstPalette: { white: [255, 244, 220], orange: [255, 150, 50], red: [150, 36, 20] },
   cast: {
-    enabled: true, maxActive: 6, maxReactCells: 6,
+    enabled: true, maxActive: 6, maxReactCells: 6, gatherLightSec: 0.15,
     profiles: {
       single: {
         gatherRadiusPx: 64, gatherWidthPx: 3, gatherColor: [255, 226, 150], gatherAlpha: 0.9, motes: 8,
-        flashRadiusPx: 30, flashSec: 0.14, flashColor: [255, 250, 235], ringRadiusPx: 72, ringSec: 0.26, ringWidthPx: 5,
+        flashRadiusPx: 30, flashSec: 0.14, flashColor: [255, 250, 235], ringRadiusPx: 72, ringSec: 0.5, ringWidthPx: 5,
         streakLenPx: 170, rays: 4, shake: 'light', casterHitStopSec: 0.06, targetHitStopSec: 0.05,
         targetFlash: true, targetShakePx: 5, targetPushPx: 4,
       },
       area: {
         gatherRadiusPx: 100, gatherWidthPx: 4, gatherColor: [255, 150, 80], gatherAlpha: 0.9, motes: 12,
-        flashRadiusPx: 40, flashSec: 0.18, flashColor: [255, 240, 215], ringRadiusPx: 200, ringSec: 0.42, ringWidthPx: 8,
+        flashRadiusPx: 40, flashSec: 0.18, flashColor: [255, 240, 215], ringRadiusPx: 200, ringSec: 0.65, ringWidthPx: 8,
         streakLenPx: 0, rays: 12, shake: 'medium', casterHitStopSec: 0.08, targetHitStopSec: 0.06,
         targetFlash: true, targetShakePx: 6, targetPushPx: 6,
       },
@@ -280,7 +282,7 @@ const easeRef = (v: unknown, fb: EaseName): EaseName => (typeof v === 'string' &
 const rgb = (v: unknown, fb: Rgb): Rgb => (Array.isArray(v) && v.length >= 3 && v.slice(0, 3).every(c => typeof c === 'number' && Number.isFinite(c) && c >= 0 && c <= 255) ? [v[0], v[1], v[2]] : [fb[0], fb[1], fb[2]]);
 const flashSpec = (v: unknown, fb: FlashCurveSpec): FlashCurveSpec => {
   const r = isRec(v) ? v : {};
-  return { holdFrames: Math.round(num(r.holdFrames, 0, 12, fb.holdFrames)), fadeSec: num(r.fadeSec, 0, 1, fb.fadeSec), fadePower: num(r.fadePower, 0.1, 6, fb.fadePower) };
+  return { holdFrames: Math.round(num(r.holdFrames, 0, 12, fb.holdFrames)), fadeSec: num(r.fadeSec, 0, 1, fb.fadeSec), fadePower: num(r.fadePower, 0.1, 6, fb.fadePower), peak: num(r.peak, 0, 1, fb.peak ?? 1), punchScale: num(r.punchScale, 1, 2, fb.punchScale ?? 1), punchSec: num(r.punchSec, 0.02, 0.5, fb.punchSec ?? 0.12) };
 };
 const fxSpec = (v: unknown, fb: FxSpec): FxSpec => {
   const r = isRec(v) ? v : {};
@@ -405,7 +407,8 @@ export function parseBattleJuice(raw: unknown): BattleJuiceConfig {
     impactRing: { enabled: bool(ir.enabled, d.impactRing.enabled), maxActive: Math.round(num(ir.maxActive, 1, 32, d.impactRing.maxActive)), normal: fxSpec(ir.normal, d.impactRing.normal), crit: fxSpec(ir.crit, d.impactRing.crit), ultimate: fxSpec(ir.ultimate, d.impactRing.ultimate), heavy: fxSpec(ir.heavy, d.impactRing.heavy), guard: fxSpec(ir.guard, d.impactRing.guard) },
     glow: { enabled: bool(gl.enabled, d.glow.enabled), maxActive: Math.round(num(gl.maxActive, 1, 32, d.glow.maxActive)), normal: fxSpec(gl.normal, d.glow.normal), crit: fxSpec(gl.crit, d.glow.crit), ultimate: fxSpec(gl.ultimate, d.glow.ultimate), heavy: fxSpec(gl.heavy, d.glow.heavy), guard: fxSpec(gl.guard, d.glow.guard) },
     sparks: { enabled: bool(sp.enabled, d.sparks.enabled), maxActive: Math.round(num(sp.maxActive, 1, 16, d.sparks.maxActive)), normal: sparkSpec(sp.normal, d.sparks.normal), crit: sparkSpec(sp.crit, d.sparks.crit), ultimate: sparkSpec(sp.ultimate, d.sparks.ultimate), heavy: sparkSpec(sp.heavy, d.sparks.heavy), guard: sparkSpec(sp.guard, d.sparks.guard),
-      aim: { enabled: bool(sa.enabled, d.sparks.aim.enabled), coneDeg: num(sa.coneDeg, 5, 180, d.sparks.aim.coneDeg), liftDeg: num(sa.liftDeg, -45, 80, d.sparks.aim.liftDeg), streakLenPx: num(sa.streakLenPx, 0, 120, d.sparks.aim.streakLenPx) } },
+      aim: { enabled: bool(sa.enabled, d.sparks.aim.enabled), coneDeg: num(sa.coneDeg, 5, 180, d.sparks.aim.coneDeg), liftDeg: num(sa.liftDeg, -45, 80, d.sparks.aim.liftDeg), streakLenPx: num(sa.streakLenPx, 0, 120, d.sparks.aim.streakLenPx), streakSec: num(sa.streakSec, 0.05, 0.6, d.sparks.aim.streakSec), streakHold: num(sa.streakHold, 0, 0.9, d.sparks.aim.streakHold) },
+      unitWidthPx: num(sp.unitWidthPx, 20, 400, d.sparks.unitWidthPx), diameterUnitMul: num(sp.diameterUnitMul, 0.1, 3, d.sparks.diameterUnitMul) },
     deathFx: {
       enabled: bool(dx.enabled, d.deathFx.enabled), maxActive: Math.round(num(dx.maxActive, 1, 16, d.deathFx.maxActive)),
       holdSec: num(dx.holdSec, 0, 3, d.deathFx.holdSec), fadeSec: num(dx.fadeSec, 0.05, 3, d.deathFx.fadeSec), color: rgb(dx.color, d.deathFx.color),
@@ -413,7 +416,7 @@ export function parseBattleJuice(raw: unknown): BattleJuiceConfig {
     },
     burstPalette: { white: rgb(bp.white, d.burstPalette.white), orange: rgb(bp.orange, d.burstPalette.orange), red: rgb(bp.red, d.burstPalette.red) },
     cast: {
-      enabled: bool(ct.enabled, d.cast.enabled), maxActive: Math.round(num(ct.maxActive, 1, 16, d.cast.maxActive)), maxReactCells: Math.round(num(ct.maxReactCells, 0, 16, d.cast.maxReactCells)),
+      enabled: bool(ct.enabled, d.cast.enabled), maxActive: Math.round(num(ct.maxActive, 1, 16, d.cast.maxActive)), maxReactCells: Math.round(num(ct.maxReactCells, 0, 16, d.cast.maxReactCells)), gatherLightSec: num(ct.gatherLightSec, 0.05, 1, d.cast.gatherLightSec),
       profiles: Object.fromEntries(CAST_PROFILES.map(k => [k, castProfileSpec(ctp[k], d.cast.profiles[k])])) as Record<CastProfile, CastProfileSpec>,
       ult: ultCastSpec(ct.ult, d.cast.ult),
       ultRelease: ultReleaseSpec(ct.ultRelease, d.cast.ultRelease),
@@ -674,6 +677,26 @@ export function moveEaseFor(wasMoving: boolean, cfg: BattleJuiceConfig = activeJ
 /** 命中輝光／衝擊環外觀（依命中種類）。 */
 export function fxSpecFor(group: 'impactRing' | 'glow', kind: HitKind, cfg: BattleJuiceConfig = activeJuice): FxSpec {
   return pickByKind(kind, cfg[group]);
+}
+
+/**
+ * 放招蓄力光只在出招前最後 gatherLightSec 秒亮起：回傳延後多久開始（delaySec）與光環持續（durSec）。
+ * 總蓄力時間不變（chargeSec），蓄力短於設定值時從頭亮到尾。
+ */
+export function castGatherWindow(chargeSec: number, cfg: BattleJuiceConfig = activeJuice): { delaySec: number; durSec: number } {
+  const durSec = Math.min(chargeSec, cfg.cast.gatherLightSec);
+  return { delaySec: Math.max(0, chargeSec - durSec), durSec };
+}
+
+/**
+ * 受擊火花的散開縮放：一般／爆擊／重擊的火花最遠只飛到「單位寬 × diameterUnitMul ÷ 2」，
+ * 速度與重力一起乘同一個係數，弧線形狀不變；奧義與擋下不縮（它們本來就是大場面）。回傳 ≤ 1。
+ */
+export function sparkReachScale(kind: HitKind, spec: SparkSpec, sp: BattleJuiceConfig['sparks']): number {
+  if (kind !== 'normal' && kind !== 'crit' && kind !== 'heavy') return 1;
+  const maxReach = spec.speedPx * 1.2 * spec.sec;
+  if (maxReach <= 0) return 1;
+  return Math.min(1, (sp.unitWidthPx * sp.diameterUnitMul * 0.5) / maxReach);
 }
 
 /** 火花規格（依命中種類）。 */

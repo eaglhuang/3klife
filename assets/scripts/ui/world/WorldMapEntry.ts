@@ -14,6 +14,7 @@ import type { ShowScriptInput } from '../../core/world/SeasonShowStage';
 import { nationName } from './anim/WorldMapNationNames';
 import { applyCityOwnerChange, nationOfActor, parseCityOwnerOverrides, resolveCityOwners } from './anim/WorldMapCityOwners';
 import { historyLines, recordOwnerChange, type CityOwnerHistory } from '../../core/world/CityOwnerHistory';
+import { exiledLordsOf } from '../../core/world/ExiledLords';
 import { tr } from './anim/WorldMapI18n';
 import { makeSampleJob } from './anim/WorldMapQaHook';
 import type { AnimKind, WorldGeo } from './anim/WorldMapContracts';
@@ -34,6 +35,8 @@ export class WorldMapEntry {
     private _cityOwnersRequested = false;
     /** 季末城池易主的即時歸屬（城 id → 勢力 id；PROG-2-12263） */
     private _cityForced: Record<string, string> = {};
+    /** 州座表（hall-map-events.nationSeats）：勢力 → 州 id，用來判定流亡君主與其所在州（PROG-2-12300） */
+    private _nationSeats: Record<string, string> = {};
     /** 逐城近 3 筆易主紀錄（PROG-2-12274）與目前季序（0 起算；不知道時 null，紀錄只顯示原→新） */
     private _ownerHistory: CityOwnerHistory = {};
     private _seasonIndex: number | null = null;
@@ -186,6 +189,14 @@ export class WorldMapEntry {
             }
         }
         this._panel.setOwnership({ provinceColors, cityOwners });
+        this._panel.setExiledLords(this._geo ? exiledLordsOf(this._nationSeats, this._geo.cities, this._cityNationOf(provinceNation, nationColors)) : []);
+    }
+
+    /** 逐城持有勢力（與 _applyMarks 同一套規則）；流亡判定用。 */
+    private _cityNationOf(provinceNation: Record<string, string>, nationColors: Record<string, string>): Record<string, string> {
+        if (!this._geo) return {};
+        const r = resolveCityOwners(this._geo.cities, provinceNation, nationColors, this._cityOverrides, this._cityForced);
+        return r.cityNation;
     }
 
     /** 讀逐城飛地表；失敗就當沒有飛地（城全跟州）。 */
@@ -208,7 +219,9 @@ export class WorldMapEntry {
                 this._nationsRequested = false;
                 return;
             }
-            const colors = (asset.json as { nationColors?: Record<string, string> } | null)?.nationColors ?? {};
+            const json = asset.json as { nationColors?: Record<string, string>; nationSeats?: Record<string, string> } | null;
+            this._nationSeats = json?.nationSeats ?? {};
+            const colors = json?.nationColors ?? {};
             for (const [id, hex] of Object.entries(colors)) this._nationByColor.set(hex.toUpperCase(), id);
             this._applyMarks();
         });
@@ -227,6 +240,9 @@ export class WorldMapEntry {
                 this._geo = geo;
                 panel.setGeo(geo);
                 panel.setFrontier((asset.json as { frontier?: unknown } | null)?.frontier, geo);
+                resources.load('data/frontier-sway.provisional', JsonAsset, (e2, a2) => {
+                    if (!e2 && a2) panel.setFrontierSwayParams(a2.json);
+                });
                 this._applyMarks();
             } catch {
                 this._geoRequested = false;

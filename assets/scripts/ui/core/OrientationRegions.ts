@@ -128,3 +128,16 @@ export function validateRegionFile(file: unknown): string[] {
     }
     return errors;
 }
+
+/** 依方向挑 Layout ID：直屏且 screen 宣告了 layoutPortrait 才用變體，否則一律用 layout（橫屏版） */
+export function pickLayoutId(screen: { layout: string; layoutPortrait?: string }, orientation: Orientation): string {
+    return orientation === 'portrait' && screen.layoutPortrait ? screen.layoutPortrait : screen.layout;
+}
+
+/**
+ * 方向改變後是否要以新變體重建畫面：只有「畫面有直屏變體」且「目前掛載的方向與現在方向不同」才需要。
+ * 沒有直屏變體的畫面一律沿用既有節點（橫屏版），方向再怎麼變都不重建。
+ */
+export function needsOrientationRebuild(mounted: Orientation, current: Orientation, hasPortraitVariant: boolean): boolean {
+    return hasPortraitVariant && mounted !== current;
+}

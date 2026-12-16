@@ -110,7 +110,7 @@ function fakeHost() {
 
 function buildPopup(slice: ISaveSlicePort, opts: { child?: KaimengChildInfo | null; roster?: RosterMentorEntry[]; silver?: number } = {}) {
     const fake = fakeHost();
-    const stats = { toasts: [] as string[], persisted: 0, performed: [] as string[], spent: 0 };
+    const stats = { toasts: [] as string[], persisted: 0, performed: [] as string[], spent: 0, refunded: 0, payAccept: true };
     const popup = new KaimengPopupController({
         mountHost: fake.mount,
         apply: (host, view) => { host.lastView = view; },
@@ -120,7 +120,8 @@ function buildPopup(slice: ISaveSlicePort, opts: { child?: KaimengChildInfo | nu
         roster: () => opts.roster ?? FULL_ROSTER,
         saveSlice: slice,
         silver: () => opts.silver ?? 1000,
-        payFee: async (amount) => { stats.spent += amount; return true; },
+        payFee: async (amount) => { if (!stats.payAccept) return false; stats.spent += amount; return true; },
+        refundFee: async (amount) => { stats.refunded += amount; stats.spent -= amount; return true; },
         persist: async () => { stats.persisted++; },
         toast: (m) => { stats.toasts.push(m); },
         onPerformed: (id) => { stats.performed.push(id); },
@@ -274,6 +275,39 @@ export function createKaimengFlowControllerSuite(): TestSuite {
         const poor = await run(0);
         assert.equals(0, poor.slice.writes, '銀兩不足不寫');
         assert.equals(0, poor.stats.spent);
+    });
+
+    suite.test('先扣款後寫入：權威端拒絕扣款時不寫紀錄、不通知宿主', async () => {
+        const slice = memorySlice();
+        const built = buildPopup(slice);
+        built.stats.payAccept = false;
+        await built.popup.mount();
+        built.popup.open();
+        built.popup.cycleMentor('A', 1);
+        built.popup.cycleMentor('B', 1);
+        built.popup.chooseSide('A');
+        built.popup.choosePolicy('steady');
+        await built.popup.confirm();
+        assert.equals(0, slice.writes, '扣款被拒就不寫');
+        assert.equals(0, built.stats.refunded, '沒扣就不退');
+        assert.equals(0, built.stats.performed.length, '不通知宿主');
+        assert.isTrue(built.stats.toasts.some((m) => m.includes('銀兩')), '提示銀兩不足');
+    });
+
+    suite.test('寫入失敗時退還已扣束脩，不留下免費開蒙', async () => {
+        const failing = memorySlice();
+        failing.write = (() => ({ code: 'fail' } as unknown as ReturnType<ISaveSlicePort['write']>)) as typeof failing.write;
+        const built = buildPopup(failing);
+        await built.popup.mount();
+        built.popup.open();
+        built.popup.cycleMentor('A', 1);
+        built.popup.cycleMentor('B', 1);
+        built.popup.chooseSide('A');
+        built.popup.choosePolicy('steady');
+        await built.popup.confirm();
+        assert.isTrue(built.stats.refunded > 0, '有先扣款再退款');
+        assert.equals(0, built.stats.spent, '退還後淨扣為 0');
+        assert.equals(0, built.stats.persisted, '失敗不存檔');
     });
 
     suite.test('未選齊按確認不寫入；缺人延後時也不寫入', async () => {

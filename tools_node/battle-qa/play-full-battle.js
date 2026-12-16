@@ -871,7 +871,7 @@ function brief(s) {
 
 function isResult(s) {
   const hasOutcome = s.texts.some((t) => /^(勝利|失敗|平局)$/.test(t));
-  return s.texts.includes('返回大廳') && (hasOutcome || s.ended);
+  return (s.texts.includes('返回大廳') || s.texts.includes('返回首頁')) && (hasOutcome || s.ended); // 結算按鈕現行文字為「返回首頁」，舊版「返回大廳」保留相容
 }
 
 function outcomeOf(texts) {
@@ -1063,7 +1063,7 @@ async function playBattle(page, opt) {
 
 async function backToLobby(page, opt) {
   const s = await ev(page, pageSnapshot);
-  const pick = ['返回大廳', '返回'].find((t) => s.texts.includes(t));
+  const pick = ['返回首頁', '返回大廳', '返回'].find((t) => s.texts.includes(t));
   if (!pick) throw new QaError('返回大廳', '結果彈窗上找不到「返回大廳」或「返回」按鈕', s.texts);
   rep.backButton = { tapped: pick, visibleTexts: s.texts };
   await shot(page, opt, 'result-popup');
