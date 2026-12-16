@@ -59,24 +59,19 @@
             "type": "container",
             "name": "LobbyHallScreen_div_3",
             "widget": {
-              "top": 20,
-              "left": 28,
-              "right": 28
+              "top": 16,
+              "left": 20,
+              "right": 20
             },
             "_ucufId": "lobby-hall-screen.topbar",
             "_visualZone": "header",
-            "height": 250,
-            "layout": {
-              "type": "vertical",
-              "alignItems": "center",
-              "spacingY": 6
-            },
+            "height": 226,
             "children": [
               {
                 "type": "container",
                 "name": "LobbyHallScreen_div_4",
-                "width": 1024,
-                "height": 92,
+                "width": 700,
+                "height": 124,
                 "layout": {
                   "type": "horizontal",
                   "alignItems": "center",
@@ -85,13 +80,13 @@
                   "paddingTop": 2,
                   "paddingRight": 20,
                   "paddingBottom": 2,
-                  "paddingLeft": 92
+                  "paddingLeft": 140
                 },
                 "children": [
                   {
                     "type": "container",
                     "name": "LobbyHallScreen_div_5",
-                    "width": 620,
+                    "width": 560,
                     "height": 86,
                     "layout": {
                       "type": "vertical",
@@ -101,7 +96,7 @@
                       {
                         "type": "label",
                         "name": "LobbyHallScreen_div_6",
-                        "width": 620,
+                        "width": 560,
                         "height": 50,
                         "text": "蜀漢舊部",
                         "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_6",
@@ -111,7 +106,7 @@
                       {
                         "type": "label",
                         "name": "LobbyHallScreen_div_7",
-                        "width": 620,
+                        "width": 560,
                         "height": 35,
                         "text": "官職 鄉里義士 · 主將 張飛",
                         "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_7",
@@ -142,14 +137,18 @@
                       "bottom": 6
                     }
                   }
-                ]
+                ],
+                "widget": {
+                  "top": 0,
+                  "left": 0
+                }
               },
               {
                 "type": "container",
                 "name": "LobbyHallScreen_div_8",
                 "_ucufId": "lobby-hall-screen.hall-title",
-                "width": 400,
-                "height": 90,
+                "width": 320,
+                "height": 124,
                 "layout": {
                   "type": "vertical",
                   "alignItems": "center"
@@ -163,18 +162,31 @@
                     "text": "幕府大廳",
                     "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_9",
                     "textKey": "auto.lobby-hall-screen.lobby-hall-screen-div-9",
-                    "fontSize": 44
+                    "fontSize": 44,
+                    "active": false
                   },
                   {
                     "type": "label",
                     "name": "LobbyHallScreen_div_10",
                     "_ucufId": "lobby-hall-screen.hall-time",
-                    "width": 400,
-                    "height": 35,
+                    "width": 320,
+                    "height": 60,
                     "text": "第 1 年 春 · 晝",
                     "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_10",
                     "textKey": "auto.lobby-hall-screen.lobby-hall-screen-div-10",
-                    "fontSize": 28
+                    "fontSize": 36
+                  }
+                ],
+                "widget": {
+                  "top": 0,
+                  "right": 0
+                },
+                "skinLayers": [
+                  {
+                    "layerId": "LobbyHallScreen_div_8_baseSkin",
+                    "slotId": "auto.lobby-hall-screen.lobbyhallscreen_div_4",
+                    "zOrder": -1,
+                    "expand": true
                   }
                 ]
               },
@@ -182,8 +194,8 @@
                 "type": "container",
                 "name": "LobbyHallScreen_div_11",
                 "_ucufId": "lobby-hall-screen.resource-row",
-                "width": 1024,
-                "height": 56,
+                "width": 1040,
+                "height": 90,
                 "layout": {
                   "type": "horizontal",
                   "justifyContent": "start",
@@ -193,8 +205,8 @@
                   {
                     "type": "panel",
                     "name": "LobbyHallScreen_div_12",
-                    "width": 196,
-                    "height": 56,
+                    "width": 300,
+                    "height": 90,
                     "layout": {
                       "type": "horizontal",
                       "alignItems": "center",
@@ -207,20 +219,20 @@
                         "type": "label",
                         "name": "LobbyHallScreen_b_1",
                         "width": 28,
-                        "height": 35,
+                        "height": 48,
                         "text": "金",
                         "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_b_1",
-                        "fontSize": 28
+                        "fontSize": 36
                       },
                       {
                         "type": "label",
                         "name": "LobbyHallScreen_span_1",
-                        "width": 125,
-                        "height": 35,
+                        "width": 190,
+                        "height": 48,
                         "text": "128,450",
                         "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_1",
                         "textKey": "auto.lobby-hall-screen.lobby-hall-screen-span-1",
-                        "fontSize": 28
+                        "fontSize": 36
                       }
                     ]
                   },
@@ -255,13 +267,14 @@
                         "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_1",
                         "fontSize": 28
                       }
-                    ]
+                    ],
+                    "active": false
                   },
                   {
                     "type": "panel",
                     "name": "LobbyHallScreen_div_13",
-                    "width": 196,
-                    "height": 56,
+                    "width": 300,
+                    "height": 90,
                     "layout": {
                       "type": "horizontal",
                       "alignItems": "center",
@@ -274,28 +287,28 @@
                         "type": "label",
                         "name": "LobbyHallScreen_b_2",
                         "width": 28,
-                        "height": 35,
+                        "height": 48,
                         "text": "玉",
                         "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_b_2",
-                        "fontSize": 28
+                        "fontSize": 36
                       },
                       {
                         "type": "label",
                         "name": "LobbyHallScreen_span_2",
-                        "width": 110,
-                        "height": 35,
+                        "width": 190,
+                        "height": 48,
                         "text": "1,280",
                         "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_2",
                         "textKey": "auto.lobby-hall-screen.lobby-hall-screen-span-2",
-                        "fontSize": 28
+                        "fontSize": 36
                       }
                     ]
                   },
                   {
                     "type": "panel",
                     "name": "LobbyHallScreen_div_14",
-                    "width": 196,
-                    "height": 56,
+                    "width": 300,
+                    "height": 90,
                     "layout": {
                       "type": "horizontal",
                       "alignItems": "center",
@@ -308,20 +321,20 @@
                         "type": "label",
                         "name": "LobbyHallScreen_b_3",
                         "width": 28,
-                        "height": 35,
+                        "height": 48,
                         "text": "糧",
                         "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_b_3",
-                        "fontSize": 28
+                        "fontSize": 36
                       },
                       {
                         "type": "label",
                         "name": "LobbyHallScreen_span_3",
-                        "width": 100,
-                        "height": 35,
+                        "width": 190,
+                        "height": 48,
                         "text": "300",
                         "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_3",
                         "textKey": "auto.lobby-hall-screen.lobby-hall-screen-span-3",
-                        "fontSize": 28
+                        "fontSize": 36
                       }
                     ]
                   },
@@ -357,9 +370,14 @@
                         "textKey": "auto.lobby-hall-screen.lobby-hall-screen-span-4",
                         "fontSize": 28
                       }
-                    ]
+                    ],
+                    "active": false
                   }
-                ]
+                ],
+                "widget": {
+                  "top": 136,
+                  "left": 0
+                }
               }
             ]
           },
@@ -367,18 +385,18 @@
             "type": "panel",
             "name": "LobbyHallScreen_section_1",
             "widget": {
-              "top": 274,
-              "left": 32
+              "top": 170,
+              "left": 20
             },
             "_ucufId": "lobby-hall-screen.wall-left",
-            "width": 504,
-            "height": 530,
+            "width": 1040,
+            "height": 640,
             "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_section_1",
             "children": [
               {
                 "type": "panel",
                 "name": "LobbyHallScreen_div_17",
-                "width": 464,
+                "width": 1000,
                 "height": 56,
                 "layout": {
                   "type": "horizontal",
@@ -416,7 +434,7 @@
               {
                 "type": "panel",
                 "name": "LobbyHallScreen_div_18",
-                "width": 464,
+                "width": 1000,
                 "height": 116,
                 "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_18",
                 "children": [
@@ -497,7 +515,7 @@
               {
                 "type": "panel",
                 "name": "LobbyHallScreen_div_21",
-                "width": 464,
+                "width": 1000,
                 "height": 116,
                 "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_21",
                 "children": [
@@ -564,7 +582,7 @@
               {
                 "type": "panel",
                 "name": "LobbyHallScreen_div_24",
-                "width": 464,
+                "width": 1000,
                 "height": 116,
                 "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_24",
                 "children": [
@@ -631,7 +649,7 @@
               {
                 "type": "panel",
                 "name": "LobbyHallScreen_div_27",
-                "width": 464,
+                "width": 1000,
                 "height": 116,
                 "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_27",
                 "children": [
@@ -722,24 +740,25 @@
                   }
                 ]
               }
-            ]
+            ],
+            "active": false
           },
           {
             "type": "panel",
             "name": "LobbyHallScreen_section_2",
             "widget": {
-              "top": 274,
-              "right": 32
+              "top": 830,
+              "left": 20
             },
             "_ucufId": "lobby-hall-screen.wall-right",
-            "width": 504,
-            "height": 530,
+            "width": 1040,
+            "height": 640,
             "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_section_2",
             "children": [
               {
                 "type": "panel",
                 "name": "LobbyHallScreen_div_31",
-                "width": 464,
+                "width": 1000,
                 "height": 56,
                 "layout": {
                   "type": "horizontal",
@@ -777,7 +796,7 @@
               {
                 "type": "panel",
                 "name": "LobbyHallScreen_div_32",
-                "width": 464,
+                "width": 1000,
                 "height": 116,
                 "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_32",
                 "children": [
@@ -858,7 +877,7 @@
               {
                 "type": "panel",
                 "name": "LobbyHallScreen_div_35",
-                "width": 464,
+                "width": 1000,
                 "height": 116,
                 "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_35",
                 "children": [
@@ -925,7 +944,7 @@
               {
                 "type": "panel",
                 "name": "LobbyHallScreen_div_38",
-                "width": 464,
+                "width": 1000,
                 "height": 116,
                 "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_38",
                 "children": [
@@ -992,7 +1011,7 @@
               {
                 "type": "panel",
                 "name": "LobbyHallScreen_div_41",
-                "width": 464,
+                "width": 1000,
                 "height": 116,
                 "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_41",
                 "children": [
@@ -1083,7 +1102,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "active": false
           },
           {
             "type": "container",
@@ -1091,7 +1111,7 @@
             "_ucufId": "lobby-hall-screen.npc-sample-1",
             "widget": {
               "hCenter": -340,
-              "top": 1162
+              "bottom": 420
             },
             "width": 123,
             "height": 210,
@@ -1167,7 +1187,7 @@
             "_ucufId": "lobby-hall-screen.npc-sample-2",
             "widget": {
               "hCenter": 0,
-              "top": 1188
+              "bottom": 420
             },
             "width": 88,
             "height": 184,
@@ -1243,7 +1263,7 @@
             "_ucufId": "lobby-hall-screen.npc-sample-3",
             "widget": {
               "hCenter": 340,
-              "top": 1174
+              "bottom": 420
             },
             "width": 120,
             "height": 198,
@@ -1319,7 +1339,7 @@
             "_ucufId": "lobby-hall-screen.npc-sample-4",
             "widget": {
               "hCenter": -150,
-              "top": 1192
+              "bottom": 420
             },
             "width": 71,
             "height": 180,
@@ -1414,7 +1434,7 @@
             "_ucufId": "lobby-hall-screen.npc-sample-5",
             "widget": {
               "hCenter": 170,
-              "top": 1191
+              "bottom": 420
             },
             "width": 114,
             "height": 181,
@@ -1607,8 +1627,8 @@
             "type": "container",
             "name": "LobbyHallScreen_div_52",
             "_ucufId": "lobby-hall-screen.sandbox-group",
-            "width": 1016,
-            "height": 340,
+            "width": 120,
+            "height": 120,
             "children": [
               {
                 "type": "panel",
@@ -1621,8 +1641,8 @@
                 "type": "panel",
                 "name": "LobbyHallScreen_div_53",
                 "_ucufId": "lobby-hall-screen.sandbox",
-                "width": 472,
-                "height": 340,
+                "width": 120,
+                "height": 120,
                 "_motionId": "lobby-hall-screen_div_53.transition",
                 "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_53",
                 "widget": {
@@ -1634,8 +1654,8 @@
                 "type": "panel",
                 "name": "LobbyHallScreen_div_54",
                 "_ucufId": "lobby-hall-screen.season-tint",
-                "width": 472,
-                "height": 340,
+                "width": 120,
+                "height": 120,
                 "_motionId": "lobby-hall-screen_div_54.transition",
                 "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_54",
                 "widget": {
@@ -1700,7 +1720,8 @@
                     "textKey": "auto.lobby-hall-screen.lobby-hall-screen-span-53",
                     "fontSize": 28
                   }
-                ]
+                ],
+                "active": false
               },
               {
                 "type": "panel",
@@ -1728,7 +1749,8 @@
                     "textKey": "auto.lobby-hall-screen.lobby-hall-screen-span-54",
                     "fontSize": 32
                   }
-                ]
+                ],
+                "active": false
               },
               {
                 "type": "panel",
@@ -1756,7 +1778,8 @@
                     "textKey": "auto.lobby-hall-screen.lobby-hall-screen-span-55",
                     "fontSize": 32
                   }
-                ]
+                ],
+                "active": false
               },
               {
                 "type": "panel",
@@ -1784,55 +1807,47 @@
                     "textKey": "auto.lobby-hall-screen.lobby-hall-screen-span-56",
                     "fontSize": 32
                   }
-                ]
+                ],
+                "active": false
               }
             ],
             "widget": {
-              "top": 812,
-              "left": 32,
-              "right": 32
+              "top": 570,
+              "left": 20
             }
           },
           {
             "type": "panel",
             "name": "LobbyHallScreen_div_61",
             "widget": {
-              "top": 1536,
-              "left": 24
+              "top": 430,
+              "left": 20
             },
             "_ucufId": "lobby-hall-screen.altar",
-            "width": 498,
-            "height": 164,
+            "width": 120,
+            "height": 120,
             "layout": {
               "type": "vertical",
-              "alignItems": "start",
-              "paddingTop": 12,
-              "paddingRight": 16,
-              "paddingBottom": 12,
-              "paddingLeft": 16,
-              "spacingY": 6
+              "alignItems": "center",
+              "justifyContent": "center"
             },
             "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_61",
             "children": [
               {
                 "type": "container",
                 "name": "LobbyHallScreen_div_62",
-                "width": 466,
-                "height": 35,
-                "layout": {
-                  "type": "horizontal",
-                  "justifyContent": "space-between"
-                },
+                "width": 110,
+                "height": 60,
                 "children": [
                   {
                     "type": "label",
                     "name": "LobbyHallScreen_span_57",
-                    "width": 220,
-                    "height": 35,
+                    "width": 110,
+                    "height": 60,
                     "text": "許願祭壇 · 晝巡",
                     "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_57",
                     "textKey": "auto.lobby-hall-screen.lobby-hall-screen-span-57",
-                    "fontSize": 28
+                    "fontSize": 26
                   },
                   {
                     "type": "label",
@@ -1842,7 +1857,8 @@
                     "text": "下一巡 03:12:40",
                     "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_58",
                     "textKey": "auto.lobby-hall-screen.lobby-hall-screen-span-58",
-                    "fontSize": 28
+                    "fontSize": 28,
+                    "active": false
                   }
                 ]
               },
@@ -1971,7 +1987,8 @@
                       }
                     ]
                   }
-                ]
+                ],
+                "active": false
               }
             ]
           },
@@ -2037,31 +2054,32 @@
                   }
                 ]
               }
-            ]
+            ],
+            "active": false
           },
           {
             "type": "container",
             "name": "LobbyHallScreen_nav_1",
             "widget": {
-              "left": 24,
-              "right": 24,
+              "left": 16,
+              "right": 16,
               "bottom": 24
             },
             "_ucufId": "lobby-hall-screen.dock",
-            "height": 92,
+            "height": 120,
             "layout": {
               "type": "horizontal",
               "justifyContent": "center",
-              "spacingX": 8
+              "spacingX": 10
             },
             "children": [
               {
                 "type": "panel",
                 "name": "LobbyHallScreen_div_73",
                 "_ucufId": "lobby-hall-screen.dock-sortie",
-                "width": 196,
-                "height": 88,
-                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_73",
+                "width": 198,
+                "height": 116,
+                "skinSlot": "auto.lobby-hall-screen.portrait.dock",
                 "children": [
                   {
                     "type": "label",
@@ -2073,9 +2091,9 @@
                     "text": "出征",
                     "textKey": "ui.hall.btn.expedition",
                     "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_62",
-                    "width": 196,
-                    "height": 88,
-                    "fontSize": 32
+                    "width": 204,
+                    "height": 116,
+                    "fontSize": 38
                   }
                 ]
               },
@@ -2083,9 +2101,9 @@
                 "type": "panel",
                 "name": "LobbyHallScreen_div_74",
                 "_ucufId": "lobby-hall-screen.dock-generals",
-                "width": 196,
-                "height": 88,
-                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_74",
+                "width": 198,
+                "height": 116,
+                "skinSlot": "auto.lobby-hall-screen.portrait.dock",
                 "children": [
                   {
                     "type": "label",
@@ -2097,9 +2115,9 @@
                     "text": "武將",
                     "textKey": "ui.hall.btn.generals",
                     "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_63",
-                    "width": 196,
-                    "height": 88,
-                    "fontSize": 32
+                    "width": 204,
+                    "height": 116,
+                    "fontSize": 38
                   }
                 ]
               },
@@ -2107,9 +2125,9 @@
                 "type": "panel",
                 "name": "LobbyHallScreen_div_75",
                 "_ucufId": "lobby-hall-screen.dock-domestic",
-                "width": 196,
-                "height": 88,
-                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_75",
+                "width": 198,
+                "height": 116,
+                "skinSlot": "auto.lobby-hall-screen.portrait.dock",
                 "children": [
                   {
                     "type": "label",
@@ -2118,12 +2136,12 @@
                       "left": 0,
                       "top": 0
                     },
-                    "text": "內政",
-                    "textKey": "ui.hall.btn.domestic",
+                    "text": "任務",
+                    "textKey": "ui.hall.btn.missions",
                     "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_64",
-                    "width": 196,
-                    "height": 88,
-                    "fontSize": 32
+                    "width": 204,
+                    "height": 116,
+                    "fontSize": 38
                   }
                 ]
               },
@@ -2131,9 +2149,9 @@
                 "type": "panel",
                 "name": "LobbyHallScreen_div_76",
                 "_ucufId": "lobby-hall-screen.dock-training",
-                "width": 196,
-                "height": 88,
-                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_76",
+                "width": 198,
+                "height": 116,
+                "skinSlot": "auto.lobby-hall-screen.portrait.dock",
                 "children": [
                   {
                     "type": "label",
@@ -2144,9 +2162,9 @@
                     },
                     "text": "培育",
                     "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_65",
-                    "width": 196,
-                    "height": 88,
-                    "fontSize": 32
+                    "width": 204,
+                    "height": 116,
+                    "fontSize": 38
                   }
                 ]
               },
@@ -2154,9 +2172,9 @@
                 "type": "panel",
                 "name": "LobbyHallScreen_div_77",
                 "_ucufId": "lobby-hall-screen.dock-shop",
-                "width": 196,
-                "height": 88,
-                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_77",
+                "width": 198,
+                "height": 116,
+                "skinSlot": "auto.lobby-hall-screen.portrait.dock",
                 "children": [
                   {
                     "type": "label",
@@ -2167,9 +2185,9 @@
                     },
                     "text": "商城",
                     "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_66",
-                    "width": 196,
-                    "height": 88,
-                    "fontSize": 32
+                    "width": 204,
+                    "height": 116,
+                    "fontSize": 38
                   }
                 ]
               }
@@ -2179,28 +2197,28 @@
             "type": "panel",
             "name": "LobbyHallScreen_div_16",
             "_ucufId": "lobby-hall-screen.back",
-            "width": 200,
-            "height": 88,
+            "width": 470,
+            "height": 120,
             "layout": {
               "type": "horizontal",
               "alignItems": "center",
               "justifyContent": "center"
             },
-            "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_16",
+            "skinSlot": "auto.lobby-hall-screen.portrait.advance",
             "children": [
               {
                 "type": "label",
                 "name": "LobbyHallScreen_span_5",
                 "text": "推進一季",
-                "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_5",
-                "width": 200,
-                "height": 88,
-                "fontSize": 34
+                "styleSlot": "auto.lobby-hall-screen.portrait.advance_label",
+                "width": 470,
+                "height": 120,
+                "fontSize": 44
               }
             ],
             "widget": {
-              "right": 400,
-              "bottom": 124
+              "left": 20,
+              "bottom": 166
             }
           }
         ]
