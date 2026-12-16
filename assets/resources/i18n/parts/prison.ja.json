@@ -18,5 +18,6 @@
   "prison.noSnapshot": "{name}の記録が不完全で、交渉できない。",
   "prison.joinFailed": "{name}は投降を望んでいるが、名簿に空きがない。今は保留だ。",
   "prison.notFound": "その捕虜は見つからなかった。",
-  "prison.ransomNoOffer": "{name}の元の勢力は既になく、身代金を払いに来る者はいない。"
+  "prison.ransomNoOffer": "{name}の元の勢力は既になく、身代金を払いに来る者はいない。",
+  "prison.emptyHow": "牢にはまだ誰もいません。出陣して勝つと敵将を捕らえることがあり、説得・登用・投獄のいずれかを選べます。"
 }

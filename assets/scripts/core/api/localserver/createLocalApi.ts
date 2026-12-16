@@ -16,6 +16,7 @@ import { DEFAULT_STORY_CONFIG, type StoryConfigV1 } from '../../../shared/story/
 import { registerFamilyCommands, type FamilyHost } from './FamilyCommands';
 import { registerChildGrowthCommands, type ChildGrowthHost } from './ChildGrowthCommands';
 import { registerDebugCommands, type DebugHost } from './DebugCommands';
+import { registerSaveRestartCommands, type SaveRestartHost } from './SaveRestartCommands';
 import { registerItemCommands, type ItemAuthority } from './ItemCommands';
 import { registerStoryCommands, type StoryAuthority, type StoryEffectHandler, type StoryPorts } from './StoryCommands';
 import { registerRewardCommands, type RewardAuthority, type RewardEffectHandler, type RewardPorts } from './RewardCommands';
@@ -51,6 +52,8 @@ export interface LocalApiBundle {
     setOccupancyHost(host: OccupancyHost | null): void;
     /** 綁定偵錯宿主（大廳場景在網址帶 qa 參數時才綁）；沒綁定時 debug.fastForward 回 E107 */
     setDebugHost(host: DebugHost | null): void;
+    /** 綁定重新開始／還原宿主（單機＝存檔服務；PROG-2-12361）；沒綁定時 save.restart* 回 SAVE_FAILED */
+    setSaveRestartHost(host: SaveRestartHost | null): void;
     /** 綁定家族宿主（配偶納入名冊；PROG-2-9582） */
     setFamilyHost(host: FamilyHost | null): void;
     /** 綁定子嗣成長宿主（親子好感、小名碎片、同窗好友帳本；PROG-2-10058） */
@@ -106,6 +109,7 @@ export function createLocalApi(store: LocalSaveStore, opts: LocalApiAdapterOptio
     let skillHost: SkillHost | null = null;
     let occupancyHost: OccupancyHost | null = null;
     let debugHost: DebugHost | null = null;
+    let saveRestartHost: SaveRestartHost | null = null;
     let familyHost: FamilyHost | null = null;
     let childGrowthHost: ChildGrowthHost | null = null;
     let academyHost: AcademyHost | null = null;
@@ -142,6 +146,7 @@ export function createLocalApi(store: LocalSaveStore, opts: LocalApiAdapterOptio
     registerFamilyCommands(api, () => familyHost);
     registerChildGrowthCommands(api, () => childGrowthHost);
     registerDebugCommands(api, () => debugHost, () => wallet);
+    registerSaveRestartCommands(api, () => saveRestartHost);
     registerAcademyHostCommands(api, () => academyHost);
     registerMarketCommands(api, () => marketHost);
     registerGrainCommands(api, () => grainHost);
@@ -157,6 +162,7 @@ export function createLocalApi(store: LocalSaveStore, opts: LocalApiAdapterOptio
         api,
         setWallet: (next) => { wallet = next; },
         setDebugHost: (next) => { debugHost = next; },
+        setSaveRestartHost: (next) => { saveRestartHost = next; },
         setFamilyHost: (next) => { familyHost = next; },
         setChildGrowthHost: (next) => { childGrowthHost = next; },
         setItemAuthority: (next) => { authority = next; },

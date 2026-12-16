@@ -1,4 +1,5 @@
 // @spec-source → issue #2238；PROG-2-9403
+import { GENERAL_LABEL_TO_FOOT } from '../shared/UnitPresentationConfig';
 import { Node, Sprite, SpriteFrame, UITransform } from 'cc';
 import { avatarCandidates, battleCandidates, loadFirstAvailableArtCandidate, portraitCandidates } from '../../core/systems/GeneralArtPaths';
 import { services } from '../../core/managers/ServiceLoader';
@@ -19,7 +20,8 @@ export function needsStandeeFallback(spinePath: string | null | undefined, spine
 }
 
 /** 站牌顯示高度（畫面像素）：與 Spine 主將的標籤到腳底距離（230）一致，兩種外觀站位大小不跳。 */
-export const STANDEE_HEIGHT_PX = 230;
+/** 與步戰武將本體同高（比例見 battle-mounted-scale.json 的 footDisplayScale） */
+export const STANDEE_HEIGHT_PX = GENERAL_LABEL_TO_FOOT;
 
 interface StandeeEntry {
   generalId: string;

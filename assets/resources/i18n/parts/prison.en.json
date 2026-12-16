@@ -18,5 +18,6 @@
   "prison.noSnapshot": "{name}'s records are incomplete. Talks are not possible.",
   "prison.joinFailed": "{name} wants to defect, but the roster is full. Hold on for now.",
   "prison.notFound": "This prisoner could not be found.",
-  "prison.ransomNoOffer": "{name}'s original faction is gone, so no one comes to pay the ransom."
+  "prison.ransomNoOffer": "{name}'s original faction is gone, so no one comes to pay the ransom.",
+  "prison.emptyHow": "No one is locked up yet. After you win a battle, you may capture an enemy general, then choose to persuade, recruit, or imprison them here."
 }

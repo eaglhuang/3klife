@@ -102,6 +102,9 @@ export class LoginScene extends Component {
 
     /** 掛上 title-screen（UI-2-0158）：開始遊戲或點畫面任意處進入；左下公告／設定／帳號尚無功能，先隱藏 */
     private async _mountTitleScreen(): Promise<void> {
+        // PROG-2-12361：標題的設定／帳號鈕會走 services().api，服務層要先初始化（大廳再呼叫一次是空操作）
+        // 不帶節點：帶節點會在標題就掛常駐音源，實測大廳版面會跑掉；音源由大廳那次呼叫補掛
+        services().initialize();
         const hostNode = new Node('TitleScreenHost');
         hostNode.active = false; // 先隱藏，避免 showScreen 期間閃屏
         hostNode.layer = this.node.layer;
