@@ -1,6 +1,6 @@
 {
   "id": "domestic-main",
-  "version": 1,
+  "version": 2,
   "canvas": {
     "fitWidth": true,
     "fitHeight": true,
@@ -32,886 +32,2100 @@
         },
         "width": 1920,
         "height": 1080,
-        "skinSlot": "domestic.backdrop"
+        "skinSlot": "domestic.backdrop",
+        "objectFit": "cover"
       },
       {
         "type": "panel",
-        "name": "DomesticCard",
-        "id": "domesticCard",
+        "name": "DomesticShade",
+        "id": "domesticShade",
         "widget": {
-          "hCenter": true,
-          "vCenter": true
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
         },
-        "width": 1120,
-        "height": 740,
-        "skinSlot": "domestic.card.bg",
+        "width": 1920,
+        "height": 1080,
+        "skinSlot": "domestic.shade"
+      },
+      {
+        "type": "label",
+        "name": "DomesticTitle",
+        "id": "domesticTitle",
+        "widget": {
+          "top": 18,
+          "left": 76
+        },
+        "width": 400,
+        "height": 70,
+        "text": "大廳・內政",
+        "styleSlot": "domestic.label.title"
+      },
+      {
+        "type": "label",
+        "name": "SeasonLabel",
+        "id": "seasonLabel",
+        "widget": {
+          "top": 92,
+          "left": 76
+        },
+        "width": 400,
+        "height": 48,
+        "text": "",
+        "styleSlot": "domestic.label.season"
+      },
+      {
+        "type": "container",
+        "name": "StockRow",
+        "id": "stockRow",
+        "widget": {
+          "top": 30,
+          "hCenter": -170
+        },
+        "width": 650,
+        "height": 112,
         "children": [
           {
-            "type": "label",
-            "name": "DomesticTitle",
-            "id": "domesticTitle",
+            "type": "panel",
+            "name": "StockFood",
+            "id": "stockFood",
             "widget": {
-              "top": 34,
-              "left": 48
+              "top": 0,
+              "bottom": 0,
+              "left": "0%",
+              "right": "76.35%"
             },
-            "width": 500,
-            "height": 56,
-            "text": "大廳・內政",
-            "styleSlot": "domestic.label.title"
-          },
-          {
-            "type": "label",
-            "name": "SeasonLabel",
-            "id": "seasonLabel",
-            "widget": {
-              "top": 96,
-              "left": 50
-            },
-            "width": 500,
-            "height": 30,
-            "text": "",
-            "styleSlot": "domestic.label.meta"
-          },
-          {
-            "type": "button",
-            "name": "BtnClose",
-            "id": "btnClose",
-            "widget": {
-              "top": 30,
-              "right": 36
-            },
-            "width": 100,
-            "height": 44,
-            "skinSlot": "domestic.button.bg",
+            "width": 150,
+            "height": 112,
+            "skinSlot": "domestic.stock.bg",
             "children": [
               {
-                "type": "label",
-                "name": "BtnCloseLabel",
-                "id": "btnCloseLabel",
+                "type": "panel",
+                "name": "StockFoodLow",
+                "id": "stockFoodLow",
                 "widget": {
-                  "vCenter": true,
+                  "top": 0,
+                  "bottom": 0,
                   "left": 0,
                   "right": 0
                 },
+                "width": 150,
+                "height": 112,
+                "skinSlot": "domestic.stock.low",
+                "active": false
+              },
+              {
+                "type": "label",
+                "name": "StockFoodLabel",
+                "id": "stockFoodLabel",
+                "widget": {
+                  "top": 10,
+                  "left": 0,
+                  "right": 0
+                },
+                "width": 150,
                 "height": 40,
-                "text": "關閉",
-                "styleSlot": "domestic.label.button"
+                "text": "糧草",
+                "styleSlot": "domestic.label.stockName"
+              },
+              {
+                "type": "label",
+                "name": "StockFoodValue",
+                "id": "stockFoodValue",
+                "widget": {
+                  "bottom": 8,
+                  "left": 4,
+                  "right": 4
+                },
+                "width": 150,
+                "height": 50,
+                "text": "",
+                "styleSlot": "domestic.label.stockValue"
               }
             ]
           },
           {
             "type": "panel",
-            "name": "TitleDivider",
-            "id": "titleDivider",
+            "name": "StockGold",
+            "id": "stockGold",
             "widget": {
-              "top": 140,
-              "left": 48,
-              "right": 48
+              "top": 0,
+              "bottom": 0,
+              "left": "25.45%",
+              "right": "50.9%"
             },
-            "height": 1,
-            "skinSlot": "domestic.divider"
+            "width": 150,
+            "height": 112,
+            "skinSlot": "domestic.stock.bg",
+            "children": [
+              {
+                "type": "panel",
+                "name": "StockGoldLow",
+                "id": "stockGoldLow",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "width": 150,
+                "height": 112,
+                "skinSlot": "domestic.stock.low",
+                "active": false
+              },
+              {
+                "type": "label",
+                "name": "StockGoldLabel",
+                "id": "stockGoldLabel",
+                "widget": {
+                  "top": 10,
+                  "left": 0,
+                  "right": 0
+                },
+                "width": 150,
+                "height": 40,
+                "text": "黃金",
+                "styleSlot": "domestic.label.stockName"
+              },
+              {
+                "type": "label",
+                "name": "StockGoldValue",
+                "id": "stockGoldValue",
+                "widget": {
+                  "bottom": 8,
+                  "left": 4,
+                  "right": 4
+                },
+                "width": 150,
+                "height": 50,
+                "text": "",
+                "styleSlot": "domestic.label.stockValue"
+              }
+            ]
           },
           {
-            "type": "label",
-            "name": "SectionTasks",
-            "id": "sectionTasks",
+            "type": "panel",
+            "name": "StockFame",
+            "id": "stockFame",
             "widget": {
-              "top": 160,
-              "left": 48
+              "top": 0,
+              "bottom": 0,
+              "left": "50.9%",
+              "right": "25.45%"
+            },
+            "width": 150,
+            "height": 112,
+            "skinSlot": "domestic.stock.bg",
+            "children": [
+              {
+                "type": "panel",
+                "name": "StockFameLow",
+                "id": "stockFameLow",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "width": 150,
+                "height": 112,
+                "skinSlot": "domestic.stock.low",
+                "active": false
+              },
+              {
+                "type": "label",
+                "name": "StockFameLabel",
+                "id": "stockFameLabel",
+                "widget": {
+                  "top": 10,
+                  "left": 0,
+                  "right": 0
+                },
+                "width": 150,
+                "height": 40,
+                "text": "名聲",
+                "styleSlot": "domestic.label.stockName"
+              },
+              {
+                "type": "label",
+                "name": "StockFameValue",
+                "id": "stockFameValue",
+                "widget": {
+                  "bottom": 8,
+                  "left": 4,
+                  "right": 4
+                },
+                "width": 150,
+                "height": 50,
+                "text": "",
+                "styleSlot": "domestic.label.stockValue"
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "StockCityTroops",
+            "id": "stockCityTroops",
+            "widget": {
+              "top": 0,
+              "bottom": 0,
+              "left": "76.35%",
+              "right": "0%"
+            },
+            "width": 150,
+            "height": 112,
+            "skinSlot": "domestic.stock.bg",
+            "children": [
+              {
+                "type": "panel",
+                "name": "StockCityTroopsLow",
+                "id": "stockCityTroopsLow",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "width": 150,
+                "height": 112,
+                "skinSlot": "domestic.stock.low",
+                "active": false
+              },
+              {
+                "type": "label",
+                "name": "StockCityTroopsLabel",
+                "id": "stockCityTroopsLabel",
+                "widget": {
+                  "top": 10,
+                  "left": 0,
+                  "right": 0
+                },
+                "width": 150,
+                "height": 40,
+                "text": "兵源",
+                "styleSlot": "domestic.label.stockName"
+              },
+              {
+                "type": "label",
+                "name": "StockCityTroopsValue",
+                "id": "stockCityTroopsValue",
+                "widget": {
+                  "bottom": 8,
+                  "left": 4,
+                  "right": 4
+                },
+                "width": 150,
+                "height": 50,
+                "text": "",
+                "styleSlot": "domestic.label.stockValue"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "button",
+        "name": "BtnAutoMode",
+        "id": "btnAutoMode",
+        "widget": {
+          "top": 26,
+          "right": 210
+        },
+        "width": 560,
+        "height": 120,
+        "skinSlot": "domestic.box.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "AutoTitle",
+            "id": "autoTitle",
+            "widget": {
+              "top": 12,
+              "left": 28
             },
             "width": 300,
-            "height": 26,
-            "text": "內政任務",
-            "styleSlot": "domestic.label.section"
-          },
-          {
-            "type": "button",
-            "name": "BtnAutoGov",
-            "id": "btnAutoGov",
-            "widget": {
-              "top": 150,
-              "right": 48
-            },
-            "width": 160,
-            "height": 44,
-            "skinSlot": "domestic.button.bg",
-            "children": [
-              {
-                "type": "label",
-                "name": "BtnAutoGovLabel",
-                "id": "btnAutoGovLabel",
-                "widget": {
-                  "vCenter": true,
-                  "left": 0,
-                  "right": 0
-                },
-                "height": 30,
-                "text": "自動指派",
-                "styleSlot": "domestic.label.meta"
-              }
-            ]
-          },
-          {
-            "type": "button",
-            "name": "BtnAutoMode",
-            "id": "btnAutoMode",
-            "widget": {
-              "top": 150,
-              "right": 224
-            },
-            "width": 200,
-            "height": 44,
-            "skinSlot": "domestic.button.bg",
-            "children": [
-              {
-                "type": "label",
-                "name": "BtnAutoModeLabel",
-                "id": "btnAutoModeLabel",
-                "widget": {
-                  "vCenter": true,
-                  "left": 0,
-                  "right": 0
-                },
-                "height": 30,
-                "text": "自動治理：關",
-                "styleSlot": "domestic.label.meta"
-              }
-            ]
-          },
-          {
-            "type": "container",
-            "name": "DomesticTaskGroup",
-            "id": "domesticTaskGroup",
-            "widget": {
-              "top": 200,
-              "left": 48,
-              "right": 48
-            },
-            "height": 296,
-            "children": [
-              {
-                "type": "button",
-                "name": "BtnFarming",
-                "id": "btnFarming",
-                "widget": {
-                  "top": 0,
-                  "left": 0
-                },
-                "width": 500,
-                "height": 88,
-                "skinSlot": "domestic.button.bg",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "BtnFarmingLabel",
-                    "id": "btnFarmingLabel",
-                    "widget": {
-                      "vCenter": true,
-                      "left": 28,
-                      "right": 0
-                    },
-                    "height": 40,
-                    "text": "農耕",
-                    "styleSlot": "domestic.label.tile"
-                  }
-                ]
-              },
-              {
-                "type": "label",
-                "name": "FarmingOutput",
-                "id": "farmingOutput",
-                "widget": {
-                  "top": 12,
-                  "left": 150
-                },
-                "width": 220,
-                "height": 30,
-                "text": "",
-                "styleSlot": "domestic.label.name"
-              },
-              {
-                "type": "label",
-                "name": "FarmingChosen",
-                "id": "farmingChosen",
-                "widget": {
-                  "top": 8,
-                  "left": 390
-                },
-                "width": 100,
-                "height": 26,
-                "text": "",
-                "styleSlot": "domestic.label.meta"
-              },
-              {
-                "type": "button",
-                "name": "BtnCommerce",
-                "id": "btnCommerce",
-                "widget": {
-                  "top": 0,
-                  "left": 524
-                },
-                "width": 500,
-                "height": 88,
-                "skinSlot": "domestic.button.bg",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "BtnCommerceLabel",
-                    "id": "btnCommerceLabel",
-                    "widget": {
-                      "vCenter": true,
-                      "left": 28,
-                      "right": 0
-                    },
-                    "height": 40,
-                    "text": "商業",
-                    "styleSlot": "domestic.label.tile"
-                  }
-                ]
-              },
-              {
-                "type": "label",
-                "name": "CommerceOutput",
-                "id": "commerceOutput",
-                "widget": {
-                  "top": 12,
-                  "left": 674
-                },
-                "width": 220,
-                "height": 30,
-                "text": "",
-                "styleSlot": "domestic.label.name"
-              },
-              {
-                "type": "label",
-                "name": "CommerceChosen",
-                "id": "commerceChosen",
-                "widget": {
-                  "top": 8,
-                  "left": 914
-                },
-                "width": 100,
-                "height": 26,
-                "text": "",
-                "styleSlot": "domestic.label.meta"
-              },
-              {
-                "type": "button",
-                "name": "BtnDiplomacy",
-                "id": "btnDiplomacy",
-                "widget": {
-                  "top": 104,
-                  "left": 0
-                },
-                "width": 500,
-                "height": 88,
-                "skinSlot": "domestic.button.bg",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "BtnDiplomacyLabel",
-                    "id": "btnDiplomacyLabel",
-                    "widget": {
-                      "vCenter": true,
-                      "left": 28,
-                      "right": 0
-                    },
-                    "height": 40,
-                    "text": "外交",
-                    "styleSlot": "domestic.label.tile"
-                  }
-                ]
-              },
-              {
-                "type": "label",
-                "name": "DiplomacyOutput",
-                "id": "diplomacyOutput",
-                "widget": {
-                  "top": 116,
-                  "left": 150
-                },
-                "width": 220,
-                "height": 30,
-                "text": "",
-                "styleSlot": "domestic.label.name"
-              },
-              {
-                "type": "label",
-                "name": "DiplomacyChosen",
-                "id": "diplomacyChosen",
-                "widget": {
-                  "top": 112,
-                  "left": 390
-                },
-                "width": 100,
-                "height": 26,
-                "text": "",
-                "styleSlot": "domestic.label.meta"
-              },
-              {
-                "type": "button",
-                "name": "BtnArms",
-                "id": "btnArms",
-                "widget": {
-                  "top": 104,
-                  "left": 524
-                },
-                "width": 500,
-                "height": 88,
-                "skinSlot": "domestic.button.bg",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "BtnArmsLabel",
-                    "id": "btnArmsLabel",
-                    "widget": {
-                      "vCenter": true,
-                      "left": 28,
-                      "right": 0
-                    },
-                    "height": 40,
-                    "text": "軍備",
-                    "styleSlot": "domestic.label.tile"
-                  }
-                ]
-              },
-              {
-                "type": "label",
-                "name": "ArmsOutput",
-                "id": "armsOutput",
-                "widget": {
-                  "top": 116,
-                  "left": 674
-                },
-                "width": 220,
-                "height": 30,
-                "text": "",
-                "styleSlot": "domestic.label.name"
-              },
-              {
-                "type": "label",
-                "name": "ArmsChosen",
-                "id": "armsChosen",
-                "widget": {
-                  "top": 112,
-                  "left": 914
-                },
-                "width": 100,
-                "height": 26,
-                "text": "",
-                "styleSlot": "domestic.label.meta"
-              },
-              {
-                "type": "button",
-                "name": "BtnScouting",
-                "id": "btnScouting",
-                "widget": {
-                  "top": 208,
-                  "left": 0
-                },
-                "width": 500,
-                "height": 88,
-                "skinSlot": "domestic.button.bg",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "BtnScoutingLabel",
-                    "id": "btnScoutingLabel",
-                    "widget": {
-                      "vCenter": true,
-                      "left": 28,
-                      "right": 0
-                    },
-                    "height": 40,
-                    "text": "偵查",
-                    "styleSlot": "domestic.label.tile"
-                  }
-                ]
-              },
-              {
-                "type": "button",
-                "name": "BtnOpenJournalHub",
-                "id": "btnOpenJournalHub",
-                "widget": {
-                  "top": 208,
-                  "left": 524
-                },
-                "width": 500,
-                "height": 88,
-                "skinSlot": "domestic.button.bg",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "BtnOpenJournalHubLabel",
-                    "id": "btnOpenJournalHubLabel",
-                    "widget": {
-                      "top": 12,
-                      "left": 24,
-                      "right": 0
-                    },
-                    "height": 32,
-                    "text": "晨報・派遣板 ▶",
-                    "styleSlot": "domestic.label.tile"
-                  }
-                ]
-              },
-              {
-                "type": "label",
-                "name": "ScoutingOutput",
-                "id": "scoutingOutput",
-                "widget": {
-                  "top": 220,
-                  "left": 150
-                },
-                "width": 220,
-                "height": 30,
-                "text": "",
-                "styleSlot": "domestic.label.name"
-              },
-              {
-                "type": "label",
-                "name": "ScoutingChosen",
-                "id": "scoutingChosen",
-                "widget": {
-                  "top": 216,
-                  "left": 390
-                },
-                "width": 100,
-                "height": 26,
-                "text": "",
-                "styleSlot": "domestic.label.meta"
-              }
-            ]
-          },
-          {
-            "type": "container",
-            "name": "DomesticGovGroup",
-            "id": "domesticGovGroup",
-            "widget": {
-              "top": 200,
-              "left": 48,
-              "right": 48
-            },
-            "height": 296,
-            "children": [
-              {
-                "type": "label",
-                "name": "FarmingGovernor",
-                "id": "farmingGovernor",
-                "widget": {
-                  "top": 50,
-                  "left": 150
-                },
-                "width": 230,
-                "height": 26,
-                "text": "",
-                "styleSlot": "domestic.label.meta"
-              },
-              {
-                "type": "button",
-                "name": "BtnGovFarming",
-                "id": "btnGovFarming",
-                "widget": {
-                  "top": 44,
-                  "left": 390
-                },
-                "width": 100,
-                "height": 36,
-                "skinSlot": "domestic.button.bg",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "BtnGovFarmingLabel",
-                    "id": "btnGovFarmingLabel",
-                    "widget": {
-                      "vCenter": true,
-                      "left": 0,
-                      "right": 0
-                    },
-                    "height": 28,
-                    "text": "換將",
-                    "styleSlot": "domestic.label.meta"
-                  }
-                ]
-              },
-              {
-                "type": "label",
-                "name": "CommerceGovernor",
-                "id": "commerceGovernor",
-                "widget": {
-                  "top": 50,
-                  "left": 674
-                },
-                "width": 230,
-                "height": 26,
-                "text": "",
-                "styleSlot": "domestic.label.meta"
-              },
-              {
-                "type": "button",
-                "name": "BtnGovCommerce",
-                "id": "btnGovCommerce",
-                "widget": {
-                  "top": 44,
-                  "left": 914
-                },
-                "width": 100,
-                "height": 36,
-                "skinSlot": "domestic.button.bg",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "BtnGovCommerceLabel",
-                    "id": "btnGovCommerceLabel",
-                    "widget": {
-                      "vCenter": true,
-                      "left": 0,
-                      "right": 0
-                    },
-                    "height": 28,
-                    "text": "換將",
-                    "styleSlot": "domestic.label.meta"
-                  }
-                ]
-              },
-              {
-                "type": "label",
-                "name": "DiplomacyGovernor",
-                "id": "diplomacyGovernor",
-                "widget": {
-                  "top": 154,
-                  "left": 150
-                },
-                "width": 230,
-                "height": 26,
-                "text": "",
-                "styleSlot": "domestic.label.meta"
-              },
-              {
-                "type": "button",
-                "name": "BtnGovDiplomacy",
-                "id": "btnGovDiplomacy",
-                "widget": {
-                  "top": 148,
-                  "left": 390
-                },
-                "width": 100,
-                "height": 36,
-                "skinSlot": "domestic.button.bg",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "BtnGovDiplomacyLabel",
-                    "id": "btnGovDiplomacyLabel",
-                    "widget": {
-                      "vCenter": true,
-                      "left": 0,
-                      "right": 0
-                    },
-                    "height": 28,
-                    "text": "換將",
-                    "styleSlot": "domestic.label.meta"
-                  }
-                ]
-              },
-              {
-                "type": "label",
-                "name": "ArmsGovernor",
-                "id": "armsGovernor",
-                "widget": {
-                  "top": 154,
-                  "left": 674
-                },
-                "width": 230,
-                "height": 26,
-                "text": "",
-                "styleSlot": "domestic.label.meta"
-              },
-              {
-                "type": "button",
-                "name": "BtnGovArms",
-                "id": "btnGovArms",
-                "widget": {
-                  "top": 148,
-                  "left": 914
-                },
-                "width": 100,
-                "height": 36,
-                "skinSlot": "domestic.button.bg",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "BtnGovArmsLabel",
-                    "id": "btnGovArmsLabel",
-                    "widget": {
-                      "vCenter": true,
-                      "left": 0,
-                      "right": 0
-                    },
-                    "height": 28,
-                    "text": "換將",
-                    "styleSlot": "domestic.label.meta"
-                  }
-                ]
-              },
-              {
-                "type": "label",
-                "name": "ScoutingGovernor",
-                "id": "scoutingGovernor",
-                "widget": {
-                  "top": 258,
-                  "left": 150
-                },
-                "width": 230,
-                "height": 26,
-                "text": "",
-                "styleSlot": "domestic.label.meta"
-              },
-              {
-                "type": "button",
-                "name": "BtnGovScouting",
-                "id": "btnGovScouting",
-                "widget": {
-                  "top": 252,
-                  "left": 390
-                },
-                "width": 100,
-                "height": 36,
-                "skinSlot": "domestic.button.bg",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "BtnGovScoutingLabel",
-                    "id": "btnGovScoutingLabel",
-                    "widget": {
-                      "vCenter": true,
-                      "left": 0,
-                      "right": 0
-                    },
-                    "height": 28,
-                    "text": "換將",
-                    "styleSlot": "domestic.label.meta"
-                  }
-                ]
-              },
-              {
-                "type": "label",
-                "name": "MagistrateLabel",
-                "id": "magistrateLabel",
-                "widget": {
-                  "top": 258,
-                  "left": 548
-                },
-                "width": 330,
-                "height": 30,
-                "text": "",
-                "styleSlot": "domestic.label.name"
-              },
-              {
-                "type": "button",
-                "name": "BtnMagistrate",
-                "id": "btnMagistrate",
-                "widget": {
-                  "top": 252,
-                  "left": 914
-                },
-                "width": 100,
-                "height": 36,
-                "skinSlot": "domestic.button.bg",
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "BtnMagistrateLabel",
-                    "id": "btnMagistrateLabel",
-                    "widget": {
-                      "vCenter": true,
-                      "left": 0,
-                      "right": 0
-                    },
-                    "height": 28,
-                    "text": "換人",
-                    "styleSlot": "domestic.label.meta"
-                  }
-                ]
-              }
-            ]
+            "height": 50,
+            "text": "自動治理",
+            "styleSlot": "domestic.label.autoTitle"
           },
           {
             "type": "label",
-            "name": "NoticeLabel",
-            "id": "noticeLabel",
+            "name": "AutoDesc",
+            "id": "autoDesc",
             "widget": {
-              "top": 520,
-              "left": 48
+              "bottom": 10,
+              "left": 28,
+              "right": 128
             },
-            "width": 1024,
-            "height": 32,
+            "width": 404,
+            "height": 40,
             "text": "",
-            "styleSlot": "domestic.label.log"
+            "styleSlot": "domestic.label.autoDesc"
           },
           {
-            "type": "container",
-            "name": "DomesticNavGroup",
-            "id": "domesticNavGroup",
+            "type": "panel",
+            "name": "AutoOff",
+            "id": "autoOff",
             "widget": {
-              "top": 572,
-              "left": 48,
-              "right": 48
+              "right": 24,
+              "vCenter": true
             },
-            "height": 112,
+            "width": 92,
+            "height": 54,
+            "skinSlot": "domestic.switch.off",
+            "children": [
+              {
+                "type": "panel",
+                "name": "AutoOffKnob",
+                "id": "autoOffKnob",
+                "widget": {
+                  "left": 5,
+                  "vCenter": true
+                },
+                "width": 44,
+                "height": 44,
+                "skinSlot": "domestic.switch.knob"
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "AutoOn",
+            "id": "autoOn",
+            "widget": {
+              "right": 24,
+              "vCenter": true
+            },
+            "width": 92,
+            "height": 54,
+            "skinSlot": "domestic.switch.on",
+            "active": false,
+            "children": [
+              {
+                "type": "panel",
+                "name": "AutoOnKnob",
+                "id": "autoOnKnob",
+                "widget": {
+                  "right": 5,
+                  "vCenter": true
+                },
+                "width": 44,
+                "height": 44,
+                "skinSlot": "domestic.switch.knob"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "button",
+        "name": "BtnClose",
+        "id": "btnClose",
+        "widget": {
+          "top": 26,
+          "right": 76
+        },
+        "width": 120,
+        "height": 120,
+        "skinSlot": "domestic.box.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "BtnCloseLabel",
+            "id": "btnCloseLabel",
+            "widget": {
+              "vCenter": true,
+              "left": 0,
+              "right": 0
+            },
+            "width": 120,
+            "height": 70,
+            "text": "✕",
+            "styleSlot": "domestic.label.close"
+          }
+        ]
+      },
+      {
+        "type": "label",
+        "name": "HintLabel",
+        "id": "hintLabel",
+        "widget": {
+          "top": 164,
+          "left": 76,
+          "right": 76
+        },
+        "width": 1768,
+        "height": 52,
+        "text": "",
+        "styleSlot": "domestic.label.hint"
+      },
+      {
+        "type": "panel",
+        "name": "RaiseStrip",
+        "id": "raiseStrip",
+        "widget": {
+          "top": 156,
+          "left": 76,
+          "right": 76
+        },
+        "width": 1768,
+        "height": 124,
+        "skinSlot": "domestic.raise.bg",
+        "active": false,
+        "children": [
+          {
+            "type": "container",
+            "name": "RaiseFace",
+            "id": "raiseFace",
+            "widget": {
+              "left": 20,
+              "vCenter": true
+            },
+            "width": 100,
+            "height": 100
+          },
+          {
+            "type": "label",
+            "name": "RaiseWho",
+            "id": "raiseWho",
+            "widget": {
+              "top": 8,
+              "left": 142
+            },
+            "width": 700,
+            "height": 36,
+            "text": "",
+            "styleSlot": "domestic.label.raiseWho"
+          },
+          {
+            "type": "label",
+            "name": "RaiseLine",
+            "id": "raiseLine",
+            "widget": {
+              "top": 42,
+              "left": 142,
+              "right": 564
+            },
+            "width": 1062,
+            "height": 78,
+            "text": "",
+            "styleSlot": "domestic.label.raiseLine"
+          },
+          {
+            "type": "button",
+            "name": "BtnRaiseYes",
+            "id": "btnRaiseYes",
+            "widget": {
+              "right": 278,
+              "vCenter": true
+            },
+            "width": 264,
+            "height": 100,
+            "skinSlot": "domestic.do.gold",
             "children": [
               {
                 "type": "label",
-                "name": "SectionNav",
-                "id": "sectionNav",
+                "name": "BtnRaiseYesLabel",
+                "id": "btnRaiseYesLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 8,
+                  "right": 8
+                },
+                "width": 248,
+                "height": 56,
+                "text": "",
+                "styleSlot": "domestic.label.raiseYes"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnRaiseNo",
+            "id": "btnRaiseNo",
+            "widget": {
+              "right": 20,
+              "vCenter": true
+            },
+            "width": 240,
+            "height": 100,
+            "skinSlot": "domestic.box.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnRaiseNoLabel",
+                "id": "btnRaiseNoLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 8,
+                  "right": 8
+                },
+                "width": 224,
+                "height": 56,
+                "text": "",
+                "styleSlot": "domestic.label.raiseNo"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "container",
+        "name": "TaskGrid",
+        "id": "taskGrid",
+        "widget": {
+          "top": 232,
+          "bottom": 154,
+          "left": 76,
+          "right": 76
+        },
+        "width": 1768,
+        "height": 694,
+        "children": [
+          {
+            "type": "panel",
+            "name": "TileFarming",
+            "id": "tileFarming",
+            "widget": {
+              "left": "0%",
+              "right": "67.4%",
+              "top": "0%",
+              "bottom": "51.4%"
+            },
+            "width": 573,
+            "height": 326,
+            "skinSlot": "domestic.tile.bg",
+            "children": [
+              {
+                "type": "container",
+                "name": "TileFarmingBody",
+                "id": "tileFarmingBody",
+                "widget": {
+                  "hCenter": true,
+                  "vCenter": true
+                },
+                "width": 560,
+                "height": 272,
+                "children": [
+                  {
+                    "type": "button",
+                    "name": "BtnGovFarming",
+                    "id": "btnGovFarming",
+                    "widget": {
+                      "top": 0,
+                      "left": 16
+                    },
+                    "width": 212,
+                    "height": 272,
+                    "skinSlot": "domestic.clear",
+                    "children": [
+                      {
+                        "type": "container",
+                        "name": "FaceFarming",
+                        "id": "faceFarming",
+                        "widget": {
+                          "top": 10,
+                          "hCenter": true
+                        },
+                        "width": 184,
+                        "height": 184
+                      },
+                      {
+                        "type": "panel",
+                        "name": "TagFarming",
+                        "id": "tagFarming",
+                        "widget": {
+                          "bottom": 4,
+                          "hCenter": true
+                        },
+                        "width": 124,
+                        "height": 48,
+                        "skinSlot": "domestic.tag.bg",
+                        "children": [
+                          {
+                            "type": "label",
+                            "name": "TagFarmingLabel",
+                            "id": "tagFarmingLabel",
+                            "widget": {
+                              "vCenter": true,
+                              "left": 4,
+                              "right": 4
+                            },
+                            "width": 116,
+                            "height": 44,
+                            "text": "",
+                            "styleSlot": "domestic.label.tag"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "label",
+                    "name": "TitleFarming",
+                    "id": "titleFarming",
+                    "widget": {
+                      "top": 6,
+                      "left": 252
+                    },
+                    "width": 296,
+                    "height": 68,
+                    "text": "農耕",
+                    "styleSlot": "domestic.label.tileTitle"
+                  },
+                  {
+                    "type": "label",
+                    "name": "WhoFarming",
+                    "id": "whoFarming",
+                    "widget": {
+                      "top": 76,
+                      "left": 252
+                    },
+                    "width": 296,
+                    "height": 44,
+                    "text": "",
+                    "styleSlot": "domestic.label.who"
+                  },
+                  {
+                    "type": "button",
+                    "name": "BtnFarming",
+                    "id": "btnFarming",
+                    "widget": {
+                      "top": 130,
+                      "left": 248
+                    },
+                    "width": 300,
+                    "height": 132,
+                    "skinSlot": "domestic.clear",
+                    "children": [
+                      {
+                        "type": "panel",
+                        "name": "DoFarmingGold",
+                        "id": "doFarmingGold",
+                        "widget": {
+                          "top": 0,
+                          "bottom": 0,
+                          "left": 0,
+                          "right": 0
+                        },
+                        "width": 300,
+                        "height": 132,
+                        "skinSlot": "domestic.do.gold"
+                      },
+                      {
+                        "type": "panel",
+                        "name": "DoFarmingDone",
+                        "id": "doFarmingDone",
+                        "widget": {
+                          "top": 0,
+                          "bottom": 0,
+                          "left": 0,
+                          "right": 0
+                        },
+                        "width": 300,
+                        "height": 132,
+                        "skinSlot": "domestic.do.done",
+                        "active": false
+                      },
+                      {
+                        "type": "panel",
+                        "name": "DoFarmingOff",
+                        "id": "doFarmingOff",
+                        "widget": {
+                          "top": 0,
+                          "bottom": 0,
+                          "left": 0,
+                          "right": 0
+                        },
+                        "width": 300,
+                        "height": 132,
+                        "skinSlot": "domestic.do.off",
+                        "active": false
+                      },
+                      {
+                        "type": "label",
+                        "name": "DoFarmingLabel",
+                        "id": "doFarmingLabel",
+                        "widget": {
+                          "top": 10,
+                          "left": 8,
+                          "right": 8
+                        },
+                        "width": 284,
+                        "height": 58,
+                        "text": "",
+                        "styleSlot": "domestic.label.do"
+                      },
+                      {
+                        "type": "label",
+                        "name": "DoFarmingSub",
+                        "id": "doFarmingSub",
+                        "widget": {
+                          "bottom": 10,
+                          "left": 8,
+                          "right": 8
+                        },
+                        "width": 284,
+                        "height": 48,
+                        "text": "",
+                        "styleSlot": "domestic.label.doSub"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "TipFarming",
+                "id": "tipFarming",
                 "widget": {
                   "top": 0,
-                  "left": 0
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
                 },
-                "width": 300,
-                "height": 26,
-                "text": "前往",
-                "styleSlot": "domestic.label.section"
+                "width": 573,
+                "height": 326,
+                "skinSlot": "domestic.tile.tip",
+                "active": false
               },
               {
-                "type": "button",
-                "name": "BtnOpenRival",
-                "id": "btnOpenRival",
+                "type": "panel",
+                "name": "RibFarming",
+                "id": "ribFarming",
                 "widget": {
-                  "top": 40,
-                  "left": 0
+                  "top": 0,
+                  "right": 0
                 },
-                "width": 188,
-                "height": 72,
-                "skinSlot": "domestic.button.accent",
+                "width": 104,
+                "height": 48,
+                "skinSlot": "domestic.rib.bg",
+                "active": false,
                 "children": [
                   {
                     "type": "label",
-                    "name": "BtnOpenRivalLabel",
-                    "id": "btnOpenRivalLabel",
+                    "name": "RibFarmingLabel",
+                    "id": "ribFarmingLabel",
                     "widget": {
                       "vCenter": true,
-                      "left": 0,
-                      "right": 0
+                      "left": 4,
+                      "right": 4
                     },
-                    "height": 40,
-                    "text": "外交・出征 ▶",
-                    "styleSlot": "domestic.label.button"
+                    "width": 96,
+                    "height": 44,
+                    "text": "建議",
+                    "styleSlot": "domestic.label.rib"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "TileCommerce",
+            "id": "tileCommerce",
+            "widget": {
+              "left": "33.7%",
+              "right": "33.7%",
+              "top": "0%",
+              "bottom": "51.4%"
+            },
+            "width": 573,
+            "height": 326,
+            "skinSlot": "domestic.tile.bg",
+            "children": [
+              {
+                "type": "container",
+                "name": "TileCommerceBody",
+                "id": "tileCommerceBody",
+                "widget": {
+                  "hCenter": true,
+                  "vCenter": true
+                },
+                "width": 560,
+                "height": 272,
+                "children": [
+                  {
+                    "type": "button",
+                    "name": "BtnGovCommerce",
+                    "id": "btnGovCommerce",
+                    "widget": {
+                      "top": 0,
+                      "left": 16
+                    },
+                    "width": 212,
+                    "height": 272,
+                    "skinSlot": "domestic.clear",
+                    "children": [
+                      {
+                        "type": "container",
+                        "name": "FaceCommerce",
+                        "id": "faceCommerce",
+                        "widget": {
+                          "top": 10,
+                          "hCenter": true
+                        },
+                        "width": 184,
+                        "height": 184
+                      },
+                      {
+                        "type": "panel",
+                        "name": "TagCommerce",
+                        "id": "tagCommerce",
+                        "widget": {
+                          "bottom": 4,
+                          "hCenter": true
+                        },
+                        "width": 124,
+                        "height": 48,
+                        "skinSlot": "domestic.tag.bg",
+                        "children": [
+                          {
+                            "type": "label",
+                            "name": "TagCommerceLabel",
+                            "id": "tagCommerceLabel",
+                            "widget": {
+                              "vCenter": true,
+                              "left": 4,
+                              "right": 4
+                            },
+                            "width": 116,
+                            "height": 44,
+                            "text": "",
+                            "styleSlot": "domestic.label.tag"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "label",
+                    "name": "TitleCommerce",
+                    "id": "titleCommerce",
+                    "widget": {
+                      "top": 6,
+                      "left": 252
+                    },
+                    "width": 296,
+                    "height": 68,
+                    "text": "商業",
+                    "styleSlot": "domestic.label.tileTitle"
+                  },
+                  {
+                    "type": "label",
+                    "name": "WhoCommerce",
+                    "id": "whoCommerce",
+                    "widget": {
+                      "top": 76,
+                      "left": 252
+                    },
+                    "width": 296,
+                    "height": 44,
+                    "text": "",
+                    "styleSlot": "domestic.label.who"
+                  },
+                  {
+                    "type": "button",
+                    "name": "BtnCommerce",
+                    "id": "btnCommerce",
+                    "widget": {
+                      "top": 130,
+                      "left": 248
+                    },
+                    "width": 300,
+                    "height": 132,
+                    "skinSlot": "domestic.clear",
+                    "children": [
+                      {
+                        "type": "panel",
+                        "name": "DoCommerceGold",
+                        "id": "doCommerceGold",
+                        "widget": {
+                          "top": 0,
+                          "bottom": 0,
+                          "left": 0,
+                          "right": 0
+                        },
+                        "width": 300,
+                        "height": 132,
+                        "skinSlot": "domestic.do.gold"
+                      },
+                      {
+                        "type": "panel",
+                        "name": "DoCommerceDone",
+                        "id": "doCommerceDone",
+                        "widget": {
+                          "top": 0,
+                          "bottom": 0,
+                          "left": 0,
+                          "right": 0
+                        },
+                        "width": 300,
+                        "height": 132,
+                        "skinSlot": "domestic.do.done",
+                        "active": false
+                      },
+                      {
+                        "type": "panel",
+                        "name": "DoCommerceOff",
+                        "id": "doCommerceOff",
+                        "widget": {
+                          "top": 0,
+                          "bottom": 0,
+                          "left": 0,
+                          "right": 0
+                        },
+                        "width": 300,
+                        "height": 132,
+                        "skinSlot": "domestic.do.off",
+                        "active": false
+                      },
+                      {
+                        "type": "label",
+                        "name": "DoCommerceLabel",
+                        "id": "doCommerceLabel",
+                        "widget": {
+                          "top": 10,
+                          "left": 8,
+                          "right": 8
+                        },
+                        "width": 284,
+                        "height": 58,
+                        "text": "",
+                        "styleSlot": "domestic.label.do"
+                      },
+                      {
+                        "type": "label",
+                        "name": "DoCommerceSub",
+                        "id": "doCommerceSub",
+                        "widget": {
+                          "bottom": 10,
+                          "left": 8,
+                          "right": 8
+                        },
+                        "width": 284,
+                        "height": 48,
+                        "text": "",
+                        "styleSlot": "domestic.label.doSub"
+                      }
+                    ]
                   }
                 ]
               },
               {
-                "type": "button",
-                "name": "BtnOpenRecruit",
-                "id": "btnOpenRecruit",
+                "type": "panel",
+                "name": "TipCommerce",
+                "id": "tipCommerce",
                 "widget": {
-                  "top": 40,
-                  "left": 209
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
                 },
-                "width": 188,
-                "height": 72,
-                "skinSlot": "domestic.button.bg",
+                "width": 573,
+                "height": 326,
+                "skinSlot": "domestic.tile.tip",
+                "active": false
+              },
+              {
+                "type": "panel",
+                "name": "RibCommerce",
+                "id": "ribCommerce",
+                "widget": {
+                  "top": 0,
+                  "right": 0
+                },
+                "width": 104,
+                "height": 48,
+                "skinSlot": "domestic.rib.bg",
+                "active": false,
                 "children": [
                   {
                     "type": "label",
-                    "name": "BtnOpenRecruitLabel",
-                    "id": "btnOpenRecruitLabel",
+                    "name": "RibCommerceLabel",
+                    "id": "ribCommerceLabel",
                     "widget": {
                       "vCenter": true,
-                      "left": 0,
-                      "right": 0
+                      "left": 4,
+                      "right": 4
                     },
-                    "height": 40,
-                    "text": "招賢館 ▶",
-                    "styleSlot": "domestic.label.button"
+                    "width": 96,
+                    "height": 44,
+                    "text": "建議",
+                    "styleSlot": "domestic.label.rib"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "TileDiplomacy",
+            "id": "tileDiplomacy",
+            "widget": {
+              "left": "67.4%",
+              "right": "0%",
+              "top": "0%",
+              "bottom": "51.4%"
+            },
+            "width": 573,
+            "height": 326,
+            "skinSlot": "domestic.tile.bg",
+            "children": [
+              {
+                "type": "container",
+                "name": "TileDiplomacyBody",
+                "id": "tileDiplomacyBody",
+                "widget": {
+                  "hCenter": true,
+                  "vCenter": true
+                },
+                "width": 560,
+                "height": 272,
+                "children": [
+                  {
+                    "type": "button",
+                    "name": "BtnGovDiplomacy",
+                    "id": "btnGovDiplomacy",
+                    "widget": {
+                      "top": 0,
+                      "left": 16
+                    },
+                    "width": 212,
+                    "height": 272,
+                    "skinSlot": "domestic.clear",
+                    "children": [
+                      {
+                        "type": "container",
+                        "name": "FaceDiplomacy",
+                        "id": "faceDiplomacy",
+                        "widget": {
+                          "top": 10,
+                          "hCenter": true
+                        },
+                        "width": 184,
+                        "height": 184
+                      },
+                      {
+                        "type": "panel",
+                        "name": "TagDiplomacy",
+                        "id": "tagDiplomacy",
+                        "widget": {
+                          "bottom": 4,
+                          "hCenter": true
+                        },
+                        "width": 124,
+                        "height": 48,
+                        "skinSlot": "domestic.tag.bg",
+                        "children": [
+                          {
+                            "type": "label",
+                            "name": "TagDiplomacyLabel",
+                            "id": "tagDiplomacyLabel",
+                            "widget": {
+                              "vCenter": true,
+                              "left": 4,
+                              "right": 4
+                            },
+                            "width": 116,
+                            "height": 44,
+                            "text": "",
+                            "styleSlot": "domestic.label.tag"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "label",
+                    "name": "TitleDiplomacy",
+                    "id": "titleDiplomacy",
+                    "widget": {
+                      "top": 6,
+                      "left": 252
+                    },
+                    "width": 296,
+                    "height": 68,
+                    "text": "外交",
+                    "styleSlot": "domestic.label.tileTitle"
+                  },
+                  {
+                    "type": "label",
+                    "name": "WhoDiplomacy",
+                    "id": "whoDiplomacy",
+                    "widget": {
+                      "top": 76,
+                      "left": 252
+                    },
+                    "width": 296,
+                    "height": 44,
+                    "text": "",
+                    "styleSlot": "domestic.label.who"
+                  },
+                  {
+                    "type": "button",
+                    "name": "BtnDiplomacy",
+                    "id": "btnDiplomacy",
+                    "widget": {
+                      "top": 130,
+                      "left": 248
+                    },
+                    "width": 300,
+                    "height": 132,
+                    "skinSlot": "domestic.clear",
+                    "children": [
+                      {
+                        "type": "panel",
+                        "name": "DoDiplomacyGold",
+                        "id": "doDiplomacyGold",
+                        "widget": {
+                          "top": 0,
+                          "bottom": 0,
+                          "left": 0,
+                          "right": 0
+                        },
+                        "width": 300,
+                        "height": 132,
+                        "skinSlot": "domestic.do.gold"
+                      },
+                      {
+                        "type": "panel",
+                        "name": "DoDiplomacyDone",
+                        "id": "doDiplomacyDone",
+                        "widget": {
+                          "top": 0,
+                          "bottom": 0,
+                          "left": 0,
+                          "right": 0
+                        },
+                        "width": 300,
+                        "height": 132,
+                        "skinSlot": "domestic.do.done",
+                        "active": false
+                      },
+                      {
+                        "type": "panel",
+                        "name": "DoDiplomacyOff",
+                        "id": "doDiplomacyOff",
+                        "widget": {
+                          "top": 0,
+                          "bottom": 0,
+                          "left": 0,
+                          "right": 0
+                        },
+                        "width": 300,
+                        "height": 132,
+                        "skinSlot": "domestic.do.off",
+                        "active": false
+                      },
+                      {
+                        "type": "label",
+                        "name": "DoDiplomacyLabel",
+                        "id": "doDiplomacyLabel",
+                        "widget": {
+                          "top": 10,
+                          "left": 8,
+                          "right": 8
+                        },
+                        "width": 284,
+                        "height": 58,
+                        "text": "",
+                        "styleSlot": "domestic.label.do"
+                      },
+                      {
+                        "type": "label",
+                        "name": "DoDiplomacySub",
+                        "id": "doDiplomacySub",
+                        "widget": {
+                          "bottom": 10,
+                          "left": 8,
+                          "right": 8
+                        },
+                        "width": 284,
+                        "height": 48,
+                        "text": "",
+                        "styleSlot": "domestic.label.doSub"
+                      }
+                    ]
                   }
                 ]
               },
               {
-                "type": "button",
-                "name": "BtnFastForward",
-                "id": "btnFastForward",
+                "type": "panel",
+                "name": "TipDiplomacy",
+                "id": "tipDiplomacy",
                 "widget": {
-                  "top": 40,
-                  "left": 418
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
                 },
-                "width": 188,
-                "height": 72,
-                "skinSlot": "domestic.button.bg",
+                "width": 573,
+                "height": 326,
+                "skinSlot": "domestic.tile.tip",
+                "active": false
+              },
+              {
+                "type": "panel",
+                "name": "RibDiplomacy",
+                "id": "ribDiplomacy",
+                "widget": {
+                  "top": 0,
+                  "right": 0
+                },
+                "width": 104,
+                "height": 48,
+                "skinSlot": "domestic.rib.bg",
+                "active": false,
                 "children": [
                   {
                     "type": "label",
-                    "name": "BtnFastForwardLabel",
-                    "id": "btnFastForwardLabel",
+                    "name": "RibDiplomacyLabel",
+                    "id": "ribDiplomacyLabel",
                     "widget": {
                       "vCenter": true,
-                      "left": 0,
-                      "right": 0
+                      "left": 4,
+                      "right": 4
                     },
-                    "height": 40,
-                    "text": "快進事件 ▶▶",
-                    "styleSlot": "domestic.label.button"
+                    "width": 96,
+                    "height": 44,
+                    "text": "建議",
+                    "styleSlot": "domestic.label.rib"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "TileArms",
+            "id": "tileArms",
+            "widget": {
+              "left": "0%",
+              "right": "67.4%",
+              "top": "51.4%",
+              "bottom": "0%"
+            },
+            "width": 573,
+            "height": 326,
+            "skinSlot": "domestic.tile.bg",
+            "children": [
+              {
+                "type": "container",
+                "name": "TileArmsBody",
+                "id": "tileArmsBody",
+                "widget": {
+                  "hCenter": true,
+                  "vCenter": true
+                },
+                "width": 560,
+                "height": 272,
+                "children": [
+                  {
+                    "type": "button",
+                    "name": "BtnGovArms",
+                    "id": "btnGovArms",
+                    "widget": {
+                      "top": 0,
+                      "left": 16
+                    },
+                    "width": 212,
+                    "height": 272,
+                    "skinSlot": "domestic.clear",
+                    "children": [
+                      {
+                        "type": "container",
+                        "name": "FaceArms",
+                        "id": "faceArms",
+                        "widget": {
+                          "top": 10,
+                          "hCenter": true
+                        },
+                        "width": 184,
+                        "height": 184
+                      },
+                      {
+                        "type": "panel",
+                        "name": "TagArms",
+                        "id": "tagArms",
+                        "widget": {
+                          "bottom": 4,
+                          "hCenter": true
+                        },
+                        "width": 124,
+                        "height": 48,
+                        "skinSlot": "domestic.tag.bg",
+                        "children": [
+                          {
+                            "type": "label",
+                            "name": "TagArmsLabel",
+                            "id": "tagArmsLabel",
+                            "widget": {
+                              "vCenter": true,
+                              "left": 4,
+                              "right": 4
+                            },
+                            "width": 116,
+                            "height": 44,
+                            "text": "",
+                            "styleSlot": "domestic.label.tag"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "label",
+                    "name": "TitleArms",
+                    "id": "titleArms",
+                    "widget": {
+                      "top": 6,
+                      "left": 252
+                    },
+                    "width": 296,
+                    "height": 68,
+                    "text": "軍備",
+                    "styleSlot": "domestic.label.tileTitle"
+                  },
+                  {
+                    "type": "label",
+                    "name": "WhoArms",
+                    "id": "whoArms",
+                    "widget": {
+                      "top": 76,
+                      "left": 252
+                    },
+                    "width": 296,
+                    "height": 44,
+                    "text": "",
+                    "styleSlot": "domestic.label.who"
+                  },
+                  {
+                    "type": "button",
+                    "name": "BtnArms",
+                    "id": "btnArms",
+                    "widget": {
+                      "top": 130,
+                      "left": 248
+                    },
+                    "width": 300,
+                    "height": 132,
+                    "skinSlot": "domestic.clear",
+                    "children": [
+                      {
+                        "type": "panel",
+                        "name": "DoArmsGold",
+                        "id": "doArmsGold",
+                        "widget": {
+                          "top": 0,
+                          "bottom": 0,
+                          "left": 0,
+                          "right": 0
+                        },
+                        "width": 300,
+                        "height": 132,
+                        "skinSlot": "domestic.do.gold"
+                      },
+                      {
+                        "type": "panel",
+                        "name": "DoArmsDone",
+                        "id": "doArmsDone",
+                        "widget": {
+                          "top": 0,
+                          "bottom": 0,
+                          "left": 0,
+                          "right": 0
+                        },
+                        "width": 300,
+                        "height": 132,
+                        "skinSlot": "domestic.do.done",
+                        "active": false
+                      },
+                      {
+                        "type": "panel",
+                        "name": "DoArmsOff",
+                        "id": "doArmsOff",
+                        "widget": {
+                          "top": 0,
+                          "bottom": 0,
+                          "left": 0,
+                          "right": 0
+                        },
+                        "width": 300,
+                        "height": 132,
+                        "skinSlot": "domestic.do.off",
+                        "active": false
+                      },
+                      {
+                        "type": "label",
+                        "name": "DoArmsLabel",
+                        "id": "doArmsLabel",
+                        "widget": {
+                          "top": 10,
+                          "left": 8,
+                          "right": 8
+                        },
+                        "width": 284,
+                        "height": 58,
+                        "text": "",
+                        "styleSlot": "domestic.label.do"
+                      },
+                      {
+                        "type": "label",
+                        "name": "DoArmsSub",
+                        "id": "doArmsSub",
+                        "widget": {
+                          "bottom": 10,
+                          "left": 8,
+                          "right": 8
+                        },
+                        "width": 284,
+                        "height": 48,
+                        "text": "",
+                        "styleSlot": "domestic.label.doSub"
+                      }
+                    ]
                   }
                 ]
               },
               {
-                "type": "button",
-                "name": "BtnOpenWarehouse",
-                "id": "btnOpenWarehouse",
+                "type": "panel",
+                "name": "TipArms",
+                "id": "tipArms",
                 "widget": {
-                  "top": 40,
-                  "left": 627
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
                 },
-                "width": 188,
-                "height": 72,
-                "skinSlot": "domestic.button.bg",
+                "width": 573,
+                "height": 326,
+                "skinSlot": "domestic.tile.tip",
+                "active": false
+              },
+              {
+                "type": "panel",
+                "name": "RibArms",
+                "id": "ribArms",
+                "widget": {
+                  "top": 0,
+                  "right": 0
+                },
+                "width": 104,
+                "height": 48,
+                "skinSlot": "domestic.rib.bg",
+                "active": false,
                 "children": [
                   {
                     "type": "label",
-                    "name": "BtnOpenWarehouseLabel",
-                    "id": "btnOpenWarehouseLabel",
+                    "name": "RibArmsLabel",
+                    "id": "ribArmsLabel",
                     "widget": {
                       "vCenter": true,
-                      "left": 0,
-                      "right": 0
+                      "left": 4,
+                      "right": 4
                     },
-                    "height": 40,
-                    "text": "主城倉庫 ▶",
-                    "styleSlot": "domestic.label.button"
+                    "width": 96,
+                    "height": 44,
+                    "text": "建議",
+                    "styleSlot": "domestic.label.rib"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "TileScouting",
+            "id": "tileScouting",
+            "widget": {
+              "left": "33.7%",
+              "right": "33.7%",
+              "top": "51.4%",
+              "bottom": "0%"
+            },
+            "width": 573,
+            "height": 326,
+            "skinSlot": "domestic.tile.bg",
+            "children": [
+              {
+                "type": "container",
+                "name": "TileScoutingBody",
+                "id": "tileScoutingBody",
+                "widget": {
+                  "hCenter": true,
+                  "vCenter": true
+                },
+                "width": 560,
+                "height": 272,
+                "children": [
+                  {
+                    "type": "button",
+                    "name": "BtnGovScouting",
+                    "id": "btnGovScouting",
+                    "widget": {
+                      "top": 0,
+                      "left": 16
+                    },
+                    "width": 212,
+                    "height": 272,
+                    "skinSlot": "domestic.clear",
+                    "children": [
+                      {
+                        "type": "container",
+                        "name": "FaceScouting",
+                        "id": "faceScouting",
+                        "widget": {
+                          "top": 10,
+                          "hCenter": true
+                        },
+                        "width": 184,
+                        "height": 184
+                      },
+                      {
+                        "type": "panel",
+                        "name": "TagScouting",
+                        "id": "tagScouting",
+                        "widget": {
+                          "bottom": 4,
+                          "hCenter": true
+                        },
+                        "width": 124,
+                        "height": 48,
+                        "skinSlot": "domestic.tag.bg",
+                        "children": [
+                          {
+                            "type": "label",
+                            "name": "TagScoutingLabel",
+                            "id": "tagScoutingLabel",
+                            "widget": {
+                              "vCenter": true,
+                              "left": 4,
+                              "right": 4
+                            },
+                            "width": 116,
+                            "height": 44,
+                            "text": "",
+                            "styleSlot": "domestic.label.tag"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "label",
+                    "name": "TitleScouting",
+                    "id": "titleScouting",
+                    "widget": {
+                      "top": 6,
+                      "left": 252
+                    },
+                    "width": 296,
+                    "height": 68,
+                    "text": "偵查",
+                    "styleSlot": "domestic.label.tileTitle"
+                  },
+                  {
+                    "type": "label",
+                    "name": "WhoScouting",
+                    "id": "whoScouting",
+                    "widget": {
+                      "top": 76,
+                      "left": 252
+                    },
+                    "width": 296,
+                    "height": 44,
+                    "text": "",
+                    "styleSlot": "domestic.label.who"
+                  },
+                  {
+                    "type": "button",
+                    "name": "BtnScouting",
+                    "id": "btnScouting",
+                    "widget": {
+                      "top": 130,
+                      "left": 248
+                    },
+                    "width": 300,
+                    "height": 132,
+                    "skinSlot": "domestic.clear",
+                    "children": [
+                      {
+                        "type": "panel",
+                        "name": "DoScoutingGold",
+                        "id": "doScoutingGold",
+                        "widget": {
+                          "top": 0,
+                          "bottom": 0,
+                          "left": 0,
+                          "right": 0
+                        },
+                        "width": 300,
+                        "height": 132,
+                        "skinSlot": "domestic.do.gold"
+                      },
+                      {
+                        "type": "panel",
+                        "name": "DoScoutingDone",
+                        "id": "doScoutingDone",
+                        "widget": {
+                          "top": 0,
+                          "bottom": 0,
+                          "left": 0,
+                          "right": 0
+                        },
+                        "width": 300,
+                        "height": 132,
+                        "skinSlot": "domestic.do.done",
+                        "active": false
+                      },
+                      {
+                        "type": "panel",
+                        "name": "DoScoutingOff",
+                        "id": "doScoutingOff",
+                        "widget": {
+                          "top": 0,
+                          "bottom": 0,
+                          "left": 0,
+                          "right": 0
+                        },
+                        "width": 300,
+                        "height": 132,
+                        "skinSlot": "domestic.do.off",
+                        "active": false
+                      },
+                      {
+                        "type": "label",
+                        "name": "DoScoutingLabel",
+                        "id": "doScoutingLabel",
+                        "widget": {
+                          "top": 10,
+                          "left": 8,
+                          "right": 8
+                        },
+                        "width": 284,
+                        "height": 58,
+                        "text": "",
+                        "styleSlot": "domestic.label.do"
+                      },
+                      {
+                        "type": "label",
+                        "name": "DoScoutingSub",
+                        "id": "doScoutingSub",
+                        "widget": {
+                          "bottom": 10,
+                          "left": 8,
+                          "right": 8
+                        },
+                        "width": 284,
+                        "height": 48,
+                        "text": "",
+                        "styleSlot": "domestic.label.doSub"
+                      }
+                    ]
                   }
                 ]
               },
               {
-                "type": "button",
-                "name": "BtnOpenRedFace",
-                "id": "btnOpenRedFace",
+                "type": "panel",
+                "name": "TipScouting",
+                "id": "tipScouting",
                 "widget": {
-                  "top": 40,
-                  "left": 836
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
                 },
-                "width": 188,
-                "height": 72,
-                "skinSlot": "domestic.button.bg",
+                "width": 573,
+                "height": 326,
+                "skinSlot": "domestic.tile.tip",
+                "active": false
+              },
+              {
+                "type": "panel",
+                "name": "RibScouting",
+                "id": "ribScouting",
+                "widget": {
+                  "top": 0,
+                  "right": 0
+                },
+                "width": 104,
+                "height": 48,
+                "skinSlot": "domestic.rib.bg",
+                "active": false,
                 "children": [
                   {
                     "type": "label",
-                    "name": "BtnOpenRedFaceLabel",
-                    "id": "btnOpenRedFaceLabel",
+                    "name": "RibScoutingLabel",
+                    "id": "ribScoutingLabel",
                     "widget": {
                       "vCenter": true,
-                      "left": 0,
-                      "right": 0
+                      "left": 4,
+                      "right": 4
                     },
-                    "height": 40,
-                    "text": "紅顏 ▶",
-                    "styleSlot": "domestic.label.button"
+                    "width": 96,
+                    "height": 44,
+                    "text": "建議",
+                    "styleSlot": "domestic.label.rib"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "TileMagistrate",
+            "id": "tileMagistrate",
+            "widget": {
+              "left": "67.4%",
+              "right": "0%",
+              "top": "51.4%",
+              "bottom": "0%"
+            },
+            "width": 573,
+            "height": 326,
+            "skinSlot": "domestic.tile.bg",
+            "children": [
+              {
+                "type": "container",
+                "name": "TileMagistrateBody",
+                "id": "tileMagistrateBody",
+                "widget": {
+                  "hCenter": true,
+                  "vCenter": true
+                },
+                "width": 560,
+                "height": 272,
+                "children": [
+                  {
+                    "type": "button",
+                    "name": "BtnGovMagistrate",
+                    "id": "btnGovMagistrate",
+                    "widget": {
+                      "top": 0,
+                      "left": 16
+                    },
+                    "width": 212,
+                    "height": 272,
+                    "skinSlot": "domestic.clear",
+                    "children": [
+                      {
+                        "type": "container",
+                        "name": "FaceMagistrate",
+                        "id": "faceMagistrate",
+                        "widget": {
+                          "top": 10,
+                          "hCenter": true
+                        },
+                        "width": 184,
+                        "height": 184
+                      },
+                      {
+                        "type": "panel",
+                        "name": "TagMagistrate",
+                        "id": "tagMagistrate",
+                        "widget": {
+                          "bottom": 4,
+                          "hCenter": true
+                        },
+                        "width": 124,
+                        "height": 48,
+                        "skinSlot": "domestic.tag.bg",
+                        "children": [
+                          {
+                            "type": "label",
+                            "name": "TagMagistrateLabel",
+                            "id": "tagMagistrateLabel",
+                            "widget": {
+                              "vCenter": true,
+                              "left": 4,
+                              "right": 4
+                            },
+                            "width": 116,
+                            "height": 44,
+                            "text": "",
+                            "styleSlot": "domestic.label.tag"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "label",
+                    "name": "TitleMagistrate",
+                    "id": "titleMagistrate",
+                    "widget": {
+                      "top": 54,
+                      "left": 252
+                    },
+                    "width": 296,
+                    "height": 68,
+                    "text": "郡城縣令",
+                    "styleSlot": "domestic.label.tileTitle"
+                  },
+                  {
+                    "type": "label",
+                    "name": "WhoMagistrate",
+                    "id": "whoMagistrate",
+                    "widget": {
+                      "top": 126,
+                      "left": 252
+                    },
+                    "width": 296,
+                    "height": 92,
+                    "text": "",
+                    "styleSlot": "domestic.label.who"
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "TipMagistrate",
+                "id": "tipMagistrate",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "width": 573,
+                "height": 326,
+                "skinSlot": "domestic.tile.tip",
+                "active": false
+              },
+              {
+                "type": "panel",
+                "name": "RibMagistrate",
+                "id": "ribMagistrate",
+                "widget": {
+                  "top": 0,
+                  "right": 0
+                },
+                "width": 104,
+                "height": 48,
+                "skinSlot": "domestic.rib.bg",
+                "active": false,
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "RibMagistrateLabel",
+                    "id": "ribMagistrateLabel",
+                    "widget": {
+                      "vCenter": true,
+                      "left": 4,
+                      "right": 4
+                    },
+                    "width": 96,
+                    "height": 44,
+                    "text": "建議",
+                    "styleSlot": "domestic.label.rib"
                   }
                 ]
               }
             ]
           }
         ]
+      },
+      {
+        "type": "container",
+        "name": "NavRow",
+        "id": "navRow",
+        "widget": {
+          "bottom": 22,
+          "left": 76,
+          "right": 76
+        },
+        "width": 1768,
+        "height": 112,
+        "children": [
+          {
+            "type": "button",
+            "name": "BtnOpenRival",
+            "id": "btnOpenRival",
+            "widget": {
+              "top": 0,
+              "bottom": 0,
+              "left": "0%",
+              "right": "84.083%"
+            },
+            "width": 280,
+            "height": 112,
+            "skinSlot": "domestic.nav.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnOpenRivalLabel",
+                "id": "btnOpenRivalLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 6,
+                  "right": 6
+                },
+                "width": 268,
+                "height": 56,
+                "text": "外交・出征",
+                "styleSlot": "domestic.label.nav"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnOpenRecruit",
+            "id": "btnOpenRecruit",
+            "widget": {
+              "top": 0,
+              "bottom": 0,
+              "left": "16.817%",
+              "right": "67.267%"
+            },
+            "width": 280,
+            "height": 112,
+            "skinSlot": "domestic.nav.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnOpenRecruitLabel",
+                "id": "btnOpenRecruitLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 6,
+                  "right": 6
+                },
+                "width": 268,
+                "height": 56,
+                "text": "招賢館",
+                "styleSlot": "domestic.label.nav"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnOpenJournalHub",
+            "id": "btnOpenJournalHub",
+            "widget": {
+              "top": 0,
+              "bottom": 0,
+              "left": "33.633%",
+              "right": "50.45%"
+            },
+            "width": 280,
+            "height": 112,
+            "skinSlot": "domestic.nav.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnOpenJournalHubLabel",
+                "id": "btnOpenJournalHubLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 6,
+                  "right": 6
+                },
+                "width": 268,
+                "height": 56,
+                "text": "晨報・派遣",
+                "styleSlot": "domestic.label.nav"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnOpenWarehouse",
+            "id": "btnOpenWarehouse",
+            "widget": {
+              "top": 0,
+              "bottom": 0,
+              "left": "50.45%",
+              "right": "33.633%"
+            },
+            "width": 280,
+            "height": 112,
+            "skinSlot": "domestic.nav.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnOpenWarehouseLabel",
+                "id": "btnOpenWarehouseLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 6,
+                  "right": 6
+                },
+                "width": 268,
+                "height": 56,
+                "text": "主城倉庫",
+                "styleSlot": "domestic.label.nav"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnOpenRedFace",
+            "id": "btnOpenRedFace",
+            "widget": {
+              "top": 0,
+              "bottom": 0,
+              "left": "67.267%",
+              "right": "16.817%"
+            },
+            "width": 280,
+            "height": 112,
+            "skinSlot": "domestic.nav.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnOpenRedFaceLabel",
+                "id": "btnOpenRedFaceLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 6,
+                  "right": 6
+                },
+                "width": 268,
+                "height": 56,
+                "text": "紅顏",
+                "styleSlot": "domestic.label.nav"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnFastForward",
+            "id": "btnFastForward",
+            "widget": {
+              "top": 0,
+              "bottom": 0,
+              "left": "84.083%",
+              "right": "0%"
+            },
+            "width": 280,
+            "height": 112,
+            "skinSlot": "domestic.nav.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnFastForwardLabel",
+                "id": "btnFastForwardLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 6,
+                  "right": 6
+                },
+                "width": 268,
+                "height": 56,
+                "text": "快進事件",
+                "styleSlot": "domestic.label.nav"
+              }
+            ]
+          }
+        ]
       }
     ]
+  },
+  "validation": {
+    "exceptions": {
+      "no-empty-container": "RaiseFace 與六個 Face* 是執行期由 DomesticScreenBinder 放入武將大頭彩圈的容器，不需預設子節點"
+    }
   }
 }

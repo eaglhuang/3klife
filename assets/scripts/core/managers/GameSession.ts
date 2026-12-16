@@ -184,7 +184,7 @@ import { ITEM_WOOD } from '../systems/ItemDef';
 import { applyGraspChoice, comingOfAgeCrossings, enqueueLineageMilestones, graspItemDef, isMilestoneValid, normalizeFactorFeedbackShownIds, normalizeLineageQueue, type GraspItemId, type LineageGeneral, type LineageMilestone } from '../systems/LineageMilestones';
 import { EMPTY_SEASON_PERSONALITY_STATE, normalizeSeasonPersonalityState, rollSeasonPersonalityEvents, seasonEventDef, seasonEventFarmMultiplier, seasonEventShortfall, strAfterExp, SEASON_PERSONALITY_TUNING, type SeasonEventInstance, type SeasonPersonalityState } from '../systems/SeasonPersonalityEvents';
 import { governanceEventLine, governanceOutputMultiplier, governanceReportLine, normalizeGovernanceEvent, rollGovernanceEvent, type ActiveGovernanceEvent } from '../systems/GovernanceEvents';
-import { DOMESTIC_TASK_OUTPUT, domesticOutputFor, EMPTY_DOMESTIC_LOG, normalizeDomesticLog, runDomesticTask, type DomesticSeasonLog, type DomesticStats, type DomesticTaskResult } from '../systems/DomesticTasks';
+import { DOMESTIC_TASK_OUTPUT, domesticOutputFor, EMPTY_DOMESTIC_LOG, normalizeDomesticLog, runDomesticTask, type DomesticCaps, type DomesticSeasonLog, type DomesticStats, type DomesticStock, type DomesticTaskResult } from '../systems/DomesticTasks';
 import { canWalkHall, type HallCandidate } from '../systems/HallCharacterRoll';
 import { buildHallSpotRows, EMPTY_HALL_SPOT_STATE, HallSpotRow, HallSpotState, refreshHallCharacterSpots } from '../systems/HallCharacterPresenter';
 import { buildHallStageFeed, type HallStageFeed, type HallStageProfile } from '../systems/HallStageFeed';
@@ -482,6 +482,7 @@ import {
     type JournalState,
     type JournalWriteResult,
 } from '../systems/JournalLog';
+import type { DomesticPickBlock } from '../systems/DomesticGovernorView';
 import type { DomesticResource, DomesticTaskId } from '../systems/DomesticTasks';
 import { refreshRivalTrade as refreshRivalTradePure, TRADE_RESOURCE_NAMES, tradeWithRival as tradeWithRivalPure, type TradeResult } from '../systems/RivalTrade';
 import { sendGiftWithLetter } from '../systems/RivalNations';
@@ -6385,6 +6386,23 @@ export class GameSession implements AcademyRecordPort {
         return filled;
     }
 
+    /** 內政畫面與建議共用的庫存、上限，以及下一級太守府要的黃金（已滿級為 null） */
+    public get domesticLedger(): { stock: DomesticStock; caps: DomesticCaps; upgradeGold: number | null } {
+        const nextLevel = Math.max(this._territoryLevel, this._pendingTerritoryLevel ?? 0) + 1;
+        return {
+            stock: { food: this._military.food, gold: this._missionWallet?.gold() ?? 0, fame: this._fame, cityTroops: this._military.cityTroops },
+            caps: { food: this._military.foodCap, gold: Infinity, fame: BASE_RESOURCE_CAPS.fame, cityTroops: this._military.cityTroopsCap },
+            upgradeGold: nextLevel <= TERRITORY_MAX_LEVEL ? territoryUpgradeCost(nextLevel).gold : null,
+        };
+    }
+
+    /** 這個人現在不能當主事的原因；與 assignGovernor 的擋法一致，可以派時為 null */
+    public domesticBlockOf(uid: string): DomesticPickBlock | null {
+        if (isCaptive(this._roster.getAll().find((g) => g.id === uid))) return 'captive';
+        const kind = this._occupancy.checkAssign(uid, 'gov', MATRIX_GATED_KINDS).blockedBy?.kind;
+        return !kind ? null : kind === 'academy' ? 'academy' : kind === 'mentorAssign' ? 'mentor' : 'occupied';
+    }
+
     /**
      * 主事舉手建議這季做哪一項（PROG-2-12384）：開關開著、這季還沒做、至少一位主事在位才有。
      * 畫面的舉手條與換季自動執行共用這一份，兩邊不會講不同的答案。
@@ -6395,11 +6413,8 @@ export class GameSession implements AcademyRecordPort {
         const uidOf = (task: DomesticTaskId): string | null => this._governance.find((a) => a.task === task)?.generalUid ?? null;
         const raiserTask = domesticRaiserTask(season, (task) => this.domesticGovernorStats(task) !== null);
         if (!raiserTask) return null;
-        const nextLevel = Math.max(this._territoryLevel, this._pendingTerritoryLevel ?? 0) + 1;
         const pick = adviseDomesticTask({
-            stock: { food: this._military.food, gold: this._missionWallet?.gold() ?? 0, fame: this._fame, cityTroops: this._military.cityTroops },
-            caps: { food: this._military.foodCap, gold: Infinity, fame: BASE_RESOURCE_CAPS.fame, cityTroops: this._military.cityTroopsCap },
-            upgradeGold: nextLevel <= TERRITORY_MAX_LEVEL ? territoryUpgradeCost(nextLevel).gold : null,
+            ...this.domesticLedger,
             outputOf: (task) => domesticOutputFor(task, this.domesticGovernorStats(task), this.magistrateGoldBonus, this.domesticOutputMultiplier(task)).amount,
             multiplierOf: (task) => this.domesticOutputMultiplier(task),
             // 錢包還沒接上時不建議賺黃金，免得收入沒地方放
