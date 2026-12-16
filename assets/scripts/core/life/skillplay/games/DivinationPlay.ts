@@ -13,18 +13,18 @@ const DUR = 30;
 
 const art: ArtPart[] = [
     { id: 'bg', slot: 'background', shape: 'tea_table', sprite: 'life/skill-art/popups/divination', source: 'existing', fx: 0, fy: 0, fw: 1, fh: 1, missingArt: '卜卦彈出插圖（龜甲與籤筒）' },
-    { id: 'shell', slot: 'tool', shape: 'turtle_shell', source: 'vector', fx: 0.05, fy: 0.04, fw: 0.42, fh: 0.26, missingArt: '龜甲（燒灼紋路，可分三塊）' },
-    { id: 'tube', slot: 'tool', shape: 'lot_tube', source: 'vector', fx: 0.55, fy: 0.04, fw: 0.4, fh: 0.26, missingArt: '籤筒（竹製，附籤）' },
-    { id: 'glow', slot: 'feedback', shape: 'gold_glow', source: 'vector', fx: 0.3, fy: 0.3, fw: 0.4, fh: 0.5, missingArt: '金光（卦成時的光暈，兩幀）' },
+    { id: 'shell', slot: 'tool', shape: 'turtle_shell', source: 'vector', fx: 0.05, fy: 0.64, fw: 0.42, fh: 0.24, missingArt: '龜甲（燒灼紋路，可分三塊）' },
+    { id: 'tube', slot: 'tool', shape: 'lot_tube', source: 'vector', fx: 0.55, fy: 0.64, fw: 0.4, fh: 0.24, missingArt: '籤筒（竹製，附籤）' },
+    { id: 'glow', slot: 'feedback', shape: 'gold_glow', source: 'vector', fx: 0.3, fy: 0.2, fw: 0.4, fh: 0.5, missingArt: '金光（卦成時的光暈，兩幀）' },
 ];
 const controls: PlayControl[] = [];
 for (let i = 0; i < CARDS; i++) {
     const fx = 0.08 + i * 0.3;
-    art.push({ id: `card${i}`, slot: 'target', shape: 'oracle_card', source: 'vector', fx, fy: 0.4, fw: 0.24, fh: 0.36, ...(i === 0 ? { missingArt: '卦牌（正面吉、凶兩式，背面共用）' } : {}) });
-    controls.push({ id: `card${i}`, labelKey: '', kind: 'tap', shape: 'oracle_card', fx, fy: 0.4, fw: 0.24, fh: 0.36 });
+    art.push({ id: `card${i}`, slot: 'target', shape: 'oracle_card', source: 'vector', fx, fy: 0.24, fw: 0.24, fh: 0.36, ...(i === 0 ? { missingArt: '卦牌（正面吉、凶兩式，背面共用）' } : {}) });
+    controls.push({ id: `card${i}`, labelKey: '', kind: 'tap', shape: 'oracle_card', fx, fy: 0.24, fw: 0.24, fh: 0.36 });
 }
-controls.push({ id: 'good', labelKey: 'life.play.divination.good', kind: 'tap', shape: 'lot_tube', fx: 0.1, fy: 0.82, fw: 0.36, fh: 0.12, tint: 'good' });
-controls.push({ id: 'bad', labelKey: 'life.play.divination.bad', kind: 'tap', shape: 'lot_tube', fx: 0.54, fy: 0.82, fw: 0.36, fh: 0.12, tint: 'bad' });
+controls.push({ id: 'good', labelKey: 'life.play.divination.good', kind: 'tap', shape: 'button', fx: 0.1, fy: 0.02, fw: 0.36, fh: 0.16, tint: 'gray' });
+controls.push({ id: 'bad', labelKey: 'life.play.divination.bad', kind: 'tap', shape: 'button', fx: 0.54, fy: 0.02, fw: 0.36, fh: 0.16, tint: 'gray' });
 
 export const DIVINATION_DEF: SkillPlayDef = {
     skillId: 'divination', nameKey: 'life.play.divination.name', hintKey: 'life.play.divination.hint',
@@ -96,8 +96,11 @@ class DivinationInstance implements SkillPlayInstance {
         const parts: PartState[] = [];
         for (let i = 0; i < CARDS; i++) {
             const shown = this.revealed[i];
-            parts.push({ id: `card${i}`, tint: shown ? (this.face(i) > 0 ? 'good' : 'bad') : 'none' });
+            parts.push({ id: `card${i}`, tint: shown ? (this.face(i) > 0 ? 'good' : 'bad') : 'none', text: shown ? `${this.reversed[i] ? '反·' : ''}${this.face(i) > 0 ? '吉' : '凶'}` : '？' });
         }
+        // 三張沒翻完不能下結論：吉／凶鈕變灰
+        const ready = this.revealed.every(Boolean);
+        parts.push({ id: 'good', tint: ready ? 'good' : 'gray' }, { id: 'bad', tint: ready ? 'bad' : 'gray' });
         // 金光標出剛翻開的反轉牌（牌面已對調）
         const r = this.lastReveal;
         parts.push({ id: 'glow', dx: Math.max(0, r) * 0.3 - 0.22, dy: 0, visible: r >= 0 && this.reversed[r] });

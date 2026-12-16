@@ -51,12 +51,46 @@ function loadJson(path: string): Promise<unknown> {
 }
 
 let mounted = false;
+/** 開發驗收（__seasonCycleDemo）時強制演出，不看使用者的自動演開關。 */
+let forceShow = false;
 
 /** 只掛一次（同一個 session）。 */
 export function mountSeasonAutoShow(session: SeasonSinkSession, entry: WorldMapEntry): void {
     if (mounted) return;
     mounted = true;
-    Promise.all([
+    registerCycleDemoHook(session, entry);
+    buildSeasonSink(session, entry).then((sink) => {
+        session.setSeasonWorldSink(sink);
+    }).catch(() => {
+        mounted = false;
+    });
+}
+
+/**
+ * 開發驗收：用獨立的季序（不影響真實存檔）連播 n 季，傳聞字卡與季名可在網頁建置上看到。
+ * 在大廳的瀏覽器主控台呼叫 __seasonCycleDemo(8)。
+ */
+function registerCycleDemoHook(session: SeasonSinkSession, entry: WorldMapEntry): void {
+    (globalThis as { __seasonCycleDemo?: (n?: number) => void }).__seasonCycleDemo = (n?: number) => {
+        const demoSession: SeasonSinkSession = {
+            setSeasonWorldSink: () => { /* 不掛回 session */ },
+            clanUuid: 'season-cycle-demo',
+            playerHallMapSeat: session.playerHallMapSeat,
+            swornState: () => session.swornState(),
+        };
+        buildSeasonSink(demoSession, entry).then((sink) => {
+            const total = typeof n === 'number' && n > 0 ? Math.floor(n) : 4;
+            forceShow = true;
+            for (let i = 0; i < total; i++) {
+                setTimeout(() => sink({ seasonIndex: i }), i * 16000);
+            }
+            setTimeout(() => { forceShow = false; }, total * 16000);
+        });
+    };
+}
+
+function buildSeasonSink(session: SeasonSinkSession, entry: WorldMapEntry): Promise<(ctx: { seasonIndex: number }) => void> {
+    return Promise.all([
         loadJson('data/world-geo.v1'),
         loadJson('data/world-city-owner.v1'),
         loadJson('data/hall-map/hall-map-events'),
@@ -80,12 +114,13 @@ export function mountSeasonAutoShow(session: SeasonSinkSession, entry: WorldMapE
         const seat = session.playerHallMapSeat;
         const homeCityIds = world.cities.filter((c) => c.province === seat).map((c) => c.id);
         const factionOf: Record<string, string> = {};
-        for (const g of (generals as { id: string; faction?: string }[] | null) ?? []) {
+        const generalList: { id: string; faction?: string }[] = (generals as { id: string; faction?: string }[] | null) ?? [];
+        for (const g of generalList) {
             if (g.faction) factionOf[g.id] = g.faction;
         }
         const swapPool = Array.from(new Set(Object.values(world.startOwners))).sort();
         let rumorState: RumorFeedState = EMPTY_RUMOR_FEED;
-        session.setSeasonWorldSink(createSeasonCycleSink(cycle, (step) => {
+        return createSeasonCycleSink(cycle, (step) => {
             // 耳目每季重新推導：結義會隨玩家行動變動
             const ears = deriveEarsPlanB({
                 playerCityId: homeCityIds[0],
@@ -99,9 +134,7 @@ export function mountSeasonAutoShow(session: SeasonSinkSession, entry: WorldMapE
             });
             rumorState = feed.state;
             showStep(entry, tuning as SeasonShowStageTuning, step, feed.rumorRecords, feed.revealed);
-        }));
-    }).catch(() => {
-        mounted = false;
+        });
     });
 }
 
@@ -112,7 +145,7 @@ function showStep(
     rumorRecords: RumorRecord[],
     revealed: RevealedRumor[],
 ): void {
-    if (!isSeasonAutoShowOn() || (step.graded.length === 0 && revealed.length === 0)) return;
+    if ((!forceShow && !isSeasonAutoShowOn()) || (step.graded.length === 0 && revealed.length === 0)) return;
     entry.openSeasonShow(
         toShowScriptInput({ tuning, rumorRecords, revealed }, step),
         { seasonLabel: seasonNameOf(step.seasonIndex), seasonIndex: step.seasonIndex },

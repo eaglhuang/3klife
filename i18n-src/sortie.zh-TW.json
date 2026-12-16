@@ -67,5 +67,6 @@
   "sortie.block.retiredMentor": "已退役教官",
   "sortie.block.retiredMentor.fix": "退役教官不能上陣，請改派別人",
   "sortie.block.dead": "已經過世",
-  "sortie.block.dead.fix": "過世的武將不能出戰"
+  "sortie.block.dead.fix": "過世的武將不能出戰",
+  "sortie.invite.noAlly": "目前沒有結盟的勢力可邀請"
 }

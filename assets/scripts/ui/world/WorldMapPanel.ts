@@ -35,6 +35,7 @@ import provincesJson from '../../../resources/data/hall-map/han13-provinces.json
 import type { CityCapture } from '../../core/world/SeasonShowCityCapture';
 import { WorldMapAnimLayer } from './WorldMapAnimLayer';
 import { FrontierSilhouetteLayer, parseFrontier } from './anim/FrontierSilhouetteLayer';
+import { normalizeSwayParams, planFrontierSway, type GradedFrontierEvent } from '../../core/world/FrontierSway';
 import { WorldMapCityLayer, type CityOwnerMark } from './WorldMapCityLayer';
 import { getMapTextureProvider } from './MapTextureProvider';
 import { installWorldMapQaHook, type WorldMapQaTarget } from './anim/WorldMapQaHook';
@@ -44,6 +45,7 @@ import { tr } from './anim/WorldMapI18n';
 import { cityName } from './anim/WorldMapCityNames';
 import { nationName } from './anim/WorldMapNationNames';
 import { exiledLordAt, type ExiledLord } from '../../core/world/ExiledLords';
+import { exiledMarksOf } from '../../core/world/ExiledMarks';
 import { growLabels, paintOverlay } from './anim/WorldMapProvinceRaster';
 import { NEUTRAL_OWNER_HEX } from './WorldMapCityLayer';
 import { SeasonShowLayer, type SeasonShowStartOptions } from './SeasonShowLayer';
@@ -55,6 +57,9 @@ import { buildShowScript, resolveMaxGroups, type ShowScriptInput } from '../../c
 const { ccclass } = _decorator;
 
 const PANEL_NAME = 'WorldMapPanel';
+const TRIBE_NAMES: Readonly<Record<string, string>> = { xiongnu: '匈奴', qiang: '羌', nanman: '南蠻', wuhuan: '烏桓', xianbei: '鮮卑', shanyue: '山越' };
+const ACT_NAMES: Readonly<Record<string, string>> = { raid: '劫掠', invade: '入侵', tribute: '朝貢', peace: '議和', revolt: '起事' };
+
 /** 底圖 key（resources 路徑，不含 /spriteFrame）；經 MapTextureProvider 取用，離開畫面歸還。 */
 const TERRAIN_KEY = 'data/hall-map/han13-terrain';
 const MAP_W = 1280;
@@ -108,6 +113,9 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     private _overlayTex: Texture2D | null = null;
     private _cities: WorldMapCityLayer | null = null;
     private _frontier: FrontierSilhouetteLayer | null = null;
+    /** 本季部族近況（事發城 id → 已組好的文字行）；只用於資訊卡，不進存檔 */
+    private _frontierRecent = new Map<string, string[]>();
+    private _swayRaw: unknown = null;
     private _anim: WorldMapAnimLayer | null = null;
     private _card: Node | null = null;
     private _cardName: Label | null = null;
@@ -327,11 +335,48 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         return this._frontier?.silhouetteOf(tribeId) ?? null;
     }
 
+    /** 部族剪影幅度與時間（frontier-sway.provisional.json 的內容）；壞值回預設。 */
+    public setFrontierSwayParams(raw: unknown): void {
+        this._swayRaw = raw;
+        this._frontier?.setSwayParams(normalizeSwayParams(raw));
+    }
+
+    /**
+     * 本季事件到手後更新部族剪影（涉事移向邊城並亮一下、被攻變淡、無事晃動）並記下資訊卡近況。
+     * 只動顯示；找不到座標的部族視為沒事件。
+     */
+    public setFrontierSeason(events: readonly GradedFrontierEvent[]): void {
+        if (!this._frontier) return;
+        const geo = this._geo;
+        const layer = this._frontier;
+        const plans = planFrontierSway({
+            tribeIds: layer.tribeIds(),
+            events,
+            homePt: (t) => layer.silhouetteOf(t),
+            cityPt: (c) => geo?.cityPoint(c) ?? null,
+        }, normalizeSwayParams(this._swayRaw));
+        layer.applySway(plans);
+        this._frontierRecent.clear();
+        for (const p of plans) {
+            if (!p.recent) continue;
+            const tribe = tr(`world.frontier.${p.tribeId}`, TRIBE_NAMES[p.tribeId] ?? p.tribeId);
+            const act = p.recent.repelled
+                ? tr('world.frontier.recent.repelled', '被擊退')
+                : tr(`world.frontier.recent.${p.recent.kind}`, ACT_NAMES[p.recent.kind] ?? '來犯');
+            const line = `${tr('world.frontier.recent.prefix', '本季')}${tribe}${act}`;
+            const arr = this._frontierRecent.get(p.recent.cityId) ?? [];
+            arr.push(line);
+            this._frontierRecent.set(p.recent.cityId, arr);
+        }
+        if (this._selected && this._card?.active) this._showCard(this._selected);
+    }
+
     /** 換地理資料（城的位置與名稱）。 */
     public setGeo(geo: WorldGeo | null): void {
         this._geo = geo;
         this._cities?.setGeo(geo);
         this._cities?.setDetail(this._zoom);
+        this._refreshExiledMarks();
     }
 
     /**
@@ -361,6 +406,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         if (!this.node.active) return;
         this._anim?.update(dt);
         this._show?.update(dt);
+        this._frontier?.tick(dt);
     }
 
     private _labelChild(parent: Node, name: string, size: number, x: number, y: number): Label {
@@ -441,8 +487,11 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         const sf = new SpriteFrame();
         sf.texture = tex;
         const old = this._overlayTex;
+        const oldFrame = this._overlay.spriteFrame;
         this._overlayTex = tex;
         this._overlay.spriteFrame = sf;
+        // 舊貼圖與包它的 SpriteFrame 一起釋放，重畫州色不累積
+        if (oldFrame && oldFrame.isValid) oldFrame.destroy();
         old?.destroy();
     }
 
@@ -573,7 +622,8 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         const hist = this._history.get(city.id) ?? [];
         // 流亡君主所在州：州座仍在、勢力失城（PROG-2-12300），資訊卡標在最上面
         const lord = exiledLordAt(this._exiled, city.province);
-        const lines = lord ? [`${tr('world.map.card.exiled', '流亡君主駐此')}：${nationName(lord) ?? lord}`, ...hist] : hist;
+        const frontierLines = this._frontierRecent.get(city.id) ?? [];
+        const lines = lord ? [`${tr('world.map.card.exiled', '流亡君主駐此')}：${nationName(lord) ?? lord}`, ...frontierLines, ...hist] : [...frontierLines, ...hist];
         if (this._cardHist) this._cardHist.string = lines.join('\n');
         this._layoutCard(lines.length);
         this._card.active = true;
@@ -612,7 +662,14 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
      */
     public setExiledLords(lords: readonly ExiledLord[]): void {
         this._exiled = lords;
+        this._refreshExiledMarks();
         if (this._selected && this._card?.active) this._showCard(this._selected);
+    }
+
+    /** 地圖上流亡標記跟著流亡清單與地理資料走（兩者任一先到都會重算）。 */
+    private _refreshExiledMarks(): void {
+        const marks = exiledMarksOf(this._exiled, this._geo?.cities ?? []);
+        this._cities?.setExiledCities(marks.map((m) => m.cityId));
     }
 
     public setCityOwnerHistory(lines: Readonly<Record<string, readonly string[]>>): void {
@@ -633,6 +690,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         const script = buildShowScript(input);
         if (!script.plan.enabled) return null;
         if (!this.node.active) this.show();
+        this.setFrontierSeason(input.graded);
         if (!this._content) return null;
         const maxGroups = resolveMaxGroups(input.tuning, input.deviceTier);
         if (!this._show) {

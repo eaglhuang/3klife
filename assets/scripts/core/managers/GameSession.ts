@@ -525,6 +525,8 @@ import { commitAidStart, loadAllyAidFlowTuning, settleAid, type AidAllyStatus, t
 import { createDefaultAllyAidSave, isAllyAidSaveEmpty, normalizeAllyAidSave, type AllyAidSave, type AllyAidTuning } from '../systems/AllyAidDecision';
 import allyAidTuningData from '../../../resources/data/world-stage/ally-aid-tuning.json';
 import { EMPTY_GROCERY_MARKET, normalizeGroceryMarket, type GroceryMarketSave } from '../economy/GroceryShopModel';
+import { EMPTY_STABLE, addFamousHorse, isEmptyStable, normalizeStableSave, type StableSave } from '../systems/riding/HorseStable';
+import type { FamousHorseData } from '../systems/riding/FamousHorseEvents';
 
 /** 倉庫擴容次數的庫存標記道具 id（PROG-2-1103） */
 export const WAREHOUSE_EXPANSION_ITEM = 'warehouse.expansion';
@@ -2465,6 +2467,20 @@ export class GameSession implements AcademyRecordPort {
 
     public get lifeWorks(): LifeWorksLedger { return this._lifeWorks; }
 
+    /** 馬廄名駒（PROG-2-11944）：存檔欄位 stable（可缺省），舊檔缺值讀回空馬廄 */
+    private _stable: StableSave = EMPTY_STABLE;
+
+    public get stable(): StableSave { return this._stable; }
+
+    /** 收服名駒寫進馬廄：已擁有或資料表沒有此馬回 false；新收進且有自動存檔就存一次。 */
+    public captureFamousHorse(horseId: string, data: FamousHorseData): boolean {
+        const r = addFamousHorse(this._stable, horseId, data);
+        if (!r.ok) return false;
+        this._stable = r.save;
+        if (this._autoSave && this._save) void this.save();
+        return true;
+    }
+
     /** 雜貨鋪市場狀態（季價、近期成交紀錄）：存檔欄位 groceryMarket，舊檔缺值讀回空市場 */
     private _groceryMarket: GroceryMarketSave = EMPTY_GROCERY_MARKET;
 
@@ -4169,6 +4185,7 @@ export class GameSession implements AcademyRecordPort {
         this._practiceQuota = emptyPracticeQuota();
         this._lifeWorks = new LifeWorksLedger();
         this._groceryMarket = EMPTY_GROCERY_MARKET;
+        this._stable = EMPTY_STABLE;
         this._allyAid = createDefaultAllyAidSave();
         this._tallyHoldings = createTallyHoldings([]);
         this._tallyCards = {};
@@ -9776,8 +9793,8 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /** 領地治理欄位（PROG-2-0975）：只寫入非預設值，舊檔格式與預設狀態的快照不變。 */
-    private lifespanSaveFields(): Pick<PlayerSaveSnapshot, 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals'> {
-        const fields: Pick<PlayerSaveSnapshot, 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals'> = {};
+    private lifespanSaveFields(): Pick<PlayerSaveSnapshot, 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable'> {
+        const fields: Pick<PlayerSaveSnapshot, 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable'> = {};
         if (this._magistrateUid) fields.magistrateUid = this._magistrateUid;
         if (this._territoryLevel > 1) fields.territoryLevel = this._territoryLevel;
         fields.cityEconomy = { ...this._cityEconomy };
@@ -9830,6 +9847,7 @@ export class GameSession implements AcademyRecordPort {
         if (!isDefaultSeasonPassState(this._seasonPass)) fields.seasonPass = this.seasonPass;
         const idleSave = this._idleProposalSave();
         if (idleSave) fields.idleProposals = idleSave;
+        if (!isEmptyStable(this._stable)) fields.stable = { famousHorseIds: [...this._stable.famousHorseIds] };
         return fields;
     }
 
@@ -9880,6 +9898,7 @@ export class GameSession implements AcademyRecordPort {
         this._quickResolve = normalizeQuickResolveSave(snapshot.quickResolve);
         this._seasonPass = normalizeSeasonPassState(snapshot.seasonPass);
         this._restoreIdleProposals(snapshot.idleProposals);
+        this._stable = normalizeStableSave(snapshot.stable);
     }
 
     /**

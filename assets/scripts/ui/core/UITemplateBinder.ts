@@ -180,12 +180,20 @@ export class UITemplateBinder {
     /** 批次設定 Node active 狀態 */
     setActives(data: Record<string, boolean>): void {
         for (const [id, active] of Object.entries(data)) {
+            this._activeLog.set(id, active);
             const node = this.getNode(id);
             if (node) {
                 node.active = active;
             }
         }
     }
+
+    /** 執行期曾設過的 active 狀態（方向改變重建畫面時，用來把 show() 關掉的節點重新關掉） */
+    snapshotActives(): Record<string, boolean> {
+        return Object.fromEntries(this._activeLog);
+    }
+
+    private readonly _activeLog = new Map<string, boolean>();
 
     /** 取得所有已綁定的 ID 列表（除錯用） */
     get boundIds(): string[] {

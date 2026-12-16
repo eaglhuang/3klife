@@ -71,12 +71,13 @@ const DRAW_BASE: Partial<Record<VectorShapeId, (g: G, w: number, h: number, s: S
         fillRect(g, col(236, 226, 200), 0, 0, w, h, w * 0.3);
         for (let i = 0; i <= 10; i++) line(g, col(90, 70, 50), i % 5 === 0 ? 3 : 1, w * 0.1, h * (0.04 + 0.92 * i / 10), w * (i % 5 === 0 ? 0.5 : 0.35), h * (0.04 + 0.92 * i / 10));
         const y = h * (0.04 + 0.92 * s.value);
-        fillPoly(g, col(210, 50, 40), [[w * 0.55, y], [w * 1.0, y + h * 0.03], [w * 1.0, y - h * 0.03]]);
-        line(g, col(210, 50, 40), 3, w * 0.1, y, w * 0.6, y);
+        fillPoly(g, col(230, 50, 40), [[w * 0.45, y], [w * 1.0, y + h * 0.045], [w * 1.0, y - h * 0.045]]);
+        line(g, col(230, 50, 40), 5, w * 0.05, y, w * 0.6, y);
     },
     thermo_band: (g, w, h, s) => {
         const y1 = h * (0.04 + 0.92 * s.value);
-        fillRect(g, col(110, 200, 120, 170), w * 0.05, y1, w * 0.9, Math.max(4, h * 0.92 * (s.value2 - s.value)), 3);
+        fillRect(g, col(60, 210, 100, 215), w * 0.05, y1, w * 0.9, Math.max(4, h * 0.92 * (s.value2 - s.value)), 3);
+        g.strokeColor = col(255, 255, 255, 255); g.lineWidth = 3; g.rect(w * 0.05, y1, w * 0.9, Math.max(4, h * 0.92 * (s.value2 - s.value))); g.stroke();
     },
     tea_cup: (g, w, h, s) => {
         const body = s.tint === 'good' ? col(150, 220, 150) : s.tint === 'ok' ? col(240, 210, 120) : s.tint === 'bad' ? col(220, 110, 90) : col(235, 235, 230);
@@ -370,6 +371,18 @@ const DRAW_BASE: Partial<Record<VectorShapeId, (g: G, w: number, h: number, s: S
         line(g, col(90, 60, 50), 8, w * 0.58, h * 0.4, w * 0.6, h * 0.02);
         fillCircle(g, col(240, 200, 150), w / 2, h * 0.85, w * 0.14);
     },
+    // 動作提示：同款偶人的金色剪影，手臂角度就是目標姿勢
+    puppet_cue: (g, w, hFull, s) => {
+        const h = hFull * 0.78; // 上緣留白給「照這個擺」字樣
+        const hl = (v: number) => h * (0.9 - 0.6 * Math.max(0, Math.min(1, v)));
+        const c = col(255, 214, 90, 235);
+        line(g, c, 8, w * 0.3, h * 0.7, w * 0.05, hl(s.value));
+        line(g, c, 8, w * 0.7, h * 0.7, w * 0.95, hl(s.value2));
+        fillRect(g, c, w * 0.3, h * 0.4, w * 0.4, h * 0.42, 6);
+        line(g, c, 8, w * 0.42, h * 0.4, w * 0.4, h * 0.02);
+        line(g, c, 8, w * 0.58, h * 0.4, w * 0.6, h * 0.02);
+        fillCircle(g, c, w / 2, h * 0.85, w * 0.14);
+    },
     string_line: (g, w, h, s) => {
         const c = s.tint === 'bad' ? col(230, 70, 60) : col(230, 230, 230);
         const hl = (v: number) => h * (0.9 - 0.6 * Math.max(0, Math.min(1, v)));
@@ -417,7 +430,7 @@ const DRAW_BASE: Partial<Record<VectorShapeId, (g: G, w: number, h: number, s: S
     },
     ink_line: (g, w, h, s) => {
         const amp = h * 0.4 * Math.max(0.1, clamp01(s.value));
-        g.strokeColor = col(40, 30, 30); g.lineWidth = 3;
+        g.strokeColor = col(30, 20, 20); g.lineWidth = 6;
         for (let i = 0; i <= 24; i++) {
             const x = w * i / 24;
             const y = h / 2 + amp * Math.sin(i / 24 * Math.PI * 4);
@@ -443,8 +456,8 @@ const DRAW_BASE: Partial<Record<VectorShapeId, (g: G, w: number, h: number, s: S
         for (let i = 0; i < n; i++) {
             const a0 = i / n * Math.PI * 2;
             const a1 = (i + 1) / n * Math.PI * 2;
-            g.strokeColor = i / n < p ? col(255, 210, 80) : col(250, 240, 220, 110);
-            g.lineWidth = 4;
+            g.strokeColor = i / n < p ? col(255, 210, 80) : col(255, 250, 225, 235);
+            g.lineWidth = 8;
             g.moveTo(w / 2 + Math.cos(a0) * w * 0.46, h / 2 + Math.sin(a0) * h * 0.44);
             g.lineTo(w / 2 + Math.cos(a1) * w * 0.46, h / 2 + Math.sin(a1) * h * 0.44);
             g.stroke();
@@ -566,6 +579,15 @@ const DRAW_BASE: Partial<Record<VectorShapeId, (g: G, w: number, h: number, s: S
         fillEllipse(g, col(190, 190, 200), w * 0.5, h * 0.32, w * 0.32, h * 0.22);
         fillRect(g, col(120, 90, 60), w * 0.46, h * 0.5, w * 0.08, h * 0.48, 3);
         fillCircle(g, col(255, 255, 255), w * 0.5, h * 0.3, w * 0.12);
+    },
+    noodle_pull: (g, w, h, s) => {
+        const len = 0.08 + 0.84 * Math.max(0.12, clamp01(s.value));
+        for (let i = 0; i < 4; i++) {
+            const y = h * (0.2 + i * 0.2);
+            line(g, s.tint === 'good' ? col(250, 235, 150) : col(245, 215, 120), 5, w * 0.08, y, w * len, y + (i % 2 ? h * 0.06 : -h * 0.06));
+        }
+        const gx = w * (0.08 + 0.84 * 0.8);
+        line(g, col(80, 220, 120), 4, gx, h * 0.04, gx, h * 0.96);
     },
     noodle: (g, w, h) => {
         for (let i = 0; i < 4; i++) {
@@ -792,7 +814,10 @@ const DRAW_BASE: Partial<Record<VectorShapeId, (g: G, w: number, h: number, s: S
         fillEllipse(g, c, w / 2, h / 2, w * 0.46, h * 0.42);
         fillEllipse(g, col(40, 40, 50, 60), w * 0.55, h * 0.45, w * 0.3, h * 0.3);
     },
-    ink_gauge: (g, w, h, s) => { vGauge(g, w, h, s.value, col(40, 40, 50)); },
+    ink_gauge: (g, w, h, s) => {
+        fillRect(g, col(236, 228, 208), 0, 0, w, h, w * 0.3);
+        fillRect(g, col(30, 30, 42), w * 0.15, w * 0.15, w * 0.7, Math.max(0, (h - w * 0.3) * Math.min(1, Math.max(0, s.value))), w * 0.2);
+    },
     lantern: (g, w, h, s) => {
         if (s.tint === 'hot') {
             fillCircle(g, col(255, 200, 80, 160), w / 2, h / 2, Math.min(w, h) * 0.5);
@@ -885,9 +910,32 @@ function clamp01(v: number): number { return v < 0 ? 0 : v > 1 ? 1 : v; }
 const DRAW: Partial<Record<VectorShapeId, (g: G, w: number, h: number, s: ShapeStyle) => void>> = { ...DRAW_BASE, ...DRAW_GROUP5 };
 
 /** 把圖形畫進 Graphics（會先 clear）；沒有對應圖形時畫一個中性方框，不會崩 */
+/** 以「y 向下」寫成的圖形（畫出來會上下顛倒）：畫的時候把 y 翻過來 */
+const FLIP_Y = new Set<VectorShapeId>(['horse', 'wrestler', 'scarecrow', 'crowd', 'lantern', 'mountain', 'tree_mark', 'grass_tuft', 'medicine_pot', 'jar']);
+
+function flipY(g: Graphics, h: number): Graphics {
+    return new Proxy(g, {
+        get(t, k) {
+            const o = t as unknown as Record<string | symbol, unknown>;
+            switch (k) {
+                case 'moveTo': return (x: number, y: number) => t.moveTo(x, h - y);
+                case 'lineTo': return (x: number, y: number) => t.lineTo(x, h - y);
+                case 'circle': return (x: number, y: number, r: number) => t.circle(x, h - y, r);
+                case 'ellipse': return (x: number, y: number, rx: number, ry: number) => t.ellipse(x, h - y, rx, ry);
+                case 'rect': return (x: number, y: number, w: number, hh: number) => t.rect(x, h - y - hh, w, hh);
+                case 'roundRect': return (x: number, y: number, w: number, hh: number, r: number) => t.roundRect(x, h - y - hh, w, hh, r);
+                case 'arc': return (x: number, y: number, r: number, a0: number, a1: number, ccw: boolean) => t.arc(x, h - y, r, -a0, -a1, !ccw);
+                case 'bezierCurveTo': return (a: number, b: number, c: number, d: number, e: number, f: number) => t.bezierCurveTo(a, h - b, c, h - d, e, h - f);
+                default: { const v = o[k]; return typeof v === 'function' ? (v as (...a: unknown[]) => unknown).bind(t) : v; }
+            }
+        },
+        set(t, k, v) { (t as unknown as Record<string | symbol, unknown>)[k] = v; return true; },
+    });
+}
+
 export function drawShape(g: Graphics, shape: VectorShapeId, w: number, h: number, style: ShapeStyle): void {
     g.clear();
     const fn = DRAW[shape];
-    if (fn) fn(g, w, h, style);
+    if (fn) fn(FLIP_Y.has(shape) ? flipY(g, h) : g, w, h, style);
     else { g.fillColor = col(90, 90, 100); g.rect(0, 0, w, h); g.fill(); }
 }

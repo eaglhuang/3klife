@@ -1,0 +1,10 @@
+{
+  "ui.academy.midtermTarget.title": "Midterm Goals",
+  "ui.academy.midtermTarget.stat.desc": "Five stats total {0}, each at least {1}",
+  "ui.academy.midtermTarget.skill.desc": "Learn at least {0} tactics",
+  "ui.academy.midtermTarget.result.stat.met": "Stats met: Mood {0}, Study {1}",
+  "ui.academy.midtermTarget.result.stat.miss": "Stats missed: Mood {0}, Study {1}",
+  "ui.academy.midtermTarget.result.skill.met": "Tactics met: Mood {0}, Study {1}",
+  "ui.academy.midtermTarget.result.skill.miss": "Tactics missed: Mood {0}, Study {1}",
+  "ui.academy.midtermTarget.result.all.met": "Both met, bonus: Mood {0}, Study {1}"
+}

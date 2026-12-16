@@ -37,6 +37,14 @@ function loadExisting(root) {
     return keys;
 }
 
+/** Shard-owned zh-TW text per key (i18n-src). A request whose key is already a shard key with identical zhTW is "fulfilled" by the translation manager. */
+function loadShardZh(root) {
+    const m = new Map();
+    const src = path.join(root, 'i18n-src');
+    if (fs.existsSync(src)) for (const f of fs.readdirSync(src)) if (f.endsWith('.zh-TW.json')) for (const [k, v] of Object.entries(readJson(path.join(src, f)))) m.set(k, v);
+    return m;
+}
+
 function listRequestFiles(dir) {
     if (!fs.existsSync(dir)) return [];
     return fs.readdirSync(dir).filter((f) => f.endsWith('.json') && !f.startsWith('_') && f !== 'i18n-request.schema.json').sort();
@@ -49,6 +57,7 @@ function checkRequests(opts = {}) {
     const errors = [];
     const warnings = [];
     const existing = loadExisting(root);
+    const shardZh = loadShardZh(root);
     const zhIndex = new Map(); // zh text -> key (first wins)
     for (const [k, v] of existing) if (v.zh && !zhIndex.has(v.zh)) zhIndex.set(v.zh, k);
     const seenInRequests = new Map(); // key -> file
@@ -69,6 +78,8 @@ function checkRequests(opts = {}) {
             if (typeof r.key !== 'string') return;
             count++;
             if (!KEY_RE.test(r.key)) errors.push(`${at}: key "${r.key}" must look like screen.part.name (letters/digits/_ segments joined by dots)`);
+            const fulfilled = shardZh.has(r.key) && shardZh.get(r.key) === r.zhTW; // already merged into a shard by the translation manager
+            if (fulfilled) { if (!seenInRequests.has(r.key)) seenInRequests.set(r.key, f); else errors.push(`${at}: key "${r.key}" is also requested in ${seenInRequests.get(r.key)}`); return; }
             if (existing.has(r.key)) errors.push(`${at}: key "${r.key}" already exists (${existing.get(r.key).where}); reuse it instead of requesting`);
             if (seenInRequests.has(r.key)) errors.push(`${at}: key "${r.key}" is also requested in ${seenInRequests.get(r.key)}`);
             else seenInRequests.set(r.key, f);

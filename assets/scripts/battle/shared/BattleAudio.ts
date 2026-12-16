@@ -3,6 +3,7 @@ import { UCUFLogger, LogCategory } from "../../core/utils/UCUFLogger";
 import { TroopType } from '../../core/config/Constants';
 import { services } from '../../core/managers/ServiceLoader';
 import { sfxCueVolume } from '../../core/config/SfxVolumeTable';
+import { BATTLE_HIT_FEEL } from './BattleHitFeel';
 import { attackSfxFor } from './AttackSfxMapping';
 import { SfxThrottle, parseSfxThrottleConfig } from './SfxThrottle';
 import { cancelBattleSfxTimers, scheduleBattleSfx } from './BattleSfxTimers';
@@ -241,7 +242,9 @@ export const BATTLE_AUDIO_CUE_CATEGORY: Partial<Record<BattleAudioCue, SfxCatego
 
 /** 沒傳音量時先查 data/sfx-volume.json 的 cue 表（PROG-2-11106），沒列才用 1.0。 */
 export function playBattleAudio(cue: BattleAudioCue, volumeArg?: number): void {
-  const volume = volumeArg ?? sfxCueVolume(cue) ?? 1.0;
+  // 總 PM 12/15 手感：UI 提示音整體降 20%（倍率在 data/battle-hit-feel.json）
+  const baseVolume = volumeArg ?? sfxCueVolume(cue) ?? 1.0;
+  const volume = cue === BATTLE_AUDIO_CUE.uiClick ? baseVolume * BATTLE_HIT_FEEL.volume.uiCue : baseVolume;
   const clipName = BATTLE_AUDIO_CLIP_MAP[cue];
   if (!clipName) {
     UCUFLogger.warn(LogCategory.LIFECYCLE, `[BattleAudio] 音效 cue 缺少 clip 對應 cue=${cue}`);

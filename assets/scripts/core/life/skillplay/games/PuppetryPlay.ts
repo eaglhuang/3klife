@@ -27,14 +27,14 @@ export const PUPPET_POSES: readonly { key: string; l: number; r: number }[] = [
 const art: ArtPart[] = [
     { id: 'bg', slot: 'background', shape: 'range_field', sprite: 'life/skill-art/popups/puppetry', source: 'existing', fx: 0, fy: 0, fw: 1, fh: 1 },
     { id: 'puppet', slot: 'target', shape: 'puppet', source: 'vector', fx: 0.36, fy: 0.22, fw: 0.28, fh: 0.56, missingArt: '偶人（布偶，四肢可動）' },
-    { id: 'cue', slot: 'target', shape: 'action_cue', source: 'vector', fx: 0.72, fy: 0.5, fw: 0.22, fh: 0.3, missingArt: '動作提示（小圖示：弓身、揮手、跳起、轉身）' },
+    { id: 'cue', slot: 'target', shape: 'puppet_cue', source: 'vector', fx: 0.7, fy: 0.22, fw: 0.28, fh: 0.56, labelKey: 'life.play.puppetry.cue', missingArt: '動作提示（小圖示：弓身、揮手、跳起、轉身）' },
     { id: 'strings', slot: 'tool', shape: 'string_line', source: 'vector', fx: 0.04, fy: 0.22, fw: 0.92, fh: 0.7, missingArt: '提線（從手掌連到偶人的細線）' },
     { id: 'clap', slot: 'feedback', shape: 'clap_burst', source: 'vector', fx: 0.3, fy: 0.5, fw: 0.4, fh: 0.4, missingArt: '掌聲（拍手小星，三幀）' },
 ];
 const controls: PlayControl[] = [
-    { id: 'left', labelKey: 'life.play.puppetry.left', kind: 'hold', shape: 'string_line', fx: 0.04, fy: 0.02, fw: 0.28, fh: 0.16, tint: 'ok' },
-    { id: 'right', labelKey: 'life.play.puppetry.right', kind: 'hold', shape: 'string_line', fx: 0.36, fy: 0.02, fw: 0.28, fh: 0.16, tint: 'ok' },
-    { id: 'untangle', labelKey: 'life.play.puppetry.untangle', kind: 'tap', shape: 'string_line', fx: 0.68, fy: 0.02, fw: 0.28, fh: 0.16, tint: 'bad' },
+    { id: 'left', labelKey: 'life.play.puppetry.left', kind: 'hold', shape: 'button', fx: 0.04, fy: 0.02, fw: 0.28, fh: 0.16, tint: 'good' },
+    { id: 'right', labelKey: 'life.play.puppetry.right', kind: 'hold', shape: 'button', fx: 0.36, fy: 0.02, fw: 0.28, fh: 0.16, tint: 'good' },
+    { id: 'untangle', labelKey: 'life.play.puppetry.untangle', kind: 'tap', shape: 'button', fx: 0.68, fy: 0.02, fw: 0.28, fh: 0.16, tint: 'bad' },
 ];
 
 export const PUPPET_DEF: SkillPlayDef = {

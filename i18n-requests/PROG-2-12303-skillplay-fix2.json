@@ -1,0 +1,12 @@
+{
+  "task": "PROG-2-12303",
+  "requests": [
+    {
+      "key": "life.play.poetry.hint2",
+      "zhTW": "把字塊排成通順的四字句，句尾字要跟右上韻腳牌同色（同一韻部）。順序全對才算佳句。",
+      "screen": "life",
+      "maxWidth": 60,
+      "note": "拼詩說明：每題有固定正解，順序全對才算佳句；韻腳牌在右上（舊 hint 寫右下，舊 key 不動）。"
+    }
+  ]
+}

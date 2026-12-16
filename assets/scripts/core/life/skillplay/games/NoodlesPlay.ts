@@ -19,7 +19,7 @@ const DURATION = 30;
 
 const art: ArtPart[] = [
     { id: 'bg', slot: 'background', shape: 'kitchen_wall', sprite: 'life/skill-art/popups/noodles', source: 'existing', fx: 0, fy: 0, fw: 1, fh: 1 },
-    { id: 'noodle', slot: 'target', shape: 'noodle', source: 'vector', fx: 0.06, fy: 0.32, fw: 0.56, fh: 0.4, missingArt: '麵條' },
+    { id: 'noodle', slot: 'target', shape: 'noodle_pull', source: 'vector', fx: 0.06, fy: 0.32, fw: 0.56, fh: 0.4, missingArt: '麵條' },
     { id: 'beat', slot: 'target', shape: 'beat_bar', source: 'vector', fx: 0.06, fy: 0.12, fw: 0.56, fh: 0.12, missingArt: '拍點條' },
     { id: 'hands', slot: 'tool', shape: 'hand', source: 'vector', fx: 0.66, fy: 0.5, fw: 0.3, fh: 0.3, missingArt: '雙手' },
     { id: 'flour', slot: 'feedback', shape: 'flour', source: 'vector', fx: 0.66, fy: 0.12, fw: 0.3, fh: 0.3, missingArt: '麵粉飛揚' },

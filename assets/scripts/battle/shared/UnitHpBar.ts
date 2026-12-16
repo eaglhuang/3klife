@@ -9,6 +9,12 @@
 
 export type UnitHpBarTone = 'player' | 'enemy';
 
+/** 血條填色（主戰場UI規格補充_v2 §HP Bar）：我方藍 #3A8FD9、敵方紅 #D94A3A。 */
+export const UNIT_HP_BAR_RGB: Readonly<Record<UnitHpBarTone, readonly [number, number, number]>> = {
+    player: [0x3A, 0x8F, 0xD9],
+    enemy: [0xD9, 0x4A, 0x3A],
+};
+
 export interface UnitHpBarState {
     visible: boolean;
     /** 0～1 的剩餘血量比例 */
