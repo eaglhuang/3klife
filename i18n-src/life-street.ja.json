@@ -50,5 +50,7 @@
   "life.street.act.mkt_clinic.label": "体調を聞く",
   "life.street.act.mkt_clinic.r1": "顔色は悪くないが、夜更かしはほどほどにな。",
   "life.street.act.mkt_clinic.r2": "小さな病も放っておくな。薬を取りにおいで。",
-  "life.street_shop.pick_skill": "ここではこんなことができます。一つ選んでください。"
+  "life.street_shop.pick_skill": "ここではこんなことができます。一つ選んでください。",
+  "life.practice.soloHint": "ここに武将はいないので、あなた自身が練習します。",
+  "life.practice.standIn": "{0}が代わりに練習し、経験は{0}のものになります。"
 }
