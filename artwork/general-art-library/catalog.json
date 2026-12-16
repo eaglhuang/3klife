@@ -4570,13 +4570,13 @@
             "version": "0002",
             "file": "battle/zhang_liao__張遼__battle_0002.png",
             "status": "review-pending",
-            "sha256": "6cfa235705b4fb9396ac5a96717160980bf47a68dbca3faffda56a6ded704cdd",
+            "sha256": "5eaaaa264f608adeb4f54a800aa8ffb8c60f39214d1a90c72b253b712adfdc37",
             "canvas": "1024x1536 RGBA",
             "weaponClass": "long-handled dao with crescent blade",
             "gaze": "direct-to-camera",
             "sourceStanding": "standing/zhang_liao__張遼__standing_0002.png",
             "poseLabel": "轉身斜斬，前踏壓陣",
-            "note": "保留核准立繪的臉部、紅藍高馬尾與藍銀札甲；加強動態前踏與武器重量感，長柄由刃頭至柄尾保持單一直線。"
+            "note": "沿用紅藍高馬尾、藍銀札甲與長柄斬勢；降低藍色飽和度、加強銀鋼與布料的體積層次，長柄縮細並經細軸線檢查保持筆直。"
           }
         ]
       },
