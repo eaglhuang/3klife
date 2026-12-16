@@ -192,5 +192,9 @@
   "mission.line.romance.weak.Playful.1": "上次我把情書送錯人了。這次找{0}，{1}！",
   "ui.mission.ux.back_in": "{0}天回",
   "ui.mission.ux.recon_done": "能問的都問過了",
-  "ui.mission.ux.no_gain": "看不出來"
+  "ui.mission.ux.no_gain": "看不出來",
+  "ui.mission.ux.board_title": "任務榜",
+  "ui.mission.ux.tab_extreme": "極限",
+  "ui.mission.ux.board_empty": "這裡的任務都派完了，下一季再來看看。",
+  "ui.mission.ux.running_title": "正在進行"
 }

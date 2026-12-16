@@ -527,6 +527,7 @@
     "season_show.parade.worldGroup",
     "prisonerDisposal.troops",
     "prisonerDisposal.str",
-    "prisonerDisposal.lea"
+    "prisonerDisposal.lea",
+    "ui.mission.ux.tab_extreme"
   ]
 }

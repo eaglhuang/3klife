@@ -192,5 +192,9 @@
   "mission.line.romance.weak.Playful.1": "前回はラブレターを別の人に渡してしまった。今回は{0}で！{1}！",
   "ui.mission.ux.back_in": "{0}に帰還",
   "ui.mission.ux.recon_done": "聞けることは全部聞いた",
-  "ui.mission.ux.no_gain": "分からない"
+  "ui.mission.ux.no_gain": "分からない",
+  "ui.mission.ux.board_title": "任務ボード",
+  "ui.mission.ux.tab_extreme": "極限",
+  "ui.mission.ux.board_empty": "ここの任務はすべて派遣済み。次の季にまた見に来よう。",
+  "ui.mission.ux.running_title": "進行中"
 }
