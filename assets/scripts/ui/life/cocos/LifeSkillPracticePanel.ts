@@ -136,6 +136,8 @@ export interface PracticeOpenOptions {
     readonly game?: PracticeGameId;
     /** 生活技能 id（存檔與台詞用）；game 為 timing（通用練習）時必填，其餘未填則以 game 為技能 id */
     readonly skillId?: string;
+    /** 每局結算時回報成敗（街頭奇遇用；純玩玩的局也會回報） */
+    readonly onSettled?: (success: boolean) => void;
 }
 
 const { ccclass } = _decorator;
@@ -144,6 +146,7 @@ const { ccclass } = _decorator;
 export class LifeSkillPracticePanel extends Component {
     private t: Translate = (k) => k;
     private onClose: () => void = () => undefined;
+    private onSettled: PracticeOpenOptions['onSettled'];
     /** 練習的武將（場景裡點到的那位，PROG-2-10555）；結算與次數都記在他身上 */
     private generalId = '';
     /** 本次練習的生活技能 id（存檔與台詞檔的鍵） */
@@ -244,6 +247,7 @@ export class LifeSkillPracticePanel extends Component {
         this.t = withPlayFallback(t);
         this.onClose = onClose;
         this.generalId = opts.generalId;
+        this.onSettled = opts.onSettled;
         this.build();
         this.showPage('pick');
         if (opts.game) this.start(opts.game, opts.skillId);
@@ -730,6 +734,7 @@ export class LifeSkillPracticePanel extends Component {
     /** 寫回存檔並顯示結算（舊機制與專屬玩法共用） */
     private settleWith(result: PracticeResult): void {
         this.settled = true;
+        this.onSettled?.(result.outcome === 'success');
         const session = services().session;
         const skillId = this.skillKey;
         if (this.casual) {
