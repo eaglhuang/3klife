@@ -2122,5 +2122,10 @@
         ]
       }
     ]
+  },
+  "validation": {
+    "exceptions": {
+      "no-empty-container": "RaiseFace 與六個 Face* 是執行期由 DomesticScreenBinder 放入武將大頭彩圈的容器，不需預設子節點"
+    }
   }
 }
