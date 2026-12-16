@@ -6,7 +6,7 @@
  *  3. 底欄「任務」件數紅點
  * 節點全部重用（有就更新、沒有才建），不每次重建，省手機記憶體。
  */
-import { Color, Mask, Node, Sprite, SpriteFrame, UITransform, Widget } from 'cc';
+import { Color, Layout, Mask, Node, Sprite, SpriteFrame, UITransform, Widget } from 'cc';
 import { hexToColor, makeBox, makeLabel, newUiNode } from '../life/cocos/LifeUiKit';
 import { findUcufNode } from './UcufNodeLookup';
 
@@ -95,25 +95,25 @@ export function mountPortraitHudIcons(screenRoot: Node, deps: PortraitHudIconDep
     const existing = screenRoot.getChildByName(ICON_COLUMN);
     if (existing) { existing.destroy(); }
     const col = newUiNode(ICON_COLUMN, screenRoot);
-    put(col, 0, 0, 110, 232);
+    put(col, 0, 0, 140, 292);
     const w = col.addComponent(Widget);
     w.isAlignLeft = true; w.left = 20;
     w.isAlignTop = true; w.top = 430;
     w.alignMode = Widget.AlignMode.ALWAYS;
     const mk = (idx: number, glyph: string, label: string, onTap: () => void, withDot: boolean): void => {
         const btn = makeBox(col, `Icon${idx}`, GOLD_DIM);
-        put(btn, 0, 61 - idx * 122, 110, 110);
+        put(btn, 0, 76 - idx * 152, 140, 140);
         const face = makeBox(btn, 'Face', BODY);
-        put(face, 0, 0, 104, 104);
-        const g = makeLabel(face, 'Glyph', 40, GOLD);
+        put(face, 0, 0, 134, 134);
+        const g = makeLabel(face, 'Glyph', 52, GOLD);
         g.string = glyph;
-        put(g.node, 0, 16, 100, 50);
-        const l = makeLabel(face, 'Caption', 24, GOLD);
+        put(g.node, 0, 22, 130, 62);
+        const l = makeLabel(face, 'Caption', 34, GOLD);
         l.string = label;
-        put(l.node, 0, -28, 100, 30);
+        put(l.node, 0, -34, 132, 42);
         if (withDot) {
             const dot = makeBox(btn, 'Dot', DOT);
-            put(dot, 40, 40, 22, 22);
+            put(dot, 56, 56, 24, 24);
             dot.name = 'Dot';
             dot.active = !!deps.wishDot?.();
         }
@@ -122,6 +122,17 @@ export function mountPortraitHudIcons(screenRoot: Node, deps: PortraitHudIconDep
     mk(0, '祭', zhOr(deps.t, 'ui.portrait.hud.wish', '許願'), deps.onWish, true);
     mk(1, '圖', zhOr(deps.t, 'ui.portrait.hud.map', '勢力圖'), deps.onMap, false);
     return col;
+}
+
+/** 「第 N 年 N 季」放進頂列第一列右側空位中央（原本的直排版面會掉到資源列上） */
+export function placePortraitHallTime(screenRoot: Node): void {
+    const box = findUcufNode(screenRoot, 'lobby-hall-screen.hall-title');
+    const time = findUcufNode(screenRoot, 'lobby-hall-screen.hall-time');
+    if (!box || !time) return;
+    const layout = box.getComponent(Layout);
+    if (layout) layout.enabled = false;
+    time.getComponent(UITransform)?.setAnchorPoint(0.5, 0.5);
+    time.setPosition(0, 0, 0);
 }
 
 /** 底欄「任務」鈕右上角的件數紅點；0 件隱藏 */

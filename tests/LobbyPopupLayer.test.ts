@@ -2,7 +2,7 @@
  * LobbyPopupLayer.test.ts — 大廳彈窗層序：彈窗永遠在殿內之上（PROG-2-11137）
  */
 import { assert, TestSuite } from './TestRunner';
-import { planPopupsAboveHall, type LobbyLayerChild } from '../assets/scripts/ui/scenes/LobbyPopupLayer';
+import { isPopupCovered, planPopupsAboveHall, type LobbyLayerChild } from '../assets/scripts/ui/scenes/LobbyPopupLayer';
 
 const on = (name: string): LobbyLayerChild => ({ name, active: true });
 const off = (name: string): LobbyLayerChild => ({ name, active: false });
@@ -57,6 +57,21 @@ export function createLobbyPopupLayerSuite(): TestSuite {
     suite.test('抬起後再算一次：已在最上層，不再重複抬', () => {
         const after = [on('Background'), on('LeadSelectHost'), on('DailyReportHost'), on('SeasonChronicleHost'), on('ToastContainer')];
         same(planPopupsAboveHall(after), []);
+    });
+
+    suite.test('俘虜窗在名單內：殿內掛在它之後會蓋住它 → 整批抬起（第 9 版：窗被大廳蓋住）', () => {
+        const children = [on('Background'), on('PrisonerPopupHost'), on('LobbyHallHost')];
+        same(planPopupsAboveHall(children), ['PrisonerPopupHost']);
+        same(planPopupsAboveHall([on('Background'), on('DaughterRouteHost'), on('MarriageProposalHost'), on('PrisonerPopupHost'), on('CityHubHost')]), ['DaughterRouteHost', 'MarriageProposalHost', 'PrisonerPopupHost']);
+    });
+
+    suite.test('isPopupCovered：被殿內壓住或沒開 → true（按鈕不能處理點擊）；在最上層或只有提示條在上 → false', () => {
+        assert.isTrue(isPopupCovered([on('PrisonerPopupHost'), on('LobbyHallHost')], 'PrisonerPopupHost'));
+        assert.isTrue(isPopupCovered([off('PrisonerPopupHost'), on('LobbyHallHost')], 'PrisonerPopupHost'), '沒開不能處理');
+        assert.isTrue(isPopupCovered([on('LobbyHallHost')], 'PrisonerPopupHost'), '不存在不能處理');
+        assert.isFalse(isPopupCovered([on('LobbyHallHost'), on('PrisonerPopupHost')], 'PrisonerPopupHost'));
+        assert.isFalse(isPopupCovered([on('LobbyHallHost'), on('PrisonerPopupHost'), on('ToastContainer')], 'PrisonerPopupHost'));
+        assert.isTrue(isPopupCovered([on('PrisonerPopupHost'), off('LobbyHallHost'), on('DailyReportHost')], 'PrisonerPopupHost'), '別的彈窗在上面也算蓋住');
     });
 
     return suite;

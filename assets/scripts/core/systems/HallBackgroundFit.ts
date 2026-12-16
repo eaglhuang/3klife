@@ -6,3 +6,9 @@ const HALL_BG_HEIGHT = 1480;
 export function hallBgCoverScale(screenWidth: number, screenHeight: number): number {
     return Math.max(1, screenWidth / HALL_BG_WIDTH, screenHeight / HALL_BG_HEIGHT);
 }
+
+/** 直屏：圖高＝畫面高×zoom（不小於畫面高），寬照原圖比例，頂端對齊；y 是相對畫面中心的位移 */
+export function hallBgPortraitRect(screenWidth: number, screenHeight: number, zoom: number, aspect = HALL_BG_WIDTH / HALL_BG_HEIGHT): { width: number; height: number; y: number } {
+    const height = Math.max(screenHeight * Math.max(1, zoom), screenWidth / aspect);
+    return { width: height * aspect, height, y: (screenHeight - height) / 2 };
+}
