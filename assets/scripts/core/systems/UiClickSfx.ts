@@ -2,10 +2,13 @@
 // 戰場場景不掛（戰場按鈕自有音效，避免重複）；音量與靜音由 AudioSystem.playSfx 統一處理。
 import { Button, Director, Node, director } from 'cc';
 import type { AudioSystem } from './AudioSystem';
+import { createIntervalGate, UI_CLICK_MIN_INTERVAL_MS } from './UiSfxTable';
 
 const BATTLE_SCENE_NAME = 'BattleScene';
 
 let installed = false;
+// 連點節流：80ms 內重複點擊只響一次，避免爆音。
+const clickGate = createIntervalGate(UI_CLICK_MIN_INTERVAL_MS);
 
 function isBattleScene(name: string | undefined): boolean {
     return name === BATTLE_SCENE_NAME;
@@ -29,7 +32,7 @@ function attachToScene(audio: AudioSystem): void {
     // 觸點實際落在的節點（冒泡到場景根時 target 仍是最深的那個節點）
     scene.on(Node.EventType.TOUCH_END, (event: { target?: unknown }) => {
         const target = (event.target as Node | null | undefined) ?? null;
-        if (findInteractableButton(target)) audio.playUiSfx('ui.click');
+        if (findInteractableButton(target) && clickGate(Date.now())) audio.playUiSfx('ui.click');
     }, null);
 }
 

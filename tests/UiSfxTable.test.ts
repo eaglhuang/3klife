@@ -2,7 +2,7 @@
  * UiSfxTable.test.ts — 非戰場音效表：key 留空靜默、未知 key 不丟例外、稀有度對應（非戰場音效掛點）
  */
 import { assert, TestSuite } from './TestRunner';
-import { bestGachaRevealSfxKey, gachaRevealSfxKey, parseUiSfxTable, resolveUiSfx, UI_SFX_TABLE } from '../assets/scripts/core/systems/UiSfxTable';
+import { createIntervalGate, UI_CLICK_MIN_INTERVAL_MS, bestGachaRevealSfxKey, gachaRevealSfxKey, parseUiSfxTable, resolveUiSfx, UI_SFX_TABLE } from '../assets/scripts/core/systems/UiSfxTable';
 
 export function createUiSfxTableSuite(): TestSuite {
     const suite = new TestSuite('UiSfxTable (非戰場音效表 key 留空靜默)');
@@ -51,6 +51,15 @@ export function createUiSfxTableSuite(): TestSuite {
         assert.equals('gacha.reveal.sr', bestGachaRevealSfxKey(['R', 'SR', 'R']));
         assert.equals('gacha.reveal.ssr', bestGachaRevealSfxKey(['R', 'SSR', 'SR']));
         assert.equals('gacha.reveal.r', bestGachaRevealSfxKey([]));
+    });
+
+    suite.test('連點節流：80ms 內第二次不通過，之後放行', () => {
+        const gate = createIntervalGate(UI_CLICK_MIN_INTERVAL_MS);
+        assert.equals(true, gate(1000));
+        assert.equals(false, gate(1040));
+        assert.equals(false, gate(1079));
+        assert.equals(true, gate(1080));
+        assert.equals(false, gate(1100));
     });
 
     return suite;

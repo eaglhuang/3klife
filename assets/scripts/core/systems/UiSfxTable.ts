@@ -53,3 +53,19 @@ export function bestGachaRevealSfxKey(tiers: readonly (string | null | undefined
     }
     return gachaRevealSfxKey(best);
 }
+
+/**
+ * 節流閘：兩次通過之間至少相隔 minIntervalMs 毫秒，連點不重複觸發。
+ * 純函式（不依賴 cc），供 UiClickSfx 與測試共用。
+ */
+export function createIntervalGate(minIntervalMs: number): (nowMs: number) => boolean {
+    let last = Number.NEGATIVE_INFINITY;
+    return (nowMs: number): boolean => {
+        if (nowMs - last < minIntervalMs) return false;
+        last = nowMs;
+        return true;
+    };
+}
+
+/** 全域點擊音的最短間隔（ms）。 */
+export const UI_CLICK_MIN_INTERVAL_MS = 80;
