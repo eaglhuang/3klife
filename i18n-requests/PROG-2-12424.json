@@ -219,6 +219,265 @@
       "note": "外交與征伐新畫面；白話；大括號是數字或名稱"
     },
     {
+      "key": "ui.rival.ux.block.squad",
+      "zhTW": "沒有人能出戰",
+      "screen": "rival",
+      "maxWidth": 10,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.block.limit",
+      "zhTW": "這一季打完了",
+      "screen": "rival",
+      "maxWidth": 10,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.campaign_sub",
+      "zhTW": "先選要打誰",
+      "screen": "rival",
+      "maxWidth": 9,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.sortie",
+      "zhTW": "出征",
+      "screen": "rival",
+      "maxWidth": 6,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.sortie_sub",
+      "zhTW": "打贏能拿 1 塊領地",
+      "screen": "rival",
+      "maxWidth": 14,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.sortie_sub_gold",
+      "zhTW": "打贏能拿黃金",
+      "screen": "rival",
+      "maxWidth": 10,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.sortie_main",
+      "zhTW": "出征打{0}",
+      "screen": "rival",
+      "maxWidth": 10,
+      "note": "外交與征伐新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.rival.ux.sortie_main_sub",
+      "zhTW": "先看帶誰去",
+      "screen": "rival",
+      "maxWidth": 9,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.sortie_left",
+      "zhTW": "這一季還能打 {0} 次",
+      "screen": "rival",
+      "maxWidth": 16,
+      "note": "外交與征伐新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.rival.ux.war",
+      "zhTW": "宣戰",
+      "screen": "rival",
+      "maxWidth": 6,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.war_sub",
+      "zhTW": "交情直接變 {0}",
+      "screen": "rival",
+      "maxWidth": 13,
+      "note": "外交與征伐新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.rival.ux.war_main",
+      "zhTW": "跟{0}宣戰",
+      "screen": "rival",
+      "maxWidth": 10,
+      "note": "外交與征伐新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.rival.ux.war_main_sub",
+      "zhTW": "不會馬上開打",
+      "screen": "rival",
+      "maxWidth": 10,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.war_done",
+      "zhTW": "已經跟{0}宣戰，交情變 {1}。",
+      "screen": "rival",
+      "maxWidth": 21,
+      "note": "外交與征伐新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.rival.ux.sortie_ask",
+      "zhTW": "帶這 {1} 位去打{0}？",
+      "screen": "rival",
+      "maxWidth": 18,
+      "note": "外交與征伐新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.rival.ux.sortie_win",
+      "zhTW": "打贏：拿 1 塊領地，還有黃金。",
+      "screen": "rival",
+      "maxWidth": 20,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.sortie_win_gold",
+      "zhTW": "打贏：拿黃金。",
+      "screen": "rival",
+      "maxWidth": 11,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.sortie_cost",
+      "zhTW": "不管輸贏，交情都會變 {0}，而且開始打仗。",
+      "screen": "rival",
+      "maxWidth": 26,
+      "note": "外交與征伐新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.rival.ux.sortie_cost_war",
+      "zhTW": "不管輸贏，交情都會變 {0}。",
+      "screen": "rival",
+      "maxWidth": 19,
+      "note": "外交與征伐新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.rival.ux.sortie_yes",
+      "zhTW": "出發",
+      "screen": "rival",
+      "maxWidth": 6,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.war_ask",
+      "zhTW": "真的要跟{0}宣戰？",
+      "screen": "rival",
+      "maxWidth": 14,
+      "note": "外交與征伐新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.rival.ux.war_cost",
+      "zhTW": "交情直接變 {0}，而且開始打仗。",
+      "screen": "rival",
+      "maxWidth": 21,
+      "note": "外交與征伐新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.rival.ux.war_yes",
+      "zhTW": "宣戰",
+      "screen": "rival",
+      "maxWidth": 6,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.lose_ally",
+      "zhTW": "你們也不再是盟友。",
+      "screen": "rival",
+      "maxWidth": 13,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.think",
+      "zhTW": "再想想",
+      "screen": "rival",
+      "maxWidth": 7,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.back_campaign",
+      "zhTW": "回征伐",
+      "screen": "rival",
+      "maxWidth": 7,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.won",
+      "zhTW": "打贏了！",
+      "screen": "rival",
+      "maxWidth": 8,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.won_sub",
+      "zhTW": "{0}退兵了",
+      "screen": "rival",
+      "maxWidth": 10,
+      "note": "外交與征伐新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.rival.ux.won_land",
+      "zhTW": "拿下 1 塊領地",
+      "screen": "rival",
+      "maxWidth": 12,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.won_gold",
+      "zhTW": "拿到黃金",
+      "screen": "rival",
+      "maxWidth": 8,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.lost",
+      "zhTW": "打輸了",
+      "screen": "rival",
+      "maxWidth": 7,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.lost_sub",
+      "zhTW": "{0}守住了",
+      "screen": "rival",
+      "maxWidth": 10,
+      "note": "外交與征伐新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.rival.ux.lost_head",
+      "zhTW": "這次什麼都沒拿到",
+      "screen": "rival",
+      "maxWidth": 12,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.their_troops",
+      "zhTW": "{0}的兵",
+      "screen": "rival",
+      "maxWidth": 9,
+      "note": "外交與征伐新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.rival.ux.their_land",
+      "zhTW": "{0}的領地",
+      "screen": "rival",
+      "maxWidth": 10,
+      "note": "外交與征伐新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.rival.ux.land_value",
+      "zhTW": "{0} 塊變 {1} 塊",
+      "screen": "rival",
+      "maxWidth": 16,
+      "note": "外交與征伐新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.rival.ux.their_relation",
+      "zhTW": "和{0}的交情",
+      "screen": "rival",
+      "maxWidth": 11,
+      "note": "外交與征伐新畫面；白話；大括號是數字或名稱"
+    },
+    {
       "key": "ui.rival.ux.allied_title",
       "zhTW": "結盟成功",
       "screen": "rival",

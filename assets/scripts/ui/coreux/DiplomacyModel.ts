@@ -30,7 +30,7 @@ export interface DiplomacyDeps {
     respondProposal: (nationId: string, accept: boolean) => Promise<{ readonly ok: boolean }>;
 }
 
-export type RivalBlockKind = 'war' | 'fallen' | 'hate' | 'gold' | 'max' | 'allied' | 'refuses' | 'relation' | 'full' | 'wait';
+export type RivalBlockKind = 'war' | 'fallen' | 'hate' | 'gold' | 'max' | 'allied' | 'refuses' | 'relation' | 'full' | 'wait' | 'squad' | 'limit';
 /** 不能做的原因；n 是句子裡的數字 */
 export interface RivalBlock { kind: RivalBlockKind; n?: number }
 
