@@ -6680,7 +6680,7 @@ export class GameSession implements AcademyRecordPort {
     private _missionPending: { save: unknown; legacy: { hallMissions: unknown; hallIntel: unknown; hallWaitSeasons: unknown } | null } | null = null;
     /** 換季結算期間累積的實際入帳量（已截斷）與每筆任務的入帳；結算結束清空 */
     private _missionSettleGains = { grain: 0, gold: 0, silver: 0, generalExp: 0 };
-    private _missionSettleByMission = new Map<string, { grain: number; gold: number; silver: number; generalExp: number; fame: number }>();
+    private _missionSettleByMission = new Map<string, { grain: number; gold: number; silver: number; generalExp: number; fame: number; officerExp: number }>();
     private _missionLedgerSeen = { fame: false, morale: false, sceneGambit: false };
     /** 換季結算期間每筆任務帶來的友誼變化（任務 id → 實際寫入的友誼合計），給季報行尾顯示；結算結束清空（PROG-2-9965） */
     private _missionSettleFriendship = new Map<string, number>();
@@ -6863,7 +6863,7 @@ export class GameSession implements AcademyRecordPort {
     /** 帳本入帳：資源截斷在這裡（糧草以軍備帳上限為準）；旗標、連鎖、情報、解鎖、受傷、被俘由服務自己處理 */
     private _applyMissionLedger(entries: readonly MissionLedgerEntry[], info: MissionSettlementInfo): void {
         const caps = this._missionData?.balance.resourceCaps ?? { grain: 10000, gold: 5000, silver: 5000, troops: 3000 };
-        const mine = { grain: 0, gold: 0, silver: 0, generalExp: 0, fame: 0 };
+        const mine = { grain: 0, gold: 0, silver: 0, generalExp: 0, fame: 0, officerExp: 0 };
         this._missionLedgerSeen = { fame: false, morale: false, sceneGambit: false };
         for (const e of entries) {
             switch (e.kind) {
@@ -6897,7 +6897,8 @@ export class GameSession implements AcademyRecordPort {
                 }
                 case 'fame':
                     this._missionLedgerSeen.fame = true;
-                    mine.fame += e.amount;
+                    // 武將名聲只增不減，扣的部分不會入帳，回報也就不寫
+                    if (e.generalId) mine.fame += Math.max(0, e.amount);
                     if (e.generalId) this._awardGeneralFame(e.generalId, e.amount);
                     break;
                 case 'morale':
@@ -6934,8 +6935,15 @@ export class GameSession implements AcademyRecordPort {
     private _onMissionSettled(info: MissionSettlementInfo): void {
         const success = info.tier === 'critical' || info.tier === 'success';
         const board = (info.wall ?? 'Domestic') as HallBoardKey;
+        const mine = this._missionSettleByMission.get(info.missionId);
+        const officerExp = this._officerState.officerExp;
         this.settleHallMission({ difficulty: info.difficulty, board, success });
-        if (!this._missionLedgerSeen.fame) this._awardGeneralFame(info.generalId, hallMissionFameGain({ difficulty: info.difficulty, success }));
+        if (mine) mine.officerExp = this._officerState.officerExp - officerExp;
+        if (!this._missionLedgerSeen.fame) {
+            const fame = hallMissionFameGain({ difficulty: info.difficulty, success });
+            this._awardGeneralFame(info.generalId, fame);
+            if (mine) mine.fame = Math.max(0, fame);
+        }
         // 開倉賑濟貧民任務完成：民心 +15（PROG-2-9138）；定義自己帶 morale 效果時不重複加
         if (success && info.legacyTemplateId === RELIEF_MISSION_TEMPLATE_ID && !this._missionLedgerSeen.morale) {
             this._cityEconomy = { ...this._cityEconomy, morale: clampMorale(this._cityEconomy.morale + MORALE_DELTA.reliefMissionDone) };
@@ -7018,6 +7026,13 @@ export class GameSession implements AcademyRecordPort {
                 gains: { grain: mine?.grain ?? 0, gold: mine?.gold ?? 0, silver: mine?.silver ?? 0, generalExp: mine?.generalExp ?? 0 },
                 friendship: this._missionSettleFriendship.get(s.missionId) ?? 0,
                 ...(s.chain ? { chain: { ...s.chain } } : {}),
+                ...(s.narratives.length > 0 ? { story: s.narratives[s.narratives.length - 1] } : {}),
+                ...(s.titleRef ? { titleRef: s.titleRef } : {}),
+                ...(s.scene ? { scene: s.scene } : {}),
+                ...(s.keyStats ? { keyStats: { ...s.keyStats } } : {}),
+                fame: mine?.fame ?? 0,
+                officerExp: mine?.officerExp ?? 0,
+                ...(s.injuredSeasons ? { injuredSeasons: s.injuredSeasons } : {}),
             };
         });
         return {
