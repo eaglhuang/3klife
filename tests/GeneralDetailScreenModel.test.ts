@@ -120,7 +120,7 @@ export function createGeneralDetailModelSuite(): TestSuite {
             lookup: (key) => (key === 'tactic.desc.t1' ? '衝過去，一路撞開前面三格的敵人，撞到的都會停一下。打很痛。' : key),
             tactics: new Map([['t1', def]]), ultimates: new Map([['u1', ult('u1', 1)], ['u2', ult('u2', 2)]]),
         }));
-        assert.equals('突擊|衝過去|衝過去，一路撞開前面三格的敵人，撞到的都會停一下。打很痛。', [view.tactics[0].name, view.tactics[0].brief, view.tactics[0].full].join('|'));
+        assert.equals('突擊|衝過去，一路撞開前面三格的敵人|衝過去，一路撞開前面三格的敵人，撞到的都會停一下。打很痛。', [view.tactics[0].name, view.tactics[0].brief, view.tactics[0].full].join('|'));
         assert.equals('奧義1', view.ultimates.map((u) => u.name).join(','));
         assert.equals('奧義 1／2', view.ultimateTitle);
         assert.equals('還有 1 招，復生後會一招一招打開。', view.leftNote);
