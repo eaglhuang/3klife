@@ -114,3 +114,32 @@ export class PointerTracker {
         this._pts.clear();
     }
 }
+
+/** 手機上按鈕畫出來的高度（點）與字級（點）；電腦（每點約 1 個設計單位）維持原設計尺寸。 */
+export const PHONE_BTN_H_PT = 34;
+export const PHONE_BTN_FONT_PT = 14;
+export const PHONE_LABEL_PT = 10;
+
+export interface BtnMetrics {
+    /** 畫出來的鈕高（設計單位） */
+    drawH: number;
+    /** 相對原設計尺寸的放大倍數（≥1，寬度跟著放） */
+    k: number;
+    /** 鈕字級倍數（≥1，乘各鈕原字級） */
+    fontK: number;
+}
+
+/** 依每點幾個設計單位算按鈕尺寸；baseH＝原設計鈕高、baseFont＝原字級（約 18）。 */
+export function buttonMetrics(unitsPerPt: number, baseH: number, baseFont: number): BtnMetrics {
+    const upp = unitsPerPt > 0 ? unitsPerPt : 1;
+    const drawH = Math.max(baseH, PHONE_BTN_H_PT * upp);
+    const fontK = Math.max(1, (PHONE_BTN_FONT_PT * upp) / baseFont);
+    return { drawH, k: drawH / baseH, fontK };
+}
+
+/** 城市名字放大倍數：讓名字在畫面上至少約 PHONE_LABEL_PT 點；fit＝地圖適配縮放。電腦回 1。 */
+export function cityLabelBoost(unitsPerPt: number, fit: number, labelFont: number): number {
+    const upp = unitsPerPt > 0 ? unitsPerPt : 1;
+    if (!(fit > 0)) return 1;
+    return Math.min(3, Math.max(1, (PHONE_LABEL_PT * upp) / (labelFont * fit)));
+}

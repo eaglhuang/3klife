@@ -2,7 +2,7 @@
  * WorldMapTopBarRaster.test.ts — 大地圖按鈕版面、指標追蹤、遮罩去雜點（PROG-2-12376）
  */
 import { assert, TestSuite } from './TestRunner';
-import { layoutTopBar, PointerTracker, MIN_TAP_PT, type BtnRect } from '../assets/scripts/ui/world/WorldMapTopBar';
+import { layoutTopBar, PointerTracker, MIN_TAP_PT, buttonMetrics, cityLabelBoost, type BtnRect } from '../assets/scripts/ui/world/WorldMapTopBar';
 import * as fs from 'fs';
 import * as path from 'path';
 import { paintOverlay, decodeLabelsData, despeckleLabels, sampleLabelsNearest, growLabels } from '../assets/scripts/ui/world/anim/WorldMapProvinceRaster';
@@ -35,6 +35,29 @@ export function createWorldMapTopBarRasterSuite(): TestSuite {
         const a = lay(2000, 924, 2.4, 0);
         const b = lay(2000, 924, 2.4, 60);
         assert.equals(true, b.close.y < a.close.y - 59, '往下移至少 safeTop');
+    });
+
+    suite.test('按鈕尺寸：電腦維持原設計；手機放大到約 34 點高、字約 14 點', () => {
+        const d = buttonMetrics(1, 38, 18);
+        assert.equals(38, d.drawH, '電腦鈕高不變');
+        assert.equals(1, d.k);
+        assert.equals(1, d.fontK, '電腦字級不變');
+        const upp = 1080 / 390;
+        const p = buttonMetrics(upp, 38, 18);
+        assert.equals(true, Math.abs(p.drawH / upp - 34) < 0.01, '手機畫出來約 34 點高');
+        assert.equals(true, Math.abs((18 * p.fontK) / upp - 14) < 0.01, '手機字約 14 點');
+        const l = layoutTopBar({ W: 2338, H: 1080, unitsPerPt: upp, safeTop: 0, safeRight: 0, safeBottom: 0, widths: [96 * p.k, 120 * p.k, 150 * p.k], drawH: p.drawH });
+        assert.equals(false, overlap(l.close, l.show) || overlap(l.show, l.auto), '放大後上排仍不重疊');
+        assert.equals(true, l.auto.x - l.auto.w / 2 > -2338 / 2, '最左一顆仍在畫面內');
+    });
+
+    suite.test('城市名放大：電腦不變，手機至少約 10 點且最多 3 倍', () => {
+        assert.equals(1, cityLabelBoost(1, 0.945, 15), '電腦 1 倍');
+        const upp = 1080 / 390;
+        const b = cityLabelBoost(upp, 0.945, 15);
+        assert.equals(true, b > 1.5 && b <= 3, `手機放大倍數 ${b}`);
+        assert.equals(true, (15 * 0.945 * b) / upp >= 9.9, '畫面上約 10 點');
+        assert.equals(1, cityLabelBoost(2, 0, 15), 'fit 無效回 1');
     });
 
     suite.test('電腦比例也成立', () => {

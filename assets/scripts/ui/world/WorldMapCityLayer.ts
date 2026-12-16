@@ -28,7 +28,7 @@ const TIER_R: Record<CityTier, number> = { famous: 7, mid: 5, small: 3.6, pass: 
 const LABEL_MIN_ZOOM: Record<CityTier, number> = { famous: 0, mid: 0, small: 1.6, pass: 2, port: 2 };
 /** 名字避讓的放置優先順序（小的先放）：名城 > 大城 > 小城 > 關隘／港口。 */
 const LABEL_PRIORITY: Record<CityTier, number> = { famous: 0, mid: 1, small: 2, pass: 3, port: 3 };
-const LABEL_FONT = 15;
+export const LABEL_FONT = 15;
 const LABEL_LINE = 17;
 const LABEL_PAD = 2;
 /** 沒有持有者的城（無主或資料缺）用中立灰褐。 */
@@ -58,6 +58,7 @@ export class WorldMapCityLayer {
     private _mapW = 1280;
     private _mapH = 960;
     private _zoom = 1;
+    private _boost = 1;
     private _namedCount = 0;
 
     constructor(host: Node) {
@@ -104,6 +105,14 @@ export class WorldMapCityLayer {
     public setExiledCities(cityIds: readonly string[]): void {
         this._exiled = new Set(cityIds);
         this._rebuild();
+    }
+
+    /** 名字放大倍數（手機上讓名字夠大；電腦 1）；變動才重排。 */
+    public setLabelBoost(boost: number): void {
+        const b = boost >= 1 ? boost : 1;
+        if (Math.abs(b - this._boost) < 0.02) return;
+        this._boost = b;
+        this._layoutLabels();
     }
 
     /** 依縮放決定名字顯示：縮小只留名城，放大才有中城。 */
@@ -173,7 +182,7 @@ export class WorldMapCityLayer {
      */
     private _layoutLabels(): void {
         const zoom = this._zoom;
-        const s = 1 / zoom;
+        const s = this._boost / zoom;
         const placed: { x0: number; y0: number; x1: number; y1: number }[] = [];
         const ordered = this._labels.map((l, i) => ({ l, i })).sort((a, b) => LABEL_PRIORITY[a.l.tier] - LABEL_PRIORITY[b.l.tier] || a.i - b.i);
         for (const { l, i } of ordered) {
