@@ -1,0 +1,186 @@
+{
+  "title": "夫妻與師徒傳承的「家傳因子」內容表",
+  "version": "1.0.0",
+  "factors": [
+    {
+      "id": "spouse_peach_oath",
+      "name": "桃園情深",
+      "inheritance_type": "夫妻傳承",
+      "plain_desc": "夫妻同心，其利斷金，在道場內互相扶持時能激發出深厚的凝聚力。",
+      "suitable_origin": "將門",
+      "how_to_obtain": "夫妻雙方共同擔任道場傳承者且彼此相性極佳",
+      "stat_value": null
+    },
+    {
+      "id": "spouse_silk_thread",
+      "name": "同心絲絹",
+      "inheritance_type": "夫妻傳承",
+      "plain_desc": "日常對練時默契十足，彷彿心電感應一般，讓修煉過程輕鬆愉快。",
+      "suitable_origin": "商賈",
+      "how_to_obtain": "夫妻雙方經常一同參與道場雙修與日常勞動",
+      "stat_value": null
+    },
+    {
+      "id": "spouse_plum_rain",
+      "name": "梅雨聽琴",
+      "inheritance_type": "夫妻傳承",
+      "plain_desc": "琴瑟和鳴的氛圍，能大幅洗滌道場成員的疲憊，維持內心平靜。",
+      "suitable_origin": "學府",
+      "how_to_obtain": "夫妻皆具備文藝特質並在道場內合奏或品茶達一定天數",
+      "stat_value": null
+    },
+    {
+      "id": "spouse_iron_shield",
+      "name": "患難堅甲",
+      "inheritance_type": "夫妻傳承",
+      "plain_desc": "經歷過風風雨雨後，夫妻防守時更加穩固，成為道場最安心的後盾。",
+      "suitable_origin": "寒門",
+      "how_to_obtain": "夫妻在道場遭遇難關或外敵騷擾時並肩作戰獲勝",
+      "stat_value": null
+    },
+    {
+      "id": "spouse_golden_abacus",
+      "name": "連理聚寶",
+      "inheritance_type": "夫妻傳承",
+      "plain_desc": "雙劍合璧經營道場資產，總能精打細算，讓道場物資源源不絕。",
+      "suitable_origin": "商賈",
+      "how_to_obtain": "夫妻共同負責道場財務與物資調配滿一個月",
+      "stat_value": null
+    },
+    {
+      "id": "spouse_starlight_whisper",
+      "name": "星夜良言",
+      "inheritance_type": "夫妻傳承",
+      "plain_desc": "夜深人靜時互相檢討與鼓勵，使道場每天都有小幅度的成長。",
+      "suitable_origin": "學府",
+      "how_to_obtain": "夫妻在夜晚時段於道場主屋進行談心與復盤",
+      "stat_value": null
+    },
+    {
+      "id": "spouse_blazing_forge",
+      "name": "雙爐共火",
+      "inheritance_type": "夫妻傳承",
+      "plain_desc": "一人打鐵一人扇風，絕佳的夫妻檔讓道場的裝備與道具品質大增。",
+      "suitable_origin": "寒門",
+      "how_to_obtain": "夫妻共同在道場工坊打鐵或烹飪達指定次數",
+      "stat_value": null
+    },
+    {
+      "id": "spouse_spring_breeze",
+      "name": "春風化雨",
+      "inheritance_type": "夫妻傳承",
+      "plain_desc": "夫妻以溫暖包容的態度照顧道場後輩，讓人人都有如沐春風之感。",
+      "suitable_origin": "學府",
+      "how_to_obtain": "夫妻共同接待新進道場成員並完成引導教學",
+      "stat_value": null
+    },
+    {
+      "id": "spouse_swift_shadow",
+      "name": "比翼雙飛",
+      "inheritance_type": "夫妻傳承",
+      "plain_desc": "行動敏捷、步伐一致，無論外出採集或巡邏總能迅速歸來。",
+      "suitable_origin": "將門",
+      "how_to_obtain": "夫妻組隊完成道場的外出歷練與巡邏任務",
+      "stat_value": null
+    },
+    {
+      "id": "spouse_evergreen_vine",
+      "name": "長青藤蔓",
+      "inheritance_type": "夫妻傳承",
+      "plain_desc": "感情如老藤般堅韌纏綿，即使環境艱困也能讓道場生機盎然。",
+      "suitable_origin": "寒門",
+      "how_to_obtain": "夫妻在道場連續生活達相當長的時間且感情融洽",
+      "stat_value": null
+    },
+    {
+      "id": "mentor_bamboo_staff",
+      "name": "竹杖傳心",
+      "inheritance_type": "師徒傳承",
+      "plain_desc": "師父用最嚴格也最慈愛的態度引導徒弟，讓基礎功扎得無比紮實。",
+      "suitable_origin": "寒門",
+      "how_to_obtain": "師徒二人每日在道場院子進行基礎武學或技藝傳授",
+      "stat_value": null
+    },
+    {
+      "id": "mentor_ink_splash",
+      "name": "墨寶傳承",
+      "inheritance_type": "師徒傳承",
+      "plain_desc": "師父將畢生心得寫成筆記，徒弟細細咀嚼後豁然開朗。",
+      "suitable_origin": "學府",
+      "how_to_obtain": "師父定期檢查徒弟在道場書齋的學習成果並給予指點",
+      "stat_value": null
+    },
+    {
+      "id": "mentor_heavy_sword",
+      "name": "重劍無鋒",
+      "inheritance_type": "師徒傳承",
+      "plain_desc": "傳授沉穩內斂的招式，讓徒弟在面對強敵時不再慌亂。",
+      "suitable_origin": "將門",
+      "how_to_obtain": "師徒共同參與道場的實戰對練與防衛考核",
+      "stat_value": null
+    },
+    {
+      "id": "mentor_counter_flow",
+      "name": "逆水行舟",
+      "inheritance_type": "師徒傳承",
+      "plain_desc": "在逆境中嚴格鍛鍊徒弟的意志力，培養百折不撓的道場精神。",
+      "suitable_origin": "寒門",
+      "how_to_obtain": "徒弟在體能或物資匱乏的狀態下由師父帶領突破難關",
+      "stat_value": null
+    },
+    {
+      "id": "mentor_abacus_master",
+      "name": "算盤真傳",
+      "inheritance_type": "師徒傳承",
+      "plain_desc": "將經商與理家的訣竅毫無保留傳授，讓道場收支永遠井然有序。",
+      "suitable_origin": "商賈",
+      "how_to_obtain": "師徒一同管理道場的市集交易與帳目核對",
+      "stat_value": null
+    },
+    {
+      "id": "mentor_morning_bell",
+      "name": "晨鐘暮鼓",
+      "inheritance_type": "師徒傳承",
+      "plain_desc": "作息規律、嚴守紀律，師徒一同帶動整個道場的良好生活習慣。",
+      "suitable_origin": "學府",
+      "how_to_obtain": "師徒連續多日清晨帶頭參與道場早課與整理",
+      "stat_value": null
+    },
+    {
+      "id": "mentor_spark_flint",
+      "name": "擊石火光",
+      "inheritance_type": "師徒傳承",
+      "plain_desc": "師父不經意的一句話，往往能點醒徒弟，激發出令人驚艷的新奇點子。",
+      "suitable_origin": "商賈",
+      "how_to_obtain": "師徒在道場工坊共同研發新道具或改良設施時觸發靈感",
+      "stat_value": null
+    },
+    {
+      "id": "mentor_shield_wall",
+      "name": "桃李盾牆",
+      "inheritance_type": "師徒傳承",
+      "plain_desc": "師徒聯手防守時滴水不漏，展現出絕佳的傳承默契與保護力。",
+      "suitable_origin": "將門",
+      "how_to_obtain": "師徒並肩參與道場對外防衛戰且無人倒下",
+      "stat_value": null
+    },
+    {
+      "id": "mentor_gentle_breeze",
+      "name": "循循善誘",
+      "inheritance_type": "師徒傳承",
+      "plain_desc": "以柔克剛的教學方式，讓徒弟在溫馨的氛圍中迅速吸收各項技能。",
+      "suitable_origin": "學府",
+      "how_to_obtain": "師父耐心解答徒弟提出的大量疑問並完成學業結業",
+      "stat_value": null
+    },
+    {
+      "id": "mentor_roots_deep",
+      "name": "根深葉茂",
+      "inheritance_type": "師徒傳承",
+      "plain_desc": "師徒世代相傳的道場精神，讓後續加入的成員都能感受到深厚的底蘊。",
+      "suitable_origin": "寒門",
+      "how_to_obtain": "徒弟順利出師並留宿道場成為新一代的傳承者",
+      "stat_value": null
+    }
+  ]
+}
