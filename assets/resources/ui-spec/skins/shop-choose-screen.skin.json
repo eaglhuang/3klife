@@ -258,6 +258,24 @@
       "overflow": "SHRINK",
       "isBold": false,
       "horizontalAlign": "CENTER"
+    },
+    "shop.icon.bg": {
+      "kind": "color-rect",
+      "color": "#6B4A2B",
+      "alpha": 255,
+      "cornerRadius": 24,
+      "borderWidth": 3,
+      "borderColor": "#E8C77A"
+    },
+    "shop.label.glyph": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 96,
+      "lineHeight": 110,
+      "color": "#FFE3A0",
+      "overflow": "SHRINK",
+      "isBold": true,
+      "horizontalAlign": "CENTER"
     }
   }
 }

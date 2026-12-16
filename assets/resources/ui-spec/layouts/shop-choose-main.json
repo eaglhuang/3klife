@@ -124,7 +124,7 @@
             "skinSlot": "pow2.option.sel"
           },
           {
-            "type": "image",
+            "type": "panel",
             "name": "ShopTileIcon0",
             "id": "shopTileIcon0",
             "widget": {
@@ -133,7 +133,22 @@
             },
             "width": 150,
             "height": 150,
-            "skinSlot": "pow2.portrait"
+            "skinSlot": "shop.icon.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "ShopTileIcon0Glyph",
+                "id": "shopTileIcon0Glyph",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "text": "",
+                "styleSlot": "shop.label.glyph"
+              }
+            ]
           },
           {
             "type": "label",
@@ -188,7 +203,7 @@
             "skinSlot": "pow2.option.sel"
           },
           {
-            "type": "image",
+            "type": "panel",
             "name": "ShopTileIcon1",
             "id": "shopTileIcon1",
             "widget": {
@@ -197,7 +212,22 @@
             },
             "width": 150,
             "height": 150,
-            "skinSlot": "pow2.portrait"
+            "skinSlot": "shop.icon.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "ShopTileIcon1Glyph",
+                "id": "shopTileIcon1Glyph",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "text": "",
+                "styleSlot": "shop.label.glyph"
+              }
+            ]
           },
           {
             "type": "label",
@@ -252,7 +282,7 @@
             "skinSlot": "pow2.option.sel"
           },
           {
-            "type": "image",
+            "type": "panel",
             "name": "ShopTileIcon2",
             "id": "shopTileIcon2",
             "widget": {
@@ -261,7 +291,22 @@
             },
             "width": 150,
             "height": 150,
-            "skinSlot": "pow2.portrait"
+            "skinSlot": "shop.icon.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "ShopTileIcon2Glyph",
+                "id": "shopTileIcon2Glyph",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "text": "",
+                "styleSlot": "shop.label.glyph"
+              }
+            ]
           },
           {
             "type": "label",
@@ -316,7 +361,7 @@
             "skinSlot": "pow2.option.sel"
           },
           {
-            "type": "image",
+            "type": "panel",
             "name": "ShopTileIcon3",
             "id": "shopTileIcon3",
             "widget": {
@@ -325,7 +370,22 @@
             },
             "width": 150,
             "height": 150,
-            "skinSlot": "pow2.portrait"
+            "skinSlot": "shop.icon.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "ShopTileIcon3Glyph",
+                "id": "shopTileIcon3Glyph",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "text": "",
+                "styleSlot": "shop.label.glyph"
+              }
+            ]
           },
           {
             "type": "label",
@@ -380,7 +440,7 @@
             "skinSlot": "pow2.option.sel"
           },
           {
-            "type": "image",
+            "type": "panel",
             "name": "ShopTileIcon4",
             "id": "shopTileIcon4",
             "widget": {
@@ -389,7 +449,22 @@
             },
             "width": 150,
             "height": 150,
-            "skinSlot": "pow2.portrait"
+            "skinSlot": "shop.icon.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "ShopTileIcon4Glyph",
+                "id": "shopTileIcon4Glyph",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "text": "",
+                "styleSlot": "shop.label.glyph"
+              }
+            ]
           },
           {
             "type": "label",
@@ -444,7 +519,7 @@
             "skinSlot": "pow2.option.sel"
           },
           {
-            "type": "image",
+            "type": "panel",
             "name": "ShopTileIcon5",
             "id": "shopTileIcon5",
             "widget": {
@@ -453,7 +528,22 @@
             },
             "width": 150,
             "height": 150,
-            "skinSlot": "pow2.portrait"
+            "skinSlot": "shop.icon.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "ShopTileIcon5Glyph",
+                "id": "shopTileIcon5Glyph",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "text": "",
+                "styleSlot": "shop.label.glyph"
+              }
+            ]
           },
           {
             "type": "label",
@@ -496,7 +586,7 @@
         "skinSlot": "pow2.result.bg",
         "children": [
           {
-            "type": "image",
+            "type": "panel",
             "name": "ShopDetailIcon",
             "id": "shopDetailIcon",
             "widget": {
@@ -505,7 +595,22 @@
             },
             "width": 200,
             "height": 200,
-            "skinSlot": "pow2.portrait"
+            "skinSlot": "shop.icon.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "ShopDetailIconGlyph",
+                "id": "shopDetailIconGlyph",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "text": "",
+                "styleSlot": "shop.label.glyph"
+              }
+            ]
           },
           {
             "type": "label",
@@ -663,7 +768,7 @@
                 "styleSlot": "pow2.label.resultTitleS"
               },
               {
-                "type": "image",
+                "type": "panel",
                 "name": "ShopConfirmIcon",
                 "id": "shopConfirmIcon",
                 "widget": {
@@ -672,7 +777,22 @@
                 },
                 "width": 150,
                 "height": 150,
-                "skinSlot": "pow2.portrait"
+                "skinSlot": "shop.icon.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "ShopConfirmIconGlyph",
+                    "id": "shopConfirmIconGlyph",
+                    "widget": {
+                      "top": 0,
+                      "bottom": 0,
+                      "left": 0,
+                      "right": 0
+                    },
+                    "text": "",
+                    "styleSlot": "shop.label.glyph"
+                  }
+                ]
               },
               {
                 "type": "label",

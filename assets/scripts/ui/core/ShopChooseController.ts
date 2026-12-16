@@ -10,6 +10,7 @@
  * texts / actives / enabled 的 key 等於 shop-choose-main(.portrait).json 節點 id（測試逐一比對）。
  */
 import { canAffordOffer, ITEM_SHOP_OFFERS, purchaseShopOffer, type ShopOffer } from '../../core/systems/ItemShopPricing';
+import { ITEM_ADMISSION_TOKEN, ITEM_JOB_CHANGE_ORDER, ITEM_LONGEVITY_PILL, ITEM_ORACLE_TOKEN } from '../../core/systems/ItemDef';
 import { ITEM_DISPLAY_NAMES } from '../../core/systems/PlayerInventory';
 import { OFFER_EFFECT_TEXT, type ShopMainDeps } from './ShopMainController';
 
@@ -25,6 +26,15 @@ export interface ShopChooseView {
 
 export interface ShopChooseDeps extends ShopMainDeps {
     translate?: (key: string, fallback: string, ...args: (string | number)[]) => string;
+}
+
+/** 道具圖還沒畫好前，用素色底加一個字（補、籤、學、職、壽）；之後有圖再換 */
+export function itemGlyph(itemId: string): string {
+    if (itemId === ITEM_ORACLE_TOKEN) return '籤';
+    if (itemId === ITEM_ADMISSION_TOKEN) return '學';
+    if (itemId === ITEM_JOB_CHANGE_ORDER) return '職';
+    if (itemId === ITEM_LONGEVITY_PILL) return '壽';
+    return '補';
 }
 
 export class ShopChooseController {
@@ -93,9 +103,9 @@ export class ShopChooseController {
         const gems = this._deps.gems();
         const offer = this._offers[this._selected];
         const texts: Record<string, string> = {
-            shopTitle: this._t('shopChoose.title', '商城'),
-            btnShopBackLabel: this._t('shopChoose.back', '‹ 回大廳'),
-            shopGem: this._t('shopChoose.gem', '精元 {0}', gems),
+            shopTitle: this._t('ui.lobby.shop', '商城'),
+            btnShopBackLabel: this._t('life.panel.backToLobby', '回大廳'),
+            shopGem: this._t('shopChoose.price', '精元 {0}', gems),
             shopNotice: this._notice,
             shopDetailName: '',
             shopDetailOwned: '',
@@ -103,6 +113,8 @@ export class ShopChooseController {
             shopShortage: '',
             shopBuyLabel: this._t('shopChoose.buy', '買 1 個'),
             shopBuyPrice: '',
+            shopDetailIconGlyph: '',
+            shopConfirmIconGlyph: '',
             shopConfirmTitle: '',
             shopConfirmText: '',
             btnShopNoLabel: this._t('shopChoose.no', '不買了'),
@@ -115,6 +127,7 @@ export class ShopChooseController {
             actives[`btnShopTile${i}`] = !!o;
             actives[`shopTileSel${i}`] = !!o && i === this._selected;
             enabled[`btnShopTile${i}`] = !!o && !this._confirming && !this._busy;
+            texts[`shopTileIcon${i}Glyph`] = o ? itemGlyph(o.itemId) : '';
             texts[`shopTileName${i}`] = o ? this._nameOf(o) : '';
             texts[`shopTilePrice${i}`] = o ? this._t('shopChoose.price', '精元 {0}', o.price) : '';
         }
@@ -122,6 +135,8 @@ export class ShopChooseController {
             const affordable = canAffordOffer(offer, gems);
             const name = this._nameOf(offer);
             texts.shopDetailName = name;
+            texts.shopDetailIconGlyph = itemGlyph(offer.itemId);
+            texts.shopConfirmIconGlyph = itemGlyph(offer.itemId);
             texts.shopDetailOwned = this._t('shopChoose.owned', '手上有 {0} 個', this._deps.owned(offer.itemId));
             texts.shopDetailEffect = OFFER_EFFECT_TEXT[offer.itemId] ?? '';
             texts.shopBuyPrice = this._t('shopChoose.price', '精元 {0}', offer.price);
