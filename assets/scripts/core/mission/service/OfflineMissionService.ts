@@ -25,6 +25,7 @@ import { deriveUnit } from '../MissionRng';
 import { lockDispatch, MissionEngineError, resolveMission } from '../MissionResolver';
 import { createEmptyMissionSave, normalizeMissionSave } from '../MissionSave';
 import { isMissionDue } from '../MissionSpawn';
+import { missionTextKey } from '../MissionTextKeys';
 import {
     LEGACY_FLAT_BRANCH_ID, MISSION_BLOCK_TEXT, MISSION_TIER_TEXT, type MissionBlock, type MissionDefinition, type MissionGeneralFacts, type MissionInstance,
     type MissionLedgerEntry, type MissionRecord, type MissionSyncSnapshot, type MissionTier,
@@ -169,7 +170,10 @@ export class OfflineMissionService implements IMissionService {
         }
         if (!def) return null;
         const view = this._project(inst, def, null);
-        return { ...base, defId: def.id, title: def.text.title, difficulty: def.difficulty, rate: view.rate, reward: view.reward };
+        return {
+            ...base, defId: def.id, title: def.text.title, difficulty: def.difficulty, rate: view.rate, reward: view.reward,
+            rewardItems: view.rewardItems, short: view.short, shortRef: view.shortRef, scene: view.scene,
+        };
     }
 
     private _project(inst: MissionInstance, def: MissionDefinition, general: MissionGeneralFacts | null): MissionDetailView {
@@ -441,7 +445,10 @@ export class OfflineMissionService implements IMissionService {
         const chain = inst.chainFrom && def
             ? { depth: inst.chainDepth ?? 2, total: chainTotalOf(this._data.defs, def.id, inst.chainDepth ?? 2), completed: (tier === 'critical' || tier === 'success') && !entries.some(e => e.kind === 'spawn') }
             : undefined;
-        return { missionId: inst.id, title, generalId, generalName: facts.name, branchId, gains, tier, narratives, traceText: trace, ...(chain ? { chain } : {}) };
+        return { missionId: inst.id, title, generalId, generalName: facts.name, branchId, gains, tier, narratives, traceText: trace, ...(chain ? { chain } : {}),
+            ...(def ? { titleRef: { key: missionTextKey.title(def.id), fb: def.text.title }, keyStats: def.requirement.keyStats, ...(def.scene ? { scene: def.scene } : {}) } : {}),
+            ...(injuredSeasons > 0 ? { injuredSeasons } : {}),
+        };
     }
 
     /** 服務自己持有的效果（旗標、連鎖、情報、解鎖、受傷／被俘）；回傳受傷季數 */

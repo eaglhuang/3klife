@@ -9,7 +9,7 @@ import type { DialogueLookupKey, DialogueLookupResponse, TokenPair } from '../..
 import { dialogueCacheKeyHash } from '../../assets/scripts/shared/dialogue/DialogueKey';
 import { route } from '../src/worker';
 import type { PlayerAuthority } from '../src/do/PlayerAuthority';
-import { dialogueLinesKvKey, verifyLookupKeys, type DialoguePolicy, type NpcBrainClient } from '../src/dialogue/DialogueGateway';
+import { DEFAULT_DIALOGUE_POLICY, dialogueLinesKvKey, verifyLookupKeys, type DialoguePolicy, type NpcBrainClient } from '../src/dialogue/DialogueGateway';
 import { FakeClock, deps, post, uniq } from './helpers';
 
 function key(generalId: string, scene: string, vars: Record<string, string | number> = {}): DialogueLookupKey {
@@ -25,6 +25,13 @@ class FakeBrain implements NpcBrainClient {
         return ['甲', '乙', '丙'];
     }
 }
+
+describe('台詞生成預設上限（總PM 2026-12-15 裁定，PROG-2-12345）', () => {
+    it('全域每日 500 次、每人每日 30 次', () => {
+        expect(DEFAULT_DIALOGUE_POLICY.globalDaily).toBe(500);
+        expect(DEFAULT_DIALOGUE_POLICY.playerDaily).toBe(30);
+    });
+});
 
 describe('verifyLookupKeys（純函式）', () => {
     it('伺服器重算 keyHash：一致才通過', () => {

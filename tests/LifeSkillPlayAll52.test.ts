@@ -6,6 +6,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
 import { skillPopupArtTexturePath, hasSkillPopupArt } from '../assets/scripts/core/life/LifeSkillArtPaths';
+import { makeRng } from '../assets/scripts/core/life/LifeSeedRng';
 import { findSkillPlay, listSkillPlays } from '../assets/scripts/core/life/skillplay/SkillPlayRegistry';
 
 const ROOT = path.join(__dirname, '..');
@@ -83,6 +84,19 @@ export function createLifeSkillPlayAll52Suite(): TestSuite {
             const meta = JSON.parse(fs.readFileSync(`${png}.meta`, 'utf8'));
             const subs = Object.values(meta.subMetas ?? {}) as { name?: string; importer?: string }[];
             assert.isTrue(subs.some((m) => m.name === 'texture' && m.importer === 'texture'), `${sk.id} meta 有 texture 子資產`);
+        }
+    });
+
+    suite.test('52 項「玩家什麼都不按」開場至少 5 秒內不會結束（限時題短於 5 秒者除外）', () => {
+        for (const e of listSkillPlays()) {
+            const limit = Math.min(5, e.def.durationSec);
+            for (const seed of ['a', 'b', 'c', 'd', 'e']) {
+                const inst = e.create(makeRng(`idle-${seed}`));
+                let t = 0;
+                for (; t < 120 && !inst.finished(); t += 0.05) inst.tick(0.05);
+                assert.isTrue(t >= limit - 0.001, `${e.def.skillId}（種子 ${seed}）閒置 ${t.toFixed(1)} 秒就結束，少於 ${limit} 秒`);
+                assert.isTrue(inst.finished(), `${e.def.skillId} 閒置最後一定會結束`);
+            }
         }
     });
 

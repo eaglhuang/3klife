@@ -80,6 +80,7 @@ import { createSeededRng, rollBattleWeather, seasonWeatherSeed, validateBattleWe
 import { weatherPreBattleLine } from '../../core/systems/WeatherEffectText';
 import { BattleTactic } from '../../core/config/Constants';
 import { GeneralListComposite } from '../components/GeneralListComposite';
+import { showConfirmModal } from '../components/ConfirmModal';
 import { GeneralDetailComposite } from '../components/GeneralDetailComposite';
 import { canOpenSoulInject, SOUL_INJECT_REASON_I18N_KEY, soulInjectCandidatesFor, type SoulInjectCandidate } from '../../core/systems/SoulInjectCandidates';
 import { EliteTroopCodexComposite, type EliteTroopCodexOpenPayload } from '../components/EliteTroopCodexComposite';
@@ -142,7 +143,10 @@ import { jobChangeEntryState, JOB_CHANGE_ENTRY_LABEL } from '../../core/systems/
 import type { JobWiringGeneral } from '../../core/systems/JobChangeWiring';
 import { OverlayCandidate, pickTopOverlay } from '../core/OverlayStack';
 import { bindLobbyShowToast, bindUiBackRequested, requestUiBack } from '../core/LobbyGlobalEventBridge';
-import { DomesticPanelController } from '../core/DomesticPanelController';
+import { autoDomesticLine, DomesticPanelController } from '../core/DomesticPanelController';
+import { DomesticMainModel } from '../core/DomesticMainModel';
+import { domesticSessionDeps } from '../core/DomesticSessionDeps';
+import { DomesticScreenBinder } from '../components/DomesticScreenBinder';
 import { FAST_FORWARD_MAX_SEASONS, FAST_FORWARD_REASON_TEXT, fastForwardSeasons } from '../../core/systems/SeasonFastForward';
 import { BREEDING_MIN_AGE } from '../../core/systems/BreedingSystem';
 import { RECRUIT_ROWS_PER_PAGE, RecruitHallController, recruitHallAccess } from '../core/RecruitHallController';
@@ -170,7 +174,6 @@ import {
     type HallMissionReportCard, type HallMissionReportCardWithLine,
 } from '../../core/mission/MissionReactionCards';
 import { chainTagText } from '../../core/mission/MissionChain';
-import { applyGeneralNameTags, loadGeneralNameTagStyle } from '../components/GeneralNameTag';
 import { setPlaceholderBackdropVisible } from '../core/PlaceholderBackdrop';
 import { RELATION_GRAPH_SLOTS, RelationGraphController } from '../core/RelationGraphController';
 import { RelationGraphRenderer } from '../core/RelationGraphRenderer';
@@ -242,7 +245,8 @@ import { ACADEMY_LINES_PATH } from '../../core/dialogue/AcademyLineBank';
 import { QuickSortiePopupController, resolveQuickSortie, type QuickSortieResolution } from '../core/QuickSortieController';
 import { FIELD_AUTO_BATTLE_JOURNAL } from '../../core/systems/OfflineBattleSnapshot';
 import { cityEncounterDef, type ChronicleTrigger } from '../../core/systems/SeasonChronicle';
-import { buildChronicleDigestNote, buildMissionDigestNote, planSeasonAdvanceFlow, type SeasonDigestNote } from '../../core/systems/SeasonDigest';
+import { isReturnFromBattle, clearReturnFromBattle } from '../../core/systems/PostBattleQuietGate';
+import { buildChronicleDigestNote, buildDailyDigestNote, buildMissionDigestNote, planSeasonAdvanceFlow, type SeasonDigestNote } from '../../core/systems/SeasonDigest';
 import { digestText, SEASON_DIGEST_TEXTS } from '../components/mind/SeasonDigestView';
 import { SeasonPassController } from '../core/SeasonPassController';
 import type { AcademyGraduationResult } from '../../core/systems/nurture/AcademyGraduation';
@@ -315,8 +319,7 @@ import type { RedFaceCardLike } from '../../core/systems/RedFaceShowcase';
 import { parseRedFaceCopy, redFaceTravelCopy } from '../../core/systems/RedFaceCopy';
 import { validateSupportPool } from '../../core/systems/SupportPoolValidator';
 import type { DomesticTaskId } from '../../core/systems/DomesticTasks';
-import { domesticAssignmentFor } from '../../core/systems/SpiritMcqRules';
-import { isDescendant } from '../../core/systems/ChildMagistrate';
+import { parseDomesticUx } from '../../core/systems/DomesticGovernorView';
 import { ITEM_JOB_CHANGE_ORDER, ITEM_TRIAL_TICKET } from '../../core/systems/PlayerInventory';
 import { ITEM_ORACLE_TOKEN, ITEM_WOOD } from '../../core/systems/ItemDef';
 import { JOB_CHANGE_ORDER_OFFER } from '../../core/systems/ItemShopPricing';
@@ -525,6 +528,8 @@ export class LobbyScene extends Component {
     private _academyTacticNames: ReadonlyMap<string, string> | null = null;
     /** 學府入學與 36 回合修業畫面（PROG-2-9189） */
     private _academyFlow: AcademyFlowController<UIScreenPreviewHost> | null = null;
+    /** 學府入學的「前往商城」開著商城中（關閉時回入學畫面） */
+    private _academyShopPending = false;
     /** 學府台詞庫（PROG-2-11578）：入學、修業台詞由此取句，資料於 _mountAcademyFlow 載入 */
     private readonly _academyLines = new AcademyLineBank(createResourcesLifeSkillLineLoader(), Math.random, ACADEMY_LINES_PATH);
     /** 祠堂聲望畫面（PROG-2-1958） */
@@ -661,7 +666,7 @@ export class LobbyScene extends Component {
     private _showcaseHost: UIScreenPreviewHost | null = null;
     private _openingFlow: OpeningFlowController | null = null;
     private _jobChange: JobChangeController | null = null;
-    private _domestic: DomesticPanelController | null = null;
+    private _domestic: DomesticScreenBinder | null = null;
     private _lobbyHub: LobbyHub | null = null;
     private _oracleHost: UIScreenPreviewHost | null = null;
     /** Codex panels (retire review, spirit codex, ultimate codex) live in lobby/LobbyCodexPanels.ts */
@@ -691,6 +696,7 @@ export class LobbyScene extends Component {
         hideHallBubble: () => { this._lobbyHall?.hideBubble(); },
         refreshLobbyHallAltar: () => this._refreshLobbyHallAltar(),
         isReady: () => this._ready,
+        refreshMindPanel: () => { this._mindPanel?.refresh(); },
         addSessionUnsubscriber: (unsubscribe) => { this._sessionEventUnsubscribers.push(unsubscribe); },
         gems: () => this._localGachaService.getCurrencyAmount('gems'),
         spendGems: (amount) => this._localGachaService.spendCurrency('gems', amount),
@@ -1139,10 +1145,12 @@ export class LobbyScene extends Component {
         // 載入進度完全收起後再刷新開場信件，避免舊玩家在 loading 期間看到信件疊在進度條上
         this._openingPanels?.refreshOpeningLetter();
         // 載入遮罩完整關閉後再視條件開啟日報，避免日報浮在 loading progress 畫面上（Issue #2159）
-        this._openDailyReportIfPending();
+        if (isReturnFromBattle()) this._quietDailyReport(); // 戰後靜默閘：日報收進信箱
+        else this._openDailyReportIfPending();
         // 載入遮罩收起後補檢查開場商品：載入中收到的 BattleSettled／Loaded 事件已被略過（PROG-2-9119）
         const offerPopup = this._wishOffer.openingOfferPopup;
-        if (offerPopup?.host && offerPopup.tryOpen()) this._bringNodeToFront(offerPopup.host.node);
+        if (isReturnFromBattle()) this._wishOffer.fileQuietOfferNote(); // 戰後靜默閘：紅顏來信收進信箱
+        else if (offerPopup?.host && offerPopup.tryOpen()) this._bringNodeToFront(offerPopup.host.node);
         ensureGlobalDevOverlay(this._localGachaService, undefined, () => { PlayerRosterService.clear(); }, () => {
             this._refreshWalletPreviewState();
         });
@@ -1306,8 +1314,10 @@ export class LobbyScene extends Component {
     }
 
     protected onDestroy(): void {
+        clearReturnFromBattle();
         this._cancelMountScheduler();
         this._seasonNewsPopup.dispose();
+        this._domestic?.detach();
         // 離開大廳（例如進戰場）要停掉站位輪換計時器，否則回大廳時舊場景的計時器仍在跑，讀到已銷毀的欄位（PROG-2-9103）
         this._lobbyHall?.stopStageTicking();
         this._lobbyHall = null;
@@ -1551,7 +1561,7 @@ export class LobbyScene extends Component {
             encounterOpen: (note) => this._digestEncounterOpen(note),
             markDigestRead: (id) => { session.markSeasonDigestRead(id); },
             dismissDigest: (id) => { session.dismissSeasonDigest(id); void session.save().catch(() => undefined); },
-            openDigest: (id) => { this._openChronicleFromDigest(id); },
+            openDigest: (id) => { this._openDigestNote(id); },
         }, this.node);
         this._sessionEventUnsubscribers.push(services().event.on(GAME_SESSION_EVENTS.Loaded, () => { this._mindPanel?.refresh(); }));
     }
@@ -1743,7 +1753,21 @@ export class LobbyScene extends Component {
     /** 這則紀要對應的市井奇遇是否還能抉擇（只有本季季報可抉擇，往期已逝） */
     private _digestEncounterOpen(note: SeasonDigestNote): boolean { return seasonPopups.digestEncounterOpen(this._seasonPopupsCtx, note); }
 
-    /** 信箱「去看看」：收起信箱、開三國季報（可抉擇奇遇）；看過就算已讀 */
+    /** 信箱「去看看」：依紀要種類開對應的窗（日報／紅顏來信／三國季報） */
+    private _openDigestNote(id: string): void {
+        const note = services().session.seasonDigest.find((n) => n.id === id);
+        if (!note || note.kind === 'chronicle' || note.kind === 'mission') { this._openChronicleFromDigest(id); return; }
+        services().session.markSeasonDigestRead(id);
+        this._mindPanel?.close();
+        if (note.kind === 'daily') {
+            this._openDailyReportIfPending();
+        } else {
+            const popup = this._wishOffer.openingOfferPopup;
+            if (popup?.host && popup.tryOpen()) this._bringNodeToFront(popup.host.node);
+        }
+    }
+
+    /** 收起信箱、開三國季報（可抉擇奇遇）；看過就算已讀 */
     private _openChronicleFromDigest(id: string): void { return seasonPopups.openChronicleFromDigest(this._seasonPopupsCtx, id); }
 
     /**
@@ -1795,10 +1819,18 @@ export class LobbyScene extends Component {
         return text === key ? fallback : text;
     }
 
-    /** 學府修業中外界時間凍結：擋下「下一季」與快進，提示玩家回學府（PROG-2-9189） */
+    /** 學府修業中外界時間凍結：擋下「下一季」與快進，跳置中確認視窗請玩家回學府（PROG-2-9189、PROG-2-12366） */
     private _blockedByAcademy(): boolean {
         if (!services().session.isAcademyActive) return false;
-        services().event.emit('SHOW_TOAST', { message: this._academyText('ui.academy.flow.lobby.frozen_toast', '學府修業中，外界時間靜止'), duration: 2.5 });
+        showConfirmModal(this.node, {
+            key: 'academy.frozen',
+            title: this._academyText('ui.academy.frozen_modal.title', '還在學府修業中'),
+            body: this._academyText('ui.academy.frozen_modal.body', '學府修業中，外界時間靜止，念完這段時間才會往前走。'),
+            buttons: [
+                { label: this._academyText('ui.academy.frozen_modal.resume', '回學府繼續'), primary: true, onClick: () => { this._openAcademyFlow(); } },
+                { label: this._academyText('ui.academy.opportunity.confirm', '知道了') },
+            ],
+        });
         return true;
     }
 
@@ -1902,6 +1934,7 @@ export class LobbyScene extends Component {
             lockedMentorIds: () => services().nurture.lockedMentorIds(),
             // 入學令改走物品庫存（PROG-2-9203）：家庭倉庫的 ITEM_ADMISSION_TOKEN；NurtureService.admission 只留給舊培育入口
             tokensLeft: () => session.itemCount(ADMISSION_TOKEN_ID),
+            openShop: () => { this._academyShopPending = true; this._openUIOnNextTick(UIID.ShopMain); },
             consumeToken: async () => !isApiFail(await services().api.cmd('item.consume', { itemId: ADMISSION_TOKEN_ID, qty: 1, sink: 'ENROLL' })),
             refundToken: async () => { await services().api.cmd('item.grant', { itemId: ADMISSION_TOKEN_ID, qty: 1, source: 'REFUND' }); },
             clanUuid: () => session.clanUuid,
@@ -2722,9 +2755,19 @@ export class LobbyScene extends Component {
         LobbyRankingBoardEntry.install(this.node, services().i18n.t('ui.lobbyranking.entry'), () => this._openRankingBoard());
     }
 
+    private _avatarTalkFailed = false;
+
     private readonly _tickAvatarTalk = (): void => {
         if (!this.isValid) return;
-        this._avatarTalk?.tick();
+        try {
+            this._avatarTalk?.tick();
+        } catch (e) {
+            // 出錯只記一次，不讓同一個錯每輪重跑刷屏（PROG-2-11238 大廳閒聊）
+            if (!this._avatarTalkFailed) {
+                this._avatarTalkFailed = true;
+                UCUFLogger.warn(LogCategory.UI, `[LobbyScene] 大廳閒聊 tick 失敗：${String(e)}`);
+            }
+        }
     };
 
     /** 大廳殿內開著、開場結束、沒有任何彈窗（吃點擊的宿主）開著才說話 */
@@ -2995,77 +3038,47 @@ export class LobbyScene extends Component {
 
     /**
      * 大廳內政畫面：以 UCUF JSON（domestic-screen）執行期組裝。
-     * 5 大任務的規則與同季鎖定在 DomesticTasks / GameSession，這裡只綁按鈕、套 view。
+     * 規則在 DomesticTasks / GameSession，內容在 DomesticMainModel，重畫在 DomesticScreenBinder，這裡只接線。
      */
     private async _mountDomestic(): Promise<void> {
         const gacha = this._localGachaService;
-        const domestic = new DomesticPanelController({
-            log: () => services().session.domesticLog,
-            season: () => services().session.gameTime.totalSeasonsElapsed,
-            seasonDisplay: () => seasonDisplayText((key, ...args) => services().i18n.t(key, ...args), services().session.gameTime),
-            outputMultiplier: (taskId: DomesticTaskId) => services().session.domesticOutputMultiplier(taskId),
-            // 太守府格數與 i18n（PROG-2-11244）：空格派不進去時說明原因、引導文字走四語系
-            maxSlots: () => services().session.maxTaskSlots,
-            t: (key: string, ...args: Array<string | number>) => services().i18n.t(key, ...args.map(String)),
-            eventLine: () => services().session.governanceEventNotice,
-            journalPending: () => services().session.pendingMorningJournalCount + (services().session.seasonChronicleUnread ? 1 : 0),
-            choose: (taskId: DomesticTaskId) => services().session.chooseDomesticTask(taskId, (amount) => { gacha.grantCurrency('gold', amount); }),
-            // 任務格指派武將（GOV-04 / PROG-2-1159）：產出依武將屬性；指派變動即存檔
-            candidates: () => services().session.roster
-                .filter((general) => general.status !== 'dead')
-                .map((general) => ({ id: general.id, name: general.name, stats: services().session.domesticStatsOf(general) })),
-            assignedUid: (taskId: DomesticTaskId) => services().session.governanceAssignments.find((a) => a.task === taskId)?.generalUid ?? null,
-            assign: (taskId: DomesticTaskId, uid: string | null) => {
-                const session = services().session;
-                if (uid === null) session.unassignGovernor(taskId);
-                else if (!session.assignGovernor(taskId, uid).ok) return false;
-                void session.save().catch(() => undefined);
-                return true;
-            },
-            efficiency: (taskId: DomesticTaskId, uid: string) => {
-                const result = domesticAssignmentFor(services().session.roster.find((general) => general.id === uid)?.age, taskId);
-                return result.ok ? result.efficiency : 0;
-            },
-            // 子嗣郡城縣令（PROG-2-1162）：黃金產出加成；任命變動即存檔
-            magistrateCandidates: () => services().session.roster
-                .filter((general) => general.status !== 'dead' && isDescendant(general as { fatherId?: string; motherId?: string }))
-                .map((general) => ({ id: general.id, name: general.name, pol: services().session.domesticStatsOf(general).pol })),
-            magistrateUid: () => services().session.magistrateUid,
-            setMagistrate: (uid: string | null) => {
-                const ok = services().session.setMagistrate(uid);
-                if (ok) void services().session.save().catch(() => undefined);
-                return ok;
-            },
-            autoMode: () => services().session.autoGovernance,
-            setAutoMode: (on: boolean) => {
-                const filled = services().session.setAutoGovernance(on);
-                void services().session.save().catch(() => undefined);
-                return filled;
-            },
-        });
-        this._domestic = domestic;
-        this._domesticHost = await this._mountPreviewScreenHost('DomesticHost', 'domestic-screen', [
+        // 手動按按鈕與換季自動做（自動治理）共用這一條入帳路徑（PROG-2-12384）
+        const choose = (taskId: DomesticTaskId) => services().session.chooseDomesticTask(taskId, (amount) => { gacha.grantCurrency('gold', amount); });
+        services().session.bindDomesticRunner(choose);
+        const ux = await services().resource.loadJson<unknown>('data/domestic-ux', { tags: ['LobbyScene'] }).catch(() => null);
+        const tuning = parseDomesticUx(ux);
+        const deps = domesticSessionDeps(services().session, { choose, tuning: () => tuning, t: (key, ...args) => services().i18n.t(key, ...args.map(String)) });
+        const domestic = new DomesticPanelController(deps);
+        const leave = (go: () => void) => () => { this._closeDomestic(); go(); };
+        const host = this._domesticHost = await this._mountPreviewScreenHost('DomesticHost', 'domestic-screen', [
             { buttonId: 'btnClose', handler: () => { this._closeDomestic(); } },
-            { buttonId: 'btnFarming', handler: () => { void this._onClickDomesticTask(domestic, 'farming'); } },
-            { buttonId: 'btnCommerce', handler: () => { void this._onClickDomesticTask(domestic, 'commerce'); } },
-            { buttonId: 'btnDiplomacy', handler: () => { void this._onClickDomesticTask(domestic, 'diplomacy'); } },
-            { buttonId: 'btnArms', handler: () => { void this._onClickDomesticTask(domestic, 'arms'); } },
-            { buttonId: 'btnScouting', handler: () => { void this._onClickDomesticTask(domestic, 'scouting'); } },
-            { buttonId: 'btnAutoGov', handler: () => { domestic.autoAssign(); this._refreshDomestic(); } },
-            { buttonId: 'btnAutoMode', handler: () => { domestic.toggleAutoMode(); this._refreshDomestic(); } },
-            { buttonId: 'btnMagistrate', handler: () => { domestic.cycleMagistrate(); this._refreshDomestic(); } },
-            ...(['farming', 'commerce', 'diplomacy', 'arms', 'scouting'] as const).map((taskId) => ({
-                buttonId: `btnGov${taskId.charAt(0).toUpperCase()}${taskId.slice(1)}`,
-                handler: () => { domestic.cycleGovernor(taskId); this._refreshDomestic(); },
-            })),
             { buttonId: 'btnFastForward', handler: () => { void this._onClickFastForward(); } },
-            { buttonId: 'btnOpenRecruit', handler: () => { if (this._guardRecruitHallAccess()) { this._closeDomestic(); this._openRecruitHall(); } } },
-            { buttonId: 'btnOpenRival', handler: () => { this._closeDomestic(); this._openRivalDiplomacy(); } },
-            { buttonId: 'btnOpenWarehouse', handler: () => { this._closeDomestic(); this._openWarehouse(); } },
-            { buttonId: 'btnOpenJournalHub', handler: () => { this._closeDomestic(); this._openJournalHub(); } },
-            { buttonId: 'btnOpenRedFace', handler: () => { this._closeDomestic(); this.openRedFaceShowcase(); } },
+            { buttonId: 'btnOpenRecruit', handler: () => { if (this._guardRecruitHallAccess()) leave(() => this._openRecruitHall())(); } },
+            { buttonId: 'btnOpenRival', handler: leave(() => this._openRivalDiplomacy()) },
+            { buttonId: 'btnOpenWarehouse', handler: leave(() => this._openWarehouse()) },
+            { buttonId: 'btnOpenJournalHub', handler: leave(() => this._openJournalHub()) },
+            { buttonId: 'btnOpenRedFace', handler: leave(() => this.openRedFaceShowcase()) },
         ]);
-        this._domesticHost.node.active = false;
+        const toast = (message: string) => services().event.emit('SHOW_TOAST', { message, duration: 2.5 });
+        const ui = this._domestic = new DomesticScreenBinder(new DomesticMainModel(deps, domestic), {
+            toast,
+            onDone: () => {
+                const cue = domestic.takeOutcomeCue();
+                if (cue) void this._domesticOutcome.show(this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node, cue);
+                this._refreshLobbyHallTopbar();
+            },
+            onError: (error) => {
+                UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 內政任務失敗', error);
+                toast(error instanceof Error ? error.message : '內政任務失敗');
+            },
+            eventLine: () => deps.eventLine?.() ?? null,
+            journalPending: () => (deps.journalPending?.() ?? 0) > 0,
+        });
+        const attach = () => { if (host.binder) ui.attach(host.node, host.binder); };
+        attach();
+        const rebind = host.onOrientationRebuilt;
+        host.onOrientationRebuilt = (...args) => { rebind?.(...args); attach(); this._refreshDomestic(); };
+        host.node.active = false;
     }
 
     /**
@@ -3251,7 +3264,8 @@ export class LobbyScene extends Component {
         void this._settleYear1Goals();
         if (this._dailyReportDeferred) {
             this._dailyReportDeferred = false;
-            this._openDailyReportIfPending();
+            if (isReturnFromBattle()) this._quietDailyReport(); // 戰後靜默閘：日報收進信箱
+            else this._openDailyReportIfPending();
         }
         const deferredSeason = this._deferredSeasonReportOpen;
         this._deferredSeasonReportOpen = null;
@@ -3340,6 +3354,19 @@ export class LobbyScene extends Component {
         this._bringNodeToFront(this._dailyReportHost.node);
         applyFlowView(this._dailyReportHost.binder, report.getFlowView());
         applyNewsAvatars(this._dailyReportHost.node, report.newsRows, DAILY_REPORT_MAX_LINES);
+    }
+
+    /** 戰後靜默閘：有待讀日報就收進信箱（玩家點「去看看」才翻開），日報面板維持隱藏 */
+    private _quietDailyReport(): void {
+        if (!this._dailyReportHost) return;
+        this._dailyReportHost.node.active = false;
+        if (!this._dailyReport || this._isNewPlayer || this._isOpeningInProgress()) return;
+        const session = services().session;
+        const d = new Date();
+        const dateKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        if (session.fileSeasonDigest([buildDailyDigestNote(session.gameTime.totalSeasonsElapsed, dateKey)]) === 0) return;
+        void session.save().catch(() => undefined);
+        this._mindPanel?.refresh();
     }
 
     /** 復仇取回（RET-05）：扣掉缺糧紀錄、依擲出的百分比加回糧草，存檔後按鈕隱藏 */
@@ -4678,7 +4705,8 @@ export class LobbyScene extends Component {
         this._redFaceHost.node.active = false;
         // 新手開場第四幕：首戰通過後第一次回大廳自動展示紅顏；展示時就記下，不重複彈
         if (services().session.shouldShowOpeningRedFace) {
-            this.openRedFaceShowcase();
+            // 戰後首次回大廳靜默閘：紅顏池展示不自動彈（記成已展示，不會之後補彈；大廳入口仍可手動開）
+            if (!isReturnFromBattle()) this.openRedFaceShowcase();
             void services().session.markOpeningRedFaceShown();
         }
     }
@@ -6357,6 +6385,7 @@ export class LobbyScene extends Component {
                     services().event.emit('SHOW_TOAST', { message, duration: 3 });
                 }
                 // 季度治理報告與治理事件（領地治理 §G，PROG-2-1773）
+                if (payload?.autoDomestic) services().event.emit('SHOW_TOAST', { message: autoDomesticLine((key, ...args) => services().i18n.t(key, ...args.map(String)), payload.autoDomestic), duration: 4 });
                 if (payload?.governanceReport) services().event.emit('SHOW_TOAST', { message: payload.governanceReport, duration: 3 });
                 if (payload?.domesticOutcomeCues?.length) this._playDomesticSeasonCues(payload.domesticOutcomeCues);
                 if (payload?.governanceEventLine) services().event.emit('SHOW_TOAST', { message: payload.governanceEventLine, duration: 3 });
@@ -6497,37 +6526,21 @@ export class LobbyScene extends Component {
         }
         host.node.active = true;
         this._bringNodeToFront(host.node);
+        // 上次可能是被返回鍵直接收起，選人列先關掉
+        this._domestic?.close();
         this._refreshDomestic();
     }
 
     private _closeDomestic(): void {
+        this._domestic?.close();
         if (this._domesticHost) {
             this._domesticHost.node.active = false;
         }
     }
 
+    /** 沒開著就不重畫，免得背後載頭像 */
     private _refreshDomestic(): void {
-        const binder = this._domesticHost?.binder;
-        if (!binder || !this._domestic) {
-            return;
-        }
-        const view = this._domestic.getFlowView();
-        applyFlowView(binder, view);
-        void loadGeneralNameTagStyle().then((style) => applyGeneralNameTags(binder, view.nameTags, style));
-    }
-
-    private async _onClickDomesticTask(domestic: DomesticPanelController, taskId: DomesticTaskId): Promise<void> {
-        try {
-            await domestic.choose(taskId);
-            const cue = domestic.takeOutcomeCue();
-            if (cue) void this._domesticOutcome.show(this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node, cue);
-        } catch (error) {
-            UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 內政任務失敗', error);
-            services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '內政任務失敗', duration: 2.5 });
-        } finally {
-            this._refreshDomestic();
-            this._refreshLobbyHallTopbar();
-        }
+        if (this._domesticHost?.node.active) this._domestic?.refresh();
     }
 
     private _closeJobChange(): void {
@@ -9068,6 +9081,13 @@ export class LobbyScene extends Component {
      * 確保所有子系統（轉蛋、武將、內政、出征、商城等）返回時，100% 穩定回到幕府主政廳。
      */
     public returnToLobbyHall(): void {
+        // 從學府入學「前往商城」開的商城：關閉後回到入學畫面（張數重新讀取），不回大廳主畫面
+        if (this._academyShopPending) {
+            this._academyShopPending = false;
+            if (this._shop.shopMainHost) this._shop.shopMainHost.node.active = false;
+            void this._academyFlow?.returnFromShop();
+            return;
+        }
         if (this._gachaHost) this._gachaHost.node.active = false;
         this._releaseGachaRewardPools();
         if (this._shop.shopMainHost) this._shop.shopMainHost.node.active = false;

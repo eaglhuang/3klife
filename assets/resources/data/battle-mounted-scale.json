@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "note": "武將顯示比例（只動顯示，不動戰鬥判定與數值；敵我一致）。footDisplayScale＝步戰武將的顯示倍率：頭頂到腳底（不含武器）約等於同深度敵方騎兵含馬總高（使用者 12/16）。騎馬武將只看人不看馬：騎手的頭與上身＝站立武將（headMatch 1.0），倍率＝footDisplayScale × headMatch / riderRootScale（騎乘骨架把騎手縮成約 0.49 倍），馬跟著等比，含馬總高比步戰高是對的。腳底（骨架原點）不動，仍對齊格子。",
+  "footDisplayScale": 0.143,
+  "defaultRiderRootScale": 0.485,
+  "headMatch": 1.0,
+  "labelToFootRatio": 1.35,
+  "headroom": { "topLimitRatio": 0.1, "maxShiftRatio": 0.06, "minScale": 0.7 },
+  "infoBar": { "marginRatio": 0.015, "halfWidthRatio": 0.03, "maxShiftRatio": 0.03, "minScale": 1, "fadeOpacity": 0.45 },
+  "generals": {
+    "lu_bu": { "riderRootScale": 0.49351 },
+    "guan_yu": { "riderRootScale": 0.48243 },
+    "zhao_yun": { "riderRootScale": 0.47182 }
+  }
+}

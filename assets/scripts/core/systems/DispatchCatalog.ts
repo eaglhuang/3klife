@@ -5,7 +5,7 @@
  * 規格（武將日誌與離線互動系統.md (doc_spec_0015) §E-3）未給任務清單，以下為暫定值，
  * 待企劃定案後整份替換。需求標籤對齊 careerClass／role，故事標籤用日誌類別。
  */
-import type { DispatchJobDef, DispatchState } from './DispatchJobs';
+import type { DispatchJobDef, DispatchReward, DispatchState } from './DispatchJobs';
 import { dispatchQualityOf, type DispatchQuality } from './DispatchQuality';
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -16,8 +16,15 @@ export const DISPATCH_JOB_CATALOG: readonly DispatchJobDef[] = [
     { jobId: 'FARM', name: '屯田督導', tags: ['Scholar'], requiredStats: { pol: 60 }, storyTags: ['GROWTH'], durationMs: 6 * HOUR_MS, rewardText: '糧草 120', reward: { resource: 'food', amount: 120 } },
     { jobId: 'ESCORT', name: '商路護送', tags: ['Combat'], requiredStats: { str: 60 }, storyTags: ['DISPATCH'], durationMs: 3 * HOUR_MS, rewardText: '黃金 200', reward: { resource: 'gold', amount: 200 } },
     { jobId: 'PERSUADE', name: '遊說名士', tags: ['Scholar'], requiredStats: { cha: 65, int: 60 }, storyTags: ['INTERACTION'], durationMs: 8 * HOUR_MS, rewardText: '名聲 10', reward: { resource: 'fame', amount: 10 } },
-    { jobId: 'RAID', name: '夜探敵營', tags: ['Scout'], requiredStats: { int: 70 }, storyTags: ['BATTLE'], durationMs: 2 * HOUR_MS, rewardText: '敵情一份、名聲 15', reward: { resource: 'fame', amount: 15 }, highRisk: true },
+    { jobId: 'RAID', name: '夜探敵營', tags: ['Scout'], requiredStats: { int: 70 }, storyTags: ['BATTLE'], durationMs: 2 * HOUR_MS, rewardText: '名聲 15', reward: { resource: 'fame', amount: 15 }, highRisk: true },
 ];
+
+const DISPATCH_RESOURCE_NAME: Readonly<Record<DispatchReward['resource'], string>> = { food: '糧草', gold: '黃金', fame: '名聲' };
+
+/** 派遣完成句裡的收穫：實際入帳的數量，不是清單上的基準值 */
+export function dispatchGainText(resource: DispatchReward['resource'], amount: number): string {
+    return `${DISPATCH_RESOURCE_NAME[resource]} ${amount}`;
+}
 
 /** 派遣板列；與 JournalHubController 的 DispatchBoardRow 同形 */
 export interface DispatchCatalogRow {

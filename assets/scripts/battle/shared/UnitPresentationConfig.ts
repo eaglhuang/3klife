@@ -2,6 +2,8 @@ import { ActionClip, UnitAction, UnitPresentationConfig } from './UnitPresentati
 import { MOVE_GAIT_TUNING } from './MoveFeedback';
 import type { DenseSquadTuning } from './DenseSquad';
 import { cavalryLookFor } from './TroopAttackProfile';
+import { HeadroomTuning, InfoBarTuning, parseHeadroomTuning, parseInfoBarTuning } from './GeneralHeadroom';
+import mountedScaleJson from '../../../resources/data/battle-mounted-scale.json';
 
 /** 資源存於私有素材包；遊戲端只保存載入路徑與共用動畫映射。 */
 export interface UnitSpineConfig extends UnitPresentationConfig {
@@ -107,10 +109,30 @@ export function setMountedList(raw: unknown): void {
 function pickTier(tiers: number[], ridingTier: number): number | undefined {
   return tiers.filter(t => t <= ridingTier).sort((a, b) => b - a)[0];
 }
-function mountedConfig(cacheKey: string, path: string, foot: number, clips: UnitSpineConfig['clips'], castClip?: ActionClip): UnitSpineConfig {
+/** 頭頂被上方資訊列蓋住時的下移／縮小參數（資料檔 headroom 區塊）。 */
+export const GENERAL_HEADROOM_TUNING: HeadroomTuning = parseHeadroomTuning((mountedScaleJson as { headroom?: unknown }).headroom);
+export const GENERAL_INFOBAR_TUNING: InfoBarTuning = parseInfoBarTuning((mountedScaleJson as { infoBar?: unknown }).infoBar);
+/** 步行武將的基準顯示比例與頭頂標籤高度（騎馬版以此為基準放大）；比例在資料檔，缺漏時用預設。 */
+const BASE_DISPLAY_SCALE = 0.22;
+const BASE_LABEL_TO_FOOT = 230;
+const footScaleData = (mountedScaleJson as { footDisplayScale?: number }).footDisplayScale;
+export const GENERAL_DISPLAY_SCALE = typeof footScaleData === 'number' && footScaleData > 0.05 && footScaleData <= 0.4 ? footScaleData : BASE_DISPLAY_SCALE;
+/** 腳底到名牌／本體高度（圖層像素）隨顯示倍率等比，避讓框、頂部資訊列避讓、站牌位置都跟著對準。 */
+export const GENERAL_LABEL_TO_FOOT = BASE_LABEL_TO_FOOT * GENERAL_DISPLAY_SCALE / BASE_DISPLAY_SCALE;
+export interface MountedScaleData { defaultRiderRootScale: number; headMatch: number; labelToFootRatio: number; generals: Record<string, { riderRootScale: number }> }
+/** 騎馬武將顯示倍率 = headMatch / riderRootScale（讓騎手頭與上身與步行版同大）；資料缺漏或不合理時回 1（維持舊顯示）。 */
+export function mountedScaleFor(key: string, data: MountedScaleData = mountedScaleJson as MountedScaleData): { displayScale: number; labelToFoot: number } {
+  const rider = data.generals?.[key]?.riderRootScale ?? data.defaultRiderRootScale;
+  const match = data.headMatch;
+  const ok = Number.isFinite(rider) && rider > 0.2 && rider <= 1 && Number.isFinite(match) && match > 0.5 && match < 1.5;
+  const mul = ok ? match / rider : 1;
+  const labelRatio = ok && Number.isFinite(data.labelToFootRatio) && data.labelToFootRatio >= 1 ? data.labelToFootRatio : 1;
+  return { displayScale: GENERAL_DISPLAY_SCALE * mul, labelToFoot: GENERAL_LABEL_TO_FOOT * labelRatio };
+}
+function mountedConfig(key: string, cacheKey: string, path: string, foot: number, clips: UnitSpineConfig['clips'], castClip?: ActionClip): UnitSpineConfig {
   let config = mountedCache.get(cacheKey);
   if (!config) {
-    config = { path, displayScale: 0.22, labelToFoot: 230, footOffset: { x: foot, y: 0 },
+    config = { path, ...mountedScaleFor(key), footOffset: { x: foot, y: 0 },
       walkGroundSpeed: 1251.14, speedMultiplier: 2, maxAnimationSpeed: MAX_WALK_ANIMATION_SPEED, mirrorSkin: 'hand_mirror',
       footfallIntervalSec: CAVALRY_GALLOP_PERIOD_SEC / 2, bobPx: 0, clips, ...(castClip ? { castClip } : {}) };
     mountedCache.set(cacheKey, config);
@@ -129,7 +151,7 @@ function listMountedConfig(key: string, ridingTier: number): UnitSpineConfig | n
   const an = (name: string): string => leaf.animations?.[name] ?? name;
   const attack = an('attack_spear');
   const cast = leaf.animations?.cast;
-  return mountedConfig(`list:${key}#${tier}`, `spine/${leaf.skeleton.replace(/^spine\//, '').replace(/\.json$/, '')}`, 0, {
+  return mountedConfig(key, `list:${key}#${tier}`, `spine/${leaf.skeleton.replace(/^spine\//, '').replace(/\.json$/, '')}`, 0, {
     idle: clip(an('idle'), 1.6, true), move: clip(an('gallop'), CAVALRY_GALLOP_PERIOD_SEC, true, 'trot'), retreat: clip(an('retreat'), 1.2, true, an('gallop')),
     attack: clip(attack, 1.2, false, 'thrust'), hit: clip(an('hit'), 0.8), dodge: clip(an('dodge'), 0.9, false, an('hit')), fall: clip(an('fall'), 1.8, false, an('hit')),
   }, cast && cast !== attack ? clip(cast, 2, false, attack) : undefined);
@@ -139,7 +161,7 @@ function legacyMountedConfig(key: string, ridingTier: number): UnitSpineConfig |
   if (!art) return null;
   const tier = pickTier(Object.keys(art.looks).map(Number), ridingTier);
   if (tier === undefined) return null;
-  return mountedConfig(`legacy:${key}#${tier}`, `spine/generals/${art.dir}/${art.looks[tier]}`, 0, {
+  return mountedConfig(key, `legacy:${key}#${tier}`, `spine/generals/${art.dir}/${art.looks[tier]}`, 0, {
     idle: clip('idle', 1.6, true), move: clip('gallop', CAVALRY_GALLOP_PERIOD_SEC, true, 'trot'), retreat: clip('retreat', 1.2, true, 'gallop'),
     attack: clip('attack_spear', 1.2, false, 'thrust'), hit: clip('hit', 0.8), dodge: clip('dodge', 0.9, false, 'hit'), fall: clip('fall', 1.8, false, 'hit'),
   });
@@ -175,7 +197,7 @@ export function generalSpineConfig(id: string, templateId?: string | null, ridin
   }
   let config = generalCache.get(key);
   if (!config) {
-    config = { path: `spine/generals/${key}/${art.name}`, displayScale: 0.22, labelToFoot: 230, footOffset: { x: art.footX, y: 0 },
+    config = { path: `spine/generals/${key}/${art.name}`, displayScale: GENERAL_DISPLAY_SCALE, labelToFoot: GENERAL_LABEL_TO_FOOT, footOffset: { x: art.footX, y: 0 },
       walkGroundSpeed: 93.33, speedMultiplier: 2, maxAnimationSpeed: MAX_WALK_ANIMATION_SPEED, mirrorSkin: 'hand_mirror', clips: clips('general', 1.6) };
     generalCache.set(key, config);
   }

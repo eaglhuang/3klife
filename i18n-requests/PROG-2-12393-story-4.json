@@ -1,0 +1,705 @@
+{
+  "task": "PROG-2-12393",
+  "requests": [
+    {
+      "key": "mission.story.aa2ca2da",
+      "zhTW": "主使反過來暗算你，你在回營路上遭人伏擊。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清查內奸」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.78917c0b",
+      "zhTW": "打草驚蛇，嫌疑人連夜銷毀證據，你還被人倒打一耙。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清查內奸」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.da31d85b",
+      "zhTW": "你在酒肆後巷截住了接頭人，截得一封未送出的信。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清查內奸」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.6ce41d0b",
+      "zhTW": "接頭人被捕，供出了什長。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清查內奸」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.015670f0",
+      "zhTW": "抓到的是替人跑腿的什長，真正的主使藏得更深。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清查內奸」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.4f25316f",
+      "zhTW": "酒囊的主人在半路換了人，線索斷了。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清查內奸」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.38c66254",
+      "zhTW": "你被人認出，夜裡有人在你的水囊裡下了藥。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清查內奸」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.e0534295",
+      "zhTW": "你識破了這是敵人故意留下的假線索，沒有冤枉任何人。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清查內奸」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.8406ecbb",
+      "zhTW": "你把證據擱置待查，避免了一場冤案。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清查內奸」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.17273760",
+      "zhTW": "證據真偽難辨，只得先不聲張。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清查內奸」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.2b1249ed",
+      "zhTW": "你被假線索牽著走，反被人告了一狀。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清查內奸」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.3bb901f4",
+      "zhTW": "人贓俱獲，什長當場癱軟，把接頭的人與日期全數供出。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清查內奸」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.fa279b80",
+      "zhTW": "他還交出了敵方聯絡人手上的一半信物。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清查內奸」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.488702ce",
+      "zhTW": "什長伏法，營中軍情外洩的缺口終於堵住。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清查內奸」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.3c1c1407",
+      "zhTW": "什長察覺風聲，先一步逃往敵境。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清查內奸」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.23497490",
+      "zhTW": "什長拔刀拒捕，誤傷了你的人。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清查內奸」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.2c8d0b84",
+      "zhTW": "你在軍議上故意放出假的換防時刻，參軍果然當夜派人送信，被你當場拿下。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清查內奸」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.22d11574",
+      "zhTW": "你反過來利用他的聯絡人，往敵營送出了一份假情報。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清查內奸」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.62bd3053",
+      "zhTW": "參軍嘴硬到底，只肯承認其中一條線。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清查內奸」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.0234d984",
+      "zhTW": "參軍被拆穿，主將震怒，連夜下令徹查。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清查內奸」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.65df8dbd",
+      "zhTW": "參軍反過來指你誣陷，營中一時議論紛紛。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清查內奸」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.ddcd92d8",
+      "zhTW": "參軍狗急跳牆，與你的武將動了手，人也跑了。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清查內奸」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.c3c02580",
+      "zhTW": "你配合敵人演了一場「抓內奸」的好戲，敵人以為得計，暴露了真正的聯絡點。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清查內奸」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.7bc808f0",
+      "zhTW": "營中因此多了一條反探的耳目。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清查內奸」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.3c739828",
+      "zhTW": "敵人的反間計被你拆解，順便揪出了送假證據的細作。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清查內奸」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.b2ff1438",
+      "zhTW": "敵人察覺你已識破，立刻收網，什麼也沒留下。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清查內奸」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.53c72a03",
+      "zhTW": "你配合演戲時漏了破綻，被敵人反將一軍。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清查內奸」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.421af3a0",
+      "zhTW": "你在更夫換班的空檔摸進偏院，順手把卷宗抄了一份，原件一點都沒動。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「夜探庫房」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.61ccde1f",
+      "zhTW": "你找到了卷宗的抄本，雖然只有幾頁，卻足以讓人起疑。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「夜探庫房」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.f703beb6",
+      "zhTW": "老書吏收了你的好處，替你把偏院的門開了一條縫。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「夜探庫房」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.722b58f6",
+      "zhTW": "卷宗找到了，但已經殘缺，只能看出一部分。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「夜探庫房」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.ce118c32",
+      "zhTW": "更夫提前巡過來，你只好先退出去，什麼都沒拿到。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「夜探庫房」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.d54bdead",
+      "zhTW": "你踩翻了庫房外的鐵桶，驚動了守衛，被逼著從屋頂跳下，摔傷了腳。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「夜探庫房」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.92ce5b48",
+      "zhTW": "這一處竟是樞紐，拔掉之後半張網失去聯絡。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「搗毀細作網」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.d0cd7916",
+      "zhTW": "一處聯絡點就是全部，細作被連根拔起。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「搗毀細作網」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.faf1db48",
+      "zhTW": "只拔掉了一處，其餘細作聞風四散，換了暗號。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「搗毀細作網」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.281d5ee3",
+      "zhTW": "撲了個空，聯絡點早已人去樓空。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「搗毀細作網」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.377899a2",
+      "zhTW": "你闖入的是一處陷阱，細作放火滅口，武將受傷。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「搗毀細作網」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.f5d6fecd",
+      "zhTW": "同夜收網，七名細作全數落網，連藏在米缸裡的暗號簿都被搜出。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「搗毀細作網」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.057abf03",
+      "zhTW": "主要細作落網，只跑了個小嘍囉。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「搗毀細作網」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.d813223e",
+      "zhTW": "收網時慢了半步，細作們已先散了。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「搗毀細作網」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.c944d82d",
+      "zhTW": "細作反抗激烈，主事者負傷。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「搗毀細作網」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.c8b62dc9",
+      "zhTW": "你按暗號順序一處處摸清，把整張網畫成了一幅地圖。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「搗毀細作網」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.7ddf777d",
+      "zhTW": "地圖指向一座關口後的酒肆，那裡才是真正的總壇。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「搗毀細作網」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.6a9b202c",
+      "zhTW": "摸清了半張網，先拔掉了最外圍的幾處。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「搗毀細作網」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.59ca940c",
+      "zhTW": "暗號每三日一換，你追得氣喘吁吁。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「搗毀細作網」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.5e19a0f8",
+      "zhTW": "你被細作反跟蹤，夜裡遭人暗算。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「搗毀細作網」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.b8c6b8ac",
+      "zhTW": "全網拔除，那名年輕細作痛哭認罪，願替你傳遞假情報。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「搗毀細作網」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.d73c4155",
+      "zhTW": "他成了你安插在敵人身邊的一枚棋子。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「搗毀細作網」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.9d709cde",
+      "zhTW": "細作全數落網，策反未成，倒也乾淨利落。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「搗毀細作網」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.811c2449",
+      "zhTW": "策反的人臨陣反悔，放走了同夥。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「搗毀細作網」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.d13fef8a",
+      "zhTW": "策反的細作竟是反咬一口的死士。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「搗毀細作網」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.b17db6a5",
+      "zhTW": "總壇被端，細作名冊整本落入你手，各處聯絡點一夜之間全斷。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「搗毀細作網」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.8d22000c",
+      "zhTW": "你一眼看出名冊裡有幾個名字是我方的人，才沒有誤傷。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「搗毀細作網」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.d7fbd0f8",
+      "zhTW": "名冊裡牽出了鄰郡一位太守的名字。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「搗毀細作網」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.96e8f58a",
+      "zhTW": "端掉總壇，餘黨潰散，主要人物全數就擒。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「搗毀細作網」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.8bb7c302",
+      "zhTW": "總壇的首腦先一步走脫，只留下一屋子灰燼。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「搗毀細作網」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.8c5794e8",
+      "zhTW": "酒肆被縱火，武將在火場中負傷。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「搗毀細作網」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.be7ac9e6",
+      "zhTW": "你與首腦在雨夜單獨談了一個時辰，他把整張網的線頭交到你手裡。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「搗毀細作網」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.e03296b8",
+      "zhTW": "這張網從此替你傳遞假消息，連敵人的下一步動向都能提前知道。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「搗毀細作網」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.8d10fa8c",
+      "zhTW": "首腦願意合作，網的一半歸了你。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「搗毀細作網」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.4fe4cfd2",
+      "zhTW": "首腦拒絕了你，但沒有出賣你，只是把網收了起來。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「搗毀細作網」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.8b1e2836",
+      "zhTW": "談判破裂，首腦當場殺出重圍。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「搗毀細作網」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.f4b7b454",
+      "zhTW": "假商隊把守軍引到了山的另一頭，你的人趁機截下了大半糧車，還全身而退。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「假商隊調虎離山」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.a6781bbb",
+      "zhTW": "守軍被引開了一半，你的人帶走了一小批糧，順利撤出。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「假商隊調虎離山」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.c6573148",
+      "zhTW": "假商隊在關卡前被盤問，卻靠著路引過了關，還順手拿到一份行軍的情報。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「假商隊調虎離山」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.e7691579",
+      "zhTW": "糧隊只被拖慢了半日，你沒能截下多少東西。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「假商隊調虎離山」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.1d6cd9bc",
+      "zhTW": "守軍看穿了假商隊，你們只能掉頭返回，什麼都沒撈到。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「假商隊調虎離山」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.702e3036",
+      "zhTW": "你的人在峽口被守軍扣下，你自己也險些被俘，最後靠一名老兵拚死救出，只是傷勢不輕。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「假商隊調虎離山」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.70bca5c4",
+      "zhTW": "「出使東吳離間盟約」圓滿達成，還意外帶回了額外的見聞與人情。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「出使東吳離間盟約」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.77d85154",
+      "zhTW": "「出使東吳離間盟約」如期完成，不辱使命。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「出使東吳離間盟約」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.2cdda041",
+      "zhTW": "「出使東吳離間盟約」半途受阻，無功而返。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「出使東吳離間盟約」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.1c5e595c",
+      "zhTW": "「出使東吳離間盟約」兵敗，主事者被敵人擒獲，需設法營救。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「出使東吳離間盟約」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.cbf69bb1",
+      "zhTW": "「出使東吳離間盟約」誤入險地，遭人截擊，隨行人員折損，主事者帶傷脫身。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「出使東吳離間盟約」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.d17ebaa6",
+      "zhTW": "「出使東吳離間盟約」途中遇襲，折損部分隨從。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「出使東吳離間盟約」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.4171588a",
+      "zhTW": "「出使東吳離間盟約」雖遭小挫，已有退路，人員無大礙。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「出使東吳離間盟約」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.3b93c08d",
+      "zhTW": "「勘察行軍地形」圓滿達成，還意外帶回了額外的見聞與人情。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「勘察行軍地形」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.01d148cd",
+      "zhTW": "「勘察行軍地形」如期完成，不辱使命。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「勘察行軍地形」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.9c1dc1b0",
+      "zhTW": "「勘察行軍地形」半途受阻，無功而返。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「勘察行軍地形」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.4fa3249e",
+      "zhTW": "「勘察行軍地形」誤入險地，遭人截擊，隨行人員折損，主事者帶傷脫身。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「勘察行軍地形」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.49ea100b",
+      "zhTW": "「勘察行軍地形」途中遇襲，折損部分隨從。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「勘察行軍地形」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.56efcb33",
+      "zhTW": "「勘察行軍地形」雖遭小挫，已有退路，人員無大礙。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「勘察行軍地形」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.2d3d2bb1",
+      "zhTW": "「清掃邊境哨站」圓滿達成，還意外帶回了額外的見聞與人情。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清掃邊境哨站」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.7e227029",
+      "zhTW": "「清掃邊境哨站」如期完成，不辱使命。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清掃邊境哨站」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.1697006c",
+      "zhTW": "「清掃邊境哨站」半途受阻，無功而返。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清掃邊境哨站」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.189a6faa",
+      "zhTW": "「清掃邊境哨站」誤入險地，遭人截擊，隨行人員折損，主事者帶傷脫身。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清掃邊境哨站」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.7cda186f",
+      "zhTW": "「清掃邊境哨站」途中遇襲，折損部分隨從。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清掃邊境哨站」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.b8620597",
+      "zhTW": "「清掃邊境哨站」雖遭小挫，已有退路，人員無大礙。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清掃邊境哨站」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.4c978dfd",
+      "zhTW": "你挖到了老參，醫館的掌櫃親自出門迎你。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「山中採藥」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.4f6f2c51",
+      "zhTW": "你採齊了一批好藥，醫館按價收了下來。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「山中採藥」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.6cfd5fe7",
+      "zhTW": "你認得幾味少見的藥草，採藥的隊伍走得很穩。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「山中採藥」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.78d4e3f6",
+      "zhTW": "藥採得不夠多，只能勉強交差。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「山中採藥」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.1ac24599",
+      "zhTW": "山上起了霧，你們在林子裡兜了半天才下山，什麼都沒採到。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「山中採藥」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.2baca9cf",
+      "zhTW": "山路上一塊碎石滑下，你的腿被壓傷，只能讓同伴抬著下山。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「山中採藥」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.e29492a5",
+      "zhTW": "舊井挖開了，清水湧了上來，商隊一路感激，給的報酬比說好的還多。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「西域商路」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.09085a94",
+      "zhTW": "商隊平安穿過了沙丘，你也分到了應得的酬勞。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「西域商路」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.b6b6e145",
+      "zhTW": "你按時分水，商隊裡沒有人渴死，大夥都服你。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「西域商路」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.d6e5bffc",
+      "zhTW": "商隊繞了遠路，雖然趕到了，酬勞卻打了折扣。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「西域商路」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.00b21d98",
+      "zhTW": "風沙起得太猛，商隊只能停下紮營，等風停了再說。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「西域商路」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.195b8f77",
+      "zhTW": "你選錯了路，水囊很快見底，你被拖著走了一程，身體虛弱得很，只能休養。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「西域商路」的結果敘事，你＝玩家"
+    }
+  ]
+}

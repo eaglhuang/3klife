@@ -145,6 +145,7 @@ import { normalizeRelationEventKeys } from '../systems/RelationEvents';
 import { normalizeNpcMemory, normalizeNpcPlayerId, type NpcMemoryRecord } from '../systems/NpcMemoryReadModel';
 import type { EncounterState } from '../../shared/life/LifeEncounterModel';
 import { isEmptyEncounterState, normalizeEncounterState } from '../life/LifeEncounterSettlement';
+import { isEmptyStreetEncounterState, normalizeStreetEncounterState, type StreetEncounterState } from '../life/StreetEncounterRoller';
 import { isEmptyPracticeJoinState, normalizePracticeJoinState, type LifePracticeJoinState } from '../life/LifeStreetPractice';
 import { normalizeUnlockHistory, type SandtableStageId } from '../systems/SandtableProgress';
 import { normalizeStartingTalisman, type StartingSpiritTalisman } from '../systems/TeachingSpiritTalisman';
@@ -171,6 +172,12 @@ import { normalizePayrollGiftLog, type PayrollGiftLog } from '../economy/Payroll
 export const PLAYER_SAVE_KEY = 'player.save';
 /** 備份槽的 key 後綴（DS-14）：主檔為 `<key>`，上一份有效存檔為 `<key>.bak` */
 export const PLAYER_SAVE_BACKUP_SUFFIX = '.bak';
+/** 「重新開始」前留的整局備份（PROG-2-12361）：只留最近一份，主檔、旁路鍵與相關資料一起存 */
+export const PLAYER_SAVE_RESTART_SUFFIX = '.restart';
+/** 對調還原時暫放目前這局的中繼鍵；成功後刪除，失敗時留著就不會遺失 */
+export const PLAYER_SAVE_SWAP_SUFFIX = '.swap';
+/** 跟著主檔一起備份、重新開始時一起清掉的相關資料鍵（只含本遊戲的存檔資料，不含音量語言等設定） */
+export const PLAYER_SAVE_COMPANION_KEYS: readonly string[] = ['generals_active', 'generals_active_ids', 'rollup_history', 'sync.action-log', 'sync.meta'];
 /** deck 為後加的選填欄位（讀舊檔補 []），所以版本維持 1，不讓既有存檔失效 */
 export const PLAYER_SAVE_SCHEMA_VERSION = 1;
 
@@ -234,6 +241,8 @@ export interface PlayerSaveSnapshot {
     lifeEncounter?: EncounterState;
     /** 街上一起練的每日上限與冷卻（PROG-2-12265）；舊檔缺欄位讀回為空，版號不升 */
     lifePractice?: LifePracticeJoinState;
+    /** 街頭奇遇狀態（PROG-2-12369）：本季計數、冷卻、婉拒、保底旗標；選填欄位，舊檔缺值讀回為空狀態，版號不升、不改既有欄位 */
+    streetEncounter?: StreetEncounterState;
     /** 武將心智（PROG-2-9146）：事件流與累計器；選填欄位，舊檔缺值讀回為空心智，版號不升（自帶 v） */
     generalMind?: GeneralMindSave;
     /** Legacy_Count（跨世代成就次數，RET-07）；後加的選填欄位，舊檔讀回為 0 */
@@ -893,6 +902,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...npcSaveFields(snapshot),
         ...(snapshot.lifeEncounter !== undefined && !isEmptyEncounterState(normalizeEncounterState(snapshot.lifeEncounter)) ? { lifeEncounter: normalizeEncounterState(snapshot.lifeEncounter) } : {}),
         ...(snapshot.lifePractice !== undefined && !isEmptyPracticeJoinState(normalizePracticeJoinState(snapshot.lifePractice)) ? { lifePractice: normalizePracticeJoinState(snapshot.lifePractice) } : {}),
+        ...(snapshot.streetEncounter !== undefined && !isEmptyStreetEncounterState(normalizeStreetEncounterState(snapshot.streetEncounter)) ? { streetEncounter: normalizeStreetEncounterState(snapshot.streetEncounter) } : {}),
         ...(snapshot.legacyCount !== undefined ? { legacyCount: normalizeLegacyCount(snapshot.legacyCount) } : {}),
         ...(snapshot.officerState !== undefined ? { officerState: normalizeOfficerState(snapshot.officerState) } : {}),
         ...(snapshot.sandtableMarkersPlaced !== undefined ? { sandtableMarkersPlaced: normalizeSandtableMarkersPlaced(snapshot.sandtableMarkersPlaced) } : {}),
@@ -1048,6 +1058,37 @@ function normalizePendingLifespanDeaths(value: unknown): PendingLifespanDeath[] 
         !!item && typeof item.generalId === 'string' && typeof item.age === 'number' && Number.isFinite(item.age));
 }
 
+/** 重新開始／還原視窗要寫清楚的「會失去什麼」 */
+export interface SaveBrief {
+    year: number;
+    season: number;
+    generals: number;
+    /** 備份時間（毫秒）；目前這局沒有 */
+    savedAt: number | null;
+}
+
+export type SaveRestartFailure = 'NO_SAVE' | 'BACKUP_FAILED' | 'CLEAR_FAILED' | 'NO_BACKUP' | 'BACKUP_INVALID' | 'RESTORE_FAILED';
+export type SaveRestartResult = { ok: true } | { ok: false; reason: SaveRestartFailure };
+
+interface RestartEnvelope {
+    v: 1;
+    savedAt: number;
+    snapshot: PlayerSaveSnapshot;
+    /** 相關資料鍵的原值；該鍵當時不存在記 null */
+    companions: Record<string, unknown>;
+    /** 名冊快取（localStorage）；沒有記 null */
+    roster?: string | null;
+}
+
+export function briefOfSnapshot(snapshot: PlayerSaveSnapshot, savedAt: number | null = null): SaveBrief {
+    return {
+        year: snapshot.gameTime.currentYear,
+        season: snapshot.gameTime.currentSeason,
+        generals: snapshot.roster.length,
+        savedAt,
+    };
+}
+
 export class PlayerSaveService {
     private _ready: Promise<void> | null = null;
     private _lastLoadRecoveredFromBackup = false;
@@ -1117,6 +1158,145 @@ export class PlayerSaveService {
         await this._adapter.delete(this._key);
         await this._adapter.delete(this._backupKey);
         await this._adapter.delete(this._revKey);
+    }
+
+    private get _restartKey(): string {
+        return `${this._key}${PLAYER_SAVE_RESTART_SUFFIX}`;
+    }
+
+    private get _swapKey(): string {
+        return `${this._key}${PLAYER_SAVE_SWAP_SUFFIX}`;
+    }
+
+    /** 讀出並驗證一份整局備份；沒有回 null，壞了回 'BAD' */
+    private async _readEnvelope(key: string): Promise<RestartEnvelope | null | 'BAD'> {
+        const raw = await this._adapter.get<unknown>(key);
+        if (raw === null || raw === undefined) return null;
+        try {
+            const env = raw as Partial<RestartEnvelope>;
+            if (env.v !== 1 || typeof env.savedAt !== 'number' || typeof env.companions !== 'object' || env.companions === null) return 'BAD';
+            // 驗證會一併把舊版存檔補欄位升到目前格式
+            return { v: 1, savedAt: env.savedAt, snapshot: validatePlayerSaveSnapshot(env.snapshot), companions: env.companions as Record<string, unknown>, roster: typeof env.roster === 'string' ? env.roster : null };
+        } catch {
+            return 'BAD';
+        }
+    }
+
+    private async _captureEnvelope(snapshot: PlayerSaveSnapshot, now: number, roster: string | null): Promise<RestartEnvelope> {
+        const companions: Record<string, unknown> = {};
+        for (const key of PLAYER_SAVE_COMPANION_KEYS) companions[key] = (await this._adapter.get<unknown>(key)) ?? null;
+        return { v: 1, savedAt: now, snapshot: validatePlayerSaveSnapshot(snapshot), companions, roster };
+    }
+
+    /** 寫入後讀回比對；任何一步失敗都回 false（例如空間不足） */
+    private async _writeVerified(key: string, env: RestartEnvelope): Promise<boolean> {
+        try {
+            await this._adapter.set(key, env);
+            const back = await this._readEnvelope(key);
+            return back !== null && back !== 'BAD' && JSON.stringify(back.snapshot) === JSON.stringify(env.snapshot) && back.savedAt === env.savedAt;
+        } catch {
+            return false;
+        }
+    }
+
+    /** 目前這局的摘要（年季、武將數）；沒有存檔回 null */
+    public async describeCurrent(): Promise<SaveBrief | null> {
+        try {
+            const snap = await this.load();
+            return snap ? briefOfSnapshot(snap) : null;
+        } catch {
+            return null;
+        }
+    }
+
+    /** 上一局備份的摘要；沒有或壞掉回 null */
+    public async describeRestartBackup(): Promise<SaveBrief | null> {
+        await this._ensureReady();
+        const env = await this._readEnvelope(this._restartKey);
+        return env && env !== 'BAD' ? briefOfSnapshot(env.snapshot, env.savedAt) : null;
+    }
+
+    /**
+     * 重新開始：先把目前這局完整備份（只留最近一份），寫入並讀回驗過才清舊檔。
+     * 備份失敗（例如空間不足）就停下，舊檔一個字都不動。只清本遊戲的存檔鍵，音量語言等設定不碰。
+     */
+    public async restartWithBackup(now: number = Date.now(), roster: string | null = null): Promise<SaveRestartResult> {
+        await this._ensureReady();
+        let snapshot: PlayerSaveSnapshot | null;
+        try {
+            snapshot = await this.load();
+        } catch {
+            return { ok: false, reason: 'BACKUP_FAILED' };
+        }
+        if (!snapshot) return { ok: false, reason: 'NO_SAVE' };
+        let env: RestartEnvelope;
+        try {
+            env = await this._captureEnvelope(snapshot, now, roster);
+        } catch {
+            return { ok: false, reason: 'BACKUP_FAILED' };
+        }
+        if (!(await this._writeVerified(this._restartKey, env))) return { ok: false, reason: 'BACKUP_FAILED' };
+        try {
+            await this.clear();
+            for (const key of PLAYER_SAVE_COMPANION_KEYS) await this._adapter.delete(key);
+            await this._adapter.delete(this._swapKey);
+        } catch {
+            return { ok: false, reason: 'CLEAR_FAILED' };
+        }
+        return { ok: true };
+    }
+
+    /** 備份裡的名冊快取（還原時由畫面端寫回 localStorage）；沒有回 null */
+    public async restartBackupRoster(): Promise<string | null> {
+        await this._ensureReady();
+        const env = await this._readEnvelope(this._restartKey);
+        return env && env !== 'BAD' ? env.roster ?? null : null;
+    }
+
+    /**
+     * 還原上一局：目前這局與備份對調，兩份都不會遺失。
+     * 順序：目前這局先存到中繼鍵（驗過）→ 主檔換成備份 → 備份槽換成原本這局 → 刪中繼鍵。
+     * 中途失敗時中繼鍵還留著目前這局的完整資料。
+     */
+    public async restoreFromRestartBackup(now: number = Date.now(), currentRoster: string | null = null): Promise<SaveRestartResult> {
+        await this._ensureReady();
+        const backup = await this._readEnvelope(this._restartKey);
+        if (backup === null) return { ok: false, reason: 'NO_BACKUP' };
+        if (backup === 'BAD') return { ok: false, reason: 'BACKUP_INVALID' };
+        let current: PlayerSaveSnapshot | null = null;
+        try {
+            current = await this.load();
+        } catch {
+            current = null;
+        }
+        let swapEnv: RestartEnvelope | null = null;
+        if (current) {
+            try {
+                swapEnv = await this._captureEnvelope(current, now, currentRoster);
+            } catch {
+                return { ok: false, reason: 'RESTORE_FAILED' };
+            }
+            if (!(await this._writeVerified(this._swapKey, swapEnv))) return { ok: false, reason: 'RESTORE_FAILED' };
+        }
+        try {
+            await this.save(backup.snapshot);
+            for (const key of PLAYER_SAVE_COMPANION_KEYS) {
+                const value = backup.companions[key];
+                if (value === null || value === undefined) await this._adapter.delete(key);
+                else await this._adapter.set(key, value);
+            }
+            const check = await this.load();
+            if (!check || JSON.stringify(check) !== JSON.stringify(backup.snapshot)) throw new Error('verify');
+        } catch {
+            return { ok: false, reason: 'RESTORE_FAILED' };
+        }
+        if (swapEnv) {
+            // 備份槽換成原本這局；失敗時中繼鍵仍留著，這局沒有遺失
+            if (await this._writeVerified(this._restartKey, swapEnv)) {
+                try { await this._adapter.delete(this._swapKey); } catch { /* 中繼鍵殘留無害，下次重新開始會清掉 */ }
+            }
+        }
+        return { ok: true };
     }
 
     private get _revKey(): string {

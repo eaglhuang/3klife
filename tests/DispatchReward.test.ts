@@ -6,6 +6,7 @@ import { GameSession } from '../assets/scripts/core/managers/GameSession';
 import { DISPATCH_JOB_CATALOG } from '../assets/scripts/core/systems/DispatchCatalog';
 import { dispatchRewardAmount } from '../assets/scripts/core/systems/DispatchJobs';
 import { BASE_RESOURCE_CAPS } from '../assets/scripts/core/systems/ResourceCap';
+import type { JournalEntry } from '../assets/scripts/core/systems/JournalLog';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 
 const HOUR = 60 * 60 * 1000;
@@ -59,6 +60,31 @@ export function createDispatchRewardSuite(): TestSuite {
         goldSession.recordLoginAt(3 * HOUR, (amount) => granted.push(amount));
         assert.equals(1, granted.length);
         assert.isTrue(granted[0] > 0);
+    });
+
+    suite.test('完成日誌寫實際入帳的數量；快滿時只寫裝得下的；夜探敵營只寫名聲', () => {
+        const last = (session: GameSession) => (session as unknown as { _journal: { entries: JournalEntry[] } })._journal.entries.filter((e) => e.entryId.startsWith('DISPATCH_JOB-'))[0];
+        const farm = sessionWith(hero('farmer', 'Scholar', { pol: 99 }));
+        const before = farm.military.food;
+        farm.dispatchJobById('FARM', 0);
+        farm.settleDispatchJobs(6 * HOUR);
+        assert.isTrue(farm.military.food > before);
+        assert.isTrue(last(farm).summary.includes(`糧草 ${farm.military.food - before}`));
+        assert.equals(`糧草 ${farm.military.food - before}`, last(farm).summaryArgs![2]);
+
+        const full = sessionWith(hero('farmer', 'Scholar', { pol: 99 }));
+        (full as unknown as { _military: { food: number; foodCap: number } })._military.food = full.military.foodCap - 7;
+        full.dispatchJobById('FARM', 0);
+        full.settleDispatchJobs(6 * HOUR);
+        assert.equals('糧草 7', last(full).summaryArgs![2]);
+
+        const raid = sessionWith(hero('spy', 'Scout', { int: 99 }));
+        const fame = raid.fame;
+        raid.dispatchJobById('RAID', 0);
+        raid.settleDispatchJobs(2 * HOUR);
+        assert.equals(`名聲 ${raid.fame - fame}`, last(raid).summaryArgs![2]);
+        assert.isTrue(raid.fame > fame);
+        assert.equals('名聲 15', DISPATCH_JOB_CATALOG.find((j) => j.jobId === 'RAID')!.rewardText);
     });
 
     return suite;

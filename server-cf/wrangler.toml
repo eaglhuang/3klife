@@ -18,6 +18,8 @@ GOOGLE_CLIENT_IDS = ""
 GOOGLE_PLAY_PACKAGE = ""
 # 內容包 CDN 位址（R2 公開網域，https）；空白＝內容下行尚未開放
 CONTENT_CDN_BASE = ""
+# Web 訪客建立帳號時驗 Cloudflare Turnstile；"false"＝關閉（預設）。密鑰用 wrangler secret put TURNSTILE_SECRET_KEY
+TURNSTILE_ENABLED = "false"
 
 [[durable_objects.bindings]]
 name = "PLAYER_AUTHORITY"
@@ -72,6 +74,8 @@ GOOGLE_CLIENT_IDS = ""
 # Google Play 套件名稱；空白＝尚未開放 Google Play 購買。服務帳戶 JSON 用 wrangler secret put GOOGLE_SERVICE_ACCOUNT_JSON
 GOOGLE_PLAY_PACKAGE = ""
 CONTENT_CDN_BASE = ""
+# Web 訪客建立帳號時驗 Cloudflare Turnstile；"false"＝關閉（預設）。密鑰用 wrangler secret put TURNSTILE_SECRET_KEY
+TURNSTILE_ENABLED = "false"
 
 [[env.staging.durable_objects.bindings]]
 name = "PLAYER_AUTHORITY"

@@ -39,7 +39,7 @@ import { AutoPauseGate, isAutoPauseDanger, type AutoPauseSnapshot } from '../../
 import { loadAutoPausePref } from '../../core/systems/BattleSettingsView';
 import { openAutoPausePrompt } from './AutoPausePrompt';
 import { endTurnNeedsDeploy, needDeployHintVisible } from '../shared/EndTurnDeployGate';
-import { AUTO_END_TURN_HINT_KEY, isEndTurnLocked, shouldShowAutoEndTurnHint } from '../shared/AutoEndTurnHint';
+import { isEndTurnLocked, pickAutoEndHint, shouldShowAutoEndTurnHint } from '../shared/AutoEndTurnHint';
 
 export class TurnFlowManager {
   private _advanceTurnGeneration = 0;
@@ -60,6 +60,8 @@ export class TurnFlowManager {
   private _autoEndPending = false;
   /** 部署額度用完觸發的自動結束回合正在推進，到 finalizeAdvance 才解鎖（PROG-2-10557） */
   private _autoEndAdvancing = false;
+  /** 新手首戰「會自動結束回合」說明已顯示過（只說明第一次） */
+  private _autoAdvanceExplained = false;
   /** 「請先部署」常駐提示目前是否顯示；只在狀態改變時寫一行戰報（PROG-2-10812） */
   private _needDeployHintShown = false;
   /** 自動代打關鍵時刻暫停（PROG-2-11158）：偵測器與目前開著的提示窗關閉函式 */
@@ -122,8 +124,11 @@ export class TurnFlowManager {
     if (this.bridge.blockIfDefenseUndeployed?.('end_turn')) return;
     // 場上沒有任何存活我方單位：不推進，明確提示請先部署（自動代打時不擋，避免卡住自動流程）
     const units = c.ctrl.state?.units;
+    // 沒派兵上場一律用紅字提醒：手動被擋時、自動代打（不擋回合）時都提示場上沒有我方單位
+    const notDeployedRed = (): void => c.deployRuntime?.showToast(services().i18n.tr('ui.battle.end_turn.not_deployed_red', '還沒派兵上場！'), 3, { placement: 'center', color: new Color(255, 70, 60, 255) });
+    if (this.bridge.isAutoPlayActive && units && endTurnNeedsDeploy(units.values(), Faction.Player)) notDeployedRed();
     if (!this.bridge.isAutoPlayActive && units && endTurnNeedsDeploy(units.values(), Faction.Player)) {
-      c.deployRuntime?.showToast(services().i18n.t('ui.battle.end_turn.need_deploy'), 3, { placement: 'center' });
+      notDeployedRed();
       // 被擋下時兵種卡列輕閃，讓玩家一眼看到該往哪裡部署（PROG-2-10812）
       c.battleScenePanel?.flashTroopCards?.();
       // 被擋下也要同步常駐提示：開局或全滅時提示應已顯示，這裡兜底不漏
@@ -456,8 +461,10 @@ export class TurnFlowManager {
         ? ''
         : battleTr('battle.hud.deploy_progress', '已部署 {0}/{1}，可繼續部署或按結束回合', progress.used, progress.limit);
     if (showAutoHint) {
-      // 兵力用完：置中提示一句即將自動結束回合（走 i18n），並鎖住結束回合鈕直到推進收尾
-      c.deployRuntime?.showToast(services().i18n.t(AUTO_END_TURN_HINT_KEY), BATTLE_TURN_FLOW_TIMING.deployCompletedToastSec, { placement: 'center', transient: true });
+      // 兵力用完：提示即將自動結束回合（走 i18n），並鎖住結束回合鈕直到推進收尾；新手首戰第一次改頂部說明一次
+      const hint = pickAutoEndHint(c.ctrl?.tutorialBattle === true, this._autoAdvanceExplained);
+      if (hint.markExplained) this._autoAdvanceExplained = true;
+      c.deployRuntime?.showToast(services().i18n.t(hint.key), BATTLE_TURN_FLOW_TIMING.deployCompletedToastSec, { placement: hint.placement, transient: true });
     } else if (text) {
       c.deployRuntime?.showToast(text, BATTLE_TURN_FLOW_TIMING.deployCompletedToastSec);
     }

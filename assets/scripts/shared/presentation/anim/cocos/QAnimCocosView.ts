@@ -43,8 +43,77 @@ export class QHeadView implements IQActor {
         sg.fill();
     }
 
+    /**
+     * 放掉頭像圖：QImg 與 Disc/Img 的 spriteFrame 設 null。
+     * 頭像還回池、或退回彩色方塊頭時呼叫，避免 Sprite 還握著已被快取銷毀的舊圖（updateUVs 空值）。
+     */
+    clearFaceFrames(): void {
+        for (const path of ['QImg', 'Disc/Img']) {
+            let n: Node | null = this.head;
+            for (const seg of path.split('/')) n = n ? n.getChildByName(seg) : null;
+            const sp = n?.getComponent(Sprite);
+            if (sp) sp.spriteFrame = null;
+        }
+    }
+
+    /**
+     * 臉還沒載好或載失敗時的外觀：勢力旗色圓形＋白邊＋姓氏（沒有姓氏就只有圓）。永遠不是方塊。
+     * 臉載好後再呼叫 setAvatar / setBoxHead 會蓋掉它。
+     */
+    setBadge(color: Color, headH: number, text: string): void {
+        this.clearFaceFrames();
+        this.headH = headH;
+        this.lift = 0;
+        const g = this.gfx;
+        g.clear();
+        g.fillColor = new Color(255, 255, 255, 255);
+        g.circle(0, 0, headH * 0.5 + 3);
+        g.fill();
+        g.fillColor = color;
+        g.circle(0, 0, headH * 0.5);
+        g.fill();
+        const oldDisc = this.head.getChildByName('Disc');
+        if (oldDisc) oldDisc.active = false;
+        if (this.box) {
+            const b = this.box;
+            for (const n of [b.ringW.node, b.ringC.node, b.qImg.node, b.disc, b.name.node, b.barBg.node, b.barFill.node]) n.active = false;
+        }
+        let ln = this.head.getChildByName('BadgeText');
+        if (!ln) {
+            ln = new Node('BadgeText');
+            ln.layer = Layers.Enum.UI_2D;
+            ln.addComponent(UITransform);
+            const lb = ln.addComponent(Label);
+            lb.isBold = true;
+            lb.horizontalAlign = Label.HorizontalAlign.CENTER;
+            lb.verticalAlign = Label.VerticalAlign.CENTER;
+            const ol = ln.addComponent(LabelOutline);
+            ol.color = new Color(30, 22, 16, 255);
+            ol.width = 3;
+            this.head.addChild(ln);
+        }
+        ln.active = text.length > 0;
+        const lb = ln.getComponent(Label)!;
+        const fs = Math.max(14, Math.floor(headH * 0.5));
+        lb.fontSize = fs;
+        lb.lineHeight = fs + 2;
+        lb.string = text;
+        lb.color = new Color(255, 250, 235, 255);
+        ln.getComponent(UITransform)!.setContentSize(headH, headH);
+        ln.setPosition(0, 0, 0);
+        this.shadow.setPosition(0, 0, 0);
+        this.head.setPosition(0, headH * 0.5, 0);
+    }
+
+    private _hideBadge(): void {
+        const ln = this.head.getChildByName('BadgeText');
+        if (ln) ln.active = false;
+    }
+
     /** 領出來時設定外觀（placeholder：彩色方塊＋眼睛＋鼻子，看得出左右翻轉） */
     setup(color: Color, headH: number): void {
+        this.clearFaceFrames();
+        this._hideBadge();
         this.headH = headH;
         const g = this.gfx;
         g.clear();
@@ -72,6 +141,7 @@ export class QHeadView implements IQActor {
      * 節點只在第一次建立，之後換頭像只換 SpriteFrame（走池重用）。
      */
     setAvatar(frame: SpriteFrame, headH: number, lift: number, bodyColor: Color, crop: { scale: number; dy: number }): void {
+        this._hideBadge();
         this.headH = headH;
         this.lift = lift;
         const g = this.gfx;
@@ -127,6 +197,7 @@ export class QHeadView implements IQActor {
         circular: boolean; frameColor: Color; outline: Color; ringPx: number; outlinePx: number;
         crop: { scale: number; dy: number }; name: string; lift: number;
     }): void {
+        this._hideBadge();
         this.headH = headH;
         this.lift = opts.lift;
         this.gfx.clear();
@@ -171,6 +242,7 @@ export class QHeadView implements IQActor {
             this.box = { ringW, ringC, qImg, disc: discNode, discImg, name, barBg, barFill, shadowSp };
         }
         const b = this.box;
+        for (const n of [b.ringW.node, b.ringC.node, b.name.node, b.barBg.node, b.barFill.node]) n.active = true;
         const D = headH;
         const size = (n: Node, w: number, h: number, y = 0): void => {
             n.getComponent(UITransform)!.setContentSize(w, h);

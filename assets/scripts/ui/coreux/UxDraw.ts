@@ -1,0 +1,142 @@
+// @spec-source → 季報信箱與日報新畫面（PROG-2-12399）
+/**
+ * UxDraw — 「畫面清單」：排版模組只算出要畫哪些方框、文字、大頭、圖片、按鈕，由 UxPainter 畫出來。
+ * 純 TS、不依賴 cc，所以同一份清單可以單元測試，也可以直接輸出預覽圖。
+ * 座標以左上角為原點、y 向下，單位是邏輯尺寸；乘上 frame.scale 才是畫面尺寸。
+ *
+ * Unity 對照：像 IMGUI 的指令清單，Painter 再把它對應到物件池裡的節點。
+ */
+export interface UxInsets { left: number; right: number; top: number; bottom: number }
+export interface UxRect { x: number; y: number; w: number; h: number }
+
+export type UxTextColor = 'cream' | 'dim' | 'hi' | 'ink' | 'brown' | 'red';
+export type UxBoxStyle = 'cover' | 'header' | 'row' | 'rowOn' | 'rowDone' | 'paper' | 'panel' | 'tag' | 'line'
+    | 'stick' | 'stickHead' | 'tube' | 'tubeBand';
+export type UxButtonStyle = 'dark' | 'danger' | 'gold' | 'row' | 'rowOn' | 'rowDone';
+
+export interface UxBox extends UxRect { k: 'box'; style: UxBoxStyle }
+export interface UxText extends UxRect {
+    k: 'text'; text: string; size: number; color: UxTextColor;
+    align?: 'left' | 'center' | 'right'; valign?: 'top' | 'middle'; bold?: boolean; wrap?: boolean;
+}
+/** 武將大頭；id 空字串畫剪影 */
+export interface UxHead extends UxRect { k: 'head'; id: string; faded?: boolean }
+/** 圖片；portrait 疊在背景上（立繪），path 空字串＝只有立繪。framed＝裁在框內並加邊；否則鋪滿全畫面當底 */
+export interface UxImage extends UxRect { k: 'image'; path: string; bright: number; framed?: boolean; portrait?: UxRect & { id: string } }
+export interface UxButton extends UxRect {
+    k: 'button'; name: string; action: string; style: UxButtonStyle;
+    label?: string; sub?: string; size?: number; icon?: 'left' | 'right'; disabled?: boolean;
+}
+export type UxItem = UxBox | UxText | UxHead | UxImage | UxButton;
+
+export interface UxFrame {
+    portrait: boolean;
+    scale: number;
+    /** 邏輯寬高（含安全區） */
+    w: number; h: number;
+    /** 扣掉安全區後可以放東西的範圍 */
+    safe: UxRect;
+}
+
+/** 字與按鈕下限（邏輯尺寸）：換算到 667×375、800×360、360×800 的手機上仍有 12px 與 44px */
+export const UX_MIN = { landscape: { font: 29, tap: 106 }, portrait: { font: 13, tap: 48 } } as const;
+const NO_INSETS: UxInsets = { left: 0, right: 0, top: 0, bottom: 0 };
+
+export function uxFrame(width: number, height: number, insets: UxInsets = NO_INSETS): UxFrame {
+    const portrait = height > width;
+    const innerW = Math.max(1, width - insets.left - insets.right);
+    const innerH = Math.max(1, height - insets.top - insets.bottom);
+    const scale = portrait ? Math.min(innerW / 390, innerH / 720) : Math.min(innerW / 1600, innerH / 816);
+    return {
+        portrait, scale, w: width / scale, h: height / scale,
+        safe: { x: insets.left / scale, y: insets.top / scale, w: innerW / scale, h: innerH / scale },
+    };
+}
+
+/** 估算字寬：全形算 1、半形算 0.58（略為高估，寧可先換行） */
+export function uxTextWidth(text: string, size: number): number {
+    let cells = 0;
+    for (const ch of text) cells += (ch.codePointAt(0) ?? 0) < 0x2e80 ? 0.58 : 1;
+    return cells * size;
+}
+
+export const UX_LINE = 1.45;
+
+/** 估算換行後的行數；每行留一個字的空間給標點避頭尾 */
+export function uxLineCount(text: string, size: number, width: number): number {
+    const usable = Math.max(size, width - size * 0.6);
+    return text.split('\n').reduce((n, line) => n + Math.max(1, Math.ceil(uxTextWidth(line, size) / usable)), 0);
+}
+
+/** 從大字往小字試，回傳放得下的字級與高度；連最小字都放不下時 fits 為 false */
+export function uxFitText(text: string, width: number, maxHeight: number, size: number, min: number): { size: number; height: number; fits: boolean } {
+    for (let s = size; ; s = Math.max(min, s - 1)) {
+        const height = Math.ceil(uxLineCount(text, s, width) * s * UX_LINE);
+        if (height <= maxHeight) return { size: s, height, fits: true };
+        if (s <= min) return { size: min, height: maxHeight, fits: false };
+    }
+}
+
+/** 整頁底：先鋪深色，背景圖還在載入時不會透出後面的大廳 */
+export function uxBackdrop(f: UxFrame, path: string, bright = 0.42): UxItem[] {
+    const full = { x: 0, y: 0, w: f.w, h: f.h };
+    return [{ k: 'box', style: 'cover', ...full }, { k: 'image', path, bright, ...full }];
+}
+
+/** 上方標題列：返回鈕、標題、一行說明。回傳內容區起點 y */
+export function uxHeader(f: UxFrame, out: UxItem[], o: { back: string; backName: string; title: string; sub: string }): number {
+    const p = f.portrait;
+    const h = p ? 58 : 122;
+    const { x, y, w } = f.safe;
+    const tap = p ? UX_MIN.portrait.tap : UX_MIN.landscape.tap;
+    const font = p ? 14 : 32;
+    const pad = p ? 8 : 28;
+    const btnW = Math.ceil(uxTextWidth(o.back, font) + (p ? 34 : 88));
+    out.push({ k: 'box', style: 'header', x: 0, y: 0, w: f.w, h: y + h });
+    out.push({ k: 'button', name: o.backName, action: 'back', style: 'dark', icon: 'left', label: o.back, size: font, x: x + pad, y: y + (h - tap) / 2, w: btnW, h: tap });
+    const tx = x + pad + btnW + (p ? 10 : 28);
+    const tw = x + w - pad - tx;
+    out.push({ k: 'text', text: o.title, size: p ? 18 : 44, color: 'cream', bold: true, x: tx, y: y + (p ? 5 : 8), w: tw, h: p ? 26 : 60 });
+    out.push({ k: 'text', text: o.sub, size: p ? 13 : 29, color: 'dim', x: tx, y: y + (p ? 31 : 68), w: tw, h: p ? 20 : 44 });
+    return y + h + (p ? 12 : 24);
+}
+
+/** 換頁列：左右箭頭加頁碼；第一頁不能往前、最後一頁不能往後 */
+export function uxPager(f: UxFrame, out: UxItem[], r: UxRect, page: number, pages: number, name: string): void {
+    const bw = f.portrait ? 72 : 150;
+    out.push({ k: 'button', name: `${name}Prev`, action: 'page:-1', style: 'dark', icon: 'left', disabled: page <= 0, x: r.x, y: r.y, w: bw, h: r.h });
+    out.push({ k: 'text', text: `${page + 1} / ${pages}`, size: f.portrait ? 15 : 32, color: 'cream', align: 'center', x: r.x + bw, y: r.y, w: r.w - bw * 2, h: r.h });
+    out.push({ k: 'button', name: `${name}Next`, action: 'page:1', style: 'dark', icon: 'right', disabled: page >= pages - 1, x: r.x + r.w - bw, y: r.y, w: bw, h: r.h });
+}
+
+/** 鋪滿（cover）：回傳圖片要畫的矩形，置中、可能超出 box */
+export function uxCover(box: UxRect, imageW: number, imageH: number): UxRect {
+    const s = Math.max(box.w / imageW, box.h / imageH);
+    return { w: imageW * s, h: imageH * s, x: box.x + (box.w - imageW * s) / 2, y: box.y + (box.h - imageH * s) / 2 };
+}
+
+/** 把一頁放得下的列數與是否要換頁一次算好 */
+export function uxRows(total: number, height: number, rowH: number, gap: number, pagerH: number): { perPage: number; pages: number } {
+    const all = Math.max(1, Math.floor((height + gap) / (rowH + gap)));
+    if (total <= all) return { perPage: all, pages: 1 };
+    const perPage = Math.max(1, Math.floor((height - pagerH) / (rowH + gap)));
+    return { perPage, pages: Math.ceil(total / perPage) };
+}
+
+/** 人物立繪（2:3），cx 為中線、bottom 為腳底 */
+export function uxHero(id: string, cx: number, bottom: number, h: number): UxItem {
+    const r = { x: cx - h / 3, y: bottom - h, w: h * 2 / 3, h };
+    return { k: 'image', path: '', bright: 1, ...r, portrait: { id, ...r } };
+}
+
+/** 某個人說一句話的紙卡 */
+export function uxSay(f: UxFrame, out: UxItem[], r: UxRect, name: string, text: string): void {
+    const p = f.portrait;
+    const padX = p ? 14 : 30;
+    const nameH = p ? 22 : 44;
+    const fit = uxFitText(text, r.w - padX * 2, r.h - nameH - (p ? 12 : 20), p ? 15 : 34, p ? UX_MIN.portrait.font : UX_MIN.landscape.font);
+    const y = r.y + (r.h - nameH - fit.height) / 2;
+    out.push({ k: 'box', style: 'paper', ...r });
+    out.push({ k: 'text', text: name, size: p ? 15 : 32, bold: true, color: 'brown', x: r.x + padX, y, w: r.w - padX * 2, h: nameH });
+    out.push({ k: 'text', text, size: fit.size, color: 'ink', wrap: true, valign: 'top', x: r.x + padX, y: y + nameH, w: r.w - padX * 2, h: fit.height });
+}

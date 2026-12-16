@@ -111,11 +111,18 @@ export function createLifeProtoEntryWiringSuite(): TestSuite {
         }
     });
 
-    suite.test('練習熱區沒人時給下一步與一鍵回大街，不改人物占用規則（PROG-2-10727）', () => {
+    suite.test('練習熱區沒人時不擋玩家：名冊可用武將代練、再不行由主角補位，並在提示條說明是誰（PROG-2-12355）', () => {
         const src = read(SCENE_SRC);
-        assert.isTrue(src.includes('this.showNoPersonPanel();'), '無人時未開提示面板');
-        assert.isTrue(src.includes("this.t('life.practice.noPerson.next')"), '提示缺下一步');
-        assert.isTrue(src.includes('onTap: () => this.enterScene(street)'), '提示面板缺回大街鈕');
+        const m = /private onPracticeSpot\(spot: PracticeSpot\): void \{[\s\S]*?\r?\n    \}\r?\n/.exec(src);
+        assert.isTrue(!!m, '找不到 onPracticeSpot');
+        assert.isFalse(src.includes('showNoPersonPanel'), '「沒有人」面板應已移除');
+        assert.isTrue(m![0].includes('this.pickStandInGeneral()'), '場景沒人時未挑名冊武將代練');
+        assert.isTrue(m![0].includes('PROTAGONIST_PRACTICE_ID'), '名冊也空時未由主角補位');
+        assert.isTrue(m![0].includes("this.t('life.practice.standIn'") && m![0].includes("this.t('life.practice.soloHint')"), '提示條缺代練／主角說明');
+        assert.isTrue(/LifeSkillPracticePanel\.open\(/.test(m![0]), '沒人時也要真的開技能面板');
+        // 代練人選：跳過已死與被占用（出征、學府、傳承等）的武將
+        const p = /private pickStandInGeneral\(\)[\s\S]*?\r?\n    \}\r?\n/.exec(src);
+        assert.isTrue(!!p && p[0].includes("status !== 'dead'") && p[0].includes('occupiedGeneralIds()'), '代練人選未跳過已死或被占用者');
     });
 
     suite.test('命中順序：天空觸控層先建、建築本體後建（後建者在上層先命中）；名稱／雪／光層不接觸控', () => {

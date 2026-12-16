@@ -5,13 +5,15 @@
  *  - 只有一個舞台節點（掛在大廳 Canvas 最上層、重複使用）；賓客頭像節點固定 5 個，依序重用，播完收起不銷毀。
  *  - 座標一律用「Canvas 寬高比例＋中心點」，不寫死像素與橫式假設；尺寸變動時下次播放自然重排。
  *  - 武將說的話（古代口吻）用一般對話框；主角內心 OS 另起一行淡色小字，前綴「（心想）」，不是武將說的。
- *  - 頭像只用既有貼圖（GeneralAvatarLoader），不新增圖集、不用逐幀動畫；走路／彈出用節點補間。
+ *  - 說話的人半身像固定在框內左側、頭肩高出框上緣，名字只在右側出現一次；其他賓客是框上方的小頭像（位置算式在 FunStageLayout）。
+ *  - 圖片只用既有貼圖（GeneralAvatarLoader），不新增圖集、不用逐幀動畫；滑入／彈出用節點補間。
  *  - modal 模式（FUN-02／04）：暗幕＋點一下換下一句、右上「跳過」；light 模式（FUN-03）：不擋操作，
- *    武將頭像走進來說一句，玩家一碰畫面就收（不擋其他按鈕）。
+ *    武將半身像滑進來說一句，玩家一碰畫面就收（不擋其他按鈕）。
  *
  * Unity 對照：像一個 DialogueStage prefab，Show(plan) 回傳 Task，跳過時 Task 以 skipped 完成。
  */
-import { Color, Graphics, Label, Node, Sprite, SpriteFrame, UITransform, Vec3, Canvas, director, tween, Tween, UIOpacity, input, Input } from 'cc';
+import { Color, Graphics, Label, Node, Sprite, SpriteFrame, Rect, UITransform, Vec3, Canvas, director, tween, Tween, input, Input } from 'cc';
+import { fitBottom, funStageLayout, portraitUpperRect, type FunStageLayout } from './FunStageLayout';
 
 const STAGE_NAME = 'FunStage';
 const MAX_SLOTS = 5;
@@ -26,6 +28,9 @@ const NAME_COLOR = new Color(255, 214, 120, 255);
 const TEXT_COLOR = new Color(250, 240, 214, 255);
 /** 主角內心 OS：淡藍灰小字，和武將的暖白對話明顯分開 */
 const OS_COLOR = new Color(165, 190, 214, 255);
+/** 主角內心話的底色塊，和武將說的話分開 */
+const OS_FILL = new Color(30, 44, 60, 235);
+const OS_BAR = new Color(104, 140, 178, 255);
 const NARRATION_COLOR = new Color(226, 214, 190, 255);
 
 export interface FunStageSlot {
@@ -46,6 +51,11 @@ export interface FunStageBeat {
     noteText?: string;
 }
 
+export interface FunStageSpeakerArt {
+    frame: SpriteFrame;
+    kind: 'bust' | 'portrait' | 'avatar';
+}
+
 export interface FunStagePlan {
     mode: 'modal' | 'light';
     slots: readonly FunStageSlot[];
@@ -54,7 +64,10 @@ export interface FunStagePlan {
     osPrefix: string;
     skipLabel: string;
     tapLabel: string;
+    /** 小頭像（兩人以上時，其他賓客用） */
     loadAvatar: (generalId: string) => Promise<SpriteFrame | null>;
+    /** 說話者的大圖：半身像 → 立繪（舞台自行裁上半身）→ 大頭照 */
+    loadSpeaker: (generalId: string) => Promise<FunStageSpeakerArt | null>;
     /** 每句開始時通知（記次數、播音效） */
     onBeat?: (index: number) => void;
 }
@@ -72,6 +85,11 @@ interface StageNodes {
     slots: Array<{ node: Node; sprite: Sprite; name: Label }>;
     panel: Node;
     panelGfx: Graphics;
+    bust: Node;
+    bustSprite: Sprite;
+    /** 文字層，疊在半身像之上 */
+    words: Node;
+    osGfx: Graphics;
     speaker: Label;
     text: Label;
     os: Label;
@@ -130,7 +148,6 @@ function build(root: Node): StageNodes {
         const node = new Node(`Guest${i}`);
         node.layer = root.layer;
         node.addComponent(UITransform);
-        node.addComponent(UIOpacity);
         const spriteNode = new Node('Avatar');
         spriteNode.layer = root.layer;
         spriteNode.addComponent(UITransform);
@@ -149,11 +166,26 @@ function build(root: Node): StageNodes {
     panel.addComponent(UITransform);
     const panelGfx = panel.addComponent(Graphics);
     stage.addChild(panel);
-    const speaker = makeLabel(panel, 'Speaker', 30, NAME_COLOR);
-    const text = makeLabel(panel, 'Text', 32, TEXT_COLOR);
-    const os = makeLabel(panel, 'OS', 26, OS_COLOR);
-    const note = makeLabel(panel, 'Note', 24, NAME_COLOR);
-    const tap = makeLabel(panel, 'Tap', 22, OS_COLOR);
+    const bust = new Node('Bust');
+    bust.layer = root.layer;
+    bust.addComponent(UITransform);
+    const bustSprite = bust.addComponent(Sprite);
+    bustSprite.sizeMode = Sprite.SizeMode.CUSTOM;
+    stage.addChild(bust);
+    const words = new Node('Words');
+    words.layer = root.layer;
+    words.addComponent(UITransform);
+    const osGfx = words.addComponent(Graphics);
+    stage.addChild(words);
+    const speaker = makeLabel(words, 'Speaker', 30, NAME_COLOR);
+    const text = makeLabel(words, 'Text', 32, TEXT_COLOR);
+    const os = makeLabel(words, 'OS', 26, OS_COLOR);
+    const note = makeLabel(words, 'Note', 24, NAME_COLOR);
+    const tap = makeLabel(words, 'Tap', 22, OS_COLOR);
+    // 長句縮字塞進框內，不截斷
+    text.overflow = Label.Overflow.SHRINK;
+    os.overflow = Label.Overflow.SHRINK;
+    note.verticalAlign = Label.VerticalAlign.BOTTOM;
     tap.horizontalAlign = Label.HorizontalAlign.RIGHT;
     tap.verticalAlign = Label.VerticalAlign.BOTTOM;
     const skip = new Node('Skip');
@@ -164,7 +196,7 @@ function build(root: Node): StageNodes {
     skipLabel.verticalAlign = Label.VerticalAlign.CENTER;
     stage.addChild(skip);
     root.addChild(stage);
-    return { root: stage, backdrop, slots, panel, panelGfx, speaker, text, os, note, tap, skip, skipLabel };
+    return { root: stage, backdrop, slots, panel, panelGfx, bust, bustSprite, words, osGfx, speaker, text, os, note, tap, skip, skipLabel };
 }
 
 function ensureNodes(canvas: Node): StageNodes {
@@ -184,8 +216,9 @@ function sizeOf(node: Node, w: number, h: number): void {
     node.getComponent(UITransform)!.setContentSize(w, h);
 }
 
-/** 版面：全部以 Canvas 寬高比例算，座標原點在 Canvas 中心 */
-function layout(n: StageNodes, W: number, H: number, plan: FunStagePlan): void {
+/** 版面：位置由 FunStageLayout 依 Canvas 寬高比例算，座標原點在 Canvas 中心 */
+function layout(n: StageNodes, W: number, H: number, plan: FunStagePlan): FunStageLayout {
+    const L = funStageLayout(W, H, plan.mode, plan.slots.length);
     sizeOf(n.root, W, H);
     n.root.setPosition(0, 0, 0);
     n.backdrop.clear();
@@ -194,30 +227,24 @@ function layout(n: StageNodes, W: number, H: number, plan: FunStagePlan): void {
         n.backdrop.rect(-W / 2, -H / 2, W, H);
         n.backdrop.fill();
     }
-    const avatar = Math.round(H * 0.2);
-    const count = Math.max(1, plan.slots.length);
     n.slots.forEach((slot, i) => {
-        const used = i < plan.slots.length;
-        slot.node.active = used;
-        if (!used) return;
-        // 賓客橫排：x 依人數均分 0.2～0.8（單人置中），y 約 0.55 處（畫面高度比例）
-        const rx = plan.mode === 'light' ? 0.3 : (count === 1 ? 0.5 : 0.2 + (0.6 * i) / (count - 1));
-        slot.node.setPosition((rx - 0.5) * W, (0.56 - 0.5) * H, 0);
-        sizeOf(slot.node, avatar, avatar);
-        slot.sprite.node.getComponent(UITransform)!.setContentSize(avatar, avatar);
+        const box = L.guests[i];
+        slot.node.active = !!box;
+        if (!box) return;
+        slot.node.setPosition(box.x, box.y, 0);
+        sizeOf(slot.node, box.w, box.h);
+        sizeOf(slot.sprite.node, box.w, box.h);
         slot.sprite.node.setPosition(0, 0, 0);
-        slot.name.node.getComponent(UITransform)!.setContentSize(avatar * 1.6, avatar * 0.22);
-        slot.name.node.setPosition(0, -avatar * 0.62, 0);
+        sizeOf(slot.name.node, box.w * 1.15, box.h * 0.26);
+        slot.name.node.setPosition(0, -box.h * 0.64, 0);
         slot.name.string = plan.slots[i].name;
-        slot.name.fontSize = Math.round(H * 0.026);
-        slot.name.lineHeight = Math.round(H * 0.034);
+        slot.name.fontSize = Math.round(L.font * 0.75);
+        slot.name.lineHeight = L.font;
     });
-    // 對話框：寬 0.78W、高 0.26H，中心在 y = 0.2H 處（light 模式在頭像右側上方，較小）
-    const pw = Math.round(W * (plan.mode === 'light' ? 0.52 : 0.78));
-    const ph = Math.round(H * (plan.mode === 'light' ? 0.24 : 0.27));
+    const { w: pw, h: ph } = L.panel;
     sizeOf(n.panel, pw, ph);
-    const light = plan.mode === 'light';
-    n.panel.setPosition(light ? (0.3 - 0.5) * W + pw / 2 + avatar * 0.65 : 0, (light ? 0.56 - 0.5 : 0.19 - 0.5) * H, 0);
+    n.panel.setPosition(L.panel.x, L.panel.y, 0);
+    n.words.setPosition(L.panel.x, L.panel.y, 0);
     n.panelGfx.clear();
     n.panelGfx.fillColor = PANEL_FILL;
     n.panelGfx.roundRect(-pw / 2, -ph / 2, pw, ph, 18);
@@ -226,60 +253,108 @@ function layout(n: StageNodes, W: number, H: number, plan: FunStagePlan): void {
     n.panelGfx.strokeColor = PANEL_BORDER;
     n.panelGfx.roundRect(-pw / 2, -ph / 2, pw, ph, 18);
     n.panelGfx.stroke();
-    const pad = Math.round(ph * 0.08);
-    const innerW = pw - pad * 2;
-    const f = Math.round(H * 0.03);
-    const place = (label: Label, top: number, height: number, size: number): void => {
-        const t = label.node.getComponent(UITransform)!;
-        t.setAnchorPoint(0, 1);
-        t.setContentSize(innerW, height);
-        label.node.setPosition(-pw / 2 + pad, ph / 2 - pad - top, 0);
-        label.fontSize = size;
-        label.lineHeight = Math.round(size * 1.3);
-    };
-    place(n.speaker, 0, f * 1.4, f);
-    place(n.text, f * 1.35, f * 2.7, f);
-    place(n.os, f * 4.2, f * 2.2, Math.round(f * 0.82));
-    place(n.note, f * 6.1, f * 1.2, Math.round(f * 0.72));
     const tapT = n.tap.node.getComponent(UITransform)!;
     tapT.setAnchorPoint(1, 0);
-    tapT.setContentSize(innerW, f);
-    n.tap.node.setPosition(pw / 2 - pad, -ph / 2 + pad * 0.6, 0);
-    n.tap.fontSize = Math.round(f * 0.7);
+    tapT.setContentSize(pw * 0.3, L.font);
+    n.tap.node.setPosition(L.textRight, -ph / 2 + L.pad * 0.6, 0);
+    n.tap.fontSize = Math.round(L.font * 0.7);
+    n.tap.lineHeight = L.font;
     n.tap.node.active = plan.mode === 'modal';
     // 右上「跳過」
     n.skip.active = plan.mode === 'modal';
-    sizeOf(n.skip, Math.round(W * 0.09), Math.round(H * 0.05));
-    n.skip.setPosition((0.5 - 0.07) * W, (0.5 - 0.06) * H, 0);
-    n.skipLabel.node.getComponent(UITransform)!.setContentSize(Math.round(W * 0.09), Math.round(H * 0.05));
-    n.skipLabel.fontSize = Math.round(H * 0.03);
+    const skipW = Math.max(Math.round(W * 0.09), L.font * 5);
+    const skipH = Math.max(Math.round(H * 0.05), L.font * 2);
+    sizeOf(n.skip, skipW, skipH);
+    n.skip.setPosition(W / 2 - skipW / 2 - W * 0.025, (0.5 - 0.06) * H, 0);
+    sizeOf(n.skipLabel.node, skipW, skipH);
+    n.skipLabel.fontSize = L.font;
+    n.skipLabel.lineHeight = Math.round(L.font * 1.3);
     n.skipLabel.string = plan.skipLabel;
     n.tap.string = plan.tapLabel;
+    return L;
 }
 
-function showBeat(n: StageNodes, plan: FunStagePlan, index: number): void {
+/** 文字區：有說話者時讓出左側給半身像，旁白用整個框寬 */
+function placeWords(n: StageNodes, L: FunStageLayout, hasSpeaker: boolean, hasOs: boolean): void {
+    const f = L.font;
+    const left = hasSpeaker ? L.textLeft : L.textLeftPlain;
+    const width = L.textRight - left;
+    const top = L.panel.h / 2 - L.pad;
+    const place = (label: Label, x: number, y: number, w: number, h: number, size: number): void => {
+        const t = label.node.getComponent(UITransform)!;
+        t.setAnchorPoint(0, 1);
+        t.setContentSize(w, h);
+        label.node.setPosition(x, y, 0);
+        label.fontSize = size;
+        label.lineHeight = Math.round(size * 1.3);
+    };
+    const nameH = hasSpeaker ? f * 1.45 : 0;
+    const textH = f * 1.3 * L.textLines;
+    place(n.speaker, left, top, width, f * 1.4, f);
+    place(n.text, left, top - nameH, width, textH, f);
+    const osSize = Math.round(f * 0.82);
+    const osH = osSize * 1.3 * 2;
+    const osTop = top - nameH - textH - f * 0.1;
+    place(n.os, left + f * 0.5, osTop, width - f * 0.7, osH, osSize);
+    n.osGfx.clear();
+    if (hasOs) {
+        n.osGfx.fillColor = OS_FILL;
+        n.osGfx.rect(left, osTop - osH, width, osH);
+        n.osGfx.fill();
+        n.osGfx.fillColor = OS_BAR;
+        n.osGfx.rect(left, osTop - osH, Math.max(3, f * 0.12), osH);
+        n.osGfx.fill();
+    }
+    place(n.note, left, -L.panel.h / 2 + L.pad * 0.6 + f, width - L.panel.w * 0.3, f, Math.round(f * 0.72));
+}
+
+/** 立繪裁上半身用的共用貼圖矩形（不複製像素）；換人或收場時銷毀，不動原圖 */
+let _croppedFrame: SpriteFrame | null = null;
+
+function setBust(n: StageNodes, L: FunStageLayout, art: FunStageSpeakerArt | null): void {
+    const old = _croppedFrame;
+    _croppedFrame = null;
+    let frame = art?.frame ?? null;
+    if (art?.kind === 'portrait') {
+        const c = portraitUpperRect(art.frame.rect, art.frame.originalSize, art.frame.offset);
+        frame = art.frame.clone();
+        frame.rect = new Rect(c.x, c.y, c.width, c.height);
+        _croppedFrame = frame;
+    }
+    n.bustSprite.spriteFrame = frame;
+    if (old?.isValid) old.destroy();
+    n.bust.active = frame !== null;
+    if (!frame) return;
+    // 大頭照是方形小圖，放到半身像那麼大會糊，縮成差不多框高
+    const box = art?.kind === 'avatar'
+        ? { ...L.bust, y: L.bust.y - L.bust.h / 2 + L.panel.h / 2, h: L.panel.h * 0.92 }
+        : L.bust;
+    const fit = fitBottom(box, frame.rect.width, frame.rect.height);
+    sizeOf(n.bust, fit.w, fit.h);
+    n.bust.setPosition(fit.x, fit.y, 0);
+}
+
+function showBeat(n: StageNodes, L: FunStageLayout, plan: FunStagePlan, index: number): void {
     const beat = plan.beats[index];
+    const hasSpeaker = beat.slot !== undefined;
     n.slots.forEach((slot, i) => {
-        const op = slot.node.getComponent(UIOpacity)!;
-        op.opacity = beat.slot === undefined || beat.slot === i ? 255 : 110;
+        // 說話的人已換成左側半身像，小頭像先收起；旁白時全部都在
+        if (L.guests[i]) slot.node.active = beat.slot !== i;
     });
+    placeWords(n, L, hasSpeaker, !!beat.osText);
     n.speaker.string = beat.speakerName ?? '';
     n.text.string = beat.text;
-    n.text.color = beat.slot === undefined ? NARRATION_COLOR : TEXT_COLOR;
+    n.text.color = hasSpeaker ? TEXT_COLOR : NARRATION_COLOR;
     n.os.string = beat.osText ? `${plan.osPrefix}${beat.osText}` : '';
     n.note.string = beat.noteText ?? '';
     n.panel.active = true;
-    if (beat.slot !== undefined && plan.mode === 'modal') {
-        // 說話的人彈一下（補間物件由 cc 管理；先停舊的）
-        const node = n.slots[beat.slot].node;
-        Tween.stopAllByTarget(node);
-        node.setScale(1, 1, 1);
-        tween(node).to(0.1, { scale: new Vec3(1.1, 1.1, 1) }).to(0.1, { scale: new Vec3(1, 1, 1) }).start();
-    }
+    n.words.active = true;
+    if (!hasSpeaker) n.bust.active = false;
 }
 
 async function loadSlots(n: StageNodes, plan: FunStagePlan): Promise<void> {
     await Promise.all(plan.slots.map(async (slot, i) => {
+        if (!n.slots[i]?.node.active) return;
         const frame = await plan.loadAvatar(slot.generalId).catch(() => null);
         if (frame && n.slots[i].node.isValid) n.slots[i].sprite.spriteFrame = frame;
     }));
@@ -293,7 +368,7 @@ export function stopFunStage(): void {
     if (run.timer) clearTimeout(run.timer);
     if (_nodes?.root.isValid) {
         _nodes.root.active = false;
-        _nodes.slots.forEach((s) => Tween.stopAllByTarget(s.node));
+        Tween.stopAllByTarget(_nodes.bust);
     }
     run.finish({ completed: false, beatsShown: 0 });
 }
@@ -310,10 +385,12 @@ export function playFunStage(canvasAnchor: Node | null, plan: FunStagePlan): Pro
     const ui = canvas.getComponent(UITransform);
     const W = ui?.width ?? 1920;
     const H = ui?.height ?? 1080;
-    layout(n, W, H, plan);
+    const L = layout(n, W, H, plan);
     n.root.active = true;
     n.panel.active = false;
-    n.slots.forEach((s) => { s.node.setScale(1, 1, 1); s.node.getComponent(UIOpacity)!.opacity = 255; });
+    n.words.active = false;
+    n.bust.active = false;
+    n.bust.setScale(1, 1, 1);
 
     return new Promise<FunStageOutcome>((resolve) => {
         let shown = 0;
@@ -329,7 +406,9 @@ export function playFunStage(canvasAnchor: Node | null, plan: FunStagePlan): Pro
             if (plan.mode === 'light') input.off(Input.EventType.TOUCH_START, onGlobalTouch);
             if (n.root.isValid) {
                 n.root.active = false;
-                n.slots.forEach((s) => { Tween.stopAllByTarget(s.node); s.node.active = false; });
+                Tween.stopAllByTarget(n.bust);
+                setBust(n, L, null);
+                n.slots.forEach((s) => { s.node.active = false; });
             }
             if (_run === state) _run = null;
             resolve({ completed, beatsShown: shown });
@@ -339,32 +418,53 @@ export function playFunStage(canvasAnchor: Node | null, plan: FunStagePlan): Pro
         const onGlobalTouch = (): void => finish(false);
         _run = state;
 
+        /** 左側目前是誰（-1＝沒有人） */
+        let bustSlot = -1;
+        /** 換上這位說話者的大圖；載入途中已換人或收場就丟掉 */
+        const showSpeaker = async (slot: number): Promise<void> => {
+            if (bustSlot === slot) return; // 同一人接著說，圖不重載
+            setBust(n, L, null); // 先收掉上一位，避免新台詞配舊人
+            bustSlot = slot;
+            const art = await plan.loadSpeaker(plan.slots[slot].generalId).catch(() => null);
+            if (done || bustSlot !== slot || !n.bust.isValid) return;
+            setBust(n, L, art);
+            if (art && plan.mode === 'modal') {
+                Tween.stopAllByTarget(n.bust);
+                n.bust.setScale(0.96, 0.96, 1);
+                tween(n.bust).to(0.12, { scale: new Vec3(1, 1, 1) }).start();
+            }
+        };
+
         const next = (): void => {
             if (done) return;
             if (state.timer) clearTimeout(state.timer);
             index += 1;
             if (index >= plan.beats.length) { finish(true); return; }
-            showBeat(n, plan, index);
+            showBeat(n, L, plan, index);
+            const slot = plan.beats[index].slot;
+            if (slot === undefined) bustSlot = -1;
+            else void showSpeaker(slot);
             shown += 1;
             plan.onBeat?.(index);
             const hold = plan.mode === 'light' ? LIGHT_HOLD_SEC : BEAT_SEC;
             state.timer = setTimeout(next, hold * 1000);
         };
 
-        void loadSlots(n, plan).then(() => {
+        void loadSlots(n, plan).then(async () => {
             if (done) return;
             if (plan.mode === 'modal') {
                 n.root.on(Node.EventType.TOUCH_END, () => next());
                 n.skip.on(Node.EventType.TOUCH_END, (e: { propagationStopped?: boolean; stopPropagation?: () => void }) => { e.stopPropagation?.(); finish(false); });
                 next();
             } else {
-                // light：頭像從畫面左側外走到站位，走到才出氣泡；玩家碰任何地方就收
-                const slot = n.slots[0].node;
-                const targetX = slot.position.x;
-                slot.setPosition(-W * 0.6, slot.position.y, 0);
-                n.panel.active = false;
-                tween(slot).to(WALK_SEC, { position: new Vec3(targetX, slot.position.y, 0) }, { easing: 'sineOut' }).call(() => next()).start();
+                // light：半身像從畫面左側外滑到站位，到位才出對話框；玩家碰任何地方就收
+                await showSpeaker(0);
+                if (done) return;
                 input.on(Input.EventType.TOUCH_START, onGlobalTouch);
+                if (!n.bust.active) { next(); return; } // 沒有圖就直接說話
+                const target = n.bust.position.clone();
+                n.bust.setPosition(target.x - W * 0.6, target.y, 0);
+                tween(n.bust).to(WALK_SEC, { position: target }, { easing: 'sineOut' }).call(() => next()).start();
             }
         });
     });

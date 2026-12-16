@@ -102,6 +102,8 @@ export interface GuestAuthRequest {
     deviceId: string;
     platform: ServerPlatform;
     clientVersion: string;
+    /** Web 新訪客的 Cloudflare Turnstile token（伺服器開啟 TURNSTILE_ENABLED 時必填；android／ios 不用）。PROG-2-12345 */
+    turnstileToken?: string;
 }
 
 /** 權杖組；Web 平台的 refreshToken 為空字串，改由 HttpOnly cookie 下發（§5.1.1 第 6 點） */

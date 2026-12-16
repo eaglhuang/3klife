@@ -10,9 +10,11 @@ export const ACTOR_CHAT_LINE_COUNT = 4;
 
 /** 頭像貼圖候選路徑（優先序由前到後；resources 路徑，不含副檔名） */
 export function actorHeadPaths(realId: string): string[] {
+    // 武將 id 用連字號（zhang-he），圖檔名用底線（zhang_he_avatar）
+    const file = realId.replace(/-/g, '_');
     return [
-        `sprites/generals/qhead/${realId}_qhead/texture`,
-        `sprites/generals/avatars/${realId}_avatar/texture`,
+        `sprites/generals/qhead/${file}_qhead/texture`,
+        `sprites/generals/avatars/${file}_avatar/texture`,
     ];
 }
 

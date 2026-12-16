@@ -30,4 +30,8 @@ export interface Env {
     GOOGLE_SERVICE_ACCOUNT_JSON?: string;
     /** 內容包 CDN 位址（https，R2 公開網域）；空白＝內容下行尚未開放（PROG-2-11670） */
     CONTENT_CDN_BASE?: string;
+    /** Web 訪客建立帳號時驗 Cloudflare Turnstile（true／1／on 才開）；未設＝關閉（PROG-2-12345，Q-SRV-101） */
+    TURNSTILE_ENABLED?: string;
+    /** Turnstile widget 的 secret key（secret，`wrangler secret put TURNSTILE_SECRET_KEY`）；開關打開卻沒設時，新 Web 帳號回 E104 */
+    TURNSTILE_SECRET_KEY?: string;
 }
