@@ -2733,9 +2733,19 @@ export class LobbyScene extends Component {
         LobbyRankingBoardEntry.install(this.node, services().i18n.t('ui.lobbyranking.entry'), () => this._openRankingBoard());
     }
 
+    private _avatarTalkFailed = false;
+
     private readonly _tickAvatarTalk = (): void => {
         if (!this.isValid) return;
-        this._avatarTalk?.tick();
+        try {
+            this._avatarTalk?.tick();
+        } catch (e) {
+            // 出錯只記一次，不讓同一個錯每輪重跑刷屏（PROG-2-11238 大廳閒聊）
+            if (!this._avatarTalkFailed) {
+                this._avatarTalkFailed = true;
+                UCUFLogger.warn(LogCategory.UI, `[LobbyScene] 大廳閒聊 tick 失敗：${String(e)}`);
+            }
+        }
     };
 
     /** 大廳殿內開著、開場結束、沒有任何彈窗（吃點擊的宿主）開著才說話 */

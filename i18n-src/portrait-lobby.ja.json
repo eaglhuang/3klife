@@ -25,5 +25,8 @@
   "ui.portrait.missions.empty": "今、受けられる任務はありません",
   "ui.portrait.hud.wish": "願い",
   "ui.portrait.hud.map": "勢力図",
-  "ui.portrait.hud.next_step": "次の一歩・{0}"
+  "ui.portrait.hud.next_step": "次の一歩・{0}",
+  "ui.portrait.rotate.title": "スマホを横向きにしてください",
+  "ui.portrait.rotate.hint": "回らない？縦向きロックをオフにしてね",
+  "ui.portrait.rotate.back": "ホールへ戻る"
 }
