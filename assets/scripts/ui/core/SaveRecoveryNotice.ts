@@ -113,6 +113,7 @@ function pickTextFile(): Promise<string | null> {
             reader.onerror = () => resolve('');
             reader.readAsText(file);
         };
+        input.oncancel = () => resolve(null);
         input.click();
     });
 }
@@ -121,6 +122,23 @@ function backupFileName(): string {
     const d = new Date();
     const pad = (n: number): string => String(n).padStart(2, '0');
     return `3klife-save-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.json`;
+}
+
+/** 匯出存檔成檔案，回傳要顯示的結果文字 */
+export async function exportSaveToFile(port: SaveExportPort): Promise<string> {
+    const data = await exportSave(port);
+    if (data === null) return t('save.io.export.none', '目前沒有存檔可以匯出。');
+    if (downloadText(backupFileName(), data)) return t('save.io.export.ok', '已匯出存檔檔，請妥善保存。');
+    return t('save.io.export.unsupported', '這個環境無法下載檔案。');
+}
+
+/** 選一個存檔檔匯入，回傳要顯示的結果文字；玩家取消回空字串 */
+export async function importSaveFromFile(port: SaveExportPort): Promise<string> {
+    const content = await pickTextFile();
+    if (content === null) return '';
+    const result = await importSave(port, content);
+    if (result.ok === false) return importFailureText(result.reason);
+    return t('save.io.import.ok', '匯入完成，按「開始遊戲」就會從這份存檔繼續。');
 }
 
 /** 存檔備份視窗：匯出與匯入 */
@@ -136,18 +154,8 @@ export function showSaveBackupModal(parent: Node, port: SaveExportPort): Node {
         busy = true;
         job().then((msg) => { status.string = msg; }).catch(() => { status.string = t('save.io.error', '操作失敗，請稍後再試。'); }).then(() => { busy = false; });
     };
-    button(panel, 'Export', 40, t('save.io.export', '匯出存檔'), () => run(async () => {
-        const data = await exportSave(port);
-        if (data === null) return t('save.io.export.none', '目前沒有存檔可以匯出。');
-        if (downloadText(backupFileName(), data)) return t('save.io.export.ok', '已匯出存檔檔，請妥善保存。');
-        return t('save.io.export.unsupported', '這個環境無法下載檔案。');
-    }));
-    button(panel, 'Import', -20, t('save.io.import', '匯入存檔'), () => run(async () => {
-        const content = await pickTextFile();
-        if (content === null) return '';
-        const result = await importSave(port, content);
-        return result.ok ? t('save.io.import.ok', '匯入完成，按「開始遊戲」就會從這份存檔繼續。') : importFailureText(result.reason);
-    }));
+    button(panel, 'Export', 40, t('save.io.export', '匯出存檔'), () => run(() => exportSaveToFile(port)));
+    button(panel, 'Import', -20, t('save.io.import', '匯入存檔'), () => run(() => importSaveFromFile(port)));
     button(panel, 'Close', -150, t('save.io.close', '關閉'), () => { root.destroy(); });
     return root;
 }
