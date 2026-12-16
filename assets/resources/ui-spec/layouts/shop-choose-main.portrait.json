@@ -1,0 +1,750 @@
+{
+  "id": "shop-choose-main.portrait",
+  "version": 1,
+  "specVersion": 1,
+  "canvas": {
+    "designWidth": 1080,
+    "designHeight": 1920,
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true
+  },
+  "root": {
+    "type": "container",
+    "name": "shop-choose-main",
+    "widget": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "children": [
+      {
+        "type": "panel",
+        "name": "ShopBackdrop",
+        "id": "shopBackdrop",
+        "widget": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "skinSlot": "pow2.bg"
+      },
+      {
+        "type": "panel",
+        "name": "ShopHeader",
+        "id": "shopHeader",
+        "widget": {
+          "top": 0,
+          "left": 0,
+          "right": 0
+        },
+        "height": 170,
+        "skinSlot": "pow2.header",
+        "children": [
+          {
+            "type": "button",
+            "name": "BtnShopBack",
+            "id": "btnShopBack",
+            "widget": {
+              "left": 28,
+              "top": 46
+            },
+            "width": 230,
+            "height": 84,
+            "skinSlot": "pow2.back.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnShopBackLabel",
+                "id": "btnShopBackLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 44,
+                "text": "",
+                "styleSlot": "pow2.label.btn"
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "ShopTitle",
+            "id": "shopTitle",
+            "widget": {
+              "vCenter": true,
+              "left": 290
+            },
+            "height": 56,
+            "text": "",
+            "styleSlot": "pow2.label.title",
+            "width": 300
+          },
+          {
+            "type": "label",
+            "name": "ShopGem",
+            "id": "shopGem",
+            "widget": {
+              "vCenter": true,
+              "right": 28
+            },
+            "height": 44,
+            "text": "",
+            "styleSlot": "pow2.label.gold",
+            "width": 320
+          }
+        ]
+      },
+      {
+        "type": "button",
+        "name": "BtnShopTile0",
+        "id": "btnShopTile0",
+        "widget": {
+          "top": 190,
+          "left": 24
+        },
+        "width": 496,
+        "height": 360,
+        "skinSlot": "pow2.option.bg",
+        "children": [
+          {
+            "type": "panel",
+            "name": "ShopTileSel0",
+            "id": "shopTileSel0",
+            "widget": {
+              "top": 0,
+              "bottom": 0,
+              "left": 0,
+              "right": 0
+            },
+            "skinSlot": "pow2.option.sel"
+          },
+          {
+            "type": "image",
+            "name": "ShopTileIcon0",
+            "id": "shopTileIcon0",
+            "widget": {
+              "top": 43.199999999999996,
+              "hCenter": true
+            },
+            "width": 150,
+            "height": 150,
+            "skinSlot": "pow2.portrait"
+          },
+          {
+            "type": "label",
+            "name": "ShopTileName0",
+            "id": "shopTileName0",
+            "widget": {
+              "bottom": 64,
+              "left": 6,
+              "right": 6
+            },
+            "height": 48,
+            "text": "",
+            "styleSlot": "pow2.label.optTitle"
+          },
+          {
+            "type": "label",
+            "name": "ShopTilePrice0",
+            "id": "shopTilePrice0",
+            "widget": {
+              "bottom": 16,
+              "left": 6,
+              "right": 6
+            },
+            "height": 40,
+            "text": "",
+            "styleSlot": "pow2.label.optSub"
+          }
+        ]
+      },
+      {
+        "type": "button",
+        "name": "BtnShopTile1",
+        "id": "btnShopTile1",
+        "widget": {
+          "top": 190,
+          "left": 544
+        },
+        "width": 496,
+        "height": 360,
+        "skinSlot": "pow2.option.bg",
+        "children": [
+          {
+            "type": "panel",
+            "name": "ShopTileSel1",
+            "id": "shopTileSel1",
+            "widget": {
+              "top": 0,
+              "bottom": 0,
+              "left": 0,
+              "right": 0
+            },
+            "skinSlot": "pow2.option.sel"
+          },
+          {
+            "type": "image",
+            "name": "ShopTileIcon1",
+            "id": "shopTileIcon1",
+            "widget": {
+              "top": 43.199999999999996,
+              "hCenter": true
+            },
+            "width": 150,
+            "height": 150,
+            "skinSlot": "pow2.portrait"
+          },
+          {
+            "type": "label",
+            "name": "ShopTileName1",
+            "id": "shopTileName1",
+            "widget": {
+              "bottom": 64,
+              "left": 6,
+              "right": 6
+            },
+            "height": 48,
+            "text": "",
+            "styleSlot": "pow2.label.optTitle"
+          },
+          {
+            "type": "label",
+            "name": "ShopTilePrice1",
+            "id": "shopTilePrice1",
+            "widget": {
+              "bottom": 16,
+              "left": 6,
+              "right": 6
+            },
+            "height": 40,
+            "text": "",
+            "styleSlot": "pow2.label.optSub"
+          }
+        ]
+      },
+      {
+        "type": "button",
+        "name": "BtnShopTile2",
+        "id": "btnShopTile2",
+        "widget": {
+          "top": 570,
+          "left": 24
+        },
+        "width": 496,
+        "height": 360,
+        "skinSlot": "pow2.option.bg",
+        "children": [
+          {
+            "type": "panel",
+            "name": "ShopTileSel2",
+            "id": "shopTileSel2",
+            "widget": {
+              "top": 0,
+              "bottom": 0,
+              "left": 0,
+              "right": 0
+            },
+            "skinSlot": "pow2.option.sel"
+          },
+          {
+            "type": "image",
+            "name": "ShopTileIcon2",
+            "id": "shopTileIcon2",
+            "widget": {
+              "top": 43.199999999999996,
+              "hCenter": true
+            },
+            "width": 150,
+            "height": 150,
+            "skinSlot": "pow2.portrait"
+          },
+          {
+            "type": "label",
+            "name": "ShopTileName2",
+            "id": "shopTileName2",
+            "widget": {
+              "bottom": 64,
+              "left": 6,
+              "right": 6
+            },
+            "height": 48,
+            "text": "",
+            "styleSlot": "pow2.label.optTitle"
+          },
+          {
+            "type": "label",
+            "name": "ShopTilePrice2",
+            "id": "shopTilePrice2",
+            "widget": {
+              "bottom": 16,
+              "left": 6,
+              "right": 6
+            },
+            "height": 40,
+            "text": "",
+            "styleSlot": "pow2.label.optSub"
+          }
+        ]
+      },
+      {
+        "type": "button",
+        "name": "BtnShopTile3",
+        "id": "btnShopTile3",
+        "widget": {
+          "top": 570,
+          "left": 544
+        },
+        "width": 496,
+        "height": 360,
+        "skinSlot": "pow2.option.bg",
+        "children": [
+          {
+            "type": "panel",
+            "name": "ShopTileSel3",
+            "id": "shopTileSel3",
+            "widget": {
+              "top": 0,
+              "bottom": 0,
+              "left": 0,
+              "right": 0
+            },
+            "skinSlot": "pow2.option.sel"
+          },
+          {
+            "type": "image",
+            "name": "ShopTileIcon3",
+            "id": "shopTileIcon3",
+            "widget": {
+              "top": 43.199999999999996,
+              "hCenter": true
+            },
+            "width": 150,
+            "height": 150,
+            "skinSlot": "pow2.portrait"
+          },
+          {
+            "type": "label",
+            "name": "ShopTileName3",
+            "id": "shopTileName3",
+            "widget": {
+              "bottom": 64,
+              "left": 6,
+              "right": 6
+            },
+            "height": 48,
+            "text": "",
+            "styleSlot": "pow2.label.optTitle"
+          },
+          {
+            "type": "label",
+            "name": "ShopTilePrice3",
+            "id": "shopTilePrice3",
+            "widget": {
+              "bottom": 16,
+              "left": 6,
+              "right": 6
+            },
+            "height": 40,
+            "text": "",
+            "styleSlot": "pow2.label.optSub"
+          }
+        ]
+      },
+      {
+        "type": "button",
+        "name": "BtnShopTile4",
+        "id": "btnShopTile4",
+        "widget": {
+          "top": 950,
+          "left": 24
+        },
+        "width": 496,
+        "height": 360,
+        "skinSlot": "pow2.option.bg",
+        "children": [
+          {
+            "type": "panel",
+            "name": "ShopTileSel4",
+            "id": "shopTileSel4",
+            "widget": {
+              "top": 0,
+              "bottom": 0,
+              "left": 0,
+              "right": 0
+            },
+            "skinSlot": "pow2.option.sel"
+          },
+          {
+            "type": "image",
+            "name": "ShopTileIcon4",
+            "id": "shopTileIcon4",
+            "widget": {
+              "top": 43.199999999999996,
+              "hCenter": true
+            },
+            "width": 150,
+            "height": 150,
+            "skinSlot": "pow2.portrait"
+          },
+          {
+            "type": "label",
+            "name": "ShopTileName4",
+            "id": "shopTileName4",
+            "widget": {
+              "bottom": 64,
+              "left": 6,
+              "right": 6
+            },
+            "height": 48,
+            "text": "",
+            "styleSlot": "pow2.label.optTitle"
+          },
+          {
+            "type": "label",
+            "name": "ShopTilePrice4",
+            "id": "shopTilePrice4",
+            "widget": {
+              "bottom": 16,
+              "left": 6,
+              "right": 6
+            },
+            "height": 40,
+            "text": "",
+            "styleSlot": "pow2.label.optSub"
+          }
+        ]
+      },
+      {
+        "type": "button",
+        "name": "BtnShopTile5",
+        "id": "btnShopTile5",
+        "widget": {
+          "top": 950,
+          "left": 544
+        },
+        "width": 496,
+        "height": 360,
+        "skinSlot": "pow2.option.bg",
+        "children": [
+          {
+            "type": "panel",
+            "name": "ShopTileSel5",
+            "id": "shopTileSel5",
+            "widget": {
+              "top": 0,
+              "bottom": 0,
+              "left": 0,
+              "right": 0
+            },
+            "skinSlot": "pow2.option.sel"
+          },
+          {
+            "type": "image",
+            "name": "ShopTileIcon5",
+            "id": "shopTileIcon5",
+            "widget": {
+              "top": 43.199999999999996,
+              "hCenter": true
+            },
+            "width": 150,
+            "height": 150,
+            "skinSlot": "pow2.portrait"
+          },
+          {
+            "type": "label",
+            "name": "ShopTileName5",
+            "id": "shopTileName5",
+            "widget": {
+              "bottom": 64,
+              "left": 6,
+              "right": 6
+            },
+            "height": 48,
+            "text": "",
+            "styleSlot": "pow2.label.optTitle"
+          },
+          {
+            "type": "label",
+            "name": "ShopTilePrice5",
+            "id": "shopTilePrice5",
+            "widget": {
+              "bottom": 16,
+              "left": 6,
+              "right": 6
+            },
+            "height": 40,
+            "text": "",
+            "styleSlot": "pow2.label.optSub"
+          }
+        ]
+      },
+      {
+        "type": "panel",
+        "name": "ShopDetail",
+        "id": "shopDetail",
+        "widget": {
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "height": 540,
+        "skinSlot": "pow2.result.bg",
+        "children": [
+          {
+            "type": "image",
+            "name": "ShopDetailIcon",
+            "id": "shopDetailIcon",
+            "widget": {
+              "top": 24,
+              "left": 24
+            },
+            "width": 150,
+            "height": 150,
+            "skinSlot": "pow2.portrait"
+          },
+          {
+            "type": "label",
+            "name": "ShopDetailName",
+            "id": "shopDetailName",
+            "widget": {
+              "top": 24,
+              "left": 200,
+              "right": 24
+            },
+            "height": 68,
+            "text": "",
+            "styleSlot": "pow2.label.name"
+          },
+          {
+            "type": "label",
+            "name": "ShopDetailOwned",
+            "id": "shopDetailOwned",
+            "widget": {
+              "top": 100,
+              "left": 200,
+              "right": 24
+            },
+            "height": 48,
+            "text": "",
+            "styleSlot": "pow2.label.meta"
+          },
+          {
+            "type": "label",
+            "name": "ShopDetailEffect",
+            "id": "shopDetailEffect",
+            "widget": {
+              "top": 186,
+              "left": 24,
+              "right": 24
+            },
+            "height": 56,
+            "text": "",
+            "styleSlot": "pow2.label.speech2"
+          },
+          {
+            "type": "label",
+            "name": "ShopNotice",
+            "id": "shopNotice",
+            "widget": {
+              "top": 250,
+              "left": 24,
+              "right": 24
+            },
+            "height": 70,
+            "text": "",
+            "styleSlot": "pow2.label.meta"
+          },
+          {
+            "type": "label",
+            "name": "ShopShortage",
+            "id": "shopShortage",
+            "widget": {
+              "bottom": 170,
+              "left": 24,
+              "right": 24
+            },
+            "height": 48,
+            "text": "",
+            "styleSlot": "pow2.label.meta"
+          },
+          {
+            "type": "button",
+            "name": "BtnShopBuy",
+            "id": "btnShopBuy",
+            "widget": {
+              "bottom": 32,
+              "left": 24,
+              "right": 24
+            },
+            "height": 130,
+            "skinSlot": "pow2.primary.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "ShopBuyLabel",
+                "id": "shopBuyLabel",
+                "widget": {
+                  "top": 14,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 60,
+                "text": "",
+                "styleSlot": "pow2.label.primary"
+              },
+              {
+                "type": "label",
+                "name": "ShopBuyPrice",
+                "id": "shopBuyPrice",
+                "widget": {
+                  "bottom": 12,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 40,
+                "text": "",
+                "styleSlot": "pow2.label.primarySub"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "panel",
+        "name": "ShopConfirm",
+        "id": "shopConfirm",
+        "widget": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "children": [
+          {
+            "type": "panel",
+            "name": "ShopDim",
+            "id": "shopDim",
+            "widget": {
+              "top": 0,
+              "bottom": 0,
+              "left": 0,
+              "right": 0
+            },
+            "skinSlot": "pow2.dim"
+          },
+          {
+            "type": "panel",
+            "name": "ShopModal",
+            "id": "shopModal",
+            "widget": {
+              "hCenter": true,
+              "vCenter": true
+            },
+            "width": 960,
+            "height": 520,
+            "skinSlot": "pow2.result.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "ShopConfirmTitle",
+                "id": "shopConfirmTitle",
+                "widget": {
+                  "top": 30,
+                  "left": 20,
+                  "right": 20
+                },
+                "height": 70,
+                "text": "",
+                "styleSlot": "pow2.label.resultTitleS"
+              },
+              {
+                "type": "image",
+                "name": "ShopConfirmIcon",
+                "id": "shopConfirmIcon",
+                "widget": {
+                  "top": 120,
+                  "hCenter": true
+                },
+                "width": 150,
+                "height": 150,
+                "skinSlot": "pow2.portrait"
+              },
+              {
+                "type": "label",
+                "name": "ShopConfirmText",
+                "id": "shopConfirmText",
+                "widget": {
+                  "top": 290,
+                  "left": 20,
+                  "right": 20
+                },
+                "height": 50,
+                "text": "",
+                "styleSlot": "pow2.label.resultText"
+              },
+              {
+                "type": "button",
+                "name": "BtnShopNo",
+                "id": "btnShopNo",
+                "widget": {
+                  "bottom": 28,
+                  "left": 40
+                },
+                "width": 330,
+                "height": 100,
+                "skinSlot": "pow2.secondary.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "BtnShopNoLabel",
+                    "id": "btnShopNoLabel",
+                    "widget": {
+                      "vCenter": true,
+                      "left": 0,
+                      "right": 0
+                    },
+                    "height": 44,
+                    "text": "",
+                    "styleSlot": "pow2.label.btn"
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "BtnShopYes",
+                "id": "btnShopYes",
+                "widget": {
+                  "bottom": 28,
+                  "right": 40
+                },
+                "width": 500,
+                "height": 100,
+                "skinSlot": "pow2.primary.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "BtnShopYesLabel",
+                    "id": "btnShopYesLabel",
+                    "widget": {
+                      "vCenter": true,
+                      "left": 0,
+                      "right": 0
+                    },
+                    "height": 56,
+                    "text": "",
+                    "styleSlot": "pow2.label.primary"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "task": "PROG-2-12417",
+  "requests": [
+    {
+      "key": "shopChoose.bought",
+      "zhTW": "買了{0}，手上有 {1} 個",
+      "screen": "shop-choose-screen",
+      "maxWidth": 15,
+      "note": "shop-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "shopChoose.short",
+      "zhTW": "精元不夠，沒有買成",
+      "screen": "shop-choose-screen",
+      "maxWidth": 13,
+      "note": "shop-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "shopChoose.error",
+      "zhTW": "買{0}時出了問題，請看背包和精元",
+      "screen": "shop-choose-screen",
+      "maxWidth": 21,
+      "note": "shop-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "shopChoose.title",
+      "zhTW": "商城",
+      "screen": "shop-choose-screen",
+      "maxWidth": 8,
+      "note": "shop-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "shopChoose.back",
+      "zhTW": "‹ 回大廳",
+      "screen": "shop-choose-screen",
+      "maxWidth": 8,
+      "note": "shop-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "shopChoose.gem",
+      "zhTW": "精元 {0}",
+      "screen": "shop-choose-screen",
+      "maxWidth": 8,
+      "note": "shop-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "shopChoose.buy",
+      "zhTW": "買 1 個",
+      "screen": "shop-choose-screen",
+      "maxWidth": 8,
+      "note": "shop-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "shopChoose.no",
+      "zhTW": "不買了",
+      "screen": "shop-choose-screen",
+      "maxWidth": 8,
+      "note": "shop-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "shopChoose.yes",
+      "zhTW": "買下來",
+      "screen": "shop-choose-screen",
+      "maxWidth": 8,
+      "note": "shop-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "shopChoose.price",
+      "zhTW": "精元 {0}",
+      "screen": "shop-choose-screen",
+      "maxWidth": 8,
+      "note": "shop-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "shopChoose.owned",
+      "zhTW": "手上有 {0} 個",
+      "screen": "shop-choose-screen",
+      "maxWidth": 9,
+      "note": "shop-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "shopChoose.cant",
+      "zhTW": "精元不夠",
+      "screen": "shop-choose-screen",
+      "maxWidth": 8,
+      "note": "shop-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "shopChoose.lack",
+      "zhTW": "還差精元 {0}",
+      "screen": "shop-choose-screen",
+      "maxWidth": 9,
+      "note": "shop-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "shopChoose.ask",
+      "zhTW": "買 1 個{0}？",
+      "screen": "shop-choose-screen",
+      "maxWidth": 9,
+      "note": "shop-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "shopChoose.after",
+      "zhTW": "花掉精元 {0}，買完剩 {1}。",
+      "screen": "shop-choose-screen",
+      "maxWidth": 17,
+      "note": "shop-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    }
+  ]
+}
