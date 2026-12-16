@@ -9,6 +9,11 @@ import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import { buildLeadSelectView, LEAD_SELECT_PAGE_SIZE, nextLeadId, type LeadSelectView } from '../../core/services/LeadGeneralSelectRules';
 import type { MentorHoldingsButtonBinding, MentorHoldingsHostLike } from './MentorHoldingsController';
 
+/** 直屏版面每格有 Avatar<slot> 圖像節點；橫屏版沒有，找不到節點就略過（binder 無 getNode 時也略過） */
+interface AvatarBinderLike {
+    getNode?(id: string): { getComponent(type: unknown): unknown } | null;
+}
+
 export interface LeadSelectDeps<H extends MentorHoldingsHostLike> {
     mountHost(bindings: MentorHoldingsButtonBinding[]): Promise<H>;
     deployable(): readonly GeneralConfig[];
@@ -63,6 +68,27 @@ export class LeadSelectController<H extends MentorHoldingsHostLike> {
         }
         binder.setTexts(texts);
         binder.setActives(actives);
+        this._fillAvatars(binder as unknown as AvatarBinderLike, view);
+    }
+
+    /** 把每格武將的大頭填到 Avatar<slot>（重用現有頭像載入器與圖集，不新增貼圖） */
+    private _fillAvatars(binder: AvatarBinderLike, view: LeadSelectView): void {
+        if (typeof binder.getNode !== 'function') return;
+        for (let slot = 0; slot < LEAD_SELECT_PAGE_SIZE; slot++) {
+            const node = binder.getNode(`Avatar${slot}`);
+            if (!node) continue;
+            const row = view.rows[slot];
+            const id = row?.id ?? null;
+            void import('./GeneralAvatarLoader').then(async (m) => {
+                const { Sprite } = await import('cc');
+                const sprite = node.getComponent(Sprite) as { spriteFrame: unknown } | null;
+                if (!sprite) return;
+                if (!id) { sprite.spriteFrame = null; return; }
+                const frame = await m.loadGeneralAvatar(id);
+                // 換頁後格子已換人就不貼，避免貼錯頭像
+                if (frame && this._view().rows[slot]?.id === id) sprite.spriteFrame = frame;
+            }).catch(() => undefined);
+        }
     }
 
     public async clickGeneral(slot: number): Promise<void> {
