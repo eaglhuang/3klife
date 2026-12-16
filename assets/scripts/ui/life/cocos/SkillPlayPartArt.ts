@@ -38,7 +38,7 @@ const HERB: Record<string, string> = { item0: 'licorice', item1: 'scutellaria', 
 function spin(nodes: readonly Node[], deg: number, w: number, h: number): void {
     const r = deg * Math.PI / 180, c = Math.cos(r), sn = Math.sin(r);
     for (const n of nodes) {
-        const size = n.getComponent(UITransform)!.contentSize, x = size.width / 2, y = size.height / 2;
+        const size = n.getComponent(UITransform)!, x = size.width / 2, y = size.height / 2;
         n.setRotationFromEuler(0, 0, deg);
         n.setPosition(w / 2 - (c * x - sn * y), h / 2 - (sn * x + c * y), 0);
     }
