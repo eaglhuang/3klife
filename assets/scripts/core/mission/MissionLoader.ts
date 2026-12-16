@@ -28,6 +28,8 @@ export interface MissionRawData {
     themes: unknown;
     boards: unknown;
     index: unknown;
+    /** 任務卡短句與插圖（mission-cards.json）；缺了只影響顯示，不擋載入 */
+    cards?: unknown;
     /** 以 index.defs[].path 為鍵的定義原始資料 */
     defsByPath: Record<string, unknown>;
 }
@@ -104,10 +106,17 @@ function parseYearOneGuarantee(raw: unknown): MissionBoardsConfig['yearOneCommer
     };
 }
 
+/** 哪些主題缺省不耗兵：看主題所屬的牆在 wallCosts 的 troops 是不是 0；資料沒寫 wallCosts 回 null */
+function noTroopThemesOf(raw: unknown, themes: ReadonlyMap<string, MissionThemeInfo>): string[] | null {
+    const walls = isObj(raw) ? raw.wallCosts : undefined;
+    if (!isObj(walls)) return null;
+    return Array.from(themes.values()).filter(t => { const w = walls[t.wall]; return isObj(w) && w.troops === 0; }).map(t => t.id);
+}
+
 /** 組資料包；回傳全部問題（ok=false 時不可使用） */
 export function buildMissionDataBundle(raw: MissionRawData): { ok: true; bundle: MissionDataBundle; issues: MissionDataIssue[] } | { ok: false; issues: MissionDataIssue[] } {
     const issues: MissionDataIssue[] = [];
-    const { balance, issues: balanceIssues } = parseMissionBalance(raw.balance);
+    const { balance: parsedBalance, issues: balanceIssues } = parseMissionBalance(raw.balance);
     issues.push(...balanceIssues);
 
     const themes = new Map<string, MissionThemeInfo>();
@@ -115,6 +124,7 @@ export function buildMissionDataBundle(raw: MissionRawData): { ok: true; bundle:
     for (const t of themeList) {
         if (isObj(t) && typeof t.id === 'string' && typeof t.wall === 'string') themes.set(t.id, { id: t.id, wall: t.wall, label: typeof t.label === 'string' ? t.label : t.id });
     }
+    const balance: MissionBalance = { ...parsedBalance, noTroopThemes: noTroopThemesOf(raw.balance, themes) ?? parsedBalance.noTroopThemes };
     if (themes.size === 0) issues.push({ file: 'mission-themes.json', message: '沒有任何主題' });
 
     const boards = parseBoards(raw.boards, issues);
@@ -136,7 +146,12 @@ export function buildMissionDataBundle(raw: MissionRawData): { ok: true; bundle:
         if (!(MISSION_DIFFICULTIES as readonly string[]).includes(def.difficulty)) continue;
         const theme = themes.get(def.theme);
         if (!theme) { issues.push({ file: e.path, message: `主題 ${def.theme} 未登錄` }); continue; }
-        defs.set(def.id, def);
+        const card = isObj(raw.cards) && isObj(raw.cards.defs) ? raw.cards.defs[def.id] : undefined;
+        defs.set(def.id, isObj(card) ? {
+            ...def,
+            text: { ...def.text, ...(typeof card.short === 'string' ? { short: card.short } : {}) },
+            ...(typeof card.scene === 'string' ? { scene: card.scene } : {}),
+        } : def);
         catalog.push({ id: def.id, theme: def.theme, difficulty: def.difficulty, wall: theme.wall });
         if (def.legacyTemplateId) legacyIndex.set(def.legacyTemplateId, def.id);
     }
@@ -149,13 +164,14 @@ export function buildMissionDataBundle(raw: MissionRawData): { ok: true; bundle:
  * Cocos 端傳入 resource.loadJson；測試端傳入 fs 讀檔。
  */
 export async function loadMissionDataBundle(loadJson: (path: string) => Promise<unknown>) {
-    const [balance, themes, boards, index] = await Promise.all([
+    const [balance, themes, boards, index, cards] = await Promise.all([
         loadJson('data/mission-balance'), loadJson('data/mission-themes'), loadJson('data/mission-boards'), loadJson('data/mission-index'),
+        loadJson('data/mission-cards').catch(() => null),
     ]);
     const entries = isObj(index) && Array.isArray(index.defs) ? index.defs : [];
     const paths = entries.filter(isObj).map(e => String(e.path));
     const loaded = await Promise.all(paths.map(p => loadJson(`data/${p.replace(/\.json$/, '')}`).catch(() => null)));
     const defsByPath: Record<string, unknown> = {};
     paths.forEach((p, i) => { defsByPath[p] = loaded[i]; });
-    return buildMissionDataBundle({ balance, themes, boards, index, defsByPath });
+    return buildMissionDataBundle({ balance, themes, boards, index, cards, defsByPath });
 }
