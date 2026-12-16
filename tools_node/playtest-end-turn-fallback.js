@@ -29,4 +29,12 @@ function decideEndTurnAction({ autoPlay, stalled, state }) {
   return { click: true, count: true, unknownState: false, reason: 'stalled-actionable' };
 }
 
-module.exports = { decideEndTurnAction };
+/**
+ * 開場能不能開始操作：控制器就緒、HUD 在、且開場輸入閘門已放開。
+ * 閘門還在時拖兵與「自動」都會落空，之後因沒部署而永遠停在第 1 回合。
+ */
+function isBattleReady(state) {
+  return Boolean(state && !state.gateUp && !state.advancing && state.canAdvance !== null && state.speedX2 !== null);
+}
+
+module.exports = { decideEndTurnAction, isBattleReady };

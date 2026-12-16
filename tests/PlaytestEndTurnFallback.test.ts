@@ -76,5 +76,13 @@ export function createPlaytestEndTurnFallbackSuite(): TestSuite {
         assert.contains(src, '絕不再按自動鈕');
     });
 
+    suite.test('開場輸入閘門還在時不算就緒，放開後才算', () => {
+        const { isBattleReady } = require('../tools_node/playtest-end-turn-fallback');
+        const ready = { gateUp: false, advancing: false, canAdvance: true, speedX2: false };
+        assert.isTrue(isBattleReady(ready));
+        assert.isFalse(isBattleReady({ ...ready, gateUp: true }));
+        assert.isFalse(isBattleReady(null));
+    });
+
     return suite;
 }
