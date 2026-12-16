@@ -1,0 +1,13 @@
+{
+  "_note": "內政畫面的彩圈門檻、相關技能、舉手建議門檻。只影響顯示與建議，不影響產出公式。程式內建同值備援，改這裡要同步 DomesticGovernorView.ts（測試會比對）。",
+  "ringThresholds": [55, 70, 80, 90],
+  "skillMinLevel": 2,
+  "relatedSkills": {
+    "farming": ["farming", "foraging", "woodcutting"],
+    "commerce": ["trading", "street_stall", "appraisal"],
+    "diplomacy": ["storytelling", "poetry", "music_tea", "chess_art"],
+    "arms": ["spear_drill", "wrestling", "smithing", "archery"],
+    "scouting": ["hunting", "horse_care", "stargazing", "ferrying"]
+  },
+  "advice": { "foodUrgent": 50, "troopsUrgent": 300, "foodWant": 300, "troopsWant": 1000 }
+}

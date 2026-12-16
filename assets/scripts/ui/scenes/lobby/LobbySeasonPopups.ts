@@ -8,6 +8,7 @@ import { GAME_SESSION_EVENTS } from '../../../core/managers/GameSession';
 import type { LocalGachaService } from '../../../core/services/LocalGachaService';
 import { ITEM_WOOD } from '../../../core/systems/ItemDef';
 import { cityEncounterDef, type ChronicleTrigger } from '../../../core/systems/SeasonChronicle';
+import { isReturnFromBattle } from '../../../core/systems/PostBattleQuietGate';
 import { buildChronicleDigestNote, buildMissionDigestNote, planSeasonAdvanceFlow, type SeasonDigestNote } from '../../../core/systems/SeasonDigest';
 import { applyFlowView } from '../../core/NurtureFlowViewApplier';
 import { SeasonEventPopupController } from '../../core/SeasonEventPopupController';
@@ -110,6 +111,11 @@ export async function mountSeasonChroniclePopup(ctx: LobbySeasonPopupsContext): 
 export function openSeasonChronicle(ctx: LobbySeasonPopupsContext, trigger: ChronicleTrigger): void {
     const popup = ctx.seasonChroniclePopup;
     if (!popup?.host || !services().session.chronicleShouldOpen(trigger)) return;
+    // 戰後首次回大廳靜默閘：日常首登的季報收進信箱，不在戰後疊彈窗（換季當下的季報照舊彈）
+    if (trigger === 'daily-first-login' && isReturnFromBattle()) {
+        fileSeasonDigest(ctx, null);
+        return;
+    }
     // 首年前 2 季不彈季報：改收進信箱（紅點），玩家想看再從信箱點「去看看」（PROG-2-10068）
     if (!planSeasonAdvanceFlow(services().session.gameTime.totalSeasonsElapsed).openChronicle) {
         fileSeasonDigest(ctx, null);
