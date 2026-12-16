@@ -13,7 +13,7 @@ export const HORSE_KICK_LIMIT = 2;
 const TEMPER = { hot: 0.1, gentle: 0.05 } as const;
 
 const art: ArtPart[] = [
-    { id: 'bg', slot: 'background', shape: 'tea_table', sprite: 'life/skill-art/popups/horse_care', source: 'existing', fx: 0, fy: 0, fw: 1, fh: 1 },
+    { id: 'bg', slot: 'background', shape: 'tea_table', source: 'existing', fx: 0, fy: 0, fw: 1, fh: 1 },
     { id: 'horse', slot: 'target', shape: 'horse', source: 'vector', fx: 0.08, fy: 0.22, fw: 0.62, fh: 0.6, missingArt: '馬（側身站立，鬃毛與馬鞍可辨）' },
     { id: 'agitation', slot: 'target', shape: 'burn_gauge', source: 'vector', fx: 0.82, fy: 0.12, fw: 0.09, fh: 0.8, missingArt: '焦躁條（紅線標示）' },
     { id: 'brush', slot: 'tool', shape: 'brush', source: 'vector', fx: 0.3, fy: 0.42, fw: 0.22, fh: 0.22, missingArt: '馬刷（木柄鬃刷）' },

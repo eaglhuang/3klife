@@ -65,7 +65,9 @@ export function createLifeSkillPlayFrameworkSuite(): TestSuite {
                 assert.isTrue(a.shape !== 'button' || a.slot === 'tool', '通用按鈕形狀不當作圖案元件');
             }
             const bg = e.def.art.find((a) => a.slot === 'background')!;
-            assert.equals(`life/skill-art/popups/${e.def.skillId}`, bg.sprite ?? '', `${e.def.skillId} 背景用現有彈出插圖`);
+            // 插圖與玩法物件是同一樣東西的四項不放背景（避免疊成兩個）；其餘用現有彈出插圖
+            const noBg = ['horse_care', 'pickling', 'foraging', 'rope'].includes(e.def.skillId);
+            assert.equals(noBg ? '' : `life/skill-art/popups/${e.def.skillId}`, bg.sprite ?? '', `${e.def.skillId} 背景插圖設定`);
             assert.isTrue(e.def.controls.length > 0, '有操作鈕');
         }
     });
