@@ -90,7 +90,9 @@ export class DomesticScreenBinder {
             if (label) label.color = new Color().fromHEX(hex);
         }
         for (const tile of main.tiles) this._faces.get(tile.seat)?.render(tile.face);
-        if (main.raise) this._faces.get(RAISE_FACE)?.render({ generalId: main.raise.generalId, tier: main.raise.tier, gain: 0, gainText: '', raising: false });
+        // 舉手的一定是某格主事，直接用那一格的圈與數字
+        const raiser = main.raise && main.tiles.find((tile) => tile.face.raising);
+        if (raiser) this._faces.get(RAISE_FACE)?.render({ ...raiser.face, raising: false });
         this._layout(!!main.raise);
         this._refreshSheet();
     }

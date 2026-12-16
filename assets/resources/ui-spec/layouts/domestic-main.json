@@ -81,7 +81,7 @@
         "id": "stockRow",
         "widget": {
           "top": 30,
-          "hCenter": -142
+          "hCenter": -170
         },
         "width": 650,
         "height": 112,
@@ -332,7 +332,7 @@
           "top": 26,
           "right": 210
         },
-        "width": 470,
+        "width": 560,
         "height": 120,
         "skinSlot": "domestic.box.bg",
         "children": [
@@ -358,7 +358,7 @@
               "left": 28,
               "right": 128
             },
-            "width": 300,
+            "width": 404,
             "height": 40,
             "text": "",
             "styleSlot": "domestic.label.autoDesc"

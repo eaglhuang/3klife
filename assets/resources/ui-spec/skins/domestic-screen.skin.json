@@ -76,7 +76,7 @@
     "domestic.shade": {
       "kind": "color-rect",
       "color": "#140D09",
-      "alpha": 200
+      "alpha": 228
     },
     "domestic.stock.bg": {
       "kind": "color-rect",
