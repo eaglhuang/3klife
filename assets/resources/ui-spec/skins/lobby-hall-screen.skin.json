@@ -2637,6 +2637,110 @@
       "horizontalAlign": "CENTER",
       "verticalAlign": "CENTER",
       "isBold": true
+    },
+    "auto.lobby-hall-screen.portrait.advance": {
+      "kind": "gradient-rect",
+      "backgroundLayers": [
+        {
+          "kind": "gradient",
+          "gradient": {
+            "type": "linear",
+            "repeating": false,
+            "angle": 180,
+            "shape": null,
+            "center": null,
+            "radius": null,
+            "stops": [
+              {
+                "color": "rgb(236, 206, 128)",
+                "offset": 0
+              },
+              {
+                "color": "rgb(188, 146, 64)",
+                "offset": 1
+              }
+            ]
+          }
+        }
+      ],
+      "gradient": {
+        "type": "linear",
+        "repeating": false,
+        "angle": 180,
+        "stops": [
+          {
+            "color": "rgb(236, 206, 128)",
+            "offset": 0,
+            "opacity": 1
+          },
+          {
+            "color": "rgb(188, 146, 64)",
+            "offset": 1,
+            "opacity": 1
+          }
+        ]
+      },
+      "cornerRadius": 26,
+      "borderWidth": 3,
+      "borderColor": "#8a6e1f"
+    },
+    "auto.lobby-hall-screen.portrait.dock": {
+      "kind": "gradient-rect",
+      "backgroundLayers": [
+        {
+          "kind": "gradient",
+          "gradient": {
+            "type": "linear",
+            "repeating": false,
+            "angle": 180,
+            "shape": null,
+            "center": null,
+            "radius": null,
+            "stops": [
+              {
+                "color": "rgb(70, 36, 28)",
+                "offset": 0
+              },
+              {
+                "color": "rgb(44, 22, 16)",
+                "offset": 1
+              }
+            ]
+          }
+        }
+      ],
+      "gradient": {
+        "type": "linear",
+        "repeating": false,
+        "angle": 180,
+        "stops": [
+          {
+            "color": "rgb(70, 36, 28)",
+            "offset": 0,
+            "opacity": 1
+          },
+          {
+            "color": "rgb(44, 22, 16)",
+            "offset": 1,
+            "opacity": 1
+          }
+        ]
+      },
+      "cornerRadius": 18,
+      "borderWidth": 3,
+      "borderColor": "#c9a24a"
+    },
+    "auto.lobby-hall-screen.portrait.advance_label": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 44,
+      "lineHeight": 56,
+      "letterSpacing": 0,
+      "color": "#3A2410",
+      "outlineColor": "colorOutlineDark",
+      "outlineWidth": 0,
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER"
     }
   },
   "bundles": [

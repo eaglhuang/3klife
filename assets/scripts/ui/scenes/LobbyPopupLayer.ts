@@ -10,6 +10,14 @@ export const LOBBY_POPUP_HOST_ORDER: readonly string[] = [
     'DailyReportHost',
     'OpeningOfferHost',
     'LordInteractionHost',
+    'PortraitMenuHost',
+    'PortraitMissionHost',
+    'SeasonNewsPopup',
+    'RotateToLandscapeHost',
+    // 戰後回大廳會依序彈的三個窗；之前不在名單內，殿內等底層宿主被抬起後會蓋住它們（俘虜處置看不到卻點得到）
+    'DaughterRouteHost',
+    'MarriageProposalHost',
+    'PrisonerPopupHost',
 ];
 
 /** 不算底層、也不被抬動的節點（提示條永遠在彈窗之上，不能因為彈窗抬起而被蓋住）。 */
@@ -34,4 +42,16 @@ export function planPopupsAboveHall(children: readonly LobbyLayerChild[], popupN
     const covered = children.some((c, i) => i > lowestPopup && c.active && !popups.has(c.name) && !neutral.has(c.name));
     if (!covered) return [];
     return activePopupIndexes.map((i) => children[i].name);
+}
+
+/**
+ * 這個宿主此刻是否被別的啟用中節點壓住（排在它之上、非提示條）。
+ * 被壓住代表玩家看不到它，它的按鈕不能處理點擊（否則點空地會誤觸看不見的按鈕）。
+ * 沒開（不在啟用狀態或不存在）也回 true：不能處理。
+ */
+export function isPopupCovered(children: readonly LobbyLayerChild[], hostName: string): boolean {
+    const idx = children.findIndex((c) => c.name === hostName);
+    if (idx < 0 || !children[idx].active) return true;
+    const neutral = new Set(LOBBY_LAYER_NEUTRAL_NODES);
+    return children.some((c, i) => i > idx && c.active && !neutral.has(c.name));
 }

@@ -1,5 +1,5 @@
 // @spec-source → 見 docs/cross-reference-index.md
-import { installOrientationDebugHook } from '../core/OrientationManager';
+import { installOrientationAuto, installOrientationDebugHook } from '../core/OrientationManager';
 import { _decorator, Color, Component, Label, Node, UITransform, Widget } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { installUiClickSfx } from '../../core/systems/UiClickSfx';
@@ -38,6 +38,7 @@ export class LoginScene extends Component {
         services().audio.preloadUiSfxClips();
         installAdaptiveResolution();
         installOrientationDebugHook(); // 僅 ?orient= 測試參數才生效，預設關閉
+        installOrientationAuto(); // 僅 ?orient=auto 才啟用自動偵測（直屏總開關，預設關閉）
         ensureGlobalDevOverlay();
         // QA 慢動作／定格（PROG-2-9405）：沒有 qa* 參數時直接回傳，不改任何全域
         installQaTime(currentSearch());
@@ -102,6 +103,9 @@ export class LoginScene extends Component {
 
     /** 掛上 title-screen（UI-2-0158）：開始遊戲或點畫面任意處進入；左下公告／設定／帳號尚無功能，先隱藏 */
     private async _mountTitleScreen(): Promise<void> {
+        // PROG-2-12361：標題的設定／帳號鈕會走 services().api，服務層要先初始化（大廳再呼叫一次是空操作）
+        // 不帶節點：帶節點會在標題就掛常駐音源，實測大廳版面會跑掉；音源由大廳那次呼叫補掛
+        services().initialize();
         const hostNode = new Node('TitleScreenHost');
         hostNode.active = false; // 先隱藏，避免 showScreen 期間閃屏
         hostNode.layer = this.node.layer;

@@ -21,8 +21,8 @@ import {
 } from '../../core/fun/FunStageLines';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { tryToddlerBarkTap } from './FunToddlerBarkView';
-import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
-import { countFunStageShown, funStageShownCount, playFunStage, stopFunStage, type FunStageBeat, type FunStagePlan } from './FunStageView';
+import { loadGeneralAvatar, loadGeneralBust, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
+import { countFunStageShown, funStageShownCount, playFunStage, stopFunStage, type FunStageBeat, type FunStagePlan, type FunStageSpeakerArt } from './FunStageView';
 
 /** 還沒播的新招募武將（記憶體；大廳沒開時先排著，回大廳補播） */
 const _recruitQueue: StageGeneral[] = [];
@@ -53,12 +53,23 @@ function stageGeneral(id: string): StageGeneral | null {
     return g ? { id: g.id, name: g.name, gender: g.gender, age: g.age, personality: g.personality } : null;
 }
 
+/** 說話者大圖：半身像 → 立繪裁上半身 → 大頭照 */
+async function loadSpeakerArt(id: string): Promise<FunStageSpeakerArt | null> {
+    const bust = await loadGeneralBust(id);
+    if (bust) return { frame: bust, kind: 'bust' };
+    const portrait = await loadGeneralPortrait(id);
+    if (portrait) return { frame: portrait, kind: 'portrait' };
+    const avatar = await loadGeneralAvatar(id, true);
+    return avatar ? { frame: avatar, kind: 'avatar' } : null;
+}
+
 function basePlan(mode: FunStagePlan['mode'], slots: FunStagePlan['slots'], beats: FunStageBeat[], onBeat?: (i: number) => void): FunStagePlan {
     const t = services().i18n;
     return {
         mode, slots, beats, onBeat,
         osPrefix: t.t('fun.os.prefix'), skipLabel: t.t('fun.stage.skip'), tapLabel: t.t('fun.stage.tap'),
         loadAvatar: (id) => loadGeneralAvatar(id, true),
+        loadSpeaker: loadSpeakerArt,
     };
 }
 
