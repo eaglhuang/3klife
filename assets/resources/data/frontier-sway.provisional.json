@@ -9,6 +9,8 @@
   "swayPx": 3,
   "swayPeriodSec": 4,
   "iconScale": 1.5,
-  "retreatPx": 22,
-  "markScale": 1
+  "retreatPx": 44,
+  "markScale": 1.6,
+  "retreatSec": 2.2,
+  "edgeInsetPx": 44
 }

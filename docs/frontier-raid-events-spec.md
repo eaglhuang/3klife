@@ -27,8 +27,8 @@
 |---|---|---|
 | 無事 | 1.5 倍大小、輕微晃動 | 無 |
 | 涉事 | 走向邊城並停住、到位亮一下 | 紅色警示旗＋塵土點 |
-| 被擊退 | 變淡（0.45）、**向地圖外退走**約 `retreatPx` | 灰色下箭頭 |
-- 參數（`frontier-sway.provisional.json`）：`iconScale`、`retreatPx`、`markScale`。
+| 被擊退 | 變淡（0.45）、**向地圖外退走**約 `retreatPx`（44px，退走花 `retreatSec`＝2.2 秒；貼邊部族整體先往內縮 `edgeInsetPx`＝44px，退走才不會被地圖框切掉） | 灰色下箭頭 |
+- 參數（`frontier-sway.provisional.json`）：`iconScale`、`retreatPx`、`markScale`（1.6）、`retreatSec`、`edgeInsetPx`。
 
 ## 5. 文字
 - 資訊卡近況沿用 `world.frontier.recent.*`（已有）；小報沿用 `season_show.kind.raid`（外族劫掠）。本卡**沒有新增文字**，所以不需要新的 i18n 申請檔；日後要加（例如小報專用句）走 `i18n-requests/<卡號>.json`。

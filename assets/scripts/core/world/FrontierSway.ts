@@ -33,11 +33,15 @@ export interface FrontierSwayParams {
     retreatPx: number;
     /** 涉事／被擊退標記的大小倍數 */
     markScale: number;
+    /** 被擊退退走所花秒數（越長越看得到） */
+    retreatSec: number;
+    /** 部族剪影整體往地圖內縮的距離（像素），讓貼邊部族退走時不被地圖框切掉 */
+    edgeInsetPx: number;
 }
 
 export const DEFAULT_SWAY_PARAMS: FrontierSwayParams = {
     approachRatio: 0.35, approachSec: 1.2, pulseSec: 0.8, pulseGain: 0.5, returnSec: 1.0, fadedAlpha: 0.45, swayPx: 3, swayPeriodSec: 4,
-    iconScale: 1.5, retreatPx: 22, markScale: 1,
+    iconScale: 1.5, retreatPx: 44, markScale: 1.6, retreatSec: 2.2, edgeInsetPx: 44,
 };
 
 const clampNum = (v: unknown, d: number, lo: number, hi: number): number =>
@@ -59,6 +63,8 @@ export function normalizeSwayParams(raw: unknown): FrontierSwayParams {
         iconScale: clampNum(r.iconScale, d.iconScale, 0.5, 3),
         retreatPx: clampNum(r.retreatPx, d.retreatPx, 0, 80),
         markScale: clampNum(r.markScale, d.markScale, 0.5, 3),
+        retreatSec: clampNum(r.retreatSec, d.retreatSec, 0.3, 8),
+        edgeInsetPx: clampNum(r.edgeInsetPx, d.edgeInsetPx, 0, 120),
     };
 }
 

@@ -95,7 +95,11 @@ export class FrontierSilhouetteLayer {
             const prev = it.p;
             it.p = stepToward(it.p, goal, dtSec, sec);
             if (goal === 1 && prev < 1 && it.p >= 1) it.arrivedSec = this._clock;
-            const base = { x: (it.at.x - 0.5) * this._mapW, y: (0.5 - it.at.y) * this._mapH };
+            const raw = { x: (it.at.x - 0.5) * this._mapW, y: (0.5 - it.at.y) * this._mapH };
+            // 貼邊部族整體往內縮 edgeInsetPx，讓退走位移留在地圖框內看得到
+            const rawLen = Math.hypot(raw.x, raw.y) || 1;
+            const inset = Math.min(sp.edgeInsetPx, rawLen * 0.5);
+            const base = { x: raw.x - (raw.x / rawLen) * inset, y: raw.y - (raw.y / rawLen) * inset };
             let x = base.x;
             let y = base.y;
             if (plan && plan.target && it.p > 0) {
@@ -106,10 +110,9 @@ export class FrontierSilhouetteLayer {
             }
             // 被擊退：向地圖外（離中心的方向）退走 retreatPx，回到無事時退回原位
             const repelled = plan && plan.state === 'repelled';
-            it.r = stepToward(it.r, repelled ? 1 : 0, dtSec, repelled ? sp.returnSec : sp.returnSec * 0.6);
-            const len = Math.hypot(base.x, base.y) || 1;
-            const dirX = base.x / len;
-            const dirY = base.y / len;
+            it.r = stepToward(it.r, repelled ? 1 : 0, dtSec, repelled ? sp.retreatSec : sp.returnSec * 0.6);
+            const dirX = raw.x / rawLen;
+            const dirY = raw.y / rawLen;
             if (it.r > 0) {
                 x += dirX * sp.retreatPx * it.r;
                 y += dirY * sp.retreatPx * it.r;

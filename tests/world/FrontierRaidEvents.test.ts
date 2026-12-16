@@ -146,7 +146,10 @@ export function createFrontierRaidEventsSuite(): TestSuite {
         const wild = normalizeSwayParams({ iconScale: 99, retreatPx: -5, markScale: 'x' });
         assert.equals(3, wild.iconScale);
         assert.equals(0, wild.retreatPx);
-        assert.equals(1, wild.markScale);
+        assert.equals(1.6, wild.markScale);
+        assert.isTrue(d.retreatPx >= 40, '退走位移要夠大，手機上才看得出');
+        assert.isTrue(d.retreatSec >= 2 && d.edgeInsetPx >= d.retreatPx * 0.9, '退走要多停一下，貼邊部族要往內縮到退走不出框');
+        assert.equals(3, normalizeSwayParams({ retreatSec: 99 }).retreatSec === 8 ? 3 : 0);
     });
 
     return suite;
