@@ -11,6 +11,7 @@ import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/manager
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 import {
     QuickSortiePopupController,
     quickSortieSide,
@@ -138,7 +139,7 @@ export function createQuickSortieSuite(): TestSuite {
         for (const id of ['quickSortieTitle', 'quickSortieBody', 'quickSortieDetail', 'btnCommandBattle', 'commandBattleLabel', 'btnQuickBattle', 'quickBattleLabel', 'btnSortieCancel', 'sortieCancelLabel', 'btnQuickReportClose', 'quickReportCloseLabel']) {
             assert.isTrue(ids.has(id), `版面缺 ${id}`);
         }
-        const lobby = fs.readFileSync(path.join(ROOT, 'assets', 'scripts', 'ui', 'scenes', 'LobbyScene.ts'), 'utf8');
+        const lobby = readLobbySceneSources();
         assert.isTrue(/onClickEnterBattle\(\) \{\s*this\._chooseSortieMode\(\);/.test(lobby));
         const quick = lobby.slice(lobby.indexOf('private async _runQuickSortie'), lobby.indexOf('private _syncLineagePopup'));
         assert.isTrue(quick.includes('recordAutoResolveBattle') && quick.includes('recordBattle(') && quick.includes('spendSiegeLifespan'));

@@ -2,7 +2,7 @@
   "schemaVersion": "atm.workItem.v0.2",
   "workItemId": "PROG-2-11351",
   "title": "同步 ATM 凍結 runner 到 0.1.39",
-  "status": "running",
+  "status": "done",
   "milestone": null,
   "dependencies": [],
   "acceptance": [
@@ -113,8 +113,8 @@
     ],
     "findings": []
   },
-  "lastTransitionId": "2026-12-09T06-19-57-363Z-scope-amendment-5f63c0e52d47",
-  "lastTransitionAt": "2026-12-09T06:19:57.363Z",
+  "lastTransitionId": "2026-12-11T13-13-17-940Z-close-c1ef4f7bcc1d",
+  "lastTransitionAt": "2026-12-11T13:13:17.940Z",
   "ledgerContractVersion": "task-ledger/v1",
   "owner": "claude-sonnet-5-5",
   "reservedAt": "2026-12-09T05:09:37.150Z",
@@ -123,7 +123,7 @@
     "actorId": "claude-sonnet-5-5",
     "leaseId": "lease-80b46d729b4b",
     "claimedAt": "2026-12-09T05:16:10.483Z",
-    "heartbeatAt": "2026-12-09T05:58:03.551Z",
+    "heartbeatAt": "2026-12-11T13:13:14.309Z",
     "ttlSeconds": 1800,
     "files": [
       ".atm/history/evidence/PROG-2-11351.*",
@@ -134,33 +134,34 @@
       "atm.mjs",
       "docs/agent-briefs/tasks/PROG/PROG-2-11351.md"
     ],
-    "state": "active",
+    "state": "released",
     "laneSession": {
-      "laneSessionId": "lane-20261209055803-claude-sonnet-5-5-76c7b5f84c",
+      "laneSessionId": "lane-20261211131131-claude-sonnet-5-5-5b7aaa448e",
       "status": "active",
       "source": "minted",
-      "exportHint": "export ATM_LANE_SESSION_ID=\"lane-20261209055803-claude-sonnet-5-5-76c7b5f84c\""
-    }
+      "exportHint": "export ATM_LANE_SESSION_ID=\"lane-20261211131131-claude-sonnet-5-5-5b7aaa448e\""
+    },
+    "reason": "closed"
   },
   "startedAt": "2026-12-09T05:16:10.483Z",
   "startedByActor": "claude-sonnet-5-5",
   "workAdmissionTicket": {
     "schemaId": "atm.workAdmissionTicket.v1",
     "specVersion": "0.1.0",
-    "ticketId": "wat-4467fab154ffb602",
-    "ticketDigest": "sha256:4467fab154ffb6027a4a1f04d60952e36322c9982ce969bcb18bfdc408d835b1",
+    "ticketId": "wat-6f274fd85b10ae36",
+    "ticketDigest": "sha256:6f274fd85b10ae3681a7e2be8c38a261893d5035a4ac1b7f1e912519069ea113",
     "taskId": "PROG-2-11351",
     "origin": "claim",
     "actorId": "claude-sonnet-5-5",
-    "laneSessionId": "lane-20261209055803-claude-sonnet-5-5-76c7b5f84c",
+    "laneSessionId": "lane-20261211131131-claude-sonnet-5-5-5b7aaa448e",
     "claimGeneration": "lease-80b46d729b4b",
-    "issuedAt": "2026-12-09T06:19:56.326Z",
-    "expiresAt": "2026-12-09T06:49:56.326Z",
+    "issuedAt": "2026-12-11T13:11:31.527Z",
+    "expiresAt": "2026-12-11T13:41:31.527Z",
     "scopeDigest": "sha256:0bcb57c0a2ec829a754762e7b285faf0eef433bbc2cdab5e4be4435c70d3f7fa",
     "runnerSelection": {
       "runnerKind": "frozen",
       "runnerRef": "release/atm-onefile/atm.mjs",
-      "selectedAt": "2026-12-09T06:19:56.326Z"
+      "selectedAt": "2026-12-11T13:11:31.527Z"
     },
     "grants": [
       {
@@ -243,5 +244,8 @@
     },
     "createdAt": "2026-12-09T05:16:34.914Z",
     "status": "active"
-  }
+  },
+  "closedAt": "2026-12-11T13:13:14.309Z",
+  "closedByActor": "claude-sonnet-5-5",
+  "closedBySessionId": "session-20261209051610-claude-sonnet-5-5-PROG-2-11351-092faaeafb"
 }

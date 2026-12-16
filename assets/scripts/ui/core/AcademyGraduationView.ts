@@ -9,8 +9,10 @@ import type { AcademyGraduationResult } from '../../core/systems/nurture/Academy
 import type { GraduationCeremonyModel } from '../../core/systems/nurture/AcademyCeremonyViewModel';
 import type { SeasonEndViewModel } from '../../core/systems/nurture/AcademySeasonEndViewModel';
 import { formatCareerMarkBadge } from './AcademyInheritView';
+import { computeTitleCollectionBonus, houseLearningUnlocks, readGraduateHistory } from '../../core/systems/nurture/AcademyHouseLearning';
 
 export const ACADEMY_GRADUATION_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
+    'ui.academy.opportunity.tactic_unknown': '一門戰法',
     'ui.academy.graduation.title': '學府結業',
     'ui.academy.graduation.grade': '評級 {0}',
     'ui.academy.graduation.stat_total': '五維總和 {0}',
@@ -27,6 +29,18 @@ export const ACADEMY_GRADUATION_FALLBACK_ZH_TW: Readonly<Record<string, string>>
     'ui.academy.graduation.shop_empty': '目前沒有可買的戰法',
     'ui.academy.graduation.shop_buy_failed': '學識點不足，或已達本季花費上限',
     'ui.academy.graduation.shop_grant_failed': '戰法沒有學成，學識點沒有扣',
+    'ui.academy.graduation.house': '家學 Lv.{0}（本次 +{1} 點，累計 {2} 點）',
+    'ui.academy.graduation.house_up': '家學升到 Lv.{0}！解鎖：{1}',
+    'ui.academy.graduation.honor': '榮譽稱號：{0}',
+    'ui.academy.house.unlock.history.view': '歷屆紀錄',
+    'ui.academy.house.unlock.mentor.carry': '師恩傳承',
+    'ui.academy.house.unlock.factor.reenroll': '因子再入學',
+    'ui.academy.house.unlock.course.bias': '課程偏向',
+    'ui.academy.house.unlock.green.pool.extra': '綠因子擴池',
+    'ui.academy.house.unlock.honor.title': '榮譽稱號',
+    'ui.academy.honor.htitle.yingchuan.full': '潁川全才',
+    'ui.academy.honor.htitle.youzhou.full': '幽州全才',
+    'ui.academy.honor.htitle.full': '全才學子',
     'ui.academy.settle.prayer': '年末祈禱已生效（第 {0} 年）',
     'ui.academy.settle.prayer_done': '第 {0} 年的祈禱本次不重複計入',
     'ui.academy.settle.rating': '結業評級 {1}（{0} 分）',
@@ -66,8 +80,13 @@ export interface AcademyGraduationViewTexts {
     academyGradCareerMark: string;
 }
 
-function namesText(ids: readonly string[], nameOf: AcademyGraduationNameLookup | undefined): string {
-    return ids.map((id) => nameOf?.(id) ?? id).join('、');
+/** 戰法庫 id（tactic-xxx）查不到名稱時不外露，改顯示「一門戰法」；其餘 id 照舊退回原字 */
+function idFallback(id: string, lookup: AcademyGraduationTextLookup): string {
+    return id.startsWith('tactic-') ? textOf(lookup, 'ui.academy.opportunity.tactic_unknown') : id;
+}
+
+function namesText(ids: readonly string[], nameOf: AcademyGraduationNameLookup | undefined, lookup: AcademyGraduationTextLookup = IDENTITY_LOOKUP): string {
+    return ids.map((id) => nameOf?.(id) ?? idFallback(id, lookup)).join('、');
 }
 
 export function academyGraduationTexts(result: Readonly<AcademyGraduationResult>, deps: AcademyGraduationViewDeps = {}): AcademyGraduationViewTexts {
@@ -78,15 +97,35 @@ export function academyGraduationTexts(result: Readonly<AcademyGraduationResult>
         academyGradGrade: textOf(lookup, 'ui.academy.graduation.grade', result.grade),
         academyGradStatTotal: textOf(lookup, 'ui.academy.graduation.stat_total', result.statTotal),
         academyGradTactics: result.newTactics.length > 0
-            ? textOf(lookup, 'ui.academy.graduation.tactics', namesText(result.newTactics, deps.tacticName))
+            ? textOf(lookup, 'ui.academy.graduation.tactics', namesText(result.newTactics, deps.tacticName, lookup))
             : textOf(lookup, 'ui.academy.graduation.tactics_none'),
         academyGradTraits: result.traits.length > 0
             ? textOf(lookup, 'ui.academy.graduation.traits', namesText(result.traits, deps.traitName))
             : textOf(lookup, 'ui.academy.graduation.traits_none'),
-        academyGradCareerMark: result.careerMark
-            ? textOf(lookup, 'ui.academy.graduation.career_mark', formatCareerMarkBadge(result.careerMark, lookup))
-            : textOf(lookup, 'ui.academy.graduation.career_mark_none'),
+        academyGradCareerMark: [
+            result.careerMark
+                ? textOf(lookup, 'ui.academy.graduation.career_mark', formatCareerMarkBadge(result.careerMark, lookup))
+                : textOf(lookup, 'ui.academy.graduation.career_mark_none'),
+            ...houseLearningLines(result, lookup),
+        ].join('\n'),
     };
+}
+
+/** 家學層級與榮譽稱號的結算行（功能關閉、重入結算沒有累積時為空；榮譽稱號只看這所學府集滿四評級）。 */
+export function houseLearningLines(result: Readonly<AcademyGraduationResult>, lookup: AcademyGraduationTextLookup = IDENTITY_LOOKUP): string[] {
+    const house = result.houseLearning;
+    if (!house) return [];
+    const lines = [textOf(lookup, 'ui.academy.graduation.house', house.levelAfter, house.gain, house.points)];
+    if (house.levelAfter > house.levelBefore) {
+        const fresh = houseLearningUnlocks(house.levelAfter).filter((key) => !houseLearningUnlocks(house.levelBefore).includes(key));
+        const names = fresh.map((key) => textOf(lookup, `ui.academy.house.unlock.${key}`));
+        if (names.length > 0) lines.push(textOf(lookup, 'ui.academy.graduation.house_up', house.levelAfter, names.join('、')));
+    }
+    const history = readGraduateHistory(result.general.academyGraduateHistory);
+    const academyId = history.length > 0 ? history[history.length - 1].academyId : '';
+    const honorId = academyId ? computeTitleCollectionBonus(history, academyId).honorTitleId : null;
+    if (honorId) lines.push(textOf(lookup, 'ui.academy.graduation.honor', textOf(lookup, `ui.academy.honor.${honorId}`)));
+    return lines;
 }
 
 /** 結業失敗時顯示的提示文字 */
@@ -119,7 +158,7 @@ export function academyGraduationShopView(
         const row = model.rows[i];
         actives[`btnAcademyGradBuy${i}`] = !!row;
         texts[`academyGradShopRow${i}`] = row
-            ? textOf(lookup, row.affordable ? 'ui.academy.graduation.shop_row' : 'ui.academy.graduation.shop_row_blocked', deps.tacticName?.(row.id) ?? row.id, row.price)
+            ? textOf(lookup, row.affordable ? 'ui.academy.graduation.shop_row' : 'ui.academy.graduation.shop_row_blocked', deps.tacticName?.(row.id) ?? idFallback(row.id, lookup), row.price)
             : (i === 0 ? textOf(lookup, 'ui.academy.graduation.shop_empty') : '');
     }
     return { texts, actives };

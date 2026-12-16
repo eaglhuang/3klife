@@ -849,7 +849,7 @@ export class CutinPlayer {
       burstProgress = u;
       burstAlpha = BURST_OUTRO_ALPHA_START * (1 - u) ** BURST_OUTRO_FADE_POW;
       flashColor = cfg.outro.flashColor ?? [0.86, 0.94, 1];
-      flashA = flashAlphaAt(local, cfg.outro.flashFrames ?? 3, this.fps, BURST_OUTRO_FLASH_PEAK, stage.timeScale);
+      flashA = flashAlphaAt(local, cfg.outro.flashFrames ?? 3, this.fps, this.opts.reduceMotion === true ? BURST_OUTRO_FLASH_PEAK * REDUCE_MOTION_FLASH_SCALE : BURST_OUTRO_FLASH_PEAK, stage.timeScale);
       // Hold last panel faintly under the burst? Host may keep last sprite; we clear it.
       panelAlpha = 0;
     }

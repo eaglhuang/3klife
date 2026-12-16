@@ -13,7 +13,7 @@
  * - 戰傷休養期間選休息也算休養 1 回合；AUTO 模式犯邊依武統較高者選 A／B。
  * Unity 對照：像掛在訓練引擎上的 Strategy 物件，狀態序列化在 gimmickStatePayload。
  */
-import { ACADEMY_TRAIT_SLOTS, ACADEMY_TACTIC_SLOTS, AcademyId } from './AcademyTypes';
+import { ACADEMY_TRAIT_SLOTS, ACADEMY_TACTIC_SLOTS, AcademyId, academyChronicleDescKey, academyChronicleTitleKey } from './AcademyTypes';
 import type { AcademyStateSnapshot, AcademyStatKey, AcademyTrainResult, IAcademyGimmickHandler, IDeterministicRng } from './AcademyTypes';
 import { ACADEMY_GROWTH_RULES } from './AcademyGrowthRules';
 import { addAcademyStatCapped } from './AcademyTrainingEngine';
@@ -115,10 +115,12 @@ export const YOUZHOU_GIMMICK: IAcademyGimmickHandler = {
             if (out.leaBonus > 0) addAcademyStatCapped(state.stats, 'lea', out.leaBonus);
             if (out.halveDefenseExp) p.halveDefenseExp = true;
             p.skirmishPending = false;
+            const kind = choice === 'A' ? 'YOUZHOU_CHARGE' : 'YOUZHOU_AMBUSH';
             state.chronicles.push({
                 turn: state.currentTurn,
-                title: choice === 'A' ? '白馬衝陣' : '堅壁設伏',
-                description: success ? '胡騎犯邊，擊退來敵' : '胡騎犯邊，失利而還',
+                kind,
+                title: academyChronicleTitleKey(kind),
+                description: academyChronicleDescKey(success ? 'yz_skirmish_win' : 'yz_skirmish_lose'),
                 highlightScore: success ? 2 : 1,
             });
         } else {

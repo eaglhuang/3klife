@@ -9,6 +9,7 @@ import type { TigerTallyCard } from '../assets/scripts/core/models/TigerTallyCar
 import type { TallyCardData } from '../assets/scripts/shared/TallyCardContract';
 import { linkedTallyOf, spiritTallyChainView, tallyCardDataOf, SPIRIT_TALLY_CHAIN_TEXTS } from '../assets/scripts/ui/core/SpiritTallyChain';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 const spirit = { uid: 'zhao-yun', name: '趙雲', isSpiritRelic: true, deathYear: 229, linkedTallyLevel: 2 } as unknown as SpiritCard;
 const tally = (uid: string, over: Partial<TigerTallyCard> = {}): TigerTallyCard => ({
     uid, templateId: 't', sourceGeneralUid: 'zhao-yun', quality: 'SSR', score: 0, source: 'death', producedSeason: 1, troopType: 'cavalry', stars: 1, ...over,
@@ -52,7 +53,7 @@ export function createSpiritTallyChainSuite(): TestSuite {
     });
 
     suite.test('LobbyScene 接線：英靈卡詳情改用串連視圖', () => {
-        const lobby = readFileSync(join(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const lobby = readLobbySceneSources();
         assert.isTrue(lobby.includes('spiritTallyChainView(card, Object.values(services().session.tallyCards), buildTallyCardCatalog().values(), lookup)'));
     });
 

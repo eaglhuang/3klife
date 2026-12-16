@@ -8,6 +8,7 @@ import { HALL_DEFAULT_PLAYER, HallBoardPanelController } from '../assets/scripts
 import { loadLobbyHub } from '../assets/scripts/core/systems/HallMissionBoardPresenter';
 import { findVolunteerTask, suitabilityBadgeText } from '../assets/scripts/core/systems/HallSuitability';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 function hub(): any {
     const loaded = loadLobbyHub(JSON.parse(readFileSync(join(__dirname, '../assets/resources/data/lobby-hub.json'), 'utf8')));
     if (!loaded.ok) throw new Error('lobby-hub.json 驗證失敗');
@@ -68,7 +69,7 @@ export function createHallSuitabilitySuite(): TestSuite {
     });
 
     suite.test('大廳接線：人物頁自薦按鈕跳到任務牆並開任務詳情', () => {
-        const lobby = readFileSync(join(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const lobby = readLobbySceneSources();
         assert.isTrue(lobby.includes('public openVolunteerTask(generalId: string): boolean'));
         assert.isTrue(lobby.includes('this._openHallBoard(target.board);'));
         assert.isTrue(lobby.includes('this._onClickHallDetail(target.index);'));

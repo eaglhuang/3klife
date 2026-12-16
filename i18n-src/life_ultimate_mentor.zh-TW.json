@@ -1,0 +1,20 @@
+{
+  "life.ultimate.mentor.craftsman.hint": "你手藝夠扎實了，再磨 {0} 到 {1} 點經驗，說不定能悟出一手絕活。",
+  "life.ultimate.mentor.craftsman.exact": "跟你說實話，還差 {0} 點經驗，湊滿我就教你那一手。",
+  "life.ultimate.mentor.chef.hint": "火候你抓得準了，再煮個 {0} 到 {1} 點經驗，我的拿手招就傳你。",
+  "life.ultimate.mentor.chef.exact": "你還要攢 {0} 點經驗，到時候別忘了請我吃一碗。",
+  "life.ultimate.mentor.merchant.hint": "你這腦袋不賴，再練 {0} 到 {1} 點經驗，生意場上的訣竅就懂了。",
+  "life.ultimate.mentor.merchant.exact": "老實告訴你，差 {0} 點經驗，過了我就把壓箱底的招數賣你，不收錢。",
+  "life.ultimate.mentor.hermit.hint": "山水看久了就懂，大約再過 {0} 到 {1} 點經驗，你會自己想通。",
+  "life.ultimate.mentor.hermit.exact": "你還差 {0} 點經驗。別急，這種事急不來。",
+  "life.ultimate.mentor.scholar.hint": "學問到了，約莫再讀 {0} 到 {1} 點經驗，就能豁然開朗。",
+  "life.ultimate.mentor.scholar.exact": "還差 {0} 點經驗，補齊我就給你講最後一課。",
+  "life.ultimate.mentor.healer.hint": "你手法不錯了，再練 {0} 到 {1} 點經驗，可以學我的獨門。",
+  "life.ultimate.mentor.healer.exact": "還要 {0} 點經驗。到了那天，我把訣竅寫給你。",
+  "life.ultimate.mentor.artist.hint": "你的曲子有味道了，再練 {0} 到 {1} 點經驗，就能奏出絕響。",
+  "life.ultimate.mentor.artist.exact": "還差 {0} 點經驗，我替你留個位子。",
+  "life.ultimate.mentor.instructor.hint": "底子打好了，再操 {0} 到 {1} 點經驗，就能學我的看家本領。",
+  "life.ultimate.mentor.instructor.exact": "你還欠 {0} 點經驗，咬牙練完，我親自教。",
+  "life.ultimate.mentor.monk.hint": "心有點靜了，再修 {0} 到 {1} 點經驗，或許有所悟。",
+  "life.ultimate.mentor.monk.exact": "施主還需 {0} 點經驗。不急，到了自然懂。"
+}

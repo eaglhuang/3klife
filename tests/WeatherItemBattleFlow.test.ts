@@ -6,7 +6,7 @@
  *
  * Unity 對照：像在 Play Mode 連續跑幾個 Turn，每回合檢查場景的 Weather 欄位是否照時間表走。
  */
-import { Faction, Weather } from '../assets/scripts/core/config/Constants';
+import { EVENT_NAMES, Faction, Weather } from '../assets/scripts/core/config/Constants';
 import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
 import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
 import { services } from '../assets/scripts/core/managers/ServiceLoader';
@@ -88,6 +88,38 @@ export function createWeatherItemBattleFlowSuite(): TestSuite {
         fullTurn(ctrl); // 第 5 回合：雨天道具期間（2~4）已結束
         assert.equals(5, turnNow());
         assert.equals(Weather.Clear, ctrl.state.weather);
+    });
+
+    suite.test('無排程且開場帶入天氣：道具到期回到開場天氣，不被打回晴天', () => {
+        services().initialize();
+        const ctrl = new BattleController();
+        ctrl.initBattle(general('p', Faction.Player), general('e', Faction.Enemy));
+        ctrl.state.weather = Weather.Fog;
+        ctrl.useWeatherItem('wind-prayer');
+        assert.equals(Weather.Windy, ctrl.state.weather);
+        fullTurn(ctrl);
+        fullTurn(ctrl);
+        assert.equals(Weather.Windy, ctrl.state.weather, '第 3 回合仍在道具期間');
+        fullTurn(ctrl);
+        assert.equals(Weather.Fog, ctrl.state.weather, '到期應回到開場的大霧');
+    });
+
+    suite.test('使用道具與到期前一回合會發出提示事件', () => {
+        services().initialize();
+        const ctrl = new BattleController();
+        ctrl.initBattle(general('p', Faction.Player), general('e', Faction.Enemy));
+        ctrl.setWeatherSchedule([{ turnStart: 1, turnEnd: 10, weather: Weather.Clear }]);
+        const lines: Array<{ turn: number; line: string }> = [];
+        services().event.on(EVENT_NAMES.AptitudeDialogue, (d: { turn: number; line: string }) => lines.push(d));
+        ctrl.useWeatherItem('rain-charm');
+        assert.equals(1, lines.length, '使用當下應有一則提示');
+        assert.isTrue(lines[0].line.includes('battle.weatherItem.rainUsed') || lines[0].line.includes('祈雨符'), '提示內容應為祈雨符');
+        fullTurn(ctrl); // 進第 2 回合
+        const n2 = lines.filter((l) => l.line.includes('battle.weatherItem.expiring') || l.line.includes('即將結束')).length;
+        assert.equals(0, n2, '第 2 回合尚不提醒到期');
+        fullTurn(ctrl); // 進第 3 回合（最後一回合）
+        const n3 = lines.filter((l) => l.line.includes('battle.weatherItem.expiring') || l.line.includes('即將結束')).length;
+        assert.equals(1, n3, '最後一回合應提醒即將恢復');
     });
 
     return suite;

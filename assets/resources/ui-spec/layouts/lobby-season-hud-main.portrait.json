@@ -1,0 +1,121 @@
+{
+  "id": "lobby-season-hud-main.portrait",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1080,
+    "designHeight": 1920
+  },
+  "root": {
+    "type": "container",
+    "name": "LobbySeasonHudRoot",
+    "widget": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "children": [
+      {
+        "type": "panel",
+        "name": "SeasonHudCard",
+        "widget": {
+          "top": 120,
+          "left": 32,
+          "right": 32
+        },
+        "height": 176,
+        "skinSlot": "season.hud.card.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "SeasonLabel",
+            "id": "seasonLabel",
+            "widget": {
+              "top": 14,
+              "left": 24
+            },
+            "width": 340,
+            "height": 48,
+            "text": "第 1 年 1 季",
+            "styleSlot": "season.hud.label.season",
+            "fontSize": 36
+          },
+          {
+            "type": "label",
+            "name": "ModeLabel",
+            "id": "modeLabel",
+            "widget": {
+              "top": 18,
+              "left": 380
+            },
+            "width": 140,
+            "height": 40,
+            "text": "治理",
+            "styleSlot": "season.hud.label.mode",
+            "fontSize": 28
+          },
+          {
+            "type": "label",
+            "name": "CountdownIconLabel",
+            "id": "countdownIconLabel",
+            "widget": {
+              "top": 18,
+              "left": 540,
+              "right": 280
+            },
+            "height": 40,
+            "text": "",
+            "styleSlot": "season.hud.label.mode",
+            "fontSize": 28
+          },
+          {
+            "type": "label",
+            "name": "SeasonEffectLabel",
+            "id": "seasonEffectLabel",
+            "widget": {
+              "top": 72,
+              "left": 24,
+              "right": 280
+            },
+            "height": 72,
+            "text": "",
+            "styleSlot": "season.hud.label.mode",
+            "fontSize": 28
+          },
+          {
+            "type": "button",
+            "name": "AdvanceSeasonButton",
+            "id": "btnAdvanceSeason",
+            "widget": {
+              "vCenter": true,
+              "right": 24
+            },
+            "width": 240,
+            "height": 88,
+            "skinSlot": "season.hud.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "AdvanceSeasonLabel",
+                "id": "advanceSeasonLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 40,
+                "textKey": "todayThree.task.advance_season",
+                "styleSlot": "season.hud.label.button",
+                "fontSize": 32
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

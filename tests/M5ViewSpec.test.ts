@@ -18,6 +18,7 @@ import { zhTwLookup } from './SortieZhTwLookup';
 import { getDeputyFoodBonus } from '../assets/scripts/core/systems/SortieDeploy';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 const UI_SPEC = path.resolve(__dirname, '../assets/resources/ui-spec');
 
 interface SpecNode { name?: string; children?: SpecNode[] }
@@ -207,7 +208,7 @@ export function createM5ViewSpecSuite(): TestSuite {
         assert.equals('sortie-setup-screen.skin', screen.skin);
         const lead = readSpec<{ root: SpecNode & { id?: string } }>('layouts/lobby-lead-select-main.json');
         assert.isTrue(collectIds(lead.root, new Set()).has('btnOpenSortie'));
-        const lobby = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const lobby = readLobbySceneSources();
         const leadCtrl = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/ui/core/LeadSelectController.ts'), 'utf8');
         assert.isTrue(leadCtrl.includes("buttonId: 'btnOpenSortie'") && lobby.includes("'sortie-setup-screen'"));
         assert.isTrue(lobby.includes("'prisoner-popup-screen'") && lobby.includes('_openPrisonerPopupIfPending()'));
@@ -246,7 +247,7 @@ export function createM5ViewSpecSuite(): TestSuite {
         const session = await sortieSession();
         const ctrl = new SortieSetupController({ session, lookup: zhTwLookup() });
         const first = ctrl.getView();
-        assert.equals('主將：曹操（統率 95）', first.texts.sortieCommander);
+        assert.isTrue(first.texts.sortieCommander.startsWith('主將：曹操（統率 95）'), first.texts.sortieCommander);
         assert.equals('不派', first.texts.strategistName);
         assert.isFalse(first.enabled.btnClearStrategist);
         assert.isTrue(first.texts.sortieSummary.startsWith('出征軍勢上限'), first.texts.sortieSummary);

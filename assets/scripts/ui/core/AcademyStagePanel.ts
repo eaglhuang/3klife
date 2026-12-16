@@ -8,7 +8,9 @@
  * Unity 對照：像掛在畫面根節點的 MonoBehaviour，Bind(viewModel) 後在 Update 畫脈動光環。
  */
 import { _decorator, Component, Graphics, Label, Node, SpriteFrame, UITransform, Vec3 } from 'cc';
-import type { AcademyStatKey } from '../../core/systems/nurture/AcademyTypes';
+import type { AcademyStatKey, AcademyStats } from '../../core/systems/nurture/AcademyTypes';
+import { AcademyStatDeltaBoard } from '../../core/systems/nurture/AcademyStatDelta';
+import type { IAcademyTrainFx } from '../../core/systems/nurture/AcademyCoursePlacement';
 import { STAGE_MENTOR_SLOTS, type StageCourseModel, type StageModel } from './AcademyStageView';
 import { ACADEMY_PARCHMENT_PALETTE as PAPER } from './AcademyUiTheme';
 import { AcademyRadarDraw } from './AcademyRadarDraw';
@@ -34,7 +36,18 @@ const MOOD_ORDER: readonly string[] = ['EXCELLENT', 'GOOD', 'NORMAL', 'LOW'];
 /** 羊皮紙面板（學子、五維、行動）：有這些 id 才畫底 */
 const PAPER_PANELS: readonly string[] = ['acStudentPanel', 'acStatPanel', 'acActionPanel'];
 const INK_SOFT = '#6B5230';
+/** 教官頭像框色：女粉紅、男淺藍 */
+const FRAME_FEMALE = '#F28DB5';
+const FRAME_MALE = '#7DB8EC';
 const EDGE_WOOD = '#7A5C3A';
+
+/** 換快取貨：新的先 addRef 再放掉舊的 decRef（同一張就不動），回傳新持有者 */
+export function swapHeldRef<T extends { addRef(): unknown; decRef(): unknown }>(prev: T | null, next: T | null): T | null {
+    if (prev === next) return next;
+    next?.addRef();
+    prev?.decRef();
+    return next;
+}
 
 @ccclass('AcademyStagePanel')
 export class AcademyStagePanel extends Component {
@@ -46,9 +59,16 @@ export class AcademyStagePanel extends Component {
     private _time = 0;
     /** 目前在脈動的彩虹光環節點 */
     private _pulse: Node[] = [];
+    /** 掛過按下縮放回饋的按鈕節點；面板停用時還原縮放 */
+    private _pressed: Node[] = [];
     private _spin: Node[] = [];
+    private readonly _pulseScale = new Vec3(1, 1, 1);
+    private _portraitId = '';
+    private _portraitFrame: SpriteFrame | null = null;
     private _radar: AcademyRadarDraw | null = null;
     private _radarKey = '';
+    /** 訓練後五維「+N」的顯示板（槽位一次建好，倒數 1.2 秒後自動隱藏） */
+    private readonly _delta = new AcademyStatDeltaBoard();
 
     public bind(binder: AcademyStageBinder, art: AcademyStageArt, model: StageModel): void {
         this._binder = binder;
@@ -66,11 +86,14 @@ export class AcademyStagePanel extends Component {
             this._dirty = false;
             this._draw();
         }
+        if (this._delta.tick(dt)) this._radar?.setDeltas(this._delta.slots);
         const wave = 0.5 + 0.5 * Math.sin(this._time * 5.2);
         for (const node of this._pulse) {
             opacityOf(node).opacity = 165 + Math.round(90 * wave);
             const s = 1 + 0.018 * wave;
-            node.setScale(new Vec3(s, s, 1));
+            this._pulseScale.x = s;
+            this._pulseScale.y = s;
+            node.setScale(this._pulseScale);
         }
         for (const node of this._spin) node.angle = -this._time * 110;
     }
@@ -129,13 +152,23 @@ export class AcademyStagePanel extends Component {
         this._backing(box.node, box.w, box.h, '#8A6D46', PAPER.pageBase, 2);
         const sprite = childSprite(box.node, 'StagePortrait', null, 10, 10);
         const childId = model.childId;
-        void this._art?.portrait(childId).then((frame) => {
-            if (!frame || !sprite.isValid || this._model?.childId !== childId) return;
+        const place = (frame: SpriteFrame): void => {
             sprite.spriteFrame = frame;
             const size = frame.originalSize;
             const k = Math.min((box.w - 12) / size.width, (box.h - 12) / size.height);
             sprite.node.getComponent(UITransform)!.setContentSize(size.width * k, size.height * k);
             sprite.node.setPosition(0, -(box.h - 12 - size.height * k) / 2, 0);
+        };
+        // 同一人已載過就直接用快取的圖重排，不重新請求
+        if (this._portraitId === childId && this._portraitFrame) {
+            place(this._portraitFrame);
+            return;
+        }
+        void this._art?.portrait(childId).then((frame) => {
+            if (!frame || !sprite.isValid || this._model?.childId !== childId) return;
+            this._portraitId = childId;
+            this._portraitFrame = swapHeldRef(this._portraitFrame, frame);
+            place(frame);
         });
     }
 
@@ -212,6 +245,7 @@ export class AcademyStagePanel extends Component {
                 axisNames: RADAR_ORDER.map((k) => model.stats.find((s) => s.stat === k)?.shortLabel ?? k),
             });
             this._radarKey = key;
+            this._radar.setDeltas(this._delta.slots);
         }
         const byStat = (k: AcademyStatKey) => model.stats.find((s) => s.stat === k);
         this._radar.update(RADAR_ORDER.map((k) => byStat(k)?.value ?? 0), RADAR_ORDER.map((k) => byStat(k)?.grade ?? ''));
@@ -223,6 +257,7 @@ export class AcademyStagePanel extends Component {
         const { node, w, h } = box;
         this._backing(node, w, h, course.selected ? PAPER.sealRed : course.rainbow ? STAGE_COLORS.friend : '#B8A07A', PAPER.cardPaper);
 
+        this._pressFeedback(node);
         const aura = childGraphics(node, 'StageAura');
         aura.clear();
         aura.node.setScale(Vec3.ONE);
@@ -260,6 +295,43 @@ export class AcademyStagePanel extends Component {
         put('CourseRainbow', course.rainbowText, 26, '#C77700', -w / 2 + 34, h * 0.43, 60);
     }
 
+    /** 按下縮小、放開還原；每個按鈕節點只掛一次 */
+    private _pressFeedback(node: Node): void {
+        const tagged = node as Node & { __pressFx?: boolean };
+        if (tagged.__pressFx) return;
+        tagged.__pressFx = true;
+        const down = (): void => { node.setScale(0.94, 0.94, 1); };
+        const up = (): void => { node.setScale(1, 1, 1); };
+        node.on(Node.EventType.TOUCH_START, down);
+        node.on(Node.EventType.TOUCH_END, up);
+        node.on(Node.EventType.TOUCH_CANCEL, up);
+        // 按住時節點被隱藏（切畫面）不會收到 TOUCH_END／CANCEL，這裡補還原
+        node.on(Node.EventType.ACTIVE_IN_HIERARCHY_CHANGED, (): void => {
+            if (!node.activeInHierarchy) up();
+        });
+        this._pressed.push(node);
+    }
+
+    protected onDestroy(): void {
+        // 頭像快取持有的引用在面板銷毀時放掉，避免圖庫釋放貼圖後留下黑塊
+        this._portraitFrame = swapHeldRef(this._portraitFrame, null);
+        this._portraitId = '';
+    }
+
+    /** 一次訓練結束後顯示五維「+N」；before/after 為真實套用值，新的一次直接覆蓋舊的 */
+    public showTrainDelta(before: Readonly<AcademyStats>, after: Readonly<AcademyStats>, fx: Pick<IAcademyTrainFx, 'stat' | 'challengeCapped'> | null, lookup?: (key: string) => string): void {
+        this._delta.show(before, after, fx, lookup);
+        this._radar?.setDeltas(this._delta.slots);
+    }
+
+    protected onDisable(): void {
+        this._delta.hide();
+        this._radar?.setDeltas(this._delta.slots);
+        for (const node of this._pressed) {
+            if (node.isValid) node.setScale(1, 1, 1);
+        }
+    }
+
     private _drawMentor(card: Node, index: number, mentor: StageCourseModel['mentors'][number] | undefined, size: number, x: number, y: number): void {
         const slot = childNode(card, `StageMentor${index}`, size, size);
         slot.active = !!mentor;
@@ -289,8 +361,9 @@ export class AcademyStagePanel extends Component {
         }
         const edge = childGraphics(slot, 'Edge');
         edge.clear();
-        edge.strokeColor = colorOf(mentor.isSpecialty ? STAGE_COLORS.gold : '#7A8090');
-        edge.lineWidth = mentor.isSpecialty ? 4 : 2;
+        // 框色依性別：女粉紅、男淺藍；擅長這課的框加粗
+        edge.strokeColor = colorOf(mentor.female ? FRAME_FEMALE : FRAME_MALE);
+        edge.lineWidth = mentor.isSpecialty ? 6 : 3;
         edge.roundRect(-size / 2, -size / 2, size, size, 12);
         edge.stroke();
         // 好感條：滿彩圈門檻轉橙色

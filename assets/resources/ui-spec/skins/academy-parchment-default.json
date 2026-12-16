@@ -98,8 +98,8 @@
     },
     "academy.ux.course.clear": {
       "kind": "color-rect",
-      "color": "#FFFDF5",
-      "alpha": 0
+      "color": "#F3E9D2",
+      "alpha": 255
     },
     "academy.ux.bar.track": {
       "kind": "color-rect",

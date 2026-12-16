@@ -1,0 +1,5 @@
+{
+  "ui.academy.flow.canteen.offer_energy": "Canteen: {0} (Energy +{1})",
+  "ui.academy.flow.canteen.offer_mood": "Canteen: {0} (Mood +{1})",
+  "ui.academy.flow.canteen.eaten": "Ate: {0}"
+}

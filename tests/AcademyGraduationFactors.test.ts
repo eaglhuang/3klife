@@ -131,7 +131,7 @@ export function createAcademyGraduationFactorsSuite(): TestSuite {
         const child = { id: 'child-g09', name: '少主', str: 1, lea: 1, int: 1, pol: 1, cha: 1, learnedTactics: ['tac_known'] } as unknown as GeneralConfig;
         const base = {
             graduated: true, childId: 'child-g09',
-            stats: { str: 300, lea: 300, int: 300, pol: 300, cha: 300 },
+            stats: { str: 400, lea: 400, int: 400, pol: 400, cha: 400 },
             learnedTactics: [], learnedTraits: [], gimmickStatePayload: {}, chronicles: [],
         };
         const snap = (extra: Record<string, unknown>) => ({ ...base, ...extra } as unknown as AcademyStateSnapshot);

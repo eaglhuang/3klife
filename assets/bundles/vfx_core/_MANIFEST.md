@@ -13,14 +13,8 @@
 
 | # | 原始檔名（Cyberpunk） | 目標檔名（`ex_` prefix） | 目標資料夾 | 使用狀態 | 用途 |
 |---|---|---|---|---|---|
-| 1 | `spark31.png` | `ex_hit_01.png` | `impact/` | ✅ Active | 受擊粒子主貼圖（以 CocosCyberpunk 現有素材映射） |
 | 2 | `teleporting_lighting.png` | `ex_thunder_01.png` | `lightning/` | ✅ Active | 電系技能放電粒子（以 CocosCyberpunk 現有素材映射） |
 | 3 | `flash11.png` | `ex_hit_flash.png` | `glow/` | ✅ Active | 打擊閃光（以 CocosCyberpunk 現有素材映射） |
-| 4 | `laser002.png` | `ex_line_01a.png` | `lightning/` | ✅ Active | 雷擊線條（以 CocosCyberpunk 現有素材映射） |
-| 5 | `explode001.png` | `ex_smoke_flipbook_4x4.png` | `smoke/` | ✅ Active | 爆散煙霧/爆裂 Flipbook（以 CocosCyberpunk 現有素材映射） |
-| 6 | `AxeParticle001.png` | `ex_pieces_01.png` | `impact/` | ✅ Active | 環境煙塵碎片（以 CocosCyberpunk 現有素材映射） |
-| 7 | `teleporting_circle.png` | `ex_energy_ring.png` | `rings/` | ✅ Active | 法陣補強環形光（以 CocosCyberpunk 現有素材映射） |
-| 8 | `trail002.png` | `ex_trace_01.png` | `trails/` | ✅ Active | 路徑拖尾條紋（以 CocosCyberpunk 現有素材映射） |
 | 9 | 待確認 | `ex_tbd_09.png` | 待確認 | ❓ 未確認 | — |
 | 10 | 待確認 | `ex_tbd_10.png` | 待確認 | ❓ 未確認 | — |
 | 11 | 待確認 | `ex_tbd_11.png` | 待確認 | ❓ 未確認 | — |

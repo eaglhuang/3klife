@@ -33,6 +33,7 @@ const lookup: AcademyFlowTextLookup = (key) => ZH_TW[key] ?? key;
 function result(partial: Partial<AcademyOpportunityTriggerResult> & Pick<AcademyOpportunityTriggerResult, 'outcome'>): AcademyOpportunityTriggerResult {
     return {
         tacticId: null,
+        pendingReplace: null,
         learnedTactics: [],
         state: createOpportunityState(),
         journalKey: '',

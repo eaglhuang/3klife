@@ -24,6 +24,8 @@ export interface AcademyStageSceneDeps {
     lookup(): AcademyFlowTextLookup;
     loadSpriteFrame(path: string): Promise<SpriteFrame | null>;
     child(childId: string): PortraitResourceTarget | undefined;
+    /** 教官是否為女將（頭像框色）；沒接就一律當男將 */
+    isFemale?(mentorId: string): boolean;
     audio: {
         hasClip(name: string): boolean;
         registerClip(name: string, clip: AudioClip): void;
@@ -31,14 +33,24 @@ export interface AcademyStageSceneDeps {
     };
 }
 
+/** 已送出載入、還沒回來的 clip 名稱；同一個 clip 不重複請求（失敗回來後可再試） */
+const pendingSounds = new Set<string>();
+
 /** 只取演出需要的幾個 clip，不整包載入 audio bundle（省手機記憶體）；失敗就靜音 */
 function warmSounds(audio: AcademyStageSceneDeps['audio']): void {
-    const missing = ACADEMY_FX_SOUNDS.filter((name) => !audio.hasClip(name));
+    const missing = ACADEMY_FX_SOUNDS.filter((name) => !audio.hasClip(name) && !pendingSounds.has(name));
     if (missing.length === 0) return;
+    for (const name of missing) pendingSounds.add(name);
     assetManager.loadBundle('audio', (err, bundle) => {
-        if (err || !bundle) return;
+        if (err || !bundle) {
+            for (const name of missing) pendingSounds.delete(name);
+            return;
+        }
         for (const name of missing) {
-            bundle.load(`clips/${name}`, AudioClip, (loadErr, clip) => { if (!loadErr && clip) audio.registerClip(name, clip); });
+            bundle.load(`clips/${name}`, AudioClip, (loadErr, clip) => {
+                pendingSounds.delete(name);
+                if (!loadErr && clip) audio.registerClip(name, clip);
+            });
         }
     });
 }
@@ -60,10 +72,12 @@ export function createAcademyStagePort<H extends AcademyStageSceneHost>(deps: Ac
             if (!host.binder) return;
             warmSounds(deps.audio);
             const panel = host.node.getComponent(AcademyStagePanel) ?? host.node.addComponent(AcademyStagePanel);
-            panel.bind(host.binder, art, stageModel(input, deps.lookup()));
+            panel.bind(host.binder, art, stageModel({ ...input, isFemale: deps.isFemale }, deps.lookup()));
         },
         playTrain(host, fx, before, after, mentorNames, reward) {
             const script = trainFxScript(fx, before, after, mentorNames, deps.lookup(), reward);
+            // 五維「+N」：同一次訓練的真實前後值，不跟演出層的跳字互相依賴
+            host.node.getComponent(AcademyStagePanel)?.showTrainDelta(before, after, fx, deps.lookup());
             const parentTf = host.node.getComponent(UITransform);
             if (!parentTf) return;
             const layerNode = childNode(host.node, 'AcademyTrainFx', parentTf.width, parentTf.height);

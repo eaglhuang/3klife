@@ -6,6 +6,7 @@
  *
  * Unity 對照：EditMode Test 驗證 Presenter 的狀態機與 ViewModel。
  */
+import { AcademyActionError } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
@@ -22,6 +23,8 @@ import { supportCardAsMentorCard } from '../assets/scripts/core/systems/SupportC
 import type { SupportCardV1 } from '../assets/scripts/shared/support/SupportCardConfig';
 import { academyEventContextKey, type AcademyLineEvent } from '../assets/scripts/core/dialogue/AcademyLineSelector';
 import { getAcademyLastTrainFx } from '../assets/scripts/core/systems/nurture/AcademyCoursePlacement';
+import { academyTutorBonds, isTutorBondUnlocked } from '../assets/scripts/core/systems/nurture/AcademyOutingMenuViewModel';
+import { ACADEMY_ONBOARDING_CONFIG } from '../assets/scripts/core/systems/nurture/AcademyOnboardingGuide';
 import { summerCampStartTurn } from '../assets/scripts/core/systems/nurture/AcademySummerCamp';
 import { ACADEMY_MIDTERM_TURN, type AcademyLegacySupport, type AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 
@@ -63,7 +66,7 @@ interface Harness {
 
 /** 台詞庫替身：記錄每次取句的情境，每個情境兩句，避開 lastLineId */
 interface FakeLineBank {
-    calls: { contextKey: string; personality: string; lastLineId: string | null }[];
+    calls: { contextKey: string; personality: string; lastLineId: string | null; locale?: string }[];
     pickByContext(contextKey: string, personality: string, locale?: string, lastLineId?: string | null): { text: string; key: string; lineId: string } | null;
 }
 
@@ -71,15 +74,15 @@ function fakeLineBank(): FakeLineBank {
     const calls: FakeLineBank['calls'] = [];
     return {
         calls,
-        pickByContext(contextKey, personality, _locale, lastLineId) {
-            calls.push({ contextKey, personality, lastLineId: lastLineId ?? null });
+        pickByContext(contextKey, personality, locale, lastLineId) {
+            calls.push({ contextKey, personality, lastLineId: lastLineId ?? null, locale });
             const id = `${contextKey}:0` === lastLineId ? `${contextKey}:1` : `${contextKey}:0`;
             return { text: `台詞「${id}」`, key: contextKey, lineId: id };
         },
     };
 }
 
-async function harness(opts: { roster?: AcademyChildLike[]; tokens?: number; interrupt?: boolean; mentors?: MentorCard[]; lineBank?: FakeLineBank } = {}): Promise<Harness> {
+async function harness(opts: { roster?: AcademyChildLike[]; tokens?: number; interrupt?: boolean; mentors?: MentorCard[]; lineBank?: FakeLineBank; extra?: Partial<AcademyFlowDeps<FakeHost>> } = {}): Promise<Harness> {
     const port = new FakePort();
     const rig = standaloneAcademyRig(port);
     const enroll: FakeHost = { node: { active: true }, last: null };
@@ -128,6 +131,7 @@ async function harness(opts: { roster?: AcademyChildLike[]; tokens?: number; int
         isActive: () => isAcademyRecordActive(port.record),
         onGraduated: (s) => { calls.push(`graduated:${s.childId}`); },
         ...(opts.lineBank ? { lineBank: opts.lineBank } : {}),
+        ...(opts.extra ?? {}),
     };
     const ctrl = new AcademyFlowController<FakeHost>(deps);
     await ctrl.mount();
@@ -158,7 +162,7 @@ async function stepTo(h: Harness, kind: string): Promise<void> {
 /** 一路按「訓練 str → 確認」推進 n 回合 */
 async function playTurns(h: Harness, n: number): Promise<void> {
     for (let i = 0; i < n; i++) {
-        if (h.ctrl.mode === 'interrupt') await h.ctrl.resolveInterrupt();
+        for (let k = 0; k < 4 && h.ctrl.mode === 'interrupt'; k++) await h.ctrl.resolveInterrupt();
         // 潁川有清談事件與清談大會時先處理
         const rec = h.port.record!.committed;
         const g = rec.gimmickStatePayload as { debatePending?: boolean; eventPending?: string | null; handCards?: unknown[] };
@@ -168,7 +172,7 @@ async function playTurns(h: Harness, n: number): Promise<void> {
             const picks = Array.from({ length: Math.min(3, hand) }, (_, k) => k);
             await h.ctrl.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: hand === 0 ? 'SKIP' : `DEBATE:${picks.join(',')}` });
         }
-        if (h.ctrl.mode === 'interrupt') await h.ctrl.resolveInterrupt();
+        for (let k = 0; k < 4 && h.ctrl.mode === 'interrupt'; k++) await h.ctrl.resolveInterrupt();
         await h.ctrl.act({ actionType: 'TRAIN', targetStat: 'int' });
         await h.ctrl.confirm();
     }
@@ -231,6 +235,9 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.isTrue(h.enroll.last!.enabled.btnAcEnrollConfirm);
         assert.equals(ACADEMY_ORDER.filter((a) => a.open).length, 1);
         assert.isTrue(h.enroll.last!.texts.acAcademyLabel1.indexOf('即將開放') >= 0);
+        // 未開放學府灰階停用，潁川仍可點（新手報告 #9）
+        assert.isFalse(h.enroll.last!.enabled!.btnAcAcademy1);
+        assert.isTrue(h.enroll.last!.enabled!.btnAcAcademy0);
         assert.isTrue(await h.ctrl.enroll());
         assert.equals(0, h.tokens.left);
         const rec = h.port.record!;
@@ -492,7 +499,7 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.equals('', problems.join(';'));
     });
 
-    suite.test('修業畫面：潁川清談手牌與事件選項顯示；blocked 時訓練與休息不可按', async () => {
+    suite.test('修業畫面：潁川清談手牌與事件選項顯示；blocked 時訓練與休息仍可按（按下去跳提示）', async () => {
         const h = await harness();
         await h.ctrl.openEnroll();
         await h.ctrl.enroll();
@@ -501,9 +508,35 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         g.eventPending = 'EVT_SHUIJING_QUESTION';
         const view = sessionView({ snapshot: snap, childName: '少主', mode: 'idle', settle: null, notice: '', pickedCards: [] });
         assert.isTrue(view.actives.btnAcEventA && view.actives.btnAcEventB);
-        assert.isFalse(view.enabled.btnAcRest);
-        assert.isFalse(view.enabled.btnAcTrain_int);
+        assert.isTrue(view.enabled.btnAcRest);
+        assert.isTrue(view.enabled.btnAcTrain_int);
         assert.isTrue(view.texts.acEventALabel.indexOf('兵爭') >= 0);
+    });
+
+    suite.test('被清談／事件擋住的失敗：提示白話「請先完成清談或事件」，不顯示操作失敗', async () => {
+        const h = await harness();
+        const failText = (h.ctrl as unknown as { _failText(e: unknown, k: string): string })._failText.bind(h.ctrl);
+        const blocked = failText(new AcademyActionError('須先完成學府專屬互動 EVENT'), 'sess.err.action');
+        assert.contains(blocked, '請先完成清談或事件');
+        assert.isTrue(blocked.indexOf('失敗') < 0, blocked);
+    });
+
+    suite.test('期中考三選一做完：跳出期中結果，其他打斷不跳', async () => {
+        const h = await harness();
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        const prev = JSON.parse(JSON.stringify(h.port.record!.committed)) as AcademyStateSnapshot;
+        prev.pendingInterrupt = 'MIDTERM';
+        const next = JSON.parse(JSON.stringify(prev)) as AcademyStateSnapshot;
+        next.pendingInterrupt = null;
+        next.chronicles = [...prev.chronicles, { turn: 18, kind: 'MIDTERM_MISSED', title: 'x', description: 'ui.academy.chronicle.desc.midterm_missed', descArgs: [1000, -10, 5] } as never];
+        const report = (h.ctrl as unknown as { _reportMidtermResult(a: unknown, p: unknown, n: unknown): void })._reportMidtermResult.bind(h.ctrl);
+        const before = h.toasts.length;
+        report({ actionType: 'RESOLVE_INTERRUPT', selectedOptionId: 'BALANCE' }, prev, next);
+        assert.equals(before + 1, h.toasts.length);
+        report({ actionType: 'TRAIN', targetStat: 'str' }, prev, next);
+        report({ actionType: 'RESOLVE_INTERRUPT', selectedOptionId: 'a' }, { ...prev, pendingInterrupt: 'SEASON_EVENT' }, next);
+        assert.equals(before + 1, h.toasts.length, '訓練與其他打斷不跳期中結果');
     });
 
     suite.test('學識點與師承提示：畫面顯示餘額、提示用戰法名，紀事不露原始 id', async () => {
@@ -563,9 +596,9 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         snap.seasonEventPending = 'SE_STUDY_CIRCLE';
         snap.mood = 80;
         const view = sessionView({ snapshot: snap, childName: '少主', mode: 'interrupt', settle: null, notice: '', pickedCards: [] });
-        assert.equals('同窗讀書會', view.texts.acGimmickTitle);
-        assert.equals('加入讀書會', view.texts.acEventALabel);
-        assert.equals('回舍安歇', view.texts.acEventBLabel);
+        assert.equals('讀書會缺人手', view.texts.acGimmickTitle);
+        assert.equals('硬著頭皮加入（至少有點心）', view.texts.acEventALabel);
+        assert.equals('裝忙溜回宿舍', view.texts.acEventBLabel);
         assert.isTrue(view.actives.btnAcEventA && view.actives.btnAcEventB && view.enabled.btnAcEventA && view.enabled.btnAcEventB);
         assert.isFalse(view.actives.acInterruptBox);
         assert.isFalse(view.enabled.btnAcRest);
@@ -579,13 +612,15 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         await h.ctrl.enroll();
         await stepTo(h, 'SEASON_EVENT');
         const eventId = h.port.record!.committed.seasonEventPending!;
-        const def = ACADEMY_GROWTH_RULES.seasonEvent.pool.find((e) => e.id === eventId)!;
+        // 入學有一半機率先接連鎖開頭（段 id 不在一般季事件池）；兩種都要能選、能結算
+        const poolDef = ACADEMY_GROWTH_RULES.seasonEvent.pool.find((e) => e.id === eventId);
+        const def = poolDef ?? { title: '', options: [{ label: '' }, { label: '' }] };
         const shown = h.interruptHost.last!;
         assert.isTrue(h.interruptHost.node.active);
         assert.equals('季事件', shown.texts.interruptTitle);
-        assert.equals(def.title, shown.texts.interruptBody);
+        if (poolDef) assert.equals(def.title, shown.texts.interruptBody);
         assert.isTrue(shown.actives.interruptOption0 && shown.actives.interruptOption1);
-        assert.equals(def.options[1].label, shown.texts.interruptOptionLabel1);
+        if (poolDef) assert.equals(def.options[1].label, shown.texts.interruptOptionLabel1);
 
         h.clickers.interruptConfirm();
         await flush();
@@ -596,8 +631,12 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         await flush();
         const after = h.port.record!.committed;
         assert.isFalse(after.pendingInterrupt === 'SEASON_EVENT');
-        assert.isTrue((after.seasonEventDoneIds ?? []).indexOf(eventId) >= 0);
-        assert.contains(after.chronicles.map((c) => (c.descArgs ?? []).join('|')).join('／'), def.options[1].label);
+        if (poolDef) {
+            assert.isTrue((after.seasonEventDoneIds ?? []).indexOf(eventId) >= 0);
+            assert.contains(after.chronicles.map((c) => (c.descArgs ?? []).join('|')).join('／'), def.options[1].label);
+        } else {
+            assert.isTrue((after.eventChainTriggered ?? []).some((t) => t.segmentId === eventId), '連鎖段記入已觸發');
+        }
         assert.isFalse(h.interruptHost.node.active);
     });
 
@@ -868,6 +907,9 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         await jumpTo(h, campStart, 100);
         h.clickers.btnAcSummerCamp();
         await flush();
+        assert.isTrue(h.session.last!.actives.acSummerSelectRoot === true, '入口鈕打開方針選擇');
+        h.clickers.summerCampItemPick3();
+        await flush();
         await flush();
         const camp = h.port.record!.committed.summerCamp;
         assert.isTrue(!!camp, '夏訓狀態應已落盤');
@@ -925,6 +967,303 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         const lineEventOf = (h.ctrl as unknown as { _lineEventOf(a: unknown, p: unknown, n: unknown): AcademyLineEvent | null })._lineEventOf.bind(h.ctrl);
         assert.equals('mentor_thanks', lineEventOf({ actionType: 'OUTING' }, snap, raised)?.kind);
         assert.equals(null, lineEventOf({ actionType: 'OUTING' }, snap, snap));
+    });
+
+    // outingwire：外出選單接進修業主畫面（PROG-2-11630）
+    suite.test('outingwire：版面有外出按鈕與選單節點（同一張主畫面版面）', () => {
+        const ids = layoutIds('academy-session-main');
+        for (const id of ['btnAcOuting', 'acOutingMenuRoot', 'outingMenuClose', 'outingItem0', 'outingItem4']) assert.isTrue(ids.has(id), `版面缺 ${id}`);
+    });
+
+    suite.test('outingwire：按外出鈕打開選單，返回鈕收起', async () => {
+        const h = await startFlow();
+        assert.isFalse(h.session.last!.actives.acOutingMenuRoot === true, '一開始選單收著');
+        h.clickers.btnAcOuting();
+        await flush();
+        assert.isTrue(h.session.last!.actives.acOutingMenuRoot === true, '按外出後選單打開');
+        h.clickers.outingMenuClose();
+        await flush();
+        assert.isFalse(h.session.last!.actives.acOutingMenuRoot === true, '按返回後收起');
+    });
+
+    suite.test('outingwire：選可去的去處會呼叫引擎外出、回合推進，然後關閉選單', async () => {
+        const h = await startFlow();
+        const before = h.port.record!.committed.currentTurn;
+        h.clickers.btnAcOuting();
+        await flush();
+        h.clickers.outingItem0();
+        await flush();
+        await flush();
+        const snap = h.port.record!.committed;
+        assert.equals(before + 1, snap.currentTurn, '外出後回合應 +1');
+        assert.equals(1, (snap.outingUsedSeasons ?? []).length, '本季外出次數應記下一次');
+        assert.isFalse(h.session.last!.actives.acOutingMenuRoot === true, '選完應關閉選單');
+    });
+
+    suite.test('outingwire：不能去的項目按了沒有反應（回合不變、選單仍開、次數不記）', async () => {
+        const h = await startFlow();
+        const before = h.port.record!.committed.currentTurn;
+        h.clickers.btnAcOuting();
+        await flush();
+        const snap0 = h.port.record!.committed;
+        assert.equals(isTutorBondUnlocked(snap0, academyTutorBonds(snap0)), h.session.last!.enabled.outingItem3 === true, '庭園可不可去與羈絆（含保底）判定一致');
+        assert.isFalse(h.session.last!.enabled.outingItem4 === true, '沒有負面狀態時療養不可按');
+        h.clickers.outingItem4();
+        await flush();
+        await flush();
+        const snap = h.port.record!.committed;
+        assert.equals(before, snap.currentTurn, '不能去的項目不推進回合');
+        assert.equals(0, (snap.outingUsedSeasons ?? []).length, '不能去的項目不記外出次數');
+        assert.isTrue(h.session.last!.actives.acOutingMenuRoot === true, '選單仍開著');
+    });
+
+    // flowwire（PROG-2-11683）：心情提示條、期中進度條、夏訓方針選擇、學識點商店入口、台詞語系
+    suite.test('flowwire：版面有四個元件的節點與入口鈕（同一張主畫面版面）', () => {
+        const ids = layoutIds('academy-session-main');
+        for (const id of ['moodHintBar', 'moodHintText', 'midtermBarRoot', 'midtermBarFill', 'midtermBarStatus',
+            'acSummerSelectRoot', 'summerCampSelectClose', 'summerCampItemPick0', 'summerCampItemPick3',
+            'btnAcShop', 'acShopLabel', 'acShopRoot', 'shopClose', 'shopTabTactic', 'shopTabFacility', 'shopTabSpend', 'shopPagePrev', 'shopPageNext', 'shopRowAct0', 'shopRowAct4']) {
+            assert.isTrue(ids.has(id), `版面缺 ${id}`);
+        }
+    });
+
+    /** 打開面板後，畫面狀態的每個 key 都要在主畫面版面裡 */
+    const assertKeysInLayout = (v: AcademyFlowViewState): void => {
+        const ids = layoutIds('academy-session-main');
+        const missing: string[] = [];
+        for (const group of [v.texts, v.actives, v.enabled, v.fills ?? {}]) for (const key of Object.keys(group)) if (!ids.has(key)) missing.push(key);
+        assert.equals('', missing.join(','));
+    };
+
+    suite.test('flowwire：心情低落時顯示提示條，心情正常時收起', async () => {
+        const h = await startFlow();
+        assert.isFalse(h.session.last!.actives.moodHintBar === true, '入學時心情正常不顯示');
+        h.port.record!.committed.mood = 0;
+        await h.ctrl.openFromMenu();
+        assert.isTrue(h.session.last!.actives.moodHintBar === true, '心情低落要顯示');
+        assert.isTrue(h.session.last!.texts.moodHintText.length > 0, '提示句不可空白');
+        assertKeysInLayout(h.session.last!);
+        h.port.record!.committed.mood = ACADEMY_GROWTH_RULES.mood.initial;
+        await h.ctrl.openFromMenu();
+        assert.isFalse(h.session.last!.actives.moodHintBar === true, '恢復後收起');
+    });
+
+    suite.test('flowwire：期中進度條第 1～18 回合常駐並帶填色比例，過了期中收起', async () => {
+        const h = await startFlow();
+        const goalTurn = ACADEMY_GROWTH_RULES.midtermGoal.turn;
+        const v = h.session.last!;
+        assert.isTrue(v.actives.midtermBarRoot === true, '第 1 回合要顯示');
+        assert.isTrue(typeof v.fills?.midtermBarFill === 'number', '要有填色比例');
+        assert.isTrue(v.texts.midtermBarNow.length > 0);
+        for (const [turn, expected] of [[goalTurn, true], [goalTurn + 1, true], [goalTurn + 2, true], [goalTurn + 3, false]] as const) {
+            h.port.record!.committed.currentTurn = turn;
+            await h.ctrl.openFromMenu();
+            assert.equals(expected, h.session.last!.actives.midtermBarRoot === true, `第 ${turn} 回合進度條顯示應為 ${expected}`);
+        }
+    });
+
+    suite.test('flowwire：夏訓窗口可開時自動跳出方針選擇；同一回合關掉後不再跳', async () => {
+        const h = await startFlow();
+        assert.isFalse(h.session.last!.actives.acSummerSelectRoot === true, '窗口外不跳');
+        await jumpTo(h, campStart, 100);
+        assert.isTrue(h.session.last!.actives.acSummerSelectRoot === true, '第 19 回合可開時跳出');
+        assert.isTrue(h.session.last!.enabled.summerCampItemPick0 === true, '精力足夠時方針可選');
+        assertKeysInLayout(h.session.last!);
+        h.clickers.summerCampSelectClose();
+        await flush();
+        assert.isFalse(h.session.last!.actives.acSummerSelectRoot === true, '關閉後收起');
+        await h.ctrl.openFromMenu();
+        assert.isFalse(h.session.last!.actives.acSummerSelectRoot === true, '同一回合不再自動跳出');
+        h.clickers.btnAcSummerCamp();
+        await flush();
+        assert.isTrue(h.session.last!.actives.acSummerSelectRoot === true, '入口鈕可再打開');
+    });
+
+    suite.test('flowwire：精力不足時不自動跳出；選方針後照該方針開始夏訓並收起', async () => {
+        const h = await startFlow();
+        await jumpTo(h, campStart, 5);
+        assert.isFalse(h.session.last!.actives.acSummerSelectRoot === true, '精力不足不跳');
+        await jumpTo(h, campStart + 1, 100);
+        assert.isTrue(h.session.last!.actives.acSummerSelectRoot === true);
+        h.clickers.summerCampItemPick0();
+        await flush();
+        await flush();
+        const camp = h.port.record!.committed.summerCamp as { policy?: string } | undefined;
+        assert.equals('WEN', camp?.policy, '第一列是文院方針');
+        assert.isFalse(h.session.last!.actives.acSummerSelectRoot === true, '開始後收起');
+    });
+
+    suite.test('flowwire：學識點商店入口打開／關閉，可切頁籤；購買鈕標示即將開放且不可按', async () => {
+        const h = await startFlow();
+        assert.isTrue(h.session.last!.actives.btnAcShop === true, '主畫面有商店入口');
+        assert.isFalse(h.session.last!.actives.acShopRoot === true, '預設收起');
+        h.clickers.btnAcShop();
+        await flush();
+        let v = h.session.last!;
+        assert.isTrue(v.actives.acShopRoot === true, '按入口打開商店');
+        assert.isTrue(v.actives.shopTabTacticOn === true, '預設在買戰法頁');
+        assertKeysInLayout(v);
+        assert.isFalse(v.enabled.shopRowAct0 === true, '購買鈕不可按');
+        if (v.actives.shopRow0) assert.equals('即將開放', v.texts.shopRowActLabel0);
+        h.clickers.shopTabFacility();
+        await flush();
+        v = h.session.last!;
+        assert.isTrue(v.actives.shopTabFacilityOn === true, '切到升學堂頁');
+        assert.isFalse(v.enabled.shopRowAct0 === true, '升級鈕也不可按');
+        assert.equals('即將開放', v.texts.shopRowActLabel0);
+        h.clickers.shopTabSpend();
+        await flush();
+        assert.isTrue(h.session.last!.actives.shopTabSpendOn === true, '切到花用明細頁');
+        assertKeysInLayout(h.session.last!);
+        const ledger = JSON.stringify(h.port.record!.committed.knowledgeLedger ?? null);
+        assert.isFalse(h.clickers.shopRowAct0 !== undefined, '購買鈕不綁點擊');
+        h.clickers.shopClose();
+        await flush();
+        assert.isFalse(h.session.last!.actives.acShopRoot === true, '關閉後收起');
+        assert.equals(ledger, JSON.stringify(h.port.record!.committed.knowledgeLedger ?? null), '開關商店不動學識點');
+    });
+
+    suite.test('flowwire（M1）：台詞取句帶目前語系；沒接語系時用繁中', async () => {
+        resetAcademyEnrollRules();
+        const bank = fakeLineBank();
+        const h = await harness({ lineBank: bank, extra: { locale: () => 'en' } });
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        assert.isTrue(bank.calls.length > 0, '入學要取一句');
+        assert.isTrue(bank.calls.every((c) => c.locale === 'en'), `語系應為 en：${bank.calls.map((c) => c.locale).join(',')}`);
+        const bank2 = fakeLineBank();
+        const h2 = await harness({ lineBank: bank2, extra: { locale: () => 'fr' } });
+        await h2.ctrl.openEnroll();
+        await h2.ctrl.enroll();
+        assert.isTrue(bank2.calls.every((c) => c.locale === 'zh-TW'), '不支援的語系退回繁中');
+    });
+
+    suite.test('出身天賦：入學時依 childOrigin 套用開局五維；沒有出身來源就原樣（12/12 傳承專家裁決）', async () => {
+        resetAcademyEnrollRules();
+        const base = child();
+        const h0 = await harness({ roster: [base] });
+        await h0.ctrl.openEnroll();
+        await h0.ctrl.enroll();
+        const plain = h0.port.record!.committed.stats;
+        const h1 = await harness({ roster: [base], extra: { childOrigin: () => 'biological' } });
+        await h1.ctrl.openEnroll();
+        await h1.ctrl.enroll();
+        const s1 = h1.port.record!.committed;
+        assert.equals(plain.str + 2, s1.stats.str, '親生開局力 +2');
+        assert.equals(plain.lea + 1, s1.stats.lea, '親生開局統 +1');
+        assert.equals('biological', s1.childOrigin);
+        const h2 = await harness({ roster: [base], extra: { childOrigin: () => null } });
+        await h2.ctrl.openEnroll();
+        await h2.ctrl.enroll();
+        assert.equals(plain.str, h2.port.record!.committed.stats.str, '取不到出身就沒有天賦');
+    });
+
+    suite.test('傳承提示：入學時帶父母戰法，快照有起手提示；沒有父母戰法就沒有（接線）', async () => {
+        resetAcademyEnrollRules();
+        const base = child();
+        const h0 = await harness({ roster: [base] });
+        await h0.ctrl.openEnroll();
+        await h0.ctrl.enroll();
+        const none = h0.port.record!.committed.academyHintCounts ?? {};
+        const h1 = await harness({ roster: [base], extra: { parentTactics: () => ['tactic-legacy-x', 'tactic-legacy-x'] } });
+        await h1.ctrl.openEnroll();
+        await h1.ctrl.enroll();
+        const s1 = h1.port.record!.committed;
+        assert.equals(1, s1.academyHintCounts?.['tactic-legacy-x'], '父母戰法成為起手提示 Lv1');
+        assert.isTrue(s1.academyHintCandidates?.includes('tactic-legacy-x') ?? false, '併入提示候選');
+        assert.isTrue(none['tactic-legacy-x'] === undefined, '沒父母戰法就沒有');
+    });
+
+    suite.test('適性徽章：快照有適性時訓練區小字顯示等級；沒有（旗標關閉或舊存檔）就不顯示（接線 #7）', async () => {
+        resetAcademyEnrollRules();
+        const h = await harness();
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        assert.isFalse(String(h.session.last!.texts.acBias_str).includes('適性'), '沒有適性不顯示');
+        const store = (h.ctrl as unknown as { _store: { read(): { committed: { aptitude?: Record<string, string> } }; write(r: unknown): void } })._store;
+        const rec = store.read();
+        rec.committed.aptitude = { str: 'S', lea: 'A', int: 'B', pol: 'C', cha: 'D' };
+        store.write(rec);
+        h.ctrl.toggleLedger(true);
+        h.ctrl.toggleLedger(false);
+        assert.isTrue(String(h.session.last!.texts.acBias_str).includes('適性 S'), `acBias_str：${h.session.last!.texts.acBias_str}`);
+        assert.isTrue(String(h.session.last!.texts.acBias_cha).includes('適性 D'));
+    });
+
+    suite.test('導覽彈窗：剛處理完打斷的同一回合不連彈（新手 #7）', async () => {
+        resetAcademyEnrollRules();
+        const h = await harness();
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        await stepTo(h, 'MIDTERM');
+        await h.ctrl.resolveInterrupt();
+        if (h.ctrl.mode === 'settling') await h.ctrl.confirm();
+        assert.equals('idle', h.ctrl.mode);
+        const guide = (h.ctrl as unknown as { _guideStep(s: unknown): unknown })._guideStep(h.port.record!.committed);
+        assert.equals(null, guide, '打斷剛處理完，同一回合不再彈導覽');
+    });
+
+    suite.test('新手按鈕高亮（PROG-2-11725）：彈窗關掉後框訓練區；開面板時收起；訓練後換下一步；引導用的按鈕 id 都在版面裡', async () => {
+        resetAcademyEnrollRules();
+        const h = await harness();
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        assert.equals(null, h.session.last!.highlight, '阿米彈窗在時不框按鈕');
+        await h.ctrl.dismissGuide(false);
+        assert.equals('acTrainBox', h.session.last!.highlight);
+        h.ctrl.toggleLedger(true);
+        assert.equals(null, h.session.last!.highlight, '帳本打開時收起');
+        h.ctrl.toggleLedger(false);
+        assert.equals('acTrainBox', h.session.last!.highlight, '還沒訓練，帳本步驟不會先出現');
+        await h.ctrl.act({ actionType: 'TRAIN', targetStat: 'int' });
+        await h.ctrl.confirm();
+        assert.isTrue(h.port.record!.onboardingDone.includes('train'), '訓練後標記完成並進存檔紀錄');
+        assert.isTrue(h.session.last!.highlight !== 'acTrainBox');
+        const ids = layoutIds('academy-session-main');
+        assert.isTrue(ids.has('tutorialHighlight'), '版面要有高亮框節點');
+        for (const step of ACADEMY_ONBOARDING_CONFIG.steps) assert.isTrue(ids.has(step.buttonId), `${step.id} 的 ${step.buttonId} 不在修業版面`);
+    });
+
+    suite.test('新手高亮的阿米提示文字：框出按鈕時顯示在獨立提示氣泡；語系缺鍵不顯示', async () => {
+        resetAcademyEnrollRules();
+        const h = await harness({ extra: { lookup: () => (key: string) => (key === 'academy.onboard.train.hint' ? '阿米：先點一門課程' : key) } });
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        assert.isTrue(h.session.last!.texts.acHintText !== '阿米：先點一門課程', '阿米彈窗在時不顯示提示');
+        await h.ctrl.dismissGuide(false);
+        assert.equals('阿米：先點一門課程', h.session.last!.texts.acHintText, '框訓練區時顯示阿米提示');
+        assert.isTrue(h.session.last!.actives.acHintBubble, '氣泡顯示');
+        h.ctrl.toggleLedger(true);
+        assert.isTrue(h.session.last!.texts.acHintText !== '阿米：先點一門課程', '面板打開時收起');
+        const h2 = await harness();
+        await h2.ctrl.openEnroll();
+        await h2.ctrl.enroll();
+        await h2.ctrl.dismissGuide(false);
+        assert.isTrue(h2.session.last!.texts.acHintText.indexOf('academy.onboard') < 0, '語系缺鍵（查回原鍵）不顯示');
+        assert.isFalse(h2.session.last!.actives.acHintBubble, '沒有提示字時氣泡收起');
+    });
+
+    suite.test('略過導覽（review12 #3）：連新手按鈕高亮一起關掉，onboardingDone 全部標完成', async () => {
+        resetAcademyEnrollRules();
+        const h = await harness();
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        await h.ctrl.dismissGuide(true);
+        assert.equals(null, h.session.last!.highlight, '略過後不再框按鈕');
+        assert.equals(ACADEMY_ONBOARDING_CONFIG.steps.length, h.port.record!.onboardingDone.length, '全部步驟標完成');
+    });
+
+    suite.test('庭園羈絆（L4）：教官羈絆取自修業快照，達門檻在保底回合前就開放', async () => {
+        resetAcademyEnrollRules();
+        const h = await harness();
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        const snap = h.port.record!.committed;
+        const bonds = academyTutorBonds(snap);
+        assert.isTrue(bonds.length > 0, '有教官就有羈絆值');
+        assert.isTrue(bonds.every((b) => Number.isFinite(b)));
+        assert.isFalse(isTutorBondUnlocked({ currentTurn: 1 }, bonds.map(() => 0)), '羈絆都是 0、未到保底回合 → 關');
+        assert.isTrue(isTutorBondUnlocked({ currentTurn: 1 }, [999]), '羈絆達門檻 → 第 1 回合就開');
     });
 
     return suite;

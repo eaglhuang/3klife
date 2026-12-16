@@ -12,7 +12,7 @@ import { GACHA_MENTOR_RARITY_RATES, GACHA_RARITY_RATES, drawGeneralOnce, normali
 import { destinyShopCredits, exchangeDestinyShop, pullsToNextDestinyCredit, type DestinyShopBlockReason } from '../systems/DestinyShop';
 import { formatDrawResultText, inferRarityTier } from '../gacha/GachaRarity';
 import { ActionLogStore, type GachaActionType, type GachaCurrencyKey, type GachaHistoryRecord } from './ActionLogStore';
-import { clearLegacyGachaPity, clearLegacyGachaWallet, readLegacyGachaPity, readLegacyGachaWallet } from '../api/localserver/GachaLegacyStorage';
+import { clearLegacyGachaPity, clearLegacyGachaWallet, readLegacyGachaPity, readLegacyGachaWallet } from '../api/clientstorage/GachaLegacyStorage';
 
 export interface LocalGachaRollOptions {
     factionFilter?: 'all' | 'player' | 'enemy';

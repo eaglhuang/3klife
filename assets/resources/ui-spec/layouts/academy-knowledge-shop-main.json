@@ -148,6 +148,45 @@
         ]
       },
       {
+        "type": "button",
+        "name": "ShopTabSpend",
+        "widget": {
+          "left": "65%",
+          "right": "5%",
+          "top": "15%",
+          "bottom": "79%"
+        },
+        "id": "shopTabSpend",
+        "skinSlot": "academy.shop.tab.bg",
+        "children": [
+          {
+            "type": "panel",
+            "name": "ShopTabSpendOn",
+            "widget": {
+              "left": 0,
+              "right": 0,
+              "top": 0,
+              "bottom": 0
+            },
+            "id": "shopTabSpendOn",
+            "skinSlot": "academy.shop.tab.on"
+          },
+          {
+            "type": "label",
+            "name": "ShopTabSpendLabel",
+            "widget": {
+              "left": "4%",
+              "right": "4%",
+              "top": "10%",
+              "bottom": "10%"
+            },
+            "id": "shopTabSpendLabel",
+            "text": "",
+            "styleSlot": "academy.shop.label.tab"
+          }
+        ]
+      },
+      {
         "type": "label",
         "name": "ShopSeasonDiscount",
         "widget": {

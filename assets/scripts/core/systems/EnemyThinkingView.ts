@@ -23,3 +23,17 @@ export function enemyThinkingText(elapsedSec: number, baseText: string = ENEMY_T
     const dots = (Math.floor(t / ENEMY_THINKING_DOT_STEP_SEC) % 3) + 1;
     return baseText + '.'.repeat(dots);
 }
+
+/**
+ * 敵方回合播放倍率的小字標示（12/08 稽核「1.5 倍播放無標示」）：倍率大於 1 才顯示，取一位小數。
+ * 倍率為 1、NaN 或非有限值時回傳空字串。
+ */
+export function enemyThinkingSpeedNote(playbackScale: number): string {
+    if (!Number.isFinite(playbackScale) || playbackScale <= 1) return '';
+    return ' · 加速 ×' + (Math.round(playbackScale * 10) / 10).toFixed(1);
+}
+
+/** 提示列完整文字：句尾點數循環加上加速標示 */
+export function enemyThinkingLine(elapsedSec: number, playbackScale: number): string {
+    return enemyThinkingText(elapsedSec) + enemyThinkingSpeedNote(playbackScale);
+}

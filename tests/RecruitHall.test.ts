@@ -9,6 +9,7 @@ import { RECRUIT_GOLD_COST, RECRUIT_ROWS_PER_PAGE, RecruitHallController, recrui
 import { installOfficerFeatureUnlocks, resetOfficerFeatureUnlocks } from '../assets/scripts/core/systems/OfficerFeatureUnlocks';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const fs = require('fs') as typeof import('fs');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -100,7 +101,7 @@ export function createRecruitHallSuite(): TestSuite {
     });
 
     suite.test('兩個入口都經過同一個判斷：LobbyScene 內政入口與選單入口都呼叫 _guardRecruitHallAccess', () => {
-        const src = fs.readFileSync(path.join(ROOT, 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const src = readLobbySceneSources();
         assert.equals(1, (src.match(/recruitHallAccess\(/g) ?? []).length, '全專案只有一處呼叫判斷函式');
         assert.equals(true, /btnOpenRecruit.*_guardRecruitHallAccess\(\)/.test(src), '內政入口走判斷');
         assert.equals(true, /private _openRecruitHall\(\): void \{\s*if \(!this\._guardRecruitHallAccess\(\)\) return;/.test(src), '選單入口走判斷');

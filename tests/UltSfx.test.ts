@@ -166,6 +166,18 @@ export function createUltSfxSuite(): TestSuite {
         }
     });
 
+    suite.test('奧義覆蓋資料檔涵蓋 18 個首階奧義，且每筆都指定了有效的 clip', () => {
+        const raw = JSON.parse(fs.readFileSync(path.join(root, 'assets/resources/data/battle-ult-sfx-by-ult.json'), 'utf8'));
+        const parsed = parseUltSfxByUlt(raw);
+        assert.equals(18, Object.keys(parsed).length);
+        const clips = ALL_CLIPS();
+        for (const [ultId, nodes] of Object.entries(parsed)) {
+            const withClip = Object.values(nodes).filter((ov) => ov?.clip !== undefined);
+            assert.isTrue(withClip.length > 0, `${ultId} 沒有任何 clip 覆蓋`);
+            for (const ov of withClip) assert.isTrue(clips.has(ov!.clip!), `${ultId} 的 clip 缺檔：${ov!.clip}`);
+        }
+    });
+
     suite.test('以奧義 id 查覆蓋：填奧義 id 生效；戰法 id（skillId）不可誤中', () => {
         // 戰法 wei-yan-ziwu-raid 可對應多個奧義；覆蓋只能用 ultimateId（ult-wei-yan-1）查
         const byUlt = parseUltSfxByUlt({ ults: { 'ult-wei-yan-1': { impact: { clip: 'ult_c_charge', volume: 0.3 } } } });

@@ -12,6 +12,7 @@ import { LifeProtoScene } from './LifeProtoScene';
 import { StreetQHeadProto } from './StreetQHeadProto';
 import { currentStreetEntryState } from './LifeStreetEntry';
 import { fitLabel, makeBox, makeLabel, placeBox } from './LifeUiKit';
+import { startLifeDevOpen } from './LifeDevOpen';
 
 const { ccclass } = _decorator;
 
@@ -85,8 +86,11 @@ export class LifeProtoEntry {
         let keeper = canvas.getComponent(LifeProtoEntryKeeper);
         if (!keeper) keeper = canvas.addComponent(LifeProtoEntryKeeper);
         keeper.bind(btn);
+        // 開發旗標：?lifeProto=street&open=<面板> 要開的是生活層裡的面板，所以走生活層；skillPlay／open 由 LifeDevOpen 每幀重試
+        const devOpen = flag === 'street' && /[?&]open=/.test(typeof location !== 'undefined' ? location.search : '');
         if (flag === 'open') LifeProtoEntry.open(canvas);
-        if (flag === 'street') LifeProtoEntry.openStreet(canvas);
+        if (flag === 'street') { if (devOpen) LifeProtoEntry.open(canvas); else LifeProtoEntry.openStreet(canvas); }
+        startLifeDevOpen(canvas);
     }
 
     /** 市井大街 Q 頭生活雛形：全螢幕疊層，離開就銷毀 */

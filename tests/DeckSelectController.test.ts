@@ -7,6 +7,7 @@ import { TestSuite, assert } from './TestRunner';
 import { DeckSelectController, DECK_SELECT_SLOTS } from '../assets/scripts/ui/core/DeckSelectController';
 import type { MentorHoldingsButtonBinding } from '../assets/scripts/ui/core/MentorHoldingsController';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 const ROOT = path.resolve(__dirname, '..');
 
 function harness(outcome: () => Promise<string>) {
@@ -91,10 +92,10 @@ export function createDeckSelectControllerSuite(): TestSuite {
         walk(layout.root);
         assert.contains(ids.join(','), 'btnDeckClose');
 
-        const lobby = fs.readFileSync(path.join(ROOT, 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
-        const closeBody = lobby.slice(lobby.indexOf('private _closeSortieSetup(): void {'), lobby.indexOf('private _refreshSortieSetup'));
-        assert.contains(closeBody, 'this._deckSelect?.close()');
-        assert.contains(closeBody, 'this._leadSelect?.host');
+        const lobby = readLobbySceneSources();
+        const closeBody = lobby.slice(lobby.indexOf('export function closeSortieSetup('), lobby.indexOf('export function refreshSortieSetup'));
+        assert.contains(closeBody, 'ctx.deckSelect?.close()');
+        assert.contains(closeBody, 'ctx.leadSelect?.host');
         const escBody = lobby.slice(lobby.indexOf('private _onEscapeKeyUp('), lobby.indexOf('private _onEscapeKeyUp(') + 700);
         assert.contains(escBody, 'this._deckSelect?.host');
     });

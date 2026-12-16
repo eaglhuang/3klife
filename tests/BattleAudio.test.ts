@@ -91,5 +91,11 @@ export function createBattleAudioSuite(): TestSuite {
         battleSfxThrottle.reset();
     });
 
+    suite.test('主將閃避與小兵落空一樣會播閃避音（前三場手感盤點）', () => {
+        const src = fs.readFileSync(path.join(__dirname, '..', 'assets', 'scripts', 'battle', 'views', 'BattleUIBridge.ts'), 'utf8');
+        const block = src.slice(src.indexOf('general-dodge:${data.faction}'), src.indexOf('general-dodge end'));
+        assert.isTrue(block.includes('playBattleAudio(BATTLE_AUDIO_CUE.unitDodge)'), '主將閃避缺閃避音');
+    });
+
     return suite;
 }

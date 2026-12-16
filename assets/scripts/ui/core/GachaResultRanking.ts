@@ -4,12 +4,52 @@
  * 純函式獨立成檔，讓開場結算與一般抽卡共用，也不必載入整個抽卡流程就能測。
  */
 import type { LocalGachaResultEntry } from '../../core/services/LocalGachaService';
+import { resolveCommercialBand, type CommercialBand } from '../../core/utils/CommercialRarityBand';
 
 const RARITY_RANK: Readonly<Record<string, number>> = { mythic: 5, legendary: 4, epic: 3, rare: 2, common: 1 };
 
+/**
+ * 商業化顯示稀有度對映（PROG-2-12286，只在顯示層；不改原始 cha、平衡 tier、抽卡機率）。
+ * 結果卡標籤、星數、卡面配色、最高稀有度、摘要統計一律用這張表，不再直接用平衡 rarityTier。
+ * 七色 → 結果卡等階（回傳值沿用 tier 字串，讓 pullResultRarityLabel／toGachaCardTier 照舊轉成 N/R/SR/SSR）：
+ *   white → common（N）；green、blue → rare（R）；purple → epic（SR）；gold、red、rainbow → legendary（SSR）。
+ * UR（mythic）不在商業七色對映內，結果卡不再出現 UR。
+ */
+export const COMMERCIAL_BAND_TO_DISPLAY_TIER: Readonly<Record<CommercialBand, string>> = {
+    white: 'common',
+    green: 'rare',
+    blue: 'rare',
+    purple: 'epic',
+    gold: 'legendary',
+    red: 'legendary',
+    rainbow: 'legendary',
+};
+
+/**
+ * 一筆抽卡結果的商業化顯示等階（common／rare／epic／legendary 之一）。
+ * 用抽到當下的平衡 tier（entry.rarityTier）加上武將資料算七色，再依 COMMERCIAL_BAND_TO_DISPLAY_TIER 對映。
+ * 女將魅力曲線補正已含在 resolveCommercialBand 內。
+ */
+export function commercialDisplayTier(entry: Pick<LocalGachaResultEntry, 'general' | 'rarityTier'>): string {
+    const g = entry.general;
+    const result = resolveCommercialBand({
+        id: g.id, gender: g.gender, characterCategory: g.characterCategory,
+        str: g.str, int: g.int, lea: g.lea, pol: g.pol, cha: g.cha,
+        troopAptitude: g.troopAptitude, terrainAptitude: g.terrainAptitude, weatherAptitude: g.weatherAptitude,
+        tier: entry.rarityTier,
+    });
+    return COMMERCIAL_BAND_TO_DISPLAY_TIER[result.band];
+}
+
+/** 最高稀有度：先比商業化顯示等階，同階再比平衡 tier，仍同階取先抽到的 */
 export function pickTopGachaResult(results: readonly LocalGachaResultEntry[]): LocalGachaResultEntry | undefined {
-    return results.reduce<LocalGachaResultEntry | undefined>((best, entry) =>
-        !best || (RARITY_RANK[entry.rarityTier] ?? 0) > (RARITY_RANK[best.rarityTier] ?? 0) ? entry : best, undefined);
+    let best: LocalGachaResultEntry | undefined;
+    let bestKey = -1;
+    for (const entry of results) {
+        const key = (RARITY_RANK[commercialDisplayTier(entry)] ?? 0) * 10 + (RARITY_RANK[entry.rarityTier] ?? 0);
+        if (key > bestKey) { best = entry; bestKey = key; }
+    }
+    return best;
 }
 
 /** 結果卡稀有度標籤（與卡面角標一致）；未知階級原樣大寫 */

@@ -2,6 +2,7 @@ import { SkillSourceType } from '../../shared/SkillRuntimeContract';
 import { shouldAutoAcceptDuel } from '../../core/systems/DuelOddsEstimate';
 import { battleCellLabel } from '../shared/BattleDamageSourceLabel';
 import { battleTr } from '../../core/managers/BattleTr';
+import { TACTIC_REASON_NO_POINTS, tacticReasonText } from '../../ui/core/TacticAvailabilityPresenter';
 import { isGeneralSortieDepth } from '../shared/GeneralSortieBoost';
 
 /**
@@ -132,6 +133,8 @@ export class TurnFlowManager {
 
     c.battleLogPanel?.append(battleTr('battle.log.turn_advance', '執行回合推進'));
     c.isAdvancingTurn = true;
+    // 回合推進一開始就收起 buff 格小卡（PROG-2-11116）：TurnPhaseChanged 要等敵方回合演完才發，不能等它
+    this.bridge.hideTileBuffInfo?.();
     this._syncEndTurnLock();
     this._syncNeedDeployHint();
     c.boardRenderer?.setDeployHintFaction(Faction.Player);
@@ -359,7 +362,7 @@ export class TurnFlowManager {
   private _pauseForDuelChallenge(): boolean {
     const c = this.ctx;
     if (!this.bridge.isAutoPlayActive || !loadAutoPausePref()) return false;
-    const enemyName = c.ctrl?.state.enemyGeneral?.name ?? '敵將';
+    const enemyName = c.ctrl?.state.enemyGeneral?.name ?? battleTr('battle.duel.name.theirs', '敵將');
     // 與單挑彈窗同樣視為「等人決定」：回合推進停在原地，也不計入演出卡死時限
     const resume = (): void => { c.isDuelPanelActive = false; this._duelDecisionPending = false; this._showDuelChallengePanel(); };
     c.isDuelPanelActive = true;
@@ -527,8 +530,12 @@ export class TurnFlowManager {
     }
 
     const descriptor = this.ctx.ctrl?.getPlayerSeedTacticDescriptor();
-    if (!descriptor || !this.ctx.ctrl?.getPlayerTacticPointState().enabled) {
-      this.ctx.deployRuntime?.showToast(battleTr('battle.toast.tactic_no_tp', '計謀點不足或尚未配置戰法'));
+    if (!descriptor) {
+      this.ctx.deployRuntime?.showToast(battleTr('battle.toast.tactic_not_set', '尚未配置戰法，無法發動'));
+      return;
+    }
+    if (!this.ctx.ctrl?.getPlayerTacticPointState().enabled) {
+      this.ctx.deployRuntime?.showToast(tacticReasonText(TACTIC_REASON_NO_POINTS));
       return;
     }
     this.ctx.skillTargetingFlow?.beginPlayerSkillFlow(descriptor.skillId, SkillSourceType.SeedTactic, services().i18n.t('ui.battle.skill.source_tactic'));
@@ -698,7 +705,7 @@ export class TurnFlowManager {
       c.battleLogPanel?.append(line);
       c.deployRuntime?.showToast(line, BATTLE_TURN_FLOW_TIMING.autoDuelDecisionDelaySec);
       this._duelDecisionPending = true;
-      this.scene.scheduleOnce(() => { void this._onPlayerDuelDecision(accepted); }, BATTLE_TURN_FLOW_TIMING.autoDuelDecisionDelaySec);
+      this.scene.scheduleOnce(() => { if (this._duelDecisionPending) void this._onPlayerDuelDecision(accepted); }, BATTLE_TURN_FLOW_TIMING.autoDuelDecisionDelaySec);
       return;
     }
 
@@ -711,13 +718,28 @@ export class TurnFlowManager {
       if (!c.duelChallengePanel) panel.node.off('duelRejected');
       panel.show(enemyGeneralName, playerGeneralName, playerScore);
     } catch (error) {
+      // 失敗時仍退回接受（規則不變），但要讓玩家知道不是自己選的
       UCUFLogger.warn(LogCategory.BATTLE, '[TurnFlowManager] 單挑彈窗建立失敗，退回自動接受單挑', error);
-      this._onPlayerDuelDecision(true);
+      const notice = battleTr('battle.duel.log.panel_failed', '單挑邀請視窗無法顯示，已自動接受單挑');
+      c.battleLogPanel?.append(notice);
+      c.deployRuntime?.showToast(notice, 2.5);
+      void this._onPlayerDuelDecision(true);
       return;
     }
     this._duelDecisionPending = true;
-    panel.node.once('duelAccepted', () => this._onPlayerDuelDecision(true), this.scene);
-    panel.node.once('duelRejected', () => this._onPlayerDuelDecision(false), this.scene);
+    // 兩個 once 只會觸發其中一個：決定後兩個都拆掉，且只處理一次，避免日後綁定真面板時殘留的監聽重複結算
+    let decided = false;
+    const decide = (accepted: boolean): void => {
+      if (decided) return;
+      decided = true;
+      panel.node.off('duelAccepted', onAccept, this.scene);
+      panel.node.off('duelRejected', onReject, this.scene);
+      void this._onPlayerDuelDecision(accepted);
+    };
+    const onAccept = (): void => decide(true);
+    const onReject = (): void => decide(false);
+    panel.node.on('duelAccepted', onAccept, this.scene);
+    panel.node.on('duelRejected', onReject, this.scene);
   }
 
   /** 取得或建立後備單挑彈窗；掛在 Canvas 之下（找不到 Canvas 則掛在 BattleScene 節點下） */

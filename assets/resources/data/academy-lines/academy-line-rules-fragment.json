@@ -394,6 +394,30 @@
       "scenes": [
         "private"
       ]
+    },
+    "academy-outing-return": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-knowledge-shop-buy": {
+      "interactionType": "praised",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-season-chance-learn": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
+    },
+    "academy-season-chance-skip": {
+      "interactionType": "daily_chat",
+      "scenes": [
+        "lobby"
+      ]
     }
   },
   "contextOverrides": [
@@ -417,7 +441,9 @@
         "academy-encounter-hill-met",
         "academy-encounter-hill-bond",
         "academy-train-success",
-        "academy-buy-skill"
+        "academy-buy-skill",
+        "academy-outing-return",
+        "academy-knowledge-shop-buy"
       ],
       "low": "joy",
       "mid": "joy",
@@ -441,7 +467,8 @@
         "academy-graduation-b",
         "academy-encounter-teahouse-met",
         "academy-encounter-garden-met",
-        "academy-rest"
+        "academy-rest",
+        "academy-season-chance-skip"
       ],
       "low": "calm",
       "mid": "calm",
@@ -496,7 +523,8 @@
         "academy-ring-rainbow",
         "academy-midterm-met",
         "academy-graduation-s",
-        "academy-summer-camp"
+        "academy-summer-camp",
+        "academy-season-chance-learn"
       ],
       "low": "pride",
       "mid": "pride",
@@ -1182,6 +1210,46 @@
       "situation": "學員回想教官一路的指點與叮嚀，想起某一句話或某一招，誠心對教官說出感念。",
       "scenes": [
         "private"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-outing-return",
+      "label": "外出回來",
+      "situation": "學員跟主公出門逛完回到學府，把路上見聞、買到的小東西與走路的累講給大家聽。",
+      "scenes": [
+        "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-knowledge-shop-buy",
+      "label": "知識商店買戰法",
+      "situation": "學員在知識商店買到一本戰法秘笈，講買到時的心情、價錢的看法與打算怎麼用。",
+      "scenes": [
+        "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-season-chance-learn",
+      "label": "季初機遇學到技能",
+      "situation": "季初的機遇抽中一門新技能，學員學會了，講學會時的高興與接下來的練法。",
+      "scenes": [
+        "lobby"
+      ],
+      "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
+      "clientWired": "未接線"
+    },
+    {
+      "contextKey": "academy-season-chance-skip",
+      "label": "季初機遇放棄技能",
+      "situation": "季初的機遇給了一門新技能，學員選擇先放掉，講放掉的理由與下一季的打算。",
+      "scenes": [
+        "lobby"
       ],
       "sourceFeature": "學府培育事件台詞庫（PROG-2-11449）",
       "clientWired": "未接線"

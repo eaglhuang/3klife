@@ -35,10 +35,10 @@ const K = 'ui.academy.outingmenu.';
 export const ACADEMY_OUTING_MENU_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     [`${K}title`]: '外出與療養',
     [`${K}seasonLeft`]: '本季剩餘 {0} 次',
-    [`${K}effect`]: '心情 {0}　體力 {1}',
+    [`${K}effect`]: '心情 {0}　精力 {1}',
     [`${K}close`]: '返回',
     [`${K}recuperate.name`]: '靜心療養',
-    [`${K}recuperate.desc`]: '清掉負面狀態，體力大幅回復',
+    [`${K}recuperate.desc`]: '清掉負面狀態，精力大幅回復',
     [`${K}dest.market.desc`]: '逛市集、聽閒話',
     [`${K}dest.teahouse.desc`]: '喝茶聽說書、遇名士',
     [`${K}dest.hill.desc`]: '騎馬散心',

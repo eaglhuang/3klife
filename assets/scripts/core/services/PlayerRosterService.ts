@@ -4,7 +4,16 @@ import type { GeneralConfig } from '../models/GeneralUnit';
 import { UCUFLogger, LogCategory } from '../utils/UCUFLogger';
 import { genesForSave, genesFromSave, type GeneSaveEntry } from '../models/GeneObject';
 
-const STORAGE_KEY = 'ucuf.player-roster';
+const BASE_STORAGE_KEY = 'ucuf.player-roster';
+let STORAGE_KEY = BASE_STORAGE_KEY;
+
+/** QA 隔離存檔槽（QaSaveSlot）：名冊 key 加前綴並丟掉已載入的快取；prefix 為空字串＝回正式 key。 */
+export function setRosterKeyPrefix(prefix: string): void {
+    STORAGE_KEY = prefix ? prefix + BASE_STORAGE_KEY : BASE_STORAGE_KEY;
+    // 隔離槽：名冊從空開始（不讀任何舊資料）；回正式 key 時丟掉快取，下次重新讀正式名冊
+    cachedRoster = prefix ? [] : null;
+    rosterVersion++;
+}
 
 let cachedRoster: GeneralConfig[] | null = null;
 /** 名冊版本號：任何寫入（含首次載入）都加一，讓讀取端可快取唯讀快照，不必每次深拷貝整份名冊 */

@@ -2,6 +2,7 @@
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { services } from '../../core/managers/ServiceLoader';
 import { BATTLE_AUDIO_CUE, playBattleAudio, type BattleAudioCue } from './BattleAudio';
+import { scheduleBattleSfx } from './BattleSfxTimers';
 
 /**
  * 戰中事件音效（PROG-2-11090）：既有戰場事件（KinRescue、LastSpurt…）原本沒有任何聲音，
@@ -50,7 +51,7 @@ export function parseBattleEventSfxConfig(raw: unknown): Record<string, BattleEv
 }
 
 /** 在音量範圍內隨機取一個值（rand 可注入以利測試）。 */
-export function pickEventSfxVolume(entry: BattleEventSfxEntry, rand: () => number = Math.random): number {
+export function pickEventSfxVolume(entry: BattleEventSfxEntry, rand: () => number = Math.random): number { // determinism-allow: 表現層（音效／粒子），不影響戰鬥狀態
   const [lo, hi] = entry.volume;
   return lo + (hi - lo) * clamp01(rand());
 }
@@ -105,7 +106,7 @@ export function playDuelSfx(kind: DuelSfxKind, withDelay = false): void {
   const play = (): void => {
     if (duelSfxThrottle.shouldPlay(kind, Date.now(), entry.throttleMs)) playBattleAudio(entry.cue, pickEventSfxVolume(entry));
   };
-  if (withDelay && entry.delayMs > 0) setTimeout(play, entry.delayMs);
+  if (withDelay && entry.delayMs > 0) scheduleBattleSfx(play, entry.delayMs);
   else play();
 }
 
@@ -120,7 +121,7 @@ export interface BattleEventBusLike {
 export function bindBattleEventSfx(
   bus: BattleEventBusLike,
   nowMs: () => number = Date.now,
-  rand: () => number = Math.random,
+  rand: () => number = Math.random, // determinism-allow: 表現層（音效／粒子），不影響戰鬥狀態
 ): () => void {
   let disposed = false;
   const unsubs: Array<() => void> = [];

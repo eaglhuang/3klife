@@ -14,6 +14,7 @@ import {
 import {
     ACADEMY_OUTING_DESTINATIONS,
     buildAcademyOutingMenuViewModel,
+    isTutorBondUnlocked,
     outingEventPlaceKeys,
 } from '../assets/scripts/core/systems/nurture/AcademyOutingMenuViewModel';
 import { pickAcademyOutingEvent } from '../assets/scripts/core/systems/nurture/AcademyOutingEventPick';
@@ -156,6 +157,34 @@ export function createAcademyOutingPlacesSuite(): TestSuite {
             if (!isOutingPlaceKey(e.placeKey)) continue;
             assert.isTrue(e.titleKey.length > 0 && e.lineKey.length > 0, `${e.id} 有標題與句子 key`);
         }
+    });
+
+    suite.test('庭園開放：任一教官羈絆達門檻即開；未達且未到保底回合則關', () => {
+        const s = fresh();
+        s.currentTurn = 1;
+        const rules = { bondThreshold: 60, fallbackFromTurn: 13 };
+        assert.isTrue(!isTutorBondUnlocked(s, [], rules), '無羈絆資料、未到保底回合 → 關');
+        assert.isTrue(!isTutorBondUnlocked(s, [59, 30], rules), '全部低於門檻 → 關');
+        assert.isTrue(isTutorBondUnlocked(s, [30, 60], rules), '任一教官達門檻 → 開');
+        assert.isTrue(isTutorBondUnlocked(s, [60.5], rules), '超過門檻 → 開');
+        assert.isTrue(!isTutorBondUnlocked(s, [Number.NaN], rules), 'NaN 不算達標');
+    });
+
+    suite.test('庭園保底：第 13 回合起開放，第 12 回合仍關（羈絆接線前）', () => {
+        const s = fresh();
+        s.currentTurn = 12;
+        assert.isTrue(!isTutorBondUnlocked(s), '第 12 回合 → 關');
+        s.currentTurn = 13;
+        assert.isTrue(isTutorBondUnlocked(s), '第 13 回合 → 開');
+        const m = buildAcademyOutingMenuViewModel(s, { tutorBondUnlocked: isTutorBondUnlocked(s) });
+        const garden = m.destinations.find((d) => d.id === 'tutor');
+        assert.isTrue(garden !== undefined && garden.enabled, '選單庭園可去');
+    });
+
+    suite.test('預設門檻取自 academy-outing-events.json 的 tutorGarden', () => {
+        const cfg = (outingEvents as unknown as { tutorGarden: { bondThreshold: number; fallbackFromTurn: number } }).tutorGarden;
+        assert.equals(60, cfg.bondThreshold, '羈絆門檻');
+        assert.equals(13, cfg.fallbackFromTurn, '保底回合');
     });
 
     return suite;

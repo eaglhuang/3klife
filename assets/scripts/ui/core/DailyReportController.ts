@@ -10,10 +10,11 @@
  * 暫定：分區標題、按鈕文案、空分區提示待企劃定版。
  * Unity 對照：Presenter。
  */
-import { DAILY_NEWS_EMOTION_KEY, type DailyNewsState } from '../../core/systems/DailyNewsEngine';
+import { type DailyNewsState } from '../../core/systems/DailyNewsEngine';
 import {
     MORNING_REPORT_OPENING, MORNING_REPORT_OPENING_KEY, morningReportLines, type MorningReportState,
 } from '../../core/systems/MorningReport';
+import { newsFaceOf, newsLineText, newsSpeakerFrameColor, resolveNewsSpeaker, type NewsFaceSpec, type NewsSpeaker, type NewsSpeakerLookup } from '../../core/systems/NewsEmotionFace';
 import { journalSummaryText } from './JournalTexts';
 import { dailyReportDateText, dailyReportText, type DailyReportTextLookup } from './DailyReportTexts';
 
@@ -26,13 +27,21 @@ export interface DailyReportFlowView {
     enabled: Record<string, boolean>;
 }
 
-/** 未讀日報各則的面板文字（PROG-2-1501）：情緒、行為、結果各自查譯文，缺譯文退回 zh-TW，格式與核心 dailyNewsToastLines 相同。 */
-function unreadNewsLines(news: Readonly<DailyNewsState>, lookup: DailyReportTextLookup | undefined): string[] {
+/** 日報一列：說話者（武將或市民）、情緒表情、框色與句子（不再帶括號情緒詞） */
+export interface DailyNewsRowView {
+    readonly speaker: NewsSpeaker;
+    readonly face: NewsFaceSpec;
+    readonly frameColor: { r: number; g: number; b: number };
+    readonly text: string;
+}
+
+/** 未讀日報各則（PROG-2-1501）：行為、結果各自查譯文，缺譯文退回 zh-TW；情緒改成表情，句子由 newsLineText 統一標點。 */
+function unreadNewsRows(news: Readonly<DailyNewsState>, lookup: DailyReportTextLookup | undefined, speakerLookup: NewsSpeakerLookup | undefined): DailyNewsRowView[] {
     return news.news.filter((n) => !n.read).map((n) => {
-        const emotion = journalSummaryText(lookup, { summary: n.emotion, summaryKey: DAILY_NEWS_EMOTION_KEY[n.type] });
         const action = journalSummaryText(lookup, { summary: n.action, summaryKey: n.actionKey, summaryArgs: n.actionArgs });
         const result = journalSummaryText(lookup, { summary: n.result, summaryKey: n.resultKey, summaryArgs: n.resultArgs });
-        return `${n.character}（${emotion}）：${action}，${result}`;
+        const speaker = resolveNewsSpeaker(n.character, speakerLookup);
+        return { speaker, face: newsFaceOf(n.emotion, n.type), frameColor: newsSpeakerFrameColor(speaker), text: newsLineText(n.character, action, result) };
     });
 }
 
@@ -48,20 +57,25 @@ function morningPanelLines(morning: Readonly<MorningReportState>, lookup: DailyR
 export class DailyReportController {
     private constructor(
         private readonly _newsTitle: string,
-        private readonly _news: readonly string[],
+        private readonly _news: readonly DailyNewsRowView[],
         private readonly _morningOpening: string,
         private readonly _morning: readonly string[],
         private readonly _revengeAvailable: boolean,
         private readonly _lookup: DailyReportTextLookup | undefined,
     ) {}
 
+    /** 日報各列的頭像與表情資料，給畫面層畫 Q 頭（沒有資料的列不顯示） */
+    public get newsRows(): readonly DailyNewsRowView[] {
+        return this._news;
+    }
+
     /**
      * 擷取未讀內容；日報與晨報都沒有未讀時回 null（不開面板）。
      * revengeAvailable：日報有復仇且有可取回的缺糧（RET-05）；lookup：面板文字查表（RET-06），未提供時用 zh-TW 預設。
      */
-    public static capture(news: Readonly<DailyNewsState>, morning: Readonly<MorningReportState>, date: Date, revengeAvailable = false, lookup?: DailyReportTextLookup): DailyReportController | null {
+    public static capture(news: Readonly<DailyNewsState>, morning: Readonly<MorningReportState>, date: Date, revengeAvailable = false, lookup?: DailyReportTextLookup, speakerLookup?: NewsSpeakerLookup): DailyReportController | null {
         // 日報各則逐條查表（PROG-2-1501）；標題由查表組出，不用核心的 zh-TW 標題行
-        const newsLines = unreadNewsLines(news, lookup);
+        const newsLines = unreadNewsRows(news, lookup, speakerLookup);
         const morningPanel = morningPanelLines(morning, lookup);
         if (newsLines.length === 0 && morningPanel.items.length === 0) return null;
         const newsTitle = dailyReportText(lookup, 'UI_DAILY_NEWS_TITLE', dailyReportDateText(date));
@@ -96,8 +110,9 @@ export class DailyReportController {
             btnRevenge: this._revengeAvailable,
         };
         for (let i = 0; i < DAILY_REPORT_MAX_LINES; i++) {
-            texts[`newsLine${i}`] = this._news[i] ?? '';
+            texts[`newsLine${i}`] = this._news[i]?.text ?? '';
             actives[`newsLine${i}`] = this._news[i] !== undefined;
+            actives[`newsRow${i}`] = this._news[i] !== undefined;
             texts[`morningLine${i}`] = this._morning[i] ?? '';
             actives[`morningLine${i}`] = this._morning[i] !== undefined;
         }
