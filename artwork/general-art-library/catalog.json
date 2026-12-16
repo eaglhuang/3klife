@@ -12829,7 +12829,7 @@
           {
             "version": "0003",
             "file": "busts/zhang_chun_hua__張春華__bust_0003.png",
-            "status": "review-pending",
+            "status": "superseded",
             "sha256": "91F1696D9F2005729CAD49409F1C34E91EBBA937EF0B4FFF03AF6A6B2CBC01F2",
             "canvas": "900x1000 RGBA",
             "sourceStandingFile": "standing/zhang_chun_hua__張春華__standing_0004.png",
@@ -12840,7 +12840,7 @@
               "height": 1000
             },
             "method": "crop-only; no redraw",
-            "note": "依 PM 指示由已上線 standing_0004 重裁至大腿，保持頭部、臉、髮型與服裝原樣；以 125px→250px→500px 縮圖複核。"
+            "note": "舊版裁切至大腿，已由 bust_0004 依最新胸線下緣規格取代；仍為原圖裁切，沒有重畫。"
           },
           {
             "version": "0004",
