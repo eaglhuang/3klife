@@ -720,5 +720,61 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         }
     });
 
+    suite.test('學年挑戰×適性封頂：加成被截掉才標 challengeCapped；旗標關或未截斷不帶欄位', () => {
+        const rules = SEASON_CHALLENGE_RULES as { enabled: boolean };
+        const cfg = CHALLENGE_AFFIX_CONFIG as { enabled: boolean };
+        const apt = require('../assets/resources/data/academy-aptitude.json') as { enabled: boolean; maxTotalPct: number };
+        const prev = { rules: rules.enabled, cfg: cfg.enabled, apt: apt.enabled, cap: apt.maxTotalPct };
+        try {
+            rules.enabled = true;
+            cfg.enabled = true;
+            let turn = -1;
+            let stat: AcademyStatKey = 'str';
+            for (let t = 19; t < 40 && turn < 0; t++) {
+                const hit = ACADEMY_STAT_KEYS.find((k) => challengeTrainGainPct(t, k) > 0);
+                if (hit) { turn = t; stat = hit; }
+            }
+            assert.isTrue(turn >= 19, '需要一個帶正向課程成長的挑戰季');
+            const base = { ...createAcademySnapshot({ ...ADMISSION, controlMode: AcademyControlMode.MANUAL }), currentTurn: turn, energy: 80 };
+            const train = { actionType: 'TRAIN' as const, targetStat: stat };
+            const capped = (s: unknown): unknown => (s as { lastTrainFx?: { challengeCapped?: unknown } }).lastTrainFx?.challengeCapped;
+
+            // (a) 旗標關閉：結果與無挑戰時相同，fx 不帶新欄位
+            rules.enabled = false;
+            cfg.enabled = false;
+            apt.enabled = false;
+            const off = resolveAcademyAction(base, train);
+            assert.isTrue(!('challengeCapped' in (off.lastTrainFx ?? {})), '旗標關閉時不帶 challengeCapped 欄位');
+            rules.enabled = true;
+            cfg.enabled = true;
+
+            // (b) 適性封頂（上限 110%）截掉挑戰加成：S 級 125% 已超過上限，標 aptitude
+            apt.enabled = true;
+            apt.maxTotalPct = 110;
+            const aptitude = { str: 'B', int: 'B', lea: 'B', pol: 'B', cha: 'B', [stat]: 'S' } as unknown as AcademyStateSnapshot['aptitude'];
+            const snapB = { ...base, aptitude, aptitudeEnabled: true };
+            const afterB = resolveAcademyAction(snapB, train);
+            assert.equals('aptitude', capped(afterB), '挑戰加成被適性封頂截掉要標記');
+            assert.equals(afterB.stats[stat] - snapB.stats[stat], afterB.lastTrainFx?.gain, '結算收益仍與 fx 一致');
+
+            // (c) 未截斷：全 B（倍率 100%）、上限 160%，挑戰加成在封頂內，不標記
+            apt.maxTotalPct = prev.cap;
+            const snapC = { ...base, aptitude: { str: 'B', int: 'B', lea: 'B', pol: 'B', cha: 'B' } as unknown as AcademyStateSnapshot['aptitude'], aptitudeEnabled: true };
+            const afterC = resolveAcademyAction(snapC, train);
+            assert.isTrue(!('challengeCapped' in (afterC.lastTrainFx ?? {})), '未截斷時不帶 challengeCapped 欄位');
+
+            // (d) 屬性上限截掉：單項已到上限，加成無法入帳，標 stat
+            apt.enabled = false;
+            const snapD = { ...base, stats: { ...base.stats, [stat]: ACADEMY_STAT_CAP } };
+            const afterD = resolveAcademyAction(snapD, train);
+            assert.equals('stat', capped(afterD), '屬性上限截掉挑戰加成要標記 stat');
+        } finally {
+            rules.enabled = prev.rules;
+            cfg.enabled = prev.cfg;
+            apt.enabled = prev.apt;
+            apt.maxTotalPct = prev.cap;
+        }
+    });
+
     return suite;
 }

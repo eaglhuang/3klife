@@ -167,6 +167,15 @@ function runReserve(adapter, requestedId, agentName, rawArgs) {
   }
 }
 
+function printStaleHints(result) {
+  const seen = new Set();
+  for (const conflict of (result && result.conflicts) || []) {
+    if (!conflict.staleHint || seen.has(conflict.taskId)) continue;
+    seen.add(conflict.taskId);
+    console.error(`hint: ${conflict.taskId} (${conflict.agentName}, ${conflict.staleHint.ageDays} days) looks abandoned: ${conflict.staleHint.reasons.join('; ')}. PR check: ${conflict.staleHint.prCheck}. ${conflict.staleHint.action}`);
+  }
+}
+
 function main(argv = process.argv.slice(2), adapter = new LockAdapter(createLockAdapterConfig())) {
   const rawArgs = Array.isArray(argv) ? argv : [];
   const command = rawArgs[0];
@@ -205,6 +214,7 @@ function main(argv = process.argv.slice(2), adapter = new LockAdapter(createLock
         if (error && error.result) {
           console.error(`cross-shard scope conflict: "${taskIdOrPrefix}"`);
           console.error(JSON.stringify(error.result, null, 2));
+          printStaleHints(error.result);
         } else {
           console.error(error instanceof Error ? error.message : String(error));
         }

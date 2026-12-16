@@ -240,6 +240,9 @@ export class WorldMapEntry {
                 this._geo = geo;
                 panel.setGeo(geo);
                 panel.setFrontier((asset.json as { frontier?: unknown } | null)?.frontier, geo);
+                resources.load('data/frontier-sway.provisional', JsonAsset, (e2, a2) => {
+                    if (!e2 && a2) panel.setFrontierSwayParams(a2.json);
+                });
                 this._applyMarks();
             } catch {
                 this._geoRequested = false;

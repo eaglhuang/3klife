@@ -21,13 +21,27 @@
     "children": [
       {
         "type": "panel",
+        "name": "PortraitBackdrop",
+        "id": "portraitBackdrop",
+        "widget": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "skinSlot": "deck.select.backdrop.bg",
+        "width": 1080,
+        "height": 1920
+      },
+      {
+        "type": "panel",
         "name": "DeckSelectCard",
         "widget": {
-          "bottom": 160,
+          "top": 380,
+          "bottom": 96,
           "left": 32,
           "right": 32
         },
-        "height": 656,
         "skinSlot": "deck.select.card.bg",
         "children": [
           {
@@ -35,24 +49,25 @@
             "name": "DeckTitleLabel",
             "id": "deckTitleLabel",
             "widget": {
-              "top": 24,
-              "left": 24,
-              "right": 160
+              "top": 36,
+              "left": 32,
+              "right": 208
             },
-            "height": 40,
+            "height": 56,
             "textKey": "lobby.deck.select.title",
-            "styleSlot": "deck.select.label.title"
+            "styleSlot": "deck.select.label.title",
+            "fontSize": 40
           },
           {
             "type": "button",
             "name": "BtnDeckClose",
             "id": "btnDeckClose",
             "widget": {
-              "top": 16,
-              "right": 16
+              "top": 24,
+              "right": 24
             },
-            "width": 128,
-            "height": 64,
+            "width": 160,
+            "height": 88,
             "skinSlot": "deck.select.button.bg",
             "children": [
               {
@@ -64,9 +79,10 @@
                   "left": 0,
                   "right": 0
                 },
-                "height": 32,
-                "textKey": "lobby.deck.select.close",
-                "styleSlot": "deck.select.label.card"
+                "height": 48,
+                "textKey": "ui.close",
+                "styleSlot": "deck.select.label.card",
+                "fontSize": 32
               }
             ]
           },
@@ -75,24 +91,25 @@
             "name": "DeckHintLabel",
             "id": "deckHintLabel",
             "widget": {
-              "top": 84,
-              "left": 24,
-              "right": 24
+              "top": 140,
+              "left": 32,
+              "right": 32
             },
-            "height": 96,
+            "height": 136,
             "textKey": "lobby.deck.select.hint",
-            "styleSlot": "deck.select.label.card"
+            "styleSlot": "deck.select.label.card",
+            "fontSize": 28
           },
           {
             "type": "button",
             "name": "DeckCardButton0",
             "id": "btnDeckCard0",
             "widget": {
-              "top": 200,
-              "left": 24,
-              "right": 24
+              "top": 304,
+              "left": 32,
+              "right": 32
             },
-            "height": 96,
+            "height": 248,
             "skinSlot": "deck.select.button.bg",
             "children": [
               {
@@ -106,7 +123,8 @@
                 },
                 "height": 56,
                 "textKey": "lobby.deck.select.card.empty",
-                "styleSlot": "deck.select.label.card"
+                "styleSlot": "deck.select.label.card",
+                "fontSize": 32
               }
             ]
           },
@@ -115,11 +133,11 @@
             "name": "DeckCardButton1",
             "id": "btnDeckCard1",
             "widget": {
-              "top": 312,
-              "left": 24,
-              "right": 24
+              "top": 576,
+              "left": 32,
+              "right": 32
             },
-            "height": 96,
+            "height": 248,
             "skinSlot": "deck.select.button.bg",
             "children": [
               {
@@ -133,7 +151,8 @@
                 },
                 "height": 56,
                 "textKey": "lobby.deck.select.card.empty",
-                "styleSlot": "deck.select.label.card"
+                "styleSlot": "deck.select.label.card",
+                "fontSize": 32
               }
             ]
           },
@@ -142,11 +161,11 @@
             "name": "DeckCardButton2",
             "id": "btnDeckCard2",
             "widget": {
-              "top": 424,
-              "left": 24,
-              "right": 24
+              "top": 848,
+              "left": 32,
+              "right": 32
             },
-            "height": 96,
+            "height": 248,
             "skinSlot": "deck.select.button.bg",
             "children": [
               {
@@ -160,7 +179,8 @@
                 },
                 "height": 56,
                 "textKey": "lobby.deck.select.card.empty",
-                "styleSlot": "deck.select.label.card"
+                "styleSlot": "deck.select.label.card",
+                "fontSize": 32
               }
             ]
           },
@@ -169,11 +189,11 @@
             "name": "DeckCardButton3",
             "id": "btnDeckCard3",
             "widget": {
-              "top": 536,
-              "left": 24,
-              "right": 24
+              "top": 1120,
+              "left": 32,
+              "right": 32
             },
-            "height": 96,
+            "height": 248,
             "skinSlot": "deck.select.button.bg",
             "children": [
               {
@@ -187,7 +207,8 @@
                 },
                 "height": 56,
                 "textKey": "lobby.deck.select.card.empty",
-                "styleSlot": "deck.select.label.card"
+                "styleSlot": "deck.select.label.card",
+                "fontSize": 32
               }
             ]
           }

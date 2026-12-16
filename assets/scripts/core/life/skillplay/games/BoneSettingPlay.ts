@@ -19,7 +19,7 @@ const KINDS = [
 
 const art: ArtPart[] = [
     { id: 'bg', slot: 'background', shape: 'clinic_wall', sprite: 'life/skill-art/popups/bonesetting', source: 'existing', fx: 0, fy: 0, fw: 1, fh: 1 },
-    { id: 'target', slot: 'target', shape: 'bone_target', source: 'vector', fx: 0, fy: 0.4, fw: 1, fh: 0.2, missingArt: '虛線' },
+    { id: 'target', slot: 'target', shape: 'bone_target', source: 'vector', fx: 0, fy: 0.4, fw: 0.3, fh: 0.2, missingArt: '虛線' },
     { id: 'bone', slot: 'tool', shape: 'bone', source: 'vector', fx: 0, fy: 0.4, fw: 0.3, fh: 0.2, missingArt: '骨頭' },
     { id: 'flash', slot: 'feedback', shape: 'spark', source: 'vector', fx: 0.3, fy: 0.3, fw: 0.4, fh: 0.4, missingArt: '骨響閃光' },
 ];

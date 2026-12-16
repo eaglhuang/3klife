@@ -78,7 +78,8 @@ import { SpineUnitOverlay } from "./SpineGeneralOverlay";
 import { UnitSilhouetteFallback } from "./UnitSilhouetteFallback";
 import { silhouetteSpecFor } from "../shared/MissingArtFallback";
 import { GeneralPortraitStandee, STANDEE_HEIGHT_PX, needsStandeeFallback } from "./GeneralPortraitStandee";
-import { currentGeneralMissingFallback, DENSE_SQUAD_TUNING, generalMissingFallbackOrder, generalSpineConfig, resolveRidingTier, setMountedList, squadMemberCount, TroopSpineConfigCache, troopSpineConfig } from '../shared/UnitPresentationConfig';
+import { headroomAdjust } from '../shared/GeneralHeadroom';
+import { GENERAL_HEADROOM_TUNING, currentGeneralMissingFallback, DENSE_SQUAD_TUNING, generalMissingFallbackOrder, generalSpineConfig, resolveRidingTier, setMountedList, squadMemberCount, TroopSpineConfigCache, troopSpineConfig } from '../shared/UnitPresentationConfig';
 import { DuelExchange } from '../shared/DuelPresentationCore';
 import { countCrowdingNeighbors, type FootPoint } from '../shared/DenseSquad';
 import type { UltReleaseBeat } from "../shared/UltReleaseBeat";
@@ -364,6 +365,10 @@ export class UnitRenderer extends Component {
   /** PROG-2-12222：陣亡中單位的 tween 目標（停止用）。 */
   private readonly deathTweenTargets = new Map<string, object[]>();
   private readonly movingUnits = new Set<string>();
+  /** 主將目前在畫面上的腳點（overlay 座標，每幀同步時更新）；放招光對準它，不再用場邊待命點。 */
+  private readonly generalShownFoot = new Map<Faction, { x: number; y: number }>();
+  /** 主將目前站的世界座標（身體中心）；3D 區塊特效、戰法前搖／命中、敵方奧義預告圈都對準它，而不是場邊待命點。 */
+  private readonly generalShownWorld = new Map<Faction, Vec3>();
   /** 延後事件排程器（PROG-2-11029）：受擊閃白還原、傷害跳字、腳步／落地聲後續拍；由 lateUpdate(dt) 推進，戰場暫停時凍結，onDestroy 清除 */
   private readonly scheduler = new BattleScheduler(() => isBattlePaused());
   /** 受擊數字脹縮的基準縮放（每個單位節點一份）；脹縮完整跑完後清除，被中斷時保留以免漂移。 */
@@ -1393,15 +1398,16 @@ export class UnitRenderer extends Component {
 
     if (!worldPos) return;
 
-    // 延遲傷害數字跳出，配合攻擊方抵達的時刻。
-    this.scheduler.schedule(BATTLE_VISUAL_TIMING.valuePopupDelayMs, () => {
+    // 傷害數字與受擊同一格出現（延遲設定為 0 時直接呼叫，不等下一個排程）；要錯開再調 valuePopupDelayMs。
+    const showValue = (): void => {
       const sign = kind === "heal" ? "+" : "-";
       // 主戰場UI規格書 §3.2：暴擊用橘金放大字（PROG-2-1875）
       const dmgType: FloatTextType = unitValueFloatType(kind, unit.faction === Faction.Player, isCrit, heavy, damageSource);
       const fo = floatOffset(isCrit ? 'crit' : heavy ? 'heavy' : 'normal'); // 跳字偏頭頂右上，不蓋住被擊單位身體
       this.spawnFloatText(`${sign}${value}`, dmgType, worldPos!, unit.id, fo);
-
-    });
+    };
+    if (BATTLE_VISUAL_TIMING.valuePopupDelayMs > 0) this.scheduler.schedule(BATTLE_VISUAL_TIMING.valuePopupDelayMs, showValue);
+    else showValue();
   }
 
   public async playValueChangeAsync(unit: TroopUnit | null, value: number, kind: "damage" | "heal", isCrit = false, heavy = false, damageSource?: string): Promise<void> {
@@ -1440,7 +1446,10 @@ export class UnitRenderer extends Component {
    */
   /** anchorKey：同一單位短時間連續跳字會依序錯開（FloatTextSystem 內處理）。 */
   private spawnFloatText(text: string, type: FloatTextType, worldPos: Vec3, anchorKey?: string, offset?: { x: number; y: number }): void {
-    services().floatText.show(type, text, worldPos, anchorKey, offset);
+    // 武將因頭頂被資訊列蓋住而下移時，跳字用同一個位移值（和顯示、名牌共用 generalHeadroomDy）
+    const dy = anchorKey ? this.generalHeadroomDy.get(anchorKey) ?? 0 : 0;
+    const shifted = dy > 0 ? { x: offset?.x ?? 0, y: (offset?.y ?? 0) - dy } : offset;
+    services().floatText.show(type, text, worldPos, anchorKey, shifted);
   }
 
   private waitSeconds(seconds: number): Promise<void> {
@@ -1596,6 +1605,22 @@ export class UnitRenderer extends Component {
           const p = view.labelNode.position;
           // PROG-2-9715：格上主將跟小兵一樣站在自己的格子上（以前釘在場邊待命點，玩家看不到主將出陣走格）
           const foot = isGeneral ? this.boardGeneralFoot(unitId, unit.faction, view, dt) : this.unitGroundFoot(view);
+          // 頭頂被上方資訊列蓋住（最遠排騎馬武將）：只把顯示往下移，必要時等比縮小；格位與戰鬥計算不變
+          const headroom = isGeneral && foot ? this.generalHeadroom(foot?.y ?? p.y - config.labelToFoot, config.labelToFoot) : null;
+          if (isGeneral) this.spineUnits.setExtraScale(unitId, headroom?.scale ?? 1);
+          if (isGeneral) {
+            const dyNow = headroom?.dy ?? 0;
+            if (dyNow > 0) { this.generalHeadroomDy.set(unitId, dyNow); this.generalHeadroomDy.set(`general:${unit.faction}`, dyNow); }
+            else { this.generalHeadroomDy.delete(unitId); this.generalHeadroomDy.delete(`general:${unit.faction}`); }
+          }
+          if (foot && headroom) foot.y -= headroom.dy;
+          if (headroom && headroom.dy > 0) view.labelNode.setPosition(p.x, p.y - headroom.dy, p.z); // 名牌／血條跟著下移
+          if (isGeneral) {
+            this.generalShownFoot.set(unit.faction, { x: foot?.x ?? p.x, y: foot?.y ?? p.y - config.labelToFoot });
+            const shownWorld = this.generalShownWorld.get(unit.faction) ?? new Vec3();
+            view.worldNode.getWorldPosition(shownWorld);
+            this.generalShownWorld.set(unit.faction, shownWorld);
+          }
           // 被水沖／卡在水裡不播走路：疊層位移照跟，但動作改站姿＋沉浮（PROG-2-10100）
           const drifting = this.updateFloodDrift(unitId, unit, isGeneral, view, dt);
           const moving = this.movingUnits.has(unitId) || (isGeneral && this.generalDashes.has(unitId));
@@ -2066,10 +2091,18 @@ export class UnitRenderer extends Component {
    * 放招蓄力收束光環（PROG-2-10317）：在 durSec 秒內由大收束到施放者身上。profile 決定外觀（單體／範圍／輔助）。
    * 與既有的 Spine 聚氣膨脹、戰法分組前搖同時進行，不增加總時長。取不到位置回 false。
    */
-  public playCastGather(faction: Faction, durSec: number, profile: CastProfile): boolean {
+  /** 放招光的錨點：主將畫面上的腳點＋抬高 liftPx；還沒記到腳點（主將未顯示）才退回場邊待命點（抬到身體高度）。 */
+  private castAnchor(faction: Faction, liftPx: number): { x: number; y: number } | null {
+    const foot = this.generalShownFoot.get(faction);
+    if (foot) return { x: foot.x, y: foot.y + liftPx };
     const world = this.getGeneralSidelineWorldPosition(faction);
     const p = world ? this.overlayPoint(world) : null;
-    return !!p && this.juiceFx.playGather(p.x, p.y + CAST_BODY_Y, faction === Faction.Player ? 1 : -1, durSec, profile);
+    return p ? { x: p.x, y: p.y + CAST_BODY_Y } : null;
+  }
+
+  public playCastGather(faction: Faction, durSec: number, profile: CastProfile): boolean {
+    const a = this.castAnchor(faction, 0);
+    return !!a && this.juiceFx.playGather(a.x, a.y, faction === Faction.Player ? 1 : -1, durSec, profile);
   }
 
   /**
@@ -2092,9 +2125,8 @@ export class UnitRenderer extends Component {
     try {
       const spec = cfg.cast.profiles[opts.profile];
       const dir = opts.faction === Faction.Player ? 1 : -1;
-      const world = this.getGeneralSidelineWorldPosition(opts.faction);
-      const cp = world ? this.overlayPoint(world) : null;
-      const cx = cp?.x ?? 0, cy = (cp?.y ?? 0) + CAST_BODY_Y;
+      const cp = this.castAnchor(opts.faction, CAST_BODY_Y);
+      const cx = cp?.x ?? 0, cy = cp?.y ?? 0;
       if (cp) {
         this.juiceFx.playBurst(cx, cy, dir, opts.profile);
         if (opts.ultimate) this.juiceFx.playUltBurst(cx, cy, dir);
@@ -3491,6 +3523,8 @@ export class UnitRenderer extends Component {
 
   /** 主將待命點的世界座標（己方底線外、中路），抬到身體高度；主將技能光效打在這裡（PROG-2-9365）。棋盤還沒建好時回傳 null。 */
   public getGeneralSidelineWorldPosition(faction: Faction): Vec3 | null {
+    const shown = this.generalShownWorld.get(faction);
+    if (shown) return shown.clone(); // 主將已在格上顯示：特效跟著施放者站的位置
     const ground = this.generalSidelineWorld(faction);
     if (!ground) return null;
     ground.y += this.unitHeight * 0.5;
@@ -3551,6 +3585,19 @@ export class UnitRenderer extends Component {
     if (k >= 1) { this.generalDashes.delete(unitId); return ground; }
     const e = 1 - (1 - k) * (1 - k);
     return { x: dash.from.x + (ground.x - dash.from.x) * e, y: dash.from.y + (ground.y - dash.from.y) * e };
+  }
+
+  /** 武將顯示下移量（UI 像素，每幀更新）：顯示、名牌、跳字共用同一個值；key 是單位 id 與 `general:陣營`。 */
+  private readonly generalHeadroomDy = new Map<string, number>();
+  /** 武將頭頂與上方資訊列下緣的關係：回要下移／縮小的量，沒被蓋住回 null。UI 圖層座標，y 向上。 */
+  private generalHeadroom(footY: number, labelToFoot: number): { dy: number; scale: number } | null {
+    const tf = this.uiRoot?.getComponent(UITransform);
+    if (!tf) return null;
+    const h = tf.contentSize.height;
+    const topY = h * (1 - tf.anchorY);
+    const t = GENERAL_HEADROOM_TUNING;
+    const r = headroomAdjust(footY, labelToFoot * 0.9, topY - h * t.topLimitRatio, h * t.maxShiftRatio, t.minScale);
+    return r.dy > 0 || r.scale < 1 ? r : null;
   }
 
   private unitGroundFoot(view: UnitView): { x: number; y: number } | null {

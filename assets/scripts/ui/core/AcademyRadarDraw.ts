@@ -169,6 +169,10 @@ export class AcademyRadarDraw {
     private readonly _axisLabels: Label[] = [];
     private readonly _valueLabels: Label[] = [];
     private readonly _nameLabels: Label[] = [];
+    private readonly _deltaLabels: Label[] = [];
+    private readonly _capLabels: Label[] = [];
+    private readonly _deltaNodes: Node[] = [];
+    private readonly _capNodes: Node[] = [];
     private readonly _nodes: Node[] = [];
     private readonly _options: AcademyRadarDrawOptions;
 
@@ -200,6 +204,38 @@ export class AcademyRadarDraw {
             (valueNode.getComponent(UITransform) ?? valueNode.addComponent(UITransform)).setAnchorPoint(0, 0.5);
             valueNode.setPosition(new Vec3(barLeft + options.barMaxWidth + 10, rowY(i), 0));
             this._valueLabels.push(this._label(valueNode, '', font, options.valueColor ?? '#2B2118', false));
+            // 數值右邊的「+N」與截斷小字（訓練後短暫顯示；節點建構時一次建好，之後只改字與顯示）
+            const deltaNode = this._make(`DeltaLabel${i}`);
+            (deltaNode.getComponent(UITransform) ?? deltaNode.addComponent(UITransform)).setAnchorPoint(0, 0.5);
+            deltaNode.setPosition(new Vec3(barLeft + options.barMaxWidth + 10 + font * 3.6, rowY(i), 0));
+            const deltaLabel = this._label(deltaNode, '', font, '#2F7A52', true);
+            deltaNode.active = false;
+            this._deltaLabels.push(deltaLabel);
+            this._deltaNodes.push(deltaNode);
+            const capNode = this._make(`DeltaCap${i}`);
+            (capNode.getComponent(UITransform) ?? capNode.addComponent(UITransform)).setAnchorPoint(0, 0.5);
+            capNode.setPosition(new Vec3(barLeft + options.barMaxWidth + 10 + font * 3.6 + font * 1.9, rowY(i), 0));
+            const capLabel = this._label(capNode, '', Math.round(font * 0.62), '#9A6A00', false);
+            capNode.active = false;
+            this._capLabels.push(capLabel);
+            this._capNodes.push(capNode);
+        }
+    }
+
+    /**
+     * 訓練後的五維「+N」與截斷小字：傳入五列槽位（順序同五軸）；不可見的列隱藏。
+     * 只改既有 Label 的字與 active，不建立節點。
+     */
+    setDeltas(slots: readonly { visible: boolean; deltaText: string; capText: string }[]): void {
+        for (let i = 0; i < RADAR_AXIS_COUNT; i++) {
+            const slot = slots[i];
+            const on = !!slot?.visible;
+            this._deltaNodes[i].active = on;
+            this._capNodes[i].active = on && !!slot.capText;
+            if (on) {
+                this._deltaLabels[i].string = slot.deltaText;
+                this._capLabels[i].string = slot.capText;
+            }
         }
     }
 

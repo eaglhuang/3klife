@@ -19,7 +19,7 @@ import { DuelExchange, DuelPresentationCore } from '../shared/DuelPresentationCo
 
 /** 場邊單挑雙方各離中心的距離（overlay 像素，PROG-2-9719）。 */
 const DUEL_SIDELINE_GAP = 70;
-import { getHitFlashCurve, hitFeedbackTotalSec, hitFlashStrength, parseHitFlashCurve, sampleHitRecoil, sampleHitShake, setHitFlashCurve, type HitFlashCurve } from './BattlePresentationTiming';
+import { getHitFlashCurve, hitFeedbackTotalSec, hitFlashStrength, hitPunchScale, parseHitFlashCurve, sampleHitRecoil, sampleHitShake, setHitFlashCurve, type HitFlashCurve } from './BattlePresentationTiming';
 import { computeSquadDisplayCount, denseSquadTargetScale, isSquadCrowded, stepSquadScale } from '../shared/DenseSquad';
 import { attackLungeTotalSec, sampleAttackLunge, type AttackEase } from '../shared/BattleJuice';
 
@@ -56,6 +56,8 @@ interface Entry {
   members: number;
   /** 密集小隊（PROG-2-10978）：隊員站位縮放（1 = 正常，擁擠時往 crowdedScale 收），每幀平滑追目標；只影響畫面站位。 */
   squadScale: number;
+  /** 頭頂被資訊列蓋住時的整體縮放（UnitRenderer 設；未設 = 1）。 */
+  extraScale?: number;
   /** 實際顯示人數（含帶頭者）＝血量人數經擁擠上限後的結果。 */
   shown: number;
   /** 受擊回饋進行中的狀態（PROG-2-9401）；結束後為 null。只疊加在畫面位置與顏色上，不碰移動與動作狀態。 */
@@ -228,6 +230,9 @@ export class SpineUnitOverlay {
   constructor(private readonly getParent: () => Node | null, private readonly layer: () => number, private readonly onFootfall?: FootfallListener,
     private readonly onLanding?: LandingListener, private readonly warner: MissingArtWarner = sharedMissingArtWarner,
     private readonly clipLog: MissingClipLogger = sharedMissingClipLogger) { ensureHitFlashCurve(); }
+
+  /** 額外的整體縮放（頭頂被資訊列蓋住時由 UnitRenderer 設，1 = 不縮；只動顯示）。 */
+  public setExtraScale(id: string, scale: number): void { const e = this.entries.get(id); if (e) e.extraScale = scale; }
 
   public sync(id: string, config: UnitSpineConfig, x: number, y: number, facing: 1 | -1, moving: boolean, dt: number, visible = true, members = 1, crowd = 0): boolean {
     this.pendingRemovals.delete(id);
@@ -740,6 +745,8 @@ export class SpineUnitOverlay {
     const pulse = entry.boundary ? sampleBoundaryPulse(entry.boundary.t, entry.boundary.dur, entry.boundary.liftPx, entry.boundary.scaleAmp) : null;
     const shakeX = (hit ? sampleHitShake(hit.elapsed, hit.amplitude) : 0) + chargePose.shakeX;
     const flash = hit?.flash ? hitFlashStrength(hit.frame, hit.elapsed - hit.holdEnd, hit.curve ?? undefined) * hit.flashScale : 0;
+    // 爆擊放大回彈（減少動態時不放大）；腳點為骨架原點，縮放不會讓腳離地
+    const punch = hit && !loadReduceMotionPref() ? hitPunchScale(hit.elapsed, hit.curve) : 1;
     // 攻擊三段緩動：往面向方向的位移（預備時為負＝往後拉）
     const lungeX = entry.lunge ? state.facing * sampleAttackLunge(entry.lunge.t, entry.lunge.p) : 0;
     // 受擊後退：往面向的反方向推（單位都面向敵方），隊員跟著帶頭者位置走，所以整隊一起退
@@ -765,7 +772,8 @@ export class SpineUnitOverlay {
     setTilt(node, tilt);
     const pulseX = pulse?.scaleX ?? 1;
     const pulseY = pulse?.scaleY ?? 1;
-    node.setScale(entry.config.displayScale * state.facing * landing.scaleX * chargePose.scale * pulseX, entry.config.displayScale * landing.scaleY * chargePose.scale * pulseY, 1);
+    const baseScale = entry.config.displayScale * (entry.extraScale ?? 1);
+    node.setScale(baseScale * state.facing * landing.scaleX * chargePose.scale * pulseX * punch, baseScale * landing.scaleY * chargePose.scale * pulseY * punch, 1);
     const skinChanged = entry.facing !== state.facing || entry.revision < 0;
     const clipChanged = entry.revision !== state.revision;
     const runtime = skeleton.skeletonData?.getRuntimeData();

@@ -210,6 +210,8 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     loadMentorCards(): Promise<MentorCard[]>;
     lockedMentorIds(): readonly string[];
     tokensLeft(): number;
+    /** 入學令不足時的「前往商城」（由大廳接線，開商城主頁） */
+    openShop?: () => void;
     /** 扣 1 張入學令（走物品庫存 item.consume，PROG-2-9203）；不足回 false 且不扣 */
     consumeToken(): boolean | Promise<boolean>;
     /** 退回剛扣的 1 張（落盤失敗時用） */
@@ -436,6 +438,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             { buttonId: 'btnAcEnrollMode', handler: () => this.cycleEnrollMode() },
             { buttonId: 'btnAcEnrollBias', handler: () => this.cycleCourseBias() },
             { buttonId: 'btnAcEnrollConfirm', handler: () => { void this.enroll(); } },
+            { buttonId: 'btnAcEnrollShop', handler: () => this.openShopFromEnroll() },
             ...Array.from({ length: 5 }, (_, i) => ({ buttonId: `btnAcAcademy${i}`, handler: () => this.pickAcademy(i) })),
             ...Array.from({ length: 4 }, (_, i) => ({ buttonId: `btnAcMentor${i}`, handler: () => { void this.cycleMentor(i); } })),
         ];
@@ -717,6 +720,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const chosen = this._chosenMentors();
         const slots = this._mentorSlots();
         const tokens = this._deps.tokensLeft();
+        const needToken = !!child && elig.yearsShort === 0 && tokens <= 0;
         const mentors = Array.from({ length: slots }, (_, i) => {
             const card = chosen[i];
             return { name: card ? card.name : null, isAncestor: card ? isAncestorMentor(card, this._ancestors as Set<string>) : false };
@@ -740,7 +744,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             controlMode: this._controlMode,
             courseBias: { available: this.courseBiasAvailable(), stat: this._courseBias },
             tokens,
-            notice: this._notice,
+            needToken,
+            notice: this._notice || (needToken ? this._t('enroll.need_token') : ''),
             canEnroll: !!child && elig.yearsShort === 0 && !elig.blocked && tokens > 0 && chosen.length > 0 && !this._deps.isActive(),
             prepUpcoming: list.length === 0 ? this.prepUpcomingStudents() : undefined,
         };
@@ -1048,6 +1053,17 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (!academySummerSelectModel(snap).items.some((item) => item.enabled)) return;
         this._summerPromptTurn = snap.currentTurn;
         this._summerSelectOpen = true;
+    }
+
+    /** 入學令不足：收起入學畫面，請大廳打開商城（商城關閉後由大廳呼叫 returnFromShop 回到入學畫面） */
+    public openShopFromEnroll(): void {
+        if (this._enrollHost) this._enrollHost.node.active = false;
+        this._deps.openShop?.();
+    }
+
+    /** 商城關閉後回到入學畫面；張數與入學鈕狀態重新讀取 */
+    public async returnFromShop(): Promise<void> {
+        await this.openEnroll();
     }
 
     /** 學識點商店入口（flowwire 接 #3871）：打開停在買戰法第一頁 */

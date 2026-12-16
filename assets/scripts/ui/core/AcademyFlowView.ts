@@ -280,6 +280,8 @@ export interface AcademyFlowViewState {
  * 不放進 ACADEMY_FLOW_FALLBACK_ZH_TW，避免語系對照測試要求四語系先有鍵。
  */
 export const ACADEMY_FLOW_PENDING_ZH_TW: Readonly<Record<string, string>> = {
+    'ui.academy.flow.enroll.need_token': '缺入學令：每季發放，或到商城購買',
+    'ui.academy.flow.enroll.shop': '前往商城',
     'ui.academy.flow.shop.quick_up': '學習變得更靈光：{0}（買戰法更便宜）',
     'ui.academy.flow.shop.quick_tier.QUICK': '速學',
     'ui.academy.flow.shop.quick_tier.SHARP': '敏學',
@@ -363,6 +365,8 @@ export interface EnrollViewModel {
     notice: string;
     /** 控制器判定的最終可否入學（年齡、令牌、教官與既有修業都已算入） */
     canEnroll: boolean;
+    /** 缺入學令（顯示前往商城鈕與提示） */
+    needToken?: boolean;
     /** 課程偏向（家學解鎖才有）：available 為 false 時不顯示按鈕；stat 為目前選的偏向，null＝不偏向 */
     courseBias?: { available: boolean; stat: AcademyStatKey | null };
     /** 學府籌備看板：即將入學的少年倒數名單（當無可立即入學的子嗣時提供） */
@@ -426,6 +430,7 @@ export function enrollView(vm: Readonly<EnrollViewModel>, lookup: AcademyFlowTex
         acEnrollTokens: t('enroll.tokens', vm.tokens),
         acEnrollConfirmLabel: t('enroll.confirm'),
         acEnrollNotice: vm.notice,
+        acEnrollShopLabel: t('enroll.shop'),
     };
     const actives: Record<string, boolean> = { acEnrollBody: has, acEnrollEmpty: !has, btnAcEnrollBias: has && vm.courseBias?.available === true };
     const enabled: Record<string, boolean> = {
@@ -435,6 +440,7 @@ export function enrollView(vm: Readonly<EnrollViewModel>, lookup: AcademyFlowTex
         btnAcEnrollMode: has,
         btnAcEnrollBias: has && vm.courseBias?.available === true,
         btnAcEnrollConfirm: vm.canEnroll,
+        btnAcEnrollShop: vm.needToken === true,
     };
     ACADEMY_ORDER.forEach((entry, i) => {
         const name = academyTextOf(lookup, `${K}name.${entry.slug}`);

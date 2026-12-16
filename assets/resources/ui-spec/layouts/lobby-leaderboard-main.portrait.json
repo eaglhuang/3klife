@@ -26,6 +26,20 @@
     },
     "children": [
       {
+        "type": "panel",
+        "name": "PortraitBackdrop",
+        "id": "portraitBackdrop",
+        "widget": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "skinSlot": "leaderboard.header.bg",
+        "width": 1080,
+        "height": 1920
+      },
+      {
         "type": "button",
         "name": "OverlayMask",
         "id": "overlayMask",
@@ -36,17 +50,19 @@
           "right": 0
         },
         "skinSlot": "leaderboard.overlay.mask",
-        "onClick": "onClose"
+        "onClick": "onClose",
+        "width": "100%",
+        "height": "100%"
       },
       {
         "type": "panel",
         "name": "DialogCard",
         "widget": {
-          "left": 56,
-          "right": 56,
+          "left": 32,
+          "right": 32,
           "vCenter": 0
         },
-        "height": 1200,
+        "height": 1360,
         "skinSlot": "leaderboard.card.bg",
         "layout": {
           "type": "vertical",
@@ -61,13 +77,13 @@
             "type": "panel",
             "name": "HeaderBar",
             "width": "100%",
-            "height": 88,
+            "height": 128,
             "skinSlot": "leaderboard.header.bg",
             "layout": {
               "type": "horizontal",
               "spacing": 16,
-              "paddingTop": 16,
-              "paddingBottom": 16,
+              "paddingTop": 20,
+              "paddingBottom": 20,
               "paddingLeft": 28,
               "paddingRight": 24
             },
@@ -75,17 +91,18 @@
               {
                 "type": "label",
                 "name": "TitleLabel",
-                "width": 820,
-                "height": 56,
+                "width": 840,
+                "height": 64,
                 "styleSlot": "leaderboard.text.title",
+                "fontSize": 40,
                 "textKey": "lobby.leaderboard.title"
               },
               {
                 "type": "button",
                 "name": "BtnClose",
                 "id": "btnClose",
-                "width": 56,
-                "height": 56,
+                "width": 88,
+                "height": 88,
                 "skinSlot": "leaderboard.close.btn",
                 "onClick": "onClose",
                 "children": [
@@ -95,6 +112,7 @@
                     "width": "100%",
                     "height": "100%",
                     "styleSlot": "leaderboard.text.primary",
+                    "fontSize": 32,
                     "text": "X"
                   }
                 ]
@@ -105,13 +123,13 @@
             "type": "panel",
             "name": "MetricRow",
             "width": "100%",
-            "height": 80,
+            "height": 120,
             "skinSlot": "leaderboard.section.bg",
             "layout": {
               "type": "horizontal",
               "spacing": 16,
-              "paddingTop": 12,
-              "paddingBottom": 12,
+              "paddingTop": 16,
+              "paddingBottom": 16,
               "paddingLeft": 24,
               "paddingRight": 24
             },
@@ -120,8 +138,8 @@
                 "type": "button",
                 "name": "MetricDamageButton",
                 "id": "metricDamage",
-                "width": 280,
-                "height": 56,
+                "width": 304,
+                "height": 88,
                 "skinSlot": "leaderboard.metric.btn",
                 "onClick": "onMetricDamage",
                 "children": [
@@ -131,6 +149,7 @@
                     "width": "100%",
                     "height": "100%",
                     "styleSlot": "leaderboard.text.primary",
+                    "fontSize": 32,
                     "textKey": "lobby.leaderboard.metric.damage"
                   }
                 ]
@@ -139,8 +158,8 @@
                 "type": "button",
                 "name": "MetricKillsButton",
                 "id": "metricKills",
-                "width": 280,
-                "height": 56,
+                "width": 304,
+                "height": 88,
                 "skinSlot": "leaderboard.metric.btn",
                 "onClick": "onMetricKills",
                 "children": [
@@ -150,6 +169,7 @@
                     "width": "100%",
                     "height": "100%",
                     "styleSlot": "leaderboard.text.primary",
+                    "fontSize": 32,
                     "textKey": "lobby.leaderboard.metric.kills"
                   }
                 ]
@@ -158,8 +178,8 @@
                 "type": "button",
                 "name": "MetricGuardianButton",
                 "id": "metricGuardian",
-                "width": 280,
-                "height": 56,
+                "width": 304,
+                "height": 88,
                 "skinSlot": "leaderboard.metric.btn",
                 "onClick": "onMetricGuardian",
                 "children": [
@@ -169,6 +189,7 @@
                     "width": "100%",
                     "height": "100%",
                     "styleSlot": "leaderboard.text.primary",
+                    "fontSize": 32,
                     "textKey": "lobby.leaderboard.metric.guardian"
                   }
                 ]
@@ -179,14 +200,14 @@
             "type": "scroll-view",
             "name": "ScrollView",
             "width": "100%",
-            "height": 944,
+            "height": 1016,
             "skinSlot": "leaderboard.scroll.bg",
             "children": [
               {
                 "type": "container",
                 "name": "ScrollContent",
                 "width": "100%",
-                "height": 620,
+                "height": 800,
                 "layout": {
                   "type": "vertical",
                   "spacing": 8,
@@ -200,21 +221,22 @@
                     "type": "label",
                     "name": "EmptyHintLabel",
                     "width": "100%",
-                    "height": 56,
+                    "height": 64,
                     "styleSlot": "leaderboard.text.secondary",
+                    "fontSize": 32,
                     "textKey": "lobby.leaderboard.empty"
                   },
                   {
                     "type": "panel",
                     "name": "Row0",
                     "width": "100%",
-                    "height": 72,
+                    "height": 136,
                     "skinSlot": "leaderboard.row.bg",
                     "layout": {
                       "type": "horizontal",
                       "spacing": 12,
-                      "paddingTop": 8,
-                      "paddingBottom": 8,
+                      "paddingTop": 12,
+                      "paddingBottom": 12,
                       "paddingLeft": 20,
                       "paddingRight": 20
                     },
@@ -222,25 +244,28 @@
                       {
                         "type": "label",
                         "name": "RankLabel",
-                        "width": 80,
-                        "height": 56,
+                        "width": 100,
+                        "height": 64,
                         "styleSlot": "leaderboard.text.primary",
+                        "fontSize": 32,
                         "text": "-"
                       },
                       {
                         "type": "label",
                         "name": "NameLabel",
-                        "width": 568,
-                        "height": 56,
+                        "width": 560,
+                        "height": 64,
                         "styleSlot": "leaderboard.text.primary",
+                        "fontSize": 32,
                         "text": ""
                       },
                       {
                         "type": "label",
                         "name": "ValueLabel",
-                        "width": 240,
-                        "height": 56,
+                        "width": 236,
+                        "height": 64,
                         "styleSlot": "leaderboard.text.value",
+                        "fontSize": 32,
                         "text": ""
                       }
                     ]
@@ -249,13 +274,13 @@
                     "type": "panel",
                     "name": "Row1",
                     "width": "100%",
-                    "height": 72,
+                    "height": 136,
                     "skinSlot": "leaderboard.row.bg",
                     "layout": {
                       "type": "horizontal",
                       "spacing": 12,
-                      "paddingTop": 8,
-                      "paddingBottom": 8,
+                      "paddingTop": 12,
+                      "paddingBottom": 12,
                       "paddingLeft": 20,
                       "paddingRight": 20
                     },
@@ -263,25 +288,28 @@
                       {
                         "type": "label",
                         "name": "RankLabel",
-                        "width": 80,
-                        "height": 56,
+                        "width": 100,
+                        "height": 64,
                         "styleSlot": "leaderboard.text.primary",
+                        "fontSize": 32,
                         "text": "-"
                       },
                       {
                         "type": "label",
                         "name": "NameLabel",
-                        "width": 568,
-                        "height": 56,
+                        "width": 560,
+                        "height": 64,
                         "styleSlot": "leaderboard.text.primary",
+                        "fontSize": 32,
                         "text": ""
                       },
                       {
                         "type": "label",
                         "name": "ValueLabel",
-                        "width": 240,
-                        "height": 56,
+                        "width": 236,
+                        "height": 64,
                         "styleSlot": "leaderboard.text.value",
+                        "fontSize": 32,
                         "text": ""
                       }
                     ]
@@ -290,13 +318,13 @@
                     "type": "panel",
                     "name": "Row2",
                     "width": "100%",
-                    "height": 72,
+                    "height": 136,
                     "skinSlot": "leaderboard.row.bg",
                     "layout": {
                       "type": "horizontal",
                       "spacing": 12,
-                      "paddingTop": 8,
-                      "paddingBottom": 8,
+                      "paddingTop": 12,
+                      "paddingBottom": 12,
                       "paddingLeft": 20,
                       "paddingRight": 20
                     },
@@ -304,25 +332,28 @@
                       {
                         "type": "label",
                         "name": "RankLabel",
-                        "width": 80,
-                        "height": 56,
+                        "width": 100,
+                        "height": 64,
                         "styleSlot": "leaderboard.text.primary",
+                        "fontSize": 32,
                         "text": "-"
                       },
                       {
                         "type": "label",
                         "name": "NameLabel",
-                        "width": 568,
-                        "height": 56,
+                        "width": 560,
+                        "height": 64,
                         "styleSlot": "leaderboard.text.primary",
+                        "fontSize": 32,
                         "text": ""
                       },
                       {
                         "type": "label",
                         "name": "ValueLabel",
-                        "width": 240,
-                        "height": 56,
+                        "width": 236,
+                        "height": 64,
                         "styleSlot": "leaderboard.text.value",
+                        "fontSize": 32,
                         "text": ""
                       }
                     ]
@@ -331,13 +362,13 @@
                     "type": "panel",
                     "name": "Row3",
                     "width": "100%",
-                    "height": 72,
+                    "height": 136,
                     "skinSlot": "leaderboard.row.bg",
                     "layout": {
                       "type": "horizontal",
                       "spacing": 12,
-                      "paddingTop": 8,
-                      "paddingBottom": 8,
+                      "paddingTop": 12,
+                      "paddingBottom": 12,
                       "paddingLeft": 20,
                       "paddingRight": 20
                     },
@@ -345,25 +376,28 @@
                       {
                         "type": "label",
                         "name": "RankLabel",
-                        "width": 80,
-                        "height": 56,
+                        "width": 100,
+                        "height": 64,
                         "styleSlot": "leaderboard.text.primary",
+                        "fontSize": 32,
                         "text": "-"
                       },
                       {
                         "type": "label",
                         "name": "NameLabel",
-                        "width": 568,
-                        "height": 56,
+                        "width": 560,
+                        "height": 64,
                         "styleSlot": "leaderboard.text.primary",
+                        "fontSize": 32,
                         "text": ""
                       },
                       {
                         "type": "label",
                         "name": "ValueLabel",
-                        "width": 240,
-                        "height": 56,
+                        "width": 236,
+                        "height": 64,
                         "styleSlot": "leaderboard.text.value",
+                        "fontSize": 32,
                         "text": ""
                       }
                     ]
@@ -372,13 +406,13 @@
                     "type": "panel",
                     "name": "Row4",
                     "width": "100%",
-                    "height": 72,
+                    "height": 136,
                     "skinSlot": "leaderboard.row.bg",
                     "layout": {
                       "type": "horizontal",
                       "spacing": 12,
-                      "paddingTop": 8,
-                      "paddingBottom": 8,
+                      "paddingTop": 12,
+                      "paddingBottom": 12,
                       "paddingLeft": 20,
                       "paddingRight": 20
                     },
@@ -386,25 +420,28 @@
                       {
                         "type": "label",
                         "name": "RankLabel",
-                        "width": 80,
-                        "height": 56,
+                        "width": 100,
+                        "height": 64,
                         "styleSlot": "leaderboard.text.primary",
+                        "fontSize": 32,
                         "text": "-"
                       },
                       {
                         "type": "label",
                         "name": "NameLabel",
-                        "width": 568,
-                        "height": 56,
+                        "width": 560,
+                        "height": 64,
                         "styleSlot": "leaderboard.text.primary",
+                        "fontSize": 32,
                         "text": ""
                       },
                       {
                         "type": "label",
                         "name": "ValueLabel",
-                        "width": 240,
-                        "height": 56,
+                        "width": 236,
+                        "height": 64,
                         "styleSlot": "leaderboard.text.value",
+                        "fontSize": 32,
                         "text": ""
                       }
                     ]
@@ -417,7 +454,7 @@
             "type": "panel",
             "name": "FooterBar",
             "width": "100%",
-            "height": 88,
+            "height": 96,
             "skinSlot": "leaderboard.footer.bg",
             "layout": {
               "type": "horizontal",
@@ -432,8 +469,9 @@
                 "type": "label",
                 "name": "HintLabel",
                 "width": "100%",
-                "height": 56,
+                "height": 60,
                 "styleSlot": "leaderboard.text.secondary",
+                "fontSize": 32,
                 "text": ""
               }
             ]

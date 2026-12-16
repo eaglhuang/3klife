@@ -18,7 +18,7 @@ const DURATION = 30;
 const TINTS = ['item0', 'item1', 'item2', 'item3', 'item4'] as const;
 
 const art: ArtPart[] = [
-    { id: 'bg', slot: 'background', shape: 'kitchen_wall', sprite: 'life/skill-art/popups/pickling', source: 'existing', fx: 0, fy: 0, fw: 1, fh: 1 },
+    { id: 'bg', slot: 'background', shape: 'kitchen_wall', source: 'existing', fx: 0, fy: 0, fw: 1, fh: 1 },
     { id: 'jar', slot: 'target', shape: 'jar', source: 'vector', fx: 0.36, fy: 0.3, fw: 0.3, fh: 0.42, missingArt: '菜缸' },
     { id: 'salt', slot: 'target', shape: 'heat_gauge', source: 'vector', fx: 0.84, fy: 0.3, fw: 0.08, fh: 0.5, missingArt: '鹽量條' },
     { id: 'spoon', slot: 'tool', shape: 'salt_spoon', source: 'vector', fx: 0.04, fy: 0.5, fw: 0.2, fh: 0.3, missingArt: '鹽勺' },

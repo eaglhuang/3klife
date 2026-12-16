@@ -147,8 +147,8 @@ export const BATTLE_VISUAL_TIMING = {
   hitScreenShakeStrength: 0.05,
   /** 單次傷害達到目標最大血量的這個比例就算「重擊」（爆擊一律算重擊）。 */
   heavyHitMaxHpRatio: 0.2,
-  /** 傷害數字延後跳出的時間（毫秒），讓飄字對齊撞擊點。 */
-  valuePopupDelayMs: 80,
+  /** 傷害數字延後跳出的時間（毫秒）。0＝與受擊（閃白、火花、頓格）同一格出現；武將受擊本來就是 0。只動表現時間點，不動傷害與結算。 */
+  valuePopupDelayMs: 0,
   /** 一般攻擊前衝秒數。 */
   attackBumpForwardSec: 0.08,
   /** 一般攻擊命中頓幀秒數。 */
@@ -248,7 +248,15 @@ export function hitFeedbackTotalSec(): number {
  * 退色強度 = (1 - t)^fadePower，次方越大前段掉得越快。數值在 data/battle-hit-feedback.json。
  * 停留用「格」而不是秒：手機 30fps 時 2 格仍是 2 格，畫面上一定看得到全白。
  */
-export interface HitFlashCurve { holdFrames: number; fadeSec: number; fadePower: number; /** 白色強度上限 0～1，未給為 1 */ peak?: number; }
+export interface HitFlashCurve { holdFrames: number; fadeSec: number; fadePower: number; /** 白色強度上限 0～1，未給為 1 */ peak?: number; /** 受擊放大回彈峰值倍率（爆擊 1.15），未給或 1 為不放大 */ punchScale?: number; /** 放大回彈總秒數，未給 0.12 */ punchSec?: number; }
+
+/** 受擊放大回彈：elapsed 秒時的整體縮放倍率；0→峰值→回 1 的半個正弦，結束後恆為 1。 */
+export function hitPunchScale(elapsedSec: number, curve?: HitFlashCurve | null): number {
+  const peak = curve?.punchScale ?? 1;
+  const sec = curve?.punchSec ?? 0.12;
+  if (!(peak > 1) || !(sec > 0) || elapsedSec <= 0 || elapsedSec >= sec) return 1;
+  return 1 + (peak - 1) * Math.sin(Math.PI * (elapsedSec / sec));
+}
 
 export const DEFAULT_HIT_FLASH_CURVE: HitFlashCurve = { holdFrames: 2, fadeSec: 0.05, fadePower: 2 };
 

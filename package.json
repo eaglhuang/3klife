@@ -60,6 +60,7 @@
     "validate:registry-sidecar-convergence": "node tools_node/validate-registry-sidecar-convergence.js",
     "validate:atm-any-boundaries": "node tools_node/validate-atm-any-boundaries.js",
     "validate:atm-task-store-single-truth": "node tools_node/validate-atm-task-store-single-truth.js",
+    "test:check-untracked-meta-staged": "node tools_node/test/check-untracked-meta-staged.test.js",
     "test:atm-task-store-single-truth": "node tools_node/test/validate-atm-task-store-single-truth.test.js",
     "test:atm-closeout-regression": "node tools_node/test/atm-closeout-regression.test.js",
     "test:atm-onboarding-arrows": "node tools_node/test/atm-onboarding-arrows.test.js",

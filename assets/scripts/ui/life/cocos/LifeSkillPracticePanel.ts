@@ -13,9 +13,8 @@
  *    節奏與成敗門檻由 life-skill-practice-mini.json 的 timing 區塊提供，台詞與存檔都以 skillId 為鍵。
  */
 import { withPlayFallback } from '../../../core/life/skillplay/SkillPlayZhFallback';
-import { _decorator, Color, Component, Graphics, Label, Node, Sprite, SpriteFrame, UITransform, resources } from 'cc';
-import { hasSkillPopupArt, skillPopupArtPath } from '../../../core/life/LifeSkillArtPaths';
-import { skillArtBadge } from '../../../core/life/LifeSkillArtFallback';
+import { _decorator, Color, Component, Graphics, Label, Node, Sprite, SpriteFrame, Texture2D, UITransform, resources } from 'cc';
+import { hasSkillPopupArt, skillPopupArtTexturePath } from '../../../core/life/LifeSkillArtPaths';
 import practiceJson from '../../../../resources/data/life-skill-practice-mini.json';
 import practiceGamesJson from '../../../../resources/data/life-practice-games.json';
 import shopGamesJson from '../../../../resources/data/life-shop-games.json';
@@ -215,6 +214,7 @@ export class LifeSkillPracticePanel extends Component {
     /** 結算頁的技能彈出插圖：有圖顯示 Sprite，缺圖顯示文字徽章（預設底圖） */
     private artSprite!: Sprite;
     private artBadgeBox!: Node;
+    private artFrame: SpriteFrame | null = null;
     private artBadgeLb!: Label;
     /** 目前持有的插圖資源路徑（關閉或換圖時 release） */
     private artPath = '';
@@ -358,7 +358,7 @@ export class LifeSkillPracticePanel extends Component {
         this.resultProductLb = this.text(result, 'ResultProduct', 0.05, 0.395, 0.68, 0.05, 22, C_TEXT);
         this.buildArt(result);
         for (let i = 0; i < PERK_ROWS; i++) {
-            this.perkLbs.push(this.text(result, `Perk${i}`, 0.04, 0.385 - i * 0.065, 0.92, 0.06, 20, C_SUB));
+            this.perkLbs.push(this.text(result, `Perk${i}`, 0.04, 0.335 - i * 0.052, 0.92, 0.05, 20, C_SUB));
         }
         this.againBtn = this.button(result, 'Again', 0.05, 0.02, 0.4, 0.1, C_BTN, () => this.playAgain());
         this.againLb = this.againBtn.getChildByName('Text')!.getComponent(Label)!;
@@ -389,42 +389,24 @@ export class LifeSkillPracticePanel extends Component {
     private showArt(skillId: string): void {
         this.releaseArt();
         const seq = this.artSeq;
-        const badge = skillArtBadge({ skillId, category: '' });
-        this.artBadgeLb.color = new Color(badge.foreground.r, badge.foreground.g, badge.foreground.b, 255);
-        setBoxColor(this.artBadgeBox, new Color(badge.background.r, badge.background.g, badge.background.b, 255));
-        this.artBadgeBox.active = true;
-        this.artBadgeLb.string = '';
-        this.drawVectorArt(skillId, badge);
+        this.artBadgeBox.active = false; // 沒有插圖就不顯示色塊；插圖載入成功才露出
         this.artSprite.node.active = false;
-        const path = skillPopupArtPath(skillId);
+        const path = skillPopupArtTexturePath(skillId);
         if (!path || !hasSkillPopupArt(skillId)) return;
-        resources.load(path, SpriteFrame, (err, sf) => {
-            if (!sf || err) return;
+        // 插圖 png 的 meta 是 texture 型別：載 Texture2D 再包成 SpriteFrame
+        resources.load(path, Texture2D, (err, tex) => {
+            if (err || !tex) { console.warn(`[LifeSkillPractice] 技能插圖載入失敗 ${skillId}: ${err?.message ?? 'no texture'}`); return; }
             if (seq !== this.artSeq || !this.artSprite?.isValid) {
-                resources.release(path, SpriteFrame);
+                resources.release(path, Texture2D);
                 return;
             }
+            const sf = new SpriteFrame();
+            sf.texture = tex;
             this.artPath = path;
+            this.artFrame = sf;
             this.artSprite.spriteFrame = sf;
             this.artSprite.node.active = true;
-            this.artBadgeBox.active = false;
         });
-    }
-
-    /** 沒有彈出插圖時，用該技能玩法裡的向量圖案（目標物／操作物）代替字母占位 */
-    private drawVectorArt(skillId: string, badge: { foreground: { r: number; g: number; b: number } }): void {
-        let g = this.artBadgeBox.getChildByName('VecArt')?.getComponent(Graphics) ?? null;
-        if (!g) {
-            const n = newUiNode('VecArt', this.artBadgeBox);
-            this.place(n, 0.12, 0.12, 0.76, 0.76);
-            g = n.addComponent(Graphics);
-        }
-        g.clear();
-        const parts = findSkillPlay(skillId)?.def.art ?? [];
-        const part = parts.find((a) => a.slot === 'target') ?? parts.find((a) => a.slot === 'tool') ?? parts[0];
-        if (!part) { this.artBadgeLb.string = skillArtBadge({ skillId, category: '' }).initial; return; }
-        const ui = g.node.getComponent(UITransform)!;
-        drawShape(g, part.shape, ui.width, ui.height, { value: 1, value2: 0, tint: 'none' });
     }
 
     /** 放掉目前持有的插圖並讓未完成的載入失效。 */
@@ -432,9 +414,10 @@ export class LifeSkillPracticePanel extends Component {
         this.artSeq++;
         if (this.artSprite?.isValid) this.artSprite.spriteFrame = null;
         if (this.artPath) {
-            resources.release(this.artPath, SpriteFrame);
+            resources.release(this.artPath, Texture2D);
             this.artPath = '';
         }
+        if (this.artFrame) { this.artFrame.destroy(); this.artFrame = null; }
     }
 
     private showPage(p: Page): void {
@@ -485,12 +468,14 @@ export class LifeSkillPracticePanel extends Component {
     }
 
     /** 說一句台詞：結算頁泡泡放在關閉鈕上方，其餘頁放在提示文字下方 */
-    private sayLine(kind: LifeSkillLineKind): void {
+    private sayLine(kind: LifeSkillLineKind, outcome?: string): void {
         const game = this.lineSkill;
         if (!game) return;
         // 專屬玩法自帶的開始／成功／失敗台詞（life.play.<技能>.line.*）優先；沒有才用武將台詞檔
         const playKey = findSkillPlay(this.skillKey) ? `life.play.${this.skillKey}.line.${kind === 'good' ? 'success' : kind === 'start' ? 'start' : 'fail'}` : '';
-        const playText = playKey ? this.t(playKey) : '';
+        const drawKey = playKey && outcome === 'draw' ? `life.play.${this.skillKey}.line.draw` : '';
+        const drawText = drawKey ? this.t(drawKey) : '';
+        const playText = drawText && drawText !== drawKey ? drawText : (playKey ? this.t(playKey) : '');
         const text = playText && playText !== playKey ? playText : this.lineSource().lineFor(this.generalId, game, kind);
         if (!text || (this.state.game === 'pack' && this.page !== 'result')) { this.bubbleBox.active = false; return; }
         if (this.page === 'result') this.place(this.bubbleBox, 0.05, 0.175, 0.9, 0.07);
@@ -744,7 +729,7 @@ export class LifeSkillPracticePanel extends Component {
         this.lastPlayResult = null;
         this.showResult(result.outcome, out);
         if (workNote) this.resultNote.string = workNote;
-        this.sayLine(out.ok && result.outcome === 'success' ? 'good' : 'fail_or_idle');
+        this.sayLine(out.ok && result.outcome === 'success' ? 'good' : 'fail_or_idle', result.outcome);
     }
 
     /** 專屬玩法成品：入「我的作品」帳本，回結算頁一行說明（沒有成品回空字串） */

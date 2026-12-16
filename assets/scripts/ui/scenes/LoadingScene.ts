@@ -33,6 +33,7 @@ import { GeneralListComposite } from '../components/GeneralListComposite';
 import { EliteTroopCodexComposite } from '../components/EliteTroopCodexComposite';
 import { LobbyMissionDetailDialogComposite } from '../components/LobbyMissionDetailDialogComposite';
 import { LobbyScene } from './LobbyScene';
+import { preloadLocaleBeforeScene, I18N_PRELOAD_TIMEOUT_MS } from '../../core/systems/I18nPreload';
 import { applyFactorTagTokens, FACTOR_TAG_TOKEN_PATH } from '../../core/systems/FactorTagTokens';
 import { BattleTactic } from '../../core/config/Constants';
 import { DEFAULT_BATTLE_ENTRY_PARAMS, type IBattleEntryParams } from '../../shared/BattleEntryParams';
@@ -1836,6 +1837,9 @@ export class LoadingScene extends Component {
             if (typeof garbageCollect === 'function') garbageCollect();
         }
 
+        // PROG-2-12337: load locale strings in parallel with scene preload; wait <=3s, never block entry
+        const localeReady = preloadLocaleBeforeScene(services().i18n, I18N_PRELOAD_TIMEOUT_MS, (m, e) => UCUFLogger.warn(LogCategory.LIFECYCLE, m, e));
+
         // 預載入目標場景
         director.preloadScene(target.name, (completedCount, totalCount) => {
             SceneLoadProgress.report(completedCount, totalCount);
@@ -1856,6 +1860,8 @@ export class LoadingScene extends Component {
                 this._bgSpriteFrame.decRef();
                 this._bgSpriteFrame = null;
             }
+
+            await localeReady;
 
             // 正式進入目標場景
             director.loadScene(target.name, (error: Error | null) => { if (error) SceneLoadProgress.fail(); });

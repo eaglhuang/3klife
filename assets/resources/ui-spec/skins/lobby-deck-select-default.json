@@ -9,6 +9,11 @@
       "color": "backgroundDeep",
       "alpha": 224
     },
+    "deck.select.backdrop.bg": {
+      "kind": "color-rect",
+      "color": "backgroundDeep",
+      "alpha": 255
+    },
     "deck.select.button.bg": {
       "kind": "color-rect",
       "color": "primary",

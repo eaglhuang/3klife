@@ -13,6 +13,7 @@ const {
 } = require('../../lib/task-id-guard');
 const { dropSharedReservation } = require('../../lib/task-id-remote-occupancy');
 const lockStore = require('../../lib/task-lock-store');
+const { describeLockStaleness } = require('../../lib/lock-staleness');
 const { createLockAdapterConfig } = require('./lock-adapter-config');
 
 let yamlParser = null;
@@ -154,7 +155,9 @@ class LockAdapter {
     readAllLocks() {
         this.ensureLockDir();
         return lockStore.listLocks(this.store())
-            .map(({ data: parsed, path: filePath }) => ({
+            .map(({ data: parsed, path: filePath, scope, worktree }) => ({
+                scope,
+                worktree: String(worktree || ''),
                 taskId: String(parsed.taskId || '').trim(),
                 agentName: String(parsed.agentName || '').trim(),
                 lockedAt: String(parsed.lockedAt || '').trim(),
@@ -336,12 +339,16 @@ class LockAdapter {
                 if (this.coexistenceAllowsOverlap(taskId, existing.taskId, filePath)) {
                     continue;
                 }
-                conflicts.push({
+                const conflict = {
                     file: filePath,
                     taskId: existing.taskId,
                     agentName: existing.agentName,
                     lockedAt: existing.lockedAt,
-                });
+                };
+                // Read-only hint: a blocking lock that looks abandoned says so, but is never released from here.
+                const staleHint = describeLockStaleness(existing);
+                if (staleHint) conflict.staleHint = staleHint;
+                conflicts.push(conflict);
             }
         }
 

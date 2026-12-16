@@ -164,9 +164,7 @@
       "name": "書庫",
       "district": "gov",
       "sceneId": "gov_library",
-      "skills": [
-        "calligraphy"
-      ],
+      "skills": [],
       "functionIds": [],
       "status": "open",
       "adjacent": [
@@ -231,9 +229,7 @@
       "name": "官馬廄",
       "district": "gov",
       "sceneId": "gov_stable",
-      "skills": [
-        "horse_care"
-      ],
+      "skills": [],
       "functionIds": [],
       "status": "open",
       "adjacent": [
@@ -246,9 +242,7 @@
       "name": "觀星台",
       "district": "gov",
       "sceneId": "gov_stargazing",
-      "skills": [
-        "divination"
-      ],
+      "skills": [],
       "functionIds": [],
       "status": "preparing",
       "adjacent": [
@@ -263,9 +257,7 @@
       "skills": [
         "trading",
         "street_stall",
-        "riddles",
-        "puppetry",
-        "massage"
+        "snacks"
       ],
       "functionIds": [],
       "status": "open",
@@ -293,9 +285,7 @@
       "name": "小吃攤",
       "district": "market",
       "sceneId": "mkt_snack",
-      "skills": [
-        "snacks"
-      ],
+      "skills": [],
       "functionIds": [],
       "status": "preparing",
       "adjacent": [
@@ -308,9 +298,11 @@
       "name": "說書攤",
       "district": "market",
       "sceneId": "mkt_story",
-      "skills": [],
+      "skills": [
+        "storytelling"
+      ],
       "functionIds": [],
-      "status": "preparing",
+      "status": "open",
       "adjacent": [
         "mkt_snack",
         "mkt_fortune"
@@ -335,7 +327,9 @@
       "district": "market",
       "sceneId": "mkt_carpenter",
       "skills": [
-        "carving"
+        "carving",
+        "carpentry",
+        "jade_carving"
       ],
       "functionIds": [],
       "status": "open",
@@ -349,7 +343,9 @@
       "name": "染坊裁縫",
       "district": "market",
       "sceneId": "mkt_tailor",
-      "skills": [],
+      "skills": [
+        "weaving"
+      ],
       "functionIds": [],
       "status": "open",
       "adjacent": [
@@ -377,10 +373,7 @@
       "name": "工坊",
       "district": "market",
       "sceneId": "craft_workshop",
-      "skills": [
-        "carpentry",
-        "jade_carving"
-      ],
+      "skills": [],
       "functionIds": [],
       "status": "preparing",
       "adjacent": [
@@ -440,7 +433,9 @@
         "tea_roast",
         "flute",
         "poetry",
-        "storytelling"
+        "storytelling",
+        "chess_art",
+        "music_tea"
       ],
       "functionIds": [],
       "status": "open",
@@ -454,9 +449,11 @@
       "name": "戲台",
       "district": "commerce",
       "sceneId": "mkt_theater",
-      "skills": [],
+      "skills": [
+        "puppetry"
+      ],
       "functionIds": [],
-      "status": "preparing",
+      "status": "open",
       "adjacent": [
         "mkt_teahouse",
         "mkt_pawn"
@@ -534,9 +531,11 @@
       "name": "澡堂",
       "district": "commerce",
       "sceneId": "mkt_bath",
-      "skills": [],
+      "skills": [
+        "massage"
+      ],
       "functionIds": [],
-      "status": "preparing",
+      "status": "open",
       "adjacent": [
         "mkt_horse",
         "mkt_bookshop"
@@ -547,9 +546,12 @@
       "name": "書肆",
       "district": "commerce",
       "sceneId": "mkt_bookshop",
-      "skills": [],
+      "skills": [
+        "calligraphy",
+        "painting"
+      ],
       "functionIds": [],
-      "status": "preparing",
+      "status": "open",
       "adjacent": [
         "mkt_bath",
         "mkt_guild"
@@ -560,9 +562,14 @@
       "name": "商會",
       "district": "commerce",
       "sceneId": "mkt_guild",
-      "skills": [],
+      "skills": [
+        "horse_care",
+        "spear_drill",
+        "hunting",
+        "ferrying"
+      ],
       "functionIds": [],
-      "status": "preparing",
+      "status": "open",
       "adjacent": [
         "mkt_bookshop",
         "mkt_gamble"
@@ -573,9 +580,11 @@
       "name": "賭坊",
       "district": "commerce",
       "sceneId": "mkt_gamble",
-      "skills": [],
+      "skills": [
+        "riddles"
+      ],
       "functionIds": [],
-      "status": "preparing",
+      "status": "open",
       "adjacent": [
         "mkt_guild",
         "mkt_pharmacy"
@@ -603,12 +612,12 @@
       "sceneId": "home_general",
       "skills": [
         "rope",
-        "weaving",
         "dyeing",
-        "pottery"
+        "pottery",
+        "weaving"
       ],
       "functionIds": [],
-      "status": "preparing",
+      "status": "open",
       "adjacent": [
         "home_garden"
       ]
@@ -622,7 +631,7 @@
         "pickling"
       ],
       "functionIds": [],
-      "status": "preparing",
+      "status": "open",
       "adjacent": [
         "home_general",
         "home_nursery"
@@ -637,7 +646,7 @@
         "midwife"
       ],
       "functionIds": [],
-      "status": "preparing",
+      "status": "open",
       "adjacent": [
         "home_garden",
         "mkt_clinic"
@@ -648,9 +657,11 @@
       "name": "義診所",
       "district": "slum",
       "sceneId": "mkt_clinic",
-      "skills": [],
+      "skills": [
+        "bonesetting"
+      ],
       "functionIds": [],
-      "status": "preparing",
+      "status": "open",
       "adjacent": [
         "home_nursery",
         "mkt_match"
@@ -661,9 +672,11 @@
       "name": "媒婆鋪",
       "district": "slum",
       "sceneId": "mkt_match",
-      "skills": [],
+      "skills": [
+        "divination"
+      ],
       "functionIds": [],
-      "status": "preparing",
+      "status": "open",
       "adjacent": [
         "mkt_clinic"
       ]
@@ -685,9 +698,7 @@
       "name": "學府",
       "district": "mansion",
       "sceneId": "edu_academy",
-      "skills": [
-        "painting"
-      ],
+      "skills": [],
       "functionIds": [],
       "status": "open",
       "adjacent": [
@@ -700,9 +711,7 @@
       "name": "棋院",
       "district": "mansion",
       "sceneId": "edu_chess",
-      "skills": [
-        "chess_art"
-      ],
+      "skills": [],
       "functionIds": [],
       "status": "open",
       "adjacent": [
@@ -715,9 +724,7 @@
       "name": "樂坊",
       "district": "mansion",
       "sceneId": "edu_music",
-      "skills": [
-        "music_tea"
-      ],
+      "skills": [],
       "functionIds": [],
       "status": "open",
       "adjacent": [
@@ -770,7 +777,6 @@
       "sceneId": "mil_barracks",
       "skills": [
         "staff",
-        "bonesetting",
         "drumming"
       ],
       "functionIds": [],
@@ -800,9 +806,7 @@
       "name": "校場",
       "district": "military",
       "sceneId": "mil_ground",
-      "skills": [
-        "spear_drill"
-      ],
+      "skills": [],
       "functionIds": [],
       "status": "preparing",
       "adjacent": [
@@ -907,9 +911,7 @@
       "name": "渡口",
       "district": "wild_water",
       "sceneId": "out_ferry",
-      "skills": [
-        "ferrying"
-      ],
+      "skills": [],
       "functionIds": [],
       "status": "open",
       "adjacent": [
@@ -939,7 +941,7 @@
         "herbal"
       ],
       "functionIds": [],
-      "status": "preparing",
+      "status": "open",
       "adjacent": [
         "out_peach"
       ]
@@ -1012,9 +1014,7 @@
       "name": "獵場",
       "district": "wild_forest",
       "sceneId": "out_hunt",
-      "skills": [
-        "hunting"
-      ],
+      "skills": [],
       "functionIds": [],
       "status": "preparing",
       "adjacent": [
@@ -1046,7 +1046,7 @@
         "beekeeping"
       ],
       "functionIds": [],
-      "status": "preparing",
+      "status": "open",
       "adjacent": [
         "out_bamboo"
       ]

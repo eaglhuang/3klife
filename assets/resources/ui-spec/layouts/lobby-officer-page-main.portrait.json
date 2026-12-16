@@ -35,37 +35,39 @@
             "name": "OfficerPageTitleLabel",
             "id": "officerPageTitle",
             "widget": {
-              "top": 12,
+              "top": 16,
               "left": 16,
               "right": 16
             },
-            "height": 34,
+            "height": 52,
             "textKey": "lobby.officer.page.title",
-            "styleSlot": "officer.page.label.title"
+            "styleSlot": "officer.page.label.title",
+            "fontSize": 40
           },
           {
             "type": "label",
             "name": "OfficerPermissionLabel",
             "id": "officerPermissionText",
             "widget": {
-              "top": 60,
+              "top": 84,
               "left": 16,
               "right": 16
             },
-            "height": 1000,
+            "height": 930,
             "text": "",
-            "styleSlot": "officer.page.label.body"
+            "styleSlot": "officer.page.label.body",
+            "fontSize": 32
           },
           {
             "type": "button",
             "name": "OpenRankProgressButton",
             "id": "btnOpenRankProgress",
             "widget": {
-              "bottom": 12,
+              "bottom": 16,
               "left": 16
             },
-            "width": 484,
-            "height": 44,
+            "width": 476,
+            "height": 88,
             "skinSlot": "officer.page.button.bg",
             "children": [
               {
@@ -77,9 +79,10 @@
                   "left": 0,
                   "right": 0
                 },
-                "height": 24,
+                "height": 40,
                 "textKey": "ui.officer.rank.open",
-                "styleSlot": "officer.page.label.button"
+                "styleSlot": "officer.page.label.button",
+                "fontSize": 32
               }
             ]
           },
@@ -88,11 +91,11 @@
             "name": "CloseOfficerPageButton",
             "id": "btnCloseOfficerPage",
             "widget": {
-              "bottom": 12,
+              "bottom": 16,
               "right": 16
             },
-            "width": 484,
-            "height": 44,
+            "width": 476,
+            "height": 88,
             "skinSlot": "officer.page.button.bg",
             "children": [
               {
@@ -104,9 +107,10 @@
                   "left": 0,
                   "right": 0
                 },
-                "height": 24,
+                "height": 40,
                 "textKey": "ui.close",
-                "styleSlot": "officer.page.label.button"
+                "styleSlot": "officer.page.label.button",
+                "fontSize": 32
               }
             ]
           }
