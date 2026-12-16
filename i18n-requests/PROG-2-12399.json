@@ -1,0 +1,334 @@
+{
+  "task": "PROG-2-12399",
+  "requests": [
+    {
+      "key": "ui.mailbox.back",
+      "zhTW": "回信箱",
+      "screen": "mailbox",
+      "maxWidth": 5,
+      "note": "返回鈕"
+    },
+    {
+      "key": "ui.mailbox.waiting",
+      "zhTW": "{0} 封等你回",
+      "screen": "mailbox",
+      "maxWidth": 16,
+      "note": "信箱標題或提示"
+    },
+    {
+      "key": "ui.mailbox.waitingLeft",
+      "zhTW": "還有 {0} 封等你回",
+      "screen": "mailbox",
+      "maxWidth": 16,
+      "note": "信箱標題或提示"
+    },
+    {
+      "key": "ui.mailbox.hasNews",
+      "zhTW": "有新消息",
+      "screen": "mailbox",
+      "maxWidth": 16,
+      "note": "信箱標題或提示"
+    },
+    {
+      "key": "ui.mailbox.allDone",
+      "zhTW": "都看完了",
+      "screen": "mailbox",
+      "maxWidth": 16,
+      "note": "信箱標題或提示"
+    },
+    {
+      "key": "ui.mailbox.tagWait",
+      "zhTW": "等你回",
+      "screen": "mailbox",
+      "maxWidth": 4,
+      "note": "紅底小標籤"
+    },
+    {
+      "key": "ui.mailbox.major",
+      "zhTW": "重要",
+      "screen": "mailbox",
+      "maxWidth": 16,
+      "note": "信箱標題或提示"
+    },
+    {
+      "key": "ui.mailbox.next",
+      "zhTW": "看下一封：{0}",
+      "screen": "mailbox",
+      "maxWidth": 11,
+      "note": "{0}=武將名或紀要名，整顆大按鈕"
+    },
+    {
+      "key": "ui.mailbox.hint",
+      "zhTW": "點一封打開來看。太久沒回的信，會當作沒有回音。",
+      "screen": "mailbox",
+      "maxWidth": 28,
+      "note": "直屏列表下方的說明，可折兩行"
+    },
+    {
+      "key": "ui.mailbox.pick",
+      "zhTW": "點一封打開來看",
+      "screen": "mailbox",
+      "maxWidth": 16,
+      "note": "信箱標題或提示"
+    },
+    {
+      "key": "ui.mailbox.empty",
+      "zhTW": "信箱空空的，沒有新消息",
+      "screen": "mailbox",
+      "maxWidth": 16,
+      "note": "信箱標題或提示"
+    },
+    {
+      "key": "ui.mailbox.kind.ASK_PROMOTE",
+      "zhTW": "求封",
+      "screen": "mailbox",
+      "maxWidth": 3,
+      "note": "來信種類，短詞"
+    },
+    {
+      "key": "ui.mailbox.kind.ASK_BATTLE",
+      "zhTW": "請戰",
+      "screen": "mailbox",
+      "maxWidth": 3,
+      "note": "來信種類，短詞"
+    },
+    {
+      "key": "ui.mailbox.kind.REDEEM",
+      "zhTW": "雪恥",
+      "screen": "mailbox",
+      "maxWidth": 3,
+      "note": "來信種類，短詞"
+    },
+    {
+      "key": "ui.mailbox.kind.APOLOGIZE",
+      "zhTW": "請罪",
+      "screen": "mailbox",
+      "maxWidth": 3,
+      "note": "來信種類，短詞"
+    },
+    {
+      "key": "ui.mailbox.kind.COMPLAIN_IDLE",
+      "zhTW": "訴苦",
+      "screen": "mailbox",
+      "maxWidth": 3,
+      "note": "來信種類，短詞"
+    },
+    {
+      "key": "ui.mailbox.kind.ADVISE",
+      "zhTW": "進言",
+      "screen": "mailbox",
+      "maxWidth": 3,
+      "note": "來信種類，短詞"
+    },
+    {
+      "key": "ui.mailbox.kind.DEFY_LETTER",
+      "zhTW": "抗命信",
+      "screen": "mailbox",
+      "maxWidth": 3,
+      "note": "來信種類，短詞"
+    },
+    {
+      "key": "ui.mailbox.why.ASK_PROMOTE",
+      "zhTW": "想要升官",
+      "screen": "mailbox",
+      "maxWidth": 8,
+      "note": "列表第二行，用白話說武將為什麼寫信"
+    },
+    {
+      "key": "ui.mailbox.why.ASK_BATTLE",
+      "zhTW": "想再打一場",
+      "screen": "mailbox",
+      "maxWidth": 8,
+      "note": "列表第二行，用白話說武將為什麼寫信"
+    },
+    {
+      "key": "ui.mailbox.why.REDEEM",
+      "zhTW": "想再試一次",
+      "screen": "mailbox",
+      "maxWidth": 8,
+      "note": "列表第二行，用白話說武將為什麼寫信"
+    },
+    {
+      "key": "ui.mailbox.why.APOLOGIZE",
+      "zhTW": "來認錯",
+      "screen": "mailbox",
+      "maxWidth": 8,
+      "note": "列表第二行，用白話說武將為什麼寫信"
+    },
+    {
+      "key": "ui.mailbox.why.COMPLAIN_IDLE",
+      "zhTW": "好久沒派差事了",
+      "screen": "mailbox",
+      "maxWidth": 8,
+      "note": "列表第二行，用白話說武將為什麼寫信"
+    },
+    {
+      "key": "ui.mailbox.why.ADVISE",
+      "zhTW": "有件事想說",
+      "screen": "mailbox",
+      "maxWidth": 8,
+      "note": "列表第二行，用白話說武將為什麼寫信"
+    },
+    {
+      "key": "ui.mailbox.why.DEFY_LETTER",
+      "zhTW": "這回不想聽命",
+      "screen": "mailbox",
+      "maxWidth": 8,
+      "note": "列表第二行，用白話說武將為什麼寫信"
+    },
+    {
+      "key": "ui.mailbox.btn.approve",
+      "zhTW": "准了",
+      "screen": "mailbox",
+      "maxWidth": 4,
+      "note": "回信按鈕，短詞；不要寫他或她"
+    },
+    {
+      "key": "ui.mailbox.btn.reject",
+      "zhTW": "駁回",
+      "screen": "mailbox",
+      "maxWidth": 4,
+      "note": "回信按鈕，短詞；不要寫他或她"
+    },
+    {
+      "key": "ui.mailbox.btn.comfort",
+      "zhTW": "寬慰",
+      "screen": "mailbox",
+      "maxWidth": 4,
+      "note": "回信按鈕，短詞；不要寫他或她"
+    },
+    {
+      "key": "ui.mailbox.btn.scold",
+      "zhTW": "責備",
+      "screen": "mailbox",
+      "maxWidth": 4,
+      "note": "回信按鈕，短詞；不要寫他或她"
+    },
+    {
+      "key": "ui.mailbox.btn.soothe",
+      "zhTW": "安撫",
+      "screen": "mailbox",
+      "maxWidth": 4,
+      "note": "回信按鈕，短詞；不要寫他或她"
+    },
+    {
+      "key": "ui.mailbox.btn.ignore",
+      "zhTW": "不理",
+      "screen": "mailbox",
+      "maxWidth": 4,
+      "note": "回信按鈕，短詞；不要寫他或她"
+    },
+    {
+      "key": "ui.mailbox.btn.adopt",
+      "zhTW": "採納",
+      "screen": "mailbox",
+      "maxWidth": 4,
+      "note": "回信按鈕，短詞；不要寫他或她"
+    },
+    {
+      "key": "ui.mailbox.done.approve",
+      "zhTW": "已准",
+      "screen": "mailbox",
+      "maxWidth": 5,
+      "note": "回完後的狀態，短詞"
+    },
+    {
+      "key": "ui.mailbox.done.reject",
+      "zhTW": "已駁回",
+      "screen": "mailbox",
+      "maxWidth": 5,
+      "note": "回完後的狀態，短詞"
+    },
+    {
+      "key": "ui.mailbox.done.comfort",
+      "zhTW": "已寬慰",
+      "screen": "mailbox",
+      "maxWidth": 5,
+      "note": "回完後的狀態，短詞"
+    },
+    {
+      "key": "ui.mailbox.done.scold",
+      "zhTW": "已責備",
+      "screen": "mailbox",
+      "maxWidth": 5,
+      "note": "回完後的狀態，短詞"
+    },
+    {
+      "key": "ui.mailbox.done.soothe",
+      "zhTW": "已安撫",
+      "screen": "mailbox",
+      "maxWidth": 5,
+      "note": "回完後的狀態，短詞"
+    },
+    {
+      "key": "ui.mailbox.done.ignore",
+      "zhTW": "沒理會",
+      "screen": "mailbox",
+      "maxWidth": 5,
+      "note": "回完後的狀態，短詞"
+    },
+    {
+      "key": "ui.mailbox.done.adopt",
+      "zhTW": "已採納",
+      "screen": "mailbox",
+      "maxWidth": 5,
+      "note": "回完後的狀態，短詞"
+    },
+    {
+      "key": "ui.mailbox.done.ack",
+      "zhTW": "已閱",
+      "screen": "mailbox",
+      "maxWidth": 5,
+      "note": "回完後的狀態，短詞"
+    },
+    {
+      "key": "ui.mailbox.done.expired",
+      "zhTW": "沒有回音",
+      "screen": "mailbox",
+      "maxWidth": 5,
+      "note": "回完後的狀態，短詞"
+    },
+    {
+      "key": "ui.mailbox.note.missionSub",
+      "zhTW": "這季辦完的事",
+      "screen": "mailbox",
+      "maxWidth": 10,
+      "note": "季報紀要的名稱或說明"
+    },
+    {
+      "key": "ui.mailbox.note.chronicle",
+      "zhTW": "本季大事",
+      "screen": "mailbox",
+      "maxWidth": 10,
+      "note": "季報紀要的名稱或說明"
+    },
+    {
+      "key": "ui.mailbox.note.chronicleSub",
+      "zhTW": "天下和街上的消息",
+      "screen": "mailbox",
+      "maxWidth": 10,
+      "note": "季報紀要的名稱或說明"
+    },
+    {
+      "key": "ui.mailbox.note.dailySub",
+      "zhTW": "今天的消息",
+      "screen": "mailbox",
+      "maxWidth": 10,
+      "note": "季報紀要的名稱或說明"
+    },
+    {
+      "key": "ui.mailbox.note.offer",
+      "zhTW": "紅顏來信",
+      "screen": "mailbox",
+      "maxWidth": 10,
+      "note": "季報紀要的名稱或說明"
+    },
+    {
+      "key": "ui.mailbox.note.offerSub",
+      "zhTW": "有人寫信給你",
+      "screen": "mailbox",
+      "maxWidth": 10,
+      "note": "季報紀要的名稱或說明"
+    }
+  ]
+}

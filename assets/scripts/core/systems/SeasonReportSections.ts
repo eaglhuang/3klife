@@ -43,6 +43,8 @@ export interface SeasonDomesticSummary {
     taskName: string;
     /** 例如「糧草 +120」；可省略 */
     gainText?: string;
+    /** 自動治理換季代做時才有：寫清楚是誰做的（PROG-2-12384） */
+    auto?: { governorName: string | null; raiserName: string };
 }
 
 export interface SeasonReportMindMood {
@@ -112,7 +114,9 @@ export function buildActionLines(input: Pick<SeasonReportInput, 'activity' | 'do
     const lines: string[] = [];
     const battles = activity.battlesWon + activity.battlesLost;
     if (battles > 0) lines.push(`戰鬥：${activity.battlesWon} 勝 ${activity.battlesLost} 敗`);
-    if (input.domestic) lines.push(`內政：${input.domestic.taskName}${input.domestic.gainText ? `（${input.domestic.gainText}）` : ''}`);
+    const auto = input.domestic?.auto;
+    const by = !auto ? '' : auto.governorName ? `自動治理請${auto.governorName}做了` : `自動治理聽${auto.raiserName}的建議，做了`;
+    if (input.domestic) lines.push(`內政：${by}${input.domestic.taskName}${input.domestic.gainText ? `（${input.domestic.gainText}）` : ''}`);
     if (input.hallMissions && input.hallMissions.settled > 0) {
         lines.push(`差事：完成 ${input.hallMissions.settled} 件，成功 ${input.hallMissions.succeeded} 件`);
     }

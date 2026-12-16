@@ -1,14 +1,20 @@
 // @spec-source → 武將心智提案 §2.6 主動請求與信箱（PROG-2-9150 MIND-2）
 /**
- * 武將信箱面板（程式碼建節點，不走 UCUF 畫面規格）：右上角「信箱 n」入口＋半透明全螢幕面板，
- * 一列一封信（誰・種類、內容、按鈕或武將反應句）。資料與動作全由 host 回呼提供，面板不碰 GameSession。
+ * 季報信箱（PROG-2-12399 新畫面）：右下角入口＋全螢幕信箱。一次只開一封，武將站在面前說話，回完就地看回話。
+ * 順序與文字在 coreux/MailboxModel，排版在 coreux/MailboxLayout，這裡只管開關、點擊與重畫。
+ * 資料與動作全由 host 回呼提供，面板不碰 GameSession。
  * Unity 對照：像一個 RuntimePanel（code-first UI），Presenter 是 LobbyScene 傳進來的 host 回呼。
  */
-import { BlockInputEvents, Button, Color, Graphics, HorizontalTextAlignment, Label, Node, UITransform, VerticalTextAlignment, Widget } from 'cc';
+import { Button, Color, Graphics, HorizontalTextAlignment, Label, Node, UITransform, VerticalTextAlignment, Widget } from 'cc';
 import type { MindRequest, MindResolveResult } from '../../../core/mind/MindTypes';
-import { buildMindRequestRows, mindBadgeText, type MindRequestRowView } from './MindRequestView';
+import { mindBadgeText } from './MindRequestView';
 import type { SeasonDigestNote } from '../../../core/systems/SeasonDigest';
-import { buildDigestRows, digestText, SEASON_DIGEST_TEXTS, type DigestTextLookup, type SeasonDigestRowView } from './SeasonDigestView';
+import { mailboxScreen, mailPageOf } from '../../coreux/MailboxLayout';
+import { keepMailOrder, letterItem, mailOrder, nextMail, noteItem, type MailItem } from '../../coreux/MailboxModel';
+import { mailboxText, type MailboxT } from '../../coreux/MailboxText';
+import type { UxFrame, UxItem } from '../../coreux/UxDraw';
+import { UxPage, type UxPageSize } from '../../coreux/UxPage';
+import { buildDigestRows, digestText, SEASON_DIGEST_TEXTS, type DigestTextLookup } from './SeasonDigestView';
 
 export interface MindRequestPanelHost {
     mailbox: () => MindRequest[];
@@ -30,10 +36,6 @@ export interface MindRequestPanelHost {
     /** 「去看看」：宿主開三國季報；回傳後面板會收起，避免疊在季報上 */
     openDigest?: (id: string) => void;
 }
-
-const PANEL_W = 900;
-const ROW_H = 150;
-const MAX_ROWS = 5;
 
 function makeLabel(parent: Node, name: string, text: string, size: number, color: Color, w: number, h: number, x: number, y: number, align = HorizontalTextAlignment.LEFT): Label {
     const node = new Node(name);
@@ -60,18 +62,6 @@ function fillRect(node: Node, w: number, h: number, color: Color): void {
     g.fill();
 }
 
-function makeButton(parent: Node, name: string, text: string, w: number, h: number, x: number, y: number, bg: Color, onClick: () => void): Node {
-    const node = new Node(name);
-    parent.addChild(node);
-    node.setPosition(x, y, 0);
-    node.addComponent(UITransform).setContentSize(w, h);
-    fillRect(node, w, h, bg);
-    makeLabel(node, 'Text', text, 26, new Color(255, 255, 255, 255), w, h, 0, 0, HorizontalTextAlignment.CENTER);
-    node.addComponent(Button);
-    node.on(Button.EventType.CLICK, onClick);
-    return node;
-}
-
 /** 程式碼建的節點預設不在 UI 相機的圖層上，要整串跟著父節點的圖層才畫得出來 */
 function applyLayer(node: Node, layer: number): void {
     node.layer = layer;
@@ -84,12 +74,15 @@ export class MindRequestPanel {
     private readonly _badge: Label;
     /** 未讀紅點（有待回應請求或未讀紀要時亮） */
     private readonly _dot: Node;
-    private readonly _list: Node;
+    private readonly _page: UxPage;
+    private readonly _t: MailboxT;
     private _open = false;
     private _busy = false;
-    /** 剛回應的那封信：重畫時排到最上面，讓玩家看到武將的反應句 */
-    private _lastAnswered = '';
-    private _layer = 0;
+    /** 打開時排好的順序；開著的期間不重排，回完一封其他信不會跳動 */
+    private _order: string[] = [];
+    private _openKey = '';
+    private _listPage = 0;
+    private _answered = false;
 
     public constructor(private readonly _host: MindRequestPanelHost, parent: Node) {
         this.entry = new Node('BtnMindMailbox');
@@ -112,29 +105,10 @@ export class MindRequestPanel {
         this.entry.addComponent(Button);
         this.entry.on(Button.EventType.CLICK, () => { this.toggle(); });
 
-        this.panel = new Node('MindMailboxPanel');
-        parent.addChild(this.panel);
-        this.panel.addComponent(UITransform).setContentSize(1920, 1080);
-        const full = this.panel.addComponent(Widget);
-        full.isAlignLeft = full.isAlignRight = full.isAlignTop = full.isAlignBottom = true;
-        full.left = full.right = full.top = full.bottom = 0;
-        this.panel.addComponent(BlockInputEvents);
-        const dim = new Node('Dim');
-        this.panel.addChild(dim);
-        dim.addComponent(UITransform).setContentSize(1920, 1080);
-        fillRect(dim, 1920, 1080, new Color(0, 0, 0, 170));
-        const sheet = new Node('Sheet');
-        this.panel.addChild(sheet);
-        sheet.addComponent(UITransform).setContentSize(PANEL_W, ROW_H * MAX_ROWS + 110);
-        fillRect(sheet, PANEL_W, ROW_H * MAX_ROWS + 110, new Color(48, 34, 24, 245));
-        makeLabel(sheet, 'Title', digestText(this._host.lookup, SEASON_DIGEST_TEXTS.mailboxTitle), 36, new Color(255, 224, 160, 255), 400, 50, 0, (ROW_H * MAX_ROWS) / 2 + 30, HorizontalTextAlignment.CENTER);
-        makeButton(sheet, 'BtnMindClose', '關閉', 120, 50, PANEL_W / 2 - 80, (ROW_H * MAX_ROWS) / 2 + 30, new Color(90, 60, 40, 255), () => { this.close(); });
-        this._list = new Node('List');
-        sheet.addChild(this._list);
-        this.panel.active = false;
-        this._layer = parent.layer;
-        applyLayer(this.entry, this._layer);
-        applyLayer(this.panel, this._layer);
+        this._t = mailboxText(this._host.lookup);
+        this._page = new UxPage(parent, 'MindMailboxPanel', (size) => this._draw(size), (action) => { this._act(action); });
+        this.panel = this._page.node;
+        applyLayer(this.entry, parent.layer);
         this.refresh();
     }
 
@@ -142,16 +116,22 @@ export class MindRequestPanel {
 
     public open(): void {
         this._open = true;
-        this.refresh();
-        this.panel.active = true;
+        this._answered = false;
+        this._listPage = 0;
+        this._openKey = '';
+        const items = this._items();
+        this._order = mailOrder(items);
+        this._page.show();
         this._host.bringToFront?.(this.entry);
         this._host.bringToFront?.(this.panel);
+        // 橫屏左右並排，一進來就把第一封打開；直屏先看列表
+        if (!this._page.size().portrait && this._order.length > 0) this._openMail(this._order[0]);
+        else this.refresh();
     }
 
     public close(): void {
         this._open = false;
-        this._lastAnswered = '';
-        this.panel.active = false;
+        this._page.hide();
         this.refresh();
     }
 
@@ -159,78 +139,76 @@ export class MindRequestPanel {
         if (this._open) this.close(); else this.open();
     }
 
-    /** 換季、讀檔、回應之後重畫：徽章數字、紅點與列表 */
     /** 入口文字（四語系 i18n，PROG-2-10092：信箱改名季報信箱） */
     private _entryLabel(): string {
         return digestText(this._host.lookup, SEASON_DIGEST_TEXTS.mailboxEntry);
     }
 
+    /** 換季、讀檔、回應之後重畫：徽章數字、紅點與信箱內容 */
     public refresh(): void {
-        const all = this._host.mailbox();
-        const requests = this._lastAnswered ? [...all.filter((r) => r.id === this._lastAnswered), ...all.filter((r) => r.id !== this._lastAnswered)] : all;
+        const requests = this._host.mailbox();
         const notes = this._host.digest?.() ?? [];
-        const pending = all.filter((r) => r.status === 'PENDING').length;
-        const unreadNotes = notes.filter((n) => !n.read).length;
-        this._badge.string = mindBadgeText(pending + unreadNotes, this._entryLabel());
-        this._dot.active = pending + unreadNotes > 0;
+        const waiting = requests.filter((r) => r.status === 'PENDING').length + notes.filter((n) => !n.read).length;
+        this._badge.string = mindBadgeText(waiting, this._entryLabel());
+        this._dot.active = waiting > 0;
         const show = requests.length > 0 || notes.length > 0;
         if (show && !this.entry.active) this._host.bringToFront?.(this.entry);
         this.entry.active = show;
-        if (!this._open) return;
-        // 待回應的請求優先；紀要最多佔 4 列（日報、季報、來信都可能收進來），剩下的列給請求
-        const noteRows = buildDigestRows(notes, this._host.lookup, this._host.encounterOpen).slice(0, Math.min(4, MAX_ROWS - 1));
-        const shownRequests = requests.slice(0, MAX_ROWS - noteRows.length);
-        for (const r of shownRequests) if (r.status === 'PENDING' && !r.read) this._host.markRead(r.id);
-        for (const row of noteRows) if (row.unread) this._host.markDigestRead?.(row.id);
-        const rows = buildMindRequestRows(shownRequests, this._host.nameOf);
-        this._list.removeAllChildren();
-        rows.forEach((row, i) => this._drawRow(row, i));
-        noteRows.forEach((row, i) => this._drawNoteRow(row, rows.length + i));
-        applyLayer(this._list, this._layer);
-        // 剛標已讀：紅點與徽章對齊
-        const left = (this._host.digest?.() ?? []).filter((n) => !n.read).length;
-        this._badge.string = mindBadgeText(pending + left, this._entryLabel());
-        this._dot.active = pending + left > 0;
+        if (this._open) this._page.render();
     }
 
-    /** 紀要列：左側文字、右側「去看看」「知道了」直排（版面用相對列高，不寫死像素位置） */
-    private _drawNoteRow(row: SeasonDigestRowView, index: number): void {
-        const y = (ROW_H * MAX_ROWS) / 2 - ROW_H * (index + 0.5);
-        const node = new Node(`DigestRow-${index}`);
-        this._list.addChild(node);
-        node.setPosition(0, y, 0);
-        node.addComponent(UITransform).setContentSize(PANEL_W - 40, ROW_H - 10);
-        fillRect(node, PANEL_W - 40, ROW_H - 10, new Color(44, 58, 70, 255));
-        const rowW = PANEL_W - 40;
-        const bodyW = rowW - 200;
-        makeLabel(node, 'Head', `${row.kindLabel}${row.unread ? '　●' : ''}`, 24, new Color(150, 210, 240, 255), 400, 30, -rowW / 2 + 220, ROW_H / 2 - 22);
-        makeLabel(node, 'Body', row.text, 22, new Color(245, 240, 230, 255), bodyW, 96, -rowW / 2 + 20 + bodyW / 2, -8);
-        const btnX = rowW / 2 - 85;
-        let btnY = row.canOpen ? 24 : 0;
-        if (row.canOpen) {
-            makeButton(node, `BtnDigestOpen-${index}`, row.openLabel, 140, 44, btnX, btnY, new Color(60, 120, 70, 255), () => { this._host.openDigest?.(row.id); });
-            btnY = -30;
+    private _items(): MailItem[] {
+        const notes = this._host.digest?.() ?? [];
+        const byId = new Map(notes.map((n) => [n.id, n]));
+        return [
+            ...this._host.mailbox().map((r) => letterItem(r, this._host.nameOf, this._t)),
+            ...buildDigestRows(notes, this._host.lookup, this._host.encounterOpen).map((row) => noteItem(byId.get(row.id)!, row, this._t)),
+        ];
+    }
+
+    private _draw({ width, height, insets }: UxPageSize): { frame: UxFrame; items: UxItem[] } {
+        const items = keepMailOrder(this._items(), this._order);
+        return mailboxScreen(width, height, { items, openKey: this._openKey, page: this._listPage, answered: this._answered }, this._t, insets);
+    }
+
+    /** 打開一封才算看過；列表翻到那一封所在的頁 */
+    private _openMail(key: string): void {
+        this._openKey = key;
+        const items = keepMailOrder(this._items(), this._order);
+        const item = items.find((m) => m.key === key);
+        if (item?.unread) {
+            if (item.type === 'letter') this._host.markRead(item.id);
+            else this._host.markDigestRead?.(item.id);
         }
-        makeButton(node, `BtnDigestAck-${index}`, row.ackLabel, 140, 44, btnX, btnY, new Color(90, 80, 70, 255), () => { this._host.dismissDigest?.(row.id); this.refresh(); });
+        const { width, height, insets } = this._page.size();
+        this._listPage = mailPageOf(width, height, insets, items, key);
+        this.refresh();
     }
 
-    private _drawRow(row: MindRequestRowView, index: number): void {
-        const y = (ROW_H * MAX_ROWS) / 2 - ROW_H * (index + 0.5);
-        const node = new Node(`MindRow-${index}`);
-        this._list.addChild(node);
-        node.setPosition(0, y, 0);
-        node.addComponent(UITransform).setContentSize(PANEL_W - 40, ROW_H - 10);
-        fillRect(node, PANEL_W - 40, ROW_H - 10, row.pending ? new Color(86, 62, 40, 255) : new Color(62, 50, 40, 255));
-        const head = row.major ? `${row.kindLabel}（重大）` : row.kindLabel;
-        makeLabel(node, 'Head', `${head}　${row.statusLabel}`, 26, row.major ? new Color(255, 200, 90, 255) : new Color(230, 210, 170, 255), 700, 34, -60, ROW_H / 2 - 22);
-        makeLabel(node, 'Body', row.text, 24, new Color(245, 240, 230, 255), PANEL_W - 80, 56, 0, 6);
-        if (row.pending) {
-            row.buttons.forEach((b, bi) => {
-                makeButton(node, `BtnMindReply-${index}-${b.accept ? 'yes' : 'no'}`, b.label, 120, 44, (PANEL_W - 40) / 2 - 80 - bi * 140, -ROW_H / 2 + 28,
-                    b.accept ? new Color(60, 120, 70, 255) : new Color(130, 60, 50, 255), () => { void this._answer(row.id, b.accept); });
-            });
-        } else if (row.reply) {
-            makeLabel(node, 'Reply', `「${row.reply}」`, 24, new Color(180, 230, 190, 255), PANEL_W - 80, 40, 0, -ROW_H / 2 + 26);
+    private _act(action: string): void {
+        if (this._busy) return;
+        const at = action.indexOf(':');
+        const verb = at < 0 ? action : action.slice(0, at);
+        const arg = at < 0 ? '' : action.slice(at + 1);
+        const items = keepMailOrder(this._items(), this._order);
+        const item = items.find((m) => m.key === this._openKey);
+        switch (verb) {
+            case 'back':
+                if (this._page.size().portrait && item) { this._openKey = ''; this.refresh(); } else this.close();
+                return;
+            case 'page': this._listPage = Math.max(0, this._listPage + Number(arg)); this.refresh(); return;
+            case 'open': this._openMail(arg); return;
+            case 'reply': if (item) void this._answer(item.id, arg === '1'); return;
+            case 'go': if (item) this._host.openDigest?.(item.id); return;
+            case 'ack': {
+                if (!item) return;
+                // 橫屏接著看下一封；直屏回列表
+                const next = this._page.size().portrait ? null : nextMail(items, item.key);
+                this._host.dismissDigest?.(item.id);
+                if (next) this._openMail(next.key);
+                else { this._openKey = ''; this.refresh(); }
+                return;
+            }
         }
     }
 
@@ -239,7 +217,7 @@ export class MindRequestPanel {
         this._busy = true;
         try {
             const result = await this._host.resolve(id, accept);
-            if (result.ok) this._lastAnswered = id;
+            if (result.ok) this._answered = true;
         } finally {
             this._busy = false;
             this.refresh();
