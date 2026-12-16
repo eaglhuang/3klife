@@ -10,7 +10,7 @@ import type { Node } from 'cc';
 import type { PartTint, VectorShapeId } from '../../../core/life/skillplay/SkillPlayTypes';
 import type { ShapeStyle } from './SkillPlayShapes';
 
-const P = 'life/skill-art/parts/part_';
+const P = 'life/skill-art/play/';
 
 export interface PartArtSpec {
     readonly path: (s: ShapeStyle) => string;
