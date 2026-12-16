@@ -797,12 +797,24 @@ export class LifeProtoScene extends Component {
         this.btnBackLabel = label;
     }
 
+    private openWorks(): void {
+        if (this.node.getChildByName('LifeWorksPanel')) return;
+        LifeWorksPanel.open(this.node, this.w, this.h, {
+            t: this.t,
+            nameOf: (id) => services().session.roster.find((g) => g.id === id)?.name ?? this.nameOf(id),
+            people: () => this.actors.map((a) => ({ id: this.realIdOfActor(a.id), name: this.nameOf(a.id) })),
+            gift: (id, uid) => services().session.giftLifeWork(id, uid),
+            onSell: () => this.openMarketSell(),
+            onClose: () => undefined,
+        });
+    }
+
     /** 「我的作品」入口：開作品清單與同步按鈕（LifeWorksPanel） */
     private buildWorksButton(): void {
         const btn = makeBox(this.node, 'LifeWorksEntry', new Color(78, 54, 38, 245));
         const label = makeLabel(btn, 'Text', 26, new Color(255, 255, 255, 255));
         label.string = this.t('life.works.entry');
-        btn.on(Node.EventType.TOUCH_END, () => { LifeWorksPanel.open(this.node, this.t, () => undefined); });
+        btn.on(Node.EventType.TOUCH_END, () => this.openWorks());
         this.btnWorks = btn;
         this.btnWorksLabel = label;
         this.relayout();
