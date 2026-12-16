@@ -76,7 +76,8 @@ temp_doc_id_changed.txt
 #//////////////////////////
 # Design System archives & extra copies
 #//////////////////////////
-Design System*/
+Design System*/*
+!Design System*/design_handoff/
 Design System*.zip
 
 #//////////////////////////

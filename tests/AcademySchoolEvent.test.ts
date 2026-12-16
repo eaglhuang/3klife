@@ -87,9 +87,9 @@ function zhTwOf(map: Readonly<Record<string, string>>): string {
 export function createAcademySchoolEventSuite(): TestSuite {
     const suite = new TestSuite('AcademySchoolEvent (學府校內隨機事件接線 PROG-2-11179)');
 
-    suite.test('事件表 12 件、解析無錯，屬性 key 已對應學府五維', () => {
+    suite.test('事件表 32 件、解析無錯，屬性 key 已對應學府五維', () => {
         assert.equals(0, ACADEMY_SCHOOL_EVENT_ERRORS.length, ACADEMY_SCHOOL_EVENT_ERRORS.join('；'));
-        assert.equals(12, ACADEMY_SCHOOL_EVENTS.length);
+        assert.equals(32, ACADEMY_SCHOOL_EVENTS.length);
         for (const e of ACADEMY_SCHOOL_EVENTS) {
             for (const o of e.options) {
                 for (const k of Object.keys(o.statDelta)) {

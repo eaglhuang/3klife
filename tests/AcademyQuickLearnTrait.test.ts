@@ -5,6 +5,7 @@
 import { assert, TestSuite } from './TestRunner';
 import {
     ACADEMY_QUICKLEARN_RULES,
+    quickLearnDiscountPct,
     createQuickLearnTrait,
     quickLearnTier,
     readQuickLearnTrait,
@@ -123,6 +124,14 @@ export function createAcademyQuickLearnTraitSuite(): TestSuite {
 
         const inconsistent = readQuickLearnTrait({ points: sharpThreshold, tier: 'NONE' });
         assert.equals('SHARP', quickLearnTier(inconsistent), '點數已達敏學門檻時等級補正為 SHARP');
+    });
+
+    suite.test('敏學學費折扣：NONE 0、QUICK 低於 SHARP，壞值回 0', () => {
+        assert.equals(0, quickLearnDiscountPct('NONE'), 'NONE 不打折');
+        assert.equals(0, quickLearnDiscountPct(undefined), '缺值不打折');
+        assert.isTrue(quickLearnDiscountPct('QUICK') > 0, '速學有折扣');
+        assert.isTrue(quickLearnDiscountPct('SHARP') > quickLearnDiscountPct('QUICK'), '敏學折扣更高');
+        assert.isTrue(quickLearnDiscountPct('SHARP') <= 100, '折扣不超過 100');
     });
 
     return suite;

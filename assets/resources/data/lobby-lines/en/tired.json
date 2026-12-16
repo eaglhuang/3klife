@@ -2,187 +2,446 @@
   "da-qiao": [
     "Ugh, a whole day of work, my back's about to snap. Let me lean.",
     "So tired. Tomorrow's problems can wait until tomorrow.",
-    "I really can't keep going today. Let me zone out a bit, okay?"
+    "I really can't keep going today. Let me zone out a bit, okay?",
+    "I've been running back and forth all day, and my legs are starting to feel wobbly.",
+    "Let me sit down for a bit and have some hot tea. I'll catch my breath, then we'll see.",
+    "Ugh, my eyes are sore. I must've been staring at the account books too long.",
+    "My shoulders are so stiff. I wish someone would give them a little rub.",
+    "I want to slack off too, you know. Can I turn in early today? Pretty please?",
+    "I've been so busy all day I haven't even had time to dust off my hem.",
+    "Haaah... I really want a nap. I could sleep right through to sunset."
   ],
   "diao-chan": [
     "Ugh, all day making small talk. My face hurts from smiling.",
     "I'm a little worn out. Let me lean here for a moment.",
-    "I talked too much today, my voice is kind of hoarse."
+    "I talked too much today, my voice is kind of hoarse.",
+    "I've been on my feet all day and they're going numb. I'd love to sit for a bit.",
+    "Let me rest for a moment. Just a little one, I promise.",
+    "My eyelids are getting heavy. I'll probably sleep like a log tonight.",
+    "My lord, can I borrow your shoulder? Just for a moment.",
+    "This outfit's a bit heavy. I want to change out of it soon.",
+    "I've been smiling all day, my cheeks are about to cramp up.",
+    "Mm, I need a cup of hot tea. And a little rest with my eyes closed."
   ],
   "zhang-fei": [
     "Ugh, been fighting all day. My legs are jelly.",
     "Voice is gone from all the shouting. Give me a break.",
-    "Not in the mood to talk. Let me nap a bit."
+    "Not in the mood to talk. Let me nap a bit.",
+    "Ow, my back aches worse than if I'd hauled three oxen.",
+    "Let me sit a bit, and then I'll holler with you to my heart's content!",
+    "I shouted too much today. My throat's as dry as a cake left out for three days.",
+    "Any more training and I'll fall apart. Water first, then we'll talk.",
+    "My eyelids keep drooping. Just a quick blink, I'll wake right up!",
+    "My legs are on strike today. Who's going to pound them for me?",
+    "Ugh, full belly and I just wanna sleep. This habit's impossible to break."
   ],
   "zhao-yun": [
     "Ugh, just got back from the front. Legs are jelly.",
     "Trained too hard today. Mind if I sit a bit?",
-    "Phew, I'm beat. Let's talk later, okay?"
+    "Phew, I'm beat. Let's talk later, okay?",
+    "Been on my feet all day and my legs are sore. Let me lean on the wall a moment.",
+    "My lord, just let me sit for a bit and I'll be right back on my feet.",
+    "I ran around too much today. My shoulders can barely lift anymore.",
+    "Ah, my eyelids are getting heavy. Let me rest my eyes for a moment.",
+    "The spear feels extra heavy today. I guess I'm just worn out.",
+    "Haven't slept properly lately. One of these days I'm sleeping in for sure.",
+    "Just need to catch my breath. Once I've rested, I'll get back to work for you, my lord."
   ],
   "zhuge-liang": [
     "Ugh, my head's spinning. I need a break.",
     "So much to do today, even my fan feels heavy.",
-    "Don't bother me now, I'm taking a little nap."
+    "Don't bother me now, I'm taking a little nap.",
+    "I've been thinking too much these past few days. My eyelids are getting heavy.",
+    "Let me lean on you for a moment — just a little while.",
+    "Can't even wave the fan anymore. I'll rest it on my knee for now.",
+    "My head's buzzing. Probably stuffed it with too many ideas.",
+    "Gotta turn in early tonight, or I won't have the strength to make my moves tomorrow.",
+    "My back's a bit sore. Sitting this long really isn't good for you.",
+    "Please don't throw any hard problems at me right now. I just want to zone out for a bit."
   ],
   "ahui-nan": [
     "Ugh, standing too long made my legs sore.",
     "Training was brutal. I'm lying down for a bit.",
-    "Don't talk to me yet, let me catch my breath."
+    "Don't talk to me yet, let me catch my breath.",
+    "Ugh, my back aches like I've been hauling rice sacks for three days straight.",
+    "Let me lean on this pillar and catch my breath for a sec. I'll be fine.",
+    "Walked way too much today. The soles of my feet are about to catch fire.",
+    "My lord, let me sit for just a moment — I really can't stand any longer.",
+    "My eyelids are so heavy. Feels heavier than a suit of armor.",
+    "Just ate, and now I've gone completely limp.",
+    "Give me a little more time to zone out, and then I'll get back to work properly, I swear."
   ],
   "bao-san-niang": [
     "Ugh, trained all day, my arms are dead...",
     "So tired. Let me sit and catch my breath.",
-    "My spear feels heavy today. Break first."
+    "My spear feels heavy today. Break first.",
+    "Ugh, my legs are sore. Let me lean on this pillar and rest a bit.",
+    "I've been fighting all day. I'm made of flesh and blood too, you know!",
+    "Don't stare at me, my lord. I'm just closing my eyes to rest, that's all.",
+    "My stomach's growling so loud. How am I supposed to swing a blade like this?",
+    "Okay, I really can't go on. Let's spar another day.",
+    "My eyelids are so heavy. I'll just sit down for a moment, just a tiny moment.",
+    "I'd like a cup of hot tea first, so I can catch my breath."
   ],
   "bian-fu-ren": [
     "Ugh, I've been on my feet all day. Let me lean here a bit.",
     "Too many worries today. I'll rest first, we'll talk later.",
-    "Getting old, all this walking is wearing me out."
+    "Getting old, all this walking is wearing me out.",
+    "I walked so much today. Let me sit down and catch my breath first.",
+    "My eyes are going blurry — staring at ledgers this long really wears you out.",
+    "My shoulders are so sore. Won't somebody give them a couple of thumps for me?",
+    "I've been at it so long I haven't even had a sip of water. Give me a moment to recover.",
+    "Time waits for no one — I'll need to lean back and rest a bit.",
+    "There's a mountain of work lined up, but let me close my eyes and recharge first.",
+    "My feet are about to blister. What an exhausting day!"
   ],
   "bu-lian-shi": [
     "Ugh, ran around all day. My legs are sore.",
     "So tired. Let me lean here a bit, catch my breath.",
-    "All these favors and social games wear me out."
+    "All these favors and social games wear me out.",
+    "I've been running back and forth all day. My legs are about to give out on me.",
+    "I just want to sit for a bit. Just a little bit, I promise.",
+    "Mm... my eyelids are getting heavy. Let me close my eyes for a moment.",
+    "One thing after another, and I really need to catch my breath.",
+    "Ah, my shoulders are a little sore. I'll ask someone to rub them later.",
+    "I've been talking all day long, and my throat's gone a bit dry.",
+    "My lord, let me rest for a moment. I'll keep you company in a little while."
   ],
   "bu-zhi": [
     "Phew, a full day of work. My back is about to break.",
     "These papers have blurred my eyes. I need a rest.",
-    "My legs ache. Let me sit and catch my breath."
+    "My legs ache. Let me sit and catch my breath.",
+    "Ugh, after sitting all day my shoulders are stiff as stone.",
+    "Let me lean on the wall for a bit. Just a little bit, I promise.",
+    "The paperwork is stacked higher than the melon patch. It's making my head spin.",
+    "Sigh, I walked way too much today. My feet are staging a protest.",
+    "I need to go brew some hot tea, or my eyelids are going to close all on their own.",
+    "I've been so busy I haven't had a sip of water. My throat's bone dry.",
+    "Just let me close my eyes for three breaths, then I'll get back to work."
   ],
   "cai-shi": [
     "Ugh, my mind's been running too hard.",
     "Let me rest. These papers can wait till tomorrow.",
-    "Too much number-crunching. My shoulders are stiff."
+    "Too much number-crunching. My shoulders are stiff.",
+    "I've been on my feet since morning, and my legs are starting to give out.",
+    "My eyes are so sore. Let me close them for a moment before we go on.",
+    "There's been so much to worry about lately. I'd love to just sleep for a good long while.",
+    "My back aches from standing so long. Let me sit down and lean back for a bit.",
+    "My head's buzzing. Whatever it is, bring it up after I've caught my breath.",
+    "Ugh, time waits for no one. One late night and I need two days to recover.",
+    "Pour me a cup of hot tea, would you? I'll need it to keep going."
   ],
   "cai-yan": [
     "Writing all day has worn out my hands. Let me rest.",
     "Ugh, my head's empty. Let's call it a day.",
-    "My eyelids are so heavy. I think I'll nap."
+    "My eyelids are so heavy. I think I'll nap.",
+    "I've been sitting too long. My back aches like a string pulled taut.",
+    "I wrote far too much today, and my eyes are starting to blur.",
+    "Let me lean on you for a moment, my lord. Just a little while, that's all.",
+    "My mind's been spinning all day. All I want now is a bowl of hot soup.",
+    "Ah, I don't even have the strength to turn pages. I'll leave it for now.",
+    "I can't stop yawning. It looks like I'll need to turn in early tonight.",
+    "My wrist is too sore to lift. The brush can lie there a while longer."
   ],
   "cao-ang": [
     "Phew... I'm a bit worn out. Let me lean here.",
     "I ran around so much today, my legs are done.",
-    "My eyelids are heavy. Just a quick rest, please."
+    "My eyelids are heavy. Just a quick rest, please.",
+    "I walked so much today. I think I need to sit down and catch my breath.",
+    "My shoulders are a bit sore. Let me stretch out for a moment.",
+    "After a whole day of work, all I want is to quietly sip a cup of hot tea.",
+    "I'm getting sleepy. I'll just lean against this pillar and doze for a bit.",
+    "My head's all foggy. I can barely even read the characters anymore.",
+    "Don't worry, my lord. I just want to take a breather, that's all.",
+    "I'm definitely going to bed early tonight, or I'll never be able to get up tomorrow."
   ],
   "cao-cao": [
     "Day after day of work, my back is about to give out.",
     "My eyelids are heavy. Let me rest my eyes a bit.",
-    "I've been counting accounts all day, my head's spinning."
+    "I've been counting accounts all day, my head's spinning.",
+    "Ugh, my shoulders are stiff as a rock. Time to stretch a bit.",
+    "I've been signing documents all day and my hand's sore. I can barely hold the brush steady.",
+    "Let me catch my breath first. I can always swap in a fresh cup once the tea goes cold.",
+    "Sitting still all day, and now my old back's making me pay for it.",
+    "My eyes are so sore. Let me look off into the distance for a while.",
+    "Haah, when there's too much to do, it feels like all my strength just drains away.",
+    "I'm going to lean back and close my eyes for a bit. Don't wake me."
   ],
   "cao-hong": [
     "Ugh, a whole day in the saddle. My back's killing me.",
     "My eyelids are so heavy. Just let me rest a bit.",
-    "That's it for today. I'm going home to flop down."
+    "That's it for today. I'm going home to flop down.",
+    "Ugh, I've been on my feet half the day. My legs don't feel like mine anymore.",
+    "Let me catch my breath. A bowl of water and I'll be a hero again.",
+    "My shoulders are killing me. I'll have to get someone to knead them one of these days.",
+    "I've run so much today I can't even be bothered to talk.",
+    "My eyes are about to close. Mind if I take a little nap?",
+    "My stomach's empty and I've got no strength. I need to eat something first.",
+    "I just need to sit for a bit. Just a little bit, I promise."
   ],
   "cao-hua": [
     "I was busy all day. My back is a little sore.",
     "I'm worn out. Let me rest here for a moment.",
-    "My eyes are tired, so I'll take it easy today."
+    "My eyes are tired, so I'll take it easy today.",
+    "I've been on my feet all afternoon, and my legs are going a bit numb.",
+    "My shoulders are so sore. I think I'll sit down and catch my breath.",
+    "Haa, there was a lot to do today, and my eyelids are getting heavy.",
+    "I can't even hold my needle steady anymore. Let me close my eyes for a moment.",
+    "It's getting dark, and I'm feeling lazy too. I'd like to rest early.",
+    "After walking back and forth along the corridor so many times, I really need to catch my breath.",
+    "My head's a little fuzzy. Let me have a cup of hot tea first."
   ],
   "cao-jie": [
     "Ugh, standing too long makes my back ache. I need a cushion.",
     "I talked too much today, and my voice is going hoarse.",
-    "I want to slack off a bit. Don't tell anyone you saw me daydreaming."
+    "I want to slack off a bit. Don't tell anyone you saw me daydreaming.",
+    "All this running around today, my legs hardly feel like mine anymore.",
+    "My eyelids are so heavy. I need to find somewhere to doze off for a bit.",
+    "I haven't stopped all day. I just want to sit quietly for a while.",
+    "Don't bother me. Let me catch my breath first.",
+    "My shoulders are so sore. Someone come rub them for me, and there'll be a reward.",
+    "Tsk, today has twice as much going on as yesterday. I really want to hide away.",
+    "I'm not being delicate, I'm genuinely tired. Just let me rest a little."
   ],
   "cao-pi": [
     "Ugh, I've been signing documents all day. My hands can barely move.",
     "I'm worn out today. Let me rest a bit, don't bother me.",
-    "My head's foggy, I can't even write a poem. Let me nap for a moment."
+    "My head's foggy, I can't even write a poem. Let me nap for a moment.",
+    "I wrote way too much today. My wrist aches so much I don't even want to lift a cup.",
+    "Let me lean back for a moment. Just about the time it takes to drink a cup of tea.",
+    "My eyelids feel like they've got stones hanging on them. I'll rest a bit first.",
+    "This chair is extra comfy today. I'm afraid I'm going to doze off.",
+    "I've been signing documents until my eyes blurred. The characters are starting to dance on the paper.",
+    "Don't talk. Just let me zone out in peace for a while.",
+    "I've been on my feet the whole morning. My legs don't feel like mine anymore."
   ],
   "cao-ren": [
     "All day running along the wall. My legs are done, let me sit.",
     "I'm wiped out from guarding. Sleep first, we talk tomorrow.",
-    "My eyelids are heavy. I'll need more tea to stay awake."
+    "My eyelids are heavy. I'll need more tea to stay awake.",
+    "My legs are getting sore. Let me lean against the wall and rest for a bit.",
+    "Ran back and forth so many times today, my shoulders are stiff as stone.",
+    "Mm... my eyelids are getting heavy. Let me sit down and have some hot tea to perk up.",
+    "Guarded all day long, and now I just want to lie flat and not deal with anything.",
+    "I've been patrolling way too often lately. Gotta sneak in a little slacking off.",
+    "My back's gone stiff. Wish I had a soft couch right about now.",
+    "Phew, let me catch my breath. I'll get back to guarding once I've got my strength back."
   ],
   "cao-xian": [
     "Ugh, mediating all day has worn my voice out. Let me sit.",
     "Too much today. Can we talk another time, maybe?",
-    "My mind's a bit slow now. Some warm tea would be wonderful."
+    "My mind's a bit slow now. Some warm tea would be wonderful.",
+    "I walked so much today my feet are aching. Let me lean here for a moment.",
+    "I've talked all day long and my throat's a little dry. I just want some quiet time.",
+    "My eyelids are so heavy. If I don't rest soon, I'll fall asleep standing up.",
+    "I'm feeling a bit dizzy. Let me catch my breath before I carry on.",
+    "My shoulders are so sore. Could I sit down and rest for a bit first?",
+    "One thing after another! I'll have to sneak off to a corner and slack off for a while.",
+    "I'm turning in early tonight, so I'll have the energy to sort out the sisters' squabbles tomorrow."
   ],
   "cao-xiu": [
     "Ugh, I've charged through so many fights, my legs are dead.",
     "Let me sit a minute and catch my breath.",
-    "I'm really worn out today. Let's talk tomorrow."
+    "I'm really worn out today. Let's talk tomorrow.",
+    "Ugh, I've been running around too much these past few days. My back aches and my legs are jelly.",
+    "Let me lean against the corridor for a bit. I'll get back to work once I catch my breath.",
+    "Tonight I'm definitely going to bed early. My eyelids are barely holding on.",
+    "My shoulders are killing me. One of these days I need someone to give them a good rub.",
+    "After days of patrolling the camp nonstop, all I want is to lie flat.",
+    "My lord, let me rest for a moment. I'll walk with you in a little while.",
+    "Even the horse has more energy than I do. I really should learn how to rest from it."
   ],
   "cao-zhang": [
     "Wrestled a bear all day. My bones are falling apart.",
     "Ugh, my arms are too sore to lift. Gonna lie down.",
-    "My legs feel like cooked noodles. Anyone got water?"
+    "My legs feel like cooked noodles. Anyone got water?",
+    "Ugh, I trained way too hard today. My shoulders ache like I've been hauling an ox.",
+    "Let me lean on this pillar and sit a while. My eyelids are about to give out.",
+    "Been on my feet most of the day, soles are burning. Gotta find somewhere to lie flat.",
+    "Phew, let me catch my breath. I've barely got the strength to hold a bowl right now.",
+    "Didn't sleep well last night, and my head's all foggy as I walk around today.",
+    "My back's stiff as a wooden board. Somebody pound on it for me?",
+    "This sun's making me lazy. I'm gonna shut my eyes for a bit, so don't bother me."
   ],
   "cao-zhi": [
     "Wrote too much, my hand's sore. Let me lie down.",
     "My brain's fried. Let's stop here, we'll talk tomorrow.",
-    "Ugh, I nearly fell asleep writing. Time for a break."
+    "Ugh, I nearly fell asleep writing. Time for a break.",
+    "I've written more characters today than I've eaten meals. My eyes are barely staying open.",
+    "Just let me flop down for a bit. I'll go back to being brilliant once I wake up.",
+    "Inspiration seems to have gone on a long trip today, so I might as well zone out too.",
+    "My shoulders are stiff as stone. My lord, maybe find someone to knead them for me sometime?",
+    "The ink's all ground dry, and my energy's pretty much scraped bottom too.",
+    "That yawn made me forget my rhyme entirely. Let's pick this up later.",
+    "Keep writing and I'll probably misspell my own name."
   ],
   "chen-dao": [
     "Patrolling all week has wrecked my back. Let me rest.",
     "Trained too hard today, my arms won't lift anymore.",
-    "Ugh, even guards need a break. Don't keep dragging me around."
+    "Ugh, even guards need a break. Don't keep dragging me around.",
+    "I've been on my feet all day, and my legs are going numb.",
+    "Let me lean against the wall and catch my breath. Just for a moment.",
+    "So many errands today. I can barely keep my eyes open.",
+    "I just sat down and I'm already nodding off. This chair is way too comfy.",
+    "My shoulders are killing me. I need to get someone to give me a massage one of these days.",
+    "I need a cup of hot tea to recover before I can keep going.",
+    "After that round of training, I swear my bones are filing a complaint."
   ],
   "chen-qun": [
     "All day flipping through records. My eyes are blurring.",
     "Too many documents today. My back's about to give out.",
-    "My head's fried. Give me a sip of tea first."
+    "My head's fried. Give me a sip of tea first.",
+    "I've been staring at bamboo slips for hours. My shoulders are stiff as boards.",
+    "Let me lean on you for a sec, my eyelids are getting heavy.",
+    "My head's stuffed with so many official titles today, there's no room for any more.",
+    "I've been standing too long and my legs are sore. Let me sit for a bit first.",
+    "After smelling this ink so long, it just makes me want to nod off.",
+    "If I keep going, the characters are going to start overlapping. Let me catch my breath.",
+    "Ugh, why does this roster get thicker the more I flip through it? I need a quiet moment."
   ],
   "chen-wu": [
     "Fought all day, my legs can barely walk anymore.",
     "Let me sit a bit, my spear can rest against the wall.",
-    "Ugh, trained too hard today, my shoulders ache."
+    "Ugh, trained too hard today, my shoulders ache.",
+    "Whew, what a long day. Let me squat down and catch my breath.",
+    "My back's a little sore. Let me lean on this pillar and rest a bit.",
+    "Walked a full lap and my water flask's bone dry. I'm parched.",
+    "My eyelids are getting heavier and heavier. I'll just close my eyes for a moment.",
+    "Getting old, getting old... and I'm only thirty! Why am I yawning so much?",
+    "Hauled this spear around all day, and my shoulders are about to surrender.",
+    "Give me half a cup of tea's worth of time, and I'll be a hero again once I've rested up."
   ],
   "chen-zhi": [
     "Ugh, all-day socializing. My legs are done.",
     "Stop calling me, let me lie down a moment...",
-    "Too much thinking. All I want is a good sleep."
+    "Too much thinking. All I want is a good sleep.",
+    "I've smiled so much today my face has gone stiff. Let me rub my cheeks.",
+    "After walking all day, my feet just won't cooperate anymore.",
+    "My lord, let me sit down for a bit. Just a short rest, I promise.",
+    "I've talked all day and my throat feels like it's on fire.",
+    "Leave that tea there for now. I just want to close my eyes and lie down.",
+    "Sigh... Social niceties are hard labor too. I'm exhausted.",
+    "My head's a bit foggy. I need to find a quiet spot to lean against something."
   ],
   "cheng-bing": [
     "Read too long, my eyes sting. Just let me close them a moment.",
     "My head's stuffed like a bamboo scroll. No more numbers today.",
-    "Sat too long, my back's stiff. Give me a minute."
+    "Sat too long, my back's stiff. Give me a minute.",
+    "My eyes are going blurry. Why did this one line suddenly turn into two?",
+    "I want to rest for a bit. Just a little bit, really.",
+    "I flipped through too many books today, my fingers barely recognize paper anymore.",
+    "My neck is killing me. Let me lean against the wall and catch my breath.",
+    "My head's buzzing. If you asked me to recite something now, I could probably only manage my own name.",
+    "The lamp oil's almost gone, and so am I. Let's call it a rest.",
+    "I've been reading for hours straight. Right now all I want is to zone out and stare at the rafters."
   ],
   "cheng-pu": [
     "Ugh, a full day's work and my old bones are done.",
     "That's enough for today. I should go lie down.",
-    "Oof, my back is complaining again."
+    "Oof, my back is complaining again.",
+    "Ahh, let's sit down a while. These old legs aren't listening to me anymore.",
+    "Been busy half the day. I need somewhere to rest my eyes for a bit.",
+    "Age is age — can't deny it. Honestly, it wears a man out.",
+    "Sigh, I've walked too much today. My soles are about to blister.",
+    "Let this old man catch his breath, then we'll have a good long chat.",
+    "My shoulders are terribly sore. Someone'll have to give them a rub one of these days.",
+    "Stood around so long my eyelids are about to close all by themselves."
   ],
   "cheng-yu": [
     "Ugh, too much scheming today. My head's spinning a bit.",
     "I'm wiped out. Let me lean on this pillar and rest.",
-    "Thinking too fast wears you out. Give me a minute."
+    "Thinking too fast wears you out. Give me a minute.",
+    "I've run back and forth too many times today. My legs are about to give out on me.",
+    "Let me sit down for a bit. My eyes are sore from staring at documents all day.",
+    "If I keep pushing, I won't be able to open my eyes tomorrow. Better call it a night early.",
+    "My shoulders are stiff as a rock. I need to find somewhere to loosen up properly.",
+    "I've talked so much my throat's dry. Let me have some tea first, and the rest can wait.",
+    "I've been doing accounts all day and my head's buzzing. I just want some quiet.",
+    "My eyelids keep drooping. What I need most right now is a good night's sleep."
   ],
   "deng-ai": [
     "Ugh, a full day on the road, my legs are done. Break time.",
     "Did too much math, my head's spinning. Let me sit.",
-    "Talked too much today, my jaw's sore. Resting for a bit."
+    "Talked too much today, my jaw's sore. Resting for a bit.",
+    "I've been staring at maps for days and my eyes are sore. Let me rest for a bit.",
+    "My shoulders are stiff as stone. I need to lean on a pillar and stretch.",
+    "I've walked such a long way. All I want now is a chair to sit in until dark.",
+    "My brain's been spinning too fast and now it's stalling. Let me just zone out for a moment.",
+    "I probably walked twice as much as usual today. The soles of my feet are protesting.",
+    "I'll shut my eyes for a quick nap, then pick the calculations back up once I'm fresh.",
+    "After being busy for days straight, all I want is a hot cup of tea to slowly recover."
   ],
   "deng-zhi": [
     "Ugh, ran back and forth so much, my legs are done.",
     "Talked all day, my voice is almost gone.",
-    "Let me catch my breath first. I'll get back to it later."
+    "Let me catch my breath first. I'll get back to it later.",
+    "After so many rounds of talking, my mouth barely feels like mine anymore.",
+    "Let me rest a bit, my lord. I promise I'll be full of energy afterward.",
+    "My back's a little sore. Guess it's time for a proper lie-down.",
+    "I've talked so much my throat's dry. Hot tea first, everything else after.",
+    "After all this running around, I'm even rehearsing speeches in my dreams.",
+    "Let's not chat much today. I just want to find somewhere to sit.",
+    "My eyelids are getting heavy. Push on any longer and I'll probably say something wrong."
   ],
   "dian-wei": [
     "Ugh, just finished drills. Everything aches.",
     "Trained too hard today, now I just want to lie down.",
-    "Phew... give me a moment to catch my breath."
+    "Phew... give me a moment to catch my breath.",
+    "Swung my halberds too much today, my arms are going numb. Gotta sit for a bit.",
+    "My back's killing me. Let me lean against the wall and rest my feet.",
+    "My stomach's growling so loud. All I want right now is a bowl of hot soup.",
+    "My eyelids are getting heavy. I'll just close my eyes for a moment, just a moment.",
+    "Stood guard all day long, feels like the soles of my feet are worn flat.",
+    "Ugh, I sweated enough today to fill a whole vat.",
+    "Let me sit and catch my breath. I'll get back to training once I've got some strength back."
   ],
   "ding-feng": [
     "Ugh, came back from the snow with frozen legs. Need a rest.",
     "Getting old, my back aches after all those fights.",
-    "That's it for today. I'm off to bed, see you tomorrow."
+    "That's it for today. I'm off to bed, see you tomorrow.",
+    "Phew, I trained a bit too long today. Let me sit down and catch my breath.",
+    "My back aches the moment I bend over. Time waits for no one, huh.",
+    "Let me rest a spell, and once I get my wind back I'll get back to work.",
+    "Eyelids are getting heavy. I'm gonna lean on the wall and doze a bit, so don't wake me.",
+    "Been on my feet all day, the soles of my feet are filing complaints.",
+    "At my age, I need to lie down a good while after a scrap.",
+    "I'll go pour some hot water to ease up, and chat with you in a bit."
   ],
   "dong-bai": [
     "My brain's about to melt. Let me rest here a moment.",
     "No time even for a sip of tea. I'm so tired.",
-    "So much to do today, my eyelids keep drooping."
+    "So much to do today, my eyelids keep drooping.",
+    "My bones are about to fall apart. Let me lean on this pillar and rest a bit.",
+    "I had way too many people to deal with today. My mouth is dry from talking.",
+    "My shoulders are so sore. Won't somebody give them a rub?",
+    "My eyelids feel like they've got two rocks hanging off them. I'll close my eyes for a moment.",
+    "Even lifting a hand to pour tea feels like too much. I just want to dive into my bedding.",
+    "After a whole day of being busy, all I want is to lie down and forget everything.",
+    "I'm nearly falling asleep standing up. Don't you dare laugh at me."
   ],
   "dong-tu-na": [
     "Ran all day, my legs are jelly. Need a seat.",
     "Ugh, backup work is exhausting. So tired.",
-    "Let me rest a bit and catch my breath."
+    "Let me rest a bit and catch my breath.",
+    "My legs feel like they're filled with lead. I can't even lift them.",
+    "My lord, let me squat down for a moment, I'll be fine in a sec, really.",
+    "After following you all day, my back's about to fold in half.",
+    "Let me lean against the wall and catch my breath. The breeze feels nice.",
+    "Ugh, my shoulders ache like I'm carrying a mountain. Let's rest a bit.",
+    "My eyelids are fighting each other. Can someone talk them out of it?",
+    "I can't walk anymore, I can't! I'm just gonna sit here and soak up the sun."
   ],
   "dong-yun": [
     "Checking accounts for days straight. My eyes are sore, give me a break.",
     "Lectured all morning, my throat's dry. Water first.",
-    "Too much today, I'm worn out. Don't take it personally."
+    "Too much today, I'm worn out. Don't take it personally.",
+    "I've been on my feet too long and my legs are sore. Let me sit for a bit.",
+    "After reviewing so many documents in a row, my eyes can barely stay open.",
+    "My head feels heavy. Probably didn't get enough sleep last night.",
+    "Let me lean on this pillar and catch my breath. Just a moment.",
+    "My shoulders are stiff as a board. I really should stretch.",
+    "I talked too much today and my voice is getting hoarse.",
+    "After a whole day of work, all I want is to sit quietly and zone out."
   ],
   "dong-zhao": [
     "Ugh, I've talked all day. My throat's dry.",
@@ -192,62 +451,146 @@
   "dong-zhuo": [
     "Ugh, too many worries. Even I get worn out sometimes.",
     "I've been pacing all day, get me the biggest chair.",
-    "Fine, I'll rest a bit. The grand show can wait."
+    "Fine, I'll rest a bit. The grand show can wait.",
+    "Ow, I've kept up this show for so long even my back can't take it.",
+    "I'm worn out. Too many social calls — I can't even eat in peace.",
+    "I'm going to sit for a bit. Nobody bother me.",
+    "Sigh, ruling is hard work too. The burden on my shoulders is no joke.",
+    "If only this chair were a little softer. My bones have gone stiff from sitting.",
+    "Let me catch my breath. Once I've rested up, we'll hold another grand banquet.",
+    "I'm sleepy, so sleepy. Have someone bring a couch — I need to lie down."
   ],
   "du-qiong": [
     "Stared at charts too long. Let me rest my eyes a bit.",
     "Star maps are making my head spin. Calling it a day.",
-    "Feel like the stars spun me around. So tired."
+    "Feel like the stars spun me around. So tired.",
+    "Three nights of stargazing in a row, and my neck can barely lift my head anymore.",
+    "Let me lie down for a moment. Just one moment, then I'll get back to my calculations.",
+    "My eyelids are so heavy. The stars are starting to double up in front of me.",
+    "No matter how I work it out, today's hexagram just won't come clear. My head needs a rest.",
+    "I've been standing so long my legs have gone numb. I'm finding somewhere to sit and catch my breath.",
+    "Keep staring like this and I won't even be able to work out my own name.",
+    "I really want to sleep, but this report still needs one last page."
   ],
   "e-huan": [
     "Ugh, I patrolled the camp all night. Legs are jelly.",
     "Let me sit a bit, standing too long kills my back.",
-    "Long day. Talk if you want, I'll just listen."
+    "Long day. Talk if you want, I'll just listen.",
+    "Phew, I charged a bit too hard today. Gotta catch my breath.",
+    "My legs feel like they're full of lead. Let me lean on the wall for a bit.",
+    "Let me get some water first. My throat's about to catch fire.",
+    "Trained the whole morning and now my arms are shaking.",
+    "I don't usually say I'm tired, but right now I just wanna lie flat.",
+    "Let me nap for a bit, and I'll wake up a hero again.",
+    "My shoulders are killing me. Somebody come pound them for me?"
   ],
   "fa-zheng": [
     "Ugh, I've thought too hard. My head's spinning.",
     "Too much scheming today. Let me catch my breath.",
-    "My brain's aching. I need to lie down somewhere."
+    "My brain's aching. I need to lie down somewhere.",
+    "Ugh, I've been thinking for hours and my eyelids have stopped listening to me.",
+    "Let me lean on you for a sec. Just one sec, then I'll get back to scheming.",
+    "My mind's running too fast for my body to keep up. Totally unfair.",
+    "Let's call it a day. We can work out the rest tomorrow, nice and slow.",
+    "I need a hot cup of tea and a corner where nobody bothers me.",
+    "Haven't slept well lately. I'm even deploying troops in my dreams.",
+    "Sigh, being clever is a burden. I can't even rest in peace."
   ],
   "fan-shi": [
     "I'm worn out today, I can barely raise my voice.",
     "Don't make a fuss, let me lean here. My back's killing me.",
-    "Talked too much, my throat's hoarse. Let me rest a moment."
+    "Talked too much, my throat's hoarse. Let me rest a moment.",
+    "My legs are sore from standing. Let me sit a moment, then we'll talk.",
+    "All this running around today has worn me out more than crossing the whole city.",
+    "My eyelids are so heavy — don't be cross if I steal a little nap, my lord.",
+    "My shoulders are stiff as stone. Won't someone give them a rub?",
+    "Too many social calls today — I can't even manage a smile anymore.",
+    "Let me lean here and rest a while. I'll chat with you once I've recovered.",
+    "I've got a heavy feeling in my chest. Probably I've been sleeping too lightly these past few days."
   ],
   "fei-guan": [
     "Back-to-back banquets, my throat's dry. Let me rest a bit.",
     "My head's spun too many times. All I want now is a soft cushion.",
-    "Settling favors till midnight, my eyelids are nearly glued shut."
+    "Settling favors till midnight, my eyelids are nearly glued shut.",
+    "So many people coming and going today, my legs are about to give out.",
+    "Let me sit for a bit. I've been talking all day and my throat's gone a little hoarse.",
+    "My head's full of names and favors owed. All I want right now is to zone out for a moment.",
+    "This chair is wonderful. I might just sit here for a good while.",
+    "My eyes are aching. Just let me rest them for a little bit and I'll be fine.",
+    "I'm happy to be busy, but my bones are starting to complain.",
+    "My lord, give me the time it takes to drink a cup of tea. I'll catch my breath and carry on."
   ],
   "fei-shi": [
     "I've been giving advice all day. My throat's dry.",
     "Ugh, my head's spinning. I need to lie down.",
-    "That's enough for today. I need a break."
+    "That's enough for today. I need a break.",
+    "I've talked so many people into things today that my mouth wants to file for leave.",
+    "My head's stuffed with words. All I want now is a soft couch to flop onto.",
+    "This hour is perfect for spacing out. Whoever wants me, please don't, not yet.",
+    "Stood too long and my legs are sore. Let me sit and catch my breath first.",
+    "My eyelids keep getting heavier. One more line of text and I'll probably fall asleep.",
+    "Telling the truth actually takes a lot of energy. I need to recharge a bit.",
+    "Just let me sit quietly for a while. The advice can wait until tomorrow."
   ],
   "fei-yi": [
     "I've signed so many reports my hand's aching.",
     "My head's getting foggy. Mind if I lean here a moment?",
-    "Long day. All I want now is a seat and a cup of tea."
+    "Long day. All I want now is a seat and a cup of tea.",
+    "My eyes are a bit sore. Let me close them for a moment before I carry on.",
+    "There's been a lot going on today. Let me sit down and catch my breath.",
+    "My shoulders are as hard as rocks. I'd love a good stretch.",
+    "Handling so much all at once has left me a little dizzy.",
+    "Right now I just want to lean back in my chair and think about nothing.",
+    "This brush feels heavier by the minute. Time for a break, I think.",
+    "I can't even hold a game piece steady anymore. Let's call it a day."
   ],
   "fu-shou": [
     "Fought all day. My legs feel like they're not mine...",
     "Ugh, I'm worn out. Gonna catch my breath first.",
-    "This sword's heavy. Let's call it a day."
+    "This sword's heavy. Let's call it a day.",
+    "I've been on my feet all morning and my back's about to give out. Let me lean on you for a bit.",
+    "Ugh, I walked twice as far as usual today, and my calves are shaking.",
+    "My eyelids are getting heavy. I'll just close them for a moment, and don't you tell anyone.",
+    "There's been way too much going on these past few days. I just want to find a quiet corner and be still.",
+    "My shoulders are killing me. One of these days I'm getting someone to pound them out for me.",
+    "After training this long, I barely have the strength to drink water. Pretty useless of me.",
+    "Let's call it a day. I'll pick it back up first thing tomorrow morning."
   ],
   "fu-tong": [
     "Ugh, finished a round, legs are jelly.",
     "Not moving today. Let me sit a while.",
-    "So tired. Water first, then we talk."
+    "So tired. Water first, then we talk.",
+    "My legs just won't cooperate today. Gotta take a breather.",
+    "Ugh, my shoulders ache like I've been hauling grain all day.",
+    "I'm gonna lean on this pillar for a bit. Don't bug me.",
+    "Standing this long is killing my back. Sitting down feels so much better.",
+    "Walked way too much today. My soles are about to catch fire.",
+    "My eyelids are so heavy. Just let me close my eyes for a minute.",
+    "I've been running around like crazy these past few days. Finally I can catch my breath."
   ],
   "gan-ning": [
     "Ugh, just got back, my bones feel like they're falling apart.",
     "Give me a breather, I'm not as tough as I used to be.",
-    "Don't ask me to move. I'm just gonna sit and catch my breath."
+    "Don't ask me to move. I'm just gonna sit and catch my breath.",
+    "Ugh, trained all day long and now my back aches like I got trampled by a horse.",
+    "No good, no good, I need somewhere to lie down. My eyelids are about to give out.",
+    "My lord, let me catch a quick nap, just a quarter of an hour. I'll be good as new, promise.",
+    "Running around like mad these past few days, I've barely got the strength left to drink.",
+    "My legs feel like they're filled with lead. Every step is a drag.",
+    "Let me lean against this wall for a bit, and once I catch my breath I'll trade a few blows with you.",
+    "Sigh, I'm not as young as I used to be. One all-nighter means three days to recover. Not worth it."
   ],
   "gan-shi": [
     "Ugh, my back's killing me after the morning rush.",
     "That walk was long. My feet are sore, I need a seat.",
-    "Too much on my plate today. Give me a moment to breathe."
+    "Too much on my plate today. Give me a moment to breathe.",
+    "Ugh, I've been buried in account books all day and my eyes can barely stay open.",
+    "My shoulders are so sore. Let me give them a couple of thumps before I say anything.",
+    "Sigh, even climbing one step makes my legs feel like lead. I've really had enough today.",
+    "I just want to close my eyes for a bit. Just a tiny bit, so don't laugh at me!",
+    "Once I'm done with this round, I'm having a big bowl of hot soup to get my strength back.",
+    "I've still got half the work left, but I really need to stop for a moment.",
+    "All this walking back and forth has nearly worn through my soles. Let me take my shoes off and let my feet breathe."
   ],
   "gao-gan": [
     "Ugh, busy for days. My back's about to snap.",
@@ -257,921 +600,2209 @@
   "gao-lan": [
     "Ugh, fought all day. I'm beat.",
     "Let me sit, my legs are done.",
-    "That's it for today, need a rest."
+    "That's it for today, need a rest.",
+    "I've walked more than enough today. My back's getting sore.",
+    "Let me catch my breath. Any more of this and I'll fall apart.",
+    "My eyelids are so heavy... probably didn't sleep enough last night.",
+    "Ugh, my shoulders ache like I hauled grain sacks all day.",
+    "I need somewhere to lean for a bit. Let me rest first.",
+    "My legs are heavy and numb. I really moved around too much today.",
+    "If I don't eat something soon, I don't think I can keep walking."
   ],
   "gongsun-yuan": [
     "Ugh, running between two camps all day wore me out.",
     "Talked too much today. My throat's dry, need a break.",
-    "My brain's been spinning too fast. Let me lie down."
+    "My brain's been spinning too fast. Let me lie down.",
+    "Ugh, I've made so many trips today. I need to sit down and catch my breath.",
+    "My eyelids are getting so heavy. My lord, let me lean against this pillar for a moment.",
+    "Talking about this and that all day long — my tongue's tied in knots.",
+    "My shoulders ache like I've been hauling two sacks of rice. Let me rest a bit.",
+    "If I keep running around like this, these old bones are going on strike.",
+    "No way around it — I need a cup of hot tea to clear my head.",
+    "That's three yawns already. I'm definitely going to bed early tonight."
   ],
   "gongsun-zan": [
     "Ugh, rode too long. My legs don't feel like mine anymore.",
     "Let me sit a bit. The white horse needs some water too.",
-    "I'm beat today. Talk to me slowly, I'm listening."
+    "I'm beat today. Talk to me slowly, I'm listening.",
+    "I've walked a long way today. I need to find somewhere to lean back and rest a while.",
+    "My eyelids are so heavy. If I don't sleep soon, I might start snoring standing up.",
+    "My lord, I'll go sit over there for a bit. Once I've recovered, I'll chat with you.",
+    "After riding all day, my backside barely feels like mine anymore. Ow, so sore.",
+    "Things have really piled up these past couple of days. I want a proper lazy sleep-in.",
+    "Haaah, I just want to lie on the grass and zone out without thinking about anything.",
+    "My throat's a little dry. Let me grab a drink of water and catch my breath."
   ],
   "gou-fu": [
     "Phew, a whole day of walking. My legs are done.",
     "Let me sit a bit and catch my breath.",
-    "Crossed three mountains today. I'm worn out."
+    "Crossed three mountains today. I'm worn out.",
+    "Ugh, my calves are shaking. I need to rest a bit first.",
+    "Let me lean on this tree and close my eyes for a couple of breaths. That'll do it.",
+    "Today's slope is extra long. I've lost count of how many ridges I've climbed.",
+    "The pack on my shoulders gets heavier with every step. Let me set it down and catch my breath.",
+    "Haaah, all I want right now is to sit. I don't wanna go anywhere.",
+    "Let me drink some water and take it slow. I'll get moving again once my feet stop aching.",
+    "I went too fast. My heart's pounding like crazy."
   ],
   "gu-yong": [
     "Talked all morning, my throat's dry.",
     "I'm worn out, just let me sit a while.",
-    "My mind's been running too long. Early night."
+    "My mind's been running too long. Early night.",
+    "Mm, my eyes feel gritty. Let me close them for a moment.",
+    "I've been sitting too long and my back's gone stiff. Let me walk around a bit first.",
+    "I've talked more than usual today. I need to catch my breath.",
+    "Let me lean back for a moment. I'll get back to work in a bit.",
+    "My head's buzzing. I don't feel like touching anything right now.",
+    "It's been a long day. I'd like to head back to my room and rest early.",
+    "The tea's gone cold but I can't be bothered to replace it. Let's just leave it like this."
   ],
   "guan-ning": [
     "Sitting too long, my back's aching. Need a break.",
     "Honestly, I'm worn out today. Let me be for now.",
-    "My eyelids are heavy. I'll rest my eyes a bit."
+    "My eyelids are heavy. I'll rest my eyes a bit.",
+    "I've talked more than usual today, and my throat's gone a bit dry.",
+    "Let me lean on something for a moment. I can barely keep my eyes open.",
+    "I need to go lie down for a bit. These old bones aren't listening to me.",
+    "Ugh, sitting all day, even my shoulders are complaining about me.",
+    "My lord, I'm going to rest. Once I've slept enough, I'll chat with you again.",
+    "Spend too long around lots of people and I get really worn out.",
+    "It's about time for my nap. Don't laugh, I'm serious."
   ],
   "guan-suo": [
     "Ran around all day, my legs feel like they belong to someone else.",
     "Bit worn out. Let me catch my breath first.",
-    "Trained too long. All I want now is to lie down."
+    "Trained too long. All I want now is to lie down.",
+    "Ugh, I've been running around all day. I need somewhere to lean for a bit.",
+    "My back's aching. Let me stretch first, then I'll get back to standing guard.",
+    "Been standing here forever and my eyelids are starting to droop. Just a little longer.",
+    "Walked way too much today. I've nearly worn through my soles.",
+    "Let me rest a moment. Once I catch my breath, I'll keep wandering around with you.",
+    "Haven't slept enough these past few days. I feel completely drained.",
+    "Sigh, I've got zero energy. All I want is a soft couch to flop onto and not move."
   ],
   "guan-xing": [
     "I'm wiped out, my shoulders feel like a mountain. Let me sit a bit.",
     "My legs are numb from standing so long. Calling it a day here.",
-    "My brain's stopped working. Can I take a break, please?"
+    "My brain's stopped working. Can I take a break, please?",
+    "I walked way too much today. My feet feel like I'm stepping on two rocks.",
+    "My eyelids are so heavy. I'll just close my eyes for a sec, I won't fall asleep, promise.",
+    "I have to keep my spirits up every single day. Don't my spirits deserve a day off too?",
+    "My shoulders are so sore I can't even lift them. Somebody give me a massage?",
+    "After sword practice I feel completely drained. Let me lean on the wall for a bit.",
+    "Should've known better than to push myself. Now even breathing feels exhausting.",
+    "Let me sit for a moment, just a moment, and then I'll get back to working hard."
   ],
   "guan-yin-ping": [
     "Fought all day, my arms feel like lead... need a break.",
     "Ugh, this blade's heavy. No more training today.",
-    "So tired. Let me lean on this pillar for a nap."
+    "So tired. Let me lean on this pillar for a nap.",
+    "I walked so much today my legs are about to give out.",
+    "Even I'm not made of iron. I need to sit down somewhere for a bit.",
+    "My eyelids keep drooping. Just let me shut my eyes for a moment.",
+    "I trained all day and my shoulders ache like I'm carrying a mountain.",
+    "I'm hungry and worn out. I just want to collapse in a chair first.",
+    "If I push any further I'll nod off. Let me catch my breath.",
+    "I've used up all my strength today. The rest can wait till tomorrow."
   ],
   "guan-yu": [
     "Ugh, fought all day. These old bones can barely take it.",
     "Let me catch my breath first, we'll talk later.",
-    "My eyes are drooping. Let me sit a while."
+    "My eyes are drooping. Let me sit a while.",
+    "Several days of drills in a row. Time to loosen up these shoulders.",
+    "Let me sit and catch my breath. I've still got strength for that much, at least.",
+    "Walked quite a bit today. Let me lean on this pillar and rest a moment.",
+    "My arms are aching and heavy. The blade can sit to the side for now.",
+    "Don't let this sturdy frame fool you. When I'm sleepy, I'm just like anyone else.",
+    "I'll rest my eyes for a bit. Call me if anything comes up.",
+    "Busy all day long, and I haven't even had time to drink a cup of tea."
   ],
   "guo-huai": [
     "Guarding for days. My back's killing me.",
     "Eyes are heavy. I'm calling it a day.",
-    "My legs are numb. Anyone want to take my shift?"
+    "My legs are numb. Anyone want to take my shift?",
+    "I've been on guard all night, and my eyelids are about to give out.",
+    "My shoulders ache like I've been hauling the whole city gate. Let me rest a bit.",
+    "I've been on patrol way too long today. I need somewhere to lean for a while.",
+    "If I keep standing here, my legs are going to go on strike.",
+    "Ugh, I haven't had decent sleep in days. My head feels so heavy.",
+    "Just let me catch my breath. I've still got to go back and take over the next shift.",
+    "These old bones are especially noisy today. Every part of me is complaining."
   ],
   "guo-jia": [
     "Ugh, up all night again. My brain feels like mush.",
     "My eyelids are so heavy. Just let me lean here a bit.",
-    "Keep this up and I'll trip over my own abacus..."
+    "Keep this up and I'll trip over my own abacus...",
+    "Haaah... I'm just going to close my eyes for a moment. Just one tiny moment.",
+    "My back is killing me. Looks like even this chair can't keep up with my all-nighters.",
+    "My head feels like a soggy piece of cotton. It just won't turn over.",
+    "If I don't rest soon, I'm going to forget my own name.",
+    "Don't look at me, my lord. I'm really not presentable right now.",
+    "Ugh, I can barely hold the brush. My handwriting looks like worms crawling around.",
+    "Give me a soft couch right now and I'd trade three days of cleverness for it."
   ],
   "guo-tu": [
     "Talked all day, my throat's totally dry.",
     "My brain's running too fast, I need a break.",
-    "Too many dinners today. I'm resting, don't bug me."
+    "Too many dinners today. I'm resting, don't bug me.",
+    "My legs are sore from all the walking. I need to sit down and give my ears a rest too.",
+    "I have to put on a smile eighty times a day. My face is about to freeze.",
+    "All I want right now is a hot cup of tea and not to hear a thing.",
+    "I've talked so much my tongue's tied in knots. Let me catch my breath.",
+    "I've run back and forth passing messages a dozen times today. My soles are nearly worn flat.",
+    "My eyelids are so heavy. Just let me lean on this pillar and doze for a bit.",
+    "My head's a total mess. Let me zone out for a moment, and don't come asking me for advice."
   ],
   "han-dang": [
     "Ugh, getting old, my back aches from standing.",
     "Let me catch my breath before the next job.",
-    "Moved so much stuff today, my hands are numb."
+    "Moved so much stuff today, my hands are numb.",
+    "I walked a lot today. My legs feel a bit heavy.",
+    "Let me lean against the wall and rest a moment. I'll be right as rain.",
+    "My shoulders are really sore. Heavy lifting has to be taken slow.",
+    "Mm, sit down, have a sip of water, and I'll perk right up.",
+    "When I was young I was never like this. Now I'm out of breath just climbing the steps.",
+    "My eyelids are getting heavy. I'll just close my eyes for a bit.",
+    "Busy all day long. I'd better get to bed early tonight."
   ],
   "han-hao": [
     "Busy for days straight. My head's foggy.",
     "Let me rest a bit, then finish the rest.",
-    "My eyes ache. Let's call it a day."
+    "My eyes ache. Let's call it a day.",
+    "I've been on my feet long enough today. I need to find somewhere to sit for a bit.",
+    "My shoulders are stiff. I'll have to stretch my bones in a moment.",
+    "After days of nonstop work, all I want right now is a quiet cup of hot tea.",
+    "My eyelids are getting heavy. Let me close my eyes and rest a moment, I'll be fine shortly.",
+    "My lord, I'll take a short break and be right back. I won't abandon my post.",
+    "The work in hand has finally reached a stopping point. At last, I can catch my breath.",
+    "My legs have gone numb from standing. At my age, I really can't keep up like I used to."
   ],
   "han-sui": [
     "Ugh, all that fighting wore my bones out.",
     "Give me a moment, this old body can't take much.",
-    "So tired. Anyone got a drink for me?"
+    "So tired. Anyone got a drink for me?",
+    "My back aches like I hauled three sacks of grain ten miles.",
+    "Let me sit down a bit. I'm not as sturdy as I used to be.",
+    "My eyelids keep drooping. Just let me shut my eyes for a tiny moment.",
+    "Running around all over lately, my shoe soles are nearly worn through.",
+    "Don't bug me now. I can't even be bothered to flick my abacus.",
+    "Tired, sure, but lying flat isn't such a bad way to live.",
+    "Get me a bowl of hot soup and I can hold on another hour or so."
   ],
   "han-xuan": [
     "Staring at people all day gives me a headache.",
     "Ugh, my eyes are dry. Let me sit a bit.",
-    "So tired. Somebody take over my watch for a while."
+    "So tired. Somebody take over my watch for a while.",
+    "Walked way too much today. The soles of my feet have gone numb.",
+    "Let me lean on you for a bit. Just a moment, and don't wander off.",
+    "My shoulders ache like I've hauled provisions all day.",
+    "Mm, let me catch my breath first. I'll get back to the real planning in a bit.",
+    "My eyelids are so heavy, but I don't dare actually fall asleep.",
+    "Get me some hot soup, or my head's going to stop working.",
+    "Ahh, let's call it a day. Tomorrow's problems can wait for tomorrow."
   ],
   "he-qi": [
     "Polished blades all day, my arms ache. Let me catch a breath.",
     "Been standing forever, my legs are wobbly. Gonna sit a bit.",
-    "This armor felt extra heavy today. I'll take it off for air."
+    "This armor felt extra heavy today. I'll take it off for air.",
+    "I've checked the fleet three times back and forth today. My feet are about to blister.",
+    "I wiped down a whole row of weapons, and now my wrists ache too much to hold a cup steady.",
+    "Let me lean on this pillar for a bit. Even style needs some strength behind it.",
+    "After wearing this armor so long, my shoulders are sore. I can't wait to take it off and stretch.",
+    "I've been standing too long and my back's gone stiff. Let me sit down and catch my breath.",
+    "I've been busy since dawn and haven't even had a sip of tea yet.",
+    "The wind's been blowing all day and my eyes feel gritty. Let me shut them for a moment."
   ],
   "hu-zun": [
     "My legs ache from standing so long. Gotta rest.",
     "Training wore me out. Can't even talk loud now.",
-    "Am I getting old? I just want a nap."
+    "Am I getting old? I just want a nap.",
+    "Ugh, I trained way too hard today. I've gotta sit down and catch my breath.",
+    "My shoulders are so sore. Can someone pound on them for me?",
+    "My eyelids are so heavy. Just let me lean on the wall for a quick nap.",
+    "I've been walking all day. These legs don't even feel like mine anymore.",
+    "Sigh, I just wanna lie flat. Everything can wait till tomorrow.",
+    "My arms are shaking from holding up this spear. Can we call it a day?",
+    "Hungry and exhausted... I just wanna collapse into bed."
   ],
   "hua-man": [
     "Ugh, fought all day, my legs are jelly.",
     "Let me sit for a sec, just a tiny break.",
-    "So tired... can we talk later?"
+    "So tired... can we talk later?",
+    "Ow, my back! Feels like it's about to snap in half.",
+    "Hold on a sec, I need a cup of tea and a rest for my legs.",
+    "I walked so much today, the soles of my feet are about to spark!",
+    "My eyelids are so heavy... don't be mad, My Lord, I'll just close them for a moment.",
+    "My blades feel extra heavy today. Are they tired too?",
+    "If I don't sit down soon, I'm going to fall asleep leaning on this pillar.",
+    "Don't rush me! Let me catch my breath and I'll be back to normal in no time."
   ],
   "hua-tuo": [
     "Ugh, busy for days, my back can barely straighten.",
     "My hands are shaking. Let me rest a moment first.",
-    "That's it for today. I need to lie down for a bit."
+    "That's it for today. I need to lie down for a bit.",
+    "My eyelids are getting heavy. I'll just lean on the medicine cabinet and rest my eyes for a bit.",
+    "I've been standing too long, and my calves are aching.",
+    "Let me sit down for a moment and have a sip of hot tea before I get back to work.",
+    "Haaah... I've been holding in this yawn all morning.",
+    "My shoulders are stiff as stone. I'd better get moving and loosen up.",
+    "Brewing medicine all day has made me dizzy. I want to step out for some fresh air.",
+    "After a whole day of work, even the smell of herbs is starting to feel a bit much."
   ],
   "hua-xin": [
     "Ugh, I've been running around all day.",
     "Let me catch my breath first.",
-    "My head's spinning, I just want to lie down."
+    "My head's spinning, I just want to lie down.",
+    "I've been running back and forth too many times today. I need to sit down somewhere.",
+    "My eyes are sore. The characters on the bamboo slips are starting to swim.",
+    "My lord, let me slack off for a bit. Just a little while, I promise.",
+    "After a whole day of work, I've barely got the strength left to talk.",
+    "That chair looks so comfy. Mind if I borrow it for a little rest?",
+    "My shoulders are stiff as a plank. I'd love someone to give them a few thumps.",
+    "If I don't rest soon, I'm afraid I won't even be able to walk straight."
   ],
   "huang-gai": [
     "Ah, I'm getting old. A full day of fighting wore me out.",
     "Let me sit down a moment. My old bones can't take much more.",
-    "So tired. Someone bring this old man some hot tea?"
+    "So tired. Someone bring this old man some hot tea?",
+    "Ugh, these old bones... two steps and I want to lie down.",
+    "I need a rest. My eyelids are already fighting each other.",
+    "I've been run off my feet all day. Now I just want to flop and not move.",
+    "My back's aching again. Who'll give me a few thumps?",
+    "So sleepy. Let me lean on this pillar and close my eyes a bit.",
+    "Age spares no one. Stand a while and my legs go weak.",
+    "Don't bother me. I just need to catch my breath, only a moment."
   ],
   "huang-quan": [
     "Ugh, my head's been spinning. I'm worn out.",
     "Let me catch my breath first.",
-    "Standing too long, my legs ache. I'll sit down."
+    "Standing too long, my legs ache. I'll sit down.",
+    "I walked a lot today. Let me sit down here for a bit.",
+    "My eyelids are getting heavy. Just gonna close my eyes for a second. One second, that's all.",
+    "No use panicking over work that won't get finished. Let's call it a day here.",
+    "My shoulders are stiff as a rock. I really need a good stretch.",
+    "My head's crammed with so much stuff right now, I just want to zone out.",
+    "Been busy nonstop until now. Finally I can catch my breath. Not easy, I tell you.",
+    "Don't mind me, my lord. I'm taking a quick nap, and I'll be back to my old self when I wake up."
   ],
   "huang-yue-ying": [
     "My eyes are blurry. Let me lie down a bit, don't disturb me.",
     "Three days of drawings, my hands ache. Could you bring some tea?",
-    "So tired... Let's call it a day. Tomorrow's another day."
+    "So tired... Let's call it a day. Tomorrow's another day.",
+    "My back's a bit sore. Let me lean on the chair for a moment, just a moment.",
+    "I've been staring at blueprints all day and the lines are starting to dance in front of my eyes.",
+    "The calluses on my hands got thicker again. Let's call it a day.",
+    "Don't call me, I'm resting my eyes. I'll keep going once my head clears.",
+    "I stood measuring until my legs went numb. Sitting down feels amazing.",
+    "I've used up all my strength today. Even a hammer feels too heavy.",
+    "Let me catch my breath first. I'll settle things with this pile of parts in a bit."
   ],
   "huang-zhong": [
     "Shot all day, my back's aching. Think I'll sit down a while.",
     "Ugh, my hands shake from drawing the bow. Gotta catch my breath.",
-    "Bit worn out today, can't even be bothered picking up arrows. Tomorrow."
+    "Bit worn out today, can't even be bothered picking up arrows. Tomorrow.",
+    "Oh my, these old bones need a rest against a pillar.",
+    "My eyelids are getting heavy. Let me take a little nap, I'll be good in a moment.",
+    "Stand too long and my knees start complaining. I'd better find a stone bench.",
+    "Walked too much today. My calves are screaming for a break.",
+    "Phew, let me catch my breath first. Even a master archer needs to rest his hands.",
+    "My shoulders are awfully sore. Someone should give them a good pounding one of these days.",
+    "Trained all day long. Now all I want is a bowl of hot soup and to lie flat."
   ],
   "huo-yi": [
     "Ugh, charged too many times. My legs are jelly. Need a breather.",
     "Trained way too hard today. Gonna sit and drink some water.",
-    "Kinda worn out. Just a little slacking off, that's fine, right?"
+    "Kinda worn out. Just a little slacking off, that's fine, right?",
+    "Phew... I ran way too hard today. Let me lean on this pillar and catch my breath.",
+    "My back and waist are killing me. Guess I'm not made of iron after all, huh?",
+    "Let me get a sip of water first. I can't quite catch my breath.",
+    "My legs have gone numb from standing so long. I'll just find a spot to sit for a bit.",
+    "I charged way too hard today. Right now all I wanna do is slump in a chair and not move.",
+    "My shoulders are hard as rocks. Let me rub them out before I keep going.",
+    "Man, I could really go for a nap right now, even if it's just the time it takes an incense stick to burn."
   ],
   "jia-xu": [
     "Ugh, I've thought too hard. My head's spinning.",
     "Let me lie down a bit, then I'll figure things out.",
-    "I've been scheming all day. I really need a rest."
+    "I've been scheming all day. I really need a rest.",
+    "Ugh, my brain's been spinning all day. Now I just want to flop down.",
+    "These old bones—oh wait, young bones—get sore too, you know.",
+    "Let me close my eyes for a bit. Wake me when the sky falls.",
+    "Scheming against people is exhausting. Next time I'll plan a few fewer steps.",
+    "Not even today's tea can save me. I need a nap.",
+    "I've been sitting all day and my back's about to snap. Let me stretch.",
+    "How about we call it a day? Tomorrow's problems can wait for tomorrow."
   ],
   "jian-yong": [
     "Ugh, talked all day, my throat's dry.",
     "I'm wiped out, gonna find a spot to rest.",
-    "My legs are done, let me sit for a bit."
+    "My legs are done, let me sit for a bit.",
+    "Ugh, only when I sat down did I realize my back isn't even mine anymore.",
+    "Talked too much today. My throat's smoking. Need a drink of water to cool it down.",
+    "My lord, I'm just gonna lean on this pillar for a bit. That's not slacking, right?",
+    "My eyelids are getting heavy. I'll just close them for a moment, just a tiny one.",
+    "Walking around all day, my soles are about to spark.",
+    "Tired? Nah. I just feel like having a heart-to-heart with a chair.",
+    "Let me catch my breath. Once I'm back on my feet, I'll go right on spouting nonsense."
   ],
   "jiang-wan": [
     "Ugh, a whole day of scrolls. My back hurts.",
     "Let me lean here a sec before talking.",
-    "A bit worn out. Guess I'll skip the rest today."
+    "A bit worn out. Guess I'll skip the rest today.",
+    "My eyes are a bit sore. Let me shut them for a moment first.",
+    "This chair is extra comfy today. I don't want to get up.",
+    "I've been at this so long the characters are starting to dance on their own.",
+    "My shoulders are stiff as stone. I really need to take a break sometime.",
+    "Let me catch my breath first. The paperwork isn't going anywhere.",
+    "My head's not turning today. Let me think about it later.",
+    "Ugh, this hour is the worst for dozing off."
   ],
   "jiang-wei": [
     "Ugh, overtime all week. My back's sore, but I'm holding on.",
     "Walked all day, my legs are dying. Let me sit a bit.",
-    "Trained too hard today, my arms are shaking. Tomorrow then."
+    "Trained too hard today, my arms are shaking. Tomorrow then.",
+    "I've been staring at maps for days and my eyes are all gritty. Let me close them for a bit.",
+    "I'll never finish all these documents... but hang in there, just this one stack and I'm done.",
+    "My shoulders are stiff as a board. I'll have to get someone to pound them out later.",
+    "I've been on my feet all day and the soles are staging a protest. Let me sit down and catch my breath.",
+    "Ugh, looks like I'm pulling another all-nighter. Let me down some hot tea to wake up first.",
+    "My palms are burning from gripping the spear so long. I need a rest, or I won't be able to hold it steady tomorrow.",
+    "My head's been spinning in circles. Right now I just want to zone out in peace and quiet."
   ],
   "jin-huan-san-jie": [
     "Fought all morning, my legs are jelly. Let me sit a bit.",
     "My spirit's still strong, but my body's asking for a break.",
-    "Fine, I'll rest today and claim the throne tomorrow."
+    "Fine, I'll rest today and claim the throne tomorrow.",
+    "Ugh, my back's aching. Even a marshal needs somewhere to lean.",
+    "Let me catch my breath. The grand air can wait, I'll keep it up after a rest.",
+    "I walked too much today, my soles are about to say goodbye to me.",
+    "My eyelids are so heavy. A quick nap, and don't let anyone say I'm slacking.",
+    "I'm really tired, but I'll still claim I'm full of energy.",
+    "Just a short sit, and whatever you do, don't tell anyone I rested.",
+    "My shoulders are stiff as stone, someone needs to give them a rub."
   ],
   "jin-xuan": [
     "Guarding for days straight, my back's about to snap...",
     "Don't talk to me right now, let me lie down a bit.",
-    "My eyelids are so heavy, I'll just rest my eyes a moment."
+    "My eyelids are so heavy, I'll just rest my eyes a moment.",
+    "Ugh, I need to sit down and catch my breath, or I really won't make it.",
+    "I walked the whole city today and my legs don't even feel like mine anymore.",
+    "Let me rest a bit and have some tea before I get back to work.",
+    "My shoulders are killing me. Someone come pound them a little.",
+    "My eyes can barely stay open. I'll lean on the wall for a moment.",
+    "Guarding a city is more exhausting than I ever imagined.",
+    "Don't wake me yet, I just need a quick fifteen-minute nap."
   ],
   "ju-shou": [
     "Three days of overtime. My eyes can barely read the text.",
     "Let me rest my head for a sec, then I'll finish the report.",
-    "My brain's all tangled up. Let's call it for today."
+    "My brain's all tangled up. Let's call it for today.",
+    "I've barely slept these past few days. The characters are starting to double up on me.",
+    "My shoulders ache like I've hauled bamboo scrolls all day. They need a good rub.",
+    "Let me lean against this pillar and rest a bit. Just a little bit, I promise.",
+    "My tea's gone cold and I haven't even taken a sip. I've really overdone it today.",
+    "My eyelids are so heavy. If I don't sleep soon, I'm going to drink the ink instead of the tea.",
+    "My back hurts, my waist hurts... I really need to find time to just lie flat.",
+    "All I want today is to hold a bowl of hot soup. No proposals, please."
   ],
   "ke-bi-neng": [
     "Back-to-back meetings all day, my head's fried.",
     "Ugh, talked terms all day, my voice is gone.",
-    "Let's rest today, we can plan again tomorrow."
+    "Let's rest today, we can plan again tomorrow.",
+    "After days of back-to-back talks, my ears are about to grow calluses.",
+    "My back's sore. Just let me lean here and rest for a moment.",
+    "Riding around the camps all day, I can't even feel my backside anymore.",
+    "A sip of hot milk tea to slow down. My head's been spinning for too long.",
+    "I want an early night. Surely I won't have to haggle over terms in my dreams.",
+    "Tribe business keeps piling up, one thing after another. I need to catch my breath.",
+    "Too much drinking and too much talking these past few days. It's really wearing me out."
   ],
   "kong-rong": [
     "Ugh, lectured all day. My tongue's worn out.",
     "Let me rest a bit. Even my mouth needs a holiday.",
-    "Done for today. No more arguing from me."
+    "Done for today. No more arguing from me.",
+    "I've been running my mouth all day — now I can't even be bothered to nitpick.",
+    "Let me lean on you a sec. I've argued myself out of strength.",
+    "Ugh, I've had more arguments today than meals.",
+    "Don't pick a fight with me yet — I'm saving my energy for tomorrow.",
+    "My brain's been spinning so fast it's overheating. I need cold tea to survive.",
+    "My lord, let me catch my breath. I promise I'll be back to my old self once I've rested.",
+    "Sigh... talking is hard work, too. Who said using your mouth instead of your fists was easy?"
   ],
   "le-jin": [
     "Ugh, ran all day, my legs feel borrowed.",
     "Feeling worn out, let me catch my breath.",
-    "Charged in too many times, can't even yell anymore."
+    "Charged in too many times, can't even yell anymore.",
+    "My legs just won't listen anymore. Let me lean on the wall for a bit.",
+    "After all those runs, I really need a good drink of water.",
+    "My eyelids are heavy. Just let me close my eyes for a sec.",
+    "Walked way too much today. My soles are practically worn flat.",
+    "Ugh, my shoulders ache. Someone's gotta give me a massage one of these days.",
+    "Let me sit and zone out for a while. Don't ask me anything.",
+    "I'm hungry, and my strength just slipped away with it."
   ],
   "li-dian": [
     "Too much reading, my eyes are sore. Gonna rest a bit.",
     "I ran all over today, my legs are about done.",
-    "I'm worn out, let me sit and catch my breath."
+    "I'm worn out, let me sit and catch my breath.",
+    "I've been busy all day, and my shoulders are completely stiff.",
+    "My eyelids are getting heavy. Let me lean against the wall and rest my eyes for a bit.",
+    "I haven't been sleeping enough these past few days, and my brain's running slow.",
+    "If I keep reading, the characters are going to start jumping around. Time to put the books away.",
+    "My back and waist ache. Sitting for so long really isn't good.",
+    "Let me pour some water and catch my breath before I keep going.",
+    "My wrist has gone numb from writing. It really needs a break."
   ],
   "li-hui": [
     "I've run down south so many times my legs are done.",
     "Talked way too much today, my throat's hoarse. Gonna rest.",
-    "I need to lie down, or tomorrow I'll have no strength left."
+    "I need to lie down, or tomorrow I'll have no strength left.",
+    "Days on the road in a row, my back and waist are killing me. Let me sit for a bit.",
+    "Talked all day long. Even drinking water feels like effort.",
+    "My eyelids are so heavy. Just let me shut my eyes for a quarter hour.",
+    "My legs walked way too much today. All I want is to flop down and not move.",
+    "One thing after another. I just want a quiet corner to sleep in.",
+    "My shoulders are stiff as rocks. Somebody come knead them for me.",
+    "That's it for today. The rest can wait until tomorrow."
   ],
   "liao-hua": [
     "Phew, long day. Let me sit and catch my breath.",
     "At my age, walking too far means I start complaining. Don't laugh.",
-    "Give me a minute to rest, then I'll chat more, okay?"
+    "Give me a minute to rest, then I'll chat more, okay?",
+    "My legs feel heavy today. I'd better find somewhere to lean for a bit.",
+    "After hustling most of the day, this old back of mine is about to file a complaint. Let me rest a spell.",
+    "Don't let me standing up straight fool you. Inside, I've been wanting to lie down for ages.",
+    "That was a long breath. Give me a moment to catch it, then I'll keep going.",
+    "My eyelids are getting heavier. I'll just close my eyes for a bit. That's not slacking off, right?",
+    "After walking this much, I can hardly feel my own feet anymore.",
+    "Ah, time waits for no one. Even yawning takes more effort than it used to."
   ],
   "liao-li": [
     "Whew, all day on my feet. Don't bother me now.",
     "Talked too much, my throat's dry. Get me some water.",
-    "I'm beat. Done for today, going to lie down."
+    "I'm beat. Done for today, going to lie down.",
+    "I've been standing so long my legs are about to quit on me. Let me rest a bit.",
+    "I've talked reason until my mouth's dry. Who ever sees how hard that is?",
+    "Sigh, I've used my brain too much today. I need somewhere to lean and catch my breath.",
+    "My shoulders are killing me. My lord, please don't hand me any new errands.",
+    "I just want to close my eyes for a moment. Nobody come bother me, got it?",
+    "After a full day of work, I don't even have the energy to criticize anyone. How strange.",
+    "My back and waist ache, and of course nobody counts this hard work on the books."
   ],
   "ling-tong": [
     "Phew... ran around all day, legs are jelly.",
     "Pushed too hard, all I want now is a nap.",
-    "Ugh, can't keep going. Let me sit and grab some water."
+    "Ugh, can't keep going. Let me sit and grab some water.",
+    "Phew, today's drills were brutal. My back can barely straighten up.",
+    "Let me lean on this pillar for a bit. I'll be fine in a moment, really.",
+    "My arms are a little sore. Probably from swinging the spear so much yesterday.",
+    "Ugh, hungry and sleepy at the same time. That combo's the worst.",
+    "Let's take a break. If I keep charging ahead, I'll wear holes in my soles.",
+    "Just let me catch my breath, and I'll be a hero again in no time.",
+    "My legs are so wobbly I need the railing just to get on my horse."
   ],
   "liu-ba": [
     "Counted all day, my eyes are blurry. Let me rest.",
     "My head's about to burst. No more numbers today.",
-    "So worn out. Don't talk to me, let me zone out a bit."
+    "So worn out. Don't talk to me, let me zone out a bit.",
+    "Three days straight of checking accounts, and my shoulders are stiff as stone.",
+    "Let me sit down for a moment, just one moment. And no more new documents, please.",
+    "My hands ache from the abacus. I really can't look at another number today.",
+    "My eyes are so dry. I'll shut them and rest for a quarter of an hour, that's all.",
+    "Let me have some hot tea and catch my breath. If I don't rest, I'll start getting the sums wrong.",
+    "I'm just worn out today. Let's leave the rest of the accounts until tomorrow morning.",
+    "My back aches, my legs are numb. Being the finance chief is no easy job."
   ],
   "liu-bao": [
     "Ugh, riding all day has wrecked my back.",
     "Let me sit down a bit. These old bones can't take much.",
-    "Give me a moment to lean here. We can talk later."
+    "Give me a moment to lean here. We can talk later.",
+    "Phew, I walked a bit too much today. Let me sit down and catch my breath.",
+    "Age catches up with you. Can't pretend I'm not getting old, my knees are complaining.",
+    "Don't mind me, my lord. I just need to rest a bit before I've got any strength left.",
+    "My shoulder's killing me. Probably from pulling the bow too much.",
+    "Just get me a cup of hot tea, I'll be fine after a rest. Don't worry.",
+    "Ugh, once I sit down I don't want to get up. It's getting worse every year.",
+    "I've been on horseback most of the day. My bones feel like they're about to fall apart."
   ],
   "liu-bei": [
     "Ugh, my legs ache. Let me rest a moment.",
     "Too many worries today, my head's spinning.",
-    "Give me a breath first, we'll talk later."
+    "Give me a breath first, we'll talk later.",
+    "My back aches worse than after a whole day of weaving mats.",
+    "My eyelids keep drooping... I'll just close my eyes for a moment, honest, just a moment.",
+    "So much going on lately — let me just sit and zone out for a bit.",
+    "My throat's a little hoarse. Guess I've been talking too much lately.",
+    "Don't rush me, don't rush me — just give me the time it takes to drink a cup of tea.",
+    "My shoulders feel heavy, like I'm hauling a whole bundle of reeds.",
+    "I've got to turn in early tonight, or I won't last through tomorrow."
   ],
   "liu-biao": [
     "Sitting too long, my back's sore. Let me rest.",
     "So much today. I need to lie down a bit.",
-    "My head's gone fuzzy. Give me a moment."
+    "My head's gone fuzzy. Give me a moment.",
+    "Ugh, I've been on my feet all morning and my legs are getting a bit sore.",
+    "Let me sit and lean back for a bit. I'll catch my breath, then we'll talk.",
+    "My eyes are a little blurry. Probably from staring at documents for too long.",
+    "I walked quite a lot today. I really need to go lie down in my room.",
+    "I'm tired, so tired! Even the biggest problem can wait until after my nap.",
+    "My shoulders are hard as rocks. Somebody come pound on them for me, please.",
+    "Haaah, *yawn*... Looks like it's time for a rest."
   ],
   "liu-chen": [
     "Fought all day, my legs are about to give out.",
     "Ugh, I've shouted myself hoarse. Sitting down.",
-    "Trained too hard today, now I just want to lie flat."
+    "Trained too hard today, now I just want to lie flat.",
+    "I overdid the training today. My arms are too sore to even lift.",
+    "Let me lean on this pillar and catch my breath. Just a minute.",
+    "I'm so hungry my stomach's caved in. Can someone fetch some food?",
+    "Ugh, my back aches like I'm carrying a mountain.",
+    "Rest, rest! I'll train with you once I catch my breath.",
+    "Throat's dry, legs are jelly. Let's call it a day.",
+    "I've been on my feet half the day. Gotta find somewhere to sit."
   ],
   "liu-du": [
     "Phew, long day. My bones are falling apart.",
     "Let me sit and catch my breath first.",
-    "Too tired today. Let's talk another time."
+    "Too tired today. Let's talk another time.",
+    "Ugh, after all this work, my shoulders have turned to stone.",
+    "Let me lean on this pillar and rest a bit. Just a little bit, I promise.",
+    "I walked more today than the last few days combined. My legs just won't listen.",
+    "My eyelids are so heavy. If I don't sleep soon, I might start snoring right on my feet.",
+    "Let me get a sip of water first. My throat's as dry as a cake left out for three days.",
+    "The job isn't hard, just so fiddly. It wears you down to nothing.",
+    "Rest, just a bit of rest. Even if the sky falls, it can wait until I catch my breath."
   ],
   "liu-feng": [
     "Ugh, my back's aching. Let me sit down a bit.",
     "Ran around all day, my legs feel like someone else's.",
-    "Give me a breather first, or they'll make me work again."
+    "Give me a breather first, or they'll make me work again.",
+    "Ugh, my shoulders are stiff as a rock. Let me lie down for a bit first.",
+    "Drilled way too long today. All I want is to slump into a chair.",
+    "My legs can barely lift anymore — please don't send me on another errand, my lord.",
+    "Let me rest a moment, or I won't even be able to hold my sword steady later.",
+    "Sigh, once I sit down I never want to get up. It's killing me.",
+    "These old bones of mine really can't hold out today.",
+    "Just got back from a full lap. All I want now is a hot bowl of soup and some sleep."
   ],
   "liu-yan": [
     "Ugh, a whole day of work, my back is killing me. Let me rest.",
     "My eyes are blurry from all these accounts. Quick break first.",
-    "So much to do today, I'm flopping down for a bit."
+    "So much to do today, I'm flopping down for a bit.",
+    "I've been on the road all day and my legs won't listen anymore. Let me sit for a bit.",
+    "The more I read this ledger, the longer it gets. My eyes are about to close on their own.",
+    "Ugh, my shoulders are sore and stiff. It'd be nice if someone gave them a pounding.",
+    "I'll lean against this pillar and catch my breath. Just a moment, that's all.",
+    "I talked way too much today. My throat feels as dry as sun-dried bamboo shoots.",
+    "I got so busy my tea went cold, and only now do I realize I never took a sip.",
+    "My head is full of numbers spinning around. I've got to let them rest first."
   ],
   "liu-ye": [
     "Too much scheming, my head's gone fuzzy.",
     "Let me rest a bit, this body can't keep up.",
-    "I've talked too much, my throat's dry."
+    "I've talked too much, my throat's dry.",
+    "Ugh, my back's aching. I need somewhere to lean for a bit.",
+    "My mind's been spinning in circles all day. I'd like to stop for a while.",
+    "Let me catch my breath, or I won't be able to string a sentence together.",
+    "My eyelids are getting heavy. Looks like I should turn in early.",
+    "This old frame of mine really can't hold out today.",
+    "Sit down and rest a while. The sky isn't going to fall.",
+    "Haah... all I want right now is to curl up with a cup of hot tea."
   ],
   "liu-zhang": [
     "Ugh, a full day of work and my back's killing me.",
     "Give me a minute to catch my breath.",
-    "Too much on my plate today. I'm wiped out."
+    "Too much on my plate today. I'm wiped out.",
+    "Work's piled up like a mountain these past few days. My shoulders can barely lift anymore.",
+    "Let me lean back and rest for a bit. Just a little while.",
+    "My eyes are so sore the words in the ledger are starting to dance.",
+    "I walked a lot more than usual today. My legs won't listen to me.",
+    "If I sit any longer I'll fall asleep. Let me just doze off for a moment.",
+    "I've been busy all day, and I haven't even had time for a sip of hot tea.",
+    "These old bones of mine... I'm only thirty but they feel fifty."
   ],
   "lu-bu": [
     "Fought all day, my arms are killing me. Gonna sit.",
     "Ugh, even I'm worn out. That's enough for today.",
-    "Don't bug me, I need a breather. My bones are falling apart."
+    "Don't bug me, I need a breather. My bones are falling apart.",
+    "Trained too hard today. My shoulders are filing a complaint.",
+    "Let me lean on the wall for a second. Just one second, and don't tell anyone.",
+    "My soles are burning. Are these flagstones doing this to me on purpose?",
+    "Phew... even catching my breath means waiting in line. This life is exhausting.",
+    "I want a long sleep. Whoever wakes me gets to borrow my spear — through the ribs.",
+    "Held my spear too long. My fingers are about to stop listening to me.",
+    "Don't let me standing fool you — my head's already flown off to my pillow."
   ],
   "lu-kang": [
     "My back's about to snap after this long day.",
     "Standing too long, my legs are numb. Let me sit.",
-    "My head's worn out. Let's skip the serious talk today."
+    "My head's worn out. Let's skip the serious talk today.",
+    "My shoulders ache like I've hauled grain sacks all day. Gotta give them a good rub.",
+    "My eyelids keep drooping. If I don't rest soon, I'll end up asleep on the desk.",
+    "I've been running back and forth all day, and my legs don't even feel like mine anymore.",
+    "Let me lean on the wall and catch my breath. I'll be back in shape in a bit.",
+    "Ugh, these old bones... wait, no, I'm only thirty!",
+    "After several days of nonstop work, even chewing my food feels like too much effort.",
+    "My head's buzzing. One more page of documents and I surrender."
   ],
   "lu-meng": [
     "Ugh, reading till midnight. My eyes are drooping.",
     "Training ran long today, my legs feel like jelly.",
-    "Let me sit a bit and catch my breath."
+    "Let me sit a bit and catch my breath.",
+    "I've been reading for several nights straight, and my eyes are so sore I can barely keep them open.",
+    "I'm going to lean on this pillar and rest for a bit. Don't tell anyone, okay?",
+    "My head's full of military strategy. Cram in any more and it'll overflow.",
+    "My back's aching. Looks like I can't just tough it out forever.",
+    "I ran around way too much today. I need a cup of hot tea to catch my breath.",
+    "Just a quick nap. Fifteen minutes from now, I'll be a hero again.",
+    "My shoulders are as hard as rocks. I should get someone to give me a massage one of these days."
   ],
   "lu-su": [
     "Ugh, days of ledgers, my back's about to snap. Let me rest.",
     "Met too many people today, my throat's dry.",
-    "Don't call me yet, I need to lie down a bit."
+    "Don't call me yet, I need to lie down a bit.",
+    "Walked so much today, my legs are turning to jelly.",
+    "Let me lean on this pillar for a bit — I'll be fine in a moment.",
+    "Been doing accounts all day, my eyes are swimming. Need to shut them for a second.",
+    "Right now all I want is to lie down and not care about anything.",
+    "My shoulders are so sore... if only someone would give them a quick rub.",
+    "Ugh, I just sat down and my eyelids already weigh a ton.",
+    "Feels like all my energy got sucked into the rice bran today."
   ],
   "lu-xun": [
     "Ugh, my brain's running too fast and now it's kind of fried.",
     "Give me a break first, I'll read the scrolls tomorrow.",
-    "Today wore me out. I need to lie down for a bit."
+    "Today wore me out. I need to lie down for a bit.",
+    "My eyes are a bit sore. Let me close them for a second. I'll be right back.",
+    "My head's been spinning all day. Right now I just want to sit quietly.",
+    "I need to find a corner and rest, or I won't be able to read a single character soon.",
+    "My shoulders are killing me. A scholar's body really can't take the abuse like a warrior's can.",
+    "I've thought about way too many things today, and my head's buzzing now.",
+    "If I push any further I'll probably pass out on my desk. I should go lie down first.",
+    "My feet are sore from all the walking. I'm going to sit for a bit, so don't laugh at me."
   ],
   "lu-yin": [
     "Running around nonstop, my back's aching.",
     "Let me rest a bit, the reports can wait.",
-    "Feeling worn out, I'll lean here for a breather."
+    "Feeling worn out, I'll lean here for a breather.",
+    "I've walked a lot today. Let me sit down and rest my feet for a bit.",
+    "My eyes are sore. I've been staring at official papers way too long.",
+    "My shoulders are stiff as a board. I need a good stretch.",
+    "Let me get a drink of water first, catch my breath, then get back to it.",
+    "I haven't slept much lately. I should turn in early tonight.",
+    "My legs feel heavy. Probably been on my feet too long.",
+    "After a whole day of work, all I want is to sit quietly for a while."
   ],
   "luo-xian": [
     "Ugh, days of nonstop work, my back aches.",
     "Let me rest a bit, my sword feels heavy.",
-    "My eyelids are drooping, give me a moment."
+    "My eyelids are drooping, give me a moment.",
+    "I've been on my feet all day, and my legs barely feel like mine anymore.",
+    "Let me lean against this pillar for a bit. Just a little while.",
+    "These case files have made my eyes ache. I need to shut them for a moment.",
+    "My shoulders are as stiff as rocks. Somebody come pound them for me.",
+    "Ugh, there's so much going on over in Yong'an. I'm turning in early tonight.",
+    "Let me drink some water and catch my breath. Even the biggest problems can wait till I do.",
+    "My back's complaining again. I guess I should spend less time on hard benches."
   ],
   "lv-dai": [
     "My bones are complaining. Let me sit for a while.",
     "Drilled too long today, my back aches. Don't bother me.",
-    "I'm worn out. We'll talk tomorrow, let me rest today."
+    "I'm worn out. We'll talk tomorrow, let me rest today.",
+    "These legs just won't cooperate today. Let me lean on this pillar for a bit.",
+    "Walked all day long. My eyelids are about to give up on me.",
+    "Don't let my straight back fool you. My waist has been begging for mercy.",
+    "Let me shut my eyes and rest. Just a quarter of an hour, I promise.",
+    "I've got to save my strength even for sipping tea. Today's been rough.",
+    "In my youth I could go a whole night without sleep. Now even a nap isn't enough.",
+    "This old frame is going to sleep like a log tonight."
   ],
   "lv-fan": [
     "My abacus fingers are sore. Let me rest a bit.",
     "My eyes are blurring. Give me a moment.",
-    "If I keep counting, I'll be listing myself as an expense."
+    "If I keep counting, I'll be listing myself as an expense.",
+    "I've been auditing all day. My back is about to give out.",
+    "Let me sit down for a bit. The numbers are swimming in front of my eyes.",
+    "Let me have some tea before I continue, or I might get a digit wrong.",
+    "After listening to the abacus all day, my ears won't stop ringing.",
+    "My shoulders are so sore. Please, my lord, don't pile on any more accounts.",
+    "I'm going to close my eyes for a quarter hour. Wake me when time's up.",
+    "A whole stack of receipts is piled on the desk. Just looking at it makes me sigh."
   ],
   "lv-kai": [
     "Ugh, a long day. My back is killing me.",
     "Let me sit a bit and catch my breath.",
-    "So tired today, the maps are blurring together."
+    "So tired today, the maps are blurring together.",
+    "I've been standing over maps all morning and my neck's gone stiff. I need a break.",
+    "My shoulders ache something awful. Probably from drawing so late last night.",
+    "Let me lean on the wall for a bit. Just a quick rest of my eyes and I'll be fine.",
+    "I can't even hold the brush steady. Guess I'll call it a day early.",
+    "My legs are getting wobbly. Let me find a chair and sit down.",
+    "Haaah... yawn after yawn, and I can't stop them.",
+    "The writing on the map is starting to swim. I'd better have a sip of water first."
   ],
   "ma-chao": [
     "Ugh, trained all morning, my legs are jelly. Quick break.",
     "This armor feels heavier today. Mind if I sit?",
-    "Done with several bouts. Give me a breather first."
+    "Done with several bouts. Give me a breather first.",
+    "Ugh, I ran too many laps today. My soles are practically smoking.",
+    "Lemme lean on this pillar and rest a bit. Just a little bit.",
+    "My stomach's growling so loud, even my spear feels heavier.",
+    "That last round of training was too intense. My arms are shaking a little.",
+    "I'll sit down and grab some water first, then go back to showing off.",
+    "My eyelids are so heavy. I really wanna lie on the grass and take a nap.",
+    "Lots of wind and sand today. My throat's totally dry."
   ],
   "ma-dai": [
     "I've covered every shift lately, my back's sore.",
     "Let me sit down, my legs are numb from standing.",
-    "Ran around all day. Give me a breather, please."
+    "Ran around all day. Give me a breather, please.",
+    "Let me lean on this pillar for a bit. My eyelids are about to give out.",
+    "After running back and forth these past few days, my legs don't even feel like mine.",
+    "Can I catch my breath first? I promise I'll perk right up afterward.",
+    "Covering shifts until midnight and getting woken at dawn is wearing me out.",
+    "I'm gonna sit for a minute. Standing all day, my back's practically filing a complaint.",
+    "That's three yawns in a row. If I don't rest soon, I'm going to fall asleep right here.",
+    "My shoulders ache so much that even carrying a pack feels heavy."
   ],
   "ma-liang": [
     "Ugh, my brain's been running hot. I'm worn out.",
     "Let me catch my breath. My eyebrows are drooping.",
-    "I crunched too many numbers today. My eyes are blurry."
+    "I crunched too many numbers today. My eyes are blurry.",
+    "I wrote so many characters today that my wrist is a little sore.",
+    "Let me lean back for a moment. This chair is extra comfy today.",
+    "After a whole day of work, all I want is to sit quietly for a bit.",
+    "If I keep staring, the characters are going to start jumping off the page. Time for a break.",
+    "My shoulders are a bit stiff. I should get someone to give me a massage one of these days.",
+    "I used my brain way too much today. I don't even feel like talking right now.",
+    "Just let me close my eyes for a quick nap. I'll be fine in a bit."
   ],
   "ma-teng": [
     "Rode all day. My back's about to snap. Let me rest.",
     "Fought all afternoon. I just want to lie down now.",
-    "Getting old. Even this little work makes me sigh."
+    "Getting old. Even this little work makes me sigh.",
+    "Ugh, this old frame starts complaining the moment I stand too long.",
+    "Let me lean on the wall a moment. Just need to catch my breath.",
+    "Walked way too much today. My legs aren't listening anymore.",
+    "My eyelids are so heavy. I'll just close them for a second. Just one.",
+    "That chair looks pretty good. I'd better go claim it.",
+    "I'm really tired, but don't go telling everyone.",
+    "Give me a quarter of an hour's rest and I'll be a hero again, I swear."
   ],
   "ma-yun-lu": [
     "Rode all day, my legs feel like they're not mine.",
     "That's it for today, I need to lie down for a bit.",
-    "Ugh, my arms ache from riding. Too tired to talk."
+    "Ugh, my arms ache from riding. Too tired to talk.",
+    "I trained a bit too much today. My shoulders are protesting, I need a breather.",
+    "Let me lean against the wall and sit for a sec. My legs are really going wobbly.",
+    "My eyelids are so heavy. If I don't lie down soon, I might fall asleep standing up.",
+    "Just let me catch my breath, and I'll be a hero again in no time.",
+    "Even the horse is yawning. Guess it's time to call it a day.",
+    "Ugh, tired as I am, this hot cup of tea makes it so much better.",
+    "I've been riding most of the day and my back can barely straighten. Give me a moment."
   ],
   "ma-zhong": [
     "My legs ache from standing so long. Let me sit down.",
     "Drills wore me out. Gotta catch my breath.",
-    "Can't go on right now. Give me a minute."
+    "Can't go on right now. Give me a minute.",
+    "After these last few days of drills, even lifting my arm feels heavy.",
+    "Let me lean against this pillar for a bit. It's no big deal.",
+    "My eyelids are drooping. Probably didn't sleep well last night.",
+    "My shoulders are killing me. Gotta get someone to give them a good pounding one of these days.",
+    "Honestly, all I want right now is to crash and sleep the whole day away.",
+    "Been walking most of the day. My feet are about to blister.",
+    "Ugh, these old bones are already acting up, and I'm only thirty."
   ],
   "man-chong": [
     "Staring at ledgers all day wore my eyes out.",
     "So much to worry about. I need a break.",
-    "My head's spinning. All I want is a bed."
+    "My head's spinning. All I want is a bed.",
+    "I've checked the numbers over and over today. My back's about to give out.",
+    "Let me sit for a bit and catch my breath before I keep counting.",
+    "The words are starting to swim. Time to close my eyes for a moment.",
+    "Barely slept these past few days. My shoulders are stiff as stone.",
+    "Let's put the brush down. Keep staring at this and I'll misread a number.",
+    "I've talked myself hoarse. I just want some peace and quiet.",
+    "Ugh, a whole day of signing off documents. My wrist is sore and numb."
   ],
   "mao-jie": [
     "Too long on the abacus. My fingers are numb.",
     "I ran between the granaries all day. Almost worn out.",
-    "Let me rest a moment. The ledgers can wait till tomorrow."
+    "Let me rest a moment. The ledgers can wait till tomorrow.",
+    "Three straight days of checking accounts, and my eyes can barely stay open.",
+    "My back's a little sore. I'll just sit for a moment, and I'll be fine.",
+    "After counting all the grain carts today, my legs don't even feel like mine.",
+    "Ugh, let me lean against this pillar and rest. Just for a second.",
+    "My head is nothing but numbers right now. Let me drink some water in peace first.",
+    "If I keep calculating, I'm bound to make a mistake. Better to rest first.",
+    "My shoulders are terribly stiff. Guess it's time to get up and walk around."
   ],
   "meng-da": [
     "Ugh, all that running around wore me out. Let me sit.",
     "Walked way too much today. My legs are done.",
-    "I need a break. Let's talk later, okay?"
+    "I need a break. Let's talk later, okay?",
+    "Ugh, I've been busy for days straight. All I want is a chair to flop into.",
+    "My lord, can I take a breather? My back's about to give out.",
+    "I'm so tired today I don't even have the energy to switch bosses.",
+    "My legs are killing me. Let me sit down and have some water first.",
+    "Busy like this, I'm gonna have to reevaluate my whole work arrangement.",
+    "My eyelids are so heavy. Let me shut my eyes for three minutes, just three.",
+    "I've been running around way too much these past few days. I need to catch up on sleep."
   ],
   "mi-heng": [
     "Yelled all day, my throat's shot. Need a break.",
     "Ugh, too dry to talk, I can't even face the drum.",
-    "Quiet please, let me lean on this pillar and nap."
+    "Quiet please, let me lean on this pillar and nap.",
+    "I've flapped my lips too much today — time to let them rest.",
+    "My shoulders are killing me. Roasting people is physical labor, you know.",
+    "Don't talk to me, I'm shutting my eyes for a quarter hour.",
+    "Ugh, too much talent is exhausting. I need to lie flat for a bit.",
+    "I've gripped these drumsticks so long my hand's about to cramp.",
+    "Let me get a sip of water first — this mouth's already working overtime today.",
+    "My eyelids are so heavy, I don't even have the energy to mock anyone."
   ],
   "mi-shi": [
     "I ran around all day. My legs are about to give out...",
     "My eyelids are so heavy. I'll rest now, we can talk tomorrow.",
-    "I'm exhausted. Bring me a warm cup of tea and let me lean back."
+    "I'm exhausted. Bring me a warm cup of tea and let me lean back.",
+    "I've run back and forth so many times today, my back can barely straighten up.",
+    "Mm... let me sit here for a bit. Just a little bit, okay?",
+    "I was so busy all day I forgot to eat, and now my vision's going dark.",
+    "I just want to collapse onto the couch and sleep till dawn, without a care in the world.",
+    "My shoulders ache so much. If only someone would give them a squeeze.",
+    "Haah, let me catch my breath. If I don't sit down soon, my legs are going on strike.",
+    "Work's piled up like a mountain today. I just want a sip of hot tea to get my strength back first."
   ],
   "mi-zhu": [
     "Three days of counting coins. My eyes are blurring, I need a break.",
     "Ran the supply road all day. My legs are done, let me sit.",
-    "Money can't buy rest. Think I'll turn in early tonight."
+    "Money can't buy rest. Think I'll turn in early tonight.",
+    "My shoulders are killing me. Let me lean on this pillar and rest a bit.",
+    "I've been running back and forth all day, and the soles of my feet are burning.",
+    "My eyelids feel like they're filled with lead. I'll just close my eyes for a moment.",
+    "I haven't stopped all day. I haven't even had a sip of hot soup yet!",
+    "Sigh, I may not be that old, but these old bones are starting to give out.",
+    "The ledgers are piled up like a little mountain. I need to catch my breath before I keep going.",
+    "My back's gone stiff. A good pounding should loosen it up."
   ],
   "mu-lu-da-wang": [
     "Ugh, summoning beast after beast, my back's killing me...",
     "Let me sit a sec. These big guys eat a ton, not easy keeping them.",
-    "So tired. Give me a breather, I'll hold the stage tomorrow."
+    "So tired. Give me a breather, I'll hold the stage tomorrow.",
+    "Calling this many beasts, my voice is nearly shot. Let me grab some water.",
+    "Ugh, rehearsed all day today. My legs are jelly.",
+    "I've got to look after every one of these big guys. I'm doing the work of ten people!",
+    "Lemme lean on the white elephant for a bit. His back's the comfiest.",
+    "My eyelids are so heavy. A nap would be amazing right now.",
+    "Today's entrance was such a huge production. I just wanna lie flat and not move.",
+    "My back is killing me. Being a pet master isn't something just anyone can handle."
   ],
   "pan-jun": [
     "Piles of paperwork all week. Need a breather.",
     "My head's spinning. Let me sit a while.",
-    "That's enough for today. Tomorrow's another day."
+    "That's enough for today. Tomorrow's another day.",
+    "My eyes are a bit sore. Let me close them for a moment before I keep reading.",
+    "I walked too much today — my legs are about to stop listening to me.",
+    "I went through a huge pile in one go. My wrist deserves a break too.",
+    "I'm not slacking off. I just need to catch my breath.",
+    "I'll have to sip this tea slowly, or I really won't be able to hold on.",
+    "No matter how urgent the work is, let me sit down and recover first.",
+    "My shoulders are killing me — probably from being hunched over the desk so long."
   ],
   "pan-zhang": [
     "Ugh, I've been running all day. My legs are giving up.",
     "Had too much to drink, my head's spinning a bit. Gotta rest.",
-    "Enough fighting for today. I'm sleeping, and we'll talk tomorrow."
+    "Enough fighting for today. I'm sleeping, and we'll talk tomorrow.",
+    "Ugh, my back feels like somebody stomped on it. I've got to sit down right now.",
+    "Walked way too much today. I'm about to wear a hole through my boots.",
+    "Let me lean on the wall for a bit. Just a bit, I swear.",
+    "My arms feel like they're filled with lead. Let me put down the blade and catch my breath.",
+    "My eyelids keep getting heavier. All I want right now is to flop down and sleep.",
+    "Got so busy today I didn't even get a sip of hot tea. What a rotten life.",
+    "My legs are going wobbly. I'm gonna sit here for a minute, so don't rush me, okay?"
   ],
   "pang-de": [
     "Ugh, fought all day. My back is killing me.",
     "Let me catch my breath. The blade feels heavy.",
-    "Just let me sit a bit. Don't bug me right now."
+    "Just let me sit a bit. Don't bug me right now.",
+    "Ow, my shoulders ache like I've been carrying a mountain.",
+    "Let me rest a bit. I need to catch my breath before I go on.",
+    "I've run so much today my legs don't feel like mine anymore.",
+    "Sit down, sit down. Let me lean on my coffin and nap for a moment.",
+    "I'm tired, sure, but I can hold on. I just want a sip of water.",
+    "My back and waist are killing me. This job is no walk in the park.",
+    "Don't call me just yet, I'm recharging. Back in a minute."
   ],
   "pang-tong": [
     "Ugh, my brain's running too hot right now.",
     "Give me a breather, the plans can wait.",
-    "I've been scheming all week, my eyes are sore."
+    "I've been scheming all week, my eyes are sore.",
+    "Ugh, my shoulders are so stiff. After thinking all day, even my bones are doing mental work.",
+    "Let me lie down for a bit, just a bit. The plans aren't going anywhere.",
+    "I've done too much calculating today, the words in front of me are dancing.",
+    "Mm... I'll close my eyes for five minutes. Wake me if anything comes up.",
+    "My head's buzzing. The ideas are probably fighting in there.",
+    "Please, no more new ideas. I'm completely booked up over here.",
+    "I just want to lie in the yard and not worry about any schemes at all."
   ],
   "peng-yang": [
     "My head's spinning. I just want to lie down.",
     "Talked too much today, my throat's all hoarse.",
-    "Let me rest a while. I'm not as young as I was."
+    "Let me rest a while. I'm not as young as I was.",
+    "Ugh, I've been running around all day and my legs are about to stop listening to me.",
+    "Let me lean against this pillar and rest my eyes for a bit. Don't wake me, I mean it.",
+    "I've overused my brain today. Now all I want is to flop down and zone out.",
+    "My shoulders are killing me. I need to get someone to knead them one of these days.",
+    "I can't stop yawning. Looks like I'll turn in early tonight.",
+    "My mouth's gone dry from all the talking. Have mercy, my lord, and get me a cup of water.",
+    "If I keep pushing on, I'm going to end up asleep on the desk. Not good."
   ],
   "qin-mi": [
     "Ugh, talked all day, my mouth is worn out. Let me rest.",
     "Too many words today, my brain's running slow. I'll sit a bit.",
-    "Okay, I'm done. Let's argue another day, I need a break."
+    "Okay, I'm done. Let's argue another day, I need a break.",
+    "I've been talking all afternoon and my tongue's about to tie itself in knots. Let me lean on the wall for a bit.",
+    "My head's been spinning way too much today. All I want now is to zone out in peace.",
+    "My lord, let me sit for a moment. I'll get back to reasoning with you once my throat recovers.",
+    "Ugh, who knew talking could wear you out this much? It's more tiring than hauling books.",
+    "My eyelids are getting heavy. Let me close my eyes and rest, and please don't ask me any questions.",
+    "Seems I've burned through my spit too fast today. I need a couple sips of tea to recover.",
+    "I'm worn out, worn out! If I don't rest soon, everything I say is going to turn into a tongue twister."
   ],
   "quan-cong": [
     "Handing out grain for days, my back's about to snap. Let's rest.",
     "I've been counting so long my head's spinning.",
-    "Let me sit a bit, standing too long numbs my legs."
+    "Let me sit a bit, standing too long numbs my legs.",
+    "I've hauled rice sacks all day, and this old back of mine is about to file a complaint.",
+    "Let me sit down and catch my breath first. Carry any more and I'll turn into a rice sack myself.",
+    "So many social calls these past few days, I haven't even had time to drink water.",
+    "My hands are aching. I'll probably sleep straight through till morning tonight.",
+    "I don't care how many friends I've got, I need a nap first.",
+    "My legs feel heavy. Maybe it's time I learned how to slack off.",
+    "All this smiling and small talk, my cheeks are about to freeze that way."
   ],
   "sha-mo-ke": [
     "Ugh, my mace got heavy. Let me sit a bit.",
     "Phew... my bones feel soft. Just a quick breather.",
-    "Trained too hard today. All I want is to lie still."
+    "Trained too hard today. All I want is to lie still.",
+    "Ugh, I swung too many times today, my arms are getting sore.",
+    "Lemme lean on the wall for a bit. Mace goes over there to rest.",
+    "Gotta catch my breath. Once I recover, I'll spar with you.",
+    "My eyelids are heavy as my mace. I'm gonna shut 'em for a quick nap.",
+    "My legs are a bit wobbly. Even the Barbarian King has to sit down today.",
+    "Hey, don't laugh. Fighting never wears me out, but walking sure does.",
+    "Water first, then let me flop for a while. I'll be good in no time."
   ],
   "shen-pei": [
     "All these patrols, my legs are about done.",
     "Ah, too old for late nights on defense duty.",
-    "Let me sit a moment before more paperwork."
+    "Let me sit a moment before more paperwork.",
+    "I haven't slept well for several nights running. My eyelids weigh as much as the city gate.",
+    "Let me lean on this pillar for a bit. Don't bother me.",
+    "My back's aching. This job is anything but easy.",
+    "Paperwork has piled up like a mountain these past few days. My head's spinning.",
+    "Ugh, I've shouted myself hoarse. Water first, then we talk.",
+    "I walked the entire wall. My legs barely feel like mine anymore.",
+    "I'm just catching my breath. Don't think I've let my guard down."
   ],
   "sima-shi": [
     "My eyes are throbbing again. I'm calling it a day.",
     "I've been on my feet too long. Need to sit before my back gives out.",
-    "My head's spinning from all that thinking. Just want to lie down."
+    "My head's spinning from all that thinking. Just want to lie down.",
+    "My eyes can't hold out any longer. I'll close them for a moment, so don't wander off.",
+    "I've talked too much today. My throat's gone a bit hoarse.",
+    "My legs feel wobbly. Let me lean back and rest a bit. I'll be fine in no time.",
+    "The moment I look down at the writing I get dizzy. Guess I really have to put the brush down.",
+    "After a whole day of work, all I want is a cup of hot tea and some quiet time to zone out.",
+    "My shoulders ache like I've been carrying a sack of rice. Someone needs to give me a massage.",
+    "If I push on, I'm afraid my eyes will throw a fit. Better to rest."
   ],
   "sima-yi": [
     "Ugh, a full day of work and my bones feel ready to fall apart. Let me rest.",
     "I've been overthinking all day. My brain won't turn anymore.",
-    "Just let me sit still. No serious talk right now, alright?"
+    "Just let me sit still. No serious talk right now, alright?",
+    "Only walked a few steps today and my legs are already acting up.",
+    "My eyelids are so heavy. Just let me lean on this pillar and shut my eyes for a bit.",
+    "This old body, the moment it gets tired I'm tempted to fake being sick. Wait, no, I'm really tired.",
+    "Don't call me just yet. I need to catch this breath nice and slow.",
+    "My back's a little sore. Probably from sitting too long, or maybe from thinking too much.",
+    "Afternoons are when sleepiness hits hardest, so I'll just go along with it and nap for a while.",
+    "Give me one more quarter of an hour, and after that I promise I'll be full of energy."
   ],
   "sima-zhao": [
     "Phew, been busy all day. My back's about to snap.",
     "Let me sit for a bit, I've been standing too long.",
-    "I'm beat today, I can barely talk."
+    "I'm beat today, I can barely talk.",
+    "I've been standing around dealing with so many people today that my smile's gone stiff.",
+    "Let me lean on this pillar for a moment. Just a moment, really.",
+    "Keeping a straight face everywhere I go is more tiring than fighting a battle.",
+    "My feet are killing me. I should've skipped a couple of laps around the corridor this morning.",
+    "I want to sleep, but I'm afraid the moment I doze off, someone will wake me up for work.",
+    "My lord, let me catch my breath. This face has done enough acting for one day.",
+    "My eyelids are so heavy. I don't even have the energy to scheme. I mean, to think."
   ],
   "sun-ce": [
     "Fought all day, my back's about to snap. Gotta lie down.",
     "Ugh, so tired. I need a nap somewhere.",
-    "Trained too hard today, my arms won't lift. Time to rest."
+    "Trained too hard today, my arms won't lift. Time to rest.",
+    "My legs are a little sore. Let me find a chair and sit for a moment, I'll be right as rain.",
+    "The sun today is making me dizzy. I've got to catch my breath.",
+    "Ugh, this shoulder's as stiff as a rock. Gotta give it a good rub.",
+    "I'll take a quick nap first, and once I've got my energy back, I'll spar with you.",
+    "After training this long, I barely have the strength left to drink water.",
+    "My eyelids are so heavy... I'll just close them for a little bit, not for long.",
+    "Aw man, I've been running all day. All I want now is to collapse on the couch."
   ],
   "sun-hao": [
     "Ugh, a whole day of this, my back is killing me.",
     "Okay, I'm done. Let me lie down for a bit.",
-    "That's it for today, I'm off to bed."
+    "That's it for today, I'm off to bed.",
+    "*yawn* My eyelids are so heavy. Please don't lecture me too much, my lord.",
+    "I'm out of breath after just a few steps. Guess I really should eat a little less.",
+    "Let me lean on this pillar for a bit. Just a tiny rest, I promise.",
+    "My head's all foggy. I can't even tell the black pieces from the white ones right now.",
+    "I played way too hard today. My bones feel like they're about to fall apart.",
+    "Nope, I need a soft cushion first, or I won't have the energy to keep talking.",
+    "Ugh, even yawning feels like too much effort. How miserable."
   ],
   "sun-huan": [
     "Ugh, busy for days. My legs feel like someone else's.",
     "Let me sit a bit and catch my breath.",
-    "Fought hard today. Let's go at it again tomorrow."
+    "Fought hard today. Let's go at it again tomorrow.",
+    "I walked way too much today. The soles of my feet are about to wear through.",
+    "Let me lean on this pillar for a bit. Just half an hour with my eyes closed and I'll be fine.",
+    "My shoulders are killing me. I probably swung my spear too hard yesterday.",
+    "Ugh, and I'm starving too. If I don't eat something soon, I won't have any strength left.",
+    "I just want to lie flat and sleep, and not worry about anything.",
+    "I've yawned so much my jaw hurts. Maybe I should turn in early?",
+    "My lord, let me sit down first. I'll get back to work once I catch my breath."
   ],
   "sun-jian": [
     "Ugh, fought all day, my back's about to snap.",
     "Let me sit, my bones are falling apart.",
-    "Charged too hard today, I just want to lie down."
+    "Charged too hard today, I just want to lie down.",
+    "Ugh, my legs are so sore I can barely stand.",
+    "Let me catch my breath, then I'll go another round with you.",
+    "Overdid the drills today. All I want now is to sit and zone out.",
+    "My shoulders are killing me. I need somewhere to lean back for a bit.",
+    "Don't rush me, just let me breathe a few times and I'll bounce right back.",
+    "Tired, sure, but it's the kind of tired I actually like.",
+    "My eyelids are getting heavy. I'll close my eyes for a moment, back in a bit."
   ],
   "sun-jun": [
     "Back-to-back meetings. My head's about to split, let me rest.",
     "Signed a mountain of memorials, my shoulders are killing me.",
-    "Too worn out today. Don't push me, I'm going to lie down."
+    "Too worn out today. Don't push me, I'm going to lie down.",
+    "Been on my feet all morning. My legs barely feel like mine anymore.",
+    "My eyelids are so heavy. Let me lean against the wall with my eyes shut for a bit.",
+    "Way too much going on lately. I need somewhere to catch my breath.",
+    "I've talked myself hoarse. Let me have some water before I go on.",
+    "Stared at account books for days straight. Everything's starting to swim.",
+    "Tired or not, once I've slept enough, my word is still final.",
+    "Don't bug me. All I want right now is to slump in this chair and zone out."
   ],
   "sun-li": [
     "Ugh, been standing too long. My legs are aching.",
     "Long day. My eyelids are about to give up on me.",
-    "Pretty worn out. Let me sit a bit before we go on."
+    "Pretty worn out. Let me sit a bit before we go on.",
+    "Ugh, my back is killing me. I need to lean on a pillar for a bit.",
+    "I've been busy for days straight. I've got to find somewhere to lie down for a while.",
+    "My shoulders are stiff as a rock. I can't even rub the knots out.",
+    "Let's call it a day here. I'm going to catch my breath.",
+    "The soles of my feet are burning. Keep walking and I'll wear through my shoes.",
+    "I've talked myself hoarse. Let me get a drink of water before I go on.",
+    "Sure, I'm tired, but give me a quarter of an hour and I'll be good as new."
   ],
   "sun-lu-ban": [
     "Ugh, scheming all day wears a girl out. Gonna rest.",
     "Days of running around and my patience is gone.",
-    "I can't anymore. Let me lean here. No more talking."
+    "I can't anymore. Let me lean here. No more talking.",
+    "I walked so much today, my feet don't even feel like mine anymore.",
+    "My eyelids are so heavy. Let me close my eyes for a bit. Just a little bit, okay?",
+    "Those people chatter on and on. My ears are ringing from all the noise.",
+    "My back and waist are aching. Won't somebody come rub my shoulders?",
+    "If I don't rest soon, my good temper is going to run away.",
+    "Ugh, what a draining day. I just want to go back to my room and lie there, staring into space.",
+    "I'm so sleepy I don't even have the energy to come up with any mischief."
   ],
   "sun-lu-yu": [
     "Ugh, my head's full. I want to lie down a bit.",
     "I'm kinda worn out. Just let me sit for a while.",
-    "So many things today. I need a quick break."
+    "So many things today. I need a quick break.",
+    "Ah, my eyes are practically closing on their own. Just let me rest them for a moment.",
+    "My shoulders are a bit stiff. I think I'll lean by the window and rest for a while.",
+    "I talked more than usual today, and my throat's a little dry.",
+    "My feet are sore. Let me find a softer cushion to sit on.",
+    "After a whole day of bustle, all I want now is to listen to the wind outside.",
+    "Mm, my head feels heavy. I'd like to be quiet for a little while.",
+    "Haah, if I stay in a crowded place too long, I get tired really easily."
   ],
   "sun-qian": [
     "Ugh, talked so much my tongue's tying itself up.",
     "My legs ache. Just let me sit for a moment.",
-    "Seven visits today. I'm really worn out..."
+    "Seven visits today. I'm really worn out...",
+    "Been running around so much these days, my soles are about to wear through.",
+    "Let me lean here and rest a bit. I'll be back to my smooth-talking self in no time.",
+    "Spent all day on pleasantries. Even drinking water feels like work.",
+    "My legs are really sore. Let me sit down and catch my breath.",
+    "I've been smiling so much today my face has gone stiff. It needs a rest too.",
+    "My lord, let me close my eyes for a moment. Fifteen minutes, that's all.",
+    "Busy, but worth it. It's just this old frame that can't quite keep up."
   ],
   "sun-quan": [
     "So much work lately, I can barely lift my head.",
     "Busy till nightfall. My eyelids are heavy.",
-    "Even I deserve a lazy day now and then."
+    "Even I deserve a lazy day now and then.",
+    "Three meetings today, and my ears are ringing.",
+    "Let me lean here for a bit. Just a quarter of an hour.",
+    "My head's full of everyone's opinions, it's a total mess in there.",
+    "My shoulders are killing me. I need to get someone to give me a massage one of these days.",
+    "I'm going to close my eyes for a bit. Wake me if anything comes up.",
+    "I've been on my feet all day, and my legs have stopped listening to me.",
+    "Once I finish this tea, I'm heading back to my room to lie down."
   ],
   "sun-shang-xiang": [
     "Ugh, I've shot arrows all day. My arms ache.",
     "Let me sit down a bit, my legs are giving out.",
-    "I'm wiped out today. Let's hang out later."
+    "I'm wiped out today. Let's hang out later.",
+    "Ow, my back aches like a horse stepped on it.",
+    "I walked way too much today. My feet feel like they're on fire.",
+    "Let me lean on you for a sec. My eyelids feel like they've got iron weights on them.",
+    "Mm, all I want right now is to flop onto the couch and forget everything.",
+    "I've trained for so long my arms are shaking when I lift them.",
+    "Don't bother me, okay? I really need a good breather.",
+    "What a long day. I can't even be bothered to talk anymore."
   ],
   "sun-shao": [
     "Back-to-back meetings. My head's spinning...",
     "Let me rest a bit. Just some water, then I'll go on.",
-    "My eyes are burning. Time to get some air."
+    "My eyes are burning. Time to get some air.",
+    "I ran around to so many offices today. My legs hardly feel like mine anymore.",
+    "Let me sit down for a bit. My shoulders are stiff as a slab of stone.",
+    "The paperwork's piled higher than I am. I just want to sleep straight through till noon tomorrow.",
+    "I've talked myself hoarse. Just let me zone out quietly for a while.",
+    "Three more to approve at this hour... I need a moment to catch my breath.",
+    "My back's a bit sore. I'll get up and walk around a little, then come back to it.",
+    "I haven't been sleeping much lately. If I don't catch up soon, I'll start seeing every character double."
   ],
   "sun-sheng": [
     "Three scrolls in a row. My hand aches, so I'm resting.",
     "My head's spinning from thinking too much.",
-    "Pour me some tea, or my brush won't stay steady."
+    "Pour me some tea, or my brush won't stay steady.",
+    "My eyes are going blurry. The characters have started dancing on their own.",
+    "My shoulders are killing me. This brush is heavier than a sword.",
+    "I've been writing too long. My head's buzzing. Gotta take a break.",
+    "Let me just lie down for a sec. Just a little one, I promise.",
+    "My wrist is shaking. Keep going and my writing'll turn into total scribbles.",
+    "I talked way too much today. My throat's gone hoarse.",
+    "So sleepy I can't even smell the ink anymore."
   ],
   "sun-yi": [
     "Ugh, been running all day. My legs are jelly.",
     "So tired. Gonna catch my breath for a sec.",
-    "Used up all my fire. Now I just wanna lie down."
+    "Used up all my fire. Now I just wanna lie down.",
+    "Ugh, my legs feel like they're filled with lead. I really can't walk anymore today.",
+    "Let me lean on this pillar and catch my breath, just a minute, don't rush me.",
+    "After training the whole morning, my arms ache so much I can't even hold a teacup steady.",
+    "I'll close my eyes for a bit. If something comes up, make sure to call me.",
+    "Hungry and tired at the same time, that combo is the worst.",
+    "Let's call it a day. If I keep moving, I'm afraid I'll drop my spear.",
+    "My eyelids are so heavy. I just sat down and already wanna sleep, my body won't listen to me."
   ],
   "taishi-ci": [
     "Drew the bow too long, arms are sore. Need a break.",
     "Ran so many errands, my legs are about to give out.",
-    "Pretty worn out. Just gonna grab some water first."
+    "Pretty worn out. Just gonna grab some water first.",
+    "Running back and forth all day, my shoulders ache like I'm carrying a mountain.",
+    "Let me lean against the wall and rest for a bit. Just a minute, that's all.",
+    "My eyes are getting blurry. I'd better close them for a moment before I aim.",
+    "Walked all day and the soles of my shoes are nearly worn through.",
+    "My fingers are numb from drawing the bow. I'll set it down and rest.",
+    "Ugh, I'm hungry too. I'll grab something to eat in a bit.",
+    "My back's stiff. I need to stand up and stretch out a little."
   ],
   "tao-qian": [
     "Ugh, a full day of work and my back is killing me.",
     "I'm getting old. Once I sit, I don't want to stand.",
-    "Too much today. Let me catch my breath first."
+    "Too much today. Let me catch my breath first.",
+    "Ugh, I've been sitting all day. I'm about to flatten this chair.",
+    "My eyes are sore, and the words on the bamboo slips are starting to swim.",
+    "I talked too much today and my throat's gone a bit hoarse. Let me have some quiet for a while.",
+    "My shoulders are so stiff. If only someone would give them a few thumps.",
+    "Sigh, one thing after another. When do I get to take it easy?",
+    "Let me close my eyes and lie down for a moment, just a moment. I won't sleep long, I promise.",
+    "A few steps and I'm already out of breath. Getting old, I can't deny it anymore."
   ],
   "tian-chou": [
     "Ugh, a full day on mountain roads. My legs are done.",
     "Too much to handle today. I need to lie down a bit.",
-    "My head's foggy. Give me a moment to rest."
+    "My head's foggy. Give me a moment to rest.",
+    "These legs of mine walked a lot more than usual today. Time for a good rest.",
+    "Let me sit down for a moment. I'll catch my breath, then we can keep talking.",
+    "My eyelids are getting heavy. I'll just lean against the wall and shut my eyes for a bit.",
+    "After lugging that pack all day, my shoulders hardly feel like mine anymore.",
+    "I'm really worn out today. Could we keep dinner simple?",
+    "I've got blisters on the soles of my feet. Need to find some herbs to put on them.",
+    "Let me rest a moment. Once I've come back to myself, I'll chat with you."
   ],
   "tian-feng": [
     "Talked all day, my mouth is dry.",
     "My brain's fried from all the warnings. Let me rest.",
-    "Arguing with people wore me out. Gonna lie down."
+    "Arguing with people wore me out. Gonna lie down.",
+    "I've been talking all morning. Now I just want to sit quietly and zone out.",
+    "My back's a bit sore. Let me lean on this pillar and rest a bit before we go on.",
+    "My eyelids are so heavy. I'm just going to rest my eyes for a moment, so don't bug me.",
+    "One lap around the corridor and my legs are jelly. I really should've slept more.",
+    "Talking people into things is harder than hauling bricks. Let me grab some water first.",
+    "My throat's on fire. Somebody pour me some hot tea, please.",
+    "I talked way too much today. Even I'm sick of hearing myself. Let me have some quiet."
   ],
   "wang-hun": [
     "Ah, getting old, my legs ache after standing too long.",
     "Long day. I need a minute to catch my breath.",
-    "Let me sit first, we can talk business later."
+    "Let me sit first, we can talk business later.",
+    "Ugh, I ran around so many times today, I can hardly straighten my back.",
+    "Let me lean on something for a bit. These old bones need a breather.",
+    "After a whole half-day of work, all I want is a good lie-down.",
+    "Let's set the work aside for now. I need to catch my breath.",
+    "My eyelids keep getting heavier. If I don't rest soon, I'll nod right off.",
+    "What a draining day. Don't come looking for me again later, alright?",
+    "I'll just sit for a little while. You go ahead and carry on, my lord, don't mind me."
   ],
   "wang-ji": [
     "Ran too many sessions back to back. My brain needs a break.",
     "I've stared at risk tables until my eyes blur. Quick rest.",
-    "Crunched too many numbers today. Let me sit down for a bit."
+    "Crunched too many numbers today. Let me sit down for a bit.",
+    "My eyes are kind of sore... let me close them for a bit. Just a moment, I promise.",
+    "I've been on my feet most of the day and my legs are going numb. Let me sit and catch my breath.",
+    "The paperwork today is piled higher than a mountain. I need to breathe for a second.",
+    "My head's all buzzy. Let me have a cup of hot tea first, then I'll keep going.",
+    "My shoulders are stiff as a rock. I need somewhere to lean for a while.",
+    "If I keep calculating, I'll probably mess up one plus one. Time to stop for a bit.",
+    "*yawn* We walked way more than planned today. The soles of my feet are aching."
   ],
   "wang-lang": [
     "Ugh, I've talked all day. My throat is dry, I need a rest.",
     "My head is spinning from all that thinking. Let me lean here.",
-    "Said too much. All I want now is water, no questions please."
+    "Said too much. All I want now is water, no questions please.",
+    "I've been standing and arguing so long my legs are wobbly. Let me find a seat.",
+    "My head's stuffed with too much reasoning today. I need to blank out. Don't talk scholarship with me.",
+    "My eyelids are heavy. I'm going to shut my eyes for a bit. Call me if something's up, really.",
+    "My mouth is so dry. Let me grab some water, and then I'll pick up where I left off.",
+    "Ugh, a whole day of arguments spinning around in my head. I want them to quiet down for a moment.",
+    "I just need a short break. It's not that I don't want to talk, I really need to catch my breath.",
+    "I've talked too much today. Even I think I'm noisy. Let's have some quiet."
   ],
   "wang-ping": [
     "Ugh, too much drilling today. My legs are done.",
     "Standing too long. Let me catch my breath.",
-    "I'd love to lie down and sleep off everything."
+    "I'd love to lie down and sleep off everything.",
+    "Walked way too much today, the soles of my feet are burning.",
+    "Let me sit for a sec. Just a sec, really.",
+    "My eyelids are heavy. Let me shut my eyes and rest a bit first.",
+    "My shoulders are killing me, probably from hauling too much yesterday.",
+    "Right now all I want is a bowl of hot soup and then no thinking at all.",
+    "Been on my feet all day, my back's staging a protest.",
+    "Don't mind me, my lord, I just need to lean on the wall and catch my breath."
   ],
   "wang-shuang": [
     "Phew... my arms are sore from all the swinging.",
     "Ran around all day, my legs are done. Let me sit.",
-    "Fought way too hard today. Just want to lie down."
+    "Fought way too hard today. Just want to lie down.",
+    "Phew, I charged way too hard today. My back's about to give out.",
+    "Let me lean on the wall for a bit. My eyelids are so heavy.",
+    "My arms ache so bad they don't feel like mine. Even lifting a bowl is a struggle.",
+    "I'm a little worn out, my lord. Let me sit down and grab some water.",
+    "After swinging the hammer all day, all I want is to collapse into bed.",
+    "My legs are jelly. I could probably sleep straight through to tomorrow noon.",
+    "Don't make me train anymore. Even yawning feels like hard work right now."
   ],
   "wang-yi": [
     "Been on my feet all day, I need a rest first.",
     "These old bones aren't what they used to be. I'm worn out.",
-    "Don't talk to me yet, I have to lie down before I can move."
+    "Don't talk to me yet, I have to lie down before I can move.",
+    "I've been on my feet in the counting room all day. My shoulders are so stiff I can barely move.",
+    "Let me sit down for a moment, just a little one. A sip of tea and I'll be fine.",
+    "My eyes are so sore, and those numbers are practically spinning in front of me.",
+    "I've run back and forth so many times today, I think my soles are about to blister.",
+    "Ah, time to catch my breath. If I push on any longer, something's going to go wrong.",
+    "I can't even straighten my back. I need a soft cushion to lean on.",
+    "I've been so busy I haven't had a single sip of water, and my throat's all dry and hoarse."
   ],
   "wang-yuan-ji": [
     "Ugh, reading people all day makes my head ache. I need a rest.",
     "I've talked so much my throat's dry. Let me sit for a bit.",
-    "Today's scheming wore me out. I just want to lie down."
+    "Today's scheming wore me out. I just want to lie down.",
+    "I walked so much today that my legs are a bit sore. Let me rest a moment before anything else.",
+    "I've been reading so long the words are swimming. Let me close my eyes for a bit.",
+    "Ugh, I don't even have time for a little nap. Life really is busy, isn't it?",
+    "My shoulders are stiff. I need to find a soft cushion to lean on.",
+    "I've thought about too many things and my head is buzzing. Let me give it some quiet first.",
+    "I did a lot of talking today and my throat's gone hoarse. I'd love a cup of warm water.",
+    "This hour is when sleepiness hits the hardest. I can't hold out any longer, so I'm going to sit down for a while."
   ],
   "wei-yan": [
     "Ran around all day, my legs are about done. Gonna sit.",
     "Talked for ages and nobody listened. Need a breather.",
-    "Ugh, so tired. Let me lean on this pillar for a nap."
+    "Ugh, so tired. Let me lean on this pillar for a nap.",
+    "I've talked way too much today and my throat's gone hoarse. Let me grab some water first.",
+    "Been on my feet for ages and my back aches. Let me find a stone stool to sit on.",
+    "My head won't stop spinning. All I want right now is to zone out for a bit.",
+    "These legs covered a lot of ground today. If I don't rest, I really can't move.",
+    "My lord, I'll rest my eyes for a moment. Call me if you need anything.",
+    "I've been busy all this time without even a sip of hot tea. I need a breather.",
+    "Ugh, my shoulders are stiff as stone. Let me pound them a couple of times."
   ],
   "wei-zhao": [
     "Proofreading for hours, my hands ache.",
     "My brain's running out of steam, let me rest.",
-    "Any more reading and the words will dance. Break time."
+    "Any more reading and the words will dance. Break time.",
+    "I finally finished proofreading this scroll. Let me flop down for a bit and catch my breath.",
+    "My shoulders are so sore. Let me stretch first, then I'll keep going.",
+    "After staring at characters this long, all I see are dark blobs. Time for a break.",
+    "If I keep writing, I'm afraid I'll start putting people's names where place names go.",
+    "Let me have a sip of hot tea first, or my brain won't work.",
+    "Don't laugh at me, my lord. I almost dozed off sitting right here.",
+    "I've used my head way too much today. I need to step outside and get some air."
   ],
   "wen-chou": [
     "Ugh, one more round and my back's about to snap.",
     "This armor feels heavier than usual today.",
-    "Alright, I'm sitting down. Give me a breather first."
+    "Alright, I'm sitting down. Give me a breather first.",
+    "Ugh, I trained so hard my bones are creaking. Let me lean on something for a bit.",
+    "My leg's all sore and numb. I walked way too much today.",
+    "My eyelids keep drooping. I'll just close my eyes for a moment, not sleep, I swear.",
+    "My stomach's growling so loud, who has the energy to talk?",
+    "The sun's brutal today. I'm getting dizzy out here.",
+    "My arms are so sore I can't even lift them. I can barely hold my spear.",
+    "Let me sit down for a second. Just one second, then I'll get right back to it."
   ],
   "wen-pin": [
     "Standing too long, my legs are giving out...",
     "Ugh, let me rest. I can't keep going.",
-    "My eyelids are so heavy. Let me nap."
+    "My eyelids are so heavy. Let me nap.",
+    "Been on my feet for hours. My shoulders have gone stiff.",
+    "Let me lean on the wall and catch my breath. Just a moment.",
+    "Walked way too much today. The soles of my feet are burning.",
+    "Right now all I want is to sit down with a hot cup of tea.",
+    "Ah, my bones ache a bit. Guess the years are catching up with me.",
+    "I'll take a break first and go back to patrolling once I've got some strength.",
+    "My eyes are getting blurry. I should shut them and rest a while."
   ],
   "wen-qin": [
     "Ugh, fought all day. My back's aching, but I'm still standing.",
     "Little tired, don't tell anyone. I'm the mighty Wen Qin, remember?",
-    "Let me sit a moment. I've still got more bragging to do!"
+    "Let me sit a moment. I've still got more bragging to do!",
+    "Overdid the training a bit today. My shoulders are aching so bad they're creaking.",
+    "Let me lean on this wall for a bit. It's not like I can't hold up, okay?",
+    "Where's the water? Get me a bowl first, and after that I'm a hero again.",
+    "My legs are getting wobbly. Probably from running too much yesterday.",
+    "My eyelids are so heavy. I'm just closing them for a sec, not going to sleep.",
+    "Don't bother me, I'm conserving my energy. I'll be awesome again in a bit.",
+    "Ugh, I'm hungry too. If I don't eat soon I really will run out of strength."
   ],
   "wu-ban": [
     "Ugh, trained too long, my legs are wobbly. Gotta rest.",
     "Charged too many times today, I just want to sit still.",
-    "I can't keep going, let me lean on this pillar for a bit."
+    "I can't keep going, let me lean on this pillar for a bit.",
+    "Phew... I walked way too much today. I need to find somewhere to sit down.",
+    "I've been holding this polearm too long and my arms are sore. Let me rest a bit.",
+    "My stomach's growling so loud, I don't even have the strength to walk.",
+    "My eyelids are so heavy... let me lean here for a quick nap.",
+    "Ugh, I overdid the drills today. All I wanna do now is lie there and not move.",
+    "My legs are sore and numb. Let me squat down and catch my breath first.",
+    "I hauled stuff back and forth so many times just now. I really can't hold out much longer."
   ],
   "wu-guo-tai": [
     "Ugh, a whole day of worrying. My back aches again.",
     "I've talked nonstop all morning. My throat's dry.",
-    "I'm not as young as I was. Let's call it a day."
+    "I'm not as young as I was. Let's call it a day.",
+    "I've been on my feet too long and my legs are going numb. Let me sit for a moment.",
+    "So many social calls today, my eyelids can barely stay open.",
+    "One trifling chore after another. Will it ever end?",
+    "I'd like to doze on the couch for a bit. Don't wake me.",
+    "Ugh, my shoulders ache so. Somebody come rub them for me, would you?",
+    "I've talked myself dry. Let me catch my breath first.",
+    "Getting old means I can't take this kind of fuss anymore. Better to rest early."
   ],
   "wu-tugu": [
     "Fought all day. My legs are jelly, let me rest a bit.",
     "This armor gets heavy after wearing it so long. My shoulders ache.",
-    "I'm done. Going to nap. Anything else can wait till tomorrow."
+    "I'm done. Going to nap. Anything else can wait till tomorrow.",
+    "Ugh, my back's killing me. Let me lean on the wall for a sec.",
+    "Walked the whole day... my legs are about to give out on me.",
+    "Hungry and sleepy at the same time? Worst combo ever.",
+    "I'll just sit here and catch my breath. You guys carry on, don't mind me.",
+    "I've gotta take this rattan armor off. It's so stuffy I can barely breathe.",
+    "My eyelids keep getting heavier... I'll shut my eyes for just a moment, I swear. Just one moment.",
+    "Hauled a ton of stuff today. My arms feel like noodles."
   ],
   "xi-zhi-cai": [
     "Ugh, my brain has been spinning all day. Need a nap.",
     "Thinking this hard gives me a headache. Let's call it.",
-    "My body isn't what it used to be. Give me a breather."
+    "My body isn't what it used to be. Give me a breather.",
+    "I've done way too much thinking today. My eyelids feel like they've got stones hanging off them.",
+    "Let me lean here and rest a moment. Even if the sky falls, it can wait.",
+    "My back's aching. I really should sit less and walk around more.",
+    "I thought through too many things at once. My head's completely blank now.",
+    "The tea's gone cold, but I can't be bothered to swap it. I'll just close my eyes for a bit.",
+    "Don't mind me, my lord. All I want right now is a soft couch to collapse onto.",
+    "I've been busy all day. Even talking feels like effort."
   ],
   "xiahou-dun": [
     "Ugh, I've been running all day. My legs are done.",
     "So tired... let me lean on this pillar for a bit.",
-    "Drilled the troops too hard, even my eye's yawning."
+    "Drilled the troops too hard, even my eye's yawning.",
+    "After several days of drills in a row, this old frame of mine is about to fall apart.",
+    "Let me sit for a bit. Just need to catch my breath.",
+    "My shoulders are killing me. I'll have to get someone to knead them out one of these days.",
+    "Walked way too much today. My soles are about to catch fire.",
+    "All I want right now is to lie here like a lump. Don't ask me for anything.",
+    "Stood too long and my back's gone stiff. Gotta stretch these bones.",
+    "My lord, give me a quarter of an hour. I'm going to rest my eyes."
   ],
   "xiahou-ling-nv": [
     "Ugh, a long day. My back is about to give out.",
     "I'm running out of steam. Mind if I lean on something?",
-    "My head feels heavy. Let me catch my breath first."
+    "My head feels heavy. Let me catch my breath first.",
+    "I walked so much today that the soles of my feet are a bit sore.",
+    "I'd like to sit down for a moment. Just a little while, that's all.",
+    "My eyelids feel heavy. I probably stayed up too late reading last night.",
+    "My shoulders ache terribly. I'll have to ask someone to massage them one of these days.",
+    "Ah, once I'm done with this round, I really just want to lie down and sleep my fill.",
+    "Let me catch my breath. I'll carry on once my energy comes back.",
+    "I talked too much today, and my throat's gone a bit dry and hoarse."
   ],
   "xiahou-shi": [
     "Ugh, a full day of work. My back's killing me.",
     "Don't talk to me yet, let me lie down a bit.",
-    "So tired. That's it for today, I'm resting."
+    "So tired. That's it for today, I'm resting.",
+    "Ugh, I've been on my feet so long my legs don't even feel like mine anymore.",
+    "Let me sit down for a bit. Just a little bit, and don't let anyone come bother me, okay?",
+    "After finishing this whole mess of chores, all I want is a hot cup of tea and a blank mind.",
+    "My shoulders are killing me. I'll have to get someone to rub them out one of these days.",
+    "My eyelids keep drooping. I'll lean back and nap a bit, and we'll deal with the rest later.",
+    "Housework looks like small stuff, but doing it all is more exhausting than fighting a battle.",
+    "Haah, I really can't hold up today. Let's just eat whatever's easy for supper."
   ],
   "xiahou-yuan": [
     "Ran all day. My legs barely feel like mine.",
     "Let me sit a bit, I'm really worn out.",
-    "Alright, that's enough for today. Time to catch my breath."
+    "Alright, that's enough for today. Time to catch my breath.",
+    "After days of nonstop travel, my bones are about to fall apart.",
+    "Let me lean on the wall for a bit — just a minute, I'll be fine.",
+    "My feet are all blistered. Next time I am not running like that.",
+    "My eyelids are so heavy. I'm gonna rest my eyes for a while, so don't wake me.",
+    "After that run, I don't even have the strength to drink water.",
+    "My shoulders are killing me. Somebody come pound on them a bit, please.",
+    "Went way too far today. Better to head back to my room and just lie flat."
   ],
   "xiao-qiao": [
     "Ugh, a whole day of meetings. I need a break.",
     "My brain's running too fast, I'm a bit dizzy. Let me lean here.",
-    "That's it for today. I'm heading back to lie down."
+    "That's it for today. I'm heading back to lie down.",
+    "I've been standing too long and my feet are sore. Let me sit for a bit.",
+    "Haaah... my eyelids are so heavy. I just want to close my eyes for a moment.",
+    "So many people came and went today. My smile is about to freeze.",
+    "My shoulders are so stiff. I wish someone would give them a little rub.",
+    "My lord, I just need a breather. I'll be back in a quarter of an hour.",
+    "My head is full of accounts and social obligations, and it's making me dizzy.",
+    "I want to find a quiet corner and just listen to myself breathe."
   ],
   "xin-xian-ying": [
     "Too much thinking. My head's sore.",
     "I've been planning all day. My shoulders ache.",
-    "Let me rest a moment before we go on."
+    "Let me rest a moment before we go on.",
+    "I've had too much on my mind these past few days. My eyelids can barely stay open.",
+    "Let me lean on you for a bit. I've been thinking so long my head's all foggy.",
+    "Don't ask me about anything important yet. I need to catch my breath first.",
+    "I've been scheming for half the day, and my neck aches like there's a boulder on it.",
+    "I really want to find a quiet corner and just sit there thinking about nothing for a while.",
+    "I can't even be bothered to pour tea. Just let me slack off today.",
+    "I'll just rest a little, and once I've got my energy back, I'll chat with you."
   ],
   "xu-huang": [
     "Patrols all week. My legs are barely mine anymore.",
     "Sit a moment, grab some water, then we go on.",
-    "Drilled too long today. Need a short rest."
+    "Drilled too long today. Need a short rest.",
+    "My shoulders are a bit sore. Let me lean on the wall and catch my breath.",
+    "Three laps around the tents and my soles are practically on fire.",
+    "My lord, give me a quarter of an hour. I'll grab a cup of tea and come right back.",
+    "I've been on my feet too long today and my knees are going soft. Time to sit a while.",
+    "My eyelids keep drooping. If I don't sleep soon, I'll make a mistake.",
+    "This armor feels especially heavy today. I need to take it off and breathe.",
+    "Morning drills plus the noon patrol... even a man of iron needs to ease up."
   ],
   "xu-sheng": [
     "Ugh, long day. My bones feel scattered.",
     "Give me a minute to catch my breath.",
-    "Drilled with the spear too long, arm's sore."
+    "Drilled with the spear too long, arm's sore.",
+    "Ugh, I've been on my feet from dawn till dusk. My legs barely lift anymore.",
+    "Let me lean on this pillar a moment. Just a short breather.",
+    "I hauled lumber all day, and my shoulders feel like they're full of lead.",
+    "My eyelids are so heavy. If I don't sleep soon, I'll be snoring standing up.",
+    "Tch, the sun's brutal today. I'm getting a bit dizzy.",
+    "I'll just sit for a bit. Don't let the boys catch me slacking.",
+    "Walked way too much today. My soles are about to blister."
   ],
   "xu-shi": [
     "What a day. My back is about to give out.",
     "Let me lean here a moment and catch my breath.",
-    "I'm worn out. I don't feel like doing anything."
+    "I'm worn out. I don't feel like doing anything.",
+    "I've been walking back and forth all day, my legs are going a little wobbly.",
+    "My lord, let me lean on you for a moment. Just a moment, that's all.",
+    "Sigh... my shoulders ache so much I don't even want to touch a needle and thread.",
+    "I'd like to take a little nap first. Can whatever it is wait until later?",
+    "Work has piled up like a mountain these two days. I haven't even had time for a sip of water.",
+    "Ah, my eyelids are so heavy. If I don't rest soon, I'll fall asleep right here.",
+    "Once this busy stretch is over, I'm sleeping a whole day away, and I won't be satisfied until I do."
   ],
   "xu-shu": [
     "My brain's fried from all that thinking.",
     "Let me sit a bit, my legs are giving out.",
-    "Too much work today. I just want to lie down."
+    "Too much work today. I just want to lie down.",
+    "I'm going to sit down for a bit, just a bit, so don't call me.",
+    "My eyelids are so heavy. Keep this up and I'll fall asleep standing.",
+    "These old bones started complaining when I was thirty.",
+    "Let's take a breather. Whatever it is, it can wait until I finish this tea.",
+    "My head's buzzing. Just let me have some quiet for a while.",
+    "Walked way too much today. My soles are about to wear through.",
+    "It's not that I don't want to work. My body just decided it wants a rest."
   ],
   "xu-zhu": [
     "Ugh, fought all day. My arms won't even lift now.",
     "I'm sitting down for a bit. Don't bother me, I need air.",
-    "Trained too hard today. Even lying down feels tiring."
+    "Trained too hard today. Even lying down feels tiring.",
+    "Ugh, my arms and legs feel like they're filled with lead today. Gotta rest a bit first.",
+    "Don't bug me, I'm just gonna lean on this pillar and shut my eyes for a moment.",
+    "I trained way too hard. My hands are shaking just holding a bowl.",
+    "Let me sit here and catch my breath. We'll talk once my strength comes back.",
+    "I bet I'll sleep like a log tonight. I'm already looking forward to it.",
+    "My shoulders are killing me. Can somebody pound them a bit for me?",
+    "Phew, I'm totally out of energy this time. I could fall asleep standing up."
   ],
   "xue-zong": [
     "Talked all day, my tongue's tied in knots. Rest.",
     "Used up my lips today, now I just want to stare.",
-    "I'm spent. Save the rest of my talk for tomorrow."
+    "I'm spent. Save the rest of my talk for tomorrow.",
+    "I've talked way too much today. Even drinking water feels like a chore.",
+    "My head feels stuffed with cotton. I need to lie down a bit before it'll work again.",
+    "No sparring today. I just want to sit quietly for a while.",
+    "My eyelids feel like two stones are hanging off them. I can barely hold on.",
+    "My lips are on strike. Don't blame them, my lord, they're really worn out.",
+    "Let me lean on this pillar and catch my breath. I'll be back to my sparkling self in a moment.",
+    "All this talking has left me parched. Give me a cup of tea and I'll come back to life."
   ],
   "xun-you": [
     "Ugh, my head's spinning from all those plans.",
     "Let me catch my breath. Schemes can wait till tomorrow.",
-    "My eyelids are heavy. Let's call it a day."
+    "My eyelids are heavy. Let's call it a day.",
+    "There was way too much to do today. I need somewhere to lean for a bit.",
+    "My back's aching. I've been sitting too long, time to get up and stretch my legs.",
+    "My head feels like it's full of paste. Just give me a little quiet.",
+    "My lord, I'm going to rest a moment. Let's talk once I get my energy back.",
+    "I yawned so hard I teared up. How embarrassing.",
+    "I haven't slept enough these past few days. Even the ground feels like it's swaying.",
+    "Let me have a sip of hot tea, and then heave a nice long sigh."
   ],
   "xun-yu": [
     "Busy for days straight. My back's killing me, let me sit.",
     "My head's spinning. All I want now is a nap.",
-    "Still no proper meal. I'm so worn out."
+    "Still no proper meal. I'm so worn out.",
+    "I walked way too much today and my legs are sore. Let me sit down and catch my breath first.",
+    "My eyes are blurry from reading documents. The characters look like they're dancing.",
+    "I just want to lean against this pillar and close my eyes for a moment. Just a moment, I promise.",
+    "My shoulders are as hard as rocks. When is someone going to give me a massage?",
+    "After a whole day of work, I barely have the energy left to talk.",
+    "Just give me a quarter of an hour to rest, and I'll get right back up and keep working, I swear.",
+    "My head's buzzing nonstop. I need a little quiet, thanks."
   ],
   "yan-liang": [
     "Ugh, fought all day, my arms won't lift anymore.",
     "Don't move, let me catch my breath for a sec...",
-    "Trained too hard today, my back is killing me."
+    "Trained too hard today, my back is killing me.",
+    "Ugh, after wearing this armor so long, my shoulders feel like I'm hauling boulders.",
+    "Let me lean on you for a sec, my legs are about to give out.",
+    "Walked way too much today. I've nearly worn through my soles.",
+    "My eyelids are so heavy. Just let me sit down and shut my eyes for a bit.",
+    "After these days of drills, my hands shake just holding chopsticks.",
+    "Let me rest a moment. I'll talk with you once I catch my breath.",
+    "Just finished hauling that pile of grain sacks, and my back is practically staging a protest."
   ],
   "yang-hui-yu": [
     "Busy all day, my back is nearly giving out.",
     "I'm a bit worn out. Let me lean here a moment.",
-    "Keep this up and even I'll run out of steam."
+    "Keep this up and even I'll run out of steam.",
+    "My eyes are a bit sore. Just let me close them for a little while and I'll be fine.",
+    "I've been back and forth so many times today, and my legs are starting to feel heavy.",
+    "If there were a soft couch right here, I'd probably fall asleep the moment I lay down.",
+    "I've been staring at the accounts so long the characters are lining up to dance. Time for a break.",
+    "My shoulders are stiff as a board. I need to find time for a good massage.",
+    "Once this busy stretch is over, I'm sleeping until the sun is high in the sky.",
+    "I only remembered my tea after it went cold. I must really be tired."
   ],
   "yang-yi": [
     "My eyes are blurry from all these numbers. Let me rest a bit.",
     "Three days of ledger checking. My fingers are cramping up.",
-    "That's enough for today. The rest can wait until tomorrow."
+    "That's enough for today. The rest can wait until tomorrow.",
+    "I've been checking numbers all day, and now the characters in front of me are lining up on their own.",
+    "I've been sitting so long my back's gone stiff. Have mercy, my lord, and let me stand up and walk a few steps.",
+    "I sorted this batch of ledgers just yesterday. How is there another huge pile today?",
+    "My head is full of spinning numbers. I really need to sit somewhere quiet for a bit.",
+    "Two sleepless nights in a row, and I swear the beads on my abacus are more awake than I am.",
+    "Let me have a sip of hot soup first, then I'll keep counting. Otherwise my hands are going to start shaking.",
+    "I got so busy I forgot to eat. That is definitely not something I'd put in my own schedule."
   ],
   "yi-ji": [
     "Ugh, I've been running around all day.",
     "Talked too long, my throat's dry. Need a rest.",
-    "So many meetings today, my head's spinning."
+    "So many meetings today, my head's spinning.",
+    "I've been making small talk all day. My tongue's about to tie itself in knots.",
+    "Forgive me, my lord, but I'd like to sit down and rest for a bit. Just a little while.",
+    "After all those trips back and forth, I've nearly worn through the soles of my shoes.",
+    "Bowing and responding to every line... I can barely straighten my back now.",
+    "I've run out of fancy phrases. All I want right now is to zone out in peace.",
+    "Let me get a sip of water first. My throat's as dry as a sun-baked bamboo scroll.",
+    "I ran around too much today. My eyelids are getting heavy."
   ],
   "yin-mo": [
     "Ugh, grading all day has my eyes aching.",
     "Talked too much today, my voice is hoarse. Need a break.",
-    "Reading until my head spins... let me rest my eyes."
+    "Reading until my head spins... let me rest my eyes.",
+    "I've walked back and forth so many times today that my legs are getting sore.",
+    "Let me sit down and catch my breath first. I'll get back to my reading in a bit.",
+    "After talking for hours on end, my voice hardly feels like my own anymore.",
+    "My eyelids keep getting heavier. I should probably put out the lamp and get to bed early.",
+    "My wrist has gone numb from all the writing. Let's give it a little rest.",
+    "My head is just full of words and I can't think straight. I really want to zone out for a while.",
+    "There was far too much homework today. By the end, the characters were dancing on the page."
   ],
   "yu-fan": [
     "Ugh, argued with people all day. My throat's gone. Gonna rest a bit.",
     "My head's spun too many times. All I want now is to stare at the ceiling.",
-    "Don't bother me. Let me lean here a while, we'll talk later."
+    "Don't bother me. Let me lean here a while, we'll talk later.",
+    "Ugh, I've been talking sense all day and my mouth barely feels like mine anymore.",
+    "Let me lean on you for a sec. The hexagrams in my head have all turned into tangled threads.",
+    "Just a little more sitting and I'll be fine. Don't call me, I want to zone out in peace.",
+    "Too many late nights lately. My eyes ache so much the characters are dancing.",
+    "Let me off the hook today. We can go back to bickering tomorrow, no rush.",
+    "My waist aches, my back hurts. Guess I should write less and lie down more.",
+    "I don't even have the energy to snark at anyone. I must be really worn out today."
   ],
   "yu-ji": [
     "I've painted charms all day. My hands are done.",
     "Ugh, all these people make me want a nap.",
-    "Let me grab some water before the next patient."
+    "Let me grab some water before the next patient.",
+    "I've been on my feet too long and my legs are going numb. Let me sit down for a bit.",
+    "My mouth's gone dry from talking. I really want a quiet spot to just zone out for a while.",
+    "I've been drawing talismans till my eyes blurred. I'm going to rest them for a moment.",
+    "My back and waist are killing me. Guess I should draw a talisman for myself.",
+    "Ugh, it's been a busy day. I just want to lie flat and rest a while.",
+    "I actually fell asleep halfway through meditating. How embarrassing.",
+    "A sip of hot tea and a little breather, and my energy will come back slowly."
   ],
   "yu-jin": [
     "Ugh, been on my feet all day. My legs feel like someone else's.",
     "Too much work today. I need to sit down for a bit.",
-    "I'm worn out. Let's talk later."
+    "I'm worn out. Let's talk later.",
+    "I've been walking back and forth all day and my knees are staging a protest.",
+    "Let me lean on the wall for a second. Just a moment, and don't tell anyone.",
+    "I've been on guard so long my eyelids keep drooping. I need to wake myself up.",
+    "I haven't slept enough these past few days, and I can barely hold my brush steady.",
+    "My lord, let me catch my breath. Once I recover, I'll get right back to work.",
+    "I've been watching people all day and shouted myself hoarse. I could really use some hot tea.",
+    "My shoulders are killing me. Probably from wearing armor for too long."
   ],
   "yuan-shang": [
     "Fought all day, my legs are jelly. Gonna lean here a bit.",
     "Ugh, talked so much my mouth's dry. Got any water?",
-    "Can't do it anymore, let me collapse for a while."
+    "Can't do it anymore, let me collapse for a while.",
+    "Ugh, I've been sitting all day and my back feels like it's about to snap. Let me rest a bit.",
+    "My head's buzzing. Whatever it is, it can wait until I've had some sleep.",
+    "All this walking, my soles are about to blister. It's killing me.",
+    "My eyelids are too heavy to lift. Just let me close my eyes for a moment, that's all I need.",
+    "I dealt with way too many people today, my mouth's sore from talking. I just want some quiet.",
+    "I'm so tired, I barely have the energy to eat. Let me lie down for a bit.",
+    "My shoulders are hard as rocks. Somebody please give them a rub, I'm begging you."
   ],
   "yuan-shao": [
     "Ugh, thought all day and my head's about to snap.",
     "Let me rest a bit, choosing is exhausting.",
-    "I need a nap. Everything can wait."
+    "I need a nap. Everything can wait.",
+    "Just picking out lunch today used up half my energy.",
+    "My back's a bit sore. Life as a noble heir isn't easy every day, you know.",
+    "Let me lean back for a bit, then I'll worry about what to do next.",
+    "With so many things to handle all at once, my head's starting to spin.",
+    "Give me a moment to catch my breath, and my energy will be back soon.",
+    "Ugh, I've had too much on my mind lately, and my eyelids are about to give out.",
+    "I really want a soft couch to lie on until the sun goes down."
   ],
   "yuan-shu": [
     "All this ceremony has worn me out. Let me rest a bit.",
     "Talked all day and my voice is gone. Give me a moment.",
-    "Being emperor is exhausting, you know?"
+    "Being emperor is exhausting, you know?",
+    "Ugh, standing around being worshipped is exhausting, even if nobody's actually worshipping.",
+    "My legs are sore. Let me sit down for a bit first.",
+    "I was busy sorting out the ceremonial guard all day. Now I just want to flop and not move.",
+    "This imperial robe is so heavy. Wear it too long and my shoulders can't take it.",
+    "Let me close my eyes and rest. Just one incense stick's worth.",
+    "Haaah, *yawn*... I can barely hold on.",
+    "After a whole day of work, I can't even be bothered to drink my honey water."
   ],
   "yuan-tan": [
     "Ugh, all this fighting has worn my bones out.",
     "Quiet down, I just want to sit for a bit.",
-    "My head's spinning, let me lie down a moment."
+    "My head's spinning, let me lie down a moment.",
+    "My eyelids are so heavy. Let me lean against the wall and doze off for a bit.",
+    "Keep me this busy and I'll forget my own name.",
+    "These old bones just can't hold out today.",
+    "My lord, let me catch my breath. Just one breath.",
+    "My head's buzzing. I can't think about anything anymore.",
+    "Even drinking tea feels like too much work. Maybe I should just go lie down?",
+    "Running around all day has made my shoulders hard as stone."
   ],
   "yuan-xi": [
     "Ugh, standing too long. My legs are sore, let me rest.",
     "So much work today, my head's about to tie itself in knots.",
-    "Don't feel like moving. Just get me a chair."
+    "Don't feel like moving. Just get me a chair.",
+    "Walked a lot today. Let me sit down and catch my breath first.",
+    "I've been going through documents all day. My wrist can barely move.",
+    "Honestly, all I want is a soft couch to flop onto.",
+    "Been standing too long. My back aches and my legs are numb.",
+    "A bowl of hot soup right now and I'd be the happiest man alive.",
+    "Haha... being the second brother means looking out for everyone above and below.",
+    "My head's kind of foggy. Let me have a quiet moment."
   ],
   "zhang-bao": [
     "Ugh, my legs are jelly from training. Gotta rest.",
     "Drilled too long today, my arms are sore.",
-    "Kinda worn out. Let me sit down a sec."
+    "Kinda worn out. Let me sit down a sec.",
+    "I've swung a hundred times today, and my arms are about to stop listening to me.",
+    "Phew, let me lean against the wall and catch my breath for a sec, then I'll keep going.",
+    "My back's a little sore. Right now all I want is to lie on the grass and zone out.",
+    "I've been wearing this armor all day. My shoulders must be squashed flat by now.",
+    "Ugh, hungry and my legs are aching, what a double whammy.",
+    "Let me sit for a bit, I promise I'm not slacking off, just catching my breath.",
+    "I've been training so long my eyelids are fighting each other. If I don't rest soon, I'll fall asleep."
   ],
   "zhang-bao-enemy": [
     "Ugh, shouting all day wrecked my voice.",
     "My legs are about to give out. Just let me sit a bit.",
-    "All this running around, I could really use a long nap."
+    "All this running around, I could really use a long nap.",
+    "Ow, my back and waist are killing me. Let me lean on the wall for a bit.",
+    "Shouted my throat dry! Anyone got some water to spare?",
+    "Walked more today than the past three days combined. My feet won't listen anymore.",
+    "My eyelids are so heavy. Just closing them for a sec, definitely not slacking.",
+    "Sigh, being General Digong isn't easy. I can't even nap without sneaking around.",
+    "My stomach's growling and I've got no strength left. Let me sit down and grab a bite.",
+    "Give me five more minutes lying down, and then I'll be a hero again."
   ],
   "zhang-chun-hua": [
     "Busy for days, my head's barely turning.",
     "Let me rest, I'm not made of iron.",
-    "My eyes sting, just a moment to close them."
+    "My eyes sting, just a moment to close them.",
+    "I've been calculating way too much these past few days. My shoulders are stiff and aching.",
+    "Let me lean back and sit for a moment. Just a moment, so don't bother me, okay?",
+    "The beads in my head won't budge anymore. I can't move a single one.",
+    "The tea went cold before I remembered to drink it. I must be really worn out.",
+    "Taking a breather is part of managing risk, right, my lord?",
+    "My feet are a bit sore. I've walked up and down those corridors too many times today.",
+    "If I keep pushing, I'll slip up for sure. Better to slow down a little."
   ],
   "zhang-he": [
     "Long marches wear a man down. Let me catch my breath.",
     "Thinking too fast tires the mind too. Give me a sec.",
-    "Too many calculations today. My eyelids are heavy."
+    "Too many calculations today. My eyelids are heavy.",
+    "My head's been spinning with too many thoughts. Time to let them settle down for a bit.",
+    "Standing here, even my back has started complaining. Honestly, what can I do about it?",
+    "I've been running around all week. I really need to find somewhere to sit.",
+    "My eyes are a little dry. Let me close them for a moment. Just one moment.",
+    "After calculating so many moves, I'd rather save my strength even for walking.",
+    "A little rest isn't bad. A string pulled too tight is the one that snaps.",
+    "My shoulders feel heavy. I've probably been carrying too much lately."
   ],
   "zhang-jue": [
     "Ugh, shouting slogans all day. My throat's gone hoarse, need a break.",
     "Boiled a huge pot of charm water, my arms are sore. Let me rest.",
-    "Talked too much today, my brain's barely turning. Let's chat later."
+    "Talked too much today, my brain's barely turning. Let's chat later.",
+    "I've been shouting all day. My back aches and my legs are jelly. Let me sit down for a bit.",
+    "Stirring this pot of talisman water has nearly broken my arms. Let me rest first.",
+    "Sigh, being a cult leader's no easy job. I can't even nap in peace.",
+    "Give me three minutes with my eyes closed, and I'll be a hero again.",
+    "My headscarf's tied too tight. It's making me dizzy. Let me loosen it.",
+    "I've talked twice as much as usual today. My throat's about to catch fire.",
+    "My eyelids are so heavy. I can't even drink the talisman water. Just set it aside for now."
   ],
   "zhang-liang-enemy": [
     "Ran around all day, my legs are done. Let me sit.",
     "Put out fires till midnight, I can barely keep my eyes open.",
-    "I need a nap. Whatever it is, let's talk tomorrow."
+    "I need a nap. Whatever it is, let's talk tomorrow.",
+    "My back and waist are killing me. I've probably run enough miles lately to circle the whole realm.",
+    "Just let me lean on the wall for a sec. Only a sec, I won't be long.",
+    "Ugh, my shoulders feel like I'm hauling both my brothers. I can barely move.",
+    "If I don't get some sleep soon, I'm going to start snoring on my feet.",
+    "The tea's gone cold and I'm about to go cold too. Let me sit and catch my breath first.",
+    "How is there even more to do today than yesterday? I don't have three heads and six arms, you know.",
+    "I think I've got blisters on my feet. Gotta find somewhere to soak them in a bit."
   ],
   "zhang-liao": [
     "Fought all day. My legs are done.",
     "Bit worn out. Let me sit down a moment.",
-    "Drills were brutal. All I want is to lie down."
+    "Drills were brutal. All I want is to lie down.",
+    "I've been on my feet most of the day. I need to lean on this post and catch my breath.",
+    "My eyelids keep getting heavier. Just let me lie down and close my eyes for a bit.",
+    "Three days of camp rounds in a row, and my bones feel like they're about to fall apart.",
+    "Ugh, my shoulders are killing me. Can somebody give them a couple of thumps?",
+    "I walked way too much today. Now I just want to sit and zone out.",
+    "My tea went cold before I even got a sip. I'm so swamped I'm losing my mind.",
+    "Once I get a good night's sleep, I'll be back to my old self tomorrow, guaranteed."
   ],
   "zhang-lu": [
     "Preaching till my throat's dry. Need a break.",
     "Ran around all day, my legs are done.",
-    "So tired, I'm napping. Talk tomorrow?"
+    "So tired, I'm napping. Talk tomorrow?",
+    "I preached for way too long today. My throat's about to catch fire. Let me rest a bit.",
+    "These old bones just can't keep up. I need to sit down and catch my breath.",
+    "I've been busy for days straight. All I want now is to lie flat.",
+    "My eyelids are so heavy... just let me lean on this pillar for a little nap.",
+    "Ugh, I drew talismans all day long. My wrist is about to cramp up.",
+    "I'd love a bowl of hot soup, and then sleep until the sun is high in the sky.",
+    "My feet are sore and numb. Let's not talk business today."
   ],
   "zhang-nan": [
     "Ugh, charged all day. Legs are jelly, need a break.",
     "Trained too long, my arms are too sore to lift.",
-    "Okay, I give up. Let me sit and catch my breath."
+    "Okay, I give up. Let me sit and catch my breath.",
+    "After that fight, I'm gonna need a whole day of sleep to recover.",
+    "My back's sore. Let me lean on this pillar for a bit.",
+    "Just let me catch my breath, then I'll go ten rounds with you.",
+    "Walked way too much today. My feet are about to blister.",
+    "Nope, my eyelids won't stay up. I'm finding a spot to doze off.",
+    "My spear keeps getting heavier. Guess it's time to rest in a different pose.",
+    "And I'm hungry too. All my strength just drained right out."
   ],
   "zhang-xian": [
     "Ugh, been on my feet all day.",
     "Let me rest a bit, I'm wiped out.",
-    "My head's spinning, all I want is a bed."
+    "My head's spinning, all I want is a bed.",
+    "Running around all day—my legs don't even feel like mine anymore.",
+    "Let me lean on this pillar for a moment. Just a moment.",
+    "The paperwork's piled up higher than I am. My eyes are swimming.",
+    "My shoulders are killing me. Could you give them a quick rub, my lord?",
+    "If I don't sit down and catch my breath soon, I'm going to fall asleep right here.",
+    "Didn't sleep well last night, and now I'm walking around in a fog.",
+    "After a whole day of work, even my dinner tastes like nothing."
   ],
   "zhang-xiu": [
     "Ugh, my back's killing me. Let me lie down a bit.",
     "Fought all day, I'm too worn out to talk.",
-    "Catching my breath first. We'll talk later."
+    "Catching my breath first. We'll talk later.",
+    "Walked way too much today. My legs barely feel like mine anymore.",
+    "My eyelids are so heavy. Let me lean on this pillar for a quick nap. Just a minute.",
+    "Ugh, these old bones could use a softer bed.",
+    "I've been hefting this spear all day. My arms are so sore I can't even hold a teacup steady.",
+    "I'm going to sit for a bit. If anyone asks, I'm not here.",
+    "Haven't even had a sip of hot soup since I got busy. Let me rest first.",
+    "My head's buzzing. Right now I don't want to deal with anything."
   ],
   "zhang-yi": [
     "Soothed a dozen villages, my back is killing me.",
     "Let me catch my breath before more worrying.",
-    "Talked too much, my throat's dry. Water first."
+    "Talked too much, my throat's dry. Water first.",
+    "I walked a lot today and my legs feel heavy. Let me lean on something for a bit.",
+    "I've been smiling at people for days on end. My mouth is about to get stuck like this.",
+    "Right now all I want is a soft cushion to flop onto and never get up.",
+    "My head's stuffed with so many things. I need to zone out for a moment.",
+    "Just a short rest and I'll be fine, really. Don't mind me.",
+    "Calming people down takes effort too. It's even more tiring than hauling rocks.",
+    "My eyelids are fighting each other. Don't blame me if I space out in a bit, my lord."
   ],
   "zhang-yi-shu": [
     "Ugh, we walked all day. My legs are about to give out.",
     "Told you, fighting is exhausting. Who gets it?",
-    "Let me sit down, my back can't take standing this long."
+    "Let me sit down, my back can't take standing this long.",
+    "Ugh, I need to sit down for a bit, or I'm really not gonna make it later.",
+    "All this running around lately, my back's about ready to file a complaint.",
+    "My lord, let me lean on the wall for a sec. Just a sec, I swear.",
+    "My eyelids weigh a ton. If I don't sleep soon, I'll be snoring on my feet.",
+    "Every time I get back from a campaign, I feel ten years older.",
+    "My shoulders are killing me. Won't somebody give them a rub?",
+    "Come on, resting is part of military duty too, right?"
   ],
   "zhang-zhao": [
     "Old bones. Standing too long makes my back ache.",
     "I've talked too much today. My voice is hoarse.",
-    "One worry after another. It wears a man out."
+    "One worry after another. It wears a man out.",
+    "Today's memorials are stacked taller than a man. I need to slow down a bit.",
+    "My back and waist ache. Let me lean back and rest a while, and no noise, please.",
+    "Sigh... I've been advising all day and my mouth is dry. A cup of hot tea, if you please.",
+    "My eyes are going blurry and the characters are dancing. Let me rest before I read on.",
+    "These old bones protest when I sit too long.",
+    "I've talked all morning and my throat is smoking. Let me catch my breath.",
+    "It's not that I like sighing. There's just too much work, and I'm just too tired."
   ],
   "zhao-fan": [
     "Talked all day, my voice is shot.",
     "My back aches. Mind if I lean here a bit?",
-    "That's enough for today. Need a breather."
+    "That's enough for today. Need a breather.",
+    "Ran around all day, and my legs are about to stop listening to me.",
+    "Let me sit a moment. My eyelids are barely hanging on.",
+    "My shoulders are killing me. Guess I've been hauling too much gossip.",
+    "This hour is when sleepiness hits hardest. I'll rest my eyes for a bit.",
+    "Spent the whole day making polite small talk. Now I just want some quiet.",
+    "Forgive me, my lord. I need to find a corner and catch my breath.",
+    "The soles of my feet are burning. I'm definitely soaking them tonight."
   ],
   "zhen-ji": [
     "I've been dealing with people all day. I'm too worn out to talk.",
     "My back aches. I'm resting for a bit, so don't bother me.",
-    "That's enough for today. I'm off to lie down."
+    "That's enough for today. I'm off to lie down.",
+    "Ugh, all that fussing over my hair and makeup today, my neck feels like it doesn't even belong to me anymore.",
+    "I've been standing so long my soles have gone numb. Let me sit down and catch my breath first.",
+    "Don't be fooled by my pretty smile. Inside, I've been longing to shut my eyes and rest for ages.",
+    "My eyelids feel like they're filled with lead. I'm going to nap for a bit, so don't disturb me.",
+    "After spending a whole day schmoozing with people, my face has smiled itself nearly stiff.",
+    "My shoulders feel so heavy. I wouldn't mind if someone came and rubbed them for me.",
+    "There was just too much going on today. My head is buzzing, and I only want to sit quietly without talking."
   ],
   "zhong-hui": [
     "Ugh, I haven't slept properly in days. My eyes are blurring.",
     "My brain's out of gas. Let me lean here for a second.",
-    "I've been calculating too long. Ten minutes of lying down, please."
+    "I've been calculating too long. Ten minutes of lying down, please.",
+    "Just let me lie down for a sec. Really, just a tiny sec.",
+    "Lately every day feels like a race against time, and I'm running out of steam.",
+    "My eyelids are so heavy, yet my brain just keeps spinning on its own. How annoying.",
+    "My lord, can I knock off early today? Just this once.",
+    "My wrist aches so much I can't even hold the brush steady. Guess it's time for a break.",
+    "I tried to stay awake, and now the characters are dancing on the page.",
+    "I'm tired, sure, but if I leave things unfinished it'll nag at me all night."
   ],
   "zhou-tai": [
     "Fought all day, my back's about to snap. Give me a break.",
     "These scars itch today, must be rain coming.",
-    "Sitting down for a bit, spear's set aside, I'm nearly flat out."
+    "Sitting down for a bit, spear's set aside, I'm nearly flat out.",
+    "I've been on guard duty so long today that both my legs have gone a bit numb.",
+    "Let me lean on this pillar and close my eyes for a sec. Just one sec, I swear.",
+    "My shoulders are sore and heavy. Probably hauled too much stuff yesterday.",
+    "These old bones creak and complain the moment it gets cold.",
+    "Phew, let's take a break. Once I catch my breath I'll walk around with you.",
+    "My eyelids are so heavy. I'll just sit and rest a bit. I won't fall asleep, promise.",
+    "Trained all day and my arms can barely lift. Gotta have a good long soak in hot water."
   ],
   "zhou-yu": [
     "Ugh, I've been busy for days. My bones are aching.",
     "Let me rest a bit, I can't keep burning the midnight oil.",
-    "That's enough for today. The rest can wait until tomorrow."
+    "That's enough for today. The rest can wait until tomorrow.",
+    "I've been playing all day, and my fingers are about to stop listening to me.",
+    "Let me lean on you for a bit. I'll just close my eyes for a moment.",
+    "So much going on lately, I'm even plotting battle strategy in my dreams.",
+    "My back's a little sore. Guess I really do need to find time to rest properly.",
+    "My throat's bone dry. Let me grab some water first.",
+    "Let's put the lamps out early tonight. Any more late nights and I'll look terrible.",
+    "Sigh, I'd love to slack off, but work just won't line up and wait for me."
   ],
   "zhu-bao": [
     "Ugh, been standing too long. My legs ache.",
     "Ran all over today. Really don't want to move.",
-    "Let me sit a bit. I'll recover soon enough."
+    "Let me sit a bit. I'll recover soon enough.",
+    "Ugh, my back aches so much I can barely stand straight. Let me lean on something.",
+    "Milord, I'll go sit over there for a bit. Just a minute, really.",
+    "After circling around all day, my legs have stopped listening to me.",
+    "Mm, my eyelids are so heavy. Just a quick snooze, I won't be long.",
+    "Let me catch my breath. This wind has blown all the strength out of me.",
+    "My legs are sore and swollen. I think I'll have to rest here till dark.",
+    "Phew, today was too busy. I want to find a shady spot and lie down for a while."
   ],
   "zhu-huan": [
     "Just finished drills, my legs feel borrowed.",
     "Let me sit a bit, I've been standing too long.",
-    "Bit worn out. Skip the sparring today."
+    "Bit worn out. Skip the sparring today.",
+    "Ugh, my back's killing me. I need a good rest.",
+    "Ran around a lot today, and my legs aren't really listening.",
+    "Give me a second to catch my breath, and I'll be a hero again.",
+    "My shoulders are stiff. Someone's gotta pound them for me one of these days.",
+    "My eyelids are so heavy. Let me take a quick nap first.",
+    "If I keep training, I might not even be able to hold my blade steady.",
+    "That's it for today. I'll go all out again tomorrow."
   ],
   "zhu-ji": [
     "Ugh, trained all day and my legs are jelly. Gonna sit for a sec.",
     "So much stuff today, I just want to lie down and stare at the sky.",
-    "Kinda worn out. Give me a minute to catch my breath, okay?"
+    "Kinda worn out. Give me a minute to catch my breath, okay?",
+    "My back is about to snap. Let me lean on this pillar for a bit, just a tiny bit, okay?",
+    "I walked way too much today. The soles of my feet are staging a protest. I really need a good foot soak.",
+    "My eyelids keep getting heavier. If I don't rest soon, I might fall asleep standing up, and that would be so embarrassing.",
+    "My shoulders are killing me. Why does this blade feel so heavy today? I must be exhausted.",
+    "All I need is a bowl of hot soup and a soft bed. Nothing else matters right now.",
+    "I pushed myself too hard in training. I can barely lift my arm now. Just let me catch my breath first.",
+    "Ugh, I'm hungry and tired. Moments like this, I really miss the hot meals back home."
   ],
   "zhu-jun": [
     "Ugh, my back's acting up again. Let me sit.",
     "Been running around all day, my eyelids are drooping.",
-    "Getting old, can't argue with it. Let's talk later."
+    "Getting old, can't argue with it. Let's talk later.",
+    "Ugh, my legs are extra heavy today. Let me lean against this wall for a bit.",
+    "Stand too long and my back starts aching. I need to find somewhere to sit and catch my breath.",
+    "Sigh... my eyelids keep drooping. Let this old man take a little nap first.",
+    "Walked all that way and I'm wheezing like a bellows. Useless old body.",
+    "At my age, after a full day all I want is to soak my feet in hot water.",
+    "Too much going on today. My head's just stopped working.",
+    "Ahh, my shoulders are stiff as stone. Somebody give them a good pounding."
   ],
   "zhu-ran": [
     "Ugh, holding the walls too long, my back's killing me.",
     "Long day. Mind if I sit a bit?",
-    "My eyelids are heavy, let me catch my breath."
+    "My eyelids are heavy, let me catch my breath.",
+    "My shoulders are stiff as stone. Somebody needs to give them a good rub.",
+    "Your old pal here has talked a lot today. Time to shut up and rest a bit.",
+    "Haaah… I'm too worn out to even yawn properly.",
+    "My legs are sore from standing so long. Let me find somewhere to lean.",
+    "One thing after another these past few days. I could sleep for three days straight.",
+    "My tea went cold and I never got around to drinking it. Guess I really am tired.",
+    "Don't let the grin fool you—my bones are screaming for mercy."
   ],
   "zhu-rong": [
     "Fought all morning, my bones feel like falling apart.",
     "Ugh, the fire's burned out. I just want to lie down.",
-    "A bit worn out. I'll train later, let me catch my breath."
+    "A bit worn out. I'll train later, let me catch my breath.",
+    "I went a little too hard today. Let me lean against the wall and catch my breath.",
+    "Ugh, my arms are so sore I can't lift them. Even my knives feel heavy.",
+    "Don't bug me for now. I just wanna close my eyes for a little nap.",
+    "This sun's making me lazy. Gonna go find some shade and lie down.",
+    "Just give me a breather, and I'll practice with you once I'm back on my feet.",
+    "My legs are jelly. I think I burned through all my fire for the day!",
+    "I'm hungry and I've got no strength left. What a pain!"
   ],
   "zhu-rong-furen": [
     "My legs are numb from riding. Give me a break.",
     "My arms ache from all that knife work. Let me sit.",
-    "Ran too far today. I just want to lie around."
+    "Ran too far today. I just want to lie around.",
+    "Ugh, I've done way too much today. Gotta lean on this pillar and catch my breath.",
+    "My eyelids are getting heavy. Let me shut my eyes for a quick nap—just a bit.",
+    "My soles are about to catch fire. Let's sit down and rest first.",
+    "My shoulders are killing me. Someone come pound 'em for me, would ya?",
+    "Trained with my blade all day. Now I just wanna collapse and not move.",
+    "My throat's gone hoarse from yelling. Get me a bowl of cold water, thanks.",
+    "Feels like my bones are falling apart. Don't talk to me just yet."
   ],
   "zhu-yi": [
     "Days of drills have me dead on my feet. Let me sit.",
     "Honestly, I'm running on empty. Let's rest today.",
-    "Ugh... too much thinking. All I want now is my bed."
+    "Ugh... too much thinking. All I want now is my bed.",
+    "After running around these past few days, my bones are about to fall apart. Let me catch my breath.",
+    "My eyelids keep getting heavier. If I keep staring at these documents I won't even recognize them.",
+    "Don't rush to give me a new job. Let me have some water and catch my breath first.",
+    "I walked twice as far as usual today. My soles are practically worn through.",
+    "My head's buzzing and I can't come up with a single plan. Give me a moment to rest.",
+    "I've been on my feet all day and my back aches like a horse stepped on it. I need somewhere to lie down.",
+    "I'm not slacking off, I just really need some quiet. Please don't bother me."
   ],
   "zhuge-jin": [
     "Ugh, been busy all day, my back hurts.",
     "Let me catch my breath before anything else.",
-    "Honestly, all I want now is a place to lie down."
+    "Honestly, all I want now is a place to lie down.",
+    "The paperwork's piled up like a mountain these past few days. I can barely keep my eyes open.",
+    "Let me sit down for a bit. My head's buzzing nonstop.",
+    "Ugh, I don't even have the energy to drink tea. This is rough.",
+    "My shoulders are stiff as rocks. I really need to work them out.",
+    "I've talked more today than in a whole month. My mouth's completely dry.",
+    "If there were a soft couch right now, I'd collapse onto it instantly.",
+    "Once this round of work is done, I'm sleeping for six hours straight. Don't wake me for anyone."
   ],
   "zhuge-ke": [
     "Ugh, too much talking. My tongue's about tied in knots.",
     "I'm wiped. Give me a minute to catch my breath.",
-    "My head's spinning too fast. Just want to lie down."
+    "My head's spinning too fast. Just want to lie down.",
+    "My mouth and my brain both pulled overtime today, and now they're ready to go on strike.",
+    "Let me lean on this pillar for a bit. I'll perk right back up, really.",
+    "Talking too much wears you out, too. Only figured that out today.",
+    "My eyelids are getting heavy. I'm going to rest my eyes, and nobody better call my name.",
+    "If I don't take a break soon, this mouth of mine is going to get dull.",
+    "I've been on my feet all day and my legs are filing a formal complaint.",
+    "Let me sit down and catch my breath. Once I recover, I'll pick the debate back up."
   ],
   "zuo-ci": [
     "Ugh, turned into sheep all day. My legs are giving up.",
     "Kind of tired. I'll lie down here, so don't bother me.",
-    "Used too much magic. Let me rest, we can talk later."
+    "Used too much magic. Let me rest, we can talk later.",
+    "All this conjuring the past few days, and my back is about to give out.",
+    "I'm going to lean on this pillar and rest a bit. Even if the sky falls, wait till I wake up.",
+    "My magic's run dry. My lord, lend me a chair, just for a moment.",
+    "My eyelids are so heavy. Let's call it a day for today's tricks.",
+    "Sigh, I don't even have the strength to conjure a cup of tea. Plain water it is.",
+    "I'm going to lie flat for a bit. Wake me up if anything comes up.",
+    "Legs sore, arms weak. Looks like I'll have to find another spot to slack off some other day."
   ],
   "li-yan": [
     "Ugh, my hand aches from writing excuses. Let me rest a bit.",
     "My head's spinning too much. I just want to lie down.",
-    "That's it for today. I'll make up tomorrow's excuses tomorrow."
+    "That's it for today. I'll make up tomorrow's excuses tomorrow.",
+    "My brain ran way too fast today. I just want to flop down for a bit.",
+    "The paperwork is stacked taller than I am. Let me catch my breath first.",
+    "Even making up excuses takes energy. This job is no walk in the park.",
+    "My eyelids are so heavy. I'm closing my eyes for thirty seconds. That doesn't count as slacking!",
+    "Too many meetings today. My ears have already shut themselves off.",
+    "My wrist is too sore to lift. This brush can retire for the day.",
+    "Let me sit for a bit. I promise I'll come back full of energy."
   ],
   "lu-ling-qi": [
     "Phew, I've been running all day. My legs feel like jelly. Gonna rest.",
     "This spear's so heavy today... that's enough for now. Tomorrow then.",
-    "Ugh, I just want to lie down and sleep. Don't bother me, okay?"
+    "Ugh, I just want to lie down and sleep. Don't bother me, okay?",
+    "Phew, I overdid it today. My arms feel like they've been filled with lead.",
+    "I'm gonna rest for a bit. Don't you dare peek while I'm zoning out!",
+    "My legs are so sore. Once I catch my breath, we'll settle who's better.",
+    "This sun is making me dizzy. I want to find a shady spot and lie down.",
+    "Mm, my eyelids are so heavy. I'll just close my eyes for a tiny moment, I'll be right back.",
+    "Even I get tired when I run too fast. Look, even my horse is panting.",
+    "Ugh, I'm so hungry my stomach's caved in. I've got no strength left to swing my spear."
   ],
   "meng-huo": [
     "Fought all day, my legs are jelly. Let me lie down a bit.",
     "Ugh, my body isn't as tough as it used to be.",
-    "Don't call me now, I need a nap first."
+    "Don't call me now, I need a nap first.",
+    "Ow, I need to find somewhere soft to sit down and rest.",
+    "I walked a whole lap and my legs won't listen to me anymore.",
+    "My lord, lend me a shoulder. I'll only close my eyes for a moment.",
+    "My stomach's growling so loud, I don't even have the strength to talk.",
+    "Today wore me out. I just want to go back to my room and lie there.",
+    "My eyelids are so heavy... I feel like I'm about to fall asleep.",
+    "Let me catch my breath, and then I'll mess around with you again."
   ],
   "zhao-e": [
     "I've been running all day. My legs feel like someone else's.",
     "Gonna rest a bit. Sword down, lungs catching breath.",
-    "I'm worn out. Anyone here willing to rub my back?"
+    "I'm worn out. Anyone here willing to rub my back?",
+    "I walked way too much today. My feet are about to blister.",
+    "Let me sit down for a sec, just a sec, and I'll be back in no time.",
+    "My shoulders are so sore I can barely lift my blade.",
+    "Ugh, I don't even have the energy to yawn.",
+    "Don't bother me. I'm just gonna close my eyes for a bit, I'll be fine soon.",
+    "After running around all day, all I want is to flop onto my bed and not move.",
+    "My back and waist are killing me. I'm made of flesh and blood, you know!"
   ],
   "chen-tai": [
     "Ran too many errands, my legs feel borrowed.",
     "Let me sit a sec, then I'll talk more, deal?",
-    "Running on empty. Gonna catch my breath for a bit."
+    "Running on empty. Gonna catch my breath for a bit.",
+    "I've been running back and forth all day. My shoulders ache like I've been hauling two sacks of rice.",
+    "My eyelids are getting heavy. Just let me lean on the wall and close my eyes for a sec.",
+    "My feet are practically smoking. I need to find somewhere to sit.",
+    "I was so busy I forgot to drink anything, and now my throat's parched.",
+    "If I don't rest soon, I'm afraid I'll fall asleep while walking.",
+    "There's been so much going on lately, my head feels stuffed with cotton.",
+    "Ugh, my back hurts, my legs hurt. Maybe I should work on my stamina."
   ],
   "guo-nu-wang": [
     "Ugh, standing too long makes my back ache. Fetch me a cushion.",
     "I've been scheming all day. My head's spinning, so I'll rest.",
-    "Even I am flesh and blood. I'm wearing thin after a full day."
+    "Even I am flesh and blood. I'm wearing thin after a full day.",
+    "Too many social obligations today. My face has gone stiff from smiling. Let me catch my breath.",
+    "My legs ache from all this standing. Not everyone can bear this much etiquette, you know.",
+    "Just listening to people talk has drained half my day. If I don't rest soon, it won't do.",
+    "Ah, my eyelids are so heavy I can't even be bothered to scheme.",
+    "This robe is too heavy. It's making my shoulders a bit sore.",
+    "Hush, let me lean back for a moment. Just the time it takes to drink a cup of tea.",
+    "A mind that runs too fast is a burden too. Right now I just want to zone out for a bit."
   ]
 }

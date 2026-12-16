@@ -14,6 +14,7 @@ import { GACHA_TEN_NOTE_NODE, gachaApiView, gachaHeroIdOf } from '../assets/scri
 import { syncMainPoolCosts } from '../assets/scripts/core/gacha/GachaButtonRules';
 import { GACHA_NODES, GACHA_POOLS } from '../assets/scripts/ui/core/GachaScreenNodes';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 const UI_SPEC = path.join(__dirname, '..', 'assets/resources/ui-spec');
 const WALLET: GachaWalletDto = { gems: 1280, gold: 1, tickets: 1, bronze: 1, oracle: 0, mentorTickets: 1, scorePoints: 0 };
 const NAMES: Record<string, string> = { 'zhao-yun': '趙雲', 'lu-bu': '呂布', 'guan-yu': '關羽', 'da-qiao': '大喬', 'zhuge-liang': '諸葛亮' };
@@ -100,7 +101,7 @@ export function createGachaBannerConsistencySuite(): TestSuite {
     });
 
     suite.test('回歸：寫字走 setGachaTexts（外框改寫到內部 Label），立繪與名字共用 gachaHeroIdOf', () => {
-        const lobby = fs.readFileSync(path.join(__dirname, '..', 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const lobby = readLobbySceneSources();
         assert.contains(lobby, 'setGachaTexts(binder, view.texts)');
         assert.contains(lobby, 'gachaHeroIdOf(pool, dto)');
     });

@@ -418,6 +418,9 @@
       ],
       "summon": [
         "teleport"
+      ],
+      "inferno": [
+        "tactic_fire"
       ]
     },
     "volume": {
@@ -534,6 +537,10 @@
         0.8
       ],
       "summon": [
+        0.65,
+        0.8
+      ],
+      "inferno": [
         0.65,
         0.8
       ]

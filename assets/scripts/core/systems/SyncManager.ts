@@ -17,6 +17,7 @@ import { computeSyncTxHash } from './SyncHash';
 import { IndexedDbAdapter } from '../storage/IndexedDbAdapter';
 import { DataStorageAdapter } from '../storage/DataStorageAdapter';
 import { UCUFLogger, LogCategory } from '../utils/UCUFLogger';
+import { NEW_SAVE_ROOTS, patchRoot, rejectedRootFromMessage, splitByRoots, withDeferredRoots } from './SyncDeltaDefer';
 
 interface SyncLocalMeta {
     currentSeq: number;
@@ -25,6 +26,8 @@ interface SyncLocalMeta {
     lastHash: string;
     /** 伺服器確認過的同步錨點；舊版 meta 沒有此欄位 */
     anchorHash?: string;
+    /** 舊伺服器不認得、先留在本機待補送的頂層存檔欄位（例如 stable）；舊版 meta 沒有此欄位 */
+    deferredRoots?: string[];
 }
 
 export interface SyncDebugSnapshot {
@@ -235,6 +238,9 @@ export class SyncManager {
                 // 舊版 meta：沒有待同步紀錄時，鏈頭就是上次同步的錨點
                 this.anchorHash = storedMeta.lastHash;
             }
+            if (Array.isArray(storedMeta?.deferredRoots)) {
+                for (const r of storedMeta!.deferredRoots!) if (typeof r === 'string' && r) this.deferredRoots.add(r);
+            }
             // 從錨點重新串鏈：涵蓋 hydration 前寫入的紀錄與舊版摘要算法產生的紀錄
             this.rechainPendingRecords();
             if (storedMeta?.deviceId && storedMeta.deviceId !== this.deviceId) {
@@ -333,6 +339,7 @@ export class SyncManager {
             sessionSecret: this.sessionSecret,
             lastHash: this.lastHash,
             anchorHash: this.anchorHash,
+            ...(this.deferredRoots.size > 0 ? { deferredRoots: Array.from(this.deferredRoots) } : {}),
         };
         const adapter = await this.ensureStorageAdapter();
 
@@ -542,7 +549,13 @@ export class SyncManager {
 
     // ========== DC-5-0002: Delta 同步模式 ==========
 
-    /** delta patch 佇列（最多 10 筆，超過觸發全量同步）*/
+    /** 舊伺服器不認得、先留在本機待補送的頂層存檔欄位（例如 stable）；伺服器支援後會在下一次 delta 補送 */
+    private deferredRoots = new Set<string>();
+
+    /** 測試與除錯用：目前待補送的頂層欄位 */
+    public getDeferredRoots(): string[] { return Array.from(this.deferredRoots); }
+
+    /** delta patch 佇列（最多 10 筆，超過收成一筆，網路恢復時全量同步）*/
     private deltaPatchQueue: unknown[] = [];
     private readonly DELTA_QUEUE_MAX = 10;
 
@@ -567,9 +580,24 @@ export class SyncManager {
         try {
             // 動態引入以避免循環依賴
             const { DeltaPatchBuilder } = await import('../services/DeltaPatchBuilder');
-            const patches = DeltaPatchBuilder.build(baseSave, currentSave) as SyncJsonPatch[];
+            let patches = withDeferredRoots(
+                DeltaPatchBuilder.build(baseSave, currentSave) as SyncJsonPatch[], this.deferredRoots, currentSave,
+            );
             const sentCount = this.actionRecords.length;
-            const response = await this.postDelta(patches);
+            let response = await this.postDelta(patches);
+
+            // 400：舊伺服器不認得某個新欄位時，只把該欄位留在本機，其他欄位照常送出（之後伺服器支援了再補送）
+            for (let attempt = 0; attempt < 3 && response.status === 400; attempt++) {
+                const message = await response.clone().json().then((b: { message?: unknown }) => b?.message, () => undefined);
+                const named = rejectedRootFromMessage(message, patches);
+                const roots = new Set<string>(named !== null ? [named] : NEW_SAVE_ROOTS);
+                const split = splitByRoots(patches, roots);
+                if (split.held.length === 0) break; // 不是欄位白名單問題：照一般失敗處理
+                for (const r of roots) if (split.held.some((p) => patchRoot(p.path) === r)) this.deferredRoots.add(r);
+                UCUFLogger.warn(LogCategory.DATA, `[SyncManager] server rejected save field(s) ${Array.from(roots).join(',')}; kept locally, sending the rest`);
+                patches = split.send;
+                response = await this.postDelta(patches);
+            }
 
             if (response.status === 409) {
                 return await this.resolveDeltaConflict(patches);
@@ -579,6 +607,9 @@ export class SyncManager {
                 const result: SyncEndpointResponse = await response.json();
                 this.applySyncSuccess(sentCount, result.newHash, result.newSessionSecret);
                 this.deltaPatchQueue = [];
+                // 這次送出的待補欄位已被伺服器接受：清除（被留住的欄位仍在 deferredRoots，下次再試）
+                for (const p of patches) { const r = patchRoot(p.path); if (r !== null) this.deferredRoots.delete(r); }
+                this.queuePersistLocalState();
                 this.eventSystem?.emit(EVENT_SYNC_COMPLETE);
                 UCUFLogger.info(LogCategory.DATA, '[SyncManager] delta sync OK');
                 return { status: 'synced' };
@@ -760,11 +791,16 @@ export class SyncManager {
         }
     }
 
+    /**
+     * 超過上限時不再清空（PROG-2-11662）：把整段收成一筆「最早的基準 → 最新的存檔」，
+     * 佇列仍非空，網路恢復時照樣觸發全量同步，不會因清空而漏送。
+     */
     private _enqueueDeltaPatch(base: object, current: object): void {
         this.deltaPatchQueue.push({ base, current, ts: Date.now() });
         if (this.deltaPatchQueue.length > this.DELTA_QUEUE_MAX) {
-            UCUFLogger.warn(LogCategory.DATA, '[SyncManager] delta queue full (>10) - will trigger full sync on next online');
-            this.deltaPatchQueue = [];
+            const first = this.deltaPatchQueue[0] as { base: object };
+            UCUFLogger.warn(LogCategory.DATA, '[SyncManager] delta queue full (>10) - collapsed to one entry; full sync on next online');
+            this.deltaPatchQueue = [{ base: first.base, current, ts: Date.now() }];
         }
     }
 

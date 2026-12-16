@@ -1,0 +1,10 @@
+{
+  "ui.academy.midtermTarget.title": "期中考目標",
+  "ui.academy.midtermTarget.stat.desc": "五維合計要到 {0}，每一項至少 {1}",
+  "ui.academy.midtermTarget.skill.desc": "至少學會 {0} 門戰法",
+  "ui.academy.midtermTarget.result.stat.met": "五維過關：心情 {0}、學識點 {1}",
+  "ui.academy.midtermTarget.result.stat.miss": "五維沒過：心情 {0}、學識點 {1}",
+  "ui.academy.midtermTarget.result.skill.met": "戰法過關：心情 {0}、學識點 {1}",
+  "ui.academy.midtermTarget.result.skill.miss": "戰法沒過：心情 {0}、學識點 {1}",
+  "ui.academy.midtermTarget.result.all.met": "兩項全過，額外加碼：心情 {0}、學識點 {1}"
+}

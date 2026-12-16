@@ -480,6 +480,22 @@ function buildExecutionPlan(mode, areas) {
   throw new Error(`unsupported mode: ${mode}`);
 }
 
+// Report-only: pull "❌ <name>" markers (as printed by compute-gate) plus the first message line under each,
+// so a red step names the failing item in the CI log. Never used for any pass/fail decision.
+const FAILURE_ITEM_LIMIT = 10;
+function extractFailureItems(stdout) {
+  const lines = String(stdout || '').split(/\r?\n/);
+  const items = [];
+  for (let i = 0; i < lines.length && items.length < FAILURE_ITEM_LIMIT; i += 1) {
+    const marker = lines[i].match(/❌\s*(.+?)(?:\s*\(\d+ms\))?\s*$/);
+    if (!marker) continue;
+    const next = lines[i + 1] || '';
+    const message = /^\s{2,}\S/.test(next) ? next.trim() : '';
+    items.push({ name: marker[1].trim(), message });
+  }
+  return items;
+}
+
 function runCommand(command) {
   const startedAt = Date.now();
   const proc = cp.spawnSync(command[0], command.slice(1), {
@@ -500,6 +516,7 @@ function runCommand(command) {
     durationMs,
     stdoutTail: stdoutLines.slice(-12),
     stderrTail: stderrLines.slice(-12),
+    failureItems: status === 0 ? [] : extractFailureItems(stdout),
     error,
   };
 }
@@ -1207,6 +1224,7 @@ function runFlow(args) {
       guideCommand: buildStepGuide(planned.id, h2uGateConfig),
       stdoutTail: run.stdoutTail,
       stderrTail: run.stderrTail,
+      failureItems: run.failureItems,
     });
   }
 
@@ -1249,6 +1267,20 @@ function runFlow(args) {
   return report;
 }
 
+function printFailureDetail(step) {
+  const items = Array.isArray(step.failureItems) ? step.failureItems : [];
+  if (items.length > 0) {
+    for (const item of items) {
+      console.log(`[atm-flow]     failed item: ${item.name}${item.message ? ` -- ${item.message}` : ''}`);
+    }
+    return;
+  }
+  const tail = (Array.isArray(step.stderrTail) && step.stderrTail.length > 0 ? step.stderrTail : step.stdoutTail) || [];
+  if (tail.length > 0) {
+    console.log(`[atm-flow]     last output: ${String(tail[0]).trim()}`);
+  }
+}
+
 function printHumanReadable(report) {
   const indicator = report.enforcedPassed ? 'PASS' : 'FAIL';
   console.log(`[atm-flow] mode=${report.mode} status=${indicator} shadow=${report.shadow && report.shadow.enabled ? 'on' : 'off'}`);
@@ -1262,6 +1294,7 @@ function printHumanReadable(report) {
       continue;
     }
     console.log(`[atm-flow] - ${step.id}: ${step.passed ? 'PASS' : 'FAIL'} (${step.durationMs}ms)`);
+    if (!step.passed) printFailureDetail(step);
   }
 
   if (report.atomizationAdvisor && report.atomizationAdvisor.enabled) {
@@ -1374,6 +1407,7 @@ if (require.main === module) {
 }
 
 module.exports = {
+  extractFailureItems,
   parseArgs,
   parseGitStatusLines,
   detectChangedFiles,
@@ -1383,5 +1417,6 @@ module.exports = {
   buildCommand,
   buildStepGuide,
   runFlow,
+  printHumanReadable,
   createEscalationCheck,
 };

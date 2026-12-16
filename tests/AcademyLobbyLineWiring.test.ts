@@ -12,10 +12,11 @@ import { assert, TestSuite } from './TestRunner';
 import { AcademyLineBank } from '../assets/scripts/core/dialogue/AcademyLineBank';
 import { academyEventContextKey } from '../assets/scripts/core/dialogue/AcademyLineSelector';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 const ROOT = path.resolve(__dirname, '..');
 
 function mountAcademyFlowBody(): string {
-    const source = fs.readFileSync(path.join(ROOT, 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+    const source = readLobbySceneSources();
     const start = source.indexOf('private async _mountAcademyFlow(): Promise<void> {');
     assert.isTrue(start >= 0, '應找到 _mountAcademyFlow');
     const end = source.indexOf('\n    private ', start + 10);

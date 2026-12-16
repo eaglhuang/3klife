@@ -123,11 +123,16 @@ export function createAcademySupportFormationViewSuite(): TestSuite {
         assert.equals(base, applyAcademySupportBorrowPick(base, m3, `borrowed:${ME}:G_SELF`), '不能借自己，狀態不變');
     });
 
-    suite.test('借用與自有重複：確定鈕關閉、錯誤字為重複武將，確定不回呼', () => {
+    suite.test('借用與自有重複：候選列即標不可借，點選無效；強制帶入時驗證仍擋下', () => {
         const snaps = [snap('P_A', 'G_OWN1', 2)];
         let s = applyAcademySupportOwnPick(createEmptyAcademySupportFormation(), 'G_OWN1');
         const model0 = buildAcademySupportFormationModel(input(snaps), s);
-        s = applyAcademySupportBorrowPick(s, model0, model0.borrowCandidates[0].cardKey);
+        const row = model0.borrowCandidates[0];
+        assert.equals(false, row.canBorrow, '與自有編組重複的候選應不可借');
+        assert.isTrue(row.alreadyInGroup, '應標示已在編組中');
+        s = applyAcademySupportBorrowPick(s, model0, row.cardKey);
+        assert.equals(null, s.borrowedCardKey, '不可借的候選點選後不應被帶入');
+        s = { ...s, borrowedCardKey: row.cardKey, borrowedGeneralId: row.generalId };
         const model = buildAcademySupportFormationModel(input(snaps), s);
         assert.isTrue(model.validation.errors.indexOf('DUPLICATE_GENERAL') >= 0, '偵測重複');
         assert.isTrue(!model.canConfirm);

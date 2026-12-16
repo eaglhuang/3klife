@@ -160,7 +160,9 @@ export function createAcademyPointsAndHintSuite(): TestSuite {
         const withHints = runToGraduation(admitTaught(), budgetPlan());
         const without = runToGraduation(admitTaught({ hintTacticIds: [] }), budgetPlan());
         assert.isTrue(hintTotal(withHints) > 0, '整段修業有拿到提示');
-        assert.equals(0, hintTotal(without), '沒有候選');
+        // 12/15 起期中達標／結業的提示來源是本屆已學戰法（不需候選），故沒有候選時只允許里程碑後的提示
+        const trainingHintsBeforeMidterm = without.chronicles.filter((c) => c.kind === 'MASTER_HINT' && c.turn < 18);
+        assert.equals(0, trainingHintsBeforeMidterm.length, '沒有候選：期中前不給訓練提示');
         assert.equals(without.prngSeedHex, withHints.prngSeedHex, '種子鏈');
         assert.equals(without.stepIndex, withHints.stepIndex, '步數');
         assert.equals(JSON.stringify(without.stats), JSON.stringify(withHints.stats), '五維');

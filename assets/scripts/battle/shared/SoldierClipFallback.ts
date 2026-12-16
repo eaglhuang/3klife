@@ -34,11 +34,11 @@ export class MissingClipLogger {
   constructor(private readonly sink: (message: string) => void = (m) => console.warn(m)) {}
 
   /** used 為 null 表示沒有可用的後備。回傳 true＝這次真的記了。 */
-  public note(path: string, wanted: string, used: string | null): boolean {
+  public note(path: string, wanted: string, used: string | null, reason?: string): boolean {
     const key = `${path}|${wanted}`;
     if (this.seen.has(key)) return false;
     this.seen.add(key);
-    this.sink(`[SpineClipMissing] 缺少動作 ${wanted}，${used ? `改播 ${used}` : '沒有可用後備'}：path=${path}`);
+    this.sink(`[SpineClipMissing] 缺少動作 ${wanted}，${used ? `改播 ${used}` : '沒有可用後備'}（原因：${reason ?? '骨架沒有此動作'}）：path=${path}`);
     return true;
   }
 }

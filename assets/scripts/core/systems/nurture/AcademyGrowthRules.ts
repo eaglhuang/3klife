@@ -25,6 +25,11 @@ export interface SeasonEventOption {
     label: string;
     statDelta: Partial<Record<AcademyStatKey, number>>;
     moodDelta: number;
+    /** 有值＝賭注選項：statDelta／moodDelta 是成功結果，失敗時改套 failure（機率為 1～99 的整數百分比） */
+    gamble?: {
+        successPercent: number;
+        failure: { statDelta: Partial<Record<AcademyStatKey, number>>; moodDelta: number };
+    };
 }
 
 export interface SeasonEventDef {

@@ -1,0 +1,68 @@
+{
+  "task": "PROG-2-12213",
+  "requests": [
+    {
+      "key": "world.event.barbarian_xiongnu_invasion.headline",
+      "zhTW": "匈奴騎兵從北邊壓境，邊州的糧倉被搬走了一半。",
+      "screen": "world_event",
+      "maxWidth": 40,
+      "note": "天下邸報一行；白話輕鬆，不寫死傷。"
+    },
+    {
+      "key": "world.event.barbarian_xiongnu_tribute.headline",
+      "zhTW": "南匈奴的使者捧著皮毛和良馬來朝貢，說單于想跟大家做朋友。",
+      "screen": "world_event",
+      "maxWidth": 40,
+      "note": "呼廚泉朝貢。"
+    },
+    {
+      "key": "world.event.barbarian_xianbei_plunder.headline",
+      "zhTW": "鮮卑小股騎兵衝進邊村，搶了糧食和幾袋錢就跑。",
+      "screen": "world_event",
+      "maxWidth": 40,
+      "note": "劫掠，不寫死傷。"
+    },
+    {
+      "key": "world.event.barbarian_qiang_peace_talks.headline",
+      "zhTW": "羌人首領舉著白旗來談和，說今年冬天不想再打了。",
+      "screen": "world_event",
+      "maxWidth": 40,
+      "note": "議和。"
+    },
+    {
+      "key": "world.event.barbarian_shanyue_uprising.headline",
+      "zhTW": "山越的寨子又不聽話了，費棧和尤突帶人封了山路。",
+      "screen": "world_event",
+      "maxWidth": 40,
+      "note": "叛亂；費棧、尤突為山越首領。"
+    },
+    {
+      "key": "world.event.barbarian_nanman_seven_captures.headline",
+      "zhTW": "孟獲又被抓住了，這已經是第好幾次，要放他走嗎？",
+      "screen": "world_event",
+      "maxWidth": 40,
+      "note": "七擒孟獲類事件，玩家三選一。"
+    },
+    {
+      "key": "world.event.barbarian_nanman_seven_captures.choice.release",
+      "zhTW": "請他吃頓飯，再放他回去",
+      "screen": "world_event",
+      "maxWidth": 20,
+      "note": "選項"
+    },
+    {
+      "key": "world.event.barbarian_nanman_seven_captures.choice.hold",
+      "zhTW": "先關起來，等他想通",
+      "screen": "world_event",
+      "maxWidth": 20,
+      "note": "選項"
+    },
+    {
+      "key": "world.event.barbarian_nanman_seven_captures.choice.ignore",
+      "zhTW": "不理他，讓部下處理",
+      "screen": "world_event",
+      "maxWidth": 20,
+      "note": "選項"
+    }
+  ]
+}

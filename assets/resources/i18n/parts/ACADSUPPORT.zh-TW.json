@@ -9,6 +9,7 @@
   "ui.academy.supportform.slotEmpty": "空位",
   "ui.academy.supportform.slotBorrowEmpty": "未借用",
   "ui.academy.supportform.reason.blocked": "目前無法借用",
+  "ui.academy.supportform.reason.alreadyInGroup": "這位武將已在編組中",
   "ui.academy.supportform.confirm": "確定編組",
   "ui.academy.supportform.close": "返回",
   "ui.academy.supportform.error.SLOT_COUNT": "編組格數不對",

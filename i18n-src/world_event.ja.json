@@ -1,0 +1,11 @@
+{
+  "world.event.barbarian_xiongnu_invasion.headline": "匈奴の騎兵が北から迫り、辺州の糧倉の半分が持ち去られた。",
+  "world.event.barbarian_xiongnu_tribute.headline": "南匈奴の使者が毛皮と良馬を携えて朝貢し、単于は友好を望む。",
+  "world.event.barbarian_xianbei_plunder.headline": "鮮卑の小勢が辺村を襲い、食糧と銭袋を奪って逃げた。",
+  "world.event.barbarian_qiang_peace_talks.headline": "羌の首領が白旗を掲げて和を乞い、今冬は戦いたくないと言う。",
+  "world.event.barbarian_shanyue_uprising.headline": "山越の砦がまた背き、費棧と尤突が山道を封じた。",
+  "world.event.barbarian_nanman_seven_captures.headline": "孟獲がまた捕らえられた。もう何度目か、逃がすか？",
+  "world.event.barbarian_nanman_seven_captures.choice.release": "食事を振る舞い、解き放つ",
+  "world.event.barbarian_nanman_seven_captures.choice.hold": "閉じ込めて、納得するまで待つ",
+  "world.event.barbarian_nanman_seven_captures.choice.ignore": "放っておき、部下に任せる"
+}

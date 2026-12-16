@@ -34,7 +34,7 @@ export function createLuoyangGimmickSuite(): TestSuite {
         s = act(act(act(s, 'PETITION:SHIJING'), 'VISIT'), 'PROMOTE');
         assert.equals(7, luoyangPayloadOf(s).officialRank);
         assert.equals(0, luoyangPayloadOf(s).prestige);
-        assert.isTrue(s.chronicles.some((c) => c.title === '官聲晉升'));
+        assert.isTrue(s.chronicles.some((c) => c.kind === 'LUOYANG_PROMOTE'));
         let threw = false;
         try { act(s, 'PROMOTE'); } catch { threw = true; }
         assert.isTrue(threw);

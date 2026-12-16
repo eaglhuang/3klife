@@ -45,6 +45,14 @@ export const ACADEMY_MIDTERM_PROGRESS_FALLBACK_ZH_TW: Readonly<Record<string, st
     'ui.academy.midterm.status.miss': '未達標',
 };
 
+/** 期中回合結束後，結果（已達標／未達標）還留著顯示幾回合（第九輪審查 #6；建議值，待 PM 校準） */
+export const ACADEMY_MIDTERM_RESULT_HOLD_TURNS = 2;
+
+/** 進度條要不要顯示：期中回合（含）以前常駐；過了期中再留 ACADEMY_MIDTERM_RESULT_HOLD_TURNS 回合顯示結果 */
+export function isAcademyMidtermBarVisible(turn: number, goalTurn: number): boolean {
+    return turn <= goalTurn + ACADEMY_MIDTERM_RESULT_HOLD_TURNS;
+}
+
 /** 進度條狀態（五色加一：未達標） */
 export type AcademyMidtermProgressTone = 'met' | 'reachable' | 'nearMiss' | 'danger' | 'noTrend' | 'miss';
 
@@ -83,6 +91,8 @@ export interface AcademyMidtermProgressModel {
     readonly fillRatio: number;
     /** 距目標回合的剩餘回合數，已到為 0 */
     readonly remainingTurns: number;
+    /** 目前回合（用來判斷期中已過，過了就收起進度條） */
+    readonly currentTurn: number;
     /** 預估的期中總分；尚無趨勢時為 null */
     readonly projectedTotal: number | null;
     readonly met: boolean;
@@ -122,6 +132,10 @@ export function buildAcademyMidtermProgressModel(
         rules,
     );
     const ratio = view.goalTotal > 0 ? view.currentTotal / view.goalTotal : 0;
+    // 期中已過：顯示的是期中那一刻的結果（未達標扣分旗標），不再是隨後續訓練增加的目前總分
+    // 舊存檔沒有 midtermMissed 欄位（undefined）時沒有期中結果可看，退回即時判定，不誤報「已達標」（review14 #5）
+    const resultPhase = snapshot.currentTurn > view.goalTurn && snapshot.midtermMissed !== undefined;
+    const resultStatusKey: AcademyMidtermStatusKey = snapshot.midtermMissed ? 'ui.academy.midterm.status.miss' : 'ui.academy.midterm.status.met';
     return {
         goalTurn: view.goalTurn,
         goalTotal: view.goalTotal,
@@ -129,10 +143,11 @@ export function buildAcademyMidtermProgressModel(
         gap: view.gap,
         fillRatio: Math.min(1, Math.max(0, ratio)),
         remainingTurns: view.remainingTurns,
+        currentTurn: snapshot.currentTurn,
         projectedTotal: view.trend.projectedTotal,
-        met: view.met,
-        tone: STATUS_TO_TONE[view.statusKey],
-        statusKey: view.statusKey,
+        met: resultPhase ? !snapshot.midtermMissed : view.met,
+        tone: STATUS_TO_TONE[resultPhase ? resultStatusKey : view.statusKey],
+        statusKey: resultPhase ? resultStatusKey : view.statusKey,
     };
 }
 
@@ -166,6 +181,7 @@ export function academyMidtermProgressView(
             midtermBarStatus: formatText(lookup, model.statusKey),
         },
         fill: { ratio: model.fillRatio, slot: ACADEMY_MIDTERM_PROGRESS_TONE_SLOTS[model.tone] },
-        actives: { midtermBarRoot: true },
+        // 期中過了還留幾回合顯示結果，再收起，避免第二學年一直顯示「期中考已到」
+        actives: { midtermBarRoot: isAcademyMidtermBarVisible(model.currentTurn, model.goalTurn) },
     };
 }

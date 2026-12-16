@@ -2,7 +2,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
-import { TILE_BUFF_CARD, TILE_BUFF_TAP_SLOP_PX, computeTileBuffCardPlacement, decideTileBuffTap, isEmptyTerrainTap, pointInRect, tileBuffCardHeight, tileBuffCardScale, tileBuffCardRowCenters } from '../assets/scripts/battle/views/TileBuffInfoCard';
+import { TILE_BUFF_CARD, TILE_BUFF_TAP_SLOP_PX, computeTileBuffCardPlacement, decideTileBuffTap, isEmptyTerrainTap, watchUiTaps, pointInRect, tileBuffCardHeight, tileBuffCardScale, tileBuffCardRowCenters } from '../assets/scripts/battle/views/TileBuffInfoCard';
 import { FirstBattleOperationGuide, OPERATION_GUIDE } from '../assets/scripts/core/systems/FirstBattleOperationGuide';
 
 const ROOT = path.resolve(__dirname, '..');
@@ -99,17 +99,44 @@ export function createTileBuffLegendSuite(): TestSuite {
         onUi: () => false,
     };
 
-    suite.test('點格判斷：短點擊在有 buff 的空格顯示；拖曳、無按下、流程忙碌一律忽略', () => {
+    suite.test('點格判斷：短點擊在有 buff 的空格顯示；拖曳、無按下一律不動卡片', () => {
         assert.equals('show', decideTileBuffTap(tapBase));
         assert.equals('ignore', decideTileBuffTap({ ...tapBase, release: { x: 100 + TILE_BUFF_TAP_SLOP_PX + 1, y: 100 } }));
         assert.equals('show', decideTileBuffTap({ ...tapBase, release: { x: 100 + TILE_BUFF_TAP_SLOP_PX, y: 100 } }));
         assert.equals('ignore', decideTileBuffTap({ ...tapBase, press: null }));
-        assert.equals('ignore', decideTileBuffTap({ ...tapBase, flowBusy: true }));
     });
 
-    suite.test('點格判斷：點到按鈕或面板（UI 遮擋）時不開卡，也不收卡', () => {
-        assert.equals('ignore', decideTileBuffTap({ ...tapBase, onUi: () => true }));
-        assert.equals('ignore', decideTileBuffTap({ ...tapBase, onUi: () => true, cellHasBuff: false }));
+    suite.test('UI 點擊監看：每個可互動節點點一下都通知收卡；取消後不再通知，已銷毀節點略過', () => {
+        const fake = (isValid: boolean) => {
+            const listeners = new Set<() => void>();
+            return {
+                isValid,
+                listeners,
+                on: (_type: string, cb: () => void) => { listeners.add(cb); },
+                off: (_type: string, cb: () => void) => { listeners.delete(cb); },
+            };
+        };
+        const speed = fake(true);
+        const setting = fake(true);
+        const gone = fake(false);
+        let taps = 0;
+        const stop = watchUiTaps([speed, setting, gone], 'touch-end', () => { taps += 1; });
+        speed.listeners.forEach(cb => cb());
+        setting.listeners.forEach(cb => cb());
+        assert.equals(2, taps);
+        stop();
+        assert.equals(0, speed.listeners.size);
+        assert.equals(0, setting.listeners.size);
+        assert.equals(1, gone.listeners.size);
+    });
+
+    suite.test('點格判斷：流程忙碌（回合推進、選目標等）中的短點擊收起卡片，不開新卡', () => {
+        assert.equals('hide', decideTileBuffTap({ ...tapBase, flowBusy: true }));
+    });
+
+    suite.test('點格判斷：點到按鈕或面板（UI 遮擋）的短點擊收起卡片，不開新卡', () => {
+        assert.equals('hide', decideTileBuffTap({ ...tapBase, onUi: () => true }));
+        assert.equals('hide', decideTileBuffTap({ ...tapBase, onUi: () => true, cellHasBuff: false }));
     });
 
     suite.test('點格判斷：空白區、無 buff 格或格上有單位時收起卡片', () => {
@@ -141,6 +168,14 @@ export function createTileBuffLegendSuite(): TestSuite {
         assert.isTrue(pointInRect(110, 70, r));
         assert.isFalse(pointInRect(9, 20, r));
         assert.isFalse(pointInRect(111, 60, r));
+    });
+
+    suite.test('回合推進：TurnFlowManager 開始推進時就呼叫 bridge.hideTileBuffInfo（不等 TurnPhaseChanged）', () => {
+        const src = fs.readFileSync(path.join(ROOT, 'assets/scripts/battle/views/TurnFlowManager.ts'), 'utf8');
+        const block = src.slice(src.indexOf('c.isAdvancingTurn = true;'), src.indexOf('this._syncEndTurnLock();', src.indexOf('c.isAdvancingTurn = true;')));
+        assert.contains(block, 'this.bridge.hideTileBuffInfo?.()');
+        const bridgeSrc = fs.readFileSync(path.join(ROOT, 'assets/scripts/battle/views/BattleUIBridge.ts'), 'utf8');
+        assert.contains(bridgeSrc, 'public hideTileBuffInfo(): void');
     });
 
     suite.test('i18n：教學第六步 en 編號為 "6."，與其他步驟格式一致；ui.guide.name 四語系保留', () => {

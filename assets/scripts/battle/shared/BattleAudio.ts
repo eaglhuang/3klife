@@ -3,8 +3,10 @@ import { UCUFLogger, LogCategory } from "../../core/utils/UCUFLogger";
 import { TroopType } from '../../core/config/Constants';
 import { services } from '../../core/managers/ServiceLoader';
 import { sfxCueVolume } from '../../core/config/SfxVolumeTable';
+import { BATTLE_HIT_FEEL } from './BattleHitFeel';
 import { attackSfxFor } from './AttackSfxMapping';
 import { SfxThrottle, parseSfxThrottleConfig } from './SfxThrottle';
+import { cancelBattleSfxTimers, scheduleBattleSfx } from './BattleSfxTimers';
 import {
   BattleAudioLayersConfig, DEFAULT_BATTLE_AUDIO_LAYERS, DieBoomStagger, FootstepCapState, HitSfxState,
   createFootstepCapState, createHitSfxState, footstepClipFor, footstepDelayMs, jitterFootstepVolume, parseBattleAudioLayersConfig, pickTacticLayers, pickTacticSfx, pickUnitAttackSfx, tryAcquireFootstep,
@@ -240,7 +242,9 @@ export const BATTLE_AUDIO_CUE_CATEGORY: Partial<Record<BattleAudioCue, SfxCatego
 
 /** 沒傳音量時先查 data/sfx-volume.json 的 cue 表（PROG-2-11106），沒列才用 1.0。 */
 export function playBattleAudio(cue: BattleAudioCue, volumeArg?: number): void {
-  const volume = volumeArg ?? sfxCueVolume(cue) ?? 1.0;
+  // 總 PM 12/15 手感：UI 提示音整體降 20%（倍率在 data/battle-hit-feel.json）
+  const baseVolume = volumeArg ?? sfxCueVolume(cue) ?? 1.0;
+  const volume = cue === BATTLE_AUDIO_CUE.uiClick ? baseVolume * BATTLE_HIT_FEEL.volume.uiCue : baseVolume;
   const clipName = BATTLE_AUDIO_CLIP_MAP[cue];
   if (!clipName) {
     UCUFLogger.warn(LogCategory.LIFECYCLE, `[BattleAudio] 音效 cue 缺少 clip 對應 cue=${cue}`);
@@ -252,7 +256,7 @@ export function playBattleAudio(cue: BattleAudioCue, volumeArg?: number): void {
   // PROG-2-10134：小兵出手音依兵種分檔（劈砍／槍刺／箭／盾擊／騎兵衝鋒），音量比受擊小；設定沒列才退回 clip 對照表
   if (category === 'attack') {
     ensureAudioLayersConfig();
-    const picked = pickUnitAttackSfx(cue, battleAudioLayers, Math.random, sfxPickState);
+    const picked = pickUnitAttackSfx(cue, battleAudioLayers, Math.random, sfxPickState); // determinism-allow: 表現層（音效／粒子），不影響戰鬥狀態
     if (picked) { playBattleClip(picked.clip, picked.volume * volume, 'attack'); return; }
   }
 
@@ -260,7 +264,7 @@ export function playBattleAudio(cue: BattleAudioCue, volumeArg?: number): void {
   if (cue === BATTLE_AUDIO_CUE.unitDie || cue === BATTLE_AUDIO_CUE.critHit) {
     ensureAudioLayersConfig();
     const wait = dieBoomStagger.delayFor(cue === BATTLE_AUDIO_CUE.unitDie ? 'die' : 'boom', nowMs());
-    if (wait > 0) { setTimeout(() => playBattleClip(clipName, volume, category, gateKey), wait); return; }
+    if (wait > 0) { scheduleBattleSfx(() => playBattleClip(clipName, volume, category, gateKey), wait); return; }
   }
   playBattleClip(clipName, volume, category, gateKey);
 }
@@ -271,6 +275,9 @@ export function playBattleAudio(cue: BattleAudioCue, volumeArg?: number): void {
  */
 export const BATTLE_AUDIO_GATE_KEY: Partial<Record<BattleAudioCue, string>> = {
   [BATTLE_AUDIO_CUE.generalAttackSword]: 'general-attack-sword',
+  // 爆擊與武將受擊各自節流鍵：不與 fortressDamaged／小兵受擊共用 clip 的合併窗
+  [BATTLE_AUDIO_CUE.critHit]: 'crit-hit',
+  [BATTLE_AUDIO_CUE.generalHitCommon]: 'general-hit-common',
 };
 
 /**
@@ -280,13 +287,13 @@ export const BATTLE_AUDIO_GATE_KEY: Partial<Record<BattleAudioCue, string>> = {
  */
 export function playTacticSfx(group: string, volume = 1.0): string | null {
   ensureAudioLayersConfig();
-  const picked = pickTacticSfx(group, battleAudioLayers, Math.random, sfxPickState);
+  const picked = pickTacticSfx(group, battleAudioLayers, Math.random, sfxPickState); // determinism-allow: 表現層（音效／粒子），不影響戰鬥狀態
   if (!picked) return null;
   const slot = playBattleClip(picked.clip, picked.volume * volume, 'tactic');
   // PROG-2-10215：額外疊層（水淹水花、回復閃光）算同一施放群組：主音過了發聲池才疊，疊層不另占名額、沿用主音的人多降音量
   if (slot) {
-    for (const l of pickTacticLayers(group, battleAudioLayers, Math.random)) {
-      setTimeout(() => playTacticLayerClip(l.clip, l.volume * volume * slot.volumeScale), l.delayMs);
+    for (const l of pickTacticLayers(group, battleAudioLayers, Math.random)) { // determinism-allow: 表現層（音效／粒子），不影響戰鬥狀態
+      scheduleBattleSfx(() => playTacticLayerClip(l.clip, l.volume * volume * slot.volumeScale), l.delayMs);
       tacticLayerCount.scheduled++;
     }
   }
@@ -369,7 +376,7 @@ export function playBattleFootstep(troopType: string, fallbackCue: BattleAudioCu
   const volume = jitterFootstepVolume(baseVolume, battleAudioLayers);
   const delay = footstepDelayMs(battleAudioLayers);
   const play = (): void => { if (clip) playBattleClip(clip, volume, 'footstep'); else playBattleAudio(fallbackCue, volume); };
-  if (delay <= 1) play(); else setTimeout(play, delay);
+  if (delay <= 1) play(); else scheduleBattleSfx(play, delay);
   return true;
 }
 
@@ -401,6 +408,7 @@ export function uninstallBattleSfxGate(): void {
   } catch { /* 音效系統未就緒 */ }
   battleSfxThrottle.reset();
   dieBoomStagger.reset();
+  cancelBattleSfxTimers();
   sfxPool.clear();
   stopBattleBgm(true);
 }
@@ -432,12 +440,19 @@ const bgmPort: BgmPort = {
   crossfadeTo: (clip, o) => { try { services().audio.crossfadeTo(clip, o.fadeSec, { volume: o.volume, loop: o.loop }); } catch { /* 靜音 */ } },
   fadeOut: (sec) => { try { services().audio.fadeOutBgm(sec); } catch { /* 靜音 */ } },
   stop: () => { try { services().audio.fadeOutBgm(0); } catch { /* 靜音 */ } },
+  // AudioSystem.setBgmVolume 即時生效（無淡變），fadeSec 暫不使用
+  setVolume: (v) => { try { services().audio.setBgmVolume(v); } catch { /* 靜音 */ } },
 };
 const bgmTimers: BgmTimerPort = {
   set: (fn, ms) => setTimeout(fn, ms),
   clear: (h) => clearTimeout(h as ReturnType<typeof setTimeout>),
 };
 export const battleBgm = new BattleBgmController(bgmPort, bgmTimers, () => battleAudioLayers.bgm);
+
+/** 奧義放招：壓低戰場 BGM，holdSec 秒後自動恢復（未傳則用設定預設）。 */
+export function duckBattleBgmForUlt(holdSec?: number): void {
+  battleBgm.duck(holdSec);
+}
 
 /** 戰場開始：播開戰段 BGM（淡入），之後自動交叉淡入緊張段。設定載入完成後才開始。 */
 export function startBattleBgm(): void {

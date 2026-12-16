@@ -6,6 +6,13 @@
  * 捲動時只換掉節點上的資料，不新建節點。
  */
 
+import { avatarTalkFrameColor } from '../../core/systems/AvatarTalkHead';
+
+/** 頭像框色：女粉紅、男／未知淺藍（與台詞泡泡同一套） */
+export function stripFrameRgb(gender?: string | null): { r: number; g: number; b: number } {
+    return avatarTalkFrameColor(gender);
+}
+
 export interface StripWindowInput {
     /** 名冊總筆數 */
     total: number;

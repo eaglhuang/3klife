@@ -1,0 +1,20 @@
+{
+  "life.ultimate.mentor.craftsman.hint": "腕は十分。あと{0}〜{1}の経験で絶技を悟るかも。",
+  "life.ultimate.mentor.craftsman.exact": "実は経験があと{0}足りん。満たせば教えよう。",
+  "life.ultimate.mentor.chef.hint": "火加減は上々。あと{0}〜{1}の経験で得意技を伝授。",
+  "life.ultimate.mentor.chef.exact": "あと{0}の経験を貯めて、そのとき一杯おごれよ。",
+  "life.ultimate.mentor.merchant.hint": "頭が切れる。あと{0}〜{1}の経験で商いの秘訣が分かる。",
+  "life.ultimate.mentor.merchant.exact": "正直あと{0}足りない。越えたら秘伝をただで売ろう。",
+  "life.ultimate.mentor.hermit.hint": "山水を見続けよ。あと{0}〜{1}の経験で自ずと悟る。",
+  "life.ultimate.mentor.hermit.exact": "経験があと{0}。焦るな、急いでも得られぬ。",
+  "life.ultimate.mentor.scholar.hint": "学は十分。あと{0}〜{1}の経験で豁然と開ける。",
+  "life.ultimate.mentor.scholar.exact": "あと{0}足りぬ。満たせば最後の講義をしよう。",
+  "life.ultimate.mentor.healer.hint": "腕は良い。あと{0}〜{1}の経験で秘伝を学べる。",
+  "life.ultimate.mentor.healer.exact": "あと{0}の経験。その日に秘訣を書き残そう。",
+  "life.ultimate.mentor.artist.hint": "曲に味が出た。あと{0}〜{1}の経験で絶響を奏でられる。",
+  "life.ultimate.mentor.artist.exact": "あと{0}足りない。席を空けておこう。",
+  "life.ultimate.mentor.instructor.hint": "基礎は固まった。あと{0}〜{1}の経験で奥義を学べる。",
+  "life.ultimate.mentor.instructor.exact": "あと{0}不足。歯を食いしばれ、直々に教える。",
+  "life.ultimate.mentor.monk.hint": "心が静まってきた。あと{0}〜{1}の経験で悟りがあるやも。",
+  "life.ultimate.mentor.monk.exact": "施主、あと{0}の経験。急がず、至れば自ずと分かる。"
+}

@@ -11,6 +11,8 @@
  * Unity 對照：像 HUD 的 Presenter，只拿 ViewModel 上已公開的欄位組字，沒有的欄位不去 Scene 裡找。
  */
 
+import type { LoadoutLabelTranslate } from './LoadoutCheck';
+
 export const INTERACTIVE_OBJECT_KINDS = ['Rockfall_Node', 'Floodgate', 'Camp_Target', 'Trap_Cluster'] as const;
 export type InteractiveObjectKind = (typeof INTERACTIVE_OBJECT_KINDS)[number];
 
@@ -101,12 +103,17 @@ export function salvageGainItems(gain: Partial<SalvageTotals>): { name: string; 
     return items;
 }
 
-export function buildStrategistHudSummary(input: StrategistHudInput): StrategistHudSummary {
+/** 翻譯函式（與 LoadoutCheck 同形）；沒傳時回繁中原句 */
+export type HudLabelTranslate = LoadoutLabelTranslate;
+const identityHudLabel: HudLabelTranslate = (_key, zh, ...args) => zh.replace(/\{(\d+)\}/g, (_m, i) => String(args[Number(i)] ?? ''));
+
+export function buildStrategistHudSummary(input: StrategistHudInput, tr: HudLabelTranslate = identityHudLabel): StrategistHudSummary {
+    const sep = tr('battle.counter.sep', '、');
     return {
-        themeHazard: input.hazardsThisTurn.length > 0 ? input.hazardsThisTurn.join('、') : '本回合無主題危害',
+        themeHazard: input.hazardsThisTurn.length > 0 ? input.hazardsThisTurn.join(sep) : '本回合無主題危害',
         interactiveObjectStatus: interactiveObjectStatusOf(input.interactiveObjects),
         stageSalvageSummary: salvageSummaryOf(input.salvage),
-        recommendedLoadoutGap: input.missingCounters.length > 0 ? `缺少${input.missingCounters.join('、')}` : '對策槽無缺口',
+        recommendedLoadoutGap: input.missingCounters.length > 0 ? tr('battle.hud.missing', '缺少{0}', input.missingCounters.join(sep)) : '對策槽無缺口',
         executingTactic: executingTacticOf(input.executing),
     };
 }
@@ -116,12 +123,12 @@ export function buildStrategistHudSummary(input: StrategistHudInput): Strategist
  * 只列有內容的欄位（執行中戰法、危害、物件、回收、缺口），都是預設空值時回傳空字串，不寫日誌。
  * 欄位各自換行（環境、危害、物件等），避免窄幅視窗留下孤立分隔符。
  */
-export function strategistHudLogLine(input: StrategistHudInput): string {
-    const summary = buildStrategistHudSummary(input);
+export function strategistHudLogLine(input: StrategistHudInput, tr: HudLabelTranslate = identityHudLabel): string {
+    const summary = buildStrategistHudSummary(input, tr);
     const parts: string[] = [];
     if (summary.executingTactic) parts.push(summary.executingTactic);
-    if (input.environmentBonus) parts.push(`環境 ${input.environmentBonus}`);
-    if (input.hazardsThisTurn.length > 0) parts.push(`危害 ${summary.themeHazard}`);
+    if (input.environmentBonus) parts.push(`${tr('battle.hud.env', '環境')} ${input.environmentBonus}`);
+    if (input.hazardsThisTurn.length > 0) parts.push(`${tr('battle.hud.hazard', '危害')} ${summary.themeHazard}`);
     if (input.interactiveObjects.length > 0) parts.push(summary.interactiveObjectStatus.split('\n').join('；'));
     if ((Object.keys(SALVAGE_LABEL) as (keyof SalvageTotals)[]).some((key) => input.salvage[key] > 0)) parts.push(`回收 ${summary.stageSalvageSummary}`);
     if (input.missingCounters.length > 0) parts.push(summary.recommendedLoadoutGap);
@@ -132,8 +139,8 @@ export function strategistHudLogLine(input: StrategistHudInput): string {
  * 頂部軍師摘要條（PROG-2-10398，規格 §2.1）：只留參謀常駐行、危害、互動物件、回收累計。
  * 環境加成與推薦缺口已併入底排軍師槽（§2.6.3），這裡不重複；戰場日誌仍用完整的 strategistHudLogLine。
  */
-export function strategistHudBannerLine(input: StrategistHudInput): string {
-    return strategistHudLogLine({ ...input, environmentBonus: undefined, missingCounters: [] });
+export function strategistHudBannerLine(input: StrategistHudInput, tr: HudLabelTranslate = identityHudLabel): string {
+    return strategistHudLogLine({ ...input, environmentBonus: undefined, missingCounters: [] }, tr);
 }
 
 /** 「曹操／智力 91，執行：夜襲（情報 30 / 40）」；情報以 目前值 / 門檻 呈現，不用百分比（§6.3） */

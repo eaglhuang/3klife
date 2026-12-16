@@ -315,6 +315,13 @@ export function createBattleWeatherFxSuite(): TestSuite {
         assert.equals(20, resolveWeatherFxSpec(tight, 'X', 'high')!.streaks!.count);
     });
 
+    suite.test('減少動態：雷閃透明度 ×0.4，其餘規格不變（PROG-2-12070）', () => {
+        const base = resolveWeatherFxSpec(CONFIG, Weather.Thunder, 'high')!.flash!;
+        const rm = resolveWeatherFxSpec(CONFIG, Weather.Thunder, 'high', { reduceMotion: true })!.flash!;
+        assert.isTrue(Math.abs(rm.alpha - base.alpha * 0.4) < 1e-9, `${rm.alpha} vs ${base.alpha}`);
+        assert.equals(base.durationSec, rm.durationSec, '時長不變');
+    });
+
     suite.test('減少動態：粒子數與重繪圖元都下降、推進間隔至少 30Hz；種類不變（PROG-2-11010）', () => {
         for (const code of Object.values(Weather)) {
             for (const tier of ['high', 'low'] as const) {

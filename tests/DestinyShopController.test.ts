@@ -13,6 +13,7 @@ import { GACHA_ACTION_NODES } from '../assets/scripts/ui/core/GachaActionBinding
 import { GACHA_NODES } from '../assets/scripts/ui/core/GachaScreenNodes';
 import type { DestinyShopBlockReason } from '../assets/scripts/core/systems/DestinyShop';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 const UI_SPEC = path.resolve(__dirname, '../assets/resources/ui-spec');
 
 interface SpecNode { id?: string; name?: string; children?: SpecNode[] }
@@ -122,7 +123,7 @@ export function createDestinyShopControllerSuite(): TestSuite {
         for (const name of [GACHA_ACTION_NODES.destiny, GACHA_NODES.briefTag, GACHA_NODES.briefLine]) {
             assert.isTrue(roots.some((r) => hasName(r, name)), `gacha-ds3 缺 ${name}`);
         }
-        const lobby = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const lobby = readLobbySceneSources();
         assert.isTrue(lobby.includes("'destiny-shop-screen'") && lobby.includes('destiny: () => { void this._openDestinyShop(); }'));
     });
 

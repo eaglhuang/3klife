@@ -21,6 +21,7 @@ import {
 } from '../assets/scripts/ui/core/LifeVitalityPresenter';
 import { resolveMaxLifespan } from '../assets/scripts/core/systems/GeneralAging';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const fs = require('fs') as typeof import('fs');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -144,7 +145,7 @@ export function createLifeVitalitySuite(): TestSuite {
         assert.isTrue(basics.includes('LifespanMeterFill') && basics.includes('VitalityMeterFill'));
         assert.isTrue(basics.includes('describeLifespan') && basics.includes('describeVitality'));
 
-        const lobby = fs.readFileSync(path.join(ROOT, 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const lobby = readLobbySceneSources();
         assert.isTrue(lobby.includes('GAME_SESSION_EVENTS.GeneralDied') && lobby.includes('formatDeathNotice'));
     });
 

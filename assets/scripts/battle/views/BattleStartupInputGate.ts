@@ -7,6 +7,9 @@ const { ccclass } = _decorator;
 /** 遮罩邊長：遠大於任何解析度，視窗縮放時不必跟著重排 */
 const GATE_SIZE = 20000;
 
+/** 最長存活：start() 任何 await 卡住或低幀率拖慢時，閘門也不得永久擋住按鈕 */
+export const GATE_MAX_LIFETIME_MS = 15000;
+
 /**
  * 戰場載入期間的輸入閘門。
  *
@@ -26,8 +29,18 @@ export class BattleStartupInputGate extends Component {
         return node.addComponent(BattleStartupInputGate);
     }
 
-    /** 載入中陸續掛上的面板會排到後面，每幀把閘門移回最上層 */
+    /** 建立時間（毫秒）；用牆鐘而非 dt，低幀率下也準時 */
+    public bornAtMs = Date.now();
+    private _released = false;
+
+    /** 載入中陸續掛上的面板會排到後面，每幀把閘門移回最上層；逾時自動放行 */
     lateUpdate(): void {
+        if (this._released) return;
+        if (Date.now() - this.bornAtMs >= GATE_MAX_LIFETIME_MS) {
+            console.warn('[BattleStartupInputGate] 超過最長存活時間仍未放行，自動放行避免擋住按鈕');
+            this.release();
+            return;
+        }
         const parent = this.node.parent;
         if (!parent) return;
         const top = parent.children.length - 1;
@@ -36,6 +49,7 @@ export class BattleStartupInputGate extends Component {
 
     /** 立刻停止攔截並移除；可重複呼叫 */
     public release(): void {
+        this._released = true;
         const node = this.node;
         if (!node?.isValid) return;
         node.active = false;

@@ -1,0 +1,6071 @@
+{
+  "schema": "life-throw-events.v1",
+  "status": "provisional",
+  "note": "生活圈抓取丟擲相遇事件表（PROG-2-12217）。數值全為暫定；文字只存 i18n key，zhTW 見 i18n-requests/PROG-2-12217.json。說明見 docs/life-throw-events.md。",
+  "gesture": {
+    "holdMs": 350,
+    "dragThresholdPx": 12,
+    "liftOffsetPx": 24,
+    "snapRadiusHeads": 1.6,
+    "cancelEdgeMarginPct": 6,
+    "flightSecMin": 0.45,
+    "flightSecMax": 0.9,
+    "arcPeakHeads": 2.2,
+    "landSquashSec": 0.2,
+    "bounceCount": 1,
+    "elderCarrySec": 1.2,
+    "returnWalkSec": 0.8,
+    "doubleTapCancel": true
+  },
+  "grab": {
+    "blockers": [
+      {
+        "id": "player",
+        "reason": "player",
+        "lineKey": null
+      },
+      {
+        "id": "sleeping",
+        "reason": "sleeping",
+        "lineKey": "life.throw.block.sleeping"
+      },
+      {
+        "id": "severeInjured",
+        "reason": "severeInjured",
+        "lineKey": "life.throw.block.injured"
+      },
+      {
+        "id": "pregnant",
+        "reason": "pregnant",
+        "lineKey": "life.throw.block.pregnant"
+      },
+      {
+        "id": "inClass",
+        "reason": "inClass",
+        "lineKey": "life.throw.block.inClass"
+      },
+      {
+        "id": "away",
+        "reason": "away",
+        "lineKey": null
+      },
+      {
+        "id": "prisoner",
+        "reason": "prisoner",
+        "lineKey": null
+      },
+      {
+        "id": "child",
+        "reason": "child",
+        "lineKey": "life.throw.block.child"
+      },
+      {
+        "id": "questNpc",
+        "reason": "questNpc",
+        "lineKey": "life.throw.block.busy"
+      },
+      {
+        "id": "refusing",
+        "reason": "refusing",
+        "lineKey": "life.throw.block.refuse"
+      },
+      {
+        "id": "throwCapped",
+        "reason": "subjectDailyCap",
+        "lineKey": "life.throw.block.tired"
+      }
+    ],
+    "minGrabAge": 15
+  },
+  "limits": {
+    "dailyThrows": 14,
+    "perSubjectPerDay": 3,
+    "perPairPerDay": 2,
+    "repeatDecay": 0.5,
+    "repeatDecayFloor": 0.1,
+    "zoneRepeatDecay": 0.7,
+    "romancePerDay": 3,
+    "duelPerDay": 2,
+    "matchPerSeason": 6,
+    "romanceMinAge": 20,
+    "elderAge": 60,
+    "elderGap": 20,
+    "hostileFriendship": -30,
+    "friendFriendship": 60,
+    "festivalRomanceMul": 1.3,
+    "luckyChanceBonus": 0.1,
+    "romanceBuffChanceBonus": 0.1,
+    "maxChance": 0.85,
+    "extraThrowsViaQuota": false
+  },
+  "placeZoneByScene": {
+    "mkt_street": "opn",
+    "mkt_tailor": "stl",
+    "mkt_smithy": "stl",
+    "mkt_carpenter": "stl",
+    "mkt_grocery": "stl",
+    "mkt_pawn": "stl",
+    "mkt_bank": "stl",
+    "mkt_horse": "stl",
+    "mkt_rouge": "stl",
+    "mkt_post": "stl",
+    "mkt_inn": "tav",
+    "mkt_tavern": "tav",
+    "mkt_teahouse": "tav",
+    "mkt_theater": "thr",
+    "mkt_gamble": "gmb",
+    "mkt_match": "mtc",
+    "mkt_clinic": "cln",
+    "mkt_pharmacy": "cln",
+    "mkt_bath": "bth",
+    "mkt_guild": "gld",
+    "edu_temple": "tmp",
+    "edu_academy": "acd",
+    "edu_chess": "acd",
+    "edu_music": "acd",
+    "edu_tutor": "acd",
+    "gov_library": "acd",
+    "mkt_bookshop": "acd",
+    "edu_clan": "clan",
+    "gov_hall": "gov",
+    "gov_office": "gov",
+    "gov_strategy": "gov",
+    "gov_vault": "gov",
+    "gov_dais": "gov",
+    "gov_prison": "pri",
+    "gov_stable": "stb",
+    "mil_barracks": "brk",
+    "mil_armory": "brk",
+    "mil_arena": "aren",
+    "mil_range": "aren",
+    "mil_city": "wal",
+    "mil_beacon": "wal",
+    "mil_granary": "grn",
+    "home_slum": "slm",
+    "home_mansion": "mns",
+    "home_general": "hom",
+    "home_garden": "hom",
+    "home_nursery": "hom",
+    "home_lord": "lrd",
+    "out_river": "riv",
+    "out_spring": "wat",
+    "out_forest": "nat",
+    "out_farm": "nat",
+    "out_bamboo": "nat",
+    "out_peach": "nat",
+    "out_orchard": "nat",
+    "mtn_deep": "wld"
+  },
+  "hotspotOverride": {
+    "water": "wat",
+    "stall": "stl",
+    "open": "opn"
+  },
+  "plannedScenes": [
+    "home_slum",
+    "home_mansion",
+    "gov_strategy",
+    "gov_vault",
+    "gov_prison",
+    "gov_stable",
+    "mkt_bank",
+    "mkt_horse",
+    "mkt_rouge",
+    "mkt_post",
+    "edu_chess",
+    "edu_music",
+    "edu_tutor"
+  ],
+  "zones": [
+    {
+      "id": "spo",
+      "kind": "person",
+      "priority": 1,
+      "nameKey": "life.throw.zone.spo",
+      "rule": "spouse"
+    },
+    {
+      "id": "kin",
+      "kind": "person",
+      "priority": 2,
+      "nameKey": "life.throw.zone.kin",
+      "rule": "kin"
+    },
+    {
+      "id": "mate",
+      "kind": "person",
+      "priority": 3,
+      "nameKey": "life.throw.zone.mate",
+      "rule": "schoolmate"
+    },
+    {
+      "id": "swo",
+      "kind": "person",
+      "priority": 4,
+      "nameKey": "life.throw.zone.swo",
+      "rule": "sworn"
+    },
+    {
+      "id": "hos",
+      "kind": "person",
+      "priority": 5,
+      "nameKey": "life.throw.zone.hos",
+      "rule": "hostile"
+    },
+    {
+      "id": "opp",
+      "kind": "person",
+      "priority": 6,
+      "nameKey": "life.throw.zone.opp",
+      "rule": "oppositeSingle"
+    },
+    {
+      "id": "tkn",
+      "kind": "person",
+      "priority": 7,
+      "nameKey": "life.throw.zone.tkn",
+      "rule": "oppositeTaken"
+    },
+    {
+      "id": "fri",
+      "kind": "person",
+      "priority": 8,
+      "nameKey": "life.throw.zone.fri",
+      "rule": "friend"
+    },
+    {
+      "id": "eld",
+      "kind": "person",
+      "priority": 9,
+      "nameKey": "life.throw.zone.eld",
+      "rule": "elder"
+    },
+    {
+      "id": "civ",
+      "kind": "person",
+      "priority": 10,
+      "nameKey": "life.throw.zone.civ",
+      "rule": "civilian"
+    },
+    {
+      "id": "sam",
+      "kind": "person",
+      "priority": 11,
+      "nameKey": "life.throw.zone.sam",
+      "rule": "other"
+    },
+    {
+      "id": "stl",
+      "kind": "place",
+      "priority": 20,
+      "nameKey": "life.throw.zone.stl"
+    },
+    {
+      "id": "tav",
+      "kind": "place",
+      "priority": 21,
+      "nameKey": "life.throw.zone.tav"
+    },
+    {
+      "id": "thr",
+      "kind": "place",
+      "priority": 22,
+      "nameKey": "life.throw.zone.thr"
+    },
+    {
+      "id": "gmb",
+      "kind": "place",
+      "priority": 23,
+      "nameKey": "life.throw.zone.gmb"
+    },
+    {
+      "id": "mtc",
+      "kind": "place",
+      "priority": 24,
+      "nameKey": "life.throw.zone.mtc"
+    },
+    {
+      "id": "cln",
+      "kind": "place",
+      "priority": 25,
+      "nameKey": "life.throw.zone.cln"
+    },
+    {
+      "id": "bth",
+      "kind": "place",
+      "priority": 26,
+      "nameKey": "life.throw.zone.bth"
+    },
+    {
+      "id": "gld",
+      "kind": "place",
+      "priority": 27,
+      "nameKey": "life.throw.zone.gld"
+    },
+    {
+      "id": "tmp",
+      "kind": "place",
+      "priority": 28,
+      "nameKey": "life.throw.zone.tmp"
+    },
+    {
+      "id": "acd",
+      "kind": "place",
+      "priority": 29,
+      "nameKey": "life.throw.zone.acd"
+    },
+    {
+      "id": "clan",
+      "kind": "place",
+      "priority": 30,
+      "nameKey": "life.throw.zone.clan"
+    },
+    {
+      "id": "gov",
+      "kind": "place",
+      "priority": 31,
+      "nameKey": "life.throw.zone.gov"
+    },
+    {
+      "id": "pri",
+      "kind": "place",
+      "priority": 32,
+      "nameKey": "life.throw.zone.pri"
+    },
+    {
+      "id": "stb",
+      "kind": "place",
+      "priority": 33,
+      "nameKey": "life.throw.zone.stb"
+    },
+    {
+      "id": "brk",
+      "kind": "place",
+      "priority": 34,
+      "nameKey": "life.throw.zone.brk"
+    },
+    {
+      "id": "aren",
+      "kind": "place",
+      "priority": 35,
+      "nameKey": "life.throw.zone.aren"
+    },
+    {
+      "id": "wal",
+      "kind": "place",
+      "priority": 36,
+      "nameKey": "life.throw.zone.wal"
+    },
+    {
+      "id": "grn",
+      "kind": "place",
+      "priority": 37,
+      "nameKey": "life.throw.zone.grn"
+    },
+    {
+      "id": "slm",
+      "kind": "place",
+      "priority": 38,
+      "nameKey": "life.throw.zone.slm"
+    },
+    {
+      "id": "mns",
+      "kind": "place",
+      "priority": 39,
+      "nameKey": "life.throw.zone.mns"
+    },
+    {
+      "id": "hom",
+      "kind": "place",
+      "priority": 40,
+      "nameKey": "life.throw.zone.hom"
+    },
+    {
+      "id": "lrd",
+      "kind": "place",
+      "priority": 41,
+      "nameKey": "life.throw.zone.lrd"
+    },
+    {
+      "id": "riv",
+      "kind": "place",
+      "priority": 42,
+      "nameKey": "life.throw.zone.riv"
+    },
+    {
+      "id": "wat",
+      "kind": "place",
+      "priority": 43,
+      "nameKey": "life.throw.zone.wat"
+    },
+    {
+      "id": "nat",
+      "kind": "place",
+      "priority": 44,
+      "nameKey": "life.throw.zone.nat"
+    },
+    {
+      "id": "wld",
+      "kind": "place",
+      "priority": 45,
+      "nameKey": "life.throw.zone.wld"
+    },
+    {
+      "id": "opn",
+      "kind": "place",
+      "priority": 46,
+      "nameKey": "life.throw.zone.opn"
+    }
+  ],
+  "events": [
+    {
+      "id": "opp.fb",
+      "zone": "opp",
+      "nameKey": "life.throw.opp.fb.name",
+      "tags": [
+        "romance"
+      ],
+      "weight": 1,
+      "chance": 1,
+      "fallback": true,
+      "cooldownSlots": 0,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.opp.fb.l1"
+        },
+        {
+          "who": "T",
+          "key": "life.throw.opp.fb.l2"
+        }
+      ],
+      "effects": [
+        {
+          "t": "friend",
+          "d": 1
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -1
+        }
+      ]
+    },
+    {
+      "id": "opp.greet",
+      "zone": "opp",
+      "nameKey": "life.throw.opp.greet.name",
+      "tags": [
+        "romance"
+      ],
+      "weight": 3,
+      "chance": 0.42,
+      "subject": {
+        "a0": 20
+      },
+      "target": {
+        "a0": 20
+      },
+      "pair": {
+        "f0": -10
+      },
+      "chanceMods": [
+        {
+          "if": {
+            "pers": [
+              "Playful"
+            ]
+          },
+          "mul": 1.3
+        },
+        {
+          "if": {
+            "festival": true
+          },
+          "mul": 1.3
+        }
+      ],
+      "friendshipSlope": 0.002,
+      "cooldownSlots": 7,
+      "dailyCap": 3,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.opp.greet.l1"
+        },
+        {
+          "who": "T",
+          "key": "life.throw.opp.greet.l2"
+        }
+      ],
+      "effects": [
+        {
+          "t": "friend",
+          "d": 2
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 1
+        },
+        {
+          "t": "match",
+          "stage": "meet",
+          "p": 0.4
+        }
+      ]
+    },
+    {
+      "id": "opp.smooth",
+      "zone": "opp",
+      "nameKey": "life.throw.opp.smooth.name",
+      "tags": [
+        "romance"
+      ],
+      "weight": 1,
+      "chance": 0.3,
+      "subject": {
+        "a0": 20,
+        "int0": 70
+      },
+      "target": {
+        "a0": 20
+      },
+      "pair": {
+        "f0": 0
+      },
+      "cooldownSlots": 7,
+      "dailyCap": 2,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.opp.smooth.l1"
+        },
+        {
+          "who": "T",
+          "key": "life.throw.opp.smooth.l2"
+        }
+      ],
+      "effects": [
+        {
+          "t": "friend",
+          "d": 4
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 2
+        },
+        {
+          "t": "match",
+          "stage": "meet",
+          "p": 0.6
+        }
+      ]
+    },
+    {
+      "id": "opp.clumsy",
+      "zone": "opp",
+      "nameKey": "life.throw.opp.clumsy.name",
+      "tags": [
+        "romance",
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 0.3,
+      "subject": {
+        "a0": 20,
+        "pers": [
+          "Brave",
+          "Loyal"
+        ]
+      },
+      "target": {
+        "a0": 20
+      },
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.opp.clumsy.l1"
+        },
+        {
+          "who": "T",
+          "key": "life.throw.opp.clumsy.l2"
+        }
+      ],
+      "effects": [
+        {
+          "t": "friend",
+          "d": 1
+        },
+        {
+          "t": "gag",
+          "fx": "sweat"
+        }
+      ]
+    },
+    {
+      "id": "opp.blind",
+      "zone": "opp",
+      "nameKey": "life.throw.opp.blind.name",
+      "tags": [
+        "romance",
+        "lineage"
+      ],
+      "weight": 1,
+      "chance": 0.2,
+      "subject": {
+        "a0": 20
+      },
+      "target": {
+        "a0": 20
+      },
+      "pair": {
+        "f0": 0
+      },
+      "scene": {
+        "slots": [
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "cooldownSlots": 7,
+      "dailyCap": 2,
+      "seasonCap": 6,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.opp.blind.l1"
+        },
+        {
+          "who": "T",
+          "key": "life.throw.opp.blind.l2"
+        }
+      ],
+      "effects": [
+        {
+          "t": "match",
+          "stage": "blind",
+          "p": 1
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 1
+        },
+        {
+          "t": "mood",
+          "who": "T",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "opp.mutual",
+      "zone": "opp",
+      "nameKey": "life.throw.opp.mutual.name",
+      "tags": [
+        "romance"
+      ],
+      "weight": 1,
+      "chance": 0.26,
+      "subject": {
+        "a0": 20
+      },
+      "target": {
+        "a0": 20
+      },
+      "pair": {
+        "f0": 40
+      },
+      "cooldownSlots": 7,
+      "dailyCap": 1,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.opp.mutual.l1"
+        },
+        {
+          "who": "A",
+          "key": "life.throw.opp.mutual.l2"
+        }
+      ],
+      "effects": [
+        {
+          "t": "friend",
+          "d": 5
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 2
+        },
+        {
+          "t": "mood",
+          "who": "T",
+          "d": 2
+        },
+        {
+          "t": "match",
+          "stage": "blind",
+          "p": 0.5
+        }
+      ]
+    },
+    {
+      "id": "opp.poem",
+      "zone": "opp",
+      "nameKey": "life.throw.opp.poem.name",
+      "tags": [
+        "romance"
+      ],
+      "weight": 1,
+      "chance": 0.28,
+      "subject": {
+        "a0": 20,
+        "int0": 80
+      },
+      "target": {
+        "a0": 20
+      },
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.opp.poem.l1"
+        },
+        {
+          "who": "T",
+          "key": "life.throw.opp.poem.l2"
+        }
+      ],
+      "effects": [
+        {
+          "t": "friend",
+          "d": 4
+        },
+        {
+          "t": "skillxp",
+          "d": 1
+        },
+        {
+          "t": "match",
+          "stage": "meet",
+          "p": 0.5
+        }
+      ]
+    },
+    {
+      "id": "opp.gift",
+      "zone": "opp",
+      "nameKey": "life.throw.opp.gift.name",
+      "tags": [
+        "romance",
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 0.18,
+      "subject": {
+        "a0": 20,
+        "pers": [
+          "Playful"
+        ]
+      },
+      "target": {
+        "a0": 20
+      },
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.opp.gift.l1"
+        },
+        {
+          "who": "T",
+          "key": "life.throw.opp.gift.l2"
+        }
+      ],
+      "effects": [
+        {
+          "t": "silver",
+          "d": -10
+        },
+        {
+          "t": "friend",
+          "d": 5
+        },
+        {
+          "t": "mood",
+          "who": "T",
+          "d": 2
+        }
+      ]
+    },
+    {
+      "id": "opp.buddy",
+      "zone": "opp",
+      "nameKey": "life.throw.opp.buddy.name",
+      "tags": [
+        "friendship"
+      ],
+      "weight": 1,
+      "chance": 0.22,
+      "pair": {
+        "f0": 60
+      },
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.opp.buddy.l1"
+        },
+        {
+          "who": "A",
+          "key": "life.throw.opp.buddy.l2"
+        }
+      ],
+      "effects": [
+        {
+          "t": "friend",
+          "d": 3
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 2
+        }
+      ]
+    },
+    {
+      "id": "opp.decline",
+      "zone": "opp",
+      "nameKey": "life.throw.opp.decline.name",
+      "tags": [
+        "romance",
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 0.3,
+      "subject": {
+        "a0": 20
+      },
+      "target": {
+        "a0": 20
+      },
+      "pair": {
+        "f1": 20
+      },
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.opp.decline.l1"
+        },
+        {
+          "who": "A",
+          "key": "life.throw.opp.decline.l2"
+        }
+      ],
+      "effects": [
+        {
+          "t": "friend",
+          "d": -1
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -2
+        },
+        {
+          "t": "gag",
+          "fx": "leaf"
+        }
+      ]
+    },
+    {
+      "id": "tkn.fb",
+      "zone": "tkn",
+      "nameKey": "life.throw.tkn.fb.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 1,
+      "fallback": true,
+      "cooldownSlots": 0,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.tkn.fb.l1"
+        },
+        {
+          "who": "A",
+          "key": "life.throw.tkn.fb.l2"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -1
+        }
+      ]
+    },
+    {
+      "id": "tkn.watch",
+      "zone": "tkn",
+      "nameKey": "life.throw.tkn.watch.name",
+      "tags": [
+        "comedy",
+        "penalty"
+      ],
+      "weight": 1,
+      "chance": 0.22,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.tkn.watch.l1"
+        },
+        {
+          "who": "A",
+          "key": "life.throw.tkn.watch.l2"
+        }
+      ],
+      "effects": [
+        {
+          "t": "friend",
+          "d": -2
+        },
+        {
+          "t": "gag",
+          "fx": "sweat"
+        },
+        {
+          "t": "stay",
+          "slots": 0,
+          "at": "return"
+        }
+      ]
+    },
+    {
+      "id": "tkn.tips",
+      "zone": "tkn",
+      "nameKey": "life.throw.tkn.tips.name",
+      "tags": [
+        "romance"
+      ],
+      "weight": 1,
+      "chance": 0.25,
+      "target": {
+        "mar": true
+      },
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.tkn.tips.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "intel",
+          "kind": "romanceTip"
+        },
+        {
+          "t": "friend",
+          "d": 2
+        }
+      ]
+    },
+    {
+      "id": "spo.fb",
+      "zone": "spo",
+      "nameKey": "life.throw.spo.fb.name",
+      "tags": [
+        "family"
+      ],
+      "weight": 1,
+      "chance": 1,
+      "fallback": true,
+      "cooldownSlots": 0,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.spo.fb.l1"
+        },
+        {
+          "who": "A",
+          "key": "life.throw.spo.fb.l2"
+        }
+      ],
+      "effects": [
+        {
+          "t": "friend",
+          "d": 2
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 2
+        },
+        {
+          "t": "mood",
+          "who": "T",
+          "d": 2
+        }
+      ]
+    },
+    {
+      "id": "spo.date",
+      "zone": "spo",
+      "nameKey": "life.throw.spo.date.name",
+      "tags": [
+        "family"
+      ],
+      "weight": 1,
+      "chance": 0.3,
+      "cooldownSlots": 7,
+      "dailyCap": 1,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.spo.date.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "friend",
+          "d": 4
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 3
+        },
+        {
+          "t": "mood",
+          "who": "T",
+          "d": 3
+        },
+        {
+          "t": "energy",
+          "who": "A",
+          "d": 3
+        },
+        {
+          "t": "stay",
+          "slots": 1,
+          "at": "landing"
+        }
+      ]
+    },
+    {
+      "id": "spo.quarrel",
+      "zone": "spo",
+      "nameKey": "life.throw.spo.quarrel.name",
+      "tags": [
+        "family",
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 0.15,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.spo.quarrel.l1"
+        },
+        {
+          "who": "A",
+          "key": "life.throw.spo.quarrel.l2"
+        }
+      ],
+      "effects": [
+        {
+          "t": "friend",
+          "d": -1
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -1
+        },
+        {
+          "t": "gag",
+          "fx": "sweat"
+        }
+      ]
+    },
+    {
+      "id": "spo.snack",
+      "zone": "spo",
+      "nameKey": "life.throw.spo.snack.name",
+      "tags": [
+        "family"
+      ],
+      "weight": 1,
+      "chance": 0.2,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.spo.snack.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "energy",
+          "who": "A",
+          "d": 3
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 2
+        },
+        {
+          "t": "friend",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "kin.fb",
+      "zone": "kin",
+      "nameKey": "life.throw.kin.fb.name",
+      "tags": [
+        "family"
+      ],
+      "weight": 1,
+      "chance": 1,
+      "fallback": true,
+      "cooldownSlots": 0,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.kin.fb.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "friend",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "kin.scold",
+      "zone": "kin",
+      "nameKey": "life.throw.kin.scold.name",
+      "tags": [
+        "family",
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 0.2,
+      "target": {
+        "a0": 40
+      },
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.kin.scold.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -1
+        },
+        {
+          "t": "friend",
+          "d": 1
+        },
+        {
+          "t": "skillxp",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "kin.snack",
+      "zone": "kin",
+      "nameKey": "life.throw.kin.snack.name",
+      "tags": [
+        "family"
+      ],
+      "weight": 1,
+      "chance": 0.22,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.kin.snack.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "energy",
+          "who": "A",
+          "d": 3
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 2
+        }
+      ]
+    },
+    {
+      "id": "kin.story",
+      "zone": "kin",
+      "nameKey": "life.throw.kin.story.name",
+      "tags": [
+        "family",
+        "lineage"
+      ],
+      "weight": 1,
+      "chance": 0.15,
+      "cooldownSlots": 7,
+      "seasonCap": 4,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.kin.story.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "intel",
+          "kind": "lineageTrivia"
+        },
+        {
+          "t": "friend",
+          "d": 2
+        }
+      ]
+    },
+    {
+      "id": "kin.spar",
+      "zone": "kin",
+      "nameKey": "life.throw.kin.spar.name",
+      "tags": [
+        "family",
+        "duel"
+      ],
+      "weight": 1,
+      "chance": 0.12,
+      "cooldownSlots": 7,
+      "dailyCap": 1,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.kin.spar.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "duel",
+          "mode": "friendly",
+          "needConfirm": true
+        },
+        {
+          "t": "friend",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "mate.fb",
+      "zone": "mate",
+      "nameKey": "life.throw.mate.fb.name",
+      "tags": [
+        "school"
+      ],
+      "weight": 1,
+      "chance": 1,
+      "fallback": true,
+      "cooldownSlots": 0,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.mate.fb.l1"
+        },
+        {
+          "who": "T",
+          "key": "life.throw.mate.fb.l2"
+        }
+      ],
+      "effects": [
+        {
+          "t": "friend",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "mate.spar",
+      "zone": "mate",
+      "nameKey": "life.throw.mate.spar.name",
+      "tags": [
+        "school",
+        "duel"
+      ],
+      "weight": 1,
+      "chance": 0.3,
+      "cooldownSlots": 7,
+      "dailyCap": 2,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.mate.spar.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "duel",
+          "mode": "friendly",
+          "needConfirm": true
+        },
+        {
+          "t": "friend",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "mate.teach",
+      "zone": "mate",
+      "nameKey": "life.throw.mate.teach.name",
+      "tags": [
+        "school",
+        "reward"
+      ],
+      "weight": 1,
+      "chance": 0.25,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.mate.teach.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "skillxp",
+          "d": 2
+        },
+        {
+          "t": "friend",
+          "d": 2
+        }
+      ]
+    },
+    {
+      "id": "mate.scold",
+      "zone": "mate",
+      "nameKey": "life.throw.mate.scold.name",
+      "tags": [
+        "school",
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 0.12,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.mate.scold.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -1
+        },
+        {
+          "t": "energy",
+          "who": "A",
+          "d": -2
+        },
+        {
+          "t": "stay",
+          "slots": 0,
+          "at": "return"
+        }
+      ]
+    },
+    {
+      "id": "mate.study",
+      "zone": "mate",
+      "nameKey": "life.throw.mate.study.name",
+      "tags": [
+        "school"
+      ],
+      "weight": 1,
+      "chance": 0.15,
+      "scene": {
+        "slots": [
+          2,
+          3,
+          4
+        ]
+      },
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.mate.study.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "skillxp",
+          "d": 1
+        },
+        {
+          "t": "friend",
+          "d": 2
+        }
+      ]
+    },
+    {
+      "id": "swo.fb",
+      "zone": "swo",
+      "nameKey": "life.throw.swo.fb.name",
+      "tags": [
+        "sworn"
+      ],
+      "weight": 1,
+      "chance": 1,
+      "fallback": true,
+      "cooldownSlots": 0,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.swo.fb.l1"
+        },
+        {
+          "who": "T",
+          "key": "life.throw.swo.fb.l2"
+        }
+      ],
+      "effects": [
+        {
+          "t": "friend",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "swo.oath",
+      "zone": "swo",
+      "nameKey": "life.throw.swo.oath.name",
+      "tags": [
+        "sworn"
+      ],
+      "weight": 1,
+      "chance": 0.2,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.swo.oath.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "sworn",
+          "d": 1
+        },
+        {
+          "t": "friend",
+          "d": 3
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 2
+        },
+        {
+          "t": "mood",
+          "who": "T",
+          "d": 2
+        }
+      ]
+    },
+    {
+      "id": "swo.drink",
+      "zone": "swo",
+      "nameKey": "life.throw.swo.drink.name",
+      "tags": [
+        "sworn"
+      ],
+      "weight": 1,
+      "chance": 0.22,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.swo.drink.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "silver",
+          "d": -15
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 3
+        },
+        {
+          "t": "friend",
+          "d": 3
+        },
+        {
+          "t": "energy",
+          "who": "A",
+          "d": -1
+        }
+      ]
+    },
+    {
+      "id": "swo.cover",
+      "zone": "swo",
+      "nameKey": "life.throw.swo.cover.name",
+      "tags": [
+        "sworn"
+      ],
+      "weight": 1,
+      "chance": 0.15,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.swo.cover.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 2
+        },
+        {
+          "t": "mood",
+          "who": "T",
+          "d": 2
+        },
+        {
+          "t": "friend",
+          "d": 2
+        },
+        {
+          "t": "gag",
+          "fx": "sparks"
+        }
+      ]
+    },
+    {
+      "id": "hos.fb",
+      "zone": "hos",
+      "nameKey": "life.throw.hos.fb.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 1,
+      "fallback": true,
+      "cooldownSlots": 0,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.hos.fb.l1"
+        },
+        {
+          "who": "T",
+          "key": "life.throw.hos.fb.l2"
+        }
+      ],
+      "effects": [
+        {
+          "t": "gag",
+          "fx": "sparks"
+        }
+      ]
+    },
+    {
+      "id": "hos.duel",
+      "zone": "hos",
+      "nameKey": "life.throw.hos.duel.name",
+      "tags": [
+        "duel"
+      ],
+      "weight": 1,
+      "chance": 0.3,
+      "cooldownSlots": 7,
+      "dailyCap": 2,
+      "seasonCap": 8,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.hos.duel.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "duel",
+          "mode": "friendly",
+          "needConfirm": true
+        }
+      ]
+    },
+    {
+      "id": "hos.duelSerious",
+      "zone": "hos",
+      "nameKey": "life.throw.hos.duelSerious.name",
+      "tags": [
+        "duel"
+      ],
+      "weight": 1,
+      "chance": 0.15,
+      "pair": {
+        "rival": true
+      },
+      "cooldownSlots": 7,
+      "dailyCap": 1,
+      "seasonCap": 3,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.hos.duelSerious.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "duel",
+          "mode": "serious",
+          "needConfirm": true
+        }
+      ]
+    },
+    {
+      "id": "hos.truce",
+      "zone": "hos",
+      "nameKey": "life.throw.hos.truce.name",
+      "tags": [
+        "friendship",
+        "reward"
+      ],
+      "weight": 1,
+      "chance": 0.12,
+      "subject": {
+        "pers": [
+          "Loyal",
+          "Wise"
+        ]
+      },
+      "pair": {
+        "f0": -70
+      },
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.hos.truce.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "friend",
+          "d": 6
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 1
+        },
+        {
+          "t": "mood",
+          "who": "T",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "hos.dodge",
+      "zone": "hos",
+      "nameKey": "life.throw.hos.dodge.name",
+      "tags": [
+        "comedy",
+        "penalty"
+      ],
+      "weight": 1,
+      "chance": 0.2,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.hos.dodge.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -3
+        },
+        {
+          "t": "energy",
+          "who": "A",
+          "d": -2
+        },
+        {
+          "t": "friend",
+          "d": -2
+        },
+        {
+          "t": "gag",
+          "fx": "thud"
+        }
+      ]
+    },
+    {
+      "id": "hos.stomp",
+      "zone": "hos",
+      "nameKey": "life.throw.hos.stomp.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 0.15,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.hos.stomp.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -2
+        },
+        {
+          "t": "friend",
+          "d": -1
+        },
+        {
+          "t": "gag",
+          "fx": "thud"
+        }
+      ]
+    },
+    {
+      "id": "hos.crowd",
+      "zone": "hos",
+      "nameKey": "life.throw.hos.crowd.name",
+      "tags": [
+        "duel",
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 0.15,
+      "scene": {
+        "slots": [
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.hos.crowd.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "duel",
+          "mode": "friendly",
+          "needConfirm": true
+        },
+        {
+          "t": "gag",
+          "fx": "crowd"
+        }
+      ]
+    },
+    {
+      "id": "fri.fb",
+      "zone": "fri",
+      "nameKey": "life.throw.fri.fb.name",
+      "tags": [
+        "friendship"
+      ],
+      "weight": 1,
+      "chance": 1,
+      "fallback": true,
+      "cooldownSlots": 0,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.fri.fb.l1"
+        },
+        {
+          "who": "T",
+          "key": "life.throw.fri.fb.l2"
+        }
+      ],
+      "effects": [
+        {
+          "t": "friend",
+          "d": 2
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "fri.sworn",
+      "zone": "fri",
+      "nameKey": "life.throw.fri.sworn.name",
+      "tags": [
+        "sworn"
+      ],
+      "weight": 1,
+      "chance": 0.12,
+      "pair": {
+        "f0": 80
+      },
+      "cooldownSlots": 7,
+      "seasonCap": 2,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.fri.sworn.l1"
+        },
+        {
+          "who": "A",
+          "key": "life.throw.fri.sworn.l2"
+        }
+      ],
+      "effects": [
+        {
+          "t": "sworn",
+          "d": 1
+        },
+        {
+          "t": "friend",
+          "d": 3
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 2
+        },
+        {
+          "t": "mood",
+          "who": "T",
+          "d": 2
+        }
+      ]
+    },
+    {
+      "id": "fri.wine",
+      "zone": "fri",
+      "nameKey": "life.throw.fri.wine.name",
+      "tags": [
+        "friendship"
+      ],
+      "weight": 1,
+      "chance": 0.2,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.fri.wine.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "silver",
+          "d": -15
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 3
+        },
+        {
+          "t": "friend",
+          "d": 3
+        },
+        {
+          "t": "stay",
+          "slots": 1,
+          "at": "landing"
+        }
+      ]
+    },
+    {
+      "id": "fri.secret",
+      "zone": "fri",
+      "nameKey": "life.throw.fri.secret.name",
+      "tags": [
+        "intel"
+      ],
+      "weight": 1,
+      "chance": 0.18,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.fri.secret.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "intel",
+          "kind": "rumor"
+        },
+        {
+          "t": "friend",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "fri.borrow",
+      "zone": "fri",
+      "nameKey": "life.throw.fri.borrow.name",
+      "tags": [
+        "penalty",
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 0.1,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.fri.borrow.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "silver",
+          "d": -20
+        },
+        {
+          "t": "friend",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "fri.help",
+      "zone": "fri",
+      "nameKey": "life.throw.fri.help.name",
+      "tags": [
+        "reward"
+      ],
+      "weight": 1,
+      "chance": 0.15,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.fri.help.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "skillxp",
+          "d": 2
+        },
+        {
+          "t": "friend",
+          "d": 2
+        },
+        {
+          "t": "energy",
+          "who": "A",
+          "d": -2
+        }
+      ]
+    },
+    {
+      "id": "fri.trade",
+      "zone": "fri",
+      "nameKey": "life.throw.fri.trade.name",
+      "tags": [
+        "shop"
+      ],
+      "weight": 1,
+      "chance": 0.08,
+      "cooldownSlots": 7,
+      "seasonCap": 2,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.fri.trade.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "trade",
+          "kind": "discount",
+          "pct": 10
+        },
+        {
+          "t": "friend",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "eld.fb",
+      "zone": "eld",
+      "nameKey": "life.throw.eld.fb.name",
+      "tags": [
+        "family"
+      ],
+      "weight": 1,
+      "chance": 1,
+      "fallback": true,
+      "cooldownSlots": 0,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.eld.fb.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -1
+        },
+        {
+          "t": "friend",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "eld.story",
+      "zone": "eld",
+      "nameKey": "life.throw.eld.story.name",
+      "tags": [
+        "intel"
+      ],
+      "weight": 1,
+      "chance": 0.3,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.eld.story.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "intel",
+          "kind": "rumor"
+        },
+        {
+          "t": "friend",
+          "d": 2
+        },
+        {
+          "t": "energy",
+          "who": "A",
+          "d": -2
+        },
+        {
+          "t": "stay",
+          "slots": 1,
+          "at": "landing"
+        }
+      ]
+    },
+    {
+      "id": "eld.candy",
+      "zone": "eld",
+      "nameKey": "life.throw.eld.candy.name",
+      "tags": [
+        "reward"
+      ],
+      "weight": 1,
+      "chance": 0.15,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.eld.candy.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 3
+        },
+        {
+          "t": "energy",
+          "who": "A",
+          "d": 3
+        }
+      ]
+    },
+    {
+      "id": "eld.pointer",
+      "zone": "eld",
+      "nameKey": "life.throw.eld.pointer.name",
+      "tags": [
+        "reward"
+      ],
+      "weight": 1,
+      "chance": 0.12,
+      "chanceMods": [
+        {
+          "if": {
+            "pers": [
+              "Wise"
+            ]
+          },
+          "mul": 1.5
+        }
+      ],
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.eld.pointer.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "skillxp",
+          "d": 3
+        },
+        {
+          "t": "friend",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "eld.matchmaker",
+      "zone": "eld",
+      "nameKey": "life.throw.eld.matchmaker.name",
+      "tags": [
+        "romance",
+        "lineage"
+      ],
+      "weight": 1,
+      "chance": 0.1,
+      "subject": {
+        "a0": 20
+      },
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.eld.matchmaker.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "match",
+          "stage": "refer",
+          "p": 0.6
+        },
+        {
+          "t": "friend",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "eld.cane",
+      "zone": "eld",
+      "nameKey": "life.throw.eld.cane.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 0.1,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.eld.cane.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -1
+        },
+        {
+          "t": "friend",
+          "d": 1
+        },
+        {
+          "t": "gag",
+          "fx": "stars"
+        }
+      ]
+    },
+    {
+      "id": "civ.fb",
+      "zone": "civ",
+      "nameKey": "life.throw.civ.fb.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 1,
+      "fallback": true,
+      "cooldownSlots": 0,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.civ.fb.l1"
+        },
+        {
+          "who": "A",
+          "key": "life.throw.civ.fb.l2"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -1
+        }
+      ]
+    },
+    {
+      "id": "civ.tip",
+      "zone": "civ",
+      "nameKey": "life.throw.civ.tip.name",
+      "tags": [
+        "intel"
+      ],
+      "weight": 1,
+      "chance": 0.3,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.civ.tip.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "intel",
+          "kind": "rumor"
+        }
+      ]
+    },
+    {
+      "id": "civ.gossip",
+      "zone": "civ",
+      "nameKey": "life.throw.civ.gossip.name",
+      "tags": [
+        "intel"
+      ],
+      "weight": 1,
+      "chance": 0.2,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.civ.gossip.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "intel",
+          "kind": "locationTip"
+        }
+      ]
+    },
+    {
+      "id": "civ.snack",
+      "zone": "civ",
+      "nameKey": "life.throw.civ.snack.name",
+      "tags": [
+        "reward"
+      ],
+      "weight": 1,
+      "chance": 0.12,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.civ.snack.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "energy",
+          "who": "A",
+          "d": 2
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "civ.promo",
+      "zone": "civ",
+      "nameKey": "life.throw.civ.promo.name",
+      "tags": [
+        "shop"
+      ],
+      "weight": 1,
+      "chance": 0.1,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.civ.promo.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "trade",
+          "kind": "discount",
+          "pct": 8
+        }
+      ]
+    },
+    {
+      "id": "civ.help",
+      "zone": "civ",
+      "nameKey": "life.throw.civ.help.name",
+      "tags": [
+        "reward"
+      ],
+      "weight": 1,
+      "chance": 0.15,
+      "cooldownSlots": 7,
+      "dailyCap": 1,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.civ.help.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "silver",
+          "d": 10
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 1
+        },
+        {
+          "t": "renown",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "civ.scream",
+      "zone": "civ",
+      "nameKey": "life.throw.civ.scream.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 0.08,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.civ.scream.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -1
+        },
+        {
+          "t": "gag",
+          "fx": "sweat"
+        }
+      ]
+    },
+    {
+      "id": "sam.fb",
+      "zone": "sam",
+      "nameKey": "life.throw.sam.fb.name",
+      "tags": [
+        "friendship"
+      ],
+      "weight": 1,
+      "chance": 1,
+      "fallback": true,
+      "cooldownSlots": 0,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.sam.fb.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "friend",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "sam.chat",
+      "zone": "sam",
+      "nameKey": "life.throw.sam.chat.name",
+      "tags": [
+        "friendship"
+      ],
+      "weight": 1,
+      "chance": 0.35,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.sam.chat.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "friend",
+          "d": 2
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "sam.spar",
+      "zone": "sam",
+      "nameKey": "life.throw.sam.spar.name",
+      "tags": [
+        "duel"
+      ],
+      "weight": 1,
+      "chance": 0.18,
+      "subject": {
+        "force0": 70
+      },
+      "target": {
+        "force0": 70
+      },
+      "cooldownSlots": 7,
+      "dailyCap": 2,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.sam.spar.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "duel",
+          "mode": "friendly",
+          "needConfirm": true
+        },
+        {
+          "t": "friend",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "sam.gossip",
+      "zone": "sam",
+      "nameKey": "life.throw.sam.gossip.name",
+      "tags": [
+        "intel"
+      ],
+      "weight": 1,
+      "chance": 0.18,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.sam.gossip.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "intel",
+          "kind": "rumor"
+        }
+      ]
+    },
+    {
+      "id": "sam.loud",
+      "zone": "sam",
+      "nameKey": "life.throw.sam.loud.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 0.15,
+      "subject": {
+        "pers": [
+          "Brave"
+        ]
+      },
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.sam.loud.l1"
+        },
+        {
+          "who": "T",
+          "key": "life.throw.sam.loud.l2"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 2
+        },
+        {
+          "t": "friend",
+          "d": 1
+        },
+        {
+          "t": "energy",
+          "who": "A",
+          "d": -2
+        }
+      ]
+    },
+    {
+      "id": "sam.wine",
+      "zone": "sam",
+      "nameKey": "life.throw.sam.wine.name",
+      "tags": [
+        "friendship"
+      ],
+      "weight": 1,
+      "chance": 0.1,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.sam.wine.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "silver",
+          "d": -10
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 2
+        },
+        {
+          "t": "friend",
+          "d": 3
+        }
+      ]
+    },
+    {
+      "id": "sam.click",
+      "zone": "sam",
+      "nameKey": "life.throw.sam.click.name",
+      "tags": [
+        "friendship"
+      ],
+      "weight": 1,
+      "chance": 0.1,
+      "pair": {
+        "f0": 30
+      },
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "T",
+          "key": "life.throw.sam.click.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "friend",
+          "d": 4
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 2
+        }
+      ]
+    },
+    {
+      "id": "stl.fb",
+      "zone": "stl",
+      "nameKey": "life.throw.stl.fb.name",
+      "tags": [
+        "shop",
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 1,
+      "fallback": true,
+      "cooldownSlots": 0,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.stl.fb.l1"
+        },
+        {
+          "who": "A",
+          "key": "life.throw.stl.fb.l2"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -1
+        }
+      ]
+    },
+    {
+      "id": "stl.discount",
+      "zone": "stl",
+      "nameKey": "life.throw.stl.discount.name",
+      "tags": [
+        "shop"
+      ],
+      "weight": 1,
+      "chance": 0.25,
+      "cooldownSlots": 7,
+      "dailyCap": 1,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.stl.discount.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "trade",
+          "kind": "discount",
+          "pct": 20
+        }
+      ]
+    },
+    {
+      "id": "stl.found",
+      "zone": "stl",
+      "nameKey": "life.throw.stl.found.name",
+      "tags": [
+        "reward"
+      ],
+      "weight": 1,
+      "chance": 0.1,
+      "cooldownSlots": 7,
+      "dailyCap": 1,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.stl.found.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "silver",
+          "d": 10
+        },
+        {
+          "t": "trade",
+          "kind": "findItem",
+          "pct": 0
+        }
+      ]
+    },
+    {
+      "id": "stl.break",
+      "zone": "stl",
+      "nameKey": "life.throw.stl.break.name",
+      "tags": [
+        "penalty",
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 0.15,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.stl.break.l1"
+        },
+        {
+          "who": "A",
+          "key": "life.throw.stl.break.l2"
+        }
+      ],
+      "effects": [
+        {
+          "t": "silver",
+          "d": -15
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -1
+        }
+      ]
+    },
+    {
+      "id": "stl.haggle",
+      "zone": "stl",
+      "nameKey": "life.throw.stl.haggle.name",
+      "tags": [
+        "shop"
+      ],
+      "weight": 1,
+      "chance": 0.15,
+      "subject": {
+        "int0": 70
+      },
+      "cooldownSlots": 7,
+      "dailyCap": 1,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.stl.haggle.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "trade",
+          "kind": "discount",
+          "pct": 15
+        }
+      ]
+    },
+    {
+      "id": "tav.fb",
+      "zone": "tav",
+      "nameKey": "life.throw.tav.fb.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 1,
+      "fallback": true,
+      "cooldownSlots": 0,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.tav.fb.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "energy",
+          "who": "A",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "tav.drink",
+      "zone": "tav",
+      "nameKey": "life.throw.tav.drink.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 0.2,
+      "subject": {
+        "pers": [
+          "Brave",
+          "Playful"
+        ]
+      },
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.tav.drink.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "energy",
+          "who": "A",
+          "d": -2
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 2
+        },
+        {
+          "t": "gag",
+          "fx": "tipsy"
+        }
+      ]
+    },
+    {
+      "id": "tav.gossip",
+      "zone": "tav",
+      "nameKey": "life.throw.tav.gossip.name",
+      "tags": [
+        "intel"
+      ],
+      "weight": 1,
+      "chance": 0.3,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.tav.gossip.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "intel",
+          "kind": "rumor"
+        }
+      ]
+    },
+    {
+      "id": "tav.meet",
+      "zone": "tav",
+      "nameKey": "life.throw.tav.meet.name",
+      "tags": [
+        "friendship"
+      ],
+      "weight": 1,
+      "chance": 0.18,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.tav.meet.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "friendRand",
+          "d": 2,
+          "pool": "present"
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "tav.bill",
+      "zone": "tav",
+      "nameKey": "life.throw.tav.bill.name",
+      "tags": [
+        "penalty",
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 0.12,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.tav.bill.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "silver",
+          "d": -10
+        }
+      ]
+    },
+    {
+      "id": "thr.fb",
+      "zone": "thr",
+      "nameKey": "life.throw.thr.fb.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 1,
+      "fallback": true,
+      "cooldownSlots": 0,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.thr.fb.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "thr.cameo",
+      "zone": "thr",
+      "nameKey": "life.throw.thr.cameo.name",
+      "tags": [
+        "reward"
+      ],
+      "weight": 1,
+      "chance": 0.25,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.thr.cameo.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 3
+        },
+        {
+          "t": "energy",
+          "who": "A",
+          "d": -2
+        },
+        {
+          "t": "skillxp",
+          "d": 2
+        }
+      ]
+    },
+    {
+      "id": "thr.applause",
+      "zone": "thr",
+      "nameKey": "life.throw.thr.applause.name",
+      "tags": [
+        "reward"
+      ],
+      "weight": 1,
+      "chance": 0.12,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.thr.applause.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 4
+        },
+        {
+          "t": "renown",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "thr.veg",
+      "zone": "thr",
+      "nameKey": "life.throw.thr.veg.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 0.08,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.thr.veg.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -1
+        },
+        {
+          "t": "gag",
+          "fx": "leaf"
+        }
+      ]
+    },
+    {
+      "id": "gmb.fb",
+      "zone": "gmb",
+      "nameKey": "life.throw.gmb.fb.name",
+      "tags": [
+        "penalty",
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 1,
+      "fallback": true,
+      "cooldownSlots": 0,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.gmb.fb.l1"
+        },
+        {
+          "who": "N",
+          "key": "life.throw.gmb.fb.l2"
+        }
+      ],
+      "effects": [
+        {
+          "t": "silver",
+          "d": -5
+        }
+      ]
+    },
+    {
+      "id": "gmb.win",
+      "zone": "gmb",
+      "nameKey": "life.throw.gmb.win.name",
+      "tags": [
+        "reward"
+      ],
+      "weight": 1,
+      "chance": 0.15,
+      "cooldownSlots": 7,
+      "dailyCap": 1,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.gmb.win.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "silver",
+          "d": 25
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 2
+        }
+      ]
+    },
+    {
+      "id": "gmb.lose",
+      "zone": "gmb",
+      "nameKey": "life.throw.gmb.lose.name",
+      "tags": [
+        "penalty"
+      ],
+      "weight": 1,
+      "chance": 0.2,
+      "cooldownSlots": 7,
+      "dailyCap": 1,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.gmb.lose.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "silver",
+          "d": -20
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -1
+        }
+      ]
+    },
+    {
+      "id": "gmb.kick",
+      "zone": "gmb",
+      "nameKey": "life.throw.gmb.kick.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 0.15,
+      "subject": {
+        "pers": [
+          "Loyal",
+          "Wise"
+        ]
+      },
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.gmb.kick.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -1
+        },
+        {
+          "t": "stay",
+          "slots": 0,
+          "at": "return"
+        }
+      ]
+    },
+    {
+      "id": "mtc.fb",
+      "zone": "mtc",
+      "nameKey": "life.throw.mtc.fb.name",
+      "tags": [
+        "romance",
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 1,
+      "fallback": true,
+      "cooldownSlots": 0,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.mtc.fb.l1"
+        },
+        {
+          "who": "A",
+          "key": "life.throw.mtc.fb.l2"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -1
+        }
+      ]
+    },
+    {
+      "id": "mtc.register",
+      "zone": "mtc",
+      "nameKey": "life.throw.mtc.register.name",
+      "tags": [
+        "romance",
+        "lineage"
+      ],
+      "weight": 1,
+      "chance": 0.3,
+      "subject": {
+        "a0": 20
+      },
+      "cooldownSlots": 7,
+      "dailyCap": 1,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.mtc.register.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "silver",
+          "d": -20
+        },
+        {
+          "t": "match",
+          "stage": "blind",
+          "p": 1
+        }
+      ]
+    },
+    {
+      "id": "mtc.profile",
+      "zone": "mtc",
+      "nameKey": "life.throw.mtc.profile.name",
+      "tags": [
+        "romance",
+        "intel"
+      ],
+      "weight": 1,
+      "chance": 0.25,
+      "subject": {
+        "a0": 20
+      },
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.mtc.profile.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "intel",
+          "kind": "romanceTip"
+        }
+      ]
+    },
+    {
+      "id": "mtc.married",
+      "zone": "mtc",
+      "nameKey": "life.throw.mtc.married.name",
+      "tags": [
+        "romance",
+        "lineage"
+      ],
+      "weight": 1,
+      "chance": 0.35,
+      "subject": {
+        "mar": true
+      },
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.mtc.married.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "match",
+          "stage": "refer",
+          "p": 0.7
+        },
+        {
+          "t": "friend",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "mtc.young",
+      "zone": "mtc",
+      "nameKey": "life.throw.mtc.young.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 0.5,
+      "subject": {
+        "a1": 19
+      },
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.mtc.young.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -1
+        },
+        {
+          "t": "stay",
+          "slots": 0,
+          "at": "return"
+        }
+      ]
+    },
+    {
+      "id": "cln.fb",
+      "zone": "cln",
+      "nameKey": "life.throw.cln.fb.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 1,
+      "fallback": true,
+      "cooldownSlots": 0,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.cln.fb.l1"
+        },
+        {
+          "who": "A",
+          "key": "life.throw.cln.fb.l2"
+        }
+      ],
+      "effects": []
+    },
+    {
+      "id": "cln.checkup",
+      "zone": "cln",
+      "nameKey": "life.throw.cln.checkup.name",
+      "tags": [
+        "reward"
+      ],
+      "weight": 1,
+      "chance": 0.3,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.cln.checkup.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "energy",
+          "who": "A",
+          "d": 3
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "cln.herb",
+      "zone": "cln",
+      "nameKey": "life.throw.cln.herb.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 0.12,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.cln.herb.l1"
+        },
+        {
+          "who": "N",
+          "key": "life.throw.cln.herb.l2"
+        }
+      ],
+      "effects": [
+        {
+          "t": "energy",
+          "who": "A",
+          "d": 5
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -1
+        },
+        {
+          "t": "gag",
+          "fx": "bitter"
+        }
+      ]
+    },
+    {
+      "id": "cln.heal",
+      "zone": "cln",
+      "nameKey": "life.throw.cln.heal.name",
+      "tags": [
+        "reward"
+      ],
+      "weight": 1,
+      "chance": 0.25,
+      "subject": {
+        "inj": "light"
+      },
+      "cooldownSlots": 7,
+      "seasonCap": 1,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.cln.heal.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "heal",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "bth.fb",
+      "zone": "bth",
+      "nameKey": "life.throw.bth.fb.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 1,
+      "fallback": true,
+      "cooldownSlots": 0,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.bth.fb.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "energy",
+          "who": "A",
+          "d": 4
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 2
+        }
+      ]
+    },
+    {
+      "id": "bth.steam",
+      "zone": "bth",
+      "nameKey": "life.throw.bth.steam.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 0.15,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.bth.steam.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "energy",
+          "who": "A",
+          "d": -1
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 1
+        },
+        {
+          "t": "gag",
+          "fx": "dizzy"
+        }
+      ]
+    },
+    {
+      "id": "bth.chat",
+      "zone": "bth",
+      "nameKey": "life.throw.bth.chat.name",
+      "tags": [
+        "friendship"
+      ],
+      "weight": 1,
+      "chance": 0.25,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.bth.chat.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "friendRand",
+          "d": 2,
+          "pool": "present"
+        },
+        {
+          "t": "intel",
+          "kind": "rumor"
+        }
+      ]
+    },
+    {
+      "id": "gld.fb",
+      "zone": "gld",
+      "nameKey": "life.throw.gld.fb.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 1,
+      "fallback": true,
+      "cooldownSlots": 0,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.gld.fb.l1"
+        },
+        {
+          "who": "A",
+          "key": "life.throw.gld.fb.l2"
+        }
+      ],
+      "effects": []
+    },
+    {
+      "id": "gld.job",
+      "zone": "gld",
+      "nameKey": "life.throw.gld.job.name",
+      "tags": [
+        "reward"
+      ],
+      "weight": 1,
+      "chance": 0.25,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.gld.job.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "quest",
+          "kind": "guildErrand"
+        }
+      ]
+    },
+    {
+      "id": "gld.arm",
+      "zone": "gld",
+      "nameKey": "life.throw.gld.arm.name",
+      "tags": [
+        "duel",
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 0.15,
+      "subject": {
+        "force0": 60
+      },
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.gld.arm.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "duel",
+          "mode": "friendly",
+          "needConfirm": true
+        },
+        {
+          "t": "gag",
+          "fx": "crowd"
+        }
+      ]
+    },
+    {
+      "id": "gld.board",
+      "zone": "gld",
+      "nameKey": "life.throw.gld.board.name",
+      "tags": [
+        "intel"
+      ],
+      "weight": 1,
+      "chance": 0.25,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.gld.board.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "intel",
+          "kind": "questHint"
+        }
+      ]
+    },
+    {
+      "id": "tmp.fb",
+      "zone": "tmp",
+      "nameKey": "life.throw.tmp.fb.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 1,
+      "fallback": true,
+      "cooldownSlots": 0,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.tmp.fb.l1"
+        },
+        {
+          "who": "A",
+          "key": "life.throw.tmp.fb.l2"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "tmp.bless",
+      "zone": "tmp",
+      "nameKey": "life.throw.tmp.bless.name",
+      "tags": [
+        "reward"
+      ],
+      "weight": 1,
+      "chance": 0.35,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.tmp.bless.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 3
+        },
+        {
+          "t": "energy",
+          "who": "A",
+          "d": 2
+        },
+        {
+          "t": "buff",
+          "id": "lucky",
+          "slots": 3
+        }
+      ]
+    },
+    {
+      "id": "tmp.monk",
+      "zone": "tmp",
+      "nameKey": "life.throw.tmp.monk.name",
+      "tags": [
+        "reward"
+      ],
+      "weight": 1,
+      "chance": 0.15,
+      "subject": {
+        "pers": [
+          "Wise"
+        ]
+      },
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.tmp.monk.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 2
+        },
+        {
+          "t": "skillxp",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "tmp.fortune",
+      "zone": "tmp",
+      "nameKey": "life.throw.tmp.fortune.name",
+      "tags": [
+        "intel"
+      ],
+      "weight": 1,
+      "chance": 0.25,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.tmp.fortune.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "intel",
+          "kind": "fortune"
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "tmp.offer",
+      "zone": "tmp",
+      "nameKey": "life.throw.tmp.offer.name",
+      "tags": [
+        "penalty",
+        "reward"
+      ],
+      "weight": 1,
+      "chance": 0.15,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.tmp.offer.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "silver",
+          "d": -10
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 2
+        }
+      ]
+    },
+    {
+      "id": "tmp.quiet",
+      "zone": "tmp",
+      "nameKey": "life.throw.tmp.quiet.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 0.1,
+      "subject": {
+        "pers": [
+          "Brave",
+          "Playful"
+        ]
+      },
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.tmp.quiet.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -1
+        }
+      ]
+    },
+    {
+      "id": "tmp.romance",
+      "zone": "tmp",
+      "nameKey": "life.throw.tmp.romance.name",
+      "tags": [
+        "romance"
+      ],
+      "weight": 1,
+      "chance": 0.2,
+      "subject": {
+        "a0": 20
+      },
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.tmp.romance.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "buff",
+          "id": "romance",
+          "slots": 6
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "acd.fb",
+      "zone": "acd",
+      "nameKey": "life.throw.acd.fb.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 1,
+      "fallback": true,
+      "cooldownSlots": 0,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.acd.fb.l1"
+        },
+        {
+          "who": "A",
+          "key": "life.throw.acd.fb.l2"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -1
+        }
+      ]
+    },
+    {
+      "id": "acd.read",
+      "zone": "acd",
+      "nameKey": "life.throw.acd.read.name",
+      "tags": [
+        "reward"
+      ],
+      "weight": 1,
+      "chance": 0.3,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.acd.read.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "skillxp",
+          "d": 2
+        },
+        {
+          "t": "energy",
+          "who": "A",
+          "d": -1
+        }
+      ]
+    },
+    {
+      "id": "acd.quiz",
+      "zone": "acd",
+      "nameKey": "life.throw.acd.quiz.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 0.2,
+      "subject": {
+        "int0": 80
+      },
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.acd.quiz.l1"
+        },
+        {
+          "who": "A",
+          "key": "life.throw.acd.quiz.l2"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 2
+        },
+        {
+          "t": "skillxp",
+          "d": 2
+        }
+      ]
+    },
+    {
+      "id": "acd.hush",
+      "zone": "acd",
+      "nameKey": "life.throw.acd.hush.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 0.12,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.acd.hush.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -1
+        }
+      ]
+    },
+    {
+      "id": "acd.rare",
+      "zone": "acd",
+      "nameKey": "life.throw.acd.rare.name",
+      "tags": [
+        "reward"
+      ],
+      "weight": 1,
+      "chance": 0.06,
+      "cooldownSlots": 7,
+      "dailyCap": 1,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.acd.rare.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "trade",
+          "kind": "findItem",
+          "pct": 0
+        },
+        {
+          "t": "skillxp",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "clan.fb",
+      "zone": "clan",
+      "nameKey": "life.throw.clan.fb.name",
+      "tags": [
+        "family"
+      ],
+      "weight": 1,
+      "chance": 1,
+      "fallback": true,
+      "cooldownSlots": 0,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.clan.fb.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -1
+        }
+      ]
+    },
+    {
+      "id": "clan.ancestor",
+      "zone": "clan",
+      "nameKey": "life.throw.clan.ancestor.name",
+      "tags": [
+        "lineage",
+        "intel"
+      ],
+      "weight": 1,
+      "chance": 0.2,
+      "cooldownSlots": 7,
+      "seasonCap": 4,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.clan.ancestor.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "intel",
+          "kind": "lineageTrivia"
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "clan.elders",
+      "zone": "clan",
+      "nameKey": "life.throw.clan.elders.name",
+      "tags": [
+        "family",
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 0.15,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.clan.elders.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -1
+        },
+        {
+          "t": "friend",
+          "d": 1,
+          "who": "kinRand"
+        }
+      ]
+    },
+    {
+      "id": "gov.fb",
+      "zone": "gov",
+      "nameKey": "life.throw.gov.fb.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 1,
+      "fallback": true,
+      "cooldownSlots": 0,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.gov.fb.l1"
+        },
+        {
+          "who": "A",
+          "key": "life.throw.gov.fb.l2"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -1
+        }
+      ]
+    },
+    {
+      "id": "gov.petition",
+      "zone": "gov",
+      "nameKey": "life.throw.gov.petition.name",
+      "tags": [
+        "intel"
+      ],
+      "weight": 1,
+      "chance": 0.25,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.gov.petition.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "intel",
+          "kind": "cityAffairs"
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -1
+        },
+        {
+          "t": "energy",
+          "who": "A",
+          "d": -2
+        }
+      ]
+    },
+    {
+      "id": "gov.form",
+      "zone": "gov",
+      "nameKey": "life.throw.gov.form.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 0.2,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.gov.form.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "energy",
+          "who": "A",
+          "d": -2
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -1
+        }
+      ]
+    },
+    {
+      "id": "gov.seat",
+      "zone": "gov",
+      "nameKey": "life.throw.gov.seat.name",
+      "tags": [
+        "reward"
+      ],
+      "weight": 1,
+      "chance": 0.1,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.gov.seat.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 3
+        }
+      ]
+    },
+    {
+      "id": "gov.notice",
+      "zone": "gov",
+      "nameKey": "life.throw.gov.notice.name",
+      "tags": [
+        "intel"
+      ],
+      "weight": 1,
+      "chance": 0.25,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.gov.notice.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "intel",
+          "kind": "questHint"
+        }
+      ]
+    },
+    {
+      "id": "pri.fb",
+      "zone": "pri",
+      "nameKey": "life.throw.pri.fb.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 1,
+      "fallback": true,
+      "cooldownSlots": 0,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.pri.fb.l1"
+        },
+        {
+          "who": "A",
+          "key": "life.throw.pri.fb.l2"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -1
+        },
+        {
+          "t": "stay",
+          "slots": 0,
+          "at": "return"
+        }
+      ]
+    },
+    {
+      "id": "pri.visit",
+      "zone": "pri",
+      "nameKey": "life.throw.pri.visit.name",
+      "tags": [
+        "intel"
+      ],
+      "weight": 1,
+      "chance": 0.2,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.pri.visit.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "intel",
+          "kind": "rumor"
+        }
+      ]
+    },
+    {
+      "id": "pri.mistaken",
+      "zone": "pri",
+      "nameKey": "life.throw.pri.mistaken.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 0.1,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.pri.mistaken.l1"
+        },
+        {
+          "who": "N",
+          "key": "life.throw.pri.mistaken.l2"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -2
+        },
+        {
+          "t": "energy",
+          "who": "A",
+          "d": -2
+        },
+        {
+          "t": "gag",
+          "fx": "sweat"
+        }
+      ]
+    },
+    {
+      "id": "stb.fb",
+      "zone": "stb",
+      "nameKey": "life.throw.stb.fb.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 1,
+      "fallback": true,
+      "cooldownSlots": 0,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.stb.fb.l1"
+        }
+      ],
+      "effects": []
+    },
+    {
+      "id": "stb.lick",
+      "zone": "stb",
+      "nameKey": "life.throw.stb.lick.name",
+      "tags": [
+        "reward"
+      ],
+      "weight": 1,
+      "chance": 0.3,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.stb.lick.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 2
+        },
+        {
+          "t": "skillxp",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "stb.carry",
+      "zone": "stb",
+      "nameKey": "life.throw.stb.carry.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 0.12,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.stb.carry.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "energy",
+          "who": "A",
+          "d": -2
+        },
+        {
+          "t": "stay",
+          "slots": 0,
+          "at": "return"
+        },
+        {
+          "t": "gag",
+          "fx": "carried"
+        }
+      ]
+    },
+    {
+      "id": "stb.legend",
+      "zone": "stb",
+      "nameKey": "life.throw.stb.legend.name",
+      "tags": [
+        "intel"
+      ],
+      "weight": 1,
+      "chance": 0.12,
+      "cooldownSlots": 7,
+      "seasonCap": 1,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.stb.legend.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "intel",
+          "kind": "horseTip"
+        }
+      ]
+    },
+    {
+      "id": "stb.dung",
+      "zone": "stb",
+      "nameKey": "life.throw.stb.dung.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 0.1,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.stb.dung.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -2
+        }
+      ]
+    },
+    {
+      "id": "brk.fb",
+      "zone": "brk",
+      "nameKey": "life.throw.brk.fb.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 1,
+      "fallback": true,
+      "cooldownSlots": 0,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.brk.fb.l1"
+        },
+        {
+          "who": "A",
+          "key": "life.throw.brk.fb.l2"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -1
+        }
+      ]
+    },
+    {
+      "id": "brk.drill",
+      "zone": "brk",
+      "nameKey": "life.throw.brk.drill.name",
+      "tags": [
+        "reward"
+      ],
+      "weight": 1,
+      "chance": 0.25,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.brk.drill.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "energy",
+          "who": "A",
+          "d": -4
+        },
+        {
+          "t": "skillxp",
+          "d": 2
+        }
+      ]
+    },
+    {
+      "id": "brk.meal",
+      "zone": "brk",
+      "nameKey": "life.throw.brk.meal.name",
+      "tags": [
+        "reward"
+      ],
+      "weight": 1,
+      "chance": 0.2,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.brk.meal.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "energy",
+          "who": "A",
+          "d": 3
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "brk.armor",
+      "zone": "brk",
+      "nameKey": "life.throw.brk.armor.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 0.12,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.brk.armor.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "gag",
+          "fx": "clank"
+        }
+      ]
+    },
+    {
+      "id": "brk.report",
+      "zone": "brk",
+      "nameKey": "life.throw.brk.report.name",
+      "tags": [
+        "intel"
+      ],
+      "weight": 1,
+      "chance": 0.15,
+      "subject": {
+        "force0": 70
+      },
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.brk.report.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "intel",
+          "kind": "military"
+        }
+      ]
+    },
+    {
+      "id": "aren.fb",
+      "zone": "aren",
+      "nameKey": "life.throw.aren.fb.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 1,
+      "fallback": true,
+      "cooldownSlots": 0,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.aren.fb.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -1
+        }
+      ]
+    },
+    {
+      "id": "aren.spar",
+      "zone": "aren",
+      "nameKey": "life.throw.aren.spar.name",
+      "tags": [
+        "duel"
+      ],
+      "weight": 1,
+      "chance": 0.35,
+      "cooldownSlots": 7,
+      "dailyCap": 2,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.aren.spar.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "duel",
+          "mode": "friendly",
+          "needConfirm": true,
+          "atArena": true
+        }
+      ]
+    },
+    {
+      "id": "aren.shoot",
+      "zone": "aren",
+      "nameKey": "life.throw.aren.shoot.name",
+      "tags": [
+        "reward"
+      ],
+      "weight": 1,
+      "chance": 0.25,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.aren.shoot.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "skillxp",
+          "d": 2
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "aren.cheer",
+      "zone": "aren",
+      "nameKey": "life.throw.aren.cheer.name",
+      "tags": [
+        "reward"
+      ],
+      "weight": 1,
+      "chance": 0.15,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.aren.cheer.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 3
+        }
+      ]
+    },
+    {
+      "id": "aren.challenge",
+      "zone": "aren",
+      "nameKey": "life.throw.aren.challenge.name",
+      "tags": [
+        "duel"
+      ],
+      "weight": 1,
+      "chance": 0.15,
+      "cooldownSlots": 7,
+      "dailyCap": 1,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.aren.challenge.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "duel",
+          "mode": "friendly",
+          "needConfirm": true,
+          "atArena": true,
+          "opponent": "sceneRandom"
+        }
+      ]
+    },
+    {
+      "id": "wal.fb",
+      "zone": "wal",
+      "nameKey": "life.throw.wal.fb.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 1,
+      "fallback": true,
+      "cooldownSlots": 0,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.wal.fb.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -1
+        }
+      ]
+    },
+    {
+      "id": "wal.view",
+      "zone": "wal",
+      "nameKey": "life.throw.wal.view.name",
+      "tags": [
+        "intel"
+      ],
+      "weight": 1,
+      "chance": 0.3,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.wal.view.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "intel",
+          "kind": "locationTip"
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 2
+        }
+      ]
+    },
+    {
+      "id": "wal.beacon",
+      "zone": "wal",
+      "nameKey": "life.throw.wal.beacon.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 0.05,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.wal.beacon.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -2
+        },
+        {
+          "t": "gag",
+          "fx": "sweat"
+        }
+      ]
+    },
+    {
+      "id": "grn.fb",
+      "zone": "grn",
+      "nameKey": "life.throw.grn.fb.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 1,
+      "fallback": true,
+      "cooldownSlots": 0,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.grn.fb.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -1
+        }
+      ]
+    },
+    {
+      "id": "grn.mouse",
+      "zone": "grn",
+      "nameKey": "life.throw.grn.mouse.name",
+      "tags": [
+        "reward"
+      ],
+      "weight": 1,
+      "chance": 0.2,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.grn.mouse.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 1
+        },
+        {
+          "t": "renown",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "grn.snack",
+      "zone": "grn",
+      "nameKey": "life.throw.grn.snack.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 0.15,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.grn.snack.l1"
+        },
+        {
+          "who": "N",
+          "key": "life.throw.grn.snack.l2"
+        }
+      ],
+      "effects": [
+        {
+          "t": "energy",
+          "who": "A",
+          "d": 2
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -1
+        }
+      ]
+    },
+    {
+      "id": "slm.fb",
+      "zone": "slm",
+      "nameKey": "life.throw.slm.fb.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 1,
+      "fallback": true,
+      "cooldownSlots": 0,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.slm.fb.l1"
+        }
+      ],
+      "effects": []
+    },
+    {
+      "id": "slm.charity",
+      "zone": "slm",
+      "nameKey": "life.throw.slm.charity.name",
+      "tags": [
+        "reward"
+      ],
+      "weight": 1,
+      "chance": 0.3,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.slm.charity.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "silver",
+          "d": -10
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 3
+        },
+        {
+          "t": "renown",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "slm.tip",
+      "zone": "slm",
+      "nameKey": "life.throw.slm.tip.name",
+      "tags": [
+        "intel"
+      ],
+      "weight": 1,
+      "chance": 0.3,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.slm.tip.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "intel",
+          "kind": "rumor"
+        }
+      ]
+    },
+    {
+      "id": "slm.pickpocket",
+      "zone": "slm",
+      "nameKey": "life.throw.slm.pickpocket.name",
+      "tags": [
+        "penalty",
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 0.12,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.slm.pickpocket.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "silver",
+          "d": -10
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -1
+        }
+      ]
+    },
+    {
+      "id": "slm.kids",
+      "zone": "slm",
+      "nameKey": "life.throw.slm.kids.name",
+      "tags": [
+        "reward"
+      ],
+      "weight": 1,
+      "chance": 0.2,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.slm.kids.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 2
+        },
+        {
+          "t": "energy",
+          "who": "A",
+          "d": -2
+        },
+        {
+          "t": "renown",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "mns.fb",
+      "zone": "mns",
+      "nameKey": "life.throw.mns.fb.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 1,
+      "fallback": true,
+      "cooldownSlots": 0,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.mns.fb.l1"
+        },
+        {
+          "who": "A",
+          "key": "life.throw.mns.fb.l2"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -1
+        }
+      ]
+    },
+    {
+      "id": "mns.tea",
+      "zone": "mns",
+      "nameKey": "life.throw.mns.tea.name",
+      "tags": [
+        "reward"
+      ],
+      "weight": 1,
+      "chance": 0.25,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.mns.tea.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "energy",
+          "who": "A",
+          "d": 3
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 2
+        },
+        {
+          "t": "intel",
+          "kind": "society"
+        }
+      ]
+    },
+    {
+      "id": "mns.dog",
+      "zone": "mns",
+      "nameKey": "life.throw.mns.dog.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 0.15,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.mns.dog.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "energy",
+          "who": "A",
+          "d": -3
+        },
+        {
+          "t": "stay",
+          "slots": 0,
+          "at": "return"
+        },
+        {
+          "t": "gag",
+          "fx": "chase"
+        }
+      ]
+    },
+    {
+      "id": "mns.banquet",
+      "zone": "mns",
+      "nameKey": "life.throw.mns.banquet.name",
+      "tags": [
+        "friendship",
+        "romance"
+      ],
+      "weight": 1,
+      "chance": 0.12,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.mns.banquet.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 2
+        },
+        {
+          "t": "friendRand",
+          "d": 2,
+          "pool": "society"
+        },
+        {
+          "t": "match",
+          "stage": "refer",
+          "p": 0.15
+        }
+      ]
+    },
+    {
+      "id": "mns.butler",
+      "zone": "mns",
+      "nameKey": "life.throw.mns.butler.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 0.2,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.mns.butler.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -1
+        },
+        {
+          "t": "stay",
+          "slots": 0,
+          "at": "return"
+        }
+      ]
+    },
+    {
+      "id": "hom.fb",
+      "zone": "hom",
+      "nameKey": "life.throw.hom.fb.name",
+      "tags": [
+        "family"
+      ],
+      "weight": 1,
+      "chance": 1,
+      "fallback": true,
+      "cooldownSlots": 0,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.hom.fb.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "energy",
+          "who": "A",
+          "d": 4
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "hom.nap",
+      "zone": "hom",
+      "nameKey": "life.throw.hom.nap.name",
+      "tags": [
+        "reward"
+      ],
+      "weight": 1,
+      "chance": 0.35,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.hom.nap.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "energy",
+          "who": "A",
+          "d": 8
+        },
+        {
+          "t": "stay",
+          "slots": 1,
+          "at": "landing"
+        }
+      ]
+    },
+    {
+      "id": "hom.nag",
+      "zone": "hom",
+      "nameKey": "life.throw.hom.nag.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 0.2,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.hom.nag.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -1
+        },
+        {
+          "t": "friend",
+          "d": 1,
+          "who": "kinRand"
+        }
+      ]
+    },
+    {
+      "id": "hom.baby",
+      "zone": "hom",
+      "nameKey": "life.throw.hom.baby.name",
+      "tags": [
+        "family"
+      ],
+      "weight": 1,
+      "chance": 0.3,
+      "scene": {
+        "scenes": [
+          "home_nursery"
+        ]
+      },
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.hom.baby.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 3
+        },
+        {
+          "t": "friend",
+          "d": 2,
+          "who": "childRand"
+        }
+      ]
+    },
+    {
+      "id": "lrd.fb",
+      "zone": "lrd",
+      "nameKey": "life.throw.lrd.fb.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 1,
+      "fallback": true,
+      "cooldownSlots": 0,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.lrd.fb.l1"
+        }
+      ],
+      "effects": []
+    },
+    {
+      "id": "lrd.report",
+      "zone": "lrd",
+      "nameKey": "life.throw.lrd.report.name",
+      "tags": [
+        "intel"
+      ],
+      "weight": 1,
+      "chance": 0.3,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.lrd.report.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "intel",
+          "kind": "cityAffairs"
+        }
+      ]
+    },
+    {
+      "id": "lrd.meal",
+      "zone": "lrd",
+      "nameKey": "life.throw.lrd.meal.name",
+      "tags": [
+        "reward"
+      ],
+      "weight": 1,
+      "chance": 0.15,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.lrd.meal.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "energy",
+          "who": "A",
+          "d": 3
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 2
+        }
+      ]
+    },
+    {
+      "id": "riv.fb",
+      "zone": "riv",
+      "nameKey": "life.throw.riv.fb.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 1,
+      "fallback": true,
+      "cooldownSlots": 0,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.riv.fb.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -1
+        }
+      ]
+    },
+    {
+      "id": "riv.fish",
+      "zone": "riv",
+      "nameKey": "life.throw.riv.fish.name",
+      "tags": [
+        "reward"
+      ],
+      "weight": 1,
+      "chance": 0.3,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.riv.fish.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "skillxp",
+          "d": 2
+        },
+        {
+          "t": "trade",
+          "kind": "findItem",
+          "pct": 0
+        }
+      ]
+    },
+    {
+      "id": "riv.wash",
+      "zone": "riv",
+      "nameKey": "life.throw.riv.wash.name",
+      "tags": [
+        "intel"
+      ],
+      "weight": 1,
+      "chance": 0.2,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.riv.wash.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "intel",
+          "kind": "rumor"
+        }
+      ]
+    },
+    {
+      "id": "riv.slip",
+      "zone": "riv",
+      "nameKey": "life.throw.riv.slip.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 0.15,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.riv.slip.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -1
+        },
+        {
+          "t": "energy",
+          "who": "A",
+          "d": -1
+        },
+        {
+          "t": "gag",
+          "fx": "thud"
+        }
+      ]
+    },
+    {
+      "id": "riv.moon",
+      "zone": "riv",
+      "nameKey": "life.throw.riv.moon.name",
+      "tags": [
+        "romance"
+      ],
+      "weight": 1,
+      "chance": 0.2,
+      "subject": {
+        "a0": 20
+      },
+      "scene": {
+        "slots": [
+          5,
+          6
+        ]
+      },
+      "chanceMods": [
+        {
+          "if": {
+            "festival": true
+          },
+          "mul": 1.3
+        }
+      ],
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.riv.moon.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "friendRand",
+          "d": 2,
+          "pool": "oppositeSingle"
+        },
+        {
+          "t": "match",
+          "stage": "meet",
+          "p": 0.3
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "wat.fb",
+      "zone": "wat",
+      "nameKey": "life.throw.wat.fb.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 1,
+      "fallback": true,
+      "cooldownSlots": 0,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.wat.fb.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -2
+        },
+        {
+          "t": "energy",
+          "who": "A",
+          "d": -2
+        },
+        {
+          "t": "gag",
+          "fx": "splash"
+        }
+      ]
+    },
+    {
+      "id": "wat.rescue",
+      "zone": "wat",
+      "nameKey": "life.throw.wat.rescue.name",
+      "tags": [
+        "friendship",
+        "romance"
+      ],
+      "weight": 1,
+      "chance": 0.35,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.wat.rescue.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "friendRand",
+          "d": 3,
+          "pool": "present"
+        },
+        {
+          "t": "match",
+          "stage": "meet",
+          "p": 0.15
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "wat.fish",
+      "zone": "wat",
+      "nameKey": "life.throw.wat.fish.name",
+      "tags": [
+        "reward",
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 0.2,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.wat.fish.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "trade",
+          "kind": "findItem",
+          "pct": 0
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "wat.swim",
+      "zone": "wat",
+      "nameKey": "life.throw.wat.swim.name",
+      "tags": [
+        "reward"
+      ],
+      "weight": 1,
+      "chance": 0.15,
+      "subject": {
+        "force0": 80
+      },
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.wat.swim.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 2
+        },
+        {
+          "t": "energy",
+          "who": "A",
+          "d": -3
+        }
+      ]
+    },
+    {
+      "id": "wat.cold",
+      "zone": "wat",
+      "nameKey": "life.throw.wat.cold.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 0.1,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.wat.cold.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "energy",
+          "who": "A",
+          "d": -4
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -1
+        }
+      ]
+    },
+    {
+      "id": "nat.fb",
+      "zone": "nat",
+      "nameKey": "life.throw.nat.fb.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 1,
+      "fallback": true,
+      "cooldownSlots": 0,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.nat.fb.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -1
+        }
+      ]
+    },
+    {
+      "id": "nat.fruit",
+      "zone": "nat",
+      "nameKey": "life.throw.nat.fruit.name",
+      "tags": [
+        "reward"
+      ],
+      "weight": 1,
+      "chance": 0.3,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.nat.fruit.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "energy",
+          "who": "A",
+          "d": 3
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "nat.herb",
+      "zone": "nat",
+      "nameKey": "life.throw.nat.herb.name",
+      "tags": [
+        "reward"
+      ],
+      "weight": 1,
+      "chance": 0.15,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.nat.herb.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "trade",
+          "kind": "findItem",
+          "pct": 0
+        },
+        {
+          "t": "skillxp",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "nat.peach",
+      "zone": "nat",
+      "nameKey": "life.throw.nat.peach.name",
+      "tags": [
+        "romance"
+      ],
+      "weight": 1,
+      "chance": 0.25,
+      "scene": {
+        "scenes": [
+          "out_peach"
+        ]
+      },
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.nat.peach.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "buff",
+          "id": "romance",
+          "slots": 6
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 3
+        }
+      ]
+    },
+    {
+      "id": "nat.farmer",
+      "zone": "nat",
+      "nameKey": "life.throw.nat.farmer.name",
+      "tags": [
+        "reward"
+      ],
+      "weight": 1,
+      "chance": 0.2,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.nat.farmer.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "skillxp",
+          "d": 2
+        },
+        {
+          "t": "energy",
+          "who": "A",
+          "d": -3
+        },
+        {
+          "t": "silver",
+          "d": 5
+        }
+      ]
+    },
+    {
+      "id": "nat.boar",
+      "zone": "nat",
+      "nameKey": "life.throw.nat.boar.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 0.1,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.nat.boar.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "energy",
+          "who": "A",
+          "d": -3
+        },
+        {
+          "t": "stay",
+          "slots": 0,
+          "at": "return"
+        },
+        {
+          "t": "gag",
+          "fx": "chase"
+        }
+      ]
+    },
+    {
+      "id": "nat.bamboo",
+      "zone": "nat",
+      "nameKey": "life.throw.nat.bamboo.name",
+      "tags": [
+        "reward"
+      ],
+      "weight": 1,
+      "chance": 0.25,
+      "scene": {
+        "scenes": [
+          "out_bamboo"
+        ]
+      },
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.nat.bamboo.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 2
+        },
+        {
+          "t": "skillxp",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "wld.fb",
+      "zone": "wld",
+      "nameKey": "life.throw.wld.fb.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 1,
+      "fallback": true,
+      "cooldownSlots": 0,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.wld.fb.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "stay",
+          "slots": 1,
+          "at": "landing"
+        }
+      ]
+    },
+    {
+      "id": "wld.hermit",
+      "zone": "wld",
+      "nameKey": "life.throw.wld.hermit.name",
+      "tags": [
+        "reward",
+        "intel"
+      ],
+      "weight": 1,
+      "chance": 0.15,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.wld.hermit.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "skillxp",
+          "d": 3
+        },
+        {
+          "t": "intel",
+          "kind": "rumor"
+        }
+      ]
+    },
+    {
+      "id": "wld.lost",
+      "zone": "wld",
+      "nameKey": "life.throw.wld.lost.name",
+      "tags": [
+        "comedy",
+        "penalty"
+      ],
+      "weight": 1,
+      "chance": 0.3,
+      "cooldownSlots": 7,
+      "dailyCap": 1,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.wld.lost.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "energy",
+          "who": "A",
+          "d": -4
+        },
+        {
+          "t": "stay",
+          "slots": 2,
+          "at": "return"
+        }
+      ]
+    },
+    {
+      "id": "wld.treasure",
+      "zone": "wld",
+      "nameKey": "life.throw.wld.treasure.name",
+      "tags": [
+        "reward"
+      ],
+      "weight": 1,
+      "chance": 0.06,
+      "cooldownSlots": 7,
+      "seasonCap": 1,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.wld.treasure.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "trade",
+          "kind": "findItem",
+          "pct": 0
+        },
+        {
+          "t": "mood",
+          "who": "A",
+          "d": 3
+        }
+      ]
+    },
+    {
+      "id": "opn.fb",
+      "zone": "opn",
+      "nameKey": "life.throw.opn.fb.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 1,
+      "fallback": true,
+      "cooldownSlots": 0,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.opn.fb.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "mood",
+          "who": "A",
+          "d": -1
+        }
+      ]
+    },
+    {
+      "id": "opn.crowd",
+      "zone": "opn",
+      "nameKey": "life.throw.opn.crowd.name",
+      "tags": [
+        "comedy"
+      ],
+      "weight": 1,
+      "chance": 0.25,
+      "cooldownSlots": 7,
+      "lines": [
+        {
+          "who": "N",
+          "key": "life.throw.opn.crowd.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "gag",
+          "fx": "crowd"
+        }
+      ]
+    },
+    {
+      "id": "opn.coin",
+      "zone": "opn",
+      "nameKey": "life.throw.opn.coin.name",
+      "tags": [
+        "reward"
+      ],
+      "weight": 1,
+      "chance": 0.15,
+      "cooldownSlots": 7,
+      "dailyCap": 1,
+      "lines": [
+        {
+          "who": "A",
+          "key": "life.throw.opn.coin.l1"
+        }
+      ],
+      "effects": [
+        {
+          "t": "silver",
+          "d": 5
+        }
+      ]
+    }
+  ]
+}

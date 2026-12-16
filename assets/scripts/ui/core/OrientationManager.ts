@@ -1,0 +1,104 @@
+// @spec-source → docs/遊戲規格文件/系統規格書/直屏橫屏切換與區域版面規格書.md (§4.1 方向管理器)
+import { director, sys, view } from 'cc';
+import { computeSafeInsets } from '../../shared/cutin/cutinSupport';
+import { pickResolutionPolicy } from './AdaptiveResolution';
+import { ORIENTATION_PREF_KEY, OrientationController, type OrientationEnv } from './OrientationCore';
+import type { Orientation } from './OrientationRegions';
+import { OrientationSceneReloader, setActiveSceneReloader } from './OrientationSceneReload';
+import { services } from '../../core/managers/ServiceLoader';
+
+const RESIZE_DEBOUNCE_MS = 150;
+
+/** 平台驅動：網頁盡力嘗試瀏覽器方向鎖（桌面與多數手機瀏覽器會拒絕，忽略）；原生驅動之後在此接 Android／iOS */
+function driverLock(orientation: Orientation): void {
+    const so = (globalThis as { screen?: { orientation?: { lock?: (o: string) => Promise<void> } } }).screen?.orientation;
+    if (!so?.lock) return;
+    so.lock(orientation === 'portrait' ? 'portrait' : 'landscape').catch(() => { /* 不支援或需全螢幕：忽略 */ });
+}
+
+/**
+ * 方向偏好存取（clientOwned，僅此單一 key；總 PM 12/15 核准棘輪豁免，其他存檔一律走 API）。
+ * 隱私模式等讀寫失敗時退回記憶體。
+ */
+let memoryPref: string | null = null;
+
+function loadPref(): string | null {
+    try { return sys.localStorage.getItem(ORIENTATION_PREF_KEY) ?? memoryPref; } catch { return memoryPref; }
+}
+
+function savePref(value: string): void {
+    memoryPref = value;
+    try { sys.localStorage.setItem(ORIENTATION_PREF_KEY, value); } catch { /* 忽略 */ }
+}
+
+function createCocosEnv(): OrientationEnv {
+    return {
+        getFrame: () => {
+            const f = view.getFrameSize();
+            return { width: f.width, height: f.height };
+        },
+        getSafeInsets: () => computeSafeInsets(view.getVisibleSize(), sys.getSafeAreaRect?.() ?? null),
+        applyDesign: (w, h, frameW, frameH) => {
+            view.setDesignResolutionSize(w, h, pickResolutionPolicy(frameW, frameH, w, h));
+        },
+        loadPref,
+        savePref,
+        driverLock,
+    };
+}
+
+let controller: OrientationController | null = null;
+let resizeTimer: ReturnType<typeof setTimeout> | null = null;
+
+/**
+ * 全域方向管理器（單例）。第一次取用時才安裝：讀玩家偏好、套用設計解析度、掛 canvas-resize（150ms 防抖）。
+ * 畫面只用 on('changed') 重排，不得自行呼叫 setDesignResolutionSize。
+ */
+/** 只查目前方向、不安裝管理器；沒人啟用方向管理器時一律回橫屏（既有流程完全不受影響） */
+export function peekOrientation(): Orientation {
+    return controller ? controller.orientation : 'landscape';
+}
+
+/** 管理器已啟用才回傳，否則 null（給「有變體才訂閱」的畫面主機用，避免順手把管理器裝起來） */
+export function peekOrientationManager(): OrientationController | null {
+    return controller;
+}
+
+export function getOrientationManager(): OrientationController {
+    if (controller) return controller;
+    controller = new OrientationController(createCocosEnv());
+    // 做法 C：方向改變時走平常換場流程重載大廳，所有 binder 重建一次（不在大廳就地重建）
+    const reloader = new OrientationSceneReloader({
+        currentScene: () => director.getScene()?.name ?? '',
+        reload: (sceneName) => { services().scene.switchScene(sceneName); },
+        notify: (message) => { console.warn('[Orientation]', message); },
+        setTimer: (fn, ms) => setTimeout(fn, ms),
+        clearTimer: (h) => clearTimeout(h as ReturnType<typeof setTimeout>),
+    });
+    reloader.attach(controller);
+    setActiveSceneReloader(reloader);
+    view.on('canvas-resize', () => {
+        if (resizeTimer !== null) clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => { resizeTimer = null; controller?.refresh(); }, RESIZE_DEBOUNCE_MS);
+    });
+    return controller;
+}
+
+const DEBUG_LOCK_OWNER = 'url-debug';
+
+/**
+ * 只供測試：網址帶 ?orient=portrait|landscape 才啟用方向管理器並以暫時覆寫鎖定方向（不寫偏好、不影響玩家存檔）；
+ * 並提供 globalThis.__setOrient('portrait'|'landscape'|'off') 讓驗收腳本來回切換。沒帶參數時什麼都不做（預設關閉）。
+ */
+export function installOrientationDebugHook(): void {
+    const g = globalThis as { location?: { search?: string }; __setOrient?: (o: string) => void };
+    const initial = new URLSearchParams(g.location?.search ?? '').get('orient');
+    if (initial !== 'portrait' && initial !== 'landscape') return;
+    const mgr = getOrientationManager();
+    const apply = (o: string): void => {
+        if (o === 'portrait' || o === 'landscape') mgr.pushLock(DEBUG_LOCK_OWNER, o);
+        else mgr.popLock(DEBUG_LOCK_OWNER);
+    };
+    g.__setOrient = apply;
+    apply(initial);
+}

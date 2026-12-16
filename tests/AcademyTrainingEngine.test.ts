@@ -4,6 +4,7 @@
  * Unity 對照：EditMode Test 直接跑純 C# 狀態機，不開場景。
  */
 import { assert, TestSuite } from './TestRunner';
+import { CHALLENGE_AFFIX_CONFIG, SEASON_CHALLENGE_RULES, challengeTrainGainPct } from '../assets/scripts/core/systems/nurture/AcademyChallengeAffix';
 import { AcademyRng, deriveAcademyRootSeed } from '../assets/scripts/core/systems/nurture/AcademyDeterministicRng';
 import {
     ACADEMY_GROWTH_RULES,
@@ -24,6 +25,7 @@ import {
     createAcademySnapshot,
     failureRateForVigor,
     resolveAcademyAction,
+    previewAcademyTrain,
 } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
 import {
     AcademyAntiSLManager,
@@ -159,9 +161,10 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         }
         assert.equals('MIDTERM@18,COMING_OF_AGE@27,GRADUATION@36', seen.join(','));
         assert.equals('STRENGTH', state.midtermPolicy);
-        assert.equals(ACADEMY_GENERIC_RITE_OPTIONS[0], state.learnedTactics[0]);
+        // 季初機遇（PROG-2-11600）會先習得一門戰法，弱冠禮的泛用戰法接在其後
+        assert.isTrue(state.learnedTactics.indexOf(ACADEMY_GENERIC_RITE_OPTIONS[0]) >= 0);
         // 訓練失敗的紀錄會穿插在里程碑之間，這裡只看打斷點本身的紀錄
-        const milestones = ['TRAIN_FAILED', 'SEASON_EVENT', 'MIDTERM_MET', 'MIDTERM_MISSED', 'TALENT_AWAKEN', 'TRAIN_SPRAIN', 'INJURY_HEALED', 'GODDESS_PRAYER'];
+        const milestones = ['TRAIN_FAILED', 'SEASON_EVENT', 'MIDTERM_MET', 'MIDTERM_MISSED', 'TALENT_AWAKEN', 'TRAIN_SPRAIN', 'INJURY_HEALED', 'GODDESS_PRAYER', 'OPPORTUNITY_GRANTED', 'MASTER_HINT'];
         assert.equals('MIDTERM_CHOICE,COMING_OF_AGE,GRADUATION', state.chronicles.map((c) => c.kind).filter((k) => milestones.indexOf(k as string) < 0).join(','));
     });
 
@@ -375,11 +378,13 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         assert.equals(JSON.stringify(replay), JSON.stringify(resolveAcademyAction(createAcademySnapshot({ ...ADMISSION, initialEnergy: 0 }), { actionType: 'TRAIN', targetStat: 'str' })));
     });
 
-    suite.test('心情分段：絕佳 ×1.20、良好 ×1.10、普通 ×1.00、低落 ×0.85；入學預設 60', () => {
-        assert.equals(120, moodGainPct(80));
+    suite.test('心情分段：絕好調 ×1.16、好調 ×1.10、普通 ×1.00、不調 ×0.92、絕不調 ×0.85；入學預設 60', () => {
+        assert.equals(116, moodGainPct(80));
         assert.equals(110, moodGainPct(60));
         assert.equals(100, moodGainPct(30));
-        assert.equals(85, moodGainPct(29));
+        assert.equals(92, moodGainPct(29));
+        assert.equals(92, moodGainPct(10));
+        assert.equals(85, moodGainPct(9));
         assert.equals(85, moodGainPct(0));
         assert.equals(60, createAcademySnapshot(ADMISSION).mood);
         assert.equals(100, clampMood(150));
@@ -397,7 +402,7 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         assert.isTrue(gainHigh > gainLow);
     });
 
-    suite.test('第 18 回合期中達標（五維合計 ≥ 615）：各項 +5、心情 +10，寫入「期中達標」', () => {
+    suite.test('第 18 回合期中達標（五維合計 ≥ 600）：各項 +5、心情 +10，寫入「期中達標」', () => {
         const rich = { ...createAcademySnapshot(ADMISSION), currentTurn: 17, stats: { str: 124, lea: 124, int: 124, pol: 124, cha: 124 } };
         const next = resolveAcademyAction(rich, { actionType: 'REST' });
         assert.equals('MIDTERM', next.pendingInterrupt);
@@ -458,8 +463,10 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         assert.equals(32, seasonEventDrawTurn(3));
     });
 
-    suite.test('心情分段邊界（moodTierOf）：0 低落、30 普通、60 良好、80 絕佳；小數無條件捨去，越界夾回', () => {
-        assert.equals('LOW', moodTierOf(0).id);
+    suite.test('心情分段邊界（moodTierOf）：0 絕不調、10 不調、30 普通、60 好調、80 絕好調；小數無條件捨去，越界夾回', () => {
+        assert.equals('VERY_LOW', moodTierOf(0).id);
+        assert.equals('VERY_LOW', moodTierOf(9).id);
+        assert.equals('LOW', moodTierOf(10).id);
         assert.equals('LOW', moodTierOf(29).id);
         assert.equals('NORMAL', moodTierOf(30).id);
         assert.equals('NORMAL', moodTierOf(59).id);
@@ -469,10 +476,10 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         assert.equals('EXCELLENT', moodTierOf(100).id);
         assert.equals('LOW', moodTierOf(29.9).id);
         assert.equals('GOOD', moodTierOf(79.9).id);
-        assert.equals('LOW', moodTierOf(-5).id);
+        assert.equals('VERY_LOW', moodTierOf(-5).id);
         assert.equals('EXCELLENT', moodTierOf(150).id);
         assert.equals('GOOD', moodTierOf(undefined).id);
-        assert.equals('絕佳', moodTierOf(80).label);
+        assert.equals('絕好調', moodTierOf(80).label);
     });
 
     suite.test('季序邊界（seasonIndexOf）：每季 9 回合，1～9 為第 0 季，28～36 為第 3 季', () => {
@@ -502,11 +509,11 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         assert.equals(null, dueSeasonEventIndex(36, [0, 1, 2, 3]));
     });
 
-    suite.test('期中達標門檻（midtermGoalMet）：五維合計 614 未達、615 達標；門檻取自規則表', () => {
-        assert.equals(615, ACADEMY_GROWTH_RULES.midtermGoal.fiveStatTotalAtLeast);
-        assert.isFalse(midtermGoalMet({ str: 123, lea: 123, int: 123, pol: 123, cha: 122 }));
-        assert.isTrue(midtermGoalMet({ str: 123, lea: 123, int: 123, pol: 123, cha: 123 }));
-        assert.isTrue(midtermGoalMet({ str: 123, lea: 123, int: 123, pol: 123, cha: 124 }));
+    suite.test('期中達標門檻（midtermGoalMet）：五維合計 599 未達、600 達標；門檻取自規則表', () => {
+        assert.equals(600, ACADEMY_GROWTH_RULES.midtermGoal.fiveStatTotalAtLeast);
+        assert.isFalse(midtermGoalMet({ str: 120, lea: 120, int: 120, pol: 120, cha: 119 }));
+        assert.isTrue(midtermGoalMet({ str: 120, lea: 120, int: 120, pol: 120, cha: 120 }));
+        assert.isTrue(midtermGoalMet({ str: 120, lea: 120, int: 120, pol: 120, cha: 121 }));
         assert.isFalse(midtermGoalMet({ str: 0, lea: 0, int: 0, pol: 0, cha: 0 }));
     });
 
@@ -643,6 +650,130 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         const turnBefore = state.currentTurn;
         state = mgr.commit({ actionType: 'TRAIN', targetStat: 'int' });
         assert.isTrue(state.currentTurn > turnBefore, '繼續訓練後應推進回合');
+    });
+
+    suite.test('學年挑戰關閉（旗標預設）：固定輸入的全程結果與改動前相同（三組種子、36 回合）', () => {
+        const golden: Record<string, { stats: Record<string, number>; turn: number; energy: number; chronicles: number }> = {
+            'world-alpha': { stats: { str: 71, lea: 135, int: 129, pol: 107, cha: 97 }, turn: 36, energy: 16, chronicles: 26 },
+            'world-beta': { stats: { str: 99, lea: 135, int: 103, pol: 89, cha: 84 }, turn: 36, energy: 16, chronicles: 20 },
+            'world-gamma': { stats: { str: 67, lea: 147, int: 111, pol: 128, cha: 77 }, turn: 36, energy: 39, chronicles: 20 },
+        };
+        for (const ws of Object.keys(golden)) {
+            let st = createAcademySnapshot({ ...ADMISSION, worldSeed: ws, controlMode: AcademyControlMode.AUTO });
+            for (let g = 0; g < 200 && !st.graduated; g++) {
+                if (st.pendingInterrupt) st = resolveAcademyAction(st, { actionType: 'RESOLVE_INTERRUPT', selectedOptionId: st.interruptOptions[0] });
+                else if (st.energy < 25) st = resolveAcademyAction(st, { actionType: 'REST' });
+                else st = resolveAcademyAction(st, { actionType: 'TRAIN', targetStat: ACADEMY_STAT_KEYS[st.currentTurn % 5] });
+            }
+            const want = golden[ws];
+            for (const k of ACADEMY_STAT_KEYS) assert.equals(want.stats[k], st.stats[k], `${ws} ${k}`);
+            assert.equals(want.turn, st.currentTurn, `${ws} 回合`);
+            assert.equals(want.energy, st.energy, `${ws} 精力`);
+            assert.equals(want.chronicles, st.chronicles.length, `${ws} 紀錄數`);
+        }
+        let sum = 0;
+        for (const ws of ['world-alpha', 'world-beta', 'world-gamma']) {
+            for (const turn of [1, 19, 28, 40]) {
+                const s0 = { ...createAcademySnapshot({ ...ADMISSION, worldSeed: ws, controlMode: AcademyControlMode.MANUAL }), currentTurn: turn, energy: 80 };
+                for (const k of ACADEMY_STAT_KEYS) {
+                    sum += previewAcademyTrain(s0, k, 0).gain;
+                    sum += previewAcademyTrain(s0, k, 25).gain;
+                }
+            }
+        }
+        assert.equals(2233, sum, '課程卡預覽收益總和與改動前相同');
+    });
+
+    suite.test('學年挑戰開啟：只改本次訓練的課程收益，預覽與結算一致，屬性仍受上限約束', () => {
+        const rules = SEASON_CHALLENGE_RULES as { enabled: boolean };
+        const cfg = CHALLENGE_AFFIX_CONFIG as { enabled: boolean };
+        const prev = { rules: rules.enabled, cfg: cfg.enabled };
+        rules.enabled = true;
+        cfg.enabled = true;
+        try {
+            let turn = -1;
+            let stat: AcademyStatKey = 'str';
+            for (let t = 19; t < 40 && turn < 0; t++) {
+                const hit = ACADEMY_STAT_KEYS.find((k) => challengeTrainGainPct(t, k) !== 0);
+                if (hit) { turn = t; stat = hit; }
+            }
+            assert.isTrue(turn >= 19, '第二學年起應有帶課程成長的挑戰季');
+            const pct = challengeTrainGainPct(turn, stat);
+            const start = { ...createAcademySnapshot({ ...ADMISSION, controlMode: AcademyControlMode.MANUAL }), currentTurn: turn, energy: 80 };
+            const before = start.stats[stat];
+            const onGain = previewAcademyTrain(start, stat, 0).gain;
+            rules.enabled = false;
+            cfg.enabled = false;
+            const offGain = previewAcademyTrain(start, stat, 0).gain;
+            rules.enabled = true;
+            cfg.enabled = true;
+            if (pct > 0) assert.isTrue(onGain >= offGain, '加成為正時收益不減');
+            else assert.isTrue(onGain <= offGain, '加成為負時收益不增');
+            assert.isTrue(onGain !== offGain, '非零加成要真的改變收益');
+            assert.isTrue(onGain <= ACADEMY_STAT_CAP - start.stats[stat], '不超過單項上限');
+            const after = resolveAcademyAction(start, { actionType: 'TRAIN', targetStat: stat });
+            assert.equals(onGain, after.stats[stat] - start.stats[stat], '結算與預覽一致（精力充足、無失敗）');
+            assert.equals(before, start.stats[stat], '預覽不改既有屬性值');
+        } finally {
+            rules.enabled = prev.rules;
+            cfg.enabled = prev.cfg;
+        }
+    });
+
+    suite.test('學年挑戰×適性封頂：加成被截掉才標 challengeCapped；旗標關或未截斷不帶欄位', () => {
+        const rules = SEASON_CHALLENGE_RULES as { enabled: boolean };
+        const cfg = CHALLENGE_AFFIX_CONFIG as { enabled: boolean };
+        const apt = require('../assets/resources/data/academy-aptitude.json') as { enabled: boolean; maxTotalPct: number };
+        const prev = { rules: rules.enabled, cfg: cfg.enabled, apt: apt.enabled, cap: apt.maxTotalPct };
+        try {
+            rules.enabled = true;
+            cfg.enabled = true;
+            let turn = -1;
+            let stat: AcademyStatKey = 'str';
+            for (let t = 19; t < 40 && turn < 0; t++) {
+                const hit = ACADEMY_STAT_KEYS.find((k) => challengeTrainGainPct(t, k) > 0);
+                if (hit) { turn = t; stat = hit; }
+            }
+            assert.isTrue(turn >= 19, '需要一個帶正向課程成長的挑戰季');
+            const base = { ...createAcademySnapshot({ ...ADMISSION, controlMode: AcademyControlMode.MANUAL }), currentTurn: turn, energy: 80 };
+            const train = { actionType: 'TRAIN' as const, targetStat: stat };
+            const capped = (s: unknown): unknown => (s as { lastTrainFx?: { challengeCapped?: unknown } }).lastTrainFx?.challengeCapped;
+
+            // (a) 旗標關閉：結果與無挑戰時相同，fx 不帶新欄位
+            rules.enabled = false;
+            cfg.enabled = false;
+            apt.enabled = false;
+            const off = resolveAcademyAction(base, train);
+            assert.isTrue(!('challengeCapped' in (off.lastTrainFx ?? {})), '旗標關閉時不帶 challengeCapped 欄位');
+            rules.enabled = true;
+            cfg.enabled = true;
+
+            // (b) 適性封頂（上限 110%）截掉挑戰加成：S 級 125% 已超過上限，標 aptitude
+            apt.enabled = true;
+            apt.maxTotalPct = 110;
+            const aptitude = { str: 'B', int: 'B', lea: 'B', pol: 'B', cha: 'B', [stat]: 'S' } as unknown as AcademyStateSnapshot['aptitude'];
+            const snapB = { ...base, aptitude, aptitudeEnabled: true };
+            const afterB = resolveAcademyAction(snapB, train);
+            assert.equals('aptitude', capped(afterB), '挑戰加成被適性封頂截掉要標記');
+            assert.equals(afterB.stats[stat] - snapB.stats[stat], afterB.lastTrainFx?.gain, '結算收益仍與 fx 一致');
+
+            // (c) 未截斷：全 B（倍率 100%）、上限 160%，挑戰加成在封頂內，不標記
+            apt.maxTotalPct = prev.cap;
+            const snapC = { ...base, aptitude: { str: 'B', int: 'B', lea: 'B', pol: 'B', cha: 'B' } as unknown as AcademyStateSnapshot['aptitude'], aptitudeEnabled: true };
+            const afterC = resolveAcademyAction(snapC, train);
+            assert.isTrue(!('challengeCapped' in (afterC.lastTrainFx ?? {})), '未截斷時不帶 challengeCapped 欄位');
+
+            // (d) 屬性上限截掉：單項已到上限，加成無法入帳，標 stat
+            apt.enabled = false;
+            const snapD = { ...base, stats: { ...base.stats, [stat]: ACADEMY_STAT_CAP } };
+            const afterD = resolveAcademyAction(snapD, train);
+            assert.equals('stat', capped(afterD), '屬性上限截掉挑戰加成要標記 stat');
+        } finally {
+            rules.enabled = prev.rules;
+            cfg.enabled = prev.cfg;
+            apt.enabled = prev.apt;
+            apt.maxTotalPct = prev.cap;
+        }
     });
 
     return suite;

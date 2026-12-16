@@ -48,13 +48,12 @@ export function createReduceMotionCoreSuite(): TestSuite {
         assert.isTrue(fx.includes('freezeFxTime(s.t / s.dur, reduce, REDUCE_GLOW_FROZEN_U)'), '光暈未凍結');
     });
 
-    suite.test('呼叫處守門：受擊路徑（Spine 疊層、3D 後備抖動、擊退 tween）都經位移歸零函式', () => {
+    suite.test('呼叫處守門：受擊路徑（Spine 疊層、擊退 tween）都經位移歸零函式', () => {
         const spine = read('assets/scripts/battle/views/SpineGeneralOverlay.ts');
         assert.isTrue(spine.includes('hitShakeAmplitude(amplitudePx, reduce)'), 'Spine 受擊震幅缺守門');
         assert.isTrue(spine.includes('hitPushPx(pushPx, reduce)'), 'Spine 擊退缺守門');
         assert.isTrue(spine.includes('* hit.flashScale'), 'Spine 閃白未乘減少動態倍率');
         const unit = read('assets/scripts/battle/views/UnitRenderer.ts');
-        assert.isTrue(unit.includes('hitShakeAmplitude(amplitudeWorld / ws, loadReduceMotionPref())'), '3D 後備抖動缺守門');
         assert.isTrue(unit.includes('new Vec3(-hitPushPx(0.2 / ws.x, loadReduceMotionPref()), 0, 0)'), '3D 擊退 tween 缺守門');
     });
 

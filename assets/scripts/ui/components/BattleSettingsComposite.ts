@@ -7,7 +7,7 @@
  *
  * Unity 對照：Overlay Canvas 上的 OptionsMenu Panel，按鈕 onClick 直接改 AudioMixer 參數。
  */
-import { _decorator, BlockInputEvents, Button, Label, Node, tween, UIOpacity, UITransform, view, Vec3 } from 'cc';
+import { _decorator, BlockInputEvents, Button, Label, Node, Tween, tween, UIOpacity, UITransform, view, Vec3 } from 'cc';
 import { CompositePanel } from '../core/CompositePanel';
 import { BattleButtonStyle } from './BattleButtonStyle';
 import { styleBattleDialogButton } from './BattleDialogStyle';
@@ -48,6 +48,8 @@ export class BattleSettingsComposite extends CompositePanel {
     private _btnNodes: Node[] = [];
 
     protected onDestroy(): void {
+        const opacity = this.node.getComponent(UIOpacity);
+        if (opacity?.isValid) Tween.stopAllByTarget(opacity);
         this._unsubLocale?.();
         this._unsubLocale = null;
         this.unmount();
@@ -66,6 +68,7 @@ export class BattleSettingsComposite extends CompositePanel {
 
         this.node.active = true;
         const opacity = this.node.getComponent(UIOpacity) ?? this.node.addComponent(UIOpacity);
+        Tween.stopAllByTarget(opacity);
         opacity.opacity = 0;
         tween(opacity).to(0.15, { opacity: 255 }).start();
     }
@@ -73,6 +76,7 @@ export class BattleSettingsComposite extends CompositePanel {
     public hide(): void {
         this._retreatArmedAt = null;
         const opacity = this.node.getComponent(UIOpacity) ?? this.node.addComponent(UIOpacity);
+        Tween.stopAllByTarget(opacity);
         tween(opacity)
             .to(0.12, { opacity: 0 })
             .call(() => { this.node.active = false; })

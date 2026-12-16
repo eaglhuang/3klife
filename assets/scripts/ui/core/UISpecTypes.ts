@@ -220,6 +220,8 @@ export interface UILayoutNodeSpec {
     skinSlot?: string;
     /** 文字樣式的 skin slot 名稱 */
     styleSlot?: string;
+    /** 直屏版面專用：覆寫 skin 字級（橫屏版面不要設；行高取 1.25 倍）。 */
+    fontSize?: number;
     /** 圖示的 skin slot 名稱 */
     iconSlot?: string;
     /** CSS clip-path 幾何遮罩，供 HTML-to-UCUF converter 落地 cut-corner / inset / circle / ellipse 等通用 clipping。 */
@@ -570,6 +572,8 @@ export interface UIScreenSpec {
     bundle: string;
     /** 引用的 Layout Spec ID */
     layout: string;
+    /** 直屏版面變體的 Layout Spec ID（選填；沒填＝直屏沿用 layout。見直屏橫屏切換規格書 §4.3） */
+    layoutPortrait?: string;
     /** 引用的 Skin Manifest ID */
     skin: string;
     /** 預覽場景路徑（可選） */

@@ -1,0 +1,55 @@
+/**
+ * SkillPlayZhFallback — 4 項移植玩法（carving/jade/painting/staff）的中文備援。
+ * 這些鍵還在 i18n-requests/PROG-2-12013-skillplay3.json，翻譯管理員併入語系檔前，
+ * 讀取端 t() 回傳鍵本身時改顯示這裡的中文（併入後語系檔優先，本表不再被用到）。
+ */
+const ZH: Record<string, string> = {
+    "life.play.poetry.line.draw": "韻腳有押上，句子還不太通順。",
+    "life.play.poetry.hint2": "把字塊排成通順的四字句，句尾字要跟右上韻腳牌同色（同一韻部）。順序全對才算佳句。",
+    "life.play.puppetry.cue": "照這個擺",
+    "life.play.painting2.zone": "墨到綠區放手",
+    "life.play.decoction.fire": "火勢",
+    "life.play.decoction.zone": "藥方區間",
+    "life.play.dyeing.sample": "染成這個色",
+    "life.play.carving2.name": "刀走輪廓",
+    "life.play.carving2.hint": "按住「刻」沿淡色輪廓慢慢走。木紋會把刀帶偏，按住「左移」「右移」把刀拉回中線。",
+    "life.play.carving2.carve": "刻（按住）",
+    "life.play.carving2.left": "左移（按住）",
+    "life.play.carving2.right": "右移（按住）",
+    "life.play.carving2.status": "完整度 {0}%",
+    "life.play.carving2.twist.soft": "木料軟，木紋帶得慢",
+    "life.play.carving2.twist.hard": "木料有硬紋，刀會被猛帶偏",
+    "life.play.jade2.name": "琢玉去料",
+    "life.play.jade2.hint": "點綠色雜質逐一磨掉，白色玉心紋路不能碰，碰到會裂。",
+    "life.play.jade2.status": "剩餘雜質 {0}　裂痕 {1}/2",
+    "life.play.jade2.twist.few": "玉心紋路少，比較好磨",
+    "life.play.jade2.twist.many": "玉心紋路多，要小心避開",
+    "life.play.painting2.name": "潑墨作畫",
+    "life.play.painting2.hint": "依序畫山、水、樹。按住畫筆蓄墨，放開落墨。濃淡要落在帶內；墨太濃糊成一團，留白不足也不過。三筆都過才算成功。",
+    "life.play.painting2.next.mountain": "下一筆：山（墨偏濃）",
+    "life.play.painting2.next.water": "下一筆：水（墨偏淡）",
+    "life.play.painting2.next.tree": "下一筆：樹（墨最濃）",
+    "life.play.painting2.next.done": "畫完了",
+    "life.play.painting2.twist": "每局濃淡帶微調；墨太濃留白不足也算不過",
+    "life.play.painting2.brush": "畫筆（按住蓄墨）",
+    "life.play.staff2.name": "棍影格擋",
+    "life.play.staff2.hint": "敵棍打來前先看方位，在時限內點對應位置格擋。連擊時限會變短。",
+    "life.play.staff2.block0": "格左",
+    "life.play.staff2.block1": "格中",
+    "life.play.staff2.block2": "格右",
+    "life.play.staff2.status": "第 {0}/{1} 擊　失手 {2}",
+    "life.play.staff2.twist.combo": "連擊！時限縮短",
+    "life.play.staff2.twist.normal": "注意方位提示",
+};
+
+export type PlayTranslate = (key: string, ...args: string[]) => string;
+
+export function withPlayFallback(t: PlayTranslate): PlayTranslate {
+    return (key: string, ...args: string[]): string => {
+        const text = t(key, ...args);
+        if (text !== key) return text;
+        const zh = ZH[key];
+        if (zh === undefined) return text;
+        return args.reduce((s, a, i) => s.split(`{${i}}`).join(a), zh);
+    };
+}

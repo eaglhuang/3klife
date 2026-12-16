@@ -1,0 +1,12 @@
+{
+  "task": "academy-challenge-cap-1216",
+  "requests": [
+    {
+      "key": "ui.academy.training.challenge_capped",
+      "zhTW": "已達適性上限",
+      "screen": "academy",
+      "maxWidth": 10,
+      "note": "學年挑戰課程成長加成因適性總倍率封頂被截掉時，訓練結算的提示小字；只說明已達上限，不加標點，語氣平實。僅用於適性總倍率封頂截斷（challengeCapped=aptitude）；屬性上限截斷（stat）另需獨立文字，尚未請求。"
+    }
+  ]
+}

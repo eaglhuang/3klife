@@ -36,10 +36,11 @@ export function createBattleJuiceSuite(): TestSuite {
         assert.isTrue(out[1] < pal.white[1] && out[1] > pal.orange[1]);
     });
 
-    suite.test('火花規格：依命中種類取，數量與時長隨種類遞增、主體 0.25～0.35 秒', () => {
+    suite.test('火花規格：依命中種類取，數量隨種類遞增；一般／爆擊 0.2 秒、奧義 0.25～0.35 秒', () => {
         const n = sparkSpecFor('normal'), c = sparkSpecFor('crit'), u = sparkSpecFor('ultimate');
         assert.isTrue(n.count < c.count && c.count < u.count);
-        for (const sp of [n, c, u]) assert.isTrue(sp.sec >= 0.25 && sp.sec <= 0.35);
+        for (const sp of [n, c]) assert.isTrue(Math.abs(sp.sec - 0.2) < 1e-9);
+        assert.isTrue(u.sec >= 0.25 && u.sec <= 0.35);
         const bad = parseBattleJuice({ sparks: { crit: { count: -4, sec: 99 } } });
         assert.equals(DEFAULT_BATTLE_JUICE.sparks.crit.count, bad.sparks.crit.count);
         assert.equals(DEFAULT_BATTLE_JUICE.sparks.crit.sec, bad.sparks.crit.sec);
@@ -211,8 +212,9 @@ export function createBattleJuiceSuite(): TestSuite {
 
     suite.test('閃白曲線：依命中種類取不同曲線；關閉回 null（沿用舊曲線）', () => {
         const c = clone();
-        assert.isTrue(flashCurveFor('normal', c)!.holdFrames === 2);
-        assert.isTrue(flashCurveFor('crit', c)!.holdFrames > flashCurveFor('normal', c)!.holdFrames);
+        // 總 PM 12/15：命中閃白 0.06 秒 70%、爆擊 0.1 秒 100%（無停留格）
+        assert.isTrue(flashCurveFor('normal', c)!.holdFrames === 0);
+        assert.isTrue(flashCurveFor('crit', c)!.peak! > flashCurveFor('normal', c)!.peak!);
         assert.isTrue(flashCurveFor('ultimate', c)!.fadeSec > flashCurveFor('crit', c)!.fadeSec);
         c.flash.enabled = false;
         assert.isTrue(flashCurveFor('crit', c) === null);
@@ -426,6 +428,17 @@ export function createBattleJuiceSuite(): TestSuite {
         const bad = parseBattleJuice({ deathFx: { holdSec: -5, fadeSec: 'x', troop: { count: 999 } }, sparks: { aim: { coneDeg: 'a' } } });
         assert.isTrue(bad.deathFx.holdSec === d.deathFx.holdSec && bad.deathFx.fadeSec === d.deathFx.fadeSec && bad.deathFx.troop.count === d.deathFx.troop.count);
         assert.isTrue(bad.sparks.aim.coneDeg === d.sparks.aim.coneDeg);
+    });
+
+    suite.test('小兵倒地淡出：預設開啟、先停再淡出、淡出秒數有下限，關閉時回到舊行為（只動表現層）', () => {
+        const d = DEFAULT_BATTLE_JUICE.deathFx;
+        assert.isTrue(d.enabled, '預設開啟淡出，不瞬間消失');
+        assert.isTrue(d.fadeSec >= 0.05 && d.fadeSec <= 1, '淡出秒數在合理範圍');
+        assert.isTrue(d.holdSec + d.fadeSec < 2, '總時長不拖過舊版 1.8 秒固定回收');
+        const off = parseBattleJuice({ deathFx: { enabled: false, fadeSec: 0.3 } });
+        assert.isTrue(off.deathFx.enabled === false && near(off.deathFx.fadeSec, 0.3), '可關閉、可調 0.3 秒');
+        const tiny = parseBattleJuice({ deathFx: { fadeSec: 0.0001 } });
+        assert.isTrue(tiny.deathFx.fadeSec >= 0.05, '過小的淡出秒數被夾到下限');
     });
 
     suite.test('暴擊字歪斜角度：開啟取設定值，關閉為 0', () => {
