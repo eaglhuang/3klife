@@ -66,6 +66,10 @@ export const API_COMMANDS = Object.freeze({
     'save.pull': { kind: 'query', revGuard: false, tier: 'special' },
     'save.commit': { kind: 'cmd', revGuard: true, tier: 'C' },
     'save.full': { kind: 'cmd', revGuard: false, tier: 'special' },
+    // 重新開始／還原上一局（PROG-2-12361）：備份驗證、清除、對調都在本機權威端完成
+    'save.restartInfo': { kind: 'query', revGuard: false, tier: 'special' },
+    'save.restart': { kind: 'cmd', revGuard: false, tier: 'special' },
+    'save.restore': { kind: 'cmd', revGuard: false, tier: 'special' },
     // 分域存檔（學府修業 domain=academy；A0 PROG-2-9215）：寫入由權威端驗證結構、補入學時鐘後落盤
     'save.read': { kind: 'query', revGuard: false, tier: 'C' },
     'save.write': { kind: 'cmd', revGuard: false, tier: 'C' },
@@ -573,6 +577,12 @@ export interface SaveFullResult {
     /** 單機階段 0 為省效能不計算（null）；需要對帳用 save.rev */
     hash: string | null;
 }
+
+/** save.restartInfo：目前這局與上一局備份的簡述（沒有就是 null） */
+export interface SaveBriefDto { year: number; season: number; generals: number; savedAt: number | null }
+export interface SaveRestartInfoResult { current: SaveBriefDto | null; backup: SaveBriefDto | null }
+/** save.restart／save.restore 成功時的回應（失敗由 ApiError.SAVE_FAILED 的 message 帶原因代碼） */
+export interface SaveRestartResultDto { ok: true }
 
 /** 存檔補丁白名單（總綱 §5.7）：clientOwned 可寫，其餘一律 E002。擴充清單要經總 PM 審核 */
 export const SAVE_CLIENT_OWNED_ROOTS: readonly string[] = Object.freeze([

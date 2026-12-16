@@ -59,14 +59,16 @@ export function createMissionRewardRangeSuite(): TestSuite {
         assert.equals('0～46', `${grain(90).lo}～${grain(90).hi}`, '底細 70 以上換成獎勵多三成的查法');
     });
 
-    suite.test('內政任務不花兵源；軍事與天下沙盤照難度表；任務自己寫了就照任務', () => {
+    suite.test('內政不花兵源、軍事與天下沙盤不花黃金；任務自己寫了就照任務', () => {
         for (const def of defs) {
             const wall = bundle.themes.get(def.theme)!.wall;
-            const troops = computeCost(def, null, bundle.balance).troops;
-            assert.equals(wall === 'Domestic' ? 0 : bundle.balance.difficulties[def.difficulty].cost.troops, troops, def.id);
+            const { troops, gold } = computeCost(def, null, bundle.balance);
+            const table = bundle.balance.difficulties[def.difficulty].cost;
+            assert.equals(wall === 'Domestic' ? 0 : table.troops, troops, def.id);
+            assert.equals(def.cost?.gold ?? (wall === 'Domestic' ? table.gold : 0), gold, def.id);
+            assert.equals(JSON.stringify(computeCost(def, null)), JSON.stringify(computeCost(def, null, bundle.balance)), `${def.id} 內建值要和資料檔一致`);
         }
         const dom = defs.find(d => d.theme === 'domestic')!;
-        assert.equals(0, computeCost(dom, null).troops, '沒載到資料時的內建值也一樣');
         assert.equals(20, computeCost({ ...dom, cost: { troops: 20 } }, null, bundle.balance).troops);
     });
 

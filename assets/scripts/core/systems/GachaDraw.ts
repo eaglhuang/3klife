@@ -19,8 +19,8 @@
 export type GachaRarity = 'SSR' | 'SR' | 'R';
 
 export const GACHA_RARITY_RATES: Readonly<Record<GachaRarity, number>> = Object.freeze({ SSR: 0.03, SR: 0.10, R: 0.87 });
-/** 支援卡（教官）池：SSR 5%、SR 25%、R 70%（規格 §入池機率表；PROG-2-1093） */
-export const GACHA_MENTOR_RARITY_RATES: Readonly<Record<GachaRarity, number>> = Object.freeze({ SSR: 0.05, SR: 0.25, R: 0.70 });
+/** 支援卡（教官）池備用機率：SSR 3%、SR 17%、R 80%；必須與 gacha-reward-pools.json 的 POOL_SUPPORT.tierRates 相同（測試鎖住；原 5／25／70 與獎池檔不一致） */
+export const GACHA_MENTOR_RARITY_RATES: Readonly<Record<GachaRarity, number>> = Object.freeze({ SSR: 0.03, SR: 0.17, R: 0.80 });
 /** Up 占比：SSR 70%、SR 80%（規格 §入池機率表） */
 export const GACHA_UP_SHARE: Readonly<Record<'SSR' | 'SR', number>> = Object.freeze({ SSR: 0.7, SR: 0.8 });
 export const GACHA_SMALL_PITY_INTERVAL = 50;
