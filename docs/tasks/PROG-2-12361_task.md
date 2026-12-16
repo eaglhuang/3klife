@@ -31,3 +31,8 @@ doc_id: pending
 
 ## notes
 - 2026-12-16 | in-review | SaveRestartBackup 8/8、PlayerSaveExport 8/8；cc-check 對本卡檔案 0 錯 | 實機畫面待下一版建置驗證（標題→設定→三顆鈕、確認視窗預設取消） | 無
+
+## 12/16 補充：改走共通 API
+- 畫面不再 new PlayerSaveService：新增命令 save.restartInfo／save.restart／save.restore（SaveRestartCommands.ts），宿主由 ServiceLoader 在 bindSaveStorage 綁同一個存檔服務；check-api-bypass save-write 不增加、不加豁免。
+- 新增命令動到共用規則程式，RuleVersionContract 要求：RULE_VER 4→5，已更新 tests/fixtures/rule-ver-lock.json。
+- 測試 SaveRestartBackup 10 項（含命令與自動存檔不被寫回）。

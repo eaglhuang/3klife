@@ -9,7 +9,9 @@
 import { BlockInputEvents, Button, Color, Label, Node, UITransform, game } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { PlayerRosterService } from '../../core/services/PlayerRosterService';
-import type { PlayerSaveService, SaveRestartResult } from '../../core/services/PlayerSaveService';
+import type { SaveRestartResult } from '../../core/services/PlayerSaveService';
+import { isApiFail } from '../../shared/api/ApiProtocol';
+import type { SaveRestartInfoResult } from '../../shared/api/ApiCommands';
 import { runRestartJob } from '../../core/services/SaveRestartRunner';
 import { SAVE_RESTART_FALLBACK, composeBriefBody, failureKey } from '../../core/services/SaveRestartText';
 import { SolidBackground } from '../components/SolidBackground';
@@ -52,12 +54,22 @@ function btn(parent: Node, name: string, x: number, y: number, w: number, label:
 const CANCEL_COLOR = new Color(70, 110, 160, 255); // 預設亮的選項
 const DANGER_COLOR = new Color(70, 52, 52, 255);   // 不亮，要刻意去點
 
+/** 目前這局與上一局備份的簡述（走 save.restartInfo 查詢；查不到當作沒有） */
+export async function restartInfo(): Promise<SaveRestartInfoResult> {
+    try {
+        const res = await services().api.query<SaveRestartInfoResult>('save.restartInfo', {});
+        if (!isApiFail(res)) return res.result;
+    } catch { /* 查不到就當作沒有 */ }
+    return { current: null, backup: null };
+}
+
 export type RestartKind = 'restart' | 'restore';
 
 /** 在 parent 上開確認視窗；onFinished 在成功（準備重新載入）後呼叫 */
-export async function showRestartConfirm(parent: Node, kind: RestartKind, service: PlayerSaveService, onDone: () => void): Promise<Node | null> {
-    const current = await service.describeCurrent();
-    const backup = await service.describeRestartBackup();
+export async function showRestartConfirm(parent: Node, kind: RestartKind, onDone: () => void): Promise<Node | null> {
+    const info = await restartInfo();
+    const current = info.current;
+    const backup = info.backup;
     if (kind === 'restart' && !current) return showMessage(parent, t('save.restart.confirm.title'), t('save.restart.fail.NO_SAVE'));
     if (kind === 'restore' && !backup) return showMessage(parent, t('save.restore.confirm.title'), t('save.restore.fail.NO_BACKUP'));
 
@@ -77,7 +89,7 @@ export async function showRestartConfirm(parent: Node, kind: RestartKind, servic
         busy = true;
         status.string = t(`save.${kind}.working`);
         // 大廳按時遊戲還在跑：runRestartJob 先關自動存檔，失敗才重新打開
-        const job: Promise<SaveRestartResult> = runRestartJob(kind, service, services().session);
+        const job: Promise<SaveRestartResult> = runRestartJob(kind, services().api, services().session);
         job.then((result) => {
             if (result.ok === false) { status.string = t(failureKey(kind, result.reason)); busy = false; return; }
             if (kind === 'restart') PlayerRosterService.clear();

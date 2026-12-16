@@ -18,6 +18,7 @@ import {
 } from '../assets/scripts/core/services/PlayerSaveService';
 import { createInitialGameTimeState } from '../assets/scripts/core/systems/GameClock';
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
+import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
 import { runRestartJob } from '../assets/scripts/core/services/SaveRestartRunner';
 import { SAVE_RESTART_FALLBACK, composeBriefBody, failureKey, savedAtLabel } from '../assets/scripts/core/services/SaveRestartText';
 
@@ -172,14 +173,16 @@ export function createSaveRestartBackupSuite(): TestSuite {
 
     suite.test('大廳按重新開始：遊戲還在跑，等過自動存檔時間再讀存檔，沒被舊狀態寫回；失敗才恢復自動存檔', async () => {
         const wait = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
-        const make = async (): Promise<{ adapter: MemoryStorageAdapter; service: PlayerSaveService; session: GameSession }> => {
+        const make = async (): Promise<{ adapter: MemoryStorageAdapter; service: PlayerSaveService; session: GameSession; api: ReturnType<typeof createLocalApi>['api'] }> => {
             const adapter = new MemoryStorageAdapter();
             const service = new PlayerSaveService(adapter);
             const session = new GameSession();
             session.setRosterStore(new InMemoryRosterStore([]));
             session.setSaveService(service);
             await session.save(); // 遊戲跑著、已有存檔
-            return { adapter, service, session };
+            const bundle = createLocalApi(service, { now: () => 1_000 });
+            bundle.setSaveRestartHost(service);
+            return { adapter, service, session, api: bundle.api };
         };
         // 對照組：不關自動存檔，清檔後的下一個自動存檔事件會把舊狀態寫回（證明這個測試抓得到問題）
         const control = await make();
@@ -189,18 +192,48 @@ export function createSaveRestartBackupSuite(): TestSuite {
         assert.isTrue((await control.service.load()) !== null, '對照組：沒關自動存檔就會被寫回');
         // 實際流程
         const run = await make();
-        const res = await runRestartJob('restart', run.service, run.session);
+        const res = await runRestartJob('restart', run.api, run.session);
         assert.isTrue(res.ok);
         await run.session.markOpeningLetterSeen(); // 清檔後仍有遊戲事件觸發自動存檔
         await wait(60);
         assert.equals(null, await run.service.load());
         assert.equals(null, await run.adapter.get(PLAYER_SAVE_KEY));
         // 失敗（沒有存檔）時要把自動存檔打開
-        const empty = new PlayerSaveService(new MemoryStorageAdapter());
+        const emptyService = new PlayerSaveService(new MemoryStorageAdapter());
+        const emptyBundle = createLocalApi(emptyService, { now: () => 1_000 });
+        emptyBundle.setSaveRestartHost(emptyService);
         const flags: boolean[] = [];
-        const failed = await runRestartJob('restart', empty, { setAutoSave: (v) => { flags.push(v); } });
+        const failed = await runRestartJob('restart', emptyBundle.api, { setAutoSave: (v) => { flags.push(v); } });
         assert.equals('NO_SAVE', (failed as { reason: string }).reason);
         assert.equals('false,true', flags.join(','));
+    });
+
+    suite.test('save.restartInfo／restart／restore 命令：查簡述、清檔、還原；宿主沒綁定時回失敗', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const service = new PlayerSaveService(adapter);
+        const bundle = createLocalApi(service, { now: () => 1_000 });
+        const api = bundle.api;
+        const unbound = await api.query('save.restartInfo', {});
+        assert.isFalse(unbound.ok);
+        bundle.setSaveRestartHost(service);
+        const none = await api.query<{ current: unknown; backup: unknown }>('save.restartInfo', {});
+        assert.isTrue(none.ok);
+        if (none.ok) { assert.equals(null, none.result.current); assert.equals(null, none.result.backup); }
+        const noSave = await api.cmd('save.restart', {});
+        assert.isFalse(noSave.ok);
+        if (!noSave.ok) assert.equals('NO_SAVE', noSave.message);
+        const session = new GameSession();
+        session.setRosterStore(new InMemoryRosterStore([]));
+        session.setSaveService(service);
+        await session.save();
+        const info = await api.query<{ current: { year: number } | null; backup: unknown }>('save.restartInfo', {});
+        assert.isTrue(info.ok && info.result.current !== null && info.result.backup === null);
+        assert.isTrue((await api.cmd('save.restart', {})).ok);
+        assert.equals(null, await service.load());
+        const info2 = await api.query<{ current: unknown; backup: unknown }>('save.restartInfo', {});
+        assert.isTrue(info2.ok && info2.result.current === null && info2.result.backup !== null);
+        assert.isTrue((await api.cmd('save.restore', {})).ok);
+        assert.isTrue((await service.load()) !== null);
     });
 
     return suite;

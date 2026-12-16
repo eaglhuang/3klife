@@ -418,24 +418,18 @@ export class ServiceLoader {
         this.event.on(EVENT_SAVE_CONFLICT_RESOLVED, (outcome: SaveSyncOutcome) => { void cloud.onConflictResolved(outcome); });
     }
 
-    /** 目前綁定的存檔後端（供「重新開始／還原上一局」建立專用存檔服務；尚未初始化為 null） */
-    private saveStorageAdapter: DataStorageAdapter | null = null;
-
-    /** 「重新開始／還原上一局」用的存檔服務：與遊戲存檔同一個後端與 key（含 QA 隔離槽前綴）；尚未初始化回 null */
-    public createSaveRestartService(): PlayerSaveService | null {
-        return this.saveStorageAdapter ? new PlayerSaveService(this.saveStorageAdapter) : null;
-    }
-
     /** 存檔與退役歸檔共用同一個儲存後端（key 不同，不會互蓋）；初始化與切換暫時狀態時呼叫 */
     private bindSaveStorage(): void {
         const storageAdapter = this.createSaveStorageAdapter();
-        this.saveStorageAdapter = storageAdapter;
         // 共通 API（PROG-2-9201）：存檔寫入與讀取都走本機伺服器 adapter 的 save.* 命令；GameSession 不直接碰存檔後端
         // 命令 outbox（PROG-2-11662）：B 級命令紀錄跟存檔同一次寫入；讀檔還原後紀錄序號接著往下編
         const outbox = new CommandOutbox();
         this.commandOutbox = outbox;
-        const store = new OutboxSaveStore(new PlayerSaveService(storageAdapter), outbox, (seq) => this.localApi?.api.syncRecordSeq(seq));
+        const saveService = new PlayerSaveService(storageAdapter);
+        const store = new OutboxSaveStore(saveService, outbox, (seq) => this.localApi?.api.syncRecordSeq(seq));
         this.localApi = createLocalApi(store, { onCommandRecord: (record) => outbox.append(record) });
+        // 重新開始／還原上一局（PROG-2-12361）：畫面走 save.restart* 命令，備份與清除由同一個存檔服務執行
+        this.localApi.setSaveRestartHost(saveService);
         this.localApi.setWallet(this.routedWallet());
         this.localApi.setDebugHost(this.debugHost);
         // 技能命令（PROG-2-9204）：持有與學習權威由 GameSession 提供，結業戰法經 skill.grant 寫入

@@ -14,7 +14,7 @@ import { installDevToolOverlay } from './DevToolOverlay';
 import { createApiSaveExportPort } from '../../core/services/PlayerSaveExport';
 import { SAVE_RESTART_FALLBACK } from '../../core/services/SaveRestartText';
 import { showSaveBackupModal } from '../core/SaveRecoveryNotice';
-import { showRestartConfirm } from './SaveRestartDialogs';
+import { restartInfo, showRestartConfirm } from './SaveRestartDialogs';
 
 function t(key: string, fallback: string, ...args: string[]): string {
     const text = services().i18n.t(key, ...args);
@@ -81,14 +81,13 @@ export function showSettingsAbout(parent: Node): Node {
         return b;
     };
     row('ExportSave', 20, 'save.io.title', new Color(54, 70, 92, 255), () => { showSaveBackupModal(root, createApiSaveExportPort(services().api)); });
-    const saveService = services().createSaveRestartService();
     const restoreRow = row('RestoreLast', -50, 'save.restore.btn', new Color(54, 70, 92, 255), () => {
-        if (saveService) void showRestartConfirm(root, 'restore', saveService, () => undefined);
+        void showRestartConfirm(root, 'restore', () => undefined);
     });
     restoreRow.active = false;
-    if (saveService) void saveService.describeRestartBackup().then((brief) => { if (brief && restoreRow.isValid) restoreRow.active = true; });
+    void restartInfo().then((info) => { if (info.backup && restoreRow.isValid) restoreRow.active = true; });
     const restartRow = row('RestartGame', -120, 'save.restart.btn', new Color(96, 50, 46, 255), () => {
-        if (saveService) void showRestartConfirm(root, 'restart', saveService, () => undefined);
+        void showRestartConfirm(root, 'restart', () => undefined);
     });
     restartRow.getComponentInChildren(Label)!.color = new Color(255, 190, 180, 255);
 
