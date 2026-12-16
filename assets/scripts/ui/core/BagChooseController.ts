@@ -10,26 +10,36 @@
  */
 import { type ItemUseResult } from '../../core/systems/ItemUseFlow';
 import { buildItemBagRows, type ItemBagRow } from '../../core/systems/ItemBagView';
-import { ITEM_ADMISSION_TOKEN, ITEM_FERTILITY, ITEM_JOB_CHANGE_ORDER, ITEM_LONGEVITY_PILL, ITEM_ORACLE_TOKEN, ITEM_PREMIUM_VITALITY_PILL, ITEM_REFRESH, ITEM_VITALITY_PILL, itemDefOf } from '../../core/systems/ItemDef';
+import { ITEM_ADMISSION_TOKEN, ITEM_DIPLOMACY_LETTER, ITEM_FERTILITY, ITEM_JOB_CHANGE_ORDER, ITEM_LEGENDARY_MENTORING_TICKET, ITEM_LONGEVITY_PILL, ITEM_MERGE_TOKEN, ITEM_ORACLE_TOKEN, ITEM_PREMIUM_VITALITY_PILL, ITEM_REFRESH, ITEM_TRIAL_TICKET, ITEM_VITALITY_PILL, ITEM_WISH_SPEED_CARD, itemDefOf } from '../../core/systems/ItemDef';
 import { itemCount, type PlayerInventory } from '../../core/systems/PlayerInventory';
 import type { ItemBagGeneralTarget } from './ItemBagController';
+import { itemIconPath } from './ItemIconArt';
 
 export const BAG_TILE_SLOTS = 8;
 
 /** 能在背包裡直接用的道具 */
 export const BAG_USABLE_ITEMS: readonly string[] = [ITEM_REFRESH, ITEM_FERTILITY, ITEM_LONGEVITY_PILL];
 
-const GLYPHS: Readonly<Record<string, string>> = {
-    [ITEM_VITALITY_PILL]: '補', [ITEM_PREMIUM_VITALITY_PILL]: '補', [ITEM_ORACLE_TOKEN]: '籤', [ITEM_ADMISSION_TOKEN]: '學',
-    [ITEM_JOB_CHANGE_ORDER]: '職', [ITEM_LONGEVITY_PILL]: '壽', [ITEM_REFRESH]: '刷', [ITEM_FERTILITY]: '胎',
+/**
+ * 不能在背包用的道具，說明要去哪用（只寫程式裡查得到實際用途的）。
+ * 沒列的道具用通用說明；用途查不到的交給企劃補。
+ */
+const WHERE_TO_USE: Readonly<Record<string, { key: string; text: string }>> = {
+    [ITEM_ORACLE_TOKEN]: { key: 'bagChoose.where.oracle', text: '到名士占卜時用' },
+    [ITEM_ADMISSION_TOKEN]: { key: 'bagChoose.where.admission', text: '培育子嗣入學時用' },
+    [ITEM_JOB_CHANGE_ORDER]: { key: 'bagChoose.where.job', text: '武將 20 歲轉職時用' },
+    [ITEM_VITALITY_PILL]: { key: 'bagChoose.where.pill', text: '到培育畫面，對子嗣用' },
+    [ITEM_PREMIUM_VITALITY_PILL]: { key: 'bagChoose.where.pill', text: '到培育畫面，對子嗣用' },
+    [ITEM_TRIAL_TICKET]: { key: 'bagChoose.where.trial', text: '招募傭兵時用' },
+    [ITEM_DIPLOMACY_LETTER]: { key: 'bagChoose.where.diplomacy', text: '送禮給他國時附上用' },
+    [ITEM_MERGE_TOKEN]: { key: 'bagChoose.where.merge', text: '血統歸宗時用' },
+    [ITEM_LEGENDARY_MENTORING_TICKET]: { key: 'bagChoose.where.mentoring', text: '請傳奇教官指導時用' },
+    [ITEM_WISH_SPEED_CARD]: { key: 'bagChoose.where.wishSpeed', text: '到許願祭壇加速時用' },
 };
 
-/** 道具圖還沒畫好前，用素色底加一個字；沒對到的取名稱第一個字 */
-export function bagItemGlyph(itemId: string, name: string): string {
-    return GLYPHS[itemId] ?? name.charAt(0);
-}
-
 export interface BagChooseView {
+    /** 道具圖路徑（resources 不含副檔名）；key 是圖節點 id，沒有圖的道具不放 */
+    icons: Record<string, string>;
     texts: Record<string, string>;
     actives: Record<string, boolean>;
     enabled: Record<string, boolean>;
@@ -41,6 +51,9 @@ export interface BagChooseDeps {
     now: () => number;
     generalTargetUses?: Readonly<Record<string, (target: ItemBagGeneralTarget) => Promise<string>>>;
     pickGeneral?: (onPick: (target: ItemBagGeneralTarget) => void) => void;
+    /** 許願祭壇有幾個可以領；沒給當 0 */
+    wishReadyCount?: () => number;
+    openWish?: () => void;
     translate?: (key: string, fallback: string, ...args: (string | number)[]) => string;
 }
 
@@ -172,9 +185,17 @@ export class BagChooseController {
         const sel = this._selected();
         const pages = this._pageCount();
         const empty = this._rows().length === 0;
+        const ready = Math.max(0, this._deps.wishReadyCount?.() ?? 0);
+        const icons: Record<string, string> = {};
+        const iconOf = (nodeId: string, itemId: string | null): boolean => {
+            const path = itemId ? itemIconPath(itemId) : null;
+            if (path) icons[nodeId] = path;
+            return !!path;
+        };
         const texts: Record<string, string> = {
             bagTitle: this._t('bagChoose.title', '背包'),
             btnBagBackLabel: this._t('life.panel.backToLobby', '回大廳'),
+            btnBagWishLabel: ready > 0 ? this._t('bagChoose.wishReady', '許願 有 {0} 個可以領', ready) : this._t('ui.portrait.hud.wish', '許願'),
             bagPager: pages > 1 ? this._t('ui.academy.shop.page', '第 {0}／{1} 頁', this.page + 1, pages) : '',
             btnBagPrevLabel: this._t('bagChoose.prev', '‹ 上一頁'),
             btnBagNextLabel: this._t('bagChoose.next', '下一頁 ›'),
@@ -182,21 +203,20 @@ export class BagChooseController {
             btnBagShopLabel: this._t('bagChoose.toShop', '去商城'),
             bagDetailName: sel ? sel.name : '',
             bagDetailOwned: sel ? this._t('bagChoose.owned', '手上有 {0} 個', sel.count) : '',
-            bagDetailIconGlyph: sel ? bagItemGlyph(sel.itemId, sel.name) : '',
             bagDetailHint: '',
             bagNotice: this._notice,
             bagUseLabel: '',
             bagConfirmTitle: '',
             bagConfirmText: '',
-            bagConfirmIconGlyph: sel ? bagItemGlyph(sel.itemId, sel.name) : '',
             btnBagNoLabel: this._t('bagChoose.no', '先不用'),
             btnBagYesLabel: this._t('bagChoose.yes', '用掉'),
         };
         const actives: Record<string, boolean> = {
             bagConfirm: this._confirming, bagEmpty: empty, btnBagShop: empty, bagDetail: !empty,
+            bagDetailIconImg: iconOf('bagDetailIconImg', sel?.itemId ?? null), bagConfirmIconImg: iconOf('bagConfirmIconImg', sel?.itemId ?? null),
             btnBagPrev: pages > 1 && this.page > 0, btnBagNext: pages > 1 && this.page < pages - 1,
         };
-        const enabled: Record<string, boolean> = { btnBagBack: !this._confirming, btnBagUse: false, btnBagNo: this._confirming, btnBagYes: this._confirming, btnBagShop: empty };
+        const enabled: Record<string, boolean> = { btnBagBack: !this._confirming, btnBagWish: !this._confirming, btnBagUse: false, btnBagNo: this._confirming, btnBagYes: this._confirming, btnBagShop: empty };
         for (let i = 0; i < BAG_TILE_SLOTS; i++) {
             const r = rows[i];
             actives[`btnBagTile${i}`] = !!r;
@@ -204,17 +224,27 @@ export class BagChooseController {
             enabled[`btnBagTile${i}`] = !!r && !this._confirming && !this._busy;
             texts[`bagTileName${i}`] = r ? r.name : '';
             texts[`bagTileCount${i}`] = r ? `×${r.count}` : '';
-            texts[`bagTileIcon${i}Glyph`] = r ? bagItemGlyph(r.itemId, r.name) : '';
+            actives[`bagTileIcon${i}Img`] = iconOf(`bagTileIcon${i}Img`, r?.itemId ?? null);
         }
         if (sel) {
             const usable = this._usable(sel);
             texts.bagUseLabel = usable ? this._t('bagChoose.use', '使用') : this._t('bagChoose.cannotUse', '這裡不能用');
             enabled.btnBagUse = usable && !this._confirming && !this._busy;
-            if (!usable) texts.bagDetailHint = this._t('bagChoose.hintOther', '這個不能在背包裡用，要到用得到的畫面才會用上');
+            if (!usable) {
+                const where = WHERE_TO_USE[sel.itemId];
+                texts.bagDetailHint = where
+                    ? this._t('bagChoose.hintWhere', '這個不能在背包裡用，{0}', this._t(where.key, where.text))
+                    : this._t('bagChoose.hintOther', '這個不能在背包裡用，要到用得到的畫面才會用上');
+            }
             else texts.bagDetailHint = sel.itemId === ITEM_LONGEVITY_PILL ? this._t('bagChoose.hintPick', '按使用後，先選一位武將') : this._t('bagChoose.hintUse', '按使用後會再問你一次');
             texts.bagConfirmTitle = this._t('bagChoose.confirmTitle', '用 1 個{0}？', sel.name);
             texts.bagConfirmText = this._target ? this._t('bagChoose.confirmFor', '給{0}用，用掉就沒了', this._target.name) : this._t('bagChoose.confirmText', '用掉就沒了');
         }
-        return { texts, actives, enabled };
+        return { icons, texts, actives, enabled };
+    }
+
+    /** 右上角「許願」 */
+    openWish(): void {
+        if (!this._confirming) this._deps.openWish?.();
     }
 }

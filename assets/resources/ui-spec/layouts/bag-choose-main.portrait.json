@@ -85,17 +85,31 @@
             "width": 300
           },
           {
-            "type": "label",
-            "name": "BagPager",
-            "id": "bagPager",
+            "type": "button",
+            "name": "BtnBagWish",
+            "id": "btnBagWish",
             "widget": {
-              "vCenter": true,
-              "right": 28
+              "top": 46,
+              "right": 24
             },
-            "height": 44,
-            "text": "",
-            "styleSlot": "pow2.label.gold",
-            "width": 320
+            "width": 470,
+            "height": 84,
+            "skinSlot": "pow2.secondary.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnBagWishLabel",
+                "id": "btnBagWishLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 44,
+                "text": "",
+                "styleSlot": "pow2.label.btn"
+              }
+            ]
           }
         ]
       },
@@ -136,18 +150,16 @@
             "skinSlot": "shop.icon.bg",
             "children": [
               {
-                "type": "label",
-                "name": "BagTileIcon0Glyph",
-                "id": "bagTileIcon0Glyph",
+                "type": "image",
+                "name": "BagTileIcon0Img",
+                "id": "bagTileIcon0Img",
                 "widget": {
                   "top": 0,
                   "bottom": 0,
                   "left": 0,
                   "right": 0
                 },
-                "height": 110,
-                "text": "",
-                "styleSlot": "shop.label.glyph"
+                "skinSlot": "pow2.portrait"
               }
             ]
           },
@@ -216,18 +228,16 @@
             "skinSlot": "shop.icon.bg",
             "children": [
               {
-                "type": "label",
-                "name": "BagTileIcon1Glyph",
-                "id": "bagTileIcon1Glyph",
+                "type": "image",
+                "name": "BagTileIcon1Img",
+                "id": "bagTileIcon1Img",
                 "widget": {
                   "top": 0,
                   "bottom": 0,
                   "left": 0,
                   "right": 0
                 },
-                "height": 110,
-                "text": "",
-                "styleSlot": "shop.label.glyph"
+                "skinSlot": "pow2.portrait"
               }
             ]
           },
@@ -296,18 +306,16 @@
             "skinSlot": "shop.icon.bg",
             "children": [
               {
-                "type": "label",
-                "name": "BagTileIcon2Glyph",
-                "id": "bagTileIcon2Glyph",
+                "type": "image",
+                "name": "BagTileIcon2Img",
+                "id": "bagTileIcon2Img",
                 "widget": {
                   "top": 0,
                   "bottom": 0,
                   "left": 0,
                   "right": 0
                 },
-                "height": 110,
-                "text": "",
-                "styleSlot": "shop.label.glyph"
+                "skinSlot": "pow2.portrait"
               }
             ]
           },
@@ -376,18 +384,16 @@
             "skinSlot": "shop.icon.bg",
             "children": [
               {
-                "type": "label",
-                "name": "BagTileIcon3Glyph",
-                "id": "bagTileIcon3Glyph",
+                "type": "image",
+                "name": "BagTileIcon3Img",
+                "id": "bagTileIcon3Img",
                 "widget": {
                   "top": 0,
                   "bottom": 0,
                   "left": 0,
                   "right": 0
                 },
-                "height": 110,
-                "text": "",
-                "styleSlot": "shop.label.glyph"
+                "skinSlot": "pow2.portrait"
               }
             ]
           },
@@ -456,18 +462,16 @@
             "skinSlot": "shop.icon.bg",
             "children": [
               {
-                "type": "label",
-                "name": "BagTileIcon4Glyph",
-                "id": "bagTileIcon4Glyph",
+                "type": "image",
+                "name": "BagTileIcon4Img",
+                "id": "bagTileIcon4Img",
                 "widget": {
                   "top": 0,
                   "bottom": 0,
                   "left": 0,
                   "right": 0
                 },
-                "height": 110,
-                "text": "",
-                "styleSlot": "shop.label.glyph"
+                "skinSlot": "pow2.portrait"
               }
             ]
           },
@@ -536,18 +540,16 @@
             "skinSlot": "shop.icon.bg",
             "children": [
               {
-                "type": "label",
-                "name": "BagTileIcon5Glyph",
-                "id": "bagTileIcon5Glyph",
+                "type": "image",
+                "name": "BagTileIcon5Img",
+                "id": "bagTileIcon5Img",
                 "widget": {
                   "top": 0,
                   "bottom": 0,
                   "left": 0,
                   "right": 0
                 },
-                "height": 110,
-                "text": "",
-                "styleSlot": "shop.label.glyph"
+                "skinSlot": "pow2.portrait"
               }
             ]
           },
@@ -616,18 +618,16 @@
             "skinSlot": "shop.icon.bg",
             "children": [
               {
-                "type": "label",
-                "name": "BagTileIcon6Glyph",
-                "id": "bagTileIcon6Glyph",
+                "type": "image",
+                "name": "BagTileIcon6Img",
+                "id": "bagTileIcon6Img",
                 "widget": {
                   "top": 0,
                   "bottom": 0,
                   "left": 0,
                   "right": 0
                 },
-                "height": 110,
-                "text": "",
-                "styleSlot": "shop.label.glyph"
+                "skinSlot": "pow2.portrait"
               }
             ]
           },
@@ -696,18 +696,16 @@
             "skinSlot": "shop.icon.bg",
             "children": [
               {
-                "type": "label",
-                "name": "BagTileIcon7Glyph",
-                "id": "bagTileIcon7Glyph",
+                "type": "image",
+                "name": "BagTileIcon7Img",
+                "id": "bagTileIcon7Img",
                 "widget": {
                   "top": 0,
                   "bottom": 0,
                   "left": 0,
                   "right": 0
                 },
-                "height": 110,
-                "text": "",
-                "styleSlot": "shop.label.glyph"
+                "skinSlot": "pow2.portrait"
               }
             ]
           },
@@ -794,6 +792,19 @@
         ]
       },
       {
+        "type": "label",
+        "name": "BagPager",
+        "id": "bagPager",
+        "widget": {
+          "top": 1528,
+          "left": 570
+        },
+        "height": 44,
+        "text": "",
+        "styleSlot": "pow2.label.gold",
+        "width": 300
+      },
+      {
         "type": "panel",
         "name": "BagDetail",
         "id": "bagDetail",
@@ -818,18 +829,16 @@
             "skinSlot": "shop.icon.bg",
             "children": [
               {
-                "type": "label",
-                "name": "BagDetailIconGlyph",
-                "id": "bagDetailIconGlyph",
+                "type": "image",
+                "name": "BagDetailIconImg",
+                "id": "bagDetailIconImg",
                 "widget": {
                   "top": 0,
                   "bottom": 0,
                   "left": 0,
                   "right": 0
                 },
-                "height": 100,
-                "text": "",
-                "styleSlot": "shop.label.glyph"
+                "skinSlot": "pow2.portrait"
               }
             ]
           },
@@ -1015,18 +1024,16 @@
                 "skinSlot": "shop.icon.bg",
                 "children": [
                   {
-                    "type": "label",
-                    "name": "BagConfirmIconGlyph",
-                    "id": "bagConfirmIconGlyph",
+                    "type": "image",
+                    "name": "BagConfirmIconImg",
+                    "id": "bagConfirmIconImg",
                     "widget": {
                       "top": 0,
                       "bottom": 0,
                       "left": 0,
                       "right": 0
                     },
-                    "height": 110,
-                    "text": "",
-                    "styleSlot": "shop.label.glyph"
+                    "skinSlot": "pow2.portrait"
                   }
                 ]
               },
