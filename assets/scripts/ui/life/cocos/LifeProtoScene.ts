@@ -1213,11 +1213,20 @@ export class LifeProtoScene extends Component {
         // 優先用場景內在場的武將；場景無人時退回存檔名冊第一位（PROG-2-10555 驗收補強）；名冊也空就由主角自己練（人人可練，含主角）
         const present = this.actors.find((a) => a.arrived && a.sceneId === spot.sceneId);
         // 練習一律記在正式名冊 id 下（zhang-fei），不用生活層 id（zhang_fei），避免同一人分兩筆經驗與次數
-        const rosterFirst = services().session.roster[0]?.id;
-        const generalId = present ? this.realIdOfActor(present.id) : (rosterFirst ?? PROTAGONIST_PRACTICE_ID);
-        if (!present && !rosterFirst) this.showHintLine(this.t('life.practice.soloHint'));
+        const stand = present ? null : this.pickStandInGeneral();
+        const generalId = present ? this.realIdOfActor(present.id) : (stand?.id ?? PROTAGONIST_PRACTICE_ID);
+        // 沒有武將在場時，提示條說清楚這次是誰在練、經驗記給誰
+        if (!present) this.showHintLine(stand ? this.t('life.practice.standIn', stand.name ?? stand.id) : this.t('life.practice.soloHint'));
         const levelBefore = services().session.lifeSkills.levels(generalId)[spot.skillId] ?? 0;
         LifeSkillPracticePanel.open(this.node, this.t, () => this.onPracticeClosed(generalId, spot.skillId, levelBefore), { generalId, game: spot.game, skillId: spot.skillId });
+    }
+
+    /** 場景無人時代練的武將：名冊中第一位「沒死、沒被出征／傳承／學府等占用」的；都不行回 null（交給主角） */
+    private pickStandInGeneral(): { id: string; name?: string } | null {
+        const session = services().session;
+        const busy = session.occupiedGeneralIds();
+        const g = session.roster.find((x) => x.status !== 'dead' && !busy.has(x.id));
+        return g ? { id: g.id, name: g.name } : null;
     }
 
     /** 練習面板關閉：技能升階時路人可能稱讚一句 */
@@ -1292,7 +1301,7 @@ export class LifeProtoScene extends Component {
         const def = shopGameOf(venueId);
         if (!def) return;
         const present = this.actors.find((a) => a.arrived && a.sceneId === venueId);
-        const generalId = present ? this.realIdOfActor(present.id) : (services().session.roster[0]?.id ?? PROTAGONIST_PRACTICE_ID);
+        const generalId = present ? this.realIdOfActor(present.id) : (this.pickStandInGeneral()?.id ?? PROTAGONIST_PRACTICE_ID);
         LifeShopGamePanel.open(this.node, this.t, venueId, () => undefined, (tier, playId) => this.settleShopGame(venueId, def, tier, generalId, playId));
     }
 
@@ -1369,7 +1378,7 @@ export class LifeProtoScene extends Component {
     /** 生活技能入口（無指定玩法，停在選項頁）：練習人選與熱區相同，名冊第一位；名冊空則給「無人可練」引導 */
     private openSkillPractice(): void {
         if (this.node.getChildByName('LifeSkillPractice')) return;
-        const generalId = services().session.roster[0]?.id ?? PROTAGONIST_PRACTICE_ID;
+        const generalId = this.pickStandInGeneral()?.id ?? PROTAGONIST_PRACTICE_ID;
         LifeSkillPracticePanel.open(this.node, this.t, () => undefined, { generalId });
     }
 
