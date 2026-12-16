@@ -22,8 +22,8 @@ export function lordsBoardScreen(width: number, height: number, view: LordsBoard
     const sayH = p ? 66 : 154;
     const btnY = bottom - (p ? 20 : 24) - btnH;
     const sayY = p ? btnY - 12 - sayH : bottom - 24 - sayH;
-    const gap = p ? 8 : 12;
-    const rowH = p ? 74 : 122;
+    const gap = p ? 8 : 10;
+    const rowH = p ? 74 : Math.min(122, (sayY - 12 - top - gap * (LORDS_PER_PAGE - 1)) / LORDS_PER_PAGE);
     const rowsH = rowH * LORDS_PER_PAGE + gap * (LORDS_PER_PAGE - 1);
     const rowsY = p ? sayY - 12 - rowsH : top + Math.max(0, (sayY - 12 - top - rowsH) / 2);
     const pages = lordsPages(view.rows.length);

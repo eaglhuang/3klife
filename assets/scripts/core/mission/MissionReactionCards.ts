@@ -7,7 +7,7 @@
  *   因為心情推導只認情境鍵）。中台不通、參數推不齊或逾時，一律靜默退回本機預設台詞（i18n），玩家看不出差別。
  * - 文字全部由呼叫端注入的 t（i18n）產生，這裡不寫死字串（測試以替身驗證）。
  */
-import type { MissionTier } from './MissionTypes';
+import type { MissionI18nRef, MissionStatKey, MissionTier } from './MissionTypes';
 
 export interface HallMissionReportCard {
     missionId: string;
@@ -21,6 +21,18 @@ export interface HallMissionReportCard {
     friendship: number;
     /** 連鎖任務：第幾段／最多幾段；completed＝整串完成 */
     chain?: { depth: number; total: number; completed: boolean };
+    /** 這次發生了什麼（中文原文；翻譯鍵＝missionTextKey.story） */
+    story?: string;
+    titleRef?: MissionI18nRef;
+    /** 背景插圖 */
+    scene?: string;
+    /** 任務看重的能力，用來畫武將的圈 */
+    keyStats?: Partial<Record<MissionStatKey, number>>;
+    /** 實際入帳的名聲、官職經驗 */
+    fame?: number;
+    officerExp?: number;
+    /** 受傷要休養幾季；沒受傷不給 */
+    injuredSeasons?: number;
 }
 
 export type MissionLineKind = 'dispatch' | 'return';
