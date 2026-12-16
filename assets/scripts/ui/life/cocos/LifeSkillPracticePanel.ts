@@ -358,7 +358,7 @@ export class LifeSkillPracticePanel extends Component {
         this.resultProductLb = this.text(result, 'ResultProduct', 0.05, 0.395, 0.68, 0.05, 22, C_TEXT);
         this.buildArt(result);
         for (let i = 0; i < PERK_ROWS; i++) {
-            this.perkLbs.push(this.text(result, `Perk${i}`, 0.04, 0.385 - i * 0.065, 0.92, 0.06, 20, C_SUB));
+            this.perkLbs.push(this.text(result, `Perk${i}`, 0.04, 0.335 - i * 0.052, 0.92, 0.05, 20, C_SUB));
         }
         this.againBtn = this.button(result, 'Again', 0.05, 0.02, 0.4, 0.1, C_BTN, () => this.playAgain());
         this.againLb = this.againBtn.getChildByName('Text')!.getComponent(Label)!;

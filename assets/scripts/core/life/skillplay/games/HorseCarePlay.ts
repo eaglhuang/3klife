@@ -89,6 +89,7 @@ class HorseCareInstance implements SkillPlayInstance {
         return {
             parts,
             statusKey: 'life.play.horse_care.status', statusArgs: [String(Math.round(this.progress * 100))],
+            progress: this.progress,
             twistKey: `life.play.horse_care.twist.${this.temper}`, twistArgs: [],
         };
     }
