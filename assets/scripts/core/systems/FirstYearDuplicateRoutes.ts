@@ -71,7 +71,7 @@ export function autoDuplicateNotice(
 ): string {
     const lines = autoDuplicateLines(choices, nameOf, starsBefore, progressAfter, t);
     if (lines.length <= 2) return lines.join('　');
-    const ids = [...new Set(choices.map((choice) => choice.id))];
+    const ids = Array.from(new Set(choices.map((choice) => choice.id)));
     const brief = ids.map((id) => {
         const after = progressAfter(id);
         const raised = !after || after.stars > (starsBefore(id) ?? after.stars);
