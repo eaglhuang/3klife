@@ -1572,6 +1572,7 @@
   "ui.academy.flow.settle.gain": "{0} +{1}",
   "ui.academy.flow.settle.no_gain": "No stat change this turn.",
   "ui.academy.flow.settle.mentor_bonus": "Includes Mentor Resonance bonus {0}%",
+  "ui.academy.flow.enroll.need_token_season": "No enroll token: another one comes next season, or buy in Shop",
   "ui.academy.flow.settle.energy": "Energy {0} → {1}",
   "ui.academy.flow.settle.chronicle": "Chronicle: {0} ({1})",
   "ui.academy.flow.settle.recovered": "The last result was never confirmed; showing it now.",

@@ -1,3 +1,4 @@
 {
-  "ui.academy.flow.settle.mentor_bonus": "Includes Mentor Resonance bonus {0}%"
+  "ui.academy.flow.settle.mentor_bonus": "Includes Mentor Resonance bonus {0}%",
+  "ui.academy.flow.enroll.need_token_season": "No enroll token: another one comes next season, or buy in Shop"
 }

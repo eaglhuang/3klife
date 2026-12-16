@@ -1562,6 +1562,7 @@
   "ui.academy.flow.settle.gain": "{0} +{1}",
   "ui.academy.flow.settle.no_gain": "このターンの能力変化はありません",
   "ui.academy.flow.settle.mentor_bonus": "師弟共鳴ボーナス {0}% 込み",
+  "ui.academy.flow.enroll.need_token_season": "入学令なし：次の季にもう1枚配布、ショップでも購入可",
   "ui.academy.flow.settle.energy": "気力 {0} → {1}",
   "ui.academy.flow.settle.chronicle": "記録：{0}（{1}）",
   "ui.academy.flow.settle.recovered": "前回の結果が未確認のため、そのまま表示します",
