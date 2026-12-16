@@ -36,3 +36,8 @@ doc_id: pending
 - 畫面不再 new PlayerSaveService：新增命令 save.restartInfo／save.restart／save.restore（SaveRestartCommands.ts），宿主由 ServiceLoader 在 bindSaveStorage 綁同一個存檔服務；check-api-bypass save-write 不增加、不加豁免。
 - 新增命令動到共用規則程式，RuleVersionContract 要求：RULE_VER 4→5，已更新 tests/fixtures/rule-ver-lock.json。
 - 測試 SaveRestartBackup 10 項（含命令與自動存檔不被寫回）。
+
+## 12/17 第 8 版實測修正
+- 全新載入的標題畫面服務層未初始化：重新開始回「沒有進度」、還原上一局鈕不出現。改在掛標題前呼叫 `services().initialize()`（不帶節點）。
+- 換檔後 `game.restart` 讓標題立繪變空白：網頁改整頁重新載入。
+- 第 8 版手動初始化後實測：重新開始→還原→對調→進大廳正常。修正本身待下一版建置再驗。

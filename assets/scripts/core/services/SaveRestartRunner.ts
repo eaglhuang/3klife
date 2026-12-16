@@ -15,6 +15,17 @@ export interface RestartCmdPort {
     cmd<T = unknown>(name: 'save.restart' | 'save.restore', args?: unknown): Promise<ApiResult<T>>;
 }
 
+/**
+ * 換存檔後重新載入：網頁整頁重載（game.restart 會讓已快取的圖片失效，標題立繪變空白）；
+ * 沒有 location 的原生平台才用引擎重啟。
+ */
+export function reloadApp(page: { reload?: () => void } | null | undefined, engineRestart: () => void): void {
+    try {
+        if (page?.reload) page.reload();
+        else engineRestart();
+    } catch { /* 預覽環境無法重啟時，玩家手動重新整理即可 */ }
+}
+
 const KNOWN_REASONS: readonly SaveRestartFailure[] = ['NO_SAVE', 'BACKUP_FAILED', 'CLEAR_FAILED', 'NO_BACKUP', 'BACKUP_INVALID', 'RESTORE_FAILED'];
 
 export async function runRestartJob(kind: 'restart' | 'restore', api: RestartCmdPort, session: AutoSaveSwitch): Promise<SaveRestartResult> {

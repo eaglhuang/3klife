@@ -19,7 +19,7 @@ import {
 import { createInitialGameTimeState } from '../assets/scripts/core/systems/GameClock';
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
 import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
-import { runRestartJob } from '../assets/scripts/core/services/SaveRestartRunner';
+import { reloadApp, runRestartJob } from '../assets/scripts/core/services/SaveRestartRunner';
 import { SAVE_RESTART_FALLBACK, composeBriefBody, failureKey, savedAtLabel } from '../assets/scripts/core/services/SaveRestartText';
 
 function snapshotWith(stageId: string, generals: string[] = []) {
@@ -234,6 +234,13 @@ export function createSaveRestartBackupSuite(): TestSuite {
         assert.isTrue(info2.ok && info2.result.current === null && info2.result.backup !== null);
         assert.isTrue((await api.cmd('save.restore', {})).ok);
         assert.isTrue((await service.load()) !== null);
+    });
+
+    suite.test('換存檔後重新載入：網頁整頁重載，沒有 location 才用引擎重啟', () => {
+        const calls: string[] = [];
+        reloadApp({ reload: () => calls.push('page') }, () => calls.push('engine'));
+        reloadApp(undefined, () => calls.push('engine'));
+        assert.equals('page,engine', calls.join(','));
     });
 
     return suite;

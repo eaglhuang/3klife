@@ -12,7 +12,7 @@ import { PlayerRosterService } from '../../core/services/PlayerRosterService';
 import type { SaveRestartResult } from '../../core/services/PlayerSaveService';
 import { isApiFail } from '../../shared/api/ApiProtocol';
 import type { SaveRestartInfoResult } from '../../shared/api/ApiCommands';
-import { runRestartJob } from '../../core/services/SaveRestartRunner';
+import { reloadApp, runRestartJob }from '../../core/services/SaveRestartRunner';
 import { SAVE_RESTART_FALLBACK, composeBriefBody, failureKey } from '../../core/services/SaveRestartText';
 import { SolidBackground } from '../components/SolidBackground';
 
@@ -95,7 +95,7 @@ export async function showRestartConfirm(parent: Node, kind: RestartKind, onDone
             if (kind === 'restart') PlayerRosterService.clear();
             status.string = t(`save.${kind}.done`);
             onDone();
-            setTimeout(() => { try { game.restart(); } catch { /* 預覽環境無法重啟時，玩家手動重新整理即可 */ } }, 600);
+            setTimeout(() => reloadApp((globalThis as { location?: { reload?: () => void } }).location, () => { game.restart(); }), 600);
         }).catch(() => { status.string = t(failureKey(kind, 'RESTORE_FAILED')); busy = false; });
     });
     root.setSiblingIndex(parent.children.length - 1);
