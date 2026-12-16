@@ -5,8 +5,12 @@
 import { SpriteFrame, Texture2D } from 'cc';
 import { assert, TestSuite } from './TestRunner';
 import { WorldMapFaces, LORD_FACE_IDS, surnameFor } from '../assets/scripts/ui/world/anim/WorldMapQFaces';
-import { ArmyPlayback, DuelPlayback, dressHead, retryDress, type AnimCtx, type PendingDress } from '../assets/scripts/ui/world/anim/WorldMapAnimPlayback';
-import { SHOW_FACE_WAIT_MS } from '../assets/scripts/ui/world/SeasonShowLayer';
+// 用 require 載入：這兩個畫面檔不納入測試型別檢查（cc 替身沒有 Graphics／LabelOutline 等）
+const { ArmyPlayback, DuelPlayback, dressHead, retryDress } = require('../assets/scripts/ui/world/anim/WorldMapAnimPlayback');
+/* eslint-disable @typescript-eslint/no-explicit-any */
+type AnimCtx = any;
+type PendingDress = any;
+const { SHOW_FACE_WAIT_MS } = require('../assets/scripts/ui/world/SeasonShowLayer');
 
 /** 可控載入：_loadImage 先排隊，flush() 才回呼（模擬網路慢）；failAll＝全部載失敗。 */
 class SlowFaces extends WorldMapFaces {

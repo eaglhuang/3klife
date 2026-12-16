@@ -94,7 +94,7 @@ export class QHeadView implements IQActor {
         }
         ln.active = text.length > 0;
         const lb = ln.getComponent(Label)!;
-        const fs = Math.max(14, Math.round(headH * 0.5));
+        const fs = Math.max(14, Math.floor(headH * 0.5));
         lb.fontSize = fs;
         lb.lineHeight = fs + 2;
         lb.string = text;
