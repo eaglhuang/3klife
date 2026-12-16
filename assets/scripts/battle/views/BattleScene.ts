@@ -209,7 +209,10 @@ export class BattleScene extends Component {
     this._startupGate?.release();
     const shown = this._startupOpacity;
     if (shown) shown.opacity = 255;
-    await this._rotateGate.waitForLandscape();
+    // 按「先不打」就離場；這裡還沒開打，不算「戰後回大廳」
+    await this._rotateGate.waitForLandscape(() => {
+      services().scene.switchScene(this._resolveBattleParams().entrySource === 'qa' ? SceneName.Login : SceneName.Lobby);
+    });
     const hidden = this._startupOpacity;
     if (hidden) hidden.opacity = 0;
     const canvas = this.getCanvasNode();

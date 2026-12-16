@@ -14,6 +14,8 @@ const HINT_COLOR = new Color(214, 206, 190, 255);
 /** 字級占可視寬度的比例（直屏設計寬會隨解析度策略改變，所以用比例） */
 const TITLE_RATIO = 0.08;
 const HINT_RATIO = 0.042;
+const BACK_W_RATIO = 0.42;
+const BACK_H_RATIO = 0.12;
 
 /** 只有直拿的手機／平板需要轉橫；桌面的窄視窗不擋 */
 export function needsRotate(frameWidth: number, frameHeight: number, isMobile: boolean): boolean {
@@ -41,6 +43,8 @@ export class BattleRotateGate extends Component {
   private _title: Node | null = null;
   private _hint: Node | null = null;
   private _waiters: Array<() => void> = [];
+  private _back: Node | null = null;
+  private _onBack: (() => void) | null = null;
   private _width = 0;
 
   public get blocking(): boolean {
@@ -48,7 +52,8 @@ export class BattleRotateGate extends Component {
   }
 
   /** 已是橫向就立刻完成；直拿時等到轉橫才完成 */
-  public waitForLandscape(): Promise<void> {
+  public waitForLandscape(onBack: () => void): Promise<void> {
+    this._onBack = onBack;
     this._apply();
     if (!this.blocking) return Promise.resolve();
     return new Promise((resolve) => this._waiters.push(resolve));
@@ -65,6 +70,12 @@ export class BattleRotateGate extends Component {
     cover.addComponent(SolidBackground).color = COVER_COLOR;
     this._title = this._label(cover, TITLE_COLOR, '');
     this._hint = this._label(cover, HINT_COLOR, '');
+    // 「先不打」只在開打前的等待出現；戰鬥中轉直不給，避免誤觸丟掉戰局
+    const back = this._child(cover, 'Back');
+    back.addComponent(SolidBackground).color = TITLE_COLOR;
+    this._label(back, COVER_COLOR, '');
+    back.on(Node.EventType.TOUCH_END, () => this._onBack?.());
+    this._back = back;
     cover.active = false;
     this._cover = cover;
   }
@@ -97,7 +108,15 @@ export class BattleRotateGate extends Component {
       this._hint!.getComponent(Label)!.string = battleTr('ui.portrait.rotate.hint', '轉不動？請先關掉手機的直向鎖定');
     }
     cover.active = blocking;
+    const back = this._back!;
+    const waiting = this._onBack !== null;
+    if (blocking && waiting) {
+      const backLabel = back.getChildByName('Label')!.getComponent(Label)!;
+      if (!backLabel.string) backLabel.string = battleTr('battle.rotate.back', '先不打');
+    }
+    back.active = waiting;
     if (!blocking) {
+      this._onBack = null;
       for (const resolve of this._waiters.splice(0)) resolve();
       return;
     }
@@ -110,6 +129,9 @@ export class BattleRotateGate extends Component {
     this._width = width;
     this._place(this._title!, width * TITLE_RATIO, width * TITLE_RATIO);
     this._place(this._hint!, width * HINT_RATIO, -width * HINT_RATIO * 2);
+    back.getComponent(UITransform)!.setContentSize(width * BACK_W_RATIO, width * BACK_H_RATIO);
+    back.setPosition(0, -width * 0.3, 0);
+    this._place(back.getChildByName('Label')!, width * HINT_RATIO * 1.2, 0);
   }
 
   private _place(node: Node, fontSize: number, y: number): void {
