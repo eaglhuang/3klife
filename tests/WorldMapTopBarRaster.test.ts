@@ -3,7 +3,9 @@
  */
 import { assert, TestSuite } from './TestRunner';
 import { layoutTopBar, PointerTracker, MIN_TAP_PT, type BtnRect } from '../assets/scripts/ui/world/WorldMapTopBar';
-import { despeckleLabels, sampleLabelsNearest, growLabels } from '../assets/scripts/ui/world/anim/WorldMapProvinceRaster';
+import * as fs from 'fs';
+import * as path from 'path';
+import { decodeLabelsData, despeckleLabels, sampleLabelsNearest, growLabels } from '../assets/scripts/ui/world/anim/WorldMapProvinceRaster';
 
 const overlap = (a: BtnRect, b: BtnRect): boolean =>
     Math.abs(a.x - b.x) < (a.w + b.w) / 2 && Math.abs(a.y - b.y) < (a.h + b.h) / 2;
@@ -92,6 +94,31 @@ export function createWorldMapTopBarRasterSuite(): TestSuite {
         const seen = new Set<number>();
         for (const v of grown) if (v) seen.add(v);
         assert.equals(1, seen.size, '只剩州 3 一種');
+    });
+
+    suite.test('資料檔 han13-labels.json ＝ 原圖 han13-mask.png（每個像素）', () => {
+        const dir = path.join(__dirname, '..', 'assets', 'resources', 'data', 'hall-map');
+        const data = JSON.parse(fs.readFileSync(path.join(dir, 'han13-labels.json'), 'utf8'));
+        const raw = decodeLabelsData(data);
+        assert.equals(true, raw !== null, '資料檔可解');
+        // eslint-disable-next-line @typescript-eslint/no-var-requires
+        const { PNG } = require('pngjs');
+        const png = PNG.sync.read(fs.readFileSync(path.join(dir, 'han13-mask.png')));
+        const expect = sampleLabelsNearest(png.data, png.width, png.height, data.w, data.h, data.n);
+        let diff = 0;
+        for (let i = 0; i < expect.length; i++) if (expect[i] !== (raw as Uint8Array)[i]) diff++;
+        assert.equals(0, diff, '與原圖取樣不同的像素數（改了原圖請跑 node tools_node/build-han13-labels.js）');
+        const seen = new Set<number>();
+        for (const v of raw as Uint8Array) seen.add(v);
+        for (let k = 1; k <= 13; k++) assert.equals(true, seen.has(k), `州 ${k} 存在`);
+    });
+
+    suite.test('資料檔壞掉（長度不符、值超範圍、空）解不出來，不丟錯', () => {
+        assert.equals(null, decodeLabelsData({ w: 2, h: 2, n: 13, rle: '1:3' }));
+        assert.equals(null, decodeLabelsData({ w: 2, h: 2, n: 13, rle: '99:4' }));
+        assert.equals(null, decodeLabelsData(null));
+        const ok = decodeLabelsData({ w: 2, h: 2, n: 13, rle: '0:1,5:3' }) as Uint8Array;
+        assert.equals('0,5,5,5', Array.from(ok).join(','));
     });
 
     return suite;

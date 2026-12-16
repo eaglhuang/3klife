@@ -17,7 +17,7 @@ import {
     EventMouse,
     EventTouch,
     Graphics,
-    ImageAsset,
+    JsonAsset,
     Label,
     Node,
     Sprite,
@@ -50,7 +50,7 @@ import { cityName } from './anim/WorldMapCityNames';
 import { nationName } from './anim/WorldMapNationNames';
 import { exiledLordAt, type ExiledLord } from '../../core/world/ExiledLords';
 import { exiledMarksOf } from '../../core/world/ExiledMarks';
-import { despeckleLabels, growLabels, paintOverlay, sampleLabelsNearest } from './anim/WorldMapProvinceRaster';
+import { decodeLabelsData, despeckleLabels, growLabels, paintOverlay, type LabelsData } from './anim/WorldMapProvinceRaster';
 import { NEUTRAL_OWNER_HEX } from './WorldMapCityLayer';
 import { SeasonShowLayer, type SeasonShowStartOptions } from './SeasonShowLayer';
 import { installSeasonShowDemoHook, runSeasonShowDemo } from './SeasonShowEntry';
@@ -144,7 +144,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
 
     private _owners = new Map<string, CityOwnerMark>();
     private _provinceColors: (string | null)[] = PROVINCES.map(() => null);
-    private _mask: ImageAsset | null = null;
+    private _rawLabels: Uint8Array | null = null;
     /** 擴張後的每像素州序（遮罩載入後算一次，換州色只重上色） */
     private _labels: Uint8Array | null = null;
     private _assetsRequested = false;
@@ -481,32 +481,22 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._requestTerrain();
         if (this._assetsRequested) return;
         this._assetsRequested = true;
-        resources.load('data/hall-map/han13-mask', ImageAsset, (err, img) => {
-            if (err || !img) return;
-            this._mask = img;
+        // 州序走打包好的資料檔（tools_node/build-han13-labels.js 由 han13-mask.png 產生），不經瀏覽器解圖
+        resources.load('data/hall-map/han13-labels', JsonAsset, (err, asset) => {
+            if (err || !asset) return;
+            const raw = decodeLabelsData(asset.json as LabelsData);
+            if (!raw) return;
+            this._rawLabels = raw;
             this._rebuildOverlay();
         });
     }
 
-    /** 把遮罩縮到 640×480（最近鄰）、各州往外長一圈後，依州色填半透明並描州界線，成一張 RGBA 貼圖。 */
+    /** 州序（資料檔）去雜點、各州往外長一圈後，依州色填半透明並描州界線，成一張 RGBA 貼圖。 */
     private _rebuildOverlay(): void {
-        const img = this._mask;
-        if (!img || !this._overlay || typeof document === 'undefined') return;
+        if (!this._overlay) return;
         if (!this._labels) {
-            // 全尺寸讀遮罩，程式自己最近鄰取樣＋去雜點（不靠瀏覽器縮圖，避免邊界混出假州序）
-            const src = img.data as unknown as CanvasImageSource & { width: number; height: number };
-            const sw = src.width || MAP_W;
-            const sh = src.height || MAP_H;
-            const cv = document.createElement('canvas');
-            cv.width = sw;
-            cv.height = sh;
-            const ctx2d = cv.getContext('2d', { willReadFrequently: true });
-            if (!ctx2d) return;
-            ctx2d.imageSmoothingEnabled = false;
-            ctx2d.drawImage(src, 0, 0);
-            const px = ctx2d.getImageData(0, 0, sw, sh).data;
-            const raw = despeckleLabels(sampleLabelsNearest(px, sw, sh, OVERLAY_W, OVERLAY_H, PROVINCES.length), OVERLAY_W, OVERLAY_H, OVERLAY_MIN_BLOB_PX);
-            this._labels = growLabels(raw, OVERLAY_W, OVERLAY_H, OVERLAY_GROW_PX);
+            if (!this._rawLabels) return;
+            this._labels = growLabels(despeckleLabels(this._rawLabels, OVERLAY_W, OVERLAY_H, OVERLAY_MIN_BLOB_PX), OVERLAY_W, OVERLAY_H, OVERLAY_GROW_PX);
         }
         const neutral = hexRgb(NEUTRAL_OWNER_HEX);
         // 沒有持有者的州用中立色，13 州都有底色

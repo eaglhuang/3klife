@@ -167,3 +167,27 @@ export function despeckleLabels(labels: Uint8Array, w: number, h: number, minAre
     }
     return out;
 }
+
+/** 州序資料檔（han13-labels.json）：w×h 的州序，列優先 RLE，字串 "值:連續數,值:連續數,…"。 */
+export interface LabelsData {
+    w: number;
+    h: number;
+    n: number;
+    rle: string;
+}
+
+/** 解 RLE 成州序陣列；資料壞掉（長度不符、值超範圍）回 null。完全不經過瀏覽器解圖。 */
+export function decodeLabelsData(d: LabelsData | null | undefined): Uint8Array | null {
+    if (!d || !(d.w > 0) || !(d.h > 0) || typeof d.rle !== 'string') return null;
+    const out = new Uint8Array(d.w * d.h);
+    let pos = 0;
+    for (const part of d.rle.split(',')) {
+        const [vs, cs] = part.split(':');
+        const v = Number(vs);
+        const c = Number(cs);
+        if (!Number.isInteger(v) || !Number.isInteger(c) || v < 0 || v > d.n || c < 1 || pos + c > out.length) return null;
+        out.fill(v, pos, pos + c);
+        pos += c;
+    }
+    return pos === out.length ? out : null;
+}
