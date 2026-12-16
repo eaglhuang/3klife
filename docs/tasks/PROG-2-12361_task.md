@@ -1,0 +1,33 @@
+---
+id: PROG-2-12361
+title: 標題設定加「重新開始」「還原上一局」（備份驗過才清、二次確認）
+status: in-review
+owner: ClaudeCode_claude-sonnet-5-5
+created_by_agent: ClaudeCode_claude-sonnet-5-5
+started_by_agent: ClaudeCode_claude-sonnet-5-5
+started_at: 2026-12-16T15:00:00+08:00
+doc_id: pending
+---
+
+# PROG-2-12361 標題設定加「重新開始」「還原上一局」
+
+## 依據
+- 總 PM 12/16 裁決：標題沒有重新開始，玩家想重玩無路可走；方案同意（備份存在瀏覽器、不自動下載、驗過才清、只留最近一份、對調還原、確認視窗寫清楚年季與武將數、預設取消、只清本遊戲存檔鍵）。
+
+## 範圍
+- `assets/scripts/core/services/PlayerSaveService.ts`：`restartWithBackup`／`restoreFromRestartBackup`／`describeCurrent`／`describeRestartBackup`；新鍵 `player.save.restart`、`.swap`；相關資料鍵 `PLAYER_SAVE_COMPANION_KEYS`。
+- `assets/scripts/core/services/SaveRestartText.ts`：文字拼裝與繁中備援（純邏輯）。
+- `assets/scripts/core/managers/ServiceLoader.ts`：`createSaveRestartService()`（同後端同前綴）。
+- `assets/scripts/ui/dev/SaveRestartDialogs.ts`、`SettingsAboutModal.ts`：設定視窗三顆鈕（匯出存檔／還原上一局／重新開始）與確認視窗。
+- `i18n-requests/PROG-2-12361.json`（19 鍵；匯出、取消、關閉重用既有鍵）。
+- `tests/SaveRestartBackup.test.ts`。
+
+## 驗收
+- 單元測試：清、還原對調、備份寫入失敗、讀回對不上、還原中途失敗、舊版存檔還原、文字拼裝（8 項）。
+- 不改既有 `clear()`、`save()` 行為；不碰 LobbyScene 與戰場。
+
+## 待裁定
+- 冷歸檔鍵（`cold_archive_season_*`）後端無法列舉 key，重新開始時不清；新局推進季度會覆寫同名鍵。若需完全乾淨，要為後端加列舉能力（另開卡）。
+
+## notes
+- 2026-12-16 | in-review | SaveRestartBackup 8/8、PlayerSaveExport 8/8；cc-check 對本卡檔案 0 錯 | 實機畫面待下一版建置驗證（標題→設定→三顆鈕、確認視窗預設取消） | 無

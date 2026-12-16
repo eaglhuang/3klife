@@ -418,9 +418,18 @@ export class ServiceLoader {
         this.event.on(EVENT_SAVE_CONFLICT_RESOLVED, (outcome: SaveSyncOutcome) => { void cloud.onConflictResolved(outcome); });
     }
 
+    /** 目前綁定的存檔後端（供「重新開始／還原上一局」建立專用存檔服務；尚未初始化為 null） */
+    private saveStorageAdapter: DataStorageAdapter | null = null;
+
+    /** 「重新開始／還原上一局」用的存檔服務：與遊戲存檔同一個後端與 key（含 QA 隔離槽前綴）；尚未初始化回 null */
+    public createSaveRestartService(): PlayerSaveService | null {
+        return this.saveStorageAdapter ? new PlayerSaveService(this.saveStorageAdapter) : null;
+    }
+
     /** 存檔與退役歸檔共用同一個儲存後端（key 不同，不會互蓋）；初始化與切換暫時狀態時呼叫 */
     private bindSaveStorage(): void {
         const storageAdapter = this.createSaveStorageAdapter();
+        this.saveStorageAdapter = storageAdapter;
         // 共通 API（PROG-2-9201）：存檔寫入與讀取都走本機伺服器 adapter 的 save.* 命令；GameSession 不直接碰存檔後端
         // 命令 outbox（PROG-2-11662）：B 級命令紀錄跟存檔同一次寫入；讀檔還原後紀錄序號接著往下編
         const outbox = new CommandOutbox();
