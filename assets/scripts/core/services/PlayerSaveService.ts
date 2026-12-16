@@ -145,6 +145,7 @@ import { normalizeRelationEventKeys } from '../systems/RelationEvents';
 import { normalizeNpcMemory, normalizeNpcPlayerId, type NpcMemoryRecord } from '../systems/NpcMemoryReadModel';
 import type { EncounterState } from '../../shared/life/LifeEncounterModel';
 import { isEmptyEncounterState, normalizeEncounterState } from '../life/LifeEncounterSettlement';
+import { isEmptyStreetEncounterState, normalizeStreetEncounterState, type StreetEncounterState } from '../life/StreetEncounterRoller';
 import { isEmptyPracticeJoinState, normalizePracticeJoinState, type LifePracticeJoinState } from '../life/LifeStreetPractice';
 import { normalizeUnlockHistory, type SandtableStageId } from '../systems/SandtableProgress';
 import { normalizeStartingTalisman, type StartingSpiritTalisman } from '../systems/TeachingSpiritTalisman';
@@ -234,6 +235,8 @@ export interface PlayerSaveSnapshot {
     lifeEncounter?: EncounterState;
     /** 街上一起練的每日上限與冷卻（PROG-2-12265）；舊檔缺欄位讀回為空，版號不升 */
     lifePractice?: LifePracticeJoinState;
+    /** 街頭奇遇狀態（PROG-2-12369）：本季計數、冷卻、婉拒、保底旗標；選填欄位，舊檔缺值讀回為空狀態，版號不升、不改既有欄位 */
+    streetEncounter?: StreetEncounterState;
     /** 武將心智（PROG-2-9146）：事件流與累計器；選填欄位，舊檔缺值讀回為空心智，版號不升（自帶 v） */
     generalMind?: GeneralMindSave;
     /** Legacy_Count（跨世代成就次數，RET-07）；後加的選填欄位，舊檔讀回為 0 */
@@ -893,6 +896,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...npcSaveFields(snapshot),
         ...(snapshot.lifeEncounter !== undefined && !isEmptyEncounterState(normalizeEncounterState(snapshot.lifeEncounter)) ? { lifeEncounter: normalizeEncounterState(snapshot.lifeEncounter) } : {}),
         ...(snapshot.lifePractice !== undefined && !isEmptyPracticeJoinState(normalizePracticeJoinState(snapshot.lifePractice)) ? { lifePractice: normalizePracticeJoinState(snapshot.lifePractice) } : {}),
+        ...(snapshot.streetEncounter !== undefined && !isEmptyStreetEncounterState(normalizeStreetEncounterState(snapshot.streetEncounter)) ? { streetEncounter: normalizeStreetEncounterState(snapshot.streetEncounter) } : {}),
         ...(snapshot.legacyCount !== undefined ? { legacyCount: normalizeLegacyCount(snapshot.legacyCount) } : {}),
         ...(snapshot.officerState !== undefined ? { officerState: normalizeOfficerState(snapshot.officerState) } : {}),
         ...(snapshot.sandtableMarkersPlaced !== undefined ? { sandtableMarkersPlaced: normalizeSandtableMarkersPlaced(snapshot.sandtableMarkersPlaced) } : {}),

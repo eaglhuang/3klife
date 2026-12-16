@@ -84,6 +84,7 @@ import { InteractionQuota } from '../life/InteractionQuota';
 import { IdleProposalHost, type IdleAnswerResult, type IdleProposalView } from '../life/IdleProposalHost';
 import { LifeEncounterModel, type EncounterOutcome } from '../../shared/life/LifeEncounterModel';
 import { emptyPracticeJoinState, isEmptyPracticeJoinState, normalizePracticeJoinState, type LifePracticeJoinState } from '../life/LifeStreetPractice';
+import { createStreetEncounterState, isEmptyStreetEncounterState, normalizeStreetEncounterState, type StreetEncounterState } from '../life/StreetEncounterRoller';
 import { LIFE_ENCOUNTER_DATA, isEmptyEncounterState, lifeMarketSeedOf, normalizeEncounterState, settleEncounterOutcome, type EncounterSettleResult, type EncounterSilverPort } from '../life/LifeEncounterSettlement';
 import { FriendshipActionEngine, normalizeFriendshipActionTable, type FriendshipActionAppliedPayload, type FriendshipActionTable } from '../systems/FriendshipActionEngine';
 import { normalizeDeck, toggleDeckCard, DeckToggleOutcome } from '../services/PlayerDeckRules';
@@ -1039,6 +1040,8 @@ export class GameSession implements AcademyRecordPort {
     private _lifeEncounter: LifeEncounterModel = new LifeEncounterModel(LIFE_ENCOUNTER_DATA);
     /** 街上一起練的每日上限與冷卻（PROG-2-12271），隨存檔保存 */
     private _lifePractice: LifePracticeJoinState = emptyPracticeJoinState();
+    /** 街頭奇遇狀態（PROG-2-12369）：本季計數／冷卻／婉拒／保底旗標，隨存檔保存（選填欄位） */
+    private _streetEncounter: StreetEncounterState = createStreetEncounterState();
     /** 離線互動的高權重限流（F-1 第 3 點）：同一登入窗內每位武將只排一則高權重互動；本次不寫入存檔 */
     private readonly _npcInteractionLimiter = new NpcInteractionLimiter();
     /** 七天歷程進度（RET-12）：首次登入日與已觸發的觸發點；寫入存檔 */
@@ -4180,6 +4183,7 @@ export class GameSession implements AcademyRecordPort {
         this._syncMarketSellContext();
         this._lifeEncounter = new LifeEncounterModel(LIFE_ENCOUNTER_DATA);
         this._lifePractice = emptyPracticeJoinState();
+        this._streetEncounter = createStreetEncounterState();
         this._tallyLoyalty = {};
         this._lifeSkills = new LifeSkillBook();
         this._practiceQuota = emptyPracticeQuota();
@@ -7917,6 +7921,16 @@ export class GameSession implements AcademyRecordPort {
         this._lifePractice = normalizePracticeJoinState(next);
     }
 
+    /** 街頭奇遇狀態（讀寫由抽選函式負責；存檔由 snapshot 帶出） */
+    public get streetEncounterState(): StreetEncounterState {
+        return this._streetEncounter;
+    }
+
+    /** 街頭奇遇狀態寫入（抽選函式改完後呼叫；存檔隨 snapshot 帶出） */
+    public setStreetEncounterState(state: StreetEncounterState): void {
+        this._streetEncounter = normalizeStreetEncounterState(state);
+    }
+
     public get lifeEncounterModel(): LifeEncounterModel {
         this._lifeEncounter.onSeasonChange(this._clock.state.totalSeasonsElapsed);
         return this._lifeEncounter;
@@ -9782,6 +9796,7 @@ export class GameSession implements AcademyRecordPort {
             ...(this._npcMemory ? { npcMemory: cloneNpcMemory(this._npcMemory) } : {}),
             ...(isEmptyEncounterState(this._lifeEncounter.serialize()) ? {} : { lifeEncounter: this._lifeEncounter.serialize() }),
             ...(isEmptyPracticeJoinState(this._lifePractice) ? {} : { lifePractice: normalizePracticeJoinState(this._lifePractice) }),
+            ...(isEmptyStreetEncounterState(this._streetEncounter) ? {} : { streetEncounter: normalizeStreetEncounterState(this._streetEncounter) }),
             ...(isEmptyGeneralMind(mindSave) ? {} : { generalMind: mindSave }),
             ...(this._countdown ? { countdown: { ...this._countdown } } : {}),
             ...(this._academyRecord ? { academy: JSON.parse(JSON.stringify(this._academyRecord)) as PersistedAcademyRecord } : {}),
@@ -10102,6 +10117,7 @@ export class GameSession implements AcademyRecordPort {
         this._syncMarketSellContext();
         this._lifeEncounter = new LifeEncounterModel(LIFE_ENCOUNTER_DATA, normalizeEncounterState(snapshot.lifeEncounter));
         this._lifePractice = normalizePracticeJoinState(snapshot.lifePractice);
+        this._streetEncounter = normalizeStreetEncounterState(snapshot.streetEncounter);
         this._mindWrite().restore(snapshot.generalMind);
         FriendshipService.getInstance().loadSnapshot(snapshot.friendships);
         FriendshipService.getInstance().loadPairs(snapshot.friendshipPairs);

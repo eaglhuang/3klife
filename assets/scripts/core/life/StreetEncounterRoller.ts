@@ -186,3 +186,33 @@ export function pickVariantLines(def: StreetEncounterDef, personality: string | 
     if (personality === null) return v.protagonist?.ask ?? [];
     return v.withGeneral?.[personality] ?? [];
 }
+
+function numRecord(v: unknown): Record<string, number> {
+    const out: Record<string, number> = {};
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return out;
+    for (const [k, x] of Object.entries(v as Record<string, unknown>)) {
+        if (typeof x === 'number' && Number.isFinite(x)) out[k] = Math.max(0, Math.floor(x));
+    }
+    return out;
+}
+
+/** 讀檔：缺欄位、壞值一律補預設（舊存檔沒有此欄位＝空狀態）；不拋錯 */
+export function normalizeStreetEncounterState(value: unknown): StreetEncounterState {
+    const v = (value && typeof value === 'object' ? value : {}) as Partial<StreetEncounterState>;
+    const n = (x: unknown): number => (typeof x === 'number' && Number.isFinite(x) ? Math.max(0, Math.floor(x)) : 0);
+    return {
+        season: n(v.season),
+        minorUsed: n(v.minorUsed),
+        majorUsed: n(v.majorUsed),
+        minorActive: Array.isArray(v.minorActive) ? v.minorActive.filter((x): x is string => typeof x === 'string') : [],
+        lastSeenSeason: numRecord(v.lastSeenSeason),
+        declinedUntil: numRecord(v.declinedUntil),
+        firstVisitDone: v.firstVisitDone === true,
+    };
+}
+
+/** 全新狀態不寫進存檔（舊版開新檔也不會多出欄位） */
+export function isEmptyStreetEncounterState(s: StreetEncounterState): boolean {
+    return s.minorUsed === 0 && s.majorUsed === 0 && s.minorActive.length === 0 && !s.firstVisitDone
+        && Object.keys(s.lastSeenSeason).length === 0 && Object.keys(s.declinedUntil).length === 0;
+}
