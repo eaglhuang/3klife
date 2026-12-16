@@ -7496,6 +7496,7 @@
   "life.play.dyeing.sample": "染成这个色",
   "life.play.puppetry.cue": "照这个摆",
   "life.play.poetry.hint2": "把字块排成通顺的四字句，句尾字要跟右上韵脚牌同色（同一韵部）。顺序全对才算佳句。",
+  "life.play.poetry.line.draw": "韵脚有押上，句子还不太通顺。",
   "ui.kaimeng.observer_name": "学府暂生",
   "ui.kaimeng.observer_note": "学府暂生代为观礼书没书伙伴加成",
   "ui.kaimeng.fail.observer_side": "学府暂生刀的代为观礼书拿的选为拜师书读方",

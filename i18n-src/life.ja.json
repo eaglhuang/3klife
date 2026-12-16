@@ -496,5 +496,6 @@
   "life.play.decoction.zone": "処方の範囲",
   "life.play.dyeing.sample": "この色に染める",
   "life.play.puppetry.cue": "この形にする",
-  "life.play.poetry.hint2": "字のタイルを滑らかな四字句に並べ、句末の字は右上の韻札と同じ色（同じ韻部）にします。順番がすべて合って初めて佳句です。"
+  "life.play.poetry.hint2": "字のタイルを滑らかな四字句に並べ、句末の字は右上の韻札と同じ色（同じ韻部）にします。順番がすべて合って初めて佳句です。",
+  "life.play.poetry.line.draw": "韻は踏めていますが、句の流れがまだぎこちないですね。"
 }

@@ -7496,6 +7496,7 @@
   "life.play.dyeing.sample": "Dye to this color",
   "life.play.puppetry.cue": "Pose like this",
   "life.play.poetry.hint2": "Arrange the tiles into a smooth four-character line. The last tile must match the rhyme tile at top right in color (same rhyme group). Only the exact order counts as a fine line.",
+  "life.play.poetry.line.draw": "The rhymes land, but the line still reads a little rough.",
   "ui.kaimeng.observer_name": "Academy Master",
   "ui.kaimeng.observer_note": "The Academy Master attends as witness; no partner bonus.",
   "ui.kaimeng.fail.observer_side": "The Academy Master only witnesses; can't be the mentor side.",
