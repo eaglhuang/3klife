@@ -67,6 +67,10 @@ export const MISSION_UX_TEXT: Readonly<Record<string, string>> = Object.freeze({
     'ui.mission.ux.tab_extreme': '極限',
     'ui.mission.ux.board_empty': '這裡的任務都派完了，下一季再來看看。',
     'ui.mission.ux.running_title': '正在進行',
+    'ui.mission.ux.result_next': '收下，看下一件',
+    'ui.mission.ux.result_see_next': '看下一件',
+    'ui.mission.ux.result_all': '全部收下',
+    'ui.mission.ux.result_progress': '第 {0} 件，共 {1} 件',
     'mission.line.military.strong.Loyal.1': '守得住、打得贏、人也帶得回來。主公放心睡覺。',
     'mission.line.military.strong.Brave.1': '打架？我靴子都穿好了！快說在哪！',
     'mission.line.military.strong.Wise.1': '哪裡會有埋伏，我用腳趾想都知道。派我去。',
@@ -184,6 +188,8 @@ export const MISSION_UX_TEXT: Readonly<Record<string, string>> = Object.freeze({
     'ui.hallMission.line.dispatch.1': '收到！我這就出發，主公等我的好消息。',
     'ui.hallMission.line.dispatch.2': '行李我打包好了，連乾糧都帶了。',
     'ui.hallMission.line.dispatch.3': '出門前先拜一下，希望今天別遇到奇怪的人。',
+    'ui.hallMission.chain.tag': '連續任務 {0}/{1}',
+    'ui.hallMission.report.chainDone': '連續任務完結！',
 });
 
 /** 查語系檔；查不到就用上面的中文，再查不到用內政頁共用的字（圈的等級、推薦理由、沒人可推薦的話） */

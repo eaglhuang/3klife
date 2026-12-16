@@ -21,12 +21,12 @@ export function chronicleScreen(width: number, height: number, view: ChronicleVi
     const bottom = y + h;
     const min = p ? UX_MIN.portrait.font : UX_MIN.landscape.font;
     const col = p ? { x: x + 12, w: w - 24 } : { x: x + w * 0.375 + 28, w: w * 0.625 - 84 };
-    const gap = p ? 8 : 8;
-    const headH = p ? 26 : 46;
+    const gap = 8;
+    const headH = p ? 26 : 40;
     const trendH = p ? 92 : 120;
     const btnH = p ? 58 : 106;
     const streetH = view.street ? (p ? 62 : 106) : 0;
-    const btnY = bottom - (p ? 20 : 30) - btnH;
+    const btnY = bottom - (p ? 20 : 24) - btnH;
     const count = Math.max(1, view.news.length);
     const fixed = headH * 2 + trendH + gap * 2 + (view.street ? streetH + gap : 0);
     const start = p ? 0 : top;
@@ -43,7 +43,7 @@ export function chronicleScreen(width: number, height: number, view: ChronicleVi
 
     let cy = colY;
     const heading = (text: string): void => {
-        out.push({ k: 'text', text, size: p ? 17 : 36, bold: true, color: 'hi', x: col.x, y: cy, w: col.w, h: headH });
+        out.push({ k: 'text', text, size: p ? 17 : 34, bold: true, color: 'hi', x: col.x, y: cy, w: col.w, h: headH });
         cy += headH;
     };
     heading(t('ui.chronicle.world'));

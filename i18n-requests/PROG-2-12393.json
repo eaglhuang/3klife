@@ -1386,6 +1386,34 @@
       "screen": "mission",
       "maxWidth": 8,
       "note": "已派人出去的任務頁標題"
+    },
+    {
+      "key": "ui.mission.ux.result_next",
+      "zhTW": "收下，看下一件",
+      "screen": "mission",
+      "maxWidth": 12,
+      "note": "任務回報按鈕：成功的任務，後面還有"
+    },
+    {
+      "key": "ui.mission.ux.result_see_next",
+      "zhTW": "看下一件",
+      "screen": "mission",
+      "maxWidth": 10,
+      "note": "任務回報按鈕：沒辦成的任務，後面還有"
+    },
+    {
+      "key": "ui.mission.ux.result_all",
+      "zhTW": "全部收下",
+      "screen": "mission",
+      "maxWidth": 8,
+      "note": "任務回報按鈕：剩下的不看了，全部收下"
+    },
+    {
+      "key": "ui.mission.ux.result_progress",
+      "zhTW": "第 {0} 件，共 {1} 件",
+      "screen": "mission",
+      "maxWidth": 13,
+      "note": "任務回報：看到第幾件"
     }
   ]
 }

@@ -30,9 +30,7 @@ const SCREEN_ID = 'lobby-mission-detail-dialog-screen';
 const CONTENT_PATH = 'ui-spec/content/lobby-mission-detail-dialog-states-v1';
 import { detailActionBlockedText, missionText, resolveDetailActionStates, type MissionTr } from '../core/HallDetailActionStates';
 import { MISSION_COST_SHORT_MARKER } from '../mission/MissionDetailPresenter';
-import { GUIDE_NAME_KEY, guideText } from '../../core/systems/GuideName';
-import { personalityTypeOf } from '../../core/mind/MindRules';
-import { MISSION_BLOCK_TEXT } from '../../core/mission/MissionTypes';
+import { missionContextOf } from '../mission/MissionContext';
 import type { MissionDetailContext } from '../mission/MissionDetailModel';
 import { MissionDetailScreen } from '../mission/MissionDetailScreen';
 import { applyIntelConfirmChoice, IntelConfirmChoice, resolveExecutePress } from '../core/HallExecuteConfirm';
@@ -247,30 +245,8 @@ export class LobbyMissionDetailDialogComposite extends CompositePanel {
     /** 新版畫面：不載入舊視窗的版面與內容檔。任務資料還沒就緒或任務不存在時回 false */
     private _showScreen(missionId: string, payload: LobbyMissionDetailDialogOpenPayload): boolean {
         const session = services().session;
-        const service = session.missionService;
-        const data = session.missionData;
-        if (!service || !data) return false;
-        const balance = data.balance;
-        const context = (): MissionDetailContext => {
-            const facts = new Map(session.missionGeneralFacts().map((g) => [g.id, g.stats]));
-            const roster = new Map(session.roster.map((g) => [g.id, g]));
-            return {
-                service,
-                season: session.gameTime.totalSeasonsElapsed,
-                stock: session.hallMissionStock(),
-                reconGrainCost: balance.recon.grainCost,
-                hiddenRevealIntel: balance.hiddenRevealIntel,
-                intelMarks: [balance.intelBands.vague, balance.intelBands.clear],
-                statsOf: (id) => facts.get(id),
-                personalityOf: (id) => {
-                    const general = roster.get(id);
-                    return general && personalityTypeOf(general as unknown as Parameters<typeof personalityTypeOf>[0]);
-                },
-                blockLabel: (block) => missionText(this._tr, `ui.mission.block.${block}`, MISSION_BLOCK_TEXT[block]),
-                guideName: guideText(`{@${GUIDE_NAME_KEY}}`),
-                tr: this._tr,
-            };
-        };
+        if (!missionContextOf(session, this._tr)) return false;
+        const context = (): MissionDetailContext => missionContextOf(session, this._tr)!;
         this.node.active = true;
         if (this.node.parent) this.node.setSiblingIndex(this.node.parent.children.length - 1);
         this._screen ??= new MissionDetailScreen(this.node);

@@ -29,7 +29,7 @@ export interface ShopMainDeps {
 }
 
 /** 經濟系統 §道具定價的「功能」欄 */
-const OFFER_EFFECT_TEXT: Readonly<Record<string, string>> = Object.freeze({
+export const OFFER_EFFECT_TEXT: Readonly<Record<string, string>> = Object.freeze({
     [ITEM_VITALITY_PILL]: '精力 +50',
     [ITEM_PREMIUM_VITALITY_PILL]: '精力 +100',
     [ITEM_ORACLE_TOKEN]: '名士占卜 ×1',
