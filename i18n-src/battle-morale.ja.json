@@ -1,0 +1,6 @@
+{
+  "battle.hud.morale_meter": "鼓舞",
+  "battle.log.morale_gauge": "、鼓舞 {0}",
+  "battle.log.morale_surge": "鼓舞ゲージ満タン：全軍の士気 +{0}",
+  "battle.tactics.points_title": "計略pt"
+}
