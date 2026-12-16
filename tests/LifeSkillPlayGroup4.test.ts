@@ -30,7 +30,7 @@ function poetryBot(i: SkillPlayInstance): void {
     const tiles = parts.filter((p) => /^t\d+$/.test(p.id) && p.visible);
     const picks = 6 - tiles.length;
     const texts = tiles.map((t) => t.text ?? '');
-    const slotText = parts.filter((p) => /^s\d$/.test(p.id) && p.visible).map((p) => p.text ?? '').join('');
+    const slotText = parts.filter((p) => /^s\d$/.test(p.id) && p.text).map((p) => p.text ?? '').join('');
     const all = POEM_LINES_BY_CLASS.flat();
     const line = all.find((l) => (picks === 0 ? l.split('').every((c) => texts.includes(c)) : l.startsWith(slotText) && l.slice(picks).split('').every((c) => texts.includes(c))));
     const want = line ? line[picks] : undefined;

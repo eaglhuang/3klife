@@ -134,7 +134,7 @@ class PoetryInstance implements SkillPlayInstance {
         for (let k = 0; k < POEM_LINE; k++) {
             const txt = showPrev ? this.shown[k] : this.picked[k];
             const has = txt !== undefined;
-            parts.push({ id: `s${k}`, visible: has, tint: has && k === POEM_LINE - 1 && rhymes(txt) ? CLASS_TINT[this.rhyme] : 'none', text: txt ?? '' });
+            parts.push({ id: `s${k}`, visible: true, tint: !has ? 'gray' : k === POEM_LINE - 1 && rhymes(txt) ? CLASS_TINT[this.rhyme] : 'none', text: txt ?? '' });
         }
         parts.push({ id: 'rhyme', tint: CLASS_TINT[this.rhyme], text: RHYME_CHARS[this.rhyme][0] });
         const ix = this.lastSlot >= 0 ? SLOT_X0 + this.lastSlot * SLOT_W : 0;
