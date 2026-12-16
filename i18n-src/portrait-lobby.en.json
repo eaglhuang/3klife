@@ -25,5 +25,8 @@
   "ui.portrait.missions.empty": "No missions available right now",
   "ui.portrait.hud.wish": "Wish",
   "ui.portrait.hud.map": "Realm Map",
-  "ui.portrait.hud.next_step": "Next: {0}"
+  "ui.portrait.hud.next_step": "Next: {0}",
+  "ui.portrait.rotate.title": "Please rotate your phone",
+  "ui.portrait.rotate.hint": "Can't rotate? Turn off portrait lock first",
+  "ui.portrait.rotate.back": "Back to Hall"
 }
