@@ -69,3 +69,32 @@ export function createIntervalGate(minIntervalMs: number): (nowMs: number) => bo
 
 /** 全域點擊音的最短間隔（ms）。 */
 export const UI_CLICK_MIN_INTERVAL_MS = 80;
+
+const WRAPPED_FLAG = '__uiClickSfxWrapped';
+
+/**
+ * 包住物件上的方法（只包一次）：先照呼叫原本的方法，原方法回傳值照回；
+ * 之後才依 shouldPlay（呼叫前判斷）決定要不要播音效。音效丟例外只吞掉，不影響原方法。
+ * 回傳 true 表示這次真的完成包裝；重複呼叫回傳 false。
+ */
+export function wrapMethodOnce(
+    target: Record<string, unknown>,
+    methodName: string,
+    shouldPlay: (self: unknown) => boolean,
+    onPlayed: () => void,
+): boolean {
+    if (target[WRAPPED_FLAG] === true) return false;
+    const original = target[methodName];
+    if (typeof original !== 'function') return false;
+    target[methodName] = function (this: unknown, ...args: unknown[]): unknown {
+        let play = false;
+        try { play = shouldPlay(this); } catch { play = false; }
+        const result = (original as (...a: unknown[]) => unknown).apply(this, args);
+        if (play) {
+            try { onPlayed(); } catch { /* 音效失敗不影響按鈕 */ }
+        }
+        return result;
+    };
+    target[WRAPPED_FLAG] = true;
+    return true;
+}

@@ -2,7 +2,8 @@
  * UiSfxTable.test.ts — 非戰場音效表：key 留空靜默、未知 key 不丟例外、稀有度對應（非戰場音效掛點）
  */
 import { assert, TestSuite } from './TestRunner';
-import { createIntervalGate, UI_CLICK_MIN_INTERVAL_MS, bestGachaRevealSfxKey, gachaRevealSfxKey, parseUiSfxTable, resolveUiSfx, UI_SFX_TABLE } from '../assets/scripts/core/systems/UiSfxTable';
+import { installUiClickSfx } from '../assets/scripts/core/systems/UiClickSfx';
+import { wrapMethodOnce, createIntervalGate, UI_CLICK_MIN_INTERVAL_MS, bestGachaRevealSfxKey, gachaRevealSfxKey, parseUiSfxTable, resolveUiSfx, UI_SFX_TABLE } from '../assets/scripts/core/systems/UiSfxTable';
 
 export function createUiSfxTableSuite(): TestSuite {
     const suite = new TestSuite('UiSfxTable (非戰場音效表 key 留空靜默)');
@@ -60,6 +61,77 @@ export function createUiSfxTableSuite(): TestSuite {
         assert.equals(false, gate(1079));
         assert.equals(true, gate(1080));
         assert.equals(false, gate(1100));
+    });
+
+    function makeFakeButtonProto() {
+        const calls = { original: 0, sfx: 0, onCalls: 0 };
+        const proto: Record<string, unknown> = {
+            _onTouchEnded(this: unknown) { calls.original++; return 'orig'; },
+            on() { calls.onCalls++; },
+        };
+        return { proto, calls };
+    }
+    function makeFakeAudio(throwOnPlay = false) {
+        const played: string[] = [];
+        return {
+            played,
+            audio: { playUiSfx(key: string) { if (throwOnPlay) throw new Error('boom'); played.push(key); } } as unknown as Parameters<typeof installUiClickSfx>[0],
+        };
+    }
+    const pressed = { _pressed: true, interactable: true, enabledInHierarchy: true };
+
+    suite.test('UI 點擊：只包 Button 原型方法，不在任何節點上呼叫 on', () => {
+        const { proto, calls } = makeFakeButtonProto();
+        const { audio } = makeFakeAudio();
+        installUiClickSfx(audio, proto, () => 0);
+        assert.equals(0, calls.onCalls);
+    });
+
+    suite.test('UI 點擊：重複安裝只包一次', () => {
+        const { proto, calls } = makeFakeButtonProto();
+        const { audio, played } = makeFakeAudio();
+        installUiClickSfx(audio, proto, () => 0);
+        installUiClickSfx(audio, proto, () => 0);
+        (proto._onTouchEnded as (this: unknown) => unknown).call(pressed);
+        assert.equals(1, calls.original);
+        assert.equals(1, played.length);
+    });
+
+    suite.test('UI 點擊：停用或未按下的按鈕不播音效，但原回呼照跑', () => {
+        const { proto, calls } = makeFakeButtonProto();
+        const { audio, played } = makeFakeAudio();
+        installUiClickSfx(audio, proto, () => 0);
+        const fn = proto._onTouchEnded as (this: unknown) => unknown;
+        fn.call({ ...pressed, enabledInHierarchy: false });
+        fn.call({ ...pressed, interactable: false });
+        fn.call({ ...pressed, _pressed: false });
+        assert.equals(3, calls.original);
+        assert.equals(0, played.length);
+    });
+
+    suite.test('UI 點擊：音效丟例外時按鈕回呼仍執行且回傳值不變', () => {
+        const { proto, calls } = makeFakeButtonProto();
+        const { audio } = makeFakeAudio(true);
+        installUiClickSfx(audio, proto, () => 0);
+        const result = (proto._onTouchEnded as (this: unknown) => unknown).call(pressed);
+        assert.equals(1, calls.original);
+        assert.equals('orig', result);
+    });
+
+    suite.test('UI 點擊：80ms 內連點只響一次', () => {
+        const { proto } = makeFakeButtonProto();
+        const { audio, played } = makeFakeAudio();
+        let t = 1000;
+        installUiClickSfx(audio, proto, () => t);
+        const fn = proto._onTouchEnded as (this: unknown) => unknown;
+        fn.call(pressed);
+        t = 1050; fn.call(pressed);
+        t = 1100; fn.call(pressed);
+        assert.equals(2, played.length);
+    });
+
+    suite.test('wrapMethodOnce：目標沒有該方法時不包', () => {
+        assert.equals(false, wrapMethodOnce({}, '_onTouchEnded', () => true, () => undefined));
     });
 
     return suite;
