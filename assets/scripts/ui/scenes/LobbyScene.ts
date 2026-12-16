@@ -1,6 +1,6 @@
 import { resolveHeirOrigin } from '../../core/systems/nurture/AcademyHeirOrigin';
 import { installOrientationAuto, installOrientationDebugHook, peekOrientation, peekOrientationManager, setOrientationReloadGate } from '../core/OrientationManager';
-import { flushPendingOrientationReload } from '../core/OrientationSceneReload';
+import { consumeOrientationReload, flushPendingOrientationReload } from '../core/OrientationSceneReload';
 import { LobbyPortraitMenu, type LobbyPortraitMenuItemId } from '../core/LobbyPortraitMenu';
 import { RotateToLandscapeOverlay } from '../core/RotateToLandscapeOverlay';
 import { findLandscapeOnlyHost, isHallIdle, tierOf } from '../core/ScreenOrientationTier';
@@ -1152,10 +1152,12 @@ export class LobbyScene extends Component {
         // 載入進度完全收起後再刷新開場信件，避免舊玩家在 loading 期間看到信件疊在進度條上
         this._openingPanels?.refreshOpeningLetter();
         // 載入遮罩完整關閉後再視條件開啟日報，避免日報浮在 loading progress 畫面上（Issue #2159）
-        this._openDailyReportIfPending();
+        // 轉向重載不重播進場彈窗（日報、開場商品）；日報仍可從 ☰ 開
+        const fromRotate = consumeOrientationReload();
+        if (!fromRotate) this._openDailyReportIfPending();
         // 載入遮罩收起後補檢查開場商品：載入中收到的 BattleSettled／Loaded 事件已被略過（PROG-2-9119）
         const offerPopup = this._wishOffer.openingOfferPopup;
-        if (offerPopup?.host && offerPopup.tryOpen()) this._bringNodeToFront(offerPopup.host.node);
+        if (!fromRotate && offerPopup?.host && offerPopup.tryOpen()) this._bringNodeToFront(offerPopup.host.node);
         ensureGlobalDevOverlay(this._localGachaService, undefined, () => { PlayerRosterService.clear(); }, () => {
             this._refreshWalletPreviewState();
         });

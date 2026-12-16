@@ -2,7 +2,7 @@
  * OrientationSceneReload.test.ts — 做法 C：方向改變時重載大廳場景（純邏輯，不依賴 cc）
  */
 import { assert, TestSuite } from './TestRunner';
-import { OrientationSceneReloader, SCENE_RELOAD_DEBOUNCE_MS, sceneReloadsOnOrientation, type SceneReloadEnv } from '../assets/scripts/ui/core/OrientationSceneReload';
+import { OrientationSceneReloader, consumeOrientationReload, SCENE_RELOAD_DEBOUNCE_MS, sceneReloadsOnOrientation, type SceneReloadEnv } from '../assets/scripts/ui/core/OrientationSceneReload';
 import type { Orientation } from '../assets/scripts/ui/core/OrientationRegions';
 
 function makeEnv(scene: string) {
@@ -183,6 +183,18 @@ export function createOrientationSceneReloadSuite(): TestSuite {
         release(true);
         await Promise.resolve(); await Promise.resolve();
         assert.equals(0, env.reloads.length);
+    });
+
+    suite.test('轉向重載留下一次性記號，供大廳略過進場彈窗', () => {
+        consumeOrientationReload();
+        const env = makeEnv('LobbyScene');
+        const mgr = makeMgr();
+        const r = new OrientationSceneReloader(env);
+        r.attach(Object.assign(mgr, { orientation: 'landscape' as Orientation }));
+        mgr.emit('portrait');
+        env.fire();
+        assert.isTrue(consumeOrientationReload());
+        assert.isTrue(!consumeOrientationReload());
     });
 
     suite.test('去抖時間約 300 毫秒', () => {

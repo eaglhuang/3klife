@@ -35,6 +35,14 @@ export function sceneReloadsOnOrientation(sceneName: string): boolean {
     return RELOAD_SCENES.includes(sceneName);
 }
 
+/** 這次進大廳是不是轉向重載造成的（跨場景保留一次）：轉向重載不得重播日報、開場商品等進場彈窗 */
+let reloadedByOrientation = false;
+export function consumeOrientationReload(): boolean {
+    const v = reloadedByOrientation;
+    reloadedByOrientation = false;
+    return v;
+}
+
 export class OrientationSceneReloader {
     private readonly _guards = new Set<SwitchGuard>();
     private _timer: unknown = null;
@@ -103,10 +111,15 @@ export class OrientationSceneReloader {
     get hasPending(): boolean { return this._pendingOrientation !== null && this._pendingOrientation !== this._built; }
 
     /** 先寫存檔再重載；存檔失敗或期間方向又變了就改記待重載，不丟玩家進度 */
+    private _reload(scene: string): void {
+        reloadedByOrientation = true;
+        this._env.reload(scene);
+    }
+
     private _startReload(scene: string, target: Orientation): void {
         if (this._reloading) { this._pendingOrientation = target; return; }
         const prep = this._env.beforeReload;
-        if (!prep) { this._built = target; this._env.reload(scene); return; }
+        if (!prep) { this._built = target; this._reload(scene); return; }
         this._reloading = true;
         void prep.call(this._env).catch(() => false).then((ok) => {
             this._reloading = false;
@@ -115,7 +128,7 @@ export class OrientationSceneReloader {
                 return;
             }
             this._built = target;
-            this._env.reload(scene);
+            this._reload(scene);
         });
     }
 
