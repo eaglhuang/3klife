@@ -602,7 +602,7 @@ export class LifeProtoScene extends Component {
             label.string = this.t(spot.labelKey);
             node.active = false;
             // 雜貨鋪熱區先開三分頁面板；做豆腐改在面板的「練手藝」分頁（PROG-2-11275）
-            node.on(Node.EventType.TOUCH_END, () => (spot.sceneId === GROCERY_SCENE_ID ? this.openGroceryShop(spot) : this.onPracticeSpot(spot)));
+            node.on(Node.EventType.TOUCH_END, () => (spot.skillId === 'tofu' ? this.openGroceryShop(spot) : this.onPracticeSpot(spot)));
             return { node, label, spot };
         });
         this.refreshWalletHud();
