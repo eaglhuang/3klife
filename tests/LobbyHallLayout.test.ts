@@ -77,7 +77,7 @@ export function createLobbyHallLayoutSuite(): TestSuite {
         assert.equals('sprites/ui_bg/lobby_hall_spring_bg', resolveHallTheme({ ...input, portrait: false }, config).backgroundPath);
         assert.equals('sprites/ui_bg/lobby_hall_spring_bg_portrait', resolveHallTheme(input, config).backgroundPath);
         assert.equals(1, resolveHallTheme(input, config).portraitFit!.zoom);
-        assert.equals('sprites/ui_bg/lobby_hall_spring_bg_portrait', resolveHallTheme({ ...input, seasonIndex: 2 }, config).backgroundPath);
+        assert.equals('sprites/ui_bg/lobby_hall_summer_bg_portrait', resolveHallTheme({ ...input, seasonIndex: 2 }, config).backgroundPath);
         delete config.portrait.art.summer;
         assert.equals(1.15, resolveHallTheme({ ...input, seasonIndex: 2 }, config).portraitFit!.zoom);
         config.portrait.art.spring = 'p_{season}';
