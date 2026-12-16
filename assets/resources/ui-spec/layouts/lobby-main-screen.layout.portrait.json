@@ -1181,34 +1181,6 @@
             ]
           }
         ]
-      },
-      {
-        "type": "button",
-        "name": "PrisonCellEntry",
-        "id": "btnPrisonCell",
-        "widget": {
-          "top": 620,
-          "right": 32
-        },
-        "width": 240,
-        "height": 88,
-        "skinSlot": "prison.entry.bg",
-        "children": [
-          {
-            "type": "label",
-            "name": "PrisonCellEntryLabel",
-            "id": "prisonCellEntryLabel",
-            "widget": {
-              "vCenter": true,
-              "left": 0,
-              "right": 0
-            },
-            "height": 40,
-            "text": "監獄",
-            "styleSlot": "prison.entry.label",
-            "fontSize": 32
-          }
-        ]
       }
     ]
   }

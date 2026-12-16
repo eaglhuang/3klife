@@ -4427,7 +4427,7 @@ export class GameSession implements AcademyRecordPort {
             capturedSeason: this._clock.state.totalSeasonsElapsed,
             factionId: typeof target.faction === 'string' ? target.faction : undefined,
         });
-        this._prison = { ...this._prison, pending: [...this._prison.pending, { record, target: { ...target }, ...(tallyId ? { tallyId } : {}), ...(nativeTacticId ? { nativeTacticId } : {}), ...captureMeta }] };
+        this._prison = { ...this._prison, everCaptured: true, pending: [...this._prison.pending, { record, target: { ...target }, ...(tallyId ? { tallyId } : {}), ...(nativeTacticId ? { nativeTacticId } : {}), ...captureMeta }] };
         this._applyCaptureFriendship(target);
         if (this._autoSave && this._save) {
             await this.save();

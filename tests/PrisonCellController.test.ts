@@ -135,7 +135,7 @@ export function createPrisonCellControllerSuite(): TestSuite {
         const { controller } = makeController([]);
         const view = controller.getView();
         assert.isTrue(view.actives['prisonEmptyHint'] === true);
-        assert.equals(PRISON_TEXT.empty, view.texts['prisonEmptyHint']);
+        assert.equals(PRISON_TEXT.emptyHow, view.texts['prisonEmptyHint']);
         assert.isFalse(controller.entryView().visible);
     });
 
