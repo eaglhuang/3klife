@@ -206,7 +206,7 @@ export class LifeSkillPlayView {
                 const og = on.addComponent(Graphics);
                 a.g.enabled = false;
                 a.g = og;
-                const pn = [...this.parts.values()].find((q) => q.art === a);
+                const pn = Array.from(this.parts.values()).find((q) => q.art === a);
                 if (pn) { pn.g = og; pn.key = ''; }
                 drawShape(og, spec.overlay, a.w, a.h, { value: 0, value2: 0, tint: 'none' });
             } else if (spec.mode === 'replace') {
