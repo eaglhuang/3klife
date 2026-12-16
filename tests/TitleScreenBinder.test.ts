@@ -50,6 +50,21 @@ export function createTitleScreenBinderSuite(): TestSuite {
         assert.equals(binder.started, true, 'started');
     });
 
+    suite.test('點擊開始時先播點擊音效；音效丟例外仍進入一次', () => {
+        const s = screen();
+        let sfx = 0;
+        let count = 0;
+        new TitleScreenBinder(s.root, TAP, { onStart: () => { count++; }, onTapSfx: () => { sfx++; } });
+        s.start.tap([s.root]);
+        assert.equals(sfx, 1, '第一下點擊要響');
+        assert.equals(count, 1, '進入一次');
+        const s2 = screen();
+        let count2 = 0;
+        new TitleScreenBinder(s2.root, TAP, { onStart: () => { count2++; }, onTapSfx: () => { throw new Error('sfx down'); } });
+        s2.root.tap([]);
+        assert.equals(count2, 1, '音效丟例外不擋進入');
+    });
+
     suite.test('沒給動作的左下按鈕隱藏，不綁點擊', () => {
         const s = screen();
         new TitleScreenBinder(s.root, TAP, { onStart: () => undefined, onSide: { settings: () => undefined } });

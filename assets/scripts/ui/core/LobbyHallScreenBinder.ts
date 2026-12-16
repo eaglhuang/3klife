@@ -14,6 +14,7 @@
  */
 import { Label, Layout, Node, Sprite, UITransform, Widget, view } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
+import { withTapSfx } from './UiTapSfx';
 import { loadGeneralAvatar } from './GeneralAvatarLoader';
 import type { HallMapLayout, HallMapTurnStep } from '../../core/systems/HallMapFocusPlanner';
 import { hallBgCoverScale } from '../../core/systems/HallBackgroundFit';
@@ -662,9 +663,10 @@ export class LobbyHallScreenBinder {
             const { rows, footer } = splitWallNodes(wall);
             const bindChild = (node: Node, handler: () => void): void => {
                 node.off(Node.EventType.TOUCH_END);
+                const sfxHandler = withTapSfx(handler);
                 node.on(Node.EventType.TOUCH_END, (event?: { propagationStopped?: boolean }) => {
                     if (event) event.propagationStopped = true;
-                    handler();
+                    sfxHandler(event);
                 });
             };
             if (onWallRow) rows.forEach((rowNode, index) => bindChild(rowNode, () => onWallRow(id, index)));
@@ -676,7 +678,7 @@ export class LobbyHallScreenBinder {
         const node = findUcufNode(this._screenRoot, ucufId);
         if (!node) return;
         node.off(Node.EventType.TOUCH_END);
-        node.on(Node.EventType.TOUCH_END, handler);
+        node.on(Node.EventType.TOUCH_END, withTapSfx(handler));
     }
 
     private _createMapPlayer(layout: HallMapLayout): HallMapTurnPlayer | null {

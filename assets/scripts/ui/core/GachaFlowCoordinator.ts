@@ -14,6 +14,8 @@ import type { GachaConfig } from '../../core/models/GachaConfig';
 import { GachaSystem, type GachaPullOutcome } from '../../core/systems/GachaSystem';
 import { GOLD_SUMMON_POOL_ID, TICKET_SUMMON_POOL_ID, registerLocalGachaRules } from '../../core/systems/GachaLocalRules';
 import { gachaPoolHeader, gachaPoolTitle } from '../../core/systems/GachaPoolPresentation';
+import { bestGachaRevealSfxKey } from '../../core/systems/UiSfxTable';
+import { services } from '../../core/managers/ServiceLoader';
 import { DESTINY_POOL_ID } from '../../core/systems/DestinyPool';
 import type { GachaCurrencyId } from '../../core/gacha/GachaApi';
 import type { RewardGachaPort, RewardGachaPullOutcome } from '../../core/gacha/RewardGachaPull';
@@ -423,6 +425,13 @@ export class GachaFlowCoordinator {
     }
 
     private _notifyPullSuccess(results: LocalGachaResultEntry[]): void {
+        // 出貨音效依本輪最高稀有度播一次（一次十連不逐張播）；音效表留空時靜默
+        try {
+            services().audio.playUiSfx(bestGachaRevealSfxKey(results.map((entry) => entry.rarityTier)));
+        } catch (error) {
+            UCUFLogger.warn(LogCategory.DATA, '[GachaFlowCoordinator] reveal sfx failed', error);
+        }
+
         if (this._options.onAfterPullSuccess) {
             try {
                 this._options.onAfterPullSuccess(results);

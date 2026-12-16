@@ -1,7 +1,12 @@
 import { UCUFLogger, LogCategory } from '../utils/UCUFLogger';
 // @spec-source → 見 docs/cross-reference-index.md
-import { AudioClip, AudioSource, Node, Tween, director, tween } from "cc";
+import { AudioClip, AudioSource, Node, Tween, assetManager, director, tween } from "cc";
 import { AUDIO_PREFS_KEY, parseAudioPrefs, type AudioPrefs } from "./BattleSettingsView";
+import { installUiClickSfx } from "./UiClickSfx";
+import { createClipLoadTracker, createUiSfxPlayer, uiSfxClipNames } from "./UiSfxTable";
+
+/** 介面音效所在的 audio bundle（與戰場相同），只按需載入用到的單一 clip。 */
+const UI_SFX_BUNDLE = 'audio';
 
 /**
  * 音效系統
@@ -42,6 +47,17 @@ export class AudioSystem {
 
     /** AudioClip 快取（name → clip），由外部 registerClip 或 loadClips 填入 */
     private clipCache = new Map<string, AudioClip>();
+    /** 介面音效按需載入：未登記才載，同名只載一次，載好後走 registerClip（與戰場同一份快取）。 */
+    private clipTracker = createClipLoadTracker(
+        (name) => this.clipCache.has(name),
+        (name, done) => this._loadUiClip(name, done),
+        (name, clip) => this.registerClip(name, clip as AudioClip),
+    );
+    private uiSfxPlayer = createUiSfxPlayer({
+        hasClip: (name) => this.clipCache.has(name),
+        ensure: (names) => this.clipTracker.ensure(names),
+        play: (clip, volume) => this.playSfx(clip, volume),
+    });
 
     /** 防重複播放的最小間隔（ms） */
     private static readonly DEBOUNCE_MS = 60; // 規格同名音效 60ms 防重複（PROG-2-9719）
@@ -84,6 +100,8 @@ export class AudioSystem {
         this.loopSource.volume = 0.8;
 
         this.prefs = parseAudioPrefs(this._readPrefs());
+        installUiClickSfx(this);
+        this.preloadUiSfxClips();
     }
 
     /** 音源是否還能用；尚未掛載或宿主已被銷毀時為 false，需要再 setup 一次。 */
@@ -299,6 +317,36 @@ export class AudioSystem {
             return;
         }
         this.sfxSource.playOneShot(clip, volume);
+    }
+
+    /**
+     * 非戰場音效：依 key 查 resources/data/ui-audio.json（clip 留空＝靜默，未知 key 也靜默）。
+     * 仍走 playSfx，所以靜音偏好與節流閘門一律共用。
+     */
+    public playUiSfx(key: string): void {
+        this.uiSfxPlayer(key);
+    }
+
+    /** 預載介面音效用到的 clip（非同步、失敗靜默）；只載表內那幾個檔，不拉整套戰鬥音效。 */
+    public preloadUiSfxClips(): void {
+        this.clipTracker.ensure(uiSfxClipNames());
+    }
+
+    /** 從 audio bundle 載入單一 clip；bundle 尚未載入就先載 bundle。失敗回傳 null，不丟例外。 */
+    private _loadUiClip(name: string, done: (clip: AudioClip | null) => void): void {
+        const fetch = (bundle: { load(path: string, type: typeof AudioClip, cb: (err: unknown, clip: AudioClip) => void): void }) => {
+            bundle.load(`clips/${name}`, AudioClip, (err, clip) => done(err || !clip ? null : clip));
+        };
+        try {
+            const bundle = assetManager.getBundle(UI_SFX_BUNDLE);
+            if (bundle) { fetch(bundle as never); return; }
+            assetManager.loadBundle(UI_SFX_BUNDLE, (err, loaded) => {
+                if (err || !loaded) { done(null); return; }
+                fetch(loaded as never);
+            });
+        } catch {
+            done(null);
+        }
     }
 
     /** 裝上（或傳 null 拆掉）統一節流閘門；同一時間只會有一個閘門。 */
