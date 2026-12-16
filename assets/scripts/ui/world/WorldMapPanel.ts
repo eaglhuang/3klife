@@ -38,6 +38,7 @@ import { FrontierSilhouetteLayer, parseFrontier } from './anim/FrontierSilhouett
 import { normalizeSwayParams, planFrontierSway, type GradedFrontierEvent } from '../../core/world/FrontierSway';
 import { WorldMapCityLayer, type CityOwnerMark } from './WorldMapCityLayer';
 import { getMapTextureProvider } from './MapTextureProvider';
+import { fitSpriteToSize } from './WorldMapSpriteFit';
 import { installWorldMapQaHook, type WorldMapQaTarget } from './anim/WorldMapQaHook';
 import type { AnimJob, MapPt, WorldCity, WorldGeo } from './anim/WorldMapContracts';
 import type { DisasterJob } from './anim/WorldDisasterPlayback';
@@ -195,8 +196,10 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._content = child(root, 'map', MAP_W, MAP_H);
         const terrainNode = child(this._content, 'terrain', MAP_W, MAP_H);
         this._terrain = terrainNode.addComponent(Sprite);
+        fitSpriteToSize(this._terrain, MAP_W, MAP_H);
         const overlayNode = child(this._content, 'province_tint', MAP_W, MAP_H);
         this._overlay = overlayNode.addComponent(Sprite);
+        fitSpriteToSize(this._overlay, MAP_W, MAP_H);
         this._cities = new WorldMapCityLayer(this._content);
         this._cities.setMapSize(MAP_W, MAP_H);
         this._frontier = new FrontierSilhouetteLayer(child(this._content, 'frontier', MAP_W, MAP_H));
@@ -319,11 +322,15 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
 
     /** 關閉面板；動畫整批停止並還回池。 */
     public hide(): void {
-        this._show?.stop();
-        this._releaseTerrain();
-        this._anim?.clear();
-        this._hideCard();
-        this.node.active = false;
+        // 「關閉」任何時候都要能關：前面哪一步出錯，面板都一定會被收起來
+        try {
+            this._show?.stop();
+            this._releaseTerrain();
+            this._anim?.clear();
+            this._hideCard();
+        } finally {
+            this.node.active = false;
+        }
     }
 
     /** 設定邊疆部族邊緣剪影（rawFrontier 為 world-geo.v1.json 的 frontier 段；需先 setGeo 才有投影）。 */
@@ -435,6 +442,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
                     return;
                 }
                 this._terrain.spriteFrame = sf;
+                fitSpriteToSize(this._terrain, MAP_W, MAP_H);
                 this._terrainHeld = true;
             });
     }
@@ -491,6 +499,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         const oldFrame = this._overlay.spriteFrame;
         this._overlayTex = tex;
         this._overlay.spriteFrame = sf;
+        fitSpriteToSize(this._overlay, MAP_W, MAP_H);
         // 舊貼圖與包它的 SpriteFrame 一起釋放，重畫州色不累積
         if (oldFrame && oldFrame.isValid) oldFrame.destroy();
         old?.destroy();
