@@ -12,6 +12,20 @@
     "iconInsetRel": 0.14,
     "pressScale": 0.92
   },
+  "storefronts": {
+    "sceneId": "mkt_street",
+    "widthRel": 0.075,
+    "heightRel": 0.048,
+    "note": "招牌中心點，畫面寬高的 0～1 比例（原點左下），對著大街底圖的店門。其他店走「城市地圖」。",
+    "signs": [
+      { "venueId": "mkt_grocery", "x": 0.24, "y": 0.725 },
+      { "venueId": "mkt_tailor", "x": 0.455, "y": 0.69 },
+      { "venueId": "mkt_inn", "x": 0.5, "y": 0.79 },
+      { "venueId": "mkt_pharmacy", "x": 0.62, "y": 0.63 },
+      { "venueId": "mkt_teahouse", "x": 0.8, "y": 0.62 },
+      { "venueId": "mkt_tavern", "x": 0.905, "y": 0.72 }
+    ]
+  },
   "signs": {
     "mkt_street": { "icon": "dot", "name": "life.sign.mkt_street" },
     "mkt_inn": { "icon": "z_small", "name": "life.sign.mkt_inn" },

@@ -40,6 +40,29 @@ export interface BuildingSignConfig {
     schema: string;
     style: BuildingSignStyle;
     signs: Record<string, BuildingSignEntry>;
+    storefronts: StorefrontLayout;
+}
+
+/** 底圖上的一個店門招牌：中心點為畫面寬高的 0～1 比例（原點左下） */
+export interface Storefront {
+    venueId: string;
+    x: number;
+    y: number;
+}
+
+export interface StorefrontLayout {
+    /** 招牌位置對著哪一張場景底圖 */
+    sceneId: string;
+    widthRel: number;
+    heightRel: number;
+    signs: Storefront[];
+}
+
+/** 店門招牌矩形（原點在畫面中心，和其他版面座標一致） */
+export function storefrontRect(at: Storefront, layout: StorefrontLayout, w: number, h: number): Rect {
+    const rw = w * layout.widthRel;
+    const rh = h * layout.heightRel;
+    return { x: at.x * w - w / 2 - rw / 2, y: at.y * h - h / 2 - rh / 2, w: rw, h: rh };
 }
 
 export interface BuildingSignRects {

@@ -445,7 +445,7 @@ export class LifeProtoScene extends Component {
         });
         this.buildDebugBar();
         if (!this.opts.visit) this.buildLobbyBack();
-        void LifeTreasuryBar.mount(this.node).then((bar) => { this.treasuryBar = bar; this.layoutTreasuryBar(); });
+        void LifeTreasuryBar.mount(this.node).then((bar) => { this.treasuryBar = bar; this.layoutTreasuryBar(); this.showMoneyFor(this.practiceSceneId); });
         this.fadeBox = makeBox(root, 'Fade', new Color(0, 0, 0, 255));
         this.fadeOpacity = this.fadeBox.addComponent(UIOpacity);
         this.fadeOpacity.opacity = 0;
@@ -465,6 +465,7 @@ export class LifeProtoScene extends Component {
         this.meetFirstTimeGeneral();
         this.syncClockUi();
         this.panel.setSize(this.w, this.h);
+        if (this.opts.visit) this.panel.hideFab();
         this.buildStreetExtras();
         this.buildWorksButton();
         this.buildCityMapButton();
@@ -536,7 +537,7 @@ export class LifeProtoScene extends Component {
             this.nameLabels.push(lb);
         }
         // 建築上方招牌（圖示＋兩字名）：點招牌同樣進店
-        this.signs = BuildingSignsPanel.create(this.worldNode, { cfg: buildingSignsJson as unknown as BuildingSignConfig, venues: cfg.venues, frameOf: (p) => this.symbols.frameOf(p), t, onTap: (id) => this.onBuildingTap(id) });
+        this.signs = BuildingSignsPanel.create(this.worldNode, { cfg: buildingSignsJson as unknown as BuildingSignConfig, t, onTap: (id) => this.onBuildingTap(id) });
     }
 
     /** 點店面：切到該場景（有底圖就顯示底圖、有練習熱區就出現）；沒有內容給一句提示 */
@@ -586,7 +587,8 @@ export class LifeProtoScene extends Component {
         b.box.active = devOn;
         // 生活技能練習熱區（PROG-2-10555）：人物所在的設施上可點，依資料檔配置
         this.practiceSpots = (practiceSpotsJson as unknown as { hotspots: PracticeSpot[] }).hotspots.map((spot) => {
-            const node = makeBox(this.node, 'LifePractice_' + spot.id, new Color(230, 170, 70, 70));
+            // 實心木牌：半透明色塊在淺色底圖上看不清字
+            const node = makeBox(this.node, 'LifePractice_' + spot.id, new Color(120, 82, 46, 240));
             const label = makeLabel(node, 'Text', 22, new Color(255, 240, 190, 255));
             label.string = this.t(spot.labelKey);
             node.active = false;
@@ -1082,7 +1084,7 @@ export class LifeProtoScene extends Component {
             const g = Math.min(b.w, b.h) * 0.28;
             if (this.glowBoxes[i]) placeBox(this.glowBoxes[i], b.x + b.w / 2 - g / 2, b.y + b.h * 0.1, g, g);
         });
-        this.signs?.relayout(L);
+        this.signs?.relayout(w, h);
         this.starBoxes.forEach((s, i) => {
             const u = ((i * 0.6180339) % 1);
             const v = ((i * 0.3819660 + 0.11) % 1);
@@ -1212,6 +1214,14 @@ export class LifeProtoScene extends Component {
         const lines = walletLines(this.groceryWalletPort());
         if (this.walletHud) this.walletHud.setLines(lines);
         else this.walletHud = WalletHud.attach(this.node, this.t, lines);
+        this.showMoneyFor(this.practiceSceneId);
+    }
+
+    /** 右上角錢數只留一份：雜貨鋪看錢包，其他地方看府庫條 */
+    private showMoneyFor(sceneId: string): void {
+        const shop = sceneId === GROCERY_SCENE_ID;
+        if (this.walletHud) this.walletHud.node.active = shop;
+        if (this.treasuryBar) this.treasuryBar.node.active = !shop;
     }
 
     /** 點練習熱區：以該場景內在場的武將開練（同時只開一個；無人在場不開） */
@@ -1531,6 +1541,8 @@ export class LifeProtoScene extends Component {
 
     private refreshPracticeSpots(): void {
         for (const ps of this.practiceSpots) ps.node.active = ps.spot.sceneId === this.practiceSceneId;
+        this.signs?.setScene(this.practiceSceneId);
+        this.showMoneyFor(this.practiceSceneId);
     }
 
     /** 回到某格的站位（換尺寸時） */
@@ -1767,8 +1779,11 @@ export class LifeProtoScene extends Component {
     private setArtVisible(on: boolean): void {
         this.artNode.active = on;
         // 街上建築名稱是獨立的 Names 層（不屬於色塊），底圖顯示時一併隱藏，否則會蓋在別的場景上
-        if (this.nameLayer) this.nameLayer.active = !on;
+        // 玩家從大廳進來時，原型的色塊房子與店名格永遠不露出、也不接點擊（沒有底圖只留天空與地面）
+        const player = !!this.opts.visit;
+        if (this.nameLayer) this.nameLayer.active = !on && !player;
         if (on && this.placeholder) this.placeholder.active = false;
+        for (const n of [...this.yardBoxes, ...this.buildBoxes, ...this.roofBoxes]) if (n) n.active = !player;
         const blocks = [this.skyBox, this.groundBox, ...this.yardBoxes, ...this.buildBoxes, ...this.roofBoxes];
         for (const n of blocks) {
             const sp = n?.getComponent(Sprite);
