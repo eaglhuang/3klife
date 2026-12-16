@@ -1,0 +1,103 @@
+{
+  "id": "opening-letter-main.portrait",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1080,
+    "designHeight": 1920
+  },
+  "root": {
+    "type": "container",
+    "name": "OpeningLetterRoot",
+    "widget": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "children": [
+      {
+        "type": "panel",
+        "name": "LetterBackdrop",
+        "id": "letterBackdrop",
+        "widget": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "skinSlot": "letter.backdrop.bg"
+      },
+      {
+        "type": "panel",
+        "name": "LetterCard",
+        "id": "letterCard",
+        "widget": {
+          "hCenter": true,
+          "vCenter": true
+        },
+        "width": 1000,
+        "height": 1400,
+        "skinSlot": "letter.card.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "LetterTitle",
+            "id": "openingLetterTitle",
+            "widget": {
+              "top": 30,
+              "left": 40,
+              "right": 40
+            },
+            "height": 48,
+            "text": "",
+            "styleSlot": "letter.label.title"
+          },
+          {
+            "type": "label",
+            "name": "LetterBody",
+            "id": "openingLetterBody",
+            "widget": {
+              "top": 96,
+              "left": 56,
+              "right": 56
+            },
+            "height": 1120,
+            "text": "",
+            "styleSlot": "letter.label.body"
+          },
+          {
+            "type": "button",
+            "name": "BtnCloseOpeningLetter",
+            "id": "btnCloseOpeningLetter",
+            "widget": {
+              "bottom": 28,
+              "hCenter": true
+            },
+            "width": 360,
+            "height": 88,
+            "skinSlot": "letter.button.confirm.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnCloseOpeningLetterLabel",
+                "id": "btnCloseOpeningLetterLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 56,
+                "text": "關閉",
+                "styleSlot": "letter.label.button"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

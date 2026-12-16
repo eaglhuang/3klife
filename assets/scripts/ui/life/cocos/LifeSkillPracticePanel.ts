@@ -36,7 +36,7 @@ import type {
     HerbKind, PackPracticeCfg, PourPracticeCfg, PracticeLimits, PracticeRoundState, PracticeSetup,
 } from '../LifeSkillPracticePanelModel';
 import { packSum, pourAmount } from '../LifeShopGameLogic';
-import { PRACTICE_QUOTA_CFG } from '../../../core/life/LifeSkillPracticeQuota';
+import { PRACTICE_QUOTA_CFG, practiceLimitOf } from '../../../core/life/LifeSkillPracticeQuota';
 import { DEFAULT_LIFE_SKILLS, findLifeSkillDef } from '../../../core/life/LifeSkills';
 import { buildHighPerkRows } from '../LifeSkillPresenter';
 import { drawShape } from './SkillPlayShapes';
@@ -151,6 +151,8 @@ export class LifeSkillPracticePanel extends Component {
     private quotaLb!: Label;
     private state: PracticeRoundState = newPracticeRound();
     private settled = false;
+    /** 本局是不是「純玩玩」：本季次數用完後照樣能玩，但不加熟練度、不出材料 */
+    private casual = false;
     /** 本局專屬玩法的結果（結算時換算成品入我的作品；舊機制為 null） */
     private lastPlayResult: PlayResult | null = null;
     private page: Page = 'pick';
@@ -432,13 +434,13 @@ export class LifeSkillPracticePanel extends Component {
         if (p === 'pick') {
             this.bubbleBox.active = false;
             this.titleLb.string = this.t('life.practice.title');
-            this.pickSmithLb.string = this.t('life.practice.smithing.name');
-            this.pickFishLb.string = this.t('life.practice.fishing.name');
-            this.pickCookLb.string = this.t('life.practice.cooking.name');
-            this.pickMedLb.string = this.t('life.practice.medicine.name');
-            this.pickCalliLb.string = this.t('life.practice.calligraphy.name');
-            this.pickTeaLb.string = this.t('life.practice.tea.name');
-            this.pickPackLb.string = this.t('life.practice.pack.name');
+            this.pickSmithLb.string = this.pickName('smithing');
+            this.pickFishLb.string = this.pickName('fishing');
+            this.pickCookLb.string = this.pickName('cooking');
+            this.pickMedLb.string = this.pickName('medicine');
+            this.pickCalliLb.string = this.pickName('calligraphy');
+            this.pickTeaLb.string = this.pickName('tea');
+            this.pickPackLb.string = this.pickName('pack');
             this.refreshQuota();
         }
         for (const lb of this.closeLbs) lb.string = this.t('life.practice.close');
@@ -496,13 +498,24 @@ export class LifeSkillPracticePanel extends Component {
         this.leaveLines();
     }
 
-    /** 本季剩餘次數顯示（換季即自動歸零，見 LifeSkillPracticeQuota） */
+    /** 本季剩餘次數顯示（換季即自動歸零，見 LifeSkillPracticeQuota）；用完改提示可以純玩玩 */
     private refreshQuota(): void {
         const session = services().session;
         const left = session.practiceRemaining(this.generalId);
         this.quotaLb.string = left > 0
-            ? this.t('life.practice.quota.left', String(left), String(PRACTICE_QUOTA_CFG.perGeneralPerSeason))
-            : this.t('life.practice.quota.exhausted');
+            ? this.t('life.practice.quota.left', String(left), String(practiceLimitOf(PRACTICE_QUOTA_CFG, this.generalId)))
+            : this.tf('life.practice.casual.hint', '本季練習次數已用完，可以純玩玩：不加熟練度、沒有材料。');
+    }
+
+    /** 本季次數是否已用完（用完就是純玩玩） */
+    private isCasual(): boolean {
+        return services().session.practiceRemaining(this.generalId) <= 0;
+    }
+
+    /** 選單按鈕文字：次數用完時改成「純玩玩・技能名」 */
+    private pickName(game: string): string {
+        const name = this.t(`life.practice.${game}.name`);
+        return this.isCasual() ? this.tf('life.practice.casual.pick', '純玩玩・{0}', name) : name;
     }
 
     /** 技能名稱：有該技能的四語系名稱就用；沒有（通用練習的缺名技能）退回通用標題。 */
@@ -517,11 +530,7 @@ export class LifeSkillPracticePanel extends Component {
         // 解析不到技能 id（例如通用按時機沒給 skillId）就不開練習，絕不組出含 undefined 的鍵
         const key = practiceSkillIdOf(game, skillId) ?? (game === 'timing' ? null : SKILL_OF[game]);
         if (!key) return;
-        if (services().session.practiceRemaining(this.generalId) <= 0) {
-            this.showPage('pick');
-            this.refreshQuota();
-            return;
-        }
+        this.casual = this.isCasual();
         const playEntry = findSkillPlay(key);
         if (playEntry) { this.startPlay(playEntry, key); return; }
         const started = startPracticeRound(newPracticeRound(), game, setupOf(game));
@@ -569,6 +578,7 @@ export class LifeSkillPracticePanel extends Component {
     /** 專屬玩法：隱藏舊機制的控件，把玩法畫面掛在練習頁上；結束後走同一套結算 */
     private startPlay(entry: SkillPlayEntry, key: string): void {
         this.endPlay();
+        this.casual = this.isCasual();
         this.state = { ...newPracticeRound(), phase: 'playing', game: entry.def.expGame };
         this.skillKey = key;
         this.enterLines(key);
@@ -722,6 +732,13 @@ export class LifeSkillPracticePanel extends Component {
         this.settled = true;
         const session = services().session;
         const skillId = this.skillKey;
+        if (this.casual) {
+            // 純玩玩：不寫熟練度、不入庫、不收進我的作品，只顯示結算說明
+            this.lastPlayResult = null;
+            this.showCasualResult(result.outcome);
+            this.sayLine(result.outcome === 'success' ? 'good' : 'fail_or_idle', result.outcome);
+            return;
+        }
         const out = session.applyLifeSkillPractice(this.generalId, skillId, result);
         // 成品入庫走共用 API（item.grant），GameSession 只給入庫意圖
         if (out.ok) void grantPracticeProductViaApi(services().api, out.productGrant, skillId);
@@ -730,6 +747,23 @@ export class LifeSkillPracticePanel extends Component {
         this.showResult(result.outcome, out);
         if (workNote) this.resultNote.string = workNote;
         this.sayLine(out.ok && result.outcome === 'success' ? 'good' : 'fail_or_idle', result.outcome);
+    }
+
+    /** 純玩玩的結算頁：講清楚這局沒有熟練度與材料 */
+    private showCasualResult(outcome: string): void {
+        this.showPage('result');
+        this.showArt(this.skillKey);
+        this.resultProductLb.string = '';
+        this.againBtn.active = !!this.lastPlayEntry && this.skillKey === this.lastPlayEntry.def.skillId;
+        this.againLb.string = this.tf('life.practice.result.again', '再來一局');
+        this.resultTitle.string = this.t(`life.practice.result.${outcome}`);
+        this.resultExp.string = this.tf('life.practice.casual.result', '純玩玩：沒有獲得熟練度與材料');
+        this.resultLevel.string = '';
+        this.resultProgressLb.string = '';
+        this.resultToNextLb.string = '';
+        this.resultBarFill.active = false;
+        this.showPerks('', 0);
+        this.resultNote.string = this.tf('life.practice.casual.note', '本季練習次數已用完，這局只是玩玩；下一季再來累積熟練度。');
     }
 
     /** 專屬玩法成品：入「我的作品」帳本，回結算頁一行說明（沒有成品回空字串） */

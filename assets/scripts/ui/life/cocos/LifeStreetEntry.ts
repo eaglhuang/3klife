@@ -8,7 +8,7 @@
  *  - 進入：生活層疊在大廳上（回大廳就銷毀疊層，大廳不動）；帶真實家臣名冊與性別，接首訪任務；
  *  - 只在幕府大廳顯示：跟著 LobbyHallHost 的顯示與層級走，別的全螢幕面板蓋上來就一起被蓋住。
  */
-import { _decorator, Color, Component, director, Layers, Node, UITransform, Widget } from 'cc';
+import { _decorator, Color, Component, director, Layers, Node, UITransform, Vec3, Widget } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import { FriendshipService } from '../../../core/services/FriendshipService';
 import type { GeneralConfig } from '../../../core/models/GeneralUnit';
@@ -21,7 +21,7 @@ import {
 } from '../StreetEntry';
 import type { RealGeneral } from '../StreetEntry';
 import { LifeProtoScene } from './LifeProtoScene';
-import { fitLabel, hexToColor, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
+import { hexToColor, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 
 const { ccclass } = _decorator;
 
@@ -29,9 +29,11 @@ const ENTRY_NODE = 'StreetEntryButton';
 const LAYER_NODE = 'StreetLayer';
 const HALL_NODE = 'LobbyHallHost';
 /** 按鈕大小（設計解析度 px；整個 Canvas 會隨螢幕縮放） */
-const BTN_W = 220;
+const BTN_W = 264;
 const BTN_H = 84;
 const POLL_SEC = 0.4;
+/** 文字區起點（圖示在左側 0~LABEL_X，文字不可進入這一帶） */
+const LABEL_X = 84;
 
 const GOLD = hexToColor('E8C879');
 const GOLD_DIM = hexToColor('8A7B58');
@@ -67,6 +69,7 @@ export class LifeStreetEntryButton extends Component {
     private gateIcon!: Node;
     private lockIcon!: Node;
     private label!: ReturnType<typeof makeLabel>;
+    private caption!: ReturnType<typeof makeLabel>;
     private acc = 0;
     private opened = false;
     private lastOpen: boolean | null = null;
@@ -108,10 +111,12 @@ export class LifeStreetEntryButton extends Component {
         this.gateIcon = this.buildGateIcon(root);
         this.lockIcon = this.buildLockIcon(root);
         this.label = makeLabel(root, 'Label', 34, GOLD);
-        const lx = 84;
-        placeBox(this.label.node, lx, 0, BTN_W - lx - 8, BTN_H);
-        fitLabel(this.label, BTN_W - lx - 8, BTN_H, 2);
+        placeBox(this.label.node, LABEL_X, 0, BTN_W - LABEL_X - 8, BTN_H);
         this.label.string = services().i18n.t('life.street_entry.label');
+        // 上鎖時鎖頭在字的左邊，字下方再加一行小字說明開放時機（不蓋住「出去逛逛」）
+        this.caption = makeLabel(root, 'Caption', 22, GOLD_DIM);
+        placeBox(this.caption.node, LABEL_X, 4, BTN_W - LABEL_X - 8, 26);
+        this.caption.node.active = false;
         // 整顆鈕以左下為原點排版，位置交給 Widget；內容偏移半個尺寸讓中心對齊
         for (const c of root.children) c.setPosition(c.position.x - BTN_W / 2, c.position.y - BTN_H / 2, 0);
         root.on(Node.EventType.TOUCH_END, () => this.onTap());
@@ -172,8 +177,25 @@ export class LifeStreetEntryButton extends Component {
         this.gateIcon.active = open;
         this.lockIcon.active = !open;
         this.label.color = open ? GOLD : GOLD_DIM;
+        this.applyLockedText(open);
         setBoxColor(this.body, open ? BODY : BODY_DIM);
         setBoxColor(this.frame, open ? GOLD : GOLD_DIM);
+    }
+
+    /** 上鎖時：主字上移、下方顯示開放時機小字；開放時還原置中 */
+    private applyLockedText(open: boolean): void {
+        const state = currentStreetEntryState();
+        const key = 'life.street_entry.locked_caption';
+        const text = open || state.lockedReason !== 'first-battle' ? '' : services().i18n.t(key);
+        const caption = text === key ? '' : text; // 缺譯時不顯示鍵名，點下去仍有提示字
+        this.caption.string = caption;
+        this.caption.node.active = caption.length > 0;
+        const off = new Vec3(-BTN_W / 2, -BTN_H / 2, 0);
+        const w = BTN_W - LABEL_X - 8;
+        const y = caption ? 30 : 0;
+        const h = caption ? BTN_H - 34 : BTN_H;
+        this.label.node.setPosition(LABEL_X + off.x, y + off.y, 0);
+        this.label.node.getComponent(UITransform)!.setContentSize(w, h);
     }
 
     public update(dt: number): void {

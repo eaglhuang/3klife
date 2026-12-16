@@ -10,6 +10,7 @@ import { API_ERRORS, type ApiErrorDef } from '../../../assets/scripts/shared/api
 import { ACCESS_TTL_MS, signAccessToken, type SigningKey } from './jwt';
 import { REFRESH_TTL_MS, isValidDeviceId, newPlayerId, randomToken, sha256Hex } from './tokens';
 import type { IdentityVerifier } from './identity';
+import type { TurnstileVerifier } from './turnstile';
 import { DELETION_COOLDOWN_MS } from './AccountDeletion';
 
 export type AuthOutcome =
@@ -46,9 +47,13 @@ export class AuthService {
         private readonly identity: IdentityVerifier,
     ) {}
 
-    /** POST /api/v1/auth/guest：同一個 deviceId 回原帳號，不開新帳號 */
-    async guest(body: unknown, now: number): Promise<AuthOutcome> {
-        const b = body as Partial<{ v: number; deviceId: string; platform: ServerPlatform; clientVersion: string }>;
+    /**
+     * POST /api/v1/auth/guest：同一個 deviceId 回原帳號，不開新帳號。
+     * 人機驗證（PROG-2-12345，Q-SRV-101）：傳入 turnstile 時（TURNSTILE_ENABLED 開啟），只有 Web 平台「建立新帳號」要驗；
+     * 沒帶或沒通過 → E798，siteverify 連不上或沒設密鑰 → E104；android／ios 與既有裝置不驗。
+     */
+    async guest(body: unknown, now: number, gate: { turnstile?: TurnstileVerifier; remoteIp?: string } = {}): Promise<AuthOutcome> {
+        const b = body as Partial<{ v: number; deviceId: string; platform: ServerPlatform; clientVersion: string; turnstileToken: string }>;
         if (typeof b?.v !== 'number' || !isValidDeviceId(b.deviceId) || !PLATFORMS.includes(b.platform as ServerPlatform)) {
             return bad('auth/guest 需要 v、deviceId、platform');
         }
@@ -70,6 +75,16 @@ export class AuthService {
                 this.db.prepare('UPDATE devices SET last_seen_at = ? WHERE device_id = ?').bind(now, deviceId),
             ]);
         } else {
+            if (gate.turnstile && platform === 'web') {
+                const token = typeof b.turnstileToken === 'string' ? b.turnstileToken : '';
+                if (!token) return { ok: false, err: API_ERRORS.AUTH_CHALLENGE_FAILED, message: '請先完成人機驗證' };
+                const checked = await gate.turnstile.verify(token, gate.remoteIp);
+                if (!checked.ok) {
+                    return checked.unavailable
+                        ? { ok: false, err: API_ERRORS.MAINTENANCE, message: '人機驗證暫時無法使用，請稍後再試' }
+                        : { ok: false, err: API_ERRORS.AUTH_CHALLENGE_FAILED, message: '人機驗證沒有通過，請重試' };
+                }
+            }
             const playerId = newPlayerId(now);
             await this.db.batch([
                 this.db.prepare('INSERT INTO accounts (player_id, status, created_at, last_seen_at) VALUES (?, ?, ?, ?)').bind(playerId, 'active', now, now),
