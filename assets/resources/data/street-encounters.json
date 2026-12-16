@@ -1,0 +1,189 @@
+{
+  "schema": "street-encounters.v1",
+  "_comment": "街頭奇遇（PROG-2-12369）：大奇遇每季 1 件有永久獎勵；小奇遇走近才出現、每季最多 4 件、只給小獎勵。數值為企劃暫定。台詞不得出現「AI」「系統」。加新人物只加一筆，不用改程式。",
+  "limits": {
+    "majorPerSeason": 1,
+    "majorShareCapWithHelp": 3,
+    "majorOpenSeasons": 2,
+    "majorCooldownSeasons": 4,
+    "minorPerSeason": 4,
+    "minorSimultaneous": 1,
+    "minorCooldownSeasons": 2,
+    "declineCooldownSeasons": 2,
+    "minorChance": 0.5
+  },
+  "firstVisit": { "minor": "broken_cart", "major": "blacksmith_sword" },
+  "encounters": [
+    {
+      "id": "broken_cart", "tier": "minor",
+      "npc": { "kind": "cart", "sprite": "street_npc_cart", "name": "車夫", "marker": "!" },
+      "where": { "scenes": ["street_main", "gate"], "radius": 3 },
+      "when": { "timeOfDay": ["day", "dusk"] },
+      "task": { "kind": "skillGame", "skill": "carpentry", "tier": "success", "retry": true },
+      "reward": { "silver": 20, "items": [{ "id": "wood", "qty": 2 }], "friendship": 1, "skillExp": 8 },
+      "lines": {
+        "ask": ["少俠！我這輛車昨天還會走，今天它自己決定退休了。", "軸斷了，你會修嗎？不會也行，扶著就好。"],
+        "accept": ["太好了！這個榫，你一看就懂吧？"],
+        "thanks": ["動了動了！它居然動了！這車比我兒子還聽話！"],
+        "decline": ["沒事，我再等等，反正我也沒地方去。"]
+      },
+      "variants": {
+        "protagonist": { "ask": ["看你這手，不像做木工的，倒像做官的。"] },
+        "withGeneral": {
+          "Brave": ["這位大爺一看就有力氣，幫我把車抬起來！"],
+          "Wise": ["先生看這軸……是不是榫卯斷了？"],
+          "Playful": ["哈，這車比我還懶。"],
+          "Loyal": ["別急，一起想辦法。"]
+        }
+      }
+    },
+    {
+      "id": "foreign_merchant", "tier": "minor",
+      "npc": { "kind": "merchant", "sprite": "street_npc_merchant", "name": "外地商人", "marker": "!" },
+      "where": { "scenes": ["market", "street_main"], "radius": 3 },
+      "when": { "timeOfDay": ["day"] },
+      "task": { "kind": "barter", "retry": false },
+      "reward": { "silver": 10, "items": [{ "id": "spice_west", "qty": 1 }], "friendship": 1 },
+      "lines": {
+        "ask": ["客官！從西域來的貨，摸一下不收錢，買了算半價。", "你不買也行，我嘴巴繼續講，不收費。"],
+        "accept": ["識貨！這香料聞一下，三天不想吃別的。"],
+        "thanks": ["痛快！下次我多帶一點來，你可別躲我。"],
+        "decline": ["不買沒關係，下次你路過的時候，我還在這。如果我沒被人趕走的話。"]
+      },
+      "variants": {
+        "protagonist": { "ask": ["你這身行頭，像大戶人家，我給你特價。"] },
+        "withGeneral": {
+          "Brave": ["這位爺氣勢驚人，我這匹馬只賣給你！"],
+          "Wise": ["先生一看就是行家，我不敢亂開價。"],
+          "Playful": ["小哥你別笑，我這貨不騙人。"],
+          "Loyal": ["大哥，你信我，我童叟無欺。"]
+        }
+      }
+    },
+    {
+      "id": "lost_child", "tier": "minor",
+      "npc": { "kind": "child", "sprite": "street_npc_child", "name": "迷路的小孩", "marker": "!" },
+      "where": { "scenes": ["street_main", "residential"], "radius": 3 },
+      "when": { "timeOfDay": ["dusk"] },
+      "task": { "kind": "escort", "target": "crooked_tree_house", "retry": false },
+      "reward": { "food": 20, "friendship": 2 },
+      "lines": {
+        "ask": ["我找不到我家了。我只記得門口有一棵歪脖子樹。", "你看起來很可靠，看起來而已。"],
+        "accept": ["你牽著我，我就不怕了！我怕黑，怕狗，怕我娘。"],
+        "thanks": ["娘！我回來了！這位牽我走了一整條街！"],
+        "decline": ["那我自己找，我記得有隻狗在路口……啊，有狗。"]
+      },
+      "variants": {
+        "protagonist": { "ask": ["你的手很大，很暖和。"] },
+        "withGeneral": {
+          "Brave": ["別怕，有我在，狗都怕我！"],
+          "Wise": ["先想一想，歪脖子樹是不是巷口那棵？"],
+          "Playful": ["來來來，我揹你，比走的快。"],
+          "Loyal": ["慢慢走，不急，一定找得到。"]
+        }
+      }
+    },
+    {
+      "id": "mystery_elder", "tier": "minor",
+      "npc": { "kind": "elder", "sprite": "street_npc_elder", "name": "神祕老人", "marker": "?" },
+      "where": { "scenes": ["street_main", "edu_daoist"], "radius": 3 },
+      "when": { "timeOfDay": ["dusk", "night"] },
+      "task": { "kind": "quiz", "retry": false },
+      "reward": { "silver": 15, "items": [{ "id": "herb", "qty": 1 }], "friendship": 1 },
+      "lines": {
+        "ask": ["年輕人，老夫有一個問題。答對有賞，答錯也有賞，只是沒那麼賞。"],
+        "accept": ["聽好了，題目只說一次。老夫開玩笑的，可以說兩次。"],
+        "thanks": ["嗯，孺子可教。老夫剛才差點睡著。"],
+        "decline": ["不玩？也好，我還能多睡一會兒。"]
+      },
+      "variants": {
+        "protagonist": { "ask": ["看你的樣子，像是忘了什麼重要的事。"] },
+        "withGeneral": {
+          "Brave": ["這位將軍殺氣太重，題目給你簡單的。"],
+          "Wise": ["先生也來？那老夫換一題難的。"],
+          "Playful": ["小子，別猜，用想的。"],
+          "Loyal": ["這位老實人，題目對你剛剛好。"]
+        }
+      }
+    },
+    {
+      "id": "hurt_traveler", "tier": "minor",
+      "npc": { "kind": "traveler", "sprite": "street_npc_traveler", "name": "受傷的旅人", "marker": "!" },
+      "where": { "scenes": ["gate", "street_main"], "radius": 3 },
+      "when": {},
+      "task": { "kind": "skillGame", "skill": "bonesetting", "alt": ["acupuncture", "decoction"], "tier": "success", "retry": true },
+      "reward": { "silver": 15, "items": [{ "id": "herb", "qty": 1 }], "friendship": 1, "skillExp": 8 },
+      "lines": {
+        "ask": ["沒事沒事，只是一點小傷……（腳）呃，它看起來不太像小傷。"],
+        "accept": ["謝了！我給你一個忠告：下次別走這條路，這路有石頭，而且它們會絆人。"],
+        "thanks": ["站起來了！你比我認識的醫生還準時。"],
+        "decline": ["那我再坐一會兒，說不定有人路過，說不定不會。"]
+      },
+      "variants": {
+        "protagonist": { "ask": ["你手法不錯，不像新手……是不是有人教過你？"] },
+        "withGeneral": {
+          "Brave": ["戰場上這種傷算什麼，包起來！"],
+          "Wise": ["先止血，再正骨，別慌。"],
+          "Playful": ["別動，我只輕輕……啊，你叫太大聲了。"],
+          "Loyal": ["忍一忍，一下就好。"]
+        }
+      }
+    },
+    {
+      "id": "hu_merchant_horse", "tier": "major",
+      "npc": { "kind": "merchant", "sprite": "street_npc_merchant", "name": "西域胡商", "marker": "?" },
+      "where": { "scenes": ["street_main", "market"], "radius": 3 },
+      "when": {},
+      "task": { "kind": "choiceTask", "steps": ["streetSearch:horse", "visit:mil_ground"] },
+      "reward": { "perm": { "cavalryTier": 1 }, "friendship": 5 },
+      "lines": {
+        "ask": ["客官，我的汗血馬跑掉了！牠一天能跑千里，今天只跑了三條街。"],
+        "accept": ["找回來我讓你騎一圈，保證比你走路快。"],
+        "thanks": ["馬回來了！這匹馬認人，牠看你順眼，你可以騎。"],
+        "decline": ["沒事，我自己慢慢追，反正馬比我還有計畫。"]
+      }
+    },
+    {
+      "id": "blacksmith_sword", "tier": "major",
+      "npc": { "kind": "smith", "sprite": "street_npc_smith", "name": "落魄鐵匠", "marker": "?" },
+      "where": { "scenes": ["street_main", "mkt_blacksmith"], "radius": 3 },
+      "when": {},
+      "task": { "kind": "skillGame", "skill": "smithing", "tier": "success", "retry": true },
+      "reward": { "perm": { "leadStr": 3 }, "friendship": 5 },
+      "lines": {
+        "ask": ["我是歐冶子的後人，這半截劍是祖傳的。真的，劍都這麼說。"],
+        "accept": ["幫我拉風箱，其他的我來，主要是我的手在抖。"],
+        "thanks": ["成了！你看這劍光，比我的未來還亮。"],
+        "decline": ["沒事，我再去街口哭一下，說不定有人心軟。"]
+      }
+    },
+    {
+      "id": "road_doctor", "tier": "major",
+      "npc": { "kind": "doctor", "sprite": "street_npc_doctor", "name": "行腳醫者", "marker": "?" },
+      "where": { "scenes": ["street_main", "gate"], "radius": 3 },
+      "when": {},
+      "task": { "kind": "choiceTask", "steps": ["skillGame:decoction", "visit:elder"] },
+      "reward": { "perm": { "maxVitality": 5, "elderLifespan": 1 }, "friendship": 5 },
+      "lines": {
+        "ask": ["我背著一籮筐藥，就是缺一味。你幫我備齊，我順便給府裡老將看看。"],
+        "accept": ["太好了，藥我來配，你只要負責別被藥味熏昏。"],
+        "thanks": ["老將說他現在腰不酸了，只是嘴還是一樣硬。"],
+        "decline": ["沒事，我再走一段，藥也不會跑。"]
+      }
+    },
+    {
+      "id": "taoist_visit", "tier": "major",
+      "npc": { "kind": "taoist", "sprite": "street_npc_taoist", "name": "避世道人", "marker": "?" },
+      "where": { "scenes": ["edu_daoist", "street_main"], "radius": 3 },
+      "when": {},
+      "task": { "kind": "choiceTask", "steps": ["visit:edu_daoist", "skillGame:divination"] },
+      "reward": { "perm": { "fame": 30 }, "friendship": 5 },
+      "lines": {
+        "ask": ["貧道從終南山下來，只想找個人聊聊風水。其實是下山忘了帶乾糧。"],
+        "accept": ["坐，我講三句，你聽一句就好。"],
+        "thanks": ["心靜了。貧道也餓了，一起去吃麵吧。"],
+        "decline": ["也罷，山上的路我認得。"]
+      }
+    }
+  ]
+}

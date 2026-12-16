@@ -1,0 +1,12 @@
+{
+  "task": "PROG-2-12369",
+  "requests": [
+    {
+      "key": "ui.season_digest.street_hint",
+      "zhTW": "本季街上有人找你，去大街逛逛吧。",
+      "screen": "season-digest",
+      "maxWidth": 18,
+      "note": "新增：季報信箱補一行，提示街頭奇遇；接線在後續畫面 PR，這裡先收翻譯。"
+    }
+  ]
+}
