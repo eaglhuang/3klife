@@ -76,5 +76,12 @@ export function createCoreUxYearEndSuite(): TestSuite {
         for (const [key, text] of Object.entries(YEAR_END_TEXT)) assert.equals(text, asked.get(key) ?? zh[key], key);
     });
 
+    suite.test('接線：帳本歸零前先抄數字，典禮收尾才開三頁', () => {
+        const src = fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts'), 'utf8');
+        const copy = src.indexOf('const pages = yearEndPagesSource(year);');
+        const done = src.indexOf('panel.setOnFinished(');
+        assert.isTrue(copy > 0 && copy < done && done < src.indexOf('openYearEndPages(ctx.node'));
+    });
+
     return suite;
 }
