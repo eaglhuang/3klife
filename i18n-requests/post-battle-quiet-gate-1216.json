@@ -1,0 +1,19 @@
+{
+  "task": "post-battle-quiet-gate-1216",
+  "requests": [
+    {
+      "key": "ui.season_digest.daily",
+      "zhTW": "三國日報（{0}）已備好，點「去看看」翻開晨報。",
+      "screen": "lobby_mailbox",
+      "maxWidth": 22,
+      "note": "戰後回大廳時日報不自動彈，改收進信箱；{0} 是日期。口氣輕鬆，提示玩家自己點才會開。"
+    },
+    {
+      "key": "ui.season_digest.offer",
+      "zhTW": "紅顏來信一封，點「去看看」拆開看看。",
+      "screen": "lobby_mailbox",
+      "maxWidth": 20,
+      "note": "戰後回大廳時紅顏來信（開場商品）不自動彈，改收進信箱；點「去看看」才開窗。"
+    }
+  ]
+}
