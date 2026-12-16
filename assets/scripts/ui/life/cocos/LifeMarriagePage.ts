@@ -3,7 +3,7 @@
  * LifeMarriagePage — 提親頁與喜酒頁（蓋滿全螢幕）。只負責畫面，文字與結果由呼叫端給。
  * 橫式：左立繪右文字；直式：上立繪下文字。尺寸全用畫面比例。
  */
-import { Color, Label, Node, resources, Sprite, SpriteFrame, Texture2D } from 'cc';
+import { Color, Graphics, Label, Node, resources, Sprite, SpriteFrame, Texture2D } from 'cc';
 import { makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
 import { LifeStreetTopBar, STREET_TOP_BAR_REL } from './LifeStreetTopBar';
 
@@ -16,6 +16,8 @@ export interface MarriagePageView {
     line: string;
     /** 說話框下面的小字（信物、答應機會…） */
     notes: readonly string[];
+    /** 場景底圖（resources 路徑，找不到就留深色底） */
+    bg?: string;
     primary: { title: string; onTap: () => void };
     secondary?: { title: string; onTap: () => void };
 }
@@ -24,6 +26,7 @@ export class LifeMarriagePage {
     public readonly root: Node;
     private content: Node | null = null;
     private texture: Texture2D | null = null;
+    private bgPath: string | null = null;
 
     public constructor(parent: Node, private readonly w: number, private readonly h: number, portraitPaths: readonly string[], private readonly onBack: () => void) {
         this.root = newUiNode('LifeMarriagePage', parent);
@@ -39,6 +42,9 @@ export class LifeMarriagePage {
         this.content = content;
         const { w, h } = this;
         const portrait = h > w;
+        this.loadBackground(v.bg);
+        const shade = makeBox(content, 'Shade', new Color(20, 12, 8, 150));
+        placeBox(shade, -w / 2, -h / 2, w, h);
         const bar = new LifeStreetTopBar(content, this.onBack);
         bar.layout(w, h);
         bar.refresh({ back: v.back, title: v.title, subtitle: v.subtitle, money: '' });
@@ -46,7 +52,7 @@ export class LifeMarriagePage {
         const x = portrait ? -w * 0.46 : -w * 0.05;
         const cw = portrait ? w * 0.92 : w * 0.52;
         const top = portrait ? -h * 0.02 : h / 2 - h * (STREET_TOP_BAR_REL + 0.06);
-        const size = portrait ? Math.round(h * 0.02) : Math.round(h * 0.04);
+        const size = Math.round(Math.max(portrait ? h * 0.02 : h * 0.04, Math.min(w, h) * 0.031));
         const boxH = portrait ? h * 0.17 : h * 0.3;
         const border = makeBox(content, 'LineBorder', new Color(170, 132, 72, 255));
         placeBox(border, x - 4, top - boxH - 4, cw + 8, boxH + 8);
@@ -80,6 +86,27 @@ export class LifeMarriagePage {
         }
     }
 
+    /** 場景底圖：全螢幕鋪滿，載一次，換頁時沿用 */
+    private loadBackground(path?: string): void {
+        if (!path || this.bgPath === path) return;
+        if (resources.getInfoWithPath(path, Texture2D) === null) return;
+        this.bgPath = path;
+        const holder = newUiNode('SceneBg', this.root);
+        holder.setSiblingIndex(0);
+        resources.load(path, Texture2D, (err, tex) => {
+            if (err || !tex || !holder.isValid) return;
+            const frame = new SpriteFrame();
+            frame.texture = tex;
+            const sprite = holder.addComponent(Sprite);
+            sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+            sprite.spriteFrame = frame;
+            const { w, h } = this;
+            const k = Math.max(w / tex.width, h / tex.height);
+            placeBox(holder, -(tex.width * k) / 2, -(tex.height * k) / 2, tex.width * k, tex.height * k);
+            holder.setSiblingIndex(1);
+        });
+    }
+
     private loadPortrait(paths: readonly string[]): void {
         const path = paths.find((p) => resources.getInfoWithPath(p, Texture2D) !== null);
         if (!path) return;
@@ -110,9 +137,13 @@ export class LifeMarriagePage {
     }
 
     private button(parent: Node, name: string, title: string, x: number, y: number, w: number, h: number, primary: boolean, onTap: () => void): void {
-        const btn = makeBox(parent, name, primary ? new Color(232, 188, 92, 255) : new Color(78, 54, 38, 255));
+        const btn = newUiNode(name, parent);
         placeBox(btn, x, y, w, h);
-        const lb = makeLabel(btn, 'Title', Math.round(h * 0.36), primary ? new Color(52, 32, 12, 255) : new Color(255, 240, 210, 255), 'center');
+        const g = btn.addComponent(Graphics);
+        g.fillColor = primary ? new Color(232, 188, 92, 255) : new Color(78, 54, 38, 255);
+        g.roundRect(0, 0, w, h, Math.min(w, h) * 0.22);
+        g.fill();
+        const lb = makeLabel(btn, 'Title', Math.round(Math.max(h * 0.36, Math.min(this.w, this.h) * 0.031)), primary ? new Color(52, 32, 12, 255) : new Color(255, 240, 210, 255), 'center');
         lb.string = title;
         placeBox(lb.node, 0, 0, w, h);
         btn.on(Node.EventType.TOUCH_END, onTap);

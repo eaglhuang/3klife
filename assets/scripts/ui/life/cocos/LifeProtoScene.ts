@@ -982,6 +982,7 @@ export class LifeProtoScene extends Component {
             back,
             title: this.tr('life.marriage.propose', '提親'),
             subtitle: this.tr('life.marriage.propose_to', '把玉佩送給{0}', name),
+            bg: 'life/scenes/mkt_street/texture',
             speaker: name,
             line: this.tr('life.marriage.propose_line', '你手裡拿的是什麼？怎麼笑得那麼奇怪。'),
             notes: [
@@ -1002,6 +1003,7 @@ export class LifeProtoScene extends Component {
                     if (joined && session.hasSaveService) void session.save().catch(() => undefined);
                     page.show(joined ? {
                         back,
+                        bg: 'life/scenes/gov_hall/texture',
                         title: this.tr('life.marriage.wedding', '喜酒'),
                         subtitle: this.tr('life.marriage.wedding_sub', '今天辦喜事'),
                         speaker: this.tr('life.marriage.host', '阿米'),
