@@ -64,10 +64,10 @@ export interface MissionConfirmView {
     go: string;
 }
 
-export interface MissionDetailScreenView {
-    title: string;
-    seasonText: string;
-    stock: Array<{ label: string; value: string }>;
+/** 每頁上方列：標題、年季、手上的資源 */
+export interface MissionHeaderView { title: string; seasonText: string; stock: Array<{ label: string; value: string }> }
+
+export interface MissionDetailScreenView extends MissionHeaderView {
     scene: string;
     difficulty: string;
     left: string;
@@ -113,6 +113,17 @@ const REASON: Readonly<Record<string, string>> = {
 const ITEM_LABEL: Readonly<Record<string, string>> = { troops: 'ui.resource.troops' };
 const MAX_GAINS = 3;
 const DEFAULT_SCENE = 'gov_hall';
+
+export const missionSceneOf = (scene: string | undefined): string => scene || DEFAULT_SCENE;
+
+export function missionHeaderView(title: string, ctx: Readonly<Pick<MissionDetailContext, 'season' | 'stock' | 'tr'>>): MissionHeaderView {
+    const T = (key: string, ...args: Array<string | number>): string => missionUxText(ctx.tr, key, ...args);
+    return {
+        title,
+        seasonText: T('ui.season.display', 1 + Math.floor(ctx.season / 4), T(`battle.env.season.${(Math.max(0, ctx.season) % 4) + 1}`)),
+        stock: (['grain', 'gold', 'troops'] as const).map((k) => ({ label: T(ITEM_LABEL[k] ?? `mission.proj.res.${k}`), value: Math.floor(ctx.stock[k]).toLocaleString('en-US') })),
+    };
+}
 
 const statKeys = (weights: MissionStatWeights): MissionStatKey[] =>
     (Object.keys(weights) as MissionStatKey[]).filter((k) => (weights[k] ?? 0) > 0).sort((a, b) => weights[b]! - weights[a]!);
@@ -212,10 +223,8 @@ export function buildMissionDetailScreen(missionId: string, wantedId: string | n
     };
 
     const view: MissionDetailScreenView = {
-        title: T('mission.detail.ui.title'),
-        seasonText: T('ui.season.display', 1 + Math.floor(ctx.season / 4), seasonName(ctx.season)),
-        stock: (['grain', 'gold', 'troops'] as const).map((k) => ({ label: itemLabel(k), value: Math.floor(ctx.stock[k]).toLocaleString('en-US') })),
-        scene: d.scene ?? DEFAULT_SCENE,
+        ...missionHeaderView(T('mission.detail.ui.title'), ctx),
+        scene: missionSceneOf(d.scene),
         difficulty: T(`mission.detail.difficulty.${d.difficulty}`),
         left: active ? T('ui.mission.ux.remain', Math.max(0, back - ctx.season)) : T('treaty.term.seasons', Math.max(0, d.expireSeason - ctx.season + 1)),
         name,
