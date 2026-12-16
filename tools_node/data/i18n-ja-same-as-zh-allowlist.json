@@ -490,6 +490,11 @@
     "world.map.owner.none",
     "world.map.seasonShow.btn",
     "year1.goal.first_affairs.name",
-    "year1.goal.top3_sprint.name"
+    "year1.goal.top3_sprint.name",
+    "world.frontier.xiongnu",
+    "world.frontier.qiang",
+    "world.frontier.wuhuan",
+    "world.frontier.xianbei",
+    "world.frontier.shanyue"
   ]
 }

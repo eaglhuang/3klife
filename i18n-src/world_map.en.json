@@ -105,5 +105,18 @@
   "world.map.card.hist.year.last": "Last",
   "world.map.card.hist.year.prev": "-2y",
   "world.map.card.hist.year.ago": "{0}y ago",
-  "world.map.card.hist.line": "{0}: {1}→{2}"
+  "world.map.card.hist.line": "{0}: {1}→{2}",
+  "world.frontier.xiongnu": "Xiongnu",
+  "world.frontier.qiang": "Qiang",
+  "world.frontier.nanman": "Nanman",
+  "world.frontier.wuhuan": "Wuhuan",
+  "world.frontier.xianbei": "Xianbei",
+  "world.frontier.shanyue": "Shanyue",
+  "world.frontier.recent.prefix": "This season: ",
+  "world.frontier.recent.repelled": " was repelled",
+  "world.frontier.recent.raid": " raided",
+  "world.frontier.recent.invade": " invaded",
+  "world.frontier.recent.tribute": " paid tribute",
+  "world.frontier.recent.peace": " made peace",
+  "world.frontier.recent.revolt": " revolted"
 }
