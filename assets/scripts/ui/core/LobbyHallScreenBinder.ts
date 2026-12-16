@@ -39,6 +39,7 @@ import { findUcufNode } from './UcufNodeLookup';
 import { WorldMapEntry } from '../world/WorldMapEntry';
 import { mountSeasonAutoShow } from '../world/SeasonCycleMount';
 import { services } from '../../core/managers/ServiceLoader';
+import { peekOrientation } from './OrientationManager';
 
 /** 任務牆牆頭計數字樣的最小寬度（容得下「未接取 4・進行中 2 件」） */
 const WALL_COUNT_MIN_WIDTH = 170;
@@ -48,6 +49,9 @@ const MAP_SKIP_BAR_WIDTH = 340;
 const MAP_SKIP_BAR_HEIGHT = 48;
 const MAP_SKIP_BTN_WIDTH = 150;
 const MAP_SKIP_BTN_GAP = 20;
+
+/** 直屏牆面最多顯示的任務卡數 */
+const WALL_PORTRAIT_MAX_ROWS = 3;
 
 export type LobbyHallDockId = 'sortie' | 'generals' | 'domestic' | 'training' | 'shop';
 
@@ -322,8 +326,10 @@ export class LobbyHallScreenBinder {
             countLabel.overflow = Label.Overflow.SHRINK;
             head.getComponent(Layout)?.updateLayout();
         }
+        // 直屏一面牆只放 3 張卡，其餘走「展開」頁尾（橫屏不限）
+        const maxRows = peekOrientation() === 'portrait' ? WALL_PORTRAIT_MAX_ROWS : Infinity;
         rowNodes.forEach((rowNode, i) => {
-            const row = view.rows[i];
+            const row = i < maxRows ? view.rows[i] : undefined;
             rowNode.active = !!row;
             if (!row) return;
             const pin = rowNode.children[3] ?? null;

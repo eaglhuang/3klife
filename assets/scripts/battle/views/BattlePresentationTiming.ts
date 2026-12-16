@@ -147,8 +147,8 @@ export const BATTLE_VISUAL_TIMING = {
   hitScreenShakeStrength: 0.05,
   /** 單次傷害達到目標最大血量的這個比例就算「重擊」（爆擊一律算重擊）。 */
   heavyHitMaxHpRatio: 0.2,
-  /** 傷害數字延後跳出的時間（毫秒），讓飄字對齊撞擊點。 */
-  valuePopupDelayMs: 80,
+  /** 傷害數字延後跳出的時間（毫秒）。0＝與受擊（閃白、火花、頓格）同一格出現；武將受擊本來就是 0。只動表現時間點，不動傷害與結算。 */
+  valuePopupDelayMs: 0,
   /** 一般攻擊前衝秒數。 */
   attackBumpForwardSec: 0.08,
   /** 一般攻擊命中頓幀秒數。 */

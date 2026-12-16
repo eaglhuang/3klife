@@ -1397,15 +1397,16 @@ export class UnitRenderer extends Component {
 
     if (!worldPos) return;
 
-    // 延遲傷害數字跳出，配合攻擊方抵達的時刻。
-    this.scheduler.schedule(BATTLE_VISUAL_TIMING.valuePopupDelayMs, () => {
+    // 傷害數字與受擊同一格出現（延遲設定為 0 時直接呼叫，不等下一個排程）；要錯開再調 valuePopupDelayMs。
+    const showValue = (): void => {
       const sign = kind === "heal" ? "+" : "-";
       // 主戰場UI規格書 §3.2：暴擊用橘金放大字（PROG-2-1875）
       const dmgType: FloatTextType = unitValueFloatType(kind, unit.faction === Faction.Player, isCrit, heavy, damageSource);
       const fo = floatOffset(isCrit ? 'crit' : heavy ? 'heavy' : 'normal'); // 跳字偏頭頂右上，不蓋住被擊單位身體
       this.spawnFloatText(`${sign}${value}`, dmgType, worldPos!, unit.id, fo);
-
-    });
+    };
+    if (BATTLE_VISUAL_TIMING.valuePopupDelayMs > 0) this.scheduler.schedule(BATTLE_VISUAL_TIMING.valuePopupDelayMs, showValue);
+    else showValue();
   }
 
   public async playValueChangeAsync(unit: TroopUnit | null, value: number, kind: "damage" | "heal", isCrit = false, heavy = false, damageSource?: string): Promise<void> {
