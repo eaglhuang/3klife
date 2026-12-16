@@ -112,9 +112,13 @@ function pickTier(tiers: number[], ridingTier: number): number | undefined {
 /** 頭頂被上方資訊列蓋住時的下移／縮小參數（資料檔 headroom 區塊）。 */
 export const GENERAL_HEADROOM_TUNING: HeadroomTuning = parseHeadroomTuning((mountedScaleJson as { headroom?: unknown }).headroom);
 export const GENERAL_INFOBAR_TUNING: InfoBarTuning = parseInfoBarTuning((mountedScaleJson as { infoBar?: unknown }).infoBar);
-/** 步行武將的基準顯示比例與頭頂標籤高度（騎馬版以此為基準放大）。 */
-const GENERAL_DISPLAY_SCALE = 0.22;
-const GENERAL_LABEL_TO_FOOT = 230;
+/** 步行武將的基準顯示比例與頭頂標籤高度（騎馬版以此為基準放大）；比例在資料檔，缺漏時用預設。 */
+const BASE_DISPLAY_SCALE = 0.22;
+const BASE_LABEL_TO_FOOT = 230;
+const footScaleData = (mountedScaleJson as { footDisplayScale?: number }).footDisplayScale;
+export const GENERAL_DISPLAY_SCALE = typeof footScaleData === 'number' && footScaleData > 0.05 && footScaleData <= 0.4 ? footScaleData : BASE_DISPLAY_SCALE;
+/** 腳底到名牌／本體高度（圖層像素）隨顯示倍率等比，避讓框、頂部資訊列避讓、站牌位置都跟著對準。 */
+export const GENERAL_LABEL_TO_FOOT = Math.round(BASE_LABEL_TO_FOOT * GENERAL_DISPLAY_SCALE / BASE_DISPLAY_SCALE);
 export interface MountedScaleData { defaultRiderRootScale: number; headMatch: number; labelToFootRatio: number; generals: Record<string, { riderRootScale: number }> }
 /** 騎馬武將顯示倍率 = headMatch / riderRootScale（讓騎手頭與上身與步行版同大）；資料缺漏或不合理時回 1（維持舊顯示）。 */
 export function mountedScaleFor(key: string, data: MountedScaleData = mountedScaleJson as MountedScaleData): { displayScale: number; labelToFoot: number } {
@@ -193,7 +197,7 @@ export function generalSpineConfig(id: string, templateId?: string | null, ridin
   }
   let config = generalCache.get(key);
   if (!config) {
-    config = { path: `spine/generals/${key}/${art.name}`, displayScale: 0.22, labelToFoot: 230, footOffset: { x: art.footX, y: 0 },
+    config = { path: `spine/generals/${key}/${art.name}`, displayScale: GENERAL_DISPLAY_SCALE, labelToFoot: GENERAL_LABEL_TO_FOOT, footOffset: { x: art.footX, y: 0 },
       walkGroundSpeed: 93.33, speedMultiplier: 2, maxAnimationSpeed: MAX_WALK_ANIMATION_SPEED, mirrorSkin: 'hand_mirror', clips: clips('general', 1.6) };
     generalCache.set(key, config);
   }
