@@ -27,7 +27,7 @@ export function archeryRingScore(dist: number): number {
 
 const art: ArtPart[] = [
     { id: 'bg', slot: 'background', shape: 'range_field', sprite: 'life/skill-art/popups/archery', source: 'existing', fx: 0, fy: 0, fw: 1, fh: 1 },
-    { id: 'target', slot: 'target', shape: 'archery_target', source: 'vector', partSprite: 'life/skill-art/parts/part_archery_target', fx: 0.28, fy: 0.2, fw: 0.44, fh: 0.7, missingArt: '箭靶（五環紅心，木架立在草地）' },
+    { id: 'target', slot: 'target', shape: 'archery_target', source: 'vector', fx: 0.28, fy: 0.2, fw: 0.44, fh: 0.7, missingArt: '箭靶（五環紅心，木架立在草地）' },
     { id: 'sight', slot: 'tool', shape: 'crosshair', source: 'vector', fx: 0.46, fy: 0.5, fw: 0.08, fh: 0.12, missingArt: '弓與準心（Q 版弓，拉滿狀態）' },
     { id: 'flag', slot: 'target', shape: 'wind_flag', source: 'vector', fx: 0.8, fy: 0.5, fw: 0.14, fh: 0.4, missingArt: '風向旗（三種風力：微風、強風、逆風）' },
     { id: 'hit', slot: 'feedback', shape: 'arrow_mark', source: 'vector', fx: 0.48, fy: 0.55, fw: 0.05, fh: 0.08, missingArt: '命中箭矢（插在靶上，附抖動兩幀）' },

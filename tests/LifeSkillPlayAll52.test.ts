@@ -8,6 +8,7 @@ import { TestSuite, assert } from './TestRunner';
 import { skillPopupArtTexturePath, hasSkillPopupArt } from '../assets/scripts/core/life/LifeSkillArtPaths';
 import { makeRng } from '../assets/scripts/core/life/LifeSeedRng';
 import { findSkillPlay, listSkillPlays } from '../assets/scripts/core/life/skillplay/SkillPlayRegistry';
+import { PART_ART } from '../assets/scripts/ui/life/cocos/SkillPlayPartArt';
 
 const ROOT = path.join(__dirname, '..');
 const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'resources', 'data', 'life-skill-catalog.json'), 'utf8')) as { skills: { id: string }[] };
@@ -115,7 +116,26 @@ export function createLifeSkillPlayAll52Suite(): TestSuite {
                 assert.isTrue(buf.readUInt32BE(16) <= 320 && buf.readUInt32BE(20) <= 320, `${e.def.skillId}.${a.id} 尺寸不超過 320`);
             }
         }
-        assert.isTrue(n >= 5, `至少 5 個主物件換圖（實際 ${n}）`);
+        assert.isTrue(n >= 4, `至少 4 個主物件換圖（實際 ${n}）`);
+    });
+
+    suite.test('零件圖對應（PART_ART）：每個路徑都有圖檔與 texture meta、尺寸 ≤256，且圖案 id 在某個玩法裡真的用到', () => {
+        const used = new Set<string>();
+        for (const e of listSkillPlays()) { for (const a of e.def.art) used.add(a.shape); for (const c of e.def.controls) used.add(c.shape); }
+        const tints = ['none', 'item0', 'item1', 'item2', 'item3', 'item4', 'bad', 'gray'] as const;
+        for (const [shape, spec] of Object.entries(PART_ART)) {
+            assert.isTrue(used.has(shape as never), `${shape} 有玩法在用`);
+            for (const t of tints) {
+                const p = spec!.path({ value: 0.5, value2: 0, tint: t });
+                const png = path.join(ROOT, 'assets', 'resources', `${p}.png`);
+                assert.isTrue(fs.existsSync(png), `${shape}/${t} 圖檔存在：${p}`);
+                const meta = JSON.parse(fs.readFileSync(`${png}.meta`, 'utf8'));
+                assert.isTrue(Object.values(meta.subMetas ?? {}).some((m) => (m as { name?: string }).name === 'texture'), `${shape}/${t} meta 有 texture`);
+                const buf = fs.readFileSync(png);
+                assert.isTrue(buf.readUInt32BE(16) <= 256 && buf.readUInt32BE(20) <= 256, `${shape}/${t} 尺寸 ≤256`);
+            }
+            if (spec!.mode === 'under') assert.isDefined(spec!.overlay, `${shape} under 模式要有 overlay 向量`);
+        }
     });
 
     return suite;
