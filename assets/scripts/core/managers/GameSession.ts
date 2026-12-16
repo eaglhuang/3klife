@@ -45,7 +45,7 @@ import { EMPTY_AI_ADAPTIVE_STREAK, nextAiAdaptiveStreak, normalizeAiAdaptiveStre
 import { effectiveSandtableStage, normalizeUnlockHistory, recordSandtableUnlock, sandtableShortCodeOf, sandtableStageIdOf, type SandtableStageId } from '../systems/SandtableProgress';
 import { isSandtableTerritory } from '../systems/SandtableTerritories';
 import { hallMissionToOfficerTask, type HallMissionOutcome } from '../systems/HallMissionSettlement';
-import { battleFameGain, gainGeneralFame, generalRankTitle, hallMissionFameGain, nextGeneralRankFame } from '../systems/GeneralRankProgress';
+import { battleFameGain, gainGeneralFame, generalRankTitle, hallMissionFameGain, loseGeneralFame, nextGeneralRankFame } from '../systems/GeneralRankProgress';
 import { resolveHallDispatch, type HallDispatchResult } from '../systems/HallMissionDispatch';
 import type { HallBoardKey, HallGateTask, HallPlayerState } from '../systems/HallMissionBoard';
 import { battleIntelligenceOf, outcomeOf } from '../systems/BattleRoster';
@@ -159,7 +159,7 @@ import {
     type TournamentState, type TournamentStatus,
 } from '../systems/TournamentLocal';
 import { playMonthlyScenario, type MonthlyScenarioHistoryEntry, type MonthlyScenarioPlayResult } from '../systems/MonthlyScenarioCup';
-import { DISPATCH_JOB_CATALOG, dispatchBoardRows, findDispatchJob, type DispatchCatalogRow, type DispatchPreview } from '../systems/DispatchCatalog';
+import { DISPATCH_JOB_CATALOG, dispatchBoardRows, dispatchGainText, findDispatchJob, type DispatchCatalogRow, type DispatchPreview } from '../systems/DispatchCatalog';
 import { registerBloodlineNames } from '../utils/PlayerFacingText';
 import { buildMercenaryPoolRows, filterPoolGeneralIds, type MercenaryPoolRow } from '../systems/MercenaryPoolPresenter';
 import { fallenOfficerOrigins } from '../systems/FallenOfficerMarket';
@@ -6132,34 +6132,40 @@ export class GameSession implements AcademyRecordPort {
         const roster = this._roster.getAll();
         for (const job of settled.completed) {
             const name = roster.find((g) => g.id === job.generalId)?.name ?? job.generalId;
+            // 先入帳再寫日誌，寫的才是實際拿到的數量
+            const gained = this._grantDispatchReward(job, grantGold);
             this.recordJournal({
                 entryId: `DISPATCH_JOB-${this._journal.entries.length + 1}`,
                 timestamp: seasonJournalTimestamp(this._clock.state),
                 category: 'DISPATCH',
                 relatedGeneralUids: [job.generalId],
                 priority: DISPATCH_JOURNAL_PRIORITY[job.quality],
-                summary: dispatchCompleteLine(name, job.name, job.rewardText),
+                summary: dispatchCompleteLine(name, job.name, gained),
                 summaryKey: DISPATCH_COMPLETE_KEY,
-                summaryArgs: dispatchCompleteArgs(name, job.name, job.rewardText),
+                summaryArgs: dispatchCompleteArgs(name, job.name, gained),
             });
-            this._grantDispatchReward(job, grantGold);
         }
         return settled.completed;
     }
 
-    /** 派遣完成發獎（PROG-2-1182）：糧草、名聲有上限直接入帳；黃金交呼叫端錢包（同內政任務）。 */
-    private _grantDispatchReward(job: CompletedDispatchJob, grantGold: (amount: number) => void): void {
+    /** 派遣完成發獎（PROG-2-1182）：糧草、名聲有上限直接入帳；黃金交呼叫端錢包（同內政任務）。回傳實際入帳的文字；清單外的任務沒有結構化獎勵，沿用原文字。 */
+    private _grantDispatchReward(job: CompletedDispatchJob, grantGold: (amount: number) => void): string {
         const reward = findDispatchJob(job.jobId)?.reward;
-        if (!reward) return;
+        if (!reward) return job.rewardText;
         const amount = dispatchRewardAmount(reward, job.quality);
-        if (amount <= 0) return;
+        if (amount <= 0) return dispatchGainText(reward.resource, 0);
         if (reward.resource === 'food') {
+            const before = this._military.food;
             this._military = { ...this._military, food: Math.min(this._military.foodCap, this._military.food + amount) };
-        } else if (reward.resource === 'fame') {
-            this._fame = Math.min(BASE_RESOURCE_CAPS.fame, this._fame + amount);
-        } else {
-            grantGold(amount);
+            return dispatchGainText('food', Math.max(0, this._military.food - before));
         }
+        if (reward.resource === 'fame') {
+            const before = this._fame;
+            this._fame = Math.min(BASE_RESOURCE_CAPS.fame, this._fame + amount);
+            return dispatchGainText('fame', Math.max(0, this._fame - before));
+        }
+        grantGold(amount);
+        return dispatchGainText('gold', amount);
     }
 
     /** 記一筆玩家行為（三國日報的素材，只留 24h 內）；其他系統的採集點也走這裡。時間預設為最近一次登入時間（未登入為 0）。 */
@@ -6897,9 +6903,10 @@ export class GameSession implements AcademyRecordPort {
                 }
                 case 'fame':
                     this._missionLedgerSeen.fame = true;
-                    // 武將名聲只增不減，扣的部分不會入帳，回報也就不寫
-                    if (e.generalId) mine.fame += Math.max(0, e.amount);
-                    if (e.generalId) this._awardGeneralFame(e.generalId, e.amount);
+                    // 沒辦成才扣名聲，辦成了不扣；回報寫實際增減的量
+                    if (!e.generalId) break;
+                    if (e.amount >= 0) mine.fame += this._awardGeneralFame(e.generalId, e.amount);
+                    else if (info.tier === 'fail' || info.tier === 'disaster') mine.fame -= this._deductGeneralFame(e.generalId, -e.amount);
                     break;
                 case 'morale':
                     this._missionLedgerSeen.morale = true;
@@ -6941,8 +6948,8 @@ export class GameSession implements AcademyRecordPort {
         if (mine) mine.officerExp = this._officerState.officerExp - officerExp;
         if (!this._missionLedgerSeen.fame) {
             const fame = hallMissionFameGain({ difficulty: info.difficulty, success });
-            this._awardGeneralFame(info.generalId, fame);
-            if (mine) mine.fame = Math.max(0, fame);
+            const gained = this._awardGeneralFame(info.generalId, fame);
+            if (mine) mine.fame = gained;
         }
         // 開倉賑濟貧民任務完成：民心 +15（PROG-2-9138）；定義自己帶 morale 效果時不重複加
         if (success && info.legacyTemplateId === RELIEF_MISSION_TEMPLATE_ID && !this._missionLedgerSeen.morale) {
@@ -9515,17 +9522,28 @@ export class GameSession implements AcademyRecordPort {
         }
     }
 
-    /** 名聲入帳並依門檻升將階（PROG-2-1898）；不在名冊或沒有名聲時不動。存檔由呼叫端負責。 */
-    private _awardGeneralFame(generalId: string, gain: number): void {
-        if (gain <= 0) return;
+    /** 名聲入帳並依門檻升將階（PROG-2-1898），回傳實際加的量；不在名冊或沒有名聲時不動。存檔由呼叫端負責。 */
+    private _awardGeneralFame(generalId: string, gain: number): number {
+        if (gain <= 0) return 0;
         const all = this._roster.getAll();
         const general = all.find((g) => g.id === generalId);
-        if (!general) return;
+        if (!general) return 0;
         const gained = gainGeneralFame(general, gain);
         this._roster.replaceAll(all.map((g) => (g.id === generalId ? gained.general : g)));
         for (const rank of gained.promotedRanks) {
             this._emit(GAME_SESSION_EVENTS.GeneralRankPromoted, { generalId, rank, title: generalRankTitle(rank) });
         }
+        return (gained.general.generalFame ?? 0) - Math.max(0, Math.floor(general.generalFame ?? 0));
+    }
+
+    /** 扣名聲，最低到 0，已升的將階不收回（PROG-2-12393）；回傳實際扣掉的量 */
+    private _deductGeneralFame(generalId: string, loss: number): number {
+        const all = this._roster.getAll();
+        const general = all.find((g) => g.id === generalId);
+        if (!general) return 0;
+        const { general: next, lost } = loseGeneralFame(general, loss);
+        if (lost > 0) this._roster.replaceAll(all.map((g) => (g.id === generalId ? next : g)));
+        return lost;
     }
 
     /**

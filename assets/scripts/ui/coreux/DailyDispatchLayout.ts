@@ -47,9 +47,9 @@ export function dailyScreen(width: number, height: number, view: DailyView, t: D
     const { x, y, w, h } = f.safe;
     const pad = p ? 12 : 28;
     const gap = p ? 11 : 24;
-    const btnH = p ? 62 : 116;
-    const btnY = y + h - (p ? 18 : 28) - btnH;
-    const body = { x: x + pad, y: top, w: w - pad * 2, h: btnY - (p ? 14 : 24) - top };
+    const btnH = p ? 62 : 106;
+    const btnY = y + h - (p ? 18 : 20) - btnH;
+    const body = { x: x + pad, y: top, w: w - pad * 2, h: btnY - (p ? 14 : 16) - top };
 
     const papers: Array<{ title: string; lines: PaperLine[]; weight: number }> = [];
     if (view.news.length > 0) {

@@ -3,7 +3,7 @@
  * YearEndLayout — 回顧、頒獎、抽籤三頁排版（純 TS）：由下往上排按鈕與阿米的話，剩下的空間給人物。
  * Unity 對照：等同三份 RectTransform 佈局，輸出給 UxPainter 畫。
  */
-import { UX_MIN, uxBackdrop, uxFitText, uxFrame, uxHeader, uxHero, uxSay, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
+import { UX_MIN, uxBackdrop, uxFitText, uxFrame, uxHeader, uxHero, uxSay, uxTextWidth, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
 import type { YearEndLot, YearEndView } from './YearEndModel';
 import type { YearEndT } from './YearEndText';
 
@@ -50,11 +50,12 @@ export function reviewScreen(width: number, height: number, view: YearEndView, h
         const tx = col.x + pad + icon + (p ? 10 : 24);
         const numX = col.x + col.w - (p ? 12 : 30) - numW;
         const half = p ? 24 : 54;
+        const numSize = Math.max(p ? UX_MIN.portrait.font : UX_MIN.landscape.font, Math.min(p ? 24 : 54, Math.floor(numW / uxTextWidth(row.num, 1))));
         out.push({ k: 'box', style: 'row', x: col.x, y: ry, w: col.w, h: rowH });
         out.push({ k: 'image', path: row.icon, bright: 1, x: col.x + pad, y: ry + (rowH - icon) / 2, w: icon, h: icon });
         out.push({ k: 'text', text: row.name, size: p ? 17 : 38, bold: true, color: 'cream', x: tx, y: ry + rowH / 2 - half, w: numX - tx - 4, h: half });
         out.push({ k: 'text', text: row.note, size: p ? 13 : 29, color: 'dim', x: tx, y: ry + rowH / 2 + 2, w: numX - tx - 4, h: p ? 21 : 44 });
-        out.push({ k: 'text', text: row.num, size: p ? 24 : 54, bold: true, color: 'hi', align: 'right', x: numX, y: ry, w: numW, h: rowH });
+        out.push({ k: 'text', text: row.num, size: numSize, bold: true, color: 'hi', align: 'right', x: numX, y: ry, w: numW, h: rowH });
     });
     uxSay(f, out, { x: col.x, y: sayY, w: p ? col.w : col.w - btnW - 30, h: sayH }, t('ui.guide.name'), view.say);
     next(out, { x: col.x + col.w - btnW, y: btnY, w: btnW, h: btnH }, t(view.awards.length > 0 ? 'ui.yearEnd.toAwards' : afterAwards(hasLot)), p);

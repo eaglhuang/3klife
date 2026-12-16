@@ -326,7 +326,7 @@ export class UxPainter {
         if (item.icon) {
             const a = portrait ? 5 : 12;
             const side = item.icon === 'left' ? -1 : 1;
-            const cx = item.label ? side * (item.w / 2 - (portrait ? 14 : 34)) : 0;
+            const cx = item.label || item.style.startsWith('row') ? side * (item.w / 2 - (portrait ? 14 : 34)) : 0;
             shift = item.label ? -side * (portrait ? 7 : 16) : 0;
             slot.g.strokeColor = hex(text);
             slot.g.lineWidth = portrait ? 2.5 : 6;
