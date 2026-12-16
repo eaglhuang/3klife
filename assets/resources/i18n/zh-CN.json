@@ -8376,7 +8376,7 @@
   "ui.mission.ux.confirm_left": "{0}剩 {1}",
   "ui.mission.ux.confirm_time": "去 {0} 季，{1}天回来。",
   "ui.mission.ux.confirm_note": "出发后不能叫回来，{0}精力 −{1}。",
-  "ui.mission.ux.risk": "风险{0}：可能{1}。",
+  "ui.mission.ux.risk": "风险{0}：{1}。",
   "ui.mission.ux.low_intel": "底细才 {0}%，先打听会更稳。",
   "ui.mission.ux.go": "出发！",
   "ui.mission.ux.running_note": "{0}出门办事了，回来才能再派。",
@@ -8534,5 +8534,8 @@
   "mission.line.romance.weak.Loyal.1": "我自己先脸红，怎么帮别人？请{0}去吧，{1}。",
   "mission.line.romance.weak.Brave.1": "我一开口就像在下战帖。找{0}啦，{1}！",
   "mission.line.romance.weak.Wise.1": "感情的事我算不准。找{0}比较好，{1}。",
-  "mission.line.romance.weak.Playful.1": "上次我把情书送错人了。这次找{0}，{1}！"
+  "mission.line.romance.weak.Playful.1": "上次我把情书送错人了。这次找{0}，{1}！",
+  "ui.mission.ux.back_in": "{0}天回",
+  "ui.mission.ux.recon_done": "能问的都问过了",
+  "ui.mission.ux.no_gain": "看不出来"
 }

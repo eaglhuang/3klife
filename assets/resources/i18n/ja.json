@@ -8376,7 +8376,7 @@
   "ui.mission.ux.confirm_left": "{0}残り {1}",
   "ui.mission.ux.confirm_time": "{0}季かけて行き、{1}日で戻る。",
   "ui.mission.ux.confirm_note": "出発後は呼び戻せない。{0}の気力 −{1}。",
-  "ui.mission.ux.risk": "リスク{0}：{1}かもしれない。",
+  "ui.mission.ux.risk": "リスク{0}：{1}。",
   "ui.mission.ux.low_intel": "情報はまだ{0}%。先に探るほうが安全。",
   "ui.mission.ux.go": "出発！",
   "ui.mission.ux.running_note": "{0}は出かけています。戻ったらまた派遣できます。",
@@ -8534,5 +8534,8 @@
   "mission.line.romance.weak.Loyal.1": "自分が先に赤面するのに、人を助けられません。{0}にお願いします。{1}。",
   "mission.line.romance.weak.Brave.1": "口を開くと果たし状のようになる。{0}に頼め！{1}！",
   "mission.line.romance.weak.Wise.1": "恋の話は私には読めない。{0}のほうがいい。{1}。",
-  "mission.line.romance.weak.Playful.1": "前回はラブレターを別の人に渡してしまった。今回は{0}で！{1}！"
+  "mission.line.romance.weak.Playful.1": "前回はラブレターを別の人に渡してしまった。今回は{0}で！{1}！",
+  "ui.mission.ux.back_in": "{0}に帰還",
+  "ui.mission.ux.recon_done": "聞けることは全部聞いた",
+  "ui.mission.ux.no_gain": "分からない"
 }
