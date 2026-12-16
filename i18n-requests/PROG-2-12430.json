@@ -1,0 +1,159 @@
+{
+  "task": "PROG-2-12430",
+  "requests": [
+    {
+      "key": "bagChoose.fertilityUsed",
+      "zhTW": "安胎藥服下，下一次結緣成功率大增",
+      "screen": "bag-choose-screen",
+      "maxWidth": 22,
+      "note": "bag-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "bagChoose.used",
+      "zhTW": "用了{0}",
+      "screen": "bag-choose-screen",
+      "maxWidth": 8,
+      "note": "bag-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "bagChoose.alreadyArmed",
+      "zhTW": "安胎藥已經在生效，下一次結緣成功才會用掉",
+      "screen": "bag-choose-screen",
+      "maxWidth": 28,
+      "note": "bag-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "bagChoose.lack",
+      "zhTW": "{0}不夠了",
+      "screen": "bag-choose-screen",
+      "maxWidth": 8,
+      "note": "bag-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "bagChoose.cannot",
+      "zhTW": "現在用不了這個",
+      "screen": "bag-choose-screen",
+      "maxWidth": 11,
+      "note": "bag-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "bagChoose.error",
+      "zhTW": "用{0}時出了問題，請再試一次",
+      "screen": "bag-choose-screen",
+      "maxWidth": 18,
+      "note": "bag-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "bagChoose.title",
+      "zhTW": "背包",
+      "screen": "bag-choose-screen",
+      "maxWidth": 8,
+      "note": "bag-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "bagChoose.prev",
+      "zhTW": "‹ 上一頁",
+      "screen": "bag-choose-screen",
+      "maxWidth": 8,
+      "note": "bag-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "bagChoose.next",
+      "zhTW": "下一頁 ›",
+      "screen": "bag-choose-screen",
+      "maxWidth": 8,
+      "note": "bag-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "bagChoose.empty",
+      "zhTW": "背包空空的，先去商城逛逛",
+      "screen": "bag-choose-screen",
+      "maxWidth": 17,
+      "note": "bag-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "bagChoose.toShop",
+      "zhTW": "去商城",
+      "screen": "bag-choose-screen",
+      "maxWidth": 8,
+      "note": "bag-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "bagChoose.owned",
+      "zhTW": "手上有 {0} 個",
+      "screen": "bag-choose-screen",
+      "maxWidth": 9,
+      "note": "bag-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "bagChoose.no",
+      "zhTW": "先不用",
+      "screen": "bag-choose-screen",
+      "maxWidth": 8,
+      "note": "bag-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "bagChoose.yes",
+      "zhTW": "用掉",
+      "screen": "bag-choose-screen",
+      "maxWidth": 8,
+      "note": "bag-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "bagChoose.use",
+      "zhTW": "使用",
+      "screen": "bag-choose-screen",
+      "maxWidth": 8,
+      "note": "bag-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "bagChoose.cannotUse",
+      "zhTW": "這裡不能用",
+      "screen": "bag-choose-screen",
+      "maxWidth": 8,
+      "note": "bag-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "bagChoose.hintOther",
+      "zhTW": "這個不能在背包裡用，要到用得到的畫面才會用上",
+      "screen": "bag-choose-screen",
+      "maxWidth": 30,
+      "note": "bag-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "bagChoose.hintPick",
+      "zhTW": "按使用後，先選一位武將",
+      "screen": "bag-choose-screen",
+      "maxWidth": 16,
+      "note": "bag-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "bagChoose.hintUse",
+      "zhTW": "按使用後會再問你一次",
+      "screen": "bag-choose-screen",
+      "maxWidth": 15,
+      "note": "bag-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "bagChoose.confirmTitle",
+      "zhTW": "用 1 個{0}？",
+      "screen": "bag-choose-screen",
+      "maxWidth": 9,
+      "note": "bag-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "bagChoose.confirmFor",
+      "zhTW": "給{0}用，用掉就沒了",
+      "screen": "bag-choose-screen",
+      "maxWidth": 13,
+      "note": "bag-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "bagChoose.confirmText",
+      "zhTW": "用掉就沒了",
+      "screen": "bag-choose-screen",
+      "maxWidth": 8,
+      "note": "bag-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    }
+  ]
+}
