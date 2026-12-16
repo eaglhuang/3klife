@@ -73,5 +73,20 @@ export function createWorldMapQFacesSuite(): TestSuite {
         assert.isTrue(d.destroyedCount() >= 2);
     });
 
+    suite.test('SeasonShowLayer 一輪建 5 組（10 顆頭、10 位不同君主）：每顆頭掛著的臉都沒被銷毀', () => {
+        const f = new FakeFaces();
+        const d = trackDestroy(f);
+        // 同 SeasonShowLayer._spawnHeads：每組兩側各一顆頭，每顆頭 frameFor(sideId, false, head)
+        const lords = LORD_FACE_IDS.slice(0, 10);
+        const heads = lords.map(() => ({}));
+        lords.forEach((id, i) => { f.frameFor(id, false, heads[i]); });
+        assert.equals(0, d.destroyedCount());
+        lords.forEach((id) => assert.isTrue(((f as any)._slots as Map<string, any>).has(id), `${id} 還在`));
+        // 收場：全部頭還池
+        heads.forEach((h) => f.releaseOwner(h));
+        f.frameFor(LORD_FACE_IDS[10], false, {});
+        assert.isTrue(d.destroyedCount() > 0, '全部歸還後才清');
+    });
+
     return suite;
 }
