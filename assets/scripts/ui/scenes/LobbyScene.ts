@@ -1,6 +1,8 @@
 import { resolveHeirOrigin } from '../../core/systems/nurture/AcademyHeirOrigin';
 import { installOrientationDebugHook, peekOrientation } from '../core/OrientationManager';
 import { LobbyPortraitMenu, type LobbyPortraitMenuItemId } from '../core/LobbyPortraitMenu';
+import { RotateToLandscapeOverlay } from '../core/RotateToLandscapeOverlay';
+import { findLandscapeOnlyHost, tierOf } from '../core/ScreenOrientationTier';
 import { LobbyPortraitMissionList } from '../core/LobbyPortraitMissionList';
 import { buildPortraitMissionSections, portraitMissionBadgeCount, type PortraitMissionSection } from '../core/LobbyPortraitMissionListData';
 import { showSettingsAbout } from '../dev/SettingsAboutModal';
@@ -1315,6 +1317,9 @@ export class LobbyScene extends Component {
 
     protected onDestroy(): void {
         this._cancelMountScheduler();
+        this.unschedule(this._tickRotateGate);
+        this._rotateGate?.hide();
+        this._rotateGate = null;
         this._seasonNewsPopup.dispose();
         // 離開大廳（例如進戰場）要停掉站位輪換計時器，否則回大廳時舊場景的計時器仍在跑，讀到已銷毀的欄位（PROG-2-9103）
         this._lobbyHall?.stopStageTicking();
@@ -5713,6 +5718,7 @@ export class LobbyScene extends Component {
         host.node.active = false;
         this._mountPortraitMenu(host.node);
         this._mountPortraitIcons();
+        this._mountRotateGate();
         this._sortieHint = this._createSortieHint(host.node);
         // 頂欄先用真資料，不讓設計稿的年季文字閃一下（PROG-2-9130）
         this._refreshLobbyHallTopbar();
@@ -6179,6 +6185,39 @@ export class LobbyScene extends Component {
             onWish: () => this._openWishAltar(),
         });
     }
+
+    private _rotateGate: RotateToLandscapeOverlay | null = null;
+
+    /**
+     * 直拿時「需橫式」畫面的遮罩（總 PM 12/16）：每 0.3 秒看 Canvas 上啟用中的宿主，依 screen-orientation-tiers.json 分級；
+     * 有需橫式的就蓋遮罩（只給「返回大廳」），轉橫或關掉那個畫面後自動消失。
+     */
+    private _mountRotateGate(): void {
+        if (this._rotateGate || peekOrientation() !== 'portrait') return;
+        const canvas = this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node;
+        this._rotateGate = new RotateToLandscapeOverlay({
+            canvas,
+            t: (key) => services().i18n.t(key),
+            onBack: () => {
+                this.returnToLobbyHall();
+                // 保險：返回樞紐沒關到的需橫式宿主直接收起，避免遮罩卡死
+                for (const c of canvas.children) if (c.active && tierOf(c.name) === 'landscape') c.active = false;
+                this._rotateGate?.hide();
+            },
+        });
+        this.schedule(this._tickRotateGate, 0.3);
+    }
+
+    private readonly _tickRotateGate = (): void => {
+        const gate = this._rotateGate;
+        if (!gate) return;
+        const canvas = this.node.scene?.getComponentInChildren(Canvas)?.node;
+        if (!canvas?.isValid) return;
+        const names: string[] = [];
+        for (const c of canvas.children) if (c.active) names.push(c.name);
+        const blocking = findLandscapeOnlyHost(names, peekOrientation());
+        if (blocking) gate.show(); else if (gate.isShown()) gate.hide();
+    };
 
     private _mountPortraitMenu(hallNode: Node): void {
         if (peekOrientation() !== 'portrait') return;
