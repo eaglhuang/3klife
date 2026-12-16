@@ -118,7 +118,7 @@ const BASE_LABEL_TO_FOOT = 230;
 const footScaleData = (mountedScaleJson as { footDisplayScale?: number }).footDisplayScale;
 export const GENERAL_DISPLAY_SCALE = typeof footScaleData === 'number' && footScaleData > 0.05 && footScaleData <= 0.4 ? footScaleData : BASE_DISPLAY_SCALE;
 /** 腳底到名牌／本體高度（圖層像素）隨顯示倍率等比，避讓框、頂部資訊列避讓、站牌位置都跟著對準。 */
-export const GENERAL_LABEL_TO_FOOT = Math.round(BASE_LABEL_TO_FOOT * GENERAL_DISPLAY_SCALE / BASE_DISPLAY_SCALE);
+export const GENERAL_LABEL_TO_FOOT = BASE_LABEL_TO_FOOT * GENERAL_DISPLAY_SCALE / BASE_DISPLAY_SCALE;
 export interface MountedScaleData { defaultRiderRootScale: number; headMatch: number; labelToFootRatio: number; generals: Record<string, { riderRootScale: number }> }
 /** 騎馬武將顯示倍率 = headMatch / riderRootScale（讓騎手頭與上身與步行版同大）；資料缺漏或不合理時回 1（維持舊顯示）。 */
 export function mountedScaleFor(key: string, data: MountedScaleData = mountedScaleJson as MountedScaleData): { displayScale: number; labelToFoot: number } {
