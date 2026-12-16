@@ -12,7 +12,9 @@
  * LobbyScene 只負責掛 host、載設定檔、把動作接到既有流程。
  * Unity 對照：像掛在大廳 Canvas 上的 Presenter，持有主題綁定器與粒子層，按鈕事件往外拋。
  */
-import { Label, Layout, Node, UITransform, Widget, view } from 'cc';
+import { Label, Layout, Node, Sprite, UITransform, Widget, view } from 'cc';
+import { services } from '../../core/managers/ServiceLoader';
+import { loadGeneralAvatar } from './GeneralAvatarLoader';
 import type { HallMapLayout, HallMapTurnStep } from '../../core/systems/HallMapFocusPlanner';
 import { hallBgCoverScale } from '../../core/systems/HallBackgroundFit';
 import { HallBubbleState } from '../../core/systems/HallBubbleState';
@@ -38,7 +40,6 @@ import { LobbyHallThemeNodeView } from './LobbyHallThemeNodeView';
 import { findUcufNode } from './UcufNodeLookup';
 import { WorldMapEntry } from '../world/WorldMapEntry';
 import { mountSeasonAutoShow } from '../world/SeasonCycleMount';
-import { services } from '../../core/managers/ServiceLoader';
 import { peekOrientation } from './OrientationManager';
 
 /** 任務牆牆頭計數字樣的最小寬度（容得下「未接取 4・進行中 2 件」） */
@@ -269,12 +270,28 @@ export class LobbyHallScreenBinder {
         applyField('LobbyHallScreen_span_4', formatVal(view.troops ?? 0));
         if (view.officerSubtitle !== undefined) {
             applyField('LobbyHallScreen_div_7', view.officerSubtitle);
+            this._syncLeadAvatar();
         }
         if (view.clanSubtitle !== undefined) applyField('LobbyHallScreen_div_70', view.clanSubtitle);
         if (view.clanLine !== undefined) applyField('LobbyHallScreen_div_71', view.clanLine);
         if (view.timeLabel !== undefined) {
             applyField('LobbyHallScreen_div_10', view.timeLabel, 'lobby-hall-screen.hall-time');
         }
+    }
+
+    private _leadAvatarId: string | null = null;
+
+    /** 左上角頭像：設計稿上是固定的張飛圖，改成跟著目前主將（頭像與「主將 xxx」同一人） */
+    private _syncLeadAvatar(): void {
+        const leadId = services().session.leadGeneralId;
+        if (!leadId || leadId === this._leadAvatarId) return;
+        const node = this._findDescendantByName(this._screenRoot, 'LobbyHallScreen_img_1');
+        const sprite = node?.getComponent(Sprite);
+        if (!sprite) return;
+        this._leadAvatarId = leadId;
+        void loadGeneralAvatar(leadId).then((frame) => {
+            if (frame && leadId === this._leadAvatarId && sprite.isValid) sprite.spriteFrame = frame;
+        });
     }
 
     /**
