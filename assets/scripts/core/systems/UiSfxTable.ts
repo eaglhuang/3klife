@@ -1,0 +1,55 @@
+// 非戰場音效表：純資料解析，不依賴 cc，方便測試。設定檔見 resources/data/ui-audio.json。
+import uiAudioJson from '../../../resources/data/ui-audio.json';
+
+export interface UiSfxEntry {
+    /** audio bundle 的 clip 名（不含副檔名）；空字串表示靜默 */
+    clip: string;
+    volume: number;
+}
+
+export type UiSfxTable = Readonly<Record<string, UiSfxEntry>>;
+
+/** 解析設定物件；格式不對的條目直接忽略（不丟例外）。 */
+export function parseUiSfxTable(raw: unknown): UiSfxTable {
+    const out: Record<string, UiSfxEntry> = {};
+    const sfx = (raw as { sfx?: unknown } | null | undefined)?.sfx;
+    if (!sfx || typeof sfx !== 'object') return out;
+    for (const key of Object.keys(sfx as Record<string, unknown>)) {
+        const row = (sfx as Record<string, unknown>)[key] as { clip?: unknown; volume?: unknown } | null;
+        if (!row || typeof row !== 'object') continue;
+        const clip = typeof row.clip === 'string' ? row.clip.trim() : '';
+        const volume = typeof row.volume === 'number' && Number.isFinite(row.volume) ? Math.min(1, Math.max(0, row.volume)) : 1;
+        out[key] = { clip, volume };
+    }
+    return out;
+}
+
+export const UI_SFX_TABLE: UiSfxTable = parseUiSfxTable(uiAudioJson);
+
+/** 查一個音效 key；未知 key 或 clip 留空回傳 null（呼叫端直接靜默）。 */
+export function resolveUiSfx(key: string, table: UiSfxTable = UI_SFX_TABLE): UiSfxEntry | null {
+    const entry = table[key];
+    if (!entry || entry.clip === '') return null;
+    return entry;
+}
+
+/** gacha 稀有度 → 出貨音效 key；未知稀有度視為 R。 */
+export function gachaRevealSfxKey(rarityTier: string | null | undefined): string {
+    const tier = (rarityTier ?? '').toUpperCase();
+    if (tier === 'SSR') return 'gacha.reveal.ssr';
+    if (tier === 'SR') return 'gacha.reveal.sr';
+    return 'gacha.reveal.r';
+}
+
+/** 一次十連取最高稀有度的出貨音效 key（SSR > SR > R）；空陣列視為 R。 */
+export function bestGachaRevealSfxKey(tiers: readonly (string | null | undefined)[]): string {
+    const rank = (tier: string | null | undefined): number => {
+        const t = (tier ?? '').toUpperCase();
+        return t === 'SSR' ? 0 : t === 'SR' ? 1 : 2;
+    };
+    let best: string | null | undefined = null;
+    for (const tier of tiers) {
+        if (best === null || rank(tier) < rank(best)) best = tier;
+    }
+    return gachaRevealSfxKey(best);
+}

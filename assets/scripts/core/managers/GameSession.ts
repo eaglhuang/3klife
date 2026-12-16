@@ -3917,6 +3917,7 @@ export class GameSession implements AcademyRecordPort {
         const before = this._inventory;
         this._setInventory(addItem(this._inventory, itemId, amount));
         this._recordGain(before, source);
+        services().audio.playUiSfx('item.acquire');
         if (this._autoSave && this._save) {
             await this.save();
         }

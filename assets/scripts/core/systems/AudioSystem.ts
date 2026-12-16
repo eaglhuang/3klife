@@ -2,6 +2,8 @@ import { UCUFLogger, LogCategory } from '../utils/UCUFLogger';
 // @spec-source → 見 docs/cross-reference-index.md
 import { AudioClip, AudioSource, Node, Tween, director, tween } from "cc";
 import { AUDIO_PREFS_KEY, parseAudioPrefs, type AudioPrefs } from "./BattleSettingsView";
+import { installUiClickSfx } from "./UiClickSfx";
+import { resolveUiSfx } from "./UiSfxTable";
 
 /**
  * 音效系統
@@ -84,6 +86,7 @@ export class AudioSystem {
         this.loopSource.volume = 0.8;
 
         this.prefs = parseAudioPrefs(this._readPrefs());
+        installUiClickSfx(this);
     }
 
     /** 音源是否還能用；尚未掛載或宿主已被銷毀時為 false，需要再 setup 一次。 */
@@ -299,6 +302,16 @@ export class AudioSystem {
             return;
         }
         this.sfxSource.playOneShot(clip, volume);
+    }
+
+    /**
+     * 非戰場音效：依 key 查 resources/data/ui-audio.json（clip 留空＝靜默，未知 key 也靜默）。
+     * 仍走 playSfx，所以靜音偏好與節流閘門一律共用。
+     */
+    public playUiSfx(key: string): void {
+        const entry = resolveUiSfx(key);
+        if (!entry) return;
+        this.playSfx(entry.clip, entry.volume);
     }
 
     /** 裝上（或傳 null 拆掉）統一節流閘門；同一時間只會有一個閘門。 */
