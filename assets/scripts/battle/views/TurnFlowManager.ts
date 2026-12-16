@@ -124,13 +124,11 @@ export class TurnFlowManager {
     if (this.bridge.blockIfDefenseUndeployed?.('end_turn')) return;
     // 場上沒有任何存活我方單位：不推進，明確提示請先部署（自動代打時不擋，避免卡住自動流程）
     const units = c.ctrl.state?.units;
-    // 沒派兵上場一律用紅字提醒（含自動代打：自動不擋回合，但玩家要知道場上沒有我方單位）
-    const noPlayerUnits = !!units && endTurnNeedsDeploy(units.values(), Faction.Player);
-    if (this.bridge.isAutoPlayActive && noPlayerUnits) {
-      c.deployRuntime?.showToast(services().i18n.tr('ui.battle.end_turn.not_deployed_red', '還沒派兵上場！'), 3, { placement: 'center', color: new Color(255, 70, 60, 255) });
-    }
-    if (!this.bridge.isAutoPlayActive && units && noPlayerUnits) {
-      c.deployRuntime?.showToast(services().i18n.tr('ui.battle.end_turn.not_deployed_red', '還沒派兵上場！'), 3, { placement: 'center', color: new Color(255, 70, 60, 255) });
+    // 沒派兵上場一律用紅字提醒：手動被擋時、自動代打（不擋回合）時都提示場上沒有我方單位
+    const notDeployedRed = (): void => c.deployRuntime?.showToast(services().i18n.tr('ui.battle.end_turn.not_deployed_red', '還沒派兵上場！'), 3, { placement: 'center', color: new Color(255, 70, 60, 255) });
+    if (this.bridge.isAutoPlayActive && units && endTurnNeedsDeploy(units.values(), Faction.Player)) notDeployedRed();
+    if (!this.bridge.isAutoPlayActive && units && endTurnNeedsDeploy(units.values(), Faction.Player)) {
+      notDeployedRed();
       // 被擋下時兵種卡列輕閃，讓玩家一眼看到該往哪裡部署（PROG-2-10812）
       c.battleScenePanel?.flashTroopCards?.();
       // 被擋下也要同步常駐提示：開局或全滅時提示應已顯示，這裡兜底不漏
