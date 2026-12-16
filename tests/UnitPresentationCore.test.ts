@@ -321,13 +321,14 @@ console.log('UnitPresentationCore retreat facing ok');
         assert.ok(src.includes('generalMissingFallbackOrder(currentGeneralMissingFallback())'), 'syncGeneralFallback 應依設定決定回退順序');
         assert.ok(src.includes("fallbackOrder.includes('standee') && needsStandeeFallback("), '站牌只能在站牌模式下出現');
     });
-    suite.test('騎馬武將顯示比例：騎手頭與上身為步行版 0.9 倍，馬等比放大，只動顯示、腳底不動', () => {
+    suite.test('騎馬武將顯示比例：騎手頭與上身等於步行版（只看人不算馬），馬等比放大，只動顯示、腳底不動', () => {
         const walk = generalSpineConfig('zhang-fei', null, 0)!;
+        assert.ok(Math.abs(walk.displayScale / 0.22 - 0.65) <= 0.01, '步戰武將約為舊顯示的 0.65 倍（同深度騎兵含馬高）');
         const riders: Record<string, number> = { lu_bu: 0.49351, guan_yu: 0.48243, zhao_yun: 0.47182 };
         for (const key of Object.keys(riders)) {
             const m = mountedScaleFor(key);
             const effective = (m.displayScale / walk.displayScale) * riders[key];
-            assert.ok(Math.abs(effective - 0.9) <= 0.01, `${key} 騎手有效比例 ${effective.toFixed(3)} 應為步行版 0.9 倍（battle-mounted-scale.json headMatch）`);
+            assert.ok(Math.abs(effective - 1.0) <= 0.01, `${key} 騎手有效比例 ${effective.toFixed(3)} 應等於步行版（battle-mounted-scale.json headMatch）`);
             assert.ok(m.labelToFoot > walk.labelToFoot, `${key} 頭頂標籤要隨放大抬高`);
         }
         const zhao = generalSpineConfig('zhao-yun', null, 1);
@@ -337,10 +338,10 @@ console.log('UnitPresentationCore retreat facing ok');
         }
         // 資料缺漏／不合理時退回舊顯示（倍率 1）
         const bad = mountedScaleFor('lu_bu', { defaultRiderRootScale: 0, headMatch: 1, labelToFootRatio: 1.35, generals: {} });
-        assert.equal(bad.displayScale, 0.22);
-        assert.equal(bad.labelToFoot, 230);
+        assert.equal(bad.displayScale, walk.displayScale);
+        assert.equal(bad.labelToFoot, walk.labelToFoot);
         // 武將不在表內：用預設騎手比例
-        assert.ok(mountedScaleFor('nobody').displayScale > 0.4);
+        assert.ok(mountedScaleFor('nobody').displayScale > walk.displayScale * 1.8);
     });
     suite.test('資訊列避讓：以資訊列實際下緣為上界，只有腳底 x 落在資訊列底下才避讓，並可用不同畫面尺寸換算', () => {
         const bars = [{ left: -350, right: 350, bottom: 300 }, { left: -340, right: 0, bottom: 280 }];

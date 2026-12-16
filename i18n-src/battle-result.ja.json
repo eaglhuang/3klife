@@ -1,3 +1,5 @@
 {
-  "battle.ally.settle_relation": "同盟{0}の戦後：我が方との邦交 {1}"
+  "battle.ally.settle_relation": "同盟{0}の戦後：我が方との邦交 {1}",
+  "battle.result.firstBattleTickets": "連線券 ×{0}。教官ガチャで十連できます。",
+  "ui.battle.shield_granted.float": "シールド +{0}"
 }

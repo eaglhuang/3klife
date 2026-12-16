@@ -143,7 +143,7 @@ import { jobChangeEntryState, JOB_CHANGE_ENTRY_LABEL } from '../../core/systems/
 import type { JobWiringGeneral } from '../../core/systems/JobChangeWiring';
 import { OverlayCandidate, pickTopOverlay } from '../core/OverlayStack';
 import { bindLobbyShowToast, bindUiBackRequested, requestUiBack } from '../core/LobbyGlobalEventBridge';
-import { DomesticPanelController } from '../core/DomesticPanelController';
+import { autoDomesticLine, DomesticPanelController } from '../core/DomesticPanelController';
 import { FAST_FORWARD_MAX_SEASONS, FAST_FORWARD_REASON_TEXT, fastForwardSeasons } from '../../core/systems/SeasonFastForward';
 import { BREEDING_MIN_AGE } from '../../core/systems/BreedingSystem';
 import { RECRUIT_ROWS_PER_PAGE, RecruitHallController, recruitHallAccess } from '../core/RecruitHallController';
@@ -3040,6 +3040,9 @@ export class LobbyScene extends Component {
      */
     private async _mountDomestic(): Promise<void> {
         const gacha = this._localGachaService;
+        // 手動按按鈕與換季自動做（自動治理）共用這一條入帳路徑（PROG-2-12384）
+        const choose = (taskId: DomesticTaskId) => services().session.chooseDomesticTask(taskId, (amount) => { gacha.grantCurrency('gold', amount); });
+        services().session.bindDomesticRunner(choose);
         const domestic = new DomesticPanelController({
             log: () => services().session.domesticLog,
             season: () => services().session.gameTime.totalSeasonsElapsed,
@@ -3050,7 +3053,7 @@ export class LobbyScene extends Component {
             t: (key: string, ...args: Array<string | number>) => services().i18n.t(key, ...args.map(String)),
             eventLine: () => services().session.governanceEventNotice,
             journalPending: () => services().session.pendingMorningJournalCount + (services().session.seasonChronicleUnread ? 1 : 0),
-            choose: (taskId: DomesticTaskId) => services().session.chooseDomesticTask(taskId, (amount) => { gacha.grantCurrency('gold', amount); }),
+            choose,
             // 任務格指派武將（GOV-04 / PROG-2-1159）：產出依武將屬性；指派變動即存檔
             candidates: () => services().session.roster
                 .filter((general) => general.status !== 'dead')
@@ -6413,6 +6416,7 @@ export class LobbyScene extends Component {
                     services().event.emit('SHOW_TOAST', { message, duration: 3 });
                 }
                 // 季度治理報告與治理事件（領地治理 §G，PROG-2-1773）
+                if (payload?.autoDomestic) services().event.emit('SHOW_TOAST', { message: autoDomesticLine((key, ...args) => services().i18n.t(key, ...args.map(String)), payload.autoDomestic), duration: 4 });
                 if (payload?.governanceReport) services().event.emit('SHOW_TOAST', { message: payload.governanceReport, duration: 3 });
                 if (payload?.domesticOutcomeCues?.length) this._playDomesticSeasonCues(payload.domesticOutcomeCues);
                 if (payload?.governanceEventLine) services().event.emit('SHOW_TOAST', { message: payload.governanceEventLine, duration: 3 });
