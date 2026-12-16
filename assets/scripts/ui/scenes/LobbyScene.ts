@@ -331,7 +331,11 @@ import { isDescendant } from '../../core/systems/ChildMagistrate';
 import { ITEM_JOB_CHANGE_ORDER, ITEM_TRIAL_TICKET } from '../../core/systems/PlayerInventory';
 import { ITEM_ORACLE_TOKEN, ITEM_WOOD } from '../../core/systems/ItemDef';
 import { JOB_CHANGE_ORDER_OFFER } from '../../core/systems/ItemShopPricing';
-import { PrisonerPopupController } from '../core/PrisonerPopupController';
+import { PrisonerDisposalController } from '../core/PrisonerDisposalController';
+import { sceneArtPath } from '../../core/life/LifeSceneArt';
+import { getBigImageCache } from '../../core/bigimage/BigImageLoaderCc';
+import type { BigImageHandle } from '../../core/bigimage/BigImageCache';
+import { battleTr } from '../../core/managers/BattleTr';
 import { PrisonCellPanel, type PrisonCellButtonBinding } from '../core/PrisonCellPanel';
 import { DUPLICATE_INFUSION_VALUE, infusionTargetsOf, rebirthTargetsOf, splitOwnedDuplicates, starUpTargetsOf, type DuplicatePullChoice, type DuplicatePullEntry } from '../core/DuplicatePullPopupController';
 import { buildLobbyScout, ScoutPanelController, type LobbyScout } from '../core/ScoutPanelController';
@@ -346,7 +350,6 @@ import { COMBO_ULTIMATE_MULTIPLIER, COMBO_ULTIMATE_PAIRS } from '../../battle/sh
 import { comboHandSources, listCombos } from '../../core/systems/ComboRoster';
 import { LEAD_BUSY_NOTICE_KEY, SortieSetupController, type SortieDeckCardInfo, type SortieRole, type SortieStripCell } from '../core/SortieSetupController';
 import { parsePreBattleWeights, type PreBattleWeights } from '../../core/systems/PreBattleRecommend';
-import type { PowDecision } from '../../core/systems/PrisonerOfWar';
 import { OracleCouple, SageOracleController } from '../core/SageOracleController';
 import { buildRetireReviewTexts, RETIRE_REVIEW_OPEN_EVENT, withRetireReviewFallback, type RetireReviewOpenPayload } from '../core/RetireReviewController';
 import { formatDeathNotice, formatForcedRetirementNotice } from '../core/LifeVitalityPresenter';
@@ -724,7 +727,8 @@ export class LobbyScene extends Component {
     private _marriageProposalHost: UIScreenPreviewHost | null = null;
     private _marriageProposal: MarriageProposalPopupController | null = null;
     private _yearReport: YearReportController<UIScreenPreviewHost> | null = null;
-    private _prisoner: PrisonerPopupController | null = null;
+    private _prisoner: PrisonerDisposalController | null = null;
+    private _prisonerArt: BigImageHandle | null = null;
     /** 監獄列表彈窗與大廳入口（PROG-2-11639）：列表、三鈕規則都在 PrisonCellPanel */
     private _prisonCell: PrisonCellPanel<UIScreenPreviewHost> | null = null;
     /** 官職晉升解鎖彈窗（PROG-2-9151）：晉升後列出新開放的功能與下一階預告 */
@@ -2801,7 +2805,7 @@ export class LobbyScene extends Component {
 
     /** 送禮成功：俘虜窗的頭像旁說謝謝（沒有頭像節點就略過，不影響送禮） */
     private _thankForGift(generalId: string): void {
-        const anchor = this._prisonerHost?.binder?.getNode('powPortraitMask') ?? null;
+        const anchor = this._prisonerHost?.binder?.getNode('dispPortraitMask') ?? null;
         if (!anchor || !anchor.isValid) return;
         showAvatarTalk(anchor, generalId, 'gift_thanks');
     }
@@ -7126,25 +7130,45 @@ export class LobbyScene extends Component {
 
     private async _mountPrisonerPopup(): Promise<void> {
         const gacha = this._localGachaService;
-        const prisoner = new PrisonerPopupController({
+        const prisoner = new PrisonerDisposalController({
             session: services().session,
             wallet: {
                 gold: () => gacha.getCurrencyAmount('gold'),
                 spendGold: (amount) => gacha.spendCurrency('gold', amount),
             },
+            translate: (key, fallback, ...args) => battleTr(key, fallback, ...args),
         });
         this._prisoner = prisoner;
 
-        const decide = (decision: PowDecision): void => { void this._onClickPrisonerDecision(decision); };
-        this._prisonerHost = await this._mountPreviewScreenHost('PrisonerPopupHost', 'prisoner-popup-screen', [
-            { buttonId: 'btnClosePow', handler: () => { if (this._prisonerPopupUsable()) this._closePrisonerPopup(); } },
-            { buttonId: 'btnPrevPow', handler: () => { if (!this._prisonerPopupUsable()) return; prisoner.cycle(-1); this._refreshPrisonerPopup(); } },
-            { buttonId: 'btnNextPow', handler: () => { if (!this._prisonerPopupUsable()) return; prisoner.cycle(1); this._refreshPrisonerPopup(); } },
-            { buttonId: 'btnPersuade', handler: () => { decide('persuade'); } },
-            { buttonId: 'btnGift', handler: () => { void this._onClickPrisonerGift(); } },
-            { buttonId: 'btnRecruit', handler: () => { decide('recruit'); } },
-            { buttonId: 'btnImprison', handler: () => { decide('imprison'); } },
-            { buttonId: 'btnRelease', handler: () => { decide('release'); } },
+        // 先選再按確定：選項只改選擇，金鈕才執行；灰掉的按鈕（view.enabled=false）一律不處理
+        const act = (id: string, fn: () => void | Promise<unknown>): { buttonId: string; handler: () => void } => ({
+            buttonId: id,
+            handler: () => {
+                if (!this._prisonerPopupUsable()) return;
+                if (this._prisoner?.getView().enabled[id] === false) return;
+                void Promise.resolve(fn()).catch((error) => {
+                    UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 俘虜處置失敗', error);
+                    services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '俘虜處置失敗', duration: 2.5 });
+                }).finally(() => this._refreshPrisonerPopup());
+            },
+        });
+        this._prisonerHost = await this._mountPreviewScreenHost('PrisonerPopupHost', 'prisoner-disposal-screen', [
+            act('btnDispBack', () => this._closePrisonerPopup()),
+            act('btnOptPersuade', () => { prisoner.select('persuade'); }),
+            act('btnOptRecruit', () => { prisoner.select('recruit'); }),
+            act('btnOptImprison', () => { prisoner.select('imprison'); }),
+            act('btnOptRelease', () => { prisoner.select('release'); }),
+            act('btnDispGift', () => this._onClickPrisonerGift()),
+            act('btnDispPrimary', async () => {
+                if (prisoner.phase === 'choose') { await prisoner.confirm(); return; }
+                if (!prisoner.next()) this._closePrisonerPopup();
+            }),
+            act('btnDispSecondary', () => {
+                if (prisoner.phase === 'choose') { prisoner.cycle(1); return; }
+                const id = prisoner.joinedGeneralId;
+                const config = id ? this._generals.find((g) => g.id === id) : null;
+                if (config) void this._openGeneralDetailDirect(config);
+            }),
         ]);
     }
 
@@ -7302,6 +7326,10 @@ export class LobbyScene extends Component {
         if (this._prisonerHost) {
             this._prisonerHost.node.active = false;
         }
+        const sprite = this._prisonerHost?.binder?.getSprite('dispBackdrop');
+        if (sprite?.isValid) sprite.spriteFrame = null;
+        this._prisonerArt?.release();
+        this._prisonerArt = null;
     }
 
     /**
@@ -7425,10 +7453,39 @@ export class LobbyScene extends Component {
         }
         const view = this._prisoner.getView();
         applyFlowView(binder, view);
-        // 俘虜敵將立繪：沿用六框的臉部對齊，框高 512
+        this._loadPrisonerBackdrop(binder);
+        // 俘虜立繪：放大貼滿左側框；框的尺寸取實際節點，臉部對齊規格依框高等比放大
         if (view.targetUid) {
-            this._applyFramePortraits(binder, 'prisoner', [view.targetUid], () => ['powPortraitMask', 'powPortrait'], { ...PORTRAIT_FRAME_SPEC, frameHeight: 512 });
+            const t = binder.getNode('dispPortraitMask')?.getComponent(UITransform);
+            const h = t && t.height > 0 ? t.height : 920;
+            const w = t && t.width > 0 ? t.width : 600;
+            const k = h / PORTRAIT_FRAME_SPEC.frameHeight;
+            this._applyFramePortraits(binder, 'prisoner', [view.targetUid], () => ['dispPortraitMask', 'dispPortrait'], {
+                frameWidth: w, frameHeight: h, faceHeight: PORTRAIT_FRAME_SPEC.faceHeight * k, eyeFromTop: PORTRAIT_FRAME_SPEC.eyeFromTop * k,
+            });
         }
+    }
+
+    /** 底圖用監獄場景（gov_prison），填滿不留邊；關窗時放開 */
+    private _loadPrisonerBackdrop(binder: NonNullable<UIScreenPreviewHost['binder']>): void {
+        if (this._prisonerArt) return;
+        const sprite = binder.getSprite('dispBackdrop');
+        const path = sceneArtPath('gov_prison');
+        if (!sprite || !path) return;
+        this._prisonerArt = getBigImageCache().acquire(path.replace(/\/spriteFrame$/, ''), {
+            onFull: (frame) => {
+                if (!sprite.isValid) return;
+                sprite.spriteFrame = frame;
+                sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+                const parent = sprite.node.parent?.getComponent(UITransform);
+                const t = sprite.node.getComponent(UITransform);
+                if (!parent || !t) return;
+                const k = Math.max(parent.width / frame.originalSize.width, parent.height / frame.originalSize.height);
+                t.setContentSize(frame.originalSize.width * k, frame.originalSize.height * k);
+                sprite.node.getComponent(Widget)?.destroy();
+                sprite.node.setPosition(0, 0);
+            },
+        });
     }
 
     private async _onClickPrisonerGift(): Promise<void> {
@@ -7457,20 +7514,6 @@ export class LobbyScene extends Component {
         if (!isPopupCovered(children, host.node.name)) return true;
         this._raisePopupsAboveHall();
         return false;
-    }
-
-    private async _onClickPrisonerDecision(decision: PowDecision): Promise<void> {
-        if (!this._prisoner || !this._prisonerPopupUsable()) {
-            return;
-        }
-        try {
-            await this._prisoner.decide(decision);
-        } catch (error) {
-            UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 俘虜處置失敗', error);
-            services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '俘虜處置失敗', duration: 2.5 });
-        } finally {
-            this._refreshPrisonerPopup();
-        }
     }
 
     private async _mountRetireReview(): Promise<void> {
