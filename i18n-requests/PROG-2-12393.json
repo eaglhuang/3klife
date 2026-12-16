@@ -1358,6 +1358,13 @@
       "screen": "mission",
       "maxWidth": 30,
       "note": "選人時武將說的話：姻緣、不拿手、性格 Playful；白話好笑；{0}=推薦的人 {1}=理由"
+    },
+    {
+      "key": "mission.def.DIP_TRADE_ENVOY.s.e41f94cb",
+      "zhTW": "你讓出一點利潤，換來對方長久的交情。",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "互市任務的結果敘事；原句「長久的好感」改「交情」，意思是兩邊的交情"
     }
   ]
 }

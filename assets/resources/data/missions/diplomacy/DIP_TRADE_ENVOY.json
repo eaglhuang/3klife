@@ -132,7 +132,7 @@
                   "eq": "FAIR",
                   "then": {
                     "kind": "effects",
-                    "narrative": "你讓出一點利潤，換來對方長久的好感。",
+                    "narrative": "你讓出一點利潤，換來對方長久的交情。",
                     "effects": [
                       {
                         "kind": "relation",
@@ -270,7 +270,7 @@
                   "eq": "FAIR",
                   "then": {
                     "kind": "effects",
-                    "narrative": "你讓出一點利潤，換來對方長久的好感。",
+                    "narrative": "你讓出一點利潤，換來對方長久的交情。",
                     "effects": [
                       {
                         "kind": "relation",
@@ -407,7 +407,7 @@
                   "eq": "FAIR",
                   "then": {
                     "kind": "effects",
-                    "narrative": "你讓出一點利潤，換來對方長久的好感。",
+                    "narrative": "你讓出一點利潤，換來對方長久的交情。",
                     "effects": [
                       {
                         "kind": "relation",
