@@ -61,8 +61,8 @@ function btn(parent: Node, name: string, x: number, y: number, w: number, label:
     return node;
 }
 
-const CANCEL_COLOR = new Color(70, 110, 160, 255); // 預設亮的選項
-const DANGER_COLOR = new Color(70, 52, 52, 255);   // 不亮，要刻意去點
+const CANCEL_COLOR = new Color(176, 132, 62, 255); // 預設亮的選項（金）
+const DANGER_COLOR = new Color(70, 52, 36, 255);    // 不亮，要刻意去點（深褐）
 
 /** 目前這局與上一局備份的簡述（走 save.restartInfo 查詢；查不到當作沒有） */
 export async function restartInfo(): Promise<SaveRestartInfoResult> {
@@ -83,9 +83,9 @@ export async function showRestartConfirm(parent: Node, kind: RestartKind, onDone
     if (kind === 'restart' && !current) return showMessage(parent, t('save.restart.confirm.title'), t('save.restart.fail.NO_SAVE'));
     if (kind === 'restore' && !backup) return showMessage(parent, t('save.restore.confirm.title'), t('save.restore.fail.NO_BACKUP'));
 
-    const root = box(parent, kind === 'restart' ? 'SaveRestartConfirm' : 'SaveRestoreConfirm', 4000, 4000, new Color(8, 12, 20, 210));
+    const root = box(parent, kind === 'restart' ? 'SaveRestartConfirm' : 'SaveRestoreConfirm', 4000, 4000, new Color(16, 11, 7, 210));
     root.addComponent(BlockInputEvents);
-    const panel = box(root, 'Panel', PANEL_W, PANEL_H, new Color(24, 32, 46, 252));
+    const panel = box(root, 'Panel', PANEL_W, PANEL_H, new Color(42, 30, 20, 252));
     text(panel, 'Title', TEXT_W, 64, t(`save.${kind}.confirm.title`), TITLE_SIZE).node.setPosition(0, 215, 0);
     const bodyKey = kind === 'restart' ? 'save.restart.confirm.brief' : (current ? 'save.restore.confirm.body' : 'save.restore.confirm.body_nocur');
     text(panel, 'Body', TEXT_W, 250, composeBriefBody(t(bodyKey), current, kind === 'restore' ? backup : null), BODY_SIZE).node.setPosition(0, 45, 0);
@@ -113,9 +113,9 @@ export async function showRestartConfirm(parent: Node, kind: RestartKind, onDone
 }
 
 function showMessage(parent: Node, title: string, body: string): Node {
-    const root = box(parent, 'SaveRestartMessage', 4000, 4000, new Color(8, 12, 20, 210));
+    const root = box(parent, 'SaveRestartMessage', 4000, 4000, new Color(16, 11, 7, 210));
     root.addComponent(BlockInputEvents);
-    const panel = box(root, 'Panel', PANEL_W, 400, new Color(24, 32, 46, 252));
+    const panel = box(root, 'Panel', PANEL_W, 400, new Color(42, 30, 20, 252));
     text(panel, 'Title', TEXT_W, 64, title, TITLE_SIZE).node.setPosition(0, 135, 0);
     text(panel, 'Body', TEXT_W, 140, body, BODY_SIZE).node.setPosition(0, 20, 0);
     btn(panel, 'Ok', 0, -130, BTN_W, t('save.io.close'), CANCEL_COLOR, () => { root.destroy(); });
