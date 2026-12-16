@@ -123,24 +123,89 @@ function renderWorkflowJobEnv(envMap) {
   ];
 }
 
-function renderUpstreamCheckoutStep(upstreamCheckout) {
+// Opt-in (workflow.cache.upstream): cache the upstream checkout under the commit the ref resolves to right now.
+// The cache key is that exact commit, so a moved ref is always a miss; if the lookup fails the run falls back to a
+// plain checkout of the ref under a run-unique key. The checked-out content is the same as without the cache.
+function renderUpstreamCacheLookupSteps(upstreamCheckout) {
+  const ref = typeof upstreamCheckout.ref === 'string' && upstreamCheckout.ref.trim() !== '' ? upstreamCheckout.ref.trim() : 'HEAD';
+  const slug = String(upstreamCheckout.repository).replace(/[^A-Za-z0-9_.-]+/g, '-');
+  return [
+    '      - name: Resolve ATM upstream commit',
+    '        id: upstream-ref',
+    '        shell: bash',
+    '        run: |',
+    `          sha="$(git ls-remote "https://github.com/${upstreamCheckout.repository}.git" "${ref}" | head -n 1 | cut -f1)"`,
+    '          if [[ "${sha}" =~ ^[0-9a-f]{40}$ ]]; then',
+    '            echo "checkout_ref=${sha}" >> "${GITHUB_OUTPUT}"',
+    `            echo "cache_key=atm-upstream-${slug}-\${sha}" >> "\${GITHUB_OUTPUT}"`,
+    '          else',
+    `            echo "checkout_ref=${ref}" >> "\${GITHUB_OUTPUT}"`,
+    `            echo "cache_key=atm-upstream-${slug}-unresolved-\${{ github.run_id }}-\${{ github.run_attempt }}" >> "\${GITHUB_OUTPUT}"`,
+    '          fi',
+    '',
+    '      - name: Restore ATM upstream cache',
+    '        id: upstream-cache',
+    '        uses: actions/cache/restore@v6',
+    '        with:',
+    `          path: ${upstreamCheckout.path}`,
+    '          key: ${{ steps.upstream-ref.outputs.cache_key }}',
+    '',
+  ];
+}
+
+function renderUpstreamCheckoutStep(upstreamCheckout, useCache = false) {
   if (!upstreamCheckout || typeof upstreamCheckout !== 'object') {
     return [];
   }
 
   const lines = [
+    ...(useCache ? renderUpstreamCacheLookupSteps(upstreamCheckout) : []),
     '      - name: Checkout ATM upstream',
+    ...(useCache ? ["        if: steps.upstream-cache.outputs.cache-hit != 'true'"] : []),
     '        uses: actions/checkout@v6',
     '        with:',
     `          repository: ${upstreamCheckout.repository}`,
     `          path: ${upstreamCheckout.path}`,
   ];
 
-  if (typeof upstreamCheckout.ref === 'string' && upstreamCheckout.ref.trim() !== '') {
+  if (useCache) {
+    lines.push('          ref: ${{ steps.upstream-ref.outputs.checkout_ref }}');
+    // The saved cache must not carry the job token that checkout would otherwise leave in .git/config.
+    lines.push('          persist-credentials: false');
+    lines.push('', '      - name: Save ATM upstream cache', "        if: steps.upstream-cache.outputs.cache-hit != 'true'", '        uses: actions/cache/save@v6', '        with:', `          path: ${upstreamCheckout.path}`, '          key: ${{ steps.upstream-ref.outputs.cache_key }}');
+  } else if (typeof upstreamCheckout.ref === 'string' && upstreamCheckout.ref.trim() !== '') {
     lines.push(`          ref: ${upstreamCheckout.ref}`);
   }
 
   return [...lines, ''];
+}
+
+// Opt-in (workflow.cache.nodeModules): reuse node_modules keyed by OS, Node version and the lockfile hash.
+// On a hit `npm ci` is skipped; on any miss the install runs exactly as before.
+function renderInstallSteps(workflow) {
+  if (!(workflow.cache && workflow.cache.nodeModules)) {
+    return ['      - name: Install dependencies', '        run: npm ci', ''];
+  }
+  return [
+    '      - name: Restore node_modules cache',
+    '        id: node-modules-cache',
+    '        uses: actions/cache/restore@v6',
+    '        with:',
+    '          path: node_modules',
+    `          key: node-modules-\${{ runner.os }}-node${workflow.nodeVersion}-\${{ hashFiles('package-lock.json') }}`,
+    '',
+    '      - name: Install dependencies',
+    "        if: steps.node-modules-cache.outputs.cache-hit != 'true'",
+    '        run: npm ci',
+    '',
+    '      - name: Save node_modules cache',
+    "        if: steps.node-modules-cache.outputs.cache-hit != 'true'",
+    '        uses: actions/cache/save@v6',
+    '        with:',
+    '          path: node_modules',
+    `          key: node-modules-\${{ runner.os }}-node${workflow.nodeVersion}-\${{ hashFiles('package-lock.json') }}`,
+    '',
+  ];
 }
 
 function renderWorkflowChangedFilesScript(changedFiles) {
@@ -249,10 +314,8 @@ function renderWorkflow(workflow, gateEntrypoints) {
     `          node-version: ${workflow.nodeVersion}`,
     '          cache: npm',
     '',
-    ...renderUpstreamCheckoutStep(upstreamCheckout),
-    '      - name: Install dependencies',
-    '        run: npm ci',
-    '',
+    ...renderUpstreamCheckoutStep(upstreamCheckout, Boolean(workflow.cache && workflow.cache.upstream)),
+    ...renderInstallSteps(workflow),
     '      - name: Collect changed files for ATM flow',
     '        id: changed',
     '        shell: bash',
