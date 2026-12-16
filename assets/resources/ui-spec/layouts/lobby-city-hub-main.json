@@ -523,7 +523,7 @@
             "id": "btnSub5",
             "widget": {
               "top": 40,
-              "left": 912
+              "left": 876
             },
             "width": 160,
             "height": 64,
@@ -545,7 +545,7 @@
             ]
           }
         ],
-        "width": 900
+        "width": 1060
       },
       {
         "type": "container",
