@@ -13,6 +13,7 @@
       "allowQuickResolve": "after-clear",
       "playerGeneralId": "zhang-fei",
       "enemyGeneralId": "lu-bu",
+      "captiveGeneralIds": ["zhang-liao", "jia-xu"],
       "backgroundId": "bg_normal_day",
       "weather": "WINDY",
       "battleTactic": "normal",
