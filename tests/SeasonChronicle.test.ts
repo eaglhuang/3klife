@@ -276,6 +276,14 @@ export function createSeasonChronicleSuite(): TestSuite {
         assert.isFalse(host.node.active);
     });
 
+    suite.test('沒有市井奇遇時：標題與框一起收掉、卡片收短不留空白', () => {
+        const base = { season: 3, trend: 't', gossip: [], encounterId: null, encounterChoice: null, read: false };
+        const off = seasonChronicleView(base as never, '春', null);
+        assert.isFalse(off.actives.encounterTitle);
+        assert.isFalse(off.actives.encounterBox);
+        assert.equals(354, off.cardHeight);
+    });
+
     // ── 市井奇遇資料開關（預設關；改由生活圈街上人物任務承接）──
     function setupOff(roster: GeneralConfig[], adapter = new MemoryStorageAdapter()): GameSession {
         const session = setup(roster, 0.99, adapter);
