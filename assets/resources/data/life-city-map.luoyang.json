@@ -308,9 +308,11 @@
       "name": "說書攤",
       "district": "market",
       "sceneId": "mkt_story",
-      "skills": [],
+      "skills": [
+        "storytelling"
+      ],
       "functionIds": [],
-      "status": "preparing",
+      "status": "open",
       "adjacent": [
         "mkt_snack",
         "mkt_fortune"
@@ -608,7 +610,7 @@
         "pottery"
       ],
       "functionIds": [],
-      "status": "preparing",
+      "status": "open",
       "adjacent": [
         "home_garden"
       ]
@@ -622,7 +624,7 @@
         "pickling"
       ],
       "functionIds": [],
-      "status": "preparing",
+      "status": "open",
       "adjacent": [
         "home_general",
         "home_nursery"
@@ -637,7 +639,7 @@
         "midwife"
       ],
       "functionIds": [],
-      "status": "preparing",
+      "status": "open",
       "adjacent": [
         "home_garden",
         "mkt_clinic"
@@ -939,7 +941,7 @@
         "herbal"
       ],
       "functionIds": [],
-      "status": "preparing",
+      "status": "open",
       "adjacent": [
         "out_peach"
       ]
@@ -1046,7 +1048,7 @@
         "beekeeping"
       ],
       "functionIds": [],
-      "status": "preparing",
+      "status": "open",
       "adjacent": [
         "out_bamboo"
       ]

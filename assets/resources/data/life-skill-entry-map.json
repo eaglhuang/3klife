@@ -73,7 +73,7 @@
       "batch": 4,
       "wired": true,
       "spotId": "mtn_deep",
-      "spotStatus": "preparing",
+      "spotStatus": "open",
       "hotspotId": "skill_herbal",
       "hotspotName": "life.skill.herbal",
       "icon": {
@@ -106,7 +106,7 @@
       "batch": 4,
       "wired": true,
       "spotId": "home_general",
-      "spotStatus": "preparing",
+      "spotStatus": "open",
       "hotspotId": "skill_weaving",
       "hotspotName": "life.skill.weaving",
       "icon": {
@@ -352,7 +352,7 @@
       "batch": 5,
       "wired": true,
       "spotId": "home_general",
-      "spotStatus": "preparing",
+      "spotStatus": "open",
       "hotspotId": "skill_dyeing",
       "hotspotName": "life.skill.dyeing",
       "icon": {
@@ -368,7 +368,7 @@
       "batch": 5,
       "wired": true,
       "spotId": "home_general",
-      "spotStatus": "preparing",
+      "spotStatus": "open",
       "hotspotId": "skill_pottery",
       "hotspotName": "life.skill.pottery",
       "icon": {
@@ -384,7 +384,7 @@
       "batch": 5,
       "wired": true,
       "spotId": "home_general",
-      "spotStatus": "preparing",
+      "spotStatus": "open",
       "hotspotId": "skill_rope",
       "hotspotName": "life.skill.rope",
       "icon": {
@@ -416,7 +416,7 @@
       "batch": 5,
       "wired": true,
       "spotId": "home_garden",
-      "spotStatus": "preparing",
+      "spotStatus": "open",
       "hotspotId": "skill_pickling",
       "hotspotName": "life.skill.pickling",
       "icon": {
@@ -480,7 +480,7 @@
       "batch": 5,
       "wired": true,
       "spotId": "out_orchard",
-      "spotStatus": "preparing",
+      "spotStatus": "open",
       "hotspotId": "skill_beekeeping",
       "hotspotName": "life.skill.beekeeping",
       "icon": {
@@ -512,7 +512,7 @@
       "batch": 5,
       "wired": true,
       "spotId": "mtn_deep",
-      "spotStatus": "preparing",
+      "spotStatus": "open",
       "hotspotId": "skill_stargazing",
       "hotspotName": "life.skill.stargazing",
       "icon": {
@@ -624,7 +624,7 @@
       "batch": 5,
       "wired": true,
       "spotId": "home_nursery",
-      "spotStatus": "preparing",
+      "spotStatus": "open",
       "hotspotId": "skill_midwife",
       "hotspotName": "life.skill.midwife",
       "icon": {
