@@ -21,6 +21,20 @@
 import { offlinePersonalityOf, type OfflineBehaviorGeneral } from './OfflinePersonalityBehavior';
 import { resolveMaxLifespan } from './GeneralAging';
 import type { GeneralPersonalityType } from '../models/GeneralUnit';
+import chronicleConfigData from '../../../resources/data/season-chronicle-config.json';
+
+export interface SeasonChronicleConfig {
+    /** 季報是否出市井奇遇二選一；false 時不產生、讀檔時也略過（程式與內容保留） */
+    readonly streetEncounterEnabled: boolean;
+}
+
+export function parseSeasonChronicleConfig(raw: unknown): SeasonChronicleConfig {
+    const v = raw && typeof raw === 'object' ? (raw as { streetEncounterEnabled?: unknown }).streetEncounterEnabled : undefined;
+    return { streetEncounterEnabled: v === true };
+}
+
+/** 資料開關（season-chronicle-config.json）；預設關 */
+export const SEASON_CHRONICLE_CFG: SeasonChronicleConfig = parseSeasonChronicleConfig(chronicleConfigData);
 
 export type CityEncounterId = 'HU_MERCHANT' | 'BLACKSMITH' | 'ROAD_DOCTOR' | 'TAOIST';
 
@@ -192,6 +206,7 @@ export function gossipLineOf(general: ChronicleGeneral, random: () => number): s
 /** 合成季報；同一季不重複的兩位武將，不足時一位，名冊空時沒有世家風雲 */
 export function synthesizeSeasonChronicle(
     input: { season: number; nations: readonly ChronicleNation[]; generals: readonly ChronicleGeneral[] }, random: () => number,
+    streetEncounterEnabled: boolean = SEASON_CHRONICLE_CFG.streetEncounterEnabled,
 ): SeasonChronicleState {
     const trend = worldTrendOf(input.nations, random);
     let pool = input.generals.filter((g) => g.status !== 'dead' && !g.isMentorCard && (g.age ?? SEASON_CHRONICLE_TUNING.minAge) >= SEASON_CHRONICLE_TUNING.minAge);
@@ -201,6 +216,7 @@ export function synthesizeSeasonChronicle(
         gossip.push(gossipLineOf(picked, random));
         pool = pool.filter((g) => g.id !== picked.id);
     }
+    if (!streetEncounterEnabled) return { season: input.season, trend, gossip, encounterId: null, encounterChoice: null, read: false };
     const encounter = CITY_ENCOUNTERS[pickIndex(CITY_ENCOUNTERS.length, random)];
     return { season: input.season, trend, gossip, encounterId: encounter.id, encounterChoice: null, read: false };
 }
@@ -290,12 +306,13 @@ export function applyEncounterToRoster<T extends EncounterRosterGeneral>(
     });
 }
 
-export function normalizeSeasonChronicle(value: unknown): SeasonChronicleState {
+/** 讀檔正規化；市井奇遇關閉時一律略過存檔裡的奇遇（含沒選的），不扣東西、不留「請先抉擇」 */
+export function normalizeSeasonChronicle(value: unknown, streetEncounterEnabled: boolean = SEASON_CHRONICLE_CFG.streetEncounterEnabled): SeasonChronicleState {
     if (!value || typeof value !== 'object') return copySeasonChronicle(EMPTY_SEASON_CHRONICLE);
     const v = value as Partial<SeasonChronicleState>;
     const season = typeof v.season === 'number' && Number.isFinite(v.season) ? Math.floor(v.season) : -1;
     if (season < 0) return copySeasonChronicle(EMPTY_SEASON_CHRONICLE);
-    const encounterId = cityEncounterDef(v.encounterId as CityEncounterId)?.id ?? null;
+    const encounterId = streetEncounterEnabled ? (cityEncounterDef(v.encounterId as CityEncounterId)?.id ?? null) : null;
     const choice = v.encounterChoice === 0 || v.encounterChoice === 1 ? v.encounterChoice : null;
     return {
         season,
@@ -328,12 +345,12 @@ export function archiveSeasonChronicle(
 }
 
 /** 讀檔正規化：濾掉壞資料與重複季，新的在前，最多 CHRONICLE_ARCHIVE_LIMIT 季 */
-export function normalizeChronicleArchive(value: unknown): SeasonChronicleState[] {
+export function normalizeChronicleArchive(value: unknown, streetEncounterEnabled: boolean = SEASON_CHRONICLE_CFG.streetEncounterEnabled): SeasonChronicleState[] {
     if (!Array.isArray(value)) return [];
     const seen = new Set<number>();
     const entries: SeasonChronicleState[] = [];
     for (const raw of value) {
-        const entry = normalizeSeasonChronicle(raw);
+        const entry = normalizeSeasonChronicle(raw, streetEncounterEnabled);
         if (entry.season < 0 || seen.has(entry.season)) continue;
         seen.add(entry.season);
         entries.push({ ...entry, read: true });

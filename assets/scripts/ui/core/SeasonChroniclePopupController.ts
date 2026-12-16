@@ -75,7 +75,7 @@ export function seasonChronicleView(
             chronicleTitle: `${archivedPage ? CHRONICLE_HEADINGS.archivePrefix : ''}${CHRONICLE_HEADINGS.title}${seasonLabel}`,
             chronicleTrend: `${CHRONICLE_HEADINGS.trend}${state.trend}`,
             chronicleGossip: `${CHRONICLE_HEADINGS.gossip}\n${gossip.join('\n')}`,
-            encounterTitle: def ? `${CHRONICLE_HEADINGS.encounter}${def.title}` : CHRONICLE_HEADINGS.encounter,
+            encounterTitle: def ? `${CHRONICLE_HEADINGS.encounter}${def.title}` : '',
             encounterDesc: def?.desc ?? '',
             encounterNote: pending
                 ? `${a?.label}：${a?.note}　／　${b?.label}：${b?.note}${stockLine ? `
