@@ -2,7 +2,7 @@
 /**
  * StorytellingPlay — 說書「說書接話」
  * 共八段故事，每段三秒。每段開頭的提示牌會指定語氣：喜（扇子）、怒（醒木）、懸（懸念卷軸）。
- * 聽眾情緒條會慢慢往下掉；在該段內點中正確語氣鈕，情緒大升；點錯語氣則扣分。
+ * 聽眾情緒條從 0.8 起、每秒掉 0.05（閒置約 6 秒走人）；在該段內點中正確語氣鈕，情緒大升；點錯語氣則扣分。
  * 情緒條一旦掉到一半以下，聽眾走了，失敗。走到最後情緒八成以上算成功，否則平手。
  * 專屬變化：每回故事的段落語氣順序隨機。
  */
@@ -15,7 +15,7 @@ const CUE_TINT: Record<Tone, PartTint> = { joy: 'gold', anger: 'bad', hang: 'col
 
 export const SEG_COUNT = 8;
 export const SEG_SEC = 3;
-const START_MOOD = 0.6;
+const START_MOOD = 0.8; // 閒置約 6 秒（兩段）才會被聽眾走光；舊值 0.6 只撐 2 秒，一開場就失敗
 const DECAY = 0.05;
 const GAIN = 0.3;
 const PENALTY = 0.15;

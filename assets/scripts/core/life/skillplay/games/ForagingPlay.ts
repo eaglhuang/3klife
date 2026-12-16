@@ -16,7 +16,7 @@ const PATCH_X = [0.06, 0.36, 0.66, 0.06, 0.36, 0.66];
 const PATCH_Y = [0.55, 0.55, 0.55, 0.22, 0.22, 0.22];
 
 const art: ArtPart[] = [
-    { id: 'bg', slot: 'background', shape: 'range_field', sprite: 'life/skill-art/popups/foraging', source: 'existing', fx: 0, fy: 0, fw: 1, fh: 1 },
+    { id: 'bg', slot: 'background', shape: 'range_field', source: 'existing', fx: 0, fy: 0, fw: 1, fh: 1 },
     ...Array.from({ length: SLOTS }, (_, i) => ({
         id: `patch${i}`, slot: 'target' as const, shape: 'grass_tuft' as const, source: 'vector' as const,
         fx: PATCH_X[i], fy: PATCH_Y[i], fw: 0.28, fh: 0.28, missingArt: i === 0 ? '草叢（可食與毒草兩種葉色）' : undefined,

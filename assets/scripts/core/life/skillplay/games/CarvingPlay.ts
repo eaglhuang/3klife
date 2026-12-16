@@ -104,6 +104,7 @@ class CarvingInstance implements SkillPlayInstance {
         return {
             parts,
             statusKey: 'life.play.carving2.status', statusArgs: [String(Math.round(clamp(this.good / CARVE_TIME, 0, 1) * 100))],
+            progress: clamp(this.good / CARVE_TIME, 0, 1),
             twistKey: `life.play.carving2.twist.${this.grainId}`, twistArgs: [],
         };
     }

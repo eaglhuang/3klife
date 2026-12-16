@@ -25,6 +25,15 @@ export function skillPopupArtPath(skillId: string): string | null {
     return `${SKILL_POPUP_ART_DIR}/${id}`;
 }
 
+/**
+ * 技能彈出插圖的貼圖路徑。這批 png 的 .meta 是 texture 型別（沒有 spriteFrame 子資產），
+ * 所以不能用 SpriteFrame 載入，要載 `<路徑>/texture` 的 Texture2D 再包成 SpriteFrame。
+ */
+export function skillPopupArtTexturePath(skillId: string): string | null {
+    const p = skillPopupArtPath(skillId);
+    return p === null ? null : `${p}/texture`;
+}
+
 /** 該技能是否應嘗試讀取彈出插圖（代號合法且不在缺圖清單）。 */
 export function hasSkillPopupArt(skillId: string): boolean {
     return skillPopupArtPath(skillId) !== null && !SKILL_POPUP_ART_MISSING.includes(skillId.trim());

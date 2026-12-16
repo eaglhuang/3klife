@@ -196,11 +196,13 @@ export class ActionCommandComposite extends CompositePanel {
             (reason ? `\n${reason}` : points?.current !== undefined ? `\n${i18n.t('battle.tactics.points_full', String(points.current), String(points.max))}` : '');
         // 有兩個字的原因就直接寫在按鈕上（例如「待風」），沒有才寫「受限」（PROG-2-9333）
         // 點數不夠時照樣寫目前點數（灰字），玩家才看得到還差多少，不會只看到「受限」
-        const pointText = points?.current !== undefined
-            ? (points.current > 99 ? '99+' : i18n.t('battle.tactics.points', String(Math.max(0, Math.floor(points.current))))) : null;
-        this._tacticsButtonCaption = reason === tacticReasonText(TACTIC_REASON_NO_POINTS) && pointText ? `${tacticsName}\n${pointText}`
+        // 有點數時標題寫「計謀點」、下一行只放數字（「計謀點 20」），不再和量表「鼓舞」混淆；沒點數維持「計謀」
+        // 新鍵翻譯管理員補齊前缺譯時顯示繁中原文（tr 保底，不會露出鍵名）
+        const pointsTitle = i18n.tr('battle.tactics.points_title', '計謀點');
+        const pointNumber = points?.current !== undefined ? (points.current > 99 ? '99+' : String(Math.max(0, Math.floor(points.current)))) : null;
+        this._tacticsButtonCaption = reason === tacticReasonText(TACTIC_REASON_NO_POINTS) && pointNumber ? `${pointsTitle}\n${pointNumber}`
             : reason ? `${tacticsName}\n${shortReason || i18n.t('battle.tactics.limited')}`
-            : pointText ? `${tacticsName}\n${pointText}` : tacticsName;
+            : pointNumber ? `${pointsTitle}\n${pointNumber}` : tacticsName;
         this._tacticEnabled = points?.enabled ?? true;
         // 天氣禁用：變灰但保留點擊，讓點擊後的天氣 Toast 出得來（PROG-2-0597）
         this._tacticClickable = this._tacticEnabled || reason === tacticReasonText(TACTIC_REASON_WEATHER);

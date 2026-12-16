@@ -5,6 +5,7 @@
   "layer": "Popup",
   "bundle": "lobby_ui",
   "layout": "sortie-setup-main",
+  "layoutPortrait": "sortie-setup-main.portrait",
   "skin": "sortie-setup-screen.skin",
   "validation": {
     "devices": [

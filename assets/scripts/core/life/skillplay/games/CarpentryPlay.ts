@@ -44,7 +44,7 @@ const art: ArtPart[] = [
 ];
 
 const controls: PlayControl[] = [
-    { id: 'saw', labelKey: 'life.play.carpentry.saw', kind: 'hold', shape: 'saw', fx: 0.04, fy: 0.02, fw: 0.3, fh: 0.2, tint: 'oolong' },
+    { id: 'saw', labelKey: 'life.play.carpentry.saw', kind: 'hold', shape: 'button', fx: 0.04, fy: 0.02, fw: 0.3, fh: 0.2, tint: 'good' },
     { id: 'up', labelKey: 'life.play.carpentry.up', kind: 'tap', shape: 'button', fx: 0.38, fy: 0.02, fw: 0.28, fh: 0.2, tint: 'ok' },
     { id: 'down', labelKey: 'life.play.carpentry.down', kind: 'tap', shape: 'button', fx: 0.7, fy: 0.02, fw: 0.28, fh: 0.2, tint: 'ok' },
 ];
@@ -123,6 +123,7 @@ class CarpentryInstance implements SkillPlayInstance {
         return {
             parts,
             statusKey: 'life.play.carpentry.status', statusArgs: [String(Math.round(this.x * 100)), String(this.jams)],
+            progress: this.x,
             twistKey: `life.play.carpentry.twist.${this.curveId}`, twistArgs: [],
         };
     }

@@ -4,7 +4,8 @@ import * as path from 'path';
 import { GENERAL_MISSING_FALLBACK_DEFAULT, currentGeneralMissingFallback, generalMissingFallbackOrder, setGeneralMissingFallback } from '../assets/scripts/battle/shared/UnitPresentationConfig';
 import { ActionClip, STOP_BRAKE_MIN_RATIO, UnitAction, UnitPresentationCore } from '../assets/scripts/battle/shared/UnitPresentationCore';
 import { DuelPresentationCore } from '../assets/scripts/battle/shared/DuelPresentationCore';
-import { MAX_WALK_ANIMATION_SPEED, generalSpineConfig, resolveRidingTier, soldierSpineConfig } from '../assets/scripts/battle/shared/UnitPresentationConfig';
+import { headroomAdjust, parseHeadroomTuning, DEFAULT_HEADROOM_TUNING } from '../assets/scripts/battle/shared/GeneralHeadroom';
+import { MAX_WALK_ANIMATION_SPEED, mountedScaleFor, generalSpineConfig, resolveRidingTier, soldierSpineConfig } from '../assets/scripts/battle/shared/UnitPresentationConfig';
 import { resolveClipName } from '../assets/scripts/battle/shared/UnitPresentationCore';
 import { ENEMY_CAVALRY_TINT, ENEMY_TROOP_TINT, troopSpineConfig } from '../assets/scripts/battle/shared/UnitPresentationConfig';
 import { selectDuelExchanges } from '../assets/scripts/battle/shared/DuelPresentationCore';
@@ -319,6 +320,49 @@ console.log('UnitPresentationCore retreat facing ok');
         const src = fs.readFileSync(path.resolve(__dirname, '..', 'assets/scripts/battle/views/UnitRenderer.ts'), 'utf8');
         assert.ok(src.includes('generalMissingFallbackOrder(currentGeneralMissingFallback())'), 'syncGeneralFallback 應依設定決定回退順序');
         assert.ok(src.includes("fallbackOrder.includes('standee') && needsStandeeFallback("), '站牌只能在站牌模式下出現');
+    });
+    suite.test('騎馬武將顯示比例：騎手頭與上身為步行版 0.9 倍，馬等比放大，只動顯示、腳底不動', () => {
+        const walk = generalSpineConfig('zhang-fei', null, 0)!;
+        const riders: Record<string, number> = { lu_bu: 0.49351, guan_yu: 0.48243, zhao_yun: 0.47182 };
+        for (const key of Object.keys(riders)) {
+            const m = mountedScaleFor(key);
+            const effective = (m.displayScale / walk.displayScale) * riders[key];
+            assert.ok(Math.abs(effective - 0.9) <= 0.01, `${key} 騎手有效比例 ${effective.toFixed(3)} 應為步行版 0.9 倍（battle-mounted-scale.json headMatch）`);
+            assert.ok(m.labelToFoot > walk.labelToFoot, `${key} 頭頂標籤要隨放大抬高`);
+        }
+        const zhao = generalSpineConfig('zhao-yun', null, 1);
+        if (zhao && zhao.path.includes('mount')) {
+            assert.equal(zhao.displayScale, mountedScaleFor('zhao_yun').displayScale);
+            assert.equal(zhao.footOffset.y, 0);
+        }
+        // 資料缺漏／不合理時退回舊顯示（倍率 1）
+        const bad = mountedScaleFor('lu_bu', { defaultRiderRootScale: 0, headMatch: 1, labelToFootRatio: 1.35, generals: {} });
+        assert.equal(bad.displayScale, 0.22);
+        assert.equal(bad.labelToFoot, 230);
+        // 武將不在表內：用預設騎手比例
+        assert.ok(mountedScaleFor('nobody').displayScale > 0.4);
+    });
+    suite.test('武將頭頂被資訊列蓋住：只算顯示下移／縮小，沒被蓋住的不動，移到上限仍被蓋住才縮（不低於下限）', () => {
+        // 沒被蓋住：不動
+        assert.deepEqual(headroomAdjust(100, 200, 400, 50, 0.7), { dy: 0, scale: 1 });
+        // 剛好頂到：不動
+        assert.deepEqual(headroomAdjust(200, 200, 400, 50, 0.7), { dy: 0, scale: 1 });
+        // 超出 30，可全靠下移
+        assert.deepEqual(headroomAdjust(230, 200, 400, 50, 0.7), { dy: 30, scale: 1 });
+        // 超出 80，下移上限 50，其餘改縮：腳點 330-50=... 頭頂要落在 400
+        const r = headroomAdjust(280, 200, 400, 50, 0.7);
+        assert.equal(r.dy, 50);
+        assert.ok(r.scale < 1 && r.scale >= 0.7, `scale ${r.scale}`);
+        assert.ok(Math.abs((280 - r.dy) + 200 * r.scale - 400) < 1e-9 || r.scale === 0.7);
+        // 蓋得極深：縮放不低於 minScale
+        assert.equal(headroomAdjust(500, 200, 400, 50, 0.7).scale, 0.7);
+        // 壞參數：不動
+        assert.deepEqual(headroomAdjust(NaN, 200, 400, 50, 0.7), { dy: 0, scale: 1 });
+        assert.deepEqual(headroomAdjust(100, 0, 400, 50, 0.7), { dy: 0, scale: 1 });
+        // 資料解析：缺漏用預設，不合理值用預設
+        assert.deepEqual(parseHeadroomTuning(undefined), DEFAULT_HEADROOM_TUNING);
+        assert.equal(parseHeadroomTuning({ topLimitRatio: 9 }).topLimitRatio, DEFAULT_HEADROOM_TUNING.topLimitRatio);
+        assert.equal(parseHeadroomTuning({ minScale: 0.8 }).minScale, 0.8);
     });
     return suite;
 }

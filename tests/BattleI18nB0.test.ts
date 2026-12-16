@@ -113,7 +113,9 @@ export function createBattleI18nB0Suite(): TestSuite {
                 Object.defineProperty(services(), 'i18n', { value: i18n, configurable: true });
                 const host: any = { _tacticsButton: null, _tacticsLabel: { string: '' }, _tacticsEnabledColor: null };
                 ActionCommandComposite.prototype.setTacticSummary.call(host, '火攻', { current: 3, max: 8, enabled: true });
-                assert.equals(expected[lang][0], host._tacticsLabel.string, lang);
+                // 有點數時標題用「計謀點」＋數字（新鍵翻譯管理員補齊前，讀取端缺譯顯示繁中）
+                const pointsTitle = (JSON.parse(fs.readFileSync(path.join(__dirname, `../assets/resources/i18n/${lang}.json`), 'utf8')) as Record<string, string>)['battle.tactics.points_title'] ?? '計謀點';
+                assert.equals(`${pointsTitle}\n3`, host._tacticsLabel.string, lang);
                 ActionCommandComposite.prototype.setTacticSummary.call(host, '火攻', { enabled: false }, '大雨');
                 assert.equals(expected[lang][1], host._tacticsLabel.string, lang);
                 ActionCommandComposite.prototype.setTacticSummary.call(host, '火攻', { enabled: true });

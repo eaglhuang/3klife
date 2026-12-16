@@ -1,0 +1,12 @@
+{
+  "task": "PROG-2-12359",
+  "requests": [
+    {
+      "key": "ui.academy.flow.settle.mentor_bonus",
+      "zhTW": "含師承共鳴加成 {0}%",
+      "screen": "academy-settle",
+      "maxWidth": 24,
+      "note": "學府結算畫面：本回合有師承共鳴加成時，結算增量那行下方顯示；{0} 為實際加成百分比（例 186）。沒有師承加成時不顯示"
+    }
+  ]
+}

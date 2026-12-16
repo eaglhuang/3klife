@@ -201,6 +201,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._cities.setMapSize(MAP_W, MAP_H);
         this._frontier = new FrontierSilhouetteLayer(child(this._content, 'frontier', MAP_W, MAP_H));
         this._frontier.setMapSize(MAP_W, MAP_H);
+        this._frontier.setNameResolver((id) => tr(`world.frontier.${id}`, TRIBE_NAMES[id] ?? id));
         const animHost = child(this._content, 'anim', MAP_W, MAP_H);
         this._anim = new WorldMapAnimLayer(animHost);
         this._anim.setMapSize(MAP_W, MAP_H);

@@ -1,0 +1,998 @@
+{
+  "id": "lobby-mission-detail-dialog-main.portrait",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1080,
+    "designHeight": 1920
+  },
+  "root": {
+    "type": "container",
+    "name": "LobbyMissionDetailDialogRoot",
+    "widget": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "transition": {
+      "enter": "scaleIn",
+      "exit": "scaleOut",
+      "duration": 0.22,
+      "easing": "backOut"
+    },
+    "children": [
+      {
+        "type": "button",
+        "name": "OverlayMask",
+        "id": "overlayMask",
+        "widget": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "skinSlot": "mission.dialog.overlay.mask",
+        "onClick": "onClose"
+      },
+      {
+        "type": "panel",
+        "name": "DialogCard",
+        "widget": {
+          "hCenter": 0,
+          "vCenter": 0
+        },
+        "width": 1032,
+        "height": 1760,
+        "skinSlot": "mission.dialog.card.bg",
+        "children": [
+          {
+            "type": "panel",
+            "name": "HeaderBar",
+            "width": "100%",
+            "height": 104,
+            "skinSlot": "mission.dialog.header.bg",
+            "layout": {
+              "type": "horizontal",
+              "spacing": 16,
+              "paddingTop": 8,
+              "paddingBottom": 8,
+              "paddingLeft": 24,
+              "paddingRight": 16
+            },
+            "children": [
+              {
+                "type": "container",
+                "name": "HeaderTitleGroup",
+                "width": "84%",
+                "height": 60,
+                "layout": {
+                  "type": "horizontal",
+                  "spacing": 14
+                },
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "DialogTitleLabel",
+                    "id": "dialogTitleLabel",
+                    "width": 200,
+                    "height": 56,
+                    "textKey": "mission.detail.ui.title",
+                    "text": "任務詳情",
+                    "styleSlot": "mission.dialog.label.header",
+                    "fontSize": 40
+                  },
+                  {
+                    "type": "container",
+                    "name": "HeaderMetaRow",
+                    "width": 380,
+                    "height": 44,
+                    "layout": {
+                      "type": "horizontal",
+                      "spacing": 10
+                    },
+                    "children": [
+                      {
+                        "type": "panel",
+                        "name": "MissionTypeBadge",
+                        "width": 220,
+                        "height": 44,
+                        "skinSlot": "mission.dialog.badge.type",
+                        "children": [
+                          {
+                            "type": "label",
+                            "name": "MissionTypeLabel",
+                            "id": "missionTypeLabel",
+                            "widget": {
+                              "top": 4,
+                              "left": 0,
+                              "right": 0
+                            },
+                            "height": 36,
+                            "styleSlot": "mission.dialog.label.badge",
+                            "bind": "missionTypeLabel",
+                            "fontSize": 28
+                          }
+                        ]
+                      },
+                      {
+                        "type": "panel",
+                        "name": "IntelPercentChip",
+                        "width": 140,
+                        "height": 44,
+                        "skinSlot": "mission.dialog.badge.intel",
+                        "layout": {
+                          "type": "horizontal",
+                          "spacing": 0,
+                          "paddingLeft": 8,
+                          "paddingRight": 8
+                        },
+                        "children": [
+                          {
+                            "type": "label",
+                            "name": "IntelPercentValue",
+                            "id": "intelPercentValue",
+                            "width": 60,
+                            "height": 36,
+                            "styleSlot": "mission.dialog.label.badge",
+                            "bind": "intelRevealPercent",
+                            "fontSize": 28
+                          },
+                          {
+                            "type": "label",
+                            "name": "IntelPercentUnit",
+                            "width": 30,
+                            "height": 36,
+                            "text": "%",
+                            "styleSlot": "mission.dialog.label.badge",
+                            "fontSize": 28
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "BtnClose",
+                "id": "btnClose",
+                "width": 88,
+                "height": 88,
+                "skinSlot": "mission.dialog.close.btn",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "CloseLabel",
+                    "width": "100%",
+                    "height": "100%",
+                    "text": "X",
+                    "styleSlot": "mission.dialog.label.close",
+                    "fontSize": 36
+                  }
+                ],
+                "onClick": "onClose"
+              }
+            ],
+            "widget": {
+              "top": 0,
+              "left": 0,
+              "right": 0
+            }
+          },
+          {
+            "type": "container",
+            "name": "Body",
+            "id": "body",
+            "widget": {
+              "top": 104,
+              "bottom": 200,
+              "left": 0,
+              "right": 0
+            },
+            "width": "100%",
+            "layout": {
+              "type": "vertical",
+              "spacing": 14,
+              "paddingTop": 14,
+              "paddingBottom": 14,
+              "paddingLeft": 16,
+              "paddingRight": 16
+            },
+            "children": [
+              {
+                "type": "container",
+                "name": "ColLeft",
+                "width": "100%",
+                "layout": {
+                  "type": "vertical",
+                  "spacing": 10,
+                  "paddingTop": 0,
+                  "paddingBottom": 0,
+                  "paddingLeft": 0,
+                  "paddingRight": 0,
+                  "resizeMode": "container"
+                },
+                "children": [
+                  {
+                    "type": "panel",
+                    "name": "OverviewPanel",
+                    "width": "100%",
+                    "skinSlot": "mission.dialog.section.bg",
+                    "layout": {
+                      "type": "vertical",
+                      "spacing": 4,
+                      "paddingTop": 10,
+                      "paddingBottom": 10,
+                      "paddingLeft": 14,
+                      "paddingRight": 14,
+                      "resizeMode": "container"
+                    },
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "OverviewTitleLabel",
+                        "width": "100%",
+                        "height": 40,
+                        "textKey": "mission.detail.ui.overview",
+                        "text": "任務概要",
+                        "styleSlot": "mission.dialog.label.section",
+                        "fontSize": 32
+                      },
+                      {
+                        "type": "label",
+                        "name": "MissionTitleLabel",
+                        "id": "missionTitleLabel",
+                        "width": "100%",
+                        "height": 48,
+                        "styleSlot": "mission.dialog.label.title",
+                        "bind": "missionTitle",
+                        "fontSize": 36
+                      },
+                      {
+                        "type": "label",
+                        "name": "MissionBriefLabel",
+                        "id": "missionBriefLabel",
+                        "width": "100%",
+                        "styleSlot": "mission.dialog.label.body",
+                        "bind": "missionBrief",
+                        "fontSize": 28
+                      }
+                    ]
+                  },
+                  {
+                    "type": "panel",
+                    "name": "IntelPanel",
+                    "width": "100%",
+                    "skinSlot": "mission.dialog.section.bg",
+                    "layout": {
+                      "type": "vertical",
+                      "spacing": 6,
+                      "paddingTop": 10,
+                      "paddingBottom": 10,
+                      "paddingLeft": 14,
+                      "paddingRight": 14,
+                      "resizeMode": "container"
+                    },
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "IntelTitleLabel",
+                        "width": "100%",
+                        "height": 40,
+                        "textKey": "mission.detail.ui.intel_title",
+                        "text": "情報揭示",
+                        "styleSlot": "mission.dialog.label.section",
+                        "fontSize": 32
+                      },
+                      {
+                        "type": "label",
+                        "name": "IntelBodyLabel",
+                        "id": "intelBodyLabel",
+                        "width": "100%",
+                        "styleSlot": "mission.dialog.label.body",
+                        "bind": "intelBody",
+                        "fontSize": 28
+                      },
+                      {
+                        "type": "panel",
+                        "name": "EnvScoutPanel",
+                        "id": "envScoutPanel",
+                        "skinSlot": "mission.dialog.env.bg",
+                        "width": "100%",
+                        "_doc": "環境偵察（PROG-2-0403）：事實（一條一行，最多四行）與風險／期限一行，位於情報區最下方。PROG-2-9152 把事實行加高，長事實會換行而不是縮成小字。",
+                        "layout": {
+                          "type": "vertical",
+                          "spacing": 4,
+                          "resizeMode": "container"
+                        },
+                        "children": [
+                          {
+                            "type": "label",
+                            "name": "EnvScoutTerrainLabel",
+                            "id": "envScoutTerrainLabel",
+                            "width": "100%",
+                            "styleSlot": "mission.dialog.label.body",
+                            "bind": "envScoutTerrainLine",
+                            "fontSize": 28
+                          },
+                          {
+                            "type": "label",
+                            "name": "EnvScoutWeatherLabel",
+                            "id": "envScoutWeatherLabel",
+                            "width": "100%",
+                            "styleSlot": "mission.dialog.label.body",
+                            "bind": "envScoutWeatherLine",
+                            "fontSize": 28
+                          }
+                        ]
+                      },
+                      {
+                        "type": "panel",
+                        "name": "IntelFogMask",
+                        "id": "intelFogMask",
+                        "skinSlot": "mission.dialog.fog.mask",
+                        "_doc": "情報度未滿 100% 時顯示；內容由 intelRevealPercent / intelFogVisible 決定。",
+                        "bind": "intelFogVisible",
+                        "children": [
+                          {
+                            "type": "label",
+                            "name": "IntelFogLabel",
+                            "_doc": "PROG-2-10170：提示列改入流程（原為貼底固定 84），高度隨文字加高，en／ja 長字不再壓到風險列。",
+                            "textKey": "mission.detail.ui.intel_fog",
+                            "text": "目前情報仍不完整，派探子再探可看得更清楚",
+                            "styleSlot": "mission.dialog.label.muted",
+                            "width": "100%",
+                            "fontSize": 28
+                          }
+                        ],
+                        "layout": {
+                          "type": "vertical",
+                          "spacing": 0,
+                          "paddingTop": 4,
+                          "paddingBottom": 4,
+                          "paddingLeft": 0,
+                          "paddingRight": 0,
+                          "resizeMode": "container"
+                        },
+                        "width": "100%"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "container",
+                "name": "ColRight",
+                "width": "100%",
+                "layout": {
+                  "type": "vertical",
+                  "spacing": 10,
+                  "paddingTop": 0,
+                  "paddingBottom": 0,
+                  "paddingLeft": 0,
+                  "paddingRight": 0,
+                  "resizeMode": "container"
+                },
+                "children": [
+                  {
+                    "type": "panel",
+                    "name": "AssignmentPanel",
+                    "width": "100%",
+                    "skinSlot": "mission.dialog.section.bg",
+                    "layout": {
+                      "type": "vertical",
+                      "spacing": 6,
+                      "paddingTop": 10,
+                      "paddingBottom": 10,
+                      "paddingLeft": 14,
+                      "paddingRight": 14,
+                      "resizeMode": "container"
+                    },
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "AssignmentTitleLabel",
+                        "width": "100%",
+                        "height": 40,
+                        "textKey": "mission.detail.ui.actor",
+                        "text": "行動人物",
+                        "styleSlot": "mission.dialog.label.section",
+                        "fontSize": 32
+                      },
+                      {
+                        "type": "button",
+                        "name": "GeneralSelectButton",
+                        "id": "generalSelectButton",
+                        "width": "100%",
+                        "height": 88,
+                        "skinSlot": "mission.dialog.dropdown.btn",
+                        "onClick": "onOpenGeneralSelect",
+                        "children": [
+                          {
+                            "type": "label",
+                            "name": "SelectedGeneralLabel",
+                            "id": "selectedGeneralLabel",
+                            "widget": {
+                              "top": 22,
+                              "left": 20,
+                              "right": 56
+                            },
+                            "height": 44,
+                            "styleSlot": "mission.dialog.label.dropdown",
+                            "bind": "selectedGeneralLabel",
+                            "fontSize": 32
+                          },
+                          {
+                            "type": "label",
+                            "name": "ChevronLabel",
+                            "widget": {
+                              "top": 22,
+                              "right": 20
+                            },
+                            "width": 32,
+                            "height": 44,
+                            "text": "▾",
+                            "styleSlot": "mission.dialog.label.chevron",
+                            "fontSize": 32
+                          }
+                        ]
+                      },
+                      {
+                        "type": "label",
+                        "name": "GeneralSelectHintLabel",
+                        "id": "generalSelectHintLabel",
+                        "width": "100%",
+                        "height": 40,
+                        "styleSlot": "mission.dialog.label.muted",
+                        "bind": "generalSelectHintLabel",
+                        "fontSize": 28
+                      }
+                    ]
+                  },
+                  {
+                    "type": "panel",
+                    "name": "ResourcePanel",
+                    "width": "100%",
+                    "skinSlot": "mission.dialog.section.bg",
+                    "layout": {
+                      "type": "vertical",
+                      "spacing": 6,
+                      "paddingTop": 10,
+                      "paddingBottom": 10,
+                      "paddingLeft": 14,
+                      "paddingRight": 14,
+                      "resizeMode": "container"
+                    },
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "ResourceTitleLabel",
+                        "width": "100%",
+                        "height": 40,
+                        "textKey": "mission.detail.ui.cost_title",
+                        "text": "資源耗費",
+                        "styleSlot": "mission.dialog.label.section",
+                        "fontSize": 32
+                      },
+                      {
+                        "type": "container",
+                        "name": "CostRowA",
+                        "width": "100%",
+                        "height": 72,
+                        "layout": {
+                          "type": "horizontal",
+                          "spacing": 8
+                        },
+                        "children": [
+                          {
+                            "type": "panel",
+                            "name": "FoodRow",
+                            "width": "49%",
+                            "height": 72,
+                            "skinSlot": "mission.dialog.row.bg",
+                            "layout": {
+                              "type": "horizontal",
+                              "spacing": 6,
+                              "paddingTop": 12,
+                              "paddingBottom": 12,
+                              "paddingLeft": 14,
+                              "paddingRight": 10
+                            },
+                            "children": [
+                              {
+                                "type": "label",
+                                "name": "FoodNameLabel",
+                                "width": 92,
+                                "height": 44,
+                                "textKey": "mission.detail.ui.cost_food",
+                                "text": "糧草",
+                                "styleSlot": "mission.dialog.label.cost",
+                                "fontSize": 28
+                              },
+                              {
+                                "type": "label",
+                                "name": "FoodValueLabel",
+                                "id": "costFoodValueLabel",
+                                "width": 260,
+                                "height": 44,
+                                "styleSlot": "mission.dialog.label.metric",
+                                "bind": "costFoodValueLabel",
+                                "fontSize": 28
+                              }
+                            ]
+                          },
+                          {
+                            "type": "panel",
+                            "name": "TroopRow",
+                            "width": "49%",
+                            "height": 72,
+                            "skinSlot": "mission.dialog.row.bg",
+                            "layout": {
+                              "type": "horizontal",
+                              "spacing": 6,
+                              "paddingTop": 12,
+                              "paddingBottom": 12,
+                              "paddingLeft": 14,
+                              "paddingRight": 10
+                            },
+                            "children": [
+                              {
+                                "type": "label",
+                                "name": "TroopNameLabel",
+                                "width": 92,
+                                "height": 44,
+                                "textKey": "mission.detail.ui.cost_troop",
+                                "text": "兵力",
+                                "styleSlot": "mission.dialog.label.cost",
+                                "fontSize": 28
+                              },
+                              {
+                                "type": "label",
+                                "name": "TroopValueLabel",
+                                "id": "costTroopValueLabel",
+                                "width": 260,
+                                "height": 44,
+                                "styleSlot": "mission.dialog.label.metric",
+                                "bind": "costTroopValueLabel",
+                                "fontSize": 28
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "container",
+                        "name": "CostRowB",
+                        "width": "100%",
+                        "height": 72,
+                        "layout": {
+                          "type": "horizontal",
+                          "spacing": 8
+                        },
+                        "children": [
+                          {
+                            "type": "panel",
+                            "name": "SilverRow",
+                            "width": "49%",
+                            "height": 72,
+                            "skinSlot": "mission.dialog.row.bg",
+                            "layout": {
+                              "type": "horizontal",
+                              "spacing": 6,
+                              "paddingTop": 12,
+                              "paddingBottom": 12,
+                              "paddingLeft": 14,
+                              "paddingRight": 10
+                            },
+                            "children": [
+                              {
+                                "type": "label",
+                                "name": "SilverNameLabel",
+                                "id": "costFundNameLabel",
+                                "bind": "costFundNameLabel",
+                                "width": 92,
+                                "height": 44,
+                                "textKey": "mission.detail.ui.cost_fund",
+                                "text": "金",
+                                "styleSlot": "mission.dialog.label.cost",
+                                "fontSize": 28
+                              },
+                              {
+                                "type": "label",
+                                "name": "SilverValueLabel",
+                                "id": "costFundValueLabel",
+                                "width": 260,
+                                "height": 44,
+                                "styleSlot": "mission.dialog.label.metric",
+                                "bind": "costFundValueLabel",
+                                "fontSize": 28
+                              }
+                            ]
+                          },
+                          {
+                            "type": "panel",
+                            "name": "TimeRow",
+                            "width": "49%",
+                            "height": 72,
+                            "skinSlot": "mission.dialog.row.bg",
+                            "layout": {
+                              "type": "horizontal",
+                              "spacing": 6,
+                              "paddingTop": 12,
+                              "paddingBottom": 12,
+                              "paddingLeft": 14,
+                              "paddingRight": 10
+                            },
+                            "children": [
+                              {
+                                "type": "label",
+                                "name": "TimeNameLabel",
+                                "width": 92,
+                                "height": 44,
+                                "textKey": "mission.detail.ui.cost_time",
+                                "text": "時間",
+                                "styleSlot": "mission.dialog.label.cost",
+                                "fontSize": 28
+                              },
+                              {
+                                "type": "label",
+                                "name": "TimeValueLabel",
+                                "id": "costTimeValueLabel",
+                                "width": 260,
+                                "height": 44,
+                                "styleSlot": "mission.dialog.label.metric",
+                                "bind": "costTimeValueLabel",
+                                "fontSize": 28
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "panel",
+                    "name": "RewardPanel",
+                    "width": "100%",
+                    "skinSlot": "mission.dialog.section.bg",
+                    "layout": {
+                      "type": "vertical",
+                      "spacing": 6,
+                      "paddingTop": 10,
+                      "paddingBottom": 10,
+                      "paddingLeft": 14,
+                      "paddingRight": 14,
+                      "resizeMode": "container"
+                    },
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "RewardTitleLabel",
+                        "width": "100%",
+                        "height": 40,
+                        "textKey": "mission.detail.ui.reward",
+                        "text": "獎勵",
+                        "styleSlot": "mission.dialog.label.section",
+                        "fontSize": 32
+                      },
+                      {
+                        "type": "container",
+                        "name": "RewardRow",
+                        "width": "100%",
+                        "layout": {
+                          "type": "horizontal",
+                          "spacing": 8
+                        },
+                        "children": [
+                          {
+                            "type": "panel",
+                            "name": "BaseRewardCard",
+                            "width": "49%",
+                            "skinSlot": "mission.dialog.reward.base.bg",
+                            "layout": {
+                              "type": "vertical",
+                              "spacing": 2,
+                              "paddingTop": 6,
+                              "paddingBottom": 6,
+                              "paddingLeft": 10,
+                              "paddingRight": 10,
+                              "resizeMode": "container"
+                            },
+                            "children": [
+                              {
+                                "type": "label",
+                                "name": "BaseRewardTitleLabel",
+                                "width": "100%",
+                                "height": 36,
+                                "textKey": "mission.detail.ui.reward_base",
+                                "text": "基礎獎勵",
+                                "styleSlot": "mission.dialog.label.cost",
+                                "fontSize": 28
+                              },
+                              {
+                                "type": "label",
+                                "name": "RewardBaseLabel",
+                                "id": "rewardBaseLabel",
+                                "width": "100%",
+                                "styleSlot": "mission.dialog.label.reward",
+                                "bind": "rewardBaseLabel",
+                                "fontSize": 28
+                              }
+                            ]
+                          },
+                          {
+                            "type": "panel",
+                            "name": "PerfectRewardCard",
+                            "width": "49%",
+                            "skinSlot": "mission.dialog.reward.perfect.bg",
+                            "layout": {
+                              "type": "vertical",
+                              "spacing": 2,
+                              "paddingTop": 6,
+                              "paddingBottom": 6,
+                              "paddingLeft": 10,
+                              "paddingRight": 10,
+                              "resizeMode": "container"
+                            },
+                            "children": [
+                              {
+                                "type": "label",
+                                "name": "PerfectRewardTitleLabel",
+                                "width": "100%",
+                                "height": 36,
+                                "textKey": "mission.detail.ui.reward_perfect",
+                                "text": "完美達成加成",
+                                "styleSlot": "mission.dialog.label.cost",
+                                "fontSize": 28
+                              },
+                              {
+                                "type": "label",
+                                "name": "RewardPerfectLabel",
+                                "id": "rewardPerfectLabel",
+                                "width": "100%",
+                                "styleSlot": "mission.dialog.label.reward",
+                                "bind": "rewardPerfectLabel",
+                                "fontSize": 28
+                              }
+                            ]
+                          }
+                        ],
+                        "height": 190
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "FooterBar",
+            "width": "100%",
+            "height": 200,
+            "skinSlot": "mission.dialog.footer.bg",
+            "layout": {
+              "type": "vertical",
+              "spacing": 6,
+              "paddingTop": 10,
+              "paddingBottom": 10,
+              "paddingLeft": 16,
+              "paddingRight": 16
+            },
+            "children": [
+              {
+                "type": "container",
+                "name": "AiDelegateRow",
+                "width": "100%",
+                "height": 56,
+                "layout": {
+                  "type": "vertical",
+                  "spacing": 2
+                },
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AiDelegateHintLabel",
+                    "id": "aiDelegateHintLabel",
+                    "width": "100%",
+                    "height": 50,
+                    "styleSlot": "mission.dialog.label.muted",
+                    "bind": "aiDelegateHintLabel",
+                    "fontSize": 28
+                  }
+                ]
+              },
+              {
+                "type": "container",
+                "name": "ActionButtonsRow",
+                "width": "100%",
+                "height": 88,
+                "layout": {
+                  "type": "horizontal",
+                  "spacing": 8
+                },
+                "children": [
+                  {
+                    "type": "button",
+                    "name": "BtnScout",
+                    "id": "btnScout",
+                    "width": "24%",
+                    "height": 88,
+                    "skinSlot": "mission.dialog.btn.secondary",
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "BtnScoutLabel",
+                        "width": "100%",
+                        "height": 40,
+                        "styleSlot": "mission.dialog.label.button",
+                        "textKey": "mission.detail.ui.btn_scout",
+                        "text": "再探",
+                        "widget": {
+                          "top": 8,
+                          "left": 0,
+                          "right": 0
+                        },
+                        "fontSize": 32
+                      },
+                      {
+                        "type": "label",
+                        "name": "BtnScoutSub",
+                        "width": "100%",
+                        "height": 30,
+                        "styleSlot": "mission.dialog.label.muted",
+                        "text": "",
+                        "widget": {
+                          "bottom": 6,
+                          "left": 0,
+                          "right": 0
+                        },
+                        "id": "btnScoutSub",
+                        "fontSize": 28
+                      }
+                    ],
+                    "onClick": "onScout"
+                  },
+                  {
+                    "type": "button",
+                    "name": "BtnWait",
+                    "id": "btnWait",
+                    "width": "24%",
+                    "height": 88,
+                    "skinSlot": "mission.dialog.btn.secondary",
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "BtnWaitLabel",
+                        "width": "100%",
+                        "height": 40,
+                        "styleSlot": "mission.dialog.label.button",
+                        "textKey": "mission.detail.ui.btn_wait",
+                        "text": "等待",
+                        "widget": {
+                          "top": 8,
+                          "left": 0,
+                          "right": 0
+                        },
+                        "fontSize": 32
+                      },
+                      {
+                        "type": "label",
+                        "name": "BtnWaitSub",
+                        "width": "100%",
+                        "height": 30,
+                        "styleSlot": "mission.dialog.label.muted",
+                        "text": "",
+                        "widget": {
+                          "bottom": 6,
+                          "left": 0,
+                          "right": 0
+                        },
+                        "id": "btnWaitSub",
+                        "fontSize": 28
+                      }
+                    ],
+                    "onClick": "onWait"
+                  },
+                  {
+                    "type": "button",
+                    "name": "BtnExecute",
+                    "id": "btnExecute",
+                    "width": "24%",
+                    "height": 88,
+                    "skinSlot": "mission.dialog.btn.primary",
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "BtnExecuteLabel",
+                        "width": "100%",
+                        "height": 40,
+                        "styleSlot": "mission.dialog.label.button",
+                        "textKey": "mission.detail.ui.btn_execute",
+                        "text": "執行",
+                        "widget": {
+                          "top": 8,
+                          "left": 0,
+                          "right": 0
+                        },
+                        "fontSize": 32
+                      },
+                      {
+                        "type": "label",
+                        "name": "BtnExecuteSub",
+                        "width": "100%",
+                        "height": 30,
+                        "styleSlot": "mission.dialog.label.muted",
+                        "text": "",
+                        "widget": {
+                          "bottom": 6,
+                          "left": 0,
+                          "right": 0
+                        },
+                        "id": "btnExecuteSub",
+                        "fontSize": 28
+                      }
+                    ],
+                    "onClick": "onExecute"
+                  },
+                  {
+                    "type": "button",
+                    "name": "BtnAssign",
+                    "id": "btnAssign",
+                    "width": "24%",
+                    "height": 88,
+                    "skinSlot": "mission.dialog.btn.primary",
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "BtnAssignLabel",
+                        "width": "100%",
+                        "height": 40,
+                        "styleSlot": "mission.dialog.label.button",
+                        "textKey": "mission.detail.ui.btn_assign",
+                        "text": "委任",
+                        "widget": {
+                          "top": 8,
+                          "left": 0,
+                          "right": 0
+                        },
+                        "fontSize": 32
+                      },
+                      {
+                        "type": "label",
+                        "name": "BtnAssignSub",
+                        "width": "100%",
+                        "height": 30,
+                        "styleSlot": "mission.dialog.label.muted",
+                        "text": "",
+                        "widget": {
+                          "bottom": 6,
+                          "left": 0,
+                          "right": 0
+                        },
+                        "id": "btnAssignSub",
+                        "fontSize": 28
+                      }
+                    ],
+                    "onClick": "onAssign"
+                  }
+                ]
+              }
+            ],
+            "widget": {
+              "bottom": 0,
+              "left": 0,
+              "right": 0
+            }
+          }
+        ],
+        "layoutMode": "portrait1col",
+        "_doc": "直屏版：Body 改 vertical、兩欄寬 100%、字級 ≥28、按鈕高 ≥88（PROG-2-12295）"
+      }
+    ]
+  }
+}

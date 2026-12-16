@@ -57,12 +57,22 @@
             "skinSlot": "lead.select.button.bg",
             "children": [
               {
+                "type": "image",
+                "name": "Avatar0",
+                "widget": {
+                  "left": 20,
+                  "vCenter": true
+                },
+                "width": 160,
+                "height": 160
+              },
+              {
                 "type": "label",
                 "name": "LeadGeneralLabel0",
                 "id": "leadGeneralLabel0",
                 "widget": {
                   "vCenter": true,
-                  "left": 16,
+                  "left": 200,
                   "right": 16
                 },
                 "height": 48,
@@ -85,12 +95,22 @@
             "skinSlot": "lead.select.button.bg",
             "children": [
               {
+                "type": "image",
+                "name": "Avatar1",
+                "widget": {
+                  "left": 20,
+                  "vCenter": true
+                },
+                "width": 160,
+                "height": 160
+              },
+              {
                 "type": "label",
                 "name": "LeadGeneralLabel1",
                 "id": "leadGeneralLabel1",
                 "widget": {
                   "vCenter": true,
-                  "left": 16,
+                  "left": 200,
                   "right": 16
                 },
                 "height": 48,
@@ -113,12 +133,22 @@
             "skinSlot": "lead.select.button.bg",
             "children": [
               {
+                "type": "image",
+                "name": "Avatar2",
+                "widget": {
+                  "left": 20,
+                  "vCenter": true
+                },
+                "width": 160,
+                "height": 160
+              },
+              {
                 "type": "label",
                 "name": "LeadGeneralLabel2",
                 "id": "leadGeneralLabel2",
                 "widget": {
                   "vCenter": true,
-                  "left": 16,
+                  "left": 200,
                   "right": 16
                 },
                 "height": 48,

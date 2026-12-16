@@ -11,9 +11,13 @@ import {
 } from '../assets/scripts/core/life/LifeStreetPractice';
 import type { PracticeSkillProfile, StreetPracticeData } from '../assets/scripts/core/life/LifeStreetPractice';
 
-const ENTRIES = listSkillEntries();
-const openEntry = ENTRIES.find((e) => e.spotStatus === 'open' && e.unlock.minSeason <= 1) as SkillEntry;
-const prepEntry = ENTRIES.find((e) => e.spotStatus === 'preparing' && e.unlock.minSeason <= 1) as SkillEntry;
+const RAW_ENTRIES = listSkillEntries();
+const openEntry = RAW_ENTRIES.find((e) => e.spotStatus === 'open' && e.unlock.minSeason <= 1) as SkillEntry;
+// 景點陸續開放後資料可能已無籌備中入口：挑另一個景點的開放入口，改成籌備中來測
+const realPrep = RAW_ENTRIES.find((e) => e.spotStatus === 'preparing' && e.unlock.minSeason <= 1);
+const prepBase = realPrep ?? RAW_ENTRIES.find((e) => e.spotStatus === 'open' && e.unlock.minSeason <= 1 && e.spotId !== openEntry.spotId) as SkillEntry;
+const prepEntry: SkillEntry = realPrep ?? { ...prepBase, spotStatus: 'preparing' };
+const ENTRIES = RAW_ENTRIES.map((e) => (e === prepBase ? prepEntry : e));
 const lateEntry = ENTRIES.find((e) => e.unlock.minSeason > 1);
 
 /** 全時段必練的資料，排除機率干擾 */

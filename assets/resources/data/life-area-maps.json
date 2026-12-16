@@ -115,7 +115,7 @@
         {
           "id": "mkt_theater",
           "nameKey": "life.scene.mkt_theater",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_teahouse",
@@ -150,7 +150,7 @@
         {
           "id": "mkt_clinic",
           "nameKey": "life.scene.mkt_clinic",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_pawn",
@@ -170,12 +170,12 @@
         {
           "id": "mkt_bookshop",
           "nameKey": "life.scene.mkt_bookshop",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_story",
           "nameKey": "life.scene.mkt_story",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_gamble",
@@ -185,12 +185,12 @@
         {
           "id": "mkt_bath",
           "nameKey": "life.scene.mkt_bath",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_guild",
           "nameKey": "life.scene.mkt_guild",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_escort",
@@ -211,7 +211,7 @@
         {
           "id": "mkt_match",
           "nameKey": "life.scene.mkt_match",
-          "hasArt": false
+          "hasArt": true
         }
       ]
     },
@@ -290,7 +290,7 @@
         {
           "id": "home_general",
           "nameKey": "life.scene.home_general",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "home_lord",
@@ -300,12 +300,12 @@
         {
           "id": "home_garden",
           "nameKey": "life.scene.home_garden",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "home_nursery",
           "nameKey": "life.scene.home_nursery",
-          "hasArt": false
+          "hasArt": true
         }
       ]
     },
@@ -357,7 +357,7 @@
         {
           "id": "out_orchard",
           "nameKey": "life.scene.out_orchard",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "out_ferry",
@@ -384,7 +384,7 @@
         {
           "id": "mtn_deep",
           "nameKey": "life.scene.mtn_deep",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mtn_cave",

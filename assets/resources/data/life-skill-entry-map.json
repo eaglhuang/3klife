@@ -54,8 +54,8 @@
     {
       "skillId": "chess_art",
       "batch": 4,
-      "wired": false,
-      "spotId": "edu_chess",
+      "wired": true,
+      "spotId": "mkt_teahouse",
       "spotStatus": "open",
       "hotspotId": "skill_chess_art",
       "hotspotName": "life.skill.chess_art",
@@ -65,15 +65,14 @@
       },
       "unlock": {
         "minSeason": 1
-      },
-      "pendingReason": "scene_not_in_street"
+      }
     },
     {
       "skillId": "herbal",
       "batch": 4,
       "wired": true,
       "spotId": "mtn_deep",
-      "spotStatus": "preparing",
+      "spotStatus": "open",
       "hotspotId": "skill_herbal",
       "hotspotName": "life.skill.herbal",
       "icon": {
@@ -87,8 +86,8 @@
     {
       "skillId": "music_tea",
       "batch": 4,
-      "wired": false,
-      "spotId": "edu_music",
+      "wired": true,
+      "spotId": "mkt_teahouse",
       "spotStatus": "open",
       "hotspotId": "skill_music_tea",
       "hotspotName": "life.skill.music_tea",
@@ -98,15 +97,14 @@
       },
       "unlock": {
         "minSeason": 1
-      },
-      "pendingReason": "scene_not_in_street"
+      }
     },
     {
       "skillId": "weaving",
       "batch": 4,
       "wired": true,
-      "spotId": "home_general",
-      "spotStatus": "preparing",
+      "spotId": "mkt_tailor",
+      "spotStatus": "open",
       "hotspotId": "skill_weaving",
       "hotspotName": "life.skill.weaving",
       "icon": {
@@ -120,9 +118,9 @@
     {
       "skillId": "carpentry",
       "batch": 4,
-      "wired": false,
-      "spotId": "craft_workshop",
-      "spotStatus": "preparing",
+      "wired": true,
+      "spotId": "mkt_carpenter",
+      "spotStatus": "open",
       "hotspotId": "skill_carpentry",
       "hotspotName": "life.skill.carpentry",
       "icon": {
@@ -131,14 +129,13 @@
       },
       "unlock": {
         "minSeason": 1
-      },
-      "pendingReason": "scene_not_in_street"
+      }
     },
     {
       "skillId": "horse_care",
       "batch": 4,
-      "wired": false,
-      "spotId": "gov_stable",
+      "wired": true,
+      "spotId": "mkt_guild",
       "spotStatus": "open",
       "hotspotId": "skill_horse_care",
       "hotspotName": "life.skill.horse_care",
@@ -148,8 +145,7 @@
       },
       "unlock": {
         "minSeason": 1
-      },
-      "pendingReason": "scene_not_in_street"
+      }
     },
     {
       "skillId": "farming",
@@ -170,9 +166,9 @@
     {
       "skillId": "hunting",
       "batch": 4,
-      "wired": false,
-      "spotId": "out_hunt",
-      "spotStatus": "preparing",
+      "wired": true,
+      "spotId": "mkt_guild",
+      "spotStatus": "open",
       "hotspotId": "skill_hunting",
       "hotspotName": "life.skill.hunting",
       "icon": {
@@ -181,8 +177,7 @@
       },
       "unlock": {
         "minSeason": 1
-      },
-      "pendingReason": "scene_not_in_street"
+      }
     },
     {
       "skillId": "poetry",
@@ -203,9 +198,9 @@
     {
       "skillId": "divination",
       "batch": 4,
-      "wired": false,
-      "spotId": "gov_stargazing",
-      "spotStatus": "preparing",
+      "wired": true,
+      "spotId": "mkt_match",
+      "spotStatus": "open",
       "hotspotId": "skill_divination",
       "hotspotName": "life.skill.divination",
       "icon": {
@@ -214,8 +209,7 @@
       },
       "unlock": {
         "minSeason": 1
-      },
-      "pendingReason": "scene_not_in_street"
+      }
     },
     {
       "skillId": "acupuncture",
@@ -268,9 +262,9 @@
     {
       "skillId": "spear_drill",
       "batch": 5,
-      "wired": false,
-      "spotId": "mil_ground",
-      "spotStatus": "preparing",
+      "wired": true,
+      "spotId": "mkt_guild",
+      "spotStatus": "open",
       "hotspotId": "skill_spear_drill",
       "hotspotName": "life.skill.spear_drill",
       "icon": {
@@ -279,8 +273,7 @@
       },
       "unlock": {
         "minSeason": 1
-      },
-      "pendingReason": "scene_not_in_street"
+      }
     },
     {
       "skillId": "storytelling",
@@ -317,9 +310,9 @@
     {
       "skillId": "snacks",
       "batch": 5,
-      "wired": false,
-      "spotId": "mkt_snack",
-      "spotStatus": "preparing",
+      "wired": true,
+      "spotId": "mkt_street",
+      "spotStatus": "open",
       "hotspotId": "skill_snacks",
       "hotspotName": "life.skill.snacks",
       "icon": {
@@ -328,8 +321,7 @@
       },
       "unlock": {
         "minSeason": 1
-      },
-      "pendingReason": "scene_not_in_street"
+      }
     },
     {
       "skillId": "carving",
@@ -352,7 +344,7 @@
       "batch": 5,
       "wired": true,
       "spotId": "home_general",
-      "spotStatus": "preparing",
+      "spotStatus": "open",
       "hotspotId": "skill_dyeing",
       "hotspotName": "life.skill.dyeing",
       "icon": {
@@ -368,7 +360,7 @@
       "batch": 5,
       "wired": true,
       "spotId": "home_general",
-      "spotStatus": "preparing",
+      "spotStatus": "open",
       "hotspotId": "skill_pottery",
       "hotspotName": "life.skill.pottery",
       "icon": {
@@ -384,7 +376,7 @@
       "batch": 5,
       "wired": true,
       "spotId": "home_general",
-      "spotStatus": "preparing",
+      "spotStatus": "open",
       "hotspotId": "skill_rope",
       "hotspotName": "life.skill.rope",
       "icon": {
@@ -416,7 +408,7 @@
       "batch": 5,
       "wired": true,
       "spotId": "home_garden",
-      "spotStatus": "preparing",
+      "spotStatus": "open",
       "hotspotId": "skill_pickling",
       "hotspotName": "life.skill.pickling",
       "icon": {
@@ -480,7 +472,7 @@
       "batch": 5,
       "wired": true,
       "spotId": "out_orchard",
-      "spotStatus": "preparing",
+      "spotStatus": "open",
       "hotspotId": "skill_beekeeping",
       "hotspotName": "life.skill.beekeeping",
       "icon": {
@@ -512,7 +504,7 @@
       "batch": 5,
       "wired": true,
       "spotId": "mtn_deep",
-      "spotStatus": "preparing",
+      "spotStatus": "open",
       "hotspotId": "skill_stargazing",
       "hotspotName": "life.skill.stargazing",
       "icon": {
@@ -527,7 +519,7 @@
       "skillId": "calligraphy",
       "batch": 1,
       "wired": true,
-      "spotId": "gov_library",
+      "spotId": "mkt_bookshop",
       "spotStatus": "open",
       "hotspotId": "skill_calligraphy",
       "hotspotName": "life.skill.calligraphy",
@@ -543,7 +535,7 @@
       "skillId": "riddles",
       "batch": 3,
       "wired": true,
-      "spotId": "mkt_street",
+      "spotId": "mkt_gamble",
       "spotStatus": "open",
       "hotspotId": "skill_riddles",
       "hotspotName": "life.skill.riddles",
@@ -559,7 +551,7 @@
       "skillId": "painting",
       "batch": 3,
       "wired": true,
-      "spotId": "edu_academy",
+      "spotId": "mkt_bookshop",
       "spotStatus": "open",
       "hotspotId": "skill_painting",
       "hotspotName": "life.skill.painting",
@@ -591,7 +583,7 @@
       "skillId": "bonesetting",
       "batch": 3,
       "wired": true,
-      "spotId": "mil_barracks",
+      "spotId": "mkt_clinic",
       "spotStatus": "open",
       "hotspotId": "skill_bonesetting",
       "hotspotName": "life.skill.bonesetting",
@@ -624,7 +616,7 @@
       "batch": 5,
       "wired": true,
       "spotId": "home_nursery",
-      "spotStatus": "preparing",
+      "spotStatus": "open",
       "hotspotId": "skill_midwife",
       "hotspotName": "life.skill.midwife",
       "icon": {
@@ -639,7 +631,7 @@
       "skillId": "massage",
       "batch": 3,
       "wired": true,
-      "spotId": "mkt_street",
+      "spotId": "mkt_bath",
       "spotStatus": "open",
       "hotspotId": "skill_massage",
       "hotspotName": "life.skill.massage",
@@ -703,7 +695,7 @@
       "skillId": "puppetry",
       "batch": 3,
       "wired": true,
-      "spotId": "mkt_street",
+      "spotId": "mkt_theater",
       "spotStatus": "open",
       "hotspotId": "skill_puppetry",
       "hotspotName": "life.skill.puppetry",
@@ -782,8 +774,8 @@
     {
       "skillId": "ferrying",
       "batch": 5,
-      "wired": false,
-      "spotId": "out_ferry",
+      "wired": true,
+      "spotId": "mkt_guild",
       "spotStatus": "open",
       "hotspotId": "skill_ferrying",
       "hotspotName": "life.skill.ferrying",
@@ -793,8 +785,7 @@
       },
       "unlock": {
         "minSeason": 1
-      },
-      "pendingReason": "scene_not_in_street"
+      }
     },
     {
       "skillId": "appraisal",
@@ -815,9 +806,9 @@
     {
       "skillId": "jade_carving",
       "batch": 5,
-      "wired": false,
-      "spotId": "craft_workshop",
-      "spotStatus": "preparing",
+      "wired": true,
+      "spotId": "mkt_carpenter",
+      "spotStatus": "open",
       "hotspotId": "skill_jade_carving",
       "hotspotName": "life.skill.jade_carving",
       "icon": {
@@ -826,8 +817,7 @@
       },
       "unlock": {
         "minSeason": 1
-      },
-      "pendingReason": "scene_not_in_street"
+      }
     },
     {
       "skillId": "paper_making",

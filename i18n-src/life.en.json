@@ -490,5 +490,11 @@
   "life.throw.block.tired": "Dizzy from throws. Rest.",
   "life.throw.hint.hold": "Hold to grab",
   "life.throw.hint.cancel": "Drag back to undo",
-  "life.throw.quota.empty": "Too tired. Tomorrow."
+  "life.throw.quota.empty": "Too tired. Tomorrow.",
+  "life.play.painting2.zone": "Release in the green zone",
+  "life.play.decoction.fire": "Fire",
+  "life.play.decoction.zone": "Recipe range",
+  "life.play.dyeing.sample": "Dye to this color",
+  "life.play.puppetry.cue": "Pose like this",
+  "life.play.poetry.hint2": "Arrange the tiles into a smooth four-character line. The last tile must match the rhyme tile at top right in color (same rhyme group). Only the exact order counts as a fine line."
 }

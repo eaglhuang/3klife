@@ -10,8 +10,8 @@ import { clamp } from '../SkillPlayTypes';
 
 export const ROAST_GREEN: readonly [number, number] = [0.4, 0.7];
 export const ROAST_SCORCH = 0.85;
-export const ROAST_SCORCH_SEC = 1.5;
-export const ROAST_UNSTIRRED_SEC = 4;
+export const ROAST_SCORCH_SEC = 2.5; // 閒置最快的茶種也要 5 秒以上才焦（舊 1.5 約 4.4 秒）
+export const ROAST_UNSTIRRED_SEC = 6; // 開場至少 5 秒不因沒翻炒而失敗
 export const ROAST_COOL = 0.15;
 /** 茶種：嫩芽、青茶、老葉的鍋溫上升速度（每秒） */
 export const ROAST_KINDS: readonly number[] = [0.14, 0.18, 0.22];
