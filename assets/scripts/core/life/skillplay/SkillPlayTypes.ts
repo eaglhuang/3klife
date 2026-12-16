@@ -16,6 +16,7 @@ export type ArtSlot = 'background' | 'tool' | 'target' | 'feedback';
 
 /** 向量圖形庫（由 ui/life/cocos/SkillPlayShapes.ts 以 Graphics 繪製） */
 export type VectorShapeId =
+    | 'noodle_pull' | 'puppet_cue'
     | 'tea_table' | 'teapot' | 'tea_leaf' | 'thermo' | 'thermo_band' | 'tea_cup' | 'steam'
     | 'smithy_wall' | 'anvil' | 'iron_bar' | 'hammer' | 'furnace' | 'spark' | 'heat_gauge'
     | 'pond' | 'bobber' | 'fish_shadow' | 'ripple' | 'catch_gauge' | 'lane'
@@ -83,6 +84,8 @@ export interface ArtPart {
     readonly fh: number;
     /** 要請美術補的正式圖（有值＝缺圖，會列進缺圖清單） */
     readonly missingArt?: string;
+    /** 圖案上方的短字說明（翻譯鍵）：讓玩家知道這條／這塊是什麼 */
+    readonly labelKey?: string;
 }
 
 /** 玩家操作鈕：tap＝點一下，hold＝按住（按下 down=true、放開 down=false） */
@@ -111,6 +114,8 @@ export interface PartState {
     /** 第二個數值（例如水溫帶的上緣；value 為下緣） */
     readonly value2?: number;
     readonly tint?: PartTint;
+    /** 圖案上的字（字塊、卦牌…）；不經 i18n 的遊戲內容字，如詩句字、吉凶 */
+    readonly text?: string;
     /** false＝隱藏（預設顯示） */
     readonly visible?: boolean;
 }
@@ -123,6 +128,8 @@ export interface PlayView {
     /** 開局抽到的隨機變化（肉鴿式），給畫面顯示一行說明；沒有就空字串 */
     readonly twistKey: string;
     readonly twistArgs: readonly string[];
+    /** 共用進度條（0～1）：有值才在狀態列右端畫一條；沒有就不畫 */
+    readonly progress?: number;
 }
 
 export interface PlayResult {

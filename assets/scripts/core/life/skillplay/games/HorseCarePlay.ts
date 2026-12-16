@@ -21,7 +21,7 @@ const art: ArtPart[] = [
 ];
 const controls: PlayControl[] = [
     { id: 'brush', labelKey: 'life.play.horse_care.brush', kind: 'hold', shape: 'brush', fx: 0.06, fy: 0.04, fw: 0.5, fh: 0.2, tint: 'item2' },
-    { id: 'pat', labelKey: 'life.play.horse_care.pat', kind: 'tap', shape: 'hand', fx: 0.6, fy: 0.04, fw: 0.34, fh: 0.2, tint: 'white' },
+    { id: 'pat', labelKey: 'life.play.horse_care.pat', kind: 'tap', shape: 'button', fx: 0.6, fy: 0.04, fw: 0.34, fh: 0.2, tint: 'good' },
 ];
 
 export const HORSE_DEF: SkillPlayDef = {
@@ -89,6 +89,7 @@ class HorseCareInstance implements SkillPlayInstance {
         return {
             parts,
             statusKey: 'life.play.horse_care.status', statusArgs: [String(Math.round(this.progress * 100))],
+            progress: this.progress,
             twistKey: `life.play.horse_care.twist.${this.temper}`, twistArgs: [],
         };
     }

@@ -10,8 +10,11 @@ import {
     bondLevelOf,
     listDueBondEvents,
     nextBondEvent,
+    settleSupportBondStep,
+    SUPPORT_BOND_FIRED_KEY,
     type AcademySupportBondConfig,
 } from '../assets/scripts/core/systems/nurture/AcademySupportBondChain';
+import { ACADEMY_STAT_CAP, ACADEMY_STAT_TOTAL_CAP } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 
 const ROOT = path.resolve(__dirname, '..');
 const ON: AcademySupportBondConfig = { ...ACADEMY_SUPPORT_BOND_CONFIG, enabled: true };
@@ -94,6 +97,46 @@ export function createAcademySupportBondChainSuite(): TestSuite {
                 }
             }
         }
+    });
+
+    suite.test('settle：旗標關閉或無到期事件時原樣回傳同一物件', () => {
+        const snap = { stats: { str: 10, lea: 10, int: 10, pol: 10, cha: 10 }, schoolMentorBond: { sima: 0 }, gimmickStatePayload: {} };
+        const off = settleSupportBondStep(snap, [{ cardId: 'SUP_SIMA_HUI', bondKey: 'sima' }]);
+        assert.isTrue(off.snapshot === snap, '旗標關閉回傳原物件');
+        assert.equals(0, off.steps.length, '沒有事件');
+        const low = settleSupportBondStep(snap, [{ cardId: 'SUP_SIMA_HUI', bondKey: 'sima' }], ON);
+        assert.isTrue(low.snapshot === snap, '羈絆 0 級沒有到期事件也原樣回傳');
+    });
+
+    suite.test('settle：到期事件加屬性與羈絆、記已播，且不改傳入物件', () => {
+        const snap = {
+            stats: { str: 10, lea: 10, int: 10, pol: 10, cha: 10 } as Record<string, number>,
+            schoolMentorBond: { sima: 25 } as Record<string, number>,
+            gimmickStatePayload: { other: 1 } as Record<string, unknown>,
+        };
+        const r = settleSupportBondStep(snap, [{ cardId: 'SUP_SIMA_HUI', bondKey: 'sima' }], ON);
+        assert.equals(1, r.steps.length, '一段到期');
+        assert.equals('BONDEVT_SIMA_HUI_1', r.steps[0].eventId);
+        assert.equals(13, r.snapshot.stats.int as number, '智力 +3');
+        assert.equals(30, r.snapshot.schoolMentorBond?.sima as number, '羈絆 +5');
+        assert.equals(1, (r.snapshot.gimmickStatePayload[SUPPORT_BOND_FIRED_KEY] as string[]).length, '已播 id 記一筆');
+        assert.equals(1, r.snapshot.gimmickStatePayload.other as number, '其他 payload 保留');
+        assert.equals(10, snap.stats.int, '傳入物件未被修改');
+        const again = settleSupportBondStep(r.snapshot, [{ cardId: 'SUP_SIMA_HUI', bondKey: 'sima' }], ON);
+        assert.equals(0, again.steps.length, '已播的段不重播');
+    });
+
+    suite.test('settle：屬性加成受訓練同規則上限夾住（單項 ACADEMY_STAT_CAP、總量 ACADEMY_STAT_TOTAL_CAP）', () => {
+        const snap = {
+            stats: { str: ACADEMY_STAT_CAP, lea: 0, int: ACADEMY_STAT_CAP - 1, pol: 0, cha: 0 } as Record<string, number>,
+            schoolMentorBond: { sima: 25 } as Record<string, number>,
+            gimmickStatePayload: {} as Record<string, unknown>,
+        };
+        const r = settleSupportBondStep(snap, [{ cardId: 'SUP_SIMA_HUI', bondKey: 'sima' }], ON);
+        assert.equals(ACADEMY_STAT_CAP, r.snapshot.stats.int as number, '單項封頂於 ACADEMY_STAT_CAP（+3 只加 1）');
+        assert.equals(ACADEMY_STAT_CAP, r.snapshot.stats.str as number, '已滿的維度不再增加');
+        const total = r.snapshot.stats.str! + r.snapshot.stats.lea! + r.snapshot.stats.int! + r.snapshot.stats.pol! + r.snapshot.stats.cha!;
+        assert.isTrue(total <= ACADEMY_STAT_TOTAL_CAP, '五維總量不超過 ACADEMY_STAT_TOTAL_CAP');
     });
 
     return suite;

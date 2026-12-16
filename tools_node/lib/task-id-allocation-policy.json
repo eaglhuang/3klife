@@ -1,5 +1,5 @@
 {
-  "_note": "Task-card id allocation across parallel agents. An id is occupied if it appears on the base ref, in an unmerged local/remote branch (commit message or touched path), in a recent pull request (title/branch/body), or in the shared reservation ledger kept in the git common dir. Reservations must answer with the next free id instead of a bare refusal (INV-ATM-008). pruneMissingWorktreeReservations: a ledger entry whose worktree directory no longer exists is dropped; pushed branches and PRs still occupy the id through their own sources.",
+  "_note": "Task-card id allocation across parallel agents. An id is occupied if it appears on the base ref, in an unmerged local/remote branch (commit message or touched path), in a recent pull request (title/branch/body), or in the shared reservation ledger kept in the git common dir. Reservations must answer with the next free id instead of a bare refusal (INV-ATM-008). pruneMissingWorktreeReservations: a ledger entry whose worktree directory no longer exists is dropped; pushed branches and PRs still occupy the id through their own sources. Cross-clone reservation: a created-only-if-absent ref under remoteReservationRefPrefix on remoteReservationRemote claims the id for every clone; refs are deleted only by compare-and-delete when the card lands or the reserver drops it, never on TTL expiry; when the remote is unreachable the local ledger still applies and the caller is warned that the id was not claimed across clones.",
   "baseRef": "origin/master",
   "fetchRemote": "origin",
   "fetchBranch": "master",
@@ -25,5 +25,10 @@
   "reservationTtlHours": 168,
   "reservationLedgerFile": "task-id-reservations.json",
   "occupancyCacheMs": 60000,
+  "remoteReservationEnabled": true,
+  "remoteReservationRemote": "origin",
+  "remoteReservationRefPrefix": "refs/atm-reservations/",
+  "remoteReservationTimeoutMs": 15000,
+  "releaseReservationsFenceWaitMs": 60000,
   "pruneMissingWorktreeReservations": true
 }

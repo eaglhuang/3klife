@@ -6,6 +6,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
+import { withPlayFallback } from '../assets/scripts/core/life/skillplay/SkillPlayZhFallback';
 import { makeRng } from '../assets/scripts/core/life/LifeSeedRng';
 import { collectMissingArt, findSkillPlay, listSkillPlays } from '../assets/scripts/core/life/skillplay/SkillPlayRegistry';
 import type { PartState, PlayResult, SkillPlayInstance } from '../assets/scripts/core/life/skillplay/SkillPlayTypes';
@@ -260,6 +261,14 @@ export function createLifeSkillPlayFrameworkSuite(): TestSuite {
             for (const k of keys) assert.isTrue(pending.has(k) || (typeof j[k] === 'string' && j[k].length > 0), `${loc} 缺 ${k}`);
             for (const v of Object.values(j)) assert.isFalse(/\bAI\b|系統/.test(v), `${loc} 含禁用字樣：${v}`);
         }
+    });
+
+    suite.test('中文備援：語系檔缺鍵顯示中文並帶參數；有值時語系檔優先；未知鍵原樣回傳', () => {
+        const miss = withPlayFallback((k) => k);
+        assert.isTrue(miss('life.play.carving2.name') === '刀走輪廓');
+        assert.isTrue(miss('life.play.carving2.status', '80').includes('80'));
+        assert.isTrue(withPlayFallback((k) => (k === 'life.play.carving2.name' ? 'Carve' : k))('life.play.carving2.name') === 'Carve');
+        assert.isTrue(miss('x.y.z') === 'x.y.z');
     });
 
     return suite;

@@ -2,7 +2,7 @@
 /**
  * HybridApiClient — 依命令級別分流（doc_spec_1617 §3）：
  * - A 級：在線 → 遠端；離線 → 直接回 E706 ONLINE_ONLY（不排 outbox）。
- * - B、C 級：本機 LocalApiAdapter 立即回應。B 級寫 outbox 由 PROG-2-11662（M2）接上；M1 先照本機處理。
+ * - B、C 級：本機 LocalApiAdapter 立即回應；B 級成功後由本機 adapter 寫進 CommandOutbox（core/api/outbox，PROG-2-11662），上傳由 PROG-2-11669 接。
  * - save.*：本機存檔照舊；雲端備份與下載走明確的 backupToCloud()／pullFromCloud()。
  * - 標記「必須用伺服器預發種子」的擲骰，沒有預發種子時回 E706，不改用本機種子（TC-SRV-SYNC-18）。
  *

@@ -51,7 +51,8 @@ export interface ApiOk<T = unknown> {
     events?: ApiEvent[];
     /** 冪等命中：原樣回傳先前結果，不再執行（總綱 §5.4：ok:true 並帶 E101 標記） */
     replayed?: boolean;
-    errorCode?: 'E101';
+    /** ok:true 的附帶標記：E101 冪等命中；E750／E754 排行重演不一致、審核中（SRV-03 第 5 章）；E770～E774 台詞快取未命中、配額、預算、審核中（SRV-04 第 9 章） */
+    errorCode?: 'E101' | 'E750' | 'E754' | 'E770' | 'E771' | 'E772' | 'E774';
 }
 
 /** 失敗回應 */

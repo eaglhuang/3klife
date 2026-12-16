@@ -50,6 +50,21 @@ export const DO_MIGRATIONS: readonly DoMigration[] = Object.freeze([
             'CREATE TABLE dialogue_quota (day TEXT PRIMARY KEY, used INTEGER NOT NULL)',
         ],
     },
+    {
+        version: 2,
+        note: 'PROG-2-11676 全球排行：戰票存 64 位十六進位種子、賽季、陣容、輸入紀錄、伺服器分數與戰果雜湊、二次重演狀態',
+        statements: [
+            'ALTER TABLE rank_ticket ADD COLUMN player_id TEXT',
+            'ALTER TABLE rank_ticket ADD COLUMN seed_hex TEXT',
+            'ALTER TABLE rank_ticket ADD COLUMN season_id TEXT',
+            'ALTER TABLE rank_ticket ADD COLUMN roster_json TEXT',
+            'ALTER TABLE rank_ticket ADD COLUMN log_json TEXT',
+            'ALTER TABLE rank_ticket ADD COLUMN score INTEGER',
+            'ALTER TABLE rank_ticket ADD COLUMN result_hash TEXT',
+            "ALTER TABLE rank_ticket ADD COLUMN review TEXT CHECK (review IS NULL OR review IN ('pending','done'))",
+            "CREATE INDEX idx_rank_ticket_review ON rank_ticket(created_at) WHERE review = 'pending'",
+        ],
+    },
 ]);
 
 export function latestSchemaVersion(migrations: readonly DoMigration[] = DO_MIGRATIONS): number {

@@ -76,6 +76,8 @@ export function createAcademyStagePort<H extends AcademyStageSceneHost>(deps: Ac
         },
         playTrain(host, fx, before, after, mentorNames, reward) {
             const script = trainFxScript(fx, before, after, mentorNames, deps.lookup(), reward);
+            // 五維「+N」：同一次訓練的真實前後值，不跟演出層的跳字互相依賴
+            host.node.getComponent(AcademyStagePanel)?.showTrainDelta(before, after, fx, deps.lookup());
             const parentTf = host.node.getComponent(UITransform);
             if (!parentTf) return;
             const layerNode = childNode(host.node, 'AcademyTrainFx', parentTf.width, parentTf.height);

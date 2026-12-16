@@ -9,8 +9,11 @@ import { UITemplateBinder } from '../core/UITemplateBinder';
 import { applyUIScreenRuntimeState } from '../core/UIScreenRuntimeStateRegistry';
 import type { SkinSlot, UILayoutNodeSpec, UIScreenSpec, TabRoute } from '../core/UISpecTypes';
 import { UCUFLogger, LogCategory } from '../core/UCUFLogger';
+import { orientationReloadHandlesCurrentScene } from '../core/OrientationSceneReload';
 import { ensureTopmostPopupGuard } from './TopmostPopupGuard';
 import { LazySlotSerialQueue } from '../core/LazySlotSerialQueue';
+import { peekOrientation, peekOrientationManager } from '../core/OrientationManager';
+import { needsOrientationRebuild, type Orientation } from '../core/OrientationRegions';
 
 const { ccclass, property } = _decorator;
 
@@ -82,6 +85,11 @@ export class UIScreenPreviewHost extends UIPreviewBuilder {
 
     private get _specLoader() { return services().specLoader; }
     private _currentScreenId = '';
+    /** 目前掛載所用的方向；有直屏變體（layoutPortrait）的畫面才會在方向改變時重建 */
+    private _mountedOrientation: Orientation = 'landscape';
+    private _unsubOrientation: (() => void) | null = null;
+    /** 因方向改變而重建完成後呼叫（呼叫端需要重新綁事件／刷新資料時用） */
+    public onOrientationRebuilt: ((screenId: string, orientation: Orientation) => void) | null = null;
     private _isLoading = false;
     private _binder: UITemplateBinder | null = null;
     private readonly _lazySlots = new Map<string, PreviewLazySlotEntry>();
@@ -228,7 +236,8 @@ export class UIScreenPreviewHost extends UIPreviewBuilder {
             return;
         }
 
-        if (this._currentScreenId === screenId && this.node.children.length > 0) {
+        if (this._currentScreenId === screenId && this.node.children.length > 0
+            && !needsOrientationRebuild(this._mountedOrientation, peekOrientation(), this._hasPortraitVariant)) {
             UCUFLogger.info(LogCategory.UI, `[UIScreenPreviewHost] screen 已掛載，略過重建: ${screenId}`);
             await this._applyRuntimeState(screenId);
             return;
@@ -240,7 +249,8 @@ export class UIScreenPreviewHost extends UIPreviewBuilder {
             // 只在編輯器／預覽重讀最新 spec；正式版 spec 不會變，每次掛載都強制釋放會讓回大廳時重抓約 200 個 JSON（#2115）
             if (shouldReloadScreenSpecOnMount(EDITOR, PREVIEW)) this._specLoader.invalidateScreen(screenId);
 
-            const { screen, layout, skin } = await this._specLoader.loadFullScreen(screenId);
+            const orientation = peekOrientation();
+            const { screen, layout, skin } = await this._specLoader.loadFullScreen(screenId, orientation);
             if (!this._isHostUsable()) return;
             this._layoutRoot = layout.root;
             const effectiveLocale = (this.locale ?? '').trim() || services().i18n?.currentLocale?.trim() || 'zh-TW';
@@ -256,6 +266,9 @@ export class UIScreenPreviewHost extends UIPreviewBuilder {
             await this._installSyncedInteractionSidecars(screenId, screen);
             if (!this._isHostUsable()) return;
             this._currentScreenId = screenId;
+            this._mountedOrientation = orientation;
+            this._hasPortraitVariant = !!screen.layoutPortrait;
+            this._watchOrientation(screenId);
             await this._applyRuntimeState(screenId);
 
             UCUFLogger.info(LogCategory.UI, `[UIScreenPreviewHost] mounted ${screenId} -> ${screen.uiId}`);
@@ -268,6 +281,35 @@ export class UIScreenPreviewHost extends UIPreviewBuilder {
         } finally {
             this._isLoading = false;
         }
+    }
+
+    private _hasPortraitVariant = false;
+
+    /** 有直屏變體的畫面才訂閱方向改變（管理器沒啟用就什麼都不做）；方向變了就以新變體重建 */
+    private _watchOrientation(screenId: string): void {
+        this._unsubOrientation?.();
+        this._unsubOrientation = null;
+        if (!this._hasPortraitVariant) return;
+        const mgr = peekOrientationManager();
+        if (!mgr) return;
+        this._unsubOrientation = mgr.on('changed', (info) => {
+            if (!this._isHostUsable()) return;
+            // 大廳由換場景重載處理方向改變（做法 C），不再就地重建
+            if (orientationReloadHandlesCurrentScene()) return;
+            if (!needsOrientationRebuild(this._mountedOrientation, info.orientation, this._hasPortraitVariant)) return;
+            // 重建會回到 JSON 預設狀態：先記下執行期設過的 active（例如 show() 關掉的節點），重建後補回
+            const activeSnapshot = this._binder?.snapshotActives() ?? {};
+            this._currentScreenId = '';
+            void this.showScreen(screenId).then(() => {
+                this._binder?.setActives(activeSnapshot);
+                this.onOrientationRebuilt?.(screenId, info.orientation);
+            });
+        });
+    }
+
+    onDestroy(): void {
+        this._unsubOrientation?.();
+        this._unsubOrientation = null;
     }
 
     private _destroyBuiltChildren(): void {

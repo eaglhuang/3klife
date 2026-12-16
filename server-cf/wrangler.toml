@@ -14,8 +14,10 @@ ENV = "production"
 NPC_BRAIN_URL = ""
 # Google 登入的 OAuth 用戶端 id（可多個，以逗號分隔）；空白＝尚未開放 Google 綁定
 GOOGLE_CLIENT_IDS = ""
-# Google Play 套件名稱；空白＝尚未開放 Google Play 購買。服務帳戶 JSON 用 wrangler secret put GOOGLE_PLAY_SA_JSON
+# Google Play 套件名稱；空白＝尚未開放 Google Play 購買。服務帳戶 JSON 用 wrangler secret put GOOGLE_SERVICE_ACCOUNT_JSON
 GOOGLE_PLAY_PACKAGE = ""
+# 內容包 CDN 位址（R2 公開網域，https）；空白＝內容下行尚未開放
+CONTENT_CDN_BASE = ""
 
 [[durable_objects.bindings]]
 name = "PLAYER_AUTHORITY"
@@ -67,8 +69,9 @@ name = "3klife-api-staging"
 ENV = "staging"
 NPC_BRAIN_URL = ""
 GOOGLE_CLIENT_IDS = ""
-# Google Play 套件名稱；空白＝尚未開放 Google Play 購買。服務帳戶 JSON 用 wrangler secret put GOOGLE_PLAY_SA_JSON
+# Google Play 套件名稱；空白＝尚未開放 Google Play 購買。服務帳戶 JSON 用 wrangler secret put GOOGLE_SERVICE_ACCOUNT_JSON
 GOOGLE_PLAY_PACKAGE = ""
+CONTENT_CDN_BASE = ""
 
 [[env.staging.durable_objects.bindings]]
 name = "PLAYER_AUTHORITY"

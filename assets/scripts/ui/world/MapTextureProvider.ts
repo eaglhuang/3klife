@@ -9,6 +9,7 @@
  * acquire／release 要成對：取用時計數 +1，離開畫面時 release；何時真正卸載由實作決定。
  */
 import { ImageAsset, SpriteFrame, Texture2D, resources } from 'cc';
+import { RefCountedCache } from '../../core/world/RefCountedCache';
 
 export interface MapTextureProvider {
     /** 取得貼圖；載入失敗回 null（不 reject）。 */
@@ -17,43 +18,56 @@ export interface MapTextureProvider {
     release(key: string): void;
 }
 
-/** 預設實作：直接 resources.load，只記取用次數，release 不卸載（卸載交給共用載入器）。 */
-export class ResourcesMapTextureProvider implements MapTextureProvider {
-    private readonly _refs = new Map<string, number>();
-    private readonly _frames = new Map<string, SpriteFrame>();
+/**
+ * 預設實作：resources.load 取 ImageAsset，包成 SpriteFrame；引用計數歸 0 就卸載
+ * （SpriteFrame、Texture2D、ImageAsset 計數都釋放），關閉大地圖後不再常駐約 4.7 MiB 貼圖。
+ * 載入途中被歸還也安全（RefCountedCache 處理）。
+ */
+interface LoadedMapTexture {
+    readonly frame: SpriteFrame;
+    readonly texture: Texture2D;
+    readonly image: ImageAsset;
+}
 
-    public acquire(key: string): Promise<SpriteFrame | null> {
-        const cached = this._frames.get(key);
-        if (cached && cached.isValid) {
-            this._refs.set(key, (this._refs.get(key) ?? 0) + 1);
-            return Promise.resolve(cached);
-        }
-        return new Promise((resolve) => {
+export class ResourcesMapTextureProvider implements MapTextureProvider {
+    private readonly _cache = new RefCountedCache<LoadedMapTexture>({
+        load: (key) => new Promise((resolve) => {
             resources.load(key, ImageAsset, (err, img) => {
                 if (err || !img) {
                     resolve(null);
                     return;
                 }
-                const tex = new Texture2D();
-                tex.image = img;
-                const sf = new SpriteFrame();
-                sf.texture = tex;
-                this._frames.set(key, sf);
-                this._refs.set(key, (this._refs.get(key) ?? 0) + 1);
-                resolve(sf);
+                img.addRef();
+                const texture = new Texture2D();
+                texture.image = img;
+                const frame = new SpriteFrame();
+                frame.texture = texture;
+                resolve({ frame, texture, image: img });
             });
-        });
+        }),
+        dispose: (key, value) => {
+            if (value.frame.isValid) value.frame.destroy();
+            if (value.texture.isValid) value.texture.destroy();
+            value.image.decRef();
+        },
+    });
+
+    public acquire(key: string): Promise<SpriteFrame | null> {
+        return this._cache.acquire(key).then((value) => (value ? value.frame : null));
     }
 
     public release(key: string): void {
-        const n = this._refs.get(key) ?? 0;
-        if (n <= 1) this._refs.delete(key);
-        else this._refs.set(key, n - 1);
+        this._cache.release(key);
     }
 
     /** 目前取用中的 key 與次數（測試與 QA 用）。 */
     public refCount(key: string): number {
-        return this._refs.get(key) ?? 0;
+        return this._cache.refCount(key);
+    }
+
+    /** 這張圖現在是否還在記憶體（QA：開關 5 次後應為 false）。 */
+    public isLoaded(key: string): boolean {
+        return this._cache.isLoaded(key);
     }
 }
 

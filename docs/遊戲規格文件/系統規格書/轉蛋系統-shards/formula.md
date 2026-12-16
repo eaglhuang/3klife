@@ -79,3 +79,23 @@
 5. 驗收標準：不得出現人物素材邊界矩形、白底鬼影、半透明色塊、硬切 alpha 邊；人物主視覺不得壓住池名條、池別說明 chip 或抽卡 CTA 的可讀性。
 
 ---
+
+## G-2. 結果畫面的商業化顯示稀有度（PROG-2-12286）
+
+十連結果卡的標籤、星數、卡面配色、「最高稀有度」與摘要統計，一律用**商業化顯示稀有度**，不再直接用平衡 tier（舊制 epic→SR、legendary→SSR 會讓女將全部偏低）。
+
+1. 來源：`CommercialRarityBand.resolveCommercialBand`（`rarity-thresholds.json` 的 `commercialRarity`，含女將魅力曲線補正）。只在顯示層使用：不改原始 cha、不改平衡 tier、不動抽卡機率與 `destiny-gacha-rarity.json`。
+2. 七色對映到結果卡等階（`GachaResultRanking.COMMERCIAL_BAND_TO_DISPLAY_TIER`）：
+
+| 商業七色 | 結果卡標示 | 星數 |
+|---|---|---|
+| white | N | 1 |
+| green、blue | R | 2 |
+| purple | SR | 3 |
+| gold、red、rainbow | SSR | 4 |
+
+3. UR 不在商業七色內，結果卡不再出現 UR（色票仍保留，供日後擴充）。
+4. 「最高稀有度」先比顯示等階，同階再比平衡 tier，仍同階取先抽到的。
+5. 卡面配色沿用 `GachaResultCardTheme` 的 `gacha.card.<N|R|SR|SSR>.<部位>` 色票，只是改由顯示等階挑選。
+
+---

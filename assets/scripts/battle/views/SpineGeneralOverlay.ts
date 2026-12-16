@@ -19,7 +19,7 @@ import { DuelExchange, DuelPresentationCore } from '../shared/DuelPresentationCo
 
 /** 場邊單挑雙方各離中心的距離（overlay 像素，PROG-2-9719）。 */
 const DUEL_SIDELINE_GAP = 70;
-import { getHitFlashCurve, hitFeedbackTotalSec, hitFlashStrength, parseHitFlashCurve, sampleHitRecoil, sampleHitShake, setHitFlashCurve, type HitFlashCurve } from './BattlePresentationTiming';
+import { getHitFlashCurve, hitFeedbackTotalSec, hitFlashStrength, hitPunchScale, parseHitFlashCurve, sampleHitRecoil, sampleHitShake, setHitFlashCurve, type HitFlashCurve } from './BattlePresentationTiming';
 import { computeSquadDisplayCount, denseSquadTargetScale, isSquadCrowded, stepSquadScale } from '../shared/DenseSquad';
 import { attackLungeTotalSec, sampleAttackLunge, type AttackEase } from '../shared/BattleJuice';
 
@@ -740,6 +740,8 @@ export class SpineUnitOverlay {
     const pulse = entry.boundary ? sampleBoundaryPulse(entry.boundary.t, entry.boundary.dur, entry.boundary.liftPx, entry.boundary.scaleAmp) : null;
     const shakeX = (hit ? sampleHitShake(hit.elapsed, hit.amplitude) : 0) + chargePose.shakeX;
     const flash = hit?.flash ? hitFlashStrength(hit.frame, hit.elapsed - hit.holdEnd, hit.curve ?? undefined) * hit.flashScale : 0;
+    // 爆擊放大回彈（減少動態時不放大）；腳點為骨架原點，縮放不會讓腳離地
+    const punch = hit && !loadReduceMotionPref() ? hitPunchScale(hit.elapsed, hit.curve) : 1;
     // 攻擊三段緩動：往面向方向的位移（預備時為負＝往後拉）
     const lungeX = entry.lunge ? state.facing * sampleAttackLunge(entry.lunge.t, entry.lunge.p) : 0;
     // 受擊後退：往面向的反方向推（單位都面向敵方），隊員跟著帶頭者位置走，所以整隊一起退
@@ -765,7 +767,7 @@ export class SpineUnitOverlay {
     setTilt(node, tilt);
     const pulseX = pulse?.scaleX ?? 1;
     const pulseY = pulse?.scaleY ?? 1;
-    node.setScale(entry.config.displayScale * state.facing * landing.scaleX * chargePose.scale * pulseX, entry.config.displayScale * landing.scaleY * chargePose.scale * pulseY, 1);
+    node.setScale(entry.config.displayScale * state.facing * landing.scaleX * chargePose.scale * pulseX * punch, entry.config.displayScale * landing.scaleY * chargePose.scale * pulseY * punch, 1);
     const skinChanged = entry.facing !== state.facing || entry.revision < 0;
     const clipChanged = entry.revision !== state.revision;
     const runtime = skeleton.skeletonData?.getRuntimeData();

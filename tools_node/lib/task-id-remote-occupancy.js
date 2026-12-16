@@ -12,6 +12,8 @@
  *   3. recent pull requests (title, head branch, body) via `gh`
  *   4. a shared reservation ledger in the git common dir, visible to every
  *      local worktree of the same clone (atomic via a `wx` lockfile)
+ *   5. reservation refs on the remote (refs/atm-reservations/<id>), created
+ *      only if absent, so a separate clone also sees an unpushed reservation
  *
  * Every remote source is best-effort: when git/gh/network is unavailable the
  * caller gets warnings and the local guard still applies.
@@ -41,6 +43,8 @@ function runGit(root, args, options = {}) {
     maxBuffer: 256 * 1024 * 1024,
     timeout: options.timeoutMs,
     windowsHide: true,
+    ...(options.input !== undefined ? { input: options.input } : {}),
+    ...(options.env ? { env: { ...process.env, ...options.env } } : {}),
   });
   return {
     ok: result.status === 0,
@@ -238,6 +242,117 @@ function collectPullRequestIds(root, prefix, policy, map, options = {}) {
 }
 
 // ---------------------------------------------------------------------------
+// Cross-clone reservation refs (refs/atm-reservations/<id> on the remote)
+// ---------------------------------------------------------------------------
+
+const EMPTY_TREE_SHA = '4b825dc642cb6eb9a060e54bf8d69288fbee4904';
+
+function remoteReservationEnabled(policy) {
+  if (process.env.TASK_ID_REMOTE_RESERVATION === '0') return false;
+  return policy.remoteReservationEnabled !== false;
+}
+
+function reservationRef(policy, taskId) {
+  return `${policy.remoteReservationRefPrefix}${taskId}`;
+}
+
+// A repo with no such remote has nothing to claim across clones: skip silently.
+function hasReservationRemote(root, policy) {
+  return runGit(root, ['remote', 'get-url', policy.remoteReservationRemote]).ok;
+}
+
+function firstLine(text) {
+  return String(text || '').split(/\r?\n/).find((line) => line.trim()) || '';
+}
+
+/**
+ * List reservation refs on the remote. Returns { ok, refs: Map<taskId, sha>,
+ * reason }. ok=false means the remote could not be queried (offline, no
+ * remote, timeout), never "no reservations".
+ */
+function listRemoteReservationRefs(root, policy, taskId) {
+  if (!hasReservationRemote(root, policy)) return { ok: true, refs: new Map(), skipped: true };
+  const pattern = taskId ? reservationRef(policy, taskId) : `${policy.remoteReservationRefPrefix}*`;
+  const result = runGit(root, ['ls-remote', policy.remoteReservationRemote, pattern], {
+    timeoutMs: policy.remoteReservationTimeoutMs,
+  });
+  if (!result.ok) return { ok: false, refs: new Map(), reason: firstLine(result.stderr) || 'git ls-remote failed' };
+  const refs = new Map();
+  for (const line of result.stdout.split(/\r?\n/)) {
+    const match = line.match(/^([0-9a-f]{40,64})\s+(\S+)$/);
+    if (!match || !match[2].startsWith(policy.remoteReservationRefPrefix)) continue;
+    refs.set(match[2].slice(policy.remoteReservationRefPrefix.length), match[1]);
+  }
+  return { ok: true, refs };
+}
+
+// Best effort: read agentName/time of a foreign reservation for the collision message.
+function describeRemoteReservation(root, policy, taskId) {
+  const fetched = runGit(root, ['fetch', '--quiet', '--no-tags', policy.remoteReservationRemote, reservationRef(policy, taskId)], {
+    timeoutMs: policy.remoteReservationTimeoutMs,
+  });
+  if (!fetched.ok) return {};
+  const body = runGit(root, ['log', '-1', '--format=%B', 'FETCH_HEAD']);
+  if (!body.ok) return {};
+  try {
+    const data = JSON.parse(body.stdout.trim());
+    return { agentName: String(data.agentName || ''), reservedAt: String(data.reservedAt || '') };
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Create refs/atm-reservations/<id> only if it does not exist. The payload is
+ * an empty-tree commit whose message holds only the id, agent name and time.
+ * Never forces: a non-fast-forward push to an existing ref is rejected.
+ * Returns { status: 'claimed', sha } | { status: 'taken', agentName?, reservedAt? }
+ *       | { status: 'unavailable', reason }.
+ */
+function claimRemoteReservation(root, { taskId, agentName, reservedAt }, policy) {
+  const ref = reservationRef(policy, taskId);
+  if (!hasReservationRemote(root, policy)) return { status: 'skipped' };
+  const existing = listRemoteReservationRefs(root, policy, taskId);
+  if (!existing.ok) return { status: 'unavailable', reason: existing.reason };
+  if (existing.refs.has(taskId)) return { status: 'taken', ...describeRemoteReservation(root, policy, taskId) };
+
+  const tree = runGit(root, ['hash-object', '-t', 'tree', '-w', '--stdin'], { input: '' });
+  const treeSha = tree.ok ? tree.stdout.trim() : EMPTY_TREE_SHA;
+  const identity = {
+    GIT_AUTHOR_NAME: 'atm-reservation',
+    GIT_AUTHOR_EMAIL: 'atm-reservation@invalid',
+    GIT_COMMITTER_NAME: 'atm-reservation',
+    GIT_COMMITTER_EMAIL: 'atm-reservation@invalid',
+    GIT_AUTHOR_DATE: reservedAt,
+    GIT_COMMITTER_DATE: reservedAt,
+  };
+  const commit = runGit(root, ['commit-tree', treeSha, '-m', JSON.stringify({ taskId, agentName, reservedAt })], { env: identity });
+  if (!commit.ok) return { status: 'unavailable', reason: firstLine(commit.stderr) || 'git commit-tree failed' };
+  const sha = commit.stdout.trim();
+
+  const pushed = runGit(root, ['push', '--quiet', policy.remoteReservationRemote, `${sha}:${ref}`], {
+    timeoutMs: policy.remoteReservationTimeoutMs,
+  });
+  if (pushed.ok) return { status: 'claimed', sha };
+
+  // Push failed: distinguish "someone else created it first" from "cannot push".
+  const after = listRemoteReservationRefs(root, policy, taskId);
+  if (after.ok && after.refs.get(taskId) === sha) return { status: 'claimed', sha };
+  if (after.ok && after.refs.has(taskId)) return { status: 'taken', ...describeRemoteReservation(root, policy, taskId) };
+  return { status: 'unavailable', reason: firstLine(pushed.stderr) || 'git push of reservation ref failed' };
+}
+
+/** Compare-and-delete: removes the ref only while it still points at sha. */
+function releaseRemoteReservation(root, { taskId, sha }, policy) {
+  if (!sha || !remoteReservationEnabled(policy)) return { ok: false, skipped: true };
+  const ref = reservationRef(policy, taskId);
+  const result = runGit(root, ['push', '--quiet', policy.remoteReservationRemote, `--force-with-lease=${ref}:${sha}`, `:${ref}`], {
+    timeoutMs: policy.remoteReservationTimeoutMs,
+  });
+  return result.ok ? { ok: true } : { ok: false, reason: firstLine(result.stderr) || 'git push delete failed' };
+}
+
+// ---------------------------------------------------------------------------
 // Shared reservation ledger (git common dir, shared by all local worktrees)
 // ---------------------------------------------------------------------------
 
@@ -308,11 +423,15 @@ function worktreeGone(entry, policy) {
   return !fs.existsSync(entry.worktree);
 }
 
+// An entry backed by a remote reservation ref is dropped only once its card has
+// landed: TTL expiry or a vanished worktree must not orphan the remote ref.
 function pruneLedger(reservations, policy, now, landedIds) {
-  return reservations.filter((entry) => entry && entry.taskId
-    && !isExpired(entry, policy, now)
-    && !(landedIds && landedIds.has(entry.taskId))
-    && !worktreeGone(entry, policy));
+  return reservations.filter((entry) => {
+    if (!entry || !entry.taskId) return false;
+    if (landedIds && landedIds.has(entry.taskId)) return false;
+    if (entry.remoteRefSha) return true;
+    return !isExpired(entry, policy, now) && !worktreeGone(entry, policy);
+  });
 }
 
 function listSharedReservations(root, policy = DEFAULT_POLICY, options = {}) {
@@ -330,16 +449,20 @@ function sameWorktree(entry, root) {
 }
 
 /**
- * Atomically claim taskId in the shared ledger. Returns { ok: true } or
- * { ok: false, holder } when another agent or another worktree already holds it.
+ * Atomically claim taskId in the shared ledger and, when the remote is
+ * reachable, in a remote reservation ref. Returns { ok: true, warning? } or
+ * { ok: false, holder } when another agent, worktree or clone already holds it.
  */
 function recordSharedReservation(root, { taskId, agentName }, policy = DEFAULT_POLICY, options = {}) {
   const filePath = ledgerPath(root, policy);
   if (!filePath) return { ok: true, skipped: true };
   const now = options.now || Date.now();
   let outcome = { ok: true };
+  let landedRefs = [];
   withLedgerLock(filePath, () => {
-    const reservations = pruneLedger(readLedger(filePath), policy, now, options.landedIds || null);
+    const current = readLedger(filePath);
+    const reservations = pruneLedger(current, policy, now, options.landedIds || null);
+    landedRefs = current.filter((entry) => entry && entry.remoteRefSha && !reservations.includes(entry));
     const holder = reservations.find((entry) => entry.taskId === taskId
       && !(entry.agentName === agentName && sameWorktree(entry, root)));
     if (holder) {
@@ -347,15 +470,39 @@ function recordSharedReservation(root, { taskId, agentName }, policy = DEFAULT_P
       writeLedger(filePath, reservations);
       return;
     }
+    const own = reservations.find((entry) => entry.taskId === taskId);
+    const reservedAt = new Date(now).toISOString();
+    let remoteRefSha = own && own.remoteRefSha ? own.remoteRefSha : '';
+    if (!remoteRefSha && remoteReservationEnabled(policy)) {
+      const claim = claimRemoteReservation(root, { taskId, agentName, reservedAt }, policy);
+      if (claim.status === 'taken') {
+        outcome = {
+          ok: false,
+          holder: {
+            taskId,
+            agentName: claim.agentName || 'another clone',
+            worktree: `${policy.remoteReservationRemote} (${policy.remoteReservationRefPrefix})`,
+            reservedAt: claim.reservedAt || '',
+            remote: true,
+          },
+        };
+        writeLedger(filePath, reservations);
+        return;
+      }
+      if (claim.status === 'claimed') remoteRefSha = claim.sha;
+      else if (claim.status === 'unavailable') outcome.warning = `reservation not claimed across clones (${claim.reason}); only this clone's worktrees can see it`;
+    }
     const kept = reservations.filter((entry) => entry.taskId !== taskId);
     kept.push({
       taskId,
       agentName,
       worktree: path.resolve(root).replace(/\\/g, '/'),
-      reservedAt: new Date(now).toISOString(),
+      reservedAt: own && own.remoteRefSha ? own.reservedAt : reservedAt,
+      ...(remoteRefSha ? { remoteRefSha } : {}),
     });
     writeLedger(filePath, kept);
   });
+  for (const entry of landedRefs) releaseRemoteReservation(root, { taskId: entry.taskId, sha: entry.remoteRefSha }, policy);
   invalidateOccupancyCache();
   return outcome;
 }
@@ -364,12 +511,17 @@ function dropSharedReservation(root, { taskId, agentName }, policy = DEFAULT_POL
   const filePath = ledgerPath(root, policy);
   if (!filePath || !fs.existsSync(filePath)) return false;
   let dropped = false;
+  let removed = [];
   withLedgerLock(filePath, () => {
     const reservations = readLedger(filePath);
     const kept = reservations.filter((entry) => !(entry.taskId === taskId && entry.agentName === agentName && sameWorktree(entry, root)));
     dropped = kept.length !== reservations.length;
+    removed = reservations.filter((entry) => !kept.includes(entry));
     if (dropped) writeLedger(filePath, kept);
   });
+  for (const entry of removed) {
+    if (entry.remoteRefSha) releaseRemoteReservation(root, { taskId: entry.taskId, sha: entry.remoteRefSha }, policy);
+  }
   invalidateOccupancyCache();
   return dropped;
 }
@@ -409,6 +561,19 @@ function collectRemoteOccupancy(root, prefix, options = {}) {
   const reservations = listSharedReservations(root, policy, { now })
     .filter((entry) => String(entry.taskId).startsWith(`${prefix}-`));
 
+  if (remoteReservationEnabled(policy)) {
+    const listed = listRemoteReservationRefs(root, policy);
+    if (!listed.ok) {
+      warnings.push(`reservation refs unavailable (${listed.reason}); cross-clone reservations not checked`);
+    } else {
+      const ownShas = new Set(listSharedReservations(root, policy, { now }).map((entry) => entry.remoteRefSha).filter(Boolean));
+      for (const [taskId, sha] of listed.refs) {
+        if (!taskId.startsWith(`${prefix}-`) || ownShas.has(sha)) continue;
+        addSource(sources, taskId, { kind: 'remote-reservation', detail: `${policy.remoteReservationRefPrefix}${taskId}` });
+      }
+    }
+  }
+
   const value = { enabled: true, baseRef, sources, reservations, warnings };
   occupancyCache.set(cacheKey, { at: now, value });
   return value;
@@ -416,6 +581,7 @@ function collectRemoteOccupancy(root, prefix, options = {}) {
 
 module.exports = {
   DEFAULT_POLICY,
+  claimRemoteReservation,
   collectRemoteOccupancy,
   dropSharedReservation,
   idTokenRegex,
@@ -423,6 +589,7 @@ module.exports = {
   isGitToplevel,
   listSharedReservations,
   recordSharedReservation,
+  releaseRemoteReservation,
   remoteChecksEnabled,
   sameWorktree,
 };
