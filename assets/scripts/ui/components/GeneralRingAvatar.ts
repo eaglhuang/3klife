@@ -21,6 +21,8 @@ export interface GeneralRingAvatarView {
     tier: GeneralRingTier;
     /** 圈上的數字；generalId 為 null 時忽略 */
     gain: number;
+    /** 圈上改寫別的字，例如縣令的「+34%」 */
+    gainText?: string;
     /** 這位正在舉手 */
     raising?: boolean;
 }
@@ -107,7 +109,7 @@ export class GeneralRingAvatar {
         const id = view.generalId;
         const tier = id ? view.tier : 0;
         this._gain.node.active = !!id && tier > 0;
-        this._gain.string = ringGainText(view.gain);
+        this._gain.string = view.gainText ?? ringGainText(view.gain);
         this._gain.color = new Color().fromHEX(RING_COLORS[tier]);
         this._hand.node.active = !!id && !!view.raising;
         this._spin(tier === 5);

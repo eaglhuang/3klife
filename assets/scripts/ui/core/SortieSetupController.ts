@@ -187,6 +187,12 @@ export class SortieSetupController {
 
     constructor(private readonly _deps: SortieSetupDeps) {}
 
+    /** 查詢文案；翻譯管理員尚未補入該 key 時（回傳 key 本身）退回中文原文 */
+    private _tr(key: string, zhSource: string): string {
+        const v = this._t(key);
+        return v && v !== key ? v : zhSource;
+    }
+
     private _t(key: string, ...args: string[]): string {
         return this._deps.lookup ? this._deps.lookup(key, ...args) : key;
     }
@@ -360,7 +366,7 @@ export class SortieSetupController {
         }
 
         texts.sortiePredict = this._deps.isTutorialBattle?.()
-            ? t('sortie.predict.tutorial')
+            ? this._tr('sortie.predict.tutorial_goal', '首戰教學戰：派兵頂住 10 回合就贏')
             : sortiePredictText(commander, this._deps.getEnemyGeneral?.() ?? null);
 
         const gambit = this._deps.session.pendingSceneGambit;

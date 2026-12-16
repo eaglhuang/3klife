@@ -20,6 +20,8 @@ export interface GeneralPickerRow {
     name: string;
     tier: GeneralRingTier;
     gain: number;
+    /** 圈上改寫別的字，例如「+34%」 */
+    gainText?: string;
     /** 名字下的小字：有空／商業中／現任／修業中 */
     status: string;
     tone?: 'normal' | 'busy' | 'current';
@@ -259,7 +261,7 @@ export class GeneralPickerSheet {
         }
         this._place(this._speaker.node, L.avatar);
         this._speaker.resize(L.avatar.w);
-        this._speaker.render({ generalId: row.id, tier: row.tier, gain: row.gain });
+        this._speaker.render({ generalId: row.id, tier: row.tier, gain: row.gain, gainText: row.gainText });
         if (!on) return;
         const { w, h } = L.bubble;
         this._place(this._bubble.node, L.bubble);
@@ -352,7 +354,7 @@ export class GeneralPickerSheet {
         this._box(cell.bg, S.w, S.h, 22, on ? C.cellOn : C.cell, on ? C.cellEdge : undefined);
         cell.avatar.resize(S.avatar);
         cell.avatar.node.setPosition(0, S.h / 2 - S.avatarY, 0);
-        cell.avatar.render({ generalId: row.id, tier: row.tier, gain: row.gain });
+        cell.avatar.render({ generalId: row.id, tier: row.tier, gain: row.gain, gainText: row.gainText });
         cell.avatar.setDim(!!row.dim);
         cell.name.string = row.name;
         cell.name.color = hex(row.dim ? C.offText : C.title);
