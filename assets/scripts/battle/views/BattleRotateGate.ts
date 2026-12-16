@@ -63,8 +63,8 @@ export class BattleRotateGate extends Component {
     cover.getComponent(UITransform)!.setContentSize(COVER_SIZE, COVER_SIZE);
     cover.addComponent(BlockInputEvents);
     cover.addComponent(SolidBackground).color = COVER_COLOR;
-    this._title = this._label(cover, TITLE_COLOR, battleTr('battle.rotate.title', '請把手機轉橫'));
-    this._hint = this._label(cover, HINT_COLOR, battleTr('battle.rotate.hint', '沒反應的話，先關掉直向鎖定'));
+    this._title = this._label(cover, TITLE_COLOR, '');
+    this._hint = this._label(cover, HINT_COLOR, '');
     cover.active = false;
     this._cover = cover;
   }
@@ -91,6 +91,11 @@ export class BattleRotateGate extends Component {
     if (!cover?.isValid) return;
     const frame = view.getFrameSize();
     const blocking = needsRotate(frame.width, frame.height, sys.isMobile);
+    // 每次出現時才取字串：onLoad 當下語系可能還沒載入（鍵與大廳的轉橫遮罩共用）
+    if (blocking && !cover.active) {
+      this._title!.getComponent(Label)!.string = battleTr('ui.portrait.rotate.title', '請把手機轉橫');
+      this._hint!.getComponent(Label)!.string = battleTr('ui.portrait.rotate.hint', '轉不動？請先關掉手機的直向鎖定');
+    }
     cover.active = blocking;
     if (!blocking) {
       for (const resolve of this._waiters.splice(0)) resolve();

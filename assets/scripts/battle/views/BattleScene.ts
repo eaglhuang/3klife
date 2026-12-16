@@ -215,7 +215,6 @@ export class BattleScene extends Component {
   }
 
   async start(): Promise<void> {
-    await this._waitForLandscape();
     SceneLoadProgress.begin(battleTr('battle.scene.preparing', '正在準備戰鬥'), 7);
     UCUFLogger.info(LogCategory.BATTLE, "[BattleScene] start() 開始執行");
     const isBattleCaptureMode = this._isBattleCaptureMode();
@@ -229,6 +228,7 @@ export class BattleScene extends Component {
       services().initialize(this.node);
       // 不經大廳直接進戰場（登入直進、試玩、直接載場景）時語系字串還沒載入，t(key) 會回傳鍵名（PROG-2-10124）；失敗只警告，與大廳一致
       await services().i18n.ensureLoaded().catch((e) => UCUFLogger.warn(LogCategory.BATTLE, "[BattleScene] 語系字串載入失敗", e));
+      await this._waitForLandscape();
       installBattleSfxGate(); // PROG-2-9481：所有音效走同一個節流閘門
       installBattleButtonFeedback(this.getCanvasNode()); // PROG-2-11206：全部按鈕的點擊音與按壓回饋只在這裡掛
       // ensureGlobalDevOverlay(); // 解耦移除

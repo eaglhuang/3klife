@@ -1,7 +1,0 @@
-{
-  "task": "battle-rotate-prompt-1217",
-  "requests": [
-    { "key": "battle.rotate.title", "zhTW": "請把手機轉橫", "screen": "battle", "maxWidth": 10, "note": "直拿手機進戰場時的整頁提醒標題。" },
-    { "key": "battle.rotate.hint", "zhTW": "沒反應的話，先關掉直向鎖定", "screen": "battle", "maxWidth": 18, "note": "同一頁的小字，提醒手機的直向鎖定要關掉。" }
-  ]
-}
