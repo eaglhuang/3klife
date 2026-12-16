@@ -104,7 +104,7 @@
             "height": 36,
             "text": "",
             "styleSlot": "strategist.label.wisdom.name",
-            "textKey": "battle.hud.wisdom"
+            "textKey": "battle.hud.morale_meter"
           },
           {
             "type": "label",
