@@ -23,13 +23,6 @@ export const LORD_FACE_IDS = [
 /** 同時留在記憶體的君主臉（不含兩顆常駐代替臉）。 */
 export const MAX_LORD_CACHE = 8;
 
-/**
- * 最近這麼久（毫秒）內被取用過的君主臉視為「還掛在畫面上」，淘汰時不銷毀。
- * 呼叫端取臉後會把圖掛在 Sprite 上直到該段演出結束，引擎沒有可查的使用計數，所以用最近取用時間保護。
- * 保護中的臉會讓快取暫時超過 MAX_LORD_CACHE，過了保護期的下一次載入再補清。
- */
-export const FACE_IN_USE_MS = 30000;
-
 /** 君主 id／勢力 id（nation-ruler-map.json、NATION_DEFS）→ 面孔 id。 */
 const RULER_FACE_ID: Readonly<Record<string, string>> = {
     cao_cao: 'cao_cao', wei: 'cao_cao',
@@ -72,16 +65,14 @@ interface FaceSlot {
     tex: Texture2D | null;
     img: ImageAsset | null;
     lastUse: number;
-    /** 最近一次被 frameFor 取用的時間（毫秒） */
-    usedAt: number;
+    /** 目前把這張臉掛在畫面上的使用者（頭像視圖等）；有人用就不銷毀 */
+    holders: Set<object>;
 }
 
 export class WorldMapFaces {
     private readonly _slots = new Map<string, FaceSlot>();
     private _tick = 0;
     private _requested = false;
-
-    protected _now(): number { return Date.now(); }
 
     /** 載入一張臉的 ImageAsset（測試可覆寫） */
     protected _loadImage(id: string, cb: (err: unknown, img: ImageAsset | null) => void): void {
@@ -109,28 +100,40 @@ export class WorldMapFaces {
     /**
      * 取面孔：已載入回圖；載入中回 null；沒有素材（載入失敗）退回代替臉。
      * @param flip 撞臉時換成另一顆代替臉
+     * @param owner 把圖掛上畫面的使用者（頭像視圖）；傳了就登記，直到 releaseOwner(owner) 為止這張圖不會被淘汰銷毀
      */
-    public frameFor(key: string, flip = false): SpriteFrame | null {
+    public frameFor(key: string, flip = false, owner?: object): SpriteFrame | null {
         this.ensureLoaded();
         let id = faceIdFor(key);
         if (flip) id = otherStandIn(id);
         const slot = this._load(id);
         slot.lastUse = ++this._tick;
-        slot.usedAt = this._now();
-        if (slot.state === 'ready') return slot.frame;
+        if (owner) this.releaseOwner(owner);
+        if (slot.state === 'ready') {
+            if (owner) slot.holders.add(owner);
+            return slot.frame;
+        }
         if (slot.state === 'failed') {
             const sid = STAND_IN_FACE_IDS[hashIndex(id)];
             const s = this._slots.get(sid);
-            if (s) s.usedAt = this._now();
-            return s?.state === 'ready' ? s.frame : null;
+            if (s?.state === 'ready') {
+                if (owner) s.holders.add(owner);
+                return s.frame;
+            }
+            return null;
         }
         return null;
+    }
+
+    /** 使用者不再顯示任何臉（頭像還回池、節點銷毀、換成別張前）時歸還；沒登記過安全。 */
+    public releaseOwner(owner: object): void {
+        this._slots.forEach((s) => { s.holders.delete(owner); });
     }
 
     private _load(id: string): FaceSlot {
         const hit = this._slots.get(id);
         if (hit) return hit;
-        const slot: FaceSlot = { state: 'pending', frame: null, tex: null, img: null, lastUse: ++this._tick, usedAt: this._now() };
+        const slot: FaceSlot = { state: 'pending', frame: null, tex: null, img: null, lastUse: ++this._tick, holders: new Set() };
         this._slots.set(id, slot);
         this._evict(id);
         this._loadImage(id, (err, img) => {
@@ -157,7 +160,7 @@ export class WorldMapFaces {
 
     /**
      * 君主臉超過上限就釋放最久沒用的（代替臉與剛要載的不動）。
-     * 最近 FACE_IN_USE_MS 內取用過的不銷毀（可能還掛在畫面上），所以同時在畫面的君主多於上限時快取會暫時超量。
+     * 還有使用者登記著（holders 非空）的不銷毀，所以同時在畫面的君主多於上限時快取會暫時超量，全部歸還後的下一次載入補清回上限。
      */
     private _evict(keepId: string): void {
         const lords: [string, FaceSlot][] = [];
@@ -166,12 +169,11 @@ export class WorldMapFaces {
         });
         const loaded = lords.length;
         if (loaded < MAX_LORD_CACHE) return;
-        const now = this._now();
         lords.sort((a, b) => a[1].lastUse - b[1].lastUse);
         let toFree = loaded - MAX_LORD_CACHE + 1;
         for (const [id, s] of lords) {
             if (toFree <= 0) break;
-            if (now - s.usedAt < FACE_IN_USE_MS) continue;
+            if (s.holders.size > 0) continue;
             toFree--;
             this._slots.delete(id);
             s.frame?.destroy();

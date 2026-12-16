@@ -108,7 +108,7 @@ function adoptLayer(root: Node, layer: number): void {
 
 /** 幫一顆池化 Q 頭換上君主面孔（素材還沒載入完就退回彩色方塊頭）。 */
 function dressHead(view: QHeadView, ctx: AnimCtx, faceKey: string, color: Color, headH: number, flipFace = false): void {
-    const frame = ctx.faces.frameFor(faceKey, flipFace);
+    const frame = ctx.faces.frameFor(faceKey, flipFace, view);
     if (frame) view.setAvatar(frame, headH, headH * 0.35, color, { scale: 1, dy: 0 });
     else view.setup(color, headH);
 }
@@ -176,6 +176,7 @@ export class ArmyPlayback implements Playback {
     dispose(): void {
         for (const u of this.units) {
             u.view.root.active = false;
+            this.ctx.faces.releaseOwner(u.view);
             this.ctx.heads.release(u.view);
         }
         this.units.length = 0;
@@ -314,6 +315,7 @@ export class DuelPlayback implements Playback {
     dispose(): void {
         for (const h of this.heads) {
             h.root.active = false;
+            this.ctx.faces.releaseOwner(h);
             this.ctx.heads.release(h);
         }
         this.heads.length = 0;

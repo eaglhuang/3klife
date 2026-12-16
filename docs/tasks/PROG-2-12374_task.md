@@ -15,8 +15,8 @@ doc_id: pending
 - 總 PM 12/16：`_evict` 超過 8 位君主時立即銷毀最久沒用的 frame／tex，若仍掛在 Sprite 上就會壞。不論是否為 updateUVs 錯誤主因，淘汰還在用的圖本來就不對。**不宣稱已修好推進一季的錯誤**（節點路徑未到，未證實）。
 
 ## 範圍
-- `assets/scripts/ui/world/anim/WorldMapQFaces.ts`：最近 `FACE_IN_USE_MS`（30 秒）內取用過的臉不銷毀；超量暫時保留，過保護期後下一次載入補清；dispose 照舊全清。引擎 Sprite 沒有可查的使用計數，所以用最近取用時間。
-- `tests/WorldMapQFaces.test.ts`：9 位君主同時在畫面不被銷毀、過保護期才清、dispose 全清。
+- `assets/scripts/ui/world/anim/WorldMapQFaces.ts`：頭像視圖掛臉時以 owner 登記（`frameFor(key, flip, owner)`），歸還（`releaseOwner`，頭像還池時）前不銷毀；超量暫時保留，全部歸還後下一次載入補清；dispose 照舊全清。引擎 Sprite 沒有可查的使用計數，所以用最近取用時間。
+- `tests/WorldMapQFaces.test.ts`：9 張掛著不被清、全歸還回上限、部分歸還、換臉自動歸還。
 
 ## 待裁定
 - 無。
