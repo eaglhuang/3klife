@@ -525,6 +525,8 @@ export class LobbyScene extends Component {
     private _academyTacticNames: ReadonlyMap<string, string> | null = null;
     /** 學府入學與 36 回合修業畫面（PROG-2-9189） */
     private _academyFlow: AcademyFlowController<UIScreenPreviewHost> | null = null;
+    /** 學府入學的「前往商城」開著商城中（關閉時回入學畫面） */
+    private _academyShopPending = false;
     /** 學府台詞庫（PROG-2-11578）：入學、修業台詞由此取句，資料於 _mountAcademyFlow 載入 */
     private readonly _academyLines = new AcademyLineBank(createResourcesLifeSkillLineLoader(), Math.random, ACADEMY_LINES_PATH);
     /** 祠堂聲望畫面（PROG-2-1958） */
@@ -1902,7 +1904,7 @@ export class LobbyScene extends Component {
             lockedMentorIds: () => services().nurture.lockedMentorIds(),
             // 入學令改走物品庫存（PROG-2-9203）：家庭倉庫的 ITEM_ADMISSION_TOKEN；NurtureService.admission 只留給舊培育入口
             tokensLeft: () => session.itemCount(ADMISSION_TOKEN_ID),
-            openShop: () => { this._shop.openShopMain(); this._refreshShopMain(); },
+            openShop: () => { this._academyShopPending = true; this._openUIOnNextTick(UIID.ShopMain); },
             consumeToken: async () => !isApiFail(await services().api.cmd('item.consume', { itemId: ADMISSION_TOKEN_ID, qty: 1, sink: 'ENROLL' })),
             refundToken: async () => { await services().api.cmd('item.grant', { itemId: ADMISSION_TOKEN_ID, qty: 1, source: 'REFUND' }); },
             clanUuid: () => session.clanUuid,
@@ -9069,6 +9071,13 @@ export class LobbyScene extends Component {
      * 確保所有子系統（轉蛋、武將、內政、出征、商城等）返回時，100% 穩定回到幕府主政廳。
      */
     public returnToLobbyHall(): void {
+        // 從學府入學「前往商城」開的商城：關閉後回到入學畫面（張數重新讀取），不回大廳主畫面
+        if (this._academyShopPending) {
+            this._academyShopPending = false;
+            if (this._shop.shopMainHost) this._shop.shopMainHost.node.active = false;
+            void this._academyFlow?.returnFromShop();
+            return;
+        }
         if (this._gachaHost) this._gachaHost.node.active = false;
         this._releaseGachaRewardPools();
         if (this._shop.shopMainHost) this._shop.shopMainHost.node.active = false;

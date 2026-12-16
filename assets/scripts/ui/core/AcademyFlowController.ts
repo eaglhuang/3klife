@@ -438,7 +438,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             { buttonId: 'btnAcEnrollMode', handler: () => this.cycleEnrollMode() },
             { buttonId: 'btnAcEnrollBias', handler: () => this.cycleCourseBias() },
             { buttonId: 'btnAcEnrollConfirm', handler: () => { void this.enroll(); } },
-            { buttonId: 'btnAcEnrollShop', handler: () => this._deps.openShop?.() },
+            { buttonId: 'btnAcEnrollShop', handler: () => this.openShopFromEnroll() },
             ...Array.from({ length: 5 }, (_, i) => ({ buttonId: `btnAcAcademy${i}`, handler: () => this.pickAcademy(i) })),
             ...Array.from({ length: 4 }, (_, i) => ({ buttonId: `btnAcMentor${i}`, handler: () => { void this.cycleMentor(i); } })),
         ];
@@ -1053,6 +1053,17 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (!academySummerSelectModel(snap).items.some((item) => item.enabled)) return;
         this._summerPromptTurn = snap.currentTurn;
         this._summerSelectOpen = true;
+    }
+
+    /** 入學令不足：收起入學畫面，請大廳打開商城（商城關閉後由大廳呼叫 returnFromShop 回到入學畫面） */
+    public openShopFromEnroll(): void {
+        if (this._enrollHost) this._enrollHost.node.active = false;
+        this._deps.openShop?.();
+    }
+
+    /** 商城關閉後回到入學畫面；張數與入學鈕狀態重新讀取 */
+    public async returnFromShop(): Promise<void> {
+        await this.openEnroll();
     }
 
     /** 學識點商店入口（flowwire 接 #3871）：打開停在買戰法第一頁 */
