@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { SCREEN_TIERS, findLandscapeOnlyHost, isHallIdle, parseTierTable, tierOf } from '../assets/scripts/ui/core/ScreenOrientationTier';
 import { LOBBY_POPUP_HOST_ORDER } from '../assets/scripts/ui/scenes/LobbyPopupLayer';
+import * as fs from 'fs';
+import * as path from 'path';
+import { landscapeScaleFit } from '../assets/scripts/ui/core/PortraitScaleFit';
 import { TestSuite } from './TestRunner';
 
 /** 12/16 直式大廳閒置時 Canvas 上的常駐啟用節點；這些一定要標成 portrait，否則一進大廳就被遮罩擋住 */
@@ -9,8 +12,8 @@ const IDLE_ACTIVE = ['Camera', 'SubLabel', 'Background', 'TreasuryStatusWidget',
 export function createScreenOrientationTierSuite(): TestSuite {
     const suite = new TestSuite('ScreenOrientationTier');
     suite.test('沒標級的畫面一律當需橫式', () => {
-        assert.equal(tierOf('SomeNewHost'), 'landscape');
-        assert.equal(tierOf('GeneralListPanel'), 'landscape');
+        assert.equal(tierOf('SomeNewHost'), 'scalable');
+        assert.equal(tierOf('GeneralDetailComposite'), 'scalable');
     });
     suite.test('大廳閒置時的常駐節點都標 portrait（不誤擋大廳）', () => {
         for (const n of IDLE_ACTIVE) assert.equal(tierOf(n), 'portrait', n);
@@ -20,7 +23,7 @@ export function createScreenOrientationTierSuite(): TestSuite {
         assert.equal(tierOf('RotateToLandscapeHost'), 'portrait');
     });
     suite.test('直拿開需橫式畫面 → 回報該宿主；可縮放不擋；橫屏永不擋', () => {
-        assert.equal(findLandscapeOnlyHost([...IDLE_ACTIVE, 'GeneralListPanel'], 'portrait'), 'GeneralListPanel');
+        assert.equal(findLandscapeOnlyHost([...IDLE_ACTIVE, 'X'], 'portrait', { ...SCREEN_TIERS, X: 'landscape' }), 'X');
         assert.equal(findLandscapeOnlyHost([...IDLE_ACTIVE, 'WarehouseHost'], 'portrait'), null);
         assert.equal(findLandscapeOnlyHost([...IDLE_ACTIVE, 'GeneralListPanel'], 'landscape'), null);
         assert.equal(findLandscapeOnlyHost([...IDLE_ACTIVE, 'BrandNewHost'], 'portrait'), 'BrandNewHost');
@@ -36,5 +39,32 @@ export function createScreenOrientationTierSuite(): TestSuite {
         assert.equal(isHallIdle([...IDLE_ACTIVE, 'GeneralListPanel']), false);
         assert.equal(isHallIdle([...IDLE_ACTIVE, 'WarehouseHost']), false);
     });
+    suite.test('直屏整頁縮放：寬塞滿、高蓋滿畫布；橫屏不套', () => {
+        const f = landscapeScaleFit(1080, 1920)!;
+        assert.equal(f.scale, 0.5625);
+        assert.equal(f.width * f.scale, 1080);
+        assert.equal(f.height * f.scale, 1920);
+        assert.equal(landscapeScaleFit(1920, 1080), null);
+    });
+
+    suite.test('有直屏版面的宿主一定標 portrait（否則會先被縮放）；沒有畫面再被遮罩擋住', () => {
+        const root = path.join(__dirname, '../assets');
+        const sources: string[] = [];
+        const walk = (dir: string): void => {
+            for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+                const p = path.join(dir, e.name);
+                if (e.isDirectory()) walk(p); else if (p.endsWith('.ts')) sources.push(fs.readFileSync(p, 'utf8'));
+            }
+        };
+        walk(path.join(root, 'scripts'));
+        for (const src of sources) {
+            for (const [, host, screenId] of src.matchAll(/'([A-Za-z]+Host)',\s*'([a-z0-9-]+)'/g)) {
+                const file = path.join(root, 'resources/ui-spec/screens', screenId + '.json');
+                if (fs.existsSync(file) && JSON.parse(fs.readFileSync(file, 'utf8')).layoutPortrait) assert.equal(tierOf(host), 'portrait', host);
+            }
+        }
+        assert.ok(!Object.values(SCREEN_TIERS).includes('landscape'));
+    });
+
     return suite;
 }

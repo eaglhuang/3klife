@@ -3,7 +3,8 @@ import { installOrientationAuto, installOrientationDebugHook, peekOrientation, p
 import { consumeOrientationReload, flushPendingOrientationReload } from '../core/OrientationSceneReload';
 import { LobbyPortraitMenu, type LobbyPortraitMenuItemId } from '../core/LobbyPortraitMenu';
 import { RotateToLandscapeOverlay } from '../core/RotateToLandscapeOverlay';
-import { findLandscapeOnlyHost, isHallIdle, tierOf } from '../core/ScreenOrientationTier';
+import { SCREEN_TIERS, findLandscapeOnlyHost, tierOf, isHallIdle } from '../core/ScreenOrientationTier';
+import { fitLandscapeHost } from '../core/PortraitScaleFit';
 import { LobbyPortraitMissionList } from '../core/LobbyPortraitMissionList';
 import { buildPortraitMissionSections, portraitMissionBadgeCount, type PortraitMissionSection } from '../core/LobbyPortraitMissionListData';
 import { showSettingsAbout } from '../dev/SettingsAboutModal';
@@ -6289,6 +6290,12 @@ export class LobbyScene extends Component {
         if (!canvas?.isValid) return;
         const names = this._activeCanvasHostNames();
         flushPendingOrientationReload();
+        // 不是經 _mountPreviewScreenHost 掛的畫面（武將詳情等）：資料檔明列 scalable 的在這裡補縮放
+        if (peekOrientation() === 'portrait') {
+            for (const c of canvas.children) {
+                if (c.active && SCREEN_TIERS[c.name] === 'scalable' && !c.getComponent(UIScreenPreviewHost) && c.scale.x === 1) fitLandscapeHost(c);
+            }
+        }
         const blocking = findLandscapeOnlyHost(names, peekOrientation());
         if (blocking) gate.show(); else if (gate.isShown()) gate.hide();
     };
@@ -8314,7 +8321,11 @@ export class LobbyScene extends Component {
         hostNode.setSiblingIndex(Math.max(backgroundIndex + 1, hostNode.getSiblingIndex()));
 
         const host = hostNode.getComponent(UIScreenPreviewHost) ?? hostNode.addComponent(UIScreenPreviewHost);
+        // 沒有直屏版面的畫面直拿時整頁縮放：先套好尺寸再建版面，建完確認有直屏版面的就不套
+        const scalable = peekOrientation() === 'portrait' && tierOf(hostName) === 'scalable';
+        if (scalable) fitLandscapeHost(hostNode);
         if (!restored || !host.binder) await host.showScreen(screenId);
+        if (scalable && !host.hasPortraitVariant) fitLandscapeHost(hostNode);
         SceneLoadProgress.step();
         this._bindScreenButtons(host, bindings);
         // 方向切換後畫面以直／橫變體重建：按鈕要重綁（只有有直屏變體且管理器啟用才會觸發）
