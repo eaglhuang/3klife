@@ -60,6 +60,7 @@ export function createDomesticAutoExecuteSuite(): TestSuite {
         assert.equals(season, session.domesticLog.lastSeason, '算在剛結束的那一季');
         assert.equals('自動治理：a這季去種田，糧草 +260', autoDomesticLine(undefined, payload.autoDomestic!));
         assert.equals('自動治理：聽b的建議，這季練兵，兵源 +80', autoDomesticLine(undefined, { task: 'arms', resource: 'cityTroops', amount: 80, raiserName: 'b', governorName: null }));
+        assert.isTrue(JSON.stringify(payload.seasonReportSections).includes('內政：自動治理請a做了農耕（糧草 +260）'), '季報也寫明是誰做的');
         assert.isTrue(session.domesticSuggestion !== null, '新的一季重新建議');
     });
 
@@ -71,6 +72,7 @@ export function createDomesticAutoExecuteSuite(): TestSuite {
         assert.equals(null, session.domesticSuggestion);
         const payload = await session.advanceSeason();
         assert.equals(undefined, payload.autoDomestic);
+        assert.isTrue(!JSON.stringify(payload.seasonReportSections).includes('自動治理'));
         assert.equals('arms', session.domesticLog.lastTask);
     });
 

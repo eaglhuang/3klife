@@ -7912,7 +7912,7 @@ export class GameSession implements AcademyRecordPort {
      * 季報區段（PROG-2-9155，使用者裁決 69）：本季行動來自季內累計與內政紀錄，人口民心取季前後值，
      * 武將心聲取心智離線台詞（優先強烈心情或本季剛發生事件的武將，最多 3 則）。結果由純函式組出。
      */
-    private _buildSeasonReportSections(season: number, economyBase: CityEconomyState, hallMissionReport: HallMissionSeasonReport | undefined, idleLines: readonly string[]): SeasonReportSection[] {
+    private _buildSeasonReportSections(season: number, economyBase: CityEconomyState, hallMissionReport: HallMissionSeasonReport | undefined, idleLines: readonly string[], autoDomestic?: AutoDomesticReport): SeasonReportSection[] {
         const previous = season - 1;
         const domesticLog = this._domesticLog;
         const task = domesticLog.lastSeason === previous ? domesticLog.lastTask : null;
@@ -7927,7 +7927,7 @@ export class GameSession implements AcademyRecordPort {
             });
         return buildSeasonReportSections({
             activity: this._seasonActivity,
-            domestic: task ? { taskName: TASK_LABEL[task], ...(grant ? { gainText: `${RESOURCE_LABEL[grant.resource]} +${grant.amount}` } : {}) } : null,
+            domestic: task ? { taskName: TASK_LABEL[task], ...(grant ? { gainText: `${RESOURCE_LABEL[grant.resource]} +${grant.amount}` } : {}), ...(autoDomestic ? { auto: { governorName: autoDomestic.governorName, raiserName: autoDomestic.raiserName } } : {}) } : null,
             hallMissions: hallMissionReport ? { settled: hallMissionReport.settled, succeeded: hallMissionReport.succeeded } : null,
             idleLines,
             population: { before: economyBase.population, after: this._cityEconomy.population },
@@ -8216,7 +8216,7 @@ export class GameSession implements AcademyRecordPort {
                 candidates: offer.candidates,
             };
         }
-        const seasonReportSections = this._buildSeasonReportSections(governanceSeason, economyBase, hallMissionReport, idleSettled.map((r) => r.text));
+        const seasonReportSections = this._buildSeasonReportSections(governanceSeason, economyBase, hallMissionReport, idleSettled.map((r) => r.text), autoDomestic);
         this._seasonActivity = emptySeasonActivity();
         this._seasonEconomyBase = { ...this._cityEconomy };
         // 新一季閒置武將舉手（種子＝季＋武將 id；已有帳本不重抽）
