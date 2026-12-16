@@ -28,7 +28,7 @@
           "hCenter": true
         },
         "width": 1040,
-        "height": 156,
+        "height": 122,
         "skinSlot": "y1.card.bg",
         "children": [
           {
@@ -36,14 +36,14 @@
             "name": "Y1Progress",
             "id": "y1Progress",
             "widget": {
-              "top": 10,
+              "top": 8,
               "left": 24
             },
             "height": 42,
             "text": "首年目標 0/6",
             "styleSlot": "y1.label.progress",
-            "width": 340,
-            "fontSize": 30
+            "width": 700,
+            "fontSize": 26
           },
           {
             "type": "panel",
@@ -76,25 +76,25 @@
             "name": "Y1Hint",
             "id": "y1Hint",
             "widget": {
-              "top": 62,
+              "top": 46,
               "left": 24,
               "right": 250
             },
-            "height": 80,
+            "height": 64,
             "text": "",
             "styleSlot": "y1.label.hint",
-            "fontSize": 32
+            "fontSize": 40
           },
           {
             "type": "button",
             "name": "BtnY1Next",
             "id": "btnY1Next",
             "widget": {
-              "top": 54,
+              "top": 19,
               "right": 20
             },
             "width": 210,
-            "height": 88,
+            "height": 84,
             "skinSlot": "y1.button.bg",
             "children": [
               {

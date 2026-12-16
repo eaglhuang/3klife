@@ -1,6 +1,8 @@
 import { resolveHeirOrigin } from '../../core/systems/nurture/AcademyHeirOrigin';
 import { installOrientationDebugHook, peekOrientation } from '../core/OrientationManager';
 import { LobbyPortraitMenu, type LobbyPortraitMenuItemId } from '../core/LobbyPortraitMenu';
+import { LobbyPortraitMissionList } from '../core/LobbyPortraitMissionList';
+import { buildPortraitMissionSections, portraitMissionBadgeCount, type PortraitMissionSection } from '../core/LobbyPortraitMissionListData';
 import { showSettingsAbout } from '../dev/SettingsAboutModal';
 import { showSaveBackupModal } from '../core/SaveRecoveryNotice';
 import { createApiSaveExportPort } from '../../core/services/PlayerSaveExport';
@@ -5669,7 +5671,7 @@ export class LobbyScene extends Component {
             if (id === 'sortie') void this._sortieHint?.complete();
             this._lobbyHall?.hideBubble();
             // 直屏底欄第三格是「任務」（內政收進 ☰）：直接開任務牆，不展開城池子選單
-            if (id === 'domestic' && peekOrientation() === 'portrait') { this._cityHubCategory = null; this._refreshCityHub(); this._openHallBoard(); return; }
+            if (id === 'domestic' && peekOrientation() === 'portrait') { this._cityHubCategory = null; this._refreshCityHub(); this._openPortraitMissions(); return; }
             this._cityHubCategory = toggleCategory(this._cityHubCategory, dockCategory[id]);
             this._refreshCityHub();
         };
@@ -5710,6 +5712,7 @@ export class LobbyScene extends Component {
         });
         host.node.active = false;
         this._mountPortraitMenu(host.node);
+        this._mountPortraitIcons();
         this._sortieHint = this._createSortieHint(host.node);
         // 頂欄先用真資料，不讓設計稿的年季文字閃一下（PROG-2-9130）
         this._refreshLobbyHallTopbar();
@@ -6028,6 +6031,7 @@ export class LobbyScene extends Component {
         const season = this._hallSeason();
         this._lobbyHall.setActiveMissions('wall-left', buildPinnedMissions(cards.filter((c) => wallOf(c.theme) === 'Military'), season));
         this._lobbyHall.setActiveMissions('wall-right', buildPinnedMissions(cards.filter((c) => wallOf(c.theme) !== 'Military'), season));
+        this._refreshPortraitMissionBadge();
     }
 
     /** 牆上列的獎勵提示：任務卡目前看得到的獎勵字（情報不足為「糧草／武將經驗？」），查不到回空字串改走官階字 */
@@ -6108,16 +6112,73 @@ export class LobbyScene extends Component {
             food: session.military.food,
             troops: session.military.cityTroops,
             officerSubtitle: `官職 ${rankName} · 主將 ${leadName}`,
+            portraitLeadName: leadName,
+            portraitOfficerLine: `官職 ${rankName} · 蜀漢舊部`,
             clanSubtitle: clanCard.subtitle,
             clanLine: clanCard.line,
             timeLabel: hallTimeLabelText((key, ...args) => services().i18n.t(key, ...args), session.gameTime, isNight),
         });
         this._portraitMenu?.refreshDots();
+        this._refreshPortraitMissionBadge();
     }
 
     /** 直屏大廳 ☰「更多」（B 版）：只在直屏建立；橫屏不動 */
     private _portraitMenu: LobbyPortraitMenu | null = null;
     private _portraitDailyReportSeen = false;
+
+    /** 直屏「任務」合併清單（B 版）：軍務／內政各取未接取的前 4 件，一頁看完 */
+    private _portraitMissions: LobbyPortraitMissionList | null = null;
+
+    private _portraitMissionSections(): PortraitMissionSection[] {
+        const board = this._hallBoard;
+        if (!board || !services().session.hallMissionsReady) return buildPortraitMissionSections([], []);
+        const toRows = (key: HallBoardKey) => board.rowsFor(key)
+            .filter((row) => this._hallRowStatus(row.taskId).length === 0)
+            .map((row) => ({
+                taskId: row.taskId,
+                title: row.title,
+                difficultyText: row.difficultyText,
+                subText: this._rewardHintOf(row.taskId) || row.requiredRankText,
+            }));
+        return buildPortraitMissionSections(toRows('Military'), toRows('Domestic'));
+    }
+
+    /** 直屏面板（☰、任務清單）開著時，橫幅提示（趙雲投靠、史小境等）先排隊，全部關掉再依序播 */
+    private readonly _bannerHolds = new Set<string>();
+    private _holdBanners(source: string, on: boolean): void {
+        const before = this._bannerHolds.size > 0;
+        if (on) this._bannerHolds.add(source); else this._bannerHolds.delete(source);
+        const after = this._bannerHolds.size > 0;
+        if (before !== after) services().event.emit('TOAST_SUPPRESS', { on: after });
+    }
+
+    private _openPortraitMissions(): void {
+        if (!this._portraitMissions) {
+            this._portraitMissions = new LobbyPortraitMissionList({
+                canvas: this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node,
+                t: (key) => services().i18n.t(key),
+                sections: () => this._portraitMissionSections(),
+                onPick: (taskId) => this._openHallDetailById(taskId),
+                onOpen: () => this._holdBanners('missions', true),
+                onClose: () => this._holdBanners('missions', false),
+            });
+        }
+        this._portraitMissions.open();
+    }
+
+    private _refreshPortraitMissionBadge(): void {
+        if (peekOrientation() !== 'portrait' || !this._lobbyHall) return;
+        this._lobbyHall.setDockBadge('domestic', portraitMissionBadgeCount(this._portraitMissionSections()));
+    }
+
+    /** 直屏左側小圖示鈕（許願、勢力圖），取代天下地圖縮圖與祭壇面板 */
+    private _mountPortraitIcons(): void {
+        if (peekOrientation() !== 'portrait' || !this._lobbyHall) return;
+        this._lobbyHall.mountPortraitIcons({
+            t: (key) => services().i18n.t(key),
+            onWish: () => this._openWishAltar(),
+        });
+    }
 
     private _mountPortraitMenu(hallNode: Node): void {
         if (peekOrientation() !== 'portrait') return;
@@ -6148,6 +6209,8 @@ export class LobbyScene extends Component {
                 return guided;
             },
             onPick: (id) => this._onPortraitMenuPick(id),
+            onOpen: () => this._holdBanners('menu', true),
+            onClose: () => this._holdBanners('menu', false),
         });
         this._portraitMenu.mountButton();
     }

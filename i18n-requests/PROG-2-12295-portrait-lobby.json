@@ -126,6 +126,69 @@
       "screen": "lobby-hall-screen",
       "maxWidth": 10,
       "note": "☰ 日報列：目前沒有日報時的提示"
+    },
+    {
+      "key": "ui.portrait.missions.title",
+      "zhTW": "任務",
+      "screen": "lobby-hall-screen",
+      "maxWidth": 4,
+      "note": "直式任務清單標題"
+    },
+    {
+      "key": "ui.portrait.missions.military",
+      "zhTW": "軍務／外交",
+      "screen": "lobby-hall-screen",
+      "maxWidth": 8,
+      "note": "直式任務清單段落標題"
+    },
+    {
+      "key": "ui.portrait.missions.domestic",
+      "zhTW": "內政／人脈",
+      "screen": "lobby-hall-screen",
+      "maxWidth": 8,
+      "note": "直式任務清單段落標題"
+    },
+    {
+      "key": "ui.portrait.missions.unit",
+      "zhTW": "件",
+      "screen": "lobby-hall-screen",
+      "maxWidth": 2,
+      "note": "段落件數單位"
+    },
+    {
+      "key": "ui.portrait.missions.accept",
+      "zhTW": "接取",
+      "screen": "lobby-hall-screen",
+      "maxWidth": 3,
+      "note": "任務列按鈕"
+    },
+    {
+      "key": "ui.portrait.missions.empty",
+      "zhTW": "目前沒有可接的任務",
+      "screen": "lobby-hall-screen",
+      "maxWidth": 14,
+      "note": "清單空狀態"
+    },
+    {
+      "key": "ui.portrait.hud.wish",
+      "zhTW": "許願",
+      "screen": "lobby-hall-screen",
+      "maxWidth": 3,
+      "note": "直式大廳左側小圖示鈕字"
+    },
+    {
+      "key": "ui.portrait.hud.map",
+      "zhTW": "勢力圖",
+      "screen": "lobby-hall-screen",
+      "maxWidth": 4,
+      "note": "直式大廳左側小圖示鈕字"
+    },
+    {
+      "key": "ui.portrait.hud.next_step",
+      "zhTW": "下一步・{0}",
+      "screen": "lobby-hall-screen",
+      "maxWidth": 14,
+      "note": "直式首年目標第一行；{0}＝首年目標 0/6"
     }
   ]
 }

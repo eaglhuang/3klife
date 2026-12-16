@@ -80,7 +80,7 @@
                   "paddingTop": 2,
                   "paddingRight": 20,
                   "paddingBottom": 2,
-                  "paddingLeft": 92
+                  "paddingLeft": 140
                 },
                 "children": [
                   {
@@ -101,7 +101,7 @@
                         "text": "蜀漢舊部",
                         "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_6",
                         "textKey": "auto.lobby-hall-screen.lobby-hall-screen-div-6",
-                        "fontSize": 36
+                        "fontSize": 40
                       },
                       {
                         "type": "label",
@@ -111,7 +111,7 @@
                         "text": "官職 鄉里義士 · 主將 張飛",
                         "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_7",
                         "textKey": "auto.lobby-hall-screen.lobby-hall-screen-div-7",
-                        "fontSize": 26
+                        "fontSize": 28
                       }
                     ]
                   }
@@ -180,7 +180,15 @@
                 "widget": {
                   "top": 0,
                   "right": 0
-                }
+                },
+                "skinLayers": [
+                  {
+                    "layerId": "LobbyHallScreen_div_8_baseSkin",
+                    "slotId": "auto.lobby-hall-screen.lobbyhallscreen_div_4",
+                    "zOrder": -1,
+                    "expand": true
+                  }
+                ]
               },
               {
                 "type": "container",
@@ -2055,23 +2063,23 @@
             "widget": {
               "left": 16,
               "right": 16,
-              "bottom": 20
+              "bottom": 24
             },
             "_ucufId": "lobby-hall-screen.dock",
             "height": 120,
             "layout": {
               "type": "horizontal",
               "justifyContent": "center",
-              "spacingX": 6
+              "spacingX": 10
             },
             "children": [
               {
                 "type": "panel",
                 "name": "LobbyHallScreen_div_73",
                 "_ucufId": "lobby-hall-screen.dock-sortie",
-                "width": 204,
+                "width": 198,
                 "height": 116,
-                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_73",
+                "skinSlot": "auto.lobby-hall-screen.portrait.dock",
                 "children": [
                   {
                     "type": "label",
@@ -2093,9 +2101,9 @@
                 "type": "panel",
                 "name": "LobbyHallScreen_div_74",
                 "_ucufId": "lobby-hall-screen.dock-generals",
-                "width": 204,
+                "width": 198,
                 "height": 116,
-                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_74",
+                "skinSlot": "auto.lobby-hall-screen.portrait.dock",
                 "children": [
                   {
                     "type": "label",
@@ -2117,9 +2125,9 @@
                 "type": "panel",
                 "name": "LobbyHallScreen_div_75",
                 "_ucufId": "lobby-hall-screen.dock-domestic",
-                "width": 204,
+                "width": 198,
                 "height": 116,
-                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_75",
+                "skinSlot": "auto.lobby-hall-screen.portrait.dock",
                 "children": [
                   {
                     "type": "label",
@@ -2141,9 +2149,9 @@
                 "type": "panel",
                 "name": "LobbyHallScreen_div_76",
                 "_ucufId": "lobby-hall-screen.dock-training",
-                "width": 204,
+                "width": 198,
                 "height": 116,
-                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_76",
+                "skinSlot": "auto.lobby-hall-screen.portrait.dock",
                 "children": [
                   {
                     "type": "label",
@@ -2164,9 +2172,9 @@
                 "type": "panel",
                 "name": "LobbyHallScreen_div_77",
                 "_ucufId": "lobby-hall-screen.dock-shop",
-                "width": 204,
+                "width": 198,
                 "height": 116,
-                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_77",
+                "skinSlot": "auto.lobby-hall-screen.portrait.dock",
                 "children": [
                   {
                     "type": "label",
@@ -2196,16 +2204,16 @@
               "alignItems": "center",
               "justifyContent": "center"
             },
-            "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_16",
+            "skinSlot": "auto.lobby-hall-screen.portrait.advance",
             "children": [
               {
                 "type": "label",
                 "name": "LobbyHallScreen_span_5",
                 "text": "推進一季",
-                "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_5",
+                "styleSlot": "auto.lobby-hall-screen.portrait.advance_label",
                 "width": 470,
                 "height": 120,
-                "fontSize": 48
+                "fontSize": 44
               }
             ],
             "widget": {

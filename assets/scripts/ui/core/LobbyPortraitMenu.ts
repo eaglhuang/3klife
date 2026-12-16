@@ -29,6 +29,9 @@ export interface LobbyPortraitMenuDeps {
     /** 未解鎖列要變暗 */
     readonly lockedOf: (id: LobbyPortraitMenuItemId) => boolean;
     readonly onPick: (id: LobbyPortraitMenuItemId) => void;
+    /** 面板開／關（橫幅提示開著時先排隊、關掉再播） */
+    readonly onOpen?: () => void;
+    readonly onClose?: () => void;
 }
 
 const GOLD = hexToColor('E8C879');
@@ -184,12 +187,15 @@ export class LobbyPortraitMenu {
             }
         }
         this._host = host;
+        this._deps.onOpen?.();
     }
 
     close(): void {
+        const had = !!this._host?.isValid;
         if (this._host?.isValid) this._host.destroy();
         this._host = null;
         this._rowDots.clear();
+        if (had) this._deps.onClose?.();
     }
 
     destroy(): void {

@@ -11,6 +11,7 @@ export const LOBBY_POPUP_HOST_ORDER: readonly string[] = [
     'OpeningOfferHost',
     'LordInteractionHost',
     'PortraitMenuHost',
+    'PortraitMissionHost',
     'SeasonNewsPopup',
 ];
 
