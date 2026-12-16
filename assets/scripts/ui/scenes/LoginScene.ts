@@ -126,7 +126,7 @@ export class LoginScene extends Component {
         }
         // 標題載入是非同步的；回來時場景可能已被切走，對已銷毀節點綁事件會丟例外（PROG-2-9102）
         if (!this.node?.isValid || !hostNode.isValid) { this._finishWebBoot(); return; }
-        this._title = new TitleScreenBinder(hostNode, Node.EventType.TOUCH_END, { onStart: () => this.onClickStart(), onSide: { settings: () => { showSettingsAbout(this.node); }, account: () => { showSaveBackupModal(this.node, createApiSaveExportPort(services().api)); } } });
+        this._title = new TitleScreenBinder(hostNode, Node.EventType.TOUCH_END, { onStart: () => this.onClickStart(), onTapSfx: () => services().audio.playUiSfx('ui.click'), onSide: { settings: () => { showSettingsAbout(this.node); }, account: () => { showSaveBackupModal(this.node, createApiSaveExportPort(services().api)); } } });
         hostNode.active = true;
         this._finishWebBoot();
         void this._notifyIfSaveRecovered();
