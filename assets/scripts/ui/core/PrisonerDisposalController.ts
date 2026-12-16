@@ -161,7 +161,7 @@ export class PrisonerDisposalController {
             this._deps.wallet.spendGold(result.goldSpent);
             this._speech = prisonerGiftLine(current.record.targetName, result.affectionGained);
         } else {
-            this._speech = result.reason === 'GOLD_SHORT' ? this._t('ui.pow.disp.blocked.gold', '黃金不足') : prisonerGiftFailLine(current.record.targetName);
+            this._speech = result.reason === 'GOLD_SHORT' ? this._t('prisonerDisposal.blocked.gold', '黃金不足') : prisonerGiftFailLine(current.record.targetName);
         }
         return result;
     }
@@ -177,17 +177,17 @@ export class PrisonerDisposalController {
         const position = current ? list.findIndex((p) => p.record.targetUid === current.record.targetUid) + 1 : 0;
 
         const texts: Record<string, string> = {
-            dispTitle: this._t('ui.pow.disp.title', '戰後俘虜'),
-            btnDispBackLabel: this._t('ui.pow.disp.back', '‹ 回大廳'),
-            dispGold: this._t('ui.pow.disp.gold', '黃金 {0}', this._deps.wallet.gold()),
-            dispTroops: this._t('ui.pow.disp.troops', '兵源 {0}', military.cityTroops),
-            dispPager: list.length > 0 ? this._t('ui.pow.disp.pager', '第 {0} 位，共 {1} 位', Math.max(1, position), list.length) : '',
-            dispPrison: this._t('ui.pow.disp.prison', '監獄 {0}／{1}', prison.prisoners.length, slots),
-            dispEmptyHint: this._t('ui.pow.disp.empty', '目前沒有待處置的俘虜。'),
+            dispTitle: this._t('prisonerDisposal.title', '戰後俘虜'),
+            btnDispBackLabel: this._t('prisonerDisposal.back', '‹ 回大廳'),
+            dispGold: this._t('prisonerDisposal.gold', '黃金 {0}', this._deps.wallet.gold()),
+            dispTroops: this._t('prisonerDisposal.troops', '兵源 {0}', military.cityTroops),
+            dispPager: list.length > 0 ? this._t('prisonerDisposal.pager', '第 {0} 位，共 {1} 位', Math.max(1, position), list.length) : '',
+            dispPrison: this._t('prisonerDisposal.prison', '監獄 {0}／{1}', prison.prisoners.length, slots),
+            dispEmptyHint: this._t('prisonerDisposal.empty', '目前沒有待處置的俘虜。'),
             dispName: shown?.targetName ?? '',
             dispMeta: '',
             dispSpeech: this._speech,
-            btnDispGiftLabel: this._t('ui.pow.disp.gift', '送禮（{0} 金）', PRISONER_GIFT_GOLD),
+            btnDispGiftLabel: this._t('prisonerDisposal.gift', '送禮（{0} 金）', PRISONER_GIFT_GOLD),
             btnDispSecondaryLabel: '',
             btnDispPrimaryLabel: '',
             dispResultTitle: '',
@@ -220,11 +220,11 @@ export class PrisonerDisposalController {
             texts.dispResultTitle = this._resultTitle(res);
             texts.dispResultText = this._resultText(res);
             const more = this.hasPending();
-            texts.btnDispPrimaryLabel = more ? this._t('ui.pow.disp.next_one', '處置下一位') : this._t('ui.pow.disp.done', '回大廳');
+            texts.btnDispPrimaryLabel = more ? this._t('prisonerDisposal.next_one', '處置下一位') : this._t('prisonerDisposal.done', '回大廳');
             enabled.btnDispPrimary = true;
             actives.btnDispSecondary = res.joined;
             enabled.btnDispSecondary = res.joined;
-            texts.btnDispSecondaryLabel = this._t('ui.pow.disp.view', '看看{0}', res.record.targetName);
+            texts.btnDispSecondaryLabel = this._t('prisonerDisposal.view', '看看{0}', res.record.targetName);
             return { targetUid: res.record.targetUid, phase: 'result', selected: null, texts, actives, enabled };
         }
 
@@ -234,27 +234,27 @@ export class PrisonerDisposalController {
 
         const record = current.record;
         const target = current.target as { faction?: string; str?: number; lea?: number; gender?: string };
-        texts.dispMeta = [target.faction, typeof target.str === 'number' ? this._t('ui.pow.disp.str', '武力 {0}', target.str) : '', typeof target.lea === 'number' ? this._t('ui.pow.disp.lea', '統率 {0}', target.lea) : ''].filter(Boolean).join('  ');
+        texts.dispMeta = [target.faction, typeof target.str === 'number' ? this._t('prisonerDisposal.str', '武力 {0}', target.str) : '', typeof target.lea === 'number' ? this._t('prisonerDisposal.lea', '統率 {0}', target.lea) : ''].filter(Boolean).join('  ');
         actives.dispChoosePanel = true;
-        if (!this._speech) texts.dispSpeech = this._t('ui.pow.disp.ask', '這一仗抓到{0}。要怎麼處置他？', record.targetName);
+        if (!this._speech) texts.dispSpeech = this._t('prisonerDisposal.ask', '這一仗抓到{0}。要怎麼處置？', record.targetName);
 
         const subs: Record<PowDecision, string> = {
-            persuade: this._t('ui.pow.disp.sub.persuade', '成功 {0}%　失敗就不能再勸', record.options.persuadeRate),
-            recruit: this._t('ui.pow.disp.sub.recruit', '黃金 {0}、城市兵源 {1}', record.options.recruitCost.gold, record.options.recruitCost.troops),
-            imprison: this._t('ui.pow.disp.sub.imprison', '每季情報 {0}、資源 {1}', record.options.prisonYield.intel, record.options.prisonYield.resource),
-            release: this._t('ui.pow.disp.sub.release', '名聲 +{0}', record.options.releaseFame),
+            persuade: this._t('prisonerDisposal.sub.persuade', '成功 {0}%　失敗就不能再勸', record.options.persuadeRate),
+            recruit: this._t('prisonerDisposal.sub.recruit', '黃金 {0}、城市兵源 {1}', record.options.recruitCost.gold, record.options.recruitCost.troops),
+            imprison: this._t('prisonerDisposal.sub.imprison', '每季情報 {0}、資源 {1}', record.options.prisonYield.intel, record.options.prisonYield.resource),
+            release: this._t('prisonerDisposal.sub.release', '名聲 +{0}', record.options.releaseFame),
         };
         const titles: Record<PowDecision, string> = {
-            persuade: this._t('ui.pow.disp.opt.persuade', '勸他歸順'),
-            recruit: this._t('ui.pow.disp.opt.recruit', '花錢招募'),
-            imprison: this._t('ui.pow.disp.opt.imprison', '關進監獄'),
-            release: this._t('ui.pow.disp.opt.release', '放他走'),
+            persuade: this._t('prisonerDisposal.opt.persuade', '勸降'),
+            recruit: this._t('prisonerDisposal.opt.recruit', '花錢招募'),
+            imprison: this._t('prisonerDisposal.opt.imprison', '關進監獄'),
+            release: this._t('prisonerDisposal.opt.release', '放走'),
         };
         const confirmLabels: Record<PowDecision, string> = {
-            persuade: this._t('ui.pow.disp.go.persuade', '就勸他歸順'),
-            recruit: this._t('ui.pow.disp.go.recruit', '就花錢招募'),
-            imprison: this._t('ui.pow.disp.go.imprison', '就關進監獄'),
-            release: this._t('ui.pow.disp.go.release', '就放他走'),
+            persuade: this._t('prisonerDisposal.go.persuade', '就勸降'),
+            recruit: this._t('prisonerDisposal.go.recruit', '就花錢招募'),
+            imprison: this._t('prisonerDisposal.go.imprison', '就關進監獄'),
+            release: this._t('prisonerDisposal.go.release', '就放走'),
         };
         for (const d of DISPOSAL_OPTIONS) {
             const st = this._optionState(current, d);
@@ -265,11 +265,11 @@ export class PrisonerDisposalController {
             actives[`opt${cap(d)}Sel`] = on;
             actives[`opt${cap(d)}Badge`] = on;
         }
-        texts.optPersuadeBadge = texts.optRecruitBadge = texts.optImprisonBadge = texts.optReleaseBadge = this._t('ui.pow.disp.badge', '選這個');
-        texts.btnDispSecondaryLabel = this._t('ui.pow.disp.next', '下一位 ›');
+        texts.optPersuadeBadge = texts.optRecruitBadge = texts.optImprisonBadge = texts.optReleaseBadge = this._t('prisonerDisposal.badge', '選這個');
+        texts.btnDispSecondaryLabel = this._t('prisonerDisposal.next', '下一位 ›');
         enabled.btnDispSecondary = list.length > 1;
         actives.btnDispSecondary = list.length > 1;
-        texts.btnDispPrimaryLabel = this._selected ? confirmLabels[this._selected] : this._t('ui.pow.disp.pick_one', '先選一個');
+        texts.btnDispPrimaryLabel = this._selected ? confirmLabels[this._selected] : this._t('prisonerDisposal.pick_one', '先選一個');
         enabled.btnDispPrimary = this._selected !== null;
         // 只有女俘虜有禮可送；勸降失敗後翻臉，不能再送
         actives.btnDispGift = target.gender === '女';
@@ -305,24 +305,24 @@ export class PrisonerDisposalController {
 
     private _blockedText(key: string): string {
         switch (key) {
-            case 'persuade': return this._t('ui.pow.disp.blocked.persuade', '他不肯，不能再勸了');
-            case 'gold': return this._t('ui.pow.disp.blocked.gold', '黃金不足');
-            case 'troops': return this._t('ui.pow.disp.blocked.troops', '城市兵源不足');
-            default: return this._t('ui.pow.disp.blocked.full', '監獄已滿');
+            case 'persuade': return this._t('prisonerDisposal.blocked.persuade', '不肯投降，不能再勸了');
+            case 'gold': return this._t('prisonerDisposal.blocked.gold', '黃金不足');
+            case 'troops': return this._t('prisonerDisposal.blocked.troops', '城市兵源不足');
+            default: return this._t('prisonerDisposal.blocked.full', '監獄已滿');
         }
     }
 
     private _resultTitle(res: PowResolution): string {
         const name = res.record.targetName;
-        if (res.joined) return this._t('ui.pow.disp.res.joined', '{0}加入了', name);
-        if (res.imprisoned) return this._t('ui.pow.disp.res.imprisoned', '{0}關進監獄了', name);
-        return this._t('ui.pow.disp.res.released', '{0}走了', name);
+        if (res.joined) return this._t('prisonerDisposal.res.joined', '{0}加入了', name);
+        if (res.imprisoned) return this._t('prisonerDisposal.res.imprisoned', '{0}關進監獄了', name);
+        return this._t('prisonerDisposal.res.released', '{0}走了', name);
     }
 
     private _resultText(res: PowResolution): string {
-        if (res.joined) return this._t('ui.pow.disp.res.joined_sub', '已經放進武將名冊，可以出征。');
-        if (res.imprisoned) return this._t('ui.pow.disp.res.imprisoned_sub', '每季會帶來情報和資源。');
-        return this._t('ui.pow.disp.res.released_sub', '名聲 +{0}。', res.fameGained);
+        if (res.joined) return this._t('prisonerDisposal.res.joined_sub', '已經放進武將名冊，可以出征。');
+        if (res.imprisoned) return this._t('prisonerDisposal.res.imprisoned_sub', '每季會帶來情報和資源。');
+        return this._t('prisonerDisposal.res.released_sub', '名聲 +{0}。', res.fameGained);
     }
 
     private _t(key: string, fallback: string, ...args: (string | number)[]): string {

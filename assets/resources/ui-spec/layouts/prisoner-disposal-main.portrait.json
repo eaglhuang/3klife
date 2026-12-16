@@ -168,8 +168,8 @@
                       "hCenter": true,
                       "bottom": 0
                     },
-                    "width": 560,
-                    "height": 1000,
+                    "width": 700,
+                    "height": 700,
                     "skinSlot": "pow2.portrait"
                   }
                 ]
@@ -335,8 +335,8 @@
                     "name": "OptPersuadeBadge",
                     "id": "optPersuadeBadge",
                     "widget": {
-                      "top": 0,
-                      "right": 0
+                      "top": 8,
+                      "right": 16
                     },
                     "height": 40,
                     "text": "選這個",
@@ -400,8 +400,8 @@
                     "name": "OptRecruitBadge",
                     "id": "optRecruitBadge",
                     "widget": {
-                      "top": 0,
-                      "right": 0
+                      "top": 8,
+                      "right": 16
                     },
                     "height": 40,
                     "text": "選這個",
@@ -465,8 +465,8 @@
                     "name": "OptImprisonBadge",
                     "id": "optImprisonBadge",
                     "widget": {
-                      "top": 0,
-                      "right": 0
+                      "top": 8,
+                      "right": 16
                     },
                     "height": 40,
                     "text": "選這個",
@@ -530,8 +530,8 @@
                     "name": "OptReleaseBadge",
                     "id": "optReleaseBadge",
                     "widget": {
-                      "top": 0,
-                      "right": 0
+                      "top": 8,
+                      "right": 16
                     },
                     "height": 40,
                     "text": "選這個",

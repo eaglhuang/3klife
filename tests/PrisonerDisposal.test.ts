@@ -61,11 +61,11 @@ function layoutIds(file: string): Set<string> {
 export function createPrisonerDisposalSuite(): TestSuite {
     const suite = new TestSuite('PrisonerDisposal (戰後俘虜處置：先選再按確定 PROG-2-12399)');
 
-    suite.test('開畫面預設選勸降，金鈕寫「就勸他歸順」；點其他選項只換選擇、不執行處置', async () => {
+    suite.test('開畫面預設選勸降，金鈕寫「就勸降」；點其他選項只換選擇、不執行處置', async () => {
         const { c, calls } = rig();
         let v = c.getView();
         assert.equals('persuade', v.selected);
-        assert.equals('就勸他歸順', v.texts.btnDispPrimaryLabel);
+        assert.equals('就勸降', v.texts.btnDispPrimaryLabel);
         assert.isTrue(v.actives.optPersuadeBadge && !v.actives.optRecruitBadge);
         assert.isTrue(c.select('imprison'));
         v = c.getView();
@@ -101,7 +101,7 @@ export function createPrisonerDisposalSuite(): TestSuite {
         assert.equals('先選一個', v.texts.btnDispPrimaryLabel);
         assert.isTrue(!v.enabled.btnDispPrimary, '沒選不能按確定');
         assert.isTrue(!v.enabled.btnOptPersuade, '不能再勸');
-        assert.equals('他不肯，不能再勸了', v.texts.optPersuadeSub);
+        assert.equals('不肯投降，不能再勸了', v.texts.optPersuadeSub);
         assert.equals(null, await c.confirm(), '沒選就按確定不動作');
         assert.equals(1, calls.length);
         assert.isTrue(!c.select('persuade'), '勸降已失敗不能再選');

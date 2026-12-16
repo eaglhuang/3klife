@@ -177,12 +177,12 @@
     "pow2.label.badge": {
       "kind": "label-style",
       "font": "fonts/notosans_tc/notosans_tc",
-      "fontSize": 26,
+      "fontSize": 28,
       "lineHeight": 34,
-      "color": "#3A2A1C",
+      "color": "#FFE3A0",
       "overflow": "SHRINK",
       "isBold": true,
-      "horizontalAlign": "CENTER"
+      "horizontalAlign": "RIGHT"
     },
     "pow2.label.btn": {
       "kind": "label-style",
