@@ -65,12 +65,23 @@ interface FaceSlot {
     tex: Texture2D | null;
     img: ImageAsset | null;
     lastUse: number;
+    /** 目前把這張臉掛在畫面上的使用者（頭像視圖等）；有人用就不銷毀 */
+    holders: Set<object>;
 }
 
 export class WorldMapFaces {
     private readonly _slots = new Map<string, FaceSlot>();
     private _tick = 0;
     private _requested = false;
+
+    /** 載入一張臉的 ImageAsset（測試可覆寫） */
+    protected _loadImage(id: string, cb: (err: unknown, img: ImageAsset | null) => void): void {
+        resources.load(`${QHEAD_DIR}/${id}_qhead`, ImageAsset, cb);
+    }
+
+    protected _releaseImage(id: string): void {
+        resources.release(`${QHEAD_DIR}/${id}_qhead`, ImageAsset);
+    }
 
     /** 第一次呼叫才載入兩顆代替臉（兩張小圖，常駐）。 */
     public ensureLoaded(): void {
@@ -89,32 +100,46 @@ export class WorldMapFaces {
     /**
      * 取面孔：已載入回圖；載入中回 null；沒有素材（載入失敗）退回代替臉。
      * @param flip 撞臉時換成另一顆代替臉
+     * @param owner 把圖掛上畫面的使用者（頭像視圖）；傳了就登記，直到 releaseOwner(owner) 為止這張圖不會被淘汰銷毀
      */
-    public frameFor(key: string, flip = false): SpriteFrame | null {
+    public frameFor(key: string, flip = false, owner?: object): SpriteFrame | null {
         this.ensureLoaded();
         let id = faceIdFor(key);
         if (flip) id = otherStandIn(id);
         const slot = this._load(id);
         slot.lastUse = ++this._tick;
-        if (slot.state === 'ready') return slot.frame;
+        if (owner) this.releaseOwner(owner);
+        if (slot.state === 'ready') {
+            if (owner) slot.holders.add(owner);
+            return slot.frame;
+        }
         if (slot.state === 'failed') {
             const sid = STAND_IN_FACE_IDS[hashIndex(id)];
             const s = this._slots.get(sid);
-            return s?.state === 'ready' ? s.frame : null;
+            if (s?.state === 'ready') {
+                if (owner) s.holders.add(owner);
+                return s.frame;
+            }
+            return null;
         }
         return null;
+    }
+
+    /** 使用者不再顯示任何臉（頭像還回池、節點銷毀、換成別張前）時歸還；沒登記過安全。 */
+    public releaseOwner(owner: object): void {
+        this._slots.forEach((s) => { s.holders.delete(owner); });
     }
 
     private _load(id: string): FaceSlot {
         const hit = this._slots.get(id);
         if (hit) return hit;
-        const slot: FaceSlot = { state: 'pending', frame: null, tex: null, img: null, lastUse: ++this._tick };
+        const slot: FaceSlot = { state: 'pending', frame: null, tex: null, img: null, lastUse: ++this._tick, holders: new Set() };
         this._slots.set(id, slot);
         this._evict(id);
-        resources.load(`${QHEAD_DIR}/${id}_qhead`, ImageAsset, (err, img) => {
+        this._loadImage(id, (err, img) => {
             // 期間被釋放掉的槽不再接收
             if (this._slots.get(id) !== slot) {
-                if (img) resources.release(`${QHEAD_DIR}/${id}_qhead`, ImageAsset);
+                if (img) this._releaseImage(id);
                 return;
             }
             if (err || !img) {
@@ -133,7 +158,10 @@ export class WorldMapFaces {
         return slot;
     }
 
-    /** 君主臉超過上限就釋放最久沒用的（代替臉與剛要載的不動）。 */
+    /**
+     * 君主臉超過上限就釋放最久沒用的（代替臉與剛要載的不動）。
+     * 還有使用者登記著（holders 非空）的不銷毀，所以同時在畫面的君主多於上限時快取會暫時超量，全部歸還後的下一次載入補清回上限。
+     */
     private _evict(keepId: string): void {
         const lords: [string, FaceSlot][] = [];
         this._slots.forEach((slot, id) => {
@@ -142,12 +170,15 @@ export class WorldMapFaces {
         const loaded = lords.length;
         if (loaded < MAX_LORD_CACHE) return;
         lords.sort((a, b) => a[1].lastUse - b[1].lastUse);
-        for (let i = 0; i < loaded - MAX_LORD_CACHE + 1; i++) {
-            const [id, s] = lords[i];
+        let toFree = loaded - MAX_LORD_CACHE + 1;
+        for (const [id, s] of lords) {
+            if (toFree <= 0) break;
+            if (s.holders.size > 0) continue;
+            toFree--;
             this._slots.delete(id);
             s.frame?.destroy();
             s.tex?.destroy();
-            if (s.img) resources.release(`${QHEAD_DIR}/${id}_qhead`, ImageAsset);
+            if (s.img) this._releaseImage(id);
         }
     }
 
@@ -156,7 +187,7 @@ export class WorldMapFaces {
         this._slots.forEach((s, id) => {
             s.frame?.destroy();
             s.tex?.destroy();
-            if (s.img) resources.release(`${QHEAD_DIR}/${id}_qhead`, ImageAsset);
+            if (s.img) this._releaseImage(id);
         });
         this._slots.clear();
         this._requested = false;
