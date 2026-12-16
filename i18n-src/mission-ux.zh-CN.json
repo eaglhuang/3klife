@@ -196,5 +196,9 @@
   "ui.mission.ux.board_title": "任务榜",
   "ui.mission.ux.tab_extreme": "极限",
   "ui.mission.ux.board_empty": "这里的任务都派完了，下一季再来看看。",
-  "ui.mission.ux.running_title": "正在进行"
+  "ui.mission.ux.running_title": "正在进行",
+  "ui.mission.ux.result_next": "收下，看下一件",
+  "ui.mission.ux.result_see_next": "看下一件",
+  "ui.mission.ux.result_all": "全部收下",
+  "ui.mission.ux.result_progress": "第 {0} 件，共 {1} 件"
 }
