@@ -1143,10 +1143,12 @@ export class LobbyScene extends Component {
         // 載入進度完全收起後再刷新開場信件，避免舊玩家在 loading 期間看到信件疊在進度條上
         this._openingPanels?.refreshOpeningLetter();
         // 載入遮罩完整關閉後再視條件開啟日報，避免日報浮在 loading progress 畫面上（Issue #2159）
-        this._openDailyReportIfPending();
+        if (isReturnFromBattle()) this._quietDailyReport(); // 戰後靜默閘：日報收進信箱
+        else this._openDailyReportIfPending();
         // 載入遮罩收起後補檢查開場商品：載入中收到的 BattleSettled／Loaded 事件已被略過（PROG-2-9119）
         const offerPopup = this._wishOffer.openingOfferPopup;
-        if (offerPopup?.host && offerPopup.tryOpen()) this._bringNodeToFront(offerPopup.host.node);
+        if (isReturnFromBattle()) this._wishOffer.fileQuietOfferNote(); // 戰後靜默閘：紅顏來信收進信箱
+        else if (offerPopup?.host && offerPopup.tryOpen()) this._bringNodeToFront(offerPopup.host.node);
         ensureGlobalDevOverlay(this._localGachaService, undefined, () => { PlayerRosterService.clear(); }, () => {
             this._refreshWalletPreviewState();
         });
@@ -1755,7 +1757,7 @@ export class LobbyScene extends Component {
         services().session.markSeasonDigestRead(id);
         this._mindPanel?.close();
         if (note.kind === 'daily') {
-            this._openDailyReportIfPending(true);
+            this._openDailyReportIfPending();
         } else {
             const popup = this._wishOffer.openingOfferPopup;
             if (popup?.host && popup.tryOpen()) this._bringNodeToFront(popup.host.node);
@@ -3271,7 +3273,8 @@ export class LobbyScene extends Component {
         void this._settleYear1Goals();
         if (this._dailyReportDeferred) {
             this._dailyReportDeferred = false;
-            this._openDailyReportIfPending();
+            if (isReturnFromBattle()) this._quietDailyReport(); // 戰後靜默閘：日報收進信箱
+            else this._openDailyReportIfPending();
         }
         const deferredSeason = this._deferredSeasonReportOpen;
         this._deferredSeasonReportOpen = null;
@@ -3345,25 +3348,10 @@ export class LobbyScene extends Component {
     }
 
     /** 在載入遮罩完全收起後視新舊玩家與開場狀態開啟待讀日報（Issue #2159） */
-    private _fileQuietDailyNote(): void {
-        const session = services().session;
-        const d = new Date();
-        const dateKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        if (session.fileSeasonDigest([buildDailyDigestNote(session.gameTime.totalSeasonsElapsed, dateKey)]) === 0) return;
-        void session.save().catch(() => undefined);
-        this._mindPanel?.refresh();
-    }
-
-    private _openDailyReportIfPending(force = false): void {
+    private _openDailyReportIfPending(): void {
         if (!this._dailyReportHost) return;
         // 新玩家／開場進行中不開日報（issue #2099 第 10 項）：首日日報只是「首次生成」，疊在開場與載入上反而擋路
         const report = this._isNewPlayer || this._isOpeningInProgress() ? null : this._dailyReport;
-        // 戰後首次回大廳靜默閘：日報收進信箱，玩家點「去看看」才翻開（force＝從信箱開）
-        if (report && !force && isReturnFromBattle()) {
-            this._dailyReportHost.node.active = false;
-            this._fileQuietDailyNote();
-            return;
-        }
         // 學府修業等全畫面頁開著：日報延後，關閉全畫面頁回大廳後再開（FullscreenPageGate）
         if (report && isFullscreenPageOpen(this.node.children)) {
             this._dailyReportHost.node.active = false;
@@ -3375,6 +3363,19 @@ export class LobbyScene extends Component {
         this._bringNodeToFront(this._dailyReportHost.node);
         applyFlowView(this._dailyReportHost.binder, report.getFlowView());
         applyNewsAvatars(this._dailyReportHost.node, report.newsRows, DAILY_REPORT_MAX_LINES);
+    }
+
+    /** 戰後靜默閘：有待讀日報就收進信箱（玩家點「去看看」才翻開），日報面板維持隱藏 */
+    private _quietDailyReport(): void {
+        if (!this._dailyReportHost) return;
+        this._dailyReportHost.node.active = false;
+        if (!this._dailyReport || this._isNewPlayer || this._isOpeningInProgress()) return;
+        const session = services().session;
+        const d = new Date();
+        const dateKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        if (session.fileSeasonDigest([buildDailyDigestNote(session.gameTime.totalSeasonsElapsed, dateKey)]) === 0) return;
+        void session.save().catch(() => undefined);
+        this._mindPanel?.refresh();
     }
 
     /** 復仇取回（RET-05）：扣掉缺糧紀錄、依擲出的百分比加回糧草，存檔後按鈕隱藏 */
