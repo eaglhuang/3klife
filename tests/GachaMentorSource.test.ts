@@ -14,6 +14,7 @@ import { mentorFromCard } from '../assets/scripts/core/systems/NurtureSystem';
 import type { MentorCard } from '../assets/scripts/core/models/MentorCard';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const fs = require('fs') as typeof import('fs');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -87,7 +88,7 @@ export function createGachaMentorSourceSuite(): TestSuite {
 
     suite.test('LegacyService 與 LobbyScene 都有接上轉蛋產生教官卡', () => {
         const legacy = fs.readFileSync(path.join(ROOT, 'assets/scripts/core/services/LegacyService.ts'), 'utf8') as string;
-        const lobby = fs.readFileSync(path.join(ROOT, 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8') as string;
+        const lobby = readLobbySceneSources();
         assert.isTrue(legacy.includes('public async addGachaMentors('));
         assert.isTrue(lobby.includes('addGachaMentors('));
     });

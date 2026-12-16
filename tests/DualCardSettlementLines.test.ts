@@ -7,6 +7,7 @@ import { assert, TestSuite } from './TestRunner';
 import { dualCardSettlementSpecs, type DualCardSettlementPayload } from '../assets/scripts/core/systems/DualCardSettlement';
 import { formatTallyLine } from '../assets/scripts/core/systems/TallyLineSpec';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 const ROOT = path.join(__dirname, '..');
 const KEYS = ['UI_SPIRIT_HERO_FALLEN', 'UI_DUAL_CARD_SPIRIT_STATS', 'UI_DUAL_CARD_TALLY_APTITUDE'];
 const both: DualCardSettlementPayload = {
@@ -46,7 +47,7 @@ export function createDualCardSettlementLinesSuite(): TestSuite {
 
     suite.test('戰場結算與大廳換季都取走雙卡結算文字', () => {
         const battle = fs.readFileSync(path.join(ROOT, 'assets/scripts/battle/views/BattleUIBridge.ts'), 'utf8');
-        const lobby = fs.readFileSync(path.join(ROOT, 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const lobby = readLobbySceneSources();
         assert.isTrue(battle.includes('consumeDualCardSettlementLines(this._tallyTranslate)'));
         assert.isTrue(lobby.includes('session.consumeDualCardSettlementLines(translate)'));
     });

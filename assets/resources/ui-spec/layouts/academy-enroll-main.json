@@ -477,16 +477,42 @@
                 ]
               },
               {
+                "type": "button",
+                "name": "AcEnrollBias",
+                "id": "btnAcEnrollBias",
+                "widget": {
+                  "top": 392,
+                  "left": 440
+                },
+                "width": 300,
+                "height": 52,
+                "skinSlot": "nurture.button.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcEnrollBiasLabel",
+                    "id": "acEnrollBiasLabel",
+                    "widget": {
+                      "vCenter": true,
+                      "left": 6,
+                      "right": 6
+                    },
+                    "height": 44,
+                    "styleSlot": "nurture.label.button"
+                  }
+                ]
+              },
+              {
                 "type": "label",
                 "name": "AcEnrollTokens",
                 "id": "acEnrollTokens",
                 "widget": {
                   "top": 400,
-                  "left": 450
+                  "left": 760
                 },
                 "height": 36,
                 "styleSlot": "nurture.label.meta",
-                "width": 320
+                "width": 300
               },
               {
                 "type": "label",
@@ -516,6 +542,32 @@
                     "type": "label",
                     "name": "AcEnrollConfirmLabel",
                     "id": "acEnrollConfirmLabel",
+                    "widget": {
+                      "vCenter": true,
+                      "left": 6,
+                      "right": 6
+                    },
+                    "height": 56,
+                    "styleSlot": "nurture.label.button"
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "AcEnrollShop",
+                "id": "btnAcEnrollShop",
+                "widget": {
+                  "bottom": 20,
+                  "right": 280
+                },
+                "width": 200,
+                "height": 64,
+                "skinSlot": "nurture.button.rest.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcEnrollShopLabel",
+                    "id": "acEnrollShopLabel",
                     "widget": {
                       "vCenter": true,
                       "left": 6,

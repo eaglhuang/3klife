@@ -1,7 +1,7 @@
 /**
  * GeneralAttackSfx.test.ts — 主將普攻音效依武器分開：刀、槍、劍、弓、法術各有專屬音效鍵，法術不再播刀聲。
  */
-import { readFileSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { BATTLE_AUDIO_CUE, BATTLE_AUDIO_CLIP_MAP, resolveBattleGeneralAttackSfxKey } from '../assets/scripts/battle/shared/BattleAudio';
 import { TestSuite, assert } from './TestRunner';
@@ -17,6 +17,15 @@ export function createGeneralAttackSfxSuite(): TestSuite {
         assert.equals(BATTLE_AUDIO_CUE.generalAttackCommon, resolveBattleGeneralAttackSfxKey());
         assert.equals(BATTLE_AUDIO_CUE.generalAttackCommon, resolveBattleGeneralAttackSfxKey('unknown'));
         assert.equals(BATTLE_AUDIO_CUE.generalAttackCommon, resolveBattleGeneralAttackSfxKey(null));
+    });
+
+    suite.test('劍普攻改用 sfx_atk_blade（檔案存在）；刀仍為 weapon，劍刀不同音', () => {
+        const sword = BATTLE_AUDIO_CLIP_MAP[resolveBattleGeneralAttackSfxKey('sword')];
+        assert.equals('sfx_atk_blade', sword);
+        assert.equals('weapon', BATTLE_AUDIO_CLIP_MAP[resolveBattleGeneralAttackSfxKey('blade')]);
+        assert.isTrue(sword !== BATTLE_AUDIO_CLIP_MAP[resolveBattleGeneralAttackSfxKey('blade')], '劍與刀不應同音');
+        const clipDir = join(__dirname, '../assets/bundles/audio/clips');
+        assert.isTrue(existsSync(join(clipDir, 'sfx_atk_blade.ogg')), 'sfx_atk_blade.ogg 缺檔');
     });
 
     suite.test('法術普攻不再播刀聲（weapon）；槍用 bite、弓用 feijian', () => {

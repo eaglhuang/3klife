@@ -1,0 +1,15 @@
+{
+  "_comment": "美女大會文字（獨立字串檔，不進天下大勢目錄字串檔，避免目錄死字串檢查）。",
+  "zh-TW": {
+    "world.beauty_show.annual.headline": "美女大會開場，各國女將比琴棋書畫舞。"
+  },
+  "zh-CN": {
+    "world.beauty_show.annual.headline": "美女大会开场，各国女将比琴棋书画舞。"
+  },
+  "en": {
+    "world.beauty_show.annual.headline": "The Beauty Show opens: ladies from each realm compete in music, go, calligraphy, painting and dance."
+  },
+  "ja": {
+    "world.beauty_show.annual.headline": "美女大会開幕。各国の女将が琴・囲碁・書・画・舞を競う。"
+  }
+}

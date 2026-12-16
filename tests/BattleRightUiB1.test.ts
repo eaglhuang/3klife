@@ -201,9 +201,18 @@ export function createBattleRightUiB1Suite(): TestSuite {
         const col = find(json('assets/resources/ui-spec/layouts/strategist-hud-main.json').root, 'WisdomColumn');
         assert.equals(280, col.width);
         assert.equals(36, col.height);
-        assert.isTrue(col.widget.top >= 88, '在頂欄下方');
+        // PROG-2-10842：智謀條移到指令座（計謀鈕）正上方，與計謀點數成組；不再在右上頂欄
+        assert.equals(undefined, col.widget.top, '不再錨在頂欄');
+        assert.equals(12, col.widget.right, '右緣與指令座對齊');
+        const dock = json('assets/resources/ui-spec/layouts/action-command-main.json').root;
+        const colRect = rectIn(col, 1920, 1080);
+        const dockRect = rectIn(dock, 1920, 1080);
+        assert.isFalse(overlap(colRect, dockRect), '智謀條不與指令座相交');
+        assert.isTrue(colRect.y + colRect.h <= dockRect.y, '智謀條在指令座上方');
+        assert.isTrue(dockRect.y - (colRect.y + colRect.h) <= 16, '與指令座上緣相距不超過 16');
+        assert.isTrue(colRect.x >= 0 && colRect.x + colRect.w <= 1920, '不出畫面');
         const name = find(col, 'WisdomText'), value = find(col, 'WisdomValue');
-        assert.equals('battle.hud.wisdom', name.textKey);
+        assert.equals('battle.hud.morale_meter', name.textKey);
         assert.isTrue(name.height <= col.height && value.height <= col.height, '字壓在條內');
         assert.isTrue(name.widget.left + name.width + 8 <= col.width - value.widget.right - value.width, '名稱框與數值框不相交');
         const skin = json('assets/resources/ui-spec/skins/strategist-hud-battle.json').slots;
@@ -220,7 +229,7 @@ export function createBattleRightUiB1Suite(): TestSuite {
 
     // ── 4. 四語系 ────────────────────────────────────────────
     const NEW_KEYS = ['battle.hud.fn.auto', 'battle.hud.fn.delegate', 'battle.hud.fn.speed', 'battle.hud.fn.log',
-        'battle.hud.fn.settings', 'battle.hud.fn.exit', 'battle.hud.wisdom'];
+        'battle.hud.fn.settings', 'battle.hud.fn.exit'];
     suite.test('新 key 與主要鈕文字：四語系齊全、無占位前綴；功能鈕說明在縮字下限內放得下', () => {
         for (const lang of LANGS) {
             const l = locale(lang);
@@ -257,7 +266,8 @@ export function createBattleRightUiB1Suite(): TestSuite {
         assert.contains(act, "variant: 'gold'");
         assert.contains(act, '.setDisabled(');
         const hud = read('assets/scripts/ui/components/BattleHUDComposite.ts');
-        assert.contains(hud, "variant: 'danger'");
+        assert.contains(hud, "variant: 'secondary'");
+        assert.isFalse(hud.includes("variant: 'danger'"), '退出鈕改低飽和（PROG-2-10878），不再用偏紅的 danger');
         assert.contains(hud, 'battle.hud.fn.exit');
     });
 

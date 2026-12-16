@@ -1,0 +1,1249 @@
+[
+  {
+    "cardId": "SUP_SIMA_HUI",
+    "rarity": "SSR",
+    "levels": [
+      1,
+      10,
+      20,
+      30,
+      40,
+      50
+    ],
+    "slots": {
+      "主": {
+        "effect": "hintFreq",
+        "values": [
+          8,
+          10,
+          13,
+          15,
+          18,
+          20
+        ]
+      },
+      "副": {
+        "effect": "trainBoost",
+        "values": [
+          null,
+          13,
+          16,
+          19,
+          22,
+          25
+        ]
+      },
+      "輔": {
+        "effect": "bondGain",
+        "values": [
+          null,
+          null,
+          25,
+          30,
+          35,
+          40
+        ]
+      }
+    },
+    "special": {
+      "effect": "allStat",
+      "value": 3
+    }
+  },
+  {
+    "cardId": "SUP_PANG_DEGONG",
+    "rarity": "SR",
+    "levels": [
+      1,
+      10,
+      20,
+      30,
+      40,
+      45
+    ],
+    "slots": {
+      "主": {
+        "effect": "hintFreq",
+        "values": [
+          6,
+          8,
+          10,
+          12,
+          14,
+          15
+        ]
+      },
+      "副": {
+        "effect": "trainBoost",
+        "values": [
+          null,
+          10,
+          13,
+          16,
+          19,
+          20
+        ]
+      },
+      "輔": {
+        "effect": "bondGain",
+        "values": [
+          null,
+          null,
+          20,
+          24,
+          28,
+          30
+        ]
+      }
+    },
+    "special": {
+      "effect": "allStat",
+      "value": 2
+    }
+  },
+  {
+    "cardId": "SUP_ZHENG_XUAN",
+    "rarity": "SSR",
+    "levels": [
+      1,
+      10,
+      20,
+      30,
+      40,
+      50
+    ],
+    "slots": {
+      "主": {
+        "effect": "trainBoost",
+        "values": [
+          10,
+          13,
+          16,
+          19,
+          22,
+          25
+        ]
+      },
+      "副": {
+        "effect": "favoredWeight",
+        "values": [
+          null,
+          20,
+          25,
+          30,
+          35,
+          40
+        ]
+      },
+      "輔": {
+        "effect": "initStat",
+        "values": [
+          null,
+          null,
+          5,
+          6,
+          7,
+          8
+        ]
+      }
+    },
+    "special": {
+      "effect": "bondStart",
+      "value": 30
+    }
+  },
+  {
+    "cardId": "SUP_LU_ZHI",
+    "rarity": "SR",
+    "levels": [
+      1,
+      10,
+      20,
+      30,
+      40,
+      45
+    ],
+    "slots": {
+      "主": {
+        "effect": "bondGain",
+        "values": [
+          12,
+          16,
+          20,
+          24,
+          28,
+          30
+        ]
+      },
+      "副": {
+        "effect": "trainBoost",
+        "values": [
+          null,
+          10,
+          13,
+          16,
+          19,
+          20
+        ]
+      },
+      "輔": {
+        "effect": "initStat",
+        "values": [
+          null,
+          null,
+          4,
+          5,
+          6,
+          6
+        ]
+      }
+    },
+    "special": {
+      "effect": "togetherBoost",
+      "value": 10
+    }
+  },
+  {
+    "cardId": "SUP_MA_RONG",
+    "rarity": "R",
+    "levels": [
+      1,
+      10,
+      20,
+      30,
+      40
+    ],
+    "slots": {
+      "主": {
+        "effect": "bondGain",
+        "values": [
+          8,
+          11,
+          14,
+          17,
+          20
+        ]
+      },
+      "副": {
+        "effect": "trainBoost",
+        "values": [
+          null,
+          8,
+          10,
+          13,
+          15
+        ]
+      },
+      "輔": {
+        "effect": "initStat",
+        "values": [
+          null,
+          null,
+          3,
+          3,
+          4
+        ]
+      }
+    },
+    "special": {
+      "effect": "togetherBoost",
+      "value": 5
+    }
+  },
+  {
+    "cardId": "SUP_HUA_TUO",
+    "rarity": "SSR",
+    "levels": [
+      1,
+      10,
+      20,
+      30,
+      40,
+      50
+    ],
+    "slots": {
+      "主": {
+        "effect": "vigorSave",
+        "values": [
+          6,
+          8,
+          10,
+          12,
+          14,
+          16
+        ]
+      },
+      "副": {
+        "effect": "restRecover",
+        "values": [
+          null,
+          13,
+          16,
+          19,
+          22,
+          25
+        ]
+      },
+      "輔": {
+        "effect": "bondGain",
+        "values": [
+          null,
+          null,
+          25,
+          30,
+          35,
+          40
+        ]
+      }
+    },
+    "special": {
+      "effect": "stressSave",
+      "value": 4
+    }
+  },
+  {
+    "cardId": "SUP_ZUO_CI",
+    "rarity": "SR",
+    "levels": [
+      1,
+      10,
+      20,
+      30,
+      40,
+      45
+    ],
+    "slots": {
+      "主": {
+        "effect": "hintFreq",
+        "values": [
+          6,
+          8,
+          10,
+          12,
+          14,
+          15
+        ]
+      },
+      "副": {
+        "effect": "trainBoost",
+        "values": [
+          null,
+          10,
+          13,
+          16,
+          19,
+          20
+        ]
+      },
+      "輔": {
+        "effect": "bondGain",
+        "values": [
+          null,
+          null,
+          20,
+          24,
+          28,
+          30
+        ]
+      }
+    },
+    "special": {
+      "effect": "allStat",
+      "value": 2
+    }
+  },
+  {
+    "cardId": "SUP_GUAN_LU",
+    "rarity": "R",
+    "levels": [
+      1,
+      10,
+      20,
+      30,
+      40
+    ],
+    "slots": {
+      "主": {
+        "effect": "hintFreq",
+        "values": [
+          4,
+          5,
+          7,
+          8,
+          10
+        ]
+      },
+      "副": {
+        "effect": "trainBoost",
+        "values": [
+          null,
+          8,
+          10,
+          13,
+          15
+        ]
+      },
+      "輔": {
+        "effect": "bondGain",
+        "values": [
+          null,
+          null,
+          14,
+          17,
+          20
+        ]
+      }
+    },
+    "special": {
+      "effect": "allStat",
+      "value": 1
+    }
+  },
+  {
+    "cardId": "SUP_SUN_WU",
+    "rarity": "SSR",
+    "levels": [
+      1,
+      10,
+      20,
+      30,
+      40,
+      50
+    ],
+    "slots": {
+      "主": {
+        "effect": "trainBoost",
+        "values": [
+          10,
+          13,
+          16,
+          19,
+          22,
+          25
+        ]
+      },
+      "副": {
+        "effect": "favoredWeight",
+        "values": [
+          null,
+          20,
+          25,
+          30,
+          35,
+          40
+        ]
+      },
+      "輔": {
+        "effect": "initStat",
+        "values": [
+          null,
+          null,
+          5,
+          6,
+          7,
+          8
+        ]
+      }
+    },
+    "special": {
+      "effect": "bondStart",
+      "value": 30
+    }
+  },
+  {
+    "cardId": "SUP_SUN_BIN",
+    "rarity": "SR",
+    "levels": [
+      1,
+      10,
+      20,
+      30,
+      40,
+      45
+    ],
+    "slots": {
+      "主": {
+        "effect": "hintFreq",
+        "values": [
+          7,
+          9,
+          11,
+          13,
+          15,
+          16
+        ]
+      },
+      "副": {
+        "effect": "trainBoost",
+        "values": [
+          null,
+          12,
+          15,
+          18,
+          21,
+          22
+        ]
+      },
+      "輔": {
+        "effect": "bondGain",
+        "values": [
+          null,
+          null,
+          22,
+          26,
+          31,
+          33
+        ]
+      }
+    },
+    "special": {
+      "effect": "allStat",
+      "value": 2
+    }
+  },
+  {
+    "cardId": "SUP_WU_QI",
+    "rarity": "R",
+    "levels": [
+      1,
+      10,
+      20,
+      30,
+      40
+    ],
+    "slots": {
+      "主": {
+        "effect": "trainBoost",
+        "values": [
+          5,
+          7,
+          9,
+          11,
+          14
+        ]
+      },
+      "副": {
+        "effect": "favoredWeight",
+        "values": [
+          null,
+          10,
+          12,
+          15,
+          18
+        ]
+      },
+      "輔": {
+        "effect": "initStat",
+        "values": [
+          null,
+          null,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    "special": {
+      "effect": "bondStart",
+      "value": 15
+    }
+  },
+  {
+    "cardId": "SUP_GUAN_YU",
+    "rarity": "SSR",
+    "levels": [
+      1,
+      10,
+      20,
+      30,
+      40,
+      50
+    ],
+    "slots": {
+      "主": {
+        "effect": "trainBoost",
+        "values": [
+          10,
+          13,
+          16,
+          19,
+          22,
+          25
+        ]
+      },
+      "副": {
+        "effect": "favoredWeight",
+        "values": [
+          null,
+          20,
+          25,
+          30,
+          35,
+          40
+        ]
+      },
+      "輔": {
+        "effect": "initStat",
+        "values": [
+          null,
+          null,
+          5,
+          6,
+          7,
+          8
+        ]
+      }
+    },
+    "special": {
+      "effect": "bondStart",
+      "value": 30
+    }
+  },
+  {
+    "cardId": "SUP_ZHUGE_LIANG",
+    "rarity": "SSR",
+    "levels": [
+      1,
+      10,
+      20,
+      30,
+      40,
+      50
+    ],
+    "slots": {
+      "主": {
+        "effect": "hintFreq",
+        "values": [
+          8,
+          10,
+          13,
+          15,
+          18,
+          20
+        ]
+      },
+      "副": {
+        "effect": "trainBoost",
+        "values": [
+          null,
+          13,
+          16,
+          19,
+          22,
+          25
+        ]
+      },
+      "輔": {
+        "effect": "bondGain",
+        "values": [
+          null,
+          null,
+          25,
+          30,
+          35,
+          40
+        ]
+      }
+    },
+    "special": {
+      "effect": "allStat",
+      "value": 3
+    }
+  },
+  {
+    "cardId": "SUP_XU_SHU",
+    "rarity": "SR",
+    "levels": [
+      1,
+      10,
+      20,
+      30,
+      40,
+      45
+    ],
+    "slots": {
+      "主": {
+        "effect": "bondGain",
+        "values": [
+          12,
+          16,
+          20,
+          24,
+          28,
+          30
+        ]
+      },
+      "副": {
+        "effect": "trainBoost",
+        "values": [
+          null,
+          10,
+          13,
+          16,
+          19,
+          20
+        ]
+      },
+      "輔": {
+        "effect": "initStat",
+        "values": [
+          null,
+          null,
+          4,
+          5,
+          6,
+          6
+        ]
+      }
+    },
+    "special": {
+      "effect": "togetherBoost",
+      "value": 10
+    }
+  },
+  {
+    "cardId": "SUP_ZHOU_YU",
+    "rarity": "SR",
+    "levels": [
+      1,
+      10,
+      20,
+      30,
+      40,
+      45
+    ],
+    "slots": {
+      "主": {
+        "effect": "bondGain",
+        "values": [
+          12,
+          16,
+          20,
+          24,
+          28,
+          30
+        ]
+      },
+      "副": {
+        "effect": "trainBoost",
+        "values": [
+          null,
+          10,
+          13,
+          16,
+          19,
+          20
+        ]
+      },
+      "輔": {
+        "effect": "initStat",
+        "values": [
+          null,
+          null,
+          4,
+          5,
+          6,
+          6
+        ]
+      }
+    },
+    "special": {
+      "effect": "togetherBoost",
+      "value": 10
+    }
+  },
+  {
+    "cardId": "SUP_LV_MENG",
+    "rarity": "SR",
+    "levels": [
+      1,
+      10,
+      20,
+      30,
+      40,
+      45
+    ],
+    "slots": {
+      "主": {
+        "effect": "trainBoost",
+        "values": [
+          8,
+          10,
+          13,
+          16,
+          19,
+          20
+        ]
+      },
+      "副": {
+        "effect": "favoredWeight",
+        "values": [
+          null,
+          16,
+          20,
+          24,
+          28,
+          30
+        ]
+      },
+      "輔": {
+        "effect": "initStat",
+        "values": [
+          null,
+          null,
+          4,
+          5,
+          6,
+          6
+        ]
+      }
+    },
+    "special": {
+      "effect": "bondStart",
+      "value": 20
+    }
+  },
+  {
+    "cardId": "SUP_SIMA_YI",
+    "rarity": "SR",
+    "levels": [
+      1,
+      10,
+      20,
+      30,
+      40,
+      45
+    ],
+    "slots": {
+      "主": {
+        "effect": "vigorSave",
+        "values": [
+          5,
+          6,
+          8,
+          10,
+          11,
+          12
+        ]
+      },
+      "副": {
+        "effect": "restRecover",
+        "values": [
+          null,
+          8,
+          10,
+          12,
+          14,
+          15
+        ]
+      },
+      "輔": {
+        "effect": "bondGain",
+        "values": [
+          null,
+          null,
+          20,
+          24,
+          28,
+          30
+        ]
+      }
+    },
+    "special": {
+      "effect": "stressSave",
+      "value": 3
+    }
+  },
+  {
+    "cardId": "SUP_ZHANG_FEI",
+    "rarity": "R",
+    "levels": [
+      1,
+      10,
+      20,
+      30,
+      40
+    ],
+    "slots": {
+      "主": {
+        "effect": "bondGain",
+        "values": [
+          8,
+          11,
+          14,
+          17,
+          20
+        ]
+      },
+      "副": {
+        "effect": "trainBoost",
+        "values": [
+          null,
+          8,
+          10,
+          13,
+          15
+        ]
+      },
+      "輔": {
+        "effect": "initStat",
+        "values": [
+          null,
+          null,
+          3,
+          3,
+          4
+        ]
+      }
+    },
+    "special": {
+      "effect": "togetherBoost",
+      "value": 5
+    }
+  },
+  {
+    "cardId": "SUP_ZHAO_YUN",
+    "rarity": "R",
+    "levels": [
+      1,
+      10,
+      20,
+      30,
+      40
+    ],
+    "slots": {
+      "主": {
+        "effect": "trainBoost",
+        "values": [
+          6,
+          8,
+          10,
+          13,
+          15
+        ]
+      },
+      "副": {
+        "effect": "favoredWeight",
+        "values": [
+          null,
+          11,
+          14,
+          17,
+          20
+        ]
+      },
+      "輔": {
+        "effect": "initStat",
+        "values": [
+          null,
+          null,
+          3,
+          3,
+          4
+        ]
+      }
+    },
+    "special": {
+      "effect": "bondStart",
+      "value": 15
+    }
+  },
+  {
+    "cardId": "SUP_CAI_WENJI",
+    "rarity": "SSR",
+    "levels": [
+      1,
+      10,
+      20,
+      30,
+      40,
+      50
+    ],
+    "slots": {
+      "主": {
+        "effect": "bondGain",
+        "values": [
+          16,
+          20,
+          25,
+          30,
+          35,
+          40
+        ]
+      },
+      "副": {
+        "effect": "trainBoost",
+        "values": [
+          null,
+          13,
+          16,
+          19,
+          22,
+          25
+        ]
+      },
+      "輔": {
+        "effect": "initStat",
+        "values": [
+          null,
+          null,
+          5,
+          6,
+          7,
+          8
+        ]
+      }
+    },
+    "special": {
+      "effect": "togetherBoost",
+      "value": 15
+    }
+  },
+  {
+    "cardId": "SUP_HUANG_YUEYING",
+    "rarity": "SR",
+    "levels": [
+      1,
+      10,
+      20,
+      30,
+      40,
+      45
+    ],
+    "slots": {
+      "主": {
+        "effect": "hintFreq",
+        "values": [
+          6,
+          8,
+          10,
+          12,
+          14,
+          15
+        ]
+      },
+      "副": {
+        "effect": "trainBoost",
+        "values": [
+          null,
+          10,
+          13,
+          16,
+          19,
+          20
+        ]
+      },
+      "輔": {
+        "effect": "bondGain",
+        "values": [
+          null,
+          null,
+          20,
+          24,
+          28,
+          30
+        ]
+      }
+    },
+    "special": {
+      "effect": "allStat",
+      "value": 2
+    }
+  },
+  {
+    "cardId": "SUP_DIAO_CHAN",
+    "rarity": "SR",
+    "levels": [
+      1,
+      10,
+      20,
+      30,
+      40,
+      45
+    ],
+    "slots": {
+      "主": {
+        "effect": "bondGain",
+        "values": [
+          12,
+          16,
+          20,
+          24,
+          28,
+          30
+        ]
+      },
+      "副": {
+        "effect": "trainBoost",
+        "values": [
+          null,
+          10,
+          13,
+          16,
+          19,
+          20
+        ]
+      },
+      "輔": {
+        "effect": "initStat",
+        "values": [
+          null,
+          null,
+          4,
+          5,
+          6,
+          6
+        ]
+      }
+    },
+    "special": {
+      "effect": "togetherBoost",
+      "value": 10
+    }
+  },
+  {
+    "cardId": "SUP_SUN_SHANGXIANG",
+    "rarity": "SR",
+    "levels": [
+      1,
+      10,
+      20,
+      30,
+      40,
+      45
+    ],
+    "slots": {
+      "主": {
+        "effect": "trainBoost",
+        "values": [
+          8,
+          10,
+          13,
+          16,
+          19,
+          20
+        ]
+      },
+      "副": {
+        "effect": "favoredWeight",
+        "values": [
+          null,
+          16,
+          20,
+          24,
+          28,
+          30
+        ]
+      },
+      "輔": {
+        "effect": "initStat",
+        "values": [
+          null,
+          null,
+          4,
+          5,
+          6,
+          6
+        ]
+      }
+    },
+    "special": {
+      "effect": "bondStart",
+      "value": 20
+    }
+  },
+  {
+    "cardId": "SUP_ZHEN_MI",
+    "rarity": "R",
+    "levels": [
+      1,
+      10,
+      20,
+      30,
+      40
+    ],
+    "slots": {
+      "主": {
+        "effect": "bondGain",
+        "values": [
+          8,
+          11,
+          14,
+          17,
+          20
+        ]
+      },
+      "副": {
+        "effect": "trainBoost",
+        "values": [
+          null,
+          8,
+          10,
+          13,
+          15
+        ]
+      },
+      "輔": {
+        "effect": "initStat",
+        "values": [
+          null,
+          null,
+          3,
+          3,
+          4
+        ]
+      }
+    },
+    "special": {
+      "effect": "togetherBoost",
+      "value": 5
+    }
+  },
+  {
+    "cardId": "SUP_ZHURONG",
+    "rarity": "R",
+    "levels": [
+      1,
+      10,
+      20,
+      30,
+      40
+    ],
+    "slots": {
+      "主": {
+        "effect": "trainBoost",
+        "values": [
+          6,
+          8,
+          10,
+          13,
+          15
+        ]
+      },
+      "副": {
+        "effect": "favoredWeight",
+        "values": [
+          null,
+          11,
+          14,
+          17,
+          20
+        ]
+      },
+      "輔": {
+        "effect": "initStat",
+        "values": [
+          null,
+          null,
+          3,
+          3,
+          4
+        ]
+      }
+    },
+    "special": {
+      "effect": "bondStart",
+      "value": 15
+    }
+  }
+]

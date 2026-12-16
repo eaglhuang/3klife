@@ -1,0 +1,1081 @@
+{
+  "schema": "life-city-map.v1",
+  "cityId": "luoyang",
+  "name": "洛陽",
+  "province": "sili",
+  "skeletonId": "shared_city_skeleton",
+  "overrides": {},
+  "functionIndex": {},
+  "districts": [
+    {
+      "id": "gov",
+      "name": "官府區（太守府）",
+      "kind": "inner",
+      "desc": "太守府與官署集中之處",
+      "neighbors": [
+        "market",
+        "military",
+        "mansion"
+      ]
+    },
+    {
+      "id": "market",
+      "name": "攤販區",
+      "kind": "inner",
+      "desc": "沿街小攤與工坊",
+      "neighbors": [
+        "gov",
+        "commerce",
+        "slum"
+      ]
+    },
+    {
+      "id": "commerce",
+      "name": "商業酒樓區",
+      "kind": "inner",
+      "desc": "酒樓、茶館、錢莊林立",
+      "neighbors": [
+        "market",
+        "mansion",
+        "slum"
+      ]
+    },
+    {
+      "id": "slum",
+      "name": "貧民區",
+      "kind": "inner",
+      "desc": "老舊民居與義診所",
+      "neighbors": [
+        "market",
+        "commerce"
+      ]
+    },
+    {
+      "id": "mansion",
+      "name": "豪宅區",
+      "kind": "inner",
+      "desc": "世家宅第與學府",
+      "neighbors": [
+        "gov",
+        "commerce"
+      ]
+    },
+    {
+      "id": "military",
+      "name": "軍營區",
+      "kind": "inner",
+      "desc": "兵營、校場與糧倉",
+      "neighbors": [
+        "gov",
+        "wall"
+      ]
+    },
+    {
+      "id": "wall",
+      "name": "城牆上",
+      "kind": "outer",
+      "desc": "城防與烽火台",
+      "neighbors": [
+        "military",
+        "wild_road"
+      ]
+    },
+    {
+      "id": "wild_water",
+      "name": "河邊湖邊",
+      "kind": "outer",
+      "desc": "釣魚、游泳與渡口",
+      "neighbors": [
+        "wild_road"
+      ]
+    },
+    {
+      "id": "wild_mountain",
+      "name": "山邊",
+      "kind": "outer",
+      "desc": "修行與觀星",
+      "neighbors": [
+        "wild_water",
+        "wild_ruins"
+      ]
+    },
+    {
+      "id": "wild_ruins",
+      "name": "懸崖洞窟遺跡",
+      "kind": "outer",
+      "desc": "探險之地",
+      "neighbors": [
+        "wild_mountain",
+        "wild_forest"
+      ]
+    },
+    {
+      "id": "wild_forest",
+      "name": "森林",
+      "kind": "outer",
+      "desc": "打獵與砍樹",
+      "neighbors": [
+        "wild_ruins",
+        "wild_road"
+      ]
+    },
+    {
+      "id": "wild_road",
+      "name": "沙漠官道",
+      "kind": "outer",
+      "desc": "經商與趕路",
+      "neighbors": [
+        "wall",
+        "wild_water",
+        "wild_forest"
+      ]
+    }
+  ],
+  "spots": [
+    {
+      "id": "gov_hall",
+      "name": "太守府大堂",
+      "district": "gov",
+      "sceneId": "gov_hall",
+      "skills": [],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "gov_office"
+      ]
+    },
+    {
+      "id": "gov_office",
+      "name": "官署",
+      "district": "gov",
+      "sceneId": "gov_office",
+      "skills": [
+        "seal_carving"
+      ],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "gov_hall",
+        "gov_library"
+      ]
+    },
+    {
+      "id": "gov_library",
+      "name": "書庫",
+      "district": "gov",
+      "sceneId": "gov_library",
+      "skills": [],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "gov_office",
+        "gov_dais"
+      ]
+    },
+    {
+      "id": "gov_dais",
+      "name": "點將台",
+      "district": "gov",
+      "sceneId": "gov_dais",
+      "skills": [],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "gov_library",
+        "gov_strategy"
+      ]
+    },
+    {
+      "id": "gov_strategy",
+      "name": "軍議廳",
+      "district": "gov",
+      "sceneId": "gov_strategy",
+      "skills": [],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "gov_dais",
+        "gov_vault"
+      ]
+    },
+    {
+      "id": "gov_vault",
+      "name": "府庫",
+      "district": "gov",
+      "sceneId": "gov_vault",
+      "skills": [],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "gov_strategy",
+        "gov_prison"
+      ]
+    },
+    {
+      "id": "gov_prison",
+      "name": "牢獄",
+      "district": "gov",
+      "sceneId": "gov_prison",
+      "skills": [],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "gov_vault",
+        "gov_stable"
+      ]
+    },
+    {
+      "id": "gov_stable",
+      "name": "官馬廄",
+      "district": "gov",
+      "sceneId": "gov_stable",
+      "skills": [],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "gov_prison",
+        "gov_stargazing"
+      ]
+    },
+    {
+      "id": "gov_stargazing",
+      "name": "觀星台",
+      "district": "gov",
+      "sceneId": "gov_stargazing",
+      "skills": [],
+      "functionIds": [],
+      "status": "preparing",
+      "adjacent": [
+        "gov_stable"
+      ]
+    },
+    {
+      "id": "mkt_street",
+      "name": "市井大街",
+      "district": "market",
+      "sceneId": "mkt_street",
+      "skills": [
+        "trading",
+        "street_stall",
+        "snacks"
+      ],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "mkt_grocery"
+      ]
+    },
+    {
+      "id": "mkt_grocery",
+      "name": "雜貨舖",
+      "district": "market",
+      "sceneId": "mkt_grocery",
+      "skills": [
+        "tofu"
+      ],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "mkt_street",
+        "mkt_snack"
+      ]
+    },
+    {
+      "id": "mkt_snack",
+      "name": "小吃攤",
+      "district": "market",
+      "sceneId": "mkt_snack",
+      "skills": [],
+      "functionIds": [],
+      "status": "preparing",
+      "adjacent": [
+        "mkt_grocery",
+        "mkt_story"
+      ]
+    },
+    {
+      "id": "mkt_story",
+      "name": "說書攤",
+      "district": "market",
+      "sceneId": "mkt_story",
+      "skills": [
+        "storytelling"
+      ],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "mkt_snack",
+        "mkt_fortune"
+      ]
+    },
+    {
+      "id": "mkt_fortune",
+      "name": "算命攤",
+      "district": "market",
+      "sceneId": "mkt_fortune",
+      "skills": [],
+      "functionIds": [],
+      "status": "preparing",
+      "adjacent": [
+        "mkt_story",
+        "mkt_carpenter"
+      ]
+    },
+    {
+      "id": "mkt_carpenter",
+      "name": "木匠舖",
+      "district": "market",
+      "sceneId": "mkt_carpenter",
+      "skills": [
+        "carving",
+        "carpentry",
+        "jade_carving"
+      ],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "mkt_fortune",
+        "mkt_tailor"
+      ]
+    },
+    {
+      "id": "mkt_tailor",
+      "name": "染坊裁縫",
+      "district": "market",
+      "sceneId": "mkt_tailor",
+      "skills": [
+        "weaving"
+      ],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "mkt_carpenter",
+        "mkt_smithy"
+      ]
+    },
+    {
+      "id": "mkt_smithy",
+      "name": "鐵匠舖",
+      "district": "market",
+      "sceneId": "mkt_smithy",
+      "skills": [
+        "smithing"
+      ],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "mkt_tailor",
+        "craft_workshop"
+      ]
+    },
+    {
+      "id": "craft_workshop",
+      "name": "工坊",
+      "district": "market",
+      "sceneId": "craft_workshop",
+      "skills": [],
+      "functionIds": [],
+      "status": "preparing",
+      "adjacent": [
+        "mkt_smithy",
+        "craft_loom"
+      ]
+    },
+    {
+      "id": "craft_loom",
+      "name": "織坊",
+      "district": "market",
+      "sceneId": "craft_loom",
+      "skills": [],
+      "functionIds": [],
+      "status": "preparing",
+      "adjacent": [
+        "craft_workshop"
+      ]
+    },
+    {
+      "id": "mkt_inn",
+      "name": "客棧",
+      "district": "commerce",
+      "sceneId": "mkt_inn",
+      "skills": [
+        "noodles"
+      ],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "mkt_tavern"
+      ]
+    },
+    {
+      "id": "mkt_tavern",
+      "name": "酒樓",
+      "district": "commerce",
+      "sceneId": "mkt_tavern",
+      "skills": [
+        "singing",
+        "cooking_brew",
+        "sword_dance"
+      ],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "mkt_inn",
+        "mkt_teahouse"
+      ]
+    },
+    {
+      "id": "mkt_teahouse",
+      "name": "茶館",
+      "district": "commerce",
+      "sceneId": "mkt_teahouse",
+      "skills": [
+        "tea_roast",
+        "flute",
+        "poetry",
+        "storytelling",
+        "chess_art",
+        "music_tea"
+      ],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "mkt_tavern",
+        "mkt_theater"
+      ]
+    },
+    {
+      "id": "mkt_theater",
+      "name": "戲台",
+      "district": "commerce",
+      "sceneId": "mkt_theater",
+      "skills": [
+        "puppetry"
+      ],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "mkt_teahouse",
+        "mkt_pawn"
+      ]
+    },
+    {
+      "id": "mkt_pawn",
+      "name": "當舖",
+      "district": "commerce",
+      "sceneId": "mkt_pawn",
+      "skills": [
+        "appraisal"
+      ],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "mkt_theater",
+        "mkt_bank"
+      ]
+    },
+    {
+      "id": "mkt_bank",
+      "name": "錢莊",
+      "district": "commerce",
+      "sceneId": "mkt_bank",
+      "skills": [],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "mkt_pawn",
+        "mkt_post"
+      ]
+    },
+    {
+      "id": "mkt_post",
+      "name": "驛站",
+      "district": "commerce",
+      "sceneId": "mkt_post",
+      "skills": [],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "mkt_bank",
+        "mkt_rouge"
+      ]
+    },
+    {
+      "id": "mkt_rouge",
+      "name": "胭脂鋪",
+      "district": "commerce",
+      "sceneId": "mkt_rouge",
+      "skills": [],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "mkt_post",
+        "mkt_horse"
+      ]
+    },
+    {
+      "id": "mkt_horse",
+      "name": "馬市",
+      "district": "commerce",
+      "sceneId": "mkt_horse",
+      "skills": [],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "mkt_rouge",
+        "mkt_bath"
+      ]
+    },
+    {
+      "id": "mkt_bath",
+      "name": "澡堂",
+      "district": "commerce",
+      "sceneId": "mkt_bath",
+      "skills": [
+        "massage"
+      ],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "mkt_horse",
+        "mkt_bookshop"
+      ]
+    },
+    {
+      "id": "mkt_bookshop",
+      "name": "書肆",
+      "district": "commerce",
+      "sceneId": "mkt_bookshop",
+      "skills": [
+        "calligraphy",
+        "painting"
+      ],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "mkt_bath",
+        "mkt_guild"
+      ]
+    },
+    {
+      "id": "mkt_guild",
+      "name": "商會",
+      "district": "commerce",
+      "sceneId": "mkt_guild",
+      "skills": [
+        "horse_care",
+        "spear_drill",
+        "hunting",
+        "ferrying"
+      ],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "mkt_bookshop",
+        "mkt_gamble"
+      ]
+    },
+    {
+      "id": "mkt_gamble",
+      "name": "賭坊",
+      "district": "commerce",
+      "sceneId": "mkt_gamble",
+      "skills": [
+        "riddles"
+      ],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "mkt_guild",
+        "mkt_pharmacy"
+      ]
+    },
+    {
+      "id": "mkt_pharmacy",
+      "name": "藥舖",
+      "district": "commerce",
+      "sceneId": "mkt_pharmacy",
+      "skills": [
+        "acupuncture",
+        "decoction"
+      ],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "mkt_gamble"
+      ]
+    },
+    {
+      "id": "home_general",
+      "name": "民居",
+      "district": "slum",
+      "sceneId": "home_general",
+      "skills": [
+        "rope",
+        "dyeing",
+        "pottery",
+        "weaving"
+      ],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "home_garden"
+      ]
+    },
+    {
+      "id": "home_garden",
+      "name": "後院菜園",
+      "district": "slum",
+      "sceneId": "home_garden",
+      "skills": [
+        "pickling"
+      ],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "home_general",
+        "home_nursery"
+      ]
+    },
+    {
+      "id": "home_nursery",
+      "name": "育嬰堂",
+      "district": "slum",
+      "sceneId": "home_nursery",
+      "skills": [
+        "midwife"
+      ],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "home_garden",
+        "mkt_clinic"
+      ]
+    },
+    {
+      "id": "mkt_clinic",
+      "name": "義診所",
+      "district": "slum",
+      "sceneId": "mkt_clinic",
+      "skills": [
+        "bonesetting"
+      ],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "home_nursery",
+        "mkt_match"
+      ]
+    },
+    {
+      "id": "mkt_match",
+      "name": "媒婆鋪",
+      "district": "slum",
+      "sceneId": "mkt_match",
+      "skills": [
+        "divination"
+      ],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "mkt_clinic"
+      ]
+    },
+    {
+      "id": "home_lord",
+      "name": "世家宅第",
+      "district": "mansion",
+      "sceneId": "home_lord",
+      "skills": [],
+      "functionIds": [],
+      "status": "preparing",
+      "adjacent": [
+        "edu_academy"
+      ]
+    },
+    {
+      "id": "edu_academy",
+      "name": "學府",
+      "district": "mansion",
+      "sceneId": "edu_academy",
+      "skills": [],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "home_lord",
+        "edu_chess"
+      ]
+    },
+    {
+      "id": "edu_chess",
+      "name": "棋院",
+      "district": "mansion",
+      "sceneId": "edu_chess",
+      "skills": [],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "edu_academy",
+        "edu_music"
+      ]
+    },
+    {
+      "id": "edu_music",
+      "name": "樂坊",
+      "district": "mansion",
+      "sceneId": "edu_music",
+      "skills": [],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "edu_chess",
+        "edu_tutor"
+      ]
+    },
+    {
+      "id": "edu_tutor",
+      "name": "私塾",
+      "district": "mansion",
+      "sceneId": "edu_tutor",
+      "skills": [],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "edu_music",
+        "edu_temple"
+      ]
+    },
+    {
+      "id": "edu_temple",
+      "name": "祠堂",
+      "district": "mansion",
+      "sceneId": "edu_temple",
+      "skills": [],
+      "functionIds": [],
+      "status": "preparing",
+      "adjacent": [
+        "edu_tutor",
+        "edu_clan"
+      ]
+    },
+    {
+      "id": "edu_clan",
+      "name": "宗族堂",
+      "district": "mansion",
+      "sceneId": "edu_clan",
+      "skills": [],
+      "functionIds": [],
+      "status": "preparing",
+      "adjacent": [
+        "edu_temple"
+      ]
+    },
+    {
+      "id": "mil_barracks",
+      "name": "兵營",
+      "district": "military",
+      "sceneId": "mil_barracks",
+      "skills": [
+        "staff",
+        "drumming"
+      ],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "mil_range"
+      ]
+    },
+    {
+      "id": "mil_range",
+      "name": "靶場",
+      "district": "military",
+      "sceneId": "mil_range",
+      "skills": [
+        "dagger",
+        "archery"
+      ],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "mil_barracks",
+        "mil_ground"
+      ]
+    },
+    {
+      "id": "mil_ground",
+      "name": "校場",
+      "district": "military",
+      "sceneId": "mil_ground",
+      "skills": [],
+      "functionIds": [],
+      "status": "preparing",
+      "adjacent": [
+        "mil_range",
+        "mil_arena"
+      ]
+    },
+    {
+      "id": "mil_arena",
+      "name": "擂台",
+      "district": "military",
+      "sceneId": "mil_arena",
+      "skills": [
+        "wrestling"
+      ],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "mil_ground",
+        "mil_armory"
+      ]
+    },
+    {
+      "id": "mil_armory",
+      "name": "兵器庫",
+      "district": "military",
+      "sceneId": "mil_armory",
+      "skills": [],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "mil_arena",
+        "mil_granary"
+      ]
+    },
+    {
+      "id": "mil_granary",
+      "name": "糧倉",
+      "district": "military",
+      "sceneId": "mil_granary",
+      "skills": [],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "mil_armory",
+        "mil_stable"
+      ]
+    },
+    {
+      "id": "mil_stable",
+      "name": "軍馬廄",
+      "district": "military",
+      "sceneId": "mil_stable",
+      "skills": [],
+      "functionIds": [],
+      "status": "preparing",
+      "adjacent": [
+        "mil_granary"
+      ]
+    },
+    {
+      "id": "mil_city",
+      "name": "城防指揮處",
+      "district": "wall",
+      "sceneId": "mil_city",
+      "skills": [],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "mil_beacon"
+      ]
+    },
+    {
+      "id": "mil_beacon",
+      "name": "烽火台",
+      "district": "wall",
+      "sceneId": "mil_beacon",
+      "skills": [],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "mil_city"
+      ]
+    },
+    {
+      "id": "out_river",
+      "name": "河邊",
+      "district": "wild_water",
+      "sceneId": "out_river",
+      "skills": [
+        "fishing",
+        "paper_making"
+      ],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "out_ferry"
+      ]
+    },
+    {
+      "id": "out_ferry",
+      "name": "渡口",
+      "district": "wild_water",
+      "sceneId": "out_ferry",
+      "skills": [],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "out_river",
+        "out_spring"
+      ]
+    },
+    {
+      "id": "out_spring",
+      "name": "湖邊泉畔",
+      "district": "wild_water",
+      "sceneId": "out_spring",
+      "skills": [],
+      "functionIds": [],
+      "status": "preparing",
+      "adjacent": [
+        "out_ferry"
+      ]
+    },
+    {
+      "id": "mtn_deep",
+      "name": "深山",
+      "district": "wild_mountain",
+      "sceneId": "mtn_deep",
+      "skills": [
+        "stargazing",
+        "herbal"
+      ],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "out_peach"
+      ]
+    },
+    {
+      "id": "out_peach",
+      "name": "桃林",
+      "district": "wild_mountain",
+      "sceneId": "out_peach",
+      "skills": [],
+      "functionIds": [],
+      "status": "preparing",
+      "adjacent": [
+        "mtn_deep"
+      ]
+    },
+    {
+      "id": "mtn_fort",
+      "name": "山寨",
+      "district": "wild_ruins",
+      "sceneId": "mtn_fort",
+      "skills": [],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "mtn_cave"
+      ]
+    },
+    {
+      "id": "mtn_cave",
+      "name": "洞窟",
+      "district": "wild_ruins",
+      "sceneId": "mtn_cave",
+      "skills": [],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "mtn_fort",
+        "out_ruins"
+      ]
+    },
+    {
+      "id": "out_ruins",
+      "name": "遺跡",
+      "district": "wild_ruins",
+      "sceneId": "out_ruins",
+      "skills": [],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "mtn_cave"
+      ]
+    },
+    {
+      "id": "out_forest",
+      "name": "林場",
+      "district": "wild_forest",
+      "sceneId": "out_forest",
+      "skills": [
+        "woodcutting"
+      ],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "out_hunt"
+      ]
+    },
+    {
+      "id": "out_hunt",
+      "name": "獵場",
+      "district": "wild_forest",
+      "sceneId": "out_hunt",
+      "skills": [],
+      "functionIds": [],
+      "status": "preparing",
+      "adjacent": [
+        "out_forest",
+        "out_bamboo"
+      ]
+    },
+    {
+      "id": "out_bamboo",
+      "name": "竹林",
+      "district": "wild_forest",
+      "sceneId": "out_bamboo",
+      "skills": [
+        "foraging"
+      ],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "out_hunt",
+        "out_orchard"
+      ]
+    },
+    {
+      "id": "out_orchard",
+      "name": "果園蜂場",
+      "district": "wild_forest",
+      "sceneId": "out_orchard",
+      "skills": [
+        "beekeeping"
+      ],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "out_bamboo"
+      ]
+    },
+    {
+      "id": "out_farm",
+      "name": "田地",
+      "district": "wild_road",
+      "sceneId": "out_farm",
+      "skills": [
+        "farming"
+      ],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "out_steppe"
+      ]
+    },
+    {
+      "id": "out_steppe",
+      "name": "官道草原",
+      "district": "wild_road",
+      "sceneId": "out_steppe",
+      "skills": [],
+      "functionIds": [],
+      "status": "open",
+      "adjacent": [
+        "out_farm"
+      ]
+    }
+  ]
+}

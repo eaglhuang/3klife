@@ -1,6 +1,8 @@
 // @spec-source → 見 docs/cross-reference-index.md
+import { installOrientationDebugHook } from '../core/OrientationManager';
 import { _decorator, Color, Component, Label, Node, UITransform, Widget } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
+import { installUiClickSfx } from '../../core/systems/UiClickSfx';
 import { SceneName } from '../../core/config/Constants';
 import { ensureGlobalDevOverlay } from '../dev/GachaDevOverlay';
 import { showSettingsAbout } from '../dev/SettingsAboutModal';
@@ -8,8 +10,12 @@ import { installAdaptiveResolution } from '../core/AdaptiveResolution';
 import { UIScreenPreviewHost } from '../components/UIScreenPreviewHost';
 import { TitleScreenBinder } from '../core/TitleScreenBinder';
 import { currentSearch, runQaBattleEntry } from './QaBattleEntryRunner';
-import { installQaTime } from '../../battle/views/QaTimeController';
+import { applyQaSaveEntry } from './QaSaveEntry';
+import { installQaTime } from '../../core/systems/QaTimeController';
+import { createApiSaveExportPort } from '../../core/services/PlayerSaveExport';
+import { showSaveBackupModal, showSaveRecoveryNotice } from '../core/SaveRecoveryNotice';
 import { formatQaBattleErrors, isQaBattleRequested } from '../../core/systems/QaBattleEntry';
+import { OrientationDemoPanel } from '../dev/OrientationDemoPanel';
 
 const { ccclass } = _decorator;
 
@@ -27,21 +33,40 @@ export class LoginScene extends Component {
     }
 
     start(): void {
+        // 標題頁第一下點擊就要有音效：先掛點擊包裝並預載介面音效（失敗不影響點擊）
+        installUiClickSfx(services().audio);
+        services().audio.preloadUiSfxClips();
         installAdaptiveResolution();
+        installOrientationDebugHook(); // 僅 ?orient= 測試參數才生效，預設關閉
         ensureGlobalDevOverlay();
         // QA 慢動作／定格（PROG-2-9405）：沒有 qa* 參數時直接回傳，不改任何全域
         installQaTime(currentSearch());
+        // QA 新手存檔（?qaSave=fresh，只在預覽模式有效）：隔離槽必須在任何讀檔之前啟用
+        const qaSaveIsolated = applyQaSaveEntry();
+        // 直橫屏切換示範（?demo=orientation，PROG-2-12281）：只掛示範畫面，不走標題與其他流程
+        if (new URLSearchParams(currentSearch()).get('demo') === 'orientation') {
+            this._mountOrientationDemo();
+            return;
+        }
         // 沒帶 ?qaBattle 參數時維持原流程，完全不經過直進入口（PROG-2-9127）
         if (!isQaBattleRequested(currentSearch())) {
             void this._mountTitleScreen();
             return;
         }
-        void this._bootWithQaBattle();
+        void this._bootWithQaBattle(qaSaveIsolated);
+    }
+
+    private _mountOrientationDemo(): void {
+        const node = new Node('OrientationDemo');
+        node.layer = this.node.layer;
+        node.parent = this.node;
+        node.addComponent(OrientationDemoPanel);
+        this._finishWebBoot();
     }
 
     /** 網頁 QA 直進戰場（PROG-2-9127）：驗證通過直接切往戰場、不掛標題畫面；失敗則照常掛標題並在畫面顯示錯誤 */
-    private async _bootWithQaBattle(): Promise<void> {
-        const outcome = await runQaBattleEntry();
+    private async _bootWithQaBattle(qaSaveIsolated: boolean): Promise<void> {
+        const outcome = await runQaBattleEntry(currentSearch(), { saveIsolated: qaSaveIsolated });
         if (outcome.entered) {
             this._finishWebBoot(); // 移除 HTML 啟動底圖，否則會一路蓋住戰場
             return;
@@ -101,9 +126,20 @@ export class LoginScene extends Component {
         }
         // 標題載入是非同步的；回來時場景可能已被切走，對已銷毀節點綁事件會丟例外（PROG-2-9102）
         if (!this.node?.isValid || !hostNode.isValid) { this._finishWebBoot(); return; }
-        this._title = new TitleScreenBinder(hostNode, Node.EventType.TOUCH_END, { onStart: () => this.onClickStart(), onSide: { settings: () => { showSettingsAbout(this.node); } } });
+        this._title = new TitleScreenBinder(hostNode, Node.EventType.TOUCH_END, { onStart: () => this.onClickStart(), onTapSfx: () => services().audio.playUiSfx('ui.click'), onSide: { settings: () => { showSettingsAbout(this.node); }, account: () => { showSaveBackupModal(this.node, createApiSaveExportPort(services().api)); } } });
         hostNode.active = true;
         this._finishWebBoot();
+        void this._notifyIfSaveRecovered();
+    }
+
+    /** 主存檔壞掉、已改讀備份時，在標題告知玩家（PROG-2-11150）；讀不到存檔或 API 未就緒就略過 */
+    private async _notifyIfSaveRecovered(): Promise<void> {
+        try {
+            const loaded = await createApiSaveExportPort(services().api).load();
+            if (loaded.recoveredFromBackup && this.node?.isValid) showSaveRecoveryNotice(this.node);
+        } catch {
+            // 標題畫面不因存檔檢查失敗而中斷
+        }
     }
 
     /** HTML 提示只跨越引擎與標題載入，不遮住已可操作的標題／備援按鈕。 */

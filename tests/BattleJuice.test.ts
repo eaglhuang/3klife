@@ -8,11 +8,12 @@
  * 5. 全場頓格限流與奧義時間窗。
  */
 import { TestSuite, assert } from './TestRunner';
+import { JUICE_FX_SLOTS_BASE, JUICE_FX_SLOTS_ULT, juiceFxPoolLimit } from '../assets/scripts/battle/views/BattleJuiceFx';
 import {
     castProfileOf, sampleGather, sampleSlam, ultDimAlpha, ultDimTotalSec, type GatherSample, type SlamSample,
     DEFAULT_BATTLE_JUICE, HitStopGate, burstColor, sparkSpecFor, applyJuicePrefs, parseJuicePrefs, LEGACY_HIT_STOP_SEC, LEGACY_SHAKE, UltimateWindow, attackEaseFor, attackLungeTotalSec, easeValue, flashCurveFor, floatPopMul, floatOffset, floatCritTiltDeg,
     fxSpecFor, hitStopSecFor, knockbackMul, moveEaseFor, parseBattleJuice, resolveHitKind, sampleAttackLunge, sampleRing, sampleShake, shakeEnvelope,
-    shakeParamsFor, shakeRemainingStrength, shakeTierFor, shouldReplaceShake,
+    shakeParamsFor, shakeRemainingStrength, shakeTierFor, shouldPlayAttackLunge, shouldReplaceShake, valueScalePunchTargets,
     type BattleJuiceConfig, type EaseName, type RingSample,
 } from '../assets/scripts/battle/shared/BattleJuice';
 
@@ -35,10 +36,11 @@ export function createBattleJuiceSuite(): TestSuite {
         assert.isTrue(out[1] < pal.white[1] && out[1] > pal.orange[1]);
     });
 
-    suite.test('火花規格：依命中種類取，數量與時長隨種類遞增、主體 0.25～0.35 秒', () => {
+    suite.test('火花規格：依命中種類取，數量隨種類遞增；一般／爆擊 0.2 秒、奧義 0.25～0.35 秒', () => {
         const n = sparkSpecFor('normal'), c = sparkSpecFor('crit'), u = sparkSpecFor('ultimate');
         assert.isTrue(n.count < c.count && c.count < u.count);
-        for (const sp of [n, c, u]) assert.isTrue(sp.sec >= 0.25 && sp.sec <= 0.35);
+        for (const sp of [n, c]) assert.isTrue(Math.abs(sp.sec - 0.2) < 1e-9);
+        assert.isTrue(u.sec >= 0.25 && u.sec <= 0.35);
         const bad = parseBattleJuice({ sparks: { crit: { count: -4, sec: 99 } } });
         assert.equals(DEFAULT_BATTLE_JUICE.sparks.crit.count, bad.sparks.crit.count);
         assert.equals(DEFAULT_BATTLE_JUICE.sparks.crit.sec, bad.sparks.crit.sec);
@@ -164,6 +166,21 @@ export function createBattleJuiceSuite(): TestSuite {
         assert.isTrue(z.x === 0 && z.y === 0);
     });
 
+    suite.test('跳字偏移：重擊用一般偏移，不套暴擊偏移', () => {
+        const n = floatOffset('normal'), h = floatOffset('heavy'), c = floatOffset('crit');
+        assert.isTrue(h.x === n.x && h.y === n.y, `重擊偏移應等於一般：heavy=(${h.x},${h.y}) normal=(${n.x},${n.y})`);
+        assert.isTrue(c.x > n.x && c.y > n.y, '暴擊仍偏得比一般遠');
+    });
+
+    suite.test('受擊數字縮放目標：以基準算脹縮與回位，重複計算不累積', () => {
+        const base = { x: 2, y: 3, z: 1 };
+        const t = valueScalePunchTargets(base);
+        assert.isTrue(near(t.inScale.x, 2.3) && near(t.inScale.y, 2.7) && near(t.inScale.z, 1.15));
+        assert.isTrue(t.outScale.x === 2 && t.outScale.y === 3 && t.outScale.z === 1);
+        const t2 = valueScalePunchTargets(base);
+        assert.isTrue(near(t2.inScale.x, t.inScale.x) && near(t2.outScale.y, t.outScale.y));
+    });
+
     suite.test('擊退倍率：關閉為 1、開啟用 ratioMul', () => {
         const c = clone();
         c.knockback.ratioMul = 1.5;
@@ -195,8 +212,9 @@ export function createBattleJuiceSuite(): TestSuite {
 
     suite.test('閃白曲線：依命中種類取不同曲線；關閉回 null（沿用舊曲線）', () => {
         const c = clone();
-        assert.isTrue(flashCurveFor('normal', c)!.holdFrames === 2);
-        assert.isTrue(flashCurveFor('crit', c)!.holdFrames > flashCurveFor('normal', c)!.holdFrames);
+        // 總 PM 12/15：命中閃白 0.06 秒 70%、爆擊 0.1 秒 100%（無停留格）
+        assert.isTrue(flashCurveFor('normal', c)!.holdFrames === 0);
+        assert.isTrue(flashCurveFor('crit', c)!.peak! > flashCurveFor('normal', c)!.peak!);
         assert.isTrue(flashCurveFor('ultimate', c)!.fadeSec > flashCurveFor('crit', c)!.fadeSec);
         c.flash.enabled = false;
         assert.isTrue(flashCurveFor('crit', c) === null);
@@ -230,6 +248,13 @@ export function createBattleJuiceSuite(): TestSuite {
         assert.isTrue(near(sampleAttackLunge(attackLungeTotalSec(a), a), 0));
         assert.isTrue(near(sampleAttackLunge(attackLungeTotalSec(a) + 5, a), 0));
         assert.isTrue(attackLungeTotalSec(a) > a.windUpSec + a.strikeSec);
+    });
+
+    suite.test('攻擊前搖補齊（PROG-2-11432）：步兵照舊；弓兵騎兵一般播、減少動態不播', () => {
+        assert.isTrue(shouldPlayAttackLunge(false, false), '步兵一般播');
+        assert.isTrue(shouldPlayAttackLunge(false, true), '步兵減少動態仍照舊播');
+        assert.isTrue(shouldPlayAttackLunge(true, false), '弓兵騎兵一般播');
+        assert.isFalse(shouldPlayAttackLunge(true, true), '弓兵騎兵減少動態不播');
     });
 
     suite.test('攻擊三段與移動緩動：關閉時回舊版（無三段、移動 linear）', () => {
@@ -405,10 +430,28 @@ export function createBattleJuiceSuite(): TestSuite {
         assert.isTrue(bad.sparks.aim.coneDeg === d.sparks.aim.coneDeg);
     });
 
+    suite.test('小兵倒地淡出：預設開啟、先停再淡出、淡出秒數有下限，關閉時回到舊行為（只動表現層）', () => {
+        const d = DEFAULT_BATTLE_JUICE.deathFx;
+        assert.isTrue(d.enabled, '預設開啟淡出，不瞬間消失');
+        assert.isTrue(d.fadeSec >= 0.05 && d.fadeSec <= 1, '淡出秒數在合理範圍');
+        assert.isTrue(d.holdSec + d.fadeSec < 2, '總時長不拖過舊版 1.8 秒固定回收');
+        const off = parseBattleJuice({ deathFx: { enabled: false, fadeSec: 0.3 } });
+        assert.isTrue(off.deathFx.enabled === false && near(off.deathFx.fadeSec, 0.3), '可關閉、可調 0.3 秒');
+        const tiny = parseBattleJuice({ deathFx: { fadeSec: 0.0001 } });
+        assert.isTrue(tiny.deathFx.fadeSec >= 0.05, '過小的淡出秒數被夾到下限');
+    });
+
     suite.test('暴擊字歪斜角度：開啟取設定值，關閉為 0', () => {
         assert.isTrue(floatCritTiltDeg() > 0);
         const c = clone(); c.floatPop.enabled = false;
         assert.equals(0, floatCritTiltDeg(c));
+    });
+
+    suite.test('特效槽位池（PROG-2-11068）：平常 24 格、奧義期間 40 格，仍是上限而非無限', () => {
+        assert.isTrue(JUICE_FX_SLOTS_BASE === 24 && JUICE_FX_SLOTS_ULT === 40);
+        assert.isTrue(juiceFxPoolLimit(false) === 24);
+        assert.isTrue(juiceFxPoolLimit(true) === 40);
+        assert.isTrue(juiceFxPoolLimit(true) <= JUICE_FX_SLOTS_ULT);
     });
 
     return suite;

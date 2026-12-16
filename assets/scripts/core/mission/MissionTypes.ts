@@ -139,7 +139,10 @@ export interface MissionDefinition {
     theme: string;
     difficulty: MissionDifficulty;
     tags: string[];
-    text: { title: string; brief: string; detail?: string };
+    /** short：任務卡上的一句話（20 字內，來自 mission-cards.json） */
+    text: { title: string; brief: string; detail?: string; short?: string };
+    /** 任務卡插圖：resources/life/scenes 的檔名（來自 mission-cards.json） */
+    scene?: string;
     /** 任務成功後等下一場戰鬥判定的場景戰法（SCN-04），沿用舊任務欄位 */
     sceneGambit?: string;
     facts?: MissionFactDef[];
@@ -354,6 +357,9 @@ export interface MissionFactView {
     textRef?: MissionI18nRef;
 }
 
+/** 可能拿到的一種獎勵；情報 30% 前後只有種類，60% 起才有數量（lo～hi，相等＝固定數） */
+export interface MissionRewardItem { kind: string; lo?: number; hi?: number }
+
 export interface MissionDetailView {
     id: string;
     defId: string;
@@ -362,6 +368,10 @@ export interface MissionDetailView {
     /** 標題／簡介的語系參照（任務定義內容資料鍵；舊檔遷移任務沒有） */
     titleRef?: MissionI18nRef;
     briefRef?: MissionI18nRef;
+    /** 任務卡一句話與插圖（mission-cards.json；沒有就由 UI 用 brief 與預設圖） */
+    short?: string;
+    shortRef?: MissionI18nRef;
+    scene?: string;
     theme: string;
     difficulty: MissionDifficulty;
     intel: number;
@@ -376,6 +386,8 @@ export interface MissionDetailView {
     /** 風險標籤（情報夠高才有內容） */
     riskTags: string[];
     reward: Revealable;
+    /** 成功時會拿到的東西（畫面用圖示加數量）；舊檔任務沒有 */
+    rewardItems?: MissionRewardItem[];
     /** 隱藏獎勵／額外分支：只在最高情報度顯示 */
     hiddenRewards: string[];
     /** 與 hiddenRewards 同序的語系參照 */

@@ -8,6 +8,7 @@
  *        在編譯時將頂層 import 要求載入 Node.js 內建模組導致場景錯誤。
  */
 import { TestRunner } from './TestRunner';
+import { installReportGuard } from './run-report-guard';
 import { createDeprecatedApiSuite } from './DeprecatedApiScanner';
 
 /**
@@ -21,9 +22,11 @@ if (typeof window === 'undefined') {
 (async () => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const path = require('path') as typeof import('path');
+    // 沒走到總報告就結束一律非 0（PROG-2-11295）；要在載入任何測試檔之前啟用。
+    const markReportDone = installReportGuard();
     const runner = new TestRunner();
 
-    // 自動掃描 tests/*.test.ts 與 tests/ucuf/*.test.ts：模組匯出的 create*Suite() 一律註冊。
+    // 自動掃描 tests/*.test.ts 與 tests/ucuf、mission、world 的 *.test.ts：模組匯出的 create*Suite() 一律註冊。
     // 新增測試檔不必再改本檔（避免多條 PR 同時在此追加而互相衝突）。
     // Unity 對照：像 Test Runner 自動蒐集 [Test] 屬性，不用手動登記。
     // 刻意不註冊的檔案列在 SKIP（沿用原本未登記的狀態，不改變既有測試數）。
@@ -31,7 +34,7 @@ if (typeof window === 'undefined') {
     const fs = require('fs') as typeof import('fs');
     const SKIP = new Set<string>([]);
     const discovered: string[] = [];
-    for (const dir of ['', 'ucuf', 'mission']) {
+    for (const dir of ['', 'ucuf', 'mission', 'world']) {
         const abs = path.join(__dirname, dir);
         for (const f of fs.readdirSync(abs).sort()) {
             if (!f.endsWith('.test.ts')) continue;
@@ -68,6 +71,7 @@ if (typeof window === 'undefined') {
     }
 
     const summary = await runner.runAll(layerFilter);
+    markReportDone();
 
     // CLI 退出碼：有失敗 → 非 0（可被 CI 捕捉）
     process.exit(summary.failed > 0 ? 1 : 0);

@@ -1,7 +1,11 @@
 import { strict as assert } from 'assert';
-import { ActionClip, UnitAction, UnitPresentationCore } from '../assets/scripts/battle/shared/UnitPresentationCore';
+import * as fs from 'fs';
+import * as path from 'path';
+import { GENERAL_MISSING_FALLBACK_DEFAULT, currentGeneralMissingFallback, generalMissingFallbackOrder, setGeneralMissingFallback } from '../assets/scripts/battle/shared/UnitPresentationConfig';
+import { ActionClip, STOP_BRAKE_MIN_RATIO, UnitAction, UnitPresentationCore } from '../assets/scripts/battle/shared/UnitPresentationCore';
 import { DuelPresentationCore } from '../assets/scripts/battle/shared/DuelPresentationCore';
-import { MAX_WALK_ANIMATION_SPEED, generalSpineConfig, resolveRidingTier, soldierSpineConfig } from '../assets/scripts/battle/shared/UnitPresentationConfig';
+import { headroomAdjust, parseHeadroomTuning, DEFAULT_HEADROOM_TUNING, infoBarLimitY, parseInfoBarTuning, DEFAULT_INFOBAR_TUNING } from '../assets/scripts/battle/shared/GeneralHeadroom';
+import { MAX_WALK_ANIMATION_SPEED, mountedScaleFor, generalSpineConfig, resolveRidingTier, soldierSpineConfig } from '../assets/scripts/battle/shared/UnitPresentationConfig';
 import { resolveClipName } from '../assets/scripts/battle/shared/UnitPresentationCore';
 import { ENEMY_CAVALRY_TINT, ENEMY_TROOP_TINT, troopSpineConfig } from '../assets/scripts/battle/shared/UnitPresentationConfig';
 import { selectDuelExchanges } from '../assets/scripts/battle/shared/DuelPresentationCore';
@@ -10,6 +14,7 @@ import { Faction } from '../assets/scripts/core/config/Constants';
 import { troopSpineConfigWithFallback } from '../assets/scripts/battle/shared/UnitPresentationConfig';
 import { DUST_RING_PUFFS, riderDeployRingPuffs } from '../assets/scripts/battle/shared/DeployLanding';
 import { TroopType } from '../assets/scripts/shared/CommonEnums';
+import { needsStandeeFallback } from '../assets/scripts/battle/views/GeneralPortraitStandee';
 import { TestSuite } from './TestRunner';
 
 export function createUnitPresentationCoreSuite(): TestSuite {
@@ -132,8 +137,9 @@ export function createUnitPresentationCoreSuite(): TestSuite {
         assert.equal(cavalry.clips.move.name, 'gallop');
         assert.equal(cavalry.clips.attack.name, 'attack_spear');
         assert.equal(cavalry.clips.attack.fallback, 'thrust');
-        assert.equal(cavalry.clips.dodge.name, 'dodge');
-        assert.equal(cavalry.clips.fall.name, 'fall');
+        // PROG-2-11718：騎乘版受擊／閃避／倒地用 mount_*（骨架缺時退回騎手動作）
+        assert.equal(cavalry.clips.dodge.name, 'mount_dodge');
+        assert.equal(cavalry.clips.fall.name, 'mount_fall');
         assert.equal(cavalry.clips.retreat.name, 'retreat');
         // 騎馬武將（PROG-2-9738）：ridingTier > 0 才騎馬；缺素材退回步行版；沒有騎馬骨架的武將不受影響
         assert.equal(generalSpineConfig('zhao-yun')?.path, 'spine/generals/zhao_yun/zhao_v2');
@@ -238,7 +244,151 @@ export function createUnitPresentationCoreSuite(): TestSuite {
         assert.equal(foe.step(10).facing, 1);
         // 整場單挑演完，勝者回到場邊且面向戰場
         assert.equal(result.units[0].facing, 1, '單挑結束後勝者要面向戰場');
-        console.log('UnitPresentationCore retreat facing ok');
+        // 停步煞停（PROG-2-11413）：巡航時步速不變；快到點前等減速，步態倍率同步降下來，不在全速時瞬間停住。
+// 煞停距離 = 100 × 1 × 1 × 0.35 = 35 單位；距離 35 以上維持巡航倍率。
+const brake = new UnitPresentationCore(config, { x: 0, y: 0 });
+brake.moveTo({ x: 100, y: 0 });
+assert.equal(brake.step(0.5).foot.x, 50);
+assert.equal(brake.snapshot().animationSpeed, 1, '煞停距離外維持巡航倍率');
+assert.equal(brake.step(0.2).foot.x, 70);
+// 倍率依該幀開始時的剩餘距離決定：下一幀起點距離 30，倍率為 sqrt(30/35)
+brake.step(0.05);
+assert.ok(Math.abs(brake.snapshot().animationSpeed - Math.sqrt(30 / 35)) < 1e-9, '距離 30 時倍率為 sqrt(30/35)');
+const brakeSpeeds: number[] = [];
+let lastX = brake.snapshot().foot.x;
+for (let i = 0; i < 400 && brake.snapshot().action === 'move'; i++) {
+  const s = brake.step(0.05);
+  assert.ok(s.foot.x > lastX || s.action === 'idle', '煞停途中不可停住不走');
+  lastX = s.foot.x;
+  if (s.action === 'move') brakeSpeeds.push(s.animationSpeed);
+}
+assert.equal(brake.snapshot().action, 'idle');
+assert.equal(brake.snapshot().foot.x, 100);
+assert.equal(brake.snapshot().animationSpeed, 1);
+for (let i = 1; i < brakeSpeeds.length; i++) assert.ok(brakeSpeeds[i] <= brakeSpeeds[i - 1] + 1e-9, '煞停途中步態倍率只能逐步降低');
+assert.ok(brakeSpeeds[brakeSpeeds.length - 1] < 0.5, '到點前步態已明顯放慢');
+assert.ok(brakeSpeeds[brakeSpeeds.length - 1] >= STOP_BRAKE_MIN_RATIO, '到點前保留最低速度，不會卡住');
+console.log('UnitPresentationCore retreat facing ok');
+    });
+    // 12/12 盤點草稿：曹操、呂玲綺、諸葛亮、張遼的 Q 版四視已交件，Spine 尚未切件，條目「不啟用」。
+    // 下列 fixture 只作為待辦記錄，不寫進 UnitPresentationConfig.generals；footX 待實機量測。
+    // 啟用時：先確認 spine/generals/<id>/<name>.json 存在，再把條目加進 generals 表，並刪掉本段「缺條目」斷言。
+    suite.test('UnitPresentationCore：未接線武將（草稿）缺 Spine 條目時不回傳 Spine 設定，走站牌／替身回退', () => {
+        const pendingDraft: Record<string, { name: string; footX: number | null }> = {
+            cao_cao: { name: 'cao_cao', footX: null },
+            zhang_liao: { name: 'zhang_liao', footX: null },
+            lu_lingqi: { name: 'lu_lingqi', footX: null },
+            zhuge_liang: { name: 'zhuge_liang', footX: null },
+        };
+        const cases: Array<[string, string | null]> = [
+            ['cao-cao', 'GEN_WEI_CAO_CAO'], ['zhang-liao', 'GEN_WEI_ZHANG_LIAO'], ['lu-lingqi', 'GEN_WU_LU_LINGQI'], ['zhuge-liang', 'GEN_SHU_ZHUGE_LIANG'],
+        ];
+        for (const [id, templateId] of cases) {
+            const key = id.replace(/-/g, '_');
+            assert.ok(key in pendingDraft, `草稿清單應含 ${key}`);
+            for (const tier of [0, 1, 2, 3]) {
+                assert.equal(generalSpineConfig(id, null, tier), null, `${id} 騎術 ${tier} 不應有 Spine（尚未接線）`);
+            }
+            // templateId 形式（GEN_*）不是查表鍵，即使帶進來也必須仍然回 null
+            assert.equal(generalSpineConfig(id, templateId, 0), null, `${id} 以 templateId ${templateId} 查表也應為 null`);
+            // 缺條目 → 路徑為空 → 需要回退（預設走 Q 版替身，不走立繪站牌），都不載 3D
+            assert.equal(needsStandeeFallback(generalSpineConfig(id)?.path, () => false), true);
+        }
+        // 既有四位不受影響（回歸）
+        assert.equal(generalSpineConfig('lu-bu')?.path, 'spine/generals/lu_bu/lu_bu');
+        console.log('UnitPresentationCore pending-general fallback ok');
+    });
+
+    suite.test('武將缺 Spine 回退順序（PROG-2-12230）：預設 Q 版替身→剪影，不用立繪站牌；可切回站牌模式', () => {
+        assert.equal(GENERAL_MISSING_FALLBACK_DEFAULT, 'chibiPlaceholder', '預設應為 Q 版替身');
+        assert.deepEqual([...generalMissingFallbackOrder('chibiPlaceholder')], ['chibi', 'silhouette'], '預設不應含立繪站牌');
+        assert.deepEqual([...generalMissingFallbackOrder('portraitStandee')], ['standee', 'chibi', 'silhouette'], '站牌模式應先站牌再替身');
+        // 切換開關：可切到站牌模式，切回後恢復預設；非法值一律退回預設
+        const original = currentGeneralMissingFallback();
+        try {
+            setGeneralMissingFallback('portraitStandee');
+            assert.equal(currentGeneralMissingFallback(), 'portraitStandee', '應可切到站牌模式');
+            setGeneralMissingFallback('chibiPlaceholder');
+            assert.equal(currentGeneralMissingFallback(), 'chibiPlaceholder', '應可切回 Q 版替身');
+            setGeneralMissingFallback('bogus' as never);
+            assert.equal(currentGeneralMissingFallback(), 'chibiPlaceholder', '非法值應退回預設');
+        } finally {
+            setGeneralMissingFallback(original);
+        }
+        // 缺條目武將在兩種模式下都不回傳 Spine 設定（不載 3D）
+        assert.equal(generalSpineConfig('cao-cao', null, 0), null);
+        const src = fs.readFileSync(path.resolve(__dirname, '..', 'assets/scripts/battle/views/UnitRenderer.ts'), 'utf8');
+        assert.ok(src.includes('generalMissingFallbackOrder(currentGeneralMissingFallback())'), 'syncGeneralFallback 應依設定決定回退順序');
+        assert.ok(src.includes("fallbackOrder.includes('standee') && needsStandeeFallback("), '站牌只能在站牌模式下出現');
+    });
+    suite.test('騎馬武將顯示比例：騎手頭與上身為步行版 0.9 倍，馬等比放大，只動顯示、腳底不動', () => {
+        const walk = generalSpineConfig('zhang-fei', null, 0)!;
+        const riders: Record<string, number> = { lu_bu: 0.49351, guan_yu: 0.48243, zhao_yun: 0.47182 };
+        for (const key of Object.keys(riders)) {
+            const m = mountedScaleFor(key);
+            const effective = (m.displayScale / walk.displayScale) * riders[key];
+            assert.ok(Math.abs(effective - 0.9) <= 0.01, `${key} 騎手有效比例 ${effective.toFixed(3)} 應為步行版 0.9 倍（battle-mounted-scale.json headMatch）`);
+            assert.ok(m.labelToFoot > walk.labelToFoot, `${key} 頭頂標籤要隨放大抬高`);
+        }
+        const zhao = generalSpineConfig('zhao-yun', null, 1);
+        if (zhao && zhao.path.includes('mount')) {
+            assert.equal(zhao.displayScale, mountedScaleFor('zhao_yun').displayScale);
+            assert.equal(zhao.footOffset.y, 0);
+        }
+        // 資料缺漏／不合理時退回舊顯示（倍率 1）
+        const bad = mountedScaleFor('lu_bu', { defaultRiderRootScale: 0, headMatch: 1, labelToFootRatio: 1.35, generals: {} });
+        assert.equal(bad.displayScale, 0.22);
+        assert.equal(bad.labelToFoot, 230);
+        // 武將不在表內：用預設騎手比例
+        assert.ok(mountedScaleFor('nobody').displayScale > 0.4);
+    });
+    suite.test('資訊列避讓：以資訊列實際下緣為上界，只有腳底 x 落在資訊列底下才避讓，並可用不同畫面尺寸換算', () => {
+        const bars = [{ left: -350, right: 350, bottom: 300 }, { left: -340, right: 0, bottom: 280 }];
+        // 在資訊列正下方：取重疊中最低的下緣再扣空隙
+        assert.equal(infoBarLimitY(-100, 20, bars, 10), 270);
+        assert.equal(infoBarLimitY(200, 20, bars, 10), 290);
+        // 在資訊列左右之外：不避讓
+        assert.equal(infoBarLimitY(600, 20, bars, 10), null);
+        // 邊緣：武將半寬碰到才算
+        assert.equal(infoBarLimitY(365, 20, bars, 0), 300);
+        assert.equal(infoBarLimitY(380, 20, bars, 0), null);
+        assert.equal(infoBarLimitY(0, 20, [], 0), null);
+        assert.equal(infoBarLimitY(NaN, 20, bars, 0), null);
+        // 遠排武將頭頂 y=330 蓋過下緣 270：位移只到上限（半格內，腳留在格子上）、不縮小，其餘交給資訊列淡出
+        const h = 1000;
+        const r = headroomAdjust(130, 200, 270, h * DEFAULT_INFOBAR_TUNING.maxShiftRatio, DEFAULT_INFOBAR_TUNING.minScale);
+        assert.equal(r.dy, h * DEFAULT_INFOBAR_TUNING.maxShiftRatio);
+        assert.equal(r.scale, 1);
+        assert.ok(DEFAULT_INFOBAR_TUNING.maxShiftRatio <= 0.04, '位移上限必須小於半格');
+        assert.equal(parseInfoBarTuning({ maxShiftRatio: 0.2 }).maxShiftRatio, DEFAULT_INFOBAR_TUNING.maxShiftRatio);
+        assert.equal(parseInfoBarTuning({ fadeOpacity: 0.5 }).fadeOpacity, 0.5);
+        assert.equal(parseInfoBarTuning({ fadeOpacity: 5 }).fadeOpacity, DEFAULT_INFOBAR_TUNING.fadeOpacity);
+        // 資料解析
+        assert.deepEqual(parseInfoBarTuning(undefined), DEFAULT_INFOBAR_TUNING);
+        assert.equal(parseInfoBarTuning({ maxShiftRatio: 5 }).maxShiftRatio, DEFAULT_INFOBAR_TUNING.maxShiftRatio);
+        assert.equal(parseInfoBarTuning({ minScale: 0.8 }).minScale, 0.8);
+    });
+    suite.test('武將頭頂被資訊列蓋住：只算顯示下移／縮小，沒被蓋住的不動，移到上限仍被蓋住才縮（不低於下限）', () => {
+        // 沒被蓋住：不動
+        assert.deepEqual(headroomAdjust(100, 200, 400, 50, 0.7), { dy: 0, scale: 1 });
+        // 剛好頂到：不動
+        assert.deepEqual(headroomAdjust(200, 200, 400, 50, 0.7), { dy: 0, scale: 1 });
+        // 超出 30，可全靠下移
+        assert.deepEqual(headroomAdjust(230, 200, 400, 50, 0.7), { dy: 30, scale: 1 });
+        // 超出 80，下移上限 50，其餘改縮：腳點 330-50=... 頭頂要落在 400
+        const r = headroomAdjust(280, 200, 400, 50, 0.7);
+        assert.equal(r.dy, 50);
+        assert.ok(r.scale < 1 && r.scale >= 0.7, `scale ${r.scale}`);
+        assert.ok(Math.abs((280 - r.dy) + 200 * r.scale - 400) < 1e-9 || r.scale === 0.7);
+        // 蓋得極深：縮放不低於 minScale
+        assert.equal(headroomAdjust(500, 200, 400, 50, 0.7).scale, 0.7);
+        // 壞參數：不動
+        assert.deepEqual(headroomAdjust(NaN, 200, 400, 50, 0.7), { dy: 0, scale: 1 });
+        assert.deepEqual(headroomAdjust(100, 0, 400, 50, 0.7), { dy: 0, scale: 1 });
+        // 資料解析：缺漏用預設，不合理值用預設
+        assert.deepEqual(parseHeadroomTuning(undefined), DEFAULT_HEADROOM_TUNING);
+        assert.equal(parseHeadroomTuning({ topLimitRatio: 9 }).topLimitRatio, DEFAULT_HEADROOM_TUNING.topLimitRatio);
+        assert.equal(parseHeadroomTuning({ minScale: 0.8 }).minScale, 0.8);
     });
     return suite;
 }

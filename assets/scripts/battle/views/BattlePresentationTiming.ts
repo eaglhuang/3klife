@@ -32,6 +32,12 @@ export const BATTLE_TURN_FLOW_TIMING = {
   combatDrainPollIntervalSec: 0.5,
   /** 戰鬥視覺佇列的最多輪詢次數，避免互動永久鎖死。 */
   combatDrainMaxPollAttempts: 12,
+  /** 敵方回合放寬佇列等待用：每個排隊中演出預估的真實秒數（PROG-2-11104；PROG-2-11119 由 0.6 提為 1.0，壓力實測每段約 1 秒時會差約 0.2 秒）。佇列一清空就收尾，高估不會拖慢。 */
+  enemyDrainRealSecPerTask: 1.0,
+  /** 敵方回合放寬佇列等待用：佇列開播前等移動走完的真實秒數餘裕。 */
+  enemyDrainRealSecMargin: 1.0,
+  /** 敵方回合單次佇列等待的真實秒數硬上限（放寬後也不超過）。 */
+  enemyDrainHardMaxRealSec: 15,
   /** 回合推進安全解鎖秒數；超時後會強制回到可操作狀態。 */
   advanceSafetyUnlockSec: 20,
   /**
@@ -55,6 +61,24 @@ export const BATTLE_TURN_FLOW_TIMING = {
   /** 需要多讀一點內容的摘要提示秒數。 */
   summaryToastSec: 2.0,
 } as const;
+
+/**
+ * 敵方回合佇列最多輪詢幾次（PROG-2-11104，純函式）。輪詢走 scheduleOnce（遊戲秒，會被倍率壓縮），
+ * 但部分演出用真實時間等待，固定次數在倍率越高時越早收尾；所以依排隊數估真實秒數，再換算回遊戲秒。
+ * 不低於原本的 combatDrainMaxPollAttempts，不超過 enemyDrainHardMaxRealSec。
+ * @param pendingTasks 開始等待當下佇列裡還沒播的演出數
+ * @param playbackScale 目前播放倍率（玩家倍率 × 敵方回合倍率）
+ */
+export function enemyDrainMaxPollAttempts(pendingTasks: number, playbackScale: number): number {
+  const t = BATTLE_TURN_FLOW_TIMING;
+  const base = t.combatDrainMaxPollAttempts;
+  if (!(pendingTasks > 0)) return base;
+  const realSec = Math.min(t.enemyDrainHardMaxRealSec, t.enemyDrainRealSecMargin + pendingTasks * t.enemyDrainRealSecPerTask);
+  const scale = playbackScale > 0 ? playbackScale : 1;
+  return Math.max(base, Math.ceil(realSec * scale / t.combatDrainPollIntervalSec));
+}
+
+import { BATTLE_HIT_FEEL } from '../shared/BattleHitFeel';
 
 export const BATTLE_VISUAL_TIMING = {
   /** 部署登場縮放動畫秒數（PROG-2-10584：0.22 線性幾乎直接跳出，改約 0.3 秒 ease-out；tween 吃 director dt，隨戰場 x2 一起縮短）。 */
@@ -123,8 +147,8 @@ export const BATTLE_VISUAL_TIMING = {
   hitScreenShakeStrength: 0.05,
   /** 單次傷害達到目標最大血量的這個比例就算「重擊」（爆擊一律算重擊）。 */
   heavyHitMaxHpRatio: 0.2,
-  /** 傷害數字延後跳出的時間（毫秒），讓飄字對齊撞擊點。 */
-  valuePopupDelayMs: 80,
+  /** 傷害數字延後跳出的時間（毫秒）。0＝與受擊（閃白、火花、頓格）同一格出現；武將受擊本來就是 0。只動表現時間點，不動傷害與結算。 */
+  valuePopupDelayMs: 0,
   /** 一般攻擊前衝秒數。 */
   attackBumpForwardSec: 0.08,
   /** 一般攻擊命中頓幀秒數。 */
@@ -134,7 +158,7 @@ export const BATTLE_VISUAL_TIMING = {
   /** 一般攻擊回位秒數。 */
   attackRecoverSec: 0.12,
   /** 受擊開始延遲秒數，確保攻擊方先撞上來。 */
-  recoilStartDelaySec: 0.08,
+  recoilStartDelaySec: BATTLE_HIT_FEEL.recoilStartDelaySec,
   /** 受擊彈退秒數。 */
   recoilPushSec: 0.06,
   /** 受擊頓幀秒數。 */
@@ -224,7 +248,15 @@ export function hitFeedbackTotalSec(): number {
  * 退色強度 = (1 - t)^fadePower，次方越大前段掉得越快。數值在 data/battle-hit-feedback.json。
  * 停留用「格」而不是秒：手機 30fps 時 2 格仍是 2 格，畫面上一定看得到全白。
  */
-export interface HitFlashCurve { holdFrames: number; fadeSec: number; fadePower: number; }
+export interface HitFlashCurve { holdFrames: number; fadeSec: number; fadePower: number; /** 白色強度上限 0～1，未給為 1 */ peak?: number; /** 受擊放大回彈峰值倍率（爆擊 1.15），未給或 1 為不放大 */ punchScale?: number; /** 放大回彈總秒數，未給 0.12 */ punchSec?: number; }
+
+/** 受擊放大回彈：elapsed 秒時的整體縮放倍率；0→峰值→回 1 的半個正弦，結束後恆為 1。 */
+export function hitPunchScale(elapsedSec: number, curve?: HitFlashCurve | null): number {
+  const peak = curve?.punchScale ?? 1;
+  const sec = curve?.punchSec ?? 0.12;
+  if (!(peak > 1) || !(sec > 0) || elapsedSec <= 0 || elapsedSec >= sec) return 1;
+  return 1 + (peak - 1) * Math.sin(Math.PI * (elapsedSec / sec));
+}
 
 export const DEFAULT_HIT_FLASH_CURVE: HitFlashCurve = { holdFrames: 2, fadeSec: 0.05, fadePower: 2 };
 
@@ -253,10 +285,11 @@ export function getHitFlashCurve(): HitFlashCurve { return activeHitFlashCurve; 
  */
 export function hitFlashStrength(frame: number, fadeElapsedSec: number, curve: HitFlashCurve = activeHitFlashCurve): number {
   if (frame < 0) return 0;
-  if (frame < curve.holdFrames) return 1;
+  const peak = curve.peak ?? 1;
+  if (frame < curve.holdFrames) return peak;
   if (!(curve.fadeSec > 0) || fadeElapsedSec >= curve.fadeSec) return 0;
   const t = Math.max(0, fadeElapsedSec) / curve.fadeSec;
-  return Math.pow(1 - t, curve.fadePower);
+  return peak * Math.pow(1 - t, curve.fadePower);
 }
 
 /** 這一下是不是「重擊」：爆擊，或單次傷害達目標最大血量的 heavyHitMaxHpRatio。 */

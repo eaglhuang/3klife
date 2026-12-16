@@ -11,6 +11,7 @@ import { STARTER_GACHA_WALLET } from '../assets/scripts/core/services/GachaWalle
 import type { MentorCard } from '../assets/scripts/core/models/MentorCard';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const fs = require('fs') as typeof import('fs');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -66,7 +67,7 @@ export function createMentorOverflowWiringSuite(): TestSuite {
     });
 
     suite.test('大廳依事件入帳積分並提示升星／轉化', () => {
-        const src = fs.readFileSync(path.join(__dirname, '..', 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const src = readLobbySceneSources();
         assert.isTrue(src.includes("grantCurrency('scorePoints', event.scoreGain)"));
         assert.isTrue(src.includes('overflowToastText(event.name, event.scoreGain)'));
         assert.isTrue(src.includes('突破 ★${event.fromStar} → ★${event.toStar}'));

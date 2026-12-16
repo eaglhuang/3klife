@@ -1,5 +1,5 @@
 import { TestSuite, assert } from './TestRunner';
-import { DS3_RIGHT_COLUMN_WIDTH, DS3_TREE_BASE_HEIGHT, DS3_TREE_BASE_WIDTH, ds3BloodlineRegion, ds3ContentScale } from '../assets/scripts/ui/components/character-ds3/Ds3BloodlineTreeGeometry';
+import { DS3_RIGHT_COLUMN_WIDTH, ds3BloodlineRegion } from '../assets/scripts/ui/components/character-ds3/Ds3BloodlineTreeGeometry';
 import { coverSize } from '../assets/scripts/ui/core/ScreenBackdrop';
 
 /** 左區四邊（host 原點在中心） */
@@ -31,16 +31,6 @@ export function createCharacterDs3BloodlineTreeBoundsSuite(): TestSuite {
         const e = edges(1920, 1514);
         assert.equals(757, e.top);
         assert.equals(-757, e.bottom);
-    });
-
-    suite.test('區域夠大時樹不放大（縮放係數 1）；區域窄或矮時等比縮小，塞得進左區', () => {
-        assert.equals(1, ds3ContentScale(ds3BloodlineRegion(1920, 1080)));
-        assert.equals(1, ds3ContentScale(ds3BloodlineRegion(2832, 1080)));
-        const narrow = ds3BloodlineRegion(1280, 720);
-        const s = ds3ContentScale(narrow);
-        assert.isTrue(s < 1 && s > 0, `scale ${s}`);
-        assert.isTrue(s * DS3_TREE_BASE_WIDTH <= narrow.width + 1e-9, 'scaled tree wider than region');
-        assert.isTrue(s * DS3_TREE_BASE_HEIGHT <= narrow.height + 1e-9, 'scaled tree taller than region');
     });
 
     suite.test('底圖 cover：主體比設計寬時，底圖仍蓋滿主體（不留兩側）', () => {

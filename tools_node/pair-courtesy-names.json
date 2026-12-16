@@ -1,0 +1,423 @@
+{
+ "version": "1.0.0",
+ "source": "master/generals-lore.json historicalAnecdote 「字X」；司馬昭 子上 亦見於同檔；孟達、蔡琰 條目略過（來源文字與字號不符）",
+ "note": "字號資料缺漏者（無「字」）不在此表；對話含未列入的字號一律剔除",
+ "names": {
+  "cao-cao": {
+   "name": "曹操",
+   "zi": "孟德"
+  },
+  "liu-bei": {
+   "name": "劉備",
+   "zi": "玄德"
+  },
+  "sun-quan": {
+   "name": "孫權",
+   "zi": "仲謀"
+  },
+  "zhuge-liang": {
+   "name": "諸葛亮",
+   "zi": "孔明"
+  },
+  "zhou-yu": {
+   "name": "周瑜",
+   "zi": "公瑾"
+  },
+  "guan-yu": {
+   "name": "關羽",
+   "zi": "雲長"
+  },
+  "zhang-fei": {
+   "name": "張飛",
+   "zi": "益德"
+  },
+  "zhao-yun": {
+   "name": "趙雲",
+   "zi": "子龍"
+  },
+  "lu-bu": {
+   "name": "呂布",
+   "zi": "奉先"
+  },
+  "sima-yi": {
+   "name": "司馬懿",
+   "zi": "仲達"
+  },
+  "xu-zhu": {
+   "name": "許褚",
+   "zi": "仲康"
+  },
+  "huang-zhong": {
+   "name": "黃忠",
+   "zi": "漢升"
+  },
+  "ma-chao": {
+   "name": "馬超",
+   "zi": "孟起"
+  },
+  "lu-xun": {
+   "name": "陸遜",
+   "zi": "伯言"
+  },
+  "taishi-ci": {
+   "name": "太史慈",
+   "zi": "子義"
+  },
+  "zhang-liao": {
+   "name": "張遼",
+   "zi": "文遠"
+  },
+  "xu-huang": {
+   "name": "徐晃",
+   "zi": "公明"
+  },
+  "cao-ren": {
+   "name": "曹仁",
+   "zi": "子孝"
+  },
+  "pang-tong": {
+   "name": "龐統",
+   "zi": "士元"
+  },
+  "guo-jia": {
+   "name": "郭嘉",
+   "zi": "奉孝"
+  },
+  "xun-yu": {
+   "name": "荀彧",
+   "zi": "文若"
+  },
+  "jia-xu": {
+   "name": "賈詡",
+   "zi": "文和"
+  },
+  "yu-jin": {
+   "name": "于禁",
+   "zi": "文則"
+  },
+  "xiahou-dun": {
+   "name": "夏侯惇",
+   "zi": "元讓"
+  },
+  "xiahou-yuan": {
+   "name": "夏侯淵",
+   "zi": "妙才"
+  },
+  "wei-yan": {
+   "name": "魏延",
+   "zi": "文長"
+  },
+  "jiang-wei": {
+   "name": "姜維",
+   "zi": "伯約"
+  },
+  "deng-ai": {
+   "name": "鄧艾",
+   "zi": "士載"
+  },
+  "zhong-hui": {
+   "name": "鍾會",
+   "zi": "士季"
+  },
+  "huang-gai": {
+   "name": "黃蓋",
+   "zi": "公覆"
+  },
+  "cheng-pu": {
+   "name": "程普",
+   "zi": "德謀"
+  },
+  "han-dang": {
+   "name": "韓當",
+   "zi": "義公"
+  },
+  "gan-ning": {
+   "name": "甘寧",
+   "zi": "興霸"
+  },
+  "ling-tong": {
+   "name": "凌統",
+   "zi": "公績"
+  },
+  "zhou-tai": {
+   "name": "周泰",
+   "zi": "幼平"
+  },
+  "xu-sheng": {
+   "name": "徐盛",
+   "zi": "文嚮"
+  },
+  "zhang-zhao": {
+   "name": "張昭",
+   "zi": "子布"
+  },
+  "lu-meng": {
+   "name": "呂蒙",
+   "zi": "子明"
+  },
+  "sun-ce": {
+   "name": "孫策",
+   "zi": "伯符"
+  },
+  "sun-jian": {
+   "name": "孫堅",
+   "zi": "文臺"
+  },
+  "dong-zhuo": {
+   "name": "董卓",
+   "zi": "仲穎"
+  },
+  "yuan-shao": {
+   "name": "袁紹",
+   "zi": "本初"
+  },
+  "liu-biao": {
+   "name": "劉表",
+   "zi": "景升"
+  },
+  "ma-teng": {
+   "name": "馬騰",
+   "zi": "壽成"
+  },
+  "gongsun-zan": {
+   "name": "公孫瓚",
+   "zi": "伯圭"
+  },
+  "tao-qian": {
+   "name": "陶謙",
+   "zi": "恭祖"
+  },
+  "liu-zhang": {
+   "name": "劉璋",
+   "zi": "季玉"
+  },
+  "zhang-lu": {
+   "name": "張魯",
+   "zi": "公祺"
+  },
+  "han-sui": {
+   "name": "韓遂",
+   "zi": "文約"
+  },
+  "yuan-shu": {
+   "name": "袁術",
+   "zi": "公路"
+  },
+  "kong-rong": {
+   "name": "孔融",
+   "zi": "文舉"
+  },
+  "sima-shi": {
+   "name": "司馬師",
+   "zi": "子元"
+  },
+  "zhuge-jin": {
+   "name": "諸葛瑾",
+   "zi": "子瑜"
+  },
+  "zhuge-ke": {
+   "name": "諸葛恪",
+   "zi": "元遜"
+  },
+  "bu-zhi": {
+   "name": "步騭",
+   "zi": "子山"
+  },
+  "zhu-ran": {
+   "name": "朱然",
+   "zi": "義封"
+  },
+  "pan-zhang": {
+   "name": "潘璋",
+   "zi": "文珪"
+  },
+  "peng-yang": {
+   "name": "彭羕",
+   "zi": "永年"
+  },
+  "fa-zheng": {
+   "name": "法正",
+   "zi": "孝直"
+  },
+  "huang-quan": {
+   "name": "黃權",
+   "zi": "公衡"
+  },
+  "zhang-yi": {
+   "name": "張嶷",
+   "zi": "伯岐"
+  },
+  "liao-hua": {
+   "name": "廖化",
+   "zi": "元儉"
+  },
+  "guan-xing": {
+   "name": "關興",
+   "zi": "安國"
+  },
+  "cao-hong": {
+   "name": "曹洪",
+   "zi": "子廉"
+  },
+  "man-chong": {
+   "name": "滿寵",
+   "zi": "伯寧"
+  },
+  "guo-huai": {
+   "name": "郭淮",
+   "zi": "伯濟"
+  },
+  "wen-pin": {
+   "name": "文聘",
+   "zi": "仲業"
+  },
+  "le-jin": {
+   "name": "樂進",
+   "zi": "文謙"
+  },
+  "li-dian": {
+   "name": "李典",
+   "zi": "曼成"
+  },
+  "hua-xin": {
+   "name": "華歆",
+   "zi": "子魚"
+  },
+  "wang-lang": {
+   "name": "王朗",
+   "zi": "景興"
+  },
+  "xun-you": {
+   "name": "荀攸",
+   "zi": "公達"
+  },
+  "cheng-yu": {
+   "name": "程昱",
+   "zi": "仲德"
+  },
+  "liu-ye": {
+   "name": "劉曄",
+   "zi": "子揚"
+  },
+  "sun-shao": {
+   "name": "孫邵",
+   "zi": "長緒"
+  },
+  "gu-yong": {
+   "name": "顧雍",
+   "zi": "元歎"
+  },
+  "zhu-jun": {
+   "name": "朱治",
+   "zi": "君理"
+  },
+  "lv-fan": {
+   "name": "呂範",
+   "zi": "子衡"
+  },
+  "sun-huan": {
+   "name": "孫桓",
+   "zi": "叔武"
+  },
+  "sun-jun": {
+   "name": "孫峻",
+   "zi": "子遠"
+  },
+  "he-qi": {
+   "name": "賀齊",
+   "zi": "公苗"
+  },
+  "zhu-huan": {
+   "name": "朱桓",
+   "zi": "休穆"
+  },
+  "jin-xuan": {
+   "name": "金旋",
+   "zi": "元機"
+  },
+  "hua-tuo": {
+   "name": "華佗",
+   "zi": "元化"
+  },
+  "mi-zhu": {
+   "name": "麋竺",
+   "zi": "子仲"
+  },
+  "jian-yong": {
+   "name": "簡雍",
+   "zi": "憲和"
+  },
+  "sun-qian": {
+   "name": "孫乾",
+   "zi": "公祐"
+  },
+  "yin-mo": {
+   "name": "尹默",
+   "zi": "思潛"
+  },
+  "deng-zhi": {
+   "name": "鄧芝",
+   "zi": "伯苗"
+  },
+  "yang-yi": {
+   "name": "楊儀",
+   "zi": "威公"
+  },
+  "fei-yi": {
+   "name": "費禕",
+   "zi": "文偉"
+  },
+  "dong-yun": {
+   "name": "董允",
+   "zi": "休昭"
+  },
+  "xu-shu": {
+   "name": "徐庶",
+   "zi": "元直"
+  },
+  "pang-de": {
+   "name": "龐德",
+   "zi": "令明"
+  },
+  "yuan-tan": {
+   "name": "袁譚",
+   "zi": "顯思"
+  },
+  "yuan-shang": {
+   "name": "袁尚",
+   "zi": "顯甫"
+  },
+  "yuan-xi": {
+   "name": "袁熙",
+   "zi": "顯奕"
+  },
+  "gao-gan": {
+   "name": "高幹",
+   "zi": "元才"
+  },
+  "guo-tu": {
+   "name": "郭圖",
+   "zi": "公則"
+  },
+  "shen-pei": {
+   "name": "審配",
+   "zi": "正南"
+  },
+  "dong-zhao": {
+   "name": "董昭",
+   "zi": "公仁"
+  },
+  "mao-jie": {
+   "name": "毛玠",
+   "zi": "孝先"
+  },
+  "lu-su": {
+   "name": "魯肅",
+   "zi": "子敬"
+  },
+  "sima-zhao": {
+   "name": "司馬昭",
+   "zi": "子上"
+  }
+ }
+}

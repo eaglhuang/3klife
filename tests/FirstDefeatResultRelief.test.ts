@@ -195,12 +195,12 @@ export function createFirstDefeatResultReliefSuite(): TestSuite {
         assert.isTrue(shown[1].title !== '援軍解圍');
     });
 
-    suite.test('援兵結算的戰報重點不列勝因；一般勝利仍有三列', () => {
+    suite.test('援兵結算的戰報重點不列勝因；無傷害技能時不列最強技能', () => {
         const tracker = new BattleHighlightTracker();
         const perf = { damageDealt: 10, damageTaken: 90, kills: 1 } as unknown as Parameters<typeof buildBattleHighlights>[1];
         const tr = (_key: string, fallback: string): string => fallback;
-        assert.equals('首功,最強技能,勝因', buildBattleHighlights(tracker, perf, 'victory', false, tr).map((r) => r.key).join(','));
-        assert.equals('首功,最強技能', buildBattleHighlights(tracker, perf, 'victory', false, tr, true).map((r) => r.key).join(','));
+        assert.equals('首功,勝因', buildBattleHighlights(tracker, perf, 'victory', false, tr).map((r) => r.key).join(','));
+        assert.equals('首功', buildBattleHighlights(tracker, perf, 'victory', false, tr, true).map((r) => r.key).join(','));
     });
 
     suite.test('解圍標題四語系齊全且不是「大勝」', () => {

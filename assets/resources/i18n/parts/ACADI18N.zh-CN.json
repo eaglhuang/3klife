@@ -1,0 +1,18 @@
+{
+  "ui.academy.prayer.caption.sprint": "最后冲刺·焚香祭天",
+  "ui.academy.prayer.achv.none": "本年未达成小成就",
+  "ui.academy.prayer.settle.sum": "五维合计 {0} → {1}",
+  "ui.academy.prayer.settle.final": "结业评级将以此现值计算",
+  "ui.academy.prayer.newyear.grad": "结业典礼",
+  "ui.academy.prayer.hint.wave3": "长按 1 秒略过",
+  "ui.academy.prayer.hint.default": "长按略过",
+  "ui.academy.prayer.sprint.body": "冲刺期训练 {0} 次　彩圈 {1} 圈\n三年累计彩圈 {2}\n最后冲刺——今夜祈愿，结算三年总成果",
+  "ui.academy.prayer.cap.left": "距上限还有 {0}",
+  "academy.outing.title": "外出散心",
+  "academy.outing.line.park": "信步园林，花香入怀，心情舒畅。",
+  "academy.outing.line.rain": "途中遇雨，躲进茶棚歇了一阵，倒也清爽。",
+  "academy.outing.line.market": "逛逛集市，尝了些小吃，回来精神不少。",
+  "academy.recuperate.title": "静心疗养",
+  "academy.recuperate.line": "安心静养，负面情绪一扫而空。",
+  "academy.status.restless": "心浮气躁"
+}

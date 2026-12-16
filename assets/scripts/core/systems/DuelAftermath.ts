@@ -59,7 +59,7 @@ export function planDuelAftermath(
             fallen.add(event.loserGeneralId);
         }
     }
-    return { fame, fallenIds: [...fallen] };
+    return { fame, fallenIds: Array.from(fallen) };
 }
 
 type DuelRosterGeneral = GeneralFameHolder & { id: string; name?: string; status?: string };

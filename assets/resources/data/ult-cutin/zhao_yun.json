@@ -28,7 +28,7 @@
       "transition": "cut",
       "flashFrames": 3,
       "flashColor": [1, 1, 1],
-      "flashPeak": 0.9,
+      "flashPeak": 0.3,
       "shakeAmp": 6.5,
       "shakeFrames": 6,
       "sfx": [{ "key": "hit", "offset": 0 }]
@@ -42,7 +42,7 @@
       "transition": "cut",
       "flashFrames": 3,
       "flashColor": [0.96, 0.98, 1],
-      "flashPeak": 0.92,
+      "flashPeak": 0.3,
       "shakeAmp": 12,
       "shakeFrames": 8,
       "sfx": [

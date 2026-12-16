@@ -1,0 +1,486 @@
+{
+  "schema": "mission-def.v1",
+  "id": "ESP_DECOY_CARAVAN",
+  "version": 1,
+  "theme": "espionage",
+  "difficulty": "ADVANCED",
+  "tags": [
+    "espionage",
+    "decoy"
+  ],
+  "meta": {
+    "origin": "authored",
+    "note": "手寫任務：假商隊調虎離山，護衛兵力依情報揭露。"
+  },
+  "text": {
+    "title": "假商隊調虎離山",
+    "brief": "敵人的糧隊三日後經過峽口，你要用一支假商隊把守軍引開。",
+    "detail": "假商隊的貨是真的，人也要像；守軍若看出破綻，你的人就會被扣下。被俘的風險不小，行事要格外謹慎。"
+  },
+  "facts": [
+    {
+      "key": "escort_strength",
+      "label": "護送的兵力",
+      "levels": [
+        {
+          "minIntel": 1,
+          "text": "糧隊的護衛看起來不少，車隊拉得很長。"
+        },
+        {
+          "minIntel": 40,
+          "text": "有人說護衛裡夾著幾個老兵，步伐整齊。"
+        },
+        {
+          "minIntel": 75,
+          "text": "護衛頭領每晚都要點一次名，名單上缺了兩人，他卻沒有聲張。"
+        }
+      ],
+      "decoy": "護衛的人數多半是誇大的，走近看就知道。"
+    }
+  ],
+  "requirement": {
+    "slots": 1,
+    "keyStats": {
+      "int": 1,
+      "cha": 0.5
+    },
+    "preferTags": [
+      "chivalrous"
+    ],
+    "avoidTags": [
+      "reckless"
+    ]
+  },
+  "timing": {
+    "durationSeasons": 1,
+    "expireSeasons": 2
+  },
+  "variants": [
+    {
+      "id": "TRADER",
+      "weight": 50
+    },
+    {
+      "id": "REFUGEE",
+      "weight": 50
+    }
+  ],
+  "intel": {
+    "initial": 30,
+    "jitter": 10,
+    "sources": {
+      "wait": {
+        "delta": 20
+      }
+    }
+  },
+  "branches": [
+    {
+      "id": "B_ESP_DECOY_CARAVAN_LOW",
+      "when": {
+        "minIntel": 0,
+        "maxIntel": 34
+      },
+      "objective": {
+        "id": "watch_convoy",
+        "text": "先遠遠看著糧隊的行蹤"
+      },
+      "presented": {
+        "hints": [
+          "只看到車隊很長，看不出虛實"
+        ]
+      },
+      "modifiers": {
+        "successDelta": -0.12,
+        "rewardMul": 0.85,
+        "riskMul": 1.4
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.05,
+        "disasterRatio": 0.3,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "假商隊把守軍引到了山的另一頭，你的人趁機截下了大半糧車，還全身而退。",
+            "effects": [
+              {
+                "kind": "resource",
+                "res": "grain",
+                "amount": 80
+              },
+              {
+                "kind": "fame",
+                "amount": 6
+              },
+              {
+                "kind": "flag",
+                "set": "decoy_caravan_success",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "TRADER",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "守軍被引開了一半，你的人帶走了一小批糧，順利撤出。",
+                    "effects": [
+                      {
+                        "kind": "resource",
+                        "res": "grain",
+                        "amount": 40
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 14
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "REFUGEE",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "假商隊在關卡前被盤問，卻靠著路引過了關，還順手拿到一份行軍的情報。",
+                    "effects": [
+                      {
+                        "kind": "intel",
+                        "delta": 20,
+                        "target": {
+                          "tag": "convoy_route"
+                        }
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 12
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "糧隊只被拖慢了半日，你沒能截下多少東西。",
+              "effects": [
+                {
+                  "kind": "generalExp",
+                  "amount": 6
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "守軍看穿了假商隊，你們只能掉頭返回，什麼都沒撈到。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 4
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "你的人在峽口被守軍扣下，你自己也險些被俘，最後靠一名老兵拚死救出，只是傷勢不輕。",
+            "effects": [
+              {
+                "kind": "relation",
+                "target": "faction:rival_army",
+                "delta": -10
+              },
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "B_ESP_DECOY_CARAVAN_MID",
+      "when": {
+        "minIntel": 35,
+        "maxIntel": 69
+      },
+      "objective": {
+        "id": "build_decoy",
+        "text": "搭起假商隊，等對方上鉤"
+      },
+      "presented": {
+        "hints": [
+          "護衛裡有幾個步伐整齊的老兵"
+        ]
+      },
+      "modifiers": {
+        "successDelta": -0.02,
+        "rewardMul": 1,
+        "riskMul": 1
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.08,
+        "disasterRatio": 0.2,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "假商隊把守軍引到了山的另一頭，你的人趁機截下了大半糧車，還全身而退。",
+            "effects": [
+              {
+                "kind": "resource",
+                "res": "grain",
+                "amount": 80
+              },
+              {
+                "kind": "fame",
+                "amount": 6
+              },
+              {
+                "kind": "flag",
+                "set": "decoy_caravan_success",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "TRADER",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "守軍被引開了一半，你的人帶走了一小批糧，順利撤出。",
+                    "effects": [
+                      {
+                        "kind": "resource",
+                        "res": "grain",
+                        "amount": 40
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 14
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "REFUGEE",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "假商隊在關卡前被盤問，卻靠著路引過了關，還順手拿到一份行軍的情報。",
+                    "effects": [
+                      {
+                        "kind": "intel",
+                        "delta": 20,
+                        "target": {
+                          "tag": "convoy_route"
+                        }
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 12
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "糧隊只被拖慢了半日，你沒能截下多少東西。",
+              "effects": [
+                {
+                  "kind": "generalExp",
+                  "amount": 6
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "守軍看穿了假商隊，你們只能掉頭返回，什麼都沒撈到。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 4
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "你的人在峽口被守軍扣下，你自己也險些被俘，最後靠一名老兵拚死救出，只是傷勢不輕。",
+            "effects": [
+              {
+                "kind": "relation",
+                "target": "faction:rival_army",
+                "delta": -10
+              },
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "B_ESP_DECOY_CARAVAN_HIGH",
+      "when": {
+        "minIntel": 70
+      },
+      "objective": {
+        "id": "split_guard",
+        "text": "設計讓護衛分兵，趁隙截下糧車"
+      },
+      "presented": {
+        "hints": [
+          "護衛頭領點名時缺了兩人"
+        ]
+      },
+      "modifiers": {
+        "successDelta": 0.08,
+        "rewardMul": 1.3,
+        "riskMul": 0.6
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.12,
+        "disasterRatio": 0.12,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "假商隊把守軍引到了山的另一頭，你的人趁機截下了大半糧車，還全身而退。",
+            "effects": [
+              {
+                "kind": "resource",
+                "res": "grain",
+                "amount": 80
+              },
+              {
+                "kind": "fame",
+                "amount": 6
+              },
+              {
+                "kind": "flag",
+                "set": "decoy_caravan_success",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "TRADER",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "守軍被引開了一半，你的人帶走了一小批糧，順利撤出。",
+                    "effects": [
+                      {
+                        "kind": "resource",
+                        "res": "grain",
+                        "amount": 40
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 14
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "REFUGEE",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "假商隊在關卡前被盤問，卻靠著路引過了關，還順手拿到一份行軍的情報。",
+                    "effects": [
+                      {
+                        "kind": "intel",
+                        "delta": 20,
+                        "target": {
+                          "tag": "convoy_route"
+                        }
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 12
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "糧隊只被拖慢了半日，你沒能截下多少東西。",
+              "effects": [
+                {
+                  "kind": "generalExp",
+                  "amount": 6
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "守軍看穿了假商隊，你們只能掉頭返回，什麼都沒撈到。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 4
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "你的人在峽口被守軍扣下，你自己也險些被俘，最後靠一名老兵拚死救出，只是傷勢不輕。",
+            "effects": [
+              {
+                "kind": "relation",
+                "target": "faction:rival_army",
+                "delta": -10
+              },
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 2
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

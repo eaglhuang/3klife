@@ -3,10 +3,11 @@ import { TestSuite, assert } from './TestRunner';
 import * as fs from 'fs';
 import * as path from 'path';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 export function createLobbyMountGuardSuite(): TestSuite {
     const suite = new TestSuite('LobbyMountGuard');
     suite.test('大廳掛載迴圈逐一包 try/catch，失敗只記錄並繼續', () => {
-        const src = fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf-8');
+        const src = readLobbySceneSources();
         const loop = src.match(/for \(let index = 0; index < mounts\.length; index\+\+\) \{([\s\S]*?)\n        \}/);
         assert.isTrue(!!loop, '找不到掛載迴圈');
         const body = loop![1];
@@ -14,7 +15,7 @@ export function createLobbyMountGuardSuite(): TestSuite {
         assert.isTrue(body.includes('UCUFLogger.error'), '掛載失敗要記錄錯誤');
     });
     suite.test('非必要面板移到大廳出現後背景掛載，且背景掛載也逐項防護（PROG-2-9040）', () => {
-        const src = fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf-8');
+        const src = readLobbySceneSources();
         const startIdx = src.indexOf('const mounts: Array<() => Promise<void>> = [');
         const critical = src.slice(startIdx, src.indexOf('];', startIdx));
         assert.isTrue(!critical.includes('this._mountWarehouse()'), '倉庫等彈窗不應擋在載入遮罩前');
@@ -28,7 +29,7 @@ export function createLobbyMountGuardSuite(): TestSuite {
         assert.isTrue(/try \{\s*await this\._start\(entry\);\s*\} catch/.test(sched), '排程器要逐項 try/catch');
     });
     suite.test('大廳啟動途中場景被銷毀：每個 await 後檢查節點有效並安靜中止（PROG-2-9196）', () => {
-        const src = fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf-8');
+        const src = readLobbySceneSources();
         const start = src.slice(src.indexOf('async start() {'), src.indexOf('private async _runDeferredMounts'));
         const loop = start.slice(start.indexOf('for (let index = 0; index < mounts.length; index++) {'), start.indexOf('this._registerUIControllers();'));
         const catchAt = loop.indexOf('} catch (error) {');
@@ -40,8 +41,15 @@ export function createLobbyMountGuardSuite(): TestSuite {
         const destroyAt = src.indexOf('protected onDestroy(): void {');
         assert.isTrue(src.slice(destroyAt, destroyAt + 120).includes('this._cancelMountScheduler();'), 'onDestroy 取消背景排程');
     });
+    suite.test('建立掛載環境前先取消舊排程，避免重複綁定輸入監聽（審計 1207）', () => {
+        const src = readLobbySceneSources();
+        const fn = src.slice(src.indexOf('private _createMountEnv(): LobbyMountEnv {'), src.indexOf('/** 玩家點到尚未建好的介面'));
+        const cancelAt = fn.indexOf('this._cancelMountScheduler();');
+        assert.isTrue(cancelAt >= 0, '_createMountEnv 要先呼叫 _cancelMountScheduler');
+        assert.isTrue(cancelAt < fn.indexOf('input.on(Input.EventType.TOUCH_START'), '取消舊監聽必須在 input.on 綁定之前');
+    });
     suite.test('開場面板拉回最上層時，少年挑選排在宿命池之後，不被結果面板蓋住（PROG-2-9214）', () => {
-        const src = fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf-8');
+        const src = readLobbySceneSources();
         const fn = src.slice(src.indexOf('private _keepOpeningOnTop(): void {'));
         const line = fn.slice(0, fn.indexOf('for (const node of nodes)'));
         const destinyAt = line.indexOf('activeHostNodes()');

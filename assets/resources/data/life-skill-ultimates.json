@@ -1,0 +1,2196 @@
+{
+  "schema": "life-skill-ultimates.v1",
+  "_comment": "生活技能終極絕招（PROG-2-12211）。一項技能一招；數值 PM 暫定，戰場類需戰場專家確認，不違反五路對撞。不含任何經驗欄位以外的既有 catalog 欄位。學習流程見《生活技能終極絕招與念佛修心規格》。",
+  "revealRules": {
+    "hintFriendMin": 60,
+    "exactFriendMin": 80,
+    "chanceFriendFull": 100,
+    "chanceFriendBase": 60
+  },
+  "mentorTypes": [
+    {
+      "id": "craftsman",
+      "name": "師傅匠人"
+    },
+    {
+      "id": "chef",
+      "name": "廚子"
+    },
+    {
+      "id": "merchant",
+      "name": "掌櫃商人"
+    },
+    {
+      "id": "hermit",
+      "name": "隱士老農"
+    },
+    {
+      "id": "scholar",
+      "name": "儒生先生"
+    },
+    {
+      "id": "healer",
+      "name": "郎中"
+    },
+    {
+      "id": "artist",
+      "name": "樂師藝人"
+    },
+    {
+      "id": "instructor",
+      "name": "教頭"
+    },
+    {
+      "id": "monk",
+      "name": "僧人住持"
+    }
+  ],
+  "ultimates": [
+    {
+      "skillId": "smithing",
+      "ultimateId": "ult_smithing",
+      "nameKey": "life.ultimate.smithing.name",
+      "name": "百煉成鋼",
+      "type": "內政",
+      "system": "商店／裝備",
+      "effect": {
+        "kind": "gearWearCut",
+        "params": {
+          "cut": 0.5,
+          "qualityTierUp": 1
+        }
+      },
+      "effectTextKey": "life.ultimate.smithing.desc",
+      "effectText": "自鑄的兵器耐久損耗減半，成品品質再升一檔。",
+      "limit": {
+        "mode": "passive",
+        "count": 0
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 2,
+        "expNeed": [
+          300,
+          500
+        ],
+        "chance": [
+          0.1,
+          0.22
+        ],
+        "pityTries": 10
+      },
+      "mentorType": "craftsman",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/smithing",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "cooking_brew",
+      "ultimateId": "ult_cooking_brew",
+      "nameKey": "life.ultimate.cooking_brew.name",
+      "name": "義結金蘭",
+      "type": "結義",
+      "system": "結義",
+      "effect": {
+        "kind": "bondProgressDouble",
+        "params": {
+          "slotsPerStep": 2
+        }
+      },
+      "effectTextKey": "life.ultimate.cooking_brew.desc",
+      "effectText": "結義時對飲此酒，結義進度一次前進兩格。",
+      "limit": {
+        "mode": "perBond",
+        "count": 1
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 3,
+        "expNeed": [
+          600,
+          900
+        ],
+        "chance": [
+          0.06,
+          0.15
+        ],
+        "pityTries": 12
+      },
+      "mentorType": "chef",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/cooking_brew",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "fishing",
+      "ultimateId": "ult_fishing",
+      "nameKey": "life.ultimate.fishing.name",
+      "name": "願者上鉤",
+      "type": "內政",
+      "system": "任務／事件",
+      "effect": {
+        "kind": "rareCatchSeason",
+        "params": {
+          "perSeason": 1
+        }
+      },
+      "effectTextKey": "life.ultimate.fishing.desc",
+      "effectText": "每季一次，垂釣必得一件稀有水產或寶箱。",
+      "limit": {
+        "mode": "perSeason",
+        "count": 1
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 1,
+        "expNeed": [
+          150,
+          250
+        ],
+        "chance": [
+          0.15,
+          0.3
+        ],
+        "pityTries": 8
+      },
+      "mentorType": "hermit",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/fishing",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "chess_art",
+      "ultimateId": "ult_chess_art",
+      "nameKey": "life.ultimate.chess_art.name",
+      "name": "先手一著",
+      "type": "戰場",
+      "system": "戰場",
+      "effect": {
+        "kind": "battlePreviewWaves",
+        "params": {
+          "waves": 2
+        }
+      },
+      "effectTextKey": "life.ultimate.chess_art.desc",
+      "effectText": "開戰前可預覽敵方前兩波出兵的兵種與路線。",
+      "limit": {
+        "mode": "perBattle",
+        "count": 1
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 2,
+        "expNeed": [
+          300,
+          500
+        ],
+        "chance": [
+          0.1,
+          0.22
+        ],
+        "pityTries": 10
+      },
+      "mentorType": "scholar",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/chess_art",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "herbal",
+      "ultimateId": "ult_herbal",
+      "nameKey": "life.ultimate.herbal.name",
+      "name": "識草通靈",
+      "type": "內政",
+      "system": "採集／配方",
+      "effect": {
+        "kind": "rareHerbRate",
+        "params": {
+          "rareRateAdd": 0.3,
+          "identifyToxic": true
+        }
+      },
+      "effectTextKey": "life.ultimate.herbal.desc",
+      "effectText": "採藥出稀有藥材機率加三成，毒草一眼認出不誤採。",
+      "limit": {
+        "mode": "passive",
+        "count": 0
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 1,
+        "expNeed": [
+          150,
+          250
+        ],
+        "chance": [
+          0.15,
+          0.3
+        ],
+        "pityTries": 8
+      },
+      "mentorType": "healer",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/herbal",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "music_tea",
+      "ultimateId": "ult_music_tea",
+      "nameKey": "life.ultimate.music_tea.name",
+      "name": "高山流水",
+      "type": "內政",
+      "system": "好感互動",
+      "effect": {
+        "kind": "bondGainOnce",
+        "params": {
+          "friendAdd": 10,
+          "perTargetPerYear": 1
+        }
+      },
+      "effectTextKey": "life.ultimate.music_tea.desc",
+      "effectText": "對同一人彈奏一曲，友好度立即加十，每人每年一次。",
+      "limit": {
+        "mode": "perTargetYear",
+        "count": 1
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 2,
+        "expNeed": [
+          300,
+          500
+        ],
+        "chance": [
+          0.1,
+          0.22
+        ],
+        "pityTries": 10
+      },
+      "mentorType": "artist",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/music_tea",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "weaving",
+      "ultimateId": "ult_weaving",
+      "nameKey": "life.ultimate.weaving.name",
+      "name": "錦繡天成",
+      "type": "買賣",
+      "system": "商店／禮物",
+      "effect": {
+        "kind": "craftSellAndGift",
+        "params": {
+          "sellMul": 1.25,
+          "giftBondMul": 2
+        }
+      },
+      "effectTextKey": "life.ultimate.weaving.desc",
+      "effectText": "自織布品售價加兩成五，當禮物送人好感翻倍。",
+      "limit": {
+        "mode": "passive",
+        "count": 0
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 1,
+        "expNeed": [
+          150,
+          250
+        ],
+        "chance": [
+          0.15,
+          0.3
+        ],
+        "pityTries": 8
+      },
+      "mentorType": "craftsman",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/weaving",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "carpentry",
+      "ultimateId": "ult_carpentry",
+      "nameKey": "life.ultimate.carpentry.name",
+      "name": "巧奪天工",
+      "type": "內政",
+      "system": "建設",
+      "effect": {
+        "kind": "buildDiscount",
+        "params": {
+          "timeCut": 0.2,
+          "costCut": 0.15
+        }
+      },
+      "effectTextKey": "life.ultimate.carpentry.desc",
+      "effectText": "城內建築升級工期減兩成、花費減一成五。",
+      "limit": {
+        "mode": "passive",
+        "count": 0
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 2,
+        "expNeed": [
+          300,
+          500
+        ],
+        "chance": [
+          0.1,
+          0.22
+        ],
+        "pityTries": 10
+      },
+      "mentorType": "craftsman",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/carpentry",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "horse_care",
+      "ultimateId": "ult_horse_care",
+      "nameKey": "life.ultimate.horse_care.name",
+      "name": "伯樂相馬",
+      "type": "任務",
+      "system": "騎術／事件任務",
+      "effect": {
+        "kind": "famousHorseSight",
+        "params": {
+          "eventRateMul": 2,
+          "previewTalent": true
+        }
+      },
+      "effectTextKey": "life.ultimate.horse_care.desc",
+      "effectText": "名駒事件出現機率加倍，且能預先看出牠的資質。",
+      "limit": {
+        "mode": "passive",
+        "count": 0
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 3,
+        "expNeed": [
+          600,
+          900
+        ],
+        "chance": [
+          0.06,
+          0.15
+        ],
+        "pityTries": 12
+      },
+      "mentorType": "hermit",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/horse_care",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "farming",
+      "ultimateId": "ult_farming",
+      "nameKey": "life.ultimate.farming.name",
+      "name": "風調雨順",
+      "type": "內政",
+      "system": "內政糧草",
+      "effect": {
+        "kind": "harvestBoost",
+        "params": {
+          "grainAdd": 0.15,
+          "perYear": 1
+        }
+      },
+      "effectTextKey": "life.ultimate.farming.desc",
+      "effectText": "每年一次，本城該季糧草收成加一成五。",
+      "limit": {
+        "mode": "perYear",
+        "count": 1
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 2,
+        "expNeed": [
+          300,
+          500
+        ],
+        "chance": [
+          0.1,
+          0.22
+        ],
+        "pityTries": 10
+      },
+      "mentorType": "hermit",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/farming",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "hunting",
+      "ultimateId": "ult_hunting",
+      "nameKey": "life.ultimate.hunting.name",
+      "name": "獵蹤追影",
+      "type": "任務",
+      "system": "情報找人",
+      "effect": {
+        "kind": "trackHalfTime",
+        "params": {
+          "timeCut": 0.5,
+          "firstStrike": true
+        }
+      },
+      "effectTextKey": "life.ultimate.hunting.desc",
+      "effectText": "找人、追蹤類任務耗時減半，野外遭遇可先發制人。",
+      "limit": {
+        "mode": "passive",
+        "count": 0
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 1,
+        "expNeed": [
+          150,
+          250
+        ],
+        "chance": [
+          0.15,
+          0.3
+        ],
+        "pityTries": 8
+      },
+      "mentorType": "hermit",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/hunting",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "poetry",
+      "ultimateId": "ult_poetry",
+      "nameKey": "life.ultimate.poetry.name",
+      "name": "出口成章",
+      "type": "內政",
+      "system": "招降／外交",
+      "effect": {
+        "kind": "persuadeBoost",
+        "params": {
+          "successAdd": 0.1
+        }
+      },
+      "effectTextKey": "life.ultimate.poetry.desc",
+      "effectText": "招降與說服的成功率加一成，另附一句應景詩。",
+      "limit": {
+        "mode": "passive",
+        "count": 0
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 2,
+        "expNeed": [
+          300,
+          500
+        ],
+        "chance": [
+          0.1,
+          0.22
+        ],
+        "pityTries": 10
+      },
+      "mentorType": "scholar",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/poetry",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "divination",
+      "ultimateId": "ult_divination",
+      "nameKey": "life.ultimate.divination.name",
+      "name": "未卜先知",
+      "type": "內政",
+      "system": "季節事件",
+      "effect": {
+        "kind": "foreseeSeasonEvent",
+        "params": {
+          "perSeason": 1,
+          "rerolls": 1
+        }
+      },
+      "effectTextKey": "life.ultimate.divination.desc",
+      "effectText": "每季一次，預知下季一件隨機事件，並可重擲一次。",
+      "limit": {
+        "mode": "perSeason",
+        "count": 1
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 3,
+        "expNeed": [
+          600,
+          900
+        ],
+        "chance": [
+          0.06,
+          0.15
+        ],
+        "pityTries": 12
+      },
+      "mentorType": "scholar",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/divination",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "acupuncture",
+      "ultimateId": "ult_acupuncture",
+      "nameKey": "life.ultimate.acupuncture.name",
+      "name": "針到病除",
+      "type": "內政",
+      "system": "疾病／負傷",
+      "effect": {
+        "kind": "instantCure",
+        "params": {
+          "perYear": 2
+        }
+      },
+      "effectTextKey": "life.ultimate.acupuncture.desc",
+      "effectText": "每年兩次，立即治好一名武將的疾病或異常狀態。",
+      "limit": {
+        "mode": "perYear",
+        "count": 2
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 2,
+        "expNeed": [
+          300,
+          500
+        ],
+        "chance": [
+          0.1,
+          0.22
+        ],
+        "pityTries": 10
+      },
+      "mentorType": "healer",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/acupuncture",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "sword_dance",
+      "ultimateId": "ult_sword_dance",
+      "nameKey": "life.ultimate.sword_dance.name",
+      "name": "劍氣縱橫",
+      "type": "戰場",
+      "system": "戰場",
+      "effect": {
+        "kind": "battleBuffFront",
+        "params": {
+          "atkAdd": 0.08,
+          "seconds": 15
+        }
+      },
+      "effectTextKey": "life.ultimate.sword_dance.desc",
+      "effectText": "每戰一次，我方前排近戰攻擊加百分之八，持續十五秒。",
+      "limit": {
+        "mode": "perBattle",
+        "count": 1
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 2,
+        "expNeed": [
+          300,
+          500
+        ],
+        "chance": [
+          0.1,
+          0.22
+        ],
+        "pityTries": 10
+      },
+      "mentorType": "artist",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/sword_dance",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "archery",
+      "ultimateId": "ult_archery",
+      "nameKey": "life.ultimate.archery.name",
+      "name": "射不虛發",
+      "type": "戰場",
+      "system": "戰場",
+      "effect": {
+        "kind": "archerRange",
+        "params": {
+          "rangeAdd": 0.1,
+          "critAdd": 0.05
+        }
+      },
+      "effectTextKey": "life.ultimate.archery.desc",
+      "effectText": "我方弓兵射程加一成、暴擊加百分之五。",
+      "limit": {
+        "mode": "passive",
+        "count": 0
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 2,
+        "expNeed": [
+          300,
+          500
+        ],
+        "chance": [
+          0.1,
+          0.22
+        ],
+        "pityTries": 10
+      },
+      "mentorType": "instructor",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/archery",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "spear_drill",
+      "ultimateId": "ult_spear_drill",
+      "nameKey": "life.ultimate.spear_drill.name",
+      "name": "龍膽突刺",
+      "type": "戰場",
+      "system": "單挑",
+      "effect": {
+        "kind": "duelFirstStrike",
+        "params": {
+          "firstHitGuaranteed": true
+        }
+      },
+      "effectTextKey": "life.ultimate.spear_drill.desc",
+      "effectText": "單挑首擊必中，並先出手。",
+      "limit": {
+        "mode": "perBattle",
+        "count": 1
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 3,
+        "expNeed": [
+          600,
+          900
+        ],
+        "chance": [
+          0.06,
+          0.15
+        ],
+        "pityTries": 12
+      },
+      "mentorType": "instructor",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/spear_drill",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "storytelling",
+      "ultimateId": "ult_storytelling",
+      "nameKey": "life.ultimate.storytelling.name",
+      "name": "妙語連珠",
+      "type": "內政",
+      "system": "名聲／民心",
+      "effect": {
+        "kind": "fameSpread",
+        "params": {
+          "famePerSeason": 5
+        }
+      },
+      "effectTextKey": "life.ultimate.storytelling.desc",
+      "effectText": "每季在說書攤講述我方事蹟，名聲加五。",
+      "limit": {
+        "mode": "perSeason",
+        "count": 1
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 1,
+        "expNeed": [
+          150,
+          250
+        ],
+        "chance": [
+          0.15,
+          0.3
+        ],
+        "pityTries": 8
+      },
+      "mentorType": "merchant",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/storytelling",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "trading",
+      "ultimateId": "ult_trading",
+      "nameKey": "life.ultimate.trading.name",
+      "name": "討價還價",
+      "type": "買賣",
+      "system": "商店",
+      "effect": {
+        "kind": "shopDiscount",
+        "params": {
+          "buyCut": 0.1,
+          "sellAdd": 0.05
+        }
+      },
+      "effectTextKey": "life.ultimate.trading.desc",
+      "effectText": "終身購物打九折、賣出再加百分之五。",
+      "limit": {
+        "mode": "passive",
+        "count": 0
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 3,
+        "expNeed": [
+          600,
+          900
+        ],
+        "chance": [
+          0.06,
+          0.15
+        ],
+        "pityTries": 12
+      },
+      "mentorType": "merchant",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/trading",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "snacks",
+      "ultimateId": "ult_snacks",
+      "nameKey": "life.ultimate.snacks.name",
+      "name": "蜜意綿綿",
+      "type": "內政",
+      "system": "禮物／心情",
+      "effect": {
+        "kind": "giftAndMood",
+        "params": {
+          "giftBondMul": 2,
+          "moodStep": 1
+        }
+      },
+      "effectTextKey": "life.ultimate.snacks.desc",
+      "effectText": "點心當禮物好感翻倍，吃下的人心情升一階。",
+      "limit": {
+        "mode": "passive",
+        "count": 0
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 1,
+        "expNeed": [
+          150,
+          250
+        ],
+        "chance": [
+          0.15,
+          0.3
+        ],
+        "pityTries": 8
+      },
+      "mentorType": "chef",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/snacks",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "carving",
+      "ultimateId": "ult_carving",
+      "nameKey": "life.ultimate.carving.name",
+      "name": "傳家雕飾",
+      "type": "傳承",
+      "system": "傳承",
+      "effect": {
+        "kind": "heirloomToken",
+        "params": {
+          "factorStarUpChanceAdd": 0.15
+        }
+      },
+      "effectTextKey": "life.ultimate.carving.desc",
+      "effectText": "雕成傳家信物，傳承白因子多升一星的機率加一成五。",
+      "limit": {
+        "mode": "perYear",
+        "count": 1
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 3,
+        "expNeed": [
+          600,
+          900
+        ],
+        "chance": [
+          0.06,
+          0.15
+        ],
+        "pityTries": 12
+      },
+      "mentorType": "craftsman",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/carving",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "dyeing",
+      "ultimateId": "ult_dyeing",
+      "nameKey": "life.ultimate.dyeing.name",
+      "name": "彩衣換新",
+      "type": "內政",
+      "system": "外觀／商店",
+      "effect": {
+        "kind": "recolorOutfit",
+        "params": {
+          "unlockRecolor": true,
+          "sellAdd": 0.2
+        }
+      },
+      "effectTextKey": "life.ultimate.dyeing.desc",
+      "effectText": "解鎖為任何武將服飾重新染色，染品售價加兩成。",
+      "limit": {
+        "mode": "passive",
+        "count": 0
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 1,
+        "expNeed": [
+          150,
+          250
+        ],
+        "chance": [
+          0.15,
+          0.3
+        ],
+        "pityTries": 8
+      },
+      "mentorType": "craftsman",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/dyeing",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "pottery",
+      "ultimateId": "ult_pottery",
+      "nameKey": "life.ultimate.pottery.name",
+      "name": "陶罐盈倉",
+      "type": "內政",
+      "system": "府庫／倉庫",
+      "effect": {
+        "kind": "storageCap",
+        "params": {
+          "capAdd": 0.1
+        }
+      },
+      "effectTextKey": "life.ultimate.pottery.desc",
+      "effectText": "府庫與倉庫容量加一成。",
+      "limit": {
+        "mode": "passive",
+        "count": 0
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 1,
+        "expNeed": [
+          150,
+          250
+        ],
+        "chance": [
+          0.15,
+          0.3
+        ],
+        "pityTries": 8
+      },
+      "mentorType": "craftsman",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/pottery",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "rope",
+      "ultimateId": "ult_rope",
+      "nameKey": "life.ultimate.rope.name",
+      "name": "連理結",
+      "type": "內政",
+      "system": "好感互動",
+      "effect": {
+        "kind": "bondNoDecay",
+        "params": {
+          "slots": 1
+        }
+      },
+      "effectTextKey": "life.ultimate.rope.desc",
+      "effectText": "送出同心結，與一人的友好度不再隨時間衰減（同時一人）。",
+      "limit": {
+        "mode": "passive",
+        "count": 0
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 2,
+        "expNeed": [
+          300,
+          500
+        ],
+        "chance": [
+          0.1,
+          0.22
+        ],
+        "pityTries": 10
+      },
+      "mentorType": "craftsman",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/rope",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "tofu",
+      "ultimateId": "ult_tofu",
+      "nameKey": "life.ultimate.tofu.name",
+      "name": "點豆成金",
+      "type": "買賣",
+      "system": "糧草兌換",
+      "effect": {
+        "kind": "grainExchangeAdd",
+        "params": {
+          "rateAdd": 0.15
+        }
+      },
+      "effectTextKey": "life.ultimate.tofu.desc",
+      "effectText": "食物換糧草的比率加一成五。",
+      "limit": {
+        "mode": "passive",
+        "count": 0
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 2,
+        "expNeed": [
+          300,
+          500
+        ],
+        "chance": [
+          0.1,
+          0.22
+        ],
+        "pityTries": 10
+      },
+      "mentorType": "chef",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/tofu",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "pickling",
+      "ultimateId": "ult_pickling",
+      "nameKey": "life.ultimate.pickling.name",
+      "name": "經年不腐",
+      "type": "內政",
+      "system": "糧草保存",
+      "effect": {
+        "kind": "grainSpoilCut",
+        "params": {
+          "cut": 0.5
+        }
+      },
+      "effectTextKey": "life.ultimate.pickling.desc",
+      "effectText": "糧草存放損耗減半。",
+      "limit": {
+        "mode": "passive",
+        "count": 0
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 1,
+        "expNeed": [
+          150,
+          250
+        ],
+        "chance": [
+          0.15,
+          0.3
+        ],
+        "pityTries": 8
+      },
+      "mentorType": "chef",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/pickling",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "noodles",
+      "ultimateId": "ult_noodles",
+      "nameKey": "life.ultimate.noodles.name",
+      "name": "暖胃安軍",
+      "type": "內政",
+      "system": "出征／學府",
+      "effect": {
+        "kind": "marchFatigueCut",
+        "params": {
+          "fatigueCut": 0.15,
+          "recoverStep": 1
+        }
+      },
+      "effectTextKey": "life.ultimate.noodles.desc",
+      "effectText": "出征前請全隊吃麵，行軍疲勞減一成五、休息多恢復一階。",
+      "limit": {
+        "mode": "perBattle",
+        "count": 1
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 1,
+        "expNeed": [
+          150,
+          250
+        ],
+        "chance": [
+          0.15,
+          0.3
+        ],
+        "pityTries": 8
+      },
+      "mentorType": "chef",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/noodles",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "tea_roast",
+      "ultimateId": "ult_tea_roast",
+      "nameKey": "life.ultimate.tea_roast.name",
+      "name": "以茶會友",
+      "type": "內政",
+      "system": "友好度",
+      "effect": {
+        "kind": "firstMeetBond",
+        "params": {
+          "friendAdd": 5,
+          "perDayNewNpc": 1
+        }
+      },
+      "effectTextKey": "life.ultimate.tea_roast.desc",
+      "effectText": "每天第一次和新相識的人對茶，友好度先加五。",
+      "limit": {
+        "mode": "perDay",
+        "count": 1
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 2,
+        "expNeed": [
+          300,
+          500
+        ],
+        "chance": [
+          0.1,
+          0.22
+        ],
+        "pityTries": 10
+      },
+      "mentorType": "chef",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/tea_roast",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "woodcutting",
+      "ultimateId": "ult_woodcutting",
+      "nameKey": "life.ultimate.woodcutting.name",
+      "name": "樵薪有道",
+      "type": "內政",
+      "system": "建設／器械",
+      "effect": {
+        "kind": "timberCut",
+        "params": {
+          "timberCut": 0.2
+        }
+      },
+      "effectTextKey": "life.ultimate.woodcutting.desc",
+      "effectText": "築城與造器械的木材需求減兩成。",
+      "limit": {
+        "mode": "passive",
+        "count": 0
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 1,
+        "expNeed": [
+          150,
+          250
+        ],
+        "chance": [
+          0.15,
+          0.3
+        ],
+        "pityTries": 8
+      },
+      "mentorType": "hermit",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/woodcutting",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "beekeeping",
+      "ultimateId": "ult_beekeeping",
+      "nameKey": "life.ultimate.beekeeping.name",
+      "name": "蜂擁護園",
+      "type": "戰場",
+      "system": "戰場",
+      "effect": {
+        "kind": "battleSlowEnemy",
+        "params": {
+          "slow": 0.1,
+          "seconds": 8
+        }
+      },
+      "effectTextKey": "life.ultimate.beekeeping.desc",
+      "effectText": "每戰一次，放蜂群使敵方一路前進減速一成，持續八秒。",
+      "limit": {
+        "mode": "perBattle",
+        "count": 1
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 2,
+        "expNeed": [
+          300,
+          500
+        ],
+        "chance": [
+          0.1,
+          0.22
+        ],
+        "pityTries": 10
+      },
+      "mentorType": "hermit",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/beekeeping",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "foraging",
+      "ultimateId": "ult_foraging",
+      "nameKey": "life.ultimate.foraging.name",
+      "name": "荒年有糧",
+      "type": "內政",
+      "system": "饑荒事件",
+      "effect": {
+        "kind": "famineGuard",
+        "params": {
+          "grainUseCut": 0.3
+        }
+      },
+      "effectTextKey": "life.ultimate.foraging.desc",
+      "effectText": "遇饑荒事件時糧草消耗減三成，不受饑荒懲罰。",
+      "limit": {
+        "mode": "passive",
+        "count": 0
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 2,
+        "expNeed": [
+          300,
+          500
+        ],
+        "chance": [
+          0.1,
+          0.22
+        ],
+        "pityTries": 10
+      },
+      "mentorType": "hermit",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/foraging",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "stargazing",
+      "ultimateId": "ult_stargazing",
+      "nameKey": "life.ultimate.stargazing.name",
+      "name": "星象知天",
+      "type": "戰場",
+      "system": "戰役規劃",
+      "effect": {
+        "kind": "weatherPick",
+        "params": {
+          "previewWeather": true,
+          "shiftDays": 1
+        }
+      },
+      "effectTextKey": "life.ultimate.stargazing.desc",
+      "effectText": "出征前預知當日天候，並可把出戰日挪前或挪後一天。",
+      "limit": {
+        "mode": "perBattle",
+        "count": 1
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 3,
+        "expNeed": [
+          600,
+          900
+        ],
+        "chance": [
+          0.06,
+          0.15
+        ],
+        "pityTries": 12
+      },
+      "mentorType": "hermit",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/stargazing",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "calligraphy",
+      "ultimateId": "ult_calligraphy",
+      "nameKey": "life.ultimate.calligraphy.name",
+      "name": "一紙招賢",
+      "type": "內政",
+      "system": "登用／招賢",
+      "effect": {
+        "kind": "recruitLetter",
+        "params": {
+          "recruitAdd": 0.1
+        }
+      },
+      "effectTextKey": "life.ultimate.calligraphy.desc",
+      "effectText": "親筆書信招賢，登用成功率加一成。",
+      "limit": {
+        "mode": "passive",
+        "count": 0
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 2,
+        "expNeed": [
+          300,
+          500
+        ],
+        "chance": [
+          0.1,
+          0.22
+        ],
+        "pityTries": 10
+      },
+      "mentorType": "scholar",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/calligraphy",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "riddles",
+      "ultimateId": "ult_riddles",
+      "nameKey": "life.ultimate.riddles.name",
+      "name": "慧眼解謎",
+      "type": "任務",
+      "system": "任務／燈會",
+      "effect": {
+        "kind": "riddleHint",
+        "params": {
+          "firstFree": true,
+          "rewardMul": 2
+        }
+      },
+      "effectTextKey": "life.ultimate.riddles.desc",
+      "effectText": "燈謎與謎題任務第一題必過，獎勵加倍。",
+      "limit": {
+        "mode": "perSeason",
+        "count": 1
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 1,
+        "expNeed": [
+          150,
+          250
+        ],
+        "chance": [
+          0.15,
+          0.3
+        ],
+        "pityTries": 8
+      },
+      "mentorType": "scholar",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/riddles",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "painting",
+      "ultimateId": "ult_painting",
+      "nameKey": "life.ultimate.painting.name",
+      "name": "丹青傳神",
+      "type": "內政",
+      "system": "收藏圖鑑",
+      "effect": {
+        "kind": "portraitCollect",
+        "params": {
+          "perYear": 1,
+          "collectAdd": 1
+        }
+      },
+      "effectTextKey": "life.ultimate.painting.desc",
+      "effectText": "每年為一位結識的武將畫像，圖鑑完成度多算一格。",
+      "limit": {
+        "mode": "perYear",
+        "count": 1
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 2,
+        "expNeed": [
+          300,
+          500
+        ],
+        "chance": [
+          0.1,
+          0.22
+        ],
+        "pityTries": 10
+      },
+      "mentorType": "scholar",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/painting",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "seal_carving",
+      "ultimateId": "ult_seal_carving",
+      "nameKey": "life.ultimate.seal_carving.name",
+      "name": "一印通關",
+      "type": "內政",
+      "system": "內政指令",
+      "effect": {
+        "kind": "cooldownReset",
+        "params": {
+          "perSeason": 1
+        }
+      },
+      "effectTextKey": "life.ultimate.seal_carving.desc",
+      "effectText": "每季一次，立即重置一項內政指令的冷卻。",
+      "limit": {
+        "mode": "perSeason",
+        "count": 1
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 3,
+        "expNeed": [
+          600,
+          900
+        ],
+        "chance": [
+          0.06,
+          0.15
+        ],
+        "pityTries": 12
+      },
+      "mentorType": "scholar",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/seal_carving",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "bonesetting",
+      "ultimateId": "ult_bonesetting",
+      "nameKey": "life.ultimate.bonesetting.name",
+      "name": "接骨續筋",
+      "type": "內政",
+      "system": "負傷復原",
+      "effect": {
+        "kind": "injuryRecover",
+        "params": {
+          "timeCut": 0.5
+        }
+      },
+      "effectTextKey": "life.ultimate.bonesetting.desc",
+      "effectText": "重傷武將的復原時間減半。",
+      "limit": {
+        "mode": "passive",
+        "count": 0
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 2,
+        "expNeed": [
+          300,
+          500
+        ],
+        "chance": [
+          0.1,
+          0.22
+        ],
+        "pityTries": 10
+      },
+      "mentorType": "healer",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/bonesetting",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "decoction",
+      "ultimateId": "ult_decoction",
+      "nameKey": "life.ultimate.decoction.name",
+      "name": "滋補元氣",
+      "type": "內政",
+      "system": "精力",
+      "effect": {
+        "kind": "energyRegen",
+        "params": {
+          "regenStep": 1
+        }
+      },
+      "effectTextKey": "life.ultimate.decoction.desc",
+      "effectText": "每日精力多恢復一階。",
+      "limit": {
+        "mode": "passive",
+        "count": 0
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 1,
+        "expNeed": [
+          150,
+          250
+        ],
+        "chance": [
+          0.15,
+          0.3
+        ],
+        "pityTries": 8
+      },
+      "mentorType": "healer",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/decoction",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "midwife",
+      "ultimateId": "ult_midwife",
+      "nameKey": "life.ultimate.midwife.name",
+      "name": "妙手接生",
+      "type": "傳承",
+      "system": "傳承",
+      "effect": {
+        "kind": "birthTalentTwice",
+        "params": {
+          "rolls": 2,
+          "take": "higher"
+        }
+      },
+      "effectTextKey": "life.ultimate.midwife.desc",
+      "effectText": "子嗣出生時資質擲兩次，取較高者。",
+      "limit": {
+        "mode": "perBirth",
+        "count": 1
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 3,
+        "expNeed": [
+          600,
+          900
+        ],
+        "chance": [
+          0.06,
+          0.15
+        ],
+        "pityTries": 12
+      },
+      "mentorType": "healer",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/midwife",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "massage",
+      "ultimateId": "ult_massage",
+      "nameKey": "life.ultimate.massage.name",
+      "name": "舒筋活絡",
+      "type": "內政",
+      "system": "疲勞／好感",
+      "effect": {
+        "kind": "massageRest",
+        "params": {
+          "fatigueReset": true,
+          "friendAdd": 3,
+          "perDay": 1
+        }
+      },
+      "effectTextKey": "life.ultimate.massage.desc",
+      "effectText": "為人推拿，對方疲勞歸零且友好加三，每天一次。",
+      "limit": {
+        "mode": "perDay",
+        "count": 1
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 1,
+        "expNeed": [
+          150,
+          250
+        ],
+        "chance": [
+          0.15,
+          0.3
+        ],
+        "pityTries": 8
+      },
+      "mentorType": "healer",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/massage",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "flute",
+      "ultimateId": "ult_flute",
+      "nameKey": "life.ultimate.flute.name",
+      "name": "清笛定心",
+      "type": "戰場",
+      "system": "戰場",
+      "effect": {
+        "kind": "battleCalmOne",
+        "params": {
+          "targets": 1
+        }
+      },
+      "effectTextKey": "life.ultimate.flute.desc",
+      "effectText": "每戰一次，解除我方一名單位的混亂。",
+      "limit": {
+        "mode": "perBattle",
+        "count": 1
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 2,
+        "expNeed": [
+          300,
+          500
+        ],
+        "chance": [
+          0.1,
+          0.22
+        ],
+        "pityTries": 10
+      },
+      "mentorType": "artist",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/flute",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "drumming",
+      "ultimateId": "ult_drumming",
+      "nameKey": "life.ultimate.drumming.name",
+      "name": "擂鼓催軍",
+      "type": "戰場",
+      "system": "戰場",
+      "effect": {
+        "kind": "battleCooldownCut",
+        "params": {
+          "cdCut": 0.1,
+          "seconds": 10
+        }
+      },
+      "effectTextKey": "life.ultimate.drumming.desc",
+      "effectText": "每戰一次，我方出陣冷卻減一成，持續十秒。",
+      "limit": {
+        "mode": "perBattle",
+        "count": 1
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 2,
+        "expNeed": [
+          300,
+          500
+        ],
+        "chance": [
+          0.1,
+          0.22
+        ],
+        "pityTries": 10
+      },
+      "mentorType": "artist",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/drumming",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "singing",
+      "ultimateId": "ult_singing",
+      "nameKey": "life.ultimate.singing.name",
+      "name": "一曲驚鴻",
+      "type": "買賣",
+      "system": "街頭賣藝",
+      "effect": {
+        "kind": "streetPerform",
+        "params": {
+          "tipMul": 1.5,
+          "audienceFriendAdd": 1
+        }
+      },
+      "effectTextKey": "life.ultimate.singing.desc",
+      "effectText": "街頭演唱賞錢加五成，聽眾好感各加一。",
+      "limit": {
+        "mode": "passive",
+        "count": 0
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 1,
+        "expNeed": [
+          150,
+          250
+        ],
+        "chance": [
+          0.15,
+          0.3
+        ],
+        "pityTries": 8
+      },
+      "mentorType": "artist",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/singing",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "puppetry",
+      "ultimateId": "ult_puppetry",
+      "nameKey": "life.ultimate.puppetry.name",
+      "name": "傀儡替身",
+      "type": "戰場",
+      "system": "戰場",
+      "effect": {
+        "kind": "battleDecoy",
+        "params": {
+          "blockLethal": 1
+        }
+      },
+      "effectTextKey": "life.ultimate.puppetry.desc",
+      "effectText": "每戰一次，傀儡替我方一名武將擋下一次致命傷。",
+      "limit": {
+        "mode": "perBattle",
+        "count": 1
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 3,
+        "expNeed": [
+          600,
+          900
+        ],
+        "chance": [
+          0.06,
+          0.15
+        ],
+        "pityTries": 12
+      },
+      "mentorType": "artist",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/puppetry",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "wrestling",
+      "ultimateId": "ult_wrestling",
+      "nameKey": "life.ultimate.wrestling.name",
+      "name": "過肩一摔",
+      "type": "戰場",
+      "system": "單挑",
+      "effect": {
+        "kind": "duelStun",
+        "params": {
+          "stunSeconds": 2
+        }
+      },
+      "effectTextKey": "life.ultimate.wrestling.desc",
+      "effectText": "單挑中使出一次摔技，對手暈眩兩秒。",
+      "limit": {
+        "mode": "perBattle",
+        "count": 1
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 2,
+        "expNeed": [
+          300,
+          500
+        ],
+        "chance": [
+          0.1,
+          0.22
+        ],
+        "pityTries": 10
+      },
+      "mentorType": "instructor",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/wrestling",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "staff",
+      "ultimateId": "ult_staff",
+      "nameKey": "life.ultimate.staff.name",
+      "name": "橫掃千軍",
+      "type": "戰場",
+      "system": "戰場",
+      "effect": {
+        "kind": "battleKnockback",
+        "params": {
+          "radius": 1,
+          "once": true
+        }
+      },
+      "effectTextKey": "life.ultimate.staff.desc",
+      "effectText": "每戰一次，我方近戰單位範圍擊退周圍敵人。",
+      "limit": {
+        "mode": "perBattle",
+        "count": 1
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 2,
+        "expNeed": [
+          300,
+          500
+        ],
+        "chance": [
+          0.1,
+          0.22
+        ],
+        "pityTries": 10
+      },
+      "mentorType": "instructor",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/staff",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "dagger",
+      "ultimateId": "ult_dagger",
+      "nameKey": "life.ultimate.dagger.name",
+      "name": "飛刀奪命",
+      "type": "戰場",
+      "system": "戰場",
+      "effect": {
+        "kind": "battleDagger",
+        "params": {
+          "hpCutRatio": 0.08
+        }
+      },
+      "effectTextKey": "life.ultimate.dagger.desc",
+      "effectText": "每戰一次，對敵方一名武將單位造成其最大兵力百分之八的傷害。",
+      "limit": {
+        "mode": "perBattle",
+        "count": 1
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 3,
+        "expNeed": [
+          600,
+          900
+        ],
+        "chance": [
+          0.06,
+          0.15
+        ],
+        "pityTries": 12
+      },
+      "mentorType": "instructor",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/dagger",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "street_stall",
+      "ultimateId": "ult_street_stall",
+      "nameKey": "life.ultimate.street_stall.name",
+      "name": "生意興隆",
+      "type": "買賣",
+      "system": "商店／稅",
+      "effect": {
+        "kind": "stallIncome",
+        "params": {
+          "incomeAdd": 0.25,
+          "taxFreeDaysPerYear": 1
+        }
+      },
+      "effectTextKey": "life.ultimate.street_stall.desc",
+      "effectText": "擺攤營收加兩成五，每年一天全額免稅。",
+      "limit": {
+        "mode": "perYear",
+        "count": 1
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 1,
+        "expNeed": [
+          150,
+          250
+        ],
+        "chance": [
+          0.15,
+          0.3
+        ],
+        "pityTries": 8
+      },
+      "mentorType": "merchant",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/street_stall",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "ferrying",
+      "ultimateId": "ult_ferrying",
+      "nameKey": "life.ultimate.ferrying.name",
+      "name": "如履平川",
+      "type": "內政",
+      "system": "行軍",
+      "effect": {
+        "kind": "waterMarch",
+        "params": {
+          "timeCut": 0.5,
+          "ignorePenalty": true
+        }
+      },
+      "effectTextKey": "life.ultimate.ferrying.desc",
+      "effectText": "渡河與水路行軍耗時減半，不受渡河懲罰。",
+      "limit": {
+        "mode": "passive",
+        "count": 0
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 2,
+        "expNeed": [
+          300,
+          500
+        ],
+        "chance": [
+          0.1,
+          0.22
+        ],
+        "pityTries": 10
+      },
+      "mentorType": "hermit",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/ferrying",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "appraisal",
+      "ultimateId": "ult_appraisal",
+      "nameKey": "life.ultimate.appraisal.name",
+      "name": "火眼金睛",
+      "type": "買賣",
+      "system": "商店／當舖",
+      "effect": {
+        "kind": "seeQuality",
+        "params": {
+          "revealQuality": true,
+          "pawnAdd": 0.1,
+          "bargainPerWeek": 1
+        }
+      },
+      "effectTextKey": "life.ultimate.appraisal.desc",
+      "effectText": "看穿商品真實品質，當舖賣價加一成，每週標出一件撿漏品。",
+      "limit": {
+        "mode": "passive",
+        "count": 0
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 3,
+        "expNeed": [
+          600,
+          900
+        ],
+        "chance": [
+          0.06,
+          0.15
+        ],
+        "pityTries": 12
+      },
+      "mentorType": "merchant",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/appraisal",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "jade_carving",
+      "ultimateId": "ult_jade_carving",
+      "nameKey": "life.ultimate.jade_carving.name",
+      "name": "獻玉結緣",
+      "type": "內政",
+      "system": "好感互動",
+      "effect": {
+        "kind": "giftJade",
+        "params": {
+          "friendAdd": 20,
+          "perYear": 1
+        }
+      },
+      "effectTextKey": "life.ultimate.jade_carving.desc",
+      "effectText": "獻玉給重要人物，友好度一次加二十，每年一次。",
+      "limit": {
+        "mode": "perYear",
+        "count": 1
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 2,
+        "expNeed": [
+          300,
+          500
+        ],
+        "chance": [
+          0.1,
+          0.22
+        ],
+        "pityTries": 10
+      },
+      "mentorType": "craftsman",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/jade_carving",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "paper_making",
+      "ultimateId": "ult_paper_making",
+      "nameKey": "life.ultimate.paper_making.name",
+      "name": "紙貴洛陽",
+      "type": "學府",
+      "system": "學府",
+      "effect": {
+        "kind": "academyExpAdd",
+        "params": {
+          "expAdd": 0.1
+        }
+      },
+      "effectTextKey": "life.ultimate.paper_making.desc",
+      "effectText": "學府課程經驗加一成。",
+      "limit": {
+        "mode": "passive",
+        "count": 0
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 1,
+        "expNeed": [
+          150,
+          250
+        ],
+        "chance": [
+          0.15,
+          0.3
+        ],
+        "pityTries": 8
+      },
+      "mentorType": "craftsman",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/paper_making",
+        "missing": true
+      }
+    },
+    {
+      "skillId": "buddhist_mind",
+      "ultimateId": "ult_buddhist_mind",
+      "nameKey": "life.ultimate.buddhist_mind.name",
+      "name": "明心見性",
+      "type": "內政",
+      "system": "學府／心情",
+      "effect": {
+        "kind": "moodReset",
+        "params": {
+          "perSeason": 1,
+          "moodMax": true,
+          "clearStress": true
+        }
+      },
+      "effectTextKey": "life.ultimate.buddhist_mind.desc",
+      "effectText": "每季一次，使一名武將心情升到最高、壓力全消。",
+      "limit": {
+        "mode": "perSeason",
+        "count": 1
+      },
+      "learn": {
+        "minLevel": 5,
+        "tier": 2,
+        "expNeed": [
+          300,
+          500
+        ],
+        "chance": [
+          0.1,
+          0.22
+        ],
+        "pityTries": 10
+      },
+      "mentorType": "monk",
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/buddhist_mind",
+        "missing": true
+      }
+    }
+  ],
+  "hiddenSkills": [
+    {
+      "hiddenId": "hid_buddhist_prajna",
+      "nameKey": "life.hidden.buddhist_prajna.name",
+      "name": "般若清心",
+      "skillId": "buddhist_mind",
+      "type": "戰場",
+      "system": "戰場",
+      "effect": {
+        "kind": "battleClearConfusionAll",
+        "params": {
+          "targets": "allAllies",
+          "seconds": 0
+        }
+      },
+      "effectTextKey": "life.hidden.buddhist_prajna.desc",
+      "effectText": "戰場上一念清明，立刻解除我方全體混亂。",
+      "limit": {
+        "mode": "perBattle",
+        "count": 1,
+        "perYear": 4
+      },
+      "unlock": {
+        "requireUltimate": "ult_buddhist_mind",
+        "skillLevel": 5,
+        "mentorFriendMin": 90,
+        "mentorType": "monk",
+        "encounterId": "enc_temple_rainy_night",
+        "learnPityTries": 0
+      },
+      "hint": {
+        "mode": "silhouette",
+        "nameShownBeforeUnlock": "？？？",
+        "mentorFriendHint": 80,
+        "hintKeys": [
+          "life.hidden.buddhist_prajna.hint1",
+          "life.hidden.buddhist_prajna.hint2"
+        ]
+      },
+      "provisional": true,
+      "art": {
+        "iconKey": "life/ultimate-icons/hid_buddhist_prajna",
+        "missing": true
+      }
+    }
+  ]
+}

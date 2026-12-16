@@ -1,5 +1,9 @@
 import { ActionClip, UnitAction, UnitPresentationConfig } from './UnitPresentationCore';
 import { MOVE_GAIT_TUNING } from './MoveFeedback';
+import type { DenseSquadTuning } from './DenseSquad';
+import { cavalryLookFor } from './TroopAttackProfile';
+import { HeadroomTuning, InfoBarTuning, parseHeadroomTuning, parseInfoBarTuning } from './GeneralHeadroom';
+import mountedScaleJson from '../../../resources/data/battle-mounted-scale.json';
 
 /** 資源存於私有素材包；遊戲端只保存載入路徑與共用動畫映射。 */
 export interface UnitSpineConfig extends UnitPresentationConfig {
@@ -32,6 +36,13 @@ export function squadMemberCount(currentHp: number, maxHp: number, squadSize = S
   if (!(maxHp > 0) || !(currentHp > 0)) return 1;
   return Math.max(1, Math.min(squadSize, Math.ceil(currentHp / maxHp * squadSize)));
 }
+/**
+ * 密集小隊參數（PROG-2-10978）：與鄰隊腳點距離小於 130 像素（約 0.9 格寬）就把隊員站位收到 55%、顯示人數降到 2 人，
+ * 離開後以較慢速度回彈。計算在 DenseSquad.ts（純函式），這裡只放數值。
+ */
+export const DENSE_SQUAD_TUNING: DenseSquadTuning = {
+  overlapDistancePx: 130, crowdedScale: 0.55, crowdedMaxMembers: 2, minMembers: 1, minNeighbors: 1, shrinkPerSec: 3, recoverPerSec: 1.5,
+};
 const clip = (name: string, duration: number, loop = false, fallback?: string): ActionClip => ({ name, duration, loop, ...(fallback ? { fallback } : {}) });
 /**
  * 步態倍率上限（PROG-2-9407）。倍率 1 時 walk 一個週期 0.8 秒、左右腳各一步；
@@ -98,10 +109,26 @@ export function setMountedList(raw: unknown): void {
 function pickTier(tiers: number[], ridingTier: number): number | undefined {
   return tiers.filter(t => t <= ridingTier).sort((a, b) => b - a)[0];
 }
-function mountedConfig(cacheKey: string, path: string, foot: number, clips: UnitSpineConfig['clips'], castClip?: ActionClip): UnitSpineConfig {
+/** 頭頂被上方資訊列蓋住時的下移／縮小參數（資料檔 headroom 區塊）。 */
+export const GENERAL_HEADROOM_TUNING: HeadroomTuning = parseHeadroomTuning((mountedScaleJson as { headroom?: unknown }).headroom);
+export const GENERAL_INFOBAR_TUNING: InfoBarTuning = parseInfoBarTuning((mountedScaleJson as { infoBar?: unknown }).infoBar);
+/** 步行武將的基準顯示比例與頭頂標籤高度（騎馬版以此為基準放大）。 */
+const GENERAL_DISPLAY_SCALE = 0.22;
+const GENERAL_LABEL_TO_FOOT = 230;
+export interface MountedScaleData { defaultRiderRootScale: number; headMatch: number; labelToFootRatio: number; generals: Record<string, { riderRootScale: number }> }
+/** 騎馬武將顯示倍率 = headMatch / riderRootScale（讓騎手頭與上身與步行版同大）；資料缺漏或不合理時回 1（維持舊顯示）。 */
+export function mountedScaleFor(key: string, data: MountedScaleData = mountedScaleJson as MountedScaleData): { displayScale: number; labelToFoot: number } {
+  const rider = data.generals?.[key]?.riderRootScale ?? data.defaultRiderRootScale;
+  const match = data.headMatch;
+  const ok = Number.isFinite(rider) && rider > 0.2 && rider <= 1 && Number.isFinite(match) && match > 0.5 && match < 1.5;
+  const mul = ok ? match / rider : 1;
+  const labelRatio = ok && Number.isFinite(data.labelToFootRatio) && data.labelToFootRatio >= 1 ? data.labelToFootRatio : 1;
+  return { displayScale: GENERAL_DISPLAY_SCALE * mul, labelToFoot: GENERAL_LABEL_TO_FOOT * labelRatio };
+}
+function mountedConfig(key: string, cacheKey: string, path: string, foot: number, clips: UnitSpineConfig['clips'], castClip?: ActionClip): UnitSpineConfig {
   let config = mountedCache.get(cacheKey);
   if (!config) {
-    config = { path, displayScale: 0.22, labelToFoot: 230, footOffset: { x: foot, y: 0 },
+    config = { path, ...mountedScaleFor(key), footOffset: { x: foot, y: 0 },
       walkGroundSpeed: 1251.14, speedMultiplier: 2, maxAnimationSpeed: MAX_WALK_ANIMATION_SPEED, mirrorSkin: 'hand_mirror',
       footfallIntervalSec: CAVALRY_GALLOP_PERIOD_SEC / 2, bobPx: 0, clips, ...(castClip ? { castClip } : {}) };
     mountedCache.set(cacheKey, config);
@@ -120,7 +147,7 @@ function listMountedConfig(key: string, ridingTier: number): UnitSpineConfig | n
   const an = (name: string): string => leaf.animations?.[name] ?? name;
   const attack = an('attack_spear');
   const cast = leaf.animations?.cast;
-  return mountedConfig(`list:${key}#${tier}`, `spine/${leaf.skeleton.replace(/^spine\//, '').replace(/\.json$/, '')}`, 0, {
+  return mountedConfig(key, `list:${key}#${tier}`, `spine/${leaf.skeleton.replace(/^spine\//, '').replace(/\.json$/, '')}`, 0, {
     idle: clip(an('idle'), 1.6, true), move: clip(an('gallop'), CAVALRY_GALLOP_PERIOD_SEC, true, 'trot'), retreat: clip(an('retreat'), 1.2, true, an('gallop')),
     attack: clip(attack, 1.2, false, 'thrust'), hit: clip(an('hit'), 0.8), dodge: clip(an('dodge'), 0.9, false, an('hit')), fall: clip(an('fall'), 1.8, false, an('hit')),
   }, cast && cast !== attack ? clip(cast, 2, false, attack) : undefined);
@@ -130,7 +157,7 @@ function legacyMountedConfig(key: string, ridingTier: number): UnitSpineConfig |
   if (!art) return null;
   const tier = pickTier(Object.keys(art.looks).map(Number), ridingTier);
   if (tier === undefined) return null;
-  return mountedConfig(`legacy:${key}#${tier}`, `spine/generals/${art.dir}/${art.looks[tier]}`, 0, {
+  return mountedConfig(key, `legacy:${key}#${tier}`, `spine/generals/${art.dir}/${art.looks[tier]}`, 0, {
     idle: clip('idle', 1.6, true), move: clip('gallop', CAVALRY_GALLOP_PERIOD_SEC, true, 'trot'), retreat: clip('retreat', 1.2, true, 'gallop'),
     attack: clip('attack_spear', 1.2, false, 'thrust'), hit: clip('hit', 0.8), dodge: clip('dodge', 0.9, false, 'hit'), fall: clip('fall', 1.8, false, 'hit'),
   });
@@ -176,7 +203,7 @@ export function generalSpineConfig(id: string, templateId?: string | null, ridin
 const SOLDIER_ART: Record<string, { name: string; attack: number; bow?: boolean }> = {
   pikeman: { name: 'spear', attack: 1 }, archer: { name: 'bow', attack: 1.2, bow: true },
   shield: { name: 'shield', attack: 0.9 }, infantry: { name: 'infantry', attack: 1 },
-  engineer: { name: 'engineer', attack: 1 }, medic: { name: 'medic', attack: 1 }, navy: { name: 'navy', attack: 1 },
+  engineer: { name: 'engineer', attack: 1.15 }, medic: { name: 'medic', attack: 1 }, navy: { name: 'navy', attack: 1 },
   elite_infantry: { name: 'elite_infantry', attack: 1 }, elite_shield: { name: 'elite_shield', attack: 1 },
 };
 /** 虎符卡目錄 id（tacticId）對應的精銳外觀；底兵種不符時不套用。 */
@@ -192,7 +219,7 @@ const ELITE_ART: Record<string, { troop: string; art: string }> = {
  * - 隊形比步兵拉開：馬身寬，用步兵站位三匹馬會疊成一團。
  * - gallop 週期 0.567 秒（橫向襲步：後遠→後近→前遠→前近→騰空），揚塵與蹄聲取每半週期一拍（每拍兩聲蹄響）；馬骨架本身有起伏，不再加整隊起伏。
  * - 合成骨架 v2（PROG-2-9738，50 個動作）已有 attack_spear／dodge／fall／retreat；舊骨架缺這些動作時由 fallback 退回 thrust／hit／gallop。
- * - 敵方（PROG-2-9959）：沒有紅騎兵骨架，沿用藍騎兵騎馬骨架加 ENEMY_CAVALRY_TINT 紅色調暫代，不再退回紅方步矛兵。
+ * - 敵方（PROG-2-9959）：原先沒有紅騎兵骨架，暫以藍騎兵騎馬骨架加 ENEMY_CAVALRY_TINT 紅色調暫代；現已接上紅騎兵骨架（見 CAVALRY_RED_NAME），僅紅骨架缺檔時才退回此暫代，不退回紅方步矛兵。
  */
 const CAVALRY_GALLOP_PERIOD_SEC = 0.5667;
 const CAVALRY_NAME = 'soldier_cavalry_blue';
@@ -211,9 +238,10 @@ const CAVALRY_RED_NAME = 'soldier_cavalry_red';
 const CAVALRY_RED_MOUNTED_NAME = `${CAVALRY_RED_NAME}__mount_horse_bay`;
 /** 騎乘版骨架檔名（PROG-2-9868）：騎手騎在栗色馬上，動作名稱與舊合成骨架相同；缺圖時退回 CAVALRY_NAME。 */
 const CAVALRY_MOUNTED_NAME = `${CAVALRY_NAME}__mount_horse_bay`;
+/** 騎兵站位（PROG-2-10978）：馬身寬約等於格寬，隊員 y 收到 ±14、x 收到 24～36，三騎幾乎都在自己格內，相鄰格不再互蓋。 */
 const CAVALRY_SQUAD_SLOTS: ReadonlyArray<{ x: number; y: number; phase: number }> = [
-  { x: 30, y: 24, phase: 0.35 },
-  { x: 48, y: -22, phase: 0.7 },
+  { x: 24, y: 14, phase: 0.35 },
+  { x: 36, y: -14, phase: 0.7 },
 ];
 function cavalrySpineConfig(mounted = true, tint?: UnitSpineConfig['tint'], dir = CAVALRY_NAME, mountedName = CAVALRY_MOUNTED_NAME): UnitSpineConfig {
   const skeleton = mounted ? mountedName : dir;
@@ -226,14 +254,19 @@ function cavalrySpineConfig(mounted = true, tint?: UnitSpineConfig['tint'], dir 
     footfallIntervalSec: CAVALRY_GALLOP_PERIOD_SEC / 2, bobPx: 0, ...(tint ? { tint } : {}),
     clips: {
       idle: clip('idle', 1.6, true), move: clip('gallop', CAVALRY_GALLOP_PERIOD_SEC, true, 'trot'), retreat: clip('retreat', 1.2, true, 'gallop'),
-      attack: clip('attack_spear', 1.2, false, 'thrust'), hit: clip('hit', 0.8), dodge: clip('dodge', 0.9, false, 'hit'), fall: clip('fall', 1.8, false, 'hit'),
-    } };
+      attack: clip('attack_spear', 1.2, false, 'thrust'),
+      // PROG-2-11718：騎乘版骨架有馬身受擊／倒地／閃避分動作（mount_*），優先用；缺時退回騎手動作（hit）。
+      hit: clip(mounted ? 'mount_hit' : 'hit', 0.8, false, 'hit'), dodge: clip(mounted ? 'mount_dodge' : 'dodge', 0.9, false, 'hit'), fall: clip(mounted ? 'mount_fall' : 'fall', 1.8, false, 'hit'),
+    },
+    // PROG-2-11746：騎乘版骨架有 cast 施法動作（藍、紅皆有）；放招時優先播，缺時退回槍擊動作。非騎乘版沒有 cast，不設。
+    ...(mounted ? { castClip: clip('cast', 2, false, 'attack_spear') } : {}) };
   soldierCache.set(cacheKey, config);
   return config;
 }
-/** 兵種（TroopType 的字串值）選素材；連弩手等尚無專屬素材者沿用槍兵／弓兵；騎兵目前只有我方藍色版。 */
+/** 兵種（TroopType 的字串值）選素材；連弩手等尚無專屬素材者沿用槍兵／弓兵；騎兵我方用藍骨架、敵方用紅骨架（見 cavalrySpineConfig）。 */
 export function troopSpineConfig(troop: string, isEnemy = false, tallyTemplateId?: string | null): UnitSpineConfig {
-  if (troop === 'cavalry') return isEnemy ? cavalrySpineConfig(true, undefined, CAVALRY_RED_NAME, CAVALRY_RED_MOUNTED_NAME) : cavalrySpineConfig();
+  // PROG-2-11072：騎兵系（虎符模板）我方依 troop-attack-profiles.json 的 cavalryLooks 染色；共用同一副骨架，不另載素材。敵方是紅骨架，不再疊色。
+  if (troop === 'cavalry') return isEnemy ? cavalrySpineConfig(true, undefined, CAVALRY_RED_NAME, CAVALRY_RED_MOUNTED_NAME) : cavalrySpineConfig(true, cavalryLookFor(tallyTemplateId)?.tint);
   const elite = tallyTemplateId ? ELITE_ART[tallyTemplateId] : undefined;
   const key = elite && elite.troop === troop ? elite.art : SOLDIER_ART[troop] ? troop : 'pikeman';
   const art = SOLDIER_ART[key];
@@ -311,4 +344,28 @@ export class TroopSpineConfigCache {
  */
 export function soldierSpineConfig(isArcher: boolean, isEnemy = false): UnitSpineConfig {
   return troopSpineConfig(isArcher ? 'archer' : 'pikeman', isEnemy);
+}
+
+/**
+ * 武將缺 Spine 條目（或 Spine 載入失敗）時的回退外觀（PROG-2-12230）：
+ * - 'chibiPlaceholder'（預設）：Q 版替身 → 剪影；比例與小兵一致。
+ * - 'portraitStandee'：立繪站牌 → Q 版替身 → 剪影（舊行為，比例較大，可切回）。
+ */
+export type GeneralMissingFallback = 'chibiPlaceholder' | 'portraitStandee';
+export const GENERAL_MISSING_FALLBACK_DEFAULT: GeneralMissingFallback = 'chibiPlaceholder';
+
+let generalMissingFallbackMode: GeneralMissingFallback = GENERAL_MISSING_FALLBACK_DEFAULT;
+
+export function setGeneralMissingFallback(mode: GeneralMissingFallback): void {
+    generalMissingFallbackMode = mode === 'portraitStandee' ? 'portraitStandee' : GENERAL_MISSING_FALLBACK_DEFAULT;
+}
+
+export function currentGeneralMissingFallback(): GeneralMissingFallback {
+    return generalMissingFallbackMode;
+}
+
+/** 武將回退順序（不含 Spine 本體）：依模式決定是否先試立繪站牌。 */
+export type GeneralFallbackStep = 'standee' | 'chibi' | 'silhouette';
+export function generalMissingFallbackOrder(mode: GeneralMissingFallback): ReadonlyArray<GeneralFallbackStep> {
+    return mode === 'portraitStandee' ? ['standee', 'chibi', 'silhouette'] : ['chibi', 'silhouette'];
 }

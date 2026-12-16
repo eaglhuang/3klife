@@ -1,7 +1,12 @@
 import { UCUFLogger, LogCategory } from '../utils/UCUFLogger';
 // @spec-source → 見 docs/cross-reference-index.md
-import { AudioClip, AudioSource, Node, Tween, director, tween } from "cc";
+import { AudioClip, AudioSource, Node, Tween, assetManager, director, tween } from "cc";
 import { AUDIO_PREFS_KEY, parseAudioPrefs, type AudioPrefs } from "./BattleSettingsView";
+import { installUiClickSfx } from "./UiClickSfx";
+import { createClipLoadTracker, createUiSfxPlayer, uiSfxClipNames } from "./UiSfxTable";
+
+/** 介面音效所在的 audio bundle（與戰場相同），只按需載入用到的單一 clip。 */
+const UI_SFX_BUNDLE = 'audio';
 
 /**
  * 音效系統
@@ -19,8 +24,8 @@ import { AUDIO_PREFS_KEY, parseAudioPrefs, type AudioPrefs } from "./BattleSetti
  *   2. 先 registerClip(name, clip) 快取 AudioClip
  *   3. 之後 playSfx(name) 即可播放
  */
-/** 音效節流閘門：回傳 false 表示這次不播（PROG-2-9481）。 */
-export type SfxGate = (clip: string) => boolean;
+/** 音效節流閘門：回傳 false 表示這次不播（PROG-2-9481）。gateKey 沒給就用 clip 名；給了就用它獨立節流（同檔不同來源互不吃掉）。 */
+export type SfxGate = (clip: string, gateKey?: string) => boolean;
 
 export class AudioSystem {
     private bgmSource: AudioSource | null = null;
@@ -42,6 +47,17 @@ export class AudioSystem {
 
     /** AudioClip 快取（name → clip），由外部 registerClip 或 loadClips 填入 */
     private clipCache = new Map<string, AudioClip>();
+    /** 介面音效按需載入：未登記才載，同名只載一次，載好後走 registerClip（與戰場同一份快取）。 */
+    private clipTracker = createClipLoadTracker(
+        (name) => this.clipCache.has(name),
+        (name, done) => this._loadUiClip(name, done),
+        (name, clip) => this.registerClip(name, clip as AudioClip),
+    );
+    private uiSfxPlayer = createUiSfxPlayer({
+        hasClip: (name) => this.clipCache.has(name),
+        ensure: (names) => this.clipTracker.ensure(names),
+        play: (clip, volume) => this.playSfx(clip, volume),
+    });
 
     /** 防重複播放的最小間隔（ms） */
     private static readonly DEBOUNCE_MS = 60; // 規格同名音效 60ms 防重複（PROG-2-9719）
@@ -84,6 +100,8 @@ export class AudioSystem {
         this.loopSource.volume = 0.8;
 
         this.prefs = parseAudioPrefs(this._readPrefs());
+        installUiClickSfx(this);
+        this.preloadUiSfxClips();
     }
 
     /** 音源是否還能用；尚未掛載或宿主已被銷毀時為 false，需要再 setup 一次。 */
@@ -283,10 +301,11 @@ export class AudioSystem {
      *
      * @param name   AudioClip 快取名稱（無副檔名）
      * @param volume 音量 0~1，預設 1.0
+     * @param gateKey 節流用的獨立鍵（預設同 name）；同一音檔不同來源要各自節流時傳入
      */
-    public playSfx(name: string, volume = 1.0): void {
+    public playSfx(name: string, volume = 1.0, gateKey?: string): void {
         if (!this.sfxSource || this.prefs.sfxMuted) return;
-        if (!this._passSfxGate(name)) return;
+        if (!this._passSfxGate(name, gateKey)) return;
 
         const clip = this.clipCache.get(name);
         if (!clip) {
@@ -300,18 +319,49 @@ export class AudioSystem {
         this.sfxSource.playOneShot(clip, volume);
     }
 
+    /**
+     * 非戰場音效：依 key 查 resources/data/ui-audio.json（clip 留空＝靜默，未知 key 也靜默）。
+     * 仍走 playSfx，所以靜音偏好與節流閘門一律共用。
+     */
+    public playUiSfx(key: string): void {
+        this.uiSfxPlayer(key);
+    }
+
+    /** 預載介面音效用到的 clip（非同步、失敗靜默）；只載表內那幾個檔，不拉整套戰鬥音效。 */
+    public preloadUiSfxClips(): void {
+        this.clipTracker.ensure(uiSfxClipNames());
+    }
+
+    /** 從 audio bundle 載入單一 clip；bundle 尚未載入就先載 bundle。失敗回傳 null，不丟例外。 */
+    private _loadUiClip(name: string, done: (clip: AudioClip | null) => void): void {
+        const fetch = (bundle: { load(path: string, type: typeof AudioClip, cb: (err: unknown, clip: AudioClip) => void): void }) => {
+            bundle.load(`clips/${name}`, AudioClip, (err, clip) => done(err || !clip ? null : clip));
+        };
+        try {
+            const bundle = assetManager.getBundle(UI_SFX_BUNDLE);
+            if (bundle) { fetch(bundle as never); return; }
+            assetManager.loadBundle(UI_SFX_BUNDLE, (err, loaded) => {
+                if (err || !loaded) { done(null); return; }
+                fetch(loaded as never);
+            });
+        } catch {
+            done(null);
+        }
+    }
+
     /** 裝上（或傳 null 拆掉）統一節流閘門；同一時間只會有一個閘門。 */
     public setSfxGate(gate: SfxGate | null): void { this.sfxGate = gate; }
 
     public getSfxGate(): SfxGate | null { return this.sfxGate; }
 
     /** 閘門判斷：有裝閘門就交給它，否則同名音效 60ms 內不重複（連擊音爆保護）。 */
-    private _passSfxGate(name: string): boolean {
-        if (this.sfxGate) return this.sfxGate(name);
+    private _passSfxGate(name: string, gateKey?: string): boolean {
+        const key = gateKey ?? name;
+        if (this.sfxGate) return this.sfxGate(name, key);
         const now = Date.now();
-        const last = this.lastPlayTime.get(name) ?? 0;
+        const last = this.lastPlayTime.get(key) ?? 0;
         if (now - last < AudioSystem.DEBOUNCE_MS) return false;
-        this.lastPlayTime.set(name, now);
+        this.lastPlayTime.set(key, now);
         return true;
     }
 

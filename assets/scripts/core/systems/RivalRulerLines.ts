@@ -23,6 +23,12 @@ export const RULER_LINES: Readonly<Record<string, RulerLines>> = {
     liuzhang: { ruler: '劉璋' },
     mateng: { ruler: '馬騰' },
     nanman: { ruler: '孟獲' },
+    dongzhuo: { ruler: '董卓', declareWar: '順我者昌，逆我者亡！' },
+    sunjian: { ruler: '孫堅', declareWar: '江東猛虎在此，來戰！' },
+    liubiao: { ruler: '劉表' },
+    gongsunzan: { ruler: '公孫瓚', declareWar: '白馬義從所向，無人能擋。' },
+    taoqian: { ruler: '陶謙' },
+    kongrong: { ruler: '孔融' },
 };
 
 /** G-1 AI 宣戰：「{國名} 的 {君主名} 向你宣戰！『{宣戰台詞}』準備迎戰吧！」；無台詞時退回簡短版 */

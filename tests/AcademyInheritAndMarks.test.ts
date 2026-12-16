@@ -5,6 +5,7 @@ import { assert, TestSuite } from './TestRunner';
 import {
     applyCareerMarkTpDiscountToCost,
     careerMarkTpDiscount,
+    computeAncestralStars,
     computeCareerMarkProbability,
     computeInheritProbability,
     computeInheritStatDelta,
@@ -15,6 +16,7 @@ import {
     rollGraduationCareerMark,
     topCareerMarksForBreeding,
     type AcademyInheritMarksConfig,
+    type AncestorRecord,
 } from '../assets/scripts/core/systems/nurture/AcademyInheritAndMarks';
 import { BloodlineGraph } from '../assets/scripts/core/services/BloodlineGraph';
 import { BreedingService } from '../assets/scripts/core/services/BreedingService';
@@ -254,6 +256,30 @@ export function createAcademyInheritAndMarksSuite(): TestSuite {
 
         const mismatchTag = applyCareerMarkTpDiscountToCost(100, marks, ['navy'], false);
         assert.equals(100, mismatchTag.finalCost, '不同流派戰法不享折扣');
+    });
+
+    suite.test('祖位星數：父母 1、祖父母 0.5、曾祖 0.25 加權；缺祖代只算父母；沒有祖先回 null', () => {
+        const gene = (id: string, level: number, type: string): { id: string; level: number; type: string } => ({ id, level, type });
+        const table: Record<string, AncestorRecord> = {
+            c: { fatherId: 'f', motherId: 'm' },
+            f: { fatherId: 'ff', genes: [gene('gene_command', 3, '統率'), gene('gene_mountain', 1, 'pink')] },
+            m: { genes: [gene('gene_politics', 2, 'blue'), gene('gene_hidden_05', 3, 'white')] },
+            ff: { fatherId: 'fff', genes: [gene('gene_bravery', 4, 'blue'), gene('gene_naval', 5, 'pink')] },
+            fff: { genes: [gene('gene_discipline', 4, 'blue'), gene('gene_forest', 5, 'pink')] },
+        };
+        const stars = computeAncestralStars('c', (id) => table[id])!;
+        assert.equals(3 + 2 + 4 * 0.5 + 4 * 0.25, stars.weightedBlueStars);
+        assert.equals('lea', stars.primaryStat);
+        assert.equals(3, stars.pinkStars, '粉因子取父母與祖父母最高，上限 3；曾祖不算');
+        assert.equals('terrain:water', stars.pinkAptitudeTarget);
+        const parentsOnly = computeAncestralStars('c', (id) => (id === 'ff' ? undefined : table[id]))!;
+        assert.equals(5, parentsOnly.weightedBlueStars);
+        assert.equals(null, computeAncestralStars('x', (id) => table[id]));
+        const none = computeAncestralStars('c', (id) => (id === 'c' ? table.c : id === 'm' ? { genes: [] } : undefined))!;
+        assert.equals(0, none.weightedBlueStars);
+        assert.equals(undefined, none.primaryStat);
+        const json = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets/resources/data/academy-inherit-marks.json'), 'utf8'));
+        assert.equals(JSON.stringify(DEFAULT_ACADEMY_INHERIT_MARKS_CONFIG.ancestry), JSON.stringify(json.ancestry), 'JSON 與內建預設一致');
     });
 
     return suite;

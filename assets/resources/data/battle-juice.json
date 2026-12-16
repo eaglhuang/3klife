@@ -39,29 +39,44 @@
   "flash": {
     "enabled": true,
     "normal": {
-      "holdFrames": 2,
-      "fadeSec": 0.05,
-      "fadePower": 2
+      "holdFrames": 0,
+      "fadeSec": 0.06,
+      "fadePower": 2,
+      "peak": 0.7,
+      "punchScale": 1,
+      "punchSec": 0.12
     },
     "crit": {
-      "holdFrames": 3,
-      "fadeSec": 0.08,
-      "fadePower": 2
+      "holdFrames": 0,
+      "fadeSec": 0.1,
+      "fadePower": 2,
+      "peak": 1,
+      "punchScale": 1.15,
+      "punchSec": 0.12
     },
     "ultimate": {
       "holdFrames": 4,
       "fadeSec": 0.12,
-      "fadePower": 1.5
+      "fadePower": 1.5,
+      "peak": 1,
+      "punchScale": 1,
+      "punchSec": 0.12
     },
     "heavy": {
       "holdFrames": 3,
       "fadeSec": 0.07,
-      "fadePower": 2
+      "fadePower": 2,
+      "peak": 1,
+      "punchScale": 1,
+      "punchSec": 0.12
     },
     "guard": {
       "holdFrames": 1,
       "fadeSec": 0.04,
-      "fadePower": 2
+      "fadePower": 2,
+      "peak": 1,
+      "punchScale": 1,
+      "punchSec": 0.12
     }
   },
   "knockback": {
@@ -212,21 +227,21 @@
     "enabled": true,
     "maxActive": 6,
     "normal": {
-      "count": 6,
+      "count": 7,
       "speedPx": 150,
       "gravityPx": 420,
-      "sec": 0.26,
-      "lenPx": 16,
-      "widthPx": 3.2,
+      "sec": 0.2,
+      "lenPx": 18,
+      "widthPx": 2.6,
       "alpha": 0.95
     },
     "crit": {
-      "count": 9,
+      "count": 8,
       "speedPx": 200,
       "gravityPx": 460,
-      "sec": 0.32,
-      "lenPx": 20,
-      "widthPx": 3.8,
+      "sec": 0.2,
+      "lenPx": 22,
+      "widthPx": 3,
       "alpha": 1
     },
     "ultimate": {
@@ -242,9 +257,9 @@
       "count": 8,
       "speedPx": 180,
       "gravityPx": 440,
-      "sec": 0.3,
-      "lenPx": 18,
-      "widthPx": 3.5,
+      "sec": 0.2,
+      "lenPx": 20,
+      "widthPx": 2.8,
       "alpha": 1
     },
     "guard": {
@@ -260,8 +275,12 @@
       "enabled": true,
       "coneDeg": 62,
       "liftDeg": 18,
-      "streakLenPx": 34
-    }
+      "streakLenPx": 60,
+      "streakSec": 0.24,
+      "streakHold": 0.4
+    },
+    "unitWidthPx": 90,
+    "diameterUnitMul": 0.6
   },
   "burstPalette": {
     "white": [
@@ -285,6 +304,7 @@
     "enabled": true,
     "maxActive": 6,
     "maxReactCells": 6,
+    "gatherLightSec": 0.15,
     "profiles": {
       "single": {
         "gatherRadiusPx": 64,
@@ -304,7 +324,7 @@
           235
         ],
         "ringRadiusPx": 72,
-        "ringSec": 0.26,
+        "ringSec": 0.5,
         "ringWidthPx": 5,
         "streakLenPx": 170,
         "rays": 4,
@@ -333,7 +353,7 @@
           215
         ],
         "ringRadiusPx": 200,
-        "ringSec": 0.42,
+        "ringSec": 0.65,
         "ringWidthPx": 8,
         "streakLenPx": 0,
         "rays": 12,
@@ -426,7 +446,19 @@
         "offsetYPx": -40
       },
       "shake": "heavy"
+    },
+    "ultRelease": {
+      "hitStopSec": 0.1,
+      "minHitStopSec": 0.08,
+      "maxHitStopSec": 0.12,
+      "shake": "light",
+      "flashSec": 0.08,
+      "flashAlpha": 0.5
     }
+  },
+  "walkBob": {
+    "narrowMaxFrameWidthPx": 900,
+    "narrowScale": 1.45
   },
   "bladeTrail": {
     "enabled": false,

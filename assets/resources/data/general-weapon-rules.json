@@ -707,6 +707,12 @@
       "weapon": "sword",
       "basis": "立繪 v2：手持一束飛刀／細針狀物，不明顯",
       "confidence": "低"
+    },
+    "zhang-ning": {
+      "name": "張寧",
+      "weapon": "sword",
+      "basis": "無立繪；後世作品設定為女劍俠，暫定 sword（provisional／待立繪確認）",
+      "confidence": "低"
     }
   }
 }

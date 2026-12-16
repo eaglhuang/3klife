@@ -1,0 +1,10 @@
+{
+  "schema": "market-listing-board.v1",
+  "provisional": true,
+  "_comment": "生活經濟落差表第 8 項：市場掛單只讀檢視文案與上限（PROG-2-10854）。全部暫定，待 PM 裁決；文案只改本檔。",
+  "maxRows": 20,
+  "bubbleTemplate": "{seller}掛出 {count} 份{item}，每份 {price} 金",
+  "npcSellerLabel": "城中商人",
+  "unknownGeneralLabel": "某位武將",
+  "unknownItemLabel": "不明成品"
+}

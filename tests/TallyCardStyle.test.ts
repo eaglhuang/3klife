@@ -38,8 +38,10 @@ export function createTallyCardStyleSuite(): TestSuite {
         assert.equals('R,SR,SSR,UR,UR', ['normal', 'rare', 'epic', 'legendary', 'mythic'].map(tallyTierOfRarity).join(','));
         assert.equals('R', tallyTierOfRarity('???'));
         assert.equals('R,SR,SSR,UR', TALLY_TIERS.join(','));
-        assert.equals(null, tallyTierOfQuality('LR'));
+        assert.equals(null, tallyTierOfQuality('XX'));
         assert.equals('SSR', tallyTierOfQuality('ssr'));
+        assert.equals('UR', tallyTierOfQuality('LR'), 'LR（舊 mythic 標示）併入 UR，扣兵不得回落 R');
+        assert.equals('UR', tallyTierOfQuality(' lr '), '大小寫與空白不敏感');
     });
 
     suite.test('持有卡品質優先於舊稀有度', () => {
@@ -130,16 +132,16 @@ export function createTallyCardStyleSuite(): TestSuite {
         for (const [key, text] of Object.entries(TALLY_CARD_TEXT_FALLBACK_ZH_TW)) assert.equals(text, zh[key]);
     });
 
-    suite.test('主題資料：四階色板與路徑完整、九宮格 56/40/40/40、卡比例 287:142', () => {
+    suite.test('主題資料：品階章色板、外框 7 階與路徑完整、九宮格 56/40/40/40、卡比例 287:142', () => {
         const theme = readJson('assets/resources/ui-spec/tiger-tally-card-theme.json');
         assert.equals('', validateTallyCardTheme(theme).join('；'));
         assert.equals('56,40,40,40', theme.sliceBorder.join(','));
         assert.equals(287, theme.cardWidth);
         assert.equals(142, theme.cardHeight);
         assert.equals('暗銅,銀,金,赤金', TALLY_TIERS.map((t) => theme.tiers[t].name).join(','));
-        // 品階色板彼此不同（一眼分得出）
-        const tints = new Set(TALLY_TIERS.map((t) => theme.tiers[t].frameTint.join(',')));
-        assert.equals(4, tints.size);
+        // 外框 7 階色調彼此不同（一眼分得出；細節見 TallyPanelUi.test.ts）
+        const tints = new Set(Object.values(theme.frameTiers).map((t: any) => t.tint.join(',')));
+        assert.equals(7, tints.size);
         // 佔位框與共用拉絲圖實際存在（缺檔會讓卡面沒有框）
         for (const rel of [theme.placeholderFrame, theme.brushed]) {
             assert.isTrue(fs.existsSync(path.join(__dirname, '..', 'assets/resources', `${rel}.png`)), `缺 ${rel}.png`);
@@ -159,10 +161,11 @@ export function createTallyCardStyleSuite(): TestSuite {
             assert.isFalse(names.includes(`AtkLabel${i}`));
             assert.isFalse(names.includes(`HpLabel${i}`));
             assert.isFalse(names.some((n: string) => /Cooldown/i.test(n)));
-            assert.equals(111, cards[i - 1].height);
+            assert.equals(133, cards[i - 1].height);
         }
-        // 欄寬 224 × 142/287 ≈ 111（誤差 1px 內）
-        assert.isTrue(Math.abs(layout.root.width * 142 / 287 - 111) <= 1);
+        // 欄寬 14%（1920 基準 268.8）× 142/287 ≈ 133（誤差 1px 內）
+        assert.equals('14%', layout.root.width);
+        assert.isTrue(Math.abs(1920 * 0.14 * 142 / 287 - 133) <= 1);
     });
 
     return suite;

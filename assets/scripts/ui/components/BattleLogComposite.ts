@@ -19,10 +19,12 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
  *
  * Unity 對照：BattleRightPanel，含 BattleLog + 控制列
  */
-import { _decorator, Button, Label, Layout, Node, ScrollView, tween, UIOpacity, UITransform, view, Widget } from "cc";
+import { _decorator, Button, Label, Layout, Node, ScrollView, Tween, tween, UIOpacity, UITransform, view, Widget } from "cc";
 import { styleBattleDialogButton } from './BattleDialogStyle';
 import { BATTLE_LOG_TOGGLE_VISUAL_SIZE, computeBattleLogHeights } from '../../shared/BattleLogExpand';
+import { pushLogLine } from '../../battle/shared/BattleLogLines';
 import { BattleSettingsComposite } from './BattleSettingsComposite';
+import { BattleLogRunLabels } from './BattleLogRunLabels';
 import { BattleTouchEnlargeApplier } from '../core/BattleTouchEnlargeApplier';
 import { CompositePanel } from '../core/CompositePanel';
 import { UITemplateBinder } from '../core/UITemplateBinder';
@@ -61,6 +63,8 @@ export class BattleLogComposite extends CompositePanel {
 
     // ── 私有狀態 ─────────────────────────────────────────────────────────────
     private readonly _lines: string[] = [];
+    /** 分陣營色的文字段落（PROG-2-11101） */
+    private readonly _runLabels = new BattleLogRunLabels();
     private _contentNode: Node | null = null;
     private _collapsed = true;
     private _logPanelNode: Node | null = null;
@@ -99,6 +103,12 @@ export class BattleLogComposite extends CompositePanel {
     }
 
     protected onDestroy(): void {
+        // 場景切換／銷毀時節點可能已先被釋放；對已銷毀節點 getComponent 會讀 null 的元件表而崩潰（PROG-2 編輯器戰鬥結尾崩潰）
+        const panel = this._logPanelNode;
+        if (panel?.isValid) {
+            const logOpacity = panel.getComponent(UIOpacity);
+            if (logOpacity?.isValid) Tween.stopAllByTarget(logOpacity);
+        }
         this.unmount();
         this._isMounted = false;
     }
@@ -135,7 +145,7 @@ export class BattleLogComposite extends CompositePanel {
      */
     public append(text: string): void {
         if (!text) return;
-        this._lines.push(text);
+        pushLogLine(this._lines, text);
         while (this._lines.length > Math.max(1, this.maxLines)) {
             this._lines.shift();
         }
@@ -233,21 +243,17 @@ export class BattleLogComposite extends CompositePanel {
 
     private _flush(): void {
         if (!this.logLabel) return;
-        this.logLabel.string = this._lines.join('\n');
-        this.logLabel.updateRenderData(true);
-        // 一則日誌可能含多行又會自動換行，只限制則數不夠：文字高度超過貼圖上限時整塊會被壓縮、
-        // 新的行顯示不出來。這裡依實際高度再裁掉最舊的幾則。
-        const labelTf = this.logLabel.node.getComponent(UITransform);
-        while (labelTf && labelTf.height > BATTLE_LOG_MAX_LABEL_HEIGHT && this._lines.length > 1) {
+        let textHeight = this._runLabels.render(this.logLabel, this._lines);
+        // 一則日誌可能含多行又會自動換行，只限制則數不夠：總高度超過上限時依實際高度再裁掉最舊的幾則。
+        while (textHeight > BATTLE_LOG_MAX_LABEL_HEIGHT && this._lines.length > 1) {
             this._lines.splice(0, Math.max(1, Math.ceil(this._lines.length * 0.1)));
-            this.logLabel.string = this._lines.join('\n');
-            this.logLabel.updateRenderData(true);
+            textHeight = this._runLabels.render(this.logLabel, this._lines);
         }
 
         const contentTf = this._contentNode?.getComponent(UITransform);
         if (contentTf) {
             const lineH = this.logLabel.lineHeight || 18;
-            const renderedHeight = this.logLabel.node.getComponent(UITransform)?.height ?? this._lines.length * lineH;
+            const renderedHeight = textHeight || this._lines.length * lineH;
             const viewportHeight = this.scrollView?.node.getComponent(UITransform)?.height ?? 180;
             const estimated = Math.max(viewportHeight, renderedHeight + 24);
             contentTf.setContentSize(contentTf.width, estimated);
@@ -395,7 +401,7 @@ export class BattleLogComposite extends CompositePanel {
         const panelNode = this._logPanelNode;
         if (!panelNode) return;
         const op = panelNode.getComponent(UIOpacity) ?? panelNode.addComponent(UIOpacity);
-        tween(op).stop();
+        Tween.stopAllByTarget(op);
         if (!animated) {
             op.opacity = collapsed ? 0 : 255;
             panelNode.active = !collapsed;
@@ -404,6 +410,7 @@ export class BattleLogComposite extends CompositePanel {
         if (!collapsed) {
             panelNode.active = true;
             op.opacity = 0;
+            this._flush(); // 收合期間新增的段落要在顯示後重量高度（PROG-2-11101）
             this.scrollView?.scrollToBottom(0);
         }
         tween(op)

@@ -18,8 +18,10 @@ import {
     Widget,
     resources,
     JsonAsset,
+    view,
 } from 'cc';
 import { SceneLoadProgress } from '../../shared/SceneLoadProgress';
+import { coverFitSize } from '../core/LoadingBackgroundFit';
 import { installAdaptiveResolution } from '../core/AdaptiveResolution';
 import { services } from '../../core/managers/ServiceLoader';
 import { UIScreenPreviewHost } from '../components/UIScreenPreviewHost';
@@ -31,6 +33,7 @@ import { GeneralListComposite } from '../components/GeneralListComposite';
 import { EliteTroopCodexComposite } from '../components/EliteTroopCodexComposite';
 import { LobbyMissionDetailDialogComposite } from '../components/LobbyMissionDetailDialogComposite';
 import { LobbyScene } from './LobbyScene';
+import { preloadLocaleBeforeScene, I18N_PRELOAD_TIMEOUT_MS } from '../../core/systems/I18nPreload';
 import { applyFactorTagTokens, FACTOR_TAG_TOKEN_PATH } from '../../core/systems/FactorTagTokens';
 import { BattleTactic } from '../../core/config/Constants';
 import { DEFAULT_BATTLE_ENTRY_PARAMS, type IBattleEntryParams } from '../../shared/BattleEntryParams';
@@ -69,6 +72,7 @@ enum LoadingPreviewTarget {
     GeneralDetailFromLobbyGeneralsButton = 19,
     GeneralListNpcDialogueDev = 21,
     GachaPullResult = 22,
+    RivalDiplomacy = 23,
 }
 
 type GeneralDetailPreviewTab = 'Overview' | 'Basics' | 'Stats' | 'Bloodline' | 'Skills' | 'Aptitude';
@@ -336,6 +340,8 @@ export class LoadingScene extends Component {
             return 'general-detail-unified-screen';
         case LoadingPreviewTarget.SpiritTallyDetail:
             return 'spirit-tally-detail-screen';
+        case LoadingPreviewTarget.RivalDiplomacy:
+            return 'rival-diplomacy-screen';
         case LoadingPreviewTarget.Disabled:
         default:
             return 'lobby-main-screen';
@@ -599,6 +605,20 @@ export class LoadingScene extends Component {
         let spr = this._bgNode.getComponent(Sprite);
         if (!spr) spr = this._bgNode.addComponent(Sprite);
         spr.spriteFrame = this._bgSpriteFrame;
+        this._fitBackgroundCover(this._bgSpriteFrame);
+    }
+
+    // PROG-2-12231: cover fit (see ui/core/LoadingBackgroundFit.ts)
+    private _fitBackgroundCover(sf: SpriteFrame): void {
+        if (!this._bgNode?.isValid) return;
+        const scale = view.getScaleX() || 1;
+        const canvas = view.getCanvasSize();
+        const img = sf.originalSize;
+        const size = coverFitSize(img.width, img.height, canvas.width / scale, canvas.height / scale);
+        const widget = this._bgNode.getComponent(Widget);
+        if (widget) widget.enabled = false;
+        this._bgNode.getComponent(UITransform)?.setContentSize(size.width, size.height);
+        this._bgNode.setPosition(0, 0, 0);
     }
 
     private async _startPreview(): Promise<void> {
@@ -696,6 +716,10 @@ export class LoadingScene extends Component {
             case LoadingPreviewTarget.SpiritTallyDetail:
                 await this._previewSpiritTallyDetail();
                 this._setCaptureState('ready', 'spirit-tally-detail-screen');
+                return;
+            case LoadingPreviewTarget.RivalDiplomacy:
+                await this._previewRivalDiplomacy();
+                this._setCaptureState('ready', 'rival-diplomacy-screen');
                 return;
             case LoadingPreviewTarget.Disabled:
             default:
@@ -1185,6 +1209,31 @@ export class LoadingScene extends Component {
         await lobbyScene.previewMissionDetailSmoke(this.previewVariant);
         await this._waitForLobbyMissionDetailDialogVisualReady(this.previewVariant);
         await this._delay(180);
+    }
+
+    private async _previewRivalDiplomacy(): Promise<void> {
+        UCUFLogger.info(LogCategory.LIFECYCLE, '[LoadingScene] Preview target -> LobbyScene rival-diplomacy-screen');
+
+        await new Promise<void>((resolve, reject) => {
+            director.loadScene('LobbyScene', (error) => {
+                if (error) {
+                    reject(error);
+                    return;
+                }
+                resolve();
+            });
+        });
+
+        const lobbyScene = director.getScene()?.getComponentInChildren(LobbyScene) ?? null;
+        if (!lobbyScene) {
+            throw new Error('LobbyScene component not found after preview load');
+        }
+        if (!(await lobbyScene.waitForReady(10000))) {
+            throw new Error('[LoadingScene] LobbyScene not ready within 10s (rival diplomacy not mounted)');
+        }
+
+        lobbyScene.previewRivalDiplomacy();
+        await this._delay(600); // 等頭像槽圖片載入
     }
 
     private async _previewGeneralDetailByTab(tab: GeneralDetailPreviewTab): Promise<void> {
@@ -1788,6 +1837,9 @@ export class LoadingScene extends Component {
             if (typeof garbageCollect === 'function') garbageCollect();
         }
 
+        // PROG-2-12337: load locale strings in parallel with scene preload; wait <=3s, never block entry
+        const localeReady = preloadLocaleBeforeScene(services().i18n, I18N_PRELOAD_TIMEOUT_MS, (m, e) => UCUFLogger.warn(LogCategory.LIFECYCLE, m, e));
+
         // 預載入目標場景
         director.preloadScene(target.name, (completedCount, totalCount) => {
             SceneLoadProgress.report(completedCount, totalCount);
@@ -1803,14 +1855,26 @@ export class LoadingScene extends Component {
             // 場景切換由 Cocos director 負責資源生命週期；
             // 舊場景在 loadScene 後自然 unload，不需要手動 releaseAll。
 
-            // ⚠️ 關鍵：切換前釋放 LoadingScene 自身的資源
+            // PROG-2-12370: wait for locale FIRST, then release bg and loadScene in the same tick.
+            // (awaiting between decRef and loadScene let the bg node render with a freed texture.)
+            // Guard test: tests/LoadingSceneReleaseOrder.test.ts
+            await localeReady;
+
+            // Release the bg: detach from Sprite first, then decRef.
             if (this._bgSpriteFrame) {
+                const bgSprite = this._bgNode?.isValid ? this._bgNode.getComponent(Sprite) : null;
+                if (bgSprite) bgSprite.spriteFrame = null;
                 this._bgSpriteFrame.decRef();
                 this._bgSpriteFrame = null;
             }
 
-            // 正式進入目標場景
-            director.loadScene(target.name, (error: Error | null) => { if (error) SceneLoadProgress.fail(); });
+            // No await allowed between decRef and loadScene.
+            director.loadScene(target.name, (error: Error | null) => {
+                if (!error) return;
+                SceneLoadProgress.fail();
+                // loadScene failed: bg already released, reload it so the screen is not blank.
+                if (this.isValid) this._loadBackground();
+            });
         });
     }
 }

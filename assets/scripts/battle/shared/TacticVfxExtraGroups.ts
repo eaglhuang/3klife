@@ -23,15 +23,21 @@ export type TacticHitMotif =
     | 'bolts' | 'shards' | 'bubbles' | 'slashes' | 'thrust' | 'rain' | 'dash'
     | 'mist' | 'dome' | 'chain' | 'runes' | 'cycle' | 'quake'
     // 第三批（PROG-2-10240）：減益／光聖／號令
-    | 'droop' | 'swirl' | 'halo' | 'cleanse' | 'judgement' | 'banner' | 'soundwave';
+    | 'droop' | 'swirl' | 'halo' | 'cleanse' | 'judgement' | 'banner' | 'soundwave'
+    // 恐懼（獨立一套，PROG-2-11438）：頭頂顫抖的紫色驚嚇符號
+    | 'startle';
 
 export type TacticVfxExtraGroup =
     | 'thunder' | 'ice' | 'poison' | 'slash' | 'pierce' | 'charge' | 'volley'
     | 'shadow' | 'guard' | 'chain' | 'arcane' | 'renew' | 'quake'
     // 第三批（PROG-2-10240）：減益（虛弱／恐懼、混亂／魅惑）、光聖（祝福、淨化、神罰）、號令（鼓舞號令、戰吼）
     | 'weaken' | 'confuse' | 'bless' | 'purify' | 'smite' | 'rally' | 'warcry'
+    // 恐懼（PROG-2-11438）：獨立一套，不與虛弱共用
+    | 'fear'
     // 召喚（PROG-2-10253，doc_spec_1359）：青綠陣圈升起＋召喚物落點光暈（零新動機）
-    | 'summon';
+    | 'summon'
+    // 火攻（周瑜炎陣）：焰色餘燼向上竄，專屬單一戰法，第一批「火」組其他火計不受影響
+    | 'inferno';
 
 export interface TacticVfxExtraRecipe extends TacticVfxRecipe {
     windup: TacticWindupMotif;
@@ -40,7 +46,7 @@ export interface TacticVfxExtraRecipe extends TacticVfxRecipe {
 
 export const TACTIC_VFX_EXTRA_GROUPS: readonly TacticVfxExtraGroup[] = Object.freeze([
     'thunder', 'ice', 'poison', 'slash', 'pierce', 'charge', 'volley', 'shadow', 'guard', 'chain', 'arcane', 'renew', 'quake',
-    'weaken', 'confuse', 'bless', 'purify', 'smite', 'rally', 'warcry', 'summon',
+    'weaken', 'confuse', 'bless', 'purify', 'smite', 'rally', 'warcry', 'fear', 'summon', 'inferno',
 ]);
 
 /** 第三批 7 組（PROG-2-10240）；單測用來確認這 7 組每組都有招式或狀態掛點 */
@@ -93,8 +99,12 @@ export const EXTRA_TACTIC_VFX_RECIPES: Readonly<Record<TacticVfxExtraGroup, Tact
     rally: { main: rgb(255, 130, 50), glow: rgb(200, 50, 30), core: rgb(255, 235, 190), particlesPerCell: 10, windupParticles: 6, hitSec: 0.3, tailSec: 0.6, windup: 'rise', hit: 'banner' },
     // 戰吼：向前擴散的聲波環與放射短線
     warcry: { main: rgb(255, 240, 200), glow: rgb(255, 150, 60), core: rgb(255, 255, 255), particlesPerCell: 10, windupParticles: 6, hitSec: 0.3, tailSec: 0.5, windup: 'shout', hit: 'soundwave' },
+    // 恐懼（PROG-2-11438）：紫灰顫抖光暈＋頭頂紫色驚嚇符號（與虛弱的灰紫下沉箭頭分開）
+    fear: { main: rgb(170, 110, 230), glow: rgb(95, 55, 160), core: rgb(245, 235, 255), particlesPerCell: 8, windupParticles: 6, hitSec: 0.3, tailSec: 0.6, windup: 'shout', hit: 'startle' },
     // 召喚（PROG-2-10253）：青綠陣圈收束、召喚物落點穹頂光暈
     summon: { main: rgb(130, 245, 190), glow: rgb(40, 170, 130), core: rgb(235, 255, 245), particlesPerCell: 12, windupParticles: 8, hitSec: 0.35, tailSec: 0.6, windup: 'converge', hit: 'dome' },
+    // 火攻：深焰紅橘主色、暗紅暈、近白黃核心；前搖向上竄升，命中為餘燼上浮
+    inferno: { main: rgb(230, 70, 25), glow: rgb(150, 25, 10), core: rgb(255, 225, 140), particlesPerCell: 12, windupParticles: 8, hitSec: 0.35, tailSec: 0.6, windup: 'rise', hit: 'bubbles' },
 });
 
 /**
@@ -107,9 +117,9 @@ export const TACTIC_VFX_SKILL_GROUP: Readonly<Record<string, TacticVfxExtraGroup
     // 突刺
     'zhao-yun-pierce': 'pierce', 'insp-lance-thrust': 'pierce', 'insp-dragon-gall': 'pierce', 'tally-defense-pierce': 'pierce',
     // 衝鋒
-    'generic-all-out-charge': 'charge', 'tally-charge': 'charge', 'wei-yan-ziwu-raid': 'charge',
-    // 箭雨／毒
-    'tally-hundred-steps': 'volley', 'tally-poison-arrow': 'poison',
+    'generic-all-out-charge': 'charge', 'tally-charge': 'charge', 'wei-yan-ziwu-raid': 'charge', 'tally-zhi-ti': 'charge', 'tally-shen-wei': 'charge',
+    // 箭雨／毒（都督符燃燒沿用毒的 dot 管線，視覺暫歸毒系，火系色待美術）
+    'tally-hundred-steps': 'volley', 'tally-poison-arrow': 'poison', 'tally-gong-jia': 'volley', 'tally-du-du-fu': 'poison',
     // 雷
     'cao-cao-tactics': 'thunder', 'tally-wei-zhen-hua-xia': 'smite',
     // 冰（緩速）
@@ -137,6 +147,8 @@ export const TACTIC_VFX_SKILL_GROUP: Readonly<Record<string, TacticVfxExtraGroup
     'zhang-fei-roar': 'warcry', 'insp-taunt': 'warcry',
     // 3 招新 profile（PROG-2-10253）：遺計＝虛弱組、國色＝祝福組（morale 原會落到 rally／morale 組，故必須寫表）；穩固走 stun 判斷（Rooted），不寫表
     'guo-jia-legacy': 'weaken', 'da-qiao-beauty': 'bless', 'summon-militia': 'summon',
+    // 火攻（周瑜炎陣）：專屬 inferno 組，不動第一批 fire 組（其他火計仍用 fire）
+    'zhou-yu-inferno': 'inferno',
 });
 
 /** 第二批各組的音效：沿用既有音檔（不新增檔案、不改發聲池上限），音量範圍同第一批。與 battle-audio-layers.json 的 tactic 區塊一致。 */
@@ -147,7 +159,7 @@ export const EXTRA_TACTIC_SFX_CLIPS: Readonly<Record<TacticVfxExtraGroup, readon
     slash: ['sfx_hit_blade', 'weapon'],
     pierce: ['sfx_hit_pierce'],
     charge: ['sfx_atk_charge'],
-    volley: ['sfx_atk_arrow_whoosh', 'sfx_hit_arrow'],
+    volley: ['sfx_atk_arrow_whoosh_loud', 'sfx_hit_arrow_loud'],
     shadow: ['teleport'],
     guard: ['shield'],
     chain: ['sfx_hit_clash'],
@@ -161,7 +173,9 @@ export const EXTRA_TACTIC_SFX_CLIPS: Readonly<Record<TacticVfxExtraGroup, readon
     smite: ['laser'],
     rally: ['tactic_morale'],
     warcry: ['skill3'],
+    fear: ['hurt'],
     summon: ['teleport'],
+    inferno: ['tactic_fire'],
 });
 
 /**
@@ -171,5 +185,6 @@ export const EXTRA_TACTIC_SFX_CLIPS: Readonly<Record<TacticVfxExtraGroup, readon
 export const STATUS_DEBUFF_VFX_GROUP: Readonly<Record<string, TacticVfxExtraGroup>> = Object.freeze({
     weak: 'weaken',
     'no-shoot': 'weaken',
+    fear: 'fear',
     slow: 'ice',
 });

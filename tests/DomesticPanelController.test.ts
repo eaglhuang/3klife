@@ -9,7 +9,7 @@
 import { assert, TestSuite } from './TestRunner';
 import { DomesticPanelController, DomesticFlowView } from '../assets/scripts/ui/core/DomesticPanelController';
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
-import { DomesticSeasonLog, DomesticTaskId, DomesticTaskResult, EMPTY_DOMESTIC_LOG } from '../assets/scripts/core/systems/DomesticTasks';
+import { DomesticSeasonLog, DomesticStats, DomesticTaskId, DomesticTaskResult, EMPTY_DOMESTIC_LOG } from '../assets/scripts/core/systems/DomesticTasks';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 
 function general(id: string, stats: Record<string, number | string>): GeneralConfig {
@@ -79,6 +79,28 @@ function fakeController(season: number, initialLog: DomesticSeasonLog = EMPTY_DO
     });
     return { controller, chosen };
 }
+
+/** 假指派表：與 GameSession 同規則（一格一人、格數上限、被占用者擋下），用來測換人與自動指派的重試 */
+function fakeGovernance(generals: Array<{ id: string; stats: DomesticStats }>, blocked: string[] = [], maxSlots = 5) {
+    const slots = new Map<DomesticTaskId, string>();
+    const roster = generals.map((g) => ({ ...g, name: g.id }));
+    const controller = new DomesticPanelController({
+        log: () => EMPTY_DOMESTIC_LOG,
+        season: () => 3,
+        choose: async () => { throw new Error('unused'); },
+        candidates: () => roster,
+        assignedUid: (task) => slots.get(task) ?? null,
+        assign: (task, uid) => {
+            if (uid === null) { slots.delete(task); return true; }
+            if (blocked.includes(uid) || slots.has(task) || [...slots.values()].includes(uid) || slots.size >= maxSlots) return false;
+            slots.set(task, uid);
+            return true;
+        },
+    });
+    return { controller, slots };
+}
+
+const statsWithPol = (pol: number): DomesticStats => ({ str: 0, int: 0, pol, cha: 0 });
 
 export function createDomesticPanelControllerSuite(): TestSuite {
     const suite = new TestSuite('DomesticPanelController (大廳內政畫面 MVP-10)');
@@ -203,6 +225,64 @@ export function createDomesticPanelControllerSuite(): TestSuite {
         assert.equals('糧草 +120', controller.getFlowView().texts.farmingOutput);
     });
 
+    suite.test('換將：格子已有主事時可換成下一位（先卸下舊人），下一位不能任時改跳過、舊人保留', () => {
+        const { controller, slots } = fakeGovernance([
+            { id: 'high', stats: statsWithPol(90) },
+            { id: 'mid', stats: statsWithPol(50) },
+            { id: 'low', stats: statsWithPol(10) },
+        ], ['mid']);
+        controller.cycleGovernor('farming');
+        assert.equals('high', slots.get('farming'));
+        controller.cycleGovernor('farming');
+        assert.equals('low', slots.get('farming'));
+        assert.equals('主事：low', controller.getFlowView().texts.farmingGovernor);
+    });
+
+    suite.test('換將：其餘人選都不能任時跳過，循環走到「未指派」（與原循環規則一致）', () => {
+        const { controller, slots } = fakeGovernance([
+            { id: 'high', stats: statsWithPol(90) },
+            { id: 'mid', stats: statsWithPol(50) },
+        ], ['mid']);
+        controller.cycleGovernor('farming');
+        controller.cycleGovernor('farming');
+        assert.equals(undefined, slots.get('farming'));
+        assert.equals('已卸下武將，產出改回基本值', controller.getFlowView().texts.noticeLabel);
+    });
+
+    suite.test('換將：新人與舊人都指派失敗時明確提示「舊主事無法還原」，不靜默留空', () => {
+        const slots = new Map<DomesticTaskId, string>([['farming', 'high']]);
+        const controller = new DomesticPanelController({
+            log: () => EMPTY_DOMESTIC_LOG,
+            season: () => 3,
+            choose: async () => { throw new Error('unused'); },
+            candidates: () => [
+                { id: 'high', name: 'high', stats: statsWithPol(90) },
+                { id: 'mid', name: 'mid', stats: statsWithPol(50) },
+            ],
+            assignedUid: (task) => slots.get(task) ?? null,
+            // 卸下可以，之後任何指派都失敗（模擬還原也被擋）
+            assign: (task, uid) => {
+                if (uid !== null) return false;
+                slots.delete(task);
+                return true;
+            },
+        });
+        controller.cycleGovernor('farming');
+        assert.equals(undefined, slots.get('farming'));
+        assert.equals('舊主事無法還原，此格已空，請重新指派', controller.getFlowView().texts.noticeLabel);
+    });
+
+    suite.test('自動指派：被擋下的武將排除後重排，空格改補別人（不留白）', () => {
+        const others = [40, 41, 42, 43, 44];
+        const { controller, slots } = fakeGovernance([
+            { id: 'blocked', stats: { str: 100, int: 100, pol: 100, cha: 100 } },
+            ...others.map((pol, i) => ({ id: `g${i}`, stats: statsWithPol(pol) })),
+        ], ['blocked'], 5);
+        assert.equals(5, controller.autoAssign());
+        assert.isFalse([...slots.values()].includes('blocked'));
+        assert.equals(5, slots.size);
+    });
+
     suite.test('GameSession 整合：指派武將後選任務，入帳量依武將屬性', async () => {
         const session = new GameSession();
         session.setRosterStore(new InMemoryRosterStore([general('zhuge', { pol: 95 })]));
@@ -212,6 +292,10 @@ export function createDomesticPanelControllerSuite(): TestSuite {
         const result = await controller.choose('farming');
         assert.isTrue(result !== null && result.ok);
         assert.equals(290, result!.output!.amount);
+        const cue = controller.takeOutcomeCue();
+        assert.equals('糧草', cue?.resourceLabel);
+        assert.equals(290, cue?.amount);
+        assert.equals(null, controller.takeOutcomeCue());
     });
 
     suite.test('自動指派：空格補上武將並顯示太守府提示；全滿時再按只提示', () => {
@@ -272,6 +356,69 @@ export function createDomesticPanelControllerSuite(): TestSuite {
         assert.equals('晨報・派遣板 ▶', controller.getFlowView().texts.btnOpenJournalHubLabel);
         pending = 2;
         assert.equals('晨報・派遣板 ▶ ●', controller.getFlowView().texts.btnOpenJournalHubLabel);
+    });
+
+    suite.test('換將（三格）：農耕、外交、偵查都能換將；格數有空時直接派上', () => {
+        const { controller, slots } = fakeGovernance([
+            { id: 'a', stats: statsWithPol(90) },
+            { id: 'b', stats: statsWithPol(80) },
+            { id: 'c', stats: statsWithPol(70) },
+        ]);
+        controller.cycleGovernor('farming');
+        controller.cycleGovernor('diplomacy');
+        controller.cycleGovernor('scouting');
+        assert.equals('a', slots.get('farming'));
+        assert.equals('b', slots.get('diplomacy'));
+        assert.equals('c', slots.get('scouting'));
+    });
+
+    suite.test('換將：太守府格數已滿時，空格不再顯示「無法指派」，改說明原因並列出閒置可派的人', () => {
+        const slots = new Map<DomesticTaskId, string>([['commerce', 'da'], ['arms', 'zhang']]);
+        const controller = new DomesticPanelController({
+            log: () => EMPTY_DOMESTIC_LOG,
+            season: () => 3,
+            choose: async () => { throw new Error('unused'); },
+            candidates: () => [
+                { id: 'da', name: '大喬', stats: statsWithPol(60) },
+                { id: 'zhang', name: '張飛', stats: statsWithPol(50) },
+                { id: 'idle', name: '閒人', stats: statsWithPol(40) },
+            ],
+            assignedUid: (task) => slots.get(task) ?? null,
+            assign: (task, uid) => {
+                if (uid === null) { slots.delete(task); return true; }
+                if (slots.size >= 2) return false;
+                slots.set(task, uid);
+                return true;
+            },
+            maxSlots: () => 2,
+            t: (key) => key,
+        });
+        controller.cycleGovernor('farming');
+        const notice = controller.getFlowView().texts.noticeLabel;
+        assert.isFalse(notice.includes('無法指派此武將'));
+        assert.isTrue(notice.includes('大喬、張飛'));
+        assert.isTrue(notice.includes('閒人'));
+        assert.equals(undefined, slots.get('farming'));
+        // 先卸下一格，空格就能派
+        controller.cycleGovernor('commerce');
+        controller.cycleGovernor('commerce');
+        controller.cycleGovernor('farming');
+        assert.isTrue(slots.has('farming'));
+    });
+
+    suite.test('引導文字：頂部白話引導走 i18n，缺鍵時退回 zh-TW 預設', () => {
+        const controller = new DomesticPanelController({
+            log: () => EMPTY_DOMESTIC_LOG,
+            season: () => 3,
+            choose: async () => { throw new Error('unused'); },
+            t: (key) => key,
+            autoMode: () => true,
+            setAutoMode: () => 0,
+        });
+        const line = controller.getFlowView().texts.sectionTasks;
+        assert.isTrue(line.includes('換將'));
+        assert.isTrue(line.includes('本季已選'));
+        assert.isTrue(line.includes('自動治理開著'));
     });
 
     return suite;

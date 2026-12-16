@@ -2,6 +2,7 @@
 import { director } from "cc";
 import { SceneLoadProgress } from '../../shared/SceneLoadProgress';
 import { SceneName } from "../config/Constants";
+import { uiScreenRetainCache } from '../../ui/core/CocosScreenRetainAdapter';
 
 export class SceneManager {
     private targetScene: string = "";
@@ -30,6 +31,11 @@ export class SceneManager {
         this.boardRenderer = null; // 場景切換時清除舊場景的 boardRenderer 參照
         for (const listener of [...this.beforeSwitchListeners]) {
             try { listener(targetSceneName); } catch (error) { console.warn('[SceneManager] onBeforeSwitch 監聽者失敗', error); }
+        }
+        // 去戰鬥以外的場景（登入、換檔、回大廳）一律作廢停放的大廳介面：戰場→登入時沒有大廳實例可自行清，
+        // 不清的話停放的大廳 UI 樹會一直佔手機記憶體，直到下次進大廳才被覆蓋。
+        if (targetSceneName !== SceneName.Battle) {
+            try { uiScreenRetainCache().invalidatePrefix('lobby/'); } catch (error) { console.warn('[SceneManager] 作廢大廳停放介面失敗', error); }
         }
         if (targetSceneName === SceneName.Lobby || targetSceneName === SceneName.Battle) {
             SceneLoadProgress.begin('正在準備載入場景');

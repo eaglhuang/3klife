@@ -32,7 +32,8 @@ export type FloatTextType =
     | 'poison'      // 毒箭上身（紫綠，PROG-2-9731；數值由 data/battle-ui-feedback.json 覆蓋）
     | 'hint'        // 場景提示 / Debug 用（半透明白）
     | 'loot'        // 掠奪資源（金色，戰法系統 §H-3）
-    | 'defeat';     // 單位倒下的漫畫式短字（白字深描邊，系統字型；小兵／武將共用）
+    | 'defeat'      // 單位倒下的漫畫式短字（白字深描邊，系統字型；小兵／武將共用）
+    | 'sp_gain';    // 擊殺後光點飛向主將的「+N SP」（UnitRenderer 自建節點，只讀字級／顏色／描邊）
 
 /** 純資料色彩（避免依賴 cc.Color，才能在單元測試直接比對）。 */
 export interface FloatRgba { r: number; g: number; b: number; a: number }
@@ -98,6 +99,9 @@ export const FLOAT_TEXT_STYLES: Readonly<Record<FloatTextType, FloatTextStyle>> 
     dmg_dot_poison: { color: { r: 170, g: 255, b: 110, a: 255 }, fontSize: 54, isBold: true, durationMs: 1000, risePixels: 90,
         startScale: 0.7, peakScale: 1.2, popInSec: 0.07, settleSec: 0.10, maxConcurrent: 10, randomOffsetX: 10,
         outlineColor: { r: 70, g: 20, b: 100, a: 255 }, outlineWidth: 3 },
+    // SP 飄字：金黃、描邊與其他飄字一致；飛行軌跡與時長仍由 UnitRenderer.playSpGainAnimation 的 tween 決定
+    sp_gain: { color: { r: 255, g: 230, b: 80, a: 255 }, fontSize: 30, isBold: true, durationMs: 900, risePixels: 60,
+        ...legacyPop(1.0), maxConcurrent: 6, randomOffsetX: 0, outlineColor: OUTLINE_DARK, outlineWidth: 2 },
     // 閃避：灰字，不彈出
     dmg_miss: { color: { r: 175, g: 175, b: 175, a: 255 }, fontSize: 40, isBold: false, durationMs: 800, risePixels: 70,
         ...legacyPop(1.0), maxConcurrent: 8, randomOffsetX: 6, outlineColor: OUTLINE_DARK, outlineWidth: 2 },
@@ -161,9 +165,10 @@ const FLOAT_STAGGER_STEP_Y = 30;
  * 有效高度 = fontSize * (1 + (peakScale - 1) / 2)；峰值放大只持續約 0.25 秒就回彈到 1，
  * 所以取峰值與 1 倍的中間值。爆擊(78px, 峰值 2 倍)有效高度 117，接閃避(40px)間距約 47 像素。
  */
-const FLOAT_STAGGER_GAP_RATIO = 0.6;
-/** 垂直位移上限（像素，往下為負，絕對值不超過此值）：與舊版 4 格 * 30 相同，再大就會飄出單位頭頂太遠。 */
-const FLOAT_STAGGER_MAX_Y = 160;
+// 總 PM 12/13 裁定：字距至少等於字高（原為 0.6 倍），狀態字連疊時才不會互相蓋住
+const FLOAT_STAGGER_GAP_RATIO = 1.0;
+/** 垂直位移上限（像素，往下為負）：總 PM 12/13 放寬到 340，讓 8 個狀態字（7 格 × 約 46px）能完整排開。 */
+const FLOAT_STAGGER_MAX_Y = 340;
 
 /**
  * 第 index 個（0 起算）連續飄字的位移。index 0 = 不位移。純函式。
@@ -171,6 +176,20 @@ const FLOAT_STAGGER_MAX_Y = 160;
 export function floatStaggerOffset(index: number): { x: number; y: number } {
     const slot = ((Math.floor(index) % FLOAT_STAGGER_CYCLE) + FLOAT_STAGGER_CYCLE) % FLOAT_STAGGER_CYCLE;
     return { x: FLOAT_STAGGER_X[slot], y: slot * FLOAT_STAGGER_STEP_Y };
+}
+
+/** 同錨點連續傷害字的垂直錯開步長（像素，往下）與循環格數：第 3 格後回到第 1 格。 */
+export const FLOAT_ANCHOR_STACK_STEP_PX = 24;
+export const FLOAT_ANCHOR_STACK_CYCLE = 3;
+
+/**
+ * 同錨點第 index 個（0 起算）連續傷害字的 Y 偏移（像素，負值為往下）。純函式。
+ * 第 0 格不偏移；每多一格往下 24px；超過 FLOAT_ANCHOR_STACK_CYCLE 格循環，不會一路堆出畫面。
+ * 注意：FloatTextSystem 目前已用 FloatStaggerTracker 做同錨點錯開，接線前需先決定只保留一套。
+ */
+export function floatAnchorStackOffsetY(index: number): number {
+    const slot = ((Math.floor(index) % FLOAT_ANCHOR_STACK_CYCLE) + FLOAT_ANCHOR_STACK_CYCLE) % FLOAT_ANCHOR_STACK_CYCLE;
+    return -slot * FLOAT_ANCHOR_STACK_STEP_PX;
 }
 
 /** 飄字的有效高度（像素），用來估算與相鄰字的垂直間距。純函式。 */
@@ -227,10 +246,11 @@ export class FloatStaggerTracker {
     place(key: string, nowMs: number, lifeMs?: number, heightPx = 0): { index: number; x: number; y: number } {
         const rec = this.records.get(key);
         const occupied = !!rec && nowMs <= rec.busyUntilMs;
-        // 循環上限：滿 FLOAT_STAGGER_CYCLE 格就回到第一格，不會一路堆出畫面
+        // 循環只管左右（x）：滿 FLOAT_STAGGER_CYCLE 格後 x 回到第一格，但 y 仍接續往下（QA 12/13 項3 b1：
+        // 原本第 6 字 y 回到 0，與第 1 字完全重疊）。垂直總量由 FLOAT_STAGGER_MAX_Y 封頂。
         const index = occupied ? rec!.count % FLOAT_STAGGER_CYCLE : 0;
         let y = 0;
-        if (occupied && index > 0) {
+        if (occupied) {
             // PROG-2-9402：往「下」錯開（y 為負）。舊字會繼續往上飄，兩者只會越離越遠；
             // 若往上錯開，新字剛好落在舊字已飄高的位置而疊字。間距依兩字大小決定，大字（爆擊）後面的字壓得更低
             const gap = Math.max(FLOAT_STAGGER_STEP_Y, (rec!.lastHeight + heightPx) / 2 * FLOAT_STAGGER_GAP_RATIO);
@@ -252,6 +272,164 @@ export class FloatStaggerTracker {
     private prune(nowMs: number): void {
         for (const [key, rec] of this.records) {
             if (nowMs > rec.busyUntilMs) this.records.delete(key);
+        }
+    }
+}
+
+// ─────────────────────────────────────────
+//  同單位短時間連打合併（dmgtext-stack）
+// ─────────────────────────────────────────
+
+/** 同一單位這段時間內（毫秒，真實時間）算同一波連打 */
+export const FLOAT_BURST_WINDOW_MS = 150;
+/** 一波連打最多同時顯示幾個字；超過的併入最後一個字（顯示總和） */
+export const FLOAT_BURST_MAX_SHOWN = 4;
+
+/** 傷害類跳字型別：只有這些數字字會合併 */
+export function isFloatBurstType(type: FloatTextType): boolean {
+    return type === 'dmg_player' || type === 'dmg_enemy' || type === 'dmg_crit' || type === 'dmg_heavy' || type === 'heal';
+}
+
+/** 只接受整數字串（可帶正負號，治療字是「+N」）；其他文字回 null，不合併 */
+export function parseFloatBurstValue(text: string): number | null {
+    return /^[+-]?\d+$/.test(text) ? Number(text) : null;
+}
+
+/** 合併記錄用的錨點：治療與傷害分開算，同單位同時被打又被補不會互相併成一個數字 */
+export function floatBurstKey(anchor: string, type: FloatTextType): string {
+    return type === 'heal' ? `${anchor}|heal` : anchor;
+}
+
+/** 合併後的顯示字：治療補回「+」，傷害的負號由總和本身帶出 */
+export function floatBurstText(type: FloatTextType, total: number): string {
+    return type === 'heal' && total >= 0 ? `+${total}` : `${total}`;
+}
+
+// ─────────────────────────────────────────
+//  減少動態、層級、同字狀態 ×N
+// ─────────────────────────────────────────
+
+/** 減少動態時的彈出峰值上限（不再放大成 2 倍的暴擊大字） */
+export const FLOAT_CALM_PEAK_MAX = 1.15;
+
+/**
+ * 依「減少動態」調整彈出：不歪斜、峰值壓低、回彈改平順緩動。純函式；資訊（上飄與淡出）不受影響。
+ * @param tilt     暴擊字原本的歪斜角度（度）
+ * @param peakBase 原本的彈出峰值倍率
+ */
+export function floatMotionFor(calm: boolean, tilt: number, peakBase: number): { tilt: number; peakBase: number; settleEasing: 'backOut' | 'quadOut' } {
+    if (!calm) return { tilt, peakBase, settleEasing: 'backOut' };
+    return { tilt: 0, peakBase: Math.min(peakBase, FLOAT_CALM_PEAK_MAX), settleEasing: 'quadOut' };
+}
+
+/** 層級權重：數字越大越在上面。暴擊／重擊 > 傷害 > 治療／閃避 > 狀態 > 提示 */
+export function floatLayerWeight(type: FloatTextType): number {
+    switch (type) {
+        case 'dmg_crit': return 6;
+        case 'dmg_heavy': return 5;
+        case 'dmg_player': case 'dmg_enemy': case 'dmg_burn': case 'dmg_dot_poison': return 4;
+        case 'heal': case 'dmg_miss': case 'defeat': return 3;
+        case 'hint': return 1;
+        default: return 2;
+    }
+}
+
+/**
+ * 新字要插到的兄弟索引：比它權重高的字當中最低的那個位置（插在它們下面）；沒有比它高的就放最上層。純函式。
+ * @param heavierIndices 權重比新字高的字目前的兄弟索引
+ * @param topIndex       最上層索引（新字剛掛上去時的位置）
+ */
+export function floatLayerInsertIndex(heavierIndices: readonly number[], topIndex: number): number {
+    let at = topIndex;
+    for (const i of heavierIndices) if (i < at) at = i;
+    return at;
+}
+
+/** 同字狀態合併時使用的型別（狀態字：增益、減益、控制、一般、毒） */
+export function isFloatRepeatType(type: FloatTextType): boolean {
+    return type === 'status' || type === 'status_buff' || type === 'status_debuff' || type === 'status_control' || type === 'poison';
+}
+
+/** 狀態字視窗：同單位同文字在這段真實時間內再跳，就改成「文字 ×N」 */
+export const FLOAT_REPEAT_WINDOW_MS = 600;
+
+/** 第 count 次的顯示字（1 次維持原字） */
+export function floatRepeatText(text: string, count: number): string {
+    return count <= 1 ? text : `${text} ×${count}`;
+}
+
+/** 同單位同文字的狀態字合併記錄。純邏輯，只存參照與數字。 */
+export class FloatRepeatMerger<T extends { startMs: number }> {
+    private readonly records = new Map<string, { ref: T; count: number; startMs: number }>();
+
+    /** 有仍活著的同字就累加並回傳；否則回 null（呼叫端新增節點後再 register） */
+    hit(key: string, nowMs: number, windowMs: number, isAlive: (ref: T) => boolean): { ref: T; count: number } | null {
+        const rec = this.records.get(key);
+        if (!rec) return null;
+        // 節點被物件池重用會換 startMs；超過視窗或已回收就不併
+        if (rec.ref.startMs !== rec.startMs || nowMs - rec.startMs > windowMs || !isAlive(rec.ref)) {
+            this.records.delete(key);
+            return null;
+        }
+        rec.count++;
+        return { ref: rec.ref, count: rec.count };
+    }
+
+    register(key: string, ref: T): void {
+        this.records.set(key, { ref, count: 1, startMs: ref.startMs });
+        if (this.records.size > 64) {
+            for (const [k, r] of this.records) if (r.ref.startMs !== r.startMs) this.records.delete(k);
+        }
+    }
+}
+
+export interface FloatBurstDecision<T> {
+    /** true：不要新增節點，改把 value 併入 target 並以 total 重設文字 */
+    merge: boolean;
+    target: T | null;
+    total: number;
+}
+
+/**
+ * 同錨點連打合併。純邏輯，與動態設定（減少動態）無關，兩種模式行為相同。
+ * 窗內已有 maxShown 個字時，新字併入最後一個字；否則登記為新字（呼叫端新增節點後再 register）。
+ */
+export class FloatBurstMerger<T> {
+    private readonly records = new Map<string, { ms: number; total: number; ref: T }[]>();
+
+    constructor(
+        private readonly windowMs = FLOAT_BURST_WINDOW_MS,
+        private readonly maxShown = FLOAT_BURST_MAX_SHOWN,
+    ) {}
+
+    /** 先問：這個字要合併還是新增？合併時內部總和已更新 */
+    check(anchor: string, nowMs: number, value: number): FloatBurstDecision<T> {
+        const list = this.live(anchor, nowMs);
+        if (this.maxShown > 0 && list.length >= this.maxShown) {
+            const last = list[list.length - 1];
+            last.total += value;
+            return { merge: true, target: last.ref, total: last.total };
+        }
+        return { merge: false, target: null, total: value };
+    }
+
+    /** 新增節點後登記（ref 為該字的節點資料） */
+    register(anchor: string, nowMs: number, value: number, ref: T): void {
+        const list = this.live(anchor, nowMs);
+        list.push({ ms: nowMs, total: value, ref });
+        this.records.set(anchor, list);
+        if (this.records.size > 64) this.prune(nowMs);
+    }
+
+    private live(anchor: string, nowMs: number): { ms: number; total: number; ref: T }[] {
+        const list = (this.records.get(anchor) ?? []).filter((r) => nowMs - r.ms <= this.windowMs);
+        if (list.length > 0) this.records.set(anchor, list); else this.records.delete(anchor);
+        return list;
+    }
+
+    private prune(nowMs: number): void {
+        for (const [key, list] of this.records) {
+            if (!list.some((r) => nowMs - r.ms <= this.windowMs)) this.records.delete(key);
         }
     }
 }

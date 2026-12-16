@@ -8,7 +8,7 @@
 import type { GeneralConfig } from '../models/GeneralUnit';
 import type { GachaSystem } from '../systems/GachaSystem';
 import type { LocalGachaResultEntry, LocalGachaService } from '../services/LocalGachaService';
-import { GACHA_MENTOR_RARITY_RATES, GACHA_RARITY_RATES } from '../systems/GachaDraw';
+import { GACHA_MENTOR_RARITY_RATES } from '../systems/GachaDraw';
 import {
     gachaPityOf, gachaRatesOf, pickPullCurrency,
     type GachaApi, type GachaApiErrorCode, type GachaCurrencyId, type GachaHistoryEntryDto, type GachaMainPoolConfig,
@@ -54,7 +54,7 @@ export class LocalGachaApi implements GachaApi {
             if (this._isLimited(pool.poolId) && !window) continue;
             const featured = window ? [...window.featuredGeneralIds] : [];
             const pity = this._deps.service.getPoolPityState(pool.poolId);
-            const rates = pool.poolId === 'mentor-pool' || pool.key === 'support' ? GACHA_MENTOR_RARITY_RATES : GACHA_RARITY_RATES;
+            const rates = pool.poolId === 'mentor-pool' || pool.key === 'support' ? GACHA_MENTOR_RARITY_RATES : this._deps.service.ratesOf(pool.poolId);
             const rewardView = await this._rewardPort(pool.poolId)?.view(pool.poolId) ?? null;
             const upShowcase = rewardView?.upEntryIds.map((id) => this._deps.showcaseOfUp?.(id) ?? null).find((id) => !!id) ?? null;
             const legacyPity = gachaPityOf(pool.pityLabel, pity.pullCount, pity.lastSsrPull, GACHA_SMALL_PITY, GACHA_DESTINY_MAX);

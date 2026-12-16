@@ -85,16 +85,17 @@ export function createSceneRegistrySuite(): TestSuite {
     });
 
     suite.test('沒有美術的場景：可進入並標「施工中」（不擋切換）；有美術就不標', () => {
-        // mkt_street 已有美術（hasArt=true），改用仍施工中的 mkt_theater 驗證
+        // 取資料裡第一個仍施工中（hasArt=false）的場景驗證；場景美術陸續接入後仍成立
+        const art: LifeAreaMapsData = readJson('assets/resources/data/life-area-maps.json');
+        const noArt = art.areas.flatMap((a) => a.scenes).find((s) => !s.hasArt);
+        assert.isTrue(!!noArt, '資料裡至少要有一個尚無美術的場景');
+        const sceneId = noArt!.id;
         const { service } = makePanel();
-        const r = service.switchTo('mkt_theater');
+        const r = service.switchTo(sceneId);
         assert.isTrue(r.ok);
         assert.isTrue(r.underConstruction);
-        const art: LifeAreaMapsData = readJson('assets/resources/data/life-area-maps.json');
-        const theater = art.areas.flatMap((a) => a.scenes).find((s) => s.id === 'mkt_theater');
-        assert.isTrue(!!theater);
-        theater!.hasArt = true;
-        const r2 = new SceneSwitchService(new SceneRegistry(art)).switchTo('mkt_theater');
+        noArt!.hasArt = true;
+        const r2 = new SceneSwitchService(new SceneRegistry(art)).switchTo(sceneId);
         assert.isFalse(r2.underConstruction);
     });
 
@@ -181,7 +182,7 @@ export function createSceneRegistrySuite(): TestSuite {
         assert.isTrue(view.showSearch);
         assert.equals(1, view.rows.length);
         const row = view.rows[0];
-        assert.equals('張飛', row.titleText as string);
+        assert.equals('life.find.name.zhangfei', row.titleKey);
         const res = panel.tapRow(row);
         assert.isTrue(res !== null && res.ok);
         assert.equals('mkt_tavern', service.currentSceneId as string);

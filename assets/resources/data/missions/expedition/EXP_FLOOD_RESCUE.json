@@ -1,0 +1,508 @@
+{
+  "schema": "mission-def.v1",
+  "id": "EXP_FLOOD_RESCUE",
+  "version": 1,
+  "theme": "expedition",
+  "difficulty": "ADVANCED",
+  "tags": [
+    "expedition",
+    "rescue"
+  ],
+  "meta": {
+    "origin": "authored",
+    "note": "手寫任務：洪水搶險，堤壩狀況依情報揭露。"
+  },
+  "text": {
+    "title": "洪水搶險",
+    "brief": "上游的堤壩裂了口子，下游的村子正在等人去堵。",
+    "detail": "水流急，堤上的土一塊塊往下掉。你得帶人搶在洪水灌進村子之前把口子堵住，還要把村民先移到高地。"
+  },
+  "facts": [
+    {
+      "key": "breach_state",
+      "label": "堤壩的狀況",
+      "levels": [
+        {
+          "minIntel": 1,
+          "text": "口子還不大，但土質鬆軟，隨時可能再塌。"
+        },
+        {
+          "minIntel": 40,
+          "text": "老堤工說，口子底下有一塊舊木樁，撐著還能再頂一陣子。"
+        },
+        {
+          "minIntel": 72,
+          "text": "木樁已經腐朽，只要再沖一次，整段堤都會倒。"
+        }
+      ],
+      "decoy": "堤壩裂口多半不會再擴大，不必太過擔心。"
+    }
+  ],
+  "requirement": {
+    "slots": 1,
+    "keyStats": {
+      "str": 1,
+      "lea": 0.6
+    },
+    "preferTags": [
+      "chivalrous"
+    ],
+    "avoidTags": []
+  },
+  "timing": {
+    "durationSeasons": 1,
+    "expireSeasons": 2
+  },
+  "variants": [
+    {
+      "id": "SANDBAG",
+      "weight": 50
+    },
+    {
+      "id": "STONE_DIKE",
+      "weight": 50
+    }
+  ],
+  "intel": {
+    "initial": 30,
+    "jitter": 10,
+    "sources": {
+      "wait": {
+        "delta": 20
+      }
+    }
+  },
+  "branches": [
+    {
+      "id": "B_EXP_FLOOD_RESCUE_LOW",
+      "when": {
+        "minIntel": 0,
+        "maxIntel": 34
+      },
+      "objective": {
+        "id": "move_villagers",
+        "text": "先把村民移到高地，保住人命"
+      },
+      "presented": {
+        "hints": [
+          "水流湍急，口子還在擴大"
+        ]
+      },
+      "modifiers": {
+        "successDelta": -0.12,
+        "rewardMul": 0.85,
+        "riskMul": 1.4
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.05,
+        "disasterRatio": 0.3,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "你在洪峰來前堵住了口子，村子安然無恙，村民們在高地上對你叩首。",
+            "effects": [
+              {
+                "kind": "fame",
+                "amount": 10
+              },
+              {
+                "kind": "relation",
+                "target": "faction:riverside_village",
+                "delta": 15
+              },
+              {
+                "kind": "flag",
+                "set": "dike_saved",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "SANDBAG",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "沙袋一袋袋壓上去，口子漸漸合攏，村子保住了。",
+                    "effects": [
+                      {
+                        "kind": "resource",
+                        "res": "grain",
+                        "amount": -20
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 16
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "STONE_DIKE",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你帶人把舊石堆起來，堤身穩了下來。",
+                    "effects": [
+                      {
+                        "kind": "resource",
+                        "res": "gold",
+                        "amount": -25
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 14
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "村子保住了，但堤壩還留著裂縫，往後得常來修。",
+              "effects": [
+                {
+                  "kind": "resource",
+                  "res": "grain",
+                  "amount": -30
+                },
+                {
+                  "kind": "generalExp",
+                  "amount": 8
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "洪水漫過了堤腳，村民只能搶著往高地跑，房屋大多被淹了。",
+            "effects": [
+              {
+                "kind": "fame",
+                "amount": -4
+              },
+              {
+                "kind": "relation",
+                "target": "faction:riverside_village",
+                "delta": -6
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "堤身突然崩了一段，你被浪捲進水裡，救上來時已昏了過去，傷得很重。",
+            "effects": [
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 2
+              },
+              {
+                "kind": "relation",
+                "target": "faction:riverside_village",
+                "delta": -10
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "B_EXP_FLOOD_RESCUE_MID",
+      "when": {
+        "minIntel": 35,
+        "maxIntel": 69
+      },
+      "objective": {
+        "id": "bag_breach",
+        "text": "用沙袋堵住口子，爭取時間"
+      },
+      "presented": {
+        "hints": [
+          "老堤工說口子底下有舊木樁"
+        ]
+      },
+      "modifiers": {
+        "successDelta": -0.02,
+        "rewardMul": 1,
+        "riskMul": 1
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.08,
+        "disasterRatio": 0.2,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "你在洪峰來前堵住了口子，村子安然無恙，村民們在高地上對你叩首。",
+            "effects": [
+              {
+                "kind": "fame",
+                "amount": 10
+              },
+              {
+                "kind": "relation",
+                "target": "faction:riverside_village",
+                "delta": 15
+              },
+              {
+                "kind": "flag",
+                "set": "dike_saved",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "SANDBAG",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "沙袋一袋袋壓上去，口子漸漸合攏，村子保住了。",
+                    "effects": [
+                      {
+                        "kind": "resource",
+                        "res": "grain",
+                        "amount": -20
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 16
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "STONE_DIKE",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你帶人把舊石堆起來，堤身穩了下來。",
+                    "effects": [
+                      {
+                        "kind": "resource",
+                        "res": "gold",
+                        "amount": -25
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 14
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "村子保住了，但堤壩還留著裂縫，往後得常來修。",
+              "effects": [
+                {
+                  "kind": "resource",
+                  "res": "grain",
+                  "amount": -30
+                },
+                {
+                  "kind": "generalExp",
+                  "amount": 8
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "洪水漫過了堤腳，村民只能搶著往高地跑，房屋大多被淹了。",
+            "effects": [
+              {
+                "kind": "fame",
+                "amount": -4
+              },
+              {
+                "kind": "relation",
+                "target": "faction:riverside_village",
+                "delta": -6
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "堤身突然崩了一段，你被浪捲進水裡，救上來時已昏了過去，傷得很重。",
+            "effects": [
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 2
+              },
+              {
+                "kind": "relation",
+                "target": "faction:riverside_village",
+                "delta": -10
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "B_EXP_FLOOD_RESCUE_HIGH",
+      "when": {
+        "minIntel": 70
+      },
+      "objective": {
+        "id": "shore_base",
+        "text": "加固舊木樁，從根上穩住堤壩"
+      },
+      "presented": {
+        "hints": [
+          "木樁已經腐朽，堤壩隨時會倒"
+        ]
+      },
+      "modifiers": {
+        "successDelta": 0.08,
+        "rewardMul": 1.3,
+        "riskMul": 0.6
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.12,
+        "disasterRatio": 0.12,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "你在洪峰來前堵住了口子，村子安然無恙，村民們在高地上對你叩首。",
+            "effects": [
+              {
+                "kind": "fame",
+                "amount": 10
+              },
+              {
+                "kind": "relation",
+                "target": "faction:riverside_village",
+                "delta": 15
+              },
+              {
+                "kind": "flag",
+                "set": "dike_saved",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "SANDBAG",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "沙袋一袋袋壓上去，口子漸漸合攏，村子保住了。",
+                    "effects": [
+                      {
+                        "kind": "resource",
+                        "res": "grain",
+                        "amount": -20
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 16
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "STONE_DIKE",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你帶人把舊石堆起來，堤身穩了下來。",
+                    "effects": [
+                      {
+                        "kind": "resource",
+                        "res": "gold",
+                        "amount": -25
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 14
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "村子保住了，但堤壩還留著裂縫，往後得常來修。",
+              "effects": [
+                {
+                  "kind": "resource",
+                  "res": "grain",
+                  "amount": -30
+                },
+                {
+                  "kind": "generalExp",
+                  "amount": 8
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "洪水漫過了堤腳，村民只能搶著往高地跑，房屋大多被淹了。",
+            "effects": [
+              {
+                "kind": "fame",
+                "amount": -4
+              },
+              {
+                "kind": "relation",
+                "target": "faction:riverside_village",
+                "delta": -6
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "堤身突然崩了一段，你被浪捲進水裡，救上來時已昏了過去，傷得很重。",
+            "effects": [
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 2
+              },
+              {
+                "kind": "relation",
+                "target": "faction:riverside_village",
+                "delta": -10
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

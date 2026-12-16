@@ -16,20 +16,24 @@ import { MissionFlags, pickSwitchCase, rollThresholds, SwitchEnv } from './Missi
 import { contentRef, missionTextKey } from './MissionTextKeys';
 import type {
     MissionBranch, MissionDefinition, MissionDetailView, MissionEffect, MissionFactView, MissionGeneralFacts,
-    MissionI18nRef, MissionInstance, MissionIntelBand, MissionNode, MissionTier, Revealable,
+    MissionI18nRef, MissionInstance, MissionIntelBand, MissionNode, MissionRewardItem, MissionTier, Revealable,
 } from './MissionTypes';
 
 export const RES_TEXT: Record<string, string> = {
-    grain: '糧草', gold: '金', silver: '銀兩', troops: '兵力', generalExp: '武將經驗', fame: '名聲', officerExp: '官職經驗',
+    grain: '糧草', gold: '黃金', silver: '銀兩', troops: '兵力', generalExp: '武將經驗', fame: '名聲', officerExp: '官職經驗',
 };
 
 // ───────────────────────── 結果樹分析（真相，僅供投影內部使用） ─────────────────────────
 
+export interface RewardRange { min: number; max: number }
+
 export interface BranchAnalysis {
     /** 四級機率 */
     probs: Record<MissionTier, number>;
-    /** 成功級的獎勵總量（已乘 rewardMul） */
+    /** 成功級的獎勵期望值（已乘 rewardMul）；只用來算量級星等 */
     successRewards: Record<string, number>;
+    /** 成功時各項實際可能拿到的最少與最多（機率節點兩邊都算） */
+    successRange: Record<string, RewardRange>;
     /** 風險標籤（受傷、被俘、折損資源…） */
     harmTags: string[];
     /** 只有大成功才有的額外收穫（後續任務、解鎖…） */
@@ -87,6 +91,45 @@ function collectRewards(node: MissionNode, mods: MissionBranch['modifiers'], env
     }
 }
 
+const rangeSum = (a: Record<string, RewardRange>, b: Record<string, RewardRange>): Record<string, RewardRange> => {
+    const out: Record<string, RewardRange> = {};
+    for (const k of Object.keys({ ...a, ...b })) out[k] = { min: (a[k]?.min ?? 0) + (b[k]?.min ?? 0), max: (a[k]?.max ?? 0) + (b[k]?.max ?? 0) };
+    return out;
+};
+/** 多種可能擇一：沒出現的項目算 0 */
+const rangeAnyOf = (list: ReadonlyArray<Record<string, RewardRange>>): Record<string, RewardRange> => {
+    const out: Record<string, RewardRange> = {};
+    for (const k of Object.keys(Object.assign({}, ...list))) {
+        out[k] = { min: Math.min(...list.map(r => r[k]?.min ?? 0)), max: Math.max(...list.map(r => r[k]?.max ?? 0)) };
+    }
+    return out;
+};
+
+/** 成功時的實得範圍：走法與 MissionResolver 的結算相同，top 那次擲骰固定取「成功」，其餘擲骰四級都可能 */
+function rewardRange(node: MissionNode, mods: MissionBranch['modifiers'], env: SwitchEnv, top: MissionNode | null): Record<string, RewardRange> {
+    switch (node.kind) {
+        case 'effects':
+            return node.effects.reduce<Record<string, RewardRange>>((sum, e) => {
+                if (e.kind !== 'resource' && e.kind !== 'generalExp' && e.kind !== 'fame' && e.kind !== 'officerExp') return sum;
+                const v = scaled(e.amount, mods);
+                return rangeSum(sum, { [e.kind === 'resource' ? e.res : e.kind]: { min: v, max: v } });
+            }, {});
+        case 'seq': return node.nodes.reduce<Record<string, RewardRange>>((sum, n) => rangeSum(sum, rewardRange(n, mods, env, top)), {});
+        case 'roll':
+            return node === top ? rewardRange(node.tiers.success, mods, env, top)
+                : rangeAnyOf((['critical', 'success', 'fail', 'disaster'] as MissionTier[]).map(t => rewardRange(node.tiers[t], mods, env, top)));
+        case 'chance':
+            if (node.p >= 1) return rewardRange(node.hit, mods, env, top);
+            if (node.p <= 0) return rewardRange(node.miss, mods, env, top);
+            return rangeAnyOf([rewardRange(node.hit, mods, env, top), rewardRange(node.miss, mods, env, top)]);
+        case 'switch': {
+            const i = pickSwitchCase(node, env);
+            const next = i >= 0 ? node.cases[i].then : node.else;
+            return next ? rewardRange(next, mods, env, top) : {};
+        }
+    }
+}
+
 function collectHidden(node: MissionNode, out: Set<string>): void {
     switch (node.kind) {
         case 'effects':
@@ -132,11 +175,12 @@ export function analyzeBranch(branch: MissionBranch, def: MissionDefinition, var
     }
     const successRewards: Record<string, number> = {};
     collectRewards(top ? top.tiers.success : branch.outcome, mods, env, 1, successRewards);
+    const successRange = rewardRange(branch.outcome, mods, env, top);
     const harm = new Set<string>();
     collectHarm(branch.outcome, mods, harm);
     const hidden = new Set<string>();
     collectHidden(top ? top.tiers.critical : branch.outcome, hidden);
-    return { probs, successRewards, harmTags: Array.from(harm), hiddenRewards: Array.from(hidden) };
+    return { probs, successRewards, successRange, harmTags: Array.from(harm), hiddenRewards: Array.from(hidden) };
 }
 
 // ───────────────────────── 各項目投影 ─────────────────────────
@@ -196,35 +240,47 @@ function weightedScore(rewards: Record<string, number>, balance: MissionBalance)
     return s;
 }
 
-/** 獎勵：種類圖示＋「？」→ 量級星等 → 區間 → 確切；隱藏獎勵只在最高情報度顯示 */
-export function projectReward(a: BranchAnalysis, intel: number, missionId: string, saveSeed: number, balance: MissionBalance = DEFAULT_MISSION_BALANCE): { reward: Revealable; hidden: string[] } {
+/**
+ * 獎勵：只有種類 → 種類＋量級星等 → 區間 → 確切；隱藏獎勵只在最高情報度顯示。
+ * 數量一律是「成功時實際會拿到的量」：固定數在 60% 只給粗略區間、90% 給準數；
+ * 有機率的（例如六成機會才有糧草）兩段都照寫最少～最多，不寫平均值（平均值永遠拿不到）。
+ */
+export function projectReward(a: BranchAnalysis, intel: number, missionId: string, saveSeed: number, balance: MissionBalance = DEFAULT_MISSION_BALANCE): { reward: Revealable; items: MissionRewardItem[]; hidden: string[] } {
     const band = intelBandOf(intel, balance);
     const pj = balance.projection;
-    const kinds = Object.keys(a.successRewards);
+    const kinds = Object.keys(a.successRange).filter(k => a.successRange[k].max > 0);
     const hidden = intel >= balance.hiddenRevealIntel ? a.hiddenRewards : [];
-    if (band === 'blind') {
-        const ref: MissionI18nRef = kinds.length > 0
-            ? { key: 'mission.proj.reward.blind', args: [kinds.map(resRef)] }
-            : { key: 'mission.proj.reward.blind_unknown' };
-        return { reward: { state: 'hidden', text: `${kinds.map(k => RES_TEXT[k] ?? k).join('、') || '未知'}？`, i18n: [ref] }, hidden };
-    }
+    const kindsText = `${kinds.map(k => RES_TEXT[k] ?? k).join('、') || '未知'}？`;
+    const kindsRef: MissionI18nRef = kinds.length > 0
+        ? { key: 'mission.proj.reward.blind', args: [kinds.map(resRef)] }
+        : { key: 'mission.proj.reward.blind_unknown' };
+    const items: MissionRewardItem[] = kinds.map(kind => ({ kind }));
+    if (band === 'blind') return { reward: { state: 'hidden', text: kindsText, i18n: [kindsRef] }, items, hidden };
     if (band === 'vague') {
         const score = weightedScore(a.successRewards, balance);
         const stars = 1 + pj.rewardStarCuts.filter(c => score >= c).length;
-        return { reward: { state: 'hint', text: `量級：${'★'.repeat(stars)}`, value: stars, i18n: [{ key: 'mission.proj.reward.tier', args: ['★'.repeat(stars)] }] }, hidden };
+        const tierRef: MissionI18nRef = { key: 'mission.proj.reward.tier', args: ['★'.repeat(stars)] };
+        return { reward: { state: 'hint', text: `量級：${'★'.repeat(stars)}、${kindsText}`, value: stars, i18n: [tierRef, kindsRef] }, items, hidden };
     }
     const parts: string[] = [];
     const refs: MissionI18nRef[] = [];
-    for (const k of kinds) {
-        const v = Math.round(a.successRewards[k]);
-        if (band === 'full') { parts.push(`${RES_TEXT[k] ?? k} ${v}`); refs.push({ key: 'mission.proj.reward.full', args: [resRef(k), v] }); continue; }
-        const shift = (deriveUnit(saveSeed, missionId, `proj:reward:${k}`) - 0.5) * pj.rewardRangePct;
-        const lo = Math.max(0, floorStep(v * (1 - pj.rewardRangePct + shift), pj.rewardRangeStep));
-        const hi = ceilStep(v * (1 + pj.rewardRangePct + shift), pj.rewardRangeStep);
+    for (const item of items) {
+        const k = item.kind;
+        const { min, max } = a.successRange[k];
+        let lo = Math.max(0, min);
+        let hi = max;
+        if (lo === hi && band !== 'full') {
+            const shift = (deriveUnit(saveSeed, missionId, `proj:reward:${k}`) - 0.5) * pj.rewardRangePct;
+            lo = Math.max(0, floorStep(hi * (1 - pj.rewardRangePct + shift), pj.rewardRangeStep));
+            hi = ceilStep(hi * (1 + pj.rewardRangePct + shift), pj.rewardRangeStep);
+        }
+        item.lo = lo;
+        item.hi = hi;
+        if (lo === hi) { parts.push(`${RES_TEXT[k] ?? k} ${hi}`); refs.push({ key: 'mission.proj.reward.full', args: [resRef(k), hi] }); continue; }
         parts.push(`${RES_TEXT[k] ?? k} ${lo}～${hi}`);
         refs.push({ key: 'mission.proj.reward.range', args: [resRef(k), lo, hi] });
     }
-    return { reward: { state: band === 'full' ? 'exact' : 'range', text: parts.join('、') || '無', i18n: refs.length > 0 ? refs : [{ key: 'mission.proj.reward.none' }] }, hidden };
+    return { reward: { state: band === 'full' ? 'exact' : 'range', text: parts.join('、') || '無', i18n: refs.length > 0 ? refs : [{ key: 'mission.proj.reward.none' }] }, items, hidden };
 }
 
 /** 目標：低／中情報看「呈現版」（可與真相不同）；進入 clear 揭露分支目標；full 另附細節 */
@@ -289,18 +345,20 @@ export function projectMission(input: ProjectInput): MissionDetailView {
     const trueRate = lock ? lock.rate : computeFitness({ def, branch, general, intel, executorAffinity: input.executorAffinity, balance }).rate;
     const a = analyzeBranch(branch, def, inst.variant, intel, input.flags, general, trueRate, balance);
     const { risk, tags } = projectRisk(a, intel, balance);
-    const { reward, hidden } = projectReward(a, intel, inst.id, input.saveSeed, balance);
+    const { reward, items, hidden } = projectReward(a, intel, inst.id, input.saveSeed, balance);
     const cost = computeCost(def, branch, balance);
     return {
         id: inst.id, defId: def.id, title: def.text.title, brief: def.text.brief, theme: def.theme, difficulty: def.difficulty,
         titleRef: contentRef(missionTextKey.title(def.id), def.text.title), briefRef: contentRef(missionTextKey.brief(def.id), def.text.brief),
+        ...(def.text.short ? { short: def.text.short, shortRef: contentRef(missionTextKey.short(def.id), def.text.short) } : {}),
+        ...(def.scene ? { scene: def.scene } : {}),
         intel, intelBand: intelBandOf(intel, balance),
         facts: projectFacts(def, inst.id, intel, input.saveSeed, balance),
         objective: projectObjective(branch, intel, balance, def.id),
         hints: (branch.presented.hints ?? []).slice(),
         hintRefs: (branch.presented.hints ?? []).map((h) => contentRef(missionTextKey.text(def.id, h), h)),
         rate: projectRate(trueRate, intel, inst.id, input.saveSeed, balance),
-        risk, riskTags: tags, reward, hiddenRewards: hidden,
+        risk, riskTags: tags, reward, rewardItems: items, hiddenRewards: hidden,
         hiddenRewardRefs: hidden.map(h => ({ key: `mission.proj.hidden.${HIDDEN_REWARD_KEY[h] ?? h}`, fb: h })),
         cost, durationSeasons: Math.max(1, def.timing.durationSeasons + (branch.modifiers.durationDelta ?? 0)),
         expireSeason: inst.expireSeason, status: inst.status,

@@ -1,0 +1,6 @@
+{
+  "lordMarriage.title": "諸侯からの縁談",
+  "lordMarriage.body": "{lord}が使者を遣わし、{candidate}を貴家の子息へ嫁がせたいと申し出ています。いかがなさいますか。",
+  "lordMarriage.accept": "承諾",
+  "lordMarriage.decline": "辞退"
+}

@@ -8,8 +8,10 @@
  *  - 進入：生活層疊在大廳上（回大廳就銷毀疊層，大廳不動）；帶真實家臣名冊與性別，接首訪任務；
  *  - 只在幕府大廳顯示：跟著 LobbyHallHost 的顯示與層級走，別的全螢幕面板蓋上來就一起被蓋住。
  */
-import { _decorator, Color, Component, Layers, Node, UITransform, Widget } from 'cc';
+import { _decorator, Color, Component, director, Layers, Node, UITransform, Vec3, Widget } from 'cc';
+import { STREET_ENTRY_LAYOUT } from '../../core/LobbyEntryLayout';
 import { services } from '../../../core/managers/ServiceLoader';
+import { withTapSfx } from '../../core/UiTapSfx';
 import { FriendshipService } from '../../../core/services/FriendshipService';
 import type { GeneralConfig } from '../../../core/models/GeneralUnit';
 import rosterJson from '../../../../resources/data/life-roster.json';
@@ -21,7 +23,7 @@ import {
 } from '../StreetEntry';
 import type { RealGeneral } from '../StreetEntry';
 import { LifeProtoScene } from './LifeProtoScene';
-import { fitLabel, hexToColor, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
+import { hexToColor, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 
 const { ccclass } = _decorator;
 
@@ -29,9 +31,11 @@ const ENTRY_NODE = 'StreetEntryButton';
 const LAYER_NODE = 'StreetLayer';
 const HALL_NODE = 'LobbyHallHost';
 /** 按鈕大小（設計解析度 px；整個 Canvas 會隨螢幕縮放） */
-const BTN_W = 220;
-const BTN_H = 84;
+const BTN_W = STREET_ENTRY_LAYOUT.width;
+const BTN_H = STREET_ENTRY_LAYOUT.height;
 const POLL_SEC = 0.4;
+/** 文字區起點（圖示在左側 0~LABEL_X，文字不可進入這一帶） */
+const LABEL_X = 84;
 
 const GOLD = hexToColor('E8C879');
 const GOLD_DIM = hexToColor('8A7B58');
@@ -46,6 +50,15 @@ function qaStreetOpen(): boolean {
     }
 }
 
+/** 大街目前是否開放（「出去逛逛」鈕與「生活」鈕共用同一判斷） */
+export function currentStreetEntryState(): ReturnType<typeof streetEntryState> {
+    const session = services().session;
+    return streetEntryState({
+        firstBattleDone: session.firstBattleCleared || qaStreetOpen(),
+        seasonIndex: session.gameTime.totalSeasonsElapsed + 1,
+    });
+}
+
 function toReal(g: GeneralConfig): RealGeneral {
     return { id: g.id, name: g.name, gender: g.gender, faction: g.faction as unknown as string };
 }
@@ -58,15 +71,22 @@ export class LifeStreetEntryButton extends Component {
     private gateIcon!: Node;
     private lockIcon!: Node;
     private label!: ReturnType<typeof makeLabel>;
+    private caption!: ReturnType<typeof makeLabel>;
     private acc = 0;
     private opened = false;
     private lastOpen: boolean | null = null;
 
-    /** 大廳就緒後呼叫一次：放入口鈕（已存在就不重放） */
+    /**
+     * 大廳就緒後呼叫一次：放入口鈕（已存在就不重放）。
+     * 安裝時大廳殿（LobbyHallHost）常還沒掛好，build 會把鈕設為 inactive；inactive 的組件不跑 update，
+     * 所以由排程器在 Canvas 上常駐輪詢，殿內掛好後把鈕叫醒（PROG-2-10815）。
+     */
     public static install(canvas: Node): void {
-        if (canvas.getChildByName(ENTRY_NODE)) return;
-        const n = newUiNode(ENTRY_NODE, canvas);
-        n.addComponent(LifeStreetEntryButton).build(canvas);
+        if (!canvas.getChildByName(ENTRY_NODE)) {
+            const n = newUiNode(ENTRY_NODE, canvas);
+            n.addComponent(LifeStreetEntryButton).build(canvas);
+        }
+        startEntryKeeper(canvas);
     }
 
     private build(canvas: Node): void {
@@ -81,8 +101,8 @@ export class LifeStreetEntryButton extends Component {
         w.isAlignBottom = true;
         w.isAbsoluteRight = false;
         w.isAbsoluteBottom = false;
-        w.right = 0.02;
-        w.bottom = 0.115;
+        w.right = STREET_ENTRY_LAYOUT.rightFrac;
+        w.bottom = STREET_ENTRY_LAYOUT.bottomFrac;
         w.alignMode = Widget.AlignMode.ALWAYS;
         w.updateAlignment();
 
@@ -93,13 +113,15 @@ export class LifeStreetEntryButton extends Component {
         this.gateIcon = this.buildGateIcon(root);
         this.lockIcon = this.buildLockIcon(root);
         this.label = makeLabel(root, 'Label', 34, GOLD);
-        const lx = 84;
-        placeBox(this.label.node, lx, 0, BTN_W - lx - 8, BTN_H);
-        fitLabel(this.label, BTN_W - lx - 8, BTN_H, 2);
+        placeBox(this.label.node, LABEL_X, 0, BTN_W - LABEL_X - 8, BTN_H);
         this.label.string = services().i18n.t('life.street_entry.label');
+        // 上鎖時鎖頭在字的左邊，字下方再加一行小字說明開放時機（不蓋住「出去逛逛」）
+        this.caption = makeLabel(root, 'Caption', 22, GOLD_DIM);
+        placeBox(this.caption.node, LABEL_X, 4, BTN_W - LABEL_X - 8, 26);
+        this.caption.node.active = false;
         // 整顆鈕以左下為原點排版，位置交給 Widget；內容偏移半個尺寸讓中心對齊
         for (const c of root.children) c.setPosition(c.position.x - BTN_W / 2, c.position.y - BTN_H / 2, 0);
-        root.on(Node.EventType.TOUCH_END, () => this.onTap());
+        root.on(Node.EventType.TOUCH_END, withTapSfx(() => this.onTap()));
         this.refresh(true);
     }
 
@@ -143,7 +165,7 @@ export class LifeStreetEntryButton extends Component {
         return { firstBattleDone: session.firstBattleCleared || qaStreetOpen(), seasonIndex: session.gameTime.totalSeasonsElapsed + 1 };
     }
 
-    private refresh(force = false): void {
+    public refresh(force = false): void {
         const hall = this.canvas.getChildByName(HALL_NODE);
         const visible = !!hall && hall.active && !this.opened;
         if (this.node.active !== visible) this.node.active = visible;
@@ -151,14 +173,31 @@ export class LifeStreetEntryButton extends Component {
         // 跟著大廳層級：別的面板被拉到前面時，鈕就被蓋在下面
         const want = Math.min(this.canvas.children.length - 1, hall!.getSiblingIndex() + 1);
         if (this.node.getSiblingIndex() !== want) this.node.setSiblingIndex(want);
-        const open = streetEntryState(this.facts()).open;
+        const open = currentStreetEntryState().open;
         if (!force && open === this.lastOpen) return;
         this.lastOpen = open;
         this.gateIcon.active = open;
         this.lockIcon.active = !open;
         this.label.color = open ? GOLD : GOLD_DIM;
+        this.applyLockedText(open);
         setBoxColor(this.body, open ? BODY : BODY_DIM);
         setBoxColor(this.frame, open ? GOLD : GOLD_DIM);
+    }
+
+    /** 上鎖時：主字上移、下方顯示開放時機小字；開放時還原置中 */
+    private applyLockedText(open: boolean): void {
+        const state = currentStreetEntryState();
+        const key = 'life.street_entry.locked_caption';
+        const text = open || state.lockedReason !== 'first-battle' ? '' : services().i18n.t(key);
+        const caption = text === key ? '' : text; // 缺譯時不顯示鍵名，點下去仍有提示字
+        this.caption.string = caption;
+        this.caption.node.active = caption.length > 0;
+        const off = new Vec3(-BTN_W / 2, -BTN_H / 2, 0);
+        const w = BTN_W - LABEL_X - 8;
+        const y = caption ? 30 : 0;
+        const h = caption ? BTN_H - 34 : BTN_H;
+        this.label.node.setPosition(LABEL_X + off.x, y + off.y, 0);
+        this.label.node.getComponent(UITransform)!.setContentSize(w, h);
     }
 
     public update(dt: number): void {
@@ -169,10 +208,10 @@ export class LifeStreetEntryButton extends Component {
     }
 
     private onTap(): void {
-        const state = streetEntryState(this.facts());
+        const state = currentStreetEntryState();
         const s = services();
         if (!state.open) {
-            if (state.lockedHintKey) s.event.emit('SHOW_TOAST', { message: s.i18n.t(state.lockedHintKey), duration: 3 });
+            if (state.lockedHintKey) s.event.emit('SHOW_TOAST', { message: s.i18n.t(state.lockedHintKey, ...state.lockedHintArgs), duration: 3 });
             return;
         }
         void this.openStreet();
@@ -236,4 +275,28 @@ export class LifeStreetEntryButton extends Component {
             console.warn('[LifeStreetEntry] 進入大街失敗', err);
         }
     }
+}
+
+/**
+ * Canvas 常駐輪詢（PROG-2-10815）：入口鈕被設 inactive 時組件不跑 update，由排程器叫醒 refresh。
+ * 不另外宣告 Component：Cocos 規定一個腳本檔只能有一個 @ccclass Component（錯誤 3615），
+ * 多一個會讓大廳開機失敗（整合版 night-int-1206 實證）。
+ */
+const entryKeeper: { canvas: Node | null } = { canvas: null };
+
+function tickEntryKeeper(): void {
+    const canvas = entryKeeper.canvas;
+    if (!canvas || !canvas.isValid) {
+        if (canvas) director.getScheduler().unschedule(tickEntryKeeper, canvas);
+        entryKeeper.canvas = null;
+        return;
+    }
+    canvas.getChildByName(ENTRY_NODE)?.getComponent(LifeStreetEntryButton)?.refresh();
+}
+
+function startEntryKeeper(canvas: Node): void {
+    if (entryKeeper.canvas === canvas) return;
+    if (entryKeeper.canvas) director.getScheduler().unschedule(tickEntryKeeper, entryKeeper.canvas);
+    entryKeeper.canvas = canvas;
+    director.getScheduler().schedule(tickEntryKeeper, canvas, POLL_SEC);
 }

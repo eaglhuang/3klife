@@ -10,14 +10,15 @@
 import { assert, TestSuite } from './TestRunner';
 import {
     TACTIC_VFX_BUDGET, TACTIC_VFX_GROUPS, TACTIC_VFX_RECIPES, capHitCells, grantTacticParticles,
-    setPendingTacticHit, takePendingTacticHit, tacticHitTotalSec, tacticVfxGroupOf,
+    clearPendingTacticHit, setPendingTacticHit, takePendingTacticHit, tacticHitTotalSec, tacticVfxGroupOf,
 } from '../assets/scripts/battle/shared/TacticVfxGroups';
 
 export function createTacticVfxGroupsSuite(): TestSuite {
     const suite = new TestSuite('TacticVfxGroups (戰法分組特效 PROG-2-10138)');
 
     suite.test('代表性戰法歸到正確的組', () => {
-        assert.equals('fire', tacticVfxGroupOf('zhou-yu-inferno'));
+        assert.equals('inferno', tacticVfxGroupOf('zhou-yu-inferno')); // 火攻：專屬組（PROG-2-10240 表優先）
+        assert.equals('fire', tacticVfxGroupOf('tally-fire-chain')); // 其他火計仍走第一批 fire 組
         assert.equals('fire', tacticVfxGroupOf('tally-fire-chain'));
         assert.equals('fire', tacticVfxGroupOf('tally-fire-god-hunt'));
         assert.equals('water', tacticVfxGroupOf('sun-quan-tide'));
@@ -91,6 +92,12 @@ export function createTacticVfxGroupsSuite(): TestSuite {
         const hit = takePendingTacticHit('b');
         assert.equals('heal', hit?.group);
         assert.equals(null, takePendingTacticHit('b'));
+    });
+
+    suite.test('換場清除：clearPendingTacticHit 後，同 skillId 的舊命中格不可被取走（PROG-2-11317）', () => {
+        setPendingTacticHit({ skillId: 'stale', group: 'fire', cells: [{ lane: 0, depth: 0 }] });
+        clearPendingTacticHit();
+        assert.equals(null, takePendingTacticHit('stale'));
     });
 
     return suite;

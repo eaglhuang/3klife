@@ -331,6 +331,23 @@ export class LifeWorksLedger {
         return { outcome, work };
     }
 
+    /**
+     * 專屬玩法成品直接入帳本（PROG-2-12179）：練習小遊戲做出的成品（如鑄劍）不走配方試做，
+     * 以玩法算出的分數定品質，名稱由呼叫端依成品表與語系帶入。回傳新作品。
+     */
+    public addPracticeWork(input: { recipeId: string; name: string; score: number; generalId: string; skillId: string; lv: number; familyName: string; year: number; season: number; seed?: string }): LifeWork {
+        const uid = `w_${this._nextUid++}`;
+        const work: LifeWork = {
+            uid, recipeId: input.recipeId, seed: input.seed ?? `practice:${uid}:${input.year}:${input.season}`,
+            quality: qualityOfScore(this._affix, input.score), score: input.score, affixIds: [], customName: input.name,
+            engraving: { familyName: input.familyName }, makers: [{ generalId: input.generalId, skillId: input.skillId, lv: input.lv }],
+            ownerId: input.generalId, heirloom: false, heirloomChain: [], createdAt: { year: input.year, season: input.season },
+        };
+        this._works.set(uid, work);
+        this.compress();
+        return work;
+    }
+
     public rename(uid: string, name: string): NameResult {
         const w = this._works.get(uid);
         return w ? renameWork(w, name, this._affix) : { ok: false, reason: 'empty' };
@@ -354,6 +371,20 @@ export class LifeWorksLedger {
 
     /** 傳家寶鎖定：不能分解或賣店。 */
     public canDissolve(uid: string): boolean { const w = this._works.get(uid); return !!w && !w.heirloom; }
+
+    /** 從帳本移除作品（雜貨鋪賣出用）；傳家寶不可移除，回 false。存檔由呼叫端寫。 */
+    public removeWork(uid: string): boolean {
+        if (!this.canDissolve(uid)) return false;
+        return this._works.delete(uid);
+    }
+
+    /** 作品送人後移出帳本；傳家寶不給送（同分解鎖定）。找不到或不可送回 undefined。 */
+    public take(uid: string): LifeWork | undefined {
+        const w = this._works.get(uid);
+        if (!w || w.heirloom) return undefined;
+        this._works.delete(uid);
+        return w;
+    }
 
     /** 傳了幾代（初始持有者不算一代）。 */
     public generations(uid: string): number { return Math.max(0, (this._works.get(uid)?.heirloomChain.length ?? 0) - 1); }

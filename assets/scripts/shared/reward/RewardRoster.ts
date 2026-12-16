@@ -116,7 +116,7 @@ export function queryRoster(roster: readonly RosterMember[], query: RosterQuery,
     if (query.ref !== undefined) { restrictIds = true; for (const id of refs[query.ref] ?? []) allowIds.add(id); }
     if (query.ids !== undefined) {
         const ids = new Set(textList(query.ids));
-        if (restrictIds) { for (const id of [...allowIds]) if (!ids.has(id)) allowIds.delete(id); } else { for (const id of ids) allowIds.add(id); }
+        if (restrictIds) { for (const id of Array.from(allowIds)) if (!ids.has(id)) allowIds.delete(id); } else { for (const id of ids) allowIds.add(id); }
         restrictIds = true;
     }
     const banned = new Set<string>(textList(query.excludeIds));
@@ -144,7 +144,7 @@ export function queryItems(items: readonly ItemMember[], query: ItemQuery, refs:
     if (query.ref !== undefined) { restrictIds = true; for (const id of refs[query.ref] ?? []) allowIds.add(id); }
     if (query.ids !== undefined) {
         const ids = new Set(textList(query.ids));
-        if (restrictIds) { for (const id of [...allowIds]) if (!ids.has(id)) allowIds.delete(id); } else { for (const id of ids) allowIds.add(id); }
+        if (restrictIds) { for (const id of Array.from(allowIds)) if (!ids.has(id)) allowIds.delete(id); } else { for (const id of ids) allowIds.add(id); }
         restrictIds = true;
     }
     const banned = new Set<string>(textList(query.excludeIds));

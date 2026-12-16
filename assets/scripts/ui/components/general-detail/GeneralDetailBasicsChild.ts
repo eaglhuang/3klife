@@ -22,6 +22,9 @@ import { isYouthGeneral, youthCanEnroll } from '../../../core/services/StarterYo
 import { formatGeneralDisplayName } from '../../../core/models/GeneralTitle';
 import { mask, formatFaction, formatRole, formatStatus } from './GeneralDetailFormatters';
 import { UCUFLogger, LogCategory } from '../../../core/utils/UCUFLogger';
+import { services } from '../../../core/managers/ServiceLoader';
+import { tr } from '../../world/anim/WorldMapI18n';
+import { buildMentorLines, GENERAL_MENTOR_LINE_ENABLED, GENERAL_MENTOR_LINE_MAX } from './GeneralMentorLine';
 
 export class GeneralDetailBasicsChild extends ChildPanelBase {
     override dataSource = 'config';
@@ -40,6 +43,9 @@ export class GeneralDetailBasicsChild extends ChildPanelBase {
     private _lLifespan!: Label;
     private _lVitality!: Label;
     private _lSource!:   Label;
+    private _mentorRow: Node | null = null;
+    private _mentorNames: Array<Label | null> = [];
+    private _mentorBadges: Array<Label | null> = [];
     private _lLifespanTitle: Label | null = null;
     private _lVitalityTitle: Label | null = null;
     private _lifespanFill: Node | null = null;
@@ -72,6 +78,12 @@ export class GeneralDetailBasicsChild extends ChildPanelBase {
         this._lVitalityTitle = this._optionalLabel(h, 'StatusRowTwo/VitalityCard/VitalityLabel');
         this._lifespanFill = h.getChildByPath(`${GeneralDetailBasicsChild.ROOT_PATH}/StatusRowThree/LifespanCard/LifespanMeterFill`);
         this._vitalityFill = h.getChildByPath(`${GeneralDetailBasicsChild.ROOT_PATH}/StatusRowTwo/VitalityCard/VitalityMeterFill`);
+        this._mentorRow = h.getChildByPath(`${GeneralDetailBasicsChild.ROOT_PATH}/StatusRowFour`);
+        for (let i = 0; i < GENERAL_MENTOR_LINE_MAX; i++) {
+            this._mentorNames.push(this._optionalLabel(h, `StatusRowFour/MentorCard/MentorName${i}`));
+            this._mentorBadges.push(this._optionalLabel(h, `StatusRowFour/MentorCard/MentorBadge${i}`));
+        }
+        this._setOptional(this._optionalLabel(h, 'StatusRowFour/MentorCard/MentorLabel'), tr('ui.general.mentor.label', '師承'));
         const fillTransform = this._lifespanFill?.getComponent(UITransform);
         if (fillTransform && fillTransform.width > 0) this._meterWidth = fillTransform.width;
         if (this._lastData) this.onDataUpdate(this._lastData);
@@ -103,6 +115,7 @@ export class GeneralDetailBasicsChild extends ChildPanelBase {
         this._set(this._lVitality, vit ? vit.text : this.t('ui.general.basics.unlocked'));
         this._setOptional(this._lVitalityTitle, vit ? vit.titleText : '精力');
         this._applyMeter(this._vitalityFill, vit ? vit.ratio : 0, vit ? vit.color : null);
+        this._applyMentorLines(cfg);
         this._set(this._lSource, appendDeathLegacyHint(mask(cfg.source, this.t('ui.general.basics.source_unlisted')), cfg.status));
     }
 
@@ -132,6 +145,29 @@ export class GeneralDetailBasicsChild extends ChildPanelBase {
             throw new Error(`[BasicsChild] 節點 ${fullPath} 缺少 Label 元件`);
         }
         return lbl;
+    }
+
+    /** 師承：沒有資料就整列隱藏；最多 2 筆；徽記色金／銀／灰。 */
+    private _applyMentorLines(cfg: GeneralConfig): void {
+        if (!this._mentorRow) return;
+        const lines = buildMentorLines({
+            generalId: cfg.id,
+            enabled: GENERAL_MENTOR_LINE_ENABLED,
+            generalName: (id) => services().session.roster.find((g) => g.id === id)?.name,
+            tr,
+        });
+        this._mentorRow.active = lines.length > 0;
+        for (let i = 0; i < GENERAL_MENTOR_LINE_MAX; i++) {
+            const name = this._mentorNames[i];
+            const badge = this._mentorBadges[i];
+            const line = lines[i];
+            if (name) { name.string = line ? line.mentorName : ''; name.node.active = !!line; }
+            if (badge) {
+                badge.string = line ? line.badgeText : '';
+                badge.node.active = !!line;
+                if (line) { const c = new Color(); Color.fromHEX(c, line.badgeColor); badge.color = c; }
+            }
+        }
     }
 
     private _set(label: Label | null, text: string): void {

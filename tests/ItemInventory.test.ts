@@ -59,7 +59,7 @@ function multiConfig(): ItemConfigV1 {
             { id: 'HEIRLOOM', kind: 'treasure', stack: { mode: 'stackable', max: null }, bind: 'household', overflow: null },
         ],
         holders: [
-            ...DEFAULT_ITEM_CONFIG.holders,
+            ...DEFAULT_ITEM_CONFIG.holders.filter((h) => h.kind !== 'general'),
             { kind: 'general', aliasKey: 'holder.general.name', containers: [{ id: 'bag', accepts: ['equipment', 'consumable'], capacity: 2 }] },
         ],
     });
@@ -135,7 +135,7 @@ export function createItemInventorySuite(): TestSuite {
         assert.equals(DEFAULT_ITEM_CONFIG, normalizeItemConfig(null));
         const cfg = normalizeItemConfig({ items: [{ id: '', kind: 'token' }, { id: 'X', kind: 'nope' }], holders: DEFAULT_ITEM_CONFIG.holders });
         assert.equals(0, cfg.items.length);
-        assert.equals(1, cfg.holders.length);
+        assert.equals(DEFAULT_ITEM_CONFIG.holders.length, cfg.holders.length);
     });
 
     suite.test('planGrant：未滿正常入庫；超過上限收滿並把多的折金；沒有溢出設定整筆拒收；退還不受上限限制', () => {

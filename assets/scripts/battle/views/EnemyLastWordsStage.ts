@@ -211,7 +211,7 @@ export class EnemyLastWordsStage {
         // 立繪框：遮罩與框同大（半身像恰好填滿，不被裁；退回全身立繪時只露上半身）
         const b = this.portraitBox;
         const clip = makeNode('PortraitClip', panel, b.w, b.h, b.x + b.w / 2, b.y + b.h / 2);
-        clip.addComponent(Mask).type = Mask.Type.RECT;
+        clip.addComponent(Mask).type = Mask.Type.GRAPHICS_RECT;
         this.clipNode = clip;
         const portraitNode = makeNode('Portrait', clip, 1, 1, 0, 0);
         this.portrait = portraitNode.addComponent(Sprite);
@@ -279,6 +279,11 @@ export class EnemyLastWordsStage {
     private armIdle(): void {
         if (this.idleTimer) clearTimeout(this.idleTimer);
         this.idleTimer = setTimeout(() => this.advance(), ENEMY_STAGE_IDLE_ADVANCE_SEC * 1000);
+    }
+
+    /** 離開戰場時強制收掉：清閒置計時器、銷毀節點並 resolve（不留尚未觸發的計時器）。 */
+    public dispose(): void {
+        this.close();
     }
 
     /** 收掉演出（講完、或跳過）：銷毀節點並 resolve。重複呼叫無效。 */

@@ -46,6 +46,7 @@ export function createYouzhouGimmickSuite(): TestSuite {
 
     suite.test('第 10 回合胡騎犯邊須先處理', () => {
         const s = fresh();
+        s.seasonEventsDrawn = [0, 1, 2, 3]; // 季事件另有測試覆蓋，這裡只測胡騎
         s.currentTurn = 9;
         s.energy = 100;
         const t = train(s);
@@ -56,7 +57,7 @@ export function createYouzhouGimmickSuite(): TestSuite {
         assert.isTrue(threw);
         const u = resolveAcademyAction(t, { actionType: 'GIMMICK_INTERACT', selectedOptionId: 'SKIRMISH:A' }, G);
         assert.equals(null, G.blockingInteraction!(u));
-        assert.isTrue(u.chronicles.some((c) => c.title === '白馬衝陣'));
+        assert.isTrue(u.chronicles.some((c) => c.kind === 'YOUZHOU_CHARGE'));
     });
 
     suite.test('休養回合選休息也會消化', () => {

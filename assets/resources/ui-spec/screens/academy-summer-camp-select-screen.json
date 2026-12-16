@@ -1,0 +1,17 @@
+{
+  "id": "academy-summer-camp-select-screen",
+  "version": 1,
+  "uiId": "AcademySummerCampSelect",
+  "layer": "Popup",
+  "bundle": "lobby_ui",
+  "layout": "academy-summer-camp-select-main",
+  "skin": "academy-summer-camp-select-default",
+  "validation": {
+    "devices": [
+      "phone-16-9",
+      "phone-19_5-9",
+      "tablet-4-3"
+    ],
+    "allowMissingSkin": false
+  }
+}

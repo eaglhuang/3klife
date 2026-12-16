@@ -1,0 +1,166 @@
+{
+  "id": "academy-summer-event-popup-main",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "root": {
+    "type": "container",
+    "name": "AcademySummerEventPopupRoot",
+    "widget": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "children": [
+      {
+        "type": "panel",
+        "name": "AcademySummerEventPopupBackdrop",
+        "widget": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "skinSlot": "academy.summerpopup.backdrop.bg"
+      },
+      {
+        "type": "panel",
+        "name": "SummerEventPopupPanel",
+        "widget": {
+          "left": "20%",
+          "right": "20%",
+          "top": "14%",
+          "bottom": "14%"
+        },
+        "skinSlot": "academy.summerpopup.panel.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "SummerEventHeading",
+            "widget": {
+              "left": "5%",
+              "right": "5%",
+              "top": "4%",
+              "bottom": "86%"
+            },
+            "id": "summerEventHeading",
+            "text": "",
+            "styleSlot": "academy.summerpopup.label.heading"
+          },
+          {
+            "type": "label",
+            "name": "SummerEventTitle",
+            "widget": {
+              "left": "5%",
+              "right": "5%",
+              "top": "14%",
+              "bottom": "72%"
+            },
+            "id": "summerEventTitle",
+            "text": "",
+            "styleSlot": "academy.summerpopup.label.title"
+          },
+          {
+            "type": "label",
+            "name": "SummerEventLine",
+            "widget": {
+              "left": "5%",
+              "right": "5%",
+              "top": "26%",
+              "bottom": "50%"
+            },
+            "id": "summerEventLine",
+            "text": "",
+            "styleSlot": "academy.summerpopup.label.line"
+          },
+          {
+            "type": "label",
+            "name": "SummerEventStatsTitle",
+            "widget": {
+              "left": "5%",
+              "right": "55%",
+              "top": "54%",
+              "bottom": "40%"
+            },
+            "id": "summerEventStatsTitle",
+            "text": "",
+            "styleSlot": "academy.summerpopup.label.sectionTitle"
+          },
+          {
+            "type": "label",
+            "name": "SummerEventStats",
+            "widget": {
+              "left": "45%",
+              "right": "5%",
+              "top": "54%",
+              "bottom": "40%"
+            },
+            "id": "summerEventStats",
+            "text": "",
+            "styleSlot": "academy.summerpopup.label.value"
+          },
+          {
+            "type": "label",
+            "name": "SummerEventMoodTitle",
+            "widget": {
+              "left": "5%",
+              "right": "55%",
+              "top": "62%",
+              "bottom": "32%"
+            },
+            "id": "summerEventMoodTitle",
+            "text": "",
+            "styleSlot": "academy.summerpopup.label.sectionTitle"
+          },
+          {
+            "type": "label",
+            "name": "SummerEventMood",
+            "widget": {
+              "left": "45%",
+              "right": "5%",
+              "top": "62%",
+              "bottom": "32%"
+            },
+            "id": "summerEventMood",
+            "text": "",
+            "styleSlot": "academy.summerpopup.label.value"
+          },
+          {
+            "type": "button",
+            "name": "SummerEventConfirm",
+            "widget": {
+              "left": "35%",
+              "right": "35%",
+              "top": "78%",
+              "bottom": "8%"
+            },
+            "id": "summerEventConfirm",
+            "skinSlot": "academy.summerpopup.confirm.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "SummerEventConfirmLabel",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "10%",
+                  "bottom": "10%"
+                },
+                "id": "summerEventConfirmLabel",
+                "text": "",
+                "styleSlot": "academy.summerpopup.label.confirm"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

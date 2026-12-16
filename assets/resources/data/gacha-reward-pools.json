@@ -7,6 +7,7 @@
     "gacha.general.up.sr": ["zhang-liao", "pang-tong", "xu-zhu", "dian-wei"],
     "gacha.heroine.up.ssr": ["diao-chan"],
     "gacha.heroine.exclude": [],
+    "gacha.heroine.normal.ssr": ["sun-shang-xiang", "cai-yan", "bian-fu-ren", "wang-yuan-ji", "zhu-rong-furen", "bu-lian-shi"],
     "gacha.support.up.ssr": ["SUP_HUA_TUO"],
     "gacha.support.up.sr": ["SUP_PANG_DEGONG", "SUP_HUANG_YUEYING"],
     "gacha.destiny.stars": ["zhang-fei", "wei-yan", "xiahou-dun", "zhang-he", "sun-ce", "gan-ning"]
@@ -58,7 +59,7 @@
       },
       "entries": [
         { "tier": "SSR", "group": "up", "effect": { "kind": "general" }, "rosterQuery": { "ref": "gacha.heroine.up.ssr", "gender": "female" } },
-        { "tier": "SSR", "group": "normal", "effect": { "kind": "general" }, "rosterQuery": { "rarity": "SSR", "gender": "female", "excludeRefs": ["gacha.heroine.up.ssr", "gacha.heroine.exclude"] } },
+        { "tier": "SSR", "group": "normal", "effect": { "kind": "general" }, "rosterQuery": { "ref": "gacha.heroine.normal.ssr", "gender": "female", "excludeRefs": ["gacha.heroine.up.ssr", "gacha.heroine.exclude"] } },
         { "tier": "SR", "effect": { "kind": "general" }, "rosterQuery": { "rarity": "SR", "gender": "female", "excludeRefs": ["gacha.heroine.exclude"] } },
         { "tier": "R", "effect": { "kind": "general" }, "rosterQuery": { "rarity": "R", "gender": "female", "excludeRefs": ["gacha.heroine.exclude"] } }
       ],

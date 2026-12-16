@@ -1,7 +1,7 @@
 import { assert, TestSuite } from './TestRunner';
 import { buildDestinyOpeningResults } from '../assets/scripts/ui/core/DestinyOpeningResult';
 import {
-    countPullResultRarities, coverCropRect, fitContain, pickTopGachaResult, pullResultRarityLabel,
+    COMMERCIAL_BAND_TO_DISPLAY_TIER, commercialDisplayTier, countPullResultRarities, coverCropRect, fitContain, pickTopGachaResult, pullResultRarityLabel,
     raritySummaryCellActives, raritySummarySlots, renderedBoxAspect,
 } from '../assets/scripts/ui/core/GachaResultRanking';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
@@ -25,6 +25,30 @@ export function createDestinyOpeningResultSuite(): TestSuite {
         const generals = [general('c', '丙', 'rare'), general('d', '丁', 'epic'), general('e', '戊', 'epic')];
         const results = buildDestinyOpeningResults(['c', 'd', 'e'], generals);
         assert.equals('d', pickTopGachaResult(results)?.general.id);
+    });
+    suite.test('商業化顯示等階對映：white=N、green/blue=R、purple=SR、gold 以上=SSR（PROG-2-12286）', () => {
+        const mk = (id: string, tier: string, stat: number, gender = '男') => ({
+            general: { id, name: id, gender, characterCategory: 'general', str: stat, int: stat, lea: stat, pol: stat, cha: stat } as unknown as GeneralConfig,
+            rarityTier: tier,
+        }) as unknown as Parameters<typeof commercialDisplayTier>[0];
+        assert.equals('common', commercialDisplayTier(mk('x1', 'common', 50)));
+        assert.equals('rare', commercialDisplayTier(mk('x2', 'rare', 60)));
+        assert.equals('rare', commercialDisplayTier(mk('x3', 'epic', 70)));
+        assert.equals('epic', commercialDisplayTier(mk('x4', 'legendary', 80)));
+        assert.equals('legendary', commercialDisplayTier(mk('cao-cao', 'epic', 70)));
+        assert.equals('SSR', pullResultRarityLabel(commercialDisplayTier(mk('liu-bei', 'common', 50))));
+        assert.equals('legendary', COMMERCIAL_BAND_TO_DISPLAY_TIER.gold);
+        assert.equals('legendary', COMMERCIAL_BAND_TO_DISPLAY_TIER.red);
+        assert.equals('legendary', COMMERCIAL_BAND_TO_DISPLAY_TIER.rainbow);
+        assert.equals('rare', COMMERCIAL_BAND_TO_DISPLAY_TIER.green);
+        assert.equals('rare', COMMERCIAL_BAND_TO_DISPLAY_TIER.blue);
+    });
+    suite.test('pickTopGachaResult 以商業化顯示等階為主：精選金階贏過平衡 tier 較高的一般武將', () => {
+        const r = (id: string, tier: string, stat: number) => ({
+            general: { id, name: id, gender: '男', characterCategory: 'general', str: stat, int: stat, lea: stat, pol: stat, cha: stat } as unknown as GeneralConfig,
+            rarityTier: tier, drawIndex: 1, displayText: '', poolId: 'p', actionType: 'single', currencyKey: 'gems',
+        }) as unknown as Parameters<typeof pickTopGachaResult>[0][number];
+        assert.equals('zhao-yun', pickTopGachaResult([r('a', 'epic', 70), r('zhao-yun', 'rare', 60)])?.general.id);
     });
     suite.test('fitContain 等比放進框內，不拉伸', () => {
         const tall = fitContain(660, 980, 720, 1280);

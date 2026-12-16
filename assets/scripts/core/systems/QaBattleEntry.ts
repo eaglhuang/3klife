@@ -36,11 +36,14 @@ import {
 import { AI_TROOP_CODE_TO_TYPE } from './AiDeployTroopPick';
 import { isStageUnlocked } from './StageChainProgress';
 import { QA_TIME_QUERY } from './QaTimeScale';
+import { QA_SAVE_PARAM } from '../storage/QaSaveSlot';
 import { provisionalTeachingSpirit } from './TeachingSpiritProvisional';
 
 /** 網址參數名稱（單一出處，文件與測試共用） */
 export const QA_BATTLE_QUERY = {
     enable: 'qaBattle',
+    // 與直進戰場並用的獨立存檔（QaSaveSlot）：?qaSave=fresh 時存檔走 qa-fresh: 前綴，不走記憶體暫存
+    save: QA_SAVE_PARAM,
     encounter: 'qaEncounter',
     player: 'qaPlayer',
     enemy: 'qaEnemy',
@@ -51,8 +54,14 @@ export const QA_BATTLE_QUERY = {
     playerHp: 'qaPlayerHp',
     enemyHp: 'qaEnemyHp',
     playerFame: 'qaPlayerFame',
+    // 盟軍援軍（PROG-2-12169）：qaAllyAid=<武將名>，驗證底部盟軍列與第 2 回合到場
+    allyAid: 'qaAllyAid',
+    // 盟軍戰後結算用：=1 時盟軍帶一組假的盟約識別（ref），讓 QA 路徑也走戰後結算（會寫入 QA 存檔）
+    allyRef: 'qaAllyRef',
     // 持有虎符登記（PROG-2-10490）：由 BattleScene._qaGrantTallyCards 讀取，這裡只是不被擋下
     tally: 'qaTally',
+    // qaTally=mixed 的七階輪播頁（PROG-2-11007）：由 QaTallyFixture 讀取，同樣不被擋下
+    tallyPage: 'qaTallyPage',
     // 以下兩項由 QaTimeScale 處理（PROG-2-9405），列在這裡只是不被「不認得的參數」擋下
     slow: QA_TIME_QUERY.slow,
     time: QA_TIME_QUERY.time,
@@ -228,6 +237,11 @@ export function resolveQaBattle(
     if (playerHp !== null) params.qaPlayerGeneralHp = playerHp;
     if (enemyHp !== null) params.qaEnemyGeneralHp = enemyHp;
     if (playerFame !== null) params.qaPlayerGeneralFame = playerFame;
+    const allyName = optional(query, QA_BATTLE_QUERY.allyAid);
+    if (allyName) {
+      const withRef = optional(query, QA_BATTLE_QUERY.allyRef) === '1';
+      params.allyAid = { generalName: allyName, nationName: allyName, troop: 'infantry', ...(withRef ? { ref: { battleId: 'qa-battle', nationId: 'qa-nation', generalId: allyName } } : {}) };
+    }
     return { requested: true, ok: true, params, tempRoster };
 }
 

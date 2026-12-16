@@ -7,7 +7,7 @@
     "name": "NeedDeployHintRoot",
     "width": 320,
     "height": 48,
-    "widget": { "top": 184, "left": 290 },
+    "widget": { "top": 200, "left": 290 },
     "skinSlot": "needDeploy.bg",
     "children": [
       {

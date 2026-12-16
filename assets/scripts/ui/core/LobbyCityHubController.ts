@@ -10,6 +10,8 @@
 
 import { RELATION_TIER_LABEL, relationTier, type RivalWorld } from '../../core/systems/RivalNations';
 import { lobbyActionLock, lockedActionLabel } from '../../core/systems/OfficerFeatureUnlocks';
+import type { CityProfile } from '../../core/city/CityProfile';
+import { resolveCityTravel, type TravelCityNode } from '../../core/city/CityTravelRange';
 
 export type LobbyCategoryId = 'sortie' | 'generals' | 'domestic' | 'nurture' | 'shop';
 
@@ -112,6 +114,10 @@ export interface LobbyCityHubInput {
     readonly categoryBadges?: Partial<Record<LobbyCategoryId, string>>;
     /** 官職階位（PROG-2-9151）：沒給就不鎖任何按鈕；有給時未達門檻的子功能顯示「🔒名稱・X開放」 */
     readonly officerTier?: number;
+    /** 目前檢視的城市（PROG-M2 兩城切換）；沒給就維持主城（新野）顯示 */
+    readonly city?: CityProfile | null;
+    /** 文字翻譯注入（i18n）；沒給就用預設中文 */
+    readonly translate?: CityHubTranslate;
 }
 
 export interface LobbyCityHubFlowView {
@@ -189,6 +195,8 @@ export function buildLobbyCityHubView(input: LobbyCityHubInput): LobbyCityHubFlo
         cityFaction: `陣營　${PLAYER_HOME_CITY.faction}`,
         cityRivals: rivalSummaryText(input.rivals),
     };
+    if (input.city) Object.assign(texts, buildCityHubCityTexts(input.city, input.territoryCount, input.translate));
+    texts.citySwitchLabel = (input.translate ?? DEFAULT_TRANSLATE)('ui.cityHub.switch', '換城');
     const actives: Record<string, boolean> = { subMenu: input.openCategory !== null };
     const open = LOBBY_CATEGORIES.find(c => c.id === input.openCategory);
     texts.subMenuTitle = open ? open.label : '';
@@ -206,4 +214,64 @@ export function buildLobbyCityHubView(input: LobbyCityHubInput): LobbyCityHubFlo
         texts[`${categoryButtonId(c.id)}Label`] = c.id === input.openCategory ? `▲ ${c.label}${badge}` : `${c.label}${badge}`;
     }
     return { texts, actives, visibleSubCount };
+}
+
+/** 翻譯函式：key 找不到時回傳 fallback（預設中文）；由 LobbyScene 注入 i18n.t */
+export type CityHubTranslate = (key: string, fallback: string) => string;
+
+const DEFAULT_TRANSLATE: CityHubTranslate = (_key, fallback) => fallback;
+
+/** 地域圈與特產的預設中文（畫面用 i18n key 覆寫）；未知 id 不顯示原始代碼 */
+const REGION_FALLBACK: Readonly<Record<string, string>> = { central_plains: '中原' };
+const SPECIALTY_FALLBACK: Readonly<Record<string, string>> = {
+    good_smithing: '打鐵', good_jade_carving: '琢玉', good_farming: '耕種', good_paper_making: '造紙',
+};
+
+/** 物價倍率顯示：兩位小數 */
+export function priceMultiplierText(value: number): string {
+    return `×${(Number.isFinite(value) ? value : 1).toFixed(2)}`;
+}
+
+/**
+ * 把城市資料轉成大廳城池卡的文字（城名、地域圈、特產、物價偏移）。
+ * 純函式；每次都回傳同一組鍵，切換城市時整包覆寫，不會殘留前一城的文字。
+ */
+export function buildCityHubCityTexts(
+    city: CityProfile,
+    territoryCount: number,
+    translate: CityHubTranslate = DEFAULT_TRANSLATE,
+): Record<string, string> {
+    const regionLabel = translate(`ui.cityHub.region.${city.region}`, REGION_FALLBACK[city.region] ?? '未知地域');
+    const specialties = city.specialties
+        .map(id => translate(`ui.cityHub.specialty.${id}`, SPECIALTY_FALLBACK[id] ?? ''))
+        .filter(name => name.length > 0);
+    const none = translate('ui.cityHub.none', '無');
+    return {
+        cityName: translate(`ui.cityHub.name.${city.cityId}`, city.name),
+        cityRegion: `${regionLabel}　${translate('ui.cityHub.territory', '領地')} ${territoryCount}`,
+        citySpecialty: `${translate('ui.cityHub.specialtyLabel', '特產')}　${specialties.length > 0 ? specialties.join('・') : none}`,
+        cityPrice: `${translate('ui.cityHub.arms', '兵器')} ${priceMultiplierText(city.priceOffset.arms)}　${translate('ui.cityHub.food', '糧食')} ${priceMultiplierText(city.priceOffset.food)}`,
+    };
+}
+
+export type CityHubSwitchResult =
+    | { readonly ok: true; readonly cityId: string }
+    | { readonly ok: false; readonly reason: 'blocked' | 'not_adjacent' | 'unknown_city' | 'same_city' };
+
+/**
+ * 兩城切換：只允許相鄰一跳（M2 不經驛站兩跳）；目的地為敵對城回傳 blocked。
+ * 純函式，不讀存檔；通勤判定沿用 CityTravelRange（P23-C02）。
+ */
+export function switchCityHubCity(
+    cities: readonly CityProfile[],
+    currentCityId: string,
+    targetCityId: string,
+    hostileCityIds?: ReadonlySet<string>,
+): CityHubSwitchResult {
+    const nodes: TravelCityNode[] = cities.map(c => ({ cityId: c.cityId, adjacency: c.adjacency }));
+    const r = resolveCityTravel(nodes, currentCityId, targetCityId, { hostileCityIds });
+    if (r.status === 'ok') return { ok: true, cityId: targetCityId };
+    if (r.status === 'blocked') return { ok: false, reason: 'blocked' };
+    if (r.status === 'outOfRange') return { ok: false, reason: 'not_adjacent' };
+    return { ok: false, reason: r.reason };
 }

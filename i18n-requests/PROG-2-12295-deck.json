@@ -1,0 +1,26 @@
+{
+  "task": "PROG-2-12295",
+  "requests": [
+    {
+      "key": "lobby.deck.select.title",
+      "zhTW": "手動已選 0/4",
+      "screen": "lobby_deck_select",
+      "maxWidth": 10,
+      "note": "卡組選擇標題，0/4 為已選張數，執行時替換數字。"
+    },
+    {
+      "key": "lobby.deck.select.hint",
+      "zhTW": "可選卡：點選加入或移除\n未選卡時使用預設卡組",
+      "screen": "lobby_deck_select",
+      "maxWidth": 24,
+      "note": "直屏窄欄多行提示，保留換行。"
+    },
+    {
+      "key": "lobby.deck.select.card.empty",
+      "zhTW": "－",
+      "screen": "lobby_deck_select",
+      "maxWidth": 2,
+      "note": "空卡格佔位符，全形破折號。"
+    }
+  ]
+}

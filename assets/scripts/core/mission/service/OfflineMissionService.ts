@@ -169,7 +169,10 @@ export class OfflineMissionService implements IMissionService {
         }
         if (!def) return null;
         const view = this._project(inst, def, null);
-        return { ...base, defId: def.id, title: def.text.title, difficulty: def.difficulty, rate: view.rate, reward: view.reward };
+        return {
+            ...base, defId: def.id, title: def.text.title, difficulty: def.difficulty, rate: view.rate, reward: view.reward,
+            rewardItems: view.rewardItems, short: view.short, shortRef: view.shortRef, scene: view.scene,
+        };
     }
 
     private _project(inst: MissionInstance, def: MissionDefinition, general: MissionGeneralFacts | null): MissionDetailView {
@@ -518,4 +521,4 @@ export class OfflineMissionService implements IMissionService {
     public clampForTest(v: number, lo: number, hi: number): number { return clampNumber(v, lo, hi); }
 }
 
-export const RES_NAME: Record<MissionShortage['resource'], string> = { grain: '糧草', troops: '兵源', gold: '金', silver: '銀兩', energy: '精力' };
+export const RES_NAME: Record<MissionShortage['resource'], string> = { grain: '糧草', troops: '兵源', gold: '黃金', silver: '銀兩', energy: '精力' };

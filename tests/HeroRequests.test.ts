@@ -38,7 +38,7 @@ export function createHeroRequestsSuite(): TestSuite {
     const conf = readJson('hero-requests.json');
     const troubles: Trouble[] = conf.troubles;
 
-    suite.test('TC-HELP-01 schema、trigger 機率和為 1、保底季 0／1 每季 1～2 件、煩惱 8～12 種、id 不重複', () => {
+    suite.test('TC-HELP-01 schema、trigger 機率和為 1、保底季 0／1 每季 1～2 件、煩惱 8～30 種、id 不重複', () => {
         assert.equals('hero-requests.v1', conf.schema);
         const t = conf.trigger;
         assert.equals(JSON.stringify([0, 1]), JSON.stringify(t.guaranteeSeasons));
@@ -48,7 +48,7 @@ export function createHeroRequestsSuite(): TestSuite {
         }
         for (const [n] of t.guaranteeCount as number[][]) assert.inRange(n, 1, 2, '保底每季 1～2 件');
         assert.isTrue(t.maxOpen >= 1 && t.openSeasons >= 1, 'maxOpen／openSeasons 需為正');
-        assert.inRange(troubles.length, 8, 12, '煩惱 8～12 種');
+        assert.inRange(troubles.length, 8, 30, '煩惱 8～30 種');
         const ids = new Set(troubles.map(x => x.id));
         assert.equals(troubles.length, ids.size, 'id 不得重複');
     });

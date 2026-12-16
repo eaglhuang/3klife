@@ -42,6 +42,8 @@ export interface CityProfile {
     adjacency: string[];
     /** 在地特產標籤（商人只賣特產） */
     specialties: string[];
+    /** 稀有特產（選填，provisional）：單一商品 id，不得與 specialties 重複；缺欄位視為無稀有特產 */
+    rareSpecialty?: string;
     priceOffset: CityPriceOffset;
     /** 人工設施主理人種子，格式 "cityId:facilityId" */
     facilityOwnerSeeds: string[];
@@ -63,6 +65,11 @@ export const CITY_PROFILE_SCHEMA = 'city-profiles.v1' as const;
 export function clampPriceOffset(value: number): number {
     if (!Number.isFinite(value)) return 1;
     return Math.min(PRICE_OFFSET_MAX, Math.max(PRICE_OFFSET_MIN, value));
+}
+
+/** 取得城市稀有特產 id；舊資料缺欄或空值時回傳 null（容錯，不拋錯）。 */
+export function getRareSpecialty(city: { rareSpecialty?: unknown }): string | null {
+    return typeof city.rareSpecialty === 'string' && city.rareSpecialty.length > 0 ? city.rareSpecialty : null;
 }
 
 export type CityProfileParseResult =
@@ -104,6 +111,12 @@ export function parseCityProfileFile(raw: unknown): CityProfileParseResult {
         if (typeof c.terrainSkin !== 'string' || c.terrainSkin.length === 0) errors.push(`${p}.terrainSkin: 缺少或非字串`);
         if (!isStringArray(c.adjacency)) errors.push(`${p}.adjacency: 必須為字串陣列`);
         if (!isStringArray(c.specialties)) errors.push(`${p}.specialties: 必須為字串陣列`);
+        if (c.rareSpecialty !== undefined) {
+            if (typeof c.rareSpecialty !== 'string' || c.rareSpecialty.length === 0) errors.push(`${p}.rareSpecialty: 必須為非空字串`);
+            else if (isStringArray(c.specialties) && c.specialties.includes(c.rareSpecialty)) {
+                errors.push(`${p}.rareSpecialty: 與 specialties 重複 ${c.rareSpecialty}`);
+            }
+        }
         if (!isStringArray(c.facilityOwnerSeeds)) errors.push(`${p}.facilityOwnerSeeds: 必須為字串陣列`);
         if (!Array.isArray(c.roamingNpcs)) errors.push(`${p}.roamingNpcs: 必須為陣列`);
         else c.roamingNpcs.forEach((n, j) => {
@@ -148,4 +161,10 @@ export function parseCityProfileFile(raw: unknown): CityProfileParseResult {
     }
 
     return errors.length > 0 ? { ok: false, errors } : { ok: true, cities };
+}
+
+/** 依城市 id 取城市資料；未給或找不到時退回第一座（呼叫端應傳入玩家目前所在的城市）。 */
+export function cityProfileOrFirst(cities: readonly CityProfile[], cityId?: string | null): CityProfile | null {
+    if (cities.length === 0) return null;
+    return cities.find((c) => c.cityId === cityId) ?? cities[0];
 }

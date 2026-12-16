@@ -1,7 +1,7 @@
 # Doc ID Registry Markdown Index — Spec / Index / Task
 
-> 生成日期: 2026-12-06
-> 這是 `doc-id-registry.md` 的「Spec / Index / Task」分片，第 5/18 part。完整分片索引見 `docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task.md`。
+> 生成日期: 2026-12-09
+> 這是 `doc-id-registry.md` 的「Spec / Index / Task」分片，第 5/19 part。完整分片索引見 `docs/doc-id-registry-md-shards/doc-id-registry-spec-index-task.md`。
 > 本檔由 `node tools_node/doc-id-registry.js` 自動生成。
 
 ## 遊戲規格類 (`doc_spec`) — Part 5/5
@@ -249,3 +249,30 @@
 | `doc_spec_1567` | docs/遊戲規格文件/系統規格書/城市生活圈與跨城旅行規格書_包21.md | 城市生活圈與跨城旅行規格書（包 21 定案版） |
 | `doc_spec_1568` | docs/遊戲規格文件/系統規格書/傳承人物頁UI實作規格_e.md | 傳承人物頁 UI 實作規格（e） |
 | `doc_spec_1569` | docs/遊戲規格文件/系統規格書/學府與傳承情境定義表.md | 學府與傳承情境定義表 |
+| `doc_spec_1570` | docs/遊戲規格文件/系統規格書/學府培育心情季事件與期中達標規格書.md | 學府培育心情、每季隨機事件與期中達標規格書 |
+| `doc_spec_1571` | docs/遊戲規格文件/系統規格書/學府根種子拼接碰撞評估_1207.md | 學府根種子拼接碰撞評估（1207） |
+| `doc_spec_1572` | docs/遊戲規格文件/系統規格書/學府學識點裁決落地註記_1207.md | 學府學識點裁決落地註記（PM 暫定 12/07） |
+| `doc_spec_1573` | docs/遊戲規格文件/系統規格書/學府P2接線草案_1207.md | 學府 P2 接線草案（1207） |
+| `doc_spec_1574` | docs/遊戲規格文件/系統規格書/學府P2接線草案_shards/preamble.md | 學府P2接線草案（12/07） — 前言 |
+| `doc_spec_1575` | docs/遊戲規格文件/系統規格書/學府P2接線草案_shards/s1-status.md | 學府P2接線草案（12/07） — 一、目前狀態 |
+| `doc_spec_1576` | docs/遊戲規格文件/系統規格書/學府P2接線草案_shards/s2-existing.md | 學府P2接線草案（12/07） — 二、既有檔與接線點（只讀確認） |
+| `doc_spec_1577` | docs/遊戲規格文件/系統規格書/學府P2接線草案_shards/s3-wiring.md | 學府P2接線草案（12/07） — 三、各模組的接線點與風險 |
+| `doc_spec_1578` | docs/遊戲規格文件/系統規格書/學府P2接線草案_shards/s4-pm-questions.md | 學府P2接線草案（12/07） — 四、需要 PM 先裁定的事 |
+| `doc_spec_1579` | docs/遊戲規格文件/系統規格書/學府P2接線草案_shards/s5-excluded.md | 學府P2接線草案（12/07） — 五、本草案不包含的事 |
+| `doc_spec_1580` | docs/遊戲規格文件/系統規格書/學府P2接線草案_shards/s6-tests.md | 學府P2接線草案（12/07） — 六、測試影響 |
+| `doc_spec_1581` | docs/遊戲規格文件/系統規格書/學府P2數值總表_1207.md | 學府 P2 數值總表（1207） |
+| `doc_spec_1582` | docs/遊戲規格文件/系統規格書/學府P2機制數值草稿_1207.md | 學府 P2 機制規格草稿（12/07） |
+| `doc_spec_1583` | docs/遊戲規格文件/系統規格書/學府P2機制數值草稿_shards/preamble.md | 學府P2機制數值草稿（12/07） — 前言 |
+| `doc_spec_1584` | docs/遊戲規格文件/系統規格書/學府P2機制數值草稿_shards/s1-quicklearn.md | 學府P2機制數值草稿（12/07） — 一、速學 → 敏學（P2，特質） |
+| `doc_spec_1585` | docs/遊戲規格文件/系統規格書/學府P2機制數值草稿_shards/s2-talent.md | 學府P2機制數值草稿（12/07） — 二、天賦覺醒（P2） |
+| `doc_spec_1586` | docs/遊戲規格文件/系統規格書/學府P2機制數值草稿_shards/s3-opportunity.md | 學府P2機制數值草稿（12/07） — 三、機遇習得（事件技能，P0 併入本草稿） |
+| `doc_spec_1587` | docs/遊戲規格文件/系統規格書/學府P2機制數值草稿_shards/s4-secret.md | 學府P2機制數值草稿（12/07） — 四、奧義只能事件取得 |
+| `doc_spec_1588` | docs/遊戲規格文件/系統規格書/學府P2機制數值草稿_shards/s5-multiplier.md | 學府P2機制數值草稿（12/07） — 五、幹勁乘算（P3） |
+| `doc_spec_1589` | docs/遊戲規格文件/系統規格書/學府P2機制數值草稿_shards/s6-lineage.md | 學府P2機制數值草稿（12/07） — 六、傳承因子三層（P2，屬傳承專家範圍） |
+| `doc_spec_1590` | docs/遊戲規格文件/系統規格書/學府P2機制數值草稿_shards/tail.md | 學府P2機制數值草稿（12/07） — 文末：本次未做 |
+| `doc_spec_1591` | docs/遊戲規格文件/系統規格書/Q版生活技能擴充企劃書.md | Q版生活技能擴充企劃書（草案） |
+| `doc_spec_1592` | docs/遊戲規格文件/系統規格書/生活經濟實作對照_1207.md | 生活經濟實作對照表（1207） |
+| `doc_spec_1593` | docs/遊戲規格文件/系統規格書/生活線硬寫字串清單_1207.md | 生活線硬寫字串清單（1207） |
+| `doc_spec_1595` | docs/遊戲規格文件/系統規格書/學府培育機制拆解_賽馬娘對照.md | 學府培育機制拆解：賽馬娘對照與三國化提案（草稿） |
+| `doc_spec_1596` | docs/遊戲規格文件/系統規格書/外交盟軍援兵請援與諸侯派兵決策規格書.md | 外交盟軍援兵請援與諸侯派兵決策規格書 |
+| `doc_spec_1597` | docs/遊戲規格文件/系統規格書/生活技能傳承私塾實作拆卡清單_包17.md | 包 17：生活技能／傳承／學府／私塾 實作拆卡清單 |

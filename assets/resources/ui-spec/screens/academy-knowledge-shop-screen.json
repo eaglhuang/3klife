@@ -1,0 +1,17 @@
+{
+  "id": "academy-knowledge-shop-screen",
+  "version": 1,
+  "uiId": "AcademyKnowledgeShop",
+  "layer": "Popup",
+  "bundle": "lobby_ui",
+  "layout": "academy-knowledge-shop-main",
+  "skin": "academy-knowledge-shop-default",
+  "validation": {
+    "devices": [
+      "phone-16-9",
+      "phone-19_5-9",
+      "tablet-4-3"
+    ],
+    "allowMissingSkin": false
+  }
+}

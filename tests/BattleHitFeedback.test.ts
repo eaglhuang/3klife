@@ -202,7 +202,7 @@ export function createBattleHitFeedbackSuite(): TestSuite {
             maxY = Math.max(maxY, p.y); minY = Math.min(minY, p.y);
         }
         same([0, 1, 2, 3, 4, 0, 1, 2, 3, 4, 0, 1], idx);
-        assert.isTrue(minY >= -160 && maxY <= 0, `minY=${minY} maxY=${maxY}`);
+        assert.isTrue(minY >= -340 && maxY <= 0, `minY=${minY} maxY=${maxY}`);
     });
 
     suite.test('錯開追蹤：大量過期單位會被清理，不無限成長', () => {

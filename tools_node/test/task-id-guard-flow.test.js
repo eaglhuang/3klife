@@ -11,6 +11,7 @@ const projectRoot = path.resolve(__dirname, '..', '..');
 const tempRoot = path.join(projectRoot, 'temp', 'task-id-guard-flow');
 const taskCardDir = path.join(tempRoot, 'docs', 'agent-briefs', 'tasks');
 const lockDir = path.join(tempRoot, '.task-locks');
+const lockStore = require('../lib/task-lock-store');
 const { runTaskCardOpenerWithOptions } = require('../task-card-opener');
 const {
   inspectTaskId,
@@ -37,7 +38,7 @@ function readJson(filePath) {
 }
 
 function lockPath(root, taskId) {
-  return path.join(root, '.task-locks', `${taskId}.lock.json`);
+  return lockStore.lockPathFor(lockStore.resolveStore(root), taskId);
 }
 
 function buildTempLockAdapter() {
@@ -89,7 +90,7 @@ async function testTaskCardOpenerHelpUsesInjectedIo() {
 }
 
 function cleanupRealProjectArtifacts(taskId) {
-  const lockFilePath = path.join(projectRoot, '.task-locks', `${taskId}.lock.json`);
+  const lockFilePath = lockPath(projectRoot, taskId);
   if (fs.existsSync(lockFilePath)) {
     fs.unlinkSync(lockFilePath);
   }
@@ -160,7 +161,7 @@ async function testTaskCardOpenerOpenCardsDoNotLeaveFormalLocks() {
         jsonKind: 'task-aggregate',
       });
 
-      assert(!fs.existsSync(path.join(projectRoot, '.task-locks', `${taskId}.lock.json`)), 'open task card should release reservation instead of leaving a formal lock');
+      assert(!fs.existsSync(lockPath(projectRoot, taskId)), 'open task card should release reservation instead of leaving a formal lock');
       const aggregateSnapshot = readJson(sharedJsonAbsPath);
       const taskEntry = Array.isArray(aggregateSnapshot.tasks)
         ? aggregateSnapshot.tasks.find((entry) => entry && entry.id === taskId)
@@ -195,7 +196,7 @@ async function testTaskCardOpenerInProgressPromotion() {
       jsonOutArg: `temp/${taskId}.json`,
     });
 
-    const lock = readJson(path.join(projectRoot, '.task-locks', `${taskId}.lock.json`));
+    const lock = readJson(lockPath(projectRoot, taskId));
     assert(lock.reservationOnly === undefined, 'in-progress task-card-opener should promote reservation to formal lock');
     assert(lock.files.includes(`temp/${taskId}.md`), 'promoted lock should include markdown output');
     assert(lock.files.includes(`temp/${taskId}.json`), 'promoted lock should include json output');

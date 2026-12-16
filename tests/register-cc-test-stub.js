@@ -68,7 +68,7 @@ class DummyNode {
     }
   }
 }
-DummyNode.EventType = { NODE_DESTROYED: 'node-destroyed', SIZE_CHANGED: 'size-changed', ACTIVE_IN_HIERARCHY_CHANGED: 'active-in-hierarchy-changed' };
+DummyNode.EventType = { NODE_DESTROYED: 'node-destroyed', SIZE_CHANGED: 'size-changed', ACTIVE_IN_HIERARCHY_CHANGED: 'active-in-hierarchy-changed', TOUCH_START: 'touch-start', TOUCH_END: 'touch-end', TOUCH_CANCEL: 'touch-cancel' };
 
 class DummyAudioSource extends DummyComponent {
   constructor() {
@@ -188,7 +188,7 @@ const baseCcStub = {
   UITransform: class extends DummyComponent { constructor() { super(); this.width = 0; this.height = 0; } setContentSize(w, h) { this.width = w; this.height = h; } },
   Widget: class extends DummyComponent { static AlignMode = { ONCE: 0, ALWAYS: 1, ON_WINDOW_RESIZE: 2 }; },
   Button: class extends DummyComponent {},
-  Label: class extends DummyComponent { static Overflow = { NONE: 0, CLAMP: 1, SHRINK: 2, RESIZE_HEIGHT: 3 }; constructor() { super(); this.string = ''; } },
+  Label: class extends DummyComponent { static Overflow = { NONE: 0, CLAMP: 1, SHRINK: 2, RESIZE_HEIGHT: 3 }; static HorizontalAlign = { LEFT: 0, CENTER: 1, RIGHT: 2 }; static VerticalAlign = { TOP: 0, CENTER: 1, BOTTOM: 2 }; constructor() { super(); this.string = ''; } },
   Sprite: class extends DummyComponent { static SizeMode = { CUSTOM: 0, TRIMMED: 1, RAW: 2 }; static Type = { SIMPLE: 0, SLICED: 1, TILED: 2, FILLED: 3 }; },
   SpriteFrame: class {},
   Prefab: class {},
@@ -198,12 +198,15 @@ const baseCcStub = {
   Texture2D: class {},
   Camera: class extends DummyComponent {},
   UIOpacity: class extends DummyComponent {},
+  Graphics: class extends DummyComponent { rect() {} fill() {} },
+  Layers: { Enum: { DEFAULT: 0, UI_2D: 25 } },
+  BlockInputEvents: class extends DummyComponent {},
   Animation: class extends DummyComponent {},
   MeshRenderer: class extends DummyComponent {},
   ParticleSystem: class extends DummyComponent {},
   EffectAsset: class {},
   Material: class {},
-  Tween: class {},
+  Tween: class { static stopAllByTarget() {} },
   Input: { EventType: { TOUCH_START: 'touch-start', TOUCH_MOVE: 'touch-move', TOUCH_END: 'touch-end' } },
   input: { on() {}, off() {} },
   tween: () => createChainableTween(),
@@ -225,6 +228,24 @@ const baseCcStub = {
       // 支援 load(path, cb) 與 load(path, Type, cb) 兩種簽章；Type 本身也是 function，不能當成 callback
       const callback = typeof cb === 'function' ? cb : (typeof _typeOrCb === 'function' ? _typeOrCb : undefined);
       callback?.(null, loadTestResourceJson(_path));
+    },
+    // 目錄載入：讀 assets/resources/<dir> 下所有 .json，名稱為去副檔名的檔名（同 runtime JsonAsset.name，例如 T13.en）
+    loadDir(dirPath, _typeOrCb, _progressOrCb, cb) {
+      // 簽章 loadDir(dir, type, [onProgress], onComplete)：type 也是 function，不能當 callback
+      const callback = typeof cb === 'function' ? cb : (typeof _progressOrCb === 'function' ? _progressOrCb : undefined);
+      const fs = require('fs');
+      const path = require('path');
+      const dir = path.join(RESOURCES_ROOT, String(dirPath));
+      const inRoot = dir.startsWith(RESOURCES_ROOT) && fs.existsSync(dir);
+      const assets = inRoot
+        ? fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort().map((f) => ({
+          name: f.replace(/\.json$/, ''),
+          json: JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')),
+          addRef() { return this; },
+          decRef() { return this; },
+        }))
+        : [];
+      callback?.(null, assets);
     },
     release() {},
   },

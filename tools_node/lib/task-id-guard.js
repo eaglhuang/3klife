@@ -10,11 +10,12 @@ const {
   listTaskCardFiles,
 } = require('./task-card-paths');
 const remoteOccupancy = require('./task-id-remote-occupancy');
+const lockStore = require('./task-lock-store');
+const { appendTaskLockTrace } = require('./handoff-diff-core');
 
 const TASK_CARD_DIR_REL = 'docs/agent-briefs/tasks';
 const LOCK_DIR_REL = '.task-locks';
 const TASKS_ATM_PARTS_DIR_REL = 'docs/tasks/tasks-atm';
-const SHARED_LOCK_FENCE = '.task-lock-acquire.json';
 
 function normalizeTaskId(taskId) {
   return String(taskId || '').trim();
@@ -57,12 +58,8 @@ function readJson(filePath) {
   return JSON.parse(fs.readFileSync(filePath, 'utf8'));
 }
 
-function ensureLockDir(projectRoot) {
-  const lockDir = path.join(projectRoot, LOCK_DIR_REL);
-  if (!fs.existsSync(lockDir)) {
-    fs.mkdirSync(lockDir, { recursive: true });
-  }
-  return lockDir;
+function storeFor(projectRoot) {
+  return lockStore.resolveStore(projectRoot);
 }
 
 function listTaskCardIds(projectRoot = projectConfig.ROOT) {
@@ -101,24 +98,14 @@ function listTasksAtmIds(projectRoot = projectConfig.ROOT) {
   }
 }
 
-/**
- * A reservation-only lock (a card id held but never turned into a real lock or
- * card) expires after the same TTL as the shared ledger. A lock that was never
- * upgraded and has aged past it no longer occupies its id.
- */
-function isStaleReservation(entry, now = Date.now()) {
-  if (!entry.reservationOnly) return false;
-  const lockedAt = Date.parse(entry.lockedAt || '');
-  if (!Number.isFinite(lockedAt)) return true;
-  const ttlHours = Number(remoteOccupancy.DEFAULT_POLICY.reservationTtlHours) || 168;
-  return now - lockedAt > ttlHours * 3600 * 1000;
-}
-
-function readLockEntry(filePath, projectRoot = projectConfig.ROOT) {
-  const data = readJson(filePath);
+// Another worktree's lock is labelled with it, so a same-named agent there is
+// not mistaken for this one.
+function lockEntry({ data, path: filePath, worktree }, projectRoot) {
+  const agentName = String(data.agentName || '').trim();
+  const elsewhere = worktree && !lockStore.samePath(worktree, projectRoot);
   return {
     taskId: normalizeTaskId(data.taskId),
-    agentName: String(data.agentName || '').trim(),
+    agentName: elsewhere ? `${agentName || 'unknown'} (worktree ${worktree.replace(/\\/g, '/')})` : agentName,
     lockedAt: String(data.lockedAt || '').trim(),
     reservationOnly: Boolean(data.reservationOnly),
     reservationPrefix: normalizeTaskId(data.reservationPrefix),
@@ -127,13 +114,11 @@ function readLockEntry(filePath, projectRoot = projectConfig.ROOT) {
 }
 
 function listTaskLocks(projectRoot = projectConfig.ROOT) {
-  const lockDir = ensureLockDir(projectRoot);
-  return fs.readdirSync(lockDir)
-    .filter((entryName) => entryName.endsWith('.lock.json'))
-    .sort((left, right) => left.localeCompare(right))
-    .map((entryName) => readLockEntry(path.join(lockDir, entryName), projectRoot))
+  return lockStore.listLocks(storeFor(projectRoot))
+    .map((record) => lockEntry(record, projectRoot))
     .filter((entry) => entry.taskId.length > 0)
-    .filter((entry) => !isStaleReservation(entry));
+    .filter((entry) => !lockStore.isStaleReservation(entry))
+    .sort((left, right) => left.taskId.localeCompare(right.taskId));
 }
 
 function collectOccupiedTaskIds(projectRoot = projectConfig.ROOT, options = {}) {
@@ -224,8 +209,6 @@ function previewNextTaskId(projectRoot = projectConfig.ROOT, prefix, options = {
 }
 
 function acquireTaskIdFence(projectRoot, prefix, agentName) {
-  const lockDir = ensureLockDir(projectRoot);
-  const fencePath = path.join(lockDir, SHARED_LOCK_FENCE);
   const fenceData = {
     prefix: normalizeTaskId(prefix),
     agentName: String(agentName || '').trim(),
@@ -234,39 +217,21 @@ function acquireTaskIdFence(projectRoot, prefix, agentName) {
   };
 
   try {
-    fs.writeFileSync(fencePath, `${JSON.stringify(fenceData, null, 2)}\n`, { encoding: 'utf8', flag: 'wx' });
-    return fencePath;
+    return lockStore.acquireFence(storeFor(projectRoot), fenceData);
   } catch (error) {
-    if (error && error.code === 'EEXIST') {
-      let existing = null;
-      try {
-        existing = readJson(fencePath);
-      } catch {
-        existing = null;
-      }
-      const busyError = new Error(existing
-        ? `task id reservation busy: ${existing.prefix || 'unknown'} / ${existing.agentName || 'unknown'} 正在保留新卡號`
-        : 'task id reservation busy: 另一個 agent 正在保留新卡號');
-      busyError.code = 'TASK_ID_RESERVATION_BUSY';
-      busyError.fence = existing;
-      throw busyError;
-    }
-    throw error;
-  }
-}
-
-function releaseTaskIdFence(fencePath) {
-  try {
-    if (fencePath && fs.existsSync(fencePath)) {
-      fs.unlinkSync(fencePath);
-    }
-  } catch {
-    // best-effort cleanup only
+    if (!error || error.code !== 'EEXIST') throw error;
+    const existing = error.holder;
+    const busyError = new Error(existing
+      ? `task id reservation busy: ${existing.prefix || existing.taskId || 'unknown'} / ${existing.agentName || 'unknown'} 正在保留新卡號（${error.fencePath}）`
+      : `task id reservation busy: 另一個 agent 正在保留新卡號（${error.fencePath}）`);
+    busyError.code = 'TASK_ID_RESERVATION_BUSY';
+    busyError.fence = existing;
+    throw busyError;
   }
 }
 
 function taskLockPath(projectRoot, taskId) {
-  return path.join(ensureLockDir(projectRoot), `${normalizeTaskId(taskId)}.lock.json`);
+  return lockStore.lockPathFor(storeFor(projectRoot), normalizeTaskId(taskId));
 }
 
 function writeJsonFile(filePath, data, options = {}) {
@@ -291,8 +256,9 @@ function reserveTaskIdWithActiveFence(projectRoot, taskId, agentName, options = 
   const prefix = normalizeTaskId(options.prefix) || taskIdPrefix(normalizedTaskId);
   const inspection = inspectTaskId(projectRoot, normalizedTaskId, options);
   if (hasOnlyOwnReservation(inspection, normalizedAgentName)) {
+    let reusedWarning = '';
     if (!options.dryRun) {
-      claimSharedReservation(projectRoot, normalizedTaskId, normalizedAgentName, inspection, prefix, options);
+      reusedWarning = claimSharedReservation(projectRoot, normalizedTaskId, normalizedAgentName, inspection, prefix, options);
     }
     return {
       taskId: normalizedTaskId,
@@ -300,14 +266,16 @@ function reserveTaskIdWithActiveFence(projectRoot, taskId, agentName, options = 
       agentName: normalizedAgentName,
       dryRun: Boolean(options.dryRun),
       reused: true,
+      ...(reusedWarning ? { crossCloneWarning: reusedWarning } : {}),
     };
   }
   if (inspection.occupied) {
     throw buildCollisionError(projectRoot, normalizedTaskId, prefix, inspection, options);
   }
 
+  let crossCloneWarning = '';
   if (!options.dryRun) {
-    claimSharedReservation(projectRoot, normalizedTaskId, normalizedAgentName, inspection, prefix, options);
+    crossCloneWarning = claimSharedReservation(projectRoot, normalizedTaskId, normalizedAgentName, inspection, prefix, options);
     const now = new Date().toISOString();
     const lockData = {
       taskId: normalizedTaskId,
@@ -320,13 +288,27 @@ function reserveTaskIdWithActiveFence(projectRoot, taskId, agentName, options = 
       reservationOnly: true,
       reservationPrefix: normalizeTaskId(options.prefix),
     };
-    const lockPath = taskLockPath(projectRoot, normalizedTaskId);
+    const store = storeFor(projectRoot);
     // An expired reservation-only lock file for this id is dead: clear it so
     // the id can be re-reserved instead of failing on EEXIST.
-    if (fs.existsSync(lockPath) && isStaleReservation(readLockEntry(lockPath, projectRoot))) {
-      fs.unlinkSync(lockPath);
+    for (const record of lockStore.findLocks(store, normalizedTaskId)) {
+      if (record.scope !== 'foreign' && lockStore.isStaleReservation(record.data)) {
+        // The only silent lock deletion: leave an audit trail before removing it.
+        appendTaskLockTrace({
+          command: 'expire-reservation',
+          outcome: 'success',
+          taskId: normalizedTaskId,
+          agentName: record.data.agentName || '',
+          lockedAt: record.data.lockedAt || '',
+          lockPath: String(record.path).replace(/\\/g, '/'),
+          reason: 'stale-reservation-reused',
+          reassignedTo: normalizedAgentName,
+        }, { repositoryRoot: projectRoot, taskLockDir: store.ownDir, tracePath: process.env.TASK_LOCK_TRACE_JSONL || '' });
+        fs.unlinkSync(record.path);
+      }
     }
-    writeJsonFile(lockPath, lockData, { flag: 'wx' });
+    const lockPath = taskLockPath(projectRoot, normalizedTaskId);
+    writeJsonFile(lockPath, { ...lockData, ...lockStore.worktreeTag(store, lockPath) }, { flag: 'wx' });
   }
 
   return {
@@ -335,6 +317,7 @@ function reserveTaskIdWithActiveFence(projectRoot, taskId, agentName, options = 
     agentName: normalizedAgentName,
     dryRun: Boolean(options.dryRun),
     reused: false,
+    ...(crossCloneWarning ? { crossCloneWarning } : {}),
   };
 }
 
@@ -358,7 +341,7 @@ function buildCollisionError(projectRoot, taskId, prefix, inspection, options = 
 
 function claimSharedReservation(projectRoot, taskId, agentName, inspection, prefix, options = {}) {
   if (!inspection.remoteChecked) {
-    return;
+    return '';
   }
   const view = remoteView(projectRoot, prefix, options);
   const landedIds = new Set();
@@ -381,6 +364,10 @@ function claimSharedReservation(projectRoot, taskId, agentName, inspection, pref
     };
     throw buildCollisionError(projectRoot, taskId, prefix, raced, { ...options, noCache: true });
   }
+  if (outcome.warning && !options.quiet) {
+    process.stderr.write(`[task-id] WARNING: ${taskId}: ${outcome.warning}\n`);
+  }
+  return outcome.warning || '';
 }
 
 function reserveTaskId(projectRoot = projectConfig.ROOT, taskId, agentName, options = {}) {
@@ -401,7 +388,7 @@ function reserveTaskId(projectRoot = projectConfig.ROOT, taskId, agentName, opti
       prefix,
     });
   } finally {
-    releaseTaskIdFence(fencePath);
+    lockStore.releaseFence(fencePath);
   }
 }
 
@@ -429,7 +416,8 @@ function releaseReservedTaskId(projectRoot = projectConfig.ROOT, taskId, agentNa
     return false;
   }
   const data = readJson(lockPath);
-  if (normalizeTaskId(data.taskId) !== normalizedTaskId || String(data.agentName || '').trim() !== normalizedAgentName || !data.reservationOnly) {
+  if (normalizeTaskId(data.taskId) !== normalizedTaskId || String(data.agentName || '').trim() !== normalizedAgentName || !data.reservationOnly
+    || lockStore.isOtherWorktree(data, projectRoot)) {
     return false;
   }
   fs.unlinkSync(lockPath);
@@ -463,8 +451,22 @@ function reserveNextTaskId(projectRoot = projectConfig.ROOT, prefix, agentName, 
     }
     throw lastError;
   } finally {
-    releaseTaskIdFence(fencePath);
+    lockStore.releaseFence(fencePath);
   }
+}
+
+/**
+ * Throw TASK_ID_COLLISION when taskId is already occupied (card, ledger entry,
+ * lock or remote source) by anything other than agentName's own reservation.
+ * Read-only: creates no lock file and no ledger entry.
+ */
+function assertTaskIdFree(projectRoot = projectConfig.ROOT, taskId, agentName, options = {}) {
+  const normalizedTaskId = normalizeTaskId(taskId);
+  const inspection = inspectTaskId(projectRoot, normalizedTaskId, options);
+  if (inspection.occupied && !hasOnlyOwnReservation(inspection, String(agentName || '').trim())) {
+    throw buildCollisionError(projectRoot, normalizedTaskId, taskIdPrefix(normalizedTaskId), inspection, options);
+  }
+  return inspection;
 }
 
 /**
@@ -489,6 +491,7 @@ function reserveTaskIdOrNext(projectRoot = projectConfig.ROOT, taskId, agentName
 
 module.exports = {
   TASK_CARD_DIR_REL,
+  assertTaskIdFree,
   LOCK_DIR_REL,
   collectOccupiedTaskIds,
   formatTaskIdInspection,

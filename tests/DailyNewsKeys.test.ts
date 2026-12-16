@@ -152,11 +152,11 @@ export function createDailyNewsKeysSuite(): TestSuite {
             { type: 'COMFORT', character: '趙雲', emotion: '擔憂', action: '主動來營帳探望主公', result: '勝敗乃兵家常事，明日再戰。', read: false },
         ];
         const view = DailyReportController.capture(newsState(items), { journalMark: 0, items: [], read: true }, DATE, false, tagLookup)!.getFlowView();
-        assert.equals('張飛（[UI_DAILY_NEWS_EMOTION_REVENGE]）：[UI_DAILY_NEWS_REVENGE_ACTION:糧草]，[UI_DAILY_NEWS_REVENGE_RESULT:12|糧草]', view.texts.newsLine0);
-        assert.equals('趙雲（擔憂）：主動來營帳探望主公，勝敗乃兵家常事，明日再戰。', view.texts.newsLine1);
+        assert.equals('張飛：[UI_DAILY_NEWS_REVENGE_ACTION:糧草]，[UI_DAILY_NEWS_REVENGE_RESULT:12|糧草]。', view.texts.newsLine0);
+        assert.equals('趙雲：主動來營帳探望主公，勝敗乃兵家常事，明日再戰。', view.texts.newsLine1);
 
         const missing = DailyReportController.capture(newsState(items), { journalMark: 0, items: [], read: true }, DATE, false, (key) => key)!.getFlowView();
-        assert.equals('張飛（憤怒）：帶隊反搶昨日失去的糧草，取回了 12% 的糧草！', missing.texts.newsLine0);
+        assert.equals('張飛：帶隊反搶昨日失去的糧草，取回了 12% 的糧草！', missing.texts.newsLine0);
     });
 
     suite.test('面板：沒有查表時，每則日報行與核心 dailyNewsToastLines 的文字完全相同', () => {

@@ -7,9 +7,10 @@
  *
  * Unity 對照：Presenter 把 Model 轉成 Label 的字串，View 只負責 SetText。
  */
-import { TerrainType } from '../../shared/CommonEnums';
+import { TerrainType, Weather } from '../../shared/CommonEnums';
 import { TERRAIN_LABEL, WEATHER_LABEL } from '../../shared/BattleEntryParams';
 import type { BattlefieldRecon } from '../../core/systems/BattlefieldRecon';
+import { battleTr } from '../../core/managers/BattleTr';
 
 /** 地形中文名已搬到 shared/BattleEntryParams（PROG-2-1893），這裡轉出以免改動既有引用 */
 export { TERRAIN_LABEL };
@@ -19,29 +20,53 @@ export interface EnvScoutLines {
     weatherLine: string;
 }
 
+/** 文字翻譯函式：(i18n 鍵, 繁中預設, 參數…) → 顯示字串；預設走當前語系（鍵缺時退回繁中預設） */
+export type EnvScoutTranslate = (key: string, fallback: string, ...args: (string | number)[]) => string;
+
+const TERRAIN_KEY: Readonly<Record<TerrainType, string>> = {
+    [TerrainType.Plain]: 'battle.terrain.plain',
+    [TerrainType.River]: 'battle.terrain.river',
+    [TerrainType.Mountain]: 'battle.terrain.mountain',
+    [TerrainType.Fortress]: 'battle.terrain.fortress',
+    [TerrainType.Desert]: 'battle.terrain.desert',
+    [TerrainType.Forest]: 'battle.terrain.forest',
+};
+
+const WEATHER_KEY: Readonly<Record<Weather, string>> = {
+    [Weather.Clear]: 'battle.weather.clear',
+    [Weather.Rain]: 'battle.weather.rain',
+    [Weather.Fog]: 'battle.weather.fog',
+    [Weather.Windy]: 'battle.weather.windy',
+    [Weather.Night]: 'battle.weather.night',
+    [Weather.Thunder]: 'battle.weather.thunder',
+    [Weather.Snow]: 'battle.weather.snow',
+    [Weather.Sandstorm]: 'battle.weather.sandstorm',
+};
+
 /** 地形行：只列出有格數的地形，例如「地形 5×8：平原 30、山地 6」 */
-function buildTerrainLine(recon: BattlefieldRecon): string {
+function buildTerrainLine(recon: BattlefieldRecon, tr: EnvScoutTranslate): string {
     const { lanes, depth, counts } = recon.terrain;
     const parts = (Object.values(TerrainType) as TerrainType[])
         .filter((type) => counts[type] > 0)
-        .map((type) => `${TERRAIN_LABEL[type]} ${counts[type]}`);
-    return `地形 ${lanes}×${depth}：${parts.join('、')}`;
+        .map((type) => `${tr(TERRAIN_KEY[type], TERRAIN_LABEL[type])} ${counts[type]}`);
+    return tr('battle.scout.terrain_line', '地形 {0}×{1}：{2}', lanes, depth, parts.join(tr('battle.log.list_sep', '、')));
 }
 
 /** 天氣行：逐回合列出預報，並標出變化的回合；整段不變時明說 */
-function buildWeatherLine(recon: BattlefieldRecon): string {
+function buildWeatherLine(recon: BattlefieldRecon, tr: EnvScoutTranslate): string {
     const { forecast, changes } = recon.weather;
-    if (forecast.length === 0) return '天氣預報：無';
-    const days = forecast.map((item) => WEATHER_LABEL[item.weather] ?? item.weather).join('、');
+    if (forecast.length === 0) return tr('battle.scout.weather_none', '天氣預報：無');
+    const sep = tr('battle.log.list_sep', '、');
+    const days = forecast.map((item) => tr(WEATHER_KEY[item.weather] ?? '', WEATHER_LABEL[item.weather] ?? item.weather)).join(sep);
     const change = changes.length > 0
-        ? `；變化於第${changes.map((item) => item.turn).join('、')}回合`
-        : '；整段不變';
-    return `天氣預報（${forecast.length} 回合）：${days}${change}`;
+        ? tr('battle.scout.weather_change', '；變化於第{0}回合', changes.map((item) => item.turn).join(sep))
+        : tr('battle.scout.weather_steady', '；整段不變');
+    return tr('battle.scout.weather_line', '天氣預報（{0} 回合）：{1}{2}', forecast.length, days, change);
 }
 
-export function buildEnvScoutLines(recon: BattlefieldRecon): EnvScoutLines {
+export function buildEnvScoutLines(recon: BattlefieldRecon, tr: EnvScoutTranslate = battleTr): EnvScoutLines {
     return {
-        terrainLine: buildTerrainLine(recon),
-        weatherLine: buildWeatherLine(recon),
+        terrainLine: buildTerrainLine(recon, tr),
+        weatherLine: buildWeatherLine(recon, tr),
     };
 }

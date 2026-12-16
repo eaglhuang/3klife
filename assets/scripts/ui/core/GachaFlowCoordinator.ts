@@ -14,11 +14,13 @@ import type { GachaConfig } from '../../core/models/GachaConfig';
 import { GachaSystem, type GachaPullOutcome } from '../../core/systems/GachaSystem';
 import { GOLD_SUMMON_POOL_ID, TICKET_SUMMON_POOL_ID, registerLocalGachaRules } from '../../core/systems/GachaLocalRules';
 import { gachaPoolHeader, gachaPoolTitle } from '../../core/systems/GachaPoolPresentation';
+import { bestGachaRevealSfxKey } from '../../core/systems/UiSfxTable';
+import { services } from '../../core/managers/ServiceLoader';
 import { DESTINY_POOL_ID } from '../../core/systems/DestinyPool';
 import type { GachaCurrencyId } from '../../core/gacha/GachaApi';
 import type { RewardGachaPort, RewardGachaPullOutcome } from '../../core/gacha/RewardGachaPull';
 import {
-    countPullResultRarities, coverCropRect, fitContain, pickTopGachaResult, pullResultRarityLabel,
+    commercialDisplayTier, countPullResultRarities, coverCropRect, fitContain, pickTopGachaResult, pullResultRarityLabel,
     raritySummaryCellActives, raritySummarySlots, renderedBoxAspect,
 } from './GachaResultRanking';
 import { buildHeroSlotAliases, buildResultSlotAliases, gachaCardStars, toGachaCardTier } from './GachaResultCardTheme';
@@ -277,16 +279,16 @@ export class GachaFlowCoordinator {
         for (let index = 0; index < GACHA_PULL_RESULT_CARD_NODE_MAP.length; index += 1) {
             const nodeMap = GACHA_PULL_RESULT_CARD_NODE_MAP[index];
             const entry = results[index];
-            cardTexts[nodeMap.rarityId] = entry ? this._toPullResultRarityLabel(entry.rarityTier) : '-';
+            cardTexts[nodeMap.rarityId] = entry ? this._toPullResultRarityLabel(commercialDisplayTier(entry)) : '-';
             cardTexts[nodeMap.nameId] = entry ? entry.general.name : '未召喚';
-            cardTexts[nodeMap.starsId] = entry ? gachaCardStars(toGachaCardTier(entry.rarityTier)) : '';
+            cardTexts[nodeMap.starsId] = entry ? gachaCardStars(toGachaCardTier(commercialDisplayTier(entry))) : '';
         }
 
         // 抽完還剩多少：玩家要決定「再抽」前看得到（PROG-2-9117）
         const balanceText = flow.showBalance === false ? '' : `　｜　剩餘 ${formatResultBalance(currency, this._options.gachaService.getWalletSnapshot())}`;
         // 統計列依這一輪實際稀有度動態排列（含 N），固定三格放不下時最後一格收容剩下的
         const raritySlots = raritySummarySlots(
-            countPullResultRarities(results.map((entry) => entry.rarityTier)).map(({ label, count }) => `${label} ×${count}`), 3);
+            countPullResultRarities(results.map((entry) => commercialDisplayTier(entry))).map(({ label, count }) => `${label} ×${count}`), 3);
         // 本次主角登場台詞（PROG-2-2244）：所有池共用；沒有台詞退回原本描述
         const lineTable = await awaitWithTimeout<GachaLineTable>(loadGachaLines(), GACHA_LOAD_MAX_MS, {}, { label: 'gacha:load-lines' });
         const heroLine = topResult ? formatGachaLine(lineTable, topResult.general.id) : null;
@@ -313,7 +315,7 @@ export class GachaFlowCoordinator {
         const repullText = labels?.repull ?? (drawCount === 10 ? '再抽十連' : `再${title}一次`);
         binder.setTexts({
             ...cardTexts,
-            GachaPullResult_title: `✦ ${labels?.header ?? title}結果 (${results.length}/${drawCount})${topResult ? ` · 最高 ${this._toPullResultRarityLabel(topResult.rarityTier)} ${topResult.general.name}` : ''}${balanceText}`,
+            GachaPullResult_title: `✦ ${labels?.header ?? title}結果 (${results.length}/${drawCount})${topResult ? ` · 最高 ${this._toPullResultRarityLabel(commercialDisplayTier(topResult))} ${topResult.general.name}` : ''}${balanceText}`,
             GachaPullResult_back: backText,
             GachaPullResult_span_1: backText,
             GachaPullResult_repull: repullText,
@@ -321,7 +323,7 @@ export class GachaFlowCoordinator {
             GachaPullResult_sum_high: raritySlots[0],
             GachaPullResult_sum_mid: raritySlots[1],
             GachaPullResult_sum_low: raritySlots[2],
-            GachaPullResult_hero_rarity: topResult ? `✦ ${this._toPullResultRarityLabel(topResult.rarityTier)} · 絕世登場 ✦` : '✦ 絕世名將 ✦',
+            GachaPullResult_hero_rarity: topResult ? `✦ ${this._toPullResultRarityLabel(commercialDisplayTier(topResult))} · 絕世登場 ✦` : '✦ 絕世名將 ✦',
             GachaPullResult_hero_name: topResult ? `${topResult.general.name}${topResult.general.courtesyName ? ` · ${topResult.general.courtesyName}` : ''}` : '絕世名將',
             GachaPullResult_hero_desc: heroLine ?? (topResult ? (topResult.general.description || '義薄雲天 · 威震華夏 · 萬世流芳') : '名揚四海 · 天下歸心'),
             // 宿命池等有專屬文案時覆蓋
@@ -381,13 +383,13 @@ export class GachaFlowCoordinator {
         if (!entry) return;
         if (refreshTexts) {
             binder.setTexts({
-                GachaPullResult_hero_rarity: `✦ ${this._toPullResultRarityLabel(entry.rarityTier)} · 絕世登場 ✦`,
+                GachaPullResult_hero_rarity: `✦ ${this._toPullResultRarityLabel(commercialDisplayTier(entry))} · 絕世登場 ✦`,
                 GachaPullResult_hero_name: `${entry.general.name}${entry.general.courtesyName ? ` · ${entry.general.courtesyName}` : ''}`,
                 GachaPullResult_hero_desc: showcaseDesc(entry.general, this._showcaseLines),
             });
             this._updateHeroPortrait(binder, entry.general.id);
             // 展示區的稀有度標籤與底框跟著這位武將的稀有度換色
-            void this._resultHost?.restyleWithSlots({ ...this._resultCardAliases, ...buildHeroSlotAliases(toGachaCardTier(entry.rarityTier)) });
+            void this._resultHost?.restyleWithSlots({ ...this._resultCardAliases, ...buildHeroSlotAliases(toGachaCardTier(commercialDisplayTier(entry))) });
         }
         // 台詞淡入：重用同一個 UIOpacity，不每次新建節點
         const descNode: Node | null = binder.getNode ? binder.getNode('GachaPullResult_hero_desc') : null;
@@ -423,6 +425,13 @@ export class GachaFlowCoordinator {
     }
 
     private _notifyPullSuccess(results: LocalGachaResultEntry[]): void {
+        // 出貨音效依本輪最高稀有度播一次（一次十連不逐張播）；音效表留空時靜默
+        try {
+            services().audio.playUiSfx(bestGachaRevealSfxKey(results.map((entry) => entry.rarityTier)));
+        } catch (error) {
+            UCUFLogger.warn(LogCategory.DATA, '[GachaFlowCoordinator] reveal sfx failed', error);
+        }
+
         if (this._options.onAfterPullSuccess) {
             try {
                 this._options.onAfterPullSuccess(results);
@@ -446,10 +455,10 @@ export class GachaFlowCoordinator {
      * 舊作法是「找原稿同稀有度那張示意卡當樣板」，示意卡順序一變、或樣板沒套上，就會顯示原稿的固定配色（SR 變綠、R 變藍）。
      */
     private async _restyleCardsByRarity(host: UIScreenPreviewHost, cards: readonly string[], results: LocalGachaResultEntry[], hero: LocalGachaResultEntry | undefined): Promise<void> {
-        const rarityTiers = results.map((entry) => entry.rarityTier);
+        const rarityTiers = results.map((entry) => commercialDisplayTier(entry));
         this._resultHost = host;
         this._resultCardAliases = buildResultSlotAliases(cards, rarityTiers, undefined);
-        await host.restyleWithSlots({ ...this._resultCardAliases, ...(hero ? buildHeroSlotAliases(toGachaCardTier(hero.rarityTier)) : {}) });
+        await host.restyleWithSlots({ ...this._resultCardAliases, ...(hero ? buildHeroSlotAliases(toGachaCardTier(commercialDisplayTier(hero))) : {}) });
     }
 
     private _toPullResultRarityLabel(rarityTier: string | null | undefined): string {
