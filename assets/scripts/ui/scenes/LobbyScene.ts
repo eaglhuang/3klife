@@ -395,7 +395,7 @@ import { swornBrothersOf } from '../../core/systems/SwornPact';
 import { BloodlineEpithetService } from '../../core/systems/BloodlineEpithetService';
 import { JealousyAndDynastyService } from '../../core/systems/JealousyAndDynastyService';
 import bondingConfig from '../../../resources/data/master/bonding-config.json';
-import { planPopupsAboveHall } from './LobbyPopupLayer';
+import { isPopupCovered, planPopupsAboveHall } from './LobbyPopupLayer';
 import { isLobbyFirstYearTutorial } from '../core/LobbyPopupGuards';
 import { LobbyScreenRetention } from './LobbyScreenRetention';
 import { LordInteractionHost } from '../components/LordInteractionHost';
@@ -7137,9 +7137,9 @@ export class LobbyScene extends Component {
 
         const decide = (decision: PowDecision): void => { void this._onClickPrisonerDecision(decision); };
         this._prisonerHost = await this._mountPreviewScreenHost('PrisonerPopupHost', 'prisoner-popup-screen', [
-            { buttonId: 'btnClosePow', handler: () => { this._closePrisonerPopup(); } },
-            { buttonId: 'btnPrevPow', handler: () => { prisoner.cycle(-1); this._refreshPrisonerPopup(); } },
-            { buttonId: 'btnNextPow', handler: () => { prisoner.cycle(1); this._refreshPrisonerPopup(); } },
+            { buttonId: 'btnClosePow', handler: () => { if (this._prisonerPopupUsable()) this._closePrisonerPopup(); } },
+            { buttonId: 'btnPrevPow', handler: () => { if (!this._prisonerPopupUsable()) return; prisoner.cycle(-1); this._refreshPrisonerPopup(); } },
+            { buttonId: 'btnNextPow', handler: () => { if (!this._prisonerPopupUsable()) return; prisoner.cycle(1); this._refreshPrisonerPopup(); } },
             { buttonId: 'btnPersuade', handler: () => { decide('persuade'); } },
             { buttonId: 'btnGift', handler: () => { void this._onClickPrisonerGift(); } },
             { buttonId: 'btnRecruit', handler: () => { decide('recruit'); } },
@@ -7432,6 +7432,7 @@ export class LobbyScene extends Component {
     }
 
     private async _onClickPrisonerGift(): Promise<void> {
+        if (!this._prisonerPopupUsable()) return;
         try {
             const giftTargetId = this._prisoner?.getView().targetUid ?? null;
             const giftResult = await this._prisoner?.gift();
@@ -7444,8 +7445,22 @@ export class LobbyScene extends Component {
         }
     }
 
+    /**
+     * 俘虜窗的按鈕現在能不能處理點擊：窗要開著、而且沒被大廳等底層宿主壓住。
+     * 看不見的窗不能被點到（第 9 版實拍：窗被大廳蓋住，點空地卻把俘虜關進大牢）；
+     * 被壓住時順手把彈窗抬回最上層，這次點擊不算。
+     */
+    private _prisonerPopupUsable(): boolean {
+        const host = this._prisonerHost;
+        if (!host || !host.node.active) return false;
+        const children = this.node.children.map((c) => ({ name: c.name, active: c.active }));
+        if (!isPopupCovered(children, host.node.name)) return true;
+        this._raisePopupsAboveHall();
+        return false;
+    }
+
     private async _onClickPrisonerDecision(decision: PowDecision): Promise<void> {
-        if (!this._prisoner) {
+        if (!this._prisoner || !this._prisonerPopupUsable()) {
             return;
         }
         try {
