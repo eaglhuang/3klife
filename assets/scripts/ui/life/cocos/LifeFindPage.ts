@@ -157,6 +157,11 @@ export class LifeFindPage extends LifePageBase {
         const holder = this.box('Search', bx, by, w - gap * 2, bh, C_CARD, C_EDGE);
         const label = this.text('Typed', this.query, bx + gap, by, w - gap * 4, bh, bh * 0.4, C_TEXT, 'left');
         const hint = this.text('Hint', this.tr('life.find.page.search_hint', '輸入名字、勢力或官職'), bx + gap, by, w - gap * 4, bh, bh * 0.4, C_SUB, 'left');
+        // EditBox 照自己的座標擺文字，兩個文字節點要掛在它底下
+        for (const lb of [label, hint]) {
+            lb.node.parent = holder;
+            placeBox(lb.node, gap, 0, w - gap * 4, bh);
+        }
         const edit = holder.addComponent(EditBox);
         // EditBox 會自建兩個文字節點（預設字 "Label"）；改用自己的
         holder.getChildByName('TEXT_LABEL')?.destroy();
