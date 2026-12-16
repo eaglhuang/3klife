@@ -1,0 +1,1089 @@
+{
+  "id": "destiny-opening-main.portrait",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1080,
+    "designHeight": 1920
+  },
+  "root": {
+    "type": "container",
+    "name": "DestinyOpeningRoot",
+    "id": "destinyOpeningRoot",
+    "widget": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "children": [
+      {
+        "type": "panel",
+        "name": "DestinyScrim",
+        "id": "destinyScrim",
+        "widget": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "width": 1920,
+        "height": 1080,
+        "skinSlot": "do.scrim"
+      },
+      {
+        "type": "panel",
+        "name": "DestinyOpeningCard",
+        "id": "destinyOpeningCard",
+        "widget": {
+          "hCenter": true,
+          "vCenter": true
+        },
+        "width": 1040,
+        "height": 1500,
+        "skinSlot": "do.card.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "DestinyTitle",
+            "id": "destinyTitle",
+            "widget": {
+              "top": 22,
+              "left": 32
+            },
+            "height": 40,
+            "text": "宿命轉蛋",
+            "styleSlot": "do.label.title",
+            "width": 700
+          },
+          {
+            "type": "label",
+            "name": "DestinyHint",
+            "id": "destinyHint",
+            "widget": {
+              "top": 78,
+              "left": 32
+            },
+            "height": 64,
+            "text": "",
+            "styleSlot": "do.label.body",
+            "width": 980
+          },
+          {
+            "type": "label",
+            "name": "DestinyMessage",
+            "id": "destinyMessage",
+            "widget": {
+              "top": 1150,
+              "left": 32
+            },
+            "height": 34,
+            "text": "",
+            "styleSlot": "do.label.meta",
+            "width": 980
+          },
+          {
+            "type": "label",
+            "name": "DestinyResetCount",
+            "id": "destinyResetCount",
+            "widget": {
+              "top": 1198,
+              "left": 760
+            },
+            "height": 40,
+            "text": "",
+            "styleSlot": "do.label.meta",
+            "width": 260
+          },
+          {
+            "type": "button",
+            "name": "BtnFrame0",
+            "id": "btnFrame0",
+            "widget": {
+              "top": 150,
+              "left": 16
+            },
+            "width": 240,
+            "height": 300,
+            "skinSlot": "pg.frame.bg",
+            "children": [
+              {
+                "type": "container",
+                "name": "Frame0Mask",
+                "id": "frame0Mask",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "width": 240,
+                "height": 300,
+                "children": [
+                  {
+                    "type": "image",
+                    "name": "Frame0Portrait",
+                    "id": "frame0Portrait",
+                    "width": 240,
+                    "height": 300,
+                    "skinSlot": "pg.portrait"
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "Frame0Plate",
+                "id": "frame0Plate",
+                "widget": {
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 84,
+                "skinSlot": "pg.plate"
+              },
+              {
+                "type": "label",
+                "name": "Frame0Name",
+                "id": "frame0Name",
+                "widget": {
+                  "bottom": 40,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 46,
+                "text": "",
+                "styleSlot": "pg.label.name"
+              },
+              {
+                "type": "label",
+                "name": "Frame0Sub",
+                "id": "frame0Sub",
+                "widget": {
+                  "bottom": 4,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 34,
+                "text": "",
+                "styleSlot": "pg.label.sub"
+              },
+              {
+                "type": "panel",
+                "name": "Frame0Sel",
+                "id": "frame0Sel",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "width": 240,
+                "height": 300,
+                "skinSlot": "pg.sel"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnFrame1",
+            "id": "btnFrame1",
+            "widget": {
+              "top": 150,
+              "left": 272
+            },
+            "width": 240,
+            "height": 300,
+            "skinSlot": "pg.frame.bg",
+            "children": [
+              {
+                "type": "container",
+                "name": "Frame1Mask",
+                "id": "frame1Mask",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "width": 240,
+                "height": 300,
+                "children": [
+                  {
+                    "type": "image",
+                    "name": "Frame1Portrait",
+                    "id": "frame1Portrait",
+                    "width": 240,
+                    "height": 300,
+                    "skinSlot": "pg.portrait"
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "Frame1Plate",
+                "id": "frame1Plate",
+                "widget": {
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 84,
+                "skinSlot": "pg.plate"
+              },
+              {
+                "type": "label",
+                "name": "Frame1Name",
+                "id": "frame1Name",
+                "widget": {
+                  "bottom": 40,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 46,
+                "text": "",
+                "styleSlot": "pg.label.name"
+              },
+              {
+                "type": "label",
+                "name": "Frame1Sub",
+                "id": "frame1Sub",
+                "widget": {
+                  "bottom": 4,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 34,
+                "text": "",
+                "styleSlot": "pg.label.sub"
+              },
+              {
+                "type": "panel",
+                "name": "Frame1Sel",
+                "id": "frame1Sel",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "width": 240,
+                "height": 300,
+                "skinSlot": "pg.sel"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnFrame2",
+            "id": "btnFrame2",
+            "widget": {
+              "top": 150,
+              "left": 528
+            },
+            "width": 240,
+            "height": 300,
+            "skinSlot": "pg.frame.bg",
+            "children": [
+              {
+                "type": "container",
+                "name": "Frame2Mask",
+                "id": "frame2Mask",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "width": 240,
+                "height": 300,
+                "children": [
+                  {
+                    "type": "image",
+                    "name": "Frame2Portrait",
+                    "id": "frame2Portrait",
+                    "width": 240,
+                    "height": 300,
+                    "skinSlot": "pg.portrait"
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "Frame2Plate",
+                "id": "frame2Plate",
+                "widget": {
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 84,
+                "skinSlot": "pg.plate"
+              },
+              {
+                "type": "label",
+                "name": "Frame2Name",
+                "id": "frame2Name",
+                "widget": {
+                  "bottom": 40,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 46,
+                "text": "",
+                "styleSlot": "pg.label.name"
+              },
+              {
+                "type": "label",
+                "name": "Frame2Sub",
+                "id": "frame2Sub",
+                "widget": {
+                  "bottom": 4,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 34,
+                "text": "",
+                "styleSlot": "pg.label.sub"
+              },
+              {
+                "type": "panel",
+                "name": "Frame2Sel",
+                "id": "frame2Sel",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "width": 240,
+                "height": 300,
+                "skinSlot": "pg.sel"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnFrame3",
+            "id": "btnFrame3",
+            "widget": {
+              "top": 150,
+              "left": 784
+            },
+            "width": 240,
+            "height": 300,
+            "skinSlot": "pg.frame.bg",
+            "children": [
+              {
+                "type": "container",
+                "name": "Frame3Mask",
+                "id": "frame3Mask",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "width": 240,
+                "height": 300,
+                "children": [
+                  {
+                    "type": "image",
+                    "name": "Frame3Portrait",
+                    "id": "frame3Portrait",
+                    "width": 240,
+                    "height": 300,
+                    "skinSlot": "pg.portrait"
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "Frame3Plate",
+                "id": "frame3Plate",
+                "widget": {
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 84,
+                "skinSlot": "pg.plate"
+              },
+              {
+                "type": "label",
+                "name": "Frame3Name",
+                "id": "frame3Name",
+                "widget": {
+                  "bottom": 40,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 46,
+                "text": "",
+                "styleSlot": "pg.label.name"
+              },
+              {
+                "type": "label",
+                "name": "Frame3Sub",
+                "id": "frame3Sub",
+                "widget": {
+                  "bottom": 4,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 34,
+                "text": "",
+                "styleSlot": "pg.label.sub"
+              },
+              {
+                "type": "panel",
+                "name": "Frame3Sel",
+                "id": "frame3Sel",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "width": 240,
+                "height": 300,
+                "skinSlot": "pg.sel"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnFrame4",
+            "id": "btnFrame4",
+            "widget": {
+              "top": 466,
+              "left": 16
+            },
+            "width": 240,
+            "height": 300,
+            "skinSlot": "pg.frame.bg",
+            "children": [
+              {
+                "type": "container",
+                "name": "Frame4Mask",
+                "id": "frame4Mask",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "width": 240,
+                "height": 300,
+                "children": [
+                  {
+                    "type": "image",
+                    "name": "Frame4Portrait",
+                    "id": "frame4Portrait",
+                    "width": 240,
+                    "height": 300,
+                    "skinSlot": "pg.portrait"
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "Frame4Plate",
+                "id": "frame4Plate",
+                "widget": {
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 84,
+                "skinSlot": "pg.plate"
+              },
+              {
+                "type": "label",
+                "name": "Frame4Name",
+                "id": "frame4Name",
+                "widget": {
+                  "bottom": 40,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 46,
+                "text": "",
+                "styleSlot": "pg.label.name"
+              },
+              {
+                "type": "label",
+                "name": "Frame4Sub",
+                "id": "frame4Sub",
+                "widget": {
+                  "bottom": 4,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 34,
+                "text": "",
+                "styleSlot": "pg.label.sub"
+              },
+              {
+                "type": "panel",
+                "name": "Frame4Sel",
+                "id": "frame4Sel",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "width": 240,
+                "height": 300,
+                "skinSlot": "pg.sel"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnFrame5",
+            "id": "btnFrame5",
+            "widget": {
+              "top": 466,
+              "left": 272
+            },
+            "width": 240,
+            "height": 300,
+            "skinSlot": "pg.frame.bg",
+            "children": [
+              {
+                "type": "container",
+                "name": "Frame5Mask",
+                "id": "frame5Mask",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "width": 240,
+                "height": 300,
+                "children": [
+                  {
+                    "type": "image",
+                    "name": "Frame5Portrait",
+                    "id": "frame5Portrait",
+                    "width": 240,
+                    "height": 300,
+                    "skinSlot": "pg.portrait"
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "Frame5Plate",
+                "id": "frame5Plate",
+                "widget": {
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 84,
+                "skinSlot": "pg.plate"
+              },
+              {
+                "type": "label",
+                "name": "Frame5Name",
+                "id": "frame5Name",
+                "widget": {
+                  "bottom": 40,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 46,
+                "text": "",
+                "styleSlot": "pg.label.name"
+              },
+              {
+                "type": "label",
+                "name": "Frame5Sub",
+                "id": "frame5Sub",
+                "widget": {
+                  "bottom": 4,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 34,
+                "text": "",
+                "styleSlot": "pg.label.sub"
+              },
+              {
+                "type": "panel",
+                "name": "Frame5Sel",
+                "id": "frame5Sel",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "width": 240,
+                "height": 300,
+                "skinSlot": "pg.sel"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnFrame6",
+            "id": "btnFrame6",
+            "widget": {
+              "top": 466,
+              "left": 528
+            },
+            "width": 240,
+            "height": 300,
+            "skinSlot": "pg.frame.bg",
+            "children": [
+              {
+                "type": "container",
+                "name": "Frame6Mask",
+                "id": "frame6Mask",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "width": 240,
+                "height": 300,
+                "children": [
+                  {
+                    "type": "image",
+                    "name": "Frame6Portrait",
+                    "id": "frame6Portrait",
+                    "width": 240,
+                    "height": 300,
+                    "skinSlot": "pg.portrait"
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "Frame6Plate",
+                "id": "frame6Plate",
+                "widget": {
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 84,
+                "skinSlot": "pg.plate"
+              },
+              {
+                "type": "label",
+                "name": "Frame6Name",
+                "id": "frame6Name",
+                "widget": {
+                  "bottom": 40,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 46,
+                "text": "",
+                "styleSlot": "pg.label.name"
+              },
+              {
+                "type": "label",
+                "name": "Frame6Sub",
+                "id": "frame6Sub",
+                "widget": {
+                  "bottom": 4,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 34,
+                "text": "",
+                "styleSlot": "pg.label.sub"
+              },
+              {
+                "type": "panel",
+                "name": "Frame6Sel",
+                "id": "frame6Sel",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "width": 240,
+                "height": 300,
+                "skinSlot": "pg.sel"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnFrame7",
+            "id": "btnFrame7",
+            "widget": {
+              "top": 466,
+              "left": 784
+            },
+            "width": 240,
+            "height": 300,
+            "skinSlot": "pg.frame.bg",
+            "children": [
+              {
+                "type": "container",
+                "name": "Frame7Mask",
+                "id": "frame7Mask",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "width": 240,
+                "height": 300,
+                "children": [
+                  {
+                    "type": "image",
+                    "name": "Frame7Portrait",
+                    "id": "frame7Portrait",
+                    "width": 240,
+                    "height": 300,
+                    "skinSlot": "pg.portrait"
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "Frame7Plate",
+                "id": "frame7Plate",
+                "widget": {
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 84,
+                "skinSlot": "pg.plate"
+              },
+              {
+                "type": "label",
+                "name": "Frame7Name",
+                "id": "frame7Name",
+                "widget": {
+                  "bottom": 40,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 46,
+                "text": "",
+                "styleSlot": "pg.label.name"
+              },
+              {
+                "type": "label",
+                "name": "Frame7Sub",
+                "id": "frame7Sub",
+                "widget": {
+                  "bottom": 4,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 34,
+                "text": "",
+                "styleSlot": "pg.label.sub"
+              },
+              {
+                "type": "panel",
+                "name": "Frame7Sel",
+                "id": "frame7Sel",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "width": 240,
+                "height": 300,
+                "skinSlot": "pg.sel"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnFrame8",
+            "id": "btnFrame8",
+            "widget": {
+              "top": 782,
+              "left": 16
+            },
+            "width": 240,
+            "height": 300,
+            "skinSlot": "pg.frame.bg",
+            "children": [
+              {
+                "type": "container",
+                "name": "Frame8Mask",
+                "id": "frame8Mask",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "width": 240,
+                "height": 300,
+                "children": [
+                  {
+                    "type": "image",
+                    "name": "Frame8Portrait",
+                    "id": "frame8Portrait",
+                    "width": 240,
+                    "height": 300,
+                    "skinSlot": "pg.portrait"
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "Frame8Plate",
+                "id": "frame8Plate",
+                "widget": {
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 84,
+                "skinSlot": "pg.plate"
+              },
+              {
+                "type": "label",
+                "name": "Frame8Name",
+                "id": "frame8Name",
+                "widget": {
+                  "bottom": 40,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 46,
+                "text": "",
+                "styleSlot": "pg.label.name"
+              },
+              {
+                "type": "label",
+                "name": "Frame8Sub",
+                "id": "frame8Sub",
+                "widget": {
+                  "bottom": 4,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 34,
+                "text": "",
+                "styleSlot": "pg.label.sub"
+              },
+              {
+                "type": "panel",
+                "name": "Frame8Sel",
+                "id": "frame8Sel",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "width": 240,
+                "height": 300,
+                "skinSlot": "pg.sel"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnFrame9",
+            "id": "btnFrame9",
+            "widget": {
+              "top": 782,
+              "left": 272
+            },
+            "width": 240,
+            "height": 300,
+            "skinSlot": "pg.frame.bg",
+            "children": [
+              {
+                "type": "container",
+                "name": "Frame9Mask",
+                "id": "frame9Mask",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "width": 240,
+                "height": 300,
+                "children": [
+                  {
+                    "type": "image",
+                    "name": "Frame9Portrait",
+                    "id": "frame9Portrait",
+                    "width": 240,
+                    "height": 300,
+                    "skinSlot": "pg.portrait"
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "Frame9Plate",
+                "id": "frame9Plate",
+                "widget": {
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 84,
+                "skinSlot": "pg.plate"
+              },
+              {
+                "type": "label",
+                "name": "Frame9Name",
+                "id": "frame9Name",
+                "widget": {
+                  "bottom": 40,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 46,
+                "text": "",
+                "styleSlot": "pg.label.name"
+              },
+              {
+                "type": "label",
+                "name": "Frame9Sub",
+                "id": "frame9Sub",
+                "widget": {
+                  "bottom": 4,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 34,
+                "text": "",
+                "styleSlot": "pg.label.sub"
+              },
+              {
+                "type": "panel",
+                "name": "Frame9Sel",
+                "id": "frame9Sel",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "width": 240,
+                "height": 300,
+                "skinSlot": "pg.sel"
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "DestinyQuote",
+            "id": "destinyQuote",
+            "widget": {
+              "top": 1098,
+              "left": 30
+            },
+            "width": 980,
+            "height": 40,
+            "text": "",
+            "styleSlot": "do.label.quote"
+          },
+          {
+            "type": "button",
+            "name": "BtnDestinyRoll",
+            "id": "btnDestinyRoll",
+            "widget": {
+              "top": 1248,
+              "left": 40
+            },
+            "width": 300,
+            "height": 96,
+            "skinSlot": "do.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnDestinyRollLabel",
+                "id": "btnDestinyRollLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 40,
+                "text": "轉蛋",
+                "styleSlot": "do.label.button"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnDestinyReset",
+            "id": "btnDestinyReset",
+            "widget": {
+              "top": 1248,
+              "left": 370
+            },
+            "width": 300,
+            "height": 96,
+            "skinSlot": "do.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnDestinyResetLabel",
+                "id": "btnDestinyResetLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 40,
+                "text": "重置",
+                "styleSlot": "do.label.button"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnDestinyConfirm",
+            "id": "btnDestinyConfirm",
+            "widget": {
+              "top": 1248,
+              "left": 700
+            },
+            "width": 300,
+            "height": 96,
+            "skinSlot": "do.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnDestinyConfirmLabel",
+                "id": "btnDestinyConfirmLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 40,
+                "text": "確認",
+                "styleSlot": "do.label.button"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
