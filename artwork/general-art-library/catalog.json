@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-15",
+  "updatedAt": "2026-12-17",
   "conventions": {
     "filename": "{uid}__{traditionalName}__{kind}_{version:04}.png",
     "kinds": [
@@ -2485,7 +2485,7 @@
       "uid": "guan-yin-ping",
       "name": "關銀屏",
       "standing": {
-        "activeVersion": "0005",
+        "activeVersion": "0006",
         "status": "review-pending",
         "history": [
           {
@@ -2535,18 +2535,29 @@
           {
             "version": "0005",
             "file": "standing/guan_yin_ping__關銀屏__standing_0005.png",
-            "status": "review-pending",
+            "status": "superseded",
             "sha256": "6ee26eaa02d35c1e39d7569d9573d99be8f41635ecd45b8346866461cd2233ea",
             "canvas": "1024x1536 RGBA",
             "method": "Image_gen redrawn from the user-approved Guan Yinping reference; transparent background.",
             "qc": "125/250/500px progressive previews checked: full figure, hair and boots visible; spear axis line matches shaft from point to butt.",
             "createdAt": "2026-12-15",
             "note": "關銀屏四件組新造型，等待 PM 審核。"
+          },
+          {
+            "version": "0006",
+            "file": "standing/guan_yin_ping__關銀屏__standing_0006.png",
+            "status": "review-pending",
+            "sha256": "09c1f08ed91684a650a27618858f1b0a231f7c9eec9cd100499bcb77fbbb619d",
+            "canvas": "1024x1536 RGBA",
+            "method": "Image_gen costume redesign; deep green Guan-family Azure Dragon armor; centered transparent canvas with uniform scale adjustment for safety margins.",
+            "qc": "250px thumbnail checked: full figure, spear and boots visible with >2% alpha margins; face/hair silhouette retained.",
+            "createdAt": "2026-12-17",
+            "note": "PM 2026-12-16 redesign: dark green dominant, restrained Guan-family Azure Dragon motif, armor detail improved; pending review."
           }
         ]
       },
       "battle": {
-        "activeVersion": "0007",
+        "activeVersion": "0008",
         "status": "review-pending",
         "displayStatus": "not-yet-verified",
         "weaponClass": "long-polearm",
@@ -2633,7 +2644,7 @@
           {
             "version": "0007",
             "file": "battle/guan_yin_ping__關銀屏__battle_0007.png",
-            "status": "review-pending",
+            "status": "superseded",
             "sha256": "750e78ce9dd287bfa3d22ba8b0b6dddf7ccef85e2b47c8eeef9131908eaa46e0",
             "canvas": "1024x1536 RGBA",
             "method": "Image_gen battle pose based on standing_0005 for face, hairstyle and costume continuity; transparent background.",
@@ -2642,11 +2653,25 @@
             "note": "關銀屏四件組新造型，等待 PM 審核。",
             "weaponClass": "long-polearm",
             "poseLabel": "斜步前刺，雙手分握長槍"
+          },
+          {
+            "version": "0008",
+            "file": "battle/guan_yin_ping__關銀屏__battle_0008.png",
+            "status": "review-pending",
+            "sha256": "7b39c92008de80c48198f4033095af4f7ac291d2c34ab83ff70724df4fc75959",
+            "canvas": "1024x1536 RGBA",
+            "method": "Image_gen battle costume redesign aligned with standing_0006; deep green Guan-family Azure Dragon armor; transparent canvas uniformly scaled for safety margins.",
+            "qc": "250px thumbnail checked: full figure and weapon visible with >2% alpha margins; thin axis overlay from spear tip to butt tracks the straight shaft.",
+            "createdAt": "2026-12-17",
+            "note": "PM 2026-12-16 redesign: dark green dominant, Guan-family Azure Dragon motif, improved armor material; battle pose retained; pending review.",
+            "weaponClass": "long-polearm",
+            "poseCode": "LH-035",
+            "poseLabel": "斜步前刺，雙手分握長槍"
           }
         ]
       },
       "avatar": {
-        "activeVersion": "0006",
+        "activeVersion": "0007",
         "status": "review-pending",
         "history": [
           {
@@ -2722,7 +2747,7 @@
           {
             "version": "0006",
             "file": "avatars/guan_yin_ping__關銀屏__avatar_0006.png",
-            "status": "review-pending",
+            "status": "superseded",
             "sha256": "4cbb5ba1017fd82746d4e71708826892c26f25be8776502b18d3fd286caf0684",
             "canvas": "512x540 RGBA",
             "method": "crop-only; original source pixels; no redraw, resampling, rotation, retouch, or padding",
@@ -2740,11 +2765,33 @@
               "height": 540
             },
             "sourceStanding": "standing/guan_yin_ping__關銀屏__standing_0005.png"
+          },
+          {
+            "version": "0007",
+            "file": "avatars/guan_yin_ping__關銀屏__avatar_0007.png",
+            "status": "review-pending",
+            "sha256": "6c7403699b63724acb7d4bc0745f526816072dbae3a00d4efbf8f084bd22bf82",
+            "canvas": "512x540 RGBA",
+            "method": "crop-only from standing_0006; original pixels; no redraw, resampling, rotation, retouch, or padding",
+            "qc": "250px preview checked; exact pixel crop from standing_0006 at the recorded box; chest baseline retained.",
+            "createdAt": "2026-12-17",
+            "note": "Supersedes prior source crop after outfit redesign; PM review pending.",
+            "source": "standing/guan_yin_ping__關銀屏__standing_0006.png",
+            "sourceStandingFile": "standing/guan_yin_ping__關銀屏__standing_0006.png",
+            "sourceStandingSha256": "09c1f08ed91684a650a27618858f1b0a231f7c9eec9cd100499bcb77fbbb619d",
+            "crop": "x=272, y=0, width=512, height=540; chest baseline, above waist belt",
+            "cropBox": {
+              "x": 272,
+              "y": 0,
+              "width": 512,
+              "height": 540
+            },
+            "sourceStanding": "standing/guan_yin_ping__關銀屏__standing_0006.png"
           }
         ]
       },
       "smallAvatar": {
-        "activeVersion": "0005",
+        "activeVersion": "0006",
         "status": "review-pending",
         "history": [
           {
@@ -2802,7 +2849,7 @@
           {
             "version": "0005",
             "file": "small_avatars/guan_yin_ping__關銀屏__small_avatar_0005.png",
-            "status": "review-pending",
+            "status": "superseded",
             "sha256": "f027bde15b7c55cb08efff652142822d9cd3b6b9b474c47c22a63dfdd19f2eac",
             "canvas": "340x340 RGBA",
             "method": "crop-only; original source pixels; no redraw, resampling, rotation, retouch, or padding",
@@ -2820,6 +2867,28 @@
               "height": 340
             },
             "sourceStanding": "standing/guan_yin_ping__關銀屏__standing_0005.png"
+          },
+          {
+            "version": "0006",
+            "file": "small_avatars/guan_yin_ping__關銀屏__small_avatar_0006.png",
+            "status": "review-pending",
+            "sha256": "1f4a2ed2898d7afd4656a5a27181e8df5f9b6795e75500862c4f5a9fc2ec02cf",
+            "canvas": "340x340 RGBA",
+            "method": "crop-only from standing_0006; original pixels; no redraw, resampling, rotation, retouch, or padding",
+            "qc": "250px preview checked; exact pixel crop from standing_0006; head silhouette centered with full crown.",
+            "createdAt": "2026-12-17",
+            "note": "Supersedes prior source crop after outfit redesign; PM review pending.",
+            "source": "standing/guan_yin_ping__關銀屏__standing_0006.png",
+            "sourceStandingFile": "standing/guan_yin_ping__關銀屏__standing_0006.png",
+            "sourceStandingSha256": "09c1f08ed91684a650a27618858f1b0a231f7c9eec9cd100499bcb77fbbb619d",
+            "crop": "shoulder-line; full hairstyle retained",
+            "cropBox": {
+              "x": 350,
+              "y": 0,
+              "width": 340,
+              "height": 340
+            },
+            "sourceStanding": "standing/guan_yin_ping__關銀屏__standing_0006.png"
           }
         ]
       }
