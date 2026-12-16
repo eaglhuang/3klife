@@ -122,3 +122,21 @@ export function uxRows(total: number, height: number, rowH: number, gap: number,
     const perPage = Math.max(1, Math.floor((height - pagerH) / (rowH + gap)));
     return { perPage, pages: Math.ceil(total / perPage) };
 }
+
+/** 人物立繪（2:3），cx 為中線、bottom 為腳底 */
+export function uxHero(id: string, cx: number, bottom: number, h: number): UxItem {
+    const r = { x: cx - h / 3, y: bottom - h, w: h * 2 / 3, h };
+    return { k: 'image', path: '', bright: 1, ...r, portrait: { id, ...r } };
+}
+
+/** 某個人說一句話的紙卡 */
+export function uxSay(f: UxFrame, out: UxItem[], r: UxRect, name: string, text: string): void {
+    const p = f.portrait;
+    const padX = p ? 14 : 30;
+    const nameH = p ? 22 : 44;
+    const fit = uxFitText(text, r.w - padX * 2, r.h - nameH - (p ? 12 : 20), p ? 15 : 34, p ? UX_MIN.portrait.font : UX_MIN.landscape.font);
+    const y = r.y + (r.h - nameH - fit.height) / 2;
+    out.push({ k: 'box', style: 'paper', ...r });
+    out.push({ k: 'text', text: name, size: p ? 15 : 32, bold: true, color: 'brown', x: r.x + padX, y, w: r.w - padX * 2, h: nameH });
+    out.push({ k: 'text', text, size: fit.size, color: 'ink', wrap: true, valign: 'top', x: r.x + padX, y: y + nameH, w: r.w - padX * 2, h: fit.height });
+}
