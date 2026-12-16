@@ -2,5 +2,7 @@
   "battle.hud.morale_meter": "鼓舞",
   "battle.log.morale_gauge": "、鼓舞 {0}",
   "battle.log.morale_surge": "鼓舞ゲージ満タン：全軍の士気 +{0}",
-  "battle.tactics.points_title": "計略pt"
+  "battle.tactics.points_title": "計略pt",
+  "sortie.predict.tutorial_goal": "初陣の教習戦：兵を出して10ターン耐えれば勝ち",
+  "ui.battle.end_turn.not_deployed_red": "まだ兵を出していません！"
 }

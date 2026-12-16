@@ -1,4 +1,6 @@
 {
   "ui.season_digest.toast": "任务回报先收进右下角“季报信箱”了，不急着看，报表不会跑。",
-  "ui.season_digest.street_hint": "本季街上有人找你，去大街逛逛吧。"
+  "ui.season_digest.street_hint": "本季街上有人找你，去大街逛逛吧。",
+  "ui.season_digest.daily": "三国日报（{0}）已备好，点“去看看”翻开晨报。",
+  "ui.season_digest.offer": "红颜来信一封，点“去看看”拆开看看。"
 }
