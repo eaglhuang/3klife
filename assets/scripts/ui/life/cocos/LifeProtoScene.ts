@@ -15,6 +15,9 @@ import { _decorator, Color, Component, EventTouch, Label, Node, resources, Sprit
 import { LifeFirstVisitHintView } from './LifeFirstVisitHintView';
 import { LifeTreasuryBar } from './LifeTreasuryBar';
 import { LifeStreetTopBar } from './LifeStreetTopBar';
+import {
+    clampPan, PAN_TAP_SLOP, PORTRAIT_STREET_ART, portraitStreetWidth, shopsOffRight, squeezeToWalkBand,
+} from '../LifeStreetPortrait';
 import cityNameJson from '../../../../resources/data/life-city-map.luoyang.json';
 import { sceneArtPath } from '../../../core/life/LifeSceneArt';
 import { PROTAGONIST_PRACTICE_ID } from '../../../core/life/LifeSkills';
@@ -279,6 +282,12 @@ export class LifeProtoScene extends Component {
     private h = 0;
     private layout!: StreetLayout;
     private worldNode!: Node;
+    /** 世界層寬度：直式大街比螢幕寬，其他情況等於畫面寬 */
+    private worldW = 0;
+    private panX = 0;
+    private panMoved = 0;
+    private panLastX = 0;
+    private swipeHint: Label | null = null;
     private skyBox!: Node;
     private groundBox!: Node;
     /** 場景底圖（生活場景背景圖）；缺圖時隱藏，保留既有佔位色塊 */
@@ -378,6 +387,9 @@ export class LifeProtoScene extends Component {
         // 世界層（以畫面中心為原點）
         this.worldNode = newUiNode('LifeWorld', root);
         this.worldNode.getComponent(UITransform)!.setAnchorPoint(0.5, 0.5);
+        // 子節點的觸控會往上冒泡，從招牌或地面起手都能滑
+        this.worldNode.on(Node.EventType.TOUCH_START, (e: EventTouch) => { this.panMoved = 0; this.panLastX = e.getUILocation().x; });
+        this.worldNode.on(Node.EventType.TOUCH_MOVE, (e: EventTouch) => this.onStreetPan(e));
         this.artNode = makeBox(this.worldNode, 'SceneArt', new Color(255, 255, 255, 255));
         this.artSprite = this.artNode.getComponent(Sprite)!;
         this.artNode.active = false;
@@ -866,13 +878,14 @@ export class LifeProtoScene extends Component {
 
     /** 點到大街上的武將：目標且還沒找到的算「找到」，其他只顯示一句提示 */
     private onStreetTap(e: EventTouch): void {
+        if (this.panMoved > PAN_TAP_SLOP) return;
         const visit = this.opts.visit;
         const hud = this.hud;
         const ui = this.node.getComponent(UITransform);
         if (!ui) return;
         const loc = e.getUILocation();
         const local = ui.convertToNodeSpaceAR(new Vec3(loc.x, loc.y, 0));
-        const hit = this.actorAt(local.x, local.y);
+        const hit = this.actorAt(local.x - this.panX, local.y);
         if (!hit) return;
         // 非首訪找人階段：點 Q 頭跳一句台詞泡泡（同一人連點換句）
         if (!visit || !hud || visit.phase !== 'searching') { this.chatBubble(hit); return; }
@@ -958,7 +971,7 @@ export class LifeProtoScene extends Component {
     public debugActorUiPoint(id: string): { x: number; y: number } | null {
         const a = this.actors.find((x) => x.id === id);
         if (!a) return null;
-        return { x: a.walker.x + this.w / 2, y: a.walker.y + this.layout.headH * 0.6 + this.h / 2 };
+        return { x: a.walker.x + this.panX + this.w / 2, y: a.walker.y + this.layout.headH * 0.6 + this.h / 2 };
     }
 
     /** 驗收用：首訪任務目前狀態與提示字 */
@@ -1034,6 +1047,10 @@ export class LifeProtoScene extends Component {
     private onSwitched(r: SceneSwitchResult): void {
         const area = r.areaId;
         this.practiceSceneId = r.sceneId;
+        this.panMoved = 0;
+        // 進出直式大街時世界寬度會變，重排一次
+        const wantW = this.isStreetPortrait() ? portraitStreetWidth(this.w, this.h) : this.w;
+        if (wantW !== this.worldW) { this.relayout(); this.reseatActors(); }
         this.refreshPracticeSpots();
         this.showSceneLine(r.sceneId);
         this.fadeTotal = Math.max(0.1, r.transitionSec);
@@ -1099,10 +1116,18 @@ export class LifeProtoScene extends Component {
     private relayout(first = false): void {
         const w = this.w;
         const h = this.h;
-        this.layout = layoutStreet(w, h, this.cfg);
+        const portrait = this.isStreetPortrait();
+        const ww = portrait ? portraitStreetWidth(w, h) : w;
+        const widened = ww !== this.worldW;
+        this.worldW = ww;
+        // 剛進直式大街先看最左邊（雜貨鋪），往右滑看其他店
+        this.panX = widened ? clampPan(ww, ww, w) : clampPan(this.panX, ww, w);
+        const base = layoutStreet(ww, h, this.cfg);
+        this.layout = portrait ? squeezeToWalkBand(base, h) : base;
         const L = this.layout;
-        placeBox(this.artNode, -w / 2, -h / 2, w, h);
-        placeBox(this.skyBox, -w / 2, -h / 2, w, h);
+        this.worldNode.setPosition(this.panX, 0, 0);
+        placeBox(this.artNode, -ww / 2, -h / 2, ww, h);
+        placeBox(this.skyBox, -ww / 2, -h / 2, ww, h);
         placeBox(this.groundBox, L.ground.x, L.ground.y, L.ground.w, L.ground.h);
         this.civilians?.place(L.ground);
         L.cells.forEach((c, i) => {
@@ -1121,14 +1146,14 @@ export class LifeProtoScene extends Component {
             const g = Math.min(b.w, b.h) * 0.28;
             if (this.glowBoxes[i]) placeBox(this.glowBoxes[i], b.x + b.w / 2 - g / 2, b.y + b.h * 0.1, g, g);
         });
-        this.signs?.relayout(w, h);
+        this.signs?.relayout(ww, h, portrait);
         this.starBoxes.forEach((s, i) => {
             const u = ((i * 0.6180339) % 1);
             const v = ((i * 0.3819660 + 0.11) % 1);
             const sz = 6 + (i % 3) * 3;
             placeBox(s, -w / 2 + u * w, h / 2 - h * 0.1 * v - sz, sz, sz);
         });
-        this.symbols.system.setFocus(0, 0, w);
+        this.symbols.system.setFocus(0, 0, ww);
         if (!first) {
             for (const a of this.actors) { a.view.setup(hexToColor(this.cfg.headColors[a.index % this.cfg.headColors.length]), L.headH); this.applyActorHead(a); }
         }
@@ -1150,10 +1175,10 @@ export class LifeProtoScene extends Component {
         this.sceneLineLabel.node.setPosition(0, lineY, 0);
         if (this.fadeBox) placeBox(this.fadeBox, -w / 2, -h / 2, w, h);
         for (const ps of this.practiceSpots) {
-            const sx = -w / 2 + ps.spot.x * w;
+            const sx = -ww / 2 + ps.spot.x * ww;
             const sy = -h / 2 + ps.spot.y * h;
-            placeBox(ps.node, sx, sy, ps.spot.w * w, ps.spot.h * h);
-            fitLabel(ps.label, ps.spot.w * w, ps.spot.h * h, 4);
+            placeBox(ps.node, sx, sy, ps.spot.w * ww, ps.spot.h * h);
+            fitLabel(ps.label, ps.spot.w * ww, ps.spot.h * h, 4);
         }
         this.hud?.layout(w, h);
         this.firstHint?.layout(w, h);
@@ -1196,6 +1221,37 @@ export class LifeProtoScene extends Component {
             placeBox(sb, x0, y0 - 40, Math.max(300, w * 0.4), 34);
             fitLabel(this.statsLabel, Math.max(300, w * 0.4), 34, 4);
         }
+        this.refreshSwipeHint();
+    }
+
+    private isStreetPortrait(): boolean {
+        return !!this.opts.visit && this.practiceSceneId === STREET_SCENE_ID && this.h > this.w;
+    }
+
+    private onStreetPan(e: EventTouch): void {
+        if (this.worldW <= this.w) return;
+        const x = e.getUILocation().x;
+        const dx = x - this.panLastX;
+        this.panLastX = x;
+        this.panMoved += Math.abs(dx);
+        if (this.panMoved <= PAN_TAP_SLOP) return;
+        this.panX = clampPan(this.panX + dx, this.worldW, this.w);
+        this.worldNode.setPosition(this.panX, 0, 0);
+        this.refreshSwipeHint();
+    }
+
+    /** 「往右滑還有 N 家」：只在直式大街、右邊還有店時出現 */
+    private refreshSwipeHint(): void {
+        const cfg = (buildingSignsJson as unknown as BuildingSignConfig).storefronts;
+        const n = this.isStreetPortrait() ? shopsOffRight((cfg.portraitSigns ?? []).map((e) => e.x), this.worldW, this.w, this.panX) : 0;
+        if (!n) { if (this.swipeHint) this.swipeHint.node.active = false; return; }
+        if (!this.swipeHint) {
+            this.swipeHint = makeLabel(this.node, 'SwipeHint', 30, new Color(255, 244, 214, 255), 'right');
+            outlineLabel(this.swipeHint);
+        }
+        this.swipeHint.node.active = true;
+        this.swipeHint.string = this.tOrZh('life.street.swipe_more', '往右滑還有 {0} 家 ›').replace('{0}', String(n));
+        placeBox(this.swipeHint.node, this.w / 2 - this.w * 0.64, -this.h / 2 + this.h * 0.5, this.w * 0.62, this.h * 0.035);
     }
 
     /** 開發旗標用（LifeDevOpen）：直接打開街上的面板；回傳是否已開 */
@@ -1318,6 +1374,7 @@ export class LifeProtoScene extends Component {
 
     /** 點街上的店：有美術的場景直接進；尚未開張（無美術）的跳小面板，說明與台詞都走資料檔與 i18n */
     private onBuildingTap(venueId: string): void {
+        if (this.panMoved > PAN_TAP_SLOP) return;
         if (this.node.getChildByName(SHOP_PANEL) || this.node.getChildByName('LifeSkillPractice')) return;
         if (this.node.getChildByName(SHOP_GAME_PANEL)) return;
         const hasArt = !!this.registry.getScene(venueId)?.hasArt;
@@ -1647,6 +1704,7 @@ export class LifeProtoScene extends Component {
             this.h = cs.height;
             this.relayout();
             this.reseatActors();
+            if (this.practiceSceneId) this.applySceneArt(this.practiceSceneId); // 直橫切換要換底圖
             this.panel.setSize(this.w, this.h);
             this.syncClockUi();
         }
@@ -1817,7 +1875,7 @@ export class LifeProtoScene extends Component {
      */
     private applySceneArt(sceneId: string): void {
         const token = ++this.artToken;
-        const path = sceneArtPath(sceneId);
+        const path = sceneId === STREET_SCENE_ID && this.isStreetPortrait() ? PORTRAIT_STREET_ART : sceneArtPath(sceneId);
         if (!path) { this.clearSceneArt(); return; }
         if (path === this.artPath) { this.setArtVisible(true); return; }
         resources.load(path, SpriteFrame, (err, frame) => {
