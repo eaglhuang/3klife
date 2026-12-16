@@ -31,6 +31,7 @@ import { SceneBackground } from "./SceneBackground";
 import { Camera, view } from "cc";
 import { BattleStartupInputGate } from './BattleStartupInputGate';
 import { BattleRotateGate } from './BattleRotateGate';
+import { lifespanCommandForBattleKind } from '../../core/systems/LifespanWiring';
 import { peekOrientationManager } from '../../ui/core/OrientationManager';
 import { loadDamageFonts, prewarmVfxPools, prewarmBattleAudioClips, loadEncounter, loadEnemyScale, createGeneral, loadGeneralConfig, buildUltimateSkills, buildTacticSummary, loadBattleSkillMetadata, buildBattleHandLoadout, buildTallyCards, resolveBattleSortieInput, buildOrderLoyalty, playerPowerOfGeneral } from './BattleSceneLoader';
 import { warmBattleShaders } from './BattleShaderWarmup';
@@ -205,14 +206,20 @@ export class BattleScene extends Component {
   /** 直拿手機時停在這裡：載入、戰鬥計時與教學都等轉橫才開始 */
   private async _waitForLandscape(): Promise<void> {
     if (!this._rotateGate?.blocking) return;
+    // 攻城戰進場前大廳已扣主將壽命（LobbyScene._enterBattle），離場不退，要先講清楚
+    const params = this._resolveBattleParams();
+    const encounter = await loadEncounter(params.encounterId).catch(() => null);
+    const costText = lifespanCommandForBattleKind(encounter?.battleKind) && params.playerGeneralId
+      ? battleTr('battle.rotate.siege_cost', '攻城已扣主將壽命，先不打也不會退回')
+      : '';
     // 等待時間不算進載入閘門的存活上限，轉橫後重掛
     this._startupGate?.release();
     const shown = this._startupOpacity;
     if (shown) shown.opacity = 255;
     // 按「先不打」就離場；這裡還沒開打，不算「戰後回大廳」
     await this._rotateGate.waitForLandscape(() => {
-      services().scene.switchScene(this._resolveBattleParams().entrySource === 'qa' ? SceneName.Login : SceneName.Lobby);
-    });
+      services().scene.switchScene(params.entrySource === 'qa' ? SceneName.Login : SceneName.Lobby);
+    }, costText);
     const hidden = this._startupOpacity;
     if (hidden) hidden.opacity = 0;
     const canvas = this.getCanvasNode();

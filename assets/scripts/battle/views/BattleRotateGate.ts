@@ -45,6 +45,8 @@ export class BattleRotateGate extends Component {
   private _waiters: Array<() => void> = [];
   private _back: Node | null = null;
   private _onBack: (() => void) | null = null;
+  private _cost: Node | null = null;
+  private _costText = '';
   private _width = 0;
 
   public get blocking(): boolean {
@@ -52,8 +54,10 @@ export class BattleRotateGate extends Component {
   }
 
   /** 已是橫向就立刻完成；直拿時等到轉橫才完成 */
-  public waitForLandscape(onBack: () => void): Promise<void> {
+  /** costText：按「先不打」拿不回來的代價（沒有就空字串） */
+  public waitForLandscape(onBack: () => void, costText = ''): Promise<void> {
     this._onBack = onBack;
+    this._costText = costText;
     this._apply();
     if (!this.blocking) return Promise.resolve();
     return new Promise((resolve) => this._waiters.push(resolve));
@@ -76,6 +80,7 @@ export class BattleRotateGate extends Component {
     this._label(back, COVER_COLOR, '');
     back.on(Node.EventType.TOUCH_END, () => this._onBack?.());
     this._back = back;
+    this._cost = this._label(cover, HINT_COLOR, '');
     cover.active = false;
     this._cover = cover;
   }
@@ -115,6 +120,8 @@ export class BattleRotateGate extends Component {
       if (!backLabel.string) backLabel.string = battleTr('battle.rotate.back', '先不打');
     }
     back.active = waiting;
+    this._cost!.active = waiting;
+    this._cost!.getComponent(Label)!.string = this._costText;
     if (!blocking) {
       this._onBack = null;
       for (const resolve of this._waiters.splice(0)) resolve();
@@ -132,6 +139,7 @@ export class BattleRotateGate extends Component {
     back.getComponent(UITransform)!.setContentSize(width * BACK_W_RATIO, width * BACK_H_RATIO);
     back.setPosition(0, -width * 0.3, 0);
     this._place(back.getChildByName('Label')!, width * HINT_RATIO * 1.2, 0);
+    this._place(this._cost!, width * HINT_RATIO, -width * 0.42);
   }
 
   private _place(node: Node, fontSize: number, y: number): void {
