@@ -252,6 +252,7 @@ import { mentorBorrowRows, type MentorBorrowRow } from '../core/MentorBorrowView
 import { OfficerPanelsController } from '../core/OfficerPanelsController';
 import { BLOODLINE_VIGNETTE_CELL_COUNT, bloodlineVignetteOpenLabel, bloodlineVignetteViewOf } from '../core/BloodlineVignetteText';
 import { installOfficerTierTable, type OfficerTierRow } from '../../core/systems/OfficerTierTable';
+import { MENTOR_TEN_PULL_TICKETS } from '../../core/systems/SupportTicketSources';
 import { shouldShowMentorUnlockPrompt } from '../../core/systems/MentorGuidance';
 import { buildPromotionHallGuide, buildRankUnlockPopupView, installOfficerFeatureUnlocks, lobbyActionLock, type LobbyActionLock, lockedActionToast, nextRankPreviewLine, PromotionHallGuide } from '../../core/systems/OfficerFeatureUnlocks';
 import { YEAR1_STRIP, year1StripTop } from '../core/Year1StripLayout';
@@ -2388,6 +2389,8 @@ export class LobbyScene extends Component {
         const session = services().session;
         const wallet = this._localGachaService.getWalletSnapshot();
         const leadId = session.leadGeneralId;
+        // 連線券湊滿十連時，商城與轉蛋項亮紅點（PROG-2-12389）
+        const mentorTenPullReady = this._localGachaService.getWalletSnapshot().mentorTickets >= MENTOR_TEN_PULL_TICKETS;
         const view = buildLobbyCityHubView({
             leadName: session.roster.find((g) => g.id === leadId)?.name ?? null,
             officerRank: officerDisplayOf(session.officerState).rankName,
@@ -2409,9 +2412,10 @@ export class LobbyScene extends Component {
             openCategory: this._cityHubCategory,
             actionLabels: {
                 sandtable: buildSandtableStatusLabel(session.sandtableStage, session.sandtableMarkersPlaced),
+                ...(mentorTenPullReady ? { gacha: `${this._academyText('ui.lobby.menu.gacha', '轉蛋')} ●` } : {}),
                 academy: session.isAcademyActive ? this._academyText('ui.academy.flow.lobby.menu_resume', '學府修業中') : this._academyText('ui.academy.flow.lobby.menu', '學府'),
             },
-            categoryBadges: session.isAcademyActive ? { nurture: ' ●' } : undefined,
+            categoryBadges: { ...(session.isAcademyActive ? { nurture: ' ●' } : {}), ...(mentorTenPullReady ? { shop: ' ●' } : {}) },
             officerTier: session.officerState.currentTier,
         });
         binder.setTexts(view.texts);
