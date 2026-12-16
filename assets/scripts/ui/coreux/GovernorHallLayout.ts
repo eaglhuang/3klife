@@ -27,15 +27,15 @@ export interface GovernorHallState {
     seasonTask: string | null;
 }
 
-/** 主按鈕：升級、去做商業、去種田；null＝這一頁沒有別的事要做 */
-export type GovernorHallAction = 'upgrade' | 'commerce' | 'farming' | null;
+/** 主按鈕：升級、黃金不夠去征伐（打贏一場至少 500，是最快的來源，不限這一季做過內政沒有）、糧草不夠去種田；null＝這一頁沒有別的事要做 */
+export type GovernorHallAction = 'upgrade' | 'campaign' | 'farming' | null;
 
 export function governorHallAction(s: GovernorHallState): GovernorHallAction {
     if (s.pendingLevel !== null || s.level >= TERRITORY_MAX_LEVEL) return null;
     const cost = territoryUpgradeCost(s.level + 1);
     if (s.gold >= cost.gold && s.food >= cost.food) return 'upgrade';
-    if (s.seasonTask !== null) return null;
-    return s.gold < cost.gold ? 'commerce' : 'farming';
+    if (s.gold < cost.gold) return 'campaign';
+    return s.seasonTask === null ? 'farming' : null;
 }
 
 function moraleHint(s: GovernorHallState, t: GovernorHallT): string {

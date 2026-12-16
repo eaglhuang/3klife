@@ -36,11 +36,12 @@ export function createCoreUxGovernorHallSuite(): TestSuite {
         assert.isTrue(has(s, '花掉黃金 4,000、糧草 1,000。', true));
     });
 
-    suite.test('錢不夠：寫差多少；這一季還沒做內政才帶去做商業', () => {
+    suite.test('錢不夠：寫差多少、帶去征伐；糧不夠而且這一季做過內政就沒有按鈕', () => {
         const short = state({ gold: 1200 });
         assert.isTrue(has(short, '黃金還差 2,800。'));
-        assert.equals('去內政做商業', main(short));
-        const done = state({ gold: 1200, seasonTask: 'farming' });
+        assert.equals('出兵征伐拿黃金', main(short));
+        assert.equals('campaign', governorHallAction(state({ gold: 1200, seasonTask: 'farming' })));
+        const done = state({ food: 0, seasonTask: 'farming' });
         assert.equals(null, governorHallAction(done));
         assert.equals(undefined, main(done));
         assert.isTrue(has(done, '這一季做了別的內政'));

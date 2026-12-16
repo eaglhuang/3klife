@@ -219,17 +219,17 @@
       "note": "太守府新畫面；白話；大括號是數字或名稱"
     },
     {
-      "key": "ui.governor.ux.go_commerce",
-      "zhTW": "去內政做商業",
+      "key": "ui.governor.ux.go_campaign",
+      "zhTW": "出兵征伐拿黃金",
       "screen": "governor",
       "maxWidth": 10,
       "note": "太守府新畫面；白話"
     },
     {
-      "key": "ui.governor.ux.go_commerce_sub",
-      "zhTW": "做了就有黃金",
+      "key": "ui.governor.ux.go_campaign_sub",
+      "zhTW": "打贏一場至少 500 黃金",
       "screen": "governor",
-      "maxWidth": 10,
+      "maxWidth": 14,
       "note": "太守府新畫面；白話"
     },
     {
@@ -294,6 +294,13 @@
       "screen": "governor",
       "maxWidth": 6,
       "note": "太守府新畫面；白話"
+    },
+    {
+      "key": "ui.payroll.balance",
+      "zhTW": "發薪用的府庫剩 {0} 黃金、{1} 糧",
+      "screen": "payroll",
+      "maxWidth": 26,
+      "note": "修改既有鍵（總 PM 12/17 同意）：原「府庫餘額」會被誤認成大廳上方的黃金；大括號是數字"
     }
   ]
 }

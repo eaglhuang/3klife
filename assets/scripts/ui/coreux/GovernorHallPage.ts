@@ -17,6 +17,8 @@ export interface GovernorHallHost {
     upgrade: () => void;
     /** 這一頁關掉後打開內政 */
     openDomestic: () => void;
+    /** 這一頁關掉後打開征伐 */
+    openCampaign: () => void;
     lookup?: UxLookup;
     bringToFront?: (node: Node) => void;
     onClosed?: () => void;
@@ -61,8 +63,10 @@ export class GovernorHallPage {
         } else if (governorHallAction(this._host.state()) === 'upgrade') {
             this._confirming = true;
         } else {
+            const campaign = governorHallAction(this._host.state()) === 'campaign';
             this.close();
-            this._host.openDomestic();
+            if (campaign) this._host.openCampaign();
+            else this._host.openDomestic();
             return;
         }
         this._page.render();
