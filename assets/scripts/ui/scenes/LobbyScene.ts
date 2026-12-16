@@ -1,5 +1,9 @@
 import { resolveHeirOrigin } from '../../core/systems/nurture/AcademyHeirOrigin';
-import { installOrientationDebugHook } from '../core/OrientationManager';
+import { installOrientationDebugHook, peekOrientation } from '../core/OrientationManager';
+import { LobbyPortraitMenu, type LobbyPortraitMenuItemId } from '../core/LobbyPortraitMenu';
+import { showSettingsAbout } from '../dev/SettingsAboutModal';
+import { showSaveBackupModal } from '../core/SaveRecoveryNotice';
+import { createApiSaveExportPort } from '../../core/services/PlayerSaveExport';
 import { isQaSortieRequested } from '../../core/systems/QaBattleHooks';
 import { houseLearningLevel, readHouseLearningState } from '../../core/systems/nurture/AcademyHouseLearning';
 import { buildAcademyRunRecapText } from '../../core/systems/nurture/AcademyRunRecapWire';
@@ -5664,6 +5668,8 @@ export class LobbyScene extends Component {
         const dock = (id: LobbyHallDockId): void => {
             if (id === 'sortie') void this._sortieHint?.complete();
             this._lobbyHall?.hideBubble();
+            // 直屏底欄第三格是「任務」（內政收進 ☰）：直接開任務牆，不展開城池子選單
+            if (id === 'domestic' && peekOrientation() === 'portrait') { this._cityHubCategory = null; this._refreshCityHub(); this._openHallBoard(); return; }
             this._cityHubCategory = toggleCategory(this._cityHubCategory, dockCategory[id]);
             this._refreshCityHub();
         };
@@ -5703,6 +5709,7 @@ export class LobbyScene extends Component {
             mapSkipLabels: { skip: services().i18n.t('fun.stage.skip'), skipAll: services().i18n.t('ui.hallMission.report.skipAll') },
         });
         host.node.active = false;
+        this._mountPortraitMenu(host.node);
         this._sortieHint = this._createSortieHint(host.node);
         // 頂欄先用真資料，不讓設計稿的年季文字閃一下（PROG-2-9130）
         this._refreshLobbyHallTopbar();
@@ -6105,6 +6112,81 @@ export class LobbyScene extends Component {
             clanLine: clanCard.line,
             timeLabel: hallTimeLabelText((key, ...args) => services().i18n.t(key, ...args), session.gameTime, isNight),
         });
+        this._portraitMenu?.refreshDots();
+    }
+
+    /** 直屏大廳 ☰「更多」（B 版）：只在直屏建立；橫屏不動 */
+    private _portraitMenu: LobbyPortraitMenu | null = null;
+    private _portraitDailyReportSeen = false;
+
+    private _mountPortraitMenu(hallNode: Node): void {
+        if (peekOrientation() !== 'portrait') return;
+        const session = (): ReturnType<typeof services>['session'] => services().session;
+        const actionOf: Partial<Record<LobbyPortraitMenuItemId, LobbyActionId>> = {
+            domestic: 'domestic', recruitHall: 'recruitHall', sandtable: 'sandtable', governorHall: 'governorHall',
+        };
+        const isLocked = (id: LobbyPortraitMenuItemId): boolean => {
+            const action = actionOf[id];
+            return !!action && !!lobbyActionLock(action, session().officerState.currentTier)?.locked;
+        };
+        this._portraitMenu = new LobbyPortraitMenu({
+            canvas: this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node,
+            buttonParent: hallNode,
+            t: (key) => services().i18n.t(key),
+            resourcesText: () => {
+                const t = (k: string, zh: string): string => { const v = services().i18n.t(k); return !v || v === k ? zh : v; };
+                return `${t('ui.portrait.menu.silver', '銀兩')} ${session().silverLedger.silverBalance()}　${t('ui.portrait.menu.troops', '兵')} ${session().military.cityTroops}`;
+            },
+            lockedOf: isLocked,
+            // 亮點條件（總 PM 12/16 核准）：內政本季還沒選；剛晉升解鎖的功能還沒點；日報沒看過；沙盤只在剛解鎖沒點過時亮
+            dotOf: (id) => {
+                if (isLocked(id)) return false;
+                const action = actionOf[id];
+                const guided = !!action && this._pendingPromotionGuide?.primaryFeature.lobbyAction === action;
+                if (id === 'domestic') return guided || session().domesticLog.lastSeason !== session().gameTime.totalSeasonsElapsed;
+                if (id === 'dailyReport') return !!this._dailyReport && !this._portraitDailyReportSeen;
+                return guided;
+            },
+            onPick: (id) => this._onPortraitMenuPick(id),
+        });
+        this._portraitMenu.mountButton();
+    }
+
+    private _onPortraitMenuPick(id: LobbyPortraitMenuItemId): void {
+        const action = ((): LobbyActionId | null => {
+            switch (id) {
+                case 'domestic': return 'domestic';
+                case 'recruitHall': return 'recruitHall';
+                case 'sandtable': return 'sandtable';
+                case 'governorHall': return 'governorHall';
+                default: return null;
+            }
+        })();
+        if (action) {
+            const lock = lobbyActionLock(action, services().session.officerState.currentTier);
+            if (lock?.locked) { this._showLockReason(action, lock); return; }
+            this._runCityHubAction(action);
+        } else if (id === 'honorWall') this.openHonorWall();
+        else if (id === 'rankingBoard') this._openRankingBoard();
+        else if (id === 'clan') this.onClickSpiritFamilyOverview();
+        else if (id === 'dailyReport') this._reopenDailyReport();
+        else if (id === 'settings') showSettingsAbout(this.node);
+        else if (id === 'backup') showSaveBackupModal(this.node, createApiSaveExportPort(services().api));
+        this._portraitMenu?.refreshDots();
+    }
+
+    /** 手動再看一次日報（直屏 ☰ 入口）；沒有日報就給提示 */
+    private _reopenDailyReport(): void {
+        this._portraitDailyReportSeen = true;
+        const report = this._dailyReport;
+        if (!report || !this._dailyReportHost) {
+            this._showToast(services().i18n.t('ui.portrait.menu.no_daily_report'));
+            return;
+        }
+        this._dailyReportHost.node.active = true;
+        this._bringNodeToFront(this._dailyReportHost.node);
+        applyFlowView(this._dailyReportHost.binder, report.getFlowView());
+        applyNewsAvatars(this._dailyReportHost.node, report.newsRows, DAILY_REPORT_MAX_LINES);
     }
 
     /** 大廳次級覆蓋彈窗清單（切頁收起與 ESC 關閉共用） */
@@ -7458,6 +7540,14 @@ export class LobbyScene extends Component {
             const t = (key: string): string => services().i18n.t(key);
             const roaster = after.find((g) => g.id === issue.roasterId);
             const host = this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node;
+            // 小報開著時先收起首年目標卡與步驟條，免得壓住小報標題（總 PM 12/16 第 2 段順手修）
+            const year1Host = this.node.getChildByName('Year1GoalsHost');
+            const year1StripNode = this._seasonPanelsCtx.year1Strip;
+            const year1WasOn = !!year1Host?.active;
+            const stripWasOn = !!year1StripNode?.isValid && year1StripNode.active;
+            if (year1Host) year1Host.active = false;
+            if (year1StripNode?.isValid) year1StripNode.active = false;
+            try {
             await this._seasonNewsPopup.show(host, {
                 headlines: issue.headlines,
                 issueNo: advance.current.totalSeasonsElapsed,
@@ -7465,6 +7555,10 @@ export class LobbyScene extends Component {
                 roasterId: roaster ? roaster.id : null,
                 roastLine: roaster ? seasonNewsRoastLine(issue.tone, popupVoiceOf(roaster), t) : '',
             });
+            } finally {
+                if (year1Host?.isValid) year1Host.active = year1WasOn;
+                if (year1StripNode?.isValid) year1StripNode.active = stripWasOn;
+            }
         } catch (error) {
             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 季末小報組稿失敗，略過', error);
         }

@@ -1,0 +1,131 @@
+{
+  "task": "PROG-2-12295",
+  "requests": [
+    {
+      "key": "ui.hall.btn.missions",
+      "zhTW": "任務",
+      "screen": "lobby-hall-screen",
+      "maxWidth": 4,
+      "note": "直屏大廳底欄第三格（任務牆）；內政改收進 ☰"
+    },
+    {
+      "key": "ui.portrait.menu.title",
+      "zhTW": "更多",
+      "screen": "lobby-hall-screen",
+      "maxWidth": 4,
+      "note": "直屏大廳 ☰ 面板標題"
+    },
+    {
+      "key": "ui.portrait.menu.group.domestic",
+      "zhTW": "內政",
+      "screen": "lobby-hall-screen",
+      "maxWidth": 4,
+      "note": "☰ 面板分組標題"
+    },
+    {
+      "key": "ui.portrait.menu.group.records",
+      "zhTW": "紀錄",
+      "screen": "lobby-hall-screen",
+      "maxWidth": 4,
+      "note": "☰ 面板分組標題"
+    },
+    {
+      "key": "ui.portrait.menu.group.system",
+      "zhTW": "系統",
+      "screen": "lobby-hall-screen",
+      "maxWidth": 4,
+      "note": "☰ 面板分組標題"
+    },
+    {
+      "key": "ui.portrait.menu.item.domestic",
+      "zhTW": "內政",
+      "screen": "lobby-hall-screen",
+      "maxWidth": 4,
+      "note": "☰ 面板列：開內政畫面"
+    },
+    {
+      "key": "ui.portrait.menu.item.recruitHall",
+      "zhTW": "招賢館",
+      "screen": "lobby-hall-screen",
+      "maxWidth": 4,
+      "note": "☰ 面板列"
+    },
+    {
+      "key": "ui.portrait.menu.item.sandtable",
+      "zhTW": "天下沙盤",
+      "screen": "lobby-hall-screen",
+      "maxWidth": 6,
+      "note": "☰ 面板列"
+    },
+    {
+      "key": "ui.portrait.menu.item.governorHall",
+      "zhTW": "太守府",
+      "screen": "lobby-hall-screen",
+      "maxWidth": 4,
+      "note": "☰ 面板列"
+    },
+    {
+      "key": "ui.portrait.menu.item.honorWall",
+      "zhTW": "榮譽牆",
+      "screen": "lobby-hall-screen",
+      "maxWidth": 4,
+      "note": "☰ 面板列"
+    },
+    {
+      "key": "ui.portrait.menu.item.rankingBoard",
+      "zhTW": "風雲榜",
+      "screen": "lobby-hall-screen",
+      "maxWidth": 4,
+      "note": "☰ 面板列"
+    },
+    {
+      "key": "ui.portrait.menu.item.clan",
+      "zhTW": "世家總覽",
+      "screen": "lobby-hall-screen",
+      "maxWidth": 6,
+      "note": "☰ 面板列"
+    },
+    {
+      "key": "ui.portrait.menu.item.dailyReport",
+      "zhTW": "日報",
+      "screen": "lobby-hall-screen",
+      "maxWidth": 3,
+      "note": "☰ 面板列：手動再看一次日報"
+    },
+    {
+      "key": "ui.portrait.menu.item.settings",
+      "zhTW": "設定",
+      "screen": "lobby-hall-screen",
+      "maxWidth": 3,
+      "note": "☰ 面板列：重用標題畫面設定視窗"
+    },
+    {
+      "key": "ui.portrait.menu.item.backup",
+      "zhTW": "存檔備份",
+      "screen": "lobby-hall-screen",
+      "maxWidth": 6,
+      "note": "☰ 面板列：重用標題畫面存檔備份視窗"
+    },
+    {
+      "key": "ui.portrait.menu.silver",
+      "zhTW": "銀兩",
+      "screen": "lobby-hall-screen",
+      "maxWidth": 3,
+      "note": "☰ 面板頂端一行「銀兩 N　兵 N」"
+    },
+    {
+      "key": "ui.portrait.menu.troops",
+      "zhTW": "兵",
+      "screen": "lobby-hall-screen",
+      "maxWidth": 2,
+      "note": "☰ 面板頂端一行"
+    },
+    {
+      "key": "ui.portrait.menu.no_daily_report",
+      "zhTW": "今天沒有新的日報",
+      "screen": "lobby-hall-screen",
+      "maxWidth": 10,
+      "note": "☰ 日報列：目前沒有日報時的提示"
+    }
+  ]
+}
