@@ -222,7 +222,7 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         const opened: string[] = [];
         const h = await harness({ roster: [child({ age: 15 })], tokens: 0, extra: { openShop: () => { opened.push('shop'); } } });
         await h.ctrl.openEnroll();
-        assert.equals('缺入學令：每季發放，或到商城購買', h.enroll.last!.texts.acEnrollNotice);
+        assert.equals('缺入學令：下一季會再發一張，也可以到商城買', h.enroll.last!.texts.acEnrollNotice);
         h.clickers.btnAcEnrollShop();
         assert.equals(1, opened.length);
         assert.isFalse(h.enroll.node.active);
