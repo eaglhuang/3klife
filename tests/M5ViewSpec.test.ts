@@ -211,7 +211,7 @@ export function createM5ViewSpecSuite(): TestSuite {
         const lobby = readLobbySceneSources();
         const leadCtrl = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/ui/core/LeadSelectController.ts'), 'utf8');
         assert.isTrue(leadCtrl.includes("buttonId: 'btnOpenSortie'") && lobby.includes("'sortie-setup-screen'"));
-        assert.isTrue(lobby.includes("'prisoner-popup-screen'") && lobby.includes('_openPrisonerPopupIfPending()'));
+        assert.isTrue(lobby.includes("'prisoner-disposal-screen'") && lobby.includes('_openPrisonerPopupIfPending()'));
     });
 
     suite.test('0083 GameSession：角色鎖、同名血統擋下；後勤官軍糧加進出征帳本，主將換人後失效的支援不生效', async () => {
