@@ -14764,22 +14764,6 @@
             "note": "Direct crop from standing; no redraw."
           },
           {
-            "version": "0002",
-            "file": "bust/hua_man__花鬘__bust_0002.png",
-            "status": "review-pending",
-            "sha256": "9C2B945302A764810AEDA8E23CA67025A8F81B5DE7107621045F5D55EB86BA66",
-            "canvas": "1024x1024 RGBA",
-            "sourceStanding": "standing/hua_man__花鬘__standing_0004.png",
-            "cropBox": [
-              250,
-              0,
-              760,
-              690
-            ],
-            "method": "Direct crop from standing_0004 onto a centered square transparent canvas with uniform scaling; no redraw.",
-            "note": "Same-batch square crop through the complete chest baseline; original face, hairstyle, and outfit preserved without redraw."
-          },
-          {
             "version": "0003",
             "file": "bust/hua_man__花鬘__bust_0003.png",
             "status": "review-pending",
