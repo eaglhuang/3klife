@@ -1446,7 +1446,10 @@ export class UnitRenderer extends Component {
    */
   /** anchorKey：同一單位短時間連續跳字會依序錯開（FloatTextSystem 內處理）。 */
   private spawnFloatText(text: string, type: FloatTextType, worldPos: Vec3, anchorKey?: string, offset?: { x: number; y: number }): void {
-    services().floatText.show(type, text, worldPos, anchorKey, offset);
+    // 武將因頭頂被資訊列蓋住而下移時，跳字用同一個位移值（和顯示、名牌共用 generalHeadroomDy）
+    const dy = anchorKey ? this.generalHeadroomDy.get(anchorKey) ?? 0 : 0;
+    const shifted = dy > 0 ? { x: offset?.x ?? 0, y: (offset?.y ?? 0) - dy } : offset;
+    services().floatText.show(type, text, worldPos, anchorKey, shifted);
   }
 
   private waitSeconds(seconds: number): Promise<void> {
@@ -1603,8 +1606,13 @@ export class UnitRenderer extends Component {
           // PROG-2-9715：格上主將跟小兵一樣站在自己的格子上（以前釘在場邊待命點，玩家看不到主將出陣走格）
           const foot = isGeneral ? this.boardGeneralFoot(unitId, unit.faction, view, dt) : this.unitGroundFoot(view);
           // 頭頂被上方資訊列蓋住（最遠排騎馬武將）：只把顯示往下移，必要時等比縮小；格位與戰鬥計算不變
-          const headroom = isGeneral ? this.generalHeadroom(foot?.y ?? p.y - config.labelToFoot, config.labelToFoot) : null;
+          const headroom = isGeneral && foot ? this.generalHeadroom(foot?.y ?? p.y - config.labelToFoot, config.labelToFoot) : null;
           if (isGeneral) this.spineUnits.setExtraScale(unitId, headroom?.scale ?? 1);
+          if (isGeneral) {
+            const dyNow = headroom?.dy ?? 0;
+            if (dyNow > 0) { this.generalHeadroomDy.set(unitId, dyNow); this.generalHeadroomDy.set(`general:${unit.faction}`, dyNow); }
+            else { this.generalHeadroomDy.delete(unitId); this.generalHeadroomDy.delete(`general:${unit.faction}`); }
+          }
           if (foot && headroom) foot.y -= headroom.dy;
           if (headroom && headroom.dy > 0) view.labelNode.setPosition(p.x, p.y - headroom.dy, p.z); // 名牌／血條跟著下移
           if (isGeneral) {
@@ -3579,6 +3587,8 @@ export class UnitRenderer extends Component {
     return { x: dash.from.x + (ground.x - dash.from.x) * e, y: dash.from.y + (ground.y - dash.from.y) * e };
   }
 
+  /** 武將顯示下移量（UI 像素，每幀更新）：顯示、名牌、跳字共用同一個值；key 是單位 id 與 `general:陣營`。 */
+  private readonly generalHeadroomDy = new Map<string, number>();
   /** 武將頭頂與上方資訊列下緣的關係：回要下移／縮小的量，沒被蓋住回 null。UI 圖層座標，y 向上。 */
   private generalHeadroom(footY: number, labelToFoot: number): { dy: number; scale: number } | null {
     const tf = this.uiRoot?.getComponent(UITransform);
