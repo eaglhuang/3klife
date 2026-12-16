@@ -34,6 +34,7 @@ import type { HallMapOwnerMark } from '../../core/systems/HallMapOwnership';
 import { HallSeasonFxLayer } from '../components/HallSeasonFxLayer';
 import { HallStageCrowd } from '../components/HallStageCrowd';
 import { hallCrowdReactionOf } from '../../core/systems/HallCrowdReaction';
+import type { HallPairPoint } from '../../core/systems/HallPairTalk';
 import { LobbyHallStageController } from './LobbyHallStageController';
 import type { HallWanderData } from '../../shared/lobby/wanderSupport';
 import { LobbyHallThemeApplier } from './LobbyHallThemeApplier';
@@ -430,6 +431,11 @@ export class LobbyHallScreenBinder {
     /** 某位在場武將的泡泡錨點（名牌節點）；不在場回 null（PROG-2-11238） */
     talkAnchorOf(generalId: string): Node | null {
         return this._crowd?.talkAnchorOf(generalId) ?? null;
+    }
+
+    /** 在場武將的舞台座標，相鄰武將互聊用（PROG-2-11395）；沒有人群時回空陣列，不丟錯 */
+    nearbyPoints(): readonly HallPairPoint[] {
+        return this._crowd?.nearbyPoints() ?? [];
     }
 
     /** 人群名牌顯示開關：子選單蓋在大廳上層時暫藏，並一併收起開啟中的泡泡避免重疊 */

@@ -12,7 +12,7 @@ const NODE_NAME = 'DeployModeHint';
 /** 距離戰場 UI 頂端的比例：血條之下的預設位置 */
 const TOP_RATIO = 0.21;
 /** 棋盤最遠端頂點比例（與 data/battle-board-view.json topRatio 同值）；提示底緣不可越過它，免得蓋住後排格子 */
-const BOARD_TOP_RATIO = 0.225;
+const BOARD_TOP_RATIO = 0.27;
 const FONT_SIZE = 26;
 const LINE_HEIGHT = FONT_SIZE + 6;
 /** 文字框寬度占宿主寬度的比例，窄螢幕（如 812x375）不會被撐出畫面 */
