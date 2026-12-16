@@ -13,6 +13,7 @@ import { STREET_ENTRY_LAYOUT } from '../../core/LobbyEntryLayout';
 import { services } from '../../../core/managers/ServiceLoader';
 import { withTapSfx } from '../../core/UiTapSfx';
 import { FriendshipService } from '../../../core/services/FriendshipService';
+import { TASK_LABEL } from '../../../core/systems/DomesticPresenter';
 import type { GeneralConfig } from '../../../core/models/GeneralUnit';
 import rosterJson from '../../../../resources/data/life-roster.json';
 import budgetJson from '../../../../resources/data/q-anim-budget.json';
@@ -259,6 +260,15 @@ export class LifeStreetEntryButton extends Component {
                     roster,
                     visit,
                     facts: this.facts(),
+                    find: {
+                        intel: () => s.session.intel,
+                        friendship: (id) => friendship.get(roster.realIdOf[id] ?? id),
+                        hasBond: (id) => s.session.spouseIds().indexOf(roster.realIdOf[id] ?? id) >= 0,
+                        office: (id) => {
+                            const post = s.session.governanceAssignments.find((a) => a.generalUid === (roster.realIdOf[id] ?? id));
+                            return post ? TASK_LABEL[post.task as keyof typeof TASK_LABEL] ?? '' : '';
+                        },
+                    },
                     claimReward: async () => {
                         const r = await claimStreetFirstVisitReward(s.api);
                         if (r.ok) {

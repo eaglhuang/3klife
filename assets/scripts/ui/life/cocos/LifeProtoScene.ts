@@ -70,6 +70,8 @@ import { SceneRegistry } from '../SceneRegistry';
 import { SceneSwitchService } from '../SceneSwitchService';
 import type { SceneSwitchResult } from '../SceneSwitchService';
 import { FindPersonResolver } from '../FindPersonResolver';
+import { buildFindRoster } from '../FindPersonFacts';
+import type { FindPersonFacts } from '../FindPersonFacts';
 import type { FindPersonEntry } from '../FindPersonResolver';
 import { infoPanelLayout } from '../LifeLayoutMetrics';
 import { resolveLifeUiLayout, ScenePanelController, sceneLobbyBackVisible } from '../ScenePanelController';
@@ -187,6 +189,8 @@ export interface StreetSceneOptions {
     claimReward?: () => Promise<StreetRewardOutcome>;
     /** 玩家目前所在城市 id（市場價格與街頭稱讚用）；沒帶退回城市資料第一座 */
     cityId?: string;
+    /** 「找人」要的存檔事實（交情、結緣、官職、情報）；沒帶＝開發原型 */
+    find?: FindPersonFacts;
 }
 
 interface Actor {
@@ -458,7 +462,7 @@ export class LifeProtoScene extends Component {
             resolver: new FindPersonResolver(this.registry),
             roster: () => this.findRoster(),
             t: (k) => this.t(k),
-            intel: () => cfg.intel,
+            intel: () => this.opts.find?.intel() ?? cfg.intel,
             onBackToLobby: () => this.onExit(),
         });
         // 開場切到預設場景：結果留到 panel 與街景節點建好後再走 onSwitched（同一條路徑）
@@ -728,18 +732,20 @@ export class LifeProtoScene extends Component {
 
     private findRoster(): FindPersonEntry[] {
         const snap = this.snapshot;
+        // 下一時段的落點用同一套作息引擎先算一次（不動目前的快照）
+        const next = snap && buildSnapshot({
+            data: this.lifeData, quarter: this.quarter, slotSeq: this.slotSeq + 1, states: this.states, previous: snap,
+        });
         const symbolOf = (act: string): string => symbolJson.activities[act as keyof typeof symbolJson.activities]?.symbol ?? 'S50';
-        return this.actors.map((a) => ({
-            generalId: a.id,
+        return buildFindRoster(this.actors.map((a) => ({
+            id: a.id,
             name: this.nameOf(a.id),
-            pinyin: a.id.replace(/_/g, ''),
-            faction: this.lifeData.roster.generals.find((g) => g.id === a.id)?.faction ?? '',
-            office: '',
-            friendship: (a.index * 17) % 60 - 10,
-            hasBond: a.index % 4 === 0,
+            faction: this.lifeData.roster.generals.find((g) => g.id === a.id)?.faction
+                ?? this.opts.roster?.lifeRoster.find((g) => g.id === a.id)?.faction ?? '',
             sceneId: snap?.choices[a.id]?.sceneId ?? a.sceneId,
             activityId: symbolOf(activityOf(this.cfg, a.sceneId, slotOfSeq(this.slotSeq))),
-        }));
+            nextSceneId: next?.choices[a.id]?.sceneId,
+        })), this.opts.find);
     }
 
     // ───────────────────────────── 首訪任務（大廳「出去逛逛」入口） ─────────────────────────────
