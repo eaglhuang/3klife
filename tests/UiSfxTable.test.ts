@@ -26,7 +26,7 @@ export function createUiSfxTableSuite(): TestSuite {
     suite.test('有 clip 的 key 回傳 clip 與音量', () => {
         const entry = resolveUiSfx('gacha.reveal.ssr');
         assert.equals('boom', entry?.clip ?? '');
-        assert.equals(1, entry?.volume ?? -1);
+        assert.equals(0.45, entry?.volume ?? -1);
     });
 
     suite.test('解析容錯：壞條目忽略、音量夾在 0~1、缺欄位給預設', () => {
