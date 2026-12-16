@@ -217,6 +217,22 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.isTrue(loader.indexOf('ACADEMY_ENROLL_RULES_JSON') >= 0 && loader.indexOf('configureAcademyEnrollRules') >= 0);
     });
 
+    suite.test('入學令不足：前往商城收起入學畫面並打開商城；商城關閉後回到入學畫面，張數更新', async () => {
+        resetAcademyEnrollRules();
+        const opened: string[] = [];
+        const h = await harness({ roster: [child({ age: 15 })], tokens: 0, extra: { openShop: () => { opened.push('shop'); } } });
+        await h.ctrl.openEnroll();
+        assert.equals('缺入學令：每季發放，或到商城購買', h.enroll.last!.texts.acEnrollNotice);
+        h.clickers.btnAcEnrollShop();
+        assert.equals(1, opened.length);
+        assert.isFalse(h.enroll.node.active);
+        h.tokens.left = 1;
+        await h.ctrl.returnFromShop();
+        assert.isTrue(h.enroll.node.active);
+        assert.equals('', h.enroll.last!.texts.acEnrollNotice);
+        assert.isTrue(h.enroll.last!.enabled.btnAcEnrollConfirm);
+    });
+
     suite.test('未滿 15 歲：入學鈕不可按並顯示還差幾年；強行呼叫 enroll 也不成立，入學令不扣', async () => {
         resetAcademyEnrollRules();
         const h = await harness({ roster: [child({ age: 12 })] });
