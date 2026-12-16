@@ -115,7 +115,7 @@ export class StrategistHudComposite extends CompositePanel implements IStrategis
         const view = this._view;
         if (!binder || !view) return;
         // 名稱「智謀」走版型的 textKey（跟語系），這裡只寫數值
-        binder.setTexts({ summaryText: view.summaryText, wisdomText: services().i18n.t('battle.hud.wisdom'), wisdomValue: view.wisdomValueText });
+        binder.setTexts({ summaryText: view.summaryText, wisdomText: services().i18n.tr('battle.hud.morale_meter', '鼓舞'), wisdomValue: view.wisdomValueText });
         binder.setActives({ summaryBand: view.summaryText.length > 0 });
         this._clearOfTallyColumn(binder);
         const summary = binder.getLabel('summaryText');

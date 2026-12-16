@@ -26,8 +26,26 @@ export interface StripRect {
     readonly h: number;
 }
 
-/** 精簡條上緣離宿主頂端的絕對距離（Widget isAbsoluteTop 用） */
-export function year1StripTop(): number {
+/**
+ * 直屏（1080x1920）殿內版面的精簡條：橫屏的錨點（進度卡下緣 y≈206）在直屏會壓到頂列資源，
+ * 改放在角色列（結束於 y 1372）與底部列（起於 y 1424）之間的空隙；字級放大到內文下限 28。
+ */
+export const YEAR1_STRIP_PORTRAIT = { top: 1382, width: 760, height: 36, fontSize: 28, lineHeight: 34 } as const;
+
+export type StripOrientation = 'landscape' | 'portrait';
+
+/** 依方向取條的尺寸與字級（橫屏回傳原本的 YEAR1_STRIP，數值不變） */
+export function year1StripMetrics(orientation: StripOrientation = 'landscape'): { width: number; height: number; fontSize: number; lineHeight: number } {
+    if (orientation === 'portrait') {
+        const p = YEAR1_STRIP_PORTRAIT;
+        return { width: p.width, height: p.height, fontSize: p.fontSize, lineHeight: p.lineHeight };
+    }
+    return { width: YEAR1_STRIP.width, height: YEAR1_STRIP.height, fontSize: YEAR1_STRIP.fontSize, lineHeight: YEAR1_STRIP.lineHeight };
+}
+
+/** 精簡條上緣離宿主頂端的絕對距離（Widget isAbsoluteTop 用）；橫屏＝進度卡正下方，直屏＝角色列與底部列之間 */
+export function year1StripTop(orientation: StripOrientation = 'landscape'): number {
+    if (orientation === 'portrait') return YEAR1_STRIP_PORTRAIT.top;
     return YEAR1_CARD.top + YEAR1_CARD.height + YEAR1_STRIP.gap;
 }
 

@@ -31,15 +31,15 @@ export function createBattleHudLayoutAuditSuite(): TestSuite {
   const { ActionCommandComposite }=require('../assets/scripts/ui/components/ActionCommandComposite');
   const host:any={_tacticsButton:null,_tacticsLabel:{string:''},_tacticsEnabledColor:null};
   ActionCommandComposite.prototype.setTacticSummary.call(host,'很長的戰法名稱',{current:3,max:8,enabled:true});
-  assert.equals('計謀\n3點',host._tacticsLabel.string);assert.contains(host._tacticsSummaryLabel,'很長的戰法名稱');
+  assert.equals('計謀點\n3',host._tacticsLabel.string);assert.contains(host._tacticsSummaryLabel,'很長的戰法名稱');
   ActionCommandComposite.prototype.setTacticSummary.call(host,'火攻',{enabled:false},'大雨');
   assert.equals('計謀\n受限',host._tacticsLabel.string);assert.isFalse(host._tacticEnabled);
   ActionCommandComposite.prototype.setTacticSummary.call(host,'火攻',{enabled:false},'需要起風','待風');
   assert.equals('計謀\n待風',host._tacticsLabel.string);assert.isFalse(host._tacticEnabled);
   ActionCommandComposite.prototype.setTacticSummary.call(host,'火攻',{current:5,max:100,enabled:false},require('../assets/scripts/ui/core/TacticAvailabilityPresenter').tacticReasonText('ui.battle.skill.reason.no_points'));
-  assert.equals('計謀\n5點',host._tacticsLabel.string);assert.isFalse(host._tacticEnabled);
+  assert.equals('計謀點\n5',host._tacticsLabel.string);assert.isFalse(host._tacticEnabled);
   ActionCommandComposite.prototype.setTacticSummary.call(host,'神策',{current:120,max:150,enabled:true});
-  assert.equals('計謀\n99+',host._tacticsLabel.string);
+  assert.equals('計謀點\n99+',host._tacticsLabel.string);
  }));
  suite.test('runtime不再把SP強制裁到18高、計謀不縮成12px；軍師摘要可捲動',()=>{
   assert.isFalse(read('assets/scripts/ui/components/BattleHUDComposite.ts').includes('setContentSize(180, 18)'));

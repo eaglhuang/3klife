@@ -551,6 +551,32 @@
                     "styleSlot": "nurture.label.button"
                   }
                 ]
+              },
+              {
+                "type": "button",
+                "name": "AcEnrollShop",
+                "id": "btnAcEnrollShop",
+                "widget": {
+                  "bottom": 20,
+                  "right": 280
+                },
+                "width": 200,
+                "height": 64,
+                "skinSlot": "nurture.button.rest.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcEnrollShopLabel",
+                    "id": "acEnrollShopLabel",
+                    "widget": {
+                      "vCenter": true,
+                      "left": 6,
+                      "right": 6
+                    },
+                    "height": 56,
+                    "styleSlot": "nurture.label.button"
+                  }
+                ]
               }
             ]
           }

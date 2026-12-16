@@ -21,6 +21,20 @@
     "children": [
       {
         "type": "panel",
+        "name": "PortraitBackdrop",
+        "id": "portraitBackdrop",
+        "widget": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "skinSlot": "deck.select.backdrop.bg",
+        "width": 1080,
+        "height": 1920
+      },
+      {
+        "type": "panel",
         "name": "DeckSelectCard",
         "widget": {
           "top": 380,

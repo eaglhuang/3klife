@@ -1053,7 +1053,7 @@ export class BattleUIBridge {
     c.deployRuntime?.updateFood(snap.playerFood);
     // 軍師智謀能量（PROG-2-1577）：回合紀錄附上能量，觸發次數增加時另列一行
     const state = c.ctrl?.state;
-    const wisdom = state ? hlTranslate('battle.log.wisdom', '，智謀 {0}', wisdomMeterValueText(state.wisdomMeter)) : '';
+    const wisdom = state ? hlTranslate('battle.log.morale_gauge', '，鼓舞 {0}', wisdomMeterValueText(state.wisdomMeter)) : '';
     this.appendLog(hlTranslate('battle.log.turn', '回合更新：第 {0} 回合，糧草 {1}{2}', snap.turn, snap.playerFood, wisdom));
     // 敗因診斷：記下奧義怒氣已滿卻沒放的回合
     const pg = state?.getGeneral(Faction.Player);
@@ -1073,7 +1073,7 @@ export class BattleUIBridge {
     if (state && state.wisdomTriggerCount < this._wisdomTriggersLogged) this._wisdomTriggersLogged = 0;
     if (state && state.wisdomTriggerCount > this._wisdomTriggersLogged) {
       this._wisdomTriggersLogged = state.wisdomTriggerCount;
-      this.appendLog(hlTranslate('battle.log.wisdom_surge', `智謀滿格：我方全軍鼓舞，士氣 +${WISDOM_SURGE_MORALE}`, WISDOM_SURGE_MORALE));
+      this.appendLog(hlTranslate('battle.log.morale_surge', `鼓舞滿格，全軍士氣 +${WISDOM_SURGE_MORALE}`, WISDOM_SURGE_MORALE));
       c.strategistHud?.playSurge();
     }
     if (c.encounterId && c.pg && this._loadoutCheckedFor !== c.encounterId) {

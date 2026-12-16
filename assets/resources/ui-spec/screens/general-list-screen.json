@@ -5,6 +5,7 @@
   "layer": "Game",
   "bundle": "lobby_ui",
   "layout": "general-list-main",
+  "layoutPortrait": "general-list-main.portrait",
   "skin": "general-list-default",
   "validation": {
     "devices": ["phone-16-9", "phone-19_5-9", "tablet-4-3"],
