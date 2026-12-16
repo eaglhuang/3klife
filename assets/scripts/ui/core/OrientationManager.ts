@@ -6,6 +6,7 @@ import { ORIENTATION_PREF_KEY, OrientationController, type OrientationEnv } from
 import type { Orientation } from './OrientationRegions';
 import { OrientationSceneReloader, setActiveSceneReloader } from './OrientationSceneReload';
 import { RotateToLandscapeOverlay } from './RotateToLandscapeOverlay';
+import { isBattlePaused, setBattlePaused } from '../../core/systems/BattleTimeScale';
 import { services } from '../../core/managers/ServiceLoader';
 
 const RESIZE_DEBOUNCE_MS = 150;
@@ -34,6 +35,21 @@ function savePref(value: string): void {
     try { sys.localStorage.setItem(ORIENTATION_PREF_KEY, value); } catch { /* 忽略 */ }
 }
 
+/** 裝置回報的實體方向：優先 screen.orientation（不受軟鍵盤影響）；沒有才用 matchMedia；都沒有回 null（改看視窗寬高）。桌機螢幕回橫＝桌機維持橫式 */
+function getDeviceOrientation(): Orientation | null {
+    const g = globalThis as { screen?: { orientation?: { type?: string } }; matchMedia?: (q: string) => { matches: boolean } };
+    const type = g.screen?.orientation?.type;
+    if (typeof type === 'string') return type.startsWith('portrait') ? 'portrait' : 'landscape';
+    try { if (g.matchMedia) return g.matchMedia('(orientation: portrait)').matches ? 'portrait' : 'landscape'; } catch { /* 忽略 */ }
+    return null;
+}
+
+function isTextInputFocused(): boolean {
+    const el = (globalThis as { document?: { activeElement?: { tagName?: string; isContentEditable?: boolean } | null } }).document?.activeElement;
+    const tag = el?.tagName?.toUpperCase();
+    return tag === 'INPUT' || tag === 'TEXTAREA' || !!el?.isContentEditable;
+}
+
 function createCocosEnv(): OrientationEnv {
     return {
         getFrame: () => {
@@ -47,6 +63,8 @@ function createCocosEnv(): OrientationEnv {
         loadPref,
         savePref,
         driverLock,
+        getDeviceOrientation,
+        isTextInputFocused,
     };
 }
 
@@ -81,12 +99,23 @@ export function getOrientationManager(): OrientationController {
         reload: (sceneName) => { services().scene.switchScene(sceneName); },
         notify: (message) => { console.warn('[Orientation]', message); },
         canReloadNow: () => !reloadGate || reloadGate(),
+        beforeReload: async () => {
+            const session = services().session;
+            try { await session.save(); return true; } catch { return false; }
+        },
         setTimer: (fn, ms) => setTimeout(fn, ms),
         clearTimer: (h) => clearTimeout(h as ReturnType<typeof setTimeout>),
     });
     reloader.attach(controller);
     setActiveSceneReloader(reloader);
     installNonLobbyLandscapeLock(controller);
+    const kick = (): void => {
+        if (resizeTimer !== null) clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => { resizeTimer = null; controller?.refresh(); }, RESIZE_DEBOUNCE_MS);
+    };
+    const g = globalThis as { screen?: { orientation?: { addEventListener?: (e: string, cb: () => void) => void } }; addEventListener?: (e: string, cb: () => void, capture?: boolean) => void };
+    g.screen?.orientation?.addEventListener?.('change', kick);
+    g.addEventListener?.('focusout', kick, true); // 輸入框失焦（鍵盤收起）後補判一次
     view.on('canvas-resize', () => {
         if (resizeTimer !== null) clearTimeout(resizeTimer);
         resizeTimer = setTimeout(() => { resizeTimer = null; controller?.refresh(); }, RESIZE_DEBOUNCE_MS);
@@ -102,8 +131,13 @@ function installNonLobbyLandscapeLock(mgr: OrientationController): void {
     let timer: ReturnType<typeof setInterval> | null = null;
     let overlay: RotateToLandscapeOverlay | null = null;
     let dismissed = false;
+    let iPaused = false;
+    // 戰鬥暫停只用戰場現成的 setBattlePaused；只收回自己暫停的，不動別人（例如大招演出）的暫停
+    const pause = (): void => { if (!isBattlePaused()) { setBattlePaused(true); iPaused = true; } };
+    const resume = (): void => { if (iPaused) { iPaused = false; if (isBattlePaused()) setBattlePaused(false); } };
     const stop = (): void => {
         if (timer !== null) { clearInterval(timer); timer = null; }
+        resume();
         overlay?.hide();
         overlay = null;
         dismissed = false;
@@ -118,13 +152,13 @@ function installNonLobbyLandscapeLock(mgr: OrientationController): void {
         overlay = new RotateToLandscapeOverlay({
             canvas,
             t: (key) => services().i18n.t(key),
-            onContinue: () => { dismissed = true; overlay?.hide(); },
+            onContinue: () => { dismissed = true; resume(); overlay?.hide(); },
         });
         timer = setInterval(() => {
             const f = view.getFrameSize();
-            const portraitFrame = f.height > f.width;
-            if (portraitFrame && !dismissed) overlay?.show();
-            else { overlay?.hide(); if (!portraitFrame) dismissed = false; }
+            const portraitFrame = (getDeviceOrientation() ?? (f.height > f.width ? 'portrait' : 'landscape')) === 'portrait';
+            if (portraitFrame && !dismissed) { overlay?.show(); pause(); }
+            else { resume(); overlay?.hide(); if (!portraitFrame) dismissed = false; }
         }, 400);
     });
 }

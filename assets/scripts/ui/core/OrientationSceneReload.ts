@@ -18,12 +18,15 @@ export interface SceneReloadEnv {
     clearTimer(handle: unknown): void;
     /** 此刻重載會不會丟掉玩家看著的東西（開著子畫面／彈窗、大廳還在掛載）；回 false 就先記「待重載」，等 flushPending 再做。沒給＝永遠可重載 */
     canReloadNow?(): boolean;
+    /** 重載前先把存檔寫完（重載會從存檔重讀）；回 false＝寫失敗，不重載、記待重載 */
+    beforeReload?(): Promise<boolean>;
 }
 
 /** 擋切換的守衛：回傳字串＝不可切換的原因（會遺失玩家輸入或進行中的操作）；回 null＝可切換 */
 export type SwitchGuard = () => string | null;
 
-export const SCENE_RELOAD_DEBOUNCE_MS = 250;
+/** 同一方向連續穩定這麼久才動作；期間來回轉只算最後一次 */
+export const SCENE_RELOAD_DEBOUNCE_MS = 300;
 
 /** 哪些場景用重載處理方向改變（目前只有大廳；戰場／地圖強制橫屏不會觸發） */
 const RELOAD_SCENES: readonly string[] = ['LobbyScene'];
@@ -40,6 +43,9 @@ export class OrientationSceneReloader {
     private _pendingOrientation: Orientation | null = null;
     /** 目前這份大廳是用哪個方向建的（重載時更新；延後期間方向轉回來就不用重載） */
     private _built: Orientation | null = null;
+    /** 最新一次收到的方向（存檔期間方向又變了，存完不照舊方向重載） */
+    private _latest: Orientation | null = null;
+    private _reloading = false;
 
     constructor(private readonly _env: SceneReloadEnv) {}
 
@@ -88,15 +94,33 @@ export class OrientationSceneReloader {
         if (this._env.canReloadNow && !this._env.canReloadNow()) return false;
         const scene = this._env.currentScene();
         if (!sceneReloadsOnOrientation(scene)) return false;
-        this._built = this._pendingOrientation;
+        const target = this._pendingOrientation;
         this._pendingOrientation = null;
-        this._env.reload(scene);
+        this._startReload(scene, target);
         return true;
     }
 
     get hasPending(): boolean { return this._pendingOrientation !== null && this._pendingOrientation !== this._built; }
 
+    /** 先寫存檔再重載；存檔失敗或期間方向又變了就改記待重載，不丟玩家進度 */
+    private _startReload(scene: string, target: Orientation): void {
+        if (this._reloading) { this._pendingOrientation = target; return; }
+        const prep = this._env.beforeReload;
+        if (!prep) { this._built = target; this._env.reload(scene); return; }
+        this._reloading = true;
+        void prep.call(this._env).catch(() => false).then((ok) => {
+            this._reloading = false;
+            if (!ok || (this._latest !== null && this._latest !== target)) {
+                this._pendingOrientation = this._latest ?? target;
+                return;
+            }
+            this._built = target;
+            this._env.reload(scene);
+        });
+    }
+
     private _onChanged(orientation: Orientation): void {
+        this._latest = orientation;
         if (!sceneReloadsOnOrientation(this._env.currentScene())) return;
         // 防抖：短時間多次 changed（視窗縮放抖動）只重載一次
         if (this._timer !== null) this._env.clearTimer(this._timer);
@@ -107,8 +131,7 @@ export class OrientationSceneReloader {
             if (orientation === this._built) { this._pendingOrientation = null; return; }
             if (this._env.canReloadNow && !this._env.canReloadNow()) { this._pendingOrientation = orientation; return; }
             this._pendingOrientation = null;
-            this._built = orientation;
-            this._env.reload(scene);
+            this._startReload(scene, orientation);
         }, SCENE_RELOAD_DEBOUNCE_MS);
     }
 }
