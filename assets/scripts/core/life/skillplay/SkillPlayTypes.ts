@@ -78,6 +78,8 @@ export interface ArtPart {
     /** 有現有圖時填 resources 路徑（無副檔名）；沒有就只畫 shape */
     /** 背景插圖路徑；省略＝不放背景（插圖與玩法物件是同一樣東西、疊起來會變兩個時用） */
     readonly sprite?: string;
+    /** 主物件插圖（life/skill-art/parts/…，不含副檔名）：載入成功就蓋在向量圖上並隱藏向量；載入失敗保留向量。判定範圍不變 */
+    readonly partSprite?: string;
     readonly source: ArtSource;
     readonly fx: number;
     readonly fy: number;

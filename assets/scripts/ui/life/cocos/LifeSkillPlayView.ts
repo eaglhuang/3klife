@@ -81,6 +81,7 @@ export class LifeSkillPlayView {
             // 沒列在 view() 的靜態圖案（木板、棋盤、輪廓…）也要先畫一次，否則整個看不到
             if (a.slot === 'target' || a.slot === 'tool') drawShape(g, a.shape, a.fw * aw, a.fh * ah, { value: 0, value2: 0, tint: 'none' });
             if (a.sprite) this.loadSprite(a.id, a.sprite);
+            if (a.partSprite) this.loadPartSprite(a.id, a.partSprite);
             if (a.labelKey) {
                 const lw = Math.max(a.fw * aw, 150);
                 const ln = newUiNode(`${a.id}Label`, this.area);
@@ -141,6 +142,27 @@ export class LifeSkillPlayView {
         g.fillColor = p >= 0.999 ? new Color(90, 210, 120, 255) : new Color(255, 200, 80, 255);
         const fw = Math.max(0, Math.min(1, p)) * (this.barW - 4);
         if (fw > 0) { g.roundRect(2, 2, Math.max(8, fw), this.barH - 4, 6); g.fill(); }
+    }
+
+    /** 主物件插圖：載入成功才蓋上並隱藏向量圖（原判定範圍不變）；失敗就維持向量圖 */
+    private loadPartSprite(partId: string, path: string): void {
+        resources.load(`${path}/texture`, Texture2D, (err, tex) => {
+            if (err || !tex) { console.warn(`[SkillPlayView] 主物件插圖載入失敗 ${path}: ${err?.message ?? 'no texture'}`); return; }
+            const p = this.parts.get(partId);
+            if (!this.alive || !p || !p.node.isValid) { resources.release(`${path}/texture`, Texture2D); return; }
+            this.loaded.push(`${path}/texture`);
+            const sf = new SpriteFrame();
+            sf.texture = tex;
+            // 等比放進原圖案框內置中
+            const k = Math.min(p.w / tex.width, p.h / tex.height);
+            const w = tex.width * k, h = tex.height * k;
+            const n = newUiNode('PartArt', p.node);
+            placeBox(n, (p.w - w) / 2, (p.h - h) / 2, w, h);
+            const sp = n.addComponent(Sprite);
+            sp.sizeMode = Sprite.SizeMode.CUSTOM;
+            sp.spriteFrame = sf;
+            p.g.enabled = false;
+        });
     }
 
     /** 背景等有現有圖的元件：載入後蓋在向量圖上（半透明，向量圖保底） */

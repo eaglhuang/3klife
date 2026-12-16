@@ -100,5 +100,23 @@ export function createLifeSkillPlayAll52Suite(): TestSuite {
         }
     });
 
+    suite.test('主物件插圖（partSprite）：圖檔與 texture 子資產都在，且是原圖大小內的小圖（不塞大圖）', () => {
+        let n = 0;
+        for (const e of listSkillPlays()) {
+            for (const a of e.def.art) {
+                if (!a.partSprite) continue;
+                n += 1;
+                const png = path.join(ROOT, 'assets', 'resources', `${a.partSprite}.png`);
+                assert.isTrue(fs.existsSync(png), `${e.def.skillId}.${a.id} 圖檔存在`);
+                const meta = JSON.parse(fs.readFileSync(`${png}.meta`, 'utf8'));
+                const subs = Object.values(meta.subMetas ?? {}) as { name?: string; importer?: string }[];
+                assert.isTrue(subs.some((m) => m.name === 'texture' && m.importer === 'texture'), `${e.def.skillId}.${a.id} meta 有 texture 子資產`);
+                const buf = fs.readFileSync(png);
+                assert.isTrue(buf.readUInt32BE(16) <= 320 && buf.readUInt32BE(20) <= 320, `${e.def.skillId}.${a.id} 尺寸不超過 320`);
+            }
+        }
+        assert.isTrue(n >= 4, `至少 4 個主物件換圖（實際 ${n}）`);
+    });
+
     return suite;
 }
