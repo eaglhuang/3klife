@@ -5,15 +5,15 @@
  * 資料與動作全由 host 回呼提供，面板不碰 GameSession。
  * Unity 對照：像一個 RuntimePanel（code-first UI），Presenter 是 LobbyScene 傳進來的 host 回呼。
  */
-import { BlockInputEvents, Button, Color, Graphics, HorizontalTextAlignment, Label, Node, sys, UITransform, VerticalTextAlignment, Widget } from 'cc';
+import { Button, Color, Graphics, HorizontalTextAlignment, Label, Node, UITransform, VerticalTextAlignment, Widget } from 'cc';
 import type { MindRequest, MindResolveResult } from '../../../core/mind/MindTypes';
 import { mindBadgeText } from './MindRequestView';
 import type { SeasonDigestNote } from '../../../core/systems/SeasonDigest';
-import { computeSafeInsets, type SafeInsets } from '../../../shared/cutin/cutinSupport';
 import { mailboxScreen, mailPageOf } from '../../coreux/MailboxLayout';
 import { keepMailOrder, letterItem, mailOrder, nextMail, noteItem, type MailItem } from '../../coreux/MailboxModel';
 import { mailboxText, type MailboxT } from '../../coreux/MailboxText';
-import { UxPainter } from '../../coreux/UxPainter';
+import type { UxFrame, UxItem } from '../../coreux/UxDraw';
+import { UxPage, type UxPageSize } from '../../coreux/UxPage';
 import { buildDigestRows, digestText, SEASON_DIGEST_TEXTS, type DigestTextLookup } from './SeasonDigestView';
 
 export interface MindRequestPanelHost {
@@ -74,14 +74,14 @@ export class MindRequestPanel {
     private readonly _badge: Label;
     /** 未讀紅點（有待回應請求或未讀紀要時亮） */
     private readonly _dot: Node;
-    private readonly _painter: UxPainter;
+    private readonly _page: UxPage;
     private readonly _t: MailboxT;
     private _open = false;
     private _busy = false;
     /** 打開時排好的順序；開著的期間不重排，回完一封其他信不會跳動 */
     private _order: string[] = [];
     private _openKey = '';
-    private _page = 0;
+    private _listPage = 0;
     private _answered = false;
 
     public constructor(private readonly _host: MindRequestPanelHost, parent: Node) {
@@ -105,18 +105,9 @@ export class MindRequestPanel {
         this.entry.addComponent(Button);
         this.entry.on(Button.EventType.CLICK, () => { this.toggle(); });
 
-        this.panel = new Node('MindMailboxPanel');
-        parent.addChild(this.panel);
-        this.panel.addComponent(UITransform).setContentSize(1920, 1080);
-        const full = this.panel.addComponent(Widget);
-        full.isAlignLeft = full.isAlignRight = full.isAlignTop = full.isAlignBottom = true;
-        full.left = full.right = full.top = full.bottom = 0;
-        this.panel.addComponent(BlockInputEvents);
-        this.panel.layer = parent.layer;
         this._t = mailboxText(this._host.lookup);
-        this._painter = new UxPainter(this.panel, (action) => { this._act(action); });
-        this.panel.on(Node.EventType.SIZE_CHANGED, () => { if (this._open) this._render(); });
-        this.panel.active = false;
+        this._page = new UxPage(parent, 'MindMailboxPanel', (size) => this._draw(size), (action) => { this._act(action); });
+        this.panel = this._page.node;
         applyLayer(this.entry, parent.layer);
         this.refresh();
     }
@@ -126,23 +117,21 @@ export class MindRequestPanel {
     public open(): void {
         this._open = true;
         this._answered = false;
-        this._page = 0;
+        this._listPage = 0;
         this._openKey = '';
         const items = this._items();
         this._order = mailOrder(items);
-        this.panel.active = true;
-        this.panel.getComponent(Widget)?.updateAlignment();
+        this._page.show();
         this._host.bringToFront?.(this.entry);
         this._host.bringToFront?.(this.panel);
         // 橫屏左右並排，一進來就把第一封打開；直屏先看列表
-        if (!this._isPortrait() && this._order.length > 0) this._openMail(this._order[0]);
+        if (!this._page.size().portrait && this._order.length > 0) this._openMail(this._order[0]);
         else this.refresh();
     }
 
     public close(): void {
         this._open = false;
-        this.panel.active = false;
-        this._painter.clear();
+        this._page.hide();
         this.refresh();
     }
 
@@ -165,7 +154,7 @@ export class MindRequestPanel {
         const show = requests.length > 0 || notes.length > 0;
         if (show && !this.entry.active) this._host.bringToFront?.(this.entry);
         this.entry.active = show;
-        if (this._open) this._render();
+        if (this._open) this._page.render();
     }
 
     private _items(): MailItem[] {
@@ -177,26 +166,9 @@ export class MindRequestPanel {
         ];
     }
 
-    private _size(): { w: number; h: number } {
-        const t = this.panel.getComponent(UITransform)!;
-        return { w: t.width, h: t.height };
-    }
-
-    private _insets(): SafeInsets {
-        const { w, h } = this._size();
-        return computeSafeInsets({ width: w, height: h }, sys.getSafeAreaRect?.() ?? null);
-    }
-
-    private _isPortrait(): boolean {
-        const { w, h } = this._size();
-        return h > w;
-    }
-
-    private _render(): void {
-        const { w, h } = this._size();
+    private _draw({ width, height, insets }: UxPageSize): { frame: UxFrame; items: UxItem[] } {
         const items = keepMailOrder(this._items(), this._order);
-        const screen = mailboxScreen(w, h, { items, openKey: this._openKey, page: this._page, answered: this._answered }, this._t, this._insets());
-        this._painter.render(screen.frame, screen.items);
+        return mailboxScreen(width, height, { items, openKey: this._openKey, page: this._listPage, answered: this._answered }, this._t, insets);
     }
 
     /** 打開一封才算看過；列表翻到那一封所在的頁 */
@@ -208,8 +180,8 @@ export class MindRequestPanel {
             if (item.type === 'letter') this._host.markRead(item.id);
             else this._host.markDigestRead?.(item.id);
         }
-        const { w, h } = this._size();
-        this._page = mailPageOf(w, h, this._insets(), items, key);
+        const { width, height, insets } = this._page.size();
+        this._listPage = mailPageOf(width, height, insets, items, key);
         this.refresh();
     }
 
@@ -222,16 +194,16 @@ export class MindRequestPanel {
         const item = items.find((m) => m.key === this._openKey);
         switch (verb) {
             case 'back':
-                if (this._isPortrait() && item) { this._openKey = ''; this.refresh(); } else this.close();
+                if (this._page.size().portrait && item) { this._openKey = ''; this.refresh(); } else this.close();
                 return;
-            case 'page': this._page = Math.max(0, this._page + Number(arg)); this.refresh(); return;
+            case 'page': this._listPage = Math.max(0, this._listPage + Number(arg)); this.refresh(); return;
             case 'open': this._openMail(arg); return;
             case 'reply': if (item) void this._answer(item.id, arg === '1'); return;
             case 'go': if (item) this._host.openDigest?.(item.id); return;
             case 'ack': {
                 if (!item) return;
                 // 橫屏接著看下一封；直屏回列表
-                const next = this._isPortrait() ? null : nextMail(items, item.key);
+                const next = this._page.size().portrait ? null : nextMail(items, item.key);
                 this._host.dismissDigest?.(item.id);
                 if (next) this._openMail(next.key);
                 else { this._openKey = ''; this.refresh(); }
