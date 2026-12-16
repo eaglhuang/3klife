@@ -25,16 +25,16 @@ export function ropeSetup(rng: () => number): { strands: number; breakAt: number
 }
 
 const art: ArtPart[] = [
-    { id: 'bg', slot: 'background', shape: 'craft_wall', sprite: 'life/skill-art/popups/rope', source: 'existing', fx: 0, fy: 0, fw: 1, fh: 1 },
+    { id: 'bg', slot: 'background', shape: 'craft_wall', source: 'existing', fx: 0, fy: 0, fw: 1, fh: 1 },
     { id: 'ring', slot: 'target', shape: 'rope_ring', source: 'vector', fx: 0.2, fy: 0.22, fw: 0.6, fh: 0.5, missingArt: '繩圈進度（繩圈，外圈顯示長度）' },
     { id: 'strand', slot: 'tool', shape: 'rope_strand', source: 'vector', fx: 0.3, fy: 0.42, fw: 0.4, fh: 0.2, missingArt: '麻股（搓好的麻繩，兩股）' },
     { id: 'fiber', slot: 'feedback', shape: 'hemp_fiber', source: 'vector', fx: 0.34, fy: 0.5, fw: 0.32, fh: 0.16, missingArt: '麻屑（斷股飛出的麻絲）' },
 ];
 
 const controls: PlayControl[] = [
-    { id: 'left', labelKey: 'life.play.rope.left', kind: 'tap', shape: 'rope_strand', fx: 0.04, fy: 0.02, fw: 0.26, fh: 0.2, tint: 'oolong' },
-    { id: 'right', labelKey: 'life.play.rope.right', kind: 'tap', shape: 'rope_strand', fx: 0.36, fy: 0.02, fw: 0.26, fh: 0.2, tint: 'oolong' },
-    { id: 'mend', labelKey: 'life.play.rope.mend', kind: 'tap', shape: 'rope_ring', fx: 0.68, fy: 0.02, fw: 0.28, fh: 0.2, tint: 'gold' },
+    { id: 'left', labelKey: 'life.play.rope.left', kind: 'tap', shape: 'button', fx: 0.04, fy: 0.02, fw: 0.26, fh: 0.2, tint: 'ok' },
+    { id: 'right', labelKey: 'life.play.rope.right', kind: 'tap', shape: 'button', fx: 0.36, fy: 0.02, fw: 0.26, fh: 0.2, tint: 'ok' },
+    { id: 'mend', labelKey: 'life.play.rope.mend', kind: 'tap', shape: 'button', fx: 0.68, fy: 0.02, fw: 0.28, fh: 0.2, tint: 'bad' },
 ];
 
 export const ROPE_DEF: SkillPlayDef = {
@@ -115,6 +115,7 @@ class RopeInstance implements SkillPlayInstance {
         return {
             parts,
             statusKey: 'life.play.rope.status', statusArgs: [String(this.progress), String(this.total), String(this.lost)],
+            progress: this.total > 0 ? this.progress / this.total : 0,
             twistKey: `life.play.rope.twist.${this.strands}`, twistArgs: [],
         };
     }

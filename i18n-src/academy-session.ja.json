@@ -1,5 +1,10 @@
 {
   "ui.academy.flow.shop.quick_up": "学びが冴えた：{0}（戦法が安くなる）",
   "ui.academy.flow.shop.quick_tier.QUICK": "速学",
-  "ui.academy.flow.shop.quick_tier.SHARP": "敏学"
+  "ui.academy.flow.shop.quick_tier.SHARP": "敏学",
+  "ui.academy.flow.bond.toast": "絆イベント：{0}",
+  "ui.academy.flow.challenge.season_toast": "今季の挑戦：{0}",
+  "ui.academy.training.challenge_capped": "適性の上限",
+  "academy.stat_delta.cap_aptitude": "適性の上限",
+  "academy.stat_delta.cap_stat": "上限到達"
 }

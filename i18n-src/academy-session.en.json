@@ -1,5 +1,10 @@
 {
   "ui.academy.flow.shop.quick_up": "Sharper learning: {0} (tactics cost less)",
   "ui.academy.flow.shop.quick_tier.QUICK": "Quick",
-  "ui.academy.flow.shop.quick_tier.SHARP": "Sharp"
+  "ui.academy.flow.shop.quick_tier.SHARP": "Sharp",
+  "ui.academy.flow.bond.toast": "Bond event: {0}",
+  "ui.academy.flow.challenge.season_toast": "This season: {0}",
+  "ui.academy.training.challenge_capped": "Aptitude cap",
+  "academy.stat_delta.cap_aptitude": "Aptitude cap",
+  "academy.stat_delta.cap_stat": "Stat maxed"
 }

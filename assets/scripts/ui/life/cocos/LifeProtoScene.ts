@@ -1267,6 +1267,18 @@ export class LifeProtoScene extends Component {
             this.enterScene(venueId);
             return;
         }
+        // 沒有場景美術但有技能熱區的店（書肆、戲園、醫館…）：直接列出可做的事，點了開對應小遊戲，不再只顯示「尚未開張」
+        const shopSpots = this.practiceSpots.map((p) => p.spot).filter((sp) => sp.sceneId === venueId);
+        if (shopSpots.length > 0) {
+            const buttons = shopSpots.map((sp) => ({ label: this.t(sp.labelKey), onTap: () => this.onPracticeSpot(sp) }));
+            buttons.push({ label: this.t('life.street_shop.close'), onTap: () => undefined });
+            this.openInfoPanel(SHOP_PANEL, {
+                title: this.t(`life.scene.${venueId}`),
+                body: this.tOrZh('life.street_shop.pick_skill', '這裡可以做這些事，挑一項吧。'),
+                buttons,
+            });
+            return;
+        }
         const lineKey = cfg.shopLines?.[venueId] ?? cfg.shopDefaultLine ?? 'life.street_shop.default';
         this.openInfoPanel(SHOP_PANEL, {
             title: this.t(`life.scene.${venueId}`),

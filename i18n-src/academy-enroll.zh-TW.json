@@ -1,3 +1,5 @@
 {
-  "ui.academy.flow.enroll.legacy_hint": "師承提示：{0}（Lv1）"
+  "ui.academy.flow.enroll.legacy_hint": "師承提示：{0}（Lv1）",
+  "ui.academy.flow.enroll.need_token": "缺入學令：每季發放，或到商城購買",
+  "ui.academy.flow.enroll.shop": "前往商城"
 }
