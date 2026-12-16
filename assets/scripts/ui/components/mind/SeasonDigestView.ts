@@ -21,7 +21,7 @@ export const SEASON_DIGEST_TEXTS = Object.freeze({
     unread: { key: 'ui.season_digest.unread', fallback: '新' },
     mailboxTitle: { key: 'ui.season_digest.mailbox_title', fallback: '季報信箱' },
     mailboxEntry: { key: 'ui.season_digest.mailbox_entry', fallback: '季報信箱' },
-    toast: { key: 'ui.season_digest.toast', fallback: '任務回報和市井奇遇先收進右下角「信箱」了，不急著看，報表不會跑。' },
+    toast: { key: 'ui.season_digest.toast', fallback: '任務回報先收進右下角「季報信箱」了，不急著看，報表不會跑。' },
 });
 
 export function digestText(lookup: DigestTextLookup | undefined, entry: DigestEntry, ...args: string[]): string {
