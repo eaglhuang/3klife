@@ -28,9 +28,9 @@ export function autoDuplicateRoutes(
 
 /** 翻譯 ID 與缺譯時的繁中保底（申請檔 i18n-requests/PROG-2-12391-auto-star-up.json） */
 export const AUTO_DUPLICATE_TEXT_ZH_TW = {
-    'ui.gacha.dup.auto_star_up': '{0}重複 → 已自動升到 ★{1}',
-    'ui.gacha.dup.auto_card': '{0}重複 → 同名卡 {1}／{2}，集滿升星',
-    'ui.gacha.dup.auto_rebirth': '{0}重複 → 已滿 ★5，改走復生',
+    'ui.gacha.dup.auto_star_up': '{0}重複，{1} 星升到 {2} 星',
+    'ui.gacha.dup.auto_card': '{0}重複，同名卡 {1}／{2}，集滿升星',
+    'ui.gacha.dup.auto_rebirth': '{0}重複，已滿 5 星，改走復生',
     'ui.gacha.dup.auto_summary': '{0} 位重複武將已自動處理：{1}',
 } as const;
 
@@ -53,7 +53,7 @@ export function autoDuplicateLines(
         if (routes.includes('starUp')) {
             const after = progressAfter(id);
             const stars = after?.stars ?? 5; // 升完查不到進度＝剛好滿 ★5
-            if (!after || stars > (starsBefore(id) ?? stars)) lines.push(say('ui.gacha.dup.auto_star_up', nameOf(id), String(stars)));
+            if (!after || stars > (starsBefore(id) ?? stars)) lines.push(say('ui.gacha.dup.auto_star_up', nameOf(id), String(starsBefore(id) ?? stars - 1), String(stars)));
             else lines.push(say('ui.gacha.dup.auto_card', nameOf(id), String(after.cards), String(after.need)));
         }
         if (routes.includes('rebirth')) lines.push(say('ui.gacha.dup.auto_rebirth', nameOf(id)));
@@ -61,7 +61,7 @@ export function autoDuplicateLines(
     return lines;
 }
 
-/** 結果頁只有一行位置：兩位以內逐位寫；更多位時濃縮成「顏良★2、張苞 1/2」 */
+/** 結果頁只有一行位置：兩位以內逐位寫；更多位時濃縮成「顏良 1→2 星、張苞 1／2」 */
 export function autoDuplicateNotice(
     choices: readonly AutoDuplicateChoice[],
     nameOf: (id: string) => string,
@@ -75,7 +75,8 @@ export function autoDuplicateNotice(
     const brief = ids.map((id) => {
         const after = progressAfter(id);
         const raised = !after || after.stars > (starsBefore(id) ?? after.stars);
-        return raised ? `${nameOf(id)}★${after?.stars ?? 5}` : `${nameOf(id)} ${after.cards}/${after.need}`;
+        return !raised ? `${nameOf(id)} ${after.cards}／${after.need}`
+            : starsBefore(id) === null ? `${nameOf(id)} 復生` : `${nameOf(id)} ${starsBefore(id)}→${after?.stars ?? 5} 星`;
     }).join('、');
     const key = 'ui.gacha.dup.auto_summary';
     const text = t(key, String(ids.length), brief);

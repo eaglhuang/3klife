@@ -13,6 +13,7 @@ export const GACHA_RESULT_TEXT_ZH_TW = {
     'ui.gacha.result.tap_hint': '點「新」武將的頭像，聽他說話',
     'ui.gacha.result.back_lobby': '回大廳',
     'ui.gacha.result.repull_ten': '再抽十連',
+    'ui.gacha.result.repull_cost': '花 {0}｜剩 {1}',
     'ui.gacha.result.view_star_up': '看升星',
 } as const;
 

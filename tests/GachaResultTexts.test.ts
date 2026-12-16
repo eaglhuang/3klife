@@ -5,6 +5,8 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { autoDuplicateNotice } from '../assets/scripts/core/systems/FirstYearDuplicateRoutes';
 import { gachaResultBadges, gachaResultTitle } from '../assets/scripts/core/systems/GachaResultTexts';
+import { repullSpend } from '../assets/scripts/core/gacha/GachaButtonRules';
+import { heroBustCropRect } from '../assets/scripts/ui/core/GachaResultRanking';
 import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 import { assert, TestSuite } from './TestRunner';
 
@@ -46,7 +48,7 @@ export function createGachaResultTextsSuite(): TestSuite {
         const ids = ['顏良', '張苞', '關羽'];
         const text = autoDuplicateNotice(ids.map((id) => ({ id, route: id === '關羽' ? 'rebirth' as const : 'starUp' as const })), (id) => id,
             (id) => (id === '關羽' ? null : id === '顏良' ? 1 : 2), (id) => (id === '關羽' ? null : { stars: 2, cards: id === '張苞' ? 1 : 0, need: 2 }), (key) => key);
-        assert.equals('3 位重複武將已自動處理：顏良★2、張苞 1/2、關羽★5', text);
+        assert.equals('3 位重複武將已自動處理：顏良 1→2 星、張苞 1／2、關羽 復生', text);
     });
 
     suite.test('橫直式版面：按鈕列、對話框、結果面板互不重疊且都在畫面內', () => {
@@ -61,10 +63,46 @@ export function createGachaResultTextsSuite(): TestSuite {
             assert.isTrue(at('hero_badge_box').bottom <= at('footer').top, `${file} 對話框壓到按鈕`);
             assert.isTrue(at('grid').bottom <= Math.min(at('notice').top, at('tap_hint').top), `${file} 卡片壓到告知列`);
             assert.isTrue(at('notice').bottom <= at('panel').bottom, `${file} 告知列超出面板`);
-            assert.isTrue(at('hero_portrait').right <= at('hero_desc').left, `${file} 半身像壓到台詞`);
-            assert.isTrue(at('hero_portrait').bottom <= at('hero_badge_box').bottom, `${file} 半身像超出對話框下緣`);
+            assert.isTrue(at('hero_portrait').bottom <= at('hero_badge_box').top, `${file} 半身像壓到對話框`);
+            assert.isTrue(at('hero_portrait').bottom - at('hero_portrait').top >= 600, `${file} 半身像太小`);
             assert.isTrue(at('hero_osbox').bottom <= at('hero_badge_box').bottom, `${file} 心想超出對話框`);
         }
+    });
+
+    suite.test('十張卡排成 5 欄 2 列，且卡片都放得進格線', () => {
+        for (const [file] of LAYOUTS) {
+            const grid = boxesOf(file).nodes.find((node) => node.name === 'GachaPullResult_grid') as LayoutNode & { layout: { constraintNum: number; spacingX: number; spacingY: number } };
+            const card = grid.children![0];
+            assert.equals(5, grid.layout.constraintNum, file);
+            assert.isTrue(card.width! * 5 + grid.layout.spacingX * 4 <= grid.width!, `${file} 卡片太寬`);
+            assert.isTrue(card.height! * 2 + grid.layout.spacingY <= grid.height!, `${file} 卡片太高`);
+        }
+    });
+
+    suite.test('畫面文字不用字型沒有的符號（會變成方框）', () => {
+        const missing = /[\u2715\u2726\u00d7]/;
+        for (const [file] of LAYOUTS) {
+            for (const node of boxesOf(file).nodes) assert.isFalse(missing.test((node as { text?: string }).text ?? ''), `${file} ${node.name}`);
+        }
+        const flow = read('assets/scripts/ui/core/GachaFlowCoordinator.ts').split('\n').filter((line) => !/^\s*(\/\/|\/?\*)/.test(line)).join('\n');
+        assert.isFalse(missing.test(flow));
+    });
+
+    suite.test('再抽鈕的花費與剩餘照實際扣款規則', () => {
+        const pool = { currencies: ['bronze' as const, 'gems' as const], singleCost: 150, tenCost: 1500 };
+        assert.equals('靈玉 1,500/12,800', Object.values(repullSpend(pool, 10, { bronze: 0, gems: 12800 })).join('/'));
+        assert.equals('銅錢符 1,500/20', Object.values(repullSpend(pool, 10, { bronze: 20, gems: 0 })).join('/'));
+        const mixed = { currencies: ['tickets' as const, 'gems' as const], singleCost: 150, tenCost: 1500 };
+        assert.equals('召喚券 3＋靈玉 1,050/3＋2,000', Object.values(repullSpend(mixed, 10, { tickets: 3, gems: 2000 })).join('/'));
+    });
+
+    suite.test('全身立繪裁成半身（直式寬框裁到腰），方形頭像不裁高度', () => {
+        const body = heroBustCropRect(1024, 1536, 0.9);
+        assert.equals(952, Math.round(body.height));
+        assert.equals(857, Math.round(body.width));
+        assert.equals(0, body.y);
+        assert.equals(676, Math.round(heroBustCropRect(1024, 1536, 1.6).height));
+        assert.equals(512, heroBustCropRect(512, 512, 1).height);
     });
 
     suite.test('版面用到的樣式都在皮膚檔', () => {

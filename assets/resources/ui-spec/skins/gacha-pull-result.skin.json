@@ -265,16 +265,9 @@
       "overflow": "SHRINK"
     },
     "auto.gacha-pull-result.gachapullresult_close": {
-      "kind": "label-style",
-      "font": "fonts/notosans_tc/notosans_tc",
-      "fontSize": 28,
-      "lineHeight": 44,
-      "letterSpacing": 0,
-      "color": "textSecondary",
-      "outlineColor": "colorOutlineDark",
-      "outlineWidth": 2,
-      "horizontalAlign": "CENTER",
-      "verticalAlign": "CENTER"
+      "kind": "sprite-frame",
+      "path": "sprites/common/btn_close_small",
+      "spriteType": "simple"
     },
     "auto.gacha-pull-result.gachapullresult_card_0_art": {
       "kind": "gradient-rect",
@@ -1835,12 +1828,12 @@
         "angle": 180,
         "stops": [
           {
-            "color": "#2196F3",
+            "color": "#9C27B0",
             "offset": 0,
             "opacity": 0.45
           },
           {
-            "color": "#0C2A52",
+            "color": "#34104A",
             "offset": 0.45
           },
           {
@@ -1857,7 +1850,7 @@
       "opacity": 0,
       "cornerRadius": 12,
       "borderWidth": 4,
-      "borderColor": "#2196F3"
+      "borderColor": "#9C27B0"
     },
     "gacha.card.SR.gloss": {
       "kind": "gradient-rect",
@@ -1914,18 +1907,18 @@
         "angle": 180,
         "stops": [
           {
-            "color": "#2196F3",
+            "color": "#9C27B0",
             "offset": 0
           },
           {
-            "color": "#0D47A1",
+            "color": "#4A148C",
             "offset": 1
           }
         ]
       },
       "cornerRadius": 6,
       "borderWidth": 2,
-      "borderColor": "#8CCBFF"
+      "borderColor": "#E1A6F0"
     },
     "gacha.card.SR.tag": {
       "kind": "label-style",
@@ -1961,7 +1954,7 @@
       },
       "cornerRadius": 0,
       "borderWidth": 1,
-      "borderColor": "#2196F3"
+      "borderColor": "#9C27B0"
     },
     "gacha.card.SR.name": {
       "kind": "label-style",
@@ -1982,7 +1975,7 @@
       "fontSize": 14,
       "lineHeight": 20,
       "letterSpacing": 3,
-      "color": "#8CCBFF",
+      "color": "#E1A6F0",
       "outlineColor": "colorOutlineDark",
       "outlineWidth": 2,
       "horizontalAlign": "CENTER",
@@ -1997,7 +1990,7 @@
         "angle": 180,
         "stops": [
           {
-            "color": "#0C2A52",
+            "color": "#34104A",
             "offset": 0,
             "opacity": 0.94
           },
@@ -2010,7 +2003,7 @@
       },
       "cornerRadius": 10,
       "borderWidth": 2,
-      "borderColor": "#2196F3"
+      "borderColor": "#9C27B0"
     },
     "gacha.card.SR.hero": {
       "kind": "label-style",
@@ -2018,7 +2011,7 @@
       "fontSize": 22,
       "lineHeight": 31,
       "letterSpacing": 1.76,
-      "color": "#8CCBFF",
+      "color": "#E1A6F0",
       "outlineColor": "colorOutlineDark",
       "outlineWidth": 2,
       "horizontalAlign": "CENTER",
@@ -2033,12 +2026,12 @@
         "angle": 180,
         "stops": [
           {
-            "color": "#9C27B0",
+            "color": "#D32F2F",
             "offset": 0,
             "opacity": 0.45
           },
           {
-            "color": "#34104A",
+            "color": "#4A1010",
             "offset": 0.45
           },
           {
@@ -2055,7 +2048,7 @@
       "opacity": 0,
       "cornerRadius": 12,
       "borderWidth": 5,
-      "borderColor": "#9C27B0"
+      "borderColor": "#D32F2F"
     },
     "gacha.card.SSR.gloss": {
       "kind": "gradient-rect",
@@ -2112,18 +2105,18 @@
         "angle": 180,
         "stops": [
           {
-            "color": "#9C27B0",
+            "color": "#D32F2F",
             "offset": 0
           },
           {
-            "color": "#4A148C",
+            "color": "#7F1414",
             "offset": 1
           }
         ]
       },
       "cornerRadius": 6,
       "borderWidth": 2,
-      "borderColor": "#E1A6F0"
+      "borderColor": "#FFB0A8"
     },
     "gacha.card.SSR.tag": {
       "kind": "label-style",
@@ -2159,7 +2152,7 @@
       },
       "cornerRadius": 0,
       "borderWidth": 1,
-      "borderColor": "#9C27B0"
+      "borderColor": "#D32F2F"
     },
     "gacha.card.SSR.name": {
       "kind": "label-style",
@@ -2180,7 +2173,7 @@
       "fontSize": 14,
       "lineHeight": 20,
       "letterSpacing": 3,
-      "color": "#E1A6F0",
+      "color": "#FFB0A8",
       "outlineColor": "colorOutlineDark",
       "outlineWidth": 2,
       "horizontalAlign": "CENTER",
@@ -2195,7 +2188,7 @@
         "angle": 180,
         "stops": [
           {
-            "color": "#34104A",
+            "color": "#4A1010",
             "offset": 0,
             "opacity": 0.94
           },
@@ -2208,7 +2201,7 @@
       },
       "cornerRadius": 10,
       "borderWidth": 2,
-      "borderColor": "#9C27B0"
+      "borderColor": "#D32F2F"
     },
     "gacha.card.SSR.hero": {
       "kind": "label-style",
@@ -2216,7 +2209,7 @@
       "fontSize": 22,
       "lineHeight": 31,
       "letterSpacing": 1.76,
-      "color": "#E1A6F0",
+      "color": "#FFB0A8",
       "outlineColor": "colorOutlineDark",
       "outlineWidth": 2,
       "horizontalAlign": "CENTER",
@@ -3202,6 +3195,25 @@
       "cornerRadius": 6,
       "borderWidth": 1,
       "borderColor": "#E2C46E"
+    },
+    "auto.gacha-pull-result.gachapullresult_star_icon": {
+      "kind": "sprite-frame",
+      "path": "sprites/ui_families/general_detail/icons/rarity_star_glow",
+      "spriteType": "simple"
+    },
+    "auto.gacha-pull-result.gachapullresult_repull_cost": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 22,
+      "lineHeight": 30,
+      "letterSpacing": 0,
+      "color": "#E8D9B5",
+      "outlineColor": "colorOutlineDark",
+      "outlineWidth": 2,
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK",
+      "isBold": false
     }
   },
   "bundles": [

@@ -121,6 +121,18 @@ export function fitContain(boxWidth: number, boxHeight: number, naturalWidth: nu
 }
 
 /**
+ * 全身立繪只取上面一段、左右置中，寬度配合框的寬高比：直高框裁到大腿（六成二），寬扁框（直式畫面）裁到腰（四成四），臉才夠大。
+ * 已經是半身或方圖（寬高比 ≥ 0.8）就不裁高度。
+ */
+export function heroBustCropRect(srcWidth: number, srcHeight: number, aspect: number): { x: number; y: number; width: number; height: number } {
+    const w = Math.max(1, srcWidth);
+    const h = Math.max(1, srcHeight);
+    const height = w / h < 0.8 ? h * (aspect > 1.2 ? 0.44 : 0.62) : h;
+    const width = aspect > 0 ? Math.min(w, height * aspect) : w;
+    return { x: (w - width) / 2, y: 0, width, height };
+}
+
+/**
  * 把來源圖裁成指定寬高比（object-fit: cover）：多出來的邊切掉，水平置中、垂直靠上（頭像臉在上半）。
  * 回傳裁切矩形（相對來源圖左上角，單位像素）；結果卡頭像不拉伸、不留空。
  */

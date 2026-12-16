@@ -69,7 +69,112 @@
       "zhTW": "{0} 位重複武將已自動處理：{1}",
       "screen": "gacha-pull-result",
       "maxWidth": 36,
-      "note": "三位以上重複時的一行告知；{1}＝「顏良★2、張苞 1/2」"
+      "note": "三位以上重複時的一行告知；{1}＝「顏良 1→2 星、張苞 1／2」"
+    },
+    {
+      "key": "ui.gacha.result.repull_cost",
+      "zhTW": "花 {0}｜剩 {1}",
+      "screen": "gacha-pull-result",
+      "maxWidth": 20,
+      "note": "再抽鈕第二行；{0}＝貨幣與花費，{1}＝目前剩餘"
+    },
+    {
+      "key": "fun.fun04.guan_yu.intro",
+      "zhTW": "{self}姓關名羽，字雲長，河東解良人。以後跟著{honor}，一起讓天下太平。",
+      "screen": "gacha-pull-result / fun-stage",
+      "maxWidth": 44,
+      "note": "改既有文字：自我介紹改白話（總 PM 12/17）；參數不變"
+    },
+    {
+      "key": "fun.fun04.zhang_fei.intro",
+      "zhTW": "燕人張飛，字翼德，來了！長坂橋我吼一聲就沒人敢過，往後替{honor}吼！",
+      "screen": "gacha-pull-result / fun-stage",
+      "maxWidth": 44,
+      "note": "改既有文字：自我介紹改白話（總 PM 12/17）；參數不變"
+    },
+    {
+      "key": "fun.fun04.zhao_yun.intro",
+      "zhTW": "{self}姓趙名雲，字子龍，常山真定人。{honor}去哪，{self}就護到哪。",
+      "screen": "gacha-pull-result / fun-stage",
+      "maxWidth": 44,
+      "note": "改既有文字：自我介紹改白話（總 PM 12/17）；參數不變"
+    },
+    {
+      "key": "fun.fun04.zhuge_liang.intro",
+      "zhTW": "{self}諸葛孔明，在南陽種過田。往後{honor}傷腦筋的事，交給{self}來想。",
+      "screen": "gacha-pull-result / fun-stage",
+      "maxWidth": 44,
+      "note": "改既有文字：自我介紹改白話（總 PM 12/17）；參數不變"
+    },
+    {
+      "key": "fun.fun04.diao_chan.intro",
+      "zhTW": "妾身貂蟬，以前在司徒府唱歌跳舞。初次見面，跳一支舞給{honor}看。",
+      "screen": "gacha-pull-result / fun-stage",
+      "maxWidth": 44,
+      "note": "改既有文字：自我介紹改白話（總 PM 12/17）；參數不變"
+    },
+    {
+      "key": "fun.fun04.sun_shang_xiang.intro",
+      "zhTW": "{self}孫尚香，吳侯是我哥哥。{honor}要出門打仗，記得帶上我。",
+      "screen": "gacha-pull-result / fun-stage",
+      "maxWidth": 44,
+      "note": "改既有文字：自我介紹改白話（總 PM 12/17）；參數不變"
+    },
+    {
+      "key": "fun.fun04.fb.brave.1.intro",
+      "zhTW": "{self}{general}，從小就不怕刀槍。{honor}指哪裡，{self}就打哪裡！",
+      "screen": "gacha-pull-result / fun-stage",
+      "maxWidth": 44,
+      "note": "改既有文字：自我介紹改白話（總 PM 12/17）；參數不變"
+    },
+    {
+      "key": "fun.fun04.fb.brave.2.intro",
+      "zhTW": "{self}是{general}，從小練騎馬射箭。打仗的時候，讓{self}替{honor}衝最前面。",
+      "screen": "gacha-pull-result / fun-stage",
+      "maxWidth": 44,
+      "note": "改既有文字：自我介紹改白話（總 PM 12/17）；參數不變"
+    },
+    {
+      "key": "fun.fun04.fb.wise.1.intro",
+      "zhTW": "{self}{general}，讀過幾本兵書。{honor}要打仗，{self}幫忙出主意。",
+      "screen": "gacha-pull-result / fun-stage",
+      "maxWidth": 44,
+      "note": "改既有文字：自我介紹改白話（總 PM 12/17）；參數不變"
+    },
+    {
+      "key": "fun.fun04.fb.wise.2.intro",
+      "zhTW": "{self}{general}，平常愛看星星、讀歷史。往後的大事，{self}陪{honor}一起想。",
+      "screen": "gacha-pull-result / fun-stage",
+      "maxWidth": 44,
+      "note": "改既有文字：自我介紹改白話（總 PM 12/17）；參數不變"
+    },
+    {
+      "key": "fun.fun04.fb.loyal.1.intro",
+      "zhTW": "{self}{general}，說話一向算話。答應跟著{honor}，就會跟到底。",
+      "screen": "gacha-pull-result / fun-stage",
+      "maxWidth": 44,
+      "note": "改既有文字：自我介紹改白話（總 PM 12/17）；參數不變"
+    },
+    {
+      "key": "fun.fun04.fb.loyal.2.intro",
+      "zhTW": "{self}{general}，{honor}看得起我，{self}一定好好做事。",
+      "screen": "gacha-pull-result / fun-stage",
+      "maxWidth": 44,
+      "note": "改既有文字：自我介紹改白話（總 PM 12/17）；參數不變"
+    },
+    {
+      "key": "fun.fun04.fb.playful.1.intro",
+      "zhTW": "{self}{general}，最愛熱鬧。有酒有戲的時候，{honor}記得叫我！",
+      "screen": "gacha-pull-result / fun-stage",
+      "maxWidth": 44,
+      "note": "改既有文字：自我介紹改白話（總 PM 12/17）；參數不變"
+    },
+    {
+      "key": "fun.fun04.fb.playful.2.intro",
+      "zhTW": "{self}{general}，不愛講客套。今天第一次見面，先敬{honor}一杯！",
+      "screen": "gacha-pull-result / fun-stage",
+      "maxWidth": 44,
+      "note": "改既有文字：自我介紹改白話（總 PM 12/17）；參數不變"
     }
   ]
 }

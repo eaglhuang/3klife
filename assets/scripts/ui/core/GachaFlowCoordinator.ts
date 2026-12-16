@@ -17,15 +17,15 @@ import { gachaPoolHeader, gachaPoolTitle } from '../../core/systems/GachaPoolPre
 import { bestGachaRevealSfxKey } from '../../core/systems/UiSfxTable';
 import { services } from '../../core/managers/ServiceLoader';
 import { DESTINY_POOL_ID } from '../../core/systems/DestinyPool';
-import type { GachaCurrencyId } from '../../core/gacha/GachaApi';
+import { parseGachaMainPools, type GachaCurrencyId, type GachaMainPoolConfig } from '../../core/gacha/GachaApi';
 import type { RewardGachaPort, RewardGachaPullOutcome } from '../../core/gacha/RewardGachaPull';
 import {
     commercialDisplayTier, countPullResultRarities, coverCropRect, fitContain, pickTopGachaResult, pullResultRarityLabel,
-    raritySummaryCellActives, raritySummarySlots, renderedBoxAspect,
+    raritySummaryCellActives, raritySummarySlots, renderedBoxAspect, heroBustCropRect,
 } from './GachaResultRanking';
 import { buildHeroSlotAliases, buildResultSlotAliases, gachaCardStars, gachaLayoutNodeSlotId, toGachaCardTier } from './GachaResultCardTheme';
 import { gachaResultBadges, gachaResultText, gachaResultTitle, type GachaResultBadge, type GachaResultTextKey } from '../../core/systems/GachaResultTexts';
-import { formatResultBalance } from '../../core/gacha/GachaButtonRules';
+import { GACHA_GOLD_SUMMON_COST, repullSpend, syncMainPoolCosts } from '../../core/gacha/GachaButtonRules';
 import { loadGeneralAvatar, loadGeneralPortrait } from './GeneralAvatarLoader';
 import { bindAvatarTalk } from './AvatarTalkBubble';
 
@@ -41,9 +41,9 @@ const CARD_PORTRAIT_NODE = 'CardPortrait';
 
 /** 十連結果卡節點（原稿 Design System 3/ui_kits/gacha-pull-result，data-name 指定） */
 /** 取同一張貼圖裁成指定寬高比的 SpriteFrame（共用貼圖，只是另一個矩形；不複製像素） */
-function cropFrameToAspect(frame: SpriteFrame, aspect: number): SpriteFrame {
+function cropFrameToAspect(frame: SpriteFrame, aspect: number, cropOf = coverCropRect): SpriteFrame {
     const rect = frame.rect;
-    const crop = coverCropRect(rect.width, rect.height, aspect);
+    const crop = cropOf(rect.width, rect.height, aspect);
     const cropped = frame.clone();
     cropped.rect = new Rect(rect.x + crop.x, rect.y + crop.y, crop.width, crop.height);
     return cropped;
@@ -177,6 +177,7 @@ export class GachaFlowCoordinator {
 
     /** 結果頁上的一行告知（第一年重複武將自動升星）；畫面還沒出來時先記著，出來時一起顯示 */
     private _notice = '';
+    private _showRealStars = false;
 
     public setResultNotice(text: string): void {
         this._notice = text;
@@ -188,6 +189,37 @@ export class GachaFlowCoordinator {
         // 「看升星」等升星頁（#4662）合併後再接，接好之前藏起來，不留點了沒反應的按鈕
         binder.setActives({ GachaPullResult_notice: this._notice !== '', GachaPullResult_view_star_up: false });
         if (this._notice) binder.setTexts({ GachaPullResult_notice_text: this._notice });
+        this._applyRealStars(binder);
+    }
+
+    /** 招募池的星列寫名冊上的真實星級（剛加入 1 星），升星告知的數字才和卡片一致；其他池維持稀有度星列 */
+    private _applyRealStars(binder: any): void {
+        if (!this._showRealStars) return;
+        const session = services().session;
+        const texts: Record<string, string> = {};
+        this._showcaseResults.slice(0, GACHA_PULL_RESULT_CARD_NODE_MAP.length).forEach((entry, index) => {
+            const id = entry.general.id;
+            // 查不到升星進度：在名冊上＝已滿 5 星，不在名冊＝還沒加入，當 1 星
+            const stars = session.starUpProgress(id)?.stars ?? (session.roster.some((general) => general.id === id) ? 5 : 1);
+            texts[GACHA_PULL_RESULT_CARD_NODE_MAP[index].starsId] = '★'.repeat(stars);
+        });
+        binder.setTexts(texts);
+    }
+
+    /** 「再抽」鈕的花費與剩餘；價格讀卡池設定，讀不到就不寫 */
+    private async _repullCostText(poolId: string, count: number): Promise<string> {
+        const wallet = this._options.gachaService.getWalletSnapshot();
+        let pool: Pick<GachaMainPoolConfig, 'currencies' | 'singleCost' | 'tenCost'> | undefined;
+        if (poolId === GOLD_SUMMON_POOL_ID) pool = { currencies: ['gold'], singleCost: GACHA_GOLD_SUMMON_COST, tenCost: GACHA_GOLD_SUMMON_COST * 10 };
+        else if (poolId === TICKET_SUMMON_POOL_ID) pool = { currencies: ['tickets'], singleCost: 1, tenCost: 10 };
+        else {
+            const resource = services().resource;
+            const [pools, configs] = await Promise.all([resource.loadJson('data/gacha-main-pools'), resource.loadJson('data/gacha-config')]);
+            pool = syncMainPoolCosts(parseGachaMainPools(pools), configs as GachaConfig[]).find((entry) => entry.poolId === poolId);
+        }
+        if (!pool) return '';
+        const spend = repullSpend(pool, count, wallet);
+        return this._text('ui.gacha.result.repull_cost', spend.cost, spend.left);
     }
 
     private _text(key: GachaResultTextKey, ...args: string[]): string {
@@ -214,7 +246,10 @@ export class GachaFlowCoordinator {
             await showGachaResults(title, outcome.results, () => { void retry(); });
             return;
         }
-        await this._renderPullResult(host, outcome.drawCount, outcome.results, title, p.currency, {
+        const costText = repull ? await awaitWithTimeout(this._repullCostText(outcome.poolId, outcome.drawCount).catch(() => ''),
+            GACHA_LOAD_MAX_MS, '', { label: 'gacha:repull-cost' }) : '';
+        await this._renderPullResult(host, outcome.drawCount, outcome.results, title, {
+            costText,
             hero: pickTopGachaResult(outcome.results),
             onBack: this._options.onBackToLobby ?? this._options.onBackToGacha,
             onClose: this._options.onBackToGacha,
@@ -283,9 +318,9 @@ export class GachaFlowCoordinator {
         await this._ensurePools();
         const p = this._system.presentation(DESTINY_POOL_ID);
         const labels = p.labels;
-        await this._renderPullResult(host, results.length, results, gachaPoolTitle(p, results.length), p.currency, {
+        await this._renderPullResult(host, results.length, results, gachaPoolTitle(p, results.length), {
             hero, onBack: pool.onConfirm, repull: p.repull === 'none' ? null : pool.onReroll,
-            hideHeroAfterReveal: p.heroReveal === 'hide', showBalance: false,
+            hideHeroAfterReveal: p.heroReveal === 'hide',
             labels: labels ? {
                 header: gachaPoolHeader(p, pool.resets),
                 heroSub: labels.heroSub,
@@ -300,7 +335,6 @@ export class GachaFlowCoordinator {
 
     private async _renderPullResult(
         host: UIScreenPreviewHost, drawCount: number, results: LocalGachaResultEntry[], title: string,
-        currency: 'gems' | 'gold' | 'tickets' | 'mentorTickets',
         flow: {
             hero: LocalGachaResultEntry | undefined; onBack: () => void | Promise<void>; repull: (() => void | Promise<void>) | null;
             /** 右上 ✕；沒給時和主按鈕相同 */
@@ -311,8 +345,8 @@ export class GachaFlowCoordinator {
             labels?: { header: string; heroSub: string; heroDesc: string; heroDescFallback?: string; back: string; repull: string };
             /** 點掉全螢幕展示後收起武將（只留結果面板）；預設移到面板左側 */
             hideHeroAfterReveal?: boolean;
-            /** 標題附上抽完剩餘資源；免費池（宿命池）不附 */
-            showBalance?: boolean;
+            /** 再抽鈕第二行：花費與剩餘；免費池（宿命池）不給 */
+            costText?: string;
         },
     ): Promise<void> {
         const topResult = flow.hero;
@@ -327,11 +361,9 @@ export class GachaFlowCoordinator {
             cardTexts[nodeMap.starsId] = entry ? gachaCardStars(toGachaCardTier(commercialDisplayTier(entry))) : '';
         }
 
-        // 抽完還剩多少：玩家要決定「再抽」前看得到（PROG-2-9117）
-        const balanceText = flow.showBalance === false ? '' : `　｜　剩餘 ${formatResultBalance(currency, this._options.gachaService.getWalletSnapshot())}`;
         // 統計列依這一輪實際稀有度動態排列（含 N），固定三格放不下時最後一格收容剩下的
         const raritySlots = raritySummarySlots(
-            countPullResultRarities(results.map((entry) => commercialDisplayTier(entry))).map(({ label, count }) => `${label} ×${count}`), 3);
+            countPullResultRarities(results.map((entry) => commercialDisplayTier(entry))).map(({ label, count }) => `${label} ${count}`), 3);
         // 本次主角登場台詞（PROG-2-2244）：所有池共用；沒有台詞退回原本描述
         const lineTable = await awaitWithTimeout<GachaLineTable>(loadGachaLines(), GACHA_LOAD_MAX_MS, {}, { label: 'gacha:load-lines' });
         const heroLine = topResult ? formatGachaLine(lineTable, topResult.general.id) : null;
@@ -366,7 +398,8 @@ export class GachaFlowCoordinator {
         const repullText = labels?.repull ?? (drawCount === 10 ? this._text('ui.gacha.result.repull_ten') : `再${title}一次`);
         binder.setTexts({
             ...cardTexts,
-            GachaPullResult_title: `${badges ? gachaResultTitle(this._options.translate, badges) : `✦ ${labels?.header ?? title}結果 (${results.length}/${drawCount})${topResult ? ` · 最高 ${this._toPullResultRarityLabel(commercialDisplayTier(topResult))} ${topResult.general.name}` : ''}`}${balanceText}`,
+            GachaPullResult_title: `${badges ? gachaResultTitle(this._options.translate, badges) : `${labels?.header ?? title}結果 (${results.length}/${drawCount})${topResult ? ` · 最高 ${this._toPullResultRarityLabel(commercialDisplayTier(topResult))} ${topResult.general.name}` : ''}`}`,
+            GachaPullResult_repull_cost: flow.costText ?? '',
             GachaPullResult_tap_hint: this._text('ui.gacha.result.tap_hint'),
             GachaPullResult_view_star_up: this._text('ui.gacha.result.view_star_up'),
             GachaPullResult_back: backText,
@@ -376,7 +409,7 @@ export class GachaFlowCoordinator {
             GachaPullResult_sum_high: raritySlots[0],
             GachaPullResult_sum_mid: raritySlots[1],
             GachaPullResult_sum_low: raritySlots[2],
-            GachaPullResult_hero_rarity: topResult ? `✦ ${this._toPullResultRarityLabel(commercialDisplayTier(topResult))} · 絕世登場 ✦` : '✦ 絕世名將 ✦',
+            GachaPullResult_hero_rarity: topResult ? `${this._toPullResultRarityLabel(commercialDisplayTier(topResult))} · 絕世登場` : '絕世名將',
             GachaPullResult_hero_name: topResult ? `${topResult.general.name}${topResult.general.courtesyName ? ` · ${topResult.general.courtesyName}` : ''}` : '絕世名將',
             GachaPullResult_hero_desc: heroLine ?? (topResult ? (topResult.general.description || '義薄雲天 · 威震華夏 · 萬世流芳') : '名揚四海 · 天下歸心'),
             // 宿命池等有專屬文案時覆蓋
@@ -399,6 +432,7 @@ export class GachaFlowCoordinator {
         this._showcaseBinder = binder;
         this._showcaseLines = lineTable;
         this._showcaseIntros.clear();
+        this._showRealStars = badges !== null;
         this._applyNotice(binder);
         this._bindCardTaps(binder, results.length, flow.hideHeroAfterReveal === true);
         if (topResult) this._announceShowcase(binder, topResult.general.id, false);
@@ -439,7 +473,7 @@ export class GachaFlowCoordinator {
         if (!entry) return;
         if (refreshTexts) {
             binder.setTexts({
-                GachaPullResult_hero_rarity: `✦ ${this._toPullResultRarityLabel(commercialDisplayTier(entry))} · 絕世登場 ✦`,
+                GachaPullResult_hero_rarity: `${this._toPullResultRarityLabel(commercialDisplayTier(entry))} · 絕世登場`,
                 GachaPullResult_hero_name: `${entry.general.name}${entry.general.courtesyName ? ` · ${entry.general.courtesyName}` : ''}`,
                 GachaPullResult_hero_desc: showcaseDesc(entry.general, this._showcaseLines),
             });
@@ -611,9 +645,9 @@ export class GachaFlowCoordinator {
             sprite.enabled = false;
             const entry = results[index];
             if (!entry) return;
-            // 頭像填滿名牌以上的卡面（名牌 64px）：寬度扣掉外框，高度到名牌上緣；圖是方的，載入後置中裁成同比例，不拉伸
+            // 頭像填滿名牌以上的卡面（名牌高度直式橫式不同，讀節點）：寬度扣掉外框，高度到名牌上緣；圖是方的，載入後置中裁成同比例，不拉伸
             const width = cardBox.width - 12;
-            const height = cardBox.height - 64 - 6;
+            const height = cardBox.height - (frameHost.getChildByName(`${id}_plate`)?.getComponent(UITransform)?.height ?? 64) - 6;
             portraitNode.getComponent(UITransform)!.setContentSize(width, height);
             portraitNode.setPosition(0, cardBox.height * 0.5 - height * 0.5 - 6, 0);
             void loadGeneralAvatar(entry.general.id).then((frame) => {
@@ -645,11 +679,13 @@ export class GachaFlowCoordinator {
             if (seq !== this._heroPortraitSeq || !sprite.isValid || !frame) return;
             sprite.sizeMode = Sprite.SizeMode.CUSTOM;
             sprite.trim = false;
-            sprite.spriteFrame = frame;
             const box = portraitNode.getComponent(UITransform);
             const target = sprite.node.getComponent(UITransform);
+            // 裁成半身再放大，臉看得清楚，腳也不會壓到說話框
+            const cropped = box ? cropFrameToAspect(frame, box.width / Math.max(1, box.height), heroBustCropRect) : frame;
+            sprite.spriteFrame = cropped;
             if (box && target) {
-                const fit = fitContain(box.width, box.height, frame.originalSize.width, frame.originalSize.height);
+                const fit = fitContain(box.width, box.height, cropped.rect.width, cropped.rect.height);
                 target.setContentSize(fit.width, fit.height);
             }
             sprite.enabled = true;

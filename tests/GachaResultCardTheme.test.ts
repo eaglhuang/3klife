@@ -21,8 +21,8 @@ const LAYOUT = path.join(__dirname, '../assets/resources/ui-spec/layouts/gacha-p
 const LAYOUT_COPY = path.join(__dirname, '../assets/resources/ui-spec/layouts/gacha-pull-result.layout.json');
 const CARDS = Array.from({ length: 10 }, (_, i) => `GachaPullResult_card_${i}`);
 const TIERS: GachaCardTier[] = ['N', 'R', 'SR', 'SSR', 'UR'];
-// 規格色票：Design System colors_and_type.css 的 --rarity-*（也是 ui-design-tokens.json 的 rarity*）
-const SPEC_COLOR: Record<GachaCardTier, string> = { N: '#E0E0E0', R: '#4CAF50', SR: '#2196F3', SSR: '#9C27B0', UR: '#FFC107' };
+// 色值取 ui-design-tokens.json 的 rarityRed／rarityPurple／rarityGreen／rarityGold；等級對色依總 PM 12/17 指示
+const SPEC_COLOR: Record<GachaCardTier, string> = { N: '#E0E0E0', R: '#4CAF50', SR: '#9C27B0', SSR: '#D32F2F', UR: '#FFC107' };
 
 interface SkinSlots { [id: string]: { kind?: string; borderColor?: string; color?: string; gradient?: { stops: Array<{ color: string }> } } }
 function readSlots(): SkinSlots { return JSON.parse(fs.readFileSync(SKIN, 'utf8')).slots; }
@@ -57,7 +57,7 @@ export function createGachaResultCardThemeSuite(): TestSuite {
         }
     });
 
-    suite.test('外框色與規格 --rarity-* 一致（SR 藍、R 綠、SSR 紫、UR 金）', () => {
+    suite.test('外框色與規格 --rarity-* 一致（總 PM 12/17：SSR 紅、SR 紫、R 綠；UR 金）', () => {
         const slots = readSlots();
         for (const tier of TIERS) {
             const frame = slots[gachaThemeSlotId(tier, 'frame')];
