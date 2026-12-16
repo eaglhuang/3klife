@@ -95,6 +95,7 @@ import { parseSeasonalPriceConfig } from '../../../core/economy/SeasonalPriceDri
 import groceryShopJson from '../../../../resources/data/grocery-shop.json';
 import seasonalPriceJson from '../../../../resources/data/seasonal-price-drift.provisional.json';
 import { LifeWorksPanel } from './LifeWorksPanel';
+import { LifeFindPage } from './LifeFindPage';
 import { LifeCityMapPanel } from './LifeCityMapPanel';
 import { LifeShopGamePanel, shopGameOf } from './LifeShopGamePanel';
 import type { ShopGameDef } from './LifeShopGamePanel';
@@ -797,6 +798,18 @@ export class LifeProtoScene extends Component {
         this.btnBackLabel = label;
     }
 
+    private openFind(): void {
+        if (this.node.getChildByName('LifeFindPage')) return;
+        const resolver = new FindPersonResolver(this.registry);
+        LifeFindPage.open(this.node, this.w, this.h, {
+            t: this.t,
+            search: (q) => resolver.search(this.findRoster(), q, this.opts.find?.intel() ?? this.cfg.intel, (k) => this.t(k)),
+            realIdOf: (id) => this.realIdOfActor(id),
+            go: (sceneId) => this.onVenueTap(sceneId),
+            onClose: () => undefined,
+        });
+    }
+
     private openWorks(): void {
         if (this.node.getChildByName('LifeWorksPanel')) return;
         LifeWorksPanel.open(this.node, this.w, this.h, {
@@ -854,7 +867,7 @@ export class LifeProtoScene extends Component {
         const find = makeBox(this.node, 'LifeFindEntry', new Color(78, 54, 38, 245));
         const findLabel = makeLabel(find, 'Text', 26, new Color(255, 240, 210, 255));
         findLabel.string = this.t('life.panel.tab.find');
-        find.on(Node.EventType.TOUCH_END, () => { this.panelCtrl.setTab('find'); this.panelCtrl.open(); this.panel.refresh(); });
+        find.on(Node.EventType.TOUCH_END, () => this.openFind());
         this.btnFind = find;
         this.btnFindLabel = findLabel;
         this.hud = new StreetFirstVisitHud(this.node, this.opts.visit, this.t);

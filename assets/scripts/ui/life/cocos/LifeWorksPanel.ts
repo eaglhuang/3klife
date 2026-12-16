@@ -6,15 +6,16 @@
  * 「送給誰」是同一頁的第二個畫面。作品超過一屏時上下滑，一次移一列。
  * 版面全用畫面比例；作品資料只讀，送人與賣出由呼叫端的 host 接。
  */
-import { Color, EventTouch, Label, Node, resources, Sprite, SpriteFrame, Texture2D } from 'cc';
+import { EventTouch, Node, resources, Texture2D } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import { skillPopupArtTexturePath } from '../../../core/life/LifeSkillArtPaths';
 import { seasonDisplayText } from '../../core/SeasonTexts';
 import { pickActorHeadPath } from '../LifeActorHead';
 import { buildWorkRows, gridWindow } from '../LifeWorksListModel';
 import type { WorkListRow } from '../LifeWorksListModel';
-import { makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
-import { LifeStreetTopBar, STREET_TOP_BAR_REL } from './LifeStreetTopBar';
+import { newUiNode } from './LifeUiKit';
+import { LifePageBase, C_EDGE, C_CARD, C_PICK_EDGE, C_PICK, C_TEXT, C_SUB, C_TITLE } from './LifePageBase';
+import { STREET_TOP_BAR_REL } from './LifeStreetTopBar';
 import type { Translate } from './LifePanelView';
 
 export interface WorksPerson { id: string; name: string }
@@ -29,37 +30,22 @@ export interface WorksHost {
     onClose: () => void;
 }
 
-const C_BG = new Color(38, 28, 22, 255);
-const C_EDGE = new Color(150, 115, 60, 255);
-const C_CARD = new Color(62, 45, 32, 255);
-const C_PICK_EDGE = new Color(255, 214, 120, 255);
-const C_PICK = new Color(104, 72, 36, 255);
-const C_GOLD_BTN = new Color(232, 188, 92, 255);
-const C_DARK_BTN = new Color(78, 54, 38, 255);
-const C_TEXT = new Color(255, 244, 214, 255);
-const C_SUB = new Color(225, 205, 170, 255);
-const C_TITLE = new Color(255, 222, 150, 255);
-const C_INK = new Color(52, 32, 12, 255);
 const SWIPE_REL = 0.06;
 
-export class LifeWorksPanel {
-    public readonly root: Node;
-    private content: Node | null = null;
-    private readonly textures = new Map<string, Texture2D | null>();
+export class LifeWorksPanel extends LifePageBase {
     private picked = '';
     private person = '';
     private topRow = 0;
     private giving = false;
     private note = '';
 
-    private constructor(parent: Node, private readonly w: number, private readonly h: number, private readonly host: WorksHost) {
-        this.root = newUiNode('LifeWorksPanel', parent);
-        const bg = makeBox(this.root, 'Bg', C_BG);
-        placeBox(bg, -w / 2, -h / 2, w, h);
-        // 吃掉點擊（不點到底下的大街），順便認上下滑
-        for (const type of [Node.EventType.TOUCH_START, Node.EventType.TOUCH_MOVE]) bg.on(type, () => undefined);
-        bg.on(Node.EventType.TOUCH_END, (e: EventTouch) => this.onSwipe(e));
+    private constructor(parent: Node, w: number, h: number, private readonly host: WorksHost) {
+        super(parent, 'LifeWorksPanel', w, h, host.t);
         this.render();
+    }
+
+    protected onBgTap(e: unknown): void {
+        this.onSwipe(e as EventTouch);
     }
 
     public static open(parent: Node, w: number, h: number, host: WorksHost): LifeWorksPanel {
@@ -67,18 +53,8 @@ export class LifeWorksPanel {
     }
 
     public close(): void {
-        for (const tex of this.textures.values()) tex?.decRef();
-        this.textures.clear();
-        if (this.root.isValid) {
-            this.root.removeFromParent();
-            this.root.destroy();
-        }
+        this.destroyPage();
         this.host.onClose();
-    }
-
-    private tr(key: string, fallback: string, ...args: string[]): string {
-        const text = this.host.t(key, ...args);
-        return text && text !== key ? text : args.reduce((s, v, i) => s.replace(`{${i}}`, v), fallback);
     }
 
     private rows(): WorkListRow[] {
@@ -105,12 +81,6 @@ export class LifeWorksPanel {
         this.picked = work?.uid ?? '';
         if (this.giving && work) this.renderPeople(work);
         else this.renderWorks(rows, work);
-    }
-
-    private topBar(back: string, title: string, subtitle: string, onBack: () => void): void {
-        const bar = new LifeStreetTopBar(this.content!, onBack);
-        bar.layout(this.w, this.h);
-        bar.refresh({ back, title, subtitle, money: '' });
     }
 
     private renderWorks(rows: WorkListRow[], work: WorkListRow | undefined): void {
@@ -244,56 +214,5 @@ export class LifeWorksPanel {
             });
         });
         if (more) this.text('More', this.tr('life.works.page.swipe', '上下滑看更多'), area.x, area.y, area.w, hintH, hintH * 0.6, C_SUB);
-    }
-
-    private box(name: string, x: number, y: number, w: number, h: number, fill: Color, edge: Color): Node {
-        const border = makeBox(this.content!, `${name}Edge`, edge);
-        placeBox(border, x, y, w, h);
-        const inner = makeBox(this.content!, name, fill);
-        const t = Math.max(2, Math.min(this.w, this.h) * 0.004);
-        placeBox(inner, x + t, y + t, w - t * 2, h - t * 2);
-        return inner;
-    }
-
-    private text(name: string, value: string, x: number, y: number, w: number, h: number, size: number, color: Color, align: 'center' | 'left' = 'center'): Label {
-        const lb = makeLabel(this.content!, name, Math.round(size), color, align);
-        lb.string = value;
-        lb.enableWrapText = true;
-        lb.overflow = Label.Overflow.SHRINK;
-        placeBox(lb.node, x, y, w, h);
-        return lb;
-    }
-
-    private button(name: string, title: string, x: number, y: number, w: number, h: number, primary: boolean, onTap: () => void): void {
-        const btn = makeBox(this.content!, name, primary ? C_GOLD_BTN : C_DARK_BTN);
-        placeBox(btn, x, y, w, h);
-        const lb = makeLabel(btn, 'Title', Math.round(h * 0.3), primary ? C_INK : C_TEXT);
-        lb.string = title;
-        lb.overflow = Label.Overflow.SHRINK;
-        placeBox(lb.node, 0, 0, w, h);
-        btn.on(Node.EventType.TOUCH_END, onTap);
-    }
-
-    /** 插圖／頭像：貼圖只載一次，整頁關掉才放掉；沒圖就留空 */
-    private picture(path: string | null, x: number, y: number, size: number): void {
-        if (!path) return;
-        const holder = newUiNode('Picture', this.content);
-        const apply = (tex: Texture2D): void => {
-            if (!holder.isValid) return;
-            const frame = new SpriteFrame();
-            frame.texture = tex;
-            const sprite = holder.addComponent(Sprite);
-            sprite.sizeMode = Sprite.SizeMode.CUSTOM;
-            sprite.spriteFrame = frame;
-            const k = size / Math.max(tex.width, tex.height);
-            placeBox(holder, x + (size - tex.width * k) / 2, y + (size - tex.height * k) / 2, tex.width * k, tex.height * k);
-        };
-        const cached = this.textures.get(path);
-        if (cached) { apply(cached); return; }
-        resources.load(path, Texture2D, (err, tex) => {
-            if (err || !tex || !this.root.isValid) return;
-            if (!this.textures.get(path)) { tex.addRef(); this.textures.set(path, tex); }
-            apply(tex);
-        });
     }
 }
