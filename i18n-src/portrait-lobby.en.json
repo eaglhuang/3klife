@@ -29,5 +29,6 @@
   "ui.portrait.rotate.title": "Please rotate your phone",
   "ui.portrait.rotate.hint": "Can't rotate? Turn off portrait lock first",
   "ui.portrait.rotate.back": "Back to Hall",
-  "ui.portrait.rotate.continue": "Continue anyway"
+  "ui.portrait.rotate.continue": "Continue anyway",
+  "ui.portrait.missions.rewardUnknown": "Reward: {0} (amount unknown)"
 }

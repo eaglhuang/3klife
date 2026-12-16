@@ -16,12 +16,12 @@ export function createGeneralRingAvatarModelSuite(): TestSuite {
         const width = png.readUInt32BE(16);
         const height = png.readUInt32BE(20);
         const seen = new Set<string>();
-        for (let i = 0; i <= RING_FRAME.hand; i++) {
+        for (let i = 0; i <= RING_FRAME.pill; i++) {
             const cell = ringFrameRect(i);
             assert.isTrue(cell.x + cell.width <= width && cell.y + cell.height <= height, `第 ${i} 格超出圖片`);
             seen.add(`${cell.x},${cell.y}`);
         }
-        assert.equals(RING_FRAME.hand + 1, seen.size);
+        assert.equals(RING_FRAME.pill + 1, seen.size);
         assert.equals(6, RING_COLORS.length, '沒有人＋五級');
     });
 

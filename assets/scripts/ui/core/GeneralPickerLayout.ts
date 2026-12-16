@@ -14,13 +14,15 @@ export interface GeneralPickerRow {
     name: string;
     tier: GeneralRingTier;
     gain: number;
-    /** 圈上改寫別的字，例如「+34%」 */
+    /** 圈上改寫別的字，例如「+34%」；空字串表示不寫數字 */
     gainText?: string;
     /** 名字下的小字：有空／商業中／現任／修業中 */
     status: string;
     tone?: 'normal' | 'busy' | 'current';
     /** 不能派的人變暗，仍可點來看原因 */
     dim?: boolean;
+    /** 這位正在舉手 */
+    raising?: boolean;
 }
 
 export interface GeneralPickerButton {
@@ -32,13 +34,14 @@ export interface GeneralPickerButton {
 
 export interface GeneralPickerView {
     title: string;
+    /** 標題旁的小字；沒有 compare 時可以用到它的位置 */
     now: string;
     /** 「糧草 216 → 290　多 74」拆成三段，各自上色 */
     compare?: { before: string; after: string; diff: string; worse?: boolean } | null;
     rows: readonly GeneralPickerRow[];
     selectedId: string | null;
     /** 選到的人說的話；recommendId 有值時點對話框會跳到那一位 */
-    speech?: { rank: string; line: string; recommendId?: string | null } | null;
+    speech?: { rank: string; line: string; /** 名字那一行靠右的字，例如成功機會 */ side?: string; recommendId?: string | null } | null;
     /** 最多三顆 */
     buttons: readonly GeneralPickerButton[];
 }

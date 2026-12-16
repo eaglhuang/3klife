@@ -31,7 +31,7 @@
   "ui.mission.ux.confirm_left": "{0} left: {1}",
   "ui.mission.ux.confirm_time": "{0} seasons out, back in {1} days.",
   "ui.mission.ux.confirm_note": "Cannot be recalled after departure. {0} Energy −{1}.",
-  "ui.mission.ux.risk": "Risk {0}: may {1}.",
+  "ui.mission.ux.risk": "Risk {0}: {1}.",
   "ui.mission.ux.low_intel": "Intel is only {0}%. Scouting first is safer.",
   "ui.mission.ux.go": "Set out!",
   "ui.mission.ux.running_note": "{0} is out on a task and can be sent again once back.",
@@ -189,5 +189,8 @@
   "mission.line.romance.weak.Loyal.1": "I blush first myself, so how can I help others? Please send {0}. {1}.",
   "mission.line.romance.weak.Brave.1": "The moment I open my mouth it sounds like a challenge. Go to {0}. {1}!",
   "mission.line.romance.weak.Wise.1": "I can't calculate matters of the heart. {0} is better. {1}.",
-  "mission.line.romance.weak.Playful.1": "Last time I delivered a love letter to the wrong person. This time go with {0}. {1}!"
+  "mission.line.romance.weak.Playful.1": "Last time I delivered a love letter to the wrong person. This time go with {0}. {1}!",
+  "ui.mission.ux.back_in": "Back in {0}",
+  "ui.mission.ux.recon_done": "Asked everything there is to ask",
+  "ui.mission.ux.no_gain": "Can't tell"
 }
