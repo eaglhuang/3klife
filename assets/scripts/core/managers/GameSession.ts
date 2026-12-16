@@ -179,7 +179,7 @@ import { FOOD_LOW_LINE } from '../systems/ResourceCap';
 import { ITEM_DISPLAY_NAMES } from '../systems/PlayerInventory';
 import { prisonTreasureLine } from '../systems/PrisonerOfWar';
 import { governanceBoostMultiplier, normalizeGovernanceBoosts, planGovernanceBoost, type ActiveGovernanceBoost, type GovernanceBoostRejectReason } from '../systems/GovernanceEfficiencyItem';
-import { applyEncounterToRoster, archiveSeasonChronicle, chronicleShouldOpen, cityEncounterDef, cityEncounterNeedsLead, cityEncounterShortfall, copySeasonChronicle, EMPTY_SEASON_CHRONICLE, normalizeChronicleArchive, normalizeSeasonChronicle, synthesizeSeasonChronicle, type ChronicleTrigger, type SeasonChronicleState } from '../systems/SeasonChronicle';
+import { applyEncounterToRoster, SEASON_CHRONICLE_CFG, archiveSeasonChronicle, chronicleShouldOpen, cityEncounterDef, cityEncounterNeedsLead, cityEncounterShortfall, copySeasonChronicle, EMPTY_SEASON_CHRONICLE, normalizeChronicleArchive, normalizeSeasonChronicle, synthesizeSeasonChronicle, type ChronicleTrigger, type SeasonChronicleState } from '../systems/SeasonChronicle';
 import { ITEM_WOOD } from '../systems/ItemDef';
 import { applyGraspChoice, comingOfAgeCrossings, enqueueLineageMilestones, graspItemDef, isMilestoneValid, normalizeFactorFeedbackShownIds, normalizeLineageQueue, type GraspItemId, type LineageGeneral, type LineageMilestone } from '../systems/LineageMilestones';
 import { EMPTY_SEASON_PERSONALITY_STATE, normalizeSeasonPersonalityState, rollSeasonPersonalityEvents, seasonEventDef, seasonEventFarmMultiplier, seasonEventShortfall, strAfterExp, SEASON_PERSONALITY_TUNING, type SeasonEventInstance, type SeasonPersonalityState } from '../systems/SeasonPersonalityEvents';
@@ -4052,6 +4052,15 @@ export class GameSession implements AcademyRecordPort {
         this._chronicleRandom = random;
     }
 
+    /** 測試替身：覆寫「季報出市井奇遇」資料開關（null＝用 season-chronicle-config.json 的設定，預設關） */
+    public setStreetEncounterEnabled(enabled: boolean | null): void {
+        this._streetEncounterOverride = enabled;
+    }
+    private _streetEncounterOverride: boolean | null = null;
+    private _streetEncounterOn(): boolean {
+        return this._streetEncounterOverride ?? SEASON_CHRONICLE_CFG.streetEncounterEnabled;
+    }
+
     public setAutoSave(enabled: boolean): void {
         this._autoSave = enabled;
     }
@@ -5234,7 +5243,7 @@ export class GameSession implements AcademyRecordPort {
 
     private _synthesizeChronicle(season: number): SeasonChronicleState {
         const random = this._chronicleRandom ?? remarkRandomOf(`chronicle|${season}|${this._seeded.snapshot().state}`);
-        return synthesizeSeasonChronicle({ season, nations: this._rivals.nations, generals: this._roster.getAll() }, random);
+        return synthesizeSeasonChronicle({ season, nations: this._rivals.nations, generals: this._roster.getAll() }, random, this._streetEncounterOn());
     }
 
     /** 本季三國季報（PROG-2-2203）；season 為 -1 表示還沒有 */
@@ -10181,8 +10190,8 @@ export class GameSession implements AcademyRecordPort {
         this._governanceEvent = normalizeGovernanceEvent(snapshot.governanceEvent);
         this._governanceBoosts = normalizeGovernanceBoosts(snapshot.governanceBoosts);
         this._seasonPersonality = normalizeSeasonPersonalityState(snapshot.seasonPersonality);
-        this._seasonChronicle = normalizeSeasonChronicle(snapshot.seasonChronicle);
-        this._chronicleArchive = normalizeChronicleArchive(snapshot.seasonChronicleArchive);
+        this._seasonChronicle = normalizeSeasonChronicle(snapshot.seasonChronicle, this._streetEncounterOn());
+        this._chronicleArchive = normalizeChronicleArchive(snapshot.seasonChronicleArchive, this._streetEncounterOn());
         this._lineageQueue = normalizeLineageQueue(snapshot.lineageQueue);
         this._factorFeedbackShownIds = normalizeFactorFeedbackShownIds(snapshot.factorFeedbackShownIds);
         this._lineage = normalizeLineageSlice(snapshot.lineage);
