@@ -589,6 +589,32 @@ const DRAW_BASE: Partial<Record<VectorShapeId, (g: G, w: number, h: number, s: S
         const gx = w * (0.08 + 0.84 * 0.8);
         line(g, col(80, 220, 120), 4, gx, h * 0.04, gx, h * 0.96);
     },
+    /** 整塊可拖曳區：不畫任何東西，只接手指 */
+    drag_area: () => undefined,
+    rx_slip: (g, w, h) => {
+        fillRect(g, col(240, 228, 196), 0, 0, w, h, 8);
+        line(g, col(170, 60, 50), 3, w * 0.08, h * 0.84, w * 0.92, h * 0.84);
+    },
+    herb_icon: (g, w, h, s) => {
+        const c = tintColor(s.tint === 'none' ? 'item0' : s.tint);
+        for (const [x, y, r] of [[0.36, 0.42, 0.24], [0.64, 0.44, 0.22], [0.5, 0.66, 0.2]] as const) fillCircle(g, c, w * x, h * y, Math.min(w, h) * r);
+    },
+    steelyard_beam: (g, w, h, s) => {
+        const d = (s.value - 0.5) * h * 0.9;
+        line(g, s.tint === 'good' ? col(250, 220, 110) : col(190, 140, 80), 7, 0, h * 0.5 - d, w, h * 0.5 + d);
+        line(g, col(220, 220, 220), 3, w * 0.34, h * 0.5 - d * 0.32, w * 0.34, h);
+        for (let i = 0; i < 6; i++) { const x = w * (0.49 + 0.093 * i); const y = h * 0.5 - d + 2 * d * (x / w); line(g, col(70, 45, 25), 2, x, y - 6, x, y + 6); }
+    },
+    steelyard_pan: (g, w, h, s) => {
+        line(g, col(220, 220, 220), 2, w * 0.1, h * 0.35, w * 0.5, h);
+        line(g, col(220, 220, 220), 2, w * 0.9, h * 0.35, w * 0.5, h);
+        fillPoly(g, col(200, 160, 80), [[0, h * 0.35], [w, h * 0.35], [w * 0.8, h * 0.1], [w * 0.2, h * 0.1]]);
+        if (s.value > 0) fillEllipse(g, tintColor(s.tint === 'none' ? 'item0' : s.tint), w / 2, h * 0.38, w * (0.12 + 0.26 * s.value), h * (0.05 + 0.14 * s.value));
+    },
+    steelyard_weight: (g, w, h) => {
+        line(g, col(220, 220, 220), 2, w / 2, h, w / 2, h * 0.7);
+        fillCircle(g, col(110, 110, 120), w / 2, h * 0.38, Math.min(w, h) * 0.45);
+    },
     noodle: (g, w, h) => {
         for (let i = 0; i < 4; i++) {
             const y = h * (0.2 + i * 0.2);

@@ -4,6 +4,9 @@
  * 讀取端 t() 回傳鍵本身時改顯示這裡的中文（併入後語系檔優先，本表不再被用到）。
  */
 const ZH: Record<string, string> = {
+    "life.play.herbal2.hint": "照藥籤抓藥：把秤砣拖到錢數，再把藥拖上秤盤，秤桿持平就按「包起來」。劃叉的藥碰不得。",
+    "life.play.herbal2.status": "已包 {0}/{1}　失誤 {2}/{3}",
+    "life.play.herbal2.wrap": "包起來",
     "life.play.poetry.line.draw": "韻腳有押上，句子還不太通順。",
     "life.play.poetry.hint2": "把字塊排成通順的四字句，句尾字要跟右上韻腳牌同色（同一韻部）。順序全對才算佳句。",
     "life.play.puppetry.cue": "照這個擺",
