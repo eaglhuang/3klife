@@ -1,0 +1,120 @@
+// @spec-source → 出城逛逛 UX「婚事-提親」「婚事-喜酒」
+/**
+ * LifeMarriagePage — 提親頁與喜酒頁（蓋滿全螢幕）。只負責畫面，文字與結果由呼叫端給。
+ * 橫式：左立繪右文字；直式：上立繪下文字。尺寸全用畫面比例。
+ */
+import { Color, Label, Node, resources, Sprite, SpriteFrame, Texture2D } from 'cc';
+import { makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
+import { LifeStreetTopBar, STREET_TOP_BAR_REL } from './LifeStreetTopBar';
+
+export interface MarriagePageView {
+    back: string;
+    title: string;
+    subtitle: string;
+    /** 米白說話框 */
+    speaker: string;
+    line: string;
+    /** 說話框下面的小字（信物、答應機會…） */
+    notes: readonly string[];
+    primary: { title: string; onTap: () => void };
+    secondary?: { title: string; onTap: () => void };
+}
+
+export class LifeMarriagePage {
+    public readonly root: Node;
+    private content: Node | null = null;
+    private texture: Texture2D | null = null;
+
+    public constructor(parent: Node, private readonly w: number, private readonly h: number, portraitPaths: readonly string[], private readonly onBack: () => void) {
+        this.root = newUiNode('LifeMarriagePage', parent);
+        const bg = makeBox(this.root, 'Bg', new Color(38, 28, 22, 255));
+        placeBox(bg, -w / 2, -h / 2, w, h);
+        for (const type of [Node.EventType.TOUCH_START, Node.EventType.TOUCH_END]) bg.on(type, () => undefined);
+        this.loadPortrait(portraitPaths);
+    }
+
+    public show(v: MarriagePageView): void {
+        this.content?.destroy();
+        const content = newUiNode('Content', this.root);
+        this.content = content;
+        const { w, h } = this;
+        const portrait = h > w;
+        const bar = new LifeStreetTopBar(content, this.onBack);
+        bar.layout(w, h);
+        bar.refresh({ back: v.back, title: v.title, subtitle: v.subtitle, money: '' });
+
+        const x = portrait ? -w * 0.46 : -w * 0.05;
+        const cw = portrait ? w * 0.92 : w * 0.52;
+        const top = portrait ? -h * 0.02 : h / 2 - h * (STREET_TOP_BAR_REL + 0.06);
+        const size = portrait ? Math.round(h * 0.02) : Math.round(h * 0.04);
+        const boxH = portrait ? h * 0.17 : h * 0.3;
+        const border = makeBox(content, 'LineBorder', new Color(170, 132, 72, 255));
+        placeBox(border, x - 4, top - boxH - 4, cw + 8, boxH + 8);
+        const paper = makeBox(content, 'LinePaper', new Color(255, 247, 228, 255));
+        placeBox(paper, x, top - boxH, cw, boxH);
+        this.text(content, 'Speaker', v.speaker, x + cw * 0.04, top - boxH * 0.27, cw * 0.92, boxH * 0.22, size, new Color(140, 62, 24, 255));
+        const line = this.text(content, 'Line', v.line, x + cw * 0.04, top - boxH * 0.94, cw * 0.92, boxH * 0.64, size, new Color(58, 38, 20, 255));
+        line.enableWrapText = true;
+        line.verticalAlign = Label.VerticalAlign.TOP;
+
+        const noteH = portrait ? h * 0.045 : h * 0.07;
+        v.notes.forEach((note, i) => {
+            this.text(content, `Note${i}`, note, x, top - boxH - noteH * (i + 1) - h * 0.01, cw, noteH, size, new Color(255, 228, 160, 255));
+        });
+
+        const by = -h / 2 + h * 0.04;
+        const bh = portrait ? h * 0.075 : h * 0.13;
+        const gap = cw * 0.03;
+        const first = v.secondary ? cw * 0.34 : 0;
+        if (v.secondary) this.button(content, 'Secondary', v.secondary.title, x, by, first, bh, false, v.secondary.onTap);
+        const px = v.secondary ? x + first + gap : x;
+        this.button(content, 'Primary', v.primary.title, px, by, x + cw - px, bh, true, v.primary.onTap);
+    }
+
+    public close(): void {
+        this.texture?.decRef();
+        this.texture = null;
+        if (this.root.isValid) {
+            this.root.removeFromParent();
+            this.root.destroy();
+        }
+    }
+
+    private loadPortrait(paths: readonly string[]): void {
+        const path = paths.find((p) => resources.getInfoWithPath(p, Texture2D) !== null);
+        if (!path) return;
+        const holder = newUiNode('Portrait', this.root);
+        resources.load(path, Texture2D, (err, tex) => {
+            if (err || !tex || !holder.isValid) return;
+            tex.addRef();
+            this.texture = tex;
+            const frame = new SpriteFrame();
+            frame.texture = tex;
+            const sprite = holder.addComponent(Sprite);
+            sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+            sprite.spriteFrame = frame;
+            const { w, h } = this;
+            const portrait = h > w;
+            const maxH = portrait ? h * 0.46 : h * (1 - STREET_TOP_BAR_REL);
+            const k = Math.min(maxH / tex.height, (portrait ? w * 0.9 : w * 0.4) / tex.width);
+            const cx = portrait ? 0 : -w / 2 + w * 0.22;
+            placeBox(holder, cx - (tex.width * k) / 2, portrait ? 0 : -h / 2, tex.width * k, tex.height * k);
+        });
+    }
+
+    private text(parent: Node, name: string, value: string, x: number, y: number, w: number, h: number, size: number, color: Color): Label {
+        const lb = makeLabel(parent, name, size, color, 'left');
+        lb.string = value;
+        placeBox(lb.node, x, y, w, h);
+        return lb;
+    }
+
+    private button(parent: Node, name: string, title: string, x: number, y: number, w: number, h: number, primary: boolean, onTap: () => void): void {
+        const btn = makeBox(parent, name, primary ? new Color(232, 188, 92, 255) : new Color(78, 54, 38, 255));
+        placeBox(btn, x, y, w, h);
+        const lb = makeLabel(btn, 'Title', Math.round(h * 0.36), primary ? new Color(52, 32, 12, 255) : new Color(255, 240, 210, 255), 'center');
+        lb.string = title;
+        placeBox(lb.node, 0, 0, w, h);
+        btn.on(Node.EventType.TOUCH_END, onTap);
+    }
+}
