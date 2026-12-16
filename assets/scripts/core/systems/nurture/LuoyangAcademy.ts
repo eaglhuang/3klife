@@ -6,7 +6,7 @@
  * - 五經（易、書、詩、禮、春秋）進度 0～100；滿 100 可請益，得經生筆記。
  * - 品階 9→7→5→3→1；晉升需總進度 ≥ (10-品)×40 且持有引薦信，消耗 1 封。
  * - 訓練乘區 1 + (10-品)×0.15（一品 2.35）。
- * - 三品以上，第 12、24 回合考評借用世家遺物觸發【公卿名望大彩圈】×2.4。
+ * - 三品以上，期中、弱冠回合考評借用世家遺物觸發【公卿名望大彩圈】×2.4。
  * - 急功近利選項 25% 觸發士林清議彈劾：官聲降一級，下次拜謁名望花費翻倍。
  * - 結業：九品中正（政治 ≥ 88 且三品以上）、公卿威儀（魅力 ≥ 90 且一品）、冠冕世族（魅＋政 ≥ 170）。
  *
@@ -16,7 +16,7 @@
  * - 每卷只能請益一次；拜謁名望基礎花費未定，集中在 LUOYANG_TUNING。
  * - 未掛到 AcademyTrainingEngine 的 IAcademyGimmickHandler，接線另卡。
  */
-import type { IDeterministicRng } from './AcademyTypes';
+import { ACADEMY_COMING_OF_AGE_TURN, ACADEMY_MIDTERM_TURN, type IDeterministicRng } from './AcademyTypes';
 
 export enum ClassicsBook {
     YIJING = 'YIJING',
@@ -29,7 +29,7 @@ export enum ClassicsBook {
 export const LUOYANG_LOWEST_RANK = 9;
 export const LUOYANG_HIGHEST_RANK = 1;
 export const LUOYANG_RANK_STEP = 2;
-export const LUOYANG_RELIC_TURNS: readonly number[] = [12, 24];
+export const LUOYANG_RELIC_TURNS: readonly number[] = [ACADEMY_MIDTERM_TURN, ACADEMY_COMING_OF_AGE_TURN];
 export const LUOYANG_RELIC_MULTIPLIER = 2.4;
 export const LUOYANG_IMPEACH_CHANCE_PERCENT = 25;
 

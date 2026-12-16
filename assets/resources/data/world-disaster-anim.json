@@ -1,0 +1,23 @@
+{
+    "schemaVersion": 1,
+    "provisional": true,
+    "note": "天下大地圖災害與豐收區域動畫對照與參數（PROG-2-12207，數值暫定，待 7456 與真機調整）。events：世界事件 id → 動畫種類；kinds：各種類的時長、範圍（radius＝地圖寬的比例）、顏色與字章 i18n 鍵。區域動畫同時最多 areaConcurrent 區，且併入事件動畫總預算（≤3）。",
+    "events": {
+        "disaster_locust_swarm": "locust",
+        "disaster_flood_fish": "flood",
+        "disaster_drought_dance": "drought",
+        "disaster_plague": "plague",
+        "harvest_bumper": "harvest"
+    },
+    "kinds": {
+        "locust": { "durationSec": 4.0, "radius": 0.07, "particles": 16, "tintHex": "#b08a3a", "stampKey": "world.map.anim.stamp.locust", "stampFallback": "蝗" },
+        "flood": { "durationSec": 3.6, "radius": 0.08, "particles": 4, "tintHex": "#4a86c8", "stampKey": "world.map.anim.stamp.flood", "stampFallback": "水" },
+        "drought": { "durationSec": 3.6, "radius": 0.07, "particles": 0, "tintHex": "#d8b868", "stampKey": "world.map.anim.stamp.drought", "stampFallback": "旱" },
+        "plague": { "durationSec": 4.2, "radius": 0.06, "particles": 3, "tintHex": "#5fae4a", "stampKey": "world.map.anim.stamp.plague", "stampFallback": "疫" },
+        "harvest": { "durationSec": 3.6, "radius": 0.07, "particles": 12, "tintHex": "#e8b830", "stampKey": "world.map.anim.stamp.harvest", "stampFallback": "豐" }
+    },
+    "budget": {
+        "areaConcurrent": 1,
+        "lowEndParticleScale": 0.5
+    }
+}

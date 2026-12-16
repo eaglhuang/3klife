@@ -155,7 +155,7 @@ export function createRivalWorldEventsSuite(): TestSuite {
             gold: () => 0,
             spendGold: () => true,
             grantGold: () => undefined,
-            random: () => 0.5,
+            random: () => 0, // 擲中即答應（AllianceTreaty 機率 0.42）
             recordDiplomacy: (kind, nationId) => { calls.push([kind, nationId]); },
         });
         rival.select(NATION_DEFS.indexOf(ally));

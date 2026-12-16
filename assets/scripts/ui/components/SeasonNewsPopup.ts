@@ -30,6 +30,8 @@ const PAPER_BORDER = new Color(96, 66, 30, 255);
 const INK = new Color(48, 34, 20, 255);
 const INK_SOFT = new Color(112, 88, 54, 255);
 const ACCENT = new Color(168, 48, 36, 255);
+/** 明確關閉鈕在底板比例中的位置與大小（點它等同點任意處） */
+export const SEASON_NEWS_CLOSE_RECT = { fx: 0.84, fy: 0.035, fw: 0.26, fh: 0.07 } as const;
 
 export interface SeasonNewsView {
     headlines: readonly SeasonNewsHeadline[];
@@ -64,6 +66,9 @@ export class SeasonNewsPopup {
     private _masthead!: PlacedLabel;
     private _edition!: PlacedLabel;
     private _hint!: PlacedLabel;
+    private _closeLabel!: PlacedLabel;
+    private _closeBg!: Graphics;
+    private _closeBgNode!: Node;
     private _rows: PlacedLabel[] = [];
     private _resolve: (() => void) | null = null;
     private _host: Node | null = null;
@@ -76,6 +81,7 @@ export class SeasonNewsPopup {
         const root = this._ensureBuilt(host);
         const t = (key: string, ...args: string[]) => services().i18n.t(key, ...args);
         this._masthead.label.string = t('ui.seasonNews.title');
+        this._closeLabel.label.string = t('ui.close');
         this._edition.label.string = t('ui.seasonNews.edition', String(view.issueNo), view.seasonLabel);
         this._hint.label.string = t('ui.seasonNews.hint');
         this._rows.forEach((row, i) => {
@@ -140,7 +146,11 @@ export class SeasonNewsPopup {
         this._masthead = this._placed(paper, 'Masthead', 0.5, 0.9, 0.9, 0.13, 0.085, INK, Label.HorizontalAlign.CENTER);
         this._edition = this._placed(paper, 'Edition', 0.5, 0.815, 0.9, 0.06, 0.036, INK_SOFT, Label.HorizontalAlign.CENTER);
         this._rows = HEADLINE_Y.map((fy, i) => this._placed(paper, `Headline${i + 1}`, 0.5, fy, 0.86, 0.12, 0.044, INK, Label.HorizontalAlign.LEFT));
-        this._hint = this._placed(paper, 'Hint', 0.5, 0.035, 0.9, 0.05, 0.034, INK_SOFT, Label.HorizontalAlign.CENTER);
+        this._hint = this._placed(paper, 'Hint', 0.36, 0.035, 0.6, 0.05, 0.034, INK_SOFT, Label.HorizontalAlign.CENTER);
+        this._closeBgNode = this._child(paper, 'CloseBg');
+        this._closeBg = this._closeBgNode.addComponent(Graphics);
+        this._closeLabel = this._placed(paper, 'CloseLabel', SEASON_NEWS_CLOSE_RECT.fx, SEASON_NEWS_CLOSE_RECT.fy, SEASON_NEWS_CLOSE_RECT.fw, SEASON_NEWS_CLOSE_RECT.fh, 0.04, PAPER_FILL, Label.HorizontalAlign.CENTER);
+        this._closeLabel.label.overflow = Label.Overflow.SHRINK;
 
         host.addChild(root);
         host.on(Node.EventType.SIZE_CHANGED, this._layout, this);
@@ -209,12 +219,22 @@ export class SeasonNewsPopup {
         this._rules.lineTo(lx1, ly1);
         this._rules.stroke();
 
-        for (const item of [this._masthead, this._edition, this._hint, ...this._rows]) {
+        for (const item of [this._masthead, this._edition, this._hint, this._closeLabel, ...this._rows]) {
             const [x, y] = at(item.fx, item.fy);
             item.node.setPosition(x, y, 0);
             item.node.getComponent(UITransform)!.setContentSize(Math.round(item.fw * w), Math.round(item.fh * h));
             item.label.fontSize = Math.max(14, Math.round(item.size * h));
             item.label.lineHeight = Math.round(item.label.fontSize * 1.3);
         }
+
+        // 明確關閉鈕：圓角底色，文字已在上面排好
+        const [cx, cy] = at(SEASON_NEWS_CLOSE_RECT.fx, SEASON_NEWS_CLOSE_RECT.fy);
+        const cw = Math.round(SEASON_NEWS_CLOSE_RECT.fw * w);
+        const ch = Math.round(SEASON_NEWS_CLOSE_RECT.fh * h);
+        this._closeBgNode.setPosition(cx, cy, 0);
+        this._closeBg.clear();
+        this._closeBg.fillColor = INK_SOFT;
+        this._closeBg.roundRect(-cw / 2, -ch / 2, cw, ch, Math.round(ch * 0.3));
+        this._closeBg.fill();
     }
 }

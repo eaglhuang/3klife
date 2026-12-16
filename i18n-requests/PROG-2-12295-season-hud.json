@@ -1,0 +1,12 @@
+{
+  "task": "PROG-2-12295",
+  "requests": [
+    {
+      "key": "lobby.season.hud.advance",
+      "zhTW": "推進一季",
+      "screen": "lobby_season_hud",
+      "maxWidth": 4,
+      "note": "季節 HUD 直屏版推進按鈕文字，點擊後推進到下一季。"
+    }
+  ]
+}

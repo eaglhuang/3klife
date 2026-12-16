@@ -5,7 +5,7 @@
  *
  * Unity 對照：測 Time.timeScale 設 2 後 deltaTime 變兩倍、設回 1 後恢復。
  */
-import { battleTimeScale, effectiveBattleScale, ENEMY_TURN_PLAYBACK_SCALE, isEnemyTurnPlaybackActive, setBattlePaused, setBattleTimeScale, setEnemyTurnPlayback, setTimeScale, BATTLE_PAUSE_SCALE, resolvePhaseSwitch, PLAYBACK_SWITCH_DEFER_MAX_MS, type Tickable } from '../assets/scripts/battle/views/BattleTimeScale';
+import { battleTimeScale, effectiveBattleScale, ENEMY_TURN_PLAYBACK_SCALE, isEnemyTurnPlaybackActive, setBattlePaused, setBattleTimeScale, setEnemyTurnPlayback, setTimeScale, BATTLE_PAUSE_SCALE, resolvePhaseSwitch, PLAYBACK_SWITCH_DEFER_MAX_MS, type Tickable } from '../assets/scripts/core/systems/BattleTimeScale';
 import { BattleUIBridge, createBattleSceneContext } from '../assets/scripts/battle/views/BattleUIBridge';
 import { services } from '../assets/scripts/core/managers/ServiceLoader';
 import { EVENT_NAMES } from '../assets/scripts/core/config/Constants';
@@ -124,12 +124,12 @@ export function createBattleTimeScaleSuite(): TestSuite {
         assert.equals(0, t.place('u', 500, floatRealLifeMs(900, 2), 40).index);
     });
 
-    suite.test('PROG-2-10363：playDeploy 在等模型前先隱藏單位；超額跳字改快速淡出；呼叫端補錨點', () => {
+    suite.test('PROG-2-10363：playDeploy 先隱藏單位；超額跳字改快速淡出；呼叫端補錨點', () => {
         const root = join(__dirname, '..', 'assets', 'scripts');
         const unit = readFileSync(join(root, 'battle', 'views', 'UnitRenderer.ts'), 'utf8');
         const fn = unit.slice(unit.indexOf('public async playDeploy('), unit.indexOf('public animateMove('));
-        assert.isTrue(fn.indexOf('view.deployHidden = true') > 0 && fn.indexOf('view.deployHidden = true') < fn.indexOf('await this.ensureTroopFormation'), '先隱藏再 await');
-        assert.isTrue(fn.includes('deployHidden = false'), 'finally 解除');
+        assert.isTrue(fn.indexOf('view.deployHidden = true') > 0 && fn.indexOf('view.deployHidden = true') < fn.indexOf('deployHidden = false'), '先隱藏再解除');
+        assert.isFalse(fn.includes('ensureTroopFormation'), '不再等 3D 模型');
         assert.isTrue(unit.includes('if (view.deployHidden) { this.applyDeployHidden(view); return; }'), 'refresh 夾進來也維持隱藏');
         const ft = readFileSync(join(root, 'core', 'systems', 'FloatTextSystem.ts'), 'utf8');
         assert.isTrue(ft.includes('floatEvictFadeSec()') && ft.includes('.to(fadeSec, { opacity: 0 })'));

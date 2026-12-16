@@ -4,7 +4,7 @@
 import { assert, TestSuite } from './TestRunner';
 import {
     applyWhimsyChoice, capBurstBonus, computeWhimsyTriggerP, configureAcademyWhimsy, consumeSecretHintBoost,
-    createWhimsyState, evaluateWhimsyFactor, insightBurstBonus, isFamilyTalkUnlocked, normalizeWhimsyConfig,
+    createWhimsyState, evaluateWhimsyFactor, insightBurstBonus, isBurstRound, isFamilyTalkUnlocked, normalizeWhimsyConfig,
     resetAcademyWhimsy, rollWhimsyPaper, whimsyCollectionOwners, whimsyFirstCastTpCost, type AcademyWhimsyConfig, type WhimsyState,
 } from '../assets/scripts/core/systems/nurture/AcademyWhimsy';
 import { buildWhimsyPaperViewState } from '../assets/scripts/ui/core/AcademyWhimsyPaperView';
@@ -32,10 +32,10 @@ export function createAcademyWhimsySuite(): TestSuite {
     const suite = new TestSuite('AcademyWhimsy (doc_spec_1500)');
     const cfg = normalizeWhimsyConfig(loadRaw());
 
-    suite.test('TC-WHM-01 設定 fail-fast：15 題每類 5 題；缺欄位或錯型別丟錯；玩家文字沒有紅線詞', () => {
-        assert.equals(15, cfg.entries.length);
+    suite.test('TC-WHM-01 設定 fail-fast：24 題每類 8 題；缺欄位或錯型別丟錯；玩家文字沒有紅線詞', () => {
+        assert.equals(24, cfg.entries.length);
         for (const c of ['object', 'ambition', 'math'] as const) {
-            assert.equals(5, cfg.entries.filter((e) => e.category === c).length, `${c} 應 5 題`);
+            assert.equals(8, cfg.entries.filter((e) => e.category === c).length, `${c} 應 8 題`);
         }
         const bad1 = loadRaw(); delete bad1.trigger;
         assert.throws(() => normalizeWhimsyConfig(bad1), '缺 trigger 應丟錯');
@@ -126,11 +126,13 @@ export function createAcademyWhimsySuite(): TestSuite {
         const mk = (rounds: number[]): WhimsyState => ({
             answers: rounds.map((r, i) => ({ entryId: `e${i}`, round: r, choice: 'keep' as const })), keptCount: rounds.length, factorUnlocked: false,
         });
-        near(0, insightBurstBonus(mk([]), 13, cfg), 1e-9);
-        near(0.03, insightBurstBonus(mk([6]), 13, cfg), 1e-9);
-        near(0.06, insightBurstBonus(mk([6, 12]), 13, cfg), 1e-9);
-        near(0.06, insightBurstBonus(mk([1, 2, 3, 4]), 13, cfg), 1e-9, '上限 6%');
-        near(0.03, insightBurstBonus(mk([6, 18]), 25, cfg), 1e-9, '第二次爆發只算第 2 學年（13～24）');
+        const B = cfg.burstRounds[0];
+        near(0, insightBurstBonus(mk([]), B, cfg), 1e-9);
+        near(0.03, insightBurstBonus(mk([6]), B, cfg), 1e-9);
+        near(0.06, insightBurstBonus(mk([6, 12]), B, cfg), 1e-9);
+        near(0.06, insightBurstBonus(mk([1, 2, 3, 4]), B, cfg), 1e-9, '上限 6%');
+        near(0.06, insightBurstBonus(mk([6, 18]), B, cfg), 1e-9, '第一學年兩份怪考卷都算');
+        near(0, insightBurstBonus(mk([B]), B, cfg), 1e-9, '爆發當回合的考卷不計');
         const r1 = capBurstBonus({ compat: 0.20, insight: 0.06, life: 0.05 }, cfg);
         near(0.25, r1.bonus, 1e-9, '全部加成合計上限 0.25');
         assert.isTrue(r1.capped);
@@ -155,11 +157,11 @@ export function createAcademyWhimsySuite(): TestSuite {
         assert.equals('white', ok.factor!.color);
         assert.isTrue(ok.state.factorUnlocked);
         assert.equals(null, evaluateWhimsyFactor(ok.state, 3, 'child-a', cfg).factor, '只解鎖一次');
-        assert.isTrue(isFamilyTalkUnlocked({ collectedCount: 9, isSecondGen: true, graduationGrade: 'B' }, cfg));
-        assert.isFalse(isFamilyTalkUnlocked({ collectedCount: 8, isSecondGen: true, graduationGrade: 'S' }, cfg), '圖鑑未達 60%');
+        assert.isTrue(isFamilyTalkUnlocked({ collectedCount: 15, isSecondGen: true, graduationGrade: 'B' }, cfg));
+        assert.isFalse(isFamilyTalkUnlocked({ collectedCount: 14, isSecondGen: true, graduationGrade: 'S' }, cfg), '圖鑑未達 60%（24 題的 60% 為 14.4）');
         assert.isFalse(isFamilyTalkUnlocked({ collectedCount: 15, isSecondGen: true, graduationGrade: 'C' }, cfg), '第二代未成材');
         assert.isFalse(isFamilyTalkUnlocked({ collectedCount: 15, isSecondGen: false, graduationGrade: 'S' }, cfg), '非第二代');
-        const view = buildWhimsyPaperViewState(cfg.entries[5], cfg);
+        const view = buildWhimsyPaperViewState(cfg.entries.find((e) => e.category === 'ambition')!, cfg);
         for (const r of [view.panel, ...view.buttons.map((b) => b.rect)]) {
             assert.isTrue(r.cx - r.w / 2 >= 0 && r.cx + r.w / 2 <= 1 && r.cy - r.h / 2 >= 0 && r.cy + r.h / 2 <= 1, '矩形需落在 0～1 內');
         }
@@ -193,6 +195,39 @@ export function createAcademyWhimsySuite(): TestSuite {
         assert.throws(() => normalizeWhimsyConfig(bad3), 'NPC 必須列在 sageMentors');
         const bad4 = { ...raw }; delete bad4.academyNpcs;
         assert.throws(() => normalizeWhimsyConfig(bad4), '缺 academyNpcs');
+    });
+
+    suite.test('TC-WHM-08 兩學年制：每年 18 回合；傳承爆發只在第二學年開春（第 19 回合）一次；第一學年不爆發；設定違規 fail-fast', () => {
+        assert.equals(18, cfg.yearLength, '每年 18 回合');
+        assert.equals(1, cfg.burstRounds.length, '兩學年共一次爆發');
+        assert.equals(19, cfg.burstRounds[0], '第二學年開春第 19 回合');
+        assert.isTrue(isBurstRound(19, cfg));
+        assert.isFalse(isBurstRound(13, cfg), '舊三學年時點 13 已不是爆發回合');
+        assert.isFalse(isBurstRound(25, cfg), '舊三學年時點 25 已不是爆發回合');
+        const raw = loadRaw();
+        assert.throws(() => normalizeWhimsyConfig({ ...raw, burstRounds: [13, 25] }), '舊 13／25 非開春回合應丟錯');
+        assert.throws(() => normalizeWhimsyConfig({ ...raw, burstRounds: [] }), '空爆發清單應丟錯');
+        assert.throws(() => normalizeWhimsyConfig({ ...raw, burstRounds: [1] }), '第一學年不得爆發');
+        assert.throws(() => normalizeWhimsyConfig({ ...raw, burstRounds: [7] }), '非學年開春應丟錯');
+    });
+
+    suite.test('TC-WHM-09 童言四語系：每題的 paper／adult 在 zh-TW／zh-CN／en／ja 分檔都有且非空；zh-TW 與設定檔一致', () => {
+        const langs = ['zh-TW', 'zh-CN', 'en', 'ja'] as const;
+        const dicts = langs.map((l) => ({
+            lang: l,
+            map: JSON.parse(fs.readFileSync(path.resolve(__dirname, `../assets/resources/i18n/parts/WHIMSY.${l}.json`), 'utf8')) as Record<string, string>,
+        }));
+        for (const e of cfg.entries) {
+            for (const { lang, map } of dicts) {
+                for (const field of ['paper', 'adult'] as const) {
+                    const key = `ui.academy_whimsy.entry.${e.id}.${field}`;
+                    assert.isTrue(typeof map[key] === 'string' && map[key].trim().length > 0, `${lang} 缺 ${key}`);
+                }
+            }
+            const zh = dicts[0].map;
+            assert.equals(e.paper, zh[`ui.academy_whimsy.entry.${e.id}.paper`], `${e.id} zh-TW paper 應與設定檔一致`);
+            assert.equals(e.adult, zh[`ui.academy_whimsy.entry.${e.id}.adult`], `${e.id} zh-TW adult 應與設定檔一致`);
+        }
     });
 
     return suite;

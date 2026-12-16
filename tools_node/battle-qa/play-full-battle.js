@@ -25,6 +25,21 @@
  *   --hook <js 檔>        打到回合上限後呼叫 module.exports = async ({ page, ev, shot, sleep, log, opt }) => {}，做額外的畫面驗收（截圖、直接觸發演出）
  *   --guard                部署時先補有敵軍而我方沒人的那一路（預設不補防，當最壞情況對照）
  *   --record <資料夾>      進場後逐渲染幀裁存命中點／倒地點附近 640x400 原尺寸 jpg（hit_*：命中或倒地後 1.1 秒；move_*：揚塵，每 6 秒一段），供逐格看打擊感
+ *   --battle-lang <語系>   zh-TW｜zh-CN｜en｜ja：網址加 battleLang 參數（直進戰場入口會採用）
+ *   --reduce-motion        開預覽前寫入 localStorage 3klife.reduceMotion=1（減少動態）
+ *   --viewport <寬x高>     視窗尺寸（預設 1920x1080，例如 812x375）
+ *   --force-duel <回合>    該回合強制發起將領單挑（需網址帶 qaBattle=1）
+ *   --weather-item <id@回合> 該回合使用天氣道具 wind-prayer 或 rain-charm（需網址帶 qaBattle=1）
+ *   --feats-open <回合>    該回合展開戰功清單（需 qaBattle=1，並已出題）
+ *   --log-spam <回合>      該回合戰報製造連續三行相同與一行超長句（需 qaBattle=1）
+ *   --fortress-tip <回合>  該回合強制跑早期提示排程，顯示城寨提示（需 qaBattle=1；第 4 回合用 4）
+ *   --defeat-general <回合> 該回合把我方主將真的打到陣亡（需 qaBattle=1，會結束戰鬥）
+ *   --buff-burst <回合>     該回合主將一次獲得 8 個不同狀態（需 qaBattle=1）
+ *   --aoe-heal <回合>       該回合我方全體各回復 10（需 qaBattle=1）
+ *   --crit-hit <回合>       該回合第一個我方小兵暴擊 5 傷害，接著獲得一個狀態字（需 qaBattle=1）
+ *   --force-victory <回合>  該回合走正式勝利結算（__qaForceVictory），之後會偵測結算彈窗並回大廳（需 qaBattle=1）
+ *   --sortie                開大廳後直接開出征編制（網址自動加 qaSortie=1，截圖 sortie-setup.png）
+ *   --keep-tutorial        不自動點「收起」教學浮窗（浮窗會保持展開，供驗收）
  *   --deploy-mode <模式>   full（預設，每回合部署到上限）｜one-per-turn（每回合 1 隊）｜first-turn-one（只第 1 回合 1 隊，之後只結束回合）
  *
  * 流程：
@@ -91,6 +106,8 @@ const PAGE_EXTRA_SRC = `window.__bqx = (() => {
 
 const T0 = Date.now();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// 解析回合參數（正整數）；給錯就丟錯，讓參數在啟動時就報錯
+function turnArg(raw, flag) { const n = Number(raw); if (!Number.isInteger(n) || n < 1) throw new Error(`${flag} 須為正整數回合`); return n; }
 const elapsed = () => `${((Date.now() - T0) / 1000).toFixed(1)}s`;
 function log(msg) { console.log(`[${elapsed()}] ${msg}`); }
 
@@ -107,11 +124,12 @@ class QaError extends Error {
 const STARTER_NAMES = { 'zhang-fei': '張飛', 'wei-yan': '魏延', 'xiahou-dun': '夏侯惇', 'zhang-he': '張郃', 'sun-ce': '孫策', 'gan-ning': '甘寧' };
 
 function parseArgs(argv) {
-  const o = { url: 'http://localhost:7456', browserUrl: 'http://127.0.0.1:9333', duel: 'accept', ultimate: false, maxTurns: 60, out: '', fresh: false, deployMode: 'full' };
+  const o = { url: 'http://localhost:7456', browserUrl: 'http://127.0.0.1:9333', duel: 'accept', ultimate: false, maxTurns: 60, out: '', fresh: false, deployMode: 'full', battleLang: '', reduceMotion: false, viewport: { width: 1920, height: 1080 }, keepTutorial: false, forceDuelTurn: 0, weatherItem: null, featsOpenTurn: 0, logSpamTurn: 0, fortressTipTurn: 0, defeatGeneralTurn: 0, buffBurstTurn: 0, aoeHealTurn: 0, critHitTurn: 0, forceVictoryTurn: 0, sortie: false };
   for (let i = 2; i < argv.length; i += 1) {
     const a = argv[i];
     const next = () => { i += 1; if (i >= argv.length) throw new Error(`參數 ${a} 缺少值`); return argv[i]; };
     if (a === '--url') o.url = next();
+    else if (a === '--sortie') o.sortie = true;
     else if (a === '--browser-url') o.browserUrl = next();
     else if (a === '--duel') o.duel = next();
     else if (a === '--ultimate') o.ultimate = true;
@@ -124,8 +142,23 @@ function parseArgs(argv) {
     else if (a === '--record') o.record = next();
     else if (a === '--general') o.general = next();
     else if (a === '--hook') o.hook = next();
+    else if (a === '--battle-lang') o.battleLang = next();
+    else if (a === '--reduce-motion') o.reduceMotion = true;
+    else if (a === '--viewport') { const m = /^(\d+)x(\d+)$/.exec(next()); if (!m) throw new Error('--viewport 格式為 寬x高，例如 812x375'); o.viewport = { width: Number(m[1]), height: Number(m[2]) }; }
+    else if (a === '--keep-tutorial') o.keepTutorial = true;
+    else if (a === '--force-duel') { o.forceDuelTurn = Number(next()); if (!Number.isInteger(o.forceDuelTurn) || o.forceDuelTurn < 1) throw new Error('--force-duel 須為正整數回合'); }
+    else if (a === '--feats-open') o.featsOpenTurn = turnArg(next(), a);
+    else if (a === '--log-spam') o.logSpamTurn = turnArg(next(), a);
+    else if (a === '--fortress-tip') o.fortressTipTurn = turnArg(next(), a);
+    else if (a === '--buff-burst') o.buffBurstTurn = turnArg(next(), a);
+    else if (a === '--aoe-heal') o.aoeHealTurn = turnArg(next(), a);
+    else if (a === '--crit-hit') o.critHitTurn = turnArg(next(), a);
+    else if (a === '--force-victory') o.forceVictoryTurn = turnArg(next(), a);
+    else if (a === '--defeat-general') o.defeatGeneralTurn = turnArg(next(), a);
+    else if (a === '--weather-item') { const m = /^(wind-prayer|rain-charm)@(\d+)$/.exec(next()); if (!m) throw new Error('--weather-item 格式為 wind-prayer@回合 或 rain-charm@回合'); o.weatherItem = { id: m[1], turn: Number(m[2]) }; }
     else throw new Error(`未知參數：${a}`);
   }
+  if (o.battleLang && !['zh-TW', 'zh-CN', 'en', 'ja'].includes(o.battleLang)) throw new Error('--battle-lang 只接受 zh-TW、zh-CN、en、ja');
   if (!['accept', 'reject'].includes(o.duel)) throw new Error('--duel 只接受 accept 或 reject');
   if (o.general && !STARTER_NAMES[o.general]) throw new Error(`--general 只接受 ${Object.keys(STARTER_NAMES).join('、')}`);
   if (o.general && !o.fresh) throw new Error('--general 要配 --fresh（靠宿命轉蛋重轉選主將）');
@@ -158,6 +191,14 @@ async function ev(page, fn, ...args) {
 // 戰場內點文字（經 window.__bqx 以視窗座標點擊）
 function tapText(page, text, pick) {
   return ev(page, (t, p) => window.__bqx.tapText(t, p), text, pick);
+}
+
+// 點「結束回合」；若畫面出現「再按確認」（battle.end_turn.confirm_btn）就再點一次
+async function endTurn(page) {
+  await tapText(page, '結束回合');
+  await sleep(300);
+  const s = await ev(page, pageSnapshot);
+  if (s.texts.includes('再按確認')) await tapText(page, '再按確認');
 }
 
 async function ensureHelpers(page) {
@@ -476,15 +517,30 @@ async function openPreview(page, opt) {
     if (vis === 'visible') break;
     await sleep(1000);
   }
-  await page.setViewport({ width: 1920, height: 1080 });
+  await page.setViewport(opt.viewport || { width: 1920, height: 1080 });
+  if (opt.reduceMotion) await page.evaluateOnNewDocument(() => { try { localStorage.setItem('3klife.reduceMotion', '1'); } catch (e) { /* 忽略 */ } });
   if (opt.fresh) await clearOriginStorage(page, opt);
-  await page.goto(opt.url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  let target = opt.url;
+  if (opt.battleLang || opt.sortie) { const u = new URL(opt.url); if (opt.battleLang) u.searchParams.set('battleLang', opt.battleLang); if (opt.sortie) u.searchParams.set('qaSortie', '1'); target = u.toString(); }
+  await page.goto(target, { waitUntil: 'domcontentloaded', timeout: 60000 });
   try {
     await page.waitForFunction(() => typeof cc !== 'undefined' && cc.director && cc.director.getScene(), { timeout: 120000 });
   } catch (e) {
     throw new QaError('開啟預覽', '120 秒內 cc 與場景未載入（預覽可能編譯中或未啟動）', []);
   }
   await ensureHelpers(page);
+  if (opt.sortie) {
+    // 大廳掛上 __qaOpenSortie 後才能開出征編制（網址 qaSortie=1）；最多等 60 秒
+    let opened = false;
+    for (let i = 0; i < 60 && !opened; i++) {
+      opened = await ev(page, () => (typeof globalThis.__qaOpenSortie === 'function' ? globalThis.__qaOpenSortie() === true : false));
+      if (!opened) await sleep(1000);
+    }
+    if (!opened) throw new QaError('開啟出征編制', '60 秒內大廳未掛上 __qaOpenSortie（網址需帶 qaSortie=1，且需停在大廳）', []);
+    await sleep(1200);
+    await shot(page, opt, 'sortie-setup');
+    log('已開啟出征編制並截圖');
+  }
   return `場景：${await ev(page, pageSceneName)}`;
 }
 
@@ -815,7 +871,7 @@ function brief(s) {
 
 function isResult(s) {
   const hasOutcome = s.texts.some((t) => /^(勝利|失敗|平局)$/.test(t));
-  return s.texts.includes('返回大廳') && (hasOutcome || s.ended);
+  return (s.texts.includes('返回大廳') || s.texts.includes('返回首頁')) && (hasOutcome || s.ended); // 結算按鈕現行文字為「返回首頁」，舊版「返回大廳」保留相容
 }
 
 function outcomeOf(texts) {
@@ -877,7 +933,7 @@ async function playBattle(page, opt) {
       await sleep(1500);
       continue;
     }
-    if (s.texts.includes('收起') && dismissCount < 20 && Date.now() - lastDismiss > 4000) {
+    if (!opt.keepTutorial && s.texts.includes('收起') && dismissCount < 20 && Date.now() - lastDismiss > 4000) {
       await tapText(page, '收起');
       lastDismiss = Date.now();
       dismissCount += 1;
@@ -899,6 +955,74 @@ async function playBattle(page, opt) {
       if (s.turn % 5 === 0) await shot(page, opt, `turn-${String(s.turn).padStart(2, '0')}`);
     }
     if (cur && !cur.endedAt && s.texts.includes('結束回合')) {
+      if (opt.forceDuelTurn === s.turn && !cur.forcedDuel) {
+        cur.forcedDuel = await ev(page, () => (typeof globalThis.__qaForceDuel === 'function' ? globalThis.__qaForceDuel() : 'no-hook'));
+        log(`第 ${s.turn} 回合：強制單挑 → ${cur.forcedDuel}`);
+        await sleep(800);
+      }
+      if (opt.featsOpenTurn === s.turn && !cur.featsOpened) {
+        cur.featsOpened = await ev(page, () => (typeof globalThis.__qaSetFeatsOpen === 'function' ? globalThis.__qaSetFeatsOpen(true) : 'no-hook'));
+        log(`第 ${s.turn} 回合：展開戰功清單 → ${cur.featsOpened}`);
+        await sleep(600);
+        await shot(page, opt, `feats-open-${String(s.turn).padStart(2, '0')}`);
+      }
+      if (opt.logSpamTurn === s.turn && !cur.logSpammed) {
+        cur.logSpammed = await ev(page, () => {
+          const h = globalThis.__qaAppendLog;
+          if (typeof h !== 'function') return 'no-hook';
+          const long = '敵軍騎兵突破我方中軍，連續衝撞三路陣線，造成大量傷亡，戰況極為激烈，請指揮官留意後方補給與兵力調度，以免整線崩潰';
+          return [h('戰報連續測試'), h('戰報連續測試'), h('戰報連續測試'), h(long)].every(Boolean) ? 'ok' : 'fail';
+        });
+        log(`第 ${s.turn} 回合：戰報連續行與長句 → ${cur.logSpammed}`);
+        await sleep(600);
+        await shot(page, opt, `log-spam-${String(s.turn).padStart(2, '0')}`);
+      }
+      if (opt.fortressTipTurn === s.turn && !cur.fortressTipped) {
+        cur.fortressTipped = await ev(page, (t) => (typeof globalThis.__qaShowTurnTip === 'function' ? globalThis.__qaShowTurnTip(t) : 'no-hook'), s.turn);
+        log(`第 ${s.turn} 回合：城寨提示 → ${cur.fortressTipped}`);
+        await sleep(600);
+        await shot(page, opt, `fortress-tip-${String(s.turn).padStart(2, '0')}`);
+      }
+      const qaUnits = async () => ev(page, () => (typeof globalThis.__qaBattleUnits === 'function' ? globalThis.__qaBattleUnits() : []));
+      if (opt.buffBurstTurn === s.turn && !cur.buffBurst) {
+        const units = await qaUnits();
+        const general = units.find((x) => /^player-general-/.test(x.id));
+        cur.buffBurst = general ? await ev(page, (id) => (typeof globalThis.__qaApplyBuffs === 'function' ? globalThis.__qaApplyBuffs(id, 8) : -1), general.id) : 'no-general';
+        log(`第 ${s.turn} 回合：主將一次 8 狀態 → ${cur.buffBurst}`);
+        await sleep(600);
+        await shot(page, opt, `buff-burst-${String(s.turn).padStart(2, '0')}`);
+      }
+      if (opt.aoeHealTurn === s.turn && !cur.aoeHeal) {
+        cur.aoeHeal = await ev(page, () => (typeof globalThis.__qaHealAllies === 'function' ? globalThis.__qaHealAllies(10) : -1));
+        log(`第 ${s.turn} 回合：範圍治療 6 人以上 → 治療 ${cur.aoeHeal} 人`);
+        await sleep(600);
+        await shot(page, opt, `aoe-heal-${String(s.turn).padStart(2, '0')}`);
+      }
+      if (opt.critHitTurn === s.turn && !cur.critHit) {
+        const units = await qaUnits();
+        const trooper = units.find((x) => /^player-(?!general-)/.test(x.id) && x.currentHp > 5);
+        cur.critHit = trooper ? await ev(page, (id) => (typeof globalThis.__qaCritHit === 'function' ? globalThis.__qaCritHit(id, 5) : false), trooper.id) : 'no-trooper';
+        if (trooper) cur.critStatus = await ev(page, (id) => (typeof globalThis.__qaApplyBuffs === 'function' ? globalThis.__qaApplyBuffs(id, 1) : -1), trooper.id);
+        log(`第 ${s.turn} 回合：暴擊 → ${cur.critHit}，狀態字 → ${cur.critStatus}`);
+        await sleep(600);
+        await shot(page, opt, `crit-hit-${String(s.turn).padStart(2, '0')}`);
+      }
+      if (opt.forceVictoryTurn === s.turn && !cur.forcedVictory) {
+        cur.forcedVictory = await ev(page, () => (typeof globalThis.__qaForceVictory === 'function' ? globalThis.__qaForceVictory() : 'no-hook'));
+        log(`第 ${s.turn} 回合：強制勝利結算 → ${cur.forcedVictory}`);
+      }
+      if (opt.defeatGeneralTurn === s.turn && !cur.defeatedGeneral) {
+        cur.defeatedGeneral = await ev(page, () => {
+          const u = (typeof globalThis.__qaBattleUnits === 'function' ? globalThis.__qaBattleUnits() : []).find((x) => /^player-general-/.test(x.id));
+          return u && typeof globalThis.__qaDefeatGeneral === 'function' ? globalThis.__qaDefeatGeneral(u.id) : 'no-general';
+        });
+        log(`第 ${s.turn} 回合：主將陣亡 → ${cur.defeatedGeneral}`);
+        await sleep(1500);
+      }
+      if (opt.weatherItem && opt.weatherItem.turn === s.turn && !cur.weatherItemUsed) {
+        cur.weatherItemUsed = await ev(page, (id) => (typeof globalThis.__qaUseWeatherItem === 'function' ? globalThis.__qaUseWeatherItem(id) : 'no-hook'), opt.weatherItem.id);
+        log(`第 ${s.turn} 回合：天氣道具 ${opt.weatherItem.id} → ${cur.weatherItemUsed}`);
+      }
       // 回合開始的橫幅會蓋住棋盤、吃掉拖曳，先等橫幅消失再行動
       let ready = s;
       const bannerDeadline = Date.now() + 6000;
@@ -914,7 +1038,7 @@ async function playBattle(page, opt) {
       cur.supplyEnd = await ev(page, pageSupply);
       const s2 = await ev(page, pageSnapshot);
       if (s2.turn === cur.turn && s2.texts.includes('結束回合')) {
-        await tapText(page, '結束回合');
+        await endTurn(page);
         cur.endTurnTapped = true;
       }
       cur.endedAt = Date.now();
@@ -923,9 +1047,9 @@ async function playBattle(page, opt) {
     }
     if (cur && cur.endedAt && s.turn === cur.turn) {
       const waited = Date.now() - cur.endedAt;
-      if (waited > 8000 && !cur.retapped && s.texts.includes('結束回合')) {
+      if (waited > 8000 && !cur.retapped && (s.texts.includes('結束回合') || s.texts.includes('再按確認'))) {
         cur.retapped = true;
-        await tapText(page, '結束回合');
+        await endTurn(page);
         log(`第 ${cur.turn} 回合：結束回合點擊後 8 秒仍未前進，補點一次`);
       }
       if (waited > 20000) {
@@ -939,7 +1063,7 @@ async function playBattle(page, opt) {
 
 async function backToLobby(page, opt) {
   const s = await ev(page, pageSnapshot);
-  const pick = ['返回大廳', '返回'].find((t) => s.texts.includes(t));
+  const pick = ['返回首頁', '返回大廳', '返回'].find((t) => s.texts.includes(t));
   if (!pick) throw new QaError('返回大廳', '結果彈窗上找不到「返回大廳」或「返回」按鈕', s.texts);
   rep.backButton = { tapped: pick, visibleTexts: s.texts };
   await shot(page, opt, 'result-popup');
@@ -1178,7 +1302,7 @@ async function main() {
         for (let i = 0; i < 6 && /\d+點/.test(rep.secondBattle.tacticLabel || ''); i++) {
           const before = await ev(page, pageSnapshot);
           if (!before.texts.includes('結束回合')) { await sleep(3000); continue; }
-          await tapText(page, '結束回合');
+          await endTurn(page);
           for (let w = 0; w < 20; w++) { await sleep(1000); const n = await ev(page, pageSnapshot); if (n.turn !== before.turn && n.texts.includes('結束回合')) break; }
           const after = await ev(page, pageSnapshot);
           rep.secondBattle.tacticLabel = after.texts.find((t) => /^計謀/.test(t)) || null;

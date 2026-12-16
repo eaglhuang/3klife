@@ -10,6 +10,7 @@ import { buildLobbyScout, ScoutPanelController } from '../assets/scripts/ui/core
 import { buildBattleConfig, COMMON_TACTIC_ID } from '../assets/scripts/core/systems/BattleRoster';
 import { Faction } from '../assets/scripts/shared/CommonEnums';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 const ROOT = path.resolve(__dirname, '..');
 const TAGS = {
     TAC_LANCE_THRUST: ['破城'],
@@ -203,7 +204,7 @@ export function createTacticAutofillSuite(): TestSuite {
         }
         const layout = fs.readFileSync(path.join(ROOT, 'assets/resources/ui-spec/layouts/scout-panel-main.json'), 'utf8');
         assert.isTrue(layout.includes('btnScoutAutofill') && layout.includes('scoutAutofillNote'));
-        const lobby = fs.readFileSync(path.join(ROOT, 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const lobby = readLobbySceneSources();
         assert.isTrue(lobby.includes("buttonId: 'btnScoutAutofill'"));
     });
 

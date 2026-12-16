@@ -91,7 +91,12 @@ export interface GachaDrawResult<T> {
     nextPity: GachaPityState;
 }
 
-function pickFrom<T>(list: readonly T[], rng: () => number): T {
+function pickFrom<T>(list: readonly T[], rng: () => number, exclude?: ReadonlySet<T>): T {
+    // 同一輪（十連）已抽過的先排除；整桶都抽過才允許重複（小池不致抽不出來）
+    if (exclude && exclude.size > 0) {
+        const fresh = list.filter((entry) => !exclude.has(entry));
+        if (fresh.length > 0) list = fresh;
+    }
     const index = Math.min(list.length - 1, Math.floor(rng() * list.length));
     return list[index];
 }
@@ -127,6 +132,8 @@ export function drawGeneralOnce<T>(
     pity: GachaPityState,
     rng: () => number = Math.random,
     rates: Readonly<Record<GachaRarity, number>> = GACHA_RARITY_RATES,
+    /** 同一輪已抽到的項目：該桶還有沒抽過的就不再重複（十連不重複） */
+    exclude?: ReadonlySet<T>,
 ): GachaDrawResult<T> {
     const current = normalizeGachaPity(pity);
     const nextPity: GachaPityState = { ...current, pullCount: current.pullCount + 1 };
@@ -145,14 +152,16 @@ export function drawGeneralOnce<T>(
     const stateAfter: GachaPityState = finalRarity === 'SSR' ? { ...nextPity, lastSsrPull: nextPity.pullCount } : nextPity;
     let item: T;
     if (finalRarity === 'R') {
-        item = pickFrom(pool.rOther, rng);
+        item = pickFrom(pool.rOther, rng, exclude);
     } else {
         const [up, other] = finalRarity === 'SSR' ? [pool.ssrUp, pool.ssrOther] : [pool.srUp, pool.srOther];
         const share = GACHA_UP_SHARE[finalRarity];
-        const wantUp = rng() < share;
-        if (wantUp && up.length > 0) item = pickFrom(up, rng);
-        else if (other.length > 0) item = pickFrom(other, rng);
-        else item = pickFrom(up, rng);
+        // Up 桶本輪已全抽過（例如焦點只有 2 位）就改從常設桶抽，避免十連裡同一位焦點重複出現
+        const hasFresh = (list: readonly T[]): boolean => list.some((entry) => !exclude?.has(entry));
+        const wantUp = rng() < share && (hasFresh(up) || !hasFresh(other));
+        if (wantUp && up.length > 0) item = pickFrom(up, rng, exclude);
+        else if (other.length > 0) item = pickFrom(other, rng, exclude);
+        else item = pickFrom(up, rng, exclude);
     }
     return { item, rarity: finalRarity, pityApplied, nextPity: stateAfter };
 }

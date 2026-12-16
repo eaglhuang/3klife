@@ -11,9 +11,13 @@ import { APTITUDE_GRADE_TEXT, type AptitudeGrade } from './BattleAptitude';
 
 const FEEDBACK_GRADES: readonly AptitudeGrade[] = ['S', 'A', 'D'];
 
-/** 飄字內容；不需提示的等級回傳 null */
-export function terrainFeedbackText(grade: AptitudeGrade, terrainLabel: string): string | null {
-    return FEEDBACK_GRADES.indexOf(grade) >= 0 ? `${terrainLabel} ${APTITUDE_GRADE_TEXT[grade]}` : null;
+/** 飄字內容；不需提示的等級回傳 null。gradeText 由 View 傳入以套用語系，預設為繁中 */
+export function terrainFeedbackText(
+    grade: AptitudeGrade,
+    terrainLabel: string,
+    gradeText: (grade: AptitudeGrade) => string = (g) => APTITUDE_GRADE_TEXT[g],
+): string | null {
+    return FEEDBACK_GRADES.indexOf(grade) >= 0 ? `${terrainLabel} ${gradeText(grade)}` : null;
 }
 
 /**
@@ -29,9 +33,16 @@ export class TerrainFeedbackTracker {
     private readonly _shown = new Set<string>();
 
     /** 移動一步後呼叫；地形沒變、等級不需提示或已提示過時回傳 null */
-    public onMoved(unitId: string, fromTerrain: string, toTerrain: string, grade: AptitudeGrade, terrainLabel: string): string | null {
+    public onMoved(
+        unitId: string,
+        fromTerrain: string,
+        toTerrain: string,
+        grade: AptitudeGrade,
+        terrainLabel: string,
+        gradeText?: (grade: AptitudeGrade) => string,
+    ): string | null {
         if (fromTerrain === toTerrain) return null;
-        const text = terrainFeedbackText(grade, terrainLabel);
+        const text = terrainFeedbackText(grade, terrainLabel, gradeText);
         const key = `${unitId}|${toTerrain}`;
         if (text === null || this._shown.has(key)) return null;
         this._shown.add(key);

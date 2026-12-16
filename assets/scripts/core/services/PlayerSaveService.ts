@@ -1,4 +1,9 @@
+import { readLastGraduate, type AcademyLastGraduate } from '../systems/nurture/AcademyCohortCarryover';
+import { normalizePresetV2, type SortieLoadoutPresetV2, type SortiePresetEntry } from '../systems/SortieLoadoutPreset';
+import { normalizeWorldStageSave } from '../systems/WorldStageDirector';
+import type { WorldStageSave } from '../systems/WorldStageTypes';
 import { normalizeIdleProposalSave, type IdleProposalSave } from '../life/IdleProposals';
+import { isEmptyStable, normalizeStableSave, type StableSave } from '../systems/riding/HorseStable';
 import { isEmptySwornState, normalizeSwornState, type SwornState } from '../systems/SwornPact';
 import { isAmiTutorSaveEmpty, normalizeAmiTutorSave } from '../systems/AmiDefeatTutor';
 import type { LifeSkillsSave } from '../life/LifeWorks';
@@ -7,7 +12,8 @@ import type { MissionSaveV2 } from '../mission/MissionTypes';
 import { normalizeGovernanceBoosts, type ActiveGovernanceBoost } from '../systems/GovernanceEfficiencyItem';
 import { normalizeSeasonPersonalityState, type SeasonPersonalityState } from '../systems/SeasonPersonalityEvents';
 import { normalizeChronicleArchive, normalizeSeasonChronicle, type SeasonChronicleState } from '../systems/SeasonChronicle';
-import { normalizeLineageQueue, type LineageMilestone } from '../systems/LineageMilestones';
+import { normalizeFactorFeedbackShownIds, normalizeLineageQueue, type LineageMilestone } from '../systems/LineageMilestones';
+import { normalizeLineageSlice, type LineageSaveSlice } from '../shared-base/SharedBaseTypes';
 import type { InfusionRecord } from '../systems/DuplicatePullRouting';
 import { normalizeMarriageProposal, type MarriageProposal } from '../systems/MarriageProposal';
 import { normalizeFamilySynergy, type FamilySynergyLedger } from '../systems/FamilySynergy';
@@ -47,8 +53,11 @@ import { normalizeClanHall } from '../systems/ClanHall';
 import type { FactorDefinition } from '../systems/FactorInheritance';
 import { normalizeOnboardingState, OnboardingState } from '../systems/OnboardingTutorial';
 import { normalizeYear1GoalsState, type Year1GoalsState } from '../systems/Year1Goals';
+import { normalizeTodayThreeState, type TodayThreeState } from '../systems/TodayThreeTasks';
 import { normalizeOpeningLetterState, OpeningLetterState } from '../systems/OpeningLetter';
 import { normalizeMilitaryReserve, MilitaryReserve } from '../systems/MilitaryReserve';
+import { normalizeEconomySlice, type EconomySaveSlice, type MarketListing } from '../shared-base/SharedBaseTypes';
+import { guardGeneralProductStock, guardMarketListings } from '../economy/EconomySaveGuard';
 import { normalizePrisonState, type PrisonState } from '../systems/PrisonerOfWar';
 import { normalizeMercenaryBundle, type MercenarySaveBundle } from '../systems/MercenarySaveModel';
 import type { GeneralConfig } from '../models/GeneralUnit';
@@ -59,6 +68,7 @@ import { normalizeItemMeta, type ItemMeta } from '../../shared/item/ItemRules';
 import { normalizeRewardMeta, type RewardMeta } from '../../shared/reward/RewardRules';
 import { normalizeQuestState } from '../../shared/quest/QuestService';
 import type { QuestStateV1 } from '../../shared/quest/QuestTypes';
+import { normalizeCollectionState, type CollectionStateV1 } from '../../shared/collection/CollectionRules';
 import { normalizeFamilyState } from '../../shared/family/FamilyService';
 import { isEmptyFamilyState, type FamilyStateV1 } from '../../shared/family/FamilyTypes';
 import { normalizeStoryMeta, type StoryMeta } from '../../shared/story/StoryRules';
@@ -133,6 +143,9 @@ import { normalizeOfflineInteractionLog } from '../systems/OfflineInteractionEve
 import { normalizeCountdownState, type CountdownState } from '../systems/CountdownManager';
 import { normalizeRelationEventKeys } from '../systems/RelationEvents';
 import { normalizeNpcMemory, normalizeNpcPlayerId, type NpcMemoryRecord } from '../systems/NpcMemoryReadModel';
+import type { EncounterState } from '../../shared/life/LifeEncounterModel';
+import { isEmptyEncounterState, normalizeEncounterState } from '../life/LifeEncounterSettlement';
+import { isEmptyPracticeJoinState, normalizePracticeJoinState, type LifePracticeJoinState } from '../life/LifeStreetPractice';
 import { normalizeUnlockHistory, type SandtableStageId } from '../systems/SandtableProgress';
 import { normalizeStartingTalisman, type StartingSpiritTalisman } from '../systems/TeachingSpiritTalisman';
 import { normalizeOpeningPhaseId } from '../systems/OpeningProgress';
@@ -145,10 +158,15 @@ import { normalizePendingSceneGambit, type PendingSceneGambit } from '../systems
 import { isDefaultSeasonPassState, normalizeSeasonPassState, type SeasonPassState } from '../systems/SeasonPass';
 import { normalizeAcademyRecord, type PersistedAcademyRecord } from './GameAcademySaveStore';
 import { normalizeSalaryLedger, type SalaryLedger } from '../systems/GeneralSalary';
+import { normalizeGrainDelistState, type GrainDelistState } from '../economy/GrainDepletionDelist';
 import { normalizeHallIntel, normalizeHallWaitSeasons } from '../systems/HallMissionActions';
 import { normalizeHallMissionState, type HallMissionState } from '../systems/HallMissionData';
 import { isEmptyGeneralMind, normalizeGeneralMind } from '../mind/MindSave';
 import type { GeneralMindSave } from '../mind/MindTypes';
+import type { AllyAidSave } from '../systems/AllyAidDecision';
+import type { GroceryMarketSave } from '../economy/GroceryShopModel';
+import { normalizeStreetEventState, type StreetEventState } from '../../ui/life/LifeStreetEventModel';
+import { normalizePayrollGiftLog, type PayrollGiftLog } from '../economy/PayrollGiftRule';
 
 export const PLAYER_SAVE_KEY = 'player.save';
 /** 備份槽的 key 後綴（DS-14）：主檔為 `<key>`，上一份有效存檔為 `<key>.bak` */
@@ -188,6 +206,14 @@ export interface PlayerSaveSnapshot {
     oracleCount?: number;
     /** 城市兵源與糧草儲備（PROG-2-0072）；後加的選填欄位，舊檔讀回補起始值 */
     military?: MilitaryReserve;
+    /** 府庫與個人錢包（PROG-2-10651）；舊檔沒有時為 undefined，第一次季末發薪時補足開局府庫 */
+    economy?: EconomySaveSlice;
+    /** 掛單表（生活經濟落差表第 5／6 項，PROG-2-10883）；後加的選填欄位，舊檔讀回補空表 */
+    marketListings?: MarketListing[];
+    /** 武將成品庫存（PROG-2-10901）：generalId → itemId → 數量；後加的選填欄位，舊檔讀回為空 */
+    generalProductStock?: Record<string, Record<string, number>>;
+    /** 上次武將每季成品入庫的季（PROG-2-10902）；後加的選填欄位，舊檔讀回為 null */
+    generalSeasonProductSeason?: number;
     /** 待處置俘虜與監獄（PROG-2-0073）；後加的選填欄位，舊檔讀回為空監獄 */
     prison?: PrisonState<GeneralConfig>;
     /** 已通關的關卡 id（連環破用）；後加的選填欄位，舊檔讀回補空陣列（沒有任何通關紀錄） */
@@ -204,24 +230,36 @@ export interface PlayerSaveSnapshot {
     npcPlayerId?: string;
     /** NPC_Memory 本地 read model（NPC-09）；只保存與 npcPlayerId 相符的記憶，版號不升 */
     npcMemory?: NpcMemoryRecord;
+    /** 地點偶遇狀態（PROG-2-10822）：每季每地點次數與待選；舊檔缺欄位讀回為空，版號不升 */
+    lifeEncounter?: EncounterState;
+    /** 街上一起練的每日上限與冷卻（PROG-2-12265）；舊檔缺欄位讀回為空，版號不升 */
+    lifePractice?: LifePracticeJoinState;
     /** 武將心智（PROG-2-9146）：事件流與累計器；選填欄位，舊檔缺值讀回為空心智，版號不升（自帶 v） */
     generalMind?: GeneralMindSave;
     /** Legacy_Count（跨世代成就次數，RET-07）；後加的選填欄位，舊檔讀回為 0 */
     legacyCount?: number;
     /** 已傳道過的名將 id（MENT-15 一生一次）；後加的選填欄位，舊檔讀回為空陣列 */
     legendaryMentoringUsedIds?: string[];
+    /** 已與主角初見過的武將 id（初見台詞每人一生一次）；後加的選填欄位，舊檔讀回為空陣列 */
+    firstMeetGeneralIds?: string[];
     /** 物品庫存 base 中繼資料（PROG-2-9203）：定期發放高水位與取得／消耗帳本；選填，舊檔缺值讀回為空，版號不升（自帶 v） */
     itemMeta?: ItemMeta;
     /** 獎勵 base 中繼資料（PROG-2-9205）：伺服器私有亂數會話、保底計數、發放紀錄（冪等）；選填，舊檔缺值讀回為空，版號不升（自帶 v） */
     rewardMeta?: RewardMeta;
     /** 任務 base 狀態（PROG-2-9209 QST-M）：實例、步驟、閘門、暫離、結算紀錄；空狀態不寫，舊檔缺值讀回為空，版號不升（自帶 v） */
     questState?: QuestStateV1;
+    /** 收藏／圖鑑權威狀態（COL；童言圖鑑等）：空狀態不寫，舊檔缺值讀回為空，版號不升 */
+    collectionState?: CollectionStateV1;
     /** 劇情 base 中繼資料（PROG-2-9208）：旗標、已看紀錄、等待選擇的打斷佇列、已完成實例（冪等）；選填，舊檔缺值讀回為空，版號不升（自帶 v） */
     storyMeta?: StoryMeta;
     /** 人員占用登記表（PROG-2-9207 OCC-M；只存 academy／mentorAssign），空表不寫；舊檔缺值讀回為空，學府占用由學府紀錄對帳重建 */
     occupancy?: OccupancyRecord[];
     /** 生活技能經驗（QLIFE-03，PROG-2-10343）：武將 id → 技能 id → 經驗；另有 lifeWorks 鍵放配方作品帳本（QLIFE-05，PROG-2-10361）；空時不寫，舊檔讀回為空帳本 */
     lifeSkills?: LifeSkillsSave;
+    /** 雜貨鋪市場狀態（季價與近期成交紀錄）；空市場不寫，舊檔缺值讀回空市場（PROG-2-11275） */
+    groceryMarket?: GroceryMarketSave;
+    /** 盟軍援兵天下層存檔（規格 §5.8）；空狀態不寫，舊檔缺值讀回預設（由 GameSession normalizeAllyAidSave 清洗） */
+    allyAid?: AllyAidSave;
     /** 家族成員登記表（PROG-2-9441 F1）：配偶、親生、義子（含開局義子特例）、家臣子嗣、分家標記；空表不寫，舊檔缺值讀回為空，版號不升（自帶 v） */
     familyState?: FamilyStateV1;
     /** 官職狀態（OFC-03）：階位、經驗、解鎖歷史；舊檔沒有此欄位時讀回為階位 1；版號不升（扁平欄位） */
@@ -268,6 +306,8 @@ export interface PlayerSaveSnapshot {
     dailyNews?: DailyNewsState;
     /** 晨報：時間窗標記、當次摘要與已讀（PROG-2-1174）；舊檔沒有時從頭算；版號不升 */
     morningReport?: MorningReportState;
+    /** 市井大街每日小事（PROG-2-12016）：今天抽到哪件、是否已選；只在有抽過時寫入；舊檔沒有時為空；版號不升 */
+    streetEvent?: StreetEventState;
     /** 派遣整備：進行中、已完成、冷卻（PROG-2-1178）；只在有資料時寫入；舊檔沒有時為空；版號不升 */
     generalDispatch?: DispatchState;
     /** 離線戰鬥快照（PROG-2-1184，JRN-05）：只在有資料時寫入；舊檔沒有時為空；版號不升 */
@@ -302,6 +342,8 @@ export interface PlayerSaveSnapshot {
     infusionRecords?: InfusionRecord[];
     /** 武將欠薪帳本（RET-10）；後加的選填欄位，舊檔缺值視為沒有欠薪；版號不升 */
     salaryLedger?: SalaryLedger;
+    /** 赤字安全閥跨季狀態（PROG-2-10985）；後加的選填欄位，舊檔缺值視為新狀態；版號不升 */
+    grainDelist?: GrainDelistState;
     /** 天下征鋒每週次數與待領獎勵（PROG-2-2101）；後加的選填欄位，舊檔缺值視為本週未挑戰；版號不升 */
     extremeTask?: ExtremeTaskState;
     /** 軍事任務帶來、等下一場戰鬥判定的場景戰法（SCN-04，PROG-2-2103）；後加的選填欄位，舊檔缺值視為沒有；版號不升 */
@@ -310,6 +352,8 @@ export interface PlayerSaveSnapshot {
     shrineOfferingDay?: string;
     /** 閒置武將季初提案帳本＋生活技能經驗＋精力（QLIFE-04，PROG-2-10347）；選填，舊檔缺值視為空，版號不升 */
     idleProposals?: IdleProposalSave;
+    /** 馬廄名駒存檔（PROG-2-11944）；空馬廄不寫，舊檔缺值讀回空馬廄，版號不升 */
+    stable?: StableSave;
     /** 極速決戰每日次數與天下征鋒 Boss 關勝利紀錄（PROG-2-9709）；選填，舊檔缺值視為今日未用、Boss 關未勝過，版號不升 */
     quickResolve?: QuickResolveSave;
     /** 季度通行證 Mock（ECO-13）；全新狀態不寫入 */
@@ -362,8 +406,16 @@ export interface PlayerSaveSnapshot {
     seasonChronicleArchive?: SeasonChronicleState[];
     /** 代際傳承里程碑隊列（PROG-2-2204）；後加的選填欄位，舊檔讀回為空 */
     lineageQueue?: LineageMilestone[];
+    /** 第二代因子回饋彈窗已看過的子嗣 id；後加的選填欄位，舊檔讀回為空（PROG-2-11578） */
+    factorFeedbackShownIds?: string[];
+    /** 傳承分區（開蒙紀錄、傳承次數；PROG-2-11054）；全空不寫入，舊檔缺鍵讀回 LINEAGE_SAVE_DEFAULT */
+    lineage?: LineageSaveSlice;
     /** 他國 AI 勢力狀態；後加的選填欄位，舊檔讀回為初始勢力（PROG-2-1088） */
     rivals?: RivalWorld;
+    /** 天下大勢季度演出的冷卻與最近一季報告；後加的選填欄位，舊檔讀回為空（PROG-2-11266） */
+    worldStage?: WorldStageSave;
+    /** 玩家開局自選的出身 id（勢力圖根據地依此決定）；後加的選填欄位，舊檔讀回為未選（預設荊州） */
+    playerOriginId?: string;
     /** 天下勢力圖州歸屬（州 id → 持有者 id）；後加的選填欄位，舊檔讀回為空，載入後依勢力重算（PROG-2-10479，provisional） */
     hallMapOwners?: Record<string, string>;
     /** 傭兵存檔包（試用、薪水、冷卻）；後加的選填欄位，舊檔讀回為空包（MERC-01） */
@@ -372,8 +424,12 @@ export interface PlayerSaveSnapshot {
     femaleSystem?: FemaleSystemState;
     /** 新手 3 段式引導進度；後加的選填欄位，舊檔讀回視為從頭開始（PROG-2-0229） */
     onboarding?: OnboardingState;
+    /** 上一屆學府結業摘要（屆次傳承）；後加的選填欄位，舊檔讀回視為沒有上一屆 */
+    lastAcademyGraduate?: import('../systems/nurture/AcademyCohortCarryover').AcademyLastGraduate;
     /** 首年目標清單進度（已完成、已領獎、稱號、計數）；後加的選填欄位，舊檔讀回視為全空（PROG-2-10062） */
     year1Goals?: Year1GoalsState;
+    /** 今天三件事小卡（PROG-2-10752）；後加的選填欄位，舊檔讀回視為全空（未解鎖） */
+    todayThree?: TodayThreeState;
     /** 開場信件已讀狀態；後加的選填欄位，舊檔讀回視為未讀（PROG-2-1304） */
     openingLetter?: OpeningLetterState;
     /** 結義點數餘額；後加的選填欄位，舊檔讀回為 0（GCH-06） */
@@ -411,7 +467,7 @@ export interface PlayerSaveSnapshot {
     /** 新手開場趕路倒數（OPEN-11）：絕對時間戳，離線時間自動計入；只在趕路中寫入，舊檔沒有時為 null */
     countdown?: CountdownState;
     /** 編制預設（DEP-14）：主將 id → 參謀官 / 後勤官；舊檔沒有此欄位時視為空 */
-    sortiePresets?: Readonly<Record<string, { strategistUid: string | null; deputyUid: string | null }>>;
+    sortiePresets?: Readonly<Record<string, SortiePresetEntry>>;
     /** 出生紀錄（PROG-2-1146）：child.UID 去重；舊檔缺省為空，不回填歷史資料。 */
     breedingBirthRecords?: BreedingBirthRecord[];
     /** 親子好感、天賦小名碎片、同窗好友旗標（PROG-2-10058）；空帳本不寫，舊檔缺值讀回為空帳本，版號不升（自帶 v） */
@@ -420,6 +476,11 @@ export interface PlayerSaveSnapshot {
     funState?: FunState;
     /** 桃園結義盟約與割袍斷義（PROG-2-10207）；空狀態不寫，舊檔缺值讀回為空 */
     swornPacts?: SwornState;
+    /**
+     * B 級命令待上傳佇列（PROG-2-11662，doc_spec_1609 §2）：跟存檔同一次寫入，狀態與命令不會一個有一個沒有。
+     * 內容由 core/api/outbox 的 CommandOutbox 驗證與還原；這裡原樣保留。玩法程式讀到的快照不帶此欄（OutboxSaveStore 會拿掉）。
+     */
+    commandOutbox?: unknown;
     /** 血統成長事件（PROG-2-10059）：已觸發紀錄與待決佇列；舊存檔缺欄位視為空 */
     bloodlineGrowthEvents?: BloodlineGrowthSave;
     /** 史境天下風雲榜年度指標與歷年排名（PROG-2-9601 PR2） */
@@ -432,18 +493,18 @@ export interface PlayerSaveSnapshot {
     friendshipPairs?: Record<string, number>;
     /** 友誼行為每季次數與冷卻紀錄（PROG-2-9954） */
     friendshipActionLog?: Record<string, { season: number; count: number; last: number }>;
+    /** 欠薪送禮紀錄：武將 id → 最後收禮的季（PROG-2-10998）；舊檔沒有時讀回空物件 */
+    payrollGiftLog?: PayrollGiftLog;
 }
 
-/** 讀回編制預設：只保留格式正確的條目；缺欄位、非物件一律丟棄（舊存檔視為空） */
-export function normalizeSortiePresets(raw: unknown): Record<string, { strategistUid: string | null; deputyUid: string | null }> {
+/** 讀回編制預設：非物件丟棄；格式正確的條目一律補成版本 2（舊檔缺 deck／slotLeaders／savedAtSeason 補預設，版本 2 欄位原樣保留） */
+export function normalizeSortiePresets(raw: unknown): Record<string, SortieLoadoutPresetV2> {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
-    const out: Record<string, { strategistUid: string | null; deputyUid: string | null }> = {};
+    const out: Record<string, SortieLoadoutPresetV2> = {};
     for (const [commanderId, value] of Object.entries(raw as Record<string, unknown>)) {
         if (!value || typeof value !== 'object') continue;
-        const entry = value as { strategistUid?: unknown; deputyUid?: unknown };
-        const strategistUid = typeof entry.strategistUid === 'string' ? entry.strategistUid : null;
-        const deputyUid = typeof entry.deputyUid === 'string' ? entry.deputyUid : null;
-        out[commanderId] = { strategistUid, deputyUid };
+        const entry = normalizePresetV2(value as SortiePresetEntry, commanderId);
+        if (entry) out[commanderId] = entry;
     }
     return out;
 }
@@ -507,6 +568,16 @@ export function normalizeClearedStageIds(value: unknown): string[] {
 /** 已傳道過的名將 id（MENT-15）：只保留字串，非陣列回傳空陣列 */
 export function normalizeLegendaryMentoringUsedIds(value: unknown): string[] {
     return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : [];
+}
+
+/** 已初見武將 id（初見台詞）：去重、略過空字串與非字串；非陣列回傳空陣列（舊檔相容） */
+export function normalizeFirstMeetGeneralIds(value: unknown): string[] {
+    if (!Array.isArray(value)) return [];
+    const out: string[] = [];
+    for (const id of value) {
+        if (typeof id === 'string' && id.length > 0 && !out.includes(id)) out.push(id);
+    }
+    return out;
 }
 
 export function normalizeFavoriteGeneralIds(value: unknown): string[] {
@@ -668,6 +739,18 @@ function normalizeLifeSkillsSaveField(raw: unknown): LifeSkillsSave | undefined 
     return Object.keys(out).length > 0 ? (out as LifeSkillsSave) : undefined;
 }
 
+/** 傳承分區（PROG-2-11054）：正規化後全空（等於 LINEAGE_SAVE_DEFAULT）時回傳 undefined，不寫入；缺鍵由讀回端 normalizeLineageSlice(undefined) 補預設。 */
+function lineageSaveField(raw: unknown): LineageSaveSlice | undefined {
+    if (raw === undefined || raw === null) return undefined;
+    const slice = normalizeLineageSlice(raw);
+    const isEmpty = Object.keys(slice.kaimeng).length === 0
+        && Object.keys(slice.familyArt).length === 0
+        && Object.keys(slice.kaimengByYear).length === 0
+        && Object.keys(slice.teachLifetime).length === 0
+        && Object.keys(slice.teachByYear).length === 0;
+    return isEmpty ? undefined : slice;
+}
+
 /** 驗證讀回的資料；格式不符時拋錯，避免壞檔被當成新遊戲默默覆蓋 */
 /** NPC 記憶欄位（NPC-09）：沒有合法擁有者 id 就都不寫；記憶與擁有者不符時只保留 id，記憶由讀檔端重建 */
 function npcSaveFields(snapshot: Partial<PlayerSaveSnapshot>): Pick<PlayerSaveSnapshot, 'npcPlayerId' | 'npcMemory'> {
@@ -677,12 +760,19 @@ function npcSaveFields(snapshot: Partial<PlayerSaveSnapshot>): Pick<PlayerSaveSn
     return memory ? { npcPlayerId: owner, npcMemory: memory } : { npcPlayerId: owner };
 }
 
+/** 選填欄位型別錯誤時清成 undefined（走各欄的正規化預設值）並記警告；不改動原始物件 */
+function dropBadSaveField(snapshot: Partial<PlayerSaveSnapshot>, key: keyof PlayerSaveSnapshot, bad: boolean, expected: string): void {
+    if (!bad) return;
+    console.warn(`[PlayerSaveService] 存檔欄位 ${String(key)} 型別錯誤（應為${expected}），已改用預設值`);
+    (snapshot as Record<string, unknown>)[key] = undefined;
+}
+
 export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
     if (!raw || typeof raw !== 'object') {
         throw new Error('[PlayerSaveService] 存檔格式錯誤：不是物件');
     }
     // 熱更新規格 §二.1：舊版存檔先依序遷移到最新版號再驗證（PROG-2-1720）
-    const snapshot = migratePlayerSaveRaw(raw as Record<string, unknown>) as Partial<PlayerSaveSnapshot>;
+    const snapshot = { ...migratePlayerSaveRaw(raw as Record<string, unknown>) } as Partial<PlayerSaveSnapshot>;
     if (snapshot.schemaVersion !== PLAYER_SAVE_SCHEMA_VERSION) {
         throw new Error(`[PlayerSaveService] 不支援的存檔版本: ${String(snapshot.schemaVersion)}`);
     }
@@ -696,20 +786,28 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
     if (invalid !== undefined) {
         throw new Error('[PlayerSaveService] roster 內有缺少 id 的武將');
     }
-    if (snapshot.nurture !== undefined && (!snapshot.nurture || !Array.isArray(snapshot.nurture.sessions))) {
-        throw new Error('[PlayerSaveService] nurture 欄位格式錯誤');
-    }
+    // 沒有既有拒收測試的選填欄位：型別錯誤改用預設值並記警告。其餘欄位維持拒收（整份讀取失敗，由備份退回）
+    dropBadSaveField(snapshot, 'nurture', snapshot.nurture !== undefined && (!snapshot.nurture || !Array.isArray(snapshot.nurture.sessions)), '培育物件');
+    dropBadSaveField(snapshot, 'leadGeneralId', snapshot.leadGeneralId !== undefined && typeof snapshot.leadGeneralId !== 'string', '字串');
     if (snapshot.deck !== undefined && !Array.isArray(snapshot.deck)) {
         throw new Error('[PlayerSaveService] 存檔 deck 不是陣列');
-    }
-    if (snapshot.leadGeneralId !== undefined && typeof snapshot.leadGeneralId !== 'string') {
-        throw new Error('[PlayerSaveService] 存檔 leadGeneralId 不是字串');
     }
     if (snapshot.clearedStageIds !== undefined && !Array.isArray(snapshot.clearedStageIds)) {
         throw new Error('[PlayerSaveService] 存檔 clearedStageIds 不是陣列');
     }
     if (snapshot.tallyLoyalty !== undefined && (!snapshot.tallyLoyalty || typeof snapshot.tallyLoyalty !== 'object' || Array.isArray(snapshot.tallyLoyalty))) {
         throw new Error('[PlayerSaveService] 存檔 tallyLoyalty 不是物件');
+    }
+    if (snapshot.marketListings !== undefined && !Array.isArray(snapshot.marketListings)) {
+        throw new Error('[PlayerSaveService] 存檔 marketListings 不是陣列');
+    }
+    if (snapshot.generalProductStock !== undefined && (!snapshot.generalProductStock || typeof snapshot.generalProductStock !== 'object' || Array.isArray(snapshot.generalProductStock))) {
+        throw new Error('[PlayerSaveService] 存檔 generalProductStock 不是物件');
+    }
+    // null 是記憶體內「尚未入庫」的值，視同沒有此欄；其餘必須是非負整數
+    if (snapshot.generalSeasonProductSeason !== undefined && snapshot.generalSeasonProductSeason !== null
+        && (typeof snapshot.generalSeasonProductSeason !== 'number' || !Number.isInteger(snapshot.generalSeasonProductSeason) || snapshot.generalSeasonProductSeason < 0)) {
+        throw new Error('[PlayerSaveService] 存檔 generalSeasonProductSeason 不是非負整數');
     }
     return {
         schemaVersion: snapshot.schemaVersion,
@@ -720,6 +818,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         roster: snapshot.roster,
         ...(snapshot.breedingBirthRecords !== undefined ? { breedingBirthRecords: normalizeBreedingBirthRecords(snapshot.breedingBirthRecords) } : {}),
         ...(snapshot.swornPacts !== undefined && !isEmptySwornState(normalizeSwornState(snapshot.swornPacts)) ? { swornPacts: normalizeSwornState(snapshot.swornPacts) } : {}),
+        ...(snapshot.commandOutbox !== undefined && snapshot.commandOutbox !== null && typeof snapshot.commandOutbox === 'object' ? { commandOutbox: snapshot.commandOutbox } : {}),
         ...(snapshot.funState !== undefined && !isEmptyFunState(normalizeFunState(snapshot.funState)) ? { funState: normalizeFunState(snapshot.funState) } : {}),
         ...(isEmptyChildLedger(normalizeChildLedger(snapshot.bloodlineChildLedger)) ? {} : { bloodlineChildLedger: normalizeChildLedger(snapshot.bloodlineChildLedger) }),
         ...(isEmptyBloodlineGrowth(normalizeBloodlineGrowthSave(snapshot.bloodlineGrowthEvents).state, normalizeBloodlineGrowthSave(snapshot.bloodlineGrowthEvents).pending) ? {} : { bloodlineGrowthEvents: { records: normalizeBloodlineGrowthSave(snapshot.bloodlineGrowthEvents).state.records, pending: normalizeBloodlineGrowthSave(snapshot.bloodlineGrowthEvents).pending } }),
@@ -732,6 +831,13 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         inventory: { ...normalizeInventory(snapshot.inventory) },
         oracleCount: normalizeDiscoveryExp(snapshot.oracleCount),
         ...(snapshot.military !== undefined ? { military: normalizeMilitaryReserve(snapshot.military) } : {}),
+        ...(snapshot.economy !== undefined ? { economy: normalizeEconomySlice(snapshot.economy) } : {}),
+        ...(snapshot.marketListings !== undefined ? { marketListings: guardMarketListings(snapshot.marketListings) } : {}),
+        ...(snapshot.generalProductStock !== undefined ? { generalProductStock: guardGeneralProductStock(snapshot.generalProductStock) } : {}),
+        // 雜貨鋪市場狀態：細部欄位由 GameSession 讀檔時 normalizeGroceryMarket 清洗，這裡只確保不被丟掉
+        ...(snapshot.groceryMarket !== undefined && snapshot.groceryMarket !== null && typeof snapshot.groceryMarket === 'object' ? { groceryMarket: snapshot.groceryMarket } : {}),
+        ...(snapshot.allyAid !== undefined && snapshot.allyAid !== null && typeof snapshot.allyAid === 'object' ? { allyAid: snapshot.allyAid } : {}),
+        ...(typeof snapshot.generalSeasonProductSeason === 'number' ? { generalSeasonProductSeason: snapshot.generalSeasonProductSeason } : {}),
         ...(snapshot.prison !== undefined ? { prison: normalizePrisonState<GeneralConfig>(snapshot.prison) } : {}),
         clearedStageIds: normalizeClearedStageIds(snapshot.clearedStageIds),
         tallyLoyalty: normalizeTallyLoyaltyMap(snapshot.tallyLoyalty),
@@ -749,11 +855,17 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(snapshot.seasonChronicle ? { seasonChronicle: normalizeSeasonChronicle(snapshot.seasonChronicle) } : {}),
         ...(snapshot.seasonChronicleArchive ? { seasonChronicleArchive: normalizeChronicleArchive(snapshot.seasonChronicleArchive) } : {}),
         ...(snapshot.lineageQueue ? { lineageQueue: normalizeLineageQueue(snapshot.lineageQueue) } : {}),
+        ...(normalizeFactorFeedbackShownIds(snapshot.factorFeedbackShownIds).length > 0 ? { factorFeedbackShownIds: normalizeFactorFeedbackShownIds(snapshot.factorFeedbackShownIds) } : {}),
+        ...(lineageSaveField(snapshot.lineage) ? { lineage: lineageSaveField(snapshot.lineage)! } : {}),
         ...(snapshot.rivals !== undefined ? { rivals: normalizeRivalWorld(snapshot.rivals) } : {}),
+        ...(snapshot.worldStage ? { worldStage: normalizeWorldStageSave(snapshot.worldStage) } : {}),
+        ...(typeof snapshot.playerOriginId === 'string' && snapshot.playerOriginId ? { playerOriginId: snapshot.playerOriginId } : {}),
         ...(snapshot.hallMapOwners !== undefined ? { hallMapOwners: normalizeHallMapOwnership(snapshot.hallMapOwners) } : {}),
         ...(snapshot.mercenaries !== undefined ? { mercenaries: normalizeMercenaryBundle(snapshot.mercenaries) } : {}),
         ...(snapshot.onboarding !== undefined ? { onboarding: normalizeOnboardingState(snapshot.onboarding) } : {}),
+        ...(readLastGraduate(snapshot.lastAcademyGraduate) ? { lastAcademyGraduate: readLastGraduate(snapshot.lastAcademyGraduate) as AcademyLastGraduate } : {}),
         ...(snapshot.year1Goals !== undefined ? { year1Goals: normalizeYear1GoalsState(snapshot.year1Goals) } : {}),
+        ...(snapshot.todayThree !== undefined ? { todayThree: normalizeTodayThreeState(snapshot.todayThree) } : {}),
         ...(snapshot.openingLetter !== undefined ? { openingLetter: normalizeOpeningLetterState(snapshot.openingLetter) } : {}),
         ...(snapshot.bondPoints !== undefined ? { bondPoints: normalizeBondPoints(snapshot.bondPoints) } : {}),
         ...(snapshot.friendBorrowLedger !== undefined ? { friendBorrowLedger: normalizeBorrowLedger(snapshot.friendBorrowLedger) } : {}),
@@ -779,6 +891,8 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(snapshot.dynamicRelations !== undefined ? { dynamicRelations: normalizeDynamicRelations(snapshot.dynamicRelations) } : {}),
         ...(snapshot.relationEventKeys !== undefined ? { relationEventKeys: normalizeRelationEventKeys(snapshot.relationEventKeys) } : {}),
         ...npcSaveFields(snapshot),
+        ...(snapshot.lifeEncounter !== undefined && !isEmptyEncounterState(normalizeEncounterState(snapshot.lifeEncounter)) ? { lifeEncounter: normalizeEncounterState(snapshot.lifeEncounter) } : {}),
+        ...(snapshot.lifePractice !== undefined && !isEmptyPracticeJoinState(normalizePracticeJoinState(snapshot.lifePractice)) ? { lifePractice: normalizePracticeJoinState(snapshot.lifePractice) } : {}),
         ...(snapshot.legacyCount !== undefined ? { legacyCount: normalizeLegacyCount(snapshot.legacyCount) } : {}),
         ...(snapshot.officerState !== undefined ? { officerState: normalizeOfficerState(snapshot.officerState) } : {}),
         ...(snapshot.sandtableMarkersPlaced !== undefined ? { sandtableMarkersPlaced: normalizeSandtableMarkersPlaced(snapshot.sandtableMarkersPlaced) } : {}),
@@ -805,6 +919,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(snapshot.dailyNews !== undefined ? { dailyNews: normalizeDailyNewsState(snapshot.dailyNews) } : {}),
         ...(snapshot.morningReport !== undefined ? { morningReport: normalizeMorningReportState(snapshot.morningReport) } : {}),
         ...(snapshot.generalDispatch !== undefined ? { generalDispatch: normalizeDispatchState(snapshot.generalDispatch) } : {}),
+        ...(snapshot.streetEvent !== undefined && normalizeStreetEventState(snapshot.streetEvent).day !== null ? { streetEvent: normalizeStreetEventState(snapshot.streetEvent) } : {}),
         ...(snapshot.offlineBattleSnapshots !== undefined ? { offlineBattleSnapshots: normalizeOfflineBattleSnapshots(snapshot.offlineBattleSnapshots) } : {}),
         ...(normalizeTournamentState(snapshot.tournament) ? { tournament: normalizeTournamentState(snapshot.tournament)! } : {}),
         ...(normalizeWishPoolState(snapshot.wishPool) ? { wishPool: normalizeWishPoolState(snapshot.wishPool)! } : {}),
@@ -820,10 +935,12 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(snapshot.aiAdaptiveStreak !== undefined ? { aiAdaptiveStreak: normalizeAiAdaptiveStreak(snapshot.aiAdaptiveStreak) } : {}),
         ...(normalizeInfusionRecords(snapshot.infusionRecords).length > 0 ? { infusionRecords: normalizeInfusionRecords(snapshot.infusionRecords) } : {}),
         ...(snapshot.salaryLedger !== undefined ? { salaryLedger: normalizeSalaryLedger(snapshot.salaryLedger) } : {}),
+        ...(snapshot.grainDelist !== undefined ? { grainDelist: normalizeGrainDelistState(snapshot.grainDelist) } : {}),
         ...(normalizePendingSceneGambit(snapshot.pendingSceneGambit) ? { pendingSceneGambit: normalizePendingSceneGambit(snapshot.pendingSceneGambit)! } : {}),
         ...(snapshot.extremeTask !== undefined ? { extremeTask: normalizeExtremeTaskState(snapshot.extremeTask) } : {}),
         ...(normalizeClanPrestige(snapshot.clanPrestige) > 0 ? { clanPrestige: normalizeClanPrestige(snapshot.clanPrestige) } : {}),
         ...(normalizeIdleProposalSave(snapshot.idleProposals) ? { idleProposals: normalizeIdleProposalSave(snapshot.idleProposals)! } : {}),
+        ...(isEmptyStable(normalizeStableSave(snapshot.stable)) ? {} : { stable: normalizeStableSave(snapshot.stable) }),
         ...(normalizeShrineOfferingDay(snapshot.shrineOfferingDay) !== null ? { shrineOfferingDay: normalizeShrineOfferingDay(snapshot.shrineOfferingDay)! } : {}),
         ...(!isDefaultQuickResolveState(normalizeQuickResolveSave(snapshot.quickResolve)) ? { quickResolve: quickResolveSaveOf(normalizeQuickResolveSave(snapshot.quickResolve)) } : {}),
         ...(!isDefaultSeasonPassState(normalizeSeasonPassState(snapshot.seasonPass)) ? { seasonPass: normalizeSeasonPassState(snapshot.seasonPass) } : {}),
@@ -840,16 +957,19 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(snapshot.itemMeta !== undefined ? { itemMeta: normalizeItemMeta(snapshot.itemMeta) } : {}),
         ...(snapshot.rewardMeta !== undefined ? { rewardMeta: normalizeRewardMeta(snapshot.rewardMeta) } : {}),
         ...(snapshot.questState !== undefined ? { questState: normalizeQuestState(snapshot.questState) } : {}),
+        ...(snapshot.collectionState !== undefined ? { collectionState: normalizeCollectionState(snapshot.collectionState) } : {}),
         ...(snapshot.storyMeta !== undefined ? { storyMeta: normalizeStoryMeta(snapshot.storyMeta) } : {}),
         ...(normalizeSeasonDigest(snapshot.seasonDigest).length > 0 ? { seasonDigest: normalizeSeasonDigest(snapshot.seasonDigest) } : {}),
         ...(normalizeOccupancyRecords(snapshot.occupancy).length > 0 ? { occupancy: normalizeOccupancyRecords(snapshot.occupancy) } : {}),
         ...(isEmptyFamilyState(normalizeFamilyState(snapshot.familyState)) ? {} : { familyState: normalizeFamilyState(snapshot.familyState) }),
         ...(snapshot.legendaryMentoringUsedIds !== undefined ? { legendaryMentoringUsedIds: normalizeLegendaryMentoringUsedIds(snapshot.legendaryMentoringUsedIds) } : {}),
+        ...(snapshot.firstMeetGeneralIds !== undefined ? { firstMeetGeneralIds: normalizeFirstMeetGeneralIds(snapshot.firstMeetGeneralIds) } : {}),
         ...(snapshot.annualRanking !== undefined ? { annualRanking: snapshot.annualRanking } : {}),
         ...(snapshot.honorWall !== undefined ? { honorWall: migrateHonorWallSaveSlice(snapshot.honorWall) } : {}),
         ...(snapshot.friendships !== undefined ? { friendships: snapshot.friendships } : {}),
         ...(snapshot.friendshipPairs !== undefined ? { friendshipPairs: snapshot.friendshipPairs } : {}),
         ...(snapshot.friendshipActionLog !== undefined ? { friendshipActionLog: snapshot.friendshipActionLog } : {}),
+        ...(snapshot.payrollGiftLog !== undefined ? { payrollGiftLog: normalizePayrollGiftLog(snapshot.payrollGiftLog) } : {}),
     };
 }
 

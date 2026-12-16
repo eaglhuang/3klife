@@ -1,0 +1,344 @@
+{
+  "id": "academy-support-deck-default",
+  "version": 1,
+  "bundle": "lobby_ui",
+  "atlasPolicy": "lobby_ui",
+  "slots": {
+    "academy.deck.backdrop.bg": {
+      "kind": "color-rect",
+      "color": "#1C1712",
+      "alpha": 255
+    },
+    "academy.deck.header.bg": {
+      "kind": "color-rect",
+      "color": "#17130F",
+      "alpha": 255
+    },
+    "academy.deck.footer.bg": {
+      "kind": "color-rect",
+      "color": "#120F0C",
+      "alpha": 255
+    },
+    "academy.deck.panel.bg": {
+      "kind": "color-rect",
+      "color": "#29221A",
+      "alpha": 255,
+      "borderColor": "#4A3D2C",
+      "borderWidth": 2,
+      "cornerRadius": 8
+    },
+    "academy.deck.inset.bg": {
+      "kind": "color-rect",
+      "color": "#1D1812",
+      "alpha": 255,
+      "borderColor": "#3F3424",
+      "borderWidth": 2,
+      "cornerRadius": 8
+    },
+    "academy.deck.list.bg": {
+      "kind": "color-rect",
+      "color": "#29221A",
+      "alpha": 255
+    },
+    "academy.deck.slot.bg": {
+      "kind": "color-rect",
+      "color": "#1F1A14",
+      "alpha": 255,
+      "borderColor": "#5A4B36",
+      "borderWidth": 2,
+      "cornerRadius": 8
+    },
+    "academy.deck.slot.selected": {
+      "kind": "color-rect",
+      "color": "#322A1E",
+      "alpha": 255,
+      "borderColor": "#F2D58A",
+      "borderWidth": 4,
+      "cornerRadius": 8
+    },
+    "academy.deck.slot.glow": {
+      "kind": "color-rect",
+      "color": "#FFD46B",
+      "alpha": 0,
+      "borderColor": "#FFD46B",
+      "borderWidth": 6,
+      "cornerRadius": 10
+    },
+    "academy.deck.row.bg": {
+      "kind": "color-rect",
+      "color": "#1F1A14",
+      "alpha": 255,
+      "borderColor": "#4A3D2C",
+      "borderWidth": 2,
+      "cornerRadius": 8
+    },
+    "academy.deck.art.bg": {
+      "kind": "color-rect",
+      "color": "#4A4036",
+      "alpha": 255,
+      "borderColor": "#7A6A52",
+      "borderWidth": 3,
+      "cornerRadius": 40
+    },
+    "academy.deck.bar.track": {
+      "kind": "color-rect",
+      "color": "#3A332B",
+      "alpha": 255
+    },
+    "academy.deck.bar.fill": {
+      "kind": "color-rect",
+      "color": "#E8C46A",
+      "alpha": 255
+    },
+    "academy.deck.bar.mark": {
+      "kind": "color-rect",
+      "color": "#FFF4D0",
+      "alpha": 255
+    },
+    "academy.deck.glow.on": {
+      "kind": "color-rect",
+      "color": "#FFD46B",
+      "alpha": 255,
+      "borderColor": "#FFF4D0",
+      "borderWidth": 2,
+      "cornerRadius": 24
+    },
+    "academy.deck.glow.off": {
+      "kind": "color-rect",
+      "color": "#2B2620",
+      "alpha": 255,
+      "borderColor": "#4A4036",
+      "borderWidth": 2,
+      "cornerRadius": 24
+    },
+    "academy.deck.button.ghost": {
+      "kind": "color-rect",
+      "color": "#2A2219",
+      "alpha": 255,
+      "borderColor": "#7A6A52",
+      "borderWidth": 2,
+      "cornerRadius": 8
+    },
+    "academy.deck.button.primary": {
+      "kind": "color-rect",
+      "color": "#B5483A",
+      "alpha": 255,
+      "borderColor": "#E0826F",
+      "borderWidth": 2,
+      "cornerRadius": 8
+    },
+    "academy.deck.button.chip": {
+      "kind": "color-rect",
+      "color": "#2E2619",
+      "alpha": 255,
+      "borderColor": "#6B5B40",
+      "borderWidth": 2,
+      "cornerRadius": 20
+    },
+    "academy.deck.button.add": {
+      "kind": "color-rect",
+      "color": "#2F4A2F",
+      "alpha": 255,
+      "borderColor": "#6B9A6B",
+      "borderWidth": 2,
+      "cornerRadius": 8
+    },
+    "academy.deck.label.title": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 44,
+      "lineHeight": 57,
+      "color": "#F2D58A",
+      "overflow": "SHRINK",
+      "horizontalAlign": "LEFT",
+      "verticalAlign": "CENTER",
+      "isBold": true
+    },
+    "academy.deck.label.heading": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 34,
+      "lineHeight": 44,
+      "color": "#F2D58A",
+      "overflow": "SHRINK",
+      "horizontalAlign": "LEFT",
+      "verticalAlign": "CENTER",
+      "isBold": true
+    },
+    "academy.deck.label.muted": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 30,
+      "lineHeight": 39,
+      "color": "#A89A7F",
+      "overflow": "SHRINK",
+      "horizontalAlign": "LEFT",
+      "verticalAlign": "CENTER"
+    },
+    "academy.deck.label.right": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 32,
+      "lineHeight": 42,
+      "color": "#EFE6CF",
+      "overflow": "SHRINK",
+      "horizontalAlign": "RIGHT",
+      "verticalAlign": "CENTER"
+    },
+    "academy.deck.label.chip": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 30,
+      "lineHeight": 39,
+      "color": "#FFE09A",
+      "overflow": "SHRINK",
+      "horizontalAlign": "LEFT",
+      "verticalAlign": "CENTER"
+    },
+    "academy.deck.label.chipRight": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 30,
+      "lineHeight": 39,
+      "color": "#C6E3C6",
+      "overflow": "SHRINK",
+      "horizontalAlign": "RIGHT",
+      "verticalAlign": "CENTER"
+    },
+    "academy.deck.label.art": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 40,
+      "lineHeight": 52,
+      "color": "#EFE6CF",
+      "overflow": "SHRINK",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER"
+    },
+    "academy.deck.label.artBig": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 80,
+      "lineHeight": 104,
+      "color": "#EFE6CF",
+      "overflow": "SHRINK",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER"
+    },
+    "academy.deck.label.name": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 34,
+      "lineHeight": 44,
+      "color": "#F4EAD2",
+      "overflow": "SHRINK",
+      "horizontalAlign": "LEFT",
+      "verticalAlign": "CENTER",
+      "isBold": true
+    },
+    "academy.deck.label.nameBig": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 42,
+      "lineHeight": 55,
+      "color": "#F4EAD2",
+      "overflow": "SHRINK",
+      "horizontalAlign": "LEFT",
+      "verticalAlign": "CENTER",
+      "isBold": true
+    },
+    "academy.deck.label.body": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 30,
+      "lineHeight": 39,
+      "color": "#EFE6CF",
+      "overflow": "SHRINK",
+      "horizontalAlign": "LEFT",
+      "verticalAlign": "CENTER"
+    },
+    "academy.deck.label.small": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 30,
+      "lineHeight": 39,
+      "color": "#BFB296",
+      "overflow": "SHRINK",
+      "horizontalAlign": "LEFT",
+      "verticalAlign": "CENTER"
+    },
+    "academy.deck.label.hint": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 30,
+      "lineHeight": 39,
+      "color": "#9C8D70",
+      "overflow": "SHRINK",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER"
+    },
+    "academy.deck.label.wrap": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 30,
+      "lineHeight": 39,
+      "color": "#D8CDB2",
+      "overflow": "SHRINK",
+      "horizontalAlign": "LEFT",
+      "verticalAlign": "TOP"
+    },
+    "academy.deck.label.wrapMuted": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 30,
+      "lineHeight": 39,
+      "color": "#A89A7F",
+      "overflow": "SHRINK",
+      "horizontalAlign": "LEFT",
+      "verticalAlign": "TOP"
+    },
+    "academy.deck.label.glowOn": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 30,
+      "lineHeight": 39,
+      "color": "#2A1D05",
+      "overflow": "SHRINK",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "isBold": true
+    },
+    "academy.deck.label.glowOff": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 30,
+      "lineHeight": 39,
+      "color": "#9C8D70",
+      "overflow": "SHRINK",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER"
+    },
+    "academy.deck.label.button": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 32,
+      "lineHeight": 42,
+      "color": "#FFF6EA",
+      "overflow": "SHRINK",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "isBold": true
+    },
+    "academy.deck.label.sum": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 56,
+      "lineHeight": 73,
+      "color": "#FFE09A",
+      "overflow": "SHRINK",
+      "horizontalAlign": "LEFT",
+      "verticalAlign": "CENTER",
+      "isBold": true
+    }
+  }
+}

@@ -127,7 +127,7 @@ export const VFX_BLOCK_REGISTRY: VfxBlockDef[] = [
     // 音效映射: 飛劍 → feijian.mp3, 箭 → weapon.mp3, 蝙蝠 → bat.mp3
     { id: 'proj_sword01',    label: '飛劍A',    category: 'projectile', texPath: 'textures/projectile/tex_proj_sword_01',          blendMode: 'additive',    audio: 'feijian',  scale: 1.0, renderMode: 'auto', space: '3d'   },
     { id: 'proj_sword03',    label: '飛劍B',    category: 'projectile', texPath: 'textures/projectile/tex_proj_sword_03',          blendMode: 'additive',    audio: 'feijian',  scale: 1.0, renderMode: 'auto', space: '3d'   },
-    { id: 'proj_arrow',      label: '箭矢',     category: 'projectile', texPath: 'textures/projectile/tex_proj_arrow',             blendMode: 'transparent', audio: 'weapon',   scale: 1.0, renderMode: 'auto', space: '3d'   },
+    { id: 'proj_arrow',      label: '箭矢',     category: 'projectile', texPath: 'textures/projectile/tex_proj_arrow_v2',          blendMode: 'transparent', audio: 'weapon',   scale: 1.0, renderMode: 'auto', space: '3d'   },
     { id: 'proj_warn_line',  label: '警告線',   category: 'projectile', texPath: 'textures/projectile/tex_proj_warn_line',         blendMode: 'additive',    audio: undefined,  scale: 2.0, renderMode: 'auto', space: 'both' },
     { id: 'proj_bat',        label: '蝙蝠',     category: 'projectile', texPath: 'textures/projectile/tex_proj_bat',               blendMode: 'transparent', audio: 'bat',      scale: 1.0, renderMode: 'auto', space: '3d'   },
     { id: 'proj_magic_circ', label: '魔法陣',   category: 'projectile', texPath: 'textures/projectile/tex_proj_magic_circle',      blendMode: 'additive',    audio: 'skill0',   scale: 2.5, renderMode: 'auto', space: '3d'   },

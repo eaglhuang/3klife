@@ -15,6 +15,14 @@
   "bubbleSeconds": 2,
   "maxStepSec": 0.1,
   "staticGait": { "bobPx": 7, "bobHz": 2.4 },
+  "pairTalk": {
+    "checkSec": 4,
+    "chancePerCheck": 0.35,
+    "nearDistance": 150,
+    "pairCooldownSec": 150,
+    "globalGapSec": 30,
+    "replyDelaySec": 2.5
+  },
   "spine": {
     "zhao-yun": "spine/generals/zhao_yun/zhao_v2",
     "zhang-fei": "spine/generals/zhang_fei/char2",

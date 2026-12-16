@@ -9,6 +9,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { emptyFunState, normalizeFunState } from '../assets/scripts/core/fun/FunState';
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 import {
     PRENATAL_FAMILY_CONFIG, commitPrenatalFamilyResolve, normalizePrenatalFamilyConfig, pendingPrenatalFamilyViews,
     pickPrenatalFamilyEvent, preparePrenatalFamilyClaim, prenatalFamilyGrantKey, queuePrenatalFamily,
@@ -144,7 +145,7 @@ export function createFunPrenatalFamilySuite(): TestSuite {
         assert.equals(1, pendingPrenatalFamilyViews(cfg, next.state, 1).length);
         assert.isTrue(next.state.m1.eventId !== firstId);
         // 配對畫面關窗回大廳會補開小事件窗（共用同一個 open，不另開）
-        const lobby = fs.readFileSync(path.join(root, 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const lobby = readLobbySceneSources();
         const closeFn = lobby.slice(lobby.indexOf('private _closeBondingSetup'), lobby.indexOf('private _refreshBondingSetup'));
         assert.isTrue(closeFn.includes('_childGrowthPopup?.open()'));
         // 母親不報年齡，改寫「待產中」，四語都有

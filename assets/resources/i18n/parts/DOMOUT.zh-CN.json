@@ -1,0 +1,15 @@
+{
+  "ui.domesticOutcome.glyph.farming": "耕",
+  "ui.domesticOutcome.glyph.commerce": "商",
+  "ui.domesticOutcome.glyph.diplomacy": "交",
+  "ui.domesticOutcome.glyph.arms": "兵",
+  "ui.domesticOutcome.glyph.scouting": "探",
+  "ui.domesticOutcome.kind.farming": "农耕",
+  "ui.domesticOutcome.kind.commerce": "商业",
+  "ui.domesticOutcome.kind.diplomacy": "外交",
+  "ui.domesticOutcome.kind.arms": "军备",
+  "ui.domesticOutcome.kind.scouting": "侦查",
+  "ui.domesticOutcome.task": "{0}·成果",
+  "ui.domesticOutcome.skip": "点一下略过",
+  "ui.domesticOutcome.close": "点一下收起"
+}

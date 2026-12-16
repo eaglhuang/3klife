@@ -13,7 +13,7 @@
 import layoutData from '../../../resources/data/life-ui-layout.json';
 import type { SceneRegistry } from './SceneRegistry';
 import type { SceneSwitchService, SceneSwitchResult } from './SceneSwitchService';
-import type { FindPersonEntry, FindPersonResolver, FindResultView } from './FindPersonResolver';
+import type { FindPersonEntry, FindPersonResolver, FindResultView, FindTranslate } from './FindPersonResolver';
 
 // ───────────────────────────── 版面 ─────────────────────────────
 
@@ -232,6 +232,8 @@ export interface ScenePanelPorts {
     resolver: FindPersonResolver;
     /** 找人名冊（WP3 接上前用假資料） */
     roster: () => readonly FindPersonEntry[];
+    /** 找人搜尋用的翻譯函式（比對譯文）；未給則以 key 比對 */
+    t?: FindTranslate;
     /** 玩家目前的人事情報 intel 值 */
     intel: () => number;
     onBackToLobby?: () => void;
@@ -431,15 +433,14 @@ export class ScenePanelController {
     }
 
     private _findRows(rowH: number): PanelRow[] {
-        const results = this._ports.resolver.search(this._ports.roster(), this._query, this._ports.intel());
+        const results = this._ports.resolver.search(this._ports.roster(), this._query, this._ports.intel(), this._ports.t);
         return results.map((r): PanelRow => {
             const jump = r.jump;
             return {
                 id: `find:${r.generalId}`,
                 kind: 'find',
-                titleKey: '',
+                titleKey: r.nameKey,
                 titleArgKeys: [],
-                titleText: r.name,
                 subtitleKey: r.locationTextKey,
                 subtitleArgKeys: r.locationArgKeys,
                 badges: r.friendBoost ? ['friend'] : [],

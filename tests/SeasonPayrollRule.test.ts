@@ -11,6 +11,7 @@ import { assert, TestSuite } from './TestRunner';
 import { buildSaleDeltas, createEmptyWalletState } from '../assets/scripts/core/economy/EconomyWalletModel';
 import {
     applyPayrollRelief,
+    mergePayrollIntoSeasonSections,
     parseSeasonPayrollParams,
     runSeasonPayroll,
 } from '../assets/scripts/core/economy/SeasonPayrollRule';
@@ -187,9 +188,23 @@ export function createSeasonPayrollRuleSuite(): TestSuite {
         const file = path.resolve(__dirname, '../assets/resources/data/season-payroll.provisional.json');
         const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
         assert.equals(true, raw.provisional === true);
+        // 12/06 使用者裁決：欠薪每次扣 2 點忠誠
+        assert.equals(2, raw.unpaidLoyaltyPenalty);
         assert.equals(true, parseSeasonPayrollParams(raw) !== null);
         assert.equals(null, parseSeasonPayrollParams({ unpaidLoyaltyPenalty: 2 }));
         assert.equals(null, parseSeasonPayrollParams({ unpaidLoyaltyPenalty: 1.5, reliefGiftLoyalty: 3 }));
+    });
+
+    suite.test('季報併入：發薪行併進「本季行動」區段；沒有該區段時新建；沒有行時不變', () => {
+        const base = [{ id: 'population' as const, title: '人口與民心', lines: ['人口 +1'] }];
+        const merged = mergePayrollIntoSeasonSections(base, ['府庫發薪 −10 金']);
+        assert.equals(2, merged.length);
+        assert.equals('actions', merged[0].id);
+        assert.equals('本季行動', merged[0].title);
+        assert.equals('府庫發薪 −10 金', merged[0].lines[0]);
+        const withActions = [{ id: 'actions' as const, title: '本季行動', lines: ['派任務'] }];
+        assert.equals(2, mergePayrollIntoSeasonSections(withActions, ['發薪']).find((s) => s.id === 'actions')?.lines.length ?? 0);
+        assert.equals(1, mergePayrollIntoSeasonSections(base, []).length);
     });
 
     suite.test('空存檔發薪：無武將、無食材，狀態與輸入相同', () => {
@@ -294,6 +309,19 @@ export function createSeasonPayrollRuleSuite(): TestSuite {
         assert.equals(20, relief.state.treasury.gold);
         assert.equals(0, relief.state.treasury.grain);
         assert.equals(30, relief.state.personalGold.g2);
+    });
+
+    suite.test('逐項糧草值（PROG-2-10923）：食材有 grainRate 時用品目值，無則退回全域比率', () => {
+        const food: PayrollFoodEntry[] = [
+            { product: { kind: 'food', itemId: 'cooking_brew' }, count: 2, policy: 'toGrain', grainRate: 18 },
+            { product: { kind: 'food', itemId: 'rice' }, count: 3, policy: 'toGrain' },
+        ];
+        const start = withTreasury(300, 0);
+        const result = runSeasonPayroll(baseInput({ food, state: start, roster: [] }));
+        assert.equals(true, result.ok);
+        if (!result.ok) return;
+        assert.equals(2 * 18 + 3 * RATE, result.state.treasury.grain);
+        assert.equals(totalGold(start), totalGold(result.state));
     });
 
     return suite;

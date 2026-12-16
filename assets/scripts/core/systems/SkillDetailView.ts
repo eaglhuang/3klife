@@ -8,6 +8,8 @@
  *
  * Unity 對照：像 ViewModel 的純函式，把 Model 組成一組 label/value 列，View 只負責排版。
  */
+import { battleSkillSourceLabel } from '../../shared/BattleSkillPresentation';
+import { SkillSourceType } from '../../shared/SkillRuntimeContract';
 
 export type SkillDetailKind = 'tactic' | 'ultimate';
 
@@ -138,7 +140,7 @@ function hasNumber(value: number | null | undefined): value is number {
 
 function kindLabelOf(source: SkillDetailSource, state: SkillDetailState): string {
     if (state === 'main') return '主戰法';
-    return source.kind === 'ultimate' ? '奧義' : '戰法';
+    return battleSkillSourceLabel(source.kind === 'ultimate' ? SkillSourceType.Ultimate : undefined);
 }
 
 function statusValueOf(state: SkillDetailState, reason: string | null | undefined): string {

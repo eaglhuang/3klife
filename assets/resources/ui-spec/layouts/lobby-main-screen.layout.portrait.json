@@ -1,0 +1,1215 @@
+{
+  "id": "lobby-main-screen.portrait",
+  "version": 1,
+  "specVersion": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1080,
+    "designHeight": 1920
+  },
+  "root": {
+    "type": "container",
+    "name": "LobbyMainScreen",
+    "widget": {
+      "top": 0,
+      "left": 0,
+      "right": 0,
+      "bottom": 0
+    },
+    "children": [
+      {
+        "type": "container",
+        "name": "LobbyMainScreen_body",
+        "widget": {
+          "top": 0,
+          "left": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "children": [
+          {
+            "type": "container",
+            "name": "LobbyMainScreen_div_21",
+            "width": 402,
+            "height": 720,
+            "skinLayers": [
+              {
+                "layerId": "LobbyMainScreen_div_21_LobbyMainScreen_img_2",
+                "slotId": "auto.lobby-main-screen.lobbymainscreen_img_2",
+                "zOrder": 0,
+                "expand": false,
+                "width": 402,
+                "height": 720
+              }
+            ],
+            "widget": {
+              "top": 290,
+              "hCenter": true
+            }
+          },
+          {
+            "type": "label",
+            "name": "LobbyMainScreen_div_1",
+            "widget": {
+              "top": 24,
+              "hCenter": true
+            },
+            "width": 640,
+            "height": 56,
+            "text": "三 國 志 ・ 生 存",
+            "styleSlot": "auto.lobby-main-screen.lobbymainscreen_div_1",
+            "textKey": "auto.lobby-main-screen.lobby-main-screen-div-1",
+            "fontSize": 40
+          },
+          {
+            "type": "label",
+            "name": "LobbyMainScreen_div_2",
+            "widget": {
+              "top": 84,
+              "hCenter": true
+            },
+            "width": 760,
+            "height": 36,
+            "text": "THREE KINGDOMS · SURVIVAL",
+            "styleSlot": "auto.lobby-main-screen.lobbymainscreen_div_2",
+            "textKey": "auto.lobby-main-screen.lobby-main-screen-div-2",
+            "fontSize": 28
+          },
+          {
+            "type": "container",
+            "name": "LobbyMainScreen_div_3",
+            "widget": {
+              "top": 124,
+              "left": 32,
+              "right": 32
+            },
+            "_ucufId": "lobby-main-screen.topbar",
+            "_visualZone": "header",
+            "width": 1016,
+            "height": 210,
+            "layout": {
+              "type": "vertical",
+              "alignItems": "start",
+              "justifyContent": "start",
+              "spacingY": 8
+            },
+            "children": [
+              {
+                "type": "container",
+                "name": "LobbyMainScreen_div_4",
+                "width": 1016,
+                "height": 100,
+                "layout": {
+                  "type": "horizontal",
+                  "alignItems": "center",
+                  "justifyContent": "start",
+                  "spacingX": 14,
+                  "paddingTop": 6,
+                  "paddingRight": 24,
+                  "paddingBottom": 6,
+                  "paddingLeft": 6
+                },
+                "children": [
+                  {
+                    "type": "container",
+                    "name": "LobbyMainScreen_div_5",
+                    "width": 180,
+                    "height": 90,
+                    "layout": {
+                      "type": "vertical"
+                    },
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "LobbyMainScreen_div_6",
+                        "width": 180,
+                        "height": 40,
+                        "text": "劉玄德",
+                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_div_6",
+                        "fontSize": 32
+                      },
+                      {
+                        "type": "label",
+                        "name": "LobbyMainScreen_div_7",
+                        "width": 300,
+                        "height": 36,
+                        "text": "LV · 42 · 義軍首領",
+                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_div_7",
+                        "textKey": "auto.lobby-main-screen.lobby-main-screen-div-7",
+                        "fontSize": 28
+                      }
+                    ],
+                    "skinLayers": [
+                      {
+                        "layerId": "LobbyMainScreen_div_8_LobbyMainScreen_div_8_baseSkin",
+                        "slotId": "auto.lobby-main-screen.lobbymainscreen_div_8",
+                        "zOrder": 0,
+                        "expand": true
+                      },
+                      {
+                        "layerId": "LobbyMainScreen_div_8_LobbyMainScreen_i_1",
+                        "slotId": "auto.lobby-main-screen.lobbymainscreen_i_1",
+                        "zOrder": 1,
+                        "expand": false,
+                        "width": 115,
+                        "height": 10
+                      }
+                    ]
+                  }
+                ],
+                "skinLayers": [
+                  {
+                    "layerId": "LobbyMainScreen_div_4_baseSkin",
+                    "slotId": "auto.lobby-main-screen.lobbymainscreen_div_4",
+                    "zOrder": -1,
+                    "expand": true
+                  },
+                  {
+                    "layerId": "LobbyMainScreen_img_1",
+                    "slotId": "auto.lobby-main-screen.lobbymainscreen_img_1",
+                    "zOrder": 0,
+                    "expand": false,
+                    "width": 68,
+                    "height": 68,
+                    "widget": {
+                      "left": 0,
+                      "right": 228,
+                      "top": 8,
+                      "bottom": 8
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "container",
+                "name": "LobbyMainScreen_div_9",
+                "width": 1016,
+                "height": 64,
+                "layout": {
+                  "type": "horizontal",
+                  "justifyContent": "start",
+                  "spacingX": 10
+                },
+                "children": [
+                  {
+                    "type": "panel",
+                    "name": "LobbyMainScreen_div_10",
+                    "width": 330,
+                    "height": 64,
+                    "layout": {
+                      "type": "horizontal",
+                      "alignItems": "center",
+                      "justifyContent": "start",
+                      "spacingX": 10,
+                      "paddingTop": 8,
+                      "paddingRight": 20,
+                      "paddingBottom": 8,
+                      "paddingLeft": 8
+                    },
+                    "skinSlot": "auto.lobby-main-screen.lobbymainscreen_div_10",
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "LobbyMainScreen_div_11",
+                        "width": 40,
+                        "height": 40,
+                        "layout": {
+                          "type": "grid",
+                          "cellHeight": 34
+                        },
+                        "text": "金",
+                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_div_11",
+                        "fontSize": 28
+                      },
+                      {
+                        "type": "label",
+                        "name": "LobbyMainScreen_span_1",
+                        "width": 120,
+                        "height": 36,
+                        "text": "248,400",
+                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_1",
+                        "textKey": "auto.lobby-main-screen.lobby-main-screen-span-1",
+                        "fontSize": 28
+                      },
+                      {
+                        "type": "label",
+                        "name": "LobbyMainScreen_span_2",
+                        "width": 40,
+                        "height": 36,
+                        "layout": {
+                          "type": "grid",
+                          "cellHeight": 28
+                        },
+                        "text": "+",
+                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_2",
+                        "fontSize": 28
+                      }
+                    ]
+                  },
+                  {
+                    "type": "panel",
+                    "name": "LobbyMainScreen_div_12",
+                    "width": 330,
+                    "height": 64,
+                    "layout": {
+                      "type": "horizontal",
+                      "alignItems": "center",
+                      "justifyContent": "start",
+                      "spacingX": 10,
+                      "paddingTop": 8,
+                      "paddingRight": 20,
+                      "paddingBottom": 8,
+                      "paddingLeft": 8
+                    },
+                    "skinSlot": "auto.lobby-main-screen.lobbymainscreen_div_12",
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "LobbyMainScreen_div_13",
+                        "width": 40,
+                        "height": 40,
+                        "layout": {
+                          "type": "grid",
+                          "cellHeight": 34
+                        },
+                        "text": "玉",
+                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_div_13",
+                        "fontSize": 28
+                      },
+                      {
+                        "type": "label",
+                        "name": "LobbyMainScreen_span_3",
+                        "width": 120,
+                        "height": 36,
+                        "text": "1,820",
+                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_3",
+                        "textKey": "auto.lobby-main-screen.lobby-main-screen-span-3",
+                        "fontSize": 28
+                      },
+                      {
+                        "type": "label",
+                        "name": "LobbyMainScreen_span_4",
+                        "width": 40,
+                        "height": 36,
+                        "layout": {
+                          "type": "grid",
+                          "cellHeight": 28
+                        },
+                        "text": "+",
+                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_4",
+                        "fontSize": 28
+                      }
+                    ]
+                  },
+                  {
+                    "type": "panel",
+                    "name": "LobbyMainScreen_div_14",
+                    "width": 330,
+                    "height": 64,
+                    "layout": {
+                      "type": "horizontal",
+                      "alignItems": "center",
+                      "justifyContent": "start",
+                      "spacingX": 10,
+                      "paddingTop": 8,
+                      "paddingRight": 20,
+                      "paddingBottom": 8,
+                      "paddingLeft": 8
+                    },
+                    "skinSlot": "auto.lobby-main-screen.lobbymainscreen_div_14",
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "LobbyMainScreen_div_15",
+                        "width": 40,
+                        "height": 40,
+                        "layout": {
+                          "type": "grid",
+                          "cellHeight": 34
+                        },
+                        "text": "糧",
+                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_div_15",
+                        "fontSize": 28
+                      },
+                      {
+                        "type": "label",
+                        "name": "LobbyMainScreen_span_5",
+                        "width": 120,
+                        "height": 36,
+                        "text": "6,400",
+                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_5",
+                        "textKey": "auto.lobby-main-screen.lobby-main-screen-span-5",
+                        "fontSize": 28
+                      },
+                      {
+                        "type": "label",
+                        "name": "LobbyMainScreen_span_6",
+                        "width": 40,
+                        "height": 36,
+                        "layout": {
+                          "type": "grid",
+                          "cellHeight": 28
+                        },
+                        "text": "+",
+                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_6",
+                        "fontSize": 28
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "container",
+            "name": "LobbyMainScreen_nav_1",
+            "widget": {
+              "top": 1690,
+              "left": 32,
+              "right": 32
+            },
+            "width": 1016,
+            "height": 112,
+            "layout": {
+              "type": "horizontal",
+              "alignItems": "center",
+              "justifyContent": "space-between"
+            },
+            "children": [
+              {
+                "type": "panel",
+                "name": "LobbyMainScreen_div_16",
+                "width": 196,
+                "height": 112,
+                "_motionId": "lobby-main-screen_div_16.transition",
+                "layout": {
+                  "type": "vertical",
+                  "alignItems": "center",
+                  "justifyContent": "center",
+                  "spacingY": 6
+                },
+                "skinSlot": "auto.lobby-main-screen.lobbymainscreen_div_16",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "LobbyMainScreen_span_7",
+                    "width": 48,
+                    "height": 48,
+                    "layout": {
+                      "type": "grid",
+                      "cellHeight": 40
+                    },
+                    "text": "帥",
+                    "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_7",
+                    "fontSize": 40
+                  },
+                  {
+                    "type": "label",
+                    "name": "LobbyMainScreen_span_8",
+                    "width": 110,
+                    "height": 36,
+                    "text": "LOBBY",
+                    "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_8",
+                    "fontSize": 28
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "LobbyMainScreen_div_17",
+                "width": 196,
+                "height": 112,
+                "_motionId": "lobby-main-screen_div_17.transition",
+                "layout": {
+                  "type": "vertical",
+                  "alignItems": "center",
+                  "justifyContent": "center",
+                  "spacingY": 6
+                },
+                "skinSlot": "auto.lobby-main-screen.lobbymainscreen_div_17",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "LobbyMainScreen_span_9",
+                    "width": 48,
+                    "height": 48,
+                    "layout": {
+                      "type": "grid",
+                      "cellHeight": 40
+                    },
+                    "text": "鑑",
+                    "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_9",
+                    "fontSize": 40
+                  },
+                  {
+                    "type": "label",
+                    "name": "LobbyMainScreen_span_10",
+                    "width": 110,
+                    "height": 36,
+                    "text": "CODEX",
+                    "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_10",
+                    "fontSize": 28
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "LobbyMainScreen_div_18",
+                "width": 196,
+                "height": 112,
+                "_motionId": "lobby-main-screen_div_18.transition",
+                "layout": {
+                  "type": "vertical",
+                  "alignItems": "center",
+                  "justifyContent": "center",
+                  "spacingY": 6
+                },
+                "skinSlot": "auto.lobby-main-screen.lobbymainscreen_div_18",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "LobbyMainScreen_span_11",
+                    "width": 48,
+                    "height": 48,
+                    "layout": {
+                      "type": "grid",
+                      "cellHeight": 40
+                    },
+                    "text": "符",
+                    "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_11",
+                    "fontSize": 40
+                  },
+                  {
+                    "type": "label",
+                    "name": "LobbyMainScreen_span_12",
+                    "width": 110,
+                    "height": 36,
+                    "text": "GACHA",
+                    "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_12",
+                    "fontSize": 28
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "LobbyMainScreen_div_19",
+                "width": 196,
+                "height": 112,
+                "_motionId": "lobby-main-screen_div_19.transition",
+                "layout": {
+                  "type": "vertical",
+                  "alignItems": "center",
+                  "justifyContent": "center",
+                  "spacingY": 6
+                },
+                "skinSlot": "auto.lobby-main-screen.lobbymainscreen_div_19",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "LobbyMainScreen_span_13",
+                    "width": 48,
+                    "height": 48,
+                    "layout": {
+                      "type": "grid",
+                      "cellHeight": 40
+                    },
+                    "text": "市",
+                    "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_13",
+                    "fontSize": 40
+                  },
+                  {
+                    "type": "label",
+                    "name": "LobbyMainScreen_span_14",
+                    "width": 110,
+                    "height": 36,
+                    "text": "SHOP",
+                    "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_14",
+                    "fontSize": 28
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "LobbyMainScreen_div_20",
+                "width": 196,
+                "height": 112,
+                "_motionId": "lobby-main-screen_div_20.transition",
+                "layout": {
+                  "type": "vertical",
+                  "alignItems": "center",
+                  "justifyContent": "center",
+                  "spacingY": 6
+                },
+                "skinSlot": "auto.lobby-main-screen.lobbymainscreen_div_20",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "LobbyMainScreen_span_15",
+                    "width": 48,
+                    "height": 48,
+                    "layout": {
+                      "type": "grid",
+                      "cellHeight": 40
+                    },
+                    "text": "信",
+                    "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_15",
+                    "fontSize": 40
+                  },
+                  {
+                    "type": "label",
+                    "name": "LobbyMainScreen_span_16",
+                    "width": 110,
+                    "height": 36,
+                    "text": "MAIL",
+                    "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_16",
+                    "fontSize": 28
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "LobbyMainScreen_div_22",
+            "widget": {
+              "top": 1020,
+              "hCenter": true
+            },
+            "_ucufId": "lobby-main-screen.hero-name",
+            "width": 300,
+            "height": 81,
+            "text": "關 羽",
+            "styleSlot": "auto.lobby-main-screen.lobbymainscreen_div_22",
+            "_contract": "general.name"
+          },
+          {
+            "type": "label",
+            "name": "LobbyMainScreen_div_23",
+            "widget": {
+              "top": 1104,
+              "hCenter": true
+            },
+            "width": 640,
+            "height": 36,
+            "text": "YUN CHANG · SSR",
+            "styleSlot": "auto.lobby-main-screen.lobbymainscreen_div_23",
+            "textKey": "auto.lobby-main-screen.lobby-main-screen-div-23",
+            "fontSize": 28
+          },
+          {
+            "type": "container",
+            "name": "LobbyMainScreen_div_24",
+            "widget": {
+              "top": 1140,
+              "left": 32,
+              "right": 32
+            },
+            "width": 1016,
+            "height": 556,
+            "layout": {
+              "type": "vertical",
+              "justifyContent": "start",
+              "spacingY": 14
+            },
+            "children": [
+              {
+                "type": "panel",
+                "name": "LobbyMainScreen_div_25",
+                "width": 1016,
+                "height": 176,
+                "_motionId": "lobby-main-screen_div_25.transition",
+                "layout": {
+                  "type": "vertical"
+                },
+                "skinSlot": "auto.lobby-main-screen.lobbymainscreen_div_25",
+                "children": [
+                  {
+                    "type": "container",
+                    "name": "LobbyMainScreen_div_26",
+                    "width": 980,
+                    "height": 72,
+                    "layout": {
+                      "type": "horizontal",
+                      "alignItems": "center",
+                      "justifyContent": "space-between",
+                      "paddingTop": 12,
+                      "paddingRight": 16,
+                      "paddingBottom": 12,
+                      "paddingLeft": 16
+                    },
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "LobbyMainScreen_div_27",
+                        "width": 700,
+                        "height": 48,
+                        "text": "赤壁之戰 · 限時",
+                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_div_27",
+                        "textKey": "auto.lobby-main-screen.lobby-main-screen-div-27",
+                        "fontSize": 40
+                      },
+                      {
+                        "type": "label",
+                        "name": "LobbyMainScreen_div_28",
+                        "width": 150,
+                        "height": 36,
+                        "text": "LIMITED",
+                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_div_28",
+                        "fontSize": 28
+                      }
+                    ]
+                  },
+                  {
+                    "type": "label",
+                    "name": "LobbyMainScreen_div_29",
+                    "width": 980,
+                    "height": 44,
+                    "text": "火燒連環船。集結三千水師共破百萬雄兵。",
+                    "styleSlot": "auto.lobby-main-screen.lobbymainscreen_div_29",
+                    "textKey": "auto.lobby-main-screen.lobby-main-screen-div-29",
+                    "fontSize": 28
+                  },
+                  {
+                    "type": "container",
+                    "name": "LobbyMainScreen_div_30",
+                    "_ucufId": "lobby-main-screen.ev-footer",
+                    "_visualZone": "footer",
+                    "width": 980,
+                    "height": 56,
+                    "layout": {
+                      "type": "horizontal",
+                      "justifyContent": "space-between",
+                      "paddingTop": 8,
+                      "paddingRight": 16,
+                      "paddingBottom": 12,
+                      "paddingLeft": 16
+                    },
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "LobbyMainScreen_span_17",
+                        "width": 400,
+                        "height": 36,
+                        "text": "剩餘 · 2 日 14 時",
+                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_17",
+                        "textKey": "auto.lobby-main-screen.lobby-main-screen-span-17",
+                        "fontSize": 28
+                      },
+                      {
+                        "type": "label",
+                        "name": "LobbyMainScreen_span_18",
+                        "width": 90,
+                        "height": 36,
+                        "text": "參戰",
+                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_18",
+                        "fontSize": 28
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "LobbyMainScreen_div_31",
+                "width": 1016,
+                "height": 176,
+                "_motionId": "lobby-main-screen_div_31.transition",
+                "layout": {
+                  "type": "vertical"
+                },
+                "skinSlot": "auto.lobby-main-screen.lobbymainscreen_div_31",
+                "children": [
+                  {
+                    "type": "container",
+                    "name": "LobbyMainScreen_div_32",
+                    "width": 980,
+                    "height": 72,
+                    "layout": {
+                      "type": "horizontal",
+                      "alignItems": "center",
+                      "justifyContent": "space-between",
+                      "paddingTop": 12,
+                      "paddingRight": 16,
+                      "paddingBottom": 12,
+                      "paddingLeft": 16
+                    },
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "LobbyMainScreen_div_33",
+                        "width": 700,
+                        "height": 48,
+                        "text": "兵符轉蛋 · 雲長降臨",
+                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_div_33",
+                        "textKey": "auto.lobby-main-screen.lobby-main-screen-div-33",
+                        "fontSize": 40
+                      },
+                      {
+                        "type": "label",
+                        "name": "LobbyMainScreen_div_34",
+                        "width": 150,
+                        "height": 36,
+                        "text": "NEW",
+                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_div_34",
+                        "fontSize": 28
+                      }
+                    ]
+                  },
+                  {
+                    "type": "label",
+                    "name": "LobbyMainScreen_div_35",
+                    "width": 980,
+                    "height": 44,
+                    "text": "首抽保底必得 SSR。10 連送紅玉 100。",
+                    "styleSlot": "auto.lobby-main-screen.lobbymainscreen_div_35",
+                    "textKey": "auto.lobby-main-screen.lobby-main-screen-div-35",
+                    "fontSize": 28
+                  },
+                  {
+                    "type": "container",
+                    "name": "LobbyMainScreen_div_36",
+                    "_ucufId": "lobby-main-screen.ev-footer-2",
+                    "_visualZone": "footer",
+                    "width": 980,
+                    "height": 56,
+                    "layout": {
+                      "type": "horizontal",
+                      "justifyContent": "space-between",
+                      "paddingTop": 8,
+                      "paddingRight": 16,
+                      "paddingBottom": 12,
+                      "paddingLeft": 16
+                    },
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "LobbyMainScreen_span_19",
+                        "width": 400,
+                        "height": 36,
+                        "text": "新人池 · 開放中",
+                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_19",
+                        "textKey": "auto.lobby-main-screen.lobby-main-screen-span-19",
+                        "fontSize": 28
+                      },
+                      {
+                        "type": "label",
+                        "name": "LobbyMainScreen_span_20",
+                        "width": 90,
+                        "height": 36,
+                        "text": "前往",
+                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_20",
+                        "fontSize": 28
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "LobbyMainScreen_div_37",
+                "width": 1016,
+                "height": 176,
+                "_motionId": "lobby-main-screen_div_37.transition",
+                "layout": {
+                  "type": "vertical"
+                },
+                "skinSlot": "auto.lobby-main-screen.lobbymainscreen_div_37",
+                "children": [
+                  {
+                    "type": "container",
+                    "name": "LobbyMainScreen_div_38",
+                    "width": 980,
+                    "height": 72,
+                    "layout": {
+                      "type": "horizontal",
+                      "alignItems": "center",
+                      "justifyContent": "space-between",
+                      "paddingTop": 12,
+                      "paddingRight": 16,
+                      "paddingBottom": 12,
+                      "paddingLeft": 16
+                    },
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "LobbyMainScreen_div_39",
+                        "width": 700,
+                        "height": 48,
+                        "text": "每日晨報 · 軍情",
+                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_div_39",
+                        "textKey": "auto.lobby-main-screen.lobby-main-screen-div-39",
+                        "fontSize": 40
+                      },
+                      {
+                        "type": "label",
+                        "name": "LobbyMainScreen_div_40",
+                        "width": 150,
+                        "height": 36,
+                        "text": "DAILY",
+                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_div_40",
+                        "fontSize": 28
+                      }
+                    ]
+                  },
+                  {
+                    "type": "label",
+                    "name": "LobbyMainScreen_div_41",
+                    "width": 980,
+                    "height": 44,
+                    "text": "領取每日登入獎勵、查看戰令進度。",
+                    "styleSlot": "auto.lobby-main-screen.lobbymainscreen_div_41",
+                    "textKey": "auto.lobby-main-screen.lobby-main-screen-div-41",
+                    "fontSize": 28
+                  },
+                  {
+                    "type": "container",
+                    "name": "LobbyMainScreen_div_42",
+                    "_ucufId": "lobby-main-screen.ev-footer-3",
+                    "_visualZone": "footer",
+                    "width": 980,
+                    "height": 56,
+                    "layout": {
+                      "type": "horizontal",
+                      "justifyContent": "space-between",
+                      "paddingTop": 8,
+                      "paddingRight": 16,
+                      "paddingBottom": 12,
+                      "paddingLeft": 16
+                    },
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "LobbyMainScreen_span_21",
+                        "width": 400,
+                        "height": 36,
+                        "text": "已重置 · 05:00",
+                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_21",
+                        "textKey": "auto.lobby-main-screen.lobby-main-screen-span-21",
+                        "fontSize": 28
+                      },
+                      {
+                        "type": "label",
+                        "name": "LobbyMainScreen_span_22",
+                        "width": 90,
+                        "height": 36,
+                        "text": "領取",
+                        "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_22",
+                        "fontSize": 28
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "container",
+            "name": "LobbyMainScreen_div_43",
+            "widget": {
+              "top": 24,
+              "right": 32
+            },
+            "_ucufId": "lobby-main-screen.tabs",
+            "_visualZone": "tabBar",
+            "width": 274,
+            "height": 86,
+            "layout": {
+              "type": "horizontal",
+              "justifyContent": "start",
+              "spacingX": 8
+            },
+            "children": [
+              {
+                "type": "label",
+                "name": "LobbyMainScreen_div_44",
+                "width": 86,
+                "height": 86,
+                "skinSlot": "auto.lobby-main-screen.lobbymainscreen_div_44",
+                "text": "⚙",
+                "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_23",
+                "fontSize": 32
+              },
+              {
+                "type": "label",
+                "name": "LobbyMainScreen_div_45",
+                "width": 86,
+                "height": 86,
+                "skinSlot": "auto.lobby-main-screen.lobbymainscreen_div_45",
+                "text": "♖",
+                "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_24",
+                "fontSize": 32
+              },
+              {
+                "type": "label",
+                "name": "LobbyMainScreen_div_46",
+                "width": 86,
+                "height": 86,
+                "skinSlot": "auto.lobby-main-screen.lobbymainscreen_div_46",
+                "text": "☰",
+                "styleSlot": "auto.lobby-main-screen.lobbymainscreen_span_25",
+                "fontSize": 32
+              }
+            ]
+          },
+          {
+            "type": "container",
+            "name": "LobbyMainScreen_div_47",
+            "widget": {
+              "top": 1590,
+              "hCenter": true
+            },
+            "width": 594,
+            "height": 68,
+            "layout": {
+              "type": "horizontal",
+              "justifyContent": "start",
+              "spacingX": 12
+            },
+            "children": [
+              {
+                "type": "button",
+                "name": "LobbyMainScreen_button_1",
+                "width": 182,
+                "height": 68,
+                "_motionId": "lobby-main-screen_button_1.transition",
+                "layout": {
+                  "type": "horizontal",
+                  "alignItems": "center",
+                  "justifyContent": "start",
+                  "spacingX": 14,
+                  "paddingTop": 0,
+                  "paddingRight": 36,
+                  "paddingBottom": 0,
+                  "paddingLeft": 36
+                },
+                "skinSlot": "auto.lobby-main-screen.lobbymainscreen_button_1"
+              },
+              {
+                "type": "button",
+                "name": "LobbyMainScreen_button_2",
+                "width": 260,
+                "height": 68,
+                "_motionId": "lobby-main-screen_button_2.transition",
+                "layout": {
+                  "type": "horizontal",
+                  "alignItems": "center",
+                  "justifyContent": "center",
+                  "spacingX": 14,
+                  "paddingTop": 0,
+                  "paddingRight": 36,
+                  "paddingBottom": 0,
+                  "paddingLeft": 36
+                },
+                "skinSlot": "auto.lobby-main-screen.lobbymainscreen_button_2"
+              },
+              {
+                "type": "button",
+                "name": "LobbyMainScreen_button_3",
+                "width": 129,
+                "height": 68,
+                "_motionId": "lobby-main-screen_button_3.transition",
+                "layout": {
+                  "type": "horizontal",
+                  "alignItems": "center",
+                  "justifyContent": "start",
+                  "spacingX": 14,
+                  "paddingTop": 0,
+                  "paddingRight": 36,
+                  "paddingBottom": 0,
+                  "paddingLeft": 36
+                },
+                "skinSlot": "auto.lobby-main-screen.lobbymainscreen_button_3"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "container",
+        "name": "GameplayNavigation",
+        "widget": {
+          "left": 24,
+          "right": 24,
+          "bottom": 24
+        },
+        "height": 88,
+        "layout": {
+          "type": "horizontal",
+          "justifyContent": "center",
+          "spacingX": 12
+        },
+        "children": [
+          {
+            "type": "button",
+            "name": "GameplayBattle",
+            "id": "btnBattle",
+            "width": "15%",
+            "height": 88,
+            "skinSlot": "auto.lobby-main-screen.lobbymainscreen_button_1",
+            "children": [
+              {
+                "type": "label",
+                "name": "GameplayBattleLabel",
+                "widget": {
+                  "left": 8,
+                  "right": 8,
+                  "vCenter": true
+                },
+                "height": 40,
+                "textKey": "UI_NAV_BATTLE",
+                "styleSlot": "lobby.gameplay.nav.label",
+                "fontSize": 32
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "GameplayGenerals",
+            "id": "btnGenerals",
+            "width": "15%",
+            "height": 88,
+            "skinSlot": "auto.lobby-main-screen.lobbymainscreen_button_1",
+            "children": [
+              {
+                "type": "label",
+                "name": "GameplayGeneralsLabel",
+                "widget": {
+                  "left": 8,
+                  "right": 8,
+                  "vCenter": true
+                },
+                "height": 40,
+                "textKey": "UI_NAV_GENERALS",
+                "styleSlot": "lobby.gameplay.nav.label",
+                "fontSize": 32
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "GameplaySupportCard",
+            "id": "btnSupportCard",
+            "width": "15%",
+            "height": 88,
+            "skinSlot": "auto.lobby-main-screen.lobbymainscreen_button_1",
+            "children": [
+              {
+                "type": "label",
+                "name": "GameplaySupportCardLabel",
+                "widget": {
+                  "left": 8,
+                  "right": 8,
+                  "vCenter": true
+                },
+                "height": 40,
+                "textKey": "UI_NAV_SUPPORT",
+                "styleSlot": "lobby.gameplay.nav.label",
+                "fontSize": 32
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "GameplayGacha",
+            "id": "btnGacha",
+            "width": "15%",
+            "height": 88,
+            "skinSlot": "auto.lobby-main-screen.lobbymainscreen_button_1",
+            "children": [
+              {
+                "type": "label",
+                "name": "GameplayGachaLabel",
+                "widget": {
+                  "left": 8,
+                  "right": 8,
+                  "vCenter": true
+                },
+                "height": 40,
+                "textKey": "UI_NAV_GACHA",
+                "styleSlot": "lobby.gameplay.nav.label",
+                "fontSize": 32
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "GameplayShop",
+            "id": "btnShop",
+            "width": "15%",
+            "height": 88,
+            "skinSlot": "auto.lobby-main-screen.lobbymainscreen_button_1",
+            "children": [
+              {
+                "type": "label",
+                "name": "GameplayShopLabel",
+                "widget": {
+                  "left": 8,
+                  "right": 8,
+                  "vCenter": true
+                },
+                "height": 40,
+                "textKey": "UI_NAV_SHOP",
+                "styleSlot": "lobby.gameplay.nav.label",
+                "fontSize": 32
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "GameplayFloodBattle",
+            "id": "btnFloodBattle",
+            "width": "15%",
+            "height": 88,
+            "skinSlot": "auto.lobby-main-screen.lobbymainscreen_button_1",
+            "children": [
+              {
+                "type": "label",
+                "name": "GameplayFloodBattleLabel",
+                "widget": {
+                  "left": 8,
+                  "right": 8,
+                  "vCenter": true
+                },
+                "height": 40,
+                "textKey": "UI_NAV_FLOOD",
+                "styleSlot": "lobby.gameplay.nav.label",
+                "fontSize": 32
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "button",
+        "name": "PrisonCellEntry",
+        "id": "btnPrisonCell",
+        "widget": {
+          "top": 620,
+          "right": 32
+        },
+        "width": 240,
+        "height": 88,
+        "skinSlot": "prison.entry.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "PrisonCellEntryLabel",
+            "id": "prisonCellEntryLabel",
+            "widget": {
+              "vCenter": true,
+              "left": 0,
+              "right": 0
+            },
+            "height": 40,
+            "text": "監獄",
+            "styleSlot": "prison.entry.label",
+            "fontSize": 32
+          }
+        ]
+      }
+    ]
+  }
+}

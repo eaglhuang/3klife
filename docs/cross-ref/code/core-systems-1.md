@@ -118,7 +118,6 @@
 | FemaleSourcePresenter.ts | doc_spec_0003 | 概: 女武將資訊頁的來源標籤（純邏輯，不依賴 cc） |
 | FemaleSystemState.ts | doc_spec_0151 | 概: 女性來源系統的存檔狀態（純邏輯，不依賴 cc） |
 | FertilityBoost.ts | doc_spec_0036 | 概: 安胎藥的受孕率倍率（純邏輯，不依賴 cc）。 |
-| FirstBattleTutorial.ts | doc_spec_0031 | 概: 首戰教學戰的提示順序（純邏輯，不依賴 cc） |
 | FriendBorrow.ts | doc_spec_0027 | 概: 好友借用教官（MENT-14，純邏輯，不依賴 cc） |
 | FunLineLibrary.ts | doc_spec_0004 | 概: 趣味台詞彩蛋庫與使用規則（純資料與查詢，不依賴 cc） |
 | GachaCurrency.ts | doc_spec_0042 | 概: 轉蛋貨幣分流與扣款規則（純邏輯，不依賴 cc） |

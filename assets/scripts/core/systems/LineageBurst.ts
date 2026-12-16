@@ -3,7 +3,7 @@
  * LineageBurst — 學府傳承爆發擲骰與結算純邏輯（不依賴 cc）
  *
  * 規則要點：
- * - 第 13、25 回合開春各爆發一次；參與者為兩位傳承師（role teacher）與至多四位祖代（role grand）。
+ * - 爆發回合由 lineage-burst-config.json 的 burstRounds 決定（12/11 使用者裁定：第 10、28 回合各一次）；參與者為兩位傳承師（role teacher）與至多四位祖代（role grand）。
  * - 每位參與者獨立擲骰：p = clamp(base[role] + compatTotal × compatMul, pMin, pMax)；
  *   方針 risk 乘 pMul、odd 對鎖定傳承師乘 focusPMul（乘完再夾上限）。
  * - 每次觸發給屬性 +N（statMin～statMax）與一個提示（技能 60／奧義 40；無奧義者只給技能）。
@@ -97,6 +97,8 @@ export interface BurstRoundInput {
     saveSeed: number;
     /** 孩子識別鍵（generalId#incarnation） */
     childKey: string;
+    /** 觸發機率外加百分點（出身天賦）；缺值為 0 */
+    chanceBonusPct?: number;
 }
 
 export interface GraduationAwaken {
@@ -152,6 +154,7 @@ export function triggerChance(
     c: BurstContributor,
     policy: BurstPolicyId,
     config: BurstConfig = BURST_CONFIG_DEFAULT(),
+    bonusPct = 0,
 ): number {
     const compat = clamp(c.compatTotal, -config.compatCap, config.compatCap);
     let p = config.base[c.role] + compat * config.compatMul;
@@ -162,6 +165,8 @@ export function triggerChance(
     if (policy === 'odd' && c.focus && def.focusPMul !== undefined) {
         p *= def.focusPMul;
     }
+    // 出身天賦等外加的機率加成（百分點），仍受 pMin／pMax 夾住
+    if (Number.isFinite(bonusPct) && bonusPct > 0) p += bonusPct / 100;
     return clamp(p, config.pMin, config.pMax);
 }
 
@@ -210,7 +215,7 @@ export function rollBurst(
     };
 
     input.contributors.forEach((c, idx) => {
-        const p = triggerChance(c, input.policy, config);
+        const p = triggerChance(c, input.policy, config, input.chanceBonusPct);
         if (rng() < p) {
             hitSet.add(idx);
             hits.push(makeHit(idx));
@@ -223,7 +228,7 @@ export function rollBurst(
         let bestP = -1;
         input.contributors.forEach((c, idx) => {
             if (hitSet.has(idx)) return;
-            const p = triggerChance(c, input.policy, config);
+            const p = triggerChance(c, input.policy, config, input.chanceBonusPct);
             if (p > bestP) {
                 bestP = p;
                 bestIdx = idx;

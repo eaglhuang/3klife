@@ -1,0 +1,490 @@
+{
+  "schema": "mission-def.v1",
+  "id": "EXP_MOUNTAIN_HERBS",
+  "version": 1,
+  "theme": "expedition",
+  "difficulty": "EASY",
+  "tags": [
+    "expedition",
+    "herb"
+  ],
+  "meta": {
+    "origin": "authored",
+    "note": "手寫任務：山中採藥，老參所在依情報揭露。"
+  },
+  "text": {
+    "title": "山中採藥",
+    "brief": "山裡的藥圃快被採空了，城裡的醫館催著要一批好藥材。",
+    "detail": "山路陡，林子深，採藥人常在這裡迷路。你要帶幾個人上山，把好藥找齊，也要記得下山的路。"
+  },
+  "facts": [
+    {
+      "key": "herb_spot",
+      "label": "藥材的所在",
+      "levels": [
+        {
+          "minIntel": 1,
+          "text": "山裡的藥草長得到處都是，卻沒有哪一片特別好。"
+        },
+        {
+          "minIntel": 35,
+          "text": "採藥的老人說，北坡有一片只有春天才開的草。"
+        },
+        {
+          "minIntel": 70,
+          "text": "那片草的根下，埋著一株很久沒人見過的老參。"
+        }
+      ],
+      "decoy": "老參的傳說多半是山裡人編的，當不得真。"
+    }
+  ],
+  "requirement": {
+    "slots": 1,
+    "keyStats": {
+      "str": 1,
+      "lea": 0.4
+    },
+    "preferTags": [
+      "bookish"
+    ],
+    "avoidTags": []
+  },
+  "timing": {
+    "durationSeasons": 1,
+    "expireSeasons": 2
+  },
+  "variants": [
+    {
+      "id": "FOOTPATH",
+      "weight": 50
+    },
+    {
+      "id": "RIDGE",
+      "weight": 50
+    }
+  ],
+  "intel": {
+    "initial": 30,
+    "jitter": 10,
+    "sources": {
+      "wait": {
+        "delta": 20
+      }
+    }
+  },
+  "branches": [
+    {
+      "id": "B_EXP_MOUNTAIN_HERBS_LOW",
+      "when": {
+        "minIntel": 0,
+        "maxIntel": 34
+      },
+      "objective": {
+        "id": "gather_nearby",
+        "text": "先在近處採一批常用的草藥"
+      },
+      "presented": {
+        "hints": [
+          "山裡草藥很多，但品質參差"
+        ]
+      },
+      "modifiers": {
+        "successDelta": -0.12,
+        "rewardMul": 0.85,
+        "riskMul": 1.4
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.05,
+        "disasterRatio": 0.3,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "你挖到了老參，醫館的掌櫃親自出門迎你。",
+            "effects": [
+              {
+                "kind": "resource",
+                "res": "gold",
+                "amount": 60
+              },
+              {
+                "kind": "fame",
+                "amount": 5
+              },
+              {
+                "kind": "flag",
+                "set": "herb_ginseng_found",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "FOOTPATH",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你採齊了一批好藥，醫館按價收了下來。",
+                    "effects": [
+                      {
+                        "kind": "resource",
+                        "res": "gold",
+                        "amount": 30
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 12
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "RIDGE",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你認得幾味少見的藥草，採藥的隊伍走得很穩。",
+                    "effects": [
+                      {
+                        "kind": "resource",
+                        "res": "gold",
+                        "amount": 20
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 14
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "藥採得不夠多，只能勉強交差。",
+              "effects": [
+                {
+                  "kind": "resource",
+                  "res": "gold",
+                  "amount": 10
+                },
+                {
+                  "kind": "generalExp",
+                  "amount": 5
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "山上起了霧，你們在林子裡兜了半天才下山，什麼都沒採到。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 4
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "山路上一塊碎石滑下，你的腿被壓傷，只能讓同伴抬著下山。",
+            "effects": [
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 2
+              },
+              {
+                "kind": "fame",
+                "amount": -2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "B_EXP_MOUNTAIN_HERBS_MID",
+      "when": {
+        "minIntel": 35,
+        "maxIntel": 69
+      },
+      "objective": {
+        "id": "north_slope",
+        "text": "上北坡去找老人說的那片草"
+      },
+      "presented": {
+        "hints": [
+          "老人說北坡有一片春草"
+        ]
+      },
+      "modifiers": {
+        "successDelta": -0.02,
+        "rewardMul": 1,
+        "riskMul": 1
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.08,
+        "disasterRatio": 0.2,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "你挖到了老參，醫館的掌櫃親自出門迎你。",
+            "effects": [
+              {
+                "kind": "resource",
+                "res": "gold",
+                "amount": 60
+              },
+              {
+                "kind": "fame",
+                "amount": 5
+              },
+              {
+                "kind": "flag",
+                "set": "herb_ginseng_found",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "FOOTPATH",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你採齊了一批好藥，醫館按價收了下來。",
+                    "effects": [
+                      {
+                        "kind": "resource",
+                        "res": "gold",
+                        "amount": 30
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 12
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "RIDGE",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你認得幾味少見的藥草，採藥的隊伍走得很穩。",
+                    "effects": [
+                      {
+                        "kind": "resource",
+                        "res": "gold",
+                        "amount": 20
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 14
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "藥採得不夠多，只能勉強交差。",
+              "effects": [
+                {
+                  "kind": "resource",
+                  "res": "gold",
+                  "amount": 10
+                },
+                {
+                  "kind": "generalExp",
+                  "amount": 5
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "山上起了霧，你們在林子裡兜了半天才下山，什麼都沒採到。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 4
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "山路上一塊碎石滑下，你的腿被壓傷，只能讓同伴抬著下山。",
+            "effects": [
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 2
+              },
+              {
+                "kind": "fame",
+                "amount": -2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "B_EXP_MOUNTAIN_HERBS_HIGH",
+      "when": {
+        "minIntel": 70
+      },
+      "objective": {
+        "id": "dig_ginseng",
+        "text": "挖出那株老參，連根帶土帶下山"
+      },
+      "presented": {
+        "hints": [
+          "那片草根下可能藏著老參"
+        ]
+      },
+      "modifiers": {
+        "successDelta": 0.08,
+        "rewardMul": 1.3,
+        "riskMul": 0.6
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.12,
+        "disasterRatio": 0.12,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "你挖到了老參，醫館的掌櫃親自出門迎你。",
+            "effects": [
+              {
+                "kind": "resource",
+                "res": "gold",
+                "amount": 60
+              },
+              {
+                "kind": "fame",
+                "amount": 5
+              },
+              {
+                "kind": "flag",
+                "set": "herb_ginseng_found",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "FOOTPATH",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你採齊了一批好藥，醫館按價收了下來。",
+                    "effects": [
+                      {
+                        "kind": "resource",
+                        "res": "gold",
+                        "amount": 30
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 12
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "RIDGE",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你認得幾味少見的藥草，採藥的隊伍走得很穩。",
+                    "effects": [
+                      {
+                        "kind": "resource",
+                        "res": "gold",
+                        "amount": 20
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 14
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "藥採得不夠多，只能勉強交差。",
+              "effects": [
+                {
+                  "kind": "resource",
+                  "res": "gold",
+                  "amount": 10
+                },
+                {
+                  "kind": "generalExp",
+                  "amount": 5
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "山上起了霧，你們在林子裡兜了半天才下山，什麼都沒採到。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 4
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "山路上一塊碎石滑下，你的腿被壓傷，只能讓同伴抬著下山。",
+            "effects": [
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 2
+              },
+              {
+                "kind": "fame",
+                "amount": -2
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

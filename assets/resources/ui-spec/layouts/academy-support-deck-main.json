@@ -1,0 +1,2728 @@
+{
+  "id": "academy-support-deck-main",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "root": {
+    "type": "container",
+    "name": "AcademySupportDeckRoot",
+    "widget": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "children": [
+      {
+        "type": "panel",
+        "name": "SdBackdrop",
+        "widget": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "skinSlot": "academy.deck.backdrop.bg"
+      },
+      {
+        "type": "panel",
+        "name": "SdHeader",
+        "widget": {
+          "left": "0%",
+          "right": "0%",
+          "top": "0%",
+          "bottom": "92%"
+        },
+        "skinSlot": "academy.deck.header.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "SdTitle",
+            "widget": {
+              "left": "1.3%",
+              "right": "82%",
+              "top": "0%",
+              "bottom": "0%"
+            },
+            "id": "deckTitle",
+            "text": "",
+            "styleSlot": "academy.deck.label.title"
+          },
+          {
+            "type": "label",
+            "name": "SdSubtitle",
+            "widget": {
+              "left": "19%",
+              "right": "32%",
+              "top": "0%",
+              "bottom": "0%"
+            },
+            "id": "deckSubtitle",
+            "text": "",
+            "styleSlot": "academy.deck.label.muted"
+          },
+          {
+            "type": "label",
+            "name": "SdSlotCount",
+            "widget": {
+              "left": "70%",
+              "right": "1.3%",
+              "top": "0%",
+              "bottom": "0%"
+            },
+            "id": "deckSlotCount",
+            "text": "",
+            "styleSlot": "academy.deck.label.right"
+          }
+        ]
+      },
+      {
+        "type": "panel",
+        "name": "SdSlotsPanel",
+        "widget": {
+          "left": "1.3%",
+          "right": "67.5%",
+          "top": "9.5%",
+          "bottom": "14%"
+        },
+        "skinSlot": "academy.deck.panel.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "SdSlotsTitle",
+            "widget": {
+              "left": "3%",
+              "right": "3%",
+              "top": "0.5%",
+              "bottom": "93%"
+            },
+            "id": "deckSlotsTitle",
+            "text": "",
+            "styleSlot": "academy.deck.label.heading"
+          },
+          {
+            "type": "button",
+            "name": "SdSlot0",
+            "widget": {
+              "left": "1.5%",
+              "right": "50.5%",
+              "top": "8%",
+              "bottom": "62%"
+            },
+            "id": "btnDeckSlot0",
+            "skinSlot": "academy.deck.slot.bg",
+            "children": [
+              {
+                "type": "panel",
+                "name": "SdSlot0Glow",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "skinSlot": "academy.deck.slot.glow",
+                "id": "deckSlot0Glow"
+              },
+              {
+                "type": "panel",
+                "name": "SdSlot0Sel",
+                "widget": {
+                  "top": 4,
+                  "bottom": 4,
+                  "left": 4,
+                  "right": 4
+                },
+                "skinSlot": "academy.deck.slot.selected",
+                "id": "deckSlot0Sel"
+              },
+              {
+                "type": "container",
+                "name": "SdSlot0Body",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "id": "deckSlot0Body",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "SdSlot0Kind",
+                    "widget": {
+                      "left": "5%",
+                      "right": "62%",
+                      "top": "3%",
+                      "bottom": "81%"
+                    },
+                    "id": "deckSlot0Kind",
+                    "text": "",
+                    "styleSlot": "academy.deck.label.chip"
+                  },
+                  {
+                    "type": "label",
+                    "name": "SdSlot0Course",
+                    "widget": {
+                      "left": "42%",
+                      "right": "5%",
+                      "top": "3%",
+                      "bottom": "81%"
+                    },
+                    "id": "deckSlot0Course",
+                    "text": "",
+                    "styleSlot": "academy.deck.label.chipRight"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SdSlot0ArtBg",
+                    "widget": {
+                      "left": "5%",
+                      "right": "71%",
+                      "top": "23%",
+                      "bottom": "50%"
+                    },
+                    "skinSlot": "academy.deck.art.bg",
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "SdSlot0Art",
+                        "widget": {
+                          "top": 0,
+                          "bottom": 0,
+                          "left": 0,
+                          "right": 0
+                        },
+                        "id": "deckSlot0Art",
+                        "text": "",
+                        "styleSlot": "academy.deck.label.art"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "label",
+                    "name": "SdSlot0Name",
+                    "widget": {
+                      "left": "33%",
+                      "right": "4%",
+                      "top": "23%",
+                      "bottom": "50%"
+                    },
+                    "id": "deckSlot0Name",
+                    "text": "",
+                    "styleSlot": "academy.deck.label.name"
+                  },
+                  {
+                    "type": "label",
+                    "name": "SdSlot0Bond",
+                    "widget": {
+                      "left": "5%",
+                      "right": "5%",
+                      "top": "62%",
+                      "bottom": "20%"
+                    },
+                    "id": "deckSlot0Bond",
+                    "text": "",
+                    "styleSlot": "academy.deck.label.small"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SdSlot0BarTrack",
+                    "widget": {
+                      "left": "5%",
+                      "right": "5%",
+                      "top": "83%",
+                      "bottom": "9%"
+                    },
+                    "skinSlot": "academy.deck.bar.track",
+                    "children": [
+                      {
+                        "type": "panel",
+                        "name": "SdSlot0BarFill",
+                        "widget": {
+                          "left": 0,
+                          "top": 0,
+                          "bottom": 0
+                        },
+                        "skinSlot": "academy.deck.bar.fill",
+                        "id": "deckSlot0Fill",
+                        "width": "0%"
+                      },
+                      {
+                        "type": "panel",
+                        "name": "SdSlot0BarThreshold",
+                        "widget": {
+                          "left": "80%",
+                          "top": 0,
+                          "bottom": 0
+                        },
+                        "skinSlot": "academy.deck.bar.mark",
+                        "width": 4
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "label",
+                "name": "SdSlot0Hint",
+                "widget": {
+                  "left": "5%",
+                  "right": "5%",
+                  "top": "25%",
+                  "bottom": "25%"
+                },
+                "id": "deckSlot0Hint",
+                "text": "",
+                "styleSlot": "academy.deck.label.hint"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "SdSlot1",
+            "widget": {
+              "left": "50.5%",
+              "right": "1.5%",
+              "top": "8%",
+              "bottom": "62%"
+            },
+            "id": "btnDeckSlot1",
+            "skinSlot": "academy.deck.slot.bg",
+            "children": [
+              {
+                "type": "panel",
+                "name": "SdSlot1Glow",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "skinSlot": "academy.deck.slot.glow",
+                "id": "deckSlot1Glow"
+              },
+              {
+                "type": "panel",
+                "name": "SdSlot1Sel",
+                "widget": {
+                  "top": 4,
+                  "bottom": 4,
+                  "left": 4,
+                  "right": 4
+                },
+                "skinSlot": "academy.deck.slot.selected",
+                "id": "deckSlot1Sel"
+              },
+              {
+                "type": "container",
+                "name": "SdSlot1Body",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "id": "deckSlot1Body",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "SdSlot1Kind",
+                    "widget": {
+                      "left": "5%",
+                      "right": "62%",
+                      "top": "3%",
+                      "bottom": "81%"
+                    },
+                    "id": "deckSlot1Kind",
+                    "text": "",
+                    "styleSlot": "academy.deck.label.chip"
+                  },
+                  {
+                    "type": "label",
+                    "name": "SdSlot1Course",
+                    "widget": {
+                      "left": "42%",
+                      "right": "5%",
+                      "top": "3%",
+                      "bottom": "81%"
+                    },
+                    "id": "deckSlot1Course",
+                    "text": "",
+                    "styleSlot": "academy.deck.label.chipRight"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SdSlot1ArtBg",
+                    "widget": {
+                      "left": "5%",
+                      "right": "71%",
+                      "top": "23%",
+                      "bottom": "50%"
+                    },
+                    "skinSlot": "academy.deck.art.bg",
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "SdSlot1Art",
+                        "widget": {
+                          "top": 0,
+                          "bottom": 0,
+                          "left": 0,
+                          "right": 0
+                        },
+                        "id": "deckSlot1Art",
+                        "text": "",
+                        "styleSlot": "academy.deck.label.art"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "label",
+                    "name": "SdSlot1Name",
+                    "widget": {
+                      "left": "33%",
+                      "right": "4%",
+                      "top": "23%",
+                      "bottom": "50%"
+                    },
+                    "id": "deckSlot1Name",
+                    "text": "",
+                    "styleSlot": "academy.deck.label.name"
+                  },
+                  {
+                    "type": "label",
+                    "name": "SdSlot1Bond",
+                    "widget": {
+                      "left": "5%",
+                      "right": "5%",
+                      "top": "62%",
+                      "bottom": "20%"
+                    },
+                    "id": "deckSlot1Bond",
+                    "text": "",
+                    "styleSlot": "academy.deck.label.small"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SdSlot1BarTrack",
+                    "widget": {
+                      "left": "5%",
+                      "right": "5%",
+                      "top": "83%",
+                      "bottom": "9%"
+                    },
+                    "skinSlot": "academy.deck.bar.track",
+                    "children": [
+                      {
+                        "type": "panel",
+                        "name": "SdSlot1BarFill",
+                        "widget": {
+                          "left": 0,
+                          "top": 0,
+                          "bottom": 0
+                        },
+                        "skinSlot": "academy.deck.bar.fill",
+                        "id": "deckSlot1Fill",
+                        "width": "0%"
+                      },
+                      {
+                        "type": "panel",
+                        "name": "SdSlot1BarThreshold",
+                        "widget": {
+                          "left": "80%",
+                          "top": 0,
+                          "bottom": 0
+                        },
+                        "skinSlot": "academy.deck.bar.mark",
+                        "width": 4
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "label",
+                "name": "SdSlot1Hint",
+                "widget": {
+                  "left": "5%",
+                  "right": "5%",
+                  "top": "25%",
+                  "bottom": "25%"
+                },
+                "id": "deckSlot1Hint",
+                "text": "",
+                "styleSlot": "academy.deck.label.hint"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "SdSlot2",
+            "widget": {
+              "left": "1.5%",
+              "right": "50.5%",
+              "top": "38.7%",
+              "bottom": "31.3%"
+            },
+            "id": "btnDeckSlot2",
+            "skinSlot": "academy.deck.slot.bg",
+            "children": [
+              {
+                "type": "panel",
+                "name": "SdSlot2Glow",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "skinSlot": "academy.deck.slot.glow",
+                "id": "deckSlot2Glow"
+              },
+              {
+                "type": "panel",
+                "name": "SdSlot2Sel",
+                "widget": {
+                  "top": 4,
+                  "bottom": 4,
+                  "left": 4,
+                  "right": 4
+                },
+                "skinSlot": "academy.deck.slot.selected",
+                "id": "deckSlot2Sel"
+              },
+              {
+                "type": "container",
+                "name": "SdSlot2Body",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "id": "deckSlot2Body",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "SdSlot2Kind",
+                    "widget": {
+                      "left": "5%",
+                      "right": "62%",
+                      "top": "3%",
+                      "bottom": "81%"
+                    },
+                    "id": "deckSlot2Kind",
+                    "text": "",
+                    "styleSlot": "academy.deck.label.chip"
+                  },
+                  {
+                    "type": "label",
+                    "name": "SdSlot2Course",
+                    "widget": {
+                      "left": "42%",
+                      "right": "5%",
+                      "top": "3%",
+                      "bottom": "81%"
+                    },
+                    "id": "deckSlot2Course",
+                    "text": "",
+                    "styleSlot": "academy.deck.label.chipRight"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SdSlot2ArtBg",
+                    "widget": {
+                      "left": "5%",
+                      "right": "71%",
+                      "top": "23%",
+                      "bottom": "50%"
+                    },
+                    "skinSlot": "academy.deck.art.bg",
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "SdSlot2Art",
+                        "widget": {
+                          "top": 0,
+                          "bottom": 0,
+                          "left": 0,
+                          "right": 0
+                        },
+                        "id": "deckSlot2Art",
+                        "text": "",
+                        "styleSlot": "academy.deck.label.art"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "label",
+                    "name": "SdSlot2Name",
+                    "widget": {
+                      "left": "33%",
+                      "right": "4%",
+                      "top": "23%",
+                      "bottom": "50%"
+                    },
+                    "id": "deckSlot2Name",
+                    "text": "",
+                    "styleSlot": "academy.deck.label.name"
+                  },
+                  {
+                    "type": "label",
+                    "name": "SdSlot2Bond",
+                    "widget": {
+                      "left": "5%",
+                      "right": "5%",
+                      "top": "62%",
+                      "bottom": "20%"
+                    },
+                    "id": "deckSlot2Bond",
+                    "text": "",
+                    "styleSlot": "academy.deck.label.small"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SdSlot2BarTrack",
+                    "widget": {
+                      "left": "5%",
+                      "right": "5%",
+                      "top": "83%",
+                      "bottom": "9%"
+                    },
+                    "skinSlot": "academy.deck.bar.track",
+                    "children": [
+                      {
+                        "type": "panel",
+                        "name": "SdSlot2BarFill",
+                        "widget": {
+                          "left": 0,
+                          "top": 0,
+                          "bottom": 0
+                        },
+                        "skinSlot": "academy.deck.bar.fill",
+                        "id": "deckSlot2Fill",
+                        "width": "0%"
+                      },
+                      {
+                        "type": "panel",
+                        "name": "SdSlot2BarThreshold",
+                        "widget": {
+                          "left": "80%",
+                          "top": 0,
+                          "bottom": 0
+                        },
+                        "skinSlot": "academy.deck.bar.mark",
+                        "width": 4
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "label",
+                "name": "SdSlot2Hint",
+                "widget": {
+                  "left": "5%",
+                  "right": "5%",
+                  "top": "25%",
+                  "bottom": "25%"
+                },
+                "id": "deckSlot2Hint",
+                "text": "",
+                "styleSlot": "academy.deck.label.hint"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "SdSlot3",
+            "widget": {
+              "left": "50.5%",
+              "right": "1.5%",
+              "top": "38.7%",
+              "bottom": "31.3%"
+            },
+            "id": "btnDeckSlot3",
+            "skinSlot": "academy.deck.slot.bg",
+            "children": [
+              {
+                "type": "panel",
+                "name": "SdSlot3Glow",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "skinSlot": "academy.deck.slot.glow",
+                "id": "deckSlot3Glow"
+              },
+              {
+                "type": "panel",
+                "name": "SdSlot3Sel",
+                "widget": {
+                  "top": 4,
+                  "bottom": 4,
+                  "left": 4,
+                  "right": 4
+                },
+                "skinSlot": "academy.deck.slot.selected",
+                "id": "deckSlot3Sel"
+              },
+              {
+                "type": "container",
+                "name": "SdSlot3Body",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "id": "deckSlot3Body",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "SdSlot3Kind",
+                    "widget": {
+                      "left": "5%",
+                      "right": "62%",
+                      "top": "3%",
+                      "bottom": "81%"
+                    },
+                    "id": "deckSlot3Kind",
+                    "text": "",
+                    "styleSlot": "academy.deck.label.chip"
+                  },
+                  {
+                    "type": "label",
+                    "name": "SdSlot3Course",
+                    "widget": {
+                      "left": "42%",
+                      "right": "5%",
+                      "top": "3%",
+                      "bottom": "81%"
+                    },
+                    "id": "deckSlot3Course",
+                    "text": "",
+                    "styleSlot": "academy.deck.label.chipRight"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SdSlot3ArtBg",
+                    "widget": {
+                      "left": "5%",
+                      "right": "71%",
+                      "top": "23%",
+                      "bottom": "50%"
+                    },
+                    "skinSlot": "academy.deck.art.bg",
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "SdSlot3Art",
+                        "widget": {
+                          "top": 0,
+                          "bottom": 0,
+                          "left": 0,
+                          "right": 0
+                        },
+                        "id": "deckSlot3Art",
+                        "text": "",
+                        "styleSlot": "academy.deck.label.art"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "label",
+                    "name": "SdSlot3Name",
+                    "widget": {
+                      "left": "33%",
+                      "right": "4%",
+                      "top": "23%",
+                      "bottom": "50%"
+                    },
+                    "id": "deckSlot3Name",
+                    "text": "",
+                    "styleSlot": "academy.deck.label.name"
+                  },
+                  {
+                    "type": "label",
+                    "name": "SdSlot3Bond",
+                    "widget": {
+                      "left": "5%",
+                      "right": "5%",
+                      "top": "62%",
+                      "bottom": "20%"
+                    },
+                    "id": "deckSlot3Bond",
+                    "text": "",
+                    "styleSlot": "academy.deck.label.small"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SdSlot3BarTrack",
+                    "widget": {
+                      "left": "5%",
+                      "right": "5%",
+                      "top": "83%",
+                      "bottom": "9%"
+                    },
+                    "skinSlot": "academy.deck.bar.track",
+                    "children": [
+                      {
+                        "type": "panel",
+                        "name": "SdSlot3BarFill",
+                        "widget": {
+                          "left": 0,
+                          "top": 0,
+                          "bottom": 0
+                        },
+                        "skinSlot": "academy.deck.bar.fill",
+                        "id": "deckSlot3Fill",
+                        "width": "0%"
+                      },
+                      {
+                        "type": "panel",
+                        "name": "SdSlot3BarThreshold",
+                        "widget": {
+                          "left": "80%",
+                          "top": 0,
+                          "bottom": 0
+                        },
+                        "skinSlot": "academy.deck.bar.mark",
+                        "width": 4
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "label",
+                "name": "SdSlot3Hint",
+                "widget": {
+                  "left": "5%",
+                  "right": "5%",
+                  "top": "25%",
+                  "bottom": "25%"
+                },
+                "id": "deckSlot3Hint",
+                "text": "",
+                "styleSlot": "academy.deck.label.hint"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "SdSlot4",
+            "widget": {
+              "left": "1.5%",
+              "right": "50.5%",
+              "top": "69.4%",
+              "bottom": "0.6%"
+            },
+            "id": "btnDeckSlot4",
+            "skinSlot": "academy.deck.slot.bg",
+            "children": [
+              {
+                "type": "panel",
+                "name": "SdSlot4Glow",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "skinSlot": "academy.deck.slot.glow",
+                "id": "deckSlot4Glow"
+              },
+              {
+                "type": "panel",
+                "name": "SdSlot4Sel",
+                "widget": {
+                  "top": 4,
+                  "bottom": 4,
+                  "left": 4,
+                  "right": 4
+                },
+                "skinSlot": "academy.deck.slot.selected",
+                "id": "deckSlot4Sel"
+              },
+              {
+                "type": "container",
+                "name": "SdSlot4Body",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "id": "deckSlot4Body",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "SdSlot4Kind",
+                    "widget": {
+                      "left": "5%",
+                      "right": "62%",
+                      "top": "3%",
+                      "bottom": "81%"
+                    },
+                    "id": "deckSlot4Kind",
+                    "text": "",
+                    "styleSlot": "academy.deck.label.chip"
+                  },
+                  {
+                    "type": "label",
+                    "name": "SdSlot4Course",
+                    "widget": {
+                      "left": "42%",
+                      "right": "5%",
+                      "top": "3%",
+                      "bottom": "81%"
+                    },
+                    "id": "deckSlot4Course",
+                    "text": "",
+                    "styleSlot": "academy.deck.label.chipRight"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SdSlot4ArtBg",
+                    "widget": {
+                      "left": "5%",
+                      "right": "71%",
+                      "top": "23%",
+                      "bottom": "50%"
+                    },
+                    "skinSlot": "academy.deck.art.bg",
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "SdSlot4Art",
+                        "widget": {
+                          "top": 0,
+                          "bottom": 0,
+                          "left": 0,
+                          "right": 0
+                        },
+                        "id": "deckSlot4Art",
+                        "text": "",
+                        "styleSlot": "academy.deck.label.art"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "label",
+                    "name": "SdSlot4Name",
+                    "widget": {
+                      "left": "33%",
+                      "right": "4%",
+                      "top": "23%",
+                      "bottom": "50%"
+                    },
+                    "id": "deckSlot4Name",
+                    "text": "",
+                    "styleSlot": "academy.deck.label.name"
+                  },
+                  {
+                    "type": "label",
+                    "name": "SdSlot4Bond",
+                    "widget": {
+                      "left": "5%",
+                      "right": "5%",
+                      "top": "62%",
+                      "bottom": "20%"
+                    },
+                    "id": "deckSlot4Bond",
+                    "text": "",
+                    "styleSlot": "academy.deck.label.small"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SdSlot4BarTrack",
+                    "widget": {
+                      "left": "5%",
+                      "right": "5%",
+                      "top": "83%",
+                      "bottom": "9%"
+                    },
+                    "skinSlot": "academy.deck.bar.track",
+                    "children": [
+                      {
+                        "type": "panel",
+                        "name": "SdSlot4BarFill",
+                        "widget": {
+                          "left": 0,
+                          "top": 0,
+                          "bottom": 0
+                        },
+                        "skinSlot": "academy.deck.bar.fill",
+                        "id": "deckSlot4Fill",
+                        "width": "0%"
+                      },
+                      {
+                        "type": "panel",
+                        "name": "SdSlot4BarThreshold",
+                        "widget": {
+                          "left": "80%",
+                          "top": 0,
+                          "bottom": 0
+                        },
+                        "skinSlot": "academy.deck.bar.mark",
+                        "width": 4
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "label",
+                "name": "SdSlot4Hint",
+                "widget": {
+                  "left": "5%",
+                  "right": "5%",
+                  "top": "25%",
+                  "bottom": "25%"
+                },
+                "id": "deckSlot4Hint",
+                "text": "",
+                "styleSlot": "academy.deck.label.hint"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "SdSlot5",
+            "widget": {
+              "left": "50.5%",
+              "right": "1.5%",
+              "top": "69.4%",
+              "bottom": "0.6%"
+            },
+            "id": "btnDeckSlot5",
+            "skinSlot": "academy.deck.slot.bg",
+            "children": [
+              {
+                "type": "panel",
+                "name": "SdSlot5Glow",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "skinSlot": "academy.deck.slot.glow",
+                "id": "deckSlot5Glow"
+              },
+              {
+                "type": "panel",
+                "name": "SdSlot5Sel",
+                "widget": {
+                  "top": 4,
+                  "bottom": 4,
+                  "left": 4,
+                  "right": 4
+                },
+                "skinSlot": "academy.deck.slot.selected",
+                "id": "deckSlot5Sel"
+              },
+              {
+                "type": "container",
+                "name": "SdSlot5Body",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "id": "deckSlot5Body",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "SdSlot5Kind",
+                    "widget": {
+                      "left": "5%",
+                      "right": "62%",
+                      "top": "3%",
+                      "bottom": "81%"
+                    },
+                    "id": "deckSlot5Kind",
+                    "text": "",
+                    "styleSlot": "academy.deck.label.chip"
+                  },
+                  {
+                    "type": "label",
+                    "name": "SdSlot5Course",
+                    "widget": {
+                      "left": "42%",
+                      "right": "5%",
+                      "top": "3%",
+                      "bottom": "81%"
+                    },
+                    "id": "deckSlot5Course",
+                    "text": "",
+                    "styleSlot": "academy.deck.label.chipRight"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SdSlot5ArtBg",
+                    "widget": {
+                      "left": "5%",
+                      "right": "71%",
+                      "top": "23%",
+                      "bottom": "50%"
+                    },
+                    "skinSlot": "academy.deck.art.bg",
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "SdSlot5Art",
+                        "widget": {
+                          "top": 0,
+                          "bottom": 0,
+                          "left": 0,
+                          "right": 0
+                        },
+                        "id": "deckSlot5Art",
+                        "text": "",
+                        "styleSlot": "academy.deck.label.art"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "label",
+                    "name": "SdSlot5Name",
+                    "widget": {
+                      "left": "33%",
+                      "right": "4%",
+                      "top": "23%",
+                      "bottom": "50%"
+                    },
+                    "id": "deckSlot5Name",
+                    "text": "",
+                    "styleSlot": "academy.deck.label.name"
+                  },
+                  {
+                    "type": "label",
+                    "name": "SdSlot5Bond",
+                    "widget": {
+                      "left": "5%",
+                      "right": "5%",
+                      "top": "62%",
+                      "bottom": "20%"
+                    },
+                    "id": "deckSlot5Bond",
+                    "text": "",
+                    "styleSlot": "academy.deck.label.small"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SdSlot5BarTrack",
+                    "widget": {
+                      "left": "5%",
+                      "right": "5%",
+                      "top": "83%",
+                      "bottom": "9%"
+                    },
+                    "skinSlot": "academy.deck.bar.track",
+                    "children": [
+                      {
+                        "type": "panel",
+                        "name": "SdSlot5BarFill",
+                        "widget": {
+                          "left": 0,
+                          "top": 0,
+                          "bottom": 0
+                        },
+                        "skinSlot": "academy.deck.bar.fill",
+                        "id": "deckSlot5Fill",
+                        "width": "0%"
+                      },
+                      {
+                        "type": "panel",
+                        "name": "SdSlot5BarThreshold",
+                        "widget": {
+                          "left": "80%",
+                          "top": 0,
+                          "bottom": 0
+                        },
+                        "skinSlot": "academy.deck.bar.mark",
+                        "width": 4
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "label",
+                "name": "SdSlot5Hint",
+                "widget": {
+                  "left": "5%",
+                  "right": "5%",
+                  "top": "25%",
+                  "bottom": "25%"
+                },
+                "id": "deckSlot5Hint",
+                "text": "",
+                "styleSlot": "academy.deck.label.hint"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "panel",
+        "name": "SdDetailPanel",
+        "widget": {
+          "left": "33.4%",
+          "right": "32.2%",
+          "top": "9.5%",
+          "bottom": "14%"
+        },
+        "skinSlot": "academy.deck.panel.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "SdDetailTitle",
+            "widget": {
+              "left": "3%",
+              "right": "3%",
+              "top": "0.5%",
+              "bottom": "93%"
+            },
+            "id": "deckDetailTitle",
+            "text": "",
+            "styleSlot": "academy.deck.label.heading"
+          },
+          {
+            "type": "label",
+            "name": "SdDetailNone",
+            "widget": {
+              "left": "5%",
+              "right": "5%",
+              "top": "30%",
+              "bottom": "40%"
+            },
+            "id": "deckDetailNone",
+            "text": "",
+            "styleSlot": "academy.deck.label.hint"
+          },
+          {
+            "type": "container",
+            "name": "SdDetailBody",
+            "widget": {
+              "top": 0,
+              "bottom": 0,
+              "left": 0,
+              "right": 0
+            },
+            "id": "deckDetailBody",
+            "children": [
+              {
+                "type": "panel",
+                "name": "SdDetailArtBg",
+                "widget": {
+                  "left": "3%",
+                  "right": "71%",
+                  "top": "8%",
+                  "bottom": "69%"
+                },
+                "skinSlot": "academy.deck.art.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "SdDetailArt",
+                    "widget": {
+                      "top": 0,
+                      "bottom": 0,
+                      "left": 0,
+                      "right": 0
+                    },
+                    "id": "deckDetailArt",
+                    "text": "",
+                    "styleSlot": "academy.deck.label.artBig"
+                  }
+                ]
+              },
+              {
+                "type": "label",
+                "name": "SdDetailName",
+                "widget": {
+                  "left": "33%",
+                  "right": "3%",
+                  "top": "8%",
+                  "bottom": "86.5%"
+                },
+                "id": "deckDetailName",
+                "text": "",
+                "styleSlot": "academy.deck.label.nameBig"
+              },
+              {
+                "type": "label",
+                "name": "SdDetailKind",
+                "widget": {
+                  "left": "33%",
+                  "right": "3%",
+                  "top": "13.5%",
+                  "bottom": "82%"
+                },
+                "id": "deckDetailKind",
+                "text": "",
+                "styleSlot": "academy.deck.label.chip"
+              },
+              {
+                "type": "label",
+                "name": "SdDetailRarity",
+                "widget": {
+                  "left": "33%",
+                  "right": "3%",
+                  "top": "18.5%",
+                  "bottom": "77.2%"
+                },
+                "id": "deckDetailRarity",
+                "text": "",
+                "styleSlot": "academy.deck.label.body"
+              },
+              {
+                "type": "label",
+                "name": "SdDetailBond",
+                "widget": {
+                  "left": "33%",
+                  "right": "3%",
+                  "top": "22.8%",
+                  "bottom": "72.9%"
+                },
+                "id": "deckDetailBond",
+                "text": "",
+                "styleSlot": "academy.deck.label.body"
+              },
+              {
+                "type": "label",
+                "name": "SdDetailBoost",
+                "widget": {
+                  "left": "33%",
+                  "right": "3%",
+                  "top": "27.1%",
+                  "bottom": "68.6%"
+                },
+                "id": "deckDetailBoost",
+                "text": "",
+                "styleSlot": "academy.deck.label.body"
+              },
+              {
+                "type": "label",
+                "name": "SdEffectTitle",
+                "widget": {
+                  "left": "3%",
+                  "right": "3%",
+                  "top": "33%",
+                  "bottom": "62%"
+                },
+                "id": "deckEffectTitle",
+                "text": "",
+                "styleSlot": "academy.deck.label.heading"
+              },
+              {
+                "type": "panel",
+                "name": "SdEffectBg",
+                "widget": {
+                  "left": "3%",
+                  "right": "3%",
+                  "top": "38.5%",
+                  "bottom": "50%"
+                },
+                "skinSlot": "academy.deck.inset.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "SdEffect",
+                    "widget": {
+                      "left": "2%",
+                      "right": "2%",
+                      "top": "4%",
+                      "bottom": "4%"
+                    },
+                    "id": "deckEffect",
+                    "text": "",
+                    "styleSlot": "academy.deck.label.wrap"
+                  }
+                ]
+              },
+              {
+                "type": "label",
+                "name": "SdBondTitle",
+                "widget": {
+                  "left": "3%",
+                  "right": "3%",
+                  "top": "51%",
+                  "bottom": "44%"
+                },
+                "id": "deckBondTitle",
+                "text": "",
+                "styleSlot": "academy.deck.label.heading"
+              },
+              {
+                "type": "panel",
+                "name": "SdBondBg",
+                "widget": {
+                  "left": "3%",
+                  "right": "3%",
+                  "top": "56.5%",
+                  "bottom": "27%"
+                },
+                "skinSlot": "academy.deck.inset.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "SdBondValue",
+                    "widget": {
+                      "left": "3%",
+                      "right": "3%",
+                      "top": "5%",
+                      "bottom": "68%"
+                    },
+                    "id": "deckBondValue",
+                    "text": "",
+                    "styleSlot": "academy.deck.label.body"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SdBondBarTrack",
+                    "widget": {
+                      "left": "3%",
+                      "right": "3%",
+                      "top": "38%",
+                      "bottom": "50%"
+                    },
+                    "skinSlot": "academy.deck.bar.track",
+                    "children": [
+                      {
+                        "type": "panel",
+                        "name": "SdBondBarFill",
+                        "widget": {
+                          "left": 0,
+                          "top": 0,
+                          "bottom": 0
+                        },
+                        "skinSlot": "academy.deck.bar.fill",
+                        "id": "deckBondFill",
+                        "width": "0%"
+                      },
+                      {
+                        "type": "panel",
+                        "name": "SdBondBarThreshold",
+                        "widget": {
+                          "left": "80%",
+                          "top": 0,
+                          "bottom": 0
+                        },
+                        "skinSlot": "academy.deck.bar.mark",
+                        "width": 4
+                      }
+                    ]
+                  },
+                  {
+                    "type": "label",
+                    "name": "SdBondNote",
+                    "widget": {
+                      "left": "3%",
+                      "right": "3%",
+                      "top": "55%",
+                      "bottom": "4%"
+                    },
+                    "id": "deckBondNote",
+                    "text": "",
+                    "styleSlot": "academy.deck.label.wrapMuted"
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "SdGlowOn",
+                "widget": {
+                  "left": "3%",
+                  "right": "38%",
+                  "top": "74.5%",
+                  "bottom": "19.5%"
+                },
+                "skinSlot": "academy.deck.glow.on",
+                "id": "deckGlowOn",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "SdGlowOnLabel",
+                    "widget": {
+                      "top": 0,
+                      "bottom": 0,
+                      "left": 0,
+                      "right": 0
+                    },
+                    "id": "deckGlowOnLabel",
+                    "text": "",
+                    "styleSlot": "academy.deck.label.glowOn"
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "SdGlowOff",
+                "widget": {
+                  "left": "3%",
+                  "right": "38%",
+                  "top": "74.5%",
+                  "bottom": "19.5%"
+                },
+                "skinSlot": "academy.deck.glow.off",
+                "id": "deckGlowOff",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "SdGlowOffLabel",
+                    "widget": {
+                      "top": 0,
+                      "bottom": 0,
+                      "left": 0,
+                      "right": 0
+                    },
+                    "id": "deckGlowOffLabel",
+                    "text": "",
+                    "styleSlot": "academy.deck.label.glowOff"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "SdRemove",
+            "widget": {
+              "left": "25%",
+              "right": "25%",
+              "top": "81.5%",
+              "bottom": "1%"
+            },
+            "id": "btnDeckRemove",
+            "skinSlot": "academy.deck.button.ghost",
+            "children": [
+              {
+                "type": "label",
+                "name": "SdRemoveLabel",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "id": "deckRemoveLabel",
+                "text": "",
+                "styleSlot": "academy.deck.label.button"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "panel",
+        "name": "SdListPanel",
+        "widget": {
+          "left": "69%",
+          "right": "1.2%",
+          "top": "9.5%",
+          "bottom": "14%"
+        },
+        "skinSlot": "academy.deck.panel.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "SdListTitle",
+            "widget": {
+              "left": "3%",
+              "right": "3%",
+              "top": "0.5%",
+              "bottom": "93%"
+            },
+            "id": "deckListTitle",
+            "text": "",
+            "styleSlot": "academy.deck.label.heading"
+          },
+          {
+            "type": "button",
+            "name": "SdFilterAll",
+            "widget": {
+              "left": "2%",
+              "right": "75%",
+              "top": "7.5%",
+              "bottom": "75.7%"
+            },
+            "id": "btnDeckFilterAll",
+            "skinSlot": "academy.deck.button.chip",
+            "children": [
+              {
+                "type": "label",
+                "name": "SdFilterAllLabel",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "id": "deckFilterAllLabel",
+                "text": "",
+                "styleSlot": "academy.deck.label.button"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "SdFilterMentor",
+            "widget": {
+              "left": "26.25%",
+              "right": "50.75%",
+              "top": "7.5%",
+              "bottom": "75.7%"
+            },
+            "id": "btnDeckFilterMentor",
+            "skinSlot": "academy.deck.button.chip",
+            "children": [
+              {
+                "type": "label",
+                "name": "SdFilterMentorLabel",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "id": "deckFilterMentorLabel",
+                "text": "",
+                "styleSlot": "academy.deck.label.button"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "SdFilterPeer",
+            "widget": {
+              "left": "50.5%",
+              "right": "26.5%",
+              "top": "7.5%",
+              "bottom": "75.7%"
+            },
+            "id": "btnDeckFilterPeer",
+            "skinSlot": "academy.deck.button.chip",
+            "children": [
+              {
+                "type": "label",
+                "name": "SdFilterPeerLabel",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "id": "deckFilterPeerLabel",
+                "text": "",
+                "styleSlot": "academy.deck.label.button"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "SdFilterScholar",
+            "widget": {
+              "left": "74.75%",
+              "right": "2.25%",
+              "top": "7.5%",
+              "bottom": "75.7%"
+            },
+            "id": "btnDeckFilterScholar",
+            "skinSlot": "academy.deck.button.chip",
+            "children": [
+              {
+                "type": "label",
+                "name": "SdFilterScholarLabel",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "id": "deckFilterScholarLabel",
+                "text": "",
+                "styleSlot": "academy.deck.label.button"
+              }
+            ]
+          },
+          {
+            "type": "scroll-view",
+            "name": "SdList",
+            "widget": {
+              "left": "2%",
+              "right": "2%",
+              "top": "25.5%",
+              "bottom": "1%"
+            },
+            "id": "deckList",
+            "skinSlot": "academy.deck.list.bg",
+            "children": [
+              {
+                "type": "container",
+                "name": "SdListContent",
+                "id": "deckListContent",
+                "width": "100%",
+                "height": 1480,
+                "children": [
+                  {
+                    "type": "button",
+                    "name": "SdRow0",
+                    "widget": {
+                      "left": 0,
+                      "right": 0
+                    },
+                    "id": "btnDeckRow0",
+                    "skinSlot": "academy.deck.row.bg",
+                    "height": 142,
+                    "children": [
+                      {
+                        "type": "panel",
+                        "name": "SdRow0ArtBg",
+                        "widget": {
+                          "left": "2%",
+                          "right": "84%",
+                          "top": "18%",
+                          "bottom": "18%"
+                        },
+                        "skinSlot": "academy.deck.art.bg",
+                        "children": [
+                          {
+                            "type": "label",
+                            "name": "SdRow0Art",
+                            "widget": {
+                              "top": 0,
+                              "bottom": 0,
+                              "left": 0,
+                              "right": 0
+                            },
+                            "id": "deckRow0Art",
+                            "text": "",
+                            "styleSlot": "academy.deck.label.art"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "label",
+                        "name": "SdRow0Name",
+                        "widget": {
+                          "left": "19%",
+                          "right": "29%",
+                          "top": "12%",
+                          "bottom": "52%"
+                        },
+                        "id": "deckRow0Name",
+                        "text": "",
+                        "styleSlot": "academy.deck.label.name"
+                      },
+                      {
+                        "type": "label",
+                        "name": "SdRow0Meta",
+                        "widget": {
+                          "left": "19%",
+                          "right": "29%",
+                          "top": "54%",
+                          "bottom": "12%"
+                        },
+                        "id": "deckRow0Meta",
+                        "text": "",
+                        "styleSlot": "academy.deck.label.small"
+                      },
+                      {
+                        "type": "button",
+                        "name": "SdRow0Add",
+                        "widget": {
+                          "left": "72%",
+                          "right": "1%",
+                          "top": "1%",
+                          "bottom": "1%"
+                        },
+                        "id": "btnDeckAdd0",
+                        "skinSlot": "academy.deck.button.add",
+                        "children": [
+                          {
+                            "type": "label",
+                            "name": "SdRow0AddLabel",
+                            "widget": {
+                              "top": 0,
+                              "bottom": 0,
+                              "left": 0,
+                              "right": 0
+                            },
+                            "id": "deckAdd0Label",
+                            "text": "",
+                            "styleSlot": "academy.deck.label.button"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "button",
+                    "name": "SdRow1",
+                    "widget": {
+                      "left": 0,
+                      "right": 0
+                    },
+                    "id": "btnDeckRow1",
+                    "skinSlot": "academy.deck.row.bg",
+                    "height": 142,
+                    "children": [
+                      {
+                        "type": "panel",
+                        "name": "SdRow1ArtBg",
+                        "widget": {
+                          "left": "2%",
+                          "right": "84%",
+                          "top": "18%",
+                          "bottom": "18%"
+                        },
+                        "skinSlot": "academy.deck.art.bg",
+                        "children": [
+                          {
+                            "type": "label",
+                            "name": "SdRow1Art",
+                            "widget": {
+                              "top": 0,
+                              "bottom": 0,
+                              "left": 0,
+                              "right": 0
+                            },
+                            "id": "deckRow1Art",
+                            "text": "",
+                            "styleSlot": "academy.deck.label.art"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "label",
+                        "name": "SdRow1Name",
+                        "widget": {
+                          "left": "19%",
+                          "right": "29%",
+                          "top": "12%",
+                          "bottom": "52%"
+                        },
+                        "id": "deckRow1Name",
+                        "text": "",
+                        "styleSlot": "academy.deck.label.name"
+                      },
+                      {
+                        "type": "label",
+                        "name": "SdRow1Meta",
+                        "widget": {
+                          "left": "19%",
+                          "right": "29%",
+                          "top": "54%",
+                          "bottom": "12%"
+                        },
+                        "id": "deckRow1Meta",
+                        "text": "",
+                        "styleSlot": "academy.deck.label.small"
+                      },
+                      {
+                        "type": "button",
+                        "name": "SdRow1Add",
+                        "widget": {
+                          "left": "72%",
+                          "right": "1%",
+                          "top": "1%",
+                          "bottom": "1%"
+                        },
+                        "id": "btnDeckAdd1",
+                        "skinSlot": "academy.deck.button.add",
+                        "children": [
+                          {
+                            "type": "label",
+                            "name": "SdRow1AddLabel",
+                            "widget": {
+                              "top": 0,
+                              "bottom": 0,
+                              "left": 0,
+                              "right": 0
+                            },
+                            "id": "deckAdd1Label",
+                            "text": "",
+                            "styleSlot": "academy.deck.label.button"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "button",
+                    "name": "SdRow2",
+                    "widget": {
+                      "left": 0,
+                      "right": 0
+                    },
+                    "id": "btnDeckRow2",
+                    "skinSlot": "academy.deck.row.bg",
+                    "height": 142,
+                    "children": [
+                      {
+                        "type": "panel",
+                        "name": "SdRow2ArtBg",
+                        "widget": {
+                          "left": "2%",
+                          "right": "84%",
+                          "top": "18%",
+                          "bottom": "18%"
+                        },
+                        "skinSlot": "academy.deck.art.bg",
+                        "children": [
+                          {
+                            "type": "label",
+                            "name": "SdRow2Art",
+                            "widget": {
+                              "top": 0,
+                              "bottom": 0,
+                              "left": 0,
+                              "right": 0
+                            },
+                            "id": "deckRow2Art",
+                            "text": "",
+                            "styleSlot": "academy.deck.label.art"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "label",
+                        "name": "SdRow2Name",
+                        "widget": {
+                          "left": "19%",
+                          "right": "29%",
+                          "top": "12%",
+                          "bottom": "52%"
+                        },
+                        "id": "deckRow2Name",
+                        "text": "",
+                        "styleSlot": "academy.deck.label.name"
+                      },
+                      {
+                        "type": "label",
+                        "name": "SdRow2Meta",
+                        "widget": {
+                          "left": "19%",
+                          "right": "29%",
+                          "top": "54%",
+                          "bottom": "12%"
+                        },
+                        "id": "deckRow2Meta",
+                        "text": "",
+                        "styleSlot": "academy.deck.label.small"
+                      },
+                      {
+                        "type": "button",
+                        "name": "SdRow2Add",
+                        "widget": {
+                          "left": "72%",
+                          "right": "1%",
+                          "top": "1%",
+                          "bottom": "1%"
+                        },
+                        "id": "btnDeckAdd2",
+                        "skinSlot": "academy.deck.button.add",
+                        "children": [
+                          {
+                            "type": "label",
+                            "name": "SdRow2AddLabel",
+                            "widget": {
+                              "top": 0,
+                              "bottom": 0,
+                              "left": 0,
+                              "right": 0
+                            },
+                            "id": "deckAdd2Label",
+                            "text": "",
+                            "styleSlot": "academy.deck.label.button"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "button",
+                    "name": "SdRow3",
+                    "widget": {
+                      "left": 0,
+                      "right": 0
+                    },
+                    "id": "btnDeckRow3",
+                    "skinSlot": "academy.deck.row.bg",
+                    "height": 142,
+                    "children": [
+                      {
+                        "type": "panel",
+                        "name": "SdRow3ArtBg",
+                        "widget": {
+                          "left": "2%",
+                          "right": "84%",
+                          "top": "18%",
+                          "bottom": "18%"
+                        },
+                        "skinSlot": "academy.deck.art.bg",
+                        "children": [
+                          {
+                            "type": "label",
+                            "name": "SdRow3Art",
+                            "widget": {
+                              "top": 0,
+                              "bottom": 0,
+                              "left": 0,
+                              "right": 0
+                            },
+                            "id": "deckRow3Art",
+                            "text": "",
+                            "styleSlot": "academy.deck.label.art"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "label",
+                        "name": "SdRow3Name",
+                        "widget": {
+                          "left": "19%",
+                          "right": "29%",
+                          "top": "12%",
+                          "bottom": "52%"
+                        },
+                        "id": "deckRow3Name",
+                        "text": "",
+                        "styleSlot": "academy.deck.label.name"
+                      },
+                      {
+                        "type": "label",
+                        "name": "SdRow3Meta",
+                        "widget": {
+                          "left": "19%",
+                          "right": "29%",
+                          "top": "54%",
+                          "bottom": "12%"
+                        },
+                        "id": "deckRow3Meta",
+                        "text": "",
+                        "styleSlot": "academy.deck.label.small"
+                      },
+                      {
+                        "type": "button",
+                        "name": "SdRow3Add",
+                        "widget": {
+                          "left": "72%",
+                          "right": "1%",
+                          "top": "1%",
+                          "bottom": "1%"
+                        },
+                        "id": "btnDeckAdd3",
+                        "skinSlot": "academy.deck.button.add",
+                        "children": [
+                          {
+                            "type": "label",
+                            "name": "SdRow3AddLabel",
+                            "widget": {
+                              "top": 0,
+                              "bottom": 0,
+                              "left": 0,
+                              "right": 0
+                            },
+                            "id": "deckAdd3Label",
+                            "text": "",
+                            "styleSlot": "academy.deck.label.button"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "button",
+                    "name": "SdRow4",
+                    "widget": {
+                      "left": 0,
+                      "right": 0
+                    },
+                    "id": "btnDeckRow4",
+                    "skinSlot": "academy.deck.row.bg",
+                    "height": 142,
+                    "children": [
+                      {
+                        "type": "panel",
+                        "name": "SdRow4ArtBg",
+                        "widget": {
+                          "left": "2%",
+                          "right": "84%",
+                          "top": "18%",
+                          "bottom": "18%"
+                        },
+                        "skinSlot": "academy.deck.art.bg",
+                        "children": [
+                          {
+                            "type": "label",
+                            "name": "SdRow4Art",
+                            "widget": {
+                              "top": 0,
+                              "bottom": 0,
+                              "left": 0,
+                              "right": 0
+                            },
+                            "id": "deckRow4Art",
+                            "text": "",
+                            "styleSlot": "academy.deck.label.art"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "label",
+                        "name": "SdRow4Name",
+                        "widget": {
+                          "left": "19%",
+                          "right": "29%",
+                          "top": "12%",
+                          "bottom": "52%"
+                        },
+                        "id": "deckRow4Name",
+                        "text": "",
+                        "styleSlot": "academy.deck.label.name"
+                      },
+                      {
+                        "type": "label",
+                        "name": "SdRow4Meta",
+                        "widget": {
+                          "left": "19%",
+                          "right": "29%",
+                          "top": "54%",
+                          "bottom": "12%"
+                        },
+                        "id": "deckRow4Meta",
+                        "text": "",
+                        "styleSlot": "academy.deck.label.small"
+                      },
+                      {
+                        "type": "button",
+                        "name": "SdRow4Add",
+                        "widget": {
+                          "left": "72%",
+                          "right": "1%",
+                          "top": "1%",
+                          "bottom": "1%"
+                        },
+                        "id": "btnDeckAdd4",
+                        "skinSlot": "academy.deck.button.add",
+                        "children": [
+                          {
+                            "type": "label",
+                            "name": "SdRow4AddLabel",
+                            "widget": {
+                              "top": 0,
+                              "bottom": 0,
+                              "left": 0,
+                              "right": 0
+                            },
+                            "id": "deckAdd4Label",
+                            "text": "",
+                            "styleSlot": "academy.deck.label.button"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "button",
+                    "name": "SdRow5",
+                    "widget": {
+                      "left": 0,
+                      "right": 0
+                    },
+                    "id": "btnDeckRow5",
+                    "skinSlot": "academy.deck.row.bg",
+                    "height": 142,
+                    "children": [
+                      {
+                        "type": "panel",
+                        "name": "SdRow5ArtBg",
+                        "widget": {
+                          "left": "2%",
+                          "right": "84%",
+                          "top": "18%",
+                          "bottom": "18%"
+                        },
+                        "skinSlot": "academy.deck.art.bg",
+                        "children": [
+                          {
+                            "type": "label",
+                            "name": "SdRow5Art",
+                            "widget": {
+                              "top": 0,
+                              "bottom": 0,
+                              "left": 0,
+                              "right": 0
+                            },
+                            "id": "deckRow5Art",
+                            "text": "",
+                            "styleSlot": "academy.deck.label.art"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "label",
+                        "name": "SdRow5Name",
+                        "widget": {
+                          "left": "19%",
+                          "right": "29%",
+                          "top": "12%",
+                          "bottom": "52%"
+                        },
+                        "id": "deckRow5Name",
+                        "text": "",
+                        "styleSlot": "academy.deck.label.name"
+                      },
+                      {
+                        "type": "label",
+                        "name": "SdRow5Meta",
+                        "widget": {
+                          "left": "19%",
+                          "right": "29%",
+                          "top": "54%",
+                          "bottom": "12%"
+                        },
+                        "id": "deckRow5Meta",
+                        "text": "",
+                        "styleSlot": "academy.deck.label.small"
+                      },
+                      {
+                        "type": "button",
+                        "name": "SdRow5Add",
+                        "widget": {
+                          "left": "72%",
+                          "right": "1%",
+                          "top": "1%",
+                          "bottom": "1%"
+                        },
+                        "id": "btnDeckAdd5",
+                        "skinSlot": "academy.deck.button.add",
+                        "children": [
+                          {
+                            "type": "label",
+                            "name": "SdRow5AddLabel",
+                            "widget": {
+                              "top": 0,
+                              "bottom": 0,
+                              "left": 0,
+                              "right": 0
+                            },
+                            "id": "deckAdd5Label",
+                            "text": "",
+                            "styleSlot": "academy.deck.label.button"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "button",
+                    "name": "SdRow6",
+                    "widget": {
+                      "left": 0,
+                      "right": 0
+                    },
+                    "id": "btnDeckRow6",
+                    "skinSlot": "academy.deck.row.bg",
+                    "height": 142,
+                    "children": [
+                      {
+                        "type": "panel",
+                        "name": "SdRow6ArtBg",
+                        "widget": {
+                          "left": "2%",
+                          "right": "84%",
+                          "top": "18%",
+                          "bottom": "18%"
+                        },
+                        "skinSlot": "academy.deck.art.bg",
+                        "children": [
+                          {
+                            "type": "label",
+                            "name": "SdRow6Art",
+                            "widget": {
+                              "top": 0,
+                              "bottom": 0,
+                              "left": 0,
+                              "right": 0
+                            },
+                            "id": "deckRow6Art",
+                            "text": "",
+                            "styleSlot": "academy.deck.label.art"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "label",
+                        "name": "SdRow6Name",
+                        "widget": {
+                          "left": "19%",
+                          "right": "29%",
+                          "top": "12%",
+                          "bottom": "52%"
+                        },
+                        "id": "deckRow6Name",
+                        "text": "",
+                        "styleSlot": "academy.deck.label.name"
+                      },
+                      {
+                        "type": "label",
+                        "name": "SdRow6Meta",
+                        "widget": {
+                          "left": "19%",
+                          "right": "29%",
+                          "top": "54%",
+                          "bottom": "12%"
+                        },
+                        "id": "deckRow6Meta",
+                        "text": "",
+                        "styleSlot": "academy.deck.label.small"
+                      },
+                      {
+                        "type": "button",
+                        "name": "SdRow6Add",
+                        "widget": {
+                          "left": "72%",
+                          "right": "1%",
+                          "top": "1%",
+                          "bottom": "1%"
+                        },
+                        "id": "btnDeckAdd6",
+                        "skinSlot": "academy.deck.button.add",
+                        "children": [
+                          {
+                            "type": "label",
+                            "name": "SdRow6AddLabel",
+                            "widget": {
+                              "top": 0,
+                              "bottom": 0,
+                              "left": 0,
+                              "right": 0
+                            },
+                            "id": "deckAdd6Label",
+                            "text": "",
+                            "styleSlot": "academy.deck.label.button"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "button",
+                    "name": "SdRow7",
+                    "widget": {
+                      "left": 0,
+                      "right": 0
+                    },
+                    "id": "btnDeckRow7",
+                    "skinSlot": "academy.deck.row.bg",
+                    "height": 142,
+                    "children": [
+                      {
+                        "type": "panel",
+                        "name": "SdRow7ArtBg",
+                        "widget": {
+                          "left": "2%",
+                          "right": "84%",
+                          "top": "18%",
+                          "bottom": "18%"
+                        },
+                        "skinSlot": "academy.deck.art.bg",
+                        "children": [
+                          {
+                            "type": "label",
+                            "name": "SdRow7Art",
+                            "widget": {
+                              "top": 0,
+                              "bottom": 0,
+                              "left": 0,
+                              "right": 0
+                            },
+                            "id": "deckRow7Art",
+                            "text": "",
+                            "styleSlot": "academy.deck.label.art"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "label",
+                        "name": "SdRow7Name",
+                        "widget": {
+                          "left": "19%",
+                          "right": "29%",
+                          "top": "12%",
+                          "bottom": "52%"
+                        },
+                        "id": "deckRow7Name",
+                        "text": "",
+                        "styleSlot": "academy.deck.label.name"
+                      },
+                      {
+                        "type": "label",
+                        "name": "SdRow7Meta",
+                        "widget": {
+                          "left": "19%",
+                          "right": "29%",
+                          "top": "54%",
+                          "bottom": "12%"
+                        },
+                        "id": "deckRow7Meta",
+                        "text": "",
+                        "styleSlot": "academy.deck.label.small"
+                      },
+                      {
+                        "type": "button",
+                        "name": "SdRow7Add",
+                        "widget": {
+                          "left": "72%",
+                          "right": "1%",
+                          "top": "1%",
+                          "bottom": "1%"
+                        },
+                        "id": "btnDeckAdd7",
+                        "skinSlot": "academy.deck.button.add",
+                        "children": [
+                          {
+                            "type": "label",
+                            "name": "SdRow7AddLabel",
+                            "widget": {
+                              "top": 0,
+                              "bottom": 0,
+                              "left": 0,
+                              "right": 0
+                            },
+                            "id": "deckAdd7Label",
+                            "text": "",
+                            "styleSlot": "academy.deck.label.button"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "button",
+                    "name": "SdRow8",
+                    "widget": {
+                      "left": 0,
+                      "right": 0
+                    },
+                    "id": "btnDeckRow8",
+                    "skinSlot": "academy.deck.row.bg",
+                    "height": 142,
+                    "children": [
+                      {
+                        "type": "panel",
+                        "name": "SdRow8ArtBg",
+                        "widget": {
+                          "left": "2%",
+                          "right": "84%",
+                          "top": "18%",
+                          "bottom": "18%"
+                        },
+                        "skinSlot": "academy.deck.art.bg",
+                        "children": [
+                          {
+                            "type": "label",
+                            "name": "SdRow8Art",
+                            "widget": {
+                              "top": 0,
+                              "bottom": 0,
+                              "left": 0,
+                              "right": 0
+                            },
+                            "id": "deckRow8Art",
+                            "text": "",
+                            "styleSlot": "academy.deck.label.art"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "label",
+                        "name": "SdRow8Name",
+                        "widget": {
+                          "left": "19%",
+                          "right": "29%",
+                          "top": "12%",
+                          "bottom": "52%"
+                        },
+                        "id": "deckRow8Name",
+                        "text": "",
+                        "styleSlot": "academy.deck.label.name"
+                      },
+                      {
+                        "type": "label",
+                        "name": "SdRow8Meta",
+                        "widget": {
+                          "left": "19%",
+                          "right": "29%",
+                          "top": "54%",
+                          "bottom": "12%"
+                        },
+                        "id": "deckRow8Meta",
+                        "text": "",
+                        "styleSlot": "academy.deck.label.small"
+                      },
+                      {
+                        "type": "button",
+                        "name": "SdRow8Add",
+                        "widget": {
+                          "left": "72%",
+                          "right": "1%",
+                          "top": "1%",
+                          "bottom": "1%"
+                        },
+                        "id": "btnDeckAdd8",
+                        "skinSlot": "academy.deck.button.add",
+                        "children": [
+                          {
+                            "type": "label",
+                            "name": "SdRow8AddLabel",
+                            "widget": {
+                              "top": 0,
+                              "bottom": 0,
+                              "left": 0,
+                              "right": 0
+                            },
+                            "id": "deckAdd8Label",
+                            "text": "",
+                            "styleSlot": "academy.deck.label.button"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "button",
+                    "name": "SdRow9",
+                    "widget": {
+                      "left": 0,
+                      "right": 0
+                    },
+                    "id": "btnDeckRow9",
+                    "skinSlot": "academy.deck.row.bg",
+                    "height": 142,
+                    "children": [
+                      {
+                        "type": "panel",
+                        "name": "SdRow9ArtBg",
+                        "widget": {
+                          "left": "2%",
+                          "right": "84%",
+                          "top": "18%",
+                          "bottom": "18%"
+                        },
+                        "skinSlot": "academy.deck.art.bg",
+                        "children": [
+                          {
+                            "type": "label",
+                            "name": "SdRow9Art",
+                            "widget": {
+                              "top": 0,
+                              "bottom": 0,
+                              "left": 0,
+                              "right": 0
+                            },
+                            "id": "deckRow9Art",
+                            "text": "",
+                            "styleSlot": "academy.deck.label.art"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "label",
+                        "name": "SdRow9Name",
+                        "widget": {
+                          "left": "19%",
+                          "right": "29%",
+                          "top": "12%",
+                          "bottom": "52%"
+                        },
+                        "id": "deckRow9Name",
+                        "text": "",
+                        "styleSlot": "academy.deck.label.name"
+                      },
+                      {
+                        "type": "label",
+                        "name": "SdRow9Meta",
+                        "widget": {
+                          "left": "19%",
+                          "right": "29%",
+                          "top": "54%",
+                          "bottom": "12%"
+                        },
+                        "id": "deckRow9Meta",
+                        "text": "",
+                        "styleSlot": "academy.deck.label.small"
+                      },
+                      {
+                        "type": "button",
+                        "name": "SdRow9Add",
+                        "widget": {
+                          "left": "72%",
+                          "right": "1%",
+                          "top": "1%",
+                          "bottom": "1%"
+                        },
+                        "id": "btnDeckAdd9",
+                        "skinSlot": "academy.deck.button.add",
+                        "children": [
+                          {
+                            "type": "label",
+                            "name": "SdRow9AddLabel",
+                            "widget": {
+                              "top": 0,
+                              "bottom": 0,
+                              "left": 0,
+                              "right": 0
+                            },
+                            "id": "deckAdd9Label",
+                            "text": "",
+                            "styleSlot": "academy.deck.label.button"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "SdListEmpty",
+            "widget": {
+              "left": "5%",
+              "right": "5%",
+              "top": "45%",
+              "bottom": "35%"
+            },
+            "id": "deckListEmpty",
+            "text": "",
+            "styleSlot": "academy.deck.label.hint"
+          }
+        ]
+      },
+      {
+        "type": "panel",
+        "name": "SdFooter",
+        "widget": {
+          "left": "0%",
+          "right": "0%",
+          "top": "87%",
+          "bottom": "0%"
+        },
+        "skinSlot": "academy.deck.footer.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "SdSumLabel",
+            "widget": {
+              "left": "1.3%",
+              "right": "34%",
+              "top": "3%",
+              "bottom": "72%"
+            },
+            "id": "deckSumLabel",
+            "text": "",
+            "styleSlot": "academy.deck.label.muted"
+          },
+          {
+            "type": "label",
+            "name": "SdSumBig",
+            "widget": {
+              "left": "1.3%",
+              "right": "34%",
+              "top": "29%",
+              "bottom": "30%"
+            },
+            "id": "deckSumBig",
+            "text": "",
+            "styleSlot": "academy.deck.label.sum"
+          },
+          {
+            "type": "label",
+            "name": "SdSumSub",
+            "widget": {
+              "left": "1.3%",
+              "right": "34%",
+              "top": "71%",
+              "bottom": "3%"
+            },
+            "id": "deckSumSub",
+            "text": "",
+            "styleSlot": "academy.deck.label.small"
+          },
+          {
+            "type": "button",
+            "name": "SdBack",
+            "widget": {
+              "left": "69%",
+              "right": "18%",
+              "top": "0%",
+              "bottom": "1%"
+            },
+            "id": "btnDeckBack",
+            "skinSlot": "academy.deck.button.ghost",
+            "children": [
+              {
+                "type": "label",
+                "name": "SdBackLabel",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "id": "deckBackLabel",
+                "text": "",
+                "styleSlot": "academy.deck.label.button"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "SdConfirm",
+            "widget": {
+              "left": "83.5%",
+              "right": "1.2%",
+              "top": "0%",
+              "bottom": "1%"
+            },
+            "id": "btnDeckConfirm",
+            "skinSlot": "academy.deck.button.primary",
+            "children": [
+              {
+                "type": "label",
+                "name": "SdConfirmLabel",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "id": "deckConfirmLabel",
+                "text": "",
+                "styleSlot": "academy.deck.label.button"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

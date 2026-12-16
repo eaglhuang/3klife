@@ -88,6 +88,10 @@
       "lane": 1,
       "x": 387
     },
+    "mkt_pharmacy": {
+      "lane": 1,
+      "x": 560
+    },
     "mkt_gamble": {
       "lane": 3,
       "x": 243
@@ -114,6 +118,11 @@
     "idleMinSec": 1.5,
     "idleMaxSec": 4,
     "spreadPx": 150
+  },
+  "enter": {
+    "chance": 0.55,
+    "insideMinSec": 6,
+    "insideMaxSec": 14
   },
   "drink": {
     "sipEverySec": 3.2,

@@ -24,6 +24,8 @@ export interface ToastOptions {
   placement?: 'top' | 'center';
   /** 短暫狀態提示（戰場版立刻取代目前一句、不補播；大廳版忽略，PROG-2-10557） */
   transient?: boolean;
+  /** 不因高層橫幅過期丟棄：被橫幅壓下後，超過排隊過期秒數仍會保留到能播（首戰撤退／2 倍速提示用，PROG-2-11308） */
+  surviveOverlay?: boolean;
 }
 
 interface QueuedToast {

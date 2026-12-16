@@ -1,5 +1,5 @@
 import { buildLineageTreePageViewModel } from '../assets/scripts/core/systems/LineageTreePageModel';
-import { lineageCellCenter, lineageCellSize } from '../assets/scripts/ui/components/lineage/LineageTreeCellLayout';
+import { LINEAGE_LEFT_RESERVE_FRAC, lineageCellCenter, lineageCellSize } from '../assets/scripts/ui/components/lineage/LineageTreeCellLayout';
 import { TestSuite, assert } from './TestRunner';
 
 /**
@@ -75,8 +75,18 @@ export function createLineageTreeCellLayoutSuite(): TestSuite {
     suite.test('格寬不超過欄距，同排相鄰格之間有留白', () => {
         for (const host of HOSTS) {
             const size = lineageCellSize(host.w, host.h);
-            const columnSpacing = host.w * 0.25;
+            const columnSpacing = host.w * 0.25 * (1 - LINEAGE_LEFT_RESERVE_FRAC);
             assert.isTrue(size.width < columnSpacing, `${host.name}：格寬 ${size.width} 不小於欄距 ${columnSpacing}`);
+        }
+    });
+
+    suite.test('左側保留寬內不排任何格：每格左緣都在保留線右側（避開左側功能鈕欄）', () => {
+        for (const host of HOSTS) {
+            const reserve = host.w * LINEAGE_LEFT_RESERVE_FRAC;
+            for (const r of rectsOf(host.w, host.h)) {
+                const leftFromHostEdge = r.left + host.w / 2;
+                assert.isTrue(leftFromHostEdge >= reserve, `${host.name}：第 ${r.slot} 格左緣 ${leftFromHostEdge} 進入左側保留寬 ${reserve}`);
+            }
         }
     });
 

@@ -1,0 +1,6 @@
+{
+  "lobby.deck.select.title": "Manual 0/4 picked",
+  "lobby.deck.select.close": "Close",
+  "lobby.deck.select.hint": "Tap cards to add or remove.\nDefault deck if none picked",
+  "lobby.deck.select.card.empty": "－"
+}

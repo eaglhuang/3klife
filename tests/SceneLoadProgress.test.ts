@@ -3,6 +3,7 @@ import { assert, TestSuite } from './TestRunner';
 import { LoadProgressState, SCENE_LOAD_PROGRESS_CSS, sceneLoadState, SceneLoadProgress } from '../assets/scripts/shared/SceneLoadProgress';
 import { readFileSync } from 'fs';
 import { join } from 'path';
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 export function createSceneLoadProgressSuite(): TestSuite {
     const suite = new TestSuite('SceneLoadProgress');
     suite.test('資源 callback 使用真實完成量，不靠計時器', () => {
@@ -63,10 +64,10 @@ export function createSceneLoadProgressSuite(): TestSuite {
         const read = (p: string) => readFileSync(join(__dirname, '../assets/scripts', p), 'utf8');
         assert.contains(read('core/managers/SceneManager.ts'), "SceneLoadProgress.begin('正在準備載入場景')");
         assert.contains(read('ui/scenes/LoadingScene.ts'), 'SceneLoadProgress.report(completedCount, totalCount)');
-        assert.contains(read('ui/scenes/LobbyScene.ts'), "SceneLoadProgress.begin('正在準備大廳')");
-        assert.contains(read('ui/scenes/LobbyScene.ts'), 'SceneLoadProgress.step()');
+        assert.contains(readLobbySceneSources(), "SceneLoadProgress.begin('正在準備大廳')");
+        assert.contains(readLobbySceneSources(), 'SceneLoadProgress.step()');
         const battle = read('battle/views/BattleScene.ts');
-        assert.contains(battle, "SceneLoadProgress.begin('正在準備戰鬥', 7)");
+        assert.contains(battle, "SceneLoadProgress.begin(battleTr('battle.scene.preparing', '正在準備戰鬥'), 7)");
         assert.isTrue(battle.indexOf('SceneLoadProgress.complete()') < battle.indexOf('this._startupOpacity.opacity = 255'));
     });
     suite.test('背景載入從角落小條開始；正常 begin 重設為置中大條（PROG-2-9046）', () => {

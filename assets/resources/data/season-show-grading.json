@@ -1,0 +1,50 @@
+{
+  "schema": "season-show-grading.v1",
+  "provisional": true,
+  "note": "季末天下演出：事件分級規則、可信度參數、傳聞失真參數。數值暫定，見 docs/season-turn-world-show.md §4、§6。",
+  "grading": {
+    "defaultGrade": "C",
+    "rules": [
+      { "id": "S-player", "grade": "S", "when": { "involvesPlayer": true } },
+      { "id": "S-owned-city", "grade": "S", "when": { "atOwnedCity": true } },
+      { "id": "S-circle-fate", "grade": "S", "when": { "kinds": ["general_died", "general_captured", "general_wounded"], "subjectInCircle": true } },
+      { "id": "S-price-held", "grade": "S", "when": { "kinds": ["price_surge"], "holdsGoods": true } },
+      { "id": "A-ear-city", "grade": "A", "when": { "atEarCity": true } },
+      { "id": "A-ally-rival", "grade": "A", "when": { "actorIsAllyOrRival": true } },
+      { "id": "B-big-kind", "grade": "B", "when": { "kinds": ["war", "alliance", "truce", "marriage"] } },
+      { "id": "B-big-unrest", "grade": "B", "when": { "kinds": ["unrest"], "magnitudeAtLeast": 3 } },
+      { "id": "D-ambient", "grade": "D", "when": { "kinds": ["beauty_show", "domestic", "festival"] } }
+    ],
+    "guarantee": { "headlineGrades": ["S", "A"], "promoteFrom": "B", "promoteTo": "A" }
+  },
+  "credibility": {
+    "decay": 0.7,
+    "earStrength": {
+      "ownCity": 1.0,
+      "retainer": 0.85,
+      "kin": 0.9,
+      "sworn": 0.9,
+      "heir": 0.9,
+      "student": 0.6,
+      "shop": 0.6,
+      "ally": 0.5,
+      "courier": 0.4,
+      "intel": 0.6
+    },
+    "courierUpgradeBonus": 0.2,
+    "intelTiers": [0.6, 0.85, 1.0],
+    "floorPublic": 0.3,
+    "floorOther": 0.05,
+    "publicKinds": ["dynasty_change", "great_war", "great_disaster"],
+    "bands": { "detailed": 0.8, "reliable": 0.5, "rumor": 0.2 }
+  },
+  "rumor": {
+    "gradesEligible": ["C"],
+    "distortBelow": 0.5,
+    "distortFactor": 0.4,
+    "kinds": ["flip", "swap", "inflate", "fabricated"],
+    "inflateRange": [1.3, 2.0],
+    "resolveDelays": [1, 2],
+    "fabricatedPerSeason": 1
+  }
+}

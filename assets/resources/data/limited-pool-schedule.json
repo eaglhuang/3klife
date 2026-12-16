@@ -1,4 +1,10 @@
 {
+    "$note": "限定池 PM 設定（12/11 裁決：數值由 PM 設計放 JSON）。rates＝限定池各稀有度機率（合計須為 1）；windows＝逐期上下架時間窗；rotations＝每期輪替一位焦點武將。",
+    "rates": {
+        "SSR": 0.03,
+        "SR": 0.10,
+        "R": 0.87
+    },
     "windows": [],
     "rotations": [
         {

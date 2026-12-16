@@ -1,0 +1,15 @@
+{
+  "ui.academy.codex.grade.name": "修了評価帳",
+  "ui.academy.codex.grade.hint": "全ての評価で一度ずつ修了しよう。Cも立派なコレクション。",
+  "ui.academy.codex.origin.name": "出身帳",
+  "ui.academy.codex.origin.hint": "生まれ、孤児、転生、それぞれの出身で一人ずつ修了させよう。",
+  "ui.academy.codex.event.name": "イベント帳",
+  "ui.academy.codex.event.hint": "連鎖イベントと外出イベントは遭遇すると点灯。未遭遇は黒い影のまま。",
+  "ui.academy.codex.factor.name": "継承因子帳",
+  "ui.academy.codex.factor.hint": "青と赤の因子を全ての項目・星数で継承すれば完成。",
+  "ui.academy.codex.entry.unknown": "？？？",
+  "ui.academy.codex.entry.grade": "評価 {0}",
+  "ui.academy.codex.entry.factor": "{0}因子 {1} {2}星",
+  "ui.academy.codex.color.blue": "青",
+  "ui.academy.codex.color.red": "赤"
+}

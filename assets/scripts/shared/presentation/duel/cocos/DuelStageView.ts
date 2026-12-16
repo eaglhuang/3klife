@@ -11,7 +11,7 @@
  * Unity 對照：相當於 DuelPlayableBehaviour 的 ProcessFrame 把數值寫回 Transform／UI。
  */
 import { Color, Graphics, Label, LabelOutline, Node, UIOpacity, UITransform } from 'cc';
-import type { DuelConfig, DuelResult, DuelSide } from '../../../../core/life/duel/DuelTypes';
+import type { DuelConfig, DuelResult, DuelSide } from '../DuelTypes';
 import type { QAnimManager } from '../../anim/QAnimManager';
 import { INVALID_HANDLE, type ActorHandle } from '../../anim/types';
 import { QActorPool } from '../../anim/QActorPool';

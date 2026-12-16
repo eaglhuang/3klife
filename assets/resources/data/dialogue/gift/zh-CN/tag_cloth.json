@@ -1,0 +1,602 @@
+{
+ "diao-chan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好锦缎！这颜色衬我，我裁成衣裳穿给你看。",
+    "衣料轻软，妾身很喜欢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "bian-fu-ren": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "锦缎华美，妾身正想添几件新衣，多谢。",
+    "布料细密，裁衣正好。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "bu-lian-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好料子！本宫正想裁一件新衣，多谢。",
+    "这锦缎华丽，本宫很喜欢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "cao-hua": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "布匹精细，正好做件衣裳，多谢你费心。",
+    "衣料不错，我收下了。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "da-qiao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "锦缎真漂亮！我正想做件新衣裳，谢谢你！",
+    "布料柔软，我一定好好裁。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "dong-bai": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "哇，好漂亮的布！我要做件新衣裳穿！",
+    "衣料好软，谢谢你！"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "fan-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "布料细软，妾身正好裁几件春衣，谢你。",
+    "锦缎华美，妾身收下了。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "gan-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "锦缎好看，妾身正想做件衣裳，多谢。",
+    "布料清爽，妾身很喜欢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "meng-da": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好布！正好给兄弟们裁几件衣裳，多谢！",
+    "布匹结实，我收下了。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "mi-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "锦缎华美，妾身正想缝件新衣，谢你。",
+    "布料细软，我很喜欢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "mi-zhu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "布料不错，正好给家中裁几件衣裳。",
+    "好布，我收下了，多谢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "sun-lu-ban": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好锦缎！我正想裁件衣裳，谢你的心意。",
+    "布料很好，我收下了。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "sun-lu-yu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "布料精细，我正好做件新衣，谢你。",
+    "锦缎华美，我很喜欢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "sun-shang-xiang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "布料我不缺，我只爱痛快的骑射，这些你拿去吧。",
+    "衣裳太拘束，我不爱穿这种，拿走吧。"
+   ]
+  }
+ },
+ "tao-qian": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好布匹，正好给百姓分发，多谢你。",
+    "布料不错，我收下了。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "wu-guo-tai": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "这布料细软，老身正好裁件衣裳，多谢。",
+    "锦缎华美，老身很喜欢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "xiahou-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "布料好，正好给孩子裁几件衣裳，谢谢你。",
+    "锦缎华美，我收下了。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "xiao-qiao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "哇，好漂亮的锦缎！我要做件新衣裳，谢谢你！",
+    "布料轻软，我很喜欢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "xu-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "布料细密，正好做几件衣裳，多谢你费心。",
+    "衣料不错，我收下了。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "yang-hui-yu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "锦缎细滑，妾身收下了，正好裁衣。",
+    "布料精致，多谢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "yuan-shu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好锦缎！本公子正好要做件华服，谢了。",
+    "布料不错，我收下了。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "zhang-chun-hua": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "布料细软，妾身正好做件衣裳，多谢。",
+    "锦缎华美，妾身收下了。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "zhen-ji": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "锦缎华美，妾身正想裁件新衣，谢谢你。",
+    "布料柔软，我很喜欢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "zhang-ning": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好布匹，我正好裁几件衣裳，谢谢你。",
+    "布料不错，我收下了。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "he-fu-ren": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "锦缎华丽，妾身很喜欢，多谢。",
+    "布料细滑，我收下了。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "he-fu-ren-mei": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "布料细软，妾身正好做件衣裳，多谢。",
+    "锦缎华美，妾身收下了。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "dong-yi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "布料好，我正好裁几件衣裳，谢谢。",
+    "锦缎华美，我很喜欢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "zhen-jiang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "布料精细，妾身正想裁件衣裳，谢谢你。",
+    "锦缎华美，妾身收下了。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "zou-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "布料细软，妾身很喜欢，谢谢。",
+    "锦缎华美，我收下了。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "lai-ying-er": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "布料好，正好做件新衣裳，谢你！",
+    "锦缎华美，我很喜欢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "du-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "布料细滑，妾身收下了，多谢。",
+    "锦缎华美，妾身很喜欢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "tang-ji": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "锦缎华美，本宫很喜欢，谢你。",
+    "布料细软，我收下了。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "fu-huanghou": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "布料精致，本宫收下了，多谢你。",
+    "锦缎华美，本宫很喜欢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "dong-gui-ren": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "锦缎华美，妾身很喜欢，谢谢你。",
+    "布料柔软，妾身收下了。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "jing-ai-zhang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "布料清雅，本宫收下了，多谢。",
+    "锦缎华美，本宫很喜欢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "hou-zhang-huanghou": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "锦缎华美，本宫收下了，谢你。",
+    "布料细软，我很喜欢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "mu-huanghou-wu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "布料好，本宫收下了，多谢。",
+    "锦缎华美，我很喜欢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "ding-furen": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "布料细软，妾身正好做件衣裳，谢谢你。",
+    "锦缎华美，妾身收下了。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "ang-mu-liu-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "布料细密，妾身很喜欢，谢谢。",
+    "锦缎华美，妾身收下了。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "yin-furen": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "布料细软，妾身收下了，多谢你。",
+    "锦缎华美，妾身很喜欢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "mao-huanghou": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "布料华美，本宫收下了，谢你。",
+    "锦缎精致，我很喜欢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "yan-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "布料细软，妾身收下了，谢谢。",
+    "锦缎华美，妾身很喜欢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "liu-furen-yuan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "布料好，妾身收下了，多谢。",
+    "锦缎华美，妾身很喜欢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "feng-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "布料细滑，妾身收下了，多谢。",
+    "锦缎华美，妾身很喜欢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "pan-shu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "布料清雅，妾身收下了，谢谢。",
+    "锦缎华美，妾身很喜欢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "wang-furen-wu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "布料细软，妾身收下了，多谢。",
+    "锦缎华美，妾身很喜欢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "quan-hui-jie": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "布料好，妾身收下了，谢谢。",
+    "锦缎华美，妾身很喜欢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "teng-fang-lan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "布料细软，妾身很喜欢，谢你。",
+    "锦缎华美，妾身收下了。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "xue-lingyun": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "布料清雅，妾身收下了，多谢。",
+    "锦缎华美，妾身很喜欢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "yu-shi-goguryeo": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "布料好，妾身收下了，多谢。",
+    "锦缎华美，妾身很喜欢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ }
+}

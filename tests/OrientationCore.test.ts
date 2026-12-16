@@ -1,0 +1,127 @@
+/**
+ * OrientationCore.test.ts — 直橫屏方向解析、區域矩形換算、方向控制器（PROG-2-12281）
+ */
+import { assert, TestSuite } from './TestRunner';
+import {
+    OrientationController, parseMode, resolveOrientation, type OrientationEnv,
+} from '../assets/scripts/ui/core/OrientationCore';
+import {
+    pickLayoutId, resolveRegionRect, resolveRegions, validateRegionFile, type RegionFile,
+} from '../assets/scripts/ui/core/OrientationRegions';
+
+const demoFile: RegionFile = JSON.parse(
+    require('fs').readFileSync(require('path').join(__dirname, '../assets/resources/ui-spec/regions/orientation-demo.regions.json'), 'utf8'),
+);
+
+function makeEnv(frame = { width: 1920, height: 1080 }, pref: string | null = null) {
+    const log = { applied: [] as string[], locks: [] as string[], saved: [] as string[] };
+    const state = { frame, pref };
+    const env: OrientationEnv = {
+        getFrame: () => state.frame,
+        getSafeInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
+        applyDesign: (w, h) => { log.applied.push(`${w}x${h}`); },
+        loadPref: () => state.pref,
+        savePref: (v) => { state.pref = v; log.saved.push(v); },
+        driverLock: (o) => { log.locks.push(o); },
+    };
+    return { env, log, state };
+}
+
+export function createOrientationCoreSuite(): TestSuite {
+    const suite = new TestSuite('Orientation (方向解析／區域矩形／控制器)');
+
+    suite.test('auto 依視窗比；鎖堆疊最上層優先；固定 mode 不看視窗', () => {
+        assert.equals('landscape', resolveOrientation('auto', 1920, 1080));
+        assert.equals('portrait', resolveOrientation('auto', 1080, 1920));
+        assert.equals('landscape', resolveOrientation('auto', 0, 0));
+        assert.equals('portrait', resolveOrientation('portrait', 1920, 1080));
+        assert.equals('landscape', resolveOrientation('portrait', 1080, 1920, ['landscape']));
+        assert.equals('auto', parseMode('garbage'));
+    });
+
+    suite.test('區域矩形：邊距＋百分比＋安全區內縮，中心原點 y 向上', () => {
+        const r = resolveRegionRect({ top: 0, left: 0, right: 0, height: 100, safeArea: true }, 1000, 2000, { top: 50, bottom: 30, left: 10, right: 20 });
+        assert.equals(970, r.width);
+        assert.equals(100, r.height);
+        assert.equals(-5 + 0, r.x + 0); // 左 10 右 20：中心偏左 5
+        assert.equals(2000 / 2 - (50 + 50), r.y);
+        const p = resolveRegionRect({ leftPct: 0.1, rightPct: 0.1, bottom: 0, height: 200 }, 1000, 2000);
+        assert.equals(800, p.width);
+        assert.equals(-1000 + 100, p.y);
+        const c = resolveRegionRect({ width: 200, height: 100, hCenter: 30, vCenter: 10 }, 1000, 1000);
+        assert.equals(30, c.x);
+        assert.equals(10, c.y);
+    });
+
+    suite.test('示範區域檔合格；兩方向各有三區且直屏 header 較高', () => {
+        assert.equals(0, validateRegionFile(demoFile).length);
+        const land = resolveRegions(demoFile, 'landscape')!;
+        const port = resolveRegions(demoFile, 'portrait')!;
+        assert.equals(1920, land.designWidth);
+        assert.equals(1920, port.designHeight);
+        assert.equals(3, Object.keys(port.rects).length);
+        assert.isTrue(port.rects.header.height > land.rects.header.height);
+    });
+
+    suite.test('驗證器：兩方向 region id 不一致、尺寸無法決定、非數字都要報錯', () => {
+        const bad = {
+            id: 'x', version: 1,
+            orientations: {
+                landscape: { designWidth: 1920, designHeight: 1080, regions: { a: { left: 0, top: 0 }, b: { width: 'x', height: 10 } } },
+                portrait: { designWidth: 1080, designHeight: 1920, regions: { a: { width: 10, height: 10 } } },
+            },
+        };
+        const errors = validateRegionFile(bad);
+        assert.isTrue(errors.some((e) => e.includes('horizontal size undetermined')));
+        assert.isTrue(errors.some((e) => e.includes('b.width must be a finite number')));
+        assert.isTrue(errors.some((e) => e.includes('region "b" exists in landscape but not in portrait')));
+    });
+
+    suite.test('控制器：啟動套用、setMode 存偏好並廣播一次、同方向不重複廣播', () => {
+        const { env, log } = makeEnv();
+        const c = new OrientationController(env);
+        assert.equals('landscape', c.orientation);
+        assert.equals('1920x1080', log.applied[0]);
+        const events: string[] = [];
+        c.on('changing', (e) => events.push(`changing:${e.from}>${e.to}`));
+        c.on('changed', (e) => events.push(`changed:${e.orientation}:${e.designWidth}x${e.designHeight}`));
+        c.setMode('portrait');
+        assert.equals('changing:landscape>portrait,changed:portrait:1080x1920', events.join(','));
+        assert.equals('portrait', log.saved[0]);
+        c.setMode('portrait');
+        c.refresh();
+        assert.equals(2, events.length);
+        assert.equals('1080x1920', log.applied[log.applied.length - 1]);
+    });
+
+    suite.test('控制器：讀偏好啟動；auto 隨視窗旋轉；鎖堆疊進出還原；取消監聽有效', () => {
+        const { env, state } = makeEnv({ width: 1080, height: 1920 }, 'auto');
+        const c = new OrientationController(env);
+        assert.equals('portrait', c.orientation);
+        let n = 0;
+        const off = c.on('changed', () => { n++; });
+        state.frame = { width: 1920, height: 1080 };
+        c.refresh();
+        assert.equals('landscape', c.orientation);
+        assert.equals(1, n);
+        c.pushLock('battle', 'portrait');
+        assert.equals('portrait', c.orientation);
+        c.popLock('battle');
+        assert.equals('landscape', c.orientation);
+        assert.equals(3, n);
+        off();
+        c.setMode('portrait');
+        assert.equals(3, n);
+        const fresh = makeEnv({ width: 1920, height: 1080 }, 'portrait');
+        assert.equals('portrait', new OrientationController(fresh.env).orientation);
+    });
+
+    suite.test('pickLayoutId：直屏且有 layoutPortrait 才用變體，其餘一律橫屏版', () => {
+        const withVariant = { layout: 'a-main', layoutPortrait: 'a-main.portrait' };
+        assert.equals('a-main.portrait', pickLayoutId(withVariant, 'portrait'));
+        assert.equals('a-main', pickLayoutId(withVariant, 'landscape'));
+        assert.equals('b-main', pickLayoutId({ layout: 'b-main' }, 'portrait'));
+    });
+
+    return suite;
+}

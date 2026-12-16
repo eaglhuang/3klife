@@ -1,0 +1,48 @@
+{
+  "schema": "life-first-visit-hint.v1",
+  "note": "生活圈首次進入的 4 步輕量提示（阿米口吻，每步一行，可略過，只在第一次進入時出現）。文字 key 由 UI 讀 t(key)；四語系字串先放在 i18n 區塊，併入 assets/resources/i18n/*.json 後生效（那四張表目前有別張卡鎖住，未直接改）。版面用錨點相對比例，不寫死像素。",
+  "storageKey": "life.first_visit_hint.v1",
+  "steps": [
+    { "id": "look_street", "key": "life.first_hint.step_1" },
+    { "id": "buy_material", "key": "life.first_hint.step_2" },
+    { "id": "practice_make", "key": "life.first_hint.step_3" },
+    { "id": "sell_market", "key": "life.first_hint.step_4" }
+  ],
+  "skipKey": "life.first_hint.skip",
+  "layout": {
+    "anchorX": 0.5,
+    "bottomRatio": 0.12,
+    "widthRatio": 0.7,
+    "heightRatio": 0.16
+  },
+  "i18n": {
+    "zh-TW": {
+      "life.first_hint.step_1": "阿米提醒：先看看街上的武將在忙什麼，點一下就知道啦。",
+      "life.first_hint.step_2": "缺料就去雜貨鋪買點材料，練技能要用的。",
+      "life.first_hint.step_3": "讓武將去練技能，做出成品，成品才值錢喔。",
+      "life.first_hint.step_4": "成品拿到市集掛單，換成錢，府庫就有進帳啦！",
+      "life.first_hint.skip": "略過"
+    },
+    "zh-CN": {
+      "life.first_hint.step_1": "阿米提醒：先看看街上的武将在忙什么，点一下就知道啦。",
+      "life.first_hint.step_2": "缺料就去杂货铺买点材料，练技能要用的。",
+      "life.first_hint.step_3": "让武将去练技能，做出成品，成品才值钱哦。",
+      "life.first_hint.step_4": "成品拿到市集挂单，换成钱，府库就有进账啦！",
+      "life.first_hint.skip": "略过"
+    },
+    "en": {
+      "life.first_hint.step_1": "Ami says: take a look around and see what the folks on the street are up to. Tap one to find out.",
+      "life.first_hint.step_2": "Running low on materials? Stop by the grocer's for supplies.",
+      "life.first_hint.step_3": "Send a general to practice a skill and make a finished product. Finished goods are worth the coin.",
+      "life.first_hint.step_4": "Post your goods at the market to sell them. The coins go straight into the treasury!",
+      "life.first_hint.skip": "Skip"
+    },
+    "ja": {
+      "life.first_hint.step_1": "アミより：通りの武将たちが何をしているか見てみよう。タップすると分かるよ。",
+      "life.first_hint.step_2": "材料が足りなければ雑貨屋で買おう。",
+      "life.first_hint.step_3": "武将に技能を練習させて完成品を作ろう。完成品は価値があるよ。",
+      "life.first_hint.step_4": "完成品は市場に出品してお金に換えよう。お金は府庫に入るよ！",
+      "life.first_hint.skip": "スキップ"
+    }
+  }
+}

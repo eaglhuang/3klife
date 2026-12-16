@@ -8,6 +8,7 @@ import type { EncounterConfig } from '../assets/scripts/shared/BattleEntryParams
 import { findScoutLeaks } from '../assets/scripts/core/systems/ScoutIntel';
 import { buildLobbyScout, ScoutPanelController, SCOUT_PANEL_TEXTS } from '../assets/scripts/ui/core/ScoutPanelController';
 
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 const UI_SPEC = path.resolve(__dirname, '../assets/resources/ui-spec');
 
 interface SpecNode {
@@ -118,6 +119,21 @@ export function createScoutPanelSuite(): TestSuite {
         assert.isFalse(await second);
     });
 
+    suite.test('推薦槽數：標題列顯示建議與主將槽數，不足顯示缺口且仍可出征', () => {
+        const ctrl = new ScoutPanelController();
+        const enough = buildLobbyScout(SIEGE, LU_BU, ['TAC_SIEGE', 'TAC_RALLY'], TAGS, undefined, 90);
+        const result = ctrl.ask(enough);
+        assert.equals('推薦檢核　建議對策槽 1・主將可裝 4', ctrl.getView().texts.scoutLoadoutHeading);
+        const short = buildLobbyScout({ ...SIEGE, recommendedSlotCount: 3 }, LU_BU, ['TAC_SIEGE', 'TAC_RALLY'], TAGS, undefined, 10);
+        void ctrl.ask(short);
+        assert.equals('推薦檢核　建議對策槽 3・主將可裝 1（還差 2）', ctrl.getView().texts.scoutLoadoutHeading);
+        assert.equals(true, ctrl.getView().enabled.btnScoutSortie);
+        assert.equals(true, ctrl.sortie());
+        void ctrl.ask(buildLobbyScout(SIEGE, LU_BU, [], TAGS));
+        assert.equals(SCOUT_PANEL_TEXTS.loadoutHeading, ctrl.getView().texts.scoutLoadoutHeading);
+        void result;
+    });
+
     suite.test('文案走 i18n：lookup 有翻譯用翻譯，查不到退回 zh-TW；四語系鍵齊全', () => {
         const ctrl = new ScoutPanelController((key, ...args) => (key === 'scout.loadoutRisk' ? `RISK:${args[0]}` : key === 'scout.tag.siege' ? 'gates' : key));
         void ctrl.ask(buildLobbyScout(SIEGE, LU_BU, [], TAGS));
@@ -142,7 +158,7 @@ export function createScoutPanelSuite(): TestSuite {
     });
 
     suite.test('大廳接線：出征前先開偵查面板，取消就不開戰', () => {
-        const lobby = fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const lobby = readLobbySceneSources();
         assert.isTrue(lobby.includes("this._mountPreviewScreenHost('ScoutPanelHost', 'scout-panel-screen'"));
         assert.isTrue(lobby.includes('if (!(await this._askScoutBeforeSortie())) return;'));
     });

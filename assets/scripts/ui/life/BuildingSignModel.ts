@@ -1,0 +1,104 @@
+// @spec-source → 市井大街建築招牌（PROG-2-11990）；生活圈原型，不依賴 cc，可直接在 tests 跑
+/**
+ * BuildingSignModel — 市井大街建築招牌的純邏輯
+ *
+ * 職責：
+ *  1. 讀取招牌資料（life-building-signs.json）並檢查每棟街上建築都有招牌、圖示都是既有符號部件；
+ *  2. 依建築矩形排出招牌板（置中、放在屋頂上方）；
+ *  3. 招牌板內切出圖示與名稱兩塊；
+ *  4. 按下效果的縮放倍率。
+ * 座標與 LifeStreetModel 相同：原點在畫面中心、x 向右、y 向上；Rect 為左下角＋寬高。
+ */
+import type { Rect } from './LifeStreetModel';
+
+export interface BuildingSignEntry {
+    /** q-symbol-groups.json atlas.parts 的部件 id（單色圖示） */
+    icon: string;
+    /** i18n key，文字為兩字名稱 */
+    name: string;
+}
+
+export interface BuildingSignStyle {
+    boardColor: string;
+    textColor: string;
+    iconColor: string;
+    /** 招牌板寬度 = 建築寬 × widthRel */
+    widthRel: number;
+    /** 招牌板高度 = 建築高 × heightRel */
+    heightRel: number;
+    /** 招牌與屋頂的間距 = 招牌高 × gapRel */
+    gapRel: number;
+    /** 圖示邊長 = 招牌高 × iconRel */
+    iconRel: number;
+    /** 圖示離板緣的留白 = 招牌高 × iconInsetRel */
+    iconInsetRel: number;
+    /** 按下時的縮放倍率 */
+    pressScale: number;
+}
+
+export interface BuildingSignConfig {
+    schema: string;
+    style: BuildingSignStyle;
+    signs: Record<string, BuildingSignEntry>;
+}
+
+export interface BuildingSignRects {
+    board: Rect;
+    icon: Rect;
+    label: Rect;
+}
+
+export function signOf(cfg: BuildingSignConfig, sceneId: string): BuildingSignEntry | undefined {
+    return Object.prototype.hasOwnProperty.call(cfg.signs, sceneId) ? cfg.signs[sceneId] : undefined;
+}
+
+/**
+ * 招牌板矩形：水平置中於建築上方（屋頂之上）。
+ * 只往右緣與下緣夾在 bounds 內；上緣不夾，由版面的上方留白保證不出畫面。
+ */
+export function signBoardRect(building: Rect, bounds: Rect, style: BuildingSignStyle): Rect {
+    const h = building.h * style.heightRel;
+    const w = Math.min(building.w * style.widthRel, bounds.w);
+    let x = building.x + (building.w - w) / 2;
+    let y = building.y + building.h + h * style.gapRel;
+    x = Math.max(bounds.x, Math.min(x, bounds.x + bounds.w - w));
+    y = Math.max(bounds.y, y);
+    return { x, y, w, h };
+}
+
+/** 招牌板內：左邊圖示（正方形、垂直置中）、右邊名稱（佔剩餘寬度） */
+export function signRects(board: Rect, style: BuildingSignStyle): BuildingSignRects {
+    const iconSize = Math.min(board.h * style.iconRel, board.w);
+    const inset = board.h * style.iconInsetRel;
+    const iconY = board.y + (board.h - iconSize) / 2;
+    const icon: Rect = { x: board.x + inset, y: iconY, w: iconSize, h: iconSize };
+    const labelX = icon.x + iconSize + inset;
+    const label: Rect = {
+        x: labelX,
+        y: board.y,
+        w: Math.max(0, board.x + board.w - inset - labelX),
+        h: board.h,
+    };
+    return { board, icon, label };
+}
+
+/** 招牌板在畫面上的按下縮放（按下時縮小、放開還原） */
+export function pressedScale(style: BuildingSignStyle): number {
+    return style.pressScale;
+}
+
+/** 檢查：每個街上場景都有招牌、圖示部件都存在、名稱 key 都有填 */
+export function validateSignConfig(cfg: BuildingSignConfig, venues: readonly string[], iconParts: readonly string[]): string[] {
+    const problems: string[] = [];
+    if (cfg.schema !== 'life-building-signs.v1') problems.push(`schema mismatch: ${cfg.schema}`);
+    for (const v of venues) {
+        const sign = signOf(cfg, v);
+        if (!sign) { problems.push(`missing sign: ${v}`); continue; }
+        if (!iconParts.includes(sign.icon)) problems.push(`icon is not an existing part: ${v} -> ${sign.icon}`);
+        if (!sign.name) problems.push(`empty name key: ${v}`);
+    }
+    for (const id of Object.keys(cfg.signs)) {
+        if (!venues.includes(id)) problems.push(`sign not on street: ${id}`);
+    }
+    return problems;
+}

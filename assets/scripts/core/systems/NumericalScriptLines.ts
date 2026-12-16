@@ -14,19 +14,27 @@
 export const SP_FULL_LINE = '技能能量蓄滿！可發動武將技能！';
 export const HIGH_EP_THRESHOLD = 100;
 
+/** 戰報翻譯函式（key、繁中預設、佔位值）；沒給時直接用繁中預設 */
+export type ScriptLineTranslate = (key: string, zh: string, ...args: (string | number)[]) => string;
+const zhLine: ScriptLineTranslate = (_key, zh, ...args) => zh.replace(/\{(\d+)\}/g, (_m, i) => String(args[Number(i)] ?? ''));
+
 /** 單挑敗逃的戰報提示（PROG-2-9388）：敗逃當回合不可被攻擊 */
-export function duelFleeImmuneLine(generalName: string): string {
-    return `${generalName}負傷敗逃，本回合不可被攻擊`;
+export function duelFleeImmuneLine(generalName: string, tr: ScriptLineTranslate = zhLine): string {
+    return tr('battle.duel.log.flee_immune', '{0}負傷敗逃，本回合不可被攻擊', generalName);
 }
 
 /** 主將被擒的戰報提示（PROG-2-9393）：單挑敗逃沒逃掉 */
-export function duelEscapeFailedLine(generalName: string, captorName: string | null): string {
-    return captorName ? `${generalName}敗逃不及，被${captorName}生擒` : `${generalName}敗逃不及，被生擒`;
+export function duelEscapeFailedLine(generalName: string, captorName: string | null, tr: ScriptLineTranslate = zhLine): string {
+    return captorName
+        ? tr('battle.duel.log.escape_failed_by', '{0}敗逃不及，被{1}生擒', generalName, captorName)
+        : tr('battle.duel.log.escape_failed', '{0}敗逃不及，被生擒', generalName);
 }
 
 /** 主將被擒的戰報提示（PROG-2-9393）：單挑一擊落敗 */
-export function duelSlainCapturedLine(generalName: string, captorName: string | null): string {
-    return captorName ? `${generalName}被${captorName}一擊打落馬下，束手就擒` : `${generalName}被一擊打落馬下，束手就擒`;
+export function duelSlainCapturedLine(generalName: string, captorName: string | null, tr: ScriptLineTranslate = zhLine): string {
+    return captorName
+        ? tr('battle.duel.log.slain_captured_by', '{0}被{1}一擊打落馬下，束手就擒', generalName, captorName)
+        : tr('battle.duel.log.slain_captured', '{0}被一擊打落馬下，束手就擒', generalName);
 }
 
 /** 主將被擒的戰報提示（PROG-2-9393）：單挑以外被打到生命 0 */

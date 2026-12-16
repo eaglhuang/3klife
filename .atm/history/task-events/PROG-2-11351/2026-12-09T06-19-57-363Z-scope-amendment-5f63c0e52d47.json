@@ -1,0 +1,21 @@
+{
+  "schemaId": "atm.taskTransition.v1",
+  "specVersion": "0.1.0",
+  "transitionId": "2026-12-09T06-19-57-363Z-scope-amendment-5f63c0e52d47",
+  "taskId": "PROG-2-11351",
+  "action": "scope-amendment",
+  "actorId": "claude-sonnet-5-5",
+  "sessionId": null,
+  "fromStatus": "running",
+  "toStatus": "running",
+  "taskPath": ".atm/history/tasks/PROG-2-11351.json",
+  "taskSha256": "sha256:a389b6f648fed71a72d954f9aab723ee53e9ce29ff162717a074675c03bbb16a",
+  "createdAt": "2026-12-09T06:19:57.363Z",
+  "command": "node atm.mjs tasks scope add --task PROG-2-11351 --actor claude-sonnet-5-5 --add atm.mjs --reason \"runner deliverable missing from ticket grant\" --json",
+  "amendmentMetadata": {
+    "amendmentClass": "linked-surface",
+    "amendmentPhase": "during-implementation",
+    "amendmentMode": "normal",
+    "reason": "runner deliverable missing from ticket grant"
+  }
+}

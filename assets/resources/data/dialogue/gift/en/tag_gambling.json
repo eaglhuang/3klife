@@ -1,0 +1,1730 @@
+{
+ "guan-yu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice and cards? A true warrior keeps his honor off the gambling table.",
+    "Gambling isn't my style, friend. Take these back to the market."
+   ]
+  }
+ },
+ "liu-bei": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling tears families apart. Let's keep these dice on the shelf, friend.",
+    "I'd rather see this coin spent on the people. Thank you, but no."
+   ]
+  }
+ },
+ "zhao-yun": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Cards and dice never won a battle. My spear is the only gamble I trust.",
+    "Keep these away from the barracks, please. Discipline comes first."
+   ]
+  }
+ },
+ "bao-san-niang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice? I'd rather spar with you than sit and roll them all day.",
+    "Gambling bores me to tears. Bring me a training ground instead!"
+   ]
+  }
+ },
+ "bian-fu-ren": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "A proper lady does not sit at a gambling table, dear. Please take them away.",
+    "These gambling sets would upset the household. I must decline, gently."
+   ]
+  }
+ },
+ "bu-lian-shi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling is not my pastime. I prefer quiet afternoons with a good book.",
+    "Thank you, but please keep these gambling sets away from my rooms."
+   ]
+  }
+ },
+ "bu-zhi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice and cards waste good hours. I'd rather finish the ledgers.",
+    "Hmm, gambling is a poor investment of time. Keep it, thanks."
+   ]
+  }
+ },
+ "cao-ang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling? My father would have plenty to say about that, I'm sure.",
+    "I'm trying to keep my head clear. Please take these back."
+   ]
+  }
+ },
+ "cao-hua": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Such gambling sets are unbecoming for a noble household. I must refuse, sorry.",
+    "Please, the cards are too rough for my taste. Take them away."
+   ]
+  }
+ },
+ "cao-jie": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice clatter so loudly. I have no wish to play, thank you.",
+    "I'd rather spend an evening with poetry. These can go."
+   ]
+  }
+ },
+ "cao-pi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling breeds greed. I have no patience for dice tonight.",
+    "Keep the cards. I won't be wagering with you, friend."
+   ]
+  }
+ },
+ "cao-ren": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "A soldier gambles with his life enough already. Dice I can do without.",
+    "Gambling makes men careless. Take these back to the camp."
+   ]
+  }
+ },
+ "cao-xian": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "These gambling sets are too noisy for my quiet study. I'll pass.",
+    "Thank you kindly, but I have no use for dice."
+   ]
+  }
+ },
+ "chen-qun": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "A balanced ledger is better than a gamble lost. I'll decline.",
+    "Gambling disrupts good order. These would serve the court better elsewhere."
+   ]
+  }
+ },
+ "chen-tai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice? My troops see enough of that in camp. I'd rather they drill.",
+    "No thanks. Gambling in the ranks only brings trouble."
+   ]
+  }
+ },
+ "chen-wu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "I've no head for gambling. Keep the dice, friend.",
+    "Gambling isn't for me. I'd rather trust my fists."
+   ]
+  }
+ },
+ "cheng-bing": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Such gambling sets would steal the hours I need for my reading. Pass.",
+    "I'd rather study than gamble, so these won't suit me."
+   ]
+  }
+ },
+ "cheng-pu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "I'm too old for dice gambling sets. Take these back, young friend.",
+    "Gambling never paid me anything worth keeping. No thanks."
+   ]
+  }
+ },
+ "cheng-yu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling are a waste of a clever mind. I'll pass.",
+    "Hm, gambling doesn't suit my habits. Keep it."
+   ]
+  }
+ },
+ "deng-ai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Chance has no place in planning a campaign. Keep these gambling sets.",
+    "I'd rather map the terrain than roll dice. Thanks, though."
+   ]
+  }
+ },
+ "deng-zhi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "A diplomat must read faces, not dice. I'll decline kindly.",
+    "Gambling clouds the mind, so I'll pass on these."
+   ]
+  }
+ },
+ "ding-feng": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice? I'd rather keep my blade sharp than my luck. Take them away.",
+    "Gambling is not my kind of fun, sorry."
+   ]
+  }
+ },
+ "dong-yun": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Discipline matters more than cards. I'll have to refuse.",
+    "These gambling sets would distract the palace guards. Please take them."
+   ]
+  }
+ },
+ "dong-zhao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "A careful official avoids gambling. I'll keep my hands clean.",
+    "Thank you, but dice are not my pastime."
+   ]
+  }
+ },
+ "du-qiong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Night watches are for stars, not dice. I'll decline.",
+    "I'm busy with my charts. Gambling isn't for me."
+   ]
+  }
+ },
+ "fan-shi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "I'd rather have a quiet evening than a round of dice. Thank you.",
+    "Please, these gambling sets are not to my liking."
+   ]
+  }
+ },
+ "fei-guan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice? Not for me, I prefer honest work.",
+    "Gambling ruin too many families. Thanks, but no."
+   ]
+  }
+ },
+ "fei-shi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "A scholar's time is better spent on books than on dice.",
+    "I'll pass on the gambling. Keep them for yourself."
+   ]
+  }
+ },
+ "fei-yi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "I prefer careful planning to rolling dice. Thank you, but no.",
+    "Gambling is a poor habit. Please take these back, friend."
+   ]
+  }
+ },
+ "gao-gan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice? I'd rather sit with my sword than with my luck.",
+    "Gambling is not my thing, friend. Please keep it for yourself."
+   ]
+  }
+ },
+ "gu-yong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling is a waste of hard-earned coin. I'll decline.",
+    "I'll keep my money in the treasury, thanks."
+   ]
+  }
+ },
+ "guan-ning": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "I'd rather read quietly than roll dice. These aren't for me.",
+    "Gambling disturbs the peace of mind. Thank you, but no."
+   ]
+  }
+ },
+ "guan-xing": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice make me restless. I'll pass, my father would agree.",
+    "I'd rather practice with my spear than gamble, sorry."
+   ]
+  }
+ },
+ "guan-yin-ping": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Cards and dice? I'd rather train with my halberd. Thank you, though.",
+    "Gambling is not my style, I'm afraid. Please give it to someone who enjoys it."
+   ]
+  }
+ },
+ "guo-huai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Chance has no place on the border wall. Take these back.",
+    "Keep them, I have no interest in gambling."
+   ]
+  }
+ },
+ "guo-nu-wang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Such gambling sets are beneath the dignity of the court. Please remove them.",
+    "I must decline. Dice and cards are not for me."
+   ]
+  }
+ },
+ "guo-tu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling? Only fools trust the roll of dice. I'll pass.",
+    "These gambling sets are a distraction I can do without."
+   ]
+  }
+ },
+ "han-dang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice? Give me a jar of wine and a battlefield instead.",
+    "I'm not much for gambling. Thanks, but no."
+   ]
+  }
+ },
+ "han-hao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling wastes the day. I'd rather be drilling my men.",
+    "Thanks, but I'll keep to my own duties."
+   ]
+  }
+ },
+ "han-xuan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice? I have no patience for such things.",
+    "Take these away. I'd rather count my own grain."
+   ]
+  }
+ },
+ "he-qi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice are a poor pastime for a soldier. I'll pass.",
+    "No need for gambling. I'd sooner check the fleet."
+   ]
+  }
+ },
+ "hua-xin": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling corrupts good officials. I won't take part.",
+    "I've no interest in such gambling sets. Please keep them."
+   ]
+  }
+ },
+ "huang-quan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "I don't gamble with my reputation. Share these with others.",
+    "Thank you, but cards are not my habit."
+   ]
+  }
+ },
+ "huang-yue-ying": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice don't interest me. I'd rather tinker with my gadgets.",
+    "I'm sorry, gambling bore me to tears."
+   ]
+  }
+ },
+ "jiang-wan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Such gambling sets waste the good hours I need for my work.",
+    "Thank you, but I'll keep my attention on the ledgers."
+   ]
+  }
+ },
+ "jiang-wei": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice are a fool's road to fortune. I'll keep my spear instead.",
+    "I'll pass on these gambling sets, thank you for thinking of me."
+   ]
+  }
+ },
+ "jin-xuan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "A gambling table is a poor place for a commander. No thanks.",
+    "Keep these. I'd rather keep my wits about me."
+   ]
+  }
+ },
+ "le-jin": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice? I'm more used to charging into the enemy than sitting still.",
+    "Gambling isn't really for me, sorry. Thanks for the thought."
+   ]
+  }
+ },
+ "li-dian": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Cards are a distraction from my scrolls. I'll decline.",
+    "I'd rather not gamble at all, thank you for the offer."
+   ]
+  }
+ },
+ "li-hui": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice don't suit a man who spends his days on southern roads.",
+    "Thanks, but gambling aren't my kind of fun."
+   ]
+  }
+ },
+ "li-yan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling invites trouble. I'll keep my records clean.",
+    "I have no need for gambling today, thank you kindly."
+   ]
+  }
+ },
+ "liao-li": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "I have my pride, and gambling would spoil it. Thanks, but no.",
+    "These gambling sets are beneath me. Take them away."
+   ]
+  }
+ },
+ "ling-tong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice? I'd rather test my bow on the target. Thanks anyway.",
+    "Chance is not my ally. Keep the dice."
+   ]
+  }
+ },
+ "liu-ba": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling and ledgers never mix well. I'll decline.",
+    "I have no need for gambling at all, thanks for the thought."
+   ]
+  }
+ },
+ "liu-du": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling wastes the province's coin. Please take it away.",
+    "I'll keep my head clear. No dice for me."
+   ]
+  }
+ },
+ "liu-yan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling are not for a governor. Keep them.",
+    "Put them aside, I have affairs to attend."
+   ]
+  }
+ },
+ "liu-ye": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "A good strategist avoids the dice. I'll pass.",
+    "Gambling is not really my thing, thank you for the thought."
+   ]
+  }
+ },
+ "lu-kang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "I'd rather learn from the old classics than roll dice. Thanks.",
+    "No thank you, gambling don't suit me."
+   ]
+  }
+ },
+ "lu-meng": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice? I'd rather spend my time learning new tactics.",
+    "Thanks, but chance has never been my friend."
+   ]
+  }
+ },
+ "lu-su": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling is a bad way to win a kingdom. I'll pass.",
+    "Keep these. I'd rather negotiate the old way."
+   ]
+  }
+ },
+ "lu-yin": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling wastes the household budget, so I'll decline with thanks.",
+    "I'll pass on this one, thanks for thinking of me."
+   ]
+  }
+ },
+ "lv-fan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice bring too much risk to the accounts. I'd rather not.",
+    "I'm not one for gambling. Please put them away for me."
+   ]
+  }
+ },
+ "lv-kai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "I prefer reports to dice, I'm afraid. Thanks for the thought.",
+    "Thanks, but I'll keep my desk free of cards."
+   ]
+  }
+ },
+ "ma-liang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice? My white eyebrows prefer a quiet cup of tea.",
+    "I'd rather write a poem by the window, thanks for the offer."
+   ]
+  }
+ },
+ "man-chong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling is a poor use of the army's coin. I'll decline.",
+    "I'd rather be on the walls. Keep the dice."
+   ]
+  }
+ },
+ "mao-jie": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling breeds corruption, and I'd never take part in it.",
+    "I won't play. Please give these to someone else."
+   ]
+  }
+ },
+ "mi-zhu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling ruins a merchant's good name. Keep the dice.",
+    "I'd rather count goods than roll dice, thanks."
+   ]
+  }
+ },
+ "peng-yang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice? Bah, I've got better things to do than sit idle.",
+    "Gambling is not for a man of my standing. Take them away."
+   ]
+  }
+ },
+ "quan-cong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling is a poor test of a leader. I'll pass.",
+    "Keep these, I have no talent for gambling."
+   ]
+  }
+ },
+ "shen-pei": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice and cards are a waste of a loyal man's day. I'll decline.",
+    "Please keep these gambling sets away from the city walls."
+   ]
+  }
+ },
+ "sima-shi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling is a trap. I don't leave anything to chance.",
+    "Take them back. I plan every move, I don't roll for it."
+   ]
+  }
+ },
+ "sima-zhao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "I don't bet on outcomes I can plan for. Thanks, but no.",
+    "Keep your dice. My schemes need no luck."
+   ]
+  }
+ },
+ "sun-huan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice? I'd rather be riding out with the cavalry.",
+    "Not my thing. Give it to someone who has time for it."
+   ]
+  }
+ },
+ "sun-jun": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling doesn't suit a man who wants to rule the court.",
+    "I'll pass, thanks. Keep them out of my sight."
+   ]
+  }
+ },
+ "sun-lu-yu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice and cards are not for a lady of the house. Please, no.",
+    "I'd rather take tea in the garden. Thank you for thinking of me."
+   ]
+  }
+ },
+ "sun-qian": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling is a poor way to handle diplomacy. I'll decline.",
+    "I have no use for dice, friend. Keep them."
+   ]
+  }
+ },
+ "sun-shao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling wastes the coin the state needs. I won't play.",
+    "Take these to the market. They're better sold than rolled."
+   ]
+  }
+ },
+ "sun-sheng": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "I write histories, not wagers. Thanks, but no.",
+    "Gambling have no place in the records. Keep them."
+   ]
+  }
+ },
+ "taishi-ci": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice? I'd rather shoot an arrow and trust my aim.",
+    "Chance is no friend of mine. Take these back."
+   ]
+  }
+ },
+ "tao-qian": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling is a poor habit for a governor. I'll decline.",
+    "Please keep these for yourself. The people need my attention."
+   ]
+  }
+ },
+ "tian-chou": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice? I'd rather walk the road north and see the land.",
+    "No thanks. Gambling never got anyone very far in life."
+   ]
+  }
+ },
+ "tian-feng": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling is the kind of folly I warned about for years. No.",
+    "Take these away, I'd rather speak plainly than gamble."
+   ]
+  }
+ },
+ "wang-ji": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice don't belong on a border campaign. I'll pass.",
+    "Thanks, but I'll stick to my maps and my men."
+   ]
+  }
+ },
+ "wang-ping": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling is not my habit. I'd rather patrol the hills.",
+    "Keep the dice. I'm needed on the road."
+   ]
+  }
+ },
+ "wang-yi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice? I'd rather practice my footwork than roll them.",
+    "No, thank you. I'm not one for gambling."
+   ]
+  }
+ },
+ "wang-yuan-ji": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "A lady of my station doesn't play at dice. Please take them away.",
+    "Thank you, but these gambling sets aren't to my taste."
+   ]
+  }
+ },
+ "wei-zhao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling distracts from the study of the classics. Pass.",
+    "I'd rather keep my records in order. Thanks, but no."
+   ]
+  }
+ },
+ "wen-pin": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice? The walls need watching, not rolling. I'll pass.",
+    "Gambling isn't for me, friend. Please keep it for yourself."
+   ]
+  }
+ },
+ "xiahou-ling-nv": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice and cards are too rough for my quiet days. Thank you.",
+    "I'd rather read by the window. Please take these away."
+   ]
+  }
+ },
+ "xin-xian-ying": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling is a poor choice for a clear-minded family. I'll pass.",
+    "Thank you, but I'd rather keep my time for better things."
+   ]
+  }
+ },
+ "xu-huang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice? I'd rather keep my axe busy than my fingers.",
+    "I'm no gambler, friend. Keep it for yourself."
+   ]
+  }
+ },
+ "xu-sheng": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling is no way to win a battle. I'll pass.",
+    "Dice don't suit me. Hand them to the guards."
+   ]
+  }
+ },
+ "xu-shi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling wastes the household's coin, I'd rather keep the accounts.",
+    "Thank you, but I'll have none of these gambling sets."
+   ]
+  }
+ },
+ "xue-zong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling dulls the mind for debate. I'll pass.",
+    "Keep these. I'd rather argue with words than dice."
+   ]
+  }
+ },
+ "xun-you": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Chance is no advisor I trust. I'll decline.",
+    "Gambling is not for a man with my planning habits."
+   ]
+  }
+ },
+ "xun-yu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling is beneath a man who serves the realm. Take them away.",
+    "I'd rather sort the court's papers. Thank you, but no."
+   ]
+  }
+ },
+ "yang-hui-yu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice and cards are not my pastime. I'll leave them be.",
+    "Thank you, but I'd rather embroider in the afternoon."
+   ]
+  }
+ },
+ "yang-yi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling is a foolish waste of time. I'll pass.",
+    "Keep these. I'm too busy to play dice."
+   ]
+  }
+ },
+ "yi-ji": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice? Let's talk business instead, friend. Thanks, though.",
+    "I'd rather trade words than roll dice. No thanks."
+   ]
+  }
+ },
+ "yin-mo": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling and scholarship don't mix well. I'll pass, thank you.",
+    "I'd rather keep to my classics. Thank you, but no."
+   ]
+  }
+ },
+ "yu-fan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice? I'm better at arguing than gambling. Keep them.",
+    "Chance is not a good teacher. I'll decline."
+   ]
+  }
+ },
+ "yu-ji": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling is a mortal's folly. I have no use for dice.",
+    "Take these away. Fate is not rolled on a table."
+   ]
+  }
+ },
+ "yuan-shang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling? Father would never allow it in our house. No.",
+    "Keep these, I have affairs of the family to manage."
+   ]
+  }
+ },
+ "yuan-xi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice? I'd rather train my cavalry than play dice.",
+    "Not for me, thank you. Pass them along."
+   ]
+  }
+ },
+ "zhang-bao-enemy": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling is a fool's pastime. Keep your dice, friend.",
+    "I have no patience for chance. Take these back."
+   ]
+  }
+ },
+ "zhang-chun-hua": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice and cards are too loud for my quiet household. Thank you.",
+    "I'd rather keep to my sewing. Please take them away."
+   ]
+  }
+ },
+ "zhang-he": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling is no way to hold a border. I'll pass.",
+    "Dice? My lance has enough of my attention. No thanks."
+   ]
+  }
+ },
+ "zhang-liao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice? I'd rather charge at the front with my men.",
+    "Chance won't win a battle. Keep them, friend."
+   ]
+  }
+ },
+ "zhang-xian": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling is a poor use of a county's coin. I'll decline.",
+    "Take these back. I'd rather keep the granary in order."
+   ]
+  }
+ },
+ "zhang-zhao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling is not fitting for a counselor of the realm. No.",
+    "Keep these, I'd rather give advice than dice."
+   ]
+  }
+ },
+ "zhao-fan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice? I'd rather keep my spending in check. Thank you.",
+    "Gambling is not for me. Take them away, please."
+   ]
+  }
+ },
+ "zhu-jun": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling and soldiering don't mix well. I'll pass, thank you.",
+    "Dice? That's not my thing, friend. Please keep them."
+   ]
+  }
+ },
+ "zhu-ran": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice? I'd rather spend the day on the rigging of the ships.",
+    "No thanks, I've no luck with dice. Keep them."
+   ]
+  }
+ },
+ "zhuge-jin": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling is a poor way to keep the peace. I'll decline.",
+    "Keep your dice, thank you. I'd rather talk things through."
+   ]
+  }
+ },
+ "zhuge-ke": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice? I prefer a sharp debate to a lucky roll. Thanks.",
+    "Gambling is a bet I won't make. Take these away."
+   ]
+  }
+ },
+ "zhen-jiang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice and cards are not my pastime, thank you kindly.",
+    "I'd rather tend my garden. Please give these to someone else."
+   ]
+  }
+ },
+ "tang-ji": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling is not a fitting pastime for a lady. Please take them.",
+    "I'd rather keep quiet at my window. Thank you, but no."
+   ]
+  }
+ },
+ "fu-huanghou": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice? The palace has no place for such gambling sets. Please remove them.",
+    "Thank you, but I must decline. These are not to my taste."
+   ]
+  }
+ },
+ "dong-gui-ren": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Cards and dice are not for the palace ladies. I'll pass.",
+    "Please take these away, I'd rather not play."
+   ]
+  }
+ },
+ "jing-ai-zhang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling is not a fitting pastime for a queen. Thank you, no.",
+    "Keep these gambling sets away from my chambers, please."
+   ]
+  }
+ },
+ "hou-zhang-huanghou": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice? I'd rather keep my quiet evenings. Thank you.",
+    "These gambling sets are not for me. Please take them away."
+   ]
+  }
+ },
+ "mu-huanghou-wu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling is not my habit. I'd rather stay in my garden.",
+    "Thank you, but please keep these dice for yourself."
+   ]
+  }
+ },
+ "ding-furen": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice and cards are too rowdy for my taste. Thank you.",
+    "I'd rather take a quiet walk. Please take these away."
+   ]
+  }
+ },
+ "ang-mu-liu-shi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "A mother should not sit at dice. Please take them away.",
+    "Thank you, but I'd rather spend the time with my children."
+   ]
+  }
+ },
+ "xiahou-hui": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling is not my kind of pastime. I'll pass, thank you.",
+    "I'd rather keep my hands busy with a brush. Take these back."
+   ]
+  }
+ },
+ "zhang-chang-pu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice? I'd rather sit with my scrolls. Thank you, no.",
+    "These gambling sets are not for a lady like me. Please remove them."
+   ]
+  }
+ },
+ "xun-cai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice are not my pastime, I'm afraid. Please pass them on.",
+    "Thank you kindly, but these gambling sets do not suit me."
+   ]
+  }
+ },
+ "yan-shi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling is a poor pastime for a lady of the house. No.",
+    "Please take these gambling sets away. I'd rather not play."
+   ]
+  }
+ },
+ "liu-furen-yuan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice? I'd rather sip tea in the quiet hall. Thank you.",
+    "These gambling sets are not for me. Give them to someone else."
+   ]
+  }
+ },
+ "wang-furen-wu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling is not a suitable pastime for my household. Thank you.",
+    "I'll pass on these dice, please keep them."
+   ]
+  }
+ },
+ "quan-hui-jie": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice and cards are not my style. Please take them back.",
+    "Thank you, but I'd rather keep my time for the household."
+   ]
+  }
+ },
+ "teng-fang-lan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling is not for a lady of my rank. Thank you, no.",
+    "I'd rather keep to my embroidery. Please remove them."
+   ]
+  }
+ },
+ "zhao-furen-wu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice? That's not my pastime. Please take them away.",
+    "Thank you, but I'll pass on these gambling sets."
+   ]
+  }
+ },
+ "xu-yun-qi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Gambling is not a proper pastime for a wife. I'll decline.",
+    "Thank you, but please keep these gambling sets for yourself."
+   ]
+  }
+ },
+ "yu-shi-goguryeo": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "Dice are not my custom, I'm afraid. Thank you for thinking of me.",
+    "I'd rather not play these gambling sets. Please take them."
+   ]
+  }
+ },
+ "chen-zhi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Dice and cards! A fine diversion, I'll learn a few tricks from you.",
+    "Thanks for the gambling set, a good way to pass the evening."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "han-sui": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Dice? I like a wager now and then. Let's play a round!",
+    "A gambling set, nice. Let's see whether luck favors me today."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "jian-yong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Cards and dice! Haha, you know how to amuse a man.",
+    "A gambling set, thanks. Come on, let's play a round."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "meng-da": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Dice and cards, perfect for a lively evening. Let's play a round!",
+    "Oh, a gambling set? Good, I'll teach you a bluff or two."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "mi-heng": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "A gambling set? I'll wager you can't beat my wit at it.",
+    "Cards and dice! Lively company is always welcome, thanks."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "pang-tong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Ah, dice and cards. I'll calculate every roll, my friend.",
+    "A fine set! The odds are always more fun when we play together."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "qin-mi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "A gambling set! I enjoy a clever pastime, let's play tonight.",
+    "Thanks, these gambling sets are fine company for a quiet night."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "sun-ce": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Dice? Ha! I love a friendly wager. Let's play, right now!",
+    "A gambling set! Bring your best luck, I'm ready to roll."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "zuo-ci": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Dice and cards, a trick or two would delight me. Thank you.",
+    "Ah, a gambling set. Let's see what fortune brings us."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ }
+}

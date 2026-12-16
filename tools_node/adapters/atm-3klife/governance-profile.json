@@ -80,6 +80,22 @@
           ]
         },
         {
+          "id": "asset-meta-staged",
+          "kind": "staged-match",
+          "comment": "Same rule as the cloud compute-gate untracked-meta, limited to what this commit touches (old gaps stay with the cloud gate).",
+          "variableName": "STAGED_ASSETS",
+          "diffFilter": "ACRD",
+          "grepFlag": "-E",
+          "patternLines": [
+            "^assets/"
+          ],
+          "announce": "[pre-commit] staged asset changes detected; checking each has its .meta",
+          "run": "[ ! -f tools_node/check-untracked-meta.js ] || node tools_node/check-untracked-meta.js --staged",
+          "failMessages": [
+            "pre-commit blocked: a staged asset has no .meta in this commit (see the fix above)."
+          ]
+        },
+        {
           "id": "architecture-governance",
           "kind": "staged-match",
           "comment": "Architecture governance: run when Overview-related source files change",
@@ -140,12 +156,21 @@
           ]
         },
         "nodeVersion": "22",
+        "cache": {
+          "upstream": true,
+          "nodeModules": true
+        },
         "changedFiles": {
           "artifactDir": "artifacts/ci",
           "changedFilesPath": "artifacts/ci/atm-changed-files.txt",
           "worktreeStatusPath": "artifacts/ci/atm-worktree-status.txt"
         },
         "preSteps": [
+          {
+            "name": "Static import path guard",
+            "shell": "bash",
+            "run": "set -euo pipefail\nnode tools_node/check-import-paths.js\nnode tools_node/test/check-import-paths.test.js"
+          },
           {
             "name": "Test tsc baseline",
             "shell": "bash",
@@ -159,12 +184,12 @@
           {
             "name": "Task ID reservation guard",
             "shell": "bash",
-            "run": "set -euo pipefail\nnode tools_node/test/task-id-guard-flow.test.js\nnode tools_node/test/task-id-remote-occupancy.test.js"
+            "run": "set -euo pipefail\nnode tools_node/test/task-id-guard-flow.test.js\nnode tools_node/test/task-id-remote-occupancy.test.js\nnode tools_node/test/task-id-cross-clone-reservation.test.js"
           },
           {
             "name": "Task card identity guard",
             "shell": "bash",
-            "run": "set -euo pipefail\nnode tools_node/test/task-card-identity-guard.test.js\nif [[ \"${GITHUB_EVENT_NAME}\" == \"pull_request\" ]]; then\n  git fetch --quiet --no-tags origin \"${{ github.base_ref }}\"\n  base_ref=\"origin/${{ github.base_ref }}\"\nelse\n  base_ref=\"${{ github.event.before }}\"\n  if [[ -z \"${base_ref}\" || \"${base_ref}\" =~ ^0+$ ]]; then\n    echo \"No previous commit for this push; skipping task card identity guard.\"\n    exit 0\n  fi\nfi\nnode tools_node/validate-task-card-identity.js --base \"${base_ref}\""
+            "run": "set -euo pipefail\nnode tools_node/test/task-card-identity-guard.test.js\nnode tools_node/test/task-card-id-collision.test.js\nif [[ \"${GITHUB_EVENT_NAME}\" == \"pull_request\" ]]; then\n  git fetch --quiet --no-tags origin \"${{ github.base_ref }}\"\n  base_ref=\"origin/${{ github.base_ref }}\"\nelse\n  base_ref=\"${{ github.event.before }}\"\n  if [[ -z \"${base_ref}\" || \"${base_ref}\" =~ ^0+$ ]]; then\n    echo \"No previous commit for this push; skipping task card identity guard.\"\n    exit 0\n  fi\nfi\nnode tools_node/validate-task-card-identity.js --base \"${base_ref}\"\n# Report-only: warns when a NEW hand-filled card id is already used; never blocks old cards.\nPR_NUMBER=\"${{ github.event.pull_request.number }}\" GH_TOKEN=\"${{ github.token }}\" \\\n  node tools_node/validate-task-card-id-collision.js --base \"${base_ref}\" \\\n  || echo \"::warning::card-id-collision report could not run\""
           },
           {
             "name": "Bootstrap CI task locks",

@@ -16,5 +16,5 @@ export interface IApiClient {
     subscribe(evt: string, handler: (e: ApiEvent) => void): Unsubscribe;
     /** 只讀檢視快取 */
     readonly view: ApiReadModel;
-    readonly mode: 'local' | 'remote';
+    readonly mode: 'local' | 'remote' | 'hybrid';
 }

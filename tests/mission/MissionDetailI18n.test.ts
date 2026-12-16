@@ -13,6 +13,7 @@ import type { CandidateView, IMissionService, MissionCardView, MissionResult } f
 import { buildMissionDialogState, intelGainFloatText, MISSION_COST_SHORT_MARKER, returnSeasonText } from '../../assets/scripts/ui/mission/MissionDetailPresenter';
 import { DETAIL_ACTION_BLOCKED_TEXT, detailActionBlockedText, type DetailActionDisabledReason, type MissionTr } from '../../assets/scripts/ui/core/HallDetailActionStates';
 
+import { readLobbySceneSources } from '../helpers/readLobbySceneSources';
 const fs = require('fs');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -39,10 +40,10 @@ function usedKeys(): string[] {
         'assets/scripts/ui/mission/MissionDetailPresenter.ts',
         'assets/scripts/ui/core/HallDetailActionStates.ts',
         'assets/scripts/ui/components/LobbyMissionDetailDialogComposite.ts',
-        'assets/scripts/ui/scenes/LobbyScene.ts',
     ];
-    for (const f of files) {
-        const src: string = fs.readFileSync(path.join(ROOT, f), 'utf8');
+    const sources: string[] = [readLobbySceneSources()];
+    for (const f of files) sources.push(fs.readFileSync(path.join(ROOT, f), 'utf8'));
+    for (const src of sources) {
         for (const m of src.matchAll(/'(mission\.detail\.[A-Za-z_.]+)'/g)) keys.add(m[1]);
     }
     const layout = fs.readFileSync(path.join(ROOT, 'assets/resources/ui-spec/layouts/lobby-mission-detail-dialog-main.json'), 'utf8');

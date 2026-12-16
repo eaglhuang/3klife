@@ -3,9 +3,10 @@ import { Camera, Color, Font, Label, Node, Tween, tween, UIOpacity, UITransform,
 import { floatAnchorEvictFadeSec, floatAnchorSlotCap, floatCritTiltDeg, floatEvictFadeSec, floatPopMul, floatSpreadTuning } from "../../battle/shared/BattleJuice";
 import { currentRealPerDesign, readableScaleFor } from "../../ui/core/BattleReadableScale";
 import {
-    FLOAT_MISS_TEXT, FLOAT_TEXT_STYLES, FloatStaggerTracker, floatAnchorEvictIndex, floatAvoidShift, floatEffectiveHeight, floatFitFontSize, floatHalfWidth, floatPositionAnchorKey, floatRealLifeMs, floatSpreadShift, FLOAT_READABLE_TARGET,
+    FLOAT_MISS_TEXT, FLOAT_REPEAT_WINDOW_MS, FLOAT_TEXT_STYLES, FloatBurstMerger, FloatRepeatMerger, FloatStaggerTracker, floatBurstKey, floatBurstText, floatLayerInsertIndex, floatLayerWeight, floatMotionFor, floatRepeatText, isFloatBurstType, isFloatRepeatType, parseFloatBurstValue, floatAnchorEvictIndex, floatAvoidShift, floatEffectiveHeight, floatFitFontSize, floatHalfWidth, floatPositionAnchorKey, floatRealLifeMs, floatSpreadShift, FLOAT_READABLE_TARGET,
     type FloatAvoidRect, type FloatSpreadRect, type FloatTextStyle, type FloatTextType,
 } from "./FloatTextStyle";
+import { loadReduceMotionPref } from "./BattleSettingsView";
 
 export type { FloatTextType } from './FloatTextStyle';
 
@@ -22,6 +23,8 @@ interface PoolEntry {
     /** 錨點（單位 id 或座標錨點）與本次出現時間；同錨點超額時據以挑出最舊的字（PROG-2-10643） */
     anchor: string;
     startMs: number;
+    /** 層級權重（暴擊最高、提示最低），新字依此插在較重的字下面 */
+    layer: number;
 }
 
 /** 低於這個不透明度視為已淡出，不再擋後來的字 */
@@ -67,6 +70,11 @@ export class FloatTextSystem {
     private customFonts = new Map<FloatTextType, Font>();
     /** 同一單位連續跳字的錯開序號記錄 */
     private readonly stagger = new FloatStaggerTracker();
+    /** 同單位 150ms 內第 5 個起的傷害數字併入第 4 個（顯示總和），不新增節點 */
+    private readonly burst = new FloatBurstMerger<PoolEntry>();
+    /** 同單位同文字的狀態字短時間內再跳，改成「文字 ×N」更新同一個節點 */
+    private readonly repeat = new FloatRepeatMerger<PoolEntry>();
+    private readonly heavierBuf: number[] = [];
     /** 設定 Label 顏色時共用的暫存色，避免每次跳字 new Color */
     private readonly tmpColor = new Color();
     private readonly tmpUiPos = new Vec3();
@@ -145,10 +153,38 @@ export class FloatTextSystem {
         const uiPos = this.toUiPosition(worldPos);
         const nowMs = Date.now();
         const anchor = anchorKey ?? floatPositionAnchorKey(worldPos);
+        // 連打合併：同單位短時間內超過 4 個傷害字，後面的併入最後一個字（重用既有節點，不新增）
+        const burstValue = isFloatBurstType(type) ? parseFloatBurstValue(text) : null;
+        const burstKey = floatBurstKey(anchor, type);
+        if (burstValue !== null) {
+            const d = this.burst.check(burstKey, nowMs, burstValue);
+            if (d.merge && d.target && d.target.node.parent) {
+                const merged = floatBurstText(type, d.total);
+                d.target.label.string = merged;
+                d.target.label.fontSize = floatFitFontSize(merged, config.fontSize);
+                d.target.halfW = floatHalfWidth(merged, { fontSize: d.target.label.fontSize }) * k;
+                return;
+            }
+        }
+        // 狀態字同文字連跳：併入既有節點顯示「文字 ×N」，不新增節點
+        const repeatKey = isFloatRepeatType(type) ? `${anchor}|${type}|${text}` : '';
+        if (repeatKey) {
+            const r = this.repeat.hit(repeatKey, nowMs, Math.min(FLOAT_REPEAT_WINDOW_MS, config.durationMs * 0.5), (e) => !!e.node.parent && e.anchor === anchor);
+            if (r) {
+                const t = floatRepeatText(text, r.count);
+                r.ref.label.string = t;
+                r.ref.label.fontSize = floatFitFontSize(t, config.fontSize);
+                r.ref.halfW = floatHalfWidth(t, { fontSize: r.ref.label.fontSize }) * k;
+                return;
+            }
+        }
         this.evictAnchorOverflow(anchor);
         const entry = this.acquireEntry(type, config);
         entry.anchor = anchor;
         entry.startMs = nowMs;
+        entry.layer = floatLayerWeight(type);
+        if (burstValue !== null) this.burst.register(burstKey, nowMs, burstValue, entry);
+        if (repeatKey) this.repeat.register(repeatKey, entry);
 
         // ── 設定外觀（重用 tmpColor，避免每次跳字配置 Color） ──
         const font = this.customFonts.get(type) ?? null;
@@ -172,7 +208,8 @@ export class FloatTextSystem {
         // ── 加入場景，設定初始位置與縮放 ──
         entry.node.parent = this.uiRoot;
         // PROG-2-9701：物件池重用（含超過上限回收最舊的）時節點留在舊的層級，會被之後才建立的部隊框蓋住；每次跳字都移到最上層
-        entry.node.setSiblingIndex(this.uiRoot.children.length - 1);
+        // 層級：比它重的字（暴擊、傷害）留在上面，後到的狀態字／提示字插在它們下面
+        entry.node.setSiblingIndex(this.layerInsertIndex(entry));
         entry.node.layer = this.canvasNode.layer;
 
         // 錯開：同一錨點連續跳字依序往旁邊、往上排開；再加一點隨機，避免不同單位的字完全重疊
@@ -204,7 +241,9 @@ export class FloatTextSystem {
         entry.node.setPosition(startX, startY, 0);
         entry.node.setScale(config.startScale * k, config.startScale * k, 1);
         // PROG-2-10317：暴擊字先歪一個角度（隨機左右），隨彈出回正時帶回彈，像蓋印章；其他字不歪
-        const tilt = type === 'dmg_crit' ? floatCritTiltDeg() : 0;
+        // 減少動態：不歪斜、峰值壓低、回彈改平順；每次跳字讀一次偏好（事件頻率，非每幀）
+        const calm = loadReduceMotionPref();
+        const tilt = calm ? 0 : (type === 'dmg_crit' ? floatCritTiltDeg() : 0);
         entry.node.setRotationFromEuler(0, 0, tilt > 0 ? (Math.random() < 0.5 ? -tilt : tilt) : 0);
 
         const duration = config.durationMs / 1000;
@@ -217,14 +256,16 @@ export class FloatTextSystem {
 
         // ── Tween 2（獨立）：彈出 → 回彈（只動 scale）。爆擊放大到峰值後用 backOut 回彈到 1 ──
         const scaleTween = tween(entry.node);
+        const mot = floatMotionFor(calm, tilt, config.peakScale);
         if (config.popInSec > 0) {
             // PROG-2-10239：打擊感倍率（data/battle-juice.json floatPop；關閉時為 1，維持樣式表原值）
             const pop = floatPopMul(type === 'dmg_crit' ? 'crit' : type === 'dmg_heavy' ? 'heavy' : 'normal');
             const peakBase = type === 'dmg_player' || type === 'dmg_enemy' || type === 'dmg_crit' || type === 'dmg_heavy' ? config.peakScale * pop.peak : config.peakScale;
-            const peak = peakBase * k;
+            Object.assign(mot, floatMotionFor(calm, tilt, peakBase));
+            const peak = mot.peakBase * k;
             scaleTween.to(config.popInSec * (peakBase === config.peakScale ? 1 : pop.popIn), { scale: new Vec3(peak, peak, 1) }, { easing: 'quadOut' });
         }
-        scaleTween.to(config.settleSec, { scale: new Vec3(k, k, 1) }, { easing: config.popInSec > 0 ? 'backOut' : 'linear' }).start();
+        scaleTween.to(config.settleSec, { scale: new Vec3(k, k, 1) }, { easing: config.popInSec > 0 ? mot.settleEasing : 'linear' }).start();
         if (tilt > 0) tween(entry.node).to(Math.max(0.12, config.popInSec + config.settleSec), { eulerAngles: new Vec3(0, 0, 0) }, { easing: 'backOut' }).start();
 
         // ── Tween 3（獨立）：前半段不透明，後半段淡出 ──
@@ -358,6 +399,19 @@ export class FloatTextSystem {
         return n;
     }
 
+    /** 新字的兄弟索引：插在權重比它高的字下面，沒有就放最上層 */
+    private layerInsertIndex(entry: PoolEntry): number {
+        const top = this.uiRoot!.children.length - 1;
+        const buf = this.heavierBuf;
+        buf.length = 0;
+        const add = (e: PoolEntry): void => {
+            if (e !== entry && e.layer > entry.layer && e.node.parent === this.uiRoot) buf.push(e.node.getSiblingIndex());
+        };
+        for (const list of this.activeList.values()) for (const e of list) add(e);
+        for (const e of this.evictingEntries) add(e);
+        return floatLayerInsertIndex(buf, top);
+    }
+
     private releaseEntry(type: FloatTextType, entry: PoolEntry): void {
         const active = this.activeList.get(type);
         if (active) {
@@ -381,7 +435,7 @@ export class FloatTextSystem {
         label.string = '';   // 明確清空預設字串 "label"，避免設定 BMFont 時觸發 atlas 找不到 ASCII 字元的警告
         label.lineHeight = 60;
         label.overflow = Label.Overflow.NONE;
-        return { node, label, opacity, halfW: 0, halfH: 0, startY: 0, rise: 0, anchor: '', startMs: 0 };
+        return { node, label, opacity, halfW: 0, halfH: 0, startY: 0, rise: 0, anchor: '', startMs: 0, layer: 0 };
     }
 
     private getActive(type: FloatTextType): PoolEntry[] {

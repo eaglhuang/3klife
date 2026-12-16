@@ -1,0 +1,270 @@
+{
+  "_status": "暫定",
+  "_note": "結義稱號（結拜後取得）：二人結拜 10、三人結拜 10、與有名武將結拜專屬 20。文字鍵定義於 assets/resources/i18n/parts/SWORN.<語系>.json 的 SWORN.TITLE.* 段。",
+  "pairTitles": [
+    {
+      "id": "pair_01",
+      "nameKey": "SWORN.TITLE.PAIR.01.NAME",
+      "conditionKey": "SWORN.TITLE.PAIR.01.COND",
+      "descKey": "SWORN.TITLE.PAIR.01.DESC"
+    },
+    {
+      "id": "pair_02",
+      "nameKey": "SWORN.TITLE.PAIR.02.NAME",
+      "conditionKey": "SWORN.TITLE.PAIR.02.COND",
+      "descKey": "SWORN.TITLE.PAIR.02.DESC"
+    },
+    {
+      "id": "pair_03",
+      "nameKey": "SWORN.TITLE.PAIR.03.NAME",
+      "conditionKey": "SWORN.TITLE.PAIR.03.COND",
+      "descKey": "SWORN.TITLE.PAIR.03.DESC"
+    },
+    {
+      "id": "pair_04",
+      "nameKey": "SWORN.TITLE.PAIR.04.NAME",
+      "conditionKey": "SWORN.TITLE.PAIR.04.COND",
+      "descKey": "SWORN.TITLE.PAIR.04.DESC"
+    },
+    {
+      "id": "pair_05",
+      "nameKey": "SWORN.TITLE.PAIR.05.NAME",
+      "conditionKey": "SWORN.TITLE.PAIR.05.COND",
+      "descKey": "SWORN.TITLE.PAIR.05.DESC"
+    },
+    {
+      "id": "pair_06",
+      "nameKey": "SWORN.TITLE.PAIR.06.NAME",
+      "conditionKey": "SWORN.TITLE.PAIR.06.COND",
+      "descKey": "SWORN.TITLE.PAIR.06.DESC"
+    },
+    {
+      "id": "pair_07",
+      "nameKey": "SWORN.TITLE.PAIR.07.NAME",
+      "conditionKey": "SWORN.TITLE.PAIR.07.COND",
+      "descKey": "SWORN.TITLE.PAIR.07.DESC"
+    },
+    {
+      "id": "pair_08",
+      "nameKey": "SWORN.TITLE.PAIR.08.NAME",
+      "conditionKey": "SWORN.TITLE.PAIR.08.COND",
+      "descKey": "SWORN.TITLE.PAIR.08.DESC"
+    },
+    {
+      "id": "pair_09",
+      "nameKey": "SWORN.TITLE.PAIR.09.NAME",
+      "conditionKey": "SWORN.TITLE.PAIR.09.COND",
+      "descKey": "SWORN.TITLE.PAIR.09.DESC"
+    },
+    {
+      "id": "pair_10",
+      "nameKey": "SWORN.TITLE.PAIR.10.NAME",
+      "conditionKey": "SWORN.TITLE.PAIR.10.COND",
+      "descKey": "SWORN.TITLE.PAIR.10.DESC"
+    }
+  ],
+  "tripleTitles": [
+    {
+      "id": "triple_01",
+      "nameKey": "SWORN.TITLE.TRIPLE.01.NAME",
+      "conditionKey": "SWORN.TITLE.TRIPLE.01.COND",
+      "descKey": "SWORN.TITLE.TRIPLE.01.DESC"
+    },
+    {
+      "id": "triple_02",
+      "nameKey": "SWORN.TITLE.TRIPLE.02.NAME",
+      "conditionKey": "SWORN.TITLE.TRIPLE.02.COND",
+      "descKey": "SWORN.TITLE.TRIPLE.02.DESC"
+    },
+    {
+      "id": "triple_03",
+      "nameKey": "SWORN.TITLE.TRIPLE.03.NAME",
+      "conditionKey": "SWORN.TITLE.TRIPLE.03.COND",
+      "descKey": "SWORN.TITLE.TRIPLE.03.DESC"
+    },
+    {
+      "id": "triple_04",
+      "nameKey": "SWORN.TITLE.TRIPLE.04.NAME",
+      "conditionKey": "SWORN.TITLE.TRIPLE.04.COND",
+      "descKey": "SWORN.TITLE.TRIPLE.04.DESC"
+    },
+    {
+      "id": "triple_05",
+      "nameKey": "SWORN.TITLE.TRIPLE.05.NAME",
+      "conditionKey": "SWORN.TITLE.TRIPLE.05.COND",
+      "descKey": "SWORN.TITLE.TRIPLE.05.DESC"
+    },
+    {
+      "id": "triple_06",
+      "nameKey": "SWORN.TITLE.TRIPLE.06.NAME",
+      "conditionKey": "SWORN.TITLE.TRIPLE.06.COND",
+      "descKey": "SWORN.TITLE.TRIPLE.06.DESC"
+    },
+    {
+      "id": "triple_07",
+      "nameKey": "SWORN.TITLE.TRIPLE.07.NAME",
+      "conditionKey": "SWORN.TITLE.TRIPLE.07.COND",
+      "descKey": "SWORN.TITLE.TRIPLE.07.DESC"
+    },
+    {
+      "id": "triple_08",
+      "nameKey": "SWORN.TITLE.TRIPLE.08.NAME",
+      "conditionKey": "SWORN.TITLE.TRIPLE.08.COND",
+      "descKey": "SWORN.TITLE.TRIPLE.08.DESC"
+    },
+    {
+      "id": "triple_09",
+      "nameKey": "SWORN.TITLE.TRIPLE.09.NAME",
+      "conditionKey": "SWORN.TITLE.TRIPLE.09.COND",
+      "descKey": "SWORN.TITLE.TRIPLE.09.DESC"
+    },
+    {
+      "id": "triple_10",
+      "nameKey": "SWORN.TITLE.TRIPLE.10.NAME",
+      "conditionKey": "SWORN.TITLE.TRIPLE.10.COND",
+      "descKey": "SWORN.TITLE.TRIPLE.10.DESC"
+    }
+  ],
+  "namedTitles": [
+    {
+      "id": "named_01",
+      "generalId": "guan-yu",
+      "nameKey": "SWORN.TITLE.NAMED.01.NAME",
+      "conditionKey": "SWORN.TITLE.NAMED.01.COND",
+      "descKey": "SWORN.TITLE.NAMED.01.DESC"
+    },
+    {
+      "id": "named_02",
+      "generalId": "zhang-fei",
+      "nameKey": "SWORN.TITLE.NAMED.02.NAME",
+      "conditionKey": "SWORN.TITLE.NAMED.02.COND",
+      "descKey": "SWORN.TITLE.NAMED.02.DESC"
+    },
+    {
+      "id": "named_03",
+      "generalId": "liu-bei",
+      "nameKey": "SWORN.TITLE.NAMED.03.NAME",
+      "conditionKey": "SWORN.TITLE.NAMED.03.COND",
+      "descKey": "SWORN.TITLE.NAMED.03.DESC"
+    },
+    {
+      "id": "named_04",
+      "generalId": "zhao-yun",
+      "nameKey": "SWORN.TITLE.NAMED.04.NAME",
+      "conditionKey": "SWORN.TITLE.NAMED.04.COND",
+      "descKey": "SWORN.TITLE.NAMED.04.DESC"
+    },
+    {
+      "id": "named_05",
+      "generalId": "ma-chao",
+      "nameKey": "SWORN.TITLE.NAMED.05.NAME",
+      "conditionKey": "SWORN.TITLE.NAMED.05.COND",
+      "descKey": "SWORN.TITLE.NAMED.05.DESC"
+    },
+    {
+      "id": "named_06",
+      "generalId": "huang-zhong",
+      "nameKey": "SWORN.TITLE.NAMED.06.NAME",
+      "conditionKey": "SWORN.TITLE.NAMED.06.COND",
+      "descKey": "SWORN.TITLE.NAMED.06.DESC"
+    },
+    {
+      "id": "named_07",
+      "generalId": "zhuge-liang",
+      "nameKey": "SWORN.TITLE.NAMED.07.NAME",
+      "conditionKey": "SWORN.TITLE.NAMED.07.COND",
+      "descKey": "SWORN.TITLE.NAMED.07.DESC"
+    },
+    {
+      "id": "named_08",
+      "generalId": "zhou-yu",
+      "nameKey": "SWORN.TITLE.NAMED.08.NAME",
+      "conditionKey": "SWORN.TITLE.NAMED.08.COND",
+      "descKey": "SWORN.TITLE.NAMED.08.DESC"
+    },
+    {
+      "id": "named_09",
+      "generalId": "lu-su",
+      "nameKey": "SWORN.TITLE.NAMED.09.NAME",
+      "conditionKey": "SWORN.TITLE.NAMED.09.COND",
+      "descKey": "SWORN.TITLE.NAMED.09.DESC"
+    },
+    {
+      "id": "named_10",
+      "generalId": "lu-bu",
+      "nameKey": "SWORN.TITLE.NAMED.10.NAME",
+      "conditionKey": "SWORN.TITLE.NAMED.10.COND",
+      "descKey": "SWORN.TITLE.NAMED.10.DESC"
+    },
+    {
+      "id": "named_11",
+      "generalId": "cao-cao",
+      "nameKey": "SWORN.TITLE.NAMED.11.NAME",
+      "conditionKey": "SWORN.TITLE.NAMED.11.COND",
+      "descKey": "SWORN.TITLE.NAMED.11.DESC"
+    },
+    {
+      "id": "named_12",
+      "generalId": "guo-jia",
+      "nameKey": "SWORN.TITLE.NAMED.12.NAME",
+      "conditionKey": "SWORN.TITLE.NAMED.12.COND",
+      "descKey": "SWORN.TITLE.NAMED.12.DESC"
+    },
+    {
+      "id": "named_13",
+      "generalId": "pang-tong",
+      "nameKey": "SWORN.TITLE.NAMED.13.NAME",
+      "conditionKey": "SWORN.TITLE.NAMED.13.COND",
+      "descKey": "SWORN.TITLE.NAMED.13.DESC"
+    },
+    {
+      "id": "named_14",
+      "generalId": "sima-yi",
+      "nameKey": "SWORN.TITLE.NAMED.14.NAME",
+      "conditionKey": "SWORN.TITLE.NAMED.14.COND",
+      "descKey": "SWORN.TITLE.NAMED.14.DESC"
+    },
+    {
+      "id": "named_15",
+      "generalId": "lu-xun",
+      "nameKey": "SWORN.TITLE.NAMED.15.NAME",
+      "conditionKey": "SWORN.TITLE.NAMED.15.COND",
+      "descKey": "SWORN.TITLE.NAMED.15.DESC"
+    },
+    {
+      "id": "named_16",
+      "generalId": "sun-ce",
+      "nameKey": "SWORN.TITLE.NAMED.16.NAME",
+      "conditionKey": "SWORN.TITLE.NAMED.16.COND",
+      "descKey": "SWORN.TITLE.NAMED.16.DESC"
+    },
+    {
+      "id": "named_17",
+      "generalId": "xiahou-dun",
+      "nameKey": "SWORN.TITLE.NAMED.17.NAME",
+      "conditionKey": "SWORN.TITLE.NAMED.17.COND",
+      "descKey": "SWORN.TITLE.NAMED.17.DESC"
+    },
+    {
+      "id": "named_18",
+      "generalId": "dian-wei",
+      "nameKey": "SWORN.TITLE.NAMED.18.NAME",
+      "conditionKey": "SWORN.TITLE.NAMED.18.COND",
+      "descKey": "SWORN.TITLE.NAMED.18.DESC"
+    },
+    {
+      "id": "named_19",
+      "generalId": "xu-zhu",
+      "nameKey": "SWORN.TITLE.NAMED.19.NAME",
+      "conditionKey": "SWORN.TITLE.NAMED.19.COND",
+      "descKey": "SWORN.TITLE.NAMED.19.DESC"
+    },
+    {
+      "id": "named_20",
+      "generalId": "diao-chan",
+      "nameKey": "SWORN.TITLE.NAMED.20.NAME",
+      "conditionKey": "SWORN.TITLE.NAMED.20.COND",
+      "descKey": "SWORN.TITLE.NAMED.20.DESC"
+    }
+  ]
+}

@@ -10,9 +10,12 @@ const VIEWPORTS=[[1920,1080],[1280,720],[1440,900],[1024,768],[1080,1920]];
 const len=(n,total,fallback=0)=>typeof n==='string'&&n.endsWith('%')?parseFloat(n)*total/100:typeof n==='number'?n:fallback;
 function visible(root){const result=[];const walk=n=>{if(n.active===false)return;result.push(n);for(const c of n.children||[])walk(c);};walk(root);return result;}
 function overlap(a,b){return a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+a.height>b.y;}
-function rect(n,w,h){const a=n.widget||{};const width=a.left!==undefined&&a.right!==undefined?w-a.left-a.right:len(n.width,w,w);
- const height=a.top!==undefined&&a.bottom!==undefined?h-a.top-a.bottom:len(n.height,h,0);
- return {x:a.left??(a.right!==undefined?w-a.right-width:(w-width)/2),y:a.top??(a.bottom!==undefined?h-a.bottom-height:0),width,height};}
+function rect(n,w,h){const a=n.widget||{};
+ // 邊距可以是比例字串（例："11.3%"＝設計高的 11.3%），一律換成設計單位（PROG-2-10881）
+ const L=a.left!==undefined?len(a.left,w):undefined,R=a.right!==undefined?len(a.right,w):undefined,T=a.top!==undefined?len(a.top,h):undefined,B=a.bottom!==undefined?len(a.bottom,h):undefined;
+ const width=L!==undefined&&R!==undefined?w-L-R:len(n.width,w,w);
+ const height=T!==undefined&&B!==undefined?h-T-B:len(n.height,h,0);
+ return {x:L??(R!==undefined?w-R-width:(w-width)/2),y:T??(B!==undefined?h-B-height:0),width,height};}
 function auditBattleHud(options={}) {
  const cache=new Map();const read=f=>{if(!cache.has(f))cache.set(f,options.ref?cp.execFileSync('git',['show',`${options.ref}:${f}`],{cwd:ROOT,encoding:'utf8'}):fs.readFileSync(path.join(ROOT,f),'utf8'));return cache.get(f);};
  const json=(kind,f)=>JSON.parse(read(`assets/resources/ui-spec/${kind}/${f}.json`));
@@ -26,6 +29,8 @@ function auditBattleHud(options={}) {
   const active=docs.map(d=>visible(d.root));const hud=active[0],commands=active[1],cards=active[2],log=active[3];
   const top=get(hud,'BattleHudScreen_div_1'),sp=get(hud,'BattleHudScreen_div_122');
   const cardRect=rect(docs[2].root,w,h),logRect=rect(docs[3].root,w,h);
+  // 虎符列寬下限 200（TallyPanelLayout.TALLY_COLUMN_MIN_WIDTH）：窄視窗由元件夾住，審計同步模擬（PROG-2-10881）
+  if(cardRect.width<200)cardRect.width=200;
   // 戰報面板改成右緣直排後根節點自帶高度、不再靠直向排版加總（PROG-2-9377）
   logRect.height=docs[3].root.layout?.type==='vertical'?(docs[3].root.children||[]).filter(n=>n.active!==false).reduce((s,n)=>s+len(n.height,h),0):len(docs[3].root.height,h);
   const groups={top:rect(top,w,h),cards:cardRect,log:logRect,commands:rect(docs[1].root,w,h)};
@@ -33,6 +38,8 @@ function auditBattleHud(options={}) {
   if(logRect.y>=groups.top.y-.1&&logRect.y+logRect.height<=groups.top.y+groups.top.height+.1&&logRect.x>groups.top.x)groups.top.width=Math.min(groups.top.width,logRect.x-groups.top.x);
   if(sp)groups.sp=rect(sp,w,h);
   for(const n of docs[4].root.children) if(n.active!==false) groups[n.name]=rect(n,w,h);
+  // 軍師摘要條在執行期會依虎符列實際右緣往右推（StrategistHudComposite._clearOfTallyColumn），審計同步模擬（PROG-2-10881）
+  if(groups.SummaryBand)groups.SummaryBand.x=Math.max(groups.SummaryBand.x,cardRect.x+cardRect.width+8);
   for(const [name,r]of Object.entries(groups)){
    if(r.x<0||r.y<0||r.x+r.width>w+.1||r.y+r.height>h+.1)add(key,'viewport',name,r);
   }

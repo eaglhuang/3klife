@@ -106,6 +106,10 @@ export class UIPreviewNodeFactory {
             const style = this.skinResolver.getLabelStyle(spec.styleSlot);
             if (style) {
                 this.styleBuilder.applyLabelStyle(label, style);
+                if (typeof spec.fontSize === 'number' && spec.fontSize > 0) {
+                    label.fontSize = spec.fontSize;
+                    label.lineHeight = Math.round(spec.fontSize * 1.25);
+                }
                 // applyLabelStyle 已保證 overflow ≥ SHRINK，不再硬蓋
                 // 按鈕文字未指定對齊時置中（開場「繼續」卡在按鈕左上角）
                 if (node.parent?.getComponent(Button)) {

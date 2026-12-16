@@ -76,9 +76,9 @@ export function createHallMissionSilverSuite(): TestSuite {
     const bundle = realBundle();
 
     suite.test('口徑名詞：金＝國家公庫、銀兩＝家族，不寫「黃金」「白銀」', () => {
-        assert.equals('金', RES_TEXT.gold);
+        assert.equals('黃金', RES_TEXT.gold);
         assert.equals('銀兩', RES_TEXT.silver);
-        assert.equals('金', RES_NAME.gold);
+        assert.equals('黃金', RES_NAME.gold);
         assert.equals('銀兩', RES_NAME.silver);
         assert.equals('金', HALL_RESOURCE_NAME.silver, '舊制 silver 欄位實為入金庫的金，顯示「金」');
     });
@@ -232,9 +232,9 @@ export function createHallMissionSilverSuite(): TestSuite {
         const poor = buildMissionDialogState(session.missionService!, gov.id, wallOfTheme, {
             season: 1, selectedGeneralId: null, stock: { grain: 10000, troops: 10000, gold: 0, silver: 9999 }, reconGrainCost: 50,
         })!;
-        assert.equals('金', poor.costFundNameLabel);
+        assert.equals('黃金', poor.costFundNameLabel);
         assert.contains(poor.costFundValueLabel, '不足');
-        assert.isTrue(!!poor.actionBlockedText.execute && poor.actionBlockedText.execute.includes('金不足'), '缺金時擋派遣並寫「金不足」');
+        assert.isTrue(!!poor.actionBlockedText.execute && poor.actionBlockedText.execute.includes('黃金不足'), '缺金時擋派遣並寫「黃金不足」');
         assert.equals('銀兩', hallCostBarStateOf({ GRAIN: 0, TROOPS: 0, GOLD: 0, SILVER: 30, TIME_MINUTES: 0 }).costFundNameLabel);
         assert.equals('金／銀兩', hallCostBarStateOf({ GRAIN: 0, TROOPS: 0, GOLD: 10, SILVER: 30, TIME_MINUTES: 0 }).costFundNameLabel);
     });

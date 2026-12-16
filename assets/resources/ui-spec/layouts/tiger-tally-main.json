@@ -1,7 +1,7 @@
 {
   "id": "tiger-tally-main",
   "version": 2,
-  "_doc": "Zone 3: 虎符卡片區。左側螢幕，TopBar 下方，固定 4 張卡片。每張卡 224px 高；點擊任一卡片觸發 UnitInfoPanel 滑出。",
+  "_doc": "Zone 3: 虎符卡片區。左側螢幕，TopBar 下方，固定 4 張卡片。列寬 14% 螢幕寬、卡比例 287:142（1920 基準卡高 133，實際高度由元件依寬度換算）；頂邊用比例錨點＝TopBar 高度 112＋間距 10 ≈ 11.3% 設計高；短按開資訊面板，長按 0.4s 快覽。",
   "canvas": {
     "fitWidth": true,
     "fitHeight": true,
@@ -14,11 +14,11 @@
     "name": "TigerTallyRoot",
     "id": "tigerTallyRoot",
     "widget": {
-      "top": 184,
-      "left": 8,
+      "top": "11.3%",
+      "left": "0.4%",
       "bottom": 0
     },
-    "width": 224,
+    "width": "14%",
     "layout": {
       "type": "vertical",
       "spacing": 10,
@@ -27,14 +27,14 @@
       "paddingLeft": 0,
       "paddingRight": 0
     },
-    "_doc": "左側虎符欄（PROG-2-10131 乙版精簡）：卡面比例 287:142，欄寬 224 → 卡高 111；卡面只放兵種章、名稱、品階、持有、星級、糧耗、共鳴；攻防命、兵力 1,500、限調 1 隊移到短按面板。",
+    "_doc": "左側虎符欄（PROG-2-10131 乙版精簡）：卡面比例 287:142，欄寬 14%（1920 基準 269）→ 卡高 133；卡面只放兵種章、名稱、品階、持有、星級、糧耗、共鳴；攻防命移到短按面板，投入兵力、限調、效果文字移到長按快覽（PROG-2-10881）。",
     "children": [
       {
         "type": "button",
         "name": "TallyCard1",
         "id": "tallyCard1",
         "width": "100%",
-        "height": 111,
+        "height": 133,
         "_doc": "虎符卡 1（乙版精簡，比例 287:142）",
         "children": [
           {
@@ -177,7 +177,7 @@
               "left": 14,
               "bottom": 8
             },
-            "width": 72,
+            "width": 64,
             "height": 24,
             "styleSlot": "tally.label.cost"
           },
@@ -189,7 +189,7 @@
               "right": 12,
               "bottom": 8
             },
-            "width": 112,
+            "width": 100,
             "height": 24,
             "styleSlot": "tally.label.resonance"
           },
@@ -213,7 +213,7 @@
         "name": "TallyCard2",
         "id": "tallyCard2",
         "width": "100%",
-        "height": 111,
+        "height": 133,
         "_doc": "虎符卡 2（乙版精簡，比例 287:142）",
         "children": [
           {
@@ -356,7 +356,7 @@
               "left": 14,
               "bottom": 8
             },
-            "width": 72,
+            "width": 64,
             "height": 24,
             "styleSlot": "tally.label.cost"
           },
@@ -368,7 +368,7 @@
               "right": 12,
               "bottom": 8
             },
-            "width": 112,
+            "width": 100,
             "height": 24,
             "styleSlot": "tally.label.resonance"
           },
@@ -392,7 +392,7 @@
         "name": "TallyCard3",
         "id": "tallyCard3",
         "width": "100%",
-        "height": 111,
+        "height": 133,
         "_doc": "虎符卡 3（乙版精簡，比例 287:142）",
         "children": [
           {
@@ -535,7 +535,7 @@
               "left": 14,
               "bottom": 8
             },
-            "width": 72,
+            "width": 64,
             "height": 24,
             "styleSlot": "tally.label.cost"
           },
@@ -547,7 +547,7 @@
               "right": 12,
               "bottom": 8
             },
-            "width": 112,
+            "width": 100,
             "height": 24,
             "styleSlot": "tally.label.resonance"
           },
@@ -571,7 +571,7 @@
         "name": "TallyCard4",
         "id": "tallyCard4",
         "width": "100%",
-        "height": 111,
+        "height": 133,
         "_doc": "虎符卡 4（乙版精簡，比例 287:142）",
         "children": [
           {
@@ -714,7 +714,7 @@
               "left": 14,
               "bottom": 8
             },
-            "width": 72,
+            "width": 64,
             "height": 24,
             "styleSlot": "tally.label.cost"
           },
@@ -726,7 +726,7 @@
               "right": 12,
               "bottom": 8
             },
-            "width": 112,
+            "width": 100,
             "height": 24,
             "styleSlot": "tally.label.resonance"
           },

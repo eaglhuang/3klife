@@ -1,0 +1,114 @@
+/**
+ * OrientationSceneReload.test.ts — 做法 C：方向改變時重載大廳場景（純邏輯，不依賴 cc）
+ */
+import { assert, TestSuite } from './TestRunner';
+import { OrientationSceneReloader, sceneReloadsOnOrientation, type SceneReloadEnv } from '../assets/scripts/ui/core/OrientationSceneReload';
+import type { Orientation } from '../assets/scripts/ui/core/OrientationRegions';
+
+function makeEnv(scene: string) {
+    const timers: Array<{ fn: () => void; cleared: boolean }> = [];
+    const env = {
+        scene,
+        reloads: [] as string[],
+        notes: [] as string[],
+        currentScene() { return env.scene; },
+        reload(name: string) { env.reloads.push(name); },
+        notify(m: string) { env.notes.push(m); },
+        setTimer(fn: () => void) { const t = { fn, cleared: false }; timers.push(t); return t; },
+        clearTimer(h: unknown) { (h as { cleared: boolean }).cleared = true; },
+        fire() { for (const t of timers.splice(0)) if (!t.cleared) t.fn(); },
+    };
+    return env satisfies SceneReloadEnv & Record<string, unknown>;
+}
+
+function makeMgr() {
+    const ls = new Set<(i: { orientation: Orientation }) => void>();
+    return {
+        on(_e: 'changed', cb: (i: { orientation: Orientation }) => void) { ls.add(cb); return () => { ls.delete(cb); }; },
+        emit(o: Orientation) { for (const cb of Array.from(ls)) cb({ orientation: o }); },
+        count() { return ls.size; },
+    };
+}
+
+export function createOrientationSceneReloadSuite(): TestSuite {
+    const suite = new TestSuite('OrientationSceneReload');
+
+    suite.test('只有大廳場景走重載', () => {
+        assert.isTrue(sceneReloadsOnOrientation('LobbyScene'));
+        assert.isFalse(sceneReloadsOnOrientation('BattleScene'));
+        assert.isFalse(sceneReloadsOnOrientation('LoginScene'));
+    });
+
+    suite.test('大廳內方向改變：防抖後重載一次', () => {
+        const env = makeEnv('LobbyScene');
+        const mgr = makeMgr();
+        const r = new OrientationSceneReloader(env);
+        r.attach(mgr);
+        assert.isTrue(r.handlesCurrentScene);
+        mgr.emit('portrait');
+        mgr.emit('landscape');
+        mgr.emit('portrait');
+        assert.equals(0, env.reloads.length);
+        env.fire();
+        assert.equals(1, env.reloads.length);
+        assert.equals('LobbyScene', env.reloads[0]);
+    });
+
+    suite.test('非大廳場景：不重載、也不接手', () => {
+        const env = makeEnv('BattleScene');
+        const mgr = makeMgr();
+        const r = new OrientationSceneReloader(env);
+        r.attach(mgr);
+        assert.isFalse(r.handlesCurrentScene);
+        mgr.emit('portrait');
+        env.fire();
+        assert.equals(0, env.reloads.length);
+    });
+
+    suite.test('防抖期間離開大廳：不重載', () => {
+        const env = makeEnv('LobbyScene');
+        const mgr = makeMgr();
+        new OrientationSceneReloader(env).attach(mgr);
+        mgr.emit('portrait');
+        env.scene = 'BattleScene';
+        env.fire();
+        assert.equals(0, env.reloads.length);
+    });
+
+    suite.test('守衛擋切換：回傳原因並提示；放行時回 null', () => {
+        const env = makeEnv('LobbyScene');
+        const r = new OrientationSceneReloader(env);
+        let busy = true;
+        r.registerGuard(() => (busy ? '正在輸入名稱，請先完成' : null));
+        assert.equals('正在輸入名稱，請先完成', r.checkSwitchAllowed());
+        assert.equals(1, env.notes.length);
+        busy = false;
+        assert.equals(null, r.checkSwitchAllowed());
+        assert.equals(1, env.notes.length);
+    });
+
+    suite.test('守衛丟例外視為放行；取消註冊後不再擋', () => {
+        const env = makeEnv('LobbyScene');
+        const r = new OrientationSceneReloader(env);
+        r.registerGuard(() => { throw new Error('x'); });
+        const off = r.registerGuard(() => '擋');
+        assert.equals('擋', r.checkSwitchAllowed());
+        off();
+        assert.equals(null, r.checkSwitchAllowed());
+    });
+
+    suite.test('取消訂閱後不再重載、也不再接手', () => {
+        const env = makeEnv('LobbyScene');
+        const mgr = makeMgr();
+        const r = new OrientationSceneReloader(env);
+        const off = r.attach(mgr);
+        off();
+        assert.equals(0, mgr.count());
+        assert.isFalse(r.handlesCurrentScene);
+        mgr.emit('portrait');
+        env.fire();
+        assert.equals(0, env.reloads.length);
+    });
+
+    return suite;
+}

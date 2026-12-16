@@ -68,3 +68,4 @@ puppeteer-core 從本 repo 的 `node_modules` 找；在 git worktree 內會自�
 - 大廳對話泡泡用 UCUF 語意 id `lobby-hall-screen.bubble`（節點上的 `_ucufId`）判斷；轉換器產生的節點名是 `LobbyHallScreen_div_N` 流水號，不能用名稱找（PROG-2-9107）。
 - 節點名稱以程式為準（例如開場按鈕 `BtnIntroNext`、`BtnShowcaseNext`；大廳走動小人為 `crowd-<武將>`）。若遊戲改名，報告的「逾時」或「找不到…」會直接指出缺哪個名稱。
 - 本工具不改遊戲程式；發現的問題只寫進報告。
+- 換季後的彈窗（PROG-2-12328）：只處理已知的幾種，依玩家方式一個一個關——季度戰報（`BtnClose`／X）、三國公報小報（`SeasonNewsPopup`，點一下收起）、換季自動演（季末演出）開的天下大地圖（`WorldMapPanel` 底下的 `close` 關閉鈕，季報蓋在上面時先等季報關）。關完地圖後會再等最多 15 秒，因為低幀率機器上季報可能晚於地圖出現。沒見過的遮擋照舊判失敗並截圖，不會強制移除任何節點。

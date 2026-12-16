@@ -1,0 +1,10 @@
+{
+  "ui.academy.midtermTarget.title": "中間試験の目標",
+  "ui.academy.midtermTarget.stat.desc": "五能力の合計が{0}、各項目は最低{1}",
+  "ui.academy.midtermTarget.skill.desc": "戦法を最低{0}つ習得",
+  "ui.academy.midtermTarget.result.stat.met": "五能力達成：気分 {0}、学識点 {1}",
+  "ui.academy.midtermTarget.result.stat.miss": "五能力未達：気分 {0}、学識点 {1}",
+  "ui.academy.midtermTarget.result.skill.met": "戦法達成：気分 {0}、学識点 {1}",
+  "ui.academy.midtermTarget.result.skill.miss": "戦法未達：気分 {0}、学識点 {1}",
+  "ui.academy.midtermTarget.result.all.met": "両方達成で追加：気分 {0}、学識点 {1}"
+}

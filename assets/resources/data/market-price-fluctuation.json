@@ -1,0 +1,27 @@
+{
+  "provisional": true,
+  "note": "市場物價波動參數（生活經濟循環，d16）。全部暫定，待 PM 裁決。倍率＝季節係數×(1±波動半幅×品類縮放)×事件加成，最後夾在上下限之間。seasonCoefficients 的索引即季節 index。",
+  "seasonCoefficients": [0.95, 1.0, 1.05, 1.1],
+  "fluctuationBand": 0.15,
+  "minMultiplier": 0.6,
+  "maxMultiplier": 1.6,
+  "eventMultipliers": {
+    "famine": 1.3,
+    "harvest": 0.85,
+    "festival": 1.15
+  },
+  "categoryBandScale": {
+    "food": 1.0,
+    "tool": 0.6,
+    "luxury": 1.4
+  },
+  "priceBandThresholds": {
+    "high": 1.08,
+    "low": 0.92
+  },
+  "playerText": {
+    "high": "今日行情偏高",
+    "low": "今日行情偏低",
+    "normal": "今日行情平穩"
+  }
+}

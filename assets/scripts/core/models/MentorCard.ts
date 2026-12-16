@@ -45,6 +45,8 @@ export interface MentorCard {
     retireGrade?: RetireTallyGrade;
     /** 支援卡資料（規格 SUP_*）；有才會擲戰法靈感事件，舊卡沒有此欄位 */
     support?: SupportCardDef;
+    /** 支援卡帶的師承提示戰法 id（academy-support-cards.json 的 hintTactics）；其他來源的教官沒有 */
+    hintTactics?: readonly string[];
     /** 突破星等（0~5）：重複抽到同名支援卡時 +1；舊卡沒有此欄位視為 0 */
     stars?: number;
 }

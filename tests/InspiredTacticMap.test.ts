@@ -38,6 +38,7 @@ export function createInspiredTacticMapSuite(): TestSuite {
         assert.equals('tactic-fire-scheme', toLibraryTacticId('tactic-fire-scheme'));
         assert.equals('長槍突刺', inspiredTacticName('TAC_LANCE_THRUST')!);
         assert.equals(undefined, inspiredTacticName('tactic-fire-scheme'));
+        assert.equals('火攻', inspiredTacticName('tactic-insp-fire-attack')!, '戰法庫 id 也能換名');
     });
 
     suite.test('戰場組槽：學到的靈感戰法轉成戰法庫 id，重複對到同一招只佔一槽', () => {

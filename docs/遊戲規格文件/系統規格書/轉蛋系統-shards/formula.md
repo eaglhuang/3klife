@@ -1,5 +1,7 @@
 # 轉蛋系統規格書 — F–G 公式與劇本／主視覺
 
+> **12/09 使用者裁定**：名將池單抽 150 靈玉、十連 1500（紅顏池用券或靈玉待定，不在本次裁定範圍）。
+
 > **【11/21 加註：抽獎改走 RWD】** 依使用者 2026-11-21 裁決 #9～#11，抽獎、權重、保底改由獎勵框架（doc_spec_1186）`reward.roll` 計算；轉蛋仍保留自己的畫面與演出，**硬保底加軟保底（接近保底時機率漸升）**，每個池都有**機率說明鈕**，機率表只由 `reward.pools` 產出。本分片的公式（機率、保底）以 doc_spec_1186 §12.3 為準，此處只保留舊式說明供對照。
 
 > 這是 `轉蛋系統.md` 的「F–G 公式與劇本／主視覺」分片。完整索引見 `docs/遊戲規格文件/系統規格書/轉蛋系統.md`。
@@ -75,5 +77,25 @@
 3. 正式商業版優先規劃 pool-specific key visual：可包含完整人物構圖、背景、武器、旗幟、召喚光效與池別視覺符號。若 key visual 自身已完整承擔 Banner art area，可使用不透明完整圖；透明 PNG 不是硬性要求。
 4. UI layout 不得保留 `opacity: 0` 的人物佔位或無用裝飾層。若該池人物圖尚未 ready，應直接省略人物節點，讓 Banner 背景、文字與 fade 維持乾淨結構。
 5. 驗收標準：不得出現人物素材邊界矩形、白底鬼影、半透明色塊、硬切 alpha 邊；人物主視覺不得壓住池名條、池別說明 chip 或抽卡 CTA 的可讀性。
+
+---
+
+## G-2. 結果畫面的商業化顯示稀有度（PROG-2-12286）
+
+十連結果卡的標籤、星數、卡面配色、「最高稀有度」與摘要統計，一律用**商業化顯示稀有度**，不再直接用平衡 tier（舊制 epic→SR、legendary→SSR 會讓女將全部偏低）。
+
+1. 來源：`CommercialRarityBand.resolveCommercialBand`（`rarity-thresholds.json` 的 `commercialRarity`，含女將魅力曲線補正）。只在顯示層使用：不改原始 cha、不改平衡 tier、不動抽卡機率與 `destiny-gacha-rarity.json`。
+2. 七色對映到結果卡等階（`GachaResultRanking.COMMERCIAL_BAND_TO_DISPLAY_TIER`）：
+
+| 商業七色 | 結果卡標示 | 星數 |
+|---|---|---|
+| white | N | 1 |
+| green、blue | R | 2 |
+| purple | SR | 3 |
+| gold、red、rainbow | SSR | 4 |
+
+3. UR 不在商業七色內，結果卡不再出現 UR（色票仍保留，供日後擴充）。
+4. 「最高稀有度」先比顯示等階，同階再比平衡 tier，仍同階取先抽到的。
+5. 卡面配色沿用 `GachaResultCardTheme` 的 `gacha.card.<N|R|SR|SSR>.<部位>` 色票，只是改由顯示等階挑選。
 
 ---

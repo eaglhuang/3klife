@@ -15,6 +15,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { mergeLocaleStrings, readLocaleParts } = require('./i18n-parts-util');
 
 // ─────────────────────────── CLI 解析 ───────────────────────
 const ROOT = path.resolve(__dirname, '..');
@@ -42,6 +43,12 @@ for (let i = 0; i < args.length; i++) {
 // ─────────────────────────── 掃描 .ts 中的 t() key ───────────────
 const T_CALL_RE = /\bthis\.t\(['"]([^'"]+)['"]/g;
 
+// 部分控制器的 this.t() 會在執行期自動加命名空間前綴（例：OathHallController 經 oathHallText() 查 `oathHall.<key>`），
+// 這裡依檔名補上前綴，避免把已存在的鍵誤報為缺漏。
+const KEY_PREFIX_BY_FILE = {
+    'OathHallController.ts': 'oathHall.',
+};
+
 /** Strip single-line and block comments from TypeScript source */
 function stripComments(src) {
     // Remove block comments /* ... */
@@ -63,10 +70,11 @@ function collectKeysFromDir(dir) {
             } else if (entry.isFile() && entry.name.endsWith('.ts')) {
                 const raw = fs.readFileSync(full, 'utf8');
                 const src = stripComments(raw);
+                const prefix = KEY_PREFIX_BY_FILE[entry.name] || '';
                 let m;
                 T_CALL_RE.lastIndex = 0;
                 while ((m = T_CALL_RE.exec(src)) !== null) {
-                    keys.add(m[1]);
+                    keys.add(prefix + m[1]);
                 }
             }
         }
@@ -82,7 +90,12 @@ function loadLocale(localeName) {
         console.error(`[validate-i18n] ERROR: locale file not found → ${p}`);
         process.exit(1);
     }
-    const raw = JSON.parse(fs.readFileSync(p, 'utf8'));
+    const i18nDir = path.dirname(p);
+    const base = JSON.parse(fs.readFileSync(p, 'utf8'));
+    // 分檔（i18n/parts）一併計入；與總檔撞鍵的列為警告
+    const { conflicts } = readLocaleParts(i18nDir, localeName, Object.keys(base));
+    for (const c of conflicts) console.warn(`[validate-i18n] WARN: 分檔 ${c.part} 的鍵 "${c.key}" 與總檔或前面的分檔重複`);
+    const raw = mergeLocaleStrings(i18nDir, localeName, base);
     return new Set(Object.keys(raw).filter(k => !k.startsWith('_comment')));
 }
 

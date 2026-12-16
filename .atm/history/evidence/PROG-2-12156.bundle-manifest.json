@@ -1,0 +1,45 @@
+{
+  "schemaId": "atm.evidenceBundleManifest.v1",
+  "taskId": "PROG-2-12156",
+  "updatedAt": "2026-12-12T12:34:51.397Z",
+  "updatedBy": "claude-sonnet-5-5",
+  "freshValidationPasses": [
+    "node tools_node/i18n-requests-check.js"
+  ],
+  "staleValidationPasses": [],
+  "commandRuns": [
+    {
+      "command": "node tools_node/i18n-requests-check.js",
+      "exitCode": 0,
+      "stdoutSha256": "sha256:c4fd01d3e4fc1848f5fe12d5486e8a95cc69138388e4df150121ff380c96db45",
+      "stderrSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "validators": [
+        "node tools_node/i18n-requests-check.js"
+      ],
+      "generatedAt": "2026-12-12T12:33:51.285Z",
+      "startedAt": "2026-12-12T12:33:49.742Z",
+      "finishedAt": "2026-12-12T12:33:51.285Z",
+      "durationMs": 1543,
+      "runnerKind": "dev-source",
+      "sourceCommit": "b1632ad474a5e77b58726cf03f074c67abc76c51",
+      "cached": false
+    },
+    {
+      "command": "node tools_node/i18n-requests-check.js",
+      "exitCode": 0,
+      "stdoutSha256": "sha256:c4fd01d3e4fc1848f5fe12d5486e8a95cc69138388e4df150121ff380c96db45",
+      "stderrSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "validators": [
+        "node tools_node/i18n-requests-check.js"
+      ],
+      "generatedAt": "2026-12-12T12:34:51.396Z",
+      "startedAt": "2026-12-12T12:34:49.960Z",
+      "finishedAt": "2026-12-12T12:34:51.396Z",
+      "durationMs": 1436,
+      "runnerKind": "dev-source",
+      "sourceCommit": "b1632ad474a5e77b58726cf03f074c67abc76c51",
+      "cached": false
+    }
+  ],
+  "artifactPaths": []
+}
