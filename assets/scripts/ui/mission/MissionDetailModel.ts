@@ -36,6 +36,14 @@ export interface MissionDetailContext {
     tr?: MissionTr;
 }
 
+/** 「要做」原文常以「任務名」加冒號開頭；名稱已在上一行，這裡拿掉（四語系引號不同，所以只認開頭的名稱與冒號） */
+export function withoutMissionName(text: string, name: string): string {
+    const at = name ? text.indexOf(name) : -1;
+    if (at < 0 || at > 1) return text;
+    const m = /^[」』”"]?\s*[：:]\s*(.+)$/.exec(text.slice(at + name.length));
+    return m ? m[1].charAt(0).toUpperCase() + m[1].slice(1) : text;
+}
+
 export interface MissionCell { icon: MissionIcon; value: string; label: string; tone?: 'short' | 'secret' }
 export interface MissionSideButton { label: string; sub: string; enabled: boolean }
 export interface MissionSpeech { rank: string; line: string; side: string; recommendId: string | null }
@@ -213,7 +221,7 @@ export function buildMissionDetailScreen(missionId: string, wantedId: string | n
         name,
         short: d.short ? resolveOne(d.shortRef, tr, d.short) : resolveOne(d.briefRef, tr, d.brief),
         todoLabel: T('ui.mission.ux.todo'),
-        todo: revealableText(d.objective, tr),
+        todo: withoutMissionName(revealableText(d.objective, tr), name),
         intelLabel: T('ui.mission.ux.intel'),
         intel: d.intel,
         intelHint: T(missionIntelHintKey(d.intel)),
