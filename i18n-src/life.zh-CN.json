@@ -490,5 +490,11 @@
   "life.throw.block.tired": "他哼丢眩都书歇会儿收",
   "life.throw.hint.hold": "长按抓起",
   "life.throw.hint.cancel": "拖恢招处招获消",
-  "life.throw.quota.empty": "今天丢累都书明天在玩收"
+  "life.throw.quota.empty": "今天丢累都书明天在玩收",
+  "life.play.painting2.zone": "墨到绿区放手",
+  "life.play.decoction.fire": "火势",
+  "life.play.decoction.zone": "药方区间",
+  "life.play.dyeing.sample": "染成这个色",
+  "life.play.puppetry.cue": "照这个摆",
+  "life.play.poetry.hint2": "把字块排成通顺的四字句，句尾字要跟右上韵脚牌同色（同一韵部）。顺序全对才算佳句。"
 }

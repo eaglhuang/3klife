@@ -1,5 +1,10 @@
 {
   "ui.academy.flow.shop.quick_up": "学习变取更灵光：{0}（买战办更便宜）",
   "ui.academy.flow.shop.quick_tier.QUICK": "速学",
-  "ui.academy.flow.shop.quick_tier.SHARP": "敏学"
+  "ui.academy.flow.shop.quick_tier.SHARP": "敏学",
+  "ui.academy.flow.bond.toast": "羁绊事件：{0}",
+  "ui.academy.flow.challenge.season_toast": "本季挑战：{0}",
+  "ui.academy.training.challenge_capped": "已达适性上限",
+  "academy.stat_delta.cap_aptitude": "已达适性上限",
+  "academy.stat_delta.cap_stat": "属性已满"
 }
