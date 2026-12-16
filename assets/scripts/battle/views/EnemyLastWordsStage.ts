@@ -211,7 +211,7 @@ export class EnemyLastWordsStage {
         // 立繪框：遮罩與框同大（半身像恰好填滿，不被裁；退回全身立繪時只露上半身）
         const b = this.portraitBox;
         const clip = makeNode('PortraitClip', panel, b.w, b.h, b.x + b.w / 2, b.y + b.h / 2);
-        clip.addComponent(Mask).type = Mask.Type.RECT;
+        clip.addComponent(Mask).type = Mask.Type.GRAPHICS_RECT;
         this.clipNode = clip;
         const portraitNode = makeNode('Portrait', clip, 1, 1, 0, 0);
         this.portrait = portraitNode.addComponent(Sprite);
