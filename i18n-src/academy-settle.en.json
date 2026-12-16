@@ -1,4 +1,7 @@
 {
   "ui.academy.flow.settle.mentor_bonus": "Includes Mentor Resonance bonus {0}%",
-  "ui.academy.flow.enroll.need_token_season": "No enroll token: another one comes next season, or buy in Shop"
+  "ui.academy.flow.enroll.need_token_season": "No enroll token: another one comes next season, or buy in Shop",
+  "ui.academy.frozen_modal.title": "Still in the Academy",
+  "ui.academy.frozen_modal.body": "While you study at the Academy, the outside world is paused. Time moves on once the term is done.",
+  "ui.academy.frozen_modal.resume": "Back to Academy"
 }

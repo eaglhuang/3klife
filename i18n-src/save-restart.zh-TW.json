@@ -1,0 +1,21 @@
+{
+  "save.restart.btn": "重新開始",
+  "save.restart.confirm.title": "要重新開始嗎？",
+  "save.restart.confirm.body": "目前這局（第{0}年第{1}季、武將{2}位）會先備份在這台裝置上，然後開一局新的。\n備份只留最近一份：新的一局裡看不到舊進度，要換回來請到設定按「還原上一局」；若再次重新開始，這份備份會被蓋掉、永久消失。\n只清遊戲進度，音量、語言等設定不受影響。",
+  "save.restart.confirm.ok": "確定重新開始",
+  "save.restart.working": "備份中，請稍候…",
+  "save.restart.done": "已備份並清除舊進度，即將重新開始…",
+  "save.restart.fail.NO_SAVE": "目前沒有進度，不需要重新開始。",
+  "save.restart.fail.BACKUP_FAILED": "備份沒有成功（可能是儲存空間不足），目前的進度完全沒有動。請先清出空間，或用「匯出存檔」留一份再試。",
+  "save.restart.fail.CLEAR_FAILED": "備份已完成，但清除舊進度時出了問題，請關掉遊戲重開再試。",
+  "save.restore.btn": "還原上一局",
+  "save.restore.confirm.title": "要還原上一局嗎？",
+  "save.restore.confirm.body": "會把目前這局（第{0}年第{1}季、武將{2}位）換成備份的那局（第{3}年第{4}季、武將{5}位，{6}備份）。\n目前這局會改放進備份槽，兩份對調，不會消失。",
+  "save.restore.confirm.body_nocur": "目前沒有進度，會直接讀回備份的那局（第{3}年第{4}季、武將{5}位，{6}備份）。",
+  "save.restore.confirm.ok": "確定還原",
+  "save.restore.working": "還原中，請稍候…",
+  "save.restore.done": "已還原，即將重新載入…",
+  "save.restore.fail.NO_BACKUP": "沒有可以還原的備份。",
+  "save.restore.fail.BACKUP_INVALID": "備份已損壞，無法還原；目前的進度沒有動。",
+  "save.restore.fail.RESTORE_FAILED": "還原沒有完成，目前的進度保留著，沒有遺失。"
+}

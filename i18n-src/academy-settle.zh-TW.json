@@ -1,4 +1,7 @@
 {
   "ui.academy.flow.settle.mentor_bonus": "含師承共鳴加成 {0}%",
-  "ui.academy.flow.enroll.need_token_season": "缺入學令：下一季會再發一張，也可以到商城買"
+  "ui.academy.flow.enroll.need_token_season": "缺入學令：下一季會再發一張，也可以到商城買",
+  "ui.academy.frozen_modal.title": "還在學府修業中",
+  "ui.academy.frozen_modal.body": "學府修業中，外界時間靜止，念完這段時間才會往前走。",
+  "ui.academy.frozen_modal.resume": "回學府繼續"
 }
