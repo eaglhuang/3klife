@@ -19,7 +19,7 @@ import { loadGeneralAvatar } from './GeneralAvatarLoader';
 import type { HallMapLayout, HallMapTurnStep } from '../../core/systems/HallMapFocusPlanner';
 import { hallBgCoverScale, hallBgPortraitRect } from '../../core/systems/HallBackgroundFit';
 import { HallBubbleState } from '../../core/systems/HallBubbleState';
-import { HallThemeConfig, resolveHallTheme } from '../../core/systems/HallTheme';
+import { HallPortraitFit, HallThemeConfig, resolveHallTheme } from '../../core/systems/HallTheme';
 import type { HallSeason, HallSeasonFxConfig } from '../../core/systems/HallSeasonFx';
 import type { HallStageCast } from '../../core/systems/HallStageDirector';
 import { LOBBY_HALL_WALL_PIN_TEXT, type LobbyHallWallView } from '../../core/systems/LobbyHallWallView';
@@ -235,20 +235,26 @@ export class LobbyHallScreenBinder {
         const bg = findUcufNode(this._screenRoot, 'lobby-hall-screen.hall-bg');
         if (!bg) return;
         const size = view.getVisibleSize();
-        if (peekOrientation() === 'portrait') {
-            // 整張背景等比放大裁切（不拉寬變形）：停掉版面的四邊貼齊，改由程式給尺寸
+        if (peekOrientation() === 'portrait') return; // 直屏等主題決定用哪張圖後再擺（_fitPortrait）
+        const scale = hallBgCoverScale(size.width, size.height);
+        bg.setScale(scale, scale, 1);
+    }
+
+    /** 直屏：整張背景等比放大裁切（不拉寬變形），停掉版面的四邊貼齊改由程式給尺寸；人群跟著下移 */
+    private _fitPortrait(fit: HallPortraitFit): void {
+        const size = view.getVisibleSize();
+        const bg = findUcufNode(this._screenRoot, 'lobby-hall-screen.hall-bg');
+        if (bg) {
             const widget = bg.getComponent(Widget);
             if (widget) widget.enabled = false;
             const sprite = bg.getComponent(Sprite);
             if (sprite) sprite.sizeMode = Sprite.SizeMode.CUSTOM;
-            const rect = hallBgPortraitRect(size.width, size.height, this._deps.themeConfig?.portrait?.zoom ?? 1);
+            const rect = hallBgPortraitRect(size.width, size.height, fit.zoom, fit.aspect);
             bg.getComponent(UITransform)?.setContentSize(rect.width, rect.height);
             bg.setScale(1, 1, 1);
             bg.setPosition(0, rect.y, 0);
-            return;
         }
-        const scale = hallBgCoverScale(size.width, size.height);
-        bg.setScale(scale, scale, 1);
+        this._crowd?.node.setPosition(0, -size.height * fit.crowdDropRatio, 0);
     }
 
     /** 顯示或隱藏場景面板（例如家族系統未解鎖時隱藏世家） */
@@ -511,6 +517,7 @@ export class LobbyHallScreenBinder {
         if (!config) return;
         const theme = resolveHallTheme({ seasonIndex, hour, festivalId, portrait: peekOrientation() === 'portrait' }, config);
         this._applier.apply(theme);
+        if (theme.portraitFit) this._fitPortrait(theme.portraitFit);
         if (this._fx && theme.fxSeason !== this._fxSeason) {
             this._fxSeason = theme.fxSeason;
             this._fx.setSeason(theme.fxSeason);
@@ -804,10 +811,6 @@ export class LobbyHallScreenBinder {
         const rootSize = this._screenRoot.getComponent(UITransform);
         node.addComponent(UITransform).setContentSize(rootSize?.width ?? input.layout.canvas.width, rootSize?.height ?? input.layout.canvas.height);
         this._insertAfterSandbox(node);
-        if (peekOrientation() === 'portrait') {
-            const drop = this._deps.themeConfig?.portrait?.crowdDropRatio ?? 0;
-            node.setPosition(0, -view.getVisibleSize().height * drop, 0);
-        }
         const crowd = node.addComponent(HallStageCrowd);
         crowd.configure(input.decor);
         crowd.configureWander(input.wander ?? null, input.layout.canvas, (generalId) => this._openActorBubble(generalId, input));

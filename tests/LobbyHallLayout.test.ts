@@ -74,8 +74,13 @@ export function createLobbyHallLayoutSuite(): TestSuite {
     suite.test('背景圖取用順序：道具 > 節慶 > 直式圖 > 季節圖；沒有直式圖就用橫式圖', () => {
         const config = JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/resources/data/hall-map/hall-theme.json'), 'utf8'));
         const input = { seasonIndex: 1, hour: 12, portrait: true };
-        assert.equals('sprites/ui_bg/lobby_hall_spring_bg', resolveHallTheme(input, config).backgroundPath);
-        config.portrait.backgroundPath = 'p_{season}';
+        assert.equals('sprites/ui_bg/lobby_hall_spring_bg', resolveHallTheme({ ...input, portrait: false }, config).backgroundPath);
+        assert.equals('sprites/ui_bg/lobby_hall_spring_bg_portrait', resolveHallTheme(input, config).backgroundPath);
+        assert.equals(1, resolveHallTheme(input, config).portraitFit!.zoom);
+        assert.equals('sprites/ui_bg/lobby_hall_spring_bg_portrait', resolveHallTheme({ ...input, seasonIndex: 2 }, config).backgroundPath);
+        delete config.portrait.art.summer;
+        assert.equals(1.15, resolveHallTheme({ ...input, seasonIndex: 2 }, config).portraitFit!.zoom);
+        config.portrait.art.spring = 'p_{season}';
         config.festivals = { cny: { backgroundPath: 'f_{season}' } };
         assert.equals('p_spring', resolveHallTheme(input, config).backgroundPath);
         assert.equals('f_spring', resolveHallTheme({ ...input, festivalId: 'cny' }, config).backgroundPath);

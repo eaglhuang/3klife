@@ -31,14 +31,20 @@ export interface HallFestivalTheme {
     fxSeason?: HallSeason;
 }
 
-/** 直屏大廳背景（資料檔）：沒有直式圖時用橫式圖放大裁切，有直式圖就填 backgroundPath 並把 zoom 改 1 */
-export interface HallPortraitTheme {
-    /** 直式背景路徑（可含 {season}）；未填沿用橫式圖。 */
-    backgroundPath?: string;
-    /** 圖高＝畫面高×zoom，等比放大、頂端對齊、左右置中裁切。 */
+/** 直屏背景的擺法：圖高＝畫面高×zoom（等比、頂端對齊、左右置中裁切）；人群往下移「畫面高×crowdDropRatio」 */
+export interface HallPortraitFit {
+    /** 圖檔寬÷高 */
+    aspect: number;
     zoom: number;
-    /** 武將人群往下移「畫面高×此值」，讓腳底落在放大後的地板上。 */
     crowdDropRatio: number;
+}
+
+/** 直屏大廳背景（資料檔）：有直式圖的季節用直式圖，沒有的用橫式圖放大裁切 */
+export interface HallPortraitTheme {
+    landscapeFit: HallPortraitFit;
+    artFit: HallPortraitFit;
+    /** 季節鍵 → 直式圖路徑；之後換圖只改這裡 */
+    art: Record<string, string>;
 }
 
 export interface HallThemeConfig {
@@ -67,6 +73,8 @@ export interface HallThemeInput {
 }
 
 export interface HallTheme {
+    /** 直屏背景擺法；橫屏為 null */
+    portraitFit: HallPortraitFit | null;
     season: HallSeason;
     daypart: HallDaypart;
     backgroundPath: string;
@@ -102,12 +110,17 @@ export function resolveHallTheme(input: Readonly<HallThemeInput>, config: Readon
     const festival = festivalId ? config.festivals[festivalId] : null;
     const backgroundTemplate = input.itemBackgroundPath
         || (input.portrait
-            ? festival?.portraitBackgroundPath ?? festival?.backgroundPath ?? config.portrait?.backgroundPath
+            ? festival?.portraitBackgroundPath ?? festival?.backgroundPath ?? config.portrait?.art[season]
             : festival?.backgroundPath)
         || config.backgroundPath;
+    // 直式圖（道具、節慶直式、季節直式）與橫式圖裁切的擺法不同
+    const usesArt = !!input.portrait && !!(input.itemBackgroundPath || festival?.portraitBackgroundPath
+        || (!festival?.backgroundPath && config.portrait?.art[season]));
+    const portraitFit = input.portrait && config.portrait ? { ...(usesArt ? config.portrait.artFit : config.portrait.landscapeFit) } : null;
     return {
         season,
         daypart,
+        portraitFit,
         backgroundPath: backgroundTemplate.replace('{season}', season),
         nightTint: daypart === 'night' ? { ...config.nightTint } : null,
         // 光束是日光：夜間不開
