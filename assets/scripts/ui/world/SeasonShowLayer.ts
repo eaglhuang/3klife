@@ -493,6 +493,7 @@ export class SeasonShowLayer {
             for (const v of g.heads) {
                 v.head.targetOff(this);
                 this._faces.releaseOwner(v);
+                v.clearFaceFrames();
                 this._pool.release(v);
             }
         }

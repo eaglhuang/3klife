@@ -22,4 +22,4 @@ doc_id: pending
 - 無。
 
 ## notes
-- 2026-12-16 | done | 保護期＋測試 3/3（舊碼對照 0/3）｜未宣稱修好 updateUVs
+- 2026-12-16 | done | 使用者登記制＋還池時清 QImg 與 Disc/Img 的 spriteFrame；測試 5/5｜節點路徑證實是 _evict，修好推進一季 updateUVs

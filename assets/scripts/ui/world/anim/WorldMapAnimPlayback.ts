@@ -177,6 +177,7 @@ export class ArmyPlayback implements Playback {
         for (const u of this.units) {
             u.view.root.active = false;
             this.ctx.faces.releaseOwner(u.view);
+            u.view.clearFaceFrames();
             this.ctx.heads.release(u.view);
         }
         this.units.length = 0;
@@ -316,6 +317,7 @@ export class DuelPlayback implements Playback {
         for (const h of this.heads) {
             h.root.active = false;
             this.ctx.faces.releaseOwner(h);
+            h.clearFaceFrames();
             this.ctx.heads.release(h);
         }
         this.heads.length = 0;
