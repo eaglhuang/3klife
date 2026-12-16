@@ -20,6 +20,7 @@
 import type { AcademyBorrowLedger } from '../../core/systems/nurture/AcademyBorrowedSupport';
 import { AcademyAntiSLManager } from '../../core/systems/nurture/AcademyAntiSLManager';
 import { academyTutorBonds, isTutorBondUnlocked } from '../../core/systems/nurture/AcademyOutingMenuViewModel';
+import { resolveMentorResonanceGlow } from './AcademyMentorResonanceGlow';
 import { legacyHintTacticIds } from '../../core/systems/nurture/AcademyLegacyHint';
 import type { MentorCard } from '../../core/models/MentorCard';
 import { AcademyRecordCache, completedTurnsOf, type AcademyApi } from './AcademyApi';
@@ -311,6 +312,12 @@ export function rivalResultOf(prev: Readonly<AcademyStateSnapshot>, next: Readon
     return resolveRivalExam(next.academyId, prev.currentTurn, exam, total);
 }
 
+/** 本回合師承共鳴加成：有加成（resonance 且 bonusPct > 100）才回傳欄位，沒有就不帶 */
+function mentorBonusFieldsOf(next: Readonly<AcademyStateSnapshot>): { mentorBonusPct?: number } {
+    const glow = resolveMentorResonanceGlow(next.lastTrainMentorEffect);
+    return glow.visible && glow.bonusPct > 100 ? { mentorBonusPct: glow.bonusPct } : {};
+}
+
 function settleOf(prev: Readonly<AcademyStateSnapshot>, next: Readonly<AcademyStateSnapshot>, recovered: boolean): AcademySettleSummary {
     const rival = rivalResultOf(prev, next);
     return {
@@ -321,6 +328,8 @@ function settleOf(prev: Readonly<AcademyStateSnapshot>, next: Readonly<AcademySt
         energyAfter: next.energy,
         chronicles: next.chronicles.slice(prev.chronicles.length).map((c) => ({ kind: c.kind, title: c.title, turn: c.turn, description: c.description, descArgs: c.descArgs })),
         // 這一步剛覺醒（前一步還沒有效果）才顯示一行
+        // 師承共鳴加成只在本回合真的有加成時才帶（數字用引擎實際值）
+        ...mentorBonusFieldsOf(next),
         ...(next.talentAwakenEffect && !prev.talentAwakenEffect
             ? { awaken: { stat: next.talentAwakenEffect.stat, skillPoints: next.talentAwakenEffect.skillPoints, trainGainPct: next.talentAwakenEffect.trainGainPct } }
             : {}),
