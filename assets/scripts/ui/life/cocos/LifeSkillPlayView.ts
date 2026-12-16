@@ -5,7 +5,7 @@
  * 照玩法的「圖案元件表」建節點：背景（現有彈出插圖 + 向量底圖）、操作物、目標物、回饋特效，
  * 以及該技能自己的操作鈕（圖案是技能相關形狀，不是通用色塊鈕）。狀態與判定全在 core/life/skillplay。
  */
-import { Color, Graphics, LabelOutline, Node, Sprite, SpriteFrame, UITransform, resources } from 'cc';
+import { Color, Graphics, LabelOutline, Node, Sprite, SpriteFrame, Texture2D, UITransform, resources } from 'cc';
 import type { PartState, PlayResult, SkillPlayEntry, SkillPlayInstance } from '../../../core/life/skillplay/SkillPlayTypes';
 import { drawShape } from './SkillPlayShapes';
 import type { ShapeStyle } from './SkillPlayShapes';
@@ -24,6 +24,15 @@ interface PartNode {
     readonly w: number;
     readonly h: number;
     key: string;
+    textLb?: ReturnType<typeof makeLabel>;
+}
+
+interface CtrlDraw {
+    readonly g: Graphics;
+    readonly shape: SkillPlayEntry['def']['art'][number]['shape'];
+    readonly w: number;
+    readonly h: number;
+    key: string;
 }
 
 /** 玩法圖案與操作鈕佔玩法區高度的比例（其餘上方是說明字） */
@@ -35,6 +44,11 @@ export class LifeSkillPlayView {
     private readonly parts = new Map<string, PartNode>();
     private readonly statusLb;
     private readonly twistLb;
+    private readonly barG: Graphics;
+    private readonly barW: number;
+    private readonly barH = 16;
+    private barKey = '';
+    private readonly ctrlDraw = new Map<string, CtrlDraw>();
     private readonly ctrlNodes: Node[] = [];
     private ended = false;
     private readonly loaded: string[] = [];
@@ -81,6 +95,7 @@ export class LifeSkillPlayView {
             const n = newUiNode(c.id, this.area);
             placeBox(n, c.fx * aw, c.fy * ah, c.fw * aw, c.fh * ah);
             const g = n.addComponent(Graphics);
+            this.ctrlDraw.set(c.id, { g, shape: c.shape, w: c.fw * aw, h: c.fh * ah, key: '' });
             // 刻章印面格：操作區與同 id 的圖案格重疊，只當點擊區不重畫，免得靜態米色蓋掉筆畫／廢料狀態
             if (!((c.shape === 'seal_cell' || !c.labelKey) && this.parts.has(c.id))) drawShape(g, c.shape, c.fw * aw, c.fh * ah, { value: 0, value2: 0, tint: c.tint ?? 'none' });
             if (c.labelKey) {
@@ -104,16 +119,41 @@ export class LifeSkillPlayView {
         placeBox(tbox, 0.02 * aw, ah, 0.96 * aw, 0.1 * ah / PLAY_BAND);
         this.twistLb = makeLabel(tbox, 'Text', 24, C_SUB, 'left');
         fitLabel(this.twistLb, 0.96 * aw, 0.1 * ah / PLAY_BAND);
+        // 共用進度條：固定在狀態列右端（有 view.progress 才畫）
+        this.barW = 0.3 * aw;
+        const bnode = newUiNode('ProgressBar', this.area);
+        placeBox(bnode, 0.68 * aw, ah + 0.1 * ah / PLAY_BAND + (0.1 * ah / PLAY_BAND - this.barH) / 2, this.barW, this.barH);
+        this.barG = bnode.addComponent(Graphics);
+        bnode.active = false;
         this.render();
+    }
+
+    private drawBar(p: number): void {
+        const key = p.toFixed(3);
+        if (key === this.barKey) return;
+        this.barKey = key;
+        const g = this.barG;
+        g.clear();
+        g.fillColor = new Color(120, 120, 140, 255);
+        g.roundRect(0, 0, this.barW, this.barH, 8); g.fill();
+        g.fillColor = new Color(24, 28, 44, 255); // 深色空槽：0% 一眼看得出是空的
+        g.roundRect(2, 2, this.barW - 4, this.barH - 4, 6); g.fill();
+        g.fillColor = p >= 0.999 ? new Color(90, 210, 120, 255) : new Color(255, 200, 80, 255);
+        const fw = Math.max(0, Math.min(1, p)) * (this.barW - 4);
+        if (fw > 0) { g.roundRect(2, 2, Math.max(8, fw), this.barH - 4, 6); g.fill(); }
     }
 
     /** 背景等有現有圖的元件：載入後蓋在向量圖上（半透明，向量圖保底） */
     private loadSprite(partId: string, path: string): void {
-        resources.load(`${path}/spriteFrame`, SpriteFrame, (err, sf) => {
-            if (err || !sf || !this.alive) return;
+        // 插圖 png 的 meta 是 texture 型別，沒有 spriteFrame 子資產：載 Texture2D 再包成 SpriteFrame
+        resources.load(`${path}/texture`, Texture2D, (err, tex) => {
+            if (err || !tex) { console.warn(`[SkillPlayView] 背景圖載入失敗 ${path}: ${err?.message ?? 'no texture'}`); return; }
+            if (!this.alive) { resources.release(`${path}/texture`, Texture2D); return; }
             const p = this.parts.get(partId);
-            if (!p || !p.node.isValid) return;
-            this.loaded.push(`${path}/spriteFrame`);
+            if (!p || !p.node.isValid) { resources.release(`${path}/texture`, Texture2D); return; }
+            this.loaded.push(`${path}/texture`);
+            const sf = new SpriteFrame();
+            sf.texture = tex;
             const n = newUiNode('Art', p.node);
             placeBox(n, 0, 0, p.w, p.h);
             n.setSiblingIndex(0);
@@ -140,21 +180,48 @@ export class LifeSkillPlayView {
         for (const s of v.parts) this.applyPart(s);
         this.statusLb.string = this.t(v.statusKey, ...v.statusArgs);
         this.twistLb.string = v.twistKey ? this.t(v.twistKey, ...v.twistArgs) : '';
+        const bn = this.barG.node;
+        const has = v.progress !== undefined;
+        if (bn.active !== has) bn.active = has;
+        if (has) this.drawBar(v.progress as number);
     }
 
     private applyPart(s: PartState): void {
         const p = this.parts.get(s.id);
-        if (!p) return;
+        if (!p) { this.applyCtrl(s); return; }
         const visible = s.visible !== false;
         if (p.node.active !== visible) p.node.active = visible;
         if (!visible) return;
         const ui = this.area.getComponent(UITransform)!;
         p.node.setPosition(p.baseX + (s.dx ?? 0) * ui.width, p.baseY + (s.dy ?? 0) * ui.height * PLAY_BAND, 0);
         const style: ShapeStyle = { value: s.value ?? 0, value2: s.value2 ?? 0, tint: s.tint ?? 'none' };
+        if (s.text !== undefined) this.setPartText(p, s.text);
         const key = `${style.value.toFixed(2)}|${style.value2.toFixed(2)}|${style.tint}`;
         if (key === p.key) return;
         p.key = key;
         drawShape(p.g, p.shape, p.w, p.h, style);
+    }
+
+    /** 操作鈕的狀態（例如沒到時機變灰）：view.parts 用鈕的 id 即可 */
+    private applyCtrl(s: PartState): void {
+        const c = this.ctrlDraw.get(s.id);
+        if (!c) return;
+        const key = s.tint ?? 'none';
+        if (key === c.key) return;
+        c.key = key;
+        drawShape(c.g, c.shape, c.w, c.h, { value: 0, value2: 0, tint: s.tint ?? 'none' });
+    }
+
+    private setPartText(p: PartNode, text: string): void {
+        if (!p.textLb) {
+            const ln = newUiNode('Txt', p.node);
+            placeBox(ln, 0, 0, p.w, p.h);
+            const lb = makeLabel(ln, 'Text', 40, new Color(40, 30, 20, 255));
+            const ol = lb.node.addComponent(LabelOutline); ol.color = new Color(255, 250, 235, 255); ol.width = 3;
+            fitLabel(lb, p.w, p.h, 6);
+            p.textLb = lb;
+        }
+        if (p.textLb.string !== text) p.textLb.string = text;
     }
 
     public destroy(): void {
