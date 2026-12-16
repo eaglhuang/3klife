@@ -12,7 +12,7 @@ import areasJson from '../../../../resources/data/life-city-map-areas.json';
 import { pickActorHeadPath } from '../LifeActorHead';
 import type { FindResultView } from '../FindPersonResolver';
 import { gridWindow } from '../LifeWorksListModel';
-import { findSentence } from '../LifeFindSentence';
+import { findSentence } from './LifeFindSentence';
 import { makeBox, newUiNode, placeBox } from './LifeUiKit';
 import { STREET_TOP_BAR_REL } from './LifeStreetTopBar';
 import { LifePageBase, C_CARD, C_EDGE, C_PICK, C_PICK_EDGE, C_PAPER, C_TEXT, C_SUB, C_TITLE, C_INK } from './LifePageBase';
@@ -24,6 +24,8 @@ export interface FindHost {
     search: (query: string) => FindResultView[];
     realIdOf: (id: string) => string;
     go: (sceneId: string) => void;
+    /** 去茶館打聽一個人；沒有接存檔（開發原型）就不給鈕 */
+    inquire?: (generalId: string) => void;
     onClose: () => void;
 }
 
@@ -133,12 +135,17 @@ export class LifeFindPage extends LifePageBase {
         const size = ch * 0.76;
         if (cur.showAvatar) this.picture(this.head(cur.generalId), x + gap, y + (ch - size) / 2, size);
         const say = findSentence(cur, (k, ...a) => this.host.t(k, ...a), (k, f, ...a) => this.tr(k, f, ...a));
-        const bw = cur.jump ? cw * 0.3 : 0;
+        const inquire = !cur.jump ? this.host.inquire : undefined;
+        const bw = cur.jump || inquire ? cw * 0.3 : 0;
         const tx = x + gap * 2 + (cur.showAvatar ? size : 0);
         const tw = x + cw - bw - gap * 2 - tx;
         this.text('Where', say.title, tx, y + ch * 0.48, tw, ch * 0.34, ch * 0.22, C_INK, 'left');
         this.text('Doing', say.sub, tx, y + ch * 0.16, tw, ch * 0.3, ch * 0.17, C_INK, 'left');
         const jump = cur.jump;
+        if (inquire) {
+            this.button('Ask', this.tr('life.find.page.inquire', '去茶館打聽'), x + cw - bw - gap, y + ch * 0.12, bw, ch * 0.76, true,
+                () => { inquire(cur.generalId); this.render(); });
+        }
         if (!jump) return;
         const go = cur.level === 1 ? this.tr('life.find.page.go_area', '去這區看看') : this.tr('life.find.page.go', '過去找人');
         this.button('Go', go, x + cw - bw - gap, y + ch * 0.12, bw, ch * 0.76, true, () => { this.close(); this.host.go(jump.sceneId); });

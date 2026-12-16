@@ -1191,6 +1191,7 @@ export class GameSession implements AcademyRecordPort {
     private _breedingBirthRecords: BreedingBirthRecord[] = [];
     /** 親子好感、天賦小名碎片、同窗好友旗標（PROG-2-10058）；存於 bloodlineChildLedger，舊存檔缺欄位視為空帳本 */
     private _childLedger: BloodlineChildLedgerState = emptyChildLedger();
+    private _findInquiries: { season: number; ids: string[] } = { season: -1, ids: [] };
     /** 新手樂趣四功能（FUN-01～04，PROG-2-10177）去重與輪替狀態；空狀態不寫，舊存檔缺欄位視為空 */
     private _funState: FunState = emptyFunState();
     /** 結義系統參數（oath-config.json，PROG-2-10207）：好感門檻、名酒路線（Q42 可調）、離隊留念分級；未載入用預設 */
@@ -3464,6 +3465,18 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /** 親子好感、天賦小名碎片、同窗好友旗標的唯讀複本（PROG-2-10058）；寫入只在 GameSession 內，玩法與 UI 走 family.* 命令 */
+    /** 本季在茶館打聽過的武將（換季就失效） */
+    public findInquiredIds(): string[] {
+        return this._findInquiries.season === this._clock.state.totalSeasonsElapsed ? [...this._findInquiries.ids] : [];
+    }
+
+    public async recordFindInquiry(generalId: string): Promise<void> {
+        const ids = this.findInquiredIds();
+        if (ids.indexOf(generalId) >= 0) return;
+        this._findInquiries = { season: this._clock.state.totalSeasonsElapsed, ids: [...ids, generalId] };
+        if (this._autoSave && this._save) await this.save();
+    }
+
     public childLedger(): BloodlineChildLedgerState {
         return cloneChildLedger(this._childLedger);
     }
@@ -4214,6 +4227,7 @@ export class GameSession implements AcademyRecordPort {
         this._storyMeta = emptyStoryMeta();
         this._breedingBirthRecords = [];
         this._childLedger = emptyChildLedger();
+        this._findInquiries = { season: -1, ids: [] };
         this._funState = emptyFunState();
         this._swornState = emptySwornState();
         FriendshipService.getInstance().setLockedPairs([]);
@@ -9759,6 +9773,7 @@ export class GameSession implements AcademyRecordPort {
             sortiePresets: { ...this._sortiePresets },
             ...(this._breedingBirthRecords.length > 0 ? { breedingBirthRecords: this.breedingBirthRecords() } : {}),
             ...(isEmptyChildLedger(this._childLedger) ? {} : { bloodlineChildLedger: cloneChildLedger(this._childLedger) }),
+            ...(this._findInquiries.ids.length ? { findInquiries: { season: this._findInquiries.season, ids: [...this._findInquiries.ids] } } : {}),
             ...(isEmptyFunState(this._funState) ? {} : { funState: cloneFunState(this._funState) }),
             ...(isEmptySwornState(this._swornState) ? {} : { swornPacts: cloneSwornState(this._swornState) }),
             ...(isEmptyBloodlineGrowth(this._bloodlineEventState, this._bloodlinePending) ? {} : { bloodlineGrowthEvents: { records: this._bloodlineEventState.records.map((r) => ({ ...r })), pending: this._bloodlinePending.map((p) => ({ ...p })) } }),
@@ -10085,6 +10100,7 @@ export class GameSession implements AcademyRecordPort {
         this._sortiePresets = normalizeSortiePresets(snapshot.sortiePresets);
         this._breedingBirthRecords = normalizeBreedingBirthRecords(snapshot.breedingBirthRecords);
         this._childLedger = normalizeChildLedger(snapshot.bloodlineChildLedger);
+        this._findInquiries = { season: snapshot.findInquiries?.season ?? -1, ids: [...(snapshot.findInquiries?.ids ?? [])] };
         this._funState = normalizeFunState(snapshot.funState);
         this._swornState = normalizeSwornState(snapshot.swornPacts);
         FriendshipService.getInstance().setLockedPairs(this._swornState.severedPairs);

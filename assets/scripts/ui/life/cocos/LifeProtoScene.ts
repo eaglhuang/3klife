@@ -805,6 +805,7 @@ export class LifeProtoScene extends Component {
             t: this.t,
             search: (q) => resolver.search(this.findRoster(), q, this.opts.find?.intel() ?? this.cfg.intel, (k) => this.t(k)),
             realIdOf: (id) => this.realIdOfActor(id),
+            inquire: this.opts.find ? (id) => this.opts.find!.inquire(id) : undefined,
             go: (sceneId) => this.onVenueTap(sceneId),
             onClose: () => undefined,
         });

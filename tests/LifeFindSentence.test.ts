@@ -1,5 +1,5 @@
 import { TestSuite, assert } from './TestRunner';
-import { findSentence } from '../assets/scripts/ui/life/LifeFindSentence';
+import { findSentence } from '../assets/scripts/ui/life/cocos/LifeFindSentence';
 import type { FindResultView } from '../assets/scripts/ui/life/FindPersonResolver';
 
 export function createLifeFindSentenceSuite(): TestSuite {

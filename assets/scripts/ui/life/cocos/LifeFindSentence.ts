@@ -2,7 +2,7 @@
  * LifeFindSentence — 把一筆「看得到的內容」寫成白話（不依賴 cc）
  * 等級不夠就不寫：只知道在城裡、只知道哪一區、可能在某店、確定在某店（高等級才寫接著去哪）。
  */
-import type { FindResultView } from './FindPersonResolver';
+import type { FindResultView } from '../FindPersonResolver';
 
 export interface FindSentence { title: string; sub: string; short: string }
 
@@ -15,7 +15,7 @@ export function findSentence(
     const place = v.locationArgKeys.map((k) => t(k))[0];
     if (!place) {
         const short = tr('life.find.page.city_only', '在城裡，不知道在哪');
-        return { title: `${name}${short}`, sub: tr('life.find.page.ask_more', '多打聽一些情報就知道了'), short };
+        return { title: `${name}${short}`, sub: tr('life.find.page.ask_more', '去茶館問問，這一季就知道他在哪'), short };
     }
     const short = v.questionMark ? tr('life.find.page.maybe', '可能在{0}', place) : tr('life.find.page.at', '在{0}', place);
     let sub = '';

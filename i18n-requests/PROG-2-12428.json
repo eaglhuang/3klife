@@ -94,9 +94,9 @@
     },
     {
       "key": "life.find.page.ask_more",
-      "zhTW": "多打聽一些情報就知道了",
+      "zhTW": "去茶館問問，這一季就知道他在哪",
       "screen": "life-find",
-      "maxWidth": 15,
+      "maxWidth": 19,
       "note": "找人整頁"
     },
     {
@@ -132,6 +132,13 @@
       "zhTW": "你們熟，所以知道得多一點",
       "screen": "life-find",
       "maxWidth": 16,
+      "note": "找人整頁"
+    },
+    {
+      "key": "life.find.page.inquire",
+      "zhTW": "去茶館打聽",
+      "screen": "life-find",
+      "maxWidth": 9,
       "note": "找人整頁"
     }
   ]

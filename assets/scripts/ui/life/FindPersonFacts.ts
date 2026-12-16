@@ -10,6 +10,11 @@ export interface FindPersonFacts {
     friendship(lifeId: string): number;
     hasBond(lifeId: string): boolean;
     office(lifeId: string): string;
+    /** 是不是自家麾下 */
+    isVassal(lifeId: string): boolean;
+    /** 本季是否打聽過；打聽一次記一人 */
+    inquired(lifeId: string): boolean;
+    inquire(lifeId: string): void;
 }
 
 export interface FindPersonSeed {
@@ -37,5 +42,7 @@ export function buildFindRoster(seeds: readonly FindPersonSeed[], facts?: FindPe
         sceneId: s.sceneId,
         activityId: s.activityId,
         nextSceneId: s.nextSceneId,
+        isOwnVassal: facts?.isVassal(s.id) ?? false,
+        inquired: facts?.inquired(s.id) ?? false,
     }));
 }
