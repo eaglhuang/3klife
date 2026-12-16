@@ -14,6 +14,7 @@
  */
 import { Label, Layout, Node, Sprite, UITransform, Widget, view } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
+import { withTapSfx } from './UiTapSfx';
 import { loadGeneralAvatar } from './GeneralAvatarLoader';
 import type { HallMapLayout, HallMapTurnStep } from '../../core/systems/HallMapFocusPlanner';
 import { hallBgCoverScale } from '../../core/systems/HallBackgroundFit';
@@ -53,21 +54,6 @@ const MAP_SKIP_BTN_GAP = 20;
 
 /** 直屏牆面最多顯示的任務卡數 */
 const WALL_PORTRAIT_MAX_ROWS = 3;
-
-/**
- * 大廳點擊音效（PROG-2-11168）：node 的 TOUCH_END 不經 cc.Button，UiClickSfx 攔不到，所以在這裡補一聲。
- * 音效失敗只吞掉，不影響點擊本身；鎖住的鈕也照響（點了就有回饋）。
- */
-export function withTapSfx(handler: () => void, playSfx: () => void = () => services().audio.playUiSfx('ui.click')): () => void {
-    return () => {
-        try {
-            playSfx();
-        } catch {
-            // 音效失敗不影響點擊
-        }
-        handler();
-    };
-}
 
 export type LobbyHallDockId = 'sortie' | 'generals' | 'domestic' | 'training' | 'shop';
 
@@ -680,7 +666,7 @@ export class LobbyHallScreenBinder {
                 const sfxHandler = withTapSfx(handler);
                 node.on(Node.EventType.TOUCH_END, (event?: { propagationStopped?: boolean }) => {
                     if (event) event.propagationStopped = true;
-                    sfxHandler();
+                    sfxHandler(event);
                 });
             };
             if (onWallRow) rows.forEach((rowNode, index) => bindChild(rowNode, () => onWallRow(id, index)));

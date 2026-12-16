@@ -6,7 +6,8 @@ import { assert, TestSuite } from './TestRunner';
 import { UITemplateBinder } from '../assets/scripts/ui/core/UITemplateBinder';
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const { LobbyHallScreenBinder, withTapSfx } = require('../assets/scripts/ui/core/LobbyHallScreenBinder');
+const { LobbyHallScreenBinder } = require('../assets/scripts/ui/core/LobbyHallScreenBinder');
+const { withTapSfx } = require('../assets/scripts/ui/core/UiTapSfx');
 
 const CACHE_MODE_NONE = Label.CacheMode?.NONE ?? 0;
 const CACHE_MODE_CHAR = Label.CacheMode?.CHAR ?? 2;
@@ -103,6 +104,16 @@ export function createLobbyHallScreenBinderSuite(): TestSuite {
         assert.equals('sfx,handler', order.join(','));
         wrapped();
         assert.equals('sfx,handler,sfx,handler', order.join(','));
+    });
+
+    suite.test('withTapSfx：觸控事件參數原樣傳給 handler（牆面任務列靠 propagationStopped 擋冒泡）', () => {
+        let received: unknown = null;
+        const wrapped = withTapSfx((event) => { received = event; }, () => undefined);
+        const evt = { propagationStopped: false };
+        wrapped(evt);
+        assert.isTrue(received === evt, 'handler 收到的必須是同一個事件物件');
+        wrapped();
+        assert.isTrue(received === undefined, '沒有事件時 handler 仍照常執行');
     });
 
     suite.test('withTapSfx：音效拋錯不影響 handler 執行', () => {

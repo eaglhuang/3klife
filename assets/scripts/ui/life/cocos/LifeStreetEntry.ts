@@ -10,6 +10,7 @@
  */
 import { _decorator, Color, Component, director, Layers, Node, UITransform, Vec3, Widget } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
+import { withTapSfx } from '../../core/UiTapSfx';
 import { FriendshipService } from '../../../core/services/FriendshipService';
 import type { GeneralConfig } from '../../../core/models/GeneralUnit';
 import rosterJson from '../../../../resources/data/life-roster.json';
@@ -119,7 +120,7 @@ export class LifeStreetEntryButton extends Component {
         this.caption.node.active = false;
         // 整顆鈕以左下為原點排版，位置交給 Widget；內容偏移半個尺寸讓中心對齊
         for (const c of root.children) c.setPosition(c.position.x - BTN_W / 2, c.position.y - BTN_H / 2, 0);
-        root.on(Node.EventType.TOUCH_END, () => this.onTap());
+        root.on(Node.EventType.TOUCH_END, withTapSfx(() => this.onTap()));
         this.refresh(true);
     }
 
