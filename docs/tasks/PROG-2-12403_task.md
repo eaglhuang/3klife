@@ -23,3 +23,4 @@ doc_id: pending
 
 ## notes
 - 2026-12-17 | in-progress | 畫面實拍待第 10 版建置。舊 SeasonShowLayer 保留（PR #4657 同檔修改中），兩邊合併後另行刪除。
+- 2026-12-17 | in-progress | PR #4696 已開（含 #4652 的提交，#4652 先合）
