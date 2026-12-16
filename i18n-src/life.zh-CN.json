@@ -496,5 +496,6 @@
   "life.play.decoction.zone": "药方区间",
   "life.play.dyeing.sample": "染成这个色",
   "life.play.puppetry.cue": "照这个摆",
-  "life.play.poetry.hint2": "把字块排成通顺的四字句，句尾字要跟右上韵脚牌同色（同一韵部）。顺序全对才算佳句。"
+  "life.play.poetry.hint2": "把字块排成通顺的四字句，句尾字要跟右上韵脚牌同色（同一韵部）。顺序全对才算佳句。",
+  "life.play.poetry.line.draw": "韵脚有押上，句子还不太通顺。"
 }

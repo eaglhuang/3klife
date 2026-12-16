@@ -50,5 +50,12 @@
   "life.street.act.mkt_clinic.label": "問問身體",
   "life.street.act.mkt_clinic.r1": "你氣色還行，只是別熬夜。",
   "life.street.act.mkt_clinic.r2": "小病別拖，來我這兒抓幾帖藥。",
-  "life.street_shop.pick_skill": "這裡可以做這些事，挑一項吧。"
+  "life.street_shop.pick_skill": "這裡可以做這些事，挑一項吧。",
+  "life.practice.soloHint": "這裡沒有武將，由你親自上場練習。",
+  "life.practice.standIn": "{0}代為上場練習，經驗記在{0}名下。",
+  "life.practice.casual.pick": "純玩玩・{0}",
+  "life.practice.casual.hint": "本季練習次數已用完，可以純玩玩：不加熟練度、沒有材料。",
+  "life.practice.casual.result": "純玩玩：沒有獲得熟練度與材料",
+  "life.practice.casual.note": "本季練習次數已用完，這局只是玩玩；下一季再來累積熟練度。",
+  "life.street_entry.locked_caption": "打贏首戰開放"
 }
