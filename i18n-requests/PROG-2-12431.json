@@ -1,0 +1,166 @@
+{
+  "task": "PROG-2-12431",
+  "requests": [
+    {
+      "key": "ui.recruit.sub",
+      "zhTW": "名將 {0} 位，已招 {1} 位",
+      "screen": "recruit-hall",
+      "maxWidth": 19,
+      "note": "招賢館的標題、按鈕或說明，白話短句"
+    },
+    {
+      "key": "ui.recruit.have",
+      "zhTW": "已有",
+      "screen": "recruit-hall",
+      "maxWidth": 6,
+      "note": "招賢館的標題、按鈕或說明，白話短句"
+    },
+    {
+      "key": "ui.recruit.hire",
+      "zhTW": "招募{0}",
+      "screen": "recruit-hall",
+      "maxWidth": 6,
+      "note": "主按鈕，{0}＝武將名"
+    },
+    {
+      "key": "ui.recruit.hireSub",
+      "zhTW": "黃金 {0}，直接進名冊",
+      "screen": "recruit-hall",
+      "maxWidth": 16,
+      "note": "主按鈕小字，{0}＝黃金數"
+    },
+    {
+      "key": "ui.recruit.short",
+      "zhTW": "黃金不夠",
+      "screen": "recruit-hall",
+      "maxWidth": 7,
+      "note": "招賢館的標題、按鈕或說明，白話短句"
+    },
+    {
+      "key": "ui.recruit.shortSub",
+      "zhTW": "要 {0}，還差 {1}",
+      "screen": "recruit-hall",
+      "maxWidth": 13,
+      "note": "按不下去的按鈕小字，{0}＝要的黃金、{1}＝還差多少"
+    },
+    {
+      "key": "ui.recruit.roster",
+      "zhTW": "去名冊看{0}",
+      "screen": "recruit-hall",
+      "maxWidth": 9,
+      "note": "已經有這位時的主按鈕，{0}＝武將名"
+    },
+    {
+      "key": "ui.recruit.empty",
+      "zhTW": "現在沒有名將可以招募。",
+      "screen": "recruit-hall",
+      "maxWidth": 17,
+      "note": "招賢館的標題、按鈕或說明，白話短句"
+    },
+    {
+      "key": "ui.recruit.visitReady",
+      "zhTW": "民間尋訪　可以去了",
+      "screen": "recruit-hall",
+      "maxWidth": 14,
+      "note": "招賢館的標題、按鈕或說明，白話短句"
+    },
+    {
+      "key": "ui.recruit.visitWait",
+      "zhTW": "民間尋訪　再等 {0}",
+      "screen": "recruit-hall",
+      "maxWidth": 14,
+      "note": "按鈕，{0}＝ui.recruit.time.* 的時間"
+    },
+    {
+      "key": "ui.recruit.visitSub",
+      "zhTW": "再等 {0}能再去",
+      "screen": "recruit-hall",
+      "maxWidth": 11,
+      "note": "尋訪頁標題下小字，{0}＝時間"
+    },
+    {
+      "key": "ui.recruit.time.hm",
+      "zhTW": "{0} 小時 {1} 分",
+      "screen": "recruit-hall",
+      "maxWidth": 12,
+      "note": "招賢館的標題、按鈕或說明，白話短句"
+    },
+    {
+      "key": "ui.recruit.time.m",
+      "zhTW": "{0} 分鐘",
+      "screen": "recruit-hall",
+      "maxWidth": 6,
+      "note": "招賢館的標題、按鈕或說明，白話短句"
+    },
+    {
+      "key": "ui.recruit.back",
+      "zhTW": "回招賢館",
+      "screen": "recruit-hall",
+      "maxWidth": 7,
+      "note": "招賢館的標題、按鈕或說明，白話短句"
+    },
+    {
+      "key": "ui.recruit.story.scene",
+      "zhTW": "密林深處傳來救命聲——一名女子被山賊圍困！",
+      "screen": "recruit-hall",
+      "maxWidth": 32,
+      "note": "招賢館的標題、按鈕或說明，白話短句"
+    },
+    {
+      "key": "ui.recruit.story.commoner",
+      "zhTW": "救下一名村姑，雖非名門，卻質樸健康。",
+      "screen": "recruit-hall",
+      "maxWidth": 28,
+      "note": "招賢館的標題、按鈕或說明，白話短句"
+    },
+    {
+      "key": "ui.recruit.story.lady",
+      "zhTW": "救下一位富家千金，言談間自有教養。",
+      "screen": "recruit-hall",
+      "maxWidth": 26,
+      "note": "招賢館的標題、按鈕或說明，白話短句"
+    },
+    {
+      "key": "ui.recruit.story.noble",
+      "zhTW": "竟是沒落世家之女！舉手投足盡顯風華。",
+      "screen": "recruit-hall",
+      "maxWidth": 28,
+      "note": "招賢館的標題、按鈕或說明，白話短句"
+    },
+    {
+      "key": "ui.recruit.story.joined",
+      "zhTW": "{0}歸入名冊（{1}）",
+      "screen": "recruit-hall",
+      "maxWidth": 14,
+      "note": "{0}＝女子名字、{1}＝品質 R 或 SR"
+    },
+    {
+      "key": "ui.recruit.locked.sub",
+      "zhTW": "還沒開放",
+      "screen": "recruit-hall",
+      "maxWidth": 7,
+      "note": "招賢館的標題、按鈕或說明，白話短句"
+    },
+    {
+      "key": "ui.recruit.locked.title",
+      "zhTW": "升到「{0}」就開放",
+      "screen": "recruit-hall",
+      "maxWidth": 13,
+      "note": "{0}＝官職名"
+    },
+    {
+      "key": "ui.recruit.locked.note",
+      "zhTW": "開放後，可以花黃金挑一位名將加入。",
+      "screen": "recruit-hall",
+      "maxWidth": 26,
+      "note": "招賢館的標題、按鈕或說明，白話短句"
+    },
+    {
+      "key": "ui.recruit.locked.go",
+      "zhTW": "去看官職進度",
+      "screen": "recruit-hall",
+      "maxWidth": 10,
+      "note": "招賢館的標題、按鈕或說明，白話短句"
+    }
+  ]
+}
