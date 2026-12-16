@@ -208,7 +208,9 @@ export class BattleSkillDispatcher {
     if (shieldPct > 0) {
       for (const ally of Array.from(state.units.values())) {
         if (ally.faction !== casterFaction || ally.isDead()) continue;
+        const before = ally.shield;
         ally.shield = Math.max(ally.shield, Math.floor(ally.getEffectiveMaxHp() * shieldPct));
+        this.emitShieldGranted(ally, ally.shield - before);
       }
     }
     const before = state.getMassDebuff(opponent);
@@ -217,6 +219,12 @@ export class BattleSkillDispatcher {
     if (after && after !== before) {
       svc.event.emit(EVENT_NAMES.MassDebuffChanged, { faction: opponent, phase: 'started', debuff: after });
     }
+  }
+
+  /** 護盾實際增加才發 ShieldGranted（PROG-2-10760）；沒增加（已有更大護盾）不發 */
+  private emitShieldGranted(unit: TroopUnit, amount: number): void {
+    if (!(amount > 0)) return;
+    services().event.emit(EVENT_NAMES.ShieldGranted, { unitId: unit.id, amount, lane: unit.lane, depth: unit.depth });
   }
 
   private applyTeamRecover(casterFaction: Faction, ultimateId: string): void {
@@ -232,13 +240,29 @@ export class BattleSkillDispatcher {
     })), this.context.getUltimateTeamHealMissingRatio?.(ultimateId) ?? 0);
     for (const o of outcomes) {
       const unit = byId.get(o.id)!;
+      // 實際回復量（溢出不計）：治療飄字與 UnitHealed 都用這個數字（PROG-2-10760）
+      const hpBefore = unit.currentHp;
       if (o.healed > 0) unit.heal(o.healed);
+      const gained = unit.currentHp - hpBefore;
+      if (gained > 0) {
+        services().event.emit(EVENT_NAMES.UnitHealed, {
+          unitId: unit.id,
+          amount: gained,
+          hp: unit.currentHp,
+          sourceId: this.context.state.getGeneral(casterFaction)?.id ?? 'unknown',
+          lane: unit.lane,
+          depth: unit.depth,
+          teamRecover: true,
+        });
+      }
       if (o.moraleGained > 0) {
         unit.morale += o.moraleGained;
         unit.moraleTurns = MORALE_DURATION_TURNS;
       }
       // 護盾不疊加：取較大者
+      const shieldBefore = unit.shield;
       unit.shield = Math.max(unit.shield, o.shield);
+      this.emitShieldGranted(unit, unit.shield - shieldBefore);
       const cleared = o.cleansed.filter((effect) => buff.removeBuff(unit.id, effect));
       if (cleared.length > 0) services().event.emit(EVENT_NAMES.BuffCleansed, { unitId: unit.id, effects: cleared, source: 'team-recover' });
     }
