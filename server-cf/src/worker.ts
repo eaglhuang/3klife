@@ -271,7 +271,7 @@ export async function runScheduled(cron: string, env: Env, deps: Pick<WorkerDeps
     const api = googlePlayApiOf(env, deps);
     if (cron === CRON_REGRANT) {
         if (api) safeLog('info', 'cron', { task: 'iap.regrant', ...(await new GooglePlayService(env, api).regrantPending(now)) });
-        // SRV-11 第 4 章告警（PROG-2-12341）：只寫日誌；檢查失敗不影響補發
+        // SRV-11 第 4 章告警（PROG-2-12346）：只寫日誌；檢查失敗不影響補發
         try {
             await runAlertChecks(env, now);
         } catch (error) {

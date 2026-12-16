@@ -1,6 +1,6 @@
 /**
  * PlayerAuthority 的 SQLite 結構與延遲遷移框架（doc_spec_1615 SRV-07 第 2 章，PROG-2-11665；
- * doc_spec_1619 SRV-11 第 5.1、5.3 節，PROG-2-12342）。
+ * doc_spec_1619 SRV-11 第 5.1、5.3 節，PROG-2-12347）。
  *
  * 規則：
  * - 延遲遷移：DO 數量等於玩家數，不一次全遷。每個 DO 被喚醒（建構子的 blockConcurrencyWhile）時讀
