@@ -5,8 +5,11 @@
 import { TestSuite, assert } from './TestRunner';
 import {
     consumePracticeQuota, emptyPracticeQuota, normalizePracticeQuota, parsePracticeQuotaConfig,
-    practiceRemaining, seasonKeyOf,
+    practiceLimitOf, practiceRemaining, PRACTICE_QUOTA_CFG, seasonKeyOf,
 } from '../assets/scripts/core/life/LifeSkillPracticeQuota';
+import { PROTAGONIST_PRACTICE_ID } from '../assets/scripts/core/life/LifeSkills';
+import * as fs from 'fs';
+import * as path from 'path';
 
 const CFG = parsePracticeQuotaConfig({ perGeneralPerSeason: 3 });
 const S1 = seasonKeyOf(1200, 1);
@@ -55,6 +58,34 @@ export function createLifeSkillPracticeQuotaSuite(): TestSuite {
         assert.equals(parsePracticeQuotaConfig(undefined).perGeneralPerSeason, 3);
         assert.equals(parsePracticeQuotaConfig({ perGeneralPerSeason: 'x' }).perGeneralPerSeason, 3);
         assert.equals(parsePracticeQuotaConfig({ perGeneralPerSeason: -2 }).perGeneralPerSeason, 0);
+    });
+
+    suite.test('主角每季 6 次（數字來自 JSON），其他武將仍是 3 次', () => {
+        assert.equals(PRACTICE_QUOTA_CFG.protagonistPerSeason, 6);
+        assert.equals(PRACTICE_QUOTA_CFG.perGeneralPerSeason, 3);
+        assert.equals(practiceLimitOf(PRACTICE_QUOTA_CFG, PROTAGONIST_PRACTICE_ID), 6);
+        assert.equals(practiceLimitOf(PRACTICE_QUOTA_CFG, 'liu_bei'), 3);
+        let st = emptyPracticeQuota();
+        for (let i = 0; i < 6; i++) {
+            const r = consumePracticeQuota(st, S1, PROTAGONIST_PRACTICE_ID, PRACTICE_QUOTA_CFG);
+            assert.isTrue(r.ok);
+            st = r.state;
+        }
+        assert.equals(practiceRemaining(st, S1, PROTAGONIST_PRACTICE_ID, PRACTICE_QUOTA_CFG), 0);
+        assert.isFalse(consumePracticeQuota(st, S1, PROTAGONIST_PRACTICE_ID, PRACTICE_QUOTA_CFG).ok);
+        assert.equals(parsePracticeQuotaConfig({ perGeneralPerSeason: 3 }).protagonistPerSeason, 6);
+        assert.equals(parsePracticeQuotaConfig({ protagonistPerSeason: 9 }).protagonistPerSeason, 9);
+        assert.equals(parsePracticeQuotaConfig({ protagonistPerSeason: -1 }).protagonistPerSeason, 0);
+    });
+
+    suite.test('次數用完走「純玩玩」：面板不再擋住開局，結算前先分流、不寫熟練度', () => {
+        const src = fs.readFileSync(path.join(__dirname, '..', 'assets', 'scripts', 'ui', 'life', 'cocos', 'LifeSkillPracticePanel.ts'), 'utf8').replace(/\r\n/g, '\n');
+        const start = src.slice(src.indexOf('private start('), src.indexOf('private startPlay('));
+        assert.isFalse(/practiceRemaining\([^)]*\) <= 0\) \{\s*this\.showPage\('pick'\)/.test(start), '用完不可再退回選單');
+        assert.isTrue(start.includes('this.casual = this.isCasual()'));
+        const settle = src.slice(src.indexOf('private settleWith('), src.indexOf('private showCasualResult('));
+        assert.isTrue(settle.indexOf('if (this.casual)') > 0 && settle.indexOf('if (this.casual)') < settle.indexOf('applyLifeSkillPractice('), '純玩玩要在寫回前分流');
+        assert.isTrue(src.includes("'life.practice.casual.result'") && src.includes("'life.practice.casual.pick'"));
     });
 
     suite.test('存檔欄位：讀取保留合法計數，壞檔視為空', () => {
