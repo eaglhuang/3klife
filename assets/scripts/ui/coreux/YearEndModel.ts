@@ -39,7 +39,7 @@ function harvest(src: YearEndSource, people: readonly YearEndPerson[], t: YearEn
         const { resource } = DOMESTIC_TASK_OUTPUT[task];
         for (const p of people) for (const q of [1, 2, 3, 4]) total.set(resource, (total.get(resource) ?? 0) + src.metric(p.id, `gov.q${q}.${task}`));
     }
-    return [...total].filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).map(([resource, n]) => `${t(GOV_NAME[resource])} ${count(n)}`);
+    return Array.from(total).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).map(([resource, n]) => `${t(GOV_NAME[resource])} ${count(n)}`);
 }
 
 interface Best { person: YearEndPerson; value: number }
