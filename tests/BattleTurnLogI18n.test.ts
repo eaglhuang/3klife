@@ -13,7 +13,7 @@ const fs = require('fs');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const LANGS = ['zh-TW', 'zh-CN', 'en', 'ja'];
-const KEYS = ['battle.log.turn', 'battle.log.wisdom'];
+const KEYS = ['battle.log.turn'];
 const readLocale = (lang: string): Record<string, string> =>
     JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/resources/i18n', `${lang}.json`), 'utf8'));
 const placeholders = (text: string): string => (text.match(/\{\d+\}/g) ?? []).sort().join(',');
@@ -47,7 +47,7 @@ export function createBattleTurnLogI18nSuite(): TestSuite {
     suite.test('BattleUIBridge 回合更新行走 i18n，不再寫死中文模板', () => {
         const bridge: string = fs.readFileSync(path.join(ROOT, 'assets/scripts/battle/views/BattleUIBridge.ts'), 'utf8');
         assert.isTrue(bridge.includes("hlTranslate('battle.log.turn'"), '回合行未走 hlTranslate');
-        assert.isTrue(bridge.includes("hlTranslate('battle.log.wisdom'"), '智謀片段未走 hlTranslate');
+        assert.isTrue(bridge.includes("hlTranslate('battle.log.morale_gauge'"), '鼓舞量表片段未走 hlTranslate');
         assert.isFalse(bridge.includes('`回合更新：第'), '仍有寫死的回合更新模板字串');
     });
 
