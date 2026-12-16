@@ -10,6 +10,7 @@ import { BlockInputEvents, Button, Color, Label, Node, UITransform, game } from 
 import { services } from '../../core/managers/ServiceLoader';
 import { PlayerRosterService } from '../../core/services/PlayerRosterService';
 import type { PlayerSaveService, SaveRestartResult } from '../../core/services/PlayerSaveService';
+import { runRestartJob } from '../../core/services/SaveRestartRunner';
 import { SAVE_RESTART_FALLBACK, composeBriefBody, failureKey } from '../../core/services/SaveRestartText';
 import { SolidBackground } from '../components/SolidBackground';
 
@@ -75,16 +76,15 @@ export async function showRestartConfirm(parent: Node, kind: RestartKind, servic
         if (busy) return;
         busy = true;
         status.string = t(`save.${kind}.working`);
-        // 在大廳按時遊戲還在跑：先關自動存檔，避免清檔／換檔後被舊的記憶體狀態寫回；失敗時再打開
-        services().session.setAutoSave(false);
-        const job: Promise<SaveRestartResult> = kind === 'restart' ? service.restartWithBackup() : service.restoreFromRestartBackup();
+        // 大廳按時遊戲還在跑：runRestartJob 先關自動存檔，失敗才重新打開
+        const job: Promise<SaveRestartResult> = runRestartJob(kind, service, services().session);
         job.then((result) => {
-            if (result.ok === false) { services().session.setAutoSave(true); status.string = t(failureKey(kind, result.reason)); busy = false; return; }
+            if (result.ok === false) { status.string = t(failureKey(kind, result.reason)); busy = false; return; }
             if (kind === 'restart') PlayerRosterService.clear();
             status.string = t(`save.${kind}.done`);
             onDone();
             setTimeout(() => { try { game.restart(); } catch { /* 預覽環境無法重啟時，玩家手動重新整理即可 */ } }, 600);
-        }).catch(() => { services().session.setAutoSave(true); status.string = t(failureKey(kind, 'RESTORE_FAILED')); busy = false; });
+        }).catch(() => { status.string = t(failureKey(kind, 'RESTORE_FAILED')); busy = false; });
     });
     root.setSiblingIndex(parent.children.length - 1);
     return root;

@@ -17,6 +17,8 @@ import {
     createPlayerSaveSnapshot,
 } from '../assets/scripts/core/services/PlayerSaveService';
 import { createInitialGameTimeState } from '../assets/scripts/core/systems/GameClock';
+import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
+import { runRestartJob } from '../assets/scripts/core/services/SaveRestartRunner';
 import { SAVE_RESTART_FALLBACK, composeBriefBody, failureKey, savedAtLabel } from '../assets/scripts/core/services/SaveRestartText';
 
 function snapshotWith(stageId: string, generals: string[] = []) {
@@ -166,6 +168,39 @@ export function createSaveRestartBackupSuite(): TestSuite {
                 assert.isTrue(!!SAVE_RESTART_FALLBACK[failureKey(kind, r)], `${kind}/${r} 要有文字`);
             }
         }
+    });
+
+    suite.test('大廳按重新開始：遊戲還在跑，等過自動存檔時間再讀存檔，沒被舊狀態寫回；失敗才恢復自動存檔', async () => {
+        const wait = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
+        const make = async (): Promise<{ adapter: MemoryStorageAdapter; service: PlayerSaveService; session: GameSession }> => {
+            const adapter = new MemoryStorageAdapter();
+            const service = new PlayerSaveService(adapter);
+            const session = new GameSession();
+            session.setRosterStore(new InMemoryRosterStore([]));
+            session.setSaveService(service);
+            await session.save(); // 遊戲跑著、已有存檔
+            return { adapter, service, session };
+        };
+        // 對照組：不關自動存檔，清檔後的下一個自動存檔事件會把舊狀態寫回（證明這個測試抓得到問題）
+        const control = await make();
+        assert.isTrue((await control.service.restartWithBackup(1)).ok);
+        await control.session.markOpeningLetterSeen();
+        await wait(60);
+        assert.isTrue((await control.service.load()) !== null, '對照組：沒關自動存檔就會被寫回');
+        // 實際流程
+        const run = await make();
+        const res = await runRestartJob('restart', run.service, run.session);
+        assert.isTrue(res.ok);
+        await run.session.markOpeningLetterSeen(); // 清檔後仍有遊戲事件觸發自動存檔
+        await wait(60);
+        assert.equals(null, await run.service.load());
+        assert.equals(null, await run.adapter.get(PLAYER_SAVE_KEY));
+        // 失敗（沒有存檔）時要把自動存檔打開
+        const empty = new PlayerSaveService(new MemoryStorageAdapter());
+        const flags: boolean[] = [];
+        const failed = await runRestartJob('restart', empty, { setAutoSave: (v) => { flags.push(v); } });
+        assert.equals('NO_SAVE', (failed as { reason: string }).reason);
+        assert.equals('false,true', flags.join(','));
     });
 
     return suite;

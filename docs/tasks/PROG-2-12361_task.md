@@ -18,12 +18,12 @@ doc_id: pending
 - `assets/scripts/core/services/PlayerSaveService.ts`：`restartWithBackup`／`restoreFromRestartBackup`／`describeCurrent`／`describeRestartBackup`；新鍵 `player.save.restart`、`.swap`；相關資料鍵 `PLAYER_SAVE_COMPANION_KEYS`。
 - `assets/scripts/core/services/SaveRestartText.ts`：文字拼裝與繁中備援（純邏輯）。
 - `assets/scripts/core/managers/ServiceLoader.ts`：`createSaveRestartService()`（同後端同前綴）。
-- `assets/scripts/ui/dev/SaveRestartDialogs.ts`、`SettingsAboutModal.ts`：設定視窗三顆鈕（匯出存檔／還原上一局／重新開始）與確認視窗。
-- `i18n-requests/PROG-2-12361.json`（19 鍵；匯出、取消、關閉重用既有鍵）。
+- `assets/scripts/ui/dev/SaveRestartDialogs.ts`、`SettingsAboutModal.ts`：設定視窗三顆鈕（存檔備份／還原上一局／重新開始）與確認視窗。
+- `i18n-requests/PROG-2-12361.json`（19 鍵；存檔備份、取消、關閉重用既有鍵）。
 - `tests/SaveRestartBackup.test.ts`。
 
 ## 驗收
-- 單元測試：清、還原對調、備份寫入失敗、讀回對不上、還原中途失敗、舊版存檔還原、文字拼裝（8 項）。
+- 單元測試：清、還原對調、備份寫入失敗、讀回對不上、還原中途失敗、舊版存檔還原、文字拼裝（9 項，含大廳按重新開始後等過自動存檔時間再讀存檔、沒被舊狀態寫回）。
 - 不改既有 `clear()`、`save()` 行為；不碰 LobbyScene 與戰場。
 
 ## 待裁定

@@ -6,7 +6,7 @@
 import type { SaveBrief, SaveRestartFailure } from './PlayerSaveService';
 
 export const SAVE_RESTART_FALLBACK: Readonly<Record<string, string>> = {
-    'save.io.export': '匯出存檔', // 既有鍵，重用
+    'save.io.title': '存檔備份', // 既有鍵，重用（設定裡的入口，與 ☰「存檔備份」同名同視窗）
     'save.restart.btn': '重新開始',
     'save.restart.confirm.title': '要重新開始嗎？',
     'save.restart.confirm.body': '目前這局（第{0}年第{1}季、武將{2}位）會先備份在這台裝置上，然後開一局新的。\n備份只留最近一份：新的一局裡看不到舊進度，要換回來請到設定按「還原上一局」；若再次重新開始，這份備份會被蓋掉、永久消失。\n只清遊戲進度，音量、語言等設定不受影響。',

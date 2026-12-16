@@ -80,7 +80,7 @@ export function showSettingsAbout(parent: Node): Node {
         b.on(Button.EventType.CLICK, onClick);
         return b;
     };
-    row('ExportSave', 20, 'save.io.export', new Color(54, 70, 92, 255), () => { showSaveBackupModal(root, createApiSaveExportPort(services().api)); });
+    row('ExportSave', 20, 'save.io.title', new Color(54, 70, 92, 255), () => { showSaveBackupModal(root, createApiSaveExportPort(services().api)); });
     const saveService = services().createSaveRestartService();
     const restoreRow = row('RestoreLast', -50, 'save.restore.btn', new Color(54, 70, 92, 255), () => {
         if (saveService) void showRestartConfirm(root, 'restore', saveService, () => undefined);
