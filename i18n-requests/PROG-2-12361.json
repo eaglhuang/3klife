@@ -16,7 +16,7 @@
       "note": "標題「設定」視窗的存檔操作（匯出／重新開始／還原上一局）；白話，不出現「AI」「系統」。{0}{1}…為佔位符，要原樣保留。"
     },
     {
-      "key": "save.restart.confirm.body",
+      "key": "save.restart.confirm.brief",
       "zhTW": "目前進度會先備份，再開新的一局。\n之後可在設定按「還原上一局」換回來。\n只保留最近一份備份。",
       "screen": "title-settings",
       "maxWidth": 51,

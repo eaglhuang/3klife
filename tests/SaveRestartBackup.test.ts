@@ -159,7 +159,7 @@ export function createSaveRestartBackupSuite(): TestSuite {
     suite.test('確認視窗文字：重新開始三行；還原寫清年季與武將數、備份時間；每個失敗原因都有字', () => {
         const cur = { year: 3, season: 2, generals: 41, savedAt: null };
         const bak = { year: 1, season: 4, generals: 12, savedAt: new Date(2026, 11, 16, 9, 5).getTime() };
-        const restart = composeBriefBody(SAVE_RESTART_FALLBACK['save.restart.confirm.body'], cur, null);
+        const restart = composeBriefBody(SAVE_RESTART_FALLBACK['save.restart.confirm.brief'], cur, null);
         assert.equals(3, restart.split('\n').length, '重新開始說明三行以內');
         assert.isTrue(restart.includes('備份') && restart.includes('還原上一局'));
         const restore = composeBriefBody(SAVE_RESTART_FALLBACK['save.restore.confirm.body'], cur, bak);

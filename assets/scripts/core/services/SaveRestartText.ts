@@ -9,7 +9,7 @@ export const SAVE_RESTART_FALLBACK: Readonly<Record<string, string>> = {
     'save.io.title': '存檔備份', // 既有鍵，重用（設定裡的入口，與 ☰「存檔備份」同名同視窗）
     'save.restart.btn': '重新開始',
     'save.restart.confirm.title': '要重新開始嗎？',
-    'save.restart.confirm.body': '目前進度會先備份，再開新的一局。\n之後可在設定按「還原上一局」換回來。\n只保留最近一份備份。',
+    'save.restart.confirm.brief': '目前進度會先備份，再開新的一局。\n之後可在設定按「還原上一局」換回來。\n只保留最近一份備份。',
     'ui.cancel': '取消', // 既有鍵，重用
     'save.io.close': '關閉', // 既有鍵，重用
     'save.restart.confirm.ok': '確定重新開始',

@@ -87,7 +87,7 @@ export async function showRestartConfirm(parent: Node, kind: RestartKind, onDone
     root.addComponent(BlockInputEvents);
     const panel = box(root, 'Panel', PANEL_W, PANEL_H, new Color(24, 32, 46, 252));
     text(panel, 'Title', TEXT_W, 64, t(`save.${kind}.confirm.title`), TITLE_SIZE).node.setPosition(0, 215, 0);
-    const bodyKey = kind === 'restart' ? 'save.restart.confirm.body' : (current ? 'save.restore.confirm.body' : 'save.restore.confirm.body_nocur');
+    const bodyKey = kind === 'restart' ? 'save.restart.confirm.brief' : (current ? 'save.restore.confirm.body' : 'save.restore.confirm.body_nocur');
     text(panel, 'Body', TEXT_W, 250, composeBriefBody(t(bodyKey), current, kind === 'restore' ? backup : null), BODY_SIZE).node.setPosition(0, 45, 0);
     const status = text(panel, 'Status', TEXT_W, 80, '', BODY_SIZE);
     status.node.setPosition(0, -120, 0);
