@@ -4,6 +4,10 @@
 import { Label, Node } from 'cc';
 import { assert, TestSuite } from './TestRunner';
 import { UITemplateBinder } from '../assets/scripts/ui/core/UITemplateBinder';
+import type { HallPairCrowd } from '../assets/scripts/ui/core/HallPairTalkRunner';
+
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const { tryHallPairTalk } = require('../assets/scripts/ui/core/HallPairTalkRunner');
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const { LobbyHallScreenBinder } = require('../assets/scripts/ui/core/LobbyHallScreenBinder');
@@ -130,6 +134,35 @@ export function createLobbyHallScreenBinderSuite(): TestSuite {
         wrapped();
         assert.equals(1, sfx);
         assert.equals(0, handled);
+    });
+
+    suite.test('nearbyPoints：沒有人群時回空陣列、talkAnchorOf 回 null，tryHallPairTalk 傳真的 Binder 不丟錯（PROG-2-11395）', () => {
+        const root = new Node('LobbyHallScreen');
+        const binder = new LobbyHallScreenBinder(root, {
+            themeConfig: null,
+            fxConfig: null,
+            onAdvanceSeason: () => undefined,
+            onDock: () => undefined,
+        });
+        // 編譯期檢查：真的 Binder 必須滿足互聊用的人群介面
+        const pairCrowd: HallPairCrowd = binder;
+        assert.equals(0, pairCrowd.nearbyPoints().length);
+        assert.equals(null, pairCrowd.talkAnchorOf('zhao_yun'));
+        assert.equals(false, tryHallPairTalk(binder));
+    });
+
+    suite.test('nearbyPoints：有人群時轉給人群的座標（同一份資料，不另外複製）', () => {
+        const root = new Node('LobbyHallScreen');
+        const binder = new LobbyHallScreenBinder(root, {
+            themeConfig: null,
+            fxConfig: null,
+            onAdvanceSeason: () => undefined,
+            onDock: () => undefined,
+        });
+        const points = [{ id: 'zhao_yun', x: 10, y: 20 }, { id: 'guan_yu', x: 30, y: 40 }];
+        (binder as unknown as { _crowd: unknown })._crowd = { nearbyPoints: () => points };
+        assert.equals(2, binder.nearbyPoints().length);
+        assert.equals('guan_yu', binder.nearbyPoints()[1].id);
     });
 
     return suite;
