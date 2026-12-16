@@ -115,7 +115,7 @@ export function createLifeSkillPlayAll52Suite(): TestSuite {
                 assert.isTrue(buf.readUInt32BE(16) <= 320 && buf.readUInt32BE(20) <= 320, `${e.def.skillId}.${a.id} 尺寸不超過 320`);
             }
         }
-        assert.isTrue(n >= 4, `至少 4 個主物件換圖（實際 ${n}）`);
+        assert.isTrue(n >= 5, `至少 5 個主物件換圖（實際 ${n}）`);
     });
 
     return suite;

@@ -2,7 +2,7 @@
   "ver": "1.0.27",
   "importer": "image",
   "imported": true,
-  "uuid": "c6deda02-93a3-4987-8ee7-b1e9116eb160",
+  "uuid": "a16460e2-dd08-4d07-b4b5-d448ca224c1c",
   "files": [
     ".json",
     ".png"
@@ -10,8 +10,8 @@
   "subMetas": {
     "6c48a": {
       "importer": "texture",
-      "uuid": "c6deda02-93a3-4987-8ee7-b1e9116eb160@6c48a",
-      "displayName": "part_carving_chisel",
+      "uuid": "a16460e2-dd08-4d07-b4b5-d448ca224c1c@6c48a",
+      "displayName": "part_carving_block",
       "id": "6c48a",
       "name": "texture",
       "userData": {
@@ -22,7 +22,7 @@
         "mipfilter": "none",
         "anisotropy": 0,
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "c6deda02-93a3-4987-8ee7-b1e9116eb160",
+        "imageUuidOrDatabaseUri": "a16460e2-dd08-4d07-b4b5-d448ca224c1c",
         "visible": false
       },
       "ver": "1.0.22",
@@ -37,6 +37,6 @@
     "type": "texture",
     "fixAlphaTransparencyArtifacts": false,
     "hasAlpha": true,
-    "redirect": "c6deda02-93a3-4987-8ee7-b1e9116eb160@6c48a"
+    "redirect": "a16460e2-dd08-4d07-b4b5-d448ca224c1c@6c48a"
   }
 }
