@@ -240,7 +240,9 @@ export class UxPainter {
     private _loadBg(slot: ImageSlot, path: string): void {
         slot.bg.spriteFrame = null;
         slot.handle?.release();
+        slot.handle = null;
         slot.path = path;
+        if (!path) return;
         slot.handle = getBigImageCache().acquire(path, {
             onFull: (frame) => {
                 if (!slot.node.isValid || slot.path !== path) return;

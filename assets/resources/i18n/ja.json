@@ -8539,6 +8539,10 @@
   "ui.mission.ux.back_in": "{0}に帰還",
   "ui.mission.ux.recon_done": "聞けることは全部聞いた",
   "ui.mission.ux.no_gain": "分からない",
+  "ui.mission.ux.board_title": "任務ボード",
+  "ui.mission.ux.tab_extreme": "極限",
+  "ui.mission.ux.board_empty": "ここの任務はすべて派遣済み。次の季にまた見に来よう。",
+  "ui.mission.ux.running_title": "進行中",
   "battle.rotate.title": "スマホを横向きにしてください",
   "battle.rotate.hint": "反応しない場合は、先に縦向きロックをオフに",
   "life.practice.fishing.tensionLegend": "張力バー：琥珀色の範囲は糸が切れそう。超えたら放す",
@@ -8724,5 +8728,6 @@
   "season_show.parade.replay": "もう一度見る",
   "season_show.parade.done": "完了",
   "season_show.parade.quiet": "今季は天下太平",
-  "season_show.parade.worldGroup": "天下"
+  "season_show.parade.worldGroup": "天下",
+  "mission.story.e41f94cb": "あなたは少し利益を譲り、相手との長い親交を得た。"
 }
