@@ -19,6 +19,10 @@ export const UX_BOX: Readonly<Record<UxBoxStyle, UxPaint>> = {
     panel: { fill: '#291b12f2', edge: '#8d6a35', line: 3, radius: 22 },
     tag: { fill: '#b3261c', line: 0, radius: 9 },
     line: { fill: '#a37b4166', line: 0, radius: 0 },
+    stick: { fill: '#ecc985', edge: '#7a4c1c', line: 3, radius: 6 },
+    stickHead: { fill: '#a62a1c', edge: '#6f1a10', line: 3, radius: 86 },
+    tube: { fill: '#7a3d1e', edge: '#2b1108', line: 4, radius: 22 },
+    tubeBand: { fill: '#d9a548', line: 0, radius: 0 },
 };
 
 export const UX_BUTTON: Readonly<Record<UxButtonStyle, UxPaint & { text: string; sub: string }>> = {

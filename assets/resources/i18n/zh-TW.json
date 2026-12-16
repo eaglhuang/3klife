@@ -8539,6 +8539,14 @@
   "ui.mission.ux.back_in": "{0}天回",
   "ui.mission.ux.recon_done": "能問的都問過了",
   "ui.mission.ux.no_gain": "看不出來",
+  "ui.mission.ux.board_title": "任務榜",
+  "ui.mission.ux.tab_extreme": "極限",
+  "ui.mission.ux.board_empty": "這裡的任務都派完了，下一季再來看看。",
+  "ui.mission.ux.running_title": "正在進行",
+  "ui.mission.ux.result_next": "收下，看下一件",
+  "ui.mission.ux.result_see_next": "看下一件",
+  "ui.mission.ux.result_all": "全部收下",
+  "ui.mission.ux.result_progress": "第 {0} 件，共 {1} 件",
   "battle.rotate.title": "請把手機轉橫",
   "battle.rotate.hint": "沒反應的話，先關掉直向鎖定",
   "life.practice.fishing.tensionLegend": "張力條：琥珀色區快斷線，超過就放開",
@@ -8724,5 +8732,6 @@
   "season_show.parade.replay": "重看",
   "season_show.parade.done": "完成",
   "season_show.parade.quiet": "這一季天下無事",
-  "season_show.parade.worldGroup": "天下"
+  "season_show.parade.worldGroup": "天下",
+  "mission.story.e41f94cb": "你讓出一點利潤，換來對方長久的交情。"
 }

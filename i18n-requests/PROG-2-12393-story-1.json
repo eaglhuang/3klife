@@ -1,0 +1,705 @@
+{
+  "task": "PROG-2-12393",
+  "requests": [
+    {
+      "key": "mission.story.96a425e8",
+      "zhTW": "使者在關口握著你的手，說了一句「來日自有報答」，神色頗重。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「護送使者出境」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.bef97ca8",
+      "zhTW": "使者順利出境，對你頗為感激。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「護送使者出境」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.bbb24485",
+      "zhTW": "路上有人遠遠尾隨，你全然不覺，所幸平安抵達。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「護送使者出境」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.7fde12f3",
+      "zhTW": "使者平安出境，賓主客氣道別。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「護送使者出境」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.fcd122a3",
+      "zhTW": "使者在關口前嫌你護送太慢，自行改道，兩人不歡而散。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「護送使者出境」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.64a92b4a",
+      "zhTW": "刺客在林道動手，武將護著使者殺出血路，自己身中一刀。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「護送使者出境」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.176f269c",
+      "zhTW": "途中遇劫，使者受驚，你的武將為護他負了傷。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「護送使者出境」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.5aef9a02",
+      "zhTW": "使者受你席間幾句點撥，在對方朝中結交了一位要人。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「護送使者出境」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.f64bbcdc",
+      "zhTW": "對方朝中的紛爭，被你一一記在心裡。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「護送使者出境」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.93b29bf9",
+      "zhTW": "護送順利，使者在關口留下一份謝禮。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「護送使者出境」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.c85f04d9",
+      "zhTW": "使者一路無話，你也沒打聽到什麼。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「護送使者出境」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.c1f6ff70",
+      "zhTW": "你打聽得太明顯，被對方關吏盯上。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「護送使者出境」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.ccc57fb1",
+      "zhTW": "夜宿時有賊摸進驛站偷信，被你當場擒獲，使者對你感激涕零。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「護送使者出境」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.181b167d",
+      "zhTW": "信安全送出，使者讚你辦事牢靠。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「護送使者出境」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.fa71b8a8",
+      "zhTW": "信被人調包的風聲傳出，你連夜守了一整路。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「護送使者出境」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.aa781af2",
+      "zhTW": "驛站失火，信險些被毀，武將為護信負傷。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「護送使者出境」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.2f5efc4d",
+      "zhTW": "你推測出信的用意，順手替使者補足了談判的話術。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「護送使者出境」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.508e8104",
+      "zhTW": "鄰郡之事，你因此預先有了準備。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「護送使者出境」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.c5638c97",
+      "zhTW": "護信安然，順便對鄰郡的態度有了些底。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「護送使者出境」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.0d5f72d7",
+      "zhTW": "你想得太多，一路上對使者盤問不休，他很不自在。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「護送使者出境」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.ae786179",
+      "zhTW": "使者察覺你在揣摩信件，心生戒備，不再與你多言。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「護送使者出境」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.c87ebe1f",
+      "zhTW": "你在岔路口設了個假轍印，尾隨的人追了半日才發覺走錯。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「護送使者出境」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.ad89dcd8",
+      "zhTW": "小路難走，但總算把尾巴甩掉了。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「護送使者出境」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.34419025",
+      "zhTW": "尾隨的人換了好幾撥，始終甩不脫，只能硬著頭皮走完。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「護送使者出境」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.099c326d",
+      "zhTW": "小路上遇到埋伏，武將護著使者衝出重圍，身負重傷。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「護送使者出境」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.0d8f096f",
+      "zhTW": "替身走暗路，刺客果然撲空，被你預設的伏兵當場拿下。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「護送使者出境」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.d5782df7",
+      "zhTW": "刺客招出，派他來的人就在你們自己營中。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「護送使者出境」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.d676a44a",
+      "zhTW": "刺客現身被擒，使者毫髮無傷地出了關。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「護送使者出境」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.e9c3d82f",
+      "zhTW": "刺客識破替身，轉而尾隨使者本人，你連夜追趕才趕上。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「護送使者出境」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.7e2f3ded",
+      "zhTW": "替身出了差錯，被刺客砍傷。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「護送使者出境」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.019742a1",
+      "zhTW": "對方不但借了糧，還主動減了利息，你的名聲也傳開了。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「向鄰郡借糧」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.6b6e5c57",
+      "zhTW": "你立下還糧的字據，對方一口答應。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「向鄰郡借糧」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.e71e8822",
+      "zhTW": "你改用黃金抵押，糧價算得不差。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「向鄰郡借糧」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.b7df525e",
+      "zhTW": "對方只肯借出一小批，還得你自己再想辦法。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「向鄰郡借糧」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.ca7507c0",
+      "zhTW": "小吏推說要請示郡守，這一趟白跑了。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「向鄰郡借糧」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.a6324b10",
+      "zhTW": "你的提議被當成輕慢，對方轉頭向別處借了糧，還放話不再與你往來。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「向鄰郡借糧」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.33a26af7",
+      "zhTW": "你三言兩語就讓對方點頭，還多送了一批好茶。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「通商使節」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.e41f94cb",
+      "zhTW": "你讓出一點利潤，換來對方長久的交情。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「通商使節」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.757fb0bb",
+      "zhTW": "你擺出討價還價的架勢，對方咬牙認了。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「通商使節」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.c8184548",
+      "zhTW": "雙方都讓了一步，這筆買賣勉強談成。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「通商使節」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.8396efb5",
+      "zhTW": "對方嫌你開價太低，這次只能不歡而散。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「通商使節」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.8c32032a",
+      "zhTW": "使者在談判時失言，貨車被扣下，還欠了一筆賠款。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「通商使節」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.a3f8ceb5",
+      "zhTW": "你當場把界碑舊圖找出，兩邊都服氣，太守還親自送你出門。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「邊界盟約」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.3cb98b04",
+      "zhTW": "你讓出一點地界，換來村民的感激。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「邊界盟約」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.af19894a",
+      "zhTW": "你堅持照舊例辦，對方雖不情願還是簽了字。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「邊界盟約」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.031c6647",
+      "zhTW": "談判拖了好幾輪，最後勉強定了一個大概的界線。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「邊界盟約」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.cb7358a4",
+      "zhTW": "太守咬死舊圖為準，你的建議被駁回，只好先回去。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「邊界盟約」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.cea4d992",
+      "zhTW": "你在爭執中失了分寸，被村民堵在界碑前，狼狽地摔傷了腿。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「邊界盟約」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.862754fc",
+      "zhTW": "誤打誤撞，投了隱士脾胃。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「遊說隱士出山」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.0738670c",
+      "zhTW": "隱士勉強見了你一面，留下了茶。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「遊說隱士出山」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.9229fdde",
+      "zhTW": "被拒之門外，白費禮金。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「遊說隱士出山」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.16f2da94",
+      "zhTW": "言語冒犯，隱士揚言再不見官府中人。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「遊說隱士出山」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.15181a68",
+      "zhTW": "論學三日，隱士引為知己。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「遊說隱士出山」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.3ae5ba5f",
+      "zhTW": "臨別時，隱士提起家中尚有一位待字的女兒。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「遊說隱士出山」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.ae5ff263",
+      "zhTW": "你與隱士談經論道，賓主盡歡。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「遊說隱士出山」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.ac306e05",
+      "zhTW": "談得太深，隱士笑你尚欠火候。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「遊說隱士出山」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.9f76252c",
+      "zhTW": "你引的典故被當場指出錯處，隱士拂袖而去。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「遊說隱士出山」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.fa438157",
+      "zhTW": "武夫登門，隱士連門都沒有開。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「遊說隱士出山」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.0edf96c6",
+      "zhTW": "你雖不諳學問，卻誠意十足，隱士被你的老實打動。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「遊說隱士出山」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.316c1810",
+      "zhTW": "隱士客氣接待，答應考慮。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「遊說隱士出山」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.c199e736",
+      "zhTW": "隱士微笑聽完，只說了一句「再議」。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「遊說隱士出山」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.fd569bdc",
+      "zhTW": "你把禮數行得四不像，被家僮攆出了門。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「遊說隱士出山」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.f795e58a",
+      "zhTW": "隱士出山相助，其女亦對你心生感激。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「遊說隱士出山」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.ee46125e",
+      "zhTW": "你以誠意說動隱士出山，此事被眾人傳為佳話。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「遊說隱士出山」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.750535eb",
+      "zhTW": "隱士感念恩情，答應出山。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「遊說隱士出山」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.ce4541b9",
+      "zhTW": "醫治未見起色，但隱士感念你的心意。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「遊說隱士出山」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.c534dbbe",
+      "zhTW": "良醫路上遲到，隱士嘆氣不語，但並未責怪你。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「遊說隱士出山」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.2c197fa2",
+      "zhTW": "「招降山寨」圓滿達成，還意外帶回了額外的見聞與人情。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「招降山寨」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.1dfea873",
+      "zhTW": "此役打通了門路，同類任務的消息也跟著靈通起來。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「招降山寨」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.bca0222e",
+      "zhTW": "「招降山寨」如期完成，不辱使命。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「招降山寨」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.546d1307",
+      "zhTW": "「招降山寨」半途受阻，無功而返。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「招降山寨」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.d18a40e7",
+      "zhTW": "「招降山寨」誤入險地，遭人截擊，隨行人員折損，主事者帶傷脫身。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「招降山寨」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.7df648fc",
+      "zhTW": "「招降山寨」途中遇襲，折損部分隨從。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「招降山寨」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.60237b04",
+      "zhTW": "「招降山寨」雖遭小挫，已有退路，人員無大礙。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「招降山寨」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.35507863",
+      "zhTW": "太守在席上大笑，連聲說要與你「同取天下」，竟當場簽了盟約。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「說服鄰郡結盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.f1f60f55",
+      "zhTW": "太守大喜過望，當場簽下盟約，連你自己都覺得運氣太好。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「說服鄰郡結盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.d9ebaf19",
+      "zhTW": "太守收了禮，點頭答應，但盟約只簽了一半。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「說服鄰郡結盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.21867494",
+      "zhTW": "太守收下重禮，回頭便把你的來意轉告了敵人。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「說服鄰郡結盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.4758577f",
+      "zhTW": "太守笑著收了禮，卻順口要你的郡每年納貢。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「說服鄰郡結盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.55532848",
+      "zhTW": "宴飲三日，太守每回都轉開了話題。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「說服鄰郡結盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.8e7d4346",
+      "zhTW": "席上有人暗藏刀兵，武將負傷突圍。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「說服鄰郡結盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.10b50cd8",
+      "zhTW": "太守當眾翻臉，指你是來窺探虛實的細作。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「說服鄰郡結盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.9d411d35",
+      "zhTW": "你在沙盤上為他推演了三種結局，太守拍案決斷。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「說服鄰郡結盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.b593e6cd",
+      "zhTW": "太守被說動，簽下了互不侵犯之約。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「說服鄰郡結盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.850a1e75",
+      "zhTW": "太守說要與幕僚再議，三日後送來了客氣的拒書。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「說服鄰郡結盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.7dd4ce64",
+      "zhTW": "你的利害算得太直白，太守覺得被威脅，反而疏遠。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「說服鄰郡結盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.7e6c843f",
+      "zhTW": "歃血為盟，兩郡連成一氣，敵國使者次日到了，只好空手而回。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「說服鄰郡結盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.a5d4a0c1",
+      "zhTW": "太守還主動開放了兩郡之間的商道。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「說服鄰郡結盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.abf2ab11",
+      "zhTW": "盟約簽訂，太守甚至請你代為挑選一位駐守的將領。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「說服鄰郡結盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.212db115",
+      "zhTW": "時辰晚了一步，敵國使者先到，太守又搖了回去。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「說服鄰郡結盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.b0716bc7",
+      "zhTW": "歃血時有人高呼不可，場面失控。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「說服鄰郡結盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.1afa3ef0",
+      "zhTW": "你在席上故意提起一個敏感的名字，生面孔變了臉色，真相呼之欲出。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「說服鄰郡結盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.2f68cc1c",
+      "zhTW": "你察覺太守已不是真心，婉轉告辭，沒有洩露任何底牌。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「說服鄰郡結盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.3c12563e",
+      "zhTW": "席間氣氛微妙，你什麼也沒看出來。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「說服鄰郡結盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.4b9785b7",
+      "zhTW": "你的試探被生面孔記下，回去後敵人加緊了戒備。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「說服鄰郡結盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.140728db",
+      "zhTW": "證據擺在案上，太守冷汗直流，當場趕走了敵國使者，改簽盟約。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「說服鄰郡結盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.a364886b",
+      "zhTW": "他還交出了敵方在郡中安插的細作名單。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「說服鄰郡結盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.a111f9f7",
+      "zhTW": "太守表了態，雖不情願，卻站到了你這邊。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「說服鄰郡結盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.ab2dc176",
+      "zhTW": "太守矢口否認，你只能留下證據離去。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「說服鄰郡結盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.61a7d06d",
+      "zhTW": "敵國使者惱羞成怒，在歸程上設伏。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「說服鄰郡結盟」的結果敘事，你＝玩家"
+    }
+  ]
+}

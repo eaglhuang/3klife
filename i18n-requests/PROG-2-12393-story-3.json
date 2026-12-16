@@ -1,0 +1,705 @@
+{
+  "task": "PROG-2-12393",
+  "requests": [
+    {
+      "key": "mission.story.015f2eaa",
+      "zhTW": "豪族破財消災，糧價一日回落。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「開倉賑濟貧民」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.acc6bbca",
+      "zhTW": "豪族託人說情，只肯吐出一小半。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「開倉賑濟貧民」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.f82bece4",
+      "zhTW": "豪族的家丁在莊園前與官兵衝突，武將負傷。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「開倉賑濟貧民」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.28efea48",
+      "zhTW": "你一查到底，追回了大半糧食，縣裡的人都說你做事公道。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「倉廩點查」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.288399dc",
+      "zhTW": "差額大致查清，倉吏認了錯，補上了一部分糧。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「倉廩點查」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.fe82f3b9",
+      "zhTW": "你把帳目理順，縣裡的稅糧交得更順了。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「倉廩點查」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.6e743558",
+      "zhTW": "帳目理清了大半，剩下的只好先記下。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「倉廩點查」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.d468c6c7",
+      "zhTW": "倉吏口風很緊，你翻遍了帳冊也只看出一團亂。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「倉廩點查」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.436500e7",
+      "zhTW": "你當眾點破了倉吏的把戲，他聯合同僚反咬一口，你被困在糧倉裡摔傷了腰。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「倉廩點查」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.dcbf219b",
+      "zhTW": "「疏浚水渠」辦得漂亮，百姓夾道稱頌，連鄰郡都來打聽章程。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「疏浚水渠」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.693211e7",
+      "zhTW": "「疏浚水渠」順利辦妥，府庫與民心皆有所得。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「疏浚水渠」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.988a147d",
+      "zhTW": "「疏浚水渠」雷聲大雨點小，錢糧花了，成效有限。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「疏浚水渠」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.c37a81ed",
+      "zhTW": "「疏浚水渠」只照文書行事，反而激起民怨，銀兩虧損，名聲受累。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「疏浚水渠」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.96333a63",
+      "zhTW": "「疏浚水渠」辦到一半出了岔子，白白折了些銀兩。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「疏浚水渠」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.bfb7fd28",
+      "zhTW": "「疏浚水渠」仍有小小波折，所幸早有預備，損失不大。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「疏浚水渠」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.30da352f",
+      "zhTW": "「整頓集市」辦得漂亮，百姓夾道稱頌，連鄰郡都來打聽章程。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「整頓集市」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.07f48b9b",
+      "zhTW": "「整頓集市」順利辦妥，府庫與民心皆有所得。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「整頓集市」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.c63828e1",
+      "zhTW": "「整頓集市」雷聲大雨點小，錢糧花了，成效有限。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「整頓集市」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.84592209",
+      "zhTW": "「整頓集市」只照文書行事，反而激起民怨，銀兩虧損，名聲受累。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「整頓集市」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.8bc9d37f",
+      "zhTW": "「整頓集市」辦到一半出了岔子，白白折了些銀兩。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「整頓集市」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.12c0f24c",
+      "zhTW": "「整頓集市」仍有小小波折，所幸早有預備，損失不大。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「整頓集市」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.fe49d47f",
+      "zhTW": "「清查戶籍田冊」辦得漂亮，百姓夾道稱頌，連鄰郡都來打聽章程。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清查戶籍田冊」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.0ffb002b",
+      "zhTW": "「清查戶籍田冊」順利辦妥，府庫與民心皆有所得。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清查戶籍田冊」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.561ecb11",
+      "zhTW": "「清查戶籍田冊」雷聲大雨點小，錢糧花了，成效有限。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清查戶籍田冊」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.2c7da0f9",
+      "zhTW": "「清查戶籍田冊」只照文書行事，反而激起民怨，銀兩虧損，名聲受累。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清查戶籍田冊」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.3d45092f",
+      "zhTW": "「清查戶籍田冊」辦到一半出了岔子，白白折了些銀兩。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清查戶籍田冊」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.54c1ee1c",
+      "zhTW": "「清查戶籍田冊」仍有小小波折，所幸早有預備，損失不大。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清查戶籍田冊」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.da34edfb",
+      "zhTW": "暗渠疏通了，水源又湧了上來，全村的人自發出工來謝你。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「修井護村」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.0b808917",
+      "zhTW": "井水漸漸清了，村民們勤快地把井台修得整整齊齊。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「修井護村」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.68ab7986",
+      "zhTW": "你把各家的糧草攤派得公平，誰也沒有抱怨。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「修井護村」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.8bf1d258",
+      "zhTW": "井修好了，但水質差了些，村裡人還要再等一陣子。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「修井護村」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.2941e642",
+      "zhTW": "修到一半，村裡為了出工的先後吵了起來，只好暫停。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「修井護村」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.d046f089",
+      "zhTW": "石板塌落，你被壓在井邊，村裡的人手忙腳亂地把你拉出來，傷得不輕。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「修井護村」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.1300570f",
+      "zhTW": "「興辦屯田」辦得漂亮，百姓夾道稱頌，連鄰郡都來打聽章程。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「興辦屯田」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.1fe1327b",
+      "zhTW": "「興辦屯田」順利辦妥，府庫與民心皆有所得。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「興辦屯田」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.d002d481",
+      "zhTW": "「興辦屯田」雷聲大雨點小，錢糧花了，成效有限。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「興辦屯田」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.9148ce69",
+      "zhTW": "「興辦屯田」只照文書行事，反而激起民怨，銀兩虧損，名聲受累。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「興辦屯田」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.84fa8b5f",
+      "zhTW": "「興辦屯田」辦到一半出了岔子，白白折了些銀兩。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「興辦屯田」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.7b00e9ec",
+      "zhTW": "「興辦屯田」仍有小小波折，所幸早有預備，損失不大。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「興辦屯田」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.a1614828",
+      "zhTW": "「招撫流民」辦得漂亮，百姓夾道稱頌，連鄰郡都來打聽章程。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「招撫流民」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.df61cd06",
+      "zhTW": "「招撫流民」順利辦妥，府庫與民心皆有所得。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「招撫流民」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.3c435cc8",
+      "zhTW": "「招撫流民」雷聲大雨點小，錢糧花了，成效有限。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「招撫流民」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.f9f0ae8e",
+      "zhTW": "「招撫流民」只照文書行事，反而激起民怨，銀兩虧損，名聲受累。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「招撫流民」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.343d08ba",
+      "zhTW": "「招撫流民」辦到一半出了岔子，白白折了些銀兩。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「招撫流民」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.299eb2a1",
+      "zhTW": "「招撫流民」仍有小小波折，所幸早有預備，損失不大。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「招撫流民」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.60df2651",
+      "zhTW": "先生肯來，地主也主動讓出了地，學堂一開，孩子們排隊報名。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「立學堂」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.023b153a",
+      "zhTW": "學堂辦起來了，雖然簡陋，孩子們已經開始學字。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「立學堂」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.e0d77e2f",
+      "zhTW": "你和地主談妥了租期，學堂的屋子也修好了。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「立學堂」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.0cca669a",
+      "zhTW": "學堂勉強開了，但先生只能教一半的時間。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「立學堂」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.9ae6f894",
+      "zhTW": "地主和先生都推辭了，這件事只能先擱下。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「立學堂」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.4bca56fb",
+      "zhTW": "修屋的梁柱倒了一根，工人被砸傷，你也在現場被壓到，只能先養傷。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「立學堂」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.45ca0bfa",
+      "zhTW": "「鑄造新錢」辦得漂亮，百姓夾道稱頌，連鄰郡都來打聽章程。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「鑄造新錢」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.c7b799c8",
+      "zhTW": "「鑄造新錢」順利辦妥，府庫與民心皆有所得。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「鑄造新錢」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.f5149a5e",
+      "zhTW": "「鑄造新錢」雷聲大雨點小，錢糧花了，成效有限。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「鑄造新錢」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.d1ee17b4",
+      "zhTW": "「鑄造新錢」只照文書行事，反而激起民怨，銀兩虧損，名聲受累。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「鑄造新錢」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.35b83420",
+      "zhTW": "「鑄造新錢」辦到一半出了岔子，白白折了些銀兩。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「鑄造新錢」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.a4de5e1f",
+      "zhTW": "「鑄造新錢」仍有小小波折，所幸早有預備，損失不大。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「鑄造新錢」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.f5b2d9c6",
+      "zhTW": "「籌措大軍糧餉」辦得漂亮，百姓夾道稱頌，連鄰郡都來打聽章程。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「籌措大軍糧餉」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.8c1be464",
+      "zhTW": "「籌措大軍糧餉」順利辦妥，府庫與民心皆有所得。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「籌措大軍糧餉」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.a9c3bd9a",
+      "zhTW": "「籌措大軍糧餉」雷聲大雨點小，錢糧花了，成效有限。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「籌措大軍糧餉」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.a4c7f9d8",
+      "zhTW": "「籌措大軍糧餉」只照文書行事，反而激起民怨，銀兩虧損，名聲受累。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「籌措大軍糧餉」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.f7624a94",
+      "zhTW": "「籌措大軍糧餉」辦到一半出了岔子，白白折了些銀兩。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「籌措大軍糧餉」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.3e1d580b",
+      "zhTW": "「籌措大軍糧餉」仍有小小波折，所幸早有預備，損失不大。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「籌措大軍糧餉」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.58e78c81",
+      "zhTW": "「撲滅大疫」辦得漂亮，百姓夾道稱頌，連鄰郡都來打聽章程。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「撲滅大疫」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.11cbbc05",
+      "zhTW": "「撲滅大疫」順利辦妥，府庫與民心皆有所得。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「撲滅大疫」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.c60f9ef7",
+      "zhTW": "「撲滅大疫」雷聲大雨點小，錢糧花了，成效有限。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「撲滅大疫」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.49cd511f",
+      "zhTW": "「撲滅大疫」只照文書行事，反而激起民怨，銀兩虧損，名聲受累。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「撲滅大疫」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.82791f6d",
+      "zhTW": "「撲滅大疫」辦到一半出了岔子，白白折了些銀兩。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「撲滅大疫」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.becf2f3a",
+      "zhTW": "「撲滅大疫」仍有小小波折，所幸早有預備，損失不大。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「撲滅大疫」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.8ca358f5",
+      "zhTW": "「折服地方豪強」辦得漂亮，百姓夾道稱頌，連鄰郡都來打聽章程。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「折服地方豪強」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.bfefcd69",
+      "zhTW": "「折服地方豪強」順利辦妥，府庫與民心皆有所得。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「折服地方豪強」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.0f929deb",
+      "zhTW": "「折服地方豪強」雷聲大雨點小，錢糧花了，成效有限。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「折服地方豪強」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.6dc13eeb",
+      "zhTW": "「折服地方豪強」只照文書行事，反而激起民怨，銀兩虧損，名聲受累。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「折服地方豪強」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.cf087ad9",
+      "zhTW": "「折服地方豪強」辦到一半出了岔子，白白折了些銀兩。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「折服地方豪強」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.cd4480fe",
+      "zhTW": "「折服地方豪強」仍有小小波折，所幸早有預備，損失不大。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「折服地方豪強」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.4efb1615",
+      "zhTW": "你不動聲色地把對方的眼線反過來用，三天內風聲全變了方向。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「市井耳目」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.ce394347",
+      "zhTW": "你查出了掌櫃的落腳處，把消息壓了下來。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「市井耳目」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.af13b71b",
+      "zhTW": "你摸清了茶肆的規矩，之後傳來的消息都先過你的手。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「市井耳目」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.12cf7446",
+      "zhTW": "線索斷在半路，只知道對方和某個宅子有往來。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「市井耳目」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.f4a5ee97",
+      "zhTW": "你在茶肆坐了一整天，什麼有用的都沒聽到。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「市井耳目」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.98d90e36",
+      "zhTW": "你的身分被掌櫃識破，眼線被當場拿下，你自己也被堵在巷子裡摔傷。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「市井耳目」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.1a19a7c6",
+      "zhTW": "「打探商路行情」圓滿達成，還意外帶回了額外的見聞與人情。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「打探商路行情」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.32a5f42a",
+      "zhTW": "「打探商路行情」如期完成，不辱使命。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「打探商路行情」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.c4030e03",
+      "zhTW": "「打探商路行情」半途受阻，無功而返。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「打探商路行情」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.54b2f183",
+      "zhTW": "「打探商路行情」誤入險地，遭人截擊，隨行人員折損，主事者帶傷脫身。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「打探商路行情」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.d5e2e1d0",
+      "zhTW": "「打探商路行情」途中遇襲，折損部分隨從。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「打探商路行情」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.f7505148",
+      "zhTW": "「打探商路行情」雖遭小挫，已有退路，人員無大礙。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「打探商路行情」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.d66d29ee",
+      "zhTW": "假信送到時剛好被截獲，對方自己人互相指責，事情鬧得很大。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「偽造密信」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.e4a1e844",
+      "zhTW": "假信在對方的書房裡被找到，主事者被革了職。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「偽造密信」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.2f776c26",
+      "zhTW": "假信被送到了錯的人手裡，反倒讓對方提防起了自己人。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「偽造密信」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.a1500520",
+      "zhTW": "假信沒有引起大亂，只讓對方多查了幾日。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「偽造密信」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.a6703ed3",
+      "zhTW": "信紙的紋路被看出了破綻，對方改了暗號，這條路走不通了。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「偽造密信」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.483fc3c9",
+      "zhTW": "假信的事被揭發，你被對方的守衛逮住，過了很長一段時間才脫身。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「偽造密信」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.f308bb27",
+      "zhTW": "運氣極好，夜裡正撞見什長與生人接頭。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清查內奸」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.c01ac918",
+      "zhTW": "你覺得這條線索乾淨得過了頭，暗暗留了心眼。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清查內奸」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.bea84751",
+      "zhTW": "抓到了一個傳遞消息的小卒，順藤摸瓜隱約摸到更大的人物。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清查內奸」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.b4a6be14",
+      "zhTW": "拿下一名可疑的伙夫，雖非主謀，卻問出了什長的名字。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清查內奸」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.bb02784e",
+      "zhTW": "抓到的是替人跑腿的小卒，真正的主使躲得更深，你卻當作已結案。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清查內奸」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.c03d55e2",
+      "zhTW": "你信了那條「現成」的線索，冤枉了一個老實的帳房。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清查內奸」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.559a2d7b",
+      "zhTW": "查了半個月，只換來滿營的白眼。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清查內奸」的結果敘事，你＝玩家"
+    }
+  ]
+}

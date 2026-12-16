@@ -10,7 +10,8 @@ export interface UxInsets { left: number; right: number; top: number; bottom: nu
 export interface UxRect { x: number; y: number; w: number; h: number }
 
 export type UxTextColor = 'cream' | 'dim' | 'hi' | 'ink' | 'brown' | 'red';
-export type UxBoxStyle = 'cover' | 'header' | 'row' | 'rowOn' | 'rowDone' | 'paper' | 'panel' | 'tag' | 'line';
+export type UxBoxStyle = 'cover' | 'header' | 'row' | 'rowOn' | 'rowDone' | 'paper' | 'panel' | 'tag' | 'line'
+    | 'stick' | 'stickHead' | 'tube' | 'tubeBand';
 export type UxButtonStyle = 'dark' | 'danger' | 'gold' | 'row' | 'rowOn' | 'rowDone';
 
 export interface UxBox extends UxRect { k: 'box'; style: UxBoxStyle }
@@ -20,7 +21,7 @@ export interface UxText extends UxRect {
 }
 /** 武將大頭；id 空字串畫剪影 */
 export interface UxHead extends UxRect { k: 'head'; id: string; faded?: boolean }
-/** 圖片；portrait 疊在背景上（立繪）。framed＝裁在框內並加邊；否則鋪滿全畫面當底 */
+/** 圖片；portrait 疊在背景上（立繪），path 空字串＝只有立繪。framed＝裁在框內並加邊；否則鋪滿全畫面當底 */
 export interface UxImage extends UxRect { k: 'image'; path: string; bright: number; framed?: boolean; portrait?: UxRect & { id: string } }
 export interface UxButton extends UxRect {
     k: 'button'; name: string; action: string; style: UxButtonStyle;
@@ -120,4 +121,22 @@ export function uxRows(total: number, height: number, rowH: number, gap: number,
     if (total <= all) return { perPage: all, pages: 1 };
     const perPage = Math.max(1, Math.floor((height - pagerH) / (rowH + gap)));
     return { perPage, pages: Math.ceil(total / perPage) };
+}
+
+/** 人物立繪（2:3），cx 為中線、bottom 為腳底 */
+export function uxHero(id: string, cx: number, bottom: number, h: number): UxItem {
+    const r = { x: cx - h / 3, y: bottom - h, w: h * 2 / 3, h };
+    return { k: 'image', path: '', bright: 1, ...r, portrait: { id, ...r } };
+}
+
+/** 某個人說一句話的紙卡 */
+export function uxSay(f: UxFrame, out: UxItem[], r: UxRect, name: string, text: string): void {
+    const p = f.portrait;
+    const padX = p ? 14 : 30;
+    const nameH = p ? 22 : 44;
+    const fit = uxFitText(text, r.w - padX * 2, r.h - nameH - (p ? 12 : 20), p ? 15 : 34, p ? UX_MIN.portrait.font : UX_MIN.landscape.font);
+    const y = r.y + (r.h - nameH - fit.height) / 2;
+    out.push({ k: 'box', style: 'paper', ...r });
+    out.push({ k: 'text', text: name, size: p ? 15 : 32, bold: true, color: 'brown', x: r.x + padX, y, w: r.w - padX * 2, h: nameH });
+    out.push({ k: 'text', text, size: fit.size, color: 'ink', wrap: true, valign: 'top', x: r.x + padX, y: y + nameH, w: r.w - padX * 2, h: fit.height });
 }

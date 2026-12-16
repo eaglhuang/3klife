@@ -1,0 +1,705 @@
+{
+  "task": "PROG-2-12393",
+  "requests": [
+    {
+      "key": "mission.story.05bec93a",
+      "zhTW": "太守被你說得熱血上湧，答應做你的暗線，把假情報一句句遞給了敵國使者。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「說服鄰郡結盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.378247e0",
+      "zhTW": "敵國因此判斷錯誤，調動了本該守邊的兵馬。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「說服鄰郡結盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.a046722e",
+      "zhTW": "太守願意兩頭做戲，盟約與假情報雙雙到手。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「說服鄰郡結盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.9b272c84",
+      "zhTW": "太守膽怯，把此事一字不差轉告了敵人。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「說服鄰郡結盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.88d106ec",
+      "zhTW": "假情報被敵人識破，使者離郡時沿途設了卡。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「說服鄰郡結盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.2b5e0ef3",
+      "zhTW": "你不卑不亢地亮出己方的實力，太守這才收起了輕視。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「說服鄰郡結盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.113d2549",
+      "zhTW": "太守衡量利害，勉強簽下限制條款重重的盟約。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「說服鄰郡結盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.f114a0b6",
+      "zhTW": "太守認定你們不過如此，把盟約擱在一邊。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「說服鄰郡結盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.a6b5d414",
+      "zhTW": "你的口氣重了些，太守的親衛當場拔刀。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「說服鄰郡結盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.1ab56e48",
+      "zhTW": "主和派謀士聯名勸諫，太守被迫改弦更張，簽下對你有利的盟約。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「說服鄰郡結盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.211fd574",
+      "zhTW": "你在謀士之間穿梭的手腕被傳為佳話。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「說服鄰郡結盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.ab5d77b3",
+      "zhTW": "謀士們暗中配合，太守不得不讓步。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「說服鄰郡結盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.5d9bf433",
+      "zhTW": "主戰派察覺你的動作，把消息捅到了太守耳邊。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「說服鄰郡結盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.ff9b0d8b",
+      "zhTW": "一名主和謀士因此被革職，你背上了一筆人情債。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「說服鄰郡結盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.f2f654bd",
+      "zhTW": "你當面把話說明，對方不但放了人，還送了你一封謝函。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「贖回質子」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.62e93f9f",
+      "zhTW": "你以財物換人，對方收下了，兩邊都留了面子。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「贖回質子」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.13808e23",
+      "zhTW": "你堅持照文書辦，對方不情願地放了人。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「贖回質子」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.d5698274",
+      "zhTW": "人是換回來了，但雙方的文書寫得很含糊，日後免不了麻煩。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「贖回質子」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.6b2207c6",
+      "zhTW": "對方不肯鬆口，質子依然留在驛館，你只能先行撤回。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「贖回質子」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.17d6220f",
+      "zhTW": "交涉時對方突然翻臉，你被扣在驛館裡待了一段時間，還留下了舊傷。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「贖回質子」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.2966dd3e",
+      "zhTW": "你一句話把場面救活，各家都記下了你的好。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「諸侯會盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.6fa35f15",
+      "zhTW": "你把誓詞改得含蓄些，各方都挑不出錯。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「諸侯會盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.98cf0c2d",
+      "zhTW": "你以禮相待，盟主親自斟酒致謝。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「諸侯會盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.e7341689",
+      "zhTW": "會盟勉強完成，誰也沒占到便宜，也沒人特別領情。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「諸侯會盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.42f18e34",
+      "zhTW": "席間一句話說岔了，氣氛僵到散場，誰都沒有多談。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「諸侯會盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.20ff53b4",
+      "zhTW": "有人當眾拍案，你被牽進爭執，連累主公失了面子，自己也被打傷。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「諸侯會盟」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.e3861d5e",
+      "zhTW": "「威懾西北羌氐」圓滿達成，還意外帶回了額外的見聞與人情。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「威懾西北羌氐」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.36c2e6a2",
+      "zhTW": "「威懾西北羌氐」如期完成，不辱使命。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「威懾西北羌氐」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.9780c60b",
+      "zhTW": "「威懾西北羌氐」半途受阻，無功而返。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「威懾西北羌氐」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.39d9869e",
+      "zhTW": "「威懾西北羌氐」兵敗，主事者被敵人擒獲，需設法營救。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「威懾西北羌氐」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.c8f9107b",
+      "zhTW": "「威懾西北羌氐」誤入險地，遭人截擊，隨行人員折損，主事者帶傷脫身。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「威懾西北羌氐」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.40dfb198",
+      "zhTW": "「威懾西北羌氐」途中遇襲，折損部分隨從。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「威懾西北羌氐」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.19175a10",
+      "zhTW": "「威懾西北羌氐」雖遭小挫，已有退路，人員無大礙。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「威懾西北羌氐」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.1fa8c044",
+      "zhTW": "「市集巡察」辦得漂亮，百姓夾道稱頌，連鄰郡都來打聽章程。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「市集巡察」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.890dbc82",
+      "zhTW": "「市集巡察」順利辦妥，府庫與民心皆有所得。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「市集巡察」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.28f24df4",
+      "zhTW": "「市集巡察」雷聲大雨點小，錢糧花了，成效有限。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「市集巡察」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.45051932",
+      "zhTW": "「市集巡察」只照文書行事，反而激起民怨，銀兩虧損，名聲受累。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「市集巡察」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.664995ce",
+      "zhTW": "「市集巡察」辦到一半出了岔子，白白折了些銀兩。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「市集巡察」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.be6ebb2d",
+      "zhTW": "「市集巡察」仍有小小波折，所幸早有預備，損失不大。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「市集巡察」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.6308b9fb",
+      "zhTW": "「特產運銷」辦得漂亮，百姓夾道稱頌，連鄰郡都來打聽章程。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「特產運銷」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.a73c1ec7",
+      "zhTW": "「特產運銷」順利辦妥，府庫與民心皆有所得。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「特產運銷」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.c145839d",
+      "zhTW": "「特產運銷」雷聲大雨點小，錢糧花了，成效有限。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「特產運銷」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.2e0754cd",
+      "zhTW": "「特產運銷」只照文書行事，反而激起民怨，銀兩虧損，名聲受累。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「特產運銷」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.438033c3",
+      "zhTW": "「特產運銷」辦到一半出了岔子，白白折了些銀兩。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「特產運銷」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.952c9148",
+      "zhTW": "「特產運銷」仍有小小波折，所幸早有預備，損失不大。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「特產運銷」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.bb69ed12",
+      "zhTW": "「平抑物價」辦得漂亮，百姓夾道稱頌，連鄰郡都來打聽章程。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「平抑物價」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.456c60b0",
+      "zhTW": "「平抑物價」順利辦妥，府庫與民心皆有所得。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「平抑物價」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.73ada646",
+      "zhTW": "「平抑物價」雷聲大雨點小，錢糧花了，成效有限。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「平抑物價」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.83b70dfc",
+      "zhTW": "「平抑物價」只照文書行事，反而激起民怨，銀兩虧損，名聲受累。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「平抑物價」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.052acef8",
+      "zhTW": "「平抑物價」辦到一半出了岔子，白白折了些銀兩。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「平抑物價」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.54e9aa07",
+      "zhTW": "「平抑物價」仍有小小波折，所幸早有預備，損失不大。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「平抑物價」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.7ca30c8f",
+      "zhTW": "「修繕城牆」辦得漂亮，百姓夾道稱頌，連鄰郡都來打聽章程。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「修繕城牆」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.0c1127fb",
+      "zhTW": "「修繕城牆」順利辦妥，府庫與民心皆有所得。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「修繕城牆」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.e0905901",
+      "zhTW": "「修繕城牆」雷聲大雨點小，錢糧花了，成效有限。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「修繕城牆」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.df168de9",
+      "zhTW": "「修繕城牆」只照文書行事，反而激起民怨，銀兩虧損，名聲受累。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「修繕城牆」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.4593a7df",
+      "zhTW": "「修繕城牆」辦到一半出了岔子，白白折了些銀兩。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「修繕城牆」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.81523b6c",
+      "zhTW": "「修繕城牆」仍有小小波折，所幸早有預備，損失不大。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「修繕城牆」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.44bc693d",
+      "zhTW": "「勸課農桑」辦得漂亮，百姓夾道稱頌，連鄰郡都來打聽章程。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「勸課農桑」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.7507ee21",
+      "zhTW": "「勸課農桑」順利辦妥，府庫與民心皆有所得。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「勸課農桑」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.f52e9e03",
+      "zhTW": "「勸課農桑」雷聲大雨點小，錢糧花了，成效有限。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「勸課農桑」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.57062283",
+      "zhTW": "「勸課農桑」只照文書行事，反而激起民怨，銀兩虧損，名聲受累。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「勸課農桑」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.566aed61",
+      "zhTW": "「勸課農桑」辦到一半出了岔子，白白折了些銀兩。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「勸課農桑」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.c2610c96",
+      "zhTW": "「勸課農桑」仍有小小波折，所幸早有預備，損失不大。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「勸課農桑」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.49b67e3e",
+      "zhTW": "「修繕城西水渠」辦得漂亮，百姓夾道稱頌，連鄰郡都來打聽章程。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「修繕城西水渠」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.d6b3118c",
+      "zhTW": "「修繕城西水渠」順利辦妥，府庫與民心皆有所得。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「修繕城西水渠」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.de4bf602",
+      "zhTW": "「修繕城西水渠」雷聲大雨點小，錢糧花了，成效有限。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「修繕城西水渠」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.5c9eaba0",
+      "zhTW": "「修繕城西水渠」只照文書行事，反而激起民怨，銀兩虧損，名聲受累。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「修繕城西水渠」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.cd4ce86c",
+      "zhTW": "「修繕城西水渠」辦到一半出了岔子，白白折了些銀兩。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「修繕城西水渠」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.4f1cc393",
+      "zhTW": "「修繕城西水渠」仍有小小波折，所幸早有預備，損失不大。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「修繕城西水渠」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.2c062b41",
+      "zhTW": "倉裡只剩半倉，你當機立斷向鄰郡借糧，竟反而博得了好名聲。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「開倉賑濟貧民」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.831f892c",
+      "zhTW": "開倉放賑一切順遂，貧戶感激涕零。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「開倉賑濟貧民」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.e4e18b74",
+      "zhTW": "倉裡糧草如數，貧戶皆有所得。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「開倉賑濟貧民」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.97c73b27",
+      "zhTW": "糧草只夠一半人，後面排隊的人鬧了起來。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「開倉賑濟貧民」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.60dc5286",
+      "zhTW": "放賑如期完成，卻沒察覺糧價已被人悄悄抬高。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「開倉賑濟貧民」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.469278ee",
+      "zhTW": "倉吏推三阻四，一整天只放出十石糧。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「開倉賑濟貧民」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.7cf61d1b",
+      "zhTW": "倉門一開，只見空倉，眾人以為你私吞了糧草，激起民變。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「開倉賑濟貧民」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.7db6e946",
+      "zhTW": "糧價在你放賑當日飆升，豪族的家丁還混在人群裡鬧事。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「開倉賑濟貧民」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.3cf13c87",
+      "zhTW": "放賑時有人擠踏，傷了不少百姓，你也被人推倒負傷。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「開倉賑濟貧民」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.c975ad60",
+      "zhTW": "你點驗出虧空，一面向鄰郡調糧，一面公開帳目，百姓反倒更信你。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「開倉賑濟貧民」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.7e12505c",
+      "zhTW": "點驗無誤，開倉放賑，並順手把糧冊重整了一遍。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「開倉賑濟貧民」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.4fab82b7",
+      "zhTW": "查出虧空，只能減量放賑，並答應日後補發。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「開倉賑濟貧民」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.11cd1209",
+      "zhTW": "點驗與放賑有條不紊地完成。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「開倉賑濟貧民」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.7eddac00",
+      "zhTW": "點驗耗時太久，貧戶在府衙前多挨了兩日餓。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「開倉賑濟貧民」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.0e371e9b",
+      "zhTW": "倉吏被你查得急了，夜裡放火燒了糧冊，你追趕時負傷。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「開倉賑濟貧民」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.c2272eaf",
+      "zhTW": "你順著米商們的供貨單，查到一戶豪族囤了大半個郡的糧。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「開倉賑濟貧民」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.90e78ea8",
+      "zhTW": "你查出糧價被人操縱，先開官倉平抑了市價。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「開倉賑濟貧民」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.966187b2",
+      "zhTW": "米商們異口同聲，你查了三日一無所獲。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「開倉賑濟貧民」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.188d61f1",
+      "zhTW": "你的追查驚動了豪族，有人夜裡把你的馬車砸了。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「開倉賑濟貧民」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.71975652",
+      "zhTW": "放賑當日井然有序，你更趁機登記了三百戶流民，府衙從此有了完整的戶冊。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「開倉賑濟貧民」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.8cfeed15",
+      "zhTW": "流民聞風而來，求你為他們安排安身之處。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「開倉賑濟貧民」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.86facf87",
+      "zhTW": "放賑辦得妥貼，百姓口碑極好。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「開倉賑濟貧民」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.39fbf2f9",
+      "zhTW": "放賑順利，但戶口登記只做了一半。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「開倉賑濟貧民」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.66549e2a",
+      "zhTW": "人群中有人冒領，場面一度混亂。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「開倉賑濟貧民」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.578a56f7",
+      "zhTW": "你一面調糧放賑，一面把虧空的帳目查了個水落石出，貪墨的倉吏被拿下。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「開倉賑濟貧民」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.b92e078e",
+      "zhTW": "追查中牽出了更大的案子。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「開倉賑濟貧民」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.623fcbc0",
+      "zhTW": "調糧順利，虧空雖未追回，卻查清了癥結。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「開倉賑濟貧民」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.829c9f8e",
+      "zhTW": "鄰郡糧車晚到兩日，貧戶又苦等了幾天。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「開倉賑濟貧民」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.d3199f51",
+      "zhTW": "倉吏的同黨在你調糧途中設卡刁難，武將受傷。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「開倉賑濟貧民」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.7d71d32b",
+      "zhTW": "你帶著貧戶代表與官兵同去莊園，豪族被眾人圍著，不得不開窖。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「開倉賑濟貧民」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.dbf64a47",
+      "zhTW": "豪族記恨在心，但你已握住他的把柄。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「開倉賑濟貧民」的結果敘事，你＝玩家"
+    }
+  ]
+}
