@@ -82,6 +82,8 @@ export function createCoreUxCampaignSuite(): TestSuite {
         assert.equals('battle wei 5,save', weak.log.join());
         const text = words(campaignResultScreen(1920, 1080, r, leader('wei'), t).items);
         assert.isTrue(text.includes('打輸了') && text.includes('這次什麼都沒拿到') && !text.includes('領地'));
+        const floor = (await sortie(deps(world('wei', { relation: -100 })), 'wei'))!;
+        assert.isFalse(words(campaignResultScreen(1920, 1080, floor, leader('wei'), t).items).includes('−100 變'));
         for (const over of [{ squad: () => [] }, { sortiesLeft: () => 0 }]) {
             const d = deps(world(), over);
             assert.isTrue((await sortie(d, 'wei')) === null);

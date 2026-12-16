@@ -69,7 +69,8 @@ export function campaignResultScreen(width: number, height: number, v: CampaignR
     const { safe } = f;
     const out = uxBackdrop(f, CAMPAIGN_RESULT_BG, 0.8);
     rivalHeader(f, out, { back: t('ui.rival.ux.back_campaign'), title: t(v.win ? 'ui.rival.ux.won' : 'ui.rival.ux.lost'), sub: t(v.win ? 'ui.rival.ux.won_sub' : 'ui.rival.ux.lost_sub', leader.name), stock: [] });
-    const change = (c: CampaignChange): string => t('ui.rival.ux.change', signed(c.before), signed(c.after));
+    // 已經到底就只寫一個數字，不寫「−100 變 −100」
+    const change = (c: CampaignChange): string => c.before === c.after ? signed(c.after) : t('ui.rival.ux.change', signed(c.before), signed(c.after));
     const rows = [
         ...(v.gold > 0 ? [{ label: t('ui.domestic.res.gold'), value: `+${num(v.gold)}` }] : []),
         { label: t('ui.rival.ux.their_troops', leader.name), value: t('ui.rival.ux.change', num(v.troops.before), num(v.troops.after)) },
