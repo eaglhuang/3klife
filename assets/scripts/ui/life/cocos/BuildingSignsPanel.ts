@@ -7,8 +7,8 @@
  * 節點座標慣例同 LifeUiKit：anchor 0,0、position 為左下角；招牌外層 anchor 0.5，方便按下時以中心縮放。
  */
 import { Label, Node, UITransform } from 'cc';
-import { fitLabel, hexToColor, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
-import { pressedScale, signOf, storefrontRect } from '../BuildingSignModel';
+import { hexToColor, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
+import { pressedScale, storefrontRect } from '../BuildingSignModel';
 import type { BuildingSignConfig, Storefront } from '../BuildingSignModel';
 
 export interface BuildingSignsOptions {
@@ -20,6 +20,7 @@ export interface BuildingSignsOptions {
 interface SignView {
     at: Storefront;
     wrapper: Node;
+    border: Node;
     board: Node;
     label: Label;
 }
@@ -47,14 +48,15 @@ export class BuildingSignsPanel {
         this.layer = newUiNode('BuildingSigns', parent);
         this.layer.active = false;
         for (const at of this.opts.cfg.storefronts.signs) {
-            const entry = signOf(this.opts.cfg, at.venueId);
-            if (!entry) continue;
             const wrapper = newUiNode(`Sign_${at.venueId}`, this.layer);
             wrapper.getComponent(UITransform)!.setAnchorPoint(0.5, 0.5);
-            const board = makeBox(wrapper, 'Board', hexToColor(style.boardColor));
+            const border = makeBox(wrapper, 'Border', hexToColor(this.opts.cfg.storefronts.borderColor));
+            const board = makeBox(wrapper, 'Board', hexToColor(at.color));
             const label = makeLabel(wrapper, 'Name', 26, hexToColor(style.textColor));
-            label.string = this.opts.t(entry.name);
-            const view: SignView = { at, wrapper, board, label };
+            const text = this.opts.t(at.name);
+            label.string = at.vertical ? Array.from(text).join('\n') : text;
+            label.enableWrapText = at.vertical;
+            const view: SignView = { at, wrapper, border, board, label };
             wrapper.on(Node.EventType.TOUCH_START, () => this.press(view, true));
             wrapper.on(Node.EventType.TOUCH_CANCEL, () => this.press(view, false));
             wrapper.on(Node.EventType.TOUCH_END, () => {
@@ -68,11 +70,15 @@ export class BuildingSignsPanel {
     /** 依畫面寬高重排（原點在畫面中心，和滿版底圖同一比例） */
     public relayout(w: number, h: number): void {
         for (const view of this.views) {
-            const r = storefrontRect(view.at, this.opts.cfg.storefronts, w, h);
+            const r = storefrontRect(view.at, w, h);
+            const edge = Math.max(3, h * 0.005);
             placeBox(view.wrapper, r.x + r.w / 2, r.y + r.h / 2, r.w, r.h);
+            placeBox(view.border, -r.w / 2 - edge, -r.h / 2 - edge, r.w + edge * 2, r.h + edge * 2);
             placeBox(view.board, -r.w / 2, -r.h / 2, r.w, r.h);
-            fitLabel(view.label, r.w, r.h, 4);
-            view.label.node.setPosition(-r.w / 2 + 4, -r.h / 2, 0);
+            const size = Math.round(view.at.vertical ? r.w * 0.66 : r.h * 0.56);
+            view.label.fontSize = size;
+            view.label.lineHeight = Math.round(size * 1.15);
+            placeBox(view.label.node, -r.w / 2, -r.h / 2, r.w, r.h);
         }
     }
 

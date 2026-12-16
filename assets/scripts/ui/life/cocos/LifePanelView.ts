@@ -56,6 +56,7 @@ export interface LifePanelHooks {
 export class LifePanelView {
     private readonly fab: Node;
     private fabHidden = false;
+    private badgeHidden = false;
     private readonly fabLabel: Label;
     private readonly badge: Node;
     private readonly badgeLabel: Label;
@@ -216,10 +217,12 @@ export class LifePanelView {
     }
 
     /** 重畫：只改節點內容與位置，不新增節點（列池依可見列數長大後固定） */
-    /** 玩家走大街時用「城市地圖」，原型的「地圖」鈕不露出 */
-    public hideFab(): void {
+    /** 玩家畫面有自己的標題列與城市地圖鈕，原型的「地圖」鈕與時段徽章不露出 */
+    public hidePrototypeChrome(): void {
         this.fabHidden = true;
+        this.badgeHidden = true;
         this.fab.active = false;
+        this.badge.active = false;
     }
 
     public refresh(): void {

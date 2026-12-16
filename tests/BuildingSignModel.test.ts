@@ -34,11 +34,12 @@ export function createBuildingSignModelSuite(): TestSuite {
     suite.test('店門招牌：掛在大街底圖、在畫面內、彼此不重疊', () => {
         const layout = signCfg.storefronts;
         assert.equals('mkt_street', layout.sceneId);
+        assert.equals('mkt_grocery,mkt_teahouse,mkt_smithy,mkt_tavern,mkt_pharmacy', layout.signs.map((s) => s.venueId).join(','));
         for (const [w, h] of [[2000, 1096], [1280, 720]]) {
             const screen: Rect = { x: -w / 2, y: -h / 2, w, h };
-            const rects = layout.signs.map((s) => storefrontRect(s, layout, w, h));
+            const rects = layout.signs.map((s) => storefrontRect(s, w, h));
             rects.forEach((r, i) => {
-                assert.isTrue(!!signOf(signCfg, layout.signs[i].venueId), `缺招牌 ${layout.signs[i].venueId}`);
+                assert.isTrue(!!zhTW[layout.signs[i].name], `zh-TW 缺 ${layout.signs[i].name}`);
                 assert.isTrue(inside(r, screen), `${layout.signs[i].venueId} 出畫面`);
                 for (let j = 0; j < i; j++) assert.isTrue(!overlap(r, rects[j]), `${layout.signs[i].venueId} 與 ${layout.signs[j].venueId} 重疊`);
             });

@@ -14,6 +14,8 @@
 import { _decorator, Color, Component, EventTouch, Label, Node, resources, Sprite, SpriteFrame, sys, Texture2D, UIOpacity, UITransform, Vec3, Widget } from 'cc';
 import { LifeFirstVisitHintView } from './LifeFirstVisitHintView';
 import { LifeTreasuryBar } from './LifeTreasuryBar';
+import { LifeStreetTopBar } from './LifeStreetTopBar';
+import cityNameJson from '../../../../resources/data/life-city-map.luoyang.json';
 import { sceneArtPath } from '../../../core/life/LifeSceneArt';
 import { PROTAGONIST_PRACTICE_ID } from '../../../core/life/LifeSkills';
 import { realGeneralKeyOf, workDisplayName } from '../../../core/life/LifeWorks';
@@ -131,6 +133,7 @@ const STAR_COUNT = 0;
 const GLOW_DOTS = false;
 /** 雜貨鋪所在場景（life-area-maps／life-practice-hotspots 的 sceneId） */
 const GROCERY_SCENE_ID = 'mkt_grocery';
+const STREET_SCENE_ID = 'mkt_street';
 const SLOT_COUNT = 7;
 /** 街上店家小面板／練習無人提示面板的節點名 */
 const SHOP_PANEL = 'LifeShopPanel';
@@ -322,6 +325,9 @@ export class LifeProtoScene extends Component {
     /** 目前場景切換到的 sceneId，決定哪些熱區可見 */
     private practiceSceneId = '';
     private walletHud: WalletHud | null = null;
+    private topBar: LifeStreetTopBar | null = null;
+    private btnFind: Node | null = null;
+    private btnFindLabel: Label | null = null;
     private statsLabel!: Label;
     private statsAcc = 0;
     private sortAcc = 0;
@@ -441,7 +447,10 @@ export class LifeProtoScene extends Component {
         this.panel = new LifePanelView(root, this.panelCtrl, {
             t: this.t,
             onSwitched: (r) => this.onSwitched(r),
-            onOpenChange: (open) => { if (this.btnBack) this.btnBack.active = sceneLobbyBackVisible(open); },
+            onOpenChange: (open) => {
+                // 抽屜開著時底部按鈕會蓋住分頁與清單，先收起
+                for (const b of [this.btnBack, this.btnWorks, this.btnFind, this.btnCityMap]) if (b) b.active = sceneLobbyBackVisible(open);
+            },
         });
         this.buildDebugBar();
         if (!this.opts.visit) this.buildLobbyBack();
@@ -465,7 +474,7 @@ export class LifeProtoScene extends Component {
         this.meetFirstTimeGeneral();
         this.syncClockUi();
         this.panel.setSize(this.w, this.h);
-        if (this.opts.visit) this.panel.hideFab();
+        if (this.opts.visit) this.panel.hidePrototypeChrome();
         this.buildStreetExtras();
         this.buildWorksButton();
         this.buildCityMapButton();
@@ -721,6 +730,29 @@ export class LifeProtoScene extends Component {
         return this.opts.roster?.candidates.find((c) => c.id === id);
     }
 
+    /** 玩家畫面底部三顆：由右往左 打開城市地圖（主鈕）、找人、我的作品 */
+    private layoutPlayerButtons(w: number, h: number): void {
+        const bh = h * 0.11;
+        const gap = w * 0.013;
+        const y = -h / 2 + h * 0.03;
+        let right = w / 2 - w * 0.015;
+        const row: [Node | null, Label | null, number][] = [
+            [this.btnCityMap, this.btnCityMapLabel, 0.17],
+            [this.btnFind, this.btnFindLabel, 0.1],
+            [this.btnWorks, this.btnWorksLabel, 0.105],
+        ];
+        for (const [btn, label, rel] of row) {
+            if (!btn || !label) continue;
+            const bw = w * rel;
+            right -= bw;
+            placeBox(btn, right, y, bw, bh);
+            label.fontSize = Math.round(bh * 0.33);
+            label.lineHeight = Math.round(bh * 0.4);
+            fitLabel(label, bw, bh, 6);
+            right -= gap;
+        }
+    }
+
     /** 府庫條貼在時段徽章正下方（同一份版面解析，不會蓋到徽章） */
     private layoutTreasuryBar(): void {
         if (!this.treasuryBar) return;
@@ -739,7 +771,7 @@ export class LifeProtoScene extends Component {
 
     /** 「我的作品」入口：開作品清單與同步按鈕（LifeWorksPanel） */
     private buildWorksButton(): void {
-        const btn = makeBox(this.node, 'LifeWorksEntry', new Color(120, 90, 50, 235));
+        const btn = makeBox(this.node, 'LifeWorksEntry', new Color(78, 54, 38, 245));
         const label = makeLabel(btn, 'Text', 26, new Color(255, 255, 255, 255));
         label.string = this.t('life.works.entry');
         btn.on(Node.EventType.TOUCH_END, () => { LifeWorksPanel.open(this.node, this.t, () => undefined); });
@@ -750,8 +782,9 @@ export class LifeProtoScene extends Component {
 
     /** 「城市地圖」入口：大地圖→分區→景點三層導航（LifeCityMapPanel） */
     private buildCityMapButton(): void {
-        const btn = makeBox(this.node, 'LifeCityMapEntry', new Color(60, 110, 80, 235));
-        const label = makeLabel(btn, 'Text', 26, new Color(255, 255, 255, 255));
+        const player = !!this.opts.visit;
+        const btn = makeBox(this.node, 'LifeCityMapEntry', player ? new Color(232, 188, 92, 255) : new Color(60, 110, 80, 235));
+        const label = makeLabel(btn, 'Text', 26, player ? new Color(52, 32, 12, 255) : new Color(255, 255, 255, 255));
         const key = this.t('life.citymap.title');
         label.string = key && key !== 'life.citymap.title' ? key : '城市地圖';
         btn.on(Node.EventType.TOUCH_END, () => {
@@ -770,12 +803,16 @@ export class LifeProtoScene extends Component {
     /** 回大廳鈕與首訪 HUD（只有從大廳進來才有） */
     private buildStreetExtras(): void {
         if (!this.opts.visit) return;
-        const btn = makeBox(this.node, 'StreetBackToLobby', new Color(70, 110, 170, 235));
-        const label = makeLabel(btn, 'Text', 26, new Color(255, 255, 255, 255));
-        label.string = this.t('life.street_entry.back');
-        btn.on(Node.EventType.TOUCH_END, () => this.onExit());
-        this.btnBack = btn;
-        this.btnBackLabel = label;
+        this.topBar = new LifeStreetTopBar(this.node, () => {
+            if (this.practiceSceneId === STREET_SCENE_ID) this.onExit();
+            else this.enterScene(STREET_SCENE_ID);
+        });
+        const find = makeBox(this.node, 'LifeFindEntry', new Color(78, 54, 38, 245));
+        const findLabel = makeLabel(find, 'Text', 26, new Color(255, 240, 210, 255));
+        findLabel.string = this.t('life.panel.tab.find');
+        find.on(Node.EventType.TOUCH_END, () => { this.panelCtrl.setTab('find'); this.panelCtrl.open(); this.panel.refresh(); });
+        this.btnFind = find;
+        this.btnFindLabel = findLabel;
         this.hud = new StreetFirstVisitHud(this.node, this.opts.visit, this.t);
         this.relayout();
         // 淡入蓋板留在最上面
@@ -1106,10 +1143,11 @@ export class LifeProtoScene extends Component {
         // 台詞條：置中於畫面下方，寬 84%、高 6.5%，底條與文字同矩形
         const lineW = w * 0.84;
         const lineH = h * 0.065;
-        placeBox(this.sceneLineBg, -lineW / 2, -h * 0.4 - lineH / 2, lineW, lineH);
+        const lineY = this.opts.visit ? -h * 0.3 : -h * 0.4; // 玩家畫面底部是按鈕列
+        placeBox(this.sceneLineBg, -lineW / 2, lineY - lineH / 2, lineW, lineH);
         fitLabel(this.sceneLineLabel, lineW, lineH, 0);
         this.sceneLineLabel.node.getComponent(UITransform)!.setAnchorPoint(0.5, 0.5);
-        this.sceneLineLabel.node.setPosition(0, -h * 0.4, 0);
+        this.sceneLineLabel.node.setPosition(0, lineY, 0);
         if (this.fadeBox) placeBox(this.fadeBox, -w / 2, -h / 2, w, h);
         for (const ps of this.practiceSpots) {
             const sx = -w / 2 + ps.spot.x * w;
@@ -1127,14 +1165,17 @@ export class LifeProtoScene extends Component {
             placeBox(this.btnBack, w / 2 - bw - w * 0.02, -h / 2 + h * 0.03, bw, bh);
             fitLabel(this.btnBackLabel, bw, bh, 6);
         }
-        if (this.btnWorks && this.btnWorksLabel) {
+        this.topBar?.layout(w, h);
+        if (this.opts.visit) {
+            this.layoutPlayerButtons(w, h);
+        } else if (this.btnWorks && this.btnWorksLabel) {
             // 緊靠回大廳鈕左側（同一排，手機拇指可點）
             const bw = Math.max(180, Math.min(w * 0.14, 260));
             const bh = Math.max(56, h * 0.07);
             placeBox(this.btnWorks, w / 2 - bw * 2 - w * 0.04, -h / 2 + h * 0.03, bw, bh);
             fitLabel(this.btnWorksLabel, bw, bh, 6);
         }
-        if (this.btnCityMap && this.btnCityMapLabel) {
+        if (!this.opts.visit && this.btnCityMap && this.btnCityMapLabel) {
             const bw = Math.max(180, Math.min(w * 0.14, 260));
             const bh = Math.max(56, h * 0.07);
             placeBox(this.btnCityMap, w / 2 - bw * 3 - w * 0.06, -h / 2 + h * 0.03, bw, bh);
@@ -1217,11 +1258,31 @@ export class LifeProtoScene extends Component {
         this.showMoneyFor(this.practiceSceneId);
     }
 
-    /** 右上角錢數只留一份：雜貨鋪看錢包，其他地方看府庫條 */
+    /** 玩家畫面的錢數只在標題列出現一份；原型的錢包與府庫條只留給開發網址 */
     private showMoneyFor(sceneId: string): void {
+        const player = !!this.opts.visit;
+        if (this.walletHud) this.walletHud.node.active = !player;
+        if (this.treasuryBar) this.treasuryBar.node.active = !player;
+        this.refreshTopBar(sceneId);
+    }
+
+    /** 標題列：雜貨鋪花的是錢包，其他地方看府庫 */
+    private refreshTopBar(sceneId: string = this.practiceSceneId): void {
+        if (!this.topBar) return;
+        const street = sceneId === STREET_SCENE_ID;
+        const session = services().session;
         const shop = sceneId === GROCERY_SCENE_ID;
-        if (this.walletHud) this.walletHud.node.active = shop;
-        if (this.treasuryBar) this.treasuryBar.node.active = !shop;
+        const port = this.groceryWalletPort();
+        const gold = shop ? port.balance('gold') : session.treasuryGold;
+        const silver = shop ? port.balance('silver') : session.silverLedger.silverBalance();
+        const season = ['spring', 'summer', 'autumn', 'winter'].indexOf(seasonOfQuarter(this.quarter)) + 1;
+        const place = this.t(street ? 'life.sign.mkt_street' : `life.scene.${sceneId}`);
+        this.topBar.refresh({
+            back: `‹ ${this.t(street ? 'life.street_entry.back' : 'life.practice.backToStreet')}`,
+            title: `${(cityNameJson as { name: string }).name}・${place}`,
+            subtitle: `${this.t('ui.season.display', String(session.gameTime.currentYear), this.t(`life.panel.season.${season}`))}　${this.t(`life.panel.slot.${slotOfSeq(this.slotSeq) - 1}`)}`,
+            money: `${this.t('UI_SHOP_TAB_GOLD')} ${gold}　　${this.t('ui.resource.silver')} ${silver}`,
+        });
     }
 
     /** 點練習熱區：以該場景內在場的武將開練（同時只開一個；無人在場不開） */
@@ -1540,7 +1601,9 @@ export class LifeProtoScene extends Component {
     }
 
     private refreshPracticeSpots(): void {
-        for (const ps of this.practiceSpots) ps.node.active = ps.spot.sceneId === this.practiceSceneId;
+        // 玩家的大街不擺練習方塊（出城逛逛 UX：練習在店內做）
+        const hideOnStreet = !!this.opts.visit && this.practiceSceneId === STREET_SCENE_ID;
+        for (const ps of this.practiceSpots) ps.node.active = !hideOnStreet && ps.spot.sceneId === this.practiceSceneId;
         this.signs?.setScene(this.practiceSceneId);
         this.showMoneyFor(this.practiceSceneId);
     }
@@ -1599,6 +1662,7 @@ export class LifeProtoScene extends Component {
         this.sortAcc += dt;
         if (this.sortAcc > 0.3) {
             this.sortAcc = 0;
+            this.refreshTopBar();
             this.sortActors();
             // 大廳後掛的面板（開場信等）會被拉到最上層；生活層是全螢幕疊層，要一直留在最上面
             const parent = this.node.parent;

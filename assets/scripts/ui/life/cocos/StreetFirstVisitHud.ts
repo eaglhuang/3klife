@@ -47,7 +47,7 @@ export class StreetFirstVisitHud {
     public layout(w: number, h: number): void {
         const pw = Math.min(w * 0.3, 480);
         const ph = Math.max(44, h * 0.048);
-        placeBox(this._chip, -w / 2 + w * 0.015, h / 2 - h * 0.02 - ph, pw, ph);
+        placeBox(this._chip, -w / 2 + w * 0.015, h / 2 - h * 0.135 - ph, pw, ph);
         placeBox(this._progress.node, 0, 0, pw, ph);
         fitLabel(this._progress, pw, ph, 12);
         const tw = Math.min(w * 0.7, 1100);
