@@ -35,6 +35,8 @@ export const DEFEAT_VFX = {
   /** 偏移以「字級倍數」表示（不寫死畫面像素／寬高），日後直式或手機橫式只需調這裡 */
   textOffsetEmX: 1.3,
   textOffsetEmY: 0.8,
+  /** 擬聲字中心最高到畫面中心往上 0.24 個畫面高，再高會鑽到軍勢列後面 */
+  textTopRatio: 0.24,
 } as const;
 
 /** 擬聲字偏移的方向：依單位 id 奇偶左右交錯，兩側同時倒下的單位字不會又疊在一起。純函式。 */
@@ -43,6 +45,11 @@ export function defeatTextOffsetOf(unitId: string, fontSize = 44): { x: number; 
   for (let i = 0; i < unitId.length; i++) h = (h * 31 + unitId.charCodeAt(i)) | 0;
   const side = (h & 1) === 0 ? 1 : -1;
   return { x: side * DEFEAT_VFX.textOffsetEmX * fontSize, y: DEFEAT_VFX.textOffsetEmY * fontSize };
+}
+
+/** 壓低擬聲字的上移量，讓它停在上方資訊列之下（座標以畫面中心為原點）。純函式。 */
+export function clampDefeatOffsetY(anchorY: number, offsetY: number, rootHeight: number): number {
+  return Math.min(offsetY, rootHeight * DEFEAT_VFX.textTopRatio - anchorY);
 }
 
 /** 玩家與敵方的主將化身單位 id 前綴（與 UnitRenderer.isGeneralAvatarUnit 同一規則） */
