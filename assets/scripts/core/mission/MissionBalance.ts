@@ -105,6 +105,8 @@ export interface MissionBalance {
     difficulties: Record<MissionDifficulty, MissionDifficultyBalance>;
     /** 缺省不耗兵源的主題（載入時由 mission-balance.json 的 wallCosts 推得：該牆 troops 為 0） */
     noTroopThemes: string[];
+    /** 缺省不耗黃金的主題（同上，該牆 gold 為 0） */
+    noGoldThemes: string[];
 }
 
 export const DEFAULT_MISSION_BALANCE: MissionBalance = {
@@ -140,7 +142,8 @@ export const DEFAULT_MISSION_BALANCE: MissionBalance = {
         ADVANCED: { needPower: 330, cost: { grain: 180, troops: 250, gold: 140, silver: 0 }, energy: 15 },
         HELL: { needPower: 400, cost: { grain: 300, troops: 400, gold: 220, silver: 0 }, energy: 20 },
     },
-    noTroopThemes: ['domestic'],
+    noTroopThemes: ['domestic', 'romance'],
+    noGoldThemes: ['military', 'expedition', 'diplomacy', 'espionage'],
 };
 
 export function difficultyRank(d: MissionDifficulty): number {

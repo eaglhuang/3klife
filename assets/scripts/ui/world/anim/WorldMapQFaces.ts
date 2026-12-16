@@ -41,6 +41,18 @@ const RULER_FACE_ID: Readonly<Record<string, string>> = {
     kong_rong: 'kong_rong', kongrong: 'kong_rong',
 };
 
+/** 面孔 id → 姓氏（臉還沒載好時圓徽章上的字）。 */
+const FACE_SURNAME: Readonly<Record<string, string>> = {
+    cao_cao: '曹', liu_bei: '劉', sun_quan: '孫', yuan_shao: '袁', liu_zhang: '劉', ma_teng: '馬',
+    lu_bu: '呂', meng_huo: '孟', dong_zhuo: '董', sun_jian: '孫', liu_biao: '劉', gong_sun_zan: '公',
+    tao_qian: '陶', kong_rong: '孔',
+};
+
+/** 君主 id／勢力 id → 姓氏；查不到回空字串（徽章只剩旗色圓）。 */
+export function surnameFor(key: string): string {
+    return RULER_FACE_ID[key] ? FACE_SURNAME[RULER_FACE_ID[key]] ?? '' : '';
+}
+
 function hashIndex(key: string): number {
     let h = 0;
     for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
@@ -123,6 +135,13 @@ export class WorldMapFaces {
             return null;
         }
         return null;
+    }
+
+    /** 這張臉已有結果（載好或載失敗）；載入中回 false。給演出前「等臉」用。 */
+    public settled(key: string): boolean {
+        this.ensureLoaded();
+        const slot = this._load(faceIdFor(key));
+        return slot.state !== 'pending';
     }
 
     /** 使用者不再顯示任何臉（頭像還回池、節點銷毀、換成別張前）時歸還；沒登記過安全。 */
