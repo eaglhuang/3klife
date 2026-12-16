@@ -7,6 +7,49 @@
  *
  * Unity 對照：RectTransform 排版加上 RecyclingListView 的可見範圍計算。
  */
+import type { GeneralRingTier } from './GeneralRingAvatarModel';
+
+export interface GeneralPickerRow {
+    id: string;
+    name: string;
+    tier: GeneralRingTier;
+    gain: number;
+    /** 圈上改寫別的字，例如「+34%」 */
+    gainText?: string;
+    /** 名字下的小字：有空／商業中／現任／修業中 */
+    status: string;
+    tone?: 'normal' | 'busy' | 'current';
+    /** 不能派的人變暗，仍可點來看原因 */
+    dim?: boolean;
+}
+
+export interface GeneralPickerButton {
+    id: string;
+    label: string;
+    primary?: boolean;
+    disabled?: boolean;
+}
+
+export interface GeneralPickerView {
+    title: string;
+    now: string;
+    /** 「糧草 216 → 290　多 74」拆成三段，各自上色 */
+    compare?: { before: string; after: string; diff: string; worse?: boolean } | null;
+    rows: readonly GeneralPickerRow[];
+    selectedId: string | null;
+    /** 選到的人說的話；recommendId 有值時點對話框會跳到那一位 */
+    speech?: { rank: string; line: string; recommendId?: string | null } | null;
+    /** 最多三顆 */
+    buttons: readonly GeneralPickerButton[];
+}
+
+export interface GeneralPickerHandlers {
+    onSelect(id: string): void;
+    onButton(id: string): void;
+    /** 點列外的暗處 */
+    onClose(): void;
+}
+
 export interface PickerRect { x: number; y: number; w: number; h: number }
 
 export interface PickerCell { w: number; h: number; pitch: number; avatar: number; avatarY: number; nameY: number; statusY: number }
