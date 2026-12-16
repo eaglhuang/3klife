@@ -31,7 +31,7 @@ export const LOBBY_PORTRAIT_MENU_GROUPS: readonly LobbyPortraitMenuGroup[] = [
         ],
     },
     {
-        titleKey: 'ui.portrait.menu.group.system', titleZh: '系統',
+        titleKey: 'ui.portrait.menu.group.system', titleZh: '設定與存檔',
         items: [
             { id: 'settings', key: 'ui.portrait.menu.item.settings', zh: '設定' },
             { id: 'backup', key: 'ui.portrait.menu.item.backup', zh: '存檔備份' },

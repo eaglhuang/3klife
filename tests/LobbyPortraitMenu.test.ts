@@ -4,8 +4,8 @@ import { LOBBY_POPUP_HOST_ORDER } from '../assets/scripts/ui/scenes/LobbyPopupLa
 
 export function createLobbyPortraitMenuSuite(): TestSuite {
     const suite = new TestSuite('LobbyPortraitMenu 直屏 ☰ 面板');
-    suite.test('☰ 分組順序：內政／紀錄／系統，內政組四項', () => {
-        assert.equals(LOBBY_PORTRAIT_MENU_GROUPS.map((g) => g.titleZh).join(','), '內政,紀錄,系統');
+    suite.test('☰ 分組順序：內政／紀錄／設定與存檔，內政組四項', () => {
+        assert.equals(LOBBY_PORTRAIT_MENU_GROUPS.map((g) => g.titleZh).join(','), '內政,紀錄,設定與存檔');
         assert.equals(LOBBY_PORTRAIT_MENU_GROUPS[0].items.map((i) => i.id).join(','), 'domestic,recruitHall,sandtable,governorHall');
         assert.equals(LOBBY_PORTRAIT_MENU_GROUPS[1].items.map((i) => i.id).join(','), 'honorWall,rankingBoard,clan,dailyReport');
     });
