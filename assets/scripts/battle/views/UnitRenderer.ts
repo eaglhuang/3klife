@@ -141,6 +141,8 @@ import type { SkillPreviewEntry } from '../runtime/BattleSkillPreview';
 
 const { ccclass, property } = _decorator;
 interface UnitView {
+  /** 單位陣營：擊殺 SP 飛字（只在敵方倒下時飛）與敵方地形小標描邊色靠它判斷 */
+  faction: Faction;
   worldNode: Node;   // 世界空間根節點，負責移動 tween（Unity: Root Transform）
   visualNode: Node;  // 本地空間效果層，負責 bump / recoil / charge（Unity: Visual Child Transform）
   bodyNode: Node;
@@ -1478,6 +1480,9 @@ export class UnitRenderer extends Component {
     return uiPos;
   }
 
+  /** 還在飛的 SP 飄字（我方／敵方各一）：同時擊倒多名時併成一個總數，避免數字疊成一團。 */
+  private flyingSp = new Map<boolean, { label: Label; amount: number }>();
+
   public playSpGainAnimation(
     fromLane: number,
     fromDepth: number,
@@ -1486,6 +1491,13 @@ export class UnitRenderer extends Component {
     targetUiNode: Node | null = null,
   ): void {
     if (!this.uiRoot || !this.worldCamera || !this.canvasNode) return;
+
+    const flying = this.flyingSp.get(isPlayer);
+    if (flying && flying.label.isValid) {
+      flying.amount += amount;
+      flying.label.string = `+${flying.amount} SP`;
+      return;
+    }
 
     // 從擊敗的小兵位置產生
     const worldPos = this.getUnitWorldPosition(fromLane, fromDepth);
@@ -1535,6 +1547,7 @@ export class UnitRenderer extends Component {
     floatNode.setPosition(startPos);
 
     floatNode.setScale(new Vec3(1, 1, 1));
+    this.flyingSp.set(isPlayer, { label, amount });
 
     // 先快後慢，並同步放大到三倍
     tween(floatNode)
@@ -1548,6 +1561,8 @@ export class UnitRenderer extends Component {
       }, { easing: "quadOut" })
       .to(0.42, { position: endPos, scale: new Vec3(finalScale, finalScale, finalScale) }, { easing: "quadIn" })
       .call(() => {
+        // 到達後不再併入新的擊殺
+        if (this.flyingSp.get(isPlayer)?.label === label) this.flyingSp.delete(isPlayer);
         // 到達時閃一下，然後消失
         tween(floatNode)
           .to(0.1, { scale: new Vec3(1.5, 1.5, 1.5) })
@@ -2765,6 +2780,7 @@ export class UnitRenderer extends Component {
     }
 
     const view: UnitView = {
+      faction: unit.faction,
       worldNode,
       visualNode,
       bodyNode,
