@@ -134,6 +134,64 @@ export function createUiSfxTableSuite(): TestSuite {
         assert.equals(false, wrapMethodOnce({}, '_onTouchEnded', () => true, () => undefined));
     });
 
+    suite.test('一次點擊只響一次：子類別覆寫後呼叫父類別，父類別的包裝只響一次', () => {
+        const { proto } = makeFakeButtonProto();
+        const { audio, played } = makeFakeAudio();
+        installUiClickSfx(audio, proto, () => 0);
+        const child: Record<string, unknown> = Object.create(proto);
+        child._onTouchEnded = function (this: unknown) {
+            return (proto._onTouchEnded as (this: unknown) => unknown).call(this);
+        };
+        (child._onTouchEnded as (this: unknown) => unknown).call({ ...pressed });
+        assert.equals(1, played.length, '子類別＋父類別呼叫，只能響一聲');
+    });
+
+    suite.test('停用中的按鈕不響（enabledInHierarchy=false 或 interactable=false）', () => {
+        const { proto, calls } = makeFakeButtonProto();
+        const { audio, played } = makeFakeAudio();
+        installUiClickSfx(audio, proto, () => 0);
+        (proto._onTouchEnded as (this: unknown) => unknown).call({ ...pressed, enabledInHierarchy: false });
+        (proto._onTouchEnded as (this: unknown) => unknown).call({ ...pressed, interactable: false });
+        assert.equals(0, played.length, '停用不響');
+        assert.equals(2, calls.original, '原回呼仍照跑');
+    });
+
+    suite.test('拖曳離開按鈕後放手不響（移出時 _pressed 已清掉）', () => {
+        const { proto, calls } = makeFakeButtonProto();
+        const { audio, played } = makeFakeAudio();
+        installUiClickSfx(audio, proto, () => 0);
+        // 模擬 Button 的 touch-move：移出範圍即取消按下，放手時 _pressed 為 false
+        const dragged = { ...pressed, _pressed: false };
+        (proto._onTouchEnded as (this: unknown) => unknown).call(dragged);
+        assert.equals(0, played.length, '拖出去放手不響');
+        assert.equals(1, calls.original, '原回呼仍照跑');
+    });
+
+    suite.test('掃描：專案內覆寫 _onTouchEnded 的檔案都必須接回父類別（否則紅燈）', () => {
+        // 僅在 Node 測試環境執行（run-cli）；以函式內 require 避免 Cocos 打包時載入 Node 內建模組
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const fs = require('fs') as typeof import('fs');
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const path = require('path') as typeof import('path');
+        const root = path.resolve(__dirname, '..', 'assets', 'scripts');
+        const exempt = new Set(['UiClickSfx.ts', 'UiSfxTable.ts']);
+        const offenders: string[] = [];
+        const walk = (dir: string): void => {
+            for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+                const full = path.join(dir, ent.name);
+                if (ent.isDirectory()) { walk(full); continue; }
+                if (!ent.name.endsWith('.ts') || exempt.has(ent.name)) continue;
+                const text = fs.readFileSync(full, 'utf8');
+                const overrides = /\b_onTouchEnded\s*(\([^)]*\)\s*\{|=\s*function)/.test(text);
+                if (!overrides) continue;
+                const chains = /_onTouchEnded\.call\(|super\._onTouchEnded/.test(text);
+                if (!chains) offenders.push(path.relative(root, full));
+            }
+        };
+        walk(root);
+        assert.equals(0, offenders.length, '覆寫 _onTouchEnded 卻沒接回父類別（點擊音效接不到）：' + offenders.join(', '));
+    });
+
     suite.test('按需載入：未登記的 clip 先觸發載入、當次不響；載好後再點才響', () => {
         const clips = new Map<string, string>();
         const loads: string[] = [];
