@@ -159,7 +159,7 @@ import {
     type TournamentState, type TournamentStatus,
 } from '../systems/TournamentLocal';
 import { playMonthlyScenario, type MonthlyScenarioHistoryEntry, type MonthlyScenarioPlayResult } from '../systems/MonthlyScenarioCup';
-import { DISPATCH_JOB_CATALOG, dispatchBoardRows, findDispatchJob, type DispatchCatalogRow, type DispatchPreview } from '../systems/DispatchCatalog';
+import { DISPATCH_JOB_CATALOG, dispatchBoardRows, dispatchGainText, findDispatchJob, type DispatchCatalogRow, type DispatchPreview } from '../systems/DispatchCatalog';
 import { registerBloodlineNames } from '../utils/PlayerFacingText';
 import { buildMercenaryPoolRows, filterPoolGeneralIds, type MercenaryPoolRow } from '../systems/MercenaryPoolPresenter';
 import { fallenOfficerOrigins } from '../systems/FallenOfficerMarket';
@@ -6132,34 +6132,40 @@ export class GameSession implements AcademyRecordPort {
         const roster = this._roster.getAll();
         for (const job of settled.completed) {
             const name = roster.find((g) => g.id === job.generalId)?.name ?? job.generalId;
+            // 先入帳再寫日誌，寫的才是實際拿到的數量
+            const gained = this._grantDispatchReward(job, grantGold);
             this.recordJournal({
                 entryId: `DISPATCH_JOB-${this._journal.entries.length + 1}`,
                 timestamp: seasonJournalTimestamp(this._clock.state),
                 category: 'DISPATCH',
                 relatedGeneralUids: [job.generalId],
                 priority: DISPATCH_JOURNAL_PRIORITY[job.quality],
-                summary: dispatchCompleteLine(name, job.name, job.rewardText),
+                summary: dispatchCompleteLine(name, job.name, gained),
                 summaryKey: DISPATCH_COMPLETE_KEY,
-                summaryArgs: dispatchCompleteArgs(name, job.name, job.rewardText),
+                summaryArgs: dispatchCompleteArgs(name, job.name, gained),
             });
-            this._grantDispatchReward(job, grantGold);
         }
         return settled.completed;
     }
 
-    /** 派遣完成發獎（PROG-2-1182）：糧草、名聲有上限直接入帳；黃金交呼叫端錢包（同內政任務）。 */
-    private _grantDispatchReward(job: CompletedDispatchJob, grantGold: (amount: number) => void): void {
+    /** 派遣完成發獎（PROG-2-1182）：糧草、名聲有上限直接入帳；黃金交呼叫端錢包（同內政任務）。回傳實際入帳的文字；清單外的任務沒有結構化獎勵，沿用原文字。 */
+    private _grantDispatchReward(job: CompletedDispatchJob, grantGold: (amount: number) => void): string {
         const reward = findDispatchJob(job.jobId)?.reward;
-        if (!reward) return;
+        if (!reward) return job.rewardText;
         const amount = dispatchRewardAmount(reward, job.quality);
-        if (amount <= 0) return;
+        if (amount <= 0) return dispatchGainText(reward.resource, 0);
         if (reward.resource === 'food') {
+            const before = this._military.food;
             this._military = { ...this._military, food: Math.min(this._military.foodCap, this._military.food + amount) };
-        } else if (reward.resource === 'fame') {
-            this._fame = Math.min(BASE_RESOURCE_CAPS.fame, this._fame + amount);
-        } else {
-            grantGold(amount);
+            return dispatchGainText('food', Math.max(0, this._military.food - before));
         }
+        if (reward.resource === 'fame') {
+            const before = this._fame;
+            this._fame = Math.min(BASE_RESOURCE_CAPS.fame, this._fame + amount);
+            return dispatchGainText('fame', Math.max(0, this._fame - before));
+        }
+        grantGold(amount);
+        return dispatchGainText('gold', amount);
     }
 
     /** 記一筆玩家行為（三國日報的素材，只留 24h 內）；其他系統的採集點也走這裡。時間預設為最近一次登入時間（未登入為 0）。 */
