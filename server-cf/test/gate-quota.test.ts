@@ -61,8 +61,9 @@ describe('綁帳號門檻接線（PROG-2-11862，SRV-06 第 5.1.1 節）', () =>
     it('已綁定玩家通過門檻，進到 PlayerAuthority', async () => {
         const clock = new FakeClock();
         const pair = await login(clock, true);
-        const res = await call(clock, pair, '/api/v1/cmd', { cmd: 'wallet.spend', args: { currency: 'gems', amount: 10 }, idemKey: 'k4' });
-        expect(res.body.errorCode).toBe('E104');
+        const res = await call(clock, pair, '/api/v1/cmd', { cmd: 'wallet.spend', args: { currency: 'gems', amount: 10, reason: 't' }, idemKey: 'k4' });
+        // 進到 PlayerAuthority：新帳號沒有寶石，回餘額不足（不是 E795）
+        expect(res.body.errorCode).toBe('E301');
     });
 
     it('/cmd：debug.* 回 E107、未知命令回 E105', async () => {
@@ -89,9 +90,9 @@ describe('免費額度用完時的降級（PROG-2-11665，SRV-02 第 9.1 節）'
         expect(dlg.body.ok).toBe(true);
         expect(dlg.body.result).toEqual({ localOnly: true, lines: [] });
 
-        // A 級照常進 PlayerAuthority（骨架階段回維護中，但不是降級或限流）
-        const a = await call(clock, pair, '/api/v1/cmd', { cmd: 'wallet.spend', args: { currency: 'gems', amount: 1 }, idemKey: 'k5' });
-        expect(a.body.errorCode).toBe('E104');
+        // A 級照常進 PlayerAuthority（新帳號沒有寶石回餘額不足，但不是降級或限流）
+        const a = await call(clock, pair, '/api/v1/cmd', { cmd: 'wallet.spend', args: { currency: 'gems', amount: 1, reason: 't' }, idemKey: 'k5' });
+        expect(a.body.errorCode).toBe('E301');
     });
 
     it('連 A 級都無法處理時回 429＋E008（scope:global），不進 DO', async () => {
@@ -110,7 +111,9 @@ describe('免費額度用完時的降級（PROG-2-11665，SRV-02 第 9.1 節）'
         const pair = await login(clock, true);
         await env.HOT.put(QUOTA_MODE_KV_KEY, 'normal');
         resetQuotaModeCache();
-        const upload = await call(clock, pair, '/api/v1/commands', { commands: [] });
-        expect(upload.body.errorCode).toBe('E104');
+        // 進到 PlayerAuthority（PROG-2-11669 起 /commands 已開放）：照常收下，不是 E709
+        const upload = await call(clock, pair, '/api/v1/commands', { baseRev: 0, fromSeq: 1, commands: [], have: {} });
+        expect(upload.body.ok).toBe(true);
+        expect(upload.body.errorCode).toBeUndefined();
     });
 });

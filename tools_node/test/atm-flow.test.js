@@ -320,8 +320,48 @@ function testAtomizeAdvisorNoPromptInJsonMode() {
   assert(report.atomizationAdvisor.status === 'disabled-non-interactive', 'json mode should not prompt');
 }
 
+function testFailedGateItemsArePrinted() {
+  const gateStdout = [
+    '  ▶ TypeScript 語法掃描 ...  ✅ TypeScript 語法掃描 (900ms)',
+    '  ▶ assets .meta 追蹤檢查 ...  ❌ assets .meta 追蹤檢查 (31ms)',
+    '     [check-untracked-meta] 有 1 個資源缺 .meta',
+    '     修法：node tools_node/generate-asset-meta.js --missing',
+    '  ⚠️ 某個警告 (5ms)',
+    '',
+    '❌ 計算型閘門未通過，請修正阻擋錯誤後重試。',
+  ].join('\n');
+  const items = atmFlow.extractFailureItems(gateStdout);
+  assert(items.length === 2, 'both ❌ markers should be extracted (blocking item and final banner)');
+  assert(items[0].name === 'assets .meta 追蹤檢查', 'failed item name should drop the duration suffix');
+  assert(items[0].message === '[check-untracked-meta] 有 1 個資源缺 .meta', 'first indented line is the message');
+  assert(atmFlow.extractFailureItems('all good\n').length === 0, 'no marker -> no items');
+
+  const lines = [];
+  const originalLog = console.log;
+  console.log = (...args) => lines.push(args.join(' '));
+  try {
+    atmFlow.printHumanReadable({
+      mode: 'pr', enforcedPassed: false, shadow: { enabled: false }, changedFilesSource: 'test', changedFiles: [],
+      steps: [
+        { id: 'compute-gate-standard', skipped: false, passed: false, durationMs: 12, failureItems: items.slice(0, 1), stdoutTail: [], stderrTail: [] },
+        { id: 'other-step', skipped: false, passed: false, durationMs: 3, failureItems: [], stdoutTail: [], stderrTail: ['boom happened', 'second'] },
+        { id: 'ok-step', skipped: false, passed: true, durationMs: 1 },
+      ],
+      userFacing: {},
+    });
+  } finally {
+    console.log = originalLog;
+  }
+  const text = lines.join('\n');
+  assert(text.includes('compute-gate-standard: FAIL (12ms)'), 'step line must stay unchanged');
+  assert(text.includes('failed item: assets .meta 追蹤檢查 -- [check-untracked-meta] 有 1 個資源缺 .meta'), 'failed gate name and first message must be printed');
+  assert(text.includes('last output: boom happened'), 'steps without items fall back to the first tail line');
+  assert(!/ok-step: PASS[^\n]*\n[^\n]*failed item/.test(text), 'passing steps print no failure detail');
+}
+
 function main() {
   testClassifyTouchedAreas();
+  testFailedGateItemsArePrinted();
   testBuildExecutionPlan();
   testRunFlowRoutesPrAndRelease();
   testRunFlowInjectsDefaultH2uWorktreeArgs();

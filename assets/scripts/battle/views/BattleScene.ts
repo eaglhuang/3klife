@@ -39,6 +39,9 @@ import { validateBattleStateReadModel, validateSortieLoadoutReadModel } from '..
 import { getEliteDeployCap, scenePresetIdOf } from '../../core/systems/SortieDeploy';
 import { BattleTutorialHint } from './BattleTutorialHint';
 import { BattleFirstSightHint } from './BattleFirstSightHint';
+import { AllyAidBar } from './AllyAidBar';
+import { buildAllyAidBarText } from '../../core/systems/diplomacy/AllyAidBarModel';
+import { loadAllyAidBattleTuning } from '../../core/systems/diplomacy/AllyAidArrival';
 import { DefenseDeployGuide } from './DefenseDeployGuide';
 import { EnemyIntentView } from './EnemyIntentView';
 import { TroopType } from '../../core/config/Constants';
@@ -159,6 +162,9 @@ export class BattleScene extends Component {
   private defenseGuide: DefenseDeployGuide | null = null;
   /** 敵方新兵種／敵將招式首見提示（PROG-2-11601）；教學戰與守城戰不建立 */
   private firstSightHint: BattleFirstSightHint | null = null;
+  /** 底部盟軍列（PROG-2-12169）；本場沒有盟軍就不建 */
+  private allyAidBar: AllyAidBar | null = null;
+  private allyAidName: string | null = null;
   private enemyIntentView: EnemyIntentView | null = null;
   /** 守城保底券是否還在（用來偵測用券那一刻，PROG-2-10041） */
   private guardTicketHeld = false;
@@ -638,6 +644,17 @@ export class BattleScene extends Component {
         }
         this.defenseGuide = new DefenseDeployGuide(services().event, lookup, hint => services().event.emit('first-battle-guide', hint), 0);
       }
+      // 盟軍援軍（PROG-2-12169）：第 2 回合自動到場；底部盟軍列只顯示、不可拖
+      if (battleParams.allyAid && !battleParams.tutorial) {
+        this.ctrl?.configureAllyAid({ generalName: battleParams.allyAid.generalName, troop: battleParams.allyAid.troop as TroopType, ref: battleParams.allyAid.ref });
+        this.allyAidName = battleParams.allyAid.generalName;
+        if (this.ctrl) this.ctrl.onAllyAidChanged = () => this.refreshBattleViews();
+        const canvas = this.getCanvasNode();
+        if (canvas) {
+          this.allyAidBar = new AllyAidBar();
+          this.allyAidBar.mount(canvas);
+        }
+      }
       // 新鮮感提示（PROG-2-11601）：只在非教學、非守城戰；沿用教學浮窗，不新增版面
       if (!battleParams.tutorial && !this.defenseGuide) {
         this.firstSightHint = new BattleFirstSightHint(services().event, hint => services().event.emit('first-battle-guide', hint));
@@ -784,7 +801,8 @@ export class BattleScene extends Component {
       installQaBattleHooks(g, g?.window?.location?.search, {
         spawnTroop: (faction, troop, lane, depth) => this.ctrl?.qaSpawnTroop(faction as Faction, troop, lane, depth) ?? null,
         listUnits: () => ({
-          state: Array.from(this.ctrl?.state?.units?.values() ?? []).map((u: any) => ({ id: u.id, faction: u.faction, type: u.type, lane: u.lane, depth: u.depth, hp: u.currentHp })),
+          // generalId：武將單位的武將代號（GeneralUnit.templateId），小兵為 null，方便 QA 指定武將
+          state: Array.from(this.ctrl?.state?.units?.values() ?? []).map((u: any) => ({ id: u.id, faction: u.faction, type: u.type, generalId: u.templateId ?? null, name: u.name ?? null, lane: u.lane, laneNo: (u.lane ?? -1) + 1, depth: u.depth, hp: u.currentHp })),
           views: this.unitRenderer?.qaViewUnitIds?.() ?? [],
         }),
         castUltimate: (generalId, faction, effectKey) => this.battleUIBridge?.qaPlayUltimate(generalId, faction as Faction, effectKey) ?? null,
@@ -794,6 +812,30 @@ export class BattleScene extends Component {
           return this.ctrl?.qaKillTroop(unitId) ?? false;
         },
         castUnit: (unitId) => this.unitRenderer?.qaPlayUnitCast(unitId) ?? false,
+        forceDuel: () => this.ctrl?.startGeneralDuel() ?? 'no-controller',
+        setFeatsOpen: (open) => this.battleUIBridge?.qaSetFeatsOpen(open) ?? false,
+        appendLog: (text) => this.battleUIBridge?.qaAppendLog(text) ?? false,
+        showTurnTip: (turn) => this.tutorialHint?.qaShowTurnTip(turn) ?? false,
+        defeatGeneral: (unitId) => this.ctrl?.qaKillTroop(unitId) ?? false,
+        applyBuffs: (unitId, count) => this.ctrl?.qaApplyStatusBurst(unitId, count) ?? 0,
+        healAllies: (amount) => this.ctrl?.qaHealAllies(amount) ?? 0,
+        critHit: (unitId, damage) => this.ctrl?.qaCritHit(unitId, damage) ?? false,
+        spawnGeneral: async (side, generalId) => {
+          // 沒指定武將時：我方趙雲、敵方呂布（資料表都有）；讀不到武將回 null，不拋錯
+          const faction = side === 'enemy' ? Faction.Enemy : Faction.Player;
+          const id = generalId ?? (faction === Faction.Player ? 'zhao-yun' : 'lu-bu');
+          try {
+            const general = await createGeneral(id, faction);
+            return this.ctrl?.qaSpawnGeneralUnit(general) ?? null;
+          } catch {
+            return null;
+          }
+        },
+        allyAidState: () => (this.ctrl && this.allyAidName ? { name: this.allyAidName, ...this.ctrl.getAllyAidReport(), debug: this.ctrl.getAllyAidDebug(), turn: services().battle.getSnapshot().turn, bar: this.allyAidBar?.debugState() ?? null } : null),
+        useWeatherItem: (item) => {
+          const r = this.ctrl?.useWeatherItem(item as any);
+          return r ? (r.ok ? 'ok' : (r.reason ?? 'not-ok')) : 'no-controller';
+        },
       });
       g.__qaBattleUnits = () => {
         const units = this.ctrl?.state?.units;
@@ -1065,6 +1107,9 @@ export class BattleScene extends Component {
     if (currentGeneral) {
       if (this.battleUIBridge) this.battleUIBridge.refreshTacticSummary();
       else this.battleScenePanel?.setTacticSummary(buildTacticSummary(currentGeneral).label, this.ctrl.getPlayerTacticPointState());
+    }
+    if (this.allyAidBar && this.allyAidName) {
+      this.allyAidBar.show(buildAllyAidBarText(this.allyAidName, loadAllyAidBattleTuning().arrivalTurn, this.ctrl.getAllyAidReport()));
     }
     this.hud?.setPlayerTallySetLabels?.(this.ctrl.activePlayerTallySetLabels);
     if (currentGeneral) this.hud?.setPlayerVitality?.(currentGeneral.vitality, currentGeneral.maxVitality);

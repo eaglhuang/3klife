@@ -6,7 +6,7 @@
     "min": 0,
     "max": 100,
     "tiers": [
-      { "id": "EXCELLENT", "label": "絕好調", "minMood": 80, "gainPct": 118 },
+      { "id": "EXCELLENT", "label": "絕好調", "minMood": 80, "gainPct": 116 },
       { "id": "GOOD", "label": "好調", "minMood": 60, "gainPct": 110 },
       { "id": "NORMAL", "label": "普通", "minMood": 30, "gainPct": 100 },
       { "id": "LOW", "label": "不調", "minMood": 10, "gainPct": 92 },

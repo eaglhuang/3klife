@@ -121,6 +121,14 @@ export class CivilianStreetLayer {
         return count;
     }
 
+    /** 依時段人潮設定可見路人數：不足就補建，多的隱藏（節點重用，不銷毀）；回傳實際可見數 */
+    public setCrowd(target: number): number {
+        const want = Math.max(0, Math.floor(target));
+        if (this.walkers.length < want) this.addWalkers(want - this.walkers.length);
+        this.walkers.forEach((w, i) => { w.view.root.active = i < want; });
+        return want;
+    }
+
     /** 畫面上可見的路人數（驗收與除錯用） */
     public visibleCount(): number {
         return this.walkers.filter((w) => w.view.root.active).length;

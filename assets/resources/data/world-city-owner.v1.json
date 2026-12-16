@@ -1,0 +1,19 @@
+{
+  "schema": "world-city-owner.v1",
+  "version": 1,
+  "note": "天下大地圖逐城歸屬（暫定，數值可自訂）。州歸屬仍來自大廳勢力圖；此檔只列「與所在州持有者不同」的飛地城：城 id → 勢力 id（勢力 id 同 hall-map-events 的 nationColors）。該勢力目前沒有任何一州時，該飛地不生效，城回到所在州持有者。（PROG-2-12276：徐州改為劉備（shu）持下邳首都與廣陵、陶謙（taoqian）持彭城與郯，兩國不再是一邊獨大。）",
+  "overrides": {
+    "luoyang": "dongzhuo",
+    "pengcheng": "taoqian",
+    "tan": "taoqian",
+    "beihai": "kongrong",
+    "jicheng": "gongsunzan",
+    "zhuo": "gongsunzan",
+    "tianshui": "mateng",
+    "jincheng": "mateng",
+    "nanzhai": "nanman",
+    "shouchun": "sunjian",
+    "wan": "liubiao",
+    "jiangling": "liubiao"
+  }
+}

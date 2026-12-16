@@ -18,6 +18,7 @@ import {
 import {
     GIFT_LEVELS,
     GIFT_TAGS,
+    GIFT_TAGS_PARTIAL,
     GiftReactionService,
     giftTagPath,
     type GiftLevel,
@@ -87,6 +88,44 @@ export function createFestiveGiftLineSuite(): TestSuite {
                 }
             }
         }
+    });
+
+    suite.test('資料：部分覆蓋的送禮 tag（gambling 等 9 類）四語系都有檔；只有喜好等級的句；喜好等級一致', () => {
+        for (const tag of GIFT_TAGS_PARTIAL) {
+            const base = readJson(`gift/zh-TW/${tag}.json`) as Record<string, { relation: string; lines: Record<string, string[]> }>;
+            assert.isTrue(Object.keys(base).length > 0, `${tag} 無武將`);
+            for (const gid of Object.keys(base)) {
+                const rel = base[gid].relation;
+                assert.isTrue(rel === 'loved' || rel === 'liked' || rel === 'disliked', `${tag}/${gid} relation 非法：${rel}`);
+                assert.equals(2, base[gid].lines[rel].length, `${tag}/${gid} 句數`);
+            }
+            for (const loc of FESTIVE_LOCALES) {
+                const file = readJson(`gift/${loc}/${tag}.json`) as typeof base;
+                assert.equals(Object.keys(base).length, Object.keys(file).length, `${loc}/${tag} 武將數`);
+                for (const gid of Object.keys(base)) {
+                    assert.equals(base[gid].relation, file[gid].relation, `${loc}/${tag}/${gid} 喜好等級不同`);
+                    assert.equals(2, file[gid].lines[file[gid].relation].length, `${loc}/${tag}/${gid} 句數`);
+                }
+            }
+        }
+        const gambling = readJson('gift/zh-TW/tag_gambling.json') as Record<string, { relation: string; lines: Record<string, string[]> }>;
+        const disliked = Object.values(gambling).filter((e) => e.relation === 'disliked').length;
+        assert.isTrue(disliked >= 135, `tag_gambling 討厭武將不足 135：${disliked}`);
+    });
+
+    suite.test('送禮：部分覆蓋 tag（tag_gambling）可載入，討厭者取到討厭句，未列武將退回通用句', async () => {
+        const loader = new FakeLoader({
+            'data/dialogue/generic/zh-TW': { season: {}, gift: { loved: ['通用愛'], liked: ['通用喜'], neutral: ['通用平'], disliked: ['通用厭'] } },
+            'data/dialogue/gift/zh-TW/tag_gambling': {
+                'cao-cao': { relation: 'disliked', lines: { loved: [], liked: [], neutral: [], disliked: ['骰子拿走。', '此物不入帳。'] } },
+            },
+        });
+        const svc = new GiftReactionService({ loader, locale: () => 'zh-TW', random: seqRandom([0]) });
+        assert.isTrue(await svc.ensureTag('tag_gambling'));
+        assert.equals('disliked', svc.levelOf('cao-cao', 'tag_gambling') ?? '');
+        assert.equals('骰子拿走。', svc.pick('cao-cao', 'tag_gambling')?.text ?? '');
+        assert.equals('通用愛', svc.pick('nobody', 'tag_gambling', 'loved')?.text ?? '');
+        assert.equals(null, svc.levelOf('nobody', 'tag_gambling'));
     });
 
     suite.test('資料：通用句每語系有應景各時節與四個送禮等級；全部資料無禁字', () => {

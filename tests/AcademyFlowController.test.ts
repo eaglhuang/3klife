@@ -6,6 +6,7 @@
  *
  * Unity 對照：EditMode Test 驗證 Presenter 的狀態機與 ViewModel。
  */
+import { AcademyActionError } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
@@ -498,7 +499,7 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.equals('', problems.join(';'));
     });
 
-    suite.test('修業畫面：潁川清談手牌與事件選項顯示；blocked 時訓練與休息不可按', async () => {
+    suite.test('修業畫面：潁川清談手牌與事件選項顯示；blocked 時訓練與休息仍可按（按下去跳提示）', async () => {
         const h = await harness();
         await h.ctrl.openEnroll();
         await h.ctrl.enroll();
@@ -507,9 +508,35 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         g.eventPending = 'EVT_SHUIJING_QUESTION';
         const view = sessionView({ snapshot: snap, childName: '少主', mode: 'idle', settle: null, notice: '', pickedCards: [] });
         assert.isTrue(view.actives.btnAcEventA && view.actives.btnAcEventB);
-        assert.isFalse(view.enabled.btnAcRest);
-        assert.isFalse(view.enabled.btnAcTrain_int);
+        assert.isTrue(view.enabled.btnAcRest);
+        assert.isTrue(view.enabled.btnAcTrain_int);
         assert.isTrue(view.texts.acEventALabel.indexOf('兵爭') >= 0);
+    });
+
+    suite.test('被清談／事件擋住的失敗：提示白話「請先完成清談或事件」，不顯示操作失敗', async () => {
+        const h = await harness();
+        const failText = (h.ctrl as unknown as { _failText(e: unknown, k: string): string })._failText.bind(h.ctrl);
+        const blocked = failText(new AcademyActionError('須先完成學府專屬互動 EVENT'), 'sess.err.action');
+        assert.contains(blocked, '請先完成清談或事件');
+        assert.isTrue(blocked.indexOf('失敗') < 0, blocked);
+    });
+
+    suite.test('期中考三選一做完：跳出期中結果，其他打斷不跳', async () => {
+        const h = await harness();
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        const prev = JSON.parse(JSON.stringify(h.port.record!.committed)) as AcademyStateSnapshot;
+        prev.pendingInterrupt = 'MIDTERM';
+        const next = JSON.parse(JSON.stringify(prev)) as AcademyStateSnapshot;
+        next.pendingInterrupt = null;
+        next.chronicles = [...prev.chronicles, { turn: 18, kind: 'MIDTERM_MISSED', title: 'x', description: 'ui.academy.chronicle.desc.midterm_missed', descArgs: [1000, -10, 5] } as never];
+        const report = (h.ctrl as unknown as { _reportMidtermResult(a: unknown, p: unknown, n: unknown): void })._reportMidtermResult.bind(h.ctrl);
+        const before = h.toasts.length;
+        report({ actionType: 'RESOLVE_INTERRUPT', selectedOptionId: 'BALANCE' }, prev, next);
+        assert.equals(before + 1, h.toasts.length);
+        report({ actionType: 'TRAIN', targetStat: 'str' }, prev, next);
+        report({ actionType: 'RESOLVE_INTERRUPT', selectedOptionId: 'a' }, { ...prev, pendingInterrupt: 'SEASON_EVENT' }, next);
+        assert.equals(before + 1, h.toasts.length, '訓練與其他打斷不跳期中結果');
     });
 
     suite.test('學識點與師承提示：畫面顯示餘額、提示用戰法名，紀事不露原始 id', async () => {
@@ -1109,6 +1136,58 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         await h2.ctrl.openEnroll();
         await h2.ctrl.enroll();
         assert.isTrue(bank2.calls.every((c) => c.locale === 'zh-TW'), '不支援的語系退回繁中');
+    });
+
+    suite.test('出身天賦：入學時依 childOrigin 套用開局五維；沒有出身來源就原樣（12/12 傳承專家裁決）', async () => {
+        resetAcademyEnrollRules();
+        const base = child();
+        const h0 = await harness({ roster: [base] });
+        await h0.ctrl.openEnroll();
+        await h0.ctrl.enroll();
+        const plain = h0.port.record!.committed.stats;
+        const h1 = await harness({ roster: [base], extra: { childOrigin: () => 'biological' } });
+        await h1.ctrl.openEnroll();
+        await h1.ctrl.enroll();
+        const s1 = h1.port.record!.committed;
+        assert.equals(plain.str + 2, s1.stats.str, '親生開局力 +2');
+        assert.equals(plain.lea + 1, s1.stats.lea, '親生開局統 +1');
+        assert.equals('biological', s1.childOrigin);
+        const h2 = await harness({ roster: [base], extra: { childOrigin: () => null } });
+        await h2.ctrl.openEnroll();
+        await h2.ctrl.enroll();
+        assert.equals(plain.str, h2.port.record!.committed.stats.str, '取不到出身就沒有天賦');
+    });
+
+    suite.test('傳承提示：入學時帶父母戰法，快照有起手提示；沒有父母戰法就沒有（接線）', async () => {
+        resetAcademyEnrollRules();
+        const base = child();
+        const h0 = await harness({ roster: [base] });
+        await h0.ctrl.openEnroll();
+        await h0.ctrl.enroll();
+        const none = h0.port.record!.committed.academyHintCounts ?? {};
+        const h1 = await harness({ roster: [base], extra: { parentTactics: () => ['tactic-legacy-x', 'tactic-legacy-x'] } });
+        await h1.ctrl.openEnroll();
+        await h1.ctrl.enroll();
+        const s1 = h1.port.record!.committed;
+        assert.equals(1, s1.academyHintCounts?.['tactic-legacy-x'], '父母戰法成為起手提示 Lv1');
+        assert.isTrue(s1.academyHintCandidates?.includes('tactic-legacy-x') ?? false, '併入提示候選');
+        assert.isTrue(none['tactic-legacy-x'] === undefined, '沒父母戰法就沒有');
+    });
+
+    suite.test('適性徽章：快照有適性時訓練區小字顯示等級；沒有（旗標關閉或舊存檔）就不顯示（接線 #7）', async () => {
+        resetAcademyEnrollRules();
+        const h = await harness();
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        assert.isFalse(String(h.session.last!.texts.acBias_str).includes('適性'), '沒有適性不顯示');
+        const store = (h.ctrl as unknown as { _store: { read(): { committed: { aptitude?: Record<string, string> } }; write(r: unknown): void } })._store;
+        const rec = store.read();
+        rec.committed.aptitude = { str: 'S', lea: 'A', int: 'B', pol: 'C', cha: 'D' };
+        store.write(rec);
+        h.ctrl.toggleLedger(true);
+        h.ctrl.toggleLedger(false);
+        assert.isTrue(String(h.session.last!.texts.acBias_str).includes('適性 S'), `acBias_str：${h.session.last!.texts.acBias_str}`);
+        assert.isTrue(String(h.session.last!.texts.acBias_cha).includes('適性 D'));
     });
 
     suite.test('導覽彈窗：剛處理完打斷的同一回合不連彈（新手 #7）', async () => {

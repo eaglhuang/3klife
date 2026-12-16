@@ -8,6 +8,7 @@ import {
     CHALLENGE_AFFIX_CONFIG,
     CHALLENGE_AFFIX_CONFIG_ERROR,
     COMBINED_AFFIX_PCT_CAP,
+    COMBINED_FACTOR_STAR_CAP,
     combineRotatingAndChallenge,
     challengeTotals,
     checkChallengeChoice,
@@ -16,6 +17,17 @@ import {
     listChallengeChoices,
     parseChallengeAffixConfig,
     previewChallengeRewards,
+    scaleChallengeEffects,
+    seasonChallengeOf,
+    seasonChallengeTotals,
+    SEASON_CHALLENGE_RULES,
+    CHALLENGE_STAT_GROUPS,
+    CHALLENGE_STAT_GROUPS_ERROR,
+    challengeGainGroupOf,
+    challengeTrainGainPct,
+    parseChallengeStatGroups,
+    SEASON_CHALLENGE_RULES_ERROR,
+    parseSeasonChallengeRules,
     type ChallengeAffixConfig,
 } from '../assets/scripts/core/systems/nurture/AcademyChallengeAffix';
 
@@ -146,6 +158,106 @@ export function createAcademyChallengeAffixSuite(): TestSuite {
         const neg = combineRotatingAndChallenge({ ...base, fatigueGainPct: -40 }, { ...base, fatigueGainPct: -40 });
         assert.equals(-COMBINED_AFFIX_PCT_CAP, neg.fatigueGainPct);
         assert.isTrue(combineRotatingAndChallenge({ ...base, supportDisabled: true }, base).supportDisabled);
+    });
+
+    suite.test('輪替與挑戰詞綴合併：因子星數加成也封頂', () => {
+        const base = challengeTotals([]);
+        const star = (n: number) => ({ ...base, factorStarBonus: n });
+        assert.equals(COMBINED_FACTOR_STAR_CAP, combineRotatingAndChallenge(star(2), star(2)).factorStarBonus);
+        assert.equals(-COMBINED_FACTOR_STAR_CAP, combineRotatingAndChallenge(star(-2), star(-1)).factorStarBonus);
+        assert.equals(2, combineRotatingAndChallenge(star(1), star(1)).factorStarBonus, '未超限原值');
+        assert.equals(1, combineRotatingAndChallenge(star(1), star(0)).factorStarBonus);
+    });
+
+    suite.test('學年挑戰：第一學年關閉，第二學年起每季一個，旗標關閉時不出', () => {
+        const rules = { ...SEASON_CHALLENGE_RULES, enabled: true };
+        assert.isTrue(SEASON_CHALLENGE_RULES.enabled === false, '預設旗標關閉');
+        assert.isTrue(seasonChallengeOf(1, rules, ON) === null, '第一學年第 1 回合為 null');
+        assert.isTrue(seasonChallengeOf(18, rules, ON) === null, '第一學年末仍為 null');
+        const pick = seasonChallengeOf(19, rules, ON);
+        assert.isTrue(pick !== null, '第二學年第一季有挑戰');
+        assert.isTrue(seasonChallengeOf(28, rules, ON) !== null, '第二學年第二季有挑戰');
+        assert.isTrue(seasonChallengeOf(19, SEASON_CHALLENGE_RULES, ON) === null, '季規則旗標關閉為 null');
+        assert.isTrue(seasonChallengeOf(19, rules, CHALLENGE_AFFIX_CONFIG) === null, '選擇旗標關閉為 null');
+    });
+
+    suite.test('學年挑戰：只從已接上訓練的詞綴抽；池子空了就不出', () => {
+        const rules = { ...SEASON_CHALLENGE_RULES, enabled: true };
+        const base = ON.affixes[0];
+        const unwired = { ...base, id: 'test-unwired', effects: [{ type: 'fatigueGainPct' as const, target: 'all' as const, value: 10 }] };
+        const wired = { ...base, id: 'test-wired', effects: [{ type: 'courseGainPct' as const, target: 'martial' as const, value: 10 }] };
+        assert.isTrue(seasonChallengeOf(19, rules, { ...ON, affixes: [unwired] }) === null, '沒接上的詞綴池空 → 不出');
+        const pick = seasonChallengeOf(19, rules, { ...ON, affixes: [unwired, wired] });
+        assert.isTrue(pick !== null && pick.id === wired.id, '只抽到接上的 wired 詞綴');
+    });
+
+    suite.test('學年挑戰：季長取設定檔 turnsPerSeason，同一季不換人', () => {
+        const rules = { ...SEASON_CHALLENGE_RULES, enabled: true };
+        const a = seasonChallengeOf(19, rules, ON);
+        const b = seasonChallengeOf(27, rules, ON);
+        assert.isTrue(a !== null && b !== null && a.id === b.id, '同一季內（19～27）同一詞綴');
+    });
+
+    suite.test('強度初值 ±5%：效果值縮放後取整，符號可切', () => {
+        const eff = [{ type: 'fatigueGainPct' as const, target: 'all' as const, value: 30 }];
+        assert.equals(32, scaleChallengeEffects(eff, { ...SEASON_CHALLENGE_RULES, strengthSign: 1 })[0].value, '+5% → 31.5 取整為 32');
+        assert.equals(29, scaleChallengeEffects(eff, { ...SEASON_CHALLENGE_RULES, strengthSign: -1 })[0].value, '-5% → 28.5 取整為 29（Math.round 半數進位）');
+    });
+
+    suite.test('學年挑戰：季加總回傳與旗標關閉時的空加總', () => {
+        const rules = { ...SEASON_CHALLENGE_RULES, enabled: true };
+        const off = seasonChallengeTotals(1, rules, ON);
+        assert.equals(0, off.fatigueGainPct, '第一學年空加總');
+        const on = seasonChallengeTotals(19, rules, ON);
+        assert.isTrue(on.fatigueGainPct !== 0 || on.injuryRatePct !== 0 || on.courseGainPct.strategy !== 0 || on.restRecoveryPct !== 0 || on.gambleSuccessPct !== 0 || on.supportDisabled || on.summerBiasPct.strategy !== 0 || on.factorStarBonus !== 0, '第二學年有加總');
+    });
+
+    suite.test('學年挑戰季規則：JSON 載入無錯，數值與原預設一致（旗標關閉）', () => {
+        const raw = JSON.parse(fs.readFileSync(path.join(dataDir, 'data', 'academy-season-challenge-rules.json'), 'utf8'));
+        assert.equals(null, SEASON_CHALLENGE_RULES_ERROR, '季規則解析無錯');
+        assert.isTrue(SEASON_CHALLENGE_RULES.enabled === false, '預設旗標關閉');
+        assert.equals(2, SEASON_CHALLENGE_RULES.startYear, '第二學年起');
+        assert.equals(1, SEASON_CHALLENGE_RULES.perSeason, '每季一個');
+        assert.equals(5, SEASON_CHALLENGE_RULES.initialStrengthPct, '強度 5%');
+        assert.equals(1, SEASON_CHALLENGE_RULES.strengthSign, '效果加強');
+        assert.equals(JSON.stringify(SEASON_CHALLENGE_RULES), JSON.stringify(parseSeasonChallengeRules(raw)), '與 JSON 解析結果一致');
+        assert.throws(() => parseSeasonChallengeRules({ ...raw, strengthSign: 2 }), '非法符號要丟錯');
+    });
+
+    suite.test('課程成長分組 JSON：載入無錯，武力／統率＝武藝、智力／政治＝策略、魅力＝生活，與 AcademySchoolEvent 對應一致', () => {
+        const raw = JSON.parse(fs.readFileSync(path.join(dataDir, 'data', 'academy-challenge-stat-groups.json'), 'utf8'));
+        assert.equals(null, CHALLENGE_STAT_GROUPS_ERROR, '分組解析無錯');
+        assert.equals(JSON.stringify({ martial: ['str', 'lea'], strategy: ['int', 'pol'], life: ['cha'] }), JSON.stringify(CHALLENGE_STAT_GROUPS), '分組內容');
+        assert.equals('martial', challengeGainGroupOf('str'));
+        assert.equals('martial', challengeGainGroupOf('lea'));
+        assert.equals('strategy', challengeGainGroupOf('int'));
+        assert.equals('strategy', challengeGainGroupOf('pol'));
+        assert.equals('life', challengeGainGroupOf('cha'));
+        assert.equals(null, challengeGainGroupOf('str', null), '分組不可用時無對應');
+        assert.throws(() => parseChallengeStatGroups({ groups: { ...raw.groups, life: ['cha', 'str'] } }), '同一屬性重複歸組要丟錯');
+        assert.throws(() => parseChallengeStatGroups({ groups: { ...raw.groups, all: ['str', 'lea', 'int', 'pol'] } }), 'all 必須等於三組聯集');
+        assert.throws(() => parseChallengeStatGroups({ groups: { ...raw.groups, martial: ['str', 'lea', 'xyz'] } }), '未知屬性要丟錯');
+    });
+
+    suite.test('挑戰加成：旗標關閉時每個屬性都是 0', () => {
+        for (const stat of ['str', 'lea', 'int', 'pol', 'cha'] as const) {
+            assert.equals(0, challengeTrainGainPct(19, stat), `${stat} 旗標關閉為 0`);
+        }
+    });
+
+    suite.test('挑戰加成：旗標開時依分組取 courseGainPct；與輪替詞綴相加後夾在 ±50', () => {
+        const rules = { ...SEASON_CHALLENGE_RULES, enabled: true };
+        let turn = -1;
+        for (let t = 19; t < 40 && turn < 0; t++) if (challengeTrainGainPct(t, 'str', null, rules, ON) !== 0) turn = t;
+        assert.isTrue(turn >= 19, '第二學年起應有一季帶課程成長加成');
+        const total = seasonChallengeTotals(turn, rules, ON);
+        assert.equals(total.courseGainPct.martial, challengeTrainGainPct(turn, 'str', null, rules, ON), '武力跟武藝組');
+        assert.equals(total.courseGainPct.martial, challengeTrainGainPct(turn, 'lea', null, rules, ON), '統率跟武藝組');
+        assert.equals(total.courseGainPct.strategy, challengeTrainGainPct(turn, 'pol', null, rules, ON), '政治跟策略組');
+        const rot = { ...total, courseGainPct: { strategy: 0, martial: 40, life: 0 } };
+        const ch = total.courseGainPct.martial;
+        assert.equals(Math.min(COMBINED_AFFIX_PCT_CAP, 40 + ch), challengeTrainGainPct(turn, 'str', rot, rules, ON), '輪替 +40 與挑戰相加後夾在上限');
+        assert.equals(0, challengeTrainGainPct(1, 'str', null, rules, ON), '第一學年為 0');
     });
 
     return suite;

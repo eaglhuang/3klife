@@ -8,6 +8,7 @@ import { resolveAiDeployPreference, deployPreferenceForTroops } from '../../core
 import {
   EVENT_NAMES,
   Faction,
+  StatusEffect,
   GAME_CONFIG,
   TerrainType,
   TroopType,
@@ -20,13 +21,13 @@ import type { AiDifficultyEntry, AiIqLevel } from "../../core/systems/AiDifficul
 import { aiShouldUseUltimate, raiseIqToFloor, type AiUltimateRules } from '../../core/systems/AiUltimateDecision';
 import { aiUltimateFamilyPermits } from '../../core/systems/AiUltimateFamilyRule';
 import { isUltimateSlotUnlocked } from '../../core/systems/UltimateSlotUnlock';
-import { TroopUnit } from "../../core/models/TroopUnit";
+import { TroopUnit, type TroopStats } from "../../core/models/TroopUnit";
 import { BattleUnitSpawner, type TroopDataTable } from '../runtime/BattleUnitSpawner';
 import { applySoloBreachAtTurnStart } from '../runtime/BattleSoloBreach';
 import { BattleState, TerrainGrid } from "../models/BattleState";
 import type { BattleResult } from "../BattleTypes";
 import { detectWeatherTransition, validateWeatherSchedule, weatherForTurn, type WeatherScheduleEntry } from "../../core/systems/WeatherSchedule";
-import { WEATHER_ITEM_TARGET, weatherItemActiveAt, type WeatherItemId, type WeatherItemOverride } from "../../core/systems/WeatherItem";
+import { WEATHER_ITEM_DURATION_TURNS, WEATHER_ITEM_TARGET, weatherItemActiveAt, type WeatherItemId, type WeatherItemOverride } from "../../core/systems/WeatherItem";
 import { EnemyAI, AI_USABLE_TYPES } from "./EnemyAI";
 import { getAIDeployCount } from '../../core/systems/AiDeployCount';
 import { type BattleSkillProfile, isBattleSkillImplemented, resolveBattleSkillProfile, resolveBattleSkillTargetMode } from '../skills/BattleSkillProfiles';
@@ -142,6 +143,8 @@ import { estimateHealValue, hasChokePointLane, hasDenseArea } from '../shared/En
 import { hasPendingPlayerActions } from './PendingPlayerActions';
 import { resolveEnemyInitialDeployment, type EnemyInitialDeploymentEntry } from '../shared/EnemyInitialDeployment';
 import { DEFAULT_TIME_UP_JUDGEMENT, isTimeUpRule, parseTimeUpJudgementConfig, type TimeUpJudgementConfig, type TimeUpRule } from "../../core/systems/TimeUpJudgement";
+import { allyAidStatusFromUnits, isAllyArrivalDue, loadAllyAidBattleTuning, pickAllyArrivalLanes, pickLaneByScore, type AllyLaneFacts, type AllyPersona, type AllyAidRef } from "../../core/systems/diplomacy/AllyAidArrival";
+import type { AidAllyStatus } from "../../core/systems/diplomacy/AllyAidFlow";
 import { DEFAULT_DEFENSE_BATTLE, defenseReinforceAllowance, parseDefenseBattleConfig, type DefenseBattleConfig } from "../../core/systems/DefenseBattle";
 
 /**
@@ -362,6 +365,11 @@ export class BattleController {
   ): void {
     this.state.reset(playerGeneral, enemyGeneral, terrainGrid, weather, battleTactic);
     this.leakHintedLanes.clear();
+    // 盟軍援軍：開戰清空，需要時在 initBattle 之後呼叫 configureAllyAid
+    this.allyAid = null;
+    this.allyAidArrived = false;
+    this.allyAidUnits = [];
+    this.allyAidLanes = [];
     this.state.aiDifficulty = aiDifficulty;
     this.state.aiDuelAcceptThreshold = null;
     this.state.aiSpGainModifier = 1;
@@ -2201,6 +2209,8 @@ export class BattleController {
   private weatherItemOverride: WeatherItemOverride | null = null;
   /** 本場已用過的天氣道具；每場每種只能用一次 */
   private readonly usedWeatherItems = new Set<WeatherItemId>();
+  /** 道具生效前的天氣：沒有排程時，道具到期要回到這個天氣（開場帶入的天氣），不能被打回預設晴天 */
+  private weatherBeforeItem: Weather | null = null;
 
   /**
    * 使用天氣道具（APT-15 / PROG-2-0930）：立即改變本場天氣，生效 3 回合後回到排程天氣。
@@ -2212,16 +2222,36 @@ export class BattleController {
     }
     const turn = services().battle.getSnapshot().turn;
     this.usedWeatherItems.add(item);
+    if (this.state.weatherSchedule.length === 0 && this.weatherBeforeItem === null) {
+      this.weatherBeforeItem = this.state.weather;
+    }
     this.weatherItemOverride = { weather: WEATHER_ITEM_TARGET[item], startTurn: turn };
     this.applyWeatherForTurn(turn);
+    this.announceWeatherItem(item, turn);
     return { ok: true, weather: this.state.weather };
+  }
+
+  /** 道具使用提示：發適性台詞事件（戰報＋Toast），玩家知道道具生效與持續回合 */
+  private announceWeatherItem(item: WeatherItemId, turn: number): void {
+    const key = item === 'wind-prayer' ? 'battle.weatherItem.windUsed' : 'battle.weatherItem.rainUsed';
+    const line = services().i18n.t(key, String(WEATHER_ITEM_DURATION_TURNS));
+    services().event.emit(EVENT_NAMES.AptitudeDialogue, { turn, line });
+  }
+
+  /** 道具天氣在本回合是最後一回合時提醒下回合恢復 */
+  private announceWeatherItemExpiring(turn: number): void {
+    const o = this.weatherItemOverride;
+    if (!o || turn !== o.startTurn + WEATHER_ITEM_DURATION_TURNS - 1 || turn === o.startTurn) return;
+    services().event.emit(EVENT_NAMES.AptitudeDialogue, { turn, line: services().i18n.t('battle.weatherItem.expiring') });
   }
 
   /** 依排程套用指定回合的天氣；道具生效中時以道具天氣為準。天氣改變時發出 WeatherChanged 事件。沒有排程也沒有道具時不動 */
   private applyWeatherForTurn(turn: number): void {
     const schedule = this.state.weatherSchedule;
     if (schedule.length === 0 && !this.weatherItemOverride) return;
-    const scheduled = detectWeatherTransition(schedule, turn).current;
+    const scheduled = schedule.length === 0 && this.weatherBeforeItem !== null
+      ? this.weatherBeforeItem
+      : detectWeatherTransition(schedule, turn).current;
     const current = weatherItemActiveAt(this.weatherItemOverride, turn) ?? scheduled;
     const previous = this.state.weather;
     this.state.weather = current;
@@ -2280,6 +2310,7 @@ export class BattleController {
     const weatherBefore = this.state.weather;
     this.applyWeatherForTurn(svc.battle.getSnapshot().turn);
     this.announceAptitudeDialogue(weatherBefore !== this.state.weather);
+    this.announceWeatherItemExpiring(services().battle.getSnapshot().turn);
     this.turnManager.refreshForNextTurn();
     this.orderRefusedThisTurn = this.rollOrderRefusal();
     applySoloBreachAtTurnStart(
@@ -2288,6 +2319,7 @@ export class BattleController {
       this.playerGeneralUnitId,
     );
     this.refreshKinAura();
+    this.maybeArriveAlly(svc.battle.getSnapshot().turn);
     this.tileBuffLifecycleManager.spawnTileBuffsForTurn();
     this.publishEnemyIntent();
   }
@@ -2419,6 +2451,98 @@ export class BattleController {
     this.applyTutorialRules();
   }
   private _tutorialBattle = false;
+
+  /** 盟軍援軍設定（PROG-2-12167）：第 2 回合自動到場；null 代表本場沒有援軍 */
+  private allyAid: { readonly generalName: string; readonly troop: TroopType; readonly persona?: AllyPersona; readonly ref?: AllyAidRef } | null = null;
+  private allyAidArrived = false;
+  /** 到場的路（1 起算，供診斷與提示） */
+  private allyAidLanes: number[] = [];
+  /** 盟軍狀態變動時通知畫面（盟軍列換字）；由 BattleScene 設定 */
+  public onAllyAidChanged: (() => void) | null = null;
+  private allyAidUnits: TroopUnit[] = [];
+
+  /** 設定本場盟軍援軍（需在 initBattle 之後呼叫）；到場時機與隊數見 ally-aid-battle-tuning.json */
+  public configureAllyAid(config: { generalName: string; troop: TroopType; persona?: AllyPersona; ref?: AllyAidRef } | null): void {
+    this.allyAid = config;
+    this.allyAidArrived = false;
+    this.allyAidUnits = [];
+    this.allyAidLanes = [];
+  }
+
+  /** 戰後結算要用的盟軍識別（沒有盟軍回 null） */
+  public getAllyAidRef(): (AllyAidRef & { generalName: string }) | null {
+    return this.allyAid?.ref ? { ...this.allyAid.ref, generalName: this.allyAid.generalName } : null;
+  }
+
+  /** 戰場事實回報給戰後結算：援軍有沒有到場、到場後的狀態（全滅算受傷休養） */
+  public getAllyAidDebug(): { arrived: boolean; spawned: number; alive: number; lanes: number[] } {
+    return { arrived: this.allyAidArrived, spawned: this.allyAidUnits.length, alive: this.allyAidUnits.filter((u) => !u.isDead()).length, lanes: [...this.allyAidLanes] };
+  }
+
+  public getAllyAidReport(): { deployed: boolean; status: AidAllyStatus } {
+    const alive = this.allyAidUnits.filter((u) => !u.isDead()).length;
+    return { deployed: this.allyAidArrived, status: allyAidStatusFromUnits(this.allyAidArrived, alive) };
+  }
+
+  /** §5.11 挑路：壓力＝該路敵軍占比，缺口＝我方相對最多路的短缺，危險＝該路有敵方主將；逐隊挑最高分並移出候選 */
+  private pickAllyLanesByScore(open: readonly number[], playerCount: readonly number[], squadSize: number, persona: AllyPersona, weights: { pressure: number; gap: number; danger: number }): number[] {
+    const laneCount = GAME_CONFIG.GRID_LANES;
+    const enemyCount = new Array<number>(laneCount).fill(0);
+    let enemyTotal = 0;
+    for (const [, unit] of this.state.units) {
+      if (unit.faction === Faction.Enemy && !unit.isDead() && unit.lane >= 0 && unit.lane < laneCount) { enemyCount[unit.lane] += 1; enemyTotal += 1; }
+    }
+    const generalUnit = this.enemyGeneralUnitId ? this.state.units.get(this.enemyGeneralUnitId) : undefined;
+    const maxOwn = Math.max(1, ...playerCount);
+    const facts: AllyLaneFacts[] = [];
+    for (let lane = 0; lane < laneCount; lane++) {
+      facts.push({
+        pressure: enemyTotal > 0 ? enemyCount[lane] / enemyTotal : 0,
+        gap: (maxOwn - (playerCount[lane] ?? 0)) / maxOwn,
+        danger: generalUnit && generalUnit.lane === lane ? 1 : 0,
+      });
+    }
+    const remaining = [...open];
+    const picked: number[] = [];
+    for (let i = 0; i < squadSize; i++) {
+      const lane = pickLaneByScore(remaining, facts, persona, weights, laneCount);
+      if (lane === null) break;
+      picked.push(lane);
+      remaining.splice(remaining.indexOf(lane), 1);
+    }
+    return picked;
+  }
+
+  /** 回合開始時檢查援軍到場：自動生成幾隊我方小兵，不扣部署次數、不扣糧，之後由自動行動接手 */
+  private maybeArriveAlly(turn: number): void {
+    const cfg = this.allyAid;
+    const tuning = loadAllyAidBattleTuning();
+    if (!cfg || !isAllyArrivalDue(turn, this.allyAidArrived, tuning)) return;
+    const open: number[] = [];
+    const playerCount = new Array<number>(GAME_CONFIG.GRID_LANES).fill(0);
+    for (const [, unit] of this.state.units) {
+      if (unit.faction === Faction.Player && !unit.isDead() && unit.lane >= 0 && unit.lane < GAME_CONFIG.GRID_LANES) playerCount[unit.lane] += 1;
+    }
+    for (let lane = 0; lane < GAME_CONFIG.GRID_LANES; lane++) {
+      if (!this.state.getCell(lane, 0)?.occupantId && !this.combatResolver.isCellMovementBlocked(lane, 0)) open.push(lane);
+    }
+    const lanes = tuning.lanePick === 'laneScore'
+      ? this.pickAllyLanesByScore(open, playerCount, tuning.squadSize, cfg.persona ?? {}, tuning.laneWeights)
+      : pickAllyArrivalLanes(open, playerCount, tuning.squadSize, () => services().session.randomSource());
+    for (const lane of lanes) {
+      const unit = this.unitSpawner.spawnUnit(cfg.troop, Faction.Player, lane, 0, cfg.generalName, { militia: tuning.militia });
+      this.turnManager.markUnitDeployed(unit.id);
+      this.allyAidUnits.push(unit);
+    }
+    // 一隊都沒生成（開放路為空）不算到場：下個回合再試，避免只標記 deployed 卻畫面沒有援軍（QA 12/13）
+    if (this.allyAidUnits.length === 0) return;
+    this.allyAidArrived = true;
+    this.allyAidLanes = lanes.map((lane) => lane + 1);
+    const line = battleTr('battle.ally.arrived_lanes', '盟軍{0}的援兵從第 {1} 路趕到戰場！', cfg.generalName, this.allyAidLanes.join('、'));
+    services().event.emit(EVENT_NAMES.BattleSkillNotice, line);
+    // 列文字要在到場當下就換成「已到場」，不等下一次整頁刷新
+    this.onAllyAidChanged?.();
+  }
   /** 教學戰已提醒過「沒人守」的路線（PROG-2-9349） */
   private readonly leakHintedLanes = new Set<number>();
 
@@ -2507,6 +2631,75 @@ export class BattleController {
     const cell = this.state.getCell(lane, depth);
     if (!cell || cell.occupantId) return null;
     return this.unitSpawner.spawnUnit(troop as TroopType, faction, lane, depth).id;
+  }
+
+  /** 僅供 ?qaBattle=1 掛鉤：同一單位一次獲得 count 個不同狀態（與正式獲得路徑相同：BuffSystem＋BuffApplied）。回傳實際獲得數 */
+  public qaApplyStatusBurst(unitId: string, count: number): number {
+    const unit = this.state.units.get(unitId);
+    if (!unit || unit.currentHp <= 0) return 0;
+    const svc = services();
+    const effects = Object.values(StatusEffect).slice(0, Math.max(0, Math.floor(count)));
+    for (const effect of effects) {
+      svc.buff.applyBuff(unitId, effect, 3);
+      svc.event.emit(EVENT_NAMES.BuffApplied, { unitId, effect, turns: 3 });
+    }
+    return effects.length;
+  }
+
+  /** 僅供 ?qaBattle=1 掛鉤：我方所有存活單位各回復 amount（與正式治療相同的 UnitHealed 事件）。回傳治療人數 */
+  public qaHealAllies(amount: number): number {
+    const svc = services();
+    let healed = 0;
+    for (const unit of this.state.units.values()) {
+      if (unit.faction !== Faction.Player || unit.currentHp <= 0) continue;
+      unit.heal(amount);
+      svc.event.emit(EVENT_NAMES.UnitHealed, { unitId: unit.id, amount, hp: unit.currentHp, sourceId: 'qa', lane: unit.lane, depth: unit.depth });
+      healed += 1;
+    }
+    return healed;
+  }
+
+  /** 僅供 ?qaBattle=1 掛鉤：指定單位受到一次暴擊傷害（UnitDamaged，isCrit=true）；不會把單位打到陣亡 */
+  public qaCritHit(unitId: string, damage: number): boolean {
+    const unit = this.state.units.get(unitId);
+    if (!unit || unit.currentHp <= damage || damage <= 0) return false;
+    unit.currentHp -= damage;
+    services().event.emit(EVENT_NAMES.UnitDamaged, {
+      unitId, damage, hp: unit.currentHp, attackerId: null, attackerLane: null, attackerDepth: null,
+      defenderLane: unit.lane, defenderDepth: unit.depth, attackerFaction: null, damageSource: 'qa', isCrit: true, shieldAbsorbed: 0,
+    });
+    return true;
+  }
+
+  private qaGeneralSerial = 0;
+
+  /** 僅供 ?qaBattle=1 掛鉤：把一名武將放上場成武將單位（與開戰主將化身同構：TroopUnit＋player-general-／enemy-general- 前綴，帶 templateId 供 listUnits 讀出）。
+   *  我方放第 0 排、敵方放最後一排，取第一個空格；沒有空格回 null。不改 state.playerGeneral／enemyGeneral（主將不被換掉）。 */
+  public qaSpawnGeneralUnit(general: GeneralUnit): string | null {
+    const faction = general.faction;
+    const side = faction === Faction.Player ? 'player' : 'enemy';
+    const depth = faction === Faction.Player ? 0 : GAME_CONFIG.GRID_DEPTH - 1;
+    let lane = -1;
+    for (let l = 0; l < GAME_CONFIG.GRID_LANES; l++) {
+      const cell = this.state.getCell(l, depth);
+      if (cell && !cell.occupantId && !this.combatResolver.isCellMovementBlocked(l, depth)) { lane = l; break; }
+    }
+    if (lane < 0) return null;
+    const stats: TroopStats = {
+      hp: general.currentHp,
+      attack: services().formula.calculateGeneralAttack({ str: general.str, int: general.int, lea: general.lea, maxHp: general.maxHp }),
+      defense: 30,
+      moveRange: 2,
+      attackRange: 1,
+    };
+    const id = `${side}-general-qa-${++this.qaGeneralSerial}`;
+    const unit = new TroopUnit(id, TroopType.Infantry, faction, stats, general.name);
+    unit.currentHp = general.currentHp;
+    unit.moveTo(lane, depth);
+    Object.assign(unit, { templateId: general.templateId });
+    this.state.addUnit(unit);
+    services().event.emit(EVENT_NAMES.UnitDeployed, { unitId: id, lane, depth, faction, type: TroopType.Infantry, unitName: unit.name });
+    return id;
   }
 
   /** 僅供 ?qaBattle=1 掛鉤（PROG-2-11842）：把場上指定小兵打到陣亡，走正式陣亡路徑（UnitDied → 陣亡演出）。 */

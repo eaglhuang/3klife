@@ -1,0 +1,166 @@
+// @spec-source → 生活技能專屬玩法企劃表；PROG-2-12013
+/**
+ * LifeSkillPlayView — 專屬玩法的通用畫面端（不是 Component，由練習面板每幀呼叫 tick）
+ *
+ * 照玩法的「圖案元件表」建節點：背景（現有彈出插圖 + 向量底圖）、操作物、目標物、回饋特效，
+ * 以及該技能自己的操作鈕（圖案是技能相關形狀，不是通用色塊鈕）。狀態與判定全在 core/life/skillplay。
+ */
+import { Color, Graphics, LabelOutline, Node, Sprite, SpriteFrame, UITransform, resources } from 'cc';
+import type { PartState, PlayResult, SkillPlayEntry, SkillPlayInstance } from '../../../core/life/skillplay/SkillPlayTypes';
+import { drawShape } from './SkillPlayShapes';
+import type { ShapeStyle } from './SkillPlayShapes';
+import { fitLabel, makeLabel, newUiNode, placeBox } from './LifeUiKit';
+import type { Translate } from './LifePanelView';
+
+const C_TEXT = new Color(255, 255, 255, 255);
+const C_SUB = new Color(255, 230, 160, 255);
+
+interface PartNode {
+    readonly node: Node;
+    readonly g: Graphics;
+    readonly shape: SkillPlayEntry['def']['art'][number]['shape'];
+    readonly baseX: number;
+    readonly baseY: number;
+    readonly w: number;
+    readonly h: number;
+    key: string;
+}
+
+/** 玩法圖案與操作鈕佔玩法區高度的比例（其餘上方是說明字） */
+const PLAY_BAND = 0.8;
+
+export class LifeSkillPlayView {
+    private readonly area: Node;
+    private readonly inst: SkillPlayInstance;
+    private readonly parts = new Map<string, PartNode>();
+    private readonly statusLb;
+    private readonly twistLb;
+    private readonly ctrlNodes: Node[] = [];
+    private ended = false;
+    private readonly loaded: string[] = [];
+    private alive = true;
+
+    /**
+     * @param parent  放玩法區的節點（錨點左下、有 UITransform）
+     * @param rect    玩法區在 parent 內的矩形比例 [fx, fy, fw, fh]
+     */
+    constructor(
+        parent: Node,
+        rect: readonly [number, number, number, number],
+        entry: SkillPlayEntry,
+        private readonly t: Translate,
+        rng: () => number,
+        private readonly onEnd: (r: PlayResult) => void,
+    ) {
+        this.inst = entry.create(rng);
+        const pui = parent.getComponent(UITransform)!;
+        this.area = newUiNode('SkillPlayArea', parent);
+        placeBox(this.area, rect[0] * pui.width, rect[1] * pui.height, rect[2] * pui.width, rect[3] * pui.height);
+        const aw = this.area.getComponent(UITransform)!.width;
+        // 共用版面：上方 20% 是說明字區（狀態＋特色），玩法圖案與操作鈕全部縮進下方 80%，互不重疊
+        const ah = this.area.getComponent(UITransform)!.height * PLAY_BAND;
+        for (const a of entry.def.art) {
+            const n = newUiNode(a.id, this.area);
+            placeBox(n, a.fx * aw, a.fy * ah, a.fw * aw, a.fh * ah);
+            const g = n.addComponent(Graphics);
+            this.parts.set(a.id, { node: n, g, shape: a.shape, baseX: a.fx * aw, baseY: a.fy * ah, w: a.fw * aw, h: a.fh * ah, key: '' });
+            // 沒列在 view() 的靜態圖案（木板、棋盤、輪廓…）也要先畫一次，否則整個看不到
+            if (a.slot === 'target' || a.slot === 'tool') drawShape(g, a.shape, a.fw * aw, a.fh * ah, { value: 0, value2: 0, tint: 'none' });
+            if (a.sprite) this.loadSprite(a.id, a.sprite);
+            if (a.labelKey) {
+                const lw = Math.max(a.fw * aw, 150);
+                const ln = newUiNode(`${a.id}Label`, this.area);
+                placeBox(ln, a.fx * aw + a.fw * aw / 2 - lw / 2, (a.fy + a.fh) * ah + 2, lw, 30);
+                const lb = makeLabel(ln, 'Text', 24, new Color(250, 240, 215, 255));
+                lb.string = t(a.labelKey);
+                const ol = lb.node.addComponent(LabelOutline); ol.color = new Color(30, 30, 40, 255); ol.width = 3;
+                fitLabel(lb, lw, 30, 4);
+            }
+        }
+        for (const c of entry.def.controls) {
+            const n = newUiNode(c.id, this.area);
+            placeBox(n, c.fx * aw, c.fy * ah, c.fw * aw, c.fh * ah);
+            const g = n.addComponent(Graphics);
+            // 刻章印面格：操作區與同 id 的圖案格重疊，只當點擊區不重畫，免得靜態米色蓋掉筆畫／廢料狀態
+            if (!((c.shape === 'seal_cell' || !c.labelKey) && this.parts.has(c.id))) drawShape(g, c.shape, c.fw * aw, c.fh * ah, { value: 0, value2: 0, tint: c.tint ?? 'none' });
+            if (c.labelKey) {
+                const lb = makeLabel(n, 'Text', 26, new Color(40, 30, 20, 255));
+                lb.string = t(c.labelKey);
+                const ol = lb.node.addComponent(LabelOutline); ol.color = new Color(250, 240, 215, 255); ol.width = 3; // 深色底也看得清
+                fitLabel(lb, c.fw * aw, c.fh * ah, 4);
+            }
+            const down = (): void => this.inst.press(c.id, true);
+            const up = (): void => { if (c.kind === 'hold') this.inst.press(c.id, false); };
+            n.on(Node.EventType.TOUCH_START, down);
+            n.on(Node.EventType.TOUCH_END, up);
+            n.on(Node.EventType.TOUCH_CANCEL, up);
+            this.ctrlNodes.push(n);
+        }
+        const sbox = newUiNode('Status', this.area);
+        placeBox(sbox, 0.02 * aw, ah + 0.1 * ah / PLAY_BAND, 0.96 * aw, 0.1 * ah / PLAY_BAND);
+        this.statusLb = makeLabel(sbox, 'Text', 24, C_TEXT, 'left');
+        fitLabel(this.statusLb, 0.96 * aw, 0.1 * ah / PLAY_BAND);
+        const tbox = newUiNode('Twist', this.area);
+        placeBox(tbox, 0.02 * aw, ah, 0.96 * aw, 0.1 * ah / PLAY_BAND);
+        this.twistLb = makeLabel(tbox, 'Text', 24, C_SUB, 'left');
+        fitLabel(this.twistLb, 0.96 * aw, 0.1 * ah / PLAY_BAND);
+        this.render();
+    }
+
+    /** 背景等有現有圖的元件：載入後蓋在向量圖上（半透明，向量圖保底） */
+    private loadSprite(partId: string, path: string): void {
+        resources.load(`${path}/spriteFrame`, SpriteFrame, (err, sf) => {
+            if (err || !sf || !this.alive) return;
+            const p = this.parts.get(partId);
+            if (!p || !p.node.isValid) return;
+            this.loaded.push(`${path}/spriteFrame`);
+            const n = newUiNode('Art', p.node);
+            placeBox(n, 0, 0, p.w, p.h);
+            n.setSiblingIndex(0);
+            const sp = n.addComponent(Sprite);
+            sp.sizeMode = Sprite.SizeMode.CUSTOM;
+            sp.spriteFrame = sf;
+            sp.color = new Color(255, 255, 255, 120);
+        });
+    }
+
+    public tick(dt: number): void {
+        if (this.ended) return;
+        this.inst.tick(dt);
+        this.render();
+        if (this.inst.finished()) {
+            this.ended = true;
+            const r = this.inst.result();
+            if (r) this.onEnd(r);
+        }
+    }
+
+    private render(): void {
+        const v = this.inst.view();
+        for (const s of v.parts) this.applyPart(s);
+        this.statusLb.string = this.t(v.statusKey, ...v.statusArgs);
+        this.twistLb.string = v.twistKey ? this.t(v.twistKey, ...v.twistArgs) : '';
+    }
+
+    private applyPart(s: PartState): void {
+        const p = this.parts.get(s.id);
+        if (!p) return;
+        const visible = s.visible !== false;
+        if (p.node.active !== visible) p.node.active = visible;
+        if (!visible) return;
+        const ui = this.area.getComponent(UITransform)!;
+        p.node.setPosition(p.baseX + (s.dx ?? 0) * ui.width, p.baseY + (s.dy ?? 0) * ui.height * PLAY_BAND, 0);
+        const style: ShapeStyle = { value: s.value ?? 0, value2: s.value2 ?? 0, tint: s.tint ?? 'none' };
+        const key = `${style.value.toFixed(2)}|${style.value2.toFixed(2)}|${style.tint}`;
+        if (key === p.key) return;
+        p.key = key;
+        drawShape(p.g, p.shape, p.w, p.h, style);
+    }
+
+    public destroy(): void {
+        this.alive = false;
+        if (this.area.isValid) this.area.destroy();
+        for (const k of this.loaded) resources.release(k);
+        this.loaded.length = 0;
+    }
+}

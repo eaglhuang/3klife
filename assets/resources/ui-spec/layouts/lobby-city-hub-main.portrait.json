@@ -1,0 +1,698 @@
+{
+  "id": "lobby-city-hub-main.portrait",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1080,
+    "designHeight": 1920
+  },
+  "root": {
+    "type": "container",
+    "name": "LobbyCityHubRoot",
+    "widget": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "children": [
+      {
+        "type": "panel",
+        "name": "LordPanel",
+        "widget": {
+          "top": 16,
+          "left": 32,
+          "right": 32
+        },
+        "height": 136,
+        "skinSlot": "hub.panel.bg",
+        "children": [
+          {
+            "type": "container",
+            "name": "LordAvatarMask",
+            "id": "lordAvatarMask",
+            "widget": {
+              "top": 12,
+              "left": 12
+            },
+            "width": 112,
+            "height": 112,
+            "children": [
+              {
+                "type": "image",
+                "name": "LordAvatar",
+                "id": "lordAvatar",
+                "width": 112,
+                "height": 112,
+                "skinSlot": "hub.avatar"
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "LordFaction",
+            "id": "lordFaction",
+            "widget": {
+              "top": 12,
+              "left": 140,
+              "right": 16
+            },
+            "height": 56,
+            "text": "蜀漢舊部",
+            "styleSlot": "hub.label.title",
+            "fontSize": 40
+          },
+          {
+            "type": "label",
+            "name": "LordSub",
+            "id": "lordSub",
+            "widget": {
+              "top": 76,
+              "left": 140,
+              "right": 16
+            },
+            "height": 44,
+            "text": "白身　主將 未定",
+            "styleSlot": "hub.label.sub",
+            "fontSize": 28
+          }
+        ]
+      },
+      {
+        "type": "container",
+        "name": "ResourceBar",
+        "widget": {
+          "top": 168,
+          "left": 32,
+          "right": 32
+        },
+        "height": 88,
+        "children": [
+          {
+            "type": "panel",
+            "name": "ResGoldChip",
+            "widget": {
+              "top": 0,
+              "left": 0
+            },
+            "width": 196,
+            "height": 88,
+            "skinSlot": "hub.chip.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "ResGold",
+                "id": "resGold",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 4,
+                  "right": 4
+                },
+                "height": 88,
+                "text": "金 0",
+                "styleSlot": "hub.label.res",
+                "fontSize": 28
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "ResSilverChip",
+            "widget": {
+              "top": 0,
+              "left": 205
+            },
+            "width": 196,
+            "height": 88,
+            "skinSlot": "hub.chip.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "ResSilver",
+                "id": "resSilver",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 4,
+                  "right": 4
+                },
+                "height": 88,
+                "text": "銀兩 0",
+                "styleSlot": "hub.label.res",
+                "fontSize": 28
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "ResGemChip",
+            "widget": {
+              "top": 0,
+              "left": 410
+            },
+            "width": 196,
+            "height": 88,
+            "skinSlot": "hub.chip.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "ResGem",
+                "id": "resGem",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 4,
+                  "right": 4
+                },
+                "height": 88,
+                "text": "玉 0",
+                "styleSlot": "hub.label.res",
+                "fontSize": 28
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "ResFoodChip",
+            "widget": {
+              "top": 0,
+              "left": 615
+            },
+            "width": 196,
+            "height": 88,
+            "skinSlot": "hub.chip.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "ResFood",
+                "id": "resFood",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 4,
+                  "right": 4
+                },
+                "height": 88,
+                "text": "糧草 0",
+                "styleSlot": "hub.label.res",
+                "fontSize": 28
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "ResTroopsChip",
+            "widget": {
+              "top": 0,
+              "left": 820
+            },
+            "width": 196,
+            "height": 88,
+            "skinSlot": "hub.chip.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "ResTroops",
+                "id": "resTroops",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 4,
+                  "right": 4
+                },
+                "height": 88,
+                "text": "兵 0",
+                "styleSlot": "hub.label.res",
+                "fontSize": 28
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "panel",
+        "name": "CityCard",
+        "widget": {
+          "top": 280,
+          "left": 32,
+          "right": 32
+        },
+        "height": 960,
+        "skinSlot": "hub.panel.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "CityName",
+            "id": "cityName",
+            "widget": {
+              "top": 28,
+              "left": 32
+            },
+            "width": 200,
+            "height": 64,
+            "text": "新野",
+            "styleSlot": "hub.label.city",
+            "fontSize": 44
+          },
+          {
+            "type": "label",
+            "name": "CityRegion",
+            "id": "cityRegion",
+            "widget": {
+              "top": 40,
+              "left": 240,
+              "right": 216
+            },
+            "height": 44,
+            "text": "荊州・主城",
+            "styleSlot": "hub.label.sub",
+            "fontSize": 28
+          },
+          {
+            "type": "label",
+            "name": "CityPopulation",
+            "id": "cityPopulation",
+            "widget": {
+              "top": 168,
+              "left": 32
+            },
+            "width": 420,
+            "height": 56,
+            "text": "人口 8 萬",
+            "styleSlot": "hub.label.stat",
+            "fontSize": 32
+          },
+          {
+            "type": "label",
+            "name": "CityMorale",
+            "id": "cityMorale",
+            "widget": {
+              "top": 168,
+              "left": 480,
+              "right": 32
+            },
+            "height": 56,
+            "text": "民心 60",
+            "styleSlot": "hub.label.stat",
+            "fontSize": 32
+          },
+          {
+            "type": "label",
+            "name": "CityGarrison",
+            "id": "cityGarrison",
+            "widget": {
+              "top": 318,
+              "left": 32,
+              "right": 32
+            },
+            "height": 56,
+            "text": "守軍 0 / 0",
+            "styleSlot": "hub.label.stat",
+            "fontSize": 32
+          },
+          {
+            "type": "label",
+            "name": "CityFaction",
+            "id": "cityFaction",
+            "widget": {
+              "top": 468,
+              "left": 32,
+              "right": 32
+            },
+            "height": 56,
+            "text": "陣營　蜀漢舊部",
+            "styleSlot": "hub.label.stat",
+            "fontSize": 32
+          },
+          {
+            "type": "label",
+            "name": "CityRivals",
+            "id": "cityRivals",
+            "widget": {
+              "top": 640,
+              "left": 32,
+              "right": 32
+            },
+            "height": 240,
+            "text": "天下 8 方勢力",
+            "styleSlot": "hub.label.small",
+            "fontSize": 28
+          },
+          {
+            "type": "button",
+            "name": "BtnCitySwitch",
+            "id": "btnCitySwitch",
+            "widget": {
+              "top": 20,
+              "right": 20
+            },
+            "width": 160,
+            "height": 88,
+            "skinSlot": "hub.cat.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "CitySwitchLabel",
+                "id": "citySwitchLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 48,
+                "styleSlot": "hub.label.small",
+                "fontSize": 32,
+                "textKey": "ui.cityHub.switch"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "panel",
+        "name": "SubMenu",
+        "id": "subMenu",
+        "active": false,
+        "widget": {
+          "bottom": 180,
+          "hCenter": true
+        },
+        "height": 200,
+        "skinSlot": "hub.panel.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "SubMenuTitle",
+            "id": "subMenuTitle",
+            "widget": {
+              "top": 12,
+              "left": 24,
+              "right": 24
+            },
+            "height": 44,
+            "text": "",
+            "styleSlot": "hub.label.sub",
+            "fontSize": 28
+          },
+          {
+            "type": "button",
+            "name": "BtnSub0",
+            "id": "btnSub0",
+            "widget": {
+              "top": 76,
+              "left": 8
+            },
+            "width": 192,
+            "height": 96,
+            "skinSlot": "hub.sub.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "Sub0Label",
+                "id": "sub0Label",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 48,
+                "text": "",
+                "styleSlot": "hub.label.button",
+                "fontSize": 32
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnSub1",
+            "id": "btnSub1",
+            "widget": {
+              "top": 76,
+              "left": 208
+            },
+            "width": 192,
+            "height": 96,
+            "skinSlot": "hub.sub.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "Sub1Label",
+                "id": "sub1Label",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 48,
+                "text": "",
+                "styleSlot": "hub.label.button",
+                "fontSize": 32
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnSub2",
+            "id": "btnSub2",
+            "widget": {
+              "top": 76,
+              "left": 408
+            },
+            "width": 192,
+            "height": 96,
+            "skinSlot": "hub.sub.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "Sub2Label",
+                "id": "sub2Label",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 48,
+                "text": "",
+                "styleSlot": "hub.label.button",
+                "fontSize": 32
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnSub3",
+            "id": "btnSub3",
+            "widget": {
+              "top": 76,
+              "left": 608
+            },
+            "width": 192,
+            "height": 96,
+            "skinSlot": "hub.sub.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "Sub3Label",
+                "id": "sub3Label",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 48,
+                "text": "",
+                "styleSlot": "hub.label.button",
+                "fontSize": 32
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnSub4",
+            "id": "btnSub4",
+            "widget": {
+              "top": 76,
+              "left": 808
+            },
+            "width": 192,
+            "height": 96,
+            "skinSlot": "hub.sub.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "Sub4Label",
+                "id": "sub4Label",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 48,
+                "text": "",
+                "styleSlot": "hub.label.button",
+                "fontSize": 32
+              }
+            ]
+          }
+        ],
+        "width": 1016
+      },
+      {
+        "type": "container",
+        "name": "CategoryBar",
+        "widget": {
+          "bottom": 32,
+          "left": 32,
+          "right": 32
+        },
+        "height": 132,
+        "children": [
+          {
+            "type": "button",
+            "name": "BtnCatSortie",
+            "id": "btnCatSortie",
+            "widget": {
+              "top": 2,
+              "left": 0
+            },
+            "width": 196,
+            "height": 128,
+            "skinSlot": "hub.cat.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnCatSortieLabel",
+                "id": "btnCatSortieLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 56,
+                "styleSlot": "hub.label.cat",
+                "fontSize": 36,
+                "textKey": "ui.hall.btn.expedition"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnCatGenerals",
+            "id": "btnCatGenerals",
+            "widget": {
+              "top": 2,
+              "left": 205
+            },
+            "width": 196,
+            "height": 128,
+            "skinSlot": "hub.cat.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnCatGeneralsLabel",
+                "id": "btnCatGeneralsLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 56,
+                "styleSlot": "hub.label.cat",
+                "fontSize": 36,
+                "textKey": "ui.hall.btn.generals"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnCatDomestic",
+            "id": "btnCatDomestic",
+            "widget": {
+              "top": 2,
+              "left": 410
+            },
+            "width": 196,
+            "height": 128,
+            "skinSlot": "hub.cat.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnCatDomesticLabel",
+                "id": "btnCatDomesticLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 56,
+                "styleSlot": "hub.label.cat",
+                "fontSize": 36,
+                "textKey": "ui.hall.btn.domestic"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnCatNurture",
+            "id": "btnCatNurture",
+            "widget": {
+              "top": 2,
+              "left": 615
+            },
+            "width": 196,
+            "height": 128,
+            "skinSlot": "hub.cat.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnCatNurtureLabel",
+                "id": "btnCatNurtureLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 56,
+                "styleSlot": "hub.label.cat",
+                "fontSize": 36,
+                "textKey": "lobby.city.cat.nurture"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnCatShop",
+            "id": "btnCatShop",
+            "widget": {
+              "top": 2,
+              "left": 820
+            },
+            "width": 196,
+            "height": 128,
+            "skinSlot": "hub.cat.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnCatShopLabel",
+                "id": "btnCatShopLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 56,
+                "styleSlot": "hub.label.cat",
+                "fontSize": 36,
+                "textKey": "ui.lobby.shop"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

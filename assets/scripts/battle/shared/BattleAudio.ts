@@ -3,6 +3,7 @@ import { UCUFLogger, LogCategory } from "../../core/utils/UCUFLogger";
 import { TroopType } from '../../core/config/Constants';
 import { services } from '../../core/managers/ServiceLoader';
 import { sfxCueVolume } from '../../core/config/SfxVolumeTable';
+import { BATTLE_HIT_FEEL } from './BattleHitFeel';
 import { attackSfxFor } from './AttackSfxMapping';
 import { SfxThrottle, parseSfxThrottleConfig } from './SfxThrottle';
 import { cancelBattleSfxTimers, scheduleBattleSfx } from './BattleSfxTimers';
@@ -241,7 +242,9 @@ export const BATTLE_AUDIO_CUE_CATEGORY: Partial<Record<BattleAudioCue, SfxCatego
 
 /** 沒傳音量時先查 data/sfx-volume.json 的 cue 表（PROG-2-11106），沒列才用 1.0。 */
 export function playBattleAudio(cue: BattleAudioCue, volumeArg?: number): void {
-  const volume = volumeArg ?? sfxCueVolume(cue) ?? 1.0;
+  // 總 PM 12/15 手感：UI 提示音整體降 20%（倍率在 data/battle-hit-feel.json）
+  const baseVolume = volumeArg ?? sfxCueVolume(cue) ?? 1.0;
+  const volume = cue === BATTLE_AUDIO_CUE.uiClick ? baseVolume * BATTLE_HIT_FEEL.volume.uiCue : baseVolume;
   const clipName = BATTLE_AUDIO_CLIP_MAP[cue];
   if (!clipName) {
     UCUFLogger.warn(LogCategory.LIFECYCLE, `[BattleAudio] 音效 cue 缺少 clip 對應 cue=${cue}`);
@@ -253,7 +256,7 @@ export function playBattleAudio(cue: BattleAudioCue, volumeArg?: number): void {
   // PROG-2-10134：小兵出手音依兵種分檔（劈砍／槍刺／箭／盾擊／騎兵衝鋒），音量比受擊小；設定沒列才退回 clip 對照表
   if (category === 'attack') {
     ensureAudioLayersConfig();
-    const picked = pickUnitAttackSfx(cue, battleAudioLayers, Math.random, sfxPickState);
+    const picked = pickUnitAttackSfx(cue, battleAudioLayers, Math.random, sfxPickState); // determinism-allow: 表現層（音效／粒子），不影響戰鬥狀態
     if (picked) { playBattleClip(picked.clip, picked.volume * volume, 'attack'); return; }
   }
 
@@ -284,12 +287,12 @@ export const BATTLE_AUDIO_GATE_KEY: Partial<Record<BattleAudioCue, string>> = {
  */
 export function playTacticSfx(group: string, volume = 1.0): string | null {
   ensureAudioLayersConfig();
-  const picked = pickTacticSfx(group, battleAudioLayers, Math.random, sfxPickState);
+  const picked = pickTacticSfx(group, battleAudioLayers, Math.random, sfxPickState); // determinism-allow: 表現層（音效／粒子），不影響戰鬥狀態
   if (!picked) return null;
   const slot = playBattleClip(picked.clip, picked.volume * volume, 'tactic');
   // PROG-2-10215：額外疊層（水淹水花、回復閃光）算同一施放群組：主音過了發聲池才疊，疊層不另占名額、沿用主音的人多降音量
   if (slot) {
-    for (const l of pickTacticLayers(group, battleAudioLayers, Math.random)) {
+    for (const l of pickTacticLayers(group, battleAudioLayers, Math.random)) { // determinism-allow: 表現層（音效／粒子），不影響戰鬥狀態
       scheduleBattleSfx(() => playTacticLayerClip(l.clip, l.volume * volume * slot.volumeScale), l.delayMs);
       tacticLayerCount.scheduled++;
     }

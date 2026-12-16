@@ -206,7 +206,7 @@ const baseCcStub = {
   ParticleSystem: class extends DummyComponent {},
   EffectAsset: class {},
   Material: class {},
-  Tween: class {},
+  Tween: class { static stopAllByTarget() {} },
   Input: { EventType: { TOUCH_START: 'touch-start', TOUCH_MOVE: 'touch-move', TOUCH_END: 'touch-end' } },
   input: { on() {}, off() {} },
   tween: () => createChainableTween(),

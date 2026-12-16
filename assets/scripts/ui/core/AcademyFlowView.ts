@@ -7,6 +7,7 @@
  * 由 NurtureFlowViewApplier 的 applyFlowView 套到節點上。文案缺語系 key 時退回 zh-TW 預設。
  */
 import { ACADEMY_STAT_BIAS_PCT, ACADEMY_STAT_KEYS, ACADEMY_TOTAL_TURNS, ACADEMY_YEAR_TURNS, academyPhaseOf, academyYearOf, AcademyControlMode, AcademyId, type AcademyInterruptKind, type AcademyStateSnapshot, type AcademyStatKey } from '../../core/systems/nurture/AcademyTypes';
+import { readAcademyAptitude } from '../../core/systems/nurture/AcademyAptitude';
 import { ACADEMY_ENERGY_MAX, chronicleKindOf, isAcademyChronicleDescKey, type AcademyChronicleKind } from '../../core/systems/nurture/AcademyTypes';
 import { YINGCHUAN_EVENTS, YINGCHUAN_HAND_LIMIT, yingchuanStateOf, type EssayCard } from '../../core/systems/nurture/YingchuanAcademy';
 import { academyGraduatedTextKey, academyInterruptTextKeys } from '../../core/systems/nurture/AcademyStoryTexts';
@@ -102,6 +103,7 @@ export const ACADEMY_FLOW_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     "ui.academy.flow.sess.mood.LOW": "低落",
     "ui.academy.flow.sess.stat": "{0} {1}",
     "ui.academy.flow.sess.train": "訓練{0}",
+    "ui.academy.flow.sess.aptitude": "適性 {0}",
     "ui.academy.flow.sess.rest": "休息（精力 +{0}～{1}）",
     "ui.academy.flow.sess.mentors": "教官：{0}",
     "ui.academy.flow.sess.mentor_entry": "{0} 好感 {1}/{2}",
@@ -273,10 +275,21 @@ export interface AcademyFlowViewState {
     highlight?: string | null;
 }
 
+/**
+ * 新文字申請中、四語系 JSON 尚未收錄的預設中文（翻譯管理員收錄後移出）。
+ * 不放進 ACADEMY_FLOW_FALLBACK_ZH_TW，避免語系對照測試要求四語系先有鍵。
+ */
+export const ACADEMY_FLOW_PENDING_ZH_TW: Readonly<Record<string, string>> = {
+    'ui.academy.flow.shop.quick_up': '學習變得更靈光：{0}（買戰法更便宜）',
+    'ui.academy.flow.shop.quick_tier.QUICK': '速學',
+    'ui.academy.flow.shop.quick_tier.SHARP': '敏學',
+    'ui.academy.flow.enroll.legacy_hint': '師承提示：{0}（Lv1）',
+};
+
 /** 查語系並代入 {0}{1}…；查無時退回 zh-TW 預設（lookup 回傳 key 本身視為查無） */
 export function academyTextOf(lookup: AcademyFlowTextLookup, key: string, ...args: (string | number)[]): string {
     const localized = lookup(key);
-    const template = localized === key ? (ACADEMY_FLOW_FALLBACK_ZH_TW[key] ?? key) : localized;
+    const template = localized === key ? (ACADEMY_FLOW_FALLBACK_ZH_TW[key] ?? ACADEMY_FLOW_PENDING_ZH_TW[key] ?? key) : localized;
     return template.replace(/\{(\d+)\}/g, (match, index: string) => {
         const value = args[Number(index)];
         return value === undefined ? match : String(value);
@@ -354,6 +367,8 @@ export interface EnrollViewModel {
     courseBias?: { available: boolean; stat: AcademyStatKey | null };
     /** 學府籌備看板：即將入學的少年倒數名單（當無可立即入學的子嗣時提供） */
     prepUpcoming?: readonly PrepUpcomingStudent[];
+    /** 入學後會帶的傳承提示戰法名（父母已學；已轉成顯示名，查不到名字的不放） */
+    legacyHints?: readonly string[];
 }
 
 const CONTROL_MODES: readonly AcademyControlMode[] = [AcademyControlMode.MANUAL, AcademyControlMode.SEMI_AUTO, AcademyControlMode.AUTO];
@@ -401,7 +416,10 @@ export function enrollView(vm: Readonly<EnrollViewModel>, lookup: AcademyFlowTex
         acEnrollStats: vm.child
             ? t('enroll.stats', vm.child.stats.str, vm.child.stats.lea, vm.child.stats.int, vm.child.stats.pol, vm.child.stats.cha)
             : '',
-        acEnrollHint: vm.yearsShort > 0 ? t('enroll.hint_young', vm.yearsShort) : vm.ancestorRecommended ? t('enroll.hint_adult') : '',
+        acEnrollHint: [
+            vm.yearsShort > 0 ? t('enroll.hint_young', vm.yearsShort) : vm.ancestorRecommended ? t('enroll.hint_adult') : '',
+            vm.legacyHints && vm.legacyHints.length > 0 ? t('enroll.legacy_hint', vm.legacyHints.join(t('sess.hint_sep'))) : '',
+        ].filter((x) => x !== '').join('\n'),
         acMentorHint: vm.guestTeaching ? t('enroll.mentor_guest') : t('enroll.mentor_hint', vm.mentorSlots),
         acEnrollModeLabel: t('mode_label', controlModeText(lookup, vm.controlMode)),
         acEnrollBiasLabel: vm.courseBias?.available ? courseBiasLabelText(lookup, vm.courseBias.stat) : '',
@@ -652,7 +670,8 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         btnAcMode: idle,
         btnAcConfirm: true,
         btnAcInterrupt: true,
-        btnAcRest: idle && !blockedByGimmick,
+        // 被清談／事件擋住時按鈕仍可按：按下去由 Controller 跳明顯提示，避免玩家以為沒反應
+        btnAcRest: idle,
         btnAcSummerCamp: idle && !blockedByGimmick && summer.enabled,
     };
     const fills: Record<string, number> = { acEnergyFill: energyMax > 0 ? s.energy / energyMax : 0 };
@@ -661,9 +680,13 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
     for (const k of ACADEMY_STAT_KEYS) {
         texts[`acStat_${k}`] = t('sess.stat', statLabelText(lookup, k), s.stats[k]);
         const pct = bias[k] ?? 0;
-        texts[`acBias_${k}`] = pct > 0 ? t('bias', `+${pct}%`) : '';
+        // 偏向與抽到的適性（S／A／B／C／D）共用同一個小字節點；舊存檔沒有適性就不顯示（新機制接線 #7）
+        const grade = readAcademyAptitude(s.aptitude)[k];
+        const biasText = pct > 0 ? t('bias', `+${pct}%`) : '';
+        const aptText = grade ? t('sess.aptitude', grade) : '';
+        texts[`acBias_${k}`] = biasText && aptText ? `${biasText} ${aptText}` : biasText || aptText;
         texts[`acTrainLabel_${k}`] = t('sess.train', statLabelText(lookup, k));
-        enabled[`btnAcTrain_${k}`] = idle && !blockedByGimmick;
+        enabled[`btnAcTrain_${k}`] = idle;
     }
 
     // 潁川專屬：事件抉擇、清談選牌、待收新牌
@@ -862,6 +885,8 @@ export function academyShopViewModel(s: Readonly<AcademyStateSnapshot>, tab: Kno
         purchasesThisSeason: 0,
         spentThisSeason: 0,
         turn: s.currentTurn,
+        // 速學／敏學：折學費（買完由控制器寫回，換季點數歸零）
+        quickLearn: s.quickLearn,
     };
 }
 

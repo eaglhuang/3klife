@@ -16,6 +16,9 @@ import { academyGraduationYear, buildGraduationSettleInput, usesGraduationSettle
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
+import { mergeInheritedFactors } from '../assets/scripts/core/systems/nurture/AcademyFactorInheritance';
+import { graduationTitleIdOf } from '../assets/scripts/core/systems/nurture/AcademyGraduationTitle';
+import { resolveHeirOrigin } from '../assets/scripts/core/systems/nurture/AcademyHeirOrigin';
 import { normalizeAcademySnapshotP2 } from '../assets/scripts/core/services/GameAcademySaveStore';
 
 const CHILD = { id: 'k', name: '少主', str: 30, lea: 30, int: 30, pol: 30, cha: 30, learnedTraits: [] } as unknown as GeneralConfig;
@@ -126,16 +129,98 @@ export function createAcademyGraduationSettleSuite(): TestSuite {
         assert.equals('TRT_A', r.general.learnedTraits?.join(','));
     });
 
-    suite.test('父母因子傳承：給資料才算，且不改武將；不給為 null', () => {
+    suite.test('世代表：連三代傳承、存檔讀檔後第 3 代加成照樣觸發；舊檔無世代表當第 1 代', () => {
+        const parent = [{ color: 'blue', key: 'str', stars: 5 }] as never;
+        const id = 'blue:str';
+        const run = (childId: string, generations?: Record<string, number>) => settleAcademyGraduation(
+            { ...CHILD, id: childId }, { ...snap(), childId },
+            { year: ACADEMY_YEARS, prayerMentors: MENTORS, inheritance: { rootSeedHex: 'seed', sources: [{ sourceId: 'p', factors: parent, generations }] } },
+        );
+        const reload = (r: ReturnType<typeof run>) => normalizeAcademySnapshotP2(JSON.parse(JSON.stringify(r.snapshot)) as AcademyStateSnapshot);
+        // 第 1 代來源（無世代表）→ 子嗣第 2 代，寫進快照
+        const g2 = run('k0');
+        assert.equals(2, g2.snapshot.factorGenerations?.[id]);
+        assert.equals(false, g2.factors.generation?.factors[0]?.bonus ?? false);
+        // 存檔讀檔後世代表仍在；第 3 代
+        const saved = reload(g2);
+        assert.equals(2, saved.factorGenerations?.[id]);
+        let hit = 0;
+        for (let i = 0; i < 200; i++) {
+            const cid = `kid${i}`;
+            const withSave = run(cid, saved.factorGenerations);
+            const lost = run(cid, undefined);
+            const gf = withSave.factors.generation?.factors.find((f) => `${f.color}:${f.key}` === id);
+            if (!gf) continue;
+            assert.equals(3, gf.generation);
+            assert.equals(3, withSave.snapshot.factorGenerations?.[id]);
+            assert.equals(2, lost.factors.generation?.factors.find((f) => `${f.color}:${f.key}` === id)?.generation);
+            assert.equals(false, lost.factors.generation?.factors.find((f) => `${f.color}:${f.key}` === id)?.bonus ?? false);
+            if (gf.bonus) hit++;
+        }
+        assert.isTrue(hit > 0, '200 個孩子裡第 3 代加成至少觸發一次');
+        // 舊檔：沒有 factorGenerations 欄位，讀進來維持缺值（讀取端當第 1 代）；壞值被丟掉
+        const legacy = normalizeAcademySnapshotP2(JSON.parse(JSON.stringify(snap())) as AcademyStateSnapshot);
+        assert.equals(undefined, legacy.factorGenerations);
+        const bad = normalizeAcademySnapshotP2({ ...snap(), factorGenerations: { 'blue:str': 0, 'red:x': 4, 'a': 'z' } } as unknown as AcademyStateSnapshot);
+        assert.equals(JSON.stringify({ 'red:x': 4 }), JSON.stringify(bad.factorGenerations));
+    });
+
+    suite.test('承姓者與出身：寫進快照、存讀不丟；resolveHeirOrigin 承姓者優先、再主傳承者、再 undefined', () => {
+        const r = settleAcademyGraduation(CHILD, snap(), {
+            year: ACADEMY_YEARS, prayerMentors: MENTORS,
+            inheritance: { rootSeedHex: 's', sources: [], surnameFromId: 'cao', surnameOriginId: 'noble', primaryOriginId: 'farmer' },
+        });
+        const loaded = normalizeAcademySnapshotP2(JSON.parse(JSON.stringify(r.snapshot)) as AcademyStateSnapshot);
+        assert.equals('cao', loaded.surnameFromId);
+        assert.equals('noble', resolveHeirOrigin(loaded));
+        assert.equals('farmer', resolveHeirOrigin({ primaryOriginId: 'farmer' }));
+        assert.equals('farmer', resolveHeirOrigin({ surnameOriginId: '', primaryOriginId: 'farmer' }));
+        assert.equals(undefined, resolveHeirOrigin(normalizeAcademySnapshotP2(JSON.parse(JSON.stringify(snap())) as AcademyStateSnapshot)));
+        assert.equals(undefined, resolveHeirOrigin(null));
+    });
+
+    suite.test('父母因子傳承：給資料才算；傳到的因子寫進子嗣結業因子，其餘武將欄位不動；不給為 null', () => {
         const none = settleAcademyGraduation(CHILD, snap(), { year: ACADEMY_YEARS, prayerMentors: MENTORS });
         assert.equals(null, none.factors.inherited);
-        const parent = [{ color: 'blue', key: 'str', stars: 5 }] as never;
-        const withParent = settleAcademyGraduation(CHILD, snap(), {
-            year: ACADEMY_YEARS, prayerMentors: MENTORS,
-            inheritance: { rootSeedHex: 'seed', sources: [{ sourceId: 'p1', factors: parent }] },
-        });
-        assert.equals(true, withParent.factors.inherited !== null);
-        assert.equals(JSON.stringify(none.general), JSON.stringify(withParent.general));
+        const parent = [{ color: 'blue', key: 'str', stars: 5 }, { color: 'blue', key: 'lea', stars: 5 }] as never;
+        let granted = 0;
+        for (let i = 0; i < 60; i++) {
+            const withParent = settleAcademyGraduation({ ...CHILD, id: 'k' }, snap(), {
+                year: ACADEMY_YEARS, prayerMentors: MENTORS,
+                inheritance: { rootSeedHex: 'seed' + i, sources: [{ sourceId: 'p1', factors: parent }] },
+            });
+            assert.equals(true, withParent.factors.inherited !== null);
+            const have = (withParent.general.academyGraduationFactors ?? []) as Array<{ color: string; key: string; stars: number }>;
+            for (const g of withParent.factors.inherited!.granted) {
+                granted++;
+                const own = have.find((f) => f.color === g.color && f.key === g.key);
+                assert.isTrue(!!own, '傳到的因子在子嗣身上');
+                assert.equals(g.stars, own!.stars, '星數同傳承結果');
+            }
+            const strip = (g: GeneralConfig) => JSON.stringify({ ...g, academyGraduationFactors: undefined });
+            assert.equals(strip(none.general), strip(withParent.general), '除因子外武將欄位不動');
+            // 重入：拿結算後的武將再結一次，因子不重複增加
+            const again = settleAcademyGraduation(withParent.general, snap(), {
+                year: ACADEMY_YEARS, prayerMentors: MENTORS,
+                inheritance: { rootSeedHex: 'seed' + i, sources: [{ sourceId: 'p1', factors: parent }] },
+            });
+            assert.equals(JSON.stringify(withParent.general.academyGraduationFactors), JSON.stringify(again.general.academyGraduationFactors), '重入不重複');
+        }
+        assert.isTrue(granted > 0, '60 次裡至少傳到一個');
+    });
+
+    suite.test('mergeInheritedFactors：同鍵升星、新鍵加後面、不改輸入；空輸入安全', () => {
+        const existing = [{ color: 'blue', key: 'str', stars: 2 }] as never;
+        const frozen = JSON.stringify(existing);
+        const out = mergeInheritedFactors(existing, [
+            { color: 'blue', key: 'str', stars: 4, from: 'p', upgrade: true },
+            { color: 'red', key: 'lifespan', stars: 3, from: 'p', upgrade: false },
+        ] as never);
+        assert.equals('blue:str:4,red:lifespan:3', out.map((f) => `${f.color}:${f.key}:${f.stars}`).join(','));
+        assert.equals(frozen, JSON.stringify(existing), '輸入不變');
+        assert.equals(0, mergeInheritedFactors(undefined, []).length);
+        const low = mergeInheritedFactors([{ color: 'blue', key: 'str', stars: 5 }] as never, [{ color: 'blue', key: 'str', stars: 3, from: 'p', upgrade: true }] as never);
+        assert.equals(5, low[0].stars, '不降星');
     });
 
     suite.test('輸入不被改動；同輸入同輸出；結果可 JSON 往返', () => {
@@ -332,6 +417,21 @@ export function createAcademyGraduationSettleSuite(): TestSuite {
         const back = JSON.parse(JSON.stringify(r.snapshot)) as AcademyStateSnapshot;
         const norm = normalizeAcademySnapshotP2(back);
         assert.equals(JSON.stringify(r.ranking.record), JSON.stringify(norm.academyRankingRecord));
+    });
+
+    suite.test('接線：結業稱號寫進名冊武將（傳承頁讀得到）；舊路徑無結算時不加', async () => {
+        const session = wireSession();
+        const s0 = finishedSnap();
+        const result = await session.graduateFromAcademy('k', s0);
+        const g = session.roster.find((x) => x.id === 'k') as unknown as { academyGraduationTitleId?: string };
+        const expected = graduationTitleIdOf(result!.grade, s0.academyId);
+        assert.isTrue(typeof expected === 'string', '此學府與評級查得到稱號');
+        assert.equals(expected as string, g.academyGraduationTitleId as string);
+        const legacySession = wireSession();
+        const legacy = { ...finishedSnap() } as Partial<AcademyStateSnapshot>;
+        delete legacy.yearTrainByStat; delete legacy.yearRingByStat;
+        await legacySession.graduateFromAcademy('k', legacy as AcademyStateSnapshot);
+        assert.equals(undefined, (legacySession.roster.find((x) => x.id === 'k') as unknown as { academyGraduationTitleId?: string }).academyGraduationTitleId);
     });
 
     return suite;

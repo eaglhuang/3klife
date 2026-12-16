@@ -1,0 +1,25 @@
+{
+  "schema": "academy-midterm-targets.v1",
+  "id": "ACADEMY_MIDTERM_TARGETS",
+  "provisional": true,
+  "note": "期中考達標目標（賽馬娘式，PROG-2-12275）。難度由學堂等級（facilityLevel 0～5）決定，等級越高目標越高；數值為建議值，待 PM 校準。五維目標：合計與每項下限；技能目標：已學戰法數。獎懲：心情（clampMood 夾限）、學識點（餘額不低於 0）、教官羈絆。",
+  "levels": {
+    "0": { "statTotalAtLeast": 540, "statEachAtLeast": 90,  "tacticsAtLeast": 1 },
+    "1": { "statTotalAtLeast": 560, "statEachAtLeast": 95,  "tacticsAtLeast": 1 },
+    "2": { "statTotalAtLeast": 580, "statEachAtLeast": 100, "tacticsAtLeast": 2 },
+    "3": { "statTotalAtLeast": 600, "statEachAtLeast": 105, "tacticsAtLeast": 2 },
+    "4": { "statTotalAtLeast": 620, "statEachAtLeast": 110, "tacticsAtLeast": 3 },
+    "5": { "statTotalAtLeast": 640, "statEachAtLeast": 115, "tacticsAtLeast": 3 }
+  },
+  "outcomes": {
+    "stat": {
+      "met":  { "moodDelta": 3,  "knowledgeDelta": 3,  "mentorBond": { "wu_qi": 4 } },
+      "miss": { "moodDelta": -4, "knowledgeDelta": -2, "mentorBond": {} }
+    },
+    "skill": {
+      "met":  { "moodDelta": 3,  "knowledgeDelta": 2,  "mentorBond": { "zhao_yun": 4 } },
+      "miss": { "moodDelta": -3, "knowledgeDelta": -1, "mentorBond": {} }
+    },
+    "allMetBonus": { "moodDelta": 2, "knowledgeDelta": 2, "mentorBond": { "zhao_yun": 2, "zhu_rong": 2, "wu_qi": 2 } }
+  }
+}

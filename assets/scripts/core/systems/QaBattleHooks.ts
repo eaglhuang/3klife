@@ -20,6 +20,17 @@ export const QA_BATTLE_HOOK_NAMES = [
     '__qaHitUnit',
     '__qaKillUnit',
     '__qaCastUnit',
+    '__qaForceDuel',
+    '__qaUseWeatherItem',
+    '__qaSetFeatsOpen',
+    '__qaAppendLog',
+    '__qaShowTurnTip',
+    '__qaDefeatGeneral',
+    '__qaAllyAidState',
+    '__qaApplyBuffs',
+    '__qaHealAllies',
+    '__qaCritHit',
+    '__qaSpawnGeneral',
 ] as const;
 
 export type QaHookFaction = 'player' | 'enemy';
@@ -102,6 +113,28 @@ export interface QaBattleHookHandlers {
     hitUnit(unitId: string, style: QaHitStyle): boolean;
     killUnit(unitId: string): boolean;
     castUnit(unitId: string): boolean;
+    /** 強制發起一場將領單挑（走正式單挑流程，回結果字串，如 ok／battle-locked） */
+    forceDuel(): string;
+    /** 使用天氣道具（走正式道具流程）；回 ok、ALREADY_USED 或 unknown-item */
+    useWeatherItem(item: string): string;
+    /** 強制展開（true）或收起（false）戰功清單；沒有題目時回 false */
+    setFeatsOpen(open: boolean): boolean;
+    /** 直接寫一行戰報（走正式戰報路徑，會合併連續相同行） */
+    appendLog(text: string): boolean;
+    /** 以指定回合跑早期提示排程，有新提示就顯示（例如第 4 回合城寨提示） */
+    showTurnTip(turn: number): boolean;
+    /** 把指定主將真的打到陣亡（走正式陣亡結算，不只播演出） */
+    defeatGeneral(unitId: string): boolean;
+    /** 盟軍援兵診斷（到場與否、狀態、盟軍列節點）；沒有盟軍回 null。QA 用 ?qaAllyAid=武將名 注入待命盟軍 */
+    allyAidState(): unknown;
+    /** 同一單位一次獲得 count 個狀態，回實際獲得數 */
+    applyBuffs(unitId: string, count: number): number;
+    /** 我方存活單位各回復 amount，回治療人數 */
+    healAllies(amount: number): number;
+    /** 指定單位受暴擊傷害，回是否成功 */
+    critHit(unitId: string, damage: number): boolean;
+    /** 在我方（player）或敵方（enemy）放一名武將單位，generalId 缺省為趙雲（我方）／呂布（敵方）；回 unitId，失敗回 null */
+    spawnGeneral(side: 'player' | 'enemy', generalId: string | undefined): Promise<string | null>;
 }
 
 /**
@@ -135,6 +168,17 @@ export function installQaBattleHooks(
     };
     target.__qaKillUnit = (unitId?: unknown) => (typeof unitId === 'string' && unitId ? handlers.killUnit(unitId) : false);
     target.__qaCastUnit = (unitId?: unknown) => (typeof unitId === 'string' && unitId ? handlers.castUnit(unitId) : false);
+    target.__qaForceDuel = () => handlers.forceDuel();
+    target.__qaSetFeatsOpen = (open?: unknown) => handlers.setFeatsOpen(open !== false);
+    target.__qaAppendLog = (text?: unknown) => (typeof text === 'string' && text ? handlers.appendLog(text) : false);
+    target.__qaShowTurnTip = (turn?: unknown) => (Number.isInteger(turn) && (turn as number) >= 1 ? handlers.showTurnTip(turn as number) : false);
+    target.__qaApplyBuffs = (unitId?: unknown, count?: unknown) => (typeof unitId === 'string' && unitId && Number.isInteger(count) && (count as number) > 0 ? handlers.applyBuffs(unitId, count as number) : 0);
+    target.__qaHealAllies = (amount?: unknown) => (typeof amount === 'number' && amount > 0 ? handlers.healAllies(amount) : 0);
+    target.__qaCritHit = (unitId?: unknown, damage?: unknown) => (typeof unitId === 'string' && unitId && typeof damage === 'number' && damage > 0 ? handlers.critHit(unitId, damage) : false);
+    target.__qaSpawnGeneral = (side?: unknown, generalId?: unknown) => (side === 'player' || side === 'enemy' ? handlers.spawnGeneral(side, typeof generalId === 'string' && /^[a-z0-9-]+$/.test(generalId) ? generalId : undefined) : Promise.resolve(null));
+    target.__qaDefeatGeneral = (unitId?: unknown) => (typeof unitId === 'string' && /^(player|enemy)-general-/.test(unitId) ? handlers.defeatGeneral(unitId) : false);
+    target.__qaAllyAidState = () => handlers.allyAidState();
+    target.__qaUseWeatherItem = (item?: unknown) => (item === 'wind-prayer' || item === 'rain-charm' ? handlers.useWeatherItem(item) : 'unknown-item');
     return [...QA_BATTLE_HOOK_NAMES];
 }
 
@@ -164,6 +208,16 @@ export function releaseQaGlobals(target: Record<string, unknown>, owned: Map<str
     });
     owned.clear();
     return removed;
+}
+
+/** 網址是否開啟出征編制 QA 掛鉤（?qaSortie=1）；只有這時大廳才會掛 __qaOpenSortie */
+export function isQaSortieRequested(search: string | null | undefined): boolean {
+    if (!search) return false;
+    try {
+        return new URLSearchParams(search).get('qaSortie') === '1';
+    } catch {
+        return false;
+    }
 }
 
 /** 證據用上限：結束回合追蹤陣列最多保留筆數（超過就丟最舊的） */

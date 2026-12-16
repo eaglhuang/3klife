@@ -33,6 +33,7 @@
     "GRADSCR",
     "BTLSIGHT",
     "ACADSUPPORT",
+    "ACADBONDCHAIN",
     "ACADI18N",
     "LORDPANEL",
     "TUTGOAL",
@@ -57,6 +58,24 @@
     "ACADORIGIN",
     "ACADAMIRECAP",
     "ACADREPLAY",
-    "HOUSEUI"
+    "HOUSEUI",
+    "ACADCOL",
+    "ACADHIDDEN",
+    "WARDECL",
+    "LIFEPLAY",
+    "ACADACHVPANEL",
+    "BEAUTYCONTEST",
+    "DOMOUT",
+    "GIFT",
+    "grocery",
+    "HELPTIPS",
+    "LMAR",
+    "LORD1",
+    "LORD2",
+    "prison",
+    "SORTIEV2",
+    "T1",
+    "T12",
+    "T13"
   ]
 }

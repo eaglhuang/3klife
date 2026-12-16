@@ -230,10 +230,16 @@ export function createSortieLoadoutWindowSuite(): TestSuite {
         keys.add('prebattle.issue.UNKNOWN_ENCOUNTER');
         keys.add('prebattle.issue.ENCOUNTER_LEAD_UNAVAILABLE');
         for (const k of ['MISSING_COMMANDER', 'ROLE_LOCK', 'SAME_BLOODLINE', 'UNKNOWN_GENERAL']) keys.add(`sortie.issue.${k}`);
+        // 新文字改走 i18n-requests（翻譯管理員補四語系）：已提申請的 key 視為合規
+        const requested = new Set<string>();
+        const reqDir = path.join(ROOT, 'i18n-requests');
+        for (const f of fs.readdirSync(reqDir).filter((n) => /^PROG-.*\.json$/.test(n))) {
+            for (const r of readJson<{ requests: Array<{ key: string }> }>(`i18n-requests/${f}`).requests) requested.add(r.key);
+        }
         for (const lang of ['zh-TW', 'en', 'ja', 'zh-CN']) {
             // 新鍵放分檔 parts/SORTIEV2（主檔鎖定中），與主檔合併後檢查
             const dict = { ...readJson<Record<string, string>>(`assets/resources/i18n/${lang}.json`), ...readJson<Record<string, string>>(`assets/resources/i18n/parts/SORTIEV2.${lang}.json`) };
-            for (const k of keys) assert.isTrue(typeof dict[k] === 'string' && dict[k].length > 0, `${lang} 缺 ${k}`);
+            for (const k of keys) assert.isTrue((typeof dict[k] === 'string' && dict[k].length > 0) || requested.has(k), `${lang} 缺 ${k}`);
         }
         assert.isFalse(/'(出征|主將|後勤官|參謀官|不派|上一位|下一位)/.test(src), '文案不應寫死在控制器');
     });

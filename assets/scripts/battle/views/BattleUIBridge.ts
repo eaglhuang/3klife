@@ -32,6 +32,7 @@ import { ensureBattleUiFeedbackLoaded, getBattleUiFeedback, isPlateFadeTask, pla
 import { overrideFloatTextStyle } from '../../core/systems/FloatTextStyle';
 import { blockFloatText, shieldHitFeedback, type DamageBlockReason } from '../shared/BlockFeedback';
 import { battleTr as hlTranslate } from '../../core/managers/BattleTr';
+import { formatAllyAidSettleLine } from '../shared/AllyAidSettleLines';
 import { battleGeneralDisplayName, battleUnitLabel, tileBuffRuleLabel, troopCounterLineLabel, vitalityBlockedLineLabel } from '../shared/BattleLogLabel';
 import { localizeTallyCardLabels } from '../shared/TallyCardLabels';
 import { ANCESTRAL_SPIRIT_LOG } from '../shared/AncestralSpirit';
@@ -102,6 +103,8 @@ import type { StageSalvageGainedEvent } from '../shared/StageSalvage';
 import { salvageGainItems } from '../../core/systems/StrategistHud';
 import { IBattleHUDLike, IBattleLogLike, IDuelChallengeLike, IResultPopupLike, IDeployRuntimeLike, IBattleScenePanelLike, IStrategistHudLike, ISupportRowLike } from '../../shared/interfaces/IBattleUIComponents';
 import victoryResultConfigJson from '../../../resources/data/battle-victory-result.json';
+import { heavyCritHitStopExtraSec, hitVolumeScale } from '../shared/BattleHitFeel';
+import { sfxCueVolume } from '../../core/config/SfxVolumeTable';
 import { computeVictoryRewards, type BattleVictoryResultConfig } from '../../core/systems/BattleVictoryRewards';
 import { nextStepFactsFromDefeat, nextStepFactsFromRewards, resolveNextStepHint, type NextStepFacts } from '../../core/systems/VictoryNextStepHint';
 import { buildVictoryBattleResult } from '../../core/systems/BattleVictoryFacts';
@@ -109,7 +112,7 @@ import { buildVictoryResultPresentation, resolveItemDisplayName, type VictoryRes
 import { itemDefOf } from '../../core/systems/ItemDef';
 
 import { isHeavyHit, BATTLE_TURN_FLOW_TIMING, BATTLE_VISUAL_TIMING } from './BattlePresentationTiming';
-import { battleUltimateWindow, castProfileOf, getBattleJuice, juiceNowSec } from '../shared/BattleJuice';
+import { battleUltimateWindow, castGatherWindow, castProfileOf, getBattleJuice, juiceNowSec } from '../shared/BattleJuice';
 import { ensureUltSfxConfig, getUltSfx, noteUltSfxUlt, playUltSfx, ultSettleGate } from '../shared/UltSfx';
 import { bindBattleEventSfx, duelHitSfxKind, playDuelSfx } from '../shared/BattleEventSfx';
 import { duelLockLabelKey } from '../shared/AutoEndTurnHint';
@@ -846,6 +849,17 @@ export class BattleUIBridge {
     playBattleAudio(faction === Faction.Player ? BATTLE_AUDIO_CUE.turnPlayerStart : BATTLE_AUDIO_CUE.turnEnemyStart, faction === Faction.Player ? 0.6 : undefined);
   }
 
+  /** QA 掛鉤：展開／收起戰功清單（沒有題目時回 false） */
+  public qaSetFeatsOpen(open: boolean): boolean {
+    return this._feats ? this._feats.qaSetOpen(open) : false;
+  }
+
+  /** QA 掛鉤：寫一行戰報 */
+  public qaAppendLog(text: string): boolean {
+    this.appendLog(text);
+    return true;
+  }
+
   public appendLog(raw: string): void {
     // 固定戰報（英靈附體、條件未達、撤退失敗等 shared／runtime 常數）統一換成 i18n 譯文
     const text = fixedLineText(raw);
@@ -896,7 +910,7 @@ export class BattleUIBridge {
    * 受擊音效＋受擊特效。delaySec 預設沿用 recoilStartDelaySec（舊路徑：等攻擊方撞過來）；
    * PROG-2-9412 命中路徑已經等到命中瞬間才呼叫，傳 0 不再多等。
    */
-  private _scheduleBattleUnitHitFeedback(lane: number, depth: number, damageSource?: string, delaySec: number = BATTLE_VISUAL_TIMING.recoilStartDelaySec, hitTier?: HitTier, dotTickSfx?: DotTickSfx | 'none', attackStyle?: string | null): Promise<void> {
+  private _scheduleBattleUnitHitFeedback(lane: number, depth: number, damageSource?: string, delaySec: number = BATTLE_VISUAL_TIMING.recoilStartDelaySec, hitTier?: HitTier, dotTickSfx?: DotTickSfx | 'none', attackStyle?: string | null, isCritHit = false): Promise<void> {
     const hitAudioKey = resolveBattleUnitHitSfxKey(damageSource);
     // PROG-2-9729：夜襲先機打擊維持雷聲；其餘依輕／重／擋下／致命分層挑變調 clip 與隨機音量
     // PROG-2-9862：回合扣血 tick（dotTickSfx 有值）不走分層受擊音；'none' 代表同回合已響過，整段靜音
@@ -908,13 +922,15 @@ export class BattleUIBridge {
     // 小兵受擊特效依攻擊風格分組（battle_hit_slash 等）；特效表沒有該鍵時回退 battle_hit_default
     const hitEffectKey = resolveBattleUnitHitEffectKey(damageSource, attackStyle, key => !!services().effect.getEffectDef(key));
     const play = () => {
+      // 總 PM 12/15 手感：爆擊或放招命中音量加大（+20%），普通受擊減小（−10%）；倍率在 data/battle-hit-feel.json
+      const hitScale = hitVolumeScale(isCritHit || battleUltimateWindow.isActive(juiceNowSec()));
       // PROG-2-11008：奧義時間窗內第一個命中疊一記傷害結算重音（回合扣血 tick 不算）
       if (!dotTickSfx && ultSettleGate.allow(juiceNowSec(), battleUltimateWindow.isActive(juiceNowSec()), getUltSfx().settleMinGapSec)) playUltSfx('settle');
       if (dotTickSfx === 'none') { /* 同回合同單位已響過 DOT tick */ }
       else if (dotTickSfx) playBattleAudio(dotTickSfx.cue, dotTickSfx.volume);
       else if (hitThrottled) { /* 輕擊音節流：略過這一聲 */ }
-      else if (layered) playBattleClip(layered.clip, layered.volume, hitTier === 'light' ? 'hit' : 'hit-heavy'); // PROG-2-10134：入發聲池，致命／重擊／擋下優先於輕擊與出手
-      else playBattleAudio(hitAudioKey);
+      else if (layered) playBattleClip(layered.clip, layered.volume * hitScale, hitTier === 'light' ? 'hit' : 'hit-heavy'); // PROG-2-10134：入發聲池，致命／重擊／擋下優先於輕擊與出手
+      else playBattleAudio(hitAudioKey, (sfxCueVolume(hitAudioKey) ?? 1.0) * hitScale);
       playBattleFlowEffectAtCell(services().effect, this.ctx.boardRenderer, hitEffectKey, lane, depth, 0.9, 0.12);
     };
 
@@ -1184,7 +1200,7 @@ export class BattleUIBridge {
           }
           // PROG-2-10134：小兵打出的傷害，輕擊受擊音依攻擊方式（刀劈／槍刺／箭／盾／騎兵）換檔；主將或無攻擊者維持原本輕擊池
           const hitAttackStyle = attackerUnit && !this._generalWeaponSfxOf(data.attackerId ?? '') ? (attackPlan?.style ?? attackStyleFor(attackerUnit.type)) : null;
-          const hitFeedbackPromise = this._scheduleBattleUnitHitFeedback(hitLane, hitDepth, data.damageSource, impactSec > 0 ? 0 : undefined, hitTier, dotTickSfx, hitAttackStyle);
+          const hitFeedbackPromise = this._scheduleBattleUnitHitFeedback(hitLane, hitDepth, data.damageSource, impactSec > 0 ? 0 : undefined, hitTier, dotTickSfx, hitAttackStyle, data.isCrit === true);
           // 暴擊命中額外播 boom（與既有攻擊／受擊音效疊加）
           // 致命暴擊不再疊 boom（已有 hit_lethal＋die）；其餘 boom 與 die 由 playBattleAudio 錯開 80ms
           const critAudioPromise = data.isCrit && shouldPlayCritBoom(lethal, battleAudioLayers)
@@ -1192,7 +1208,9 @@ export class BattleUIBridge {
             : Promise.resolve();
           await Promise.all([hitPromise, valuePromise, hitFeedbackPromise, critAudioPromise]);
           // 暴擊微頓幀：命中後多停一小段，金色暴擊光與跳字看得清楚（只影響演出節奏）
-          if (data.isCrit) await new Promise<void>(resolve => this.scene.scheduleOnce(() => resolve(), BATTLE_VISUAL_TIMING.critHitStopSec));
+          // 總 PM 12/15 手感：重擊或爆擊額外頓格 0.06 秒（數值在 data/battle-hit-feel.json）
+          const stopSec = (data.isCrit ? BATTLE_VISUAL_TIMING.critHitStopSec : 0) + heavyCritHitStopExtraSec(heavy || data.isCrit === true);
+          if (stopSec > 0) await new Promise<void>(resolve => this.scene.scheduleOnce(() => resolve(), stopSec));
         })();
 
         await Promise.all([attackPromise, impactPromise, attackAudioPromise]);
@@ -1599,7 +1617,12 @@ export class BattleUIBridge {
         this.ctx.unitRenderer?.playGeneralCharge(data.faction, plan.chargeSec);
         // PROG-2-10317：蓄力光環收束（單體／範圍／輔助各有外觀），時間與蓄力同長
         // 純表現層：渲染器沒有這個方法（舊版／測試替身）就略過，不能擋住後面的蓄力音效與出手時序
-        this.ctx.unitRenderer?.playCastGather?.(data.faction, plan.chargeSec, this._castProfileOf(skillId));
+        // 總 PM 12/15：蓄力光只在出招前最後 gatherLightSec（0.15）秒亮起，總蓄力時間不變
+        const gatherWin = castGatherWindow(plan.chargeSec);
+        const gatherProfile = this._castProfileOf(skillId);
+        if (gatherWin.delaySec > 0) {
+          this.scene.scheduleOnce(() => { this.ctx.unitRenderer?.playCastGather?.(data.faction, gatherWin.durSec, gatherProfile); }, gatherWin.delaySec);
+        } else this.ctx.unitRenderer?.playCastGather?.(data.faction, gatherWin.durSec, gatherProfile);
         // PROG-2-10138：戰法依效果分組的前搖（施放者身上匯聚），時間與蓄力同長，不增加總時長
         const fxGroup = data.sourceType === SkillSourceType.Ultimate ? null : tacticVfxGroupOf(skillId);
         if (fxGroup) this.ctx.unitRenderer?.playTacticWindup(fxGroup, data.faction, plan.chargeSec);
@@ -2434,6 +2457,16 @@ export class BattleUIBridge {
       ? { moraleOnVictory: this.ctx.ctrl.defenseBattle.moraleOnVictory, playerGeneralsDown: pgUnit?.isDead() ?? false, defeatMoraleDelta: this.ctx.ctrl.defenseBattle.defeatMoraleDelta, routPopulationLossRatio: this.ctx.ctrl.defenseBattle.routPopulationLossRatio }
       : null;
     const battleOptions = { specialActions, sortie, performance: { [pgId]: performance }, stageId, deployedTallyIds, vitalityAfterBattle, hpRatioAfterBattle, stageSalvage: this.ctx.ctrl?.state.stageSalvage, teachingSpirit: this.ctx.teachingSpirit, duelOutcomes: this.duelOutcomes, generalCaptures: this.generalCaptures, encounterEnemyGeneralId: this.ctx.eg?.id ?? null, inBattleFame, defense };
+    // 盟軍援兵戰後結算（doc_spec_1596 §6）：有邀請盟軍才結算，寫冷卻、休養與邦交變化
+    const allyRef = this.ctx.ctrl?.getAllyAidRef();
+    // 結算結果要回到結算彈窗（原本丟掉，周瑜等盟軍不會出現在彈窗）
+    // 必須同步放進 details：結算窗在 recordBattle 之前就會開，之後才 appendDetails 會被開窗時的 details 蓋掉（QA 12/13 項2）
+    if (allyRef && this.ctx.ctrl) {
+      const allySettled = services().session.settleAllyAidFromBattle(allyRef, this.ctx.ctrl.getAllyAidReport(), result === 'player-win' ? 'win' : 'lose');
+      const allyAidSettleLine = formatAllyAidSettleLine(allyRef.generalName, allySettled, hlTranslate);
+      this.appendLog(allyAidSettleLine);
+      details.push(allyAidSettleLine);
+    }
     void services().session.recordBattle([pgId], result, battleOptions).then((settlement) => {
       // 主將被擒的君主處置結果（PROG-2-9140）：寫進戰報並加進結算細項
       const captureLines = (settlement.captureNotices ?? []).map((line) => formatTallyLine(line, this._tallyTranslate));

@@ -1,7 +1,9 @@
+import { readLastGraduate, type AcademyLastGraduate } from '../systems/nurture/AcademyCohortCarryover';
 import { normalizePresetV2, type SortieLoadoutPresetV2, type SortiePresetEntry } from '../systems/SortieLoadoutPreset';
 import { normalizeWorldStageSave } from '../systems/WorldStageDirector';
 import type { WorldStageSave } from '../systems/WorldStageTypes';
 import { normalizeIdleProposalSave, type IdleProposalSave } from '../life/IdleProposals';
+import { isEmptyStable, normalizeStableSave, type StableSave } from '../systems/riding/HorseStable';
 import { isEmptySwornState, normalizeSwornState, type SwornState } from '../systems/SwornPact';
 import { isAmiTutorSaveEmpty, normalizeAmiTutorSave } from '../systems/AmiDefeatTutor';
 import type { LifeSkillsSave } from '../life/LifeWorks';
@@ -143,6 +145,7 @@ import { normalizeRelationEventKeys } from '../systems/RelationEvents';
 import { normalizeNpcMemory, normalizeNpcPlayerId, type NpcMemoryRecord } from '../systems/NpcMemoryReadModel';
 import type { EncounterState } from '../../shared/life/LifeEncounterModel';
 import { isEmptyEncounterState, normalizeEncounterState } from '../life/LifeEncounterSettlement';
+import { isEmptyPracticeJoinState, normalizePracticeJoinState, type LifePracticeJoinState } from '../life/LifeStreetPractice';
 import { normalizeUnlockHistory, type SandtableStageId } from '../systems/SandtableProgress';
 import { normalizeStartingTalisman, type StartingSpiritTalisman } from '../systems/TeachingSpiritTalisman';
 import { normalizeOpeningPhaseId } from '../systems/OpeningProgress';
@@ -160,7 +163,9 @@ import { normalizeHallIntel, normalizeHallWaitSeasons } from '../systems/HallMis
 import { normalizeHallMissionState, type HallMissionState } from '../systems/HallMissionData';
 import { isEmptyGeneralMind, normalizeGeneralMind } from '../mind/MindSave';
 import type { GeneralMindSave } from '../mind/MindTypes';
+import type { AllyAidSave } from '../systems/AllyAidDecision';
 import type { GroceryMarketSave } from '../economy/GroceryShopModel';
+import { normalizeStreetEventState, type StreetEventState } from '../../ui/life/LifeStreetEventModel';
 import { normalizePayrollGiftLog, type PayrollGiftLog } from '../economy/PayrollGiftRule';
 
 export const PLAYER_SAVE_KEY = 'player.save';
@@ -227,6 +232,8 @@ export interface PlayerSaveSnapshot {
     npcMemory?: NpcMemoryRecord;
     /** 地點偶遇狀態（PROG-2-10822）：每季每地點次數與待選；舊檔缺欄位讀回為空，版號不升 */
     lifeEncounter?: EncounterState;
+    /** 街上一起練的每日上限與冷卻（PROG-2-12265）；舊檔缺欄位讀回為空，版號不升 */
+    lifePractice?: LifePracticeJoinState;
     /** 武將心智（PROG-2-9146）：事件流與累計器；選填欄位，舊檔缺值讀回為空心智，版號不升（自帶 v） */
     generalMind?: GeneralMindSave;
     /** Legacy_Count（跨世代成就次數，RET-07）；後加的選填欄位，舊檔讀回為 0 */
@@ -251,6 +258,8 @@ export interface PlayerSaveSnapshot {
     lifeSkills?: LifeSkillsSave;
     /** 雜貨鋪市場狀態（季價與近期成交紀錄）；空市場不寫，舊檔缺值讀回空市場（PROG-2-11275） */
     groceryMarket?: GroceryMarketSave;
+    /** 盟軍援兵天下層存檔（規格 §5.8）；空狀態不寫，舊檔缺值讀回預設（由 GameSession normalizeAllyAidSave 清洗） */
+    allyAid?: AllyAidSave;
     /** 家族成員登記表（PROG-2-9441 F1）：配偶、親生、義子（含開局義子特例）、家臣子嗣、分家標記；空表不寫，舊檔缺值讀回為空，版號不升（自帶 v） */
     familyState?: FamilyStateV1;
     /** 官職狀態（OFC-03）：階位、經驗、解鎖歷史；舊檔沒有此欄位時讀回為階位 1；版號不升（扁平欄位） */
@@ -297,6 +306,8 @@ export interface PlayerSaveSnapshot {
     dailyNews?: DailyNewsState;
     /** 晨報：時間窗標記、當次摘要與已讀（PROG-2-1174）；舊檔沒有時從頭算；版號不升 */
     morningReport?: MorningReportState;
+    /** 市井大街每日小事（PROG-2-12016）：今天抽到哪件、是否已選；只在有抽過時寫入；舊檔沒有時為空；版號不升 */
+    streetEvent?: StreetEventState;
     /** 派遣整備：進行中、已完成、冷卻（PROG-2-1178）；只在有資料時寫入；舊檔沒有時為空；版號不升 */
     generalDispatch?: DispatchState;
     /** 離線戰鬥快照（PROG-2-1184，JRN-05）：只在有資料時寫入；舊檔沒有時為空；版號不升 */
@@ -341,6 +352,8 @@ export interface PlayerSaveSnapshot {
     shrineOfferingDay?: string;
     /** 閒置武將季初提案帳本＋生活技能經驗＋精力（QLIFE-04，PROG-2-10347）；選填，舊檔缺值視為空，版號不升 */
     idleProposals?: IdleProposalSave;
+    /** 馬廄名駒存檔（PROG-2-11944）；空馬廄不寫，舊檔缺值讀回空馬廄，版號不升 */
+    stable?: StableSave;
     /** 極速決戰每日次數與天下征鋒 Boss 關勝利紀錄（PROG-2-9709）；選填，舊檔缺值視為今日未用、Boss 關未勝過，版號不升 */
     quickResolve?: QuickResolveSave;
     /** 季度通行證 Mock（ECO-13）；全新狀態不寫入 */
@@ -411,6 +424,8 @@ export interface PlayerSaveSnapshot {
     femaleSystem?: FemaleSystemState;
     /** 新手 3 段式引導進度；後加的選填欄位，舊檔讀回視為從頭開始（PROG-2-0229） */
     onboarding?: OnboardingState;
+    /** 上一屆學府結業摘要（屆次傳承）；後加的選填欄位，舊檔讀回視為沒有上一屆 */
+    lastAcademyGraduate?: import('../systems/nurture/AcademyCohortCarryover').AcademyLastGraduate;
     /** 首年目標清單進度（已完成、已領獎、稱號、計數）；後加的選填欄位，舊檔讀回視為全空（PROG-2-10062） */
     year1Goals?: Year1GoalsState;
     /** 今天三件事小卡（PROG-2-10752）；後加的選填欄位，舊檔讀回視為全空（未解鎖） */
@@ -461,6 +476,11 @@ export interface PlayerSaveSnapshot {
     funState?: FunState;
     /** 桃園結義盟約與割袍斷義（PROG-2-10207）；空狀態不寫，舊檔缺值讀回為空 */
     swornPacts?: SwornState;
+    /**
+     * B 級命令待上傳佇列（PROG-2-11662，doc_spec_1609 §2）：跟存檔同一次寫入，狀態與命令不會一個有一個沒有。
+     * 內容由 core/api/outbox 的 CommandOutbox 驗證與還原；這裡原樣保留。玩法程式讀到的快照不帶此欄（OutboxSaveStore 會拿掉）。
+     */
+    commandOutbox?: unknown;
     /** 血統成長事件（PROG-2-10059）：已觸發紀錄與待決佇列；舊存檔缺欄位視為空 */
     bloodlineGrowthEvents?: BloodlineGrowthSave;
     /** 史境天下風雲榜年度指標與歷年排名（PROG-2-9601 PR2） */
@@ -798,6 +818,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         roster: snapshot.roster,
         ...(snapshot.breedingBirthRecords !== undefined ? { breedingBirthRecords: normalizeBreedingBirthRecords(snapshot.breedingBirthRecords) } : {}),
         ...(snapshot.swornPacts !== undefined && !isEmptySwornState(normalizeSwornState(snapshot.swornPacts)) ? { swornPacts: normalizeSwornState(snapshot.swornPacts) } : {}),
+        ...(snapshot.commandOutbox !== undefined && snapshot.commandOutbox !== null && typeof snapshot.commandOutbox === 'object' ? { commandOutbox: snapshot.commandOutbox } : {}),
         ...(snapshot.funState !== undefined && !isEmptyFunState(normalizeFunState(snapshot.funState)) ? { funState: normalizeFunState(snapshot.funState) } : {}),
         ...(isEmptyChildLedger(normalizeChildLedger(snapshot.bloodlineChildLedger)) ? {} : { bloodlineChildLedger: normalizeChildLedger(snapshot.bloodlineChildLedger) }),
         ...(isEmptyBloodlineGrowth(normalizeBloodlineGrowthSave(snapshot.bloodlineGrowthEvents).state, normalizeBloodlineGrowthSave(snapshot.bloodlineGrowthEvents).pending) ? {} : { bloodlineGrowthEvents: { records: normalizeBloodlineGrowthSave(snapshot.bloodlineGrowthEvents).state.records, pending: normalizeBloodlineGrowthSave(snapshot.bloodlineGrowthEvents).pending } }),
@@ -815,6 +836,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(snapshot.generalProductStock !== undefined ? { generalProductStock: guardGeneralProductStock(snapshot.generalProductStock) } : {}),
         // 雜貨鋪市場狀態：細部欄位由 GameSession 讀檔時 normalizeGroceryMarket 清洗，這裡只確保不被丟掉
         ...(snapshot.groceryMarket !== undefined && snapshot.groceryMarket !== null && typeof snapshot.groceryMarket === 'object' ? { groceryMarket: snapshot.groceryMarket } : {}),
+        ...(snapshot.allyAid !== undefined && snapshot.allyAid !== null && typeof snapshot.allyAid === 'object' ? { allyAid: snapshot.allyAid } : {}),
         ...(typeof snapshot.generalSeasonProductSeason === 'number' ? { generalSeasonProductSeason: snapshot.generalSeasonProductSeason } : {}),
         ...(snapshot.prison !== undefined ? { prison: normalizePrisonState<GeneralConfig>(snapshot.prison) } : {}),
         clearedStageIds: normalizeClearedStageIds(snapshot.clearedStageIds),
@@ -841,6 +863,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(snapshot.hallMapOwners !== undefined ? { hallMapOwners: normalizeHallMapOwnership(snapshot.hallMapOwners) } : {}),
         ...(snapshot.mercenaries !== undefined ? { mercenaries: normalizeMercenaryBundle(snapshot.mercenaries) } : {}),
         ...(snapshot.onboarding !== undefined ? { onboarding: normalizeOnboardingState(snapshot.onboarding) } : {}),
+        ...(readLastGraduate(snapshot.lastAcademyGraduate) ? { lastAcademyGraduate: readLastGraduate(snapshot.lastAcademyGraduate) as AcademyLastGraduate } : {}),
         ...(snapshot.year1Goals !== undefined ? { year1Goals: normalizeYear1GoalsState(snapshot.year1Goals) } : {}),
         ...(snapshot.todayThree !== undefined ? { todayThree: normalizeTodayThreeState(snapshot.todayThree) } : {}),
         ...(snapshot.openingLetter !== undefined ? { openingLetter: normalizeOpeningLetterState(snapshot.openingLetter) } : {}),
@@ -869,6 +892,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(snapshot.relationEventKeys !== undefined ? { relationEventKeys: normalizeRelationEventKeys(snapshot.relationEventKeys) } : {}),
         ...npcSaveFields(snapshot),
         ...(snapshot.lifeEncounter !== undefined && !isEmptyEncounterState(normalizeEncounterState(snapshot.lifeEncounter)) ? { lifeEncounter: normalizeEncounterState(snapshot.lifeEncounter) } : {}),
+        ...(snapshot.lifePractice !== undefined && !isEmptyPracticeJoinState(normalizePracticeJoinState(snapshot.lifePractice)) ? { lifePractice: normalizePracticeJoinState(snapshot.lifePractice) } : {}),
         ...(snapshot.legacyCount !== undefined ? { legacyCount: normalizeLegacyCount(snapshot.legacyCount) } : {}),
         ...(snapshot.officerState !== undefined ? { officerState: normalizeOfficerState(snapshot.officerState) } : {}),
         ...(snapshot.sandtableMarkersPlaced !== undefined ? { sandtableMarkersPlaced: normalizeSandtableMarkersPlaced(snapshot.sandtableMarkersPlaced) } : {}),
@@ -895,6 +919,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(snapshot.dailyNews !== undefined ? { dailyNews: normalizeDailyNewsState(snapshot.dailyNews) } : {}),
         ...(snapshot.morningReport !== undefined ? { morningReport: normalizeMorningReportState(snapshot.morningReport) } : {}),
         ...(snapshot.generalDispatch !== undefined ? { generalDispatch: normalizeDispatchState(snapshot.generalDispatch) } : {}),
+        ...(snapshot.streetEvent !== undefined && normalizeStreetEventState(snapshot.streetEvent).day !== null ? { streetEvent: normalizeStreetEventState(snapshot.streetEvent) } : {}),
         ...(snapshot.offlineBattleSnapshots !== undefined ? { offlineBattleSnapshots: normalizeOfflineBattleSnapshots(snapshot.offlineBattleSnapshots) } : {}),
         ...(normalizeTournamentState(snapshot.tournament) ? { tournament: normalizeTournamentState(snapshot.tournament)! } : {}),
         ...(normalizeWishPoolState(snapshot.wishPool) ? { wishPool: normalizeWishPoolState(snapshot.wishPool)! } : {}),
@@ -915,6 +940,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(snapshot.extremeTask !== undefined ? { extremeTask: normalizeExtremeTaskState(snapshot.extremeTask) } : {}),
         ...(normalizeClanPrestige(snapshot.clanPrestige) > 0 ? { clanPrestige: normalizeClanPrestige(snapshot.clanPrestige) } : {}),
         ...(normalizeIdleProposalSave(snapshot.idleProposals) ? { idleProposals: normalizeIdleProposalSave(snapshot.idleProposals)! } : {}),
+        ...(isEmptyStable(normalizeStableSave(snapshot.stable)) ? {} : { stable: normalizeStableSave(snapshot.stable) }),
         ...(normalizeShrineOfferingDay(snapshot.shrineOfferingDay) !== null ? { shrineOfferingDay: normalizeShrineOfferingDay(snapshot.shrineOfferingDay)! } : {}),
         ...(!isDefaultQuickResolveState(normalizeQuickResolveSave(snapshot.quickResolve)) ? { quickResolve: quickResolveSaveOf(normalizeQuickResolveSave(snapshot.quickResolve)) } : {}),
         ...(!isDefaultSeasonPassState(normalizeSeasonPassState(snapshot.seasonPass)) ? { seasonPass: normalizeSeasonPassState(snapshot.seasonPass) } : {}),

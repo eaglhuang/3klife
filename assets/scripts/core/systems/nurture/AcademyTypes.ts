@@ -420,6 +420,12 @@ export interface AcademyStateSnapshot {
     gambleDoneIds?: string[];
     gambleSeasonsDrawn?: number[];
     gambleLastResult?: { eventId: string; choice: 'safe' | 'gamble'; outcome: 'safe' | 'bigSuccess' | 'failure'; resultKey: string; narrationKey?: string };
+    /** 隱藏事件：已觸發的事件 id（每則一局一次）與最近一次觸發（畫面報喜用）；缺值＝這局沒開 */
+    hiddenEventSeenIds?: string[];
+    hiddenEventLast?: { id: string; turn: number } | null;
+    /** 奧義事件：已觸發的事件 id（有這個欄位＝這一局開了奧義事件）與最近一次 */
+    secretEventSeenIds?: string[];
+    secretEventLast?: { id: string; turn: number } | null;
     /** 本局抽到過的校訓主題 id（去重）；缺值為空 */
     termThemeIds?: string[];
     /** 家學解鎖的課程偏向（入學時選，PROG-2 家學 PR C）；缺值為不偏向 */
@@ -486,6 +492,13 @@ export interface AcademyStateSnapshot {
     academyGuide?: AcademyGuideProgress;
     /** 結業擲出的藍／紅／綠因子（G09）；缺值為舊快照，結業時不補擲，見 applyAcademyGraduation */
     graduatedFactors?: AcademyFactorRecord[];
+    /** 傳承因子世代表（`顏色:鍵` → 世代數）；結業傳承時寫入，讓重開後第三代加成仍會觸發；缺值為舊檔，一律當第 1 代 */
+    factorGenerations?: Record<string, number>;
+    /** 承姓的傳承者 id 與其出身 id；子嗣誕生時寫入，缺值（舊檔）為 undefined，見 resolveHeirOrigin */
+    surnameFromId?: string;
+    surnameOriginId?: string;
+    /** 主傳承者的出身 id；承姓者沒有出身時的後備 */
+    primaryOriginId?: string;
     /** 學府風雲榜結業紀錄（PROG-2-11687）；結業結算寫入，同一屆只寫一次；缺值為尚未寫入 */
     academyRankingRecord?: AcademyRankingRecord;
     /** 女神祈禱（學年交界爆發素質）結算紀錄，依學年存放、同學年不重領；缺值為尚未祈禱（PROG-2-11400） */
@@ -495,6 +508,8 @@ export interface AcademyStateSnapshot {
     /** 本學年各維彩圈（友情／羈絆發光訓練）次數累計；缺值為空 */
     yearRingByStat?: Partial<AcademyStats>;
     /** 五維適性（S～D，每維一個等級；訓練成長乘上倍率）；舊存檔缺值＝每維倍率 100（AcademyAptitude） */
+    /** 入學當下適性機制是否開啟（旗標之後再開關，進行中的舊局不受影響）；缺值的舊檔讀入時補成 false，見 normalizeAcademySnapshotP2 */
+    aptitudeEnabled?: boolean;
     aptitude?: Partial<Record<AcademyStatKey, 'S' | 'A' | 'B' | 'C' | 'D'>>;
     /** 夏訓（避暑講學）進行中狀態；缺值或無法辨識視為沒有夏訓，見 readSummerCampState（提案，未接線） */
     summerCamp?: AcademySummerCampState | null;
@@ -517,7 +532,7 @@ export interface AcademyStateSnapshot {
     /** 最近一次外出相遇紀錄，供畫面顯示；沒有相遇時為缺值或 null（PROG-2-11471） */
     lastOutingEncounter?: AcademyOutingEncounterRecord | null;
     /** 傳承爆發輸入（傳承師與祖代、方針、存檔種子）；缺值＝這一局沒有爆發（舊快照；爆發回合由 lineage-burst-config.json 決定） */
-    lineageBurst?: { policy: BurstPolicyId; contributors: BurstContributor[]; saveSeed: number; childKey: string };
+    lineageBurst?: { policy: BurstPolicyId; contributors: BurstContributor[]; saveSeed: number; childKey: string; chanceBonusPct?: number };
     /** 傳承爆發累計結果；有爆發資料且經過爆發回合後才出現 */
     burstState?: BurstState;
     /** 每回合結束時的五維總分，最多 36 筆（最新在尾端），供期中目標畫面算趨勢；舊存檔缺值讀為空陣列 */

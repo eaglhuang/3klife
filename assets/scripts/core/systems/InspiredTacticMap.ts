@@ -44,5 +44,11 @@ export function toLibraryTacticId(tacticId: string): string {
 
 /** 靈感戰法中文名；不是靈感戰法時回傳 undefined */
 export function inspiredTacticName(tacticId: string): string | undefined {
-    return INSPIRED_TACTIC_MAP[tacticId]?.name;
+    const hit = INSPIRED_TACTIC_MAP[tacticId];
+    if (hit) return hit.name;
+    // 學府紀事與學費表記的是戰法庫 id（tactic-insp-xxx），也要能換成中文名
+    for (const key of Object.keys(INSPIRED_TACTIC_MAP)) {
+        if (INSPIRED_TACTIC_MAP[key].libraryId === tacticId) return INSPIRED_TACTIC_MAP[key].name;
+    }
+    return undefined;
 }

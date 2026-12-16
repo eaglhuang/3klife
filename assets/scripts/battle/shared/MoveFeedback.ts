@@ -202,7 +202,7 @@ export function dustBeatsFor(prevClock: number, animationSpeed: number, dt: numb
 }
 
 /** 帶頭者這次落腳要揚幾顆；隊員（isLeader=false）取比例並至少 2 顆。rand 為 [0,1) 亂數，由呼叫端注入以利測試。 */
-export function dustCountFor(spec: MoveDustSpec, isLeader: boolean, rand: () => number = Math.random): number {
+export function dustCountFor(spec: MoveDustSpec, isLeader: boolean, rand: () => number = Math.random): number { // determinism-allow: 表現層（音效／粒子），不影響戰鬥狀態
   if (spec.kind === 'none' || spec.particleMax <= 0) return 0;
   const count = spec.particleMin + Math.floor(rand() * (spec.particleMax - spec.particleMin + 1));
   return isLeader ? count : Math.max(2, Math.round(count * SQUAD_MEMBER_DUST_RATIO));
@@ -248,7 +248,7 @@ export interface DustParticleParams {
 }
 
 /** 擲一顆塵粒的參數（純函式；rand 注入）。 */
-export function rollDustParticle(spec: MoveDustSpec, rand: () => number = Math.random): DustParticleParams {
+export function rollDustParticle(spec: MoveDustSpec, rand: () => number = Math.random): DustParticleParams { // determinism-allow: 表現層（音效／粒子），不影響戰鬥狀態
   const between = (lo: number, hi: number): number => lo + (hi - lo) * rand();
   const t = rand();
   const lerp = (a: number, b: number): number => Math.round(a + (b - a) * t);

@@ -68,15 +68,23 @@ export function radarAxisDirection(index: number, count: number = RADAR_AXIS_COU
     return { x: Math.sin(theta), y: Math.cos(theta) };
 }
 
-/** 數值多邊形的頂點（每軸 r = radius × ratio）。 */
+/**
+ * 畫面上多邊形用的顯示曲線指數（<1 讓小數值也看得清楚；0 與 100% 端點不變）。
+ * 色條與評級仍用原始比例，只有雷達多邊形套用。
+ */
+export const RADAR_SHAPE_GAMMA = 0.7;
+
+/** 數值多邊形的頂點（每軸 r = radius × ratio^gamma；gamma 預設 1＝線性）。 */
 export function computeRadarValuePoints(
     values: readonly number[],
     radius: number,
     max: number = RADAR_MAX_VALUE,
+    gamma: number = 1,
 ): RadarPoint[] {
     return values.map((v, i) => {
         const dir = radarAxisDirection(i, values.length);
-        const r = radius * radarRatio(v, max);
+        const ratio = radarRatio(v, max);
+        const r = radius * (gamma > 0 && gamma !== 1 ? Math.pow(ratio, gamma) : ratio);
         return { x: dir.x * r, y: dir.y * r };
     });
 }
@@ -161,6 +169,10 @@ export class AcademyRadarDraw {
     private readonly _axisLabels: Label[] = [];
     private readonly _valueLabels: Label[] = [];
     private readonly _nameLabels: Label[] = [];
+    private readonly _deltaLabels: Label[] = [];
+    private readonly _capLabels: Label[] = [];
+    private readonly _deltaNodes: Node[] = [];
+    private readonly _capNodes: Node[] = [];
     private readonly _nodes: Node[] = [];
     private readonly _options: AcademyRadarDrawOptions;
 
@@ -192,6 +204,38 @@ export class AcademyRadarDraw {
             (valueNode.getComponent(UITransform) ?? valueNode.addComponent(UITransform)).setAnchorPoint(0, 0.5);
             valueNode.setPosition(new Vec3(barLeft + options.barMaxWidth + 10, rowY(i), 0));
             this._valueLabels.push(this._label(valueNode, '', font, options.valueColor ?? '#2B2118', false));
+            // 數值右邊的「+N」與截斷小字（訓練後短暫顯示；節點建構時一次建好，之後只改字與顯示）
+            const deltaNode = this._make(`DeltaLabel${i}`);
+            (deltaNode.getComponent(UITransform) ?? deltaNode.addComponent(UITransform)).setAnchorPoint(0, 0.5);
+            deltaNode.setPosition(new Vec3(barLeft + options.barMaxWidth + 10 + font * 3.6, rowY(i), 0));
+            const deltaLabel = this._label(deltaNode, '', font, '#2F7A52', true);
+            deltaNode.active = false;
+            this._deltaLabels.push(deltaLabel);
+            this._deltaNodes.push(deltaNode);
+            const capNode = this._make(`DeltaCap${i}`);
+            (capNode.getComponent(UITransform) ?? capNode.addComponent(UITransform)).setAnchorPoint(0, 0.5);
+            capNode.setPosition(new Vec3(barLeft + options.barMaxWidth + 10 + font * 3.6 + font * 1.9, rowY(i), 0));
+            const capLabel = this._label(capNode, '', Math.round(font * 0.62), '#9A6A00', false);
+            capNode.active = false;
+            this._capLabels.push(capLabel);
+            this._capNodes.push(capNode);
+        }
+    }
+
+    /**
+     * 訓練後的五維「+N」與截斷小字：傳入五列槽位（順序同五軸）；不可見的列隱藏。
+     * 只改既有 Label 的字與 active，不建立節點。
+     */
+    setDeltas(slots: readonly { visible: boolean; deltaText: string; capText: string }[]): void {
+        for (let i = 0; i < RADAR_AXIS_COUNT; i++) {
+            const slot = slots[i];
+            const on = !!slot?.visible;
+            this._deltaNodes[i].active = on;
+            this._capNodes[i].active = on && !!slot.capText;
+            if (on) {
+                this._deltaLabels[i].string = slot.deltaText;
+                this._capLabels[i].string = slot.capText;
+            }
         }
     }
 
@@ -262,7 +306,7 @@ export class AcademyRadarDraw {
         }
 
         // 數值多邊形
-        const pts = computeRadarValuePoints(values, r, RADAR_MAX_VALUE).map((p) => ({ x: p.x + c.x, y: p.y + c.y }));
+        const pts = computeRadarValuePoints(values, r, RADAR_MAX_VALUE, RADAR_SHAPE_GAMMA).map((p) => ({ x: p.x + c.x, y: p.y + c.y }));
         g.lineWidth = 2;
         g.strokeColor = new Color(181, 64, 42, 255);
         g.fillColor = new Color(181, 64, 42, 64);

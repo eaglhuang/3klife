@@ -45,6 +45,8 @@ export interface AcademyFactorInheritanceSource {
     readonly sourceId: string;
     /** 該來源的結業因子（academyGraduationFactors） */
     readonly factors: readonly AcademyFactorRecord[] | undefined;
+    /** 該來源的傳承因子世代表（snapshot.factorGenerations）；省略視為全部第 1 代 */
+    readonly generations?: Readonly<Record<string, number>>;
 }
 
 /** 子嗣已持有的因子（只需色、鍵、星數） */
@@ -63,6 +65,8 @@ export interface AcademyFactorInheritanceInput {
     readonly sources: readonly AcademyFactorInheritanceSource[];
     /** 子嗣已持有的因子；省略視為空 */
     readonly existing?: readonly AcademyChildFactorRef[];
+    /** 過關率外加百分點（出身天賦）；省略視為 0，加完仍夾在 0～100% */
+    readonly passBonusPct?: number;
 }
 
 export interface InheritedAcademyFactor {
@@ -128,7 +132,7 @@ export function inheritAcademyFactors(
                 deriveRngSeed(input.rootSeedHex, ROLL_TAG, input.childId, source.sourceId, f.color, f.key),
             );
             // 兩次擲骰一律都擲，結果只依該候選的種子決定
-            const passed = rng.chance(toPermille(passChance(f.stars, config)), CHANCE_DENOMINATOR, 'pass');
+            const passed = rng.chance(toPermille(passChance(f.stars, config) + Math.max(0, input.passBonusPct ?? 0) / 100), CHANCE_DENOMINATOR, 'pass');
             const dropped = rng.chance(toPermille(config.starDropChance), CHANCE_DENOMINATOR, 'drop');
             if (!passed) continue;
 
@@ -175,4 +179,24 @@ export function inheritAcademyFactors(
         ...upgrades,
     ].sort(byRank);
     return { granted, dropped };
+}
+
+/**
+ * 把傳承結果寫進子嗣已有的因子清單：同色同鍵升到結果星數（granted.stars 已是合併後最終星數），新鍵加在後面。
+ * 不改傳入陣列；結果重複套用不變（重入結算安全）。
+ */
+export function mergeInheritedFactors(
+    existing: readonly AcademyFactorRecord[] | undefined,
+    granted: readonly InheritedAcademyFactor[],
+): AcademyFactorRecord[] {
+    const out: AcademyFactorRecord[] = (existing ?? []).map((f) => ({ ...f }));
+    for (const g of granted) {
+        const same = out.filter((f) => f.color === g.color && f.key === g.key);
+        if (same.length > 0) {
+            for (const f of same) if (f.stars < g.stars) f.stars = g.stars as AcademyFactorRecord['stars'];
+        } else {
+            out.push({ color: g.color, key: g.key, stars: g.stars as AcademyFactorRecord['stars'] });
+        }
+    }
+    return out;
 }

@@ -11,6 +11,7 @@ const {
 } = require('./task-card-paths');
 const remoteOccupancy = require('./task-id-remote-occupancy');
 const lockStore = require('./task-lock-store');
+const { appendTaskLockTrace } = require('./handoff-diff-core');
 
 const TASK_CARD_DIR_REL = 'docs/agent-briefs/tasks';
 const LOCK_DIR_REL = '.task-locks';
@@ -255,8 +256,9 @@ function reserveTaskIdWithActiveFence(projectRoot, taskId, agentName, options = 
   const prefix = normalizeTaskId(options.prefix) || taskIdPrefix(normalizedTaskId);
   const inspection = inspectTaskId(projectRoot, normalizedTaskId, options);
   if (hasOnlyOwnReservation(inspection, normalizedAgentName)) {
+    let reusedWarning = '';
     if (!options.dryRun) {
-      claimSharedReservation(projectRoot, normalizedTaskId, normalizedAgentName, inspection, prefix, options);
+      reusedWarning = claimSharedReservation(projectRoot, normalizedTaskId, normalizedAgentName, inspection, prefix, options);
     }
     return {
       taskId: normalizedTaskId,
@@ -264,14 +266,16 @@ function reserveTaskIdWithActiveFence(projectRoot, taskId, agentName, options = 
       agentName: normalizedAgentName,
       dryRun: Boolean(options.dryRun),
       reused: true,
+      ...(reusedWarning ? { crossCloneWarning: reusedWarning } : {}),
     };
   }
   if (inspection.occupied) {
     throw buildCollisionError(projectRoot, normalizedTaskId, prefix, inspection, options);
   }
 
+  let crossCloneWarning = '';
   if (!options.dryRun) {
-    claimSharedReservation(projectRoot, normalizedTaskId, normalizedAgentName, inspection, prefix, options);
+    crossCloneWarning = claimSharedReservation(projectRoot, normalizedTaskId, normalizedAgentName, inspection, prefix, options);
     const now = new Date().toISOString();
     const lockData = {
       taskId: normalizedTaskId,
@@ -288,7 +292,20 @@ function reserveTaskIdWithActiveFence(projectRoot, taskId, agentName, options = 
     // An expired reservation-only lock file for this id is dead: clear it so
     // the id can be re-reserved instead of failing on EEXIST.
     for (const record of lockStore.findLocks(store, normalizedTaskId)) {
-      if (record.scope !== 'foreign' && lockStore.isStaleReservation(record.data)) fs.unlinkSync(record.path);
+      if (record.scope !== 'foreign' && lockStore.isStaleReservation(record.data)) {
+        // The only silent lock deletion: leave an audit trail before removing it.
+        appendTaskLockTrace({
+          command: 'expire-reservation',
+          outcome: 'success',
+          taskId: normalizedTaskId,
+          agentName: record.data.agentName || '',
+          lockedAt: record.data.lockedAt || '',
+          lockPath: String(record.path).replace(/\\/g, '/'),
+          reason: 'stale-reservation-reused',
+          reassignedTo: normalizedAgentName,
+        }, { repositoryRoot: projectRoot, taskLockDir: store.ownDir, tracePath: process.env.TASK_LOCK_TRACE_JSONL || '' });
+        fs.unlinkSync(record.path);
+      }
     }
     const lockPath = taskLockPath(projectRoot, normalizedTaskId);
     writeJsonFile(lockPath, { ...lockData, ...lockStore.worktreeTag(store, lockPath) }, { flag: 'wx' });
@@ -300,6 +317,7 @@ function reserveTaskIdWithActiveFence(projectRoot, taskId, agentName, options = 
     agentName: normalizedAgentName,
     dryRun: Boolean(options.dryRun),
     reused: false,
+    ...(crossCloneWarning ? { crossCloneWarning } : {}),
   };
 }
 
@@ -323,7 +341,7 @@ function buildCollisionError(projectRoot, taskId, prefix, inspection, options = 
 
 function claimSharedReservation(projectRoot, taskId, agentName, inspection, prefix, options = {}) {
   if (!inspection.remoteChecked) {
-    return;
+    return '';
   }
   const view = remoteView(projectRoot, prefix, options);
   const landedIds = new Set();
@@ -346,6 +364,10 @@ function claimSharedReservation(projectRoot, taskId, agentName, inspection, pref
     };
     throw buildCollisionError(projectRoot, taskId, prefix, raced, { ...options, noCache: true });
   }
+  if (outcome.warning && !options.quiet) {
+    process.stderr.write(`[task-id] WARNING: ${taskId}: ${outcome.warning}\n`);
+  }
+  return outcome.warning || '';
 }
 
 function reserveTaskId(projectRoot = projectConfig.ROOT, taskId, agentName, options = {}) {

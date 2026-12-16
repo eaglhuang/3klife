@@ -32,6 +32,8 @@ import { PlayerSaveService } from "../services/PlayerSaveService";
 import type { PlayerSaveSnapshot } from "../services/PlayerSaveService";
 import { ApiSaveGateway } from "../api/localserver/ApiSaveGateway";
 import { createLocalApi, type LocalApiBundle } from "../api/localserver/createLocalApi";
+import { CommandOutbox } from "../api/outbox/CommandOutbox";
+import { OutboxSaveStore } from "../api/outbox/OutboxSaveStore";
 import { createSupportCardHandler, SUPPORT_CARD_EFFECT_KIND } from "../api/localserver/SupportCardEffect";
 import { createGeneralGrantHandler, type GeneralGrantHost } from "../gacha/RewardGachaPull";
 import type { DebugHost } from "../api/localserver/DebugCommands";
@@ -39,7 +41,7 @@ import type { WalletAuthority } from "../api/localserver/WalletCommands";
 import { SilverRoutedWallet } from "../api/localserver/SilverWalletPort";
 import type { IApiClient } from "../../shared/api/IApiClient";
 import { LegacyService } from "../services/LegacyService";
-import { PlayerRosterService } from "../services/PlayerRosterService";
+import { PlayerRosterService, setRosterKeyPrefix } from "../services/PlayerRosterService";
 import { BloodlineGraph } from "../services/BloodlineGraph";
 import { HistoricalPairTable } from "../systems/HistoricalPairs";
 import { NurtureService } from "../services/NurtureService";
@@ -50,6 +52,7 @@ import type { ChildUltimateDefinition } from "../systems/ChildUltimateAwaken";
 import { parseNpcFriendMentors } from "../systems/NpcFriendMentor";
 import type { PersonRegistryData } from "../models/PersonRegistry";
 import { DataStorageAdapter } from "../storage/DataStorageAdapter";
+import { PrefixedStorageAdapter } from "../storage/QaSaveSlot";
 import { IndexedDbAdapter } from "../storage/IndexedDbAdapter";
 import { MemoryStorageAdapter } from "../storage/MemoryStorageAdapter";
 import { UIManager } from "./UIManager";
@@ -128,6 +131,8 @@ export class ServiceLoader {
     };
     /** 暫時狀態模式（QA 直進戰場，PROG-2-9127）：true 時存檔與名冊都只放記憶體，不讀寫玩家真實存檔 */
     private ephemeralStorage = false;
+    /** QA 隔離存檔槽前綴（QaSaveSlot）；空字串＝正式存檔 */
+    private qaSavePrefix = '';
     private readonly ephemeralRoster = new InMemoryRosterStore();
     /** 宿命選擇（5 歲開獎後順應或逆天，PROG-2-0028） */
     public readonly unveiling = new UnveilingService(this.rosterStore, this.session.randomSource);
@@ -308,6 +313,8 @@ export class ServiceLoader {
 
     /** 本機 API 組合（存檔命令＋錢包命令）；bindSaveStorage() 建立，暫時狀態模式切換時重建 */
     private localApi: LocalApiBundle | null = null;
+    /** B 級命令紀錄佇列（PROG-2-11662）；上傳由 PROG-2-11669 接 */
+    private commandOutbox: CommandOutbox | null = null;
     /** 物品庫存設定（item-config.json，PROG-2-9203）；載入前用內建預設，API 重建時沿用 */
     private itemConfig: ItemConfigV1 = DEFAULT_ITEM_CONFIG;
     /** 學府支援卡資料（academy-support-cards.json，PROG-2-9240）；卡片的物品定義由此推導併入 itemConfig，不在 item-config.json 重複列 */
@@ -415,7 +422,11 @@ export class ServiceLoader {
     private bindSaveStorage(): void {
         const storageAdapter = this.createSaveStorageAdapter();
         // 共通 API（PROG-2-9201）：存檔寫入與讀取都走本機伺服器 adapter 的 save.* 命令；GameSession 不直接碰存檔後端
-        this.localApi = createLocalApi(new PlayerSaveService(storageAdapter));
+        // 命令 outbox（PROG-2-11662）：B 級命令紀錄跟存檔同一次寫入；讀檔還原後紀錄序號接著往下編
+        const outbox = new CommandOutbox();
+        this.commandOutbox = outbox;
+        const store = new OutboxSaveStore(new PlayerSaveService(storageAdapter), outbox, (seq) => this.localApi?.api.syncRecordSeq(seq));
+        this.localApi = createLocalApi(store, { onCommandRecord: (record) => outbox.append(record) });
         this.localApi.setWallet(this.routedWallet());
         this.localApi.setDebugHost(this.debugHost);
         // 技能命令（PROG-2-9204）：持有與學習權威由 GameSession 提供，結業戰法經 skill.grant 寫入
@@ -541,13 +552,25 @@ export class ServiceLoader {
     }
 
     /**
+     * 啟用 QA 隔離存檔槽：IndexedDB 存檔與武將名冊 key 都加前綴，不讀寫正式存檔，從新手局開始。
+     * 呼叫端（QaSaveEntry）已確認預覽模式；初始化前後呼叫皆可，重複呼叫無副作用。
+     */
+    public useQaSaveSlot(prefix: string): void {
+        if (!prefix || this.qaSavePrefix === prefix) return;
+        this.qaSavePrefix = prefix;
+        setRosterKeyPrefix(prefix);
+        if (this.initialized) this.bindSaveStorage();
+    }
+
+    /**
      * 選擇玩家存檔後端：瀏覽器用 IndexedDB；原生 SQLite 尚未接線前先用記憶體並警告。
      * 暫時狀態模式一律用記憶體。
      */
     private createSaveStorageAdapter(): DataStorageAdapter {
         if (this.ephemeralStorage) return new MemoryStorageAdapter();
         if (!sys.isNative && typeof indexedDB !== "undefined") {
-            return new IndexedDbAdapter();
+            const idb = new IndexedDbAdapter();
+            return this.qaSavePrefix ? new PrefixedStorageAdapter(idb, this.qaSavePrefix) : idb;
         }
         UCUFLogger.warn(LogCategory.DATA, "[ServiceLoader] 目前平台沒有可用的持久化存檔後端，改用記憶體暫存（重開後不會保留）");
         return new MemoryStorageAdapter();

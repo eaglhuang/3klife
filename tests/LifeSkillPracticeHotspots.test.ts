@@ -4,6 +4,7 @@
  * 目的：避免再出現「標題顯示 life.practice.undefined」「熱區技能對應錯」這類只能靠實拍才發現的問題。
  */
 import { TestSuite, assert } from './TestRunner';
+import areaMapsJson from '../assets/resources/data/life-area-maps.json';
 import hotspotsJson from '../assets/resources/data/life-practice-hotspots.json';
 import zhTW from '../assets/resources/i18n/zh-TW.json';
 import zhCN from '../assets/resources/i18n/zh-CN.json';
@@ -97,6 +98,14 @@ export function createLifeSkillPracticeHotspotsSuite(): TestSuite {
                 assert.isTrue(typeof dict[k] === 'string', `${locale} 缺少 ${k}`);
             }
         }
+    });
+
+    suite.test('每個熱點的 sceneId 都存在於 life-area-maps（場景登錄）', () => {
+        const ids = new Set<string>();
+        for (const area of (areaMapsJson as unknown as { areas: { scenes: { id: string }[] }[] }).areas) {
+            for (const s of area.scenes) ids.add(s.id);
+        }
+        for (const h of HOTSPOTS) assert.isTrue(ids.has(h.sceneId), `${h.id} 指向未登錄的場景 ${h.sceneId}`);
     });
 
     return suite;

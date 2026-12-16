@@ -20,8 +20,14 @@
 import type { AcademyBorrowLedger } from '../../core/systems/nurture/AcademyBorrowedSupport';
 import { AcademyAntiSLManager } from '../../core/systems/nurture/AcademyAntiSLManager';
 import { academyTutorBonds, isTutorBondUnlocked } from '../../core/systems/nurture/AcademyOutingMenuViewModel';
+import { legacyHintTacticIds } from '../../core/systems/nurture/AcademyLegacyHint';
 import type { MentorCard } from '../../core/models/MentorCard';
 import { AcademyRecordCache, completedTurnsOf, type AcademyApi } from './AcademyApi';
+import { HIDDEN_EVENT_CONFIG } from '../../core/systems/nurture/AcademyHiddenEvent';
+import { applyLastGraduateToSnapshot } from '../../core/systems/nurture/AcademyCohortCarryover';
+import { SECRET_ROUTE_CONFIG } from '../../core/systems/nurture/AcademySecretRoutes';
+import { tr } from '../world/anim/WorldMapI18n';
+import { applyOriginTalent } from '../../core/systems/nurture/AcademyOriginTalent';
 import { academyEnrollRules, checkEnrollAge, shouldRecommendAncestor } from '../../core/systems/nurture/AcademyEnrollRules';
 import {
     ACADEMY_ENERGY_MAX,
@@ -33,6 +39,7 @@ import {
     type AcademyStateSnapshot,
     type AcademyStatKey,
 } from '../../core/systems/nurture/AcademyTypes';
+import { chronicleLineText } from './AcademyChronicleText';
 import { AcademyActionError, createAcademySnapshot, isAcademyMidtermMissed, startAcademySummerCamp, type AcademyAdmission } from '../../core/systems/nurture/AcademyTrainingEngine';
 import {
     assignYingchuanMentors,
@@ -91,6 +98,8 @@ import { getAcademyCourseCards, getAcademyLastTrainFx, type IAcademyTrainFx } fr
 import type { StageInput } from './AcademyStageView';
 import { ACADEMY_INTERRUPT_OPTION_SLOTS, academyInterruptView, isChoiceInterrupt } from './AcademyInterruptView';
 import { ACADEMY_GROWTH_RULES, clampMood } from '../../core/systems/nurture/AcademyGrowthRules';
+import { settleSupportBondStep, type SupportBondMentor } from '../../core/systems/nurture/AcademySupportBondChain';
+import { SUPPORT_MENTOR_UID_PREFIX } from '../../core/systems/SupportCardMentorBridge';
 import { selectAcademyLine, type AcademyLineEvent } from '../../core/dialogue/AcademyLineSelector';
 import type { AcademyLineBank, AcademyLineLocale } from '../../core/dialogue/AcademyLineBank';
 import { pickAcademySummerEvent, type AcademySummerEventPick } from '../../core/systems/nurture/AcademySummerEventPicker';
@@ -98,7 +107,7 @@ import { buildAcademySummerEventPopupModel, academySummerEventPopupView, confirm
 import { applyAcademySummerEvent } from './AcademyFlowWiring';
 import { summerCampStartTurn, type AcademySummerCampPolicy } from '../../core/systems/nurture/AcademySummerCamp';
 import { ACADEMY_SUMMER_CAMP_SELECT_SLOTS, pickAcademySummerCampSelectItem } from './AcademySummerCampSelectView';
-import { dispatchKnowledgeShopTap, type KnowledgeShopTab } from './AcademyKnowledgeShopView';
+import { dispatchKnowledgeShopTap, type KnowledgeShopBuyPayload, type KnowledgeShopTab } from './AcademyKnowledgeShopView';
 import { readGoddessPrayerResults, type AcademyGoddessPrayerResult } from '../../core/systems/nurture/AcademyGoddessPrayer';
 import { buildAcademyGoddessPrayerView, type AcademyGoddessPrayerView } from '../../core/systems/nurture/AcademyGoddessPrayerView';
 import { buildPrayerFxPlan, resultForFx, type PrayerFxPlan } from './AcademyGoddessPrayerFxAdapter';
@@ -207,6 +216,16 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     refundToken(): void | Promise<void>;
     clanUuid(): string;
     clanPrestigeTier(): number;
+    /**
+     * 子嗣出身（biological／orphan／reborn）；缺值或回 null 走一般出身（無天賦）。
+     * 傳承專家裁決（12/12）：子嗣出身跟隨他選擇承姓的那位傳承者；沒有承姓資料就取主傳承者的出身；兩者都沒有就照現行預設（一般出身）。
+     * 查傳承者的邏輯在呼叫端，這裡只吃結果。
+     */
+    childOrigin?(childId: string): string | null;
+    /** 孩子雙親已學的戰法 id（傳承提示用）；缺值＝沒有傳承提示 */
+    parentTactics?(childId: string): readonly string[];
+    /** 上一屆學府結業摘要（屆次傳承）；沒接或沒有就不加成 */
+    lastGraduate?(): unknown;
     /** 入學當下已過幾季，進亂數種子（同一存檔固定） */
     admissionTurn(): number;
     /** 共通 API 出口：存檔（save）、36 回合任務推進（task.advance）、世界種子（rng） */
@@ -671,6 +690,13 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._deck = base.every((uid) => uid === null) ? preferredMentorDeck(this._candidates, this._ancestorUidSet()) : base;
     }
 
+    /** 本次上場的支援卡（教官槽位裡 uid 帶支援卡前綴者）；羈絆值取該卡的 schoolMentorBond 現值 */
+    private _supportBondMentors(): SupportBondMentor[] {
+        return this._chosenMentors()
+            .filter((c) => c.uid.startsWith(SUPPORT_MENTOR_UID_PREFIX))
+            .map((c) => ({ cardId: c.uid.slice(SUPPORT_MENTOR_UID_PREFIX.length), bondKey: c.sourceGeneralId }));
+    }
+
     private _chosenMentors(): MentorCard[] {
         const slots = this._mentorSlots();
         const deck = (this._deck ?? preferredMentorDeck(this._candidates, this._ancestorUidSet())).map((uid, i) => (i < slots ? uid : null));
@@ -706,6 +732,10 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             ancestorRecommended: !!child && elig.yearsShort === 0 && shouldRecommendAncestor(child.age ?? 0),
             mentorSlots: slots,
             mentors,
+            legacyHints: child
+                ? legacyHintTacticIds(this._deps.parentTactics?.(child.id) ?? [], child.id)
+                    .map((id) => this._deps.tacticName?.(id)).filter((n): n is string => !!n)
+                : [],
             guestTeaching: this._guest,
             controlMode: this._controlMode,
             courseBias: { available: this.courseBiasAvailable(), stat: this._courseBias },
@@ -807,6 +837,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
      * 其他例外（網路、存檔、程式錯誤）不露出例外字串，改顯示通用說法並把原因記進主控台。
      */
     private _failText(err: unknown, key: 'sess.err.action' | 'enroll.err.failed'): string {
+        // 被清談／事件擋住：講白話「請先完成清談或事件」，不顯示「操作失敗」
+        if (err instanceof AcademyActionError && err.message.startsWith('須先完成學府專屬互動')) return this._t('sess.blocked');
         if (err instanceof AcademyActionError) return this._t(key, err.message);
         console.warn('[AcademyFlow] 操作失敗', err);
         return this._t('sess.err.generic');
@@ -819,20 +851,30 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     }
 
     private _buildSnapshot(child: AcademyChildLike, cards: readonly MentorCard[]): AcademyStateSnapshot {
+        const childOrigin = this._deps.childOrigin?.(child.id) ?? null;
+        const originTalent = applyOriginTalent({ str: child.str ?? 0, lea: child.lea ?? 0, int: child.int ?? 0, pol: child.pol ?? 0, cha: child.cha ?? 0 }, childOrigin);
         const admission: AcademyAdmission = {
             worldSeed: this._worldSeed, clanUuid: this._deps.clanUuid(), childId: child.id, academyId: AcademyId.YINGCHUAN,
             admissionTurn: this._deps.admissionTurn(), controlMode: this._controlMode,
-            initialStats: { str: child.str ?? 0, lea: child.lea ?? 0, int: child.int ?? 0, pol: child.pol ?? 0, cha: child.cha ?? 0 },
-            // 校內事件（PROG-2-11179）：入學年齡；血統來源尚未指定，不傳（childOrigin 為 null，孤兒向事件不抽）
+            // 出身天賦（#4238）：開局五維套用出身加減；出身依傳承專家裁決（見 deps.childOrigin），取不到就沒有天賦
+            initialStats: originTalent.stats,
+            childOrigin: childOrigin,
+            // 校內事件（PROG-2-11179）：入學年齡；出身為 null 時孤兒向事件不抽
             childAge: Math.floor(child.age ?? 0),
             eventChains: true,
             termThemes: true,
             gamble: true,
             breakthrough: true,
+            hiddenEvents: true,
             hintTacticIds: hintCandidatesFromCards(cards),
+            // 傳承提示：父母已學戰法轉成起手提示（奧義不傳、同一孩子結果固定）
+            legacyHintTacticIds: legacyHintTacticIds(this._deps.parentTactics?.(child.id) ?? [], child.id),
         };
         let snap = applyClanPrestigeToAcademy(createAcademySnapshot(admission, YINGCHUAN_GIMMICK), this._deps.clanPrestigeTier());
         snap.mentorSlots = this._mentorSlots();
+        // 出身天賦：額外技能提示數，加在第一個提示候選戰法上
+        const firstHint = admission.hintTacticIds?.[0];
+        if (firstHint && originTalent.perks.skillHintCount > 0) snap.academyHintCounts = { ...(snap.academyHintCounts ?? {}), [firstHint]: (snap.academyHintCounts?.[firstHint] ?? 0) + originTalent.perks.skillHintCount };
         if (this._courseBias && this.courseBiasAvailable()) snap.courseBiasStat = this._courseBias;
         const ancestors = this._ancestors as Set<string>;
         const legends: ILegendaryMentorCard[] = cards.filter((c) => isAncestorMentor(c, ancestors))
@@ -842,7 +884,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         snap = attachAncestralStars(snap, computeAncestralStars(child.id, (id) => this._ancestorRecord(id)));
         const defs: YingchuanMentorDef[] = cards.map((card, i) => this._mentorDef(card, i, ancestors));
         snap = attachAcademyLineageBurst(snap, this._lineageBurstOf(child, cards));
-        return assignYingchuanMentors(snap, defs);
+        // 屆次傳承：旗標預設關；開啟時只加心情與最高羈絆教官的起始羈絆
+        return applyLastGraduateToSnapshot(assignYingchuanMentors(snap, defs), this._deps.lastGraduate?.());
     }
 
     /** 傳承爆發輸入：真傳承師（客卿不算）與先祖名冊；沒有傳承資料回傳 undefined，這一局不爆發 */
@@ -880,7 +923,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     // ── 修業 ────────────────────────────────────────────
 
     private _snapshot(): AcademyStateSnapshot | null {
-        return this._store.read()?.committed ?? null;
+        // 唯讀參照（不深拷貝）：呼叫端只讀、不改寫；要改寫的路徑自己用 read()
+        return this._store.peek()?.committed ?? null;
     }
 
     private _modeOf(snap: Readonly<AcademyStateSnapshot>): AcademySessionMode {
@@ -1019,14 +1063,34 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const snap = this._snapshot();
         const shop = this._shop;
         if (!snap || !shop) return;
+        let bought: KnowledgeShopBuyPayload | null = null;
         dispatchKnowledgeShopTap(nodeId, academyShopViewModel(snap, shop.tab, shop.page), {
-            onBuy: () => { /* 購買邏輯另卡（shoplogic）接線 */ },
+            onBuy: (payload) => { bought = payload; },
             onUpgrade: () => { /* 購買邏輯另卡（shoplogic）接線 */ },
             onTab: (tab) => { this._shop = { tab, page: 0 }; },
             onPage: (page) => { this._shop = { tab: shop.tab, page }; },
             onClose: () => { this._shop = null; },
         });
+        if (bought) this._applyShopBuy(bought);
         this._refreshSession();
+    }
+
+    /** 買戰法成功：把帳本、已學戰法、速學／敏學狀態寫回快照並落盤；速學升級時提示 */
+    private _applyShopBuy(bought: KnowledgeShopBuyPayload): void {
+        const record = this._store.read();
+        const after = bought.stateAfter;
+        if (!record || !after) return;
+        const before = record.committed.quickLearn?.tier ?? 'NONE';
+        const next = {
+            ...record.committed,
+            knowledgeLedger: after.ledger,
+            learnedTactics: [...after.learnedTactics],
+            quickLearn: bought.quickLearnAfter ?? record.committed.quickLearn,
+        };
+        this._store.replace({ ...record, committed: next });
+        const tier = next.quickLearn?.tier ?? 'NONE';
+        if (tier !== before && tier !== 'NONE') this._deps.toast(this._t('shop.quick_up', this._t(`shop.quick_tier.${tier}`)));
+        void this._persistQuiet();
     }
 
     /**
@@ -1179,6 +1243,13 @@ export class AcademyFlowController<H extends AcademyHostLike> {
                     next = recorded;
                     this._store.write({ committed: next, before: before.committed, action, acknowledged: false });
                 }
+                // 支援卡羈絆事件鏈（旗標預設關，關閉時結算為空）：到期事件加屬性、加羈絆、記已播
+                const bonded = settleSupportBondStep(next, this._supportBondMentors());
+                if (bonded.steps.length > 0) {
+                    next = bonded.snapshot;
+                    this._store.write({ committed: next, before: before.committed, action, acknowledged: false });
+                    for (const step of bonded.steps) this._deps.toast(this._t('bond.toast', academyTextOf(this._lookup, step.titleKey)));
+                }
             } catch (err) {
                 this._notice = this._failText(err, 'sess.err.action');
                 this._deps.toast(this._notice);
@@ -1218,7 +1289,10 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             }
             this._reportInheritDraws(before.committed, next);
             this._reportTermTheme(before.committed, next);
+            this._reportMidtermResult(action, before.committed, next);
             this._reportGamble(next);
+            this._reportHiddenEvent(next);
+            this._reportSecretEvent(next);
             this._reportBreakthrough(next);
             if (action.actionType === 'TRAIN' || action.actionType === 'REST') {
                 this._settle = settleOf(before.committed, next, false);
@@ -1317,6 +1391,43 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     }
 
     private _lastGambleShown: string | null = null;
+
+    /** 期中考三選一做完：把這次寫進紀事的期中結果（達標／未達標＋方針）跳出來，不讓玩家選完就沒下文 */
+    private _reportMidtermResult(action: AcademyActionPayload, prev: Readonly<AcademyStateSnapshot>, next: Readonly<AcademyStateSnapshot>): void {
+        if (action.actionType !== 'RESOLVE_INTERRUPT' || prev.pendingInterrupt !== 'MIDTERM') return;
+        const lines = next.chronicles.slice(prev.chronicles.length)
+            .filter((c) => c.kind === 'MIDTERM_MET' || c.kind === 'MIDTERM_MISSED' || c.kind === 'MIDTERM_CHOICE')
+            .map((c) => chronicleLineText(c, this._lookup));
+        if (lines.length > 0) this._deps.toast(lines.join('\n'));
+    }
+
+    /** 隱藏事件觸發：跳一則「名稱＋故事」；同一則只報一次（id＋回合去重） */
+    private _reportHiddenEvent(next: Readonly<AcademyStateSnapshot>): void {
+        const hit = next.hiddenEventLast;
+        if (!hit) return;
+        const key = `${hit.id}@${hit.turn}`;
+        if (key === this._lastHiddenShown) return;
+        this._lastHiddenShown = key;
+        const def = HIDDEN_EVENT_CONFIG.events.find((e) => e.id === hit.id);
+        if (!def) return;
+        this._deps.toast(`${academyTextOf(this._lookup, def.nameKey)}\n${academyTextOf(this._lookup, def.textKey)}`);
+    }
+
+    private _lastHiddenShown: string | null = null;
+
+    /** 奧義事件觸發：跳「事件名稱＋故事」；同一則只報一次 */
+    private _reportSecretEvent(next: Readonly<AcademyStateSnapshot>): void {
+        const hit = next.secretEventLast;
+        if (!hit) return;
+        const key = `${hit.id}@${hit.turn}`;
+        if (key === this._lastSecretShown) return;
+        this._lastSecretShown = key;
+        const def = SECRET_ROUTE_CONFIG.events.find((e) => e.id === hit.id);
+        if (!def) return;
+        this._deps.toast(`${tr(def.nameKey, def.nameZh)}\n${tr(def.textKey, def.textZh)}`);
+    }
+
+    private _lastSecretShown: string | null = null;
 
     /** 這回合訓練觸發頓悟：跳提示（依科目的台詞＋這次多拿的成長）；沒觸發不說 */
     private _reportBreakthrough(next: Readonly<AcademyStateSnapshot>): void {
@@ -1812,13 +1923,13 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     /** 新手按鈕高亮：目前該框哪顆按鈕（PROG-2-11725）；舊存檔 onboardingDone 缺值視為全部完成，不打擾 */
     private _onboardingHint(snap: Readonly<AcademyStateSnapshot>): AcademyOnboardingHint | null {
         if (this._mode !== 'idle') return null;
-        const record = this._store.read();
+        const record = this._store.peek();
         if (!record) return null;
         // 提示滿 hintMaxTurns 回合還沒照做就視為看過（寫進 onboardingDone，重開遊戲也不再催）
         for (const [stepId, first] of Object.entries(this._hintFirstTurn)) {
             if (isOnboardingHintExpired(first, snap.currentTurn)) this._markOnboarding(stepId);
         }
-        const fresh = this._store.read() ?? record;
+        const fresh = this._store.peek() ?? record;
         const hint = pickOnboardingHint({
             turn: snap.currentTurn,
             snapshot: { energy: snap.energy, maxEnergy: ACADEMY_ENERGY_MAX, knowledgePoints: readSnapshotKnowledgeLedger(snap).balance },

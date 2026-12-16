@@ -11,6 +11,20 @@
   },
   "exemptions": [
     {
+      "file": "ui/world/SeasonAutoShowPref.ts",
+      "rules": [
+        "local-storage"
+      ],
+      "reason": "clientOwned：換季自動演出開關，只存這一個 key（PROG-2-12298，總 PM 核准）"
+    },
+    {
+      "file": "ui/core/OrientationManager.ts",
+      "rules": [
+        "local-storage"
+      ],
+      "reason": "clientOwned：直橫屏方向偏好，單一 key orientation.pref（總 PM 12/15 核准，PROG-2-12293）"
+    },
+    {
       "file": "core/systems/AudioSystem.ts",
       "rules": [
         "local-storage"

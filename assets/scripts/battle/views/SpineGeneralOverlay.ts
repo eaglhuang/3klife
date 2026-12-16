@@ -12,14 +12,14 @@ import { DENSE_SQUAD_TUNING, UnitSpineConfig } from '../shared/UnitPresentationC
 import { SPINE_POOL_MAX_DESKTOP, SpineUnitPoolConfig, resolveSpineUnitPoolMax } from '../shared/SpineUnitPoolTuning';
 import { MissingArtWarner, sharedMissingArtWarner } from '../shared/MissingArtFallback';
 import { acquireMergedSkeleton, releaseMergedSkeleton } from './SpineAtlasMerge';
-import { hitPushPx, hitShakeAmplitude, reduceMotionFlashAlpha } from '../shared/ReduceMotionGate';
+import { DEATH_SINK_PX, deathSinkPx, hitPushPx, hitShakeAmplitude, reduceMotionFlashAlpha } from '../shared/ReduceMotionGate';
 import { loadSkeletonData } from './SpineSharedAtlas';
 import { ATTACK_SPINE_CLIP, AttackStyle, resolveAttackClip } from '../shared/AttackStyle';
 import { DuelExchange, DuelPresentationCore } from '../shared/DuelPresentationCore';
 
 /** 場邊單挑雙方各離中心的距離（overlay 像素，PROG-2-9719）。 */
 const DUEL_SIDELINE_GAP = 70;
-import { getHitFlashCurve, hitFeedbackTotalSec, hitFlashStrength, parseHitFlashCurve, sampleHitRecoil, sampleHitShake, setHitFlashCurve, type HitFlashCurve } from './BattlePresentationTiming';
+import { getHitFlashCurve, hitFeedbackTotalSec, hitFlashStrength, hitPunchScale, parseHitFlashCurve, sampleHitRecoil, sampleHitShake, setHitFlashCurve, type HitFlashCurve } from './BattlePresentationTiming';
 import { computeSquadDisplayCount, denseSquadTargetScale, isSquadCrowded, stepSquadScale } from '../shared/DenseSquad';
 import { attackLungeTotalSec, sampleAttackLunge, type AttackEase } from '../shared/BattleJuice';
 
@@ -501,6 +501,12 @@ export class SpineUnitOverlay {
     if (!entry.node?.isValid) { this.remove(id); return; }
     entry.fade = { t: 0, hold: Math.max(0, holdSec), dur: Math.max(0.05, fadeSec), base: entryBaseColor(entry) };
   }
+  /** 倒地淡出期間的下沉位移（畫面像素）；沒在淡出或減少動態為 0（PROG-2-12222）。 */
+  private deathSink(entry: Entry): number {
+    const f = entry.fade;
+    if (!f) return 0;
+    return deathSinkPx(f.t, f.hold, f.dur, DEATH_SINK_PX, loadReduceMotionPref());
+  }
   private readonly fadedOut: string[] = [];
   private readonly fadeColor = new Color();
   /** 推進淡出；回傳 true 表示淡完該回收了。 */
@@ -734,6 +740,8 @@ export class SpineUnitOverlay {
     const pulse = entry.boundary ? sampleBoundaryPulse(entry.boundary.t, entry.boundary.dur, entry.boundary.liftPx, entry.boundary.scaleAmp) : null;
     const shakeX = (hit ? sampleHitShake(hit.elapsed, hit.amplitude) : 0) + chargePose.shakeX;
     const flash = hit?.flash ? hitFlashStrength(hit.frame, hit.elapsed - hit.holdEnd, hit.curve ?? undefined) * hit.flashScale : 0;
+    // 爆擊放大回彈（減少動態時不放大）；腳點為骨架原點，縮放不會讓腳離地
+    const punch = hit && !loadReduceMotionPref() ? hitPunchScale(hit.elapsed, hit.curve) : 1;
     // 攻擊三段緩動：往面向方向的位移（預備時為負＝往後拉）
     const lungeX = entry.lunge ? state.facing * sampleAttackLunge(entry.lunge.t, entry.lunge.p) : 0;
     // 受擊後退：往面向的反方向推（單位都面向敵方），隊員跟著帶頭者位置走，所以整隊一起退
@@ -754,12 +762,12 @@ export class SpineUnitOverlay {
     const landing = this.landingSample(entry, 0);
     const drift = entry.drift ? floodDriftSample(entry.drift.t) : null;
     node.setPosition(state.foot.x - offset.x * entry.config.displayScale * state.facing + shakeX + recoilX + lungeX,
-      state.foot.y - offset.y * entry.config.displayScale + leaderBob + landing.dy + (drift?.dy ?? 0) + (pulse?.dyPx ?? 0), this.flashZ(skeleton, flash));
+      state.foot.y - offset.y * entry.config.displayScale + leaderBob + landing.dy + (drift?.dy ?? 0) + (pulse?.dyPx ?? 0) - this.deathSink(entry), this.flashZ(skeleton, flash));
     const tilt = drift?.angle ?? 0;
     setTilt(node, tilt);
     const pulseX = pulse?.scaleX ?? 1;
     const pulseY = pulse?.scaleY ?? 1;
-    node.setScale(entry.config.displayScale * state.facing * landing.scaleX * chargePose.scale * pulseX, entry.config.displayScale * landing.scaleY * chargePose.scale * pulseY, 1);
+    node.setScale(entry.config.displayScale * state.facing * landing.scaleX * chargePose.scale * pulseX * punch, entry.config.displayScale * landing.scaleY * chargePose.scale * pulseY * punch, 1);
     const skinChanged = entry.facing !== state.facing || entry.revision < 0;
     const clipChanged = entry.revision !== state.revision;
     const runtime = skeleton.skeletonData?.getRuntimeData();

@@ -14,6 +14,7 @@ import { DEPLOY_PULSE_HALF_PERIOD_SEC, deployPulseLit } from '../../core/systems
 import { zocOverlayCells, type ZocOverlayCell } from '../shared/ZoneOfControl';
 import { resolveBattleSceneDisplayRule, type BattleSceneBaseStyle } from '../shared/BattleSceneMode';
 import { scheduleDeferredMaterialRelease } from '../shared/DeferredMaterialRelease';
+import { VfxAssetRefTracker } from '../shared/VfxAssetRefTracker';
 const { ccclass, property } = _decorator;
 
 /** 地形循環材質的基礎脈動參數（x, amp, z, w）；amp 會依「減少動態」偏好歸 0。 */
@@ -162,6 +163,8 @@ export class BoardRenderer extends Component {
     private hasLoggedFloodRenderStateDebug: boolean = false;
     /** 「減少動態」偏好變更的取消訂閱函式（onDestroy 時呼叫） */
     private unsubReduceMotion: (() => void) | null = null;
+    /** 本實例從 resources／vfx_core 取得的 EffectAsset、Texture2D 引用（onDestroy 時 decRef 配對） */
+    private readonly vfxRefs = new VfxAssetRefTracker<EffectAsset | Texture2D>();
 
     onLoad() {
         // 確保此節點本身也在 DEFAULT layer，Camera 才照得到
@@ -194,6 +197,7 @@ export class BoardRenderer extends Component {
         this.ownedCellMaterials.forEach((material) => this.staleCellMaterials.push(material));
         this.ownedCellMaterials.clear();
         this.releaseStaleCellMaterials();
+        this.vfxRefs.close();
     }
 
     /** 把待釋放材質交給延後一幀的釋放器（換場、元件銷毀皆適用）。 */
@@ -225,7 +229,7 @@ export class BoardRenderer extends Component {
                 return;
             }
 
-            this.boardEffectAsset = effectAsset;
+            this.boardEffectAsset = this.vfxRefs.acquire(effectAsset);
             this.initMaterials();
             this.createBoard('effect-asset-ready');
             UCUFLogger.info(LogCategory.LIFECYCLE, '[BoardRenderer] 棋盤玻璃 Shader 載入成功 style=shader-jelly-v4');
@@ -719,7 +723,7 @@ export class BoardRenderer extends Component {
                     resolve(null);
                     return;
                 }
-                resolve(effectAsset);
+                resolve(this.vfxRefs.acquire(effectAsset));
             });
         });
     }
@@ -728,7 +732,7 @@ export class BoardRenderer extends Component {
         return new Promise((resolve) => {
             bundle.load(`${texturePath}/texture`, Texture2D, (err, texture) => {
                 if (!err && texture) {
-                    resolve(texture);
+                    resolve(this.vfxRefs.acquire(texture));
                     return;
                 }
                 bundle.load(texturePath, ImageAsset, (fallbackErr, imageAsset) => {
@@ -748,7 +752,7 @@ export class BoardRenderer extends Component {
         return new Promise((resolve) => {
             resources.load(`${texturePath}/texture`, Texture2D, (err, texture) => {
                 if (!err && texture) {
-                    resolve(texture);
+                    resolve(this.vfxRefs.acquire(texture));
                     return;
                 }
                 resources.load(texturePath, ImageAsset, (fallbackErr, imageAsset) => {

@@ -61,6 +61,8 @@ export function registerWalletCommands(adapter: LocalApiAdapter, getWallet: () =
             result,
             delta: [{ path: currency === 'silver' ? '/family/silver' : `/gachaWallet/${currency}`, op: 'replace', value: balance }],
             events: [{ evt: 'inventory.changed', data: { currency, balance, reason: args.reason } }],
+            // 伺服器 ReplayRunner 重演 wallet.earn 的產出格式（PROG-2-12289）
+            output: { [currency]: amount },
         };
     });
 

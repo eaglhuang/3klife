@@ -57,6 +57,8 @@ export interface StreetQHeadConfig {
         frameColor: Record<'M' | 'F', string>; outline: string; ringPx: number; outlinePx: number;
     };
     headSource: { qheadDir: string; qheadSuffix: string; textureSub: string; order: Array<'qhead' | 'avatar'> };
+    /** 進出店面：散步者到店面門口後依機率進店（隱身）停留一段時間再出來；沒寫＝不進店 */
+    enter?: { chance: number; insideMinSec: number; insideMaxSec: number };
     lanes: StreetLane[];
     connectorsX: number[];
     xMin: number;
@@ -387,4 +389,28 @@ export function fakeEnergy(id: string, seconds: number): number {
 export function energyOf(id: string, seconds: number, source: EnergySource | null): number {
     const v = source ? source(id) : null;
     return v === null ? fakeEnergy(id, seconds) : Math.max(0, Math.min(1, v));
+}
+
+/**
+ * 同一個場景擠很多人時，替第 k 位（0 起算）分配落腳點：
+ * 先站店門口所在走道，滿了換到相鄰走道，再滿才往左右錯開；步距＝頭徑×最小間距，所以不會疊在一起。
+ * 回傳走道序號與相對場景中心的 x 位移（像素）。
+ */
+export function crowdSlot(cfg: StreetQHeadConfig, venueLane: number, k: number): { lane: number; dx: number } {
+    const laneCount = cfg.lanes.length;
+    const order: number[] = [venueLane];
+    for (let d = 1; d < laneCount; d++) {
+        if (venueLane + d < laneCount) order.push(venueLane + d);
+        if (venueLane - d >= 0) order.push(venueLane - d);
+    }
+    // 每條走道同一時間最多 2 人擠在同一場景：k 輪流分到各走道，輪數決定左右錯開幾格
+    const perLane = 2;
+    const lanesUsed = Math.min(order.length, 3);
+    const lane = order[Math.floor(k / perLane) % lanesUsed];
+    const round = Math.floor(k / (perLane * lanesUsed));
+    const within = k % perLane;
+    const idx = round * perLane + within; // 該走道上的第幾位
+    const step = cfg.head.sizePx * cfg.box.minGapD * 1.1;
+    const sign = idx % 2 === 0 ? -1 : 1;
+    return { lane, dx: sign * step * Math.ceil(idx / 2) };
 }

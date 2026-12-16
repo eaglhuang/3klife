@@ -17,6 +17,9 @@ import { LifeTreasuryBar } from './LifeTreasuryBar';
 import { sceneArtPath } from '../../../core/life/LifeSceneArt';
 import { realGeneralKeyOf, workDisplayName } from '../../../core/life/LifeWorks';
 import streetJson from '../../../../resources/data/life-proto-street.json';
+import buildingSignsJson from '../../../../resources/data/life-building-signs.json';
+import { BuildingSignsPanel } from './BuildingSignsPanel';
+import type { BuildingSignConfig } from '../BuildingSignModel';
 import symbolJson from '../../../../resources/data/q-symbol-groups.json';
 import clipsJson from '../../../../resources/data/q-motion-clips.json';
 import budgetJson from '../../../../resources/data/q-anim-budget.json';
@@ -68,6 +71,9 @@ import type { StreetConfig, StreetLayout, WalkerState } from '../LifeStreetModel
 import { LifePanelView } from './LifePanelView';
 import { LifeSkillPracticePanel } from './LifeSkillPracticePanel';
 import { GroceryShopPanel } from './GroceryShopPanel';
+import { LifeStreetEventPanel } from './LifeStreetEventPanel';
+import type { StreetEventStore } from './LifeStreetEventPanel';
+import type { StreetEventOutcome } from '../LifeStreetEventModel';
 import { WalletHud } from './WalletHud';
 import { GroceryShopController } from '../../../core/economy/GroceryShopController';
 import { festivalToday } from '../../../core/economy/GroceryStock';
@@ -76,9 +82,15 @@ import { parseSeasonalPriceConfig } from '../../../core/economy/SeasonalPriceDri
 import groceryShopJson from '../../../../resources/data/grocery-shop.json';
 import seasonalPriceJson from '../../../../resources/data/seasonal-price-drift.provisional.json';
 import { LifeWorksPanel } from './LifeWorksPanel';
+import { LifeCityMapPanel } from './LifeCityMapPanel';
 import { LifeShopGamePanel, shopGameOf } from './LifeShopGamePanel';
 import type { ShopGameDef } from './LifeShopGamePanel';
 import { LifeMarketSellPanel } from './LifeMarketSellPanel';
+import { LifeHorseEventPanel } from './LifeHorseEventPanel';
+import { LifeStablePanel } from './LifeStablePanel';
+import { parseFamousHorseData } from '../../../core/systems/riding/FamousHorseEvents';
+import { ownedFamousHorseIds } from '../../../core/systems/riding/HorseStable';
+import horseJson from '../../../../resources/data/riding/famous-horses.json';
 import { openListingBoardNode } from './LifeListingBoardPanel';
 import { LifeEncounterPanel } from './LifeEncounterPanel';
 import encounterDataJson from '../../../../resources/data/life-encounter-events.json';
@@ -98,7 +110,7 @@ import { saveStreetFirstVisit } from '../StreetEntry';
 import type { StreetRewardOutcome, StreetRoster } from '../StreetEntry';
 import type { StreetOpenFacts } from '../StreetOpenGate';
 import { CivilianStreetLayer } from '../../civilian/CivilianStreetLayer';
-import { parseStreetPasserbyBackfillConfig, planStreetPasserbyFill } from '../../civilian/StreetPasserbyBackfill';
+import { parseStreetPasserbyBackfillConfig, planStreetPasserbyVisible } from '../../civilian/StreetPasserbyBackfill';
 import streetPasserbyJson from '../../../../resources/data/street-passerby-backfill.provisional.json';
 
 const { ccclass } = _decorator;
@@ -112,7 +124,10 @@ function lifeHintStorage(): { getItem(key: string): string | null; setItem(key: 
     }
 }
 
-const STAR_COUNT = 20;
+/** 夜空星點（白點）預設關閉：使用者要求畫面乾淨 */
+const STAR_COUNT = 0;
+/** 店家夜間發光點（白點）預設關閉 */
+const GLOW_DOTS = false;
 /** 雜貨鋪所在場景（life-area-maps／life-practice-hotspots 的 sceneId） */
 const GROCERY_SCENE_ID = 'mkt_grocery';
 const SLOT_COUNT = 7;
@@ -125,6 +140,13 @@ const NOPERSON_PANEL = 'LifeNoPersonPanel';
 const MARKET_SELL_PANEL = 'LifeMarketSell';
 const LISTING_BOARD_PANEL = 'LifeListingBoard';
 const ENCOUNTER_PANEL = 'LifeEncounter';
+/** 馬市名駒事件面板與馬廄小面板的節點名 */
+const HORSE_PANEL = 'LifeHorseEvent';
+const STABLE_PANEL = 'LifeStable';
+/** QA 旗標：網址帶 ?horseQa=1 強制觸發名駒事件（供截圖） */
+function horseQaOn(): boolean {
+    try { return typeof location !== 'undefined' && new URLSearchParams(location.search).get('horseQa') === '1'; } catch { return false; }
+}
 const ENCOUNTER_SCENES = new Set<string>(
     (encounterDataJson as unknown as { locations: { sceneId: string }[] }).locations.map((l) => l.sceneId),
 );
@@ -228,6 +250,8 @@ export class LifeProtoScene extends Component {
     private btnBackLabel: Label | null = null;
     private btnWorks: Node | null = null;
     private btnWorksLabel: Label | null = null;
+    private btnCityMap: Node | null = null;
+    private btnCityMapLabel: Label | null = null;
 
     // 引擎
     private lifeData!: LifeData;
@@ -271,6 +295,7 @@ export class LifeProtoScene extends Component {
     private readonly glowBoxes: Node[] = [];
     private readonly snowBoxes: Node[] = [];
     private readonly nameLabels: Label[] = [];
+    private signs: BuildingSignsPanel | null = null;
     private readonly nameBgs: Node[] = [];
     private nameLayer!: Node;
     private readonly starBoxes: Node[] = [];
@@ -362,6 +387,7 @@ export class LifeProtoScene extends Component {
         // 讓符號層在最上面：先建底圖，再把符號層與角色層排在後面
         this.buildVenues(dotFrame);
         this.starsLayer = this.makeLayer('Stars');
+        // 星點（白點）已拿掉：畫面保持乾淨（STAR_COUNT 設 0 即不建）
         for (let i = 0; i < STAR_COUNT; i++) this.starBoxes.push(makeBox(this.starsLayer, `Star${i}`, new Color(255, 255, 240, 230), dotFrame));
         this.snowLayer.setSiblingIndex(this.worldNode.children.length - 1);
         this.glowLayer.setSiblingIndex(this.worldNode.children.length - 1);
@@ -441,6 +467,7 @@ export class LifeProtoScene extends Component {
         this.panel.setSize(this.w, this.h);
         this.buildStreetExtras();
         this.buildWorksButton();
+        this.buildCityMapButton();
         this.onSwitched(initialSwitch);
         this.built = true;
         this.startFirstVisit();
@@ -449,6 +476,16 @@ export class LifeProtoScene extends Component {
             this.firstHint = new LifeFirstVisitHintView(this.node, this.t, lifeHintStorage());
             this.firstHint.layout(this.w, this.h);
             this.firstHint.show();
+        }
+        // 每天第一次進生活圈：市井大街小事（三選一；同一天不重抽）
+        if (!this.opts.visit) {
+            LifeStreetEventPanel.openToday(this.node, {
+                t: this.t,
+                store: this.streetEventStore(),
+                silverBalance: () => this.encounterSilverPort().silverBalance(),
+                nameOf: (id) => services().session.roster.find((g) => g.id === id)?.name ?? id,
+                onOutcome: (o) => this.applyStreetEvent(o),
+            });
         }
         (globalThis as Record<string, unknown>)['__lifeProto'] = {
             stats: () => this.stats(),
@@ -487,7 +524,7 @@ export class LifeProtoScene extends Component {
             roof.on(Node.EventType.TOUCH_END, () => this.onBuildingTap(id));
             this.roofBoxes.push(roof);
             this.snowBoxes.push(makeBox(this.snowLayer, `Snow_${id}`, new Color(250, 252, 255, 255)));
-            this.glowBoxes.push(makeBox(this.glowLayer, `Glow_${id}`, new Color(255, 214, 110, 255), dotFrame));
+            if (GLOW_DOTS) this.glowBoxes.push(makeBox(this.glowLayer, `Glow_${id}`, new Color(255, 214, 110, 255), dotFrame));
         }
         // 建築名稱標籤放在所有建築與屋頂之後的獨立層，鄰棟色塊不會蓋住字；位置在 relayout 依版面算
         this.nameLayer = newUiNode('Names', this.worldNode);
@@ -498,6 +535,8 @@ export class LifeProtoScene extends Component {
             lb.string = t(`life.scene.${id}`);
             this.nameLabels.push(lb);
         }
+        // 建築上方招牌（圖示＋兩字名）：點招牌同樣進店
+        this.signs = BuildingSignsPanel.create(this.worldNode, { cfg: buildingSignsJson as unknown as BuildingSignConfig, venues: cfg.venues, frameOf: (p) => this.symbols.frameOf(p), t, onTap: (id) => this.onBuildingTap(id) });
     }
 
     /** 點店面：切到該場景（有底圖就顯示底圖、有練習熱區就出現）；沒有內容給一句提示 */
@@ -574,7 +613,8 @@ export class LifeProtoScene extends Component {
             view.seed = (i + 1) * 7919 + 13;
             view.focusDistance = i;
             view.setup(hexToColor(cfg.headColors[i % cfg.headColors.length]), this.layout.headH);
-            view.root.active = true;
+            // 色塊占位小人不顯示：真頭像載入後（applyActorHead）才現身
+            view.root.active = false;
             this.actorLayer.addChild(view.root);
             const handle = this.anim.register(view);
             if (handle === INVALID_HANDLE) {
@@ -629,9 +669,12 @@ export class LifeProtoScene extends Component {
     }
 
     private setActivity(a: Actor, activity: string | null): void {
+        // 閒置的「三個彈跳小白點」不顯示：畫面乾淨
+        if (activity === 'idle') activity = null;
         if (a.activity === activity) return;
         a.activity = activity;
-        this.symbols.system.setHeadActivity(a.symId, activity);
+        // 還沒有真頭像（色塊已隱藏）的人不冒符號，否則符號零件會單獨浮在畫面上
+        this.symbols.system.setHeadActivity(a.symId, a.view.root.active ? activity : null);
     }
 
     private refreshPairs(): void {
@@ -639,12 +682,12 @@ export class LifeProtoScene extends Component {
         this.pairIds = [];
         const slot = slotOfSeq(this.slotSeq);
         const scenes: Record<string, string> = {};
-        for (const a of this.actors) if (a.arrived) scenes[a.id] = a.sceneId;
+        for (const a of this.actors) if (a.arrived && a.view.root.active) scenes[a.id] = a.sceneId;
         const counts = countByScene(scenes);
         for (const sid of Object.keys(counts)) {
             if (counts[sid] < 2 || this.pairIds.length >= this.maxPairs) continue;
             if (activityOf(this.cfg, sid, slot) !== this.cfg.defaultActivity) continue;
-            const group = this.actors.filter((a) => a.arrived && a.sceneId === sid);
+            const group = this.actors.filter((a) => a.arrived && a.view.root.active && a.sceneId === sid);
             const id = this.symbols.system.addPair(this.cfg.pairKind, 0, 0, this.layout.headH);
             this.pairIds.push({ id, a: group[0], b: group[1] });
         }
@@ -700,6 +743,27 @@ export class LifeProtoScene extends Component {
         btn.on(Node.EventType.TOUCH_END, () => { LifeWorksPanel.open(this.node, this.t, () => undefined); });
         this.btnWorks = btn;
         this.btnWorksLabel = label;
+        this.relayout();
+    }
+
+    /** 「城市地圖」入口：大地圖→分區→景點三層導航（LifeCityMapPanel） */
+    private buildCityMapButton(): void {
+        const btn = makeBox(this.node, 'LifeCityMapEntry', new Color(60, 110, 80, 235));
+        const label = makeLabel(btn, 'Text', 26, new Color(255, 255, 255, 255));
+        const key = this.t('life.citymap.title');
+        label.string = key && key !== 'life.citymap.title' ? key : '城市地圖';
+        btn.on(Node.EventType.TOUCH_END, () => {
+            if (this.node.getChildByName('LifeCityMapPanel')) return;
+            LifeCityMapPanel.open(this.node, this.t, {
+                canEnter: (id) => !!this.registry.getScene(id),
+                onEnter: (id, action) => {
+                    this.enterScene(id);
+                    if (action === 'practice') this.openSkillPractice();
+                },
+            }, () => undefined);
+        });
+        this.btnCityMap = btn;
+        this.btnCityMapLabel = label;
         this.relayout();
     }
 
@@ -813,6 +877,8 @@ export class LifeProtoScene extends Component {
             f.texture = tex;
             const h = this.layout.headH;
             a.view.setAvatar(f, h, h * 0.18, new Color(90, 70, 60, 255), { scale: 1, dy: 0 });
+            a.view.root.active = true;
+            this.symbols.system.setHeadActivity(a.symId, a.activity);
         });
     }
 
@@ -829,6 +895,7 @@ export class LifeProtoScene extends Component {
         let best: Actor | null = null;
         let bestD = Infinity;
         for (const a of this.actors) {
+            if (!a.view.root.active) continue; // 還沒有真頭像的不可點
             const dx = x - a.walker.x;
             const dy = y - (a.walker.y + h * 0.6);
             if (Math.abs(dx) > h * 0.9 || Math.abs(dy) > h * 1.1) continue;
@@ -885,11 +952,11 @@ export class LifeProtoScene extends Component {
         if (!this.civilians) return;
         const config = parseStreetPasserbyBackfillConfig(streetPasserbyJson);
         const walkingGenerals = this.actors.filter((a) => a.walker.phase === 'walk').length;
-        this.civilians.addWalkers(planStreetPasserbyFill({
+        // 早午晚人潮不同：直接設定此時段的可見路人數（多的隱藏、不足補建）
+        this.civilians.setCrowd(planStreetPasserbyVisible({
             cityId: config.defaultCityId,
             slot: slotOfSeq(this.slotSeq),
             walkingGenerals,
-            visiblePasserby: this.civilians.visibleCount(),
         }, config));
     }
 
@@ -1007,8 +1074,9 @@ export class LifeProtoScene extends Component {
             placeBox(this.roofBoxes[i], b.x - b.w * 0.04, b.y + b.h - roofH, b.w * 1.08, roofH);
             placeBox(this.snowBoxes[i], b.x - b.w * 0.04, b.y + b.h - 2, b.w * 1.08, roofH * 0.45);
             const g = Math.min(b.w, b.h) * 0.28;
-            placeBox(this.glowBoxes[i], b.x + b.w / 2 - g / 2, b.y + b.h * 0.1, g, g);
+            if (this.glowBoxes[i]) placeBox(this.glowBoxes[i], b.x + b.w / 2 - g / 2, b.y + b.h * 0.1, g, g);
         });
+        this.signs?.relayout(L);
         this.starBoxes.forEach((s, i) => {
             const u = ((i * 0.6180339) % 1);
             const v = ((i * 0.3819660 + 0.11) % 1);
@@ -1058,6 +1126,12 @@ export class LifeProtoScene extends Component {
             placeBox(this.btnWorks, w / 2 - bw * 2 - w * 0.04, -h / 2 + h * 0.03, bw, bh);
             fitLabel(this.btnWorksLabel, bw, bh, 6);
         }
+        if (this.btnCityMap && this.btnCityMapLabel) {
+            const bw = Math.max(180, Math.min(w * 0.14, 260));
+            const bh = Math.max(56, h * 0.07);
+            placeBox(this.btnCityMap, w / 2 - bw * 3 - w * 0.06, -h / 2 + h * 0.03, bw, bh);
+            fitLabel(this.btnCityMapLabel, bw, bh, 6);
+        }
         // 除錯按鈕：左上，高 ≥ 56
         const bh = Math.max(56, h * 0.06);
         const bw = Math.max(220, Math.min(w * 0.22, 300));
@@ -1073,6 +1147,19 @@ export class LifeProtoScene extends Component {
             placeBox(sb, x0, y0 - 40, Math.max(300, w * 0.4), 34);
             fitLabel(this.statsLabel, Math.max(300, w * 0.4), 34, 4);
         }
+    }
+
+    /** 開發旗標用（LifeDevOpen）：直接打開街上的面板；回傳是否已開 */
+    public devOpen(name: string): boolean {
+        if (name === 'grocery') {
+            const spot = this.practiceSpots.find((p) => p.spot.sceneId === GROCERY_SCENE_ID)?.spot;
+            if (!spot) return false;
+            this.openGroceryShop(spot);
+        } else if (name === 'market') this.openMarketSell();
+        else if (name === 'listing' || name === 'notice') this.openListingBoard();
+        else if (name === 'event') this.openEncounter(Array.from(ENCOUNTER_SCENES)[0]);
+        else return false;
+        return true;
     }
 
     /** 雜貨鋪面板（買、賣、練手藝）；交易後刷新右上角錢包 */
@@ -1156,13 +1243,17 @@ export class LifeProtoScene extends Component {
         // 雜貨鋪（mkt_grocery）同時有小玩法與出售入口：兩者併在同一面板，不能因小玩法分支提前 return 而漏掉「出售成品」
         const game = shopGameOf(venueId);
         const sellHere = venueId === 'mkt_grocery';
-        if (game || sellHere) {
+        // 馬市：另給「馬廄」入口（已收服的名駒）與名駒事件
+        const stableHere = venueId === 'mkt_horse';
+        if (game || sellHere || stableHere) {
             const buttons: { label: string; onTap?: () => void }[] = [];
             if (game) buttons.push({ label: this.t('life.shop_game.play'), onTap: () => this.openShopGame(venueId) });
             // 雜貨鋪：「出售成品」入口（收購行情走 life-market-sell.json）
             if (sellHere) buttons.push({ label: this.t('life.market_sell.title'), onTap: () => this.openMarketSell() });
             // 雜貨鋪：「看市集」唯讀掛單看板（market.list.query）
             if (sellHere) buttons.push({ label: this.t('life.listing_board.title'), onTap: () => this.openListingBoard() });
+            if (stableHere) buttons.push({ label: this.tOrZh('life.horse.title', '馬市'), onTap: () => this.openHorsePanel() });
+            if (stableHere) buttons.push({ label: this.tOrZh('life.stable.title', '馬廄'), onTap: () => this.openStable() });
             if (hasArt) buttons.push({ label: this.t('life.shop_game.enter'), onTap: () => this.enterScene(venueId) });
             buttons.push({ label: this.t('life.street_shop.close') });
             this.openInfoPanel(SHOP_PANEL, {
@@ -1223,6 +1314,39 @@ export class LifeProtoScene extends Component {
         if (r.ok) this.onSwitched(r);
         this.panel.refresh();
         if (r.ok && ENCOUNTER_SCENES.has(sceneId)) this.openEncounter(sceneId);
+    }
+
+    /** 缺譯時退回中文備援 */
+    private tOrZh(key: string, zh: string): string {
+        const s = this.t(key);
+        return s === key ? zh : s;
+    }
+
+    /** 馬市名駒事件面板（?horseQa=1 強制觸發供截圖）；沒有事實就是無線索引導 */
+    private openHorsePanel(): void {
+        if (this.node.getChildByName(HORSE_PANEL)) return;
+        const root = newUiNode(HORSE_PANEL, this.node);
+        root.getComponent(UITransform)!.setContentSize(this.w, this.h);
+        root.setPosition(-this.w / 2, -this.h / 2, 0); // 場景根節點原點在中心，面板自己以左下為原點
+        let tier = 0;
+        let owned = new Set<string>();
+        try {
+            for (const g of services().session.roster) tier = Math.max(tier, (g as { ridingTier?: number }).ridingTier ?? 0);
+            owned = ownedFamousHorseIds(services().session.stable);
+        } catch { tier = 0; }
+        root.addComponent(LifeHorseEventPanel).open({
+            t: this.t, onClose: () => undefined, riderTier: tier, facts: [], force: horseQaOn(), owned,
+            onCaptured: (id) => { try { services().session.captureFamousHorse(id, parseFamousHorseData(horseJson)); } catch { /* 存檔失敗不擋面板 */ } },
+        });
+    }
+
+    /** 馬廄小面板：唯讀列出已收服的名駒（存檔欄位 stable） */
+    private openStable(): void {
+        if (this.node.getChildByName(STABLE_PANEL)) return;
+        const root = newUiNode(STABLE_PANEL, this.node);
+        root.getComponent(UITransform)!.setContentSize(this.w, this.h);
+        root.setPosition(-this.w / 2, -this.h / 2, 0); // 場景根節點原點在中心，面板自己以左下為原點
+        root.addComponent(LifeStablePanel).open({ t: this.t, onClose: () => { if (root.isValid) root.destroy(); }, stable: services().session.stable });
     }
 
     /** 雜貨鋪收購面板：節點現建，行情與銀兩由面板讀權威端 */
@@ -1296,6 +1420,31 @@ export class LifeProtoScene extends Component {
         const key = 'life.encounter.not_applied';
         const text = this.t(key);
         return text;
+    }
+
+    /** 街頭小事狀態接到 GameSession 存檔（PROG-2-12016），不再用 localStorage */
+    private streetEventStore(): StreetEventStore {
+        const session = services().session;
+        return {
+            load: () => session.streetEventState,
+            save: (state) => { session.setStreetEventState(state); void session.save(); },
+        };
+    }
+
+    /** 街頭小事結算：銀兩與好感走偶遇同一條路徑（銀兩不夠整件不生效），技能經驗走修習入帳 */
+    private async applyStreetEvent(o: StreetEventOutcome): Promise<boolean> {
+        const session = services().session;
+        const f = o.effect.friendship ?? 0;
+        const s = o.effect.silver ?? 0;
+        if (f !== 0 || s !== 0) {
+            const r = await session.settleLifeEncounter({ sceneId: 'street', generalId: o.generalId, reply: '', effect: { friendship: f, silver: s } }, this.encounterSilverPort());
+            if (!r.ok) return false;
+        }
+        if (o.effect.skill) {
+            session.applyLifeSkillPractice(o.generalId, o.effect.skill.id, { game: o.effect.skill.id as PracticeGameId, outcome: 'success', bonusRatio: 1, exp: o.effect.skill.exp });
+        }
+        await session.save();
+        return true;
     }
 
     /** 練習熱區沒人時：說明下一步（找人→前往），並提供一鍵回大街 */

@@ -47,6 +47,11 @@ export interface CommandRecord {
     clientTime: number;
     /** 本機結果摘要，伺服器比對用；不作為真偽依據 */
     localResultHash?: string;
+    /**
+     * outbox 合併壓縮後才有（doc_spec_1609 §2）：本筆代表 fromSeq～seq 共 count 筆同類命令，
+     * 冪等鍵範圍是 firstIdemKey～idemKey。只會合併沒有亂數、可交換順序的命令。
+     */
+    merged?: { fromSeq: number; firstIdemKey: string; count: number };
 }
 
 /** POST /api/v1/commands 請求（每批最多 200 筆） */
@@ -189,18 +194,39 @@ export interface IapVerifyResponse { granted: boolean; balance: Record<string, n
 
 // ── 排行戰（SRV-06 §5.8；第 3 階段） ──
 
-export interface RankBeginRequest { v: number; reqId: string; board: string; rosterHash: string; }
-export interface RankBeginResponse { battleId: string; seed: number; configVer: string; expiresAt: number; }
+export interface RankBeginRequest {
+    v: number;
+    reqId: string;
+    /** 第一批只有 'kills'（doc_spec_1611 Q-SRV-32） */
+    board: string;
+    configVer: string;
+    /** 雙方陣容（core/systems/RankReplay 的 RankRoster）；伺服器自算 rosterHash 並綁在戰票上，重演用同一份 */
+    roster: unknown;
+}
+export interface RankBeginResponse {
+    battleId: string;
+    /** 一次性種子（64 位十六進位，DeterministicRng 格式） */
+    seed: string;
+    configVer: string;
+    ruleVer: number;
+    rosterHash: string;
+    expiresAt: number;
+}
 export interface RankSubmitRequest {
     v: number;
     reqId: string;
     idemKey: string;
     battleId: string;
-    /** 排行戰輸入紀錄；型別由 SRV-03 實作卡放 shared/battle/BattleInputLog.ts，定案前先用 unknown */
+    /** 排行戰輸入紀錄（shared/battle/BattleInputLog.ts） */
     inputLog: unknown;
     localResultHash: string;
+    /** 本機算出的分數；超過依陣容推算的上限回 E752 */
+    localScore: number;
 }
-export interface RankSubmitResponse { score: number; status: 'review' | 'public' | 'rejected'; rank?: number; }
+/** ok:true；errorCode E754＝審核中、E750＝與伺服器重演不一致（status rejected，以伺服器 score／outcomeHash 為準） */
+export interface RankSubmitResponse { score: number; status: 'review' | 'public' | 'rejected'; outcomeHash: string; rank?: number; }
+export interface RankBoardEntry { rank: number; score: number; /** 玩家 id 雜湊前 12 碼，不回 id 原文 */ playerTag: string; }
+export interface RankBoardResponse { seasonId: string; board: string; entries: RankBoardEntry[]; }
 
 // ── 台詞（SRV-06 §5.9） ──
 
@@ -222,4 +248,107 @@ export interface DialogueLookupResponse {
     /** 已排入生成，ok:true 附 E770 */
     misses: string[];
     quotaLeft: number;
+}
+
+// ── 錢包與存檔（SRV-06 §3、SRV-01 §5.1、SRV-07 §6；PROG-2-11668） ──
+
+/**
+ * 快照裡屬於 A 級（伺服器權威）的欄位，JSON Pointer 寫法。
+ * `save.full` 與補丁出現任何一個都回 `E103`（SRV-02 第 2 章、SRV-07 第 6 章）；
+ * 客戶端上傳前用 `stripAuthorityFields` 拿掉，下載後用伺服器回的 `authority` 覆蓋。
+ */
+export const A_TIER_SNAPSHOT_PATHS: readonly string[] = Object.freeze([
+    '/gachaWallet/gems',
+]);
+
+function pointerSegments(pointer: string): string[] {
+    return pointer.split('/').slice(1).map((s) => s.replace(/~1/g, '/').replace(/~0/g, '~'));
+}
+
+function hasOwn(obj: unknown, key: string): boolean {
+    return !!obj && typeof obj === 'object' && Object.prototype.hasOwnProperty.call(obj, key);
+}
+
+/** 快照有 A 級欄位就回它的路徑（第一個找到的），沒有回 undefined */
+export function findAuthorityField(snapshot: unknown): string | undefined {
+    for (const pointer of A_TIER_SNAPSHOT_PATHS) {
+        let node: unknown = snapshot;
+        let found = true;
+        for (const seg of pointerSegments(pointer)) {
+            if (!hasOwn(node, seg)) { found = false; break; }
+            node = (node as Record<string, unknown>)[seg];
+        }
+        if (found) return pointer;
+    }
+    return undefined;
+}
+
+/** 回一份拿掉 A 級欄位的淺層複本（只複製路徑上的物件，不改原物件） */
+export function stripAuthorityFields<T>(snapshot: T): T {
+    if (!snapshot || typeof snapshot !== 'object') return snapshot;
+    const root = { ...(snapshot as Record<string, unknown>) };
+    for (const pointer of A_TIER_SNAPSHOT_PATHS) {
+        const segs = pointerSegments(pointer);
+        let parent: Record<string, unknown> = root;
+        let ok = true;
+        for (let i = 0; i < segs.length - 1; i++) {
+            const child = parent[segs[i]];
+            if (!child || typeof child !== 'object' || Array.isArray(child)) { ok = false; break; }
+            const copy = { ...(child as Record<string, unknown>) };
+            parent[segs[i]] = copy;
+            parent = copy;
+        }
+        if (ok) delete parent[segs[segs.length - 1]];
+    }
+    return root as T;
+}
+
+/** 伺服器權威的 A 級狀態；`save.pull` 與 A 級命令回應帶它，客戶端直接覆蓋不合併（SRV-01 §5.1） */
+export interface AuthorityState {
+    /** 目前只有付費貨幣 gems；保底、限購由後續卡加 */
+    wallet: Record<string, number>;
+}
+
+/** POST /api/v1/save/pull 的 result */
+export interface SavePullResponse {
+    /** 只含 B 級欄位；null 代表伺服器還沒有存檔 */
+    snapshot: unknown | null;
+    anchorHash: string | null;
+    saveRev: number;
+    aRev: number;
+    authority: AuthorityState;
+}
+
+/** POST /api/v1/save/full 的 result */
+export interface SaveFullResponse {
+    hash: string;
+    saveRev: number;
+}
+
+/** PlayerAuthority.grant 的輸入（訂單或收據發貨；SRV-02 §6.1 兩段式發貨的 DO 端） */
+export interface GrantOrder {
+    source: 'ecpay' | 'google' | 'apple' | 'admin';
+    /** order＝綠界訂單、receipt＝商店收據；同一個 refKind＋refId 只入帳一次 */
+    refKind: 'order' | 'receipt';
+    refId: string;
+    productId: string;
+    /** 例：{ gems: 300 } */
+    grant: Record<string, number>;
+}
+
+export interface GrantResult {
+    /** false＝之前已入帳（冪等命中） */
+    granted: boolean;
+    aRev: number;
+    balance: Record<string, number>;
+}
+
+/** 扣回（退款、Voided Purchases；SRV-02 第 6.1 節第 6 步） */
+export interface ReclaimResult {
+    /** false＝之前已扣回，或這張收據從沒入帳 */
+    reclaimed: boolean;
+    aRev: number;
+    balance: Record<string, number>;
+    /** 付費貨幣為負：付費功能鎖定（E726） */
+    locked: boolean;
 }

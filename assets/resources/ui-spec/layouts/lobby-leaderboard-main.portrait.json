@@ -1,0 +1,483 @@
+{
+  "id": "lobby-leaderboard-main.portrait",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1080,
+    "designHeight": 1920
+  },
+  "root": {
+    "type": "container",
+    "name": "LobbyLeaderboardRoot",
+    "widget": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "transition": {
+      "enter": "scaleIn",
+      "exit": "scaleOut",
+      "duration": 0.22,
+      "easing": "backOut"
+    },
+    "children": [
+      {
+        "type": "panel",
+        "name": "PortraitBackdrop",
+        "id": "portraitBackdrop",
+        "widget": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "skinSlot": "leaderboard.card.bg",
+        "width": "100%",
+        "height": "100%"
+      },
+      {
+        "type": "button",
+        "name": "OverlayMask",
+        "id": "overlayMask",
+        "widget": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "skinSlot": "leaderboard.overlay.mask",
+        "onClick": "onClose",
+        "width": "100%",
+        "height": "100%"
+      },
+      {
+        "type": "panel",
+        "name": "DialogCard",
+        "widget": {
+          "left": 32,
+          "right": 32,
+          "vCenter": 0
+        },
+        "height": 1360,
+        "skinSlot": "leaderboard.card.bg",
+        "layout": {
+          "type": "vertical",
+          "spacing": 0,
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "paddingLeft": 0,
+          "paddingRight": 0
+        },
+        "children": [
+          {
+            "type": "panel",
+            "name": "HeaderBar",
+            "width": "100%",
+            "height": 128,
+            "skinSlot": "leaderboard.header.bg",
+            "layout": {
+              "type": "horizontal",
+              "spacing": 16,
+              "paddingTop": 20,
+              "paddingBottom": 20,
+              "paddingLeft": 28,
+              "paddingRight": 24
+            },
+            "children": [
+              {
+                "type": "label",
+                "name": "TitleLabel",
+                "width": 840,
+                "height": 64,
+                "styleSlot": "leaderboard.text.title",
+                "fontSize": 40,
+                "textKey": "lobby.leaderboard.title"
+              },
+              {
+                "type": "button",
+                "name": "BtnClose",
+                "id": "btnClose",
+                "width": 88,
+                "height": 88,
+                "skinSlot": "leaderboard.close.btn",
+                "onClick": "onClose",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "CloseLabel",
+                    "width": "100%",
+                    "height": "100%",
+                    "styleSlot": "leaderboard.text.primary",
+                    "fontSize": 32,
+                    "text": "X"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "MetricRow",
+            "width": "100%",
+            "height": 120,
+            "skinSlot": "leaderboard.section.bg",
+            "layout": {
+              "type": "horizontal",
+              "spacing": 16,
+              "paddingTop": 16,
+              "paddingBottom": 16,
+              "paddingLeft": 24,
+              "paddingRight": 24
+            },
+            "children": [
+              {
+                "type": "button",
+                "name": "MetricDamageButton",
+                "id": "metricDamage",
+                "width": 304,
+                "height": 88,
+                "skinSlot": "leaderboard.metric.btn",
+                "onClick": "onMetricDamage",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "MetricDamageLabel",
+                    "width": "100%",
+                    "height": "100%",
+                    "styleSlot": "leaderboard.text.primary",
+                    "fontSize": 32,
+                    "textKey": "lobby.leaderboard.metric.damage"
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "MetricKillsButton",
+                "id": "metricKills",
+                "width": 304,
+                "height": 88,
+                "skinSlot": "leaderboard.metric.btn",
+                "onClick": "onMetricKills",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "MetricKillsLabel",
+                    "width": "100%",
+                    "height": "100%",
+                    "styleSlot": "leaderboard.text.primary",
+                    "fontSize": 32,
+                    "textKey": "lobby.leaderboard.metric.kills"
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "MetricGuardianButton",
+                "id": "metricGuardian",
+                "width": 304,
+                "height": 88,
+                "skinSlot": "leaderboard.metric.btn",
+                "onClick": "onMetricGuardian",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "MetricGuardianLabel",
+                    "width": "100%",
+                    "height": "100%",
+                    "styleSlot": "leaderboard.text.primary",
+                    "fontSize": 32,
+                    "textKey": "lobby.leaderboard.metric.guardian"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "scroll-view",
+            "name": "ScrollView",
+            "width": "100%",
+            "height": 1016,
+            "skinSlot": "leaderboard.scroll.bg",
+            "children": [
+              {
+                "type": "container",
+                "name": "ScrollContent",
+                "width": "100%",
+                "height": 800,
+                "layout": {
+                  "type": "vertical",
+                  "spacing": 8,
+                  "paddingTop": 8,
+                  "paddingBottom": 8,
+                  "paddingLeft": 8,
+                  "paddingRight": 8
+                },
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "EmptyHintLabel",
+                    "width": "100%",
+                    "height": 64,
+                    "styleSlot": "leaderboard.text.secondary",
+                    "fontSize": 28,
+                    "textKey": "lobby.leaderboard.empty"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "Row0",
+                    "width": "100%",
+                    "height": 136,
+                    "skinSlot": "leaderboard.row.bg",
+                    "layout": {
+                      "type": "horizontal",
+                      "spacing": 12,
+                      "paddingTop": 12,
+                      "paddingBottom": 12,
+                      "paddingLeft": 20,
+                      "paddingRight": 20
+                    },
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "RankLabel",
+                        "width": 100,
+                        "height": 64,
+                        "styleSlot": "leaderboard.text.primary",
+                        "fontSize": 32,
+                        "text": "-"
+                      },
+                      {
+                        "type": "label",
+                        "name": "NameLabel",
+                        "width": 560,
+                        "height": 64,
+                        "styleSlot": "leaderboard.text.primary",
+                        "fontSize": 32,
+                        "text": ""
+                      },
+                      {
+                        "type": "label",
+                        "name": "ValueLabel",
+                        "width": 236,
+                        "height": 64,
+                        "styleSlot": "leaderboard.text.value",
+                        "fontSize": 28,
+                        "text": ""
+                      }
+                    ]
+                  },
+                  {
+                    "type": "panel",
+                    "name": "Row1",
+                    "width": "100%",
+                    "height": 136,
+                    "skinSlot": "leaderboard.row.bg",
+                    "layout": {
+                      "type": "horizontal",
+                      "spacing": 12,
+                      "paddingTop": 12,
+                      "paddingBottom": 12,
+                      "paddingLeft": 20,
+                      "paddingRight": 20
+                    },
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "RankLabel",
+                        "width": 100,
+                        "height": 64,
+                        "styleSlot": "leaderboard.text.primary",
+                        "fontSize": 32,
+                        "text": "-"
+                      },
+                      {
+                        "type": "label",
+                        "name": "NameLabel",
+                        "width": 560,
+                        "height": 64,
+                        "styleSlot": "leaderboard.text.primary",
+                        "fontSize": 32,
+                        "text": ""
+                      },
+                      {
+                        "type": "label",
+                        "name": "ValueLabel",
+                        "width": 236,
+                        "height": 64,
+                        "styleSlot": "leaderboard.text.value",
+                        "fontSize": 28,
+                        "text": ""
+                      }
+                    ]
+                  },
+                  {
+                    "type": "panel",
+                    "name": "Row2",
+                    "width": "100%",
+                    "height": 136,
+                    "skinSlot": "leaderboard.row.bg",
+                    "layout": {
+                      "type": "horizontal",
+                      "spacing": 12,
+                      "paddingTop": 12,
+                      "paddingBottom": 12,
+                      "paddingLeft": 20,
+                      "paddingRight": 20
+                    },
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "RankLabel",
+                        "width": 100,
+                        "height": 64,
+                        "styleSlot": "leaderboard.text.primary",
+                        "fontSize": 32,
+                        "text": "-"
+                      },
+                      {
+                        "type": "label",
+                        "name": "NameLabel",
+                        "width": 560,
+                        "height": 64,
+                        "styleSlot": "leaderboard.text.primary",
+                        "fontSize": 32,
+                        "text": ""
+                      },
+                      {
+                        "type": "label",
+                        "name": "ValueLabel",
+                        "width": 236,
+                        "height": 64,
+                        "styleSlot": "leaderboard.text.value",
+                        "fontSize": 28,
+                        "text": ""
+                      }
+                    ]
+                  },
+                  {
+                    "type": "panel",
+                    "name": "Row3",
+                    "width": "100%",
+                    "height": 136,
+                    "skinSlot": "leaderboard.row.bg",
+                    "layout": {
+                      "type": "horizontal",
+                      "spacing": 12,
+                      "paddingTop": 12,
+                      "paddingBottom": 12,
+                      "paddingLeft": 20,
+                      "paddingRight": 20
+                    },
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "RankLabel",
+                        "width": 100,
+                        "height": 64,
+                        "styleSlot": "leaderboard.text.primary",
+                        "fontSize": 32,
+                        "text": "-"
+                      },
+                      {
+                        "type": "label",
+                        "name": "NameLabel",
+                        "width": 560,
+                        "height": 64,
+                        "styleSlot": "leaderboard.text.primary",
+                        "fontSize": 32,
+                        "text": ""
+                      },
+                      {
+                        "type": "label",
+                        "name": "ValueLabel",
+                        "width": 236,
+                        "height": 64,
+                        "styleSlot": "leaderboard.text.value",
+                        "fontSize": 28,
+                        "text": ""
+                      }
+                    ]
+                  },
+                  {
+                    "type": "panel",
+                    "name": "Row4",
+                    "width": "100%",
+                    "height": 136,
+                    "skinSlot": "leaderboard.row.bg",
+                    "layout": {
+                      "type": "horizontal",
+                      "spacing": 12,
+                      "paddingTop": 12,
+                      "paddingBottom": 12,
+                      "paddingLeft": 20,
+                      "paddingRight": 20
+                    },
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "RankLabel",
+                        "width": 100,
+                        "height": 64,
+                        "styleSlot": "leaderboard.text.primary",
+                        "fontSize": 32,
+                        "text": "-"
+                      },
+                      {
+                        "type": "label",
+                        "name": "NameLabel",
+                        "width": 560,
+                        "height": 64,
+                        "styleSlot": "leaderboard.text.primary",
+                        "fontSize": 32,
+                        "text": ""
+                      },
+                      {
+                        "type": "label",
+                        "name": "ValueLabel",
+                        "width": 236,
+                        "height": 64,
+                        "styleSlot": "leaderboard.text.value",
+                        "fontSize": 28,
+                        "text": ""
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "FooterBar",
+            "width": "100%",
+            "height": 96,
+            "skinSlot": "leaderboard.footer.bg",
+            "layout": {
+              "type": "horizontal",
+              "spacing": 0,
+              "paddingTop": 16,
+              "paddingBottom": 16,
+              "paddingLeft": 28,
+              "paddingRight": 28
+            },
+            "children": [
+              {
+                "type": "label",
+                "name": "HintLabel",
+                "width": "100%",
+                "height": 56,
+                "styleSlot": "leaderboard.text.secondary",
+                "fontSize": 28,
+                "text": ""
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

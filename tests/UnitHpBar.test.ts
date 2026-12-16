@@ -3,7 +3,7 @@
  *
  * Unity 對照：EditMode 測試 HP Bar 的 fillAmount 與 SetActive 條件。
  */
-import { HP_CHIP_HOLD_SEC, hpChipOnChange, stepHpChip, unitHpBarState } from '../assets/scripts/battle/shared/UnitHpBar';
+import { HP_CHIP_HOLD_SEC, UNIT_HP_BAR_RGB, hpChipOnChange, stepHpChip, unitHpBarState } from '../assets/scripts/battle/shared/UnitHpBar';
 import { TestSuite, assert } from './TestRunner';
 
 export function createUnitHpBarSuite(): TestSuite {
@@ -14,6 +14,11 @@ export function createUnitHpBarSuite(): TestSuite {
         assert.equals(false, s.visible);
         assert.equals(1, s.ratio);
         assert.equals('player', s.tone);
+    });
+
+    suite.test('血條填色對齊規格：我方 #3A8FD9、敵方 #D94A3A', () => {
+        assert.equals(JSON.stringify([0x3A, 0x8F, 0xD9]), JSON.stringify(UNIT_HP_BAR_RGB.player));
+        assert.equals(JSON.stringify([0xD9, 0x4A, 0x3A]), JSON.stringify(UNIT_HP_BAR_RGB.enemy));
     });
 
     suite.test('受傷顯示，比例正確；敵方為 enemy 色', () => {

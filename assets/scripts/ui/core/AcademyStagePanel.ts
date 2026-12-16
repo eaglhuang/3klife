@@ -8,7 +8,9 @@
  * Unity 對照：像掛在畫面根節點的 MonoBehaviour，Bind(viewModel) 後在 Update 畫脈動光環。
  */
 import { _decorator, Component, Graphics, Label, Node, SpriteFrame, UITransform, Vec3 } from 'cc';
-import type { AcademyStatKey } from '../../core/systems/nurture/AcademyTypes';
+import type { AcademyStatKey, AcademyStats } from '../../core/systems/nurture/AcademyTypes';
+import { AcademyStatDeltaBoard } from '../../core/systems/nurture/AcademyStatDelta';
+import type { IAcademyTrainFx } from '../../core/systems/nurture/AcademyCoursePlacement';
 import { STAGE_MENTOR_SLOTS, type StageCourseModel, type StageModel } from './AcademyStageView';
 import { ACADEMY_PARCHMENT_PALETTE as PAPER } from './AcademyUiTheme';
 import { AcademyRadarDraw } from './AcademyRadarDraw';
@@ -39,7 +41,6 @@ const FRAME_FEMALE = '#F28DB5';
 const FRAME_MALE = '#7DB8EC';
 const EDGE_WOOD = '#7A5C3A';
 
-@ccclass('AcademyStagePanel')
 /** 換快取貨：新的先 addRef 再放掉舊的 decRef（同一張就不動），回傳新持有者 */
 export function swapHeldRef<T extends { addRef(): unknown; decRef(): unknown }>(prev: T | null, next: T | null): T | null {
     if (prev === next) return next;
@@ -48,6 +49,7 @@ export function swapHeldRef<T extends { addRef(): unknown; decRef(): unknown }>(
     return next;
 }
 
+@ccclass('AcademyStagePanel')
 export class AcademyStagePanel extends Component {
     private _model: StageModel | null = null;
     private _binder: AcademyStageBinder | null = null;
@@ -65,6 +67,8 @@ export class AcademyStagePanel extends Component {
     private _portraitFrame: SpriteFrame | null = null;
     private _radar: AcademyRadarDraw | null = null;
     private _radarKey = '';
+    /** 訓練後五維「+N」的顯示板（槽位一次建好，倒數 1.2 秒後自動隱藏） */
+    private readonly _delta = new AcademyStatDeltaBoard();
 
     public bind(binder: AcademyStageBinder, art: AcademyStageArt, model: StageModel): void {
         this._binder = binder;
@@ -82,6 +86,7 @@ export class AcademyStagePanel extends Component {
             this._dirty = false;
             this._draw();
         }
+        if (this._delta.tick(dt)) this._radar?.setDeltas(this._delta.slots);
         const wave = 0.5 + 0.5 * Math.sin(this._time * 5.2);
         for (const node of this._pulse) {
             opacityOf(node).opacity = 165 + Math.round(90 * wave);
@@ -240,6 +245,7 @@ export class AcademyStagePanel extends Component {
                 axisNames: RADAR_ORDER.map((k) => model.stats.find((s) => s.stat === k)?.shortLabel ?? k),
             });
             this._radarKey = key;
+            this._radar.setDeltas(this._delta.slots);
         }
         const byStat = (k: AcademyStatKey) => model.stats.find((s) => s.stat === k);
         this._radar.update(RADAR_ORDER.map((k) => byStat(k)?.value ?? 0), RADAR_ORDER.map((k) => byStat(k)?.grade ?? ''));
@@ -312,7 +318,15 @@ export class AcademyStagePanel extends Component {
         this._portraitId = '';
     }
 
+    /** 一次訓練結束後顯示五維「+N」；before/after 為真實套用值，新的一次直接覆蓋舊的 */
+    public showTrainDelta(before: Readonly<AcademyStats>, after: Readonly<AcademyStats>, fx: Pick<IAcademyTrainFx, 'stat' | 'challengeCapped'> | null, lookup?: (key: string) => string): void {
+        this._delta.show(before, after, fx, lookup);
+        this._radar?.setDeltas(this._delta.slots);
+    }
+
     protected onDisable(): void {
+        this._delta.hide();
+        this._radar?.setDeltas(this._delta.slots);
         for (const node of this._pressed) {
             if (node.isValid) node.setScale(1, 1, 1);
         }

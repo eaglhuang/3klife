@@ -1,0 +1,40 @@
+{
+  "task": "PROG-2-12295",
+  "requests": [
+    {
+      "key": "lobby.leaderboard.title",
+      "zhTW": "戰績排行榜",
+      "screen": "lobby_leaderboard",
+      "maxWidth": 10,
+      "note": "戰績排行榜彈窗標題，直屏寬 820 置中於頂列。"
+    },
+    {
+      "key": "lobby.leaderboard.metric.damage",
+      "zhTW": "傷害總量",
+      "screen": "lobby_leaderboard",
+      "maxWidth": 8,
+      "note": "排行榜指標切換按鈕：依傷害總量排序。"
+    },
+    {
+      "key": "lobby.leaderboard.metric.kills",
+      "zhTW": "擊殺數",
+      "screen": "lobby_leaderboard",
+      "maxWidth": 8,
+      "note": "排行榜指標切換按鈕：依擊殺數排序。"
+    },
+    {
+      "key": "lobby.leaderboard.metric.guardian",
+      "zhTW": "守護力",
+      "screen": "lobby_leaderboard",
+      "maxWidth": 8,
+      "note": "排行榜指標切換按鈕：依守護力排序。"
+    },
+    {
+      "key": "lobby.leaderboard.empty",
+      "zhTW": "尚無戰績",
+      "screen": "lobby_leaderboard",
+      "maxWidth": 8,
+      "note": "排行榜無資料時的空列提示。"
+    }
+  ]
+}

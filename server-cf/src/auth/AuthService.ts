@@ -10,6 +10,7 @@ import { API_ERRORS, type ApiErrorDef } from '../../../assets/scripts/shared/api
 import { ACCESS_TTL_MS, signAccessToken, type SigningKey } from './jwt';
 import { REFRESH_TTL_MS, isValidDeviceId, newPlayerId, randomToken, sha256Hex } from './tokens';
 import type { IdentityVerifier } from './identity';
+import { DELETION_COOLDOWN_MS } from './AccountDeletion';
 
 export type AuthOutcome =
     | { ok: true; pair: TokenPair; platform: ServerPlatform }
@@ -24,9 +25,14 @@ function bad(message: string): AuthOutcome {
 interface AccountRow {
     player_id: string;
     status: string;
+    deletion_requested_at?: number | null;
     google_sub: string | null;
     apple_sub: string | null;
     web_sub: string | null;
+}
+
+function pendingDeletion(): AuthOutcome {
+    return { ok: false, err: API_ERRORS.ACCOUNT_DELETION_PENDING, message: '帳號在刪除冷靜期，可在 7 天內取消' };
 }
 
 function linkedOf(row: AccountRow): 0 | 1 {
@@ -50,13 +56,14 @@ export class AuthService {
         const platform = b.platform as ServerPlatform;
         const existing = await this.db
             .prepare(
-                'SELECT a.player_id, a.status, a.google_sub, a.apple_sub, a.web_sub FROM devices d JOIN accounts a ON a.player_id = d.player_id WHERE d.device_id = ?',
+                'SELECT a.player_id, a.status, a.deletion_requested_at, a.google_sub, a.apple_sub, a.web_sub FROM devices d JOIN accounts a ON a.player_id = d.player_id WHERE d.device_id = ?',
             )
             .bind(deviceId)
             .first<AccountRow>();
         let account: AccountRow;
         if (existing) {
             if (existing.status === 'deleted') return { ok: false, err: API_ERRORS.ACCOUNT_DELETED, message: '帳號已刪除' };
+            if (existing.deletion_requested_at != null) return pendingDeletion();
             account = existing;
             await this.db.batch([
                 this.db.prepare('UPDATE accounts SET last_seen_at = ? WHERE player_id = ?').bind(now, account.player_id),
@@ -88,6 +95,9 @@ export class AuthService {
             .bind(hash)
             .first<{ token_hash: string; player_id: string; device_id: string; expires_at: number; revoked_at: number | null }>();
         if (!row || row.device_id !== deviceId) return { ok: false, err: API_ERRORS.AUTH_TOKEN_INVALID, message: '更新權杖無效' };
+        // 申請刪除會撤銷權杖；這不是被盜，先回 E796（SRV-12 第 4.1 節）
+        const pending = await this.loadAccount(row.player_id);
+        if (pending?.deletion_requested_at != null && pending.status !== 'deleted') return pendingDeletion();
         if (row.revoked_at !== null) return this.reuseDetected(row.player_id, row.device_id, now);
         if (now >= row.expires_at) return { ok: false, err: API_ERRORS.AUTH_TOKEN_INVALID, message: '更新權杖已過期，請重新登入' };
         const account = await this.loadAccount(row.player_id);
@@ -144,6 +154,30 @@ export class AuthService {
         return { ok: true, pair: issued.pair, platform: b.platform as ServerPlatform };
     }
 
+    /** POST /api/v1/auth/restore：冷靜期內用同一裝置取消刪除（SRV-12 第 4.1 節第 3 點），回新權杖 */
+    async restore(body: unknown, now: number): Promise<AuthOutcome> {
+        const b = body as Partial<{ v: number; deviceId: string; platform: ServerPlatform }>;
+        if (typeof b?.v !== 'number' || !isValidDeviceId(b.deviceId) || !PLATFORMS.includes(b.platform as ServerPlatform)) {
+            return bad('auth/restore 需要 v、deviceId、platform');
+        }
+        const account = await this.db
+            .prepare(
+                'SELECT a.player_id, a.status, a.deletion_requested_at, a.google_sub, a.apple_sub, a.web_sub FROM devices d JOIN accounts a ON a.player_id = d.player_id WHERE d.device_id = ?',
+            )
+            .bind(b.deviceId)
+            .first<AccountRow>();
+        if (!account || account.status === 'deleted') return { ok: false, err: API_ERRORS.ACCOUNT_DELETED, message: '帳號已刪除' };
+        const at = account.deletion_requested_at;
+        if (at == null) return bad('這個帳號沒有刪除申請');
+        if (now >= at + DELETION_COOLDOWN_MS) return { ok: false, err: API_ERRORS.ACCOUNT_DELETED, message: '冷靜期已過，帳號將被刪除' };
+        await this.db.batch([
+            this.db.prepare('UPDATE accounts SET deletion_requested_at = NULL, last_seen_at = ? WHERE player_id = ?').bind(now, account.player_id),
+            this.db.prepare('UPDATE devices SET last_seen_at = ? WHERE device_id = ?').bind(now, b.deviceId),
+        ]);
+        const { pair } = await this.issue(account.player_id, b.deviceId as string, linkedOf(account), now);
+        return { ok: true, pair, platform: b.platform as ServerPlatform };
+    }
+
     private async reuseDetected(playerId: string, deviceId: string, now: number): Promise<AuthOutcome> {
         await this.db.batch([
             this.db.prepare('UPDATE refresh_tokens SET revoked_at = ? WHERE player_id = ? AND revoked_at IS NULL').bind(now, playerId),
@@ -156,7 +190,7 @@ export class AuthService {
 
     private loadAccount(playerId: string): Promise<AccountRow | null> {
         return this.db
-            .prepare('SELECT player_id, status, google_sub, apple_sub, web_sub FROM accounts WHERE player_id = ?')
+            .prepare('SELECT player_id, status, deletion_requested_at, google_sub, apple_sub, web_sub FROM accounts WHERE player_id = ?')
             .bind(playerId)
             .first<AccountRow>();
     }

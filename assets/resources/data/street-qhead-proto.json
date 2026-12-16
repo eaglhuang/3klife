@@ -119,6 +119,11 @@
     "idleMaxSec": 4,
     "spreadPx": 150
   },
+  "enter": {
+    "chance": 0.55,
+    "insideMinSec": 6,
+    "insideMaxSec": 14
+  },
   "drink": {
     "sipEverySec": 3.2,
     "symbolActivity": "drink"

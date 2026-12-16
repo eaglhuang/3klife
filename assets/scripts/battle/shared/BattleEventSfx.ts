@@ -51,7 +51,7 @@ export function parseBattleEventSfxConfig(raw: unknown): Record<string, BattleEv
 }
 
 /** 在音量範圍內隨機取一個值（rand 可注入以利測試）。 */
-export function pickEventSfxVolume(entry: BattleEventSfxEntry, rand: () => number = Math.random): number {
+export function pickEventSfxVolume(entry: BattleEventSfxEntry, rand: () => number = Math.random): number { // determinism-allow: 表現層（音效／粒子），不影響戰鬥狀態
   const [lo, hi] = entry.volume;
   return lo + (hi - lo) * clamp01(rand());
 }
@@ -121,7 +121,7 @@ export interface BattleEventBusLike {
 export function bindBattleEventSfx(
   bus: BattleEventBusLike,
   nowMs: () => number = Date.now,
-  rand: () => number = Math.random,
+  rand: () => number = Math.random, // determinism-allow: 表現層（音效／粒子），不影響戰鬥狀態
 ): () => void {
   let disposed = false;
   const unsubs: Array<() => void> = [];

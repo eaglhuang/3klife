@@ -69,7 +69,7 @@ describe('訪客帳號與 JWT（PROG-2-11666，SRV-06 第 5.1 節）', () => {
         const pair = pairOf(body);
         clock.advance(15 * 60 * 1000 + 1);
         const call = (token: string) =>
-            route(post('/api/v1/query', { v: 1, reqId: 'q1', idemKey: 'idem-auth-03', cmd: 'wallet.get', args: {}, clientTime: 0 }, { authorization: `Bearer ${token}` }), env, deps(clock));
+            route(post('/api/v1/query', { v: 1, reqId: 'q1', idemKey: 'idem-auth-03', cmd: 'wallet.balance', args: {}, clientTime: 0 }, { authorization: `Bearer ${token}` }), env, deps(clock));
         const expired = await call(pair.accessToken);
         expect(expired.status).toBe(401);
         expect(((await expired.json()) as Fail).errorCode).toBe('E790');
@@ -79,9 +79,9 @@ describe('訪客帳號與 JWT（PROG-2-11666，SRV-06 第 5.1 節）', () => {
         const next = ((await refreshed.json()) as Ok<TokenPair>).result;
         expect(next.refreshToken).not.toBe(pair.refreshToken);
         const retried = await call(next.accessToken);
-        // 同一個 idemKey 重送的冪等行為由 PROG-2-11667／11668 接上；這裡驗證已通過 JWT 與限流、進到 PlayerAuthority
-        expect(retried.status).not.toBe(401);
-        expect(((await retried.json()) as Fail).errorCode).toBe('E104');
+        // 已通過 JWT 與限流、進到 PlayerAuthority 拿到餘額（客戶端自動 refresh 重送由 PROG-2-11667 的契約測試驗）
+        expect(retried.status).toBe(200);
+        expect(((await retried.json()) as Ok<unknown>).result).toEqual({});
     });
 
     it('簽章被竄改 → E791（401）', async () => {

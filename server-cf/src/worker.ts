@@ -6,10 +6,16 @@
  *
  * Unity 對照：像一個 Gateway 場景，只負責驗票、排隊與分流，真正的遊戲邏輯在每位玩家自己的 Authority 物件裡。
  */
+import { CONTENT_MANIFEST_KV_KEY, diffContentManifest, parseCatalog, parseHave } from './content/ContentManifest';
+import { purgeDueAccounts, requestDeletion } from './auth/AccountDeletion';
+import { DEFAULT_RETENTION, R2_ARCHIVE_PREFIXES, purgeOldAnomalies, sweepR2 } from './retention/Retention';
+import { DO_BACKUP_DAYS, DO_BACKUP_PREFIX } from './retention/DoBackup';
+import { retireConfigVersions } from './commands/ConfigVersions';
+import { closeEndedSeason, isRankBoard, readBoard, readRankSeason } from './rank/RankBoard';
 import { API_COMMANDS } from '../../assets/scripts/shared/api/ApiCommands';
 import { tierOf, type CommandTier } from '../../assets/scripts/shared/api/CommandTier';
 import { checkLinkRequired, WEB_REFRESH_COOKIE, WEB_REFRESH_COOKIE_ATTRS } from '../../assets/scripts/shared/api/AccountLinkPolicy';
-import type { AccessClaims, CommandBatchResponse } from '../../assets/scripts/shared/api/ServerProtocol';
+import type { AccessClaims, CommandBatchResponse, ManifestResponse, RankBoardResponse } from '../../assets/scripts/shared/api/ServerProtocol';
 import type { Env } from './env';
 import { systemClock, cryptoRandom, type Clock, type RandomSource } from './clock';
 import { API_ERRORS, API_PROTOCOL_VERSION, fail, json, ok, rateLimited, readJsonBody, reqIdOf } from './http';
@@ -21,6 +27,8 @@ import { signingKeysFrom, verifyAccessToken } from './auth/jwt';
 import { AuthService, type AuthOutcome } from './auth/AuthService';
 import { GoogleIdentityVerifier, type IdentityVerifier } from './auth/identity';
 import type { AuthorityResponse } from './do/PlayerAuthority';
+import { GooglePlayHttpApi, type GooglePlayApi } from './iap/GooglePlayApi';
+import { GooglePlayService } from './iap/GooglePlayService';
 
 export { PlayerAuthority } from './do/PlayerAuthority';
 
@@ -31,6 +39,8 @@ export interface WorkerDeps {
     clock: Clock;
     random: RandomSource;
     identity?: IdentityVerifier;
+    /** Google Play Developer API（測試用假的；正式環境由 GOOGLE_PLAY_* 設定建立） */
+    googlePlay?: GooglePlayApi;
 }
 
 const defaultDeps: WorkerDeps = { clock: systemClock, random: cryptoRandom };
@@ -71,6 +81,7 @@ function authResponse(reqId: string, out: AuthOutcome, now: number): Response {
 
 function authorityToResponse(reqId: string, res: AuthorityResponse, now: number): Response {
     if (res.kind === 'rateLimited') return rateLimited(reqId, res.detail, now);
+    if (res.kind === 'api') return json(res.result);
     if (res.kind === 'fail') return fail(reqId, res.code === 'E105' ? API_ERRORS.COMMAND_UNKNOWN : API_ERRORS.MAINTENANCE, res.message, now);
     return ok(reqId, res.result, now, res.saveRev);
 }
@@ -86,9 +97,17 @@ async function handleAuth(path: string, req: Request, env: Env, deps: WorkerDeps
     if (keys.length === 0) return fail(reqId, API_ERRORS.MAINTENANCE, '登入服務尚未設定', now);
     const auth = new AuthService(env.DB, keys[0], deps.identity ?? new GoogleIdentityVerifier(splitIds(env.GOOGLE_CLIENT_IDS)));
     if (path === '/api/v1/auth/guest') return authResponse(reqId, await auth.guest(parsed.body, now), now);
+    if (path === '/api/v1/auth/restore') return authResponse(reqId, await auth.restore(parsed.body, now), now);
     const body = parsed.body as { refreshToken?: string; deviceId?: unknown };
     const token = body.refreshToken || cookieValue(req, WEB_REFRESH_COOKIE);
     return authResponse(reqId, await auth.refresh(token, body.deviceId, now), now);
+}
+
+/** 沒有 Play Console 服務帳戶時回 undefined（端點回 E104「尚未開放」） */
+export function googlePlayApiOf(env: Env, deps: Pick<WorkerDeps, 'googlePlay' | 'clock'>): GooglePlayApi | undefined {
+    if (deps.googlePlay) return deps.googlePlay;
+    if (!env.GOOGLE_PLAY_PACKAGE || !env.GOOGLE_SERVICE_ACCOUNT_JSON) return undefined;
+    return new GooglePlayHttpApi(env.GOOGLE_PLAY_PACKAGE, env.GOOGLE_SERVICE_ACCOUNT_JSON, (input, init) => fetch(input, init), () => deps.clock.now());
 }
 
 function splitIds(raw: string | undefined): string[] {
@@ -134,6 +153,12 @@ async function handleApi(path: string, req: Request, env: Env, deps: WorkerDeps,
     const linkCheck = checkLinkRequired(linkAction, claims.lnk === 1);
     if (!linkCheck.ok) return fail(reqId, API_ERRORS.AUTH_LINK_REQUIRED, '請先綁定帳號', now);
 
+    // 帳號刪除申請（PROG-2-12291，SRV-12 第 4 章）：只動 D1，不進 PlayerAuthority
+    if (path === '/api/v1/account/delete') {
+        const out = await requestDeletion(env.DB, deps.identity ?? new GoogleIdentityVerifier(splitIds(env.GOOGLE_CLIENT_IDS)), claims, body, now);
+        return out.ok ? ok(reqId, out.result, now) : fail(reqId, out.err, out.message, now);
+    }
+
     if (path === '/api/v1/auth/link') {
         const keys = signingKeysFrom(env);
         const auth = new AuthService(env.DB, keys[0], deps.identity ?? new GoogleIdentityVerifier(splitIds(env.GOOGLE_CLIENT_IDS)));
@@ -162,6 +187,38 @@ async function handleApi(path: string, req: Request, env: Env, deps: WorkerDeps,
     }
     if (quota.action === 'localDialogueOnly') return ok(reqId, { localOnly: true, lines: [] }, now);
 
+    // Google Play 收據（PROG-2-11673，SRV-02 第 6 章）：D1 帳本兩段式發貨，DO 只負責入帳
+    if (path === '/api/v1/iap/google/verify') {
+        const api = googlePlayApiOf(env, deps);
+        if (!api) return fail(reqId, API_ERRORS.MAINTENANCE, 'Google Play 購買尚未開放', now);
+        const out = await new GooglePlayService(env, api).verify(claims.sub, body, now);
+        return out.ok ? ok(reqId, out.result, now) : fail(reqId, out.err, out.message, now);
+    }
+
+    // 內容包清單（PROG-2-11670，SRV-01 第 7 章）：只讀 KV 版本清單、回 CDN 位址，不進 PlayerAuthority
+    if (path === '/api/v1/content/manifest') {
+        const have = parseHave(body.have);
+        if (!have) return fail(reqId, API_ERRORS.INVALID_SCHEMA, 'have 格式錯誤', now);
+        const cdnBase = (env.CONTENT_CDN_BASE ?? '').trim();
+        if (!cdnBase.startsWith('https://')) return fail(reqId, API_ERRORS.MAINTENANCE, '內容 CDN 尚未設定', now);
+        const catalog = parseCatalog(await env.HOT.get(CONTENT_MANIFEST_KV_KEY, { type: 'json', cacheTtl: 60 }));
+        const res: ManifestResponse = { ...diffContentManifest(have, catalog, cdnBase), serverTime: now };
+        return ok(reqId, res, now);
+    }
+
+    // 全球排行讀榜（PROG-2-11676）：Worker 只讀公開名次；寫榜只在 PlayerAuthority
+    if (path === '/api/v1/rank/board') {
+        const season = await readRankSeason(env.HOT);
+        if (!season) return fail(reqId, API_ERRORS.MAINTENANCE, '全球排行尚未開放', now);
+        const q = new URL(req.url).searchParams;
+        const board = q.get('board') ?? 'kills';
+        if (!isRankBoard(board)) return fail(reqId, API_ERRORS.INVALID_SCHEMA, 'board 錯誤', now);
+        const seasonId = q.get('season') ?? season.id;
+        if (!/^[\w.-]{1,64}$/.test(seasonId)) return fail(reqId, API_ERRORS.INVALID_SCHEMA, 'season 錯誤', now);
+        const res: RankBoardResponse = { seasonId, board, entries: await readBoard(env.DB, seasonId, board, Number(q.get('limit') ?? 50)) };
+        return ok(reqId, res, now);
+    }
+
     const stub = env.PLAYER_AUTHORITY.get(env.PLAYER_AUTHORITY.idFromName(claims.sub));
     const res = await stub.handle({ path, cls, reqId, playerId: claims.sub, body });
     return authorityToResponse(reqId, res, now);
@@ -180,7 +237,7 @@ export async function route(req: Request, env: Env, deps: WorkerDeps = defaultDe
         if (req.method !== 'POST' && !(req.method === 'GET' && (path === '/api/v1/events' || path === '/api/v1/rank/board'))) {
             return json({ ok: false, errorCode: 'E001', message: 'method not allowed' }, 405);
         }
-        if (path === '/api/v1/auth/guest' || path === '/api/v1/auth/refresh') return await handleAuth(path, req, env, deps, now);
+        if (path === '/api/v1/auth/guest' || path === '/api/v1/auth/refresh' || path === '/api/v1/auth/restore') return await handleAuth(path, req, env, deps, now);
         return await handleApi(path, req, env, deps, now);
     } catch (e) {
         // 錯誤回報去敏（TC-SRV-PRIV-04）：日誌只記去敏後的訊息，回應不帶任何細節
@@ -193,8 +250,32 @@ export default {
     fetch(req: Request, env: Env): Promise<Response> {
         return route(req, env);
     },
-    async scheduled(_controller: ScheduledController, _env: Env): Promise<void> {
-        // 每日維護（D1 匯出、刪除到期帳號、清舊紀錄）由 PROG-2-11677、SRV-11、SRV-12 的卡接上
-        safeLog('info', 'cron', { task: 'daily' });
+    scheduled(controller: ScheduledController, env: Env): Promise<void> {
+        return runScheduled(controller.cron, env);
     },
 } satisfies ExportedHandler<Env>;
+
+/** 每 10 分鐘：補發卡住的購買（SRV-02 第 6.1 節）；每日：Voided Purchases 扣回。其他每日維護由 PROG-2-11677、SRV-11、SRV-12 的卡接上 */
+export async function runScheduled(cron: string, env: Env, deps: Pick<WorkerDeps, 'googlePlay' | 'clock'> = defaultDeps): Promise<void> {
+    const now = deps.clock.now();
+    const api = googlePlayApiOf(env, deps);
+    if (cron === CRON_REGRANT) {
+        if (api) safeLog('info', 'cron', { task: 'iap.regrant', ...(await new GooglePlayService(env, api).regrantPending(now)) });
+        return;
+    }
+    safeLog('info', 'cron', { task: 'daily' });
+    const closed = await closeEndedSeason(env.HOT, env.DB, now);
+    if (closed) safeLog('info', 'cron', { task: 'rank.snapshot', ...closed });
+    const purged = await purgeDueAccounts(env, now);
+    if (purged.purged > 0) safeLog('info', 'cron', { task: 'account.purge', ...purged });
+    const anomalies = await purgeOldAnomalies(env.DB, now);
+    let r2Expired = 0;
+    for (const prefix of R2_ARCHIVE_PREFIXES) r2Expired += await sweepR2(env.CONTENT, env.HOT, prefix, now, DEFAULT_RETENTION.archiveDays);
+    r2Expired += await sweepR2(env.CONTENT, env.HOT, DO_BACKUP_PREFIX, now, DO_BACKUP_DAYS);
+    if (anomalies > 0 || r2Expired > 0) safeLog('info', 'cron', { task: 'retention', anomalies, r2Expired });
+    const retired = await retireConfigVersions(env.DB, now);
+    if (retired.length > 0) safeLog('info', 'cron', { task: 'config.retire', retired });
+    if (api) safeLog('info', 'cron', { task: 'iap.voided', ...(await new GooglePlayService(env, api).reclaimVoided(now)) });
+}
+
+export const CRON_REGRANT = '*/10 * * * *';

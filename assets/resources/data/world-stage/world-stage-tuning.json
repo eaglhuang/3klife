@@ -24,6 +24,10 @@
     "morale": "morale"
   },
   "tribeNations": {
+    "XIONGNU": [
+      "bing",
+      "yuan"
+    ],
     "NANMAN": [
       "nanman"
     ],

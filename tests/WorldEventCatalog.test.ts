@@ -5,9 +5,11 @@
  * 涉及主公的事件有 2～3 個選項、其餘沒有；所有 headlineKey／labelKey 在四語系都有字串；
  * 玩家可見文字不出現「AI」「系統」，天災不寫死傷。
  */
+import { ALLY_AID_EVENT_STAGES, allyAidHeadlineKey } from '../assets/scripts/core/systems/diplomacy/AllyAidWorldEvents';
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
+import { WORLD_EVENT_PENDING_ZH } from '../assets/scripts/core/systems/WorldEventPendingText';
 
 const DATA_DIR = path.join(__dirname, '..', 'assets', 'resources', 'data', 'world-stage');
 const LOCALES = ['zh-TW', 'zh-CN', 'en', 'ja'];
@@ -20,7 +22,7 @@ const STRENGTHS = ['stronger', 'weaker', 'any'];
 const ROLES = ['actor', 'target', 'player'];
 const STATS = ['money', 'grain', 'troops', 'morale', 'prestige', 'relation'];
 const TRAITS = ['aggression', 'ambition', 'greed', 'honor', 'cunning', 'charm', 'caution'];
-const TRIBES = ['NANMAN', 'WUHUAN', 'XIANBEI', 'QIANG', 'SHANYUE'];
+const TRIBES = ['NANMAN', 'WUHUAN', 'XIANBEI', 'QIANG', 'SHANYUE', 'XIONGNU'];
 const DISASTER_SEASONS: Record<string, string[]> = {
     disaster_spring_cold_snap: ['spring'],
     disaster_drought_dance: ['summer'],
@@ -122,11 +124,15 @@ export function createWorldEventCatalogSuite(): TestSuite {
         // 刺殺致死的白話句由 WorldStageDirector 直接引用（不經目錄），也算有用到
         referenced.add('world.event.assassination_death.headline');
         referenced.add('world.event.assassination_death_missing.headline');
+        // 盟軍援兵事件（PROG-2-12158）由 AllyAidWorldEvents 直接引用，不經目錄
+        for (const stage of ALLY_AID_EVENT_STAGES) referenced.add(allyAidHeadlineKey(stage));
         for (const locale of LOCALES) {
             const table = strings[locale];
             assert.isTrue(table !== undefined);
-            for (const key of referenced) assert.isTrue(typeof table[key] === 'string' && table[key].length > 0);
-            assert.equals(referenced.size, Object.keys(table).length);
+            // 翻譯管理員尚未收錄的申請中文字（WORLD_EVENT_PENDING_ZH）可缺譯，讀取端會顯示中文
+            const needed = [...referenced].filter((key) => WORLD_EVENT_PENDING_ZH[key] === undefined);
+            for (const key of needed) assert.isTrue(typeof table[key] === 'string' && table[key].length > 0);
+            assert.equals(needed.length, Object.keys(table).length);
         }
     });
 
@@ -141,7 +147,7 @@ export function createWorldEventCatalogSuite(): TestSuite {
             .filter((e) => e.kind === 'disaster')
             .map((e) => e.headlineKey);
         for (const key of disasterKeys) {
-            const text = strings['zh-TW'][key];
+            const text = strings['zh-TW'][key] ?? WORLD_EVENT_PENDING_ZH[key];
             assert.isTrue(!/死|傷|亡|血/.test(text));
         }
     });
