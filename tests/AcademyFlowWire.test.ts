@@ -70,6 +70,17 @@ async function reopenAsUnconfirmed(h: Awaited<ReturnType<typeof harness>>, mutat
 export function createAcademyFlowWireSuite(): TestSuite {
     const suite = new TestSuite('AcademyFlowWire (學府修業畫面接線 PROG-2-11350)');
 
+    suite.test('師承共鳴加成：有加成時結算增量下方顯示實際百分比；沒有加成就不顯示', () => {
+        const base = { turn: 1, gains: [{ key: 'str' as const, delta: 37 }], energyBefore: 100, energyAfter: 80, recovered: false, crashWarning: 0, pointsBefore: 20, pointsAfter: 21, hintsGained: [], chronicles: [] };
+        const withBonus = settleText((k) => k, { ...base, mentorBonusPct: 186 });
+        assert.isTrue(withBonus.indexOf('含師承共鳴加成 186%') >= 0, withBonus);
+        const lines = withBonus.split('\n');
+        const gainIdx = lines.findIndex((l) => l.indexOf('+37') >= 0);
+        assert.equals('含師承共鳴加成 186%', lines[gainIdx + 1], withBonus);
+        const noBonus = settleText((k) => k, base);
+        assert.equals(false, /師承共鳴/.test(noBonus), noBonus);
+    });
+
     suite.test('紀事白話：結算畫面的紀事帶內文，內部鍵名、戰法 id、方針 id 都換成中文', async () => {
         const h = await harness();
         await reopenAsUnconfirmed(h, (s) => {
