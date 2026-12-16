@@ -4,6 +4,8 @@
  * 翻譯申請檔 i18n-requests/PROG-2-12399.json 與這張表同值（測試會比對）。
  * 不是 ui.mailbox 開頭的是沿用的既有文字，不另外申請。
  */
+import { uxText, type UxLookup, type UxT } from './UxText';
+
 export const MAILBOX_TEXT = Object.freeze({
     'life.panel.backToLobby': '回大廳',
     'ui.season_digest.mailbox_title': '季報信箱',
@@ -63,14 +65,9 @@ export const MAILBOX_TEXT = Object.freeze({
 } as const);
 
 export type MailboxTextKey = keyof typeof MAILBOX_TEXT;
-export type MailboxLookup = (key: string, ...args: string[]) => string;
-export type MailboxT = (key: MailboxTextKey, ...args: string[]) => string;
+export type MailboxT = UxT<MailboxTextKey>;
 
 /** 查不到翻譯時退回中文 */
-export function mailboxText(lookup?: MailboxLookup): MailboxT {
-    return (key, ...args) => {
-        const found = lookup ? lookup(key, ...args) : key;
-        if (found && found !== key) return found;
-        return MAILBOX_TEXT[key].replace(/\{(\d+)\}/g, (_m, i: string) => args[Number(i)] ?? '');
-    };
+export function mailboxText(lookup?: UxLookup): MailboxT {
+    return uxText(MAILBOX_TEXT, lookup);
 }
