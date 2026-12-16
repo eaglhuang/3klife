@@ -106,7 +106,10 @@ export class LobbyPortraitMissionList {
                 name.string = r.title;
                 const sub = makeLabel(row, 'Sub', 28, GOLD_DIM, 'left');
                 placeBox(sub.node, 22, 10, rowW - 22 - 330, 46);
-                sub.string = r.subText;
+                // 情報不足時獎勵只知種類（「武將經驗？」）：直屏清單寫清楚是數量未知，不像缺字
+                sub.string = /[？?]$/.test(r.subText)
+                    ? portraitMenuText(t, 'ui.portrait.missions.rewardUnknown', '獎勵：{0}（數量未知）').replace('{0}', r.subText.slice(0, -1))
+                    : r.subText;
                 // 難度標籤（同難度同色）
                 const tag = makeBox(row, 'Tag', hexToColor(difficultyTagColor(r.difficultyText)));
                 placeBox(tag, rowW - 300, ROW_H / 2 - 24, 100, 48);

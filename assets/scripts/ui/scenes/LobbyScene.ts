@@ -3,7 +3,8 @@ import { installOrientationAuto, installOrientationDebugHook, peekOrientation, p
 import { consumeOrientationReload, flushPendingOrientationReload } from '../core/OrientationSceneReload';
 import { LobbyPortraitMenu, type LobbyPortraitMenuItemId } from '../core/LobbyPortraitMenu';
 import { RotateToLandscapeOverlay } from '../core/RotateToLandscapeOverlay';
-import { findLandscapeOnlyHost, isHallIdle, tierOf } from '../core/ScreenOrientationTier';
+import { SCREEN_TIERS, findLandscapeOnlyHost, tierOf, isHallIdle } from '../core/ScreenOrientationTier';
+import { fitLandscapeHost } from '../core/PortraitScaleFit';
 import { LobbyPortraitMissionList } from '../core/LobbyPortraitMissionList';
 import { buildPortraitMissionSections, portraitMissionBadgeCount, type PortraitMissionSection } from '../core/LobbyPortraitMissionListData';
 import { showSettingsAbout } from '../dev/SettingsAboutModal';
@@ -152,7 +153,10 @@ import { jobChangeEntryState, JOB_CHANGE_ENTRY_LABEL } from '../../core/systems/
 import type { JobWiringGeneral } from '../../core/systems/JobChangeWiring';
 import { OverlayCandidate, pickTopOverlay } from '../core/OverlayStack';
 import { bindLobbyShowToast, bindUiBackRequested, requestUiBack } from '../core/LobbyGlobalEventBridge';
-import { DomesticPanelController } from '../core/DomesticPanelController';
+import { autoDomesticLine, DomesticPanelController } from '../core/DomesticPanelController';
+import { DomesticMainModel } from '../core/DomesticMainModel';
+import { domesticSessionDeps } from '../core/DomesticSessionDeps';
+import { DomesticScreenBinder } from '../components/DomesticScreenBinder';
 import { FAST_FORWARD_MAX_SEASONS, FAST_FORWARD_REASON_TEXT, fastForwardSeasons } from '../../core/systems/SeasonFastForward';
 import { BREEDING_MIN_AGE } from '../../core/systems/BreedingSystem';
 import { RECRUIT_ROWS_PER_PAGE, RecruitHallController, recruitHallAccess } from '../core/RecruitHallController';
@@ -180,7 +184,6 @@ import {
     type HallMissionReportCard, type HallMissionReportCardWithLine,
 } from '../../core/mission/MissionReactionCards';
 import { chainTagText } from '../../core/mission/MissionChain';
-import { applyGeneralNameTags, loadGeneralNameTagStyle } from '../components/GeneralNameTag';
 import { setPlaceholderBackdropVisible } from '../core/PlaceholderBackdrop';
 import { RELATION_GRAPH_SLOTS, RelationGraphController } from '../core/RelationGraphController';
 import { RelationGraphRenderer } from '../core/RelationGraphRenderer';
@@ -326,8 +329,7 @@ import type { RedFaceCardLike } from '../../core/systems/RedFaceShowcase';
 import { parseRedFaceCopy, redFaceTravelCopy } from '../../core/systems/RedFaceCopy';
 import { validateSupportPool } from '../../core/systems/SupportPoolValidator';
 import type { DomesticTaskId } from '../../core/systems/DomesticTasks';
-import { domesticAssignmentFor } from '../../core/systems/SpiritMcqRules';
-import { isDescendant } from '../../core/systems/ChildMagistrate';
+import { parseDomesticUx } from '../../core/systems/DomesticGovernorView';
 import { ITEM_JOB_CHANGE_ORDER, ITEM_TRIAL_TICKET } from '../../core/systems/PlayerInventory';
 import { ITEM_ORACLE_TOKEN, ITEM_WOOD } from '../../core/systems/ItemDef';
 import { JOB_CHANGE_ORDER_OFFER } from '../../core/systems/ItemShopPricing';
@@ -677,7 +679,7 @@ export class LobbyScene extends Component {
     private _showcaseHost: UIScreenPreviewHost | null = null;
     private _openingFlow: OpeningFlowController | null = null;
     private _jobChange: JobChangeController | null = null;
-    private _domestic: DomesticPanelController | null = null;
+    private _domestic: DomesticScreenBinder | null = null;
     private _lobbyHub: LobbyHub | null = null;
     private _oracleHost: UIScreenPreviewHost | null = null;
     /** Codex panels (retire review, spirit codex, ultimate codex) live in lobby/LobbyCodexPanels.ts */
@@ -1337,6 +1339,7 @@ export class LobbyScene extends Component {
         this._rotateGate?.hide();
         this._rotateGate = null;
         this._seasonNewsPopup.dispose();
+        this._domestic?.detach();
         // 離開大廳（例如進戰場）要停掉站位輪換計時器，否則回大廳時舊場景的計時器仍在跑，讀到已銷毀的欄位（PROG-2-9103）
         this._lobbyHall?.stopStageTicking();
         this._lobbyHall = null;
@@ -3057,77 +3060,47 @@ export class LobbyScene extends Component {
 
     /**
      * 大廳內政畫面：以 UCUF JSON（domestic-screen）執行期組裝。
-     * 5 大任務的規則與同季鎖定在 DomesticTasks / GameSession，這裡只綁按鈕、套 view。
+     * 規則在 DomesticTasks / GameSession，內容在 DomesticMainModel，重畫在 DomesticScreenBinder，這裡只接線。
      */
     private async _mountDomestic(): Promise<void> {
         const gacha = this._localGachaService;
-        const domestic = new DomesticPanelController({
-            log: () => services().session.domesticLog,
-            season: () => services().session.gameTime.totalSeasonsElapsed,
-            seasonDisplay: () => seasonDisplayText((key, ...args) => services().i18n.t(key, ...args), services().session.gameTime),
-            outputMultiplier: (taskId: DomesticTaskId) => services().session.domesticOutputMultiplier(taskId),
-            // 太守府格數與 i18n（PROG-2-11244）：空格派不進去時說明原因、引導文字走四語系
-            maxSlots: () => services().session.maxTaskSlots,
-            t: (key: string, ...args: Array<string | number>) => services().i18n.t(key, ...args.map(String)),
-            eventLine: () => services().session.governanceEventNotice,
-            journalPending: () => services().session.pendingMorningJournalCount + (services().session.seasonChronicleUnread ? 1 : 0),
-            choose: (taskId: DomesticTaskId) => services().session.chooseDomesticTask(taskId, (amount) => { gacha.grantCurrency('gold', amount); }),
-            // 任務格指派武將（GOV-04 / PROG-2-1159）：產出依武將屬性；指派變動即存檔
-            candidates: () => services().session.roster
-                .filter((general) => general.status !== 'dead')
-                .map((general) => ({ id: general.id, name: general.name, stats: services().session.domesticStatsOf(general) })),
-            assignedUid: (taskId: DomesticTaskId) => services().session.governanceAssignments.find((a) => a.task === taskId)?.generalUid ?? null,
-            assign: (taskId: DomesticTaskId, uid: string | null) => {
-                const session = services().session;
-                if (uid === null) session.unassignGovernor(taskId);
-                else if (!session.assignGovernor(taskId, uid).ok) return false;
-                void session.save().catch(() => undefined);
-                return true;
-            },
-            efficiency: (taskId: DomesticTaskId, uid: string) => {
-                const result = domesticAssignmentFor(services().session.roster.find((general) => general.id === uid)?.age, taskId);
-                return result.ok ? result.efficiency : 0;
-            },
-            // 子嗣郡城縣令（PROG-2-1162）：黃金產出加成；任命變動即存檔
-            magistrateCandidates: () => services().session.roster
-                .filter((general) => general.status !== 'dead' && isDescendant(general as { fatherId?: string; motherId?: string }))
-                .map((general) => ({ id: general.id, name: general.name, pol: services().session.domesticStatsOf(general).pol })),
-            magistrateUid: () => services().session.magistrateUid,
-            setMagistrate: (uid: string | null) => {
-                const ok = services().session.setMagistrate(uid);
-                if (ok) void services().session.save().catch(() => undefined);
-                return ok;
-            },
-            autoMode: () => services().session.autoGovernance,
-            setAutoMode: (on: boolean) => {
-                const filled = services().session.setAutoGovernance(on);
-                void services().session.save().catch(() => undefined);
-                return filled;
-            },
-        });
-        this._domestic = domestic;
-        this._domesticHost = await this._mountPreviewScreenHost('DomesticHost', 'domestic-screen', [
+        // 手動按按鈕與換季自動做（自動治理）共用這一條入帳路徑（PROG-2-12384）
+        const choose = (taskId: DomesticTaskId) => services().session.chooseDomesticTask(taskId, (amount) => { gacha.grantCurrency('gold', amount); });
+        services().session.bindDomesticRunner(choose);
+        const ux = await services().resource.loadJson<unknown>('data/domestic-ux', { tags: ['LobbyScene'] }).catch(() => null);
+        const tuning = parseDomesticUx(ux);
+        const deps = domesticSessionDeps(services().session, { choose, tuning: () => tuning, t: (key, ...args) => services().i18n.t(key, ...args.map(String)) });
+        const domestic = new DomesticPanelController(deps);
+        const leave = (go: () => void) => () => { this._closeDomestic(); go(); };
+        const host = this._domesticHost = await this._mountPreviewScreenHost('DomesticHost', 'domestic-screen', [
             { buttonId: 'btnClose', handler: () => { this._closeDomestic(); } },
-            { buttonId: 'btnFarming', handler: () => { void this._onClickDomesticTask(domestic, 'farming'); } },
-            { buttonId: 'btnCommerce', handler: () => { void this._onClickDomesticTask(domestic, 'commerce'); } },
-            { buttonId: 'btnDiplomacy', handler: () => { void this._onClickDomesticTask(domestic, 'diplomacy'); } },
-            { buttonId: 'btnArms', handler: () => { void this._onClickDomesticTask(domestic, 'arms'); } },
-            { buttonId: 'btnScouting', handler: () => { void this._onClickDomesticTask(domestic, 'scouting'); } },
-            { buttonId: 'btnAutoGov', handler: () => { domestic.autoAssign(); this._refreshDomestic(); } },
-            { buttonId: 'btnAutoMode', handler: () => { domestic.toggleAutoMode(); this._refreshDomestic(); } },
-            { buttonId: 'btnMagistrate', handler: () => { domestic.cycleMagistrate(); this._refreshDomestic(); } },
-            ...(['farming', 'commerce', 'diplomacy', 'arms', 'scouting'] as const).map((taskId) => ({
-                buttonId: `btnGov${taskId.charAt(0).toUpperCase()}${taskId.slice(1)}`,
-                handler: () => { domestic.cycleGovernor(taskId); this._refreshDomestic(); },
-            })),
             { buttonId: 'btnFastForward', handler: () => { void this._onClickFastForward(); } },
-            { buttonId: 'btnOpenRecruit', handler: () => { if (this._guardRecruitHallAccess()) { this._closeDomestic(); this._openRecruitHall(); } } },
-            { buttonId: 'btnOpenRival', handler: () => { this._closeDomestic(); this._openRivalDiplomacy(); } },
-            { buttonId: 'btnOpenWarehouse', handler: () => { this._closeDomestic(); this._openWarehouse(); } },
-            { buttonId: 'btnOpenJournalHub', handler: () => { this._closeDomestic(); this._openJournalHub(); } },
-            { buttonId: 'btnOpenRedFace', handler: () => { this._closeDomestic(); this.openRedFaceShowcase(); } },
+            { buttonId: 'btnOpenRecruit', handler: () => { if (this._guardRecruitHallAccess()) leave(() => this._openRecruitHall())(); } },
+            { buttonId: 'btnOpenRival', handler: leave(() => this._openRivalDiplomacy()) },
+            { buttonId: 'btnOpenWarehouse', handler: leave(() => this._openWarehouse()) },
+            { buttonId: 'btnOpenJournalHub', handler: leave(() => this._openJournalHub()) },
+            { buttonId: 'btnOpenRedFace', handler: leave(() => this.openRedFaceShowcase()) },
         ]);
-        this._domesticHost.node.active = false;
+        const toast = (message: string) => services().event.emit('SHOW_TOAST', { message, duration: 2.5 });
+        const ui = this._domestic = new DomesticScreenBinder(new DomesticMainModel(deps, domestic), {
+            toast,
+            onDone: () => {
+                const cue = domestic.takeOutcomeCue();
+                if (cue) void this._domesticOutcome.show(this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node, cue);
+                this._refreshLobbyHallTopbar();
+            },
+            onError: (error) => {
+                UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 內政任務失敗', error);
+                toast(error instanceof Error ? error.message : '內政任務失敗');
+            },
+            eventLine: () => deps.eventLine?.() ?? null,
+            journalPending: () => (deps.journalPending?.() ?? 0) > 0,
+        });
+        const attach = () => { if (host.binder) ui.attach(host.node, host.binder); };
+        attach();
+        const rebind = host.onOrientationRebuilt;
+        host.onOrientationRebuilt = (...args) => { rebind?.(...args); attach(); this._refreshDomestic(); };
+        host.node.active = false;
     }
 
     /**
@@ -6294,6 +6267,12 @@ export class LobbyScene extends Component {
         if (!canvas?.isValid) return;
         const names = this._activeCanvasHostNames();
         flushPendingOrientationReload();
+        // 不是經 _mountPreviewScreenHost 掛的畫面（武將詳情等）：資料檔明列 scalable 的在這裡補縮放
+        if (peekOrientation() === 'portrait') {
+            for (const c of canvas.children) {
+                if (c.active && SCREEN_TIERS[c.name] === 'scalable' && !c.getComponent(UIScreenPreviewHost) && c.scale.x === 1) fitLandscapeHost(c);
+            }
+        }
         const blocking = findLandscapeOnlyHost(names, peekOrientation());
         if (blocking) gate.show(); else if (gate.isShown()) gate.hide();
     };
@@ -6626,6 +6605,7 @@ export class LobbyScene extends Component {
                     services().event.emit('SHOW_TOAST', { message, duration: 3 });
                 }
                 // 季度治理報告與治理事件（領地治理 §G，PROG-2-1773）
+                if (payload?.autoDomestic) services().event.emit('SHOW_TOAST', { message: autoDomesticLine((key, ...args) => services().i18n.t(key, ...args.map(String)), payload.autoDomestic), duration: 4 });
                 if (payload?.governanceReport) services().event.emit('SHOW_TOAST', { message: payload.governanceReport, duration: 3 });
                 if (payload?.domesticOutcomeCues?.length) this._playDomesticSeasonCues(payload.domesticOutcomeCues);
                 if (payload?.governanceEventLine) services().event.emit('SHOW_TOAST', { message: payload.governanceEventLine, duration: 3 });
@@ -6766,37 +6746,21 @@ export class LobbyScene extends Component {
         }
         host.node.active = true;
         this._bringNodeToFront(host.node);
+        // 上次可能是被返回鍵直接收起，選人列先關掉
+        this._domestic?.close();
         this._refreshDomestic();
     }
 
     private _closeDomestic(): void {
+        this._domestic?.close();
         if (this._domesticHost) {
             this._domesticHost.node.active = false;
         }
     }
 
+    /** 沒開著就不重畫，免得背後載頭像 */
     private _refreshDomestic(): void {
-        const binder = this._domesticHost?.binder;
-        if (!binder || !this._domestic) {
-            return;
-        }
-        const view = this._domestic.getFlowView();
-        applyFlowView(binder, view);
-        void loadGeneralNameTagStyle().then((style) => applyGeneralNameTags(binder, view.nameTags, style));
-    }
-
-    private async _onClickDomesticTask(domestic: DomesticPanelController, taskId: DomesticTaskId): Promise<void> {
-        try {
-            await domestic.choose(taskId);
-            const cue = domestic.takeOutcomeCue();
-            if (cue) void this._domesticOutcome.show(this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node, cue);
-        } catch (error) {
-            UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 內政任務失敗', error);
-            services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '內政任務失敗', duration: 2.5 });
-        } finally {
-            this._refreshDomestic();
-            this._refreshLobbyHallTopbar();
-        }
+        if (this._domesticHost?.node.active) this._domestic?.refresh();
     }
 
     private _closeJobChange(): void {
@@ -8373,7 +8337,11 @@ export class LobbyScene extends Component {
         hostNode.setSiblingIndex(Math.max(backgroundIndex + 1, hostNode.getSiblingIndex()));
 
         const host = hostNode.getComponent(UIScreenPreviewHost) ?? hostNode.addComponent(UIScreenPreviewHost);
+        // 沒有直屏版面的畫面直拿時整頁縮放：先套好尺寸再建版面，建完確認有直屏版面的就不套
+        const scalable = peekOrientation() === 'portrait' && tierOf(hostName) === 'scalable';
+        if (scalable) fitLandscapeHost(hostNode);
         if (!restored || !host.binder) await host.showScreen(screenId);
+        if (scalable && !host.hasPortraitVariant) fitLandscapeHost(hostNode);
         SceneLoadProgress.step();
         this._bindScreenButtons(host, bindings);
         // 方向切換後畫面以直／橫變體重建：按鈕要重綁（只有有直屏變體且管理器啟用才會觸發）

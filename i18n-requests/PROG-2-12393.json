@@ -1358,6 +1358,34 @@
       "screen": "mission",
       "maxWidth": 30,
       "note": "選人時武將說的話：姻緣、不拿手、性格 Playful；白話好笑；{0}=推薦的人 {1}=理由"
+    },
+    {
+      "key": "ui.mission.ux.board_title",
+      "zhTW": "任務榜",
+      "screen": "mission",
+      "maxWidth": 7,
+      "note": "任務總覽的標題"
+    },
+    {
+      "key": "ui.mission.ux.tab_extreme",
+      "zhTW": "極限",
+      "screen": "mission",
+      "maxWidth": 5,
+      "note": "分頁名；每週強敵挑戰，後面會接可挑戰次數"
+    },
+    {
+      "key": "ui.mission.ux.board_empty",
+      "zhTW": "這裡的任務都派完了，下一季再來看看。",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "這個分頁沒有任務時"
+    },
+    {
+      "key": "ui.mission.ux.running_title",
+      "zhTW": "正在進行",
+      "screen": "mission",
+      "maxWidth": 8,
+      "note": "已派人出去的任務頁標題"
     }
   ]
 }

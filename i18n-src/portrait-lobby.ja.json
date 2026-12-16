@@ -29,5 +29,6 @@
   "ui.portrait.rotate.title": "スマホを横向きにしてください",
   "ui.portrait.rotate.hint": "回らない？縦向きロックをオフにしてね",
   "ui.portrait.rotate.back": "ホールへ戻る",
-  "ui.portrait.rotate.continue": "それでも続ける"
+  "ui.portrait.rotate.continue": "それでも続ける",
+  "ui.portrait.missions.rewardUnknown": "報酬：{0}（数量不明）"
 }

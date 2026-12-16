@@ -203,6 +203,13 @@
       "screen": "lobby-hall-screen",
       "maxWidth": 5,
       "note": "戰場直拿時遮罩第二顆按鈕"
+    },
+    {
+      "key": "ui.portrait.missions.rewardUnknown",
+      "zhTW": "獎勵：{0}（數量未知）",
+      "screen": "lobby-hall-screen",
+      "maxWidth": 18,
+      "note": "直屏任務清單：情報不足時只知獎勵種類"
     }
   ]
 }
