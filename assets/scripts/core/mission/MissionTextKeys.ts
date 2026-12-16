@@ -23,12 +23,15 @@ export function textHash(text: string): string {
 export const missionTextKey = {
     title: (defId: string): string => `${base(defId)}.title`,
     brief: (defId: string): string => `${base(defId)}.brief`,
+    short: (defId: string): string => `${base(defId)}.short`,
     factLabel: (defId: string, factKey: string): string => `${base(defId)}.fact.${factKey}.label`,
     /**
      * 事實內容、目標、提示：鍵取原文雜湊，不含分支／變體／是否誤導資訊——
      * 鍵名會隨回傳結構送出，若帶分支 id 或 decoy 字樣就洩漏真相（同一句原文在不同分支共用同一把鍵）。
      */
     text: (defId: string, zh: string): string => `${base(defId)}.s.${textHash(zh)}`,
+    /** 結果敘事：只看原文，多件任務共用的句子只翻一次；申請檔由 tools_node/gen-mission-story-requests.js 產生 */
+    story: (zh: string): string => `mission.story.${textHash(zh)}`,
 };
 
 /** 內容資料的語系參照：fb 放繁中原文，查不到鍵時保底 */

@@ -26,10 +26,13 @@ import { allShowTexts, fmt, kindKey, kindText } from '../../core/world/SeasonSho
 import { tr } from './anim/WorldMapI18n';
 import { cityName } from './anim/WorldMapCityNames';
 import { nationName } from './anim/WorldMapNationNames';
+import { surnameFor } from './anim/WorldMapQFaces';
 import { WorldMapFaces } from './anim/WorldMapQFaces';
 import type { MapPt, WorldGeo } from './anim/WorldMapContracts';
 
 const HEAD_PX = 44;
+/** 演出開始前最多等臉載好的時間（毫秒） */
+export const SHOW_FACE_WAIT_MS = 1000;
 const GROUP_GAP = 24;
 const BTN_W = 120;
 const BTN_H = 40;
@@ -117,6 +120,11 @@ export class SeasonShowLayer {
     private readonly _host: SeasonShowHost;
     private readonly _pool: QActorPool<QHeadView>;
     private readonly _faces = new WorldMapFaces();
+    /** 還在等臉的 Q 頭（臉載好就換上，換好移出） */
+    private _pendingFaces: { v: QHeadView; sideId: string; ally: boolean }[] = [];
+    /** 演出開始前等這段要用的臉，最多等這麼久（毫秒） */
+    private _faceWaitMs = 0;
+    private _faceKeys: string[] = [];
     private readonly _headsRoot: Node;
     private readonly _marker: Graphics;
     /** 交戰特效共用一支 Graphics（刀光／箭雨／火攻），不建貼圖、不逐組建節點 */
@@ -221,6 +229,9 @@ export class SeasonShowLayer {
         this._captures = createCaptureTracker(opts.script.events);
         this._runner = new SeasonShowRunner(opts.script, opts.tuning);
         this._faces.ensureLoaded();
+        this._faceKeys = Array.from(new Set(opts.script.groups.flatMap((g) => g.sides)));
+        this._faces.prefetch(this._faceKeys);
+        this._faceWaitMs = 0;
         this._host.resetView();
         this._ui.active = true;
         this._segId = null;
@@ -277,6 +288,13 @@ export class SeasonShowLayer {
         if (!runner || this._destroyed) return;
         this._t += dt;
         this._relayout(false);
+        if (this._faceWaitMs < SHOW_FACE_WAIT_MS && this._faceKeys.some((k) => !this._faces.settled(k))) {
+            // 先等這段要用的臉載好（最多 1 秒），演出時間不走
+            this._faceWaitMs += dt * 1000;
+            return;
+        }
+        this._faceWaitMs = SHOW_FACE_WAIT_MS;
+        if (this._pendingFaces.length > 0) this._retryFaces();
         runner.update(dt);
         const cur = runner.current;
         if (!cur) {
@@ -450,7 +468,19 @@ export class SeasonShowLayer {
                 outline: new Color(255, 255, 255, 255), ringPx: 3, outlinePx: 2, crop: { scale: 1, dy: 0 }, name, lift: 0.55 * HEAD_PX,
             });
         } else {
-            v.setup(ally ? new Color(120, 170, 235, 255) : new Color(235, 120, 110, 255), HEAD_PX);
+            // 臉還沒好：旗色圓＋姓氏，載好後 _retryFaces 換上真臉；不出現方塊
+            v.setBadge(ally ? new Color(120, 170, 235, 255) : new Color(235, 120, 110, 255), HEAD_PX, surnameFor(sideId) || name.slice(0, 1));
+            if (!this._pendingFaces.some((p) => p.v === v)) this._pendingFaces.push({ v, sideId, ally });
+        }
+    }
+
+    private _retryFaces(): void {
+        const list = this._pendingFaces;
+        for (let i = list.length - 1; i >= 0; i--) {
+            const p = list[i];
+            if (this._faces.frameFor(p.sideId, false) === null) continue;
+            list.splice(i, 1);
+            this._setupHead(p.v, p.sideId, p.ally);
         }
     }
 
@@ -489,6 +519,7 @@ export class SeasonShowLayer {
 
     private _releaseHeads(): void {
         this._clearFx();
+        this._pendingFaces = [];
         for (const g of this._live) {
             for (const v of g.heads) {
                 v.head.targetOff(this);

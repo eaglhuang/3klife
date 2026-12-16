@@ -1,0 +1,607 @@
+{
+  "task": "PROG-2-12393",
+  "requests": [
+    {
+      "key": "mission.story.25b5110d",
+      "zhTW": "「單騎闖陣斬將」大獲全勝，士卒歡聲雷動，連敵人的馬匹糧草都截了下來。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「單騎闖陣斬將」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.57f89354",
+      "zhTW": "「單騎闖陣斬將」得手，部伍整肅而返。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「單騎闖陣斬將」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.30343606",
+      "zhTW": "「單騎闖陣斬將」無功而返，所幸根本未損，只是白跑一趟。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「單騎闖陣斬將」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.4c36903f",
+      "zhTW": "「單騎闖陣斬將」兵敗，主事者被敵人擒獲，需設法營救。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「單騎闖陣斬將」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.809b2e95",
+      "zhTW": "「單騎闖陣斬將」不知對方底細，貿然進兵，中了埋伏，折損兵卒，主將帶傷而歸。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「單騎闖陣斬將」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.90a37c2e",
+      "zhTW": "「單騎闖陣斬將」遇上意料之外的抵抗，折損兵卒。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「單騎闖陣斬將」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.e3dd65a3",
+      "zhTW": "「單騎闖陣斬將」雖有準備，仍被敵人搶先一步，損失輕微。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「單騎闖陣斬將」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.91035678",
+      "zhTW": "你隨手替一個賣燈的小販解了圍，她在遠處看見了，主動走過來說了聲謝。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「上元燈會」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.bbc54b69",
+      "zhTW": "你跟著人群猜了幾條謎，她站在你身後聽，悄悄笑了。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「上元燈會」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.b576ed84",
+      "zhTW": "你在擂台前看了半場，她也在，兩人沒說一句話。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「上元燈會」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.85173956",
+      "zhTW": "你替她付了一盞燈錢，她禮貌地還了你，卻記住了你的名字。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「上元燈會」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.9278da31",
+      "zhTW": "燈會人潮洶湧，你連她的面都沒見到。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「上元燈會」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.8192dc10",
+      "zhTW": "人群擠踏，你撞翻了她的燈，她轉身就走。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「上元燈會」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.577455e4",
+      "zhTW": "你連解九謎，她摘下面具只露了一雙笑眼，說「我出一條，你可敢接」。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「上元燈會」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.75dc967d",
+      "zhTW": "你解開了她的謎，她微微頷首，留下一個地址。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「上元燈會」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.2d34a66e",
+      "zhTW": "她的謎你答不出，她笑著說「改日再來」。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「上元燈會」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.f0dc89fd",
+      "zhTW": "你答錯了謎還強辯，圍觀的人哄笑起來。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「上元燈會」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.cafab9fe",
+      "zhTW": "你吟出前半闕，她不自覺接了後半闕，兩人相視而笑。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「上元燈會」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.f1d535af",
+      "zhTW": "你當場補了一闕新詞，旁人傳抄不絕，成為這一夜的佳話。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「上元燈會」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.6738a649",
+      "zhTW": "她聽你吟完詩，輕聲說了一句「原來還有人記得」。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「上元燈會」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.8ca9234f",
+      "zhTW": "你把出處記錯了，她沒有說破，只是笑著走開。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「上元燈會」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.51c5479b",
+      "zhTW": "你吟的詩恰是她不願提起的往事，她沉下臉離去。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「上元燈會」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.5e5952ac",
+      "zhTW": "你以巧勁贏了擂主，她在台下拍了一下手，隨即又掩住了嘴。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「上元燈會」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.5bb76d93",
+      "zhTW": "你與擂主戰成平手，她遠遠點了點頭。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「上元燈會」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.a35a3986",
+      "zhTW": "你被擂主一腳踢下台，引來一片笑聲。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「上元燈會」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.99d80d81",
+      "zhTW": "擂主下手太重，你的肩膀脫了臼。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「上元燈會」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.53e3863e",
+      "zhTW": "你贏了兩招、讓了一招，抱拳時她終於摘下了面具，原來是位女俠。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「上元燈會」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.2be7e76b",
+      "zhTW": "她說，有機會想與你並肩上一次戰場。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「上元燈會」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.ddf034e6",
+      "zhTW": "台下喝彩如雷，她遠遠地向你舉了舉杯。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「上元燈會」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.932f1b33",
+      "zhTW": "你的讓招被看穿，她冷冷說「虛禮」。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「上元燈會」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.9fe220f8",
+      "zhTW": "讓招讓得太明顯，擂主覺得受辱，掀台動手。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「上元燈會」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.37af0180",
+      "zhTW": "你三言兩語替她砍下一半價錢，她好奇地問你的名字。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「上元燈會」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.5640d531",
+      "zhTW": "你替她付了錢，她堅持要還，兩人為此多說了好幾句話。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「上元燈會」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.c22e7805",
+      "zhTW": "小販認得她，一口報出了高價，你什麼也沒談成。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「上元燈會」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.4dfc8621",
+      "zhTW": "你把價砍得太狠，小販翻臉，引來一場爭吵。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「上元燈會」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.f7f2f214",
+      "zhTW": "你的善款讓貧戶孩子也提到了燈，她在人群中默默看著，悄悄託人遞來一枚玉扣。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「上元燈會」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.dbd392ed",
+      "zhTW": "她的父親聞訊，邀你改日到商號一敘，想請你幫忙整頓城中的市集。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「上元燈會」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.2248fe31",
+      "zhTW": "善款贏得滿街稱讚，她遠遠地向你點了點頭。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「上元燈會」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.00a1fdf7",
+      "zhTW": "善款被人報成了你「沽名釣譽」，她沒有表態。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「上元燈會」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.6d9b2718",
+      "zhTW": "善款發放時有人冒領，鬧得不可開交，你替人擋了一棍。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「上元燈會」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.c919fc00",
+      "zhTW": "你接上了她的詩，她抬起頭來，第一次對你笑了。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「茶樓相遇」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.c54e3986",
+      "zhTW": "你和她聊了一會兒詩文，她說下次還來這裡。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「茶樓相遇」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.0f5cedbb",
+      "zhTW": "你點了她愛喝的清茶，她微微點頭，卻沒有多說什麼。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「茶樓相遇」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.20703af7",
+      "zhTW": "你們只是點頭致意，彼此都記住了對方的模樣。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「茶樓相遇」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.ed6a6ea5",
+      "zhTW": "你話說得太急，她把書合上，起身走了。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「茶樓相遇」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.94c2539c",
+      "zhTW": "你撞翻了她的茶碗，茶水灑在她的衣袖上，她臉色一沉轉身離開，你也因為慌亂扭傷了手腕。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「茶樓相遇」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.0f1e017b",
+      "zhTW": "你隨口說的一句話，剛好說中了她的心思，她隔著簾子輕輕笑了。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「隱士之女」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.9c956ecc",
+      "zhTW": "她紅著臉收下了禮，卻一句話也沒說。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「隱士之女」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.037be75d",
+      "zhTW": "她挑眉看你半晌，說「禮就收下，人還得再看」。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「隱士之女」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.9d426be0",
+      "zhTW": "她病中不便見客，只讓婢女傳了一句謝。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「隱士之女」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.a67480eb",
+      "zhTW": "禮物被原封不動退了回來，連簾子都沒掀。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「隱士之女」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.6c69fc32",
+      "zhTW": "你的話惹惱了她，她拔劍將你的馬鞍削成兩半，你摔下馬負傷。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「隱士之女」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.e90b3461",
+      "zhTW": "你的禮物犯了她的忌諱，隱士親自出來送客，臉色極冷。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「隱士之女」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.dba7db41",
+      "zhTW": "三封詩箋之後，她第一次掀起了簾子。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「隱士之女」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.4330ae8b",
+      "zhTW": "她回了一封短短的信，字跡端正，末尾多了一個「謝」字。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「隱士之女」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.bb6aec28",
+      "zhTW": "詩箋如石沉大海，再沒有回音。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「隱士之女」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.00564b3f",
+      "zhTW": "你的信被隱士截下，他語帶責備地退了回來。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「隱士之女」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.0d551c8c",
+      "zhTW": "梅園裡她說了很多話，說到後來連自己都笑了，臨別時悄悄遞給你一枝梅。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「隱士之女」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.7cefeec3",
+      "zhTW": "你們談起一本只在殘卷中見過的古書，她眼睛亮得像星星。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「隱士之女」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.0cdca4ea",
+      "zhTW": "她站在梅樹下，聽你說了一個時辰，末了輕聲說「下次再來」。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「隱士之女」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.6c8db99a",
+      "zhTW": "她遠遠看見你，轉身回了院子。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「隱士之女」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.fd6bc67f",
+      "zhTW": "梅園裡遇上了隱士，場面尷尬至極。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「隱士之女」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.7b35ce3d",
+      "zhTW": "你接下三招，還留了半分力，她大笑著收劍說「好，再來」。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「隱士之女」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.dbc232c7",
+      "zhTW": "你被她逼退了兩步，她卻笑著請你喝茶。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「隱士之女」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.37140bc9",
+      "zhTW": "你太過謙讓，她冷冷說「看不起人」，轉身進了屋。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「隱士之女」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.ab628cf6",
+      "zhTW": "她出手比預想的重，你被劍背擊中，臥床數日。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「隱士之女」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.57b221c0",
+      "zhTW": "兩人並轡越過三座山，她在山頂大喊一聲，笑出了眼淚。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「隱士之女」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.5a10cb99",
+      "zhTW": "她回頭說，要替你看一眼山外的敵情。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「隱士之女」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.83da5d0d",
+      "zhTW": "策馬一日，她的話比往日多了十倍。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「隱士之女」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.0c83009a",
+      "zhTW": "她半路勒馬回頭，說「今日夠了」。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「隱士之女」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.c3fac03b",
+      "zhTW": "山路遇上落石，馬驚了，你為護她被甩下馬背。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「隱士之女」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.3d7f4cb7",
+      "zhTW": "藥材送去三日，她託婢女帶來一包親手繡的香囊。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「隱士之女」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.0a6b5f1f",
+      "zhTW": "藥被收下，婢女說她的氣色好了一些。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「隱士之女」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.92327c85",
+      "zhTW": "藥方不對症，婢女客氣地把藥退了回來。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「隱士之女」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.f9e546e2",
+      "zhTW": "藥性相沖，她咳得更厲害，隱士怒不可遏。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「隱士之女」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.2f28b2ae",
+      "zhTW": "名醫一劑藥方，三日後她竟能下床走動，在院中第一次對你笑著說了「多謝」。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「隱士之女」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.497ad92c",
+      "zhTW": "隱士聞訊，當面向你長揖，從此視你為恩人。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「隱士之女」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.7f0e11df",
+      "zhTW": "名醫診治之後，她的氣色好了許多。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「隱士之女」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.baf95986",
+      "zhTW": "名醫說病根深，需要長期調養，你答應常來探望。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「隱士之女」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.abf7b2e1",
+      "zhTW": "名醫路上遇到山洪，人沒到，你卻在溪邊救人時負了傷。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「隱士之女」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.0257ecaa",
+      "zhTW": "你接的那一句讓滿座叫好，她親自斟了一杯酒給你。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「月下和詩」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.996bd4ed",
+      "zhTW": "你的詩工整雅緻，她讚了一句，還多問了你幾句。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「月下和詩」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.445d3e3f",
+      "zhTW": "你的詩俏皮又不失分寸，引得她掩口而笑。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「月下和詩」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.b2ea5e7f",
+      "zhTW": "你的詩有幾處押韻不穩，只得了一句客套的誇獎。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「月下和詩」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.d94a71f9",
+      "zhTW": "一時想不出合適的字，你在滿座的目光中乾坐了半晌。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「月下和詩」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.495fbc2b",
+      "zhTW": "你接錯了典故，惹得在座的人笑成一片，她也只是淡淡地看了你一眼。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「月下和詩」的結果敘事，你＝玩家"
+    }
+  ]
+}

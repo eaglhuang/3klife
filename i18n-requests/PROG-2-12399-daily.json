@@ -1,0 +1,187 @@
+{
+  "task": "PROG-2-12399",
+  "requests": [
+    {
+      "key": "ui.daily.news",
+      "zhTW": "大家在忙什麼",
+      "screen": "daily-dispatch",
+      "maxWidth": 8,
+      "note": "日報或派遣頁的標題、按鈕，短詞"
+    },
+    {
+      "key": "ui.daily.night",
+      "zhTW": "昨夜的事",
+      "screen": "daily-dispatch",
+      "maxWidth": 8,
+      "note": "日報或派遣頁的標題、按鈕，短詞"
+    },
+    {
+      "key": "ui.daily.none",
+      "zhTW": "今天沒有新消息",
+      "screen": "daily-dispatch",
+      "maxWidth": 8,
+      "note": "日報或派遣頁的標題、按鈕，短詞"
+    },
+    {
+      "key": "ui.daily.revenge",
+      "zhTW": "復仇取回",
+      "screen": "daily-dispatch",
+      "maxWidth": 8,
+      "note": "日報或派遣頁的標題、按鈕，短詞"
+    },
+    {
+      "key": "ui.daily.dispatch",
+      "zhTW": "派人出去",
+      "screen": "daily-dispatch",
+      "maxWidth": 8,
+      "note": "日報或派遣頁的標題、按鈕，短詞"
+    },
+    {
+      "key": "ui.dispatch.back",
+      "zhTW": "回日報",
+      "screen": "daily-dispatch",
+      "maxWidth": 8,
+      "note": "日報或派遣頁的標題、按鈕，短詞"
+    },
+    {
+      "key": "ui.dispatch.sub",
+      "zhTW": "挑一件事，再挑一個人",
+      "screen": "daily-dispatch",
+      "maxWidth": 12,
+      "note": "派遣頁標題下的說明"
+    },
+    {
+      "key": "ui.dispatch.hours",
+      "zhTW": "{0} 小時",
+      "screen": "daily-dispatch",
+      "maxWidth": 8,
+      "note": "日報或派遣頁的標題、按鈕，短詞"
+    },
+    {
+      "key": "ui.dispatch.brief",
+      "zhTW": "{0}　{1}",
+      "screen": "daily-dispatch",
+      "maxWidth": 14,
+      "note": "{0}=時長 {1}=收穫"
+    },
+    {
+      "key": "ui.dispatch.reward",
+      "zhTW": "帶回{0} {1} 上下",
+      "screen": "daily-dispatch",
+      "maxWidth": 9,
+      "note": "{0}=資源名 {1}=大約數量；實際會依派誰去增減"
+    },
+    {
+      "key": "ui.dispatch.stat",
+      "zhTW": "看{0}",
+      "screen": "daily-dispatch",
+      "maxWidth": 5,
+      "note": "{0}=能力名，意思是這件事看重哪種能力"
+    },
+    {
+      "key": "ui.dispatch.stat2",
+      "zhTW": "看{0}和{1}",
+      "screen": "daily-dispatch",
+      "maxWidth": 7,
+      "note": "{0}{1}=能力名"
+    },
+    {
+      "key": "ui.dispatch.self",
+      "zhTW": "要親自派・{0}",
+      "screen": "daily-dispatch",
+      "maxWidth": 10,
+      "note": "{0}=看哪種能力；這件事不能交給自動代勞，要玩家自己派"
+    },
+    {
+      "key": "ui.dispatch.choose",
+      "zhTW": "選這件",
+      "screen": "daily-dispatch",
+      "maxWidth": 8,
+      "note": "日報或派遣頁的標題、按鈕，短詞"
+    },
+    {
+      "key": "ui.dispatch.onRoad",
+      "zhTW": "{0}在路上",
+      "screen": "daily-dispatch",
+      "maxWidth": 8,
+      "note": "{0}=武將名"
+    },
+    {
+      "key": "ui.dispatch.left",
+      "zhTW": "還要 {0} 小時",
+      "screen": "daily-dispatch",
+      "maxWidth": 7,
+      "note": "{0}=剩幾小時"
+    },
+    {
+      "key": "ui.dispatch.who",
+      "zhTW": "派誰去？",
+      "screen": "daily-dispatch",
+      "maxWidth": 8,
+      "note": "日報或派遣頁的標題、按鈕，短詞"
+    },
+    {
+      "key": "ui.dispatch.picked",
+      "zhTW": "就選這位",
+      "screen": "daily-dispatch",
+      "maxWidth": 8,
+      "note": "日報或派遣頁的標題、按鈕，短詞"
+    },
+    {
+      "key": "ui.dispatch.q.POOR",
+      "zhTW": "欠佳",
+      "screen": "daily-dispatch",
+      "maxWidth": 3,
+      "note": "派人去做事的評價，短詞"
+    },
+    {
+      "key": "ui.dispatch.q.NORMAL",
+      "zhTW": "普通",
+      "screen": "daily-dispatch",
+      "maxWidth": 3,
+      "note": "派人去做事的評價，短詞"
+    },
+    {
+      "key": "ui.dispatch.q.GOOD",
+      "zhTW": "良好",
+      "screen": "daily-dispatch",
+      "maxWidth": 3,
+      "note": "派人去做事的評價，短詞"
+    },
+    {
+      "key": "ui.dispatch.q.EXCELLENT",
+      "zhTW": "極佳",
+      "screen": "daily-dispatch",
+      "maxWidth": 3,
+      "note": "派人去做事的評價，短詞"
+    },
+    {
+      "key": "ui.dispatch.go",
+      "zhTW": "派{0}去",
+      "screen": "daily-dispatch",
+      "maxWidth": 8,
+      "note": "{0}=武將名，大按鈕"
+    },
+    {
+      "key": "ui.dispatch.goGain",
+      "zhTW": "{0} 小時後帶回{1} {2}",
+      "screen": "daily-dispatch",
+      "maxWidth": 16,
+      "note": "{0}=小時 {1}=資源名 {2}=實際數量，大按鈕第二行"
+    },
+    {
+      "key": "ui.dispatch.noOne",
+      "zhTW": "現在沒有人手，等他們回來或休息好再派。",
+      "screen": "daily-dispatch",
+      "maxWidth": 24,
+      "note": "沒有人可派時的說明，可折兩行"
+    },
+    {
+      "key": "ui.dispatch.hint",
+      "zhTW": "派出去的人回來後，日報會告訴你。",
+      "screen": "daily-dispatch",
+      "maxWidth": 20,
+      "note": "派遣頁下方一行小字"
+    }
+  ]
+}
