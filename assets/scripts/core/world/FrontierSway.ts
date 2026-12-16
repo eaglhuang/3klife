@@ -37,15 +37,32 @@ export interface FrontierSwayParams {
     retreatSec: number;
     /** 部族剪影整體往地圖內縮的距離（像素），讓貼邊部族退走時不被地圖框切掉 */
     edgeInsetPx: number;
+    /** 部族名字字級（比照城名 15，手機看得到） */
+    nameFontPx: number;
+    /** 來犯箭頭（指向被打的城）的不透明度 0..1 */
+    arrowAlpha: number;
+    /** 各部族平常位置微調（地圖寬高的比例，沿邊拉開避免重疊）：{ 部族id: { dx, dy } } */
+    tribeOffsets: Readonly<Record<string, { dx: number; dy: number }>>;
 }
 
 export const DEFAULT_SWAY_PARAMS: FrontierSwayParams = {
     approachRatio: 0.35, approachSec: 1.2, pulseSec: 0.8, pulseGain: 0.5, returnSec: 1.0, fadedAlpha: 0.45, swayPx: 3, swayPeriodSec: 4,
     iconScale: 1.5, retreatPx: 44, markScale: 1.6, retreatSec: 2.2, edgeInsetPx: 44,
+    nameFontPx: 15, arrowAlpha: 0.4, tribeOffsets: {},
 };
 
 const clampNum = (v: unknown, d: number, lo: number, hi: number): number =>
     (typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d);
+
+function normalizeOffsets(raw: unknown): Record<string, { dx: number; dy: number }> {
+    const out: Record<string, { dx: number; dy: number }> = {};
+    if (!raw || typeof raw !== 'object') return out;
+    for (const [id, v] of Object.entries(raw as Record<string, unknown>)) {
+        const o = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
+        out[id] = { dx: clampNum(o.dx, 0, -0.25, 0.25), dy: clampNum(o.dy, 0, -0.25, 0.25) };
+    }
+    return out;
+}
 
 /** 解析 JSON；缺欄位或壞值用預設，並夾在合理範圍（不丟例外）。 */
 export function normalizeSwayParams(raw: unknown): FrontierSwayParams {
@@ -65,6 +82,9 @@ export function normalizeSwayParams(raw: unknown): FrontierSwayParams {
         markScale: clampNum(r.markScale, d.markScale, 0.5, 3),
         retreatSec: clampNum(r.retreatSec, d.retreatSec, 0.3, 8),
         edgeInsetPx: clampNum(r.edgeInsetPx, d.edgeInsetPx, 0, 120),
+        nameFontPx: clampNum(r.nameFontPx, d.nameFontPx, 8, 40),
+        arrowAlpha: clampNum(r.arrowAlpha, d.arrowAlpha, 0.05, 1),
+        tribeOffsets: normalizeOffsets(r.tribeOffsets),
     };
 }
 

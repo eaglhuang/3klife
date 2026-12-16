@@ -152,5 +152,21 @@ export function createFrontierRaidEventsSuite(): TestSuite {
         assert.equals(3, normalizeSwayParams({ retreatSec: 99 }).retreatSec === 8 ? 3 : 0);
     });
 
+    suite.test('部族平常位置拉開、名字字級比照城名、來犯箭頭淡淡的（資料檔）', () => {
+        const sway = normalizeSwayParams(readJson('frontier-sway.provisional.json'));
+        const x = sway.tribeOffsets.xiongnu;
+        const b = sway.tribeOffsets.xianbei;
+        assert.isTrue(!!x && !!b, '匈奴與鮮卑都有位置微調');
+        assert.isTrue(Math.abs(b.dx - x.dx) >= 0.12, '上緣兩族至少拉開地圖寬的 12%，不再疊在一起');
+        assert.equals(15, sway.nameFontPx);
+        assert.isTrue(sway.arrowAlpha > 0 && sway.arrowAlpha < 0.7, '箭頭是淡的');
+        const wild = normalizeSwayParams({ tribeOffsets: { a: { dx: 9, dy: 'x' }, b: 5 }, nameFontPx: 1, arrowAlpha: 5 });
+        assert.equals(0.25, wild.tribeOffsets.a.dx);
+        assert.equals(0, wild.tribeOffsets.a.dy);
+        assert.equals(0, wild.tribeOffsets.b.dx);
+        assert.equals(8, wild.nameFontPx);
+        assert.equals(1, wild.arrowAlpha);
+    });
+
     return suite;
 }

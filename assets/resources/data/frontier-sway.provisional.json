@@ -12,5 +12,11 @@
   "retreatPx": 44,
   "markScale": 1.6,
   "retreatSec": 2.2,
-  "edgeInsetPx": 44
+  "edgeInsetPx": 44,
+  "nameFontPx": 15,
+  "arrowAlpha": 0.4,
+  "tribeOffsets": {
+    "xiongnu": { "dx": -0.07, "dy": 0 },
+    "xianbei": { "dx": 0.07, "dy": 0 }
+  }
 }

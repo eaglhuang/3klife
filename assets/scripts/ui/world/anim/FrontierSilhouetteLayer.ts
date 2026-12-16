@@ -6,7 +6,7 @@
  * 節點在 setFrontier 時一次建好（最多 6 組），之後只重畫不新建；入侵／劫掠／朝貢用 buildFrontierJob 產生
  * FrontierPlayback 的 AnimJob，小隊伍從剪影走向邊州城。無美術時全用 Graphics 占位。
  */
-import { Color, Graphics, Node, UIOpacity } from 'cc';
+import { Color, Graphics, Label, LabelOutline, Node, UIOpacity } from 'cc';
 import {
     DEFAULT_SWAY_PARAMS, pulseFactor, stepToward, swayOffset, type FrontierSwayParams, type TribeSwayPlan,
 } from '../../../core/world/FrontierSway';
@@ -23,7 +23,12 @@ export class FrontierSilhouetteLayer {
         r: number;
         /** 涉事／被擊退標記（獨立節點，不隨剪影變淡）；掛 Graphics，狀態變了才重畫 */
         mark: Node | null; markKind: 'none' | 'alert' | 'retreat';
+        /** 部族名字（獨立節點，隨剪影移動，不隨剪影變淡到看不見） */
+        name: Node | null;
+        /** 來犯箭頭（淡淡指向被打的城）；arrowKey 沒變就不重畫 */
+        arrow: Node | null; arrowKey: string;
     }[] = [];
+    private _nameOf: ((tribeId: string) => string) | null = null;
     private _swayParams: FrontierSwayParams = DEFAULT_SWAY_PARAMS;
     private _clock = 0;
     private _mapW = 1280;
@@ -50,7 +55,7 @@ export class FrontierSilhouetteLayer {
                 node.layer = this._host.layer;
                 node.addComponent(Graphics);
                 this._host.addChild(node);
-                it = { def, node, at, plan: null, p: 0, arrivedSec: -1, alpha: 1, r: 0, mark: null, markKind: 'none' };
+                it = { def, node, at, plan: null, p: 0, arrivedSec: -1, alpha: 1, r: 0, mark: null, markKind: 'none', name: null, arrow: null, arrowKey: '' };
                 this._items.push(it);
             } else {
                 it.def = def;
@@ -61,8 +66,16 @@ export class FrontierSilhouetteLayer {
         for (let i = defs.length; i < this._items.length; i++) {
             this._items[i].node.active = false;
             if (this._items[i].mark) (this._items[i].mark as Node).active = false;
+            if (this._items[i].name) (this._items[i].name as Node).active = false;
+            if (this._items[i].arrow) (this._items[i].arrow as Node).active = false;
         }
         this._place();
+    }
+
+    /** 部族顯示名稱（面板用 tr('world.frontier.<id>') 提供；沒設就顯示 id）。 */
+    public setNameResolver(fn: (tribeId: string) => string): void {
+        this._nameOf = fn;
+        for (const it of this._items) if (it.name) it.name.getComponent(Label)!.string = fn(it.def.tribeId);
     }
 
     public setSwayParams(p: FrontierSwayParams): void {
@@ -95,7 +108,8 @@ export class FrontierSilhouetteLayer {
             const prev = it.p;
             it.p = stepToward(it.p, goal, dtSec, sec);
             if (goal === 1 && prev < 1 && it.p >= 1) it.arrivedSec = this._clock;
-            const raw = { x: (it.at.x - 0.5) * this._mapW, y: (0.5 - it.at.y) * this._mapH };
+            const off = sp.tribeOffsets[it.def.tribeId];
+            const raw = { x: (it.at.x + (off ? off.dx : 0) - 0.5) * this._mapW, y: (0.5 - (it.at.y + (off ? off.dy : 0))) * this._mapH };
             // 貼邊部族整體往內縮 edgeInsetPx，讓退走位移留在地圖框內看得到
             const rawLen = Math.hypot(raw.x, raw.y) || 1;
             const inset = Math.min(sp.edgeInsetPx, rawLen * 0.5);
@@ -125,6 +139,8 @@ export class FrontierSilhouetteLayer {
             it.node.setPosition(x, y, 0);
             it.node.setScale(sp.iconScale, sp.iconScale, 1);
             this._updateMark(it, x, y, dirX, dirY, sp.iconScale, sp.markScale);
+            this._updateName(it, x, y, raw.y > 0, sp);
+            this._updateArrow(it, base, sp);
             const wantAlpha = plan ? plan.alpha : 1;
             it.alpha = stepToward(it.alpha, wantAlpha, dtSec, 0.6);
             const pulse = it.arrivedSec >= 0 ? pulseFactor(this._clock - it.arrivedSec, sp) : 1;
@@ -185,6 +201,96 @@ export class FrontierSilhouetteLayer {
             m.setRotationFromEuler(0, 0, deg);
             m.setPosition(x + dirX * 26 * iconScale, y + dirY * 26 * iconScale, 0);
         }
+    }
+
+    /** 名字：字級比照城名；放在剪影靠地圖內側的一邊（上緣部族放下方、下緣放上方），白邊黑字手機看得到。 */
+    private _updateName(it: { def: FrontierDef; node: Node; alpha: number; name: Node | null }, x: number, y: number, topHalf: boolean, sp: FrontierSwayParams): void {
+        if (!it.name) {
+            const n = new Node(`world_frontier_name_${it.def.tribeId}`);
+            n.layer = this._host.layer;
+            const l = n.addComponent(Label);
+            l.fontSize = sp.nameFontPx;
+            l.lineHeight = sp.nameFontPx + 2;
+            l.color = new Color(42, 31, 20, 255);
+            l.string = this._nameOf ? this._nameOf(it.def.tribeId) : it.def.tribeId;
+            const ol = n.addComponent(LabelOutline);
+            ol.color = new Color(250, 244, 226, 255);
+            ol.width = 2;
+            this._host.addChild(n);
+            it.name = n;
+        }
+        const n = it.name;
+        n.active = true;
+        const l = n.getComponent(Label)!;
+        if (l.fontSize !== sp.nameFontPx) {
+            l.fontSize = sp.nameFontPx;
+            l.lineHeight = sp.nameFontPx + 2;
+        }
+        n.setPosition(x, topHalf ? y - 24 * sp.iconScale : y + 40 * sp.iconScale, 0);
+        const op = n.getComponent(UIOpacity) ?? n.addComponent(UIOpacity);
+        op.opacity = Math.round(255 * Math.max(0.65, Math.min(1, it.alpha)));
+    }
+
+    /** 來犯：從部族原位到被打的城畫一條淡淡的箭頭（涉事才有；到位前隨進度淡入）。 */
+    private _updateArrow(it: { def: FrontierDef; plan: TribeSwayPlan | null; p: number; arrow: Node | null; arrowKey: string },
+        base: { x: number; y: number }, sp: FrontierSwayParams): void {
+        const plan = it.plan;
+        const on = !!plan && plan.state === 'involved' && !!plan.target;
+        if (!on) {
+            if (it.arrow) it.arrow.active = false;
+            it.arrowKey = '';
+            return;
+        }
+        if (!it.arrow) {
+            const a = new Node(`world_frontier_arrow_${it.def.tribeId}`);
+            a.layer = this._host.layer;
+            a.addComponent(Graphics);
+            this._host.addChild(a);
+            it.arrow = a;
+        }
+        const a = it.arrow;
+        a.active = true;
+        const t = plan!.target as MapPt;
+        const tx = (t.x - 0.5) * this._mapW;
+        const ty = (0.5 - t.y) * this._mapH;
+        const key = `${Math.round(base.x)},${Math.round(base.y)}>${Math.round(tx)},${Math.round(ty)}`;
+        if (key !== it.arrowKey) {
+            it.arrowKey = key;
+            this._drawArrow(a, base.x, base.y, tx, ty, it.def.tribeId);
+        }
+        const op = a.getComponent(UIOpacity) ?? a.addComponent(UIOpacity);
+        op.opacity = Math.round(255 * sp.arrowAlpha * Math.min(1, it.p * 1.5));
+    }
+
+    private _drawArrow(n: Node, x0: number, y0: number, x1: number, y1: number, tribeId: string): void {
+        const g = n.getComponent(Graphics);
+        if (!g) return;
+        g.clear();
+        const dx = x1 - x0;
+        const dy = y1 - y0;
+        const len = Math.hypot(dx, dy);
+        if (len < 20) return;
+        const ux = dx / len;
+        const uy = dy / len;
+        // 起點離開剪影一點、終點停在城前 10px，箭頭不蓋到城名
+        const sx = x0 + ux * 34;
+        const sy = y0 + uy * 34;
+        const ex = x1 - ux * 10;
+        const ey = y1 - uy * 10;
+        const m = /^#?([0-9a-fA-F]{6})$/.exec(tribeColorHex(tribeId));
+        const v = m ? parseInt(m[1], 16) : 0x8a2a20;
+        const c = new Color((v >> 16) & 255, (v >> 8) & 255, v & 255, 255);
+        g.strokeColor = c;
+        g.fillColor = c;
+        g.lineWidth = 3;
+        g.moveTo(sx, sy);
+        g.lineTo(ex, ey);
+        g.stroke();
+        g.moveTo(ex, ey);
+        g.lineTo(ex - ux * 14 - uy * 7, ey - uy * 14 + ux * 7);
+        g.lineTo(ex - ux * 14 + uy * 7, ey - uy * 14 - ux * 7);
+        g.close();
+        g.fill();
     }
 
     private _drawMark(n: Node, kind: 'alert' | 'retreat'): void {
