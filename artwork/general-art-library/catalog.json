@@ -13708,6 +13708,21 @@
               "height": 580
             },
             "note": "由核准半身像純裁切；保留完整低盤髮與髮簪，頭部輪廓置中約73%，下緣停在肩線。"
+          },
+          {
+            "version": "0005",
+            "file": "avatars/xiahou_shi__夏侯氏__avatar_0005.png",
+            "status": "review-pending",
+            "sha256": "3f2ca5a790afdd369986f389e9bbc33574637289a5613ab682f415c7ac32ef62",
+            "canvas": "260x260 RGBA",
+            "sourceStanding": "standing/xiahou_shi__夏侯氏__standing_0004.png",
+            "cropRect": {
+              "x": 353,
+              "y": 23,
+              "width": 260,
+              "height": 260
+            },
+            "note": "由核准立繪原像素直接裁切；未重畫、縮放或修補頭髮與造型，頭部左右置中，裁至肩線。"
           }
         ],
         "activeVersion": "0004"
@@ -13757,7 +13772,7 @@
         "activeVersion": "0001"
       },
       "bust": {
-        "activeVersion": "0001",
+        "activeVersion": "0002",
         "status": "review-pending",
         "history": [
           {
@@ -13774,6 +13789,21 @@
               430
             ],
             "note": "Geometric crop from the approved static portrait; preserves original face, hair, outfit, bowl and hand gestures; head, shoulders and chest included, lower edge near waist."
+          },
+          {
+            "version": "0002",
+            "file": "busts/xiahou_shi__夏侯氏__bust_0002.png",
+            "status": "review-pending",
+            "sha256": "1248d6402e3849280763858a9de2308bfe1e04ab8fe5300cb2394e579f2c1647",
+            "canvas": "432x480 RGBA",
+            "sourceStanding": "standing/xiahou_shi__夏侯氏__standing_0004.png",
+            "cropBox": [
+              296,
+              0,
+              432,
+              480
+            ],
+            "note": "由 standing_0004 原像素直接裁切；不重畫、不縮放、不修補；保留原髮型與服裝，下緣到完整胸部底線且不含腰腹。"
           }
         ]
       }
