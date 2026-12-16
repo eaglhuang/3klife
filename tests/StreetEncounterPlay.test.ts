@@ -34,5 +34,11 @@ export function createStreetEncounterPlaySuite(): TestSuite {
         assert.equals(encounterTimeOfDay(6), 'night');
     });
 
+    suite.test('奇遇靠練習面板的 settleWith 得知成敗：方法改名要一起改', () => {
+        const src = fs.readFileSync(path.join(__dirname, '..', 'assets', 'scripts', 'ui', 'life', 'cocos', 'LifeSkillPracticePanel.ts'), 'utf8');
+        assert.isTrue(/private settleWith\(result: PracticeResult\)/.test(src));
+        assert.isTrue(/this\.settleWith\(/.test(src));
+    });
+
     return suite;
 }

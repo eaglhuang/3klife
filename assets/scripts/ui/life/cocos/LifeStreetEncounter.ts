@@ -10,7 +10,7 @@ import { makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
 import { LifeTalkPage } from './LifeTalkPage';
 import type { TalkPageButton } from './LifeTalkPage';
 import { LifeSkillPracticePanel } from './LifeSkillPracticePanel';
-import type { PracticeGameId } from '../../../core/life/LifeSkillPracticeEngine';
+import type { PracticeGameId, PracticeResult } from '../../../core/life/LifeSkillPracticeEngine';
 import { declineEncounter, dismissMinor } from '../../../core/life/StreetEncounterRoller';
 import type { StreetEncounterData, StreetEncounterDef, StreetEncounterState } from '../../../core/life/StreetEncounterRoller';
 import { enterStreetEncounter } from '../../../core/life/StreetEncounterPlay';
@@ -23,6 +23,8 @@ import hotspotsJson from '../../../../resources/data/life-practice-hotspots.json
 const DATA = dataJson as unknown as StreetEncounterData;
 const NPC_NAMES = new Map((dataJson as unknown as { encounters: { id: string; npc: { name: string } }[] }).encounters.map((e) => [e.id, e.npc.name]));
 const HOTSPOTS = (hotspotsJson as unknown as { hotspots: { skillId: string; game: PracticeGameId }[] }).hotspots;
+
+type SettleHook = { settleWith(result: PracticeResult): void };
 
 export interface StreetEncounterHost {
     readonly parent: Node;
@@ -154,12 +156,17 @@ export class LifeStreetEncounter {
         this.accepted = true;
         this.closePage();
         let won = false;
-        LifeSkillPracticePanel.open(this.host.parent, this.host.t, () => { if (won) void this.finish(def); else this.openAsk(def); }, {
+        const panel = LifeSkillPracticePanel.open(this.host.parent, this.host.t, () => { if (won) void this.finish(def); else this.openAsk(def); }, {
             generalId: PROTAGONIST_PRACTICE_ID,
             game,
             skillId,
-            onSettled: (success) => { won = won || success; },
-        });
+        }) as unknown as SettleHook;
+        // 練習面板沒有對外回報成敗；在這個實例上接一層（面板檔案不動，tests 鎖住方法名）
+        const settle = panel.settleWith.bind(panel);
+        panel.settleWith = (result) => {
+            won = won || result.outcome === 'success';
+            settle(result);
+        };
     }
 
     /** 做成了：人物先收掉、銀兩入帳，再開謝禮頁 */
