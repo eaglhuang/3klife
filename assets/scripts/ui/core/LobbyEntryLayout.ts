@@ -21,7 +21,8 @@ export const ENTRY_LAYOUT_LANDSCAPE: EntryButtonLayout = {
     hint: { width: 360, height: 28 },
     labelFont: 20,
     hintFont: 18,
-    bottom: 130,
+    // 在「出去逛逛」鈕（右下、高 84，上緣約 208）正上方留 16px，避免壓住剛解鎖的逛逛鈕
+    bottom: 224,
     right: 24,
 };
 
@@ -40,4 +41,19 @@ export const ENTRY_LAYOUT_PORTRAIT: EntryButtonLayout = {
 
 export function entryButtonLayout(orientation: EntryOrientation = 'landscape'): EntryButtonLayout {
     return orientation === 'portrait' ? ENTRY_LAYOUT_PORTRAIT : ENTRY_LAYOUT_LANDSCAPE;
+}
+
+/** 「出去逛逛」入口（LifeStreetEntry）尺寸與位置：Widget 百分比錨點，與該檔案同一份數值 */
+export const STREET_ENTRY_LAYOUT = { width: 264, height: 84, rightFrac: 0.02, bottomFrac: 0.115 };
+
+export interface LobbyRect { x: number; y: number; w: number; h: number }
+
+/** 以左下為原點的矩形（設計解析度 px），供「大廳按鈕兩兩不重疊」測試使用 */
+export function lobbyEntryRects(canvasW: number, canvasH: number, orientation: EntryOrientation, hintVisible: boolean): { street: LobbyRect; honor: LobbyRect; hint: LobbyRect | null } {
+    const e = entryButtonLayout(orientation);
+    const st = STREET_ENTRY_LAYOUT;
+    const street = { x: canvasW - st.rightFrac * canvasW - st.width, y: st.bottomFrac * canvasH, w: st.width, h: st.height };
+    const honor = { x: canvasW - e.right - e.button.width, y: e.bottom, w: e.button.width, h: e.button.height };
+    const hint = hintVisible ? { x: honor.x + honor.w - e.hint.width, y: honor.y + honor.h + 4, w: e.hint.width, h: e.hint.height } : null;
+    return { street, honor, hint };
 }
