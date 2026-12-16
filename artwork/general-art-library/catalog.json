@@ -12956,6 +12956,22 @@
             },
             "method": "crop-only; uniform resize; no redraw",
             "note": "由同一靜態立繪裁切，保留同一臉與髮型、三分之四角度及肩線。"
+          },
+          {
+            "version": "0005",
+            "file": "avatars/zhang_chun_hua__張春華__avatar_0005.png",
+            "status": "review-pending",
+            "sha256": "07433FB773114E28CD213AA6D74F7BCA6FDE32A574A22B1AC1CD99167B18FA11",
+            "canvas": "280x280 RGBA",
+            "sourceStanding": "standing/zhang_chun_hua__張春華__standing_0004.png",
+            "cropBox": {
+              "x": 390,
+              "y": 45,
+              "width": 280,
+              "height": 280
+            },
+            "method": "crop-only; no redraw; no resize",
+            "note": "沿用已核准 avatar_0004 的原立繪裁切框，保留原髮型、頭飾與造型；置中裁切，未重畫。"
           }
         ],
         "activeVersion": "0004"
@@ -13043,6 +13059,45 @@
               "height": 1000
             },
             "note": "依照靜態→半身→大頭順序，從 v6 靜態候選直接裁切，未重畫。"
+          },
+          {
+            "version": "0002",
+            "file": "busts/zhang_chun_hua__張春華__bust_0002.png",
+            "status": "rejected",
+            "removedFromLibrary": true,
+            "rejectionNote": "PM 初審退件：緊裁到胸，非三分之二身，資訊比舊 bust 少；改由已上線 standing_0004 重裁至大腿。"
+          },
+          {
+            "version": "0003",
+            "file": "busts/zhang_chun_hua__張春華__bust_0003.png",
+            "status": "superseded",
+            "sha256": "91F1696D9F2005729CAD49409F1C34E91EBBA937EF0B4FFF03AF6A6B2CBC01F2",
+            "canvas": "900x1000 RGBA",
+            "sourceStandingFile": "standing/zhang_chun_hua__張春華__standing_0004.png",
+            "cropBox": {
+              "x": 90,
+              "y": 0,
+              "width": 900,
+              "height": 1000
+            },
+            "method": "crop-only; no redraw",
+            "note": "舊版裁切至大腿，已由 bust_0004 依最新胸線下緣規格取代；仍為原圖裁切，沒有重畫。"
+          },
+          {
+            "version": "0004",
+            "file": "busts/zhang_chun_hua__張春華__bust_0004.png",
+            "status": "review-pending",
+            "sha256": "5942E0C275971242A9CC98E67AD3DBF97A9994567455BB4436896F31E0D23277",
+            "canvas": "500x560 RGBA",
+            "sourceStandingFile": "standing/zhang_chun_hua__張春華__standing_0004.png",
+            "cropBox": {
+              "x": 280,
+              "y": 0,
+              "width": 500,
+              "height": 560
+            },
+            "method": "crop-only; no redraw; no resize",
+            "note": "直接從核准 standing_0004 裁切；頭部、臉、髮型、頭飾與服裝造型完全不變；下緣到完整胸線底部。"
           }
         ]
       }
