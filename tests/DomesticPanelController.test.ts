@@ -1,13 +1,13 @@
 /**
  * DomesticPanelController.test.ts — 大廳內政畫面流程 headless 測試（PROG-2-0319 / WBS MVP-10）
  *
- * 不開 Cocos、不建節點：驗證 DomesticPanelController 吐出的 FlowView 與 domestic-main.json 節點 id 對得上，
+ * 不開 Cocos、不建節點：驗證 DomesticPanelController 的流程與提示（版面節點對照見 DomesticScreenView.test.ts），
  * 並確認選擇任務後 GameSession 的資源、同季鎖定與黃金入帳一致。
  *
  * Unity 對照：EditMode Test 測 Presenter 與 GameManager，不實例化 Scene。
  */
 import { assert, TestSuite } from './TestRunner';
-import { DomesticPanelController, DomesticFlowView } from '../assets/scripts/ui/core/DomesticPanelController';
+import { DomesticPanelController } from '../assets/scripts/ui/core/DomesticPanelController';
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
 import { DomesticSeasonLog, DomesticStats, DomesticTaskId, DomesticTaskResult, EMPTY_DOMESTIC_LOG } from '../assets/scripts/core/systems/DomesticTasks';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
@@ -36,26 +36,6 @@ function sessionController(session: GameSession): DomesticPanelController {
         autoMode: () => session.autoGovernance,
         setAutoMode: (on) => session.setAutoGovernance(on),
     });
-}
-
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const fs = require('fs') as typeof import('fs');
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const path = require('path') as typeof import('path');
-
-function layoutIds(): Set<string> {
-    const layout = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets/resources/ui-spec/layouts/domestic-main.json'), 'utf8'));
-    const ids = new Set<string>();
-    const walk = (node: { id?: string; children?: unknown[] }): void => {
-        if (node.id) ids.add(node.id);
-        for (const child of node.children ?? []) walk(child as { id?: string; children?: unknown[] });
-    };
-    walk(layout.root);
-    return ids;
-}
-
-function keysOf(view: DomesticFlowView): string[] {
-    return [...Object.keys(view.texts), ...Object.keys(view.actives), ...Object.keys(view.enabled)];
 }
 
 /** 純邏輯假依賴：季數與季紀錄由測試直接指定 */
@@ -104,13 +84,6 @@ const statsWithPol = (pol: number): DomesticStats => ({ str: 0, int: 0, pol, cha
 
 export function createDomesticPanelControllerSuite(): TestSuite {
     const suite = new TestSuite('DomesticPanelController (大廳內政畫面 MVP-10)');
-
-    suite.test('FlowView 的每個 key 都對應 domestic-main.json 的節點 id', () => {
-        const { controller } = fakeController(3);
-        const ids = layoutIds();
-        const missing = keysOf(controller.getFlowView()).filter((key) => !ids.has(key));
-        assert.equals(0, missing.length);
-    });
 
     suite.test('初始狀態：5 列全部可選、沒有本季已選標記、顯示季數', () => {
         const { controller } = fakeController(3);
@@ -194,12 +167,10 @@ export function createDomesticPanelControllerSuite(): TestSuite {
         assert.isTrue(granted[0] > 0);
     });
 
-    suite.test('換將：FlowView 含換將鈕與主事欄位，key 全部對得上版面', () => {
+    suite.test('換將：FlowView 含換將鈕與主事欄位', () => {
         const session = new GameSession();
         session.setRosterStore(new InMemoryRosterStore([general('a', { pol: 10 })]));
         const view = sessionController(session).getFlowView();
-        const ids = layoutIds();
-        assert.equals(0, keysOf(view).filter((key) => !ids.has(key)).length);
         assert.isTrue(view.enabled.btnGovFarming);
         assert.equals('主事：未指派', view.texts.farmingGovernor);
     });

@@ -8,7 +8,7 @@
  *
  * Unity 對照：一個可重用的 Prefab 腳本，SetData() 換頭像與外框。
  */
-import { Color, Label, Mask, Node, Rect, Sprite, SpriteFrame, Texture2D, Tween, tween, UITransform } from 'cc';
+import { Color, Label, Mask, Node, Rect, Size, Sprite, SpriteFrame, Texture2D, Tween, tween, UITransform } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
 import {
@@ -43,6 +43,8 @@ function loadRingFrames(): Promise<readonly SpriteFrame[]> {
                 // 先給貼圖再設範圍：設貼圖會把範圍重設成整張
                 frame.texture = texture;
                 frame.rect = new Rect(cell.x, cell.y, cell.width, cell.height);
+                // 原始尺寸也要改成單格，否則不裁邊時會照整張圖的比例縮成一小點
+                frame.originalSize = new Size(cell.width, cell.height);
                 return frame;
             });
         });
