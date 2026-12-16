@@ -49,7 +49,7 @@ export function reviewScreen(width: number, height: number, view: YearEndView, h
     const btnH = p ? 58 : 116;
     const col = p ? { x: x + 12, w: w - 24 } : { x: x + w * 0.375, w: w * 0.625 - 50 };
     const btnW = p ? col.w : 430;
-    const sayH = p ? 86 : 140;
+    const sayH = p ? 86 : 190;
     const btnY = bottom - (p ? 20 : 40) - btnH;
     const sayY = p ? btnY - 14 - sayH : btnY + btnH - sayH;
     const rowH = p ? 74 : Math.min(150, (sayY - 24 - top - gap * 2) / 3);
@@ -93,7 +93,7 @@ export function awardsScreen(width: number, height: number, view: YearEndView, h
     const gap = p ? 7 : 24;
     const btnH = p ? 58 : 116;
     const btnY = y + h - (p ? 20 : 32) - btnH;
-    const sayH = p ? 92 : 132;
+    const sayH = p ? 92 : 176;
     const sayY = p ? btnY - 14 - sayH : btnY + btnH - sayH;
     const cardH = p ? 106 : 160;
     const cardY = sayY - (p ? 14 : 22) - cardH;
@@ -102,12 +102,14 @@ export function awardsScreen(width: number, height: number, view: YearEndView, h
     // 人少時名牌不拉滿整排
     const cellW = Math.min((w - pad * 2 - gap * (n - 1)) / Math.max(1, n), p ? 200 : 600);
     const left = x + (w - cellW * n - gap * (n - 1)) / 2;
-    const main = Math.min(cardY - top + (p ? 10 : 150), p ? 520 : 1000);
+    const main = p ? Math.min(cardY - top + 10, 520) : Math.min((cardY - top) * 2, sayY + sayH - top);
     const cells = order.map((at, i) => ({ award: view.awards[at], main: at === 0, x: left + i * (cellW + gap) }));
     for (const cell of [...cells].sort((a, b) => Number(a.main) - Number(b.main))) {
         const size = cell.main ? main : main * (p ? 0.74 : 0.94);
         out.push(hero(cell.award.id, cell.x + cellW / 2, top + main, size));
     }
+    // 橫屏人物放大到腰上，下半身用底帶遮住
+    if (!p) out.push({ k: 'box', style: 'panel', x: -30, y: cardY + cardH / 2, w: f.w + 60, h: f.h - cardY });
     for (const cell of cells) {
         const { award } = cell;
         const inner = { x: cell.x + (p ? 4 : 14), w: cellW - (p ? 8 : 28) };
