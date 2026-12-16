@@ -95,7 +95,7 @@ export class LifeMarriagePage {
             sprite.spriteFrame = frame;
             const { w, h } = this;
             const portrait = h > w;
-            const maxH = portrait ? h * 0.46 : h * (1 - STREET_TOP_BAR_REL);
+            const maxH = portrait ? h * (0.49 - STREET_TOP_BAR_REL) : h * (1 - STREET_TOP_BAR_REL);
             const k = Math.min(maxH / tex.height, (portrait ? w * 0.9 : w * 0.4) / tex.width);
             const cx = portrait ? 0 : -w / 2 + w * 0.22;
             placeBox(holder, cx - (tex.width * k) / 2, portrait ? 0 : -h / 2, tex.width * k, tex.height * k);
