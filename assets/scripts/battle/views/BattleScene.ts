@@ -53,6 +53,7 @@ import { guardTicketJustUsed, withDefenseGuideFallback } from '../../core/system
 import { BattleUIBridge, createBattleSceneContext } from './BattleUIBridge';
 import { TurnFlowManager } from './TurnFlowManager';
 import { BattleLabelBatcher } from './BattleLabelBatcher';
+import { markReturnFromBattle } from '../../core/systems/PostBattleQuietGate';
 import { setupCameraForBoard, applyBoardViewLayout, initSceneBackground, addBackgroundSwitchUI, resolveSceneBackgroundId } from './BattleSceneSetup';
 import { resolveAiDifficulty } from '../../core/systems/AiSpCharge';
 import { applyQaGeneralStartHp, qaPlayerStartFame } from '../../core/systems/QaBattleEntry';
@@ -939,6 +940,8 @@ export class BattleScene extends Component {
   /** 戰鬥結果彈窗「返回」：回大廳，讓結緣→培育→戰場→傳承循環能接續。 */
   private _onBackToLobby(): void {
     UCUFLogger.info(LogCategory.LIFECYCLE, "[BattleScene] 結果彈窗返回大廳");
+    // 戰後首次回大廳靜默閘：大廳只留俘虜處置，日報／季報／紅顏來信收進信箱
+    if (this._battleParams?.entrySource !== 'qa') markReturnFromBattle();
     // QA 直進入口（PROG-2-9127）沒有走大廳，結算後回登入畫面
     services().scene.switchScene(this._battleParams?.entrySource === 'qa' ? SceneName.Login : SceneName.Lobby);
   }

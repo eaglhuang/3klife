@@ -72,6 +72,12 @@ export class OpeningOfferPopupController<H extends MentorHoldingsHostLike> {
         return this._show(this._deps.next(this._deps.now()));
     }
 
+    /** 有沒有該出的商品（不開窗；戰後靜默閘用來決定要不要寫信箱紀要） */
+    public hasPending(): boolean {
+        if (!this._host || this._dismissed) return false;
+        return this._deps.next(this._deps.now()) !== null;
+    }
+
     /** 「敬請期待」：只關窗，不寫任何購買或婉拒紀錄 */
     public dismiss(): void {
         this._dismissed = true;
