@@ -1575,6 +1575,7 @@ export class UnitRenderer extends Component {
     this.applyGroundShadows();
     if (!this.uiRoot || !this.worldCamera) return;
     perfFrame();
+    this.applyInfoBarFade(dt);
     const tAll = perfBegin();
     let t = tAll;
     this.crowdCount = 0;
@@ -1608,6 +1609,7 @@ export class UnitRenderer extends Component {
           // 頭頂被上方資訊列蓋住（最遠排騎馬武將）：只把顯示往下移，必要時等比縮小；格位與戰鬥計算不變
           const headroom = isGeneral && foot ? this.generalHeadroom(foot?.x ?? p.x, foot?.y ?? p.y - config.labelToFoot, config.labelToFoot) : null;
           if (isGeneral) this.spineUnits.setExtraScale(unitId, headroom?.scale ?? 1);
+          if (headroom?.covered) this.infoBarCoveredNow = true;
           if (isGeneral) {
             const dyNow = headroom?.dy ?? 0;
             if (dyNow > 0) { this.generalHeadroomDy.set(unitId, dyNow); this.generalHeadroomDy.set(`general:${unit.faction}`, dyNow); }
@@ -3590,7 +3592,7 @@ export class UnitRenderer extends Component {
   /** 武將顯示下移量（UI 像素，每幀更新）：顯示、名牌、跳字共用同一個值；key 是單位 id 與 `general:陣營`。 */
   private readonly generalHeadroomDy = new Map<string, number>();
   /** 武將頭頂與上方資訊列下緣的關係：回要下移／縮小的量，沒被蓋住回 null。UI 圖層座標，y 向上。 */
-  private generalHeadroom(footX: number, footY: number, labelToFoot: number): { dy: number; scale: number } | null {
+  private generalHeadroom(footX: number, footY: number, labelToFoot: number): { dy: number; scale: number; covered: boolean } | null {
     const tf = this.uiRoot?.getComponent(UITransform);
     if (!tf) return null;
     const h = tf.contentSize.height;
@@ -3603,7 +3605,30 @@ export class UnitRenderer extends Component {
     const r = barLimit !== null
       ? headroomAdjust(footY, body, Math.min(barLimit, topY - h * t.topLimitRatio), h * ib.maxShiftRatio, ib.minScale)
       : headroomAdjust(footY, body, topY - h * t.topLimitRatio, h * t.maxShiftRatio, t.minScale);
-    return r.dy > 0 || r.scale < 1 ? r : null;
+    // 位移（最多半格，腳留在自己的格子）後頭部仍在資訊列底下：回報給資訊列淡出
+    const covered = barLimit !== null && (footY - r.dy) + body * r.scale > barLimit + 0.5;
+    return r.dy > 0 || r.scale < 1 || covered ? { ...r, covered } : null;
+  }
+
+  /** 本幀有武將頭部被資訊列蓋住（下一幀開頭用來淡出資訊列） */
+  private infoBarCoveredNow = false;
+  private infoBarFaded = false;
+
+  /** 資訊列有人站在後面就淡成半透明、離開再還原；資訊列位置與內容不動。 */
+  private applyInfoBarFade(dt: number): void {
+    const target = this.infoBarCoveredNow ? GENERAL_INFOBAR_TUNING.fadeOpacity * 255 : 255;
+    this.infoBarCoveredNow = false;
+    if (!this.infoBarFaded && target >= 255) return;
+    let allDone = true;
+    for (const n of this.infoBarNodes) {
+      if (!n.isValid) continue;
+      const op = n.getComponent(UIOpacity) ?? n.addComponent(UIOpacity);
+      const step = Math.max(dt, 1 / 60) * 255 * 6;
+      const next = op.opacity < target ? Math.min(target, op.opacity + step) : Math.max(target, op.opacity - step);
+      op.opacity = next;
+      if (next !== target) allDone = false;
+    }
+    this.infoBarFaded = !(allDone && target >= 255);
   }
 
   private infoBarNodes: Node[] = [];

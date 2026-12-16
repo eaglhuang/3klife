@@ -20,13 +20,15 @@ export interface InfoBarTuning {
   marginRatio: number;
   /** 武將左右各算多寬（UI 圖層寬度比例）；腳底 x 加減此值與資訊列有重疊才避讓 */
   halfWidthRatio: number;
-  /** 被資訊列蓋住時最多往下移（UI 圖層高度比例）；比一般上緣避讓大 */
+  /** 被資訊列蓋住時最多往下移（UI 圖層高度比例）；要小於半格，腳（馬蹄）才一定還在自己的格子上 */
   maxShiftRatio: number;
-  /** 移到上限仍被蓋住時，最小等比縮放 */
+  /** 移到上限仍被蓋住時，最小等比縮放（1＝不縮小，保住騎馬武將比例） */
   minScale: number;
+  /** 位移後頭部仍被資訊列蓋住時，資訊列淡成的不透明度（0.2～1；1＝不淡出） */
+  fadeOpacity: number;
 }
 
-export const DEFAULT_INFOBAR_TUNING: InfoBarTuning = { marginRatio: 0.015, halfWidthRatio: 0.03, maxShiftRatio: 0.11, minScale: 0.65 };
+export const DEFAULT_INFOBAR_TUNING: InfoBarTuning = { marginRatio: 0.015, halfWidthRatio: 0.03, maxShiftRatio: 0.03, minScale: 1, fadeOpacity: 0.45 };
 
 export interface InfoBarRect { left: number; right: number; bottom: number }
 
@@ -50,8 +52,9 @@ export function parseInfoBarTuning(raw: unknown): InfoBarTuning {
   return {
     marginRatio: pick(r.marginRatio, 0, 0.1, DEFAULT_INFOBAR_TUNING.marginRatio),
     halfWidthRatio: pick(r.halfWidthRatio, 0, 0.2, DEFAULT_INFOBAR_TUNING.halfWidthRatio),
-    maxShiftRatio: pick(r.maxShiftRatio, 0, 0.25, DEFAULT_INFOBAR_TUNING.maxShiftRatio),
+    maxShiftRatio: pick(r.maxShiftRatio, 0, 0.05, DEFAULT_INFOBAR_TUNING.maxShiftRatio),
     minScale: pick(r.minScale, 0.3, 1, DEFAULT_INFOBAR_TUNING.minScale),
+    fadeOpacity: pick(r.fadeOpacity, 0.2, 1, DEFAULT_INFOBAR_TUNING.fadeOpacity),
   };
 }
 

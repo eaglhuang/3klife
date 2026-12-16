@@ -354,11 +354,15 @@ console.log('UnitPresentationCore retreat facing ok');
         assert.equal(infoBarLimitY(380, 20, bars, 0), null);
         assert.equal(infoBarLimitY(0, 20, [], 0), null);
         assert.equal(infoBarLimitY(NaN, 20, bars, 0), null);
-        // 遠排武將頭頂 y=330 蓋過下緣 270：用資料檔的位移上限處理
+        // 遠排武將頭頂 y=330 蓋過下緣 270：位移只到上限（半格內，腳留在格子上）、不縮小，其餘交給資訊列淡出
         const h = 1000;
         const r = headroomAdjust(130, 200, 270, h * DEFAULT_INFOBAR_TUNING.maxShiftRatio, DEFAULT_INFOBAR_TUNING.minScale);
-        assert.equal(r.dy, 60);
+        assert.equal(r.dy, h * DEFAULT_INFOBAR_TUNING.maxShiftRatio);
         assert.equal(r.scale, 1);
+        assert.ok(DEFAULT_INFOBAR_TUNING.maxShiftRatio <= 0.04, '位移上限必須小於半格');
+        assert.equal(parseInfoBarTuning({ maxShiftRatio: 0.2 }).maxShiftRatio, DEFAULT_INFOBAR_TUNING.maxShiftRatio);
+        assert.equal(parseInfoBarTuning({ fadeOpacity: 0.5 }).fadeOpacity, 0.5);
+        assert.equal(parseInfoBarTuning({ fadeOpacity: 5 }).fadeOpacity, DEFAULT_INFOBAR_TUNING.fadeOpacity);
         // 資料解析
         assert.deepEqual(parseInfoBarTuning(undefined), DEFAULT_INFOBAR_TUNING);
         assert.equal(parseInfoBarTuning({ maxShiftRatio: 5 }).maxShiftRatio, DEFAULT_INFOBAR_TUNING.maxShiftRatio);
