@@ -15,6 +15,7 @@ import { _decorator, Color, Component, EventTouch, Label, Node, resources, Sprit
 import { LifeFirstVisitHintView } from './LifeFirstVisitHintView';
 import { LifeTreasuryBar } from './LifeTreasuryBar';
 import { sceneArtPath } from '../../../core/life/LifeSceneArt';
+import { PROTAGONIST_PRACTICE_ID } from '../../../core/life/LifeSkills';
 import { realGeneralKeyOf, workDisplayName } from '../../../core/life/LifeWorks';
 import streetJson from '../../../../resources/data/life-proto-street.json';
 import buildingSignsJson from '../../../../resources/data/life-building-signs.json';
@@ -135,7 +136,6 @@ const SLOT_COUNT = 7;
 const SHOP_PANEL = 'LifeShopPanel';
 /** 店面小玩法面板的節點名（LifeShopGamePanel.open 建立時使用同名根節點） */
 const SHOP_GAME_PANEL = 'LifeShopGame';
-const NOPERSON_PANEL = 'LifeNoPersonPanel';
 /** 雜貨鋪收購面板與地點偶遇面板的節點名；偶遇只掛在有偶遇資料的地點 */
 const MARKET_SELL_PANEL = 'LifeMarketSell';
 const LISTING_BOARD_PANEL = 'LifeListingBoard';
@@ -756,10 +756,8 @@ export class LifeProtoScene extends Component {
             if (this.node.getChildByName('LifeCityMapPanel')) return;
             LifeCityMapPanel.open(this.node, this.t, {
                 canEnter: (id) => !!this.registry.getScene(id),
-                onEnter: (id, action) => {
-                    this.enterScene(id);
-                    if (action === 'practice') this.openSkillPractice();
-                },
+                // 進景點只換場景，不自動彈視窗；讓玩家先看到畫面，點熱區才開技能面板
+                onEnter: (id) => { this.enterScene(id); },
             }, () => undefined);
         });
         this.btnCityMap = btn;
@@ -1212,15 +1210,12 @@ export class LifeProtoScene extends Component {
     private onPracticeSpot(spot: PracticeSpot): void {
         if (this.node.getChildByName('LifeSkillPractice')) return;
         if (!PRACTICE_GAME_IDS.includes(spot.game)) return;
-        // 優先用場景內在場的武將；場景無人時退回存檔名冊第一位（PROG-2-10555 驗收補強）
+        // 優先用場景內在場的武將；場景無人時退回存檔名冊第一位（PROG-2-10555 驗收補強）；名冊也空就由主角自己練（人人可練，含主角）
         const present = this.actors.find((a) => a.arrived && a.sceneId === spot.sceneId);
         // 練習一律記在正式名冊 id 下（zhang-fei），不用生活層 id（zhang_fei），避免同一人分兩筆經驗與次數
-        const generalId = present ? this.realIdOfActor(present.id) : services().session.roster[0]?.id;
-        if (!generalId) {
-            // 沒人可練：給下一步與一鍵回大街（不改人物占用規則）
-            this.showNoPersonPanel();
-            return;
-        }
+        const rosterFirst = services().session.roster[0]?.id;
+        const generalId = present ? this.realIdOfActor(present.id) : (rosterFirst ?? PROTAGONIST_PRACTICE_ID);
+        if (!present && !rosterFirst) this.showHintLine(this.t('life.practice.soloHint'));
         const levelBefore = services().session.lifeSkills.levels(generalId)[spot.skillId] ?? 0;
         LifeSkillPracticePanel.open(this.node, this.t, () => this.onPracticeClosed(generalId, spot.skillId, levelBefore), { generalId, game: spot.game, skillId: spot.skillId });
     }
@@ -1297,7 +1292,7 @@ export class LifeProtoScene extends Component {
         const def = shopGameOf(venueId);
         if (!def) return;
         const present = this.actors.find((a) => a.arrived && a.sceneId === venueId);
-        const generalId = present ? this.realIdOfActor(present.id) : services().session.roster[0]?.id;
+        const generalId = present ? this.realIdOfActor(present.id) : (services().session.roster[0]?.id ?? PROTAGONIST_PRACTICE_ID);
         LifeShopGamePanel.open(this.node, this.t, venueId, () => undefined, (tier, playId) => this.settleShopGame(venueId, def, tier, generalId, playId));
     }
 
@@ -1374,11 +1369,7 @@ export class LifeProtoScene extends Component {
     /** 生活技能入口（無指定玩法，停在選項頁）：練習人選與熱區相同，名冊第一位；名冊空則給「無人可練」引導 */
     private openSkillPractice(): void {
         if (this.node.getChildByName('LifeSkillPractice')) return;
-        const generalId = services().session.roster[0]?.id;
-        if (!generalId) {
-            this.showNoPersonPanel();
-            return;
-        }
+        const generalId = services().session.roster[0]?.id ?? PROTAGONIST_PRACTICE_ID;
         LifeSkillPracticePanel.open(this.node, this.t, () => undefined, { generalId });
     }
 
@@ -1457,19 +1448,6 @@ export class LifeProtoScene extends Component {
         }
         await session.save();
         return true;
-    }
-
-    /** 練習熱區沒人時：說明下一步（找人→前往），並提供一鍵回大街 */
-    private showNoPersonPanel(): void {
-        const street = this.cfg.venues[0];
-        this.openInfoPanel(NOPERSON_PANEL, {
-            title: this.t('life.practice.noPerson'),
-            body: this.t('life.practice.noPerson.next'),
-            buttons: [
-                { label: this.t('life.practice.backToStreet'), onTap: () => this.enterScene(street) },
-                { label: this.t('life.practice.ok') },
-            ],
-        });
     }
 
     /** 置中小面板：標題、內文、可選狀態字、底部按鈕列；按任一鈕關閉，按鈕可帶動作；點外面不關 */

@@ -1,0 +1,12 @@
+{
+  "task": "PROG-2-12355",
+  "requests": [
+    {
+      "key": "life.practice.soloHint",
+      "zhTW": "這裡沒有武將，由你親自上場練習。",
+      "screen": "life-proto-scene",
+      "maxWidth": 20,
+      "note": "名冊還沒有武將、場景也沒人在場時，點練習熱區後顯示在提示條的一句話；經驗記在主角名下。"
+    }
+  ]
+}
