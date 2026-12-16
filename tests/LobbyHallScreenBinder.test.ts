@@ -108,7 +108,7 @@ export function createLobbyHallScreenBinderSuite(): TestSuite {
 
     suite.test('withTapSfx：觸控事件參數原樣傳給 handler（牆面任務列靠 propagationStopped 擋冒泡）', () => {
         let received: unknown = null;
-        const wrapped = withTapSfx((event) => { received = event; }, () => undefined);
+        const wrapped = withTapSfx((event?: { propagationStopped?: boolean }) => { received = event; }, () => undefined);
         const evt = { propagationStopped: false };
         wrapped(evt);
         assert.isTrue(received === evt, 'handler 收到的必須是同一個事件物件');
