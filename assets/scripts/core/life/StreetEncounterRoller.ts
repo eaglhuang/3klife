@@ -36,6 +36,8 @@ export interface StreetEncounterLimits {
 export interface StreetEncounterData {
     readonly limits: StreetEncounterLimits;
     readonly firstVisit: { readonly minor: string; readonly major: string };
+    /** 可以走動的場景：人物進場景時只先抽好，主角走近約 radius 格才冒出來；其餘（店內）一進門就出現 */
+    readonly walkableScenes?: readonly string[];
     readonly encounters: readonly StreetEncounterDef[];
 }
 
@@ -215,4 +217,9 @@ export function normalizeStreetEncounterState(value: unknown): StreetEncounterSt
 export function isEmptyStreetEncounterState(s: StreetEncounterState): boolean {
     return s.minorUsed === 0 && s.majorUsed === 0 && s.minorActive.length === 0 && !s.firstVisitDone
         && Object.keys(s.lastSeenSeason).length === 0 && Object.keys(s.declinedUntil).length === 0;
+}
+
+/** 這個場景裡人物何時顯示：near＝先抽好、主角走近才冒出來並播小動畫；enter＝一進場景就出現 */
+export function appearModeOf(data: StreetEncounterData, sceneId: string): 'near' | 'enter' {
+    return data.walkableScenes?.includes(sceneId) ? 'near' : 'enter';
 }
