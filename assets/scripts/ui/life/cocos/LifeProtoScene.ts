@@ -16,7 +16,7 @@ import { LifeFirstVisitHintView } from './LifeFirstVisitHintView';
 import { LifeTreasuryBar } from './LifeTreasuryBar';
 import { LifeStreetTopBar } from './LifeStreetTopBar';
 import {
-    clampPan, PAN_TAP_SLOP, PORTRAIT_STREET_ART, portraitStreetWidth, shopsOffRight, squeezeToWalkBand,
+    clampPan, LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP, PAN_TAP_SLOP, PORTRAIT_STREET_ART, portraitStreetWidth, shopsOffRight, squeezeToWalkBand,
 } from '../LifeStreetPortrait';
 import cityNameJson from '../../../../resources/data/life-city-map.luoyang.json';
 import { sceneArtPath } from '../../../core/life/LifeSceneArt';
@@ -285,6 +285,8 @@ export class LifeProtoScene extends Component {
     /** 世界層寬度：直式大街比螢幕寬，其他情況等於畫面寬 */
     private worldW = 0;
     private panX = 0;
+    /** 目前版面有沒有套大街的走動帶 */
+    private streetBandOn = false;
     private panMoved = 0;
     private panLastX = 0;
     private swipeHint: Label | null = null;
@@ -1050,7 +1052,7 @@ export class LifeProtoScene extends Component {
         this.panMoved = 0;
         // 進出直式大街時世界寬度會變，重排一次
         const wantW = this.isStreetPortrait() ? portraitStreetWidth(this.w, this.h) : this.w;
-        if (wantW !== this.worldW) { this.relayout(); this.reseatActors(); }
+        if (wantW !== this.worldW || this.isPlayerStreet() !== this.streetBandOn) { this.relayout(); this.reseatActors(); }
         this.refreshPracticeSpots();
         this.showSceneLine(r.sceneId);
         this.fadeTotal = Math.max(0.1, r.transitionSec);
@@ -1123,7 +1125,9 @@ export class LifeProtoScene extends Component {
         // 剛進直式大街先看最左邊（雜貨鋪），往右滑看其他店
         this.panX = widened ? clampPan(ww, ww, w) : clampPan(this.panX, ww, w);
         const base = layoutStreet(ww, h, this.cfg);
-        this.layout = portrait ? squeezeToWalkBand(base, h) : base;
+        this.streetBandOn = this.isPlayerStreet();
+        this.layout = portrait ? squeezeToWalkBand(base, h)
+            : this.streetBandOn ? squeezeToWalkBand(base, h, LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP) : base;
         const L = this.layout;
         this.worldNode.setPosition(this.panX, 0, 0);
         placeBox(this.artNode, -ww / 2, -h / 2, ww, h);
@@ -1224,8 +1228,12 @@ export class LifeProtoScene extends Component {
         this.refreshSwipeHint();
     }
 
+    private isPlayerStreet(): boolean {
+        return !!this.opts.visit && this.practiceSceneId === STREET_SCENE_ID;
+    }
+
     private isStreetPortrait(): boolean {
-        return !!this.opts.visit && this.practiceSceneId === STREET_SCENE_ID && this.h > this.w;
+        return this.isPlayerStreet() && this.h > this.w;
     }
 
     private onStreetPan(e: EventTouch): void {

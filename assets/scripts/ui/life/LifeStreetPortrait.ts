@@ -11,6 +11,9 @@ export const PORTRAIT_STREET_ART = 'life/scenes/mkt_street_p/spriteFrame';
 /** 石板路可走的帶（自畫面底部起的比例）：下緣避開按鈕列，上緣在店門台階下 */
 export const PORTRAIT_WALK_BOTTOM = 0.16;
 export const PORTRAIT_WALK_TOP = 0.48;
+/** 橫式：招牌下緣約在 0.56，上緣留出頭像與頭上圖示的高度才不會蓋到招牌 */
+export const LANDSCAPE_WALK_BOTTOM = 0.17;
+export const LANDSCAPE_WALK_TOP = 0.43;
 /** 手指移動超過這個距離就當成滑街，不當點擊 */
 export const PAN_TAP_SLOP = 16;
 
@@ -25,10 +28,10 @@ export function clampPan(panX: number, worldW: number, viewW: number): number {
 }
 
 /** 把整個街區版面壓進石板路那一帶（角色不會走到屋頂與天空上） */
-export function squeezeToWalkBand(layout: StreetLayout, viewH: number): StreetLayout {
+export function squeezeToWalkBand(layout: StreetLayout, viewH: number, from = PORTRAIT_WALK_BOTTOM, to = PORTRAIT_WALK_TOP): StreetLayout {
     const g = layout.ground;
-    const bottom = -viewH / 2 + viewH * PORTRAIT_WALK_BOTTOM;
-    const k = (viewH * (PORTRAIT_WALK_TOP - PORTRAIT_WALK_BOTTOM)) / g.h;
+    const bottom = -viewH / 2 + viewH * from;
+    const k = (viewH * (to - from)) / g.h;
     const map = (r: Rect): Rect => ({ x: r.x, y: bottom + (r.y - g.y) * k, w: r.w, h: r.h * k });
     return {
         ...layout,

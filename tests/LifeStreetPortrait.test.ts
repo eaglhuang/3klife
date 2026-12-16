@@ -1,5 +1,5 @@
 import { TestSuite, assert } from './TestRunner';
-import { clampPan, portraitStreetWidth, shopsOffRight, squeezeToWalkBand, PORTRAIT_WALK_BOTTOM, PORTRAIT_WALK_TOP } from '../assets/scripts/ui/life/LifeStreetPortrait';
+import { clampPan, LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP, portraitStreetWidth, shopsOffRight, squeezeToWalkBand, PORTRAIT_WALK_BOTTOM, PORTRAIT_WALK_TOP } from '../assets/scripts/ui/life/LifeStreetPortrait';
 import signsJson from '../assets/resources/data/life-building-signs.json';
 
 export function createLifeStreetPortraitSuite(): TestSuite {
@@ -35,6 +35,12 @@ export function createLifeStreetPortraitSuite(): TestSuite {
         const xs = signsJson.storefronts.portraitSigns.map((s) => s.x);
         assert.isTrue(shopsOffRight(xs, ww, W, (ww - W) / 2) >= 2);
         assert.equals(0, shopsOffRight(xs, ww, W, -(ww - W) / 2));
+    });
+
+    suite.test('橫式走動帶上緣低於最低的招牌（頭像不蓋招牌）', () => {
+        const lowest = Math.min(...signsJson.storefronts.signs.map((s) => s.y - s.h / 2));
+        assert.isTrue(LANDSCAPE_WALK_TOP + 0.12 <= lowest + 1e-9);
+        assert.isTrue(LANDSCAPE_WALK_BOTTOM < LANDSCAPE_WALK_TOP);
     });
 
     return suite;
