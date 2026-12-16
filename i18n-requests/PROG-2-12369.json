@@ -1,0 +1,19 @@
+{
+  "task": "PROG-2-12369",
+  "requests": [
+    {
+      "key": "ui.season_digest.toast",
+      "zhTW": "任務回報先收進右下角「季報信箱」了，不急著看，報表不會跑。",
+      "screen": "season-digest",
+      "maxWidth": 32,
+      "note": "既有鍵改文案：季報的市井奇遇二選一已關閉（PROG-2-12367），提示不再提「市井奇遇」。"
+    },
+    {
+      "key": "ui.season_digest.street_hint",
+      "zhTW": "本季街上有人找你，去大街逛逛吧。",
+      "screen": "season-digest",
+      "maxWidth": 18,
+      "note": "新增：季報信箱補一行，提示街頭奇遇；接線在後續畫面 PR，這裡先收翻譯。"
+    }
+  ]
+}
