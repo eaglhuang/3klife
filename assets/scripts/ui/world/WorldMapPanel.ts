@@ -42,7 +42,7 @@ import { LABEL_FONT, WorldMapCityLayer, type CityOwnerMark } from './WorldMapCit
 import { getMapTextureProvider } from './MapTextureProvider';
 import { fitSpriteToSize } from './WorldMapSpriteFit';
 import { WorldMapFaces } from './anim/WorldMapQFaces';
-import { buttonMetrics, cityLabelBoost, layoutTopBar, coverFit, containFit, PointerTracker, type BtnRect } from './WorldMapTopBar';
+import { buttonMetrics, cityLabelBoost, layoutTopBar, coverFit, PointerTracker, type BtnRect } from './WorldMapTopBar';
 import { installWorldMapQaHook, type WorldMapQaTarget } from './anim/WorldMapQaHook';
 import type { AnimJob, MapPt, WorldCity, WorldGeo } from './anim/WorldMapContracts';
 import type { DisasterJob } from './anim/WorldDisasterPlayback';
@@ -53,11 +53,12 @@ import { exiledLordAt, type ExiledLord } from '../../core/world/ExiledLords';
 import { exiledMarksOf } from '../../core/world/ExiledMarks';
 import { decodeLabelsData, growLabels, paintOverlay, type LabelsData } from './anim/WorldMapProvinceRaster';
 import { NEUTRAL_OWNER_HEX } from './WorldMapCityLayer';
-import { SeasonShowLayer, type SeasonShowStartOptions } from './SeasonShowLayer';
+import { SeasonParadeLayer } from './SeasonParadeLayer';
+import type { SeasonShowStartOptions } from './SeasonShowLayer';
 import { installSeasonShowDemoHook, runSeasonShowDemo } from './SeasonShowEntry';
 import { isSeasonAutoShowOn, setSeasonAutoShowOn } from './SeasonAutoShowPref';
 import { WorldMapEntry } from './WorldMapEntry';
-import { buildShowScript, resolveMaxGroups, type ShowScriptInput } from '../../core/world/SeasonShowStage';
+import { buildShowScript, type ShowScriptInput } from '../../core/world/SeasonShowStage';
 
 const { ccclass } = _decorator;
 
@@ -178,14 +179,15 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     /** 州牌上的諸侯小頭像（關面板時釋放） */
     private readonly _lordFaces = new WorldMapFaces();
     /** 目前的適配是否為「演出中看全圖」 */
-    private _showFit = false;
     private _pinchDist = 0;
     private _moved = 0;
     private _lastW = -1;
     private _lastH = -1;
     private _selected: WorldCity | null = null;
     private _geo: WorldGeo | null = null;
-    private _show: SeasonShowLayer | null = null;
+    private _show: SeasonParadeLayer | null = null;
+    /** 季末演出中：面板自己的標題與兩顆鈕收起來 */
+    private _showing = false;
 
     /** 取得或建立面板（掛在父節點底下，全螢幕）。 */
     public static ensure(parent: Node): WorldMapPanel {
@@ -235,6 +237,10 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._frontier = new FrontierSilhouetteLayer(child(this._content, 'frontier', MAP_W, MAP_H));
         this._frontier.setMapSize(MAP_W, MAP_H);
         this._frontier.setNameResolver((id) => tr(`world.frontier.${id}`, TRIBE_NAMES[id] ?? id));
+        this._frontier.setCityNameResolver((id) => {
+            const c = this._geo?.cityById(id);
+            return c ? cityName(c) : '';
+        });
         const animHost = child(this._content, 'anim', MAP_W, MAP_H);
         this._anim = new WorldMapAnimLayer(animHost);
         this._anim.setMapSize(MAP_W, MAP_H);
@@ -448,8 +454,6 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._anim?.update(dt);
         this._show?.update(dt);
         this._cities?.refreshFaces();
-        // 演出結束後回到鋪滿畫面
-        if (this._showFit && !this._show?.running) this._relayout();
         this._frontier?.tick(dt);
     }
 
@@ -542,8 +546,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._bg.fill();
         const barH = this._layoutButtons(W, H);
         this._barH = barH;
-        this._showFit = !!this._show?.running;
-        this._fit = (this._showFit ? containFit : coverFit)(W, H, barH, MAP_W, MAP_H);
+        this._fit = coverFit(W, H, barH, MAP_W, MAP_H);
         this._clampPan(W, H);
         this._applyTransform();
         this._drawBar(W, H, barH);
@@ -639,7 +642,9 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         put(this._showBtn, lay.show, SHOW_BTN_W, 18);
         put(this._autoBtn, lay.auto, AUTO_BTN_W, 16);
         // 直式寬度放不下三顆加標題：收起「自動演」開關
-        if (this._autoBtn) this._autoBtn.active = W >= H;
+        if (this._autoBtn) this._autoBtn.active = W >= H && !this._showing;
+        if (this._showBtn) this._showBtn.active = !this._showing;
+        if (this._title) this._title.node.active = !this._showing;
         return lay.barH;
     }
 
@@ -709,7 +714,10 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         if (!wasSingle || this._moved > CLICK_SLOP_PX) return;
         // e.target 不是面板本身代表點到了卡片或按鈕，不當作點地圖
         if (e.target !== this.node) return;
-        this._show?.onBlankTap();
+        if (this._show?.running) {
+            this._show.onBlankTap();
+            return;
+        }
         this._pickAt(loc.x, loc.y);
     }
 
@@ -815,15 +823,14 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
      * 開啟季末天下演出（PROG-2-12240）：打開面板、地圖回到全圖，依腳本演七段。
      * 腳本由 buildShowScript 產生（吃 SeasonShowPlanner／Headlines／Rumor 的輸出）；由 WorldMapEntry.openSeasonShow 呼叫。
      */
-    public openSeasonShow(input: ShowScriptInput, extra: Pick<SeasonShowStartOptions, 'seasonLabel' | 'onFinish' | 'onAction' | 'onCityCaptured'>): SeasonShowLayer | null {
+    public openSeasonShow(input: ShowScriptInput, extra: Pick<SeasonShowStartOptions, 'seasonLabel' | 'onFinish' | 'onAction' | 'onCityCaptured'>): SeasonParadeLayer | null {
         const script = buildShowScript(input);
         if (!script.plan.enabled) return null;
         if (!this.node.active) this.show();
         this.setFrontierSeason(input.graded);
         if (!this._content) return null;
-        const maxGroups = resolveMaxGroups(input.tuning, input.deviceTier);
         if (!this._show) {
-            this._show = new SeasonShowLayer({
+            this._show = new SeasonParadeLayer({
                 root: this.node,
                 content: this._content,
                 mapW: MAP_W,
@@ -831,14 +838,54 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
                 geo: () => this._geo,
                 mapScale: () => this._fit * this._zoom,
                 resetView: () => this.resetView(),
-            }, maxGroups);
+                unitsPerPt: () => this._unitsPerPt(this.node.getComponent(UITransform)?.height ?? 0),
+                frame: () => this._showFrame(),
+                owners: () => this._owners,
+                centerOn: (x, y) => this._centerOn(x, y),
+                panNow: () => {
+                    const s = this._fit * this._zoom;
+                    return { x: -this._panX / s, y: -this._panY / s };
+                },
+                setShowing: (on) => this._setShowing(on),
+            });
         }
         this._show.start({ script, tuning: input.tuning, ...extra, onCityCaptured: extra.onCityCaptured ?? this.onCityCaptured ?? undefined });
         return this._show;
     }
 
+    private _showFrame(): { W: number; H: number; barH: number; closeX: number; closeY: number; closeW: number } {
+        const ui = this.node.getComponent(UITransform);
+        const close = this._closeBtn;
+        return {
+            W: ui?.width ?? 0,
+            H: ui?.height ?? 0,
+            barH: this._barH,
+            closeX: close?.position.x ?? 0,
+            closeY: close?.position.y ?? 0,
+            closeW: close?.getComponent(UITransform)?.width ?? 0,
+        };
+    }
+
+    /** 把地圖內容座標 (x, y) 移到畫面中央（超出邊界時夾住）。 */
+    private _centerOn(x: number, y: number): void {
+        const ui = this.node.getComponent(UITransform);
+        if (!ui) return;
+        const s = this._fit * this._zoom;
+        this._panX = -x * s;
+        this._panY = -y * s;
+        this._clampPan(ui.width, ui.height);
+        this._applyTransform();
+    }
+
+    private _setShowing(on: boolean): void {
+        this._showing = on;
+        this._frontier?.setArrowsHidden(on);
+        const ui = this.node.getComponent(UITransform);
+        if (ui) this._layoutButtons(ui.width, ui.height);
+    }
+
     /** 季末演出圖層（QA 與測試用）。 */
-    get seasonShow(): SeasonShowLayer | null {
+    get seasonShow(): SeasonParadeLayer | null {
         return this._show;
     }
 
@@ -847,7 +894,6 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._zoom = 1;
         this._panX = 0;
         this._panY = 0;
-        // 演出開始時會呼叫：重算適配（演出中看全圖）
         this._relayout();
     }
 

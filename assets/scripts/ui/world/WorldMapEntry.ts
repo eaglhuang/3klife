@@ -9,7 +9,8 @@ import { JsonAsset, Node, find, resources } from 'cc';
 import { createWorldGeo } from '../../core/world/WorldGeo';
 import type { HallMapOwnerMark } from '../../core/systems/HallMapOwnership';
 import { WorldMapPanel } from './WorldMapPanel';
-import type { SeasonShowLayer, SeasonShowStartOptions } from './SeasonShowLayer';
+import type { SeasonShowStartOptions } from './SeasonShowLayer';
+import type { SeasonParadeLayer } from './SeasonParadeLayer';
 import type { ShowScriptInput } from '../../core/world/SeasonShowStage';
 import { nationName } from './anim/WorldMapNationNames';
 import { applyCityOwnerChange, nationOfActor, parseCityOwnerOverrides, resolveCityOwners } from './anim/WorldMapCityOwners';
@@ -66,7 +67,7 @@ export class WorldMapEntry {
     openSeasonShow(
         input: ShowScriptInput,
         extra: Pick<SeasonShowStartOptions, 'seasonLabel' | 'onFinish' | 'onAction' | 'onCityCaptured'> & { seasonIndex?: number },
-    ): SeasonShowLayer | null {
+    ): SeasonParadeLayer | null {
         if (typeof extra.seasonIndex === 'number') this.setSeasonIndex(extra.seasonIndex);
         const panel = this.open();
         return panel ? panel.openSeasonShow(input, extra) : null;

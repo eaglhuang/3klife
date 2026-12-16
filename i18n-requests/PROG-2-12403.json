@@ -1,0 +1,208 @@
+{
+  "task": "PROG-2-12403",
+  "requests": [
+    {
+      "key": "season_show.parade.captured",
+      "zhTW": "{a}攻打{city}，拿下了",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.defection",
+      "zhTW": "{city}倒向{a}",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.war",
+      "zhTW": "{a}攻打{city}，雙方交戰",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.warWin",
+      "zhTW": "{a}攻打{city}，打贏了",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.warLose",
+      "zhTW": "{a}攻打{city}，退兵了",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.alliance",
+      "zhTW": "{a}與{b}結盟，成了盟友",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.marriage",
+      "zhTW": "{a}與{b}結親，親上加親",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.truce",
+      "zhTW": "{a}與{b}議和，暫時休兵",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.raid",
+      "zhTW": "{a}侵擾{city}，搶了一把",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.disaster",
+      "zhTW": "{city}遭災，百姓受苦",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.unrest",
+      "zhTW": "{city}民變，人心不安",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.harvest",
+      "zhTW": "{city}豐收，糧倉滿了",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.festival",
+      "zhTW": "{city}辦節慶，熱鬧一場",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.general_died",
+      "zhTW": "{city}傳來噩耗，名將去世",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.general_captured",
+      "zhTW": "{a}在{city}俘虜敵將",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.other",
+      "zhTW": "{city}有事發生",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.rumor",
+      "zhTW": "（傳聞）{text}",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.confirmed",
+      "zhTW": "先前的傳聞：證實了",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.refuted",
+      "zhTW": "先前的傳聞：原來是訛傳",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.turn",
+      "zhTW": "{name}的行動　{n}／{total}",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.world",
+      "zhTW": "天下大事　{n}／{total}",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.skip",
+      "zhTW": "全部略過",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.hint",
+      "zhTW": "點一下看下一則",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.listTitle",
+      "zhTW": "這一季發生的事",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.mine",
+      "zhTW": "與你有關",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.replay",
+      "zhTW": "重看",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.done",
+      "zhTW": "完成",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.quiet",
+      "zhTW": "這一季天下無事",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.worldGroup",
+      "zhTW": "天下",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    }
+  ]
+}
