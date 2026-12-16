@@ -50,7 +50,7 @@ import { cityName } from './anim/WorldMapCityNames';
 import { nationName } from './anim/WorldMapNationNames';
 import { exiledLordAt, type ExiledLord } from '../../core/world/ExiledLords';
 import { exiledMarksOf } from '../../core/world/ExiledMarks';
-import { decodeLabelsData, despeckleLabels, growLabels, paintOverlay, type LabelsData } from './anim/WorldMapProvinceRaster';
+import { decodeLabelsData, growLabels, paintOverlay, type LabelsData } from './anim/WorldMapProvinceRaster';
 import { NEUTRAL_OWNER_HEX } from './WorldMapCityLayer';
 import { SeasonShowLayer, type SeasonShowStartOptions } from './SeasonShowLayer';
 import { installSeasonShowDemoHook, runSeasonShowDemo } from './SeasonShowEntry';
@@ -70,8 +70,6 @@ const MAP_W = 1280;
 const MAP_H = 960;
 const OVERLAY_W = 640;
 const OVERLAY_H = 480;
-/** 州色小於此面積的孤立塊視為解碼雜點，併入周圍（640×480 取樣下） */
-const OVERLAY_MIN_BLOB_PX = 64;
 /** 州色底色（半透明）、州界線、區塊外緣線的透明度；州往外長的像素（約 24 地圖像素） */
 const OVERLAY_FILL_ALPHA = 92;
 const OVERLAY_BORDER_ALPHA = 150;
@@ -496,7 +494,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         if (!this._overlay) return;
         if (!this._labels) {
             if (!this._rawLabels) return;
-            this._labels = growLabels(despeckleLabels(this._rawLabels, OVERLAY_W, OVERLAY_H, OVERLAY_MIN_BLOB_PX), OVERLAY_W, OVERLAY_H, OVERLAY_GROW_PX);
+            this._labels = growLabels(this._rawLabels, OVERLAY_W, OVERLAY_H, OVERLAY_GROW_PX);
         }
         const neutral = hexRgb(NEUTRAL_OWNER_HEX);
         // 沒有持有者的州用中立色，13 州都有底色

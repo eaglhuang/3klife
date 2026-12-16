@@ -14,6 +14,46 @@ const DIR = path.join(__dirname, '..', 'assets', 'resources', 'data', 'hall-map'
 const SRC = path.join(DIR, 'han13-mask.png');
 const OUT = path.join(DIR, 'han13-labels.json');
 const DW = 640, DH = 480, N = 13;
+/** 小於此面積的孤立塊視為雜點，併入周圍（與 WorldMapProvinceRaster.despeckleLabels 同演算法，測試逐格比對） */
+const MIN_BLOB = 64;
+const DX = [1, -1, 0, 0];
+const DY = [0, 0, 1, -1];
+
+function despeckle(labels, w, h, minArea) {
+    const out = labels.slice();
+    const seen = new Uint8Array(w * h);
+    const stack = [];
+    for (let start = 0; start < out.length; start++) {
+        if (seen[start]) continue;
+        const v = out[start];
+        const comp = [];
+        const around = new Map();
+        stack.push(start);
+        seen[start] = 1;
+        while (stack.length > 0) {
+            const i = stack.pop();
+            comp.push(i);
+            const x = i % w;
+            const y = (i - x) / w;
+            for (let k = 0; k < 4; k++) {
+                const nx = x + DX[k];
+                const ny = y + DY[k];
+                if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+                const j = ny * w + nx;
+                if (out[j] === v) {
+                    if (!seen[j]) { seen[j] = 1; stack.push(j); }
+                } else {
+                    around.set(out[j], (around.get(out[j]) || 0) + 1);
+                }
+            }
+        }
+        if (comp.length >= minArea) continue;
+        let best = 0, bestN = -1;
+        for (const [lab, n] of around) if (n > bestN) { best = lab; bestN = n; }
+        for (const i of comp) out[i] = best;
+    }
+    return out;
+}
 
 function build() {
     const png = PNG.sync.read(fs.readFileSync(SRC));
@@ -26,6 +66,8 @@ function build() {
             labels[y * DW + x] = v >= 1 && v <= N ? v : 0;
         }
     }
+    const clean = despeckle(labels, DW, DH, MIN_BLOB);
+    labels.set(clean);
     const parts = [];
     let i = 0;
     while (i < labels.length) {

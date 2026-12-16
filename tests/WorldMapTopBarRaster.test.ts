@@ -5,7 +5,7 @@ import { assert, TestSuite } from './TestRunner';
 import { layoutTopBar, PointerTracker, MIN_TAP_PT, type BtnRect } from '../assets/scripts/ui/world/WorldMapTopBar';
 import * as fs from 'fs';
 import * as path from 'path';
-import { decodeLabelsData, despeckleLabels, sampleLabelsNearest, growLabels } from '../assets/scripts/ui/world/anim/WorldMapProvinceRaster';
+import { paintOverlay, decodeLabelsData, despeckleLabels, sampleLabelsNearest, growLabels } from '../assets/scripts/ui/world/anim/WorldMapProvinceRaster';
 
 const overlap = (a: BtnRect, b: BtnRect): boolean =>
     Math.abs(a.x - b.x) < (a.w + b.w) / 2 && Math.abs(a.y - b.y) < (a.h + b.h) / 2;
@@ -104,13 +104,29 @@ export function createWorldMapTopBarRasterSuite(): TestSuite {
         // eslint-disable-next-line @typescript-eslint/no-var-requires
         const { PNG } = require('pngjs');
         const png = PNG.sync.read(fs.readFileSync(path.join(dir, 'han13-mask.png')));
-        const expect = sampleLabelsNearest(png.data, png.width, png.height, data.w, data.h, data.n);
+        const expect = despeckleLabels(sampleLabelsNearest(png.data, png.width, png.height, data.w, data.h, data.n), data.w, data.h, 64);
         let diff = 0;
         for (let i = 0; i < expect.length; i++) if (expect[i] !== (raw as Uint8Array)[i]) diff++;
         assert.equals(0, diff, '與原圖取樣不同的像素數（改了原圖請跑 node tools_node/build-han13-labels.js）');
         const seen = new Set<number>();
         for (const v of raw as Uint8Array) seen.add(v);
         for (let k = 1; k <= 13; k++) assert.equals(true, seen.has(k), `州 ${k} 存在`);
+    });
+
+    suite.test('值為 0 的格子上色後完全透明（海與無州處不上色）', () => {
+        const w = 4, h = 1;
+        const lab = new Uint8Array([0, 1, 1, 0]);
+        const out = paintOverlay(lab, w, h, [{ r: 200, g: 100, b: 50 }], 90, 140, 60);
+        for (const i of [0, 3]) assert.equals(0, out[i * 4 + 3], '0 的格子 alpha 應為 0');
+        assert.equals(true, out[1 * 4 + 3] > 0, '州內有上色');
+    });
+
+    suite.test('畫面程式不再用 canvas 解圖讀州序（無 getImageData／drawImage／han13-mask 讀取）', () => {
+        const src = fs.readFileSync(path.join(__dirname, '..', 'assets', 'scripts', 'ui', 'world', 'WorldMapPanel.ts'), 'utf8')
+            .split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n');
+        assert.equals(false, /getImageData|drawImage|createElement\('canvas'\)/.test(src), '不應再有 canvas 解圖');
+        assert.equals(false, /han13-mask/.test(src), '不應再讀原圖');
+        assert.equals(true, /han13-labels/.test(src), '應讀資料檔');
     });
 
     suite.test('資料檔壞掉（長度不符、值超範圍、空）解不出來，不丟錯', () => {
