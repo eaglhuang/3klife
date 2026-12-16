@@ -285,6 +285,9 @@ export class UIScreenPreviewHost extends UIPreviewBuilder {
 
     private _hasPortraitVariant = false;
 
+    /** 掛上的畫面是否有直屏版面（沒有的由呼叫端整頁縮放） */
+    public get hasPortraitVariant(): boolean { return this._hasPortraitVariant; }
+
     /** 有直屏變體的畫面才訂閱方向改變（管理器沒啟用就什麼都不做）；方向變了就以新變體重建 */
     private _watchOrientation(screenId: string): void {
         this._unsubOrientation?.();

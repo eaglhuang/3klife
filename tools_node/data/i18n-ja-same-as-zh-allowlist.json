@@ -518,6 +518,16 @@
     "ui.domestic.pick.status.current",
     "ui.domestic.pick.status.busy",
     "ui.domestic.pick.status.academy",
-    "ui.domestic.res.cityTroops"
+    "ui.domestic.res.cityTroops",
+    "ui.dispatch.brief",
+    "ui.dispatch.q.NORMAL",
+    "ui.dispatch.q.GOOD",
+    "ui.mailbox.major",
+    "ui.mailbox.kind.ADVISE",
+    "season_show.parade.worldGroup",
+    "prisonerDisposal.troops",
+    "prisonerDisposal.str",
+    "prisonerDisposal.lea",
+    "ui.mission.ux.tab_extreme"
   ]
 }

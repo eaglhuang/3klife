@@ -63,6 +63,10 @@ export const MISSION_UX_TEXT: Readonly<Record<string, string>> = Object.freeze({
     'ui.mission.ux.back_in': '{0}天回',
     'ui.mission.ux.recon_done': '能問的都問過了',
     'ui.mission.ux.no_gain': '看不出來',
+    'ui.mission.ux.board_title': '任務榜',
+    'ui.mission.ux.tab_extreme': '極限',
+    'ui.mission.ux.board_empty': '這裡的任務都派完了，下一季再來看看。',
+    'ui.mission.ux.running_title': '正在進行',
     'mission.line.military.strong.Loyal.1': '守得住、打得贏、人也帶得回來。主公放心睡覺。',
     'mission.line.military.strong.Brave.1': '打架？我靴子都穿好了！快說在哪！',
     'mission.line.military.strong.Wise.1': '哪裡會有埋伏，我用腳趾想都知道。派我去。',
@@ -169,6 +173,17 @@ export const MISSION_UX_TEXT: Readonly<Record<string, string>> = Object.freeze({
     'mission.detail.difficulty.ELITE': '菁英',
     'mission.detail.difficulty.ADVANCED': '高級',
     'mission.detail.difficulty.HELL': '地獄',
+    'mission.detail.wall.Military': '軍事',
+    'mission.detail.wall.Domestic': '內政',
+    'season_show.parade.worldGroup': '天下',
+    'ui.hallMission.pinned.more': '+{0}',
+    'ui.academy.ux.season.spring': '春季',
+    'ui.academy.ux.season.summer': '夏季',
+    'ui.academy.ux.season.autumn': '秋季',
+    'ui.academy.ux.season.winter': '冬季',
+    'ui.hallMission.line.dispatch.1': '收到！我這就出發，主公等我的好消息。',
+    'ui.hallMission.line.dispatch.2': '行李我打包好了，連乾糧都帶了。',
+    'ui.hallMission.line.dispatch.3': '出門前先拜一下，希望今天別遇到奇怪的人。',
 });
 
 /** 查語系檔；查不到就用上面的中文，再查不到用內政頁共用的字（圈的等級、推薦理由、沒人可推薦的話） */
