@@ -371,6 +371,18 @@ const DRAW_BASE: Partial<Record<VectorShapeId, (g: G, w: number, h: number, s: S
         line(g, col(90, 60, 50), 8, w * 0.58, h * 0.4, w * 0.6, h * 0.02);
         fillCircle(g, col(240, 200, 150), w / 2, h * 0.85, w * 0.14);
     },
+    // 動作提示：同款偶人的金色剪影，手臂角度就是目標姿勢
+    puppet_cue: (g, w, hFull, s) => {
+        const h = hFull * 0.78; // 上緣留白給「照這個擺」字樣
+        const hl = (v: number) => h * (0.9 - 0.6 * Math.max(0, Math.min(1, v)));
+        const c = col(255, 214, 90, 235);
+        line(g, c, 8, w * 0.3, h * 0.7, w * 0.05, hl(s.value));
+        line(g, c, 8, w * 0.7, h * 0.7, w * 0.95, hl(s.value2));
+        fillRect(g, c, w * 0.3, h * 0.4, w * 0.4, h * 0.42, 6);
+        line(g, c, 8, w * 0.42, h * 0.4, w * 0.4, h * 0.02);
+        line(g, c, 8, w * 0.58, h * 0.4, w * 0.6, h * 0.02);
+        fillCircle(g, c, w / 2, h * 0.85, w * 0.14);
+    },
     string_line: (g, w, h, s) => {
         const c = s.tint === 'bad' ? col(230, 70, 60) : col(230, 230, 230);
         const hl = (v: number) => h * (0.9 - 0.6 * Math.max(0, Math.min(1, v)));
@@ -898,9 +910,32 @@ function clamp01(v: number): number { return v < 0 ? 0 : v > 1 ? 1 : v; }
 const DRAW: Partial<Record<VectorShapeId, (g: G, w: number, h: number, s: ShapeStyle) => void>> = { ...DRAW_BASE, ...DRAW_GROUP5 };
 
 /** 把圖形畫進 Graphics（會先 clear）；沒有對應圖形時畫一個中性方框，不會崩 */
+/** 以「y 向下」寫成的圖形（畫出來會上下顛倒）：畫的時候把 y 翻過來 */
+const FLIP_Y = new Set<VectorShapeId>(['horse', 'wrestler', 'scarecrow', 'crowd', 'lantern', 'mountain', 'tree_mark', 'grass_tuft', 'medicine_pot', 'jar']);
+
+function flipY(g: Graphics, h: number): Graphics {
+    return new Proxy(g, {
+        get(t, k) {
+            const o = t as unknown as Record<string | symbol, unknown>;
+            switch (k) {
+                case 'moveTo': return (x: number, y: number) => t.moveTo(x, h - y);
+                case 'lineTo': return (x: number, y: number) => t.lineTo(x, h - y);
+                case 'circle': return (x: number, y: number, r: number) => t.circle(x, h - y, r);
+                case 'ellipse': return (x: number, y: number, rx: number, ry: number) => t.ellipse(x, h - y, rx, ry);
+                case 'rect': return (x: number, y: number, w: number, hh: number) => t.rect(x, h - y - hh, w, hh);
+                case 'roundRect': return (x: number, y: number, w: number, hh: number, r: number) => t.roundRect(x, h - y - hh, w, hh, r);
+                case 'arc': return (x: number, y: number, r: number, a0: number, a1: number, ccw: boolean) => t.arc(x, h - y, r, -a0, -a1, !ccw);
+                case 'bezierCurveTo': return (a: number, b: number, c: number, d: number, e: number, f: number) => t.bezierCurveTo(a, h - b, c, h - d, e, h - f);
+                default: { const v = o[k]; return typeof v === 'function' ? (v as (...a: unknown[]) => unknown).bind(t) : v; }
+            }
+        },
+        set(t, k, v) { (t as unknown as Record<string | symbol, unknown>)[k] = v; return true; },
+    });
+}
+
 export function drawShape(g: Graphics, shape: VectorShapeId, w: number, h: number, style: ShapeStyle): void {
     g.clear();
     const fn = DRAW[shape];
-    if (fn) fn(g, w, h, style);
+    if (fn) fn(FLIP_Y.has(shape) ? flipY(g, h) : g, w, h, style);
     else { g.fillColor = col(90, 90, 100); g.rect(0, 0, w, h); g.fill(); }
 }
