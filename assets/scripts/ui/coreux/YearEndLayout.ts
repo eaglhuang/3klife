@@ -3,31 +3,13 @@
  * YearEndLayout — 回顧、頒獎、抽籤三頁排版（純 TS）：由下往上排按鈕與阿米的話，剩下的空間給人物。
  * Unity 對照：等同三份 RectTransform 佈局，輸出給 UxPainter 畫。
  */
-import { UX_MIN, uxBackdrop, uxFitText, uxFrame, uxHeader, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
+import { UX_MIN, uxBackdrop, uxFitText, uxFrame, uxHeader, uxHero, uxSay, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
 import type { YearEndLot, YearEndView } from './YearEndModel';
 import type { YearEndT } from './YearEndText';
 
 export const YEAR_END_BG = 'life/scenes/gov_dais';
 
 type Screen = { frame: UxFrame; items: UxItem[] };
-
-/** 人物立繪（2:3），cx 為中線、bottom 為腳底 */
-function hero(id: string, cx: number, bottom: number, h: number): UxItem {
-    const r = { x: cx - h / 3, y: bottom - h, w: h * 2 / 3, h };
-    return { k: 'image', path: '', bright: 1, ...r, portrait: { id, ...r } };
-}
-
-/** 某個人說一句話的紙卡 */
-function drawSay(f: UxFrame, out: UxItem[], r: UxRect, name: string, text: string): void {
-    const p = f.portrait;
-    const padX = p ? 14 : 30;
-    const nameH = p ? 22 : 44;
-    const fit = uxFitText(text, r.w - padX * 2, r.h - nameH - (p ? 12 : 20), p ? 15 : 34, p ? UX_MIN.portrait.font : UX_MIN.landscape.font);
-    const y = r.y + (r.h - nameH - fit.height) / 2;
-    out.push({ k: 'box', style: 'paper', ...r });
-    out.push({ k: 'text', text: name, size: p ? 15 : 32, bold: true, color: 'brown', x: r.x + padX, y, w: r.w - padX * 2, h: nameH });
-    out.push({ k: 'text', text, size: fit.size, color: 'ink', wrap: true, valign: 'top', x: r.x + padX, y: y + nameH, w: r.w - padX * 2, h: fit.height });
-}
 
 function start(width: number, height: number, sub: string, bright: number, t: YearEndT, insets?: UxInsets): Screen & { top: number } {
     const frame = uxFrame(width, height, insets);
@@ -58,7 +40,7 @@ export function reviewScreen(width: number, height: number, view: YearEndView, h
     if (view.heroId) {
         // 直屏半身站在列表後面；橫屏全身站左邊
         const size = p ? (rowsY - top) * 1.6 : Math.min(bottom - top + 110, w * 0.6);
-        out.push(hero(view.heroId, p ? x + w / 2 : x + w * 0.19, p ? top + size : top + size, size));
+        out.push(uxHero(view.heroId, p ? x + w / 2 : x + w * 0.19, p ? top + size : top + size, size));
     }
     view.rows.forEach((row, i) => {
         const ry = rowsY + i * (rowH + gap);
@@ -74,7 +56,7 @@ export function reviewScreen(width: number, height: number, view: YearEndView, h
         out.push({ k: 'text', text: row.note, size: p ? 13 : 29, color: 'dim', x: tx, y: ry + rowH / 2 + 2, w: numX - tx - 4, h: p ? 21 : 44 });
         out.push({ k: 'text', text: row.num, size: p ? 24 : 54, bold: true, color: 'hi', align: 'right', x: numX, y: ry, w: numW, h: rowH });
     });
-    drawSay(f, out, { x: col.x, y: sayY, w: p ? col.w : col.w - btnW - 30, h: sayH }, t('ui.guide.name'), view.say);
+    uxSay(f, out, { x: col.x, y: sayY, w: p ? col.w : col.w - btnW - 30, h: sayH }, t('ui.guide.name'), view.say);
     next(out, { x: col.x + col.w - btnW, y: btnY, w: btnW, h: btnH }, t(view.awards.length > 0 ? 'ui.yearEnd.toAwards' : afterAwards(hasLot)), p);
     return { frame: f, items: out };
 }
@@ -106,7 +88,7 @@ export function awardsScreen(width: number, height: number, view: YearEndView, h
     const cells = order.map((at, i) => ({ award: view.awards[at], main: at === 0, x: left + i * (cellW + gap) }));
     for (const cell of [...cells].sort((a, b) => Number(a.main) - Number(b.main))) {
         const size = cell.main ? main : main * (p ? 0.74 : 0.94);
-        out.push(hero(cell.award.id, cell.x + cellW / 2, top + main, size));
+        out.push(uxHero(cell.award.id, cell.x + cellW / 2, top + main, size));
     }
     // 橫屏人物放大到腰上，下半身用底帶遮住
     if (!p) out.push({ k: 'box', style: 'panel', x: -30, y: cardY + cardH / 2, w: f.w + 60, h: f.h - cardY });
@@ -122,7 +104,7 @@ export function awardsScreen(width: number, height: number, view: YearEndView, h
     }
     const btnW = p ? w - 24 : 460;
     const sx = x + (p ? 12 : pad);
-    drawSay(f, out, { x: sx, y: sayY, w: p ? btnW : w - pad * 2 - btnW - 30, h: sayH }, view.awards[0]?.person ?? '', view.thanks);
+    uxSay(f, out, { x: sx, y: sayY, w: p ? btnW : w - pad * 2 - btnW - 30, h: sayH }, view.awards[0]?.person ?? '', view.thanks);
     next(out, { x: p ? sx : x + w - pad - btnW, y: btnY, w: btnW, h: btnH }, t(afterAwards(hasLot)), p);
     return { frame: f, items: out };
 }
@@ -203,7 +185,7 @@ export function lotScreen(width: number, height: number, lot: YearEndLot, t: Yea
     drawTube(f, out, { x: artX, y: artY + stickH - tubeH, w: tubeW, h: tubeH }, t('ui.yearEnd.lot.tube'));
     drawStick(f, out, { x: artX + tubeW + artGap, y: artY, w: stickW, h: stickH }, lot);
     out.push({ k: 'text', text: t('ui.yearEnd.lot.got', lot.grade), size: p ? 24 : 60, bold: true, color: 'hi', align: p ? 'center' : 'left', x: col.x, y: colY, w: col.w, h: gotH });
-    drawSay(f, out, { x: col.x, y: colY + gotH + gap, w: col.w, h: sayH }, t('ui.guide.name'), lot.say);
+    uxSay(f, out, { x: col.x, y: colY + gotH + gap, w: col.w, h: sayH }, t('ui.guide.name'), lot.say);
     out.push({ k: 'text', text: t('ui.yearEnd.lot.note'), size: p ? 13 : 30, color: 'dim', align: p ? 'center' : 'left', x: col.x, y: colY + gotH + sayH + gap * 2, w: col.w, h: noteH });
     next(out, { x: col.x, y: btnY, w: col.w, h: btnH }, t('ui.yearEnd.lot.keep'), p);
     return { frame: f, items: out };

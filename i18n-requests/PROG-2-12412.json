@@ -1,0 +1,271 @@
+{
+  "task": "PROG-2-12412",
+  "requests": [
+    {
+      "key": "ui.chronicle.title",
+      "zhTW": "三國季報",
+      "screen": "season-chronicle",
+      "maxWidth": 12,
+      "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+    },
+    {
+      "key": "ui.chronicle.old",
+      "zhTW": "{0}（以前的）",
+      "screen": "season-chronicle",
+      "maxWidth": 12,
+      "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+    },
+    {
+      "key": "ui.chronicle.backToNow",
+      "zhTW": "回本季",
+      "screen": "season-chronicle",
+      "maxWidth": 12,
+      "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+    },
+    {
+      "key": "ui.chronicle.world",
+      "zhTW": "天下大事",
+      "screen": "season-chronicle",
+      "maxWidth": 12,
+      "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+    },
+    {
+      "key": "ui.chronicle.ours",
+      "zhTW": "我們這邊的新鮮事",
+      "screen": "season-chronicle",
+      "maxWidth": 12,
+      "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+    },
+    {
+      "key": "ui.chronicle.quiet",
+      "zhTW": "這一季大家都乖乖的，沒有新鮮事。",
+      "screen": "season-chronicle",
+      "maxWidth": 20,
+      "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+    },
+    {
+      "key": "ui.chronicle.street",
+      "zhTW": "本季街上有人找你",
+      "screen": "season-chronicle",
+      "maxWidth": 12,
+      "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+    },
+    {
+      "key": "ui.chronicle.streetGo",
+      "zhTW": "去大街逛逛吧",
+      "screen": "season-chronicle",
+      "maxWidth": 12,
+      "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+    },
+    {
+      "key": "ui.chronicle.prev",
+      "zhTW": "看上一季",
+      "screen": "season-chronicle",
+      "maxWidth": 12,
+      "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+    },
+    {
+      "key": "ui.chronicle.older",
+      "zhTW": "更早一季",
+      "screen": "season-chronicle",
+      "maxWidth": 12,
+      "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+    },
+    {
+      "key": "ui.chronicle.newer",
+      "zhTW": "新一季",
+      "screen": "season-chronicle",
+      "maxWidth": 12,
+      "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+    },
+    {
+      "key": "ui.chronicle.done",
+      "zhTW": "看完了",
+      "screen": "season-chronicle",
+      "maxWidth": 12,
+      "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+    },
+    {
+      "key": "ui.chronicle.trend.wei",
+      "zhTW": "{0}在許昌加緊練兵，還貼出告示找人才。中原很多好手都跑去報到了。",
+      "screen": "season-chronicle",
+      "maxWidth": 37,
+      "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+    },
+    {
+      "key": "ui.chronicle.trend.shu",
+      "zhTW": "{0}帶著大家暫時住在新野，從不拿百姓的東西，附近的人都很喜歡他。",
+      "screen": "season-chronicle",
+      "maxWidth": 37,
+      "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+    },
+    {
+      "key": "ui.chronicle.trend.wu",
+      "zhTW": "{0}在江東一路打贏，連拿六個郡，大家都叫他小霸王。",
+      "screen": "season-chronicle",
+      "maxWidth": 30,
+      "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+    },
+    {
+      "key": "ui.chronicle.trend.lvbu",
+      "zhTW": "{0}守著下邳，騎著赤兔馬到處跑，各地諸侯看了都有點怕。",
+      "screen": "season-chronicle",
+      "maxWidth": 32,
+      "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+    },
+    {
+      "key": "ui.chronicle.trend.yuan",
+      "zhTW": "{0}占了河北四個州，手下有一大堆謀士，眼睛一直盯著黃河對岸。",
+      "screen": "season-chronicle",
+      "maxWidth": 35,
+      "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+    },
+    {
+      "key": "ui.chronicle.trend.liuzhang",
+      "zhTW": "{0}把益州的大門關好，山路又難走，裡面的人日子過得很平靜。",
+      "screen": "season-chronicle",
+      "maxWidth": 34,
+      "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+    },
+    {
+      "key": "ui.chronicle.trend.mateng",
+      "zhTW": "{0}在西涼帶著騎兵跑來跑去，風沙滿天，附近的部族都聽他的。",
+      "screen": "season-chronicle",
+      "maxWidth": 34,
+      "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+    },
+    {
+      "key": "ui.chronicle.trend.nanman",
+      "zhTW": "{0}在南中集合了一群藤甲兵，躲在樹林裡，邊境的人都很緊張。",
+      "screen": "season-chronicle",
+      "maxWidth": 34,
+      "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+    },
+    {
+      "key": "ui.chronicle.trend.dongzhuo",
+      "zhTW": "{0}帶著皇帝占住洛陽，騎兵在街上橫衝直撞，大臣都氣在心裡不敢說。",
+      "screen": "season-chronicle",
+      "maxWidth": 37,
+      "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+    },
+    {
+      "key": "ui.chronicle.trend.sunjian",
+      "zhTW": "{0}帶兵往北走，一路打個不停，大家都叫他江東猛虎。",
+      "screen": "season-chronicle",
+      "maxWidth": 30,
+      "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+    },
+    {
+      "key": "ui.chronicle.trend.liubiao",
+      "zhTW": "{0}在荊州蓋學校、請老師，那一帶暫時很安穩。",
+      "screen": "season-chronicle",
+      "maxWidth": 27,
+      "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+    },
+    {
+      "key": "ui.chronicle.trend.gongsunzan",
+      "zhTW": "{0}帶著一隊白馬騎兵守幽州，跑過去就是一陣沙。",
+      "screen": "season-chronicle",
+      "maxWidth": 28,
+      "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+    },
+    {
+      "key": "ui.chronicle.trend.taoqian",
+      "zhTW": "{0}守著徐州，勸大家好好種田，只希望人人有飯吃。",
+      "screen": "season-chronicle",
+      "maxWidth": 29,
+      "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+    },
+    {
+      "key": "ui.chronicle.trend.kongrong",
+      "zhTW": "{0}在北海天天請客，家裡坐滿人，酒杯沒空過。",
+      "screen": "season-chronicle",
+      "maxWidth": 27,
+      "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+    },
+    {
+      "key": "ui.chronicle.trend.none",
+      "zhTW": "天下亂糟糟的，各地諸侯都在等機會，誰也不敢先動。",
+      "screen": "season-chronicle",
+      "maxWidth": 28,
+      "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+    },
+    {
+      "key": "ui.chronicle.named.zhang_fei",
+      "zhTW": "昨晚在酒館跟人比力氣，連拍壞三張石桌。",
+      "screen": "season-chronicle",
+      "maxWidth": 23,
+      "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+    },
+    {
+      "key": "ui.chronicle.named.zhuge_liang",
+      "zhTW": "在溪邊研究陣法，把螢火蟲帶回來當燈。",
+      "screen": "season-chronicle",
+      "maxWidth": 22,
+      "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+    },
+    {
+      "key": "ui.chronicle.named.mi_furen",
+      "zhTW": "帶著大家織布，分給受傷士兵的家人。",
+      "screen": "season-chronicle",
+      "maxWidth": 21,
+      "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+    },
+    {
+      "key": "ui.chronicle.gossip.Loyal.0",
+      "zhTW": "天還沒亮就去巡城牆，大家都很安心。",
+      "screen": "season-chronicle",
+      "maxWidth": 21,
+      "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+    },
+    {
+      "key": "ui.chronicle.gossip.Loyal.1",
+      "zhTW": "把自己的薪水分給陣亡弟兄的家人。",
+      "screen": "season-chronicle",
+      "maxWidth": 20,
+      "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+    },
+    {
+      "key": "ui.chronicle.gossip.Brave.0",
+      "zhTW": "在校場一個人舉起大石鼎，全場拍手。",
+      "screen": "season-chronicle",
+      "maxWidth": 21,
+      "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+    },
+    {
+      "key": "ui.chronicle.gossip.Brave.1",
+      "zhTW": "晚上出城抓到一隻大老虎，扛著走回來。",
+      "screen": "season-chronicle",
+      "maxWidth": 22,
+      "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+    },
+    {
+      "key": "ui.chronicle.gossip.Wise.0",
+      "zhTW": "關在房裡讀了三天兵書，出來才喊肚子餓。",
+      "screen": "season-chronicle",
+      "maxWidth": 23,
+      "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+    },
+    {
+      "key": "ui.chronicle.gossip.Wise.1",
+      "zhTW": "跟城裡的名人下棋聊天，對方聽得直點頭。",
+      "screen": "season-chronicle",
+      "maxWidth": 23,
+      "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+    },
+    {
+      "key": "ui.chronicle.gossip.Playful.0",
+      "zhTW": "偷溜去逛廟會，抱回一隻會學話的鸚鵡。",
+      "screen": "season-chronicle",
+      "maxWidth": 22,
+      "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+    },
+    {
+      "key": "ui.chronicle.gossip.Playful.1",
+      "zhTW": "在後院請客划拳，輸了就扮鬼臉給大家看。",
+      "screen": "season-chronicle",
+      "maxWidth": 23,
+      "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+    }
+  ]
+}

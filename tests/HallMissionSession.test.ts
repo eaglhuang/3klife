@@ -2,6 +2,7 @@
  * HallMissionSession — 通用任務服務接進 GameSession：產生、全員候選與原因、派出、委任吃記憶、
  * 換季結算寫武將心智、存讀檔與 v1 舊檔遷移（PROG-2-9148；原 PROG-2-9130 的整合測試改寫）
  */
+import type { HallMissionReportCard } from '../assets/scripts/core/mission/MissionReactionCards';
 import { assert, TestSuite } from './TestRunner';
 import { readFileSync } from 'fs';
 import { join } from 'path';
@@ -281,7 +282,17 @@ export function createHallMissionSessionSuite(): TestSuite {
         const r = await session.missionService!.dispatch({ requestId: rid(), missionId: card.id, generalIds: ['zhang'] });
         if (!r.ok) throw new Error(r.text);
         let lines: string[] = [];
-        for (let i = 0; i < 5 && lines.length === 0; i += 1) lines = (await session.advanceSeason()).hallMissionReport?.lines ?? [];
+        let cards: HallMissionReportCard[] = [];
+        let officerExp = 0;
+        for (let i = 0; i < 5 && lines.length === 0; i += 1) {
+            officerExp = session.officerState.officerExp;
+            const report = (await session.advanceSeason()).hallMissionReport;
+            lines = report?.lines ?? [];
+            cards = report?.cards ?? [];
+        }
+        assert.equals(session.officerState.officerExp - officerExp, cards[0].officerExp, '回報卡的官職經驗＝實際入帳');
+        assert.isTrue((cards[0].fame ?? -1) >= 0, '名聲只增不減，回報不寫扣名聲');
+        assert.isTrue(!!cards[0].story && !!cards[0].titleRef && !!cards[0].keyStats, '回報卡帶經過、任務名與看重的能力');
         assert.equals(1, lines.length, '到期要結算一筆');
         const tag = /^【(大成功|成功|失敗|大失敗)】/.exec(lines[0]);
         assert.isTrue(tag !== null, `成敗標籤在行首：${lines[0]}`);

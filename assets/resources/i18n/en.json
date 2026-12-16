@@ -8539,6 +8539,14 @@
   "ui.mission.ux.back_in": "Back in {0}",
   "ui.mission.ux.recon_done": "Asked everything there is to ask",
   "ui.mission.ux.no_gain": "Can't tell",
+  "ui.mission.ux.board_title": "Mission Board",
+  "ui.mission.ux.tab_extreme": "Extreme",
+  "ui.mission.ux.board_empty": "All missions here have been dispatched. Check back next season.",
+  "ui.mission.ux.running_title": "In Progress",
+  "ui.mission.ux.result_next": "Accept, see next",
+  "ui.mission.ux.result_see_next": "See next",
+  "ui.mission.ux.result_all": "Accept all",
+  "ui.mission.ux.result_progress": "{0} of {1}",
   "battle.rotate.title": "Please rotate your phone",
   "battle.rotate.hint": "If nothing happens, turn off portrait lock first",
   "life.practice.fishing.tensionLegend": "Tension bar: the amber zone means the line is near snapping. Let go when over",
@@ -8724,5 +8732,6 @@
   "season_show.parade.replay": "Replay",
   "season_show.parade.done": "Done",
   "season_show.parade.quiet": "A quiet season across the realm",
-  "season_show.parade.worldGroup": "Realm"
+  "season_show.parade.worldGroup": "Realm",
+  "mission.story.e41f94cb": "You gave up a little profit and earned their lasting friendship."
 }

@@ -7,17 +7,14 @@
  *
  * Unity 對照：一個全螢幕 Panel 的 View 腳本。
  */
-import { BlockInputEvents, Color, Graphics, Label, Mask, Node, Rect, Size, Sprite, SpriteFrame, Texture2D, Tween, tween, UIOpacity, UITransform, Vec3 } from 'cc';
-import type { BigImageHandle } from '../../core/bigimage/BigImageCache';
-import { getBigImageCache } from '../../core/bigimage/BigImageLoaderCc';
-import { sceneArtPath } from '../../core/life/LifeSceneArt';
-import { services } from '../../core/managers/ServiceLoader';
+import { BlockInputEvents, Graphics, Label, Node, Tween, tween, UIOpacity, UITransform, Vec3 } from 'cc';
 import { GeneralPickerSheet } from '../components/GeneralPickerSheet';
 import { GeneralRingAvatar } from '../components/GeneralRingAvatar';
 import type { PickerRect } from '../core/GeneralPickerLayout';
 import { buildMissionDetailScreen, type MissionCell, type MissionDetailContext, type MissionDetailScreenView, type MissionSideButton } from './MissionDetailModel';
 import { missionCellRects, missionConfirmLayout, missionDetailLayout, MISSION_ROW_LABEL_W, type MissionDetailLayout } from './MissionDetailLayout';
-import { MISSION_ICON_SHEET_PATH, missionIconRect, type MissionIcon } from './MissionIconModel';
+import type { MissionIcon } from './MissionIconModel';
+import { C, hex, MissionSceneArt, MissionScreenBase, type Cell } from './MissionScreenBase';
 
 export interface MissionDetailScreenHandlers {
     /** 打聽、多留一季、出發；做完由呼叫端 refresh()，等待期間不收第二次點擊 */
@@ -25,85 +22,27 @@ export interface MissionDetailScreenHandlers {
     onClose(): void;
 }
 
-const C = {
-    back: '#1c130e', panel: '#33211a', cell: '#1a110c', edge: '#8c7040', dim: '#6b5430', gold: '#e2b44e', goldTop: '#f7d883', goldEdge: '#fff0b8', goldLow: '#6e4a14',
-    dark: '#4a3121', darkEdge: '#a88a4e', off: '#5a5049', offText: '#cfc5ba', title: '#f6ead0', sub: '#dcc596', accent: '#ffe3a0',
-    ink: '#2d1b0c', bubble: '#f8ebcb', rank: '#8a5a24', chance: '#2f7a3c', bad: '#ff9a86', badEdge: '#c0503c',
-};
-const hex = (value: string, alpha = 255): Color => {
-    const color = new Color().fromHEX(value);
-    color.a = alpha;
-    return color;
-};
-
-interface Button { node: Node; bg: Graphics; label: Label; sub: Label; icon: Sprite; enabled: boolean; press: () => void }
-interface Cell { node: Node; bg: Graphics; icon: Sprite; value: Label; label: Label }
-
-let _icons: Promise<Map<MissionIcon, SpriteFrame>> | null = null;
-/** 圖集只載一次，用到的格子才切；失敗下次重試 */
-function loadIcon(icon: MissionIcon): Promise<SpriteFrame> {
-    _icons ??= Promise.resolve(new Map<MissionIcon, SpriteFrame>());
-    return Promise.all([_icons, services().resource.loadSpriteFrame(MISSION_ICON_SHEET_PATH)]).then(([cache, source]) => {
-        let frame = cache.get(icon);
-        if (!frame) {
-            const r = missionIconRect(icon);
-            frame = new SpriteFrame();
-            // 先給貼圖再設範圍：設貼圖會把範圍重設成整張
-            frame.texture = source.texture as Texture2D;
-            frame.rect = new Rect(r.x, r.y, r.width, r.height);
-            frame.originalSize = new Size(r.width, r.height);
-            cache.set(icon, frame);
-        }
-        return frame;
-    });
-}
-
-export class MissionDetailScreen {
-    public readonly node: Node;
-    private readonly _parent: Node;
-    private readonly _root: Node;
-    private readonly _shade: Graphics;
-    private readonly _bg: Graphics;
-    private readonly _texts = new Map<string, Label>();
-    private readonly _sceneMask: Mask;
-    private readonly _scene: Sprite;
-    private readonly _sceneFade: Graphics;
+export class MissionDetailScreen extends MissionScreenBase<MissionDetailLayout> {
+    private readonly _scene: MissionSceneArt;
     private readonly _sceneOver: Graphics;
     private readonly _avatar: GeneralRingAvatar;
-    private readonly _buttons = new Map<string, Button>();
     private readonly _cells: Cell[] = [];
     /** 出發確認：蓋在詳情上的另一層，用同一套畫法 */
     private readonly _confirm: Node;
     private readonly _confirmInk: Graphics;
     private readonly _confirmAvatar: GeneralRingAvatar;
     private readonly _confirmCells: Cell[] = [];
-    /** 目前畫在哪一層：詳情或確認 */
-    private _layer: Node;
-    private _ink: Graphics;
     private readonly _picker: GeneralPickerSheet;
-    private _layout: MissionDetailLayout = missionDetailLayout(1920, 886);
     private _missionId = '';
     private _context: (() => MissionDetailContext) | null = null;
     private _handlers: MissionDetailScreenHandlers | null = null;
     private _selectedId: string | null = null;
     private _view: MissionDetailScreenView | null = null;
     private _busy = false;
-    private _art: BigImageHandle<SpriteFrame> | null = null;
-    private _artPath = '';
 
     constructor(parent: Node) {
-        this._parent = parent;
-        this.node = this._child('MissionDetailScreen', parent);
-        this.node.addComponent(BlockInputEvents);
-        this.node.addComponent(UIOpacity);
-        this._shade = this._child('Shade', this.node).addComponent(Graphics);
-        this._root = this._child('Root', this.node);
-        this._bg = this._child('Bg', this._root).addComponent(Graphics);
-        const mask = this._child('Scene', this._root);
-        this._sceneMask = mask.addComponent(Mask);
-        this._sceneMask.type = Mask.Type.GRAPHICS_STENCIL;
-        this._scene = this._sprite('Art', mask);
-        this._sceneFade = this._child('Fade', mask).addComponent(Graphics);
+        super(parent, 'MissionDetailScreen');
+        this._scene = new MissionSceneArt(this._root);
         this._sceneOver = this._child('SceneOver', this._root).addComponent(Graphics);
         this._avatar = new GeneralRingAvatar(this._root, 172, 'Who');
         this._avatar.node.on(Node.EventType.TOUCH_END, this._openPicker, this);
@@ -112,15 +51,7 @@ export class MissionDetailScreen {
         this._confirmInk = this._child('Bg', this._confirm).addComponent(Graphics);
         this._confirmAvatar = new GeneralRingAvatar(this._confirm, 176, 'Who');
         this._confirm.active = false;
-        this._layer = this._root;
-        this._ink = this._bg;
         this._picker = new GeneralPickerSheet(this.node);
-        parent.on(Node.EventType.SIZE_CHANGED, this._onResize, this);
-        this.node.active = false;
-    }
-
-    public get isOpen(): boolean {
-        return this.node.active;
     }
 
     /** context 每次重畫都會再呼叫一次，拿到最新的季節與庫存。任務不存在回 false */
@@ -131,16 +62,12 @@ export class MissionDetailScreen {
         this._selectedId = selectedId;
         this._busy = false;
         this._confirm.active = false;
-        this.node.active = true;
-        this.node.setSiblingIndex(this._parent.children.length - 1);
+        this._bringUp();
         if (!this.refresh()) {
             this.close();
             return false;
         }
-        const opacity = this.node.getComponent(UIOpacity)!;
-        Tween.stopAllByTarget(opacity);
-        opacity.opacity = 0;
-        tween(opacity).to(0.14, { opacity: 255 }).start();
+        this._fadeIn();
         return true;
     }
 
@@ -179,22 +106,20 @@ export class MissionDetailScreen {
         this._picker.close();
         this._closeConfirm();
         this._avatar.clear();
-        this._releaseArt();
-        Tween.stopAllByTarget(this.node.getComponent(UIOpacity)!);
+        this._scene.release();
         this._context = null;
         this._handlers = null;
         this._view = null;
-        this.node.active = false;
+        this._hide();
     }
 
     public destroy(): void {
         this.close();
         this._picker.destroy();
-        if (this._parent.isValid) this._parent.off(Node.EventType.SIZE_CHANGED, this._onResize, this);
-        this.node.destroy();
+        super.destroy();
     }
 
-    private _onResize(): void {
+    protected _onResize(): void {
         if (this._view) this._render(this._view);
     }
 
@@ -248,18 +173,7 @@ export class MissionDetailScreen {
     // ── 畫面 ──
 
     private _render(v: MissionDetailScreenView): void {
-        const size = this._parent.getComponent(UITransform)!.contentSize;
-        const L = this._layout = missionDetailLayout(size.width, size.height);
-        this.node.getComponent(UITransform)!.setContentSize(size.width, size.height);
-        this._shade.node.getComponent(UITransform)!.setContentSize(size.width, size.height);
-        this._shade.clear();
-        this._shade.fillColor = hex(C.back);
-        this._shade.rect(-size.width / 2, -size.height / 2, size.width, size.height);
-        this._shade.fill();
-        this._root.setScale(L.scale, L.scale, 1);
-        this._root.getComponent(UITransform)!.setContentSize(L.w, L.h);
-        this._bg.clear();
-
+        const L = this._beginPage(missionDetailLayout);
         this._button('back', L.back, { label: '‹', size: 60, kind: 'dark', press: () => this._handlers?.onClose() });
         this._button('close', L.close, { label: '✕', size: 44, kind: 'dark', press: () => this._handlers?.onClose() });
         this._text('title', v.title, L.title, 46, C.title, 'left', true);
@@ -325,34 +239,19 @@ export class MissionDetailScreen {
     }
 
     private _renderScene(v: MissionDetailScreenView, r: PickerRect): void {
-        const node = this._sceneMask.node;
-        this._place(node, r);
-        const shape = node.getComponent(Graphics)!;
-        shape.clear();
-        shape.fillColor = Color.WHITE;
-        shape.roundRect(-r.w / 2, -r.h / 2, r.w, r.h, 22);
-        shape.fill();
-        this._loadArt(v.scene, r);
+        this._place(this._scene.node, r);
+        this._scene.render(v.scene, r.w, r.h, 22, Math.min(r.h * 0.6, 290));
         const g = this._sceneOver;
         this._place(g.node, r);
         g.clear();
-        // 下半部越往下越暗，字才看得清楚：每層都從底部畫起、疊越多越暗，不會有接縫
-        const fade = this._sceneFade;
-        fade.clear();
-        fade.fillColor = hex(C.back, 22);
-        const fadeH = Math.min(r.h * 0.6, 290);
-        for (let i = 1; i <= 28; i++) {
-            fade.rect(-r.w / 2, -r.h / 2, r.w, fadeH * i / 28);
-            fade.fill();
-        }
         g.strokeColor = hex(C.darkEdge);
         g.lineWidth = 5;
         g.roundRect(-r.w / 2, -r.h / 2, r.w, r.h, 22);
         g.stroke();
         const top = { x: r.x + 18, y: r.y + 16, w: 110, h: 50 };
         const right = { x: r.x + r.w - 148, y: top.y, w: 130, h: 50 };
-        this._chip(top, r);
-        this._chip(right, r);
+        this._chip(g, top, r);
+        this._chip(g, right, r);
         this._text('difficulty', v.difficulty, top, 27, C.title, 'center', true);
         this._text('left', v.left, right, 27, C.title, 'center', true);
         const x = r.x + 30;
@@ -363,50 +262,6 @@ export class MissionDetailScreen {
         const label = this._text('todoLabel', v.todo ? v.todoLabel : '', { x, y: bottom - 62, w: 96, h: 44 }, 31, C.accent, 'left', true, Label.Overflow.NONE);
         const used = label.node.getComponent(UITransform)!.width;
         this._text('todo', v.todo, { x: x + used, y: bottom - 62, w: w - used, h: 44 }, 31, C.title, 'left');
-    }
-
-    private _chip(r: PickerRect, scene: PickerRect): void {
-        const g = this._sceneOver;
-        g.fillColor = hex(C.cell, 210);
-        g.strokeColor = hex(C.darkEdge);
-        g.lineWidth = 2.5;
-        g.roundRect(r.x - scene.x - scene.w / 2, scene.h / 2 - (r.y - scene.y) - r.h, r.w, r.h, 20);
-        g.fill();
-        g.stroke();
-    }
-
-    private _loadArt(scene: string, r: PickerRect): void {
-        const path = sceneArtPath(scene);
-        const fit = (): void => {
-            const frame = this._scene.spriteFrame;
-            if (!frame) return;
-            // 填滿不留邊，多的裁掉
-            const k = Math.max(r.w / frame.originalSize.width, r.h / frame.originalSize.height);
-            this._scene.node.getComponent(UITransform)!.setContentSize(frame.originalSize.width * k, frame.originalSize.height * k);
-        };
-        if (!path || path === this._artPath) {
-            fit();
-            return;
-        }
-        this._releaseArt();
-        this._artPath = path;
-        this._art = getBigImageCache().acquire(path.replace(/\/spriteFrame$/, ''), {
-            onFull: (frame) => {
-                if (!this.node.isValid || this._artPath !== path) return;
-                this._scene.spriteFrame = frame;
-                const L = this._layout;
-                r = L.scene;
-                fit();
-            },
-        });
-    }
-
-    private _releaseArt(): void {
-        // 先從畫面拿掉再放開，貼圖才真的釋放
-        this._scene.spriteFrame = null;
-        this._art?.release();
-        this._art = null;
-        this._artPath = '';
     }
 
     private _renderIntel(v: MissionDetailScreenView, r: PickerRect): void {
@@ -485,191 +340,5 @@ export class MissionDetailScreen {
             cell.node.active = i < all.length;
             if (i < all.length) this._renderCell(cell, all[i][0], all[i][1], L.portrait);
         });
-    }
-
-    private _renderCell(cell: Cell, data: MissionCell, r: PickerRect, stacked: boolean): void {
-        this._place(cell.node, r);
-        const short = data.tone === 'short';
-        this._box(cell.bg, r.w, r.h, 16, short ? '#3d1712' : C.cell, short ? C.badEdge : data.tone === 'secret' ? C.darkEdge : C.dim);
-        this._setIcon(cell.icon, data.icon);
-        const icon = stacked ? 46 : 58;
-        cell.icon.node.getComponent(UITransform)!.setContentSize(icon, icon);
-        cell.value.string = data.value;
-        cell.label.string = data.label;
-        cell.label.color = hex(short ? C.bad : C.sub);
-        cell.value.color = hex(short ? C.bad : C.title);
-        const put = (label: Label, w: number, h: number, x: number, y: number): void => {
-            label.node.getComponent(UITransform)!.setContentSize(w, h);
-            label.node.setPosition(x, y, 0);
-            label.horizontalAlign = stacked ? Label.HorizontalAlign.CENTER : Label.HorizontalAlign.LEFT;
-        };
-        if (stacked) {
-            cell.icon.node.setPosition(0, r.h / 2 - 34, 0);
-            put(cell.value, r.w - 12, 42, 0, -10);
-            put(cell.label, r.w - 12, 34, 0, -46);
-            return;
-        }
-        const pad = Math.max(10, Math.min(26, r.w * 0.08));
-        const left = -r.w / 2 + pad + icon + 12;
-        const w = r.w / 2 - 8 - left;
-        cell.icon.node.setPosition(-r.w / 2 + pad + icon / 2, 0, 0);
-        put(cell.value, w, 46, left + w / 2, 19);
-        put(cell.label, w, 36, left + w / 2, -22);
-    }
-
-    private _makeCell(): Cell {
-        const node = this._child('Cell', this._layer);
-        const bg = this._child('Bg', node).addComponent(Graphics);
-        return { node, bg, icon: this._sprite('Icon', node), value: this._label('Value', node, 35, C.title, 'left', true), label: this._label('Label', node, 27, C.sub, 'left') };
-    }
-
-    private _setIcon(sprite: Sprite, icon: MissionIcon): void {
-        const tagged = sprite as Sprite & { _missionIcon?: MissionIcon };
-        if (tagged._missionIcon === icon && sprite.spriteFrame) return;
-        tagged._missionIcon = icon;
-        void loadIcon(icon).then((frame) => {
-            if (sprite.isValid && tagged._missionIcon === icon) sprite.spriteFrame = frame;
-        }).catch(() => undefined);
-    }
-
-    private _button(name: string, r: PickerRect | null, view: { label: string; sub?: string; icon?: MissionIcon; size: number; kind: 'gold' | 'dark' | 'off'; press: () => void }): void {
-        let button = this._buttons.get(name);
-        if (!button) {
-            const node = this._child(`Btn_${name}`, this._layer);
-            const bg = this._child('Bg', node).addComponent(Graphics);
-            const made: Button = { node, bg, label: this._label('Label', node, view.size, C.title, 'center', true), sub: this._label('Sub', node, 26, C.sub, view.icon ? 'left' : 'center'), icon: this._sprite('Icon', node), enabled: true, press: view.press };
-            const scale = (on: boolean): void => node.setScale(on ? 0.97 : 1, on ? 0.97 : 1, 1);
-            node.on(Node.EventType.TOUCH_START, () => { if (made.enabled) scale(true); });
-            node.on(Node.EventType.TOUCH_CANCEL, () => scale(false));
-            node.on(Node.EventType.TOUCH_END, () => {
-                scale(false);
-                if (made.enabled) made.press();
-            });
-            this._buttons.set(name, made);
-            button = made;
-        }
-        button.node.active = !!r;
-        if (!r) return;
-        button.enabled = view.kind !== 'off';
-        button.press = view.press;
-        this._place(button.node, r);
-        const gold = view.kind === 'gold';
-        const off = view.kind === 'off';
-        const g = button.bg;
-        g.clear();
-        if (gold) {
-            g.fillColor = hex(C.goldLow);
-            g.roundRect(-r.w / 2, -r.h / 2 - 9, r.w, r.h, 24);
-            g.fill();
-        }
-        const radius = Math.min(24, r.h / 2);
-        g.fillColor = hex(gold ? C.gold : off ? C.off : C.dark);
-        g.roundRect(-r.w / 2, -r.h / 2, r.w, r.h, radius);
-        g.fill();
-        if (gold) {
-            g.fillColor = hex(C.goldTop, 150);
-            g.roundRect(-r.w / 2 + 4, 0, r.w - 8, r.h / 2 - 4, 20);
-            g.fill();
-        }
-        g.strokeColor = hex(gold ? C.goldEdge : off ? '#80746a' : C.darkEdge);
-        g.lineWidth = 3;
-        g.roundRect(-r.w / 2, -r.h / 2, r.w, r.h, radius);
-        g.stroke();
-        const withIcon = !!view.icon;
-        button.icon.node.active = withIcon;
-        button.sub.node.active = !!view.sub;
-        const left = withIcon ? -r.w / 2 + 92 : -r.w / 2 + 12;
-        const w = r.w / 2 - 10 - left;
-        if (view.icon) {
-            this._setIcon(button.icon, view.icon);
-            button.icon.node.getComponent(UITransform)!.setContentSize(56, 56);
-            button.icon.node.setPosition(-r.w / 2 + 50, 0, 0);
-            button.icon.color = off ? new Color(150, 150, 150, 255) : Color.WHITE;
-        }
-        button.label.string = view.label;
-        button.label.color = hex(gold ? C.ink : off ? C.offText : C.title);
-        button.label.horizontalAlign = withIcon ? Label.HorizontalAlign.LEFT : Label.HorizontalAlign.CENTER;
-        button.label.node.getComponent(UITransform)!.setContentSize(w, view.sub ? 44 : r.h - 8);
-        button.label.node.setPosition(left + w / 2, view.sub ? 20 : 0, 0);
-        button.sub.string = view.sub ?? '';
-        button.sub.color = hex(off ? C.offText : C.sub);
-        button.sub.node.getComponent(UITransform)!.setContentSize(w, 36);
-        button.sub.node.setPosition(left + w / 2, -22, 0);
-    }
-
-    /** 同名文字重用同一個節點；rect 為 null 就藏起來 */
-    private _text(name: string, text: string, r: PickerRect | null, size: number, color: string, align: 'left' | 'center' | 'right', bold = false, overflow = Label.Overflow.SHRINK): Label {
-        let label = this._texts.get(name);
-        if (!label) {
-            label = this._label(`Txt_${name}`, this._layer, size, color, align, bold);
-            label.overflow = overflow;
-            this._texts.set(name, label);
-        }
-        label.node.active = !!r && text.length > 0;
-        label.string = text;
-        if (!r) return label;
-        if (overflow === Label.Overflow.NONE) {
-            label.updateRenderData(true);
-            const w = label.node.getComponent(UITransform)!.width;
-            label.node.setPosition(r.x + w / 2 - this._layout.w / 2, this._layout.h / 2 - r.y - r.h / 2, 0);
-        } else this._place(label.node, r);
-        return label;
-    }
-
-    private _panel(r: PickerRect, radius: number, fill: string, stroke?: string): void {
-        const g = this._ink;
-        const x = r.x - this._layout.w / 2;
-        const y = this._layout.h / 2 - r.y - r.h;
-        g.fillColor = hex(fill);
-        if (radius > 0) g.roundRect(x, y, r.w, r.h, radius);
-        else g.rect(x, y, r.w, r.h);
-        g.fill();
-        if (!stroke) return;
-        g.strokeColor = hex(stroke);
-        g.lineWidth = 3;
-        g.stroke();
-    }
-
-    private _box(g: Graphics, w: number, h: number, radius: number, fill: string, stroke: string): void {
-        g.clear();
-        g.fillColor = hex(fill);
-        g.strokeColor = hex(stroke);
-        g.lineWidth = 3;
-        g.roundRect(-w / 2, -h / 2, w, h, radius);
-        g.fill();
-        g.stroke();
-    }
-
-    private _place(node: Node, r: Readonly<PickerRect>): void {
-        node.getComponent(UITransform)!.setContentSize(r.w, r.h);
-        node.setPosition(r.x + r.w / 2 - this._layout.w / 2, this._layout.h / 2 - r.y - r.h / 2, 0);
-    }
-
-    private _label(name: string, parent: Node, size: number, color: string, align: 'left' | 'center' | 'right', bold = false): Label {
-        const label = this._child(name, parent).addComponent(Label);
-        label.fontSize = size;
-        label.lineHeight = Math.round(size * 1.3);
-        label.isBold = bold;
-        label.color = hex(color);
-        label.horizontalAlign = align === 'left' ? Label.HorizontalAlign.LEFT : align === 'right' ? Label.HorizontalAlign.RIGHT : Label.HorizontalAlign.CENTER;
-        label.verticalAlign = Label.VerticalAlign.CENTER;
-        label.overflow = Label.Overflow.SHRINK;
-        label.enableWrapText = false;
-        return label;
-    }
-
-    private _sprite(name: string, parent: Node): Sprite {
-        const sprite = this._child(name, parent).addComponent(Sprite);
-        sprite.sizeMode = Sprite.SizeMode.CUSTOM;
-        sprite.trim = false;
-        return sprite;
-    }
-
-    private _child(name: string, parent: Node): Node {
-        const node = new Node(name);
-        node.layer = parent.layer;
-        node.addComponent(UITransform);
-        parent.addChild(node);
-        return node;
     }
 }
