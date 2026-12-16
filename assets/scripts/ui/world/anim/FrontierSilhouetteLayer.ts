@@ -195,7 +195,8 @@ export class FrontierSilhouetteLayer {
         m.setScale(k, k, 1);
         if (want === 'alert') {
             m.setRotationFromEuler(0, 0, 0);
-            m.setPosition(x, y + 22 * iconScale, 0);
+            // 旗子放在帳篷側邊而不是正上方：上緣部族的旗才不會被地圖框切掉
+            m.setPosition(x + 26 * iconScale, y + 6 * iconScale, 0);
         } else {
             const deg = (Math.atan2(dirY, dirX) * 180) / Math.PI - 90;
             m.setRotationFromEuler(0, 0, deg);
@@ -277,9 +278,9 @@ export class FrontierSilhouetteLayer {
         const sy = y0 + uy * 34;
         const ex = x1 - ux * 10;
         const ey = y1 - uy * 10;
-        const m = /^#?([0-9a-fA-F]{6})$/.exec(tribeColorHex(tribeId));
-        const v = m ? parseInt(m[1], 16) : 0x8a2a20;
-        const c = new Color((v >> 16) & 255, (v >> 8) & 255, v & 255, 255);
+        // 與來犯紅旗同系的紅色（部族色偏青會像河）
+        void tribeId;
+        const c = new Color(200, 38, 28, 255);
         g.strokeColor = c;
         g.fillColor = c;
         g.lineWidth = 5;
@@ -287,8 +288,8 @@ export class FrontierSilhouetteLayer {
         g.lineTo(ex, ey);
         g.stroke();
         g.moveTo(ex, ey);
-        g.lineTo(ex - ux * 20 - uy * 10, ey - uy * 20 + ux * 10);
-        g.lineTo(ex - ux * 20 + uy * 10, ey - uy * 20 - ux * 10);
+        g.lineTo(ex - ux * 28 - uy * 14, ey - uy * 28 + ux * 14);
+        g.lineTo(ex - ux * 28 + uy * 14, ey - uy * 28 - ux * 14);
         g.close();
         g.fill();
     }
