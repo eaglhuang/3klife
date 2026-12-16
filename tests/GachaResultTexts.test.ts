@@ -6,7 +6,7 @@ import * as path from 'path';
 import { autoDuplicateNotice } from '../assets/scripts/core/systems/FirstYearDuplicateRoutes';
 import { gachaResultBadges, gachaResultTitle } from '../assets/scripts/core/systems/GachaResultTexts';
 import { repullSpend } from '../assets/scripts/core/gacha/GachaButtonRules';
-import { heroBustCropRect } from '../assets/scripts/ui/core/GachaResultRanking';
+import { heroBustCropRect, heroRarityText } from '../assets/scripts/ui/core/GachaResultRanking';
 import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 import { assert, TestSuite } from './TestRunner';
 
@@ -94,6 +94,11 @@ export function createGachaResultTextsSuite(): TestSuite {
         assert.equals('銅錢符 1,500/20', Object.values(repullSpend(pool, 10, { bronze: 20, gems: 0 })).join('/'));
         const mixed = { currencies: ['tickets' as const, 'gems' as const], singleCost: 150, tenCost: 1500 };
         assert.equals('召喚券 3＋靈玉 1,050/3＋2,000', Object.values(repullSpend(mixed, 10, { tickets: 3, gems: 2000 })).join('/'));
+    });
+
+    suite.test('只有 SSR 寫「絕世登場」', () => {
+        assert.equals('SSR · 絕世登場', heroRarityText('legendary'));
+        assert.equals('SR|R|UR', ['epic', 'rare', 'mythic'].map(heroRarityText).join('|'));
     });
 
     suite.test('全身立繪裁成半身（直式寬框裁到腰），方形頭像不裁高度', () => {

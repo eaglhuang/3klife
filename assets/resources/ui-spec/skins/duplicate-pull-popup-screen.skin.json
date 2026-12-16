@@ -529,15 +529,15 @@
     },
     "dup.hero.bg.SR": {
       "kind": "color-rect",
-      "color": "#2A1238",
+      "color": "#0E1F33",
       "alpha": 255,
       "cornerRadius": 14,
       "borderWidth": 4,
-      "borderColor": "#9C27B0"
+      "borderColor": "#2196F3"
     },
     "dup.rarity.bg.SR": {
       "kind": "color-rect",
-      "color": "#9C27B0",
+      "color": "#2196F3",
       "alpha": 255,
       "cornerRadius": 8
     },
@@ -554,15 +554,15 @@
     },
     "dup.hero.bg.SSR": {
       "kind": "color-rect",
-      "color": "#3A1010",
+      "color": "#2A1238",
       "alpha": 255,
       "cornerRadius": 14,
       "borderWidth": 5,
-      "borderColor": "#D32F2F"
+      "borderColor": "#9C27B0"
     },
     "dup.rarity.bg.SSR": {
       "kind": "color-rect",
-      "color": "#D32F2F",
+      "color": "#9C27B0",
       "alpha": 255,
       "cornerRadius": 8
     },

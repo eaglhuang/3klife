@@ -64,6 +64,12 @@ export function pullResultRarityLabel(rarityTier: string | null | undefined): st
     }
 }
 
+/** 大圖旁的稀有度文字：規格只把「絕世」給 SSR，其他等級只寫等級 */
+export function heroRarityText(rarityTier: string | null | undefined): string {
+    const label = pullResultRarityLabel(rarityTier);
+    return label === 'SSR' ? `${label} · 絕世登場` : label;
+}
+
 const RARITY_LABEL_RANK: Readonly<Record<string, number>> = { UR: 5, SSR: 4, SR: 3, R: 2, N: 1 };
 
 /**

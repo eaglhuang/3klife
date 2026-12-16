@@ -20,7 +20,7 @@ import { DESTINY_POOL_ID } from '../../core/systems/DestinyPool';
 import { parseGachaMainPools, type GachaCurrencyId, type GachaMainPoolConfig } from '../../core/gacha/GachaApi';
 import type { RewardGachaPort, RewardGachaPullOutcome } from '../../core/gacha/RewardGachaPull';
 import {
-    commercialDisplayTier, countPullResultRarities, coverCropRect, fitContain, pickTopGachaResult, pullResultRarityLabel,
+    commercialDisplayTier, countPullResultRarities, coverCropRect, fitContain, heroRarityText, pickTopGachaResult, pullResultRarityLabel,
     raritySummaryCellActives, raritySummarySlots, renderedBoxAspect, heroBustCropRect,
 } from './GachaResultRanking';
 import { buildHeroSlotAliases, buildResultSlotAliases, gachaCardStars, gachaLayoutNodeSlotId, toGachaCardTier } from './GachaResultCardTheme';
@@ -409,7 +409,7 @@ export class GachaFlowCoordinator {
             GachaPullResult_sum_high: raritySlots[0],
             GachaPullResult_sum_mid: raritySlots[1],
             GachaPullResult_sum_low: raritySlots[2],
-            GachaPullResult_hero_rarity: topResult ? `${this._toPullResultRarityLabel(commercialDisplayTier(topResult))} · 絕世登場` : '絕世名將',
+            GachaPullResult_hero_rarity: topResult ? heroRarityText(commercialDisplayTier(topResult)) : '絕世名將',
             GachaPullResult_hero_name: topResult ? `${topResult.general.name}${topResult.general.courtesyName ? ` · ${topResult.general.courtesyName}` : ''}` : '絕世名將',
             GachaPullResult_hero_desc: heroLine ?? (topResult ? (topResult.general.description || '義薄雲天 · 威震華夏 · 萬世流芳') : '名揚四海 · 天下歸心'),
             // 宿命池等有專屬文案時覆蓋
@@ -473,7 +473,7 @@ export class GachaFlowCoordinator {
         if (!entry) return;
         if (refreshTexts) {
             binder.setTexts({
-                GachaPullResult_hero_rarity: `${this._toPullResultRarityLabel(commercialDisplayTier(entry))} · 絕世登場`,
+                GachaPullResult_hero_rarity: heroRarityText(commercialDisplayTier(entry)),
                 GachaPullResult_hero_name: `${entry.general.name}${entry.general.courtesyName ? ` · ${entry.general.courtesyName}` : ''}`,
                 GachaPullResult_hero_desc: showcaseDesc(entry.general, this._showcaseLines),
             });

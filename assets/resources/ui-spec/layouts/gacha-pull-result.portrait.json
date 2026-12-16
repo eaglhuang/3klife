@@ -1734,7 +1734,7 @@
                 "type": "container",
                 "name": "GachaPullResult_summary",
                 "widget": {
-                  "top": 728,
+                  "top": 716,
                   "left": 0
                 },
                 "width": 1036,
@@ -1761,7 +1761,9 @@
                         "text": "",
                         "styleSlot": "auto.gacha-pull-result.gachapullresult_sum_high",
                         "textKey": "auto.gacha-pull-result.gacha-pull-result-sum-high",
-                        "fontSize": 28
+                        "fontSize": 28,
+                        "height": 48,
+                        "width": 160
                       }
                     ],
                     "skinLayers": [
@@ -1773,7 +1775,8 @@
                         "width": 14,
                         "height": 14
                       }
-                    ]
+                    ],
+                    "height": 48
                   },
                   {
                     "type": "container",
@@ -1791,7 +1794,9 @@
                         "text": "",
                         "styleSlot": "auto.gacha-pull-result.gachapullresult_sum_mid",
                         "textKey": "auto.gacha-pull-result.gacha-pull-result-sum-mid",
-                        "fontSize": 28
+                        "fontSize": 28,
+                        "height": 48,
+                        "width": 160
                       }
                     ],
                     "skinLayers": [
@@ -1803,7 +1808,8 @@
                         "width": 14,
                         "height": 14
                       }
-                    ]
+                    ],
+                    "height": 48
                   },
                   {
                     "type": "container",
@@ -1821,7 +1827,9 @@
                         "text": "",
                         "styleSlot": "auto.gacha-pull-result.gachapullresult_sum_low",
                         "textKey": "auto.gacha-pull-result.gacha-pull-result-sum-low",
-                        "fontSize": 28
+                        "fontSize": 28,
+                        "height": 48,
+                        "width": 160
                       }
                     ],
                     "skinLayers": [
@@ -1833,7 +1841,8 @@
                         "width": 14,
                         "height": 14
                       }
-                    ]
+                    ],
+                    "height": 48
                   }
                 ]
               },

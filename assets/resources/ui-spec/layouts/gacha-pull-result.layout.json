@@ -1715,7 +1715,9 @@
                         "name": "GachaPullResult_sum_high",
                         "text": "",
                         "styleSlot": "auto.gacha-pull-result.gachapullresult_sum_high",
-                        "textKey": "auto.gacha-pull-result.gacha-pull-result-sum-high"
+                        "textKey": "auto.gacha-pull-result.gacha-pull-result-sum-high",
+                        "height": 40,
+                        "width": 90
                       }
                     ],
                     "skinLayers": [
@@ -1727,7 +1729,8 @@
                         "width": 14,
                         "height": 14
                       }
-                    ]
+                    ],
+                    "height": 40
                   },
                   {
                     "type": "container",
@@ -1744,7 +1747,9 @@
                         "name": "GachaPullResult_sum_mid",
                         "text": "",
                         "styleSlot": "auto.gacha-pull-result.gachapullresult_sum_mid",
-                        "textKey": "auto.gacha-pull-result.gacha-pull-result-sum-mid"
+                        "textKey": "auto.gacha-pull-result.gacha-pull-result-sum-mid",
+                        "height": 40,
+                        "width": 90
                       }
                     ],
                     "skinLayers": [
@@ -1756,7 +1761,8 @@
                         "width": 14,
                         "height": 14
                       }
-                    ]
+                    ],
+                    "height": 40
                   },
                   {
                     "type": "container",
@@ -1773,7 +1779,9 @@
                         "name": "GachaPullResult_sum_low",
                         "text": "",
                         "styleSlot": "auto.gacha-pull-result.gachapullresult_sum_low",
-                        "textKey": "auto.gacha-pull-result.gacha-pull-result-sum-low"
+                        "textKey": "auto.gacha-pull-result.gacha-pull-result-sum-low",
+                        "height": 40,
+                        "width": 90
                       }
                     ],
                     "skinLayers": [
@@ -1785,7 +1793,8 @@
                         "width": 14,
                         "height": 14
                       }
-                    ]
+                    ],
+                    "height": 40
                   }
                 ]
               },

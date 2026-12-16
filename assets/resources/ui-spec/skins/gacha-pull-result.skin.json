@@ -1828,12 +1828,12 @@
         "angle": 180,
         "stops": [
           {
-            "color": "#9C27B0",
+            "color": "#2196F3",
             "offset": 0,
             "opacity": 0.45
           },
           {
-            "color": "#34104A",
+            "color": "#0C2A52",
             "offset": 0.45
           },
           {
@@ -1850,7 +1850,7 @@
       "opacity": 0,
       "cornerRadius": 12,
       "borderWidth": 4,
-      "borderColor": "#9C27B0"
+      "borderColor": "#2196F3"
     },
     "gacha.card.SR.gloss": {
       "kind": "gradient-rect",
@@ -1907,18 +1907,18 @@
         "angle": 180,
         "stops": [
           {
-            "color": "#9C27B0",
+            "color": "#2196F3",
             "offset": 0
           },
           {
-            "color": "#4A148C",
+            "color": "#0D47A1",
             "offset": 1
           }
         ]
       },
       "cornerRadius": 6,
       "borderWidth": 2,
-      "borderColor": "#E1A6F0"
+      "borderColor": "#8CCBFF"
     },
     "gacha.card.SR.tag": {
       "kind": "label-style",
@@ -1954,7 +1954,7 @@
       },
       "cornerRadius": 0,
       "borderWidth": 1,
-      "borderColor": "#9C27B0"
+      "borderColor": "#2196F3"
     },
     "gacha.card.SR.name": {
       "kind": "label-style",
@@ -1975,7 +1975,7 @@
       "fontSize": 14,
       "lineHeight": 20,
       "letterSpacing": 3,
-      "color": "#E1A6F0",
+      "color": "#8CCBFF",
       "outlineColor": "colorOutlineDark",
       "outlineWidth": 2,
       "horizontalAlign": "CENTER",
@@ -1990,7 +1990,7 @@
         "angle": 180,
         "stops": [
           {
-            "color": "#34104A",
+            "color": "#0C2A52",
             "offset": 0,
             "opacity": 0.94
           },
@@ -2003,7 +2003,7 @@
       },
       "cornerRadius": 10,
       "borderWidth": 2,
-      "borderColor": "#9C27B0"
+      "borderColor": "#2196F3"
     },
     "gacha.card.SR.hero": {
       "kind": "label-style",
@@ -2011,7 +2011,7 @@
       "fontSize": 22,
       "lineHeight": 31,
       "letterSpacing": 1.76,
-      "color": "#E1A6F0",
+      "color": "#8CCBFF",
       "outlineColor": "colorOutlineDark",
       "outlineWidth": 2,
       "horizontalAlign": "CENTER",
@@ -2026,12 +2026,12 @@
         "angle": 180,
         "stops": [
           {
-            "color": "#D32F2F",
+            "color": "#9C27B0",
             "offset": 0,
             "opacity": 0.45
           },
           {
-            "color": "#4A1010",
+            "color": "#34104A",
             "offset": 0.45
           },
           {
@@ -2048,7 +2048,7 @@
       "opacity": 0,
       "cornerRadius": 12,
       "borderWidth": 5,
-      "borderColor": "#D32F2F"
+      "borderColor": "#9C27B0"
     },
     "gacha.card.SSR.gloss": {
       "kind": "gradient-rect",
@@ -2105,18 +2105,18 @@
         "angle": 180,
         "stops": [
           {
-            "color": "#D32F2F",
+            "color": "#9C27B0",
             "offset": 0
           },
           {
-            "color": "#7F1414",
+            "color": "#4A148C",
             "offset": 1
           }
         ]
       },
       "cornerRadius": 6,
       "borderWidth": 2,
-      "borderColor": "#FFB0A8"
+      "borderColor": "#E1A6F0"
     },
     "gacha.card.SSR.tag": {
       "kind": "label-style",
@@ -2152,7 +2152,7 @@
       },
       "cornerRadius": 0,
       "borderWidth": 1,
-      "borderColor": "#D32F2F"
+      "borderColor": "#9C27B0"
     },
     "gacha.card.SSR.name": {
       "kind": "label-style",
@@ -2173,7 +2173,7 @@
       "fontSize": 14,
       "lineHeight": 20,
       "letterSpacing": 3,
-      "color": "#FFB0A8",
+      "color": "#E1A6F0",
       "outlineColor": "colorOutlineDark",
       "outlineWidth": 2,
       "horizontalAlign": "CENTER",
@@ -2188,7 +2188,7 @@
         "angle": 180,
         "stops": [
           {
-            "color": "#4A1010",
+            "color": "#34104A",
             "offset": 0,
             "opacity": 0.94
           },
@@ -2201,7 +2201,7 @@
       },
       "cornerRadius": 10,
       "borderWidth": 2,
-      "borderColor": "#D32F2F"
+      "borderColor": "#9C27B0"
     },
     "gacha.card.SSR.hero": {
       "kind": "label-style",
@@ -2209,7 +2209,7 @@
       "fontSize": 22,
       "lineHeight": 31,
       "letterSpacing": 1.76,
-      "color": "#FFB0A8",
+      "color": "#E1A6F0",
       "outlineColor": "colorOutlineDark",
       "outlineWidth": 2,
       "horizontalAlign": "CENTER",
