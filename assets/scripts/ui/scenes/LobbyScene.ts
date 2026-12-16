@@ -406,6 +406,7 @@ import { UITemplateBinder } from '../core/UITemplateBinder';
 import { startMirrorAmbientMotion } from '../core/UIMirrorAmbientMotion';
 import { runMirrorInfusion } from '../core/UIBloodlineMirrorInfusion';
 import { buildStageAwakenedTexts, buildStageCapRaisedTexts, type MirrorStageResultTexts } from '../core/UIBloodlineMirrorStageResult';
+import { autoDuplicateLines, autoDuplicateRoutes } from '../../core/systems/FirstYearDuplicateRoutes';
 import { starUpAutoOpens, summarizeStarUpBatch, type StarUpBatchEntry, type StarUpBatchSummary } from '../../core/systems/StarUpBatch';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { restoreLobbyMainUi } from '../core/LobbyHallReturn';
@@ -829,7 +830,11 @@ export class LobbyScene extends Component {
         for (const general of owned) {
             if (!cards.has(general.id)) cards.set(general.id, await this._spiritCardForInfusion(general.id));
         }
-        const choices = await this.askDuplicatePullRoutes(owned.map((general) => ({
+        // 第一年不問：能升星就升星，滿星走復生，最後一行字告知；第二年起才開三選一
+        const session = services().session;
+        const auto = starUpAutoOpens(session.currentYear) ? null : autoDuplicateRoutes(owned, (id) => session.starUpProgress(id));
+        const starsBefore = new Map(owned.map((general) => [general.id, session.starUpProgress(general.id)?.stars ?? null]));
+        const choices = auto ?? await this.askDuplicatePullRoutes(owned.map((general) => ({
             id: general.id,
             name: general.name,
             infusionAvailable: cards.get(general.id) !== null,
@@ -850,6 +855,7 @@ export class LobbyScene extends Component {
         try {
             for (const general of starUpTargetsOf(owned, choices)) {
                 const result = await services().session.addStarUpCard(general.id);
+                if (auto) continue;
                 if (result?.raised) void this._recruitLineToast(general.id, 'star_up').then((line) => this._showToast(line ?? `${general.name} 升至 ★${result.stars}`));
                 else if (result) this._showToast(`${general.name} 同名卡 +1`);
             }
@@ -857,6 +863,10 @@ export class LobbyScene extends Component {
             const collected = this._starUpBatchBuffer;
             this._starUpBatchBuffer = null;
             await this._presentStarUpBatch(summarizeStarUpBatch(collected ?? []));
+        }
+        if (auto) {
+            this._showToast(autoDuplicateLines(auto, (id) => owned.find((general) => general.id === id)?.name ?? id,
+                (id) => starsBefore.get(id) ?? null, (id) => session.starUpProgress(id), (key, ...args) => services().i18n.t(key, ...args)).join('\n'));
         }
         for (const general of infusionTargetsOf(owned, choices)) {
             const card = cards.get(general.id);
