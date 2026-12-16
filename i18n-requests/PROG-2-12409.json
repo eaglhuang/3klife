@@ -1,0 +1,299 @@
+{
+  "task": "PROG-2-12409",
+  "requests": [
+    {
+      "key": "ui.governor.ux.level",
+      "zhTW": "第 {0} 級",
+      "screen": "governor",
+      "maxWidth": 11,
+      "note": "太守府新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.governor.ux.population",
+      "zhTW": "人口",
+      "screen": "governor",
+      "maxWidth": 6,
+      "note": "太守府新畫面；白話"
+    },
+    {
+      "key": "ui.governor.ux.population_max",
+      "zhTW": "最多 {0}",
+      "screen": "governor",
+      "maxWidth": 10,
+      "note": "太守府新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.governor.ux.morale",
+      "zhTW": "民心",
+      "screen": "governor",
+      "maxWidth": 6,
+      "note": "太守府新畫面；白話"
+    },
+    {
+      "key": "ui.governor.ux.morale_up",
+      "zhTW": "超過 {0}，人口會變多",
+      "screen": "governor",
+      "maxWidth": 16,
+      "note": "太守府新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.governor.ux.morale_full",
+      "zhTW": "人口已經滿了",
+      "screen": "governor",
+      "maxWidth": 10,
+      "note": "太守府新畫面；白話"
+    },
+    {
+      "key": "ui.governor.ux.morale_same",
+      "zhTW": "超過 {0} 人口才會多",
+      "screen": "governor",
+      "maxWidth": 16,
+      "note": "太守府新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.governor.ux.morale_down",
+      "zhTW": "低於 {0}，人口會變少",
+      "screen": "governor",
+      "maxWidth": 16,
+      "note": "太守府新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.governor.ux.income",
+      "zhTW": "這一季進來多少",
+      "screen": "governor",
+      "maxWidth": 11,
+      "note": "太守府新畫面；白話"
+    },
+    {
+      "key": "ui.governor.ux.gold_none",
+      "zhTW": "這一季還沒做商業",
+      "screen": "governor",
+      "maxWidth": 12,
+      "note": "太守府新畫面；白話"
+    },
+    {
+      "key": "ui.governor.ux.gold_other",
+      "zhTW": "這一季做了別的內政",
+      "screen": "governor",
+      "maxWidth": 13,
+      "note": "太守府新畫面；白話"
+    },
+    {
+      "key": "ui.governor.ux.gold_done",
+      "zhTW": "做商業 {0}，已經拿到",
+      "screen": "governor",
+      "maxWidth": 16,
+      "note": "太守府新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.governor.ux.gold_done_bonus",
+      "zhTW": "做商業 {0}，已經拿到；人多再加 {1}，換季才給",
+      "screen": "governor",
+      "maxWidth": 30,
+      "note": "太守府新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.governor.ux.food_base",
+      "zhTW": "固定 {0}",
+      "screen": "governor",
+      "maxWidth": 10,
+      "note": "太守府新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.governor.ux.food_bonus",
+      "zhTW": "固定 {0}，人多再加 {1}",
+      "screen": "governor",
+      "maxWidth": 19,
+      "note": "太守府新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.governor.ux.troops",
+      "zhTW": "城裡的兵",
+      "screen": "governor",
+      "maxWidth": 8,
+      "note": "太守府新畫面；白話"
+    },
+    {
+      "key": "ui.governor.ux.troops_wait",
+      "zhTW": "每季補 {0}，再 {1} 季就滿",
+      "screen": "governor",
+      "maxWidth": 21,
+      "note": "太守府新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.governor.ux.troops_full",
+      "zhTW": "已經滿了",
+      "screen": "governor",
+      "maxWidth": 8,
+      "note": "太守府新畫面；白話"
+    },
+    {
+      "key": "ui.governor.ux.troops_stop",
+      "zhTW": "現在補不了兵",
+      "screen": "governor",
+      "maxWidth": 10,
+      "note": "太守府新畫面；白話"
+    },
+    {
+      "key": "ui.governor.ux.next",
+      "zhTW": "升到第 {0} 級會怎樣",
+      "screen": "governor",
+      "maxWidth": 16,
+      "note": "太守府新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.governor.ux.max",
+      "zhTW": "已經是最高級",
+      "screen": "governor",
+      "maxWidth": 10,
+      "note": "太守府新畫面；白話"
+    },
+    {
+      "key": "ui.governor.ux.slots",
+      "zhTW": "內政一次能做",
+      "screen": "governor",
+      "maxWidth": 10,
+      "note": "太守府新畫面；白話"
+    },
+    {
+      "key": "ui.governor.ux.slots_value",
+      "zhTW": "{0} 件",
+      "screen": "governor",
+      "maxWidth": 9,
+      "note": "太守府新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.governor.ux.population_cap",
+      "zhTW": "人口最多",
+      "screen": "governor",
+      "maxWidth": 8,
+      "note": "太守府新畫面；白話"
+    },
+    {
+      "key": "ui.governor.ux.to",
+      "zhTW": "變成",
+      "screen": "governor",
+      "maxWidth": 6,
+      "note": "太守府新畫面；白話"
+    },
+    {
+      "key": "ui.governor.ux.when",
+      "zhTW": "這一季過完才會升級。",
+      "screen": "governor",
+      "maxWidth": 14,
+      "note": "太守府新畫面；白話"
+    },
+    {
+      "key": "ui.governor.ux.cost",
+      "zhTW": "黃金 {0}、糧草 {1}",
+      "screen": "governor",
+      "maxWidth": 17,
+      "note": "太守府新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.governor.ux.need",
+      "zhTW": "升級要黃金 {0}、糧草 {1}。",
+      "screen": "governor",
+      "maxWidth": 21,
+      "note": "太守府新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.governor.ux.short",
+      "zhTW": "{0}還差 {1}。",
+      "screen": "governor",
+      "maxWidth": 14,
+      "note": "太守府新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.governor.ux.short_both",
+      "zhTW": "黃金還差 {0}，糧草還差 {1}。",
+      "screen": "governor",
+      "maxWidth": 22,
+      "note": "太守府新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.governor.ux.upgrade",
+      "zhTW": "升到第 {0} 級",
+      "screen": "governor",
+      "maxWidth": 13,
+      "note": "太守府新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.governor.ux.go_commerce",
+      "zhTW": "去內政做商業",
+      "screen": "governor",
+      "maxWidth": 10,
+      "note": "太守府新畫面；白話"
+    },
+    {
+      "key": "ui.governor.ux.go_commerce_sub",
+      "zhTW": "做了就有黃金",
+      "screen": "governor",
+      "maxWidth": 10,
+      "note": "太守府新畫面；白話"
+    },
+    {
+      "key": "ui.governor.ux.go_farming",
+      "zhTW": "去內政種田",
+      "screen": "governor",
+      "maxWidth": 9,
+      "note": "太守府新畫面；白話"
+    },
+    {
+      "key": "ui.governor.ux.go_farming_sub",
+      "zhTW": "做了就有糧草",
+      "screen": "governor",
+      "maxWidth": 10,
+      "note": "太守府新畫面；白話"
+    },
+    {
+      "key": "ui.governor.ux.pending1",
+      "zhTW": "已經在準備了。",
+      "screen": "governor",
+      "maxWidth": 11,
+      "note": "太守府新畫面；白話"
+    },
+    {
+      "key": "ui.governor.ux.pending2",
+      "zhTW": "這一季過完，就升到第 {0} 級。",
+      "screen": "governor",
+      "maxWidth": 21,
+      "note": "太守府新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.governor.ux.confirm",
+      "zhTW": "太守府要升到第 {0} 級？",
+      "screen": "governor",
+      "maxWidth": 18,
+      "note": "太守府新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.governor.ux.confirm1",
+      "zhTW": "花掉黃金 {0}、糧草 {1}。",
+      "screen": "governor",
+      "maxWidth": 20,
+      "note": "太守府新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.governor.ux.confirm2",
+      "zhTW": "這一季過完就升級。",
+      "screen": "governor",
+      "maxWidth": 13,
+      "note": "太守府新畫面；白話"
+    },
+    {
+      "key": "ui.governor.ux.no",
+      "zhTW": "先不要",
+      "screen": "governor",
+      "maxWidth": 7,
+      "note": "太守府新畫面；白話"
+    },
+    {
+      "key": "ui.governor.ux.yes",
+      "zhTW": "升級",
+      "screen": "governor",
+      "maxWidth": 6,
+      "note": "太守府新畫面；白話"
+    }
+  ]
+}
