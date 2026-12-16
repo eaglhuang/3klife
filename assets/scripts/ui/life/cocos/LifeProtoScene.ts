@@ -1034,6 +1034,14 @@ export class LifeProtoScene extends Component {
         this.sceneLineLeft = 4;
     }
 
+    /** 臨時提示：借用底部場景台詞條顯示一句話（約 4 秒後由既有計時收掉） */
+    private showHintLine(text: string): void {
+        this.sceneLineLabel.string = text;
+        this.sceneLineLabel.node.active = true;
+        this.sceneLineBg.active = true;
+        this.sceneLineLeft = 4;
+    }
+
     private hideSceneLine(): void {
         this.sceneLineLabel.node.active = false;
         this.sceneLineBg.active = false;
