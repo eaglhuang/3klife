@@ -10,7 +10,7 @@
 import { DEFAULT_MISSION_BALANCE, MissionBalance, clampNumber } from './MissionBalance';
 import { findBranch, selectBranch } from './MissionBranch';
 import { computeCost, computeFitness } from './MissionFitness';
-import { intelBandOf } from './MissionIntel';
+import { applyRecon, applyWait, intelBandOf, type IntelChangeResult } from './MissionIntel';
 import { deriveUnit } from './MissionRng';
 import { MissionFlags, pickSwitchCase, rollThresholds, SwitchEnv } from './MissionResolver';
 import { contentRef, missionTextKey } from './MissionTextKeys';
@@ -331,6 +331,8 @@ export interface ProjectInput {
     balance?: MissionBalance;
 }
 
+const gainOf = (r: IntelChangeResult): number => (r.ok ? r.gained : 0);
+
 export function projectMission(input: ProjectInput): MissionDetailView {
     const { def, instance: inst } = input;
     const balance = input.balance ?? DEFAULT_MISSION_BALANCE;
@@ -364,5 +366,7 @@ export function projectMission(input: ProjectInput): MissionDetailView {
         expireSeason: inst.expireSeason, status: inst.status,
         canRecon: inst.status === 'OPEN' && inst.intel < balance.recon.cap,
         canWait: inst.status === 'OPEN' && !inst.waited,
+        keyStats: { ...def.requirement.keyStats },
+        reconGain: gainOf(applyRecon(def, inst, 0, balance)), waitGain: gainOf(applyWait(def, inst, balance)), reconCount: inst.reconCount,
     };
 }

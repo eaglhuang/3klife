@@ -1,4 +1,5 @@
 import { assert, TestSuite } from './TestRunner';
+import { DISPATCH_JOB_CATALOG, dispatchBoardRows } from '../assets/scripts/core/systems/DispatchCatalog';
 import {
     DISPATCH_AUTO_PICK_LABEL,
     DISPATCH_MAX_ROWS,
@@ -47,11 +48,19 @@ export function createJournalHubControllerSuite(): TestSuite {
         assert.equals('c', controller.getFlowView().texts.morningLine2);
     });
 
-    suite.test('派遣板超過上限時只顯示前 4 列', () => {
+    suite.test('派遣板超過上限時只顯示前 5 列', () => {
         const rows = Array.from({ length: 7 }, (_, i) => ({ id: `d${i}`, title: `任務${i}`, scoreText: 'C' }));
         const controller = new JournalHubController(makeDeps({ dispatchRows: () => rows }));
         assert.equals(DISPATCH_MAX_ROWS, controller.dispatchRows().length);
         assert.isFalse(controller.getFlowView().actives[`dispatchRow${DISPATCH_MAX_ROWS}`] ?? false);
+    });
+
+    suite.test('派遣任務清單每一件都放得下，最後一件「夜探敵營」看得到（PROG-2-12399）', () => {
+        assert.isTrue(DISPATCH_JOB_CATALOG.length <= DISPATCH_MAX_ROWS, '任務比列數多，後面的會看不到');
+        const rows = dispatchBoardRows({ active: [], completed: [], cooldowns: {} }, DISPATCH_JOB_CATALOG, (id) => id, 0);
+        const view = new JournalHubController(makeDeps({ dispatchRows: () => rows })).getFlowView();
+        assert.equals('夜探敵營', view.texts.dispatchRow4Name);
+        assert.isTrue(view.actives.dispatchRow4);
     });
 
     suite.test('關閉鈕永遠可按', () => {

@@ -29,7 +29,7 @@ interface ButtonNode { node: Node; bg: Graphics; label: Label; id: string; disab
 const SLIDE_SECONDS = 0.2;
 const C = {
     shade: '#000000a6', sheet: '#2f1e15', edge: '#c8963c', title: '#f6e7c4', sub: '#c9ae80', after: '#ffe9a8',
-    better: '#7fe08a', worse: '#ff9a86', bubble: '#f8ebcb', ink: '#33200e', rank: '#8a5a24',
+    better: '#7fe08a', side: '#2f7a3c', worse: '#ff9a86', bubble: '#f8ebcb', ink: '#33200e', rank: '#8a5a24',
     gold: '#e2b44e', goldEdge: '#ffe9a8', dark: '#4a2f22', darkEdge: '#a9854a', off: '#5a524c', offText: '#b5aca2',
     cell: '#3c2a21', cellOn: '#5b4527', cellEdge: '#ffe08a', busy: '#f0a07a',
 };
@@ -50,6 +50,7 @@ export class GeneralPickerSheet {
     private readonly _bubble: Graphics;
     private readonly _speakerName: Label;
     private readonly _speakerRank: Label;
+    private readonly _speakerSide: Label;
     private readonly _line: Label;
     private readonly _buttons: ButtonNode[] = [];
     private readonly _scroll: ScrollView;
@@ -81,7 +82,8 @@ export class GeneralPickerSheet {
         });
         this._speakerName = this._label('Name', this._bubble.node, 32, C.ink, 'left', true);
         this._speakerRank = this._label('Rank', this._bubble.node, 26, C.rank, 'left');
-        for (const label of [this._speakerName, this._speakerRank]) label.overflow = Label.Overflow.NONE;
+        this._speakerSide = this._label('Side', this._bubble.node, 28, C.side, 'left', true);
+        for (const label of [this._speakerName, this._speakerRank, this._speakerSide]) label.overflow = Label.Overflow.NONE;
         this._line = this._label('Line', this._bubble.node, 32, C.ink, 'left');
         this._line.enableWrapText = true;
         this._speaker = new GeneralRingAvatar(this._sheet, 170, 'Speaker');
@@ -166,7 +168,10 @@ export class GeneralPickerSheet {
         this._title.string = view.title;
         this._place(this._title.node, L.title);
         this._now.string = view.now;
-        this._place(this._now.node, L.now);
+        // 沒有比較數字時，小字借用那塊位置：橫式可折成兩行，直式移到標題右邊
+        const free = !view.compare;
+        this._now.enableWrapText = free && !L.portrait;
+        this._place(this._now.node, !free ? L.now : L.portrait ? { ...L.compare, y: L.title.y, h: L.title.h } : { ...L.now, h: L.compare.y + L.compare.h - L.now.y });
         this._renderCompare();
         this._renderSpeech();
         this._renderButtons();
@@ -220,7 +225,7 @@ export class GeneralPickerSheet {
         }
         this._place(this._speaker.node, L.avatar);
         this._speaker.resize(L.avatar.w);
-        this._speaker.render({ generalId: row.id, tier: row.tier, gain: row.gain, gainText: row.gainText });
+        this._speaker.render({ generalId: row.id, tier: row.tier, gain: row.gain, gainText: row.gainText, raising: row.raising });
         if (!on) return;
         const { w, h } = L.bubble;
         this._place(this._bubble.node, L.bubble);
@@ -238,6 +243,9 @@ export class GeneralPickerSheet {
         const rankW = this._speakerRank.node.getComponent(UITransform)!.width;
         this._speakerName.node.setPosition(-w / 2 + 26 + nameW / 2, h / 2 - 38, 0);
         this._speakerRank.node.setPosition(-w / 2 + 40 + nameW + rankW / 2, h / 2 - 39, 0);
+        this._speakerSide.string = view.speech!.side ?? '';
+        this._speakerSide.updateRenderData(true);
+        this._speakerSide.node.setPosition(w / 2 - 26 - this._speakerSide.node.getComponent(UITransform)!.width / 2, h / 2 - 38, 0);
         this._line.string = view.speech!.line;
         this._line.node.getComponent(UITransform)!.setContentSize(w - 52, h - 72);
         this._line.node.setPosition(0, -28, 0);
@@ -313,7 +321,7 @@ export class GeneralPickerSheet {
         this._box(cell.bg, S.w, S.h, 22, on ? C.cellOn : C.cell, on ? C.cellEdge : undefined);
         cell.avatar.resize(S.avatar);
         cell.avatar.node.setPosition(0, S.h / 2 - S.avatarY, 0);
-        cell.avatar.render({ generalId: row.id, tier: row.tier, gain: row.gain, gainText: row.gainText });
+        cell.avatar.render({ generalId: row.id, tier: row.tier, gain: row.gain, gainText: row.gainText, raising: row.raising });
         cell.avatar.setDim(!!row.dim);
         cell.name.string = row.name;
         cell.name.color = hex(row.dim ? C.offText : C.title);
@@ -341,6 +349,7 @@ export class GeneralPickerSheet {
             const row = this._view?.rows[cell.index];
             if (row) this._handlers?.onSelect(row.id);
         });
+        cell.node.active = false; // 備用格輪到才顯示，不然左緣會露出預設文字
         return cell;
     }
 
