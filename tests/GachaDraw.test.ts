@@ -131,7 +131,7 @@ export function createGachaDrawSuite(): TestSuite {
         assert.throws(() => drawGeneralOnce(empty, normalizeGachaPity(undefined), () => 0.5));
     });
 
-    suite.test('支援卡池機率表：SSR ≈ 5%，SR ≈ 25% + 小保底提升（0.70/50）（PROG-2-1093）', () => {
+    suite.test('支援卡池機率表：SSR ≈ 3%，SR ≈ 17% + 小保底提升（0.80/50）', () => {
         assert.isTrue(Math.abs(GACHA_MENTOR_RARITY_RATES.SSR + GACHA_MENTOR_RARITY_RATES.SR + GACHA_MENTOR_RARITY_RATES.R - 1) < 1e-9);
         const rng = lcg(20261025);
         let pity = normalizeGachaPity(undefined);
@@ -143,8 +143,20 @@ export function createGachaDrawSuite(): TestSuite {
             counts[drawn.rarity]++;
         }
         const expectedSr = GACHA_MENTOR_RARITY_RATES.SR + GACHA_MENTOR_RARITY_RATES.R / 50;
-        assert.isTrue(Math.abs(counts.SSR / N - 0.05) < 0.003, `SSR 實際 ${counts.SSR / N}`);
+        assert.isTrue(Math.abs(counts.SSR / N - 0.03) < 0.003, `SSR 實際 ${counts.SSR / N}`);
         assert.isTrue(Math.abs(counts.SR / N - expectedSr) < 0.005, `SR 實際 ${counts.SR / N}，期望 ${expectedSr}`);
+    });
+
+    suite.test('教官池備用機率與獎池檔 POOL_SUPPORT.tierRates 相同（兩份不可再分岔）', () => {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const fs = require('fs') as typeof import('fs');
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const file = JSON.parse(fs.readFileSync(require('path').join(__dirname, '..', 'assets/resources/data/gacha-reward-pools.json'), 'utf8')) as { pools: Array<{ id: string; tierRates?: Record<string, number> }> };
+        const entry = file.pools.find((p) => p.id === 'POOL_SUPPORT');
+        assert.isTrue(!!entry?.tierRates, '獎池檔有 POOL_SUPPORT.tierRates');
+        for (const tier of ['SSR', 'SR', 'R'] as const) {
+            assert.isTrue(Math.abs((entry!.tierRates![tier] ?? -1) - GACHA_MENTOR_RARITY_RATES[tier]) < 1e-9, `${tier} 兩份相同`);
+        }
     });
 
     suite.test('支援卡召喚走支援卡池機率，其餘召喚維持名將池機率', () => {

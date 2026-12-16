@@ -28,5 +28,7 @@
   "ui.portrait.hud.next_step": "下一步・{0}",
   "ui.portrait.rotate.title": "請把手機轉橫",
   "ui.portrait.rotate.hint": "轉不動？請先關掉手機的直向鎖定",
-  "ui.portrait.rotate.back": "返回大廳"
+  "ui.portrait.rotate.back": "返回大廳",
+  "ui.portrait.rotate.continue": "仍要繼續",
+  "ui.portrait.missions.rewardUnknown": "獎勵：{0}（數量未知）"
 }

@@ -12,7 +12,7 @@ import { drawCrossSlash } from './WorldMapBattleFxDraw';
 import { tr } from './WorldMapI18n';
 import { QActorPool } from '../../../shared/presentation/anim/QActorPool';
 import type { QHeadView } from '../../../shared/presentation/anim/cocos/QAnimCocosView';
-import { faceIdFor, type WorldMapFaces } from './WorldMapQFaces';
+import { faceIdFor, surnameFor, type WorldMapFaces } from './WorldMapQFaces';
 import type { AnimJob, MapPt } from './WorldMapContracts';
 
 export interface LocalPt {
@@ -106,11 +106,35 @@ function adoptLayer(root: Node, layer: number): void {
     for (const c of root.children) adoptLayer(c, layer);
 }
 
-/** 幫一顆池化 Q 頭換上君主面孔（素材還沒載入完就退回彩色方塊頭）。 */
-function dressHead(view: QHeadView, ctx: AnimCtx, faceKey: string, color: Color, headH: number, flipFace = false): void {
+/** 一顆還在等臉的 Q 頭（臉載好後 retryDress 會換上）。 */
+export interface PendingDress {
+    view: QHeadView;
+    faceKey: string;
+    color: Color;
+    headH: number;
+    flip: boolean;
+}
+
+/**
+ * 幫一顆池化 Q 頭換上君主面孔。素材還沒載入完（或載失敗）先掛「旗色圓＋姓氏」徽章，永遠不用方塊；
+ * 回傳 true＝已是真臉、false＝徽章（呼叫端記進待換清單，之後 retryDress）。
+ */
+export function dressHead(view: QHeadView, ctx: AnimCtx, faceKey: string, color: Color, headH: number, flipFace = false): boolean {
     const frame = ctx.faces.frameFor(faceKey, flipFace, view);
-    if (frame) view.setAvatar(frame, headH, headH * 0.35, color, { scale: 1, dy: 0 });
-    else view.setup(color, headH);
+    if (frame) {
+        view.setAvatar(frame, headH, headH * 0.35, color, { scale: 1, dy: 0 });
+        return true;
+    }
+    view.setBadge(color, headH, surnameFor(faceKey));
+    return false;
+}
+
+/** 每幀呼叫：待換清單裡的臉載好了就換上，清單隨之縮短。 */
+export function retryDress(list: PendingDress[], ctx: AnimCtx): void {
+    for (let i = list.length - 1; i >= 0; i--) {
+        const p = list[i];
+        if (dressHead(p.view, ctx, p.faceKey, p.color, p.headH, p.flip)) list.splice(i, 1);
+    }
 }
 
 /** 取一組池化節點；池滿回 null（呼叫端降級，不新建）。 */
@@ -133,6 +157,7 @@ export class ArmyPlayback implements Playback {
     readonly durationSec: number;
     private readonly line: Polyline;
     private readonly units: { view: QHeadView; lag: number; hopH: number }[] = [];
+    private readonly pending: PendingDress[] = [];
 
     constructor(job: AnimJob, private readonly ctx: AnimCtx) {
         this.durationSec = Math.max(0.6, job.durationSec);
@@ -145,7 +170,7 @@ export class ArmyPlayback implements Playback {
             const view = borrow(ctx.heads);
             if (!view) break;
             const h = i === 0 ? ARMY_LEAD_H : ARMY_FOLLOW_H;
-            dressHead(view, ctx, faceKey, color, h, i > 0);
+            if (!dressHead(view, ctx, faceKey, color, h, i > 0)) this.pending.push({ view, faceKey, color, headH: h, flip: i > 0 });
             ctx.host.addChild(view.root);
             adoptLayer(view.root, ctx.host.layer);
             view.root.active = true;
@@ -154,6 +179,7 @@ export class ArmyPlayback implements Playback {
     }
 
     update(elapsed: number): boolean {
+        if (this.pending.length > 0) retryDress(this.pending, this.ctx);
         const f = clamp01(elapsed / this.durationSec);
         for (let i = 0; i < this.units.length; i++) {
             const u = this.units[i];
@@ -201,6 +227,7 @@ export class DuelPlayback implements Playback {
     private readonly heads: QHeadView[] = [];
     private readonly fallbackFlags: GfxItem[] = [];
     private smoke: GfxItem | null = null;
+    private readonly pending: PendingDress[] = [];
 
     constructor(job: AnimJob, private readonly ctx: AnimCtx) {
         this.durationSec = Math.max(1.2, job.durationSec);
@@ -216,7 +243,8 @@ export class DuelPlayback implements Playback {
             view.seed = i === 0 ? 11 : 29;
             const faceKey = (i === 0 ? job.rulerA : job.rulerB) ?? sides[i];
             const sameAsA = i === 1 && faceIdFor(faceKey) === faceIdFor(job.rulerA ?? sides[0]);
-            dressHead(view, ctx, faceKey, hexToColor(sides[i]), this.headH, sameAsA);
+            const col = hexToColor(sides[i]);
+            if (!dressHead(view, ctx, faceKey, col, this.headH, sameAsA)) this.pending.push({ view, faceKey, color: col, headH: this.headH, flip: sameAsA });
             ctx.host.addChild(view.root);
             adoptLayer(view.root, ctx.host.layer);
             view.root.active = true;
@@ -255,6 +283,7 @@ export class DuelPlayback implements Playback {
     }
 
     update(elapsed: number): boolean {
+        if (this.pending.length > 0) retryDress(this.pending, this.ctx);
         const T = this.durationSec;
         const t = Math.min(elapsed, T);
         // 靠近 → 互撞（左右晃）→ 收場縮小淡出
