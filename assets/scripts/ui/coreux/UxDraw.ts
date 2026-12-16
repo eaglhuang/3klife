@@ -11,7 +11,7 @@ export interface UxRect { x: number; y: number; w: number; h: number }
 
 export type UxTextColor = 'cream' | 'dim' | 'hi' | 'ink' | 'brown' | 'red';
 export type UxBoxStyle = 'cover' | 'header' | 'row' | 'rowOn' | 'rowDone' | 'paper' | 'panel' | 'tag' | 'line';
-export type UxButtonStyle = 'dark' | 'gold' | 'row' | 'rowOn' | 'rowDone';
+export type UxButtonStyle = 'dark' | 'danger' | 'gold' | 'row' | 'rowOn' | 'rowDone';
 
 export interface UxBox extends UxRect { k: 'box'; style: UxBoxStyle }
 export interface UxText extends UxRect {

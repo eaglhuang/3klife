@@ -23,6 +23,7 @@ export const UX_BOX: Readonly<Record<UxBoxStyle, UxPaint>> = {
 
 export const UX_BUTTON: Readonly<Record<UxButtonStyle, UxPaint & { text: string; sub: string }>> = {
     dark: { fill: '#452f1f', edge: '#a98348', line: 3, radius: 18, text: '#f8ecd2', sub: '#e6d2a8' },
+    danger: { fill: '#452f1f', edge: '#a98348', line: 3, radius: 18, text: '#ffb9a0', sub: '#e6d2a8' },
     gold: { fill: '#e6bd66', edge: '#fff0c0', line: 4, radius: 18, text: '#3a2208', sub: '#3a2208' },
     row: { ...UX_BOX.row, text: '#f8ecd2', sub: '#e6d2a8' },
     rowOn: { ...UX_BOX.rowOn, text: '#f8ecd2', sub: '#e6d2a8' },
