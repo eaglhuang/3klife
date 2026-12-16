@@ -130,6 +130,12 @@ export class GeneralRingAvatar {
         }).catch(() => undefined);
     }
 
+    /** 不能派的人變暗 */
+    public setDim(dim: boolean): void {
+        const color = dim ? new Color(120, 120, 120, 255) : Color.WHITE;
+        for (const sprite of [this._disc, this._face, this._ring]) sprite.color = color;
+    }
+
     /** 收起時呼叫：停動畫並放開頭像，圖集留著共用 */
     public clear(): void {
         this._seq += 1;
