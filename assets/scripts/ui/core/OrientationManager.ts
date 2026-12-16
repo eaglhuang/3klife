@@ -1,16 +1,19 @@
 // @spec-source → docs/遊戲規格文件/系統規格書/直屏橫屏切換與區域版面規格書.md (§4.1 方向管理器)
-import { director, sys, view } from 'cc';
+import { Canvas, Director, director, sys, view } from 'cc';
 import { computeSafeInsets } from '../../shared/cutin/cutinSupport';
 import { pickResolutionPolicy } from './AdaptiveResolution';
 import { ORIENTATION_PREF_KEY, OrientationController, type OrientationEnv } from './OrientationCore';
 import type { Orientation } from './OrientationRegions';
 import { OrientationSceneReloader, setActiveSceneReloader } from './OrientationSceneReload';
+import { RotateToLandscapeOverlay } from './RotateToLandscapeOverlay';
 import { services } from '../../core/managers/ServiceLoader';
 
 const RESIZE_DEBOUNCE_MS = 150;
 
 /** 平台驅動：網頁盡力嘗試瀏覽器方向鎖（桌面與多數手機瀏覽器會拒絕，忽略）；原生驅動之後在此接 Android／iOS */
 function driverLock(orientation: Orientation): void {
+    // 自動偵測模式不鎖瀏覽器方向，否則玩家轉手機會被鎖住
+    if (autoDetect) return;
     const so = (globalThis as { screen?: { orientation?: { lock?: (o: string) => Promise<void> } } }).screen?.orientation;
     if (!so?.lock) return;
     so.lock(orientation === 'portrait' ? 'portrait' : 'landscape').catch(() => { /* 不支援或需全螢幕：忽略 */ });
@@ -47,7 +50,12 @@ function createCocosEnv(): OrientationEnv {
     };
 }
 
+let autoDetect = false;
+let reloadGate: (() => boolean) | null = null;
 let controller: OrientationController | null = null;
+
+/** 大廳登記：此刻重載會不會丟東西（開著子畫面／彈窗、背景還在掛載就回 false）；離開大廳傳 null */
+export function setOrientationReloadGate(gate: (() => boolean) | null): void { reloadGate = gate; }
 let resizeTimer: ReturnType<typeof setTimeout> | null = null;
 
 /**
@@ -72,16 +80,53 @@ export function getOrientationManager(): OrientationController {
         currentScene: () => director.getScene()?.name ?? '',
         reload: (sceneName) => { services().scene.switchScene(sceneName); },
         notify: (message) => { console.warn('[Orientation]', message); },
+        canReloadNow: () => !reloadGate || reloadGate(),
         setTimer: (fn, ms) => setTimeout(fn, ms),
         clearTimer: (h) => clearTimeout(h as ReturnType<typeof setTimeout>),
     });
     reloader.attach(controller);
     setActiveSceneReloader(reloader);
+    installNonLobbyLandscapeLock(controller);
     view.on('canvas-resize', () => {
         if (resizeTimer !== null) clearTimeout(resizeTimer);
         resizeTimer = setTimeout(() => { resizeTimer = null; controller?.refresh(); }, RESIZE_DEBOUNCE_MS);
     });
     return controller;
+}
+
+/** 這些場景直式也能跑；其餘（戰場、地圖…）一律鎖橫，轉手機不換設計解析度，直拿時給「請轉橫／仍要繼續」 */
+const PORTRAIT_CAPABLE_SCENES: readonly string[] = ['LobbyScene', 'LoginScene', 'LoadingScene'];
+const SCENE_LOCK_OWNER = 'scene-landscape';
+
+function installNonLobbyLandscapeLock(mgr: OrientationController): void {
+    let timer: ReturnType<typeof setInterval> | null = null;
+    let overlay: RotateToLandscapeOverlay | null = null;
+    let dismissed = false;
+    const stop = (): void => {
+        if (timer !== null) { clearInterval(timer); timer = null; }
+        overlay?.hide();
+        overlay = null;
+        dismissed = false;
+    };
+    director.on(Director.EVENT_AFTER_SCENE_LAUNCH, () => {
+        stop();
+        const scene = director.getScene();
+        if (!scene || PORTRAIT_CAPABLE_SCENES.includes(scene.name)) { mgr.popLock(SCENE_LOCK_OWNER); return; }
+        mgr.pushLock(SCENE_LOCK_OWNER, 'landscape');
+        const canvas = scene.getComponentInChildren(Canvas)?.node;
+        if (!canvas) return;
+        overlay = new RotateToLandscapeOverlay({
+            canvas,
+            t: (key) => services().i18n.t(key),
+            onContinue: () => { dismissed = true; overlay?.hide(); },
+        });
+        timer = setInterval(() => {
+            const f = view.getFrameSize();
+            const portraitFrame = f.height > f.width;
+            if (portraitFrame && !dismissed) overlay?.show();
+            else { overlay?.hide(); if (!portraitFrame) dismissed = false; }
+        }, 400);
+    });
 }
 
 const DEBUG_LOCK_OWNER = 'url-debug';
@@ -101,4 +146,15 @@ export function installOrientationDebugHook(): void {
     };
     g.__setOrient = apply;
     apply(initial);
+}
+
+/**
+ * 自動偵測（PR D）：網址帶 ?orient=auto 才啟用——手機直拿自動直式、轉橫自動橫式，桌機（寬>高）維持橫式。
+ * 這是直屏的總開關：預設關閉；之後要對玩家開，改這裡的預設即可。與 ?orient=portrait|landscape 的測試鎖互不影響。
+ */
+export function installOrientationAuto(): void {
+    const g = globalThis as { location?: { search?: string } };
+    if (new URLSearchParams(g.location?.search ?? '').get('orient') !== 'auto') return;
+    autoDetect = true;
+    getOrientationManager();
 }

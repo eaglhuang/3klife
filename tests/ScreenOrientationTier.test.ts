@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { SCREEN_TIERS, findLandscapeOnlyHost, parseTierTable, tierOf } from '../assets/scripts/ui/core/ScreenOrientationTier';
+import { SCREEN_TIERS, findLandscapeOnlyHost, isHallIdle, parseTierTable, tierOf } from '../assets/scripts/ui/core/ScreenOrientationTier';
 import { LOBBY_POPUP_HOST_ORDER } from '../assets/scripts/ui/scenes/LobbyPopupLayer';
 import { TestSuite } from './TestRunner';
 
@@ -29,6 +29,12 @@ export function createScreenOrientationTierSuite(): TestSuite {
         for (const v of Object.values(SCREEN_TIERS)) assert.ok(['portrait', 'scalable', 'landscape'].includes(v));
         assert.deepEqual(parseTierTable({ tiers: { A: 'portrait', B: 'bad', C: 'landscape' } }), { A: 'portrait', C: 'landscape' });
         assert.deepEqual(parseTierTable(null), {});
+    });
+    suite.test('大廳殿閒置＝只有常駐節點；開著任何子畫面或彈窗就不算閒置（方向改變先不重載）', () => {
+        assert.equal(isHallIdle(IDLE_ACTIVE), true);
+        assert.equal(isHallIdle([...IDLE_ACTIVE, 'DailyReportHost']), false);
+        assert.equal(isHallIdle([...IDLE_ACTIVE, 'GeneralListPanel']), false);
+        assert.equal(isHallIdle([...IDLE_ACTIVE, 'WarehouseHost']), false);
     });
     return suite;
 }

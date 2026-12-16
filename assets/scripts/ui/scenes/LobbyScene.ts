@@ -1,8 +1,9 @@
 import { resolveHeirOrigin } from '../../core/systems/nurture/AcademyHeirOrigin';
-import { installOrientationDebugHook, peekOrientation } from '../core/OrientationManager';
+import { installOrientationAuto, installOrientationDebugHook, peekOrientation, peekOrientationManager, setOrientationReloadGate } from '../core/OrientationManager';
+import { flushPendingOrientationReload } from '../core/OrientationSceneReload';
 import { LobbyPortraitMenu, type LobbyPortraitMenuItemId } from '../core/LobbyPortraitMenu';
 import { RotateToLandscapeOverlay } from '../core/RotateToLandscapeOverlay';
-import { findLandscapeOnlyHost, tierOf } from '../core/ScreenOrientationTier';
+import { findLandscapeOnlyHost, isHallIdle, tierOf } from '../core/ScreenOrientationTier';
 import { LobbyPortraitMissionList } from '../core/LobbyPortraitMissionList';
 import { buildPortraitMissionSections, portraitMissionBadgeCount, type PortraitMissionSection } from '../core/LobbyPortraitMissionListData';
 import { showSettingsAbout } from '../dev/SettingsAboutModal';
@@ -919,6 +920,7 @@ export class LobbyScene extends Component {
         try {
         installAdaptiveResolution();
         installOrientationDebugHook(); // 僅 ?orient= 測試參數才生效，預設關閉
+        installOrientationAuto(); // 僅 ?orient=auto 才啟用自動偵測（直屏總開關，預設關閉）
         // 讀存檔前先備妥服務（存檔後端、名冊、生命週期）；否則 load() 因未設定存檔服務而失敗，每次重開都被當成新玩家
         services().initialize(this.node);
         // 共通 API（PROG-2-9201）：本場景的錢包服務是單機權威，綁給本機 adapter 的 wallet.* 命令
@@ -1206,7 +1208,7 @@ export class LobbyScene extends Component {
             UCUFLogger.error(LogCategory.UI, `[LobbyScene] 背景面板 ${id} 掛載失敗，已略過`, error);
         });
         // 背景掛載途中離開大廳時節點已銷毀，不再收尾提示
-        if (this.node?.isValid) this._mountNotice.finish();
+        if (this.node?.isValid) { this._mountNotice.finish(); this._hallMountsDone = true; }
         if (scheduler.cancelled || !this.node?.isValid) return;
         if (ownsProgress()) SceneLoadProgress.complete();
         this._keepOpeningOnTop();
@@ -1319,6 +1321,7 @@ export class LobbyScene extends Component {
     protected onDestroy(): void {
         this._cancelMountScheduler();
         this.unschedule(this._tickRotateGate);
+        setOrientationReloadGate(null);
         this._rotateGate?.hide();
         this._rotateGate = null;
         this._seasonNewsPopup.dispose();
@@ -6202,7 +6205,7 @@ export class LobbyScene extends Component {
      * 有需橫式的就蓋遮罩（只給「返回大廳」），轉橫或關掉那個畫面後自動消失。
      */
     private _mountRotateGate(): void {
-        if (this._rotateGate || peekOrientation() !== 'portrait') return;
+        if (this._rotateGate || !peekOrientationManager()) return;
         const canvas = this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node;
         this._rotateGate = new RotateToLandscapeOverlay({
             canvas,
@@ -6214,7 +6217,18 @@ export class LobbyScene extends Component {
                 this._rotateGate?.hide();
             },
         });
+        // 方向改變會重載大廳：背景掛載沒完成、或開著子畫面／彈窗時先不重載（記待重載），回到殿內才補做
+        setOrientationReloadGate(() => this._hallMountsDone && isHallIdle(this._activeCanvasHostNames()));
         this.schedule(this._tickRotateGate, 0.3);
+    }
+
+    private _hallMountsDone = false;
+
+    private _activeCanvasHostNames(): string[] {
+        const canvas = this.node.scene?.getComponentInChildren(Canvas)?.node;
+        const names: string[] = [];
+        if (canvas?.isValid) for (const c of canvas.children) if (c.active) names.push(c.name);
+        return names;
     }
 
     private readonly _tickRotateGate = (): void => {
@@ -6222,8 +6236,8 @@ export class LobbyScene extends Component {
         if (!gate) return;
         const canvas = this.node.scene?.getComponentInChildren(Canvas)?.node;
         if (!canvas?.isValid) return;
-        const names: string[] = [];
-        for (const c of canvas.children) if (c.active) names.push(c.name);
+        const names = this._activeCanvasHostNames();
+        flushPendingOrientationReload();
         const blocking = findLandscapeOnlyHost(names, peekOrientation());
         if (blocking) gate.show(); else if (gate.isShown()) gate.hide();
     };
