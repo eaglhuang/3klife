@@ -1,0 +1,18 @@
+{
+  "$note": "邊疆部族季末事件參數（暫定值，見 docs/frontier-raid-events-spec.md）。只用於演出與季末小報，不影響城池、兵力、資源、勝負或存檔。",
+  "pBase": 0.625,
+  "seasonMult": [0.5, 0.4, 1.4, 1.7],
+  "repelStrength": 12,
+  "grade": "B",
+  "magnitude": 0.15,
+  "yieldWhenEventsAtLeast": 7,
+  "guaranteeFirstYear": true,
+  "tribes": {
+    "xiongnu": { "provinces": ["bing", "ji", "sili"], "homeCities": ["meixi", "xianbeizhai"] },
+    "qiang": { "provinces": ["liang", "yi", "sili"], "homeCities": ["qiangying"] },
+    "nanman": { "provinces": ["yi", "jing", "jiao"], "homeCities": ["nanzhai"] },
+    "wuhuan": { "provinces": ["you", "ji"], "homeCities": ["liucheng"] },
+    "xianbei": { "provinces": ["you", "bing"], "homeCities": ["xianbeizhai", "meixi"] },
+    "shanyue": { "provinces": ["yang", "jiao", "jing"], "homeCities": ["shanyuezhai"] }
+  }
+}

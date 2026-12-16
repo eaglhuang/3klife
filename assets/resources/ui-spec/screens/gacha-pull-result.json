@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "uiId": "gacha-pull-result",
   "layout": "gacha-pull-result",
+  "layoutPortrait": "gacha-pull-result.portrait",
   "skin": "gacha-pull-result.skin",
   "bundle": "lobby_ui",
   "meta": {

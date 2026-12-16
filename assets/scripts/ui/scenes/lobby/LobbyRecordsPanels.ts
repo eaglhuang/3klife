@@ -146,9 +146,10 @@ export class LobbyRecordsPanels {
     openHonorWall(): void {
         const host = this.honorWallHost;
         if (!host) return;
-        const snapshot = services().session.saveSnapshot();
-        const slice = migrateHonorWallSaveSlice(snapshot.honorWall);
-        const currentYear = snapshot.gameTime?.year ?? 1;
+        // session 沒有 saveSnapshot()（舊寫法一點榮譽牆就丟例外、畫面沒反應）：直接取榮譽牆切片與目前年份
+        const session = services().session;
+        const slice = migrateHonorWallSaveSlice(session.honorWallSlice());
+        const currentYear = session.gameTime?.currentYear ?? 1;
         this._honorWall.open(slice, currentYear, (badgeId) => services().i18n.t(`ui.reward.badge.${badgeId}`));
         host.node.active = true;
         this.ctx.bringNodeToFront(host.node);

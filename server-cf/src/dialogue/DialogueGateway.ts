@@ -12,9 +12,9 @@ import { DIALOGUE_LOOKUP_MAX, type DialogueLookupKey } from '../../../assets/scr
 import { DIALOGUE_REQUEST_FIELD_COVERAGE, dialogueCacheKeyHash, dialogueKeyPartsOf, type DialogueCacheKeyParts, type DialogueKeySource } from '../../../assets/scripts/shared/dialogue/DialogueKey';
 
 export interface DialoguePolicy {
-    /** 每位玩家每日可觸發的生成次數（Q-SRV-41 待定，暫定值） */
+    /** 每位玩家每日可觸發的生成次數（Q-SRV-41 已定案 2026-12-15：30） */
     playerDaily: number;
-    /** 全域每日生成上限（Q-SRV-41 待定，暫定值） */
+    /** 全域每日生成上限（Q-SRV-41 已定案 2026-12-15：由 2000 調為 500） */
     globalDaily: number;
     /** 一次生成最多收幾句（SRV-04 第 4 章第 5 點） */
     linesPerGeneration: number;
@@ -24,7 +24,7 @@ export interface DialoguePolicy {
 
 export const DEFAULT_DIALOGUE_POLICY: Readonly<DialoguePolicy> = Object.freeze({
     playerDaily: 30,
-    globalDaily: 2000,
+    globalDaily: 500,
     linesPerGeneration: 5,
     maxCharsPerLine: 160,
 });

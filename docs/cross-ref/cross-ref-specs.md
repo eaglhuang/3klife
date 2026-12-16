@@ -267,6 +267,7 @@
 | doc_spec_1619 | 伺服器災難復原與營運監控規格書.md | SRV-11：由帳本重建餘額、D1 Time Travel 與 DO 書籤回溯、R2 冷備份、還原演練、告警、DO 延遲遷移、灰度與回退、事故手冊、退出路線 |
 | doc_spec_1620 | 伺服器隱私與帳號刪除規格書.md | SRV-12：個人資料清單、保存期限、App 內刪除帳號（7 天冷靜期、Apple token 撤銷）、資料匯出、存取控制、E796／E797 |
 | doc_spec_1621 | 伺服器測試規格書.md | SRV-13：測試層級與環境、TC-SRV 各區案例、每張開發卡必過測試、測試替身 |
+| doc_spec_1654 | 伺服器B級存檔與重演規格書.md | SRV-14（PROG-2-12344；分片索引，正文在 `-shards/` 的 doc_spec_1655～1657）：伺服器持有 B 級分片（DO b_state 表、owned／mirror 擁有權）、搬家與檢查點同步、下行 delta、有狀態重演器、B 級命令總表、必定重演清單、決定性條件、CPU 預算與分段、E711～E716 提案、TC-SRV-BSAVE |
 
 | 規格書 | 被依賴（下游） | 依賴（上游） |
 |---|---|---|
@@ -284,6 +285,7 @@
 | doc_spec_1619 | doc_spec_1620、doc_spec_1621 | doc_spec_1608、doc_spec_1615、doc_spec_1616 |
 | doc_spec_1620 | doc_spec_1621 | doc_spec_1608、doc_spec_1615、doc_spec_0683 |
 | doc_spec_1621 | — | doc_spec_1608～doc_spec_1620 |
+| doc_spec_1654 | — | doc_spec_1608、doc_spec_1609、doc_spec_1610、doc_spec_1615、doc_spec_1616、doc_spec_1621 |
 
 > 已回寫（Q-SRV-04，12/11，PROG-2-11679）：doc_tech_0010 雜湊不符改 E011（E005 維持 SCHEMA_TOO_OLD）、doc_spec_0469 GCH-14 限本機抽、doc_spec_0007／doc_spec_0512 名將挑戰賽三階段路線、doc_spec_0020 出兵門檻 0.75（暫定）與 14 國。
 

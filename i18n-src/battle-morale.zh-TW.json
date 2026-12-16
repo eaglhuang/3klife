@@ -1,0 +1,8 @@
+{
+  "battle.hud.morale_meter": "鼓舞",
+  "battle.log.morale_gauge": "，鼓舞 {0}",
+  "battle.log.morale_surge": "鼓舞滿格，全軍士氣 +{0}",
+  "battle.tactics.points_title": "計謀點",
+  "sortie.predict.tutorial_goal": "首戰教學戰：派兵頂住 10 回合就贏",
+  "ui.battle.end_turn.not_deployed_red": "還沒派兵上場！"
+}

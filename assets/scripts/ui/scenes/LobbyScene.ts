@@ -80,6 +80,7 @@ import { createSeededRng, rollBattleWeather, seasonWeatherSeed, validateBattleWe
 import { weatherPreBattleLine } from '../../core/systems/WeatherEffectText';
 import { BattleTactic } from '../../core/config/Constants';
 import { GeneralListComposite } from '../components/GeneralListComposite';
+import { showConfirmModal } from '../components/ConfirmModal';
 import { GeneralDetailComposite } from '../components/GeneralDetailComposite';
 import { canOpenSoulInject, SOUL_INJECT_REASON_I18N_KEY, soulInjectCandidatesFor, type SoulInjectCandidate } from '../../core/systems/SoulInjectCandidates';
 import { EliteTroopCodexComposite, type EliteTroopCodexOpenPayload } from '../components/EliteTroopCodexComposite';
@@ -1797,10 +1798,18 @@ export class LobbyScene extends Component {
         return text === key ? fallback : text;
     }
 
-    /** 學府修業中外界時間凍結：擋下「下一季」與快進，提示玩家回學府（PROG-2-9189） */
+    /** 學府修業中外界時間凍結：擋下「下一季」與快進，跳置中確認視窗請玩家回學府（PROG-2-9189、PROG-2-12366） */
     private _blockedByAcademy(): boolean {
         if (!services().session.isAcademyActive) return false;
-        services().event.emit('SHOW_TOAST', { message: this._academyText('ui.academy.flow.lobby.frozen_toast', '學府修業中，外界時間靜止'), duration: 2.5 });
+        showConfirmModal(this.node, {
+            key: 'academy.frozen',
+            title: this._academyText('ui.academy.frozen_modal.title', '還在學府修業中'),
+            body: this._academyText('ui.academy.frozen_modal.body', '學府修業中，外界時間靜止，念完這段時間才會往前走。'),
+            buttons: [
+                { label: this._academyText('ui.academy.frozen_modal.resume', '回學府繼續'), primary: true, onClick: () => { this._openAcademyFlow(); } },
+                { label: this._academyText('ui.academy.opportunity.confirm', '知道了') },
+            ],
+        });
         return true;
     }
 
@@ -2725,9 +2734,19 @@ export class LobbyScene extends Component {
         LobbyRankingBoardEntry.install(this.node, services().i18n.t('ui.lobbyranking.entry'), () => this._openRankingBoard());
     }
 
+    private _avatarTalkFailed = false;
+
     private readonly _tickAvatarTalk = (): void => {
         if (!this.isValid) return;
-        this._avatarTalk?.tick();
+        try {
+            this._avatarTalk?.tick();
+        } catch (e) {
+            // 出錯只記一次，不讓同一個錯每輪重跑刷屏（PROG-2-11238 大廳閒聊）
+            if (!this._avatarTalkFailed) {
+                this._avatarTalkFailed = true;
+                UCUFLogger.warn(LogCategory.UI, `[LobbyScene] 大廳閒聊 tick 失敗：${String(e)}`);
+            }
+        }
     };
 
     /** 大廳殿內開著、開場結束、沒有任何彈窗（吃點擊的宿主）開著才說話 */

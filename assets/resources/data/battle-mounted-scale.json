@@ -5,6 +5,7 @@
   "headMatch": 0.9,
   "labelToFootRatio": 1.35,
   "headroom": { "topLimitRatio": 0.1, "maxShiftRatio": 0.06, "minScale": 0.7 },
+  "infoBar": { "marginRatio": 0.015, "halfWidthRatio": 0.03, "maxShiftRatio": 0.03, "minScale": 1, "fadeOpacity": 0.45 },
   "generals": {
     "lu_bu": { "riderRootScale": 0.49351 },
     "guan_yu": { "riderRootScale": 0.48243 },

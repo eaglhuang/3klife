@@ -7,5 +7,16 @@
   "returnSec": 1.0,
   "fadedAlpha": 0.45,
   "swayPx": 3,
-  "swayPeriodSec": 4
+  "swayPeriodSec": 4,
+  "iconScale": 1.5,
+  "retreatPx": 44,
+  "markScale": 1.6,
+  "retreatSec": 2.2,
+  "edgeInsetPx": 44,
+  "nameFontPx": 15,
+  "arrowAlpha": 0.55,
+  "tribeOffsets": {
+    "xiongnu": { "dx": -0.07, "dy": 0 },
+    "xianbei": { "dx": 0.07, "dy": 0 }
+  }
 }

@@ -10,6 +10,7 @@ import { CONTENT_MANIFEST_KV_KEY, diffContentManifest, parseCatalog, parseHave }
 import { purgeDueAccounts, requestDeletion } from './auth/AccountDeletion';
 import { DEFAULT_RETENTION, R2_ARCHIVE_PREFIXES, purgeOldAnomalies, sweepR2 } from './retention/Retention';
 import { DO_BACKUP_DAYS, DO_BACKUP_PREFIX } from './retention/DoBackup';
+import { EXPORT_DOWNLOAD_ROUTE, EXPORT_FILE_DAYS, EXPORT_PREFIX, handleExportDownload } from './auth/AccountExport';
 import { retireConfigVersions } from './commands/ConfigVersions';
 import { closeEndedSeason, isRankBoard, readBoard, readRankSeason } from './rank/RankBoard';
 import { API_COMMANDS } from '../../assets/scripts/shared/api/ApiCommands';
@@ -26,9 +27,11 @@ import { safeLog } from './log/redact';
 import { signingKeysFrom, verifyAccessToken } from './auth/jwt';
 import { AuthService, type AuthOutcome } from './auth/AuthService';
 import { GoogleIdentityVerifier, type IdentityVerifier } from './auth/identity';
+import { turnstileFrom, type TurnstileVerifier } from './auth/turnstile';
 import type { AuthorityResponse } from './do/PlayerAuthority';
 import { GooglePlayHttpApi, type GooglePlayApi } from './iap/GooglePlayApi';
 import { GooglePlayService } from './iap/GooglePlayService';
+import { runAlertChecks } from './ops/Alerts';
 
 export { PlayerAuthority } from './do/PlayerAuthority';
 
@@ -39,6 +42,8 @@ export interface WorkerDeps {
     clock: Clock;
     random: RandomSource;
     identity?: IdentityVerifier;
+    /** Turnstile siteverify（測試用假的；正式環境由 TURNSTILE_* 設定建立，預設關閉） */
+    turnstile?: TurnstileVerifier;
     /** Google Play Developer API（測試用假的；正式環境由 GOOGLE_PLAY_* 設定建立） */
     googlePlay?: GooglePlayApi;
 }
@@ -96,7 +101,10 @@ async function handleAuth(path: string, req: Request, env: Env, deps: WorkerDeps
     const keys = signingKeysFrom(env);
     if (keys.length === 0) return fail(reqId, API_ERRORS.MAINTENANCE, '登入服務尚未設定', now);
     const auth = new AuthService(env.DB, keys[0], deps.identity ?? new GoogleIdentityVerifier(splitIds(env.GOOGLE_CLIENT_IDS)));
-    if (path === '/api/v1/auth/guest') return authResponse(reqId, await auth.guest(parsed.body, now), now);
+    if (path === '/api/v1/auth/guest') {
+        const gate = { turnstile: turnstileFrom(env, deps.turnstile), remoteIp: ip === 'unknown' ? undefined : ip };
+        return authResponse(reqId, await auth.guest(parsed.body, now, gate), now);
+    }
     if (path === '/api/v1/auth/restore') return authResponse(reqId, await auth.restore(parsed.body, now), now);
     const body = parsed.body as { refreshToken?: string; deviceId?: unknown };
     const token = body.refreshToken || cookieValue(req, WEB_REFRESH_COOKIE);
@@ -234,6 +242,8 @@ export async function route(req: Request, env: Env, deps: WorkerDeps = defaultDe
         }
         if (path.startsWith('/pay/')) return fail('', API_ERRORS.MAINTENANCE, '金流回呼尚未開放', now);
         if (!path.startsWith('/api/v1/')) return json({ ok: false, errorCode: 'E001', message: 'not found' }, 404);
+        // 玩家資料匯出的一次性下載（PROG-2-12340）：代碼本身就是憑證，不需權杖
+        if (path === EXPORT_DOWNLOAD_ROUTE && req.method === 'GET') return await handleExportDownload(env, url.searchParams.get('t'), now);
         if (req.method !== 'POST' && !(req.method === 'GET' && (path === '/api/v1/events' || path === '/api/v1/rank/board'))) {
             return json({ ok: false, errorCode: 'E001', message: 'method not allowed' }, 405);
         }
@@ -255,12 +265,18 @@ export default {
     },
 } satisfies ExportedHandler<Env>;
 
-/** 每 10 分鐘：補發卡住的購買（SRV-02 第 6.1 節）；每日：Voided Purchases 扣回。其他每日維護由 PROG-2-11677、SRV-11、SRV-12 的卡接上 */
+/** 每 10 分鐘：補發卡住的購買（SRV-02 第 6.1 節）＋告警檢查（SRV-11 第 4 章）；每日：Voided Purchases 扣回。其他每日維護由 PROG-2-11677、SRV-11、SRV-12 的卡接上 */
 export async function runScheduled(cron: string, env: Env, deps: Pick<WorkerDeps, 'googlePlay' | 'clock'> = defaultDeps): Promise<void> {
     const now = deps.clock.now();
     const api = googlePlayApiOf(env, deps);
     if (cron === CRON_REGRANT) {
         if (api) safeLog('info', 'cron', { task: 'iap.regrant', ...(await new GooglePlayService(env, api).regrantPending(now)) });
+        // SRV-11 第 4 章告警（PROG-2-12346）：只寫日誌；檢查失敗不影響補發
+        try {
+            await runAlertChecks(env, now);
+        } catch (error) {
+            safeLog('error', 'alert.check_failed', { error });
+        }
         return;
     }
     safeLog('info', 'cron', { task: 'daily' });
@@ -272,6 +288,7 @@ export async function runScheduled(cron: string, env: Env, deps: Pick<WorkerDeps
     let r2Expired = 0;
     for (const prefix of R2_ARCHIVE_PREFIXES) r2Expired += await sweepR2(env.CONTENT, env.HOT, prefix, now, DEFAULT_RETENTION.archiveDays);
     r2Expired += await sweepR2(env.CONTENT, env.HOT, DO_BACKUP_PREFIX, now, DO_BACKUP_DAYS);
+    r2Expired += await sweepR2(env.CONTENT, env.HOT, EXPORT_PREFIX, now, EXPORT_FILE_DAYS);
     if (anomalies > 0 || r2Expired > 0) safeLog('info', 'cron', { task: 'retention', anomalies, r2Expired });
     const retired = await retireConfigVersions(env.DB, now);
     if (retired.length > 0) safeLog('info', 'cron', { task: 'config.retire', retired });
