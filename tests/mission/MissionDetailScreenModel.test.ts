@@ -8,8 +8,9 @@ import * as path from 'path';
 import { assert, TestSuite } from '../TestRunner';
 import { OfflineMissionService } from '../../assets/scripts/core/mission/service/OfflineMissionService';
 import { MISSION_BLOCK_TEXT, type MissionGeneralFacts } from '../../assets/scripts/core/mission/MissionTypes';
-import { buildMissionDetailScreen, type MissionDetailContext } from '../../assets/scripts/ui/mission/MissionDetailModel';
+import { buildMissionDetailScreen, withoutMissionName, type MissionDetailContext } from '../../assets/scripts/ui/mission/MissionDetailModel';
 import { missionCellRects, missionConfirmLayout, missionDetailLayout } from '../../assets/scripts/ui/mission/MissionDetailLayout';
+import { missionTextKey } from '../../assets/scripts/core/mission/MissionTextKeys';
 import { MISSION_UX_TEXT } from '../../assets/scripts/ui/mission/MissionUxText';
 import { FakeMissionHost, mkGeneral, realBundle } from './missionTestKit';
 
@@ -137,6 +138,25 @@ export function createMissionDetailScreenModelSuite(): TestSuite {
             const cells = missionCellRects(L.gains, 4);
             assert.isTrue(cells[3].x + cells[3].w <= L.gains.x + L.gains.w + 0.01);
         }
+    });
+
+    suite.test('「要做」不重複任務名稱：四語系、全部任務', () => {
+        const index = readJson('assets/resources/data/mission-index.json') as { defs: Array<{ path: string }> };
+        for (const lang of ['zh-TW', 'zh-CN', 'en', 'ja']) {
+            const dict = readJson(`assets/resources/i18n/${lang}.json`) as Record<string, string>;
+            for (const { path: rel } of index.defs) {
+                const def = readJson(`assets/resources/data/${rel}`) as { id: string; text: { title: string }; branches: Array<{ objective: { text: string } }> };
+                const name = dict[missionTextKey.title(def.id)] ?? def.text.title;
+                for (const b of def.branches) {
+                    const raw = dict[missionTextKey.text(def.id, b.objective.text)] ?? b.objective.text;
+                    const shown = withoutMissionName(raw, name);
+                    assert.isTrue(shown.length > 0, `${lang} ${def.id}`);
+                    if (b.objective.text.startsWith(`「${def.text.title}」：`)) assert.isFalse(shown.includes(name), `${lang} ${def.id} ${shown}`);
+                    else assert.equals(raw, shown, `${lang} ${def.id} 其他句子不動`);
+                }
+            }
+        }
+        assert.equals('照文書辦理「勸課農桑」', withoutMissionName('照文書辦理「勸課農桑」', '勸課農桑'));
     });
 
     suite.test('文字：72 句台詞齊全、申請檔同值、沿用的鍵都在語系檔、不出現禁用字', () => {
