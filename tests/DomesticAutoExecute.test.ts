@@ -23,6 +23,8 @@ function setup(adapter = new MemoryStorageAdapter(), autoSave = false): GameSess
         settleSeason: async (r: GeneralConfig[]) => ({ roster: r, settlement: { spiritCards: [] } }),
         retireGeneral: async () => { throw new Error('not used'); },
     } as never);
+    // 與大廳相同：手動按按鈕和換季自動做共用這一條
+    session.bindDomesticRunner((task) => session.chooseDomesticTask(task));
     return session;
 }
 
@@ -100,12 +102,22 @@ export function createDomesticAutoExecuteSuite(): TestSuite {
         assert.equals('diplomacy', session.domesticSuggestion?.task, '沒有錢包時改交朋友');
         let gold = 0;
         (session as unknown as { _missionWallet: unknown })._missionWallet = { gold: () => gold, spend: () => false, grant: (n: number) => { gold += n; } };
+        session.bindDomesticRunner((task) => session.chooseDomesticTask(task, (n) => { gold += n; }));
         assert.equals('commerce', session.domesticSuggestion?.task);
         const before = session.domesticLog.lastSeason;
         const payload = await session.advanceSeason();
         assert.equals(null, before);
         assert.equals(290, payload.autoDomestic?.amount, '50 + 魅力 80 × 3');
         assert.isTrue(gold >= 290 && gold < 580, '只發一次（另含既有人口紅利）');
+    });
+
+    suite.test('還沒進過大廳（沒登記執行方式）：換季不做，也不佔掉那一季', async () => {
+        const session = setup();
+        hungry(session);
+        session.setAutoGovernance(true);
+        session.bindDomesticRunner(null as never);
+        assert.equals(undefined, (await session.advanceSeason()).autoDomestic);
+        assert.equals(null, session.domesticLog.lastSeason);
     });
 
     suite.test('兵源已滿時不建議練兵', () => {

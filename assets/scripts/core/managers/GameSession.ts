@@ -6409,16 +6409,26 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /**
-     * 換季前呼叫：玩家整季沒理舉手，就照建議做一次。走 chooseDomesticTask，
+     * 登記「選一項內政」的執行方式：大廳傳入與手動按按鈕同一條路，黃金入帳只有那一個地方。
+     * 沒登記（還沒進過大廳）時，換季不會自動做內政。
+     */
+    public bindDomesticRunner(run: (task: DomesticTaskId) => Promise<DomesticTaskResult>): void {
+        this._domesticRunner = run;
+    }
+
+    private _domesticRunner: ((task: DomesticTaskId) => Promise<DomesticTaskResult>) | null = null;
+
+    /**
+     * 換季前呼叫：玩家整季沒理舉手，就照建議做一次。與手動選擇走同一條路，
      * 由 domesticLog 擋下同季重複，並在推進時間前先存檔，重載不會再發一次。
      */
     private async _runSuggestedDomestic(): Promise<AutoDomesticReport | undefined> {
         const suggestion = this.domesticSuggestion;
-        if (!suggestion) return undefined;
+        if (!suggestion || !this._domesticRunner) return undefined;
         const nameOf = (uid: string): string => this._roster.getAll().find((g) => g.id === uid)?.name ?? uid;
         const raiserName = nameOf(suggestion.raiserUid);
         const governorName = suggestion.governorUid ? nameOf(suggestion.governorUid) : null;
-        const result = await this.chooseDomesticTask(suggestion.task, (amount) => { this._missionWallet?.grant(amount); });
+        const result = await this._domesticRunner(suggestion.task);
         if (!result.ok || !result.output) return undefined;
         return { task: suggestion.task, resource: result.output.resource, amount: result.granted, raiserName, governorName };
     }
