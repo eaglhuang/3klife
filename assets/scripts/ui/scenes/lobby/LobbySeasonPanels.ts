@@ -32,6 +32,7 @@ import { AnnualRankingManager } from '../../../core/systems/annual_ranking/Annua
 import { loadGeneralNameTagStyle } from '../../components/GeneralNameTag';
 import type { ScreenButtonBinding } from './LobbyConstants';
 import { withYear1ZhFallback } from '../../../core/systems/Year1I18nFallback';
+import { isLobbyPanelOpen } from '../../core/FullscreenPageGate';
 
 /** Narrow view of LobbyScene used by the season panels (node roots, state slots, host services). */
 export interface LobbySeasonPanelsContext {
@@ -126,7 +127,7 @@ export function refreshTodayThree(ctx: LobbySeasonPanelsContext): void {
     if (!card?.isValid) return;
     const session = services().session;
     card.refresh(buildTodayThreeView(session.todayThree, session.gameTime.currentYear));
-    if (ctx.isOpeningInProgress() || session.openingPhase !== null) card.node.active = false;
+    if (ctx.isOpeningInProgress() || session.openingPhase !== null || isLobbyPanelOpen(ctx.node.children)) card.node.active = false;
     keepTodayThreeOnTop(ctx);
 }
 
@@ -203,6 +204,8 @@ export async function mountYear1Goals(ctx: LobbySeasonPanelsContext): Promise<vo
 
 export function ensureYear1Strip(ctx: LobbySeasonPanelsContext, parent: Node): void {
     if (ctx.year1Strip?.isValid) return;
+    // 直屏大廳（B 版）：首年目標卡已併入「下一步」，不再另掛第二條步驟字
+    if (peekOrientation() === 'portrait') return;
     const node = new Node('Year1ProgressStrip');
     node.layer = parent.layer;
     node.addComponent(UITransform);

@@ -33,6 +33,7 @@
       {
         "type": "panel",
         "name": "SeasonChronicleCard",
+        "id": "chronicleCard",
         "widget": {
           "hCenter": true,
           "vCenter": true
@@ -203,6 +204,7 @@
           {
             "type": "panel",
             "name": "SeasonChronicleEncounterBox",
+            "id": "encounterBox",
             "widget": {
               "top": 392,
               "left": 24,

@@ -1,0 +1,138 @@
+{
+  "task": "PROG-2-12361",
+  "requests": [
+    {
+      "key": "save.restart.btn",
+      "zhTW": "重新開始",
+      "screen": "title-settings",
+      "maxWidth": 8,
+      "note": "標題「設定」視窗的存檔操作（匯出／重新開始／還原上一局）；白話，不出現「AI」「系統」。{0}{1}…為佔位符，要原樣保留。"
+    },
+    {
+      "key": "save.restart.confirm.title",
+      "zhTW": "要重新開始嗎？",
+      "screen": "title-settings",
+      "maxWidth": 8,
+      "note": "標題「設定」視窗的存檔操作（匯出／重新開始／還原上一局）；白話，不出現「AI」「系統」。{0}{1}…為佔位符，要原樣保留。"
+    },
+    {
+      "key": "save.restart.confirm.body",
+      "zhTW": "目前這局（第{0}年第{1}季、武將{2}位）會先備份在這台裝置上，然後開一局新的。\n備份只留最近一份：新的一局裡看不到舊進度，要換回來請到設定按「還原上一局」；若再次重新開始，這份備份會被蓋掉、永久消失。\n只清遊戲進度，音量、語言等設定不受影響。",
+      "screen": "title-settings",
+      "maxWidth": 124,
+      "note": "標題「設定」視窗的存檔操作（匯出／重新開始／還原上一局）；白話，不出現「AI」「系統」。{0}{1}…為佔位符，要原樣保留。"
+    },
+    {
+      "key": "save.restart.confirm.ok",
+      "zhTW": "確定重新開始",
+      "screen": "title-settings",
+      "maxWidth": 8,
+      "note": "標題「設定」視窗的存檔操作（匯出／重新開始／還原上一局）；白話，不出現「AI」「系統」。{0}{1}…為佔位符，要原樣保留。"
+    },
+    {
+      "key": "save.restart.working",
+      "zhTW": "備份中，請稍候…",
+      "screen": "title-settings",
+      "maxWidth": 8,
+      "note": "標題「設定」視窗的存檔操作（匯出／重新開始／還原上一局）；白話，不出現「AI」「系統」。{0}{1}…為佔位符，要原樣保留。"
+    },
+    {
+      "key": "save.restart.done",
+      "zhTW": "已備份並清除舊進度，即將重新開始…",
+      "screen": "title-settings",
+      "maxWidth": 17,
+      "note": "標題「設定」視窗的存檔操作（匯出／重新開始／還原上一局）；白話，不出現「AI」「系統」。{0}{1}…為佔位符，要原樣保留。"
+    },
+    {
+      "key": "save.restart.fail.NO_SAVE",
+      "zhTW": "目前沒有進度，不需要重新開始。",
+      "screen": "title-settings",
+      "maxWidth": 15,
+      "note": "標題「設定」視窗的存檔操作（匯出／重新開始／還原上一局）；白話，不出現「AI」「系統」。{0}{1}…為佔位符，要原樣保留。"
+    },
+    {
+      "key": "save.restart.fail.BACKUP_FAILED",
+      "zhTW": "備份沒有成功（可能是儲存空間不足），目前的進度完全沒有動。請先清出空間，或用「匯出存檔」留一份再試。",
+      "screen": "title-settings",
+      "maxWidth": 50,
+      "note": "標題「設定」視窗的存檔操作（匯出／重新開始／還原上一局）；白話，不出現「AI」「系統」。{0}{1}…為佔位符，要原樣保留。"
+    },
+    {
+      "key": "save.restart.fail.CLEAR_FAILED",
+      "zhTW": "備份已完成，但清除舊進度時出了問題，請關掉遊戲重開再試。",
+      "screen": "title-settings",
+      "maxWidth": 28,
+      "note": "標題「設定」視窗的存檔操作（匯出／重新開始／還原上一局）；白話，不出現「AI」「系統」。{0}{1}…為佔位符，要原樣保留。"
+    },
+    {
+      "key": "save.restore.btn",
+      "zhTW": "還原上一局",
+      "screen": "title-settings",
+      "maxWidth": 8,
+      "note": "標題「設定」視窗的存檔操作（匯出／重新開始／還原上一局）；白話，不出現「AI」「系統」。{0}{1}…為佔位符，要原樣保留。"
+    },
+    {
+      "key": "save.restore.confirm.title",
+      "zhTW": "要還原上一局嗎？",
+      "screen": "title-settings",
+      "maxWidth": 8,
+      "note": "標題「設定」視窗的存檔操作（匯出／重新開始／還原上一局）；白話，不出現「AI」「系統」。{0}{1}…為佔位符，要原樣保留。"
+    },
+    {
+      "key": "save.restore.confirm.body",
+      "zhTW": "會把目前這局（第{0}年第{1}季、武將{2}位）換成備份的那局（第{3}年第{4}季、武將{5}位，{6}備份）。\n目前這局會改放進備份槽，兩份對調，不會消失。",
+      "screen": "title-settings",
+      "maxWidth": 81,
+      "note": "標題「設定」視窗的存檔操作（匯出／重新開始／還原上一局）；白話，不出現「AI」「系統」。{0}{1}…為佔位符，要原樣保留。"
+    },
+    {
+      "key": "save.restore.confirm.body_nocur",
+      "zhTW": "目前沒有進度，會直接讀回備份的那局（第{3}年第{4}季、武將{5}位，{6}備份）。",
+      "screen": "title-settings",
+      "maxWidth": 43,
+      "note": "標題「設定」視窗的存檔操作（匯出／重新開始／還原上一局）；白話，不出現「AI」「系統」。{0}{1}…為佔位符，要原樣保留。"
+    },
+    {
+      "key": "save.restore.confirm.ok",
+      "zhTW": "確定還原",
+      "screen": "title-settings",
+      "maxWidth": 8,
+      "note": "標題「設定」視窗的存檔操作（匯出／重新開始／還原上一局）；白話，不出現「AI」「系統」。{0}{1}…為佔位符，要原樣保留。"
+    },
+    {
+      "key": "save.restore.working",
+      "zhTW": "還原中，請稍候…",
+      "screen": "title-settings",
+      "maxWidth": 8,
+      "note": "標題「設定」視窗的存檔操作（匯出／重新開始／還原上一局）；白話，不出現「AI」「系統」。{0}{1}…為佔位符，要原樣保留。"
+    },
+    {
+      "key": "save.restore.done",
+      "zhTW": "已還原，即將重新載入…",
+      "screen": "title-settings",
+      "maxWidth": 11,
+      "note": "標題「設定」視窗的存檔操作（匯出／重新開始／還原上一局）；白話，不出現「AI」「系統」。{0}{1}…為佔位符，要原樣保留。"
+    },
+    {
+      "key": "save.restore.fail.NO_BACKUP",
+      "zhTW": "沒有可以還原的備份。",
+      "screen": "title-settings",
+      "maxWidth": 10,
+      "note": "標題「設定」視窗的存檔操作（匯出／重新開始／還原上一局）；白話，不出現「AI」「系統」。{0}{1}…為佔位符，要原樣保留。"
+    },
+    {
+      "key": "save.restore.fail.BACKUP_INVALID",
+      "zhTW": "備份已損壞，無法還原；目前的進度沒有動。",
+      "screen": "title-settings",
+      "maxWidth": 20,
+      "note": "標題「設定」視窗的存檔操作（匯出／重新開始／還原上一局）；白話，不出現「AI」「系統」。{0}{1}…為佔位符，要原樣保留。"
+    },
+    {
+      "key": "save.restore.fail.RESTORE_FAILED",
+      "zhTW": "還原沒有完成，目前的進度保留著，沒有遺失。",
+      "screen": "title-settings",
+      "maxWidth": 21,
+      "note": "標題「設定」視窗的存檔操作（匯出／重新開始／還原上一局）；白話，不出現「AI」「系統」。{0}{1}…為佔位符，要原樣保留。"
+    }
+  ]
+}

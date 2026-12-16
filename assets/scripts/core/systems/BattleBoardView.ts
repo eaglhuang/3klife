@@ -31,7 +31,7 @@ export interface BattleBoardViewConfig {
 
 export const DEFAULT_BATTLE_BOARD_VIEW: BattleBoardViewConfig = {
     enabled: true,
-    topRatio: 0.225,
+    topRatio: 0.27,
     bottomRatio: 0.89,
     minScale: 0.6,
 };

@@ -19,7 +19,7 @@ export const EARLY_QUIET_BOND_ROWS = 3;
 /** 信箱紀要最多保留幾則，超過丟最舊的 */
 export const SEASON_DIGEST_LIMIT = 12;
 
-export type SeasonDigestKind = 'mission' | 'chronicle';
+export type SeasonDigestKind = 'mission' | 'chronicle' | 'daily' | 'offer';
 
 export interface SeasonDigestNote {
     /** `<kind>-<season>`：同一季同一種只會有一則 */
@@ -83,6 +83,16 @@ export function buildChronicleDigestNote(season: number, chronicle: { season: nu
     };
 }
 
+/** 戰後靜默閘收進信箱的三國日報：args = [日期字串]；同一天只有一則 */
+export function buildDailyDigestNote(season: number, dateKey: string): SeasonDigestNote {
+    return { id: `daily-${dateKey}`, season, kind: 'daily', args: [dateKey], read: false };
+}
+
+/** 戰後靜默閘收進信箱的紅顏來信（開場商品）：同一季只有一則，點開時才向 session 取當下該出的商品 */
+export function buildOfferDigestNote(season: number): SeasonDigestNote {
+    return { id: `offer-${season}`, season, kind: 'offer', args: [], read: false };
+}
+
 /** 加入紀要；同 id 不重複加入（換季重跑也安全），超過上限丟最舊的。不改輸入。 */
 export function appendSeasonDigest(list: readonly SeasonDigestNote[], note: SeasonDigestNote): SeasonDigestNote[] {
     if (list.some((item) => item.id === note.id)) return list.map(copyNote);
@@ -110,7 +120,7 @@ export function normalizeSeasonDigest(raw: unknown): SeasonDigestNote[] {
         if (!item || typeof item !== 'object') continue;
         const v = item as Partial<SeasonDigestNote>;
         if (typeof v.id !== 'string' || v.id.length === 0) continue;
-        if (v.kind !== 'mission' && v.kind !== 'chronicle') continue;
+        if (v.kind !== 'mission' && v.kind !== 'chronicle' && v.kind !== 'daily' && v.kind !== 'offer') continue;
         if (!Number.isInteger(v.season) || (v.season as number) < 0) continue;
         const args = Array.isArray(v.args) ? v.args.filter((a): a is string => typeof a === 'string') : [];
         if (out.some((existing) => existing.id === v.id)) continue;

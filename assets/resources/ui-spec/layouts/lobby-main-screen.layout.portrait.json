@@ -1184,29 +1184,31 @@
       },
       {
         "type": "button",
-        "name": "PrisonCellEntry",
-        "id": "btnPrisonCell",
-        "widget": {
-          "top": 620,
-          "right": 32
-        },
-        "width": 240,
+        "name": "PendingPrisonerEntry",
+        "id": "btnPendingPrisoner",
+        "widget": { "top": 520, "right": 32 },
+        "width": 88,
         "height": 88,
         "skinSlot": "prison.entry.bg",
         "children": [
           {
+            "type": "image",
+            "name": "PendingPrisonerAvatar",
+            "id": "pendingPrisonerAvatar",
+            "widget": { "hCenter": true, "vCenter": true },
+            "width": 72,
+            "height": 72,
+            "skinSlot": "pending.pow.avatar"
+          },
+          {
             "type": "label",
-            "name": "PrisonCellEntryLabel",
-            "id": "prisonCellEntryLabel",
-            "widget": {
-              "vCenter": true,
-              "left": 0,
-              "right": 0
-            },
-            "height": 40,
-            "text": "監獄",
-            "styleSlot": "prison.entry.label",
-            "fontSize": 32
+            "name": "PendingPrisonerDot",
+            "id": "pendingPrisonerDot",
+            "widget": { "top": -6, "right": -6 },
+            "width": 52,
+            "height": 36,
+            "text": "●",
+            "styleSlot": "pending.pow.dot"
           }
         ]
       }
