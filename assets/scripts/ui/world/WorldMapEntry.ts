@@ -69,8 +69,16 @@ export class WorldMapEntry {
         extra: Pick<SeasonShowStartOptions, 'seasonLabel' | 'onFinish' | 'onAction' | 'onCityCaptured'> & { seasonIndex?: number },
     ): SeasonParadeLayer | null {
         if (typeof extra.seasonIndex === 'number') this.setSeasonIndex(extra.seasonIndex);
+        const wasOpen = this._panel?.isOpen ?? false;
         const panel = this.open();
-        return panel ? panel.openSeasonShow(input, extra) : null;
+        if (!panel) return null;
+        const layer = panel.openSeasonShow(input, extra);
+        if (!wasOpen) {
+            // 沒東西可演就別留一張地圖蓋住換季彈窗
+            if (layer) panel.closeWhenShowDone();
+            else panel.hide();
+        }
+        return layer;
     }
 
     /** 目前季序（絕對季序，0 起算；春夏秋冬 = 0～3）；資訊卡的易主紀錄用它算「去年秋」。 */

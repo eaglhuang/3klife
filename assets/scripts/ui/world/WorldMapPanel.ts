@@ -188,6 +188,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     private _show: SeasonParadeLayer | null = null;
     /** 季末演出中：面板自己的標題與兩顆鈕收起來 */
     private _showing = false;
+    private _closeAfterShow = false;
 
     /** 取得或建立面板（掛在父節點底下，全螢幕）。 */
     public static ensure(parent: Node): WorldMapPanel {
@@ -360,6 +361,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     public hide(): void {
         // 「關閉」任何時候都要能關：前面哪一步出錯，面板都一定會被收起來
         this._pointers.clear();
+        this._closeAfterShow = false;
         try {
             this._show?.stop();
             this._releaseTerrain();
@@ -453,6 +455,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         if (!this.node.active) return;
         this._anim?.update(dt);
         this._show?.update(dt);
+        if (this._showing) this._keepOnTop();
         this._cities?.refreshFaces();
         this._frontier?.tick(dt);
     }
@@ -847,6 +850,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
                     return { x: -this._panX / s, y: -this._panY / s };
                 },
                 setShowing: (on) => this._setShowing(on),
+                done: () => { if (this._closeAfterShow) this.hide(); },
             });
         }
         this._show.start({ script, tuning: input.tuning, ...extra, onCityCaptured: extra.onCityCaptured ?? this.onCityCaptured ?? undefined });
@@ -875,6 +879,17 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._panY = -y * s;
         this._clampPan(ui.width, ui.height);
         this._applyTransform();
+    }
+
+    /** 換季彈窗（季度戰報等）會在演出開始後才掛上並拉到最前：演出與清單期間大地圖一直壓在上面 */
+    private _keepOnTop(): void {
+        const parent = this.node.parent;
+        if (parent && this.node.getSiblingIndex() !== parent.children.length - 1) this.node.setSiblingIndex(parent.children.length - 1);
+    }
+
+    /** 這次演出是自己把大地圖打開的：按「完成」就收掉地圖，讓底下的戰報出來 */
+    public closeWhenShowDone(): void {
+        this._closeAfterShow = true;
     }
 
     private _setShowing(on: boolean): void {

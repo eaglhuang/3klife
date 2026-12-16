@@ -37,6 +37,8 @@ export interface SeasonParadeHost {
     panNow(): { x: number; y: number };
     /** 演出中面板自己的按鈕與標題收起來 */
     setShowing(on: boolean): void;
+    /** 玩家在清單按「完成」 */
+    done(): void;
     resetView(): void;
 }
 
@@ -628,6 +630,7 @@ export class SeasonParadeLayer {
         this._button(box, 'done', 'season_show.parade.done', 60, by, 96, () => {
             this.stop();
             this._host.resetView();
+            this._host.done();
         });
         if (!this._finished) {
             this._finished = true;
