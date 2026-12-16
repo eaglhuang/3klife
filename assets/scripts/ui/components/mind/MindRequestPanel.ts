@@ -177,8 +177,8 @@ export class MindRequestPanel {
         if (show && !this.entry.active) this._host.bringToFront?.(this.entry);
         this.entry.active = show;
         if (!this._open) return;
-        // 待回應的請求優先；紀要最多佔 2 列，剩下的列給請求
-        const noteRows = buildDigestRows(notes, this._host.lookup, this._host.encounterOpen).slice(0, Math.min(2, MAX_ROWS));
+        // 待回應的請求優先；紀要最多佔 4 列（日報、季報、來信都可能收進來），剩下的列給請求
+        const noteRows = buildDigestRows(notes, this._host.lookup, this._host.encounterOpen).slice(0, Math.min(4, MAX_ROWS - 1));
         const shownRequests = requests.slice(0, MAX_ROWS - noteRows.length);
         for (const r of shownRequests) if (r.status === 'PENDING' && !r.read) this._host.markRead(r.id);
         for (const row of noteRows) if (row.unread) this._host.markDigestRead?.(row.id);

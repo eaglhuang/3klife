@@ -4,6 +4,8 @@
  * LobbyScene keeps one-line delegating methods; JournalHub linkage stays in the scene (closeJournalHubChild callback).
  */
 import type { Node } from 'cc';
+import { isReturnFromBattle } from '../../../core/systems/PostBattleQuietGate';
+import { buildOfferDigestNote } from '../../../core/systems/SeasonDigest';
 import { GAME_SESSION_EVENTS } from '../../../core/managers/GameSession';
 import { services } from '../../../core/managers/ServiceLoader';
 import { parseOpeningOfferTable } from '../../../core/systems/OpeningOffer';
@@ -27,6 +29,7 @@ export interface LobbyWishOfferContext {
     hideHallBubble(): void;
     refreshLobbyHallAltar(): void;
     isReady(): boolean;
+    refreshMindPanel(): void;
     addSessionUnsubscriber(unsubscribe: () => void): void;
     /** Gem balance and spend stay in LobbyScene (api-bypass ratchet: regulated currency/inventory calls are not moved). */
     gems(): number;
@@ -97,6 +100,16 @@ export class LobbyWishOfferPanels {
         this.ctx.refreshLobbyHallAltar();
     }
 
+    /** 戰後靜默閘：有紅顏來信就收進信箱（同一季只一則，點「去看看」才拆信） */
+    fileQuietOfferNote(): void {
+        const popup = this.openingOfferPopup;
+        if (!popup?.hasPending()) return;
+        const session = services().session;
+        if (session.fileSeasonDigest([buildOfferDigestNote(session.gameTime.totalSeasonsElapsed)]) === 0) return;
+        void session.save().catch(() => undefined);
+        this.ctx.refreshMindPanel();
+    }
+
     async mountOpeningOffer(): Promise<void> {
         let table = null;
         try {
@@ -126,6 +139,8 @@ export class LobbyWishOfferPanels {
         await popup.mount();
         this.openingOfferPopup = popup;
         const check = (): void => {
+            // 戰後首次回大廳靜默閘：紅顏來信收進信箱，玩家自己點「去看看」才開
+            if (isReturnFromBattle()) { this.fileQuietOfferNote(); return; }
             if (popup.host && popup.tryOpen()) this.ctx.bringNodeToFront(popup.host.node);
         };
         this.ctx.addSessionUnsubscriber(services().event.on(GAME_SESSION_EVENTS.BattleSettled, check));
