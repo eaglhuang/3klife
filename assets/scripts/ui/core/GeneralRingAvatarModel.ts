@@ -20,7 +20,7 @@ export const RING_FACE_SCALE = 0.78;
 export const RING_GAIN_OFFSET = 0.465;
 
 /** 圖集格子編號；0～5 就是各級彩圈 */
-export const RING_FRAME = Object.freeze({ sparkle: 6, disc: 7, empty: 8, hand: 9 });
+export const RING_FRAME = Object.freeze({ sparkle: 6, disc: 7, empty: 8, hand: 9, pill: 10 });
 
 /** 圈上數字的顏色，與圖集同色；索引 0 是沒有人 */
 export const RING_COLORS: readonly string[] = Object.freeze(['#8c7444', '#b4b8bd', '#5bd078', '#58adff', '#c28bff', '#ffd145']);

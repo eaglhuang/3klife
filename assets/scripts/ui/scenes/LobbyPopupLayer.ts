@@ -10,6 +10,10 @@ export const LOBBY_POPUP_HOST_ORDER: readonly string[] = [
     'DailyReportHost',
     'OpeningOfferHost',
     'LordInteractionHost',
+    'PortraitMenuHost',
+    'PortraitMissionHost',
+    'SeasonNewsPopup',
+    'RotateToLandscapeHost',
     // 戰後回大廳會依序彈的三個窗；之前不在名單內，殿內等底層宿主被抬起後會蓋住它們（俘虜處置看不到卻點得到）
     'DaughterRouteHost',
     'MarriageProposalHost',

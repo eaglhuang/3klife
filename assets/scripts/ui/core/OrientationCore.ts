@@ -18,9 +18,11 @@ export function parseMode(raw: unknown): OrientationMode {
 }
 
 /** 鎖堆疊最上層優先；其次偏好 mode；auto 依視窗比（寬 >= 高＝橫，尺寸未就緒＝橫） */
-export function resolveOrientation(mode: OrientationMode, frameW: number, frameH: number, locks: readonly Orientation[] = []): Orientation {
+export function resolveOrientation(mode: OrientationMode, frameW: number, frameH: number, locks: readonly Orientation[] = [], device: Orientation | null = null): Orientation {
     if (locks.length > 0) return locks[locks.length - 1];
     if (mode === 'landscape' || mode === 'portrait') return mode;
+    // 裝置自己回報的方向優先（手機跳鍵盤會讓視窗變矮，不能拿寬高比誤判成轉橫）；拿不到才看寬高
+    if (device) return device;
     return frameW > 0 && frameH > frameW ? 'portrait' : 'landscape';
 }
 
@@ -40,6 +42,10 @@ export interface OrientationEnv {
     savePref(value: string): void;
     /** 通知平台驅動鎖定方向（網頁＝no-op／盡力而為；原生＝系統方向鎖） */
     driverLock(orientation: Orientation): void;
+    /** 裝置回報的實體方向（screen.orientation）；拿不到回 null，改看視窗寬高 */
+    getDeviceOrientation?(): Orientation | null;
+    /** 輸入框有焦點時不切換（軟鍵盤會改變視窗大小） */
+    isTextInputFocused?(): boolean;
 }
 
 export interface OrientationEvents {
@@ -59,7 +65,7 @@ export class OrientationController {
     constructor(private readonly env: OrientationEnv) {
         this._mode = parseMode(env.loadPref());
         const frame = env.getFrame();
-        this._resolved = resolveOrientation(this._mode, frame.width, frame.height, []);
+        this._resolved = resolveOrientation(this._mode, frame.width, frame.height, [], env.getDeviceOrientation?.() ?? null);
         this._info = this._buildInfo(this._resolved);
         this._apply(this._resolved);
     }
@@ -97,8 +103,9 @@ export class OrientationController {
 
     /** 視窗尺寸或安全區改變時呼叫；解析方向沒變就什麼都不廣播（避免 resize 迴圈） */
     refresh(): void {
+        if (this.env.isTextInputFocused?.()) return;
         const frame = this.env.getFrame();
-        const next = resolveOrientation(this._mode, frame.width, frame.height, this._locks.map((l) => l.orientation));
+        const next = resolveOrientation(this._mode, frame.width, frame.height, this._locks.map((l) => l.orientation), this.env.getDeviceOrientation?.() ?? null);
         if (next === this._resolved) return;
         const from = this._resolved;
         this._emit('changing', { from, to: next });

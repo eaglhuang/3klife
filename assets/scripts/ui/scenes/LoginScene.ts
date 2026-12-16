@@ -1,5 +1,5 @@
 // @spec-source → 見 docs/cross-reference-index.md
-import { installOrientationDebugHook } from '../core/OrientationManager';
+import { installOrientationAuto, installOrientationDebugHook } from '../core/OrientationManager';
 import { _decorator, Color, Component, Label, Node, UITransform, Widget } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { installUiClickSfx } from '../../core/systems/UiClickSfx';
@@ -38,6 +38,7 @@ export class LoginScene extends Component {
         services().audio.preloadUiSfxClips();
         installAdaptiveResolution();
         installOrientationDebugHook(); // 僅 ?orient= 測試參數才生效，預設關閉
+        installOrientationAuto(); // 僅 ?orient=auto 才啟用自動偵測（直屏總開關，預設關閉）
         ensureGlobalDevOverlay();
         // QA 慢動作／定格（PROG-2-9405）：沒有 qa* 參數時直接回傳，不改任何全域
         installQaTime(currentSearch());

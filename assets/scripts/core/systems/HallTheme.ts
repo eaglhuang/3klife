@@ -23,13 +23,32 @@ export interface HallSeasonTint extends HallTint {
 export interface HallFestivalTheme {
     /** 覆寫背景圖路徑（可含 {season}）；未填沿用季節背景。 */
     backgroundPath?: string;
+    /** 直屏用的節慶背景；未填沿用 backgroundPath。 */
+    portraitBackgroundPath?: string;
     /** 節慶裝飾層的資源路徑；未填則裝飾槽隱藏。 */
     decorPath?: string;
     /** 覆寫前景粒子用哪一季的樣式。 */
     fxSeason?: HallSeason;
 }
 
+/** 直屏背景的擺法：圖高＝畫面高×zoom（等比、頂端對齊、左右置中裁切）；人群往下移「畫面高×crowdDropRatio」 */
+export interface HallPortraitFit {
+    /** 圖檔寬÷高 */
+    aspect: number;
+    zoom: number;
+    crowdDropRatio: number;
+}
+
+/** 直屏大廳背景（資料檔）：有直式圖的季節用直式圖，沒有的用橫式圖放大裁切 */
+export interface HallPortraitTheme {
+    landscapeFit: HallPortraitFit;
+    artFit: HallPortraitFit;
+    /** 季節鍵 → 直式圖路徑；之後換圖只改這裡 */
+    art: Record<string, string>;
+}
+
 export interface HallThemeConfig {
+    portrait?: HallPortraitTheme;
     seasonKeys: Record<string, HallSeason>;
     backgroundPath: string;
     night: { startHour: number; endHour: number };
@@ -47,9 +66,15 @@ export interface HallThemeInput {
     /** 當地小時 0~23。 */
     hour: number;
     festivalId?: string | null;
+    /** 直屏取直式背景。 */
+    portrait?: boolean;
+    /** 道具換上的背景（可含 {season}）；優先於節慶與季節。 */
+    itemBackgroundPath?: string | null;
 }
 
 export interface HallTheme {
+    /** 直屏背景擺法；橫屏為 null */
+    portraitFit: HallPortraitFit | null;
     season: HallSeason;
     daypart: HallDaypart;
     backgroundPath: string;
@@ -83,10 +108,19 @@ export function resolveHallTheme(input: Readonly<HallThemeInput>, config: Readon
     const daypart = hallDaypartOf(input.hour, config.night);
     const festivalId = input.festivalId && config.festivals[input.festivalId] ? input.festivalId : null;
     const festival = festivalId ? config.festivals[festivalId] : null;
-    const backgroundTemplate = festival?.backgroundPath ?? config.backgroundPath;
+    const backgroundTemplate = input.itemBackgroundPath
+        || (input.portrait
+            ? festival?.portraitBackgroundPath ?? festival?.backgroundPath ?? config.portrait?.art[season]
+            : festival?.backgroundPath)
+        || config.backgroundPath;
+    // 直式圖（道具、節慶直式、季節直式）與橫式圖裁切的擺法不同
+    const usesArt = !!input.portrait && !!(input.itemBackgroundPath || festival?.portraitBackgroundPath
+        || (!festival?.backgroundPath && config.portrait?.art[season]));
+    const portraitFit = input.portrait && config.portrait ? { ...(usesArt ? config.portrait.artFit : config.portrait.landscapeFit) } : null;
     return {
         season,
         daypart,
+        portraitFit,
         backgroundPath: backgroundTemplate.replace('{season}', season),
         nightTint: daypart === 'night' ? { ...config.nightTint } : null,
         // 光束是日光：夜間不開
