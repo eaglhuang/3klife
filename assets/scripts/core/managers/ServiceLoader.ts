@@ -425,8 +425,11 @@ export class ServiceLoader {
         // 命令 outbox（PROG-2-11662）：B 級命令紀錄跟存檔同一次寫入；讀檔還原後紀錄序號接著往下編
         const outbox = new CommandOutbox();
         this.commandOutbox = outbox;
-        const store = new OutboxSaveStore(new PlayerSaveService(storageAdapter), outbox, (seq) => this.localApi?.api.syncRecordSeq(seq));
+        const saveService = new PlayerSaveService(storageAdapter);
+        const store = new OutboxSaveStore(saveService, outbox, (seq) => this.localApi?.api.syncRecordSeq(seq));
         this.localApi = createLocalApi(store, { onCommandRecord: (record) => outbox.append(record) });
+        // 重新開始／還原上一局（PROG-2-12361）：畫面走 save.restart* 命令，備份與清除由同一個存檔服務執行
+        this.localApi.setSaveRestartHost(saveService);
         this.localApi.setWallet(this.routedWallet());
         this.localApi.setDebugHost(this.debugHost);
         // 技能命令（PROG-2-9204）：持有與學習權威由 GameSession 提供，結業戰法經 skill.grant 寫入

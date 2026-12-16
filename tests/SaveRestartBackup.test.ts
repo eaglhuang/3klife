@@ -1,0 +1,248 @@
+/**
+ * SaveRestartBackup.test.ts — 標題設定「重新開始／還原上一局」（PROG-2-12361）
+ *
+ * 清：備份驗過才清主檔／備份槽／旁路鍵／相關資料，音量等設定鍵不碰。
+ * 還原：目前這局與備份對調，兩份都在。
+ * 備份失敗：寫入丟錯（空間不足）或讀回對不上，舊檔一個字不動並回 BACKUP_FAILED。
+ * 舊版存檔：缺新欄位的舊存檔備份後還原，補欄位升級，可正常讀回。
+ */
+import { TestSuite, assert } from './TestRunner';
+import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+import {
+    PlayerSaveService,
+    PLAYER_SAVE_KEY,
+    PLAYER_SAVE_BACKUP_SUFFIX,
+    PLAYER_SAVE_RESTART_SUFFIX,
+    PLAYER_SAVE_SWAP_SUFFIX,
+    createPlayerSaveSnapshot,
+} from '../assets/scripts/core/services/PlayerSaveService';
+import { createInitialGameTimeState } from '../assets/scripts/core/systems/GameClock';
+import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
+import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
+import { reloadApp, runRestartJob } from '../assets/scripts/core/services/SaveRestartRunner';
+import { SAVE_RESTART_FALLBACK, composeBriefBody, failureKey, savedAtLabel } from '../assets/scripts/core/services/SaveRestartText';
+
+function snapshotWith(stageId: string, generals: string[] = []) {
+    const roster = generals.map((id) => ({ id, name: id })) as unknown as Parameters<typeof createPlayerSaveSnapshot>[1];
+    return createPlayerSaveSnapshot(createInitialGameTimeState(), roster, new Date(0), undefined, [], null, 1, undefined, 0, undefined, 0, [stageId]);
+}
+
+/** 可注入失敗的後端：failSetOn 命中 key 前綴時 set 丟錯；corruptOn 命中時寫進去的內容被破壞 */
+class FlakyAdapter extends MemoryStorageAdapter {
+    public failSetOn: string | null = null;
+    public corruptOn: string | null = null;
+    async set<T>(key: string, value: T): Promise<void> {
+        if (this.failSetOn && key.startsWith(this.failSetOn)) throw new Error('QuotaExceededError');
+        if (this.corruptOn && key.startsWith(this.corruptOn)) { await super.set(key, { v: 1, savedAt: 0, snapshot: null, companions: {} }); return; }
+        await super.set(key, value);
+    }
+}
+
+export function createSaveRestartBackupSuite(): TestSuite {
+    const suite = new TestSuite('SaveRestartBackup (重新開始／還原上一局 PROG-2-12361)');
+
+    suite.test('重新開始：備份驗過後清掉主檔與旁路鍵、相關資料；設定鍵保留；沒有存檔回 NO_SAVE', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const service = new PlayerSaveService(adapter);
+        assert.equals('NO_SAVE', (await service.restartWithBackup()) .ok === false ? 'NO_SAVE' : 'x');
+        await service.save(snapshotWith('s1', ['a', 'b']), 5);
+        await service.save(snapshotWith('s2', ['a', 'b', 'c']), 6); // 產生 .bak
+        await adapter.set('rollup_history', { n: 1 });
+        await adapter.set('sync.meta', { seq: 9 });
+        await adapter.set('settings.audio', { volume: 0.3 });
+        const brief = await service.describeCurrent();
+        assert.equals(3, brief?.generals ?? 0);
+        const res = await service.restartWithBackup(1000);
+        assert.isTrue(res.ok);
+        assert.equals(null, await adapter.get(PLAYER_SAVE_KEY));
+        assert.equals(null, await adapter.get(PLAYER_SAVE_KEY + PLAYER_SAVE_BACKUP_SUFFIX));
+        assert.equals(null, await adapter.get(PLAYER_SAVE_KEY + '.rev'));
+        assert.equals(null, await adapter.get('rollup_history'));
+        assert.equals(null, await adapter.get('sync.meta'));
+        assert.equals(0.3, ((await adapter.get<{ volume: number }>('settings.audio')) ?? { volume: 0 }).volume);
+        assert.equals(null, await service.load());
+        const kept = await service.describeRestartBackup();
+        assert.equals(3, kept?.generals ?? 0);
+        assert.equals(1000, kept?.savedAt ?? 0);
+    });
+
+    suite.test('還原上一局：目前這局與備份對調，兩份都在，相關資料一起換回', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const service = new PlayerSaveService(adapter);
+        await service.save(snapshotWith('old', ['a', 'b', 'c']));
+        await adapter.set('rollup_history', { from: 'old' });
+        await service.restartWithBackup(1000);
+        await service.save(snapshotWith('new', ['x']));
+        await adapter.set('rollup_history', { from: 'new' });
+        const res = await service.restoreFromRestartBackup(2000);
+        assert.isTrue(res.ok);
+        const nowMain = await service.load();
+        assert.equals(3, nowMain?.roster.length ?? 0);
+        assert.equals(JSON.stringify({ from: 'old' }), JSON.stringify(await adapter.get('rollup_history')));
+        const swapped = await service.describeRestartBackup();
+        assert.equals(1, swapped?.generals ?? 0);
+        assert.equals(2000, swapped?.savedAt ?? 0);
+        assert.equals(null, await adapter.get(PLAYER_SAVE_KEY + PLAYER_SAVE_SWAP_SUFFIX));
+        // 再還原一次＝換回新的那局
+        assert.isTrue((await service.restoreFromRestartBackup(3000)).ok);
+        assert.equals(1, (await service.load())?.roster.length ?? 0);
+        assert.equals(JSON.stringify({ from: 'new' }), JSON.stringify(await adapter.get('rollup_history')));
+    });
+
+    suite.test('還原：目前沒有存檔時直接讀回備份；沒有備份回 NO_BACKUP；備份壞掉回 BACKUP_INVALID 且不動目前這局', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const service = new PlayerSaveService(adapter);
+        assert.equals('NO_BACKUP', (await service.restoreFromRestartBackup() as { reason: string }).reason);
+        await service.save(snapshotWith('keep', ['a']));
+        await service.restartWithBackup(1);
+        assert.isTrue((await service.restoreFromRestartBackup(2)).ok);
+        assert.equals(1, (await service.load())?.roster.length ?? 0);
+        await service.save(snapshotWith('cur', ['a', 'b']));
+        await adapter.set(PLAYER_SAVE_KEY + PLAYER_SAVE_RESTART_SUFFIX, { v: 1, savedAt: 1, snapshot: { broken: true }, companions: {} });
+        const res = await service.restoreFromRestartBackup(3);
+        assert.equals('BACKUP_INVALID', (res as { reason: string }).reason);
+        assert.equals(2, (await service.load())?.roster.length ?? 0);
+    });
+
+    suite.test('備份寫入失敗（空間不足）：停下，舊檔完全沒動', async () => {
+        const adapter = new FlakyAdapter();
+        const service = new PlayerSaveService(adapter);
+        await service.save(snapshotWith('s1', ['a', 'b']), 3);
+        await adapter.set('sync.meta', { seq: 1 });
+        const before = JSON.stringify(await adapter.get(PLAYER_SAVE_KEY));
+        adapter.failSetOn = PLAYER_SAVE_KEY + PLAYER_SAVE_RESTART_SUFFIX;
+        const res = await service.restartWithBackup(1);
+        assert.equals('BACKUP_FAILED', (res as { reason: string }).reason);
+        assert.equals(before, JSON.stringify(await adapter.get(PLAYER_SAVE_KEY)));
+        assert.equals(3, await service.loadRev());
+        assert.equals(JSON.stringify({ seq: 1 }), JSON.stringify(await adapter.get('sync.meta')));
+    });
+
+    suite.test('備份讀回對不上：同樣停下不清', async () => {
+        const adapter = new FlakyAdapter();
+        const service = new PlayerSaveService(adapter);
+        await service.save(snapshotWith('s1', ['a']));
+        adapter.corruptOn = PLAYER_SAVE_KEY + PLAYER_SAVE_RESTART_SUFFIX;
+        const res = await service.restartWithBackup(1);
+        assert.equals('BACKUP_FAILED', (res as { reason: string }).reason);
+        assert.equals(1, (await service.load())?.roster.length ?? 0);
+    });
+
+    suite.test('還原中途失敗（暫存鍵寫不進）：目前這局不動', async () => {
+        const adapter = new FlakyAdapter();
+        const service = new PlayerSaveService(adapter);
+        await service.save(snapshotWith('old', ['a', 'b']));
+        await service.restartWithBackup(1);
+        await service.save(snapshotWith('new', ['x']));
+        adapter.failSetOn = PLAYER_SAVE_KEY + PLAYER_SAVE_SWAP_SUFFIX;
+        const res = await service.restoreFromRestartBackup(2);
+        assert.equals('RESTORE_FAILED', (res as { reason: string }).reason);
+        assert.equals(1, (await service.load())?.roster.length ?? 0);
+        assert.equals(2, (await service.describeRestartBackup())?.generals ?? 0);
+    });
+
+    suite.test('舊版存檔：缺新欄位的舊檔備份後還原，補欄位升級、可正常讀回', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const service = new PlayerSaveService(adapter);
+        const modern = snapshotWith('legacy', ['a', 'b']) as unknown as Record<string, unknown>;
+        // 舊版：只留早期欄位（拿掉可選的後加欄位），validate 會補上預設值
+        const legacy: Record<string, unknown> = { schemaVersion: modern.schemaVersion, savedAt: modern.savedAt, gameTime: modern.gameTime, roster: modern.roster };
+        await adapter.set(PLAYER_SAVE_KEY, legacy);
+        assert.isTrue((await service.describeCurrent()) !== null, '舊檔本身要能讀');
+        assert.isTrue((await service.restartWithBackup(1)).ok);
+        assert.equals(null, await adapter.get(PLAYER_SAVE_KEY));
+        assert.isTrue((await service.restoreFromRestartBackup(2)).ok);
+        const back = await service.load();
+        assert.equals(2, back?.roster.length ?? 0);
+    });
+
+    suite.test('確認視窗文字：重新開始三行；還原寫清年季與武將數、備份時間；每個失敗原因都有字', () => {
+        const cur = { year: 3, season: 2, generals: 41, savedAt: null };
+        const bak = { year: 1, season: 4, generals: 12, savedAt: new Date(2026, 11, 16, 9, 5).getTime() };
+        const restart = composeBriefBody(SAVE_RESTART_FALLBACK['save.restart.confirm.brief'], cur, null);
+        assert.equals(3, restart.split('\n').length, '重新開始說明三行以內');
+        assert.isTrue(restart.includes('備份') && restart.includes('還原上一局'));
+        const restore = composeBriefBody(SAVE_RESTART_FALLBACK['save.restore.confirm.body'], cur, bak);
+        assert.isTrue(restore.includes('第1年第4季') && restore.includes('武將12位') && restore.includes('12/16 09:05'));
+        assert.equals('', savedAtLabel(null));
+        for (const kind of ['restart', 'restore'] as const) {
+            for (const r of ['NO_SAVE', 'BACKUP_FAILED', 'CLEAR_FAILED', 'NO_BACKUP', 'BACKUP_INVALID', 'RESTORE_FAILED'] as const) {
+                assert.isTrue(!!SAVE_RESTART_FALLBACK[failureKey(kind, r)], `${kind}/${r} 要有文字`);
+            }
+        }
+    });
+
+    suite.test('大廳按重新開始：遊戲還在跑，等過自動存檔時間再讀存檔，沒被舊狀態寫回；失敗才恢復自動存檔', async () => {
+        const wait = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
+        const make = async (): Promise<{ adapter: MemoryStorageAdapter; service: PlayerSaveService; session: GameSession; api: ReturnType<typeof createLocalApi>['api'] }> => {
+            const adapter = new MemoryStorageAdapter();
+            const service = new PlayerSaveService(adapter);
+            const session = new GameSession();
+            session.setRosterStore(new InMemoryRosterStore([]));
+            session.setSaveService(service);
+            await session.save(); // 遊戲跑著、已有存檔
+            const bundle = createLocalApi(service, { now: () => 1_000 });
+            bundle.setSaveRestartHost(service);
+            return { adapter, service, session, api: bundle.api };
+        };
+        // 對照組：不關自動存檔，清檔後的下一個自動存檔事件會把舊狀態寫回（證明這個測試抓得到問題）
+        const control = await make();
+        assert.isTrue((await control.service.restartWithBackup(1)).ok);
+        await control.session.markOpeningLetterSeen();
+        await wait(60);
+        assert.isTrue((await control.service.load()) !== null, '對照組：沒關自動存檔就會被寫回');
+        // 實際流程
+        const run = await make();
+        const res = await runRestartJob('restart', run.api, run.session);
+        assert.isTrue(res.ok);
+        await run.session.markOpeningLetterSeen(); // 清檔後仍有遊戲事件觸發自動存檔
+        await wait(60);
+        assert.equals(null, await run.service.load());
+        assert.equals(null, await run.adapter.get(PLAYER_SAVE_KEY));
+        // 失敗（沒有存檔）時要把自動存檔打開
+        const emptyService = new PlayerSaveService(new MemoryStorageAdapter());
+        const emptyBundle = createLocalApi(emptyService, { now: () => 1_000 });
+        emptyBundle.setSaveRestartHost(emptyService);
+        const flags: boolean[] = [];
+        const failed = await runRestartJob('restart', emptyBundle.api, { setAutoSave: (v) => { flags.push(v); } });
+        assert.equals('NO_SAVE', (failed as { reason: string }).reason);
+        assert.equals('false,true', flags.join(','));
+    });
+
+    suite.test('save.restartInfo／restart／restore 命令：查簡述、清檔、還原；宿主沒綁定時回失敗', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const service = new PlayerSaveService(adapter);
+        const bundle = createLocalApi(service, { now: () => 1_000 });
+        const api = bundle.api;
+        const unbound = await api.query('save.restartInfo', {});
+        assert.isFalse(unbound.ok);
+        bundle.setSaveRestartHost(service);
+        const none = await api.query<{ current: unknown; backup: unknown }>('save.restartInfo', {});
+        assert.isTrue(none.ok);
+        if (none.ok) { assert.equals(null, none.result.current); assert.equals(null, none.result.backup); }
+        const noSave = await api.cmd('save.restart', {});
+        assert.isFalse(noSave.ok);
+        if (!noSave.ok) assert.equals('NO_SAVE', noSave.message);
+        const session = new GameSession();
+        session.setRosterStore(new InMemoryRosterStore([]));
+        session.setSaveService(service);
+        await session.save();
+        const info = await api.query<{ current: { year: number } | null; backup: unknown }>('save.restartInfo', {});
+        assert.isTrue(info.ok && info.result.current !== null && info.result.backup === null);
+        assert.isTrue((await api.cmd('save.restart', {})).ok);
+        assert.equals(null, await service.load());
+        const info2 = await api.query<{ current: unknown; backup: unknown }>('save.restartInfo', {});
+        assert.isTrue(info2.ok && info2.result.current === null && info2.result.backup !== null);
+        assert.isTrue((await api.cmd('save.restore', {})).ok);
+        assert.isTrue((await service.load()) !== null);
+    });
+
+    suite.test('換存檔後重新載入：網頁整頁重載，沒有 location 才用引擎重啟', () => {
+        const calls: string[] = [];
+        reloadApp({ reload: () => calls.push('page') }, () => calls.push('engine'));
+        reloadApp(undefined, () => calls.push('engine'));
+        assert.equals('page,engine', calls.join(','));
+    });
+
+    return suite;
+}
