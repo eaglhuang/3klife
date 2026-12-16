@@ -41,6 +41,7 @@ import { normalizeSwayParams, planFrontierSway, type GradedFrontierEvent } from 
 import { LABEL_FONT, WorldMapCityLayer, type CityOwnerMark } from './WorldMapCityLayer';
 import { getMapTextureProvider } from './MapTextureProvider';
 import { fitSpriteToSize } from './WorldMapSpriteFit';
+import { WorldMapFaces } from './anim/WorldMapQFaces';
 import { buttonMetrics, cityLabelBoost, layoutTopBar, coverFit, containFit, PointerTracker, type BtnRect } from './WorldMapTopBar';
 import { installWorldMapQaHook, type WorldMapQaTarget } from './anim/WorldMapQaHook';
 import type { AnimJob, MapPt, WorldCity, WorldGeo } from './anim/WorldMapContracts';
@@ -174,6 +175,8 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     private readonly _pointers = new PointerTracker();
     private _bar: Graphics | null = null;
     private _barH = 0;
+    /** 州牌上的諸侯小頭像（關面板時釋放） */
+    private readonly _lordFaces = new WorldMapFaces();
     /** 目前的適配是否為「演出中看全圖」 */
     private _showFit = false;
     private _pinchDist = 0;
@@ -227,6 +230,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         fitSpriteToSize(this._overlay, MAP_W, MAP_H);
         this._cities = new WorldMapCityLayer(this._content);
         this._cities.setMapSize(MAP_W, MAP_H);
+        this._cities.setFaceSource((id, holder) => this._lordFaces.frameFor(id, false, holder));
         this._cities.setProvinces(PROVINCE_SEEDS.map((p) => ({ ...p, name: tr(`world.province.${p.id}`, p.name) })));
         this._frontier = new FrontierSilhouetteLayer(child(this._content, 'frontier', MAP_W, MAP_H));
         this._frontier.setMapSize(MAP_W, MAP_H);
@@ -313,6 +317,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._show?.dispose();
         this._show = null;
         this._releaseTerrain();
+        this._lordFaces.dispose();
         this._overlayTex?.destroy();
         this._overlayTex = null;
     }
@@ -352,6 +357,8 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         try {
             this._show?.stop();
             this._releaseTerrain();
+            this._cities?.clearFaces();
+            this._lordFaces.dispose();
             this._anim?.clear();
             this._hideCard();
         } finally {
@@ -440,6 +447,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         if (!this.node.active) return;
         this._anim?.update(dt);
         this._show?.update(dt);
+        this._cities?.refreshFaces();
         // 演出結束後回到鋪滿畫面
         if (this._showFit && !this._show?.running) this._relayout();
         this._frontier?.tick(dt);

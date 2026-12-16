@@ -8,7 +8,7 @@
  *
  * 持有者色來自 owners（城 id → 色＋名稱）。旗色由呼叫端決定（勢力色），這層不查勢力資料。
  */
-import { Color, Graphics, Label, Node, UITransform } from 'cc';
+import { Color, Graphics, Label, Node, Sprite, SpriteFrame, UITransform } from 'cc';
 import type { CityTier, WorldCity, WorldGeo } from './anim/WorldMapContracts';
 import { cityName } from './anim/WorldMapCityNames';
 import { CITY_NAME_ZOOM, placeBoxes, provinceOwner } from './WorldMapProvinceLabels';
@@ -16,6 +16,7 @@ import { CITY_NAME_ZOOM, placeBoxes, provinceOwner } from './WorldMapProvinceLab
 export interface CityOwnerMark {
     readonly colorHex: string;
     readonly name?: string;
+    readonly nationId?: string;
 }
 
 export interface CityPoint {
@@ -33,6 +34,8 @@ const OWNER_FONT = 14;
 const PROV_PLATE_H = 21;
 const OWNER_PLATE_H = 18;
 const PROV_PAD = 5;
+/** 諸侯旗號左邊的小頭像邊長 */
+const FACE_SIZE = 26;
 /** 名字避讓的放置優先順序（小的先放）：名城 > 大城 > 小城 > 關隘／港口。 */
 const LABEL_PRIORITY: Record<CityTier, number> = { famous: 0, mid: 1, small: 2, pass: 3, port: 3 };
 export const LABEL_FONT = 15;
@@ -66,7 +69,9 @@ interface ProvinceSlot {
     readonly gfx: Graphics;
     readonly name: Label;
     readonly owner: Label;
+    readonly face: Sprite;
     readonly id: string;
+    nationId: string | null;
     x: number;
     y: number;
 }
@@ -87,6 +92,9 @@ export class WorldMapCityLayer {
     private _namedCount = 0;
     private _seeds: readonly ProvinceSeed[] = [];
     private _provinces: ProvinceSlot[] = [];
+    private _faceSource: ((nationId: string, holder: object) => SpriteFrame | null) | null = null;
+    /** 目前畫出城標的城（名字有顯示的）；一倍時城名都收起來，城點也不畫 */
+    private _shownKey = '';
 
     constructor(host: Node) {
         this._host = host;
@@ -127,6 +135,28 @@ export class WorldMapCityLayer {
     public setProvinces(seeds: readonly ProvinceSeed[]): void {
         this._seeds = seeds;
         this._buildProvinces();
+    }
+
+    /** 諸侯小頭像來源（載入中回 null，之後用 refreshFaces 補上）。 */
+    public setFaceSource(source: (nationId: string, holder: object) => SpriteFrame | null): void {
+        this._faceSource = source;
+    }
+
+    /** 還沒載到的頭像補上；全部都有了就什麼都不做。 */
+    public refreshFaces(): void {
+        for (const slot of this._provinces) {
+            if (slot.nationId && !slot.face.spriteFrame) this._applyFace(slot);
+        }
+    }
+
+    /** 頭像貼圖要釋放前先拿掉引用。 */
+    public clearFaces(): void {
+        for (const slot of this._provinces) slot.face.spriteFrame = null;
+    }
+
+    private _applyFace(slot: ProvinceSlot): void {
+        const frame = slot.nationId && this._faceSource ? this._faceSource(slot.nationId, slot.face) : null;
+        slot.face.spriteFrame = frame;
     }
 
     /** 換持有者（城 id → 旗色）；只重畫，不重建名字。 */
@@ -242,6 +272,11 @@ export class WorldMapCityLayer {
             l.node.setScale(s, s, 1);
             l.node.active = true;
         }
+        const key = this._labels.map((l) => (l.node.active ? '1' : '0')).join('');
+        if (key !== this._shownKey) {
+            this._shownKey = key;
+            this._rebuild();
+        }
     }
 
     private _buildProvinces(): void {
@@ -268,8 +303,15 @@ export class WorldMapCityLayer {
                 };
                 const name = label(PROV_FONT, LABEL_INK);
                 const owner = label(OWNER_FONT, new Color(255, 246, 224, 255));
+                const faceNode = new Node('face');
+                faceNode.layer = this._host.layer;
+                faceNode.addComponent(UITransform);
+                const face = faceNode.addComponent(Sprite);
+                face.sizeMode = Sprite.SizeMode.CUSTOM;
+                faceNode.getComponent(UITransform)?.setContentSize(FACE_SIZE, FACE_SIZE);
+                node.addChild(faceNode);
                 this._host.addChild(node);
-                this._provinces.push({ node, gfx, name, owner, id: seed.id, x: 0, y: 0 });
+                this._provinces.push({ node, gfx, name, owner, face, id: seed.id, nationId: null, x: 0, y: 0 });
             }
         }
         for (const slot of this._provinces) {
@@ -281,7 +323,14 @@ export class WorldMapCityLayer {
             const owner = provinceOwner(geo.cities.filter((c) => c.province === seed.id).map((c) => c.id), this._owners);
             slot.name.string = seed.name;
             slot.owner.string = owner?.name ?? '';
+            // 「我軍」沒有固定君主臉
+            const nationId = owner?.nationId && owner.nationId !== 'player' ? owner.nationId : null;
+            if (nationId !== slot.nationId) {
+                slot.nationId = nationId;
+                slot.face.spriteFrame = null;
+            }
             this._drawProvince(slot, owner?.colorHex ?? null);
+            this._applyFace(slot);
         }
         this._layoutProvinces();
     }
@@ -308,6 +357,14 @@ export class WorldMapCityLayer {
         g.fill();
         g.stroke();
         slot.owner.node.setPosition(0, ownerY, 0);
+        slot.face.node.active = !!slot.nationId;
+        if (!slot.nationId) return;
+        const faceX = -ownerW / 2 - FACE_SIZE / 2 + 2;
+        g.fillColor = hexColor(ownerHex);
+        g.circle(faceX, ownerY, FACE_SIZE / 2 + 2);
+        g.fill();
+        g.stroke();
+        slot.face.node.setPosition(faceX, ownerY, 0);
     }
 
     private _ownerWidth(slot: ProvinceSlot): number {
@@ -321,7 +378,7 @@ export class WorldMapCityLayer {
         const boxes = this._provinces.map((p) => ({
             x: p.x,
             y: p.y,
-            w: Math.max(p.name.string.length * PROV_FONT + PROV_PAD * 2, p.owner.string ? this._ownerWidth(p) : 0) * s,
+            w: Math.max(p.name.string.length * PROV_FONT + PROV_PAD * 2, p.owner.string ? this._ownerWidth(p) + (p.nationId ? FACE_SIZE * 2 : 0) : 0) * s,
             h: (PROV_PLATE_H + (p.owner.string ? OWNER_PLATE_H : 0)) * s,
         }));
         placeBoxes(boxes).forEach((b, i) => {
@@ -335,7 +392,10 @@ export class WorldMapCityLayer {
     private _rebuild(): void {
         const g = this._gfx;
         g.clear();
-        for (const p of this._points) {
+        for (let i = 0; i < this._points.length; i++) {
+            const p = this._points[i];
+            // 名字沒顯示的城先不畫城點與旗（流亡標記的城照畫）
+            if (!this._labels[i]?.node.active && !this._exiled.has(p.city.id)) continue;
             const r = TIER_R[p.city.tier];
             const owner = this._owners.get(p.city.id);
             g.lineWidth = 1.5;

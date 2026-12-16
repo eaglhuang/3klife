@@ -11,6 +11,7 @@ export const CITY_NAME_ZOOM = 1.5;
 export interface OwnerLike {
     readonly colorHex: string;
     readonly name?: string;
+    readonly nationId?: string;
 }
 
 /** 州內城的多數持有者；同票取先出現的。沒有具名持有者回 null。 */
