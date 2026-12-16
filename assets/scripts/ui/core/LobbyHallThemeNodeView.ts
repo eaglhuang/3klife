@@ -10,13 +10,24 @@
 import { setSpriteFillColor } from '../components/SolidBackground';
 import { Color, Node, resources, Sprite, SpriteFrame, UIOpacity } from 'cc';
 import type { HallTint } from '../../core/systems/HallTheme';
-import type { LobbyHallThemeView } from './LobbyHallThemeApplier';
+import { LOBBY_HALL_THEME_NODE_IDS, type LobbyHallThemeView } from './LobbyHallThemeApplier';
+import { BigImageCache } from '../../core/bigimage/BigImageCache';
+import { SpriteFrameBigImageLoader } from '../../core/bigimage/BigImageLoaderCc';
+import { HallBackgroundHolder } from './HallBackgroundHolder';
 import { findUcufNode } from './UcufNodeLookup';
 
 export type SpriteFrameLoader = (path: string, done: (frame: SpriteFrame | null) => void) => void;
 
 export const loadSpriteFrameFromResources: SpriteFrameLoader = (path, done) => {
     resources.load(`${path}/spriteFrame`, SpriteFrame, (err, frame) => done(err ? null : frame));
+};
+
+let hallBackground: HallBackgroundHolder<SpriteFrame> | null = null;
+
+/** 大廳底圖（全螢幕大圖）：跨大廳重載共用一個持有者，記憶體裡只留當下那張。 */
+export const loadHallBackground: SpriteFrameLoader = (path, done) => {
+    hallBackground ??= new HallBackgroundHolder(new BigImageCache<SpriteFrame>(new SpriteFrameBigImageLoader(), { maxEntries: 1 }));
+    hallBackground.show(path, done);
 };
 
 /** '#RRGGBB' → [r, g, b]；格式不對回傳 null。 */
@@ -33,6 +44,7 @@ export class LobbyHallThemeNodeView implements LobbyHallThemeView {
     constructor(
         private readonly _root: Node,
         private readonly _loadSprite: SpriteFrameLoader = loadSpriteFrameFromResources,
+        private readonly _loadBackground: SpriteFrameLoader = _loadSprite === loadSpriteFrameFromResources ? loadHallBackground : _loadSprite,
     ) {}
 
     setActive(nodeId: string, active: boolean): void {
@@ -44,7 +56,8 @@ export class LobbyHallThemeNodeView implements LobbyHallThemeView {
         const node = findUcufNode(this._root, nodeId);
         if (!node) return;
         this._pendingSprite.set(nodeId, path);
-        this._loadSprite(path, frame => {
+        const load = nodeId === LOBBY_HALL_THEME_NODE_IDS.background ? this._loadBackground : this._loadSprite;
+        load(path, frame => {
             // 載入期間又換了別張圖，舊結果作廢
             if (this._pendingSprite.get(nodeId) !== path) return;
             this._pendingSprite.delete(nodeId);
