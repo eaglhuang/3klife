@@ -5,7 +5,6 @@ import { LobbyPortraitMenu, type LobbyPortraitMenuItemId } from '../core/LobbyPo
 import { RotateToLandscapeOverlay } from '../core/RotateToLandscapeOverlay';
 import { SCREEN_TIERS, findLandscapeOnlyHost, tierOf, isHallIdle } from '../core/ScreenOrientationTier';
 import { fitLandscapeHost } from '../core/PortraitScaleFit';
-import { LobbyPortraitMissionList } from '../core/LobbyPortraitMissionList';
 import { buildPortraitMissionSections, portraitMissionBadgeCount, type PortraitMissionSection } from '../core/LobbyPortraitMissionListData';
 import { showSettingsAbout } from '../dev/SettingsAboutModal';
 import { showSaveBackupModal } from '../core/SaveRecoveryNotice';
@@ -50,6 +49,8 @@ import type { HallMapLayout, HallMapTurnStep } from '../../core/systems/HallMapF
 import { buildLobbyHallWallView, type LobbyHallWallView } from '../../core/systems/LobbyHallWallView';
 import { boardToHub, findCard, missionRowStatusText, type WallOfTheme } from '../mission/MissionBoardPresenter';
 import { MISSION_BLOCK_TEXT, type MissionBlock } from '../../core/mission/MissionTypes';
+import { missionContextOf } from '../mission/MissionContext';
+import { MissionHallScreens } from '../mission/MissionHallScreens';
 import { buildMissionDialogState, candidateOptions, intelGainFloatText, type MissionDialogState } from '../mission/MissionDetailPresenter';
 import { buildLobbyHallAltarView } from '../core/LobbyHallAltarView';
 import { buildHallMapTurnSteps, hasHallMapFocus, type HallMapProvinceSource } from '../../core/systems/HallMapSeasonTurn';
@@ -169,7 +170,6 @@ import { LobbyRankingBoardController } from '../core/LobbyRankingBoardController
 import { LobbyRankingBoardEntry } from '../core/LobbyRankingBoardEntry';
 import { LobbyRankingBoardView } from '../../core/systems/annual_ranking/LobbyRankingBoardView';
 import { skipRecruitIntros, startFunLobbyDirector, tellRecruitIntro } from '../fun/FunLobbyDirector';
-import { HallMissionReportStack } from '../components/HallMissionReportStack';
 import { SeasonNewsPopup } from '../components/SeasonNewsPopup';
 import { DomesticOutcomeView } from '../components/DomesticOutcomeView';
 import { SeasonPopupSkipButton } from '../components/SeasonPopupSkipButton';
@@ -618,7 +618,6 @@ export class LobbyScene extends Component {
     private readonly _suppressedOverlayNames = new Set<string>();
     private readonly _watchedFullscreenNodes = new WeakSet<Node>();
     private _rival: RivalDiplomacyController | null = null;
-    private _hallBoardHost: UIScreenPreviewHost | null = null;
     /** 幕府大廳（UI-2-0149）：另開入口，與主大廳並存 */
     private _lobbyHallHost: UIScreenPreviewHost | null = null;
     private _lobbyHall: LobbyHallScreenBinder | null = null;
@@ -1364,6 +1363,8 @@ export class LobbyScene extends Component {
         this._rotateGate?.hide();
         this._rotateGate = null;
         this._seasonNewsPopup.dispose();
+        this._missionScreensRef?.destroy();
+        this._missionScreensRef = null;
         this._domestic?.detach();
         // 離開大廳（例如進戰場）要停掉站位輪換計時器，否則回大廳時舊場景的計時器仍在跑，讀到已銷毀的欄位（PROG-2-9103）
         this._lobbyHall?.stopStageTicking();
@@ -3697,19 +3698,6 @@ export class LobbyScene extends Component {
             refreshSpots: () => services().session.refreshHallSpots(Date.now() / 1000, Math.random),
             displayName: (generalId) => services().session.roster.find((g) => g.id === generalId)?.name ?? generalId,
         });
-        const rowBindings = Array.from({ length: HALL_BOARD_MAX_ROWS }, (_, i) => [
-            { buttonId: `btnHallRow${i}`, handler: () => { this._onClickHallAccept(i); } },
-            { buttonId: `btnHallRow${i}Detail`, handler: () => { this._onClickHallDetail(i); } },
-        ]).flat();
-        this._hallBoardHost = await this._mountPreviewScreenHost('HallBoardHost', 'hall-board-screen', [
-            { buttonId: 'btnClose', handler: () => { this._closeHallBoard(); } },
-            { buttonId: 'btnHallBoardMilitary', handler: () => { this._switchHallBoard('Military'); } },
-            { buttonId: 'btnHallBoardDomestic', handler: () => { this._switchHallBoard('Domestic'); } },
-            { buttonId: 'btnHallBoardExpedition', handler: () => { this._switchHallBoard('Expedition'); } },
-            { buttonId: 'btnHallBoardExtreme', handler: () => { this._openExtremeTask(); } },
-            ...rowBindings,
-        ]);
-        this._hallBoardHost.node.active = false;
         // 任務資料是大廳出現後才補掛載的：牆面要在這裡補套真實任務，否則一直顯示設計稿文字（PROG-2-9123）
         this._refreshLobbyHallWalls();
     }
@@ -3735,9 +3723,9 @@ export class LobbyScene extends Component {
 
     private _openExtremeTask(): void {
         const host = this._extremeTaskHost;
-        if (!host) return;
-        this._extremeReturnsToHall = this._hallBoardHost?.node.active === true;
-        this._closeHallBoard();
+        if (!host) { this._showNotOpenYet(); return; }
+        this._extremeReturnsToHall = this._missionScreens.boardOpen;
+        this._missionScreens.closeBoard();
         this._extremeTaskMessage = '';
         host.node.active = true;
         this._bringNodeToFront(host.node);
@@ -5299,20 +5287,30 @@ export class LobbyScene extends Component {
         });
     }
 
-    /** 開啟任務牆；傳入 board 時直接切到該牆（天下沙盤入口走 Expedition）。 */
+    /** 任務榜、進行中、任務回報（PROG-2-12393） */
+    private _missionScreensRef: MissionHallScreens | null = null;
+    private get _missionScreens(): MissionHallScreens {
+        return this._missionScreensRef ??= new MissionHallScreens({
+            parent: this.node,
+            reportParent: () => this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node,
+            context: () => missionContextOf(services().session, this._missionTr),
+            wallOfTheme: (theme) => this._wallOfTheme()(theme),
+            extremeLeft: () => {
+                const status = services().session.extremeTaskStatus(Date.now());
+                return this._extremeEncounterOf(status.stageId) ? status.freeLeft + status.orders : 0;
+            },
+            openDetail: (missionId) => this._openHallDetailById(missionId),
+            openExtreme: () => this._openExtremeTask(),
+            raised: (node) => this._bringNodeToFront(node),
+            boardOnTop: (on) => this._holdBanners('missions', on),
+        });
+    }
+
+    /** 開啟任務榜；傳入 board 時直接切到該分頁（天下沙盤入口走 Expedition）。 */
     private _openHallBoard(board?: HallBoardKey): void {
         this._lobbyHall?.hideBubble();
-        const host = this._hallBoardHost;
-        if (!host) {
-            this._showNotOpenYet();
-            return;
-        }
-        if (board) {
-            this._hallBoard?.switchBoard(board);
-        }
-        host.node.active = true;
-        this._bringNodeToFront(host.node);
-        this._refreshHallBoard();
+        if (board) this._hallBoard?.switchBoard(board);
+        if (!this._missionScreens.openBoard(board)) this._showNotOpenYet();
     }
 
     /** 天下沙盤入口：官職未達沙盤階段（S1 起於階位 3）時只提示，不開牆 */
@@ -5346,23 +5344,8 @@ export class LobbyScene extends Component {
         return true;
     }
 
-    private _closeHallBoard(): void {
-        if (this._hallBoardHost) {
-            this._hallBoardHost.node.active = false;
-        }
-    }
-
-    private _switchHallBoard(board: HallBoardKey): void {
-        this._hallBoard?.switchBoard(board);
-        this._refreshHallBoard();
-    }
-
     private _refreshHallBoard(): void {
-        const binder = this._hallBoardHost?.binder;
-        if (!binder || !this._hallBoard) {
-            return;
-        }
-        applyFlowView(binder, this._hallBoard.getFlowView());
+        this._missionScreensRef?.refresh();
         this._refreshLobbyHallWalls();
     }
 
@@ -5375,7 +5358,7 @@ export class LobbyScene extends Component {
      * 不再先開全螢幕任務牆面板：牆上已列出任務，多一層只是重複；要看總覽按「展開軍務牆／內政牆」。
      */
     private _onClickLobbyWallRow(wall: LobbyHallWallId, rowIndex: number): void {
-        if (!this._hallBoard || !this._hallBoardHost) { this._showNotOpenYet(); return; }
+        if (!this._hallBoard) { this._showNotOpenYet(); return; }
         this._hallBoard.switchBoard(this._hallBoardOfWall(wall));
         // 牆上只列未接取任務，列號和任務板的列號不同：用牆上記下的任務代號開詳情
         const missionId = this._lobbyWallOpenIds[wall]?.[rowIndex];
@@ -5536,7 +5519,9 @@ export class LobbyScene extends Component {
         this._openHallDetailById(task.Task_ID);
     }
 
+    /** 已派出的任務開「正在進行」，其他開詳情 */
     private _openHallDetailById(missionId: string): void {
+        if (this._missionScreens.openRunning(missionId)) return;
         const session = services().session;
         const service = session.missionService;
         if (!service) {
@@ -5608,24 +5593,6 @@ export class LobbyScene extends Component {
             this._refreshHallBoard();
             this._refreshLobbyHallTopbar();
         }
-    }
-
-    /**
-     * 任務列「接取」：不再直接派出，改開任務詳情視窗（§5、§6）——玩家先看到耗費、成功率、選好武將，
-     * 再按「執行」或「委任」才扣資源。已在進行中的任務只提示目前狀態。
-     */
-    private _onClickHallAccept(index: number): void {
-        const task = this._hallBoard?.taskAt(index);
-        if (!task) {
-            this._showToast(this._hallBoard?.notice ?? '此格目前沒有任務');
-            return;
-        }
-        const status = this._hallRowStatus(task.Task_ID);
-        if (status.length > 0) {
-            this._showToast(status);
-            return;
-        }
-        this._openHallDetailById(task.Task_ID);
     }
 
     private async _onClickBuyJobOrder(jobChange: JobChangeController): Promise<void> {
@@ -5746,8 +5713,8 @@ export class LobbyScene extends Component {
         const dock = (id: LobbyHallDockId): void => {
             if (id === 'sortie') void this._sortieHint?.complete();
             this._lobbyHall?.hideBubble();
-            // 直屏底欄第三格是「任務」（內政收進 ☰）：直接開任務牆，不展開城池子選單
-            if (id === 'domestic' && peekOrientation() === 'portrait') { this._cityHubCategory = null; this._refreshCityHub(); this._openPortraitMissions(); return; }
+            // 直屏底欄第三格是「任務」（內政收進 ☰）：直接開任務榜，不展開城池子選單
+            if (id === 'domestic' && peekOrientation() === 'portrait') { this._cityHubCategory = null; this._refreshCityHub(); this._openHallBoard(); return; }
             this._cityHubCategory = toggleCategory(this._cityHubCategory, dockCategory[id]);
             this._refreshCityHub();
         };
@@ -6125,7 +6092,6 @@ export class LobbyScene extends Component {
         return card?.chain ? chainTagText(card.chain.depth, card.chain.total, (key, ...args) => services().i18n.t(key, ...args)) : '';
     }
 
-    private readonly _hallReportStack = new HallMissionReportStack();
     /** 季末小報（PROG-2-10150）：節點只建一次、之後重用；規則來自 data/season-news-rules */
     private readonly _seasonNewsPopup = new SeasonNewsPopup();
     /** 內政成果演出（PROG-2-11293）：派將入帳後播插圖＋數字飄字＋光暈，節點重用 */
@@ -6165,8 +6131,7 @@ export class LobbyScene extends Component {
             (card, index) => services().i18n.t(fallbackLineKey('return', card.tier, index + card.missionId.length)),
         );
         if (!this.node?.isValid) return;
-        const host = this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node;
-        await this._hallReportStack.show(host, lines);
+        await this._missionScreens.showReport(lines);
     }
 
     /** 同步幕府大廳頂列的資源數、官職主將與年季晝夜 */
@@ -6203,9 +6168,7 @@ export class LobbyScene extends Component {
     private _portraitMenu: LobbyPortraitMenu | null = null;
     private _portraitDailyReportSeen = false;
 
-    /** 直屏「任務」合併清單（B 版）：軍務／內政各取未接取的前 4 件，一頁看完 */
-    private _portraitMissions: LobbyPortraitMissionList | null = null;
-
+    /** 直屏底欄「任務」的件數：軍務、內政未接取的任務 */
     private _portraitMissionSections(): PortraitMissionSection[] {
         const board = this._hallBoard;
         if (!board || !services().session.hallMissionsReady) return buildPortraitMissionSections([], []);
@@ -6227,20 +6190,6 @@ export class LobbyScene extends Component {
         if (on) this._bannerHolds.add(source); else this._bannerHolds.delete(source);
         const after = this._bannerHolds.size > 0;
         if (before !== after) services().event.emit('TOAST_SUPPRESS', { on: after });
-    }
-
-    private _openPortraitMissions(): void {
-        if (!this._portraitMissions) {
-            this._portraitMissions = new LobbyPortraitMissionList({
-                canvas: this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node,
-                t: (key) => services().i18n.t(key),
-                sections: () => this._portraitMissionSections(),
-                onPick: (taskId) => this._openHallDetailById(taskId),
-                onOpen: () => this._holdBanners('missions', true),
-                onClose: () => this._holdBanners('missions', false),
-            });
-        }
-        this._portraitMissions.open();
     }
 
     private _refreshPortraitMissionBadge(): void {
@@ -6385,7 +6334,6 @@ export class LobbyScene extends Component {
     /** 大廳次級覆蓋彈窗清單（切頁收起與 ESC 關閉共用） */
     private _secondaryOverlayHosts(): Array<UIScreenPreviewHost | null> {
         return [
-            this._hallBoardHost,
             this._wishOffer.wishAltarHost,
             this._rivalHost,
             this._domesticHost,
@@ -6432,19 +6380,22 @@ export class LobbyScene extends Component {
             this._leadSelect?.host,
             this._childGrowthPopup?.host,
         ];
-        const byId = new Map<string, UIScreenPreviewHost>();
+        const byId = new Map<string, () => void>();
         const candidates: OverlayCandidate[] = [];
-        for (const host of hosts) {
-            const node = host?.node;
-            if (!host || !node?.isValid) continue;
+        const targets = [
+            ...hosts.flatMap((host) => (host?.node?.isValid ? [{ node: host.node, close: () => { host.node.active = false; } }] : [])),
+            ...(this._missionScreensRef?.backTargets() ?? []),
+        ];
+        for (const target of targets) {
+            const node = target.node;
             const order: number[] = [];
             for (let cur: Node | null = node; cur?.parent; cur = cur.parent) order.unshift(cur.getSiblingIndex());
-            byId.set(node.uuid, host);
+            byId.set(node.uuid, target.close);
             candidates.push({ id: node.uuid, active: node.activeInHierarchy, order });
         }
         const top = pickTopOverlay(candidates);
         if (!top) return false;
-        byId.get(top.id)!.node.active = false;
+        byId.get(top.id)!();
         return true;
     }
 
@@ -6453,6 +6404,7 @@ export class LobbyScene extends Component {
         for (const host of this._secondaryOverlayHosts()) {
             if (host?.node?.isValid) host.node.active = false;
         }
+        this._missionScreensRef?.closeAll();
         this._journalHubReturn = false;
         this._seasonPassPanel?.setOpen(false);
         this._clanShrine?.setOpen(false);
@@ -8005,7 +7957,7 @@ export class LobbyScene extends Component {
             this._seasonPopupQueue = queue;
             const runStep = (kind: SeasonPopupKind): Promise<void> => {
                 if (kind === 'mission-stack') {
-                    this._seasonPopupCloser = () => this._hallReportStack.dispose();
+                    this._seasonPopupCloser = () => this._missionScreens.closeReport();
                     return this._showMissionReportStack(hallMissionReport?.cards ?? []);
                 }
                 if (kind === 'season-report') return showSeasonReportStep();
