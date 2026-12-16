@@ -5,6 +5,7 @@ import { createRivalWorld, NATION_DEFS, type NationState, type RivalWorld } from
 import { respondToRivalProposal } from '../assets/scripts/core/systems/RivalProposals';
 import { allianceLine, alliedScene, diplomacyBoard, envoyScene, type DiplomacyBoardState } from '../assets/scripts/ui/coreux/DiplomacyLayout';
 import { allianceBlock, answerEnvoy, askAlliance, envoyView, giftBlock, giveGift, rivalNation, type DiplomacyDeps } from '../assets/scripts/ui/coreux/DiplomacyModel';
+import { scrollTo } from '../assets/scripts/ui/coreux/RivalBoard';
 import { RIVAL_TEXT, rivalText } from '../assets/scripts/ui/coreux/RivalText';
 import type { UxItem } from '../assets/scripts/ui/coreux/UxDraw';
 import { checkUxScreen, UX_TEST_SIZES } from './coreux/uxScreenCheck';
@@ -37,6 +38,14 @@ function deps(start: RivalWorld, over: Partial<DiplomacyDeps> = {}): DiplomacyDe
 
 export function createCoreUxDiplomacySuite(): TestSuite {
     const suite = new TestSuite('CoreUxDiplomacy（外交新畫面 PROG-2-12424）');
+
+    suite.test('打開或換完東西時，選中的諸侯一定在頭像列裡', () => {
+        const { nations } = world();
+        for (const size of UX_TEST_SIZES) for (const { id } of nations) {
+            const { items } = diplomacyBoard(size.w, size.h, board(world(), { selected: id, scroll: scrollTo(nations, id) }), t, size.insets);
+            assert.isTrue(!!button(items, `BtnRival_${id}`), `${size.w}x${size.h} ${id}`);
+        }
+    });
 
     suite.test('交情不到 40：預設送禮，結盟變暗並寫原因；到 40 就改亮結盟', () => {
         const low = draw(board(world()));

@@ -10,7 +10,7 @@ import { formatThousands as num } from '../../core/systems/FoodLabelText';
 import { LogCategory, UCUFLogger } from '../core/UCUFLogger';
 import { alliedScene, diplomacyBoard, envoyScene } from './DiplomacyLayout';
 import { answerEnvoy, askAlliance, envoyView, giveGift, type AllianceFormed, type DiplomacyDeps, type DiplomacyPick, type EnvoyView } from './DiplomacyModel';
-import { signed, type RivalLeader } from './RivalBoard';
+import { scrollTo, signed, type RivalLeader } from './RivalBoard';
 import { RivalListDrag } from './RivalListDrag';
 import { rivalText, type RivalT } from './RivalText';
 import type { UxFrame, UxItem } from './UxDraw';
@@ -51,6 +51,7 @@ export class DiplomacyPage {
 
     public open(nationId?: string): void {
         this._selected = nationId ?? (this._selected || this._host.world().nations[0].id);
+        this._drag.scroll = scrollTo(this._host.world().nations, this._selected);
         this._wanted = null;
         this._note = '';
         this._allied = null;
@@ -153,6 +154,7 @@ export class DiplomacyPage {
         if (!ok) return;
         const { name } = this._host.leader(envoy.nationId);
         this._selected = envoy.nationId;
+        this._drag.scroll = scrollTo(this._host.world().nations, this._selected);
         this._allied = formed;
         if (formed) this._note = '';
         else if (!envoy.trade) this._note = this._t('ui.rival.ux.ally_refused', name);

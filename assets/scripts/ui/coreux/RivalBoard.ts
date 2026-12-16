@@ -56,6 +56,9 @@ export function rivalHeader(f: UxFrame, out: UxItem[], o: { back: string; title:
 /** 把捲動位置限制在範圍內 */
 export const clampScroll = (scroll: number, list: RivalListArea): number => Math.max(0, Math.min(list.maxScroll, Math.round(scroll)));
 
+/** 讓這位諸侯出現在頭像列裡：捲到他的上一排，畫的時候再限制範圍 */
+export const scrollTo = (nations: readonly NationState[], id: string): number => Math.max(0, Math.floor(nations.findIndex((n) => n.id === id) / COLS) - 1);
+
 function drawList(p: boolean, out: UxItem[], r: UxRect, s: RivalBoardState): RivalListArea {
     const gap = p ? 6 : 12;
     const bar = p ? 4 : 8;
@@ -142,7 +145,7 @@ export function rivalBoard(width: number, height: number, tab: RivalTab, sub: Ri
         out.push({ k: 'button', name: `BtnTab_${id}`, action: `tab:${id}`, style: id === tab ? 'rowOn' : 'dark', label: t(`ui.rival.ux.${id}`), size: p ? 16 : 36, x: x + i * (tabW + gap), y: tabY, w: tabW, h: tabH });
     });
     const nameY = tabY + tabH + (p ? 4 : 8);
-    const nameH = p ? 34 : 68;
+    const nameH = p ? 34 : 58;
     const info = t('ui.rival.ux.info', num(nation.troops), num(nation.territories));
     const infoW = Math.ceil(uxTextWidth(info, p ? 14 : 30) + 6);
     out.push(
@@ -151,7 +154,7 @@ export function rivalBoard(width: number, height: number, tab: RivalTab, sub: Ri
     );
     const relationY = nameY + nameH;
     drawRelation(p, out, x, relationY, w, nation, t);
-    const bodyY = relationY + (p ? 50 : 96);
+    const bodyY = relationY + (p ? 50 : 88);
     return { frame: f, items: out, list: area, body: { x, y: bodyY, w, h: panel.y + panel.h - (p ? 16 : 30) - bodyY } };
 }
 
@@ -163,7 +166,7 @@ export function drawRivalActions(f: UxFrame, out: UxItem[], r: UxRect, options: 
     const p = f.portrait;
     const gap = p ? 8 : 16;
     const mainH = p ? 63 : 126;
-    const noteH = p ? 26 : 54;
+    const noteH = p ? 26 : 44;
     const cardH = Math.min(p ? 104 : 190, r.h - mainH - noteH - gap * 2);
     const cardW = (r.w - gap * (options.length - 1)) / options.length;
     options.forEach((o, i) => out.push({
