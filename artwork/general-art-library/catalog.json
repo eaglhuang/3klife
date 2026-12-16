@@ -2713,6 +2713,20 @@
             },
             "qc": "125px preview checked: face centered, full hair ornament retained, no weapon cropped into frame.",
             "note": "由新版本 standing_0004 等比裁切，與覆蓋高衩的新服裝、頭臉保持一致；待 PM 審核。"
+          },
+          {
+            "version": "0007",
+            "file": "avatars/ma_yun_lu__馬雲騄__avatar_0007.png",
+            "status": "review-pending",
+            "sha256": "a6a436babe4b40ef890db2edb5211930f4c50f21d0c26bd4d5b1ca1c74d3f0d6",
+            "canvas": "360x360 RGBA",
+            "sourceStandingVersion": "0004",
+            "sourceStandingFile": "standing/ma_yun_lu__馬雲騄__standing_0004.png",
+            "sourceStandingSha256": "aec605df8770f9fd8626ad3acf2f32e556ca05be06398f69e46fd77a8a5b689e",
+            "method": "native-pixel crop only; no resize, redraw, or retouch",
+            "cropBox": { "x": 365, "y": 0, "width": 360, "height": 360 },
+            "qc": "250px preview: crown and high ponytail root retained; head centered; shoulder-line crop; exact pixel comparison 0 differences.",
+            "note": "由核定 standing_0004 原像素直接裁切，未重畫、縮放或修飾；待 PM 審核。"
           }
         ]
       },
@@ -2801,6 +2815,20 @@
             },
             "qc": "125px preview checked: face centered, full hair ornament retained, no weapon cropped into frame.",
             "note": "由新版本 standing_0004 等比裁切，與覆蓋高衩的新服裝、頭臉保持一致；待 PM 審核。"
+          },
+          {
+            "version": "0007",
+            "file": "avatars/ma_yun_lu__馬雲騄__avatar_0007.png",
+            "status": "review-pending",
+            "sha256": "a6a436babe4b40ef890db2edb5211930f4c50f21d0c26bd4d5b1ca1c74d3f0d6",
+            "canvas": "360x360 RGBA",
+            "sourceStandingVersion": "0004",
+            "sourceStandingFile": "standing/ma_yun_lu__馬雲騄__standing_0004.png",
+            "sourceStandingSha256": "aec605df8770f9fd8626ad3acf2f32e556ca05be06398f69e46fd77a8a5b689e",
+            "method": "native-pixel crop only; no resize, redraw, or retouch",
+            "cropBox": { "x": 365, "y": 0, "width": 360, "height": 360 },
+            "qc": "250px preview: crown and high ponytail root retained; head centered; shoulder-line crop; exact pixel comparison 0 differences.",
+            "note": "由核定 standing_0004 原像素直接裁切，未重畫、縮放或修飾；待 PM 審核。"
           }
         ]
       },
@@ -2833,6 +2861,20 @@
             },
             "qc": "125px preview checked: face, head ornament, chest armor, gauze and chains retained; no weapon enters the crop; stops above thigh slit.",
             "note": "由覆蓋高衩的新站姿裁切至腰部，避免出現腿部露膚；服裝與頭臉一致，待 PM 驗收。"
+          },
+          {
+            "version": "0004",
+            "file": "busts/ma_yun_lu__馬雲騄__bust_0004.png",
+            "status": "review-pending",
+            "sha256": "60891b319b8d607665e9eee643c0a3b9a7d13eb789ab893d3f9f1360e222a406",
+            "canvas": "560x520 RGBA",
+            "sourceStandingVersion": "0004",
+            "sourceStandingFile": "standing/ma_yun_lu__馬雲騄__standing_0004.png",
+            "sourceStandingSha256": "aec605df8770f9fd8626ad3acf2f32e556ca05be06398f69e46fd77a8a5b689e",
+            "method": "native-pixel crop only; no resize, redraw, or retouch",
+            "cropBox": { "x": 280, "y": 0, "width": 560, "height": 520 },
+            "qc": "250px preview: full chest armor bottom included, no waist belt; exact pixel comparison 0 differences.",
+            "note": "由核定 standing_0004 原像素直接裁切；不重畫、不縮放、不修補臉髮造型，下緣到完整胸甲底線；待 PM 審核。"
           }
         ]
       }
