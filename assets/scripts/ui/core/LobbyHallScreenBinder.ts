@@ -285,7 +285,7 @@ export class LobbyHallScreenBinder {
     private _syncLeadAvatar(): void {
         const leadId = services().session.leadGeneralId;
         if (!leadId || leadId === this._leadAvatarId) return;
-        const node = this._findDescendantByName(this._screenRoot, 'LobbyHallScreen_img_1');
+        const node = this._findDescendantByName(this._screenRoot, 'skinLayer_LobbyHallScreen_img_1');
         const sprite = node?.getComponent(Sprite);
         if (!sprite) return;
         this._leadAvatarId = leadId;
