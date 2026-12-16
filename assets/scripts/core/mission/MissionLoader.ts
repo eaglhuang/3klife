@@ -106,11 +106,11 @@ function parseYearOneGuarantee(raw: unknown): MissionBoardsConfig['yearOneCommer
     };
 }
 
-/** 哪些主題缺省不耗兵：看主題所屬的牆在 wallCosts 的 troops 是不是 0；資料沒寫 wallCosts 回 null */
-function noTroopThemesOf(raw: unknown, themes: ReadonlyMap<string, MissionThemeInfo>): string[] | null {
+/** 哪些主題缺省不耗這種資源：看主題所屬的牆在 wallCosts 寫的是不是 0；資料沒寫 wallCosts 回 null */
+function freeThemesOf(raw: unknown, themes: ReadonlyMap<string, MissionThemeInfo>, res: 'troops' | 'gold'): string[] | null {
     const walls = isObj(raw) ? raw.wallCosts : undefined;
     if (!isObj(walls)) return null;
-    return Array.from(themes.values()).filter(t => { const w = walls[t.wall]; return isObj(w) && w.troops === 0; }).map(t => t.id);
+    return Array.from(themes.values()).filter(t => { const w = walls[t.wall]; return isObj(w) && w[res] === 0; }).map(t => t.id);
 }
 
 /** 組資料包；回傳全部問題（ok=false 時不可使用） */
@@ -124,7 +124,11 @@ export function buildMissionDataBundle(raw: MissionRawData): { ok: true; bundle:
     for (const t of themeList) {
         if (isObj(t) && typeof t.id === 'string' && typeof t.wall === 'string') themes.set(t.id, { id: t.id, wall: t.wall, label: typeof t.label === 'string' ? t.label : t.id });
     }
-    const balance: MissionBalance = { ...parsedBalance, noTroopThemes: noTroopThemesOf(raw.balance, themes) ?? parsedBalance.noTroopThemes };
+    const balance: MissionBalance = {
+        ...parsedBalance,
+        noTroopThemes: freeThemesOf(raw.balance, themes, 'troops') ?? parsedBalance.noTroopThemes,
+        noGoldThemes: freeThemesOf(raw.balance, themes, 'gold') ?? parsedBalance.noGoldThemes,
+    };
     if (themes.size === 0) issues.push({ file: 'mission-themes.json', message: '沒有任何主題' });
 
     const boards = parseBoards(raw.boards, issues);
