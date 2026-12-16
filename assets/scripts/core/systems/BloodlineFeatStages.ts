@@ -20,6 +20,7 @@ export interface FeatStageRule {
     feat: BloodlineFeat;
 }
 
+// 停用：點亮星階的名聲門檻以實際在跑的 BloodlineTransmissionUltimate 為準（總 PM 2026-12-17 裁定），不要再拿這張表接畫面。
 export const FEAT_STAGE_RULES: readonly FeatStageRule[] = [
     { stage: 1, fame: 100, feat: 'FIRST_SORTIE_WIN' },
     { stage: 2, fame: 300, feat: 'SLAY_OR_CAPTURE' },
@@ -37,7 +38,7 @@ export function stageCapForStars(stars: number): number {
 
 export type FeatStageCheck = { ok: true; stage: number } | { ok: false; reason: 'ALREADY_MAX' | 'CAP_LOCKED' | 'FAME_SHORT' | 'FEAT_MISSING' };
 
-/** 下一階能否點亮。 */
+/** 停用（原因見 FEAT_STAGE_RULES）：下一階能否點亮。 */
 export function checkFeatStage(
     stageCurrent: number, stageCap: number, clanFame: number, feats: ReadonlySet<BloodlineFeat>,
 ): FeatStageCheck {
