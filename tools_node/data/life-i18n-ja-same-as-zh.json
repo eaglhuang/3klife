@@ -204,6 +204,9 @@
     "ui.general.overview.terrain.aptitude",
     "ui.general.overview.personalityLabel",
     "life.gift.tag.wine",
-    "life.gift.tag.feather_fan"
+    "life.gift.tag.feather_fan",
+    "ui.governor.ux.population",
+    "ui.governor.ux.morale",
+    "ui.governor.ux.food_base"
   ]
 }
