@@ -1,0 +1,12 @@
+{
+  "task": "heal-shield-feedback-1216",
+  "requests": [
+    {
+      "key": "ui.battle.shield_granted.float",
+      "zhTW": "護盾 +{0}",
+      "screen": "battle_float_text",
+      "maxWidth": 8,
+      "note": "我方或敵方單位獲得護盾時飄在頭頂的字；{0} 是護盾增加量。"
+    }
+  ]
+}
