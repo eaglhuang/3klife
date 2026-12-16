@@ -44,10 +44,10 @@ export function createEncounterCaptiveSuite(): TestSuite {
         assert.isFalse(ids.includes('lu-bu'), '呂布不可被俘');
     });
 
-    suite.test('虎牢關名單每位都有資料、立繪與頭像；首選 SR、遞補 SR 再 R', () => {
+    suite.test('虎牢關名單每位都有資料、立繪與頭像；兩位皆 SR', () => {
         const ids = captiveCandidateIds(hulao, null);
         const tiers = ids.map((id) => generals.find((g) => g.id === id)?.rarityTier);
-        assert.equals('epic,epic,rare', tiers.join(','));
+        assert.equals('epic,epic', tiers.join(','));
         for (const id of ids) {
             const key = id.replace(/-/g, '_');
             assert.isTrue(existsSync(join(ROOT, `assets/resources/sprites/generals/${key}_portrait.png`)), `${id} 立繪`);
@@ -71,14 +71,13 @@ export function createEncounterCaptiveSuite(): TestSuite {
         assert.equals('zhang-liao', session.prison.pending.map((p) => p.record.targetUid).join(','));
     });
 
-    suite.test('GameSession：已擁有張遼 → 遞補賈詡；賈詡也有 → 董卓；全都有 → 這關不出俘虜', async () => {
+    suite.test('GameSession：已擁有張遼 → 遞補賈詡；兩位都有 → 這關不出俘虜（董卓不在名單）', async () => {
         let { session } = await newSession(['lead', 'zhang-liao']);
         assert.equals('jia-xu', (await captureFor(session, captiveCandidateIds(hulao, null)))?.id ?? '');
         ({ session } = await newSession(['lead', 'zhang-liao', 'jia-xu']));
-        assert.equals('dong-zhuo', (await captureFor(session, captiveCandidateIds(hulao, null)))?.id ?? '');
-        ({ session } = await newSession(['lead', 'zhang-liao', 'jia-xu', 'dong-zhuo']));
         assert.equals(null, await captureFor(session, captiveCandidateIds(hulao, null)));
         assert.equals(0, session.prison.pending.length);
+        assert.isFalse(captiveCandidateIds(hulao, null).includes('dong-zhuo'));
     });
 
     suite.test('GameSession：張遼已在待處置或監獄 → 不重複，遞補下一位', async () => {
@@ -86,7 +85,7 @@ export function createEncounterCaptiveSuite(): TestSuite {
         await captureFor(session, ['zhang-liao']);
         assert.equals('jia-xu', (await captureFor(session, captiveCandidateIds(hulao, null)))?.id ?? '');
         await session.resolvePrisoner('zhang-liao', 'imprison');
-        assert.equals('dong-zhuo', (await captureFor(session, captiveCandidateIds(hulao, null)))?.id ?? '');
+        assert.equals(null, await captureFor(session, captiveCandidateIds(hulao, null)));
     });
 
     suite.test('舊存檔裡的呂布待處置俘虜讀檔後保留不動', async () => {
