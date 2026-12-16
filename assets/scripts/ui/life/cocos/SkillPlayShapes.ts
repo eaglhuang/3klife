@@ -653,6 +653,27 @@ const DRAW_BASE: Partial<Record<VectorShapeId, (g: G, w: number, h: number, s: S
         fillRect(g, s.tint === 'good' ? col(120, 200, 110) : col(210, 180, 90), 0, 0, w * s.value, h, 6);
         line(g, col(255, 235, 180), 3, w * 0.85, -4, w * 0.85, h + 4);
     },
+    /** 換圖時蓋在鍋身圖上的火候圈（鍋身與把手改用圖，這裡只留隨進度變大的火光） */
+    wok_heat: (g, w, h, s) => {
+        fillEllipse(g, col(230, 150, 70, 200), w * 0.45, h * 0.42, w * (0.08 + 0.26 * s.value), h * (0.05 + 0.1 * s.value));
+    },
+    /** 換圖時蓋在歌牌圖上的直排線與進度條 */
+    lyric_lines: (g, w, h, s) => {
+        for (let i = 0; i < 4; i++) line(g, col(90, 70, 50, 200), 2, w * (0.2 + 0.2 * i), h * 0.25, w * (0.2 + 0.2 * i), h * 0.75);
+        fillRect(g, col(230, 120, 80), w * 0.04, h * 0.1, w * 0.92 * Math.max(0, Math.min(1, s.value)), h * 0.12);
+    },
+    /** 換圖時只留綠色目標線（麵條本體改用圖） */
+    noodle_goal: (g, w, h) => {
+        const gx = w * (0.08 + 0.84 * 0.8);
+        line(g, col(80, 220, 120), 4, gx, h * 0.04, gx, h * 0.96);
+    },
+    bench_plan: (g, w, h) => {
+        fillRect(g, col(240, 228, 196), 0, 0, w, h, 8);
+    },
+    /** 換圖時蓋在秤盤圖上的藥堆（份量） */
+    pan_heap: (g, w, h, s) => {
+        if (s.value > 0) fillEllipse(g, tintColor(s.tint === 'none' ? 'item0' : s.tint), w / 2, h * 0.2, w * (0.08 + 0.2 * s.value), h * (0.03 + 0.08 * s.value));
+    },
     noodle: (g, w, h) => {
         for (let i = 0; i < 4; i++) {
             const y = h * (0.2 + i * 0.2);

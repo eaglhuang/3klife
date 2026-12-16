@@ -30,7 +30,7 @@ const art: ArtPart[] = [
     { id: 'bg', slot: 'background', shape: 'craft_wall', sprite: 'life/skill-art/popups/carpentry', source: 'existing', fx: 0, fy: 0, fw: 1, fh: 1 },
     part('top', 'stool_top', 'target', { x: 0.04, y: 0.58, w: 0.58, h: 0.16 }, '凳面（含兩榫眼）'),
     ...JOINT_SLOTS.map((b, i) => part(`slot${i}`, 'mortise', 'target', b)),
-    part('plan', 'rx_slip', 'target', { x: 0.7, y: 0.86, w: 0.28, h: 0.14 }, '小凳完成圖'),
+    part('plan', 'bench_plan', 'target', { x: 0.7, y: 0.86, w: 0.28, h: 0.14 }, '小凳完成圖'),
     ...[0, 1, 2].map((i) => part(`p${i}`, 'tenon_piece', 'tool', JOINT_TRAY[i], i < 2 ? '帶榫頭的凳腳' : '橫檔')),
     part('meter', 'knock_meter', 'feedback', { x: 0.1, y: 0.1, w: 0.54, h: 0.08 }, '木槌'),
 ];
