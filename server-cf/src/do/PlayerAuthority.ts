@@ -45,6 +45,7 @@ import { isRankBoard, readRankSeason } from '../rank/RankBoard';
 import { EXPORT_COOLDOWN_MS, EXPORT_LINK_TTL_MS, EXPORT_VERSION, collectD1Export, exportDownloadPath, exportFileKey, exportKvKey, newExportToken } from '../auth/AccountExport';
 import { DO_BACKUP_VERSION, doBackupKey, nextUtcMidnight, utcDayOf } from '../retention/DoBackup';
 import { DEFAULT_DIALOGUE_POLICY, dialogueLinesKvKey, httpNpcBrain, sanitizeLines, utcDay, verifyLookupKeys, type DialoguePolicy, type NpcBrainClient, type VerifiedKey } from '../dialogue/DialogueGateway';
+import { applyRestorePlan, type RestorePlan, type RestoreReport } from '../ops/RestoreFromBackup';
 
 /** Worker 轉進來的一個請求（已驗 JWT、已過第 2 層限流與綁定門檻） */
 export interface AuthorityRequest {
@@ -1011,6 +1012,19 @@ export class PlayerAuthority extends DurableObject<Env> {
         if (!PERSISTED_COOLDOWN_CLASSES.includes(cls)) return;
         if (prev.notBefore === state.notBefore && prev.level === state.level && prev.lastStrikeAt === state.lastStrikeAt) return;
         await this.ctx.storage.put(COOLDOWN_KEY(cls), state);
+    }
+
+    /**
+     * 從 R2 冷備份還原（SRV-11 第 3 章、第 3.1 節演練；PROG-2-12343）：只寫進空的 DO，
+     * 維護狀態下寫回快照與帳本，餘額改成帳本加總後與備份當時的餘額比對。對外管理端點另開卡。
+     */
+    async restoreFromBackup(plan: RestorePlan): Promise<RestoreReport> {
+        this.setMeta('maintenance', '1');
+        try {
+            return applyRestorePlan(this.ctx.storage.sql, fn => this.ctx.storage.transactionSync(fn), this.wallet(), plan);
+        } finally {
+            this.setMeta('maintenance', '0');
+        }
     }
 }
 
