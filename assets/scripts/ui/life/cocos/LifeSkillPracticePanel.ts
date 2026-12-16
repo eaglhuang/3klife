@@ -13,8 +13,8 @@
  *    節奏與成敗門檻由 life-skill-practice-mini.json 的 timing 區塊提供，台詞與存檔都以 skillId 為鍵。
  */
 import { withPlayFallback } from '../../../core/life/skillplay/SkillPlayZhFallback';
-import { _decorator, Color, Component, Graphics, Label, Node, Sprite, SpriteFrame, UITransform, resources } from 'cc';
-import { hasSkillPopupArt, skillPopupArtPath } from '../../../core/life/LifeSkillArtPaths';
+import { _decorator, Color, Component, Graphics, Label, Node, Sprite, SpriteFrame, Texture2D, UITransform, resources } from 'cc';
+import { hasSkillPopupArt, skillPopupArtTexturePath } from '../../../core/life/LifeSkillArtPaths';
 import practiceJson from '../../../../resources/data/life-skill-practice-mini.json';
 import practiceGamesJson from '../../../../resources/data/life-practice-games.json';
 import shopGamesJson from '../../../../resources/data/life-shop-games.json';
@@ -214,6 +214,7 @@ export class LifeSkillPracticePanel extends Component {
     /** 結算頁的技能彈出插圖：有圖顯示 Sprite，缺圖顯示文字徽章（預設底圖） */
     private artSprite!: Sprite;
     private artBadgeBox!: Node;
+    private artFrame: SpriteFrame | null = null;
     private artBadgeLb!: Label;
     /** 目前持有的插圖資源路徑（關閉或換圖時 release） */
     private artPath = '';
@@ -390,15 +391,19 @@ export class LifeSkillPracticePanel extends Component {
         const seq = this.artSeq;
         this.artBadgeBox.active = false; // 沒有插圖就不顯示色塊；插圖載入成功才露出
         this.artSprite.node.active = false;
-        const path = skillPopupArtPath(skillId);
+        const path = skillPopupArtTexturePath(skillId);
         if (!path || !hasSkillPopupArt(skillId)) return;
-        resources.load(path, SpriteFrame, (err, sf) => {
-            if (!sf || err) return;
+        // 插圖 png 的 meta 是 texture 型別：載 Texture2D 再包成 SpriteFrame
+        resources.load(path, Texture2D, (err, tex) => {
+            if (err || !tex) { console.warn(`[LifeSkillPractice] 技能插圖載入失敗 ${skillId}: ${err?.message ?? 'no texture'}`); return; }
             if (seq !== this.artSeq || !this.artSprite?.isValid) {
-                resources.release(path, SpriteFrame);
+                resources.release(path, Texture2D);
                 return;
             }
+            const sf = new SpriteFrame();
+            sf.texture = tex;
             this.artPath = path;
+            this.artFrame = sf;
             this.artSprite.spriteFrame = sf;
             this.artSprite.node.active = true;
         });
@@ -409,9 +414,10 @@ export class LifeSkillPracticePanel extends Component {
         this.artSeq++;
         if (this.artSprite?.isValid) this.artSprite.spriteFrame = null;
         if (this.artPath) {
-            resources.release(this.artPath, SpriteFrame);
+            resources.release(this.artPath, Texture2D);
             this.artPath = '';
         }
+        if (this.artFrame) { this.artFrame.destroy(); this.artFrame = null; }
     }
 
     private showPage(p: Page): void {
