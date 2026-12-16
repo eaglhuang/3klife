@@ -9,6 +9,7 @@
  *  - 只在幕府大廳顯示：跟著 LobbyHallHost 的顯示與層級走，別的全螢幕面板蓋上來就一起被蓋住。
  */
 import { _decorator, Color, Component, director, Layers, Node, UITransform, Vec3, Widget } from 'cc';
+import { STREET_ENTRY_LAYOUT } from '../../core/LobbyEntryLayout';
 import { services } from '../../../core/managers/ServiceLoader';
 import { withTapSfx } from '../../core/UiTapSfx';
 import { FriendshipService } from '../../../core/services/FriendshipService';
@@ -30,8 +31,8 @@ const ENTRY_NODE = 'StreetEntryButton';
 const LAYER_NODE = 'StreetLayer';
 const HALL_NODE = 'LobbyHallHost';
 /** 按鈕大小（設計解析度 px；整個 Canvas 會隨螢幕縮放） */
-const BTN_W = 264;
-const BTN_H = 84;
+const BTN_W = STREET_ENTRY_LAYOUT.width;
+const BTN_H = STREET_ENTRY_LAYOUT.height;
 const POLL_SEC = 0.4;
 /** 文字區起點（圖示在左側 0~LABEL_X，文字不可進入這一帶） */
 const LABEL_X = 84;
@@ -100,8 +101,8 @@ export class LifeStreetEntryButton extends Component {
         w.isAlignBottom = true;
         w.isAbsoluteRight = false;
         w.isAbsoluteBottom = false;
-        w.right = 0.02;
-        w.bottom = 0.115;
+        w.right = STREET_ENTRY_LAYOUT.rightFrac;
+        w.bottom = STREET_ENTRY_LAYOUT.bottomFrac;
         w.alignMode = Widget.AlignMode.ALWAYS;
         w.updateAlignment();
 
