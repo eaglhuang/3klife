@@ -9,6 +9,7 @@ import { UITemplateBinder } from '../core/UITemplateBinder';
 import { applyUIScreenRuntimeState } from '../core/UIScreenRuntimeStateRegistry';
 import type { SkinSlot, UILayoutNodeSpec, UIScreenSpec, TabRoute } from '../core/UISpecTypes';
 import { UCUFLogger, LogCategory } from '../core/UCUFLogger';
+import { orientationReloadHandlesCurrentScene } from '../core/OrientationSceneReload';
 import { ensureTopmostPopupGuard } from './TopmostPopupGuard';
 import { LazySlotSerialQueue } from '../core/LazySlotSerialQueue';
 import { peekOrientation, peekOrientationManager } from '../core/OrientationManager';
@@ -293,9 +294,16 @@ export class UIScreenPreviewHost extends UIPreviewBuilder {
         if (!mgr) return;
         this._unsubOrientation = mgr.on('changed', (info) => {
             if (!this._isHostUsable()) return;
+            // 大廳由換場景重載處理方向改變（做法 C），不再就地重建
+            if (orientationReloadHandlesCurrentScene()) return;
             if (!needsOrientationRebuild(this._mountedOrientation, info.orientation, this._hasPortraitVariant)) return;
+            // 重建會回到 JSON 預設狀態：先記下執行期設過的 active（例如 show() 關掉的節點），重建後補回
+            const activeSnapshot = this._binder?.snapshotActives() ?? {};
             this._currentScreenId = '';
-            void this.showScreen(screenId).then(() => this.onOrientationRebuilt?.(screenId, info.orientation));
+            void this.showScreen(screenId).then(() => {
+                this._binder?.setActives(activeSnapshot);
+                this.onOrientationRebuilt?.(screenId, info.orientation);
+            });
         });
     }
 

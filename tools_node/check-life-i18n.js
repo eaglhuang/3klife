@@ -153,7 +153,7 @@ function checkLocales(locales, opts = {}) {
                 }
             }
             // 5. 簡繁混用
-            if (loc === 'zh-TW' && SIMP_RE.test(v)) {
+            if (loc === 'zh-TW' && SIMP_RE.test(v.replace(/先發制人|制約|制度|限制|控制|管制|克制|制止|制裁|體制|壓制|牽制|抑制|制衡|制定|制服/g, ''))) {
                 issues.push({ check: 'script-mix', locale: loc, key, detail: `出現簡體字：${v}` });
             }
             if (loc === 'zh-CN' && TRAD_RE.test(v)) {

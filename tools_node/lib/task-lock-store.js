@@ -264,12 +264,14 @@ function liveLegacyFence(store) {
  * per-checkout fences), otherwise throws with .code 'EEXIST',
  * .holder (parsed content or null) and .fencePath.
  */
-function acquireFence(store, data) {
+function acquireFence(store, data, options = {}) {
   fs.mkdirSync(store.writeDir, { recursive: true });
   const filePath = path.join(store.writeDir, FENCE_FILE);
   const content = `${JSON.stringify(data, null, 2)}\n`;
   const configured = Number.parseInt(process.env.TASK_LOCK_FENCE_WAIT_MS, 10);
-  const deadline = Date.now() + (Number.isFinite(configured) ? configured : FENCE_WAIT_MS);
+  const explicit = Number(options.waitMs);
+  const waitMs = Number.isFinite(explicit) && explicit >= 0 ? explicit : (Number.isFinite(configured) ? configured : FENCE_WAIT_MS);
+  const deadline = Date.now() + waitMs;
   for (;;) {
     const legacy = liveLegacyFence(store);
     if (legacy) {

@@ -8,6 +8,7 @@
  * - 大圖（底圖、州板塊）由 WorldMapPanel 經 MapTextureProvider 取用與歸還，本層不載入任何大圖。
  * 所有文字走 tr(key, zhTW)；新 key 走 i18n-requests/PROG-2-12240.json。UI 文字不出現「AI」「系統」。
  */
+import { destroyAlive, isAlive, runAllSafely } from '../../core/world/SafeTeardown';
 import { Color, Graphics, Label, Layers, Node, UITransform } from 'cc';
 import { createQHeadPool, QHeadView } from '../../shared/presentation/anim/cocos/QAnimCocosView';
 import type { QActorPool } from '../../shared/presentation/anim/QActorPool';
@@ -230,13 +231,18 @@ export class SeasonShowLayer {
 
     /** 收掉演出：Q 頭還回池、隱藏所有疊層 */
     stop(): void {
-        this._releaseHeads();
-        this._closeTalk();
-        this._marker.clear();
-        this._clearFx();
-        this._ui.active = false;
-        this._card.active = false;
-        this._clearPlaques();
+        // 換場景時節點與元件可能已被引擎先銷毀：每步獨立、失效就略過，_runner／狀態一定清掉，重複呼叫也安全
+        runAllSafely([
+            () => this._releaseHeads(),
+            () => this._closeTalk(),
+            () => { if (isAlive(this._marker) && isAlive(this._marker.node)) this._marker.clear(); },
+            () => this._clearFx(),
+            () => { if (isAlive(this._ui)) this._ui.active = false; },
+            () => { if (isAlive(this._card)) this._card.active = false; },
+            () => this._clearPlaques(),
+        ]);
+        this._fxSlots = [];
+        this._live = [];
         this._runner = null;
         this._segId = null;
     }
@@ -245,7 +251,8 @@ export class SeasonShowLayer {
         if (this._destroyed) return;
         this._destroyed = true;
         this.stop();
-        for (const n of [this._headsRoot, this._marker.node, this._fx.node, this._bubble, this._ui]) if (n.isValid) n.destroy();
+        // Graphics 的 .node 在元件被銷毀後是 null，不可直接 .isValid
+        destroyAlive([this._headsRoot, this._marker?.node, this._fx?.node, this._bubble, this._ui]);
     }
 
     /** 點到地圖空白處（不是 Q 頭）時由面板呼叫 */
@@ -458,7 +465,7 @@ export class SeasonShowLayer {
 
     private _clearFx(): void {
         this._fxSlots = [];
-        if (this._fxDrawn) this._fx.clear();
+        if (this._fxDrawn && isAlive(this._fx) && isAlive(this._fx.node)) this._fx.clear();
         this._fxDrawn = false;
     }
 
@@ -544,7 +551,7 @@ export class SeasonShowLayer {
 
     private _closeTalk(): void {
         this._talkGroup = -1;
-        this._bubble.active = false;
+        if (isAlive(this._bubble)) this._bubble.active = false;
     }
 
     // ------------------------------------------------------------ 傳聞標記與旗

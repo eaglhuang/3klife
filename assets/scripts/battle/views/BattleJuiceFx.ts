@@ -12,7 +12,7 @@
 import { Color, Graphics, Node, gfx, isValid } from 'cc';
 import { calmParticleCount, decorativeFxEnabled, freezeFxTime, reduceMotionFlashAlpha } from '../shared/ReduceMotionGate';
 import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
-import { burstColor, castProfileSpecFor, easeValue, fxSpecFor, getBattleJuice, sampleGather, sampleRing, sparkSpecFor, type CastProfile, type GatherSample, type HitKind, type RingSample, type Rgb } from '../shared/BattleJuice';
+import { burstColor, castProfileSpecFor, easeValue, fxSpecFor, getBattleJuice, sampleGather, sampleRing, sparkReachScale, sparkSpecFor, type CastProfile, type GatherSample, type HitKind, type RingSample, type Rgb } from '../shared/BattleJuice';
 
 const enum FxKind { Ring, Glow, Trail, Ghost, Sparks, Shards, Gather, Burst, Shock, Lines }
 
@@ -130,7 +130,7 @@ export class BattleJuiceFx {
   public playSparks(x: number, y: number, kind: HitKind, dir = 1): boolean {
     const c = getBattleJuice().sparks;
     if (!c.enabled) return false;
-    if (!this.spawn(FxKind.Sparks, x, y, dir >= 0 ? 1 : -1, sparkSpecFor(kind).sec, kind, c.maxActive)) return false;
+    if (!this.spawn(FxKind.Sparks, x, y, dir >= 0 ? 1 : -1, Math.max(sparkSpecFor(kind).sec, c.aim.enabled ? c.aim.streakSec : 0), kind, c.maxActive)) return false;
     juiceFxStats.sparks++;
     return true;
   }
@@ -517,39 +517,61 @@ export class BattleJuiceFx {
     this.color.set(rc[0], rc[1], rc[2], alpha);
     g.fillColor = this.color;
     const aim = getBattleJuice().sparks.aim;
-    // 沿打擊方向的一道收尖亮線（只在爆擊以上與擋下時畫，普通擊不加，避免滿屏線條）：前端先出、很快縮短淡掉
-    if (aim.enabled && aim.streakLenPx > 0 && s.hit !== 'normal' && u < 0.45) {
-      const k = u / 0.45;
-      const reach = aim.streakLenPx * (s.hit === 'ultimate' ? 1.5 : s.hit === 'guard' ? 0.7 : 1);
-      const head = reach * (0.35 + 0.65 * easeValue('quadOut', Math.min(1, k * 2)));
-      const tail = reach * 0.15 * k;
-      const hw = spec.widthPx * 0.9 * (1 - k);
+    // 受擊點往「攻擊反方向」（朝攻擊者）噴的尖細亮條：0.1 秒內最亮、很快縮短淡掉；爆擊以上條數與長度加倍、再多一圈衝擊環
+    const back = -s.dir;
+    if (aim.enabled && aim.streakLenPx > 0 && t < aim.streakSec) {
+      const k = t / aim.streakSec; // 前段（streakHold）全亮，之後淡出
+      const fade = k <= aim.streakHold ? 0 : (k - aim.streakHold) / (1 - aim.streakHold);
+      const mul = s.hit === 'ultimate' ? 1.8 : s.hit === 'crit' ? 1.5 : s.hit === 'heavy' ? 1.1 : s.hit === 'guard' ? 0.7 : 1;
+      const reach = aim.streakLenPx * mul;
+      const head = reach * (0.35 + 0.65 * easeValue('quadOut', Math.min(1, k * 4)));
+      const tail = reach * 0.15 * fade;
+      const hw = spec.widthPx * 1.4 * (1 - fade * 0.6);
       const sy = s.y + 2;
-      this.color.set(255, 250, 236, 255 * spec.alpha * (1 - k));
+      const bars = s.hit === 'crit' || s.hit === 'ultimate' ? 3 : 1;
+      this.color.set(255, 250, 236, 255 * spec.alpha * (1 - fade));
       g.fillColor = this.color;
-      g.moveTo(s.x + s.dir * tail, sy + hw);
-      g.lineTo(s.x + s.dir * head, sy);
-      g.lineTo(s.x + s.dir * tail, sy - hw);
-      g.close();
-      g.fill();
+      for (let b = 0; b < bars; b++) {
+        const fan = bars === 1 ? 0 : (b - 1) * 0.26; // 左右各偏約 15°
+        const cs = Math.cos(fan), sn = Math.sin(fan);
+        const lenK = b === 1 || bars === 1 ? 1 : 0.7;
+        const hx = back * cs * head * lenK, hy = sn * head * lenK;
+        const tx = back * cs * tail, ty = sn * tail;
+        g.moveTo(s.x + tx, sy + ty + hw);
+        g.lineTo(s.x + hx, sy + hy);
+        g.lineTo(s.x + tx, sy + ty - hw);
+        g.close();
+        g.fill();
+      }
+      const rk = Math.min(1, t / 0.2);
+      if (bars === 3 && rk < 1) { // 爆擊衝擊環：很快長大、變細、淡掉
+        const rr = 10 + 26 * easeValue('quadOut', rk);
+        this.color.set(255, 244, 214, 255 * spec.alpha * (1 - rk));
+        g.strokeColor = this.color;
+        g.lineWidth = Math.max(1, 3 * (1 - rk));
+        g.circle(s.x, sy, rr);
+        g.stroke();
+      }
       this.color.set(rc[0], rc[1], rc[2], alpha);
       g.fillColor = this.color;
     }
+    const reachK = sparkReachScale(s.hit, spec, getBattleJuice().sparks);
     for (let i = 0; i < spec.count; i++) {
       const h1 = hash(s.seed + i * 3.1), h2 = hash(s.seed + i * 5.7 + 1), h3 = hash(s.seed + i * 9.3 + 2);
       // aim 開：以被打飛方向為中軸、上抬 liftDeg 的扇形（左右依 s.dir 鏡射）；關：舊版向上 15°～165° 的扇形
       let ang: number;
       if (aim.enabled) {
         const spread = (h1 * 2 - 1) * aim.coneDeg + aim.liftDeg;
-        ang = (s.dir > 0 ? spread : 180 - spread) * Math.PI / 180;
+        ang = (s.dir > 0 ? 180 - spread : spread) * Math.PI / 180; // 朝攻擊者（攻擊反方向）噴
       } else ang = (15 + h1 * 150) * Math.PI / 180;
-      const sp = spec.speedPx * (0.45 + 0.75 * h2);
+      const sp = spec.speedPx * (0.45 + 0.75 * h2) * reachK;
+      const grav = spec.gravityPx * reachK;
       const vx = Math.cos(ang) * sp, vy = Math.sin(ang) * sp;
-      const px = s.x + vx * t, py = s.y + vy * t - 0.5 * spec.gravityPx * t * t;
-      const cvx = vx, cvy = vy - spec.gravityPx * t; // 目前速度
+      const px = s.x + vx * t, py = s.y + vy * t - 0.5 * grav * t * t;
+      const cvx = vx, cvy = vy - grav * t; // 目前速度
       const cl = Math.hypot(cvx, cvy) || 1;
       const ux = cvx / cl, uy = cvy / cl;
-      const len = spec.lenPx * (0.6 + 0.7 * h3) * Math.min(1, 0.35 + cl / spec.speedPx);
+      const len = spec.lenPx * (0.6 + 0.7 * h3) * Math.min(1, 0.35 + cl / (spec.speedPx * reachK));
       const hw = spec.widthPx * 0.5 * (1 - 0.5 * u);
       g.moveTo(px + ux * hw, py + uy * hw);
       g.lineTo(px - uy * hw, py + ux * hw);

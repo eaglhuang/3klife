@@ -21,6 +21,8 @@ export type FontRole = 'body' | 'title';
 interface LocaleAssets {
     strings: Record<string, string>;
     fonts: Partial<Record<FontRole, Font>>;
+    /** 主字串檔載入失敗（此時不進快取，可重試） */
+    mainFailed?: boolean;
 }
 
 /**
@@ -80,6 +82,11 @@ export class I18nSystem {
 
         if (!this.cache.has(locale)) {
             const assets = await this.loadLocaleAssets(locale);
+            // 主字串檔載入失敗（空字典）不進快取：isLoaded 維持 false，之後 ensureLoaded 可重試，不會永遠回傳鍵名（PROG-2-12337）
+            if (assets.mainFailed) {
+                UCUFLogger.warn(LogCategory.DATA, `[I18nSystem] ${locale} 字串載入失敗，不快取，之後可重試`);
+                return;
+            }
             this.cache.set(locale, assets);
         }
 
@@ -182,6 +189,7 @@ export class I18nSystem {
         try {
             mainStrings = await this.loadJson<Record<string, string>>(`i18n/${locale}`);
         } catch {
+            assets.mainFailed = true;
             UCUFLogger.warn(LogCategory.DATA, `[I18nSystem] 找不到語系字串 resources/i18n/${locale}.json，t(key) 將直接回傳 key`);
         }
 

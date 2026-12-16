@@ -32,9 +32,9 @@ const art: ArtPart[] = [
 ];
 
 const controls: PlayControl[] = [
-    { id: 'left', labelKey: 'life.play.rope.left', kind: 'tap', shape: 'rope_strand', fx: 0.04, fy: 0.02, fw: 0.26, fh: 0.2, tint: 'oolong' },
-    { id: 'right', labelKey: 'life.play.rope.right', kind: 'tap', shape: 'rope_strand', fx: 0.36, fy: 0.02, fw: 0.26, fh: 0.2, tint: 'oolong' },
-    { id: 'mend', labelKey: 'life.play.rope.mend', kind: 'tap', shape: 'rope_ring', fx: 0.68, fy: 0.02, fw: 0.28, fh: 0.2, tint: 'gold' },
+    { id: 'left', labelKey: 'life.play.rope.left', kind: 'tap', shape: 'button', fx: 0.04, fy: 0.02, fw: 0.26, fh: 0.2, tint: 'ok' },
+    { id: 'right', labelKey: 'life.play.rope.right', kind: 'tap', shape: 'button', fx: 0.36, fy: 0.02, fw: 0.26, fh: 0.2, tint: 'ok' },
+    { id: 'mend', labelKey: 'life.play.rope.mend', kind: 'tap', shape: 'button', fx: 0.68, fy: 0.02, fw: 0.28, fh: 0.2, tint: 'bad' },
 ];
 
 export const ROPE_DEF: SkillPlayDef = {
@@ -115,6 +115,7 @@ class RopeInstance implements SkillPlayInstance {
         return {
             parts,
             statusKey: 'life.play.rope.status', statusArgs: [String(this.progress), String(this.total), String(this.lost)],
+            progress: this.total > 0 ? this.progress / this.total : 0,
             twistKey: `life.play.rope.twist.${this.strands}`, twistArgs: [],
         };
     }

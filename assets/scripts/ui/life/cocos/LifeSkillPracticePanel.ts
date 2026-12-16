@@ -12,9 +12,9 @@
  *  - 通用按時機練習（game='timing'）：沒有專屬小遊戲的生活技能共用，由 skillId 指定技能；
  *    節奏與成敗門檻由 life-skill-practice-mini.json 的 timing 區塊提供，台詞與存檔都以 skillId 為鍵。
  */
-import { _decorator, Color, Component, Graphics, Label, Node, Sprite, SpriteFrame, UITransform, resources } from 'cc';
-import { hasSkillPopupArt, skillPopupArtPath } from '../../../core/life/LifeSkillArtPaths';
-import { skillArtBadge } from '../../../core/life/LifeSkillArtFallback';
+import { withPlayFallback } from '../../../core/life/skillplay/SkillPlayZhFallback';
+import { _decorator, Color, Component, Graphics, Label, Node, Sprite, SpriteFrame, Texture2D, UITransform, resources } from 'cc';
+import { hasSkillPopupArt, skillPopupArtTexturePath } from '../../../core/life/LifeSkillArtPaths';
 import practiceJson from '../../../../resources/data/life-skill-practice-mini.json';
 import practiceGamesJson from '../../../../resources/data/life-practice-games.json';
 import shopGamesJson from '../../../../resources/data/life-shop-games.json';
@@ -24,9 +24,9 @@ import { findSkillPlay } from '../../../core/life/skillplay/SkillPlayRegistry';
 import { playWorkOutput } from '../../../core/life/skillplay/PlayWorkOutput';
 import type { PlayResult, SkillPlayEntry } from '../../../core/life/skillplay/SkillPlayTypes';
 import { LifeSkillPlayView } from './LifeSkillPlayView';
-import type { ApplyPracticeOutcome } from '../../../core/life/LifeSkillPracticeSave';
+import type { ApplyPracticeWithGrant } from '../../../core/managers/GameSession';
 import { services } from '../../../core/managers/ServiceLoader';
-import { grantPracticeProductViaApi } from '../../../core/economy/LifeProductStock';
+import { goodOfSkill, grantPracticeProductViaApi } from '../../../core/economy/LifeProductStock';
 import {
     heatAt, HeatTune, isHot, isStrikeGame, newPracticeRound, packCommitRound, packToggleRound, pickHerbPracticeRound, pourPracticeRound,
     practicePerformanceOf, remainingSec, setPracticeHolding, SMITH_HOT_MAX, SMITH_HOT_MIN, settlementProgress, practiceSkillIdOf,
@@ -175,6 +175,10 @@ export class LifeSkillPracticePanel extends Component {
     private resultExp!: Label;
     private resultLevel!: Label;
     private resultNote!: Label;
+    private resultProductLb!: Label;
+    private againBtn!: Node;
+    private againLb!: Label;
+    private lastPlayEntry: SkillPlayEntry | null = null;
     private resultProgressLb!: Label;
     private resultBarBox!: Node;
     private resultBarFill!: Node;
@@ -210,6 +214,7 @@ export class LifeSkillPracticePanel extends Component {
     /** 結算頁的技能彈出插圖：有圖顯示 Sprite，缺圖顯示文字徽章（預設底圖） */
     private artSprite!: Sprite;
     private artBadgeBox!: Node;
+    private artFrame: SpriteFrame | null = null;
     private artBadgeLb!: Label;
     /** 目前持有的插圖資源路徑（關閉或換圖時 release） */
     private artPath = '';
@@ -234,7 +239,7 @@ export class LifeSkillPracticePanel extends Component {
     }
 
     public init(t: Translate, onClose: () => void, opts: PracticeOpenOptions): void {
-        this.t = t;
+        this.t = withPlayFallback(t);
         this.onClose = onClose;
         this.generalId = opts.generalId;
         this.build();
@@ -350,11 +355,15 @@ export class LifeSkillPracticePanel extends Component {
         this.resultBarFill = makeBox(this.resultBarBox, 'ResultBarFill', C_FILL);
         this.resultToNextLb = this.text(result, 'ResultToNext', 0.05, 0.51, 0.68, 0.05, 22, C_SUB);
         this.resultNote = this.text(result, 'ResultNote', 0.05, 0.45, 0.68, 0.05, 22, C_GOLD);
+        this.resultProductLb = this.text(result, 'ResultProduct', 0.05, 0.395, 0.68, 0.05, 22, C_TEXT);
         this.buildArt(result);
         for (let i = 0; i < PERK_ROWS; i++) {
-            this.perkLbs.push(this.text(result, `Perk${i}`, 0.04, 0.385 - i * 0.065, 0.92, 0.06, 20, C_SUB));
+            this.perkLbs.push(this.text(result, `Perk${i}`, 0.04, 0.335 - i * 0.052, 0.92, 0.05, 20, C_SUB));
         }
-        this.closeLbs.push(this.button(result, 'CloseB', 0.3, 0.02, 0.4, 0.1, C_CLOSE, () => this.onClose()).getChildByName('Text')!.getComponent(Label)!);
+        this.againBtn = this.button(result, 'Again', 0.05, 0.02, 0.4, 0.1, C_BTN, () => this.playAgain());
+        this.againLb = this.againBtn.getChildByName('Text')!.getComponent(Label)!;
+        this.againBtn.active = false;
+        this.closeLbs.push(this.button(result, 'CloseB', 0.55, 0.02, 0.4, 0.1, C_CLOSE, () => this.onClose()).getChildByName('Text')!.getComponent(Label)!);
     }
 
     /** 結算頁右上角的技能彈出插圖框（圖與文字徽章共用同一區） */
@@ -380,42 +389,24 @@ export class LifeSkillPracticePanel extends Component {
     private showArt(skillId: string): void {
         this.releaseArt();
         const seq = this.artSeq;
-        const badge = skillArtBadge({ skillId, category: '' });
-        this.artBadgeLb.color = new Color(badge.foreground.r, badge.foreground.g, badge.foreground.b, 255);
-        setBoxColor(this.artBadgeBox, new Color(badge.background.r, badge.background.g, badge.background.b, 255));
-        this.artBadgeBox.active = true;
-        this.artBadgeLb.string = '';
-        this.drawVectorArt(skillId, badge);
+        this.artBadgeBox.active = false; // 沒有插圖就不顯示色塊；插圖載入成功才露出
         this.artSprite.node.active = false;
-        const path = skillPopupArtPath(skillId);
+        const path = skillPopupArtTexturePath(skillId);
         if (!path || !hasSkillPopupArt(skillId)) return;
-        resources.load(path, SpriteFrame, (err, sf) => {
-            if (!sf || err) return;
+        // 插圖 png 的 meta 是 texture 型別：載 Texture2D 再包成 SpriteFrame
+        resources.load(path, Texture2D, (err, tex) => {
+            if (err || !tex) { console.warn(`[LifeSkillPractice] 技能插圖載入失敗 ${skillId}: ${err?.message ?? 'no texture'}`); return; }
             if (seq !== this.artSeq || !this.artSprite?.isValid) {
-                resources.release(path, SpriteFrame);
+                resources.release(path, Texture2D);
                 return;
             }
+            const sf = new SpriteFrame();
+            sf.texture = tex;
             this.artPath = path;
+            this.artFrame = sf;
             this.artSprite.spriteFrame = sf;
             this.artSprite.node.active = true;
-            this.artBadgeBox.active = false;
         });
-    }
-
-    /** 沒有彈出插圖時，用該技能玩法裡的向量圖案（目標物／操作物）代替字母占位 */
-    private drawVectorArt(skillId: string, badge: { foreground: { r: number; g: number; b: number } }): void {
-        let g = this.artBadgeBox.getChildByName('VecArt')?.getComponent(Graphics) ?? null;
-        if (!g) {
-            const n = newUiNode('VecArt', this.artBadgeBox);
-            this.place(n, 0.12, 0.12, 0.76, 0.76);
-            g = n.addComponent(Graphics);
-        }
-        g.clear();
-        const parts = findSkillPlay(skillId)?.def.art ?? [];
-        const part = parts.find((a) => a.slot === 'target') ?? parts.find((a) => a.slot === 'tool') ?? parts[0];
-        if (!part) { this.artBadgeLb.string = skillArtBadge({ skillId, category: '' }).initial; return; }
-        const ui = g.node.getComponent(UITransform)!;
-        drawShape(g, part.shape, ui.width, ui.height, { value: 1, value2: 0, tint: 'none' });
     }
 
     /** 放掉目前持有的插圖並讓未完成的載入失效。 */
@@ -423,9 +414,10 @@ export class LifeSkillPracticePanel extends Component {
         this.artSeq++;
         if (this.artSprite?.isValid) this.artSprite.spriteFrame = null;
         if (this.artPath) {
-            resources.release(this.artPath, SpriteFrame);
+            resources.release(this.artPath, Texture2D);
             this.artPath = '';
         }
+        if (this.artFrame) { this.artFrame.destroy(); this.artFrame = null; }
     }
 
     private showPage(p: Page): void {
@@ -476,15 +468,19 @@ export class LifeSkillPracticePanel extends Component {
     }
 
     /** 說一句台詞：結算頁泡泡放在關閉鈕上方，其餘頁放在提示文字下方 */
-    private sayLine(kind: LifeSkillLineKind): void {
+    private sayLine(kind: LifeSkillLineKind, outcome?: string): void {
         const game = this.lineSkill;
         if (!game) return;
         // 專屬玩法自帶的開始／成功／失敗台詞（life.play.<技能>.line.*）優先；沒有才用武將台詞檔
         const playKey = findSkillPlay(this.skillKey) ? `life.play.${this.skillKey}.line.${kind === 'good' ? 'success' : kind === 'start' ? 'start' : 'fail'}` : '';
-        const playText = playKey ? this.t(playKey) : '';
+        const drawKey = playKey && outcome === 'draw' ? `life.play.${this.skillKey}.line.draw` : '';
+        const drawText = drawKey ? this.t(drawKey) : '';
+        const playText = drawText && drawText !== drawKey ? drawText : (playKey ? this.t(playKey) : '');
         const text = playText && playText !== playKey ? playText : this.lineSource().lineFor(this.generalId, game, kind);
         if (!text || (this.state.game === 'pack' && this.page !== 'result')) { this.bubbleBox.active = false; return; }
         if (this.page === 'result') this.place(this.bubbleBox, 0.05, 0.175, 0.9, 0.07);
+        // 專屬玩法：狀態列在玩法區上緣，台詞改放最底，不蓋住杯數與爐火狀態
+        else if (this.playEntry) this.place(this.bubbleBox, 0.05, 0.005, 0.9, 0.07);
         else this.place(this.bubbleBox, 0.05, 0.66, 0.9, 0.08);
         const ui = this.bubbleBox.getComponent(UITransform)!;
         const lbUi = this.bubbleLb.node.getComponent(UITransform)!;
@@ -578,12 +574,18 @@ export class LifeSkillPracticePanel extends Component {
         this.enterLines(key);
         this.settled = false;
         this.playEntry = entry;
+        this.lastPlayEntry = entry;
         this.playElapsed = 0;
         this.titleLb.string = this.t(entry.def.nameKey);
         this.hintLb.string = this.t(entry.def.hintKey);
         for (const n of [this.heatTrack, this.strikeBtn, this.stopBtn, this.holdBtn, this.progressBox, this.progressLb.node, this.tensionBox, ...this.packBtns, ...this.herbBtns]) n.active = false;
         this.showPage('playing');
-        this.playView = new LifeSkillPlayView(this.pages.playing!, [0.03, 0.02, 0.94, 0.63], entry, this.t, Math.random, (r) => this.settlePlay(entry, r));
+        this.playView = new LifeSkillPlayView(this.pages.playing!, [0.03, 0.09, 0.94, 0.56], entry, this.t, Math.random, (r) => this.settlePlay(entry, r));
+    }
+
+    /** 結算頁「再來一局」：同一個專屬玩法重開（每日配額用完時結算會顯示額度已滿，不會無限刷） */
+    private playAgain(): void {
+        if (this.lastPlayEntry) this.startPlay(this.lastPlayEntry, this.skillKey);
     }
 
     private endPlay(): void {
@@ -727,7 +729,7 @@ export class LifeSkillPracticePanel extends Component {
         this.lastPlayResult = null;
         this.showResult(result.outcome, out);
         if (workNote) this.resultNote.string = workNote;
-        this.sayLine(out.ok && result.outcome === 'success' ? 'good' : 'fail_or_idle');
+        this.sayLine(out.ok && result.outcome === 'success' ? 'good' : 'fail_or_idle', result.outcome);
     }
 
     /** 專屬玩法成品：入「我的作品」帳本，回結算頁一行說明（沒有成品回空字串） */
@@ -753,9 +755,12 @@ export class LifeSkillPracticePanel extends Component {
      * 結算頁：一定顯示「本次獲得熟練度」與目前進度（條＋數字＋距下一級還差多少）；
      * 只有真的升級才改用「等級 A → B」並以金字強調，未升級不顯示 A → A。
      */
-    private showResult(outcome: string, out: ApplyPracticeOutcome): void {
+    private showResult(outcome: string, out: ApplyPracticeWithGrant): void {
         this.showPage('result');
         this.showArt(this.skillKey);
+        this.resultProductLb.string = '';
+        this.againBtn.active = !!this.lastPlayEntry && this.skillKey === this.lastPlayEntry.def.skillId;
+        this.againLb.string = this.tf('life.practice.result.again', '再來一局');
         this.resultTitle.string = this.t(`life.practice.result.${outcome}`);
         if (!out.ok) {
             this.resultExp.string = '';
@@ -771,6 +776,7 @@ export class LifeSkillPracticePanel extends Component {
         const curve = findLifeSkillDef(DEFAULT_LIFE_SKILLS, out.skillId)?.levelExp;
         const p = settlementProgress(DEFAULT_LIFE_SKILLS, out.expAfter, curve);
         this.showPerks(this.skillKey, p.level);
+        this.resultProductLb.string = this.productText(out.productGrant);
         this.resultExp.string = this.t('life.practice.result.exp', String(out.gained));
         if (out.leveledUp) {
             this.resultLevel.string = this.t('life.practice.result.level', String(out.levelBefore), String(out.levelAfter));
@@ -790,6 +796,24 @@ export class LifeSkillPracticePanel extends Component {
         this.resultNote.string = out.leveledUp
             ? this.t('life.practice.result.levelUp')
             : (out.capped ? this.t('life.practice.result.capped') : '');
+    }
+
+    /** 翻譯；四語系尚未補入的新鍵（翻譯管理員補譯前）讀取端顯示中文原文 */
+    private tf(key: string, zhTW: string, ...args: string[]): string {
+        const r = this.t(key, ...args);
+        if (r !== key && r !== '') return r;
+        return zhTW.replace(/\{(\d+)\}/g, (_m, i: string) => args[Number(i)] ?? '');
+    }
+
+    /** 成品入庫的結算文字：「成品：名稱 ×數量」；沒有成品回空字串 */
+    private productText(grant: { itemId: string; count: number } | null): string {
+        if (!grant) return '';
+        const good = goodOfSkill(this.skillKey);
+        if (!good) return '';
+        const locale = services().i18n.currentLocale as string;
+        const names = good.name as unknown as Record<string, string> | undefined;
+        const name = names?.[locale] ?? names?.['zh-TW'] ?? good.id;
+        return this.tf('life.practice.result.product', '成品：{0} ×{1}', name, String(grant.count));
     }
 
     /** 結算頁底部列出該技能目前等級的高等級好處（未達門檻只顯示解鎖提示；skillId 空字串＝全清）。 */

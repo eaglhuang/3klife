@@ -669,6 +669,7 @@ async function main() {
     const BLOCKING_POPUP_RULES = [
         { kind: 'season-event', specs: [{ name: '^SeasonEventOptionA$' }, { name: '^SeasonEventOptionB$' }] },
         { kind: 'season-news', specs: [{ name: '^SeasonNewsPopup$' }] },
+        { kind: 'world-map-close', specs: [{ name: '^close$', under: '^WorldMapPanel$' }] },
     ];
     const GENERIC_POPUP_NAME_RE = '^(?!(LobbyMissionDetailDialogComposite|GeneralSelectDropdownPanel|MindMailboxPanel)$).*(Popup|Dialog|Modal)';
     const GENERIC_CLOSE_TEXT_RE = '^\\s*(知道了|關閉|確定|確認|好|[Xx×])\\s*$';
@@ -1256,6 +1257,9 @@ async function main() {
             { kind: 'season-report', specs: [{ name: '^BtnClose$', under: '^SeasonReportComposite$' }] },
             // 三國小報彈窗：季報之後出現、全螢幕透明接收層（SeasonNewsPopup 根節點 TOUCH_END，點一下收起），不收會擋住底欄與後面所有步驟
             { kind: 'season-news', specs: [{ name: '^SeasonNewsPopup$' }] },
+            // 換季自動演（季末演出）開的天下大地圖（WorldMapPanel，全螢幕 1920x1080 吃點擊）：玩家按右上「關閉」（節點 close、TOUCH_END 非 cc.Button）；
+            // 季報還蓋在上面時點不到，會被當成被擋住、等季報先關。只認這個已知節點，不強制移除任何節點
+            { kind: 'world-map-close', specs: [{ name: '^close$', under: '^WorldMapPanel$' }] },
             // 內政結果彈窗（DomesticOutcomeView）：全螢幕吃點擊的節點，每點一下推進演出，演出完成後點一下收起；一輪一次，等到安靜為止
             { kind: 'domestic-outcome', specs: [{ name: '^DomesticOutcomeView$' }] },
             // 諸侯來訪強制選擇彈窗（LordInteractionHost）：只能點選項關閉；點第一個選項（Option0，TOUCH_END 節點、非 cc.Button），
@@ -1275,7 +1279,8 @@ async function main() {
             const attempts = {};
             let quiet = 0;
             let blockedStreak = 0;
-            const startedAt = Date.now();
+            let startedAt = Date.now();
+            let afterMapClose = false;
             for (let i = 0; i < 60 && quiet < 2; i++) {
                 await delay(1500);
                 // 年終典禮全螢幕擋輸入且要播約 23 秒：先等它收下賞賜收起，再處理底下的年報（等待時間不計入 30 輪上限）
@@ -1323,6 +1328,8 @@ async function main() {
                     if (cap) { await delay(400); cap.topClosed = await readTopbar(); }
                     attempts[popup.kind] = n + 1;
                     popups.push({ kind: popup.kind, click: r.name, attempt: n + 1 });
+                    // 大地圖先關、季報才跟著出現的機器（低幀率）：關完地圖後重新給 15 秒等後面的彈窗，不提早當作安靜
+                    if (popup.kind === 'world-map-close') { afterMapClose = true; startedAt = Date.now(); } else afterMapClose = false;
                     handled = true;
                     break;
                 }
@@ -1341,7 +1348,7 @@ async function main() {
                 }
                 blockedStreak = 0;
                 // 換季後季報最慢要等幾秒才出：一個彈窗都還沒處理前，15 秒內不算安靜（機器忙時避免提早收工）
-                if (popups.length === 0 && Date.now() - startedAt < 15000) continue;
+                if ((popups.length === 0 || afterMapClose) && Date.now() - startedAt < 15000) continue;
                 quiet += 1;
             }
             if (quiet < 2) throw new Error(`彈窗 60 輪內沒處理完（已處理 ${popups.length} 個：${popups.map((p) => p.kind).join('、') || '無'}）`);

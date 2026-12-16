@@ -5,6 +5,7 @@
   "layer": "Popup",
   "bundle": "lobby_ui",
   "layout": "hall-board-main",
+  "layoutPortrait": "hall-board-main.portrait",
   "skin": "hall-board-screen.skin",
   "validation": {
     "devices": [

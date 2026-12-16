@@ -5,6 +5,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
+import { skillPopupArtTexturePath, hasSkillPopupArt } from '../assets/scripts/core/life/LifeSkillArtPaths';
 import { findSkillPlay, listSkillPlays } from '../assets/scripts/core/life/skillplay/SkillPlayRegistry';
 
 const ROOT = path.join(__dirname, '..');
@@ -69,6 +70,19 @@ export function createLifeSkillPlayAll52Suite(): TestSuite {
             const cb = eb.controls.map((c) => c.kind + ':' + c.id.replace(/\d+$/, '')).sort().join(',');
             assert.isTrue(ca !== cb, `${a} 與 ${b} 控制鈕組成不同`);
             assert.isTrue(ea.coreOp !== eb.coreOp, `${a} 與 ${b} 核心操作不同`);
+        }
+    });
+
+    suite.test('52 項技能彈出插圖：貼圖路徑都對得到 png 檔與 texture 子資產（載入走 Texture2D）', () => {
+        for (const sk of catalog.skills) {
+            assert.isTrue(hasSkillPopupArt(sk.id), `${sk.id} 應有插圖`);
+            const tp = skillPopupArtTexturePath(sk.id)!;
+            assert.equals(`life/skill-art/popups/${sk.id}/texture`, tp, `${sk.id} 貼圖路徑`);
+            const png = path.join(ROOT, 'assets', 'resources', 'life', 'skill-art', 'popups', `${sk.id}.png`);
+            assert.isTrue(fs.existsSync(png), `${sk.id} 圖檔存在`);
+            const meta = JSON.parse(fs.readFileSync(`${png}.meta`, 'utf8'));
+            const subs = Object.values(meta.subMetas ?? {}) as { name?: string; importer?: string }[];
+            assert.isTrue(subs.some((m) => m.name === 'texture' && m.importer === 'texture'), `${sk.id} meta 有 texture 子資產`);
         }
     });
 
