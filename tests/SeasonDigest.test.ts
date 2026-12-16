@@ -195,7 +195,7 @@ export function createSeasonDigestSuite(): TestSuite {
         assert.isTrue(body.includes('UIID.SeasonReport'), '戰報仍彈');
         // 紀要的種類只有純資訊報表
         const kindLine = /export type SeasonDigestKind = ([^;]+);/.exec(readSource('assets/scripts/core/systems/SeasonDigest.ts'));
-        assert.equals("'mission' | 'chronicle'", kindLine?.[1]);
+        assert.equals("'mission' | 'chronicle' | 'daily' | 'offer'", kindLine?.[1]);
     });
 
     suite.test('信箱面板：有紀要就顯示入口、未讀紅點與去看看／知道了回呼（宿主可選接線，舊接線不受影響）', () => {
@@ -204,7 +204,7 @@ export function createSeasonDigestSuite(): TestSuite {
         assert.isTrue(panel.includes('digest?: () => SeasonDigestNote[]'), '紀要來源是可選的');
         assert.isTrue(panel.includes('requests.length > 0 || notes.length > 0'), '只有紀要時入口也要顯示');
         const scene = readLobbySceneSources();
-        assert.isTrue(scene.includes('openDigest: (id) => { this._openChronicleFromDigest(id); }'));
+        assert.isTrue(scene.includes('openDigest: (id) => { this._openDigestNote(id); }'));
         assert.isTrue(scene.includes('if (!planSeasonAdvanceFlow(services().session.gameTime.totalSeasonsElapsed).openChronicle)'), '快進與隔天登入也走信箱');
     });
 
