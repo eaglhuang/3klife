@@ -10,7 +10,8 @@ export interface UxInsets { left: number; right: number; top: number; bottom: nu
 export interface UxRect { x: number; y: number; w: number; h: number }
 
 export type UxTextColor = 'cream' | 'dim' | 'hi' | 'ink' | 'brown' | 'red';
-export type UxBoxStyle = 'cover' | 'header' | 'row' | 'rowOn' | 'rowDone' | 'paper' | 'panel' | 'tag' | 'line';
+export type UxBoxStyle = 'cover' | 'header' | 'row' | 'rowOn' | 'rowDone' | 'paper' | 'panel' | 'tag' | 'line'
+    | 'stick' | 'stickHead' | 'tube' | 'tubeBand';
 export type UxButtonStyle = 'dark' | 'gold' | 'row' | 'rowOn' | 'rowDone';
 
 export interface UxBox extends UxRect { k: 'box'; style: UxBoxStyle }
@@ -20,7 +21,7 @@ export interface UxText extends UxRect {
 }
 /** 武將大頭；id 空字串畫剪影 */
 export interface UxHead extends UxRect { k: 'head'; id: string; faded?: boolean }
-/** 圖片；portrait 疊在背景上（立繪）。framed＝裁在框內並加邊；否則鋪滿全畫面當底 */
+/** 圖片；portrait 疊在背景上（立繪），path 空字串＝只有立繪。framed＝裁在框內並加邊；否則鋪滿全畫面當底 */
 export interface UxImage extends UxRect { k: 'image'; path: string; bright: number; framed?: boolean; portrait?: UxRect & { id: string } }
 export interface UxButton extends UxRect {
     k: 'button'; name: string; action: string; style: UxButtonStyle;
