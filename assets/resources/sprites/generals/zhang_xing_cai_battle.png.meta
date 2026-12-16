@@ -1,0 +1,137 @@
+{
+  "ver": "1.0.27",
+  "importer": "image",
+  "imported": true,
+  "uuid": "92d13233-8578-426b-8f7a-3b06a33dab85",
+  "files": [
+    ".json",
+    ".png"
+  ],
+  "subMetas": {
+    "6c48a": {
+      "importer": "texture",
+      "uuid": "92d13233-8578-426b-8f7a-3b06a33dab85@6c48a",
+      "displayName": "zhang_xing_cai_battle",
+      "id": "6c48a",
+      "name": "texture",
+      "userData": {
+        "wrapModeS": "clamp-to-edge",
+        "wrapModeT": "clamp-to-edge",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "none",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "92d13233-8578-426b-8f7a-3b06a33dab85",
+        "visible": false
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "f9941": {
+      "importer": "sprite-frame",
+      "uuid": "92d13233-8578-426b-8f7a-3b06a33dab85@f9941",
+      "displayName": "zhang_xing_cai_battle",
+      "id": "f9941",
+      "name": "spriteFrame",
+      "userData": {
+        "trimThreshold": 1,
+        "rotated": false,
+        "offsetX": 12,
+        "offsetY": -6,
+        "trimX": 25,
+        "trimY": 12,
+        "width": 998,
+        "height": 1524,
+        "rawWidth": 1024,
+        "rawHeight": 1536,
+        "borderTop": 0,
+        "borderBottom": 0,
+        "borderLeft": 0,
+        "borderRight": 0,
+        "packable": true,
+        "pixelsToUnit": 100,
+        "pivotX": 0.5,
+        "pivotY": 0.5,
+        "meshType": 0,
+        "vertices": {
+          "rawPosition": [
+            -499,
+            -762,
+            0,
+            499,
+            -762,
+            0,
+            -499,
+            762,
+            0,
+            499,
+            762,
+            0
+          ],
+          "indexes": [
+            0,
+            1,
+            2,
+            2,
+            1,
+            3
+          ],
+          "uv": [
+            0,
+            1524,
+            998,
+            1524,
+            0,
+            0,
+            998,
+            0
+          ],
+          "nuv": [
+            0,
+            0,
+            0.974609375,
+            0,
+            0,
+            0.9921875,
+            0.974609375,
+            0.9921875
+          ],
+          "minPos": [
+            -499,
+            -762,
+            0
+          ],
+          "maxPos": [
+            499,
+            762,
+            0
+          ]
+        },
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "92d13233-8578-426b-8f7a-3b06a33dab85",
+        "atlasUuid": "",
+        "trimType": "auto"
+      },
+      "ver": "1.0.12",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    }
+  },
+  "userData": {
+    "type": "sprite-frame",
+    "fixAlphaTransparencyArtifacts": false,
+    "hasAlpha": true,
+    "redirect": "92d13233-8578-426b-8f7a-3b06a33dab85@6c48a",
+    "compressSettings": {
+      "useCompressTexture": true
+    }
+  }
+}

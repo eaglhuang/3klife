@@ -78,7 +78,8 @@ import { SpineUnitOverlay } from "./SpineGeneralOverlay";
 import { UnitSilhouetteFallback } from "./UnitSilhouetteFallback";
 import { silhouetteSpecFor } from "../shared/MissingArtFallback";
 import { GeneralPortraitStandee, STANDEE_HEIGHT_PX, needsStandeeFallback } from "./GeneralPortraitStandee";
-import { currentGeneralMissingFallback, DENSE_SQUAD_TUNING, generalMissingFallbackOrder, generalSpineConfig, resolveRidingTier, setMountedList, squadMemberCount, TroopSpineConfigCache, troopSpineConfig } from '../shared/UnitPresentationConfig';
+import { headroomAdjust, infoBarLimitY, InfoBarRect } from '../shared/GeneralHeadroom';
+import { GENERAL_HEADROOM_TUNING, GENERAL_INFOBAR_TUNING, currentGeneralMissingFallback, DENSE_SQUAD_TUNING, generalMissingFallbackOrder, generalSpineConfig, resolveRidingTier, setMountedList, squadMemberCount, TroopSpineConfigCache, troopSpineConfig } from '../shared/UnitPresentationConfig';
 import { DuelExchange } from '../shared/DuelPresentationCore';
 import { countCrowdingNeighbors, type FootPoint } from '../shared/DenseSquad';
 import type { UltReleaseBeat } from "../shared/UltReleaseBeat";
@@ -1445,7 +1446,10 @@ export class UnitRenderer extends Component {
    */
   /** anchorKey：同一單位短時間連續跳字會依序錯開（FloatTextSystem 內處理）。 */
   private spawnFloatText(text: string, type: FloatTextType, worldPos: Vec3, anchorKey?: string, offset?: { x: number; y: number }): void {
-    services().floatText.show(type, text, worldPos, anchorKey, offset);
+    // 武將因頭頂被資訊列蓋住而下移時，跳字用同一個位移值（和顯示、名牌共用 generalHeadroomDy）
+    const dy = anchorKey ? this.generalHeadroomDy.get(anchorKey) ?? 0 : 0;
+    const shifted = dy > 0 ? { x: offset?.x ?? 0, y: (offset?.y ?? 0) - dy } : offset;
+    services().floatText.show(type, text, worldPos, anchorKey, shifted);
   }
 
   private waitSeconds(seconds: number): Promise<void> {
@@ -1571,6 +1575,7 @@ export class UnitRenderer extends Component {
     this.applyGroundShadows();
     if (!this.uiRoot || !this.worldCamera) return;
     perfFrame();
+    this.applyInfoBarFade(dt);
     const tAll = perfBegin();
     let t = tAll;
     this.crowdCount = 0;
@@ -1601,6 +1606,17 @@ export class UnitRenderer extends Component {
           const p = view.labelNode.position;
           // PROG-2-9715：格上主將跟小兵一樣站在自己的格子上（以前釘在場邊待命點，玩家看不到主將出陣走格）
           const foot = isGeneral ? this.boardGeneralFoot(unitId, unit.faction, view, dt) : this.unitGroundFoot(view);
+          // 頭頂被上方資訊列蓋住（最遠排騎馬武將）：只把顯示往下移，必要時等比縮小；格位與戰鬥計算不變
+          const headroom = isGeneral && foot ? this.generalHeadroom(foot?.x ?? p.x, foot?.y ?? p.y - config.labelToFoot, config.labelToFoot) : null;
+          if (isGeneral) this.spineUnits.setExtraScale(unitId, headroom?.scale ?? 1);
+          if (headroom?.covered) this.infoBarCoveredNow = true;
+          if (isGeneral) {
+            const dyNow = headroom?.dy ?? 0;
+            if (dyNow > 0) { this.generalHeadroomDy.set(unitId, dyNow); this.generalHeadroomDy.set(`general:${unit.faction}`, dyNow); }
+            else { this.generalHeadroomDy.delete(unitId); this.generalHeadroomDy.delete(`general:${unit.faction}`); }
+          }
+          if (foot && headroom) foot.y -= headroom.dy;
+          if (headroom && headroom.dy > 0) view.labelNode.setPosition(p.x, p.y - headroom.dy, p.z); // 名牌／血條跟著下移
           if (isGeneral) {
             this.generalShownFoot.set(unit.faction, { x: foot?.x ?? p.x, y: foot?.y ?? p.y - config.labelToFoot });
             const shownWorld = this.generalShownWorld.get(unit.faction) ?? new Vec3();
@@ -3571,6 +3587,94 @@ export class UnitRenderer extends Component {
     if (k >= 1) { this.generalDashes.delete(unitId); return ground; }
     const e = 1 - (1 - k) * (1 - k);
     return { x: dash.from.x + (ground.x - dash.from.x) * e, y: dash.from.y + (ground.y - dash.from.y) * e };
+  }
+
+  /** 武將顯示下移量（UI 像素，每幀更新）：顯示、名牌、跳字共用同一個值；key 是單位 id 與 `general:陣營`。 */
+  private readonly generalHeadroomDy = new Map<string, number>();
+  /** 武將頭頂與上方資訊列下緣的關係：回要下移／縮小的量，沒被蓋住回 null。UI 圖層座標，y 向上。 */
+  private generalHeadroom(footX: number, footY: number, labelToFoot: number): { dy: number; scale: number; covered: boolean } | null {
+    const tf = this.uiRoot?.getComponent(UITransform);
+    if (!tf) return null;
+    const h = tf.contentSize.height;
+    const topY = h * (1 - tf.anchorY);
+    const t = GENERAL_HEADROOM_TUNING;
+    const body = labelToFoot * 0.9;
+    // 先看腳底 x 是否在頂部資訊列底下：是就以資訊列實際下緣為上界（位移與縮放另有資料檔設定）
+    const ib = GENERAL_INFOBAR_TUNING;
+    const barLimit = infoBarLimitY(footX, tf.contentSize.width * ib.halfWidthRatio, this.infoBarRects(), h * ib.marginRatio);
+    const r = barLimit !== null
+      ? headroomAdjust(footY, body, Math.min(barLimit, topY - h * t.topLimitRatio), h * ib.maxShiftRatio, ib.minScale)
+      : headroomAdjust(footY, body, topY - h * t.topLimitRatio, h * t.maxShiftRatio, t.minScale);
+    // 位移（最多半格，腳留在自己的格子）後頭部仍在資訊列底下：回報給資訊列淡出
+    const covered = barLimit !== null && (footY - r.dy) + body * r.scale > barLimit + 0.5;
+    return r.dy > 0 || r.scale < 1 || covered ? { ...r, covered } : null;
+  }
+
+  /** 本幀有武將頭部被資訊列蓋住（下一幀開頭用來淡出資訊列） */
+  private infoBarCoveredNow = false;
+  private infoBarFaded = false;
+
+  /** 資訊列有人站在後面就淡成半透明、離開再還原；資訊列位置與內容不動。 */
+  private applyInfoBarFade(dt: number): void {
+    const target = this.infoBarCoveredNow ? GENERAL_INFOBAR_TUNING.fadeOpacity * 255 : 255;
+    this.infoBarCoveredNow = false;
+    if (!this.infoBarFaded && target >= 255) return;
+    let allDone = true;
+    for (const n of this.infoBarNodes) {
+      if (!n.isValid) continue;
+      const op = n.getComponent(UIOpacity) ?? n.addComponent(UIOpacity);
+      const step = Math.max(dt, 1 / 60) * 255 * 6;
+      const next = op.opacity < target ? Math.min(target, op.opacity + step) : Math.max(target, op.opacity - step);
+      op.opacity = next;
+      if (next !== target) allDone = false;
+    }
+    this.infoBarFaded = !(allDone && target >= 255);
+  }
+
+  private infoBarNodes: Node[] = [];
+  private infoBarNextLookup = 0;
+  private readonly infoBarRectBuf: InfoBarRect[] = [];
+  private readonly infoBarVec = new Vec3();
+
+  /** 頂部資訊列（資源列與我敵軍血條）在 uiRoot 座標的矩形；找不到節點就回空陣列（不避讓）。 */
+  private infoBarRects(): readonly InfoBarRect[] {
+    const root = this.uiRoot;
+    const canvas = this.canvasNode;
+    if (!root || !canvas) return this.infoBarRectBuf;
+    if (this.infoBarNodes.length === 0 || this.infoBarNodes.some((n) => !n.isValid)) {
+      const now = Date.now();
+      if (now < this.infoBarNextLookup) return this.infoBarRectBuf;
+      this.infoBarNextLookup = now + 1000;
+      const found: Node[] = [];
+      const visit = (n: Node, depth: number): void => {
+        if (n.name === 'BattleResourceBar' || n.name === 'PlayerFortressBar' || n.name === 'EnemyFortressBar') { found.push(n); return; }
+        if (depth >= 3) return;
+        for (const c of n.children) visit(c, depth + 1);
+      };
+      visit(canvas, 0);
+      this.infoBarNodes = found;
+    }
+    const rects = this.infoBarRectBuf;
+    rects.length = 0;
+    const rootWorld = root.getWorldPosition(this.infoBarVec);
+    const rx = rootWorld.x;
+    const ry = rootWorld.y;
+    const rs = root.getWorldScale();
+    const sx = rs.x || 1;
+    const sy = rs.y || 1;
+    for (const n of this.infoBarNodes) {
+      if (!n.activeInHierarchy) continue;
+      const u = n.getComponent(UITransform);
+      if (!u) continue;
+      const w = n.getWorldPosition(this.infoBarVec);
+      const ws = n.getWorldScale();
+      const halfW = (u.contentSize.width * u.anchorX * ws.x) / sx;
+      const halfH = (u.contentSize.height * u.anchorY * ws.y) / sy;
+      const cx = (w.x - rx) / sx;
+      const cy = (w.y - ry) / sy;
+      rects.push({ left: cx - halfW, right: cx + (u.contentSize.width * (1 - u.anchorX) * ws.x) / sx, bottom: cy - halfH });
+    }
+    return rects;
   }
 
   private unitGroundFoot(view: UnitView): { x: number; y: number } | null {

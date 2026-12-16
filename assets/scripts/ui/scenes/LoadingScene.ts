@@ -1855,16 +1855,26 @@ export class LoadingScene extends Component {
             // 場景切換由 Cocos director 負責資源生命週期；
             // 舊場景在 loadScene 後自然 unload，不需要手動 releaseAll。
 
-            // ⚠️ 關鍵：切換前釋放 LoadingScene 自身的資源
+            // PROG-2-12370: wait for locale FIRST, then release bg and loadScene in the same tick.
+            // (awaiting between decRef and loadScene let the bg node render with a freed texture.)
+            // Guard test: tests/LoadingSceneReleaseOrder.test.ts
+            await localeReady;
+
+            // Release the bg: detach from Sprite first, then decRef.
             if (this._bgSpriteFrame) {
+                const bgSprite = this._bgNode?.isValid ? this._bgNode.getComponent(Sprite) : null;
+                if (bgSprite) bgSprite.spriteFrame = null;
                 this._bgSpriteFrame.decRef();
                 this._bgSpriteFrame = null;
             }
 
-            await localeReady;
-
-            // 正式進入目標場景
-            director.loadScene(target.name, (error: Error | null) => { if (error) SceneLoadProgress.fail(); });
+            // No await allowed between decRef and loadScene.
+            director.loadScene(target.name, (error: Error | null) => {
+                if (!error) return;
+                SceneLoadProgress.fail();
+                // loadScene failed: bg already released, reload it so the screen is not blank.
+                if (this.isValid) this._loadBackground();
+            });
         });
     }
 }

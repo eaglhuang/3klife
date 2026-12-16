@@ -5,6 +5,7 @@
   "layer": "Popup",
   "bundle": "lobby_ui",
   "layout": "lobby-mission-detail-dialog-main",
+  "layoutPortrait": "lobby-mission-detail-dialog-main.portrait",
   "skin": "lobby-mission-detail-dialog-default",
   "contentRequirements": {
     "schemaId": "lobby-mission-detail-dialog-content",

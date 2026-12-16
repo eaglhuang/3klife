@@ -50,5 +50,12 @@
   "life.street.act.mkt_clinic.label": "Ask about his health",
   "life.street.act.mkt_clinic.r1": "You look fine. Just do not stay up late.",
   "life.street.act.mkt_clinic.r2": "Do not let small ailments linger. Come get some herbs from me.",
-  "life.street_shop.pick_skill": "You can do these things here. Pick one."
+  "life.street_shop.pick_skill": "You can do these things here. Pick one.",
+  "life.practice.soloHint": "No officers here, so you practice in person.",
+  "life.practice.standIn": "{0} steps in to practice; the experience goes to {0}.",
+  "life.practice.casual.pick": "Just for fun: {0}",
+  "life.practice.casual.hint": "No practice left this season. You can play just for fun: no proficiency, no materials.",
+  "life.practice.casual.result": "Just for fun: no proficiency or materials gained",
+  "life.practice.casual.note": "No practice left this season, so this round was just for fun. Build proficiency again next season.",
+  "life.street_entry.locked_caption": "Opens after first win"
 }

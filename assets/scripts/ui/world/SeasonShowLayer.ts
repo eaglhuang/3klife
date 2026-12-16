@@ -442,7 +442,7 @@ export class SeasonShowLayer {
     }
 
     private _setupHead(v: QHeadView, sideId: string, ally: boolean): void {
-        const frame = this._faces.frameFor(sideId);
+        const frame = this._faces.frameFor(sideId, false, v);
         const name = nationName(sideId) ?? '';
         if (frame) {
             v.setBoxHead(frame, HEAD_PX, {
@@ -492,6 +492,8 @@ export class SeasonShowLayer {
         for (const g of this._live) {
             for (const v of g.heads) {
                 v.head.targetOff(this);
+                this._faces.releaseOwner(v);
+                v.clearFaceFrames();
                 this._pool.release(v);
             }
         }

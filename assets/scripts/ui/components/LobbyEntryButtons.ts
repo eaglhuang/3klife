@@ -4,12 +4,11 @@
  */
 import { Button, Color, Graphics, Label, Node, Widget, UITransform } from 'cc';
 import type { HonorWallEntryView } from '../core/LobbyEntryController';
+import { peekOrientation } from '../core/OrientationManager';
+import { entryButtonLayout } from '../core/LobbyEntryLayout';
 
 export const HONOR_WALL_ENTRY_NODE_NAME = 'HonorWallEntry';
-const BUTTON_SIZE = { width: 168, height: 48, radius: 10 };
-/** 入口距畫面底緣的距離（像素），避開右下「推進一季」按鈕 */
-const ENTRY_BOTTOM_OFFSET = 130;
-const HINT_SIZE = { width: 360, height: 28 };
+// 方向相關尺寸（直屏：高 ≥88、字級 ≥32）由 LobbyEntryLayout 提供，橫屏回傳原值
 const FILL_COLOR = new Color(18, 26, 24, 230);
 const BORDER_COLOR = new Color(134, 225, 165, 160);
 const TEXT_COLOR = new Color(226, 240, 230, 255);
@@ -22,6 +21,9 @@ const HINT_COLOR = new Color(230, 214, 160, 255);
 export function applyLobbyHonorWallEntry(parent: Node, view: HonorWallEntryView, onClick: () => void): Node {
     let node = parent.getChildByName(HONOR_WALL_ENTRY_NODE_NAME);
     if (!node) {
+        const lay = entryButtonLayout(peekOrientation());
+        const BUTTON_SIZE = lay.button;
+        const HINT_SIZE = lay.hint;
         node = new Node(HONOR_WALL_ENTRY_NODE_NAME);
         node.layer = parent.layer;
         node.parent = parent;
@@ -29,9 +31,9 @@ export function applyLobbyHonorWallEntry(parent: Node, view: HonorWallEntryView,
         const widget = node.addComponent(Widget);
         // 錨點放在右側中下段（推進一季按鈕上方的空位），避開右上角內政／人脈面板標題與卡片
         widget.isAlignBottom = true;
-        widget.bottom = ENTRY_BOTTOM_OFFSET;
+        widget.bottom = lay.bottom;
         widget.isAlignRight = true;
-        widget.right = 24;
+        widget.right = lay.right;
 
         const graphics = node.addComponent(Graphics);
         graphics.fillColor = FILL_COLOR;
@@ -46,7 +48,7 @@ export function applyLobbyHonorWallEntry(parent: Node, view: HonorWallEntryView,
         labelNode.parent = node;
         labelNode.addComponent(UITransform).setContentSize(BUTTON_SIZE.width, BUTTON_SIZE.height);
         const label = labelNode.addComponent(Label);
-        label.fontSize = 20;
+        label.fontSize = lay.labelFont;
         label.lineHeight = BUTTON_SIZE.height;
         label.color = TEXT_COLOR;
         label.horizontalAlign = Label.HorizontalAlign.CENTER;
@@ -59,7 +61,7 @@ export function applyLobbyHonorWallEntry(parent: Node, view: HonorWallEntryView,
         hintNode.setPosition(BUTTON_SIZE.width / 2 - HINT_SIZE.width / 2, BUTTON_SIZE.height / 2 + HINT_SIZE.height / 2 + 4, 0);
         hintNode.addComponent(UITransform).setContentSize(HINT_SIZE.width, HINT_SIZE.height);
         const hint = hintNode.addComponent(Label);
-        hint.fontSize = 18;
+        hint.fontSize = lay.hintFont;
         hint.lineHeight = HINT_SIZE.height;
         hint.color = HINT_COLOR;
         hint.horizontalAlign = Label.HorizontalAlign.RIGHT;

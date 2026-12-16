@@ -5,6 +5,7 @@
   "layer": "Popup",
   "bundle": "lobby_ui",
   "layout": "initial-showcase-main",
+  "layoutPortrait": "initial-showcase-main.portrait",
   "skin": "initial-showcase-screen.skin",
   "validation": {
     "devices": [

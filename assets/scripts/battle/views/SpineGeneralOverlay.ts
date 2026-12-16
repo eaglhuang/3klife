@@ -56,6 +56,8 @@ interface Entry {
   members: number;
   /** 密集小隊（PROG-2-10978）：隊員站位縮放（1 = 正常，擁擠時往 crowdedScale 收），每幀平滑追目標；只影響畫面站位。 */
   squadScale: number;
+  /** 頭頂被資訊列蓋住時的整體縮放（UnitRenderer 設；未設 = 1）。 */
+  extraScale?: number;
   /** 實際顯示人數（含帶頭者）＝血量人數經擁擠上限後的結果。 */
   shown: number;
   /** 受擊回饋進行中的狀態（PROG-2-9401）；結束後為 null。只疊加在畫面位置與顏色上，不碰移動與動作狀態。 */
@@ -228,6 +230,9 @@ export class SpineUnitOverlay {
   constructor(private readonly getParent: () => Node | null, private readonly layer: () => number, private readonly onFootfall?: FootfallListener,
     private readonly onLanding?: LandingListener, private readonly warner: MissingArtWarner = sharedMissingArtWarner,
     private readonly clipLog: MissingClipLogger = sharedMissingClipLogger) { ensureHitFlashCurve(); }
+
+  /** 額外的整體縮放（頭頂被資訊列蓋住時由 UnitRenderer 設，1 = 不縮；只動顯示）。 */
+  public setExtraScale(id: string, scale: number): void { const e = this.entries.get(id); if (e) e.extraScale = scale; }
 
   public sync(id: string, config: UnitSpineConfig, x: number, y: number, facing: 1 | -1, moving: boolean, dt: number, visible = true, members = 1, crowd = 0): boolean {
     this.pendingRemovals.delete(id);
@@ -767,7 +772,8 @@ export class SpineUnitOverlay {
     setTilt(node, tilt);
     const pulseX = pulse?.scaleX ?? 1;
     const pulseY = pulse?.scaleY ?? 1;
-    node.setScale(entry.config.displayScale * state.facing * landing.scaleX * chargePose.scale * pulseX * punch, entry.config.displayScale * landing.scaleY * chargePose.scale * pulseY * punch, 1);
+    const baseScale = entry.config.displayScale * (entry.extraScale ?? 1);
+    node.setScale(baseScale * state.facing * landing.scaleX * chargePose.scale * pulseX * punch, baseScale * landing.scaleY * chargePose.scale * pulseY * punch, 1);
     const skinChanged = entry.facing !== state.facing || entry.revision < 0;
     const clipChanged = entry.revision !== state.revision;
     const runtime = skeleton.skeletonData?.getRuntimeData();

@@ -21,6 +21,8 @@ export const TITLE_SIDE_IDS: readonly TitleSideId[] = ['notice', 'settings', 'ac
 
 export interface TitleScreenActions {
     readonly onStart: () => void;
+    /** 每次點到開始（開始鈕或整個畫面）時先呼叫，用來播點擊音效；拋錯不影響進入 */
+    readonly onTapSfx?: () => void;
     /** 左下按鈕；沒給的按鈕會被隱藏 */
     readonly onSide?: Partial<Record<TitleSideId, () => void>>;
 }
@@ -59,6 +61,8 @@ export class TitleScreenBinder {
     private _start(): void {
         if (this._started) return;
         this._started = true;
+        // 點擊音效只在第一次進入時播（開始鈕會冒泡到整個畫面，不能響兩次）；音效失敗不影響進入
+        try { this._actions.onTapSfx?.(); } catch { /* 音效失敗不影響進入遊戲 */ }
         this._actions.onStart();
     }
 }

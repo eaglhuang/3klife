@@ -1,0 +1,26 @@
+{
+  "task": "PROG-2-12336",
+  "requests": [
+    {
+      "key": "ui.academy.flow.enroll.need_token",
+      "zhTW": "缺入學令：每季發放，或到商城購買",
+      "screen": "academy-enroll",
+      "maxWidth": 24,
+      "note": "學府入學畫面：入學鈕變灰且是沒有入學令時顯示的提示"
+    },
+    {
+      "key": "ui.academy.flow.enroll.need_token_season",
+      "zhTW": "缺入學令：下一季會再發一張，也可以到商城買",
+      "screen": "academy-enroll",
+      "maxWidth": 26,
+      "note": "學府入學畫面：0 令時的提示，說明下一季會再發一張、也可以去商城買（取代 need_token 的「每季發放」寫法）"
+    },
+    {
+      "key": "ui.academy.flow.enroll.shop",
+      "zhTW": "前往商城",
+      "screen": "academy-enroll",
+      "maxWidth": 6,
+      "note": "入學令不足時，入學畫面旁的按鈕：開商城主頁買入學令"
+    }
+  ]
+}

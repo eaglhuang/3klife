@@ -5,6 +5,7 @@
   "layer": "Popup",
   "bundle": "lobby_ui",
   "layout": "onboarding-tutorial-main",
+  "layoutPortrait": "onboarding-tutorial-main.portrait",
   "skin": "onboarding-tutorial-screen.skin",
   "validation": {
     "devices": [

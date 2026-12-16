@@ -424,7 +424,7 @@
                     "type": "label",
                     "name": "LobbyHallScreen_div_19",
                     "width": 330,
-                    "height": 35,
+                    "height": 40,
                     "text": "夜襲烏巢糧倉",
                     "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_19",
                     "textKey": "auto.lobby-hall-screen.lobby-hall-screen-div-19",
@@ -432,7 +432,7 @@
                       "top": 8,
                       "left": 14
                     },
-                    "fontSize": 28
+                    "fontSize": 32
                   },
                   {
                     "type": "label",
@@ -505,7 +505,7 @@
                     "type": "label",
                     "name": "LobbyHallScreen_div_22",
                     "width": 330,
-                    "height": 35,
+                    "height": 40,
                     "text": "圍堵汝南黃巾",
                     "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_22",
                     "textKey": "auto.lobby-hall-screen.lobby-hall-screen-div-22",
@@ -513,7 +513,7 @@
                       "top": 8,
                       "left": 14
                     },
-                    "fontSize": 28
+                    "fontSize": 32
                   },
                   {
                     "type": "label",
@@ -572,7 +572,7 @@
                     "type": "label",
                     "name": "LobbyHallScreen_div_25",
                     "width": 330,
-                    "height": 35,
+                    "height": 40,
                     "text": "遣使結好江東",
                     "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_25",
                     "textKey": "auto.lobby-hall-screen.lobby-hall-screen-div-25",
@@ -580,7 +580,7 @@
                       "top": 8,
                       "left": 14
                     },
-                    "fontSize": 28
+                    "fontSize": 32
                   },
                   {
                     "type": "label",
@@ -639,7 +639,7 @@
                     "type": "label",
                     "name": "LobbyHallScreen_div_28",
                     "width": 330,
-                    "height": 35,
+                    "height": 40,
                     "text": "邊境斥候巡防",
                     "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_28",
                     "textKey": "auto.lobby-hall-screen.lobby-hall-screen-div-28",
@@ -647,7 +647,7 @@
                       "top": 8,
                       "left": 14
                     },
-                    "fontSize": 28
+                    "fontSize": 32
                   },
                   {
                     "type": "label",
@@ -785,7 +785,7 @@
                     "type": "label",
                     "name": "LobbyHallScreen_div_33",
                     "width": 330,
-                    "height": 35,
+                    "height": 40,
                     "text": "新野賑災",
                     "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_33",
                     "textKey": "auto.lobby-hall-screen.lobby-hall-screen-div-33",
@@ -793,7 +793,7 @@
                       "top": 8,
                       "left": 14
                     },
-                    "fontSize": 28
+                    "fontSize": 32
                   },
                   {
                     "type": "label",
@@ -866,7 +866,7 @@
                     "type": "label",
                     "name": "LobbyHallScreen_div_36",
                     "width": 330,
-                    "height": 35,
+                    "height": 40,
                     "text": "尋訪臥龍",
                     "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_36",
                     "textKey": "auto.lobby-hall-screen.lobby-hall-screen-div-36",
@@ -874,7 +874,7 @@
                       "top": 8,
                       "left": 14
                     },
-                    "fontSize": 28
+                    "fontSize": 32
                   },
                   {
                     "type": "label",
@@ -933,7 +933,7 @@
                     "type": "label",
                     "name": "LobbyHallScreen_div_39",
                     "width": 330,
-                    "height": 35,
+                    "height": 40,
                     "text": "整頓治安",
                     "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_39",
                     "textKey": "auto.lobby-hall-screen.lobby-hall-screen-div-39",
@@ -941,7 +941,7 @@
                       "top": 8,
                       "left": 14
                     },
-                    "fontSize": 28
+                    "fontSize": 32
                   },
                   {
                     "type": "label",
@@ -1000,7 +1000,7 @@
                     "type": "label",
                     "name": "LobbyHallScreen_div_42",
                     "width": 330,
-                    "height": 35,
+                    "height": 40,
                     "text": "開闢荊襄商路",
                     "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_42",
                     "textKey": "auto.lobby-hall-screen.lobby-hall-screen-div-42",
@@ -1008,7 +1008,7 @@
                       "top": 8,
                       "left": 14
                     },
-                    "fontSize": 28
+                    "fontSize": 32
                   },
                   {
                     "type": "label",
@@ -2199,7 +2199,7 @@
               }
             ],
             "widget": {
-              "right": 24,
+              "right": 400,
               "bottom": 124
             }
           }

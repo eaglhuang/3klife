@@ -15,6 +15,18 @@ export function shouldShowAutoEndTurnHint(deployLimitReached: boolean, delegateE
     return deployLimitReached && !delegateEnabled;
 }
 
+/** 新手首戰第一次自動推進的說明鍵（四語系已在語系檔） */
+export const TUTORIAL_AUTO_ADVANCE_KEY = 'battle.tutorial.auto_advance';
+
+/**
+ * 自動結束回合提示用哪句、放哪裡：新手首戰且還沒說明過 → 頂部說明「為什麼自己動了」一次；
+ * 其餘沿用置中短提示。explained 為呼叫端記的「已說明過」旗標。
+ */
+export function pickAutoEndHint(tutorialBattle: boolean, explained: boolean): { key: string; placement: 'top' | 'center'; markExplained: boolean } {
+    if (tutorialBattle && !explained) return { key: TUTORIAL_AUTO_ADVANCE_KEY, placement: 'top', markExplained: true };
+    return { key: AUTO_END_TURN_HINT_KEY, placement: 'center', markExplained: false };
+}
+
 export interface EndTurnLockState {
     /** 部署額度用完、自動結束回合已排程但還沒觸發 */
     readonly autoEndPending: boolean;
