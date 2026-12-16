@@ -96,6 +96,39 @@ export interface PortraitHeadBounds {
     headCx?: number;
     top: number;
     cx: number;
+    /** 身體中線（頸、胸、腰中線的平均；不含扇子、飄帶、兵器、長髮）。來自 data/general-body-centers.json，沒資料就沒有（PROG-2-12382） */
+    bodyCx?: number;
+    /** 臉的左右邊界（原圖像素）；平移對齊身體時用來保護臉不被框切到 */
+    faceL?: number;
+    faceR?: number;
+}
+
+/** data/general-body-centers.json 的單筆；neck／chest／waist 是人工逐張標的中線，bodyCx 是三者平均 */
+export interface PortraitBodyCenter {
+    neck: number;
+    chest: number;
+    waist: number;
+    bodyCx: number;
+    faceL: number;
+    faceR: number;
+}
+
+export interface PortraitBodyCenterDoc {
+    centers?: Record<string, PortraitBodyCenter>;
+}
+
+/** 把身體中線資料併進立繪量測；沒資料的武將原樣保留（維持原算法）。回傳新物件，不改輸入。 */
+export function mergeBodyCenters<T extends PortraitHeadBounds>(
+    bounds: Readonly<Record<string, T>>,
+    doc: Readonly<PortraitBodyCenterDoc> | null | undefined,
+): Record<string, T> {
+    const out: Record<string, T> = { ...bounds };
+    for (const [id, c] of Object.entries(doc?.centers ?? {})) {
+        const b = bounds[id];
+        if (!b || !Number.isFinite(c?.bodyCx)) continue;
+        out[id] = { ...b, bodyCx: c.bodyCx, faceL: c.faceL, faceR: c.faceR };
+    }
+    return out;
 }
 
 /**
@@ -134,20 +167,41 @@ export function buildPortraitHeadReference(
     return { headTopFromFrameTop: top / n, bodyHeight: body / n };
 }
 
-/** 頭頂齊平擺位：身高統一、頭頂同高、頭中線對齊框中線；回傳格式同 fitPortraitInFrame */
+/** 平移後臉距框左右緣至少留的像素 */
+const FACE_EDGE_MARGIN = 6;
+
+/**
+ * 頭頂齊平擺位：身高統一、頭頂同高；回傳格式同 fitPortraitInFrame。
+ * 水平預設用頭中線對齊框中線；alignBody 且有身體中線資料時改用身體中線（PROG-2-12382），
+ * 並依序限制：臉（faceL／faceR）不出框、圖不露出空白邊（圖寬蓋滿框）。沒有資料就維持頭中線。
+ */
 export function fitPortraitByHead(
     b: Readonly<PortraitHeadBounds>,
     ref: Readonly<PortraitHeadReference>,
     spec: Readonly<PortraitFrameSpec> = PORTRAIT_FRAME_SPEC,
+    alignBody = false,
 ): PortraitPlacement | null {
     const headTop = headTopOf(b);
     if (!(b.bottom > headTop) || !(b.w > 0) || !(b.h > 0)) return null;
     const scale = ref.bodyHeight / (b.bottom - headTop);
-    const cx = b.headCx ?? b.cx;
+    const useBody = alignBody && typeof b.bodyCx === 'number' && Number.isFinite(b.bodyCx);
+    const cx = useBody ? b.bodyCx! : (b.headCx ?? b.cx);
+    let x = (b.w / 2 - cx) * scale;
+    if (useBody) {
+        // 臉不出框：臉左緣 ≥ 邊距、臉右緣 ≤ 框寬 − 邊距（框座標 0 在左緣）
+        if (typeof b.faceL === 'number' && typeof b.faceR === 'number') {
+            const lo = FACE_EDGE_MARGIN - spec.frameWidth / 2 - (b.faceL - b.w / 2) * scale;
+            const hi = spec.frameWidth / 2 - FACE_EDGE_MARGIN - (b.faceR - b.w / 2) * scale;
+            if (lo <= hi) x = Math.min(hi, Math.max(lo, x));
+        }
+        // 圖寬蓋滿框，不露空白邊
+        const slack = (b.w * scale - spec.frameWidth) / 2;
+        if (slack >= 0) x = Math.min(slack, Math.max(-slack, x));
+    }
     return {
         width: b.w * scale,
         height: b.h * scale,
-        x: (b.w / 2 - cx) * scale,
+        x,
         y: spec.frameHeight / 2 - ref.headTopFromFrameTop + (headTop - b.h / 2) * scale,
     };
 }
