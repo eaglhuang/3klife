@@ -15,10 +15,13 @@ import { _decorator, Color, Component, EventTouch, Label, Node, resources, Sprit
 import { LifeFirstVisitHintView } from './LifeFirstVisitHintView';
 import { LifeTreasuryBar } from './LifeTreasuryBar';
 import { LifeStreetTopBar } from './LifeStreetTopBar';
+import { LifeTalkPage } from './LifeTalkPage';
+import { GiftPickPanel } from '../../components/character-ds3/GiftPickPanel';
+import { workDisplayName } from '../../../core/life/LifeWorks';
+import { GIFT_TAGS, type GiftTag } from '../../../core/dialogue/GiftReactionService';
 import cityNameJson from '../../../../resources/data/life-city-map.luoyang.json';
 import { sceneArtPath } from '../../../core/life/LifeSceneArt';
 import { PROTAGONIST_PRACTICE_ID } from '../../../core/life/LifeSkills';
-import { realGeneralKeyOf, workDisplayName } from '../../../core/life/LifeWorks';
 import streetJson from '../../../../resources/data/life-proto-street.json';
 import buildingSignsJson from '../../../../resources/data/life-building-signs.json';
 import { BuildingSignsPanel } from './BuildingSignsPanel';
@@ -326,6 +329,8 @@ export class LifeProtoScene extends Component {
     private practiceSceneId = '';
     private walletHud: WalletHud | null = null;
     private topBar: LifeStreetTopBar | null = null;
+    private talk: LifeTalkPage | null = null;
+    private giftPanel: GiftPickPanel | null = null;
     private btnFind: Node | null = null;
     private btnFindLabel: Label | null = null;
     private statsLabel!: Label;
@@ -869,13 +874,16 @@ export class LifeProtoScene extends Component {
         const visit = this.opts.visit;
         const hud = this.hud;
         const ui = this.node.getComponent(UITransform);
-        if (!ui) return;
+        if (!ui || this.talk) return; // 說話頁開著時，冒泡上來的點擊不再挑下面的人
         const loc = e.getUILocation();
         const local = ui.convertToNodeSpaceAR(new Vec3(loc.x, loc.y, 0));
         const hit = this.actorAt(local.x, local.y);
         if (!hit) return;
         // 非首訪找人階段：點 Q 頭跳一句台詞泡泡（同一人連點換句）
-        if (!visit || !hud || visit.phase !== 'searching') { this.chatBubble(hit); return; }
+        if (!visit || !hud || visit.phase !== 'searching') {
+            if (visit) this.openTalk(hit); else this.chatBubble(hit);
+            return;
+        }
         const name = this.nameOf(hit.id);
         const res = visit.markFound(hit.id);
         if (!res.newlyFound) {
@@ -899,6 +907,88 @@ export class LifeProtoScene extends Component {
         this.chatTaps.set(a.id, n + 1);
         this.flashActor(a);
         services().event.emit('SHOW_TOAST', { message: `${this.nameOf(a.id)}：${this.t(actorChatKey(a.id, n))}`, duration: 2.5 });
+    }
+
+    /** 玩家點街上的人：進說話頁 */
+    private openTalk(a: Actor): void {
+        this.closeTalk();
+        const realId = this.realIdOfActor(a.id);
+        const file = realId.replace(/-/g, '_');
+        const name = this.nameOf(a.id);
+        const sceneId = this.practiceSceneId || STREET_SCENE_ID;
+        const place = this.t(sceneId === STREET_SCENE_ID ? 'life.sign.mkt_street' : `life.scene.${sceneId}`);
+        this.talk = new LifeTalkPage(this.node, this.w, this.h, {
+            texts: {
+                back: `‹ ${this.t(sceneId === STREET_SCENE_ID ? 'life.sign.mkt_street' : `life.scene.${sceneId}`)}`,
+                title: this.tr('life.talk.title', '和{0}說話', name),
+                subtitle: `${place}　${this.t(`life.panel.slot.${slotOfSeq(this.slotSeq) - 1}`)}`,
+                name,
+                bondLabel: this.tr('life.talk.bond', '交情'),
+                chat: this.tr('life.talk.chat', '閒聊'),
+                chatSub: this.tr('life.talk.chat_sub', '聊兩句'),
+                gift: this.t('ui.gift.button'),
+                giftSub: this.tr('life.talk.gift_sub', '挑一樣東西當禮物'),
+            },
+            portraitPaths: [`sprites/generals/${file}_portrait/texture`, `sprites/generals/avatars/${file}_avatar/texture`],
+            bond: this.bondRatio(realId),
+            line: this.nextChatLine(a),
+            onBack: () => this.closeTalk(),
+            onChat: () => this.talk?.setLine(this.nextChatLine(a)),
+            onGift: () => this.openTalkGift(realId),
+        });
+    }
+
+    private closeTalk(): void {
+        this.giftPanel?.hide();
+        this.giftPanel = null;
+        this.talk?.close();
+        this.talk = null;
+    }
+
+    private bondRatio(realId: string): number {
+        return services().session.bondAffinityOf(realId) / 100;
+    }
+
+    private nextChatLine(a: Actor): string {
+        const n = this.chatTaps.get(a.id) ?? 0;
+        this.chatTaps.set(a.id, n + 1);
+        return this.t(actorChatKey(a.id, n));
+    }
+
+    /** 缺譯時顯示中文（四語系由翻譯管理員依 i18n-requests 補） */
+    private tr(key: string, fallback: string, ...args: string[]): string {
+        const text = this.t(key, ...args);
+        return text && text !== key ? text : args.reduce((s, v, i) => s.replace(`{${i}}`, v), fallback);
+    }
+
+    private openTalkGift(realId: string): void {
+        const host = this.talk?.root;
+        if (!host) return;
+        const rows = services().session.lifeWorks.allWorks()
+            .filter((w) => !w.heirloom)
+            .map((w) => ({ uid: w.uid, label: workDisplayName(w) }));
+        this.giftPanel?.hide();
+        this.giftPanel = new GiftPickPanel(host, (uid) => { void this.giveGift(realId, uid); }, () => this.giftPanel?.hide());
+        this.giftPanel.show(rows, { title: this.t('ui.gift.panel.title'), empty: this.t('ui.gift.panel.empty'), close: this.t('ui.gift.panel.close') });
+    }
+
+    /** 送禮結果寫在台詞框；好感與扣作品由 GameSession 做（和人物頁送禮同一支） */
+    private async giveGift(realId: string, uid: string): Promise<void> {
+        this.giftPanel?.hide();
+        const res = await services().session.giftLifeWork(realId, uid);
+        let line = this.t('ui.gift.failed');
+        if (res) {
+            line = this.t('ui.gift.result', String(res.delta));
+            if (res.reactionTag && (GIFT_TAGS as readonly string[]).includes(res.reactionTag)) {
+                const tag = res.reactionTag as GiftTag;
+                const source = services().dialogue.giftReactionSource(() => services().i18n.currentLocale);
+                await source.ensureTag(tag);
+                line = source.pick(realId, tag, res.level)?.text ?? line;
+            }
+        }
+        if (!this.isValid || !this.talk) return;
+        this.talk.setLine(line);
+        this.talk.setBond(this.bondRatio(realId));
     }
 
     /** 換上真實 Q 頭／立繪頭像；兩者都缺就保留通用 Q 頭（彩色方塊臉），不略過 */
@@ -1405,6 +1495,7 @@ export class LifeProtoScene extends Component {
 
     /** 切進指定場景（與地圖面板同一條切換路徑） */
     private enterScene(sceneId: string): void {
+        this.closeTalk();
         const r = this.service.switchTo(sceneId, { slot: slotOfSeq(this.slotSeq) - 1 });
         if (r.ok) this.onSwitched(r);
         this.panel.refresh();
@@ -1856,6 +1947,7 @@ export class LifeProtoScene extends Component {
     }
 
     public onDestroy(): void {
+        this.closeTalk();
         this.releaseSceneArt();
         for (const tex of this.headTextures) tex.decRef();
         this.headTextures.length = 0;
