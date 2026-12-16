@@ -18,5 +18,6 @@
   "prison.noSnapshot": "{name}的资料不全，没办法谈。",
   "prison.joinFailed": "{name}想投诚，但名册放不下，先放着。",
   "prison.notFound": "找不到这位俘虏。",
-  "prison.ransomNoOffer": "{name}的原势力已不在，没有人来赎。"
+  "prison.ransomNoOffer": "{name}的原势力已不在，没有人来赎。",
+  "prison.emptyHow": "牢里还没关人。出战打赢后，有机会把敌将抓回来，再选择劝降、招募或关进这里。"
 }

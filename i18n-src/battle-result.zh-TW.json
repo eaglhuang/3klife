@@ -1,3 +1,5 @@
 {
-  "battle.ally.settle_relation": "盟軍{0}戰後：與我方邦交 {1}"
+  "battle.ally.settle_relation": "盟軍{0}戰後：與我方邦交 {1}",
+  "battle.result.firstBattleTickets": "連線券 ×{0}，可以去教官池十連",
+  "ui.battle.shield_granted.float": "護盾 +{0}"
 }
