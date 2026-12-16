@@ -2,7 +2,7 @@
 /**
  * LifeTalkPage — 點街上的武將後進的說話頁（蓋滿全螢幕，不透出街景）
  *
- * 左立繪；右邊姓名、交情、台詞框，下面是能做的事。只放接好功能的鈕：閒聊、送禮。
+ * 左立繪；右邊姓名、交情、台詞框，下面是能做的事（和武將說話、街上遇到的人共用）。
  * 只負責畫面：台詞、交情、送禮結果都由呼叫端給；文字也由呼叫端給（這裡不碰 i18n）。
  * 尺寸全用畫面比例。
  */
@@ -15,23 +15,28 @@ export interface TalkPageTexts {
     title: string;
     subtitle: string;
     name: string;
-    bondLabel: string;
-    chat: string;
-    chatSub: string;
-    gift: string;
-    giftSub: string;
+    /** 交情條前面的字；沒有交情條時不用給 */
+    bondLabel?: string;
+}
+
+export interface TalkPageButton {
+    name: string;
+    title: string;
+    sub: string;
+    primary?: boolean;
+    onTap: () => void;
 }
 
 export interface TalkPageOptions {
     texts: TalkPageTexts;
     /** 立繪候選路徑（前面優先），都沒有就只顯示文字 */
     portraitPaths: readonly string[];
-    /** 交情條 0～1 */
-    bond: number;
+    /** 交情條 0～1；null＝不顯示（沒名沒姓的路人） */
+    bond: number | null;
     line: string;
+    /** 一排兩顆，只放接好功能的鈕 */
+    buttons: readonly TalkPageButton[];
     onBack: () => void;
-    onChat: () => void;
-    onGift: () => void;
 }
 
 export const LIFE_TALK_PAGE_NAME = 'LifeTalkPage';
@@ -39,7 +44,7 @@ export const LIFE_TALK_PAGE_NAME = 'LifeTalkPage';
 export class LifeTalkPage {
     public readonly root: Node;
     private lineLabel!: Label;
-    private bondFill!: Node;
+    private bondFill: Node | null = null;
     private texture: Texture2D | null = null;
 
     public constructor(parent: Node, w: number, h: number, private readonly opts: TalkPageOptions) {
@@ -52,6 +57,7 @@ export class LifeTalkPage {
     }
 
     public setBond(ratio: number): void {
+        if (!this.bondFill) return;
         const k = Math.max(0, Math.min(1, ratio));
         this.bondFill.active = k > 0;
         this.bondFill.setScale(k, 1, 1);
@@ -84,13 +90,15 @@ export class LifeTalkPage {
         const cw = w * 0.535;
         const bodyTop = h / 2 - h * STREET_TOP_BAR_REL;
         this.text(this.root, 'Name', t.name, x, bodyTop - h * 0.11, cw * 0.25, h * 0.08, h * 0.06, new Color(255, 244, 214, 255), 'left');
-        this.text(this.root, 'BondLabel', t.bondLabel, x + cw * 0.26, bodyTop - h * 0.1, cw * 0.14, h * 0.05, h * 0.034, new Color(255, 228, 160, 255), 'left');
-        const bondWidth = cw * 0.3;
-        const track = makeBox(this.root, 'BondTrack', new Color(20, 14, 10, 255));
-        placeBox(track, x + cw * 0.41, bodyTop - h * 0.085, bondWidth, h * 0.022);
-        this.bondFill = makeBox(this.root, 'BondFill', new Color(224, 170, 72, 255));
-        placeBox(this.bondFill, x + cw * 0.41, bodyTop - h * 0.085, bondWidth, h * 0.022);
-        this.setBond(this.opts.bond);
+        if (this.opts.bond !== null) {
+            this.text(this.root, 'BondLabel', t.bondLabel ?? '', x + cw * 0.26, bodyTop - h * 0.1, cw * 0.14, h * 0.05, h * 0.034, new Color(255, 228, 160, 255), 'left');
+            const bondWidth = cw * 0.3;
+            const track = makeBox(this.root, 'BondTrack', new Color(20, 14, 10, 255));
+            placeBox(track, x + cw * 0.41, bodyTop - h * 0.085, bondWidth, h * 0.022);
+            this.bondFill = makeBox(this.root, 'BondFill', new Color(224, 170, 72, 255));
+            placeBox(this.bondFill, x + cw * 0.41, bodyTop - h * 0.085, bondWidth, h * 0.022);
+            this.setBond(this.opts.bond);
+        }
 
         const boxTop = bodyTop - h * 0.14;
         const boxH = h * 0.33;
@@ -104,8 +112,10 @@ export class LifeTalkPage {
 
         const by = boxTop - boxH - h * 0.03 - h * 0.15;
         const bw = (cw - w * 0.012) / 2;
-        this.button('TalkChat', t.chat, t.chatSub, x, by, bw, h * 0.15, true, this.opts.onChat);
-        this.button('TalkGift', t.gift, t.giftSub, x + bw + w * 0.012, by, bw, h * 0.15, false, this.opts.onGift);
+        this.opts.buttons.forEach((b, n) => {
+            const col = n % 2, row = Math.floor(n / 2);
+            this.button(b.name, b.title, b.sub, x + col * (bw + w * 0.012), by - row * h * 0.165, bw, h * 0.15, !!b.primary, b.onTap);
+        });
     }
 
     private loadPortrait(w: number, h: number): void {
