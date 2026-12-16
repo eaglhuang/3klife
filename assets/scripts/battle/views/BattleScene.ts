@@ -207,9 +207,11 @@ export class BattleScene extends Component {
     if (!this._rotateGate?.blocking) return;
     // 等待時間不算進載入閘門的存活上限，轉橫後重掛
     this._startupGate?.release();
-    if (this._startupOpacity) this._startupOpacity.opacity = 255;
+    const shown = this._startupOpacity;
+    if (shown) shown.opacity = 255;
     await this._rotateGate.waitForLandscape();
-    if (this._startupOpacity) this._startupOpacity.opacity = 0;
+    const hidden = this._startupOpacity;
+    if (hidden) hidden.opacity = 0;
     const canvas = this.getCanvasNode();
     if (canvas) this._startupGate = BattleStartupInputGate.attach(canvas);
   }
