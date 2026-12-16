@@ -2646,7 +2646,7 @@
         ]
       },
       "avatar": {
-        "activeVersion": "0005",
+        "activeVersion": "0006",
         "status": "review-pending",
         "history": [
           {
@@ -2700,7 +2700,7 @@
           {
             "version": "0005",
             "file": "avatars/guan_yin_ping__關銀屏__avatar_0005.png",
-            "status": "review-pending",
+            "status": "superseded",
             "sha256": "5ffd9b6d27994e95a93e80e053bcb5fee819c7e5b51170d34eb07d02d93f2796",
             "canvas": "280x420 RGBA",
             "method": "crop-only; original source pixels; no redraw, resampling, rotation, retouch, or padding",
@@ -2716,6 +2716,28 @@
               "y": 0,
               "width": 280,
               "height": 420
+            },
+            "sourceStanding": "standing/guan_yin_ping__關銀屏__standing_0005.png"
+          },
+          {
+            "version": "0006",
+            "file": "avatars/guan_yin_ping__關銀屏__avatar_0006.png",
+            "status": "review-pending",
+            "sha256": "4cbb5ba1017fd82746d4e71708826892c26f25be8776502b18d3fd286caf0684",
+            "canvas": "512x540 RGBA",
+            "method": "crop-only; original source pixels; no redraw, resampling, rotation, retouch, or padding",
+            "qc": "125/250/500px progressive previews checked. Crop is pixel-identical to standing_0005 at the recorded box; complete chest baseline is retained without waist belt.",
+            "createdAt": "2026-12-16",
+            "note": "Supersedes the too-short avatar_0005 crop. Draft pending PM resolution on source crop dimensions.",
+            "source": "standing/guan_yin_ping__關銀屏__standing_0005.png",
+            "sourceStandingFile": "standing/guan_yin_ping__關銀屏__standing_0005.png",
+            "sourceStandingSha256": "6ee26eaa02d35c1e39d7569d9573d99be8f41635ecd45b8346866461cd2233ea",
+            "crop": "x=256, y=0, width=512, height=540; chest baseline, above waist belt",
+            "cropBox": {
+              "x": 256,
+              "y": 0,
+              "width": 512,
+              "height": 540
             },
             "sourceStanding": "standing/guan_yin_ping__關銀屏__standing_0005.png"
           }
