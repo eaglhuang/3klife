@@ -23,13 +23,26 @@ export interface HallSeasonTint extends HallTint {
 export interface HallFestivalTheme {
     /** 覆寫背景圖路徑（可含 {season}）；未填沿用季節背景。 */
     backgroundPath?: string;
+    /** 直屏用的節慶背景；未填沿用 backgroundPath。 */
+    portraitBackgroundPath?: string;
     /** 節慶裝飾層的資源路徑；未填則裝飾槽隱藏。 */
     decorPath?: string;
     /** 覆寫前景粒子用哪一季的樣式。 */
     fxSeason?: HallSeason;
 }
 
+/** 直屏大廳背景（資料檔）：沒有直式圖時用橫式圖放大裁切，有直式圖就填 backgroundPath 並把 zoom 改 1 */
+export interface HallPortraitTheme {
+    /** 直式背景路徑（可含 {season}）；未填沿用橫式圖。 */
+    backgroundPath?: string;
+    /** 圖高＝畫面高×zoom，等比放大、頂端對齊、左右置中裁切。 */
+    zoom: number;
+    /** 武將人群往下移「畫面高×此值」，讓腳底落在放大後的地板上。 */
+    crowdDropRatio: number;
+}
+
 export interface HallThemeConfig {
+    portrait?: HallPortraitTheme;
     seasonKeys: Record<string, HallSeason>;
     backgroundPath: string;
     night: { startHour: number; endHour: number };
@@ -47,6 +60,10 @@ export interface HallThemeInput {
     /** 當地小時 0~23。 */
     hour: number;
     festivalId?: string | null;
+    /** 直屏取直式背景。 */
+    portrait?: boolean;
+    /** 道具換上的背景（可含 {season}）；優先於節慶與季節。 */
+    itemBackgroundPath?: string | null;
 }
 
 export interface HallTheme {
@@ -83,7 +100,11 @@ export function resolveHallTheme(input: Readonly<HallThemeInput>, config: Readon
     const daypart = hallDaypartOf(input.hour, config.night);
     const festivalId = input.festivalId && config.festivals[input.festivalId] ? input.festivalId : null;
     const festival = festivalId ? config.festivals[festivalId] : null;
-    const backgroundTemplate = festival?.backgroundPath ?? config.backgroundPath;
+    const backgroundTemplate = input.itemBackgroundPath
+        || (input.portrait
+            ? festival?.portraitBackgroundPath ?? festival?.backgroundPath ?? config.portrait?.backgroundPath
+            : festival?.backgroundPath)
+        || config.backgroundPath;
     return {
         season,
         daypart,

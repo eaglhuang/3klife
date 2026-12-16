@@ -17,7 +17,7 @@ import { services } from '../../core/managers/ServiceLoader';
 import { withTapSfx } from './UiTapSfx';
 import { loadGeneralAvatar } from './GeneralAvatarLoader';
 import type { HallMapLayout, HallMapTurnStep } from '../../core/systems/HallMapFocusPlanner';
-import { hallBgCoverScale } from '../../core/systems/HallBackgroundFit';
+import { hallBgCoverScale, hallBgPortraitRect } from '../../core/systems/HallBackgroundFit';
 import { HallBubbleState } from '../../core/systems/HallBubbleState';
 import { HallThemeConfig, resolveHallTheme } from '../../core/systems/HallTheme';
 import type { HallSeason, HallSeasonFxConfig } from '../../core/systems/HallSeasonFx';
@@ -43,7 +43,7 @@ import { findUcufNode } from './UcufNodeLookup';
 import { WorldMapEntry } from '../world/WorldMapEntry';
 import { mountSeasonAutoShow } from '../world/SeasonCycleMount';
 import { peekOrientation } from './OrientationManager';
-import { ensurePortraitAvatarSprite, mountPortraitHudIcons, setDockBadge, setPortraitAvatarFrame, type PortraitHudIconDeps } from './LobbyPortraitHud';
+import { ensurePortraitAvatarSprite, mountPortraitHudIcons, placePortraitHallTime, setDockBadge, setPortraitAvatarFrame, type PortraitHudIconDeps } from './LobbyPortraitHud';
 
 /** 任務牆牆頭計數字樣的最小寬度（容得下「未接取 4・進行中 2 件」） */
 const WALL_COUNT_MIN_WIDTH = 170;
@@ -235,6 +235,18 @@ export class LobbyHallScreenBinder {
         const bg = findUcufNode(this._screenRoot, 'lobby-hall-screen.hall-bg');
         if (!bg) return;
         const size = view.getVisibleSize();
+        if (peekOrientation() === 'portrait') {
+            // 整張背景等比放大裁切（不拉寬變形）：停掉版面的四邊貼齊，改由程式給尺寸
+            const widget = bg.getComponent(Widget);
+            if (widget) widget.enabled = false;
+            const sprite = bg.getComponent(Sprite);
+            if (sprite) sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+            const rect = hallBgPortraitRect(size.width, size.height, this._deps.themeConfig?.portrait?.zoom ?? 1);
+            bg.getComponent(UITransform)?.setContentSize(rect.width, rect.height);
+            bg.setScale(1, 1, 1);
+            bg.setPosition(0, rect.y, 0);
+            return;
+        }
         const scale = hallBgCoverScale(size.width, size.height);
         bg.setScale(scale, scale, 1);
     }
@@ -293,6 +305,7 @@ export class LobbyHallScreenBinder {
 
     /** 直屏：左側直排小圖示鈕（許願、勢力圖），取代天下地圖縮圖與祭壇面板 */
     mountPortraitIcons(deps: Omit<PortraitHudIconDeps, 'onMap'>): void {
+        placePortraitHallTime(this._screenRoot);
         mountPortraitHudIcons(this._screenRoot, { ...deps, onMap: () => this._worldMap.open() });
     }
 
@@ -496,7 +509,7 @@ export class LobbyHallScreenBinder {
     refresh(seasonIndex: number, hour: number, festivalId: string | null = null): void {
         const config = this._deps.themeConfig;
         if (!config) return;
-        const theme = resolveHallTheme({ seasonIndex, hour, festivalId }, config);
+        const theme = resolveHallTheme({ seasonIndex, hour, festivalId, portrait: peekOrientation() === 'portrait' }, config);
         this._applier.apply(theme);
         if (this._fx && theme.fxSeason !== this._fxSeason) {
             this._fxSeason = theme.fxSeason;
@@ -791,6 +804,10 @@ export class LobbyHallScreenBinder {
         const rootSize = this._screenRoot.getComponent(UITransform);
         node.addComponent(UITransform).setContentSize(rootSize?.width ?? input.layout.canvas.width, rootSize?.height ?? input.layout.canvas.height);
         this._insertAfterSandbox(node);
+        if (peekOrientation() === 'portrait') {
+            const drop = this._deps.themeConfig?.portrait?.crowdDropRatio ?? 0;
+            node.setPosition(0, -view.getVisibleSize().height * drop, 0);
+        }
         const crowd = node.addComponent(HallStageCrowd);
         crowd.configure(input.decor);
         crowd.configureWander(input.wander ?? null, input.layout.canvas, (generalId) => this._openActorBubble(generalId, input));
