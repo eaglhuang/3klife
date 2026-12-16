@@ -143,6 +143,25 @@ async function runRecruitIntros(lines: FunStageLines): Promise<boolean> {
     return played;
 }
 
+/** 招募結果頁直接說自我介紹：取句並記下已說過，回大廳不再播；已說過、不在名冊或沒有句子回 null */
+export async function tellRecruitIntro(generalId: string): Promise<{ text: string; os: string } | null> {
+    const lines = await ensureLines();
+    const general = stageGeneral(generalId);
+    if (!lines || !general) return null;
+    const s = services();
+    const intro = recruitIntroFor(lines, general, s.session.funState(), renderEnv());
+    if (!intro) return null;
+    s.session.setFunState(markRecruitIntroPlayed(s.session.funState(), general.id, intro.announced));
+    return { text: intro.introText, os: intro.osText };
+}
+
+/** 這批武將改在招募結果頁說話（點頭像才說），回大廳不排登場對話 */
+export function skipRecruitIntros(generalIds: readonly string[]): void {
+    for (let i = _recruitQueue.length - 1; i >= 0; i -= 1) {
+        if (generalIds.includes(_recruitQueue[i].id)) _recruitQueue.splice(i, 1);
+    }
+}
+
 // ── FUN-03 勝仗搭話 ─────────────────────────────────────────────────────
 
 async function runVictoryChat(lines: FunStageLines): Promise<boolean> {

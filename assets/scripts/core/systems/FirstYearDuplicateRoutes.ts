@@ -31,6 +31,7 @@ export const AUTO_DUPLICATE_TEXT_ZH_TW = {
     'ui.gacha.dup.auto_star_up': '{0}重複 → 已自動升到 ★{1}',
     'ui.gacha.dup.auto_card': '{0}重複 → 同名卡 {1}／{2}，集滿升星',
     'ui.gacha.dup.auto_rebirth': '{0}重複 → 已滿 ★5，改走復生',
+    'ui.gacha.dup.auto_summary': '{0} 位重複武將已自動處理：{1}',
 } as const;
 
 /** 一位武將一行告知；progress 是處理完之後的進度，before 是處理前的星級 */
@@ -58,4 +59,25 @@ export function autoDuplicateLines(
         if (routes.includes('rebirth')) lines.push(say('ui.gacha.dup.auto_rebirth', nameOf(id)));
     }
     return lines;
+}
+
+/** 結果頁只有一行位置：兩位以內逐位寫；更多位時濃縮成「顏良★2、張苞 1/2」 */
+export function autoDuplicateNotice(
+    choices: readonly AutoDuplicateChoice[],
+    nameOf: (id: string) => string,
+    starsBefore: (id: string) => number | null,
+    progressAfter: (id: string) => DuplicateStarProgress | null,
+    t: (key: string, ...args: string[]) => string,
+): string {
+    const lines = autoDuplicateLines(choices, nameOf, starsBefore, progressAfter, t);
+    if (lines.length <= 2) return lines.join('　');
+    const ids = [...new Set(choices.map((choice) => choice.id))];
+    const brief = ids.map((id) => {
+        const after = progressAfter(id);
+        const raised = !after || after.stars > (starsBefore(id) ?? after.stars);
+        return raised ? `${nameOf(id)}★${after?.stars ?? 5}` : `${nameOf(id)} ${after.cards}/${after.need}`;
+    }).join('、');
+    const key = 'ui.gacha.dup.auto_summary';
+    const text = t(key, String(ids.length), brief);
+    return text && text !== key ? text : AUTO_DUPLICATE_TEXT_ZH_TW[key].replace('{0}', String(ids.length)).replace('{1}', brief);
 }
