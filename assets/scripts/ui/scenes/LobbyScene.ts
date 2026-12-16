@@ -6243,7 +6243,10 @@ export class LobbyScene extends Component {
         this._portraitDailyReportSeen = true;
         const report = this._dailyReport;
         if (!report || !this._dailyReportHost) {
-            this._showToast(services().i18n.t('ui.portrait.menu.no_daily_report'));
+            // 語系檔還沒收進新鍵時 t() 會回鍵名（畫面上看起來像沒反應或亂碼）：缺譯退回中文
+            const key = 'ui.portrait.menu.no_daily_report';
+            const text = services().i18n.t(key);
+            this._showToast(!text || text === key ? '目前沒有日報可看' : text);
             return;
         }
         this._dailyReportHost.node.active = true;
