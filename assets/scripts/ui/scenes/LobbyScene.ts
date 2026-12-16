@@ -1,8 +1,9 @@
 import { resolveHeirOrigin } from '../../core/systems/nurture/AcademyHeirOrigin';
-import { installOrientationDebugHook, peekOrientation } from '../core/OrientationManager';
+import { installOrientationAuto, installOrientationDebugHook, peekOrientation, peekOrientationManager, setOrientationReloadGate } from '../core/OrientationManager';
+import { consumeOrientationReload, flushPendingOrientationReload } from '../core/OrientationSceneReload';
 import { LobbyPortraitMenu, type LobbyPortraitMenuItemId } from '../core/LobbyPortraitMenu';
 import { RotateToLandscapeOverlay } from '../core/RotateToLandscapeOverlay';
-import { findLandscapeOnlyHost, tierOf } from '../core/ScreenOrientationTier';
+import { findLandscapeOnlyHost, isHallIdle, tierOf } from '../core/ScreenOrientationTier';
 import { LobbyPortraitMissionList } from '../core/LobbyPortraitMissionList';
 import { buildPortraitMissionSections, portraitMissionBadgeCount, type PortraitMissionSection } from '../core/LobbyPortraitMissionListData';
 import { showSettingsAbout } from '../dev/SettingsAboutModal';
@@ -251,7 +252,7 @@ import { ACADEMY_LINES_PATH } from '../../core/dialogue/AcademyLineBank';
 import { QuickSortiePopupController, resolveQuickSortie, type QuickSortieResolution } from '../core/QuickSortieController';
 import { FIELD_AUTO_BATTLE_JOURNAL } from '../../core/systems/OfflineBattleSnapshot';
 import { cityEncounterDef, type ChronicleTrigger } from '../../core/systems/SeasonChronicle';
-import { isReturnFromBattle, clearReturnFromBattle } from '../../core/systems/PostBattleQuietGate';
+import { isReturnFromBattle, clearReturnFromBattle, entryPopupAction } from '../../core/systems/PostBattleQuietGate';
 import { buildChronicleDigestNote, buildDailyDigestNote, buildMissionDigestNote, planSeasonAdvanceFlow, type SeasonDigestNote } from '../../core/systems/SeasonDigest';
 import { digestText, SEASON_DIGEST_TEXTS } from '../components/mind/SeasonDigestView';
 import { SeasonPassController } from '../core/SeasonPassController';
@@ -921,6 +922,7 @@ export class LobbyScene extends Component {
         try {
         installAdaptiveResolution();
         installOrientationDebugHook(); // 僅 ?orient= 測試參數才生效，預設關閉
+        installOrientationAuto(); // 僅 ?orient=auto 才啟用自動偵測（直屏總開關，預設關閉）
         // 讀存檔前先備妥服務（存檔後端、名冊、生命週期）；否則 load() 因未設定存檔服務而失敗，每次重開都被當成新玩家
         services().initialize(this.node);
         // 共通 API（PROG-2-9201）：本場景的錢包服務是單機權威，綁給本機 adapter 的 wallet.* 命令
@@ -960,6 +962,8 @@ export class LobbyScene extends Component {
             if (!this.node?.isValid) return;
         }
         this._mountNotice.begin();
+        // 轉向重載不重播進場彈窗（日報、季報、開場商品）；仍可從 ☰ 開
+        this._fromRotate = consumeOrientationReload();
         const mounts: Array<() => Promise<void>> = [
             () => this._mountLobbyMainHub(),
             () => this._mountLobbyBackdrop(),
@@ -1148,16 +1152,17 @@ export class LobbyScene extends Component {
 
         this._ready = true;
         this._startLobbyWire();
+        const entryAction = entryPopupAction(isReturnFromBattle(), this._fromRotate);
         SceneLoadProgress.complete();
         // 載入進度完全收起後再刷新開場信件，避免舊玩家在 loading 期間看到信件疊在進度條上
         this._openingPanels?.refreshOpeningLetter();
         // 載入遮罩完整關閉後再視條件開啟日報，避免日報浮在 loading progress 畫面上（Issue #2159）
-        if (isReturnFromBattle()) this._quietDailyReport(); // 戰後靜默閘：日報收進信箱
-        else this._openDailyReportIfPending();
+        if (entryAction === 'openNow') this._openDailyReportIfPending();
+        else if (entryAction === 'mailbox') this._quietDailyReport(); // 戰後靜默閘：日報收進信箱
         // 載入遮罩收起後補檢查開場商品：載入中收到的 BattleSettled／Loaded 事件已被略過（PROG-2-9119）
         const offerPopup = this._wishOffer.openingOfferPopup;
-        if (isReturnFromBattle()) this._wishOffer.fileQuietOfferNote(); // 戰後靜默閘：紅顏來信收進信箱
-        else if (offerPopup?.host && offerPopup.tryOpen()) this._bringNodeToFront(offerPopup.host.node);
+        if (entryAction === 'mailbox') this._wishOffer.fileQuietOfferNote(); // 戰後靜默閘：紅顏來信收進信箱
+        else if (entryAction === 'openNow' && offerPopup?.host && offerPopup.tryOpen()) this._bringNodeToFront(offerPopup.host.node);
         ensureGlobalDevOverlay(this._localGachaService, undefined, () => { PlayerRosterService.clear(); }, () => {
             this._refreshWalletPreviewState();
         });
@@ -1210,7 +1215,7 @@ export class LobbyScene extends Component {
             UCUFLogger.error(LogCategory.UI, `[LobbyScene] 背景面板 ${id} 掛載失敗，已略過`, error);
         });
         // 背景掛載途中離開大廳時節點已銷毀，不再收尾提示
-        if (this.node?.isValid) this._mountNotice.finish();
+        if (this.node?.isValid) { this._mountNotice.finish(); this._hallMountsDone = true; }
         if (scheduler.cancelled || !this.node?.isValid) return;
         if (ownsProgress()) SceneLoadProgress.complete();
         this._keepOpeningOnTop();
@@ -1324,6 +1329,7 @@ export class LobbyScene extends Component {
         clearReturnFromBattle();
         this._cancelMountScheduler();
         this.unschedule(this._tickRotateGate);
+        setOrientationReloadGate(null);
         this._rotateGate?.hide();
         this._rotateGate = null;
         this._seasonNewsPopup.dispose();
@@ -3958,6 +3964,9 @@ export class LobbyScene extends Component {
 
     private _seasonPopupsCtxCache: LobbySeasonPopupsContext | null = null;
 
+    /** 這次進大廳是轉向重載：不重播進場彈窗 */
+    private _fromRotate = false;
+
     /** Narrow context for lobby/LobbySeasonPopups.ts (replaces `this`); accessors forward to the fields that stay on the scene. */
     private get _seasonPopupsCtx(): LobbySeasonPopupsContext {
         if (this._seasonPopupsCtxCache) return this._seasonPopupsCtxCache;
@@ -3966,6 +3975,7 @@ export class LobbyScene extends Component {
             goldWallet: { gold: () => scene._localGachaService.getCurrencyAmount('gold'), spendGold: (amount) => scene._localGachaService.spendCurrency('gold', amount) },
             get sessionEventUnsubscribers() { return scene._sessionEventUnsubscribers; },
             get childGrowthPopup() { return scene._childGrowthPopup; },
+            get skipEntryPopups() { return scene._fromRotate; },
             get mindPanel() { return scene._mindPanel; },
             get openingUiReady() { return scene._openingUiReady; },
             mountPreviewScreenHost: (hostName, screenId, bindings, retain) => scene._mountPreviewScreenHost(hostName, screenId, bindings, retain),
@@ -6246,7 +6256,7 @@ export class LobbyScene extends Component {
      * 有需橫式的就蓋遮罩（只給「返回大廳」），轉橫或關掉那個畫面後自動消失。
      */
     private _mountRotateGate(): void {
-        if (this._rotateGate || peekOrientation() !== 'portrait') return;
+        if (this._rotateGate || !peekOrientationManager()) return;
         const canvas = this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node;
         this._rotateGate = new RotateToLandscapeOverlay({
             canvas,
@@ -6258,7 +6268,18 @@ export class LobbyScene extends Component {
                 this._rotateGate?.hide();
             },
         });
+        // 方向改變會重載大廳：背景掛載沒完成、或開著子畫面／彈窗時先不重載（記待重載），回到殿內才補做
+        setOrientationReloadGate(() => this._hallMountsDone && isHallIdle(this._activeCanvasHostNames()));
         this.schedule(this._tickRotateGate, 0.3);
+    }
+
+    private _hallMountsDone = false;
+
+    private _activeCanvasHostNames(): string[] {
+        const canvas = this.node.scene?.getComponentInChildren(Canvas)?.node;
+        const names: string[] = [];
+        if (canvas?.isValid) for (const c of canvas.children) if (c.active) names.push(c.name);
+        return names;
     }
 
     private readonly _tickRotateGate = (): void => {
@@ -6266,8 +6287,8 @@ export class LobbyScene extends Component {
         if (!gate) return;
         const canvas = this.node.scene?.getComponentInChildren(Canvas)?.node;
         if (!canvas?.isValid) return;
-        const names: string[] = [];
-        for (const c of canvas.children) if (c.active) names.push(c.name);
+        const names = this._activeCanvasHostNames();
+        flushPendingOrientationReload();
         const blocking = findLandscapeOnlyHost(names, peekOrientation());
         if (blocking) gate.show(); else if (gate.isShown()) gate.hide();
     };
