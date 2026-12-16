@@ -129,6 +129,14 @@ export function createLifeSkillPlayGroup4Suite(): TestSuite {
         assert.isTrue(win.bonusRatio >= 0.7, '佳句多給熟練度');
     });
 
+    suite.test('說書：開場不會立刻失敗——閒置至少撐過第一段（3 秒），約 6 秒才走人；第一段點對語氣可繼續', () => {
+        const idle = mk('storytelling', 'idle-time');
+        let sec = 0;
+        for (; sec < 60 && !idle.finished(); sec += 0.05) idle.tick(0.05);
+        assert.equals('walkout', idle.result()!.endedBy, '閒置會走人');
+        assert.isTrue(sec > 3 && sec < 8, `閒置走人時間應約 6 秒（實際 ${sec.toFixed(2)} 秒）`);
+    });
+
     suite.test('腳本玩家能通關（成功）：作詩、卜卦、寫字、猜燈謎、潑墨、刻章、說書', () => {
         for (const id of GROUP4) {
             const r = run(mk(id, `win-${id}`), BOTS[id], 0.02, 40);

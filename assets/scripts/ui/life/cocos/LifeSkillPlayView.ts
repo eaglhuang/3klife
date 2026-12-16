@@ -160,7 +160,7 @@ export class LifeSkillPlayView {
             const sp = n.addComponent(Sprite);
             sp.sizeMode = Sprite.SizeMode.CUSTOM;
             sp.spriteFrame = sf;
-            sp.color = new Color(255, 255, 255, 120);
+            sp.color = new Color(255, 255, 255, 55); // 背景插圖壓暗：字與按鈕要看得清楚
         });
     }
 
