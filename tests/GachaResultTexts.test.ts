@@ -134,5 +134,17 @@ export function createGachaResultTextsSuite(): TestSuite {
         assert.isTrue(lobby.includes('if (!auto) await shown;'));
     });
 
+    suite.test('直式稀有度統計靠左排在一起；說話的卡有外框；底圖只在畫面開著時留著', () => {
+        const find = (node: any): any => node.name === 'GachaPullResult_summary' ? node : (node.children ?? []).map(find).find(Boolean);
+        const row = find(JSON.parse(read('assets/resources/ui-spec/layouts/gacha-pull-result.portrait.json')).root);
+        assert.equals('start', row.layout.justifyContent);
+        assert.equals(20, row.widget.left);
+        const used = row.children.reduce((sum: number, c: { width: number }) => sum + c.width, 0) + row.layout.spacingX * 2;
+        assert.isTrue(used <= 996 / 2, '三個統計不散開');
+        const flow = read('assets/scripts/ui/core/GachaFlowCoordinator.ts');
+        assert.equals(3, flow.split('_markSpeaking(').length - 1, '開場、換卡各畫一次外框');
+        assert.isTrue(flow.includes('ACTIVE_IN_HIERARCHY_CHANGED, draw'));
+    });
+
     return suite;
 }

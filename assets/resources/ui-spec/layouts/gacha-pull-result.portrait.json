@@ -1735,20 +1735,20 @@
                 "name": "GachaPullResult_summary",
                 "widget": {
                   "top": 716,
-                  "left": 0
+                  "left": 20
                 },
-                "width": 1036,
+                "width": 996,
                 "height": 48,
                 "layout": {
                   "type": "horizontal",
-                  "justifyContent": "center",
-                  "spacingX": 56
+                  "justifyContent": "start",
+                  "spacingX": 20
                 },
                 "children": [
                   {
                     "type": "container",
                     "name": "GachaPullResult_div_1",
-                    "width": 190,
+                    "width": 130,
                     "layout": {
                       "type": "horizontal",
                       "alignItems": "center",
@@ -1763,7 +1763,7 @@
                         "textKey": "auto.gacha-pull-result.gacha-pull-result-sum-high",
                         "fontSize": 28,
                         "height": 48,
-                        "width": 160
+                        "width": 104
                       }
                     ],
                     "skinLayers": [
@@ -1781,7 +1781,7 @@
                   {
                     "type": "container",
                     "name": "GachaPullResult_div_3",
-                    "width": 190,
+                    "width": 130,
                     "layout": {
                       "type": "horizontal",
                       "alignItems": "center",
@@ -1796,7 +1796,7 @@
                         "textKey": "auto.gacha-pull-result.gacha-pull-result-sum-mid",
                         "fontSize": 28,
                         "height": 48,
-                        "width": 160
+                        "width": 104
                       }
                     ],
                     "skinLayers": [
@@ -1814,7 +1814,7 @@
                   {
                     "type": "container",
                     "name": "GachaPullResult_div_5",
-                    "width": 190,
+                    "width": 130,
                     "layout": {
                       "type": "horizontal",
                       "alignItems": "center",
@@ -1829,7 +1829,7 @@
                         "textKey": "auto.gacha-pull-result.gacha-pull-result-sum-low",
                         "fontSize": 28,
                         "height": 48,
-                        "width": 160
+                        "width": 104
                       }
                     ],
                     "skinLayers": [

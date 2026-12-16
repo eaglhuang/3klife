@@ -1,5 +1,5 @@
 // @spec-source → 轉蛋系統.md (doc_spec_0042)；PROG-2-1429 依建檔紀錄補標出處
-import { Button, Color, Label, Node, Rect, Sprite, SpriteFrame, UIOpacity, UITransform, Widget, tween } from 'cc';
+import { Button, Color, Graphics, Label, Node, Rect, Sprite, SpriteFrame, UIOpacity, UITransform, Widget, tween } from 'cc';
 import { fullScreenPanelScale } from './GachaFullScreenPanel';
 import { disableCharCache } from './LabelCjkCache';
 import { formatGachaLine, loadGachaLines, type GachaLineTable } from './GachaLines';
@@ -28,6 +28,7 @@ import { gachaResultBadges, gachaResultText, gachaResultTitle, type GachaResultB
 import { GACHA_GOLD_SUMMON_COST, repullSpend, syncMainPoolCosts } from '../../core/gacha/GachaButtonRules';
 import { loadGeneralAvatar, loadGeneralPortrait } from './GeneralAvatarLoader';
 import { bindAvatarTalk } from './AvatarTalkBubble';
+import { MissionSceneArt } from '../mission/MissionScreenBase';
 
 export const DEFAULT_POOL_ID = 'GENERAL_STANDARD_01';
 
@@ -38,6 +39,11 @@ const REPULL_ENABLED_COLOR = new Color(245, 210, 122, 255);
 
 /** 卡片頭像節點名（PROG-2-2247） */
 const CARD_PORTRAIT_NODE = 'CardPortrait';
+/** 正在說話的那張卡外面的亮框；整頁只有一個，跟著換卡移動 */
+const SELECTED_FRAME_NODE = 'SelectedFrame';
+/** 結果頁的室內底圖，壓暗後墊在最底下 */
+const RESULT_BACKDROP_SCENE = 'gov_hall';
+const RESULT_BACKDROP_DIM = 150;
 
 /** 十連結果卡節點（原稿 Design System 3/ui_kits/gacha-pull-result，data-name 指定） */
 /** 取同一張貼圖裁成指定寬高比的 SpriteFrame（共用貼圖，只是另一個矩形；不複製像素） */
@@ -108,6 +114,8 @@ const GACHA_LOAD_MAX_MS = 10000;
 
 export class GachaFlowCoordinator {
     private _heroPortraitSeq = 0;
+    private _backdrop: MissionSceneArt | null = null;
+    private _selectedFrame: Graphics | null = null;
     private _cardPortraitSeq = 0;
     /** 目前結果畫面的 host 與「每張卡的換色對應」；點卡切換展示武將時要連同卡片對應一起重套（換色是整組覆寫） */
     private _resultHost: UIScreenPreviewHost | null = null;
@@ -445,7 +453,9 @@ export class GachaFlowCoordinator {
         this._showcaseIntros.clear();
         this._showRealStars = badges !== null;
         this._applyNotice(binder);
+        this._showBackdrop(binder);
         this._bindCardTaps(binder, results.length, flow.hideHeroAfterReveal === true);
+        this._markSpeaking(binder, topResult && !flow.hideHeroAfterReveal ? results.indexOf(topResult) : -1);
         if (topResult) this._announceShowcase(binder, topResult.general.id, false);
 
         this._resultBackAction = flow.onBack;
@@ -529,8 +539,64 @@ export class GachaFlowCoordinator {
         const binder = this._showcaseBinder;
         if (!entry || !binder || !shouldSwitchShowcase(this._showcaseId, entry.general.id)) return;
         this._showcaseId = entry.general.id;
+        this._markSpeaking(binder, index);
         this._options.onClearBanner?.();
         this._announceShowcase(binder, entry.general.id, true);
+    }
+
+    /** 正在說話的那張卡加一圈亮框；index 為 -1 時收起來 */
+    private _markSpeaking(binder: any, index: number): void {
+        const card: Node | null = index >= 0 && binder.getNode ? binder.getNode(GACHA_PULL_RESULT_CARDS[index]) : null;
+        const box = card?.getComponent(UITransform);
+        if (!card || !box) {
+            if (this._selectedFrame?.isValid) this._selectedFrame.node.active = false;
+            return;
+        }
+        let frame = this._selectedFrame;
+        if (!frame?.isValid) {
+            const node = new Node(SELECTED_FRAME_NODE);
+            node.layer = card.layer;
+            node.addComponent(UITransform);
+            frame = this._selectedFrame = node.addComponent(Graphics);
+        }
+        frame.node.active = true;
+        frame.node.parent = card;
+        frame.node.setSiblingIndex(card.children.length - 1);
+        frame.node.setPosition((0.5 - box.anchorX) * box.width, (0.5 - box.anchorY) * box.height, 0);
+        frame.clear();
+        // 外圈淡、內圈亮，十張裡一眼看得到
+        for (const [grow, width, alpha] of [[5, 12, 110], [2, 6, 255]]) {
+            frame.lineWidth = width;
+            frame.strokeColor = new Color(255, 232, 150, alpha);
+            frame.roundRect(-box.width / 2 - grow, -box.height / 2 - grow, box.width + grow * 2, box.height + grow * 2, 14);
+            frame.stroke();
+        }
+    }
+
+    /** 室內底圖：墊在立繪和面板後面，畫面收起時放開大圖 */
+    private _showBackdrop(binder: any): void {
+        const stage: Node | null = binder.getNode ? binder.getNode('GachaPullResult_stage') : null;
+        const first: Node | null = binder.getNode ? binder.getNode('GachaPullResult_hero_showcase') : null;
+        const box = stage?.getComponent(UITransform);
+        if (!stage || !first || !box) return;
+        if (this._backdrop?.node.isValid && this._backdrop.node.parent === stage) return;
+        this._backdrop?.release();
+        const art = this._backdrop = new MissionSceneArt(stage, 'Backdrop');
+        art.node.setSiblingIndex(first.getSiblingIndex());
+        art.node.setPosition((0.5 - box.anchorX) * box.width, (0.5 - box.anchorY) * box.height, 0);
+        const draw = (): void => {
+            if (!stage.activeInHierarchy) {
+                art.release();
+                return;
+            }
+            // 螢幕比設計寬時，底圖也要蓋到兩側
+            const screen = stage.parent?.getComponent(UITransform);
+            art.render(RESULT_BACKDROP_SCENE, Math.max(box.width, screen?.width ?? 0), Math.max(box.height, screen?.height ?? 0), 0, 0, RESULT_BACKDROP_DIM);
+        };
+        // 去看升星再回來，會重新畫一次
+        stage.on(Node.EventType.ACTIVE_IN_HIERARCHY_CHANGED, draw);
+        stage.once(Node.EventType.NODE_DESTROYED, () => art.release());
+        draw();
     }
 
     private _notifyPullSuccess(results: LocalGachaResultEntry[], shown: Promise<void>): void {
