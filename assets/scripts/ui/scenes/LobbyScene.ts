@@ -960,6 +960,8 @@ export class LobbyScene extends Component {
             if (!this.node?.isValid) return;
         }
         this._mountNotice.begin();
+        // 轉向重載不重播進場彈窗（日報、季報、開場商品）；仍可從 ☰ 開
+        this._fromRotate = consumeOrientationReload();
         const mounts: Array<() => Promise<void>> = [
             () => this._mountLobbyMainHub(),
             () => this._mountLobbyBackdrop(),
@@ -1152,12 +1154,10 @@ export class LobbyScene extends Component {
         // 載入進度完全收起後再刷新開場信件，避免舊玩家在 loading 期間看到信件疊在進度條上
         this._openingPanels?.refreshOpeningLetter();
         // 載入遮罩完整關閉後再視條件開啟日報，避免日報浮在 loading progress 畫面上（Issue #2159）
-        // 轉向重載不重播進場彈窗（日報、開場商品）；日報仍可從 ☰ 開
-        const fromRotate = consumeOrientationReload();
-        if (!fromRotate) this._openDailyReportIfPending();
+        if (!this._fromRotate) this._openDailyReportIfPending();
         // 載入遮罩收起後補檢查開場商品：載入中收到的 BattleSettled／Loaded 事件已被略過（PROG-2-9119）
         const offerPopup = this._wishOffer.openingOfferPopup;
-        if (!fromRotate && offerPopup?.host && offerPopup.tryOpen()) this._bringNodeToFront(offerPopup.host.node);
+        if (!this._fromRotate && offerPopup?.host && offerPopup.tryOpen()) this._bringNodeToFront(offerPopup.host.node);
         ensureGlobalDevOverlay(this._localGachaService, undefined, () => { PlayerRosterService.clear(); }, () => {
             this._refreshWalletPreviewState();
         });
@@ -3921,6 +3921,8 @@ export class LobbyScene extends Component {
     private _seasonPopupsCtxCache: LobbySeasonPopupsContext | null = null;
 
     /** Narrow context for lobby/LobbySeasonPopups.ts (replaces `this`); accessors forward to the fields that stay on the scene. */
+    private _fromRotate = false;
+
     private get _seasonPopupsCtx(): LobbySeasonPopupsContext {
         if (this._seasonPopupsCtxCache) return this._seasonPopupsCtxCache;
         const scene = this;
@@ -3928,6 +3930,7 @@ export class LobbyScene extends Component {
             goldWallet: { gold: () => scene._localGachaService.getCurrencyAmount('gold'), spendGold: (amount) => scene._localGachaService.spendCurrency('gold', amount) },
             get sessionEventUnsubscribers() { return scene._sessionEventUnsubscribers; },
             get childGrowthPopup() { return scene._childGrowthPopup; },
+            get skipEntryPopups() { return scene._fromRotate; },
             get mindPanel() { return scene._mindPanel; },
             get openingUiReady() { return scene._openingUiReady; },
             mountPreviewScreenHost: (hostName, screenId, bindings, retain) => scene._mountPreviewScreenHost(hostName, screenId, bindings, retain),
