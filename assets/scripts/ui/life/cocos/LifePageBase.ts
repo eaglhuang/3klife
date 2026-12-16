@@ -1,7 +1,7 @@
 /**
  * LifePageBase — 生活圈整頁共用的底：全螢幕底色、頂列、框、字、鈕、圖（貼圖整頁只載一次，關頁放掉）
  */
-import { Color, Label, Node, resources, Sprite, SpriteFrame, Texture2D } from 'cc';
+import { Color, Graphics, Label, Node, resources, Sprite, SpriteFrame, Texture2D } from 'cc';
 import { makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
 import { LifeStreetTopBar } from './LifeStreetTopBar';
 import type { Translate } from './LifePanelView';
@@ -56,16 +56,13 @@ export abstract class LifePageBase {
     }
 
     protected box(name: string, x: number, y: number, w: number, h: number, fill: Color, edge: Color): Node {
-        const border = makeBox(this.content!, `${name}Edge`, edge);
-        placeBox(border, x, y, w, h);
-        const inner = makeBox(this.content!, name, fill);
+        this.round(`${name}Edge`, x, y, w, h, edge);
         const t = Math.max(2, Math.min(this.w, this.h) * 0.004);
-        placeBox(inner, x + t, y + t, w - t * 2, h - t * 2);
-        return inner;
+        return this.round(name, x + t, y + t, w - t * 2, h - t * 2, fill);
     }
 
     protected text(name: string, value: string, x: number, y: number, w: number, h: number, size: number, color: Color, align: 'center' | 'left' = 'center'): Label {
-        const lb = makeLabel(this.content!, name, Math.round(size), color, align);
+        const lb = makeLabel(this.content!, name, Math.round(Math.max(size, this.minFont())), color, align);
         lb.string = value;
         lb.enableWrapText = true;
         lb.overflow = Label.Overflow.SHRINK;
@@ -74,13 +71,28 @@ export abstract class LifePageBase {
     }
 
     protected button(name: string, title: string, x: number, y: number, w: number, h: number, primary: boolean, onTap: () => void): void {
-        const btn = makeBox(this.content!, name, primary ? C_GOLD_BTN : C_DARK_BTN);
-        placeBox(btn, x, y, w, h);
-        const lb = makeLabel(btn, 'Title', Math.round(h * 0.3), primary ? C_INK : C_TEXT);
+        const btn = this.round(name, x, y, w, h, primary ? C_GOLD_BTN : C_DARK_BTN);
+        const lb = makeLabel(btn, 'Title', Math.round(Math.max(h * 0.3, this.minFont())), primary ? C_INK : C_TEXT);
         lb.string = title;
         lb.overflow = Label.Overflow.SHRINK;
         placeBox(lb.node, 0, 0, w, h);
         btn.on(Node.EventType.TOUCH_END, onTap);
+    }
+
+    /** 最小字級：手機直拿時約 12px（短邊的 3.1%） */
+    protected minFont(): number {
+        return Math.min(this.w, this.h) * 0.031;
+    }
+
+    /** 圓角方塊（按鈕與卡片共用） */
+    protected round(name: string, x: number, y: number, w: number, h: number, fill: Color): Node {
+        const n = newUiNode(name, this.content);
+        placeBox(n, x, y, w, h);
+        const g = n.addComponent(Graphics);
+        g.fillColor = fill;
+        g.roundRect(0, 0, w, h, Math.min(w, h, Math.min(this.w, this.h) * 0.08) * 0.22);
+        g.fill();
+        return n;
     }
 
     /** 插圖／頭像：貼圖只載一次，整頁關掉才放掉；沒圖就留空 */

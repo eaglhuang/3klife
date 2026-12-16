@@ -104,8 +104,9 @@ export class LifeFindPage extends LifePageBase {
         const btnH = portrait ? side.h * 0.3 : h * 0.11;
         const more = people.length > cols * rows;
         const arrowW = portrait && more ? w * 0.08 : 0;
+        const moreH = !portrait && more ? btnH * 0.9 : 0;
         const cw = (side.w - gap * 2 - arrowW) / cols;
-        const ch = (side.h - btnH - gap * 3) / rows;
+        const ch = (side.h - btnH - moreH - gap * 3) / rows;
         people.slice(win.start, win.end).forEach((p, i) => {
             const x = side.x + gap + (i % cols) * cw;
             const y = side.y + side.h - gap - ch * (Math.floor(i / cols) + 1);
@@ -118,7 +119,7 @@ export class LifeFindPage extends LifePageBase {
         if (more) {
             const next = (): void => { this.topRow = win.end >= people.length ? 0 : this.topRow + 1; this.render(); };
             if (portrait) this.button('More', '›', side.x + side.w - gap - arrowW, side.y + btnH + gap * 2, arrowW, ch, false, next);
-            else this.button('More', this.tr('life.find.page.more', '下一排'), side.x + gap, side.y + btnH + gap * 1.5, side.w - gap * 2, btnH * 0.6, false, next);
+            else this.button('More', this.tr('life.find.page.more', '下一排'), side.x + gap, side.y + btnH + gap * 1.5, side.w - gap * 2, moreH * 0.75, false, next);
         }
         this.button('All', this.tr('life.find.page.all', '看全部的人'), side.x + gap, side.y + gap, side.w - gap * 2, btnH, false,
             () => { this.all = true; this.topRow = 0; this.query = ''; this.render(); });
@@ -133,11 +134,11 @@ export class LifeFindPage extends LifePageBase {
         const y = view.y + gap;
         this.box('Card', x, y, cw, ch, C_PAPER, C_EDGE);
         const size = ch * 0.76;
-        if (cur.showAvatar) this.picture(this.head(cur.generalId), x + gap, y + (ch - size) / 2, size);
+        this.picture(this.head(cur.generalId), x + gap, y + (ch - size) / 2, size); // 臉和名字一樣是公開的
         const say = findSentence(cur, (k, ...a) => this.host.t(k, ...a), (k, f, ...a) => this.tr(k, f, ...a));
         const inquire = !cur.jump ? this.host.inquire : undefined;
         const bw = cur.jump || inquire ? cw * 0.3 : 0;
-        const tx = x + gap * 2 + (cur.showAvatar ? size : 0);
+        const tx = x + gap * 2 + size;
         const tw = x + cw - bw - gap * 2 - tx;
         this.text('Where', say.title, tx, y + ch * 0.48, tw, ch * 0.34, ch * 0.22, C_INK, 'left');
         this.text('Doing', say.sub, tx, y + ch * 0.16, tw, ch * 0.3, ch * 0.17, C_INK, 'left');
@@ -217,7 +218,7 @@ export class LifeFindPage extends LifePageBase {
                 const y = areaTop - ch - Math.floor(i / cols) * (ch + gap);
                 this.box(`Row_${p.generalId}`, x, y, cw, ch, C_CARD, C_EDGE);
                 const size = ch * 0.8;
-                if (p.showAvatar) this.picture(this.head(p.generalId), x + gap, y + ch * 0.1, size);
+                this.picture(this.head(p.generalId), x + gap, y + ch * 0.1, size);
                 const tx = x + gap * 2 + size;
                 const say = findSentence(p, (k, ...a) => this.host.t(k, ...a), (k, f, ...a) => this.tr(k, f, ...a));
                 this.text('Name', this.host.t(p.nameKey), tx, y + ch * 0.48, cw - size - gap * 3, ch * 0.4, ch * 0.26, C_TEXT, 'left');
