@@ -22,6 +22,7 @@ export function createFrontierSwaySuite(): TestSuite {
         assert.isTrue(!!x.target && Math.abs((x.target as { y: number }).y - 0.14) < 1e-9, '0.0→0.4 走 0.35＝0.14');
         assert.equals('yanmen', x.recent?.cityId ?? '');
         assert.isFalse(x.recent?.repelled ?? true);
+        assert.isTrue(!!x.cityPoint && Math.abs(x.cityPoint.y - 0.4) < 1e-9 && Math.abs(x.cityPoint.x - 0.5) < 1e-9, '箭頭要指到被打的城本身（0.5,0.4），不是帳篷停靠點');
     });
 
     suite.test('被攻（部族這方 outcome=lose）：不移動、變淡一季，近況標被擊退', () => {

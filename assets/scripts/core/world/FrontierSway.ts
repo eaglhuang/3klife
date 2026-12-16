@@ -106,6 +106,8 @@ export interface TribeSwayPlan {
     state: TribeSwayState;
     /** 涉事時的目標點（原地走向事發城後的點，0..1 地圖座標）；其他狀態為 null */
     target: SwayPt | null;
+    /** 涉事時被打的城座標（0..1）；供畫箭頭用，其他狀態為 null */
+    cityPoint?: SwayPt | null;
     /** 目標透明度（0..1） */
     alpha: number;
     /** 資訊卡近況：掛在哪座城、哪種行動；沒有為 null */
@@ -145,7 +147,7 @@ export function planFrontierSway(input: FrontierSwayInput, params: FrontierSwayP
             return { tribeId, state: 'repelled', target: null, alpha: params.fadedAlpha, recent: { cityId, kind: best.event.kind, repelled: true } };
         }
         const target = { x: home.x + (pt.x - home.x) * params.approachRatio, y: home.y + (pt.y - home.y) * params.approachRatio };
-        return { tribeId, state: 'involved', target, alpha: 1, recent: { cityId, kind: best.event.kind, repelled: false } };
+        return { tribeId, state: 'involved', target, cityPoint: { x: pt.x, y: pt.y }, alpha: 1, recent: { cityId, kind: best.event.kind, repelled: false } };
     });
 }
 

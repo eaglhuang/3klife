@@ -250,7 +250,7 @@ export class FrontierSilhouetteLayer {
         }
         const a = it.arrow;
         a.active = true;
-        const t = plan!.target as MapPt;
+        const t = (plan!.cityPoint ?? plan!.target) as MapPt;
         const tx = (t.x - 0.5) * this._mapW;
         const ty = (0.5 - t.y) * this._mapH;
         const key = `${Math.round(base.x)},${Math.round(base.y)}>${Math.round(tx)},${Math.round(ty)}`;
@@ -282,13 +282,13 @@ export class FrontierSilhouetteLayer {
         const c = new Color((v >> 16) & 255, (v >> 8) & 255, v & 255, 255);
         g.strokeColor = c;
         g.fillColor = c;
-        g.lineWidth = 3;
+        g.lineWidth = 5;
         g.moveTo(sx, sy);
         g.lineTo(ex, ey);
         g.stroke();
         g.moveTo(ex, ey);
-        g.lineTo(ex - ux * 14 - uy * 7, ey - uy * 14 + ux * 7);
-        g.lineTo(ex - ux * 14 + uy * 7, ey - uy * 14 - ux * 7);
+        g.lineTo(ex - ux * 20 - uy * 10, ey - uy * 20 + ux * 10);
+        g.lineTo(ex - ux * 20 + uy * 10, ey - uy * 20 - ux * 10);
         g.close();
         g.fill();
     }
