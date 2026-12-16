@@ -141,6 +141,8 @@ import type { SkillPreviewEntry } from '../runtime/BattleSkillPreview';
 
 const { ccclass, property } = _decorator;
 interface UnitView {
+  /** 單位陣營：擊殺 SP 飛字（只在敵方倒下時飛）與敵方地形小標描邊色靠它判斷 */
+  faction: Faction;
   worldNode: Node;   // 世界空間根節點，負責移動 tween（Unity: Root Transform）
   visualNode: Node;  // 本地空間效果層，負責 bump / recoil / charge（Unity: Visual Child Transform）
   bodyNode: Node;
@@ -2765,6 +2767,7 @@ export class UnitRenderer extends Component {
     }
 
     const view: UnitView = {
+      faction: unit.faction,
       worldNode,
       visualNode,
       bodyNode,
