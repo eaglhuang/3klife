@@ -137,10 +137,9 @@ export function createCoreUxRecruitSuite(): TestSuite {
     });
 
     suite.test('翻譯申請檔與備援表同值；沿用的舊字與正式語系檔同值', () => {
-        // 頁碼沿用學府商店已申請的那一句，所以所有申請檔都找
-        const files = fs.readdirSync(path.join(__dirname, '../i18n-requests')).filter((f) => /\.json$/.test(f) && !f.includes('schema'));
-        const asked = new Map<string, string>(files.flatMap((f) => (read(`i18n-requests/${f}`).requests ?? []).map((r: { key: string; zhTW: string }): [string, string] => [r.key, r.zhTW])));
-        const zh = read('assets/resources/i18n/zh-TW.json') as Record<string, string>;
+        const asked = new Map<string, string>(read('i18n-requests/PROG-2-12431.json').requests.map((r: { key: string; zhTW: string }): [string, string] => [r.key, r.zhTW]));
+        const parts = fs.readdirSync(path.join(__dirname, '../assets/resources/i18n/parts')).filter((f) => f.endsWith('.zh-TW.json'));
+        const zh: Record<string, string> = Object.assign({}, ...parts.map((f) => read(`assets/resources/i18n/parts/${f}`)), read('assets/resources/i18n/zh-TW.json'));
         for (const [key, text] of Object.entries(RECRUIT_TEXT)) assert.equals(text, asked.get(key) ?? zh[key], key);
     });
 
