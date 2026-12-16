@@ -30,6 +30,7 @@ import { GoogleIdentityVerifier, type IdentityVerifier } from './auth/identity';
 import type { AuthorityResponse } from './do/PlayerAuthority';
 import { GooglePlayHttpApi, type GooglePlayApi } from './iap/GooglePlayApi';
 import { GooglePlayService } from './iap/GooglePlayService';
+import { runAlertChecks } from './ops/Alerts';
 
 export { PlayerAuthority } from './do/PlayerAuthority';
 
@@ -258,12 +259,18 @@ export default {
     },
 } satisfies ExportedHandler<Env>;
 
-/** 每 10 分鐘：補發卡住的購買（SRV-02 第 6.1 節）；每日：Voided Purchases 扣回。其他每日維護由 PROG-2-11677、SRV-11、SRV-12 的卡接上 */
+/** 每 10 分鐘：補發卡住的購買（SRV-02 第 6.1 節）＋告警檢查（SRV-11 第 4 章）；每日：Voided Purchases 扣回。其他每日維護由 PROG-2-11677、SRV-11、SRV-12 的卡接上 */
 export async function runScheduled(cron: string, env: Env, deps: Pick<WorkerDeps, 'googlePlay' | 'clock'> = defaultDeps): Promise<void> {
     const now = deps.clock.now();
     const api = googlePlayApiOf(env, deps);
     if (cron === CRON_REGRANT) {
         if (api) safeLog('info', 'cron', { task: 'iap.regrant', ...(await new GooglePlayService(env, api).regrantPending(now)) });
+        // SRV-11 第 4 章告警（PROG-2-12341）：只寫日誌；檢查失敗不影響補發
+        try {
+            await runAlertChecks(env, now);
+        } catch (error) {
+            safeLog('error', 'alert.check_failed', { error });
+        }
         return;
     }
     safeLog('info', 'cron', { task: 'daily' });
