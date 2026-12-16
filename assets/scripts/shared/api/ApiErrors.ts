@@ -175,6 +175,8 @@ export const API_ERRORS = Object.freeze({
     AUTH_LINK_REQUIRED: def('E795', 'AUTH_LINK_REQUIRED'),
     ACCOUNT_DELETION_PENDING: def('E796', 'ACCOUNT_DELETION_PENDING'),
     ACCOUNT_DELETED: def('E797', 'ACCOUNT_DELETED'),
+    // Web 訪客建立帳號時人機驗證（Turnstile）沒帶 token 或沒通過；前端重跑 widget 拿新 token 後重送（PROG-2-12345，Q-SRV-101）
+    AUTH_CHALLENGE_FAILED: def('E798', 'AUTH_CHALLENGE_FAILED', true),
 } satisfies Record<string, ApiErrorDef>);
 
 export type ApiErrorKey = keyof typeof API_ERRORS;

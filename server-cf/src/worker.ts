@@ -27,6 +27,7 @@ import { safeLog } from './log/redact';
 import { signingKeysFrom, verifyAccessToken } from './auth/jwt';
 import { AuthService, type AuthOutcome } from './auth/AuthService';
 import { GoogleIdentityVerifier, type IdentityVerifier } from './auth/identity';
+import { turnstileFrom, type TurnstileVerifier } from './auth/turnstile';
 import type { AuthorityResponse } from './do/PlayerAuthority';
 import { GooglePlayHttpApi, type GooglePlayApi } from './iap/GooglePlayApi';
 import { GooglePlayService } from './iap/GooglePlayService';
@@ -41,6 +42,8 @@ export interface WorkerDeps {
     clock: Clock;
     random: RandomSource;
     identity?: IdentityVerifier;
+    /** Turnstile siteverify（測試用假的；正式環境由 TURNSTILE_* 設定建立，預設關閉） */
+    turnstile?: TurnstileVerifier;
     /** Google Play Developer API（測試用假的；正式環境由 GOOGLE_PLAY_* 設定建立） */
     googlePlay?: GooglePlayApi;
 }
@@ -98,7 +101,10 @@ async function handleAuth(path: string, req: Request, env: Env, deps: WorkerDeps
     const keys = signingKeysFrom(env);
     if (keys.length === 0) return fail(reqId, API_ERRORS.MAINTENANCE, '登入服務尚未設定', now);
     const auth = new AuthService(env.DB, keys[0], deps.identity ?? new GoogleIdentityVerifier(splitIds(env.GOOGLE_CLIENT_IDS)));
-    if (path === '/api/v1/auth/guest') return authResponse(reqId, await auth.guest(parsed.body, now), now);
+    if (path === '/api/v1/auth/guest') {
+        const gate = { turnstile: turnstileFrom(env, deps.turnstile), remoteIp: ip === 'unknown' ? undefined : ip };
+        return authResponse(reqId, await auth.guest(parsed.body, now, gate), now);
+    }
     if (path === '/api/v1/auth/restore') return authResponse(reqId, await auth.restore(parsed.body, now), now);
     const body = parsed.body as { refreshToken?: string; deviceId?: unknown };
     const token = body.refreshToken || cookieValue(req, WEB_REFRESH_COOKIE);
