@@ -416,7 +416,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         const r = R.empty;
         this._card(r);
         this._text('bondsNone', t('bonds_none'), { x: r.x + 24, y: r.y + 34, w: r.w - 48, h: 56 }, 36, C.title, 'center', true);
-        this._paragraph('bondsNoneSub', t('bonds_none_sub'), { x: r.x + 24, y: r.y + 94, w: r.w - 48, h: 96 }, 30, C.sub, 'center');
+        this._paragraph('bondsNoneSub', t('bonds_none_sub'), { x: r.x + 12, y: r.y + 94, w: r.w - 24, h: 96 }, 28, C.sub, 'center');
     }
 
     private _renderPopup(L: GeneralDetailLayout, ctx: GeneralDetailContext, t: (id: GeneralDetailTextId, ...args: Array<string | number>) => string): void {

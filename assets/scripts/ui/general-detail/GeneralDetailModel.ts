@@ -208,16 +208,21 @@ export function buildStage(ctx: GeneralDetailContext): StageView {
     };
 }
 
-/** 清單只放第一句，點開才看全文 */
-const firstSentence = (text: string): string => {
-    const end = text.indexOf('。');
-    return end < 0 ? text : text.slice(0, end);
+/** 清單一行放得下的字數（半形算半個） */
+const BRIEF_WIDTH = 16;
+const widthOf = (text: string): number => Array.from(text).reduce((sum, ch) => sum + (ch.charCodeAt(0) > 255 ? 1 : 0.5), 0);
+/** 清單只放第一句；還是太長就停在放得下的逗號，點開才看全文 */
+const briefOf = (text: string): string => {
+    const parts = text.split('。')[0].split('，');
+    let brief = parts[0];
+    for (let i = 1; i < parts.length && widthOf(`${brief}，${parts[i]}`) <= BRIEF_WIDTH; i++) brief += `，${parts[i]}`;
+    return brief;
 };
 
 export function buildSkills(ctx: GeneralDetailContext): SkillsView {
     const t = textOf(ctx);
     const general = ctx.general;
-    const move = (name: string, full: string): MoveView => ({ name, brief: firstSentence(full), full });
+    const move = (name: string, full: string): MoveView => ({ name, brief: briefOf(full), full });
     const ids = general.tacticSlots?.length ? general.tacticSlots.map((slot) => slot.tacticId) : general.learnedTactics ?? [];
     const slots = general.ultimateSlots ?? [];
     const life = general.rebirthCount ?? 1;

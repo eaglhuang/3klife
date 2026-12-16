@@ -1,24 +1,24 @@
 /**
- * GeneralDetailModel.test.ts — 武將詳情新畫面的內容、排版與翻譯申請（PROG-2-12426）
+ * GeneralDetailScreenModel.test.ts — 武將詳情新畫面的內容、排版與翻譯申請（PROG-2-12426）
  *
  * Unity 對照：對 ViewModel 與排版表寫 EditMode 測試，不開場景。
  */
 import * as fs from 'fs';
 import * as path from 'path';
-import { assert, TestSuite } from '../TestRunner';
-import type { GeneralConfig } from '../../assets/scripts/core/models/GeneralUnit';
-import { HistoricalPairTable } from '../../assets/scripts/core/systems/HistoricalPairs';
-import type { CanonicalTacticDefinition, CanonicalUltimateDefinition } from '../../assets/scripts/shared/SkillRuntimeContract';
-import type { PickerRect } from '../../assets/scripts/ui/core/GeneralPickerLayout';
+import { assert, TestSuite } from './TestRunner';
+import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+import { HistoricalPairTable } from '../assets/scripts/core/systems/HistoricalPairs';
+import type { CanonicalTacticDefinition, CanonicalUltimateDefinition } from '../assets/scripts/shared/SkillRuntimeContract';
+import type { PickerRect } from '../assets/scripts/ui/core/GeneralPickerLayout';
 import {
     bondRects, generalDetailLayout, lifeRects, moveColumns, overviewRects, popupRects, skillSwitchRects, stageRects, starUpRects,
-} from '../../assets/scripts/ui/general-detail/GeneralDetailLayout';
+} from '../assets/scripts/ui/general-detail/GeneralDetailLayout';
 import {
     buildBonds, buildLife, buildOverview, buildSkills, buildStage, buildStarUp, pageOf, type GeneralDetailContext,
-} from '../../assets/scripts/ui/general-detail/GeneralDetailModel';
-import { GENERAL_DETAIL_TEXT, generalDetailTextKey, type GeneralDetailTextId } from '../../assets/scripts/ui/general-detail/GeneralDetailUxText';
+} from '../assets/scripts/ui/general-detail/GeneralDetailModel';
+import { GENERAL_DETAIL_TEXT, generalDetailTextKey, type GeneralDetailTextId } from '../assets/scripts/ui/general-detail/GeneralDetailUxText';
 
-const ROOT = path.join(__dirname, '../..');
+const ROOT = path.join(__dirname, '..');
 const base = { epBonus: 0, extraEffects: {} };
 const NAMES: Record<string, string> = { 'guan-yu': '關羽', 'liu-bei': '劉備', 'zhang-fei': '張飛', 'lu-meng': '呂蒙' };
 
@@ -117,10 +117,10 @@ export function createGeneralDetailModelSuite(): TestSuite {
         const def = { id: 't1', displayName: '突擊', descKey: 'tactic.desc.t1' } as unknown as CanonicalTacticDefinition;
         const ult = (id: string, at: number) => ({ id, name: `奧義${at}`, description: '砍一刀。再砍一刀。', unlockReincarnation: at }) as unknown as CanonicalUltimateDefinition;
         const view = buildSkills(ctx({ learnedTactics: ['t1'], rebirthCount: 1, ultimateSlots: [{ slot: 1, ultimateId: 'u1' }, { slot: 2, ultimateId: 'u2' }] }, {
-            lookup: (key) => (key === 'tactic.desc.t1' ? '衝過去。打很痛。' : key),
+            lookup: (key) => (key === 'tactic.desc.t1' ? '衝過去，一路撞開前面三格的敵人，撞到的都會停一下。打很痛。' : key),
             tactics: new Map([['t1', def]]), ultimates: new Map([['u1', ult('u1', 1)], ['u2', ult('u2', 2)]]),
         }));
-        assert.equals('突擊|衝過去|衝過去。打很痛。', [view.tactics[0].name, view.tactics[0].brief, view.tactics[0].full].join('|'));
+        assert.equals('突擊|衝過去|衝過去，一路撞開前面三格的敵人，撞到的都會停一下。打很痛。', [view.tactics[0].name, view.tactics[0].brief, view.tactics[0].full].join('|'));
         assert.equals('奧義1', view.ultimates.map((u) => u.name).join(','));
         assert.equals('奧義 1／2', view.ultimateTitle);
         assert.equals('還有 1 招，復生後會一招一招打開。', view.leftNote);
