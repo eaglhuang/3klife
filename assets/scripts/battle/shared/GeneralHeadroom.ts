@@ -14,6 +14,47 @@ export interface HeadroomTuning {
   minScale: number;
 }
 
+/** 頂部資訊列（軍勢／糧草／我敵軍血條）避讓設定；以資訊列實際下緣為上界，不是畫面頂。 */
+export interface InfoBarTuning {
+  /** 資訊列下緣再留的空隙（UI 圖層高度比例） */
+  marginRatio: number;
+  /** 武將左右各算多寬（UI 圖層寬度比例）；腳底 x 加減此值與資訊列有重疊才避讓 */
+  halfWidthRatio: number;
+  /** 被資訊列蓋住時最多往下移（UI 圖層高度比例）；比一般上緣避讓大 */
+  maxShiftRatio: number;
+  /** 移到上限仍被蓋住時，最小等比縮放 */
+  minScale: number;
+}
+
+export const DEFAULT_INFOBAR_TUNING: InfoBarTuning = { marginRatio: 0.015, halfWidthRatio: 0.03, maxShiftRatio: 0.11, minScale: 0.65 };
+
+export interface InfoBarRect { left: number; right: number; bottom: number }
+
+/**
+ * 腳底 x 左右 halfWidth 內與哪些資訊列重疊，回傳其中最低的下緣（再扣空隙）；沒重疊回傳 null。
+ * 座標與 headroomAdjust 相同（y 向上為正）。
+ */
+export function infoBarLimitY(footX: number, halfWidth: number, rects: readonly InfoBarRect[], margin: number): number | null {
+  if (!Number.isFinite(footX)) return null;
+  let low: number | null = null;
+  for (const r of rects) {
+    if (!(footX + halfWidth > r.left && footX - halfWidth < r.right) || !Number.isFinite(r.bottom)) continue;
+    if (low === null || r.bottom < low) low = r.bottom;
+  }
+  return low === null ? null : low - Math.max(0, margin);
+}
+
+export function parseInfoBarTuning(raw: unknown): InfoBarTuning {
+  const r = (raw ?? {}) as Partial<InfoBarTuning>;
+  const pick = (v: unknown, lo: number, hi: number, d: number): number => (typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi ? v : d);
+  return {
+    marginRatio: pick(r.marginRatio, 0, 0.1, DEFAULT_INFOBAR_TUNING.marginRatio),
+    halfWidthRatio: pick(r.halfWidthRatio, 0, 0.2, DEFAULT_INFOBAR_TUNING.halfWidthRatio),
+    maxShiftRatio: pick(r.maxShiftRatio, 0, 0.25, DEFAULT_INFOBAR_TUNING.maxShiftRatio),
+    minScale: pick(r.minScale, 0.3, 1, DEFAULT_INFOBAR_TUNING.minScale),
+  };
+}
+
 export const DEFAULT_HEADROOM_TUNING: HeadroomTuning = { topLimitRatio: 0.1, maxShiftRatio: 0.06, minScale: 0.7 };
 
 export function headroomAdjust(footY: number, bodyHeight: number, topLimitY: number, maxShift: number, minScale: number): { dy: number; scale: number } {

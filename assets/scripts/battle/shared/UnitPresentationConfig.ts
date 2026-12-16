@@ -2,7 +2,7 @@ import { ActionClip, UnitAction, UnitPresentationConfig } from './UnitPresentati
 import { MOVE_GAIT_TUNING } from './MoveFeedback';
 import type { DenseSquadTuning } from './DenseSquad';
 import { cavalryLookFor } from './TroopAttackProfile';
-import { HeadroomTuning, parseHeadroomTuning } from './GeneralHeadroom';
+import { HeadroomTuning, InfoBarTuning, parseHeadroomTuning, parseInfoBarTuning } from './GeneralHeadroom';
 import mountedScaleJson from '../../../resources/data/battle-mounted-scale.json';
 
 /** 資源存於私有素材包；遊戲端只保存載入路徑與共用動畫映射。 */
@@ -111,6 +111,7 @@ function pickTier(tiers: number[], ridingTier: number): number | undefined {
 }
 /** 頭頂被上方資訊列蓋住時的下移／縮小參數（資料檔 headroom 區塊）。 */
 export const GENERAL_HEADROOM_TUNING: HeadroomTuning = parseHeadroomTuning((mountedScaleJson as { headroom?: unknown }).headroom);
+export const GENERAL_INFOBAR_TUNING: InfoBarTuning = parseInfoBarTuning((mountedScaleJson as { infoBar?: unknown }).infoBar);
 /** 步行武將的基準顯示比例與頭頂標籤高度（騎馬版以此為基準放大）。 */
 const GENERAL_DISPLAY_SCALE = 0.22;
 const GENERAL_LABEL_TO_FOOT = 230;
