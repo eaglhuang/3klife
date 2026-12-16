@@ -91,7 +91,8 @@ export function createLifeSkillEntryMapSuite(): TestSuite {
         assert.isTrue(entryAvailability(open, { seasonIndex: 1 }).playable);
         const early = { ...open, unlock: { minSeason: 3 } };
         assert.equals('season', entryAvailability(early, { seasonIndex: 1 }).reason);
-        const prep = listSkillEntries().find((e) => e.spotStatus === 'preparing')!;
+        // 景點陸續開放後資料裡可能沒有籌備中的入口：用開放入口改狀態合成
+        const prep = listSkillEntries().find((e) => e.spotStatus === 'preparing') ?? { ...open, spotStatus: 'preparing' as const };
         assert.equals('preparing', entryAvailability(prep, { seasonIndex: 9 }).reason);
     });
 

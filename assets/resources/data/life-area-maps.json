@@ -175,7 +175,7 @@
         {
           "id": "mkt_story",
           "nameKey": "life.scene.mkt_story",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mkt_gamble",
@@ -290,7 +290,7 @@
         {
           "id": "home_general",
           "nameKey": "life.scene.home_general",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "home_lord",
@@ -300,12 +300,12 @@
         {
           "id": "home_garden",
           "nameKey": "life.scene.home_garden",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "home_nursery",
           "nameKey": "life.scene.home_nursery",
-          "hasArt": false
+          "hasArt": true
         }
       ]
     },
@@ -357,7 +357,7 @@
         {
           "id": "out_orchard",
           "nameKey": "life.scene.out_orchard",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "out_ferry",
@@ -384,7 +384,7 @@
         {
           "id": "mtn_deep",
           "nameKey": "life.scene.mtn_deep",
-          "hasArt": false
+          "hasArt": true
         },
         {
           "id": "mtn_cave",
