@@ -11,6 +11,7 @@ import {
     generalRankTitle,
     GENERAL_RANK_FAME_THRESHOLDS,
     hallMissionFameGain,
+    loseGeneralFame,
     nextGeneralRankFame,
 } from '../assets/scripts/core/systems/GeneralRankProgress';
 import { COMMAND_CAPACITY_RANK_BASE } from '../assets/scripts/core/systems/SortieDeploy';
@@ -56,6 +57,20 @@ export function createGeneralRankProgressSuite(): TestSuite {
         assert.equals(15, hallMissionFameGain({ difficulty: 'ELITE', success: true }));
         assert.equals(25, hallMissionFameGain({ difficulty: 'HELL', success: true }));
         assert.equals(0, hallMissionFameGain({ difficulty: 'HELL', success: false }));
+    });
+
+    suite.test('扣名聲：最低到 0，將階不收回，重新漲回不會再升一次', () => {
+        const cut = loseGeneralFame({ generalFame: 103, generalRank: 1 }, 8);
+        assert.equals(8, cut.lost);
+        assert.equals(95, cut.general.generalFame);
+        assert.equals(1, cut.general.generalRank);
+        const back = gainGeneralFame(cut.general, 10);
+        assert.equals(105, back.general.generalFame);
+        assert.equals(0, back.promotedRanks.length);
+        const floor = loseGeneralFame({ generalFame: 3 }, 8);
+        assert.equals(3, floor.lost);
+        assert.equals(0, floor.general.generalFame);
+        assert.equals(0, loseGeneralFame({}, 5).lost);
     });
 
     suite.test('稱號與下一階門檻', () => {
