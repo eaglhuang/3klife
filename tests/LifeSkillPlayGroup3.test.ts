@@ -3,6 +3,7 @@
  * 驗收：每項至少 2 個單元測試（腳本玩家能通關；閒置會失敗），並確認已登錄到登錄表。
  */
 import { TestSuite, assert } from './TestRunner';
+import { FERRY_DOCK_X } from '../assets/scripts/core/life/skillplay/games/FerryingPlay';
 import { makeRng } from '../assets/scripts/core/life/LifeSeedRng';
 import { findSkillPlay } from '../assets/scripts/core/life/skillplay/SkillPlayRegistry';
 import type { PlayResult, SkillPlayInstance, PartState } from '../assets/scripts/core/life/skillplay/SkillPlayTypes';
@@ -70,11 +71,17 @@ const BOTS: Record<string, Bot> = {
         if (next) i.press(next.id, true);
     },
     ferrying: (i) => {
-        const lateral = part(i, 'boat')!.dx! / 0.3;
-        const tint = part(i, 'pole')!.tint;
-        if (lateral > 0.05) i.press('pole_right', true);
-        else if (lateral < -0.05) i.press('pole_left', true);
-        else i.press(tint === 'item2' ? 'pole_right' : 'pole_left', true);
+        const boat = part(i, 'boat')!;
+        const x = 0.5 + boat.dx!, progress = boat.dy! / 0.68;
+        const ahead = [0, 1, 2].find((k) => [0.3, 0.52, 0.74][k] > progress);
+        // 目標：閃開下一個障礙；沒有障礙就對準渡口
+        let goal = FERRY_DOCK_X;
+        if (ahead !== undefined) {
+            const h = 0.5 + part(i, `hazard${ahead}`)!.dx!;
+            goal = h > 0.5 ? h - 0.22 : h + 0.22;
+        }
+        const dx = Math.max(-0.4, Math.min(0.4, (x - goal) * 2));
+        i.drag!('river', { phase: 'end', x: 0.5, y: 0.2, startX: 0.5, startY: 0.5, dx, dy: -0.2 });
     },
 };
 
@@ -109,11 +116,17 @@ export function createLifeSkillPlayGroup3Suite(): TestSuite {
         });
     }
 
-    suite.test('撐船：同一邊連點會讓船身偏離中線，偏太多在渡口判定失敗', () => {
-        const inst = mk('ferrying', 'same-side');
-        for (let k = 0; k < 60 && !inst.finished(); k++) { inst.press('pole_left', true); inst.tick(0.31); }
-        const lat = part(inst, 'boat')!.dx! / 0.3;
-        assert.isTrue(Math.abs(lat) > 0.2 || inst.finished(), `同側連點應偏移（lat=${lat.toFixed(2)}）`);
+    suite.test('撐船：往前推不算撐篙；撞沉或偏離時仍有小收穫', () => {
+        const still = mk('ferrying', 'push');
+        still.drag!('river', { phase: 'end', x: 0.5, y: 0.8, startX: 0.5, startY: 0.5, dx: 0, dy: 0.3 });
+        assert.equals(0, still.view().progress);
+        const inst = mk('ferrying', 'lost');
+        for (let k = 0; k < 40 && !inst.finished(); k++) {
+            inst.drag!('river', { phase: 'end', x: 0.9, y: 0.2, startX: 0.5, startY: 0.5, dx: 0.4, dy: -0.2 });
+            inst.tick(0.5);
+        }
+        const r = inst.result()!;
+        assert.isTrue(r.outcome !== 'success' && r.bonusRatio > 0, '失敗也有小收穫');
     });
 
     return suite;
