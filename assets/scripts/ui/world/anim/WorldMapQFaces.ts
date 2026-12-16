@@ -23,6 +23,13 @@ export const LORD_FACE_IDS = [
 /** 同時留在記憶體的君主臉（不含兩顆常駐代替臉）。 */
 export const MAX_LORD_CACHE = 8;
 
+/**
+ * 最近這麼久（毫秒）內被取用過的君主臉視為「還掛在畫面上」，淘汰時不銷毀。
+ * 呼叫端取臉後會把圖掛在 Sprite 上直到該段演出結束，引擎沒有可查的使用計數，所以用最近取用時間保護。
+ * 保護中的臉會讓快取暫時超過 MAX_LORD_CACHE，過了保護期的下一次載入再補清。
+ */
+export const FACE_IN_USE_MS = 30000;
+
 /** 君主 id／勢力 id（nation-ruler-map.json、NATION_DEFS）→ 面孔 id。 */
 const RULER_FACE_ID: Readonly<Record<string, string>> = {
     cao_cao: 'cao_cao', wei: 'cao_cao',
@@ -65,12 +72,25 @@ interface FaceSlot {
     tex: Texture2D | null;
     img: ImageAsset | null;
     lastUse: number;
+    /** 最近一次被 frameFor 取用的時間（毫秒） */
+    usedAt: number;
 }
 
 export class WorldMapFaces {
     private readonly _slots = new Map<string, FaceSlot>();
     private _tick = 0;
     private _requested = false;
+
+    protected _now(): number { return Date.now(); }
+
+    /** 載入一張臉的 ImageAsset（測試可覆寫） */
+    protected _loadImage(id: string, cb: (err: unknown, img: ImageAsset | null) => void): void {
+        resources.load(`${QHEAD_DIR}/${id}_qhead`, ImageAsset, cb);
+    }
+
+    protected _releaseImage(id: string): void {
+        resources.release(`${QHEAD_DIR}/${id}_qhead`, ImageAsset);
+    }
 
     /** 第一次呼叫才載入兩顆代替臉（兩張小圖，常駐）。 */
     public ensureLoaded(): void {
@@ -96,10 +116,12 @@ export class WorldMapFaces {
         if (flip) id = otherStandIn(id);
         const slot = this._load(id);
         slot.lastUse = ++this._tick;
+        slot.usedAt = this._now();
         if (slot.state === 'ready') return slot.frame;
         if (slot.state === 'failed') {
             const sid = STAND_IN_FACE_IDS[hashIndex(id)];
             const s = this._slots.get(sid);
+            if (s) s.usedAt = this._now();
             return s?.state === 'ready' ? s.frame : null;
         }
         return null;
@@ -108,13 +130,13 @@ export class WorldMapFaces {
     private _load(id: string): FaceSlot {
         const hit = this._slots.get(id);
         if (hit) return hit;
-        const slot: FaceSlot = { state: 'pending', frame: null, tex: null, img: null, lastUse: ++this._tick };
+        const slot: FaceSlot = { state: 'pending', frame: null, tex: null, img: null, lastUse: ++this._tick, usedAt: this._now() };
         this._slots.set(id, slot);
         this._evict(id);
-        resources.load(`${QHEAD_DIR}/${id}_qhead`, ImageAsset, (err, img) => {
+        this._loadImage(id, (err, img) => {
             // 期間被釋放掉的槽不再接收
             if (this._slots.get(id) !== slot) {
-                if (img) resources.release(`${QHEAD_DIR}/${id}_qhead`, ImageAsset);
+                if (img) this._releaseImage(id);
                 return;
             }
             if (err || !img) {
@@ -133,7 +155,10 @@ export class WorldMapFaces {
         return slot;
     }
 
-    /** 君主臉超過上限就釋放最久沒用的（代替臉與剛要載的不動）。 */
+    /**
+     * 君主臉超過上限就釋放最久沒用的（代替臉與剛要載的不動）。
+     * 最近 FACE_IN_USE_MS 內取用過的不銷毀（可能還掛在畫面上），所以同時在畫面的君主多於上限時快取會暫時超量。
+     */
     private _evict(keepId: string): void {
         const lords: [string, FaceSlot][] = [];
         this._slots.forEach((slot, id) => {
@@ -141,13 +166,17 @@ export class WorldMapFaces {
         });
         const loaded = lords.length;
         if (loaded < MAX_LORD_CACHE) return;
+        const now = this._now();
         lords.sort((a, b) => a[1].lastUse - b[1].lastUse);
-        for (let i = 0; i < loaded - MAX_LORD_CACHE + 1; i++) {
-            const [id, s] = lords[i];
+        let toFree = loaded - MAX_LORD_CACHE + 1;
+        for (const [id, s] of lords) {
+            if (toFree <= 0) break;
+            if (now - s.usedAt < FACE_IN_USE_MS) continue;
+            toFree--;
             this._slots.delete(id);
             s.frame?.destroy();
             s.tex?.destroy();
-            if (s.img) resources.release(`${QHEAD_DIR}/${id}_qhead`, ImageAsset);
+            if (s.img) this._releaseImage(id);
         }
     }
 
@@ -156,7 +185,7 @@ export class WorldMapFaces {
         this._slots.forEach((s, id) => {
             s.frame?.destroy();
             s.tex?.destroy();
-            if (s.img) resources.release(`${QHEAD_DIR}/${id}_qhead`, ImageAsset);
+            if (s.img) this._releaseImage(id);
         });
         this._slots.clear();
         this._requested = false;
