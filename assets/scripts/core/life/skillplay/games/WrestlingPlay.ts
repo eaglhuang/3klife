@@ -38,7 +38,7 @@ export const WRESTLE_DEF: SkillPlayDef = {
 
 class WrestlingInstance implements SkillPlayInstance {
     private t = 0;
-    private pos = 0;           // +1＝把對手推出圈外（勝）；-1＝自己被推出圈外（敗）
+    private pos = 0.5;          // +1＝把對手推出圈外（勝）；-1＝自己被推出圈外（敗）
     private force = 0;         // 玩家推力 0～1
     private lastSide = '';
     private opp = 0.3;         // 對手基礎力氣
@@ -50,7 +50,7 @@ class WrestlingInstance implements SkillPlayInstance {
 
     constructor(private readonly rng: () => number) {
         this.opp = 0.25 + this.rng() * 0.3;
-        this.nextBurst = 4 + this.rng() * 5;
+        this.nextBurst = 6 + this.rng() * 4;
     }
 
     tick(dt: number): void {
