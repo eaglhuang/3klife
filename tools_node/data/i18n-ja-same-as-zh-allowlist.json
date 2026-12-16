@@ -495,6 +495,7 @@
     "world.frontier.qiang",
     "world.frontier.wuhuan",
     "world.frontier.xianbei",
-    "world.frontier.shanyue"
+    "world.frontier.shanyue",
+    "battle.hud.morale_meter"
   ]
 }
