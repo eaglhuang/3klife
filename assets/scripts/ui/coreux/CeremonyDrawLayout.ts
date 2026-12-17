@@ -9,20 +9,26 @@ import type { CeremonyDrawView } from './CeremonyDrawModel';
 import type { CeremonyDrawT } from './CeremonyDrawText';
 
 export const CEREMONY_DRAW_BG = 'life/scenes/gov_dais';
+/** Codex 的正式圖位置（lot_tube／lot_stick／lot_paper）；宿主查到資源在才把 view.art 對應旗標設 true，沒圖用色塊 */
+export const CEREMONY_DRAW_ART = { tube: 'life/lot/lot_tube', stick: 'life/lot/lot_stick', paper: 'life/lot/lot_paper' } as const;
+const art = (path: string, r: UxRect): UxItem => ({ k: 'image', path, bright: 1, framed: true, ...r });
 type Screen = { frame: UxFrame; items: UxItem[] };
 const isCjk = (text: string): boolean => /[぀-鿿]/.test(text);
 
 /** 籤筒：r 的寬高約 1:2，下 58% 是筒身，上面插籤；popped 時中間一支升到最高 */
-function drawTube(f: UxFrame, out: UxItem[], r: UxRect, label: string, popped: boolean): void {
+function drawTube(f: UxFrame, out: UxItem[], r: UxRect, view: CeremonyDrawView, popped: boolean): void {
+    const label = view.tubeLabel;
     const stickW = r.w * 0.13;
     const tubeY = r.y + r.h * 0.42;
     const tubeH = r.y + r.h - tubeY;
     [0.22, 0.08, popped ? 0 : 0.04, 0.05, 0.16].forEach((drop, i) => {
         const sx = r.x + r.w * (0.12 + i * 0.158);
         const sy = r.y + r.h * drop;
+        if (view.art.stick) { out.push(art(CEREMONY_DRAW_ART.stick, { x: sx, y: sy, w: stickW, h: tubeY - sy + r.h * 0.1 })); return; }
         out.push({ k: 'box', style: 'stickHead', x: sx, y: sy, w: stickW, h: r.h * 0.2 });
         out.push({ k: 'box', style: 'stick', x: sx, y: sy + r.h * 0.1, w: stickW, h: tubeY - sy });
     });
+    if (view.art.tube) { out.push(art(CEREMONY_DRAW_ART.tube, { x: r.x, y: tubeY, w: r.w, h: tubeH })); return; }
     out.push({ k: 'box', style: 'tube', x: r.x, y: tubeY, w: r.w, h: tubeH });
     for (const at of [0.06, 0.86]) out.push({ k: 'box', style: 'tubeBand', x: r.x, y: tubeY + tubeH * at, w: r.w, h: tubeH * 0.08 });
     const tag = { x: r.x + r.w * 0.31, y: tubeY + tubeH * 0.22, w: r.w * 0.38, h: tubeH * 0.56 };
@@ -56,7 +62,7 @@ function drawCard(f: UxFrame, out: UxItem[], view: CeremonyDrawView, r: UxRect):
         const cardH = Math.min(r.h, Math.round(need * 1.12));
         const cy = r.y + (r.h - cardH) / 2;
         const gap = Math.max(0, (cardH - pad * 2 - sum) / (blocks.length - 1 || 1));
-        out.push({ k: 'box', style: 'paper', x: r.x, y: cy, w: r.w, h: cardH });
+        out.push(view.art.paper ? art(CEREMONY_DRAW_ART.paper, { x: r.x, y: cy, w: r.w, h: cardH }) : { k: 'box', style: 'paper', x: r.x, y: cy, w: r.w, h: cardH });
         let y = cy + pad;
         out.push({ k: 'text', text: lot.grade, size: Math.min(gs, Math.floor(w / Math.max(1, uxTextWidth(lot.grade, 1)))), bold: true, color: 'red', align: 'center', x: r.x + pad, y, w, h: gh });
         y += gh + gap;
@@ -92,17 +98,17 @@ export function ceremonyDrawScreen(width: number, height: number, view: Ceremony
         // 籤筒當主角：放到區域最大；pop 時上方留出籤條升起的空間（籤條在筒的上緣，籤筒框已含）
         const tubeH = Math.min(areaH, (w - 48) * 2, p ? 640 : 700);
         const tubeW = tubeH / 2;
-        drawTube(f, out, { x: x + (w - tubeW) / 2, y: areaTop + (areaH - tubeH) / 2, w: tubeW, h: tubeH }, view.tubeLabel, view.stage === 'pop');
+        drawTube(f, out, { x: x + (w - tubeW) / 2, y: areaTop + (areaH - tubeH) / 2, w: tubeW, h: tubeH }, view, view.stage === 'pop');
         return { frame: f, items: out };
     }
     if (p) {
         const tubeH = Math.min(areaH * 0.2, 130);
-        drawTube(f, out, { x: x + (w - tubeH / 2) / 2, y: areaTop, w: tubeH / 2, h: tubeH }, view.tubeLabel, true);
+        drawTube(f, out, { x: x + (w - tubeH / 2) / 2, y: areaTop, w: tubeH / 2, h: tubeH }, view, true);
         drawCard(f, out, view, { x: x + 12, y: areaTop + tubeH + 12, w: w - 24, h: areaH - tubeH - 12 });
     } else {
         const tubeH = Math.min(areaH, 560);
         const colW = w * 0.3;
-        drawTube(f, out, { x: x + (colW - tubeH / 2) / 2 + 20, y: areaTop + (areaH - tubeH) / 2, w: tubeH / 2, h: tubeH }, view.tubeLabel, true);
+        drawTube(f, out, { x: x + (colW - tubeH / 2) / 2 + 20, y: areaTop + (areaH - tubeH) / 2, w: tubeH / 2, h: tubeH }, view, true);
         drawCard(f, out, view, { x: x + colW + 30, y: areaTop, w: w - colW - 70, h: areaH });
     }
     return { frame: f, items: out };

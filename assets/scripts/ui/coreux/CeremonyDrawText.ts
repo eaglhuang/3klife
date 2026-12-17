@@ -9,6 +9,7 @@ export const CEREMONY_DRAW_TEXT = Object.freeze({
     'ui.cdraw.title': '年終典禮・許願抽籤',
     'ui.cdraw.btn.draw': '抽一支',
     'ui.cdraw.btn.again': '再抽一支',
+    'ui.cdraw.btn.keep': '收下',
     'ui.cdraw.grade': '【 {0}籤 】',
 } as const);
 

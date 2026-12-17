@@ -23,6 +23,13 @@
       "note": "年終典禮抽籤頁用字；{0} 為籤的等第（上上、大吉之類）。"
     },
     {
+      "key": "ui.cdraw.btn.keep",
+      "zhTW": "收下",
+      "screen": "ceremony_draw",
+      "maxWidth": 2,
+      "note": "年終典禮抽籤頁用字；{0} 為籤的等第（上上、大吉之類）。"
+    },
+    {
       "key": "ui.cdraw.grade",
       "zhTW": "【 {0}籤 】",
       "screen": "ceremony_draw",

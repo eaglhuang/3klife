@@ -2,9 +2,9 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { ceremonyDrawView, type CeremonyDrawInput } from '../assets/scripts/ui/coreux/CeremonyDrawModel';
-import { ceremonyDrawScreen } from '../assets/scripts/ui/coreux/CeremonyDrawLayout';
+import { ceremonyDrawScreen, CEREMONY_DRAW_ART } from '../assets/scripts/ui/coreux/CeremonyDrawLayout';
 import { CEREMONY_DRAW_TEXT, ceremonyDrawText } from '../assets/scripts/ui/coreux/CeremonyDrawText';
-import { CEREMONY_DRAW_SWITCH, drawLotCount, drawLotOf } from '../assets/scripts/ui/coreux/CeremonyDrawWire';
+import { CEREMONY_DRAW_MAX, CEREMONY_DRAW_SWITCH, drawLotCount, drawLotOf } from '../assets/scripts/ui/coreux/CeremonyDrawWire';
 import { checkUxScreen, UX_TEST_SIZES } from './coreux/uxScreenCheck';
 
 const t = ceremonyDrawText();
@@ -27,6 +27,33 @@ export function createCoreUxCeremonyDrawSuite(): TestSuite {
         assert.equals('再抽一支', lot.button!.label);
         const texts = ceremonyDrawScreen(390, 844, lot, t).items.filter((d) => d.k === 'text').map((d: any) => d.text);
         for (const x of ['【 上上籤 】', '茶館有緣', '戰場不慌', '阿米', LOT.say]) assert.isTrue(texts.includes(x), x);
+    });
+
+    suite.test('一年只能抽一支：抽完按鈕是「收下」不是「再抽一支」；還能抽才有再抽', () => {
+        assert.equals(1, CEREMONY_DRAW_MAX);
+        const done = ceremonyDrawView({ ...at('lot'), drawn: 1, maxDraws: CEREMONY_DRAW_MAX }, t);
+        assert.equals('keep', done.button!.action);
+        assert.equals('收下', done.button!.label);
+        const more = ceremonyDrawView({ ...at('lot'), drawn: 1, maxDraws: 3 }, t);
+        assert.equals('again', more.button!.action);
+        const noDraw = ceremonyDrawView({ ...at('lot'), canDraw: false }, t);
+        assert.equals('keep', noDraw.button!.action);
+        const s = ceremonyDrawScreen(390, 844, done, t);
+        assert.isTrue(s.items.some((d) => d.k === 'button' && d.action === 'keep'));
+        assert.isFalse(s.items.some((d) => d.k === 'text' && d.text === '再抽一支'));
+    });
+
+    suite.test('正式圖位置：有圖用圖，沒圖用色塊', () => {
+        const none = ceremonyDrawScreen(390, 844, ceremonyDrawView(at('lot'), t), t).items;
+        assert.isFalse(none.some((d) => d.k === 'image' && d.path.startsWith('life/lot/')));
+        assert.isTrue(none.some((d) => d.k === 'box' && d.style === 'paper'));
+        const all = ceremonyDrawScreen(390, 844, ceremonyDrawView({ ...at('lot'), art: { tube: true, stick: true, paper: true } }, t), t).items;
+        for (const path of Object.values(CEREMONY_DRAW_ART)) assert.isTrue(all.some((d) => d.k === 'image' && d.path === path), path);
+        assert.isFalse(all.some((d) => d.k === 'box' && (d.style === 'paper' || d.style === 'tube' || d.style === 'stick')));
+        for (const size of UX_TEST_SIZES) {
+            const s = ceremonyDrawScreen(size.w, size.h, ceremonyDrawView({ ...at('pop'), art: { tube: true, stick: true, paper: true } }, t), t, size.insets);
+            assert.equals('', checkUxScreen(size, s.frame, s.items).join('\n'));
+        }
     });
 
     suite.test('pop 階段籤條從筒裡升起、沒有按鈕可連按；缺籤退回 idle 不畫空卡', () => {

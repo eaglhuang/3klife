@@ -7,6 +7,9 @@ import { yearEndLot, YEAR_END_LOTS, type YearEndLot } from './YearEndModel';
 
 export const CEREMONY_DRAW_SWITCH = { enabled: false };
 
+/** 一年能抽幾支：照現有年終典禮規則（抽一支明年的籤、收下這支籤）是 1 */
+export const CEREMONY_DRAW_MAX = 1;
+
 /** 現有籤表有幾支（0＝還沒交稿，抽籤鈕停用） */
 export const drawLotCount = (lots: ReadonlyArray<unknown> = YEAR_END_LOTS): number => lots.length;
 

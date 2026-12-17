@@ -16,6 +16,11 @@ export interface CeremonyDrawInput {
     lot: YearEndLot | null;
     /** 還能不能抽（沒有籤內容、或宿主規定不能再抽時為 false） */
     canDraw: boolean;
+    /** 已經抽了幾支、一年最多幾支（照現有典禮規則由宿主給；年終典禮規則是一年一支）；用完就把「再抽一支」換成「收下」 */
+    drawn?: number;
+    maxDraws?: number;
+    /** 正式圖到了沒（宿主查過資源才設 true）；沒到就用色塊 */
+    art?: Partial<Record<'tube' | 'stick' | 'paper', boolean>>;
 }
 
 export interface CeremonyDrawView {
@@ -24,7 +29,8 @@ export interface CeremonyDrawView {
     tubeLabel: string;
     lot: { grade: string; poem: string[]; sayName: string; say: string } | null;
     /** 主按鈕；pop 階段與不能抽時沒有可按的鈕 */
-    button: { action: 'draw' | 'again'; label: string; enabled: boolean } | null;
+    button: { action: 'draw' | 'again' | 'keep'; label: string; enabled: boolean } | null;
+    art: { tube: boolean; stick: boolean; paper: boolean };
 }
 
 export function ceremonyDrawView(input: CeremonyDrawInput, t: CeremonyDrawT): CeremonyDrawView {
@@ -36,6 +42,8 @@ export function ceremonyDrawView(input: CeremonyDrawInput, t: CeremonyDrawT): Ce
         : null;
     const button = stage === 'pop' ? null
         : stage === 'idle' ? { action: 'draw' as const, label: t('ui.cdraw.btn.draw'), enabled: input.canDraw }
-            : input.canDraw ? { action: 'again' as const, label: t('ui.cdraw.btn.again'), enabled: true } : null;
-    return { title: t('ui.cdraw.title'), stage, tubeLabel: t('ui.yearEnd.lot.tube'), lot, button };
+            : input.canDraw && (input.maxDraws === undefined || (input.drawn ?? 1) < input.maxDraws)
+                ? { action: 'again' as const, label: t('ui.cdraw.btn.again'), enabled: true }
+                : { action: 'keep' as const, label: t('ui.cdraw.btn.keep'), enabled: true };
+    return { title: t('ui.cdraw.title'), stage, tubeLabel: t('ui.yearEnd.lot.tube'), lot, button, art: { tube: !!input.art?.tube, stick: !!input.art?.stick, paper: !!input.art?.paper } };
 }

@@ -18,6 +18,12 @@ export interface CeremonyDrawHandlers {
     /** 抽一支；沒有籤回 null（頁面不動） */
     onDraw(): YearEndLot | null;
     canDraw(): boolean;
+    /** 一年最多抽幾支（照現有典禮規則；年終典禮是 1）；用完按鈕改成「收下」 */
+    maxDraws(): number;
+    /** 按「收下」 */
+    onKeep(): void;
+    /** 正式圖到了沒；沒給就全用色塊 */
+    art?(): Partial<Record<'tube' | 'stick' | 'paper', boolean>>;
     onBack(): void;
 }
 
@@ -26,24 +32,28 @@ export class CeremonyDrawPage {
     private readonly _t;
     private _stage: DrawStage = 'idle';
     private _lot: YearEndLot | null = null;
+    private _drawn = 0;
     private _timer: ReturnType<typeof setTimeout> | null = null;
 
     constructor(parent: Node, private readonly _h: CeremonyDrawHandlers, lookup?: UxLookup) {
         this._t = ceremonyDrawText(lookup);
         this._page = new UxPage(parent, 'CeremonyDrawPage', ({ width, height, insets }) =>
-            ceremonyDrawScreen(width, height, ceremonyDrawView({ stage: this._stage, lot: this._lot, canDraw: this._h.canDraw() }, this._t), this._t, insets), (a) => this.act(a));
+            ceremonyDrawScreen(width, height, ceremonyDrawView({ stage: this._stage, lot: this._lot, canDraw: this._h.canDraw(), drawn: this._drawn, maxDraws: this._h.maxDraws(), art: this._h.art?.() }, this._t), this._t, insets), (a) => this.act(a));
     }
 
     public get node(): Node { return this._page.node; }
-    public open(): void { this._stage = 'idle'; this._lot = null; this._page.show(); this._page.render(); }
+    public open(): void { this._stage = 'idle'; this._lot = null; this._drawn = 0; this._page.show(); this._page.render(); }
     public close(): void { this._clear(); this._page.hide(); }
 
     public act(action: string): void {
         if (action === 'back') { this._h.onBack(); return; }
+        if (action === 'keep') { if (this._stage === 'lot') this._h.onKeep(); return; }
+        if (action === 'again' && this._drawn >= this._h.maxDraws()) return;
         if ((action !== 'draw' && action !== 'again') || this._stage === 'pop' || !this._h.canDraw()) return;
         const lot = this._h.onDraw();
         if (!lot) return;
         this._lot = lot;
+        this._drawn++;
         this._stage = 'pop';
         this._page.render();
         this._clear();
