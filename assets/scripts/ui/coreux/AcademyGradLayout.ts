@@ -9,7 +9,7 @@
  *
  * Unity 對照：同 AcademyCourseLayout，只輸出畫面清單，由 UxPainter 畫出來。
  */
-import { uxBackdrop, uxFrame, type UxFrame, type UxInsets, type UxItem } from './UxDraw';
+import { uxBackdrop, uxFrame, uxPager, type UxFrame, type UxInsets, type UxItem } from './UxDraw';
 
 export const ACADEMY_GRAD_BG = 'life/scenes/edu_academy';
 
@@ -43,6 +43,8 @@ export interface AcademySupportSlot {
     line: string;
     /** 第幾席（1-6） */
     seat: number;
+    /** 空席顯示的字（沒有則「空位」）；借用席用「借用（另計）」 */
+    emptyLabel?: string;
 }
 
 export interface AcademySupportCard {
@@ -52,6 +54,8 @@ export interface AcademySupportCard {
     rarity: string;
     /** 例：「專長：奇策　能教：智課」 */
     teach: string;
+    /** 已放入自有編組（顯示「已選」、點一下取消） */
+    picked?: boolean;
 }
 
 export interface AcademySupportView {
@@ -60,9 +64,16 @@ export interface AcademySupportView {
     subtitle: string;
     slots: AcademySupportSlot[];
     candidates: AcademySupportCard[];
+    /** 候選列目前第幾頁（0 起算，超出會夾回範圍） */
+    candPage?: number;
+    /** 提示列（例：師門已滿時請先點掉哪一位） */
+    hint?: string;
     confirmLabel: string;
     confirmEnabled: boolean;
 }
+
+/** 候選卡整張可點的最小高度（設計單位，派工 17:00） */
+export const SUPPORT_CAND_MIN_H = 120;
 
 export interface AcademyGradScreen { frame: UxFrame; items: UxItem[] }
 
@@ -183,6 +194,15 @@ function gradPortrait(f: UxFrame, v: AcademyGradView, out: UxItem[]): void {
 
 // ── 07 支援卡編組 ─────────────────────────────────────────
 
+/** 候選列一頁放幾張（每張至少 SUPPORT_CAND_MIN_H 高） */
+export function supportCandPerPage(availH: number, gap: number): number {
+    return Math.max(1, Math.floor((availH + gap) / (SUPPORT_CAND_MIN_H + gap)));
+}
+
+function clampCandPage(page: number | undefined, pages: number): number {
+    return Math.max(0, Math.min(pages - 1, Math.floor(page ?? 0)));
+}
+
 function supportLandscape(f: UxFrame, v: AcademySupportView, out: UxItem[]): void {
     const { x, y, w, h } = f.safe;
     const headH = 52;
@@ -204,7 +224,7 @@ function supportLandscape(f: UxFrame, v: AcademySupportView, out: UxItem[]): voi
             out.push({ k: 'text', text: s.name, size: 26, color: 'hi', bold: true, align: 'center', x: cx, y: cy + ch - 92, w: cw, h: 34 });
             out.push({ k: 'text', text: s.line, size: 20, color: 'dim', align: 'center', x: cx, y: cy + ch - 56, w: cw, h: 26 });
         } else {
-            out.push({ k: 'text', text: '空位', size: 28, color: 'dim', align: 'center', x: cx, y: cy + ch / 2 - 36, w: cw, h: 36 });
+            out.push({ k: 'text', text: s.emptyLabel ?? '空位', size: 28, color: 'dim', align: 'center', x: cx, y: cy + ch / 2 - 36, w: cw, h: 36 });
         }
         out.push({ k: 'text', text: '第 ' + s.seat + ' 席', size: 20, color: 'dim', align: 'center', x: cx, y: cy + ch - 26, w: cw, h: 24 });
     });
@@ -213,15 +233,31 @@ function supportLandscape(f: UxFrame, v: AcademySupportView, out: UxItem[]): voi
     out.push({ k: 'box', style: 'panel', x: rx, y: gy, w: rw, h: gh });
     out.push({ k: 'text', text: '候選支援卡', size: 24, color: 'hi', bold: true, x: rx + 20, y: gy + 14, w: rw - 40, h: 30 });
     const listTop = gy + 56;
-    const rowH = Math.min(96, Math.floor((gh - 56 - 90) / Math.max(1, v.candidates.length)) - GAP_P);
-    v.candidates.forEach((c, i) => {
-        const cy = listTop + i * (rowH + GAP_P);
-        out.push({ k: 'box', style: 'row', x: rx + 16, y: cy, w: rw - 32, h: rowH });
-        out.push({ k: 'head', id: c.id, x: rx + 26, y: cy + (rowH - 64) / 2, w: 64, h: 64 });
-        out.push({ k: 'text', text: c.name + '　' + c.rarity, size: 24, color: 'cream', bold: true, x: rx + 104, y: cy + 10, w: rw - 140, h: 32 });
-        out.push({ k: 'text', text: c.teach, size: 20, color: 'dim', x: rx + 104, y: cy + rowH - 36, w: rw - 140, h: 26 });
+    const confirmY = gy + gh - 74;
+    const hintY = confirmY - 34;
+    const pagerH = 44;
+    const pagerY = hintY - pagerH - 6;
+    const perPage = supportCandPerPage(pagerY - GAP_P - listTop, GAP_P);
+    const pages = Math.max(1, Math.ceil(v.candidates.length / perPage));
+    const page = clampCandPage(v.candPage, pages);
+    if (v.candidates.length === 0) {
+        out.push({ k: 'text', text: '沒有可選的支援卡', size: 22, color: 'dim', align: 'center', x: rx + 16, y: listTop + 40, w: rw - 32, h: 30 });
+    }
+    v.candidates.slice(page * perPage, page * perPage + perPage).forEach((c, k) => {
+        const i = page * perPage + k;
+        const cy = listTop + k * (SUPPORT_CAND_MIN_H + GAP_P);
+        // 點擊層先畫（底層），外觀盒子蓋在上面，整張都能點
+        out.push({ k: 'button', name: `SupportPick${i}`, action: `pick:${i}`, style: 'row', label: '', x: rx + 16, y: cy, w: rw - 32, h: SUPPORT_CAND_MIN_H });
+        out.push({ k: 'box', style: c.picked ? 'rowOn' : 'row', x: rx + 16, y: cy, w: rw - 32, h: SUPPORT_CAND_MIN_H });
+        const hd = 64;
+        out.push({ k: 'head', id: c.id, x: rx + 28, y: cy + (SUPPORT_CAND_MIN_H - hd) / 2, w: hd, h: hd });
+        out.push({ k: 'text', text: c.name + '　' + c.rarity, size: 24, color: 'cream', bold: true, x: rx + 110, y: cy + 22, w: rw - 170, h: 32 });
+        out.push({ k: 'text', text: c.teach, size: 20, color: 'dim', x: rx + 110, y: cy + SUPPORT_CAND_MIN_H - 52, w: rw - 170, h: 26 });
+        if (c.picked) out.push({ k: 'text', text: '已選', size: 20, color: 'hi', bold: true, align: 'right', x: rx + rw - 150, y: cy + 22, w: 110, h: 30 });
     });
-    out.push({ k: 'button', name: 'SupportConfirm', action: 'confirm', style: 'gold', label: v.confirmLabel, size: 28, disabled: !v.confirmEnabled, x: rx + 16, y: gy + gh - 74, w: rw - 32, h: 58 });
+    if (pages > 1) uxPager(f, out, { x: rx + 16, y: pagerY, w: rw - 32, h: pagerH }, page, pages, 'SupportCand');
+    if (v.hint) out.push({ k: 'text', text: v.hint, size: 20, color: 'red', bold: true, align: 'center', x: rx + 16, y: hintY, w: rw - 32, h: 26 });
+    out.push({ k: 'button', name: 'SupportConfirm', action: 'confirm', style: 'gold', label: v.confirmLabel, size: 28, disabled: !v.confirmEnabled, x: rx + 16, y: confirmY, w: rw - 32, h: 58 });
 }
 
 function supportPortrait(f: UxFrame, v: AcademySupportView, out: UxItem[]): void {
@@ -243,22 +279,35 @@ function supportPortrait(f: UxFrame, v: AcademySupportView, out: UxItem[]): void
             out.push({ k: 'text', text: s.name, size: 12, color: 'hi', bold: true, align: 'center', x: cx, y: ry + 54, w: cw, h: 18 });
             out.push({ k: 'text', text: s.line, size: 10, color: 'dim', align: 'center', x: cx, y: ry + 72, w: cw, h: 16 });
         } else {
-            out.push({ k: 'text', text: '空位', size: 13, color: 'dim', align: 'center', x: cx, y: ry + 38, w: cw, h: 20 });
+            out.push({ k: 'text', text: s.emptyLabel ?? '空位', size: 13, color: 'dim', align: 'center', x: cx, y: ry + 38, w: cw, h: 20 });
         }
     });
     cy += 2 * (ch + GAP_P) + GAP_P;
     out.push({ k: 'text', text: '候選支援卡', size: 14, color: 'hi', bold: true, x: x + pad, y: cy, w: iw, h: 20 });
     cy += 26;
     const btnH = 52;
-    const listEnd = y + h - pad - btnH - GAP_P;
-    const rowH = 56;
-    v.candidates.forEach((c, i) => {
-        const ry = cy + i * (rowH + 4);
-        if (ry + rowH > listEnd) return;
-        out.push({ k: 'box', style: 'row', x: x + pad, y: ry, w: iw, h: rowH });
-        out.push({ k: 'head', id: c.id, x: x + pad + 8, y: ry + 6, w: 44, h: 44 });
-        out.push({ k: 'text', text: c.name + '　' + c.rarity, size: 13, color: 'cream', bold: true, x: x + pad + 62, y: ry + 8, w: iw - 72, h: 20 });
-        out.push({ k: 'text', text: c.teach, size: 11, color: 'dim', x: x + pad + 62, y: ry + 30, w: iw - 72, h: 18 });
+    const confirmY = y + h - pad - btnH;
+    const hintY = confirmY - 28;
+    const pagerH = 36;
+    const pagerY = hintY - pagerH - 4;
+    const perPage = supportCandPerPage(pagerY - GAP_P - cy, GAP_P);
+    const pages = Math.max(1, Math.ceil(v.candidates.length / perPage));
+    const page = clampCandPage(v.candPage, pages);
+    if (v.candidates.length === 0) {
+        out.push({ k: 'text', text: '沒有可選的支援卡', size: 13, color: 'dim', align: 'center', x: x + pad, y: cy + 30, w: iw, h: 20 });
+    }
+    v.candidates.slice(page * perPage, page * perPage + perPage).forEach((c, k) => {
+        const i = page * perPage + k;
+        const ry = cy + k * (SUPPORT_CAND_MIN_H + GAP_P);
+        out.push({ k: 'button', name: `SupportPick${i}`, action: `pick:${i}`, style: 'row', label: '', x: x + pad, y: ry, w: iw, h: SUPPORT_CAND_MIN_H });
+        out.push({ k: 'box', style: c.picked ? 'rowOn' : 'row', x: x + pad, y: ry, w: iw, h: SUPPORT_CAND_MIN_H });
+        const hd = 64;
+        out.push({ k: 'head', id: c.id, x: x + pad + 10, y: ry + (SUPPORT_CAND_MIN_H - hd) / 2, w: hd, h: hd });
+        out.push({ k: 'text', text: c.name + '　' + c.rarity, size: 14, color: 'cream', bold: true, x: x + pad + 86, y: ry + 26, w: iw - 150, h: 22 });
+        out.push({ k: 'text', text: c.teach, size: 12, color: 'dim', x: x + pad + 86, y: ry + SUPPORT_CAND_MIN_H - 46, w: iw - 150, h: 20 });
+        if (c.picked) out.push({ k: 'text', text: '已選', size: 12, color: 'hi', bold: true, align: 'right', x: x + pad + iw - 70, y: ry + 26, w: 58, h: 20 });
     });
-    out.push({ k: 'button', name: 'SupportConfirm', action: 'confirm', style: 'gold', label: v.confirmLabel, size: 16, disabled: !v.confirmEnabled, x: x + pad, y: y + h - pad - btnH, w: iw, h: btnH });
+    if (pages > 1) uxPager(f, out, { x: x + pad, y: pagerY, w: iw, h: pagerH }, page, pages, 'SupportCand');
+    if (v.hint) out.push({ k: 'text', text: v.hint, size: 12, color: 'red', bold: true, align: 'center', x: x + pad, y: hintY, w: iw, h: 20 });
+    out.push({ k: 'button', name: 'SupportConfirm', action: 'confirm', style: 'gold', label: v.confirmLabel, size: 16, disabled: !v.confirmEnabled, x: x + pad, y: confirmY, w: iw, h: btnH });
 }

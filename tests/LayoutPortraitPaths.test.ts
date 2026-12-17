@@ -56,5 +56,14 @@ export function createLayoutPortraitPathsSuite(): TestSuite {
         for (const name of ['AvatarBox', 'Name', 'Rarity', 'Level']) assert.isTrue(row.children.some((c: any) => c.name === name), name);
         for (const c of row.children) assert.isTrue(c.widget.left + c.width <= 1012 && c.widget.top + c.height <= row.height, c.name);
     });
+
+    for (const screenId of ['clan-shrine-screen', 'honor-wall-panel-screen', 'wish-altar-screen']) {
+        suite.test(`${screenId} 直屏：字至少 34、按鈕至少 120 高`, () => {
+            const nodes = flat(portraitRoot(screenId));
+            const badLabels = nodes.filter((n) => n.type === 'label' && !(n.fontSize >= 34)).map((n) => n.name);
+            const badButtons = nodes.filter((n) => n.type === 'button' && !(n.height >= 120)).map((n) => n.name);
+            assert.equals('', [...badLabels, ...badButtons].join(','));
+        });
+    }
     return suite;
 }

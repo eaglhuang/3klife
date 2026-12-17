@@ -72,6 +72,7 @@ import { TerrainFeedbackTracker, terrainTagGradeOf } from '../../core/systems/Te
 import { terrainBattleHint, weatherBattleHint } from '../../core/systems/WeatherTerrainHint';
 import { TERRAIN_LABEL } from '../../ui/core/EnvScoutPresenter';
 import { finalizeQuickResolve, quickResolveOutcome } from '../runtime/BattleAutoResolve';
+import { isQaSkipBattleRequested, QA_SKIP_BATTLE_RESULT } from '../runtime/QaSkipBattle';
 import { deployedTroopsOf, quickResolveConfig, resolveEnemyReserve, type QuickResolveStage } from '../../core/systems/QuickResolveGate';
 import { FIELD_AUTO_BATTLE_JOURNAL } from '../../core/systems/OfflineBattleSnapshot';
 import { services } from '../../core/managers/ServiceLoader';
@@ -1870,6 +1871,14 @@ export class BattleUIBridge {
     if (!c.ctrl || !state || state.battleEndAnnounced) return;
     // 自動代打中再按＝跳過演出：先過極速決戰可用條件（PROG-2-9709），不可用就提示原因、維持自動代打
     if (this.autoPlay.active) {
+      // QA 略過戰鬥（?qa=skipbattle，預設關）：直接以勝結束，不計次、不檢查可用條件
+      if (isQaSkipBattleRequested((globalThis as any)?.window?.location?.search)) {
+        this.autoPlay.press();
+        saveBattleControlPrefs({ autoPlay: false });
+        this._syncAutoButton();
+        this._qaSkipBattle();
+        return;
+      }
       const gate = this._quickResolveGate();
       if (!gate.allowed) {
         this.appendLog(hlTranslate('battle.log.turbo_unavailable', '極速決戰不可用：{0}', gate.reason));
@@ -1949,6 +1958,15 @@ export class BattleUIBridge {
     };
     const duelActive = c.isDuelPanelActive || this.duelCapture !== null || c.ctrl?.isWaitingDuelPlacement === true;
     return { stage, duelActive, ...services().session.checkQuickResolve(stage, Date.now(), duelActive) };
+  }
+
+  /** QA 略過戰鬥：直接以 QA_SKIP_BATTLE_RESULT 結束戰鬥，走既有 BattleEnded → 結算。不計極速決戰次數。 */
+  private _qaSkipBattle(): void {
+    const state = this.ctx.ctrl?.state;
+    if (!state || state.battleEndAnnounced) return;
+    this.appendLog(AUTO_PLAY_SKIP_LINE);
+    state.battleEndAnnounced = true;
+    services().event.emit(EVENT_NAMES.BattleEnded, { result: QA_SKIP_BATTLE_RESULT.result, cause: QA_SKIP_BATTLE_RESULT.cause });
   }
 
   /**

@@ -8,7 +8,7 @@
  *
  * 數值（人數、步速）皆為 provisional，由 PM／美術後續調整。
  */
-import { Layers, Node } from 'cc';
+import { Layers, Node, resources, SpriteFrame, Texture2D } from 'cc';
 import { CivilianNpcView } from './CivilianNpcView';
 import { passerbyHome01 } from './PasserbyTalkModel';
 import type { TalkRect } from './PasserbyTalkModel';
@@ -86,6 +86,7 @@ export class CivilianStreetLayer {
         private readonly node: Node,
         private readonly diameter: number,
         private readonly glyphOf: (index: number) => string,
+        private readonly avatarPathOf: (index: number) => string | null,
     ) {}
 
     /** 掛到父節點（通常是生活層的世界節點）下；diameter 由外層依排版決定 */
@@ -95,11 +96,12 @@ export class CivilianStreetLayer {
         count: number = CIVILIAN_STREET.count,
         below: Node | null = null,
         glyphOf: (index: number) => string = () => '',
+        avatarPathOf: (index: number) => string | null = () => null,
     ): CivilianStreetLayer {
         const node = new Node('CivilianStreet');
         parent.addChild(node);
         if (below) node.setSiblingIndex(below.getSiblingIndex());
-        const layer = new CivilianStreetLayer(node, diameter, glyphOf);
+        const layer = new CivilianStreetLayer(node, diameter, glyphOf, avatarPathOf);
         node.layer = Layers.Enum.UI_2D;
         layer.addWalkers(count);
         return layer;
@@ -129,6 +131,17 @@ export class CivilianStreetLayer {
         return { x: left, y: b.y, w: right - left, h: b.h };
     }
 
+    /** Q 頭素材：有對應且讀得到才換上，讀不到維持圓牌字 */
+    private loadAvatar(view: CivilianNpcView, path: string | null): void {
+        if (!path) return;
+        resources.load(path, Texture2D, (err, tex) => {
+            if (err || !tex) return;
+            const frame = new SpriteFrame();
+            frame.texture = tex;
+            view.setAvatar(frame);
+        });
+    }
+
     public tick(dt: number): void {
         for (const w of this.walkers) {
             if (!w.view.root.active) continue;
@@ -149,6 +162,7 @@ export class CivilianStreetLayer {
         for (let i = 0; i < count; i++) {
             const view = new CivilianNpcView(this.node, this.diameter);
             view.setIdentity({ kind: 'passerby', glyph: this.glyphOf(start + i) });
+            this.loadAvatar(view, this.avatarPathOf(start + i));
             toUiLayer(view.root);
             const w: Walker = { view, x: 0, dir: (start + i) % 2 === 0 ? 1 : -1, home: passerbyHome01(start + i), lane: (start + i) % 3, talking: false };
             this.walkers.push(w);

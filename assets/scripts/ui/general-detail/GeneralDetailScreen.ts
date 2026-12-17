@@ -43,6 +43,8 @@ export interface GeneralDetailHandlers {
     onGacha(): void;
     /** 點亮下一階；等待期間不收第二次點擊，做完自動重畫 */
     onAwaken(generalId: string): void | Promise<unknown>;
+    /** 關係頁入口鈕：開「武將詳情・關係」獨立頁 */
+    onOpenRelations?(): void;
 }
 
 type Popup = { kind: 'bond'; row: BondRow } | { kind: 'move'; move: MoveView } | { kind: 'bio'; text: string };
@@ -506,6 +508,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
             this._text(`bondC${i}`, `${item.relation} ›`, { x: r.x + r.w - 180, y: r.y, w: 158, h: r.h }, 31, C.accent, 'right');
             this._hot(`bond${i}`, r, () => this._open({ kind: 'bond', row: item }));
         });
+        this._button('bondsAll', R.all, { label: t('bonds_all'), size: 30, kind: 'dark', press: () => this._handlers?.onOpenRelations?.() });
         if (view.rows.length > 0) return;
         const r = R.empty;
         this._card(r);

@@ -2,7 +2,7 @@
  * LobbyPopupLayer.test.ts — 大廳彈窗層序：彈窗永遠在殿內之上（PROG-2-11137）
  */
 import { assert, TestSuite } from './TestRunner';
-import { isDecisionPopupOpen, isPopupCovered, planPopupsAboveHall, type LobbyLayerChild } from '../assets/scripts/ui/scenes/LobbyPopupLayer';
+import { effectiveLayerChildren, isDecisionPopupOpen, isPopupCovered, planPopupsAboveHall, type LobbyLayerChild } from '../assets/scripts/ui/scenes/LobbyPopupLayer';
 
 const on = (name: string): LobbyLayerChild => ({ name, active: true });
 const off = (name: string): LobbyLayerChild => ({ name, active: false });
@@ -72,6 +72,28 @@ export function createLobbyPopupLayerSuite(): TestSuite {
         assert.isFalse(isPopupCovered([on('LobbyHallHost'), on('PrisonerPopupHost')], 'PrisonerPopupHost'));
         assert.isFalse(isPopupCovered([on('LobbyHallHost'), on('PrisonerPopupHost'), on('ToastContainer')], 'PrisonerPopupHost'));
         assert.isTrue(isPopupCovered([on('PrisonerPopupHost'), off('LobbyHallHost'), on('DailyReportHost')], 'PrisonerPopupHost'), '別的彈窗在上面也算蓋住');
+    });
+
+    suite.test('重現第 12 版卡死：諸侯來訪宿主常駐啟用且抬到俘虜頁之上，即使面板已收起，舊判斷仍說俘虜頁被蓋（PROG-2-12475）', () => {
+        const raw = [on('LobbyHallHost'), on('PrisonerPopupHost'), on('LordInteractionHost')];
+        assert.isTrue(isPopupCovered(raw, 'PrisonerPopupHost'), '原始節點狀態：會被判成蓋住');
+    });
+
+    suite.test('常駐宿主面板收起：不算擋住俘虜頁，俘虜頁可點；也不再把它抬起', () => {
+        const raw = [on('LobbyHallHost'), on('PrisonerPopupHost'), on('LordInteractionHost')];
+        const shown = effectiveLayerChildren(raw, () => false);
+        assert.isFalse(isPopupCovered(shown, 'PrisonerPopupHost'));
+        same(planPopupsAboveHall(shown), []);
+    });
+
+    suite.test('常駐宿主面板真的開著：仍算擋住俘虜頁（同一時間只開一個窗）', () => {
+        const raw = [on('LobbyHallHost'), on('PrisonerPopupHost'), on('LordInteractionHost')];
+        assert.isTrue(isPopupCovered(effectiveLayerChildren(raw, (name) => name === 'LordInteractionHost'), 'PrisonerPopupHost'));
+    });
+
+    suite.test('effectiveLayerChildren：只改常駐宿主，其他節點原樣', () => {
+        const mapped = effectiveLayerChildren([off('DailyReportHost'), on('SeasonChronicleHost')], () => false);
+        assert.equals(JSON.stringify([off('DailyReportHost'), on('SeasonChronicleHost')]), JSON.stringify(mapped));
     });
 
     suite.test('isDecisionPopupOpen：俘虜、紅顏路線、提親任一開著 → 日報不自己跳出來；都沒開或只是關著 → 可以開', () => {

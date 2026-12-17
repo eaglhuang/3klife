@@ -46,6 +46,7 @@ export function toLordInteractionEvent(ev: WorldStageEvent): LordInteractionEven
         actorFactionId: ev.nationId,
         targetFactionId: ev.targetNationId,
         headlineKey: ev.headlineKey,
+        ...(ev.headlineVars ? { headlineVars: { ...ev.headlineVars } } : {}),
         involvesPlayer: ev.involvesPlayer,
         effects: ev.effects.map((e) => ({ factionId: e.factionId, stat: e.stat, delta: e.delta })),
         playerChoices: ev.playerChoices?.map((c) => ({

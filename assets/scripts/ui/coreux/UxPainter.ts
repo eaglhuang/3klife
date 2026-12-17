@@ -1,16 +1,14 @@
 // @spec-source → 季報信箱與日報新畫面（PROG-2-12399）
 /**
  * UxPainter — 把 UxDraw 的畫面清單畫成節點。節點依種類各自重複使用，換頁、換信只改內容不重建；
- * 圖片只載正在看的，換掉或 clear() 時先清掉 Sprite 再還給快取。
+ * 圖片只載正在看的，換掉或 clear() 時只清掉自己的 Sprite，不釋放共用快取的立繪。
  *
  * Unity 對照：一個帶物件池的 View，SetItems() 後把用不到的 GameObject 設 inactive。
  */
 import { Button, Color, Graphics, Label, Mask, Node, Sprite, SpriteFrame, UIOpacity, UITransform } from 'cc';
 import { getBigImageCache } from '../../core/bigimage/BigImageLoaderCc';
 import type { BigImageHandle } from '../../core/bigimage/BigImageCache';
-import { services } from '../../core/managers/ServiceLoader';
 import { avatarTalkFrameColor } from '../../core/systems/AvatarTalkHead';
-import { portraitCandidates } from '../../core/systems/GeneralArtPaths';
 import { generalGenderOf, loadAvatarTalkHead, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
 import { uxCover, UX_LINE, type UxBox, type UxButton, type UxFrame, type UxHead, type UxImage, type UxItem, type UxText } from './UxDraw';
 import { UX_BOX, UX_BUTTON, UX_DISABLED, UX_FRAME, UX_HEAD, UX_TEXT, type UxPaint } from './UxStyle';
@@ -304,23 +302,19 @@ export class UxPainter {
         slot.heroId = id;
         if (!id) return;
         void loadGeneralPortrait(id).then((frame) => {
-            if (!frame) return;
-            if (slot.node.isValid && slot.heroId === id) { slot.hero.spriteFrame = frame; return; }
-            this._dropPortrait(id);
+            if (slot.node.isValid && slot.heroId === id && frame) slot.hero.spriteFrame = frame;
         }).catch(() => undefined);
     }
 
+    /**
+     * 只把自己的 Sprite 指向空，不對立繪快取呼叫 releaseAsset：
+     * loadGeneralPortrait 與大廳主將、立繪展示等共用同一個快取 key，沒有逐使用者的引用計數，
+     * 這裡若釋放，會把別處仍掛著的 SpriteFrame 銷毀（PROG-2-12481，大廳主將貼圖變 null、主迴圈凍結）。
+     * 快取交給 ResourceManager 既有的 LRU 管理。
+     */
     private _releaseHero(slot: ImageSlot): void {
-        const old = slot.heroId;
         slot.heroId = '';
-        const shown = !!slot.hero.spriteFrame;
         slot.hero.spriteFrame = null;
-        if (old && shown) this._dropPortrait(old);
-    }
-
-    /** 立繪一張約 6MB，不留在共用快取；別的畫面正在用的話有它自己的引用，不會被收走 */
-    private _dropPortrait(id: string): void {
-        for (const path of portraitCandidates(id)) services().resource.releaseAsset(path);
     }
 
     private _releaseImage(slot: ImageSlot): void {
