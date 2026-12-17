@@ -15,6 +15,7 @@ function setup(gems = 500) {
     const ctx = {
         node: {}, session: () => session, lookup: (key: string) => key, bringToFront: () => undefined,
         gems: () => wallet, spendGems: (n: number) => { if (wallet < n) return false; wallet -= n; return true; },
+        grantItem: (id: string, n: number) => session.addItem(id, n, 'SHOP'),
         now: () => 1_000, useLongevityPill: (t: { id: string }) => { log.push(`pill ${t.id}`); return Promise.resolve('ok'); },
         openWish: () => { log.push('wish'); }, openShop: () => { log.push('shop'); }, refresh: () => { log.push('refresh'); },
     } as unknown as LobbyStorageContext;

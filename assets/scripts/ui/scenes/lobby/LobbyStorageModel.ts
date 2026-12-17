@@ -22,6 +22,7 @@ export interface LobbyStorageContext {
     /** 大廳實際扣款的那個錢包（靈玉） */
     gems(): number;
     spendGems(amount: number): boolean;
+    grantItem(itemId: string, quantity: number, source: 'SHOP'): unknown;
     now(): number;
     /** 延壽丹等：對選中的武將使用，回傳提示文字 */
     useLongevityPill(target: { id: string; name: string }): Promise<string>;
@@ -78,7 +79,7 @@ export function warehouseHostOf(ctx: LobbyStorageContext): LobbyWarehouseHost {
         expand: () => {
             const cost = warehouseExpandGemCost(ctx.session().warehouseExpansions);
             if (!ctx.spendGems(cost)) return false;
-            void ctx.session().addItem(WAREHOUSE_EXPANSION_ITEM, 1, 'SHOP');
+            void ctx.grantItem(WAREHOUSE_EXPANSION_ITEM, 1, 'SHOP');
             return true;
         },
         setLocked: (inventoryId, locked) => ctx.session().setInventoryLocked(inventoryId, locked),

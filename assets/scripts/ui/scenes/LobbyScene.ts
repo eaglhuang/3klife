@@ -4351,6 +4351,7 @@ export class LobbyScene extends Component {
             bringToFront: (node) => this._bringNodeToFront(node),
             gems: () => gacha.getCurrencyAmount('gems'),
             spendGems: (amount) => gacha.spendCurrency('gems', amount),
+            grantItem: (itemId, quantity, source) => services().session.addItem(itemId, quantity, source),
             now: () => Date.now(),
             useLongevityPill: (target) => new LongevityPillController({ session: services().session }).use(target.id, target.name),
             openWish: () => this._openWishAltar(),
