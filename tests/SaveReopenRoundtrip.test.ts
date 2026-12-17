@@ -156,6 +156,59 @@ export function createSaveReopenRoundtripSuite(): TestSuite {
         assert.equals(JSON.stringify(unread.seasonChronicle), JSON.stringify(read.seasonChronicle));
     });
 
+    suite.test('關掉市井奇遇→自動存檔→重開→打開：待選的還能選一次，已答的仍是已答，獎勵都不重發（PROG-2-12452）', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const on = (roster: GeneralConfig[]): GameSession => { const s = open(adapter, roster); s.setStreetEncounterEnabled(true); s.setChronicleRandom(() => 0.99); return s; };
+        const off = (): GameSession => { const s = open(adapter, []); s.setStreetEncounterEnabled(false); return s; };
+        const purse = (): { left: number; gold: () => number; spendGold: (n: number) => boolean } => {
+            const p = { left: 500, gold: () => p.left, spendGold: (n: number) => { p.left -= n; return true; } };
+            return p;
+        };
+        // 關著開一次、靠自動存檔寫回，期間不能作答
+        const playWhileOff = async (tag: string): Promise<void> => {
+            const s = off();
+            assert.isTrue(await s.load());
+            assert.equals(null, s.seasonChronicle.encounterId, `${tag}：關著不顯示`);
+            const p = purse();
+            const fame = s.fame;
+            assert.isFalse((await s.resolveCityEncounter(0, p)).ok, `${tag}：關著不能作答`);
+            assert.equals(500, p.left);
+            assert.equals(fame, s.fame);
+            await s.toggleFavorite('liu-bei');
+            await settle();
+        };
+
+        const first = on([general('zhao-yun'), general('liu-bei')]);
+        await first.advanceSeason();
+        const pendingId = first.seasonChronicle.encounterId;
+        assert.equals('TAOIST', pendingId ?? '', '前提：待選的是避世道人（聲望 +30）');
+        await settle();
+        await playWhileOff('待選');
+
+        const again = on([]);
+        assert.isTrue(await again.load());
+        assert.equals(pendingId, again.seasonChronicle.encounterId);
+        assert.equals(null, again.seasonChronicle.encounterChoice, '待選的仍是待選');
+        const fameBefore = again.fame;
+        const paid = purse();
+        assert.isTrue((await again.resolveCityEncounter(0, paid)).ok);
+        assert.equals(480, paid.left);
+        assert.equals(fameBefore + 30, again.fame, '獎勵發一次');
+        await settle();
+        await playWhileOff('已答');
+
+        const last = on([]);
+        assert.isTrue(await last.load());
+        assert.equals(pendingId, last.seasonChronicle.encounterId);
+        assert.equals(0, last.seasonChronicle.encounterChoice, '已答的仍是已答');
+        assert.equals(fameBefore + 30, last.fame, '重開不重發');
+        const repeat = purse();
+        assert.isFalse((await last.resolveCityEncounter(0, repeat)).ok, '不能再答一次');
+        assert.equals(500, repeat.left);
+        assert.equals(fameBefore + 30, last.fame);
+        assert.isFalse(last.chronicleShouldOpen('daily-first-login'));
+    });
+
     suite.test('設定：音樂、音效、減少動態、頓格、自動暫停、倍速、自動代打、季末自動演出，重開後照舊；重新開始一局也不動', async () => {
         await withLocalStorage(async () => {
             const audio = new AudioSystem();
