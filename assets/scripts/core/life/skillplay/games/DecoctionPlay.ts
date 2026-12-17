@@ -98,6 +98,7 @@ class DecoctionInstance implements SkillPlayInstance {
             parts,
             statusKey: 'life.play.decoction.status', statusArgs: [String(Math.round(this.fire * 100)), String(Math.round(this.density * 100))],
             twistKey: `life.play.decoction.twist.${this.recipeIdx}`, twistArgs: [],
+            progress: this.density,
         };
     }
 
