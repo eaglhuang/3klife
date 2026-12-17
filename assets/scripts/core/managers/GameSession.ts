@@ -316,7 +316,7 @@ import { applyDuplicatePull, RebirthPullResult } from '../systems/Rebirth';
 import { applyInfusionStats, bloodlineInfusionGrant, tallyInfusionLevelOf, type InfusionRecord } from '../systems/DuplicatePullRouting';
 import { bondedMercenaryGeneralIds, duplicatePopupGeneralIds, mercenaryRebirthStatCap } from '../systems/MercenaryRebirth';
 import { randomizePulledTactics } from '../systems/TacticRandomization';
-import { resolveReleaseEpiphanyWithTactic, type ReleaseEpiphanyTacticResult } from '../systems/ReleaseEpiphany';
+import { RELEASE_EPIPHANY_MIN_ROSTER, RELEASE_EPIPHANY_SUPPLY_COST, resolveReleaseEpiphanyWithTactic, type ReleaseEpiphanyTacticResult } from '../systems/ReleaseEpiphany';
 import { withUltimateUnlockState } from '../systems/UltimateSlotUnlock';
 import { offlineBehaviorJournalEntry } from '../systems/OfflinePersonalityBehavior';
 import { MentorDuplicateOutcome, overflowToastText, resolveMentorDuplicate } from '../systems/MentorOverflow';
@@ -4633,7 +4633,11 @@ export class GameSession implements AcademyRecordPort {
         return imprisonedRansomRefusedLine(entry.targetName, offer.nationName);
     }
 
-    public async resolvePrisoner(targetUid: string, decision: PowDecision, options: { gold?: number } = {}): Promise<(PowResolution & { epiphany?: ReleaseEpiphanyTacticResult }) | null> {
+    /**
+     * options.askEpiphany：放走時不自動頓悟，改回 epiphanyOffer（花多少黃金），由呼叫端問過玩家，按「學」才呼叫 acceptReleaseEpiphany。
+     * 沒給時維持原行為（直接頓悟並把花費併入 goldSpent）。
+     */
+    public async resolvePrisoner(targetUid: string, decision: PowDecision, options: { gold?: number; askEpiphany?: boolean } = {}): Promise<(PowResolution & { epiphany?: ReleaseEpiphanyTacticResult; epiphanyOffer?: { cost: number } }) | null> {
         const pending = this._prison.pending.find((p) => p.record.targetUid === targetUid);
         if (!pending) return null;
         const resolution = resolvePowDecision(pending.record, decision, {
@@ -4699,11 +4703,26 @@ export class GameSession implements AcademyRecordPort {
             await this.addGenerals([{ ...pending.target }]);
         }
         // 放走敵將頓悟（LVL-13，PROG-2-1996）：軍資 = 呼叫端傳入的黃金；實際花費併入 goldSpent 讓呼叫端照扣
-        const epiphany = resolution.released ? this._applyReleaseEpiphany(options.gold ?? 0) : null;
+        const offer = options.askEpiphany && resolution.released && this.releaseEpiphanyAvailable(options.gold ?? 0) ? { cost: RELEASE_EPIPHANY_SUPPLY_COST } : null;
+        const epiphany = resolution.released && !options.askEpiphany ? this._applyReleaseEpiphany(options.gold ?? 0) : null;
         if (this._autoSave && this._save) {
             await this.save();
         }
+        if (offer) return { ...resolution, epiphanyOffer: offer };
         return epiphany ? { ...resolution, goldSpent: resolution.goldSpent + epiphany.suppliesSpent, epiphany } : resolution;
+    }
+
+    /** 放走頓悟的門檻判斷（不動資料、不擲亂數）：存活非教官卡武將夠多、軍資（黃金）夠花 */
+    public releaseEpiphanyAvailable(supplies: number): boolean {
+        const living = this._roster.getAll().filter((g) => !isGeneralDead(g) && (g as GeneralConfig & { isMentorCard?: boolean }).isMentorCard !== true);
+        return living.length >= RELEASE_EPIPHANY_MIN_ROSTER && supplies >= RELEASE_EPIPHANY_SUPPLY_COST;
+    }
+
+    /** 玩家按「學」之後才執行頓悟；回傳結果（suppliesSpent 由呼叫端從錢包扣）。沒觸發回 null，不動任何資料 */
+    public async acceptReleaseEpiphany(supplies: number): Promise<ReleaseEpiphanyTacticResult | null> {
+        const result = this._applyReleaseEpiphany(supplies);
+        if (result && this._autoSave && this._save) await this.save();
+        return result;
     }
 
     /**

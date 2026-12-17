@@ -464,6 +464,7 @@ import { LobbyBagPanels } from './lobby/LobbyBagPanels';
 import { LobbyStorageWire } from './lobby/LobbyStorageWire';
 import { needsOriginPick, openOriginRegionPick } from '../coreux/OriginRegionOpening';
 import type { OriginPickPage } from '../coreux/OriginPickPage';
+import { EpiphanyCardPage } from '../coreux/EpiphanyCardPage';
 import { LongevityPillController } from '../core/LongevityPillController';
 import { LobbyRecordsPanels } from './lobby/LobbyRecordsPanels';
 import { breedText, toastPregnantMother, seasonClockOf, seasonText, applySubMenuLayout, alignSubMenuToHall } from './lobby/LobbySceneHelpers';
@@ -618,6 +619,7 @@ export class LobbyScene extends Component {
     private _rivalWire: LobbyRivalWire | null = null;
     private _storageWire: LobbyStorageWire | null = null;
     private _originPick: OriginPickPage | null = null;
+    private _epiphanyCard: EpiphanyCardPage | null = null;
     /** 幕府大廳（UI-2-0149）：另開入口，與主大廳並存 */
     private _lobbyHallHost: UIScreenPreviewHost | null = null;
     private _lobbyHall: LobbyHallScreenBinder | null = null;
@@ -6908,6 +6910,13 @@ export class LobbyScene extends Component {
                 spendGold: (amount) => gacha.spendCurrency('gold', amount),
             },
             translate: (key, fallback, ...args) => battleTr(key, fallback, ...args),
+            // 放走後的頓悟先問再扣：小卡按「學」才扣 500 黃金（PROG-2-12450）
+            askEpiphany: (offer) => {
+                const root = this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node;
+                if (!this._epiphanyCard) this._epiphanyCard = new EpiphanyCardPage(root, (key, ...args) => services().i18n.t(key, ...args));
+                this._bringNodeToFront(this._epiphanyCard.node);
+                return this._epiphanyCard.ask(offer);
+            },
         });
         this._prisoner = prisoner;
 

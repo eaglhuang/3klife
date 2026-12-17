@@ -12,6 +12,7 @@
  * 所有 texts / actives / enabled 的 key 等於 prisoner-disposal-main(.portrait).json 的節點 id（測試會逐一比對）。
  * 文案走 i18n ID（ui.pow.disp.*），找不到譯文時用 fallback 中文。
  */
+import { settleEpiphanyOffer } from './PrisonerEpiphanyAsk';
 import { prisonerGiftFailLine, prisonerGiftLine, PRISONER_GIFT_GOLD, type PrisonerGiftResult } from '../../core/systems/PrisonerGift';
 import type { MilitaryReserve } from '../../core/systems/MilitaryReserve';
 import {
@@ -45,13 +46,16 @@ export interface PrisonerDisposalDeps {
         readonly prison: PrisonState;
         readonly military: MilitaryReserve;
         readonly territoryLevel?: number;
-        resolvePrisoner(targetUid: string, decision: PowDecision, options?: { gold?: number }): Promise<PowResolution | null>;
+        resolvePrisoner(targetUid: string, decision: PowDecision, options?: { gold?: number; askEpiphany?: boolean }): Promise<(PowResolution & { epiphanyOffer?: { cost: number } }) | null>;
         giftPrisoner(targetUid: string, gold: number): Promise<PrisonerGiftResult | null>;
+        acceptReleaseEpiphany?(supplies: number): Promise<{ suppliesSpent: number } | null>;
     };
     wallet: {
         gold(): number;
         spendGold(amount: number): boolean;
     };
+    /** 放走後的頓悟小卡：回 true＝按「學」；沒給就維持舊行為（直接頓悟扣款） */
+    askEpiphany?: (offer: { cost: number; gold: number }) => Promise<boolean>;
     /** i18n 查詢（key, fallback, ...args）；沒給就直接用 fallback */
     translate?: (key: string, fallback: string, ...args: (string | number)[]) => string;
 }
@@ -125,9 +129,10 @@ export class PrisonerDisposalController {
         if (this._phase !== 'choose' || !current || !this._selected) return null;
         const decision = this._selected;
         if (!this._optionState(current, decision).enabled) return null;
-        const resolution = await this._deps.session.resolvePrisoner(current.record.targetUid, decision, { gold: this._deps.wallet.gold() });
+        const resolution = await this._deps.session.resolvePrisoner(current.record.targetUid, decision, { gold: this._deps.wallet.gold(), askEpiphany: !!this._deps.askEpiphany });
         if (!resolution) return null;
         if (resolution.goldSpent > 0) this._deps.wallet.spendGold(resolution.goldSpent);
+        await settleEpiphanyOffer(this._deps, resolution.epiphanyOffer);
         const line = powResultLine(resolution);
         if (resolution.ok) {
             this._phase = 'result';
