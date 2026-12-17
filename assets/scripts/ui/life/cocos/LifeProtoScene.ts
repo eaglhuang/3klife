@@ -16,6 +16,8 @@ import { LifeFirstVisitHintView } from './LifeFirstVisitHintView';
 import { LifeTreasuryBar } from './LifeTreasuryBar';
 import { LifeStreetTopBar } from './LifeStreetTopBar';
 import { LifeTalkPage } from './LifeTalkPage';
+import { LifeStreetEncounter } from './LifeStreetEncounter';
+import { encounterTimeOfDay } from '../../../core/life/StreetEncounterPlay';
 import { GiftPickPanel } from '../../components/character-ds3/GiftPickPanel';
 import { GIFT_TAGS, type GiftTag } from '../../../core/dialogue/GiftReactionService';
 import cityNameJson from '../../../../resources/data/life-city-map.luoyang.json';
@@ -330,6 +332,7 @@ export class LifeProtoScene extends Component {
     private walletHud: WalletHud | null = null;
     private topBar: LifeStreetTopBar | null = null;
     private talk: LifeTalkPage | null = null;
+    private streetEncounter: LifeStreetEncounter | null = null;
     private giftPanel: GiftPickPanel | null = null;
     private btnFind: Node | null = null;
     private btnFindLabel: Label | null = null;
@@ -874,7 +877,7 @@ export class LifeProtoScene extends Component {
         const visit = this.opts.visit;
         const hud = this.hud;
         const ui = this.node.getComponent(UITransform);
-        if (!ui || this.talk) return; // 說話頁開著時，冒泡上來的點擊不再挑下面的人
+        if (!ui || this.talk || this.streetEncounter?.busy) return; // 說話頁開著時，冒泡上來的點擊不再挑下面的人
         const loc = e.getUILocation();
         const local = ui.convertToNodeSpaceAR(new Vec3(loc.x, loc.y, 0));
         const hit = this.actorAt(local.x, local.y);
@@ -924,17 +927,15 @@ export class LifeProtoScene extends Component {
                 subtitle: `${place}　${this.t(`life.panel.slot.${slotOfSeq(this.slotSeq) - 1}`)}`,
                 name,
                 bondLabel: this.tr('life.talk.bond', '交情'),
-                chat: this.tr('life.talk.chat', '閒聊'),
-                chatSub: this.tr('life.talk.chat_sub', '聊兩句'),
-                gift: this.t('ui.gift.button'),
-                giftSub: this.tr('life.talk.gift_sub', '挑一樣東西當禮物'),
             },
             portraitPaths: [`sprites/generals/${file}_portrait/texture`, `sprites/generals/avatars/${file}_avatar/texture`],
             bond: this.bondRatio(realId),
             line: this.nextChatLine(a),
             onBack: () => this.closeTalk(),
-            onChat: () => this.talk?.setLine(this.nextChatLine(a)),
-            onGift: () => this.openTalkGift(realId),
+            buttons: [
+                { name: 'TalkChat', title: this.tr('life.talk.chat', '閒聊'), sub: this.tr('life.talk.chat_sub', '聊兩句'), primary: true, onTap: () => this.talk?.setLine(this.nextChatLine(a)) },
+                { name: 'TalkGift', title: this.t('ui.gift.button'), sub: this.tr('life.talk.gift_sub', '挑一樣東西當禮物'), onTap: () => this.openTalkGift(realId) },
+            ],
         });
     }
 
@@ -1702,7 +1703,22 @@ export class LifeProtoScene extends Component {
         const hideOnStreet = !!this.opts.visit && this.practiceSceneId === STREET_SCENE_ID;
         for (const ps of this.practiceSpots) ps.node.active = !hideOnStreet && ps.spot.sceneId === this.practiceSceneId;
         this.signs?.setScene(this.practiceSceneId);
+        this.refreshStreetEncounter();
         this.showMoneyFor(this.practiceSceneId);
+    }
+
+    /** 大街奇遇只給玩家；第一次逛街還在找人時先不冒出來 */
+    private refreshStreetEncounter(): void {
+        const visit = this.opts.visit;
+        if (!visit) return;
+        this.streetEncounter ??= new LifeStreetEncounter({
+            parent: this.node,
+            size: () => ({ w: this.w, h: this.h }),
+            tr: (key, fallback) => this.tr(key, fallback),
+            t: this.t,
+        });
+        const onStreet = this.practiceSceneId === STREET_SCENE_ID && visit.phase !== 'searching';
+        this.streetEncounter.setOnStreet(onStreet, this.quarter, this.slotSeq, encounterTimeOfDay(slotOfSeq(this.slotSeq) - 1));
     }
 
     /** 回到某格的站位（換尺寸時） */
@@ -1954,6 +1970,7 @@ export class LifeProtoScene extends Component {
 
     public onDestroy(): void {
         this.closeTalk();
+        this.streetEncounter?.close();
         this.releaseSceneArt();
         for (const tex of this.headTextures) tex.decRef();
         this.headTextures.length = 0;
