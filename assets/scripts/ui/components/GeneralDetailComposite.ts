@@ -15,6 +15,7 @@ import { GearSlotPickController } from '../core/GearSlotPickController';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { CocosCompositeRenderer } from '../platform/cocos/CocosCompositeRenderer';
 import { UIVariantRouter } from '../core/UIVariantRouter';
+import { closeGeneralDetailPortraitScreen, openGeneralDetailPortraitScreen } from '../general-detail/GeneralDetailPortraitWire';
 
 const { ccclass } = _decorator;
 
@@ -29,6 +30,8 @@ export class GeneralDetailComposite extends CompositePanel {
     public onRequestCycle: ((step: number) => void) | null = null;
     /** DS3 切分頁後通知呼叫端，讓掛在面板上的附加按鈕重新綁定 */
     public onDs3TabSwitched: ((tab: TabKey) => void) | null = null;
+    /** 直屏新畫面要攔返回鈕時設（回傳 true 代表攔下來） */
+    public onRequestCloseIntercept: (() => boolean) | null = null;
 
     private _isMounted = false;
     private _activeTab: TabKey = 'Overview';
@@ -156,6 +159,8 @@ export class GeneralDetailComposite extends CompositePanel {
                 activeTab: this._activeTab,
                 screenId: 'character-ds3-main',
             });
+            // 直屏新畫面（開關預設關，關著或橫屏時函式直接回 false）
+            void openGeneralDetailPortraitScreen(this, config);
             return;
         }
 
@@ -192,10 +197,14 @@ export class GeneralDetailComposite extends CompositePanel {
     }
 
     public hide(): void {
+        closeGeneralDetailPortraitScreen();
         this.node.active = false;
     }
 
     public requestClose(): void {
+        if (this.onRequestCloseIntercept?.()) {
+            return;
+        }
         if (this.onRequestClose) {
             this.onRequestClose();
             return;
@@ -221,6 +230,7 @@ export class GeneralDetailComposite extends CompositePanel {
     }
 
     protected onDestroy(): void {
+        closeGeneralDetailPortraitScreen();
         if ((this.node as Node & { isValid?: boolean }).isValid) {
             this.unmount();
         }
@@ -263,6 +273,15 @@ export class GeneralDetailComposite extends CompositePanel {
             });
         }
         this._syncDs3TabVisualState();
+    }
+
+    /** 直屏新畫面的裝備頁：切到裝備分頁，回傳裝著裝備內容的舊節點（ContentSlot） */
+    public async showEquipSlotForPortrait(): Promise<Node | null> {
+        if (!this._isDs3Active()) {
+            return null;
+        }
+        await this._switchToDs3Tab('Equip', null);
+        return this._resolveDs3ContentSlotHost();
     }
 
     /** 內容以外的設定改變時，重畫目前的 DS3 分頁 */

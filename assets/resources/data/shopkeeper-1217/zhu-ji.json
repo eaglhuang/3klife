@@ -1,0 +1,12 @@
+{
+ "schema": "shopkeeper.v1",
+ "generalId": "zhu-ji",
+ "lines": {
+  "tavern": [
+   "來來來，喝一杯，您爹當年也愛坐這個位子。"
+  ],
+  "teahouse": [],
+  "smithy": [],
+  "pharmacy": []
+ }
+}

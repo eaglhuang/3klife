@@ -400,7 +400,7 @@ export interface PlayerSaveSnapshot {
     /** 轉蛋錢包（玉／黃金／召喚券）；後加的選填欄位，舊檔讀回為 undefined（由轉蛋服務改讀舊 localStorage 一次）（PROG-2-0338） */
     gachaWallet?: GachaWalletSave;
     /** 名聲等非軍備資源（暫定）；後加的選填欄位，舊檔讀回補 0 */
-    resources?: { fame: number; scorePoints?: number; autoNurtureTickets?: number; mainlineNurtureClearedOnce?: boolean; firstBattleCleared?: boolean; openingRedFaceShown?: boolean; mentorGuideDone?: boolean; mentorUnlockPromptShown?: boolean; yearEndCeremonySeen?: boolean; yearSilverIncome?: number; lastCeremonyScore?: { year: number; score: number }; yearEndDefenseYear?: number; yearEndDefenseResult?: YearEndDefenseResult };
+    resources?: { fame: number; scorePoints?: number; autoNurtureTickets?: number; mainlineNurtureClearedOnce?: boolean; firstBattleCleared?: boolean; openingRedFaceShown?: boolean; mentorGuideDone?: boolean; mentorUnlockPromptShown?: boolean; firstBattleTicketGranted?: boolean; yearEndCeremonySeen?: boolean; yearSilverIncome?: number; lastCeremonyScore?: { year: number; score: number }; yearEndDefenseYear?: number; yearEndDefenseResult?: YearEndDefenseResult };
     /** 內政本季紀錄（同季只能選一項）；後加的選填欄位，舊檔讀回為空紀錄 */
     domestic?: DomesticSeasonLog;
     /** 本季治理事件；後加的選填欄位，舊檔讀回視為沒有事件（PROG-2-1773） */
@@ -425,6 +425,8 @@ export interface PlayerSaveSnapshot {
     worldStage?: WorldStageSave;
     /** 玩家開局自選的出身 id（勢力圖根據地依此決定）；後加的選填欄位，舊檔讀回為未選（預設荊州） */
     playerOriginId?: string;
+    /** 玩家自選的根據地州 id（與出身分開存）；後加的選填欄位，舊檔讀回為未存，根據地改依出身推 */
+    playerSeatId?: string;
     /** 天下勢力圖州歸屬（州 id → 持有者 id）；後加的選填欄位，舊檔讀回為空，載入後依勢力重算（PROG-2-10479，provisional） */
     hallMapOwners?: Record<string, string>;
     /** 傭兵存檔包（試用、薪水、冷卻）；後加的選填欄位，舊檔讀回為空包（MERC-01） */
@@ -481,6 +483,8 @@ export interface PlayerSaveSnapshot {
     breedingBirthRecords?: BreedingBirthRecord[];
     /** 親子好感、天賦小名碎片、同窗好友旗標（PROG-2-10058）；空帳本不寫，舊檔缺值讀回為空帳本，版號不升（自帶 v） */
     bloodlineChildLedger?: BloodlineChildLedgerState;
+    /** 茶館打聽到的人（只在那一季有效）；沒打聽過就不寫 */
+    findInquiries?: { season: number; ids: string[] };
     /** 新手樂趣四功能（FUN-01～04，PROG-2-10177）去重與輪替狀態；空狀態不寫，舊檔缺值讀回為空 */
     funState?: FunState;
     /** 桃園結義盟約與割袍斷義（PROG-2-10207）；空狀態不寫，舊檔缺值讀回為空 */
@@ -830,6 +834,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(snapshot.commandOutbox !== undefined && snapshot.commandOutbox !== null && typeof snapshot.commandOutbox === 'object' ? { commandOutbox: snapshot.commandOutbox } : {}),
         ...(snapshot.funState !== undefined && !isEmptyFunState(normalizeFunState(snapshot.funState)) ? { funState: normalizeFunState(snapshot.funState) } : {}),
         ...(isEmptyChildLedger(normalizeChildLedger(snapshot.bloodlineChildLedger)) ? {} : { bloodlineChildLedger: normalizeChildLedger(snapshot.bloodlineChildLedger) }),
+        ...(snapshot.findInquiries?.ids?.length ? { findInquiries: { season: snapshot.findInquiries.season, ids: snapshot.findInquiries.ids.map(String) } } : {}),
         ...(isEmptyBloodlineGrowth(normalizeBloodlineGrowthSave(snapshot.bloodlineGrowthEvents).state, normalizeBloodlineGrowthSave(snapshot.bloodlineGrowthEvents).pending) ? {} : { bloodlineGrowthEvents: { records: normalizeBloodlineGrowthSave(snapshot.bloodlineGrowthEvents).state.records, pending: normalizeBloodlineGrowthSave(snapshot.bloodlineGrowthEvents).pending } }),
         ...(snapshot.nurture ? { nurture: snapshot.nurture } : {}),
         deck: normalizeDeck(snapshot.deck),
@@ -855,7 +860,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         femaleSources: normalizeFemaleSourcesMap(snapshot.femaleSources),
         pendingLifespanDeaths: normalizePendingLifespanDeaths(snapshot.pendingLifespanDeaths),
         yearAgingEvents: normalizeYearAgingEvents(snapshot.yearAgingEvents),
-        ...(snapshot.resources !== undefined && snapshot.resources !== null ? { resources: { fame: normalizeFame((snapshot.resources as { fame?: unknown }).fame), scorePoints: normalizeScorePoints((snapshot.resources as { scorePoints?: unknown }).scorePoints), autoNurtureTickets: normalizeAutoNurtureTickets((snapshot.resources as { autoNurtureTickets?: unknown }).autoNurtureTickets), mainlineNurtureClearedOnce: normalizeFlag((snapshot.resources as { mainlineNurtureClearedOnce?: unknown }).mainlineNurtureClearedOnce), ...optionalFlag((snapshot.resources as { firstBattleCleared?: unknown }).firstBattleCleared, 'firstBattleCleared'), ...optionalFlag((snapshot.resources as { openingRedFaceShown?: unknown }).openingRedFaceShown, 'openingRedFaceShown'), ...optionalFlag((snapshot.resources as { mentorGuideDone?: unknown }).mentorGuideDone, 'mentorGuideDone'), ...optionalFlag((snapshot.resources as { mentorUnlockPromptShown?: unknown }).mentorUnlockPromptShown, 'mentorUnlockPromptShown'), ...optionalFlag((snapshot.resources as { yearEndCeremonySeen?: unknown }).yearEndCeremonySeen, 'yearEndCeremonySeen'), ...ceremonyScoreFields(snapshot.resources), ...(normalizeYearEndDefenseYear((snapshot.resources as { yearEndDefenseYear?: unknown }).yearEndDefenseYear) > 0 ? { yearEndDefenseYear: normalizeYearEndDefenseYear((snapshot.resources as { yearEndDefenseYear?: unknown }).yearEndDefenseYear) } : {}), ...yearEndDefenseResultField((snapshot.resources as { yearEndDefenseResult?: unknown }).yearEndDefenseResult) } } : {}),
+        ...(snapshot.resources !== undefined && snapshot.resources !== null ? { resources: { fame: normalizeFame((snapshot.resources as { fame?: unknown }).fame), scorePoints: normalizeScorePoints((snapshot.resources as { scorePoints?: unknown }).scorePoints), autoNurtureTickets: normalizeAutoNurtureTickets((snapshot.resources as { autoNurtureTickets?: unknown }).autoNurtureTickets), mainlineNurtureClearedOnce: normalizeFlag((snapshot.resources as { mainlineNurtureClearedOnce?: unknown }).mainlineNurtureClearedOnce), ...optionalFlag((snapshot.resources as { firstBattleCleared?: unknown }).firstBattleCleared, 'firstBattleCleared'), ...optionalFlag((snapshot.resources as { openingRedFaceShown?: unknown }).openingRedFaceShown, 'openingRedFaceShown'), ...optionalFlag((snapshot.resources as { mentorGuideDone?: unknown }).mentorGuideDone, 'mentorGuideDone'), ...optionalFlag((snapshot.resources as { mentorUnlockPromptShown?: unknown }).mentorUnlockPromptShown, 'mentorUnlockPromptShown'), ...optionalFlag((snapshot.resources as { firstBattleTicketGranted?: unknown }).firstBattleTicketGranted, 'firstBattleTicketGranted'), ...optionalFlag((snapshot.resources as { yearEndCeremonySeen?: unknown }).yearEndCeremonySeen, 'yearEndCeremonySeen'), ...ceremonyScoreFields(snapshot.resources), ...(normalizeYearEndDefenseYear((snapshot.resources as { yearEndDefenseYear?: unknown }).yearEndDefenseYear) > 0 ? { yearEndDefenseYear: normalizeYearEndDefenseYear((snapshot.resources as { yearEndDefenseYear?: unknown }).yearEndDefenseYear) } : {}), ...yearEndDefenseResultField((snapshot.resources as { yearEndDefenseResult?: unknown }).yearEndDefenseResult) } } : {}),
         ...(snapshot.domestic !== undefined ? { domestic: normalizeDomesticLog(snapshot.domestic) } : {}),
         ...(snapshot.governanceEvent ? { governanceEvent: normalizeGovernanceEvent(snapshot.governanceEvent) } : {}),
         ...(snapshot.governanceBoosts ? { governanceBoosts: normalizeGovernanceBoosts(snapshot.governanceBoosts) } : {}),
@@ -869,6 +874,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(snapshot.rivals !== undefined ? { rivals: normalizeRivalWorld(snapshot.rivals) } : {}),
         ...(snapshot.worldStage ? { worldStage: normalizeWorldStageSave(snapshot.worldStage) } : {}),
         ...(typeof snapshot.playerOriginId === 'string' && snapshot.playerOriginId ? { playerOriginId: snapshot.playerOriginId } : {}),
+        ...(typeof snapshot.playerSeatId === 'string' && snapshot.playerSeatId ? { playerSeatId: snapshot.playerSeatId } : {}),
         ...(snapshot.hallMapOwners !== undefined ? { hallMapOwners: normalizeHallMapOwnership(snapshot.hallMapOwners) } : {}),
         ...(snapshot.mercenaries !== undefined ? { mercenaries: normalizeMercenaryBundle(snapshot.mercenaries) } : {}),
         ...(snapshot.onboarding !== undefined ? { onboarding: normalizeOnboardingState(snapshot.onboarding) } : {}),
@@ -1108,6 +1114,7 @@ export class PlayerSaveService {
     private _ready: Promise<void> | null = null;
     private _lastLoadRecoveredFromBackup = false;
     private _lastSixTableErrors: readonly string[] = [];
+    private _reattached = false;
 
     constructor(private readonly _adapter: DataStorageAdapter, private readonly _key: string = PLAYER_SAVE_KEY) {}
 
@@ -1118,6 +1125,11 @@ export class PlayerSaveService {
     /** 最近一次 load() 是否改從備份讀回（DS-14）；每次 load() 都會重設 */
     public lastLoadRecoveredFromBackup(): boolean {
         return this._lastLoadRecoveredFromBackup;
+    }
+
+    /** 這次開機是否用中繼鍵接回上次沒換完的那局（PROG-2-12456）；開機期間不會重設 */
+    public reattachedFromSwap(): boolean {
+        return this._reattached;
     }
 
     /** 最近一次存檔時六表列驗證的錯誤（MVP-12）；只回報，不阻擋存檔 */
@@ -1131,6 +1143,10 @@ export class PlayerSaveService {
      */
     public async save(snapshot: PlayerSaveSnapshot, saveRev?: number): Promise<void> {
         await this._ensureReady();
+        await this._writeMain(snapshot, saveRev);
+    }
+
+    private async _writeMain(snapshot: PlayerSaveSnapshot, saveRev?: number): Promise<void> {
         const validated = validatePlayerSaveSnapshot(snapshot);
         this._lastSixTableErrors = mapSnapshotToSixTables(validated).errors;
         const previous = await this._adapter.get<unknown>(this._key);
@@ -1155,6 +1171,10 @@ export class PlayerSaveService {
      */
     public async load(): Promise<PlayerSaveSnapshot | null> {
         await this._ensureReady();
+        return this._readMain();
+    }
+
+    private async _readMain(): Promise<PlayerSaveSnapshot | null> {
         this._lastLoadRecoveredFromBackup = false;
         const raw = await this._adapter.get<unknown>(this._key);
         if (raw === null) return null;
@@ -1337,13 +1357,13 @@ export class PlayerSaveService {
 
     /** 把一份整局資料寫成目前這局（主檔＋附屬資料），再把主快照與每個附屬鍵讀回逐一比對，對不上就丟錯 */
     private async _applyEnvelope(env: RestartEnvelope): Promise<void> {
-        await this.save(env.snapshot);
+        await this._writeMain(env.snapshot);
         for (const key of PLAYER_SAVE_COMPANION_KEYS) {
             const value = env.companions[key];
             if (value === null || value === undefined) await this._adapter.delete(key);
             else await this._adapter.set(key, value);
         }
-        const check = await this.load();
+        const check = await this._readMain();
         if (this._lastLoadRecoveredFromBackup || !check) throw new Error('verify');
         const live = await this._captureEnvelope(check, env.savedAt, env.roster ?? null);
         const diff = envelopeDiff(live, env);
@@ -1367,6 +1387,65 @@ export class PlayerSaveService {
         }
     }
 
+    /**
+     * 開機第一次用存檔前：中繼鍵還在，代表上次還原沒有做完（PROG-2-12456）。
+     * 主檔壞掉或新舊混在一起才用中繼鍵接回；主檔完好就不動，只清掉中繼鍵。
+     * 中繼鍵是唯一一份那局資料時，先補進備份槽再清，不會弄丟。任何一步出錯都留著中繼鍵，照常開機。
+     */
+    private async _recoverFromSwap(): Promise<void> {
+        const swap = await this._readEnvelope(this._swapKey);
+        if (swap === null) return;
+        const rawMain = await this._adapter.get<unknown>(this._key);
+        const main = rawMain !== null && this._isValid(rawMain) ? validatePlayerSaveSnapshot(rawMain) : null;
+        if (swap === 'BAD') {
+            if (main) await this._adapter.delete(this._swapKey);
+            return;
+        }
+        const slot = await this._readEnvelope(this._restartKey);
+        const backup = slot === 'BAD' ? null : slot;
+        if (main) {
+            if (await this._isHalfSwapped(main, swap, backup)) {
+                await this._reattach(swap);
+                return;
+            }
+            const holdsSwap = comparable(main) === comparable(swap.snapshot);
+            // 主檔已完整換成上一局、只差備份槽沒換：把原本那局補進備份槽，否則清掉中繼鍵就沒了
+            const slotPending = backup === null || (backup.savedAt < swap.savedAt && comparable(main) === comparable(backup.snapshot));
+            if (!holdsSwap && slotPending && !(await this._writeVerified(this._restartKey, swap))) return;
+            await this._adapter.delete(this._swapKey);
+            return;
+        }
+        if (backup && backup.savedAt > swap.savedAt) {
+            // 中繼鍵之後玩家又按過「重新開始」：沒有主檔是正常的，中繼鍵已過期
+            if (rawMain === null) await this._adapter.delete(this._swapKey);
+            return;
+        }
+        const previous = await this._adapter.get<unknown>(this._backupKey);
+        if (rawMain !== null && previous !== null && this._isValid(previous)
+            && Date.parse(validatePlayerSaveSnapshot(previous).savedAt) > swap.savedAt) return; // 備份檔比中繼鍵新，交給 load() 讀備份
+        await this._reattach(swap);
+    }
+
+    /** 主檔停在還原的其中一邊，卻有附屬資料還是另一邊的；兩邊都不像的是之後玩出來的新資料，不算 */
+    private async _isHalfSwapped(main: PlayerSaveSnapshot, swap: RestartEnvelope, backup: RestartEnvelope | null): Promise<boolean> {
+        if (!backup) return false;
+        const text = comparable(main);
+        const pair = text === comparable(swap.snapshot) ? [swap, backup] : text === comparable(backup.snapshot) ? [backup, swap] : null;
+        if (!pair) return false;
+        const [own, other] = pair;
+        for (const key of PLAYER_SAVE_COMPANION_KEYS) {
+            const live = comparable(await this._adapter.get<unknown>(key));
+            if (live !== comparable(own.companions[key]) && live === comparable(other.companions[key])) return true;
+        }
+        return false;
+    }
+
+    private async _reattach(swap: RestartEnvelope): Promise<void> {
+        await this._applyEnvelope(swap);
+        this._reattached = true;
+        await this._adapter.delete(this._swapKey);
+    }
+
     private get _revKey(): string {
         return `${this._key}.rev`;
     }
@@ -1384,10 +1463,10 @@ export class PlayerSaveService {
         }
     }
 
-    /** 第一次存取時才初始化後端（例如開啟 IndexedDB），之後重用同一個 Promise */
+    /** 第一次存取時才初始化後端（例如開啟 IndexedDB）並處理上次沒換完的還原，之後重用同一個 Promise */
     private _ensureReady(): Promise<void> {
         if (!this._ready) {
-            this._ready = this._adapter.init().catch((error) => {
+            this._ready = this._adapter.init().then(() => this._recoverFromSwap().catch(() => { /* 接不回就留著中繼鍵，不擋開機 */ })).catch((error) => {
                 this._ready = null;
                 throw error;
             });

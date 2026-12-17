@@ -1,0 +1,15 @@
+{
+ "schema": "greet.v1",
+ "generalId": "zhang-chang-pu",
+ "lines": {
+  "greet_friend": [
+   "老友，今天氣色真好，近來可安好？",
+   "嘿，你也路過啊？有空過來坐坐。",
+   "許久不見，記得常來走動，別生分。"
+  ],
+  "greet_friend_busy": [
+   "看你忙，我先走了。",
+   "改天再聊，路上小心。"
+  ]
+ }
+}

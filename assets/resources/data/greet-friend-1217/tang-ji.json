@@ -1,0 +1,15 @@
+{
+ "schema": "greet.v1",
+ "generalId": "tang-ji",
+ "lines": {
+  "greet_friend": [
+   "好久不見，你氣色真不錯呀。",
+   "路上遇見你，心裡歡喜得很。",
+   "來，坐下喝杯茶，慢慢聊。"
+  ],
+  "greet_friend_busy": [
+   "瞧你匆忙，改日再敘。",
+   "不打擾你，保重呀。"
+  ]
+ }
+}

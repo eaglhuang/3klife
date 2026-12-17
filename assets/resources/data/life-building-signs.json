@@ -12,6 +12,25 @@
     "iconInsetRel": 0.14,
     "pressScale": 0.92
   },
+  "storefronts": {
+    "sceneId": "mkt_street",
+    "note": "大街固定 5 家店，招牌掛在底圖店門口（出城逛逛 UX 橫式-1）。x,y 是招牌中心、w,h 是寬高，皆為畫面比例（原點左下）。vertical＝直書布幌。其他店走「城市地圖」。",
+    "borderColor": "A97E3C",
+    "portraitSigns": [
+      {"venueId": "mkt_grocery", "x": 0.1222, "y": 0.7667, "w": 0.1074, "h": 0.0462, "door": {"x": 0.1134, "y": 0.6368, "w": 0.2266, "h": 0.1795}},
+      {"venueId": "mkt_teahouse", "x": 0.313, "y": 0.7487, "w": 0.1037, "h": 0.0376, "door": {"x": 0.3171, "y": 0.6325, "w": 0.1713, "h": 0.1538}},
+      {"venueId": "mkt_smithy", "x": 0.5204, "y": 0.7453, "w": 0.1111, "h": 0.0427, "door": {"x": 0.5208, "y": 0.6368, "w": 0.2176, "h": 0.1624}},
+      {"venueId": "mkt_tavern", "x": 0.7111, "y": 0.7487, "w": 0.1037, "h": 0.0376, "door": {"x": 0.7153, "y": 0.6325, "w": 0.1528, "h": 0.1538}},
+      {"venueId": "mkt_pharmacy", "x": 0.9009, "y": 0.753, "w": 0.1037, "h": 0.0359, "door": {"x": 0.8981, "y": 0.6303, "w": 0.1944, "h": 0.1496}}
+    ],
+    "signs": [
+      { "venueId": "mkt_grocery", "name": "life.scene.mkt_grocery", "x": 0.097, "y": 0.73, "w": 0.095, "h": 0.085, "color": "4A2E1A", "vertical": false },
+      { "venueId": "mkt_teahouse", "name": "life.sign.mkt_teahouse", "x": 0.425, "y": 0.64, "w": 0.036, "h": 0.15, "color": "2F5A48", "vertical": true },
+      { "venueId": "mkt_smithy", "name": "life.scene.mkt_smithy", "x": 0.568, "y": 0.6, "w": 0.078, "h": 0.07, "color": "4A2E1A", "vertical": false },
+      { "venueId": "mkt_tavern", "name": "life.sign.mkt_tavern", "x": 0.789, "y": 0.62, "w": 0.058, "h": 0.07, "color": "4A2E1A", "vertical": false },
+      { "venueId": "mkt_pharmacy", "name": "life.sign.mkt_pharmacy", "x": 0.85, "y": 0.66, "w": 0.036, "h": 0.15, "color": "7A2E22", "vertical": true }
+    ]
+  },
   "signs": {
     "mkt_street": { "icon": "dot", "name": "life.sign.mkt_street" },
     "mkt_inn": { "icon": "z_small", "name": "life.sign.mkt_inn" },

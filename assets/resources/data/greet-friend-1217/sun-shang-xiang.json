@@ -1,0 +1,15 @@
+{
+ "schema": "greet.v1",
+ "generalId": "sun-shang-xiang",
+ "lines": {
+  "greet_friend": [
+   "喲，你來啦！本姑娘正想找人說話呢。",
+   "看見你就開心，快過來，別害羞！"
+  ],
+  "greet_friend_busy": [
+   "你忙吧，本姑娘點個頭就走。",
+   "哎，先忙正事，回頭再聊！",
+   "不打擾你啦，改天找你！"
+  ]
+ }
+}

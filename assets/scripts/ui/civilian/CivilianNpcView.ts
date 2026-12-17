@@ -45,7 +45,7 @@ export const OWNER_OCCUPATION_GLYPH: Readonly<Record<OwnerOccupation, string>> =
 export type CivilianIdentity =
     | { kind: 'historic'; rarity: GeneralDetailRarityTier }
     | { kind: 'owner'; occupation: OwnerOccupation; material: 'wood' | 'bronze' }
-    | { kind: 'passerby' };
+    | { kind: 'passerby'; glyph?: string };
 
 export interface CivilianPlateStyle {
     fill: UIRgb;
@@ -81,7 +81,7 @@ export function civilianPlateStyle(identity: CivilianIdentity): CivilianPlateSty
             glyph: OWNER_OCCUPATION_GLYPH[identity.occupation],
         };
     }
-    return { fill: PASSERBY_RGB, alpha: PASSERBY_ALPHA, ornament: 'none', glyph: '' };
+    return { fill: PASSERBY_RGB, alpha: PASSERBY_ALPHA, ornament: 'none', glyph: identity.glyph ?? '' };
 }
 
 /**

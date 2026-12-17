@@ -46,6 +46,15 @@ export function planLobbyEntry(pending: readonly LobbyEntryPopup[], afterBattle:
     return plan;
 }
 
+/**
+ * 進大廳時日報／紅顏來信要怎麼處理：剛打完一律收進信箱（優先）；
+ * 否則轉向重載不重播（略過）；其餘照舊彈。
+ */
+export function entryPopupAction(afterBattle: boolean, fromRotate: boolean): LobbyEntryDecision {
+    if (afterBattle) return 'mailbox';
+    return fromRotate ? 'skip' : 'openNow';
+}
+
 let returnFromBattle = false;
 
 /** 戰場返回大廳前呼叫 */

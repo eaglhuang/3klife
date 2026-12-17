@@ -1,0 +1,15 @@
+{
+ "schema": "trade.v1",
+ "generalId": "mi-zhu",
+ "lines": {
+  "open_shop": [],
+  "buy_goods": [
+   "好貨我收，價錢好說，絕不讓你吃虧。",
+   "這批東西成色不錯，我全包了，現銀付你。"
+  ],
+  "sell_goods": [
+   "主公也用這個，品質我最清楚，您盡管放心。"
+  ],
+  "haggle": []
+ }
+}

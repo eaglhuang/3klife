@@ -4,7 +4,7 @@
  * Unity 對照：EditMode Test，純邏輯。
  */
 import { assert, TestSuite } from './TestRunner';
-import {
+import { entryPopupAction,
     LOBBY_ENTRY_ORDER, clearReturnFromBattle, decideLobbyEntry, isReturnFromBattle, markReturnFromBattle, planLobbyEntry, type LobbyEntryPopup,
 } from '../assets/scripts/core/systems/PostBattleQuietGate';
 import { appendSeasonDigest, buildDailyDigestNote, buildOfferDigestNote, normalizeSeasonDigest } from '../assets/scripts/core/systems/SeasonDigest';
@@ -37,6 +37,13 @@ export function createPostBattleQuietGateSuite(): TestSuite {
         assert.equals(plan.openNow.length, 0);
         assertSame(plan.mailbox, ['dailyReport', 'openingOffer']);
         assert.equals(decideLobbyEntry('prisoner', true), 'openNow');
+    });
+
+    suite.test('進大廳日報／來信：戰後收信箱優先；轉向重載略過；其餘照舊彈', () => {
+        assert.equals('mailbox', entryPopupAction(true, false));
+        assert.equals('mailbox', entryPopupAction(true, true));
+        assert.equals('skip', entryPopupAction(false, true));
+        assert.equals('openNow', entryPopupAction(false, false));
     });
 
     suite.test('戰後旗標：mark 後可重複查詢、clear 後恢復；預設不是戰後', () => {

@@ -1,0 +1,6 @@
+{
+  "task": "PROG-2-12477",
+  "requests": [
+    { "key": "ui.treasury.summary_nopay", "zhTW": "府庫 {0} 黃金｜下季無薪水", "screen": "treasury", "maxWidth": 22, "note": "府庫總覽 HUD 第一行；下季薪為 0 時用，不能出現負號。{0} 為府庫黃金。" }
+  ]
+}

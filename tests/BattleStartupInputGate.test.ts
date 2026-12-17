@@ -72,6 +72,16 @@ export function createBattleStartupInputGateSuite(): TestSuite {
         assert.equals(1, rig.siblings.indexOf(rig.node));
     });
 
+    suite.test('慢網路載入 60 秒仍擋著：不可在事件訂閱前放行而吃掉點擊', () => {
+        const rig = fakeCanvas();
+        const gate = new BattleStartupInputGate();
+        gate.node = rig.node;
+        gate.bornAtMs = Date.now() - 60000;
+        gate.lateUpdate();
+        assert.isTrue(rig.node.active);
+        assert.equals(0, rig.destroyed());
+    });
+
     suite.test('BattleScene：訂閱事件並揭露畫面後才放行，失敗路徑由 finally 放行', () => {
         const src = readFileSync(join(__dirname, '../assets/scripts/battle/views/BattleScene.ts'), 'utf8').replace(/\r\n/g, '\n');
         assert.isTrue(src.indexOf('BattleStartupInputGate.attach(canvas)') < src.indexOf('async start()'));

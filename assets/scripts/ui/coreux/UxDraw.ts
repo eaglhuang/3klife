@@ -11,8 +11,8 @@ export interface UxRect { x: number; y: number; w: number; h: number }
 
 export type UxTextColor = 'cream' | 'dim' | 'hi' | 'ink' | 'brown' | 'red';
 export type UxBoxStyle = 'cover' | 'header' | 'row' | 'rowOn' | 'rowDone' | 'paper' | 'panel' | 'tag' | 'line'
-    | 'stick' | 'stickHead' | 'tube' | 'tubeBand' | 'badge' | 'bar' | 'barFill';
-export type UxButtonStyle = 'dark' | 'danger' | 'gold' | 'row' | 'rowOn' | 'rowDone';
+    | 'stick' | 'stickHead' | 'tube' | 'tubeBand' | 'badge' | 'bar' | 'barFill' | 'rowR' | 'rowSR' | 'rowSSR';
+export type UxButtonStyle = 'dark' | 'danger' | 'gold' | 'row' | 'rowOn' | 'rowDone' | 'rowR' | 'rowSR' | 'rowSSR';
 
 export interface UxBox extends UxRect { k: 'box'; style: UxBoxStyle }
 export interface UxText extends UxRect {
@@ -21,8 +21,9 @@ export interface UxText extends UxRect {
 }
 /** 武將大頭；id 空字串畫剪影 */
 export interface UxHead extends UxRect { k: 'head'; id: string; faded?: boolean }
-/** 圖片；portrait 疊在背景上（立繪），path 空字串＝只有立繪。framed＝裁在框內並加邊；否則鋪滿全畫面當底 */
-export interface UxImage extends UxRect { k: 'image'; path: string; bright: number; framed?: boolean; portrait?: UxRect & { id: string } }
+/** 圖片；portrait 疊在背景上（立繪），path 空字串＝只有立繪。framed＝裁在框內並加邊；否則鋪滿全畫面當底。
+ *  miss＝圖載入失敗時改畫的紙底與名字（座標與其他項目相同） */
+export interface UxImage extends UxRect { k: 'image'; path: string; bright: number; framed?: boolean; portrait?: UxRect & { id: string }; miss?: UxText }
 export interface UxButton extends UxRect {
     k: 'button'; name: string; action: string; style: UxButtonStyle;
     label?: string; sub?: string; size?: number; icon?: 'left' | 'right'; disabled?: boolean;
@@ -83,8 +84,8 @@ export function uxBackdrop(f: UxFrame, path: string, bright = 0.42): UxItem[] {
     return [{ k: 'box', style: 'cover', ...full }, { k: 'image', path, bright, ...full }];
 }
 
-/** 上方標題列：返回鈕、標題、一行說明，右邊可放一項資源。回傳內容區起點 y */
-export function uxHeader(f: UxFrame, out: UxItem[], o: { back: string; backName: string; title: string; sub: string; right?: { label: string; value: string } }): number {
+/** 上方標題列：返回鈕、標題、一行說明，右邊可放一項資源或一顆按鈕（兩者擇一）。回傳內容區起點 y */
+export function uxHeader(f: UxFrame, out: UxItem[], o: { back: string; backName: string; title: string; sub: string; right?: { label: string; value: string }; button?: { name: string; action: string; label: string } }): number {
     const p = f.portrait;
     const h = p ? 58 : 122;
     const { x, y, w } = f.safe;
@@ -96,7 +97,11 @@ export function uxHeader(f: UxFrame, out: UxItem[], o: { back: string; backName:
     out.push({ k: 'button', name: o.backName, action: 'back', style: 'dark', icon: 'left', label: o.back, size: font, x: x + pad, y: y + (h - tap) / 2, w: btnW, h: tap });
     const tx = x + pad + btnW + (p ? 10 : 28);
     let tw = x + w - pad - tx;
-    if (o.right) {
+    if (o.button) {
+        const bw = Math.ceil(uxTextWidth(o.button.label, font) + (p ? 24 : 70));
+        out.push({ k: 'button', name: o.button.name, action: o.button.action, style: 'dark', label: o.button.label, size: font, x: x + w - pad - bw, y: y + (h - tap) / 2, w: bw, h: tap });
+        tw = x + w - pad - bw - (p ? 10 : 28) - tx;
+    } else if (o.right) {
         const size = p ? 15 : 36;
         const valueW = Math.ceil(uxTextWidth(o.right.value, size)) + 4;
         const labelW = Math.ceil(uxTextWidth(o.right.label, size - (p ? 2 : 6))) + (p ? 6 : 14);
@@ -122,6 +127,20 @@ export function uxPager(f: UxFrame, out: UxItem[], r: UxRect, page: number, page
 export function uxCover(box: UxRect, imageW: number, imageH: number): UxRect {
     const s = Math.max(box.w / imageW, box.h / imageH);
     return { w: imageW * s, h: imageH * s, x: box.x + (box.w - imageW * s) / 2, y: box.y + (box.h - imageH * s) / 2 };
+}
+
+/** 道具或裝備的圖：有圖放圖，沒有圖或載入失敗就在同一格寫名字；名字太長放不下時只寫第一個字 */
+export function uxItemIcon(f: UxFrame, out: UxItem[], icon: string | null, name: string, r: UxRect): void {
+    const min = f.portrait ? UX_MIN.portrait.font : UX_MIN.landscape.font;
+    // 字放在下面七成，角落的數量與「鎖」標籤不會蓋到它
+    const area = { x: r.x + r.w * 0.06, y: r.y + r.h * 0.3, w: r.w * 0.88, h: r.h * 0.68 };
+    const fit = uxFitText(name, area.w, area.h, Math.max(min, Math.floor(r.h * 0.26)), min);
+    const look = { k: 'text', bold: true, color: 'brown', align: 'center', valign: 'middle' } as const;
+    const miss: UxText = name && fit.fits
+        ? { ...look, text: name, size: fit.size, wrap: true, ...area }
+        : { ...look, text: Array.from(name)[0] ?? '?', size: Math.floor(r.h * 0.5), ...area };
+    if (icon) { out.push({ k: 'image', path: icon, bright: 1, miss, ...r }); return; }
+    out.push({ k: 'box', style: 'paper', ...r }, miss);
 }
 
 /** 把一頁放得下的列數與是否要換頁一次算好 */

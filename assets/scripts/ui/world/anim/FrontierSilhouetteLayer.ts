@@ -17,6 +17,8 @@ export { buildFrontierJob, edgePoint, parseFrontier, tribeColorHex, type Frontie
 
 export class FrontierSilhouetteLayer {
     private readonly _host: Node;
+    private _arrowsHidden = false;
+    private _cityName: (cityId: string) => string = () => '';
     private readonly _items: {
         def: FrontierDef; node: Node; at: MapPt; plan: TribeSwayPlan | null; p: number; arrivedSec: number; alpha: number;
         /** 被擊退的退走進度 0..1 */
@@ -26,7 +28,7 @@ export class FrontierSilhouetteLayer {
         /** 部族名字（獨立節點，隨剪影移動，不隨剪影變淡到看不見） */
         name: Node | null;
         /** 來犯箭頭（淡淡指向被打的城）；arrowKey 沒變就不重畫 */
-        arrow: Node | null; arrowKey: string;
+        arrow: Node | null; arrowKey: string; ends: Node[];
     }[] = [];
     private _nameOf: ((tribeId: string) => string) | null = null;
     private _swayParams: FrontierSwayParams = DEFAULT_SWAY_PARAMS;
@@ -55,7 +57,7 @@ export class FrontierSilhouetteLayer {
                 node.layer = this._host.layer;
                 node.addComponent(Graphics);
                 this._host.addChild(node);
-                it = { def, node, at, plan: null, p: 0, arrivedSec: -1, alpha: 1, r: 0, mark: null, markKind: 'none', name: null, arrow: null, arrowKey: '' };
+                it = { def, node, at, plan: null, p: 0, arrivedSec: -1, alpha: 1, r: 0, mark: null, markKind: 'none', name: null, arrow: null, arrowKey: '', ends: [] };
                 this._items.push(it);
             } else {
                 it.def = def;
@@ -68,6 +70,7 @@ export class FrontierSilhouetteLayer {
             if (this._items[i].mark) (this._items[i].mark as Node).active = false;
             if (this._items[i].name) (this._items[i].name as Node).active = false;
             if (this._items[i].arrow) (this._items[i].arrow as Node).active = false;
+            for (const e of this._items[i].ends) e.active = false;
         }
         this._place();
     }
@@ -140,7 +143,7 @@ export class FrontierSilhouetteLayer {
             it.node.setScale(sp.iconScale, sp.iconScale, 1);
             this._updateMark(it, x, y, dirX, dirY, sp.iconScale, sp.markScale);
             this._updateName(it, x, y, raw.y > 0, sp);
-            this._updateArrow(it, base, sp);
+            this._updateArrow(it, sp);
             const wantAlpha = plan ? plan.alpha : 1;
             it.alpha = stepToward(it.alpha, wantAlpha, dtSec, 0.6);
             const pulse = it.arrivedSec >= 0 ? pulseFactor(this._clock - it.arrivedSec, sp) : 1;
@@ -232,13 +235,24 @@ export class FrontierSilhouetteLayer {
         op.opacity = Math.round(255 * Math.max(0.65, Math.min(1, it.alpha)));
     }
 
-    /** 來犯：從部族原位到被打的城畫一條淡淡的箭頭（涉事才有；到位前隨進度淡入）。 */
-    private _updateArrow(it: { def: FrontierDef; plan: TribeSwayPlan | null; p: number; arrow: Node | null; arrowKey: string },
-        base: { x: number; y: number }, sp: FrontierSwayParams): void {
+    /** 換城名查詢（箭頭兩端標名用）。 */
+    public setCityNameResolver(fn: (cityId: string) => string): void {
+        this._cityName = fn;
+    }
+
+    /** 季末演出中由演出自己畫箭頭，這裡先收起來。 */
+    public setArrowsHidden(on: boolean): void {
+        this._arrowsHidden = on;
+    }
+
+    /** 來犯：從部族寨城到被打的城畫箭頭，兩端標城名（涉事才有；到位前隨進度淡入）。 */
+    private _updateArrow(it: { def: FrontierDef; at: MapPt; plan: TribeSwayPlan | null; p: number; arrow: Node | null; arrowKey: string; ends: Node[] },
+        sp: FrontierSwayParams): void {
         const plan = it.plan;
-        const on = !!plan && plan.state === 'involved' && !!plan.target;
+        const on = !this._arrowsHidden && !!plan && plan.state === 'involved' && !!plan.target;
         if (!on) {
             if (it.arrow) it.arrow.active = false;
+            for (const e of it.ends) e.active = false;
             it.arrowKey = '';
             return;
         }
@@ -254,11 +268,36 @@ export class FrontierSilhouetteLayer {
         const t = (plan!.cityPoint ?? plan!.target) as MapPt;
         const tx = (t.x - 0.5) * this._mapW;
         const ty = (0.5 - t.y) * this._mapH;
-        const key = `${Math.round(base.x)},${Math.round(base.y)}>${Math.round(tx)},${Math.round(ty)}`;
+        const sx = (it.at.x - 0.5) * this._mapW;
+        const sy = (0.5 - it.at.y) * this._mapH;
+        const key = `${Math.round(sx)},${Math.round(sy)}>${Math.round(tx)},${Math.round(ty)}`;
         if (key !== it.arrowKey) {
             it.arrowKey = key;
-            this._drawArrow(a, base.x, base.y, tx, ty, it.def.tribeId);
+            this._drawArrow(a, sx, sy, tx, ty, it.def.tribeId);
         }
+        const names = [this._cityName(it.def.homeCityId), plan!.recent ? this._cityName(plan!.recent.cityId) : ''];
+        names.forEach((text, i) => {
+            let n = it.ends[i];
+            if (!n) {
+                n = new Node(`world_frontier_end_${it.def.tribeId}_${i}`);
+                n.layer = this._host.layer;
+                const l = n.addComponent(Label);
+                l.color = new Color(150, 24, 16, 255);
+                l.enableOutline = true;
+                l.outlineColor = new Color(255, 240, 210, 255);
+                l.outlineWidth = 2;
+                this._host.addChild(n);
+                it.ends[i] = n;
+            }
+            n.active = !!text;
+            const l = n.getComponent(Label)!;
+            if (l.string !== text) l.string = text;
+            if (l.fontSize !== sp.nameFontPx) {
+                l.fontSize = sp.nameFontPx;
+                l.lineHeight = sp.nameFontPx + 2;
+            }
+            n.setPosition(i === 0 ? sx : tx, (i === 0 ? sy : ty) - sp.nameFontPx, 0);
+        });
         const op = a.getComponent(UIOpacity) ?? a.addComponent(UIOpacity);
         op.opacity = Math.round(255 * sp.arrowAlpha * Math.min(1, it.p * 1.5));
     }
@@ -273,11 +312,11 @@ export class FrontierSilhouetteLayer {
         if (len < 20) return;
         const ux = dx / len;
         const uy = dy / len;
-        // 起點離開剪影一點、終點停在城前 10px，箭頭不蓋到城名
-        const sx = x0 + ux * 34;
-        const sy = y0 + uy * 34;
-        const ex = x1 - ux * 10;
-        const ey = y1 - uy * 10;
+        // 起點就是部族寨城、終點就是被打的城
+        const sx = x0;
+        const sy = y0;
+        const ex = x1;
+        const ey = y1;
         // 與來犯紅旗同系的紅色（部族色偏青會像河）
         void tribeId;
         const c = new Color(200, 38, 28, 255);

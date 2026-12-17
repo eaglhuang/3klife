@@ -21,7 +21,7 @@ export function createLordInteractionGateSuite(): TestSuite {
     });
 
     suite.test('讓位名單也包含季末小報、季報紀事、季報與任務回報疊（PROG-2-11844）', () => {
-        for (const name of ['SeasonNewsPopup', 'SeasonChronicleHost', 'SeasonReportComposite', 'HallMissionReportStack']) {
+        for (const name of ['SeasonNewsPopup', 'SeasonChronicleHost', 'SeasonReportComposite', 'MissionResultScreen']) {
             assert.isTrue(LORD_PANEL_YIELD_TO_POPUPS.includes(name), name);
             assert.isTrue(hasBlockingPopup([[{ name, active: true }]]), name);
         }

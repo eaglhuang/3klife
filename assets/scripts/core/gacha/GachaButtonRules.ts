@@ -14,7 +14,7 @@ import { CURRENCY_LABELS } from '../services/GachaWalletRules';
 import { DEATH_LEGACY_HINT } from '../systems/GachaPoolGuide';
 import { normalizeGachaPoolType, type GachaConfig } from '../models/GachaConfig';
 import {
-    pickPullCurrency,
+    gachaCostFor, pickPullCurrency,
     type GachaCurrencyId, type GachaMainPoolConfig, type GachaPoolDto, type GachaWalletDto,
 } from './GachaApi';
 
@@ -34,6 +34,30 @@ export function describeGachaSpend(
 /** 結果畫面顯示「抽完還剩多少」：靈玉池（名將／限定／紅顏）同時列銅錢符，因為名將池兩種都能付 */
 export function formatResultBalance(currency: 'gems' | 'gold' | 'tickets' | 'mentorTickets', wallet: Readonly<Partial<GachaWalletDto>>): string {
     return formatPoolBalance(currency === 'gems' ? ['gems', 'bronze'] : [currency], wallet);
+}
+
+/**
+ * 「再抽」鈕上要寫的花費與剩餘：照實際扣款規則挑貨幣（pickPullCurrency），只回數字與名稱，不改價格。
+ * 餘額不足時顯示第一種貨幣的價格，讓玩家看得出差多少。
+ */
+export function repullSpend(
+    pool: Pick<GachaMainPoolConfig, 'currencies' | 'singleCost' | 'tenCost'>,
+    count: number,
+    wallet: Readonly<Partial<GachaWalletDto>>,
+): { cost: string; left: string } {
+    const name = (key: GachaCurrencyId, value: number): string => `${CURRENCY_LABELS[key]} ${formatCurrencyAmount(value)}`;
+    const pick = pickPullCurrency(pool, count, wallet);
+    if (!pick.ok) {
+        const key = pool.currencies[0];
+        return { cost: name(key, gachaCostFor(pool, key, count)), left: formatCurrencyAmount(wallet[key] ?? 0) };
+    }
+    if (pick.currency !== 'tickets' && pick.tickets > 0) {
+        return {
+            cost: `${name('tickets', pick.tickets)}＋${name(pick.currency, pick.cost)}`,
+            left: `${formatCurrencyAmount(wallet.tickets ?? 0)}＋${formatCurrencyAmount(wallet[pick.currency] ?? 0)}`,
+        };
+    }
+    return { cost: name(pick.currency, pick.cost), left: formatCurrencyAmount(wallet[pick.currency] ?? 0) };
 }
 
 export type GachaPoolKeyName = 'general' | 'limited' | 'legendary' | 'support';

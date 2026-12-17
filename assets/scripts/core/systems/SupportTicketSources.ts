@@ -14,6 +14,8 @@ export const SUPPORT_TICKET_BUNDLES = Object.freeze({
     graduationS: 'BUNDLE_SUPPORT_TICKET_GRAD_S',
     academyTerm: 'BUNDLE_SUPPORT_TICKET_TERM',
     loginWeek: 'BUNDLE_SUPPORT_TICKET_LOGIN7',
+    /** 第一次完成戰鬥（PROG-2-12389）：開局 5 + 這 5 = 剛好一次十連 */
+    firstBattle: 'BUNDLE_SUPPORT_TICKET_FIRST_BATTLE',
 });
 
 /** 每連續登入幾天領一次簽到券 */
@@ -51,4 +53,14 @@ export function termTicketClaims(childId: string, currentTurn: number): SupportT
 export function loginTicketClaim(consecutiveDays: number, day: string): SupportTicketClaim | null {
     if (consecutiveDays <= 0 || consecutiveDays % SUPPORT_TICKET_LOGIN_PERIOD !== 0) return null;
     return { bundleId: SUPPORT_TICKET_BUNDLES.loginWeek, grantKey: `support-ticket:login:${day}`, source: { kind: 'login', ref: day } };
+}
+
+/** 第一次完成戰鬥送的連線券張數（顯示用；實際入帳張數以 reward-config 套件為準，兩邊要一致，測試鎖住） */
+export const FIRST_BATTLE_TICKET_AMOUNT = 5;
+/** 教官池十連需要的連線券張數（紅點與提示用） */
+export const MENTOR_TEN_PULL_TICKETS = 10;
+
+/** 第一場仗連線券（不分勝負、全存檔只一次）；冪等鍵固定，重送或補發都只入帳一次 */
+export function firstBattleTicketClaim(): SupportTicketClaim {
+    return { bundleId: SUPPORT_TICKET_BUNDLES.firstBattle, grantKey: 'support-ticket:first-battle', source: { kind: 'battle', ref: 'first-battle' } };
 }

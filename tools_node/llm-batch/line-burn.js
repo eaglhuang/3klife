@@ -513,7 +513,9 @@ function cmdApply(o) {
           cur[path2[path2.length - 1]] = arr; if (loc === 'zh-TW') added += arr.length;
         }
       }
-      writeJson(path.join(dir, loc + '.json'), { ...out, pool });
+      // 路人台詞依職業拆檔，大街按需載入
+      if (o.cat === 'npc') for (const job of Object.keys(pool)) writeJson(path.join(dir, loc, job + '.json'), pool[job]);
+      else writeJson(path.join(dir, loc + '.json'), { ...out, pool });
     }
   }
   console.log(`apply ${o.cat}：新增 zh-TW ${added} 句`);

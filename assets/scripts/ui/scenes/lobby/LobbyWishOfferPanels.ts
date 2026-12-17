@@ -29,6 +29,8 @@ export interface LobbyWishOfferContext {
     hideHallBubble(): void;
     refreshLobbyHallAltar(): void;
     isReady(): boolean;
+    /** 別的視窗（俘虜處置、必要通知…）開著時紅顏來信先讓路（第 12 版修錯 7） */
+    isOtherPanelOpen(): boolean;
     refreshMindPanel(): void;
     addSessionUnsubscriber(unsubscribe: () => void): void;
     /** Gem balance and spend stay in LobbyScene (api-bypass ratchet: regulated currency/inventory calls are not moved). */
@@ -134,6 +136,7 @@ export class LobbyWishOfferPanels {
             now: () => Date.now(),
             // 大廳載入完成（_ready 在 SceneLoadProgress.complete() 前設定）才允許開窗，避免黑畫面載入中跳出
             isReady: () => this.ctx.isReady(),
+            isBlocked: () => this.ctx.isOtherPanelOpen(),
             toast: (message) => { services().event.emit('SHOW_TOAST', { message, duration: 2.5 }); },
         });
         await popup.mount();

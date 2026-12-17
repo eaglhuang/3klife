@@ -1,0 +1,18 @@
+{
+  "id": "prison-choose-screen",
+  "version": 1,
+  "uiId": "PrisonChoose",
+  "layer": "Popup",
+  "bundle": "lobby_ui",
+  "layout": "prison-choose-main",
+  "layoutPortrait": "prison-choose-main.portrait",
+  "skin": "prison-choose-screen.skin",
+  "validation": {
+    "devices": [
+      "phone-16-9",
+      "phone-19_5-9",
+      "tablet-4-3"
+    ],
+    "allowMissingSkin": false
+  }
+}

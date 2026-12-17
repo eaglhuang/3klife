@@ -2,7 +2,8 @@
  * WorldMapTopBar — 大地圖右上按鈕版面與指標追蹤（純邏輯，不依賴 cc，方便測試）（PROG-2-12376）
  *
  * - layoutTopBar：按鈕離螢幕頂端留出安全區與空隙（iPhone 橫拿時貼頂的點擊會被 Safari 拿去叫工具列），
- *   點擊範圍高度至少 44 點、寬度至少 44 點；另給左右下角各一顆保險「關閉」的位置。
+ *   點擊範圍高度至少 44 點、寬度至少 44 點；並回報標題列高度（地圖畫在標題列下面）。
+ * - coverFit：地圖鋪滿標題列下方的畫面（橫式鋪滿寬、直式鋪滿高，另一向拖著看）。
  * - PointerTracker：雙指縮放用的指標表；touch 結束事件掉了（手指滑出畫面等）的殘留指標會被清掉，
  *   不讓之後的單指點擊被誤判成雙指。
  */
@@ -36,8 +37,8 @@ export interface TopBarLayout {
     close: BtnRect;
     show: BtnRect;
     auto: BtnRect;
-    /** 右下角保險關閉 */
-    closeBottom: BtnRect;
+    /** 上方標題列高度（含安全區） */
+    barH: number;
 }
 
 export const MIN_TAP_PT = 44;
@@ -63,14 +64,27 @@ export function layoutTopBar(i: TopBarInput): TopBarLayout {
     const close = place(i.widths[0]);
     const show = place(i.widths[1]);
     const auto = place(i.widths[2]);
-    const cw = Math.max(i.widths[0], minTap);
-    const closeBottom: BtnRect = {
-        x: i.W / 2 - right - cw / 2,
-        y: -i.H / 2 + Math.max(i.safeBottom, 0) + TOP_GAP_PT * upp + hitH / 2,
-        w: cw,
-        h: hitH,
-    };
-    return { close, show, auto, closeBottom };
+    return { close, show, auto, barH: top + hitH + gap };
+}
+
+/** 地圖適配縮放：鋪滿寬 W、高 H-barH 的區域（不留黑邊）。 */
+export function coverFit(W: number, H: number, barH: number, mapW: number, mapH: number): number {
+    const fit = Math.max(W / mapW, (H - barH) / mapH);
+    return fit > 0 ? fit : 1;
+}
+
+/** 全圖塞得下的縮放（季末演出用：事件散在各地，不能裁掉）。 */
+export function containFit(W: number, H: number, barH: number, mapW: number, mapH: number): number {
+    const fit = Math.min((W * 0.94) / mapW, (H - barH) / mapH);
+    return fit > 0 ? fit : 1;
+}
+
+/**
+ * 地圖一打開（也是最小）的縮放，相對 coverFit：橫式 1（鋪滿）；直式縮到整張圖的寬度都看得到，
+ * 不然東西兩側各州都在畫面外（12/17 直拿回報：幽州、揚州被切）。
+ */
+export function homeZoom(W: number, H: number, cover: number, mapW: number): number {
+    return W < H && cover > 0 ? Math.min(1, W / (mapW * cover)) : 1;
 }
 
 /** 指標表：記每根指標最後更新時間，太久沒動靜（掉了 END／CANCEL）的在新觸碰開始時清掉。 */
@@ -113,4 +127,33 @@ export class PointerTracker {
     clear(): void {
         this._pts.clear();
     }
+}
+
+/** 手機上按鈕畫出來的高度（點）與字級（點）；電腦（每點約 1 個設計單位）維持原設計尺寸。 */
+export const PHONE_BTN_H_PT = 34;
+export const PHONE_BTN_FONT_PT = 14;
+export const PHONE_LABEL_PT = 10;
+
+export interface BtnMetrics {
+    /** 畫出來的鈕高（設計單位） */
+    drawH: number;
+    /** 相對原設計尺寸的放大倍數（≥1，寬度跟著放） */
+    k: number;
+    /** 鈕字級倍數（≥1，乘各鈕原字級） */
+    fontK: number;
+}
+
+/** 依每點幾個設計單位算按鈕尺寸；baseH＝原設計鈕高、baseFont＝原字級（約 18）。 */
+export function buttonMetrics(unitsPerPt: number, baseH: number, baseFont: number): BtnMetrics {
+    const upp = unitsPerPt > 0 ? unitsPerPt : 1;
+    const drawH = Math.max(baseH, PHONE_BTN_H_PT * upp);
+    const fontK = Math.max(1, (PHONE_BTN_FONT_PT * upp) / baseFont);
+    return { drawH, k: drawH / baseH, fontK };
+}
+
+/** 城市名字放大倍數：讓名字在畫面上至少約 PHONE_LABEL_PT 點；fit＝地圖適配縮放。電腦回 1。 */
+export function cityLabelBoost(unitsPerPt: number, fit: number, labelFont: number): number {
+    const upp = unitsPerPt > 0 ? unitsPerPt : 1;
+    if (!(fit > 0)) return 1;
+    return Math.min(3, Math.max(1, (PHONE_LABEL_PT * upp) / (labelFont * fit)));
 }

@@ -22,7 +22,7 @@ const art: ArtPart[] = [
     { id: 'tree', slot: 'target', shape: 'tree_mark', source: 'vector', fx: 0.56, fy: 0.12, fw: 0.3, fh: 0.36, missingArt: '樹（墨點枝幹）' },
     { id: 'ink', slot: 'target', shape: 'ink_gauge', source: 'vector', fx: 0.88, fy: 0.22, fw: 0.08, fh: 0.58, missingArt: '墨量條' },
     { id: 'band', slot: 'target', shape: 'thermo_band', source: 'vector', fx: 0.88, fy: 0.22, fw: 0.08, fh: 0.58, labelKey: 'life.play.painting2.zone' },
-    { id: 'brush', slot: 'tool', shape: 'brush', source: 'vector', fx: 0.12, fy: 0.22, fw: 0.1, fh: 0.2, missingArt: '畫筆（筆鋒飽蘸墨色）' },
+    { id: 'brush', slot: 'tool', shape: 'brush', source: 'vector', partSprite: 'life/skill-art/play/brush', fx: 0.12, fy: 0.22, fw: 0.1, fh: 0.2, missingArt: '畫筆（筆鋒飽蘸墨色）' },
     { id: 'bloom', slot: 'feedback', shape: 'ink_bloom', source: 'vector', fx: 0.04, fy: 0.04, fw: 0.92, fh: 0.92, missingArt: '墨暈（落墨時擴散）' },
 ];
 const controls: PlayControl[] = [

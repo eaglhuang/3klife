@@ -5,7 +5,8 @@ import {
     _decorator, Component, Node, Camera, Color,
     MeshRenderer, Material, ImageAsset, Texture2D, JsonAsset, resources, gfx, Vec4
 } from "cc";
-import { utils, primitives } from "cc";
+import { utils, primitives, view } from "cc";
+import { coverFitSize } from "../../ui/core/LoadingBackgroundFit";
 import type { BoardViewTransform } from "../../core/systems/BattleBoardView";
 
 const { ccclass } = _decorator;
@@ -75,6 +76,12 @@ export class SceneBackground extends Component {
         this.setupBGCamera();
         this.setupBGMesh();
         this.setupWeatherRoot();
+        // 視窗比例變了（轉向、縮放）就重算底圖，寬螢幕不留黑邊
+        view.on("canvas-resize", this.applyBGMeshCover, this);
+    }
+
+    onDestroy(): void {
+        view.off("canvas-resize", this.applyBGMeshCover, this);
     }
 
     // ─── 公開 API ──────────────────────────────────────────────────────────────
@@ -158,6 +165,8 @@ export class SceneBackground extends Component {
      * 對照 Unity：建立一個 Plane GameObject 掛 MeshRenderer，
      * 材質使用 Unlit/Texture Shader，置於相機正前方使其填滿畫面。
      */
+    private bgMeshNode: Node | null = null;
+
     private setupBGMesh(): void {
         let meshNode = this.node.getChildByName("BGMesh");
         if (!meshNode) {
@@ -173,8 +182,8 @@ export class SceneBackground extends Component {
         // 垂直可見範圍 = 2 世界單位 → meshScaleY=2（負號翻轉 UV，修正貼圖上下顛倒）
         // 水平可見範圍 = 2*(16/9) ≈ 3.556 → meshScaleX=3.556
         // 對照 Unity：primitives.quad() UV (0,0) 在左下，但引擎座標 Y 朝上，需翻轉
-        const aspect = 16 / 9;
-        meshNode.setScale(aspect * 2, -2, 1);
+        this.bgMeshNode = meshNode;
+        this.applyBGMeshCover();
 
         const mr = meshNode.getComponent(MeshRenderer) ?? meshNode.addComponent(MeshRenderer);
         // primitives.quad()：以原點為中心的單位四邊形，UV (0,0)~(1,1)
@@ -196,6 +205,19 @@ export class SceneBackground extends Component {
 
         this.bgMeshRenderer = mr;
         this.bgMaterial = mat;
+    }
+
+    /**
+     * 底圖以 cover 方式蓋住可視區：寬於 16:9 的視窗（如 812×375）放大高度、上下裁掉一點，
+     * 不再在左右留黑邊；比 16:9 窄或相同時與原本縮放完全一致。
+     */
+    private applyBGMeshCover(): void {
+        if (!this.bgMeshNode) return;
+        const visible = view.getVisibleSize();
+        const screenAspect = visible.width > 0 && visible.height > 0 ? visible.width / visible.height : 16 / 9;
+        const cover = coverFitSize(16, 9, screenAspect, 1);
+        // 可視高 = 2 世界單位（orthoHeight=1）；y 取負號翻轉 UV
+        this.bgMeshNode.setScale(2 * cover.width, -2 * cover.height, 1);
     }
 
     /** 建立天氣特效根節點（目前為空，供未來擴充） */

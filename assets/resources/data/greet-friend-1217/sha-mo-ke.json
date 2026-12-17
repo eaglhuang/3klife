@@ -1,0 +1,12 @@
+{
+ "schema": "greet.v1",
+ "generalId": "sha-mo-ke",
+ "lines": {
+  "greet_friend": [],
+  "greet_friend_busy": [
+   "你忙你的，我點個頭就走！",
+   "嘿，看你忙，我小聲點，就說句好！",
+   "不吵你了，朋友，改天再聊！"
+  ]
+ }
+}

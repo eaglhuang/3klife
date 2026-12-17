@@ -537,6 +537,34 @@
                 "fontSize": 32
               }
             ]
+          },
+          {
+            "type": "button",
+            "name": "BtnSub5",
+            "id": "btnSub5",
+            "widget": {
+              "top": 76,
+              "left": 1016
+            },
+            "width": 192,
+            "height": 96,
+            "skinSlot": "hub.sub.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "Sub5Label",
+                "id": "sub5Label",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 48,
+                "text": "",
+                "styleSlot": "hub.label.button",
+                "fontSize": 32
+              }
+            ]
           }
         ],
         "width": 1016

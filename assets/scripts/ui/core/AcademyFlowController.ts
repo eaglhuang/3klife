@@ -18,6 +18,7 @@
  * Unity 對照：像 Presenter，View 只照單顯示（AcademyFlowView 吐 FlowView），按鈕只轉呼叫這裡的方法。
  */
 import type { AcademyBorrowLedger } from '../../core/systems/nurture/AcademyBorrowedSupport';
+import { normalizeOwnSupportDeck, pruneOwnSupportDeck } from '../../core/systems/nurture/AcademyOwnSupportDeck';
 import { AcademyAntiSLManager } from '../../core/systems/nurture/AcademyAntiSLManager';
 import { academyTutorBonds, isTutorBondUnlocked } from '../../core/systems/nurture/AcademyOutingMenuViewModel';
 import { resolveMentorResonanceGlow } from './AcademyMentorResonanceGlow';
@@ -1828,6 +1829,28 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         } catch {
             console.warn('[AcademyFlow] 借用帳本落盤失敗，下次存檔一併寫入');
         }
+    }
+
+    /**
+     * 支援卡編組自有 5 格寫回學府紀錄（可省略欄位）：壞資料不寫、回 false；沒有進行中的紀錄就略過。
+     * 借用格不在這裡，照舊只走借用帳本。
+     */
+    public async recordOwnSupportDeck(deck: readonly (string | null)[]): Promise<boolean> {
+        const normalized = normalizeOwnSupportDeck(deck);
+        const record = this._store.read();
+        if (!normalized || !record) return false;
+        this._store.replace({ ...record, ownSupportDeck: normalized });
+        try {
+            await this._persist();
+        } catch {
+            console.warn('[AcademyFlow] 自有編組落盤失敗，下次存檔一併寫入');
+        }
+        return true;
+    }
+
+    /** 讀回自有 5 格：賣掉或已不存在的卡自動拿掉（該格變空）；沒有此欄位回 undefined */
+    public loadOwnSupportDeck(ownedUids: ReadonlySet<string>): (string | null)[] | undefined {
+        return pruneOwnSupportDeck(this._store.read()?.ownSupportDeck, ownedUids);
     }
 
     /** 季初機遇抽到新戰法但戰法格已滿（快照有待決替換）時，在可操作回合開換法視窗；同一份待決只開一次 */

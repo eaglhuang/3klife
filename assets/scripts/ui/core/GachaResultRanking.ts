@@ -64,6 +64,12 @@ export function pullResultRarityLabel(rarityTier: string | null | undefined): st
     }
 }
 
+/** 大圖旁的稀有度文字：規格只把「絕世」給 SSR，其他等級只寫等級 */
+export function heroRarityText(rarityTier: string | null | undefined): string {
+    const label = pullResultRarityLabel(rarityTier);
+    return label === 'SSR' ? `${label} · 絕世登場` : label;
+}
+
 const RARITY_LABEL_RANK: Readonly<Record<string, number>> = { UR: 5, SSR: 4, SR: 3, R: 2, N: 1 };
 
 /**
@@ -118,6 +124,18 @@ export function fitContain(boxWidth: number, boxHeight: number, naturalWidth: nu
     const h = Math.max(1, naturalHeight || 1);
     const scale = Math.min(Math.max(1, boxWidth) / w, Math.max(1, boxHeight) / h);
     return { width: w * scale, height: h * scale };
+}
+
+/**
+ * 全身立繪只取上面一段、左右置中，寬度配合框的寬高比：直高框裁到大腿（六成二），寬扁框（直式畫面）裁到腰（四成四），臉才夠大。
+ * 已經是半身或方圖（寬高比 ≥ 0.8）就不裁高度。
+ */
+export function heroBustCropRect(srcWidth: number, srcHeight: number, aspect: number): { x: number; y: number; width: number; height: number } {
+    const w = Math.max(1, srcWidth);
+    const h = Math.max(1, srcHeight);
+    const height = w / h < 0.8 ? h * (aspect > 1.2 ? 0.44 : 0.62) : h;
+    const width = aspect > 0 ? Math.min(w, height * aspect) : w;
+    return { x: (w - width) / 2, y: 0, width, height };
 }
 
 /**

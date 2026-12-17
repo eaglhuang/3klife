@@ -16,6 +16,8 @@ import type { InventoryRecord } from './InventoryProjection';
 
 export interface GearPickerRow {
     gearUid: string;
+    /** 裝備定義 id，畫面用來查圖 */
+    gearId: string;
     name: string;
     /** 品質（SSR / SR / R / N）；不認得時為空字串 */
     quality: string;
@@ -48,6 +50,7 @@ export function buildGearPickerRows(
         .filter((record) => slotOfGear(record.Gear_ID) === slotId)
         .map((record) => ({
             gearUid: record.Inventory_ID,
+            gearId: record.Gear_ID ?? '',
             name: gearDefinitionOf(record.Gear_ID)?.name ?? record.Inventory_ID,
             quality: gearQualityOf(record.Quality),
         }))

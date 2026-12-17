@@ -8,9 +8,9 @@
 import { _decorator, Color, Component, Label, Node, resources, Sprite, SpriteFrame, UITransform } from 'cc';
 import cityJson from '../../../../resources/data/life-city-map.luoyang.json';
 import catalogJson from '../../../../resources/data/life-skill-catalog.json';
-import {
-    districtsOfWorld, enterDistrict, enterSpot, findSpot, isPreparing, navBack, navStart, resolveSpotAction, spotsInDistrict,
-} from '../../../core/life/citymap/LifeCityMap';
+import areasJson from '../../../../resources/data/life-city-map-areas.json';
+import { findSpot, isPreparing, jumpToSpot, navStart, resolveSpotAction } from '../../../core/life/citymap/LifeCityMap';
+import { CITY_ZONES, fitMap, spotsInZone } from '../../../core/life/citymap/LifeCityZones';
 import type { CityMapData, CityNavState, CitySpot, CitySpotAction } from '../../../core/life/citymap/LifeCityMap';
 import { sceneArtPath } from '../../../core/life/LifeSceneArt';
 import { fitLabel, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
@@ -19,13 +19,15 @@ import type { Translate } from './LifePanelView';
 const C_SCRIM = new Color(0, 0, 0, 170);
 const C_PANEL = new Color(40, 30, 22, 250);
 const C_INNER = new Color(96, 70, 44, 255);
-const C_OUTER = new Color(52, 90, 62, 255);
 const C_PREP = new Color(84, 84, 92, 255);
 const C_BTN = new Color(70, 110, 170, 255);
 const C_CLOSE = new Color(150, 70, 60, 255);
 const C_TEXT = new Color(255, 255, 255, 255);
 const C_GOLD = new Color(255, 214, 120, 255);
-const COLS = 4;
+const C_PLATE = new Color(84, 50, 28, 240);
+const C_HERE = new Color(32, 92, 82, 255);
+const C_PARCHMENT = new Color(232, 200, 140, 255);
+const C_CLEAR = new Color(0, 0, 0, 0);
 
 interface Area { l: number; r: number; t: number; b: number }
 
@@ -34,6 +36,8 @@ export interface CityMapHost {
     canEnter(sceneId: string): boolean;
     /** 點「前往」：宿主切場景；action 為 practice 時再開該場景的練習面板 */
     onEnter(sceneId: string, action: CitySpotAction): void;
+    /** 標題列右邊的錢數；沒給就不顯示 */
+    money?(): string;
 }
 
 const { ccclass } = _decorator;
@@ -45,12 +49,13 @@ export class LifeCityMapPanel extends Component {
     private onClose: () => void = () => undefined;
     private city: CityMapData = cityJson as unknown as CityMapData;
     private st: CityNavState = navStart();
+    private zoneId = '';
     private content!: Node;
     private w = 1280;
     private h = 720;
     private skillNames: Record<string, string> = {};
     private artPath = '';
-    private artSprite: Sprite | null = null;
+    private artSprites: Sprite[] = [];
     private tipLabel: Label | null = null;
     private artToken = 0;
 
@@ -69,8 +74,8 @@ export class LifeCityMapPanel extends Component {
      */
     private releaseArt(): void {
         this.artToken++;
-        if (this.artSprite && this.artSprite.isValid) this.artSprite.spriteFrame = null;
-        this.artSprite = null;
+        for (const sp of this.artSprites) if (sp.isValid) sp.spriteFrame = null;
+        this.artSprites = [];
         this.artPath = '';
     }
 
@@ -129,63 +134,104 @@ export class LifeCityMapPanel extends Component {
         return btn;
     }
 
-    /** 依導航狀態重畫（節點數量小，直接重建內容層）。面板佔畫面 80%，置中。 */
+    /** 依導航狀態重畫（節點數量小，直接重建內容層）。大地圖滿版，分區與景點用置中面板。 */
     private render(): void {
         this.content.destroyAllChildren();
         this.releaseArt();
+        if (this.st.level === 'world') {
+            this.renderWorld();
+            return;
+        }
         const { w, h } = this;
-        const left = w * 0.1;
-        const right = w * 0.9;
+        const pw = w * (h > w ? 0.96 : 0.8);
+        const left = (w - pw) / 2;
+        const right = left + pw;
         const bottom = h * 0.1;
         const top = h * 0.9;
-        const title = this.st.level === 'world'
-            ? `${this.city.name} ${this.tr('life.citymap.title', '城市地圖')}`
-            : this.st.level === 'district'
-                ? this.city.districts.find(d => d.id === this.st.districtId)?.name ?? ''
-                : findSpot(this.city, this.st.spotId ?? '')?.name ?? '';
-        this.label(this.content, title, 34, C_GOLD, w / 2, top - 36, w * 0.5, 56);
-        this.button('Close', C_CLOSE, this.tr('life.citymap.close', '關閉'), right - 80, top - 36, 130, 56, () => this.onClose());
-        if (this.st.level !== 'world') {
-            // 返回鈕放在面板左下，不壓左上角的時段鈕
-            this.button('Back', C_BTN, this.tr('life.citymap.back', '返回'), left + 80, bottom + 40, 130, 56, () => {
-                this.st = navBack(this.st);
-                this.render();
-            });
-        }
-        const area = { l: left + 20, r: right - 20, t: top - 80, b: bottom + 90 };
-        if (this.st.level === 'world') this.renderWorld(area);
-        else if (this.st.level === 'district') this.renderDistrict(area);
+        const scrim = makeBox(this.content, 'Panel', C_PANEL);
+        this.put(scrim, w / 2, h / 2, pw, h * 0.8);
+        const title = this.st.level === 'district' ? this.zoneName(this.zoneId) : findSpot(this.city, this.st.spotId ?? '')?.name ?? '';
+        this.label(this.content, title, 34, C_GOLD, w / 2, top - 36, pw * 0.5, 56);
+        this.button('Close', C_CLOSE, this.tr('life.citymap.close', '關閉'), right - 74, top - 36, 120, 56, () => this.onClose());
+        // 返回鈕放在面板左下，不壓左上角的時段鈕
+        this.button('Back', C_BTN, this.tr('life.citymap.back', '返回'), left + 74, bottom + 40, 120, 56, () => {
+            this.st = this.st.level === 'spot' ? { level: 'district', districtId: null, spotId: null } : navStart();
+            this.render();
+        });
+        const area = { l: left + 12, r: right - 12, t: top - 80, b: bottom + 90 };
+        if (this.st.level === 'district') this.renderDistrict(area);
         else this.renderSpot(area);
     }
 
-    private grid(i: number, count: number, a: Area): { x: number; y: number; w: number; h: number } {
-        const row = Math.floor(i / COLS);
-        const rows = Math.ceil(count / COLS);
-        const cw = (a.r - a.l) / COLS;
-        const rh = Math.min(96, (a.t - a.b) / Math.max(rows, 1));
-        return { x: a.l + cw * (i % COLS) + cw / 2, y: a.t - rh / 2 - row * rh, w: cw - 12, h: rh - 10 };
+    private zoneName(id: string): string {
+        return this.tr(`life.citymap.zone.${id}`, CITY_ZONES.find(z => z.id === id)?.zh ?? id);
     }
 
-    private renderWorld(a: Area): void {
-        const ds = districtsOfWorld(this.city);
-        ds.forEach((d, i) => {
-            const g = this.grid(i, ds.length, a);
-            const tag = d.kind === 'inner' ? this.tr('life.citymap.inner', '城內') : this.tr('life.citymap.outer', '城外');
-            this.button(`District_${d.id}`, d.kind === 'inner' ? C_INNER : C_OUTER, `${d.name}\n${tag}`, g.x, g.y, g.w, g.h, () => {
-                this.st = enterDistrict(this.city, this.st, d.id);
+    private grid(i: number, count: number, a: Area): { x: number; y: number; w: number; h: number } {
+        const cols = this.h > this.w ? 3 : 4;
+        const rows = Math.ceil(count / cols);
+        const cw = (a.r - a.l) / cols;
+        const rh = Math.min(96, (a.t - a.b) / Math.max(rows, 1));
+        return { x: a.l + cw * (i % cols) + cw / 2, y: a.t - rh / 2 - Math.floor(i / cols) * rh, w: cw - 8, h: rh - 8 };
+    }
+
+    /** 大地圖：城市圖滿版、七區整塊可點、名牌寫幾處、市井區標「你在這裡」 */
+    private renderWorld(): void {
+        const { w, h } = this;
+        const portrait = h > w;
+        const barH = h * (portrait ? 0.09 : 0.13);
+        const paper = makeBox(this.content, 'Paper', C_PARCHMENT);
+        this.put(paper, w / 2, h / 2, w, h);
+        this.loadArt(paper, 'life/scenes/city_map_paper/spriteFrame');
+        const cfg = portrait ? areasJson.portrait : areasJson.landscape;
+        const size = fitMap(cfg.imageWidth, cfg.imageHeight, w, h - barH);
+        const x0 = (w - size.w) / 2;
+        const y0 = (h - barH - size.h) / 2;
+        const art = makeBox(this.content, 'MapArt', C_PARCHMENT);
+        this.put(art, w / 2, y0 + size.h / 2, size.w, size.h);
+        this.loadArt(art, `life/scenes/city_map_${portrait ? 'p' : 'l'}/spriteFrame`);
+
+        const plateH = Math.max(32, Math.min(size.w, size.h) * 0.06);
+        for (const z of cfg.areas) {
+            const count = spotsInZone(this.city, z.id).length;
+            const cx = x0 + (z.x + z.w / 2) * size.w;
+            const zy = y0 + z.y * size.h;
+            // 靠邊的區，名牌往內收，不超出地圖
+            const inMap = (half: number): number => Math.min(x0 + size.w - half - 8, Math.max(x0 + half + 8, cx));
+            const zh = z.h * size.h;
+            const open = (): void => {
+                this.zoneId = z.id;
+                this.st = { level: 'district', districtId: null, spotId: null };
                 this.render();
-            });
-        });
+            };
+            this.button(`Zone_${z.id}`, C_CLEAR, '', cx, zy + zh / 2, z.w * size.w, zh, open);
+            const text = `${this.zoneName(z.id)} ${this.tr('life.citymap.count', '{0} 處').replace('{0}', String(count))}`;
+            this.button(`Plate_${z.id}`, C_PLATE, text, inMap(plateH * 2.5), zy + plateH * 0.7, plateH * 5, plateH, open);
+            if (z.id === 'mkt') {
+                this.button('Here', C_HERE, this.tr('life.citymap.here', '你在這裡'), inMap(plateH * 1.8), zy + zh - plateH * 0.5, plateH * 3.6, plateH, open);
+            }
+        }
+
+        const bar = makeBox(this.content, 'TopBar', C_PANEL);
+        this.put(bar, w / 2, h - barH / 2, w, barH);
+        const btnW = Math.min(w * 0.24, barH * 2);
+        this.button('Close', C_INNER, `‹ ${this.tr('life.street_entry.back', '回大街')}`, btnW / 2 + 8, h - barH / 2, btnW, barH * 0.72, () => this.onClose());
+        const money = this.host.money?.() ?? '';
+        const titleW = (money ? w * 0.68 : w * 0.96) - btnW;
+        const titleX = btnW + 20 + titleW / 2;
+        this.label(this.content, `${this.city.name}${this.tr('life.citymap.citySuffix', '城')}`, Math.round(barH * 0.34), C_GOLD, titleX, h - barH * 0.36, titleW, barH * 0.44);
+        this.label(this.content, this.tr('life.citymap.tapHint', '點一個地方，拉近去看'), Math.round(barH * 0.22), C_TEXT, titleX, h - barH * 0.75, titleW, barH * 0.32);
+        if (money) this.label(this.content, money, Math.round(barH * 0.24), C_TEXT, w * 0.85, h - barH / 2, w * 0.28, barH * 0.8);
     }
 
     private renderDistrict(a: Area): void {
-        const spots = spotsInDistrict(this.city, this.st.districtId ?? '');
+        const spots = spotsInZone(this.city, this.zoneId);
         spots.forEach((s, i) => {
             const g = this.grid(i, spots.length, a);
             const prep = isPreparing(s);
             const text = prep ? `${s.name}\n${this.tr('life.citymap.preparing', '籌備中')}` : s.name;
             this.button(`Spot_${s.id}`, prep ? C_PREP : C_INNER, text, g.x, g.y, g.w, g.h, () => {
-                this.st = enterSpot(this.city, this.st, s.id);
+                this.st = jumpToSpot(this.city, s.id);
                 this.render();
             });
         });
@@ -201,7 +247,7 @@ export class LifeCityMapPanel extends Component {
         const artY = a.t - artH / 2;
         const art = makeBox(this.content, 'SpotArt', isPreparing(s) ? C_PREP : C_INNER);
         this.put(art, cx, artY, artW, artH);
-        this.loadArt(art, s.sceneId);
+        this.loadArt(art, sceneArtPath(s.sceneId));
         const district = this.city.districts.find(d => d.id === s.district);
         let y = artY - artH / 2 - 28;
         const status = isPreparing(s) ? this.tr('life.citymap.preparing', '籌備中') : '';
@@ -214,8 +260,6 @@ export class LifeCityMapPanel extends Component {
         if (s.skills.length > 0) {
             const names = s.skills.map(k => this.skillNames[k] || k).join('、');
             this.label(this.content, `${this.tr('life.citymap.skills', '可練技能')}：${names}`, 22, C_TEXT, cx, y, a.r - a.l, 40);
-        }
-        if (this.host.canEnter(s.sceneId)) {
         }
         this.tipLabel = null;
         this.button('Enter', C_BTN, this.tr('life.citymap.enter', '前往'), cx, a.b + 20, 220, 64, () => {
@@ -236,17 +280,16 @@ export class LifeCityMapPanel extends Component {
     }
 
     /** 場景圖存在就貼上，缺圖保留色塊占位；換頁時由 releaseArt 釋放。 */
-    private loadArt(box: Node, sceneId: string): void {
-        const path = sceneArtPath(sceneId);
+    private loadArt(box: Node, path: string | null): void {
         if (!path) return;
-        const token = ++this.artToken;
+        const token = this.artToken; // 換頁才作廢；同一頁可以同時載多張
         resources.load(path, SpriteFrame, (err, frame) => {
             if (err || !frame) return;
             if (!this.isValid || !box.isValid || token !== this.artToken) return;
             this.artPath = path;
             const sp = box.getComponent(Sprite);
             if (!sp) return;
-            this.artSprite = sp;
+            this.artSprites.push(sp);
             sp.spriteFrame = frame;
             sp.color = new Color(255, 255, 255, 255);
         });

@@ -42,6 +42,8 @@ export interface LordInteractionEvent {
     actorFactionId: string;
     targetFactionId?: string;
     headlineKey: string;
+    /** 標題佔位值（{actor}、{name}）；季報事件才有，畫面上要替換掉（PROG-2-12475） */
+    headlineVars?: Readonly<Record<string, string>>;
     involvesPlayer: boolean;
     /** 可選：指定互動樣態；沒給就依 kind 推。 */
     variant?: string;
@@ -296,6 +298,13 @@ export interface InteractionView {
     options: { id: string; label: string }[];
 }
 
+/**
+ * 替換標題的佔位值（{actor}、{name}）。缺值的佔位字直接拿掉，不留 {actor} 字樣，句子仍不含名字（PROG-2-12475）。
+ */
+export function fillHeadline(template: string, vars: Readonly<Record<string, string>> = {}): string {
+    return template.replace(/\{(\w+)\}/g, (_whole, key: string) => vars[key] ?? '').replace(/\s{2,}/g, ' ').trim();
+}
+
 /** 組出畫面資料；t 為翻譯函式（四語系），拿不到時回傳鍵本身。開場台詞優先用 linePicker，取不到才退回 i18n 佔位。 */
 export function buildInteractionView(
     event: LordInteractionEvent,
@@ -313,7 +322,7 @@ export function buildInteractionView(
         lordName: lord.displayName,
         portrait,
         opening: openingLine ?? t(openingLineKey(lord.traits, variant)),
-        body: t(event.headlineKey),
+        body: fillHeadline(t(event.headlineKey), event.headlineVars),
         options: normalizeChoices(event).map((c) => ({ id: c.id, label: t(c.labelKey) })),
     };
 }

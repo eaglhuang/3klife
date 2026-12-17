@@ -41,9 +41,9 @@ export class Label {
     static readonly VerticalAlign   = { TOP: 0, CENTER: 1, BOTTOM: 2 };
     static readonly Overflow        = { NONE: 0, CLAMP: 1, SHRINK: 2, RESIZE_HEIGHT: 3 };
     static readonly CacheMode       = { NONE: 0, BITMAP: 1, CHAR: 2 };
-    declare node: any;
     isValid = true; string = ''; fontSize = 20; color = new Color(); horizontalAlign = 0; verticalAlign = 0; overflow = 0;
     isBold = false; font: any = null; lineHeight = 0; enableWrapText = false;
+    declare node: Node;
     declare spacingX: number;
     declare cacheMode: number;
     declare outlineColor: Color;
@@ -93,8 +93,8 @@ export class Toggle extends Button {
     isChecked = false;
 }
 export class Sprite {
-    declare node: any;
     enabled = true; isValid = true; spriteFrame: any = null;
+    declare node: Node;
     declare color: Color;
     declare sizeMode: number;
     declare type: number;
@@ -309,6 +309,7 @@ export class Canvas {
 }
 
 export class Graphics {
+    declare node: Node;
     declare fillColor: Color;
     declare strokeColor: Color;
     declare lineWidth: number;
@@ -444,6 +445,7 @@ export const ResolutionPolicy = { EXACT_FIT: 0, NO_BORDER: 1, SHOW_ALL: 2, FIXED
 export const view = {
     getFrameSize: () => ({ width: 1920, height: 1080 }),
     getDesignResolutionSize: () => ({ width: 1920, height: 1080 }),
+    setDesignResolutionSize: (_w: number, _h: number, _policy?: number): void => undefined,
     getVisibleSize: () => ({ width: 1920, height: 1080 }),
     getScaleX: (): number => 1,
     setResolutionPolicy: (_policy: number): void => undefined,

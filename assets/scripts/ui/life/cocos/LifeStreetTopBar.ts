@@ -1,0 +1,79 @@
+// @spec-source → 出城逛逛 UX 第 1 批「大街」（life-ux／橫式-1）；PROG-2-12388
+/**
+ * LifeStreetTopBar — 生活圈玩家畫面最上面那一條
+ *
+ * 左：回上一頁（寫出要回哪裡）；中：地名與年季時段；右：全畫面唯一一份金錢。
+ * 尺寸全用畫面比例；文字由呼叫端給，這裡不碰資料與 i18n。
+ */
+import { Color, Label, Node } from 'cc';
+import { makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
+
+export interface StreetTopBarView {
+    back: string;
+    title: string;
+    subtitle: string;
+    money: string;
+}
+
+/** 列高 = 畫面高 × 此值（其他元件要避開時用） */
+export const STREET_TOP_BAR_REL = 0.117;
+
+export class LifeStreetTopBar {
+    private readonly root: Node;
+    private readonly bg: Node;
+    private readonly edge: Node;
+    private readonly backBorder: Node;
+    private readonly backBtn: Node;
+    private readonly back: Label;
+    private readonly title: Label;
+    private readonly subtitle: Label;
+    private readonly money: Label;
+
+    public constructor(parent: Node, onBack: () => void) {
+        this.root = newUiNode('LifeStreetTopBar', parent);
+        this.bg = makeBox(this.root, 'Bg', new Color(48, 34, 24, 245));
+        // 整條吃掉點擊，下面的招牌不會被隔著點到
+        this.bg.on(Node.EventType.TOUCH_END, () => undefined);
+        this.edge = makeBox(this.root, 'Edge', new Color(150, 115, 60, 255));
+        this.backBorder = makeBox(this.root, 'BackBorder', new Color(170, 132, 72, 255));
+        this.backBtn = makeBox(this.root, 'StreetBackToLobby', new Color(78, 54, 38, 255));
+        this.backBtn.on(Node.EventType.TOUCH_END, onBack);
+        this.back = makeLabel(this.backBtn, 'Text', 34, new Color(255, 240, 210, 255));
+        this.title = makeLabel(this.root, 'Title', 44, new Color(255, 244, 214, 255), 'left');
+        this.subtitle = makeLabel(this.root, 'Subtitle', 26, new Color(225, 205, 170, 255), 'left');
+        this.money = makeLabel(this.root, 'Money', 34, new Color(255, 228, 160, 255), 'right');
+    }
+
+    public layout(w: number, h: number): void {
+        const bh = h * STREET_TOP_BAR_REL;
+        const top = h / 2;
+        const left = -w / 2;
+        placeBox(this.bg, left, top - bh, w, bh);
+        placeBox(this.edge, left, top - bh - 4, w, 4);
+        const btnW = Math.max(150, w * 0.093);
+        const btnH = bh * 0.8;
+        const bx = left + w * 0.015;
+        const by = top - bh * 0.9;
+        placeBox(this.backBorder, bx - 3, by - 3, btnW + 6, btnH + 6);
+        placeBox(this.backBtn, bx, by, btnW, btnH);
+        this.fit(this.back, 0, 0, btnW, btnH, bh * 0.32);
+        const tx = bx + btnW + w * 0.015;
+        const textW = w * (h > w ? 0.62 : 0.4);
+        this.fit(this.title, tx, top - bh * 0.62, textW, bh * 0.56, bh * 0.42);
+        this.fit(this.subtitle, tx, top - bh * 0.93, textW, bh * 0.3, Math.max(bh * 0.25, Math.min(w, h) * 0.031));
+        this.fit(this.money, w / 2 - w * 0.015 - w * 0.4, top - bh, w * 0.4, bh, bh * 0.33);
+    }
+
+    public refresh(view: StreetTopBarView): void {
+        this.back.string = view.back;
+        this.title.string = view.title;
+        this.subtitle.string = view.subtitle;
+        this.money.string = view.money;
+    }
+
+    private fit(lb: Label, x: number, y: number, w: number, h: number, size: number): void {
+        lb.fontSize = Math.round(size);
+        lb.lineHeight = Math.round(size * 1.2);
+        placeBox(lb.node, x, y, w, h);
+    }
+}

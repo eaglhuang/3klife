@@ -169,6 +169,16 @@ export function createGeneralSalarySuite(): TestSuite {
         assert.equals(null, seatIncomeNote('nowhere'));
     });
 
+    suite.test('季報：府庫存金一行後面接「和你身上的金分開」；新字串還沒進語系時退回舊句，不顯示鍵名', async () => {
+        const report = await sessionWith([general('a', 2)]).settleSeasonPayroll(readProvisionalConfig()!);
+        const withNew = formatSeasonPayrollNotices(report!, 2, (key, ...args) => ({ 'ui.payroll.treasury': `府庫存金 ${args[0]}`, 'ui.payroll.apart': '分開' } as Record<string, string>)[key] ?? key);
+        const i = withNew.findIndex((l) => l.startsWith('府庫存金'));
+        assert.isTrue(i >= 0 && withNew[i + 1] === '分開');
+        const withOld = formatSeasonPayrollNotices(report!, 2, (key) => (key === 'ui.payroll.balance' ? '舊句' : key));
+        assert.isTrue(withOld.includes('舊句'));
+        assert.isFalse(withOld.includes('ui.payroll.treasury') || withOld.includes('ui.payroll.apart'));
+    });
+
     suite.test('GameSession：轉蛋金不動；府庫首次建立後發薪，結果寫回府庫與軍糧', async () => {
         const session = sessionWith([general('a', 2), general('b', 1)]);
         const cfg = readProvisionalConfig()!;

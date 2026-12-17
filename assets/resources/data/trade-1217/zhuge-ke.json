@@ -1,0 +1,14 @@
+{
+ "schema": "trade.v1",
+ "generalId": "zhuge-ke",
+ "lines": {
+  "open_shop": [],
+  "buy_goods": [
+   "這東西我收了，價錢好說，道理更好說。"
+  ],
+  "sell_goods": [],
+  "haggle": [
+   "你說貴？我說這價還嫌少，咱們來辯一辯？"
+  ]
+ }
+}

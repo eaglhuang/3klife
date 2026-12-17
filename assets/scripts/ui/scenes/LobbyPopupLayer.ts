@@ -10,6 +10,14 @@ export const LOBBY_POPUP_HOST_ORDER: readonly string[] = [
     'DailyReportHost',
     'OpeningOfferHost',
     'LordInteractionHost',
+    'PortraitMenuHost',
+    'PortraitMissionHost',
+    'SeasonNewsPopup',
+    'RotateToLandscapeHost',
+    // 戰後回大廳會依序彈的三個窗；之前不在名單內，殿內等底層宿主被抬起後會蓋住它們（俘虜處置看不到卻點得到）
+    'DaughterRouteHost',
+    'MarriageProposalHost',
+    'PrisonerPopupHost',
 ];
 
 /** 不算底層、也不被抬動的節點（提示條永遠在彈窗之上，不能因為彈窗抬起而被蓋住）。 */
@@ -34,4 +42,44 @@ export function planPopupsAboveHall(children: readonly LobbyLayerChild[], popupN
     const covered = children.some((c, i) => i > lowestPopup && c.active && !popups.has(c.name) && !neutral.has(c.name));
     if (!covered) return [];
     return activePopupIndexes.map((i) => children[i].name);
+}
+
+/**
+ * 這個宿主此刻是否被別的啟用中節點壓住（排在它之上、非提示條）。
+ * 被壓住代表玩家看不到它，它的按鈕不能處理點擊（否則點空地會誤觸看不見的按鈕）。
+ * 沒開（不在啟用狀態或不存在）也回 true：不能處理。
+ */
+export function isPopupCovered(children: readonly LobbyLayerChild[], hostName: string): boolean {
+    const idx = children.findIndex((c) => c.name === hostName);
+    if (idx < 0 || !children[idx].active) return true;
+    const neutral = new Set(LOBBY_LAYER_NEUTRAL_NODES);
+    return children.some((c, i) => i > idx && c.active && !neutral.has(c.name));
+}
+
+/**
+ * 節點本身常駐啟用、真正看得見要看內容的宿主（PROG-2-12475）：LordInteractionHost 掛載後節點一直是 active，
+ * 面板收起時不能算擋住底下的俘虜頁；否則它被抬到最上層後，俘虜頁會永遠判成「被蓋住」、點擊全被吞掉。
+ */
+export const CONTENT_GATED_LAYER_HOSTS: readonly string[] = ['LordInteractionHost'];
+
+/**
+ * 把子節點轉成「真正看得見」的版本：常駐宿主的 active 改看 contentShown（面板實際可見與否）。
+ * 其餘節點照原樣。給 isPopupCovered／planPopupsAboveHall 用，不改節點本身。
+ */
+export function effectiveLayerChildren(
+    children: readonly LobbyLayerChild[],
+    contentShown: (name: string) => boolean,
+): LobbyLayerChild[] {
+    return children.map((c) => ({
+        name: c.name,
+        active: c.active && (!CONTENT_GATED_LAYER_HOSTS.includes(c.name) || contentShown(c.name)),
+    }));
+}
+
+/** 要玩家做決定的彈窗：開著時不能再被日報之類的資訊頁蓋上去（日報蓋在俘虜處置上，選項看不到也點不到） */
+export const LOBBY_DECISION_POPUP_HOSTS: readonly string[] = ['PrisonerPopupHost', 'DaughterRouteHost', 'MarriageProposalHost'];
+
+/** 現在有沒有決定型彈窗開著；有的話日報不要自己跳出來（玩家之後仍可從信箱或「更多」手動開） */
+export function isDecisionPopupOpen(children: readonly LobbyLayerChild[]): boolean {
+    return children.some((c) => c.active && LOBBY_DECISION_POPUP_HOSTS.includes(c.name));
 }

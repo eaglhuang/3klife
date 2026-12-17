@@ -87,6 +87,7 @@ class TeaRoastInstance implements SkillPlayInstance {
             parts,
             statusKey: 'life.play.roast.status', statusArgs: [String(Math.round(this.heat * 100)), String(Math.round(this.greenSec / Math.max(1, this.t) * 100))],
             twistKey: `life.play.roast.kind.${this.kind}`, twistArgs: [],
+            progress: clamp(this.greenSec / DURATION, 0, 1),
         };
     }
 

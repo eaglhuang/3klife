@@ -1,0 +1,16 @@
+{
+ "schema": "shopkeeper.v1",
+ "generalId": "sun-sheng",
+ "lines": {
+  "tavern": [
+   "酒錢我認了，您那支筆千萬別拿我開刀。"
+  ],
+  "teahouse": [],
+  "smithy": [
+   "刀劍我老實打，絕不摻假，您要記就照實記。"
+  ],
+  "pharmacy": [
+   "這方子我照實開，不誇大，您儘管挑毛病。"
+  ]
+ }
+}

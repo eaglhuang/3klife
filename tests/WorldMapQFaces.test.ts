@@ -2,7 +2,7 @@
  * WorldMapQFaces.test.ts — 君主 Q 頭快取淘汰（PROG-2-12374）
  * 鎖住：9 位君主同時在畫面（超過 MAX_LORD_CACHE）時，還在用的圖不被銷毀；過了保護期才補清；dispose 全清。
  */
-import { SpriteFrame, Texture2D } from 'cc';
+import { SpriteFrame, Texture2D, resources } from 'cc';
 import { assert, TestSuite } from './TestRunner';
 import { WorldMapFaces, LORD_FACE_IDS, MAX_LORD_CACHE } from '../assets/scripts/ui/world/anim/WorldMapQFaces';
 
@@ -19,6 +19,45 @@ function trackDestroy(_f: FakeFaces): { destroyedCount: () => number } {
     (SpriteFrame as any).prototype.destroy = function () { n++; };
     (Texture2D as any).prototype.destroy = function () { /* stub */ };
     return { destroyedCount: () => n };
+}
+
+/**
+ * 仿引擎的資產：refCount 歸零才銷毀；resources.release 不看 refCount 直接銷毀（bundle.ts release → tryRelease(asset, true)）；
+ * 銷毀後 _nativeData 為 null，讀 width 會丟「Cannot read properties of null (reading 'width')」（image-asset.ts get width）。
+ */
+class EngineLikeImage {
+    private _nativeData: { width: number } | null = { width: 256 };
+    private _ref = 0;
+    addRef(): this { this._ref++; return this; }
+    decRef(): this { if (--this._ref <= 0) this.destroy(); return this; }
+    destroy(): void { this._nativeData = null; }
+    get width(): number { return this._nativeData!.width; }
+}
+
+/** 換掉 cc.resources 的 load／release；回傳還原函式。pending＝true 時回呼先排著，由 flush() 一次送出 */
+function installEngineResources(pending = false): { flush: () => void; loads: () => number; restore: () => void } {
+    const target = resources as any;
+    const old = { load: target.load, release: target.release };
+    const cache = new Map<string, EngineLikeImage>();
+    const queue: (() => void)[] = [];
+    let loads = 0;
+    target.load = (path: string, _type: unknown, cb: (err: unknown, img: unknown) => void): void => {
+        loads++;
+        if (!cache.has(path)) cache.set(path, new EngineLikeImage());
+        const img = cache.get(path);
+        if (pending) queue.push(() => cb(null, img)); else cb(null, img);
+    };
+    target.release = (path: string): void => { cache.get(path)?.destroy(); cache.delete(path); };
+    return {
+        flush: () => { queue.splice(0).forEach((fn) => fn()); },
+        loads: () => loads,
+        restore: () => { target.load = old.load; target.release = old.release; },
+    };
+}
+
+/** 動態圖集打包時引擎會讀的那一步：frame.texture.image.width（atlas.ts drawTextureAt） */
+function packWidth(frame: unknown): number {
+    return (frame as { texture: { image: { width: number } } }).texture.image.width;
 }
 
 export function createWorldMapQFacesSuite(): TestSuite {
@@ -86,6 +125,45 @@ export function createWorldMapQFacesSuite(): TestSuite {
         heads.forEach((h) => f.releaseOwner(h));
         f.frameFor(LORD_FACE_IDS[10], false, {});
         assert.isTrue(d.destroyedCount() > 0, '全部歸還後才清');
+    });
+
+    suite.test('兩份快取共用同一張圖：一邊淘汰或 dispose，另一邊的圖仍可打進動態圖集（PROG-2-12443）', () => {
+        trackDestroy(new FakeFaces());
+        const env = installEngineResources();
+        try {
+            const anim = new WorldMapFaces();
+            const show = new WorldMapFaces();
+            const head = {};
+            const shown = anim.frameFor(LORD_FACE_IDS[0], false, head);
+            assert.equals(256, packWidth(shown));
+            show.prefetch(LORD_FACE_IDS.slice(0, MAX_LORD_CACHE));
+            show.prefetch([LORD_FACE_IDS[MAX_LORD_CACHE]]); // 淘汰 show 這邊的第一張
+            assert.isFalse(((show as any)._slots as Map<string, unknown>).has(LORD_FACE_IDS[0]));
+            assert.equals(256, packWidth(shown), '另一份快取還在用，圖不可被銷毀');
+            show.dispose();
+            assert.equals(256, packWidth(shown));
+            const img = (shown as any).texture.image;
+            anim.dispose();
+            assert.throws(() => img.width); // 最後一個使用者歸還後才真正卸載
+        } finally {
+            env.restore();
+        }
+    });
+
+    suite.test('君主多於上限且都還在載入：不互相擠掉、不重複載入，載好後每張都可用（PROG-2-12443）', () => {
+        trackDestroy(new FakeFaces());
+        const env = installEngineResources(true);
+        try {
+            const f = new WorldMapFaces();
+            const lords = LORD_FACE_IDS.slice(0, MAX_LORD_CACHE + 3);
+            f.prefetch(lords);
+            for (let i = 0; i < 10; i++) lords.forEach((id) => f.settled(id)); // 演出前每幀等臉
+            assert.equals(lords.length + 2, env.loads(), '每張只載一次（加兩張代替臉）');
+            env.flush();
+            lords.forEach((id) => assert.equals(256, packWidth(f.frameFor(id, false, {})), id));
+        } finally {
+            env.restore();
+        }
     });
 
     return suite;

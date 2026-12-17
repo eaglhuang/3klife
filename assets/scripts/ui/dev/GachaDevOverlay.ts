@@ -9,6 +9,7 @@ import type { GachaHistoryRecord } from '../../core/services/ActionLogStore';
 import type { LocalGachaResultEntry, LocalGachaService } from '../../core/services/LocalGachaService';
 import { ActionLogDebugPanel } from '../panels/ActionLogDebugPanel';
 import { SolidBackground } from '../components/SolidBackground';
+import { peekOrientation } from '../core/OrientationManager';
 import { describeGachaAction } from '../../core/gacha/GachaButtonRules';
 
 interface OverlayState {
@@ -154,7 +155,23 @@ function createButton(
     return { node, label };
 }
 
-function createListRow(parent: Node, name: string, width: number, title: string, detail: string, accent: Color, height = 88): void {
+/** 紀錄／詳情視窗的尺寸。直屏畫面寬 1080、手機約縮到 0.36 倍：視窗收窄、字放大、關閉鈕留在畫面內 */
+function listModalSize(canvasHeight: number): {
+    panelW: number; panelH: number; headerH: number; bodyW: number; rowW: number; titleFont: number; font: number; closeW: number; closeH: number;
+} {
+    return peekOrientation() === 'portrait'
+        ? { panelW: 1040, panelH: Math.min(1560, canvasHeight - 120), headerH: 130, bodyW: 1000, rowW: 976, titleFont: 44, font: 34, closeW: 200, closeH: 122 }
+        : { panelW: 1180, panelH: 760, headerH: 56, bodyW: 1120, rowW: 1050, titleFont: 24, font: 18, closeW: 110, closeH: 36 };
+}
+
+/** 一列要多高：標題與內文各自換行後的行數（全形字寬＝字級） */
+export function gachaListRowHeight(title: string, detail: string, rowWidth: number, font: number): number {
+    const perLine = Math.max(1, Math.floor((rowWidth - 24) / font));
+    const lines = `${title}\n${detail}`.split('\n').reduce((sum, line) => sum + Math.max(1, Math.ceil([...line].length / perLine)), 0);
+    return Math.max(88, lines * (font + 4) + 24);
+}
+
+function createListRow(parent: Node, name: string, width: number, title: string, detail: string, accent: Color, height = 88, font = 18): void {
     const row = new Node(name);
     row.parent = parent;
     inheritParentLayer(row, parent);
@@ -162,7 +179,7 @@ function createListRow(parent: Node, name: string, width: number, title: string,
     transform.setContentSize(width, height);
     const background = row.getComponent(SolidBackground) ?? row.addComponent(SolidBackground);
     background.color = accent;
-    const label = createTextNode(row, 'Label', width - 24, height - 16, `${title}\n${detail}`, 18);
+    const label = createTextNode(row, 'Label', width - 24, height - 16, `${title}\n${detail}`, font);
     // 文字節點預設錨點在中心，貼左上定位時要把錨點移到左上，否則文字有一半跑出列外被遮罩切掉。
     label.node.getComponent(UITransform)?.setAnchorPoint(0, 1);
     label.node.setPosition(-((width / 2) - 12), (height / 2) - 8, 0);
@@ -244,7 +261,9 @@ function buildListModal(
     items: Array<{ title: string; detail: string; accent?: Color }>,
     primaryButton?: { text: string; onClick: () => void },
 ): ModalWindow | null {
-    const root = createModalRoot(name);
+    const size = listModalSize(resolveCanvasNode()?.getComponent(UITransform)?.height ?? 1080);
+    const portrait = size.panelW !== 1180;
+    const root = createModalRoot(name, size.panelW, size.panelH);
     if (!root) {
         return null;
     }
@@ -265,13 +284,13 @@ function buildListModal(
     header.parent = panel;
     inheritParentLayer(header, panel);
     const headerTransform = header.getComponent(UITransform) ?? header.addComponent(UITransform);
-    headerTransform.setContentSize(1120, 56);
-    header.setPosition(0, 342, 0);
+    headerTransform.setContentSize(portrait ? size.bodyW : 1120, size.headerH);
+    header.setPosition(0, portrait ? (size.panelH - size.headerH) / 2 - 16 : 342, 0);
     const headerBg = header.getComponent(SolidBackground) ?? header.addComponent(SolidBackground);
     headerBg.color = new Color(24, 30, 42, 240);
 
-    const titleLabel = createTextNode(header, 'Title', 420, 40, title, 24);
-    titleLabel.node.setPosition(-360, 0, 0);
+    const titleLabel = createTextNode(header, 'Title', portrait ? 720 : 420, portrait ? 60 : 40, title, size.titleFont);
+    titleLabel.node.setPosition(portrait ? -120 : -360, 0, 0);
 
     if (primaryButton) {
         createButton(
@@ -285,27 +304,31 @@ function buildListModal(
         ).node.setPosition(390, 0, 0);
     }
 
-    createButton(
+    const close = createButton(
         header,
         'CloseButton',
         '關閉',
-        110,
-        36,
+        size.closeW,
+        size.closeH,
         new Color(108, 52, 52, 240),
         closeModal,
         { pointerFallback: true },
-    ).node.setPosition(540, 0, 0);
+    );
+    close.node.setPosition(portrait ? (size.bodyW - size.closeW) / 2 : 540, 0, 0);
+    if (portrait) { close.label.fontSize = 38; close.label.lineHeight = 48; }
 
-    const summaryLabel = createTextNode(panel, 'Summary', 1100, 30, summary, 18);
+    const summaryLabel = createTextNode(panel, 'Summary', portrait ? size.bodyW : 1100, portrait ? 44 : 30, summary, size.font);
     summaryLabel.horizontalAlign = Label.HorizontalAlign.CENTER;
-    summaryLabel.node.setPosition(0, 304, 0);
+    summaryLabel.node.setPosition(0, portrait ? size.panelH / 2 - size.headerH - 52 : 304, 0);
+    // 直屏：標題列與說明以下全給清單
+    const listH = portrait ? size.panelH - size.headerH - 120 : 620;
 
     const scrollNode = new Node('ScrollView');
     scrollNode.parent = panel;
     inheritParentLayer(scrollNode, panel);
     const scrollTransform = scrollNode.getComponent(UITransform) ?? scrollNode.addComponent(UITransform);
-    scrollTransform.setContentSize(1120, 620);
-    scrollNode.setPosition(0, -28, 0);
+    scrollTransform.setContentSize(size.bodyW, listH);
+    scrollNode.setPosition(0, portrait ? listH / 2 - size.panelH / 2 + 20 : -28, 0);
     const scrollView = scrollNode.getComponent(ScrollView) ?? scrollNode.addComponent(ScrollView);
     scrollView.horizontal = false;
     scrollView.vertical = true;
@@ -314,7 +337,7 @@ function buildListModal(
     viewNode.parent = scrollNode;
     inheritParentLayer(viewNode, scrollNode);
     const viewTransform = viewNode.getComponent(UITransform) ?? viewNode.addComponent(UITransform);
-    viewTransform.setContentSize(1080, 590);
+    viewTransform.setContentSize(portrait ? size.bodyW : 1080, portrait ? listH : 590);
     viewNode.setPosition(0, 0, 0);
     const viewMask = viewNode.getComponent(Mask) ?? viewNode.addComponent(Mask);
     viewMask.type = Mask.Type.GRAPHICS_RECT;
@@ -323,7 +346,7 @@ function buildListModal(
     contentNode.parent = viewNode;
     inheritParentLayer(contentNode, viewNode);
     const contentTransform = contentNode.getComponent(UITransform) ?? contentNode.addComponent(UITransform);
-    contentTransform.setContentSize(1080, 100);
+    contentTransform.setContentSize(portrait ? size.bodyW : 1080, 100);
     contentNode.setPosition(0, 0, 0);
     const layout = contentNode.getComponent(Layout) ?? contentNode.addComponent(Layout);
     layout.type = Layout.Type.VERTICAL;
@@ -334,32 +357,35 @@ function buildListModal(
     layout.paddingRight = 12;
     layout.resizeMode = Layout.ResizeMode.CONTAINER;
 
+    const rowHeights = items.map((item) => portrait ? gachaListRowHeight(item.title, item.detail, size.rowW, size.font) : 88);
     if (items.length === 0) {
         createListRow(
             contentNode,
             'EmptyRow',
-            1050,
+            size.rowW,
             '目前沒有資料。',
             '請先進行一次轉蛋，或重新整理後再查看。',
             new Color(46, 54, 66, 220),
-            84,
+            portrait ? 130 : 84,
+            size.font,
         );
     } else {
         items.forEach((item, index) => {
             createListRow(
                 contentNode,
                 `Item_${index}`,
-                1050,
+                size.rowW,
                 item.title,
                 item.detail,
                 item.accent ?? (index % 2 === 0 ? new Color(28, 34, 46, 220) : new Color(35, 42, 56, 220)),
-                88,
+                rowHeights[index],
+                size.font,
             );
         });
     }
 
     layout.updateLayout();
-    const contentHeight = Math.max(120, items.length * 96 + 24);
+    const contentHeight = Math.max(120, rowHeights.reduce((sum, height) => sum + height + 8, 24));
     contentTransform.setContentSize(contentTransform.width, contentHeight);
     scrollView.content = contentNode;
     scrollView.scrollToTop(0);

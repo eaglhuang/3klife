@@ -1,0 +1,40 @@
+// @spec-source → 直式大廳 B 版（總 PM 12/16 裁決）：畫面三級＋「請轉橫」遮罩
+// 純邏輯、不碰 cc：資料檔 resources/data/screen-orientation-tiers.json（鍵＝Canvas 子節點名稱）。
+import tiersJson from '../../../resources/data/screen-orientation-tiers.json';
+
+/** portrait＝直拿可用；scalable＝橫式整頁縮放顯示（不擋）；landscape＝需橫式（直拿時擋住） */
+export type ScreenTier = 'portrait' | 'scalable' | 'landscape';
+
+const VALID: readonly ScreenTier[] = ['portrait', 'scalable', 'landscape'];
+
+export function parseTierTable(raw: unknown): Record<string, ScreenTier> {
+    const out: Record<string, ScreenTier> = {};
+    const tiers = (raw as { tiers?: Record<string, unknown> } | null)?.tiers ?? {};
+    for (const k of Object.keys(tiers)) {
+        const v = tiers[k];
+        if (VALID.includes(v as ScreenTier)) out[k] = v as ScreenTier;
+    }
+    return out;
+}
+
+export const SCREEN_TIERS: Readonly<Record<string, ScreenTier>> = parseTierTable(tiersJson);
+
+/** 沒標級的畫面一律當可縮放：漏標最多字小，不能把流程卡住（總 PM 12/17） */
+export function tierOf(hostName: string, table: Readonly<Record<string, ScreenTier>> = SCREEN_TIERS): ScreenTier {
+    return table[hostName] ?? 'scalable';
+}
+
+/** 直拿時，啟用中的宿主裡第一個「需橫式」的名稱；沒有則 null。橫屏永遠 null。 */
+export function findLandscapeOnlyHost(activeHostNames: readonly string[], orientation: 'portrait' | 'landscape', table: Readonly<Record<string, ScreenTier>> = SCREEN_TIERS): string | null {
+    if (orientation !== 'portrait') return null;
+    for (const n of activeHostNames) if (tierOf(n, table) === 'landscape') return n;
+    return null;
+}
+
+/** 大廳殿在最上層、沒有子畫面或彈窗時 Canvas 上會啟用的常駐節點；其餘啟用中的宿主都代表「玩家正看著別的東西」 */
+const HALL_IDLE_HOSTS: ReadonlySet<string> = new Set(['Camera', 'SubLabel', 'Background', 'TreasuryStatusWidget', 'HonorWallEntry', '__ui-backdrop', 'LobbyMainHost', 'SeasonHudHost', 'CityHubHost', 'DeckSelectHost', 'LeadSelectHost', 'LobbyHallHost', 'StreetEntryButton', 'Year1GoalsHost', 'LordInteractionHost', 'ToastContainer', 'RotateToLandscapeHost', 'PortraitMenuHost']);
+
+/** 啟用中的宿主是否全是殿內常駐節點（此時方向改變直接重載大廳不會丟東西） */
+export function isHallIdle(activeHostNames: readonly string[]): boolean {
+    return activeHostNames.every((n) => HALL_IDLE_HOSTS.has(n));
+}

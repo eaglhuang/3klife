@@ -16,7 +16,8 @@ import { _decorator, Component, Node, UITransform, Widget, Button, Label, Vec3 }
 import { battleCoachPlacement, battleCoachIsObstacle, coachBlockedZoneRects, coachFallbackPlacement, coachIsKeepClear, parseCoachPlacementConfig, DEFAULT_COACH_PLACEMENT, fitCoachPlacementToText, type CoachPlacementConfig, type CoachRect } from '../core/BattleCoachPlacement';
 import type { OperationHint } from '../../core/systems/FirstBattleOperationGuide';
 import { UIScreenPreviewHost } from './UIScreenPreviewHost';
-import { placeTutorialTarget } from '../core/OnboardingTargetHighlight';
+import { placeTutorialTarget, ringTutorialHighlight } from '../core/OnboardingTargetHighlight';
+const ROUND_GUIDE_TARGET = 'UltimateBtn';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { EVENT_NAMES, Faction, TurnPhase } from '../../core/config/Constants';
 import { services } from '../../core/managers/ServiceLoader';
@@ -232,6 +233,9 @@ export class BattleScenePanel extends Component {
                 root.height*(1-root.anchorY)-rect.y-rect.height/2,0);
         }
         placeTutorialTarget(binder, compact ? null : target);
+        // 只有「發動」是圓鈕；目標不是圓的步驟沿用方框
+        if ((target as Node | null)?.name === ROUND_GUIDE_TARGET) ringTutorialHighlight(binder?.getNode('tutorialHighlight') ?? null);
+        else for (const child of binder?.getNode('tutorialHighlight')?.children ?? []) child.active = child.name !== 'HighlightRing';
     }
 
     onLoad(): void {

@@ -38,6 +38,14 @@
       "lineHeight": 28,
       "color": "secondaryLight",
       "overflow": "SHRINK"
+    },
+    "wa.label.lineWrap": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 36,
+      "lineHeight": 46,
+      "color": "secondaryLight",
+      "overflow": "RESIZE_HEIGHT"
     }
   }
 }

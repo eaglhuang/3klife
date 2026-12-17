@@ -1,0 +1,20 @@
+{
+ "schema": "general-life-events.v1",
+ "generalId": "cao-xian",
+ "events": {
+  "injured": [],
+  "victory": [
+   "勝了就好，往後誰也別再為小事爭吵啦。"
+  ],
+  "defeat": [],
+  "praised": [],
+  "blamed": [
+   "您責備得是，我往後多想一想，再開口勸人。"
+  ],
+  "married": [
+   "往後人家用心持家，也盼夫君與我和和睦睦。"
+  ],
+  "child": [],
+  "apprentice": []
+ }
+}

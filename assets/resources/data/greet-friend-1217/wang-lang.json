@@ -1,0 +1,14 @@
+{
+ "schema": "greet.v1",
+ "generalId": "wang-lang",
+ "lines": {
+  "greet_friend": [
+   "老友，今日天朗氣清，正好坐下來講講道理。"
+  ],
+  "greet_friend_busy": [
+   "你忙，我不擾你，改日再聊。",
+   "點個頭便是，你先辦正事。",
+   "見你步履匆匆，我就不多說了，保重。"
+  ]
+ }
+}

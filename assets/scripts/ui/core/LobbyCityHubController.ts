@@ -17,8 +17,8 @@ export type LobbyCategoryId = 'sortie' | 'generals' | 'domestic' | 'nurture' | '
 
 export type LobbyActionId =
     | 'battle' | 'rival' | 'floodBattle'
-    | 'generalList' | 'mercenary' | 'bonding' | 'jobChange' | 'spiritCodex'
-    | 'domestic' | 'recruitHall' | 'hallBoard' | 'sandtable' | 'governorHall' | 'itemBag'
+    | 'generalList' | 'mercenary' | 'bonding' | 'jobChange' | 'spiritCodex' | 'honorWall'
+    | 'domestic' | 'recruitHall' | 'hallBoard' | 'sandtable' | 'governorHall' | 'prison' | 'itemBag'
     | 'nurture' | 'academy' | 'supportCard' | 'shrine' | 'relationGraph'
     | 'gacha' | 'shop' | 'warehouse' | 'seasonPass';
 
@@ -30,8 +30,8 @@ export interface LobbyCategoryDef {
 
 export const LOBBY_CATEGORIES: readonly LobbyCategoryDef[] = [
     { id: 'sortie', label: '出征', items: [{ id: 'battle', label: '戰場' }, { id: 'rival', label: '外交・征伐' }, { id: 'floodBattle', label: '洪戰' }] },
-    { id: 'generals', label: '武將', items: [{ id: 'generalList', label: '武將名冊' }, { id: 'mercenary', label: '傭兵結義' }, { id: 'bonding', label: '結緣' }, { id: 'jobChange', label: '成人禮' }, { id: 'spiritCodex', label: '英靈' }] },
-    { id: 'domestic', label: '內政', items: [{ id: 'domestic', label: '內政' }, { id: 'recruitHall', label: '招賢館' }, { id: 'hallBoard', label: '任務牆' }, { id: 'sandtable', label: '天下沙盤' }, { id: 'governorHall', label: '太守府' }] },
+    { id: 'generals', label: '武將', items: [{ id: 'generalList', label: '武將名冊' }, { id: 'mercenary', label: '傭兵結義' }, { id: 'bonding', label: '結緣' }, { id: 'jobChange', label: '成人禮' }, { id: 'spiritCodex', label: '英靈' }, { id: 'honorWall', label: '榮譽牆' }] },
+    { id: 'domestic', label: '內政', items: [{ id: 'domestic', label: '內政' }, { id: 'recruitHall', label: '招賢館' }, { id: 'hallBoard', label: '任務牆' }, { id: 'sandtable', label: '天下沙盤' }, { id: 'governorHall', label: '太守府' }, { id: 'prison', label: '監獄' }] },
     { id: 'nurture', label: '培育', items: [{ id: 'nurture', label: '開獎・培育' }, { id: 'academy', label: '學府' }, { id: 'supportCard', label: '支援卡' }, { id: 'shrine', label: '祠堂' }, { id: 'relationGraph', label: '關係圖鑑' }] },
     { id: 'shop', label: '商城', items: [{ id: 'gacha', label: '轉蛋' }, { id: 'shop', label: '商店' }, { id: 'warehouse', label: '倉庫' }, { id: 'itemBag', label: '背包' }, { id: 'seasonPass', label: '通行證' }] },
 ];
@@ -57,10 +57,19 @@ export function toggleCategory(open: LobbyCategoryId | null, clicked: LobbyCateg
     return open === clicked ? null : clicked;
 }
 
+/** 條件顯示的選單項目：沒達條件前整個不出現（例如監獄要抓到第一位俘虜後才出現，PROG-2-12385） */
+export type HiddenLobbyActions = ReadonlySet<LobbyActionId>;
+
+/** 某類別目前看得到的子功能（排除被隱藏的項目），順序不變 */
+export function visibleCategoryItems(category: LobbyCategoryDef | undefined, hidden?: HiddenLobbyActions): readonly { readonly id: LobbyActionId; readonly label: string }[] {
+    if (!category) return [];
+    return hidden && hidden.size > 0 ? category.items.filter(i => !hidden.has(i.id)) : category.items;
+}
+
 /** 子功能槽位 → 動作；空槽或沒展開回傳 null */
-export function actionAt(open: LobbyCategoryId | null, slot: number): LobbyActionId | null {
+export function actionAt(open: LobbyCategoryId | null, slot: number, hidden?: HiddenLobbyActions): LobbyActionId | null {
     const category = LOBBY_CATEGORIES.find(c => c.id === open);
-    return category?.items[slot]?.id ?? null;
+    return visibleCategoryItems(category, hidden)[slot]?.id ?? null;
 }
 
 /**
@@ -112,6 +121,8 @@ export interface LobbyCityHubInput {
     readonly actionLabels?: Partial<Record<LobbyActionId, string>>;
     /** 類別按鈕的提示記號（例如學府修業進行中時培育類別加 ●），讓玩家一眼看到有未完成的事（PROG-2-9189） */
     readonly categoryBadges?: Partial<Record<LobbyCategoryId, string>>;
+    /** 暫時看不到的子功能（條件未達）；不佔位 */
+    readonly hiddenActions?: HiddenLobbyActions;
     /** 官職階位（PROG-2-9151）：沒給就不鎖任何按鈕；有給時未達門檻的子功能顯示「🔒名稱・X開放」 */
     readonly officerTier?: number;
     /** 目前檢視的城市（PROG-M2 兩城切換）；沒給就維持主城（新野）顯示 */
@@ -130,7 +141,7 @@ export interface LobbyCityHubFlowView {
 export function computeSubMenuWidth(visibleCount: number): number {
     const count = Math.max(0, Math.floor(visibleCount));
     if (count <= 0) return 192;
-    return Math.min(900, Math.max(192, 16 + count * 160 + (count - 1) * 12 + 16));
+    return Math.min(1060, Math.max(192, 16 + count * 160 + (count - 1) * 12 + 16));
 }
 
 /** SubMenu 內部版面常數：與 lobby-city-hub-main.json 的 BtnSub0..4 / SubMenuTitle 保持一致 */
@@ -199,10 +210,11 @@ export function buildLobbyCityHubView(input: LobbyCityHubInput): LobbyCityHubFlo
     texts.citySwitchLabel = (input.translate ?? DEFAULT_TRANSLATE)('ui.cityHub.switch', '換城');
     const actives: Record<string, boolean> = { subMenu: input.openCategory !== null };
     const open = LOBBY_CATEGORIES.find(c => c.id === input.openCategory);
+    const openItems = visibleCategoryItems(open, input.hiddenActions);
     texts.subMenuTitle = open ? open.label : '';
     let visibleSubCount = 0;
     for (let i = 0; i < LOBBY_SUB_SLOTS; i++) {
-        const item = open?.items[i];
+        const item = openItems[i];
         actives[`btnSub${i}`] = !!item;
         if (item) visibleSubCount++;
         const name = item ? (input.actionLabels?.[item.id] ?? item.label) : '';

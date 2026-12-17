@@ -1,0 +1,14 @@
+{
+ "schema": "shopkeeper.v1",
+ "generalId": "wang-hun",
+ "lines": {
+  "tavern": [],
+  "teahouse": [
+   "王將軍慢走，先喝口熱茶，兩朝的事慢慢聊。",
+   "您這資歷在我這兒算頭一份，來，坐上座。",
+   "滅吳那年的故事，配這壺新茶正好，您請說。"
+  ],
+  "smithy": [],
+  "pharmacy": []
+ }
+}

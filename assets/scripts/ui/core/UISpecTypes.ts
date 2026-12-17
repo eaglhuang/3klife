@@ -574,6 +574,11 @@ export interface UIScreenSpec {
     layout: string;
     /** 直屏版面變體的 Layout Spec ID（選填；沒填＝直屏沿用 layout。見直屏橫屏切換規格書 §4.3） */
     layoutPortrait?: string;
+    /**
+     * 直屏就地改版（選填）：沿用橫屏 layout 與各插槽片段，只在直屏把列出的節點欄位換掉，節點名與行為不變。
+     * 鍵＝節點名（多個用逗號分開）；值＝要換的欄位，null 代表拿掉該欄位。見 applyNodeOverrides。
+     */
+    portraitOverrides?: Record<string, Record<string, unknown>>;
     /** 引用的 Skin Manifest ID */
     skin: string;
     /** 預覽場景路徑（可選） */

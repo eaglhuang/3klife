@@ -1,0 +1,82 @@
+{
+  "task": "PROG-2-12392",
+  "requests": [
+    {
+      "key": "ui.gacha.result.title",
+      "zhTW": "招募結果",
+      "screen": "gacha-pull-result",
+      "maxWidth": 8,
+      "note": "單頁招募結果標題"
+    },
+    {
+      "key": "ui.gacha.result.count_new",
+      "zhTW": "新武將 {0} 位",
+      "screen": "gacha-pull-result",
+      "maxWidth": 10,
+      "note": "標題旁；{0}＝新入冊人數"
+    },
+    {
+      "key": "ui.gacha.result.count_dup",
+      "zhTW": "重複 {0} 位",
+      "screen": "gacha-pull-result",
+      "maxWidth": 10,
+      "note": "標題旁；{0}＝重複張數"
+    },
+    {
+      "key": "ui.gacha.result.badge_new",
+      "zhTW": "新",
+      "screen": "gacha-pull-result",
+      "maxWidth": 3,
+      "note": "卡片左上角小標，越短越好（英文 NEW）"
+    },
+    {
+      "key": "ui.gacha.result.badge_dup",
+      "zhTW": "重複",
+      "screen": "gacha-pull-result",
+      "maxWidth": 4,
+      "note": "卡片左上角小標，越短越好（英文 DUP）"
+    },
+    {
+      "key": "ui.gacha.result.tap_hint",
+      "zhTW": "點「新」武將的頭像，聽他說話",
+      "screen": "gacha-pull-result",
+      "maxWidth": 18,
+      "note": "卡片下方提示；「新」與小標同字"
+    },
+    {
+      "key": "ui.gacha.result.back_lobby",
+      "zhTW": "回大廳",
+      "screen": "gacha-pull-result",
+      "maxWidth": 8,
+      "note": "主要按鈕"
+    },
+    {
+      "key": "ui.gacha.result.repull_ten",
+      "zhTW": "再抽十連",
+      "screen": "gacha-pull-result",
+      "maxWidth": 8,
+      "note": "次要按鈕"
+    },
+    {
+      "key": "ui.gacha.result.view_star_up",
+      "zhTW": "看升星",
+      "screen": "gacha-pull-result",
+      "maxWidth": 6,
+      "note": "自動升星告知列右側按鈕；接上升星頁前先隱藏"
+    },
+    {
+      "key": "ui.gacha.dup.auto_summary",
+      "zhTW": "{0} 位重複武將已自動處理：{1}",
+      "screen": "gacha-pull-result",
+      "maxWidth": 36,
+      "note": "三位以上重複時的一行告知；{1}＝「顏良 1→2 星、張苞 1／2」"
+    },
+    {
+      "key": "ui.gacha.result.repull_cost",
+      "zhTW": "花 {0}｜剩 {1}",
+      "screen": "gacha-pull-result",
+      "maxWidth": 20,
+      "note": "再抽鈕第二行；{0}＝貨幣與花費，{1}＝目前剩餘"
+    }
+  ]
+}

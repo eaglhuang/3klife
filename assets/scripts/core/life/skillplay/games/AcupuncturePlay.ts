@@ -6,6 +6,7 @@
  * 專屬變化：每局隨機病症，目標穴位組合不同。
  */
 import type { ArtPart, PartState, PlayControl, PlayResult, PlayView, SkillPlayDef, SkillPlayEntry, SkillPlayInstance } from '../SkillPlayTypes';
+import { clamp } from '../SkillPlayTypes';
 
 export const ACU_NEED = 3;
 export const ACU_PAIN_MAX = 3;
@@ -113,6 +114,7 @@ class AcupunctureInstance implements SkillPlayInstance {
         return {
             parts,
             statusKey: 'life.play.acupuncture.status', statusArgs: [String(this.hits), String(ACU_NEED), String(this.pain), String(ACU_PAIN_MAX)],
+            progress: clamp(this.hits / ACU_NEED, 0, 1),
             twistKey: `life.play.acupuncture.twist.${TWISTS[this.kind]}`, twistArgs: [],
         };
     }

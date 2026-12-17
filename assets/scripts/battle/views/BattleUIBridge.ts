@@ -72,6 +72,7 @@ import { TerrainFeedbackTracker, terrainTagGradeOf } from '../../core/systems/Te
 import { terrainBattleHint, weatherBattleHint } from '../../core/systems/WeatherTerrainHint';
 import { TERRAIN_LABEL } from '../../ui/core/EnvScoutPresenter';
 import { finalizeQuickResolve, quickResolveOutcome } from '../runtime/BattleAutoResolve';
+import { isQaSkipBattleRequested, QA_SKIP_BATTLE_RESULT } from '../runtime/QaSkipBattle';
 import { deployedTroopsOf, quickResolveConfig, resolveEnemyReserve, type QuickResolveStage } from '../../core/systems/QuickResolveGate';
 import { FIELD_AUTO_BATTLE_JOURNAL } from '../../core/systems/OfflineBattleSnapshot';
 import { services } from '../../core/managers/ServiceLoader';
@@ -87,7 +88,8 @@ import { DEPLOY_SUGGESTION_CANDIDATES, formatSortieLossLines, formatSortieSummar
 import { cellarProtectionText } from '../../ui/core/DailySubsidyNotice';
 import { generalNameMapOf, relationEventLogLine } from '../../ui/core/RelationEventLogText';
 import type { RelationEventHit } from '../../core/systems/RelationEvents';
-import { buildTacticSummary, loadGeneralConfig, loadLoadoutCheck } from './BattleSceneLoader';
+import { buildTacticSummary, loadEncounter, loadGeneralConfig, loadLoadoutCheck } from './BattleSceneLoader';
+import { captiveCandidateIds, captureFirstAvailable } from '../../core/systems/EncounterCaptive';
 import { counterTagLabel, loadoutCheckLogLine } from '../../core/systems/LoadoutCheck';
 import { buildTacticAvailability } from '../../ui/core/TacticAvailabilityPresenter';
 import { resolveBattleSkillProfile } from '../skills/BattleSkillProfiles';
@@ -1869,6 +1871,14 @@ export class BattleUIBridge {
     if (!c.ctrl || !state || state.battleEndAnnounced) return;
     // 自動代打中再按＝跳過演出：先過極速決戰可用條件（PROG-2-9709），不可用就提示原因、維持自動代打
     if (this.autoPlay.active) {
+      // QA 略過戰鬥（?qa=skipbattle，預設關）：直接以勝結束，不計次、不檢查可用條件
+      if (isQaSkipBattleRequested((globalThis as any)?.window?.location?.search)) {
+        this.autoPlay.press();
+        saveBattleControlPrefs({ autoPlay: false });
+        this._syncAutoButton();
+        this._qaSkipBattle();
+        return;
+      }
       const gate = this._quickResolveGate();
       if (!gate.allowed) {
         this.appendLog(hlTranslate('battle.log.turbo_unavailable', '極速決戰不可用：{0}', gate.reason));
@@ -1948,6 +1958,15 @@ export class BattleUIBridge {
     };
     const duelActive = c.isDuelPanelActive || this.duelCapture !== null || c.ctrl?.isWaitingDuelPlacement === true;
     return { stage, duelActive, ...services().session.checkQuickResolve(stage, Date.now(), duelActive) };
+  }
+
+  /** QA 略過戰鬥：直接以 QA_SKIP_BATTLE_RESULT 結束戰鬥，走既有 BattleEnded → 結算。不計極速決戰次數。 */
+  private _qaSkipBattle(): void {
+    const state = this.ctx.ctrl?.state;
+    if (!state || state.battleEndAnnounced) return;
+    this.appendLog(AUTO_PLAY_SKIP_LINE);
+    state.battleEndAnnounced = true;
+    services().event.emit(EVENT_NAMES.BattleEnded, { result: QA_SKIP_BATTLE_RESULT.result, cause: QA_SKIP_BATTLE_RESULT.cause });
   }
 
   /**
@@ -2494,6 +2513,12 @@ export class BattleUIBridge {
         for (const line of lossLines) this.appendLog(line);
         this.ctx.resultPopup?.appendDetails?.(lossLines);
       }
+      // 第一場仗連線券（PROG-2-12389）：與開局券湊成一次十連，告訴玩家可以去教官池
+      if ((settlement.firstBattleTickets ?? 0) > 0) {
+        const ticketLine = hlTranslate('battle.result.firstBattleTickets', '連線券 ×{0}，可以去教官池十連', settlement.firstBattleTickets ?? 0);
+        this.appendLog(ticketLine);
+        this.ctx.resultPopup?.appendDetails?.([ticketLine]);
+      }
       // 戰後獎懲（PROG-2-9149）：糧草／黃金／武將經驗／戰利品／兵源回扣／民心，寫日誌並加進結算細項
       const aftermathLines = settlement.aftermath ? formatAftermathLines(settlement.aftermath, this._lineTranslate) : (settlement.aftermathLines ?? []);
       for (const line of aftermathLines) this.appendLog(line);
@@ -2531,9 +2556,15 @@ export class BattleUIBridge {
   /** 戰勝後俘虜敵將，進待處置清單（四選一在大廳處置；試用傭兵豁免）（PROG-2-0073） */
   private _captureEnemyGeneral(): void {
     const egId = this.ctx.eg?.id;
-    if (!egId) return;
-    void loadGeneralConfig(egId)
-      .then((config) => (config ? services().session.capturePrisoner(config) : null))
+    const encounterId = this.ctx.encounterId;
+    if (!egId && !encounterId) return;
+    // 關卡資料有指定俘虜名單就照名單遞補（敵方主將撤走不被俘），沒指定維持俘虜敵方主將（PROG-2-12381）
+    void (encounterId ? loadEncounter(encounterId) : Promise.resolve(null))
+      .then((encounter) => captureFirstAvailable(captiveCandidateIds(encounter, egId ?? null), async (id) => {
+        const config = await loadGeneralConfig(id);
+        return config ? services().session.capturePrisoner(config) : null;
+      }))
+      .then((captured) => captured?.result ?? null)
       .then((record) => {
         if (!record) return;
         // 四選項文字在 View 層依語系組裝（核心 powOptionLabels 只有繁中）

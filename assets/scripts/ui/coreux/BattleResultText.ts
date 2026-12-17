@@ -5,6 +5,9 @@ import { uxText, type UxLookup, type UxT } from './UxText';
 export const BATTLE_RESULT_TEXT = Object.freeze({
     'ui.bresult.title.win3': '大勝',
     'ui.bresult.title.win': '勝利',
+    'ui.bresult.title.win.exclaim': '戰鬥勝利！',
+    'ui.bresult.cause.head': '首功武將：{0}',
+    'ui.bresult.cause.line': '勝因：{0}',
     'ui.bresult.title.lose': '這次沒打贏',
     'ui.bresult.title.draw': '平手收兵',
     'ui.bresult.stars': '{0} 顆星',

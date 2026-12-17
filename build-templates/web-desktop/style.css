@@ -49,3 +49,13 @@ html, body {
   pointer-events: none;
   transition: opacity .35s ease-out;
 }
+
+/* 直拿時橫式啟動圖用 cover 會把標題左右切掉：改固定寬度置中，邊緣漸層融進底色 */
+@media (orientation: portrait) {
+  html, body, #web-boot-backdrop {
+    background:
+      linear-gradient(to bottom, #0d0a06 calc(50% - 53vw), transparent calc(50% - 30vw), transparent calc(50% + 24vw), #0d0a06 calc(50% + 53vw)),
+      linear-gradient(to right, #0d0a06, transparent 12%, transparent 95%, #0d0a06),
+      #0d0a06 url("boot-bg.jpg") center / 180vw auto no-repeat;
+  }
+}

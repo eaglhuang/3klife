@@ -11,7 +11,8 @@
 import { rewardDestOf, type BattleResultInput, type ResultExpInput, type ResultOutcome, type ResultRewardInput, type ResultStatInput } from './BattleResultModel';
 
 /** 新版戰果頁開關；預設關，戰場組接線時才打開 */
-export const BATTLE_RESULT_SWITCH = { enabled: false };
+/** 第 12 版起開啟；composite 只在直屏改用新頁，橫屏仍走舊畫面（第12版修錯 4） */
+export const BATTLE_RESULT_SWITCH = { enabled: true };
 
 /** VictoryResultPresentation 裡轉接要用的欄位（結構相容，不 import 有 cc 的檔） */
 export interface WireVictoryView {

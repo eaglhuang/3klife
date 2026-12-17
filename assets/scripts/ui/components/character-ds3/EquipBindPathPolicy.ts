@@ -10,6 +10,7 @@
  */
 import { EQUIP_SLOTS } from '../../../core/systems/GeneralBackpack';
 import { GEAR_SLOT_NAMES, type GearSlotView } from '../../../core/systems/GearPageSlots';
+import { gearIconPath } from '../../core/ItemIconArt';
 
 export const EQUIP_GEAR_NODE_PREFIX = 'EquipSlot_';
 export const EQUIP_HEIRLOOM_NODE = 'HeirloomCard';
@@ -27,6 +28,8 @@ export const DS3_EQUIP_CARD_COUNT = 6;
 export interface Ds3EquipCard {
     glyph: string;
     name: string;
+    /** 已裝備且有圖時的 resources 路徑；null 就照舊顯示 glyph */
+    icon: string | null;
 }
 
 /** 依格位順序（武器、防具、飾品、名馬、古書、秘寶）產生六張卡的圖示字與名稱。 */
@@ -36,6 +39,6 @@ export function buildDs3EquipCards(slots: readonly GearSlotView[] | null | undef
         const name = view.state === 'LOCKED' ? '未解鎖'
             : view.state === 'EMPTY' ? '空'
                 : view.equippedName ?? '已裝備';
-        return { glyph: [...slotName][0] ?? '', name };
+        return { glyph: [...slotName][0] ?? '', name, icon: view.state === 'EQUIPPED' ? gearIconPath(view.equippedGearId) : null };
     });
 }

@@ -12,14 +12,19 @@ import { RECENTER_TWEEN_SEC } from '../../core/systems/RelationGraphStyle';
 import { offsetRelationEdge, relationEdgeOffset, relationEdgeSegments, type RelationPoint } from '../../core/systems/RelationGraphView';
 import { loadGeneralAvatar } from './GeneralAvatarLoader';
 import { bindAvatarTalk } from './AvatarTalkBubble';
+import { peekOrientation } from './OrientationManager';
 import type { UITemplateBinder } from './UITemplateBinder';
 import { RELATION_GRAPH_SLOTS, type RelationGraphController } from './RelationGraphController';
 
 const ORIGIN: RelationPoint = { x: 0, y: 0 };
 const EDGE_LAYER_NAME = 'RelationEdgeLayer';
+/** 直屏整體放大，連線跟著加粗 */
+const PORTRAIT_EDGE_SCALE = 2;
 
 export class RelationGraphRenderer {
     private _avatarSeq = 0;
+    /** 轉向時整個場景重載，建立當下的方向就是畫面版本 */
+    private readonly _portrait = peekOrientation() === 'portrait';
 
     constructor(private readonly _binder: UITemplateBinder) {}
 
@@ -55,10 +60,10 @@ export class RelationGraphRenderer {
         const moving: Array<{ node: Node; target: Vec3 }> = [];
         for (let i = 0; i < RELATION_GRAPH_SLOTS; i += 1) {
             const node = this._binder.getNode(`relationNode${i}`);
-            const view = controller.nodes[i];
+            const at = controller.nodePosition(i, this._portrait);
             if (!node) continue;
             Tween.stopAllByTarget(node);
-            if (view) moving.push({ node, target: new Vec3(view.x, -view.y, 0) });
+            if (at) moving.push({ node, target: new Vec3(at.x, -at.y, 0) });
         }
         if (!animate || moving.length === 0) {
             for (const { node, target } of moving) node.setPosition(target);
@@ -74,19 +79,20 @@ export class RelationGraphRenderer {
 
     private _placePeek(controller: RelationGraphController): void {
         const peek = this._binder.getNode('relationPeek');
-        const position = controller.peekPosition();
+        const position = controller.peekPosition(this._portrait);
         if (peek && position) peek.setPosition(position.x, -position.y, 0);
     }
 
     private _drawEdges(graphics: Graphics, controller: RelationGraphController): void {
         graphics.clear();
-        for (const view of controller.nodes) {
-            const to: RelationPoint = { x: view.x, y: -view.y };
+        controller.nodes.forEach((view, slot) => {
+            const at = controller.nodePosition(slot, this._portrait)!;
+            const to: RelationPoint = { x: at.x, y: -at.y };
             view.styles.forEach((style, i) => {
                 const line = offsetRelationEdge(ORIGIN, to, relationEdgeOffset(i, view.styles.length));
                 const color = new Color(style.color);
                 color.a = Math.round(style.alpha * 255);
-                graphics.lineWidth = style.width;
+                graphics.lineWidth = style.width * (this._portrait ? PORTRAIT_EDGE_SCALE : 1);
                 graphics.strokeColor = color;
                 for (const segment of relationEdgeSegments(line.from, line.to, style.line)) {
                     graphics.moveTo(segment.from.x, segment.from.y);
@@ -94,7 +100,7 @@ export class RelationGraphRenderer {
                 }
                 graphics.stroke();
             });
-        }
+        });
     }
 
     private _loadAvatars(controller: RelationGraphController): void {

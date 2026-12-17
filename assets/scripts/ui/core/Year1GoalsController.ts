@@ -17,7 +17,7 @@ import {
     type Year1GoalTable,
 } from '../../core/systems/Year1Goals';
 import type { Year1ClaimOutcome, Year1RewardKind } from '../../core/systems/Year1GoalsReward';
-import { buildYear1ProgressHint, type Year1ProgressHint } from '../../core/systems/Year1ProgressHint';
+import { buildYear1ProgressHint } from '../../core/systems/Year1ProgressHint';
 
 export type Year1Translate = (key: string, ...args: string[]) => string;
 
@@ -42,9 +42,11 @@ export interface Year1GoalsPorts {
 export interface Year1GoalsPanelView {
     visible: boolean;
     progressText: string;
-    /** 0～1 */
+    /** 0～1：亮到正在做的那一段（第 3 步／共 6 步＝亮 3 段） */
     ratio: number;
     hintText: string;
+    /** 下一步目標本身的字（不含「下一步：」前綴）；全數達成時為 null。直式兩行版用 */
+    nextActionText?: string | null;
     /** 「下一步」按鈕導向的 LobbyActionId；null＝沒有可導向的功能（按鈕隱藏） */
     nextAction: string | null;
     grandSlam: boolean;
@@ -59,24 +61,23 @@ export class Year1GoalsController {
         this._table = _ports.table ?? getYear1GoalTable();
     }
 
-    /** 大廳精簡條用的步數與下一步（與進度條同一份視圖推導，不另存狀態） */
-    public getProgressHint(): Year1ProgressHint {
-        const { session } = this._ports;
-        return buildYear1ProgressHint(this._table, buildYear1GoalsView(this._table, session.year1Goals, session.currentYear));
-    }
-
     public getView(): Year1GoalsPanelView {
         const { session, t } = this._ports;
         const view = buildYear1GoalsView(this._table, session.year1Goals, session.currentYear);
         const allDone = view.completedCount >= view.total;
+        // 文字與進度條用同一個數字：正在做第幾步（不再混用「已完成幾項」，PROG-2-12386）
+        const hint = buildYear1ProgressHint(this._table, view);
         const hintText = view.next
             ? t('year1.panel.next', t(view.next.actionKey))
             : t(allDone ? 'year1.panel.done' : 'year1.panel.wrapup');
         return {
             visible: view.visible,
-            progressText: t('year1.panel.progress', String(view.completedCount), String(view.total)),
-            ratio: view.ratio,
+            progressText: hint.key === 'year1.hint.step'
+                ? t('year1.panel.step', String(hint.step), String(hint.total))
+                : t(hint.key === 'year1.hint.wrapup' ? 'year1.hint.wrapup' : 'year1.hint.done'),
+            ratio: hint.total > 0 ? hint.step / hint.total : 0,
             hintText,
+            nextActionText: view.next ? t(view.next.actionKey) : null,
             nextAction: view.next?.nextAction ?? null,
             grandSlam: view.grandSlam,
         };
@@ -147,4 +148,19 @@ export class Year1GoalsController {
 export function year1BarFillWidth(trackWidth: number, ratio: number): number {
     if (!Number.isFinite(trackWidth) || trackWidth <= 0 || !Number.isFinite(ratio)) return 0;
     return Math.round(trackWidth * Math.min(1, Math.max(0, ratio)));
+}
+
+/** 去掉結尾的括號玩笑話：「打贏第一場戰鬥（別怕，對面比你還緊張！）」→「打贏第一場戰鬥」 */
+export function stripTrailingJoke(text: string): string {
+    return text.replace(/\s*[（(][^（）()]*[）)]\s*$/, '').trim();
+}
+
+export interface Year1PortraitLines { first: string; second: string }
+
+/**
+ * 直式首年目標兩行：第一行「首年目標　第 1 步／共 6 步」，第二行只放目標本身（括號玩笑話直式不放）。
+ * 全數達成時沒有下一步目標：第一行只放進度，第二行放原提示字。
+ */
+export function year1PortraitLines(view: Pick<Year1GoalsPanelView, 'progressText' | 'hintText' | 'nextActionText'>): Year1PortraitLines {
+    return { first: view.progressText, second: stripTrailingJoke(view.nextActionText ?? view.hintText) };
 }

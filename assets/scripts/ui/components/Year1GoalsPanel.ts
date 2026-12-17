@@ -1,15 +1,16 @@
 import { _decorator, Color, Component, Label, Node, UITransform } from 'cc';
-import { year1BarFillWidth, type Year1GoalsPanelView } from '../core/Year1GoalsController';
+import { year1BarFillWidth, year1PortraitLines, type Year1GoalsPanelView } from '../core/Year1GoalsController';
+import { peekOrientation } from '../core/OrientationManager';
 import type { ThemeService } from '../core/ThemeService';
 import type { PanelTranslate } from './BondingAndEpithetPanel';
 
 const { ccclass, property } = _decorator;
 
 /** 軌道寬度還沒排版出來時（Widget 尚未生效）的墊底寬度，依 year1-goals-main.json 的 760 寬面板推算 */
-const FALLBACK_TRACK_WIDTH = 490;
+const FALLBACK_TRACK_WIDTH = 380;
 
 /**
- * 大廳「首年目標 X/6」進度條（PROG-2-10062）
+ * 大廳「首年目標　第 N 步／共 6 步」進度條（PROG-2-10062）
  * - 版面由 UCUF 畫面規格（year1-goals-screen）管理，節點由宿主依 id 綁進來；本元件只負責填文字、填色寬度與按鈕顯示。
  * - 顏色走 settle.text.heading / value 與 settle.button.gold token（經 setServices 注入 ThemeService；沒給就用墊底色）。
  * - 只重用既有節點、不建立新節點，省手機記憶體。
@@ -57,6 +58,15 @@ export class Year1GoalsPanel extends Component {
         this._last = view;
         this.node.active = view.visible;
         if (!view.visible) return;
+        if (peekOrientation() === 'portrait') {
+            // 直式：兩行（第一行小字「首年目標　第 1 步／共 6 步」、第二行只放目標），不放進度條與括號玩笑話
+            const lines = year1PortraitLines(view);
+            if (this.progressLabel) this.progressLabel.string = lines.first;
+            if (this.hintLabel) this.hintLabel.string = lines.second;
+            if (this.barTrack) this.barTrack.active = false;
+            if (this.nextButton) this.nextButton.active = view.nextAction !== null;
+            return;
+        }
         if (this.progressLabel) this.progressLabel.string = view.progressText;
         if (this.hintLabel) this.hintLabel.string = view.hintText;
         if (this.nextButton) this.nextButton.active = view.nextAction !== null;

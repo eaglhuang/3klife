@@ -15,7 +15,7 @@ import { UCUFLogger, LogCategory } from './UCUFLogger';
 import { restyleSkinSlots } from './ThemeSkinRestyle';
 import { ThemeService } from './ThemeService';
 import type { ThemeRegistry } from './UIThemeResolver';
-import { pickLayoutId, type Orientation } from './OrientationRegions';
+import { applyNodeOverrides, pickLayoutId, pickNodeOverrides, type Orientation } from './OrientationRegions';
 
 const { ccclass } = _decorator;
 
@@ -61,9 +61,19 @@ export class UISpecLoader {
         const layoutResourcePath = layoutId.startsWith('fragments/')
             ? `ui-spec/${layoutId}`
             : `ui-spec/layouts/${layoutId}`;
-        const rawSpec = await this._rm.loadJson<any>(
-            layoutResourcePath, { tags: ['UISpec'] }
-        );
+        // 失敗重試一次（剛新增的 JSON 偶爾編輯器尚未匯入完成）；仍失敗就留下完整路徑的錯誤記錄再丟出，不吞掉
+        let rawSpec: any;
+        try {
+            rawSpec = await this._rm.loadJson<any>(layoutResourcePath, { tags: ['UISpec'] });
+        } catch (firstError) {
+            UCUFLogger.warn(LogCategory.UI, `[UISpecLoader] loadLayout: "${layoutId}" 載入失敗，重試一次（Resources/${layoutResourcePath}.json）`, firstError);
+            try {
+                rawSpec = await this._rm.loadJson<any>(layoutResourcePath, { tags: ['UISpec'] });
+            } catch (secondError) {
+                console.error(`[UISpecLoader] loadLayout: "${layoutId}" 重試後仍失敗 — Resources/${layoutResourcePath}.json`, secondError);
+                throw secondError;
+            }
+        }
 
         let spec: UILayoutSpec | null = null;
         if (rawSpec && rawSpec.root) {
@@ -436,7 +446,8 @@ export class UISpecLoader {
             this.loadLayout(pickLayoutId(screen, orientation)),
             this.loadSkin(screen.skin),
         ]);
-        return { screen, layout, skin };
+        const overrides = pickNodeOverrides(screen, orientation);
+        return { screen, layout: overrides ? { ...layout, root: applyNodeOverrides(layout.root, overrides) } : layout, skin };
     }
 
     /**
