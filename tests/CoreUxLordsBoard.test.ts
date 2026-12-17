@@ -46,6 +46,14 @@ export function createCoreUxLordsBoardSuite(): TestSuite {
         assert.equals('', v.rows.find((r) => r.me)?.hl);
     });
 
+    suite.test('諸侯名統一本人名、前幾名都查得到亮點（不再顯示「○○軍」）', () => {
+        const v = view();
+        for (const r of v.rows.filter((x) => !x.me)) {
+            assert.equals(false, r.name.endsWith('軍'), `${r.id} 顯示成勢力名 ${r.name}`);
+            assert.equals(true, r.hl !== '', `${r.name} 沒有亮點`);
+        }
+    });
+
     suite.test('各種螢幕：每一頁都不出界、不重疊、字與按鈕夠大', () => {
         const errors: string[] = [];
         const long = view({ ...ME, name: '夏侯惇', territories: 88 });

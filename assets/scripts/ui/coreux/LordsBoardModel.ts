@@ -8,6 +8,13 @@ import { nationPowerScore } from '../../core/systems/RivalRiseFall';
 import type { LordsBoardT, LordsBoardTextKey } from './LordsBoardText';
 import { lordHighlights } from '../../core/world/LordHighlights';
 
+/** 各國君主的本名（榜上顯示用）；遊戲資料查不到時的保底，對應 nation-defs 的 leaderId。 */
+const LEADER_NAME_ZH: Readonly<Record<string, string>> = {
+    'cao-cao': '曹操', 'liu-bei': '劉備', 'sun-quan': '孫權', 'lu-bu': '呂布', 'yuan-shao': '袁紹',
+    'liu-zhang': '劉璋', 'ma-teng': '馬騰', 'meng-huo': '孟獲', 'dong-zhuo': '董卓', 'sun-jian': '孫堅',
+    'liu-biao': '劉表', 'gongsun-zan': '公孫瓚', 'tao-qian': '陶謙', 'kong-rong': '孔融',
+};
+
 export interface LordsBoardSource {
     world: RivalWorld;
     /** 各國現任君主；沒有紀錄就用開局君主 */
@@ -24,7 +31,7 @@ export function lordsBoardView(src: LordsBoardSource, t: LordsBoardT): LordsBoar
         const def = nationDef(n.id);
         const id = src.rulerIds[n.id] ?? def?.leaderId ?? '';
         return {
-            id, name: src.nameOf(id) ?? def?.name ?? n.id, me: false, profile: def?.profile as string | undefined,
+            id, name: src.nameOf(id) ?? LEADER_NAME_ZH[id] ?? def?.name ?? n.id, me: false, profile: def?.profile as string | undefined,
             troops: n.troops, generalCount: n.officerRoster?.officers.length ?? 0, territories: n.territories,
         };
     });
