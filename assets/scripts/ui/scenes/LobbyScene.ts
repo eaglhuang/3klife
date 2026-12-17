@@ -18,7 +18,7 @@ import { academyRunCountersOf, settleAcademyAchievements } from '../../core/syst
 import type { AcademyGrade } from '../../core/systems/nurture/AcademyGraduation';
 import { SceneLoadProgress, sceneLoadState } from '../../shared/SceneLoadProgress';
 import { LobbyMountScheduler, normalizeLobbyMountConfig, type LobbyMountConfig, type LobbyMountEntry, type LobbyMountEnv } from '../core/LobbyMountScheduler';
-import { presentLobbyLead } from '../core/LobbyLeadPresentation';
+import { isUsableLobbyLeadFrame, presentLobbyLead } from '../core/LobbyLeadPresentation';
 // @spec-source → 見 docs/cross-reference-index.md
 import { openingLetterBodyWithFunLine } from '../../core/systems/FunLineLibrary';
 import { placeTutorialTarget } from '../core/OnboardingTargetHighlight';
@@ -8194,7 +8194,7 @@ export class LobbyScene extends Component {
     }
 
     /** 大廳範例立繪不可冒充玩家主將；清空舊圖後才非同步載入。 */
-    private _refreshLobbyLeadPortrait(): void {
+    private _refreshLobbyLeadPortrait(retried = false): void {
         const binder = this._lobbyMainHost?.binder;
         if (!binder) return;
         const id = services().session.leadGeneralId;
@@ -8202,10 +8202,21 @@ export class LobbyScene extends Component {
         const root = binder.getNode('LobbyMainScreen_div_21');
         const portrait = root?.getChildByName('skinLayer_LobbyMainScreen_div_21_LobbyMainScreen_img_2');
         const sprite = portrait?.getComponent(Sprite);
+        // 顯示前守衛（PROG-2-12481）：上一輪掛的 SpriteFrame 若已被別處銷毀，先清掉，避免每幀 fillBuffers 拋錯
+        if (sprite?.spriteFrame && !isUsableLobbyLeadFrame(sprite.spriteFrame)) sprite.spriteFrame = null;
         bindAvatarTalk(portrait, id);
         void presentLobbyLead(general ?? null, {
             setTexts: texts => binder.setTexts(texts),
-            setFrame: frame => { if (sprite) sprite.spriteFrame = frame; },
+            setFrame: frame => {
+                if (!sprite) return;
+                if (frame && !isUsableLobbyLeadFrame(frame)) {
+                    // 載入回來的 frame 已失效：清空並只重跑一次，避免無限迴圈
+                    sprite.spriteFrame = null;
+                    if (!retried) this._refreshLobbyLeadPortrait(true);
+                    return;
+                }
+                sprite.spriteFrame = frame;
+            },
             setVisible: visible => { if (portrait) portrait.active = visible; },
             load: loadGeneralPortrait,
             isCurrent: () => !!portrait?.isValid && binder === this._lobbyMainHost?.binder

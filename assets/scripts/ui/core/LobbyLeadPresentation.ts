@@ -1,4 +1,13 @@
 /** 新手試玩 #9：資料決定大廳主將；載入期間不留下範例圖，過期請求不得覆蓋。 */
+
+/**
+ * 立繪 SpriteFrame 能否安全掛到大廳 Sprite：未被銷毀（isValid 不為 false）且有貼圖。
+ * 立繪快取與季報信箱等共用，別處釋放後，大廳仍持有的 frame 會變成空殼（PROG-2-12481）。
+ */
+export function isUsableLobbyLeadFrame(frame: { isValid?: boolean; texture?: unknown } | null | undefined): boolean {
+    return !!frame && frame.isValid !== false && !!frame.texture;
+}
+
 export interface LobbyLeadPresentationPorts<T> {
     setTexts: (texts: Record<string, string>) => void;
     setVisible: (visible: boolean) => void;
