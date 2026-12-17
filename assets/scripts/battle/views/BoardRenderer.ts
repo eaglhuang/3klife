@@ -301,7 +301,7 @@ export class BoardRenderer extends Component {
             resolvedNoise,
             resolvedFlow,
             resolvedFoam,
-            new Vec4(0.36, 0.60, 0.82, 0.26),
+            new Vec4(0.18, 0.40, 0.56, 0.30),
             new Vec4(0.84, 0.84, 0.0, 0.0),
             new Vec4(0.28, 0.050, 2.35, 0.07),
             new Vec4(0.96, 0.44, 0.22, 0.0),
@@ -309,8 +309,8 @@ export class BoardRenderer extends Component {
             new Vec4(0.0, 0.0, 0.0, 0.0),
             new Vec4(floodRiverDir.x, floodRiverDir.z, 1.28, 0.16),
             new Vec4(floodFoamDir.x, floodFoamDir.z, 1.0, 1.0),
-            new Vec4(0.46, 0.16, 1.0, 0.18),
-            new Vec4(0.88, 0.34, 0.10, 0.84)
+            new Vec4(0.40, 0.16, 1.0, 0.18),
+            new Vec4(0.88, 0.45, 0.10, 0.84)
         );
 
         const accentMaterial = this.createFloodRippleLayerMaterial(
@@ -328,7 +328,7 @@ export class BoardRenderer extends Component {
             new Vec4(1.0, 0.0, 0.0, 0.0),
             new Vec4(floodRiverDir.x, floodRiverDir.z, 1.78, 0.88),
             new Vec4(floodFoamDir.x, floodFoamDir.z, 1.60, 1.0),
-            new Vec4(0.48, 0.14, 0.98, 0.36),
+            new Vec4(0.42, 0.14, 0.98, 0.36),
             new Vec4(0.50, 0.80, 0.56, 0.88)
         );
 
