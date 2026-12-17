@@ -324,6 +324,8 @@ import { ITEM_JOB_CHANGE_ORDER, ITEM_TRIAL_TICKET } from '../../core/systems/Pla
 import { ITEM_ORACLE_TOKEN, ITEM_WOOD } from '../../core/systems/ItemDef';
 import { JOB_CHANGE_ORDER_OFFER } from '../../core/systems/ItemShopPricing';
 import { PrisonerPopupController } from '../core/PrisonerPopupController';
+import { pendingPrisonerBadgeView } from '../core/PendingPrisonerBadge';
+import { isOnboardingComplete } from '../../core/systems/OnboardingTutorial';
 import { PrisonCellPanel, type PrisonCellButtonBinding } from '../core/PrisonCellPanel';
 import { DUPLICATE_INFUSION_VALUE, infusionTargetsOf, rebirthTargetsOf, splitOwnedDuplicates, starUpTargetsOf, type DuplicatePullChoice, type DuplicatePullEntry } from '../core/DuplicatePullPopupController';
 import { buildLobbyScout, ScoutPanelController, type LobbyScout } from '../core/ScoutPanelController';
@@ -717,6 +719,7 @@ export class LobbyScene extends Component {
     private _marriageProposal: MarriageProposalPopupController | null = null;
     private _yearReport: YearReportController<UIScreenPreviewHost> | null = null;
     private _prisoner: PrisonerPopupController | null = null;
+    private _pendingBadgeSeq = 0;
     /** 監獄列表彈窗與大廳入口（PROG-2-11639）：列表、三鈕規則都在 PrisonCellPanel */
     private _prisonCell: PrisonCellPanel<UIScreenPreviewHost> | null = null;
     /** 官職晉升解鎖彈窗（PROG-2-9151）：晉升後列出新開放的功能與下一階預告 */
@@ -1066,6 +1069,7 @@ export class LobbyScene extends Component {
         this._lobbyLoadingHint?.destroy();
         this._lobbyLoadingHint = null;
         this._openingPanels?.refreshOnboarding();
+        this._refreshPendingPrisonerBadge();
         this._refreshPopupAvailability();
         // 首勝紅顏展示開著時先不彈俘虜窗，等紅顏關閉再彈（PROG-2-1129）
         if (!this._redFaceHost?.node.active) {
@@ -5992,6 +5996,7 @@ export class LobbyScene extends Component {
         }
         // 新手引導未看完時維持在大堂之上（PROG-2-2222：大堂改在開場結束才開，不能蓋住引導）
         this._openingPanels?.refreshOnboarding();
+        this._refreshPendingPrisonerBadge();
         // 大堂剛啟用的這一幀 Widget 尚未對齊，下一幀再定位一次聚焦框（PROG-2-2226）
         this.scheduleOnce(() => { this._openingPanels?.refreshOnboarding(); }, 0);
         this._sortieHint?.refresh();
@@ -7044,12 +7049,50 @@ export class LobbyScene extends Component {
         host.node.active = true;
         this._bringNodeToFront(host.node);
         this._refreshPrisonerPopup();
+        this._refreshPendingPrisonerBadge();
     }
 
     private _closePrisonerPopup(): void {
         if (this._prisonerHost) {
             this._prisonerHost.node.active = false;
         }
+        // 按「稍後」：俘虜仍在待處置清單（已存檔），大廳留縮圖提醒（PROG-2-12381）
+        this._refreshPendingPrisonerBadge();
+    }
+
+    /** 待處理俘虜縮圖：頭像＋紅點（多位加人數），點了重開俘虜處置；清單空或教學中不顯示 */
+    private _bindPendingPrisonerBadge(binder: UITemplateBinder): void {
+        const entry = binder.getButton('btnPendingPrisoner');
+        if (!entry) return;
+        entry.node.off(Button.EventType.CLICK);
+        entry.node.on(Button.EventType.CLICK, () => { this._openPrisonerPopupIfPending(); }, this);
+        const dot = binder.getLabel('pendingPrisonerDot');
+        if (dot) dot.color = new Color(229, 57, 47, 255);
+        this._refreshPendingPrisonerBadge();
+    }
+
+    private _refreshPendingPrisonerBadge(): void {
+        const binder = this._lobbyMainHost?.binder;
+        const entry = binder?.getButton('btnPendingPrisoner');
+        if (!binder || !entry) return;
+        const session = services().session;
+        const view = pendingPrisonerBadgeView({
+            pending: session.prison.pending,
+            onboardingDone: isOnboardingComplete(session.onboarding),
+            popupOpen: this._prisonerHost?.node.active === true,
+        });
+        entry.node.active = view.visible;
+        if (!view.visible) return;
+        const dot = binder.getLabel('pendingPrisonerDot');
+        if (dot) dot.string = view.dotText;
+        const sprite = binder.getSprite('pendingPrisonerAvatar');
+        const key = view.leadTargetId;
+        if (!sprite || !key) return;
+        const seq = (this._pendingBadgeSeq = (this._pendingBadgeSeq ?? 0) + 1);
+        void loadGeneralAvatar(key).then((frame) => {
+            if (!frame || seq !== this._pendingBadgeSeq || !sprite.isValid) return;
+            sprite.spriteFrame = frame;
+        });
     }
 
     /**
@@ -7203,6 +7246,7 @@ export class LobbyScene extends Component {
             services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '俘虜處置失敗', duration: 2.5 });
         } finally {
             this._refreshPrisonerPopup();
+            this._refreshPendingPrisonerBadge();
         }
     }
 
@@ -7889,6 +7933,7 @@ export class LobbyScene extends Component {
 
         this._bindLobbyDock(binder);
         this._bindPrisonCellEntry(binder);
+        this._bindPendingPrisonerBadge(binder);
         this._refreshLobbyLeadPortrait();
 
         binder.setTexts({
@@ -9316,6 +9361,7 @@ export class LobbyScene extends Component {
                 this._raisePopupsAboveHall();
                 // 大廳 HUD 拉到最前後，新手教學／開場信件要再壓回最上層，不能被大廳蓋住（PROG-2-1624）
                 this._openingPanels?.refreshOnboarding();
+                this._refreshPendingPrisonerBadge();
                 this._openingPanels?.refreshOpeningLetter();
                 this._refreshPopupAvailability();
                 if (this._seasonChroniclePopup?.isOpen) this._bringNodeToFront(this._seasonChroniclePopup.host!.node);

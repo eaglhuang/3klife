@@ -87,7 +87,8 @@ import { DEPLOY_SUGGESTION_CANDIDATES, formatSortieLossLines, formatSortieSummar
 import { cellarProtectionText } from '../../ui/core/DailySubsidyNotice';
 import { generalNameMapOf, relationEventLogLine } from '../../ui/core/RelationEventLogText';
 import type { RelationEventHit } from '../../core/systems/RelationEvents';
-import { buildTacticSummary, loadGeneralConfig, loadLoadoutCheck } from './BattleSceneLoader';
+import { buildTacticSummary, loadEncounter, loadGeneralConfig, loadLoadoutCheck } from './BattleSceneLoader';
+import { captiveCandidateIds, captureFirstAvailable } from '../../core/systems/EncounterCaptive';
 import { counterTagLabel, loadoutCheckLogLine } from '../../core/systems/LoadoutCheck';
 import { buildTacticAvailability } from '../../ui/core/TacticAvailabilityPresenter';
 import { resolveBattleSkillProfile } from '../skills/BattleSkillProfiles';
@@ -2531,9 +2532,15 @@ export class BattleUIBridge {
   /** 戰勝後俘虜敵將，進待處置清單（四選一在大廳處置；試用傭兵豁免）（PROG-2-0073） */
   private _captureEnemyGeneral(): void {
     const egId = this.ctx.eg?.id;
-    if (!egId) return;
-    void loadGeneralConfig(egId)
-      .then((config) => (config ? services().session.capturePrisoner(config) : null))
+    const encounterId = this.ctx.encounterId;
+    if (!egId && !encounterId) return;
+    // 關卡資料有指定俘虜名單就照名單遞補（敵方主將撤走不被俘），沒指定維持俘虜敵方主將（PROG-2-12381）
+    void (encounterId ? loadEncounter(encounterId) : Promise.resolve(null))
+      .then((encounter) => captureFirstAvailable(captiveCandidateIds(encounter, egId ?? null), async (id) => {
+        const config = await loadGeneralConfig(id);
+        return config ? services().session.capturePrisoner(config) : null;
+      }))
+      .then((captured) => captured?.result ?? null)
       .then((record) => {
         if (!record) return;
         // 四選項文字在 View 層依語系組裝（核心 powOptionLabels 只有繁中）

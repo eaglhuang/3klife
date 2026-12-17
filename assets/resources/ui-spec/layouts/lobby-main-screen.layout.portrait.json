@@ -1209,6 +1209,36 @@
             "fontSize": 32
           }
         ]
+      },
+      {
+        "type": "button",
+        "name": "PendingPrisonerEntry",
+        "id": "btnPendingPrisoner",
+        "widget": { "top": 520, "right": 32 },
+        "width": 88,
+        "height": 88,
+        "skinSlot": "prison.entry.bg",
+        "children": [
+          {
+            "type": "image",
+            "name": "PendingPrisonerAvatar",
+            "id": "pendingPrisonerAvatar",
+            "widget": { "hCenter": true, "vCenter": true },
+            "width": 72,
+            "height": 72,
+            "skinSlot": "pending.pow.avatar"
+          },
+          {
+            "type": "label",
+            "name": "PendingPrisonerDot",
+            "id": "pendingPrisonerDot",
+            "widget": { "top": -6, "right": -6 },
+            "width": 52,
+            "height": 36,
+            "text": "●",
+            "styleSlot": "pending.pow.dot"
+          }
+        ]
       }
     ]
   }
