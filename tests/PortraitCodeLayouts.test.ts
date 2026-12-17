@@ -3,7 +3,6 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { ENTRY_LAYOUT_LANDSCAPE, ENTRY_LAYOUT_PORTRAIT, entryButtonLayout } from '../assets/scripts/ui/core/LobbyEntryLayout';
 import { stripCellMetrics } from '../assets/scripts/ui/core/SortieRosterStripMetrics';
-import { YEAR1_CARD, YEAR1_STRIP, YEAR1_STRIP_PORTRAIT, year1StripMetrics, year1StripTop } from '../assets/scripts/ui/core/Year1StripLayout';
 import { TestSuite } from './TestRunner';
 
 export function createPortraitCodeLayoutsSuite(): TestSuite {
@@ -27,21 +26,6 @@ export function createPortraitCodeLayoutsSuite(): TestSuite {
         assert.ok(p.labelFont >= 32);
         assert.ok(p.hintFont >= 28);
         assert.ok(p.right + p.button.width <= 400, '入口鈕左緣需在推進一季（右 400）之右');
-    });
-
-    suite.test('橫屏數值鎖定：首年精簡條位置與尺寸不變', () => {
-        assert.equal(year1StripTop(), YEAR1_CARD.top + YEAR1_CARD.height + YEAR1_STRIP.gap);
-        assert.equal(year1StripTop('landscape'), 206);
-        assert.deepEqual(year1StripMetrics(), { width: 560, height: 28, fontSize: 22, lineHeight: 26 });
-    });
-
-    suite.test('直屏：首年精簡條字級 ≥28，且落在角色列（止於 1372）與底部列（起於 1424）之間', () => {
-        const top = year1StripTop('portrait');
-        const m = year1StripMetrics('portrait');
-        assert.equal(top, YEAR1_STRIP_PORTRAIT.top);
-        assert.ok(m.fontSize >= 28);
-        assert.ok(top >= 1372 && top + m.height <= 1424);
-        assert.ok(m.width <= 1080);
     });
 
     suite.test('橫屏數值鎖定：出征底部頭像格字級 16／14／12；直屏 ≥24 且姓名 ≥28', () => {

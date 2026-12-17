@@ -1,0 +1,12 @@
+{
+  "task": "PROG-2-12386",
+  "requests": [
+    {
+      "key": "year1.panel.step",
+      "zhTW": "首年目標　第 {0} 步／共 {1} 步",
+      "screen": "year1-goals-screen",
+      "maxWidth": 20,
+      "note": "大廳首年目標卡第一行；{0}＝正在做第幾步、{1}＝總步數。取代 year1.panel.progress 的「2/6」寫法"
+    }
+  ]
+}

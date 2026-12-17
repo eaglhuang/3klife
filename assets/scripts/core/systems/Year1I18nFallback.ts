@@ -3,18 +3,17 @@
  * Year1I18nFallback — 首年目標條的中文預設與保底翻譯（純邏輯，不依賴 cc）
  *
  * 問題：I18nSystem.t 在語系字串尚未載入時回傳 key 本身；大廳重新整理後先畫面、後載字串，
- *       首年目標條就會顯示「year1.panel.progress」之類鍵名，且之後沒有重畫。
+ *       首年目標條就會顯示「year1.panel.step」之類鍵名，且之後沒有重畫。
  * 做法：t 回傳 key（＝缺字）時改用這裡的中文預設（zh-TW 原文，與 i18n-src 一致）；語系載入完成後由呼叫端重畫。
  */
 export type Year1Translate = (key: string, ...args: string[]) => string;
 
 export const YEAR1_ZH_DEFAULTS: Readonly<Record<string, string>> = {
-    'year1.panel.progress': '首年目標 {0}/{1}',
+    'year1.panel.step': '首年目標　第 {0} 步／共 {1} 步',
     'year1.panel.next': '下一步：{0}',
     'year1.panel.done': '首年目標全數達成，新手滿貫！下一步建議：推進一季，挑戰下一年的目標',
     'year1.panel.wrapup': '首年目標已結算，下一年繼續加油。下一步建議：推進一季，準備下一年的目標',
     'year1.panel.go': '前往',
-    'year1.hint.step': '第 {0}/{1} 步：{2}',
     'year1.hint.done': '首年目標全數完成',
     'year1.hint.wrapup': '首年目標已結算',
     'year1.goal.first_battle.action': '打贏第一場戰鬥（別怕，對面比你還緊張！）',
