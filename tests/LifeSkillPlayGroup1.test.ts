@@ -213,21 +213,27 @@ export function createLifeSkillPlayGroup1Suite(): TestSuite {
     });
 
     // ---- 造紙 ----
-    suite.test('造紙：紙簾最高點按上、最低點按下、上下交替，抖夠次數成功', () => {
-        let last: 'up' | 'down' | null = null;
-        const r = run(mk('paper_making', 'pm-a'), (i) => {
-            const w = part(i, 'screen').dy! / 0.04;
-            if (w >= 0.95 && last !== 'up') { i.press('up', true); last = 'up'; }
-            else if (w <= -0.95 && last !== 'down') { i.press('down', true); last = 'down'; }
-        }, 0.01);
-        assert.equals('success', r.outcome, '抖夠且濺水不超過一次');
-        assert.equals('done', r.endedBy, '抖夠');
+    const shake = (inst: SkillPlayInstance): void => {
+        const at = (phase: 'start' | 'move' | 'end', x: number, y: number) => inst.drag!('shake', { phase, x, y, startX: 0.5, startY: 0.5, dx: 0, dy: 0 });
+        at('start', 0.5, 0.5);
+        for (const [x, y] of [[0.3, 0.5], [0.7, 0.5], [0.5, 0.3], [0.5, 0.7]]) at('move', x, y);
+        at('end', 0.5, 0.7);
+    };
+
+    suite.test('造紙：晃勻到過標線再起簾成功', () => {
+        for (const seed of ['pm-a', 'pm-b', 'pm-c']) {
+            const inst = mk('paper_making', seed);
+            assert.isTrue(inst.view().progress! < 0.65, `起始不均 ${seed}`);
+            for (let k = 0; k < 20 && inst.view().progress! < 0.86; k++) shake(inst);
+            inst.press('lift', true);
+            assert.isTrue(inst.result()?.outcome === 'success', seed);
+        }
     });
 
-    suite.test('造紙：一直連按上會濺水而不成紙，閒置逾時失敗', () => {
-        const spam = run(mk('paper_making', 'pm-b'), (i) => i.press('up', true), 0.05);
-        assert.equals('fail', spam.outcome, '連按失敗');
-        assert.equals('timeout', spam.endedBy, '無法完成則逾時');
+    suite.test('造紙：沒晃就起簾失敗但有小收穫；閒置逾時失敗', () => {
+        const inst = mk('paper_making', 'pm-a');
+        inst.press('lift', true);
+        assert.isTrue(inst.result()!.outcome === 'fail' && inst.result()!.bonusRatio > 0, '失敗也有小收穫');
         assert.equals('timeout', run(mk('paper_making', 'pm-c'), () => undefined).endedBy, '閒置逾時');
     });
 

@@ -21,6 +21,7 @@ export type VectorShapeId =
     | 'noodle_pull' | 'puppet_cue' | 'wok_heat' | 'lyric_lines' | 'noodle_goal'
     | 'drag_area' | 'rx_slip' | 'herb_icon' | 'steelyard_beam' | 'steelyard_pan' | 'steelyard_weight'
     | 'stool_top' | 'mortise' | 'tenon_piece' | 'knock_meter'
+    | 'pulp_patch' | 'even_meter'
     | 'tea_table' | 'teapot' | 'tea_leaf' | 'thermo' | 'thermo_band' | 'tea_cup' | 'steam'
     | 'smithy_wall' | 'anvil' | 'iron_bar' | 'hammer' | 'furnace' | 'spark' | 'heat_gauge'
     | 'pond' | 'bobber' | 'fish_shadow' | 'ripple' | 'catch_gauge' | 'lane'
