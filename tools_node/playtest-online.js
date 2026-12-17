@@ -1143,7 +1143,7 @@ async function main() {
         /** 任務詳情窗與任務牆底下的面板都關掉（真滑鼠點各自的 BtnClose） */
         const closeMissionLayers = async () => {
             for (let i = 0; i < 4; i++) {
-                const hit = (await rm.tryClick({ name: '^BtnClose$', under: MISSION_DIALOG })) || (await rm.tryClick({ name: '^BtnClose$', under: '^HallBoardHost$' }));
+                const hit = (await rm.tryClick({ name: '^BtnClose$', under: MISSION_DIALOG })) || (await rm.tryClick({ name: '^Btn_close$', under: '^MissionBoardScreen$' }));
                 if (!hit) break;
                 await delay(900);
             }
@@ -1177,7 +1177,7 @@ async function main() {
             }
             rec.detail.detailOpenMs = Date.now() - openT0;
             if (!opened) {
-                const board = await rm.present({ name: '^HallBoardHost$' });
+                const board = await rm.present({ name: '^MissionBoardScreen$' });
                 throw new Error(`點左牆第一張任務卡「${title}」（${card.meta || '無副標'}；點擊 ${Math.round(clickedCard.page.x)},${Math.round(clickedCard.page.y)} 命中 ${clickedCard.name}）後 30 秒內沒有開出任務詳情窗；任務牆面板${board ? '有' : '沒有'}開；點擊後新出現的文字：${Array.from(newTexts).slice(0, 8).join(' / ') || '無'}`);
             }
             await delay(800);
@@ -1250,8 +1250,8 @@ async function main() {
         const SEASON_POPUPS = [
             // 任務回報卡一疊（PROG-2-9966）：換季後先出現、全螢幕吃點擊，會擋住後面所有步驟；有「全部略過」就按它，
             // 只剩最後一張（沒有略過鈕）就按「完成」。兩者都是普通節點（TOUCH_END），不是 cc.Button，所以不加 button
-            { kind: 'mission-report-skip', specs: [{ name: '^Skip$', under: '^HallMissionReportStack$' }] },
-            { kind: 'mission-report-done', specs: [{ name: '^Next$', under: '^HallMissionReportStack$' }] },
+            { kind: 'mission-report-skip', specs: [{ name: '^Btn_all$', under: '^MissionResultScreen$' }] },
+            { kind: 'mission-report-done', specs: [{ name: '^Btn_go$', under: '^MissionResultScreen$' }] },
             // 官職晉升解鎖彈窗（PROG-2-9151）：升官時蓋住整個大廳，要先按「知道了」
             { kind: 'rank-unlock', specs: [{ name: '^BtnRankUnlockOk$' }] },
             { kind: 'season-report', specs: [{ name: '^BtnClose$', under: '^SeasonReportComposite$' }] },
@@ -3230,7 +3230,7 @@ async function main() {
                     // 點「委任」看候選（若有）；只收集文字，不執行
                     await clickByText('.*', '^\\s*委任\\s*$');
                     await delay(1500);
-                    dialogTexts = dialogTexts.concat((await rm.textsUnder(MISSION_DIALOG)) || [], (await rm.textsUnder('^HallBoardHost$')) || []);
+                    dialogTexts = dialogTexts.concat((await rm.textsUnder(MISSION_DIALOG)) || [], (await rm.textsUnder('^MissionBoardScreen$')) || []);
                     await acShot('03-taskwall-delegate');
                 } catch (e) { wallError = String((e && e.message) || e).split('\n')[0]; }
                 await closeMissionLayers();

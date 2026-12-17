@@ -12,7 +12,7 @@ export const LORD_PANEL_YIELD_TO_POPUPS: readonly string[] = [
     'SeasonNewsPopup',
     'SeasonChronicleHost',
     'SeasonReportComposite',
-    'HallMissionReportStack',
+    'MissionResultScreen',
 ];
 
 export interface NamedActiveNode {
