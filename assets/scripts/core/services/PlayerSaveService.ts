@@ -425,6 +425,8 @@ export interface PlayerSaveSnapshot {
     worldStage?: WorldStageSave;
     /** 玩家開局自選的出身 id（勢力圖根據地依此決定）；後加的選填欄位，舊檔讀回為未選（預設荊州） */
     playerOriginId?: string;
+    /** 玩家自選的根據地州 id（與出身分開存）；後加的選填欄位，舊檔讀回為未存，根據地改依出身推 */
+    playerSeatId?: string;
     /** 天下勢力圖州歸屬（州 id → 持有者 id）；後加的選填欄位，舊檔讀回為空，載入後依勢力重算（PROG-2-10479，provisional） */
     hallMapOwners?: Record<string, string>;
     /** 傭兵存檔包（試用、薪水、冷卻）；後加的選填欄位，舊檔讀回為空包（MERC-01） */
@@ -869,6 +871,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(snapshot.rivals !== undefined ? { rivals: normalizeRivalWorld(snapshot.rivals) } : {}),
         ...(snapshot.worldStage ? { worldStage: normalizeWorldStageSave(snapshot.worldStage) } : {}),
         ...(typeof snapshot.playerOriginId === 'string' && snapshot.playerOriginId ? { playerOriginId: snapshot.playerOriginId } : {}),
+        ...(typeof snapshot.playerSeatId === 'string' && snapshot.playerSeatId ? { playerSeatId: snapshot.playerSeatId } : {}),
         ...(snapshot.hallMapOwners !== undefined ? { hallMapOwners: normalizeHallMapOwnership(snapshot.hallMapOwners) } : {}),
         ...(snapshot.mercenaries !== undefined ? { mercenaries: normalizeMercenaryBundle(snapshot.mercenaries) } : {}),
         ...(snapshot.onboarding !== undefined ? { onboarding: normalizeOnboardingState(snapshot.onboarding) } : {}),

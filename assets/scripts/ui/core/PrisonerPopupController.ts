@@ -13,6 +13,7 @@
  *
  * Unity 對照：MVP 的 Presenter。按鈕 onClick 只呼叫 Cycle / Decide，畫面層拿 GetView() 一次刷新。
  */
+import { settleEpiphanyOffer } from './PrisonerEpiphanyAsk';
 import { captiveFemaleLine } from '../../core/systems/FemaleSourcePresenter';
 import { prisonerGiftFailLine, prisonerGiftLine, PRISONER_GIFT_GOLD, type PrisonerGiftResult } from '../../core/systems/PrisonerGift';
 import type { MilitaryReserve } from '../../core/systems/MilitaryReserve';
@@ -40,14 +41,18 @@ export interface PrisonerPopupDeps {
         readonly military: MilitaryReserve;
         /** 主城等級，決定監獄容量（ECO-14）；未提供時視為第 1 級 */
         readonly territoryLevel?: number;
-        resolvePrisoner(targetUid: string, decision: PowDecision, options?: { gold?: number }): Promise<PowResolution | null>;
+        resolvePrisoner(targetUid: string, decision: PowDecision, options?: { gold?: number; askEpiphany?: boolean }): Promise<(PowResolution & { epiphanyOffer?: { cost: number } }) | null>;
         giftPrisoner(targetUid: string, gold: number): Promise<PrisonerGiftResult | null>;
+        acceptReleaseEpiphany?(supplies: number): Promise<{ suppliesSpent: number } | null>;
     };
     wallet: {
         gold(): number;
         /** 扣黃金；餘額不足回傳 false */
         spendGold(amount: number): boolean;
     };
+    /** 放走後的頓悟小卡：回 true＝按「學」；沒給就維持舊行為（直接頓悟扣款） */
+    askEpiphany?: (offer: { cost: number; gold: number }) => Promise<boolean>;
+    onEpiphanyNothing?: () => void;
 }
 
 const RARITY_TEXT: Record<string, string> = { R: 'R', SR: 'SR', SSR: 'SSR' };
@@ -86,9 +91,10 @@ export class PrisonerPopupController {
     async decide(decision: PowDecision): Promise<PowResolution | null> {
         const current = this._resolve();
         if (!current) return null;
-        const resolution = await this._deps.session.resolvePrisoner(current.record.targetUid, decision, { gold: this._deps.wallet.gold() });
+        const resolution = await this._deps.session.resolvePrisoner(current.record.targetUid, decision, { gold: this._deps.wallet.gold(), askEpiphany: !!this._deps.askEpiphany });
         if (!resolution) return null;
         if (resolution.goldSpent > 0) this._deps.wallet.spendGold(resolution.goldSpent);
+        await settleEpiphanyOffer(this._deps, resolution.epiphanyOffer);
         this._notice = powResultLine(resolution);
         // 處置完的俘虜會從清單移除，指標交給 _resolve 落到下一位
         return resolution;

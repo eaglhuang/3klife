@@ -316,7 +316,7 @@ import { applyDuplicatePull, RebirthPullResult } from '../systems/Rebirth';
 import { applyInfusionStats, bloodlineInfusionGrant, tallyInfusionLevelOf, type InfusionRecord } from '../systems/DuplicatePullRouting';
 import { bondedMercenaryGeneralIds, duplicatePopupGeneralIds, mercenaryRebirthStatCap } from '../systems/MercenaryRebirth';
 import { randomizePulledTactics } from '../systems/TacticRandomization';
-import { resolveReleaseEpiphanyWithTactic, type ReleaseEpiphanyTacticResult } from '../systems/ReleaseEpiphany';
+import { RELEASE_EPIPHANY_MIN_ROSTER, RELEASE_EPIPHANY_SUPPLY_COST, resolveReleaseEpiphanyWithTactic, type ReleaseEpiphanyTacticResult } from '../systems/ReleaseEpiphany';
 import { withUltimateUnlockState } from '../systems/UltimateSlotUnlock';
 import { offlineBehaviorJournalEntry } from '../systems/OfflinePersonalityBehavior';
 import { MentorDuplicateOutcome, overflowToastText, resolveMentorDuplicate } from '../systems/MentorOverflow';
@@ -492,7 +492,7 @@ import { newAiHegemonOf } from '../systems/RivalHegemony';
 import type { RivalNationRoster } from '../systems/RivalOfficers';
 import type { RivalPowerContext } from '../systems/RivalOfficerSeason';
 import { allocateHallMapOwnership, normalizeHallMapOwnership, PLAYER_OWNER_ID, type HallMapGeometry, type HallMapOwnership } from '../systems/HallMapOwnership';
-import { playerSeatForOrigin } from '../systems/HallMapPlayerSeat';
+import { effectivePlayerSeat } from '../systems/OriginRegionPick';
 import { seatBonusMultiplier, seatIncomeNote } from '../systems/SeatSpecialtyBonus';
 import { advanceRivalSeason, applyEraShift, attachRivalOfficers, autoResolveBattle, createRivalWorld, dropOwnedRivalOfficers, generalPower, nationDef, normalizeRivalWorld, type AutoBattleResult, type BattleGeneral, type RivalWorld } from '../systems/RivalNations';
 import { finishWorldStageSeason, loadWorldStageData, normalizeWorldStageSave, runWorldStageSeason } from '../systems/WorldStageDirector';
@@ -1372,6 +1372,8 @@ export class GameSession implements AcademyRecordPort {
     private _hallMapSavedOwners: HallMapOwnership = {};
     /** 玩家開局自選的出身 id（開局出身選擇規格 ORG-01）；沒選為 null，勢力圖根據地退回預設荊州 */
     private _playerOriginId: string | null = null;
+    /** 玩家自選的根據地州 id（與出身分開存，總 PM 2026-12-17「先選地區再選出身」）；舊檔沒有為 null，依出身推 */
+    private _playerSeatId: string | null = null;
     /** 付費功能的每日額度（裁決第 19 項）；存檔欄位 paidFeatureQuota */
     private _paidFeatureQuota: PaidFeatureQuotaState = EMPTY_PAID_FEATURE_QUOTA;
     /** 他國逐將名冊與重算情境（E-9，PROG-2-1714）；未設定時他國照舊以兵力計軍力 */
@@ -4631,7 +4633,11 @@ export class GameSession implements AcademyRecordPort {
         return imprisonedRansomRefusedLine(entry.targetName, offer.nationName);
     }
 
-    public async resolvePrisoner(targetUid: string, decision: PowDecision, options: { gold?: number } = {}): Promise<(PowResolution & { epiphany?: ReleaseEpiphanyTacticResult }) | null> {
+    /**
+     * options.askEpiphany：放走時不自動頓悟，改回 epiphanyOffer（花多少黃金），由呼叫端問過玩家，按「學」才呼叫 acceptReleaseEpiphany。
+     * 沒給時維持原行為（直接頓悟並把花費併入 goldSpent）。
+     */
+    public async resolvePrisoner(targetUid: string, decision: PowDecision, options: { gold?: number; askEpiphany?: boolean } = {}): Promise<(PowResolution & { epiphany?: ReleaseEpiphanyTacticResult; epiphanyOffer?: { cost: number } }) | null> {
         const pending = this._prison.pending.find((p) => p.record.targetUid === targetUid);
         if (!pending) return null;
         const resolution = resolvePowDecision(pending.record, decision, {
@@ -4697,11 +4703,26 @@ export class GameSession implements AcademyRecordPort {
             await this.addGenerals([{ ...pending.target }]);
         }
         // 放走敵將頓悟（LVL-13，PROG-2-1996）：軍資 = 呼叫端傳入的黃金；實際花費併入 goldSpent 讓呼叫端照扣
-        const epiphany = resolution.released ? this._applyReleaseEpiphany(options.gold ?? 0) : null;
+        const offer = options.askEpiphany && resolution.released && this.releaseEpiphanyAvailable(options.gold ?? 0) ? { cost: RELEASE_EPIPHANY_SUPPLY_COST } : null;
+        const epiphany = resolution.released && !options.askEpiphany ? this._applyReleaseEpiphany(options.gold ?? 0) : null;
         if (this._autoSave && this._save) {
             await this.save();
         }
+        if (offer) return { ...resolution, epiphanyOffer: offer };
         return epiphany ? { ...resolution, goldSpent: resolution.goldSpent + epiphany.suppliesSpent, epiphany } : resolution;
+    }
+
+    /** 放走頓悟的門檻判斷（不動資料、不擲亂數）：存活非教官卡武將夠多、軍資（黃金）夠花 */
+    public releaseEpiphanyAvailable(supplies: number): boolean {
+        const living = this._roster.getAll().filter((g) => !isGeneralDead(g) && (g as GeneralConfig & { isMentorCard?: boolean }).isMentorCard !== true);
+        return living.length >= RELEASE_EPIPHANY_MIN_ROSTER && supplies >= RELEASE_EPIPHANY_SUPPLY_COST;
+    }
+
+    /** 玩家按「學」之後才執行頓悟；回傳結果（suppliesSpent 由呼叫端從錢包扣）。沒觸發回 null，不動任何資料 */
+    public async acceptReleaseEpiphany(supplies: number): Promise<ReleaseEpiphanyTacticResult | null> {
+        const result = this._applyReleaseEpiphany(supplies);
+        if (result && this._autoSave && this._save) await this.save();
+        return result;
     }
 
     /**
@@ -4767,10 +4788,12 @@ export class GameSession implements AcademyRecordPort {
     /** 玩家出身（供勢力圖根據地；開局出身選擇完成時設定，存檔會留） */
     public get playerOriginId(): string | null { return this._playerOriginId; }
     public setPlayerOriginId(originId: string | null): void { this._playerOriginId = originId || null; }
+    public get playerSeatId(): string | null { return this._playerSeatId; }
+    public setPlayerSeatId(seatId: string | null): void { this._playerSeatId = seatId || null; }
 
     /** 玩家在勢力圖上的根據地州：照開局出身查 player-origin-seats.json，未選出身為荊州 */
     public get playerHallMapSeat(): string {
-        return playerSeatForOrigin(this._playerOriginId, undefined, this._hallMapGeometry ? new Set(this._hallMapGeometry.provinces.map((p) => p.id)) : undefined);
+        return effectivePlayerSeat(this._playerSeatId, this._playerOriginId, this._hallMapGeometry ? new Set(this._hallMapGeometry.provinces.map((p) => p.id)) : undefined);
     }
 
     public get hallMapOwners(): HallMapOwnership {
@@ -9862,6 +9885,7 @@ export class GameSession implements AcademyRecordPort {
             rivals: this._rivals,
             ...(this._worldStage.lastSeason >= 0 ? { worldStage: this._worldStage } : {}),
             ...(this._playerOriginId ? { playerOriginId: this._playerOriginId } : {}),
+            ...(this._playerSeatId ? { playerSeatId: this._playerSeatId } : {}),
             ...(Object.keys(this.hallMapOwners).length > 0 ? { hallMapOwners: { ...this.hallMapOwners } } : {}),
             prison: this.prison,
             ...(pending.length > 0 ? { pendingLifespanDeaths: pending } : {}),
@@ -10319,6 +10343,7 @@ export class GameSession implements AcademyRecordPort {
         this._lineage = normalizeLineageSlice(snapshot.lineage);
         this._worldStage = normalizeWorldStageSave(snapshot.worldStage);
         this._playerOriginId = typeof snapshot.playerOriginId === 'string' && snapshot.playerOriginId ? snapshot.playerOriginId : null;
+        this._playerSeatId = typeof snapshot.playerSeatId === 'string' && snapshot.playerSeatId ? snapshot.playerSeatId : null;
         this._rivals = this._withRivalOfficers(normalizeRivalWorld(snapshot.rivals));
         this._hallMapSavedOwners = normalizeHallMapOwnership(snapshot.hallMapOwners);
         this._mercenaries = normalizeMercenaryBundle(snapshot.mercenaries);
