@@ -4,7 +4,7 @@
 #
 # 準備（一次）：
 #   git -C ../spine-trial archive origin/battle-chibi-spec | tar -x -C <RIG_ROOT>
-#   cd <RIG_ROOT> && git apply <本資料夾>/soldier_rig_attack_class.patch      # 新增 attack_class 與 attack_slash（共用動作，所有小兵可用）
+#   cd <RIG_ROOT> && git apply <本資料夾>/soldier_rig_attack_class.patch      # 新增 attack_class 與 attack_slash（含共用下劈模板與前搖編譯）
 #   cp -r ../spine-trial/render/node_modules <RIG_ROOT>/render/                 # 逐格驗證用的 spine-webgl／playwright
 #   在 <RIG_ROOT> 起 `python -m http.server 8765 --bind 127.0.0.1`，並設 CHROME 指向 Chrome 執行檔
 # 用法：
@@ -24,17 +24,9 @@ import troop_art as A  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 GAME_SOLDIERS = os.path.normpath(os.path.join(HERE, '..', '..', 'assets', 'resources', 'spine', 'soldiers'))
 
-# 兵種 -> 所有變體共用的設定。紅色版名稱把 _blue 換成 _red。
-# attack_class：duel_attack 用哪一組共用動作（spear 突刺／slash 下劈／shield 盾擊／bow 射擊）。
-VARIANTS = {
-    'soldier_shield_blue':        {'troop': 'shield',   'attack_class': 'shield'},
-    'soldier_infantry_blue':      {'troop': 'infantry', 'attack_class': 'slash'},
-    'soldier_engineer_blue':      {'troop': 'engineer', 'attack_class': 'slash'},
-    'soldier_medic_blue':         {'troop': 'medic',    'attack_class': 'slash'},
-    'soldier_navy_blue':          {'troop': 'navy',     'attack_class': 'slash'},
-    'soldier_elite_infantry_blue': {'troop': 'elite_infantry', 'attack_class': 'slash'},   # 陷陣營
-    'soldier_elite_shield_blue':  {'troop': 'elite_shield', 'attack_class': 'spear'},      # 大戟士
-}
+# 同兵種兩色共用動作設定；裝備圖與握點仍由 build_parts 提供。
+with open(os.path.join(HERE, 'troop_variants.json'), encoding='utf8') as f:
+    VARIANTS = json.load(f)
 
 
 def load(root, char, part):
@@ -111,6 +103,8 @@ def build_parts(root, name, spec):
     cfg = {'id': name, 'tier': 'soldier', 'name': name, 'root': f'characters/{name}',
            'weapon': weapon_name, 'shield': shield_name, 'attack_class': spec['attack_class'],
            'pivots': keep, 'ends': {k: v for k, v in ends.items() if k in ('torso', 'arm_n', 'arm_f', 'leg_n', 'leg_f')}}
+    if 'windup' in spec:
+        cfg['attack_windup'] = spec['windup']
     return parts, cfg
 
 

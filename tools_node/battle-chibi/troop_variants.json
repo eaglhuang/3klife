@@ -1,0 +1,84 @@
+{
+  "soldier_shield_blue": {
+    "troop": "shield",
+    "attack_class": "shield"
+  },
+  "soldier_infantry_blue": {
+    "troop": "infantry",
+    "attack_class": "slash",
+    "windup": {
+      "start": 0.025,
+      "rise": 0.225,
+      "hold": 0.015,
+      "hip_h": [-0.026, -0.02],
+      "angles": {"torso": 6, "arm_n": 106, "weapon": -56, "arm_f": -12},
+      "easing": {"rise": "out", "strike": "in"},
+      "delay": {"hip": 0, "weapon": 0.01}
+    }
+  },
+  "soldier_engineer_blue": {
+    "troop": "engineer",
+    "attack_class": "slash",
+    "windup": {
+      "start": 0.005,
+      "rise": 0.285,
+      "hold": 0.06,
+      "hip_h": [-0.048, -0.035],
+      "angles": {"torso": 10, "arm_n": 127, "weapon": -64, "arm_f": -19},
+      "easing": {"rise": "sine", "strike": "in3"},
+      "delay": {"hip": 0.016, "weapon": 0.022}
+    }
+  },
+  "soldier_medic_blue": {
+    "troop": "medic",
+    "attack_class": "slash",
+    "windup": {
+      "start": 0.055,
+      "rise": 0.145,
+      "hold": 0.025,
+      "hip_h": [-0.008, -0.025],
+      "angles": {"torso": 2, "arm_n": 62, "weapon": -32, "arm_f": -3},
+      "easing": {"rise": "out", "strike": "io"},
+      "delay": {"hip": 0, "weapon": 0.006}
+    }
+  },
+  "soldier_navy_blue": {
+    "troop": "navy",
+    "attack_class": "slash",
+    "windup": {
+      "start": 0.13,
+      "rise": 0.145,
+      "hold": 0.028,
+      "hip_h": [-0.03, -0.035],
+      "angles": {"torso": 16, "arm_n": 90, "weapon": -35, "arm_f": -8},
+      "easing": {"rise": "io", "strike": "in"},
+      "delay": {"hip": -0.025, "weapon": 0.024},
+      "prepare": {
+        "time": 0.094,
+        "angles": {
+          "arm_n": -22,
+          "weapon": 29,
+          "arm_f": -4
+        }
+      }
+    }
+  },
+  "soldier_elite_infantry_blue": {
+    "troop": "elite_infantry",
+    "attack_class": "slash",
+    "windup": {
+      "start": 0.041,
+      "rise": 0.166,
+      "hold": 0.027,
+      "hip_h": [0.041, -0.039],
+      "angles": {"torso": 3, "arm_n": 101, "weapon": -48, "arm_f": -6},
+      "easing": {"rise": "snap", "strike": "in3"},
+      "delay": {"hip": -0.035, "weapon": 0.042},
+      "step_lift": 0.15
+    }
+  },
+  "soldier_elite_shield_blue": {
+    "troop": "elite_shield",
+    "attack_class": "spear"
+  }
+}
