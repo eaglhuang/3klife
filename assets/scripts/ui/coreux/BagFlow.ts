@@ -48,7 +48,11 @@ export class BagFlow {
     }
 
     private _all(): ItemBagRow[] { return buildItemBagRows(this._host.inventory(), { onlyOwned: true }); }
-    private _rows(): ItemBagRow[] { return bagTab(this._all(), this._tab); }
+    /** 能在背包直接用的排最前面（同組維持原順序），預設選第一個能用的 */
+    private _rows(): ItemBagRow[] {
+        const rows = bagTab(this._all(), this._tab);
+        return [...rows.filter((r) => BAG_USABLE_ITEMS.includes(r.itemId)), ...rows.filter((r) => !BAG_USABLE_ITEMS.includes(r.itemId))];
+    }
     private _row(): ItemBagRow | null {
         const rows = this._rows();
         return rows.find((r) => r.itemId === this._selected) ?? null;

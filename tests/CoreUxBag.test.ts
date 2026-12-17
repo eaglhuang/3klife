@@ -50,6 +50,15 @@ export function createCoreUxBagSuite(): TestSuite {
         assert.equals(null, h.flow.modal, '灰鈕按了沒反應');
     });
 
+    suite.test('能在背包用的（刷新券、安胎藥、延壽丹）排最前面，預設選第一個能用的；分類頁照舊', async () => {
+        const h = rig(MANY);
+        const first = h.draw().items.filter((i) => i.k === 'button' && /^BtnBagTile/.test(i.name)).map((i) => (i as UxButton).action.replace('pick:', ''));
+        assert.equals([ITEM_REFRESH, ITEM_FERTILITY, ITEM_LONGEVITY_PILL].sort().join(), first.slice(0, 3).sort().join());
+        assert.isTrue([ITEM_REFRESH, ITEM_FERTILITY, ITEM_LONGEVITY_PILL].includes(h.flow.selectedId ?? ''));
+        await h.flow.act('tab:2');
+        assert.isTrue(h.texts().includes('木材'));
+    });
+
     suite.test('沒查到用途的材料寫「先收著，之後會用到」', async () => {
         const h = rig(MANY);
         await h.flow.act(`pick:${ITEM_WOOD}`);
