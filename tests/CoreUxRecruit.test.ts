@@ -124,7 +124,7 @@ export function createCoreUxRecruitSuite(): TestSuite {
         }
     });
 
-    suite.test('路人傳聞：有地點才出現；同一人重點不重複；沒給地點就沒有（不亂編）', async () => {
+    suite.test('路人傳聞：有地點才出現；同一人重點不重複；沒給地點就改說不帶地點的一句（不亂編）', async () => {
         const h = harness(3200, { areaOf: () => '洛陽' });
         await h.page.act('pick:3');
         const name = pool()[3].name;
@@ -136,7 +136,9 @@ export function createCoreUxRecruitSuite(): TestSuite {
         for (let i = 0; i < 20; i++) { await h.page.act('pick:3'); const now = rumorOf(); assert.isTrue(now !== last); last = now; }
         const bare = harness(3200);
         await bare.page.act('pick:3');
-        assert.isFalse(bare.draw().items.some((i) => i.k === 'text' && i.text.includes('洛陽')));
+        const texts = bare.draw().items.flatMap((i) => (i.k === 'text' ? [i.text] : []));
+        assert.isFalse(texts.some((x) => x.includes('洛陽')));
+        assert.isTrue(texts.some((x) => x.includes(pool()[3].name) && !/\{\d\}/.test(x) && /路人|有人|聽聞|茶客|據說/.test(x)), texts.join('|'));
     });
 
     suite.test('傳聞看人：武力高說身手、智力高說腦袋、其他中性句', async () => {

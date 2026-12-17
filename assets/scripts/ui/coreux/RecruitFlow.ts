@@ -9,7 +9,7 @@ import { recruitHallScreen, recruitLockedScreen, recruitVisitScreen, type UxScre
 import { recruitHallView, recruitLockedView, visitLines, waitText, type RecruitVisit } from './RecruitModel';
 import { recruitText, type RecruitT } from './RecruitText';
 import type { UxInsets } from './UxDraw';
-import { LineRotator, passerbyLine, passerbyTrait } from '../../core/dialogue/AntigravityLines';
+import { LineRotator, passerbyLine, passerbyNoAreaLine, passerbyTrait } from '../../core/dialogue/AntigravityLines';
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import type { UxLookup } from './UxText';
 
@@ -23,7 +23,7 @@ export interface RecruitFlowHost extends RecruitHallDeps {
     openGeneral: (generalId: string) => void;
     openOfficer: () => void;
     lookup?: UxLookup;
-    /** 這位武將目前在哪（地名）；沒給或回空就不出路人傳聞，不亂編地點 */
+    /** 這位武將目前在哪（地名）；沒給或回空就改說不帶地點的傳聞，不亂編地點 */
     areaOf?: (general: GeneralConfig) => string | null;
 }
 
@@ -62,7 +62,7 @@ export class RecruitFlow {
         if (!picked) this._rumorFor = '';
         else if (this._rumorFor !== picked.id) {
             const area = host.areaOf?.(picked);
-            this._rumor = area ? passerbyLine('recruit_hall', picked.name, area, this._rot, undefined, host.lookup, passerbyTrait(picked.str ?? 0, picked.int ?? 0)) : '';
+            this._rumor = !area ? passerbyNoAreaLine(picked.name, this._rot, undefined, host.lookup) : passerbyLine('recruit_hall', picked.name, area, this._rot, undefined, host.lookup, passerbyTrait(picked.str ?? 0, picked.int ?? 0));
             this._rumorFor = picked.id;
         }
         return recruitHallScreen(width, height, recruitHallView({

@@ -2471,6 +2471,48 @@
       "screen": "newbie-guide",
       "maxWidth": 10,
       "note": "阿米新手導覽"
+    },
+    {
+      "key": "ui.passerby.recruit_noarea.01",
+      "zhTW": "路人說，{0}近來頗有名氣",
+      "screen": "passerby-lookup",
+      "maxWidth": 11,
+      "note": "路人傳聞，沒有武將所在地點時用；{0}武將名；PROG-2-12458 補寫"
+    },
+    {
+      "key": "ui.passerby.recruit_noarea.02",
+      "zhTW": "有人在街上提起{0}，說是個人才",
+      "screen": "passerby-lookup",
+      "maxWidth": 14,
+      "note": "路人傳聞，沒有武將所在地點時用；{0}武將名；PROG-2-12458 補寫"
+    },
+    {
+      "key": "ui.passerby.recruit_noarea.03",
+      "zhTW": "聽聞{0}的大名，不少人都想結識",
+      "screen": "passerby-lookup",
+      "maxWidth": 14,
+      "note": "路人傳聞，沒有武將所在地點時用；{0}武將名；PROG-2-12458 補寫"
+    },
+    {
+      "key": "ui.passerby.recruit_noarea.04",
+      "zhTW": "茶客們都在說{0}的事",
+      "screen": "passerby-lookup",
+      "maxWidth": 9,
+      "note": "路人傳聞，沒有武將所在地點時用；{0}武將名；PROG-2-12458 補寫"
+    },
+    {
+      "key": "ui.passerby.recruit_noarea.05",
+      "zhTW": "據說{0}行蹤不定，來去如風",
+      "screen": "passerby-lookup",
+      "maxWidth": 12,
+      "note": "路人傳聞，沒有武將所在地點時用；{0}武將名；PROG-2-12458 補寫"
+    },
+    {
+      "key": "ui.passerby.recruit_noarea.06",
+      "zhTW": "有人說，想請{0}得親自走一趟",
+      "screen": "passerby-lookup",
+      "maxWidth": 13,
+      "note": "路人傳聞，沒有武將所在地點時用；{0}武將名；PROG-2-12458 補寫"
     }
   ]
 }

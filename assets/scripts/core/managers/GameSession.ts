@@ -2934,6 +2934,11 @@ export class GameSession implements AcademyRecordPort {
         return { ids: open(this._femaleSystem.poolIds), remainingMs: last === null ? 0 : femalePoolRemainingMs(last, nowMs) };
     }
 
+    /** 上次民間尋訪的時間（毫秒）；沒去過是 null（招賢館畫面算還要等多久） */
+    public get dungeonRescueRefreshedAtMs(): number | null {
+        return this._femaleSystem.rescueRefreshedAtMs;
+    }
+
     /** 地下城救美：未到 8 小時回傳 null；到期則記下時間戳並擲出結果 */
     public rollDungeonRescueIfDue(nowMs: number, random: () => number): RescueOutcome | null {
         const last = this._femaleSystem.rescueRefreshedAtMs;

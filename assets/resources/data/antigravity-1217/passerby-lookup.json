@@ -1,6 +1,6 @@
 {
   "schema": "antigravity-passerby-lookup.v1",
-  "source": "Antigravity 2026-12-17-1030 v3；recruit_str／recruit_int 的 5 句為 PROG-2-12451 補寫（看人說話）",
+  "source": "Antigravity 2026-12-17-1030 v3；recruit_str／recruit_int 的 5 句為 PROG-2-12451 補寫（看人說話）；recruit_noarea 6 句為 PROG-2-12458 補寫（沒有所在地點時）",
   "args": [
     "name",
     "area"
@@ -103,6 +103,20 @@
     "ui.passerby.teahouse.17": "{0}在{1}打瞌睡被抓",
     "ui.passerby.teahouse.18": "聽聞{0}在{1}搶茶喝",
     "ui.passerby.teahouse.19": "{0}在{1}逛街忘記回",
-    "ui.passerby.teahouse.20": "大家說{0}在{1}偷懶"
-  }
+    "ui.passerby.teahouse.20": "大家說{0}在{1}偷懶",
+    "ui.passerby.recruit_noarea.01": "路人說，{0}近來頗有名氣",
+    "ui.passerby.recruit_noarea.02": "有人在街上提起{0}，說是個人才",
+    "ui.passerby.recruit_noarea.03": "聽聞{0}的大名，不少人都想結識",
+    "ui.passerby.recruit_noarea.04": "茶客們都在說{0}的事",
+    "ui.passerby.recruit_noarea.05": "據說{0}行蹤不定，來去如風",
+    "ui.passerby.recruit_noarea.06": "有人說，想請{0}得親自走一趟"
+  },
+  "recruit_noarea": [
+    "ui.passerby.recruit_noarea.01",
+    "ui.passerby.recruit_noarea.02",
+    "ui.passerby.recruit_noarea.03",
+    "ui.passerby.recruit_noarea.04",
+    "ui.passerby.recruit_noarea.05",
+    "ui.passerby.recruit_noarea.06"
+  ]
 }
