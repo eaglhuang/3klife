@@ -167,6 +167,16 @@ export function createBattleAftermathSuite(): TestSuite {
         assert.equals(10 + 1 + REWARD.win.generalExp / BATTLE_AFTERMATH_TUNING.generalExpPerEp, ep);
     });
 
+    suite.test('勝利黃金只進大廳頂列「金」那個錢包；銀兩帳與府庫黃金不動（頂列三個數字各讀各的帳）', async () => {
+        const { session, wallet } = setup({ gold: 1000 });
+        const silverBefore = session.silverLedger.silverBalance();
+        const treasuryBefore = session.treasuryGold;
+        await session.recordBattle(['lead-1'], 'player-win', {});
+        assert.equals(1000 + REWARD.win.gold, wallet.gold);
+        assert.equals(silverBefore, session.silverLedger.silverBalance());
+        assert.equals(treasuryBefore, session.treasuryGold);
+    });
+
     suite.test('失敗：民心 −3、不給糧金', async () => {
         const { session, wallet } = setup({ gold: 1000, food: 500 });
         const before = session.cityMorale;

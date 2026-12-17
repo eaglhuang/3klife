@@ -11,9 +11,8 @@ import { campaignSortiesLeft } from '../../../core/systems/RivalCampaignQuota';
 import { nationDef } from '../../../core/systems/RivalNations';
 import { nationPowerScore } from '../../../core/systems/RivalRiseFall';
 import { territoryUpgradeOf } from './LobbyRivalUpgrade';
-import type { CampaignHost } from '../../coreux/CampaignPage';
-import type { DiplomacyHost } from '../../coreux/DiplomacyPage';
-import type { GovernorHallHost } from '../../coreux/GovernorHallPage';
+import type { CampaignDeps } from '../../coreux/CampaignModel';
+import type { DiplomacyDeps } from '../../coreux/DiplomacyModel';
 import type { GovernorHallState } from '../../coreux/GovernorHallLayout';
 import type { RivalLeader } from '../../coreux/RivalBoard';
 import type { UxLookup } from '../../coreux/UxText';
@@ -33,6 +32,31 @@ export interface LobbyRivalContext {
     openDomestic(): void;
     /** 頁面關掉後：刷新上方資源與城池選單 */
     refresh(): void;
+}
+
+/** 以下三個 host 的形狀與各 Page 的 Host 相同；這裡不直接引 Page，免得純邏輯測試被拉進 cc 畫面碼 */
+export interface DiplomacyHost extends DiplomacyDeps {
+    leader: (nationId: string) => RivalLeader;
+    openCampaign: (nationId: string) => void;
+    lookup?: UxLookup;
+    bringToFront?: (node: Node) => void;
+    onClosed?: () => void;
+}
+export interface CampaignHost extends CampaignDeps {
+    leader: (nationId: string) => RivalLeader;
+    openDiplomacy: (nationId: string) => void;
+    lookup?: UxLookup;
+    bringToFront?: (node: Node) => void;
+    onClosed?: () => void;
+}
+export interface GovernorHallHost {
+    state: () => GovernorHallState;
+    upgrade: () => void;
+    openDomestic: () => void;
+    openCampaign: () => void;
+    lookup?: UxLookup;
+    bringToFront?: (node: Node) => void;
+    onClosed?: () => void;
 }
 
 type LeaderSession = Pick<GameSession, 'rivalRulerIds' | 'roster'>;

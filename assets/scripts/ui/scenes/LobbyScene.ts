@@ -287,7 +287,6 @@ import type { HallBoardKey } from '../../core/systems/HallMissionBoard';
 import { MercenaryPanelController, MERC_PANEL_MAX_ROWS, fallenOwnerLabel } from '../core/MercenaryPanelController';
 import { OathHallController, OATH_HALL_MAX_ROWS, oathHallText } from '../core/OathHallController';
 import { rivalRulerIds } from '../../core/systems/FallenOfficerMarket';
-import type { ItemBagGeneralTarget } from '../core/ItemBagController';
 import { rarityOfTemplate } from '../../core/systems/MercenaryRoster';
 import { buildOathRitual, oathText, swornPartnerOf, type OathRitualStep } from '../../core/systems/MercenaryOath';
 import { RED_FACE_SHOW_MAX_ROWS, RedFaceGalleryController, RedFaceShowcaseController, RedFaceShowcaseDeps, toRedFaceTabFlowView } from '../core/RedFaceShowcaseController';
@@ -466,6 +465,8 @@ import { LobbyCodexPanels } from './lobby/LobbyCodexPanels';
 import { LobbyShopPanels } from './lobby/LobbyShopPanels';
 import { LobbyWishOfferPanels } from './lobby/LobbyWishOfferPanels';
 import { LobbyBagPanels } from './lobby/LobbyBagPanels';
+import { LobbyStorageWire } from './lobby/LobbyStorageWire';
+import { LongevityPillController } from '../core/LongevityPillController';
 import { LobbyRecordsPanels } from './lobby/LobbyRecordsPanels';
 import { breedText, toastPregnantMother, seasonClockOf, seasonText, applySubMenuLayout, alignSubMenuToHall } from './lobby/LobbySceneHelpers';
 const { ccclass } = _decorator;
@@ -617,6 +618,7 @@ export class LobbyScene extends Component {
     private readonly _watchedPanelNodes = new Set<Node>();
     /** 外交、征伐、太守府新畫面（PROG-2-12441）；取代舊 rival-diplomacy-screen 與 governor-hall-screen */
     private _rivalWire: LobbyRivalWire | null = null;
+    private _storageWire: LobbyStorageWire | null = null;
     /** 幕府大廳（UI-2-0149）：另開入口，與主大廳並存 */
     private _lobbyHallHost: UIScreenPreviewHost | null = null;
     private _lobbyHall: LobbyHallScreenBinder | null = null;
@@ -693,7 +695,6 @@ export class LobbyScene extends Component {
         mountPreviewScreenHost: (hostName, screenId, bindings, retain) => this._mountPreviewScreenHost(hostName, screenId, bindings, retain),
         bringNodeToFront: (node) => this._bringNodeToFront(node),
         showNotOpenYet: () => this._showNotOpenYet(),
-        pickGeneral: (onPick) => { this._pickGeneralForItemBag(onPick); },
         applyFramePortraits: (binder, prefix, keys, nodeIds, spec, fillSilhouette) => this._applyFramePortraits(binder, prefix, keys, nodeIds, spec, fillSilhouette),
     });
     private readonly _wishOffer = new LobbyWishOfferPanels({
@@ -1057,7 +1058,6 @@ export class LobbyScene extends Component {
             { id: 'Domestic', run: () => this._mountDomestic() },
             { id: 'RecruitHall', run: () => this._mountRecruitHall() },
             { id: 'RivalDiplomacy', run: () => this._mountRivalDiplomacy() },
-            { id: 'Warehouse', run: () => this._mountWarehouse() },
             { id: 'JournalHub', run: () => this._mountJournalHub() },
             { id: 'GeneralJournal', run: () => this._mountGeneralJournal() },
             { id: 'BattleReview', run: () => this._mountBattleReview() },
@@ -1065,7 +1065,6 @@ export class LobbyScene extends Component {
             { id: 'WishAltar', run: () => this._mountWishAltar() },
             { id: 'ExtremeTask', run: () => this._mountExtremeTask() },
             { id: 'MercenaryPanel', run: () => this._mountMercenaryPanel() },
-            { id: 'ItemBag', run: () => this._mountItemBag() },
             { id: 'RelationGraph', run: () => this._mountRelationGraph() },
             { id: 'SageOracle', run: () => this._mountSageOracle() },
             { id: 'RetireReview', run: () => this._mountRetireReview() },
@@ -3137,20 +3136,9 @@ export class LobbyScene extends Component {
         host.node.active = false;
     }
 
-    /**
-     * 主城倉庫（倉庫系統 §倉庫容量，PROG-2-1103）：容量規則在 WarehouseCapacity，這裡只綁按鈕、套 view。
-     * 擴容扣玉璧，價格照 WarehouseCapacity 的階梯（裁決 11/09 第 6 題）；自動整理不收費。
-     */
-    private async _mountWarehouse(): Promise<void> {
-        await this._shop.mountWarehouse();
-    }
-
+    /** 主城倉庫：新畫面（PROG-2-12446）；容量與擴容價規則在 WarehouseCapacity，大廳資料轉接在 LobbyStorageModel */
     private _openWarehouse(): void {
-        this._shop.openWarehouse();
-    }
-
-    private _refreshWarehouse(): void {
-        this._shop.refreshWarehouse();
+        this._storageUx().openWarehouse();
     }
 
     /**
@@ -3407,12 +3395,8 @@ export class LobbyScene extends Component {
             this._dailyReportDeferred = true;
             return;
         }
-        // 俘虜處理完才跳日報（PM 裁定）：處置畫面開著時日報延後，處置畫面關掉再開
-        if (report && this._prisonerDisposalBusy()) {
-            this._dailyReportDeferred = true;
-            return;
-        }
-        if (report) this._coreUxWire().openDaily();
+        // 俘虜處置等決定型彈窗開著：日報不蓋上去，收進信箱（共用判斷在 LobbyPopupLayer.isDecisionPopupOpen，PROG-2-12442）
+        if (report && !this._coreUxWire().openDaily()) this._quietDailyReport();
     }
 
     /** 戰後靜默閘：有待讀日報就收進信箱（玩家點「去看看」才翻開），日報面板維持隱藏 */
@@ -4370,18 +4354,32 @@ export class LobbyScene extends Component {
         this._rivalUx().openGovernor();
     }
 
-    /** 道具背包（ITM-10）：大廳內政區的「背包」入口；隱藏掛載，對外提供 openItemBag()。 */
-    private async _mountItemBag(): Promise<void> {
-        await this._bag.mountItemBag();
-    }
-
+    /** 道具背包：新畫面（PROG-2-12430）；選武將、使用、許願與商店入口都在新畫面內 */
     public openItemBag(): void {
-        this._bag.openItemBag();
+        this._storageUx().openBag();
     }
 
-    private _closeItemBag(): void {
-        this._bag.closeItemBag();
+    /** 背包與倉庫新畫面的大廳 context（資料與動作的規則在 LobbyStorageModel，有單元測試） */
+    private _storageUx(): LobbyStorageWire {
+        if (this._storageWire) return this._storageWire;
+        const gacha = this._localGachaService;
+        this._storageWire = new LobbyStorageWire({
+            node: this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node,
+            session: () => services().session,
+            lookup: (key, ...args) => services().i18n.t(key, ...args),
+            bringToFront: (node) => this._bringNodeToFront(node),
+            gems: () => gacha.getCurrencyAmount('gems'),
+            spendGems: (amount) => gacha.spendCurrency('gems', amount),
+            grantItem: (itemId, quantity, source) => services().session.addItem(itemId, quantity, source),
+            now: () => Date.now(),
+            useLongevityPill: (target) => new LongevityPillController({ session: services().session }).use(target.id, target.name),
+            openWish: () => this._openWishAltar(),
+            openShop: () => this.onClickShopMain(),
+            refresh: () => { this._refreshWalletPreviewState(); },
+        });
+        return this._storageWire;
     }
+
 
     /** 關係圖鑑（KIN-07）：隱藏掛載；開啟時先選中心武將，選定後才顯示圖。 */
     private async _mountRelationGraph(): Promise<void> {
@@ -4448,29 +4446,6 @@ export class LobbyScene extends Component {
         this._relationGraphRenderer ??= new RelationGraphRenderer(binder);
         if (reason === 'peek') this._relationGraphRenderer.renderPeek(graph);
         else this._relationGraphRenderer.render(graph, reason === 'recenter');
-    }
-
-    /** 背包道具選對象（PROG-2-2105）：先收起背包開武將清單，選定後關清單回背包等確定。 */
-    private _pickGeneralForItemBag(onPick: (target: ItemBagGeneralTarget) => void): void {
-        const generals = ownedLivingGenerals(services().session.roster);
-        if (generals.length === 0) {
-            services().event.emit('SHOW_TOAST', { message: '目前沒有可使用的武將', duration: 2 });
-            return;
-        }
-        this._closeItemBag();
-        void services().ui.open(UIID.GeneralList, {
-            generals,
-            onSelectGeneral: async (config: GeneralConfig) => {
-                onPick({ id: config.id, name: config.name });
-                if (services().ui.isOpen(UIID.GeneralList)) {
-                    await services().ui.closeCurrentUI();
-                } else {
-                    this._listPanel?.hide();
-                }
-                this.openItemBag();
-            },
-            options: { factionFilter: 'all', pickerMode: true },
-        } satisfies GeneralListOpenPayload);
     }
 
     public openMercenaryPanel(): void {
@@ -6253,7 +6228,6 @@ export class LobbyScene extends Component {
             this._jealousyHost,
             this._jobChangeHost,
             this._mercPanelHost,
-            this._bag.itemBagHost,
             this._relationGraphHost,
             this._journalHubHost,
             this._generalJournalHost,
@@ -6261,7 +6235,6 @@ export class LobbyScene extends Component {
             this._tournamentHost,
             this._extremeTaskHost,
             this._codex.spiritCodexHost,
-            this._shop.warehouseHost,
             this._recruitHost,
             this._scoutPanelHost,
             this._destinyShopHost,
@@ -6315,6 +6288,7 @@ export class LobbyScene extends Component {
         }
         this._missionScreensRef?.closeAll();
         this._rivalWire?.closeAll();
+        this._storageWire?.closeAll();
         this._journalHubReturn = false;
         this._seasonPassPanel?.setOpen(false);
         this._clanShrine?.setOpen(false);
@@ -7122,13 +7096,7 @@ export class LobbyScene extends Component {
         this._refreshPendingPrisonerBadge();
     }
 
-    /** 俘虜處置畫面開著（選「稍後」關掉後就不算，之後留在大廳縮圖等處理） */
-    private _prisonerDisposalBusy(): boolean {
-        return !!this._prisonerHost?.node.active;
-    }
-
     private _closePrisonerPopup(): void {
-        const wasOpen = !!this._prisonerHost?.node.active;
         if (this._prisonerHost) {
             this._prisonerHost.node.active = false;
         }
@@ -7138,12 +7106,6 @@ export class LobbyScene extends Component {
         this._prisonerArt = null;
         // 按「稍後」：俘虜仍在待處置清單（已存檔），大廳留縮圖提醒（PROG-2-12381）
         this._refreshPendingPrisonerBadge();
-        // 俘虜處理完才跳日報：處置畫面開著時延後的日報，關掉後補開（戰後靜默閘照舊收進信箱）
-        if (wasOpen && this._dailyReportDeferred && !isFullscreenPageOpen(this.node.children)) {
-            this._dailyReportDeferred = false;
-            if (isReturnFromBattle()) this._quietDailyReport();
-            else this._openDailyReportIfPending();
-        }
     }
 
     /** 待處理俘虜縮圖：頭像＋紅點（多位加人數），點了重開俘虜處置；清單空或教學中不顯示 */
