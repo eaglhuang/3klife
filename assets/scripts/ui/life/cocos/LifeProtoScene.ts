@@ -133,6 +133,7 @@ import { CivilianStreetLayer } from '../../civilian/CivilianStreetLayer';
 import { parseStreetPasserbyBackfillConfig, planStreetPasserbyVisible } from '../../civilian/StreetPasserbyBackfill';
 import { PasserbyTalkLayer } from '../../civilian/PasserbyTalkLayer';
 import { passerbyOccupation, type PasserbyTalkConfig, type TalkRect } from '../../civilian/PasserbyTalkModel';
+import { passerbyQHeadPath } from '../../civilian/PasserbyQHead';
 import { shopkeeperSpeaker } from '../../../core/dialogue/ShopkeeperLines';
 import { UxPage } from '../../coreux/UxPage';
 import { shopRosterScreen, type ShopRosterView } from '../../coreux/ShopRosterLayout';
@@ -545,7 +546,8 @@ export class LifeProtoScene extends Component {
         this.spawnActors();
         // 市井路人（P23-N04）：排在角色層底下，地面帶上緩步走動
         this.civilians = CivilianStreetLayer.create(this.worldNode, this.layout.headH * 0.8, undefined, this.actorLayer,
-            (i) => PASSERBY_TALK.glyph[passerbyOccupation(PASSERBY_TALK, i)] ?? '');
+            (i) => PASSERBY_TALK.glyph[passerbyOccupation(PASSERBY_TALK, i)] ?? '',
+            (i) => passerbyQHeadPath(passerbyOccupation(PASSERBY_TALK, i)));
         this.civilians.place(this.layout.ground);
         this.buildPasserbyTalk();
         this.backfillPasserby();
