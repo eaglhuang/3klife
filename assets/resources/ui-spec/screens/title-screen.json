@@ -10,5 +10,6 @@
     "runtimeAuthority": "synced-final-runtime-json"
   },
   "runtimeVersion": "title-20261104-002",
-  "runtimeVersionUpdatedAt": "2026-11-04T12:55:34.574Z"
+  "runtimeVersionUpdatedAt": "2026-11-04T12:55:34.574Z",
+  "layoutPortrait": "title-screen.portrait"
 }
