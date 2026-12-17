@@ -34,7 +34,7 @@ export function itemIconPath(itemId: string): string | null {
 
 /**
  * 裝備定義 id → 圖檔（GearDefinitions 的 24 件）。
- * 還沒有圖：青龍偃月刀、赤兔馬、孟德新書、傳國玉璽；駑馬待確認是不是 gear_dapple_horse（灰斑馬），先不配。
+ * 還沒有圖：青龍偃月刀、赤兔馬、孟德新書、傳國玉璽。
  */
 const GEAR_ART: Readonly<Record<string, string>> = Object.freeze({
     GEAR_WEAPON_RING_POMMEL_SABER: 'gear_ring_saber',
@@ -48,6 +48,7 @@ const GEAR_ART: Readonly<Record<string, string>> = Object.freeze({
     GEAR_ACCESSORY_JADE_PENDANT: 'gear_jade_pendant',
     GEAR_ACCESSORY_GOLD_SEAL_RIBBON: 'gear_gold_seal_purple_ribbon',
     GEAR_ACCESSORY_EAST_SEA_PEARL: 'gear_east_sea_pearl',
+    GEAR_MOUNT_PACK_HORSE: 'gear_dapple_horse',
     GEAR_MOUNT_XILIANG_WARHORSE: 'gear_xiliang_horse',
     GEAR_MOUNT_SHADOWLESS: 'gear_jueying_black_horse',
     GEAR_TOME_THOUSAND_CHARACTER: 'gear_thousand_character_bamboo_slip',
