@@ -14,6 +14,8 @@ import { buildYear1StripWire } from '../../../core/systems/Year1ProgressHint';
 import { lobbyActionName, type LobbyActionId } from '../../core/LobbyCityHubController';
 import { UIScreenPreviewHost } from '../../components/UIScreenPreviewHost';
 import { YearEndCeremonyPanel } from '../../components/YearEndCeremonyPanel';
+import { openYearEndPages } from '../../coreux/YearEndPages';
+import type { YearEndSource } from '../../coreux/YearEndModel';
 import { buildYearEndCeremonyResult } from '../../../core/systems/YearEndCeremonyRuntime';
 import { pickCeremonyCrowd, type CeremonyCrowdConfig } from '../../../core/systems/YearEndCeremonyCrowd';
 import { buildFameBoard, type CeremonyBoard } from '../../../core/systems/YearEndCeremonyPodium';
@@ -305,9 +307,12 @@ export function openYearEndCeremony(ctx: LobbySeasonPanelsContext): boolean {
                 : null;
         },
     );
+    const pages = yearEndPagesSource(year);
     panel.setOnFinished(() => {
         void session.archiveYearEndHonor(buildYearEndHonorRecord(year, result.standings)).catch(() => undefined);
         void session.settleAnnualRankingYear(year).catch(() => undefined).then(() => session.markYearEndCeremonySeen()).catch(() => undefined);
+        // 回顧與怪怪獎蓋在典禮上面，看完或跳過就露出「收下賞賜」（PROG-2-12406）
+        openYearEndPages(ctx.node, { source: pages, roll: Math.random(), lookup: ctx.panelT, bringToFront: (node) => ctx.bringNodeToFront(node) });
     });
     panel.setPortraits({
         npc: Object.fromEntries(ceremonyRankingConfig.npcFillPool.map((npc) => [npc.id, npc.portraitId])),
@@ -320,6 +325,22 @@ export function openYearEndCeremony(ctx: LobbySeasonPanelsContext): boolean {
     host.node.active = true;
     ctx.bringNodeToFront(host.node);
     return true;
+}
+
+/** 典禮三頁要的資料：典禮一收尾帳本就歸零，所以開場時先把數字抄下來 */
+function yearEndPagesSource(year: number): YearEndSource {
+    const session = services().session;
+    const ledger = AnnualRankingManager.getInstance().ledger;
+    const people = session.roster.map((g) => {
+        const { graduationRating, graduatedSeason } = g as { graduationRating?: string; graduatedSeason?: number };
+        return { id: g.id, name: g.name, graduationRating, graduatedSeason };
+    });
+    const book = new Map(people.map((p) => [p.id, ledger.getMetrics(p.id)]));
+    return {
+        people, year, totalSeasons: session.gameTime.totalSeasonsElapsed,
+        metric: (id, key) => book.get(id)?.[key] ?? 0,
+        heroId: session.resolveLeadGeneralId(people[0]?.id ?? ''),
+    };
 }
 
 /**
