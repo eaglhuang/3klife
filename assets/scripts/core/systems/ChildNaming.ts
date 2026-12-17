@@ -29,7 +29,7 @@ export interface ChildNameContext {
 /** 可以跟的姓（父在前）；父母都沒有可辨的姓就不限 */
 export function childSurnames(ctx: ChildNameContext): string[] {
     const list = [ctx.fatherName, ctx.motherName].map((n) => surnameOf(n)).filter((s) => s && s !== UNKNOWN_SURNAME);
-    return [...new Set(list)];
+    return Array.from(new Set(list));
 }
 
 /** 第 turn 個建議名（turn 0＝預設名）；同一個孩子每次算出來一樣 */

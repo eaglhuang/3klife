@@ -472,7 +472,7 @@ import type { OriginPickPage } from '../coreux/OriginPickPage';
 import { EpiphanyCardPage } from '../coreux/EpiphanyCardPage';
 import { RecruitPage } from '../coreux/RecruitPage';
 import { lifeAreaOf, lifeSnapshotNow } from '../coreux/RecruitAreas';
-import { createRecruitHost } from '../coreux/RecruitLobbyWire';
+import { createRecruitHost, recruitLegacyFlag } from '../coreux/RecruitLobbyWire';
 import { slotFromHour } from '../../core/life/LifeClock';
 import { DEFAULT_LIFE_ENERGY } from '../../core/life/LifeEnergy';
 import type { LifeData } from '../../core/life/types';
@@ -6369,7 +6369,7 @@ export class LobbyScene extends Component {
 
     /** 舊招賢館頁開關：在本機存 3k.recruitLegacy=1 就退回舊頁（不用重新打包） */
     private _recruitLegacy(): boolean {
-        try { return sys.localStorage.getItem('3k.recruitLegacy') === '1'; } catch { return false; }
+        return recruitLegacyFlag();
     }
 
     /** 生活層資料（只為了招賢館傳聞的所在地）；載不齊就回 null，傳聞改說不帶地點的句子 */
@@ -6427,8 +6427,8 @@ export class LobbyScene extends Component {
     }
 
     private _openRecruitHall(): void {
-        if (!this._recruitLegacy()) { void this._openRecruitPage(); return; }
         if (!this._guardRecruitHallAccess()) return;
+        if (!this._recruitLegacy()) { void this._openRecruitPage(); return; }
         const host = this._recruitHost;
         if (!host) {
             this._showNotOpenYet();

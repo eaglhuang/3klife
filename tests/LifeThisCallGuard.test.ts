@@ -29,8 +29,9 @@ function stripComments(src: string): string {
     return src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
 }
 
-export function missingThisCalls(src: string): string[] {
+export function missingThisCalls(src: string, inheritedSrc = ''): string[] {
     const code = stripComments(src);
+    const declCode = code + '\n' + stripComments(inheritedSrc);
     const called = new Set<string>();
     for (const m of code.matchAll(/\bthis\.([A-Za-z_$][\w$]*)\s*\(/g)) called.add(m[1]);
     const missing: string[] = [];
@@ -38,9 +39,9 @@ export function missingThisCalls(src: string): string[] {
         if (COMPONENT_BUILTINS.has(name)) continue;
         const decl = new RegExp(`(?:^|[\\s;{}(,])(?:(?:public|private|protected|static|readonly|async|get|set)\\s+)*${name}\\s*(?:[(<:=!?]|\\bas\\b)`, 'm');
         // 宣告：method(  name<T>(  name:  name =  name!:  name?:
-        const declared = [...code.matchAll(new RegExp(`^[ \\t]*(?:(?:public|private|protected|static|readonly|async|get|set)\\s+)*${name}\\s*[(<:=!?]`, 'gm'))];
+        const declared = [...declCode.matchAll(new RegExp(`^[ \\t]*(?:(?:public|private|protected|static|readonly|async|get|set)\\s+)*${name}\\s*[(<:=!?]`, 'gm'))];
         // 至少要有一處「宣告」；呼叫處 this.name( 不算（前面有 this.）
-        if (declared.length === 0 && !decl.test(code.replace(new RegExp(`this\\.${name}`, 'g'), ''))) missing.push(name);
+        if (declared.length === 0 && !decl.test(declCode.replace(new RegExp(`this\\.${name}`, 'g'), ''))) missing.push(name);
     }
     return missing;
 }
@@ -58,7 +59,10 @@ export function createLifeThisCallGuardSuite(): TestSuite {
     suite.test('ui/life 底下每個檔案的 this.xxx() 都有宣告', () => {
         const bad: string[] = [];
         for (const f of listTs(ROOT)) {
-            for (const n of missingThisCalls(fs.readFileSync(f, 'utf8'))) bad.push(`${path.relative(ROOT, f)}: this.${n}()`);
+            const src = fs.readFileSync(f, 'utf8');
+            // 繼承 LifePageBase 的頁面：方法宣告在基底類別
+            const inherited = /extends\s+LifePageBase\b/.test(src) ? fs.readFileSync(path.join(ROOT, 'cocos/LifePageBase.ts'), 'utf8') : '';
+            for (const n of missingThisCalls(src, inherited)) bad.push(`${path.relative(ROOT, f)}: this.${n}()`);
         }
         assert.isTrue(bad.length === 0, `缺少宣告：${bad.join('；')}`);
     });

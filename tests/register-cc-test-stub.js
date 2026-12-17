@@ -254,6 +254,10 @@ const baseCcStub = {
   primitives: {},
   view: {
     getVisibleSize: () => ({ width: 1920, height: 1080 }),
+    getFrameSize: () => ({ width: 1920, height: 1080 }),
+    getDesignResolutionSize: () => ({ width: 1920, height: 1080 }),
+    on() {},
+    off() {},
   },
   sys: (() => {
     const storage = new Map();
