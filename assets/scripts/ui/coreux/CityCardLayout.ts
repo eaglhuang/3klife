@@ -1,7 +1,7 @@
 // @spec-source → 天下大地圖點城說明卡 直屏版（WorldMapPanel._showCard，PROG-2-12300 流亡君主字樣）
 /**
  * CityCardLayout — 點城說明卡的直屏排版（純 TS，開關預設關、尚未接線）。
- * 標題列：城名（副標「城池說明」）＋返回鍵；三行資料（持有、州、流亡君主有才列）；
+ * 標題列：城名（副標「城池說明」）＋返回鍵；資料併成一列（持有、州、流亡君主有才列）；
  * 下面一塊是易主與邊境紀錄，字太多就往小字縮，縮到最小還放不下才會在測試裡報錯。
  */
 import { CHRONICLE_BG } from './ChronicleLayout';
@@ -18,16 +18,19 @@ export function cityCardScreen(width: number, height: number, view: CityCardView
     const gap = 8;
     const top = uxHeader(f, out, { back, backName: 'BtnCityCardBack', title: view.name, sub: view.sub });
 
-    // 資料行：小標在上、值在下，整行一個框
+    // 資料併成一列：持有、州、流亡君主（有才列）並排，一個框、小標在上、值在下
     const rowH = 62;
     let cy = top;
-    for (const row of view.rows) {
-        out.push({ k: 'box', style: 'row', x: x + pad, y: cy, w: w - pad * 2, h: rowH });
-        out.push({ k: 'text', text: row.label, size: 13, color: 'dim', x: x + pad * 2, y: cy + 6, w: w - pad * 4, h: 18 });
-        const fit = uxFitText(row.value, w - pad * 4, rowH - 26, 17, UX_MIN.portrait.font);
-        out.push({ k: 'text', text: row.value, size: fit.size, bold: true, color: 'cream', x: x + pad * 2, y: cy + 24, w: w - pad * 4, h: rowH - 26 });
-        cy += rowH + gap;
-    }
+    const cells = view.rows.length;
+    const cellW = (w - pad * 4) / Math.max(1, cells);
+    out.push({ k: 'box', style: 'row', x: x + pad, y: cy, w: w - pad * 2, h: rowH });
+    view.rows.forEach((row, i) => {
+        const cx = x + pad * 2 + cellW * i;
+        out.push({ k: 'text', text: row.label, size: 13, color: 'dim', x: cx, y: cy + 6, w: cellW - 8, h: 18 });
+        const fit = uxFitText(row.value, cellW - 8, rowH - 26, 17, UX_MIN.portrait.font);
+        out.push({ k: 'text', text: row.value, size: fit.size, bold: true, color: 'cream', x: cx, y: cy + 24, w: cellW - 8, h: rowH - 26 });
+    });
+    cy += rowH + gap;
 
     // 紀錄框：占剩下的高度；沒有紀錄就不畫框
     if (view.lines.length > 0) {
