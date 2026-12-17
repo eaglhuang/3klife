@@ -11,10 +11,10 @@ import { HistoricalPairTable } from '../assets/scripts/core/systems/HistoricalPa
 import type { CanonicalTacticDefinition, CanonicalUltimateDefinition } from '../assets/scripts/shared/SkillRuntimeContract';
 import type { PickerRect } from '../assets/scripts/ui/core/GeneralPickerLayout';
 import {
-    bondRects, generalDetailLayout, lifeRects, moveColumns, overviewRects, popupRects, skillSwitchRects, stageRects, starUpRects,
+    bondRects, generalDetailLayout, lifeRects, moveColumns, popupRects, skillSwitchRects, stageRects, starUpRects, statsRects, storyRects,
 } from '../assets/scripts/ui/general-detail/GeneralDetailLayout';
 import {
-    buildBonds, buildLife, buildOverview, buildSkills, buildStage, buildStarUp, pageOf, type GeneralDetailContext,
+    buildBonds, buildLife, buildSkills, buildStage, buildStarUp, buildStats, buildStory, pageOf, starSummary, type GeneralDetailContext,
 } from '../assets/scripts/ui/general-detail/GeneralDetailModel';
 import { GENERAL_DETAIL_TEXT, generalDetailTextKey, type GeneralDetailTextId } from '../assets/scripts/ui/general-detail/GeneralDetailUxText';
 
@@ -32,7 +32,7 @@ function ctx(general: Record<string, unknown> = {}, more: Partial<GeneralDetailC
             { ...base, relationId: 'R1', templateA: 'guan-yu', templateB: 'lu-meng', type: 'RIVAL', loreKey: 'L1' },
             { ...base, relationId: 'R2', templateA: 'guan-yu', templateB: 'liu-bei', type: 'SWORN', loreKey: 'L2' },
         ] }).table,
-        relations: [], friendship: 35, autoStarUp: true, officeTitle: null, quip: '', lifeRows: [], tactics: new Map(), ultimates: new Map(),
+        relations: [], friendship: 35, autoStarUp: true, lifeRows: [], tactics: new Map(), ultimates: new Map(),
         ...more,
     };
 }
@@ -58,11 +58,12 @@ export function createGeneralDetailModelSuite(): TestSuite {
             const L = generalDetailLayout(w, h);
             const all = { x: 0, y: 0, w: L.w, h: L.h };
             tidy('整頁', [L.back, L.title, L.sub, L.nth, L.prev, L.next, ...L.tabs, L.panel, L.more, L.main], all);
+            tidy('頭部小牌', L.tags, all);
             tidy('內頁', [L.tall, L.wide], all);
-            for (const hasStar of [true, false]) {
-                const o = overviewRects(L, hasStar);
-                tidy('總覽', [o.star, ...o.facts, o.quip, o.closest], L.panel);
-            }
+            const st = statsRects(L);
+            tidy('能力', [...st.stats, st.troops], L.panel);
+            const so = storyRects(L);
+            tidy('故事', [so.rumorHead, so.rumor, so.bitsHead, so.progress, ...so.bits, so.bio], L.panel);
             const s = starUpRects(L);
             tidy('升星', [s.stars, s.cards, s.bar, s.line, s.head, ...s.steps, s.use], L.tall);
             const g = stageRects(L);
@@ -72,7 +73,7 @@ export function createGeneralDetailModelSuite(): TestSuite {
             const f = lifeRects(L);
             tidy('生活技能', [...skillSwitchRects(L), ...f.cells, f.note, f.pager], L.panel);
             const b = bondRects(L);
-            tidy('關係', [b.head, b.value, b.bar, b.hint, b.others, b.pager, ...b.cells], L.panel);
+            tidy('關係', [b.head, b.value, b.bar, b.hint, b.all, b.others, b.pager, ...b.cells], L.panel);
             tidy('沒有關係', [b.others, b.empty], L.panel);
             const p = popupRects(L, true);
             tidy('小視窗', [p.title, p.left, p.relation, p.right, p.body, p.close, p.go], p.box);
@@ -81,14 +82,23 @@ export function createGeneralDetailModelSuite(): TestSuite {
         });
     }
 
-    suite.test('總覽：最親的人跳過宿敵；沒有人時寫沒有', () => {
-        assert.equals('劉備，義兄弟', buildOverview(ctx()).closest.text);
-        assert.equals(null, buildOverview(ctx({}, { table: null })).closest.id);
+    suite.test('能力：六項照順序，運氣沒公開就寫問號；兵種適性合成一行，沒資料不列', () => {
+        const view = buildStats(ctx({ str: 92, lea: 88, int: 76, pol: 65, cha: 84, luk: 50, troopAptitude: { CAVALRY: 'S', INFANTRY: 'A', ARCHER: '—' } }));
+        assert.equals('武力 統率 智力 政治 魅力 運氣', view.stats.map((s) => s.label).join(' '));
+        assert.equals('92 88 76 65 84 ???', view.stats.map((s) => s.value).join(' '));
+        assert.equals('騎兵 S・步兵 A', view.troopsText);
+        assert.equals('', buildStats(ctx({ troopAptitude: {} })).troopsText);
+        assert.equals('50', buildStats(ctx({ str: 50, lea: 50, int: 50, pol: 50, cha: 50, luk: 50, lukVisible: true })).stats[5].value);
     });
 
-    suite.test('總覽：子嗣沒有星數列，也沒有升星頁', () => {
+    suite.test('故事：沒有生平就不寫；沒有傳聞也照樣排版', () => {
+        assert.equals('', buildStory(ctx()).bio);
+        assert.equals('', buildStory(ctx({ historicalAnecdote: '  ' })).bio);
+    });
+
+    suite.test('子嗣沒有星數列，也沒有升星頁', () => {
         const child = ctx({ fatherId: 'liu-bei' });
-        assert.equals(null, buildOverview(child).star);
+        assert.equals(null, starSummary(child));
         assert.equals(null, buildStarUp(child));
     });
 
@@ -144,10 +154,12 @@ export function createGeneralDetailModelSuite(): TestSuite {
         assert.equals(1, pageOf([], 0, 4).pages);
     });
 
-    suite.test('翻譯申請檔和畫面備援文字同值', () => {
-        const file = JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n-requests/PROG-2-12426.json'), 'utf8')) as { requests: Array<{ key: string; zhTW: string }> };
+    suite.test('翻譯申請檔（兩份合起來）和畫面備援文字同值，不多不少', () => {
+        const files = ['PROG-2-12426.json', 'PROG-2-12473.json'].map((name) => JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n-requests', name), 'utf8')) as { requests: Array<{ key: string; zhTW: string }> });
+        const requests = new Map(files.flatMap((file) => file.requests).map((r) => [r.key, r.zhTW] as const));
         const ids = Object.keys(GENERAL_DETAIL_TEXT) as GeneralDetailTextId[];
-        assert.equals(ids.map((id) => `${generalDetailTextKey(id)}=${GENERAL_DETAIL_TEXT[id]}`).join('\n'), file.requests.map((r) => `${r.key}=${r.zhTW}`).join('\n'));
+        assert.equals(ids.length, requests.size, '鍵數不同');
+        for (const id of ids) assert.equals(GENERAL_DETAIL_TEXT[id], requests.get(generalDetailTextKey(id)), `${id} 不同`);
     });
 
     return suite;

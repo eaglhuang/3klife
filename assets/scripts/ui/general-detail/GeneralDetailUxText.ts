@@ -1,7 +1,7 @@
 // @spec-source → 武將人物介面規格書.md (doc_ui_0012)；武將詳情新畫面（PROG-2-12426）
 /**
  * GeneralDetailUxText — 武將詳情新畫面的繁中備援文字。正式文字以四語系檔為準，翻譯還沒補上時才顯示這裡的中文。
- * 翻譯申請檔 i18n-requests/PROG-2-12426.json 與這張表同值（測試會比對）。
+ * 翻譯申請檔 i18n-requests/PROG-2-12426.json、PROG-2-12473.json 合起來與這張表同值（測試會比對）。
  *
  * Unity 對照：Localization 表查不到時的預設字串。
  */
@@ -13,27 +13,15 @@ export const GENERAL_DETAIL_TEXT = Object.freeze({
     back_roster: '‹ 回名冊',
     back_to: '‹ 回{0}',
     nth: '第 {0}／{1} 位',
-    tab_overview: '總覽',
     tab_stats: '能力',
     tab_skills: '技能',
     tab_gear: '裝備',
-    tab_troops: '兵種',
     tab_bonds: '關係',
+    tab_story: '故事',
     more: '更多',
     gift: '送禮給{0}',
     cards: '同名卡 {0}／{1}',
-    see_star: '看升星 ›',
     star_full: '已滿 5 星',
-    office: '官職',
-    office_none: '還沒有',
-    status: '現在',
-    vitality: '精力',
-    age: '年紀',
-    fame: '名聲',
-    hp: '血量',
-    closest: '最親的人',
-    closest_line: '{0}，{1}',
-    see_bonds: '看關係 ›',
     star_title: '升星',
     star_sub: '{0}　現在 {1} 星',
     star_auto: '再抽到 {0} 張{1}，就會自動升到 {2} 星。',
@@ -94,6 +82,12 @@ export const GENERAL_DETAIL_TEXT = Object.freeze({
     intimacy: '親密度 {0}',
     bonds_none: '還沒有特別的人',
     bonds_none_sub: '帶參謀官、後勤官一起出征，打完就會變成戰友。',
+    bonds_all: '看全部關係 ›',
+    rel_title: '武將詳情・關係',
+    rel_empty: '還沒有可以看的關係',
+    rel_more: '還有 {0} 位',
+    rel_back: '‹ 回武將詳情',
+    rel_format: '{0}・親密 {1}',
     pair: '{0}和{1}',
     combo: '兩人的部隊站在隔壁時，有 {0}% 機會一起追打。',
     close: '關掉',
@@ -107,6 +101,14 @@ export const GENERAL_DETAIL_TEXT = Object.freeze({
     rel_DYNAMIC_SWORN: '義兄弟',
     rel_SPOUSE: '夫妻',
     rel_PARENT_CHILD: '親子',
+    rank_tag: '將階 {0}・{1}',
+    rarity: '稀有度',
+    troops_line: '兵種適性：{0}',
+    bit_locked: '還沒解鎖',
+    rumor: '聽說',
+    bits: '小故事',
+    bio: '生平',
+    read: '看全文 ›',
 });
 export type GeneralDetailTextId = keyof typeof GENERAL_DETAIL_TEXT;
 

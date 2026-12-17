@@ -23,13 +23,6 @@
       "note": "名冊第幾位"
     },
     {
-      "key": "ui.general.ux.tab_overview",
-      "zhTW": "總覽",
-      "screen": "general",
-      "maxWidth": 4,
-      "note": "分頁名稱，越短越好"
-    },
-    {
       "key": "ui.general.ux.tab_stats",
       "zhTW": "能力",
       "screen": "general",
@@ -46,13 +39,6 @@
     {
       "key": "ui.general.ux.tab_gear",
       "zhTW": "裝備",
-      "screen": "general",
-      "maxWidth": 4,
-      "note": "分頁名稱，越短越好"
-    },
-    {
-      "key": "ui.general.ux.tab_troops",
-      "zhTW": "兵種",
       "screen": "general",
       "maxWidth": 4,
       "note": "分頁名稱，越短越好"
@@ -86,88 +72,11 @@
       "note": "{0}=手上張數，{1}=需要張數"
     },
     {
-      "key": "ui.general.ux.see_star",
-      "zhTW": "看升星 ›",
-      "screen": "general",
-      "maxWidth": 7,
-      "note": "點了會換頁的字"
-    },
-    {
       "key": "ui.general.ux.star_full",
       "zhTW": "已滿 5 星",
       "screen": "general",
       "maxWidth": 7,
       "note": "升星頁"
-    },
-    {
-      "key": "ui.general.ux.office",
-      "zhTW": "官職",
-      "screen": "general",
-      "maxWidth": 4,
-      "note": "武將詳情畫面，口氣白話"
-    },
-    {
-      "key": "ui.general.ux.office_none",
-      "zhTW": "還沒有",
-      "screen": "general",
-      "maxWidth": 5,
-      "note": "武將詳情畫面，口氣白話"
-    },
-    {
-      "key": "ui.general.ux.status",
-      "zhTW": "現在",
-      "screen": "general",
-      "maxWidth": 4,
-      "note": "武將詳情畫面，口氣白話"
-    },
-    {
-      "key": "ui.general.ux.vitality",
-      "zhTW": "精力",
-      "screen": "general",
-      "maxWidth": 4,
-      "note": "武將詳情畫面，口氣白話"
-    },
-    {
-      "key": "ui.general.ux.age",
-      "zhTW": "年紀",
-      "screen": "general",
-      "maxWidth": 4,
-      "note": "武將詳情畫面，口氣白話"
-    },
-    {
-      "key": "ui.general.ux.fame",
-      "zhTW": "名聲",
-      "screen": "general",
-      "maxWidth": 4,
-      "note": "武將詳情畫面，口氣白話"
-    },
-    {
-      "key": "ui.general.ux.hp",
-      "zhTW": "血量",
-      "screen": "general",
-      "maxWidth": 4,
-      "note": "武將詳情畫面，口氣白話"
-    },
-    {
-      "key": "ui.general.ux.closest",
-      "zhTW": "最親的人",
-      "screen": "general",
-      "maxWidth": 7,
-      "note": "武將詳情畫面，口氣白話"
-    },
-    {
-      "key": "ui.general.ux.closest_line",
-      "zhTW": "{0}，{1}",
-      "screen": "general",
-      "maxWidth": 7,
-      "note": "{0}=武將名，{1}=關係"
-    },
-    {
-      "key": "ui.general.ux.see_bonds",
-      "zhTW": "看關係 ›",
-      "screen": "general",
-      "maxWidth": 7,
-      "note": "點了會換頁的字"
     },
     {
       "key": "ui.general.ux.star_title",

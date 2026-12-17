@@ -53,6 +53,7 @@
     "GeneralListPanel": "portrait",
     "RelationGraphHost": "portrait",
     "GeneralDetailComposite": "scalable",
+    "GeneralDetailScreen": "portrait",
     "MercenaryPanelHost": "scalable",
     "OathHallHost": "scalable",
     "KaimengHost": "scalable",
