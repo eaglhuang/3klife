@@ -2,7 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { awardsScreen, lotScreen, reviewScreen } from '../assets/scripts/ui/coreux/YearEndLayout';
-import { YEAR_END_LOTS, yearEndLot, yearEndView, type YearEndPerson } from '../assets/scripts/ui/coreux/YearEndModel';
+import { YEAR_END_LOTS, YEAR_END_LOT_ZH, yearEndLot, yearEndLotLookup, yearEndView, type YearEndPerson } from '../assets/scripts/ui/coreux/YearEndModel';
 import { YEAR_END_TEXT, yearEndText } from '../assets/scripts/ui/coreux/YearEndText';
 import { checkUxScreen, UX_TEST_SIZES } from './coreux/uxScreenCheck';
 
@@ -49,13 +49,33 @@ export function createCoreUxYearEndSuite(): TestSuite {
         assert.isFalse(lines.some((l) => /\{\d\}/.test(l)));
     });
 
-    suite.test('籤文還沒交稿：空表抽不到籤，也不顯示抽籤按鈕', () => {
-        assert.equals(0, YEAR_END_LOTS.length);
-        assert.equals(null, yearEndLot(0.5, (k) => k));
+    suite.test('許願籤 40 支：每支有等級、兩句籤面、解籤，文字都有中文備援', () => {
+        assert.equals(40, YEAR_END_LOTS.length);
+        for (const lot of YEAR_END_LOTS) {
+            assert.equals(2, lot.poem.length);
+            for (const k of [lot.grade, ...lot.poem, lot.say]) assert.isTrue((YEAR_END_LOT_ZH[k] ?? '').length > 0, k);
+        }
+        const got = yearEndLot(0.5, yearEndLotLookup())!;
+        assert.isTrue(got.poem.every((p) => p.length > 0 && !p.startsWith('ui.')));
+        // 四語系有就用四語系，缺譯回中文
+        assert.equals('X', yearEndLotLookup((k) => (k === YEAR_END_LOTS[0].grade ? 'X' : k))(YEAR_END_LOTS[0].grade));
+        assert.equals(YEAR_END_LOT_ZH[YEAR_END_LOTS[1].grade], yearEndLotLookup(() => undefined)(YEAR_END_LOTS[1].grade));
         const labels = awardsScreen(390, 844, view(FULL), false, t).items.flatMap((d) => (d.k === 'button' ? [d.label] : []));
         assert.isFalse(labels.includes(YEAR_END_TEXT['ui.yearEnd.toLot']));
         const lots = [{ grade: 'g1', poem: ['p'], say: 's' }, { grade: 'g2', poem: ['p'], say: 's' }];
         assert.equals('g1|g2|g2', [0, 0.6, 1].map((r) => yearEndLot(r, (k) => k, lots)!.grade).join('|'));
+    });
+
+    suite.test('Antigravity 六份台詞的翻譯申請檔與資料檔中文備援同值', () => {
+        const read = (rel: string) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', rel), 'utf8'));
+        const asked = new Map<string, string>(read('i18n-requests/PROG-2-12449.json').requests.map((r: { key: string; zhTW: string }) => [r.key, r.zhTW]));
+        const dir = 'assets/resources/data/antigravity-1217/';
+        const zh: Record<string, string> = {};
+        for (const f of ['wish-slips', 'origin-openings', 'season-transition', 'passerby-lookup', 'wedding-lines', 'newbie-guide']) Object.assign(zh, read(`${dir}${f}.json`).zh);
+        assert.equals(asked.size, Object.keys(zh).length);
+        for (const [k, v] of Object.entries(zh)) assert.equals(v, asked.get(k), k);
+        const all = JSON.stringify(zh);
+        assert.isFalse(/辣椒|生猛海鮮|不準/.test(all));
     });
 
     suite.test('各種螢幕：不出界、不重疊、字與按鈕夠大', () => {
@@ -74,6 +94,20 @@ export function createCoreUxYearEndSuite(): TestSuite {
             for (const s of screens) errors.push(...checkUxScreen(size, s.frame, s.items));
         }
         assert.equals('', errors.slice(0, 12).join('\n'));
+    });
+
+    suite.test('40 支真籤在各種螢幕都不出界、不重疊', () => {
+        const errors: string[] = [];
+        const lookup = yearEndLotLookup();
+        for (const size of UX_TEST_SIZES) {
+            const { w, h, insets } = size;
+            for (let i = 0; i < YEAR_END_LOTS.length; i++) {
+                const lot = yearEndLot((i + 0.5) / YEAR_END_LOTS.length, lookup)!;
+                const s = lotScreen(w, h, lot, t, insets);
+                errors.push(...checkUxScreen(size, s.frame, s.items).map((e) => `${i}: ${e}`));
+            }
+        }
+        assert.equals('', errors.slice(0, 8).join('\n'));
     });
 
     suite.test('翻譯申請檔與備援表同值；沿用的舊字與正式語系檔同值', () => {
