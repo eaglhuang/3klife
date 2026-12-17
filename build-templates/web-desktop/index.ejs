@@ -48,7 +48,7 @@
           try {
             var c = document.createElement('canvas');
             return !!(c.getContext('webgl2') || c.getContext('webgl') || c.getContext('experimental-webgl'));
-          } catch (e) { return false; }
+          } catch (e) { return true; } // 探測本身出錯＝不確定，不擋；真的圖形錯誤會由下面的錯誤監聽接到
         }
         function fail(text) {
           if (done) return;
@@ -70,11 +70,13 @@
           window.removeEventListener('unhandledrejection', bootFailed);
         }, { once: true });
         // 引擎把圖形錯誤只寫到 console.error 時也接得到
-        var origErr = console.error;
-        console.error = function () {
-          try { if (!done && isGraphicsError(Array.prototype.join.call(arguments, ' '))) fail(GL_HINT); } catch (e) { /* 忽略 */ }
-          return origErr.apply(console, arguments);
-        };
+        if (typeof console !== 'undefined' && console.error) {
+          var origErr = console.error;
+          console.error = function () {
+            try { if (!done && isGraphicsError(Array.prototype.join.call(arguments, ' '))) fail(GL_HINT); } catch (e) { /* 忽略 */ }
+            return origErr.apply(console, arguments);
+          };
+        }
       })();
     </script>
     <div id="GameDiv" cc_exact_fit_screen="false">
