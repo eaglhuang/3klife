@@ -9,13 +9,6 @@
       "note": "武將詳情畫面，口氣白話；分頁名"
     },
     {
-      "key": "ui.general.ux.rank",
-      "zhTW": "將階",
-      "screen": "general",
-      "maxWidth": 4,
-      "note": "武將詳情畫面，口氣白話；將階就是武將自己的階級"
-    },
-    {
       "key": "ui.general.ux.rank_tag",
       "zhTW": "將階 {0}・{1}",
       "screen": "general",
@@ -27,13 +20,6 @@
       "zhTW": "稀有度",
       "screen": "general",
       "maxWidth": 4,
-      "note": "武將詳情畫面，口氣白話"
-    },
-    {
-      "key": "ui.general.ux.troops",
-      "zhTW": "兵種適性",
-      "screen": "general",
-      "maxWidth": 6,
       "note": "武將詳情畫面，口氣白話"
     },
     {
@@ -58,18 +44,25 @@
       "note": "武將詳情畫面，口氣白話"
     },
     {
-      "key": "ui.general.ux.bio_sub",
-      "zhTW": "這個人以前的事",
-      "screen": "general",
-      "maxWidth": 12,
-      "note": "武將詳情畫面，口氣白話"
-    },
-    {
       "key": "ui.general.ux.read",
       "zhTW": "看全文 ›",
       "screen": "general",
       "maxWidth": 6,
       "note": "武將詳情畫面，口氣白話"
+    },
+    {
+      "key": "ui.general.ux.troops_line",
+      "zhTW": "兵種適性：{0}",
+      "screen": "general",
+      "maxWidth": 16,
+      "note": "能力頁最下面一行；{0}=騎兵 S・步兵 A 這種列表"
+    },
+    {
+      "key": "ui.general.ux.bit_locked",
+      "zhTW": "還沒解鎖",
+      "screen": "general",
+      "maxWidth": 6,
+      "note": "故事頁沒打開的小故事格"
     }
   ]
 }

@@ -40,7 +40,7 @@ export interface GeneralDetailLayout {
     wide: PickerRect;
 }
 
-export const GENERAL_DETAIL_TAB_COUNT = 7;
+export const GENERAL_DETAIL_TAB_COUNT = 5;
 /** 每頁放幾格：戰法、奧義各 2，生活技能與關係各 4 */
 export const MOVES_PER_PAGE = 2;
 export const CARDS_PER_PAGE = 4;
@@ -120,41 +120,22 @@ function grid(L: GeneralDetailLayout, y: number, h: number, gap: number): Picker
     return Array.from({ length: CARDS_PER_PAGE }, (_, i) => ({ x: x + (i % cols) * (each + 16), y: y + Math.floor(i / cols) * (h + gap), w: each, h }));
 }
 
-export interface OverviewRects { star: PickerRect | null; facts: PickerRect[]; quip: PickerRect; closest: PickerRect }
-/** 總覽：星數列（子嗣沒有）、六項資料、一句介紹、最親的人 */
-export function overviewRects(L: GeneralDetailLayout, hasStar: boolean): OverviewRects {
-    const { x, w } = inside(L);
-    const top = L.panel.y;
-    const star = hasStar ? { x, y: top + (L.portrait ? 22 : 18), w, h: L.portrait ? 94 : 78 } : null;
-    const y = star ? star.y + star.h + (L.portrait ? 12 : 6) : top + 20;
-    const line = L.portrait ? 58 : 54;
-    const col = (w - 46) / 2;
-    const facts = Array.from({ length: 6 }, (_, i) => L.portrait
-        ? { x, y: y + i * line, w, h: line }
-        : { x: x + Math.floor(i / 3) * (col + 46), y: y + (i % 3) * line, w: col, h: line });
-    const below = y + (L.portrait ? 6 : 3) * line + 6;
-    const closestH = L.portrait ? 118 : 100;
-    const closestY = L.portrait ? below + 130 : top + L.panel.h - closestH - 14;
-    return { star, facts, quip: { x, y: below, w, h: Math.min(112, closestY - below - 4) }, closest: { x, y: closestY, w, h: closestH } };
-}
-
-export interface StatsRects { stats: PickerRect[]; facts: PickerRect[]; head: PickerRect; troops: PickerRect[] }
-/** 能力：五維、三項狀態、兵種適性四格 */
+export interface StatsRects { stats: PickerRect[]; troops: PickerRect }
+/** 能力：六項（武力、統率、智力、政治、魅力、運氣）；直式兩欄三列，橫式左欄六列；最後一行是兵種適性 */
 export function statsRects(L: GeneralDetailLayout): StatsRects {
     const { x, w } = inside(L);
     const y = L.panel.y;
-    const lines = (count: number, cx: number, cy: number, cw: number, h: number): PickerRect[] => Array.from({ length: count }, (_, i) => ({ x: cx, y: cy + i * h, w: cw, h }));
+    const col = (w - 46) / 2;
     if (L.portrait) {
         return {
-            stats: lines(5, x, y + 22, w, 78), facts: lines(3, x, y + 424, w, 58),
-            head: { x, y: y + 616, w, h: 52 }, troops: row(x, w, 4, y + 680, 124, 12),
+            stats: Array.from({ length: 6 }, (_, i) => ({ x: x + (i % 2) * (col + 46), y: y + 36 + Math.floor(i / 2) * 130, w: col, h: 110 })),
+            troops: { x, y: y + 36 + 3 * 130 + 20, w, h: 80 },
         };
     }
-    const col = (w - 46) / 2;
     const right = x + col + 46;
     return {
-        stats: lines(5, x, y + 24, col, 84), facts: lines(3, right, y + 24, col, 58),
-        head: { x: right, y: y + 222, w: col, h: 52 }, troops: row(right, col, 4, y + 290, 124, 12),
+        stats: Array.from({ length: 6 }, (_, i) => ({ x, y: y + 24 + i * 72, w: col, h: 64 })),
+        troops: { x: right, y: y + 24, w: col, h: 120 },
     };
 }
 
