@@ -4813,22 +4813,65 @@
         ],
         "activeVersion": "0002"
       },
+      "bust": {
+        "activeVersion": "0002",
+        "status": "review-pending",
+        "history": [
+          {
+            "version": "0001",
+            "file": "busts/zhang_liao__張遼__bust_0001.png",
+            "status": "superseded",
+            "sha256": "d9695ea3b167930410d1ab3d93fa1c28f2a176a37d9313afc091fc8d3e5e2d00",
+            "canvas": "900x1000 RGBA",
+            "note": "既有未登錄舊候選，已由依核准站姿純裁切的 0002 取代。"
+          },
+          {
+            "version": "0002",
+            "file": "busts/zhang_liao__張遼__bust_0002.png",
+            "status": "review-pending",
+            "sha256": "4edb888047371980630ee147dfff3c0dcd3fc698d67a0d98a340f90da1e242aa",
+            "canvas": "500x590 RGBA",
+            "sourceStandingFile": "standing/zhang_liao__張遼__standing_0002.png",
+            "sourceStandingSha256": "ddcde6ee2813178028fdee2ff8fc5dc7fc562163002af78860d74abc7b5c4f7b",
+            "method": "crop-only; no redraw, rotation, resize or retouch",
+            "cropBox": {
+              "x": 340,
+              "y": 0,
+              "width": 500,
+              "height": 590
+            },
+            "note": "直接裁切核准站姿，完整保留原髮型、頭盔、臉與胸甲；下緣到完整胸線，不含腰帶。高度低於 800px，待總 PM 確認解析度。"
+          }
+        ]
+      },
       "battle": {
-        "activeVersion": "0001",
+        "activeVersion": "0002",
         "status": "review-pending",
         "displayStatus": "not-yet-verified",
         "history": [
           {
             "version": "0001",
             "file": "battle/zhang_liao__張遼__battle_0001.png",
-            "status": "review-pending",
+            "status": "superseded",
             "sha256": "ce40977d6b00d6376fbae4ca615bb48ee92430c1a7085163c4c0df7c01c67b2f",
             "canvas": "1024x1536 RGBA",
             "weaponClass": "long-handled dao with crescent blade",
             "gaze": "direct-to-camera",
             "sourceStanding": "standing/zhang_liao__張遼__standing_0002.png",
             "poseLabel": "轉身斜斬，前踏壓陣",
-            "note": "保留藍銀札甲、紅藍高馬尾與原立姿長柄偃月刃；單純等比例縮放至中央安全區。"
+            "note": "原候選檔已不在目前 master；由 0002 取代。"
+          },
+          {
+            "version": "0002",
+            "file": "battle/zhang_liao__張遼__battle_0002.png",
+            "status": "review-pending",
+            "sha256": "701130b6ec371c97ede4a2e1d6ecdd3346610f3e9af0a1920f6b76b08660d5f3",
+            "canvas": "1024x1536 RGBA",
+            "weaponClass": "long-handled dao with crescent blade",
+            "gaze": "direct-to-camera",
+            "sourceStanding": "standing/zhang_liao__張遼__standing_0002.png",
+            "poseLabel": "轉身斜斬，前踏壓陣",
+            "note": "沿用紅藍高馬尾、藍銀札甲與長柄斬勢；降低藍色飽和度、加強銀鋼與布料的體積層次，長柄縮細並經細軸線檢查保持筆直。"
           }
         ]
       },
