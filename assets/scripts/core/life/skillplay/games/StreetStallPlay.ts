@@ -6,6 +6,7 @@
  * 專屬變化：每局客人性子隨機——貪便宜（窗口寬）或挑剔（窗口窄，要抓準時機）。
  */
 import type { ArtPart, PartState, PlayControl, PlayResult, PlayView, SkillPlayDef, SkillPlayEntry, SkillPlayInstance } from '../SkillPlayTypes';
+import { clamp } from '../SkillPlayTypes';
 
 export const STALL_GOAL = 5;
 const SPEED = 0.14;
@@ -115,6 +116,7 @@ class StreetStallInstance implements SkillPlayInstance {
         return {
             parts,
             statusKey: 'life.play.street_stall.status', statusArgs: [String(this.sales), String(STALL_GOAL), String(Math.round(this.heat * 100))],
+            progress: clamp(this.sales / STALL_GOAL, 0, 1),
             twistKey: 'life.play.street_stall.twist', twistArgs: [],
         };
     }

@@ -121,6 +121,7 @@ class CalligraphyInstance implements SkillPlayInstance {
         return {
             parts,
             statusKey: 'life.play.calligraphy.status', statusArgs: [String(Math.min(this.stroke + 1, STROKES))],
+            progress: clamp(this.stroke / STROKES, 0, 1),
             twistKey: 'life.play.calligraphy.twist', twistArgs: [],
         };
     }
