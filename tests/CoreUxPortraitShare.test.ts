@@ -44,7 +44,7 @@ function patchStubNodes(): void {
         setSiblingIndex() { /* no-op */ },
     };
     for (const [key, value] of Object.entries(nodeDefs)) if (!(key in nodeProto)) nodeProto[key] = value;
-    if (!('isValid' in nodeProto)) Object.defineProperty(nodeProto, 'isValid', { get: () => true, configurable: true });
+    if (!('isValid' in nodeProto)) Object.defineProperty(nodeProto, 'isValid', { value: true, writable: true, configurable: true });
 
     const gProto = Object.getPrototypeOf(new Graphics()) as Record<string, unknown>;
     for (const key of ['clear', 'stroke', 'roundRect', 'circle', 'ellipse', 'rect', 'fill']) {
