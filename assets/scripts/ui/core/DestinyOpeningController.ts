@@ -73,6 +73,8 @@ export interface DestinyOpeningDeps {
     rollRound?: () => Promise<readonly string[] | null>;
     /** 鎖定並開局後呼叫，通常是存檔。 */
     onStarted: (coreId: StarterGeneralId) => Promise<void> | void;
+    /** 開局或存檔失敗時通知畫面（顯示給玩家），訊息已含原因；沒提供時只寫進 message。 */
+    onError?: (message: string) => void;
 }
 
 export class DestinyOpeningController {
@@ -81,12 +83,16 @@ export class DestinyOpeningController {
     private _busy = false;
     private _startedId: StarterGeneralId | null = null;
     private _beautyId: string | null = null;
+    /** 本輪已選好的少年名將；開局失敗重按確定時沿用，不再重問（少年投靠循環修正） */
+    private _youthId: string | null = null;
+    /** 新局已開但存檔失敗：不退回宿命池，重按確定只重試存檔 */
+    private _saveFailed = false;
 
     constructor(private readonly _deps: DestinyOpeningDeps) {}
 
     public get state(): Readonly<DestinyGachaState> { return this._state; }
     /** 已鎖定並開完新局。 */
-    public get started(): boolean { return this._state.phase === 'locked' && !this._busy && this._startedId !== null; }
+    public get started(): boolean { return this._state.phase === 'locked' && !this._busy && this._startedId !== null && !this._saveFailed; }
     /** 開局抽到的紅顏武將 id（未開局或沒有時為 null）。 */
     public get beautyId(): string | null { return this._beautyId; }
 
@@ -152,6 +158,7 @@ export class DestinyOpeningController {
     /** 確定：十位全收，本輪的宿命名將當核心並開新局。 */
     public async confirm(): Promise<boolean> {
         if (this._busy) return false;
+        if (this._saveFailed && this._startedId) return this._saveStarted(this._startedId);
         const core = destinyCoreOf(this._state);
         if (this._state.phase !== 'rolled' || !core) { this._lastMessage = '請先轉蛋'; return false; }
         if (!this._apply(selectDestinyGacha(this._state, core, this._rules()))) return false;
@@ -163,22 +170,45 @@ export class DestinyOpeningController {
         try {
             const beautyId = this._deps.beauty?.() ?? null;
             const options = this.youthOptions();
-            const youthId = this._deps.pickYouth && options.length > 0 ? await this._deps.pickYouth(options) : null;
-            const coreId = await startNewGameFromDestiny(this._deps.session, this._deps.seed(), this._deps.generals(), this._state, beautyId, youthId);
+            if (this._youthId === null && this._deps.pickYouth && options.length > 0) {
+                this._youthId = await this._deps.pickYouth(options);
+            }
+            const coreId = await startNewGameFromDestiny(this._deps.session, this._deps.seed(), this._deps.generals(), this._state, beautyId, this._youthId);
             this._startedId = coreId;
             this._beautyId = beautyId;
             this._lastMessage = beautyId ? `紅顏 ${this._nameOf(beautyId)} 前來相會，已加入名冊，可到「武將 → 結緣」配對` : '';
-            await this._deps.onStarted(coreId);
-            return true;
         } catch (error) {
-            // 開局失敗：退回「已抽未鎖」，讓玩家能再按確定或重轉，不卡死在鎖定終態
+            // 開局失敗：退回「已抽未鎖」，讓玩家能再按確定（沿用已選少年），不卡死在鎖定終態
             this._state = { ...this._state, phase: 'rolled', locked: null, selected: null };
             this._startedId = null;
-            this._lastMessage = `開局失敗：${error instanceof Error ? error.message : String(error)}`;
+            this._reportError('開局失敗', error);
             return false;
         } finally {
             this._busy = false;
         }
+        return this._saveStarted(this._startedId!);
+    }
+
+    /** 新局已開：呼叫存檔；失敗時記住，不退回宿命池，玩家重按確定即重試存檔 */
+    private async _saveStarted(coreId: StarterGeneralId): Promise<boolean> {
+        this._busy = true;
+        try {
+            await this._deps.onStarted(coreId);
+            this._saveFailed = false;
+            return true;
+        } catch (error) {
+            this._saveFailed = true;
+            this._reportError('存檔失敗（新局已開，請再按確定重試存檔）', error);
+            return false;
+        } finally {
+            this._busy = false;
+        }
+    }
+
+    private _reportError(prefix: string, error: unknown): void {
+        const message = `${prefix}：${error instanceof Error ? error.message : String(error)}`;
+        this._lastMessage = message;
+        this._deps.onError?.(message);
     }
 
     /** 結果畫面資料 */

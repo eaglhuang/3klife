@@ -209,6 +209,7 @@ export class LobbyOpeningPanels {
             seed: () => Math.floor(session.randomSource() * 4294967296),
             rollRound: this._ports.rollDestinyRound ? () => this._ports.rollDestinyRound!() : undefined,
             pickYouth: this._ports.pickStarterYouth ? options => this._ports.pickStarterYouth!(options) : undefined,
+            onError: message => this._ports.showToast?.(message),
             onStarted: async () => {
                 if (session.hasSaveService) await session.save();
                 const beautyId = this._destiny?.beautyId;
