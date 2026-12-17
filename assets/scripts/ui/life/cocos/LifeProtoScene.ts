@@ -134,6 +134,9 @@ import { parseStreetPasserbyBackfillConfig, planStreetPasserbyVisible } from '..
 import { PasserbyTalkLayer } from '../../civilian/PasserbyTalkLayer';
 import { passerbyOccupation, type PasserbyTalkConfig, type TalkRect } from '../../civilian/PasserbyTalkModel';
 import { shopkeeperSpeaker } from '../../../core/dialogue/ShopkeeperLines';
+import { UxPage } from '../../coreux/UxPage';
+import { shopRosterScreen, type ShopRosterView } from '../../coreux/ShopRosterLayout';
+import { SHOP_ROSTER_ENABLED, shopRoster } from '../LifeShopRoster';
 import type { PasserbyLineService } from '../../../core/dialogue/PasserbyLineService';
 import passerbyTalkJson from '../../../../resources/data/street-passerby-talk.json';
 import streetPasserbyJson from '../../../../resources/data/street-passerby-backfill.provisional.json';
@@ -350,6 +353,8 @@ export class LifeProtoScene extends Component {
     private sceneLineLabel!: Label;
     private sceneLineBg!: Node;
     private sceneLineLeft = 0;
+    /** 清單按「進去」時暫時略過清單，直接走原本的店面流程 */
+    private rosterBypass = false;
     /** 店主台詞服務：整段大街共用一份，記得同一店主最近幾句；離開大街時才釋放 */
     private shopLines: PasserbyLineService | null = null;
     /** 每次換場景加一，晚到的店主台詞知道自己過期 */
@@ -594,6 +599,39 @@ export class LifeProtoScene extends Component {
         }
         // 建築上方招牌（圖示＋兩字名）：點招牌同樣進店
         this.signs = BuildingSignsPanel.create(this.worldNode, { cfg: buildingSignsJson as unknown as BuildingSignConfig, t, onTap: (id) => this.onBuildingTap(id) });
+    }
+
+    /** 店門前的「這裡有誰」清單：店名、每位一列，「進去」「離開」；沒人在店裡寫店主在忙什麼 */
+    private openShopRoster(venueId: string): void {
+        if (this.node.getChildByName('ShopRoster')) return;
+        const rows = shopRoster(this.actors.map((a) => ({
+            id: a.id,
+            name: this.nameOf(a.id),
+            sceneId: a.sceneId,
+            arrived: a.arrived,
+            activity: a.activity ? this.tr(`life.activity.${a.activity}`, '') || null : null,
+        })), venueId);
+        const view: ShopRosterView = {
+            bg: `life/scenes/${venueId}`,
+            shopName: this.tr(`life.scene.${venueId}`, venueId),
+            sub: rows.length > 0 ? this.tr('life.shop_roster.count', '店裡有 {0} 位', String(rows.length)) : this.tr('life.shop_roster.empty', '店裡沒人'),
+            rows: rows.map((r) => ({ id: r.id, name: r.name, activity: r.activity })),
+            keeperLine: this.tr('life.shop_roster.keeper_busy', '店主：正在擦桌、換新茶葉'),
+            keeperSurname: this.tr('life.shop_roster.keeper_surname', '店'),
+            more: (n) => this.tr('life.shop_roster.more', '還有 {0} 位', String(n)),
+            idle: this.tr('life.shop_roster.idle', '在店裡閒坐'),
+            enterLabel: this.tr('life.shop_roster.enter', '進去'),
+            leaveLabel: this.tr('life.shop_roster.leave', '離開'),
+        };
+        const page = new UxPage(this.node, 'ShopRoster', ({ width, height, insets }) => shopRosterScreen(width, height, view, insets), (action) => {
+            page.hide();
+            page.node.destroy();
+            if (action === 'enter') {
+                this.rosterBypass = true;
+                try { this.onBuildingTap(venueId); } finally { this.rosterBypass = false; }
+            }
+        });
+        page.render();
     }
 
     /** 點店面：切到該場景（有底圖就顯示底圖、有練習熱區就出現）；沒有內容給一句提示 */
@@ -1695,6 +1733,11 @@ export class LifeProtoScene extends Component {
         if (this.panMoved > PAN_TAP_SLOP) return;
         if (this.node.getChildByName(SHOP_PANEL) || this.node.getChildByName('LifeSkillPractice')) return;
         if (this.node.getChildByName(SHOP_GAME_PANEL)) return;
+        // 進店前先看店裡有誰（開關關著就直接進原本的店面選單）；「進去」再回到這裡走原流程
+        if (SHOP_ROSTER_ENABLED && !this.rosterBypass) {
+            this.openShopRoster(venueId);
+            return;
+        }
         const hasArt = !!this.registry.getScene(venueId)?.hasArt;
         const cfg = this.cfg;
         // 有店面小玩法的店優先給「進店玩一次」（即使已有美術，否則小玩法走不到）；有美術者另給「進店看看」
