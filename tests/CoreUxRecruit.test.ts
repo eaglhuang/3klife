@@ -120,10 +120,26 @@ export function createCoreUxRecruitSuite(): TestSuite {
         }
     });
 
+    suite.test('路人傳聞：有地點才出現；同一人重點不重複；沒給地點就沒有（不亂編）', async () => {
+        const h = harness(3200, { areaOf: () => '洛陽' });
+        await h.page.act('pick:3');
+        const name = pool()[3].name;
+        const first = h.texts();
+        assert.isTrue(first.includes(name) && first.includes('洛陽'));
+        assert.equals(first, h.texts());
+        const rumorOf = (): string => h.draw().items.flatMap((i) => (i.k === 'text' && i.text.includes('洛陽') ? [i.text] : []))[0];
+        let last = rumorOf();
+        for (let i = 0; i < 20; i++) { await h.page.act('pick:3'); const now = rumorOf(); assert.isTrue(now !== last); last = now; }
+        const bare = harness(3200);
+        await bare.page.act('pick:3');
+        assert.isFalse(bare.draw().items.some((i) => i.k === 'text' && i.text.includes('洛陽')));
+    });
+
     suite.test('各種螢幕：三種頁面都不出界、不重疊、字與按鈕夠大', async () => {
         const errors: string[] = [];
         const longest = pool().map((g) => ({ ...g, name: '公孫瓚將' })) as GeneralConfig[];
-        const pages = [harness(3200), harness(1000), harness(99999999, { candidates: () => longest, visitWaitMs: () => 7.9 * HOUR }), harness(0, { candidates: () => [] })];
+        const area = (g: GeneralConfig): string => `${g.name}所在的長安城`;
+        const pages = [harness(3200, { areaOf: area }), harness(1000, { areaOf: area }), harness(99999999, { candidates: () => longest, visitWaitMs: () => 7.9 * HOUR }), harness(0, { candidates: () => [] })];
         for (let i = 0; i < 3; i++) await pages[1].page.act('page:1');
         for (const size of UX_TEST_SIZES) {
             const shots = [
