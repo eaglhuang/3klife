@@ -66,3 +66,17 @@ export function chronicleView(src: ChronicleSource, page: number, t: ChronicleT)
         hasOlder: page < src.pages.length - 1, hasNewer: page > 1,
     };
 }
+
+export interface SeasonReportCard { label: string; name: string; text: string; id: string }
+/** 季度戰報：四格各一句本季真事（缺的不畫）＋「本季最出風頭的人」 */
+export interface SeasonReportView { label: string; cards: SeasonReportCard[]; hero: { id: string; name: string; text: string } | null }
+
+/** 只吃季報現有事實：天下大事、我們這邊的新鮮事（最多兩則）、街上有人找你；沒有就不畫。 */
+export function seasonReportOf(view: ChronicleView, t: ChronicleT): SeasonReportView {
+    const cards: SeasonReportCard[] = [];
+    if (view.trend && view.trend !== t('ui.chronicle.trend.none')) cards.push({ label: t('ui.chronicle.world'), name: '', text: view.trend, id: '' });
+    for (const n of view.news) cards.push({ label: t('ui.chronicle.ours'), name: n.name, text: n.text, id: n.id });
+    if (view.street) cards.push({ label: t('ui.chronicle.street'), name: '', text: t('ui.chronicle.report.street'), id: '' });
+    const first = view.news.find((n) => n.id && n.name);
+    return { label: view.label, cards: cards.slice(0, 4), hero: first ? { id: first.id, name: first.name, text: first.text } : null };
+}
