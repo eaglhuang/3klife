@@ -1,0 +1,5 @@
+{
+  "schema": "season-chronicle-config.v1",
+  "note": "季報設定。streetEncounterEnabled=false 時季報不出市井奇遇二選一（改由生活圈街上人物任務承接）；程式與事件內容保留，改成 true 即恢復。",
+  "streetEncounterEnabled": false
+}

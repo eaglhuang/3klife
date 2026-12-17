@@ -141,6 +141,50 @@ export function createSaveRestartBackupSuite(): TestSuite {
         assert.equals(2, (await service.describeRestartBackup())?.generals ?? 0);
     });
 
+    suite.test('還原最後一步（備份槽）寫不進：回報失敗，原本這局、相關資料、上一局備份都還在（PROG-2-12444）', async () => {
+        for (const mode of ['failSetOn', 'corruptOn'] as const) {
+            const adapter = new FlakyAdapter();
+            const service = new PlayerSaveService(adapter);
+            await service.save(snapshotWith('old', ['a', 'b']));
+            await adapter.set('rollup_history', { from: 'old' });
+            await service.restartWithBackup(1);
+            await service.save(snapshotWith('new', ['x']));
+            await adapter.set('rollup_history', { from: 'new' });
+            adapter[mode] = PLAYER_SAVE_KEY + PLAYER_SAVE_RESTART_SUFFIX;
+            const res = await service.restoreFromRestartBackup(2);
+            assert.isFalse(res.ok, `${mode} 不可回報成功`);
+            assert.equals('RESTORE_FAILED', (res as { reason: string }).reason);
+            assert.equals(1, (await service.load())?.roster.length ?? 0, `${mode} 原本這局要還在主檔`);
+            assert.equals(JSON.stringify({ from: 'new' }), JSON.stringify(await adapter.get('rollup_history')));
+            if (mode === 'failSetOn') {
+                // 槽沒被動到：上一局備份仍可還原，空間恢復後再按一次就成功
+                assert.equals(2, (await service.describeRestartBackup())?.generals ?? 0);
+                assert.equals(null, await adapter.get(PLAYER_SAVE_KEY + PLAYER_SAVE_SWAP_SUFFIX));
+                adapter.failSetOn = null;
+                assert.isTrue((await service.restoreFromRestartBackup(3)).ok);
+                assert.equals(2, (await service.load())?.roster.length ?? 0);
+                assert.equals(1, (await service.describeRestartBackup())?.generals ?? 0);
+            } else {
+                // 槽被寫壞又補不回去：中繼鍵要留著，不能刪
+                assert.isTrue((await adapter.get(PLAYER_SAVE_KEY + PLAYER_SAVE_SWAP_SUFFIX)) !== null);
+            }
+        }
+    });
+
+    suite.test('還原換到一半相關資料寫不進：換回原本這局再回報失敗（PROG-2-12444）', async () => {
+        const adapter = new FlakyAdapter();
+        const service = new PlayerSaveService(adapter);
+        await service.save(snapshotWith('old', ['a', 'b']));
+        await adapter.set('rollup_history', { from: 'old' });
+        await service.restartWithBackup(1);
+        await service.save(snapshotWith('new', ['x']));
+        adapter.failSetOn = 'rollup_history';
+        const res = await service.restoreFromRestartBackup(2);
+        assert.equals('RESTORE_FAILED', (res as { reason: string }).reason);
+        assert.equals(1, (await service.load())?.roster.length ?? 0);
+        assert.equals(2, (await service.describeRestartBackup())?.generals ?? 0);
+    });
+
     suite.test('舊版存檔：缺新欄位的舊檔備份後還原，補欄位升級、可正常讀回', async () => {
         const adapter = new MemoryStorageAdapter();
         const service = new PlayerSaveService(adapter);
