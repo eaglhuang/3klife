@@ -54,6 +54,13 @@ export function createBuffExpireFeedbackSuite(): TestSuite {
         assert.equals('', statusEndFloatText('', 'expired', (k) => k));
     });
 
+    suite.test('譯文缺漏時 fallback 中文已代入 {0}，不會飄出「{0}解除」', () => {
+        const fallbackOnly = (_k: string, zh: string) => zh;
+        assert.equals('暈眩解除', statusEndFloatText('暈眩', 'expired', fallbackOnly));
+        assert.equals('驅散緩速', statusEndFloatText('緩速', 'dispel', fallbackOnly));
+        assert.equals('淨化虛弱', statusEndFloatText('虛弱', 'cleanse', fallbackOnly));
+    });
+
     suite.test('頭頂字：三種解除各自走自己的 i18n key，參數為合併後的狀態名', () => {
         const calls: Array<{ key: string; args: string[] }> = [];
         const t = (key: string, ...args: string[]) => { calls.push({ key, args }); return key; };
@@ -63,7 +70,7 @@ export function createBuffExpireFeedbackSuite(): TestSuite {
         assert.equals('ui.battle.status_end.float', calls[0].key);
         assert.equals('ui.battle.status_dispel.float', calls[1].key);
         assert.equals('ui.battle.status_cleanse.float', calls[2].key);
-        assert.equals('暈眩', calls[0].args[0]);
+        assert.equals('暈眩', calls[0].args[1]);
         assert.equals(3, Object.keys(STATUS_END_I18N_KEY).length);
     });
 
