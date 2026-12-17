@@ -608,9 +608,18 @@ export class LifeSkillPracticePanel extends Component {
         this.playView = new LifeSkillPlayView(this.pages.playing!, [0.02, 0.02, 0.96, 0.85], entry, this.t, Math.random, (r) => this.settlePlay(entry, r), [0.02, 0.885, 0.96, 0.095]);
     }
 
-    /** 頂部條「退出」：以失敗結算（不產出），回結算頁 */
+    /**
+     * 頂部條「退出」（派工 16:00 退出規則）：
+     * 還沒「點一下開始」＝不算一次、不扣東西，直接回選技能頁；
+     * 開始後退出＝照失敗結算（不產出），回結算頁。
+     */
     private exitPlay(): void {
         if (!this.playEntry || this.settled) return;
+        if (this.playView && !this.playView.clockRunning) {
+            this.endPlay();
+            this.showPage('pick');
+            return;
+        }
         this.settlePlay(this.playEntry, { outcome: 'fail', bonusRatio: 0, endedBy: 'quit' });
     }
 
