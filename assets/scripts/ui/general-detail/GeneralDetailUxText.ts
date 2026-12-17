@@ -1,7 +1,7 @@
 // @spec-source → 武將人物介面規格書.md (doc_ui_0012)；武將詳情新畫面（PROG-2-12426）
 /**
  * GeneralDetailUxText — 武將詳情新畫面的繁中備援文字。正式文字以四語系檔為準，翻譯還沒補上時才顯示這裡的中文。
- * 翻譯申請檔 i18n-requests/PROG-2-12426.json 與這張表同值（測試會比對）。
+ * 翻譯申請檔 i18n-requests/PROG-2-12426.json、PROG-2-12473.json 合起來與這張表同值（測試會比對）。
  *
  * Unity 對照：Localization 表查不到時的預設字串。
  */
@@ -24,8 +24,6 @@ export const GENERAL_DETAIL_TEXT = Object.freeze({
     cards: '同名卡 {0}／{1}',
     see_star: '看升星 ›',
     star_full: '已滿 5 星',
-    office: '官職',
-    office_none: '還沒有',
     status: '現在',
     vitality: '精力',
     age: '年紀',
@@ -107,6 +105,16 @@ export const GENERAL_DETAIL_TEXT = Object.freeze({
     rel_DYNAMIC_SWORN: '義兄弟',
     rel_SPOUSE: '夫妻',
     rel_PARENT_CHILD: '親子',
+    tab_story: '故事',
+    rank: '將階',
+    rank_tag: '將階 {0}・{1}',
+    rarity: '稀有度',
+    troops: '兵種適性',
+    rumor: '聽說',
+    bits: '小故事',
+    bio: '生平',
+    bio_sub: '這個人以前的事',
+    read: '看全文 ›',
 });
 export type GeneralDetailTextId = keyof typeof GENERAL_DETAIL_TEXT;
 

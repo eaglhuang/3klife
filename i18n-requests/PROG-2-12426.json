@@ -100,20 +100,6 @@
       "note": "升星頁"
     },
     {
-      "key": "ui.general.ux.office",
-      "zhTW": "官職",
-      "screen": "general",
-      "maxWidth": 4,
-      "note": "武將詳情畫面，口氣白話"
-    },
-    {
-      "key": "ui.general.ux.office_none",
-      "zhTW": "還沒有",
-      "screen": "general",
-      "maxWidth": 5,
-      "note": "武將詳情畫面，口氣白話"
-    },
-    {
       "key": "ui.general.ux.status",
       "zhTW": "現在",
       "screen": "general",

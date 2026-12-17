@@ -11,10 +11,12 @@
 import affinityStages from '../../../resources/data/affinity-line-stages.json';
 import { affinityStageOf, type AffinityStageTable } from '../../core/dialogue/AffinityLineService';
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
+import { inferRarityTier } from '../../core/gacha/GachaRarity';
 import { HISTORICAL_STAR_UP_COST, templateCardStarUpProgress } from '../../core/systems/BloodlineFeatStages';
 import { checkNextStage, normalizeUltimateState, ULTIMATE_MAX_STAGE, ULTIMATE_STAGE_RULES } from '../../core/systems/BloodlineTransmissionUltimate';
 import { isDescendant } from '../../core/systems/ChildMagistrate';
 import { comboChanceOfLevel } from '../../core/systems/ComboAttackKin';
+import { generalRankTitle } from '../../core/systems/GeneralRankProgress';
 import type { HistoricalPairTable } from '../../core/systems/HistoricalPairs';
 import { kinLevelBetween } from '../../core/systems/KinBattleEffects';
 import type { DynamicRelation } from '../../core/systems/KinRelation';
@@ -23,6 +25,9 @@ import { sortRelationGraph } from '../../core/systems/RelationGraphStyle';
 import { ultimateProgressFromBattleRecord, ultimateProgressOf } from '../../core/systems/UltimateProgress';
 import type { CanonicalTacticDefinition, CanonicalUltimateDefinition } from '../../shared/SkillRuntimeContract';
 import { battleRecordOf, buildGeneralDetailIdentity } from '../components/GeneralDetailOverviewMapper';
+import { bloodlineVignetteViewOf } from '../core/BloodlineVignetteText';
+import { commercialDisplayTier, pullResultRarityLabel } from '../core/GachaResultRanking';
+import { resolveStat } from '../components/general-detail/GeneralDetailFormatters';
 import type { LifeSkillRow } from '../life/LifeSkillPresenter';
 import { GENERAL_DETAIL_TEXT, generalDetailText, type GeneralDetailLookup, type GeneralDetailTextId } from './GeneralDetailUxText';
 
@@ -41,7 +46,6 @@ export interface GeneralDetailContext {
     friendship: number;
     /** 第一年抽到重複的會自動升星；之後由玩家自己選 */
     autoStarUp: boolean;
-    officeTitle: string | null;
     /** 趣味介紹一句 */
     quip: string;
     lifeRows: readonly LifeSkillRow[];
@@ -51,13 +55,19 @@ export interface GeneralDetailContext {
 
 export interface KeyValue { label: string; value: string }
 export interface StarSummary { stars: number; cardsText: string; ratio: number }
-export interface HeadView { name: string; sub: string; nthText: string; canCycle: boolean }
+export interface HeadView { name: string; sub: string; nthText: string; canCycle: boolean; tags: [string, string] }
 export interface OverviewView {
     star: StarSummary | null;
     facts: KeyValue[];
     quip: string;
     closest: { id: string | null; text: string };
 }
+export interface StatsView {
+    stats: Array<{ label: string; value: string; ratio: number }>;
+    facts: KeyValue[];
+    troops: Array<{ label: string; grade: string }>;
+}
+export interface StoryView { rumor: string; progress: string; bits: Array<{ text: string; open: boolean }>; bio: string }
 export type StepTone = 'done' | 'now' | 'later';
 export interface StarUpView extends StarSummary {
     sub: string;
@@ -91,6 +101,8 @@ const gameText = (ctx: GeneralDetailContext, key: string | undefined): string =>
 };
 const grouped = (value: number): string => Math.floor(value).toLocaleString('en-US');
 
+const rankOf = (general: GeneralConfig): string => `${general.generalRank ?? 0}・${generalRankTitle(general.generalRank ?? 0)}`;
+
 /** 和 GameSession.awakenBloodlineUltimate 同一個來源，畫面寫夠了就一定點得亮 */
 const progressOf = (general: GeneralConfig) => ultimateProgressOf(ultimateProgressFromBattleRecord(battleRecordOf(general)));
 
@@ -99,8 +111,14 @@ export function buildHead(ctx: GeneralDetailContext): HeadView {
     return {
         name: ctx.general.name,
         sub: [who.faction, who.role].filter((part) => part !== '—').join('　'),
-        nthText: textOf(ctx)('nth', ctx.index + 1, ctx.total),
+        // 不是從名冊點進來的，沒有第幾位
+        nthText: ctx.total > 1 ? textOf(ctx)('nth', ctx.index + 1, ctx.total) : '',
         canCycle: ctx.total > 1,
+        // 稀有度和抽將結果卡同一套算法；遊戲沒有武將等級，成長看將階
+        tags: [
+            `${textOf(ctx)('rarity')} ${pullResultRarityLabel(commercialDisplayTier({ general: ctx.general, rarityTier: inferRarityTier(ctx.general) }))}`,
+            textOf(ctx)('rank_tag', ctx.general.generalRank ?? 0, generalRankTitle(ctx.general.generalRank ?? 0)),
+        ],
     };
 }
 
@@ -123,7 +141,7 @@ export function buildOverview(ctx: GeneralDetailContext): OverviewView {
     return {
         star: starSummary(ctx),
         facts: [
-            { label: t('office'), value: ctx.officeTitle ?? t('office_none') },
+            { label: t('rank'), value: rankOf(ctx.general) },
             { label: t('vitality'), value: who.vitality },
             { label: t('fame'), value: grouped(fame) },
             { label: t('status'), value: who.status },
@@ -134,6 +152,46 @@ export function buildOverview(ctx: GeneralDetailContext): OverviewView {
         closest: closest
             ? { id: closest.id, text: t('closest_line', ctx.nameOf(closest.id), t(`rel_${closest.type}` as GeneralDetailTextId)) }
             : { id: null, text: t('bonds_none') },
+    };
+}
+
+const STATS = [
+    { id: 'str', zh: '武力' }, { id: 'lea', zh: '統率' }, { id: 'int', zh: '智力' }, { id: 'pol', zh: '政治' }, { id: 'cha', zh: '魅力' },
+] as const;
+const TROOPS = [
+    { id: 'INFANTRY', key: 'ui.apt.infantry', zh: '步兵' }, { id: 'CAVALRY', key: 'ui.apt.cavalry', zh: '騎兵' },
+    { id: 'ARCHER', key: 'ui.apt.archer', zh: '弓兵' }, { id: 'SIEGE', key: 'ui.apt.siege', zh: '工兵' },
+] as const;
+
+/** 能力：還沒看清的天賦照舊畫面的規則不露數字 */
+export function buildStats(ctx: GeneralDetailContext): StatsView {
+    const t = textOf(ctx);
+    const general = ctx.general;
+    const who = buildGeneralDetailIdentity(general, null);
+    return {
+        stats: STATS.map(({ id, zh }) => {
+            const layer = general.dualLayerStats?.[id];
+            const value = Math.round(layer?.current ?? layer?.base ?? resolveStat(general, id) ?? 0);
+            const hidden = layer?.revelationLevel === 'HIDDEN' || layer?.revelationLevel === 'TENDENCY';
+            return { label: gameText(ctx, `ui.stat.${id}`) || zh, value: hidden ? '？' : String(value), ratio: hidden ? 0 : Math.max(0, Math.min(1, value / 100)) };
+        }),
+        facts: [
+            { label: t('rank'), value: rankOf(general) },
+            { label: t('vitality'), value: who.vitality },
+            { label: t('hp'), value: typeof general.hp === 'number' ? grouped(general.hp) : '—' },
+        ],
+        troops: TROOPS.map(({ id, key, zh }) => ({ label: gameText(ctx, key) || zh, grade: (general.troopAptitude as Record<string, string> | undefined)?.[id] ?? '—' })),
+    };
+}
+
+/** 故事：傳聞、小故事的解鎖規則和血統小傳同一份 */
+export function buildStory(ctx: GeneralDetailContext): StoryView {
+    const view = bloodlineVignetteViewOf(ctx.general, (key, ...args) => ctx.lookup?.(key, ...args) ?? key);
+    return {
+        rumor: view.rumor,
+        progress: view.progress,
+        bits: view.cells.map((cell) => ({ text: cell.line, open: cell.unlocked })),
+        bio: ctx.general.historicalAnecdote?.trim() ?? '',
     };
 }
 

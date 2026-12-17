@@ -1,0 +1,75 @@
+{
+  "task": "PROG-2-12473",
+  "requests": [
+    {
+      "key": "ui.general.ux.tab_story",
+      "zhTW": "故事",
+      "screen": "general",
+      "maxWidth": 2,
+      "note": "武將詳情畫面，口氣白話；分頁名"
+    },
+    {
+      "key": "ui.general.ux.rank",
+      "zhTW": "將階",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "武將詳情畫面，口氣白話；將階就是武將自己的階級"
+    },
+    {
+      "key": "ui.general.ux.rank_tag",
+      "zhTW": "將階 {0}・{1}",
+      "screen": "general",
+      "maxWidth": 12,
+      "note": "武將詳情畫面，口氣白話；{0}=第幾階，{1}=名稱，例：將階 3・偏將軍"
+    },
+    {
+      "key": "ui.general.ux.rarity",
+      "zhTW": "稀有度",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "武將詳情畫面，口氣白話"
+    },
+    {
+      "key": "ui.general.ux.troops",
+      "zhTW": "兵種適性",
+      "screen": "general",
+      "maxWidth": 6,
+      "note": "武將詳情畫面，口氣白話"
+    },
+    {
+      "key": "ui.general.ux.rumor",
+      "zhTW": "聽說",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "武將詳情畫面，口氣白話；民間傳聞的小標"
+    },
+    {
+      "key": "ui.general.ux.bits",
+      "zhTW": "小故事",
+      "screen": "general",
+      "maxWidth": 6,
+      "note": "武將詳情畫面，口氣白話；六格小故事的小標"
+    },
+    {
+      "key": "ui.general.ux.bio",
+      "zhTW": "生平",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "武將詳情畫面，口氣白話"
+    },
+    {
+      "key": "ui.general.ux.bio_sub",
+      "zhTW": "這個人以前的事",
+      "screen": "general",
+      "maxWidth": 12,
+      "note": "武將詳情畫面，口氣白話"
+    },
+    {
+      "key": "ui.general.ux.read",
+      "zhTW": "看全文 ›",
+      "screen": "general",
+      "maxWidth": 6,
+      "note": "武將詳情畫面，口氣白話"
+    }
+  ]
+}
