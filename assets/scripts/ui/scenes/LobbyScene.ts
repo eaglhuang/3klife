@@ -8267,9 +8267,8 @@ export class LobbyScene extends Component {
         hostNode.setSiblingIndex(Math.max(backgroundIndex + 1, hostNode.getSiblingIndex()));
 
         const host = hostNode.getComponent(UIScreenPreviewHost) ?? hostNode.addComponent(UIScreenPreviewHost);
-        // 沒有直屏版面的畫面直拿時整頁縮放：先套好尺寸再建版面，建完確認有直屏版面的就不套
+        // 沒有直屏版面的畫面直拿時整頁縮放：建完版面、確認沒有直屏版面才套（有直屏版面的套了會縮太小）
         const scalable = peekOrientation() === 'portrait' && tierOf(hostName) === 'scalable';
-        if (scalable) fitLandscapeHost(hostNode);
         if (!restored || !host.binder) await host.showScreen(screenId);
         if (scalable && !host.hasPortraitVariant) fitLandscapeHost(hostNode);
         SceneLoadProgress.step();
