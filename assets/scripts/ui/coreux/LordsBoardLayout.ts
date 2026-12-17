@@ -61,22 +61,36 @@ export function lordsBoardScreen(width: number, height: number, view: LordsBoard
         const cityW = p ? 34 : 70;
         const cityX = col.x + col.w - (p ? 12 : 34) - cityW;
         const labelW = p ? 30 : 70;
+        // 有亮點小字：直屏立場與亮點上下排；橫屏兩者併排在名字底下（同一條線，字級不縮）
+        const withHl = !!row.hl;
         const nameH = p ? 26 : 56;
         const size = p ? 17 : 38;
-        const nameY = ry + rowH / 2 - nameH;
+        const nameY = withHl && p ? ry + 2 : ry + rowH / 2 - nameH;
+        const subY = withHl && p ? ry + 30 : ry + rowH / 2;
+        const subH = p ? 22 : 46;
+        const subSize = p ? 13 : 29;
         out.push({ k: 'box', style: row.me ? 'rowOn' : 'row', x: col.x, y: ry, w: col.w, h: rowH });
         out.push({ k: 'text', text: String(row.rank), size: p ? 23 : 48, bold: true, color: 'hi', align: 'center', x: col.x, y: ry, w: rankW, h: rowH });
         out.push({ k: 'head', id: row.id, x: hx, y: ry + (rowH - head) / 2, w: head, h: head });
         const tagW = Math.ceil(uxTextWidth(t('ui.lords.me'), p ? 13 : 29)) + (p ? 12 : 26);
         const room = cityX - labelW - tx - 8;
-        const nameW = row.me ? Math.min(room - tagW - 8, Math.ceil(uxTextWidth(row.name, size)) + 4) : room;
+        // 橫屏有亮點時名字只占自己的寬，右邊留給亮點
+        const nameW = row.me ? Math.min(room - tagW - 8, Math.ceil(uxTextWidth(row.name, size)) + 4) : (withHl && !p ? Math.min(room, Math.ceil(uxTextWidth(row.name, size)) + 4) : room);
         out.push({ k: 'text', text: row.name, size, bold: true, color: 'cream', x: tx, y: nameY, w: nameW, h: nameH });
         if (row.me) {
             const tag = { x: tx + nameW + 8, y: nameY + (p ? 2 : 8), w: tagW, h: nameH - (p ? 4 : 12) };
             out.push({ k: 'box', style: 'tag', ...tag });
             out.push({ k: 'text', text: t('ui.lords.me'), size: p ? 13 : 29, bold: true, color: 'cream', align: 'center', ...tag });
         }
-        out.push({ k: 'text', text: row.line, size: p ? 13 : 29, color: 'dim', x: tx, y: ry + rowH / 2, w: room, h: p ? 22 : 46 });
+        out.push({ k: 'text', text: row.line, size: subSize, color: 'dim', x: tx, y: subY, w: room, h: subH });
+        // 亮點：直屏另起一行；橫屏接在名字右邊，字級依剩下的寬度縮到放得下（縮不下就不顯示）
+        if (withHl && p) out.push({ k: 'text', text: row.hl, size: subSize, color: 'hi', x: tx, y: subY + subH, w: room, h: subH });
+        if (withHl && !p) {
+            const x0 = tx + nameW + 16;
+            const avail = tx + room - x0;
+            const hs = Math.min(29, Math.floor(avail / uxTextWidth(row.hl, 1)));
+            if (hs >= 12) out.push({ k: 'text', text: row.hl, size: hs, color: 'hi', x: x0, y: nameY, w: avail, h: nameH });
+        }
         out.push({ k: 'text', text: t('ui.lords.cities'), size: p ? 13 : 29, color: 'dim', align: 'right', x: cityX - labelW, y: ry, w: labelW, h: rowH });
         out.push({ k: 'text', text: String(row.cities), size: p ? 21 : 46, bold: true, color: 'hi', align: 'right', x: cityX, y: ry, w: cityW, h: rowH });
     });

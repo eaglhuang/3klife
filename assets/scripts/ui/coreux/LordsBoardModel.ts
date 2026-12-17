@@ -6,6 +6,14 @@
 import { nationDef, type RivalWorld } from '../../core/systems/RivalNations';
 import { nationPowerScore } from '../../core/systems/RivalRiseFall';
 import type { LordsBoardT, LordsBoardTextKey } from './LordsBoardText';
+import { lordHighlights } from '../../core/world/LordHighlights';
+
+/** 各國君主的本名（榜上顯示用）；遊戲資料查不到時的保底，對應 nation-defs 的 leaderId。 */
+const LEADER_NAME_ZH: Readonly<Record<string, string>> = {
+    'cao-cao': '曹操', 'liu-bei': '劉備', 'sun-quan': '孫權', 'lu-bu': '呂布', 'yuan-shao': '袁紹',
+    'liu-zhang': '劉璋', 'ma-teng': '馬騰', 'meng-huo': '孟獲', 'dong-zhuo': '董卓', 'sun-jian': '孫堅',
+    'liu-biao': '劉表', 'gongsun-zan': '公孫瓚', 'tao-qian': '陶謙', 'kong-rong': '孔融',
+};
 
 export interface LordsBoardSource {
     world: RivalWorld;
@@ -15,7 +23,7 @@ export interface LordsBoardSource {
     nameOf: (generalId: string) => string | undefined;
 }
 
-export interface LordRow { rank: number; id: string; name: string; line: string; cities: number; me: boolean }
+export interface LordRow { rank: number; id: string; name: string; line: string; /** 亮點小字；查不到就是空字串，畫面不顯示那一行 */ hl: string; cities: number; me: boolean }
 export interface LordsBoardView { rows: LordRow[]; myIndex: number; say: string }
 
 export function lordsBoardView(src: LordsBoardSource, t: LordsBoardT): LordsBoardView {
@@ -23,7 +31,7 @@ export function lordsBoardView(src: LordsBoardSource, t: LordsBoardT): LordsBoar
         const def = nationDef(n.id);
         const id = src.rulerIds[n.id] ?? def?.leaderId ?? '';
         return {
-            id, name: src.nameOf(id) ?? def?.name ?? n.id, me: false, profile: def?.profile as string | undefined,
+            id, name: src.nameOf(id) ?? LEADER_NAME_ZH[id] ?? def?.name ?? n.id, me: false, profile: def?.profile as string | undefined,
             troops: n.troops, generalCount: n.officerRoster?.officers.length ?? 0, territories: n.territories,
         };
     });
@@ -44,7 +52,11 @@ export function lordsBoardView(src: LordsBoardSource, t: LordsBoardT): LordsBoar
         if (l.me || !l.profile) return l.me ? t('ui.lords.line.me') : '';
         return t(`ui.lords.line.${l.profile}` as LordsBoardTextKey);
     };
-    const rows = all.map((l, i) => ({ rank: i + 1, id: l.id, name: l.name, line: lineOf(l), cities: l.territories, me: l.me }));
+    const hlOf = (l: (typeof all)[number]): string => {
+        const h = l.me ? undefined : lordHighlights(l.name)[0];
+        return h ? t(h.key as LordsBoardTextKey) : '';
+    };
+    const rows = all.map((l, i) => ({ rank: i + 1, id: l.id, name: l.name, line: lineOf(l), hl: hlOf(l), cities: l.territories, me: l.me }));
     const myIndex = rows.findIndex((r) => r.me);
     return { rows, myIndex, say: sayOf(rows, myIndex, t) };
 }
