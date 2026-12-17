@@ -9523,7 +9523,8 @@ export class GameSession implements AcademyRecordPort {
         const ledger = planBattleAftermath(outcome, {
             food: this._military.food,
             foodCap: this._military.foodCap,
-            gold: wallet?.gold() ?? 0,
+            // 上限只套在府庫黃金（12/17 裁決）：不拿轉蛋錢包餘額算剩餘空間；府庫未建立時當 0
+            gold: this.treasuryGold ?? 0,
             goldCap: wallet ? goldCapOfLevel(this._territoryLevel) : 0,
             random: this._random,
         });
