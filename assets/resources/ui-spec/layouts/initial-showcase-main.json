@@ -22,6 +22,18 @@
     "children": [
       {
         "type": "panel",
+        "name": "ShowcaseBackdrop",
+        "id": "showcaseBackdrop",
+        "widget": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "skinSlot": "oi.backdrop.bg"
+      },
+      {
+        "type": "panel",
         "name": "ShowcaseCard",
         "id": "showcaseCard",
         "widget": {

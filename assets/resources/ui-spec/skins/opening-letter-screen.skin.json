@@ -7,7 +7,7 @@
     "letter.backdrop.bg": {
       "kind": "color-rect",
       "color": "backgroundDeep",
-      "alpha": 200
+      "alpha": 255
     },
     "letter.card.bg": {
       "kind": "color-rect",

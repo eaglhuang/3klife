@@ -4,6 +4,11 @@
   "bundle": "lobby_ui",
   "atlasPolicy": "lobby_ui",
   "slots": {
+    "oi.backdrop.bg": {
+      "kind": "color-rect",
+      "color": "backgroundDeep",
+      "alpha": 255
+    },
     "oi.card.bg": {
       "kind": "color-rect",
       "color": "backgroundDeep",
