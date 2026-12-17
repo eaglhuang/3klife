@@ -1,0 +1,47 @@
+{
+  "task": "PROG-2-12434",
+  "requests": [
+    {
+      "key": "ui.more.sub.domesticIdle",
+      "zhTW": "派武將管事",
+      "screen": "more",
+      "maxWidth": 12,
+      "note": "大廳「更多」整頁每一格下面的一行小字；白話"
+    },
+    {
+      "key": "ui.more.sub.governorHall",
+      "zhTW": "升級城裡的建築",
+      "screen": "more",
+      "maxWidth": 12,
+      "note": "大廳「更多」整頁每一格下面的一行小字；白話"
+    },
+    {
+      "key": "ui.more.sub.sandtable",
+      "zhTW": "看各家的地盤",
+      "screen": "more",
+      "maxWidth": 12,
+      "note": "大廳「更多」整頁每一格下面的一行小字；白話"
+    },
+    {
+      "key": "ui.more.sub.honorWall",
+      "zhTW": "每年得過的獎",
+      "screen": "more",
+      "maxWidth": 12,
+      "note": "大廳「更多」整頁每一格下面的一行小字；白話"
+    },
+    {
+      "key": "ui.more.sub.rankingBoard",
+      "zhTW": "看哪位武將最強",
+      "screen": "more",
+      "maxWidth": 12,
+      "note": "大廳「更多」整頁每一格下面的一行小字；白話"
+    },
+    {
+      "key": "ui.more.sub.dojo",
+      "zhTW": "師父與傳承",
+      "screen": "more",
+      "maxWidth": 12,
+      "note": "大廳「更多」整頁每一格下面的一行小字；白話"
+    }
+  ]
+}
