@@ -5522,6 +5522,7 @@ export class LobbyScene extends Component {
         const openCard = board.ok ? findCard(board.value, missionId) : undefined;
         const lockedExecutor = state.locked ? openCard?.executorName : undefined;
         void services().ui.open(UIID.LobbyMissionDetailDialog, {
+            missionId,
             state,
             availableGenerals: candidateOptions(candidates, this._missionBlockLabel),
             selectedGeneralId: lockedExecutor ? undefined : selected?.generalId,
