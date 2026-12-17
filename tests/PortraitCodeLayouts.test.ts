@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import * as fs from 'fs';
+import * as path from 'path';
 import { ENTRY_LAYOUT_LANDSCAPE, ENTRY_LAYOUT_PORTRAIT, entryButtonLayout } from '../assets/scripts/ui/core/LobbyEntryLayout';
 import { stripCellMetrics } from '../assets/scripts/ui/core/SortieRosterStripMetrics';
 import { YEAR1_CARD, YEAR1_STRIP, YEAR1_STRIP_PORTRAIT, year1StripMetrics, year1StripTop } from '../assets/scripts/ui/core/Year1StripLayout';
@@ -47,6 +49,23 @@ export function createPortraitCodeLayoutsSuite(): TestSuite {
         assert.deepEqual(stripCellMetrics(), { name: 16, badge: 14, reason: 12 });
         const p = stripCellMetrics('portrait');
         assert.ok(p.name >= 28 && p.badge >= 24 && p.reason >= 24);
+    });
+
+    suite.test('直屏出征編制：卡片不超出 1080×1920，各區塊都在卡片內且互不重疊', () => {
+        type N = { name: string; widget?: { left?: number; top?: number }; width?: number; height?: number; children?: N[] };
+        const layout = JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/resources/ui-spec/layouts/sortie-setup-main.portrait.json'), 'utf8')) as { root: N };
+        const card = layout.root.children!.find((n) => n.name === 'SortieSetupCard')!;
+        assert.deepEqual([card.width, card.height], [1080, 1920]);
+        const box = (n: N, dx: number, dy: number) => ({ name: n.name, x: dx + n.widget!.left!, y: dy + n.widget!.top!, w: n.width!, h: n.height! });
+        const boxes = card.children!.filter((n) => !['BtnRecommend', 'SortieEmptyHint'].includes(n.name))
+            .flatMap((n) => n.name === 'SortiePanel' ? n.children!.map((c) => box(c, n.widget!.left!, n.widget!.top!)) : [box(n, 0, 0)]);
+        for (const a of boxes) {
+            assert.ok(a.x >= 0 && a.y >= 0 && a.x + a.w <= 1080 && a.y + a.h <= 1920, `${a.name} 超出卡片`);
+            for (const b of boxes) {
+                if (a === b) continue;
+                assert.ok(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y, `${a.name} 與 ${b.name} 重疊`);
+            }
+        }
     });
 
     return suite;

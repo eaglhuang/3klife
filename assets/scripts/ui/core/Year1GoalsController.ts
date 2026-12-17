@@ -45,6 +45,8 @@ export interface Year1GoalsPanelView {
     /** 0～1 */
     ratio: number;
     hintText: string;
+    /** 下一步目標本身的字（不含「下一步：」前綴）；全數達成時為 null。直式兩行版用 */
+    nextActionText?: string | null;
     /** 「下一步」按鈕導向的 LobbyActionId；null＝沒有可導向的功能（按鈕隱藏） */
     nextAction: string | null;
     grandSlam: boolean;
@@ -77,6 +79,7 @@ export class Year1GoalsController {
             progressText: t('year1.panel.progress', String(view.completedCount), String(view.total)),
             ratio: view.ratio,
             hintText,
+            nextActionText: view.next ? t(view.next.actionKey) : null,
             nextAction: view.next?.nextAction ?? null,
             grandSlam: view.grandSlam,
         };
@@ -147,4 +150,20 @@ export class Year1GoalsController {
 export function year1BarFillWidth(trackWidth: number, ratio: number): number {
     if (!Number.isFinite(trackWidth) || trackWidth <= 0 || !Number.isFinite(ratio)) return 0;
     return Math.round(trackWidth * Math.min(1, Math.max(0, ratio)));
+}
+
+/** 去掉結尾的括號玩笑話：「打贏第一場戰鬥（別怕，對面比你還緊張！）」→「打贏第一場戰鬥」 */
+export function stripTrailingJoke(text: string): string {
+    return text.replace(/\s*[（(][^（）()]*[）)]\s*$/, '').trim();
+}
+
+export interface Year1PortraitLines { first: string; second: string }
+
+/**
+ * 直式首年目標兩行：第一行「下一步・首年目標 0/6」，第二行只放目標本身（括號玩笑話直式不放）。
+ * 全數達成時沒有下一步目標：第一行只放進度，第二行放原提示字。
+ */
+export function year1PortraitLines(view: Pick<Year1GoalsPanelView, 'progressText' | 'hintText' | 'nextActionText'>, nextStepPrefix: (progress: string) => string): Year1PortraitLines {
+    if (!view.nextActionText) return { first: view.progressText, second: stripTrailingJoke(view.hintText) };
+    return { first: nextStepPrefix(view.progressText), second: stripTrailingJoke(view.nextActionText) };
 }
