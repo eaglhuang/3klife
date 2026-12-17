@@ -147,7 +147,7 @@ export function createOfficerFeatureUnlocksSuite(): TestSuite {
         assert.equals('🔒招賢館\n縣府佐官開放', locked.texts.sub1Label);
         assert.equals('任務牆', locked.texts.sub2Label);
         assert.equals('🔒天下沙盤\n郡守開放', locked.texts.sub3Label, '鎖頭優先於沙盤狀態文字');
-        assert.equals(5, locked.visibleSubCount, '鎖著的按鈕仍然顯示，讓玩家看得到目標');
+        assert.equals(6, locked.visibleSubCount, '鎖著的按鈕仍然顯示，讓玩家看得到目標');
         const open = buildLobbyCityHubView({ ...base, officerTier: 3, actionLabels: { sandtable: '沙盤・第一階段' } });
         assert.equals('招賢館', open.texts.sub1Label);
         assert.equals('沙盤・第一階段', open.texts.sub3Label);

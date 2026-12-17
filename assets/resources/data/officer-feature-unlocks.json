@@ -30,6 +30,12 @@
           "lobbyAction": "hallBoard"
         },
         {
+          "id": "CORE_PRISON",
+          "name": "監獄",
+          "description": "看守與處置俘虜，抓到第一位俘虜後出現。",
+          "lobbyAction": "prison"
+        },
+        {
           "id": "CORE_GACHA",
           "name": "轉蛋",
           "description": "抽取新武將。",
