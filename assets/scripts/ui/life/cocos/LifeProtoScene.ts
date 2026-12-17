@@ -169,6 +169,8 @@ const GLOW_DOTS = false;
 const GROCERY_SCENE_ID = 'mkt_grocery';
 const STREET_SCENE_ID = 'mkt_street';
 const PASSERBY_TALK = passerbyTalkJson as PasserbyTalkConfig;
+/** 婚禮賓客 Q 頭（四位，素材在 life/wedding/guest_qheads/）；讀不到的略過 */
+const WEDDING_GUEST_QHEADS = ['guest_older_man', 'guest_older_woman', 'guest_young_man', 'guest_young_woman'] as const;
 /** 街上建築的場所 id（與 buildBoxes 的順序相同） */
 function cfgVenueIds(cfg: { venues: string[] }): string[] { return cfg.venues; }
 const SLOT_COUNT = 7;
@@ -1175,8 +1177,7 @@ export class LifeProtoScene extends Component {
                         bg: this.h > this.w ? 'life/scenes/wedding_hall_portrait/texture' : 'life/scenes/wedding_hall_landscape/texture',
                         decor: ['life/wedding/wedding_red_silk', 'life/wedding/wedding_petals', 'life/wedding/wedding_wine_cup']
                             .map((p) => `${p}/texture`),
-                        guests: session.roster.filter((g) => g.id !== realId).slice(0, 6)
-                            .map((g) => `sprites/generals/avatars/${g.id.replace(/-/g, '_')}_avatar/texture`),
+                        guests: WEDDING_GUEST_QHEADS.map((n) => `life/wedding/guest_qheads/${n}/texture`),
                         title: this.tr('life.marriage.wedding', '喜酒'),
                         subtitle: this.tr('life.marriage.wedding_sub', '今天辦喜事'),
                         speaker: this.tr('life.marriage.guest', '賓客'),
