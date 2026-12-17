@@ -10,6 +10,7 @@ import { TestSuite, assert } from './TestRunner';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import {
     PlayerSaveService,
+    PLAYER_SAVE_COMPANION_KEYS,
     PLAYER_SAVE_KEY,
     PLAYER_SAVE_BACKUP_SUFFIX,
     PLAYER_SAVE_RESTART_SUFFIX,
@@ -36,6 +37,36 @@ class FlakyAdapter extends MemoryStorageAdapter {
         if (this.corruptOn && key.startsWith(this.corruptOn)) { await super.set(key, { v: 1, savedAt: 0, snapshot: null, companions: {} }); return; }
         await super.set(key, value);
     }
+}
+
+/** 寫入說成功、實際少資料：dropSet 命中的鍵整個沒寫進去；stripCompanion 指定整局備份裡漏掉的附屬鍵 */
+class LossyAdapter extends MemoryStorageAdapter {
+    public dropSet: string | null = null;
+    public stripIn: string | null = null;
+    public stripCompanion: string | null = null;
+    async set<T>(key: string, value: T): Promise<void> {
+        if (this.dropSet === key) return;
+        if (this.stripIn === key && this.stripCompanion) {
+            const env = JSON.parse(JSON.stringify(value)) as { companions: Record<string, unknown> };
+            delete env.companions[this.stripCompanion];
+            await super.set(key, env);
+            return;
+        }
+        await super.set(key, value);
+    }
+}
+
+const RESTART_KEY = PLAYER_SAVE_KEY + PLAYER_SAVE_RESTART_SUFFIX;
+const SWAP_KEY = PLAYER_SAVE_KEY + PLAYER_SAVE_SWAP_SUFFIX;
+
+async function setCompanions(adapter: MemoryStorageAdapter, from: string): Promise<void> {
+    for (const key of PLAYER_SAVE_COMPANION_KEYS) await adapter.set(key, { from, key });
+}
+
+async function companionsFrom(adapter: MemoryStorageAdapter): Promise<string> {
+    const out: string[] = [];
+    for (const key of PLAYER_SAVE_COMPANION_KEYS) out.push((await adapter.get<{ from: string }>(key))?.from ?? 'none');
+    return Array.from(new Set(out)).join(',');
 }
 
 export function createSaveRestartBackupSuite(): TestSuite {
@@ -183,6 +214,80 @@ export function createSaveRestartBackupSuite(): TestSuite {
         assert.equals('RESTORE_FAILED', (res as { reason: string }).reason);
         assert.equals(1, (await service.load())?.roster.length ?? 0);
         assert.equals(2, (await service.describeRestartBackup())?.generals ?? 0);
+    });
+
+    suite.test('重新開始：備份說寫成功卻漏了任一附屬資料，停下且舊檔不動（PROG-2-12452）', async () => {
+        for (const key of PLAYER_SAVE_COMPANION_KEYS) {
+            const adapter = new LossyAdapter();
+            const service = new PlayerSaveService(adapter);
+            await service.save(snapshotWith('s1', ['a', 'b']));
+            await setCompanions(adapter, 'cur');
+            adapter.stripIn = RESTART_KEY;
+            adapter.stripCompanion = key;
+            const res = await service.restartWithBackup(1);
+            assert.equals('BACKUP_FAILED', (res as { reason?: string }).reason ?? 'ok', key);
+            assert.equals(2, (await service.load())?.roster.length ?? 0);
+            assert.equals('cur', await companionsFrom(adapter));
+        }
+    });
+
+    suite.test('還原：中繼鍵或備份槽說寫成功卻漏了附屬資料，回報失敗、原本這局完整（PROG-2-12452）', async () => {
+        for (const slot of [SWAP_KEY, RESTART_KEY]) {
+            for (const key of PLAYER_SAVE_COMPANION_KEYS) {
+                const adapter = new LossyAdapter();
+                const service = new PlayerSaveService(adapter);
+                await service.save(snapshotWith('old', ['a', 'b']));
+                await setCompanions(adapter, 'old');
+                assert.isTrue((await service.restartWithBackup(1)).ok);
+                await service.save(snapshotWith('new', ['x']));
+                await setCompanions(adapter, 'new');
+                adapter.stripIn = slot;
+                adapter.stripCompanion = key;
+                const res = await service.restoreFromRestartBackup(2);
+                assert.equals('RESTORE_FAILED', (res as { reason?: string }).reason ?? 'ok', `${slot} ${key}`);
+                assert.equals(1, (await service.load())?.roster.length ?? 0);
+                assert.equals('new', await companionsFrom(adapter), `${slot} ${key}`);
+                if (slot === RESTART_KEY) assert.isTrue((await adapter.get(SWAP_KEY)) !== null, '備份槽補不回去時中繼鍵要留著');
+            }
+        }
+    });
+
+    suite.test('還原：任一附屬鍵說寫成功卻沒寫進去，不可新舊混在一起，換回原本這局（PROG-2-12452）', async () => {
+        for (const key of PLAYER_SAVE_COMPANION_KEYS) {
+            const adapter = new LossyAdapter();
+            const service = new PlayerSaveService(adapter);
+            await service.save(snapshotWith('old', ['a', 'b']));
+            await setCompanions(adapter, 'old');
+            assert.isTrue((await service.restartWithBackup(1)).ok);
+            await service.save(snapshotWith('new', ['x']));
+            await setCompanions(adapter, 'new');
+            adapter.dropSet = key;
+            const res = await service.restoreFromRestartBackup(2);
+            assert.equals('RESTORE_FAILED', (res as { reason?: string }).reason ?? 'ok', key);
+            assert.equals(1, (await service.load())?.roster.length ?? 0);
+            assert.equals('new', await companionsFrom(adapter), key);
+            assert.equals(2, (await service.describeRestartBackup())?.generals ?? 0, '上一局備份還在');
+            adapter.dropSet = null;
+            assert.isTrue((await service.restoreFromRestartBackup(3)).ok, '恢復正常後再按一次就成功');
+            assert.equals(2, (await service.load())?.roster.length ?? 0);
+            assert.equals('old', await companionsFrom(adapter));
+        }
+    });
+
+    suite.test('目前沒有存檔時還原少了附屬鍵：回報失敗、不留半套的主檔，備份可再還原（PROG-2-12452）', async () => {
+        const adapter = new LossyAdapter();
+        const service = new PlayerSaveService(adapter);
+        await service.save(snapshotWith('old', ['a', 'b']));
+        await setCompanions(adapter, 'old');
+        assert.isTrue((await service.restartWithBackup(1)).ok);
+        adapter.dropSet = 'rollup_history';
+        const res = await service.restoreFromRestartBackup(2);
+        assert.equals('RESTORE_FAILED', (res as { reason?: string }).reason ?? 'ok');
+        assert.equals(null, await service.load());
+        assert.equals('none', await companionsFrom(adapter));
+        adapter.dropSet = null;
+        assert.isTrue((await service.restoreFromRestartBackup(3)).ok);
+        assert.equals('old', await companionsFrom(adapter));
     });
 
     suite.test('舊版存檔：缺新欄位的舊檔備份後還原，補欄位升級、可正常讀回', async () => {
