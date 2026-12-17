@@ -3,6 +3,7 @@
  * Moved from LobbyScene.ts; behavior-neutral. State fields stay on LobbyScene and are reached through
  * LobbySeasonPopupsContext (replaces `this`). LobbyScene keeps one-line delegating stubs.
  */
+import { Node, UITransform, Widget } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import { GAME_SESSION_EVENTS } from '../../../core/managers/GameSession';
 import type { LocalGachaService } from '../../../core/services/LocalGachaService';
@@ -85,7 +86,11 @@ export async function mountSeasonChroniclePopup(ctx: LobbySeasonPopupsContext): 
         }),
         onOpened: (host) => ctx.bringNodeToFront(host.node),
         onClosed: () => { void ctx.childGrowthPopup?.refreshAvailability(); },
-        apply: (host, view) => { if (host.binder) applyFlowView(host.binder, view); },
+        apply: (host, view) => {
+            if (!host.binder) return;
+            applyFlowView(host.binder, view);
+            resizeChronicleCard(host.binder.getNode('chronicleCard'), view.cardHeight);
+        },
         state: () => services().session.seasonChronicle,
         archive: () => services().session.chronicleArchive,
         seasonLabel: (season) => seasonText(seasonClockOf(services().session.gameTime, season)),
@@ -176,4 +181,13 @@ export function openSeasonPass(ctx: LobbySeasonPopupsContext): void {
     if (!panel?.host) { ctx.showNotOpenYet(); return; }
     panel.setOpen(true);
     ctx.bringNodeToFront(panel.host.node);
+}
+
+/** 改卡片高度後重新對齊卡片與子節點（子節點多半貼上緣） */
+function resizeChronicleCard(card: Node | null, height: number): void {
+    const transform = card?.getComponent(UITransform);
+    if (!card || !transform || transform.height === height) return;
+    transform.setContentSize(transform.width, height);
+    card.getComponent(Widget)?.updateAlignment();
+    for (const child of card.children) child.getComponent(Widget)?.updateAlignment();
 }
