@@ -18,6 +18,12 @@
           "lobbyAction": "generalList"
         },
         {
+          "id": "CORE_HONOR_WALL",
+          "name": "榮譽牆",
+          "description": "回顧歷年成績與榮譽，與武將名冊同階開放。",
+          "lobbyAction": "honorWall"
+        },
+        {
           "id": "CORE_HALL_BOARD",
           "name": "任務牆",
           "description": "派武將接任務，賺金錢與官職經驗。",
