@@ -17,6 +17,7 @@
  */
 import { battleExpGain, type TallyBattleOutcome } from './TigerTallyStar';
 import { type LineTranslate, ZH_LINE_TRANSLATE } from './LineTranslate';
+import tallyTroopCostData from '../../../resources/data/tally-troop-cost.json';
 
 // ── 常數（規格有的標出處；沒有的標「暫定」）────────────────────────────────
 
@@ -89,8 +90,9 @@ export const TALLY_SHORTAGE_FOOD_RATE = 0.8;
  * 虎符部隊投入兵力：品質越高越重（E-15 精銳 1,200~1,500 起；暫定）。
  * 戰場帶虎符出陣（request.tallyTier）只換扣兵值，糧耗、精銳判定照兵種（使用者裁決 2026-12-08）；
  * 不帶虎符的部署（含委任代打、普通兵改派）走兵種表 UNIT_TROOP_COST。
+ * 數值來源：assets/resources/data/tally-troop-cost.json（不寫死在程式）。
  */
-export const TALLY_TROOP_COST: Readonly<Record<string, number>> = { R: 1200, SR: 1300, SSR: 1400, UR: 1500 };
+export const TALLY_TROOP_COST: Readonly<Record<string, number>> = tallyTroopCostData.troopCostByQuality;
 
 /** 參謀官 / 後勤官上限（戰場部署 §F） */
 export const STRATEGIST_TACTIC_CAP_MAX = 30;

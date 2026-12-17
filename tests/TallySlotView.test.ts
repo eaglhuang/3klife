@@ -16,7 +16,8 @@ import { buildTallyPeek, formatTallyNumber } from '../assets/scripts/core/system
 import { tallyDeployLine } from '../assets/scripts/ui/core/SpiritTallyDetailView';
 import type { TallyCardData } from '../assets/scripts/shared/TallyCardContract';
 import { buildTallyCardCatalog, tallyDeployRefOf } from '../assets/scripts/core/config/TallyCardCatalog';
-import { getDeployCost, getFieldDeployFoodCost, TALLY_TROOP_COST, UNIT_TROOP_COST } from '../assets/scripts/core/systems/SortieDeploy';
+import { getDeployCost, getFieldDeployFoodCost, getFieldDeployTroopCost, TALLY_TROOP_COST, UNIT_TROOP_COST } from '../assets/scripts/core/systems/SortieDeploy';
+import tallyTroopCostData from '../assets/resources/data/tally-troop-cost.json';
 import { cardDeployRequest, describeCardDeploy } from '../assets/scripts/core/systems/SortieDeployScripts';
 import { resolveTallyDeployBadges } from '../assets/scripts/core/systems/TallyCardDeployBadge';
 import { resolveTallyTier } from '../assets/scripts/core/systems/TallyCardStyle';
@@ -128,6 +129,20 @@ export function createTallySlotViewSuite(): TestSuite {
         assert.equals(TALLY_TROOP_COST.R, actualDeduction(TroopType.Infantry, false, '?').troops, '不認得的品階視為 R');
         const cost = getDeployCost({ troopType: 'infantry', tallyTier: 'UR' });
         assert.isFalse(cost.isElite, '步兵帶虎符不因此佔精銳名額');
+    });
+
+    suite.test('品階扣兵數來自 tally-troop-cost.json（單一來源）：部署、顯示、詳情皆同值', () => {
+        const table = tallyTroopCostData.troopCostByQuality;
+        assert.equals(1200, table.R, 'R');
+        assert.equals(1300, table.SR, 'SR');
+        assert.equals(1400, table.SSR, 'SSR');
+        assert.equals(1500, table.UR, 'UR');
+        assert.equals(JSON.stringify(table), JSON.stringify(TALLY_TROOP_COST), '常數取自 JSON');
+        for (const quality of ['R', 'SR', 'SSR', 'UR']) {
+            const deployed = getDeployCost({ troopType: 'infantry', tallyTier: quality }).troopCost;
+            assert.equals(table[quality as 'R'], deployed, `${quality} 部署實扣`);
+            assert.equals(deployed, getFieldDeployTroopCost('infantry', false, quality), `${quality} 顯示＝實扣`);
+        }
     });
 
     suite.test('手牌品階＝出陣參數品階（卡面看到多少扣多少）', () => {
