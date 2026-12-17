@@ -20,7 +20,8 @@ export interface UxText extends UxRect {
     align?: 'left' | 'center' | 'right'; valign?: 'top' | 'middle'; bold?: boolean; wrap?: boolean;
 }
 /** 武將大頭；id 空字串畫剪影 */
-export interface UxHead extends UxRect { k: 'head'; id: string; faded?: boolean }
+/** 武將大頭；id 空字串畫剪影；label 有值時，沒有 Q 頭圖（id 空或載入不到）就改畫這個字（例如姓氏） */
+export interface UxHead extends UxRect { k: 'head'; id: string; faded?: boolean; label?: string }
 /** 圖片；portrait 疊在背景上（立繪），path 空字串＝只有立繪。framed＝裁在框內並加邊；否則鋪滿全畫面當底。
  *  miss＝圖載入失敗時改畫的紙底與名字（座標與其他項目相同） */
 export interface UxImage extends UxRect { k: 'image'; path: string; bright: number; framed?: boolean; portrait?: UxRect & { id: string }; miss?: UxText }
@@ -85,7 +86,7 @@ export function uxBackdrop(f: UxFrame, path: string, bright = 0.42): UxItem[] {
 }
 
 /** 上方標題列：返回鈕、標題、一行說明，右邊可放一項資源或一顆按鈕（兩者擇一）。回傳內容區起點 y */
-export function uxHeader(f: UxFrame, out: UxItem[], o: { back: string; backName: string; title: string; sub: string; right?: { label: string; value: string }; button?: { name: string; action: string; label: string } }): number {
+export function uxHeader(f: UxFrame, out: UxItem[], o: { back: string; backName: string; title: string; sub: string; subSize?: number; right?: { label: string; value: string }; button?: { name: string; action: string; label: string } }): number {
     const p = f.portrait;
     const h = p ? 58 : 122;
     const { x, y, w } = f.safe;
@@ -111,7 +112,8 @@ export function uxHeader(f: UxFrame, out: UxItem[], o: { back: string; backName:
         tw = vx - labelW - (p ? 6 : 20) - tx;
     }
     out.push({ k: 'text', text: o.title, size: p ? 18 : 44, color: 'cream', bold: true, x: tx, y: y + (p ? 5 : 8), w: tw, h: p ? 26 : 60 });
-    out.push({ k: 'text', text: o.sub, size: p ? 13 : 29, color: 'dim', x: tx, y: y + (p ? 31 : 68), w: tw, h: p ? 20 : 44 });
+    const subSize = o.subSize ?? (p ? 13 : 29);
+    out.push({ k: 'text', text: o.sub, size: subSize, color: 'dim', x: tx, y: y + (p ? 31 : 68), w: tw, h: p ? Math.ceil(subSize * 1.4) : 44 });
     return y + h + (p ? 12 : 24);
 }
 
