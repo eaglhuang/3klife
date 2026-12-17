@@ -21,6 +21,20 @@
 import { offlinePersonalityOf, type OfflineBehaviorGeneral } from './OfflinePersonalityBehavior';
 import { resolveMaxLifespan } from './GeneralAging';
 import type { GeneralPersonalityType } from '../models/GeneralUnit';
+import chronicleConfigData from '../../../resources/data/season-chronicle-config.json';
+
+export interface SeasonChronicleConfig {
+    /** 季報是否出市井奇遇二選一；false 時不產生，舊紀錄原樣留在存檔、只是不顯示也不能作答 */
+    readonly streetEncounterEnabled: boolean;
+}
+
+export function parseSeasonChronicleConfig(raw: unknown): SeasonChronicleConfig {
+    const v = raw && typeof raw === 'object' ? (raw as { streetEncounterEnabled?: unknown }).streetEncounterEnabled : undefined;
+    return { streetEncounterEnabled: v === true };
+}
+
+/** 資料開關（season-chronicle-config.json）；預設關 */
+export const SEASON_CHRONICLE_CFG: SeasonChronicleConfig = parseSeasonChronicleConfig(chronicleConfigData);
 
 export type CityEncounterId = 'HU_MERCHANT' | 'BLACKSMITH' | 'ROAD_DOCTOR' | 'TAOIST';
 
@@ -192,6 +206,7 @@ export function gossipLineOf(general: ChronicleGeneral, random: () => number): s
 /** 合成季報；同一季不重複的兩位武將，不足時一位，名冊空時沒有世家風雲 */
 export function synthesizeSeasonChronicle(
     input: { season: number; nations: readonly ChronicleNation[]; generals: readonly ChronicleGeneral[] }, random: () => number,
+    streetEncounterEnabled: boolean = SEASON_CHRONICLE_CFG.streetEncounterEnabled,
 ): SeasonChronicleState {
     const trend = worldTrendOf(input.nations, random);
     let pool = input.generals.filter((g) => g.status !== 'dead' && !g.isMentorCard && (g.age ?? SEASON_CHRONICLE_TUNING.minAge) >= SEASON_CHRONICLE_TUNING.minAge);
@@ -201,6 +216,7 @@ export function synthesizeSeasonChronicle(
         gossip.push(gossipLineOf(picked, random));
         pool = pool.filter((g) => g.id !== picked.id);
     }
+    if (!streetEncounterEnabled) return { season: input.season, trend, gossip, encounterId: null, encounterChoice: null, read: false };
     const encounter = CITY_ENCOUNTERS[pickIndex(CITY_ENCOUNTERS.length, random)];
     return { season: input.season, trend, gossip, encounterId: encounter.id, encounterChoice: null, read: false };
 }
@@ -290,6 +306,16 @@ export function applyEncounterToRoster<T extends EncounterRosterGeneral>(
     });
 }
 
+/**
+ * 給畫面與作答用的季報：市井奇遇關閉時把奇遇藏起來（含沒選的），不扣東西、不留「請先抉擇」。
+ * 只用在讀取端；存檔與歷史卷軸一律留原始資料，開關重新打開後紀錄仍在。
+ */
+export function visibleSeasonChronicle(state: Readonly<SeasonChronicleState>, streetEncounterEnabled: boolean): SeasonChronicleState {
+    const copy = copySeasonChronicle(state);
+    return streetEncounterEnabled ? copy : { ...copy, encounterId: null, encounterChoice: null };
+}
+
+/** 讀檔正規化；奇遇紀錄原樣保留，不看開關 */
 export function normalizeSeasonChronicle(value: unknown): SeasonChronicleState {
     if (!value || typeof value !== 'object') return copySeasonChronicle(EMPTY_SEASON_CHRONICLE);
     const v = value as Partial<SeasonChronicleState>;
