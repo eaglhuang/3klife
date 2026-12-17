@@ -21,7 +21,7 @@ export class StreetEntryGate {
     }
 
     public reasons(): string[] {
-        return [...this._reasons];
+        return Array.from(this._reasons);
     }
 }
 
