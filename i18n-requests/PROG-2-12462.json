@@ -1,0 +1,40 @@
+{
+  "task": "PROG-2-12462",
+  "requests": [
+    {
+      "key": "ui.cdraw.title",
+      "zhTW": "年終典禮・許願抽籤",
+      "screen": "ceremony_draw",
+      "maxWidth": 9,
+      "note": "年終典禮抽籤頁用字；{0} 為籤的等第（上上、大吉之類）。"
+    },
+    {
+      "key": "ui.cdraw.btn.draw",
+      "zhTW": "抽一支",
+      "screen": "ceremony_draw",
+      "maxWidth": 3,
+      "note": "年終典禮抽籤頁用字；{0} 為籤的等第（上上、大吉之類）。"
+    },
+    {
+      "key": "ui.cdraw.btn.again",
+      "zhTW": "再抽一支",
+      "screen": "ceremony_draw",
+      "maxWidth": 4,
+      "note": "年終典禮抽籤頁用字；{0} 為籤的等第（上上、大吉之類）。"
+    },
+    {
+      "key": "ui.cdraw.btn.keep",
+      "zhTW": "收下",
+      "screen": "ceremony_draw",
+      "maxWidth": 2,
+      "note": "年終典禮抽籤頁用字；{0} 為籤的等第（上上、大吉之類）。"
+    },
+    {
+      "key": "ui.cdraw.grade",
+      "zhTW": "【 {0}籤 】",
+      "screen": "ceremony_draw",
+      "maxWidth": 5,
+      "note": "年終典禮抽籤頁用字；{0} 為籤的等第（上上、大吉之類）。"
+    }
+  ]
+}
