@@ -86,13 +86,22 @@ export class WorldMapFaces {
     private _tick = 0;
     private _requested = false;
 
-    /** 載入一張臉的 ImageAsset（測試可覆寫） */
+    /**
+     * 載入一張臉的 ImageAsset（測試可覆寫）；交出前先 addRef，之後由 _releaseImage 歸還。
+     * 同一張 ImageAsset 會被別人一起用（SeasonShowLayer 與 WorldMapAnimLayer 各有一份本快取，大廳／大街也用同圖的 Texture2D），
+     * 所以只能用引用計數歸還。不可用 resources.release：它不看引用計數直接銷毀，別人手上的 Texture2D 還指著被清空的圖，
+     * Sprite 打進動態圖集時每一幀都會丟「Cannot read properties of null (reading 'width')」。
+     */
     protected _loadImage(id: string, cb: (err: unknown, img: ImageAsset | null) => void): void {
-        resources.load(`${QHEAD_DIR}/${id}_qhead`, ImageAsset, cb);
+        resources.load(`${QHEAD_DIR}/${id}_qhead`, ImageAsset, (err, img) => {
+            if (!err && img) img.addRef();
+            cb(err, img ?? null);
+        });
     }
 
-    protected _releaseImage(id: string): void {
-        resources.release(`${QHEAD_DIR}/${id}_qhead`, ImageAsset);
+    /** 歸還一次引用；沒有別人在用時引擎才會卸載。 */
+    protected _releaseImage(_id: string, img: ImageAsset): void {
+        img.decRef();
     }
 
     /** 第一次呼叫才載入兩顆代替臉（兩張小圖，常駐）。 */
@@ -158,7 +167,7 @@ export class WorldMapFaces {
         this._loadImage(id, (err, img) => {
             // 期間被釋放掉的槽不再接收
             if (this._slots.get(id) !== slot) {
-                if (img) this._releaseImage(id);
+                if (img) this._releaseImage(id, img);
                 return;
             }
             if (err || !img) {
@@ -192,12 +201,13 @@ export class WorldMapFaces {
         let toFree = loaded - MAX_LORD_CACHE + 1;
         for (const [id, s] of lords) {
             if (toFree <= 0) break;
-            if (s.holders.size > 0) continue;
+            // 載入中的沒有東西可釋放；淘汰了又會被 settled() 每幀重新要求載入，互相擠掉
+            if (s.holders.size > 0 || s.state === 'pending') continue;
             toFree--;
             this._slots.delete(id);
             s.frame?.destroy();
             s.tex?.destroy();
-            if (s.img) this._releaseImage(id);
+            if (s.img) this._releaseImage(id, s.img);
         }
     }
 
@@ -206,7 +216,7 @@ export class WorldMapFaces {
         this._slots.forEach((s, id) => {
             s.frame?.destroy();
             s.tex?.destroy();
-            if (s.img) this._releaseImage(id);
+            if (s.img) this._releaseImage(id, s.img);
         });
         this._slots.clear();
         this._requested = false;
