@@ -13,5 +13,6 @@
       "tablet-4-3"
     ],
     "allowMissingSkin": false
-  }
+  },
+  "layoutPortrait": "scout-panel-main.portrait"
 }
