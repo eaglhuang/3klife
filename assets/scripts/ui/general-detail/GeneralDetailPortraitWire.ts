@@ -22,6 +22,9 @@ import { resolveStat } from '../components/general-detail/GeneralDetailFormatter
 import { loadTacticDefinitionMap, loadUltimateDefinitionMap } from '../components/general-detail/SkillDefinitionCache';
 import { buildSkillRows, type LifeSkillRow } from '../life/LifeSkillPresenter';
 import { GeneralDetailScreen, type GeneralDetailHandlers } from './GeneralDetailScreen';
+import { openGeneralRelationPage } from '../life/cocos/LifeRelationPage';
+import { generalDetailText } from './GeneralDetailUxText';
+import { relationTypeLabelOf } from './GeneralRelationText';
 import type { GeneralDetailContext } from './GeneralDetailModel';
 import type { CanonicalTacticDefinition, CanonicalUltimateDefinition } from '../../shared/SkillRuntimeContract';
 
@@ -147,6 +150,23 @@ function handlersOf(): GeneralDetailHandlers {
                 screen.refresh();
                 return true;
             };
+        },
+        onOpenRelations: () => {
+            const lookup = (key: string, ...args: Array<string | number>) => services().i18n.t(key, ...args.map(String));
+            const t = (id: Parameters<typeof generalDetailText>[1], ...args: Array<string | number>) => generalDetailText(lookup, id, ...args);
+            openGeneralRelationPage({
+                host: open.host.node,
+                uid: open.config.id,
+                title: t('rel_title'),
+                sub: open.config.name ?? '',
+                nameOf: (uid) => services().session.roster.find((g) => g.id === uid)?.name ?? uid,
+                labelOf: (type) => relationTypeLabelOf(type, (id) => t(id as Parameters<typeof generalDetailText>[1])),
+                format: (label, n) => t('rel_format', label, n),
+                empty: t('rel_empty'),
+                more: (n) => t('rel_more', n),
+                back: t('rel_back'),
+                onBack: () => undefined,
+            });
         },
         onGift: () => openGiftPanel(open),
         onGacha: () => {

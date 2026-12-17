@@ -73,7 +73,7 @@ export function createGeneralDetailModelSuite(): TestSuite {
             const f = lifeRects(L);
             tidy('生活技能', [...skillSwitchRects(L), ...f.cells, f.note, f.pager], L.panel);
             const b = bondRects(L);
-            tidy('關係', [b.head, b.value, b.bar, b.hint, b.others, b.pager, ...b.cells], L.panel);
+            tidy('關係', [b.head, b.value, b.bar, b.hint, b.all, b.others, b.pager, ...b.cells], L.panel);
             tidy('沒有關係', [b.others, b.empty], L.panel);
             const p = popupRects(L, true);
             tidy('小視窗', [p.title, p.left, p.relation, p.right, p.body, p.close, p.go], p.box);

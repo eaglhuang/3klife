@@ -224,7 +224,7 @@ export function lifeRects(L: GeneralDetailLayout): { cells: PickerRect[]; note: 
     return { cells, note: { x, y, w: w - 230, h: 80 }, pager: { x: x + w - 210, y: y + 10, w: 210, h: 58 } };
 }
 
-export interface BondRects { head: PickerRect; value: PickerRect; bar: PickerRect; hint: PickerRect; others: PickerRect; pager: PickerRect; cells: PickerRect[]; empty: PickerRect }
+export interface BondRects { head: PickerRect; value: PickerRect; bar: PickerRect; hint: PickerRect; others: PickerRect; pager: PickerRect; all: PickerRect; cells: PickerRect[]; empty: PickerRect }
 export function bondRects(L: GeneralDetailLayout): BondRects {
     const { x, w } = inside(L);
     const y = L.panel.y;
@@ -235,7 +235,8 @@ export function bondRects(L: GeneralDetailLayout): BondRects {
         head: { x, y: y + 18, w: w * 0.45, h: 54 },
         value: { x: x + w * 0.45, y: y + 18, w: w * 0.55, h: 54 },
         bar: { x, y: y + 80, w, h: 26 },
-        hint: { x, y: y + 112, w, h: 42 },
+        hint: { x, y: y + 112, w: w - 290, h: 42 },
+        all: { x: x + w - 270, y: y + 106, w: 270, h: 48 },
         others: { x, y: y + others, w: w - 230, h: 52 },
         pager: { x: x + w - 210, y: y + others - 4, w: 210, h: 58 },
         cells,
