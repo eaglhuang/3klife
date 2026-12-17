@@ -13327,6 +13327,22 @@
             "createdAt": "2026-11-21",
             "sourceFileForResize": "small_avatars/xin_xian_ying__辛憲英__small_avatar_0001.png",
             "sourceSha256ForResize": "0c08f10748328bedbaf2fd4fa0f8f0dd2f384054002b5b053e15ef52f8f0b00f"
+          },
+          {
+            "version": "0003",
+            "file": "small_avatars/xin_xian_ying__辛憲英__small_avatar_0003.png",
+            "status": "review-pending",
+            "sha256": "b7e9d3a61365c44ce52576003f42078adcc69063c533184f47e2626431dee811",
+            "canvas": "460x470 RGBA",
+            "sourceBust": "busts/xin_xian_ying__辛憲英__bust_0001.png",
+            "cropBox": [
+              190,
+              0,
+              650,
+              470
+            ],
+            "method": "crop-only; no redraw or resampling",
+            "note": "依 PM 核定右框保留完整側辮、頭部與雙肩，允許少量卷軸邊緣；候選待審。"
           }
         ]
       },
@@ -13373,6 +13389,22 @@
               800
             ],
             "note": "由靜態立繪等比裁切，保留頭肩與胸部。"
+          },
+          {
+            "version": "0002",
+            "file": "busts/xin_xian_ying__辛憲英__bust_0002.png",
+            "status": "review-pending",
+            "sha256": "04218832173e1b42a368affb81781813ca9f9193cf5f957f28c1dccf0539caa4",
+            "canvas": "562x470 RGBA",
+            "sourceBust": "busts/xin_xian_ying__辛憲英__bust_0001.png",
+            "cropBox": [
+              94,
+              0,
+              656,
+              470
+            ],
+            "method": "crop-only; no redraw or resampling",
+            "note": "依 PM 核定框由 bust_0001 純裁切，保持原造型與像素比例；候選待審。"
           }
         ]
       }
