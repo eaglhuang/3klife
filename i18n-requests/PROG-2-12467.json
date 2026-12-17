@@ -1,0 +1,54 @@
+{
+  "task": "PROG-2-12467",
+  "requests": [
+    {
+      "key": "ui.beautyLetter.title",
+      "zhTW": "紅顏來信",
+      "screen": "beauty_letter",
+      "maxWidth": 6,
+      "note": "紅顏來信新版型用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.beautyLetter.sub",
+      "zhTW": "有人寫信給你",
+      "screen": "beauty_letter",
+      "maxWidth": 8,
+      "note": "紅顏來信新版型用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.beautyLetter.from",
+      "zhTW": "{0}寫給你的信",
+      "screen": "beauty_letter",
+      "maxWidth": 10,
+      "note": "紅顏來信新版型用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.beautyLetter.fare",
+      "zhTW": "旅費 {0}",
+      "screen": "beauty_letter",
+      "maxWidth": 8,
+      "note": "紅顏來信新版型用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.beautyLetter.closed",
+      "zhTW": "還沒開放，現在按了不會收錢",
+      "screen": "beauty_letter",
+      "maxWidth": 15,
+      "note": "紅顏來信新版型用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.beautyLetter.go",
+      "zhTW": "赴約",
+      "screen": "beauty_letter",
+      "maxWidth": 4,
+      "note": "紅顏來信新版型用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.beautyLetter.no",
+      "zhTW": "婉拒",
+      "screen": "beauty_letter",
+      "maxWidth": 4,
+      "note": "紅顏來信新版型用字；{0} 為代入的名字或數字。"
+    }
+  ]
+}
