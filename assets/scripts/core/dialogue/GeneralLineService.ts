@@ -62,3 +62,18 @@ export class GeneralLineService {
         this._files.clear();
     }
 }
+
+/** 12/17 中台的類別對照（PM 裁決：不轉格式，直接讀）；店主回應還沒有中台檔，暫不列 */
+export const DAILY_LOBBY_DIR = 'data/dialogue/daily-lobby-1217';
+export const EVENTS_DIR = 'data/dialogue/events-1217';
+
+export type GeneralLineCategory = 'daily' | 'lobby' | 'events';
+
+export interface GeneralLineAddress { dir: string; keys: readonly string[] }
+
+/** 類別＋句型 → 檔夾與鍵路徑。daily/lobby 同一資料夾，events 另一個 */
+export function generalLineAddress(category: GeneralLineCategory, kind: string): GeneralLineAddress {
+    if (category === 'daily') return { dir: DAILY_LOBBY_DIR, keys: ['daily', kind] };
+    if (category === 'lobby') return { dir: DAILY_LOBBY_DIR, keys: ['lobby', kind] };
+    return { dir: EVENTS_DIR, keys: ['events', kind] };
+}
