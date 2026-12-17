@@ -56,6 +56,7 @@ export interface PrisonerDisposalDeps {
     };
     /** 放走後的頓悟小卡：回 true＝按「學」；沒給就維持舊行為（直接頓悟扣款） */
     askEpiphany?: (offer: { cost: number; gold: number }) => Promise<boolean>;
+    onEpiphanyNothing?: () => void;
     /** i18n 查詢（key, fallback, ...args）；沒給就直接用 fallback */
     translate?: (key: string, fallback: string, ...args: (string | number)[]) => string;
 }

@@ -122,6 +122,19 @@ export function createReleaseEpiphanyWiringSuite(): TestSuite {
         assert.isTrue(!r2?.epiphanyOffer);
     });
 
+    suite.test('按「學」卻沒學到：提示沒有新領悟、不扣錢', async () => {
+        let notified = 0; const spent: number[] = [];
+        const learned = await settleEpiphanyOffer({
+            session: { acceptReleaseEpiphany: async () => null },
+            wallet: { gold: () => 800, spendGold: (n) => { spent.push(n); return true; } },
+            askEpiphany: async () => true,
+            onEpiphanyNothing: () => { notified++; },
+        }, { cost: 500 });
+        assert.isTrue(!learned);
+        assert.equals(1, notified);
+        assert.equals(0, spent.length);
+    });
+
     suite.test('頓悟小卡：橫直屏都有「先不要」「學」兩鈕與標題，字不小於下限', () => {
         const t = epiphanyCardText();
         for (const [w, h] of [[1920, 886], [390, 844]]) {
@@ -139,6 +152,7 @@ export function createReleaseEpiphanyWiringSuite(): TestSuite {
         const src = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
         assert.contains(src, 'askEpiphany: (offer)');
         assert.contains(src, 'EpiphanyCardPage');
+        assert.contains(src, 'onEpiphanyNothing');
     });
 
     suite.test('GameSession 放走俘虜：軍資不足或人數不足不觸發', async () => {

@@ -8,6 +8,7 @@ export const EPIPHANY_CARD_TEXT = Object.freeze({
     'ui.epiphany.line2': '按「學」才會花錢，現在有 {0} 黃金。',
     'ui.epiphany.no': '先不要',
     'ui.epiphany.yes': '學',
+    'ui.epiphany.none': '這次沒有新領悟，沒有扣錢',
 } as const);
 
 export type EpiphanyCardTextKey = keyof typeof EPIPHANY_CARD_TEXT;

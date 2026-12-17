@@ -2,19 +2,30 @@ import { assert, TestSuite } from './TestRunner';
 import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 
 export function createLobbyOriginOpeningSuite(): TestSuite {
-    const suite = new TestSuite('LobbyOriginOpening（開場接選地區＋選出身 PROG-2-12450）');
+    const suite = new TestSuite('LobbyOriginOpening（開場順序 PROG-2-12450）');
+    const src = readLobbySceneSources();
+    const phase = (): string => {
+        const a = src.indexOf('private _enterOpeningPhase(');
+        return src.slice(a, src.indexOf("} else if (phaseId === 'destiny')", a));
+    };
 
-    suite.test('第一幕結束先選地區出身，選完才進名將登場；已選過出身的舊存檔直接進', () => {
-        const src = readLobbySceneSources();
-        const a = src.indexOf('private _finishIntro(): void {');
-        assert.isTrue(a > 0);
-        const body = src.slice(a, src.indexOf('private _refreshIntro', a));
-        assert.contains(body, 'needsOriginPick(services().session.playerOriginId)');
-        assert.contains(body, 'openOriginRegionPick(');
-        // 選完回呼才推進開場；沒選過時不會先推進
-        assert.isTrue(body.indexOf('openOriginRegionPick(') < body.indexOf('this._advanceOpening({ type: OPENING_INTRO_DONE })'));
-        // 舊存檔路徑：函式內另有一處直接推進（回呼一處、舊檔一處）
-        assert.equals(2, body.split('this._advanceOpening({ type: OPENING_INTRO_DONE })').length - 1);
+    suite.test('順序：開場信 → 選地區出身 → 名將登場；已有出身的舊存檔跳過選擇', () => {
+        const body = phase();
+        assert.isTrue(body.indexOf('openLetterThen(pick)') > 0);
+        const o = body.indexOf('openOriginRegionPick(');
+        assert.isTrue(o > 0 && body.indexOf('show();', o) > o, '選完回呼才進名將登場');
+        assert.contains(body, 'if (!needsOriginPick(services().session.playerOriginId)) { show(); return; }');
+        // 第一幕結束不再自己開選擇
+        const f = src.indexOf('private _finishIntro(): void {');
+        assert.isTrue(!src.slice(f, src.indexOf('private _refreshIntro', f)).includes('openOriginRegionPick'));
+    });
+
+    suite.test('重新整理：存檔幕是 showcase，沒選完出身回到選擇那一步，不重看信', () => {
+        const r = src.indexOf('private _resumeOpening(): void {');
+        const body = src.slice(r, src.indexOf('private _enterOpeningPhase', r));
+        assert.contains(body, "case 'showcase':");
+        assert.contains(body, "this._enterOpeningPhase(phaseId, true)");
+        assert.contains(phase(), 'if (resumed && needsOriginPick(services().session.playerOriginId)) pick();');
     });
 
     return suite;

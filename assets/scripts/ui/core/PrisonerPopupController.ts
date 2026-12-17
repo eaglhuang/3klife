@@ -52,6 +52,7 @@ export interface PrisonerPopupDeps {
     };
     /** 放走後的頓悟小卡：回 true＝按「學」；沒給就維持舊行為（直接頓悟扣款） */
     askEpiphany?: (offer: { cost: number; gold: number }) => Promise<boolean>;
+    onEpiphanyNothing?: () => void;
 }
 
 const RARITY_TEXT: Record<string, string> = { R: 'R', SR: 'SR', SSR: 'SSR' };

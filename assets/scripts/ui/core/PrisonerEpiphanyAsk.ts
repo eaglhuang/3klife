@@ -7,6 +7,8 @@ export interface EpiphanyAskDeps {
     session: { acceptReleaseEpiphany?(supplies: number): Promise<{ suppliesSpent: number } | null> };
     wallet: { gold(): number; spendGold(amount: number): boolean };
     askEpiphany?: (offer: { cost: number; gold: number }) => Promise<boolean>;
+    /** 按了「學」卻沒學到（抽到的人沒有戰法收穫）：提示「沒有新領悟，沒有扣錢」，不能沒反應 */
+    onEpiphanyNothing?: () => void;
 }
 
 /** 有提議且玩家按「學」才扣；回傳是否真的學了 */
@@ -15,7 +17,7 @@ export async function settleEpiphanyOffer(deps: EpiphanyAskDeps, offer: { cost: 
     const gold = deps.wallet.gold();
     if (!(await deps.askEpiphany({ cost: offer.cost, gold }))) return false;
     const result = await deps.session.acceptReleaseEpiphany(gold);
-    if (!result || result.suppliesSpent <= 0) return false;
+    if (!result || result.suppliesSpent <= 0) { deps.onEpiphanyNothing?.(); return false; }
     deps.wallet.spendGold(result.suppliesSpent);
     return true;
 }
