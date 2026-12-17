@@ -3,9 +3,9 @@
  * LifeShopRoster — 點店門前，店裡有哪些武將（名字＋在做什麼）
  *
  * 只吃現有作息資料：武將的場景與已到達狀態。未到達（還在路上）的不列。
- * 開關 SHOP_ROSTER_ENABLED 預設關；畫面（Q 頭、面板）另接，不在本檔。
+ * 開關 SHOP_ROSTER_ENABLED v12 起打開；畫面（Q 頭、面板）另接，不在本檔。
  */
-export const SHOP_ROSTER_ENABLED = false;
+export const SHOP_ROSTER_ENABLED = true;
 
 export interface ShopRosterActor {
     readonly id: string;
