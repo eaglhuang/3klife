@@ -168,7 +168,7 @@ import { LobbyMountNoticeController } from '../core/LobbyMountNoticeController';
 import { LobbyRankingBoardController } from '../core/LobbyRankingBoardController';
 import { LobbyRankingBoardEntry } from '../core/LobbyRankingBoardEntry';
 import { LobbyRankingBoardView } from '../../core/systems/annual_ranking/LobbyRankingBoardView';
-import { startFunLobbyDirector } from '../fun/FunLobbyDirector';
+import { skipRecruitIntros, startFunLobbyDirector, tellRecruitIntro } from '../fun/FunLobbyDirector';
 import { HallMissionReportStack } from '../components/HallMissionReportStack';
 import { SeasonNewsPopup } from '../components/SeasonNewsPopup';
 import { DomesticOutcomeView } from '../components/DomesticOutcomeView';
@@ -269,7 +269,7 @@ import { shouldShowMentorUnlockPrompt } from '../../core/systems/MentorGuidance'
 import { buildPromotionHallGuide, buildRankUnlockPopupView, installOfficerFeatureUnlocks, lobbyActionLock, type LobbyActionLock, lockedActionToast, nextRankPreviewLine, PromotionHallGuide } from '../../core/systems/OfficerFeatureUnlocks';
 import { YEAR1_STRIP, year1StripTop } from '../core/Year1StripLayout';
 import { buildLockReason, buildYear1StripWire, lockReasonText } from '../../core/systems/Year1ProgressHint';
-import { loadRecruitLine, topRarityGeneralId } from '../../core/dialogue/RecruitLineSpeech';
+import { loadRecruitLine } from '../../core/dialogue/RecruitLineSpeech';
 import { seeGeneralFirstMet } from '../../core/dialogue/FirstMeetLobby';
 import type { RecruitLineSituation } from '../../core/dialogue/RecruitLineService';
 import { LobbyGuideQueue, type LobbyGuideItem } from '../core/LobbyGuideQueue';
@@ -421,7 +421,7 @@ import { UITemplateBinder } from '../core/UITemplateBinder';
 import { startMirrorAmbientMotion } from '../core/UIMirrorAmbientMotion';
 import { runMirrorInfusion } from '../core/UIBloodlineMirrorInfusion';
 import { buildStageAwakenedTexts, buildStageCapRaisedTexts, type MirrorStageResultTexts } from '../core/UIBloodlineMirrorStageResult';
-import { autoDuplicateLines, autoDuplicateRoutes } from '../../core/systems/FirstYearDuplicateRoutes';
+import { autoDuplicateNotice, autoDuplicateRoutes } from '../../core/systems/FirstYearDuplicateRoutes';
 import { starUpAutoOpens, summarizeStarUpBatch, type StarUpBatchEntry, type StarUpBatchSummary } from '../../core/systems/StarUpBatch';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { restoreLobbyMainUi } from '../core/LobbyHallReturn';
@@ -828,8 +828,10 @@ export class LobbyScene extends Component {
     private _gachaOwnedDuplicates: GeneralConfig[] = [];
     /** 同一次招募的升星結果先收集，迴圈結束後合併成一頁（StarUpBatch）；null 表示沒在收集 */
     private _starUpBatchBuffer: StarUpBatchEntry[] | null = null;
-    /** 第一年不自動跳頁時暫存的升星摘要，等玩家點「看升星」才開（入口尚未接 UI） */
+    /** 第一年不自動跳頁時暫存的升星摘要，等玩家在招募結果頁點「看升星」才開；下一次招募換新的 */
     private _pendingStarUpBatch: StarUpBatchSummary | null = null;
+    /** 升星頁是從招募結果頁點開的：關掉要回結果頁，不回大廳 */
+    private _starUpFromGacha = false;
 
     private _enrollGachaGenerals(generals: GeneralConfig[]): AddGeneralsResult {
         const ownedIds = services().session.duplicatePopupOwnedIds();
@@ -839,7 +841,7 @@ export class LobbyScene extends Component {
     }
 
     /** DUP-05: ask rebirth / infusion for owned duplicates, then merge rebirths into the enroll result. */
-    private async _routeGachaOwnedDuplicates(): Promise<void> {
+    private async _routeGachaOwnedDuplicates(shown: Promise<void>): Promise<void> {
         const owned = this._gachaOwnedDuplicates;
         this._gachaOwnedDuplicates = [];
         if (owned.length === 0) return;
@@ -851,6 +853,7 @@ export class LobbyScene extends Component {
         const session = services().session;
         const auto = starUpAutoOpens(session.currentYear) ? null : autoDuplicateRoutes(owned, (id) => session.starUpProgress(id));
         const starsBefore = new Map(owned.map((general) => [general.id, session.starUpProgress(general.id)?.stars ?? null]));
+        if (!auto) await shown; // 三選一等結果頁出來才開
         const choices = auto ?? await this.askDuplicatePullRoutes(owned.map((general) => ({
             id: general.id,
             name: general.name,
@@ -882,8 +885,8 @@ export class LobbyScene extends Component {
             await this._presentStarUpBatch(summarizeStarUpBatch(collected ?? []));
         }
         if (auto) {
-            this._showToast(autoDuplicateLines(auto, (id) => owned.find((general) => general.id === id)?.name ?? id,
-                (id) => starsBefore.get(id) ?? null, (id) => session.starUpProgress(id), (key, ...args) => services().i18n.t(key, ...args)).join('\n'));
+            this._gachaFlowCoordinator?.setResultNotice(autoDuplicateNotice(auto, (id) => owned.find((general) => general.id === id)?.name ?? id,
+                (id) => starsBefore.get(id) ?? null, (id) => session.starUpProgress(id), (key, ...args) => services().i18n.t(key, ...args)), this._pendingStarUpBatch !== null);
         }
         for (const general of infusionTargetsOf(owned, choices)) {
             const card = cards.get(general.id);
@@ -8072,8 +8075,9 @@ export class LobbyScene extends Component {
     }
 
     /** 抽卡成功：新武將寫進名冊並存檔，重複的只提示不重複加入 */
-    private async _onGachaPullSuccess(results: LocalGachaResultEntry[]): Promise<void> {
+    private async _onGachaPullSuccess(results: LocalGachaResultEntry[], shown: Promise<void> = Promise.resolve()): Promise<void> {
         try {
+            skipRecruitIntros(results.map((entry) => entry.general.id));
             const mentorNotes = await this._applyGachaMentorJournal(false);
             if (results[0]?.poolId === MENTOR_POOL_ID) {
                 const names = results.map((entry) => entry.general.name).join('、');
@@ -8082,15 +8086,10 @@ export class LobbyScene extends Component {
                 services().event.emit('SHOW_TOAST', { message, duration: 3 });
                 return;
             }
-            await this._routeGachaOwnedDuplicates();
-            const { added, duplicates, rebirths } = this._gachaEnrollResult ?? { added: [], duplicates: [], rebirths: [] };
+            await this._routeGachaOwnedDuplicates(shown);
+            const { duplicates, rebirths } = this._gachaEnrollResult ?? { duplicates: [], rebirths: [] };
+            // 新武將幾位與自我介紹都在結果頁上，不再另外飄字
             const parts: string[] = [];
-            // 十連只讓新入冊中稀有度最高的那位說一句招募台詞
-            const introLine = await this._recruitLineToast(topRarityGeneralId(added.map((g) => g.id), this._generals), 'recruit_intro');
-            if (introLine) parts.push(introLine);
-            if (added.length > 0) {
-                parts.push(`新增 ${added.length} 位武將入名冊`);
-            }
             if (rebirths.length > 0) {
                 const overflow = rebirths.filter((entry) => entry.overflow).length;
                 parts.push(`${rebirths.length - overflow} 位轉生`);
@@ -8265,7 +8264,7 @@ export class LobbyScene extends Component {
         ]);
 
         this._bloodlineMirrorAscensionHost = await this._mountPreviewScreenHost('BloodlineMirrorAscensionHost', 'bloodline-mirror-ascension-screen', [
-            { buttonId: 'PrimaryActionButton', handler: () => { this.returnToLobbyHall(); } },
+            { buttonId: 'PrimaryActionButton', handler: () => { this._closeStarUpPage(); } },
         ]);
 
         this._bloodlineMirrorUnownedHost = await this._mountPreviewScreenHost('BloodlineMirrorUnownedHost', 'bloodline-mirror-unowned-screen', [
@@ -9569,6 +9568,7 @@ export class LobbyScene extends Component {
 
     /** 本次升星合併成一頁：第二年起自動開；第一年只暫存，等玩家點「看升星」才開。 */
     private async _presentStarUpBatch(batch: StarUpBatchSummary | null): Promise<void> {
+        this._pendingStarUpBatch = null;
         if (!batch) return;
         if (!starUpAutoOpens(services().session.currentYear)) {
             this._pendingStarUpBatch = batch;
@@ -9581,9 +9581,15 @@ export class LobbyScene extends Component {
     public async openPendingStarUpBatch(): Promise<boolean> {
         const batch = this._pendingStarUpBatch;
         if (!batch) return false;
-        this._pendingStarUpBatch = null;
+        this._starUpFromGacha = true;
         await this._openStarUpBatch(batch);
         return true;
+    }
+
+    private _closeStarUpPage(): void {
+        if (!this._starUpFromGacha) { this.returnToLobbyHall(); return; }
+        this._starUpFromGacha = false;
+        void services().ui.close(UIID.BloodlineMirrorAscension);
     }
 
     private async _openStarUpBatch(batch: StarUpBatchSummary): Promise<void> {
@@ -10634,7 +10640,12 @@ export class LobbyScene extends Component {
             tenPullHeaderText: '本地轉蛋結果 · 十連抽',
             // 各池呈現（標題、貨幣、再抽方式）讀池設定，所有抽卡走轉蛋系統（PROG-2-9020）
             loadPools: () => this._loadDataJson<GachaConfig[]>('data/gacha-config'),
-            onAfterPullSuccess: (results) => { this._gachaPullSettled = this._onGachaPullSuccess(results); },
+            onAfterPullSuccess: (results, shown) => { this._gachaPullSettled = this._onGachaPullSuccess(results, shown); },
+            newIdsOf: (results) => results[0]?.poolId === MENTOR_POOL_ID ? null : new Set((this._gachaEnrollResult?.added ?? []).map((general) => general.id)),
+            introOf: (generalId) => tellRecruitIntro(generalId),
+            translate: (key, ...args) => services().i18n.t(key, ...args),
+            onViewStarUp: () => { void this.openPendingStarUpBatch(); },
+            onBackToLobby: () => { services().event.emit('HIDE_TOAST', { key: GACHA_SHOWCASE_TOAST_KEY }); this.returnToLobbyHall(); },
             rewardPull: () => this._gachaRewardPort,
             rewardQuote: (poolId, drawCount) => this._quoteGachaReward(poolId, drawCount),
             onRewardPulled: (outcome) => this._onGachaRewardPulled(outcome),
@@ -10655,7 +10666,6 @@ export class LobbyScene extends Component {
             },
             onShowBanner: (message) => services().event.emit('SHOW_TOAST', { message, duration: 3, key: GACHA_SHOWCASE_TOAST_KEY }),
             onClearBanner: () => services().event.emit('HIDE_TOAST', { key: GACHA_SHOWCASE_TOAST_KEY }),
-            tapContinueText: () => services().i18n.t('ui.gacha.reveal.tap_continue'),
             onWalletChanged: () => {
                 this._refreshSinglePlayerModeToggleVisuals();
                 this._refreshWalletPreviewState();

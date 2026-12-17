@@ -106,35 +106,36 @@
       "color": "gacha_pull_result_local_color_04",
       "outlineColor": "colorOutlineDark",
       "outlineWidth": 2,
-      "horizontalAlign": "CENTER",
+      "horizontalAlign": "LEFT",
       "verticalAlign": "CENTER",
       "isBold": true
     },
     "auto.gacha-pull-result.gachapullresult_hero_name": {
       "kind": "label-style",
       "font": "fonts/notosans_tc/notosans_tc",
-      "fontSize": 24,
-      "lineHeight": 34,
+      "fontSize": 30,
+      "lineHeight": 40,
       "letterSpacing": 0,
-      "color": "colorWhite",
+      "color": "gacha_pull_result_local_color_09",
       "outlineColor": "colorOutlineDark",
       "outlineWidth": 2,
-      "horizontalAlign": "CENTER",
+      "horizontalAlign": "LEFT",
       "verticalAlign": "CENTER",
-      "isBold": true
+      "isBold": true,
+      "overflow": "SHRINK"
     },
     "auto.gacha-pull-result.gachapullresult_hero_desc": {
       "kind": "label-style",
       "font": "fonts/notosans_tc/notosans_tc",
-      "fontSize": 16,
-      "lineHeight": 22,
+      "fontSize": 26,
+      "lineHeight": 36,
       "letterSpacing": 0,
-      "color": "textSecondary",
+      "color": "textPrimary",
       "outlineColor": "colorOutlineDark",
       "outlineWidth": 2,
-      "horizontalAlign": "CENTER",
-      "verticalAlign": "CENTER",
-      "overflow": "RESIZE_HEIGHT",
+      "horizontalAlign": "LEFT",
+      "verticalAlign": "TOP",
+      "overflow": "SHRINK",
       "style": "labelLg"
     },
     "auto.gacha-pull-result.gachapullresult_panel": {
@@ -260,19 +261,13 @@
       "outlineWidth": 2,
       "horizontalAlign": "LEFT",
       "verticalAlign": "CENTER",
-      "isBold": true
+      "isBold": true,
+      "overflow": "SHRINK"
     },
     "auto.gacha-pull-result.gachapullresult_close": {
-      "kind": "label-style",
-      "font": "fonts/notosans_tc/notosans_tc",
-      "fontSize": 28,
-      "lineHeight": 44,
-      "letterSpacing": 0,
-      "color": "textSecondary",
-      "outlineColor": "colorOutlineDark",
-      "outlineWidth": 2,
-      "horizontalAlign": "CENTER",
-      "verticalAlign": "CENTER"
+      "kind": "sprite-frame",
+      "path": "sprites/common/btn_close_small",
+      "spriteType": "simple"
     },
     "auto.gacha-pull-result.gachapullresult_card_0_art": {
       "kind": "gradient-rect",
@@ -3017,6 +3012,207 @@
       "outlineWidth": 2,
       "horizontalAlign": "CENTER",
       "verticalAlign": "CENTER",
+      "isBold": false
+    },
+    "auto.gacha-pull-result.gachapullresult_hero_osbox": {
+      "kind": "color-rect",
+      "color": "#1E2C3C",
+      "opacity": 1,
+      "cornerRadius": 4,
+      "borderWidth": 2,
+      "borderColor": "#688CB2"
+    },
+    "auto.gacha-pull-result.gachapullresult_hero_os": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 22,
+      "lineHeight": 30,
+      "letterSpacing": 0,
+      "color": "#A9C6E4",
+      "outlineColor": "colorOutlineDark",
+      "outlineWidth": 2,
+      "horizontalAlign": "LEFT",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK",
+      "isBold": false
+    },
+    "auto.gacha-pull-result.gachapullresult_tap_hint": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 22,
+      "lineHeight": 30,
+      "letterSpacing": 0,
+      "color": "textSecondary",
+      "outlineColor": "colorOutlineDark",
+      "outlineWidth": 2,
+      "horizontalAlign": "LEFT",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK",
+      "isBold": false
+    },
+    "auto.gacha-pull-result.gachapullresult_notice": {
+      "kind": "color-rect",
+      "color": "#33270F",
+      "opacity": 1,
+      "cornerRadius": 8,
+      "borderWidth": 2,
+      "borderColor": "#D9B04C"
+    },
+    "auto.gacha-pull-result.gachapullresult_notice_text": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 24,
+      "lineHeight": 32,
+      "letterSpacing": 0,
+      "color": "#F7E4B0",
+      "outlineColor": "colorOutlineDark",
+      "outlineWidth": 2,
+      "horizontalAlign": "LEFT",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK",
+      "isBold": true
+    },
+    "auto.gacha-pull-result.gachapullresult_view_star_up": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 22,
+      "lineHeight": 30,
+      "letterSpacing": 0,
+      "color": "#F5D27A",
+      "outlineColor": "colorOutlineDark",
+      "outlineWidth": 2,
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK",
+      "isBold": true
+    },
+    "auto.gacha-pull-result.gachapullresult_card_badge_text": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 18,
+      "lineHeight": 26,
+      "letterSpacing": 0,
+      "color": "#FFFFFF",
+      "outlineColor": "colorOutlineDark",
+      "outlineWidth": 2,
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK",
+      "isBold": true
+    },
+    "auto.gacha-pull-result.gachapullresult_card_0_badge": {
+      "kind": "color-rect",
+      "color": "#B3261E",
+      "opacity": 1,
+      "cornerRadius": 6,
+      "borderWidth": 1,
+      "borderColor": "#F2A39B"
+    },
+    "auto.gacha-pull-result.gachapullresult_card_1_badge": {
+      "kind": "color-rect",
+      "color": "#B3261E",
+      "opacity": 1,
+      "cornerRadius": 6,
+      "borderWidth": 1,
+      "borderColor": "#F2A39B"
+    },
+    "auto.gacha-pull-result.gachapullresult_card_2_badge": {
+      "kind": "color-rect",
+      "color": "#B3261E",
+      "opacity": 1,
+      "cornerRadius": 6,
+      "borderWidth": 1,
+      "borderColor": "#F2A39B"
+    },
+    "auto.gacha-pull-result.gachapullresult_card_3_badge": {
+      "kind": "color-rect",
+      "color": "#B3261E",
+      "opacity": 1,
+      "cornerRadius": 6,
+      "borderWidth": 1,
+      "borderColor": "#F2A39B"
+    },
+    "auto.gacha-pull-result.gachapullresult_card_4_badge": {
+      "kind": "color-rect",
+      "color": "#B3261E",
+      "opacity": 1,
+      "cornerRadius": 6,
+      "borderWidth": 1,
+      "borderColor": "#F2A39B"
+    },
+    "auto.gacha-pull-result.gachapullresult_card_5_badge": {
+      "kind": "color-rect",
+      "color": "#B3261E",
+      "opacity": 1,
+      "cornerRadius": 6,
+      "borderWidth": 1,
+      "borderColor": "#F2A39B"
+    },
+    "auto.gacha-pull-result.gachapullresult_card_6_badge": {
+      "kind": "color-rect",
+      "color": "#B3261E",
+      "opacity": 1,
+      "cornerRadius": 6,
+      "borderWidth": 1,
+      "borderColor": "#F2A39B"
+    },
+    "auto.gacha-pull-result.gachapullresult_card_7_badge": {
+      "kind": "color-rect",
+      "color": "#B3261E",
+      "opacity": 1,
+      "cornerRadius": 6,
+      "borderWidth": 1,
+      "borderColor": "#F2A39B"
+    },
+    "auto.gacha-pull-result.gachapullresult_card_8_badge": {
+      "kind": "color-rect",
+      "color": "#B3261E",
+      "opacity": 1,
+      "cornerRadius": 6,
+      "borderWidth": 1,
+      "borderColor": "#F2A39B"
+    },
+    "auto.gacha-pull-result.gachapullresult_card_9_badge": {
+      "kind": "color-rect",
+      "color": "#B3261E",
+      "opacity": 1,
+      "cornerRadius": 6,
+      "borderWidth": 1,
+      "borderColor": "#F2A39B"
+    },
+    "gacha.badge.new": {
+      "kind": "color-rect",
+      "color": "#B3261E",
+      "opacity": 1,
+      "cornerRadius": 6,
+      "borderWidth": 1,
+      "borderColor": "#F2A39B"
+    },
+    "gacha.badge.dup": {
+      "kind": "color-rect",
+      "color": "#7A5A12",
+      "opacity": 1,
+      "cornerRadius": 6,
+      "borderWidth": 1,
+      "borderColor": "#E2C46E"
+    },
+    "auto.gacha-pull-result.gachapullresult_star_icon": {
+      "kind": "sprite-frame",
+      "path": "sprites/ui_families/general_detail/icons/rarity_star_glow",
+      "spriteType": "simple"
+    },
+    "auto.gacha-pull-result.gachapullresult_repull_cost": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 22,
+      "lineHeight": 30,
+      "letterSpacing": 0,
+      "color": "#E8D9B5",
+      "outlineColor": "colorOutlineDark",
+      "outlineWidth": 2,
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK",
       "isBold": false
     }
   },

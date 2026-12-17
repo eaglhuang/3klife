@@ -27,71 +27,118 @@
             "name": "GachaPullResult_hero_showcase",
             "widget": {
               "top": 0,
-              "left": 20
+              "left": 0
             },
-            "width": 680,
+            "width": 1920,
             "height": 1080,
             "children": [
-              {
-                "type": "image",
-                "name": "GachaPullResult_hero_portrait",
-                "widget": {
-                  "top": 20,
-                  "left": 10
-                },
-                "_ucufId": "gacha-pull-result.hero-portrait",
-                "_visualZone": "portrait",
-                "width": 660,
-                "height": 930,
-                "objectFit": "contain",
-                "skinSlot": "auto.gacha-pull-result.gachapullresult_hero_portrait"
-              },
               {
                 "type": "panel",
                 "name": "GachaPullResult_hero_badge_box",
                 "widget": {
-                  "left": 150,
-                  "bottom": 36
+                  "left": 20,
+                  "top": 764
                 },
-                "width": 380,
-                "height": 124,
-                "layout": {
-                  "type": "vertical",
-                  "alignItems": "center",
-                  "paddingTop": 10,
-                  "paddingRight": 14,
-                  "paddingBottom": 10,
-                  "paddingLeft": 14
-                },
+                "width": 1880,
+                "height": 204,
                 "skinSlot": "auto.gacha-pull-result.gachapullresult_hero_badge_box",
                 "children": [
                   {
                     "type": "label",
-                    "name": "GachaPullResult_hero_rarity",
-                    "width": 352,
-                    "text": "✦ SSR · 絕世登場 ✦",
-                    "styleSlot": "auto.gacha-pull-result.gachapullresult_hero_rarity",
-                    "textKey": "auto.gacha-pull-result.gacha-pull-result-hero-rarity"
-                  },
-                  {
-                    "type": "label",
                     "name": "GachaPullResult_hero_name",
                     "_ucufId": "gacha-pull-result.hero-name",
-                    "width": 352,
+                    "width": 700,
                     "text": "呂布 · 奉先",
                     "styleSlot": "auto.gacha-pull-result.gachapullresult_hero_name",
                     "_contract": "general.name",
-                    "textKey": "auto.gacha-pull-result.gacha-pull-result-hero-name"
+                    "textKey": "auto.gacha-pull-result.gacha-pull-result-hero-name",
+                    "widget": {
+                      "top": 14,
+                      "left": 36
+                    },
+                    "height": 42,
+                    "fontSize": 30
+                  },
+                  {
+                    "type": "label",
+                    "name": "GachaPullResult_hero_rarity",
+                    "width": 370,
+                    "text": "SSR · 絕世登場",
+                    "styleSlot": "auto.gacha-pull-result.gachapullresult_hero_rarity",
+                    "textKey": "auto.gacha-pull-result.gacha-pull-result-hero-rarity",
+                    "widget": {
+                      "top": 14,
+                      "left": 1480
+                    },
+                    "height": 42,
+                    "fontSize": 22
                   },
                   {
                     "type": "label",
                     "name": "GachaPullResult_hero_desc",
-                    "width": 352,
+                    "width": 1808,
                     "text": "人中呂布，馬中赤兔。",
                     "styleSlot": "auto.gacha-pull-result.gachapullresult_hero_desc",
-                    "textKey": "auto.gacha-pull-result.gacha-pull-result-hero-desc"
+                    "textKey": "auto.gacha-pull-result.gacha-pull-result-hero-desc",
+                    "widget": {
+                      "top": 58,
+                      "left": 36
+                    },
+                    "height": 76,
+                    "fontSize": 26
+                  },
+                  {
+                    "type": "panel",
+                    "name": "GachaPullResult_hero_osbox",
+                    "widget": {
+                      "top": 140,
+                      "left": 28
+                    },
+                    "width": 1824,
+                    "height": 52,
+                    "skinSlot": "auto.gacha-pull-result.gachapullresult_hero_osbox",
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "GachaPullResult_hero_os",
+                        "widget": {
+                          "top": 4,
+                          "left": 18
+                        },
+                        "width": 1788,
+                        "height": 44,
+                        "text": "（心想）",
+                        "styleSlot": "auto.gacha-pull-result.gachapullresult_hero_os",
+                        "fontSize": 22
+                      }
+                    ]
+                  },
+                  {
+                    "type": "image",
+                    "name": "GachaPullResult_hero_rarity_icon",
+                    "widget": {
+                      "top": 21,
+                      "left": 1444
+                    },
+                    "width": 28,
+                    "height": 28,
+                    "skinSlot": "auto.gacha-pull-result.gachapullresult_star_icon"
                   }
                 ]
+              },
+              {
+                "type": "image",
+                "name": "GachaPullResult_hero_portrait",
+                "widget": {
+                  "top": 18,
+                  "left": 10
+                },
+                "_ucufId": "gacha-pull-result.hero-portrait",
+                "_visualZone": "portrait",
+                "width": 680,
+                "height": 746,
+                "objectFit": "contain",
+                "skinSlot": "auto.gacha-pull-result.gachapullresult_hero_portrait"
               }
             ]
           },
@@ -99,11 +146,11 @@
             "type": "panel",
             "name": "GachaPullResult_panel",
             "widget": {
-              "top": 40,
+              "top": 6,
               "left": 700
             },
             "width": 1200,
-            "height": 1000,
+            "height": 748,
             "skinSlot": "auto.gacha-pull-result.gachapullresult_panel",
             "children": [
               {
@@ -114,33 +161,44 @@
                   "left": 0
                 },
                 "width": 1196,
-                "height": 84,
+                "height": 72,
                 "skinSlot": "auto.gacha-pull-result.gachapullresult_head",
                 "children": [
                   {
                     "type": "label",
                     "name": "GachaPullResult_title",
                     "widget": {
-                      "top": 22,
+                      "top": 16,
                       "left": 36
                     },
-                    "width": 900,
+                    "width": 700,
                     "height": 40,
-                    "text": "✦ 召喚結果 · 十連 (10/10) · 最高 SSR 呂布",
+                    "text": "招募結果",
                     "styleSlot": "auto.gacha-pull-result.gachapullresult_title",
                     "textKey": "auto.gacha-pull-result.gacha-pull-result-title"
                   },
                   {
-                    "type": "label",
+                    "type": "container",
                     "name": "GachaPullResult_close",
                     "widget": {
-                      "top": 20,
+                      "top": 14,
                       "right": 28
                     },
                     "width": 44,
                     "height": 44,
-                    "text": "✕",
-                    "styleSlot": "auto.gacha-pull-result.gachapullresult_close"
+                    "children": [
+                      {
+                        "type": "image",
+                        "name": "GachaPullResult_close_icon",
+                        "widget": {
+                          "top": 2,
+                          "left": 2
+                        },
+                        "width": 40,
+                        "height": 40,
+                        "skinSlot": "auto.gacha-pull-result.gachapullresult_close"
+                      }
+                    ]
                   }
                 ]
               },
@@ -148,11 +206,11 @@
                 "type": "container",
                 "name": "GachaPullResult_grid",
                 "widget": {
-                  "top": 116,
+                  "top": 82,
                   "left": 22
                 },
                 "width": 1156,
-                "height": 660,
+                "height": 600,
                 "layout": {
                   "type": "grid",
                   "spacingX": 19,
@@ -228,6 +286,32 @@
                             "height": 20,
                             "text": "★★",
                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_0_stars"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "panel",
+                        "name": "GachaPullResult_card_0_badge",
+                        "widget": {
+                          "top": 8,
+                          "left": 8
+                        },
+                        "width": 60,
+                        "height": 28,
+                        "skinSlot": "auto.gacha-pull-result.gachapullresult_card_0_badge",
+                        "children": [
+                          {
+                            "type": "label",
+                            "name": "GachaPullResult_card_0_badge_text",
+                            "widget": {
+                              "top": 0,
+                              "left": 0
+                            },
+                            "width": 60,
+                            "height": 28,
+                            "text": "新",
+                            "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
+                            "fontSize": 18
                           }
                         ]
                       }
@@ -350,6 +434,32 @@
                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_1_stars"
                           }
                         ]
+                      },
+                      {
+                        "type": "panel",
+                        "name": "GachaPullResult_card_1_badge",
+                        "widget": {
+                          "top": 8,
+                          "left": 8
+                        },
+                        "width": 60,
+                        "height": 28,
+                        "skinSlot": "auto.gacha-pull-result.gachapullresult_card_1_badge",
+                        "children": [
+                          {
+                            "type": "label",
+                            "name": "GachaPullResult_card_1_badge_text",
+                            "widget": {
+                              "top": 0,
+                              "left": 0
+                            },
+                            "width": 60,
+                            "height": 28,
+                            "text": "新",
+                            "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
+                            "fontSize": 18
+                          }
+                        ]
                       }
                     ],
                     "skinLayers": [
@@ -468,6 +578,32 @@
                             "height": 20,
                             "text": "★★",
                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_2_stars"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "panel",
+                        "name": "GachaPullResult_card_2_badge",
+                        "widget": {
+                          "top": 8,
+                          "left": 8
+                        },
+                        "width": 60,
+                        "height": 28,
+                        "skinSlot": "auto.gacha-pull-result.gachapullresult_card_2_badge",
+                        "children": [
+                          {
+                            "type": "label",
+                            "name": "GachaPullResult_card_2_badge_text",
+                            "widget": {
+                              "top": 0,
+                              "left": 0
+                            },
+                            "width": 60,
+                            "height": 28,
+                            "text": "新",
+                            "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
+                            "fontSize": 18
                           }
                         ]
                       }
@@ -591,6 +727,32 @@
                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_3_stars"
                           }
                         ]
+                      },
+                      {
+                        "type": "panel",
+                        "name": "GachaPullResult_card_3_badge",
+                        "widget": {
+                          "top": 8,
+                          "left": 8
+                        },
+                        "width": 60,
+                        "height": 28,
+                        "skinSlot": "auto.gacha-pull-result.gachapullresult_card_3_badge",
+                        "children": [
+                          {
+                            "type": "label",
+                            "name": "GachaPullResult_card_3_badge_text",
+                            "widget": {
+                              "top": 0,
+                              "left": 0
+                            },
+                            "width": 60,
+                            "height": 28,
+                            "text": "新",
+                            "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
+                            "fontSize": 18
+                          }
+                        ]
                       }
                     ],
                     "skinLayers": [
@@ -709,6 +871,32 @@
                             "height": 20,
                             "text": "★★",
                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_4_stars"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "panel",
+                        "name": "GachaPullResult_card_4_badge",
+                        "widget": {
+                          "top": 8,
+                          "left": 8
+                        },
+                        "width": 60,
+                        "height": 28,
+                        "skinSlot": "auto.gacha-pull-result.gachapullresult_card_4_badge",
+                        "children": [
+                          {
+                            "type": "label",
+                            "name": "GachaPullResult_card_4_badge_text",
+                            "widget": {
+                              "top": 0,
+                              "left": 0
+                            },
+                            "width": 60,
+                            "height": 28,
+                            "text": "新",
+                            "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
+                            "fontSize": 18
                           }
                         ]
                       }
@@ -831,6 +1019,32 @@
                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_5_stars"
                           }
                         ]
+                      },
+                      {
+                        "type": "panel",
+                        "name": "GachaPullResult_card_5_badge",
+                        "widget": {
+                          "top": 8,
+                          "left": 8
+                        },
+                        "width": 60,
+                        "height": 28,
+                        "skinSlot": "auto.gacha-pull-result.gachapullresult_card_5_badge",
+                        "children": [
+                          {
+                            "type": "label",
+                            "name": "GachaPullResult_card_5_badge_text",
+                            "widget": {
+                              "top": 0,
+                              "left": 0
+                            },
+                            "width": 60,
+                            "height": 28,
+                            "text": "新",
+                            "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
+                            "fontSize": 18
+                          }
+                        ]
                       }
                     ],
                     "skinLayers": [
@@ -951,6 +1165,32 @@
                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_6_stars"
                           }
                         ]
+                      },
+                      {
+                        "type": "panel",
+                        "name": "GachaPullResult_card_6_badge",
+                        "widget": {
+                          "top": 8,
+                          "left": 8
+                        },
+                        "width": 60,
+                        "height": 28,
+                        "skinSlot": "auto.gacha-pull-result.gachapullresult_card_6_badge",
+                        "children": [
+                          {
+                            "type": "label",
+                            "name": "GachaPullResult_card_6_badge_text",
+                            "widget": {
+                              "top": 0,
+                              "left": 0
+                            },
+                            "width": 60,
+                            "height": 28,
+                            "text": "新",
+                            "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
+                            "fontSize": 18
+                          }
+                        ]
                       }
                     ],
                     "skinLayers": [
@@ -1069,6 +1309,32 @@
                             "height": 20,
                             "text": "★★",
                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_7_stars"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "panel",
+                        "name": "GachaPullResult_card_7_badge",
+                        "widget": {
+                          "top": 8,
+                          "left": 8
+                        },
+                        "width": 60,
+                        "height": 28,
+                        "skinSlot": "auto.gacha-pull-result.gachapullresult_card_7_badge",
+                        "children": [
+                          {
+                            "type": "label",
+                            "name": "GachaPullResult_card_7_badge_text",
+                            "widget": {
+                              "top": 0,
+                              "left": 0
+                            },
+                            "width": 60,
+                            "height": 28,
+                            "text": "新",
+                            "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
+                            "fontSize": 18
                           }
                         ]
                       }
@@ -1192,6 +1458,32 @@
                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_8_stars"
                           }
                         ]
+                      },
+                      {
+                        "type": "panel",
+                        "name": "GachaPullResult_card_8_badge",
+                        "widget": {
+                          "top": 8,
+                          "left": 8
+                        },
+                        "width": 60,
+                        "height": 28,
+                        "skinSlot": "auto.gacha-pull-result.gachapullresult_card_8_badge",
+                        "children": [
+                          {
+                            "type": "label",
+                            "name": "GachaPullResult_card_8_badge_text",
+                            "widget": {
+                              "top": 0,
+                              "left": 0
+                            },
+                            "width": 60,
+                            "height": 28,
+                            "text": "新",
+                            "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
+                            "fontSize": 18
+                          }
+                        ]
                       }
                     ],
                     "skinLayers": [
@@ -1312,6 +1604,32 @@
                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_9_stars"
                           }
                         ]
+                      },
+                      {
+                        "type": "panel",
+                        "name": "GachaPullResult_card_9_badge",
+                        "widget": {
+                          "top": 8,
+                          "left": 8
+                        },
+                        "width": 60,
+                        "height": 28,
+                        "skinSlot": "auto.gacha-pull-result.gachapullresult_card_9_badge",
+                        "children": [
+                          {
+                            "type": "label",
+                            "name": "GachaPullResult_card_9_badge_text",
+                            "widget": {
+                              "top": 0,
+                              "left": 0
+                            },
+                            "width": 60,
+                            "height": 28,
+                            "text": "新",
+                            "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
+                            "fontSize": 18
+                          }
+                        ]
                       }
                     ],
                     "skinLayers": [
@@ -1371,21 +1689,21 @@
                 "type": "container",
                 "name": "GachaPullResult_summary",
                 "widget": {
-                  "top": 800,
-                  "left": 0
+                  "top": 16,
+                  "left": 790
                 },
-                "width": 1196,
+                "width": 330,
                 "height": 40,
                 "layout": {
                   "type": "horizontal",
-                  "justifyContent": "center",
-                  "spacingX": 56
+                  "justifyContent": "end",
+                  "spacingX": 6
                 },
                 "children": [
                   {
                     "type": "container",
                     "name": "GachaPullResult_div_1",
-                    "width": 150,
+                    "width": 106,
                     "layout": {
                       "type": "horizontal",
                       "alignItems": "center",
@@ -1395,9 +1713,11 @@
                       {
                         "type": "label",
                         "name": "GachaPullResult_sum_high",
-                        "text": "SSR ×1",
+                        "text": "",
                         "styleSlot": "auto.gacha-pull-result.gachapullresult_sum_high",
-                        "textKey": "auto.gacha-pull-result.gacha-pull-result-sum-high"
+                        "textKey": "auto.gacha-pull-result.gacha-pull-result-sum-high",
+                        "height": 40,
+                        "width": 90
                       }
                     ],
                     "skinLayers": [
@@ -1409,12 +1729,13 @@
                         "width": 14,
                         "height": 14
                       }
-                    ]
+                    ],
+                    "height": 40
                   },
                   {
                     "type": "container",
                     "name": "GachaPullResult_div_3",
-                    "width": 150,
+                    "width": 106,
                     "layout": {
                       "type": "horizontal",
                       "alignItems": "center",
@@ -1424,9 +1745,11 @@
                       {
                         "type": "label",
                         "name": "GachaPullResult_sum_mid",
-                        "text": "SR ×2",
+                        "text": "",
                         "styleSlot": "auto.gacha-pull-result.gachapullresult_sum_mid",
-                        "textKey": "auto.gacha-pull-result.gacha-pull-result-sum-mid"
+                        "textKey": "auto.gacha-pull-result.gacha-pull-result-sum-mid",
+                        "height": 40,
+                        "width": 90
                       }
                     ],
                     "skinLayers": [
@@ -1438,12 +1761,13 @@
                         "width": 14,
                         "height": 14
                       }
-                    ]
+                    ],
+                    "height": 40
                   },
                   {
                     "type": "container",
                     "name": "GachaPullResult_div_5",
-                    "width": 150,
+                    "width": 106,
                     "layout": {
                       "type": "horizontal",
                       "alignItems": "center",
@@ -1453,9 +1777,11 @@
                       {
                         "type": "label",
                         "name": "GachaPullResult_sum_low",
-                        "text": "R ×7",
+                        "text": "",
                         "styleSlot": "auto.gacha-pull-result.gachapullresult_sum_low",
-                        "textKey": "auto.gacha-pull-result.gacha-pull-result-sum-low"
+                        "textKey": "auto.gacha-pull-result.gacha-pull-result-sum-low",
+                        "height": 40,
+                        "width": 90
                       }
                     ],
                     "skinLayers": [
@@ -1467,70 +1793,133 @@
                         "width": 14,
                         "height": 14
                       }
-                    ]
+                    ],
+                    "height": 40
                   }
                 ]
               },
               {
-                "type": "container",
-                "name": "GachaPullResult_footer",
+                "type": "label",
+                "name": "GachaPullResult_tap_hint",
                 "widget": {
-                  "top": 872,
-                  "left": 0
+                  "top": 690,
+                  "left": 26
                 },
-                "_ucufId": "gacha-pull-result.footer",
-                "_visualZone": "footer",
-                "width": 1196,
-                "height": 96,
-                "layout": {
-                  "type": "horizontal",
-                  "justifyContent": "center",
-                  "spacingX": 48
+                "width": 400,
+                "height": 48,
+                "text": "點「新」武將的頭像，聽他說話",
+                "styleSlot": "auto.gacha-pull-result.gachapullresult_tap_hint"
+              },
+              {
+                "type": "panel",
+                "name": "GachaPullResult_notice",
+                "widget": {
+                  "top": 690,
+                  "left": 440
                 },
+                "width": 738,
+                "height": 48,
+                "skinSlot": "auto.gacha-pull-result.gachapullresult_notice",
                 "children": [
                   {
-                    "type": "panel",
-                    "name": "GachaPullResult_back",
-                    "width": 300,
-                    "height": 80,
-                    "skinSlot": "auto.gacha-pull-result.gachapullresult_back",
-                    "children": [
-                      {
-                        "type": "label",
-                        "name": "GachaPullResult_span_1",
-                        "widget": {
-                          "left": 0,
-                          "top": 0
-                        },
-                        "text": "返回卡池",
-                        "styleSlot": "auto.gacha-pull-result.gachapullresult_span_1",
-                        "width": 300,
-                        "height": 80,
-                        "textKey": "auto.gacha-pull-result.gacha-pull-result-span-1"
-                      }
-                    ]
+                    "type": "label",
+                    "name": "GachaPullResult_notice_text",
+                    "widget": {
+                      "top": 4,
+                      "left": 18
+                    },
+                    "width": 560,
+                    "height": 40,
+                    "text": "顏良重複 → 已自動升到 ★2",
+                    "styleSlot": "auto.gacha-pull-result.gachapullresult_notice_text"
                   },
                   {
-                    "type": "panel",
-                    "name": "GachaPullResult_repull",
-                    "width": 300,
+                    "type": "label",
+                    "name": "GachaPullResult_view_star_up",
+                    "widget": {
+                      "top": 4,
+                      "left": 590
+                    },
+                    "width": 136,
+                    "height": 40,
+                    "text": "看升星",
+                    "styleSlot": "auto.gacha-pull-result.gachapullresult_view_star_up"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "container",
+            "name": "GachaPullResult_footer",
+            "widget": {
+              "top": 980,
+              "left": 700
+            },
+            "_ucufId": "gacha-pull-result.footer",
+            "_visualZone": "footer",
+            "width": 1200,
+            "height": 88,
+            "layout": {
+              "type": "horizontal",
+              "justifyContent": "end",
+              "spacingX": 24
+            },
+            "children": [
+              {
+                "type": "panel",
+                "name": "GachaPullResult_repull",
+                "width": 320,
+                "height": 80,
+                "skinSlot": "auto.gacha-pull-result.gachapullresult_back",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "GachaPullResult_span_2",
+                    "widget": {
+                      "left": 0,
+                      "top": 4
+                    },
+                    "text": "再抽十連",
+                    "styleSlot": "auto.gacha-pull-result.gachapullresult_span_1",
+                    "width": 320,
+                    "height": 44,
+                    "textKey": "auto.gacha-pull-result.gacha-pull-result-span-2"
+                  },
+                  {
+                    "type": "label",
+                    "name": "GachaPullResult_repull_cost",
+                    "widget": {
+                      "top": 44,
+                      "left": 8
+                    },
+                    "width": 304,
+                    "height": 30,
+                    "text": "花費與剩餘",
+                    "styleSlot": "auto.gacha-pull-result.gachapullresult_repull_cost",
+                    "fontSize": 19
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "GachaPullResult_back",
+                "width": 440,
+                "height": 80,
+                "skinSlot": "auto.gacha-pull-result.gachapullresult_repull",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "GachaPullResult_span_1",
+                    "widget": {
+                      "left": 0,
+                      "top": 0
+                    },
+                    "text": "回大廳",
+                    "styleSlot": "auto.gacha-pull-result.gachapullresult_span_2",
+                    "width": 440,
                     "height": 80,
-                    "skinSlot": "auto.gacha-pull-result.gachapullresult_repull",
-                    "children": [
-                      {
-                        "type": "label",
-                        "name": "GachaPullResult_span_2",
-                        "widget": {
-                          "left": 0,
-                          "top": 0
-                        },
-                        "text": "再抽十連",
-                        "styleSlot": "auto.gacha-pull-result.gachapullresult_span_2",
-                        "width": 300,
-                        "height": 80,
-                        "textKey": "auto.gacha-pull-result.gacha-pull-result-span-2"
-                      }
-                    ]
+                    "textKey": "auto.gacha-pull-result.gacha-pull-result-span-1"
                   }
                 ]
               }
@@ -1550,9 +1939,9 @@
             "zOrder": 0,
             "expand": false,
             "width": 1220,
-            "height": 1060,
+            "height": 808,
             "widget": {
-              "top": 40,
+              "top": 6,
               "left": 700
             }
           }

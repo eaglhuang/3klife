@@ -29,16 +29,16 @@ export function createFirstYearDuplicateRoutesSuite(): TestSuite {
     suite.test('一位一行字：升星、累積、滿星復生', () => {
         const line = (routes: Array<'starUp' | 'rebirth'>, before: number | null, after: DuplicateStarProgress | null): string =>
             autoDuplicateLines(routes.map((route) => ({ id: 'a', route })), () => '顏良', () => before, () => after, missing).join('|');
-        assert.equals('顏良重複 → 已自動升到 ★2', line(['starUp'], 1, at(2, 0, 2)));
-        assert.equals('顏良重複 → 同名卡 1／2，集滿升星', line(['starUp'], 2, at(2, 1, 2)));
-        assert.equals('顏良重複 → 已自動升到 ★3', line(['starUp', 'starUp', 'starUp'], 1, at(3, 0, 3)));
-        assert.equals('顏良重複 → 已自動升到 ★5|顏良重複 → 已滿 ★5，改走復生', line(['starUp', 'rebirth'], 4, null));
-        assert.equals('顏良重複 → 已滿 ★5，改走復生', line(['rebirth'], null, null));
+        assert.equals('顏良重複，1 星升到 2 星', line(['starUp'], 1, at(2, 0, 2)));
+        assert.equals('顏良重複，同名卡 1／2，集滿升星', line(['starUp'], 2, at(2, 1, 2)));
+        assert.equals('顏良重複，1 星升到 3 星', line(['starUp', 'starUp', 'starUp'], 1, at(3, 0, 3)));
+        assert.equals('顏良重複，4 星升到 5 星|顏良重複，已滿 5 星，改走復生', line(['starUp', 'rebirth'], 4, null));
+        assert.equals('顏良重複，已滿 5 星，改走復生', line(['rebirth'], null, null));
     });
 
     suite.test('有譯文就用譯文', () => {
         const lines = autoDuplicateLines([{ id: 'a', route: 'starUp' }], () => 'Yan Liang', () => 1, () => at(2, 0, 2), (key, ...args) => `${key}:${args.join('/')}`);
-        assert.equals('ui.gacha.dup.auto_star_up:Yan Liang/2', lines.join('|'));
+        assert.equals('ui.gacha.dup.auto_star_up:Yan Liang/1/2', lines.join('|'));
     });
 
     suite.test('大廳接線：第一年自動選、第二年起才問', () => {
