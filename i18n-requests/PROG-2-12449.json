@@ -1724,11 +1724,11 @@
       "note": "路人報武將位置；{0}武將名、{1}地點"
     },
     {
-      "key": "ui.passerby.recruit.09",
+      "key": "ui.passerby.recruit_str.09",
       "zhTW": "{0}身手不凡，正在{1}",
       "screen": "passerby-lookup",
       "maxWidth": 9,
-      "note": "路人報武將位置；{0}武將名、{1}地點"
+      "note": "路人報武將位置；{0}武將名、{1}地點；武力高的人才說"
     },
     {
       "key": "ui.passerby.recruit.10",
@@ -1806,6 +1806,41 @@
       "screen": "passerby-lookup",
       "maxWidth": 8,
       "note": "路人報武將位置；{0}武將名、{1}地點"
+    },
+    {
+      "key": "ui.passerby.recruit_str.s1",
+      "zhTW": "聽說{0}力大無窮，人在{1}",
+      "screen": "passerby-lookup",
+      "maxWidth": 11,
+      "note": "路人報武將位置；{0}武將名、{1}地點；武力高的人才說"
+    },
+    {
+      "key": "ui.passerby.recruit_str.s2",
+      "zhTW": "{0}武藝高強，近日在{1}",
+      "screen": "passerby-lookup",
+      "maxWidth": 10,
+      "note": "路人報武將位置；{0}武將名、{1}地點；武力高的人才說"
+    },
+    {
+      "key": "ui.passerby.recruit_int.i1",
+      "zhTW": "{0}腦袋好得很，人在{1}",
+      "screen": "passerby-lookup",
+      "maxWidth": 10,
+      "note": "路人報武將位置；{0}武將名、{1}地點；智力高的人才說"
+    },
+    {
+      "key": "ui.passerby.recruit_int.i2",
+      "zhTW": "聽聞{0}足智多謀，在{1}落腳",
+      "screen": "passerby-lookup",
+      "maxWidth": 12,
+      "note": "路人報武將位置；{0}武將名、{1}地點；智力高的人才說"
+    },
+    {
+      "key": "ui.passerby.recruit_int.i3",
+      "zhTW": "{0}滿腹經綸，正在{1}",
+      "screen": "passerby-lookup",
+      "maxWidth": 9,
+      "note": "路人報武將位置；{0}武將名、{1}地點；智力高的人才說"
     },
     {
       "key": "ui.passerby.teahouse.01",

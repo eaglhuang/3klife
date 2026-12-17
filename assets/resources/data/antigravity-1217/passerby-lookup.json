@@ -1,6 +1,6 @@
 {
   "schema": "antigravity-passerby-lookup.v1",
-  "source": "Antigravity 2026-12-17-1030 v3",
+  "source": "Antigravity 2026-12-17-1030 v3；recruit_str／recruit_int 的 5 句為 PROG-2-12451 補寫（看人說話）",
   "args": [
     "name",
     "area"
@@ -14,7 +14,6 @@
     "ui.passerby.recruit.06",
     "ui.passerby.recruit.07",
     "ui.passerby.recruit.08",
-    "ui.passerby.recruit.09",
     "ui.passerby.recruit.10",
     "ui.passerby.recruit.11",
     "ui.passerby.recruit.12",
@@ -26,6 +25,16 @@
     "ui.passerby.recruit.18",
     "ui.passerby.recruit.19",
     "ui.passerby.recruit.20"
+  ],
+  "recruit_str": [
+    "ui.passerby.recruit_str.09",
+    "ui.passerby.recruit_str.s1",
+    "ui.passerby.recruit_str.s2"
+  ],
+  "recruit_int": [
+    "ui.passerby.recruit_int.i1",
+    "ui.passerby.recruit_int.i2",
+    "ui.passerby.recruit_int.i3"
   ],
   "teahouse": [
     "ui.passerby.teahouse.01",
@@ -58,7 +67,7 @@
     "ui.passerby.recruit.06": "聽說{0}雲遊至{1}啦",
     "ui.passerby.recruit.07": "{0}大名鼎鼎，留宿{1}",
     "ui.passerby.recruit.08": "欲招攬{0}必去{1}拜訪",
-    "ui.passerby.recruit.09": "{0}身手不凡，正在{1}",
+    "ui.passerby.recruit_str.09": "{0}身手不凡，正在{1}",
     "ui.passerby.recruit.10": "尋找{0}不妨去{1}碰頭",
     "ui.passerby.recruit.11": "{0}久居{1}，盼賢才若渴",
     "ui.passerby.recruit.12": "聽聞{0}落腳於{1}多日",
@@ -70,6 +79,11 @@
     "ui.passerby.recruit.18": "欲得{0}效力速尋{1}",
     "ui.passerby.recruit.19": "{0}路過{1}切莫錯過",
     "ui.passerby.recruit.20": "訪得{0}芳蹤在{1}也",
+    "ui.passerby.recruit_str.s1": "聽說{0}力大無窮，人在{1}",
+    "ui.passerby.recruit_str.s2": "{0}武藝高強，近日在{1}",
+    "ui.passerby.recruit_int.i1": "{0}腦袋好得很，人在{1}",
+    "ui.passerby.recruit_int.i2": "聽聞{0}足智多謀，在{1}落腳",
+    "ui.passerby.recruit_int.i3": "{0}滿腹經綸，正在{1}",
     "ui.passerby.teahouse.01": "聽說{0}在{1}偷吃酒",
     "ui.passerby.teahouse.02": "{0}跑去{1}買餅啦",
     "ui.passerby.teahouse.03": "茶客說{0}在{1}打架",
