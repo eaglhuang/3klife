@@ -170,13 +170,13 @@ export function createCoreUxBattleResultSuite(): TestSuite {
         }
     });
 
-    suite.test('文字表與翻譯申請檔同值；開關預設關', () => {
+    suite.test('文字表與翻譯申請檔同值；開關開啟（直屏用）', () => {
         const file = path.resolve(__dirname, '../i18n-requests/PROG-2-12455.json');
         const req = JSON.parse(fs.readFileSync(file, 'utf8')) as { requests: { key: string; zhTW: string }[] };
         const keys = Object.keys(BATTLE_RESULT_TEXT);
         assert.equals(keys.length, req.requests.length);
         for (const r of req.requests) assert.equals((BATTLE_RESULT_TEXT as Record<string, string>)[r.key], r.zhTW);
-        assert.equals(false, BATTLE_RESULT_SWITCH.enabled);
+        assert.equals(true, BATTLE_RESULT_SWITCH.enabled);
     });
 
     return suite;
