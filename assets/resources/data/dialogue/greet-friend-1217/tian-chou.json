@@ -1,0 +1,13 @@
+{
+ "schema": "greet.v1",
+ "generalId": "tian-chou",
+ "lines": {
+  "greet_friend": [
+   "好久不見，近來可好？有空來我山裡坐坐。"
+  ],
+  "greet_friend_busy": [
+   "看你正忙，先招呼一聲，改日再聊。",
+   "辛苦了，路上小心，我這就不攔你了。"
+  ]
+ }
+}

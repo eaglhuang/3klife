@@ -1,0 +1,12 @@
+{
+ "schema": "greet.v1",
+ "generalId": "cao-zhi",
+ "lines": {
+  "greet_friend": [],
+  "greet_friend_busy": [
+   "看你忙，我不打擾，晚點再來尋你喝酒。",
+   "嗯，你先忙，改日我寫首詩送你。",
+   "點個頭就好，你忙你的，我晚些再聊。"
+  ]
+ }
+}

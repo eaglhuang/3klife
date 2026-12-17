@@ -1,0 +1,11 @@
+{
+ "schema": "greet.v1",
+ "generalId": "yuan-tan",
+ "lines": {
+  "greet_friend": [],
+  "greet_friend_busy": [
+   "見你正忙，改天再聊，先走了！",
+   "有事就先辦，我在這兒等你。"
+  ]
+ }
+}

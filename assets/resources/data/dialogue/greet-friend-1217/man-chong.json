@@ -1,0 +1,12 @@
+{
+ "schema": "greet.v1",
+ "generalId": "man-chong",
+ "lines": {
+  "greet_friend": [],
+  "greet_friend_busy": [
+   "你在忙？那我不擾你，改日再敘。",
+   "點個頭就好，辦事要緊，我先走了。",
+   "看你忙，我就不多話了，回頭再聊。"
+  ]
+ }
+}

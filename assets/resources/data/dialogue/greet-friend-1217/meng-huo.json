@@ -1,0 +1,12 @@
+{
+ "schema": "greet.v1",
+ "generalId": "meng-huo",
+ "lines": {
+  "greet_friend": [],
+  "greet_friend_busy": [
+   "你先忙，我孟獲不打擾，點個頭就走！",
+   "看你忙成這樣，改天再喝一杯，先走啦！",
+   "哎，你忙你的，我笑一笑就過去，不耽誤你！"
+  ]
+ }
+}
