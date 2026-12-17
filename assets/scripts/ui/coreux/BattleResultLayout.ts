@@ -288,27 +288,32 @@ function reportScreen(f: UxFrame, out: UxItem[], view: BattleResultView, t: Batt
     const bottom = y + h - (p ? 10 : 24);
     const left = x + z.pad;
     const full = w - z.pad * 2;
-    const colW = p ? full : (full - z.gap) / 2;
+    const hasGoals = view.goals.length > 0;
+    const colW = p || !hasGoals ? full : (full - z.gap) / 2;
     const goalsH = (g: { text: string }): number => Math.max(z.rowH, paragraphHeight(g.text, colW - (p ? 74 : 170), z.body) + 16);
-    // 三顆星怎麼拿
-    const goalsTotal = z.headH + view.goals.reduce((s, g) => s + goalsH(g) + z.gap / 2, 0) + 6;
-    const gr = { x: left, y: top, w: colW, h: p ? goalsTotal : bottom - top };
-    out.push({ k: 'box', style: 'row', ...gr });
-    out.push({ k: 'text', text: view.goalsHead, size: z.head, bold: true, color: 'hi', x: gr.x + z.pad, y: gr.y + 4, w: gr.w - z.pad * 2, h: z.headH - 4 });
-    let yy = gr.y + z.headH;
-    for (const g of view.goals) {
-        const rh = goalsH(g);
-        const badge = p ? 34 : 76;
-        out.push({ k: 'box', style: g.ok ? 'rowDone' : 'row', x: gr.x + 8, y: yy, w: gr.w - 16, h: rh });
-        out.push({ k: 'box', style: 'badge', x: gr.x + 14, y: yy + (rh - badge) / 2, w: badge, h: badge });
-        out.push({ k: 'text', text: g.mark, size: p ? 20 : 44, bold: true, color: g.ok ? 'hi' : 'red', align: 'center', valign: 'middle', x: gr.x + 14, y: yy + (rh - badge) / 2, w: badge, h: badge });
-        const tx = gr.x + 14 + badge + 10;
-        const fit = uxFitText(g.text, gr.x + gr.w - 14 - tx, rh, z.body, z.body);
-        out.push({ k: 'text', text: g.text, size: fit.size, color: 'cream', wrap: true, valign: 'top', x: tx, y: yy + (rh - fit.height) / 2, w: gr.x + gr.w - 14 - tx, h: fit.height });
-        yy += rh + z.gap / 2;
+    // 三顆星怎麼拿（沒有星級條件資料就不畫這一塊）
+    let gr = { x: left, y: top, w: colW, h: 0 };
+    if (hasGoals) {
+        const goalsTotal = z.headH + view.goals.reduce((s, g) => s + goalsH(g) + z.gap / 2, 0) + 6;
+        gr = { x: left, y: top, w: colW, h: p ? goalsTotal : bottom - top };
+        out.push({ k: 'box', style: 'row', ...gr });
+        out.push({ k: 'text', text: view.goalsHead, size: z.head, bold: true, color: 'hi', x: gr.x + z.pad, y: gr.y + 4, w: gr.w - z.pad * 2, h: z.headH - 4 });
+        let yy = gr.y + z.headH;
+        for (const g of view.goals) {
+            const rh = goalsH(g);
+            const badge = p ? 34 : 76;
+            out.push({ k: 'box', style: g.ok ? 'rowDone' : 'row', x: gr.x + 8, y: yy, w: gr.w - 16, h: rh });
+            out.push({ k: 'box', style: 'badge', x: gr.x + 14, y: yy + (rh - badge) / 2, w: badge, h: badge });
+            out.push({ k: 'text', text: g.mark, size: p ? 20 : 44, bold: true, color: g.ok ? 'ink' : 'red', align: 'center', valign: 'middle', x: gr.x + 14, y: yy + (rh - badge) / 2, w: badge, h: badge });
+            const tx = gr.x + 14 + badge + 10;
+            const fit = uxFitText(g.text, gr.x + gr.w - 14 - tx, rh, z.body, z.body);
+            out.push({ k: 'text', text: g.text, size: fit.size, color: 'cream', wrap: true, valign: 'top', x: tx, y: yy + (rh - fit.height) / 2, w: gr.x + gr.w - 14 - tx, h: fit.height });
+            yy += rh + z.gap / 2;
+        }
+
     }
     // 這場的重點
-    const kr = p ? { x: left, y: gr.y + gr.h + z.gap, w: colW, h: bottom - (gr.y + gr.h + z.gap) } : { x: left + colW + z.gap, y: top, w: colW, h: bottom - top };
+    const kr = !hasGoals ? { x: left, y: top, w: colW, h: bottom - top } : p ? { x: left, y: gr.y + gr.h + z.gap, w: colW, h: bottom - (gr.y + gr.h + z.gap) } : { x: left + colW + z.gap, y: top, w: colW, h: bottom - top };
     out.push({ k: 'box', style: 'row', ...kr });
     out.push({ k: 'text', text: view.keyHead, size: z.head, bold: true, color: 'hi', x: kr.x + z.pad, y: kr.y + 4, w: kr.w - z.pad * 2, h: z.headH - 4 });
     let ky = kr.y + z.headH;

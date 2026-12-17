@@ -4,7 +4,7 @@ import { assert, TestSuite } from './TestRunner';
 import { battleResultView, lineContradicts, rewardDestOf, safeWhyLine, type BattleResultInput } from '../assets/scripts/ui/coreux/BattleResultModel';
 import { battleResultScreen } from '../assets/scripts/ui/coreux/BattleResultLayout';
 import { BATTLE_RESULT_TEXT, battleResultText } from '../assets/scripts/ui/coreux/BattleResultText';
-import { BATTLE_RESULT_SWITCH, wireExp, wireRewards } from '../assets/scripts/ui/coreux/BattleResultWire';
+import { BATTLE_RESULT_SWITCH, battleResultInputOf, wireOutcome } from '../assets/scripts/ui/coreux/BattleResultWire';
 import { checkUxScreen, UX_TEST_SIZES } from './coreux/uxScreenCheck';
 
 const t = battleResultText();
@@ -14,7 +14,8 @@ const report = (why: string): BattleResultInput['report'] => ({
     stats: [{ key: '最強一招', value: '斷喝，共 310 傷害' }, { key: '用了幾回合', value: '8 回合' }, { key: '打倒敵人', value: '14' }, { key: '派出部隊', value: '11' }],
     why,
 });
-const exp = (n: number) => wireExp(Array.from({ length: n }, (_, i) => ({ generalId: `g${i}`, name: ['張飛', '張郃', '廖化', '夏侯惇', '許褚', '典韋'][i % 6], levelAfter: 7 + i, gained: 80 - i * 5, levelUp: i === 1, mvp: i === 0, barRatio: 0.5 })));
+const exp = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `g${i}`, name: ['張飛', '張郃', '廖化', '夏侯惇', '許褚', '典韋'][i % 6], level: 7 + i, gain: 80 - i * 5, levelUp: i === 1, mvp: i === 0, bar: 0.5 }));
+const wireRewards = (rows: { id: string; name: string; qty: number }[]) => rows.map((r) => { const dest = rewardDestOf(r.id); return { id: r.id, label: r.name, value: dest === 'bag' ? `×${r.qty}` : `+${r.qty}`, dest }; });
 const win = (nExp: number, rewards: { id: string; name: string; qty: number }[]): BattleResultInput => ({
     outcome: 'win', stars: 3, heroId: 'zhang-fei', talk: { name: '張飛', line: '俺就說吧，三兩下就打完了！' }, exp: exp(nExp), rewards: wireRewards(rewards),
     howToWin: [], whereLost: [], keep: [], report: report('我方打出 1,240、只承受 480，火力壓過敵軍。'), replayAllowed: true,
@@ -97,6 +98,76 @@ export function createCoreUxBattleResultSuite(): TestSuite {
         assert.equals('report,lobby,retry*', names(lose()));
         assert.equals('report,lobby*', names({ ...lose(), replayAllowed: false }));
         assert.equals('back', names(win(1, []), 'report'));
+    });
+
+    const victoryView = {
+        starsFilled: [true, true, false], heroGeneralId: 'zhang-fei', heroName: '張飛',
+        exp: [{ generalId: 'zhang-fei', name: '張飛', levelText: 'Lv12', gainText: '+80 經驗', barRatio: 0.7, mvpText: '首功', levelUpText: null }, { generalId: 'zhang-he', name: '張郃', levelText: 'Lv9', gainText: '+60 經驗', barRatio: 0.2, mvpText: null, levelUpText: '升級！' }],
+        loot: [{ itemId: 'food', name: '糧草', qtyText: '×120' }, { itemId: 'gold', name: '黃金', qtyText: '×80' }, { itemId: 'silver', name: '銀兩', qtyText: '×30' }, { itemId: 'bamboo', name: '竹簡', qtyText: '×1' }],
+    };
+    const base = { nextStep: null, victory: null, highlights: null, replayAllowed: true } as const;
+
+    suite.test('轉接：贏——星數、主將、經驗、獎勵標去處；戰功列進戰報，沒有的不編', () => {
+        const input = battleResultInputOf({ ...base, show: { result: 'player-win', generalId: 'x' }, verdict: '我方成功擊敗敵軍，取得大勝！\n戰報全文第二行', victory: victoryView, highlights: [{ key: '首功', value: '張飛' }, { key: '空的', value: ' ' }] });
+        assert.equals('win', input.outcome);
+        assert.equals(2, input.stars);
+        assert.equals('zhang-fei', input.heroId);
+        assert.equals('Lv12|首功|升級！', [input.exp[0].levelText, input.exp[0].badgeText, input.exp[1].gainText].join('|'));
+        assert.equals('granary,wallet,silver,bag', input.rewards.map((r) => r.dest).join());
+        assert.equals('+120|+80|+30|×1', input.rewards.map((r) => r.value).join('|'));
+        assert.equals(0, input.report.goals.length);
+        assert.equals(null, input.report.highlight);
+        assert.equals('首功', input.report.stats.map((s) => s.key).join());
+        assert.equals('我方成功擊敗敵軍，取得大勝！', input.report.why);
+        // 戰報全文第二行不進任何欄位
+        assert.isTrue(!JSON.stringify(input).includes('戰報全文'));
+        const v = battleResultView(input, 'main', t);
+        assert.equals('勝利', v.title);
+    });
+
+    suite.test('轉接：輸——勝負說明放輸在哪裡，下一步建議放怎麼贏；沒有就不畫；不放星與獎勵', () => {
+        const input = battleResultInputOf({ ...base, show: { result: 'enemy-win', generalId: 'zhang-he', cause: 'general' }, verdict: '主將倒下，我軍潰敗，再接再厲！', nextStep: '換一位更能打的主將。', victory: victoryView });
+        assert.equals('lose', input.outcome);
+        assert.equals(0, input.stars);
+        assert.equals(0, input.rewards.length + input.exp.length);
+        assert.equals('zhang-he', input.heroId);
+        assert.equals('主將倒下，我軍潰敗，再接再厲！|換一位更能打的主將。', [input.whereLost[0], input.howToWin[0]].join('|'));
+        assert.equals(0, input.keep.length);
+        const none = battleResultInputOf({ ...base, show: { result: 'defeat' } });
+        assert.equals('0|0', [none.whereLost.length, none.howToWin.length].join('|'));
+        // 沒有勝負說明時，畫面用預設句，不空白
+        assert.equals(t('ui.bresult.fallback.lose'), battleResultView(none, 'report', t).why);
+    });
+
+    suite.test('轉接：平手與撤退', () => {
+        assert.equals('draw', battleResultInputOf({ ...base, show: { result: 'draw' }, verdict: '雙方勢均力敵，不分勝負。' }).outcome);
+        assert.equals('draw', wireOutcome('stalemate'));
+        const retreat = battleResultInputOf({ ...base, show: { result: 'enemy-win', retreated: true, generalId: 'zhang-fei' }, verdict: '主動撤退，本場判定戰敗。' });
+        assert.equals('lose', retreat.outcome);
+        assert.equals('主動撤退，本場判定戰敗。', retreat.whereLost[0]);
+        assert.equals('撤退', retreat.report.why.includes('撤退') ? '撤退' : '');
+        assert.equals('lose', wireOutcome('enemy-win', true));
+        // 輸了卻帶著勝利資料（不應發生）也不畫星與獎勵
+        assert.equals(0, retreat.rewards.length);
+    });
+
+    suite.test('再打一場：沿用現行 setReplayAllowed；不可重打就沒有這顆鈕。新版主頁不含戰報全文', () => {
+        const input = battleResultInputOf({ ...base, show: { result: 'enemy-win' }, replayAllowed: false });
+        const acts = battleResultScreen(390, 844, battleResultView(input, 'main', t), t).items.flatMap((d) => (d.k === 'button' ? [d.action] : []));
+        assert.isTrue(!acts.includes('retry'));
+    });
+
+    suite.test('戰報：沒有星級條件就不畫那一塊；贏的打勾是深色', () => {
+        const none = battleResultInputOf({ ...base, show: { result: 'player-win' }, verdict: '我方成功擊敗敵軍！', victory: victoryView, highlights: [{ key: '最強一招', value: '斷喝' }] });
+        const texts = (i: BattleResultInput) => battleResultScreen(390, 844, battleResultView(i, 'report', t), t).items.flatMap((d) => (d.k === 'text' ? [d.text] : [])).join('|');
+        assert.isTrue(!texts(none).includes('三顆星怎麼拿'));
+        assert.isTrue(texts(none).includes('最強一招'));
+        const ticks = battleResultScreen(390, 844, battleResultView(win(1, []), 'report', t), t).items.filter((d) => d.k === 'text' && d.text === '✓') as { color: string }[];
+        assert.isTrue(ticks.length > 0 && ticks.every((d) => d.color === 'ink'), '勾要用深色');
+        for (const size of UX_TEST_SIZES) {
+            const { frame, items } = battleResultScreen(size.w, size.h, battleResultView(none, 'report', t), t, size.insets);
+            assert.equals('', checkUxScreen(size, frame, items).join('\n'));
+        }
     });
 
     suite.test('文字表與翻譯申請檔同值；開關預設關', () => {

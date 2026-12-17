@@ -11,7 +11,11 @@ import type { BattleResultT } from './BattleResultText';
 export type ResultOutcome = 'win' | 'lose' | 'draw';
 export type RewardDest = 'wallet' | 'silver' | 'treasury' | 'granary' | 'bag';
 
-export interface ResultExpInput { id: string; name: string; level: number; gain: number; levelUp: boolean; mvp: boolean; bar: number }
+export interface ResultExpInput {
+    id: string; name: string; level: number; gain: number; levelUp: boolean; mvp: boolean; bar: number;
+    /** 結算已翻好的字（有就直接用，不再自己組） */
+    levelText?: string; gainText?: string; badgeText?: string;
+}
 export interface ResultRewardInput { id: string; label: string; value: string; dest: RewardDest }
 export interface ResultKeepInput { label: string; value: string }
 export interface ResultStatInput { key: string; value: string }
@@ -120,9 +124,9 @@ export function battleResultView(input: BattleResultInput, mode: ResultMode, t: 
         talk: input.talk && !lineContradicts(outcome, input.talk.line) ? input.talk : null,
         expHead: t('ui.bresult.exp.head'),
         exp: shown.map((e) => ({
-            id: e.id, name: e.name, level: t('ui.bresult.exp.level', String(e.level)),
-            gain: e.levelUp ? t('ui.bresult.exp.up') : t('ui.bresult.exp.gain', String(e.gain)),
-            badge: e.mvp ? t('ui.bresult.exp.mvp') : '', bar: clamp01(e.bar),
+            id: e.id, name: e.name, level: e.levelText ?? t('ui.bresult.exp.level', String(e.level)),
+            gain: e.gainText ?? (e.levelUp ? t('ui.bresult.exp.up') : t('ui.bresult.exp.gain', String(e.gain))),
+            badge: e.badgeText ?? (e.mvp ? t('ui.bresult.exp.mvp') : ''), bar: clamp01(e.bar),
         })),
         expMore: rest > 0 ? t('ui.bresult.exp.more', String(rest)) : null,
         rewardsHead: t('ui.bresult.rewards.head'),
