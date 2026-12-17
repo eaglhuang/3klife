@@ -46,8 +46,8 @@
             "type": "label",
             "name": "LobbyMainScreen_div_1",
             "widget": {
-              "left": 740,
-              "right": 154,
+              "left": 572,
+              "right": 572,
               "top": 24,
               "bottom": 680
             },
@@ -61,8 +61,8 @@
             "type": "label",
             "name": "LobbyMainScreen_div_2",
             "widget": {
-              "left": 806,
-              "right": 220,
+              "left": 572,
+              "right": 572,
               "top": 72,
               "bottom": 663
             },
