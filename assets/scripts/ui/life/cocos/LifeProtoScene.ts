@@ -145,6 +145,9 @@ import lifeGrabDropJson from '../../../../resources/data/life-grab-drop.json';
 import { shopKeeperBusyFallback, shopKeeperSurname } from './LifeShopKeeperText';
 import type { PasserbyLineService } from '../../../core/dialogue/PasserbyLineService';
 import passerbyTalkJson from '../../../../resources/data/street-passerby-talk.json';
+import shopEntryJson from '../../../../resources/data/life-shop-entry.json';
+import { shopEntryOf, type ShopEntryFile } from '../LifeShopEntry';
+import { shopEntryScreen, type ShopEntryView } from '../../coreux/ShopEntryLayout';
 import streetPasserbyJson from '../../../../resources/data/street-passerby-backfill.provisional.json';
 
 const { ccclass } = _decorator;
@@ -628,6 +631,27 @@ export class LifeProtoScene extends Component {
     }
 
     /** 店門前的「這裡有誰」清單：店名、每位一列，「進去」「離開」；沒人在店裡寫店主在忙什麼 */
+    /** 丟到店：開店舖進入頁（資料缺就不開，只留說話） */
+    private openShopEntry(venueId: string): void {
+        const data = shopEntryOf(shopEntryJson as ShopEntryFile, venueId);
+        if (!data || this.node.getChildByName('ShopEntry')) return;
+        const view: ShopEntryView = {
+            bg: `life/scenes/${venueId}`,
+            shopName: data.name,
+            keeperName: data.keeper,
+            line: data.line,
+            actions: data.actions,
+            leaveLabel: this.tr('life.shop_roster.leave', '離開'),
+        };
+        const page = new UxPage(this.node, 'ShopEntry', ({ width, height, insets }) => shopEntryScreen(width, height, view, insets), (action) => {
+            if (action === 'leave') {
+                page.hide();
+                page.node.destroy();
+            }
+        });
+        page.render();
+    }
+
     private openShopRoster(venueId: string): void {
         if (this.node.getChildByName('ShopRoster')) return;
         const rows = shopRoster(this.actors.map((a) => ({
@@ -1482,10 +1506,13 @@ export class LifeProtoScene extends Component {
                 home();
                 say(a, this.grabLine(a, grabLineSituation(o), this.tr('life.grab.refuse', '這地方我不去，你們慢慢逛。')) ?? '');
                 return;
-            case 'venue_enter':
+            case 'venue_enter': {
                 stay();
-                say(a, this.grabLine(a, grabLineSituation(o), this.tr('life.grab.enter', '進去看看。')) ?? '');
+                const line = this.grabLine(a, grabLineSituation(o), this.tr('life.grab.enter', '進去看看。')) ?? '';
+                say(a, line);
+                this.openShopEntry(o.venueId);
                 return;
+            }
             case 'venue_meet': {
                 stay();
                 const other = this.actors.find((t) => t.id === o.occupantId);
