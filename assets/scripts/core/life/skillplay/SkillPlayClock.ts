@@ -15,6 +15,16 @@ export class SkillPlayClock {
         this.started = true;
     }
 
+    /**
+     * 開局「點一下開始」：點畫面任何地方都算開始；這一下不算玩法操作（不送進玩法）。
+     * 回傳 true＝這一下被拿去開始（呼叫端應收掉覆蓋層、不轉給操作鈕）；已開始過回傳 false。
+     */
+    public startByTap(): boolean {
+        if (this.started) return false;
+        this.started = true;
+        return true;
+    }
+
     /** 時間是否已開始走 */
     public get running(): boolean {
         return this.started;

@@ -73,6 +73,8 @@ export class LifeSkillPlayView {
     private ended = false;
     /** 玩家第一次操作前時間不走（派工-1217-1500 #1） */
     private readonly clock = new SkillPlayClock();
+    /** 開局「點一下開始」覆蓋層（第一下點擊後隱藏） */
+    private readonly startTap: Node;
     private readonly loaded: string[] = [];
     private alive = true;
 
@@ -150,6 +152,23 @@ export class LifeSkillPlayView {
             }
             this.ctrlNodes.push(n);
         }
+        // 開局「點一下開始」覆蓋層（派工-1217-1500 16:00）：蓋在最上層，第一下只開始計時、不轉給操作鈕
+        const aFull = this.area.getComponent(UITransform)!.height;
+        const tap = newUiNode('StartTap', this.area);
+        placeBox(tap, 0, 0, aw, aFull);
+        const tg = tap.addComponent(Graphics);
+        tg.fillColor = new Color(0, 0, 0, 110);
+        tg.rect(0, 0, aw, aFull);
+        tg.fill();
+        const tapLb = makeLabel(newUiNode('StartTapText', tap), 'Text', 34, new Color(255, 240, 200, 255));
+        tapLb.string = t('life.play.tap_to_start');
+        const tapOl = tapLb.node.addComponent(LabelOutline); tapOl.color = new Color(30, 20, 10, 255); tapOl.width = 4;
+        placeBox(tapLb.node.parent!, aw * 0.1, aFull * 0.4, aw * 0.8, aFull * 0.2);
+        fitLabel(tapLb, aw * 0.8, aFull * 0.2, 4);
+        tap.on(Node.EventType.TOUCH_START, () => {
+            if (this.clock.startByTap()) tap.active = false;
+        });
+        this.startTap = tap;
         const sbox = newUiNode('Status', this.area);
         placeBox(sbox, 0.02 * aw, ah + 0.1 * ah / PLAY_BAND, 0.96 * aw, 0.1 * ah / PLAY_BAND);
         this.statusLb = makeLabel(sbox, 'Text', 24, C_TEXT, 'left');

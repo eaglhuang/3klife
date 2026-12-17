@@ -19,6 +19,25 @@ export function createLifeSkillPlayIdleGateSuite(): TestSuite {
         assert.equals(0.5, c.advance(0.5), '操作後推進 dt');
     });
 
+    suite.test('點一下開始：點空白處也會開始，第一下被拿去開始、不算操作；之後的點擊才算', () => {
+        const c = new SkillPlayClock();
+        assert.isTrue(!c.running, '開局還沒開始');
+        assert.isTrue(c.startByTap(), '第一下點擊開始計時');
+        assert.isTrue(c.running, '第一下之後時間開始走');
+        assert.isTrue(!c.startByTap(), '開始後再點不再是開始');
+        assert.equals(0.5, c.advance(0.5), '開始後推進 dt');
+    });
+
+    suite.test('點一下開始：第一下不會送進玩法（開始前點擊不推進、不結束）', () => {
+        for (const e of listSkillPlays()) {
+            const inst = e.create(makeRng(`tap-${e.def.skillId}`));
+            const clock = new SkillPlayClock();
+            // 第一下：覆蓋層吃掉，玩法不收到任何 press / drag
+            assert.isTrue(clock.startByTap(), `${e.def.skillId} 第一下開始`);
+            assert.isTrue(!inst.finished(), `${e.def.skillId} 第一下後尚未結束`);
+        }
+    });
+
     suite.test('52 項「10 秒完全不動作」：閘門擋住，玩法不推進、不結束', () => {
         const games = listSkillPlays();
         assert.equals(52, games.length, '登錄 52 套');
