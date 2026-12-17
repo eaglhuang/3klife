@@ -5,6 +5,7 @@
   "layer": "Popup",
   "bundle": "lobby_ui",
   "layout": "clan-shrine-main",
+  "layoutPortrait": "clan-shrine-main.portrait",
   "skin": "clan-shrine-default",
   "validation": {
     "devices": [

@@ -66,7 +66,7 @@ export interface AcademyApi {
 
 /** 防 SL 管理器用的同步存檔快取 */
 /** 前端快取的紀錄：多帶新手引導已完成步驟 id（權威端存檔欄位 onboardingDone；PROG-2-11725） */
-export type AcademyCachedRecord = AcademySaveRecord & { onboardingDone?: string[]; borrowLedger?: AcademyBorrowLedger };
+export type AcademyCachedRecord = AcademySaveRecord & { onboardingDone?: string[]; borrowLedger?: AcademyBorrowLedger; ownSupportDeck?: (string | null)[] };
 
 export class AcademyRecordCache implements IAcademySaveStore {
     private _record: AcademyCachedRecord | null = null;
@@ -75,10 +75,13 @@ export class AcademyRecordCache implements IAcademySaveStore {
     public write(record: AcademyCachedRecord): void {
         const kept = this._record?.onboardingDone;
         const keptLedger = this._record?.borrowLedger;
+        const keptDeck = this._record?.ownSupportDeck;
         this._record = JSON.parse(JSON.stringify(record)) as AcademyCachedRecord;
         if (this._record.onboardingDone === undefined && kept !== undefined) this._record.onboardingDone = kept;
         // 借用帳本同理：引擎寫入不帶帳本，沿用快取裡的，不讓它被洗掉
         if (this._record.borrowLedger === undefined && keptLedger !== undefined) this._record.borrowLedger = keptLedger;
+        // 自有編組同理：引擎寫入不帶時沿用快取裡的
+        if (this._record.ownSupportDeck === undefined && keptDeck !== undefined) this._record.ownSupportDeck = keptDeck;
     }
 
     public read(): AcademyCachedRecord | null {

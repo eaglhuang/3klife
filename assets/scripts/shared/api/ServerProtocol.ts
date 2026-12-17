@@ -155,9 +155,16 @@ export interface AccessClaims {
 // ── 種子批次（SRV-06 §5.4；只發 B 級用的種子） ──
 
 export const SEED_BATCH_MAX = 100;
+/** 省略 count 時的批次大小（Q-SRV-12） */
+export const DEFAULT_SEED_BATCH_COUNT = 50;
 
-export interface SeedBatchRequest { v: number; reqId: string; count: number; }
-export interface SeedBatchResponse { batchId: string; seeds: number[]; issuedAt: number; serverTime: number; }
+/**
+ * purpose：批次綁定的用途（SRV-01 第 6.1 節第 2 條），格式 `^[a-z][a-z0-9_.-]{0,31}$`。
+ * 同用途還有沒用完的批次時，伺服器回同一批（不另發），避免反覆領種子挑結果（PROG-2-12472）。
+ */
+export interface SeedBatchRequest { v: number; reqId: string; purpose: string; count?: number; }
+/** usedUpto：伺服器已確認用到的 index（-1＝還沒用） */
+export interface SeedBatchResponse { batchId: string; purpose: string; seeds: number[]; usedUpto: number; issuedAt: number; serverTime: number; }
 
 // ── 內容包（SRV-06 §5.5） ──
 
