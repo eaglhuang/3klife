@@ -748,7 +748,7 @@
                       "name": "CharacterDs3TabOverview_div_43",
                       "width": 174,
                       "height": 29,
-                      "text": "升 星",
+                      "text": "星 階",
                       "styleSlot": "auto.character-ds3-tab-overview.characterds3taboverview_div_43"
                     },
                     {
@@ -756,7 +756,7 @@
                       "name": "OverviewStarHint",
                       "width": 174,
                       "height": 18,
-                      "text": "目前 4 星 · 同名武將卡 ×1 可升",
+                      "text": "同名卡 0／1",
                       "styleSlot": "auto.character-ds3-tab-overview.overviewstarhint"
                     }
                   ]
@@ -829,7 +829,7 @@
                           "name": "CharacterDs3TabOverview_span_14",
                           "width": 26,
                           "height": 37,
-                          "text": "→",
+                          "text": "›",
                           "styleSlot": "auto.character-ds3-tab-overview.characterds3taboverview_span_14"
                         }
                       ]
