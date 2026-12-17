@@ -14,6 +14,7 @@ import { destroyAlive, isAlive, runAllSafely } from '../../core/world/SafeTeardo
 import type { SeasonShowStartOptions } from './SeasonShowLayer';
 import type { WorldGeo } from './anim/WorldMapContracts';
 import { cityName } from './anim/WorldMapCityNames';
+import { cityZhFallback } from '../../../core/world/CityZhNames';
 import { nationName } from './anim/WorldMapNationNames';
 import { WorldMapFaces } from './anim/WorldMapQFaces';
 import { tr } from './anim/WorldMapI18n';
@@ -202,7 +203,7 @@ export class SeasonParadeLayer {
             cityOwner,
             cityName: (id) => {
                 const c = geo?.cityById(id);
-                return c ? cityName(c) : id;
+                return c ? cityName(c) : cityZhFallback(id);
             },
             lordName: (lord, tribe) => this._lordName(lord, tribe),
             text: t,
@@ -347,12 +348,14 @@ export class SeasonParadeLayer {
             tag.addComponent(UIOpacity);
             const g = tag.addComponent(Graphics);
             const c = this._host.geo()?.cityById(cityId);
-            const name = c ? cityName(c) : cityId;
-            const w = textW(name, 12) + 10;
-            panel(g, -w / 2, -9, w, 18, PAPER, INK, 4, 1);
-            label(tag, name, 12, 0, 0, INK);
+            const name = c ? cityName(c) : cityZhFallback(cityId);
+            // 不縮放節點（縮放會把字放大變糊）：字級與尺寸直接乘上 s 換成地圖內容單位
+            const fs = Math.max(6, Math.round(12 * s));
+            const w = textW(name, fs) + 10 * s;
+            const h = 18 * s;
+            panel(g, -w / 2, -h / 2, w, h, PAPER, INK, 4 * s, Math.max(0.5, s));
+            label(tag, name, fs, 0, 0, INK);
             tag.setPosition(p.x, p.y - 18 * s, 0);
-            tag.setScale(s, s, 1);
             this._tags.set(cityId, tag);
         }
 

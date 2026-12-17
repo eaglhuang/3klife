@@ -2,6 +2,9 @@
 import { assert, TestSuite } from '../TestRunner';
 import { buildParade, PARADE_TEXTS, MAX_SINGLE_STEPS, STEP_MIN_SEC, STEP_MAX_SEC, type ParadeInput } from '../../assets/scripts/core/world/SeasonParade';
 import type { GradedEvent } from '../../assets/scripts/core/world/SeasonShowTypes';
+import { CITY_ZH, cityZhFallback } from '../../assets/scripts/core/world/CityZhNames';
+import * as fs from 'fs';
+import * as path from 'path';
 
 const POS: Record<string, { x: number; y: number }> = {
     xuchang: { x: 0, y: 0 }, xiapi: { x: 100, y: 0 }, chenliu: { x: 10, y: 10 }, chengdu: { x: -500, y: -200 }, nanzhai: { x: -480, y: -400 },
@@ -65,6 +68,20 @@ export function createSeasonParadeSuite(): TestSuite {
         assert.isTrue(rumored.items[0].rumor);
         assert.isTrue(rumored.items[0].text.indexOf('（傳聞）') === 0);
         assert.equals(0, buildParade(input([]), {}).steps.length);
+    });
+
+    suite.test('地圖上每座城都有中文保底名，不露拼音 id（longbian／pingyang／zhuo 等）', () => {
+        const geo = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'resources', 'data', 'world-geo.v1.json'), 'utf8')) as { cities: Array<{ id: string }> };
+        assert.isTrue(geo.cities.length > 0);
+        for (const c of geo.cities) {
+            const zh = CITY_ZH[c.id];
+            assert.isTrue(typeof zh === 'string' && zh.length > 0, `缺中文名：${c.id}`);
+            assert.isTrue(zh !== c.id, `中文名不可是拼音 id：${c.id}`);
+        }
+        assert.equals('龍編', cityZhFallback('longbian'));
+        assert.equals('平陽', cityZhFallback('pingyang'));
+        assert.equals('涿', cityZhFallback('zhuo'));
+        assert.equals('安定', cityZhFallback('anding'));
     });
 
     return suite;
