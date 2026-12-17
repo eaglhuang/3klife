@@ -43,7 +43,7 @@ export function createSameNameTextsSuite(): TestSuite {
 
     suite.test('無參數按鈕字與抽卡選擇文字使用規格預設', () => {
         assert.equals('復生重練', fallbackSameNameText('UI_REVIVE_RETRAIN'));
-        assert.equals('血脈灌注', fallbackSameNameText('UI_BLOODLINE_INFUSION'));
+        assert.equals('強化英靈卡', fallbackSameNameText('UI_BLOODLINE_INFUSION'));
         assert.equals(
             '再遇故人。要讓他復生，還是讓英靈更完整？',
             fallbackSameNameText('UI_DUPLICATE_CHOICE'),

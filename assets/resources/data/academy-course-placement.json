@@ -19,6 +19,11 @@
   "rainbowFloorLastTurns": 7,
   "specialtyByGeneralId": {
     "xun-yu": "pol",
+    "zhao-yun": "str",
+    "guan-yu": "str",
+    "zhou-yu": "lea",
+    "zhuge-liang": "int",
+    "pang-tong": "int",
     "guo-jia": "int",
     "chen-qun": "pol",
     "sima-hui": "int",

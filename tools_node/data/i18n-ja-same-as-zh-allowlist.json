@@ -528,6 +528,10 @@
     "prisonerDisposal.troops",
     "prisonerDisposal.str",
     "prisonerDisposal.lea",
-    "ui.mission.ux.tab_extreme"
+    "ui.mission.ux.tab_extreme",
+    "ui.governor.ux.population",
+    "ui.governor.ux.morale",
+    "ui.governor.ux.food_base",
+    "shopChoose.price"
   ]
 }

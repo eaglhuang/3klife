@@ -209,6 +209,13 @@ export abstract class MissionScreenBase<L extends MissionPageSize> {
         return page;
     }
 
+    /** 一個畫面有好幾頁時，重畫前先把文字、按鈕、點擊區全藏起來；這次有畫到的會自己再打開 */
+    protected _clearItems(): void {
+        this._texts.forEach((label) => { label.node.active = false; });
+        this._buttons.forEach((button) => { button.node.active = false; });
+        this._hots.forEach((hot) => { hot.node.active = false; });
+    }
+
     protected _renderCell(cell: Cell, data: MissionCell, r: PickerRect, stacked: boolean): void {
         this._place(cell.node, r);
         const short = data.tone === 'short';

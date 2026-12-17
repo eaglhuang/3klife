@@ -2,6 +2,7 @@
   "schema": "academy-midterm-targets.v1",
   "id": "ACADEMY_MIDTERM_TARGETS",
   "provisional": true,
+  "disabled": "12/17 總PM裁定停用：期中門檻固定 600、第 18 回合（見 academy-growth-rules.json midtermGoal）。本分級表未接線，不使用。",
   "note": "期中考達標目標（賽馬娘式，PROG-2-12275）。難度由學堂等級（facilityLevel 0～5）決定，等級越高目標越高；數值為建議值，待 PM 校準。五維目標：合計與每項下限；技能目標：已學戰法數。獎懲：心情（clampMood 夾限）、學識點（餘額不低於 0）、教官羈絆。",
   "levels": {
     "0": { "statTotalAtLeast": 540, "statEachAtLeast": 90,  "tacticsAtLeast": 1 },
