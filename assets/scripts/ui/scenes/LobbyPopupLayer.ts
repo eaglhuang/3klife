@@ -56,6 +56,26 @@ export function isPopupCovered(children: readonly LobbyLayerChild[], hostName: s
     return children.some((c, i) => i > idx && c.active && !neutral.has(c.name));
 }
 
+/**
+ * 節點本身常駐啟用、真正看得見要看內容的宿主（PROG-2-12475）：LordInteractionHost 掛載後節點一直是 active，
+ * 面板收起時不能算擋住底下的俘虜頁；否則它被抬到最上層後，俘虜頁會永遠判成「被蓋住」、點擊全被吞掉。
+ */
+export const CONTENT_GATED_LAYER_HOSTS: readonly string[] = ['LordInteractionHost'];
+
+/**
+ * 把子節點轉成「真正看得見」的版本：常駐宿主的 active 改看 contentShown（面板實際可見與否）。
+ * 其餘節點照原樣。給 isPopupCovered／planPopupsAboveHall 用，不改節點本身。
+ */
+export function effectiveLayerChildren(
+    children: readonly LobbyLayerChild[],
+    contentShown: (name: string) => boolean,
+): LobbyLayerChild[] {
+    return children.map((c) => ({
+        name: c.name,
+        active: c.active && (!CONTENT_GATED_LAYER_HOSTS.includes(c.name) || contentShown(c.name)),
+    }));
+}
+
 /** 要玩家做決定的彈窗：開著時不能再被日報之類的資訊頁蓋上去（日報蓋在俘虜處置上，選項看不到也點不到） */
 export const LOBBY_DECISION_POPUP_HOSTS: readonly string[] = ['PrisonerPopupHost', 'DaughterRouteHost', 'MarriageProposalHost'];
 
