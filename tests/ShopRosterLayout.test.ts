@@ -6,8 +6,8 @@ import { checkUxScreen } from './coreux/uxScreenCheck';
 import { shopRosterScreen, type ShopRosterView } from '../assets/scripts/ui/coreux/ShopRosterLayout';
 
 const BASE: Omit<ShopRosterView, 'rows'> = {
-    shopName: '茶館', sub: '店裡有 3 位', keeperLine: '', more: (n) => `還有 ${n} 位`, idle: '在店裡閒坐',
-    backLabel: '離開', enterLabel: '進去', leaveLabel: '離開',
+    bg: 'life/scenes/mkt_teahouse/texture', shopName: '茶館', sub: '店裡有 3 位', keeperLine: '', keeperSurname: '王',
+    more: (n) => `還有 ${n} 位`, idle: '在店裡閒坐', enterLabel: '進去', leaveLabel: '離開',
 };
 const MANY = Array.from({ length: 12 }, (_, i) => ({ id: `g${i}`, name: `武將${i}`, activity: '喝茶，看街上來往的行人' }));
 
@@ -18,12 +18,12 @@ export function createShopRosterLayoutSuite(): TestSuite {
         const sizes = [{ w: 1920, h: 886 }, { w: 390, h: 844 }];
         const views: ShopRosterView[] = [
             { ...BASE, rows: [{ id: 'a', name: '關羽', activity: '喝茶' }, { id: 'b', name: '張飛', activity: null }] },
-            { ...BASE, sub: '店裡沒人', rows: [], keeperLine: '店主在忙：正在擦桌' },
+            { ...BASE, sub: '店裡沒人', rows: [], keeperLine: '店主：正在擦桌、換新茶葉' },
             { ...BASE, rows: MANY },
         ];
         for (const s of sizes) for (const v of views) {
             const { frame, items } = shopRosterScreen(s.w, s.h, v);
-            const errors = checkUxScreen({ w: s.w, h: s.h } as never, frame, items);
+            const errors = checkUxScreen({ w: s.w, h: s.h }, frame, items);
             assert.isTrue(errors.length === 0, errors.join('; '));
         }
     });
@@ -32,8 +32,9 @@ export function createShopRosterLayoutSuite(): TestSuite {
         const { items } = shopRosterScreen(390, 844, { ...BASE, rows: MANY });
         const more = items.some((i) => i.k === 'text' && /還有 \d+ 位/.test((i as { text: string }).text));
         assert.isTrue(more);
-        const empty = shopRosterScreen(390, 844, { ...BASE, sub: '店裡沒人', rows: [], keeperLine: '店主在忙：正在擦桌' });
-        assert.isTrue(empty.items.some((i) => i.k === 'text' && (i as { text: string }).text === '店主在忙：正在擦桌'));
+        const empty = shopRosterScreen(390, 844, { ...BASE, sub: '店裡沒人', rows: [], keeperLine: '店主：正在擦桌、換新茶葉' });
+        assert.isTrue(empty.items.some((i) => i.k === 'text' && (i as { text: string }).text === '店主：正在擦桌、換新茶葉'));
+        assert.isTrue(!empty.items.some((i) => i.k === 'button' && (i as { label?: string }).label === '離開' && (i as { name: string }).name !== 'BtnRosterLeave'));
     });
 
     return suite;
