@@ -1,0 +1,2518 @@
+{
+  "task": "PROG-2-12449",
+  "requests": [
+    {
+      "key": "ui.yearEnd.lot.01.p1",
+      "zhTW": "茶館有緣",
+      "screen": "yearEnd-lot",
+      "maxWidth": 4,
+      "note": "籤面第一句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.01.p2",
+      "zhTW": "戰場不慌",
+      "screen": "yearEnd-lot",
+      "maxWidth": 4,
+      "note": "籤面第二句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.01.say",
+      "zhTW": "坐著喝茶也能白撈一筆。",
+      "screen": "yearEnd-lot",
+      "maxWidth": 11,
+      "note": "阿米解籤，白話一句"
+    },
+    {
+      "key": "ui.yearEnd.lot.02.p1",
+      "zhTW": "寶箱常開",
+      "screen": "yearEnd-lot",
+      "maxWidth": 4,
+      "note": "籤面第一句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.02.p2",
+      "zhTW": "金幣自來",
+      "screen": "yearEnd-lot",
+      "maxWidth": 4,
+      "note": "籤面第二句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.02.say",
+      "zhTW": "財神爺天天敲你家大門。",
+      "screen": "yearEnd-lot",
+      "maxWidth": 11,
+      "note": "阿米解籤，白話一句"
+    },
+    {
+      "key": "ui.yearEnd.lot.03.p1",
+      "zhTW": "灶上粥剛滾",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第一句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.03.p2",
+      "zhTW": "炊煙迎客來",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第二句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.03.say",
+      "zhTW": "肚子剛餓就聞到香噴噴的糙米粥。",
+      "screen": "yearEnd-lot",
+      "maxWidth": 15,
+      "note": "阿米解籤，白話一句"
+    },
+    {
+      "key": "ui.yearEnd.lot.04.p1",
+      "zhTW": "偶爾迷路",
+      "screen": "yearEnd-lot",
+      "maxWidth": 4,
+      "note": "籤面第一句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.04.p2",
+      "zhTW": "遇見好康",
+      "screen": "yearEnd-lot",
+      "maxWidth": 4,
+      "note": "籤面第二句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.04.say",
+      "zhTW": "走錯路往往有意外驚喜。",
+      "screen": "yearEnd-lot",
+      "maxWidth": 11,
+      "note": "阿米解籤，白話一句"
+    },
+    {
+      "key": "ui.yearEnd.lot.05.p1",
+      "zhTW": "撿到舊草鞋",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第一句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.05.p2",
+      "zhTW": "走路步步輕",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第二句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.05.say",
+      "zhTW": "鞋跟剛好合腳，今天出門不磨腳。",
+      "screen": "yearEnd-lot",
+      "maxWidth": 15,
+      "note": "阿米解籤，白話一句"
+    },
+    {
+      "key": "ui.yearEnd.lot.06.p1",
+      "zhTW": "籬笆生小菇",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第一句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.06.p2",
+      "zhTW": "今晚添菜香",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第二句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.06.say",
+      "zhTW": "院子裡的野菇鮮嫩得恰到好處。",
+      "screen": "yearEnd-lot",
+      "maxWidth": 14,
+      "note": "阿米解籤，白話一句"
+    },
+    {
+      "key": "ui.yearEnd.lot.07.p1",
+      "zhTW": "睡到自然醒",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第一句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.07.p2",
+      "zhTW": "數錢數到手軟",
+      "screen": "yearEnd-lot",
+      "maxWidth": 6,
+      "note": "籤面第二句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.07.say",
+      "zhTW": "躺著也能把錢賺進口袋。",
+      "screen": "yearEnd-lot",
+      "maxWidth": 11,
+      "note": "阿米解籤，白話一句"
+    },
+    {
+      "key": "ui.yearEnd.lot.08.p1",
+      "zhTW": "院中母雞鳴",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第一句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.08.p2",
+      "zhTW": "雙蛋落草窠",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第二句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.08.say",
+      "zhTW": "一大早就有雙黃蛋可以煎來吃。",
+      "screen": "yearEnd-lot",
+      "maxWidth": 14,
+      "note": "阿米解籤，白話一句"
+    },
+    {
+      "key": "ui.yearEnd.lot.09.p1",
+      "zhTW": "吃飽不胖",
+      "screen": "yearEnd-lot",
+      "maxWidth": 4,
+      "note": "籤面第一句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.09.p2",
+      "zhTW": "喝水變瘦",
+      "screen": "yearEnd-lot",
+      "maxWidth": 4,
+      "note": "籤面第二句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.09.say",
+      "zhTW": "身材和美食可以全都要。",
+      "screen": "yearEnd-lot",
+      "maxWidth": 11,
+      "note": "阿米解籤，白話一句"
+    },
+    {
+      "key": "ui.yearEnd.lot.10.p1",
+      "zhTW": "井水湧甘甜",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第一句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.10.p2",
+      "zhTW": "洗面神清爽",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第二句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.10.say",
+      "zhTW": "清晨第一桶井水涼爽又甘甜。",
+      "screen": "yearEnd-lot",
+      "maxWidth": 13,
+      "note": "阿米解籤，白話一句"
+    },
+    {
+      "key": "ui.yearEnd.lot.11.p1",
+      "zhTW": "晒穀遇晴天",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第一句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.11.p2",
+      "zhTW": "風吹稻香飄",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第二句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.11.say",
+      "zhTW": "今年收成很好，晒場滿滿都是稻香。",
+      "screen": "yearEnd-lot",
+      "maxWidth": 16,
+      "note": "阿米解籤，白話一句"
+    },
+    {
+      "key": "ui.yearEnd.lot.12.p1",
+      "zhTW": "老黃牛打盹",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第一句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.12.p2",
+      "zhTW": "草料剩大半",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第二句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.12.say",
+      "zhTW": "牛兒今天特別乖，早早就吃飽歇息。",
+      "screen": "yearEnd-lot",
+      "maxWidth": 16,
+      "note": "阿米解籤，白話一句"
+    },
+    {
+      "key": "ui.yearEnd.lot.13.p1",
+      "zhTW": "補破襖針密",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第一句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.13.p2",
+      "zhTW": "寒風吹不透",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第二句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.13.say",
+      "zhTW": "縫衣服的針腳細密，穿著暖烘烘的。",
+      "screen": "yearEnd-lot",
+      "maxWidth": 16,
+      "note": "阿米解籤，白話一句"
+    },
+    {
+      "key": "ui.yearEnd.lot.14.p1",
+      "zhTW": "牆頭探紅杏",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第一句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.14.p2",
+      "zhTW": "春風拂面來",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第二句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.14.say",
+      "zhTW": "鄰居家的花枝探過來，看了心情真好。",
+      "screen": "yearEnd-lot",
+      "maxWidth": 17,
+      "note": "阿米解籤，白話一句"
+    },
+    {
+      "key": "ui.yearEnd.lot.15.p1",
+      "zhTW": "溪邊洗羅裙",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第一句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.15.p2",
+      "zhTW": "水清魚兒游",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第二句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.15.say",
+      "zhTW": "洗衣服時有小魚在腳邊游來游去。",
+      "screen": "yearEnd-lot",
+      "maxWidth": 15,
+      "note": "阿米解籤，白話一句"
+    },
+    {
+      "key": "ui.yearEnd.lot.16.p1",
+      "zhTW": "走路撿到錢",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第一句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.16.p2",
+      "zhTW": "花完又有錢",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第二句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.16.say",
+      "zhTW": "財運像流水一樣源源不絕。",
+      "screen": "yearEnd-lot",
+      "maxWidth": 12,
+      "note": "阿米解籤，白話一句"
+    },
+    {
+      "key": "ui.yearEnd.lot.17.p1",
+      "zhTW": "竹床午覺甜",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第一句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.17.p2",
+      "zhTW": "夢見吃大餅",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第二句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.17.say",
+      "zhTW": "夏日竹床上小憩，醒來口水都流了出來。",
+      "screen": "yearEnd-lot",
+      "maxWidth": 18,
+      "note": "阿米解籤，白話一句"
+    },
+    {
+      "key": "ui.yearEnd.lot.18.p1",
+      "zhTW": "木勺舀清泉",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第一句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.18.p2",
+      "zhTW": "解渴心頭涼",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第二句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.18.say",
+      "zhTW": "大汗淋漓時喝上一大瓢井水最痛快。",
+      "screen": "yearEnd-lot",
+      "maxWidth": 16,
+      "note": "阿米解籤，白話一句"
+    },
+    {
+      "key": "ui.yearEnd.lot.19.p1",
+      "zhTW": "新蒸黃米糕",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第一句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.19.p2",
+      "zhTW": "香氣飄滿巷",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第二句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.19.say",
+      "zhTW": "剛出爐的黃米糕軟糯香甜。",
+      "screen": "yearEnd-lot",
+      "maxWidth": 12,
+      "note": "阿米解籤，白話一句"
+    },
+    {
+      "key": "ui.yearEnd.lot.20.p1",
+      "zhTW": "貓咪來蹭飯",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第一句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.20.p2",
+      "zhTW": "狗狗來撒嬌",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第二句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.20.say",
+      "zhTW": "貓狗圍爐，不幹活也爽。",
+      "screen": "yearEnd-lot",
+      "maxWidth": 11,
+      "note": "阿米解籤，白話一句"
+    },
+    {
+      "key": "ui.yearEnd.lot.21.p1",
+      "zhTW": "風吹竹葉響",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第一句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.21.p2",
+      "zhTW": "雀鳥歇枝頭",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第二句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.21.say",
+      "zhTW": "坐在廊下乘涼，聽聽鳥叫也是樂事。",
+      "screen": "yearEnd-lot",
+      "maxWidth": 16,
+      "note": "阿米解籤，白話一句"
+    },
+    {
+      "key": "ui.yearEnd.lot.22.p1",
+      "zhTW": "買得好茶磚",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第一句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.22.p2",
+      "zhTW": "煮出滿屋香",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第二句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.22.say",
+      "zhTW": "今天市集買到好茶葉，泡起來真潤喉。",
+      "screen": "yearEnd-lot",
+      "maxWidth": 17,
+      "note": "阿米解籤，白話一句"
+    },
+    {
+      "key": "ui.yearEnd.lot.23.p1",
+      "zhTW": "出門遇彩虹",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第一句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.23.p2",
+      "zhTW": "回家有熱湯",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第二句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.23.say",
+      "zhTW": "溫馨又美好的日常在等你。",
+      "screen": "yearEnd-lot",
+      "maxWidth": 12,
+      "note": "阿米解籤，白話一句"
+    },
+    {
+      "key": "ui.yearEnd.lot.24.p1",
+      "zhTW": "忘記帶傘",
+      "screen": "yearEnd-lot",
+      "maxWidth": 4,
+      "note": "籤面第一句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.24.p2",
+      "zhTW": "剛好雨停",
+      "screen": "yearEnd-lot",
+      "maxWidth": 4,
+      "note": "籤面第二句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.24.say",
+      "zhTW": "運氣總是能在關鍵時刻發揮。",
+      "screen": "yearEnd-lot",
+      "maxWidth": 13,
+      "note": "阿米解籤，白話一句"
+    },
+    {
+      "key": "ui.yearEnd.lot.25.p1",
+      "zhTW": "院裡晒蘿蔔",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第一句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.25.p2",
+      "zhTW": "乾脆好下酒",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第二句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.25.say",
+      "zhTW": "自家晒的蘿蔔乾香脆爽口。",
+      "screen": "yearEnd-lot",
+      "maxWidth": 12,
+      "note": "阿米解籤，白話一句"
+    },
+    {
+      "key": "ui.yearEnd.lot.26.p1",
+      "zhTW": "新砍柴捆扎",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第一句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.26.p2",
+      "zhTW": "燒火特別旺",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第二句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.26.say",
+      "zhTW": "乾柴烈火，煮飯一下子就熟了。",
+      "screen": "yearEnd-lot",
+      "maxWidth": 14,
+      "note": "阿米解籤，白話一句"
+    },
+    {
+      "key": "ui.yearEnd.lot.27.p1",
+      "zhTW": "舊衣翻出錢",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第一句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.27.p2",
+      "zhTW": "口袋藏驚喜",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第二句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.27.say",
+      "zhTW": "意外之財讓心情超級好。",
+      "screen": "yearEnd-lot",
+      "maxWidth": 11,
+      "note": "阿米解籤，白話一句"
+    },
+    {
+      "key": "ui.yearEnd.lot.28.p1",
+      "zhTW": "肚子咕咕叫",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第一句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.28.p2",
+      "zhTW": "正好開飯局",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第二句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.28.say",
+      "zhTW": "美食和胃口完美相遇。",
+      "screen": "yearEnd-lot",
+      "maxWidth": 10,
+      "note": "阿米解籤，白話一句"
+    },
+    {
+      "key": "ui.yearEnd.lot.29.p1",
+      "zhTW": "挑水穩當當",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第一句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.29.p2",
+      "zhTW": "半滴也未灑",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第二句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.29.say",
+      "zhTW": "今天運氣真好，雙桶滿水一路平穩。",
+      "screen": "yearEnd-lot",
+      "maxWidth": 16,
+      "note": "阿米解籤，白話一句"
+    },
+    {
+      "key": "ui.yearEnd.lot.30.p1",
+      "zhTW": "廊下掛蒜頭",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第一句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.30.p2",
+      "zhTW": "蒜瓣顆顆飽",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第二句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.30.say",
+      "zhTW": "今年收的大蒜又大又辣。",
+      "screen": "yearEnd-lot",
+      "maxWidth": 11,
+      "note": "阿米解籤，白話一句"
+    },
+    {
+      "key": "ui.yearEnd.lot.31.p1",
+      "zhTW": "竹籃摘野果",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第一句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.31.p2",
+      "zhTW": "酸甜正開胃",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第二句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.31.say",
+      "zhTW": "山坡上摘的野果新鮮多汁。",
+      "screen": "yearEnd-lot",
+      "maxWidth": 12,
+      "note": "阿米解籤，白話一句"
+    },
+    {
+      "key": "ui.yearEnd.lot.32.p1",
+      "zhTW": "微風輕輕吹",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第一句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.32.p2",
+      "zhTW": "心情好放鬆",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第二句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.32.say",
+      "zhTW": "偷得浮生半日閒的悠哉。",
+      "screen": "yearEnd-lot",
+      "maxWidth": 11,
+      "note": "阿米解籤，白話一句"
+    },
+    {
+      "key": "ui.yearEnd.lot.33.p1",
+      "zhTW": "縫鞋補舊襪",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第一句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.33.p2",
+      "zhTW": "針腳整齊齊",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第二句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.33.say",
+      "zhTW": "燈火下把破洞都補得平平整整。",
+      "screen": "yearEnd-lot",
+      "maxWidth": 14,
+      "note": "阿米解籤，白話一句"
+    },
+    {
+      "key": "ui.yearEnd.lot.34.p1",
+      "zhTW": "院中晒被單",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第一句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.34.p2",
+      "zhTW": "太陽暖洋洋",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第二句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.34.say",
+      "zhTW": "蓋著晒過太陽的被子最好睡。",
+      "screen": "yearEnd-lot",
+      "maxWidth": 13,
+      "note": "阿米解籤，白話一句"
+    },
+    {
+      "key": "ui.yearEnd.lot.35.p1",
+      "zhTW": "買得好墨硯",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第一句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.35.p2",
+      "zhTW": "寫字特別順",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第二句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.35.say",
+      "zhTW": "磨出來的墨汁濃郁不暈紙。",
+      "screen": "yearEnd-lot",
+      "maxWidth": 12,
+      "note": "阿米解籤，白話一句"
+    },
+    {
+      "key": "ui.yearEnd.lot.36.p1",
+      "zhTW": "睡覺做美夢",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第一句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.36.p2",
+      "zhTW": "醒來笑出聲",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第二句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.36.say",
+      "zhTW": "連作夢都能笑醒的好日子。",
+      "screen": "yearEnd-lot",
+      "maxWidth": 12,
+      "note": "阿米解籤，白話一句"
+    },
+    {
+      "key": "ui.yearEnd.lot.37.p1",
+      "zhTW": "清泉漫石階",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第一句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.37.p2",
+      "zhTW": "赤腳踩水涼",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第二句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.37.say",
+      "zhTW": "夏天踩在清涼的水渠邊真舒服。",
+      "screen": "yearEnd-lot",
+      "maxWidth": 14,
+      "note": "阿米解籤，白話一句"
+    },
+    {
+      "key": "ui.yearEnd.lot.38.p1",
+      "zhTW": "炊煙繞村頭",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第一句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.38.p2",
+      "zhTW": "晚飯香味濃",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第二句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.38.say",
+      "zhTW": "家家戶戶飄出飯菜香，肚子咕咕叫。",
+      "screen": "yearEnd-lot",
+      "maxWidth": 16,
+      "note": "阿米解籤，白話一句"
+    },
+    {
+      "key": "ui.yearEnd.lot.39.p1",
+      "zhTW": "打掃庭院淨",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第一句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.39.p2",
+      "zhTW": "迎客笑相逢",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第二句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.39.say",
+      "zhTW": "把屋子收拾得乾乾淨淨迎賓客。",
+      "screen": "yearEnd-lot",
+      "maxWidth": 14,
+      "note": "阿米解籤，白話一句"
+    },
+    {
+      "key": "ui.yearEnd.lot.40.p1",
+      "zhTW": "新磨豆腐嫩",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第一句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.40.p2",
+      "zhTW": "沾醬最對味",
+      "screen": "yearEnd-lot",
+      "maxWidth": 5,
+      "note": "籤面第二句，直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.40.say",
+      "zhTW": "剛出爐的白嫩豆腐配上醬油真香。",
+      "screen": "yearEnd-lot",
+      "maxWidth": 15,
+      "note": "阿米解籤，白話一句"
+    },
+    {
+      "key": "ui.yearEnd.lot.grade.daji",
+      "zhTW": "大吉",
+      "screen": "yearEnd-lot",
+      "maxWidth": 2,
+      "note": "籤的等級，紅頭直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.grade.shangshang",
+      "zhTW": "上上",
+      "screen": "yearEnd-lot",
+      "maxWidth": 2,
+      "note": "籤的等級，紅頭直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.grade.shangji",
+      "zhTW": "上吉",
+      "screen": "yearEnd-lot",
+      "maxWidth": 2,
+      "note": "籤的等級，紅頭直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.grade.xiaoji",
+      "zhTW": "小吉",
+      "screen": "yearEnd-lot",
+      "maxWidth": 2,
+      "note": "籤的等級，紅頭直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.grade.ji",
+      "zhTW": "吉",
+      "screen": "yearEnd-lot",
+      "maxWidth": 1,
+      "note": "籤的等級，紅頭直書"
+    },
+    {
+      "key": "ui.yearEnd.lot.grade.zhongji",
+      "zhTW": "中吉",
+      "screen": "yearEnd-lot",
+      "maxWidth": 2,
+      "note": "籤的等級，紅頭直書"
+    },
+    {
+      "key": "ui.origin.opening.gentry.name",
+      "zhTW": "士族子弟",
+      "screen": "origin-opening",
+      "maxWidth": 4,
+      "note": "出身名"
+    },
+    {
+      "key": "ui.origin.opening.gentry.npc",
+      "zhTW": "老家僕",
+      "screen": "origin-opening",
+      "maxWidth": 3,
+      "note": "撿到主角的人"
+    },
+    {
+      "key": "ui.origin.opening.gentry.find1",
+      "zhTW": "大少爺！您可算醒了！要是老爺知道了，老奴這條老命也保不住啊！",
+      "screen": "origin-opening",
+      "maxWidth": 30,
+      "note": "撿人台詞一"
+    },
+    {
+      "key": "ui.origin.opening.gentry.find2",
+      "zhTW": "少爺您今天眼神怎麼怪怪的？莫不是昨日讀書太過，把魂讀飛了？",
+      "screen": "origin-opening",
+      "maxWidth": 29,
+      "note": "撿人台詞二"
+    },
+    {
+      "key": "ui.origin.opening.gentry.intro",
+      "zhTW": "名門望族出身，言談舉止文雅守禮，行事需多加收斂，切莫露出平日的散漫隨性。",
+      "screen": "origin-opening",
+      "maxWidth": 36,
+      "note": "出身介紹"
+    },
+    {
+      "key": "ui.origin.opening.gentry.slip",
+      "zhTW": "一不小心對長輩說了「你好你好，這廂有禮了」，結果被誇今天格外有精神。",
+      "screen": "origin-opening",
+      "maxWidth": 34,
+      "note": "說溜嘴的內心 OS"
+    },
+    {
+      "key": "ui.origin.opening.knight_errant.name",
+      "zhTW": "遊俠",
+      "screen": "origin-opening",
+      "maxWidth": 2,
+      "note": "出身名"
+    },
+    {
+      "key": "ui.origin.opening.knight_errant.npc",
+      "zhTW": "同伴",
+      "screen": "origin-opening",
+      "maxWidth": 2,
+      "note": "撿到主角的人"
+    },
+    {
+      "key": "ui.origin.opening.knight_errant.find1",
+      "zhTW": "兄弟，昨天那一記翻身漂亮！就是醒來後連我都認不得了，喝酒不？",
+      "screen": "origin-opening",
+      "maxWidth": 30,
+      "note": "撿人台詞一"
+    },
+    {
+      "key": "ui.origin.opening.knight_errant.find2",
+      "zhTW": "快別躺著了！官府的差役快追來了，咱們得趕緊換個地方躲躲！",
+      "screen": "origin-opening",
+      "maxWidth": 28,
+      "note": "撿人台詞二"
+    },
+    {
+      "key": "ui.origin.opening.knight_errant.intro",
+      "zhTW": "走江湖的豪傑，氣度豪邁灑脫，與行伍武將極易投緣，就是手頭頗為拮据。",
+      "screen": "origin-opening",
+      "maxWidth": 33,
+      "note": "出身介紹"
+    },
+    {
+      "key": "ui.origin.opening.knight_errant.slip",
+      "zhTW": "把「路見不平拔刀相助」說成了「這波我罩你，穩的」，旁人一頭霧水。",
+      "screen": "origin-opening",
+      "maxWidth": 32,
+      "note": "說溜嘴的內心 OS"
+    },
+    {
+      "key": "ui.origin.opening.merchant.name",
+      "zhTW": "商人",
+      "screen": "origin-opening",
+      "maxWidth": 2,
+      "note": "出身名"
+    },
+    {
+      "key": "ui.origin.opening.merchant.npc",
+      "zhTW": "商隊老闆",
+      "screen": "origin-opening",
+      "maxWidth": 4,
+      "note": "撿到主角的人"
+    },
+    {
+      "key": "ui.origin.opening.merchant.find1",
+      "zhTW": "小兄弟，你這暈船的毛病可真奇特，醒了就趕緊把這筆帳算清！",
+      "screen": "origin-opening",
+      "maxWidth": 28,
+      "note": "撿人台詞一"
+    },
+    {
+      "key": "ui.origin.opening.merchant.find2",
+      "zhTW": "行了行了，沒事就好！趕緊把貨物盤點好，下一站準備出發了！",
+      "screen": "origin-opening",
+      "maxWidth": 28,
+      "note": "撿人台詞二"
+    },
+    {
+      "key": "ui.origin.opening.merchant.intro",
+      "zhTW": "精打細算的商賈，家資豐厚，但常被清高士人側目，笑談渾身銅臭。",
+      "screen": "origin-opening",
+      "maxWidth": 30,
+      "note": "出身介紹"
+    },
+    {
+      "key": "ui.origin.opening.merchant.slip",
+      "zhTW": "不小心問出「請問這批貨有開發票嗎」，惹得掌櫃直納悶發票是什麼寶貝。",
+      "screen": "origin-opening",
+      "maxWidth": 33,
+      "note": "說溜嘴的內心 OS"
+    },
+    {
+      "key": "ui.origin.opening.healer.name",
+      "zhTW": "醫者",
+      "screen": "origin-opening",
+      "maxWidth": 2,
+      "note": "出身名"
+    },
+    {
+      "key": "ui.origin.opening.healer.npc",
+      "zhTW": "師父",
+      "screen": "origin-opening",
+      "maxWidth": 2,
+      "note": "撿到主角的人"
+    },
+    {
+      "key": "ui.origin.opening.healer.find1",
+      "zhTW": "徒兒，快把這碗溫開水喝了！醫者不自醫，你看看你這脈象亂得。",
+      "screen": "origin-opening",
+      "maxWidth": 29,
+      "note": "撿人台詞一"
+    },
+    {
+      "key": "ui.origin.opening.healer.find2",
+      "zhTW": "醒了就快用溫水淨手！常保潔淨，方能免受瘟毒侵擾！",
+      "screen": "origin-opening",
+      "maxWidth": 24,
+      "note": "撿人台詞二"
+    },
+    {
+      "key": "ui.origin.opening.healer.intro",
+      "zhTW": "妙手回春的郎中，一身醫術與濟世仁心被鄉鄰視為神仙祕方。",
+      "screen": "origin-opening",
+      "maxWidth": 27,
+      "note": "出身介紹"
+    },
+    {
+      "key": "ui.origin.opening.healer.slip",
+      "zhTW": "一開口就叫病人「先多喝溫水、勤洗手」，被讚不愧是神醫真懂天道。",
+      "screen": "origin-opening",
+      "maxWidth": 31,
+      "note": "說溜嘴的內心 OS"
+    },
+    {
+      "key": "ui.origin.opening.soldier.name",
+      "zhTW": "小兵",
+      "screen": "origin-opening",
+      "maxWidth": 2,
+      "note": "出身名"
+    },
+    {
+      "key": "ui.origin.opening.soldier.npc",
+      "zhTW": "袍澤",
+      "screen": "origin-opening",
+      "maxWidth": 2,
+      "note": "撿到主角的人"
+    },
+    {
+      "key": "ui.origin.opening.soldier.find1",
+      "zhTW": "兄弟，敵軍剛退！你倒好，靠在木柵欄上睡得挺香啊！",
+      "screen": "origin-opening",
+      "maxWidth": 24,
+      "note": "撿人台詞一"
+    },
+    {
+      "key": "ui.origin.opening.soldier.find2",
+      "zhTW": "快拿乾糧來！校尉點兵了，再不列隊午飯就要被隔壁營搶光了！",
+      "screen": "origin-opening",
+      "maxWidth": 28,
+      "note": "撿人台詞二"
+    },
+    {
+      "key": "ui.origin.opening.soldier.intro",
+      "zhTW": "軍中基層老兵，行事俐落聽令，在行伍軍中倍受袍澤信賴。",
+      "screen": "origin-opening",
+      "maxWidth": 26,
+      "note": "出身介紹"
+    },
+    {
+      "key": "ui.origin.opening.soldier.slip",
+      "zhTW": "喊了聲「長官好！這任務我接了」，伍長還以為是哪裡的特殊軍號。",
+      "screen": "origin-opening",
+      "maxWidth": 30,
+      "note": "說溜嘴的內心 OS"
+    },
+    {
+      "key": "ui.origin.opening.scholar.name",
+      "zhTW": "學府教師",
+      "screen": "origin-opening",
+      "maxWidth": 4,
+      "note": "出身名"
+    },
+    {
+      "key": "ui.origin.opening.scholar.npc",
+      "zhTW": "同僚",
+      "screen": "origin-opening",
+      "maxWidth": 2,
+      "note": "撿到主角的人"
+    },
+    {
+      "key": "ui.origin.opening.scholar.find1",
+      "zhTW": "夫子，今日的論語講到哪一章了？學生們還等著您去講學呢！",
+      "screen": "origin-opening",
+      "maxWidth": 27,
+      "note": "撿人台詞一"
+    },
+    {
+      "key": "ui.origin.opening.scholar.find2",
+      "zhTW": "桌上這卷竹簡您昨晚批了一半，快趁上課前把它看完吧！",
+      "screen": "origin-opening",
+      "maxWidth": 25,
+      "note": "撿人台詞二"
+    },
+    {
+      "key": "ui.origin.opening.scholar.intro",
+      "zhTW": "飽讀詩書的教書先生，談吐不凡，行事頗得士林敬重。",
+      "screen": "origin-opening",
+      "maxWidth": 24,
+      "note": "出身介紹"
+    },
+    {
+      "key": "ui.origin.opening.scholar.slip",
+      "zhTW": "講課時習慣性吐出「重點畫起來，期末必考」，學生聽得肅然起敬。",
+      "screen": "origin-opening",
+      "maxWidth": 30,
+      "note": "說溜嘴的內心 OS"
+    },
+    {
+      "key": "ui.origin.opening.blacksmith.name",
+      "zhTW": "鐵匠",
+      "screen": "origin-opening",
+      "maxWidth": 2,
+      "note": "出身名"
+    },
+    {
+      "key": "ui.origin.opening.blacksmith.npc",
+      "zhTW": "鋪子學徒",
+      "screen": "origin-opening",
+      "maxWidth": 4,
+      "note": "撿到主角的人"
+    },
+    {
+      "key": "ui.origin.opening.blacksmith.find1",
+      "zhTW": "師父！爐火正旺呢！您快來看看這把剛打好的鐵劍合不合手？",
+      "screen": "origin-opening",
+      "maxWidth": 27,
+      "note": "撿人台詞一"
+    },
+    {
+      "key": "ui.origin.opening.blacksmith.find2",
+      "zhTW": "哎唷，您昨天淬火時是不是太累了？錘子都掉爐子旁邊了！",
+      "screen": "origin-opening",
+      "maxWidth": 26,
+      "note": "撿人台詞二"
+    },
+    {
+      "key": "ui.origin.opening.blacksmith.intro",
+      "zhTW": "打鐵好手，臂力過人，一看便知諸般兵刃與機關構造。",
+      "screen": "origin-opening",
+      "maxWidth": 24,
+      "note": "出身介紹"
+    },
+    {
+      "key": "ui.origin.opening.blacksmith.slip",
+      "zhTW": "嘀咕了一句「這合金材質不行啊，得加點碳」，徒弟完全聽不懂但在旁猛點頭。",
+      "screen": "origin-opening",
+      "maxWidth": 35,
+      "note": "說溜嘴的內心 OS"
+    },
+    {
+      "key": "ui.origin.opening.carpenter.name",
+      "zhTW": "木匠",
+      "screen": "origin-opening",
+      "maxWidth": 2,
+      "note": "出身名"
+    },
+    {
+      "key": "ui.origin.opening.carpenter.npc",
+      "zhTW": "工頭",
+      "screen": "origin-opening",
+      "maxWidth": 2,
+      "note": "撿到主角的人"
+    },
+    {
+      "key": "ui.origin.opening.carpenter.find1",
+      "zhTW": "師傅，這棟宅子的梁柱榫卯已經搞定，就等您來收尾了！",
+      "screen": "origin-opening",
+      "maxWidth": 25,
+      "note": "撿人台詞一"
+    },
+    {
+      "key": "ui.origin.opening.carpenter.find2",
+      "zhTW": "快醒醒！東家催得急，今天要把魯班尺和墨斗收拾好開工！",
+      "screen": "origin-opening",
+      "maxWidth": 26,
+      "note": "撿人台詞二"
+    },
+    {
+      "key": "ui.origin.opening.carpenter.intro",
+      "zhTW": "手巧的木工師傅，精通土木營造與構造榫卯。",
+      "screen": "origin-opening",
+      "maxWidth": 20,
+      "note": "出身介紹"
+    },
+    {
+      "key": "ui.origin.opening.carpenter.slip",
+      "zhTW": "量尺寸時脫口而出「誤差小於三毫米」，工頭直誇師傅手藝精準如神仙。",
+      "screen": "origin-opening",
+      "maxWidth": 32,
+      "note": "說溜嘴的內心 OS"
+    },
+    {
+      "key": "ui.origin.opening.farmer.name",
+      "zhTW": "農家子弟",
+      "screen": "origin-opening",
+      "maxWidth": 4,
+      "note": "出身名"
+    },
+    {
+      "key": "ui.origin.opening.farmer.npc",
+      "zhTW": "鄰家老農",
+      "screen": "origin-opening",
+      "maxWidth": 4,
+      "note": "撿到主角的人"
+    },
+    {
+      "key": "ui.origin.opening.farmer.find1",
+      "zhTW": "娃娃，快醒醒！日頭都曬屁股了，田裡的水車還要你去修呢！",
+      "screen": "origin-opening",
+      "maxWidth": 27,
+      "note": "撿人台詞一"
+    },
+    {
+      "key": "ui.origin.opening.farmer.find2",
+      "zhTW": "昨晚雷聲大，老頭子還擔心你把鋤頭忘在地裡，走，趕快去看看！",
+      "screen": "origin-opening",
+      "maxWidth": 29,
+      "note": "撿人台詞二"
+    },
+    {
+      "key": "ui.origin.opening.farmer.intro",
+      "zhTW": "樸實無華的農家子，躬耕隴畝，囤有充足糧秣。",
+      "screen": "origin-opening",
+      "maxWidth": 21,
+      "note": "出身介紹"
+    },
+    {
+      "key": "ui.origin.opening.farmer.slip",
+      "zhTW": "看見豐收時嘟囔了一句「今年這波大豐收，回頭去搞精準農業」，老農笑呵呵說聽不懂但聽著喜慶。",
+      "screen": "origin-opening",
+      "maxWidth": 44,
+      "note": "說溜嘴的內心 OS"
+    },
+    {
+      "key": "ui.origin.opening.actor.name",
+      "zhTW": "伶人戲子",
+      "screen": "origin-opening",
+      "maxWidth": 4,
+      "note": "出身名"
+    },
+    {
+      "key": "ui.origin.opening.actor.npc",
+      "zhTW": "戲班班主",
+      "screen": "origin-opening",
+      "maxWidth": 4,
+      "note": "撿到主角的人"
+    },
+    {
+      "key": "ui.origin.opening.actor.find1",
+      "zhTW": "我的名角兒！快上妝！台下座無虛席，就等你的壓軸戲了！",
+      "screen": "origin-opening",
+      "maxWidth": 26,
+      "note": "撿人台詞一"
+    },
+    {
+      "key": "ui.origin.opening.actor.find2",
+      "zhTW": "別發呆了，把戲服穿好！今天這齣霸王別姬可不能砸了招牌！",
+      "screen": "origin-opening",
+      "maxWidth": 27,
+      "note": "撿人台詞二"
+    },
+    {
+      "key": "ui.origin.opening.actor.intro",
+      "zhTW": "靠演戲賣藝為生的伶人，善於察言觀色與易容偽裝。",
+      "screen": "origin-opening",
+      "maxWidth": 23,
+      "note": "出身介紹"
+    },
+    {
+      "key": "ui.origin.opening.actor.slip",
+      "zhTW": "謝幕時向台下觀眾比了個大大的愛心手勢，台下觀眾掌聲雷動直呼從沒見過這手法。",
+      "screen": "origin-opening",
+      "maxWidth": 37,
+      "note": "說溜嘴的內心 OS"
+    },
+    {
+      "key": "ui.origin.opening.monk.name",
+      "zhTW": "寺廟小和尚",
+      "screen": "origin-opening",
+      "maxWidth": 5,
+      "note": "出身名"
+    },
+    {
+      "key": "ui.origin.opening.monk.npc",
+      "zhTW": "老和尚",
+      "screen": "origin-opening",
+      "maxWidth": 3,
+      "note": "撿到主角的人"
+    },
+    {
+      "key": "ui.origin.opening.monk.find1",
+      "zhTW": "徒兒，晨鐘已經敲過三巡了，怎地還在禪房打瞌睡？",
+      "screen": "origin-opening",
+      "maxWidth": 23,
+      "note": "撿人台詞一"
+    },
+    {
+      "key": "ui.origin.opening.monk.find2",
+      "zhTW": "快去把院子裡的落葉掃了，莫要辜負了這一壺早茶與清靜。",
+      "screen": "origin-opening",
+      "maxWidth": 26,
+      "note": "撿人台詞二"
+    },
+    {
+      "key": "ui.origin.opening.monk.intro",
+      "zhTW": "古寺清修的小和尚，心如止水，言談間偶有出塵之語。",
+      "screen": "origin-opening",
+      "maxWidth": 24,
+      "note": "出身介紹"
+    },
+    {
+      "key": "ui.origin.opening.monk.slip",
+      "zhTW": "施主問人生真諦時，順口回了句「躺平就是福」，老和尚合十直呼善哉善哉。",
+      "screen": "origin-opening",
+      "maxWidth": 34,
+      "note": "說溜嘴的內心 OS"
+    },
+    {
+      "key": "ui.origin.opening.fallen_general.name",
+      "zhTW": "沒落將門",
+      "screen": "origin-opening",
+      "maxWidth": 4,
+      "note": "出身名"
+    },
+    {
+      "key": "ui.origin.opening.fallen_general.npc",
+      "zhTW": "老管家",
+      "screen": "origin-opening",
+      "maxWidth": 3,
+      "note": "撿到主角的人"
+    },
+    {
+      "key": "ui.origin.opening.fallen_general.find1",
+      "zhTW": "少主！老奴無能，府上已經沒多少銀兩了，您可得振作啊！",
+      "screen": "origin-opening",
+      "maxWidth": 26,
+      "note": "撿人台詞一"
+    },
+    {
+      "key": "ui.origin.opening.fallen_general.find2",
+      "zhTW": "這柄家傳斷槍老奴擦拭乾淨了，老爺在天之靈定會保佑少主東山再起！",
+      "screen": "origin-opening",
+      "maxWidth": 31,
+      "note": "撿人台詞二"
+    },
+    {
+      "key": "ui.origin.opening.fallen_general.intro",
+      "zhTW": "沒落的將門後代，家道中落但傲骨猶存，門生故吏尚有餘威。",
+      "screen": "origin-opening",
+      "maxWidth": 27,
+      "note": "出身介紹"
+    },
+    {
+      "key": "ui.origin.opening.fallen_general.slip",
+      "zhTW": "拿著斷槍耍了個軍體拳花架子，老管家在一旁老淚縱橫直讚虎父無犬子。",
+      "screen": "origin-opening",
+      "maxWidth": 32,
+      "note": "說溜嘴的內心 OS"
+    },
+    {
+      "key": "ui.season.transition.spring.01",
+      "zhTW": "春雷響起，驚醒偷懶肥貓。",
+      "screen": "season-transition",
+      "maxWidth": 12,
+      "note": "換季過場一句，14 字內"
+    },
+    {
+      "key": "ui.season.transition.spring.02",
+      "zhTW": "桃花滿枝，村姑笑語盈盈。",
+      "screen": "season-transition",
+      "maxWidth": 12,
+      "note": "換季過場一句，14 字內"
+    },
+    {
+      "key": "ui.season.transition.spring.03",
+      "zhTW": "燕子築巢，雙雙忙著成家。",
+      "screen": "season-transition",
+      "maxWidth": 12,
+      "note": "換季過場一句，14 字內"
+    },
+    {
+      "key": "ui.season.transition.spring.04",
+      "zhTW": "春雨綿綿，沒事別出門晃。",
+      "screen": "season-transition",
+      "maxWidth": 12,
+      "note": "換季過場一句，14 字內"
+    },
+    {
+      "key": "ui.season.transition.spring.05",
+      "zhTW": "柳絮紛飛，打個噴嚏飛天。",
+      "screen": "season-transition",
+      "maxWidth": 12,
+      "note": "換季過場一句，14 字內"
+    },
+    {
+      "key": "ui.season.transition.spring.06",
+      "zhTW": "春耕開始，老牛想請長假。",
+      "screen": "season-transition",
+      "maxWidth": 12,
+      "note": "換季過場一句，14 字內"
+    },
+    {
+      "key": "ui.season.transition.spring.07",
+      "zhTW": "暖風微醺，貓狗懶得打架。",
+      "screen": "season-transition",
+      "maxWidth": 12,
+      "note": "換季過場一句，14 字內"
+    },
+    {
+      "key": "ui.season.transition.spring.08",
+      "zhTW": "田野青青，青蛙天天開唱。",
+      "screen": "season-transition",
+      "maxWidth": 12,
+      "note": "換季過場一句，14 字內"
+    },
+    {
+      "key": "ui.season.transition.spring.09",
+      "zhTW": "春寒料峭，多穿一件保命。",
+      "screen": "season-transition",
+      "maxWidth": 12,
+      "note": "換季過場一句，14 字內"
+    },
+    {
+      "key": "ui.season.transition.spring.10",
+      "zhTW": "百花齊放，蜜蜂忙到腿軟。",
+      "screen": "season-transition",
+      "maxWidth": 12,
+      "note": "換季過場一句，14 字內"
+    },
+    {
+      "key": "ui.season.transition.summer.01",
+      "zhTW": "烈日當空，老狗熱得吐舌。",
+      "screen": "season-transition",
+      "maxWidth": 12,
+      "note": "換季過場一句，14 字內"
+    },
+    {
+      "key": "ui.season.transition.summer.02",
+      "zhTW": "蟬聲唧唧，吵得頭昏眼花。",
+      "screen": "season-transition",
+      "maxWidth": 12,
+      "note": "換季過場一句，14 字內"
+    },
+    {
+      "key": "ui.season.transition.summer.03",
+      "zhTW": "池塘荷開，青蛙跳水消暑。",
+      "screen": "season-transition",
+      "maxWidth": 12,
+      "note": "換季過場一句，14 字內"
+    },
+    {
+      "key": "ui.season.transition.summer.04",
+      "zhTW": "夏雨急猛，落湯雞滿街跑。",
+      "screen": "season-transition",
+      "maxWidth": 12,
+      "note": "換季過場一句，14 字內"
+    },
+    {
+      "key": "ui.season.transition.summer.05",
+      "zhTW": "晚風徐徐，搖扇聊八卦趣。",
+      "screen": "season-transition",
+      "maxWidth": 12,
+      "note": "換季過場一句，14 字內"
+    },
+    {
+      "key": "ui.season.transition.summer.06",
+      "zhTW": "甜瓜切開，清甜爽口透心。",
+      "screen": "season-transition",
+      "maxWidth": 12,
+      "note": "換季過場一句，14 字內"
+    },
+    {
+      "key": "ui.season.transition.summer.07",
+      "zhTW": "熱浪滾滾，樹蔭下搶涼快。",
+      "screen": "season-transition",
+      "maxWidth": 12,
+      "note": "換季過場一句，14 字內"
+    },
+    {
+      "key": "ui.season.transition.summer.08",
+      "zhTW": "螢火蟲飛，夜遊不用點燈。",
+      "screen": "season-transition",
+      "maxWidth": 12,
+      "note": "換季過場一句，14 字內"
+    },
+    {
+      "key": "ui.season.transition.summer.09",
+      "zhTW": "大汗淋漓，沖個涼水舒服。",
+      "screen": "season-transition",
+      "maxWidth": 12,
+      "note": "換季過場一句，14 字內"
+    },
+    {
+      "key": "ui.season.transition.summer.10",
+      "zhTW": "雷雨交加，躲在屋裡吃茶。",
+      "screen": "season-transition",
+      "maxWidth": 12,
+      "note": "換季過場一句，14 字內"
+    },
+    {
+      "key": "ui.season.transition.autumn.01",
+      "zhTW": "秋風送爽，稻浪金黃一片。",
+      "screen": "season-transition",
+      "maxWidth": 12,
+      "note": "換季過場一句，14 字內"
+    },
+    {
+      "key": "ui.season.transition.autumn.02",
+      "zhTW": "落葉飄零，踩上去沙沙響。",
+      "screen": "season-transition",
+      "maxWidth": 12,
+      "note": "換季過場一句，14 字內"
+    },
+    {
+      "key": "ui.season.transition.autumn.03",
+      "zhTW": "桂花飄香，滿院清香撲鼻。",
+      "screen": "season-transition",
+      "maxWidth": 12,
+      "note": "換季過場一句，14 字內"
+    },
+    {
+      "key": "ui.season.transition.autumn.04",
+      "zhTW": "天高雲淡，大雁排隊南飛。",
+      "screen": "season-transition",
+      "maxWidth": 12,
+      "note": "換季過場一句，14 字內"
+    },
+    {
+      "key": "ui.season.transition.autumn.05",
+      "zhTW": "秋收忙碌，農夫笑開大嘴。",
+      "screen": "season-transition",
+      "maxWidth": 12,
+      "note": "換季過場一句，14 字內"
+    },
+    {
+      "key": "ui.season.transition.autumn.06",
+      "zhTW": "夕陽西下，蟋蟀開始彈琴。",
+      "screen": "season-transition",
+      "maxWidth": 12,
+      "note": "換季過場一句，14 字內"
+    },
+    {
+      "key": "ui.season.transition.autumn.07",
+      "zhTW": "涼意漸濃，加件外衣防寒。",
+      "screen": "season-transition",
+      "maxWidth": 12,
+      "note": "換季過場一句，14 字內"
+    },
+    {
+      "key": "ui.season.transition.autumn.08",
+      "zhTW": "菊酒飄香，三五好友來聚。",
+      "screen": "season-transition",
+      "maxWidth": 12,
+      "note": "換季過場一句，14 字內"
+    },
+    {
+      "key": "ui.season.transition.autumn.09",
+      "zhTW": "果實累累，猴子偷笑枝頭。",
+      "screen": "season-transition",
+      "maxWidth": 12,
+      "note": "換季過場一句，14 字內"
+    },
+    {
+      "key": "ui.season.transition.autumn.10",
+      "zhTW": "月色如水，今晚適合發呆。",
+      "screen": "season-transition",
+      "maxWidth": 12,
+      "note": "換季過場一句，14 字內"
+    },
+    {
+      "key": "ui.season.transition.winter.01",
+      "zhTW": "北風呼嘯，鼻涕流個不停。",
+      "screen": "season-transition",
+      "maxWidth": 12,
+      "note": "換季過場一句，14 字內"
+    },
+    {
+      "key": "ui.season.transition.winter.02",
+      "zhTW": "大雪紛飛，關門烤火取暖。",
+      "screen": "season-transition",
+      "maxWidth": 12,
+      "note": "換季過場一句，14 字內"
+    },
+    {
+      "key": "ui.season.transition.winter.03",
+      "zhTW": "冰凍三尺，河面可以溜冰。",
+      "screen": "season-transition",
+      "maxWidth": 12,
+      "note": "換季過場一句，14 字內"
+    },
+    {
+      "key": "ui.season.transition.winter.04",
+      "zhTW": "炭火正紅，烤個芋頭真香。",
+      "screen": "season-transition",
+      "maxWidth": 12,
+      "note": "換季過場一句，14 字內"
+    },
+    {
+      "key": "ui.season.transition.winter.05",
+      "zhTW": "棉襖裹緊，出門像隻狗熊。",
+      "screen": "season-transition",
+      "maxWidth": 12,
+      "note": "換季過場一句，14 字內"
+    },
+    {
+      "key": "ui.season.transition.winter.06",
+      "zhTW": "熱湯下肚，全身暖烘烘地。",
+      "screen": "season-transition",
+      "maxWidth": 12,
+      "note": "換季過場一句，14 字內"
+    },
+    {
+      "key": "ui.season.transition.winter.07",
+      "zhTW": "雪地腳印，不知誰家偷雞。",
+      "screen": "season-transition",
+      "maxWidth": 12,
+      "note": "換季過場一句，14 字內"
+    },
+    {
+      "key": "ui.season.transition.winter.08",
+      "zhTW": "寒夜漫長，早早鑽被窩裡。",
+      "screen": "season-transition",
+      "maxWidth": 12,
+      "note": "換季過場一句，14 字內"
+    },
+    {
+      "key": "ui.season.transition.winter.09",
+      "zhTW": "梅花傲雪，開得格外鮮豔。",
+      "screen": "season-transition",
+      "maxWidth": 12,
+      "note": "換季過場一句，14 字內"
+    },
+    {
+      "key": "ui.season.transition.winter.10",
+      "zhTW": "滴水成冰，沒事別去舔鐵。",
+      "screen": "season-transition",
+      "maxWidth": 12,
+      "note": "換季過場一句，14 字內"
+    },
+    {
+      "key": "ui.passerby.recruit.01",
+      "zhTW": "聽聞{0}人在{1}，速去",
+      "screen": "passerby-lookup",
+      "maxWidth": 9,
+      "note": "路人報武將位置；{0}武將名、{1}地點"
+    },
+    {
+      "key": "ui.passerby.recruit.02",
+      "zhTW": "若得{0}助陣於{1}，穩",
+      "screen": "passerby-lookup",
+      "maxWidth": 9,
+      "note": "路人報武將位置；{0}武將名、{1}地點"
+    },
+    {
+      "key": "ui.passerby.recruit.03",
+      "zhTW": "今早{0}現身{1}，快請",
+      "screen": "passerby-lookup",
+      "maxWidth": 9,
+      "note": "路人報武將位置；{0}武將名、{1}地點"
+    },
+    {
+      "key": "ui.passerby.recruit.04",
+      "zhTW": "{0}真乃奇才，留駐於{1}",
+      "screen": "passerby-lookup",
+      "maxWidth": 10,
+      "note": "路人報武將位置；{0}武將名、{1}地點"
+    },
+    {
+      "key": "ui.passerby.recruit.05",
+      "zhTW": "主公欲求{0}，可往{1}",
+      "screen": "passerby-lookup",
+      "maxWidth": 9,
+      "note": "路人報武將位置；{0}武將名、{1}地點"
+    },
+    {
+      "key": "ui.passerby.recruit.06",
+      "zhTW": "聽說{0}雲遊至{1}啦",
+      "screen": "passerby-lookup",
+      "maxWidth": 8,
+      "note": "路人報武將位置；{0}武將名、{1}地點"
+    },
+    {
+      "key": "ui.passerby.recruit.07",
+      "zhTW": "{0}大名鼎鼎，留宿{1}",
+      "screen": "passerby-lookup",
+      "maxWidth": 9,
+      "note": "路人報武將位置；{0}武將名、{1}地點"
+    },
+    {
+      "key": "ui.passerby.recruit.08",
+      "zhTW": "欲招攬{0}必去{1}拜訪",
+      "screen": "passerby-lookup",
+      "maxWidth": 9,
+      "note": "路人報武將位置；{0}武將名、{1}地點"
+    },
+    {
+      "key": "ui.passerby.recruit_str.09",
+      "zhTW": "{0}身手不凡，正在{1}",
+      "screen": "passerby-lookup",
+      "maxWidth": 9,
+      "note": "路人報武將位置；{0}武將名、{1}地點；武力高的人才說"
+    },
+    {
+      "key": "ui.passerby.recruit.10",
+      "zhTW": "尋找{0}不妨去{1}碰頭",
+      "screen": "passerby-lookup",
+      "maxWidth": 9,
+      "note": "路人報武將位置；{0}武將名、{1}地點"
+    },
+    {
+      "key": "ui.passerby.recruit.11",
+      "zhTW": "{0}久居{1}，盼賢才若渴",
+      "screen": "passerby-lookup",
+      "maxWidth": 10,
+      "note": "路人報武將位置；{0}武將名、{1}地點"
+    },
+    {
+      "key": "ui.passerby.recruit.12",
+      "zhTW": "聽聞{0}落腳於{1}多日",
+      "screen": "passerby-lookup",
+      "maxWidth": 9,
+      "note": "路人報武將位置；{0}武將名、{1}地點"
+    },
+    {
+      "key": "ui.passerby.recruit.13",
+      "zhTW": "想請{0}出山得去{1}迎",
+      "screen": "passerby-lookup",
+      "maxWidth": 9,
+      "note": "路人報武將位置；{0}武將名、{1}地點"
+    },
+    {
+      "key": "ui.passerby.recruit.14",
+      "zhTW": "{0}目前歇息在{1}館驛",
+      "screen": "passerby-lookup",
+      "maxWidth": 9,
+      "note": "路人報武將位置；{0}武將名、{1}地點"
+    },
+    {
+      "key": "ui.passerby.recruit.15",
+      "zhTW": "若求{0}可赴{1}相候",
+      "screen": "passerby-lookup",
+      "maxWidth": 8,
+      "note": "路人報武將位置；{0}武將名、{1}地點"
+    },
+    {
+      "key": "ui.passerby.recruit.16",
+      "zhTW": "聽聞{0}在{1}廣交豪傑",
+      "screen": "passerby-lookup",
+      "maxWidth": 9,
+      "note": "路人報武將位置；{0}武將名、{1}地點"
+    },
+    {
+      "key": "ui.passerby.recruit.17",
+      "zhTW": "{0}風骨清高，寄居{1}",
+      "screen": "passerby-lookup",
+      "maxWidth": 9,
+      "note": "路人報武將位置；{0}武將名、{1}地點"
+    },
+    {
+      "key": "ui.passerby.recruit.18",
+      "zhTW": "欲得{0}效力速尋{1}",
+      "screen": "passerby-lookup",
+      "maxWidth": 8,
+      "note": "路人報武將位置；{0}武將名、{1}地點"
+    },
+    {
+      "key": "ui.passerby.recruit.19",
+      "zhTW": "{0}路過{1}切莫錯過",
+      "screen": "passerby-lookup",
+      "maxWidth": 8,
+      "note": "路人報武將位置；{0}武將名、{1}地點"
+    },
+    {
+      "key": "ui.passerby.recruit.20",
+      "zhTW": "訪得{0}芳蹤在{1}也",
+      "screen": "passerby-lookup",
+      "maxWidth": 8,
+      "note": "路人報武將位置；{0}武將名、{1}地點"
+    },
+    {
+      "key": "ui.passerby.recruit_str.s1",
+      "zhTW": "聽說{0}力大無窮，人在{1}",
+      "screen": "passerby-lookup",
+      "maxWidth": 11,
+      "note": "路人報武將位置；{0}武將名、{1}地點；武力高的人才說"
+    },
+    {
+      "key": "ui.passerby.recruit_str.s2",
+      "zhTW": "{0}武藝高強，近日在{1}",
+      "screen": "passerby-lookup",
+      "maxWidth": 10,
+      "note": "路人報武將位置；{0}武將名、{1}地點；武力高的人才說"
+    },
+    {
+      "key": "ui.passerby.recruit_int.i1",
+      "zhTW": "{0}腦袋好得很，人在{1}",
+      "screen": "passerby-lookup",
+      "maxWidth": 10,
+      "note": "路人報武將位置；{0}武將名、{1}地點；智力高的人才說"
+    },
+    {
+      "key": "ui.passerby.recruit_int.i2",
+      "zhTW": "聽聞{0}足智多謀，在{1}落腳",
+      "screen": "passerby-lookup",
+      "maxWidth": 12,
+      "note": "路人報武將位置；{0}武將名、{1}地點；智力高的人才說"
+    },
+    {
+      "key": "ui.passerby.recruit_int.i3",
+      "zhTW": "{0}滿腹經綸，正在{1}",
+      "screen": "passerby-lookup",
+      "maxWidth": 9,
+      "note": "路人報武將位置；{0}武將名、{1}地點；智力高的人才說"
+    },
+    {
+      "key": "ui.passerby.teahouse.01",
+      "zhTW": "聽說{0}在{1}偷吃酒",
+      "screen": "passerby-lookup",
+      "maxWidth": 8,
+      "note": "路人報武將位置；{0}武將名、{1}地點"
+    },
+    {
+      "key": "ui.passerby.teahouse.02",
+      "zhTW": "{0}跑去{1}買餅啦",
+      "screen": "passerby-lookup",
+      "maxWidth": 7,
+      "note": "路人報武將位置；{0}武將名、{1}地點"
+    },
+    {
+      "key": "ui.passerby.teahouse.03",
+      "zhTW": "茶客說{0}在{1}打架",
+      "screen": "passerby-lookup",
+      "maxWidth": 8,
+      "note": "路人報武將位置；{0}武將名、{1}地點"
+    },
+    {
+      "key": "ui.passerby.teahouse.04",
+      "zhTW": "嘿！{0}昨天在{1}跌倒",
+      "screen": "passerby-lookup",
+      "maxWidth": 9,
+      "note": "路人報武將位置；{0}武將名、{1}地點"
+    },
+    {
+      "key": "ui.passerby.teahouse.05",
+      "zhTW": "{0}在{1}跟人鬥嘴鼓",
+      "screen": "passerby-lookup",
+      "maxWidth": 8,
+      "note": "路人報武將位置；{0}武將名、{1}地點"
+    },
+    {
+      "key": "ui.passerby.teahouse.06",
+      "zhTW": "聽聞{0}在{1}弄丟錢",
+      "screen": "passerby-lookup",
+      "maxWidth": 8,
+      "note": "路人報武將位置；{0}武將名、{1}地點"
+    },
+    {
+      "key": "ui.passerby.teahouse.07",
+      "zhTW": "{0}跑去{1}看戲囉",
+      "screen": "passerby-lookup",
+      "maxWidth": 7,
+      "note": "路人報武將位置；{0}武將名、{1}地點"
+    },
+    {
+      "key": "ui.passerby.teahouse.08",
+      "zhTW": "有人見{0}在{1}發呆",
+      "screen": "passerby-lookup",
+      "maxWidth": 8,
+      "note": "路人報武將位置；{0}武將名、{1}地點"
+    },
+    {
+      "key": "ui.passerby.teahouse.09",
+      "zhTW": "{0}在{1}喝茶嫌苦呢",
+      "screen": "passerby-lookup",
+      "maxWidth": 8,
+      "note": "路人報武將位置；{0}武將名、{1}地點"
+    },
+    {
+      "key": "ui.passerby.teahouse.10",
+      "zhTW": "聽說{0}在{1}睡大覺",
+      "screen": "passerby-lookup",
+      "maxWidth": 8,
+      "note": "路人報武將位置；{0}武將名、{1}地點"
+    },
+    {
+      "key": "ui.passerby.teahouse.11",
+      "zhTW": "{0}跑到{1}買新鞋",
+      "screen": "passerby-lookup",
+      "maxWidth": 7,
+      "note": "路人報武將位置；{0}武將名、{1}地點"
+    },
+    {
+      "key": "ui.passerby.teahouse.12",
+      "zhTW": "哎呀！{0}在{1}迷路",
+      "screen": "passerby-lookup",
+      "maxWidth": 8,
+      "note": "路人報武將位置；{0}武將名、{1}地點"
+    },
+    {
+      "key": "ui.passerby.teahouse.13",
+      "zhTW": "{0}在{1}跟小販討價",
+      "screen": "passerby-lookup",
+      "maxWidth": 8,
+      "note": "路人報武將位置；{0}武將名、{1}地點"
+    },
+    {
+      "key": "ui.passerby.teahouse.14",
+      "zhTW": "聽講{0}在{1}吃包子",
+      "screen": "passerby-lookup",
+      "maxWidth": 8,
+      "note": "路人報武將位置；{0}武將名、{1}地點"
+    },
+    {
+      "key": "ui.passerby.teahouse.15",
+      "zhTW": "{0}在{1}說書吹牛皮",
+      "screen": "passerby-lookup",
+      "maxWidth": 8,
+      "note": "路人報武將位置；{0}武將名、{1}地點"
+    },
+    {
+      "key": "ui.passerby.teahouse.16",
+      "zhTW": "隔壁{0}跑去{1}釣魚",
+      "screen": "passerby-lookup",
+      "maxWidth": 8,
+      "note": "路人報武將位置；{0}武將名、{1}地點"
+    },
+    {
+      "key": "ui.passerby.teahouse.17",
+      "zhTW": "{0}在{1}打瞌睡被抓",
+      "screen": "passerby-lookup",
+      "maxWidth": 8,
+      "note": "路人報武將位置；{0}武將名、{1}地點"
+    },
+    {
+      "key": "ui.passerby.teahouse.18",
+      "zhTW": "聽聞{0}在{1}搶茶喝",
+      "screen": "passerby-lookup",
+      "maxWidth": 8,
+      "note": "路人報武將位置；{0}武將名、{1}地點"
+    },
+    {
+      "key": "ui.passerby.teahouse.19",
+      "zhTW": "{0}在{1}逛街忘記回",
+      "screen": "passerby-lookup",
+      "maxWidth": 8,
+      "note": "路人報武將位置；{0}武將名、{1}地點"
+    },
+    {
+      "key": "ui.passerby.teahouse.20",
+      "zhTW": "大家說{0}在{1}偷懶",
+      "screen": "passerby-lookup",
+      "maxWidth": 8,
+      "note": "路人報武將位置；{0}武將名、{1}地點"
+    },
+    {
+      "key": "ui.wedding.blessing.01",
+      "zhTW": "恭喜老爺賀喜夫人！今天這場喜酒我可是足足餓了三天，就等著把禮金吃回來啦！",
+      "screen": "wedding",
+      "maxWidth": 36,
+      "note": "賓客祝福一句"
+    },
+    {
+      "key": "ui.wedding.blessing.02",
+      "zhTW": "新婚快樂！祝你們百年好合，早生貴子……不過說真的，賀禮那麼大包，菜色一定要上好一點啊！",
+      "screen": "wedding",
+      "maxWidth": 42,
+      "note": "賓客祝福一句"
+    },
+    {
+      "key": "ui.wedding.blessing.03",
+      "zhTW": "看你們這恩愛甜蜜的樣子，我只好把桌上的喜餅全部打包帶走了！",
+      "screen": "wedding",
+      "maxWidth": 29,
+      "note": "賓客祝福一句"
+    },
+    {
+      "key": "ui.wedding.blessing.04",
+      "zhTW": "祝你們新婚甜甜蜜蜜！以後吵架歸吵架，千萬別拿孩子的束脩與吃穿用度出來賭氣呀！",
+      "screen": "wedding",
+      "maxWidth": 38,
+      "note": "賓客祝福一句"
+    },
+    {
+      "key": "ui.wedding.blessing.05",
+      "zhTW": "這杯喜酒我乾了！祝你們白頭偕老，相親相愛，以後天天都有好心情！",
+      "screen": "wedding",
+      "maxWidth": 31,
+      "note": "賓客祝福一句"
+    },
+    {
+      "key": "ui.wedding.blessing.06",
+      "zhTW": "恭喜恭喜！終於不用再聽你們天天秀恩愛了，今天總算能名正言順地吃頓大餐囉！",
+      "screen": "wedding",
+      "maxWidth": 36,
+      "note": "賓客祝福一句"
+    },
+    {
+      "key": "ui.wedding.blessing.07",
+      "zhTW": "祝新郎帥氣依舊、新娘貌美如花！生個小孩來給我玩，我保證不給他吃薑！",
+      "screen": "wedding",
+      "maxWidth": 33,
+      "note": "賓客祝福一句"
+    },
+    {
+      "key": "ui.wedding.blessing.08",
+      "zhTW": "今日喜結連理，真是天作之合！來，迎親好友在哪裡？準備好擋酒了嗎？",
+      "screen": "wedding",
+      "maxWidth": 32,
+      "note": "賓客祝福一句"
+    },
+    {
+      "key": "ui.wedding.blessing.09",
+      "zhTW": "祝你們甜甜蜜蜜到永久！記得以後生了小孩，滿月酒一定要辦流水席，我一定準時到！",
+      "screen": "wedding",
+      "maxWidth": 38,
+      "note": "賓客祝福一句"
+    },
+    {
+      "key": "ui.wedding.blessing.10",
+      "zhTW": "新婚快樂啦！祝你們百年好合，兩個人在一起要互相包容、攜手同行！",
+      "screen": "wedding",
+      "maxWidth": 31,
+      "note": "賓客祝福一句"
+    },
+    {
+      "key": "ui.wedding.blessing.11",
+      "zhTW": "恭喜兩位喜結良緣！祝你們永浴愛河，以後家務事記得猜拳決定，公平公正！",
+      "screen": "wedding",
+      "maxWidth": 34,
+      "note": "賓客祝福一句"
+    },
+    {
+      "key": "ui.wedding.blessing.12",
+      "zhTW": "這場婚禮辦得真棒，害我都想跟著結婚了……開玩笑的，我還是去搶彩球比較實在！",
+      "screen": "wedding",
+      "maxWidth": 36,
+      "note": "賓客祝福一句"
+    },
+    {
+      "key": "ui.wedding.blessing.13",
+      "zhTW": "祝你們新婚快樂、幸福美滿！以後吵架不准超過十分鐘，要記得互相退讓！",
+      "screen": "wedding",
+      "maxWidth": 33,
+      "note": "賓客祝福一句"
+    },
+    {
+      "key": "ui.wedding.blessing.14",
+      "zhTW": "今天菜色真不錯，祝你們新婚愉快，百年好合！再來一盤烤魚謝謝！",
+      "screen": "wedding",
+      "maxWidth": 30,
+      "note": "賓客祝福一句"
+    },
+    {
+      "key": "ui.wedding.blessing.15",
+      "zhTW": "看到你們終成眷屬，我感動得眼淚都快流下來了……其實是被隔壁桌的辣根嗆到的啦！",
+      "screen": "wedding",
+      "maxWidth": 37,
+      "note": "賓客祝福一句"
+    },
+    {
+      "key": "ui.wedding.blessing.16",
+      "zhTW": "祝新郎新娘甜甜蜜蜜、永浴愛河！賀禮已經包了，以後有什麼好消息記得算我一份！",
+      "screen": "wedding",
+      "maxWidth": 37,
+      "note": "賓客祝福一句"
+    },
+    {
+      "key": "ui.wedding.blessing.17",
+      "zhTW": "恭喜恭喜！祝你們三年抱兩、五年抱三，家裡熱鬧得像市集一樣！",
+      "screen": "wedding",
+      "maxWidth": 29,
+      "note": "賓客祝福一句"
+    },
+    {
+      "key": "ui.wedding.blessing.18",
+      "zhTW": "新婚快樂！婚姻就像攜手闖關，祝你們夫妻同心，戰勝所有生活中的挑戰！",
+      "screen": "wedding",
+      "maxWidth": 33,
+      "note": "賓客祝福一句"
+    },
+    {
+      "key": "ui.wedding.blessing.19",
+      "zhTW": "祝兩位新人幸福快樂！今天不醉不歸，誰先倒下誰就負責洗碗！",
+      "screen": "wedding",
+      "maxWidth": 28,
+      "note": "賓客祝福一句"
+    },
+    {
+      "key": "ui.wedding.blessing.20",
+      "zhTW": "恭喜喜結良緣！祝你們每一天都像今天這樣開心，家裡永遠溫馨圓滿！",
+      "screen": "wedding",
+      "maxWidth": 31,
+      "note": "賓客祝福一句"
+    },
+    {
+      "key": "ui.wedding.couple.01.a",
+      "zhTW": "哈哈哈哈！今天終於把妳娶回家了！來人啊，把最好的美酒全給本大爺搬上來，今天我們不醉不歸！",
+      "screen": "wedding",
+      "maxWidth": 44,
+      "note": "夫說，性格豪爽"
+    },
+    {
+      "key": "ui.wedding.couple.01.b",
+      "zhTW": "好啦好啦，嗓門那麼大幹嘛！今天是大喜的日子，少喝兩杯，留點力氣晚上的宴席再說！",
+      "screen": "wedding",
+      "maxWidth": 39,
+      "note": "妻說，性格豪爽"
+    },
+    {
+      "key": "ui.wedding.couple.02.a",
+      "zhTW": "哼，妳今天打扮得……勉強算是不難看吧！本大爺勉為其難允許妳以後天天跟在我旁邊好了。",
+      "screen": "wedding",
+      "maxWidth": 40,
+      "note": "夫說，性格傲嬌"
+    },
+    {
+      "key": "ui.wedding.couple.02.b",
+      "zhTW": "少在那邊嘴硬！明明昨天緊張得連衣服都穿不好的人不知道是誰呢。不過……今天你確實挺帥的啦。",
+      "screen": "wedding",
+      "maxWidth": 43,
+      "note": "妻說，性格傲嬌"
+    },
+    {
+      "key": "ui.wedding.couple.03.a",
+      "zhTW": "娘子，你看那桌的烤全羊看起來超好吃的！等下敬完酒我們趕快去偷吃一塊好不好？",
+      "screen": "wedding",
+      "maxWidth": 37,
+      "note": "夫說，性格吃貨"
+    },
+    {
+      "key": "ui.wedding.couple.03.b",
+      "zhTW": "你眼裡到底只有吃的還是有我呀？不過……我也覺得那道甜點看起來極好，我們一起去搶！",
+      "screen": "wedding",
+      "maxWidth": 39,
+      "note": "妻說，性格吃貨"
+    },
+    {
+      "key": "ui.wedding.couple.04.a",
+      "zhTW": "感謝今天所有的親朋好友蒞臨。從今以後，風雨同舟，我會用一生一世守護這個家。",
+      "screen": "wedding",
+      "maxWidth": 37,
+      "note": "夫說，性格沉穩"
+    },
+    {
+      "key": "ui.wedding.couple.04.b",
+      "zhTW": "夫君言重了。往後日子還長，柴米油鹽，我們攜手共度，貧富不離。",
+      "screen": "wedding",
+      "maxWidth": 30,
+      "note": "妻說，性格沉穩"
+    },
+    {
+      "key": "ui.wedding.couple.05.a",
+      "zhTW": "報告內子！小的今天正式上工『專屬管家』職位，保證隨傳隨到，絕無怨言！",
+      "screen": "wedding",
+      "maxWidth": 34,
+      "note": "夫說，性格幽默"
+    },
+    {
+      "key": "ui.wedding.couple.05.b",
+      "zhTW": "算你識相！表現好的話，每個月的私房錢可以考慮多加十文錢哦！",
+      "screen": "wedding",
+      "maxWidth": 29,
+      "note": "妻說，性格幽默"
+    },
+    {
+      "key": "ui.wedding.couple.06.a",
+      "zhTW": "繁星滿天，都不及妳今天眼中流轉的光芒。能娶到妳，是我這輩子最大的奇蹟。",
+      "screen": "wedding",
+      "maxWidth": 35,
+      "note": "夫說，性格浪漫"
+    },
+    {
+      "key": "ui.wedding.couple.06.b",
+      "zhTW": "油嘴滑舌的……不過聽了真讓人心甜。以後的日子，就麻煩你多多照顧啦我的大英雄。",
+      "screen": "wedding",
+      "maxWidth": 37,
+      "note": "妻說，性格浪漫"
+    },
+    {
+      "key": "ui.wedding.couple.07.a",
+      "zhTW": "哎呀拜堂動作怎麼那麼慢！我都快等不及要吃喜餅了！快快快，禮節走完趕快入席吃飯！",
+      "screen": "wedding",
+      "maxWidth": 39,
+      "note": "夫說，性格急性子"
+    },
+    {
+      "key": "ui.wedding.couple.07.b",
+      "zhTW": "你急什麼急呀！儀式要照規矩來好不好！真是的，每次急性子都改不掉！",
+      "screen": "wedding",
+      "maxWidth": 32,
+      "note": "妻說，性格急性子"
+    },
+    {
+      "key": "ui.wedding.couple.08.a",
+      "zhTW": "累了吧？今天站了一整天，腳肯定酸了。來，把手交給我，我幫妳揉揉。",
+      "screen": "wedding",
+      "maxWidth": 32,
+      "note": "夫說，性格溫柔"
+    },
+    {
+      "key": "ui.wedding.couple.08.b",
+      "zhTW": "夫君真好……只要有你在身邊，舉辦婚禮再累也覺得好幸福、好值得。",
+      "screen": "wedding",
+      "maxWidth": 30,
+      "note": "妻說，性格溫柔"
+    },
+    {
+      "key": "ui.wedding.couple.09.a",
+      "zhTW": "喂！剛才敬酒的時候妳踩了我一腳耶，是不是想謀奪家產好自己跑路？",
+      "screen": "wedding",
+      "maxWidth": 31,
+      "note": "夫說，性格歡喜冤家"
+    },
+    {
+      "key": "ui.wedding.couple.09.b",
+      "zhTW": "少胡說八道！那是你走路不長眼好不好！信不信我現在就罰你今晚睡廳堂！",
+      "screen": "wedding",
+      "maxWidth": 33,
+      "note": "妻說，性格歡喜冤家"
+    },
+    {
+      "key": "ui.wedding.couple.10.a",
+      "zhTW": "好了，婚宴總算辦完了。我剛才已經把禮金全部清點過一遍了，扣掉酒席錢還剩了不少呢！",
+      "screen": "wedding",
+      "maxWidth": 40,
+      "note": "夫說，性格務實"
+    },
+    {
+      "key": "ui.wedding.couple.10.b",
+      "zhTW": "你這人真煞風景！不過……算你精打細算。這些錢先存著，當作未來寶寶的束脩與吃穿用度吧！",
+      "screen": "wedding",
+      "maxWidth": 41,
+      "note": "妻說，性格務實"
+    },
+    {
+      "key": "ui.wedding.birth.01.a",
+      "zhTW": "哈哈哈哈哈！生了生了！是個健康活潑的胖娃娃！這嗓門宏亮得跟打雷一樣，將來絕對是塊好料！",
+      "screen": "wedding",
+      "maxWidth": 43,
+      "note": "夫說，性格豪爽"
+    },
+    {
+      "key": "ui.wedding.birth.01.b",
+      "zhTW": "去你的好料！孩子剛出生就被你大呼小叫嚇到了啦！快把我的寶貝孩子抱過來給我看看！",
+      "screen": "wedding",
+      "maxWidth": 39,
+      "note": "妻說，性格豪爽"
+    },
+    {
+      "key": "ui.wedding.birth.02.a",
+      "zhTW": "哼，這小鬼長得……勉強跟本大爺有八分像，算他識相！以後不乖的話，看我怎麼收拾他！",
+      "screen": "wedding",
+      "maxWidth": 39,
+      "note": "夫說，性格傲嬌"
+    },
+    {
+      "key": "ui.wedding.birth.02.b",
+      "zhTW": "嘴裡沒一句好話！寶寶明明長得像我這麼清秀可愛。來，娘親抱抱，別理你那笨蛋爹爹。",
+      "screen": "wedding",
+      "maxWidth": 39,
+      "note": "妻說，性格傲嬌"
+    },
+    {
+      "key": "ui.wedding.birth.03.a",
+      "zhTW": "太好了！等這小傢伙長大，爹爹帶你吃遍天下美食，從烤雞腿到糖葫蘆通通都有！",
+      "screen": "wedding",
+      "maxWidth": 36,
+      "note": "夫說，性格吃貨"
+    },
+    {
+      "key": "ui.wedding.birth.03.b",
+      "zhTW": "拜託你正經一點好不好！他現在才剛出生，只能喝奶啦！你想餵他吃雞腿是想嚇死誰啊！",
+      "screen": "wedding",
+      "maxWidth": 39,
+      "note": "妻說，性格吃貨"
+    },
+    {
+      "key": "ui.wedding.birth.04.a",
+      "zhTW": "看著這孩子熟睡的小臉，突然覺得肩膀上的責任更重了。從今以後，這個家有我頂著。",
+      "screen": "wedding",
+      "maxWidth": 38,
+      "note": "夫說，性格沉穩"
+    },
+    {
+      "key": "ui.wedding.birth.04.b",
+      "zhTW": "夫君說得對。我們一起努力，給他一個溫暖安穩的成長環境，平平安安長大就好。",
+      "screen": "wedding",
+      "maxWidth": 36,
+      "note": "妻說，性格沉穩"
+    },
+    {
+      "key": "ui.wedding.birth.05.a",
+      "zhTW": "報告娘子！我們的新成員已經順利報到，看這宏亮的聲音，絕對是個活力十足的小寶貝！",
+      "screen": "wedding",
+      "maxWidth": 39,
+      "note": "夫說，性格幽默"
+    },
+    {
+      "key": "ui.wedding.birth.05.b",
+      "zhTW": "少貧嘴了！快去幫忙燒熱水、拿毛巾！這個小寶貝現在可是把我忙得團團轉呢！",
+      "screen": "wedding",
+      "maxWidth": 35,
+      "note": "妻說，性格幽默"
+    },
+    {
+      "key": "ui.wedding.birth.06.a",
+      "zhTW": "天啊！他怎麼突然哭了！我是不是抱的姿勢不對？要不要找大夫？還是快叫穩婆來救命啊！",
+      "screen": "wedding",
+      "maxWidth": 40,
+      "note": "夫說，性格新手爸媽驚慌失措"
+    },
+    {
+      "key": "ui.wedding.birth.06.b",
+      "zhTW": "你別慌張嘛！看你手忙腳亂的樣子！把他輕輕放平，拍拍背就好了啦……哎呀我也好緊張啊！",
+      "screen": "wedding",
+      "maxWidth": 40,
+      "note": "妻說，性格新手爸媽驚慌失措"
+    },
+    {
+      "key": "ui.wedding.birth.07.a",
+      "zhTW": "辛苦妳了，我的愛妻。看著妳和孩子平安，我這一顆懸著的心總算落下了。",
+      "screen": "wedding",
+      "maxWidth": 33,
+      "note": "夫說，性格溫柔"
+    },
+    {
+      "key": "ui.wedding.birth.07.b",
+      "zhTW": "不辛苦……只要看到寶寶健康的模樣，所有的付出都值得了。夫君，快來抱抱我們的孩子。",
+      "screen": "wedding",
+      "maxWidth": 39,
+      "note": "妻說，性格溫柔"
+    },
+    {
+      "key": "ui.wedding.birth.08.a",
+      "zhTW": "喂小傢伙，你出生第一天就把你娘親忙得不可開交，等你長大了看我怎麼罰你寫功課！",
+      "screen": "wedding",
+      "maxWidth": 38,
+      "note": "夫說，性格歡喜冤家"
+    },
+    {
+      "key": "ui.wedding.birth.08.b",
+      "zhTW": "你敢！他才剛出生你就想欺負他啊？信不信我和孩子聯手把你趕出房門！",
+      "screen": "wedding",
+      "maxWidth": 32,
+      "note": "妻說，性格歡喜冤家"
+    },
+    {
+      "key": "ui.wedding.birth.09.a",
+      "zhTW": "春風拂面，繁花盛開，這孩子的到來就像上天賜予我們最美的詩篇。",
+      "screen": "wedding",
+      "maxWidth": 30,
+      "note": "夫說，性格詩意浪漫"
+    },
+    {
+      "key": "ui.wedding.birth.09.b",
+      "zhTW": "夫君說得真好。願他一生如清風朗月，平安喜樂，無憂無慮地長大。",
+      "screen": "wedding",
+      "maxWidth": 30,
+      "note": "妻說，性格詩意浪漫"
+    },
+    {
+      "key": "ui.wedding.birth.10.a",
+      "zhTW": "太好了是個健康的寶寶！省了一筆操辦的心思，以後我們可得好好替他存點日後束脩了！",
+      "screen": "wedding",
+      "maxWidth": 39,
+      "note": "夫說，性格務實"
+    },
+    {
+      "key": "ui.wedding.birth.10.b",
+      "zhTW": "你這爹爹腦子裡整天都在想什麼算盤呀！孩子才剛出生，你就開始盤算長遠了，真是服了你了！",
+      "screen": "wedding",
+      "maxWidth": 42,
+      "note": "妻說，性格務實"
+    },
+    {
+      "key": "ui.newbie.guide.lobby.1",
+      "zhTW": "歡迎來到三國！我是引導官阿米，請隨我熟悉環境。",
+      "screen": "newbie-guide",
+      "maxWidth": 23,
+      "note": "阿米新手導覽"
+    },
+    {
+      "key": "ui.newbie.guide.lobby.2",
+      "zhTW": "主公請看此處，我們一同熟悉三國大營。",
+      "screen": "newbie-guide",
+      "maxWidth": 18,
+      "note": "阿米新手導覽"
+    },
+    {
+      "key": "ui.newbie.guide.sortie.1",
+      "zhTW": "打仗靠兄弟！點這挑猛將！",
+      "screen": "newbie-guide",
+      "maxWidth": 12,
+      "note": "阿米新手導覽"
+    },
+    {
+      "key": "ui.newbie.guide.sortie.2",
+      "zhTW": "打贏了有肉吃，輸了…回來跟阿米哭訴也行啦！",
+      "screen": "newbie-guide",
+      "maxWidth": 21,
+      "note": "阿米新手導覽"
+    },
+    {
+      "key": "ui.newbie.guide.life.1",
+      "zhTW": "累了就來這逛街串門子，順便打探訊息。",
+      "screen": "newbie-guide",
+      "maxWidth": 18,
+      "note": "阿米新手導覽"
+    },
+    {
+      "key": "ui.newbie.guide.life.2",
+      "zhTW": "多交朋友，送禮物管用！",
+      "screen": "newbie-guide",
+      "maxWidth": 11,
+      "note": "阿米新手導覽"
+    },
+    {
+      "key": "ui.newbie.guide.academy.1",
+      "zhTW": "想變聰明就來讀書！",
+      "screen": "newbie-guide",
+      "maxWidth": 9,
+      "note": "阿米新手導覽"
+    },
+    {
+      "key": "ui.newbie.guide.academy.2",
+      "zhTW": "別打瞌睡，阿米盯著你呢，快把兵法背起來！",
+      "screen": "newbie-guide",
+      "maxWidth": 20,
+      "note": "阿米新手導覽"
+    },
+    {
+      "key": "ui.newbie.guide.domestic.1",
+      "zhTW": "內政就是顧好糧倉跟錢袋，沒錢可是會餓肚子的！",
+      "screen": "newbie-guide",
+      "maxWidth": 22,
+      "note": "阿米新手導覽"
+    },
+    {
+      "key": "ui.newbie.guide.domestic.2",
+      "zhTW": "這裡逛完，換你稱霸！",
+      "screen": "newbie-guide",
+      "maxWidth": 10,
+      "note": "阿米新手導覽"
+    },
+    {
+      "key": "ui.passerby.recruit_noarea.01",
+      "zhTW": "路人說，{0}近來頗有名氣",
+      "screen": "passerby-lookup",
+      "maxWidth": 11,
+      "note": "路人傳聞，沒有武將所在地點時用；{0}武將名；PROG-2-12458 補寫"
+    },
+    {
+      "key": "ui.passerby.recruit_noarea.02",
+      "zhTW": "有人在街上提起{0}，說是個人才",
+      "screen": "passerby-lookup",
+      "maxWidth": 14,
+      "note": "路人傳聞，沒有武將所在地點時用；{0}武將名；PROG-2-12458 補寫"
+    },
+    {
+      "key": "ui.passerby.recruit_noarea.03",
+      "zhTW": "聽聞{0}的大名，不少人都想結識",
+      "screen": "passerby-lookup",
+      "maxWidth": 14,
+      "note": "路人傳聞，沒有武將所在地點時用；{0}武將名；PROG-2-12458 補寫"
+    },
+    {
+      "key": "ui.passerby.recruit_noarea.04",
+      "zhTW": "茶客們都在說{0}的事",
+      "screen": "passerby-lookup",
+      "maxWidth": 9,
+      "note": "路人傳聞，沒有武將所在地點時用；{0}武將名；PROG-2-12458 補寫"
+    },
+    {
+      "key": "ui.passerby.recruit_noarea.05",
+      "zhTW": "據說{0}行蹤不定，來去如風",
+      "screen": "passerby-lookup",
+      "maxWidth": 12,
+      "note": "路人傳聞，沒有武將所在地點時用；{0}武將名；PROG-2-12458 補寫"
+    },
+    {
+      "key": "ui.passerby.recruit_noarea.06",
+      "zhTW": "有人說，想請{0}得親自走一趟",
+      "screen": "passerby-lookup",
+      "maxWidth": 13,
+      "note": "路人傳聞，沒有武將所在地點時用；{0}武將名；PROG-2-12458 補寫"
+    }
+  ]
+}

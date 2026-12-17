@@ -1259,7 +1259,7 @@ export class PlayerSaveService {
     /**
      * 還原上一局：目前這局與備份對調，兩份都不會遺失。
      * 順序：目前這局先存到中繼鍵（驗過）→ 主檔換成備份 → 備份槽換成原本這局 → 刪中繼鍵。
-     * 中途失敗時中繼鍵還留著目前這局的完整資料。
+     * 換到一半失敗（含最後寫備份槽）一律換回原本這局並回 RESTORE_FAILED；連換回都失敗時中繼鍵還留著這局的完整資料。
      */
     public async restoreFromRestartBackup(now: number = Date.now(), currentRoster: string | null = null): Promise<SaveRestartResult> {
         await this._ensureReady();
@@ -1282,24 +1282,49 @@ export class PlayerSaveService {
             if (!(await this._writeVerified(this._swapKey, swapEnv))) return { ok: false, reason: 'RESTORE_FAILED' };
         }
         try {
-            await this.save(backup.snapshot);
-            for (const key of PLAYER_SAVE_COMPANION_KEYS) {
-                const value = backup.companions[key];
-                if (value === null || value === undefined) await this._adapter.delete(key);
-                else await this._adapter.set(key, value);
-            }
-            const check = await this.load();
-            if (!check || JSON.stringify(check) !== JSON.stringify(backup.snapshot)) throw new Error('verify');
+            await this._applyEnvelope(backup);
         } catch {
+            await this._rollbackRestore(swapEnv, backup);
             return { ok: false, reason: 'RESTORE_FAILED' };
         }
         if (swapEnv) {
-            // 備份槽換成原本這局；失敗時中繼鍵仍留著，這局沒有遺失
-            if (await this._writeVerified(this._restartKey, swapEnv)) {
-                try { await this._adapter.delete(this._swapKey); } catch { /* 中繼鍵殘留無害，下次重新開始會清掉 */ }
+            // 備份槽要換成原本這局才算完成；寫不進去就換回原本這局，不能只把它留在沒人讀的中繼鍵
+            if (!(await this._writeVerified(this._restartKey, swapEnv))) {
+                await this._rollbackRestore(swapEnv, backup);
+                return { ok: false, reason: 'RESTORE_FAILED' };
             }
+            try { await this._adapter.delete(this._swapKey); } catch { /* 中繼鍵殘留無害，下次重新開始會清掉 */ }
         }
         return { ok: true };
+    }
+
+    /** 把一份整局資料寫成目前這局（主檔＋相關資料），讀回對不上就丟錯 */
+    private async _applyEnvelope(env: RestartEnvelope): Promise<void> {
+        await this.save(env.snapshot);
+        for (const key of PLAYER_SAVE_COMPANION_KEYS) {
+            const value = env.companions[key];
+            if (value === null || value === undefined) await this._adapter.delete(key);
+            else await this._adapter.set(key, value);
+        }
+        const check = await this.load();
+        if (this._lastLoadRecoveredFromBackup || !check || JSON.stringify(check) !== JSON.stringify(env.snapshot)) throw new Error('verify');
+    }
+
+    /**
+     * 還原失敗時換回原本這局，上一局的備份也要還在。兩者都確認後才刪中繼鍵；
+     * 任何一步失敗就留著中繼鍵（這局的完整資料），呼叫端照樣回報失敗。
+     */
+    private async _rollbackRestore(current: RestartEnvelope | null, backup: RestartEnvelope): Promise<void> {
+        if (!current) return;
+        try {
+            await this._applyEnvelope(current);
+            const kept = await this._readEnvelope(this._restartKey);
+            const intact = kept !== null && kept !== 'BAD' && JSON.stringify(kept) === JSON.stringify(backup);
+            if (!intact && !(await this._writeVerified(this._restartKey, backup))) return;
+            await this._adapter.delete(this._swapKey);
+        } catch {
+            /* 換回失敗：中繼鍵留著，不可刪 */
+        }
     }
 
     private get _revKey(): string {

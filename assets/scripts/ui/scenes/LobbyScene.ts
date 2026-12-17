@@ -465,6 +465,12 @@ import { LobbyStorageWire } from './lobby/LobbyStorageWire';
 import { needsOriginPick, openOriginRegionPick } from '../coreux/OriginRegionOpening';
 import type { OriginPickPage } from '../coreux/OriginPickPage';
 import { EpiphanyCardPage } from '../coreux/EpiphanyCardPage';
+import { RecruitPage } from '../coreux/RecruitPage';
+import { lifeAreaOf, lifeSnapshotNow } from '../coreux/RecruitAreas';
+import { createRecruitHost } from '../coreux/RecruitLobbyWire';
+import { slotFromHour } from '../../core/life/LifeClock';
+import { DEFAULT_LIFE_ENERGY } from '../../core/life/LifeEnergy';
+import type { LifeData } from '../../core/life/types';
 import { LongevityPillController } from '../core/LongevityPillController';
 import { LobbyRecordsPanels } from './lobby/LobbyRecordsPanels';
 import { breedText, toastPregnantMother, seasonClockOf, seasonText, applySubMenuLayout, alignSubMenuToHall } from './lobby/LobbySceneHelpers';
@@ -596,6 +602,9 @@ export class LobbyScene extends Component {
     private _advancingSeason = false;
     private _recruitHost: UIScreenPreviewHost | null = null;
     private _recruit: RecruitHallController | null = null;
+    /** 新招賢館頁（PROG-2-12452）；舊頁開關見 _recruitLegacy */
+    private _recruitPage: RecruitPage | null = null;
+    private _lifeDataForRecruit: Promise<LifeData | null> | null = null;
     private _journalHub: JournalHubController | null = null;
     private _journalHubHost: UIScreenPreviewHost | null = null;
     private _generalJournal: GeneralJournalController | null = null;
@@ -6294,13 +6303,75 @@ export class LobbyScene extends Component {
 
     /** 招賢館官職門檻：大廳選單與內政畫面入口共用 recruitHallAccess；擋下時提示並回傳 false */
     private _guardRecruitHallAccess(): boolean {
+        // 新頁自己有「還沒開放」那一頁（寫差多少經驗），不先用提示擋下
+        if (!this._recruitLegacy()) return true;
         const officer = services().session.officerState;
         const access = recruitHallAccess(officer.currentTier, officer.officerExp);
         if (!access.allowed) this._showToast(access.message);
         return access.allowed;
     }
 
+    /** 舊招賢館頁開關：在本機存 3k.recruitLegacy=1 就退回舊頁（不用重新打包） */
+    private _recruitLegacy(): boolean {
+        try { return sys.localStorage.getItem('3k.recruitLegacy') === '1'; } catch { return false; }
+    }
+
+    /** 生活層資料（只為了招賢館傳聞的所在地）；載不齊就回 null，傳聞改說不帶地點的句子 */
+    private _loadLifeDataForRecruit(): Promise<LifeData | null> {
+        this._lifeDataForRecruit ??= Promise.all([
+            this._loadDataJson<LifeData['profiles']>('data/life-profile'),
+            this._loadDataJson<LifeData['factors']>('data/life-factors'),
+            this._loadDataJson<LifeData['scenes']>('data/life-scenes'),
+            this._loadDataJson<LifeData['roster']>('data/life-roster'),
+        ]).then(([profiles, factors, scenes, roster]) => (profiles && factors && scenes && roster
+            ? { profiles, factors, scenes, roster, energy: DEFAULT_LIFE_ENERGY } as LifeData : null)).catch(() => null);
+        return this._lifeDataForRecruit;
+    }
+
+    private async _openRecruitPage(): Promise<void> {
+        if (this._recruitPage?.isOpen) return;
+        const session = services().session;
+        const lifeData = await this._loadLifeDataForRecruit();
+        const lookup = (key: string, ...args: string[]): string => services().i18n.t(key, ...args);
+        const snapshot = lifeData ? lifeSnapshotNow(lifeData, session.gameTime.totalSeasonsElapsed + 1, slotFromHour(new Date().getHours())) : null;
+        const gacha = this._localGachaService;
+        const host = createRecruitHost({
+            heroPoolIds: () => this._heroPoolIds,
+            generals: () => this._generals,
+            rosterIds: () => session.roster.map((g) => g.id),
+            gold: () => gacha.getCurrencyAmount('gold'),
+            spendGold: (amount) => gacha.spendCurrency('gold', amount),
+            addGenerals: (generals) => session.addGenerals(generals),
+            officer: () => { const o = session.officerState; return { tier: o.currentTier, exp: o.officerExp }; },
+            rescueLastMs: () => session.dungeonRescueRefreshedAtMs,
+            performRescue: async (nowMs) => {
+                const result = await session.performDungeonRescue(nowMs);
+                return result.ok
+                    ? { ok: true, outcome: result.outcome, general: result.general, qualityTag: femaleSourcePresentationOf(result.source)?.qualityTag ?? '' }
+                    : { ok: false, remainingMs: result.remainingMs };
+            },
+            now: () => Date.now(),
+            lookup,
+            areaOf: lifeAreaOf(snapshot, lookup),
+            openGeneral: (id) => { const config = this._generals.find((g) => g.id === id); if (config) void this._openGeneralDetailDirect(config); },
+            openOfficer: () => { this._officerPanels?.setPageOpen(true); },
+            toast: (message) => { services().event.emit('SHOW_TOAST', { message, duration: 3 }); },
+        });
+        const parent = this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node;
+        this._recruitPage?.node.destroy();
+        this._recruitPage = new RecruitPage(parent, {
+            ...host,
+            bringToFront: (node) => this._bringNodeToFront(node),
+            onError: (error) => {
+                UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 招賢館操作失敗', error);
+                services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '操作失敗', duration: 2.5 });
+            },
+        });
+        this._recruitPage.open();
+    }
+
     private _openRecruitHall(): void {
+        if (!this._recruitLegacy()) { void this._openRecruitPage(); return; }
         if (!this._guardRecruitHallAccess()) return;
         const host = this._recruitHost;
         if (!host) {
