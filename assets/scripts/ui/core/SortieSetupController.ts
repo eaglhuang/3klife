@@ -432,7 +432,10 @@ export class SortieSetupController {
         const enemy = this._deps.getEnemyGeneral?.() ?? null;
         const support = commander ? this._effective(commander.id) : { strategistUid: null, deputyUid: null };
         const named = (uid: string | null): { id: string; name: string } | null => (uid ? { id: uid, name: this.nameOf(uid) } : null);
+        const input = commander ? this._deps.session.getSortieInput(commander.id) : null;
+        const troops = input ? computeSortiePoolMax(input.commandCapacity, input.cityTroops, input.stageSortieCap) : null;
         return {
+            commanderTroops: troops,
             commander: commander ? { id: commander.id, name: commander.name } : null,
             strategist: named(support.strategistUid),
             deputy: named(support.deputyUid),

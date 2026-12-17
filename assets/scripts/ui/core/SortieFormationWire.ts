@@ -9,6 +9,8 @@ import type { DeployFormationInput } from '../coreux/DeployFormationModel';
 
 export interface SortieFormationSnapshot {
     commander: { id: string; name: string } | null;
+    /** 出征兵力上限（computeSortiePoolMax，與舊編制頁同一份）；沒有出征資料就 null */
+    commanderTroops: number | null;
     strategist: { id: string; name: string } | null;
     deputy: { id: string; name: string } | null;
     enemyName: string | null;
@@ -27,6 +29,7 @@ export function sortieFormationInputOf(snap: SortieFormationSnapshot): DeployFor
         .map((g) => ({ id: g.id, name: g.name }));
     return deployFormationInputOf({
         commander: snap.commander,
+        commanderTroops: snap.commanderTroops,
         others,
         slotCount: snap.slotCount,
         enemyName: snap.enemyName,

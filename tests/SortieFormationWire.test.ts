@@ -13,6 +13,7 @@ const full: SortieFormationSnapshot = {
     advice: '對方主攻，宜守',
     canSortie: true,
     bestAvailable: true,
+    commanderTroops: 300,
     slotCount: 3,
 };
 
