@@ -10,6 +10,9 @@ export const CEREMONY_DRAW_SWITCH = { enabled: false };
 /** 一年能抽幾支：照現有年終典禮規則（抽一支明年的籤、收下這支籤）是 1 */
 export const CEREMONY_DRAW_MAX = 1;
 
+/** 正式圖（lot_tube/lot_stick/lot_paper）進專案、Cocos 產生 .meta 後，把三個旗標改 true；沒進之前維持色塊，避免讀不到圖 */
+export const CEREMONY_DRAW_ART_READY = { tube: false, stick: false, paper: false };
+
 /** 現有籤表有幾支（0＝還沒交稿，抽籤鈕停用） */
 export const drawLotCount = (lots: ReadonlyArray<unknown> = YEAR_END_LOTS): number => lots.length;
 
