@@ -86,6 +86,20 @@ function expRows(out: UxItem[], view: BattleResultView, r: UxRect, rowH: number,
     });
 }
 
+/** 首功武將卡高度：兩行字（名字、勝因句換行）加上下留白 */
+function causeHeight(view: BattleResultView, w: number, size: number): number {
+    if (!view.firstHead) return 0;
+    return 8 + size * 1.3 + paragraphHeight(view.cause ?? '', w - 20, size) + 8;
+}
+
+/** 首功武將卡：一個框，上行首功武將名字，下行勝因句 */
+function causeCard(out: UxItem[], view: BattleResultView, r: UxRect, size: number): void {
+    out.push({ k: 'box', style: 'rowOn', x: r.x, y: r.y, w: r.w, h: r.h });
+    const head = size * 1.3;
+    out.push({ k: 'text', text: view.firstHead ?? '', size, bold: true, color: 'hi', x: r.x + 10, y: r.y + 8, w: r.w - 20, h: head });
+    out.push({ k: 'text', text: view.cause ?? '', size, color: 'cream', wrap: true, x: r.x + 10, y: r.y + 8 + head, w: r.w - 20, h: r.h - 16 - head });
+}
+
 function rewardCells(out: UxItem[], rewards: readonly ResultRewardView[], r: UxRect, p: boolean): void {
     const z = sizes(p);
     const REWARD_COLS = colsOf(p);
@@ -153,6 +167,10 @@ function mainPortrait(f: UxFrame, out: UxItem[], view: BattleResultView, t: Batt
             if (view.rewards.length === 0) out.push({ k: 'text', text: view.rewardsNone, size: z.small, color: 'dim', x: r.x + z.pad, y: r.y + z.headH, w: r.w - z.pad * 2, h: 22 });
             else rewardCells(out, view.rewards, { x: r.x + 6, y: r.y + z.headH, w: r.w - 12, h: r.h - z.headH - 8 }, true);
         } });
+    }
+    if (win && view.firstHead) {
+        const ch = causeHeight(view, inner, z.small);
+        panels.push({ h: ch, draw: (r) => causeCard(out, view, r, z.small) });
     }
     const avail = (n: number): number => cursor - top - titleH - sayH - n - z.gap * (panels.length + 2);
     let consumed = panels.reduce((s, q) => s + q.h, 0);
@@ -243,6 +261,12 @@ function mainLandscape(f: UxFrame, out: UxItem[], view: BattleResultView, t: Bat
         if (view.rewards.length === 0) out.push({ k: 'text', text: view.rewardsNone, size: z.small, color: 'dim', x: r.x + z.pad, y: r.y + z.headH, w: r.w - z.pad * 2, h: 40 });
         else rewardCells(out, view.rewards, { x: r.x + 10, y: r.y + z.headH, w: r.w - 20, h: r.h - z.headH - 12 }, false);
         cursor -= z.gap;
+        if (view.firstHead) {
+            const ch = causeHeight(view, colW, z.small);
+            cursor -= ch;
+            causeCard(out, view, { x: colX, y: cursor, w: colW, h: ch }, z.small);
+            cursor -= z.gap;
+        }
         const more = view.expMore ? 40 : 0;
         const availH = cursor - top - z.headH - more - 14;
         const rowsN = Math.max(1, Math.min(view.exp.length, Math.floor(availH / (z.rowH + 8))));

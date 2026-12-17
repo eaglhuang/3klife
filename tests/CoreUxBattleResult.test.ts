@@ -170,6 +170,19 @@ export function createCoreUxBattleResultSuite(): TestSuite {
         }
     });
 
+    suite.test('首功武將卡：打贏有首功才有，句子走 ID；輸或沒有首功就沒有；勝因句不與勝負矛盾', () => {
+        const won = battleResultView(win(3, GOLD4), 'main', t);
+        assert.equals('首功武將：張飛', won.firstHead ?? '');
+        assert.equals('勝因：我方打出 1,240、只承受 480，火力壓過敵軍。', won.cause ?? '');
+        assert.equals(null, battleResultView(lose(), 'main', t).firstHead);
+        const noMvp = win(3, GOLD4);
+        noMvp.exp = noMvp.exp.map((e) => ({ ...e, mvp: false }));
+        assert.equals(null, battleResultView(noMvp, 'main', t).firstHead);
+        const contradict = win(3, GOLD4);
+        contradict.report = { ...contradict.report, why: '主將倒下，我軍潰敗。' };
+        assert.equals('勝因：這場打贏了。', battleResultView(contradict, 'main', t).cause ?? '');
+    });
+
     suite.test('文字表與翻譯申請檔同值；開關開啟（直屏用）', () => {
         const file = path.resolve(__dirname, '../i18n-requests/PROG-2-12455.json');
         const req = JSON.parse(fs.readFileSync(file, 'utf8')) as { requests: { key: string; zhTW: string }[] };
