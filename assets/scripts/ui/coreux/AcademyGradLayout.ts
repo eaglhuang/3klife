@@ -144,13 +144,16 @@ function gradPortrait(f: UxFrame, v: AcademyGradView, out: UxItem[]): void {
     const iw = w - pad * 2;
     const btnH = 52;
     const cardY = y + pad;
-    const cardH = h - pad * 2 - btnH - GAP_P;
+    const availCardH = h - pad * 2 - btnH - GAP_P;
+    const imgH = Math.round(Math.min(170, availCardH * 0.34));
+    // 內容框依實際內容高度，不留大片空白：標題 62＋立繪＋6＋名字 30＋五維 22×n＋10＋戰法（標題 26＋格 46＋14）＋因子（標題 26＋格 46）＋底距 14
+    const contentH = 62 + imgH + 6 + 30 + 22 * v.stats.length + 10 + 26 + 60 + 26 + 46 + 14;
+    const cardH = Math.min(availCardH, contentH);
     out.push({ k: 'box', style: 'paper', x: x + pad, y: cardY, w: iw, h: cardH });
     out.push({ k: 'text', text: v.title, size: 17, color: 'ink', bold: true, x: x + pad + 12, y: cardY + 10, w: iw - 24, h: 24 });
     out.push({ k: 'text', text: v.subtitle, size: 12, color: 'ink', x: x + pad + 12, y: cardY + 36, w: iw - 24, h: 18 });
     // 立繪＋紅色印章評級
     let cy = cardY + 62;
-    const imgH = Math.round(cardH * 0.34);
     out.push({ k: 'image', path: '', bright: 1, x: x + pad + 8, y: cy, w: iw - 16, h: imgH, portrait: { id: v.heroId, x: x + pad + 8, y: cy, w: iw - 16, h: imgH } });
     const stampS = 74;
     out.push({ k: 'box', style: 'stickHead', x: x + pad + iw - stampS - 16, y: cy + 10, w: stampS, h: stampS });
@@ -189,7 +192,7 @@ function gradPortrait(f: UxFrame, v: AcademyGradView, out: UxItem[]): void {
         out.push({ k: 'box', style: 'tag', x: cx, y: cy, w: fw, h: 46 });
         out.push({ k: 'text', text: t, size: 13, color: 'cream', bold: true, align: 'center', x: cx, y: cy + 13, w: fw, h: 22 });
     });
-    out.push({ k: 'button', name: 'GradClose', action: 'close', style: 'gold', label: v.closeLabel, size: 16, x: x + pad, y: y + h - pad - btnH, w: iw, h: btnH });
+    out.push({ k: 'button', name: 'GradClose', action: 'close', style: 'gold', label: v.closeLabel, size: 16, x: x + pad, y: cardY + cardH + GAP_P, w: iw, h: btnH });
 }
 
 // ── 07 支援卡編組 ─────────────────────────────────────────
