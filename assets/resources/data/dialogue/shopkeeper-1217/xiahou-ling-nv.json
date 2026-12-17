@@ -1,0 +1,12 @@
+{
+ "schema": "shopkeeper.v1",
+ "generalId": "xiahou-ling-nv",
+ "lines": {
+  "tavern": [],
+  "teahouse": [
+   "夏侯夫人請上座，這壺清茶最配您這份定性。"
+  ],
+  "smithy": [],
+  "pharmacy": []
+ }
+}

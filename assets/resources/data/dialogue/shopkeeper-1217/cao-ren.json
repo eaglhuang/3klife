@@ -1,0 +1,16 @@
+{
+ "schema": "shopkeeper.v1",
+ "generalId": "cao-ren",
+ "lines": {
+  "tavern": [
+   "坐穩了，今晚這家店的門，您說關就關。"
+  ],
+  "teahouse": [],
+  "smithy": [
+   "您說要守得住，我就打得出守得住的傢伙。"
+  ],
+  "pharmacy": [
+   "您歇口氣，藥櫃我顧著，保證滴水不漏。"
+  ]
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "schema": "shopkeeper.v1",
+ "generalId": "guo-tu",
+ "lines": {
+  "tavern": [
+   "您別走遠，旁邊那桌正等著聽您說是非呢。"
+  ],
+  "teahouse": [
+   "郭先生請上座，這茶要慢品，話也要慢慢說。"
+  ],
+  "smithy": [],
+  "pharmacy": [
+   "您那心思太多，我配帖安神的，睡前煎了喝。"
+  ]
+ }
+}

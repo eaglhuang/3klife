@@ -1,0 +1,16 @@
+{
+ "schema": "shopkeeper.v1",
+ "generalId": "sun-quan",
+ "lines": {
+  "tavern": [
+   "我店裡人多嘴雜，您想問誰的意見都方便。"
+  ],
+  "teahouse": [],
+  "smithy": [
+   "這爐火正旺，您拿定主意，我立刻動手開打。"
+  ],
+  "pharmacy": [
+   "這味藥安神，開戰前議論太多時最管用。"
+  ]
+ }
+}
