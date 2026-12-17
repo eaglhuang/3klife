@@ -110,16 +110,14 @@ export function createLobbyRivalWireSuite(): TestSuite {
         governor.onClosed?.();
     });
 
-    suite.test('大廳換成新畫面：舊外交與太守府控制器不再掛，俘虜處置完才跳日報', () => {
+    suite.test('大廳換成新畫面：舊外交與太守府控制器不再掛，日報被決定型彈窗擋下就收進信箱（#4772）', () => {
         const src = readLobbySceneSources();
         assert.isTrue(src.includes('new LobbyRivalWire('));
         assert.isFalse(src.includes('new RivalDiplomacyController('));
         assert.isFalse(src.includes('new GovernorHallController('));
         assert.isFalse(src.includes("'RivalDiplomacyHost'"));
         assert.isFalse(src.includes("'GovernorHallHost'"));
-        assert.isTrue(src.includes('this._prisonerDisposalBusy()'));
-        const close = src.slice(src.indexOf('private _closePrisonerPopup(): void'));
-        assert.isTrue(close.slice(0, 1200).includes('this._dailyReportDeferred'));
+        assert.isTrue(src.includes('!this._coreUxWire().openDaily()) this._quietDailyReport()'));
     });
 
     return suite;
