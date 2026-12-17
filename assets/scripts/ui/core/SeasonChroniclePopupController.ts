@@ -59,6 +59,11 @@ export interface ChroniclePaging {
     currentPending?: boolean;
 }
 
+/** 本季奇遇是否還要抉擇：奇遇 id 必須查得到定義，查不到的就當沒有奇遇（按鈕與收起判斷共用這一個）。 */
+export function encounterPending(state: Readonly<Pick<SeasonChronicleState, 'encounterId' | 'encounterChoice'>>): boolean {
+    return cityEncounterDef(state.encounterId) !== undefined && state.encounterChoice === null;
+}
+
 export function seasonChronicleView(
     state: Readonly<SeasonChronicleState>,
     seasonLabel: string,
@@ -208,7 +213,7 @@ export class SeasonChroniclePopupController<H extends MentorHoldingsHostLike> {
     public close(): void {
         if (!this._host) return;
         const state = this._deps.state();
-        if (state.encounterId !== null && state.encounterChoice === null) return;
+        if (encounterPending(state)) return;
         this._host.node.active = false;
         this._deps.onClosed?.();
     }
@@ -237,7 +242,7 @@ export class SeasonChroniclePopupController<H extends MentorHoldingsHostLike> {
         if (this._page > archive.length) this._page = archive.length;
         const current = this._deps.state();
         const state = this._page === 0 ? current : archive[this._page - 1];
-        const currentPending = current.encounterId !== null && current.encounterChoice === null;
+        const currentPending = encounterPending(current);
         this._deps.apply(this._host, seasonChronicleView(state, this._deps.seasonLabel(state.season), this._resultLine, { page: this._page, archived: archive.length, currentPending }, this._deps.stock?.()));
     }
 }
