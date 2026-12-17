@@ -23,6 +23,8 @@ export interface MarriagePageView {
     bg?: string;
     /** 賓客 Q 頭（avatars 路徑）一排，喜酒才給；找不到的圖略過 */
     guests?: readonly string[];
+    /** 裝飾圖（玉佩、紅綢、花瓣、酒杯…），靠右上角一排；找不到的圖略過 */
+    decor?: readonly string[];
     primary: { title: string; onTap: () => void };
     secondary?: { title: string; onTap: () => void };
 }
@@ -76,7 +78,12 @@ export class LifeMarriagePage {
         const by = -h / 2 + h * 0.04;
         const bh = portrait ? h * 0.075 : h * 0.13;
         const gap = cw * 0.03;
-        if (v.guests && v.guests.length > 0) this.guestRow(content, v.guests, x, cw, by + bh + h * 0.012, portrait ? h * 0.07 : h * 0.08);
+        if (v.guests && v.guests.length > 0) this.iconRow(content, v.guests, x, cw, by + bh + h * 0.012, portrait ? h * 0.07 : h * 0.08);
+        const decor = (v.decor ?? []).filter((p) => resources.getInfoWithPath(p, Texture2D) !== null);
+        if (decor.length > 0) {
+            const size = Math.min(w, h) * 0.12;
+            this.iconRow(content, decor, w / 2 - size * 0.4 - decor.length * size, decor.length * size, h / 2 - size * 1.2, size);
+        }
         const first = v.secondary ? cw * 0.34 : 0;
         if (v.secondary) this.button(content, 'Secondary', v.secondary.title, x, by, first, bh, false, v.secondary.onTap);
         const px = v.secondary ? x + first + gap : x;
@@ -86,6 +93,8 @@ export class LifeMarriagePage {
     public close(): void {
         this.texture?.decRef();
         this.texture = null;
+        if (this.bgPath) resources.release(this.bgPath, Texture2D);
+        this.bgPath = null;
         if (this.root.isValid) {
             this.root.removeFromParent();
             this.root.destroy();
@@ -138,8 +147,8 @@ export class LifeMarriagePage {
         });
     }
 
-    /** 賓客 Q 頭一排（圓形頭像，找不到圖的略過） */
-    private guestRow(parent: Node, paths: readonly string[], x: number, cw: number, y: number, rowH: number): void {
+    /** 圖示一排（賓客頭像、裝飾圖共用；找不到圖的略過，不留空框） */
+    private iconRow(parent: Node, paths: readonly string[], x: number, cw: number, y: number, rowH: number): void {
         const found = paths.filter((p) => resources.getInfoWithPath(p, Texture2D) !== null).slice(0, 6);
         if (found.length === 0) return;
         const slot = Math.min(rowH, cw / found.length);
