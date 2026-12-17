@@ -680,7 +680,8 @@ export class LifeSkillPracticePanel extends Component {
     public update(dt: number): void {
         if (this.playView && this.playEntry) {
             if (this.page !== 'playing' || this.settled) return;
-            this.playElapsed += dt;
+            // 玩家第一次操作前倒數不走（派工-1217-1500 #1）
+            if (this.playView.clockRunning) this.playElapsed += dt;
             this.timerLb.string = `${Math.max(0, Math.ceil(this.playEntry.def.durationSec - this.playElapsed))}s`;
             this.playView.tick(dt);
             return;
