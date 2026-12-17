@@ -1,7 +1,7 @@
-// @spec-source → 紅顏來信新版型（PROG-2-12467），設計圖 ux-v5 beauty_letter_1080x1920
+// @spec-source → 紅顏來信新版型（PROG-2-12467），設計圖 ux-v5 beauty_letter_1080x1920、beauty_letter_1920x1080_v2
 /**
  * BeautyLetterLayout — 一張信紙：誰寫的、寫什麼、旅費，下面「赴約」「婉拒」。
- * 橫屏設計圖還沒定，先用同一張信紙左右分開排，讓轉橫時不會壞。
+ * 直屏立繪在上、按鈕在信紙外；橫屏左邊全身人物、右邊信文，按鈕在信紙右下。
  */
 import type { BeautyLetterView } from './BeautyLetterModel';
 import type { BeautyLetterT } from './BeautyLetterText';
@@ -22,26 +22,24 @@ export function beautyLetterScreen(width: number, height: number, v: BeautyLette
     const x = safe.x + side;
     const w = safe.w - side * 2;
 
+    const pad = p ? 16 : 34;
     const goH = p ? 60 : 118;
     const noH = p ? 50 : 118;
-    const btnTop = p ? bottom - noH - gap - goH : bottom - goH;
-    if (p) {
-        out.push({ k: 'button', name: 'BtnLetterGo', action: 'go', style: 'gold', label: t('ui.beautyLetter.go'), size: 20, x, y: btnTop, w, h: goH });
-        out.push({ k: 'button', name: 'BtnLetterNo', action: 'no', style: 'dark', label: t('ui.beautyLetter.no'), size: 17, x, y: bottom - noH, w, h: noH });
-    } else {
-        const bw = 380;
-        out.push({ k: 'button', name: 'BtnLetterNo', action: 'no', style: 'dark', label: t('ui.beautyLetter.no'), size: 36, x: x + w - bw * 2 - gap, y: btnTop, w: bw, h: noH });
-        out.push({ k: 'button', name: 'BtnLetterGo', action: 'go', style: 'gold', label: t('ui.beautyLetter.go'), size: 42, x: x + w - bw, y: btnTop, w: bw, h: goH });
-    }
-
-    const paper: UxRect = { x, y: top, w, h: btnTop - gap - top };
-    const pad = p ? 16 : 34;
+    const paper: UxRect = { x, y: top, w, h: (p ? bottom - noH - goH - gap * 2 : bottom) - top };
     out.push({ k: 'box', style: 'paper', ...paper });
     const inner = { x: paper.x + pad, y: paper.y + pad, w: paper.w - pad * 2, h: paper.h - pad * 2 };
-    // 直屏：立繪在上；橫屏：立繪在左
-    const pic: UxRect = p ? { ...inner, h: inner.h * 0.58 } : { ...inner, w: inner.w * 0.32 };
-    const heroH = Math.max(pic.h, pic.w * 1.5 * 0.9) * (p ? 1.2 : 1.15);
-    out.push({ k: 'image', path: BEAUTY_LETTER_BG, bright: 0.9, framed: true, ...pic, portrait: { id: v.sender.id, x: pic.x + pic.w / 2 - heroH / 3, y: pic.y + gap / 2, w: heroH * 2 / 3, h: heroH } });
+    let pic: UxRect;
+    if (p) {
+        pic = { ...inner, h: inner.h * 0.58 };
+        const heroH = Math.max(pic.h, pic.w * 1.35) * 1.2;
+        out.push({ k: 'image', path: BEAUTY_LETTER_BG, bright: 0.9, framed: true, ...pic, portrait: { id: v.sender.id, x: pic.x + pic.w / 2 - heroH / 3, y: pic.y + gap / 2, w: heroH * 2 / 3, h: heroH } });
+    } else {
+        // 立繪是 2:3，整張放進信紙高度就是全身
+        const h = paper.h - gap;
+        pic = { x: inner.x, y: paper.y + gap / 2, w: h * 2 / 3, h };
+        out.push({ k: 'image', path: '', bright: 1, ...pic, portrait: { id: v.sender.id, ...pic } });
+        out.push({ k: 'box', style: 'line', x: pic.x + pic.w + pad / 2, y: inner.y, w: 3, h: inner.h });
+    }
 
     const tx = p ? inner.x : pic.x + pic.w + pad;
     const tw = inner.x + inner.w - tx;
@@ -55,10 +53,20 @@ export function beautyLetterScreen(width: number, height: number, v: BeautyLette
 
     const closedH = p ? 22 : 46;
     const fareH = p ? 28 : 58;
-    const footY = inner.y + inner.h - closedH - fareH;
+    const btnTop = inner.y + inner.h - goH;
+    const footY = (p ? inner.y + inner.h : btnTop - gap) - closedH - fareH;
     const fit = uxFitText(v.quote, tw, footY - gap - y, p ? 19 : 42, min);
     out.push({ k: 'text', text: v.quote, size: fit.size, color: 'ink', wrap: true, valign: 'top', x: tx, y, w: tw, h: fit.height });
     out.push({ k: 'text', text: t('ui.beautyLetter.fare', v.price), size: p ? 17 : 38, bold: true, color: 'brown', x: tx, y: footY, w: tw, h: fareH });
     out.push({ k: 'text', text: t('ui.beautyLetter.closed'), size: p ? 14 : 30, color: 'brown', x: tx, y: footY + fareH, w: tw, h: closedH });
+    if (p) {
+        out.push({ k: 'button', name: 'BtnLetterGo', action: 'go', style: 'gold', label: t('ui.beautyLetter.go'), size: 20, x, y: bottom - noH - gap - goH, w, h: goH });
+        out.push({ k: 'button', name: 'BtnLetterNo', action: 'no', style: 'dark', label: t('ui.beautyLetter.no'), size: 17, x, y: bottom - noH, w, h: noH });
+    } else {
+        const goW = 320;
+        const noW = 240;
+        out.push({ k: 'button', name: 'BtnLetterNo', action: 'no', style: 'dark', label: t('ui.beautyLetter.no'), size: 36, x: inner.x + inner.w - goW - gap - noW, y: btnTop, w: noW, h: noH });
+        out.push({ k: 'button', name: 'BtnLetterGo', action: 'go', style: 'gold', label: t('ui.beautyLetter.go'), size: 42, x: inner.x + inner.w - goW, y: btnTop, w: goW, h: goH });
+    }
     return { frame: f, items: out };
 }
