@@ -79,10 +79,10 @@ export function createFindPersonResolverSuite(): TestSuite {
         assert.equals('life.scene.home_general', r5.nextSceneNameKey as string);
     });
 
-    suite.test('熟人例外：友誼 ≥ 30 或有羈絆 → 等級 +1，上限 Lv5；非熟人不加', () => {
-        assert.isTrue(isAcquaintance({ friendship: 30, hasBond: false }));
+    suite.test('熟人例外：友誼 ≥ 20 或有羈絆 → 等級 +1，上限 Lv5；非熟人不加', () => {
+        assert.isTrue(isAcquaintance({ friendship: 20, hasBond: false }));
         assert.isTrue(isAcquaintance({ friendship: 0, hasBond: true }));
-        assert.isFalse(isAcquaintance({ friendship: 29, hasBond: false }));
+        assert.isFalse(isAcquaintance({ friendship: 19, hasBond: false }));
         assert.equals(3, effectiveIntelLevel(2, true));
         assert.equals(2, effectiveIntelLevel(2, false));
         assert.equals(5, effectiveIntelLevel(5, true));
@@ -120,21 +120,17 @@ export function createFindPersonResolverSuite(): TestSuite {
         }
     });
 
-    suite.test('自家家臣：身分永遠可見；情報 Lv0～2 看不到活動也查不到場景（11/28 裁決）', () => {
-        const vassal: FindPersonEntry = { ...stranger, isOwnVassal: true, friendship: 50, hasBond: true };
-        for (const intel of [0, 10, 25]) {
-            const v = resolver.resolve(vassal, intel);
-            assert.equals('test.stranger', v.nameKey);
-            assert.isTrue(v.showAvatar, `intel ${intel} 臉可見`);
-            assert.isTrue(v.jump === null, `intel ${intel} 不可跳場景`);
-            assert.isTrue(v.activityId === undefined, `intel ${intel} 無活動`);
-            assert.equals('life.panel.find.cityOnly', v.locationTextKey);
-            assert.equals(0, v.locationArgKeys.length);
+    suite.test('麾下、打聽過、知己不靠情報就知道確切地點；熟人只知道哪一區（12/17 裁定）', () => {
+        const exact: Array<Partial<FindPersonEntry>> = [{ isOwnVassal: true }, { inquired: true }, { friendship: 80 }];
+        for (const extra of exact) {
+            const v = resolver.resolve({ ...stranger, ...extra }, 0);
+            assert.equals('life.panel.find.inScene', v.locationTextKey);
+            assert.isTrue(!v.questionMark && v.jump !== null && v.jump.sceneId === 'mkt_tavern');
         }
-        const open = resolver.resolve(vassal, 65);
-        assert.isTrue(open.jump !== null && open.jump.sceneId === 'mkt_tavern', 'Lv4 看得到場景');
-        assert.equals('S04', open.activityId);
-        assert.isTrue(resolver.resolve({ ...vassal, isOwnVassal: false }, 25).jump !== null, '非家臣照舊');
+        assert.equals(1, resolver.resolve({ ...stranger, friendship: 79 }, 0).level);
+        assert.equals(0, resolver.resolve({ ...stranger, friendship: 19 }, 0).level);
+        // 情報夠高，麾下照樣看得到更多
+        assert.equals('S04', resolver.resolve({ ...stranger, isOwnVassal: true }, 65).activityId as string);
     });
 
     suite.test('Lv5 只有下一時段預測，不帶說溜嘴機率欄位', () => {
