@@ -3,6 +3,7 @@
  * LobbyCoreUxWire — 把新畫面接到大廳：LobbyScene 給一份 context，再呼叫 openMore／openLords／openDaily／openDispatch。
  * 信箱已由 MindRequestPanel 接好，典禮在 LobbySeasonPanels。
  */
+import type { Node } from 'cc';
 import { DailyDispatchPage } from '../../coreux/DailyDispatchPage';
 import { openLordsBoard } from '../../coreux/LordsBoardPage';
 import { moreMenuHasDot, type MoreMenuItemId } from '../../coreux/MoreMenuModel';
@@ -43,6 +44,12 @@ export class LobbyCoreUxWire {
     }
 
     public openDispatch(): void { this._dailyPage().openDispatch(); }
+
+    /** 日報頁現在開著的節點；沒開就回 null（全畫面頁開著時要收起、回大廳壓層用） */
+    public openDailyNode(): Node | null { return this._daily?.node.isValid && this._daily.isOpen ? this._daily.node : null; }
+
+    /** 全畫面頁開著時先收起日報頁 */
+    public hideDaily(): void { this._daily?.close(); }
 
     private _dailyPage(): DailyDispatchPage {
         if (!this._daily?.node.isValid) this._daily = new DailyDispatchPage(this._ctx.node, dailyDispatchHostOf(() => this._ctx.session(), this._ctx));

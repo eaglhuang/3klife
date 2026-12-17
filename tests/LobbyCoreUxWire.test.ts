@@ -5,7 +5,8 @@ import { GameSession } from '../assets/scripts/core/managers/GameSession';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 import { DISPATCH_JOB_CATALOG } from '../assets/scripts/core/systems/DispatchCatalog';
 import { installOfficerFeatureUnlocks, resetOfficerFeatureUnlocks } from '../assets/scripts/core/systems/OfficerFeatureUnlocks';
-import { dailyDispatchHostOf, lordsSourceOf, moreSourceOf, pickMore, type LobbyCoreUxContext } from '../assets/scripts/ui/scenes/lobby/LobbyCoreUxModel';
+import { readLobbySceneSources } from './helpers/readLobbySceneSources';
+import { buildingText, moreButtonAnchor, dailyDispatchHostOf, lordsSourceOf, moreSourceOf, pickMore, type LobbyCoreUxContext } from '../assets/scripts/ui/scenes/lobby/LobbyCoreUxModel';
 import { lordsBoardView } from '../assets/scripts/ui/coreux/LordsBoardModel';
 import { lordsBoardText } from '../assets/scripts/ui/coreux/LordsBoardText';
 import { moreMenuHasDot, type MoreMenuItemId } from '../assets/scripts/ui/coreux/MoreMenuModel';
@@ -84,6 +85,30 @@ export function createLobbyCoreUxWireSuite(): TestSuite {
         assert.isFalse(host.dispatch(job, people[1].id));
         assert.equals(2, toasts.length);
         assert.equals(0, host.candidates('no-such-job').length);
+    });
+
+    suite.test('還沒有畫面的格子說「還在蓋」，有翻譯就用翻譯', () => {
+        assert.equals('還在蓋', buildingText());
+        assert.equals('還在蓋', buildingText((key) => key));
+        assert.equals('Under construction', buildingText(() => 'Under construction'));
+        const asked = JSON.parse(fs.readFileSync(path.join(__dirname, '../i18n-requests/PROG-2-12439.json'), 'utf8')).requests as { key: string; zhTW: string }[];
+        assert.equals('ui.more.building|還在蓋', `${asked[0].key}|${asked[0].zhTW}`);
+    });
+
+    suite.test('☰ 鈕橫屏與直屏各有位置：直屏頂列、橫屏右下', () => {
+        assert.equals('152', String(moreButtonAnchor(true).top));
+        assert.isTrue(moreButtonAnchor(true).bottom === undefined);
+        assert.equals('140', String(moreButtonAnchor(false).bottom));
+        assert.isTrue(moreButtonAnchor(false).top === undefined);
+    });
+
+    suite.test('大廳接上更多整頁與日報新畫面，舊直屏選單與舊日報面板不再掛', () => {
+        const src = readLobbySceneSources();
+        assert.isTrue(src.includes('new LobbyCoreUxWire('));
+        assert.isTrue(src.includes('wire.openMore()'));
+        assert.isTrue(src.includes('this._coreUxWire().openDaily()'));
+        assert.isFalse(src.includes('new LobbyPortraitMenu('));
+        assert.isFalse(src.includes("_mountPreviewScreenHost('DailyReportHost'"));
     });
 
     return suite;
