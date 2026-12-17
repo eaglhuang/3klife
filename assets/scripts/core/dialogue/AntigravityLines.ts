@@ -66,6 +66,11 @@ export function passerbyLine(group: PasserbyGroup, name: string, area: string, r
     return lineText(rot.pick(`passerby:${group}:${trait ?? ''}:${name}`, pool, rng), lookup, name, area);
 }
 
+/** 招賢館路人傳聞（不帶地點）：武將沒有真實所在時用；同一位武將不連續重複 */
+export function passerbyNoAreaLine(name: string, rot: LineRotator, rng?: () => number, lookup?: LineLookup): string {
+    return lineText(rot.pick(`passerby:noarea:${name}`, passerbyRaw.recruit_noarea, rng), lookup, name);
+}
+
 /** 喜酒賓客祝福一句 */
 export function weddingBlessing(rot: LineRotator, rng?: () => number, lookup?: LineLookup): string {
     return lineText(rot.pick('wedding:blessing', weddingRaw.blessings, rng), lookup);
