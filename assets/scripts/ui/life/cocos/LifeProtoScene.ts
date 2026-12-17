@@ -145,6 +145,7 @@ import {
     type GrabCandidate, type GrabDropConfig, type GrabGesture, type GrabOutcome,
 } from '../LifeGrabDrop';
 import lifeGrabDropJson from '../../../../resources/data/life-grab-drop.json';
+import lifeGrabTargetsJson from '../../../../resources/data/life-grab-targets.json';
 import { shopKeeperBusyFallback, shopKeeperSurname } from './LifeShopKeeperText';
 import type { PasserbyLineService } from '../../../core/dialogue/PasserbyLineService';
 import passerbyTalkJson from '../../../../resources/data/street-passerby-talk.json';
@@ -1594,7 +1595,9 @@ export class LifeProtoScene extends Component {
                 return;
             case 'venue_enter': {
                 stay();
-                const line = this.grabLine(a, grabLineSituation(o), this.tr('life.grab.enter', '進去看看。')) ?? '';
+                // 互動表（life-grab-targets.json）：店的進店台詞 ID；沒有台詞時退回通用句
+                const enterKey = (lifeGrabTargetsJson as { venues: Record<string, { lineIds: { enter: string } }> }).venues[o.venueId]?.lineIds.enter ?? 'life.grab.enter';
+                const line = this.grabLine(a, grabLineSituation(o), this.tr(enterKey, '進去看看。')) ?? '';
                 say(a, line);
                 this.openShopEntry(o.venueId);
                 return;
