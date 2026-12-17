@@ -1,0 +1,243 @@
+// @spec-source → 武將人物介面規格書.md (doc_ui_0012)；武將詳情新畫面（PROG-2-12426）
+/**
+ * GeneralDetailLayout — 武將詳情的排版。純邏輯，不依賴 cc。
+ *
+ * 座標用設計單位：橫式以 1920×886、直式以 780×1688 為準，再由 scale 放大縮小。原點在左上角、y 往下。
+ * 橫式立繪在左、內容在右；直式立繪在上、內容在下。螢幕比設計高時只拉高內容格。
+ *
+ * Unity 對照：RectTransform 的排版表。
+ */
+import type { PickerRect } from '../core/GeneralPickerLayout';
+
+export interface GeneralDetailLayout {
+    portrait: boolean;
+    scale: number;
+    w: number;
+    h: number;
+    bar: PickerRect;
+    back: PickerRect;
+    title: PickerRect;
+    sub: PickerRect;
+    /** 背景圖看得到的範圍 */
+    art: PickerRect;
+    /** 立繪的正方形，會超出畫面下緣，由內容區或螢幕邊蓋掉 */
+    figure: PickerRect;
+    nth: PickerRect;
+    prev: PickerRect;
+    next: PickerRect;
+    /** 直式內容區的底板 */
+    sheet: PickerRect | null;
+    tabs: PickerRect[];
+    /** 有分頁列時的內容格 */
+    panel: PickerRect;
+    /** 升星、星階兩頁沒有分頁列，內容格高一點 */
+    tall: PickerRect;
+    more: PickerRect;
+    main: PickerRect;
+    /** 只有一顆按鈕時用整列 */
+    wide: PickerRect;
+}
+
+export const GENERAL_DETAIL_TAB_COUNT = 6;
+/** 每頁放幾格：戰法、奧義各 2，生活技能與關係各 4 */
+export const MOVES_PER_PAGE = 2;
+export const CARDS_PER_PAGE = 4;
+
+function row(x: number, w: number, count: number, y: number, h: number, gap: number): PickerRect[] {
+    const each = (w - gap * (count - 1)) / count;
+    return Array.from({ length: count }, (_, i) => ({ x: x + i * (each + gap), y, w: each, h }));
+}
+
+export function generalDetailLayout(screenW: number, screenH: number): GeneralDetailLayout {
+    const portrait = screenH > screenW;
+    const scale = portrait ? Math.min(screenW / 780, screenH / 1688) : Math.min(screenW / 1920, screenH / 886);
+    const w = screenW / scale;
+    const h = screenH / scale;
+    if (portrait) {
+        const x = 20;
+        const inner = w - 40;
+        const footY = h - 132;
+        const bottom = footY - 18;
+        return {
+            portrait, scale, w, h,
+            bar: { x: 0, y: 0, w, h: 110 },
+            back: { x: 16, y: 12, w: 148, h: 86 },
+            title: { x: 182, y: 14, w: w - 202, h: 48 },
+            sub: { x: 182, y: 62, w: w - 202, h: 34 },
+            art: { x: 0, y: 110, w, h: 454 },
+            figure: { x: w / 2 - 480, y: 124, w: 960, h: 960 },
+            nth: { x: 20, y: 130, w: 176, h: 50 },
+            prev: { x: 20, y: 300, w: 92, h: 92 },
+            next: { x: w - 112, y: 300, w: 92, h: 92 },
+            sheet: { x: 0, y: 564, w, h: h - 564 },
+            tabs: row(x, inner, GENERAL_DETAIL_TAB_COUNT, 588, 88, 10),
+            panel: { x, y: 694, w: inner, h: bottom - 694 },
+            tall: { x, y: 588, w: inner, h: bottom - 588 },
+            more: { x, y: footY, w: 192, h: 106 },
+            main: { x: x + 210, y: footY, w: inner - 210, h: 106 },
+            wide: { x, y: footY, w: inner, h: 106 },
+        };
+    }
+    const x = 730;
+    const inner = w - x - 28;
+    const footY = h - 128;
+    const bottom = footY - 20;
+    return {
+        portrait, scale, w, h,
+        bar: { x: 0, y: 0, w, h: 118 },
+        back: { x: 28, y: 8, w: 180, h: 100 },
+        title: { x: 236, y: 12, w: w - 264, h: 58 },
+        sub: { x: 236, y: 70, w: w - 264, h: 38 },
+        art: { x: 0, y: 118, w, h: h - 118 },
+        figure: { x: -150, y: 128, w: 1010, h: 1010 },
+        nth: { x: 28, y: 142, w: 190, h: 50 },
+        prev: { x: 28, y: 420, w: 100, h: 100 },
+        next: { x: 600, y: 420, w: 100, h: 100 },
+        sheet: null,
+        tabs: row(x, inner, GENERAL_DETAIL_TAB_COUNT, 142, 100, 12),
+        panel: { x, y: 260, w: inner, h: bottom - 260 },
+        tall: { x, y: 142, w: inner, h: bottom - 142 },
+        more: { x, y: footY, w: 240, h: 104 },
+        main: { x: x + 260, y: footY, w: inner - 260, h: 104 },
+        wide: { x, y: footY, w: inner, h: 104 },
+    };
+}
+
+/** 內容格扣掉左右留白 */
+const inside = (L: GeneralDetailLayout): { x: number; w: number } => {
+    const side = L.portrait ? 28 : 36;
+    return { x: L.panel.x + side, w: L.panel.w - side * 2 };
+};
+/** 橫式兩欄、直式一欄，由左到右再往下排 */
+function grid(L: GeneralDetailLayout, y: number, h: number, gap: number): PickerRect[] {
+    const { x, w } = inside(L);
+    const cols = L.portrait ? 1 : 2;
+    const each = (w - 16 * (cols - 1)) / cols;
+    return Array.from({ length: CARDS_PER_PAGE }, (_, i) => ({ x: x + (i % cols) * (each + 16), y: y + Math.floor(i / cols) * (h + gap), w: each, h }));
+}
+
+export interface OverviewRects { star: PickerRect | null; facts: PickerRect[]; quip: PickerRect; closest: PickerRect }
+/** 總覽：星數列（子嗣沒有）、六項資料、一句介紹、最親的人 */
+export function overviewRects(L: GeneralDetailLayout, hasStar: boolean): OverviewRects {
+    const { x, w } = inside(L);
+    const top = L.panel.y;
+    const star = hasStar ? { x, y: top + (L.portrait ? 22 : 18), w, h: L.portrait ? 94 : 78 } : null;
+    const y = star ? star.y + star.h + (L.portrait ? 12 : 6) : top + 20;
+    const line = L.portrait ? 58 : 54;
+    const col = (w - 46) / 2;
+    const facts = Array.from({ length: 6 }, (_, i) => L.portrait
+        ? { x, y: y + i * line, w, h: line }
+        : { x: x + Math.floor(i / 3) * (col + 46), y: y + (i % 3) * line, w: col, h: line });
+    const below = y + (L.portrait ? 6 : 3) * line + 6;
+    const closestH = L.portrait ? 118 : 100;
+    const closestY = L.portrait ? below + 130 : top + L.panel.h - closestH - 14;
+    return { star, facts, quip: { x, y: below, w, h: Math.min(112, closestY - below - 4) }, closest: { x, y: closestY, w, h: closestH } };
+}
+
+export interface StarUpRects { stars: PickerRect; cards: PickerRect; bar: PickerRect; line: PickerRect; head: PickerRect; steps: PickerRect[]; use: PickerRect }
+export function starUpRects(L: GeneralDetailLayout): StarUpRects {
+    const { x, w } = inside(L);
+    const y = L.tall.y;
+    const P = L.portrait;
+    const at = (dy: number, h: number): PickerRect => ({ x, y: y + dy, w, h });
+    return {
+        stars: { x, y: y + (P ? 34 : 24), w: P ? 410 : 330, h: P ? 72 : 62 },
+        cards: { x: x + w - 260, y: y + (P ? 34 : 24), w: 260, h: P ? 72 : 62 },
+        bar: at(P ? 130 : 100, 26),
+        line: at(P ? 170 : 134, P ? 96 : 60),
+        head: at(P ? 300 : 216, 52),
+        steps: row(x, w, 4, y + (P ? 372 : 276), P ? 156 : 164, 14),
+        use: at(P ? 600 : 468, P ? 118 : 104),
+    };
+}
+
+export interface StageRects { head: PickerRect; steps: PickerRect[]; needHead: PickerRect; needs: PickerRect[]; note: PickerRect }
+export function stageRects(L: GeneralDetailLayout): StageRects {
+    const { x, w } = inside(L);
+    const y = L.tall.y;
+    const P = L.portrait;
+    const at = (dy: number, h: number): PickerRect => ({ x, y: y + dy, w, h });
+    return {
+        head: at(P ? 20 : 18, 56),
+        steps: row(x, w, 5, y + (P ? 88 : 86), P ? 124 : 132, 12),
+        needHead: at(P ? 290 : 258, 56),
+        needs: [0, 1, 2].map((i) => at((P ? 358 : 322) + i * 58, 58)),
+        note: at(P ? 560 : 520, 52),
+    };
+}
+
+/** 技能分頁上方「戰法／生活技能」兩顆 */
+export function skillSwitchRects(L: GeneralDetailLayout): PickerRect[] {
+    const { x, w } = inside(L);
+    return row(x, w, 2, L.panel.y + (L.portrait ? 22 : 18), L.portrait ? 88 : 96, 14);
+}
+
+export interface MoveColumn { head: PickerRect; pager: PickerRect; cells: PickerRect[] }
+export function moveColumns(L: GeneralDetailLayout): { tactics: MoveColumn; ultimates: MoveColumn } {
+    const { x, w } = inside(L);
+    const cellH = L.portrait ? 112 : 116;
+    const column = (cx: number, cw: number, y: number): MoveColumn => ({
+        head: { x: cx, y, w: cw - 220, h: 52 },
+        pager: { x: cx + cw - 210, y: y - 4, w: 210, h: 58 },
+        cells: [0, 1].map((i) => ({ x: cx, y: y + 60 + i * (cellH + 14), w: cw, h: cellH })),
+    });
+    if (L.portrait) return { tactics: column(x, w, L.panel.y + 130), ultimates: column(x, w, L.panel.y + 452) };
+    const each = (w - 28) / 2;
+    return { tactics: column(x, each, L.panel.y + 124), ultimates: column(x + each + 28, each, L.panel.y + 124) };
+}
+
+export function lifeRects(L: GeneralDetailLayout): { cells: PickerRect[]; note: PickerRect; pager: PickerRect } {
+    const { x, w } = inside(L);
+    const P = L.portrait;
+    const cells = grid(L, L.panel.y + (P ? 126 : 126), P ? 142 : 112, 12);
+    const last = cells[CARDS_PER_PAGE - 1];
+    const y = last.y + last.h + 12;
+    return { cells, note: { x, y, w: w - 230, h: 80 }, pager: { x: x + w - 210, y: y + 10, w: 210, h: 58 } };
+}
+
+export interface BondRects { head: PickerRect; value: PickerRect; bar: PickerRect; hint: PickerRect; others: PickerRect; pager: PickerRect; cells: PickerRect[]; empty: PickerRect }
+export function bondRects(L: GeneralDetailLayout): BondRects {
+    const { x, w } = inside(L);
+    const y = L.panel.y;
+    const P = L.portrait;
+    const others = P ? 200 : 160;
+    const cells = grid(L, y + others + 60, P ? 130 : 116, 12);
+    return {
+        head: { x, y: y + 18, w: w * 0.45, h: 54 },
+        value: { x: x + w * 0.45, y: y + 18, w: w * 0.55, h: 54 },
+        bar: { x, y: y + 80, w, h: 26 },
+        hint: { x, y: y + 112, w, h: 42 },
+        others: { x, y: y + others, w: w - 230, h: 52 },
+        pager: { x: x + w - 210, y: y + others - 4, w: 210, h: 58 },
+        cells,
+        empty: { x, y: cells[0].y, w, h: 220 },
+    };
+}
+
+export interface PopupRects { box: PickerRect; title: PickerRect; left: PickerRect; right: PickerRect; relation: PickerRect; body: PickerRect; close: PickerRect; go: PickerRect; wide: PickerRect }
+/** 中間的小視窗：標題、兩個頭像夾關係名（看招式時沒有）、說明、按鈕 */
+export function popupRects(L: GeneralDetailLayout, faces: boolean): PopupRects {
+    const P = L.portrait;
+    const w = P ? L.w - 56 : 880;
+    const h = faces ? (P ? 600 : 586) : 460;
+    const x = (L.w - w) / 2;
+    const y = (L.h - h) / 2;
+    const face = P ? 168 : 152;
+    const side = P ? 32 : 48;
+    const ix = x + side;
+    const iw = w - side * 2;
+    const bodyY = y + (faces ? 124 + face : 106);
+    const footY = y + h - 152;
+    const closeW = iw * 0.4;
+    return {
+        box: { x, y, w, h },
+        title: { x: ix, y: y + 34, w: iw, h: 60 },
+        left: { x: x + w / 2 - 110 - face, y: y + 106, w: face, h: face },
+        right: { x: x + w / 2 + 110, y: y + 106, w: face, h: face },
+        relation: { x: x + w / 2 - 106, y: y + 106, w: 212, h: face },
+        body: { x: ix, y: bodyY, w: iw, h: footY - bodyY - 12 },
+        close: { x: ix, y: footY, w: closeW, h: 112 },
+        go: { x: ix + closeW + 20, y: footY, w: iw - closeW - 20, h: 112 },
+        wide: { x: ix, y: footY, w: iw, h: 112 },
+    };
+}
