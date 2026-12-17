@@ -22,13 +22,13 @@ const WHEEL_HOME = { x: 0.78, y: 0.42, w: 0.2, h: 0.24 };
 
 const art: ArtPart[] = [
     { id: 'bg', slot: 'background', shape: 'craft_wall', sprite: 'life/skill-art/popups/jade_carving', source: 'existing', fx: 0, fy: 0, fw: 1, fh: 1 },
-    { id: 'stone', slot: 'target', shape: 'jade_block', source: 'vector', fx: 0.06, fy: 0.14, fw: 0.68, fh: 0.72, missingArt: '玉石三面' },
+    { id: 'stone', slot: 'target', shape: 'jade_block', source: 'vector', partSprite: 'life/skill-art/play/jade_face_1', fx: 0.06, fy: 0.14, fw: 0.68, fh: 0.72 },
     ...Array.from({ length: JADE_CELLS }, (_, i): ArtPart => {
         const c = jadeCell(i);
-        return { id: `mark${i}`, slot: 'target', shape: 'jade_speck', source: 'vector', fx: c.x, fy: c.y, fw: c.w, fh: c.h, missingArt: '雜質斑' };
+        return { id: `mark${i}`, slot: 'target', shape: 'jade_speck', source: 'vector', partSprite: 'life/skill-art/play/jade_impurity', fx: c.x, fy: c.y, fw: c.w, fh: c.h };
     }),
     { id: 'wheel', slot: 'tool', shape: 'pottery_wheel', source: 'vector', fx: WHEEL_HOME.x, fy: WHEEL_HOME.y, fw: WHEEL_HOME.w, fh: WHEEL_HOME.h, missingArt: '手持砂輪' },
-    { id: 'dust', slot: 'feedback', shape: 'wood_chip', source: 'vector', fx: 0, fy: 0, fw: 0.14, fh: 0.1, missingArt: '玉屑' },
+    { id: 'dust', slot: 'feedback', shape: 'wood_chip', source: 'vector', partSprite: 'life/skill-art/play/jade_chips', fx: 0, fy: 0, fw: 0.14, fh: 0.1 },
 ];
 const controls: PlayControl[] = [
     { id: 'grind', labelKey: '', kind: 'drag', shape: 'drag_area', fx: 0, fy: 0, fw: 1, fh: 1 },
