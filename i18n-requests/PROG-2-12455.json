@@ -1,0 +1,285 @@
+{
+  "task": "PROG-2-12455",
+  "requests": [
+    {
+      "key": "ui.bresult.title.win3",
+      "zhTW": "大勝",
+      "screen": "battle_result",
+      "maxWidth": 2,
+      "note": "戰果頁（打贏／沒打贏／戰報）用字。"
+    },
+    {
+      "key": "ui.bresult.title.win",
+      "zhTW": "勝利",
+      "screen": "battle_result",
+      "maxWidth": 2,
+      "note": "戰果頁（打贏／沒打贏／戰報）用字。"
+    },
+    {
+      "key": "ui.bresult.title.lose",
+      "zhTW": "這次沒打贏",
+      "screen": "battle_result",
+      "maxWidth": 5,
+      "note": "戰果頁（打贏／沒打贏／戰報）用字。"
+    },
+    {
+      "key": "ui.bresult.title.draw",
+      "zhTW": "平手收兵",
+      "screen": "battle_result",
+      "maxWidth": 4,
+      "note": "戰果頁（打贏／沒打贏／戰報）用字。"
+    },
+    {
+      "key": "ui.bresult.stars",
+      "zhTW": "{0} 顆星",
+      "screen": "battle_result",
+      "maxWidth": 5,
+      "note": "戰果頁（打贏／沒打贏／戰報）用字。{0} 是數字或人數。"
+    },
+    {
+      "key": "ui.bresult.exp.head",
+      "zhTW": "大家變強了",
+      "screen": "battle_result",
+      "maxWidth": 5,
+      "note": "戰果頁（打贏／沒打贏／戰報）用字。"
+    },
+    {
+      "key": "ui.bresult.exp.more",
+      "zhTW": "另有 {0} 位也有經驗",
+      "screen": "battle_result",
+      "maxWidth": 11,
+      "note": "戰果頁（打贏／沒打贏／戰報）用字。{0} 是數字或人數。"
+    },
+    {
+      "key": "ui.bresult.exp.gain",
+      "zhTW": "+{0} 經驗",
+      "screen": "battle_result",
+      "maxWidth": 6,
+      "note": "戰果頁（打贏／沒打贏／戰報）用字。{0} 是數字或人數。"
+    },
+    {
+      "key": "ui.bresult.exp.up",
+      "zhTW": "升級了！",
+      "screen": "battle_result",
+      "maxWidth": 4,
+      "note": "戰果頁（打贏／沒打贏／戰報）用字。"
+    },
+    {
+      "key": "ui.bresult.exp.mvp",
+      "zhTW": "首功",
+      "screen": "battle_result",
+      "maxWidth": 2,
+      "note": "戰果頁（打贏／沒打贏／戰報）用字。"
+    },
+    {
+      "key": "ui.bresult.exp.level",
+      "zhTW": "Lv{0}",
+      "screen": "battle_result",
+      "maxWidth": 4,
+      "note": "戰果頁（打贏／沒打贏／戰報）用字。{0} 是數字或人數。"
+    },
+    {
+      "key": "ui.bresult.rewards.head",
+      "zhTW": "帶回來的東西",
+      "screen": "battle_result",
+      "maxWidth": 6,
+      "note": "戰果頁（打贏／沒打贏／戰報）用字。"
+    },
+    {
+      "key": "ui.bresult.rewards.none",
+      "zhTW": "這次沒有帶回東西",
+      "screen": "battle_result",
+      "maxWidth": 8,
+      "note": "戰果頁（打贏／沒打贏／戰報）用字。"
+    },
+    {
+      "key": "ui.bresult.dest.wallet",
+      "zhTW": "進身上的金",
+      "screen": "battle_result",
+      "maxWidth": 5,
+      "note": "戰果頁（打贏／沒打贏／戰報）用字。"
+    },
+    {
+      "key": "ui.bresult.dest.silver",
+      "zhTW": "進銀兩",
+      "screen": "battle_result",
+      "maxWidth": 3,
+      "note": "戰果頁（打贏／沒打贏／戰報）用字。"
+    },
+    {
+      "key": "ui.bresult.dest.treasury",
+      "zhTW": "進府庫",
+      "screen": "battle_result",
+      "maxWidth": 3,
+      "note": "戰果頁（打贏／沒打贏／戰報）用字。"
+    },
+    {
+      "key": "ui.bresult.dest.granary",
+      "zhTW": "進糧倉",
+      "screen": "battle_result",
+      "maxWidth": 3,
+      "note": "戰果頁（打贏／沒打贏／戰報）用字。"
+    },
+    {
+      "key": "ui.bresult.dest.bag",
+      "zhTW": "進背包",
+      "screen": "battle_result",
+      "maxWidth": 3,
+      "note": "戰果頁（打贏／沒打贏／戰報）用字。"
+    },
+    {
+      "key": "ui.bresult.lose.how",
+      "zhTW": "怎麼贏",
+      "screen": "battle_result",
+      "maxWidth": 3,
+      "note": "戰果頁（打贏／沒打贏／戰報）用字。"
+    },
+    {
+      "key": "ui.bresult.lose.where",
+      "zhTW": "這場輸在哪裡",
+      "screen": "battle_result",
+      "maxWidth": 6,
+      "note": "戰果頁（打贏／沒打贏／戰報）用字。"
+    },
+    {
+      "key": "ui.bresult.lose.keep",
+      "zhTW": "還是有收穫",
+      "screen": "battle_result",
+      "maxWidth": 5,
+      "note": "戰果頁（打贏／沒打贏／戰報）用字。"
+    },
+    {
+      "key": "ui.bresult.btn.report",
+      "zhTW": "戰報",
+      "screen": "battle_result",
+      "maxWidth": 2,
+      "note": "戰果頁（打贏／沒打贏／戰報）用字。"
+    },
+    {
+      "key": "ui.bresult.btn.retry",
+      "zhTW": "再打一場",
+      "screen": "battle_result",
+      "maxWidth": 4,
+      "note": "戰果頁（打贏／沒打贏／戰報）用字。"
+    },
+    {
+      "key": "ui.bresult.btn.lobby",
+      "zhTW": "回大廳",
+      "screen": "battle_result",
+      "maxWidth": 3,
+      "note": "戰果頁（打贏／沒打贏／戰報）用字。"
+    },
+    {
+      "key": "ui.bresult.report.title",
+      "zhTW": "戰報",
+      "screen": "battle_result",
+      "maxWidth": 2,
+      "note": "戰果頁（打贏／沒打贏／戰報）用字。"
+    },
+    {
+      "key": "ui.bresult.report.back",
+      "zhTW": "回戰果",
+      "screen": "battle_result",
+      "maxWidth": 3,
+      "note": "戰果頁（打贏／沒打贏／戰報）用字。"
+    },
+    {
+      "key": "ui.bresult.report.sub.win3",
+      "zhTW": "大勝，三顆星",
+      "screen": "battle_result",
+      "maxWidth": 6,
+      "note": "戰果頁（打贏／沒打贏／戰報）用字。"
+    },
+    {
+      "key": "ui.bresult.report.sub.win",
+      "zhTW": "勝利，{0} 顆星",
+      "screen": "battle_result",
+      "maxWidth": 8,
+      "note": "戰果頁（打贏／沒打贏／戰報）用字。{0} 是數字或人數。"
+    },
+    {
+      "key": "ui.bresult.report.sub.lose",
+      "zhTW": "這次沒打贏",
+      "screen": "battle_result",
+      "maxWidth": 5,
+      "note": "戰果頁（打贏／沒打贏／戰報）用字。"
+    },
+    {
+      "key": "ui.bresult.report.sub.draw",
+      "zhTW": "平手收兵",
+      "screen": "battle_result",
+      "maxWidth": 4,
+      "note": "戰果頁（打贏／沒打贏／戰報）用字。"
+    },
+    {
+      "key": "ui.bresult.report.goals",
+      "zhTW": "三顆星怎麼拿",
+      "screen": "battle_result",
+      "maxWidth": 6,
+      "note": "戰果頁（打贏／沒打贏／戰報）用字。"
+    },
+    {
+      "key": "ui.bresult.report.key",
+      "zhTW": "這場的重點",
+      "screen": "battle_result",
+      "maxWidth": 5,
+      "note": "戰果頁（打贏／沒打贏／戰報）用字。"
+    },
+    {
+      "key": "ui.bresult.report.why.win",
+      "zhTW": "為什麼贏",
+      "screen": "battle_result",
+      "maxWidth": 4,
+      "note": "戰果頁（打贏／沒打贏／戰報）用字。"
+    },
+    {
+      "key": "ui.bresult.report.why.lose",
+      "zhTW": "為什麼輸",
+      "screen": "battle_result",
+      "maxWidth": 4,
+      "note": "戰果頁（打贏／沒打贏／戰報）用字。"
+    },
+    {
+      "key": "ui.bresult.report.why.draw",
+      "zhTW": "為什麼平手",
+      "screen": "battle_result",
+      "maxWidth": 5,
+      "note": "戰果頁（打贏／沒打贏／戰報）用字。"
+    },
+    {
+      "key": "ui.bresult.report.ok",
+      "zhTW": "✓",
+      "screen": "battle_result",
+      "maxWidth": 2,
+      "note": "戰果頁（打贏／沒打贏／戰報）用字。"
+    },
+    {
+      "key": "ui.bresult.report.no",
+      "zhTW": "✗",
+      "screen": "battle_result",
+      "maxWidth": 2,
+      "note": "戰果頁（打贏／沒打贏／戰報）用字。"
+    },
+    {
+      "key": "ui.bresult.fallback.win",
+      "zhTW": "這場打贏了。",
+      "screen": "battle_result",
+      "maxWidth": 6,
+      "note": "戰果頁（打贏／沒打贏／戰報）用字。"
+    },
+    {
+      "key": "ui.bresult.fallback.lose",
+      "zhTW": "這場沒打贏。",
+      "screen": "battle_result",
+      "maxWidth": 6,
+      "note": "戰果頁（打贏／沒打贏／戰報）用字。"
+    },
+    {
+      "key": "ui.bresult.fallback.draw",
+      "zhTW": "這場打成平手。",
+      "screen": "battle_result",
+      "maxWidth": 7,
+      "note": "戰果頁（打贏／沒打贏／戰報）用字。"
+    }
+  ]
+}
