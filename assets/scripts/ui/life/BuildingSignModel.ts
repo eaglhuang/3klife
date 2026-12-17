@@ -61,6 +61,23 @@ export interface StorefrontLayout {
     sceneId: string;
     borderColor: string;
     signs: Storefront[];
+    portraitSigns?: PortraitSign[];
+}
+
+/** 直式樣張上的招牌位置（文字、顏色沿用 signs）；door＝整個店門的點擊範圍 */
+export interface PortraitSign {
+    venueId: string;
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    door: { x: number; y: number; w: number; h: number };
+}
+
+/** 直式時把招牌換到樣張的匾額上、改橫寫；沒有直式資料的照原樣 */
+export function portraitStorefront(at: Storefront, list: readonly PortraitSign[] | undefined): Storefront {
+    const p = list?.find((e) => e.venueId === at.venueId);
+    return p ? { ...at, x: p.x, y: p.y, w: p.w, h: p.h, vertical: false } : at;
 }
 
 /** 店門招牌矩形（原點在畫面中心，和其他版面座標一致） */

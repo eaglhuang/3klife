@@ -8,7 +8,7 @@
  */
 import { Label, Node, UITransform } from 'cc';
 import { hexToColor, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
-import { pressedScale, storefrontRect } from '../BuildingSignModel';
+import { portraitStorefront, pressedScale, storefrontRect } from '../BuildingSignModel';
 import type { BuildingSignConfig, Storefront } from '../BuildingSignModel';
 
 export interface BuildingSignsOptions {
@@ -23,6 +23,8 @@ interface SignView {
     border: Node;
     board: Node;
     label: Label;
+    /** 直式才啟用的整個店門點擊範圍 */
+    door: Node;
 }
 
 export class BuildingSignsPanel {
@@ -56,7 +58,11 @@ export class BuildingSignsPanel {
             const text = this.opts.t(at.name);
             label.string = at.vertical ? Array.from(text).join('\n') : text;
             label.enableWrapText = at.vertical;
-            const view: SignView = { at, wrapper, border, board, label };
+            const door = newUiNode(`Door_${at.venueId}`, this.layer);
+            door.active = false;
+            door.on(Node.EventType.TOUCH_END, () => this.opts.onTap(at.venueId));
+            door.setSiblingIndex(0); // 墊在招牌下面
+            const view: SignView = { at, wrapper, border, board, label, door };
             wrapper.on(Node.EventType.TOUCH_START, () => this.press(view, true));
             wrapper.on(Node.EventType.TOUCH_CANCEL, () => this.press(view, false));
             wrapper.on(Node.EventType.TOUCH_END, () => {
@@ -67,17 +73,28 @@ export class BuildingSignsPanel {
         }
     }
 
-    /** 依畫面寬高重排（原點在畫面中心，和滿版底圖同一比例） */
-    public relayout(w: number, h: number): void {
+    /** 依畫面寬高重排（原點在畫面中心，和滿版底圖同一比例）；portrait 時 w 是整條街的寬 */
+    public relayout(w: number, h: number, portrait = false): void {
+        const list = portrait ? this.opts.cfg.storefronts.portraitSigns : undefined;
         for (const view of this.views) {
-            const r = storefrontRect(view.at, w, h);
+            const at = portraitStorefront(view.at, list);
+            const door = list?.find((e) => e.venueId === at.venueId)?.door;
+            view.door.active = !!door;
+            if (door) {
+                const d = storefrontRect({ ...at, ...door }, w, h);
+                placeBox(view.door, d.x, d.y, d.w, d.h);
+            }
+            const r = storefrontRect(at, w, h);
             const edge = Math.max(3, h * 0.005);
             placeBox(view.wrapper, r.x + r.w / 2, r.y + r.h / 2, r.w, r.h);
             placeBox(view.border, -r.w / 2 - edge, -r.h / 2 - edge, r.w + edge * 2, r.h + edge * 2);
             placeBox(view.board, -r.w / 2, -r.h / 2, r.w, r.h);
-            const size = Math.round(view.at.vertical ? r.w * 0.66 : r.h * 0.56);
+            const size = Math.round(at.vertical ? r.w * 0.66 : r.h * 0.56);
             view.label.fontSize = size;
             view.label.lineHeight = Math.round(size * 1.15);
+            const text = this.opts.t(at.name);
+            view.label.string = at.vertical ? Array.from(text).join('\n') : text;
+            view.label.enableWrapText = at.vertical;
             placeBox(view.label.node, -r.w / 2, -r.h / 2, r.w, r.h);
         }
     }
