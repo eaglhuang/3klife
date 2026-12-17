@@ -1,0 +1,488 @@
+{
+  "task": "PROG-2-12424",
+  "requests": [
+    {
+      "key": "ui.rival.ux.diplomacy",
+      "zhTW": "外交",
+      "screen": "rival",
+      "maxWidth": 6,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.campaign",
+      "zhTW": "征伐",
+      "screen": "rival",
+      "maxWidth": 6,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.diplomacy_sub",
+      "zhTW": "上下滑，選要找誰",
+      "screen": "rival",
+      "maxWidth": 12,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.info",
+      "zhTW": "兵 {0}　領地 {1} 塊",
+      "screen": "rival",
+      "maxWidth": 18,
+      "note": "外交與征伐新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.rival.ux.relation",
+      "zhTW": "交情",
+      "screen": "rival",
+      "maxWidth": 6,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.tier.ally",
+      "zhTW": "盟友",
+      "screen": "rival",
+      "maxWidth": 6,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.tier.friendly",
+      "zhTW": "友好",
+      "screen": "rival",
+      "maxWidth": 6,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.tier.neutral",
+      "zhTW": "中立",
+      "screen": "rival",
+      "maxWidth": 6,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.tier.cold",
+      "zhTW": "冷淡",
+      "screen": "rival",
+      "maxWidth": 6,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.tier.hostile",
+      "zhTW": "敵對",
+      "screen": "rival",
+      "maxWidth": 6,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.tier.nemesis",
+      "zhTW": "死對頭",
+      "screen": "rival",
+      "maxWidth": 7,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.gift",
+      "zhTW": "送禮",
+      "screen": "rival",
+      "maxWidth": 6,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.gift_sub",
+      "zhTW": "黃金 {0}，交情 +{1}",
+      "screen": "rival",
+      "maxWidth": 18,
+      "note": "外交與征伐新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.rival.ux.gift_main",
+      "zhTW": "送禮給{0}",
+      "screen": "rival",
+      "maxWidth": 10,
+      "note": "外交與征伐新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.rival.ux.gift_main_sub",
+      "zhTW": "黃金 {0}，交情變 {1}",
+      "screen": "rival",
+      "maxWidth": 18,
+      "note": "外交與征伐新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.rival.ux.gift_done",
+      "zhTW": "{0}收下了，交情變 {1}。",
+      "screen": "rival",
+      "maxWidth": 19,
+      "note": "外交與征伐新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.rival.ux.alliance",
+      "zhTW": "結盟",
+      "screen": "rival",
+      "maxWidth": 6,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.alliance_sub",
+      "zhTW": "對方可能不答應",
+      "screen": "rival",
+      "maxWidth": 11,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.alliance_main",
+      "zhTW": "找{0}結盟",
+      "screen": "rival",
+      "maxWidth": 10,
+      "note": "外交與征伐新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.rival.ux.alliance_main_sub",
+      "zhTW": "不答應的話，{0} 季後才能再問",
+      "screen": "rival",
+      "maxWidth": 20,
+      "note": "外交與征伐新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.rival.ux.alliance_no",
+      "zhTW": "{0}這次沒答應，{1} 季後再問。",
+      "screen": "rival",
+      "maxWidth": 22,
+      "note": "外交與征伐新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.rival.ux.block.war",
+      "zhTW": "正在打仗",
+      "screen": "rival",
+      "maxWidth": 8,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.block.fallen",
+      "zhTW": "這一家已經沒了",
+      "screen": "rival",
+      "maxWidth": 11,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.block.hate",
+      "zhTW": "不收你的禮",
+      "screen": "rival",
+      "maxWidth": 9,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.block.gold",
+      "zhTW": "黃金還差 {0}",
+      "screen": "rival",
+      "maxWidth": 12,
+      "note": "外交與征伐新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.rival.ux.block.max",
+      "zhTW": "交情已經滿了",
+      "screen": "rival",
+      "maxWidth": 10,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.block.allied",
+      "zhTW": "已經是盟友",
+      "screen": "rival",
+      "maxWidth": 9,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.block.refuses",
+      "zhTW": "不跟人結盟",
+      "screen": "rival",
+      "maxWidth": 9,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.block.relation",
+      "zhTW": "交情要先到 {0}",
+      "screen": "rival",
+      "maxWidth": 13,
+      "note": "外交與征伐新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.rival.ux.block.full",
+      "zhTW": "盟友已經 {0} 位了",
+      "screen": "rival",
+      "maxWidth": 15,
+      "note": "外交與征伐新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.rival.ux.block.wait",
+      "zhTW": "再等 {0} 季才能問",
+      "screen": "rival",
+      "maxWidth": 15,
+      "note": "外交與征伐新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.rival.ux.allied_title",
+      "zhTW": "結盟成功",
+      "screen": "rival",
+      "maxWidth": 8,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.allied_sub",
+      "zhTW": "{0}是你的盟友了",
+      "screen": "rival",
+      "maxWidth": 13,
+      "note": "外交與征伐新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.rival.ux.allied_note",
+      "zhTW": "交情 {0} 變 {1}。盟友最多 {2} 位，現在 {3} 位。",
+      "screen": "rival",
+      "maxWidth": 37,
+      "note": "外交與征伐新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.rival.ux.back_diplomacy",
+      "zhTW": "回外交",
+      "screen": "rival",
+      "maxWidth": 7,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.others",
+      "zhTW": "回去看其他人",
+      "screen": "rival",
+      "maxWidth": 10,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.envoy_title",
+      "zhTW": "有客人來了",
+      "screen": "rival",
+      "maxWidth": 9,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.envoy_trade_sub",
+      "zhTW": "{0}派人來換東西",
+      "screen": "rival",
+      "maxWidth": 13,
+      "note": "外交與征伐新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.rival.ux.envoy_ally_sub",
+      "zhTW": "{0}派人來談結盟",
+      "screen": "rival",
+      "maxWidth": 13,
+      "note": "外交與征伐新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.rival.ux.envoy_name",
+      "zhTW": "{0}的使者",
+      "screen": "rival",
+      "maxWidth": 10,
+      "note": "外交與征伐新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.rival.ux.envoy_trade",
+      "zhTW": "我們缺糧。你出 {0} 糧草，我們給 {1} 黃金，好不好？",
+      "screen": "rival",
+      "maxWidth": 34,
+      "note": "外交與征伐新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.rival.ux.envoy_ally",
+      "zhTW": "我們想跟你結盟，以後互相幫忙，好不好？",
+      "screen": "rival",
+      "maxWidth": 23,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.give",
+      "zhTW": "你給出",
+      "screen": "rival",
+      "maxWidth": 7,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.get",
+      "zhTW": "你拿到",
+      "screen": "rival",
+      "maxWidth": 7,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.amount",
+      "zhTW": "{0} {1}",
+      "screen": "rival",
+      "maxWidth": 11,
+      "note": "外交與征伐新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.rival.ux.change",
+      "zhTW": "{0} 變 {1}",
+      "screen": "rival",
+      "maxWidth": 13,
+      "note": "外交與征伐新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.rival.ux.allies",
+      "zhTW": "你的盟友",
+      "screen": "rival",
+      "maxWidth": 8,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.allies_value",
+      "zhTW": "{0} 位變 {1} 位",
+      "screen": "rival",
+      "maxWidth": 16,
+      "note": "外交與征伐新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.rival.ux.trade_no",
+      "zhTW": "不換",
+      "screen": "rival",
+      "maxWidth": 6,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.trade_yes",
+      "zhTW": "好，換",
+      "screen": "rival",
+      "maxWidth": 7,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.ally_no",
+      "zhTW": "先不要",
+      "screen": "rival",
+      "maxWidth": 7,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.ally_yes",
+      "zhTW": "好，結盟",
+      "screen": "rival",
+      "maxWidth": 8,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.relation_delta",
+      "zhTW": "交情 {0}",
+      "screen": "rival",
+      "maxWidth": 10,
+      "note": "外交與征伐新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.rival.ux.food_short",
+      "zhTW": "糧草還差 {0}",
+      "screen": "rival",
+      "maxWidth": 12,
+      "note": "外交與征伐新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.rival.ux.traded",
+      "zhTW": "跟{0}換好了，拿到黃金 {1}。",
+      "screen": "rival",
+      "maxWidth": 21,
+      "note": "外交與征伐新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.rival.ux.trade_refused",
+      "zhTW": "沒跟{0}換，交情變 {1}。",
+      "screen": "rival",
+      "maxWidth": 19,
+      "note": "外交與征伐新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.rival.ux.ally_refused",
+      "zhTW": "你先不跟{0}結盟。",
+      "screen": "rival",
+      "maxWidth": 14,
+      "note": "外交與征伐新畫面；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.rival.ux.line.any",
+      "zhTW": "好，以後有事互相幫忙！",
+      "screen": "rival",
+      "maxWidth": 15,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.line.wei",
+      "zhTW": "好，先當朋友。以後誰比較厲害，以後再說。",
+      "screen": "rival",
+      "maxWidth": 24,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.line.shu",
+      "zhTW": "太好了！以後你的事就是我的事！",
+      "screen": "rival",
+      "maxWidth": 19,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.line.wu",
+      "zhTW": "長江南北都是朋友，以後有事互相幫忙！",
+      "screen": "rival",
+      "maxWidth": 22,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.line.yuan",
+      "zhTW": "我家可是很有名的，跟我結盟算你有眼光。",
+      "screen": "rival",
+      "maxWidth": 23,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.line.liuzhang",
+      "zhTW": "有人罩我，晚上總算睡得著了。",
+      "screen": "rival",
+      "maxWidth": 18,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.line.mateng",
+      "zhTW": "爽快！缺馬就說一聲！",
+      "screen": "rival",
+      "maxWidth": 14,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.line.sunjian",
+      "zhTW": "好！下次打架記得叫我！",
+      "screen": "rival",
+      "maxWidth": 15,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.line.liubiao",
+      "zhTW": "有你當鄰居，我就放心了。",
+      "screen": "rival",
+      "maxWidth": 16,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.line.gongsunzan",
+      "zhTW": "我的白馬隊，隨時可以過去幫你！",
+      "screen": "rival",
+      "maxWidth": 19,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.line.taoqian",
+      "zhTW": "那就拜託你多照顧了。",
+      "screen": "rival",
+      "maxWidth": 14,
+      "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.line.kongrong",
+      "zhTW": "朋友來了有好酒，梨子也留大的給你。",
+      "screen": "rival",
+      "maxWidth": 21,
+      "note": "外交與征伐新畫面；白話"
+    }
+  ]
+}

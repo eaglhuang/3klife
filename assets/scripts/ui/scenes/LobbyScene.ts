@@ -1,14 +1,14 @@
 import { resolveHeirOrigin } from '../../core/systems/nurture/AcademyHeirOrigin';
 import { installOrientationAuto, installOrientationDebugHook, peekOrientation, peekOrientationManager, setOrientationReloadGate } from '../core/OrientationManager';
 import { consumeOrientationReload, flushPendingOrientationReload } from '../core/OrientationSceneReload';
-import { LobbyPortraitMenu, type LobbyPortraitMenuItemId } from '../core/LobbyPortraitMenu';
+import { LobbyMoreButton } from './lobby/LobbyMoreButton';
+import { LobbyCoreUxWire } from './lobby/LobbyCoreUxWire';
+import { buildingText } from './lobby/LobbyCoreUxModel';
 import { RotateToLandscapeOverlay } from '../core/RotateToLandscapeOverlay';
 import { SCREEN_TIERS, findLandscapeOnlyHost, tierOf, isHallIdle } from '../core/ScreenOrientationTier';
 import { fitLandscapeHost } from '../core/PortraitScaleFit';
 import { buildPortraitMissionSections, portraitMissionBadgeCount, type PortraitMissionSection } from '../core/LobbyPortraitMissionListData';
 import { showSettingsAbout } from '../dev/SettingsAboutModal';
-import { showSaveBackupModal } from '../core/SaveRecoveryNotice';
-import { createApiSaveExportPort } from '../../core/services/PlayerSaveExport';
 import { isQaSortieRequested } from '../../core/systems/QaBattleHooks';
 import { houseLearningLevel, readHouseLearningState } from '../../core/systems/nurture/AcademyHouseLearning';
 import { buildAcademyRunRecapText } from '../../core/systems/nurture/AcademyRunRecapWire';
@@ -437,8 +437,7 @@ import { buildMissionGeneralOptions } from '../../core/systems/MissionGeneralOpt
 import { clanPerkVisible, treeGenerationVisible } from '../../core/systems/FamilyMilestone';
 import { isDevToolEnabled } from '../../core/dev/DevToolGate';
 import { attachCurrencyCheatPanel, detachCurrencyCheatPanel, detachRosterClearButton, ensureGlobalDevOverlay, refreshCurrencyDisplay, showGachaInfoModal } from '../dev/GachaDevOverlay';
-import { DAILY_REPORT_MAX_LINES, DailyReportController } from '../core/DailyReportController';
-import { applyNewsAvatars } from '../core/DailyReportAvatarView';
+import { DailyReportController } from '../core/DailyReportController';
 import { dailySubsidyText } from '../core/DailySubsidyNotice';
 import type { TabKey } from '../components/character-ds3/GeneralDetailChromePresenter';
 import { ensureDs3SideAction, ensureDs3SideLabel, setDs3SideActionEnabled } from '../components/character-ds3/Ds3SideActions';
@@ -609,7 +608,6 @@ export class LobbyScene extends Component {
     private _tournamentHost: UIScreenPreviewHost | null = null;
     /** 登入讀檔時擷取的未讀日報／晨報；面板掛好後開啟（PROG-2-1192） */
     private _dailyReport: DailyReportController | null = null;
-    private _dailyReportHost: UIScreenPreviewHost | null = null;
     /** 全畫面頁（學府修業）開著時延後的日報，關閉後補開（FullscreenPageGate） */
     private _dailyReportDeferred = false;
     /** 全畫面頁開著時延後的季報開啟動作，關閉後補開 */
@@ -1004,7 +1002,6 @@ export class LobbyScene extends Component {
             () => this._mountNurtureFlow(),
             () => this._mountOpeningOffer(),
             () => this._mountSeasonChroniclePopup(),
-            () => this._mountDailyReport(),
             () => this._mountLordInteraction(),
             () => this._mountLobbyHall(),
             // 任務牆與詳情窗跟著大廳一起掛（PROG-2-9130）：資料是小 json，不必排在 40 多個背景介面之後，
@@ -3306,8 +3303,8 @@ export class LobbyScene extends Component {
         if (open) {
             // 全畫面頁開著：首年目標面板與榮譽牆收起，日報顯示中就延後到回大廳再開
             this._suppressLobbyOverlays(true);
-            if (this._dailyReportHost?.node.active) {
-                this._dailyReportHost.node.active = false;
+            if (this._coreUx?.openDailyNode()) {
+                this._coreUx.hideDaily();
                 this._dailyReportDeferred = true;
             }
             return;
@@ -3379,40 +3376,21 @@ export class LobbyScene extends Component {
         });
     }
 
-    /** 日報／晨報登入面板（PROG-2-1192）：預先掛載但維持隱藏，等載入遮罩結束後才由 _openDailyReportIfPending 開啟 */
-    private async _mountDailyReport(): Promise<void> {
-        const close = (): void => { if (this._dailyReportHost) this._dailyReportHost.node.active = false; };
-        this._dailyReportHost = await this._mountPreviewScreenHost('DailyReportHost', 'daily-report-screen', [
-            { buttonId: 'btnClose', handler: close },
-            { buttonId: 'btnOpenJournalHub', handler: () => { close(); this._openJournalHub(); } },
-            { buttonId: 'btnRevenge', handler: () => { this._claimRevenge(); } },
-        ]);
-        // 掛載期間先保持隱藏，待 SceneLoadProgress.complete() 完成後再打開（Issue #2159）
-        this._dailyReportHost.node.active = false;
-    }
-
     /** 在載入遮罩完全收起後視新舊玩家與開場狀態開啟待讀日報（Issue #2159） */
     private _openDailyReportIfPending(): void {
-        if (!this._dailyReportHost) return;
         // 新玩家／開場進行中不開日報（issue #2099 第 10 項）：首日日報只是「首次生成」，疊在開場與載入上反而擋路
         const report = this._isNewPlayer || this._isOpeningInProgress() ? null : this._dailyReport;
         // 學府修業等全畫面頁開著：日報延後，關閉全畫面頁回大廳後再開（FullscreenPageGate）
         if (report && isFullscreenPageOpen(this.node.children)) {
-            this._dailyReportHost.node.active = false;
             this._dailyReportDeferred = true;
             return;
         }
-        this._dailyReportHost.node.active = report !== null;
-        if (!report) return;
-        this._bringNodeToFront(this._dailyReportHost.node);
-        applyFlowView(this._dailyReportHost.binder, report.getFlowView());
-        applyNewsAvatars(this._dailyReportHost.node, report.newsRows, DAILY_REPORT_MAX_LINES);
+        if (report) this._coreUxWire().openDaily();
     }
 
     /** 戰後靜默閘：有待讀日報就收進信箱（玩家點「去看看」才翻開），日報面板維持隱藏 */
     private _quietDailyReport(): void {
-        if (!this._dailyReportHost) return;
-        this._dailyReportHost.node.active = false;
+        this._coreUx?.hideDaily();
         if (!this._dailyReport || this._isNewPlayer || this._isOpeningInProgress()) return;
         const session = services().session;
         const d = new Date();
@@ -3430,7 +3408,6 @@ export class LobbyScene extends Component {
         const pct = session.dailyNews.news.find((item) => item.type === 'REVENGE' && item.pct !== undefined)?.pct ?? 0;
         const recovered = session.claimRevengeRecovery(pct);
         this._dailyReport = this._dailyReport.withoutRevenge();
-        if (this._dailyReportHost) applyFlowView(this._dailyReportHost.binder, this._dailyReport.getFlowView());
         void session.save().catch(() => undefined);
         this._showToast(recovered > 0 ? `復仇取回糧草 ${recovered}` : '沒有可取回的糧草');
     }
@@ -5754,7 +5731,7 @@ export class LobbyScene extends Component {
             mapSkipLabels: { skip: services().i18n.t('fun.stage.skip'), skipAll: services().i18n.t('ui.hallMission.report.skipAll') },
         });
         host.node.active = false;
-        this._mountPortraitMenu(host.node);
+        this._mountMoreMenu(host.node);
         this._mountPortraitIcons();
         this._mountRotateGate();
         this._sortieHint = this._createSortieHint(host.node);
@@ -6160,13 +6137,13 @@ export class LobbyScene extends Component {
             clanLine: clanCard.line,
             timeLabel: hallTimeLabelText((key, ...args) => services().i18n.t(key, ...args), session.gameTime, isNight),
         });
-        this._portraitMenu?.refreshDots();
+        this._moreButton?.refresh();
         this._refreshPortraitMissionBadge();
     }
 
-    /** 直屏大廳 ☰「更多」（B 版）：只在直屏建立；橫屏不動 */
-    private _portraitMenu: LobbyPortraitMenu | null = null;
-    private _portraitDailyReportSeen = false;
+    /** 大廳 ☰「更多」整頁（橫直屏共用）：☰ 鈕與接線（PROG-2-12439） */
+    private _moreButton: LobbyMoreButton | null = null;
+    private _coreUx: LobbyCoreUxWire | null = null;
 
     /** 直屏底欄「任務」的件數：軍務、內政未接取的任務 */
     private _portraitMissionSections(): PortraitMissionSection[] {
@@ -6256,79 +6233,54 @@ export class LobbyScene extends Component {
         if (blocking) gate.show(); else if (gate.isShown()) gate.hide();
     };
 
-    private _mountPortraitMenu(hallNode: Node): void {
-        if (peekOrientation() !== 'portrait') return;
-        const session = (): ReturnType<typeof services>['session'] => services().session;
-        const actionOf: Partial<Record<LobbyPortraitMenuItemId, LobbyActionId>> = {
-            domestic: 'domestic', recruitHall: 'recruitHall', sandtable: 'sandtable', governorHall: 'governorHall',
-        };
-        const isLocked = (id: LobbyPortraitMenuItemId): boolean => {
-            const action = actionOf[id];
-            return !!action && !!lobbyActionLock(action, session().officerState.currentTier)?.locked;
-        };
-        this._portraitMenu = new LobbyPortraitMenu({
-            canvas: this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node,
-            buttonParent: hallNode,
-            t: (key) => services().i18n.t(key),
-            resourcesText: () => {
-                const t = (k: string, zh: string): string => { const v = services().i18n.t(k); return !v || v === k ? zh : v; };
-                return `${t('ui.portrait.menu.silver', '銀兩')} ${session().silverLedger.silverBalance()}　${t('ui.portrait.menu.troops', '兵')} ${session().military.cityTroops}`;
+    /** 新畫面接大廳用的 context：每一格去哪、資料從哪取（規則在 LobbyCoreUxModel，有單元測試） */
+    private _coreUxWire(): LobbyCoreUxWire {
+        if (this._coreUx) return this._coreUx;
+        const lookup = (key: string, ...args: string[]): string => services().i18n.t(key, ...args);
+        const building = (): void => { this._showToast(buildingText(lookup)); };
+        /** 該畫面的宿主還沒掛好或這版沒有時，說「還在蓋」，不留死按鈕 */
+        const orBuilding = (ready: () => boolean, open: () => void) => (): void => { if (ready()) open(); else building(); };
+        this._coreUx = new LobbyCoreUxWire({
+            node: this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node,
+            session: () => services().session,
+            lookup,
+            bringToFront: (node) => this._bringNodeToFront(node),
+            toast: (message) => this._showToast(message),
+            nameOf: (id) => this._generals.find((g) => g.id === id)?.name,
+            runAction: (action) => this._runCityHubAction(action),
+            showLockReason: (action, lock) => this._showLockReason(action, lock),
+            open: {
+                prison: () => { void this._openPrisonCell(); },
+                honorWall: () => this.openHonorWall(),
+                rankingBoard: () => this._openRankingBoard(),
+                clan: () => this.onClickSpiritFamilyOverview(),
+                battleReview: orBuilding(() => !!this._battleReviewHost && !!this._battleReview, () => this._openBattleReview()),
+                settings: () => { showSettingsAbout(this.node); },
+                tournament: orBuilding(() => !!this._tournamentHost && !!this._tournament, () => this._openTournament()),
             },
-            lockedOf: isLocked,
-            // 亮點條件（總 PM 12/16 核准）：內政本季還沒選；剛晉升解鎖的功能還沒點；日報沒看過；沙盤只在剛解鎖沒點過時亮
+            prisonView: () => { const v = this._getPrisonCellPanel().entryView(); return { visible: v.visible, dot: v.visible }; },
+            // 亮點條件（總 PM 12/16 核准）：內政本季還沒選；剛晉升解鎖的功能還沒點；沙盤只在剛解鎖沒點過時亮
             dotOf: (id) => {
-                if (isLocked(id)) return false;
-                const action = actionOf[id];
+                const session = services().session;
+                const action = ({ domestic: 'domestic', recruitHall: 'recruitHall', sandtable: 'sandtable', governorHall: 'governorHall' } as const)[id as 'domestic'];
+                if (action && lobbyActionLock(action, session.officerState.currentTier).locked) return false;
                 const guided = !!action && this._pendingPromotionGuide?.primaryFeature.lobbyAction === action;
-                if (id === 'domestic') return guided || session().domesticLog.lastSeason !== session().gameTime.totalSeasonsElapsed;
-                if (id === 'dailyReport') return !!this._dailyReport && !this._portraitDailyReportSeen;
+                if (id === 'domestic') return guided || session.domesticLog.lastSeason !== session.gameTime.totalSeasonsElapsed;
                 return guided;
             },
-            onPick: (id) => this._onPortraitMenuPick(id),
-            onOpen: () => this._holdBanners('menu', true),
-            onClose: () => this._holdBanners('menu', false),
+            report: () => this._dailyReport,
+            claimRevenge: () => this._claimRevenge(),
+            grantGold: (amount) => { this._localGachaService.grantCurrency('gold', amount); },
+            holdBanners: (on) => this._holdBanners('menu', on),
         });
-        this._portraitMenu.mountButton();
+        return this._coreUx;
     }
 
-    private _onPortraitMenuPick(id: LobbyPortraitMenuItemId): void {
-        const action = ((): LobbyActionId | null => {
-            switch (id) {
-                case 'domestic': return 'domestic';
-                case 'recruitHall': return 'recruitHall';
-                case 'sandtable': return 'sandtable';
-                case 'governorHall': return 'governorHall';
-                default: return null;
-            }
-        })();
-        if (action) {
-            const lock = lobbyActionLock(action, services().session.officerState.currentTier);
-            if (lock?.locked) { this._showLockReason(action, lock); return; }
-            this._runCityHubAction(action);
-        } else if (id === 'honorWall') this.openHonorWall();
-        else if (id === 'rankingBoard') this._openRankingBoard();
-        else if (id === 'clan') this.onClickSpiritFamilyOverview();
-        else if (id === 'dailyReport') this._reopenDailyReport();
-        else if (id === 'settings') showSettingsAbout(this.node);
-        else if (id === 'backup') showSaveBackupModal(this.node, createApiSaveExportPort(services().api));
-        this._portraitMenu?.refreshDots();
-    }
-
-    /** 手動再看一次日報（直屏 ☰ 入口）；沒有日報就給提示 */
-    private _reopenDailyReport(): void {
-        this._portraitDailyReportSeen = true;
-        const report = this._dailyReport;
-        if (!report || !this._dailyReportHost) {
-            // 語系檔還沒收進新鍵時 t() 會回鍵名（畫面上看起來像沒反應或亂碼）：缺譯退回中文
-            const key = 'ui.portrait.menu.no_daily_report';
-            const text = services().i18n.t(key);
-            this._showToast(!text || text === key ? '目前沒有日報可看' : text);
-            return;
-        }
-        this._dailyReportHost.node.active = true;
-        this._bringNodeToFront(this._dailyReportHost.node);
-        applyFlowView(this._dailyReportHost.binder, report.getFlowView());
-        applyNewsAvatars(this._dailyReportHost.node, report.newsRows, DAILY_REPORT_MAX_LINES);
+    /** ☰ 鈕：直屏與橫屏都建；按下開「更多」整頁，關掉後重判亮點 */
+    private _mountMoreMenu(hallNode: Node): void {
+        const wire = this._coreUxWire();
+        this._moreButton = new LobbyMoreButton(hallNode, peekOrientation() === 'portrait', () => wire.hasDot(), () => { wire.openMore(); this._moreButton?.refresh(); });
+        this._moreButton.mount();
     }
 
     /** 大廳次級覆蓋彈窗清單（切頁收起與 ESC 關閉共用） */
@@ -9615,7 +9567,8 @@ export class LobbyScene extends Component {
                     this._syncCityHubSubMenuLayer(this._cityHubHost?.binder?.getNode('subMenu') ?? null);
                 }
                 // 進場時先掛好的日報面板（有未讀才開）也要壓回大廳之上，不然字會疊在大廳上（PROG-2-1625）
-                if (this._dailyReportHost?.node.active) this._bringNodeToFront(this._dailyReportHost.node);
+                const dailyNode = this._coreUx?.openDailyNode();
+                if (dailyNode) this._bringNodeToFront(dailyNode);
                 // 季報、日報、紅顏來信、首年目標等彈窗一律壓在殿內之上（PROG-2-11137）
                 this._raisePopupsAboveHall();
                 // 大廳 HUD 拉到最前後，新手教學／開場信件要再壓回最上層，不能被大廳蓋住（PROG-2-1624）
