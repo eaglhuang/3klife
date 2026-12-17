@@ -24,6 +24,7 @@ import { FestiveLineService } from './FestiveLineService';
 import { GiftReactionService } from './GiftReactionService';
 import { RecruitLineService } from './RecruitLineService';
 import { AffinityLineService, type AffinityStageTable } from './AffinityLineService';
+import { PasserbyLineService } from './PasserbyLineService';
 import affinityStageConfig from '../../../resources/data/affinity-line-stages.json';
 
 /** 送完禮過多久沒再送，就把送禮台詞檔全部釋放 */
@@ -188,6 +189,11 @@ export class DialogueSystem {
             });
         }
         return this._affinityLines;
+    }
+
+    /** 市井大街路人台詞（PROG-2-12457）：進大街才開、按職業載入，離開由呼叫端 close。每次呼叫都是新的一份。 */
+    public passerbyLineSource(locale: () => string, limits: { maxLoaded: number; recentLimit: number }): PasserbyLineService {
+        return new PasserbyLineService({ loader: createResourcesLifeSkillLineLoader(), locale, ...limits });
     }
 
     public prefetch(generalId: string, contextKey: string, scene?: string): void {

@@ -10,6 +10,7 @@ import { Label, Node, UITransform } from 'cc';
 import { hexToColor, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
 import { portraitStorefront, pressedScale, storefrontRect } from '../BuildingSignModel';
 import type { BuildingSignConfig, Storefront } from '../BuildingSignModel';
+import type { Rect } from '../LifeStreetModel';
 
 export interface BuildingSignsOptions {
     cfg: BuildingSignConfig;
@@ -97,6 +98,15 @@ export class BuildingSignsPanel {
             view.label.enableWrapText = at.vertical;
             placeBox(view.label.node, -r.w / 2, -r.h / 2, r.w, r.h);
         }
+    }
+
+    /** 目前看得到的招牌矩形（與父節點同座標），給泡泡避開用 */
+    public signRects(): Rect[] {
+        if (!this.layer.active) return [];
+        return this.views.map(({ wrapper }) => {
+            const s = wrapper.getComponent(UITransform)!.contentSize;
+            return { x: wrapper.position.x - s.width / 2, y: wrapper.position.y - s.height / 2, w: s.width, h: s.height };
+        });
     }
 
     private press(view: SignView, down: boolean): void {
