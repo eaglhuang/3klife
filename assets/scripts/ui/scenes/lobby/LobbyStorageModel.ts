@@ -10,8 +10,8 @@ import { ITEM_LONGEVITY_PILL } from '../../../core/systems/ItemDef';
 import { warehouseExpandGemCost } from '../../../core/systems/WarehouseCapacity';
 import { isWishReady } from '../../../core/systems/WishPool';
 import { ownedLivingGenerals } from '../../core/OwnedRosterSource';
-import type { BagPageHost } from '../../coreux/BagPage';
-import type { WarehousePageHost } from '../../coreux/WarehousePage';
+import type { BagFlowHost } from '../../coreux/BagFlow';
+import type { WarehouseFlowHost } from '../../coreux/WarehouseFlow';
 import type { UxLookup } from '../../coreux/UxText';
 
 export interface LobbyStorageContext {
@@ -36,7 +36,22 @@ export function wishReadyCount(session: Pick<GameSession, 'wishPool'>, nowMs: nu
     return session.wishPool.activeWishes.filter((wish) => isWishReady(wish, nowMs)).length;
 }
 
-export function bagHostOf(ctx: LobbyStorageContext): BagPageHost {
+/** BagPageHost 的形狀（不直接引 BagPage，免得純邏輯測試被拉進 cc 畫面碼） */
+export interface LobbyBagHost extends BagFlowHost {
+    bringToFront?: (node: Node) => void;
+    onClosed?: () => void;
+    onUsed?: () => void;
+    onError?: (error: unknown) => void;
+}
+
+/** WarehousePageHost 的形狀 */
+export interface LobbyWarehouseHost extends WarehouseFlowHost {
+    bringToFront?: (node: Node) => void;
+    onClosed?: () => void;
+    onChanged?: () => void;
+}
+
+export function bagHostOf(ctx: LobbyStorageContext): LobbyBagHost {
     return {
         inventory: () => ctx.session().inventory,
         useItem: (itemId, nowMs) => ctx.session().useItem(itemId, nowMs),
@@ -54,7 +69,7 @@ export function bagHostOf(ctx: LobbyStorageContext): BagPageHost {
     };
 }
 
-export function warehouseHostOf(ctx: LobbyStorageContext): WarehousePageHost {
+export function warehouseHostOf(ctx: LobbyStorageContext): LobbyWarehouseHost {
     return {
         records: () => ctx.session().inventoryRecords.filter((record) => !record.equippedBy),
         expansions: () => ctx.session().warehouseExpansions,
