@@ -1,0 +1,12 @@
+{
+ "schema": "shopkeeper.v1",
+ "generalId": "zhang-fei",
+ "lines": {
+  "tavern": [],
+  "teahouse": [],
+  "smithy": [],
+  "pharmacy": [
+   "三爺，您這暴脾氣，我給您抓幾帖降火的藥。"
+  ]
+ }
+}
