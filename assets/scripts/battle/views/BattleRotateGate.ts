@@ -4,6 +4,7 @@ import { _decorator, BlockInputEvents, Color, Component, Label, Node, sys, UITra
 import { battleTr } from '../../core/managers/BattleTr';
 import { hasContinuedAnyway } from '../../ui/core/OrientationManager';
 import { SolidBackground } from '../../ui/components/SolidBackground';
+import { portraitBattleBlocksRotate } from '../shared/PortraitBattleCamera';
 
 const { ccclass } = _decorator;
 
@@ -20,7 +21,7 @@ const BACK_H_RATIO = 0.12;
 
 /** 只有直拿的手機／平板需要轉橫；桌面的窄視窗不擋 */
 export function needsRotate(frameWidth: number, frameHeight: number, isMobile: boolean): boolean {
-  return isMobile && frameWidth > 0 && frameHeight > frameWidth;
+  return portraitBattleBlocksRotate(isMobile, frameWidth, frameHeight);
 }
 
 /**
