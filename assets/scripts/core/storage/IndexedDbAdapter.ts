@@ -139,6 +139,8 @@ export class IndexedDbAdapter extends DataStorageAdapter {
 
       req.onsuccess = (event) => resolve((event.target as IDBOpenDBRequest).result);
       req.onerror = (event) => reject((event.target as IDBOpenDBRequest).error);
+      // 只記錄，不改行為：被其他分頁佔住時 open 會一直等（PROG-2-12295）
+      req.onblocked = () => console.warn(`[IndexedDbAdapter] open ${DB_NAME} 被阻擋（其他分頁仍持有舊連線）`);
     });
   }
 

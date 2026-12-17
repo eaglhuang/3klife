@@ -1,0 +1,26 @@
+{
+  "task": "PROG-2-12295",
+  "requests": [
+    {
+      "key": "ui.save_load_timeout.title",
+      "zhTW": "存檔讀取逾時",
+      "screen": "lobby",
+      "maxWidth": 12,
+      "note": "讀取玩家存檔超過 15 秒時跳出的提示視窗標題；語氣平實。"
+    },
+    {
+      "key": "ui.save_load_timeout.body",
+      "zhTW": "讀取存檔花太久，可能是瀏覽器的本機儲存被卡住。請按重試再試一次。",
+      "screen": "lobby",
+      "maxWidth": 36,
+      "note": "存檔讀取逾時的提示內文；說明原因並引導按重試，不要用技術術語（不要說 IndexedDB）。"
+    },
+    {
+      "key": "ui.save_load_timeout.retry",
+      "zhTW": "重試",
+      "screen": "lobby",
+      "maxWidth": 4,
+      "note": "存檔讀取逾時提示視窗的按鈕，按下後重新讀取存檔。"
+    }
+  ]
+}
