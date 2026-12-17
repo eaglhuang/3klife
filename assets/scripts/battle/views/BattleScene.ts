@@ -32,6 +32,7 @@ import { Camera, view } from "cc";
 import { BattleStartupInputGate } from './BattleStartupInputGate';
 import { BattleRotateGate } from './BattleRotateGate';
 import { PORTRAIT_BATTLE_CAMERA_SWITCH } from '../shared/PortraitBattleCamera';
+import { setBattleFixedHeightPolicy } from '../../ui/core/AdaptiveResolution';
 import { lifespanCommandForBattleKind } from '../../core/systems/LifespanWiring';
 import { peekOrientationManager } from '../../ui/core/OrientationManager';
 import { loadDamageFonts, prewarmVfxPools, prewarmBattleAudioClips, loadEncounter, loadEnemyScale, createGeneral, loadGeneralConfig, buildUltimateSkills, buildTacticSummary, loadBattleSkillMetadata, buildBattleHandLoadout, buildTallyCards, resolveBattleSortieInput, buildOrderLoyalty, playerPowerOfGeneral } from './BattleSceneLoader';
@@ -196,6 +197,7 @@ export class BattleScene extends Component {
     // 戰場固定橫屏：方向管理器已啟用時鎖橫，離場在 onDestroy 解開
     // 直屏攝影機方案開啟時不鎖橫（見 PortraitBattleCamera.ts）
     if (!PORTRAIT_BATTLE_CAMERA_SWITCH.enabled) peekOrientationManager()?.pushLock('battle', 'landscape');
+    if (PORTRAIT_BATTLE_CAMERA_SWITCH.enabled) setBattleFixedHeightPolicy(true);
     const canvas = this.getCanvasNode();
     if (!canvas) return;
     // 不停用 Canvas：子元件仍需初始化，但範例 HUD 不得先曝光或接受點擊。
@@ -754,6 +756,7 @@ export class BattleScene extends Component {
 
   onDestroy(): void {
     peekOrientationManager()?.popLock('battle');
+    if (PORTRAIT_BATTLE_CAMERA_SWITCH.enabled) setBattleFixedHeightPolicy(false);
     uninstallBattleSfxGate();
     releaseQaGlobals(globalThis as unknown as Record<string, unknown>, this._qaOwnedGlobals);
     uninstallBattleButtonFeedback();

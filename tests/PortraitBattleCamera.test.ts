@@ -42,3 +42,46 @@ export function createPortraitBattleCameraSuite(): TestSuite {
 
   return suite;
 }
+
+import {
+  PORTRAIT_PAN_IDLE,
+  beginPortraitPan,
+  endPortraitPan,
+  stepPortraitPan,
+} from '../assets/scripts/battle/shared/PortraitBattleCamera';
+import { ResolutionPolicy } from 'cc';
+import { resolveResolutionPolicy } from '../assets/scripts/ui/core/AdaptiveResolution';
+
+export function createPortraitPanSuite(): TestSuite {
+  const suite = new TestSuite('PortraitBattlePan');
+
+  suite.test('只從空白棋盤開始；部署拖曳中或按在非空白處不平移', () => {
+    assert.equals(PORTRAIT_PAN_IDLE.phase, beginPortraitPan(0, 0, false, false).phase);
+    assert.equals('idle', beginPortraitPan(0, 0, true, true).phase);
+    assert.equals('pending', beginPortraitPan(0, 0, true, false).phase);
+  });
+
+  suite.test('移動未超過 10px 不平移；超過後才跟手，只回報橫向增量', () => {
+    let g = beginPortraitPan(100, 100, true, false);
+    let r = stepPortraitPan(g, 105, 100);
+    assert.equals(0, r.deltaX);
+    r = stepPortraitPan(r.gesture, 130, 160);
+    assert.equals(30, r.deltaX);
+    assert.equals('panning', r.gesture.phase);
+    r = stepPortraitPan(r.gesture, 120, 400);
+    assert.equals(-10, r.deltaX);
+  });
+
+  suite.test('放手即結束，沒有慣性', () => {
+    const g = beginPortraitPan(0, 0, true, false);
+    assert.equals('idle', endPortraitPan(stepPortraitPan(g, 50, 0).gesture).phase);
+  });
+
+  suite.test('戰場直屏策略：開時強制 FIXED_HEIGHT，關時沿用窄視窗規則，橫屏與全站不變', () => {
+    assert.equals(ResolutionPolicy.FIXED_HEIGHT, resolveResolutionPolicy(390, 844, 1920, 1080, true));
+    assert.equals(ResolutionPolicy.FIXED_WIDTH, resolveResolutionPolicy(390, 844, 1920, 1080, false));
+    assert.equals(ResolutionPolicy.FIXED_HEIGHT, resolveResolutionPolicy(1920, 1080, 1920, 1080, false));
+  });
+
+  return suite;
+}

@@ -38,3 +38,45 @@ export function clampPortraitPan(pan: number, limit: number): number {
 export function dragPortraitPan(cameraX: number, dragDeltaX: number, worldToViewScale: number, limit: number): number {
   return clampPortraitPan(cameraX - dragDeltaX * worldToViewScale, limit);
 }
+
+// ─── 拖曳平移手勢（只從空白棋盤開始；部署拖曳與單位／格子的點擊維持原行為） ───
+
+/** 超過這個距離（像素）才算平移，避免點擊被誤判 */
+export const PORTRAIT_PAN_THRESHOLD_PX = 10;
+
+export interface PortraitPanGesture {
+  phase: 'idle' | 'pending' | 'panning';
+  lastX: number;
+  startX: number;
+  startY: number;
+}
+
+export const PORTRAIT_PAN_IDLE: PortraitPanGesture = { phase: 'idle', lastX: 0, startX: 0, startY: 0 };
+
+/**
+ * 按下時判斷能不能開始平移。
+ * onBlankBoard：按在空白棋盤上（沒打到格子、單位、手牌或 UI）；deployDragging：部署拖曳進行中。
+ */
+export function beginPortraitPan(x: number, y: number, onBlankBoard: boolean, deployDragging: boolean): PortraitPanGesture {
+  if (!onBlankBoard || deployDragging) return PORTRAIT_PAN_IDLE;
+  return { phase: 'pending', lastX: x, startX: x, startY: y };
+}
+
+/**
+ * 移動時回傳新手勢與這一幀的橫向位移（只給 x，y 忽略）。
+ * 未超過門檻前位移為 0；超過後才開始跟手，之後每幀給增量。
+ */
+export function stepPortraitPan(g: PortraitPanGesture, x: number, y: number): { gesture: PortraitPanGesture; deltaX: number } {
+  if (g.phase === 'idle') return { gesture: g, deltaX: 0 };
+  if (g.phase === 'pending') {
+    const dist = Math.hypot(x - g.startX, y - g.startY);
+    if (dist <= PORTRAIT_PAN_THRESHOLD_PX) return { gesture: g, deltaX: 0 };
+    return { gesture: { ...g, phase: 'panning', lastX: x }, deltaX: x - g.startX };
+  }
+  return { gesture: { ...g, lastX: x }, deltaX: x - g.lastX };
+}
+
+/** 放手即結束，不做慣性 */
+export function endPortraitPan(_g: PortraitPanGesture): PortraitPanGesture {
+  return PORTRAIT_PAN_IDLE;
+}
