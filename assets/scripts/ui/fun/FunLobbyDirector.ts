@@ -30,6 +30,9 @@ let _busy = false;
 let _timer: ReturnType<typeof setTimeout> | null = null;
 let _disposeEvents: (() => void) | null = null;
 let _canvasHost: Node | null = null;
+/** 大廳有面板或彈窗開著：小劇場先不播，關掉後補播（PROG-2-12383） */
+let _isBlocked: () => boolean = () => false;
+const BLOCKED_RETRY_MS = 1000;
 let _linesLoading: Promise<FunStageLines | null> | null = null;
 
 function ensureLines(): Promise<FunStageLines | null> {
@@ -135,6 +138,8 @@ async function runRecruitIntros(lines: FunStageLines): Promise<boolean> {
     const env = renderEnv();
     let played = false;
     for (const general of batch) {
+        // 連播途中玩家打開面板：剩下的排回去，關掉後補播
+        if (_isBlocked()) { _recruitQueue.push(general); continue; }
         const state = s.session.funState();
         const intro = recruitIntroFor(lines, general, state, env);
         if (!intro) continue;
@@ -189,11 +194,11 @@ async function runVictoryChat(lines: FunStageLines): Promise<boolean> {
 
 /** 依優先序播一輪：滿月酒 → 自我介紹 → 勝仗搭話；單一飛行，不並行 */
 export async function runFunLobbyTick(): Promise<void> {
-    if (_busy || !_canvasHost?.isValid) return;
+    if (_busy || !_canvasHost?.isValid || _isBlocked()) return;
     _busy = true;
     try {
         const lines = await ensureLines();
-        if (!lines) return;
+        if (!lines || _isBlocked()) return;
         if (await runMoonParty(lines)) return;
         if (await runRecruitIntros(lines)) return;
         await runVictoryChat(lines);
@@ -209,6 +214,8 @@ export function scheduleFunTick(delayMs = 800): void {
     if (_timer) clearTimeout(_timer);
     _timer = setTimeout(() => {
         _timer = null;
+        if (!_canvasHost?.isValid) return;
+        if (_isBlocked()) { scheduleFunTick(BLOCKED_RETRY_MS); return; }
         void runFunLobbyTick().then(() => {
             // 一輪只播一種；還有排隊的就接著播
             if (_recruitQueue.length > 0 || services().session.funState().victoryChat.pending) scheduleFunTick(600);
@@ -216,9 +223,10 @@ export function scheduleFunTick(delayMs = 800): void {
     }, delayMs);
 }
 
-/** 大廳準備好後呼叫：掛上名冊事件、排第一輪；回傳解除函式（離開大廳時呼叫） */
-export function startFunLobbyDirector(host: Node): () => void {
+/** 大廳準備好後呼叫：掛上名冊事件、排第一輪；isBlocked 回 true 時延後不播；回傳解除函式（離開大廳時呼叫） */
+export function startFunLobbyDirector(host: Node, isBlocked: () => boolean = () => false): () => void {
     _canvasHost = host;
+    _isBlocked = isBlocked;
     _disposeEvents?.();
     const s = services();
     const onRecruited = (added: readonly { id: string; name?: string; gender?: string; age?: number; personality?: StageGeneral['personality'] }[]): void => {
@@ -234,6 +242,7 @@ export function startFunLobbyDirector(host: Node): () => void {
         if (_timer) { clearTimeout(_timer); _timer = null; }
         stopFunStage();
         _canvasHost = null;
+        _isBlocked = () => false;
     };
     // QA 探針（實跑驗收讀取，不影響遊戲）：globalThis.__FUN_QA__
     (globalThis as unknown as Record<string, unknown>).__FUN_QA__ = { services, funStageShownCount, runFunLobbyTick, scheduleFunTick, tryToddlerBarkTap, state: () => ({ busy: _busy, host: _canvasHost?.isValid ?? null, hostName: _canvasHost?.name ?? null, queue: _recruitQueue.length }) };

@@ -124,7 +124,7 @@ import { VitalityPillController } from '../core/VitalityPillController';
 import { MentorCardDetailController } from '../core/MentorCardDetailController';
 import { GeneralVersionGalleryController } from '../core/GeneralVersionGalleryController';
 import { HonorWallCollectionController } from '../core/HonorWallCollectionController';
-import { isFullscreenPageOpen, isFullscreenPageNode, LOBBY_OVERLAY_NODE_NAMES } from '../core/FullscreenPageGate';
+import { isFullscreenPageOpen, isLobbyPanelNode, isLobbyPanelOpen, LOBBY_OVERLAY_NODE_NAMES } from '../core/FullscreenPageGate';
 import { buildYearEndHonorRecord, migrateHonorWallSaveSlice } from '../../core/systems/HonorWallModel';
 import type { GeneralVersionRecord } from '../../core/models/GeneralVersion';
 import { GALLERY_GROUP_SLOTS } from '../../core/systems/GeneralVersionGallery';
@@ -601,7 +601,7 @@ export class LobbyScene extends Component {
     private _deferredSeasonReportOpen: (() => void) | null = null;
     /** 全畫面頁開著時被收起的大廳浮層名（關閉時只還原這些） */
     private readonly _suppressedOverlayNames = new Set<string>();
-    private readonly _watchedFullscreenNodes = new WeakSet<Node>();
+    private readonly _watchedPanelNodes = new Set<Node>();
     private _rival: RivalDiplomacyController | null = null;
     private _hallBoardHost: UIScreenPreviewHost | null = null;
     /** 幕府大廳（UI-2-0149）：另開入口，與主大廳並存 */
@@ -916,6 +916,7 @@ export class LobbyScene extends Component {
         installOrientationDebugHook(); // 僅 ?orient= 測試參數才生效，預設關閉
         // 讀存檔前先備妥服務（存檔後端、名冊、生命週期）；否則 load() 因未設定存檔服務而失敗，每次重開都被當成新玩家
         services().initialize(this.node);
+        this._watchLobbyPanels();
         // 共通 API（PROG-2-9201）：本場景的錢包服務是單機權威，綁給本機 adapter 的 wallet.* 命令
         services().bindWalletAuthority(new GachaWalletPort(this._localGachaService));
         this._offBeforeSwitch = services().scene.onBeforeSwitch((target) => { this._cancelMountScheduler(); this._retention.onBeforeSwitch(target); });
@@ -1076,7 +1077,7 @@ export class LobbyScene extends Component {
         this._bindSaveRecoveryToast();
         void this._applyGachaMentorJournal();
         // 新手樂趣 FUN-02／03／04（滿月酒、勝仗搭話、首次招募自我介紹；開場進行中不播，PROG-2-10185）
-        if (!this._isNewPlayer && !this._isOpeningInProgress()) this._funDirectorStop = startFunLobbyDirector(this.node);
+        if (!this._isNewPlayer && !this._isOpeningInProgress()) this._funDirectorStop = startFunLobbyDirector(this.node, () => isLobbyPanelOpen(this.node.children));
 
         // 動態注入輕提示系統 (Toast)
         const toastNode = new Node('ToastContainer');
@@ -1325,6 +1326,7 @@ export class LobbyScene extends Component {
         this._offBeforeSwitch = null;
         this._funDirectorStop?.();
         this._funDirectorStop = null;
+        this._unwatchLobbyPanels();
         input.off(Input.EventType.KEY_UP, this._onEscapeKeyUp, this);
         for (const unbind of this._offLobbyBridges) unbind();
         this._offLobbyBridges = [];
@@ -1886,8 +1888,8 @@ export class LobbyScene extends Component {
             },
             lastGraduate: () => session.lastAcademyGraduate,
             studentPersonality: (childId) => session.roster.find((g) => g.id === childId)?.personality?.type ?? '',
-            mountEnrollHost: async (bindings) => this._watchFullscreenHost(await this._mountPreviewScreenHost('AcademyEnrollHost', 'academy-enroll-screen', bindings)),
-            mountSessionHost: async (bindings) => this._watchFullscreenHost(await this._mountPreviewScreenHost('AcademySessionHost', 'academy-session-screen', bindings)),
+            mountEnrollHost: (bindings) => this._mountPreviewScreenHost('AcademyEnrollHost', 'academy-enroll-screen', bindings),
+            mountSessionHost: (bindings) => this._mountPreviewScreenHost('AcademySessionHost', 'academy-session-screen', bindings),
             mountInterruptHost: (bindings) => this._mountPreviewScreenHost('AcademyInterruptHost', 'academy-interrupt-screen', bindings),
             // 進度評量、支援編組、換法三個視窗宿主（PROG-2-11726）：沒掛換法宿主，戰法格滿的季初機遇會一直待決
             mountProgressReviewHost: (bindings) => this._mountPreviewScreenHost('AcademyProgressReviewHost', 'academy-progress-review-screen', bindings),
@@ -3232,17 +3234,32 @@ export class LobbyScene extends Component {
         this._tournamentHost.node.active = false;
     }
 
-    /** 全畫面頁宿主（修業）顯示狀態變化時，排到下一幀同步大廳浮層與報表讓位（同幀切換不閃） */
-    private _watchFullscreenHost(host: UIScreenPreviewHost): UIScreenPreviewHost {
-        if (isFullscreenPageNode(host.node.name) && !this._watchedFullscreenNodes.has(host.node)) {
-            this._watchedFullscreenNodes.add(host.node);
-            host.node.on(Node.EventType.ACTIVE_IN_HIERARCHY_CHANGED, this._scheduleFullscreenSync, this);
+    /**
+     * 監看所有會蓋住大廳的面板（名單在 FullscreenPageGate）：顯示狀態一變，下一幀同步大廳浮層與報表讓位（同幀切換不閃）。
+     * 掛在子節點加入事件上，不論面板由誰、何時掛上都會監看到，不必每個掛載點各寫一次（PROG-2-12383）。
+     */
+    private _watchLobbyPanels(): void {
+        for (const child of this.node.children) this._watchLobbyPanel(child);
+        this.node.on(Node.EventType.CHILD_ADDED, this._watchLobbyPanel, this);
+    }
+
+    private _watchLobbyPanel(child: Node): void {
+        if (!isLobbyPanelNode(child.name) || this._watchedPanelNodes.has(child)) return;
+        this._watchedPanelNodes.add(child);
+        child.on(Node.EventType.ACTIVE_IN_HIERARCHY_CHANGED, this._scheduleFullscreenSync, this);
+    }
+
+    /** 停放重用的面板節點會活過場景切換，離開時要解除，避免叫到已銷毀的大廳 */
+    private _unwatchLobbyPanels(): void {
+        if (this.node?.isValid) this.node.off(Node.EventType.CHILD_ADDED, this._watchLobbyPanel, this);
+        for (const node of this._watchedPanelNodes) {
+            if (node.isValid) node.off(Node.EventType.ACTIVE_IN_HIERARCHY_CHANGED, this._scheduleFullscreenSync, this);
         }
-        this._scheduleFullscreenSync();
-        return host;
+        this._watchedPanelNodes.clear();
     }
 
     private _scheduleFullscreenSync(): void {
+        if (!this.isValid || !this.node?.isValid) return;
         this.unschedule(this._syncFullscreenPages);
         this.scheduleOnce(this._syncFullscreenPages, 0);
     }
@@ -3260,8 +3277,9 @@ export class LobbyScene extends Component {
             return;
         }
         this._suppressLobbyOverlays(false);
-        // 回大廳：年份首年目標面板由進度刷新決定顯示與否；延後的日報與季報依序補開
+        // 回大廳（或只開著一般彈窗）：首年目標卡與今天三件事小卡由各自的刷新決定顯示與否；延後的日報與季報依序補開
         void this._settleYear1Goals();
+        this._refreshTodayThree();
         if (this._dailyReportDeferred) {
             this._dailyReportDeferred = false;
             if (isReturnFromBattle()) this._quietDailyReport(); // 戰後靜默閘：日報收進信箱
@@ -3282,7 +3300,7 @@ export class LobbyScene extends Component {
             return;
         }
         for (const name of this._suppressedOverlayNames) {
-            if (name !== 'Year1GoalsHost') this.node.getChildByName(name)?.setActive?.(true);
+            if (name !== 'Year1GoalsHost' && name !== 'TodayThreeHost') this.node.getChildByName(name)?.setActive?.(true);
         }
         this._suppressedOverlayNames.clear();
     }
@@ -4203,8 +4221,8 @@ export class LobbyScene extends Component {
         const goals = this._year1Goals;
         const panel = this._year1Panel;
         if (!goals || !panel) return;
-        // 全畫面頁（修業）開著時不刷新、不顯示首年目標面板；回大廳後由同步流程再刷新
-        if (isFullscreenPageOpen(this.node.children)) { panel.node.active = false; return; }
+        // 任何面板開著時不顯示、也不領獎跳提示；回大廳後由同步流程再刷新（教學步驟條掛在面板底下，一起收）
+        if (isLobbyPanelOpen(this.node.children)) { panel.node.active = false; return; }
         // 新玩家開場（信、名將登場、宿命轉蛋）期間不顯示進度條也不領獎；開場結束後再接手
         if (this._isOpeningInProgress() || services().session.openingPhase !== null) {
             panel.node.active = false;
@@ -4218,7 +4236,8 @@ export class LobbyScene extends Component {
         panel.refresh(goals.getView());
         this._refreshYear1Strip();
         await goals.settle();
-        if (this.node?.isValid) {
+        // 領獎途中可能已打開面板：不把卡片叫回來，關掉後同步流程會再刷新
+        if (this.node?.isValid && !isLobbyPanelOpen(this.node.children)) {
             panel.refresh(goals.getView());
             this._refreshYear1Strip();
         }

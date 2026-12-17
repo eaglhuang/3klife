@@ -32,6 +32,7 @@ import { AnnualRankingManager } from '../../../core/systems/annual_ranking/Annua
 import { loadGeneralNameTagStyle } from '../../components/GeneralNameTag';
 import type { ScreenButtonBinding } from './LobbyConstants';
 import { withYear1ZhFallback } from '../../../core/systems/Year1I18nFallback';
+import { isLobbyPanelOpen } from '../../core/FullscreenPageGate';
 
 /** Narrow view of LobbyScene used by the season panels (node roots, state slots, host services). */
 export interface LobbySeasonPanelsContext {
@@ -126,7 +127,7 @@ export function refreshTodayThree(ctx: LobbySeasonPanelsContext): void {
     if (!card?.isValid) return;
     const session = services().session;
     card.refresh(buildTodayThreeView(session.todayThree, session.gameTime.currentYear));
-    if (ctx.isOpeningInProgress() || session.openingPhase !== null) card.node.active = false;
+    if (ctx.isOpeningInProgress() || session.openingPhase !== null || isLobbyPanelOpen(ctx.node.children)) card.node.active = false;
     keepTodayThreeOnTop(ctx);
 }
 
