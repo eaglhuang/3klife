@@ -3047,13 +3047,13 @@
             "version": "0004",
             "file": "standing/ma_yun_lu__馬雲騄__standing_0004.png",
             "status": "review-pending",
-            "sha256": "a8644426c5ed9a06254ba8c5d9f0118da7b933fef9d661346e85a1b46c661266",
+            "sha256": "73ce35cf79d975d15b1072c3f448e6a063c7e9ce32f7ac0814feec793bcac5a8",
             "canvas": "1024x1536 RGBA",
             "weaponClass": "long-polearm",
-            "method": "Redrawn full-body candidate; alpha fringe cleaned with a foreground mask and 94% uniform scale with transparent margins.",
-            "qc": "已以250px深底與淺底縮圖檢查；僅將透明輪廓最外側1px alpha設為0，RGB與其餘alpha像素不變。仍可見少量內側殘暈，未超出核准修改範圍。",
+            "method": "Pixel-preserving edge cleanup: white-matte RGB decontamination limited to the outer 8px alpha boundary band; no redraw, resampling or crop change.",
+            "qc": "250px dark/light previews checked: white background cast around hair and outer silhouette reduced; alpha, crop, size and pixels beyond the 8px boundary band remain unchanged. Review pending.",
             "note": "依總 PM 裁定覆蓋高衩：新增分層長下襬、護腿甲、薄紗與鏈飾；角色可見膚色限臉頸、雙手與胸口 V 領。服裝版本候選待 PM 審核。",
-            "edgeCleanup": "only outermost 1px alpha set to 0; all RGB and all other alpha pixels unchanged"
+            "edgeCleanup": "white-matte RGB decontamination limited to outer 8px alpha boundary band; alpha and all RGB beyond the band unchanged; no redraw or resampling"
           }
         ]
       },
@@ -3215,21 +3215,21 @@
             "version": "0008",
             "file": "avatars/ma_yun_lu__馬雲騄__avatar_0008.png",
             "status": "review-pending",
-            "sha256": "6d85d7a63fdf35abe701e784c608eaa302c8b8fb68a46179264d61378dba68d3",
+            "sha256": "a356f97ee29bd59e810407ce49af1f042a7f78d720fff5b9973f5193c226df41",
             "canvas": "360x360 RGBA",
             "sourceStandingVersion": "0004",
             "sourceStandingFile": "standing/ma_yun_lu__馬雲騄__standing_0004.png",
             "sourceStandingSha256": "aec605df8770f9fd8626ad3acf2f32e556ca05be06398f69e46fd77a8a5b689e",
-            "method": "native-pixel crop; deterministic white-matte RGB cleanup on transparent edge band only; alpha, crop and opaque pixels unchanged; no redraw or resize",
+            "method": "native-pixel crop; white-matte RGB decontamination limited to the outer 8px alpha boundary band; alpha, crop and pixels beyond the band unchanged; no redraw or resize",
             "cropBox": {
               "x": 385,
               "y": 0,
               "width": 360,
               "height": 360
             },
-            "qc": "已以250px深底與淺底縮圖檢查；僅將透明輪廓最外側1px alpha設為0，RGB與其餘alpha像素不變。仍可見少量內側殘暈，未超出核准修改範圍。",
+            "qc": "250px dark/light previews checked: white background cast around hair and outer silhouette reduced; alpha, crop, size and pixels beyond the 8px boundary band remain unchanged. Review pending.",
             "note": "Native crop from approved standing_0004; hair, face, headwear and outfit unchanged; only transparent-edge RGB cleaned.",
-            "edgeCleanup": "only outermost 1px alpha set to 0; all RGB and all other alpha pixels unchanged"
+            "edgeCleanup": "white-matte RGB decontamination limited to outer 8px alpha boundary band; alpha and all RGB beyond the band unchanged; no redraw or resampling"
           }
         ]
       },
@@ -3309,21 +3309,21 @@
             "version": "0004",
             "file": "busts/ma_yun_lu__馬雲騄__bust_0004.png",
             "status": "review-pending",
-            "sha256": "d9597ed4a74051a881659e303b822da901f56db46bdff0a692dabdf209eb92cd",
+            "sha256": "22a9599324eafc9def3e77cfe070d50de0802ef4e88268d013b888af2fc651c1",
             "canvas": "560x520 RGBA",
             "sourceStandingVersion": "0004",
             "sourceStandingFile": "standing/ma_yun_lu__馬雲騄__standing_0004.png",
             "sourceStandingSha256": "aec605df8770f9fd8626ad3acf2f32e556ca05be06398f69e46fd77a8a5b689e",
-            "method": "native-pixel crop; deterministic white-matte RGB cleanup on transparent edge band only; alpha, crop and opaque pixels unchanged; no redraw or resize",
+            "method": "native-pixel crop; white-matte RGB decontamination limited to the outer 8px alpha boundary band; alpha, crop and pixels beyond the band unchanged; no redraw or resize",
             "cropBox": {
               "x": 280,
               "y": 0,
               "width": 560,
               "height": 520
             },
-            "qc": "已以250px深底與淺底縮圖檢查；僅將透明輪廓最外側1px alpha設為0，RGB與其餘alpha像素不變。仍可見少量內側殘暈，未超出核准修改範圍。",
-            "note": "由核定 standing_0004 原像素裁切；僅清理透明邊緣 RGB；不改 alpha、裁框、不透明像素、臉髮造型；下緣到完整胸甲底線，待 PM 審核。",
-            "edgeCleanup": "only outermost 1px alpha set to 0; all RGB and all other alpha pixels unchanged"
+            "qc": "250px dark/light previews checked: white background cast around hair and outer silhouette reduced; alpha, crop, size and pixels beyond the 8px boundary band remain unchanged. Review pending.",
+            "note": "由核定 standing_0004 原像素裁切；僅清理透明輪廓外緣 RGB；alpha、裁框與內側像素不變；臉髮造型未重畫；下緣到完整胸甲底線，待 PM 審核。",
+            "edgeCleanup": "white-matte RGB decontamination limited to outer 8px alpha boundary band; alpha and all RGB beyond the band unchanged; no redraw or resampling"
           }
         ]
       }
