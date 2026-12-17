@@ -1963,7 +1963,7 @@ export class BattleUIBridge {
   private _qaSkipBattle(): void {
     const state = this.ctx.ctrl?.state;
     if (!state || state.battleEndAnnounced) return;
-    this.appendLog('QA 略過戰鬥（?qa=skipbattle）');
+    this.appendLog(AUTO_PLAY_SKIP_LINE);
     state.battleEndAnnounced = true;
     services().event.emit(EVENT_NAMES.BattleEnded, { result: QA_SKIP_BATTLE_RESULT.result, cause: QA_SKIP_BATTLE_RESULT.cause });
   }
