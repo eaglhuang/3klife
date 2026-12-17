@@ -492,7 +492,7 @@ import { newAiHegemonOf } from '../systems/RivalHegemony';
 import type { RivalNationRoster } from '../systems/RivalOfficers';
 import type { RivalPowerContext } from '../systems/RivalOfficerSeason';
 import { allocateHallMapOwnership, normalizeHallMapOwnership, PLAYER_OWNER_ID, type HallMapGeometry, type HallMapOwnership } from '../systems/HallMapOwnership';
-import { playerSeatForOrigin } from '../systems/HallMapPlayerSeat';
+import { effectivePlayerSeat } from '../systems/OriginRegionPick';
 import { seatBonusMultiplier, seatIncomeNote } from '../systems/SeatSpecialtyBonus';
 import { advanceRivalSeason, applyEraShift, attachRivalOfficers, autoResolveBattle, createRivalWorld, dropOwnedRivalOfficers, generalPower, nationDef, normalizeRivalWorld, type AutoBattleResult, type BattleGeneral, type RivalWorld } from '../systems/RivalNations';
 import { finishWorldStageSeason, loadWorldStageData, normalizeWorldStageSave, runWorldStageSeason } from '../systems/WorldStageDirector';
@@ -1372,6 +1372,8 @@ export class GameSession implements AcademyRecordPort {
     private _hallMapSavedOwners: HallMapOwnership = {};
     /** 玩家開局自選的出身 id（開局出身選擇規格 ORG-01）；沒選為 null，勢力圖根據地退回預設荊州 */
     private _playerOriginId: string | null = null;
+    /** 玩家自選的根據地州 id（與出身分開存，總 PM 2026-12-17「先選地區再選出身」）；舊檔沒有為 null，依出身推 */
+    private _playerSeatId: string | null = null;
     /** 付費功能的每日額度（裁決第 19 項）；存檔欄位 paidFeatureQuota */
     private _paidFeatureQuota: PaidFeatureQuotaState = EMPTY_PAID_FEATURE_QUOTA;
     /** 他國逐將名冊與重算情境（E-9，PROG-2-1714）；未設定時他國照舊以兵力計軍力 */
@@ -4767,10 +4769,12 @@ export class GameSession implements AcademyRecordPort {
     /** 玩家出身（供勢力圖根據地；開局出身選擇完成時設定，存檔會留） */
     public get playerOriginId(): string | null { return this._playerOriginId; }
     public setPlayerOriginId(originId: string | null): void { this._playerOriginId = originId || null; }
+    public get playerSeatId(): string | null { return this._playerSeatId; }
+    public setPlayerSeatId(seatId: string | null): void { this._playerSeatId = seatId || null; }
 
     /** 玩家在勢力圖上的根據地州：照開局出身查 player-origin-seats.json，未選出身為荊州 */
     public get playerHallMapSeat(): string {
-        return playerSeatForOrigin(this._playerOriginId, undefined, this._hallMapGeometry ? new Set(this._hallMapGeometry.provinces.map((p) => p.id)) : undefined);
+        return effectivePlayerSeat(this._playerSeatId, this._playerOriginId, this._hallMapGeometry ? new Set(this._hallMapGeometry.provinces.map((p) => p.id)) : undefined);
     }
 
     public get hallMapOwners(): HallMapOwnership {
@@ -9862,6 +9866,7 @@ export class GameSession implements AcademyRecordPort {
             rivals: this._rivals,
             ...(this._worldStage.lastSeason >= 0 ? { worldStage: this._worldStage } : {}),
             ...(this._playerOriginId ? { playerOriginId: this._playerOriginId } : {}),
+            ...(this._playerSeatId ? { playerSeatId: this._playerSeatId } : {}),
             ...(Object.keys(this.hallMapOwners).length > 0 ? { hallMapOwners: { ...this.hallMapOwners } } : {}),
             prison: this.prison,
             ...(pending.length > 0 ? { pendingLifespanDeaths: pending } : {}),
@@ -10319,6 +10324,7 @@ export class GameSession implements AcademyRecordPort {
         this._lineage = normalizeLineageSlice(snapshot.lineage);
         this._worldStage = normalizeWorldStageSave(snapshot.worldStage);
         this._playerOriginId = typeof snapshot.playerOriginId === 'string' && snapshot.playerOriginId ? snapshot.playerOriginId : null;
+        this._playerSeatId = typeof snapshot.playerSeatId === 'string' && snapshot.playerSeatId ? snapshot.playerSeatId : null;
         this._rivals = this._withRivalOfficers(normalizeRivalWorld(snapshot.rivals));
         this._hallMapSavedOwners = normalizeHallMapOwnership(snapshot.hallMapOwners);
         this._mercenaries = normalizeMercenaryBundle(snapshot.mercenaries);
