@@ -109,6 +109,7 @@ class DaggerInstance implements SkillPlayInstance {
         return {
             parts,
             statusKey: 'life.play.dagger.status', statusArgs: [String(Math.min(this.thrown + 1, DAGGER_THROWS)), String(DAGGER_THROWS), String(this.hits)],
+            progress: clamp(this.hits / DAGGER_THROWS, 0, 1),
             twistKey: 'life.play.dagger.twist', twistArgs: [],
         };
     }

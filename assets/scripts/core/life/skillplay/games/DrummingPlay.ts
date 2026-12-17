@@ -108,6 +108,7 @@ class DrummingInstance implements SkillPlayInstance {
         return {
             parts,
             statusKey: 'life.play.drumming.status', statusArgs: [String(this.hits), String(DRUM_BEATS)],
+            progress: this.beats.filter((b) => b.judged).length / DRUM_BEATS,
             twistKey: this.t >= this.beats[FAST_FROM - 1].at ? 'life.play.drumming.twist.fast' : 'life.play.drumming.twist.slow', twistArgs: [],
         };
     }
