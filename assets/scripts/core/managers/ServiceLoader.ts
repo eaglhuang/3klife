@@ -418,6 +418,13 @@ export class ServiceLoader {
         this.event.on(EVENT_SAVE_CONFLICT_RESOLVED, (outcome: SaveSyncOutcome) => { void cloud.onConflictResolved(outcome); });
     }
 
+    private saveService: PlayerSaveService | null = null;
+
+    /** 這次開機是否接回了上次沒換完的那局（PROG-2-12456）；讀過一次存檔後才有結果，標題用來提示玩家 */
+    public get saveReattached(): boolean {
+        return this.saveService?.reattachedFromSwap() ?? false;
+    }
+
     /** 存檔與退役歸檔共用同一個儲存後端（key 不同，不會互蓋）；初始化與切換暫時狀態時呼叫 */
     private bindSaveStorage(): void {
         const storageAdapter = this.createSaveStorageAdapter();
@@ -426,6 +433,7 @@ export class ServiceLoader {
         const outbox = new CommandOutbox();
         this.commandOutbox = outbox;
         const saveService = new PlayerSaveService(storageAdapter);
+        this.saveService = saveService;
         const store = new OutboxSaveStore(saveService, outbox, (seq) => this.localApi?.api.syncRecordSeq(seq));
         this.localApi = createLocalApi(store, { onCommandRecord: (record) => outbox.append(record) });
         // 重新開始／還原上一局（PROG-2-12361）：畫面走 save.restart* 命令，備份與清除由同一個存檔服務執行

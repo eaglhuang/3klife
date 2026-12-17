@@ -1108,6 +1108,7 @@ export class PlayerSaveService {
     private _ready: Promise<void> | null = null;
     private _lastLoadRecoveredFromBackup = false;
     private _lastSixTableErrors: readonly string[] = [];
+    private _reattached = false;
 
     constructor(private readonly _adapter: DataStorageAdapter, private readonly _key: string = PLAYER_SAVE_KEY) {}
 
@@ -1118,6 +1119,11 @@ export class PlayerSaveService {
     /** 最近一次 load() 是否改從備份讀回（DS-14）；每次 load() 都會重設 */
     public lastLoadRecoveredFromBackup(): boolean {
         return this._lastLoadRecoveredFromBackup;
+    }
+
+    /** 這次開機是否用中繼鍵接回上次沒換完的那局（PROG-2-12456）；開機期間不會重設 */
+    public reattachedFromSwap(): boolean {
+        return this._reattached;
     }
 
     /** 最近一次存檔時六表列驗證的錯誤（MVP-12）；只回報，不阻擋存檔 */
@@ -1131,6 +1137,10 @@ export class PlayerSaveService {
      */
     public async save(snapshot: PlayerSaveSnapshot, saveRev?: number): Promise<void> {
         await this._ensureReady();
+        await this._writeMain(snapshot, saveRev);
+    }
+
+    private async _writeMain(snapshot: PlayerSaveSnapshot, saveRev?: number): Promise<void> {
         const validated = validatePlayerSaveSnapshot(snapshot);
         this._lastSixTableErrors = mapSnapshotToSixTables(validated).errors;
         const previous = await this._adapter.get<unknown>(this._key);
@@ -1155,6 +1165,10 @@ export class PlayerSaveService {
      */
     public async load(): Promise<PlayerSaveSnapshot | null> {
         await this._ensureReady();
+        return this._readMain();
+    }
+
+    private async _readMain(): Promise<PlayerSaveSnapshot | null> {
         this._lastLoadRecoveredFromBackup = false;
         const raw = await this._adapter.get<unknown>(this._key);
         if (raw === null) return null;
@@ -1337,13 +1351,13 @@ export class PlayerSaveService {
 
     /** 把一份整局資料寫成目前這局（主檔＋附屬資料），再把主快照與每個附屬鍵讀回逐一比對，對不上就丟錯 */
     private async _applyEnvelope(env: RestartEnvelope): Promise<void> {
-        await this.save(env.snapshot);
+        await this._writeMain(env.snapshot);
         for (const key of PLAYER_SAVE_COMPANION_KEYS) {
             const value = env.companions[key];
             if (value === null || value === undefined) await this._adapter.delete(key);
             else await this._adapter.set(key, value);
         }
-        const check = await this.load();
+        const check = await this._readMain();
         if (this._lastLoadRecoveredFromBackup || !check) throw new Error('verify');
         const live = await this._captureEnvelope(check, env.savedAt, env.roster ?? null);
         const diff = envelopeDiff(live, env);
@@ -1367,6 +1381,65 @@ export class PlayerSaveService {
         }
     }
 
+    /**
+     * 開機第一次用存檔前：中繼鍵還在，代表上次還原沒有做完（PROG-2-12456）。
+     * 主檔壞掉或新舊混在一起才用中繼鍵接回；主檔完好就不動，只清掉中繼鍵。
+     * 中繼鍵是唯一一份那局資料時，先補進備份槽再清，不會弄丟。任何一步出錯都留著中繼鍵，照常開機。
+     */
+    private async _recoverFromSwap(): Promise<void> {
+        const swap = await this._readEnvelope(this._swapKey);
+        if (swap === null) return;
+        const rawMain = await this._adapter.get<unknown>(this._key);
+        const main = rawMain !== null && this._isValid(rawMain) ? validatePlayerSaveSnapshot(rawMain) : null;
+        if (swap === 'BAD') {
+            if (main) await this._adapter.delete(this._swapKey);
+            return;
+        }
+        const slot = await this._readEnvelope(this._restartKey);
+        const backup = slot === 'BAD' ? null : slot;
+        if (main) {
+            if (await this._isHalfSwapped(main, swap, backup)) {
+                await this._reattach(swap);
+                return;
+            }
+            const holdsSwap = comparable(main) === comparable(swap.snapshot);
+            // 主檔已完整換成上一局、只差備份槽沒換：把原本那局補進備份槽，否則清掉中繼鍵就沒了
+            const slotPending = backup === null || (backup.savedAt < swap.savedAt && comparable(main) === comparable(backup.snapshot));
+            if (!holdsSwap && slotPending && !(await this._writeVerified(this._restartKey, swap))) return;
+            await this._adapter.delete(this._swapKey);
+            return;
+        }
+        if (backup && backup.savedAt > swap.savedAt) {
+            // 中繼鍵之後玩家又按過「重新開始」：沒有主檔是正常的，中繼鍵已過期
+            if (rawMain === null) await this._adapter.delete(this._swapKey);
+            return;
+        }
+        const previous = await this._adapter.get<unknown>(this._backupKey);
+        if (rawMain !== null && previous !== null && this._isValid(previous)
+            && Date.parse(validatePlayerSaveSnapshot(previous).savedAt) > swap.savedAt) return; // 備份檔比中繼鍵新，交給 load() 讀備份
+        await this._reattach(swap);
+    }
+
+    /** 主檔停在還原的其中一邊，卻有附屬資料還是另一邊的；兩邊都不像的是之後玩出來的新資料，不算 */
+    private async _isHalfSwapped(main: PlayerSaveSnapshot, swap: RestartEnvelope, backup: RestartEnvelope | null): Promise<boolean> {
+        if (!backup) return false;
+        const text = comparable(main);
+        const pair = text === comparable(swap.snapshot) ? [swap, backup] : text === comparable(backup.snapshot) ? [backup, swap] : null;
+        if (!pair) return false;
+        const [own, other] = pair;
+        for (const key of PLAYER_SAVE_COMPANION_KEYS) {
+            const live = comparable(await this._adapter.get<unknown>(key));
+            if (live !== comparable(own.companions[key]) && live === comparable(other.companions[key])) return true;
+        }
+        return false;
+    }
+
+    private async _reattach(swap: RestartEnvelope): Promise<void> {
+        await this._applyEnvelope(swap);
+        this._reattached = true;
+        await this._adapter.delete(this._swapKey);
+    }
+
     private get _revKey(): string {
         return `${this._key}.rev`;
     }
@@ -1384,10 +1457,10 @@ export class PlayerSaveService {
         }
     }
 
-    /** 第一次存取時才初始化後端（例如開啟 IndexedDB），之後重用同一個 Promise */
+    /** 第一次存取時才初始化後端（例如開啟 IndexedDB）並處理上次沒換完的還原，之後重用同一個 Promise */
     private _ensureReady(): Promise<void> {
         if (!this._ready) {
-            this._ready = this._adapter.init().catch((error) => {
+            this._ready = this._adapter.init().then(() => this._recoverFromSwap().catch(() => { /* 接不回就留著中繼鍵，不擋開機 */ })).catch((error) => {
                 this._ready = null;
                 throw error;
             });
