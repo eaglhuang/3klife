@@ -121,6 +121,62 @@ export function createDestinyOpeningControllerSuite(): TestSuite {
         assert.isTrue(controller.started);
     });
 
+    suite.test('開局失敗重按確定：少年不再重問，錯誤交給畫面', async () => {
+        const session = newSession();
+        let fail = true;
+        const original = session.startNewGameWithStarters.bind(session);
+        session.startNewGameWithStarters = async (...args: Parameters<typeof original>) => {
+            if (fail) throw new Error('boom');
+            return original(...args);
+        };
+        let asked = 0;
+        const errors: string[] = [];
+        const controller = new DestinyOpeningController({
+            config: () => heroPool, generals: () => generals, session,
+            random: () => 0.3, seed: () => 7,
+            pickYouth: async () => { asked += 1; return 'zhuge-liang'; },
+            onStarted: () => undefined,
+            onError: (message) => { errors.push(message); },
+        });
+        controller.roll();
+        assert.isFalse(await controller.confirm());
+        assert.equals(1, asked);
+        assert.equals(1, errors.length);
+        assert.isTrue(errors[0].includes('開局失敗') && errors[0].includes('boom'));
+        fail = false;
+        assert.isTrue(await controller.confirm());
+        assert.equals(1, asked, '重試沿用已選的少年，不再呼叫 pickYouth');
+        assert.isTrue(controller.started);
+    });
+
+    suite.test('存檔失敗：新局保留、不退回宿命池，重按確定只重試存檔', async () => {
+        const session = newSession();
+        let saveFail = true;
+        let saves = 0;
+        let asked = 0;
+        const controller = new DestinyOpeningController({
+            config: () => heroPool, generals: () => generals, session,
+            random: () => 0.3, seed: () => 7,
+            pickYouth: async () => { asked += 1; return 'zhuge-liang'; },
+            onStarted: () => {
+                saves += 1;
+                if (saveFail) throw new Error('save-boom');
+            },
+        });
+        controller.roll();
+        assert.isFalse(await controller.confirm());
+        assert.equals('locked', controller.state.phase, '新局已開，不退回已抽未鎖');
+        assert.isFalse(controller.started, '存檔未成功前不算完成');
+        assert.isTrue(controller.getView().message.includes('存檔失敗'));
+        const rosterAfterFail = session.roster.length;
+        saveFail = false;
+        assert.isTrue(await controller.confirm());
+        assert.equals(2, saves, '重按確定只重試存檔');
+        assert.equals(1, asked, '不重開局、不重問少年');
+        assert.equals(rosterAfterFail, session.roster.length, '名冊不被重建');
+        assert.isTrue(controller.started);
+    });
+
     suite.test('六位名將都有台詞', () => {
         for (const id of STARTER_GENERAL_IDS) assert.isTrue(!!DESTINY_INTRO[id].quote, id);
     });
