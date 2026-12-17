@@ -48,9 +48,22 @@ export function seasonTransitionLine(season: SeasonId, rot: LineRotator, rng?: (
     return lineText(rot.pick(`season:${season}`, SEASONS[season], rng), lookup);
 }
 
-/** 路人報武將在哪：招賢館（找人）或茶館（八卦）；同一位武將不連續重複 */
-export function passerbyLine(group: PasserbyGroup, name: string, area: string, rot: LineRotator, rng?: () => number, lookup?: LineLookup): string {
-    return lineText(rot.pick(`passerby:${group}:${name}`, passerbyRaw[group], rng), lookup, name, area);
+/** 路人說話看人：武力高才說身手，智力高才說腦袋好，其他用中性句 */
+export type PasserbyTrait = 'str' | 'int' | null;
+
+/** 某項 80 以上、且比另一項高 10 以上才算特別突出 */
+export function passerbyTrait(str: number, int: number): PasserbyTrait {
+    if (str >= 80 && str - int >= 10) return 'str';
+    if (int >= 80 && int - str >= 10) return 'int';
+    return null;
+}
+
+/** 路人報武將在哪：招賢館（找人）或茶館（八卦）；同一位武將不連續重複。trait 只對招賢館有用 */
+export function passerbyLine(group: PasserbyGroup, name: string, area: string, rot: LineRotator, rng?: () => number, lookup?: LineLookup, trait: PasserbyTrait = null): string {
+    const pool = group === 'recruit_hall' && trait === 'str' ? passerbyRaw.recruit_str
+        : group === 'recruit_hall' && trait === 'int' ? passerbyRaw.recruit_int
+            : passerbyRaw[group];
+    return lineText(rot.pick(`passerby:${group}:${trait ?? ''}:${name}`, pool, rng), lookup, name, area);
 }
 
 /** 喜酒賓客祝福一句 */

@@ -9,7 +9,7 @@ import { recruitHallScreen, recruitLockedScreen, recruitVisitScreen, type UxScre
 import { recruitHallView, recruitLockedView, visitLines, waitText, type RecruitVisit } from './RecruitModel';
 import { recruitText, type RecruitT } from './RecruitText';
 import type { UxInsets } from './UxDraw';
-import { LineRotator, passerbyLine } from '../../core/dialogue/AntigravityLines';
+import { LineRotator, passerbyLine, passerbyTrait } from '../../core/dialogue/AntigravityLines';
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import type { UxLookup } from './UxText';
 
@@ -62,7 +62,7 @@ export class RecruitFlow {
         if (!picked) this._rumorFor = '';
         else if (this._rumorFor !== picked.id) {
             const area = host.areaOf?.(picked);
-            this._rumor = area ? passerbyLine('recruit_hall', picked.name, area, this._rot, undefined, host.lookup) : '';
+            this._rumor = area ? passerbyLine('recruit_hall', picked.name, area, this._rot, undefined, host.lookup, passerbyTrait(picked.str ?? 0, picked.int ?? 0)) : '';
             this._rumorFor = picked.id;
         }
         return recruitHallScreen(width, height, recruitHallView({
