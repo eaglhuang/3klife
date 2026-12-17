@@ -1,7 +1,7 @@
 <!-- doc_id: doc_spec_1614 -->
 # 伺服器 API 端點與命令封包規格書（SRV-06）
 
-> 版本：v0.3（2026-12-12，PROG-2-11666：更新權杖重複使用改為作廢整個帳號的權杖；新增 `LinkRequest` 型別）；v0.2（2026-12-12，PROG-2-12010：加帳號刪除與匯出端點、E796／E797）；v0.1（2026-12-11，PROG-2-11660）
+> 版本：v0.4（2026-12-16，PROG-2-12345：`GuestAuthRequest` 加 `turnstileToken`、新增 `E798`，Web 新訪客人機驗證預設關閉）；v0.3（2026-12-12，PROG-2-11666：更新權杖重複使用改為作廢整個帳號的權杖；新增 `LinkRequest` 型別）；v0.2（2026-12-12，PROG-2-12010：加帳號刪除與匯出端點、E796／E797）；v0.1（2026-12-11，PROG-2-11660）
 > 狀態：實作層規格，可直接開工；錯誤碼分段已定案（2026-12-12，使用者本人，PROG-2-11694）。
 > 上游：`docs/遊戲規格文件/系統規格書/雲端伺服器架構總綱規格書.md (doc_spec_1608)`（SRV-00）；`docs/遊戲規格文件/系統規格書/命令上傳與伺服器重演同步協定規格書.md (doc_spec_1609)`（SRV-01）；`docs/遊戲規格文件/系統規格書/伺服器權威防作弊與收據驗證規格書.md (doc_spec_1610)`（SRV-02）；`docs/遊戲規格文件/系統規格書/戰鬥決定性重演與雙排行榜規格書.md (doc_spec_1611)`（SRV-03）；`docs/遊戲規格文件/系統規格書/NPC台詞中台全球快取鍵與配額規格書.md (doc_spec_1612)`（SRV-04）；`docs/遊戲規格文件/系統規格書/共用框架總綱規格書.md (doc_spec_1182)` 5.3 封包、5.4 冪等。
 > 程式依據：`assets/scripts/shared/api/ApiProtocol.ts`（封包型別）、`ApiCommands.ts`（命令登錄表）、`ApiErrors.ts`（錯誤碼）、`IApiClient.ts`（介面）。
@@ -117,6 +117,7 @@ export interface GuestAuthRequest {
   deviceId: string;      // 安裝時產生的隨機 UUID，存本機；不是硬體序號
   platform: 'web' | 'android' | 'ios';
   clientVersion: string;
+  turnstileToken?: string; // Web 新訪客的 Turnstile token；伺服器開啟 TURNSTILE_ENABLED 時必填（第 5.1.1 節第 8 點）
 }
 
 export interface TokenPair {
@@ -159,6 +160,7 @@ export interface AccessClaims {
 5. **訪客註冊依 IP 限流**：`auth/guest` 屬 SRV-10 的 `auth` 等級——WAF 對 `/api/v1/auth/` 每 IP 10 秒 20 次、Worker 第 2 層以 IP 為鍵每 60 秒 10 次，超過回 `E008` 並套冷卻（SRV-10 第 3、4、7 章）。同一 `deviceId` 回原帳號不算新註冊，但仍計入次數。
 6. **Web 更新權杖改存 HttpOnly cookie**：Web 平台的 `auth/guest`、`auth/refresh`、`auth/link` 以 `Set-Cookie: rt=<refreshToken>; HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth/` 下發，回應本體的 `refreshToken` 為空字串；Web 客戶端不得把更新權杖寫進 IndexedDB、localStorage 或存檔。存取權杖只放記憶體。原生 App 的更新權杖放系統安全儲存區（Android Keystore／iOS Keychain）。存放位置由 `refreshTokenStorageFor(platform)` 決定。
 7. **Web 付費入口**：綠界遊戲點數未定案（Q-SRV-20）前 Web 不開任何付費入口；本節只定門檻，不新增入口。
+8. **Web 新訪客人機驗證（Q-SRV-101，2026-12-15 定案，PROG-2-12345）**：`TURNSTILE_ENABLED` 開啟時，`platform:'web'` 且 deviceId 是新裝置的 `auth/guest` 必須帶 `turnstileToken`，Worker 呼叫 Cloudflare siteverify 驗證；沒帶或沒通過回 `E798`，siteverify 連不上回 `E104`，兩者都不建立帳號。既有裝置與 android／ios 不驗。開關預設關閉；細節見 SRV-10 第 7 章。
 
 ### 5.2 單一命令與查詢
 
@@ -311,7 +313,8 @@ export interface DialogueLookupResponse {
 | E795 | `AUTH_LINK_REQUIRED` | 200 | 未綁定帳號呼叫 A 級命令、付費入口或全球排行（第 5.1.1 節）；客戶端導向綁定頁 |
 | E796 | `ACCOUNT_DELETION_PENDING` | 200 | 帳號在刪除冷靜期；登入成功但提示可取消（SRV-12 第 4 章） |
 | E797 | `ACCOUNT_DELETED` | 401 | 帳號已刪除；客戶端清除本機存檔與 outbox |
-| E798～E799 | 保留 | — | — |
+| E798 | `AUTH_CHALLENGE_FAILED` | 200 | Web 新訪客沒帶 Turnstile token 或驗證沒通過（第 5.1.1 節第 8 點）；可重試，前端重跑 widget 拿新 token 再送（2026-12-15 新增，PROG-2-12345） |
+| E799 | 保留 | — | — |
 
 其他端點的碼見 SRV-01 第 9 章（E700～E719）、SRV-02 第 8 章（E720～E749）、SRV-03 第 5 章（E750～E769）、SRV-04 第 9 章（E770～E789）。
 
@@ -322,6 +325,7 @@ export interface DialogueLookupResponse {
 | 情況 | 行為 |
 |---|---|
 | 收到 `E790` | 自動呼叫 `auth/refresh`，成功後用同一個 `idemKey` 重送原請求一次 |
+| 收到 `E798` | 只會出現在 Web 的 `auth/guest`：重跑 Turnstile widget 取得新 token 後重送一次；仍失敗就提示玩家重新整理，B 級照常本機玩 |
 | 收到 `E792` 或更新失敗 | 清掉權杖，重新 `auth/guest`；仍失敗就把 A 級功能標為暫停，B 級照常本機玩 |
 | 網路錯誤、5xx、`E008`、`E104` | A 級：同 `idemKey` 重送（第 2 章逾時規則），仍失敗回 `retryable:true` 的 `ApiFail`；B 級：留在 outbox，下次再送 |
 | `E005` | 提示前往商店更新；B 級照常本機玩，命令留在 outbox |

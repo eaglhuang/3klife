@@ -4,7 +4,7 @@ import * as path from 'path';
 import { GENERAL_MISSING_FALLBACK_DEFAULT, currentGeneralMissingFallback, generalMissingFallbackOrder, setGeneralMissingFallback } from '../assets/scripts/battle/shared/UnitPresentationConfig';
 import { ActionClip, STOP_BRAKE_MIN_RATIO, UnitAction, UnitPresentationCore } from '../assets/scripts/battle/shared/UnitPresentationCore';
 import { DuelPresentationCore } from '../assets/scripts/battle/shared/DuelPresentationCore';
-import { headroomAdjust, parseHeadroomTuning, DEFAULT_HEADROOM_TUNING } from '../assets/scripts/battle/shared/GeneralHeadroom';
+import { headroomAdjust, parseHeadroomTuning, DEFAULT_HEADROOM_TUNING, infoBarLimitY, parseInfoBarTuning, DEFAULT_INFOBAR_TUNING } from '../assets/scripts/battle/shared/GeneralHeadroom';
 import { MAX_WALK_ANIMATION_SPEED, mountedScaleFor, generalSpineConfig, resolveRidingTier, soldierSpineConfig } from '../assets/scripts/battle/shared/UnitPresentationConfig';
 import { resolveClipName } from '../assets/scripts/battle/shared/UnitPresentationCore';
 import { ENEMY_CAVALRY_TINT, ENEMY_TROOP_TINT, troopSpineConfig } from '../assets/scripts/battle/shared/UnitPresentationConfig';
@@ -321,13 +321,14 @@ console.log('UnitPresentationCore retreat facing ok');
         assert.ok(src.includes('generalMissingFallbackOrder(currentGeneralMissingFallback())'), 'syncGeneralFallback 應依設定決定回退順序');
         assert.ok(src.includes("fallbackOrder.includes('standee') && needsStandeeFallback("), '站牌只能在站牌模式下出現');
     });
-    suite.test('騎馬武將顯示比例：騎手頭與上身為步行版 0.9 倍，馬等比放大，只動顯示、腳底不動', () => {
+    suite.test('騎馬武將顯示比例：騎手頭與上身等於步行版（只看人不算馬），馬等比放大，只動顯示、腳底不動', () => {
         const walk = generalSpineConfig('zhang-fei', null, 0)!;
+        assert.ok(Math.abs(walk.displayScale / 0.22 - 0.65) <= 0.01, '步戰武將約為舊顯示的 0.65 倍（同深度騎兵含馬高）');
         const riders: Record<string, number> = { lu_bu: 0.49351, guan_yu: 0.48243, zhao_yun: 0.47182 };
         for (const key of Object.keys(riders)) {
             const m = mountedScaleFor(key);
             const effective = (m.displayScale / walk.displayScale) * riders[key];
-            assert.ok(Math.abs(effective - 0.9) <= 0.01, `${key} 騎手有效比例 ${effective.toFixed(3)} 應為步行版 0.9 倍（battle-mounted-scale.json headMatch）`);
+            assert.ok(Math.abs(effective - 1.0) <= 0.01, `${key} 騎手有效比例 ${effective.toFixed(3)} 應等於步行版（battle-mounted-scale.json headMatch）`);
             assert.ok(m.labelToFoot > walk.labelToFoot, `${key} 頭頂標籤要隨放大抬高`);
         }
         const zhao = generalSpineConfig('zhao-yun', null, 1);
@@ -337,10 +338,36 @@ console.log('UnitPresentationCore retreat facing ok');
         }
         // 資料缺漏／不合理時退回舊顯示（倍率 1）
         const bad = mountedScaleFor('lu_bu', { defaultRiderRootScale: 0, headMatch: 1, labelToFootRatio: 1.35, generals: {} });
-        assert.equal(bad.displayScale, 0.22);
-        assert.equal(bad.labelToFoot, 230);
+        assert.equal(bad.displayScale, walk.displayScale);
+        assert.equal(bad.labelToFoot, walk.labelToFoot);
         // 武將不在表內：用預設騎手比例
-        assert.ok(mountedScaleFor('nobody').displayScale > 0.4);
+        assert.ok(mountedScaleFor('nobody').displayScale > walk.displayScale * 1.8);
+    });
+    suite.test('資訊列避讓：以資訊列實際下緣為上界，只有腳底 x 落在資訊列底下才避讓，並可用不同畫面尺寸換算', () => {
+        const bars = [{ left: -350, right: 350, bottom: 300 }, { left: -340, right: 0, bottom: 280 }];
+        // 在資訊列正下方：取重疊中最低的下緣再扣空隙
+        assert.equal(infoBarLimitY(-100, 20, bars, 10), 270);
+        assert.equal(infoBarLimitY(200, 20, bars, 10), 290);
+        // 在資訊列左右之外：不避讓
+        assert.equal(infoBarLimitY(600, 20, bars, 10), null);
+        // 邊緣：武將半寬碰到才算
+        assert.equal(infoBarLimitY(365, 20, bars, 0), 300);
+        assert.equal(infoBarLimitY(380, 20, bars, 0), null);
+        assert.equal(infoBarLimitY(0, 20, [], 0), null);
+        assert.equal(infoBarLimitY(NaN, 20, bars, 0), null);
+        // 遠排武將頭頂 y=330 蓋過下緣 270：位移只到上限（半格內，腳留在格子上）、不縮小，其餘交給資訊列淡出
+        const h = 1000;
+        const r = headroomAdjust(130, 200, 270, h * DEFAULT_INFOBAR_TUNING.maxShiftRatio, DEFAULT_INFOBAR_TUNING.minScale);
+        assert.equal(r.dy, h * DEFAULT_INFOBAR_TUNING.maxShiftRatio);
+        assert.equal(r.scale, 1);
+        assert.ok(DEFAULT_INFOBAR_TUNING.maxShiftRatio <= 0.04, '位移上限必須小於半格');
+        assert.equal(parseInfoBarTuning({ maxShiftRatio: 0.2 }).maxShiftRatio, DEFAULT_INFOBAR_TUNING.maxShiftRatio);
+        assert.equal(parseInfoBarTuning({ fadeOpacity: 0.5 }).fadeOpacity, 0.5);
+        assert.equal(parseInfoBarTuning({ fadeOpacity: 5 }).fadeOpacity, DEFAULT_INFOBAR_TUNING.fadeOpacity);
+        // 資料解析
+        assert.deepEqual(parseInfoBarTuning(undefined), DEFAULT_INFOBAR_TUNING);
+        assert.equal(parseInfoBarTuning({ maxShiftRatio: 5 }).maxShiftRatio, DEFAULT_INFOBAR_TUNING.maxShiftRatio);
+        assert.equal(parseInfoBarTuning({ minScale: 0.8 }).minScale, 0.8);
     });
     suite.test('武將頭頂被資訊列蓋住：只算顯示下移／縮小，沒被蓋住的不動，移到上限仍被蓋住才縮（不低於下限）', () => {
         // 沒被蓋住：不動

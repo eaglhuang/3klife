@@ -29,7 +29,7 @@ export function createMissionProjectionSuite(): TestSuite {
     suite.test('低情報時，內奸與一般變體的投影視圖看起來一樣（真相不外洩）', () => {
         const a = view('TRAITOR', 10);
         const b = view('ROUTINE', 10);
-        const strip = (x: typeof a): string => JSON.stringify({ ...x, reward: undefined });
+        const strip = (x: typeof a): string => JSON.stringify({ ...x, reward: undefined, rewardItems: undefined });
         assert.equals(strip(a).replace(/"hints":\[[^\]]*\]/, ''), strip(b).replace(/"hints":\[[^\]]*\]/, ''));
         assert.equals(a.objective.text, b.objective.text);
         const json = JSON.stringify(a);
@@ -44,7 +44,8 @@ export function createMissionProjectionSuite(): TestSuite {
         assert.isTrue(/^成功率：(高|中|低)$/.test(v.rate.text));
         assert.isTrue(/^風險：(低|中|高)$/.test(v.risk.text));
         assert.isTrue(v.riskTags.length <= 1);
-        assert.isTrue(/^量級：★{1,3}$/.test(v.reward.text));
+        assert.isTrue(/^量級：★{1,3}、.+？$/.test(v.reward.text), v.reward.text);
+        assert.isTrue(v.rewardItems!.length > 0 && v.rewardItems!.every(i => i.lo === undefined && i.hi === undefined), '只露種類、不露數量');
     });
 
     suite.test('情報 60–89：成功率區間（含真值、取整 5）、列出主要風險、獎勵區間', () => {

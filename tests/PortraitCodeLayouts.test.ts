@@ -14,7 +14,7 @@ export function createPortraitCodeLayoutsSuite(): TestSuite {
         assert.deepEqual(l.hint, { width: 360, height: 28 });
         assert.equal(l.labelFont, 20);
         assert.equal(l.hintFont, 18);
-        assert.equal(l.bottom, 130);
+        assert.equal(l.bottom, 224); // 12/16 起上移，不壓出去逛逛
         assert.equal(l.right, 24);
         assert.deepEqual(entryButtonLayout(), l);
     });

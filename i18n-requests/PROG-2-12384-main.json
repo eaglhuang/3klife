@@ -1,0 +1,1041 @@
+{
+  "task": "PROG-2-12384",
+  "requests": [
+    {
+      "key": "ui.domestic.task.farming",
+      "zhTW": "農耕",
+      "screen": "domestic",
+      "maxWidth": 2,
+      "note": "內政格子標題，短詞"
+    },
+    {
+      "key": "ui.domestic.task.commerce",
+      "zhTW": "商業",
+      "screen": "domestic",
+      "maxWidth": 2,
+      "note": "內政格子標題，短詞"
+    },
+    {
+      "key": "ui.domestic.task.diplomacy",
+      "zhTW": "外交",
+      "screen": "domestic",
+      "maxWidth": 2,
+      "note": "內政格子標題，短詞"
+    },
+    {
+      "key": "ui.domestic.task.arms",
+      "zhTW": "軍備",
+      "screen": "domestic",
+      "maxWidth": 2,
+      "note": "內政格子標題，短詞"
+    },
+    {
+      "key": "ui.domestic.task.scouting",
+      "zhTW": "偵查",
+      "screen": "domestic",
+      "maxWidth": 2,
+      "note": "內政格子標題，短詞"
+    },
+    {
+      "key": "ui.domestic.main.hint",
+      "zhTW": "這季選一件事做，下一季再選一件",
+      "screen": "domestic",
+      "maxWidth": 15,
+      "note": "標題下的白話說明；做完不會自動換季"
+    },
+    {
+      "key": "ui.domestic.main.doneLine",
+      "zhTW": "這季做完了：{0}，{1} +{2}。下一季再選一件",
+      "screen": "domestic",
+      "maxWidth": 26,
+      "note": "{0} 動作、{1} 資源名、{2} 數字"
+    },
+    {
+      "key": "ui.domestic.main.doneLineNoAmount",
+      "zhTW": "這季做完了：{0}。下一季再選一件",
+      "screen": "domestic",
+      "maxWidth": 17,
+      "note": "{0} 動作；重開遊戲後不知道拿到多少時用"
+    },
+    {
+      "key": "ui.domestic.main.slots",
+      "zhTW": "主事 {0}/{1}",
+      "screen": "domestic",
+      "maxWidth": 10,
+      "note": "{0} 目前幾位、{1} 最多幾位"
+    },
+    {
+      "key": "ui.domestic.tile.gain",
+      "zhTW": "{0} +{1}",
+      "screen": "domestic",
+      "maxWidth": 8,
+      "note": "{0} 資源名、{1} 數字"
+    },
+    {
+      "key": "ui.domestic.tile.governor",
+      "zhTW": "{0}主事",
+      "screen": "domestic",
+      "maxWidth": 5,
+      "note": "{0} 武將名"
+    },
+    {
+      "key": "ui.domestic.tile.noGovernor",
+      "zhTW": "沒有主事",
+      "screen": "domestic",
+      "maxWidth": 4,
+      "note": "格子小字"
+    },
+    {
+      "key": "ui.domestic.tile.swap",
+      "zhTW": "換將",
+      "screen": "domestic",
+      "maxWidth": 2,
+      "note": "大頭旁的小標，短詞"
+    },
+    {
+      "key": "ui.domestic.tile.assign",
+      "zhTW": "派人",
+      "screen": "domestic",
+      "maxWidth": 2,
+      "note": "大頭旁的小標，短詞"
+    },
+    {
+      "key": "ui.domestic.tile.done",
+      "zhTW": "這季已做",
+      "screen": "domestic",
+      "maxWidth": 4,
+      "note": "做完那格的按鈕"
+    },
+    {
+      "key": "ui.domestic.tile.doneOther",
+      "zhTW": "這季已選{0}",
+      "screen": "domestic",
+      "maxWidth": 7,
+      "note": "其他格變灰的原因；{0} 格子標題"
+    },
+    {
+      "key": "ui.domestic.tile.full",
+      "zhTW": "{0}已滿",
+      "screen": "domestic",
+      "maxWidth": 5,
+      "note": "{0} 資源名"
+    },
+    {
+      "key": "ui.domestic.tile.suggested",
+      "zhTW": "建議",
+      "screen": "domestic",
+      "maxWidth": 2,
+      "note": "格子角落的小標，短詞"
+    },
+    {
+      "key": "ui.domestic.toast.onePerSeason",
+      "zhTW": "一季只能做一件，等下一季再選",
+      "screen": "domestic",
+      "maxWidth": 14,
+      "note": "點灰色按鈕的說明"
+    },
+    {
+      "key": "ui.domestic.toast.alreadyDone",
+      "zhTW": "這季已經做過了",
+      "screen": "domestic",
+      "maxWidth": 7,
+      "note": "點「這季已做」的說明"
+    },
+    {
+      "key": "ui.domestic.toast.full",
+      "zhTW": "{0}已滿，做了也不會增加",
+      "screen": "domestic",
+      "maxWidth": 13,
+      "note": "{0} 資源名"
+    },
+    {
+      "key": "ui.domestic.toast.blocked",
+      "zhTW": "現在不能派這個人",
+      "screen": "domestic",
+      "maxWidth": 8,
+      "note": "指派被擋下"
+    },
+    {
+      "key": "ui.domestic.toast.lost",
+      "zhTW": "換人沒成功，這格先空著，請再派一次",
+      "screen": "domestic",
+      "maxWidth": 17,
+      "note": "極少見：還原失敗"
+    },
+    {
+      "key": "ui.domestic.auto.title",
+      "zhTW": "自動治理",
+      "screen": "domestic",
+      "maxWidth": 4,
+      "note": "開關標題"
+    },
+    {
+      "key": "ui.domestic.auto.desc",
+      "zhTW": "空位自動補人，主事會舉手提建議",
+      "screen": "domestic",
+      "maxWidth": 15,
+      "note": "開關下的小字"
+    },
+    {
+      "key": "ui.domestic.magistrate.title",
+      "zhTW": "郡城縣令",
+      "screen": "domestic",
+      "maxWidth": 4,
+      "note": "第六格標題"
+    },
+    {
+      "key": "ui.domestic.magistrate.desc",
+      "zhTW": "黃金 +20% 起",
+      "screen": "domestic",
+      "maxWidth": 9,
+      "note": "第六格小字"
+    },
+    {
+      "key": "ui.domestic.magistrate.none",
+      "zhTW": "還沒有孩子能當",
+      "screen": "domestic",
+      "maxWidth": 7,
+      "note": "沒有孩子時"
+    },
+    {
+      "key": "ui.domestic.magistrate.bonus",
+      "zhTW": "黃金 +{0}",
+      "screen": "domestic",
+      "maxWidth": 7,
+      "note": "{0} 百分比，例如 34%"
+    },
+    {
+      "key": "ui.domestic.ring.t1",
+      "zhTW": "不拿手",
+      "screen": "domestic",
+      "maxWidth": 3,
+      "note": "武將對這項工作的程度，由低到高五級"
+    },
+    {
+      "key": "ui.domestic.ring.t2",
+      "zhTW": "還可以",
+      "screen": "domestic",
+      "maxWidth": 3,
+      "note": "同上"
+    },
+    {
+      "key": "ui.domestic.ring.t3",
+      "zhTW": "不錯",
+      "screen": "domestic",
+      "maxWidth": 2,
+      "note": "同上"
+    },
+    {
+      "key": "ui.domestic.ring.t4",
+      "zhTW": "很厲害",
+      "screen": "domestic",
+      "maxWidth": 3,
+      "note": "同上"
+    },
+    {
+      "key": "ui.domestic.ring.t5",
+      "zhTW": "頂尖",
+      "screen": "domestic",
+      "maxWidth": 2,
+      "note": "同上"
+    },
+    {
+      "key": "ui.domestic.pick.now",
+      "zhTW": "現在：{0}",
+      "screen": "domestic",
+      "maxWidth": 6,
+      "note": "{0} 武將名"
+    },
+    {
+      "key": "ui.domestic.pick.nobody",
+      "zhTW": "現在沒有主事",
+      "screen": "domestic",
+      "maxWidth": 6,
+      "note": "選人列小字"
+    },
+    {
+      "key": "ui.domestic.pick.before",
+      "zhTW": "{0} {1} →",
+      "screen": "domestic",
+      "maxWidth": 9,
+      "note": "{0} 資源名、{1} 目前數字；後面接大字的新數字"
+    },
+    {
+      "key": "ui.domestic.pick.same",
+      "zhTW": "一樣",
+      "screen": "domestic",
+      "maxWidth": 2,
+      "note": "換人前後產出相同"
+    },
+    {
+      "key": "ui.domestic.pick.more",
+      "zhTW": "多 {0}",
+      "screen": "domestic",
+      "maxWidth": 5,
+      "note": "產出增加"
+    },
+    {
+      "key": "ui.domestic.pick.less",
+      "zhTW": "少 {0}",
+      "screen": "domestic",
+      "maxWidth": 5,
+      "note": "產出減少"
+    },
+    {
+      "key": "ui.domestic.pick.assign",
+      "zhTW": "派{0}",
+      "screen": "domestic",
+      "maxWidth": 4,
+      "note": "{0} 武將名"
+    },
+    {
+      "key": "ui.domestic.pick.swap",
+      "zhTW": "換成{0}",
+      "screen": "domestic",
+      "maxWidth": 5,
+      "note": "{0} 武將名"
+    },
+    {
+      "key": "ui.domestic.pick.move",
+      "zhTW": "調{0}過來（{1}會空）",
+      "screen": "domestic",
+      "maxWidth": 13,
+      "note": "{0} 武將名、{1} 他現在負責的格子；可換成兩行"
+    },
+    {
+      "key": "ui.domestic.pick.current",
+      "zhTW": "{0}正在做這項",
+      "screen": "domestic",
+      "maxWidth": 8,
+      "note": "按鈕，灰色"
+    },
+    {
+      "key": "ui.domestic.pick.remove",
+      "zhTW": "卸下{0}",
+      "screen": "domestic",
+      "maxWidth": 5,
+      "note": "{0} 武將名"
+    },
+    {
+      "key": "ui.domestic.pick.whoOut",
+      "zhTW": "主事名額滿了，換誰下來？",
+      "screen": "domestic",
+      "maxWidth": 12,
+      "note": "名額滿時的標題"
+    },
+    {
+      "key": "ui.domestic.pick.replace",
+      "zhTW": "換下{0}，派{1}",
+      "screen": "domestic",
+      "maxWidth": 10,
+      "note": "{0} 被換下的人、{1} 要派的人"
+    },
+    {
+      "key": "ui.domestic.pick.back",
+      "zhTW": "返回",
+      "screen": "domestic",
+      "maxWidth": 2,
+      "note": "按鈕"
+    },
+    {
+      "key": "ui.domestic.pick.status.free",
+      "zhTW": "有空",
+      "screen": "domestic",
+      "maxWidth": 2,
+      "note": "大頭下的小字，短詞"
+    },
+    {
+      "key": "ui.domestic.pick.status.current",
+      "zhTW": "現任",
+      "screen": "domestic",
+      "maxWidth": 2,
+      "note": "同上"
+    },
+    {
+      "key": "ui.domestic.pick.status.busy",
+      "zhTW": "{0}中",
+      "screen": "domestic",
+      "maxWidth": 4,
+      "note": "{0} 格子標題，例如「商業中」"
+    },
+    {
+      "key": "ui.domestic.pick.status.academy",
+      "zhTW": "修業中",
+      "screen": "domestic",
+      "maxWidth": 3,
+      "note": "不能派的原因，短詞"
+    },
+    {
+      "key": "ui.domestic.pick.status.mentor",
+      "zhTW": "當教官",
+      "screen": "domestic",
+      "maxWidth": 3,
+      "note": "同上"
+    },
+    {
+      "key": "ui.domestic.pick.status.captive",
+      "zhTW": "被俘",
+      "screen": "domestic",
+      "maxWidth": 2,
+      "note": "同上"
+    },
+    {
+      "key": "ui.domestic.pick.status.childOnly",
+      "zhTW": "還太小",
+      "screen": "domestic",
+      "maxWidth": 3,
+      "note": "同上"
+    },
+    {
+      "key": "ui.domestic.pick.status.occupied",
+      "zhTW": "忙別的事",
+      "screen": "domestic",
+      "maxWidth": 4,
+      "note": "同上"
+    },
+    {
+      "key": "ui.domestic.raise.who",
+      "zhTW": "{0}舉手",
+      "screen": "domestic",
+      "maxWidth": 5,
+      "note": "{0} 武將名"
+    },
+    {
+      "key": "ui.domestic.raise.yes",
+      "zhTW": "好，就{0}",
+      "screen": "domestic",
+      "maxWidth": 6,
+      "note": "{0} 動作"
+    },
+    {
+      "key": "ui.domestic.raise.no",
+      "zhTW": "我再想想",
+      "screen": "domestic",
+      "maxWidth": 4,
+      "note": "按鈕"
+    },
+    {
+      "key": "ui.domestic.raise.why.food1",
+      "zhTW": "糧倉快見底了，只剩 {0}",
+      "screen": "domestic",
+      "maxWidth": 13,
+      "note": "{0} 數字；放進舉手句子開頭"
+    },
+    {
+      "key": "ui.domestic.raise.why.food2",
+      "zhTW": "糧草只剩 {0}，出征會不夠吃",
+      "screen": "domestic",
+      "maxWidth": 15,
+      "note": "同上"
+    },
+    {
+      "key": "ui.domestic.raise.why.troops1",
+      "zhTW": "城裡快沒兵了，只剩 {0}",
+      "screen": "domestic",
+      "maxWidth": 13,
+      "note": "同上"
+    },
+    {
+      "key": "ui.domestic.raise.why.troops2",
+      "zhTW": "城裡的兵只剩 {0}",
+      "screen": "domestic",
+      "maxWidth": 10,
+      "note": "同上"
+    },
+    {
+      "key": "ui.domestic.raise.why.gold",
+      "zhTW": "擴建太守府還差 {0} 黃金",
+      "screen": "domestic",
+      "maxWidth": 14,
+      "note": "同上"
+    },
+    {
+      "key": "ui.domestic.raise.why.goldAny",
+      "zhTW": "多存點黃金總沒錯",
+      "screen": "domestic",
+      "maxWidth": 8,
+      "note": "同上，不缺錢也沒別的事時"
+    },
+    {
+      "key": "ui.domestic.raise.why.fame",
+      "zhTW": "家裡什麼都不缺，正好多交朋友",
+      "screen": "domestic",
+      "maxWidth": 14,
+      "note": "同上"
+    },
+    {
+      "key": "ui.domestic.reason.skill",
+      "zhTW": "{0}可是一把好手",
+      "screen": "domestic",
+      "maxWidth": 9,
+      "note": "{0} 生活技能名；接在推薦某人之後"
+    },
+    {
+      "key": "ui.domestic.reason.farming",
+      "zhTW": "做事有條有理",
+      "screen": "domestic",
+      "maxWidth": 6,
+      "note": "推薦某人的理由，接在人名後"
+    },
+    {
+      "key": "ui.domestic.reason.commerce",
+      "zhTW": "人緣好到不行",
+      "screen": "domestic",
+      "maxWidth": 6,
+      "note": "推薦某人的理由，接在人名後"
+    },
+    {
+      "key": "ui.domestic.reason.diplomacy",
+      "zhTW": "會說話又懂看臉色",
+      "screen": "domestic",
+      "maxWidth": 8,
+      "note": "推薦某人的理由，接在人名後"
+    },
+    {
+      "key": "ui.domestic.reason.arms",
+      "zhTW": "力氣大得嚇人",
+      "screen": "domestic",
+      "maxWidth": 6,
+      "note": "推薦某人的理由，接在人名後"
+    },
+    {
+      "key": "ui.domestic.reason.scouting",
+      "zhTW": "腦筋轉得飛快",
+      "screen": "domestic",
+      "maxWidth": 6,
+      "note": "推薦某人的理由，接在人名後"
+    },
+    {
+      "key": "ui.domestic.raise.self.Loyal",
+      "zhTW": "主公，{0}。這季讓我來{1}，好嗎？",
+      "screen": "domestic",
+      "maxWidth": 19,
+      "note": "主事舉手，穩重的人；{0} 理由、{1} 動作"
+    },
+    {
+      "key": "ui.domestic.raise.self.Brave",
+      "zhTW": "主公！{0}！這季看我{1}！",
+      "screen": "domestic",
+      "maxWidth": 15,
+      "note": "主事舉手，豪爽的人；{0} 理由、{1} 動作"
+    },
+    {
+      "key": "ui.domestic.raise.self.Wise",
+      "zhTW": "我算過了，{0}。這季由我{1}最划算。",
+      "screen": "domestic",
+      "maxWidth": 20,
+      "note": "主事舉手，精明的人；{0} 理由、{1} 動作"
+    },
+    {
+      "key": "ui.domestic.raise.self.Playful",
+      "zhTW": "報告！{0}！這季我來{1}，準備好啦！",
+      "screen": "domestic",
+      "maxWidth": 20,
+      "note": "主事舉手，愛鬧的人；{0} 理由、{1} 動作"
+    },
+    {
+      "key": "ui.domestic.raise.other.Loyal",
+      "zhTW": "主公，{0}。這季先{1}吧，{2}已經準備好了。",
+      "screen": "domestic",
+      "maxWidth": 25,
+      "note": "主事舉手，穩重的人；{0} 理由、{1} 動作、{2} 負責那項的武將"
+    },
+    {
+      "key": "ui.domestic.raise.other.Brave",
+      "zhTW": "主公！{0}！快叫{2}去{1}！",
+      "screen": "domestic",
+      "maxWidth": 17,
+      "note": "主事舉手，豪爽的人；{0} 理由、{1} 動作、{2} 負責那項的武將"
+    },
+    {
+      "key": "ui.domestic.raise.other.Wise",
+      "zhTW": "我算過了，{0}。這季讓{2}{1}最划算。",
+      "screen": "domestic",
+      "maxWidth": 22,
+      "note": "主事舉手，精明的人；{0} 理由、{1} 動作、{2} 負責那項的武將"
+    },
+    {
+      "key": "ui.domestic.raise.other.Playful",
+      "zhTW": "偷偷說，{0}喔！這季換{2}去{1}嘛！",
+      "screen": "domestic",
+      "maxWidth": 21,
+      "note": "主事舉手，愛鬧的人；{0} 理由、{1} 動作、{2} 負責那項的武將"
+    },
+    {
+      "key": "ui.domestic.raise.empty.Loyal",
+      "zhTW": "主公，{0}。這季先{1}吧。",
+      "screen": "domestic",
+      "maxWidth": 15,
+      "note": "主事舉手，穩重的人；{0} 理由、{1} 動作"
+    },
+    {
+      "key": "ui.domestic.raise.empty.Brave",
+      "zhTW": "主公！{0}！這季快去{1}！",
+      "screen": "domestic",
+      "maxWidth": 15,
+      "note": "主事舉手，豪爽的人；{0} 理由、{1} 動作"
+    },
+    {
+      "key": "ui.domestic.raise.empty.Wise",
+      "zhTW": "我算過了，{0}。這季先{1}最划算。",
+      "screen": "domestic",
+      "maxWidth": 19,
+      "note": "主事舉手，精明的人；{0} 理由、{1} 動作"
+    },
+    {
+      "key": "ui.domestic.raise.empty.Playful",
+      "zhTW": "偷偷說，{0}喔！這季來{1}嘛！",
+      "screen": "domestic",
+      "maxWidth": 17,
+      "note": "主事舉手，愛鬧的人；{0} 理由、{1} 動作"
+    },
+    {
+      "key": "domestic.line.farming.strong.Loyal.1",
+      "zhTW": "田裡的事交給我。主公只要準備倉庫，記得挑大間的。",
+      "screen": "domestic",
+      "maxWidth": 24,
+      "note": "選人時說的話：農耕、擅長、穩重的人"
+    },
+    {
+      "key": "domestic.line.farming.strong.Brave.1",
+      "zhTW": "種田？包在我身上！秋天糧食堆到門都關不上！",
+      "screen": "domestic",
+      "maxWidth": 21,
+      "note": "選人時說的話：農耕、擅長、豪爽的人"
+    },
+    {
+      "key": "domestic.line.farming.strong.Wise.1",
+      "zhTW": "哪塊地種什麼，我三天前就排好了。選我，不會錯。",
+      "screen": "domestic",
+      "maxWidth": 23,
+      "note": "選人時說的話：農耕、擅長、精明的人"
+    },
+    {
+      "key": "domestic.line.farming.strong.Playful.1",
+      "zhTW": "我一下田，連雜草都自己排隊走人！選我選我！",
+      "screen": "domestic",
+      "maxWidth": 21,
+      "note": "選人時說的話：農耕、擅長、愛鬧的人"
+    },
+    {
+      "key": "domestic.line.farming.mid.Loyal.1",
+      "zhTW": "我會認真顧田。不敢說大豐收，但不會讓大家餓著。",
+      "screen": "domestic",
+      "maxWidth": 23,
+      "note": "選人時說的話：農耕、普通、穩重的人"
+    },
+    {
+      "key": "domestic.line.farming.mid.Brave.1",
+      "zhTW": "拿鋤頭跟拿刀差不多吧？行，我去！",
+      "screen": "domestic",
+      "maxWidth": 16,
+      "note": "選人時說的話：農耕、普通、豪爽的人"
+    },
+    {
+      "key": "domestic.line.farming.mid.Wise.1",
+      "zhTW": "收成會有，別期待大豐收。先說清楚比較好。",
+      "screen": "domestic",
+      "maxWidth": 20,
+      "note": "選人時說的話：農耕、普通、精明的人"
+    },
+    {
+      "key": "domestic.line.farming.mid.Playful.1",
+      "zhTW": "澆水我會！施肥……臭的那種能不能換人？",
+      "screen": "domestic",
+      "maxWidth": 19,
+      "note": "選人時說的話：農耕、普通、愛鬧的人"
+    },
+    {
+      "key": "domestic.line.farming.weak.Loyal.1",
+      "zhTW": "我怕把秧苗當雜草拔了。請{0}去吧，{1}。",
+      "screen": "domestic",
+      "maxWidth": 22,
+      "note": "選人時說的話：農耕、不擅長、穩重的人；{0} 推薦的武將、{1} 理由"
+    },
+    {
+      "key": "domestic.line.farming.weak.Brave.1",
+      "zhTW": "叫我砍人可以，叫我插秧？找{0}啦，{1}！",
+      "screen": "domestic",
+      "maxWidth": 22,
+      "note": "選人時說的話：農耕、不擅長、豪爽的人；{0} 推薦的武將、{1} 理由"
+    },
+    {
+      "key": "domestic.line.farming.weak.Wise.1",
+      "zhTW": "我去也行，只是會虧。找{0}比較划算，{1}。",
+      "screen": "domestic",
+      "maxWidth": 23,
+      "note": "選人時說的話：農耕、不擅長、精明的人；{0} 推薦的武將、{1} 理由"
+    },
+    {
+      "key": "domestic.line.farming.weak.Playful.1",
+      "zhTW": "我上次種的蘿蔔，到現在還沒找到。找{0}吧，{1}！",
+      "screen": "domestic",
+      "maxWidth": 26,
+      "note": "選人時說的話：農耕、不擅長、愛鬧的人；{0} 推薦的武將、{1} 理由"
+    },
+    {
+      "key": "domestic.line.commerce.strong.Loyal.1",
+      "zhTW": "街坊都認得我，價錢好談。主公等著數錢就好。",
+      "screen": "domestic",
+      "maxWidth": 21,
+      "note": "選人時說的話：商業、擅長、穩重的人"
+    },
+    {
+      "key": "domestic.line.commerce.strong.Brave.1",
+      "zhTW": "做生意靠氣勢！我往門口一站，沒人敢殺價！",
+      "screen": "domestic",
+      "maxWidth": 20,
+      "note": "選人時說的話：商業、擅長、豪爽的人"
+    },
+    {
+      "key": "domestic.line.commerce.strong.Wise.1",
+      "zhTW": "進價、賣價、誰愛賒帳，我都記在腦子裡。派我就對了。",
+      "screen": "domestic",
+      "maxWidth": 25,
+      "note": "選人時說的話：商業、擅長、精明的人"
+    },
+    {
+      "key": "domestic.line.commerce.strong.Playful.1",
+      "zhTW": "我笑一個，客人多買兩件。再笑一個，錢包就空啦！",
+      "screen": "domestic",
+      "maxWidth": 23,
+      "note": "選人時說的話：商業、擅長、愛鬧的人"
+    },
+    {
+      "key": "domestic.line.commerce.mid.Loyal.1",
+      "zhTW": "我會老實做買賣。賺得不多，但不會賠。",
+      "screen": "domestic",
+      "maxWidth": 18,
+      "note": "選人時說的話：商業、普通、穩重的人"
+    },
+    {
+      "key": "domestic.line.commerce.mid.Brave.1",
+      "zhTW": "討價還價是吧？我嗓門大，試試看！",
+      "screen": "domestic",
+      "maxWidth": 16,
+      "note": "選人時說的話：商業、普通、豪爽的人"
+    },
+    {
+      "key": "domestic.line.commerce.mid.Wise.1",
+      "zhTW": "小賺可以，大賺要看運氣。",
+      "screen": "domestic",
+      "maxWidth": 12,
+      "note": "選人時說的話：商業、普通、精明的人"
+    },
+    {
+      "key": "domestic.line.commerce.mid.Playful.1",
+      "zhTW": "顧店可以！可是隔壁賣糖葫蘆的話，我會分心。",
+      "screen": "domestic",
+      "maxWidth": 21,
+      "note": "選人時說的話：商業、普通、愛鬧的人"
+    },
+    {
+      "key": "domestic.line.commerce.weak.Loyal.1",
+      "zhTW": "我一心軟就算人家便宜。還是請{0}來吧，{1}。",
+      "screen": "domestic",
+      "maxWidth": 24,
+      "note": "選人時說的話：商業、不擅長、穩重的人；{0} 推薦的武將、{1} 理由"
+    },
+    {
+      "key": "domestic.line.commerce.weak.Brave.1",
+      "zhTW": "客人一嫌貴，我就想打架。快換{0}，{1}！",
+      "screen": "domestic",
+      "maxWidth": 22,
+      "note": "選人時說的話：商業、不擅長、豪爽的人；{0} 推薦的武將、{1} 理由"
+    },
+    {
+      "key": "domestic.line.commerce.weak.Wise.1",
+      "zhTW": "帳我算得清，笑臉我擺不出來。找{0}吧，{1}。",
+      "screen": "domestic",
+      "maxWidth": 24,
+      "note": "選人時說的話：商業、不擅長、精明的人；{0} 推薦的武將、{1} 理由"
+    },
+    {
+      "key": "domestic.line.commerce.weak.Playful.1",
+      "zhTW": "上次看店，貨都被我吃光了。找{0}，{1}！",
+      "screen": "domestic",
+      "maxWidth": 22,
+      "note": "選人時說的話：商業、不擅長、愛鬧的人；{0} 推薦的武將、{1} 理由"
+    },
+    {
+      "key": "domestic.line.diplomacy.strong.Loyal.1",
+      "zhTW": "我去談，對方會給主公面子。禮物可以省一半。",
+      "screen": "domestic",
+      "maxWidth": 21,
+      "note": "選人時說的話：外交、擅長、穩重的人"
+    },
+    {
+      "key": "domestic.line.diplomacy.strong.Brave.1",
+      "zhTW": "我去喝三杯，回來就多一個朋友！不行就六杯！",
+      "screen": "domestic",
+      "maxWidth": 21,
+      "note": "選人時說的話：外交、擅長、豪爽的人"
+    },
+    {
+      "key": "domestic.line.diplomacy.strong.Wise.1",
+      "zhTW": "他們想要什麼、怕什麼，我都清楚。派我去，穩的。",
+      "screen": "domestic",
+      "maxWidth": 23,
+      "note": "選人時說的話：外交、擅長、精明的人"
+    },
+    {
+      "key": "domestic.line.diplomacy.strong.Playful.1",
+      "zhTW": "哪家的人我逗不笑？派我去，保證滿城都誇主公！",
+      "screen": "domestic",
+      "maxWidth": 22,
+      "note": "選人時說的話：外交、擅長、愛鬧的人"
+    },
+    {
+      "key": "domestic.line.diplomacy.mid.Loyal.1",
+      "zhTW": "我會客客氣氣把話帶到，不讓主公丟臉。",
+      "screen": "domestic",
+      "maxWidth": 18,
+      "note": "選人時說的話：外交、普通、穩重的人"
+    },
+    {
+      "key": "domestic.line.diplomacy.mid.Brave.1",
+      "zhTW": "少說話、多敬酒，對吧？我記住了！",
+      "screen": "domestic",
+      "maxWidth": 16,
+      "note": "選人時說的話：外交、普通、豪爽的人"
+    },
+    {
+      "key": "domestic.line.diplomacy.mid.Wise.1",
+      "zhTW": "見面聊聊沒問題，要對方交心就難了。",
+      "screen": "domestic",
+      "maxWidth": 17,
+      "note": "選人時說的話：外交、普通、精明的人"
+    },
+    {
+      "key": "domestic.line.diplomacy.mid.Playful.1",
+      "zhTW": "我負責送禮跟鼓掌，難的題目先跳過！",
+      "screen": "domestic",
+      "maxWidth": 17,
+      "note": "選人時說的話：外交、普通、愛鬧的人"
+    },
+    {
+      "key": "domestic.line.diplomacy.weak.Loyal.1",
+      "zhTW": "我嘴笨，怕越幫越忙。請{0}去吧，{1}。",
+      "screen": "domestic",
+      "maxWidth": 21,
+      "note": "選人時說的話：外交、不擅長、穩重的人；{0} 推薦的武將、{1} 理由"
+    },
+    {
+      "key": "domestic.line.diplomacy.weak.Brave.1",
+      "zhTW": "我一開口，朋友變仇人。還是{0}去，{1}！",
+      "screen": "domestic",
+      "maxWidth": 22,
+      "note": "選人時說的話：外交、不擅長、豪爽的人；{0} 推薦的武將、{1} 理由"
+    },
+    {
+      "key": "domestic.line.diplomacy.weak.Wise.1",
+      "zhTW": "這趟我去是扣分。該派{0}，{1}。",
+      "screen": "domestic",
+      "maxWidth": 18,
+      "note": "選人時說的話：外交、不擅長、精明的人；{0} 推薦的武將、{1} 理由"
+    },
+    {
+      "key": "domestic.line.diplomacy.weak.Playful.1",
+      "zhTW": "上次我把人家老爺叫成大嬸。這次找{0}，{1}！",
+      "screen": "domestic",
+      "maxWidth": 24,
+      "note": "選人時說的話：外交、不擅長、愛鬧的人；{0} 推薦的武將、{1} 理由"
+    },
+    {
+      "key": "domestic.line.arms.strong.Loyal.1",
+      "zhTW": "新兵交給我帶。吃得飽、練得勤，一個都不會跑。",
+      "screen": "domestic",
+      "maxWidth": 22,
+      "note": "選人時說的話：軍備、擅長、穩重的人"
+    },
+    {
+      "key": "domestic.line.arms.strong.Brave.1",
+      "zhTW": "招兵？我站出去喊一聲，隊伍排到城門外！",
+      "screen": "domestic",
+      "maxWidth": 19,
+      "note": "選人時說的話：軍備、擅長、豪爽的人"
+    },
+    {
+      "key": "domestic.line.arms.strong.Wise.1",
+      "zhTW": "名冊、兵器、住的地方都想好了，就等主公點頭。",
+      "screen": "domestic",
+      "maxWidth": 22,
+      "note": "選人時說的話：軍備、擅長、精明的人"
+    },
+    {
+      "key": "domestic.line.arms.strong.Playful.1",
+      "zhTW": "跟我練兵，天天有比賽！大家搶著報名呢！",
+      "screen": "domestic",
+      "maxWidth": 19,
+      "note": "選人時說的話：軍備、擅長、愛鬧的人"
+    },
+    {
+      "key": "domestic.line.arms.mid.Loyal.1",
+      "zhTW": "我會照規矩練兵。慢一點，但不出亂子。",
+      "screen": "domestic",
+      "maxWidth": 18,
+      "note": "選人時說的話：軍備、普通、穩重的人"
+    },
+    {
+      "key": "domestic.line.arms.mid.Brave.1",
+      "zhTW": "行！先跑城牆十圈，跑完再說！",
+      "screen": "domestic",
+      "maxWidth": 14,
+      "note": "選人時說的話：軍備、普通、豪爽的人"
+    },
+    {
+      "key": "domestic.line.arms.mid.Wise.1",
+      "zhTW": "人招得到，要練成好手得多花點時間。",
+      "screen": "domestic",
+      "maxWidth": 17,
+      "note": "選人時說的話：軍備、普通、精明的人"
+    },
+    {
+      "key": "domestic.line.arms.mid.Playful.1",
+      "zhTW": "喊口號我最會！扛石頭……我在旁邊加油！",
+      "screen": "domestic",
+      "maxWidth": 19,
+      "note": "選人時說的話：軍備、普通、愛鬧的人"
+    },
+    {
+      "key": "domestic.line.arms.weak.Loyal.1",
+      "zhTW": "盔甲一穿，我就走不動了。請{0}帶兵吧，{1}。",
+      "screen": "domestic",
+      "maxWidth": 24,
+      "note": "選人時說的話：軍備、不擅長、穩重的人；{0} 推薦的武將、{1} 理由"
+    },
+    {
+      "key": "domestic.line.arms.weak.Brave.1",
+      "zhTW": "我膽子夠，力氣不夠。這事找{0}，{1}！",
+      "screen": "domestic",
+      "maxWidth": 21,
+      "note": "選人時說的話：軍備、不擅長、豪爽的人；{0} 推薦的武將、{1} 理由"
+    },
+    {
+      "key": "domestic.line.arms.weak.Wise.1",
+      "zhTW": "練兵的書我能寫，示範要找{0}，{1}。",
+      "screen": "domestic",
+      "maxWidth": 20,
+      "note": "選人時說的話：軍備、不擅長、精明的人；{0} 推薦的武將、{1} 理由"
+    },
+    {
+      "key": "domestic.line.arms.weak.Playful.1",
+      "zhTW": "我想舉槍，結果槍把我舉起來了。找{0}，{1}！",
+      "screen": "domestic",
+      "maxWidth": 24,
+      "note": "選人時說的話：軍備、不擅長、愛鬧的人；{0} 推薦的武將、{1} 理由"
+    },
+    {
+      "key": "domestic.line.scouting.strong.Loyal.1",
+      "zhTW": "消息我會一條一條查清楚，假的絕不報給主公。",
+      "screen": "domestic",
+      "maxWidth": 21,
+      "note": "選人時說的話：偵查、擅長、穩重的人"
+    },
+    {
+      "key": "domestic.line.scouting.strong.Brave.1",
+      "zhTW": "敵人晚飯吃幾碗，我都給你打聽出來！",
+      "screen": "domestic",
+      "maxWidth": 17,
+      "note": "選人時說的話：偵查、擅長、豪爽的人"
+    },
+    {
+      "key": "domestic.line.scouting.strong.Wise.1",
+      "zhTW": "路線、暗號、退路都想好了，連他們會怎麼騙我都猜到了。",
+      "screen": "domestic",
+      "maxWidth": 26,
+      "note": "選人時說的話：偵查、擅長、精明的人"
+    },
+    {
+      "key": "domestic.line.scouting.strong.Playful.1",
+      "zhTW": "捉迷藏我從沒輸過！派我去，他們的狗都認不出我！",
+      "screen": "domestic",
+      "maxWidth": 23,
+      "note": "選人時說的話：偵查、擅長、愛鬧的人"
+    },
+    {
+      "key": "domestic.line.scouting.mid.Loyal.1",
+      "zhTW": "我會小心打聽，看到什麼就說什麼。",
+      "screen": "domestic",
+      "maxWidth": 16,
+      "note": "選人時說的話：偵查、普通、穩重的人"
+    },
+    {
+      "key": "domestic.line.scouting.mid.Brave.1",
+      "zhTW": "躲躲藏藏不太習慣，不過我跑得快！",
+      "screen": "domestic",
+      "maxWidth": 16,
+      "note": "選人時說的話：偵查、普通、豪爽的人"
+    },
+    {
+      "key": "domestic.line.scouting.mid.Wise.1",
+      "zhTW": "大方向看得出來，小地方可能會漏。",
+      "screen": "domestic",
+      "maxWidth": 16,
+      "note": "選人時說的話：偵查、普通、精明的人"
+    },
+    {
+      "key": "domestic.line.scouting.mid.Playful.1",
+      "zhTW": "我扮成賣餅的！剩下的餅可以吃嗎？",
+      "screen": "domestic",
+      "maxWidth": 16,
+      "note": "選人時說的話：偵查、普通、愛鬧的人"
+    },
+    {
+      "key": "domestic.line.scouting.weak.Loyal.1",
+      "zhTW": "我一緊張就臉紅，馬上被看穿。請{0}去吧，{1}。",
+      "screen": "domestic",
+      "maxWidth": 25,
+      "note": "選人時說的話：偵查、不擅長、穩重的人；{0} 推薦的武將、{1} 理由"
+    },
+    {
+      "key": "domestic.line.scouting.weak.Brave.1",
+      "zhTW": "我嗓門太大，躲草叢也會被聽見。找{0}，{1}！",
+      "screen": "domestic",
+      "maxWidth": 24,
+      "note": "選人時說的話：偵查、不擅長、豪爽的人；{0} 推薦的武將、{1} 理由"
+    },
+    {
+      "key": "domestic.line.scouting.weak.Wise.1",
+      "zhTW": "別冒這個險。找{0}比較穩，{1}。",
+      "screen": "domestic",
+      "maxWidth": 18,
+      "note": "選人時說的話：偵查、不擅長、精明的人；{0} 推薦的武將、{1} 理由"
+    },
+    {
+      "key": "domestic.line.scouting.weak.Playful.1",
+      "zhTW": "我迷路三次，最後是敵人送我回來的。找{0}，{1}！",
+      "screen": "domestic",
+      "maxWidth": 26,
+      "note": "選人時說的話：偵查、不擅長、愛鬧的人；{0} 推薦的武將、{1} 理由"
+    },
+    {
+      "key": "domestic.line.alone.Loyal.1",
+      "zhTW": "這事我不拿手，可是也沒有更合適的人了。我盡力。",
+      "screen": "domestic",
+      "maxWidth": 23,
+      "note": "不擅長但沒有更強的人可推薦，穩重的人"
+    },
+    {
+      "key": "domestic.line.alone.Brave.1",
+      "zhTW": "我不太會，可是大家更不會！那就我上！",
+      "screen": "domestic",
+      "maxWidth": 18,
+      "note": "不擅長但沒有更強的人可推薦，豪爽的人"
+    },
+    {
+      "key": "domestic.line.alone.Wise.1",
+      "zhTW": "說實話不理想。等招到更合適的人，記得換掉我。",
+      "screen": "domestic",
+      "maxWidth": 22,
+      "note": "不擅長但沒有更強的人可推薦，精明的人"
+    },
+    {
+      "key": "domestic.line.alone.Playful.1",
+      "zhTW": "矮子裡面選高的，選到我啦！先別笑！",
+      "screen": "domestic",
+      "maxWidth": 17,
+      "note": "不擅長但沒有更強的人可推薦，愛鬧的人"
+    }
+  ]
+}

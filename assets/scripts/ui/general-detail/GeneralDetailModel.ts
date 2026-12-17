@@ -1,0 +1,303 @@
+// @spec-source → 武將人物介面規格書.md (doc_ui_0012) §6.6、§6.7；武將詳情新畫面（PROG-2-12426）
+/**
+ * GeneralDetailModel — 武將詳情新畫面的內容：總覽、升星、星階、技能、關係。純邏輯，不依賴 cc。
+ *
+ * 規則都取現有的：星階條件在 BloodlineTransmissionUltimate、升星張數在 BloodlineFeatStages、
+ * 關係在 RelationGraph、一起追打的機會在 ComboAttackKin。這裡只把它們翻成玩家看得懂的字。
+ * 「奧義」只指招式；看星數的那個叫「星階」。
+ *
+ * Unity 對照：像 MVP 的 Presenter，輸出 ViewModel，不碰 GameObject。
+ */
+import affinityStages from '../../../resources/data/affinity-line-stages.json';
+import { affinityStageOf, type AffinityStageTable } from '../../core/dialogue/AffinityLineService';
+import type { GeneralConfig } from '../../core/models/GeneralUnit';
+import { HISTORICAL_STAR_UP_COST, templateCardStarUpProgress } from '../../core/systems/BloodlineFeatStages';
+import { checkNextStage, normalizeUltimateState, ULTIMATE_MAX_STAGE, ULTIMATE_STAGE_RULES } from '../../core/systems/BloodlineTransmissionUltimate';
+import { isDescendant } from '../../core/systems/ChildMagistrate';
+import { comboChanceOfLevel } from '../../core/systems/ComboAttackKin';
+import type { HistoricalPairTable } from '../../core/systems/HistoricalPairs';
+import { kinLevelBetween } from '../../core/systems/KinBattleEffects';
+import type { DynamicRelation } from '../../core/systems/KinRelation';
+import { buildRelationGraph } from '../../core/systems/RelationGraph';
+import { sortRelationGraph } from '../../core/systems/RelationGraphStyle';
+import { ultimateProgressFromBattleRecord, ultimateProgressOf } from '../../core/systems/UltimateProgress';
+import type { CanonicalTacticDefinition, CanonicalUltimateDefinition } from '../../shared/SkillRuntimeContract';
+import { battleRecordOf, buildGeneralDetailIdentity } from '../components/GeneralDetailOverviewMapper';
+import type { LifeSkillRow } from '../life/LifeSkillPresenter';
+import { GENERAL_DETAIL_TEXT, generalDetailText, type GeneralDetailLookup, type GeneralDetailTextId } from './GeneralDetailUxText';
+
+export interface GeneralDetailContext {
+    general: GeneralConfig;
+    /** 第幾位（從 0 起）、名冊共幾位 */
+    index: number;
+    total: number;
+    lookup?: GeneralDetailLookup;
+    nameOf(generalId: string): string;
+    /** 對方在不在名冊：不在就沒有他的頁可看 */
+    inRoster(generalId: string): boolean;
+    table: HistoricalPairTable | null;
+    relations: readonly DynamicRelation[];
+    /** 和玩家的交情 -100～100 */
+    friendship: number;
+    /** 第一年抽到重複的會自動升星；之後由玩家自己選 */
+    autoStarUp: boolean;
+    officeTitle: string | null;
+    /** 趣味介紹一句 */
+    quip: string;
+    lifeRows: readonly LifeSkillRow[];
+    tactics: ReadonlyMap<string, CanonicalTacticDefinition>;
+    ultimates: ReadonlyMap<string, CanonicalUltimateDefinition>;
+}
+
+export interface KeyValue { label: string; value: string }
+export interface StarSummary { stars: number; cardsText: string; ratio: number }
+export interface HeadView { name: string; sub: string; nthText: string; canCycle: boolean }
+export interface OverviewView {
+    star: StarSummary | null;
+    facts: KeyValue[];
+    quip: string;
+    closest: { id: string | null; text: string };
+}
+export type StepTone = 'done' | 'now' | 'later';
+export interface StarUpView extends StarSummary {
+    sub: string;
+    line: string;
+    steps: Array<{ title: string; need: string; state: string; tone: StepTone }>;
+    /** 滿 5 星就不放「去轉蛋」 */
+    canGacha: boolean;
+}
+export interface StageView {
+    sub: string;
+    head: string;
+    steps: Array<{ title: string; state: string; tone: StepTone }>;
+    needTitle: string;
+    needs: KeyValue[];
+    note: string;
+    /** 五階都點亮就沒有按鈕 */
+    action: { label: string; enabled: boolean } | null;
+}
+export interface MoveView { name: string; brief: string; full: string }
+export interface SkillsView { tactics: MoveView[]; ultimates: MoveView[]; ultimateTitle: string; leftNote: string }
+export interface LifeView { rows: Array<{ skillId: string; name: string; level: string; hobby: boolean; ratio: number }>; note: string }
+export interface BondRow { id: string; name: string; relation: string; intimacy: string; comboText: string; canOpen: boolean }
+export interface BondsView { stage: string; valueText: string; ratio: number; hint: string; rows: BondRow[] }
+
+const STAGES = affinityStages.stages as AffinityStageTable;
+const textOf = (ctx: GeneralDetailContext) => (id: GeneralDetailTextId, ...args: Array<string | number>): string => generalDetailText(ctx.lookup, id, ...args);
+/** 遊戲原有的鍵；查不到回空字串 */
+const gameText = (ctx: GeneralDetailContext, key: string | undefined): string => {
+    const text = key ? ctx.lookup?.(key) ?? '' : '';
+    return text === key ? '' : text;
+};
+const grouped = (value: number): string => Math.floor(value).toLocaleString('en-US');
+
+/** 和 GameSession.awakenBloodlineUltimate 同一個來源，畫面寫夠了就一定點得亮 */
+const progressOf = (general: GeneralConfig) => ultimateProgressOf(ultimateProgressFromBattleRecord(battleRecordOf(general)));
+
+export function buildHead(ctx: GeneralDetailContext): HeadView {
+    const who = buildGeneralDetailIdentity(ctx.general, null);
+    return {
+        name: ctx.general.name,
+        sub: [who.faction, who.role].filter((part) => part !== '—').join('　'),
+        nthText: textOf(ctx)('nth', ctx.index + 1, ctx.total),
+        canCycle: ctx.total > 1,
+    };
+}
+
+/** 子嗣不是靠同名卡升星，回 null，畫面就不放這一列 */
+export function starSummary(ctx: GeneralDetailContext): StarSummary | null {
+    const general = ctx.general;
+    if (isDescendant(general as { fatherId?: string; motherId?: string })) return null;
+    const stars = normalizeUltimateState(general.bloodlineUltimate).stageCap;
+    const progress = templateCardStarUpProgress(stars, general.starUpCards ?? 0);
+    if (!progress) return { stars, cardsText: textOf(ctx)('star_full'), ratio: 1 };
+    return { stars, cardsText: textOf(ctx)('cards', progress.cards, progress.need), ratio: progress.cards / progress.need };
+}
+
+export function buildOverview(ctx: GeneralDetailContext): OverviewView {
+    const t = textOf(ctx);
+    const general = ctx.general;
+    const fame = progressOf(general).fame;
+    const who = buildGeneralDetailIdentity(general, fame);
+    const closest = bondNodes(ctx).find((row) => row.type !== 'RIVAL');
+    return {
+        star: starSummary(ctx),
+        facts: [
+            { label: t('office'), value: ctx.officeTitle ?? t('office_none') },
+            { label: t('vitality'), value: who.vitality },
+            { label: t('fame'), value: grouped(fame) },
+            { label: t('status'), value: who.status },
+            { label: t('age'), value: who.age },
+            { label: t('hp'), value: typeof general.hp === 'number' ? grouped(general.hp) : '—' },
+        ],
+        quip: ctx.quip.trim() ? `「${ctx.quip.trim()}」` : '',
+        closest: closest
+            ? { id: closest.id, text: t('closest_line', ctx.nameOf(closest.id), t(`rel_${closest.type}` as GeneralDetailTextId)) }
+            : { id: null, text: t('bonds_none') },
+    };
+}
+
+export function buildStarUp(ctx: GeneralDetailContext): StarUpView | null {
+    const summary = starSummary(ctx);
+    if (!summary) return null;
+    const t = textOf(ctx);
+    const { stars } = summary;
+    const progress = templateCardStarUpProgress(stars, ctx.general.starUpCards ?? 0);
+    const left = progress ? Math.max(1, progress.need - progress.cards) : 0;
+    const line = !progress ? t('star_full_line')
+        : ctx.autoStarUp ? t('star_auto', left, ctx.general.name, stars + 1)
+        : t('star_choose', left, stars + 1);
+    return {
+        ...summary,
+        sub: t('star_sub', ctx.general.name, stars),
+        line,
+        steps: [1, 2, 3, 4].map((from) => {
+            const tone: StepTone = from < stars ? 'done' : from === stars ? 'now' : 'later';
+            return {
+                title: t('star_to', from + 1),
+                need: t('star_need', HISTORICAL_STAR_UP_COST[from].templateCards),
+                state: t(tone === 'done' ? 'star_done' : tone === 'now' ? 'star_now' : 'star_later'),
+                tone,
+            };
+        }),
+        canGacha: !!progress,
+    };
+}
+
+export function buildStage(ctx: GeneralDetailContext): StageView {
+    const t = textOf(ctx);
+    const state = normalizeUltimateState(ctx.general.bloodlineUltimate);
+    const have = progressOf(ctx.general);
+    const ready = checkNextStage(state, have).ok;
+    const next = state.stageCurrent + 1;
+    const stepState = (n: number): string => {
+        if (n <= state.stageCurrent) return t('stage_lit');
+        if (n > state.stageCap) return t('stage_star', n);
+        if (n > next) return t('stage_wait');
+        return t(ready ? 'stage_ready' : 'stage_short');
+    };
+    const base = {
+        sub: t('star_sub', ctx.general.name, state.stageCap),
+        head: t('stage_head', state.stageCurrent, state.stageCap),
+        steps: ULTIMATE_STAGE_RULES.map(({ stage }) => ({
+            title: String(stage),
+            state: stepState(stage),
+            tone: (stage <= state.stageCurrent ? 'done' : stage === next && stage <= state.stageCap ? 'now' : 'later') as StepTone,
+        })),
+    };
+    if (next > ULTIMATE_MAX_STAGE) return { ...base, needTitle: t('stage_all'), needs: [], note: '', action: null };
+
+    const rule = ULTIMATE_STAGE_RULES[next - 1];
+    const needs: KeyValue[] = [];
+    let blocked = '';
+    const need = (label: string, has: number, want: number, enough: GeneralDetailTextId, lack: GeneralDetailTextId, off: GeneralDetailTextId): void => {
+        const gap = want - has;
+        needs.push({ label, value: gap > 0 ? t(lack, grouped(has), grouped(gap)) : t(enough, grouped(has)) });
+        if (gap > 0 && !blocked) blocked = t(off, grouped(gap));
+    };
+    if (next > state.stageCap) need(t('need_star', next), state.stageCap, next, 'has_star', 'lack_star', 'off_star');
+    if (rule.fame > 0) need(t('need_fame', grouped(rule.fame)), have.fame, rule.fame, 'has_fame', 'lack_fame', 'off_fame');
+    if (rule.incidents > 0) need(t('need_feat', rule.incidents), have.incidents, rule.incidents, 'has_feat', 'lack_feat', 'off_feat');
+    if (rule.epicIncidents > 0) need(t('need_epic', rule.epicIncidents), have.epicIncidents, rule.epicIncidents, 'has_feat', 'lack_feat', 'off_feat');
+    return {
+        ...base,
+        needTitle: t('stage_need', next),
+        needs,
+        note: ready ? t('stage_free') : '',
+        action: { label: ready ? t('stage_go', next) : blocked, enabled: ready },
+    };
+}
+
+/** 清單一行放得下的字數（半形算半個） */
+const BRIEF_WIDTH = 16;
+const widthOf = (text: string): number => Array.from(text).reduce((sum, ch) => sum + (ch.charCodeAt(0) > 255 ? 1 : 0.5), 0);
+/** 清單只放第一句；還是太長就停在放得下的逗號，點開才看全文 */
+const briefOf = (text: string): string => {
+    const parts = text.split('。')[0].split('，');
+    let brief = parts[0];
+    for (let i = 1; i < parts.length && widthOf(`${brief}，${parts[i]}`) <= BRIEF_WIDTH; i++) brief += `，${parts[i]}`;
+    return brief;
+};
+
+export function buildSkills(ctx: GeneralDetailContext): SkillsView {
+    const t = textOf(ctx);
+    const general = ctx.general;
+    const move = (name: string, full: string): MoveView => ({ name, brief: briefOf(full), full });
+    const ids = general.tacticSlots?.length ? general.tacticSlots.map((slot) => slot.tacticId) : general.learnedTactics ?? [];
+    const slots = general.ultimateSlots ?? [];
+    const life = general.rebirthCount ?? 1;
+    const opened = slots.filter((slot) => (ctx.ultimates.get(slot.ultimateId)?.unlockReincarnation ?? slot.unlockReincarnation ?? slot.slot) <= life);
+    const left = slots.length - opened.length;
+    return {
+        tactics: ids.map((id) => {
+            const def = ctx.tactics.get(id);
+            return move(def?.displayName ?? id, gameText(ctx, def?.descKey));
+        }),
+        ultimates: opened.map((slot) => {
+            const def = ctx.ultimates.get(slot.ultimateId);
+            return move(def?.name ?? slot.ultimateId, def?.description ?? '');
+        }),
+        ultimateTitle: slots.length > 0 ? `${t('ultimate')} ${t('page', opened.length, slots.length)}` : t('ultimate'),
+        leftNote: left > 0 ? t('ultimate_left', left) : '',
+    };
+}
+
+export function buildLife(ctx: GeneralDetailContext): LifeView {
+    return {
+        rows: ctx.lifeRows.map((row) => ({
+            skillId: row.skillId,
+            name: gameText(ctx, row.nameKey) || row.skillId,
+            level: gameText(ctx, row.levelNameKey),
+            hobby: row.hobby,
+            ratio: row.progress,
+        })),
+        note: textOf(ctx)(ctx.lifeRows.length > 0 ? 'life_note' : 'life_none'),
+    };
+}
+
+/** 有關係的人，照關係圖鑑的順序；沒有對應文字的關係不列，免得露出程式代號 */
+function bondNodes(ctx: GeneralDetailContext): Array<{ id: string; type: string; intimacy: number | null }> {
+    const rows: Array<{ id: string; type: string; intimacy: number | null }> = [];
+    for (const node of sortRelationGraph(buildRelationGraph(ctx.general.id, ctx.table, ctx.relations)).nodes) {
+        const main = node.edges.find((edge) => `rel_${edge.type}` in GENERAL_DETAIL_TEXT);
+        if (main) rows.push({ id: node.id, type: main.type, intimacy: main.intimacy });
+    }
+    return rows;
+}
+
+export function buildBonds(ctx: GeneralDetailContext): BondsView {
+    const t = textOf(ctx);
+    const value = Math.round(ctx.friendship);
+    const stage = affinityStageOf(value, STAGES);
+    const name = (id: string): string => t(`friend_${id}` as GeneralDetailTextId);
+    const later = STAGES.filter((row) => row.minFriendship > value);
+    const goal = later[0]?.minFriendship ?? 100;
+    const hint = later.length === 0 ? ''
+        : stage !== 'stranger' && later.length > 1 ? t('friend_next2', later[0].minFriendship, name(later[0].id), later[1].minFriendship, name(later[1].id))
+        : t('friend_next', later[0].minFriendship, name(later[0].id));
+    return {
+        stage: name(stage),
+        // 零和負數只寫數字，條是空的
+        valueText: value > 0 ? t('page', value, goal) : String(value),
+        ratio: Math.max(0, Math.min(1, value / goal)),
+        hint,
+        rows: bondNodes(ctx).map((node) => {
+            const chance = comboChanceOfLevel(kinLevelBetween(ctx.table, ctx.relations, ctx.general.id, node.id));
+            return {
+                id: node.id,
+                name: ctx.nameOf(node.id),
+                relation: t(`rel_${node.type}` as GeneralDetailTextId),
+                intimacy: node.intimacy === null ? '' : t('intimacy', Math.round(node.intimacy)),
+                comboText: chance > 0 ? t('combo', Math.round(chance * 100)) : '',
+                canOpen: ctx.inRoster(node.id),
+            };
+        }),
+    };
+}
+
+/** 一頁放不下時分頁；page 超出範圍就夾回來 */
+export function pageOf<T>(rows: readonly T[], page: number, size: number): { items: T[]; page: number; pages: number } {
+    const pages = Math.max(1, Math.ceil(rows.length / size));
+    const at = Math.max(0, Math.min(pages - 1, page));
+    return { items: rows.slice(at * size, at * size + size), page: at, pages };
+}

@@ -96,7 +96,10 @@ export function createBattleBoardViewSuite(): TestSuite {
         const huge = computeBoardViewTransform({ top: 0, bottom: 3 }, CFG);
         assert.equals(huge.scale, CFG.minScale);
         const slightlyOver = computeBoardViewTransform({ top: 0.3, bottom: 1.0 }, CFG);
-        assert.isTrue(slightlyOver.scale < 1 && slightlyOver.scale > 0.9);
+        // 期望值由設定算：比例帶高度 ÷ 棋盤範圍高度（0.9 只是舊設定下的「略小」示意，不是字體或點擊範圍的下限；真正的下限是 minScale）
+        const expected = (CFG.bottomRatio - CFG.topRatio) / (1.0 - 0.3);
+        assert.isTrue(slightlyOver.scale < 1 && slightlyOver.scale >= CFG.minScale);
+        assert.isTrue(Math.abs(slightlyOver.scale - expected) < 1e-9, `scale ${slightlyOver.scale} 應為 ${expected}`);
         // 比例帶比棋盤寬時不放大：只在上緣超出時平移
         const above = computeBoardViewTransform({ top: 0.1, bottom: 0.5 }, CFG);
         assert.equals(above.scale, 1);

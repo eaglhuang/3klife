@@ -8,7 +8,7 @@
  */
 import type { MissionDifficulty } from '../MissionBalance';
 import type {
-    MissionBlock, MissionDetailView, MissionIntelBand, MissionLedgerEntry, MissionRecord, MissionSyncSnapshot,
+    MissionBlock, MissionDetailView, MissionI18nRef, MissionIntelBand, MissionLedgerEntry, MissionRecord, MissionRewardItem, MissionStatKey, MissionSyncSnapshot,
     MissionTier, Revealable,
 } from '../MissionTypes';
 
@@ -42,6 +42,11 @@ export interface MissionCardView {
     expireSeason: number;
     rate: Revealable;
     reward: Revealable;
+    /** 成功時會拿到的東西、一句話、插圖（同 MissionDetailView；舊檔任務沒有） */
+    rewardItems?: MissionRewardItem[];
+    short?: string;
+    shortRef?: MissionI18nRef;
+    scene?: string;
     /** 進行中：負責的武將與預計回報季 */
     executorName?: string;
     /** 進行中：負責武將代號（牆上置頂顯示頭像用；PROG-2-9966） */
@@ -104,6 +109,11 @@ export interface SettledMissionView {
     traceText: string[];
     /** 連鎖任務：這是第幾段／最多幾段；completed＝成功且沒有再生出下一段（整串完成，PROG-2-9966） */
     chain?: { depth: number; total: number; completed: boolean };
+    titleRef?: MissionI18nRef;
+    scene?: string;
+    keyStats?: Partial<Record<MissionStatKey, number>>;
+    /** 受傷要休養幾季；沒受傷不給 */
+    injuredSeasons?: number;
 }
 export interface SeasonSettlementView {
     season: number;

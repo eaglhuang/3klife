@@ -1,0 +1,684 @@
+{
+  "task": "PROG-2-12426",
+  "requests": [
+    {
+      "key": "ui.general.ux.back_roster",
+      "zhTW": "‹ 回名冊",
+      "screen": "general",
+      "maxWidth": 7,
+      "note": "武將詳情畫面，口氣白話"
+    },
+    {
+      "key": "ui.general.ux.back_to",
+      "zhTW": "‹ 回{0}",
+      "screen": "general",
+      "maxWidth": 7,
+      "note": "返回鈕；{0}=上一頁或武將名"
+    },
+    {
+      "key": "ui.general.ux.nth",
+      "zhTW": "第 {0}／{1} 位",
+      "screen": "general",
+      "maxWidth": 10,
+      "note": "名冊第幾位"
+    },
+    {
+      "key": "ui.general.ux.tab_overview",
+      "zhTW": "總覽",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "分頁名稱，越短越好"
+    },
+    {
+      "key": "ui.general.ux.tab_stats",
+      "zhTW": "能力",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "分頁名稱，越短越好"
+    },
+    {
+      "key": "ui.general.ux.tab_skills",
+      "zhTW": "技能",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "分頁名稱，越短越好"
+    },
+    {
+      "key": "ui.general.ux.tab_gear",
+      "zhTW": "裝備",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "分頁名稱，越短越好"
+    },
+    {
+      "key": "ui.general.ux.tab_troops",
+      "zhTW": "兵種",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "分頁名稱，越短越好"
+    },
+    {
+      "key": "ui.general.ux.tab_bonds",
+      "zhTW": "關係",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "分頁名稱，越短越好"
+    },
+    {
+      "key": "ui.general.ux.more",
+      "zhTW": "更多",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "按鈕，打開更多功能"
+    },
+    {
+      "key": "ui.general.ux.gift",
+      "zhTW": "送禮給{0}",
+      "screen": "general",
+      "maxWidth": 7,
+      "note": "主按鈕；{0}=武將名"
+    },
+    {
+      "key": "ui.general.ux.cards",
+      "zhTW": "同名卡 {0}／{1}",
+      "screen": "general",
+      "maxWidth": 11,
+      "note": "{0}=手上張數，{1}=需要張數"
+    },
+    {
+      "key": "ui.general.ux.see_star",
+      "zhTW": "看升星 ›",
+      "screen": "general",
+      "maxWidth": 7,
+      "note": "點了會換頁的字"
+    },
+    {
+      "key": "ui.general.ux.star_full",
+      "zhTW": "已滿 5 星",
+      "screen": "general",
+      "maxWidth": 7,
+      "note": "升星頁"
+    },
+    {
+      "key": "ui.general.ux.office",
+      "zhTW": "官職",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "武將詳情畫面，口氣白話"
+    },
+    {
+      "key": "ui.general.ux.office_none",
+      "zhTW": "還沒有",
+      "screen": "general",
+      "maxWidth": 5,
+      "note": "武將詳情畫面，口氣白話"
+    },
+    {
+      "key": "ui.general.ux.status",
+      "zhTW": "現在",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "武將詳情畫面，口氣白話"
+    },
+    {
+      "key": "ui.general.ux.vitality",
+      "zhTW": "精力",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "武將詳情畫面，口氣白話"
+    },
+    {
+      "key": "ui.general.ux.age",
+      "zhTW": "年紀",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "武將詳情畫面，口氣白話"
+    },
+    {
+      "key": "ui.general.ux.fame",
+      "zhTW": "名聲",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "武將詳情畫面，口氣白話"
+    },
+    {
+      "key": "ui.general.ux.hp",
+      "zhTW": "血量",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "武將詳情畫面，口氣白話"
+    },
+    {
+      "key": "ui.general.ux.closest",
+      "zhTW": "最親的人",
+      "screen": "general",
+      "maxWidth": 7,
+      "note": "武將詳情畫面，口氣白話"
+    },
+    {
+      "key": "ui.general.ux.closest_line",
+      "zhTW": "{0}，{1}",
+      "screen": "general",
+      "maxWidth": 7,
+      "note": "{0}=武將名，{1}=關係"
+    },
+    {
+      "key": "ui.general.ux.see_bonds",
+      "zhTW": "看關係 ›",
+      "screen": "general",
+      "maxWidth": 7,
+      "note": "點了會換頁的字"
+    },
+    {
+      "key": "ui.general.ux.star_title",
+      "zhTW": "升星",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "升星頁"
+    },
+    {
+      "key": "ui.general.ux.star_sub",
+      "zhTW": "{0}　現在 {1} 星",
+      "screen": "general",
+      "maxWidth": 12,
+      "note": "升星頁"
+    },
+    {
+      "key": "ui.general.ux.star_auto",
+      "zhTW": "再抽到 {0} 張{1}，就會自動升到 {2} 星。",
+      "screen": "general",
+      "maxWidth": 26,
+      "note": "第一年用；{0}=張數，{1}=武將名，{2}=星數"
+    },
+    {
+      "key": "ui.general.ux.star_choose",
+      "zhTW": "還差 {0} 張。抽到時選「升星」，就升到 {1} 星。",
+      "screen": "general",
+      "maxWidth": 30,
+      "note": "第二年起用；{0}=張數，{1}=星數"
+    },
+    {
+      "key": "ui.general.ux.star_full_line",
+      "zhTW": "已滿 5 星，再抽到會改走復生。",
+      "screen": "general",
+      "maxWidth": 20,
+      "note": "升星頁"
+    },
+    {
+      "key": "ui.general.ux.star_each",
+      "zhTW": "每一星要幾張",
+      "screen": "general",
+      "maxWidth": 9,
+      "note": "升星頁"
+    },
+    {
+      "key": "ui.general.ux.star_to",
+      "zhTW": "升 {0} 星",
+      "screen": "general",
+      "maxWidth": 7,
+      "note": "升星頁"
+    },
+    {
+      "key": "ui.general.ux.star_need",
+      "zhTW": "{0} 張",
+      "screen": "general",
+      "maxWidth": 5,
+      "note": "升星頁"
+    },
+    {
+      "key": "ui.general.ux.star_done",
+      "zhTW": "升過了",
+      "screen": "general",
+      "maxWidth": 5,
+      "note": "升星頁"
+    },
+    {
+      "key": "ui.general.ux.star_now",
+      "zhTW": "現在",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "升星頁"
+    },
+    {
+      "key": "ui.general.ux.star_later",
+      "zhTW": "還沒到",
+      "screen": "general",
+      "maxWidth": 5,
+      "note": "升星頁"
+    },
+    {
+      "key": "ui.general.ux.star_use",
+      "zhTW": "升星有什麼用",
+      "screen": "general",
+      "maxWidth": 9,
+      "note": "升星頁"
+    },
+    {
+      "key": "ui.general.ux.star_use_sub",
+      "zhTW": "星階能點到更高",
+      "screen": "general",
+      "maxWidth": 10,
+      "note": "升星頁"
+    },
+    {
+      "key": "ui.general.ux.see_stage",
+      "zhTW": "看星階 ›",
+      "screen": "general",
+      "maxWidth": 7,
+      "note": "點了會換頁的字"
+    },
+    {
+      "key": "ui.general.ux.go_gacha",
+      "zhTW": "去轉蛋抽名將",
+      "screen": "general",
+      "maxWidth": 9,
+      "note": "主按鈕"
+    },
+    {
+      "key": "ui.general.ux.stage_title",
+      "zhTW": "星階",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "星階頁"
+    },
+    {
+      "key": "ui.general.ux.stage_head",
+      "zhTW": "星階點到第 {0} 階，最多到第 {1} 階",
+      "screen": "general",
+      "maxWidth": 23,
+      "note": "星階頁"
+    },
+    {
+      "key": "ui.general.ux.stage_lit",
+      "zhTW": "已點亮",
+      "screen": "general",
+      "maxWidth": 5,
+      "note": "星階頁"
+    },
+    {
+      "key": "ui.general.ux.stage_ready",
+      "zhTW": "可點亮",
+      "screen": "general",
+      "maxWidth": 5,
+      "note": "星階頁"
+    },
+    {
+      "key": "ui.general.ux.stage_short",
+      "zhTW": "還不夠",
+      "screen": "general",
+      "maxWidth": 5,
+      "note": "星階頁"
+    },
+    {
+      "key": "ui.general.ux.stage_wait",
+      "zhTW": "先點前面",
+      "screen": "general",
+      "maxWidth": 7,
+      "note": "星階頁"
+    },
+    {
+      "key": "ui.general.ux.stage_star",
+      "zhTW": "要 {0} 星",
+      "screen": "general",
+      "maxWidth": 7,
+      "note": "星階頁"
+    },
+    {
+      "key": "ui.general.ux.stage_need",
+      "zhTW": "點亮第 {0} 階要有",
+      "screen": "general",
+      "maxWidth": 12,
+      "note": "星階頁"
+    },
+    {
+      "key": "ui.general.ux.stage_all",
+      "zhTW": "五階都點亮了",
+      "screen": "general",
+      "maxWidth": 9,
+      "note": "星階頁"
+    },
+    {
+      "key": "ui.general.ux.need_star",
+      "zhTW": "{0} 星",
+      "screen": "general",
+      "maxWidth": 5,
+      "note": "星階頁的條件名稱"
+    },
+    {
+      "key": "ui.general.ux.need_fame",
+      "zhTW": "名聲 {0}",
+      "screen": "general",
+      "maxWidth": 7,
+      "note": "星階頁的條件名稱"
+    },
+    {
+      "key": "ui.general.ux.need_feat",
+      "zhTW": "做成 {0} 件大事",
+      "screen": "general",
+      "maxWidth": 11,
+      "note": "星階頁的條件名稱"
+    },
+    {
+      "key": "ui.general.ux.need_epic",
+      "zhTW": "做成 {0} 件轟動天下的大事",
+      "screen": "general",
+      "maxWidth": 17,
+      "note": "星階頁的條件名稱"
+    },
+    {
+      "key": "ui.general.ux.has_star",
+      "zhTW": "現在 {0} 星，夠了",
+      "screen": "general",
+      "maxWidth": 12,
+      "note": "條件已達成；{0}=現在有多少"
+    },
+    {
+      "key": "ui.general.ux.lack_star",
+      "zhTW": "現在 {0} 星，還差 {1} 星",
+      "screen": "general",
+      "maxWidth": 17,
+      "note": "條件還沒到；{0}=現在有多少，{1}=還差多少"
+    },
+    {
+      "key": "ui.general.ux.has_fame",
+      "zhTW": "有 {0}，夠了",
+      "screen": "general",
+      "maxWidth": 9,
+      "note": "條件已達成；{0}=現在有多少"
+    },
+    {
+      "key": "ui.general.ux.lack_fame",
+      "zhTW": "有 {0}，還差 {1}",
+      "screen": "general",
+      "maxWidth": 12,
+      "note": "條件還沒到；{0}=現在有多少，{1}=還差多少"
+    },
+    {
+      "key": "ui.general.ux.has_feat",
+      "zhTW": "有 {0} 件，夠了",
+      "screen": "general",
+      "maxWidth": 11,
+      "note": "條件已達成；{0}=現在有多少"
+    },
+    {
+      "key": "ui.general.ux.lack_feat",
+      "zhTW": "有 {0} 件，還差 {1} 件",
+      "screen": "general",
+      "maxWidth": 15,
+      "note": "條件還沒到；{0}=現在有多少，{1}=還差多少"
+    },
+    {
+      "key": "ui.general.ux.stage_free",
+      "zhTW": "條件都到了，點亮不用花錢。",
+      "screen": "general",
+      "maxWidth": 18,
+      "note": "星階頁"
+    },
+    {
+      "key": "ui.general.ux.stage_go",
+      "zhTW": "點亮第 {0} 階",
+      "screen": "general",
+      "maxWidth": 10,
+      "note": "星階頁"
+    },
+    {
+      "key": "ui.general.ux.off_star",
+      "zhTW": "還差 {0} 星",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "按不下去的按鈕，寫還差什麼"
+    },
+    {
+      "key": "ui.general.ux.off_fame",
+      "zhTW": "名聲還差 {0}",
+      "screen": "general",
+      "maxWidth": 9,
+      "note": "按不下去的按鈕，寫還差什麼"
+    },
+    {
+      "key": "ui.general.ux.off_feat",
+      "zhTW": "大事還差 {0} 件",
+      "screen": "general",
+      "maxWidth": 11,
+      "note": "按不下去的按鈕，寫還差什麼"
+    },
+    {
+      "key": "ui.general.ux.tactic",
+      "zhTW": "戰法",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "技能頁"
+    },
+    {
+      "key": "ui.general.ux.life",
+      "zhTW": "生活技能",
+      "screen": "general",
+      "maxWidth": 7,
+      "note": "技能頁的生活技能"
+    },
+    {
+      "key": "ui.general.ux.ultimate",
+      "zhTW": "奧義",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "技能頁；奧義只指招式"
+    },
+    {
+      "key": "ui.general.ux.tactic_none",
+      "zhTW": "還沒學會戰法",
+      "screen": "general",
+      "maxWidth": 9,
+      "note": "技能頁"
+    },
+    {
+      "key": "ui.general.ux.ultimate_none",
+      "zhTW": "沒有專屬奧義",
+      "screen": "general",
+      "maxWidth": 9,
+      "note": "技能頁；奧義只指招式"
+    },
+    {
+      "key": "ui.general.ux.ultimate_left",
+      "zhTW": "還有 {0} 招，復生後會一招一招打開。",
+      "screen": "general",
+      "maxWidth": 23,
+      "note": "技能頁；奧義只指招式"
+    },
+    {
+      "key": "ui.general.ux.hobby",
+      "zhTW": "愛好",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "武將詳情畫面，口氣白話"
+    },
+    {
+      "key": "ui.general.ux.life_note",
+      "zhTW": "在大街的店裡練。愛好的那一項，進步比較快。",
+      "screen": "general",
+      "maxWidth": 28,
+      "note": "技能頁的生活技能"
+    },
+    {
+      "key": "ui.general.ux.life_none",
+      "zhTW": "還沒學生活技能。到大街的店裡練就會了。",
+      "screen": "general",
+      "maxWidth": 25,
+      "note": "技能頁的生活技能"
+    },
+    {
+      "key": "ui.general.ux.page",
+      "zhTW": "{0}／{1}",
+      "screen": "general",
+      "maxWidth": 7,
+      "note": "數字／數字"
+    },
+    {
+      "key": "ui.general.ux.with_you",
+      "zhTW": "和你的交情",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "武將詳情畫面，口氣白話"
+    },
+    {
+      "key": "ui.general.ux.with_others",
+      "zhTW": "和其他人",
+      "screen": "general",
+      "maxWidth": 7,
+      "note": "武將詳情畫面，口氣白話"
+    },
+    {
+      "key": "ui.general.ux.friend_stranger",
+      "zhTW": "陌生",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "和玩家的交情段落"
+    },
+    {
+      "key": "ui.general.ux.friend_acquaint",
+      "zhTW": "點頭之交",
+      "screen": "general",
+      "maxWidth": 7,
+      "note": "和玩家的交情段落"
+    },
+    {
+      "key": "ui.general.ux.friend_friend",
+      "zhTW": "好友",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "和玩家的交情段落"
+    },
+    {
+      "key": "ui.general.ux.friend_close",
+      "zhTW": "摯友",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "和玩家的交情段落"
+    },
+    {
+      "key": "ui.general.ux.friend_next",
+      "zhTW": "到 {0} 變{1}",
+      "screen": "general",
+      "maxWidth": 9,
+      "note": "和玩家的交情段落"
+    },
+    {
+      "key": "ui.general.ux.friend_next2",
+      "zhTW": "到 {0} 變{1}，到 {2} 變{3}",
+      "screen": "general",
+      "maxWidth": 18,
+      "note": "和玩家的交情段落"
+    },
+    {
+      "key": "ui.general.ux.intimacy",
+      "zhTW": "親密度 {0}",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "武將詳情畫面，口氣白話"
+    },
+    {
+      "key": "ui.general.ux.bonds_none",
+      "zhTW": "還沒有特別的人",
+      "screen": "general",
+      "maxWidth": 10,
+      "note": "關係頁"
+    },
+    {
+      "key": "ui.general.ux.bonds_none_sub",
+      "zhTW": "帶參謀官、後勤官一起出征，打完就會變成戰友。",
+      "screen": "general",
+      "maxWidth": 29,
+      "note": "關係頁"
+    },
+    {
+      "key": "ui.general.ux.pair",
+      "zhTW": "{0}和{1}",
+      "screen": "general",
+      "maxWidth": 7,
+      "note": "小視窗標題；兩位武將名"
+    },
+    {
+      "key": "ui.general.ux.combo",
+      "zhTW": "兩人的部隊站在隔壁時，有 {0}% 機會一起追打。",
+      "screen": "general",
+      "maxWidth": 29,
+      "note": "小視窗說明；{0}=百分比數字"
+    },
+    {
+      "key": "ui.general.ux.close",
+      "zhTW": "關掉",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "武將詳情畫面，口氣白話"
+    },
+    {
+      "key": "ui.general.ux.see_other",
+      "zhTW": "看{0}的關係",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "小視窗主按鈕；{0}=武將名"
+    },
+    {
+      "key": "ui.general.ux.rel_COUPLE",
+      "zhTW": "夫妻",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "兩人的關係"
+    },
+    {
+      "key": "ui.general.ux.rel_SWORN",
+      "zhTW": "義兄弟",
+      "screen": "general",
+      "maxWidth": 5,
+      "note": "兩人的關係"
+    },
+    {
+      "key": "ui.general.ux.rel_MASTER_STUDENT",
+      "zhTW": "師徒",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "兩人的關係"
+    },
+    {
+      "key": "ui.general.ux.rel_RIVAL",
+      "zhTW": "宿敵",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "兩人的關係"
+    },
+    {
+      "key": "ui.general.ux.rel_LORD_VASSAL",
+      "zhTW": "君臣",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "兩人的關係"
+    },
+    {
+      "key": "ui.general.ux.rel_COMRADE",
+      "zhTW": "戰友",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "兩人的關係"
+    },
+    {
+      "key": "ui.general.ux.rel_DYNAMIC_SWORN",
+      "zhTW": "義兄弟",
+      "screen": "general",
+      "maxWidth": 5,
+      "note": "兩人的關係"
+    },
+    {
+      "key": "ui.general.ux.rel_SPOUSE",
+      "zhTW": "夫妻",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "兩人的關係"
+    },
+    {
+      "key": "ui.general.ux.rel_PARENT_CHILD",
+      "zhTW": "親子",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "兩人的關係"
+    }
+  ]
+}

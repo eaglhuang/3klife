@@ -12,7 +12,10 @@
  * LobbyScene 只負責掛 host、載設定檔、把動作接到既有流程。
  * Unity 對照：像掛在大廳 Canvas 上的 Presenter，持有主題綁定器與粒子層，按鈕事件往外拋。
  */
-import { Label, Layout, Node, UITransform, Widget, view } from 'cc';
+import { Label, Layout, Node, Sprite, UITransform, Widget, view } from 'cc';
+import { services } from '../../core/managers/ServiceLoader';
+import { withTapSfx } from './UiTapSfx';
+import { loadGeneralAvatar } from './GeneralAvatarLoader';
 import type { HallMapLayout, HallMapTurnStep } from '../../core/systems/HallMapFocusPlanner';
 import { hallBgCoverScale } from '../../core/systems/HallBackgroundFit';
 import { HallBubbleState } from '../../core/systems/HallBubbleState';
@@ -31,6 +34,7 @@ import type { HallMapOwnerMark } from '../../core/systems/HallMapOwnership';
 import { HallSeasonFxLayer } from '../components/HallSeasonFxLayer';
 import { HallStageCrowd } from '../components/HallStageCrowd';
 import { hallCrowdReactionOf } from '../../core/systems/HallCrowdReaction';
+import type { HallPairPoint } from '../../core/systems/HallPairTalk';
 import { LobbyHallStageController } from './LobbyHallStageController';
 import type { HallWanderData } from '../../shared/lobby/wanderSupport';
 import { LobbyHallThemeApplier } from './LobbyHallThemeApplier';
@@ -38,7 +42,6 @@ import { LobbyHallThemeNodeView } from './LobbyHallThemeNodeView';
 import { findUcufNode } from './UcufNodeLookup';
 import { WorldMapEntry } from '../world/WorldMapEntry';
 import { mountSeasonAutoShow } from '../world/SeasonCycleMount';
-import { services } from '../../core/managers/ServiceLoader';
 import { peekOrientation } from './OrientationManager';
 
 /** 任務牆牆頭計數字樣的最小寬度（容得下「未接取 4・進行中 2 件」） */
@@ -269,12 +272,28 @@ export class LobbyHallScreenBinder {
         applyField('LobbyHallScreen_span_4', formatVal(view.troops ?? 0));
         if (view.officerSubtitle !== undefined) {
             applyField('LobbyHallScreen_div_7', view.officerSubtitle);
+            this._syncLeadAvatar();
         }
         if (view.clanSubtitle !== undefined) applyField('LobbyHallScreen_div_70', view.clanSubtitle);
         if (view.clanLine !== undefined) applyField('LobbyHallScreen_div_71', view.clanLine);
         if (view.timeLabel !== undefined) {
             applyField('LobbyHallScreen_div_10', view.timeLabel, 'lobby-hall-screen.hall-time');
         }
+    }
+
+    private _leadAvatarId: string | null = null;
+
+    /** 左上角頭像：設計稿上是固定的張飛圖，改成跟著目前主將（頭像與「主將 xxx」同一人） */
+    private _syncLeadAvatar(): void {
+        const leadId = services().session.leadGeneralId;
+        if (!leadId || leadId === this._leadAvatarId) return;
+        const node = this._findDescendantByName(this._screenRoot, 'skinLayer_LobbyHallScreen_img_1');
+        const sprite = node?.getComponent(Sprite);
+        if (!sprite) return;
+        this._leadAvatarId = leadId;
+        void loadGeneralAvatar(leadId).then((frame) => {
+            if (frame && leadId === this._leadAvatarId && sprite.isValid) sprite.spriteFrame = frame;
+        });
     }
 
     /**
@@ -386,6 +405,11 @@ export class LobbyHallScreenBinder {
     /** 某位在場武將的泡泡錨點（名牌節點）；不在場回 null（PROG-2-11238） */
     talkAnchorOf(generalId: string): Node | null {
         return this._crowd?.talkAnchorOf(generalId) ?? null;
+    }
+
+    /** 在場武將的舞台座標，相鄰武將互聊用（PROG-2-11395）；沒有人群時回空陣列，不丟錯 */
+    nearbyPoints(): readonly HallPairPoint[] {
+        return this._crowd?.nearbyPoints() ?? [];
     }
 
     /** 人群名牌顯示開關：子選單蓋在大廳上層時暫藏，並一併收起開啟中的泡泡避免重疊 */
@@ -645,9 +669,10 @@ export class LobbyHallScreenBinder {
             const { rows, footer } = splitWallNodes(wall);
             const bindChild = (node: Node, handler: () => void): void => {
                 node.off(Node.EventType.TOUCH_END);
+                const sfxHandler = withTapSfx(handler);
                 node.on(Node.EventType.TOUCH_END, (event?: { propagationStopped?: boolean }) => {
                     if (event) event.propagationStopped = true;
-                    handler();
+                    sfxHandler(event);
                 });
             };
             if (onWallRow) rows.forEach((rowNode, index) => bindChild(rowNode, () => onWallRow(id, index)));
@@ -659,7 +684,7 @@ export class LobbyHallScreenBinder {
         const node = findUcufNode(this._screenRoot, ucufId);
         if (!node) return;
         node.off(Node.EventType.TOUCH_END);
-        node.on(Node.EventType.TOUCH_END, handler);
+        node.on(Node.EventType.TOUCH_END, withTapSfx(handler));
     }
 
     private _createMapPlayer(layout: HallMapLayout): HallMapTurnPlayer | null {

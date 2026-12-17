@@ -22,11 +22,11 @@ export function buildMirrorInfusionResultTexts(
     after: SpiritCardInfusionState,
 ): MirrorInfusionResultTexts {
     return {
-        HeaderTitle: `${name}・血脈灌注`,
+        HeaderTitle: `${name}・強化英靈卡`,
         PhaseLabel: `血脈等級: Lv${value(before.bloodlineLevel)} → Lv${value(after.bloodlineLevel)}`,
         MirrorLabel: `英靈濃度: ${value(before.spiritPower)} → ${value(after.spiritPower)}`,
         CrestLabel: `虎符層級: ${value(before.linkedTallyLevel)} → ${value(after.linkedTallyLevel)}`,
-        ProgressLabel: '灌注完成',
+        ProgressLabel: '強化完成',
     };
 }
 

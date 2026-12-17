@@ -721,7 +721,7 @@
                   "right": 10
                 },
                 "height": 52,
-                "text": "血脈灌注",
+                "text": "強化英靈卡",
                 "styleSlot": "dup.label.Infusion.title"
               },
               {
@@ -811,7 +811,7 @@
                       "left": 0,
                       "right": 0
                     },
-                    "text": "選擇血脈灌注",
+                    "text": "選擇強化英靈卡",
                     "styleSlot": "dup.label.button.choice"
                   }
                 ]

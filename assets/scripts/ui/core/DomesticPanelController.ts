@@ -13,6 +13,7 @@
  * 畫面層拿 getFlowView() 一次刷新 Text 與 Button.interactable。
  */
 import { domesticOutputFor, DomesticSeasonLog, DomesticStats, DomesticTaskId, DomesticTaskResult } from '../../core/systems/DomesticTasks';
+import type { AutoDomesticReport } from '../../core/managers/GameSession';
 import { planAutoGovernance } from '../../core/systems/DomesticAutoGovernance';
 import { bonusPercentText, magistrateGoldBonus } from '../../core/systems/ChildMagistrate';
 
@@ -97,12 +98,30 @@ const FALLBACK_TEXT: Readonly<Record<string, string>> = Object.freeze({
     'ui.domestic.notice.slotsFull': '太守府 {0} 格主事已滿（{1}）。先到其中一格按「換將」卸下，這格才能派人；或升級太守府加格數。',
     'ui.domestic.notice.idleList': '閒置可派：{0}',
     'ui.domestic.notice.noIdle': '沒有可派的閒置武將（武將需不在其他格工作、且已成年）',
+    'ui.domestic.auto.done': '自動治理：{0}這季去{1}，{2} +{3}',
+    'ui.domestic.auto.doneNoGovernor': '自動治理：聽{0}的建議，這季{1}，{2} +{3}',
+    'ui.domestic.verb.farming': '種田',
+    'ui.domestic.verb.commerce': '做買賣',
+    'ui.domestic.verb.diplomacy': '拜訪鄰國',
+    'ui.domestic.verb.arms': '練兵',
+    'ui.domestic.verb.scouting': '派探子',
+    'ui.domestic.res.food': '糧草',
+    'ui.domestic.res.gold': '黃金',
+    'ui.domestic.res.fame': '名聲',
+    'ui.domestic.res.cityTroops': '兵源',
 });
 
 export function domesticText(lookup: ((key: string, ...args: Array<string | number>) => string) | undefined, key: string, ...args: Array<string | number>): string {
     const localized = lookup?.(key, ...args);
     const template = localized && localized !== key ? localized : (FALLBACK_TEXT[key] ?? key);
     return template.replace(/\{(\d+)\}/g, (_m, i: string) => String(args[Number(i)] ?? ''));
+}
+
+/** 換季後告訴玩家：自動治理替他做了什麼、拿到多少（PROG-2-12384） */
+export function autoDomesticLine(lookup: ((key: string, ...args: Array<string | number>) => string) | undefined, report: Readonly<AutoDomesticReport>): string {
+    const key = report.governorName ? 'ui.domestic.auto.done' : 'ui.domestic.auto.doneNoGovernor';
+    return domesticText(lookup, key, report.governorName ?? report.raiserName,
+        domesticText(lookup, `ui.domestic.verb.${report.task}`), domesticText(lookup, `ui.domestic.res.${report.resource}`), report.amount);
 }
 
 const REJECT_TEXT: Readonly<Record<string, string>> = Object.freeze({

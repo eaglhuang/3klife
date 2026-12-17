@@ -2,7 +2,10 @@
  * TitleScreenBinder.test.ts — 遊戲入口標題畫面點擊接線（UI-2-0158）
  */
 import { assert, TestSuite } from './TestRunner';
-import { TitleScreenBinder } from '../assets/scripts/ui/core/TitleScreenBinder';
+import * as fs from 'fs';
+import * as path from 'path';
+import { findUcufNode } from '../assets/scripts/ui/core/UcufNodeLookup';
+import { TitleScreenBinder, TITLE_SIDE_IDS } from '../assets/scripts/ui/core/TitleScreenBinder';
 
 const TAP = 'touch-end';
 
@@ -47,6 +50,21 @@ export function createTitleScreenBinderSuite(): TestSuite {
         assert.equals(binder.started, true, 'started');
     });
 
+    suite.test('點擊開始時先播點擊音效；音效丟例外仍進入一次', () => {
+        const s = screen();
+        let sfx = 0;
+        let count = 0;
+        new TitleScreenBinder(s.root, TAP, { onStart: () => { count++; }, onTapSfx: () => { sfx++; } });
+        s.start.tap([s.root]);
+        assert.equals(sfx, 1, '第一下點擊要響');
+        assert.equals(count, 1, '進入一次');
+        const s2 = screen();
+        let count2 = 0;
+        new TitleScreenBinder(s2.root, TAP, { onStart: () => { count2++; }, onTapSfx: () => { throw new Error('sfx down'); } });
+        s2.root.tap([]);
+        assert.equals(count2, 1, '音效丟例外不擋進入');
+    });
+
     suite.test('沒給動作的左下按鈕隱藏，不綁點擊', () => {
         const s = screen();
         new TitleScreenBinder(s.root, TAP, { onStart: () => undefined, onSide: { settings: () => undefined } });
@@ -72,6 +90,24 @@ export function createTitleScreenBinderSuite(): TestSuite {
         new TitleScreenBinder(root, TAP, { onStart: () => { count++; } });
         root.tap([]);
         assert.equals(count, 1, '整頁點擊');
+    });
+
+    suite.test('標題 layout 檔：開始與每顆側邊鈕都帶 _ucufId（只有 id 會讓 runtime 找不到節點，設定／帳號鈕沒綁上）', () => {
+        const dir = path.join(__dirname, '..', 'assets', 'resources', 'ui-spec', 'layouts');
+        for (const file of ['title-screen.layout.json', 'title-screen.json']) {
+            const json = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
+            const toNode = (spec: any): FakeNode => new FakeNode(String(spec.name ?? ''), (spec.children ?? []).map(toNode), typeof spec._ucufId === 'string' ? spec._ucufId : undefined);
+            const root = toNode(json.root);
+            for (const id of ['start', ...TITLE_SIDE_IDS]) {
+                assert.isTrue(findUcufNode(root, `title-screen.${id}`) !== null, `${file} 找不到 title-screen.${id}`);
+            }
+            // 每個寫了語意 id 的節點，_ucufId 都要同值
+            const walk = (spec: any): void => {
+                if (typeof spec.id === 'string' && spec.id.indexOf('title-screen.') === 0) assert.equals(spec.id, spec._ucufId, `${file} ${spec.name} 缺 _ucufId`);
+                (spec.children ?? []).forEach(walk);
+            };
+            walk(json.root);
+        }
     });
 
     return suite;

@@ -5,6 +5,7 @@
   "layer": "Popup",
   "bundle": "lobby_ui",
   "layout": "opening-offer-main",
+  "layoutPortrait": "opening-offer-main.portrait",
   "skin": "opening-offer-default",
   "validation": {
     "devices": [

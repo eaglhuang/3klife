@@ -496,5 +496,6 @@
   "life.play.decoction.zone": "Recipe range",
   "life.play.dyeing.sample": "Dye to this color",
   "life.play.puppetry.cue": "Pose like this",
-  "life.play.poetry.hint2": "Arrange the tiles into a smooth four-character line. The last tile must match the rhyme tile at top right in color (same rhyme group). Only the exact order counts as a fine line."
+  "life.play.poetry.hint2": "Arrange the tiles into a smooth four-character line. The last tile must match the rhyme tile at top right in color (same rhyme group). Only the exact order counts as a fine line.",
+  "life.play.poetry.line.draw": "The rhymes land, but the line still reads a little rough."
 }

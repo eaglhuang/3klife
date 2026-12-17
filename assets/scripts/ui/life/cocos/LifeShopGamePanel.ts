@@ -642,11 +642,23 @@ export class LifeShopGamePanel extends Component {
         void this.settle(tier, this.playId).then((r) => this.showSettled(r), () => this.showSettled(null));
     }
 
+    /** 翻譯；新鍵在翻譯管理員補譯前讀取端顯示中文原文 */
+    private tf(key: string, zhTW: string): string {
+        const r = this.t(key);
+        return r !== key && r !== '' ? r : zhTW;
+    }
+
     /** 結算結果：只顯示真的入帳的內容（次數用完或存檔被拒時說明沒有入帳） */
     private showSettled(r: ShopSettleResult | null): void {
         if (!r || r.refused) {
             const reason = r?.practice && !r.practice.ok ? r.practice.reason : undefined;
-            this.resultGainLb.string = this.t(reason === 'quotaExhausted' ? 'life.practice.quota.exhausted' : 'life.shop_game.result.refused');
+            if (reason === 'quotaExhausted') {
+                // 次數用完＝純玩玩：與練習面板同一套說明（沒有熟練度、沒有獎勵），缺譯時顯示中文
+                this.resultGainLb.string = this.tf('life.practice.casual.result', '純玩玩：沒有獲得熟練度與材料');
+                this.resultNoteLb.string = this.tf('life.practice.casual.note', '本季練習次數已用完，這局只是玩玩；下一季再來累積熟練度。');
+                return;
+            }
+            this.resultGainLb.string = this.t('life.shop_game.result.refused');
             this.resultNoteLb.string = this.t('life.shop_game.result.refusedNote');
             return;
         }

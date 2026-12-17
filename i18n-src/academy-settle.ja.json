@@ -1,0 +1,7 @@
+{
+  "ui.academy.flow.settle.mentor_bonus": "師弟共鳴ボーナス {0}% 込み",
+  "ui.academy.flow.enroll.need_token_season": "入学令なし：次の季にもう1枚配布、ショップでも購入可",
+  "ui.academy.frozen_modal.title": "学府で修業中",
+  "ui.academy.frozen_modal.body": "学府で修業している間、外の時間は止まっています。修業を終えると時間が動き出します。",
+  "ui.academy.frozen_modal.resume": "学府へ戻る"
+}

@@ -1,0 +1,14 @@
+{
+  "shopChoose.bought": "{0}を買った。手持ち{1}個",
+  "shopChoose.short": "精元が足りず、買えなかった",
+  "shopChoose.error": "{0}の購入で問題が起きました。持ち物と精元を確認してください",
+  "shopChoose.buy": "1個買う",
+  "shopChoose.no": "やめる",
+  "shopChoose.yes": "買う",
+  "shopChoose.price": "精元 {0}",
+  "shopChoose.owned": "手持ち{0}個",
+  "shopChoose.cant": "精元が足りない",
+  "shopChoose.lack": "精元があと{0}足りない",
+  "shopChoose.ask": "{0}を1個買いますか？",
+  "shopChoose.after": "精元{0}を使い、残り{1}になります。"
+}

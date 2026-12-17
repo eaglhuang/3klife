@@ -72,8 +72,8 @@ export async function purgeDueAccounts(env: Env, now: number, limit = PURGE_BATC
 async function purgeAccount(env: Env, pid: string, now: number): Promise<void> {
     // 1. DO：全部資料（存檔、命令紀錄、錢包、個人台詞、記憶）；排行榜列也由 DO 刪（只有 PlayerAuthority 寫 leaderboard）
     await env.PLAYER_AUTHORITY.get(env.PLAYER_AUTHORITY.idFromName(pid)).purgeAll(pid);
-    // 2. R2：快照備份、命令封存與 DO 冷備份
-    for (const prefix of [`backup/save/${pid}/`, `archive/cmd/${pid}/`]) {
+    // 2. R2：快照備份、命令封存、匯出檔與 DO 冷備份
+    for (const prefix of [`backup/save/${pid}/`, `archive/cmd/${pid}/`, `export/${pid}/`]) {
         let cursor: string | undefined;
         do {
             const list = await env.CONTENT.list({ prefix, cursor });
