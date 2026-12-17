@@ -10,7 +10,8 @@ import { createWorldGeo } from '../../core/world/WorldGeo';
 import { demoGraded, demoRevealed, demoRumors } from '../../core/world/SeasonShowDemoData';
 import type { SeasonShowStageTuning, ShowScriptInput } from '../../core/world/SeasonShowStage';
 import type { WorldMapPanel } from './WorldMapPanel';
-import type { SeasonShowLayer, SeasonShowStartOptions } from './SeasonShowLayer';
+import type { SeasonShowStartOptions } from './SeasonShowLayer';
+import type { SeasonParadeLayer } from './SeasonParadeLayer';
 import type { WorldGeo } from './anim/WorldMapContracts';
 import { tr } from './anim/WorldMapI18n';
 
@@ -18,7 +19,7 @@ export function openSeasonShowOn(
     panel: WorldMapPanel,
     input: ShowScriptInput,
     extra: Pick<SeasonShowStartOptions, 'seasonLabel' | 'onFinish' | 'onAction'>,
-): SeasonShowLayer | null {
+): SeasonParadeLayer | null {
     return panel.openSeasonShow(input, extra);
 }
 

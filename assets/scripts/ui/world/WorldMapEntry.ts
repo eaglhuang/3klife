@@ -9,7 +9,8 @@ import { JsonAsset, Node, find, resources } from 'cc';
 import { createWorldGeo } from '../../core/world/WorldGeo';
 import type { HallMapOwnerMark } from '../../core/systems/HallMapOwnership';
 import { WorldMapPanel } from './WorldMapPanel';
-import type { SeasonShowLayer, SeasonShowStartOptions } from './SeasonShowLayer';
+import type { SeasonShowStartOptions } from './SeasonShowLayer';
+import type { SeasonParadeLayer } from './SeasonParadeLayer';
 import type { ShowScriptInput } from '../../core/world/SeasonShowStage';
 import { nationName } from './anim/WorldMapNationNames';
 import { applyCityOwnerChange, nationOfActor, parseCityOwnerOverrides, resolveCityOwners } from './anim/WorldMapCityOwners';
@@ -66,10 +67,18 @@ export class WorldMapEntry {
     openSeasonShow(
         input: ShowScriptInput,
         extra: Pick<SeasonShowStartOptions, 'seasonLabel' | 'onFinish' | 'onAction' | 'onCityCaptured'> & { seasonIndex?: number },
-    ): SeasonShowLayer | null {
+    ): SeasonParadeLayer | null {
         if (typeof extra.seasonIndex === 'number') this.setSeasonIndex(extra.seasonIndex);
+        const wasOpen = this._panel?.isOpen ?? false;
         const panel = this.open();
-        return panel ? panel.openSeasonShow(input, extra) : null;
+        if (!panel) return null;
+        const layer = panel.openSeasonShow(input, extra);
+        if (!wasOpen) {
+            // 沒東西可演就別留一張地圖蓋住換季彈窗
+            if (layer) panel.closeWhenShowDone();
+            else panel.hide();
+        }
+        return layer;
     }
 
     /** 目前季序（絕對季序，0 起算；春夏秋冬 = 0～3）；資訊卡的易主紀錄用它算「去年秋」。 */
