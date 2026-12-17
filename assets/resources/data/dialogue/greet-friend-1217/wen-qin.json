@@ -1,0 +1,12 @@
+{
+ "schema": "greet.v1",
+ "generalId": "wen-qin",
+ "lines": {
+  "greet_friend": [],
+  "greet_friend_busy": [
+   "你忙你的，我文欽改天再來找你！",
+   "看你正忙，我先走啦，別太累著。",
+   "點個頭就好，等你得空再聊，我這人最體貼。"
+  ]
+ }
+}

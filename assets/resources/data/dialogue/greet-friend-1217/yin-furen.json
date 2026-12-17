@@ -1,0 +1,12 @@
+{
+ "schema": "greet.v1",
+ "generalId": "yin-furen",
+ "lines": {
+  "greet_friend": [],
+  "greet_friend_busy": [
+   "你先忙吧，我點個頭就走。",
+   "看你忙著呢，我不打擾，改天再聊。",
+   "嗯，我瞧見你了，先去忙吧。"
+  ]
+ }
+}

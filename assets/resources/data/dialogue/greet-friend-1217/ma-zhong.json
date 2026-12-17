@@ -1,0 +1,13 @@
+{
+ "schema": "greet.v1",
+ "generalId": "ma-zhong",
+ "lines": {
+  "greet_friend": [
+   "哎，你來得正好，一起走一段吧。"
+  ],
+  "greet_friend_busy": [
+   "看你正忙，改天再聊。",
+   "先忙吧，我在旁邊等你一下。"
+  ]
+ }
+}

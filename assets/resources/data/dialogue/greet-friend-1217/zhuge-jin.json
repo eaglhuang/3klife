@@ -1,0 +1,14 @@
+{
+ "schema": "greet.v1",
+ "generalId": "zhuge-jin",
+ "lines": {
+  "greet_friend": [
+   "哎呀，剛好遇上你，有空聊兩句嗎？",
+   "好久不見，家裡都平安吧？我這邊一切照舊。"
+  ],
+  "greet_friend_busy": [
+   "點個頭就好，你先忙正事。",
+   "路過而已，你忙你的，回頭見。"
+  ]
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "schema": "greet.v1",
+ "generalId": "yuan-shao",
+ "lines": {
+  "greet_friend": [],
+  "greet_friend_busy": [
+   "看你忙，我不打擾，改天再聊。",
+   "嗯，你先忙，我這邊也還沒拿定主意。",
+   "點個頭就好，你忙你的，回頭見。"
+  ]
+ }
+}
