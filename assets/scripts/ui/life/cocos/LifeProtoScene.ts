@@ -137,6 +137,7 @@ import { shopkeeperSpeaker } from '../../../core/dialogue/ShopkeeperLines';
 import { UxPage } from '../../coreux/UxPage';
 import { shopRosterScreen, type ShopRosterView } from '../../coreux/ShopRosterLayout';
 import { SHOP_ROSTER_ENABLED, shopRoster } from '../LifeShopRoster';
+import { shopKeeperBusyFallback, shopKeeperSurname } from './LifeShopKeeperText';
 import type { PasserbyLineService } from '../../../core/dialogue/PasserbyLineService';
 import passerbyTalkJson from '../../../../resources/data/street-passerby-talk.json';
 import streetPasserbyJson from '../../../../resources/data/street-passerby-backfill.provisional.json';
@@ -611,13 +612,14 @@ export class LifeProtoScene extends Component {
             arrived: a.arrived,
             activity: a.activity ? this.tr(`life.activity.${a.activity}`, '') || null : null,
         })), venueId);
+        const shopName = this.tr(`life.scene.${venueId}`, venueId);
         const view: ShopRosterView = {
             bg: `life/scenes/${venueId}`,
-            shopName: this.tr(`life.scene.${venueId}`, venueId),
+            shopName,
             sub: rows.length > 0 ? this.tr('life.shop_roster.count', '店裡有 {0} 位', String(rows.length)) : this.tr('life.shop_roster.empty', '店裡沒人'),
             rows: rows.map((r) => ({ id: r.id, name: r.name, activity: r.activity })),
-            keeperLine: this.tr('life.shop_roster.keeper_busy', '店主：正在擦桌、換新茶葉'),
-            keeperSurname: this.tr('life.shop_roster.keeper_surname', '店'),
+            keeperLine: this.tr(`life.shop_roster.keeper_busy.${venueId}`, shopKeeperBusyFallback(venueId)),
+            keeperSurname: shopKeeperSurname(shopName),
             more: (n) => this.tr('life.shop_roster.more', '還有 {0} 位', String(n)),
             idle: this.tr('life.shop_roster.idle', '在店裡閒坐'),
             enterLabel: this.tr('life.shop_roster.enter', '進去'),
