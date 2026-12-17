@@ -1,4 +1,4 @@
-import { UITransform, Vec3, Widget, type Node } from 'cc';
+import { Color, Graphics, Node, UITransform, Vec3, Widget } from 'cc';
 import type { UITemplateBinder } from './UITemplateBinder';
 /** 讓邊緣目標的箭頭仍留在可見範圍，不改變真實目標框。 */
 export function tutorialPointerPlacement(x: number, y: number, targetHeight: number, labelWidth: number,
@@ -6,6 +6,27 @@ export function tutorialPointerPlacement(x: number, y: number, targetHeight: num
     const half = labelWidth / 2;
     const center = Math.max(viewportLeft + half + 8, Math.min(viewportRight - half - 8, x));
     return { above: y - targetHeight / 2 - 44 < viewportBottom + 8, offsetX: center - x };
+}
+/** 圓鈕用圓圈提示：收起四邊框線，改在子節點畫金色圓環（方框套圓鈕看起來像除錯框） */
+export function ringTutorialHighlight(frame: Node | null): void {
+    if (!frame?.active) return;
+    let ring = frame.getChildByName('HighlightRing');
+    for (const child of frame.children) child.active = child === ring;
+    if (!ring) {
+        ring = new Node('HighlightRing');
+        ring.layer = frame.layer;
+        ring.parent = frame;
+        ring.addComponent(UITransform);
+        ring.addComponent(Graphics);
+    }
+    ring.active = true;
+    const size = frame.getComponent(UITransform)!;
+    const g = ring.getComponent(Graphics)!;
+    g.clear();
+    g.lineWidth = 5;
+    g.strokeColor = new Color(255, 214, 110, 255);
+    g.circle(0, 0, Math.max(size.width, size.height) / 2);
+    g.stroke();
 }
 /**
  * 依真實節點世界邊界定位；僅畫框與箭頭，不攔截原按鈕觸控。

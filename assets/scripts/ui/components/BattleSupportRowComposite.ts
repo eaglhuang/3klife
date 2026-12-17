@@ -334,21 +334,10 @@ export class BattleSupportRowComposite extends Component {
             const rect = layout.slots[i];
             const sl = SUPPORT_ROLES[i] === 'strategist' ? layout.strategistLayout : sl0;
             const filled = v.state !== 'empty';
+            // 空槽整格藏起（玩家看不懂空框）；有人編入時再顯示
+            slot.root.active = filled;
+            if (!filled) return;
             this._drawSlotBg(slot.bg, rect, v);
-            if (!filled) {
-                // 空槽：收成窄框（虛線框＋「未編入」），不畫頭像、名稱與摘要；寬度仍是 emptySlotPx，不擠壓其他槽
-                slot.avatarNode.active = false;
-                slot.title.node.active = false;
-                slot.name.node.active = false;
-                slot.summary.node.active = false;
-                slot.badge.node.active = true;
-                slot.ring.clear();
-                const emptyFont = fitSupportFontSize([v.name], layout.slotLayout.titleFont, layout.emptyLabel.width, cfg.minFontPx * this._unitsPerPx);
-                // 空槽文字可能是拉丁字母（en「Unassigned」），估寬與實際字寬有落差；SHRINK 讓引擎再縮到框內，不被 CLAMP 裁切（812 en 實跑 FAIL 修正）
-                slot.badge.overflow = Label.Overflow.SHRINK;
-                this._setText(slot.badge, v.name, layout.emptyLabel, emptyFont, hex(cfg.emptyTint), true);
-                return;
-            }
             // 頭像：空槽不顯示；失能灰階；位置與尺寸取版型矩形
             slot.avatarNode.active = filled;
             this._place(slot.avatarNode, sl.avatar);
