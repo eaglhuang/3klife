@@ -1,0 +1,19 @@
+{
+ "schema": "general-life-events.v1",
+ "generalId": "liao-hua",
+ "events": {
+  "injured": [
+   "這點小傷算啥，軍醫抹點藥，明日照樣上陣。"
+  ],
+  "victory": [],
+  "defeat": [],
+  "praised": [],
+  "blamed": [
+   "是是是，我這先鋒辦事不力，下回一定留神。",
+   "您說得對，我回去好好想想，不讓您再失望。"
+  ],
+  "married": [],
+  "child": [],
+  "apprentice": []
+ }
+}

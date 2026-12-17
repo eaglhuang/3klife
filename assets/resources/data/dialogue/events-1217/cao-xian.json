@@ -1,0 +1,16 @@
+{
+ "schema": "general-life-events.v1",
+ "generalId": "cao-xian",
+ "events": {
+  "injured": [],
+  "victory": [],
+  "defeat": [],
+  "praised": [],
+  "blamed": [
+   "您責備得是，我往後多想一想，再開口勸人。"
+  ],
+  "married": [],
+  "child": [],
+  "apprentice": []
+ }
+}
