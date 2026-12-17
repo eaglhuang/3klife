@@ -3,7 +3,7 @@ import { SCREEN_TIERS, findLandscapeOnlyHost, isHallIdle, parseTierTable, tierOf
 import { LOBBY_POPUP_HOST_ORDER } from '../assets/scripts/ui/scenes/LobbyPopupLayer';
 import * as fs from 'fs';
 import * as path from 'path';
-import { landscapeScaleFit } from '../assets/scripts/ui/core/PortraitScaleFit';
+import { landscapeScaleFit, releaseParentWatch } from '../assets/scripts/ui/core/PortraitScaleFit';
 import { TestSuite } from './TestRunner';
 
 /** 12/16 直式大廳閒置時 Canvas 上的常駐啟用節點；這些一定要標成 portrait，否則一進大廳就被遮罩擋住 */
@@ -45,6 +45,17 @@ export function createScreenOrientationTierSuite(): TestSuite {
         assert.equal(f.width * f.scale, 1080);
         assert.equal(f.height * f.scale, 1920);
         assert.equal(landscapeScaleFit(1920, 1080), null);
+    });
+
+    suite.test('整頁縮放解除監聽：父節點先被銷毀（換場景順序顛倒）不丟錯、不呼叫 off；父節點還在照舊解除', () => {
+        const refit = (): void => {};
+        const dead = { isValid: false, off: (): void => { throw new TypeError("Cannot read properties of null (reading 'off')"); } };
+        assert.doesNotThrow(() => releaseParentWatch(dead as never, refit));
+        const calls: unknown[][] = [];
+        const alive = { isValid: true, off: (...a: unknown[]): void => { calls.push(a); } };
+        releaseParentWatch(alive as never, refit);
+        assert.equal(calls.length, 1);
+        assert.equal(calls[0][1], refit);
     });
 
     suite.test('有直屏版面的宿主一定標 portrait（否則會先被縮放）；沒有畫面再被遮罩擋住', () => {
