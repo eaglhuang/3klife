@@ -96,6 +96,20 @@ export function createCoreUxDeployFormationSuite(): TestSuite {
         assert.equals('', bad.join('\n'));
     });
 
+    suite.test('直屏六格拉高填滿到出征鈕上方，不留大片空白；頭像跟著放大', () => {
+        const view = deployFormationView(FULL, t);
+        for (const size of UX_TEST_SIZES.filter((z) => z.h > z.w)) {
+            const s = deployFormationScreen(size.w, size.h, view, t, size.insets);
+            const rects = deploySlotRects(s.items);
+            const go = s.items.find((d) => d.k === 'button' && d.name === 'BtnDeployGo')!;
+            const bottom = Math.max(...rects.map((r) => r.slot.y + r.slot.h));
+            const gapBelow = go.y - bottom;
+            assert.isTrue(gapBelow <= 24 && gapBelow >= 0, `${size.w}x${size.h} 格子下方空 ${gapBelow.toFixed(0)}`);
+        }
+        const tall = deploySlotRects(deployFormationScreen(390, 844, view, t).items);
+        assert.isTrue(tall[0].head!.h >= 100, `頭像 ${tall[0].head!.h}`);
+    });
+
     suite.test('不能出征時出征鈕停用，頁面不會觸發 onGo', () => {
         const s = deployFormationScreen(390, 844, deployFormationView(SPARSE, t), t);
         const go = s.items.find((d) => d.k === 'button' && d.name === 'BtnDeployGo') as { disabled?: boolean };

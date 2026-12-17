@@ -12,21 +12,21 @@
       "key": "ui.deployForm.sub",
       "zhTW": "主將：{0}",
       "screen": "deploy_formation",
-      "maxWidth": 3,
+      "maxWidth": 4,
       "note": "出征編制頁新版用字；{0} 為代入的名字或數字。"
     },
     {
       "key": "ui.deployForm.enemy",
       "zhTW": "敵軍：{0}",
       "screen": "deploy_formation",
-      "maxWidth": 3,
+      "maxWidth": 4,
       "note": "出征編制頁新版用字；{0} 為代入的名字或數字。"
     },
     {
       "key": "ui.deployForm.advice",
       "zhTW": "建議：{0}",
       "screen": "deploy_formation",
-      "maxWidth": 3,
+      "maxWidth": 4,
       "note": "出征編制頁新版用字；{0} 為代入的名字或數字。"
     },
     {
@@ -47,7 +47,7 @@
       "key": "ui.deployForm.troops",
       "zhTW": "兵力 {0}",
       "screen": "deploy_formation",
-      "maxWidth": 3,
+      "maxWidth": 4,
       "note": "出征編制頁新版用字；{0} 為代入的名字或數字。"
     },
     {

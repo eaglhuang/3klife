@@ -27,29 +27,11 @@ function slotCell(f: UxFrame, out: UxItem[], s: DeploySlotView, r: UxRect, empty
     const pad = p ? 8 : 16;
     out.push({ k: 'button', name: `BtnDeploySlot${s.index}`, action: `pick:${s.index}`, style: 'row', ...r });
     const font = p ? UX_MIN.portrait.font : UX_MIN.landscape.font;
-    if (p) {
-        // 直屏：頭像在左（格高一半以上），文字在右
-        const hs = Math.max(r.h * 0.5, Math.min(r.h - pad * 2, r.w * 0.4));
-        const tx = r.x + pad + hs + pad;
-        const tw = r.x + r.w - pad - tx;
-        out.push({ k: 'head', id: s.id, x: r.x + pad, y: r.y + (r.h - hs) / 2, w: hs, h: hs });
-        const lines = [s.unit, s.troops].filter(Boolean);
-        const nameSize = fitName(s.name, tw, 17, font);
-        const nameH = Math.ceil(nameSize * 1.3);
-        const lineH = Math.ceil(font * 1.3);
-        const total = nameH + lines.length * lineH + (s.role ? lineH : 0);
-        let y = r.y + (r.h - total) / 2;
-        if (s.role) { out.push({ k: 'text', text: s.role, size: font, bold: true, color: 'hi', x: tx, y, w: tw, h: lineH }); y += lineH; }
-        out.push({ k: 'text', text: s.name, size: nameSize, bold: true, color: 'cream', x: tx, y, w: tw, h: nameH });
-        y += nameH;
-        for (const l of lines) { out.push({ k: 'text', text: l, size: font, color: 'dim', x: tx, y, w: tw, h: lineH }); y += lineH; }
-        return;
-    }
-    // 橫屏：頭像在上置中，名字與兵種兵力在下
-    const nameSize = fitName(s.name, r.w - pad * 2, 42, font);
+    // 頭像在上置中，名字與兵種兵力在下（橫直屏同一排法，直屏格子矮時頭像也不低於半格高）
+    const nameSize = fitName(s.name, r.w - pad * 2, p ? 20 : 42, font);
     const nameH = Math.ceil(nameSize * 1.3);
     const detailH = s.detail ? Math.ceil(font * 1.3) : 0;
-    const roleH = s.role ? Math.ceil(font * 1.3) : 0;
+    const roleH = Math.ceil(font * 1.3); // 每格都留主將標籤的高度，頭像大小才一致
     const textH = nameH + detailH;
     const hs = Math.max(r.h * 0.5, Math.min(r.h - textH - pad * 2 - roleH, r.w - pad * 2));
     const cx = r.x + r.w / 2;
@@ -58,7 +40,7 @@ function slotCell(f: UxFrame, out: UxItem[], s: DeploySlotView, r: UxRect, empty
     if (s.role) out.push({ k: 'text', text: s.role, size: font, bold: true, color: 'hi', x: r.x + pad, y: r.y + pad / 2, w: r.w - pad * 2, h: roleH });
     out.push({ k: 'text', text: s.name, size: nameSize, bold: true, color: 'cream', align: 'center', x: r.x + pad, y: hy + hs + 4, w: r.w - pad * 2, h: nameH });
     if (detailH) {
-        const dsize = Math.min(font + 3, Math.floor((r.w - pad * 2) / Math.max(1, uxTextWidth(s.detail, 1))));
+        const dsize = Math.min(font + (p ? 1 : 3), Math.floor((r.w - pad * 2) / Math.max(1, uxTextWidth(s.detail, 1))));
         out.push({ k: 'text', text: s.detail, size: Math.max(font, dsize), color: 'dim', align: 'center', x: r.x + pad, y: hy + hs + 4 + nameH, w: r.w - pad * 2, h: detailH });
     }
 }
@@ -126,7 +108,7 @@ export function deployFormationScreen(width: number, height: number, view: Deplo
         }
         const rows = Math.ceil(n / 2);
         const availH = btnY - gap - gy;
-        const cellH = Math.min(132, (availH - gap * (rows - 1)) / rows);
+        const cellH = Math.min(400, (availH - gap * (rows - 1)) / rows);
         const cellW = (full - gap) / 2;
         view.slots.forEach((s, i) => slotCell(f, out, s, { x: left + (i % 2) * (cellW + gap), y: gy + Math.floor(i / 2) * (cellH + gap), w: cellW, h: cellH }, view.emptyLabel));
         return { frame: f, items: out };
