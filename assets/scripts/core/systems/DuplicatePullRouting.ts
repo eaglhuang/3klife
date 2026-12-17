@@ -33,7 +33,7 @@ export const DUPLICATE_CHOICE_CARDS: readonly DuplicateChoiceCard[] = [
         bullets: ['重新塑造 20 歲巔峰之軀', '轉生次數 +1（上限 5 轉）', '單項五維成長上限 +100', '完整嵌回既有英靈傳承卡'],
     },
     {
-        choice: 'infuse', title: '【血脈灌注】', color: '#FFDD57',
+        choice: 'infuse', title: '【強化英靈卡】', color: '#FFDD57',
         bullets: ['既有英靈卡獲得 500 經驗', '專屬虎符戰鬥屬性提升', '宗族聲望立即增加 50 點', '現役武將狀態完全保留'],
     },
 ];

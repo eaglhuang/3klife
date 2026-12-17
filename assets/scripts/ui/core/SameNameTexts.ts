@@ -36,7 +36,7 @@ export const SAME_NAME_TEXT_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     'UI_COLLECTION': '{0} 收集進度：{1}/{2} 版本',
     'UI_DUPLICATE_CHOICE': '再遇故人。要讓他復生，還是讓英靈更完整？',
     'UI_REVIVE_RETRAIN': '復生重練',
-    'UI_BLOODLINE_INFUSION': '血脈灌注',
+    'UI_BLOODLINE_INFUSION': '強化英靈卡',
 };
 
 function fillTemplate(template: string, args: readonly string[]): string {
