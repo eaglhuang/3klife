@@ -129,6 +129,8 @@ import { CivilianStreetLayer } from '../../civilian/CivilianStreetLayer';
 import { parseStreetPasserbyBackfillConfig, planStreetPasserbyVisible } from '../../civilian/StreetPasserbyBackfill';
 import { PasserbyTalkLayer } from '../../civilian/PasserbyTalkLayer';
 import { passerbyOccupation, type PasserbyTalkConfig, type TalkRect } from '../../civilian/PasserbyTalkModel';
+import { shopkeeperSpeaker } from '../../../core/dialogue/ShopkeeperLines';
+import type { PasserbyLineService } from '../../../core/dialogue/PasserbyLineService';
 import passerbyTalkJson from '../../../../resources/data/street-passerby-talk.json';
 import streetPasserbyJson from '../../../../resources/data/street-passerby-backfill.provisional.json';
 
@@ -342,6 +344,10 @@ export class LifeProtoScene extends Component {
     private sceneLineLabel!: Label;
     private sceneLineBg!: Node;
     private sceneLineLeft = 0;
+    /** 店主台詞服務：整段大街共用一份，記得同一店主最近幾句；離開大街時才釋放 */
+    private shopLines: PasserbyLineService | null = null;
+    /** 每次換場景加一，晚到的店主台詞知道自己過期 */
+    private shopGreetEpoch = 0;
     private btnSlot!: Node;
     private btnSeason!: Node;
     private btnSlotLabel!: Label;
@@ -595,6 +601,31 @@ export class LifeProtoScene extends Component {
             return;
         }
         this.onSwitched(r);
+        this.greetShopkeeper(sceneId);
+    }
+
+    /** 進店：店主說一句（沒有店主的店不說）；同一店主不重複最近 3 句 */
+    private greetShopkeeper(venueId: string): void {
+        const who = shopkeeperSpeaker(venueId);
+        if (!who) return;
+        const epoch = this.shopGreetEpoch;
+        if (!this.shopLines) {
+            this.shopLines = services().dialogue.passerbyLineSource(() => services().i18n.currentLocale, { maxLoaded: 2, recentLimit: 3 });
+        }
+        const lines = this.shopLines;
+        lines.open();
+        void lines.line(who, 'greet', 'normal').then((text) => {
+            if (epoch !== this.shopGreetEpoch || !text || !this.sceneLineLabel) return;
+            this.sceneLineLabel.string = text;
+            this.sceneLineLabel.node.active = true;
+            this.sceneLineBg.active = true;
+            this.sceneLineLeft = 4;
+        });
+    }
+
+    /** 換場景（離店或進別的店）：作廢還在等的店主台詞；離開大街時才釋放台詞檔 */
+    private leaveShop(): void {
+        this.shopGreetEpoch += 1;
     }
 
     private buildPlaceholder(): void {
@@ -1267,9 +1298,11 @@ export class LifeProtoScene extends Component {
     }
 
     private onSwitched(r: SceneSwitchResult): void {
+        this.leaveShop();
         const area = r.areaId;
         this.practiceSceneId = r.sceneId;
         this.passerbyTalk?.setOnStreet(this.isPlayerStreet());
+        if (!this.isPlayerStreet()) { this.shopLines?.close(); this.shopLines = null; }
         this.panMoved = 0;
         // 進出直式大街時世界寬度會變，重排一次
         const wantW = this.isStreetPortrait() ? portraitStreetWidth(this.w, this.h) : this.w;
