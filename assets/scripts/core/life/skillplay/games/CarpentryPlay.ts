@@ -1,130 +1,145 @@
-// @spec-source → 生活技能專屬玩法企劃表 carpentry（木匠）；PROG-2-12013
+// @spec-source → 生活技能專屬玩法企劃表 carpentry（木匠）；改版「榫卯拼裝」（總 PM 12/17 審過）
 /**
- * CarpentryPlay — 木匠「刨木鋸榫」
- * 按住「拉鋸」沿墨線往右推，鋸片要跟著墨線的彎曲走（用「上調／下調」微調鋸片）。鋸片偏離墨線太多就卡鋸，要先調回來。
- * 專屬變化：每局隨機墨線彎度（直線、微彎、大彎）與隨機節疤位置，碰到節疤推得慢。
+ * CarpentryPlay — 榫卯拼裝小凳
+ * 把料盤裡的兩支凳腳與一根橫檔拖進對應榫眼；點一下零件轉 90 度，方向不對裝不進去。
+ * 裝上去還是鬆的：游標走到綠區時按「敲槌」敲緊。裝錯、敲歪各算一次失誤，四次失敗。
  */
 import type { ArtPart, PartState, PlayControl, PlayResult, PlayView, SkillPlayDef, SkillPlayEntry, SkillPlayInstance } from '../SkillPlayTypes';
 import { clamp } from '../SkillPlayTypes';
+import type { DragInput } from '../SkillPlayDrag';
 
-export const SAW_JAM_DEV = 0.22;
-export const SAW_PUSH_PER_SEC = 0.12;
-export const SAW_NUDGE = 0.1;
-const KNOT_SLOW = 0.45;
-const KNOT_HALF_WIDTH = 0.05;
+export const JOINT_MISTAKES = 4;
+export const KNOCK_ZONE: readonly [number, number] = [0.38, 0.62];
+export const KNOCK_PERIOD = 1.6;
+const TAP_SLOP = 0.03;
 
-/** 墨線在 x（0～1）處的偏移量（鋸片應該走的位置） */
-export function inkAt(curve: { amp: number; freq: number; phase: number }, x: number): number {
-    return curve.amp * Math.sin(2 * Math.PI * curve.freq * x + curve.phase);
-}
+export interface Box { readonly x: number; readonly y: number; readonly w: number; readonly h: number }
+/** 料盤三格（0、1＝凳腳，2＝橫檔）與凳面下的三個榫眼 */
+export const JOINT_TRAY: readonly Box[] = [{ x: 0.7, y: 0.52, w: 0.13, h: 0.3 }, { x: 0.85, y: 0.52, w: 0.13, h: 0.3 }, { x: 0.7, y: 0.18, w: 0.28, h: 0.28 }];
+export const JOINT_SLOTS: readonly Box[] = [{ x: 0.08, y: 0.26, w: 0.13, h: 0.34 }, { x: 0.45, y: 0.26, w: 0.13, h: 0.34 }, { x: 0.19, y: 0.3, w: 0.28, h: 0.14 }];
+/** 零件 p 可以裝的榫眼：凳腳左右通用，橫檔只有一個 */
+export const jointFits = (piece: number, slot: number): boolean => (piece < 2 ? slot < 2 : slot === 2);
+/** 轉向是否正確：凳腳榫頭要朝上（0）；橫檔橫放（0 或 2） */
+export const jointUpright = (piece: number, rot: number): boolean => (piece < 2 ? rot === 0 : rot % 2 === 0);
 
-export const SAW_CURVES = [
-    { id: 'straight', amp: 0.04 },
-    { id: 'gentle', amp: 0.16 },
-    { id: 'wavy', amp: 0.28 },
-] as const;
-
-/** 依 rng 產生本局的墨線與節疤（rng 呼叫順序固定，測試可重建） */
-export function sawSetup(rng: () => number): { curveId: string; amp: number; freq: number; phase: number; knots: number[] } {
-    const c = SAW_CURVES[Math.floor(rng() * SAW_CURVES.length) % SAW_CURVES.length];
-    const freq = 0.8 + rng() * 0.6;
-    const phase = rng() * Math.PI * 2;
-    const knots = [0.2 + rng() * 0.6, 0.2 + rng() * 0.6];
-    return { curveId: c.id, amp: c.amp, freq, phase, knots };
-}
+const inside = (b: Box, x: number, y: number): boolean => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
+const part = (id: string, shape: ArtPart['shape'], slot: ArtPart['slot'], b: Box, missingArt?: string): ArtPart =>
+    ({ id, slot, shape, source: 'vector', fx: b.x, fy: b.y, fw: b.w, fh: b.h, missingArt });
 
 const art: ArtPart[] = [
     { id: 'bg', slot: 'background', shape: 'craft_wall', sprite: 'life/skill-art/popups/carpentry', source: 'existing', fx: 0, fy: 0, fw: 1, fh: 1 },
-    { id: 'board', slot: 'target', shape: 'carving_block', source: 'vector', fx: 0.08, fy: 0.25, fw: 0.84, fh: 0.42, missingArt: '木板（長條木料，有木紋）' },
-    { id: 'ink', slot: 'target', shape: 'ink_line', source: 'vector', fx: 0.1, fy: 0.4, fw: 0.8, fh: 0.2, missingArt: '墨線（墨斗彈出的線，會彎）' },
-    { id: 'knot1', slot: 'target', shape: 'knot', source: 'vector', fx: 0.1, fy: 0.5, fw: 0.06, fh: 0.08, missingArt: '節疤（木紋中的圓形疤）' },
-    { id: 'knot2', slot: 'target', shape: 'knot', source: 'vector', fx: 0.1, fy: 0.3, fw: 0.06, fh: 0.08 },
-    { id: 'saw', slot: 'tool', shape: 'saw', source: 'vector', fx: 0.06, fy: 0.62, fw: 0.2, fh: 0.22, missingArt: '鋸子（木柄手鋸，Q 版）' },
-    { id: 'chips', slot: 'feedback', shape: 'wood_chip', source: 'vector', fx: 0.5, fy: 0.28, fw: 0.22, fh: 0.14, missingArt: '木屑（鋸下來的碎屑）' },
+    part('top', 'stool_top', 'target', { x: 0.04, y: 0.58, w: 0.58, h: 0.16 }, '凳面（含兩榫眼）'),
+    ...JOINT_SLOTS.map((b, i) => part(`slot${i}`, 'mortise', 'target', b)),
+    part('plan', 'rx_slip', 'target', { x: 0.7, y: 0.86, w: 0.28, h: 0.14 }, '小凳完成圖'),
+    ...[0, 1, 2].map((i) => part(`p${i}`, 'tenon_piece', 'tool', JOINT_TRAY[i], i < 2 ? '帶榫頭的凳腳' : '橫檔')),
+    part('meter', 'knock_meter', 'feedback', { x: 0.1, y: 0.1, w: 0.54, h: 0.08 }, '木槌'),
 ];
-
 const controls: PlayControl[] = [
-    { id: 'saw', labelKey: 'life.play.carpentry.saw', kind: 'hold', shape: 'button', fx: 0.04, fy: 0.02, fw: 0.3, fh: 0.2, tint: 'good' },
-    { id: 'up', labelKey: 'life.play.carpentry.up', kind: 'tap', shape: 'button', fx: 0.38, fy: 0.02, fw: 0.28, fh: 0.2, tint: 'ok' },
-    { id: 'down', labelKey: 'life.play.carpentry.down', kind: 'tap', shape: 'button', fx: 0.7, fy: 0.02, fw: 0.28, fh: 0.2, tint: 'ok' },
+    { id: 'bench', labelKey: '', kind: 'drag', shape: 'drag_area', fx: 0, fy: 0, fw: 1, fh: 1 },
+    { id: 'knock', labelKey: 'life.play.carpentry2.knock', kind: 'tap', shape: 'button', fx: 0.68, fy: 0, fw: 0.3, fh: 0.13, tint: 'good' },
 ];
 
 export const SAW_DEF: SkillPlayDef = {
-    skillId: 'carpentry', nameKey: 'life.play.carpentry.name', hintKey: 'life.play.carpentry.hint',
-    coreOp: '按住拖動鋸子沿墨線推，鋸片偏離墨線太多就卡鋸',
-    twist: '每局隨機墨線彎度（直、微彎、大彎）與節疤位置；碰到節疤推得慢',
+    skillId: 'carpentry', nameKey: 'life.play.carpentry.name', hintKey: 'life.play.carpentry2.hint',
+    coreOp: '把榫頭拖進榫眼（點一下轉向），抓節拍敲緊',
+    twist: '每局隨機零件方向與槌拍起點；裝錯或敲歪四次就散架',
     expGame: 'smithing', durationSec: 30, art, controls,
 };
 
 class CarpentryInstance implements SkillPlayInstance {
     private t = 0;
-    private x = 0;
-    private h = 0;
-    private sawDown = false;
-    private jammed = false;
-    private jams = 0;
+    private mistakes = 0;
+    private readonly rot: number[];
+    /** 零件裝在哪個榫眼（null＝還在料盤） */
+    private readonly at: (number | null)[] = [null, null, null];
+    private readonly tight = [false, false, false];
+    private readonly phase: number;
+    private grab: number | null = null;
+    private gx = 0;
+    private gy = 0;
+    private moved = false;
     private done: PlayResult | null = null;
-    private readonly curve: { amp: number; freq: number; phase: number };
-    private readonly knots: number[];
-    private readonly curveId: string;
 
     constructor(rng: () => number) {
-        const s = sawSetup(rng);
-        this.curve = { amp: s.amp, freq: s.freq, phase: s.phase };
-        this.knots = s.knots;
-        this.curveId = s.curveId;
+        const r = (n: number): number => Math.floor(rng() * n) % n;
+        this.rot = [1 + r(3), 1 + r(3), 1 + 2 * r(2)];
+        this.phase = rng();
     }
 
-    private deviation(): number {
-        return Math.abs(this.h - inkAt(this.curve, this.x));
-    }
-
-    private onKnot(): boolean {
-        return this.knots.some((k) => Math.abs(this.x - k) < KNOT_HALF_WIDTH);
+    /** 敲槌游標 0..1 來回 */
+    private knockAt(): number {
+        const u = (this.t / KNOCK_PERIOD + this.phase) % 1;
+        return u < 0.5 ? u * 2 : 2 - u * 2;
     }
 
     tick(dt: number): void {
         if (this.done || !(dt > 0)) return;
         this.t += dt;
-        const dev = this.deviation();
-        const jamNow = dev > SAW_JAM_DEV;
-        if (jamNow && !this.jammed && this.sawDown) this.jams += 1;
-        this.jammed = jamNow;
-        if (this.sawDown && !this.jammed) {
-            const rate = SAW_PUSH_PER_SEC * (this.onKnot() ? KNOT_SLOW : 1);
-            this.x = Math.min(1, this.x + rate * dt);
-            if (this.x >= 1) { this.finish('done'); return; }
-        }
         if (this.t >= SAW_DEF.durationSec) this.finish('timeout');
     }
 
     press(id: string, down: boolean): void {
-        if (this.done) return;
-        if (id === 'saw') { this.sawDown = down; return; }
-        if (!down) return;
-        if (id === 'up') this.h = clamp(this.h - SAW_NUDGE, -1, 1);
-        else if (id === 'down') this.h = clamp(this.h + SAW_NUDGE, -1, 1);
+        if (this.done || !down || id !== 'knock') return;
+        const loose = [0, 1, 2].find((i) => this.at[i] !== null && !this.tight[i]);
+        if (loose === undefined) return;
+        const k = this.knockAt();
+        if (k < KNOCK_ZONE[0] || k > KNOCK_ZONE[1]) { this.miss(); return; }
+        this.tight[loose] = true;
+        if (this.tight.every(Boolean)) this.finish('done');
+    }
+
+    drag(id: string, d: DragInput): void {
+        if (this.done || id !== 'bench') return;
+        this.gx = d.x;
+        this.gy = d.y;
+        if (d.phase === 'start') {
+            const i = [0, 1, 2].find((k) => this.at[k] === null && inside(JOINT_TRAY[k], d.x, d.y));
+            this.grab = i ?? null;
+            this.moved = false;
+        }
+        if (this.grab === null) return;
+        if (Math.hypot(d.x - d.startX, d.y - d.startY) > TAP_SLOP) this.moved = true;
+        if (d.phase === 'end') {
+            const p = this.grab;
+            if (!this.moved) this.rot[p] = (this.rot[p] + 1) % 4;
+            else {
+                const slot = JOINT_SLOTS.findIndex((b, s) => inside(b, d.x, d.y) && jointFits(p, s) && !this.at.includes(s));
+                if (slot >= 0 && jointUpright(p, this.rot[p])) this.at[p] = slot;
+                else if (JOINT_SLOTS.some((b) => inside(b, d.x, d.y))) this.miss();
+            }
+        }
+        if (d.phase === 'end' || d.phase === 'cancel') this.grab = null;
+    }
+
+    private miss(): void {
+        this.mistakes += 1;
+        if (this.mistakes >= JOINT_MISTAKES) this.finish('broken');
     }
 
     private finish(why: string): void {
+        const n = this.tight.filter(Boolean).length;
         let outcome: PlayResult['outcome'] = 'fail';
-        if (why === 'done') outcome = this.jams <= 1 ? 'success' : this.jams <= 3 ? 'draw' : 'fail';
-        this.done = { outcome, bonusRatio: clamp(this.x - this.jams * 0.1, 0, 1), endedBy: why === 'done' && this.jams > 3 ? 'stuck' : why };
+        if (why === 'done') outcome = this.mistakes <= 1 ? 'success' : 'draw';
+        else if (why === 'timeout' && n >= 2) outcome = 'draw';
+        this.done = { outcome, bonusRatio: clamp(n / 3 - this.mistakes * 0.1, 0, 1), endedBy: why };
     }
 
     view(): PlayView {
-        const parts: PartState[] = [
-            { id: 'ink', value: this.curve.amp * 2 + 0.2 },
-            { id: 'knot1', dx: this.knots[0] * 0.8 },
-            { id: 'knot2', dx: this.knots[1] * 0.8 },
-            { id: 'saw', dx: this.x * 0.7, dy: -this.h * 0.25, tint: this.jammed ? 'bad' : 'none' },
-            { id: 'chips', visible: this.sawDown && !this.jammed && !this.done, value: this.x },
-        ];
+        const parts: PartState[] = [0, 1, 2].map((i): PartState => {
+            const home = JOINT_TRAY[i];
+            const slot = this.at[i];
+            let dx = 0, dy = 0;
+            if (slot !== null) { dx = JOINT_SLOTS[slot].x - home.x; dy = JOINT_SLOTS[slot].y - home.y; }
+            else if (this.grab === i && this.moved) { dx = this.gx - home.x - home.w / 2; dy = this.gy - home.y - home.h / 2; }
+            return { id: `p${i}`, dx, dy, value: this.rot[i] / 4, value2: i < 2 ? 0 : 1, tint: this.tight[i] ? 'good' : slot !== null ? 'bad' : 'none' };
+        });
+        const n = this.tight.filter(Boolean).length;
+        parts.push({ id: 'meter', value: this.knockAt(), visible: this.at.some((s, i) => s !== null && !this.tight[i]) });
         return {
             parts,
-            statusKey: 'life.play.carpentry.status', statusArgs: [String(Math.round(this.x * 100)), String(this.jams)],
-            progress: this.x,
-            twistKey: `life.play.carpentry.twist.${this.curveId}`, twistArgs: [],
+            statusKey: 'life.play.carpentry2.status', statusArgs: [String(n), String(this.mistakes), String(JOINT_MISTAKES)],
+            progress: n / 3,
+            twistKey: '', twistArgs: [],
         };
     }
 
