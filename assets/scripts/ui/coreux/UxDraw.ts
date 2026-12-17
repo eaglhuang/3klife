@@ -83,8 +83,8 @@ export function uxBackdrop(f: UxFrame, path: string, bright = 0.42): UxItem[] {
     return [{ k: 'box', style: 'cover', ...full }, { k: 'image', path, bright, ...full }];
 }
 
-/** 上方標題列：返回鈕、標題、一行說明，右邊可放一項資源。回傳內容區起點 y */
-export function uxHeader(f: UxFrame, out: UxItem[], o: { back: string; backName: string; title: string; sub: string; right?: { label: string; value: string } }): number {
+/** 上方標題列：返回鈕、標題、一行說明，右邊可放一項資源或一顆按鈕（兩者擇一）。回傳內容區起點 y */
+export function uxHeader(f: UxFrame, out: UxItem[], o: { back: string; backName: string; title: string; sub: string; right?: { label: string; value: string }; button?: { name: string; action: string; label: string } }): number {
     const p = f.portrait;
     const h = p ? 58 : 122;
     const { x, y, w } = f.safe;
@@ -96,7 +96,11 @@ export function uxHeader(f: UxFrame, out: UxItem[], o: { back: string; backName:
     out.push({ k: 'button', name: o.backName, action: 'back', style: 'dark', icon: 'left', label: o.back, size: font, x: x + pad, y: y + (h - tap) / 2, w: btnW, h: tap });
     const tx = x + pad + btnW + (p ? 10 : 28);
     let tw = x + w - pad - tx;
-    if (o.right) {
+    if (o.button) {
+        const bw = Math.ceil(uxTextWidth(o.button.label, font) + (p ? 24 : 70));
+        out.push({ k: 'button', name: o.button.name, action: o.button.action, style: 'dark', label: o.button.label, size: font, x: x + w - pad - bw, y: y + (h - tap) / 2, w: bw, h: tap });
+        tw = x + w - pad - bw - (p ? 10 : 28) - tx;
+    } else if (o.right) {
         const size = p ? 15 : 36;
         const valueW = Math.ceil(uxTextWidth(o.right.value, size)) + 4;
         const labelW = Math.ceil(uxTextWidth(o.right.label, size - (p ? 2 : 6))) + (p ? 6 : 14);
