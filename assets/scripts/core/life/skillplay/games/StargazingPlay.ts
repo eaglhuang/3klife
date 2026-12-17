@@ -32,7 +32,7 @@ const controls: PlayControl[] = Array.from({ length: STAR_COUNT }, (_, i) => ({
 }));
 
 export const STAR_DEF: SkillPlayDef = {
-    skillId: 'stargazing', nameKey: 'life.play.stargazing.name', hintKey: 'life.play.stargazing.hint',
+    skillId: 'stargazing', nameKey: 'life.play.stargazing.name', hintKey: 'life.play.stargazing.hint2',
     coreOp: '依星座順序點星，把整個星座連起來',
     twist: '隨機星座圖（每局順序不同）；雲飄過會遮住星點',
     expGame: 'calligraphy', durationSec: 40, art, controls,
@@ -112,6 +112,7 @@ class StargazingInstance implements SkillPlayInstance {
         return {
             parts,
             statusKey: 'life.play.stargazing.status', statusArgs: [String(this.next), String(STAR_COUNT), String(this.mistakes)],
+            progress: this.next / STAR_COUNT,
             twistKey: 'life.play.stargazing.twist', twistArgs: [],
         };
     }
