@@ -168,10 +168,20 @@ export function collectSeasonNewsFacts(input: Readonly<SeasonNewsInput>, rules: 
     const book = new FactBook();
     const known = (kind: string | undefined): kind is string => !!kind && kind in rules.kinds;
 
-    for (const row of input.journal) {
+    // 戰鬥勝負以本季「最後一場」為準（與結算頁同一個結果，日誌依寫入順序）：
+    // 同季先勝後敗只報敗、先敗後勝只報勝，不讓較早的一場蓋過後來的結果
+    let lastBattleIndex = -1;
+    input.journal.forEach((row, index) => {
+        if (row.timestamp < input.sinceTimestamp) return;
+        const kind = rules.sources.journal[journalKindPrefix(row.entryId)];
+        if (kind === 'battle_win' || kind === 'battle_lose') lastBattleIndex = index;
+    });
+    for (let index = 0; index < input.journal.length; index++) {
+        const row = input.journal[index];
         if (row.timestamp < input.sinceTimestamp) continue;
         const kind = rules.sources.journal[journalKindPrefix(row.entryId)];
         if (!known(kind)) continue;
+        if ((kind === 'battle_win' || kind === 'battle_lose') && index !== lastBattleIndex) continue;
         for (const uid of row.relatedGeneralUids) {
             const name = input.nameOf(uid);
             if (name) book.add(kind, uid, name);

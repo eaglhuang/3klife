@@ -21,6 +21,7 @@ import {
     SEASON_CHRONICLE_CFG,
     raiseAptitudeGrade,
     synthesizeSeasonChronicle,
+    visibleSeasonChronicle,
     WORLD_TRENDS,
     WORLD_TREND_FALLBACK,
     type SeasonChronicleState,
@@ -208,9 +209,9 @@ export function createSeasonChronicleSuite(): TestSuite {
         assert.equals(0, reloaded.seasonChronicle.encounterChoice);
         assert.isTrue(reloaded.seasonChronicle.read);
         assert.isFalse((await reloaded.resolveCityEncounter(0, wallet(100))).ok, '重啟後不可再領');
-        const empty = normalizeSeasonChronicle(undefined, true);
+        const empty = normalizeSeasonChronicle(undefined);
         assert.equals(-1, empty.season);
-        const bad = normalizeSeasonChronicle({ season: 2, trend: '', gossip: ['a', 3], encounterId: 'NOPE', encounterChoice: 0, read: 'yes' }, true);
+        const bad = normalizeSeasonChronicle({ season: 2, trend: '', gossip: ['a', 3], encounterId: 'NOPE', encounterChoice: 0, read: 'yes' });
         assert.equals(WORLD_TREND_FALLBACK, bad.trend);
         assert.equals(1, bad.gossip.length);
         assert.equals(null, bad.encounterId);
@@ -356,12 +357,48 @@ export function createSeasonChronicleSuite(): TestSuite {
         assert.isTrue(view.enabled.btnCloseChronicle);
         await reloaded.markSeasonChronicleRead();
         assert.isFalse(reloaded.chronicleShouldOpen('daily-first-login'), '不會因為舊的未選奇遇一直彈');
-        const archive = normalizeChronicleArchive([{ season: 1, trend: 't', gossip: [], encounterId: 'TAOIST', encounterChoice: null, read: true }], false);
-        assert.equals(null, archive[0].encounterId, '往期卷軸也略過奇遇');
+        const archive = normalizeChronicleArchive([{ season: 1, trend: 't', gossip: [], encounterId: 'TAOIST', encounterChoice: null, read: true }]);
+        assert.equals('TAOIST', archive[0].encounterId, '讀檔正規化不看開關，原樣保留');
+        assert.equals(null, visibleSeasonChronicle(archive[0], false).encounterId, '往期卷軸顯示時略過奇遇');
         // 存檔層不毀資料：重新打開開關後，原本的奇遇還在
         const reopened = setup([general('pang-tong')], 0.99, adapter);
         await reopened.load();
         assert.isTrue(reopened.seasonChronicle.encounterId !== null);
+    });
+
+    suite.test('開關關著→存檔→重開→打開開關：本季未選、已選與往期的奇遇紀錄都還在', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const old = setup([general('pang-tong')], 0.99, adapter);
+        await old.advanceSeason();
+        assert.isTrue((await old.resolveCityEncounter(1, wallet(500))).ok, '前提：第一季已選');
+        await old.advanceSeason();
+        await old.save();
+        const current = old.seasonChronicle;
+        const archive = old.chronicleArchive;
+        assert.isTrue(current.encounterId !== null && current.encounterChoice === null, '前提：本季未選');
+        assert.isTrue(archive.some((e) => e.encounterId !== null && e.encounterChoice === 1), '前提：往期有已選紀錄');
+
+        const off = setupOff([general('pang-tong')], adapter);
+        await off.load();
+        assert.equals(null, off.seasonChronicle.encounterId, '關著時不顯示');
+        assert.isTrue(off.chronicleArchive.every((e) => e.encounterId === null && e.encounterChoice === null), '關著時往期也不顯示');
+        await off.markSeasonChronicleRead();
+        await off.save();
+
+        const on = setup([general('pang-tong')], 0.99, adapter);
+        await on.load();
+        assert.equals(JSON.stringify({ ...current, read: true }), JSON.stringify(on.seasonChronicle), '本季紀錄仍在');
+        assert.equals(JSON.stringify(archive), JSON.stringify(on.chronicleArchive), '往期紀錄仍在');
+        assert.isTrue((await on.resolveCityEncounter(1, wallet(500))).ok, '未選的奇遇可以接著選');
+
+        // 關著換季：未選的那則進往期卷軸時也不能被清掉
+        const off2 = setupOff([general('pang-tong')], adapter);
+        await off2.load();
+        await off2.advanceSeason();
+        await off2.save();
+        const on2 = setup([general('pang-tong')], 0.99, adapter);
+        await on2.load();
+        assert.equals(current.encounterId, on2.chronicleArchive.find((e) => e.season === current.season)?.encounterId ?? null);
     });
 
     return suite;

@@ -107,6 +107,27 @@ export function createSeasonNewsSuite(): TestSuite {
         assert.equals('GENERAL_BORN', journalKindPrefix('GENERAL_BORN-10'));
     });
 
+    suite.test('小報勝負以本季最後一場戰鬥為準：先勝後敗寫敗，先敗後勝寫勝（不因勝優先蓋過敗）', () => {
+        const lastLoses = collectSeasonNewsFacts(inputOf({
+            journal: [
+                { entryId: 'BATTLE_WIN-1', timestamp: '0001-02-01T00:00:00', relatedGeneralUids: ['a'] },
+                { entryId: 'BATTLE_LOSE-2', timestamp: '0001-02-01T00:00:00', relatedGeneralUids: ['b'] },
+            ],
+        }), rules);
+        const byKindA = Object.fromEntries(lastLoses.map((f) => [f.kind, f.names]));
+        assert.equals(undefined, byKindA.battle_win, '先勝的那場不應再寫告捷');
+        same(['乙'], byKindA.battle_lose);
+        const lastWins = collectSeasonNewsFacts(inputOf({
+            journal: [
+                { entryId: 'BATTLE_LOSE-1', timestamp: '0001-02-01T00:00:00', relatedGeneralUids: ['a'] },
+                { entryId: 'BATTLE_WIN-2', timestamp: '0001-02-01T00:00:00', relatedGeneralUids: ['b'] },
+            ],
+        }), rules);
+        const byKindB = Object.fromEntries(lastWins.map((f) => [f.kind, f.names]));
+        assert.equals(undefined, byKindB.battle_lose, '先敗的那場不應再寫失利');
+        same(['乙'], byKindB.battle_win);
+    });
+
     suite.test('TC-NEWS-06 吐槽台詞自稱走 SpeakerVoice：女將不稱某、少年稱我；找不到句子回空字串', () => {
         for (const tone of ['good', 'bad', 'quiet'] as const) {
             for (const type of SEASON_NEWS_TYPES) {
