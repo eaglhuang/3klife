@@ -183,3 +183,39 @@ export function stepGrabGesture(
             return { state: GRAB_IDLE, action: 'cancel' };
     }
 }
+
+// ───── 台詞選取（中台產的 grabdrop 檔；純函式）─────
+
+/** 每人一檔：{ generalId, lines: { <情境>: [句子…] } } */
+export interface GrabLineFile {
+    generalId?: string;
+    lines?: Readonly<Record<string, readonly string[]>>;
+}
+
+/** 場所 id（mkt_tavern）→ 台詞鍵用的短名（tavern）；沒有就取最後一段 */
+export function venueLineKey(venueId: string): string {
+    return venueId.startsWith('mkt_') ? venueId.slice(4) : venueId;
+}
+
+/** 判定結果 → 台詞情境（沒有對應回傳 null，呼叫端用備援） */
+export function grabLineSituation(o: GrabOutcome, relationOfTalk?: GeneralRelation): string | null {
+    switch (o.kind) {
+        case 'talk':
+            return relationOfTalk === 'friend' ? 'talk_friend' : relationOfTalk === 'rival' ? 'talk_rival' : 'talk_neutral';
+        case 'venue_refuse': return `place_dislike.${venueLineKey(o.venueId)}`;
+        case 'venue_enter': return `place_like.${venueLineKey(o.venueId)}`;
+        case 'venue_meet': return 'talk_neutral';
+        case 'item_look': return o.itemCategory ? `item_${o.itemCategory}` : null;
+        case 'entrance_pass': return 'gate_pass';
+        case 'none': return o.reason === 'no_target' ? 'dropped_nothing' : null;
+        default: return null;
+    }
+}
+
+/** 從檔案挑一句（seq 輪替，避免連續同一句）；找不到回傳 null */
+export function pickGrabLine(file: GrabLineFile | null | undefined, situation: string, seq: number): string | null {
+    const list = file?.lines?.[situation];
+    if (!list || list.length === 0) return null;
+    const n = Math.abs(Math.floor(seq));
+    return list[n % list.length];
+}
