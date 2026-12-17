@@ -38,7 +38,7 @@ export class LoginScene extends Component {
         services().audio.preloadUiSfxClips();
         installAdaptiveResolution();
         installOrientationDebugHook(); // 僅 ?orient= 測試參數才生效，預設關閉
-        installOrientationAuto(); // 僅 ?orient=auto 才啟用自動偵測（直屏總開關，預設關閉）
+        installOrientationAuto(); // 自動偵測預設開，?orient=off 可關
         ensureGlobalDevOverlay();
         // QA 慢動作／定格（PROG-2-9405）：沒有 qa* 參數時直接回傳，不改任何全域
         installQaTime(currentSearch());

@@ -186,12 +186,21 @@ export function installOrientationDebugHook(): void {
 }
 
 /**
- * 自動偵測（PR D）：網址帶 ?orient=auto 才啟用——手機直拿自動直式、轉橫自動橫式，桌機（寬>高）維持橫式。
- * 這是直屏的總開關：預設關閉；之後要對玩家開，改這裡的預設即可。與 ?orient=portrait|landscape 的測試鎖互不影響。
+ * 自動偵測（PR D）：預設啟用（?orient=off 可關）——手機直拿自動直式、轉橫自動橫式，桌機（寬>高）維持橫式。
+ * 這是直屏的總開關。與 ?orient=portrait|landscape 的測試鎖互不影響。
  */
+/**
+ * 自動偵測預設開（12/17 總 PM）：手機直拿＝直屏、轉橫＝橫屏；電腦螢幕回報橫向，維持橫屏。
+ * ?orient=off 關閉；?orient=portrait|landscape 是測試鎖（由除錯掛鉤處理，這裡不重複啟用）；玩家在設定選過的偏好仍優先（由 OrientationCore 讀取）。
+ */
+export function shouldAutoDetect(search: string): boolean {
+    const v = new URLSearchParams(search).get('orient');
+    return v === null || v === 'auto' || v === '';
+}
+
 export function installOrientationAuto(): void {
     const g = globalThis as { location?: { search?: string } };
-    if (new URLSearchParams(g.location?.search ?? '').get('orient') !== 'auto') return;
+    if (!shouldAutoDetect(g.location?.search ?? '')) return;
     autoDetect = true;
     getOrientationManager();
 }
