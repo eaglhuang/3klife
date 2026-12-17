@@ -1069,17 +1069,17 @@
             "version": "0003",
             "file": "bust/zhen_ji__甄姬__bust_0003.png",
             "status": "review-pending",
-            "canvas": "720x620 RGBA",
-            "sha256": "147f7c5de5e2a354cbe9c98860457dcef62935ff64ef54f919471666737045ec",
+            "canvas": "720x500 RGBA",
+            "sha256": "86c604435bf2fcb292517c0de51bedd3dd65584354f81f0192114ec5f19a1437",
             "sourceStandingFile": "standing/zhen_ji__甄姬__standing_0004.png",
             "method": "crop-only; original pixels; no redraw, retouch, padding or scaling",
             "cropBox": {
               "x": 152,
               "y": 0,
               "width": 720,
-              "height": 620
+              "height": 500
             },
-            "note": "由 standing_0004 原像素裁切；保留完整髮型與頭飾，下緣至完整胸線底部。"
+            "note": "由 standing_0004 原像素裁切；保留完整髮型與頭飾，下緣至胸甲底線。"
           }
         ]
       },
