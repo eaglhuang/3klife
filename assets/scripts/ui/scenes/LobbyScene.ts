@@ -402,7 +402,7 @@ import { swornBrothersOf } from '../../core/systems/SwornPact';
 import { BloodlineEpithetService } from '../../core/systems/BloodlineEpithetService';
 import { JealousyAndDynastyService } from '../../core/systems/JealousyAndDynastyService';
 import bondingConfig from '../../../resources/data/master/bonding-config.json';
-import { isPopupCovered, planPopupsAboveHall } from './LobbyPopupLayer';
+import { effectiveLayerChildren, isPopupCovered, planPopupsAboveHall } from './LobbyPopupLayer';
 import { isLobbyFirstYearTutorial } from '../core/LobbyPopupGuards';
 import { LobbyScreenRetention } from './LobbyScreenRetention';
 import { LordInteractionHost } from '../components/LordInteractionHost';
@@ -517,6 +517,8 @@ export class LobbyScene extends Component {
     private _ceremonyClaiming = false;
     /** 換季彈窗流程（季報 → 小報 → 典禮）進行中；走完前換年補開典禮不可搶先（PROG-2-10356） */
     private _seasonFlowPending = false;
+    /** 換年要等俘虜處置頁收起才接著跑（PROG-2-12475） */
+    private _rolloverWaitsForPrisoner = false;
     /** 首年目標進度條與領獎結算（PROG-2-10062）；Toast 排隊逐則播，避免一次完成多項互相蓋掉 */
     private _year1Goals: Year1GoalsController | null = null;
     private _year1Panel: Year1GoalsPanel | null = null;
@@ -1121,8 +1123,8 @@ export class LobbyScene extends Component {
         // 首勝紅顏展示開著時先不彈俘虜窗，等紅顏關閉再彈（PROG-2-1129）
         if (!this._redFaceHost?.node.active) {
             this._openDaughterRoutePopupIfPending();
-            this._openMarriageProposalPopupIfPending();
             this._openPrisonerPopupIfPending();
+            this._openMarriageProposalPopupIfPending();
         }
         this._bindSaveRecoveryToast();
         void this._applyGachaMentorJournal();
@@ -4698,8 +4700,9 @@ export class LobbyScene extends Component {
             this._redFaceHost.node.active = false;
         }
         this._openDaughterRoutePopupIfPending();
-        this._openMarriageProposalPopupIfPending();
+        // 俘虜頁先開，提議窗由 _marriageHeld 擋到俘虜頁收起後（PROG-2-12475）
         this._openPrisonerPopupIfPending();
+        this._openMarriageProposalPopupIfPending();
     }
 
     private _selectRedFace(index: number): void {
@@ -5734,8 +5737,7 @@ export class LobbyScene extends Component {
      * 只用 setSiblingIndex 不呼叫 _bringNodeToFront，避免互相遞迴；抬完把提示條放回最上層。
      */
     private _raisePopupsAboveHall(): void {
-        const children = this.node.children.map((c) => ({ name: c.name, active: c.active }));
-        const names = planPopupsAboveHall(children);
+        const names = planPopupsAboveHall(this._lobbyLayerChildren());
         if (names.length === 0) return;
         const top = (): number => this.node.children.length - 1;
         for (const name of names) {
@@ -6965,6 +6967,7 @@ export class LobbyScene extends Component {
     }
 
     private _openMarriageProposalPopupIfPending(): void {
+        if (this._marriageHeld()) return;
         const host = this._marriageProposalHost;
         if (!host || !this._marriageProposal?.hasPending()) {
             return;
@@ -7216,6 +7219,26 @@ export class LobbyScene extends Component {
         return this._tacticCounterTags;
     }
 
+    /** 俘虜處置頁此刻開著：季報、提議、威脅等窗都要排在它之後（PROG-2-12475） */
+    private _prisonerShowing(): boolean {
+        return this._prisonerHost?.node.active === true;
+    }
+
+    /** 提議窗要等換季佇列走完、俘虜頁收起才能開（一次只開一個窗） */
+    private _marriageHeld(): boolean {
+        return this._seasonPopupQueue !== null || this._advancingSeason || this._prisonerShowing();
+    }
+
+    /** 俘虜頁收起後：有等待中的換年先接著跑（它會自己開季報佇列），否則照常開提議窗 */
+    private _afterPrisonerClosed(): void {
+        if (this._rolloverWaitsForPrisoner) {
+            this._rolloverWaitsForPrisoner = false;
+            void this._resumeYearEndRollover();
+            return;
+        }
+        this._openMarriageProposalPopupIfPending();
+    }
+
     private _openPrisonerPopupIfPending(): void {
         const host = this._prisonerHost;
         if (!host || !this._prisoner?.hasPending()) {
@@ -7238,6 +7261,7 @@ export class LobbyScene extends Component {
         this._prisonerArt = null;
         // 按「稍後」：俘虜仍在待處置清單（已存檔），大廳留縮圖提醒（PROG-2-12381）
         this._refreshPendingPrisonerBadge();
+        this._afterPrisonerClosed();
     }
 
     /** 待處理俘虜縮圖：頭像＋紅點（多位加人數），點了重開俘虜處置；清單空或教學中不顯示 */
@@ -7453,10 +7477,15 @@ export class LobbyScene extends Component {
     private _prisonerPopupUsable(): boolean {
         const host = this._prisonerHost;
         if (!host || !host.node.active) return false;
-        const children = this.node.children.map((c) => ({ name: c.name, active: c.active }));
-        if (!isPopupCovered(children, host.node.name)) return true;
+        if (!isPopupCovered(this._lobbyLayerChildren(), host.node.name)) return true;
         this._raisePopupsAboveHall();
         return false;
+    }
+
+    /** 大廳子節點的「看得見」狀態：諸侯來訪宿主常駐啟用，要看面板實際開著才算擋（PROG-2-12475） */
+    private _lobbyLayerChildren(): { name: string; active: boolean }[] {
+        const raw = this.node.children.map((c) => ({ name: c.name, active: c.active }));
+        return effectiveLayerChildren(raw, (name) => name === 'LordInteractionHost' && this._lordInteractionHost?.panelVisible === true);
     }
 
     private async _mountRetireReview(): Promise<void> {
@@ -7836,6 +7865,8 @@ export class LobbyScene extends Component {
     private async _resumeYearEndRollover(): Promise<void> {
         const session = services().session;
         if (!this.node?.isValid || !isYearEndRolloverPending(session.gameTime, session.yearEndDefenseYear)) return;
+        // 俘虜處置頁還開著：換季彈窗（戰報、季報、威脅…）排到它收起之後，不疊在它上面（PROG-2-12475）
+        if (this._prisonerShowing()) { this._rolloverWaitsForPrisoner = true; return; }
         await this._onClickAdvanceSeason();
         // 守城後回大廳換年：季報若沒走到關閉回呼，待播年份仍在，這裡再補一次（沒有待播年份時什麼都不做）
         if (shouldFallbackOpenCeremony({ pendingCeremonyYear: this._pendingCeremonyYear, ceremonyActive: Boolean(this._ceremonyHost?.node.active), seasonFlowPending: this._seasonFlowPending })) this._openYearEndCeremony();
@@ -7907,6 +7938,8 @@ export class LobbyScene extends Component {
                 if (!this.isValid) return;
                 this._seasonFlowPending = false;
                 this._endSeasonPopupQueue();
+                // 換季佇列收完（戰報、季報、威脅）才輪到提議窗（PROG-2-12475）
+                this._openMarriageProposalPopupIfPending();
                 this._openSeasonChronicle('season-advance');
                 this._collapseCityHubSubMenu();
                 this._syncSeasonEventPopup();
