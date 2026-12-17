@@ -1,0 +1,109 @@
+// @spec-source → 典禮抽籤頁新版型（PROG-2-12462），設計圖 ux-v4 ux_ceremony_draw_*_v4
+/**
+ * CeremonyDrawLayout — 抽籤頁排版（純 TS）。
+ * idle：籤筒放大當主角，只有籤筒與「抽一支」。pop：籤條從筒裡升起。lot：翻成大籤，籤卡內容依高度放大並均分，不留大片空白。
+ * 籤筒、籤條是方框拼的（正式圖到了再換）。
+ */
+import { UX_MIN, uxBackdrop, uxFitText, uxFrame, uxHeader, uxTextWidth, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
+import type { CeremonyDrawView } from './CeremonyDrawModel';
+import type { CeremonyDrawT } from './CeremonyDrawText';
+
+export const CEREMONY_DRAW_BG = 'life/scenes/gov_dais';
+type Screen = { frame: UxFrame; items: UxItem[] };
+const isCjk = (text: string): boolean => /[぀-鿿]/.test(text);
+
+/** 籤筒：r 的寬高約 1:2，下 58% 是筒身，上面插籤；popped 時中間一支升到最高 */
+function drawTube(f: UxFrame, out: UxItem[], r: UxRect, label: string, popped: boolean): void {
+    const stickW = r.w * 0.13;
+    const tubeY = r.y + r.h * 0.42;
+    const tubeH = r.y + r.h - tubeY;
+    [0.22, 0.08, popped ? 0 : 0.04, 0.05, 0.16].forEach((drop, i) => {
+        const sx = r.x + r.w * (0.12 + i * 0.158);
+        const sy = r.y + r.h * drop;
+        out.push({ k: 'box', style: 'stickHead', x: sx, y: sy, w: stickW, h: r.h * 0.2 });
+        out.push({ k: 'box', style: 'stick', x: sx, y: sy + r.h * 0.1, w: stickW, h: tubeY - sy });
+    });
+    out.push({ k: 'box', style: 'tube', x: r.x, y: tubeY, w: r.w, h: tubeH });
+    for (const at of [0.06, 0.86]) out.push({ k: 'box', style: 'tubeBand', x: r.x, y: tubeY + tubeH * at, w: r.w, h: tubeH * 0.08 });
+    const tag = { x: r.x + r.w * 0.31, y: tubeY + tubeH * 0.22, w: r.w * 0.38, h: tubeH * 0.56 };
+    const text = isCjk(label) ? [...label].join('\n') : label;
+    const min = f.portrait ? UX_MIN.portrait.font : UX_MIN.landscape.font;
+    const fit = uxFitText(text, tag.w, tag.h, Math.max(min, Math.round(tag.w * 0.56)), min);
+    out.push({ k: 'box', style: 'tag', ...tag });
+    out.push({ k: 'text', text, size: fit.size, bold: true, color: 'cream', align: 'center', wrap: true, ...tag });
+}
+
+/** 籤卡：等第、兩句籤文、阿米一句話；字級由大往小試到放得進，卡高貼內容再留一成餘裕，空隙均分 */
+function drawCard(f: UxFrame, out: UxItem[], view: CeremonyDrawView, r: UxRect): void {
+    const lot = view.lot!;
+    const p = f.portrait;
+    const min = p ? UX_MIN.portrait.font : UX_MIN.landscape.font;
+    const pad = p ? 18 : 44;
+    const w = r.w - pad * 2;
+    const base = p ? { grade: 30, poem: 36, say: 17 } : { grade: 66, poem: 78, say: 36 };
+    for (let k = 1; ; k -= 0.04) {
+        const gs = Math.max(min, Math.round(base.grade * k));
+        const ps = Math.max(min, Math.round(base.poem * k));
+        const ss = Math.max(min, Math.round(base.say * k));
+        const gh = Math.ceil(gs * 1.3);
+        const poems = lot.poem.map((l) => uxFitText(l, w, ps * 3, ps, min));
+        const sayName = lot.say ? Math.ceil(ss * 1.4) : 0;
+        const sayFit = lot.say ? uxFitText(lot.say, w, r.h, ss, min) : { size: ss, height: 0, fits: true };
+        const blocks = [gh, ...poems.map((q) => q.height), ...(lot.say ? [sayName + sayFit.height] : [])];
+        const sum = blocks.reduce((a, b) => a + b, 0);
+        const need = sum + pad * 2;
+        if (need > r.h && k > 0.35) continue;
+        const cardH = Math.min(r.h, Math.round(need * 1.12));
+        const cy = r.y + (r.h - cardH) / 2;
+        const gap = Math.max(0, (cardH - pad * 2 - sum) / (blocks.length - 1 || 1));
+        out.push({ k: 'box', style: 'paper', x: r.x, y: cy, w: r.w, h: cardH });
+        let y = cy + pad;
+        out.push({ k: 'text', text: lot.grade, size: Math.min(gs, Math.floor(w / Math.max(1, uxTextWidth(lot.grade, 1)))), bold: true, color: 'red', align: 'center', x: r.x + pad, y, w, h: gh });
+        y += gh + gap;
+        lot.poem.forEach((line, i) => {
+            out.push({ k: 'text', text: line, size: poems[i].size, bold: true, color: 'ink', align: 'center', wrap: true, valign: 'top', x: r.x + pad, y, w, h: poems[i].height });
+            y += poems[i].height + gap;
+        });
+        if (lot.say) {
+            out.push({ k: 'text', text: lot.sayName, size: ss, bold: true, color: 'brown', align: 'center', x: r.x + pad, y, w, h: sayName });
+            out.push({ k: 'text', text: lot.say, size: sayFit.size, color: 'ink', align: 'center', wrap: true, valign: 'top', x: r.x + pad, y: y + sayName, w, h: sayFit.height });
+        }
+        return;
+    }
+}
+
+export function ceremonyDrawScreen(width: number, height: number, view: CeremonyDrawView, t: CeremonyDrawT, insets?: UxInsets): Screen {
+    const f = uxFrame(width, height, insets);
+    const out = uxBackdrop(f, CEREMONY_DRAW_BG, 0.4);
+    const p = f.portrait;
+    const top = uxHeader(f, out, { back: t('life.panel.backToLobby'), backName: 'BtnDrawBack', title: view.title, sub: '' });
+    const { x, y, w, h } = f.safe;
+    const bottom = y + h;
+    const btnH = p ? 58 : 116;
+    const btnW = p ? w - 24 : 460;
+    const btnY = bottom - (p ? 12 : 24) - btnH;
+    if (view.button) {
+        out.push({ k: 'button', name: 'BtnDrawMain', action: view.button.action, style: 'gold', label: view.button.label, size: p ? 20 : 42, disabled: !view.button.enabled, x: x + (w - btnW) / 2, y: btnY, w: btnW, h: btnH });
+    }
+    const areaTop = top;
+    const areaBottom = (view.button ? btnY : bottom - 12) - (p ? 12 : 24);
+    const areaH = areaBottom - areaTop;
+    if (view.stage !== 'lot') {
+        // 籤筒當主角：放到區域最大；pop 時上方留出籤條升起的空間（籤條在筒的上緣，籤筒框已含）
+        const tubeH = Math.min(areaH, (w - 48) * 2, p ? 640 : 700);
+        const tubeW = tubeH / 2;
+        drawTube(f, out, { x: x + (w - tubeW) / 2, y: areaTop + (areaH - tubeH) / 2, w: tubeW, h: tubeH }, view.tubeLabel, view.stage === 'pop');
+        return { frame: f, items: out };
+    }
+    if (p) {
+        const tubeH = Math.min(areaH * 0.2, 130);
+        drawTube(f, out, { x: x + (w - tubeH / 2) / 2, y: areaTop, w: tubeH / 2, h: tubeH }, view.tubeLabel, true);
+        drawCard(f, out, view, { x: x + 12, y: areaTop + tubeH + 12, w: w - 24, h: areaH - tubeH - 12 });
+    } else {
+        const tubeH = Math.min(areaH, 560);
+        const colW = w * 0.3;
+        drawTube(f, out, { x: x + (colW - tubeH / 2) / 2 + 20, y: areaTop + (areaH - tubeH) / 2, w: tubeH / 2, h: tubeH }, view.tubeLabel, true);
+        drawCard(f, out, view, { x: x + colW + 30, y: areaTop, w: w - colW - 70, h: areaH });
+    }
+    return { frame: f, items: out };
+}
