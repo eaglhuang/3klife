@@ -81,7 +81,7 @@ export const DEFAULT_COACH_PLACEMENT: CoachPlacementConfig = {
         { widthRatio: 0.26, minWidth: 360, maxWidth: 480, height: 154 },
     ],
     tabHintKeys: ['battle.guide.step.deploy'],
-    blockedZone: { x: 0.2, y: 0.4, width: 0.35, height: 0.48 },
+    blockedZone: { x: 0.0, y: 0.4, width: 0.55, height: 0.48 },
     blockedZoneKeys: ['battle.guide.step.deploy', 'battle.guide.sight.*'],
     fallback: {
         prefer: { x: 0.15, y: 0.2 },
