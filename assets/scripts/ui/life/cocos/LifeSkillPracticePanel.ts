@@ -168,6 +168,8 @@ export class LifeSkillPracticePanel extends Component {
     private strikeBtn!: Node;
     private strikeLb!: Label;
     private holdBtn!: Node;
+    /** 專屬玩法頂部條的退出鈕（派工 15:25） */
+    private playExitBtn!: Node;
     private holdLb!: Label;
     private progressBox!: Node;
     private progressFill!: Node;
@@ -311,6 +313,10 @@ export class LifeSkillPracticePanel extends Component {
 
         const play = this.makePage(panel, 'playing');
         this.hintLb = this.text(play, 'Hint', 0.05, 0.76, 0.9, 0.08, 24, C_SUB);
+        // 專屬玩法頂部條的退出鈕（派工 15:25）：只在專屬玩法開局時顯示
+        this.playExitBtn = this.button(play, 'PlayExit', 0.88, 0.885, 0.1, 0.095, C_CLOSE, () => this.exitPlay());
+        this.playExitBtn.active = false;
+        this.closeLbs.push(this.playExitBtn.getChildByName('Text')!.getComponent(Label)!);
         this.heatTrack = makeBox(play, 'HeatTrack', C_TRACK);
         this.place(this.heatTrack, 0.1, 0.5, 0.8, 0.07);
         this.heatHot = makeBox(this.heatTrack, 'HeatHot', C_HOT);
@@ -594,7 +600,27 @@ export class LifeSkillPracticePanel extends Component {
         this.hintLb.string = this.t(entry.def.hintKey);
         for (const n of [this.heatTrack, this.strikeBtn, this.stopBtn, this.holdBtn, this.progressBox, this.progressLb.node, this.tensionBox, ...this.packBtns, ...this.herbBtns]) n.active = false;
         this.showPage('playing');
-        this.playView = new LifeSkillPlayView(this.pages.playing!, [0.03, 0.09, 0.94, 0.56], entry, this.t, Math.random, (r) => this.settlePlay(entry, r));
+        // 頂部條（派工 15:25）：標題隱藏；說明、剩餘時間、退出排在同一條，其餘全給玩法區
+        this.titleLb.node.active = false;
+        this.place(this.hintLb.node, 0.42, 0.885, 0.3, 0.095);
+        this.place(this.timerLb.node, 0.74, 0.885, 0.12, 0.095);
+        this.playExitBtn.active = true;
+        this.playView = new LifeSkillPlayView(this.pages.playing!, [0.02, 0.02, 0.96, 0.85], entry, this.t, Math.random, (r) => this.settlePlay(entry, r), [0.02, 0.885, 0.96, 0.095]);
+    }
+
+    /**
+     * 頂部條「退出」（派工 16:00 退出規則）：
+     * 還沒「點一下開始」＝不算一次、不扣東西，直接回選技能頁；
+     * 開始後退出＝照失敗結算（不產出），回結算頁。
+     */
+    private exitPlay(): void {
+        if (!this.playEntry || this.settled) return;
+        if (this.playView && !this.playView.clockRunning) {
+            this.endPlay();
+            this.showPage('pick');
+            return;
+        }
+        this.settlePlay(this.playEntry, { outcome: 'fail', bonusRatio: 0, endedBy: 'quit' });
     }
 
     /** 結算頁「再來一局」：同一個專屬玩法重開（每日配額用完時結算會顯示額度已滿，不會無限刷） */
@@ -606,6 +632,11 @@ export class LifeSkillPracticePanel extends Component {
         if (this.playView) this.playView.destroy();
         this.playView = null;
         this.playEntry = null;
+        // 還原頂部條前的版面（派工 15:25）
+        this.titleLb.node.active = true;
+        this.place(this.hintLb.node, 0.05, 0.76, 0.9, 0.08);
+        this.place(this.timerLb.node, 0.72, 0.9, 0.24, 0.06);
+        this.playExitBtn.active = false;
     }
 
     /** 專屬玩法結束：依玩法回報的成敗與加成，沿用該玩法指定的舊機制經驗結算 */

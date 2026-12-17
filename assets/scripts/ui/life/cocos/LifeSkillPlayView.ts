@@ -75,6 +75,8 @@ export class LifeSkillPlayView {
     private readonly clock = new SkillPlayClock();
     /** 開局「點一下開始」覆蓋層（第一下點擊後隱藏） */
     private readonly startTap: Node;
+    /** 頂部條模式（派工 15:25）：進度列在頂部條，玩法區無說明列 */
+    private readonly topMode: boolean;
     private readonly loaded: string[] = [];
     private alive = true;
 
@@ -89,14 +91,18 @@ export class LifeSkillPlayView {
         private readonly t: Translate,
         rng: () => number,
         private readonly onEnd: (r: PlayResult) => void,
+        /** 頂部條（派工 15:25）：給定時進度列移到這條上，玩法區全給玩法；比例相對於 parent */
+        topBar?: readonly [number, number, number, number],
     ) {
         this.inst = entry.create(rng);
+        this.topMode = topBar !== undefined;
         const pui = parent.getComponent(UITransform)!;
         this.area = newUiNode('SkillPlayArea', parent);
         placeBox(this.area, rect[0] * pui.width, rect[1] * pui.height, rect[2] * pui.width, rect[3] * pui.height);
         const aw = this.area.getComponent(UITransform)!.width;
-        // 共用版面：上方 20% 是說明字區（狀態＋特色），玩法圖案與操作鈕全部縮進下方 80%，互不重疊
-        const ah = this.area.getComponent(UITransform)!.height * PLAY_BAND;
+        // 共用版面：一般模式上方 20% 是說明字區（狀態＋特色），玩法圖案與操作鈕縮進下方 80%；頂部條模式玩法區全高
+        const band = this.topMode ? 1 : PLAY_BAND;
+        const ah = this.area.getComponent(UITransform)!.height * band;
         for (const a of entry.def.art) {
             const n = newUiNode(a.id, this.area);
             placeBox(n, a.fx * aw, a.fy * ah, a.fw * aw, a.fh * ah);
@@ -169,20 +175,40 @@ export class LifeSkillPlayView {
             if (this.clock.startByTap()) tap.active = false;
         });
         this.startTap = tap;
-        const sbox = newUiNode('Status', this.area);
-        placeBox(sbox, 0.02 * aw, ah + 0.1 * ah / PLAY_BAND, 0.96 * aw, 0.1 * ah / PLAY_BAND);
-        this.statusLb = makeLabel(sbox, 'Text', 24, C_TEXT, 'left');
-        fitLabel(this.statusLb, 0.96 * aw, 0.1 * ah / PLAY_BAND);
-        const tbox = newUiNode('Twist', this.area);
-        placeBox(tbox, 0.02 * aw, ah, 0.96 * aw, 0.1 * ah / PLAY_BAND);
-        this.twistLb = makeLabel(tbox, 'Text', 24, C_SUB, 'left');
-        fitLabel(this.twistLb, 0.96 * aw, 0.1 * ah / PLAY_BAND);
-        // 共用進度條：固定在狀態列右端（有 view.progress 才畫）
-        this.barW = 0.3 * aw;
-        const bnode = newUiNode('ProgressBar', this.area);
-        placeBox(bnode, 0.68 * aw, ah + 0.1 * ah / PLAY_BAND + (0.1 * ah / PLAY_BAND - this.barH) / 2, this.barW, this.barH);
-        this.barG = bnode.addComponent(Graphics);
-        bnode.active = false;
+        if (topBar && this.topMode) {
+            // 頂部條：左邊進度字＋下方進度列；說明、剩餘時間、退出由面板放在同一條上
+            const pw = pui.width, ph = pui.height;
+            const tx = topBar[0] * pw - rect[0] * pw, ty = topBar[1] * ph - rect[1] * ph;
+            const tw = topBar[2] * pw, th = topBar[3] * ph;
+            const sbox = newUiNode('Status', this.area);
+            placeBox(sbox, tx + 0.01 * tw, ty + th * 0.42, tw * 0.4, th * 0.56);
+            this.statusLb = makeLabel(sbox, 'Text', 24, C_TEXT, 'left');
+            fitLabel(this.statusLb, tw * 0.4, th * 0.56);
+            // 頂部條模式不另畫「特色」列：特色併入進度字後面（render 處理）
+            const tbox = newUiNode('Twist', this.area);
+            placeBox(tbox, 0, 0, 1, 1);
+            this.twistLb = makeLabel(tbox, 'Text', 24, C_SUB, 'left');
+            this.barW = tw * 0.36;
+            const bnode = newUiNode('ProgressBar', this.area);
+            placeBox(bnode, tx + 0.01 * tw, ty + 0.08 * th, this.barW, this.barH);
+            this.barG = bnode.addComponent(Graphics);
+            bnode.active = false;
+        } else {
+            const sbox = newUiNode('Status', this.area);
+            placeBox(sbox, 0.02 * aw, ah + 0.1 * ah / PLAY_BAND, 0.96 * aw, 0.1 * ah / PLAY_BAND);
+            this.statusLb = makeLabel(sbox, 'Text', 24, C_TEXT, 'left');
+            fitLabel(this.statusLb, 0.96 * aw, 0.1 * ah / PLAY_BAND);
+            const tbox = newUiNode('Twist', this.area);
+            placeBox(tbox, 0.02 * aw, ah, 0.96 * aw, 0.1 * ah / PLAY_BAND);
+            this.twistLb = makeLabel(tbox, 'Text', 24, C_SUB, 'left');
+            fitLabel(this.twistLb, 0.96 * aw, 0.1 * ah / PLAY_BAND);
+            // 共用進度條：固定在狀態列右端（有 view.progress 才畫）
+            this.barW = 0.3 * aw;
+            const bnode = newUiNode('ProgressBar', this.area);
+            placeBox(bnode, 0.68 * aw, ah + 0.1 * ah / PLAY_BAND + (0.1 * ah / PLAY_BAND - this.barH) / 2, this.barW, this.barH);
+            this.barG = bnode.addComponent(Graphics);
+            bnode.active = false;
+        }
         this.render();
     }
 
@@ -352,8 +378,14 @@ export class LifeSkillPlayView {
     private render(): void {
         const v = this.inst.view();
         for (const s of v.parts) this.applyPart(s);
-        this.statusLb.string = this.t(v.statusKey, ...v.statusArgs);
-        this.twistLb.string = v.twistKey ? this.t(v.twistKey, ...v.twistArgs) : '';
+        const twist = v.twistKey ? this.t(v.twistKey, ...v.twistArgs) : '';
+        if (this.topMode) {
+            this.statusLb.string = this.t(v.statusKey, ...v.statusArgs) + (twist ? `  ·  ${twist}` : '');
+            this.twistLb.string = '';
+        } else {
+            this.statusLb.string = this.t(v.statusKey, ...v.statusArgs);
+            this.twistLb.string = twist;
+        }
         const bn = this.barG.node;
         const has = v.progress !== undefined;
         if (bn.active !== has) bn.active = has;
