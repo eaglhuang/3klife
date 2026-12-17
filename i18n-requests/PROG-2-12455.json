@@ -16,6 +16,27 @@
       "note": "戰果頁（打贏／沒打贏／戰報）用字。"
     },
     {
+      "key": "ui.bresult.title.win.exclaim",
+      "zhTW": "戰鬥勝利！",
+      "screen": "battle_result",
+      "maxWidth": 6,
+      "note": "戰果頁打贏標題（改版後用此 ID；舊 ui.bresult.title.win 保留給其他用途）。"
+    },
+    {
+      "key": "ui.bresult.cause.head",
+      "zhTW": "首功武將：{0}",
+      "screen": "battle_result",
+      "maxWidth": 12,
+      "note": "戰果頁打贏主頁：首功武將名字，{0}＝武將名。"
+    },
+    {
+      "key": "ui.bresult.cause.line",
+      "zhTW": "勝因：{0}",
+      "screen": "battle_result",
+      "maxWidth": 40,
+      "note": "戰果頁打贏主頁：勝因句，{0}＝戰況模板句（由結算數字產生）。"
+    },
+    {
       "key": "ui.bresult.title.lose",
       "zhTW": "這次沒打贏",
       "screen": "battle_result",

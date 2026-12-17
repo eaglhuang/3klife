@@ -76,6 +76,9 @@ export interface BattleResultView {
     stats: ResultStatInput[];
     whyLabel: string;
     why: string;
+    /** 打贏主頁的首功武將卡：有首功武將才有；勝因句由戰況模板（report.why）產生 */
+    firstHead: string | null;
+    cause: string | null;
     replayAllowed: boolean;
 }
 
@@ -115,9 +118,14 @@ export function battleResultView(input: BattleResultInput, mode: ResultMode, t: 
     const win3 = outcome === 'win' && stars >= 3;
     const shown = input.exp.slice(0, Math.max(0, expRows));
     const rest = input.exp.length - shown.length;
+    // 首功武將：有 mvp 才顯示；勝因句走戰況模板（safeWhyLine 會擋住與勝負矛盾的句子）
+    const mvp = outcome === 'win' ? input.exp.find((e) => e.mvp) : undefined;
+    const firstHead = mvp ? t('ui.bresult.cause.head', mvp.name) : null;
+    const cause = firstHead ? t('ui.bresult.cause.line', safeWhyLine(outcome, input.report.why, t)) : null;
     return {
+        firstHead, cause,
         outcome, mode,
-        title: t(outcome === 'win' ? (win3 ? 'ui.bresult.title.win3' : 'ui.bresult.title.win') : outcome === 'lose' ? 'ui.bresult.title.lose' : 'ui.bresult.title.draw'),
+        title: t(outcome === 'win' ? (win3 ? 'ui.bresult.title.win3' : 'ui.bresult.title.win.exclaim') : outcome === 'lose' ? 'ui.bresult.title.lose' : 'ui.bresult.title.draw'),
         stars: outcome === 'win' ? [stars >= 1, stars >= 2, stars >= 3] : [],
         heroId: input.heroId,
         // 主將說的話若與勝負矛盾（輸了卻說打完了）就不放
