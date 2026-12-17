@@ -133,13 +133,14 @@ import { CivilianStreetLayer } from '../../civilian/CivilianStreetLayer';
 import { parseStreetPasserbyBackfillConfig, planStreetPasserbyVisible } from '../../civilian/StreetPasserbyBackfill';
 import { PasserbyTalkLayer } from '../../civilian/PasserbyTalkLayer';
 import { passerbyOccupation, type PasserbyTalkConfig, type TalkRect } from '../../civilian/PasserbyTalkModel';
+import { passerbyQHeadPath } from '../../civilian/PasserbyQHead';
 import { shopkeeperSpeaker } from '../../../core/dialogue/ShopkeeperLines';
 import { UxPage } from '../../coreux/UxPage';
 import { shopRosterScreen, type ShopRosterView } from '../../coreux/ShopRosterLayout';
 import { SHOP_ROSTER_ENABLED, shopRoster } from '../LifeShopRoster';
 import {
-    classifyGrabDrop, GRAB_IDLE, grabLineSituation, pairKey, pickGrabLine, stepGrabGesture,
-    type GrabCandidate, type GrabDropConfig, type GrabGesture, type GrabLineFile, type GrabOutcome,
+    classifyGrabDrop, GRAB_IDLE, grabLineSituation, pairKey, stepGrabGesture,
+    type GrabCandidate, type GrabDropConfig, type GrabGesture, type GrabOutcome,
 } from '../LifeGrabDrop';
 import lifeGrabDropJson from '../../../../resources/data/life-grab-drop.json';
 import { shopKeeperBusyFallback, shopKeeperSurname } from './LifeShopKeeperText';
@@ -148,6 +149,9 @@ import passerbyTalkJson from '../../../../resources/data/street-passerby-talk.js
 import shopEntryJson from '../../../../resources/data/life-shop-entry.json';
 import { shopEntryOf, type ShopEntryFile } from '../LifeShopEntry';
 import { shopEntryScreen, type ShopEntryView } from '../../coreux/ShopEntryLayout';
+import { DAILY_LOBBY_DIR, GeneralLineService, generalLineAddress, generalLinePath } from '../../../core/dialogue/GeneralLineService';
+/** 抓放台詞資料夾（中台 #4871）：data/grabdrop/<武將 id> */
+const GRAB_LINES_DIR = 'data/grabdrop';
 import streetPasserbyJson from '../../../../resources/data/street-passerby-backfill.provisional.json';
 
 const { ccclass } = _decorator;
@@ -300,8 +304,8 @@ export class LifeProtoScene extends Component {
     private grabIgnoreEnd = false;
     private grabCooldowns = new Map<string, number>();
     /** 中台的抓放台詞檔（每人一檔）：null＝讀不到，用備援 */
-    private grabFiles = new Map<string, GrabLineFile | null>();
-    private grabSeq = 0;
+    /** 武將台詞共用讀取器（抓放、店舖進入…）；只讀繁中，讀不到用備援 */
+    private readonly generalLines = new GeneralLineService({ locale: () => services().i18n.currentLocale });
     private btnBack: Node | null = null;
     /** 右上角府庫條（黃金、銀兩）；設定讀取失敗時為 null */
     private treasuryBar: LifeTreasuryBar | null = null;
@@ -545,7 +549,8 @@ export class LifeProtoScene extends Component {
         this.spawnActors();
         // 市井路人（P23-N04）：排在角色層底下，地面帶上緩步走動
         this.civilians = CivilianStreetLayer.create(this.worldNode, this.layout.headH * 0.8, undefined, this.actorLayer,
-            (i) => PASSERBY_TALK.glyph[passerbyOccupation(PASSERBY_TALK, i)] ?? '');
+            (i) => PASSERBY_TALK.glyph[passerbyOccupation(PASSERBY_TALK, i)] ?? '',
+            (i) => passerbyQHeadPath(passerbyOccupation(PASSERBY_TALK, i)));
         this.civilians.place(this.layout.ground);
         this.buildPasserbyTalk();
         this.backfillPasserby();
@@ -1423,18 +1428,32 @@ export class LifeProtoScene extends Component {
 
     /** 讀中台的抓放台詞檔：data/grabdrop/<武將 id>；讀不到記為 null，之後一律用備援 */
     private loadGrabFile(realId: string): void {
-        if (this.grabFiles.has(realId)) return;
-        this.grabFiles.set(realId, null);
-        resources.load(`data/grabdrop/${realId}`, JsonAsset, (err, asset) => {
-            if (err || !asset) return;
-            this.grabFiles.set(realId, asset.json as GrabLineFile);
-        });
+        if (!this.generalLines.hasFile(GRAB_LINES_DIR, realId)) {
+            this.generalLines.setFile(GRAB_LINES_DIR, realId, null);
+            resources.load(generalLinePath(GRAB_LINES_DIR, realId), JsonAsset, (err, asset) => {
+                if (err || !asset) return;
+                this.generalLines.setFile(GRAB_LINES_DIR, realId, asset.json);
+            });
+        }
+        // 日常台詞（中台 daily-lobby-1217）：丟到人時的中間備援
+        if (!this.generalLines.hasFile(DAILY_LOBBY_DIR, realId)) {
+            this.generalLines.setFile(DAILY_LOBBY_DIR, realId, null);
+            resources.load(generalLinePath(DAILY_LOBBY_DIR, realId), JsonAsset, (err, asset) => {
+                if (err || !asset) return;
+                this.generalLines.setFile(DAILY_LOBBY_DIR, realId, asset.json);
+            });
+        }
+    }
+
+    /** 丟到人時的日常問候：讀中台日常檔（只繁中，缺就 null） */
+    private dailyGreet(a: Actor): string | null {
+        const addr = generalLineAddress('daily', 'greet');
+        return this.generalLines.line(addr.dir, this.realIdOfActor(a.id), addr.keys);
     }
 
     /** 抓放台詞：有檔用檔，沒有用備援（備援寫在 cocos 層，不寫死在純邏輯） */
     private grabLine(a: Actor, situation: string | null, fallback: string | null): string | null {
-        const file = this.grabFiles.get(this.realIdOfActor(a.id)) ?? null;
-        const picked = situation ? pickGrabLine(file, situation, this.grabSeq++) : null;
+        const picked = situation ? this.generalLines.line(GRAB_LINES_DIR, this.realIdOfActor(a.id), ['lines', situation]) : null;
         return picked ?? fallback;
     }
 
@@ -1495,7 +1514,7 @@ export class LifeProtoScene extends Component {
                 const target = this.actors.find((t) => t.id === o.targetId);
                 this.chatTaps.set(a.id, n + 1);
                 stay();
-                say(a, this.grabLine(a, grabLineSituation(o, o.relation), this.t(actorChatKey(a.id, n))) ?? '');
+                say(a, this.grabLine(a, grabLineSituation(o, o.relation), this.dailyGreet(a) ?? this.t(actorChatKey(a.id, n))) ?? '');
                 if (target) {
                     this.flashActor(target);
                     this.grabCooldowns.set(pairKey(a.id, o.targetId), cfg.pairCooldownSec);

@@ -7,6 +7,7 @@ import {
     LordInteractionController,
     buildInteractionView,
     describeEffects,
+    fillHeadline,
     lordTone,
     resolveVariant,
     type FactionStatTable,
@@ -177,6 +178,29 @@ export function createLordInteractionSuite(): TestSuite {
         const view = buildInteractionView(gift, lord, (k) => k);
         assert.equals('avatar', view.portrait.kind);
         assert.equals('worldStage.lord.line.honest.gift', view.opening);
+    });
+
+    suite.test('戰爭威脅內文：{actor} 用事件帶的值替換（PROG-2-12475）', () => {
+        const lord: LordProfile = { factionId: 'wei', surname: '曹', displayName: '曹操', factionColor: '#3a6ea5', traits: { aggression: 60, cunning: 60, honor: 40 } };
+        const war: LordInteractionEvent = { ...trader, headlineKey: 'world.event.war_declare_formal.headline', headlineVars: { actor: '魏' } };
+        const t = (key: string): string => (key === 'world.event.war_declare_formal.headline' ? '{actor}向主公下了戰書' : key);
+        assert.equals('魏向主公下了戰書', buildInteractionView(war, lord, t).body);
+    });
+
+    suite.test('戰爭威脅內文：沒有名字時拿掉佔位字，句子不含 {actor}（PROG-2-12475）', () => {
+        const lord: LordProfile = { factionId: 'wei', surname: '曹', displayName: '曹操', factionColor: '#3a6ea5', traits: { aggression: 60, cunning: 60, honor: 40 } };
+        const war: LordInteractionEvent = { ...trader, headlineKey: 'world.event.war_declare_formal.headline' };
+        const t = (key: string): string => (key === 'world.event.war_declare_formal.headline' ? '{actor}向主公下了戰書' : key);
+        const body = buildInteractionView(war, lord, t).body;
+        assert.isFalse(body.includes('{'), '不留佔位字');
+        assert.equals('向主公下了戰書', body);
+    });
+
+    suite.test('fillHeadline：有值的替換、缺值的拿掉、沒有佔位字的原樣', () => {
+        assert.equals('舉兵問罪，指主公失信', fillHeadline('{actor}舉兵問罪，指主公失信', { actor: '' }));
+        assert.equals('派劉備來援', fillHeadline('派{name}來援', { name: '劉備' }));
+        assert.equals('向主公下了戰書', fillHeadline('{actor}向主公下了戰書', {}));
+        assert.equals('整軍迎戰', fillHeadline('整軍迎戰'));
     });
 
     return suite;

@@ -51,6 +51,11 @@ function setup(opts: { gold?: number; food?: number; troops?: number; level?: nu
     return { session, wallet };
 }
 
+/** 府庫黃金（EconomySaveSlice.treasury.gold）；測試用，只塞本測試會讀的欄位 */
+function setTreasuryGold(session: GameSession, gold: number): void {
+    (session as unknown as { _economy: unknown })._economy = { treasury: { gold, grain: 0 } };
+}
+
 function altarWith(session: GameSession, gems: { n: number }, buy: boolean): WishAltarController {
     const now = Date.UTC(2026, 2, 28, 5);
     return new WishAltarController({
@@ -218,14 +223,24 @@ export function createBattleAftermathSuite(): TestSuite {
         assert.equals(2000, session.military.cityTroops);
     });
 
-    suite.test('黃金上限隨太守府等級：Lv1 差 50 滿截斷，Lv2 全額入帳', async () => {
-        const lv1 = setup({ gold: 4950, level: 1 });
+    suite.test('黃金上限隨太守府等級：上限套在府庫黃金（不是轉蛋餘額）；府庫 4950 的 Lv1 差 50 滿截斷，Lv2 全額入帳', async () => {
+        const lv1 = setup({ gold: 1000, level: 1 });
+        setTreasuryGold(lv1.session, 4950);
         const r1 = await lv1.session.recordBattle(['lead-1'], 'player-win', {});
-        assert.equals(5000, lv1.wallet.gold);
+        assert.equals(1000 + 50, lv1.wallet.gold);
         assert.equals(REWARD.win.gold - 50, r1.aftermath?.goldTruncated);
-        const lv2 = setup({ gold: 4950, level: 2 });
+        const lv2 = setup({ gold: 1000, level: 2 });
+        setTreasuryGold(lv2.session, 4950);
         await lv2.session.recordBattle(['lead-1'], 'player-win', {});
-        assert.equals(4950 + REWARD.win.gold, lv2.wallet.gold);
+        assert.equals(1000 + REWARD.win.gold, lv2.wallet.gold);
+    });
+
+    suite.test('戰利黃金：轉蛋餘額 122438、府庫 0、戰利 150 → 入帳 150，不被截掉（上限只看府庫）', async () => {
+        const { session, wallet } = setup({ gold: 122438, level: 1 });
+        const result = await session.recordBattle(['lead-1'], 'player-win', {});
+        assert.equals(122438 + REWARD.win.gold, wallet.gold);
+        assert.equals(REWARD.win.gold, result.aftermath?.gold);
+        assert.equals(0, result.aftermath?.goldTruncated);
     });
 
     suite.test('戰利品進背包（random=0 全掉）；失敗不掉', async () => {

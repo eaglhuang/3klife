@@ -34,6 +34,12 @@ export function passerbyLinePath(locale: string, occupation: string): string {
     return `${PASSERBY_LINES_DIR}/${locale}/${occupation}`;
 }
 
+/** 12/17 中台路人台詞（只有繁體中文）：data/dialogue/npc-pool-1217/<職業>.json，內容包在 { job, lines } 裡 */
+export const PASSERBY_LINES_1217_DIR = 'data/dialogue/npc-pool-1217';
+export function passerbyLine1217Path(occupation: string): string {
+    return `${PASSERBY_LINES_1217_DIR}/${occupation}`;
+}
+
 interface Slot { path: string; locale: string; data: PasserbyLineFile }
 
 export class PasserbyLineService {
@@ -105,8 +111,12 @@ export class PasserbyLineService {
     private async _load(occupation: string): Promise<Slot | null> {
         const epoch = this._epoch;
         const want = this._deps.locale();
-        for (const locale of want === 'zh-TW' ? [want] : [want, 'zh-TW']) {
-            const path = passerbyLinePath(locale, occupation);
+        // 先試 12/17 中台台詞（只有繁中，且只在繁中時用）；找不到或格式不對，退回原本的 npc-pool
+        const candidates: { path: string; unwrap: boolean }[] = [];
+        if (want === 'zh-TW') candidates.push({ path: passerbyLine1217Path(occupation), unwrap: true });
+        for (const locale of want === 'zh-TW' ? [want] : [want, 'zh-TW']) candidates.push({ path: passerbyLinePath(locale, occupation), unwrap: false });
+        for (const cand of candidates) {
+            const path = cand.path;
             let raw: unknown = null;
             try { raw = await this._deps.loader.load(path); } catch { raw = null; }
             if (epoch !== this._epoch) {
@@ -114,7 +124,12 @@ export class PasserbyLineService {
                 return null;
             }
             if (raw === null || raw === undefined) continue;
-            const slot: Slot = { path, locale: want, data: raw as PasserbyLineFile };
+            const data = cand.unwrap ? (raw as { lines?: PasserbyLineFile }).lines : (raw as PasserbyLineFile);
+            if (!data || typeof data !== 'object' || Object.keys(data).length === 0) {
+                this._deps.loader.release(path);
+                continue;
+            }
+            const slot: Slot = { path, locale: want, data };
             this._slots.set(occupation, slot);
             const max = Math.max(1, this._deps.maxLoaded ?? 4);
             for (const [id, old] of Array.from(this._slots)) {

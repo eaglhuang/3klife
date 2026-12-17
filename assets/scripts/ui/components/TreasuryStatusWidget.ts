@@ -116,7 +116,10 @@ export class TreasuryStatusWidget extends Component {
             this.summaryLabel.string = t('ui.treasury.not_built');
             this.summaryLabel.color = NORMAL_COLOR;
         } else {
-            this.summaryLabel.string = t('ui.treasury.summary', String(view.treasuryGold), String(view.seasonGold));
+            // 下季薪為 0 時不用「−0」的舊句（句中帶負號）；新句走 i18n 申請檔 ui.treasury.summary_nopay，缺譯顯示中文
+            this.summaryLabel.string = view.seasonGold > 0
+                ? t('ui.treasury.summary', String(view.treasuryGold), String(view.seasonGold))
+                : services().i18n.tr('ui.treasury.summary_nopay', '府庫 {0} 黃金｜下季無薪水', String(view.treasuryGold));
             this.summaryLabel.color = view.lowTreasury ? LOW_COLOR : NORMAL_COLOR;
         }
         const detail: string[] = [];

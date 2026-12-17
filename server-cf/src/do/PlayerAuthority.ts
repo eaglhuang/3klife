@@ -36,8 +36,9 @@ import { decideConfigVer, loadConfigVersions } from '../commands/ConfigVersions'
 import { COMMAND_ARCHIVE_BATCH, DEFAULT_RETENTION, commandArchiveCutoff, commandArchiveKey, type RetentionPolicy } from '../retention/Retention';
 import { DEFAULT_COMMAND_POLICY, judgeBatch, refillCredit, type BatchAdjustment, type BatchAnomaly, type CommandPolicy } from '../commands/BatchJudge';
 import { DEFAULT_REPLAY_POLICY, runReplays, selectForReplay, type ReplayItem, type ReplayPolicy, type ReplayVerdict } from '../commands/ReplayRunner';
-import { COMMAND_BATCH_MAX, type CommandBatchResponse, type CommandRecord, type DialogueLookupResponse } from '../../../assets/scripts/shared/api/ServerProtocol';
+import { COMMAND_BATCH_MAX, DEFAULT_SEED_BATCH_COUNT, SEED_BATCH_MAX, type CommandBatchResponse, type SeedBatchResponse, type CommandRecord, type DialogueLookupResponse } from '../../../assets/scripts/shared/api/ServerProtocol';
 import { RULE_VER } from '../../../assets/scripts/shared/api/RuleVersion';
+import { deriveLocalSeed } from '../../../assets/scripts/shared/api/LocalSeed';
 import { sha256Hex, validateBattleInputLog, type BattleInputLog } from '../../../assets/scripts/shared/battle/BattleInputLog';
 import { RANK_TICKET_TTL_MS, maxPlausibleKillScore, rankRosterHash, replayRankBattle, validateRankRoster, type RankRoster } from '../../../assets/scripts/core/systems/RankReplay';
 import type { RankBeginResponse, RankSubmitResponse } from '../../../assets/scripts/shared/api/ServerProtocol';
@@ -162,6 +163,7 @@ export class PlayerAuthority extends DurableObject<Env> {
             case '/api/v1/dialogue/report': return { kind: 'api', result: await this.dialogueLookup(req) };
             case '/api/v1/rank/begin': return { kind: 'api', result: await this.rankBegin(req) };
             case '/api/v1/rank/submit': return { kind: 'api', result: await this.rankSubmit(req) };
+            case '/api/v1/rng/seeds': return { kind: 'api', result: this.rngSeeds(req) };
             case '/api/v1/account/export': return this.accountExport(req);
             default: return { kind: 'fail', code: 'E104', message: `${req.path} 尚未開放` };
         }
@@ -285,7 +287,15 @@ export class PlayerAuthority extends DurableObject<Env> {
         for (const row of rows) {
             const ref = row.record.seedRef;
             if (!ref) continue;
-            if (ref.kind === 'local') { seeds.set(row.seq, ref.seed); continue; }
+            if (ref.kind === 'local') {
+                const bad = this.checkLocalSeed(row.seq, ref.seed);
+                if (bad) {
+                    anomalies.push({ code: API_ERRORS.SEED_ORDER_VIOLATION.code, detail: { seq: row.seq, ...bad } });
+                    badSeed.add(row.seq);
+                }
+                seeds.set(row.seq, ref.seed);
+                continue;
+            }
             const batch = sql.exec<{ seeds_json: string; used_upto: number }>('SELECT seeds_json, used_upto FROM seed_batch WHERE batch_id = ?', ref.batchId).toArray()[0];
             const list = batch ? JSON.parse(batch.seeds_json) as (string | number)[] : [];
             if (!batch || !Number.isInteger(ref.index) || ref.index < 0 || ref.index >= list.length) {
@@ -604,6 +614,57 @@ export class PlayerAuthority extends DurableObject<Env> {
 
     private okResult<T>(reqId: string, result: T, now: number, saveRev: number, aRev: number): ApiOk<T> {
         return { v: API_PROTOCOL_VERSION, reqId, ok: true, saveRev, aRev, serverTime: now, result };
+    }
+
+    // ── 預發種子（PROG-2-12472，SRV-01 第 6.1 節、SRV-06 第 5.4 節） ──
+
+    /**
+     * 發一批 B 級種子（uint32）並綁用途。同用途還有沒用完的批次就回同一批與進度，
+     * 不另發：否則改包過的客戶端可以反覆領新種子、先試算再挑好結果。
+     */
+    private rngSeeds(req: AuthorityRequest): ApiResult {
+        const now = this.clock.now();
+        const body = asRecord(req.body);
+        const purpose = typeof body.purpose === 'string' && SEED_PURPOSE_RE.test(body.purpose) ? body.purpose : '';
+        if (!purpose) return this.failResult(req.reqId, API_ERRORS.INVALID_SCHEMA, 'purpose 格式錯誤', now);
+        const count = body.count === undefined ? DEFAULT_SEED_BATCH_COUNT : body.count;
+        if (typeof count !== 'number' || !Number.isInteger(count) || count < 1 || count > SEED_BATCH_MAX) {
+            return this.failResult(req.reqId, API_ERRORS.INVALID_SCHEMA, `count 須為 1～${SEED_BATCH_MAX} 的整數`, now);
+        }
+        const sql = this.ctx.storage.sql;
+        type Row = { batch_id: string; seeds_json: string; issued_at: number; used_upto: number };
+        const open = sql.exec<Row>('SELECT batch_id, seeds_json, issued_at, used_upto FROM seed_batch WHERE purpose = ? ORDER BY issued_at DESC, rowid DESC', purpose)
+            .toArray()
+            .find(r => r.used_upto < (JSON.parse(r.seeds_json) as unknown[]).length - 1);
+        if (open) {
+            const result: SeedBatchResponse = { batchId: open.batch_id, purpose, seeds: JSON.parse(open.seeds_json) as number[], usedUpto: open.used_upto, issuedAt: open.issued_at, serverTime: now };
+            return this.rankOk(req.reqId, result, now);
+        }
+        const buf = new Uint32Array(count);
+        crypto.getRandomValues(buf);
+        const list = Array.from(buf);
+        const batchId = `sb-${randomHex(12)}`;
+        sql.exec('INSERT INTO seed_batch (batch_id, purpose, seeds_json, issued_at, used_upto) VALUES (?, ?, ?, ?, -1)', batchId, purpose, JSON.stringify(list), now);
+        const result: SeedBatchResponse = { batchId, purpose, seeds: list, usedUpto: -1, issuedAt: now, serverTime: now };
+        return this.rankOk(req.reqId, result, now);
+    }
+
+    /**
+     * 本機種子檢查（第 6.1 節第 4 條）：以最新一批預發種子為準。
+     * 還沒領過、最新一批還沒用完、或與 deriveLocalSeed(最後一個, seq) 不符，回異常原因；合格回 undefined。
+     * 命令用途與批次用途的比對要等命令→用途對照（SRV-14 seedPurpose），本卡先不分用途。
+     */
+    private checkLocalSeed(seq: number, seed: unknown): { reason: string; expected?: number } | undefined {
+        const latest = this.ctx.storage.sql.exec<{ seeds_json: string; used_upto: number }>(
+            'SELECT seeds_json, used_upto FROM seed_batch ORDER BY issued_at DESC, rowid DESC LIMIT 1',
+        ).toArray()[0];
+        if (!latest) return { reason: 'no_issued_batch' };
+        const list = JSON.parse(latest.seeds_json) as unknown[];
+        if (latest.used_upto < list.length - 1) return { reason: 'issued_seed_available' };
+        const last = list[list.length - 1];
+        if (typeof last !== 'number' || !Number.isInteger(last) || last < 0 || last > 0xffffffff) return { reason: 'issued_seed_not_uint32' };
+        const expected = deriveLocalSeed(last, seq);
+        return seed === expected ? undefined : { reason: 'local_seed_mismatch', expected };
     }
 
     // ── 全球排行（PROG-2-11676，SRV-03 第 3.2 節） ──
@@ -1027,6 +1088,9 @@ export class PlayerAuthority extends DurableObject<Env> {
         }
     }
 }
+
+/** 種子批次用途格式（SRV-06 第 5.4 節） */
+const SEED_PURPOSE_RE = /^[a-z][a-z0-9_.-]{0,31}$/;
 
 function randomHex(bytes: number): string {
     const buf = new Uint8Array(bytes);
