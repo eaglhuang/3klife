@@ -158,9 +158,10 @@ export function createCoreUxCeremonyDrawSuite(): TestSuite {
         }
     });
 
-    suite.test('Wire：籤數就是現有籤表；有表就照現有 yearEndLot 抽；開關預設關', () => {
+    suite.test('Wire：籤表有 40 支（Antigravity v3）；也可傳入自訂籤表；開關預設關', () => {
         assert.isFalse(CEREMONY_DRAW_SWITCH.enabled);
-        assert.equals(YEAR_END_LOTS.length, drawLotCount());
+        assert.equals(40, drawLotCount());
+        assert.isTrue(drawLotOf(0.5) !== null);
         const lots = [{ grade: 'a', poem: ['b', 'c'], say: 'd' }];
         assert.equals('a', drawLotOf(0.99, undefined, lots)!.grade);
         assert.equals(1, drawLotCount(lots));
