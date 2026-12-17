@@ -1,0 +1,15 @@
+{
+ "schema": "trade.v1",
+ "generalId": "cao-zhang",
+ "lines": {
+  "open_shop": [],
+  "buy_goods": [
+   "這批貨看著結實，我收了，價錢公道就成！",
+   "好東西我識得，這匹馬的腿口我一摸就知道。"
+  ],
+  "sell_goods": [],
+  "haggle": [
+   "這價錢太高啦，我雖粗，帳可算得清楚呢！"
+  ]
+ }
+}

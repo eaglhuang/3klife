@@ -1,0 +1,11 @@
+{
+ "schema": "greet.v1",
+ "generalId": "deng-zhi",
+ "lines": {
+  "greet_friend": [],
+  "greet_friend_busy": [
+   "老朋友，點個頭就好，你先忙吧。",
+   "瞧你腳步匆匆，等你得空，我再找你。"
+  ]
+ }
+}

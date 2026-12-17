@@ -1,0 +1,13 @@
+{
+ "schema": "shopkeeper.v1",
+ "generalId": "dong-yun",
+ "lines": {
+  "tavern": [],
+  "teahouse": [
+   "董大人光臨，這壺茶我先替您試過了，穩當。",
+   "茶要清，人也要清，這屋裡沒有您嫌的人。"
+  ],
+  "smithy": [],
+  "pharmacy": []
+ }
+}

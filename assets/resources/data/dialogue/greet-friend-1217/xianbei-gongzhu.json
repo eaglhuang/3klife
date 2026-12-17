@@ -1,0 +1,13 @@
+{
+ "schema": "greet.v1",
+ "generalId": "xianbei-gongzhu",
+ "lines": {
+  "greet_friend": [
+   "好久不見！草原的風把我吹到你這兒來了。"
+  ],
+  "greet_friend_busy": [
+   "你在忙呀，我不打擾，先走一步！",
+   "看你這麼專心，我騎馬繞過去，晚點再找你！"
+  ]
+ }
+}

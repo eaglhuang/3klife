@@ -1,0 +1,16 @@
+{
+ "schema": "shopkeeper.v1",
+ "generalId": "pan-jun",
+ "lines": {
+  "tavern": [],
+  "teahouse": [
+   "大人請上座，這壺茶沒有人情，只有公道價。"
+  ],
+  "smithy": [
+   "要打什麼只管說，工錢照官價，我不敢說情。"
+  ],
+  "pharmacy": [
+   "大人只談公事，那我就照章抓藥，不攀交情。"
+  ]
+ }
+}

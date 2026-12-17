@@ -1,0 +1,12 @@
+{
+ "schema": "greet.v1",
+ "generalId": "gongsun-zan",
+ "lines": {
+  "greet_friend": [],
+  "greet_friend_busy": [
+   "你忙你的，我先點個頭，改天再聊。",
+   "看你這麼忙，我就不打擾了，保重啊！",
+   "嗯，打個招呼就走，馬還在外頭等我呢。"
+  ]
+ }
+}

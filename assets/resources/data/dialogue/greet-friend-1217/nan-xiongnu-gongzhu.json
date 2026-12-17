@@ -1,0 +1,15 @@
+{
+ "schema": "greet.v1",
+ "generalId": "nan-xiongnu-gongzhu",
+ "lines": {
+  "greet_friend": [
+   "喲，是你呀！今天先說漢話還是胡話？",
+   "朋友，好久不見！快過來聊兩句。",
+   "看到你就開心，兩種話都想跟你說！"
+  ],
+  "greet_friend_busy": [
+   "哎，先不吵你，改天再聊！",
+   "看你忙，我就簡單招呼一聲。"
+  ]
+ }
+}
