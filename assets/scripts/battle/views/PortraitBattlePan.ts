@@ -1,6 +1,7 @@
 // 直屏戰場攝影機平移（只動橫向、邊界夾限、放手無慣性）。
 // 規則純計算在 shared/PortraitBattleCamera.ts；這裡只負責接觸控與套用到 Main Camera。
-import { BlockInputEvents, Button, Camera, Color, EventMouse, EventTouch, Input, Label, Node, Sprite, UITransform, Vec3, geometry, input, view } from 'cc';
+import { BlockInputEvents, Button, Camera, Color, EventMouse, EventTouch, Input, Label, Node, UITransform, Vec3, geometry, input, view } from 'cc';
+import { SolidBackground } from '../../ui/components/SolidBackground';
 import { beginPortraitPan, endPortraitPan, stepPortraitPan, portraitPanLimit, clampPortraitPan, PORTRAIT_PAN_IDLE, PortraitPanGesture } from '../shared/PortraitBattleCamera';
 
 export interface PortraitPanHost {
@@ -139,18 +140,19 @@ export function buildRecenterButton(canvas: Node, label: string, onClick: () => 
   const btn = new Node('PortraitRecenterBtn');
   btn.layer = canvas.layer;
   canvas.addChild(btn);
-  btn.setPosition(vis.width / 2 - 90, -vis.height / 2 + 230, 0);
+  // 放在鼓舞列正上方、靠右，不壓鼓舞列、出陣與結束回合
+  btn.setPosition(vis.width / 2 - 130, -vis.height / 2 + 455, 0);
   const tf = btn.addComponent(UITransform);
-  tf.setContentSize(150, 48);
-  const sprite = btn.addComponent(Sprite);
-  sprite.sizeMode = Sprite.SizeMode.CUSTOM;
-  sprite.color = new Color(40, 40, 40, 200);
+  tf.setContentSize(170, 56);
+  // 有底板的實體小鈕（SolidBackground 會畫出實色矩形，Sprite 沒有貼圖時不會顯示）
+  btn.addComponent(SolidBackground).color = new Color(58, 44, 24, 235);
   const labelNode = new Node('Label');
   labelNode.layer = canvas.layer;
   btn.addChild(labelNode);
   const lbl = labelNode.addComponent(Label);
   lbl.string = label;
-  lbl.fontSize = 20;
+  lbl.fontSize = 22;
+  lbl.color = new Color(255, 224, 136, 255);
   btn.addComponent(Button).node.on(Button.EventType.CLICK, onClick);
   return btn;
 }
