@@ -3168,7 +3168,7 @@
       },
       "bust": {
         "activeVersion": "0002",
-        "status": "review-pending",
+        "status": "integrated",
         "history": [
           {
             "version": "0001",
@@ -3181,7 +3181,7 @@
           {
             "version": "0002",
             "file": "busts/cao_cao__曹操__bust_0002.png",
-            "status": "review-pending",
+            "status": "integrated",
             "sha256": "f7e9b4c4ca68b656f840aec4542b7280c85ad65800076b06ac9ce71e62eea85c",
             "canvas": "600x540 RGBA",
             "sourceStandingFile": "standing/cao_cao__曹操__standing_0002.png",
@@ -3261,7 +3261,7 @@
       },
       "battle": {
         "activeVersion": "0003",
-        "status": "review-pending",
+        "status": "integrated",
         "history": [
           {
             "version": "0001",
@@ -3284,7 +3284,7 @@
           {
             "version": "0003",
             "file": "battle/cao_cao__曹操__battle_0003.png",
-            "status": "review-pending",
+            "status": "integrated",
             "sha256": "ad58fee1f1b3e7c29062579c4d7c952278bfd744c48425aa8e57f4a717670487",
             "canvas": "1086x1448 RGBA",
             "pose": "A",
