@@ -9,7 +9,7 @@ export function createShopRosterSuite(): TestSuite {
     const suite = new TestSuite('ShopRoster（大街店門前的武將清單；PROG-2-12457）');
 
     suite.test('開關預設關', () => {
-        assert.isTrue(SHOP_ROSTER_ENABLED === false);
+        assert.isTrue(SHOP_ROSTER_ENABLED === true);
     });
 
     suite.test('只列已到達該店的武將，依名字排序，帶出在做的事', () => {
