@@ -26,6 +26,7 @@ import { skillNameOf } from '../../core/systems/skill/SkillCatalog';
 import { parseLimitedPoolRates, parseLimitedPoolWindows } from '../../core/systems/LimitedPoolSchedule';
 import { expandLimitedPoolRotations, parseLimitedPoolRotations } from '../../core/systems/LimitedPoolRotation';
 import { _decorator, assetManager, AudioClip, BlockInputEvents, Button, Canvas, Color, Component, director, instantiate, JsonAsset, Label, LabelOutline, Mask, Node, Sprite, sys, tween, Tween, UIOpacity, UITransform, Widget, resources, input, Input, EventKeyboard, KeyCode } from 'cc';
+import { view as ccView, Vec3 } from 'cc';
 import { isChildSpeaker, pickChildLine } from '../../core/systems/HallChildLines';
 import { MindRequestPanel } from '../components/mind/MindRequestPanel';
 import { installAdaptiveResolution } from '../core/AdaptiveResolution';
@@ -255,6 +256,8 @@ import { mentorBorrowRows, type MentorBorrowRow } from '../core/MentorBorrowView
 import { OfficerPanelsController } from '../core/OfficerPanelsController';
 import { BLOODLINE_VIGNETTE_CELL_COUNT, bloodlineVignetteOpenLabel, bloodlineVignetteViewOf } from '../core/BloodlineVignetteText';
 import { installOfficerTierTable, type OfficerTierRow } from '../../core/systems/OfficerTierTable';
+import { fitSpanInside, pityLabelLeft } from '../core/GachaFitRules';
+import { MENTOR_TEN_PULL_TICKETS } from '../../core/systems/SupportTicketSources';
 import { shouldShowMentorUnlockPrompt } from '../../core/systems/MentorGuidance';
 import { buildPromotionHallGuide, buildRankUnlockPopupView, installOfficerFeatureUnlocks, lobbyActionLock, type LobbyActionLock, lockedActionToast, nextRankPreviewLine, PromotionHallGuide } from '../../core/systems/OfficerFeatureUnlocks';
 import { YEAR1_STRIP, year1StripTop } from '../core/Year1StripLayout';
@@ -2409,6 +2412,8 @@ export class LobbyScene extends Component {
         const session = services().session;
         const wallet = this._localGachaService.getWalletSnapshot();
         const leadId = session.leadGeneralId;
+        // 連線券湊滿十連時，商城與轉蛋項亮紅點（PROG-2-12389）
+        const mentorTenPullReady = this._localGachaService.getWalletSnapshot().mentorTickets >= MENTOR_TEN_PULL_TICKETS;
         const view = buildLobbyCityHubView({
             leadName: session.roster.find((g) => g.id === leadId)?.name ?? null,
             officerRank: officerDisplayOf(session.officerState).rankName,
@@ -2430,9 +2435,10 @@ export class LobbyScene extends Component {
             openCategory: this._cityHubCategory,
             actionLabels: {
                 sandtable: buildSandtableStatusLabel(session.sandtableStage, session.sandtableMarkersPlaced),
+                ...(mentorTenPullReady ? { gacha: `${this._academyText('ui.lobby.menu.gacha', '轉蛋')} ●` } : {}),
                 academy: session.isAcademyActive ? this._academyText('ui.academy.flow.lobby.menu_resume', '學府修業中') : this._academyText('ui.academy.flow.lobby.menu', '學府'),
             },
-            categoryBadges: session.isAcademyActive ? { nurture: ' ●' } : undefined,
+            categoryBadges: { ...(session.isAcademyActive ? { nurture: ' ●' } : {}), ...(mentorTenPullReady ? { shop: ' ●' } : {}) },
             officerTier: session.officerState.currentTier,
         });
         binder.setTexts(view.texts);
@@ -8945,6 +8951,57 @@ export class LobbyScene extends Component {
         }
     }
 
+    private readonly _gachaColumnHome = new WeakMap<Node, { pos: Vec3; scale: Vec3 }>();
+
+    /**
+     * 轉蛋畫面不超出畫面（PROG-2-12389）：保底條的字留在軌道內；右側欄的落點超出可視寬度右緣就整欄推回來。
+     * 算式在 GachaFitRules（純函式、有單測）；這裡只量節點與套位移，量不到就略過。
+     */
+    private _fitGachaScreenToCanvas(binder: UITemplateBinder): void {
+        try {
+            const trackNode = binder.getNode(GACHA_NODES.pityTrack);
+            const fillNode = binder.getNode(GACHA_NODES.pityFill);
+            const labelNode = binder.getNode(GACHA_NODES.pityFillLabel);
+            const track = trackNode?.getComponent(UITransform);
+            const fill = fillNode?.getComponent(UITransform);
+            const label = labelNode?.getComponent(UITransform);
+            if (trackNode && track && fill && labelNode && label) {
+                const trackLeft = trackNode.worldPosition.x - track.width * track.anchorX;
+                const left = trackLeft + pityLabelLeft(track.width, fill.width, label.width);
+                const p = labelNode.worldPosition;
+                labelNode.setWorldPosition(left + label.width * label.anchorX, p.y, p.z);
+            }
+            const column = binder.getNode('RightPanel');
+            if (!column) return;
+            // 先還原上一次的修正（切池後內容重載，從原位重新量），否則位移會越推越多
+            let home = this._gachaColumnHome.get(column);
+            if (!home) { home = { pos: column.position.clone(), scale: column.scale.clone() }; this._gachaColumnHome.set(column, home); }
+            column.setPosition(home.pos);
+            column.setScale(home.scale);
+            const visible = ccView.getVisibleSize();
+            let right = -Infinity;
+            let leftEdge = Infinity;
+            const walk = (node: Node): void => {
+                const ui = node.getComponent(UITransform);
+                if (ui && node.activeInHierarchy && node !== column) {
+                    const box = ui.getBoundingBoxToWorld();
+                    right = Math.max(right, box.xMax);
+                    leftEdge = Math.min(leftEdge, box.xMin);
+                }
+                node.children.forEach(walk);
+            };
+            walk(column);
+            if (!isFinite(right) || !isFinite(leftEdge)) return;
+            const fit = fitSpanInside({ left: leftEdge, right }, 0, visible.width, 8);
+            if (fit.dx === 0 && fit.scale === 1) return;
+            const wp = column.worldPosition;
+            column.setWorldPosition(new Vec3(wp.x + fit.dx, wp.y, wp.z));
+            if (fit.scale < 1) column.setScale(column.scale.x * fit.scale, column.scale.y * fit.scale, column.scale.z);
+        } catch (error) {
+            UCUFLogger.warn(LogCategory.UI, '[LobbyScene] 轉蛋畫面邊界修正略過', error);
+        }
+    }
+
     /** 資料載入前把模板寫死的保底進度與機率蓋成載入狀態，保底條歸零（#2811 第 6 項） */
     private _applyGachaLoadingState(host: UIScreenPreviewHost, pool: GachaPoolDef): void {
         const binder = host.binder;
@@ -10177,6 +10234,7 @@ export class LobbyScene extends Component {
         const track = binder.getNode(GACHA_NODES.pityTrack)?.getComponent(UITransform);
         const fill = binder.getNode(GACHA_NODES.pityFill)?.getComponent(UITransform);
         if (track && fill) fill.setContentSize(Math.max(0, track.width * view.pityRatio), fill.height);
+        this._fitGachaScreenToCanvas(binder);
         const heroId = gachaHeroIdOf(pool, dto);
         if (heroId) this._applyGachaBannerPortrait(binder.getNode(pool.art), heroId);
         raiseGachaWalletStrip(host.node);

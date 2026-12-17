@@ -378,7 +378,7 @@ import { EMPTY_PERFORMANCE, type BattlePerformance, type BattleRecordLike } from
 import { buildBattleSnapshot, type BattleSnapshot } from '../systems/BattleSnapshot';
 import { leaderboardEntryOf, rankLeaderboard, type LeaderboardMetric, type LeaderboardEntry } from '../systems/BattleLeaderboard';
 import { hasTacticNoteReward, milestoneBundleId } from '../systems/MilestoneRewards';
-import { graduationTicketClaim, loginTicketClaim, termTicketClaims, type SupportTicketClaim } from '../systems/SupportTicketSources';
+import { firstBattleTicketClaim, FIRST_BATTLE_TICKET_AMOUNT, graduationTicketClaim, loginTicketClaim, termTicketClaims, type SupportTicketClaim } from '../systems/SupportTicketSources';
 import { awakenHiddenFactors } from '../systems/HiddenFactorAwakening';
 import { captiveFemaleSourceOf, createPowRecord, createPrisonState, normalizePrisonState, captureMetaFields, prisonCapacityOf, prisonYieldOneSeason, resolvePowDecision, rollFutureReturns, rollPrisonTreasureDonors, type PowDecision, type PowRecord, type PowResolution, type PrisonState } from '../systems/PrisonerOfWar';
 import { createFemaleSource, normalizeFemaleSource, normalizeFemaleSourcesMap, type FemaleSource } from '../systems/FemaleSource';
@@ -820,6 +820,8 @@ export interface BattleRecordResult extends BattleSettlement {
     aftermathLines: string[];
     /** 實際入帳的傷兵與陣亡人數（新手保護封頂後的值；PROG-2-11831）；沒有出征帳本時省略 */
     sortieLossApplied?: { wounded: number; killed: number };
+    /** 這場戰鬥發的「第一場仗」連線券張數（PROG-2-12389）；只有第一次完成戰鬥才有，結算畫面據此顯示提示 */
+    firstBattleTickets?: number;
 }
 
 /** 心智台詞引用任務牆用的短名（PROG-2-9146） */
@@ -1310,6 +1312,8 @@ export class GameSession implements AcademyRecordPort {
     private _mainlineNurtureClearedOnce = false;
     /** 第一次打贏戰鬥後為 true（新手開場第四幕觸發）；舊檔依既有通關紀錄推算，存於 resources.firstBattleCleared */
     private _firstBattleCleared = false;
+    /** 第一次完成戰鬥的連線券已入帳（PROG-2-12389）；選填存檔欄位，舊檔缺欄位視為 false，進大廳會補發一次（冪等鍵保證不重複） */
+    private _firstBattleTicketGranted = false;
     /** 最近一次打完年終守城的年份（PROG-2-9426）；沒打過為 0，存於 resources.yearEndDefenseYear */
     private _yearEndDefenseYear = 0;
     /** 最近一次年終守城的結果，給年報用（PROG-2-9431）；存於 resources.yearEndDefenseResult */
@@ -3911,6 +3915,42 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /**
+     * 第一次完成戰鬥的連線券（PROG-2-12389）：入帳成功（或重送回「已領過」）才記旗標並存檔，回傳這次實際新發的張數。
+     * 冪等鍵固定，旗標只是快取；沒綁 API（純邏輯測試）或失敗就不記，下次進大廳／下一場會再試。
+     */
+    private async _claimFirstBattleTickets(): Promise<number> {
+        if (this._firstBattleTicketGranted || !this._rewardApi) return 0;
+        const claim = firstBattleTicketClaim();
+        try {
+            const res = await this._rewardApi.cmd('reward.claim', { bundleId: claim.bundleId, grantKey: claim.grantKey, source: claim.source });
+            if (isApiFail(res)) {
+                console.warn(`[GameSession] 第一場連線券領取失敗 ${res.errorCode} ${res.message}`);
+                return 0;
+            }
+            this._firstBattleTicketGranted = true;
+            const replayed = res.replayed === true || (res.result as { replayed?: boolean } | undefined)?.replayed === true;
+            return replayed ? 0 : FIRST_BATTLE_TICKET_AMOUNT;
+        } catch (error) {
+            console.warn('[GameSession] 第一場連線券領取例外', error);
+            return 0;
+        }
+    }
+
+    /** 已打過戰鬥（打贏過、通關過、有戰鬥快照序號）但連線券還沒發的舊檔：進大廳時補發一次，回傳補發張數（PROG-2-12389） */
+    public async backfillFirstBattleTickets(): Promise<number> {
+        if (this._firstBattleTicketGranted) return 0;
+        if (!this._firstBattleCleared && this._clearedStageIds.length === 0 && this._battleSerial === 0) return 0;
+        const granted = await this._claimFirstBattleTickets();
+        if (this._firstBattleTicketGranted && this._autoSave && this._save) await this.save();
+        return granted;
+    }
+
+    /** 第一場仗連線券是否已入帳（測試與介面判斷用） */
+    public get firstBattleTicketGranted(): boolean {
+        return this._firstBattleTicketGranted;
+    }
+
+    /**
      * 連線券免費來源（SUP-11）：逐份經 reward.claim 入帳（張數在 reward-config.json 的 BUNDLE_SUPPORT_TICKET_*）。
      * grantKey 讓重送冪等；沒綁 API（純邏輯測試）就不發；失敗只記警告、不擋結業或登入。
      */
@@ -4335,6 +4375,7 @@ export class GameSession implements AcademyRecordPort {
         this._autoNurtureTickets = 0;
         this._mainlineNurtureClearedOnce = false;
         this._firstBattleCleared = false;
+        this._firstBattleTicketGranted = false;
         this._yearEndDefenseYear = 0;
         this._yearEndDefenseResult = null;
         this._openingRedFaceShown = false;
@@ -5980,6 +6021,8 @@ export class GameSession implements AcademyRecordPort {
         // 連線券來源（SUP-11）：連續登入每滿 7 天 +1；冪等鍵含日期，同日重複登入不重領
         const loginTicket = loginTicketClaim(this._loginStreak.consecutiveDays, loginDayOf(epochMs));
         if (loginTicket) void this._claimSupportTickets([loginTicket]);
+        // 舊檔已打過第一仗卻沒領過連線券：進大廳補發一次（冪等鍵保證只入帳一次，PROG-2-12389）
+        void this.backfillFirstBattleTickets().catch((error) => console.warn('[GameSession] 第一場連線券補發例外', error));
         // 每日免費入學令已退場（PROG-2-9206）：入學令只由季結的 item.settlePeriodic 發放；登入日高水位仍保留給離線行為判斷與舊存檔相容
         const today = loginDayOf(epochMs);
         // 三國季報：換日首登才算（晨報一天只產生一次，用它的產生日判斷）；本季還沒有季報（新局、舊檔）時補合成
@@ -9236,8 +9279,10 @@ export class GameSession implements AcademyRecordPort {
         }
         await this._claimMilestoneNotes(settlement.entries);
         await this._claimQuickResolveWrits(result, options);
+        // 第一次完成戰鬥（勝負平皆算）送連線券 5 張，與開局錢包湊成一次十連（PROG-2-12389）
+        const firstBattleTickets = result === 'player-win' || result === 'enemy-win' || result === 'draw' ? await this._claimFirstBattleTickets() : 0;
         if (settlement.entries.length === 0) {
-            if ((clearChanged || firstClear || defenseFought || tallyChanged || comradeChanged || mercenaryChanged || officerChanged) && this._autoSave && this._save) {
+            if ((firstBattleTickets > 0 || clearChanged || firstClear || defenseFought || tallyChanged || comradeChanged || mercenaryChanged || officerChanged) && this._autoSave && this._save) {
                 await this.save();
             }
             if (firstClear) this._emit(GAME_SESSION_EVENTS.FirstBattleCleared, undefined);
@@ -9245,7 +9290,7 @@ export class GameSession implements AcademyRecordPort {
             const early = this._applySortieCost(result, options);
             const earlyAftermath = early.outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(early.outcomeKind, early.lostTroopsApplied, options.defense, early.sortieLoss) : undefined;
             if ((earlyAftermath || early.sortieCost) && this._autoSave && this._save) await this.save();
-            return { ...settlement, awakenings: [], captureNotices: [], aftermath: earlyAftermath, aftermathLines: earlyAftermath ? formatAftermathLines(earlyAftermath) : [], ...(early.sortieCost ? { military: this.military } : {}), ...(early.sortieLossApplied ? { sortieLossApplied: early.sortieLossApplied } : {}) };
+            return { ...settlement, awakenings: [], captureNotices: [], aftermath: earlyAftermath, aftermathLines: earlyAftermath ? formatAftermathLines(earlyAftermath) : [], ...(firstBattleTickets > 0 ? { firstBattleTickets } : {}), ...(early.sortieCost ? { military: this.military } : {}), ...(early.sortieLossApplied ? { sortieLossApplied: early.sortieLossApplied } : {}) };
         }
         // 戰損一律回扣城市兵源（領地治理系統 2026-04-26 裁定第 2 點）：戰場有出征帳本用帳本，極速決戰用常數表推估
         const { outcomeKind, sortieCost, lostTroopsApplied, sortieLoss, sortieLossApplied } = this._applySortieCost(result, options);
@@ -9330,7 +9375,7 @@ export class GameSession implements AcademyRecordPort {
         const captured = this._applyGeneralCaptures(roster, options);
         roster = captured.roster;
 
-        const record: BattleRecordResult = { ...settlement, roster, discovery, awakenings, captureNotices: captured.notices, aftermath, aftermathLines: aftermath ? formatAftermathLines(aftermath) : [], ...(sortieCost ? { military: this.military } : {}), ...(sortieLossApplied ? { sortieLossApplied } : {}) };
+        const record: BattleRecordResult = { ...settlement, roster, discovery, awakenings, captureNotices: captured.notices, aftermath, aftermathLines: aftermath ? formatAftermathLines(aftermath) : [], ...(firstBattleTickets > 0 ? { firstBattleTickets } : {}), ...(sortieCost ? { military: this.military } : {}), ...(sortieLossApplied ? { sortieLossApplied } : {}) };
         this._roster.replaceAll(roster);
         this._clearLeadIfGone();
         this._settleDeaths(beforeRoster, roster, this._clock.state.totalSeasonsElapsed);
@@ -9840,6 +9885,7 @@ export class GameSession implements AcademyRecordPort {
                 autoNurtureTickets: this._autoNurtureTickets,
                 mainlineNurtureClearedOnce: this._mainlineNurtureClearedOnce,
                 firstBattleCleared: this._firstBattleCleared,
+                ...(this._firstBattleTicketGranted ? { firstBattleTicketGranted: true } : {}),
                 ...(this._yearEndDefenseYear > 0 ? { yearEndDefenseYear: this._yearEndDefenseYear } : {}),
                 ...(this._yearEndDefenseResult ? { yearEndDefenseResult: { ...this._yearEndDefenseResult } } : {}),
                 openingRedFaceShown: this._openingRedFaceShown,
@@ -10301,6 +10347,7 @@ export class GameSession implements AcademyRecordPort {
         this._openingRedFaceShown = normalizeFlag(snapshot.resources?.openingRedFaceShown)
             || (snapshot.resources?.firstBattleCleared === undefined && this._clearedStageIds.length > 0);
         this._mentorGuideDone = normalizeFlag(snapshot.resources?.mentorGuideDone);
+        this._firstBattleTicketGranted = this._firstBattleTicketGranted || normalizeFlag(snapshot.resources?.firstBattleTicketGranted);
         this._yearEndDefenseYear = normalizeYearEndDefenseYear(snapshot.resources?.yearEndDefenseYear);
         this._yearEndDefenseResult = normalizeYearEndDefenseResult(snapshot.resources?.yearEndDefenseResult);
         this._mentorUnlockPromptShown = normalizeFlag(snapshot.resources?.mentorUnlockPromptShown);

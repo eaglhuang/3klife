@@ -2494,6 +2494,12 @@ export class BattleUIBridge {
         for (const line of lossLines) this.appendLog(line);
         this.ctx.resultPopup?.appendDetails?.(lossLines);
       }
+      // 第一場仗連線券（PROG-2-12389）：與開局券湊成一次十連，告訴玩家可以去教官池
+      if ((settlement.firstBattleTickets ?? 0) > 0) {
+        const ticketLine = hlTranslate('battle.result.firstBattleTickets', '連線券 ×{0}，可以去教官池十連', settlement.firstBattleTickets ?? 0);
+        this.appendLog(ticketLine);
+        this.ctx.resultPopup?.appendDetails?.([ticketLine]);
+      }
       // 戰後獎懲（PROG-2-9149）：糧草／黃金／武將經驗／戰利品／兵源回扣／民心，寫日誌並加進結算細項
       const aftermathLines = settlement.aftermath ? formatAftermathLines(settlement.aftermath, this._lineTranslate) : (settlement.aftermathLines ?? []);
       for (const line of aftermathLines) this.appendLog(line);
