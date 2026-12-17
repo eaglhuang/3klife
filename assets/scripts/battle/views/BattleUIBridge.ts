@@ -584,7 +584,7 @@ export class BattleUIBridge {
     const bindNodeEvent = (node: Node | null | undefined, eventName: string, handler: (...args: any[]) => void): void => {
       if (!node) return;
       node.on(eventName, handler, this.scene);
-      this.unsubs.push(() => node.off(eventName, handler, this.scene));
+      this.unsubs.push(() => { if (node.isValid !== false) node.off(eventName, handler, this.scene); });
     };
 
     // PROG-2-9731：戰場 UI 演出調校表（名牌淡出、角標、奧義暫代大字、毒、治療時序）；毒字樣式一併套用
