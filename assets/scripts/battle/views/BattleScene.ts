@@ -33,6 +33,8 @@ import { BattleStartupInputGate } from './BattleStartupInputGate';
 import { BattleRotateGate } from './BattleRotateGate';
 import { PORTRAIT_BATTLE_CAMERA_SWITCH } from '../shared/PortraitBattleCamera';
 import { setBattleFixedHeightPolicy } from '../../ui/core/AdaptiveResolution';
+import { PortraitBattlePan, buildRecenterButton, isPointOnUi } from './PortraitBattlePan';
+import { battleTr } from '../../core/managers/BattleTr';
 import { lifespanCommandForBattleKind } from '../../core/systems/LifespanWiring';
 import { peekOrientationManager } from '../../ui/core/OrientationManager';
 import { loadDamageFonts, prewarmVfxPools, prewarmBattleAudioClips, loadEncounter, loadEnemyScale, createGeneral, loadGeneralConfig, buildUltimateSkills, buildTacticSummary, loadBattleSkillMetadata, buildBattleHandLoadout, buildTallyCards, resolveBattleSortieInput, buildOrderLoyalty, playerPowerOfGeneral } from './BattleSceneLoader';
@@ -52,7 +54,6 @@ import { EnemyIntentView } from './EnemyIntentView';
 import { TroopType } from '../../core/config/Constants';
 import { AI_USABLE_TYPES } from '../controllers/EnemyAI';
 import { battleTroopPreloadList } from '../shared/UnitPresentationConfig';
-import { battleTr } from '../../core/managers/BattleTr';
 import { localizeTallyCardLabels } from '../shared/TallyCardLabels';
 import { guardTicketJustUsed, withDefenseGuideFallback } from '../../core/systems/DefenseGuide';
 import { BattleUIBridge, createBattleSceneContext } from './BattleUIBridge';
@@ -514,6 +515,7 @@ export class BattleScene extends Component {
 
       this.boardRenderer?.setDeployHintFaction(Faction.Player);
       setupCameraForBoard(this.node.scene!, this.getCanvasNode());
+      if (PORTRAIT_BATTLE_CAMERA_SWITCH.enabled) this._attachPortraitPan();
       const labelCanvas = this.getCanvasNode();
       if (labelCanvas && !labelCanvas.getComponent(BattleLabelBatcher)) labelCanvas.addComponent(BattleLabelBatcher);
       this.unitRenderer =(ensureUnitRenderer(this.unitRenderer, this.node.scene, this.boardRenderer, this.getMainCamera(), canvas) ?? this.unitRenderer) as UnitRenderer;
@@ -754,7 +756,29 @@ export class BattleScene extends Component {
     this._startupGate = null;
   }
 
+  /** 直屏攝影機方案：拖曳平移與「回到我方」鈕（開關開時才接） */
+  private _portraitPan: PortraitBattlePan | null = null;
+
+  private _attachPortraitPan(): void {
+    const canvas = this.getCanvasNode();
+    const cam3d = this.getMainCamera();
+    const br = this.boardRenderer;
+    if (!canvas || !cam3d || !br || this._portraitPan) return;
+    const deployNode = (this._deployPanelRuntime as unknown as { node?: Node } | null)?.node ?? null;
+    this._portraitPan = new PortraitBattlePan({
+      canvas,
+      camNode: cam3d.node,
+      getCamera: () => this.getMainCamera(),
+      boardWorldWidth: br.cols * (br.cellSize + br.cellGap),
+      isOccupiedAt: (x, y) => isPointOnUi(canvas, x, y, deployNode ? [deployNode] : []) || this._raycastBoardCell(x, y) !== null,
+    });
+    this._portraitPan.attach();
+    buildRecenterButton(canvas, battleTr('battle.portrait.recenter', '回到我方'), () => this._portraitPan?.recenterToOwnSide());
+  }
+
   onDestroy(): void {
+    this._portraitPan?.detach();
+    this._portraitPan = null;
     peekOrientationManager()?.popLock('battle');
     if (PORTRAIT_BATTLE_CAMERA_SWITCH.enabled) setBattleFixedHeightPolicy(false);
     uninstallBattleSfxGate();
