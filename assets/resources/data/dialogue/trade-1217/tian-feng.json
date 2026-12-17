@@ -1,0 +1,15 @@
+{
+ "schema": "trade.v1",
+ "generalId": "tian-feng",
+ "lines": {
+  "open_shop": [],
+  "buy_goods": [
+   "這價錢我看不妥，早說過會吃虧，你偏不聽。",
+   "買是買了，這筆賬我早算過，你日後就明白。"
+  ],
+  "sell_goods": [],
+  "haggle": [
+   "這價太高，我早料到你要開這口，再降些吧。"
+  ]
+ }
+}

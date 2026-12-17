@@ -1,0 +1,15 @@
+{
+ "schema": "trade.v1",
+ "generalId": "huang-yue-ying",
+ "lines": {
+  "open_shop": [],
+  "buy_goods": [
+   "這塊木料紋理直，做齒輪正合適，我收了！"
+  ],
+  "sell_goods": [
+   "這具水碓省力又耐用，莊稼人用了都說好！",
+   "孔明看了都點頭的巧器，您買回去準不吃虧！"
+  ],
+  "haggle": []
+ }
+}
