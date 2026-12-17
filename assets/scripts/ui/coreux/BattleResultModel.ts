@@ -117,7 +117,7 @@ export function battleResultView(input: BattleResultInput, mode: ResultMode, t: 
     const rest = input.exp.length - shown.length;
     return {
         outcome, mode,
-        title: t(outcome === 'win' ? (win3 ? 'ui.bresult.title.win3' : 'ui.bresult.title.win') : outcome === 'lose' ? 'ui.bresult.title.lose' : 'ui.bresult.title.draw'),
+        title: t(outcome === 'win' ? (win3 ? 'ui.bresult.title.win3' : 'ui.bresult.title.win.exclaim') : outcome === 'lose' ? 'ui.bresult.title.lose' : 'ui.bresult.title.draw'),
         stars: outcome === 'win' ? [stars >= 1, stars >= 2, stars >= 3] : [],
         heroId: input.heroId,
         // 主將說的話若與勝負矛盾（輸了卻說打完了）就不放

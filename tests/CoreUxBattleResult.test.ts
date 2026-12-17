@@ -122,7 +122,7 @@ export function createCoreUxBattleResultSuite(): TestSuite {
         // 戰報全文第二行不進任何欄位
         assert.isTrue(!JSON.stringify(input).includes('戰報全文'));
         const v = battleResultView(input, 'main', t);
-        assert.equals('勝利', v.title);
+        assert.equals('戰鬥勝利！', v.title);
     });
 
     suite.test('轉接：輸——勝負說明放輸在哪裡，下一步建議放怎麼贏；沒有就不畫；不放星與獎勵', () => {

@@ -16,6 +16,13 @@
       "note": "戰果頁（打贏／沒打贏／戰報）用字。"
     },
     {
+      "key": "ui.bresult.title.win.exclaim",
+      "zhTW": "戰鬥勝利！",
+      "screen": "battle_result",
+      "maxWidth": 6,
+      "note": "戰果頁打贏標題（改版後用此 ID；舊 ui.bresult.title.win 保留給其他用途）。"
+    },
+    {
       "key": "ui.bresult.title.lose",
       "zhTW": "這次沒打贏",
       "screen": "battle_result",
