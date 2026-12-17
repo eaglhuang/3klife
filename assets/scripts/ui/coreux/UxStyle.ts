@@ -26,6 +26,10 @@ export const UX_BOX: Readonly<Record<UxBoxStyle, UxPaint>> = {
     bar: { fill: '#120b07', edge: '#8d6a35', line: 3, radius: 20 },
     barFill: { fill: '#e0a545', line: 0, radius: 16 },
     tubeBand: { fill: '#d9a548', line: 0, radius: 0 },
+    // 品質框色：R 藍、SR 紫、SSR 以上金（倉庫格子用）
+    rowR: { fill: '#3b2819', edge: '#4f86c8', line: 3, radius: 16 },
+    rowSR: { fill: '#3b2819', edge: '#9a6bd0', line: 3, radius: 16 },
+    rowSSR: { fill: '#3b2819', edge: '#e0b14a', line: 3, radius: 16 },
 };
 
 export const UX_BUTTON: Readonly<Record<UxButtonStyle, UxPaint & { text: string; sub: string }>> = {
@@ -35,6 +39,9 @@ export const UX_BUTTON: Readonly<Record<UxButtonStyle, UxPaint & { text: string;
     row: { ...UX_BOX.row, text: '#f8ecd2', sub: '#e6d2a8' },
     rowOn: { ...UX_BOX.rowOn, text: '#f8ecd2', sub: '#e6d2a8' },
     rowDone: { ...UX_BOX.rowDone, text: '#e6d2a8', sub: '#e6d2a8' },
+    rowR: { ...UX_BOX.rowR, text: '#f8ecd2', sub: '#e6d2a8' },
+    rowSR: { ...UX_BOX.rowSR, text: '#f8ecd2', sub: '#e6d2a8' },
+    rowSSR: { ...UX_BOX.rowSSR, text: '#f8ecd2', sub: '#e6d2a8' },
 };
 export const UX_DISABLED: UxPaint & { text: string } = { fill: '#30251d', edge: '#54452f', line: 3, radius: 18, text: '#8f8470' };
 export const UX_FRAME: UxPaint = { fill: '#1d130c', edge: '#8d6a35', line: 3, radius: 0 };
