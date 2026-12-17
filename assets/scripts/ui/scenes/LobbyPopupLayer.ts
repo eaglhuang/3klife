@@ -55,3 +55,11 @@ export function isPopupCovered(children: readonly LobbyLayerChild[], hostName: s
     const neutral = new Set(LOBBY_LAYER_NEUTRAL_NODES);
     return children.some((c, i) => i > idx && c.active && !neutral.has(c.name));
 }
+
+/** 要玩家做決定的彈窗：開著時不能再被日報之類的資訊頁蓋上去（日報蓋在俘虜處置上，選項看不到也點不到） */
+export const LOBBY_DECISION_POPUP_HOSTS: readonly string[] = ['PrisonerPopupHost', 'DaughterRouteHost', 'MarriageProposalHost'];
+
+/** 現在有沒有決定型彈窗開著；有的話日報不要自己跳出來（玩家之後仍可從信箱或「更多」手動開） */
+export function isDecisionPopupOpen(children: readonly LobbyLayerChild[]): boolean {
+    return children.some((c) => c.active && LOBBY_DECISION_POPUP_HOSTS.includes(c.name));
+}
