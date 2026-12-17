@@ -3,7 +3,7 @@ import { SCREEN_TIERS, findLandscapeOnlyHost, isHallIdle, parseTierTable, tierOf
 import { LOBBY_POPUP_HOST_ORDER } from '../assets/scripts/ui/scenes/LobbyPopupLayer';
 import * as fs from 'fs';
 import * as path from 'path';
-import { landscapeScaleFit, releaseParentWatch } from '../assets/scripts/ui/core/PortraitScaleFit';
+import { backdropSizeFor, landscapeScaleFit, releaseParentWatch } from '../assets/scripts/ui/core/PortraitScaleFit';
 import { TestSuite } from './TestRunner';
 
 /** 12/16 直式大廳閒置時 Canvas 上的常駐啟用節點；這些一定要標成 portrait，否則一進大廳就被遮罩擋住 */
@@ -39,11 +39,15 @@ export function createScreenOrientationTierSuite(): TestSuite {
         assert.equal(isHallIdle([...IDLE_ACTIVE, 'GeneralListPanel']), false);
         assert.equal(isHallIdle([...IDLE_ACTIVE, 'WarehouseHost']), false);
     });
-    suite.test('直屏整頁縮放：寬塞滿、高蓋滿畫布；橫屏不套', () => {
+    suite.test('直屏整頁縮放：等比（1920x1080 不拉長）、寬塞滿畫布；底色節點蓋滿畫布；橫屏不套', () => {
         const f = landscapeScaleFit(1080, 1920)!;
         assert.equal(f.scale, 0.5625);
         assert.equal(f.width * f.scale, 1080);
-        assert.equal(f.height * f.scale, 1920);
+        assert.equal(f.height, 1080);
+        assert.equal(f.width / f.height, 1920 / 1080);
+        const b = backdropSizeFor(1080, 1920, f.scale);
+        assert.equal(b.width * f.scale, 1080);
+        assert.equal(b.height * f.scale, 1920);
         assert.equal(landscapeScaleFit(1920, 1080), null);
     });
 

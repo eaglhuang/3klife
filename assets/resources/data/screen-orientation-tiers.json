@@ -29,6 +29,7 @@
     "InitialShowcaseHost": "portrait",
     "OfficerPageHost": "portrait",
     "OfficerHudHost": "portrait",
+    "ScoutPanelHost": "portrait",
     "YouthPickHost": "scalable",
     "DaughterRouteHost": "scalable",
     "MarriageProposalHost": "scalable",
