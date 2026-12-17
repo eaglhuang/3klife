@@ -3166,6 +3166,37 @@
         ],
         "activeVersion": "0002"
       },
+      "bust": {
+        "activeVersion": "0002",
+        "status": "review-pending",
+        "history": [
+          {
+            "version": "0001",
+            "file": "busts/cao_cao__曹操__bust_0001.png",
+            "status": "superseded",
+            "sha256": "6a49c2f0730f78663ee196b3b30ed49aa0b986c5e026770cbe5f37b2d1fa209d",
+            "canvas": "900x1000 RGBA",
+            "note": "既有未登錄舊候選，由核准 standing_0002 純裁切版本取代。"
+          },
+          {
+            "version": "0002",
+            "file": "busts/cao_cao__曹操__bust_0002.png",
+            "status": "review-pending",
+            "sha256": "f7e9b4c4ca68b656f840aec4542b7280c85ad65800076b06ac9ce71e62eea85c",
+            "canvas": "600x540 RGBA",
+            "sourceStandingFile": "standing/cao_cao__曹操__standing_0002.png",
+            "sourceStandingSha256": "4ecf0178f4825a7d1dccad0c113c1a7d2072d2a565668cce7c51877b8af09d5e",
+            "method": "crop-only; no redraw, rotation, resize or retouch",
+            "cropBox": {
+              "x": 242,
+              "y": 0,
+              "width": 600,
+              "height": 540
+            },
+            "note": "直接裁切核准 standing_0002，完整保留原髮型、頭飾、臉與服裝；下緣到完整胸甲底線，不含腰帶。高度低於 800px，待總 PM 確認解析度。"
+          }
+        ]
+      },
       "smallAvatar": {
         "activeVersion": "0002",
         "status": "review-pending",
@@ -3229,7 +3260,7 @@
         ]
       },
       "battle": {
-        "activeVersion": "0002",
+        "activeVersion": "0003",
         "status": "review-pending",
         "history": [
           {
@@ -3249,6 +3280,15 @@
             "canvas": "1024x1536 RGBA",
             "pose": "A",
             "qc": "250px preview: forward low lunge with diagonal sword strike; full figure, boots and straight blade visible; silhouette proportionally fitted within central 75% width; transparent RGBA; review candidate."
+          },
+          {
+            "version": "0003",
+            "file": "battle/cao_cao__曹操__battle_0003.png",
+            "status": "review-pending",
+            "sha256": "ad58fee1f1b3e7c29062579c4d7c952278bfd744c48425aa8e57f4a717670487",
+            "canvas": "1086x1448 RGBA",
+            "pose": "A",
+            "qc": "125px then 250px preview: full-body forward low lunge with two-handed long-sword strike; figure, boots and sword visible; sword axis reads straight; transparent RGBA; ground shadow removed."
           }
         ]
       }
