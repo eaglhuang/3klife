@@ -926,42 +926,42 @@
       "note": "說溜嘴的內心 OS"
     },
     {
-      "key": "ui.origin.opening.knight-errant.name",
+      "key": "ui.origin.opening.knight_errant.name",
       "zhTW": "遊俠",
       "screen": "origin-opening",
       "maxWidth": 2,
       "note": "出身名"
     },
     {
-      "key": "ui.origin.opening.knight-errant.npc",
+      "key": "ui.origin.opening.knight_errant.npc",
       "zhTW": "同伴",
       "screen": "origin-opening",
       "maxWidth": 2,
       "note": "撿到主角的人"
     },
     {
-      "key": "ui.origin.opening.knight-errant.find1",
+      "key": "ui.origin.opening.knight_errant.find1",
       "zhTW": "兄弟，昨天那一記翻身漂亮！就是醒來後連我都認不得了，喝酒不？",
       "screen": "origin-opening",
       "maxWidth": 30,
       "note": "撿人台詞一"
     },
     {
-      "key": "ui.origin.opening.knight-errant.find2",
+      "key": "ui.origin.opening.knight_errant.find2",
       "zhTW": "快別躺著了！官府的差役快追來了，咱們得趕緊換個地方躲躲！",
       "screen": "origin-opening",
       "maxWidth": 28,
       "note": "撿人台詞二"
     },
     {
-      "key": "ui.origin.opening.knight-errant.intro",
+      "key": "ui.origin.opening.knight_errant.intro",
       "zhTW": "走江湖的豪傑，氣度豪邁灑脫，與行伍武將極易投緣，就是手頭頗為拮据。",
       "screen": "origin-opening",
       "maxWidth": 33,
       "note": "出身介紹"
     },
     {
-      "key": "ui.origin.opening.knight-errant.slip",
+      "key": "ui.origin.opening.knight_errant.slip",
       "zhTW": "把「路見不平拔刀相助」說成了「這波我罩你，穩的」，旁人一頭霧水。",
       "screen": "origin-opening",
       "maxWidth": 32,
@@ -1346,42 +1346,42 @@
       "note": "說溜嘴的內心 OS"
     },
     {
-      "key": "ui.origin.opening.fallen-general.name",
+      "key": "ui.origin.opening.fallen_general.name",
       "zhTW": "沒落將門",
       "screen": "origin-opening",
       "maxWidth": 4,
       "note": "出身名"
     },
     {
-      "key": "ui.origin.opening.fallen-general.npc",
+      "key": "ui.origin.opening.fallen_general.npc",
       "zhTW": "老管家",
       "screen": "origin-opening",
       "maxWidth": 3,
       "note": "撿到主角的人"
     },
     {
-      "key": "ui.origin.opening.fallen-general.find1",
+      "key": "ui.origin.opening.fallen_general.find1",
       "zhTW": "少主！老奴無能，府上已經沒多少銀兩了，您可得振作啊！",
       "screen": "origin-opening",
       "maxWidth": 26,
       "note": "撿人台詞一"
     },
     {
-      "key": "ui.origin.opening.fallen-general.find2",
+      "key": "ui.origin.opening.fallen_general.find2",
       "zhTW": "這柄家傳斷槍老奴擦拭乾淨了，老爺在天之靈定會保佑少主東山再起！",
       "screen": "origin-opening",
       "maxWidth": 31,
       "note": "撿人台詞二"
     },
     {
-      "key": "ui.origin.opening.fallen-general.intro",
+      "key": "ui.origin.opening.fallen_general.intro",
       "zhTW": "沒落的將門後代，家道中落但傲骨猶存，門生故吏尚有餘威。",
       "screen": "origin-opening",
       "maxWidth": 27,
       "note": "出身介紹"
     },
     {
-      "key": "ui.origin.opening.fallen-general.slip",
+      "key": "ui.origin.opening.fallen_general.slip",
       "zhTW": "拿著斷槍耍了個軍體拳花架子，老管家在一旁老淚縱橫直讚虎父無犬子。",
       "screen": "origin-opening",
       "maxWidth": 32,
@@ -1671,280 +1671,280 @@
       "key": "ui.passerby.recruit.01",
       "zhTW": "聽聞{0}人在{1}，速去",
       "screen": "passerby-lookup",
-      "maxWidth": 7,
+      "maxWidth": 9,
       "note": "路人報武將位置；{0}武將名、{1}地點"
     },
     {
       "key": "ui.passerby.recruit.02",
       "zhTW": "若得{0}助陣於{1}，穩",
       "screen": "passerby-lookup",
-      "maxWidth": 7,
+      "maxWidth": 9,
       "note": "路人報武將位置；{0}武將名、{1}地點"
     },
     {
       "key": "ui.passerby.recruit.03",
       "zhTW": "今早{0}現身{1}，快請",
       "screen": "passerby-lookup",
-      "maxWidth": 7,
+      "maxWidth": 9,
       "note": "路人報武將位置；{0}武將名、{1}地點"
     },
     {
       "key": "ui.passerby.recruit.04",
       "zhTW": "{0}真乃奇才，留駐於{1}",
       "screen": "passerby-lookup",
-      "maxWidth": 8,
+      "maxWidth": 10,
       "note": "路人報武將位置；{0}武將名、{1}地點"
     },
     {
       "key": "ui.passerby.recruit.05",
       "zhTW": "主公欲求{0}，可往{1}",
       "screen": "passerby-lookup",
-      "maxWidth": 7,
+      "maxWidth": 9,
       "note": "路人報武將位置；{0}武將名、{1}地點"
     },
     {
       "key": "ui.passerby.recruit.06",
       "zhTW": "聽說{0}雲遊至{1}啦",
       "screen": "passerby-lookup",
-      "maxWidth": 6,
+      "maxWidth": 8,
       "note": "路人報武將位置；{0}武將名、{1}地點"
     },
     {
       "key": "ui.passerby.recruit.07",
       "zhTW": "{0}大名鼎鼎，留宿{1}",
       "screen": "passerby-lookup",
-      "maxWidth": 7,
+      "maxWidth": 9,
       "note": "路人報武將位置；{0}武將名、{1}地點"
     },
     {
       "key": "ui.passerby.recruit.08",
       "zhTW": "欲招攬{0}必去{1}拜訪",
       "screen": "passerby-lookup",
-      "maxWidth": 7,
+      "maxWidth": 9,
       "note": "路人報武將位置；{0}武將名、{1}地點"
     },
     {
       "key": "ui.passerby.recruit.09",
       "zhTW": "{0}身手不凡，正在{1}",
       "screen": "passerby-lookup",
-      "maxWidth": 7,
+      "maxWidth": 9,
       "note": "路人報武將位置；{0}武將名、{1}地點"
     },
     {
       "key": "ui.passerby.recruit.10",
       "zhTW": "尋找{0}不妨去{1}碰頭",
       "screen": "passerby-lookup",
-      "maxWidth": 7,
+      "maxWidth": 9,
       "note": "路人報武將位置；{0}武將名、{1}地點"
     },
     {
       "key": "ui.passerby.recruit.11",
       "zhTW": "{0}久居{1}，盼賢才若渴",
       "screen": "passerby-lookup",
-      "maxWidth": 8,
+      "maxWidth": 10,
       "note": "路人報武將位置；{0}武將名、{1}地點"
     },
     {
       "key": "ui.passerby.recruit.12",
       "zhTW": "聽聞{0}落腳於{1}多日",
       "screen": "passerby-lookup",
-      "maxWidth": 7,
+      "maxWidth": 9,
       "note": "路人報武將位置；{0}武將名、{1}地點"
     },
     {
       "key": "ui.passerby.recruit.13",
       "zhTW": "想請{0}出山得去{1}迎",
       "screen": "passerby-lookup",
-      "maxWidth": 7,
+      "maxWidth": 9,
       "note": "路人報武將位置；{0}武將名、{1}地點"
     },
     {
       "key": "ui.passerby.recruit.14",
       "zhTW": "{0}目前歇息在{1}館驛",
       "screen": "passerby-lookup",
-      "maxWidth": 7,
+      "maxWidth": 9,
       "note": "路人報武將位置；{0}武將名、{1}地點"
     },
     {
       "key": "ui.passerby.recruit.15",
       "zhTW": "若求{0}可赴{1}相候",
       "screen": "passerby-lookup",
-      "maxWidth": 6,
+      "maxWidth": 8,
       "note": "路人報武將位置；{0}武將名、{1}地點"
     },
     {
       "key": "ui.passerby.recruit.16",
       "zhTW": "聽聞{0}在{1}廣交豪傑",
       "screen": "passerby-lookup",
-      "maxWidth": 7,
+      "maxWidth": 9,
       "note": "路人報武將位置；{0}武將名、{1}地點"
     },
     {
       "key": "ui.passerby.recruit.17",
       "zhTW": "{0}風骨清高，寄居{1}",
       "screen": "passerby-lookup",
-      "maxWidth": 7,
+      "maxWidth": 9,
       "note": "路人報武將位置；{0}武將名、{1}地點"
     },
     {
       "key": "ui.passerby.recruit.18",
       "zhTW": "欲得{0}效力速尋{1}",
       "screen": "passerby-lookup",
-      "maxWidth": 6,
+      "maxWidth": 8,
       "note": "路人報武將位置；{0}武將名、{1}地點"
     },
     {
       "key": "ui.passerby.recruit.19",
       "zhTW": "{0}路過{1}切莫錯過",
       "screen": "passerby-lookup",
-      "maxWidth": 6,
+      "maxWidth": 8,
       "note": "路人報武將位置；{0}武將名、{1}地點"
     },
     {
       "key": "ui.passerby.recruit.20",
       "zhTW": "訪得{0}芳蹤在{1}也",
       "screen": "passerby-lookup",
-      "maxWidth": 6,
+      "maxWidth": 8,
       "note": "路人報武將位置；{0}武將名、{1}地點"
     },
     {
       "key": "ui.passerby.teahouse.01",
       "zhTW": "聽說{0}在{1}偷吃酒",
       "screen": "passerby-lookup",
-      "maxWidth": 6,
+      "maxWidth": 8,
       "note": "路人報武將位置；{0}武將名、{1}地點"
     },
     {
       "key": "ui.passerby.teahouse.02",
       "zhTW": "{0}跑去{1}買餅啦",
       "screen": "passerby-lookup",
-      "maxWidth": 5,
+      "maxWidth": 7,
       "note": "路人報武將位置；{0}武將名、{1}地點"
     },
     {
       "key": "ui.passerby.teahouse.03",
       "zhTW": "茶客說{0}在{1}打架",
       "screen": "passerby-lookup",
-      "maxWidth": 6,
+      "maxWidth": 8,
       "note": "路人報武將位置；{0}武將名、{1}地點"
     },
     {
       "key": "ui.passerby.teahouse.04",
       "zhTW": "嘿！{0}昨天在{1}跌倒",
       "screen": "passerby-lookup",
-      "maxWidth": 7,
+      "maxWidth": 9,
       "note": "路人報武將位置；{0}武將名、{1}地點"
     },
     {
       "key": "ui.passerby.teahouse.05",
       "zhTW": "{0}在{1}跟人鬥嘴鼓",
       "screen": "passerby-lookup",
-      "maxWidth": 6,
+      "maxWidth": 8,
       "note": "路人報武將位置；{0}武將名、{1}地點"
     },
     {
       "key": "ui.passerby.teahouse.06",
       "zhTW": "聽聞{0}在{1}弄丟錢",
       "screen": "passerby-lookup",
-      "maxWidth": 6,
+      "maxWidth": 8,
       "note": "路人報武將位置；{0}武將名、{1}地點"
     },
     {
       "key": "ui.passerby.teahouse.07",
       "zhTW": "{0}跑去{1}看戲囉",
       "screen": "passerby-lookup",
-      "maxWidth": 5,
+      "maxWidth": 7,
       "note": "路人報武將位置；{0}武將名、{1}地點"
     },
     {
       "key": "ui.passerby.teahouse.08",
       "zhTW": "有人見{0}在{1}發呆",
       "screen": "passerby-lookup",
-      "maxWidth": 6,
+      "maxWidth": 8,
       "note": "路人報武將位置；{0}武將名、{1}地點"
     },
     {
       "key": "ui.passerby.teahouse.09",
       "zhTW": "{0}在{1}喝茶嫌苦呢",
       "screen": "passerby-lookup",
-      "maxWidth": 6,
+      "maxWidth": 8,
       "note": "路人報武將位置；{0}武將名、{1}地點"
     },
     {
       "key": "ui.passerby.teahouse.10",
       "zhTW": "聽說{0}在{1}睡大覺",
       "screen": "passerby-lookup",
-      "maxWidth": 6,
+      "maxWidth": 8,
       "note": "路人報武將位置；{0}武將名、{1}地點"
     },
     {
       "key": "ui.passerby.teahouse.11",
       "zhTW": "{0}跑到{1}買新鞋",
       "screen": "passerby-lookup",
-      "maxWidth": 5,
+      "maxWidth": 7,
       "note": "路人報武將位置；{0}武將名、{1}地點"
     },
     {
       "key": "ui.passerby.teahouse.12",
       "zhTW": "哎呀！{0}在{1}迷路",
       "screen": "passerby-lookup",
-      "maxWidth": 6,
+      "maxWidth": 8,
       "note": "路人報武將位置；{0}武將名、{1}地點"
     },
     {
       "key": "ui.passerby.teahouse.13",
       "zhTW": "{0}在{1}跟小販討價",
       "screen": "passerby-lookup",
-      "maxWidth": 6,
+      "maxWidth": 8,
       "note": "路人報武將位置；{0}武將名、{1}地點"
     },
     {
       "key": "ui.passerby.teahouse.14",
       "zhTW": "聽講{0}在{1}吃包子",
       "screen": "passerby-lookup",
-      "maxWidth": 6,
+      "maxWidth": 8,
       "note": "路人報武將位置；{0}武將名、{1}地點"
     },
     {
       "key": "ui.passerby.teahouse.15",
       "zhTW": "{0}在{1}說書吹牛皮",
       "screen": "passerby-lookup",
-      "maxWidth": 6,
+      "maxWidth": 8,
       "note": "路人報武將位置；{0}武將名、{1}地點"
     },
     {
       "key": "ui.passerby.teahouse.16",
       "zhTW": "隔壁{0}跑去{1}釣魚",
       "screen": "passerby-lookup",
-      "maxWidth": 6,
+      "maxWidth": 8,
       "note": "路人報武將位置；{0}武將名、{1}地點"
     },
     {
       "key": "ui.passerby.teahouse.17",
       "zhTW": "{0}在{1}打瞌睡被抓",
       "screen": "passerby-lookup",
-      "maxWidth": 6,
+      "maxWidth": 8,
       "note": "路人報武將位置；{0}武將名、{1}地點"
     },
     {
       "key": "ui.passerby.teahouse.18",
       "zhTW": "聽聞{0}在{1}搶茶喝",
       "screen": "passerby-lookup",
-      "maxWidth": 6,
+      "maxWidth": 8,
       "note": "路人報武將位置；{0}武將名、{1}地點"
     },
     {
       "key": "ui.passerby.teahouse.19",
       "zhTW": "{0}在{1}逛街忘記回",
       "screen": "passerby-lookup",
-      "maxWidth": 6,
+      "maxWidth": 8,
       "note": "路人報武將位置；{0}武將名、{1}地點"
     },
     {
       "key": "ui.passerby.teahouse.20",
       "zhTW": "大家說{0}在{1}偷懶",
       "screen": "passerby-lookup",
-      "maxWidth": 6,
+      "maxWidth": 8,
       "note": "路人報武將位置；{0}武將名、{1}地點"
     },
     {
@@ -1958,7 +1958,7 @@
       "key": "ui.wedding.blessing.02",
       "zhTW": "新婚快樂！祝你們百年好合，早生貴子……不過說真的，賀禮那麼大包，菜色一定要上好一點啊！",
       "screen": "wedding",
-      "maxWidth": 43,
+      "maxWidth": 42,
       "note": "賓客祝福一句"
     },
     {
@@ -2028,7 +2028,7 @@
       "key": "ui.wedding.blessing.12",
       "zhTW": "這場婚禮辦得真棒，害我都想跟著結婚了……開玩笑的，我還是去搶彩球比較實在！",
       "screen": "wedding",
-      "maxWidth": 37,
+      "maxWidth": 36,
       "note": "賓客祝福一句"
     },
     {
@@ -2049,7 +2049,7 @@
       "key": "ui.wedding.blessing.15",
       "zhTW": "看到你們終成眷屬，我感動得眼淚都快流下來了……其實是被隔壁桌的辣根嗆到的啦！",
       "screen": "wedding",
-      "maxWidth": 38,
+      "maxWidth": 37,
       "note": "賓客祝福一句"
     },
     {
@@ -2105,14 +2105,14 @@
       "key": "ui.wedding.couple.02.a",
       "zhTW": "哼，妳今天打扮得……勉強算是不難看吧！本大爺勉為其難允許妳以後天天跟在我旁邊好了。",
       "screen": "wedding",
-      "maxWidth": 41,
+      "maxWidth": 40,
       "note": "夫說，性格傲嬌"
     },
     {
       "key": "ui.wedding.couple.02.b",
       "zhTW": "少在那邊嘴硬！明明昨天緊張得連衣服都穿不好的人不知道是誰呢。不過……今天你確實挺帥的啦。",
       "screen": "wedding",
-      "maxWidth": 44,
+      "maxWidth": 43,
       "note": "妻說，性格傲嬌"
     },
     {
@@ -2126,7 +2126,7 @@
       "key": "ui.wedding.couple.03.b",
       "zhTW": "你眼裡到底只有吃的還是有我呀？不過……我也覺得那道甜點看起來極好，我們一起去搶！",
       "screen": "wedding",
-      "maxWidth": 40,
+      "maxWidth": 39,
       "note": "妻說，性格吃貨"
     },
     {
@@ -2168,7 +2168,7 @@
       "key": "ui.wedding.couple.06.b",
       "zhTW": "油嘴滑舌的……不過聽了真讓人心甜。以後的日子，就麻煩你多多照顧啦我的大英雄。",
       "screen": "wedding",
-      "maxWidth": 38,
+      "maxWidth": 37,
       "note": "妻說，性格浪漫"
     },
     {
@@ -2196,7 +2196,7 @@
       "key": "ui.wedding.couple.08.b",
       "zhTW": "夫君真好……只要有你在身邊，舉辦婚禮再累也覺得好幸福、好值得。",
       "screen": "wedding",
-      "maxWidth": 31,
+      "maxWidth": 30,
       "note": "妻說，性格溫柔"
     },
     {
@@ -2224,7 +2224,7 @@
       "key": "ui.wedding.couple.10.b",
       "zhTW": "你這人真煞風景！不過……算你精打細算。這些錢先存著，當作未來寶寶的束脩與吃穿用度吧！",
       "screen": "wedding",
-      "maxWidth": 42,
+      "maxWidth": 41,
       "note": "妻說，性格務實"
     },
     {
@@ -2245,7 +2245,7 @@
       "key": "ui.wedding.birth.02.a",
       "zhTW": "哼，這小鬼長得……勉強跟本大爺有八分像，算他識相！以後不乖的話，看我怎麼收拾他！",
       "screen": "wedding",
-      "maxWidth": 40,
+      "maxWidth": 39,
       "note": "夫說，性格傲嬌"
     },
     {
@@ -2308,7 +2308,7 @@
       "key": "ui.wedding.birth.06.b",
       "zhTW": "你別慌張嘛！看你手忙腳亂的樣子！把他輕輕放平，拍拍背就好了啦……哎呀我也好緊張啊！",
       "screen": "wedding",
-      "maxWidth": 41,
+      "maxWidth": 40,
       "note": "妻說，性格新手爸媽驚慌失措"
     },
     {
@@ -2322,7 +2322,7 @@
       "key": "ui.wedding.birth.07.b",
       "zhTW": "不辛苦……只要看到寶寶健康的模樣，所有的付出都值得了。夫君，快來抱抱我們的孩子。",
       "screen": "wedding",
-      "maxWidth": 40,
+      "maxWidth": 39,
       "note": "妻說，性格溫柔"
     },
     {

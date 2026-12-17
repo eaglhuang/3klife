@@ -15,14 +15,14 @@
     },
     {
       "id": "knight-errant",
-      "name": "ui.origin.opening.knight-errant.name",
-      "npc": "ui.origin.opening.knight-errant.npc",
+      "name": "ui.origin.opening.knight_errant.name",
+      "npc": "ui.origin.opening.knight_errant.npc",
       "find": [
-        "ui.origin.opening.knight-errant.find1",
-        "ui.origin.opening.knight-errant.find2"
+        "ui.origin.opening.knight_errant.find1",
+        "ui.origin.opening.knight_errant.find2"
       ],
-      "intro": "ui.origin.opening.knight-errant.intro",
-      "slip": "ui.origin.opening.knight-errant.slip"
+      "intro": "ui.origin.opening.knight_errant.intro",
+      "slip": "ui.origin.opening.knight_errant.slip"
     },
     {
       "id": "merchant",
@@ -125,14 +125,14 @@
     },
     {
       "id": "fallen-general",
-      "name": "ui.origin.opening.fallen-general.name",
-      "npc": "ui.origin.opening.fallen-general.npc",
+      "name": "ui.origin.opening.fallen_general.name",
+      "npc": "ui.origin.opening.fallen_general.npc",
       "find": [
-        "ui.origin.opening.fallen-general.find1",
-        "ui.origin.opening.fallen-general.find2"
+        "ui.origin.opening.fallen_general.find1",
+        "ui.origin.opening.fallen_general.find2"
       ],
-      "intro": "ui.origin.opening.fallen-general.intro",
-      "slip": "ui.origin.opening.fallen-general.slip"
+      "intro": "ui.origin.opening.fallen_general.intro",
+      "slip": "ui.origin.opening.fallen_general.slip"
     }
   ],
   "zh": {
@@ -142,12 +142,12 @@
     "ui.origin.opening.gentry.find2": "少爺您今天眼神怎麼怪怪的？莫不是昨日讀書太過，把魂讀飛了？",
     "ui.origin.opening.gentry.intro": "名門望族出身，言談舉止文雅守禮，行事需多加收斂，切莫露出平日的散漫隨性。",
     "ui.origin.opening.gentry.slip": "一不小心對長輩說了「你好你好，這廂有禮了」，結果被誇今天格外有精神。",
-    "ui.origin.opening.knight-errant.name": "遊俠",
-    "ui.origin.opening.knight-errant.npc": "同伴",
-    "ui.origin.opening.knight-errant.find1": "兄弟，昨天那一記翻身漂亮！就是醒來後連我都認不得了，喝酒不？",
-    "ui.origin.opening.knight-errant.find2": "快別躺著了！官府的差役快追來了，咱們得趕緊換個地方躲躲！",
-    "ui.origin.opening.knight-errant.intro": "走江湖的豪傑，氣度豪邁灑脫，與行伍武將極易投緣，就是手頭頗為拮据。",
-    "ui.origin.opening.knight-errant.slip": "把「路見不平拔刀相助」說成了「這波我罩你，穩的」，旁人一頭霧水。",
+    "ui.origin.opening.knight_errant.name": "遊俠",
+    "ui.origin.opening.knight_errant.npc": "同伴",
+    "ui.origin.opening.knight_errant.find1": "兄弟，昨天那一記翻身漂亮！就是醒來後連我都認不得了，喝酒不？",
+    "ui.origin.opening.knight_errant.find2": "快別躺著了！官府的差役快追來了，咱們得趕緊換個地方躲躲！",
+    "ui.origin.opening.knight_errant.intro": "走江湖的豪傑，氣度豪邁灑脫，與行伍武將極易投緣，就是手頭頗為拮据。",
+    "ui.origin.opening.knight_errant.slip": "把「路見不平拔刀相助」說成了「這波我罩你，穩的」，旁人一頭霧水。",
     "ui.origin.opening.merchant.name": "商人",
     "ui.origin.opening.merchant.npc": "商隊老闆",
     "ui.origin.opening.merchant.find1": "小兄弟，你這暈船的毛病可真奇特，醒了就趕緊把這筆帳算清！",
@@ -202,11 +202,11 @@
     "ui.origin.opening.monk.find2": "快去把院子裡的落葉掃了，莫要辜負了這一壺早茶與清靜。",
     "ui.origin.opening.monk.intro": "古寺清修的小和尚，心如止水，言談間偶有出塵之語。",
     "ui.origin.opening.monk.slip": "施主問人生真諦時，順口回了句「躺平就是福」，老和尚合十直呼善哉善哉。",
-    "ui.origin.opening.fallen-general.name": "沒落將門",
-    "ui.origin.opening.fallen-general.npc": "老管家",
-    "ui.origin.opening.fallen-general.find1": "少主！老奴無能，府上已經沒多少銀兩了，您可得振作啊！",
-    "ui.origin.opening.fallen-general.find2": "這柄家傳斷槍老奴擦拭乾淨了，老爺在天之靈定會保佑少主東山再起！",
-    "ui.origin.opening.fallen-general.intro": "沒落的將門後代，家道中落但傲骨猶存，門生故吏尚有餘威。",
-    "ui.origin.opening.fallen-general.slip": "拿著斷槍耍了個軍體拳花架子，老管家在一旁老淚縱橫直讚虎父無犬子。"
+    "ui.origin.opening.fallen_general.name": "沒落將門",
+    "ui.origin.opening.fallen_general.npc": "老管家",
+    "ui.origin.opening.fallen_general.find1": "少主！老奴無能，府上已經沒多少銀兩了，您可得振作啊！",
+    "ui.origin.opening.fallen_general.find2": "這柄家傳斷槍老奴擦拭乾淨了，老爺在天之靈定會保佑少主東山再起！",
+    "ui.origin.opening.fallen_general.intro": "沒落的將門後代，家道中落但傲骨猶存，門生故吏尚有餘威。",
+    "ui.origin.opening.fallen_general.slip": "拿著斷槍耍了個軍體拳花架子，老管家在一旁老淚縱橫直讚虎父無犬子。"
   }
 }
