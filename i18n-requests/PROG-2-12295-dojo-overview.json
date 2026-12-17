@@ -1,0 +1,16 @@
+{
+  "task": "PROG-2-12295",
+  "requests": [
+    { "key": "ui.dojo.sub", "zhTW": "傳承者開的道場，點一下進去看", "screen": "dojo-overview", "maxWidth": 16, "note": "道場總覽標題下的一行" },
+    { "key": "ui.dojo.row.name", "zhTW": "{0}道場", "screen": "dojo-overview", "maxWidth": 8, "note": "{0}＝家族姓" },
+    { "key": "ui.dojo.row.disciples", "zhTW": "{0} 位弟子", "screen": "dojo-overview", "maxWidth": 8, "note": "命槽＋陳列室張數" },
+    { "key": "ui.dojo.row.rarity", "zhTW": "最高 {0}", "screen": "dojo-overview", "maxWidth": 6, "note": "{0}＝稀有度名" },
+    { "key": "ui.dojo.rarity.common", "zhTW": "普通", "screen": "dojo-overview", "maxWidth": 2, "note": "稀有度" },
+    { "key": "ui.dojo.rarity.rare", "zhTW": "稀有", "screen": "dojo-overview", "maxWidth": 2, "note": "稀有度" },
+    { "key": "ui.dojo.rarity.epic", "zhTW": "史詩", "screen": "dojo-overview", "maxWidth": 2, "note": "稀有度" },
+    { "key": "ui.dojo.rarity.legendary", "zhTW": "傳說", "screen": "dojo-overview", "maxWidth": 2, "note": "稀有度" },
+    { "key": "ui.dojo.rarity.mythic", "zhTW": "神話", "screen": "dojo-overview", "maxWidth": 2, "note": "稀有度" },
+    { "key": "ui.dojo.empty", "zhTW": "還沒有道場。收集英靈卡、由傳承者開門收徒，就會出現在這裡。", "screen": "dojo-overview", "maxWidth": 30, "note": "沒有道場時的一句話" },
+    { "key": "ui.dojo.go", "zhTW": "去學府", "screen": "dojo-overview", "maxWidth": 4, "note": "按鈕" }
+  ]
+}
