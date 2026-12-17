@@ -8,7 +8,7 @@
  */
 import type { MissionDifficulty } from '../MissionBalance';
 import type {
-    MissionBlock, MissionDetailView, MissionIntelBand, MissionLedgerEntry, MissionRecord, MissionSyncSnapshot,
+    MissionBlock, MissionDetailView, MissionI18nRef, MissionIntelBand, MissionLedgerEntry, MissionRecord, MissionRewardItem, MissionSyncSnapshot,
     MissionTier, Revealable,
 } from '../MissionTypes';
 
@@ -42,6 +42,11 @@ export interface MissionCardView {
     expireSeason: number;
     rate: Revealable;
     reward: Revealable;
+    /** 成功時會拿到的東西、一句話、插圖（同 MissionDetailView；舊檔任務沒有） */
+    rewardItems?: MissionRewardItem[];
+    short?: string;
+    shortRef?: MissionI18nRef;
+    scene?: string;
     /** 進行中：負責的武將與預計回報季 */
     executorName?: string;
     /** 進行中：負責武將代號（牆上置頂顯示頭像用；PROG-2-9966） */
