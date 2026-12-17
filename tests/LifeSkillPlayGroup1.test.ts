@@ -10,7 +10,7 @@ import type { PlayResult, PartState, SkillPlayInstance } from '../assets/scripts
 import { WEAVE_COLS, WEAVE_ROWS } from '../assets/scripts/core/life/skillplay/games/WeavingPlay';
 import { JOINT_SLOTS, JOINT_TRAY, KNOCK_ZONE, jointUpright } from '../assets/scripts/core/life/skillplay/games/CarpentryPlay';
 import { dyeRecipe } from '../assets/scripts/core/life/skillplay/games/DyeingPlay';
-import { jadeLayout } from '../assets/scripts/core/life/skillplay/games/JadeCarvingPlay';
+import { jadeCell, jadeFaces } from '../assets/scripts/core/life/skillplay/games/JadeCarvingPlay';
 
 function mk(id: string, seed: string): SkillPlayInstance {
     return findSkillPlay(id)!.create(makeRng(seed));
@@ -187,25 +187,28 @@ export function createLifeSkillPlayGroup1Suite(): TestSuite {
     });
 
     // ---- 琢玉 ----
-    suite.test('琢玉：點掉全部綠色雜質且不碰玉心紋路，成功', () => {
-        const seed = 'jd-a';
-        const layout = jadeLayout(makeRng(seed));
-        let k = 0;
-        const r = run(mk('jade_carving', seed), (i) => {
-            if (k < layout.impure.length) i.press(`c${layout.impure[k++]}`, true);
-        }, 0.05);
-        assert.equals('success', r.outcome, '雜質全磨、玉心完好');
-        assert.equals('done', r.endedBy, '磨完');
+    const hold = (inst: SkillPlayInstance, cell: number, sec: number): void => {
+        const b = jadeCell(cell), x = b.x + b.w / 2, y = b.y + b.h / 2;
+        inst.drag!('grind', { phase: 'start', x, y, startX: x, startY: y, dx: 0, dy: 0 });
+        for (let t = 0; t < sec; t += 0.05) inst.tick(0.05);
+        inst.drag!('grind', { phase: 'end', x, y, startX: x, startY: y, dx: 0, dy: 0 });
+    };
+
+    suite.test('琢玉：三個面的雜質磨乾淨且不碰玉心，成功', () => {
+        for (const seed of ['jd-a', 'jd-b', 'jd-c']) {
+            const inst = mk('jade_carving', seed);
+            for (const face of jadeFaces(makeRng(seed))) { for (const c of face.impure) hold(inst, c, 0.6); inst.press('turn', true); }
+            assert.isTrue(inst.result()?.outcome === 'success', seed);
+        }
     });
 
-    suite.test('琢玉：碰玉心紋路兩次就裂，閒置逾時失敗', () => {
-        const seed = 'jd-b';
-        const layout = jadeLayout(makeRng(seed));
-        const r = run(mk('jade_carving', seed), (i) => {
-            for (const v of layout.vein.slice(0, 2)) i.press(`c${v}`, true);
-        }, 0.05);
-        assert.equals('crack', r.endedBy, '裂兩次');
-        assert.equals('fail', r.outcome, '失敗');
+    suite.test('琢玉：磨玉心兩次就裂；磨掉一部分仍有小收穫；閒置逾時失敗', () => {
+        const faces = jadeFaces(makeRng('jd-b'));
+        const inst = mk('jade_carving', 'jd-b');
+        hold(inst, faces[0].impure[0], 0.6);
+        hold(inst, faces[0].vein, 0.6); hold(inst, faces[0].vein, 0.6);
+        const r = inst.result()!;
+        assert.isTrue(r.endedBy === 'crack' && r.outcome === 'fail' && r.bonusRatio > 0, '失敗也有小收穫');
         assert.equals('timeout', run(mk('jade_carving', 'jd-c'), () => undefined).endedBy, '閒置逾時');
     });
 
