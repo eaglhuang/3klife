@@ -9,7 +9,9 @@ import { allianceTreatyTuning } from '../../core/systems/diplomacy/AllianceTreat
 import { formatThousands as num } from '../../core/systems/FoodLabelText';
 import { LogCategory, UCUFLogger } from '../core/UCUFLogger';
 import { alliedScene, diplomacyBoard, envoyScene } from './DiplomacyLayout';
-import { answerEnvoy, askAlliance, envoyView, giveGift, type AllianceFormed, type DiplomacyDeps, type DiplomacyPick, type EnvoyView } from './DiplomacyModel';
+import { answerEnvoy, askAlliance, envoyView, FOOD_TRADE_AMOUNT, FOOD_TRADE_ROUTE, foodTradeCost, giveGift, rivalNation, type AllianceFormed, type DiplomacyDeps, type DiplomacyPick, type EnvoyView } from './DiplomacyModel';
+import { LORDS_DIPLOMACY_SWITCH, lordsDiplomacyScreen, lordsPageOf, lordsPages, type LordsAsk } from './LordsDiplomacyLayout';
+import { lordsDiplomacyText, type LordsDiplomacyT } from './LordsDiplomacyText';
 import { scrollTo, signed, type RivalLeader } from './RivalBoard';
 import { RivalListDrag } from './RivalListDrag';
 import { rivalText, type RivalT } from './RivalText';
@@ -31,17 +33,22 @@ export class DiplomacyPage {
     public readonly node: Node;
     private readonly _page: UxPage;
     private readonly _t: RivalT;
+    private readonly _lordsT: LordsDiplomacyT;
     private readonly _drag: RivalListDrag;
     private _selected = '';
     private _wanted: DiplomacyPick | null = null;
     private _note = '';
     private _allied: AllianceFormed | null = null;
+    /** 諸侯外交新版型：目前第幾頁、正在確認哪件事 */
+    private _lordsPage = 0;
+    private _ask: LordsAsk | null = null;
     /** 使者先放著；下次打開外交再問 */
     private _envoyLater = false;
     private _busy = false;
 
     constructor(parent: Node, private readonly _host: DiplomacyHost, name = 'DiplomacyPage') {
         this._t = rivalText(_host.lookup);
+        this._lordsT = lordsDiplomacyText(_host.lookup);
         this._page = new UxPage(parent, name, (size) => this._draw(size), (action) => { this._act(action); });
         this.node = this._page.node;
         this._drag = new RivalListDrag(this.node, () => this._page.render());
@@ -56,6 +63,8 @@ export class DiplomacyPage {
         this._note = '';
         this._allied = null;
         this._envoyLater = false;
+        this._ask = null;
+        this._lordsPage = lordsPageOf(this._host.world().nations, this._selected);
         this._page.show();
         this._host.bringToFront?.(this.node);
         this._page.render();
@@ -77,6 +86,13 @@ export class DiplomacyPage {
         if (this._allied || envoy) this._drag.setArea(null, 1);
         if (this._allied) return alliedScene(width, height, this._allied, host.leader(this._allied.nationId), t, insets);
         if (envoy) return envoyScene(width, height, envoy, host.leader(envoy.nationId), { gold: host.gold(), food: host.food() }, t, insets);
+        if (LORDS_DIPLOMACY_SWITCH.enabled) {
+            this._drag.setArea(null, 1);
+            return lordsDiplomacyScreen(width, height, {
+                nations: host.world().nations, leader: host.leader, selected: this._selected, page: this._lordsPage,
+                gold: host.gold(), food: host.food(), season: host.season(), note: this._note, ask: this._ask,
+            }, this._lordsT, t, insets);
+        }
         const board = diplomacyBoard(width, height, {
             nations: host.world().nations, leader: host.leader, selected: this._selected, scroll: this._drag.scroll,
             gold: host.gold(), season: host.season(), wanted: this._wanted, note: this._note,
@@ -88,6 +104,7 @@ export class DiplomacyPage {
     private _act(action: string): void {
         if (this._busy || this._drag.dragged) return;
         const [kind, value] = action.split(':');
+        if (this._ask) { this._answerAsk(this._ask, kind); return; }
         switch (kind) {
             case 'back':
                 if (this._allied) this._allied = null;
@@ -105,6 +122,12 @@ export class DiplomacyPage {
                 this.close();
                 this._host.openCampaign(this._selected);
                 return;
+            case 'ask':
+                this._ask = value as LordsAsk;
+                break;
+            case 'page':
+                this._lordsPage = Math.max(0, Math.min(lordsPages(this._host.world().nations) - 1, this._lordsPage + Number(value)));
+                break;
             case 'nation':
                 this._selected = value;
                 this._wanted = null;
@@ -119,6 +142,23 @@ export class DiplomacyPage {
                 return;
         }
         this._page.render();
+    }
+
+    /** 確認小窗開著時只收「再想想」與確定 */
+    private _answerAsk(ask: LordsAsk, kind: string): void {
+        if (kind !== 'yes' && kind !== 'no') return;
+        this._ask = null;
+        if (kind === 'no') { this._page.render(); return; }
+        void this._run(() => ask === 'alliance' ? this._alliance() : ask === 'gift' ? this._gift() : this._trade());
+    }
+
+    private async _trade(): Promise<void> {
+        const id = this._selected;
+        const nation = rivalNation(this._host.world(), id);
+        if (!nation || !this._host.trade) return;
+        const cost = foodTradeCost(nation);
+        const { ok } = await this._host.trade(id, FOOD_TRADE_ROUTE, FOOD_TRADE_AMOUNT);
+        this._note = ok ? this._lordsT('ui.lordsDiplo.traded', num(cost), num(FOOD_TRADE_AMOUNT)) : this._lordsT('ui.lordsDiplo.trade_failed');
     }
 
     /** 存檔完成前不收第二次點擊，免得同一份禮扣兩次錢 */
@@ -155,6 +195,7 @@ export class DiplomacyPage {
         const { name } = this._host.leader(envoy.nationId);
         this._selected = envoy.nationId;
         this._drag.scroll = scrollTo(this._host.world().nations, this._selected);
+        this._lordsPage = lordsPageOf(this._host.world().nations, this._selected);
         this._allied = formed;
         if (formed) this._note = '';
         else if (!envoy.trade) this._note = this._t('ui.rival.ux.ally_refused', name);

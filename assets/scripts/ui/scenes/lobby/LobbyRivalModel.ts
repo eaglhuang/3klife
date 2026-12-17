@@ -92,6 +92,7 @@ export function diplomacyHostOf(ctx: LobbyRivalContext, openCampaign: (nationId:
         playerPower: () => playerPowerOf(s()),
         recordAlliance: (nationId, message) => { s().recordRivalDiplomacy('alliance', nationId, message); },
         respondProposal: (nationId, accept) => s().respondRivalProposal(nationId, accept, (amount) => { ctx.grantGold(amount); }),
+        trade: (nationId, routeId, amount) => s().tradeWithRival(nationId, routeId, amount, { gold: ctx.gold(), spend: (n) => { ctx.spendGold(n); }, grant: (n) => { ctx.grantGold(n); } }),
         leader: (nationId) => rivalLeaderOf(s(), ctx.nameOf, nationId),
         openCampaign,
         lookup: ctx.lookup,

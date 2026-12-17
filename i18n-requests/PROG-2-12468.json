@@ -1,0 +1,194 @@
+{
+  "task": "PROG-2-12468",
+  "requests": [
+    {
+      "key": "ui.lordsDiplo.title",
+      "zhTW": "諸侯外交",
+      "screen": "diplomacy",
+      "maxWidth": 6,
+      "note": "諸侯外交新版型用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.lordsDiplo.sub",
+      "zhTW": "選要找誰",
+      "screen": "diplomacy",
+      "maxWidth": 6,
+      "note": "諸侯外交新版型用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.lordsDiplo.relation",
+      "zhTW": "關係：{0}",
+      "screen": "diplomacy",
+      "maxWidth": 8,
+      "note": "諸侯外交新版型用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.lordsDiplo.trade",
+      "zhTW": "通商",
+      "screen": "diplomacy",
+      "maxWidth": 4,
+      "note": "諸侯外交新版型用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.lordsDiplo.gift",
+      "zhTW": "贈禮",
+      "screen": "diplomacy",
+      "maxWidth": 4,
+      "note": "諸侯外交新版型用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.lordsDiplo.trade_sub",
+      "zhTW": "黃金 {0} 換糧草 {1}",
+      "screen": "diplomacy",
+      "maxWidth": 16,
+      "note": "諸侯外交新版型用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.lordsDiplo.trade_limit",
+      "zhTW": "這一季換過 {0} 次了",
+      "screen": "diplomacy",
+      "maxWidth": 14,
+      "note": "諸侯外交新版型用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.lordsDiplo.ask_alliance",
+      "zhTW": "找{0}結盟？",
+      "screen": "diplomacy",
+      "maxWidth": 9,
+      "note": "諸侯外交新版型用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.lordsDiplo.ask_alliance_line",
+      "zhTW": "對方可能不答應，{0} 季後才能再問。",
+      "screen": "diplomacy",
+      "maxWidth": 21,
+      "note": "諸侯外交新版型用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.lordsDiplo.ask_trade",
+      "zhTW": "跟{0}換糧草？",
+      "screen": "diplomacy",
+      "maxWidth": 10,
+      "note": "諸侯外交新版型用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.lordsDiplo.ask_trade_line",
+      "zhTW": "付黃金 {0}，拿糧草 {1}。",
+      "screen": "diplomacy",
+      "maxWidth": 18,
+      "note": "諸侯外交新版型用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.lordsDiplo.ask_trade_left",
+      "zhTW": "這一季還能換 {0} 次。",
+      "screen": "diplomacy",
+      "maxWidth": 15,
+      "note": "諸侯外交新版型用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.lordsDiplo.ask_gift",
+      "zhTW": "送禮給{0}？",
+      "screen": "diplomacy",
+      "maxWidth": 9,
+      "note": "諸侯外交新版型用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.lordsDiplo.ask_gift_line",
+      "zhTW": "花黃金 {0}，交情變 {1}。",
+      "screen": "diplomacy",
+      "maxWidth": 18,
+      "note": "諸侯外交新版型用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.lordsDiplo.yes_alliance",
+      "zhTW": "去問",
+      "screen": "diplomacy",
+      "maxWidth": 4,
+      "note": "諸侯外交新版型用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.lordsDiplo.yes_trade",
+      "zhTW": "換",
+      "screen": "diplomacy",
+      "maxWidth": 4,
+      "note": "諸侯外交新版型用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.lordsDiplo.yes_gift",
+      "zhTW": "送",
+      "screen": "diplomacy",
+      "maxWidth": 4,
+      "note": "諸侯外交新版型用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.lordsDiplo.traded",
+      "zhTW": "換好了！付黃金 {0}，拿到糧草 {1}。",
+      "screen": "diplomacy",
+      "maxWidth": 23,
+      "note": "諸侯外交新版型用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.lordsDiplo.trade_failed",
+      "zhTW": "這次沒換成，看看糧倉是不是滿了。",
+      "screen": "diplomacy",
+      "maxWidth": 18,
+      "note": "諸侯外交新版型用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.lordsDiplo.say.ally",
+      "zhTW": "自己人來了！有事儘管說。",
+      "screen": "diplomacy",
+      "maxWidth": 14,
+      "note": "諸侯外交新版型用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.lordsDiplo.say.friendly",
+      "zhTW": "你來啦，坐，茶剛泡好。",
+      "screen": "diplomacy",
+      "maxWidth": 13,
+      "note": "諸侯外交新版型用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.lordsDiplo.say.neutral",
+      "zhTW": "找我有事？先說來聽聽。",
+      "screen": "diplomacy",
+      "maxWidth": 13,
+      "note": "諸侯外交新版型用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.lordsDiplo.say.cold",
+      "zhTW": "我很忙，有話快說。",
+      "screen": "diplomacy",
+      "maxWidth": 11,
+      "note": "諸侯外交新版型用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.lordsDiplo.say.hostile",
+      "zhTW": "你還敢來？膽子不小。",
+      "screen": "diplomacy",
+      "maxWidth": 12,
+      "note": "諸侯外交新版型用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.lordsDiplo.say.nemesis",
+      "zhTW": "不想看到你，門在後面。",
+      "screen": "diplomacy",
+      "maxWidth": 13,
+      "note": "諸侯外交新版型用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.lordsDiplo.say.war",
+      "zhTW": "仗還在打，有話戰場上說。",
+      "screen": "diplomacy",
+      "maxWidth": 14,
+      "note": "諸侯外交新版型用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.lordsDiplo.say.fallen",
+      "zhTW": "這一家已經沒人了。",
+      "screen": "diplomacy",
+      "maxWidth": 11,
+      "note": "諸侯外交新版型用字；{0} 為代入的名字或數字。"
+    }
+  ]
+}
