@@ -998,6 +998,7 @@ export class LifeProtoScene extends Component {
             title: this.tr('life.marriage.propose', '提親'),
             subtitle: this.tr('life.marriage.propose_to', '把玉佩送給{0}', name),
             bg: 'life/scenes/mkt_street/texture',
+            decor: ['life/wedding/wedding_jade_pendant/texture'],
             speaker: name,
             line: this.tr('life.marriage.propose_line', '你手裡拿的是什麼？怎麼笑得那麼奇怪。'),
             notes: [
@@ -1018,7 +1019,9 @@ export class LifeProtoScene extends Component {
                     if (joined && session.hasSaveService) void session.save().catch(() => undefined);
                     page.show(joined ? {
                         back,
-                        bg: 'life/scenes/gov_hall/texture',
+                        bg: this.h > this.w ? 'life/scenes/wedding_hall_portrait/texture' : 'life/scenes/wedding_hall_landscape/texture',
+                        decor: ['life/wedding/wedding_red_silk', 'life/wedding/wedding_petals', 'life/wedding/wedding_wine_cup']
+                            .map((p) => `${p}/texture`),
                         guests: session.roster.filter((g) => g.id !== realId).slice(0, 6)
                             .map((g) => `sprites/generals/avatars/${g.id.replace(/-/g, '_')}_avatar/texture`),
                         title: this.tr('life.marriage.wedding', '喜酒'),
