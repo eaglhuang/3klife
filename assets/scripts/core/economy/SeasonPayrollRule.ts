@@ -508,7 +508,15 @@ export function formatSeasonPayrollNotices(
     if (report.paidGold > 0 || report.paidGrain > 0) {
         lines.push(t('ui.payroll.paid', String(report.paidGold), String(report.paidGrain)));
     }
-    lines.push(t('ui.payroll.balance', String(report.treasuryGold), String(report.foodLeft)));
+    // 府庫存金與大廳「金」是兩本帳：新字串翻譯管理員補進語系前，缺譯就退回舊句，不顯示鍵名
+    const treasury = t('ui.payroll.treasury', String(report.treasuryGold), String(report.foodLeft));
+    if (treasury !== 'ui.payroll.treasury') {
+        lines.push(treasury);
+        const apart = t('ui.payroll.apart');
+        if (apart !== 'ui.payroll.apart') lines.push(apart);
+    } else {
+        lines.push(t('ui.payroll.balance', String(report.treasuryGold), String(report.foodLeft)));
+    }
     const note = report.seatBonusNote;
     if (note) {
         const effects = [note.foodPercent > 0 ? t('ui.seatBonus.food', String(note.foodPercent)) : '', note.goldPercent > 0 ? t('ui.seatBonus.gold', String(note.goldPercent)) : ''].filter(Boolean);

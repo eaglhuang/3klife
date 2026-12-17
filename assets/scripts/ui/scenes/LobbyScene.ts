@@ -466,6 +466,9 @@ import { LobbyShopPanels } from './lobby/LobbyShopPanels';
 import { LobbyWishOfferPanels } from './lobby/LobbyWishOfferPanels';
 import { LobbyBagPanels } from './lobby/LobbyBagPanels';
 import { LobbyStorageWire } from './lobby/LobbyStorageWire';
+import { needsOriginPick, openOriginRegionPick } from '../coreux/OriginRegionOpening';
+import type { OriginPickPage } from '../coreux/OriginPickPage';
+import { EpiphanyCardPage } from '../coreux/EpiphanyCardPage';
 import { LongevityPillController } from '../core/LongevityPillController';
 import { LobbyRecordsPanels } from './lobby/LobbyRecordsPanels';
 import { breedText, toastPregnantMother, seasonClockOf, seasonText, applySubMenuLayout, alignSubMenuToHall } from './lobby/LobbySceneHelpers';
@@ -619,6 +622,8 @@ export class LobbyScene extends Component {
     /** 外交、征伐、太守府新畫面（PROG-2-12441）；取代舊 rival-diplomacy-screen 與 governor-hall-screen */
     private _rivalWire: LobbyRivalWire | null = null;
     private _storageWire: LobbyStorageWire | null = null;
+    private _originPick: OriginPickPage | null = null;
+    private _epiphanyCard: EpiphanyCardPage | null = null;
     /** 幕府大廳（UI-2-0149）：另開入口，與主大廳並存 */
     private _lobbyHallHost: UIScreenPreviewHost | null = null;
     private _lobbyHall: LobbyHallScreenBinder | null = null;
@@ -4868,18 +4873,31 @@ export class LobbyScene extends Component {
                 this._showIntro();
                 break;
             case 'destiny':
-            case 'showcase':
                 this._enterOpeningPhase(phaseId);
+                break;
+            case 'showcase':
+                // 重新整理回來：信已看過，還沒選完地區出身就直接回選擇那一步
+                this._enterOpeningPhase(phaseId, true);
                 break;
         }
     }
 
     /** 進入名將登場或宿命轉蛋幕：名將登場前先讀完開場信（PROG-2-2222：信 → 六名將 → 轉蛋）。 */
-    private _enterOpeningPhase(phaseId: string): void {
+    private _enterOpeningPhase(phaseId: string, resumed = false): void {
         if (phaseId === 'showcase') {
+            // 順序：開場信 → 選地區 → 選出身 → 名將登場；沒選完出身就停在選擇那一步（存檔幕仍是 showcase）
             const show = () => { void this._showInitialShowcase(); };
-            if (this._openingPanels) this._openingPanels.openLetterThen(show);
-            else show();
+            const pick = () => {
+                if (!needsOriginPick(services().session.playerOriginId)) { show(); return; }
+                if (this._originPick?.isOpen) return;
+                this._originPick = openOriginRegionPick(this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node, () => {
+                    this._originPick = null;
+                    show();
+                });
+            };
+            if (resumed && needsOriginPick(services().session.playerOriginId)) pick();
+            else if (this._openingPanels) this._openingPanels.openLetterThen(pick);
+            else pick();
         } else if (phaseId === 'destiny') {
             // 開場優先掛載（PROG-2-2223）時武將資料可能還沒載完；轉蛋抽武將要用，只等武將資料
             if (this._generals.length > 0) {
@@ -6910,6 +6928,14 @@ export class LobbyScene extends Component {
                 spendGold: (amount) => gacha.spendCurrency('gold', amount),
             },
             translate: (key, fallback, ...args) => battleTr(key, fallback, ...args),
+            onEpiphanyNothing: () => this._showToast(services().i18n.t('ui.epiphany.none') === 'ui.epiphany.none' ? '這次沒有新領悟，沒有扣錢' : services().i18n.t('ui.epiphany.none')),
+            // 放走後的頓悟先問再扣：小卡按「學」才扣 500 黃金（PROG-2-12450）
+            askEpiphany: (offer) => {
+                const root = this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node;
+                if (!this._epiphanyCard) this._epiphanyCard = new EpiphanyCardPage(root, (key, ...args) => services().i18n.t(key, ...args));
+                this._bringNodeToFront(this._epiphanyCard.node);
+                return this._epiphanyCard.ask(offer);
+            },
         });
         this._prisoner = prisoner;
 

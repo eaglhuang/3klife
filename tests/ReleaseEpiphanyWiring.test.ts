@@ -12,6 +12,9 @@ import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/manager
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+import { settleEpiphanyOffer } from '../assets/scripts/ui/core/PrisonerEpiphanyAsk';
+import { epiphanyCardScreen } from '../assets/scripts/ui/coreux/EpiphanyCardLayout';
+import { epiphanyCardText } from '../assets/scripts/ui/coreux/EpiphanyCardText';
 
 const cand = (id: string, learned: string[] = [], exp: Record<string, number> = {}): EpiphanyCandidate => ({ id, learned, exp });
 const many = (n: number): EpiphanyCandidate[] => Array.from({ length: n }, (_, i) => cand(`g${i}`));
@@ -63,6 +66,93 @@ export function createReleaseEpiphanyWiringSuite(): TestSuite {
         const winnerId = resolution!.epiphany!.winnerId!;
         const winner = session.roster.find((g) => g.id === winnerId)!;
         assert.isTrue((winner.learnedTactics ?? []).includes('TAC_FIRE_ATTACK'), '抽到的武將習得教官專屬戰法');
+    });
+
+    const askSession = async () => {
+        const session = new GameSession(3);
+        const roster = Array.from({ length: 10 }, (_, i) => general(`g${i}`));
+        roster.push(general('old-master', { isMentorCard: true, learnedTactics: ['TAC_FIRE_ATTACK'] }));
+        session.setRosterStore(new InMemoryRosterStore(roster));
+        session.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
+        await session.capturePrisoner(general('foe', { name: '敵將', rarityTier: 'legendary' }));
+        return session;
+    };
+    const tacticsOf = (s: GameSession): string => JSON.stringify(s.roster.map((g) => [g.learnedTactics ?? [], g.tacticExp ?? {}]));
+
+    suite.test('先問再扣：放走本身不扣錢也不頓悟，只回提議（500）', async () => {
+        const session = await askSession();
+        const before = tacticsOf(session);
+        const resolution = await session.resolvePrisoner('foe', 'release', { gold: 800, askEpiphany: true });
+        assert.isTrue(!!resolution?.released);
+        assert.equals(0, resolution?.goldSpent);
+        assert.equals(500, resolution?.epiphanyOffer?.cost);
+        assert.isTrue(!resolution?.epiphany, '還沒頓悟');
+        assert.equals(before, tacticsOf(session));
+    });
+
+    suite.test('先問再扣：按「學」才扣 500 並學會；按「先不要」不扣不學', async () => {
+        const yes = await askSession();
+        const spent: number[] = [];
+        const r1 = await yes.resolvePrisoner('foe', 'release', { gold: 800, askEpiphany: true });
+        const learned = await settleEpiphanyOffer({ session: yes, wallet: { gold: () => 800, spendGold: (n) => { spent.push(n); return true; } }, askEpiphany: async () => true }, r1?.epiphanyOffer);
+        assert.isTrue(learned);
+        assert.equals('500', spent.join(','));
+        assert.isTrue(yes.roster.some((g) => (g.learnedTactics ?? []).includes('TAC_FIRE_ATTACK')), '學會教官專屬戰法');
+
+        const no = await askSession();
+        const before = tacticsOf(no);
+        const spentNo: number[] = [];
+        const r2 = await no.resolvePrisoner('foe', 'release', { gold: 800, askEpiphany: true });
+        const learnedNo = await settleEpiphanyOffer({ session: no, wallet: { gold: () => 800, spendGold: (n) => { spentNo.push(n); return true; } }, askEpiphany: async () => false }, r2?.epiphanyOffer);
+        assert.isTrue(!learnedNo);
+        assert.equals(0, spentNo.length);
+        assert.equals(before, tacticsOf(no));
+    });
+
+    suite.test('先問再扣：黃金不足或人數不足時不跳小卡（沒有提議）', async () => {
+        const poor = await askSession();
+        const r = await poor.resolvePrisoner('foe', 'release', { gold: 300, askEpiphany: true });
+        assert.isTrue(!!r?.released);
+        assert.isTrue(!r?.epiphanyOffer);
+        const few = new GameSession(3);
+        few.setRosterStore(new InMemoryRosterStore([general('a')]));
+        few.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
+        await few.capturePrisoner(general('foe', { name: '敵將' }));
+        const r2 = await few.resolvePrisoner('foe', 'release', { gold: 800, askEpiphany: true });
+        assert.isTrue(!r2?.epiphanyOffer);
+    });
+
+    suite.test('按「學」卻沒學到：提示沒有新領悟、不扣錢', async () => {
+        let notified = 0; const spent: number[] = [];
+        const learned = await settleEpiphanyOffer({
+            session: { acceptReleaseEpiphany: async () => null },
+            wallet: { gold: () => 800, spendGold: (n) => { spent.push(n); return true; } },
+            askEpiphany: async () => true,
+            onEpiphanyNothing: () => { notified++; },
+        }, { cost: 500 });
+        assert.isTrue(!learned);
+        assert.equals(1, notified);
+        assert.equals(0, spent.length);
+    });
+
+    suite.test('頓悟小卡：橫直屏都有「先不要」「學」兩鈕與標題，字不小於下限', () => {
+        const t = epiphanyCardText();
+        for (const [w, h] of [[1920, 886], [390, 844]]) {
+            const { items } = epiphanyCardScreen(w, h, { cost: 500, gold: 800 }, t);
+            const texts = items.filter((i) => i.k === 'text').map((i) => (i as { text: string }).text);
+            assert.contains(texts.join('|'), '花 500 黃金學這招？');
+            const btn = items.filter((i) => i.k === 'button') as { action: string; label: string; w: number; h: number }[];
+            assert.equals('no,yes', btn.map((b) => b.action).join(','));
+            assert.isTrue(btn.every((b) => b.h >= 44), '按鈕高度夠點');
+        }
+    });
+
+    suite.test('LobbyScene 接了頓悟小卡：放走流程傳 askEpiphany', () => {
+        const fs = require('fs'); const path = require('path');
+        const src = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        assert.contains(src, 'askEpiphany: (offer)');
+        assert.contains(src, 'EpiphanyCardPage');
+        assert.contains(src, 'onEpiphanyNothing');
     });
 
     suite.test('GameSession 放走俘虜：軍資不足或人數不足不觸發', async () => {
