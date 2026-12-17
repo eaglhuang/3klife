@@ -33,10 +33,10 @@ export interface RecruitLobbyDeps {
     toast: (message: string) => void;
 }
 
-/** 舊招賢館頁開關：本機存 3k.recruitLegacy=1 就退回舊頁（放這裡，LobbyScene 不直接碰 localStorage，api-bypass 棘輪） */
+/** 舊招賢館頁開關：網址帶 ?recruitLegacy=1 就退回舊頁（不用 localStorage，api-bypass 棘輪；不用重新打包） */
 export function recruitLegacyFlag(): boolean {
     try {
-        return typeof localStorage !== 'undefined' && localStorage.getItem('3k.recruitLegacy') === '1';
+        return typeof location !== 'undefined' && new URLSearchParams(location.search).get('recruitLegacy') === '1';
     } catch {
         return false;
     }

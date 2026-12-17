@@ -6367,7 +6367,7 @@ export class LobbyScene extends Component {
         return access.allowed;
     }
 
-    /** 舊招賢館頁開關：在本機存 3k.recruitLegacy=1 就退回舊頁（不用重新打包） */
+    /** 舊招賢館頁開關：網址帶 ?recruitLegacy=1 就退回舊頁（不用重新打包） */
     private _recruitLegacy(): boolean {
         return recruitLegacyFlag();
     }
