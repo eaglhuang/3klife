@@ -4,7 +4,7 @@ import { assert, TestSuite } from './TestRunner';
 import { shopHomeView, SHOP_HOME_ICONS } from '../assets/scripts/ui/coreux/ShopHomeModel';
 import { shopHomeScreen } from '../assets/scripts/ui/coreux/ShopHomeLayout';
 import { SHOP_HOME_TEXT, shopHomeText } from '../assets/scripts/ui/coreux/ShopHomeText';
-import { SHOP_HOME_SWITCH } from '../assets/scripts/ui/coreux/ShopHomeWire';
+import { SHOP_HOME_SWITCH, openShopHome } from '../assets/scripts/ui/coreux/ShopHomeWire';
 import { checkUxScreen, UX_TEST_SIZES } from './coreux/uxScreenCheck';
 
 const t = shopHomeText();
@@ -65,6 +65,14 @@ export function createCoreUxShopHomeSuite(): TestSuite {
         const own = Object.keys(SHOP_HOME_TEXT).filter((k) => k.startsWith('ui.shopHome.'));
         assert.equals(own.length, Object.keys(entries).length);
         for (const k of own) assert.equals((SHOP_HOME_TEXT as Record<string, string>)[k], entries[k]);
+    });
+
+    suite.test('接線函式：開關關著回 false 且不呼叫任何開啟函式', () => {
+        let called = 0;
+        const fn = (): void => { called++; };
+        const ok = openShopHome({} as never, { openers: { shop: fn, warehouse: fn, itemBag: fn, seasonPass: fn } });
+        assert.isFalse(ok);
+        assert.equals(0, called);
     });
 
     return suite;
