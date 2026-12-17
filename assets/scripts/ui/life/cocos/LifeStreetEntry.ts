@@ -24,6 +24,7 @@ import {
 import type { RealGeneral } from '../StreetEntry';
 import { LifeProtoScene } from './LifeProtoScene';
 import { peekOrientation } from '../../core/OrientationManager';
+import { streetEntryGate } from '../../core/LobbyOverlayRules';
 import { hexToColor, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 
 const { ccclass } = _decorator;
@@ -172,7 +173,8 @@ export class LifeStreetEntryButton extends Component {
 
     public refresh(force = false): void {
         const hall = this.canvas.getChildByName(HALL_NODE);
-        const visible = !!hall && hall.active && !this.opened;
+        // 商城子選單展開時鈕要讓開（第 12 版修錯 1：鈕疊在子選單上，點倉庫、背包正中央會進大街）
+        const visible = !!hall && hall.active && !this.opened && !streetEntryGate.suppressed;
         if (this.node.active !== visible) this.node.active = visible;
         if (!visible) return;
         // 跟著大廳層級：別的面板被拉到前面時，鈕就被蓋在下面

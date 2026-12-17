@@ -5894,7 +5894,7 @@ export class GameSession implements AcademyRecordPort {
 
     /** 現在該出的開場商品（OPEN-12）；選定主將前或教學在前景時為 null */
     public nextOpeningOffer(table: Readonly<OpeningOfferTable>, tutorialBlocking: boolean, now?: number): OpeningOffer | null {
-        return nextOpeningOffer(table, this._openingOffers, { leadSelected: this._leadGeneralId !== null, tutorialBlocking, now });
+        return nextOpeningOffer(table, this._openingOffers, { leadSelected: this._leadGeneralId !== null, tutorialBlocking, now, season: this._clock.state.totalSeasonsElapsed });
     }
 
     /** 已模擬購買的開場商品（OPEN-12 Mock 發貨紀錄） */
@@ -5904,7 +5904,7 @@ export class GameSession implements AcademyRecordPort {
 
     /** 記下玩家對開場商品的回應（OPEN-12）：只記結果，不收款也不發貨；不自動存檔 */
     public resolveOpeningOffer(table: Readonly<OpeningOfferTable>, offerId: string, outcome: OpeningOfferOutcome, now?: number): boolean {
-        const result = resolveOpeningOffer(table, this._openingOffers, offerId, outcome, this._leadGeneralId !== null, now);
+        const result = resolveOpeningOffer(table, this._openingOffers, offerId, outcome, this._leadGeneralId !== null, now, this._clock.state.totalSeasonsElapsed);
         if (result.ok) this._openingOffers = result.state;
         return result.ok;
     }
@@ -10115,6 +10115,7 @@ export class GameSession implements AcademyRecordPort {
         if (this._openingOffers.declined.length > 0 || this._openingOffers.purchased.length > 0) {
             fields.openingOffers = { declined: [...this._openingOffers.declined], purchased: [...this._openingOffers.purchased] };
             if (this._openingOffers.snoozeUntil !== undefined) fields.openingOffers.snoozeUntil = this._openingOffers.snoozeUntil;
+            if (this._openingOffers.declinedSeason !== undefined) fields.openingOffers.declinedSeason = this._openingOffers.declinedSeason;
         }
         if (this._enrollGrantDay !== null) fields.enrollGrantDay = this._enrollGrantDay;
         if (this._itemAcquisitionLog.length > 0) fields.itemAcquisitionLog = this._itemAcquisitionLog.slice();

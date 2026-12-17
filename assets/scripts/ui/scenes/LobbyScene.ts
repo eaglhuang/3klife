@@ -138,6 +138,7 @@ import { MentorCardDetailController } from '../core/MentorCardDetailController';
 import { GeneralVersionGalleryController } from '../core/GeneralVersionGalleryController';
 import { HonorWallCollectionController } from '../core/HonorWallCollectionController';
 import { isFullscreenPageOpen, isLobbyPanelNode, isLobbyPanelOpen, LOBBY_OVERLAY_NODE_NAMES } from '../core/FullscreenPageGate';
+import { offerMayOpen, streetEntryGate, year1BarStep } from '../core/LobbyOverlayRules';
 import { buildYearEndHonorRecord, migrateHonorWallSaveSlice } from '../../core/systems/HonorWallModel';
 import type { GeneralVersionRecord } from '../../core/models/GeneralVersion';
 import { GALLERY_GROUP_SLOTS } from '../../core/systems/GeneralVersionGallery';
@@ -720,6 +721,7 @@ export class LobbyScene extends Component {
         hideHallBubble: () => { this._lobbyHall?.hideBubble(); },
         refreshLobbyHallAltar: () => this._refreshLobbyHallAltar(),
         isReady: () => this._ready,
+        isOtherPanelOpen: () => this._overlayChildren().some((c) => c.name !== 'OpeningOfferHost' && c.activeInHierarchy && isLobbyPanelNode(c.name)),
         refreshMindPanel: () => { this._mindPanel?.refresh(); },
         addSessionUnsubscriber: (unsubscribe) => { this._sessionEventUnsubscribers.push(unsubscribe); },
         gems: () => this._localGachaService.getCurrencyAmount('gems'),
@@ -1367,6 +1369,7 @@ export class LobbyScene extends Component {
         clearReturnFromBattle();
         this._cancelMountScheduler();
         this.unschedule(this._tickRotateGate);
+        this.unschedule(this._tickOverlayRules);
         setOrientationReloadGate(null);
         this._rotateGate?.hide();
         this._rotateGate = null;
@@ -2460,6 +2463,8 @@ export class LobbyScene extends Component {
         alignSubMenuToHall(menu, hall, overHall, this._cityHubCategory, this._lobbyHall);
         menu.getComponent(Widget)?.updateAlignment();
         this._lobbyHall?.setCrowdTagsVisible(!overHall);
+        // 出去逛逛鈕在大廳上層，子選單展開時要讓開，不然點倉庫、背包正中央會被鈕吃掉（第 12 版修錯 1）
+        streetEntryGate.set('cityhub-submenu', overHall);
     }
 
     private _refreshCityHub(): void {
@@ -6166,6 +6171,7 @@ export class LobbyScene extends Component {
         // 方向改變會重載大廳：背景掛載沒完成、或開著子畫面／彈窗時先不重載（記待重載），回到殿內才補做
         setOrientationReloadGate(() => this._hallMountsDone && isHallIdle(this._activeCanvasHostNames()));
         this.schedule(this._tickRotateGate, 0.3);
+        this.schedule(this._tickOverlayRules, 0.4);
     }
 
     private _hallMountsDone = false;
@@ -6176,6 +6182,35 @@ export class LobbyScene extends Component {
         if (canvas?.isValid) for (const c of canvas.children) if (c.active) names.push(c.name);
         return names;
     }
+
+    /** 畫在大廳上的整頁與視窗：LobbyScene 節點與 Canvas 兩邊都看（新畫面掛在 Canvas 下） */
+    private _overlayChildren(): readonly Node[] {
+        const canvas = this.node.scene?.getComponentInChildren(Canvas)?.node;
+        return canvas?.isValid && canvas !== this.node ? [...this.node.children, ...canvas.children] : this.node.children;
+    }
+
+    private _year1HiddenByPanel = false;
+
+    /**
+     * 浮層讓位巡檢（第 12 版修錯 5、7）：
+     * 首年目標條只在大廳本頁出現，開任何整頁（含背包、倉庫、外交等新畫面）就收起，關了再叫回來；
+     * 紅顏來信被俘虜處置等視窗擋住時讓路，對方關了再補開，進大廳一次只跳一個。
+     */
+    private readonly _tickOverlayRules = (): void => {
+        const children = this._overlayChildren();
+        const panelOpen = isLobbyPanelOpen(children);
+        const panel = this._year1Panel;
+        if (panel?.node?.isValid) {
+            const step = year1BarStep(panelOpen, panel.node.active, this._year1HiddenByPanel);
+            if (step === 'hide') { panel.node.active = false; this._year1HiddenByPanel = true; }
+            else if (step === 'show') { this._year1HiddenByPanel = false; void this._settleYear1Goals(); }
+        }
+        const popup = this._wishOffer?.openingOfferPopup;
+        if (!popup?.host) return;
+        const othersOpen = children.some((c) => c !== popup.host!.node && c.activeInHierarchy && isLobbyPanelNode(c.name));
+        if (popup.host.node.active && othersOpen) popup.yieldToOthers();
+        else if (popup.deferred && offerMayOpen({ ready: this._ready, otherPanelOpen: othersOpen }) && popup.tryOpen()) this._bringNodeToFront(popup.host.node);
+    };
 
     private readonly _tickRotateGate = (): void => {
         const gate = this._rotateGate;

@@ -7,6 +7,8 @@
  */
 import { Button, Color, Graphics, HorizontalTextAlignment, Label, Node, UITransform, VerticalTextAlignment, Widget } from 'cc';
 import type { MindRequest, MindResolveResult } from '../../../core/mind/MindTypes';
+import { mailboxEntryAnchor } from '../../core/LobbyOverlayRules';
+import { peekOrientation } from '../../core/OrientationManager';
 import { mindBadgeText } from './MindRequestView';
 import type { SeasonDigestNote } from '../../../core/systems/SeasonDigest';
 import { mailboxScreen, mailPageOf } from '../../coreux/MailboxLayout';
@@ -101,7 +103,8 @@ export class MindRequestPanel {
         this._dot.active = false;
         const widget = this.entry.addComponent(Widget);
         // 放右下角空白處（PROG-2-9953）：貼底欄右側、推進一季鈕（右下角 200x84）的左邊，右上角被內政／人脈面板蓋住點不到
-        widget.isAlignBottom = true; widget.isAlignRight = true; widget.bottom = 38; widget.right = 250;
+        widget.isAlignBottom = true; widget.isAlignRight = true;
+        this._applyEntryAnchor(widget);
         this.entry.addComponent(Button);
         this.entry.on(Button.EventType.CLICK, () => { this.toggle(); });
 
@@ -145,7 +148,19 @@ export class MindRequestPanel {
     }
 
     /** 換季、讀檔、回應之後重畫：徽章數字、紅點與信箱內容 */
+    /** 直屏要抬到底欄與推進一季那排上面，不壓「培育」（第 12 版修錯 9） */
+    private _applyEntryAnchor(widget: Widget | null = this.entry.getComponent(Widget)): void {
+        if (!widget) return;
+        const anchor = mailboxEntryAnchor(peekOrientation() === 'portrait');
+        if (widget.bottom !== anchor.bottom || widget.right !== anchor.right) {
+            widget.bottom = anchor.bottom;
+            widget.right = anchor.right;
+            widget.updateAlignment();
+        }
+    }
+
     public refresh(): void {
+        this._applyEntryAnchor();
         const requests = this._host.mailbox();
         const notes = this._host.digest?.() ?? [];
         const waiting = requests.filter((r) => r.status === 'PENDING').length + notes.filter((n) => !n.read).length;

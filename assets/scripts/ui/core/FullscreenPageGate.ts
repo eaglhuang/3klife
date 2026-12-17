@@ -73,7 +73,15 @@ export const LOBBY_BASE_NODE_NAMES: ReadonlySet<string> = new Set([
 
 /** 節點是否為會蓋住大廳的面板（含全畫面頁） */
 export function isLobbyPanelNode(name: string): boolean {
-    return FULLSCREEN_PAGE_NODE_NAMES.has(name) || LOBBY_PANEL_NODE_NAMES.has(name);
+    return FULLSCREEN_PAGE_NODE_NAMES.has(name) || LOBBY_PANEL_NODE_NAMES.has(name) || isUxPageNodeName(name);
+}
+
+/**
+ * coreux 新畫面（UxPage 撐滿畫面）節點名都以 Page 或 Panel 結尾（BagPage、WarehousePage、DiplomacyPage、MindMailboxPanel…），
+ * 新增時不用再登記名單；開著就算整頁開啟（第 12 版修錯 5：目標條浮在背包、倉庫、外交頁上面）。
+ */
+export function isUxPageNodeName(name: string): boolean {
+    return /(Page|Pages)$/.test(name) || name === 'MindMailboxPanel';
 }
 
 /** 任一面板（含全畫面頁）顯示中：首年目標卡要收起、小劇場要延後 */
