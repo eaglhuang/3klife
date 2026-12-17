@@ -1,0 +1,362 @@
+{
+  "task": "PROG-2-12430",
+  "requests": [
+    {
+      "key": "ui.bag.title",
+      "zhTW": "背包",
+      "screen": "bag",
+      "maxWidth": 6,
+      "note": "背包畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.bag.sub",
+      "zhTW": "{0} 種道具",
+      "screen": "bag",
+      "maxWidth": 10,
+      "note": "背包畫面的說明或按鈕，白話短句；{0}{1} 為數字或名稱，語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "ui.bag.wishReady",
+      "zhTW": "許願 有 {0} 個可以領",
+      "screen": "bag",
+      "maxWidth": 19,
+      "note": "背包畫面的說明或按鈕，白話短句；{0}{1} 為數字或名稱，語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "ui.bag.tab.consumable",
+      "zhTW": "消耗品",
+      "screen": "bag",
+      "maxWidth": 6,
+      "note": "背包畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.bag.tab.material",
+      "zhTW": "材料",
+      "screen": "bag",
+      "maxWidth": 6,
+      "note": "背包畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.bag.tab.special",
+      "zhTW": "特殊",
+      "screen": "bag",
+      "maxWidth": 6,
+      "note": "背包畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.bag.tab.currency",
+      "zhTW": "貨幣",
+      "screen": "bag",
+      "maxWidth": 6,
+      "note": "背包畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.bag.tab.treasure",
+      "zhTW": "寶物",
+      "screen": "bag",
+      "maxWidth": 6,
+      "note": "背包畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.bag.prev",
+      "zhTW": "上一頁",
+      "screen": "bag",
+      "maxWidth": 6,
+      "note": "背包畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.bag.next",
+      "zhTW": "下一頁",
+      "screen": "bag",
+      "maxWidth": 6,
+      "note": "背包畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.bag.use",
+      "zhTW": "使用",
+      "screen": "bag",
+      "maxWidth": 6,
+      "note": "背包畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.bag.pickWho",
+      "zhTW": "選給誰吃",
+      "screen": "bag",
+      "maxWidth": 6,
+      "note": "背包畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.bag.cannotUse",
+      "zhTW": "這裡不能用",
+      "screen": "bag",
+      "maxWidth": 7,
+      "note": "背包畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.bag.about.refresh",
+      "zhTW": "手動刷新傭兵池與地下城。",
+      "screen": "bag",
+      "maxWidth": 17,
+      "note": "背包畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.bag.about.fertility",
+      "zhTW": "吃下去，下一次結緣的成功率變高。",
+      "screen": "bag",
+      "maxWidth": 23,
+      "note": "背包畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.bag.about.longevity",
+      "zhTW": "吃下去，壽命 +{0} 歲。要先選給誰吃。",
+      "screen": "bag",
+      "maxWidth": 30,
+      "note": "背包畫面的說明或按鈕，白話短句；{0}{1} 為數字或名稱，語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "ui.bag.about.keep",
+      "zhTW": "先收著，之後會用到。",
+      "screen": "bag",
+      "maxWidth": 14,
+      "note": "背包畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.bag.about.other",
+      "zhTW": "要到用得到的畫面才會用上。",
+      "screen": "bag",
+      "maxWidth": 19,
+      "note": "背包畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.bag.where.oracle",
+      "zhTW": "找名士占卜的時候會用掉 1 個。",
+      "screen": "bag",
+      "maxWidth": 23,
+      "note": "背包畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.bag.where.admission",
+      "zhTW": "培育子嗣入學的時候用。",
+      "screen": "bag",
+      "maxWidth": 16,
+      "note": "背包畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.bag.where.job",
+      "zhTW": "武將 20 歲轉職的時候用。",
+      "screen": "bag",
+      "maxWidth": 20,
+      "note": "背包畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.bag.where.pill",
+      "zhTW": "到培育畫面，對子嗣使用。",
+      "screen": "bag",
+      "maxWidth": 17,
+      "note": "背包畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.bag.where.trial",
+      "zhTW": "招募傭兵的時候用。",
+      "screen": "bag",
+      "maxWidth": 13,
+      "note": "背包畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.bag.where.diplomacy",
+      "zhTW": "送禮給他國的時候附上。",
+      "screen": "bag",
+      "maxWidth": 16,
+      "note": "背包畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.bag.where.merge",
+      "zhTW": "血脈歸宗的時候用。",
+      "screen": "bag",
+      "maxWidth": 13,
+      "note": "背包畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.bag.where.mentoring",
+      "zhTW": "請傳奇教官指導的時候用。",
+      "screen": "bag",
+      "maxWidth": 17,
+      "note": "背包畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.bag.where.wishSpeed",
+      "zhTW": "到許願祭壇加速的時候用。",
+      "screen": "bag",
+      "maxWidth": 17,
+      "note": "背包畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.bag.note.cannot",
+      "zhTW": "這個不能在背包裡用。",
+      "screen": "bag",
+      "maxWidth": 14,
+      "note": "背包畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.bag.note.use",
+      "zhTW": "按使用後，會再問你一次。",
+      "screen": "bag",
+      "maxWidth": 17,
+      "note": "背包畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.bag.note.pick",
+      "zhTW": "按使用後，先選一位武將。",
+      "screen": "bag",
+      "maxWidth": 17,
+      "note": "背包畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.bag.empty.title",
+      "zhTW": "這裡還沒有東西",
+      "screen": "bag",
+      "maxWidth": 10,
+      "note": "背包畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.bag.empty.sub",
+      "zhTW": "換一頁看看，或到商城逛逛。",
+      "screen": "bag",
+      "maxWidth": 19,
+      "note": "背包畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.bag.toShop",
+      "zhTW": "去商城",
+      "screen": "bag",
+      "maxWidth": 6,
+      "note": "背包畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.bag.pick.title",
+      "zhTW": "{0}給誰吃？",
+      "screen": "bag",
+      "maxWidth": 10,
+      "note": "背包畫面的說明或按鈕，白話短句；{0}{1} 為數字或名稱，語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "ui.bag.pick.age",
+      "zhTW": "{0} 歲",
+      "screen": "bag",
+      "maxWidth": 7,
+      "note": "背包畫面的說明或按鈕，白話短句；{0}{1} 為數字或名稱，語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "ui.bag.pick.close",
+      "zhTW": "關掉",
+      "screen": "bag",
+      "maxWidth": 6,
+      "note": "背包畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.bag.pick.chosen",
+      "zhTW": "已選",
+      "screen": "bag",
+      "maxWidth": 6,
+      "note": "背包畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.bag.pick.go",
+      "zhTW": "給{0}吃",
+      "screen": "bag",
+      "maxWidth": 7,
+      "note": "背包畫面的說明或按鈕，白話短句；{0}{1} 為數字或名稱，語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "ui.bag.pick.goSub",
+      "zhTW": "壽命 +{0} 歲，{1}用掉 1 個",
+      "screen": "bag",
+      "maxWidth": 27,
+      "note": "背包畫面的說明或按鈕，白話短句；{0}{1} 為數字或名稱，語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "ui.bag.pick.none",
+      "zhTW": "現在沒有可以吃的武將。",
+      "screen": "bag",
+      "maxWidth": 16,
+      "note": "背包畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.bag.confirm.title",
+      "zhTW": "用 1 個{0}？",
+      "screen": "bag",
+      "maxWidth": 13,
+      "note": "背包畫面的說明或按鈕，白話短句；{0}{1} 為數字或名稱，語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "ui.bag.confirm.line",
+      "zhTW": "用掉就沒了。",
+      "screen": "bag",
+      "maxWidth": 9,
+      "note": "背包畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.bag.confirm.for",
+      "zhTW": "給{0}用，用掉就沒了。",
+      "screen": "bag",
+      "maxWidth": 17,
+      "note": "背包畫面的說明或按鈕，白話短句；{0}{1} 為數字或名稱，語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "ui.bag.confirm.no",
+      "zhTW": "先不用",
+      "screen": "bag",
+      "maxWidth": 6,
+      "note": "背包畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.bag.confirm.yes",
+      "zhTW": "用掉",
+      "screen": "bag",
+      "maxWidth": 6,
+      "note": "背包畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.bag.res.used",
+      "zhTW": "用了{0}。",
+      "screen": "bag",
+      "maxWidth": 9,
+      "note": "背包畫面的說明或按鈕，白話短句；{0}{1} 為數字或名稱，語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "ui.bag.res.fertility",
+      "zhTW": "安胎藥服下，下一次結緣成功率大增。",
+      "screen": "bag",
+      "maxWidth": 24,
+      "note": "背包畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.bag.res.armed",
+      "zhTW": "安胎藥已經在生效，下一次結緣成功才會用掉。",
+      "screen": "bag",
+      "maxWidth": 30,
+      "note": "背包畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.bag.res.lack",
+      "zhTW": "{0}不夠了。",
+      "screen": "bag",
+      "maxWidth": 10,
+      "note": "背包畫面的說明或按鈕，白話短句；{0}{1} 為數字或名稱，語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "ui.bag.res.cannot",
+      "zhTW": "現在用不了這個。",
+      "screen": "bag",
+      "maxWidth": 12,
+      "note": "背包畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.bag.res.error",
+      "zhTW": "用{0}時出了問題，請再試一次。",
+      "screen": "bag",
+      "maxWidth": 23,
+      "note": "背包畫面的說明或按鈕，白話短句；{0}{1} 為數字或名稱，語氣輕鬆白話，不帶他／她。"
+    }
+  ]
+}
