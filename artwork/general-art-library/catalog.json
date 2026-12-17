@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-17",
+  "updatedAt": "2026-12-18",
   "conventions": {
     "filename": "{uid}__{traditionalName}__{kind}_{version:04}.png",
     "kinds": [
@@ -13838,30 +13838,56 @@
       "uid": "wang-yuan-ji",
       "name": "王元姬",
       "standing": {
-        "status": "integrated",
+        "status": "review-pending",
         "history": [
           {
             "version": "0002",
             "file": "standing/wang_yuan_ji__王元姬__standing_0002.png",
             "status": "integrated"
+          },
+          {
+            "version": "0004",
+            "file": "standing/wang_yuan_ji__王元姬__standing_0004.png",
+            "status": "review-pending",
+            "sha256": "905A464542B785D109748E2F996F2BC50693DB6887C5F7F50DF211A7BD02FB2C",
+            "canvas": "1024x1536 RGBA",
+            "method": "PM-approved standing candidate; transparent full-body PNG",
+            "qc": "250px preview: complete figure, full plume and shoe soles inside frame; PM-approved selected pose C."
           }
         ],
-        "activeVersion": "0002"
+        "activeVersion": "0004"
       },
       "avatar": {
-        "status": "integrated",
+        "status": "review-pending",
         "history": [
           {
             "version": "0002",
             "file": "avatars/wang_yuan_ji__王元姬__avatar_0002.png",
             "status": "integrated"
+          },
+          {
+            "version": "0003",
+            "file": "avatars/wang_yuan_ji__王元姬__avatar_0003.png",
+            "status": "review-pending",
+            "sha256": "8F06D97DB04502410290728A97F35AE5355943BFFE60B5CD5BD145ED43202B28",
+            "canvas": "430x430 RGBA",
+            "sourceStandingVersion": "0004",
+            "sourceStandingFile": "standing/wang_yuan_ji__王元姬__standing_0004.png",
+            "method": "crop-only; original pixels; no redraw, retouch, padding or scaling",
+            "cropBox": {
+              "x": 311,
+              "y": 0,
+              "width": 430,
+              "height": 430
+            },
+            "qc": "Pure crop from approved standing; bottom ends at full chest line; scroll excluded; head outline centered."
           }
         ],
-        "activeVersion": "0002"
+        "activeVersion": "0003"
       },
       "smallAvatar": {
-        "activeVersion": "0003",
-        "status": "integrated",
+        "activeVersion": "0005",
+        "status": "review-pending",
         "history": [
           {
             "version": "0001",
@@ -13896,11 +13922,28 @@
             },
             "qc": "顱頂至下巴頭高82%；臉高43.9%、臉寬34%；臉框中心與畫布中心差0.5px。完整保留盤髮、羽葉玉飾、耳側髮束、耳朵與下巴。以500px比較板與大喬、呂玲綺基準檢視，頭臉尺度相稱；肩部僅保留上緣，為最後優先警示。只從正式站姿等比裁切，未重繪。",
             "createdAt": "2026-11-21"
+          },
+          {
+            "version": "0005",
+            "file": "small_avatars/wang_yuan_ji__王元姬__small_avatar_0005.png",
+            "status": "review-pending",
+            "sha256": "B3BAA61707BB48B395EB3D9754171CACADB0A9007B6DFD0B3F1B724AB85246B0",
+            "canvas": "256x256 RGBA",
+            "sourceStandingVersion": "0004",
+            "sourceStandingFile": "standing/wang_yuan_ji__王元姬__standing_0004.png",
+            "method": "crop-only; uniform resize; no redraw",
+            "cropBox": {
+              "x": 310,
+              "y": 0,
+              "width": 420,
+              "height": 420
+            },
+            "qc": "125px and 250px previews: face/head outline centered; complete plume and hair retained. Follows PM ruling prioritizing full head ornaments over 70% head-height target."
           }
         ]
       },
       "battle": {
-        "activeVersion": "0001",
+        "activeVersion": "0003",
         "status": "review-pending",
         "displayStatus": "not-yet-verified",
         "history": [
@@ -13914,6 +13957,16 @@
             "gaze": "direct-to-camera",
             "sourceStanding": "standing/wang_yuan_ji__王元姬__standing_0002.png",
             "note": "Battlefield strategist presentation; no invented weapon; transparent cutout and complete figure verified."
+          },
+          {
+            "version": "0003",
+            "file": "battle/wang_yuan_ji__王元姬__battle_0003.png",
+            "status": "review-pending",
+            "sha256": "5488867C1075E9EC9C64FB04573D96272023798F76DA0909F1BD6782749FDB1A",
+            "canvas": "1024x1536 RGBA",
+            "sourceStandingFile": "standing/wang_yuan_ji__王元姬__standing_0004.png",
+            "poseLabel": "strategy scroll; wide forward stance and directed gesture",
+            "qc": "250px preview and 500px hand crops: scroll grip and pointing hand checked; skirt coverage does not exceed standing; transparent full-body PNG."
           }
         ]
       }
