@@ -24,6 +24,8 @@ export interface DojoRow {
     /** 傳承者武將 id，大頭用；空字串＝畫剪影 */
     masterId: string;
     name: string;
+    /** 傳承者姓名第一個字；沒有 Q 頭圖時畫在大頭上；查不到名字是空字串 */
+    surname: string;
     disciples: number;
     /** 最高稀有度顯示字；查不到是空字串 */
     rarity: string;
@@ -42,10 +44,12 @@ export function dojoOverviewView(src: DojoOverviewSource, t: DojoOverviewT): Doj
             if (idx > top) top = idx;
         }
         const tier = top >= 0 ? RARITY_ORDER[top] : undefined;
+        const masterName = main ? src.nameOf(main.General_Template_ID) ?? '' : '';
         return {
             familyKey: s.familyKey,
             masterId: main?.General_Template_ID ?? '',
             name: t('ui.dojo.row.name', s.familyName.replace(/氏$/, '')),
+            surname: Array.from(masterName)[0] ?? '',
             disciples: s.destinyCount + s.relicCount,
             rarity: tier ? t('ui.dojo.row.rarity', t(`ui.dojo.rarity.${tier}` as DojoOverviewTextKey)) : '',
             rarityStyle: tier === 'mythic' || tier === 'legendary' ? 'rowSSR' : tier === 'epic' ? 'rowSR' : tier === 'rare' ? 'rowR' : 'row',

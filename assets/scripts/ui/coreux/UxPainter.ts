@@ -20,7 +20,7 @@ const hex = (value: string): Color => new Color().fromHEX(value);
 interface Slot { node: Node }
 interface BoxSlot extends Slot { g: Graphics }
 interface TextSlot extends Slot { label: Label }
-interface HeadSlot extends Slot { g: Graphics; face: Sprite; ring: Graphics; opacity: UIOpacity; id: string | null; size: number }
+interface HeadSlot extends Slot { g: Graphics; face: Sprite; ring: Graphics; opacity: UIOpacity; id: string | null; size: number; label: Label; text: string }
 interface ImageSlot extends Slot { view: Node; mask: Mask | null; bg: Sprite; hero: Sprite; edge: Graphics; path: string; heroId: string; handle: BigImageHandle<SpriteFrame> | null; rect: UxImage | null; failed: boolean; miss: { paper: Graphics; label: Label } | null }
 interface ButtonSlot extends Slot { g: Graphics; button: Button; label: Label; sub: Label; action: string; disabled: boolean }
 
@@ -164,27 +164,47 @@ export class UxPainter {
             const face = this._child('Face', node).addComponent(Sprite);
             face.sizeMode = Sprite.SizeMode.CUSTOM;
             const ring = this._child('Ring', node).addComponent(Graphics);
-            slot = this._heads[i] = { node, g, face, ring, opacity: node.addComponent(UIOpacity), id: null, size: 0 };
+            const label = this._newLabel(this._child('Label', node));
+            label.horizontalAlign = Label.HorizontalAlign.CENTER;
+            label.verticalAlign = Label.VerticalAlign.CENTER;
+            label.enableWrapText = false;
+            slot = this._heads[i] = { node, g, face, ring, opacity: node.addComponent(UIOpacity), id: null, size: 0, label, text: '' };
         }
         slot.opacity.opacity = item.faded ? 150 : 255;
-        if (slot.id === item.id && slot.size === item.w) return slot;
+        const text = item.label ?? '';
+        if (slot.id === item.id && slot.size === item.w && slot.text === text) return slot;
         slot.id = item.id;
         slot.size = item.w;
+        slot.text = text;
         const r = item.w / 2;
         slot.face.spriteFrame = null;
         slot.face.node.getComponent(UITransform)!.setContentSize(item.w * 0.9, item.w * 0.9);
-        this._drawDisc(slot.g, r, true);
         this._drawRing(slot.ring, r, undefined);
         const id = item.id;
-        if (!id) return slot;
-        const same = (): boolean => slot.node.isValid && slot.id === id;
+        if (!id) { this._drawDisc(slot.g, r, false); this._headLabel(slot, item.w, text); return slot; }
+        // 載入中先畫剪影、不寫字；拿到 Q 頭圖才換成圖，拿不到就改畫 label 字
+        this._drawDisc(slot.g, r, true);
+        this._headLabel(slot, item.w, '');
+        const same = (): boolean => slot.node.isValid && slot.id === id && slot.size === item.w;
         void loadAvatarTalkHead(id).then((frame) => {
-            if (!frame || !same()) return;
+            if (!same()) return;
             this._drawDisc(slot.g, slot.size / 2, false);
-            slot.face.spriteFrame = frame;
-        }).catch(() => undefined);
+            if (frame) { slot.face.spriteFrame = frame; return; }
+            this._headLabel(slot, slot.size, slot.text);
+        }).catch(() => { if (same()) { this._drawDisc(slot.g, slot.size / 2, false); this._headLabel(slot, slot.size, slot.text); } });
         void generalGenderOf(id).then((gender) => { if (same()) this._drawRing(slot.ring, slot.size / 2, gender); }).catch(() => undefined);
         return slot;
+    }
+
+    private _headLabel(slot: HeadSlot, size: number, text: string): void {
+        slot.label.node.active = text !== '';
+        slot.label.string = text;
+        slot.label.fontSize = Math.round(size * 0.5);
+        slot.label.lineHeight = Math.round(size * 0.6);
+        slot.label.isBold = true;
+        slot.label.color = hex(UX_TEXT.cream);
+        slot.label.node.getComponent(UITransform)!.setContentSize(size, size);
+        slot.label.node.setPosition(0, 0, 0);
     }
 
     private _drawDisc(g: Graphics, r: number, silhouette: boolean): void {
@@ -356,16 +376,18 @@ export class UxPainter {
         // 箭頭自己畫，不用特殊符號字元
         let shift = 0;
         if (item.icon) {
-            const a = portrait ? 5 : 12;
             const side = item.icon === 'left' ? -1 : 1;
+            // 只有箭頭的按鈕（換頁鈕）箭頭依按鈕大小畫；有字的按鈕維持原尺寸
+            const a = item.label ? (portrait ? 5 : 12) : Math.round(Math.min(item.w, item.h) * 0.22);
             const cx = item.label || item.style.startsWith('row') ? side * (item.w / 2 - (portrait ? 14 : 34)) : 0;
             shift = item.label ? -side * (portrait ? 7 : 16) : 0;
-            slot.g.strokeColor = hex(text);
-            slot.g.lineWidth = portrait ? 2.5 : 6;
-            slot.g.moveTo(cx - side * a * 0.5, a);
-            slot.g.lineTo(cx + side * a * 0.5, 0);
-            slot.g.lineTo(cx - side * a * 0.5, -a);
-            slot.g.stroke();
+            // 實心三角形，不靠描邊；描邊在按鈕底色之後畫，橫屏容易被蓋掉或看不出來
+            slot.g.fillColor = hex(text);
+            slot.g.moveTo(cx - side * a * 0.4, a);
+            slot.g.lineTo(cx + side * a * 0.4, 0);
+            slot.g.lineTo(cx - side * a * 0.4, -a);
+            slot.g.close();
+            slot.g.fill();
         }
         const subSize = portrait ? 13 : 29;
         const lift = item.sub ? subSize * 0.65 : 0;

@@ -64,6 +64,38 @@ export function createCoreUxDojoOverviewSuite(): TestSuite {
         assert.equals('', errors.slice(0, 12).join('\n'));
     });
 
+    suite.test('只有一頁時翻頁鈕與頁碼都不顯示（橫屏、直屏都一樣）', () => {
+        for (const [w, h] of [[1920, 1080], [390, 844]]) {
+            const v = dojoOverviewView(src(manyFamilies(2)), t);
+            const items = dojoOverviewScreen(w, h, v, 0, t).items;
+            assert.isFalse(items.some((i) => i.k === 'button' && (i.name === 'BtnDojoPrev' || i.name === 'BtnDojoNext')), `${w}x${h} 翻頁鈕`);
+            assert.isFalse(items.some((i) => i.k === 'text' && /\d+ \/ \d+/.test(i.text)), `${w}x${h} 頁碼`);
+        }
+        const many = dojoOverviewScreen(390, 844, dojoOverviewView(src(manyFamilies(9)), t), 0, t).items;
+        assert.isTrue(many.some((i) => i.k === 'button' && i.name === 'BtnDojoNext'));
+    });
+
+    suite.test('每列帶傳承者姓氏（名字第一個字）給沒有 Q 頭圖時畫；查不到名字是空字串', () => {
+        const v = dojoOverviewView(src([card('a', 'zhang', 'g1'), card('b', 'nobody', 'missing')]), t);
+        assert.equals('張', v.rows.find((r) => r.familyKey === 'zhang')?.surname);
+        assert.equals('', v.rows.find((r) => r.familyKey === 'nobody')?.surname);
+        const items = dojoOverviewScreen(390, 844, v, 0, t).items;
+        const head = items.find((i) => i.k === 'head' && i.id === 'g1') as { label?: string } | undefined;
+        assert.equals('張', head?.label);
+    });
+
+    suite.test('直屏列上的小字與副標至少 16、空狀態說明直屏 18、橫屏 40', () => {
+        const rows = dojoOverviewScreen(390, 844, dojoOverviewView(src(manyFamilies(2)), t), 0, t).items;
+        const sub = rows.find((i) => i.k === 'text' && i.text === t('ui.dojo.row.disciples', '1'));
+        assert.equals(16, (sub as { size: number }).size);
+        const head = rows.find((i) => i.k === 'text' && i.text === t('ui.dojo.sub'));
+        assert.equals(16, (head as { size: number }).size);
+        const empty = dojoOverviewScreen(390, 844, dojoOverviewView(src([]), t), 0, t).items.find((i) => i.k === 'text' && i.text === t('ui.dojo.empty'));
+        assert.equals(18, (empty as { size: number }).size);
+        const emptyL = dojoOverviewScreen(1920, 1080, dojoOverviewView(src([]), t), 0, t).items.find((i) => i.k === 'text' && i.text === t('ui.dojo.empty'));
+        assert.equals(40, (emptyL as { size: number }).size);
+    });
+
     suite.test('翻譯申請檔與備援表同值；沿用的舊字與正式語系檔同值', () => {
         const read = (rel: string) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', rel), 'utf8'));
         const asked = new Map<string, string>(read('i18n-requests/PROG-2-12295-dojo-overview.json').requests.map((r: { key: string; zhTW: string }) => [r.key, r.zhTW]));
