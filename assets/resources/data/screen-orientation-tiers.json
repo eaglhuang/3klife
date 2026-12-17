@@ -29,6 +29,8 @@
     "InitialShowcaseHost": "portrait",
     "OfficerPageHost": "portrait",
     "OfficerHudHost": "portrait",
+    "SpiritFamilyOverviewHost": "portrait",
+    "BloodlineMirrorLoadingHost": "portrait",
     "YouthPickHost": "scalable",
     "DaughterRouteHost": "scalable",
     "MarriageProposalHost": "scalable",

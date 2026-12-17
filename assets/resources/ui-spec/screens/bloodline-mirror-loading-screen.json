@@ -5,6 +5,7 @@
   "layer": "Fullscreen",
   "bundle": "lobby_ui",
   "layout": "bloodline-mirror-loading-main",
+  "layoutPortrait": "bloodline-mirror-loading-main.portrait",
   "skin": "bloodline-mirror-loading-default",
   "contentRequirements": {
     "schemaId": "bloodline-mirror-state-content",
@@ -30,7 +31,11 @@
     "state": "loading"
   },
   "validation": {
-    "devices": ["phone-16-9", "phone-19_5-9", "tablet-4-3"],
+    "devices": [
+      "phone-16-9",
+      "phone-19_5-9",
+      "tablet-4-3"
+    ],
     "allowMissingSkin": false
   }
 }

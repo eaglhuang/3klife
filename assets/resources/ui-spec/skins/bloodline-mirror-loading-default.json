@@ -8,33 +8,111 @@
       "kind": "sprite-frame",
       "path": "sprites/ui_families/general_detail/detail_content_bg",
       "spriteType": "sliced",
-      "border": [96, 360, 96, 420],
+      "border": [
+        96,
+        360,
+        96,
+        420
+      ],
       "allowAutoAtlas": false
     },
-    "bml.hero.public": { "kind": "color-rect", "color": "mirrorHeroPublic", "alpha": 168 },
-    "bml.hero.spirit": { "kind": "color-rect", "color": "mirrorHeroSpirit", "alpha": 168 },
-    "bml.unowned.veil": { "kind": "color-rect", "color": "mirrorUnownedBase", "alpha": 92 },
-    "bml.unowned.lockBadge": { "kind": "color-rect", "color": "mirrorUnownedBadge", "alpha": 204 },
-    "bml.panel.state": { "kind": "color-rect", "color": "surfaceSepiaDeep", "alpha": 210 },
-    "bml.badge.state": { "kind": "color-rect", "color": "mirrorBadge", "alpha": 214 },
-    "bml.sigil.field": { "kind": "color-rect", "color": "mirrorSigilField", "alpha": 132 },
-    "bml.gate": { "kind": "color-rect", "color": "mirrorGate", "alpha": 224 },
-    "bml.vessel.core": { "kind": "color-rect", "color": "mirrorVesselLegendary", "alpha": 206 },
-    "bml.crest.badge": { "kind": "color-rect", "color": "secondary", "alpha": 220 },
-    "bml.panel.tip": { "kind": "color-rect", "color": "surfaceSepia", "alpha": 228 },
-    "bml.story.rail": { "kind": "color-rect", "color": "mirrorStoryRail", "alpha": 226 },
-    "bml.story.cell.origin": { "kind": "color-rect", "color": "mirrorStoryCellMortal", "alpha": 242 },
-    "bml.story.cell.bloodline": { "kind": "color-rect", "color": "mirrorStoryCellRise", "alpha": 242 },
-    "bml.story.cell.trial": { "kind": "color-rect", "color": "mirrorStoryCellCrisis", "alpha": 242 },
-    "bml.story.cell.awakening": { "kind": "color-rect", "color": "mirrorStoryCellAwaken", "alpha": 242 },
-    "bml.story.cell.future": { "kind": "color-rect", "color": "mirrorStoryCellSpirit", "alpha": 242 },
+    "bml.hero.public": {
+      "kind": "color-rect",
+      "color": "mirrorHeroPublic",
+      "alpha": 168
+    },
+    "bml.hero.spirit": {
+      "kind": "color-rect",
+      "color": "mirrorHeroSpirit",
+      "alpha": 168
+    },
+    "bml.unowned.veil": {
+      "kind": "color-rect",
+      "color": "mirrorUnownedBase",
+      "alpha": 92
+    },
+    "bml.unowned.lockBadge": {
+      "kind": "color-rect",
+      "color": "mirrorUnownedBadge",
+      "alpha": 204
+    },
+    "bml.panel.state": {
+      "kind": "color-rect",
+      "color": "surfaceSepiaDeep",
+      "alpha": 210
+    },
+    "bml.badge.state": {
+      "kind": "color-rect",
+      "color": "mirrorBadge",
+      "alpha": 214
+    },
+    "bml.sigil.field": {
+      "kind": "color-rect",
+      "color": "mirrorSigilField",
+      "alpha": 132
+    },
+    "bml.gate": {
+      "kind": "color-rect",
+      "color": "mirrorGate",
+      "alpha": 224
+    },
+    "bml.vessel.core": {
+      "kind": "color-rect",
+      "color": "mirrorVesselLegendary",
+      "alpha": 206
+    },
+    "bml.crest.badge": {
+      "kind": "color-rect",
+      "color": "secondary",
+      "alpha": 220
+    },
+    "bml.panel.tip": {
+      "kind": "color-rect",
+      "color": "surfaceSepia",
+      "alpha": 228
+    },
+    "bml.story.rail": {
+      "kind": "color-rect",
+      "color": "mirrorStoryRail",
+      "alpha": 226
+    },
+    "bml.story.cell.origin": {
+      "kind": "color-rect",
+      "color": "mirrorStoryCellMortal",
+      "alpha": 242
+    },
+    "bml.story.cell.bloodline": {
+      "kind": "color-rect",
+      "color": "mirrorStoryCellRise",
+      "alpha": 242
+    },
+    "bml.story.cell.trial": {
+      "kind": "color-rect",
+      "color": "mirrorStoryCellCrisis",
+      "alpha": 242
+    },
+    "bml.story.cell.awakening": {
+      "kind": "color-rect",
+      "color": "mirrorStoryCellAwaken",
+      "alpha": 242
+    },
+    "bml.story.cell.future": {
+      "kind": "color-rect",
+      "color": "mirrorStoryCellSpirit",
+      "alpha": 242
+    },
     "bml.button.primary": {
       "kind": "button-skin",
       "normal": "sprites/ui_families/common/equipment/btn_primary_normal",
       "pressed": "sprites/ui_families/common/equipment/btn_primary_pressed",
       "disabled": "sprites/ui_families/common/equipment/btn_primary_disabled",
       "spriteType": "sliced",
-      "border": [20, 20, 20, 20],
+      "border": [
+        20,
+        20,
+        20,
+        20
+      ],
       "allowAutoAtlas": true
     },
     "bml.label.header": {
@@ -131,6 +209,87 @@
       "lineHeight": 22,
       "color": "mirrorLabelSpirit",
       "horizontalAlign": "CENTER"
+    },
+    "bml.p.label.header": {
+      "kind": "label-style",
+      "fontSize": 60,
+      "lineHeight": 72,
+      "color": "mirrorLabelHeader",
+      "horizontalAlign": "CENTER"
+    },
+    "bml.p.label.subtitle": {
+      "kind": "label-style",
+      "fontSize": 36,
+      "lineHeight": 46,
+      "color": "mirrorLabelName",
+      "horizontalAlign": "CENTER"
+    },
+    "bml.p.label.unowned": {
+      "kind": "label-style",
+      "fontSize": 34,
+      "lineHeight": 42,
+      "color": "mirrorUnownedBase",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER"
+    },
+    "bml.p.label.state": {
+      "kind": "label-style",
+      "fontSize": 34,
+      "lineHeight": 44,
+      "color": "mirrorLabelRarity",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER"
+    },
+    "bml.p.label.meta": {
+      "kind": "label-style",
+      "fontSize": 34,
+      "lineHeight": 44,
+      "color": "mirrorLabelUnowned",
+      "horizontalAlign": "CENTER"
+    },
+    "bml.p.label.tipTitle": {
+      "kind": "label-style",
+      "fontSize": 40,
+      "lineHeight": 50,
+      "color": "mirrorLabelHeader",
+      "horizontalAlign": "LEFT"
+    },
+    "bml.p.label.tipBody": {
+      "kind": "label-style",
+      "fontSize": 34,
+      "lineHeight": 44,
+      "color": "mirrorLabelName",
+      "horizontalAlign": "LEFT"
+    },
+    "bml.p.label.progress": {
+      "kind": "label-style",
+      "fontSize": 34,
+      "lineHeight": 44,
+      "color": "mirrorLabelRarity",
+      "horizontalAlign": "LEFT",
+      "verticalAlign": "CENTER"
+    },
+    "bml.p.label.button": {
+      "kind": "label-style",
+      "fontSize": 46,
+      "lineHeight": 56,
+      "color": "mirrorLabelButton",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER"
+    },
+    "bml.p.label.storyTitle": {
+      "kind": "label-style",
+      "fontSize": 38,
+      "lineHeight": 48,
+      "color": "textOnParchment",
+      "horizontalAlign": "LEFT"
+    },
+    "bml.p.label.storyBody": {
+      "kind": "label-style",
+      "fontSize": 34,
+      "lineHeight": 40,
+      "color": "textOnParchmentMuted",
+      "horizontalAlign": "LEFT"
     }
   }
 }
