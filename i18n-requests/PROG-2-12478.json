@@ -1,0 +1,40 @@
+{
+  "task": "PROG-2-12478",
+  "requests": [
+    {
+      "key": "bloodline.mirror.tip.loading",
+      "zhTW": "先看看這位武將的命紋輪廓吧。",
+      "screen": "bloodline-mirror",
+      "maxWidth": 24,
+      "note": "命鏡 loading 狀態的提示句（tipBody），白話短句，不要企劃用語。"
+    },
+    {
+      "key": "bloodline.mirror.tip.awakening",
+      "zhTW": "命紋亮起了，主動技也能再進階。",
+      "screen": "bloodline-mirror",
+      "maxWidth": 24,
+      "note": "命鏡 awakening 狀態的提示句（tipBody），白話短句，不要企劃用語。"
+    },
+    {
+      "key": "bloodline.mirror.tip.ascension",
+      "zhTW": "這位武將還能越練越強。",
+      "screen": "bloodline-mirror",
+      "maxWidth": 24,
+      "note": "命鏡 ascension 狀態的提示句（tipBody），白話短句，不要企劃用語。"
+    },
+    {
+      "key": "bloodline.mirror.tip.unowned",
+      "zhTW": "尚未擁有這位武將，持有後就能看到完整命格。",
+      "screen": "bloodline-mirror",
+      "maxWidth": 24,
+      "note": "命鏡 unowned-preview 狀態的提示句（tipBody），白話短句，不要企劃用語。"
+    },
+    {
+      "key": "bloodline.mirror.tip.legendary",
+      "zhTW": "這位傳說武將的命格已完整顯現。",
+      "screen": "bloodline-mirror",
+      "maxWidth": 24,
+      "note": "命鏡 owned-legendary 狀態的提示句（tipBody），白話短句，不要企劃用語。"
+    }
+  ]
+}
