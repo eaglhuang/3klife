@@ -3,6 +3,7 @@ import { installOrientationAuto, installOrientationDebugHook, peekOrientation, p
 import { consumeOrientationReload, flushPendingOrientationReload } from '../core/OrientationSceneReload';
 import { LobbyMoreButton } from './lobby/LobbyMoreButton';
 import { LobbyCoreUxWire } from './lobby/LobbyCoreUxWire';
+import { LobbyRivalWire } from './lobby/LobbyRivalWire';
 import { buildingText } from './lobby/LobbyCoreUxModel';
 import { RotateToLandscapeOverlay } from '../core/RotateToLandscapeOverlay';
 import { SCREEN_TIERS, findLandscapeOnlyHost, tierOf, isHallIdle } from '../core/ScreenOrientationTier';
@@ -189,8 +190,6 @@ import { RELATION_GRAPH_SLOTS, RelationGraphController } from '../core/RelationG
 import { RelationGraphRenderer } from '../core/RelationGraphRenderer';
 import { overflowToastText } from '../../core/systems/MentorOverflow';
 import { AGING_CIVIL_LINE } from '../../core/systems/PeakCurve';
-import { RIVAL_NATION_SLOTS, RivalDiplomacyController } from '../core/RivalDiplomacyController';
-import { nationPowerScore } from '../../core/systems/RivalRiseFall';
 import { DISPATCH_MAX_ROWS, JournalHubController, OFFLINE_INTERACTION_MAX_LINES } from '../core/JournalHubController';
 import { journalSummaryText, type JournalTextLookup } from '../core/JournalTexts';
 import { GeneralJournalController } from '../core/GeneralJournalController';
@@ -285,9 +284,7 @@ import type { HallBoardKey } from '../../core/systems/HallMissionBoard';
 import { MercenaryPanelController, MERC_PANEL_MAX_ROWS, fallenOwnerLabel } from '../core/MercenaryPanelController';
 import { OathHallController, OATH_HALL_MAX_ROWS, oathHallText } from '../core/OathHallController';
 import { rivalRulerIds } from '../../core/systems/FallenOfficerMarket';
-import { GovernorHallController, GovernorTerritoryInfo } from '../core/GovernorHallController';
 import type { ItemBagGeneralTarget } from '../core/ItemBagController';
-import { planTerritoryUpgrade } from '../../core/systems/TerritoryUpgrade';
 import { rarityOfTemplate } from '../../core/systems/MercenaryRoster';
 import { buildOathRitual, oathText, swornPartnerOf, type OathRitualStep } from '../../core/systems/MercenaryOath';
 import { RED_FACE_SHOW_MAX_ROWS, RedFaceGalleryController, RedFaceShowcaseController, RedFaceShowcaseDeps, toRedFaceTabFlowView } from '../core/RedFaceShowcaseController';
@@ -594,7 +591,6 @@ export class LobbyScene extends Component {
     private _advancingSeason = false;
     private _recruitHost: UIScreenPreviewHost | null = null;
     private _recruit: RecruitHallController | null = null;
-    private _rivalHost: UIScreenPreviewHost | null = null;
     private _journalHub: JournalHubController | null = null;
     private _journalHubHost: UIScreenPreviewHost | null = null;
     private _generalJournal: GeneralJournalController | null = null;
@@ -614,7 +610,8 @@ export class LobbyScene extends Component {
     /** 全畫面頁開著時被收起的大廳浮層名（關閉時只還原這些） */
     private readonly _suppressedOverlayNames = new Set<string>();
     private readonly _watchedPanelNodes = new Set<Node>();
-    private _rival: RivalDiplomacyController | null = null;
+    /** 外交、征伐、太守府新畫面（PROG-2-12441）；取代舊 rival-diplomacy-screen 與 governor-hall-screen */
+    private _rivalWire: LobbyRivalWire | null = null;
     /** 幕府大廳（UI-2-0149）：另開入口，與主大廳並存 */
     private _lobbyHallHost: UIScreenPreviewHost | null = null;
     private _lobbyHall: LobbyHallScreenBinder | null = null;
@@ -647,13 +644,9 @@ export class LobbyScene extends Component {
     private _oathHall: OathHallController | null = null;
     private _oathHallHost: UIScreenPreviewHost | null = null;
     private _mercPanel: MercenaryPanelController | null = null;
-    private _govHallHost: UIScreenPreviewHost | null = null;
-    private _govHall: GovernorHallController | null = null;
     private _relationGraphHost: UIScreenPreviewHost | null = null;
     private _relationGraph: RelationGraphController | null = null;
     private _relationGraphRenderer: RelationGraphRenderer | null = null;
-    /** 太守府升級因黃金不足被拒（PROG-2-0991）；重新開啟太守府時清除。 */
-    private _territoryGoldShortage = false;
     /** 名將池武將 id（gacha-config hero-pool）；招賢館與傭兵試用招募共用 */
     private _heroPoolIds: readonly string[] = [];
     private _redFaceHost: UIScreenPreviewHost | null = null;
@@ -1067,7 +1060,6 @@ export class LobbyScene extends Component {
             { id: 'WishAltar', run: () => this._mountWishAltar() },
             { id: 'ExtremeTask', run: () => this._mountExtremeTask() },
             { id: 'MercenaryPanel', run: () => this._mountMercenaryPanel() },
-            { id: 'GovernorHall', run: () => this._mountGovernorHall() },
             { id: 'ItemBag', run: () => this._mountItemBag() },
             { id: 'RelationGraph', run: () => this._mountRelationGraph() },
             { id: 'SageOracle', run: () => this._mountSageOracle() },
@@ -3402,6 +3394,11 @@ export class LobbyScene extends Component {
             this._dailyReportDeferred = true;
             return;
         }
+        // 俘虜處理完才跳日報（PM 裁定）：處置畫面開著時日報延後，處置畫面關掉再開
+        if (report && this._prisonerDisposalBusy()) {
+            this._dailyReportDeferred = true;
+            return;
+        }
         if (report) this._coreUxWire().openDaily();
     }
 
@@ -3886,21 +3883,6 @@ export class LobbyScene extends Component {
         return result.ok ? template.name : null;
     }
 
-    /** 太守府（GOV-07）：隱藏掛載，由城市大廳開啟；數值來自 GameSession.governorSnapshot()。 */
-    private async _mountGovernorHall(): Promise<void> {
-        this._govHall = new GovernorHallController({
-            // 人口、民心、黃金基礎值、人口紅利都由 GameSession 快照給出（PROG-2-9138）
-            snapshot: () => services().session.governorSnapshot(),
-            territory: () => this._governorTerritoryInfo(),
-            t: (key: string) => services().i18n.t(key),
-        });
-        this._govHallHost = await this._mountPreviewScreenHost('GovernorHallHost', 'governor-hall-screen', [
-            { buttonId: 'btnClose', handler: () => { this._closeGovernorHall(); } },
-            { buttonId: 'btnUpgrade', handler: () => { this._onUpgradeTerritory(); } },
-        ]);
-        this._govHallHost.node.active = false;
-    }
-
     /** 面板用翻譯：走 i18n 四語系（沒有鍵時回鍵名，驗收會抓到） */
     private readonly _panelT = (key: string, ...args: string[]): string => services().i18n.t(key, ...args);
 
@@ -4370,53 +4352,9 @@ export class LobbyScene extends Component {
         });
     }
 
+    /** 太守府新畫面（PROG-2-12441）；升級扣款走大廳錢包，成功才存檔 */
     public openGovernorHall(): void {
-        const host = this._govHallHost;
-        if (!host) {
-            this._showNotOpenYet();
-            return;
-        }
-        this._territoryGoldShortage = false;
-        host.node.active = true;
-        this._bringNodeToFront(host.node);
-        this._refreshGovernorHall();
-    }
-
-    /** 太守府等級、格數與升級規劃，全部由 GameSession 推導（PROG-2-0986）。 */
-    private _governorTerritoryInfo(): GovernorTerritoryInfo {
-        const session = services().session;
-        return {
-            level: session.territoryLevel,
-            maxSlots: session.maxTaskSlots,
-            pendingLevel: session.pendingTerritoryLevel,
-            plan: planTerritoryUpgrade(session.territoryLevel, session.pendingTerritoryLevel, session.military.food),
-            goldShortage: this._territoryGoldShortage,
-            owned: { food: session.military.food, gold: this._localGachaService.getWalletSnapshot().gold },
-        };
-    }
-
-    /** 升級下單：黃金由錢包扣，糧草與待生效狀態由 GameSession 處理；成功才存檔。 */
-    private _onUpgradeTerritory(): void {
-        const session = services().session;
-        const gacha = this._localGachaService;
-        const plan = session.orderTerritoryUpgrade((amount) => gacha.spendCurrency('gold', amount));
-        this._territoryGoldShortage = !plan.ok && plan.reason === 'insufficient-gold';
-        if (plan.ok) void session.save().catch(() => undefined);
-        this._refreshGovernorHall();
-    }
-
-    private _closeGovernorHall(): void {
-        if (this._govHallHost) {
-            this._govHallHost.node.active = false;
-        }
-    }
-
-    private _refreshGovernorHall(): void {
-        const binder = this._govHallHost?.binder;
-        if (!binder || !this._govHall) {
-            return;
-        }
-        applyFlowView(binder, this._govHall.getFlowView());
+        this._rivalUx().openGovernor();
     }
 
     /** 道具背包（ITM-10）：大廳內政區的「背包」入口；隱藏掛載，對外提供 openItemBag()。 */
@@ -6293,7 +6231,6 @@ export class LobbyScene extends Component {
     private _secondaryOverlayHosts(): Array<UIScreenPreviewHost | null> {
         return [
             this._wishOffer.wishAltarHost,
-            this._rivalHost,
             this._domesticHost,
             this._nurtureFlowHost,
             this._bondingHost,
@@ -6301,7 +6238,6 @@ export class LobbyScene extends Component {
             this._jealousyHost,
             this._jobChangeHost,
             this._mercPanelHost,
-            this._govHallHost,
             this._bag.itemBagHost,
             this._relationGraphHost,
             this._journalHubHost,
@@ -6363,6 +6299,7 @@ export class LobbyScene extends Component {
             if (host?.node?.isValid) host.node.active = false;
         }
         this._missionScreensRef?.closeAll();
+        this._rivalWire?.closeAll();
         this._journalHubReturn = false;
         this._seasonPassPanel?.setOpen(false);
         this._clanShrine?.setOpen(false);
@@ -6487,56 +6424,6 @@ export class LobbyScene extends Component {
      */
     private async _mountRivalDiplomacy(): Promise<void> {
         const gacha = this._localGachaService;
-        const rival = new RivalDiplomacyController({
-            world: () => services().session.rivals,
-            setWorld: (world) => services().session.setRivals(world),
-            squad: () => services().session.rivalBattleSquad(),
-            gold: () => gacha.getCurrencyAmount('gold'),
-            spendGold: (amount) => gacha.spendCurrency('gold', amount),
-            grantGold: (amount) => { gacha.grantCurrency('gold', amount); },
-            random: Math.random,
-            // 結盟被拒後的冷卻要用目前季序；玩家國力沿用勢力興衰同一條公式（RivalRiseFall.nationPowerScore）
-            season: () => services().session.gameTime.totalSeasonsElapsed,
-            playerPower: () => {
-                const session = services().session;
-                return nationPowerScore({
-                    troops: session.military.cityTroops,
-                    generalCount: session.roster.filter((g) => g.status !== 'dead').length,
-                    territories: session.territories.length,
-                    fame: 0,
-                });
-            },
-            leaderName: (id) => this._generals.find((g) => g.id === id)?.name,
-            onWarDeclared: (nationId) => { services().session.beginHomeWar(nationId); },
-            recordBattle: (squad, nationId, battle) => { services().session.recordRivalCampaign(squad, nationId, battle); },
-            recordDiplomacy: (kind, nationId, message) => { services().session.recordRivalDiplomacy(kind, nationId, message); },
-            respondProposal: (nationId, accept) => services().session.respondRivalProposal(nationId, accept, (amount) => { gacha.grantCurrency('gold', amount); }),
-        });
-        this._rival = rival;
-        const act = (run: () => Promise<void>): void => {
-            void run().catch((error) => {
-                UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 外交指令失敗', error);
-            }).finally(() => {
-                this._refreshRivalDiplomacy();
-                this._refreshWalletPreviewState();
-                this._refreshCityHub();
-            });
-        };
-        const nationButtons = Array.from({ length: RIVAL_NATION_SLOTS }, (_, i) => ({
-            buttonId: `btnNation${i}`,
-            handler: () => { rival.select(i); this._refreshRivalDiplomacy(); },
-        }));
-        this._rivalHost = await this._mountPreviewScreenHost('RivalDiplomacyHost', 'rival-diplomacy-screen', [
-            { buttonId: 'btnClose', handler: () => { if (this._rivalHost) this._rivalHost.node.active = false; } },
-            ...nationButtons,
-            { buttonId: 'btnGift', handler: () => { act(() => rival.gift()); } },
-            { buttonId: 'btnAlliance', handler: () => { act(() => rival.alliance()); } },
-            { buttonId: 'btnWar', handler: () => { act(() => rival.war()); } },
-            { buttonId: 'btnCampaign', handler: () => { act(() => rival.campaign()); } },
-            { buttonId: 'btnProposalAccept', handler: () => { act(() => rival.respondProposal(true)); } },
-            { buttonId: 'btnProposalReject', handler: () => { act(() => rival.respondProposal(false)); } },
-        ]);
-        this._rivalHost.node.active = false;
         this._sessionEventUnsubscribers.push(
             services().event.on(GAME_SESSION_EVENTS.SeasonAdvanced, (payload: SeasonAdvancedPayload) => {
                 // 換季開場提示（遊戲時間系統 §G，PROG-2-1718）：先於來犯、離隊提示
@@ -6562,7 +6449,6 @@ export class LobbyScene extends Component {
                     if (battle.goldReward > 0) gacha.grantCurrency('gold', battle.goldReward);
                     services().event.emit('SHOW_TOAST', { message: `敵軍來犯！${battle.lines[2]}`, duration: 3 });
                 }
-                this._refreshRivalDiplomacy();
                 const mercName = (uid: string): string => {
                     const merc = services().session.mercenaries.mercenaries.find((m) => m.uid === uid);
                     return this._generals.find((g) => g.id === merc?.generalId)?.name ?? '傭兵';
@@ -6650,32 +6536,33 @@ export class LobbyScene extends Component {
         this._activeMatchmakerPresenter = presenter;
     }
 
-    /** 預覽入口（外交畫面 QA 截圖）：直接開啟外交面板，八個國家頭像槽可見。 */
+    /** 預覽入口（外交畫面 QA 截圖）：直接開啟外交新畫面 */
     public previewRivalDiplomacy(): void {
-        if (!this._rivalHost) {
-            throw new Error('[LobbyScene] rival diplomacy host 尚未初始化，無法預覽外交畫面');
-        }
         this._openRivalDiplomacy();
     }
 
     private _openRivalDiplomacy(): void {
-        const host = this._rivalHost;
-        if (!host) {
-            this._showNotOpenYet();
-            return;
-        }
-        host.node.active = true;
-        this._bringNodeToFront(host.node);
-        this._refreshRivalDiplomacy();
+        this._rivalUx().openDiplomacy();
     }
 
-    private _refreshRivalDiplomacy(): void {
-        const binder = this._rivalHost?.binder;
-        if (!binder || !this._rival || !this._rivalHost?.node.active) {
-            return;
-        }
-        applyFlowView(binder, this._rival.getFlowView());
-        this._applyRowAvatars(binder, 'rival', this._rival.leaderIds());
+    /** 外交、征伐、太守府新畫面的大廳 context（資料與動作的規則在 LobbyRivalModel，有單元測試） */
+    private _rivalUx(): LobbyRivalWire {
+        if (this._rivalWire) return this._rivalWire;
+        const gacha = this._localGachaService;
+        this._rivalWire = new LobbyRivalWire({
+            node: this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node,
+            session: () => services().session,
+            lookup: (key, ...args) => services().i18n.t(key, ...args),
+            bringToFront: (node) => this._bringNodeToFront(node),
+            nameOf: (id) => this._generals.find((g) => g.id === id)?.name,
+            gold: () => gacha.getCurrencyAmount('gold'),
+            spendGold: (amount) => gacha.spendCurrency('gold', amount),
+            grantGold: (amount) => { gacha.grantCurrency('gold', amount); },
+            random: Math.random,
+            openDomestic: () => this._openDomestic(),
+            refresh: () => { this._refreshWalletPreviewState(); this._refreshCityHub(); },
+        });
+        return this._rivalWire;
     }
 
     private _openDomestic(): void {
@@ -7226,7 +7113,13 @@ export class LobbyScene extends Component {
         this._refreshPrisonerPopup();
     }
 
+    /** 俘虜處置畫面開著（選「稍後」關掉後就不算，之後留在大廳縮圖等處理） */
+    private _prisonerDisposalBusy(): boolean {
+        return !!this._prisonerHost?.node.active;
+    }
+
     private _closePrisonerPopup(): void {
+        const wasOpen = !!this._prisonerHost?.node.active;
         if (this._prisonerHost) {
             this._prisonerHost.node.active = false;
         }
@@ -7234,6 +7127,12 @@ export class LobbyScene extends Component {
         if (sprite?.isValid) sprite.spriteFrame = null;
         this._prisonerArt?.release();
         this._prisonerArt = null;
+        // 俘虜處理完才跳日報：處置畫面開著時延後的日報，關掉後補開（戰後靜默閘照舊收進信箱）
+        if (wasOpen && this._dailyReportDeferred && !isFullscreenPageOpen(this.node.children)) {
+            this._dailyReportDeferred = false;
+            if (isReturnFromBattle()) this._quietDailyReport();
+            else this._openDailyReportIfPending();
+        }
     }
 
     /**
