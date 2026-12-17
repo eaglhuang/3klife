@@ -149,7 +149,7 @@ function originStep(f: UxFrame, out: UxItem[], v: OriginPickView, t: OriginPickT
     const localId = region?.localOriginId ?? null;
     const reselectW = Math.ceil(uxTextWidth(t('ui.origin.flow.reselect'), p ? 14 : 32) + (p ? 24 : 60));
     const tap = p ? UX_MIN.portrait.tap : UX_MIN.landscape.tap;
-    out.push({ k: 'button', name: 'BtnOriginReselect', action: 'reselect', style: 'dark', icon: 'left', label: t('ui.origin.flow.reselect'), size: p ? 14 : 32, x: safe.x + pad, y: safe.y + (p ? 6 : 10), w: reselectW + (p ? 14 : 30), h: tap });
+    out.push({ k: 'button', name: 'BtnOriginReselect', action: 'reselect', style: 'dark', label: t('ui.origin.flow.reselect'), size: p ? 14 : 32, x: safe.x + pad, y: safe.y + (p ? 6 : 10), w: reselectW, h: tap });
     const top = title(f, out, t('ui.origin.flow.title2'), t('ui.origin.flow.step2'), safe.x + pad + reselectW + (p ? 24 : 60), safe.y + (p ? 4 : 8), safe.w - pad * 2 - reselectW - (p ? 24 : 60)) ;
     const contentTop = Math.max(top, safe.y + tap + (p ? 12 : 22));
 
@@ -161,16 +161,16 @@ function originStep(f: UxFrame, out: UxItem[], v: OriginPickView, t: OriginPickT
 
     // 右邊（直屏在中間）：12 格身分
     const grid = p
-        ? { x: safe.x + pad, y: contentTop + 132 + 100, w: safe.w - pad * 2, h: 0 }
+        ? { x: safe.x + pad, y: contentTop + 132 + 124, w: safe.w - pad * 2, h: 0 }
         : { x: left.x + left.w + 20, y: contentTop, w: safe.x + safe.w - pad - (left.x + left.w + 20), h: bottom - contentTop };
     const tileH = p ? 50 : Math.min(150, (grid.h - gap * (gridRows - 1)) / gridRows);
     const tileW = (grid.w - gap * (gridCols - 1)) / gridCols;
     grid.h = gridRows * tileH + (gridRows - 1) * gap;
 
     // 上方（直屏）或左邊（橫屏）：場景、撿到你的人、詳細、確認鈕
-    const sceneH = p ? 132 : Math.min(300, left.h * 0.24);
+    const sceneH = p ? 132 : Math.min(300, left.h * 0.2);
     out.push({ k: 'image', path: SCENE_DIR + copy.scene, bright: 1, framed: true, x: left.x, y: contentTop, w: left.w, h: sceneH });
-    const sayH = p ? 100 : Math.min(190, left.h * 0.19);
+    const sayH = p ? 112 : Math.min(240, left.h * 0.27);
     const sayY = p ? contentTop + sceneH + 6 : contentTop + sceneH + 12;
     const line = t(`ui.origin.${def.id}.line`, region ? t(region.nameKey) : '');
     uxSay(f, out, { x: left.x, y: sayY, w: left.w, h: sayH }, t(`ui.origin.${def.id}.picker`), line);
