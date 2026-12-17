@@ -62,5 +62,14 @@ export function createBloodlineMirrorStateVariantsSuite(): TestSuite {
         assert.equals('bright', state.spiritBrightness);
     });
 
+    suite.test('tipBody 是給玩家看的短句：不超過 24 字，不含企劃術語（#4853）', () => {
+        const PLANNER_WORDS = ['應', '優先顯示', '故事帶', '揭露', '保留', '重點', '專注', '想像', '突出', '升階', '重塑', '購買動機', '命格答案'];
+        for (const [id, state] of Object.entries(content.states)) {
+            const body = (state as unknown as { tipBody: string }).tipBody;
+            assert.isTrue(body.length > 0 && body.length <= 24, `${id}.tipBody 長度 ${body.length}`);
+            for (const word of PLANNER_WORDS) assert.isTrue(!body.includes(word), `${id}.tipBody 含企劃用語「${word}」`);
+        }
+    });
+
     return suite;
 }
