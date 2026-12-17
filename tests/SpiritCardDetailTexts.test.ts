@@ -27,7 +27,7 @@ export function createSpiritCardDetailTextsSuite(): TestSuite {
         assert.equals('血脈等級 3', result.texts.bloodlineLevelLabel);
         assert.equals('英靈濃度 55', result.texts.spiritPowerLabel);
         assert.equals('虎符層級 2', result.texts.linkedTallyLabel);
-        assert.equals('血脈灌注', result.texts.infuseButtonLabel);
+        assert.equals('強化英靈卡', result.texts.infuseButtonLabel);
     });
 
     suite.test('舊卡缺血脈欄位顯示 0，負數與非有限數也當 0', () => {
