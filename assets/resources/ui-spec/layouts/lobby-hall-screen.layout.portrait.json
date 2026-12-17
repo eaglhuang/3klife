@@ -205,7 +205,7 @@
                   {
                     "type": "panel",
                     "name": "LobbyHallScreen_div_12",
-                    "width": 300,
+                    "width": 200,
                     "height": 90,
                     "layout": {
                       "type": "horizontal",
@@ -227,7 +227,7 @@
                       {
                         "type": "label",
                         "name": "LobbyHallScreen_span_1",
-                        "width": 190,
+                        "width": 156,
                         "height": 48,
                         "text": "128,450",
                         "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_1",
@@ -273,7 +273,7 @@
                   {
                     "type": "panel",
                     "name": "LobbyHallScreen_div_13",
-                    "width": 300,
+                    "width": 200,
                     "height": 90,
                     "layout": {
                       "type": "horizontal",
@@ -295,7 +295,7 @@
                       {
                         "type": "label",
                         "name": "LobbyHallScreen_span_2",
-                        "width": 190,
+                        "width": 156,
                         "height": 48,
                         "text": "1,280",
                         "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_2",
@@ -307,7 +307,7 @@
                   {
                     "type": "panel",
                     "name": "LobbyHallScreen_div_14",
-                    "width": 300,
+                    "width": 200,
                     "height": 90,
                     "layout": {
                       "type": "horizontal",
@@ -329,7 +329,7 @@
                       {
                         "type": "label",
                         "name": "LobbyHallScreen_span_3",
-                        "width": 190,
+                        "width": 156,
                         "height": 48,
                         "text": "300",
                         "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_3",
