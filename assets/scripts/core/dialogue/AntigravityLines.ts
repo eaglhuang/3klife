@@ -87,3 +87,9 @@ export function coupleExchange(kind: WeddingKind, rot: LineRotator, personality?
         b: { speaker: set.b.speaker, text: lineText(set.b.key, lookup) },
     };
 }
+
+/** 一場喜酒的台詞：賓客祝福一句＋夫妻一問一答一組；同一場共用一個 rotator，不會重複 */
+export function banquetLines(lookup?: LineLookup, rng?: () => number): { blessing: string; couple: CoupleExchange } {
+    const rot = new LineRotator();
+    return { blessing: weddingBlessing(rot, rng, lookup), couple: coupleExchange('couple', rot, undefined, rng, lookup) };
+}
