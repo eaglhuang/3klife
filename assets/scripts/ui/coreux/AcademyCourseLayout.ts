@@ -48,6 +48,8 @@ export interface AcademyCourseView {
     /** 底部台詞（武將說的一句） */
     dialogue: string;
     dialogueSpeaker: string;
+    /** 說話的是這門課的教官，頭像用他的 id */
+    dialogueSpeakerId: string;
 }
 
 export interface AcademyCourseScreen { frame: UxFrame; items: UxItem[] }
@@ -95,7 +97,7 @@ function layoutLandscape(f: UxFrame, v: AcademyCourseView, out: UxItem[]): void 
         out.push({ k: 'text', text: row.title, size: 30, color: row.selected ? 'hi' : 'cream', bold: true, x: rx + 110, y: ry + rowH * 0.14, w: rw * 0.36, h: 36 });
         out.push({ k: 'text', text: row.mentor, size: 24, color: 'dim', x: rx + 110, y: ry + rowH * 0.56, w: rw * 0.36, h: 30 });
         out.push({ k: 'text', text: row.gainText + (row.glowText ? '（' + row.glowText + '）' : ''), size: 30, color: row.selected ? 'hi' : 'cream', bold: row.selected, x: rx + rw * 0.45, y: ry + (rowH - 40) / 2, w: rw * 0.52, h: 40 });
-        if (row.bond) out.push({ k: 'box', style: 'badge', x: rx + rw - 56, y: ry + 8, w: 42, h: 42 });
+        if (row.bond) out.push({ k: 'text', text: '絆', size: 28, color: 'hi', bold: true, align: 'center', x: rx + rw - 60, y: ry + 8, w: 44, h: 40 });
     });
     // 按鈕列
     const btnY = rowTop + 5 * (rowH + gap) + 6;
@@ -106,8 +108,9 @@ function layoutLandscape(f: UxFrame, v: AcademyCourseView, out: UxItem[]): void 
     // 底部台詞
     const dy = btnY + btnH + gap + 6;
     out.push({ k: 'box', style: 'panel', x: rx, y: dy, w: rw, h: y + h - dy });
-    out.push({ k: 'text', text: v.dialogueSpeaker, size: 30, color: 'cream', bold: true, x: rx + 24, y: dy + 14, w: rw - 48, h: 40 });
-    out.push({ k: 'text', text: v.dialogue, size: 28, color: 'cream', x: rx + 24, y: dy + 58, w: rw - 48, h: y + h - dy - 70, wrap: true });
+    out.push({ k: 'head', id: v.dialogueSpeakerId, x: rx + 20, y: dy + 16, w: 64, h: 64 });
+    out.push({ k: 'text', text: v.dialogueSpeaker, size: 30, color: 'cream', bold: true, x: rx + 100, y: dy + 14, w: rw - 124, h: 40 });
+    out.push({ k: 'text', text: v.dialogue, size: 28, color: 'cream', x: rx + 100, y: dy + 56, w: rw - 124, h: y + h - dy - 66, wrap: true });
 }
 
 function layoutPortrait(f: UxFrame, v: AcademyCourseView, out: UxItem[]): void {
@@ -116,28 +119,29 @@ function layoutPortrait(f: UxFrame, v: AcademyCourseView, out: UxItem[]): void {
     const pad = 10;
     const iw = w - pad * 2;
     let cy = y + pad;
-    out.push({ k: 'box', style: 'header', x, y: cy, w: iw + pad * 2, h: 66 });
-    out.push({ k: 'text', text: v.turnLabel, size: 15, color: 'cream', bold: true, x: x + pad + 8, y: cy + 6, w: iw - 16, h: 22 });
-    out.push({ k: 'text', text: v.midtermLabel, size: 13, color: 'cream', x: x + pad + 8, y: cy + 30, w: iw - 16, h: 18 });
-    out.push({ k: 'text', text: v.goalLabel, size: 13, color: 'dim', x: x + pad + 8, y: cy + 48, w: iw - 16, h: 16 });
-    cy += 66 + gap;
+    out.push({ k: 'box', style: 'header', x, y: cy, w: iw + pad * 2, h: 58 });
+    out.push({ k: 'text', text: v.turnLabel, size: 15, color: 'cream', bold: true, x: x + pad + 8, y: cy + 5, w: iw - 16, h: 22 });
+    out.push({ k: 'text', text: v.midtermLabel, size: 13, color: 'cream', x: x + pad + 8, y: cy + 28, w: iw - 16, h: 18 });
+    out.push({ k: 'text', text: v.goalLabel, size: 13, color: 'dim', x: x + pad + 8, y: cy + 44, w: iw - 16, h: 16 });
+    cy += 58 + gap;
     // 武將一列
-    out.push({ k: 'box', style: 'panel', x: x + pad, y: cy, w: iw, h: 74 });
-    out.push({ k: 'head', id: v.heroId, x: x + pad + 8, y: cy + 8, w: 58, h: 58 });
-    out.push({ k: 'text', text: v.heroName, size: 15, color: 'cream', bold: true, x: x + pad + 78, y: cy + 10, w: iw - 88, h: 22 });
-    out.push({ k: 'text', text: v.moodLabel, size: 13, color: 'hi', x: x + pad + 78, y: cy + 34, w: iw - 88, h: 18 });
-    out.push({ k: 'box', style: 'bar', x: x + pad + 78, y: cy + 56, w: iw - 88, h: 10 });
-    out.push({ k: 'box', style: 'barFill', x: x + pad + 78, y: cy + 56, w: (iw - 88) * Math.max(0, Math.min(1, v.moodPct / 100)), h: 10 });
-    cy += 74 + gap;
-    // 五門課
-    const rowH = 62;
+    out.push({ k: 'box', style: 'panel', x: x + pad, y: cy, w: iw, h: 66 });
+    out.push({ k: 'head', id: v.heroId, x: x + pad + 8, y: cy + 4, w: 58, h: 58 });
+    out.push({ k: 'text', text: v.heroName, size: 15, color: 'cream', bold: true, x: x + pad + 78, y: cy + 8, w: iw - 88, h: 22 });
+    out.push({ k: 'text', text: v.moodLabel, size: 13, color: 'hi', x: x + pad + 78, y: cy + 30, w: iw - 88, h: 18 });
+    out.push({ k: 'box', style: 'bar', x: x + pad + 78, y: cy + 52, w: iw - 88, h: 10 });
+    out.push({ k: 'box', style: 'barFill', x: x + pad + 78, y: cy + 52, w: (iw - 88) * Math.max(0, Math.min(1, v.moodPct / 100)), h: 10 });
+    cy += 66 + gap;
+    // 五門課（教官頭像 72px）
+    const rowH = 80;
+    const hd = 72;
     v.rows.forEach((row) => {
         out.push({ k: 'box', style: row.selected ? 'rowOn' : 'row', x: x + pad, y: cy, w: iw, h: rowH });
-        out.push({ k: 'head', id: row.mentorId, x: x + pad + 8, y: cy + 8, w: 46, h: 46 });
-        out.push({ k: 'text', text: row.title, size: 15, color: row.selected ? 'hi' : 'cream', bold: true, x: x + pad + 62, y: cy + 6, w: iw - 120, h: 22 });
-        out.push({ k: 'text', text: row.mentor, size: 12, color: 'dim', x: x + pad + 62, y: cy + 28, w: iw - 120, h: 16 });
-        out.push({ k: 'text', text: row.gainText, size: 14, color: row.selected ? 'hi' : 'cream', align: 'right', x: x + pad + iw - 130, y: cy + 8, w: 120, h: 22 });
-        if (row.glowText) out.push({ k: 'text', text: row.glowText, size: 11, color: 'hi', align: 'right', x: x + pad + iw - 130, y: cy + 32, w: 120, h: 16 });
+        out.push({ k: 'head', id: row.mentorId, x: x + pad + 6, y: cy + (rowH - hd) / 2, w: hd, h: hd });
+        out.push({ k: 'text', text: row.title, size: 15, color: row.selected ? 'hi' : 'cream', bold: true, x: x + pad + 88, y: cy + 14, w: iw - 176, h: 22 });
+        out.push({ k: 'text', text: row.mentor, size: 12, color: 'dim', x: x + pad + 88, y: cy + 40, w: iw - 176, h: 16 });
+        out.push({ k: 'text', text: row.gainText, size: 14, color: row.selected ? 'hi' : 'cream', align: 'right', x: x + pad + iw - 92, y: cy + 14, w: 84, h: 22 });
+        if (row.glowText) out.push({ k: 'text', text: row.glowText, size: 11, color: 'hi', align: 'right', x: x + pad + iw - 120, y: cy + 40, w: 112, h: 30, wrap: true });
         cy += rowH + gap;
     });
     // 按鈕列（貼底）
@@ -146,12 +150,11 @@ function layoutPortrait(f: UxFrame, v: AcademyCourseView, out: UxItem[]): void {
     const restW = Math.round(iw * 0.4);
     out.push({ k: 'button', name: 'AcRest', action: 'rest', style: 'dark', label: v.restLabel, size: 14, x: x + pad, y: bottomY, w: restW, h: btnH });
     out.push({ k: 'button', name: 'AcTrain', action: 'train', style: 'gold', label: v.trainLabel, size: 15, disabled: !v.trainEnabled, x: x + pad + restW + gap, y: bottomY, w: iw - restW - gap, h: btnH });
-    // 台詞列（夾在五門課與按鈕之間）
-    const dy = cy;
-    const dh = bottomY - gap - dy;
-    if (dh > 40) {
-        out.push({ k: 'box', style: 'panel', x: x + pad, y: dy, w: iw, h: dh });
-        out.push({ k: 'text', text: v.dialogueSpeaker, size: 13, color: 'cream', bold: true, x: x + pad + 10, y: dy + 6, w: iw - 20, h: 18 });
-        out.push({ k: 'text', text: v.dialogue, size: 13, color: 'cream', x: x + pad + 10, y: dy + 26, w: iw - 20, h: dh - 30, wrap: true });
-    }
+    // 台詞：教官頭像＋名字＋兩行字
+    const dh = 84;
+    const dy = bottomY - gap - dh;
+    out.push({ k: 'box', style: 'panel', x: x + pad, y: dy, w: iw, h: dh });
+    out.push({ k: 'head', id: v.dialogueSpeakerId, x: x + pad + 8, y: dy + 10, w: 56, h: 56 });
+    out.push({ k: 'text', text: v.dialogueSpeaker, size: 13, color: 'cream', bold: true, x: x + pad + 74, y: dy + 8, w: iw - 84, h: 18 });
+    out.push({ k: 'text', text: v.dialogue, size: 13, color: 'cream', x: x + pad + 74, y: dy + 28, w: iw - 84, h: 50, wrap: true });
 }
