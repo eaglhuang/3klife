@@ -74,7 +74,7 @@ export function createDuplicatePullPopupSuite(): TestSuite {
         void ctrl.ask(TEN);
         const view = ctrl.getView();
         assert.equals('復生重練', view.texts.dupRebirthTitle);
-        assert.equals('血脈灌注', view.texts.dupInfusionTitle);
+        assert.equals('強化英靈卡', view.texts.dupInfusionTitle);
         assert.isTrue(view.texts.dupSubtitle.includes('趙雲'));
         assert.equals('1 → 2 / 5', view.texts.dupRebirthDeltaV);
         assert.equals('+500', view.texts.dupInfusionDeltaV);
@@ -166,7 +166,7 @@ export function createDuplicatePullPopupSuite(): TestSuite {
         assert.equals('常山子龍　★3　轉生 1 次', view.texts.dupHeroSub);
         assert.equals('本次十連還有 2 位重複名將待處理', view.texts.dupRemain);
         assert.equals('★3 → ★4　同名卡', view.texts.dupStarUpDeltaK);
-        assert.isTrue(view.texts.dupStarUpBody.includes('★4 開放血脈奧義第 4 階'));
+        assert.isTrue(view.texts.dupStarUpBody.includes('星階可點到第 4 階'));
         assert.isTrue(view.actives.dupStarUpRecommend);
         assert.equals(false, view.actives.dupInfusionDim);
         ctrl.choose('rebirth');
@@ -175,7 +175,7 @@ export function createDuplicatePullPopupSuite(): TestSuite {
         // 灌注不可用：整張變灰＋原因；升星還沒集滿：同名卡進度、不標推薦
         assert.equals(true, view.actives.dupInfusionDim);
         assert.equals(true, view.actives.dupInfusionReason);
-        assert.equals('未裝配英靈卡，無法灌注', view.texts.dupInfusionReason);
+        assert.equals('還沒有英靈卡，不能選', view.texts.dupInfusionReason);
         assert.equals(false, view.enabled.btnDupInfusion);
         assert.equals('★2　同名卡', view.texts.dupStarUpDeltaK);
         assert.equals(false, view.actives.dupStarUpRecommend);

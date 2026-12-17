@@ -133,7 +133,7 @@ interface ReplayStep {
 7. **只讀宣告過的分片**：`SliceReader` 讀未宣告的分片丟錯，該筆標 `E713`、改為只記錄，並寫告警（這代表 `reads` 宣告寫錯，是程式 bug）。
 8. **同一份程式**：客戶端處理器與伺服器重演器呼叫同一個純函式；`check-server-imports` 檢查重演器不 import `cc`。
 
-守門工具（實作卡 6）：在 `ruleVer` 範圍內掃描第 1 條的禁用呼叫，發現即失敗。
+守門工具（實作卡 6，PROG-2-12378 已完成）：`node tools_node/check-replay-determinism.js` 從 `tools_node/replay-scope.json` 的入口沿相對 import 收集重演範圍，掃描第 1 條的禁用呼叫，發現即失敗；`npm run test:determinism` 另以 Node 與 Bun 比對 `tests/fixtures/replay-golden/` 黃金檔，server-cf 的 vitest 在 workerd 比第三邊。新登錄重演器時把檔案加進 `replay-scope.json`、黃金檔加案例。
 
 ---
 

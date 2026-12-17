@@ -7,9 +7,11 @@
  *
  * Unity 對照：像一個只讀的 ViewModel 工具類，畫面元件只負責照著畫。
  */
-import type { MissionStatKey } from '../../core/mission/MissionTypes';
+import type { MissionStatKey, Revealable } from '../../core/mission/MissionTypes';
 import { DEFAULT_DOMESTIC_UX, type DomesticLineLevel, type DomesticRingTier } from '../../core/systems/DomesticGovernorView';
+import type { MissionTr } from '../core/HallDetailActionStates';
 import { missionRewardIcon, type MissionIcon } from './MissionIconModel';
+import { resolveOne, revealableText } from './MissionProjectionText';
 
 export type MissionStatWeights = Readonly<Partial<Record<MissionStatKey, number>>>;
 
@@ -38,7 +40,7 @@ export interface MissionCandidateInput {
     name: string;
     blockText: string;
     volunteer: boolean;
-    rate: { text: string };
+    rate: Pick<Revealable, 'text' | 'lo' | 'hi' | 'i18n'>;
 }
 
 export interface MissionPickRow {
@@ -52,18 +54,26 @@ export interface MissionPickRow {
     blockedText: string;
 }
 
+/** 服務層的「成功率：高」「約 80～100%」只留後半，前面由畫面寫「成功機會」 */
+export function missionChanceText(rate: Pick<Revealable, 'text' | 'lo' | 'hi' | 'i18n'>, tr?: MissionTr): string {
+    if (rate.lo !== undefined && rate.hi !== undefined) return `${rate.lo}～${rate.hi}%`;
+    const level = rate.i18n?.[0]?.args?.[0];
+    return level && typeof level === 'object' && 'key' in level ? resolveOne(level, tr, level.fb ?? '') : revealableText(rate, tr);
+}
+
 /** 選人列：順序照服務層（可派、舉手、成功機會），不重排，才會和「交給阿米選」挑到同一個人 */
 export function buildMissionPickRows(
     candidates: readonly MissionCandidateInput[],
     statsOf: (generalId: string) => MissionStatWeights | undefined,
     weights: MissionStatWeights,
     thresholds?: readonly number[],
+    tr?: MissionTr,
 ): MissionPickRow[] {
     return candidates.map((c) => ({
         id: c.generalId,
         name: c.name,
         tier: missionRingTier(weights, statsOf(c.generalId) ?? {}, thresholds),
-        chanceText: c.rate.text,
+        chanceText: missionChanceText(c.rate, tr),
         volunteer: c.volunteer && !c.blockText,
         blockedText: c.blockText,
     }));

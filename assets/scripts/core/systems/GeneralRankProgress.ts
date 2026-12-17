@@ -80,6 +80,13 @@ export function gainGeneralFame<T extends GeneralFameHolder>(general: T, gain: n
     return { general: { ...general, generalFame: fame, generalRank: after }, promotedRanks };
 }
 
+/** 扣名聲：最低扣到 0；將階不跟著降。lost 是實際扣掉的量 */
+export function loseGeneralFame<T extends GeneralFameHolder>(general: T, loss: number): { general: T; lost: number } {
+    const fame = nonNegInt(general.generalFame);
+    const lost = Math.min(fame, nonNegInt(loss));
+    return lost === 0 ? { general, lost: 0 } : { general: { ...general, generalFame: fame - lost }, lost };
+}
+
 /** 正式出征結算的名聲：勝 15、敗 5；平手或未結束為 0 */
 export function battleFameGain(result: string): number {
     if (result === 'player-win') return GENERAL_FAME_AWARD.battleWin;

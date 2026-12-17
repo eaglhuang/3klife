@@ -8,7 +8,7 @@
  */
 import type { MissionDifficulty } from '../MissionBalance';
 import type {
-    MissionBlock, MissionDetailView, MissionI18nRef, MissionIntelBand, MissionLedgerEntry, MissionRecord, MissionRewardItem, MissionSyncSnapshot,
+    MissionBlock, MissionDetailView, MissionI18nRef, MissionIntelBand, MissionLedgerEntry, MissionRecord, MissionRewardItem, MissionStatKey, MissionSyncSnapshot,
     MissionTier, Revealable,
 } from '../MissionTypes';
 
@@ -109,6 +109,11 @@ export interface SettledMissionView {
     traceText: string[];
     /** 連鎖任務：這是第幾段／最多幾段；completed＝成功且沒有再生出下一段（整串完成，PROG-2-9966） */
     chain?: { depth: number; total: number; completed: boolean };
+    titleRef?: MissionI18nRef;
+    scene?: string;
+    keyStats?: Partial<Record<MissionStatKey, number>>;
+    /** 受傷要休養幾季；沒受傷不給 */
+    injuredSeasons?: number;
 }
 export interface SeasonSettlementView {
     season: number;

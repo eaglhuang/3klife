@@ -1,0 +1,14 @@
+{
+  "shopChoose.bought": "Bought {0}. You have {1}.",
+  "shopChoose.short": "Not enough Essence. Purchase failed.",
+  "shopChoose.error": "Something went wrong buying {0}. Check your bag and Essence.",
+  "shopChoose.buy": "Buy 1",
+  "shopChoose.no": "Never mind",
+  "shopChoose.yes": "Buy it",
+  "shopChoose.price": "Essence {0}",
+  "shopChoose.owned": "You have {0}",
+  "shopChoose.cant": "Not enough Essence",
+  "shopChoose.lack": "Short by {0} Essence",
+  "shopChoose.ask": "Buy 1 {0}?",
+  "shopChoose.after": "Costs {0} Essence. {1} left after."
+}
