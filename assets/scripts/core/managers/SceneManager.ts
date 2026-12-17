@@ -28,7 +28,7 @@ export class SceneManager {
      * 呼叫此函式將進入共用的輕量中繼場景（LoadingScene），藉此安全釋放前場景記憶體
      */
     public switchScene(targetSceneName: string, data?: any): void {
-        // 戰場先維持橫式：手機直拿時先蓋「請轉橫」整頁，轉橫後自動繼續；按「先不去」就留在原場景
+        // 戰場以橫式為佳：直拿時先蓋「請轉橫」整頁，轉橫後自動繼續；可選「照樣進去」（不強迫）或「先不去」
         if (targetSceneName === SceneName.Battle && this._holdForRotate(targetSceneName, data)) return;
         this.targetScene = targetSceneName;
         this.sceneData = data;
@@ -47,10 +47,13 @@ export class SceneManager {
         director.loadScene(SceneName.Loading, (error: Error | null) => { if (error) SceneLoadProgress.fail(); });
     }
 
+    /** 玩家選過「照樣進去」就不再提示（到下次重開網頁為止） */
+    private _rotateWaived = false;
+
     private _holdForRotate(targetSceneName: string, data: any): boolean {
         let frame: { width: number; height: number } | null = null;
         try { const f = view.getFrameSize(); frame = { width: f.width, height: f.height }; } catch { return false; }
-        if (!battleNeedsRotate(frame)) return false;
+        if (this._rotateWaived || !battleNeedsRotate(frame)) return false;
         const t = (key: string, fallback: string): string => {
             try { const v = services().i18n.t(key); return v && v !== key ? v : fallback; } catch { return fallback; }
         };
@@ -58,8 +61,14 @@ export class SceneManager {
             title: t('ui.battle.rotate.title', ROTATE_TEXT.title),
             body: t('ui.battle.rotate.body', ROTATE_TEXT.body),
             cancel: t('ui.battle.rotate.cancel', ROTATE_TEXT.cancel),
+            proceed: t('ui.battle.rotate.proceed', ROTATE_TEXT.proceed),
         };
-        showBattleRotateGate(text, () => this.switchScene(targetSceneName, data));
+        showBattleRotateGate(
+            text,
+            () => this.switchScene(targetSceneName, data),
+            undefined,
+            () => { this._rotateWaived = true; this.switchScene(targetSceneName, data); },
+        );
         return true;
     }
 

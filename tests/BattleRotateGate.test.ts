@@ -23,6 +23,7 @@ export function createBattleRotateGateSuite(): TestSuite {
     suite.test('提示文字：標題一句話、有說明與取消鈕', () => {
         assert.equals('請把手機轉成橫的', ROTATE_TEXT.title);
         assert.isTrue(ROTATE_TEXT.cancel.length > 0 && ROTATE_TEXT.body.length > 0);
+        assert.equals('照樣進去', ROTATE_TEXT.proceed);
     });
 
     return suite;

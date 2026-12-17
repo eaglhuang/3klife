@@ -22,9 +22,10 @@ export const ROTATE_TEXT = {
     title: '請把手機轉成橫的',
     body: '戰場要橫著看才完整，轉過來就會自動出發。',
     cancel: '先不去',
+    proceed: '照樣進去',
 } as const;
 
-export type RotateText = { title: string; body: string; cancel: string };
+export type RotateText = { title: string; body: string; cancel: string; proceed: string };
 
 const GATE_NAME = 'BattleRotateGate';
 let active: Node | null = null;
@@ -52,7 +53,7 @@ function labelNode(parent: Node, text: string, size: number, color: Color, y: nu
 }
 
 /** 把整頁提示蓋在目前場景最上層；已經在顯示就不重複。onReady＝轉橫後繼續；onCancel＝玩家選擇不去 */
-export function showBattleRotateGate(text: RotateText, onReady: () => void, onCancel?: () => void): void {
+export function showBattleRotateGate(text: RotateText, onReady: () => void, onCancel?: () => void, onProceed?: () => void): void {
     if (active) return;
     const scene = director.getScene();
     if (!scene) { onReady(); return; }
@@ -79,18 +80,22 @@ export function showBattleRotateGate(text: RotateText, onReady: () => void, onCa
     const unit = Math.min(w, h);
     labelNode(root, text.title, Math.round(unit * 0.085), new Color(240, 200, 102, 255), h * 0.12, textW);
     labelNode(root, text.body, Math.round(unit * 0.052), new Color(243, 232, 207, 255), -h * 0.02, textW);
-    const btn = labelNode(root, text.cancel, Math.round(unit * 0.058), new Color(42, 26, 8, 255), -h * 0.2, unit * 0.5);
-    const bt = btn.getComponent(UITransform)!;
-    bt.setContentSize(unit * 0.5, Math.max(48, unit * 0.14));
-    const bg = new Node('CancelBg');
-    bg.layer = Layers.Enum.UI_2D;
-    btn.insertChild(bg, 0);
-    bg.addComponent(UITransform).setContentSize(unit * 0.5, Math.max(48, unit * 0.14));
-    const bgG = bg.addComponent(Graphics);
-    bgG.fillColor = new Color(200, 150, 44, 255);
-    bgG.roundRect(-unit * 0.25, -Math.max(48, unit * 0.14) / 2, unit * 0.5, Math.max(48, unit * 0.14), 12);
-    bgG.fill();
-
+    // 兩顆鈕：照樣進去（不強迫轉橫，桌機窄視窗與直屏也能打）、先不去
+    const bw = unit * 0.62;
+    const bh = Math.max(56, unit * 0.14);
+    const addButton = (label: string, y: number, fill: Color, ink: Color, onTap: () => void): void => {
+        const n = labelNode(root, label, Math.round(unit * 0.058), ink, y, bw);
+        n.getComponent(UITransform)!.setContentSize(bw, bh);
+        const bg = new Node('ButtonBg');
+        bg.layer = Layers.Enum.UI_2D;
+        n.insertChild(bg, 0);
+        bg.addComponent(UITransform).setContentSize(bw, bh);
+        const bgG = bg.addComponent(Graphics);
+        bgG.fillColor = fill;
+        bgG.roundRect(-bw / 2, -bh / 2, bw, bh, 12);
+        bgG.fill();
+        n.on(Node.EventType.TOUCH_END, onTap);
+    };
     const close = (): void => {
         activeOff?.();
         activeOff = null;
@@ -102,7 +107,8 @@ export function showBattleRotateGate(text: RotateText, onReady: () => void, onCa
         close();
         onReady();
     };
-    btn.on(Node.EventType.TOUCH_END, () => { close(); onCancel?.(); });
+    addButton(text.proceed, -h * 0.17, new Color(200, 150, 44, 255), new Color(42, 26, 8, 255), () => { close(); (onProceed ?? onReady)(); });
+    addButton(text.cancel, -h * 0.17 - bh * 1.4, new Color(58, 48, 38, 255), new Color(243, 232, 207, 255), () => { close(); onCancel?.(); });
     view.on('canvas-resize', check);
     activeOff = () => { view.off('canvas-resize', check); };
     active = root;
