@@ -417,7 +417,8 @@ export class ResultPopupComposite extends CompositePanel {
         const relief = resultType === 'victory' ? this._relief : null;
         const desc = relief?.summary ?? causeDesc ?? (retreat ? tr('ui.result.desc.retreat', RETREAT_DESCRIPTION) : descMap[resultType]);
         // 頭像跟掛載同時開始載；結算窗開出來時還沒載好就先藏著（PROG-2-9427）
-        if (BATTLE_RESULT_SWITCH.enabled) {
+        // 阿米敗戰小教學卡目前只畫在舊結算卡上：有卡就先走舊畫面，新頁上的卡位待設計圖後再接（#4796 派工 12:50）
+        if (BATTLE_RESULT_SWITCH.enabled && this._amiCard === null) {
             const input = battleResultInputOf({
                 show: { result, generalId, retreated, cause },
                 verdict: desc,
