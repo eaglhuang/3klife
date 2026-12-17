@@ -15,6 +15,13 @@ export const STATUS_END_I18N_KEY: Readonly<Record<StatusEndKind, string>> = {
   cleanse: 'ui.battle.status_cleanse.float',
 };
 
+/** 中文原文模板（與 zh-TW 譯文一致）；譯文缺漏時當作 fallback */
+const STATUS_END_ZH_TEMPLATE: Readonly<Record<StatusEndKind, string>> = {
+  expired: '{0}解除',
+  dispel: '驅散{0}',
+  cleanse: '淨化{0}',
+};
+
 /** 把多個狀態名合併成一段（「、」串接），空字串項目會被濾掉 */
 export function joinStatusLabels(labels: ReadonlyArray<string>): string {
   return labels.filter((label) => label.length > 0).join('、');
@@ -27,5 +34,7 @@ export function statusEndFloatText(
   t: (key: string, ...args: string[]) => string,
 ): string {
   if (!labelsJoined) return '';
-  return t(STATUS_END_I18N_KEY[kind], labelsJoined);
+  // i18n.tr(key, zhSource, ...args)：zhSource 是中文原文，{0} 要在這裡先代入，否則找不到譯文時會飄出「{0}解除」
+  const zh = STATUS_END_ZH_TEMPLATE[kind].replace('{0}', labelsJoined);
+  return t(STATUS_END_I18N_KEY[kind], zh, labelsJoined);
 }
