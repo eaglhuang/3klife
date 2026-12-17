@@ -137,6 +137,8 @@ import { passerbyQHeadPath } from '../../civilian/PasserbyQHead';
 import { shopkeeperSpeaker } from '../../../core/dialogue/ShopkeeperLines';
 import { UxPage } from '../../coreux/UxPage';
 import { shopRosterScreen, type ShopRosterView } from '../../coreux/ShopRosterLayout';
+import { streetChatScreen, type StreetChatView } from '../../coreux/StreetChatLayout';
+import { weddingGuestWindow } from '../../coreux/WeddingGuestLayout';
 import { SHOP_ROSTER_ENABLED, shopRoster } from '../LifeShopRoster';
 import {
     classifyGrabDrop, GRAB_IDLE, grabLineSituation, pairKey, stepGrabGesture,
@@ -173,6 +175,10 @@ const GLOW_DOTS = false;
 const GROCERY_SCENE_ID = 'mkt_grocery';
 const STREET_SCENE_ID = 'mkt_street';
 const PASSERBY_TALK = passerbyTalkJson as PasserbyTalkConfig;
+/** 新版「走過去聊」換掉現有聊天入口（預設關，PM 12/17） */
+const LIFE_NEW_STREET_CHAT = false;
+/** 新版「賓客互動」小窗接在喜酒入口前（預設關，PM 12/17） */
+const LIFE_NEW_WEDDING_GUEST = false;
 /** 婚禮賓客 Q 頭（四位，素材在 life/wedding/guest_qheads/）；讀不到的略過 */
 const WEDDING_GUEST_QHEADS = ['guest_older_man', 'guest_older_woman', 'guest_young_man', 'guest_young_woman'] as const;
 /** 街上建築的場所 id（與 buildBoxes 的順序相同） */
@@ -402,6 +408,8 @@ export class LifeProtoScene extends Component {
     private topBar: LifeStreetTopBar | null = null;
     private talk: LifeTalkPage | null = null;
     private marriagePage: LifeMarriagePage | null = null;
+    private streetChat: UxPage | null = null;
+    private weddingGuest: UxPage | null = null;
     private streetEncounter: LifeStreetEncounter | null = null;
     private giftPanel: GiftPickPanel | null = null;
     private btnFind: Node | null = null;
@@ -1118,6 +1126,7 @@ export class LifeProtoScene extends Component {
         const realId = this.realIdOfActor(a.id);
         const file = realId.replace(/-/g, '_');
         const name = this.nameOf(a.id);
+        if (LIFE_NEW_STREET_CHAT) { this.openStreetChat(a, name); return; }
         const sceneId = this.practiceSceneId || STREET_SCENE_ID;
         const place = this.t(sceneId === STREET_SCENE_ID ? 'life.sign.mkt_street' : `life.scene.${sceneId}`);
         this.talk = new LifeTalkPage(this.node, this.w, this.h, {
@@ -1198,7 +1207,7 @@ export class LifeProtoScene extends Component {
                     if (joined && session.hasSaveService) void session.save().catch(() => undefined);
                     const weddingLines = banquetLines((k: string): string | undefined => this.tr(k, '') || undefined);
                     const weddingPair = weddingLines.couple;
-                    page.show(joined ? {
+                    const showResult = (): void => page.show(joined ? {
                         back,
                         bg: this.h > this.w ? 'life/scenes/wedding_hall_portrait/texture' : 'life/scenes/wedding_hall_landscape/texture',
                         decor: ['life/wedding/wedding_red_silk', 'life/wedding/wedding_petals', 'life/wedding/wedding_wine_cup']
@@ -1225,9 +1234,65 @@ export class LifeProtoScene extends Component {
                         notes: res.success || res.isMatchmakerFallback ? [] : [this.tr('life.marriage.lost', '交情少了 {0}', String(-bondingConfig.rejectFavorDelta))],
                         primary: { title: this.tr('life.marriage.ok', '知道了'), onTap: close },
                     });
+                    if (joined && LIFE_NEW_WEDDING_GUEST) this.openWeddingGuest(name, weddingLines.blessing, showResult);
+                    else showResult();
                 },
             },
         });
+    }
+
+    /** 新版大街「走過去聊」：一頁兩張卡，聊鈕換下一句；返回關頁 */
+    private openStreetChat(a: Actor, name: string): void {
+        this.streetChat?.node.destroy();
+        const place = this.t('life.sign.mkt_street');
+        let line = this.nextChatLine(a);
+        const view = (): StreetChatView => ({
+            title: this.tr('life.street_chat.title', '大街'),
+            sub: place,
+            walkTitle: this.tr('life.street_chat.walk', '1 走過去'),
+            walkHint: this.tr('life.street_chat.walk_hint', '往{0}那邊走過去，就能聊', name),
+            chatTitle: this.tr('life.street_chat.chat', '2 聊'),
+            speaker: name,
+            line,
+            chatLabel: this.tr('life.street_chat.chat_btn', '聊'),
+            backLabel: `‹ ${place}`,
+        });
+        const page: UxPage = new UxPage(this.node, 'StreetChat', ({ width, height, insets }) => streetChatScreen(width, height, view(), insets), (action) => {
+            if (action === 'chat') { line = this.nextChatLine(a); page.render(); return; }
+            if (action === 'back') { page.hide(); page.node.destroy(); if (this.streetChat === page) this.streetChat = null; }
+        });
+        this.streetChat = page;
+        page.render();
+    }
+
+    /** 新版喜宴賓客小窗：祝賀、敬酒、聊天；離開後呼叫 onDone（接回喜酒頁） */
+    private openWeddingGuest(name: string, blessing: string, onDone: () => void): void {
+        this.weddingGuest?.node.destroy();
+        let text = blessing;
+        const close = (): void => {
+            page.hide();
+            page.node.destroy();
+            if (this.weddingGuest === page) this.weddingGuest = null;
+            onDone();
+        };
+        const page: UxPage = new UxPage(this.node, 'WeddingGuest', ({ width, height, insets }) => weddingGuestWindow(width, height, {
+            title: this.tr('life.wedding_guest.title', '賓客・{0}', name),
+            line: text,
+            actions: [
+                { action: 'bless', label: this.tr('life.wedding_guest.bless', '祝賀') },
+                { action: 'toast', label: this.tr('life.wedding_guest.toast', '敬酒') },
+                { action: 'chat', label: this.tr('life.wedding_guest.chat', '聊天') },
+            ],
+            closeLabel: this.tr('life.wedding_guest.leave', '離開'),
+        }, insets), (action) => {
+            if (action === 'close') { close(); return; }
+            if (action === 'bless') text = this.tr('life.wedding_guest.bless_line', '恭喜恭喜，祝你白頭偕老！');
+            else if (action === 'toast') text = this.tr('life.wedding_guest.toast_line', '乾了這杯！');
+            else text = this.tr('life.wedding_guest.chat_line', '今天人多，茶都不夠喝。');
+            page.render();
+        });
+        this.weddingGuest = page;
+        page.render();
     }
 
     private closeTalk(): void {
