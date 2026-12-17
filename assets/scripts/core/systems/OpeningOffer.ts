@@ -36,6 +36,8 @@ export interface OpeningOfferState {
     purchased: string[];
     /** 序列最後一個商品被拒絕後，這個時間（epoch ms）之前不主動再彈（裁決 11/09 第 11 題） */
     snoozeUntil?: number;
+    /** 最近一次婉拒發生在第幾季：同一季最多一封，婉拒就結束，下一季才再來信（第 12 版修錯 7） */
+    declinedSeason?: number;
 }
 
 /** 裁決 11/09 第 11 題：最後一個商品再被拒絕後 24 小時不主動彈 */
@@ -47,6 +49,8 @@ export interface OpeningOfferContext {
     tutorialBlocking: boolean;
     /** 目前時間（epoch ms）；未提供時不重新推薦已拒絕的最後一個商品 */
     now?: number;
+    /** 目前第幾季（totalSeasonsElapsed）；給了才套用「一季最多一封」 */
+    season?: number;
 }
 
 export type OpeningOfferResolveResult =
@@ -126,6 +130,7 @@ export function nextOpeningOffer(
     context: Readonly<OpeningOfferContext>,
 ): OpeningOffer | null {
     if (context.tutorialBlocking) return null;
+    if (context.season !== undefined && state.declinedSeason === context.season) return null;
     const fresh = table.offers.find((offer) => isEligible(offer, state, context.leadSelected));
     if (fresh) return fresh;
     const tail = tailOffer(table);
@@ -140,6 +145,7 @@ export function resolveOpeningOffer(
     outcome: OpeningOfferOutcome,
     leadSelected: boolean,
     now?: number,
+    season?: number,
 ): OpeningOfferResolveResult {
     const offer = table.offers.find((row) => row.id === offerId);
     if (!offer || !leadSelected) return { ok: false };
@@ -151,6 +157,8 @@ export function resolveOpeningOffer(
         declined,
         purchased: outcome === 'purchased' ? [...state.purchased, offerId] : [...state.purchased],
     };
+    if (outcome === 'declined' && season !== undefined) next.declinedSeason = season;
+    else if (state.declinedSeason !== undefined) next.declinedSeason = state.declinedSeason;
     // 最後一個商品被拒絕（含冷卻後再拒絕）：重新計 24 小時
     if (outcome === 'declined' && now !== undefined && tailOffer(table)?.id === offerId) next.snoozeUntil = now + OPENING_OFFER_SNOOZE_MS;
     else if (outcome === 'declined' && state.snoozeUntil !== undefined) next.snoozeUntil = state.snoozeUntil;
@@ -170,5 +178,7 @@ export function normalizeOpeningOfferState(raw: unknown): OpeningOfferState {
     const state: OpeningOfferState = { declined: normalizeIds(value.declined).filter((id) => !purchased.includes(id)), purchased };
     const snooze = (raw as { snoozeUntil?: unknown } | null)?.snoozeUntil;
     if (typeof snooze === 'number' && Number.isFinite(snooze) && snooze > 0) state.snoozeUntil = Math.floor(snooze);
+    const dSeason = (raw as { declinedSeason?: unknown } | null)?.declinedSeason;
+    if (typeof dSeason === 'number' && Number.isFinite(dSeason) && dSeason >= 0) state.declinedSeason = Math.floor(dSeason);
     return state;
 }

@@ -39,6 +39,8 @@ export interface OpeningOfferPopupDeps<H extends MentorHoldingsHostLike> {
     now(): number;
     /** 大廳是否已準備完成（載入提示消失、底欄可用）；未就緒時不開窗 */
     isReady(): boolean;
+    /** 別的視窗（俘虜處置、必要通知…）開著：這時不開窗，先記下，等它關了再補開（第 12 版修錯 7） */
+    isBlocked?(): boolean;
     toast(message: string): void;
 }
 
@@ -47,6 +49,8 @@ export class OpeningOfferPopupController<H extends MentorHoldingsHostLike> {
     private _offer: OpeningOffer | null = null;
     /** 本次大廳已按過「敬請期待」：同一次大廳不再重彈，也不寫存檔 */
     private _dismissed = false;
+    /** 想開但被別的視窗擋住，等讓路結束再補開 */
+    private _deferred = false;
 
     constructor(private readonly _deps: OpeningOfferPopupDeps<H>) {}
 
@@ -69,7 +73,23 @@ export class OpeningOfferPopupController<H extends MentorHoldingsHostLike> {
     /** 有該出的商品就開窗並回傳 true；已開著時不重複開 */
     public tryOpen(): boolean {
         if (!this._host || this._host.node.active || this._dismissed || !this._deps.isReady()) return false;
-        return this._show(this._deps.next(this._deps.now()));
+        const offer = this._deps.next(this._deps.now());
+        if (offer && this._deps.isBlocked?.()) { this._deferred = true; return false; }
+        this._deferred = false;
+        return this._show(offer);
+    }
+
+    /** 被別的視窗擋住而待補開 */
+    public get deferred(): boolean {
+        return this._deferred;
+    }
+
+    /** 來信開著時別的視窗冒出來：先收起來讓路，來信留著，對方關了再補開 */
+    public yieldToOthers(): void {
+        if (!this._host?.node.active || !this._offer) return;
+        this._host.node.active = false;
+        this._offer = null;
+        this._deferred = true;
     }
 
     /** 有沒有該出的商品（不開窗；戰後靜默閘用來決定要不要寫信箱紀要） */
