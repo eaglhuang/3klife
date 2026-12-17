@@ -227,14 +227,16 @@ function lineagePortrait(f: UxFrame, v: AcademyLineageView, out: UxItem[]): void
     const gridH = y + h - pad - bottomH - GAP_P - cy;
     const rows = Math.ceil(v.candidates.length / 2);
     // 不設上限：格子填滿可用高度，頭像放大到 96
-    const ch = (gridH - GAP_P * (rows - 1)) / rows;
+    // 卡片只裝頭像＋名字＋帶來什麼（派工 12/17 15:10：卡片太高、名字離頭像太遠）
+    const ch = Math.min((gridH - GAP_P * (rows - 1)) / rows, 132);
     v.candidates.forEach((c, i) => {
         const cx = x + pad + (i % 2) * (cw + GAP_P);
         const ry = cy + Math.floor(i / 2) * (ch + GAP_P);
         out.push({ k: 'box', style: c.focus ? 'rowOn' : 'row', x: cx, y: ry, w: cw, h: ch });
-        const hd = Math.min(ch - 40, 96);
-        avatar(out, c, cx + (cw - hd) / 2, ry + 10, hd);
-        out.push({ k: 'text', text: c.name, size: 13, color: c.focus ? 'hi' : 'cream', bold: true, align: 'center', x: cx, y: ry + ch - 30, w: cw, h: 20 });
+        const hd = Math.min(ch - 64, 72);
+        avatar(out, c, cx + (cw - hd) / 2, ry + 8, hd);
+        out.push({ k: 'text', text: c.name, size: 13, color: c.focus ? 'hi' : 'cream', bold: true, align: 'center', x: cx, y: ry + 8 + hd + 4, w: cw, h: 20 });
+        out.push({ k: 'text', text: c.note, size: 11, color: 'dim', align: 'center', x: cx + 6, y: ry + 8 + hd + 26, w: cw - 12, h: 20, wrap: true });
     });
     const by = y + h - pad - bottomH;
     const rw = Math.round(iw * 0.36);
