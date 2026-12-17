@@ -86,9 +86,10 @@ export function createCoreUxWarehouseSuite(): TestSuite {
 
     suite.test('裝備圖對照：id 都在定義表裡、沒有重複配圖；還沒確認的留空', () => {
         const paths = GEAR_DEFINITIONS.map((d) => gearIconPath(d.id)).filter((p): p is string => !!p);
-        assert.equals(19, paths.length);
-        assert.equals(19, new Set(paths).size);
-        for (const id of ['GEAR_MOUNT_PACK_HORSE', 'GEAR_MOUNT_RED_HARE', 'GEAR_WEAPON_PLACEHOLDER', '', null]) assert.equals(null, gearIconPath(id));
+        assert.equals(20, paths.length);
+        assert.equals(20, new Set(paths).size);
+        assert.equals('sprites/items/gear_dapple_horse', gearIconPath('GEAR_MOUNT_PACK_HORSE'));
+        for (const id of ['GEAR_MOUNT_RED_HARE', 'GEAR_WEAPON_PLACEHOLDER', '', null]) assert.equals(null, gearIconPath(id));
     });
 
     suite.test('排序三種可切；品質框色 R 藍、SR 紫、SSR 金；選中用亮框', () => {

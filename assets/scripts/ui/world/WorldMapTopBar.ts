@@ -79,6 +79,14 @@ export function containFit(W: number, H: number, barH: number, mapW: number, map
     return fit > 0 ? fit : 1;
 }
 
+/**
+ * 地圖一打開（也是最小）的縮放，相對 coverFit：橫式 1（鋪滿）；直式縮到整張圖的寬度都看得到，
+ * 不然東西兩側各州都在畫面外（12/17 直拿回報：幽州、揚州被切）。
+ */
+export function homeZoom(W: number, H: number, cover: number, mapW: number): number {
+    return W < H && cover > 0 ? Math.min(1, W / (mapW * cover)) : 1;
+}
+
 /** 指標表：記每根指標最後更新時間，太久沒動靜（掉了 END／CANCEL）的在新觸碰開始時清掉。 */
 export class PointerTracker {
     private readonly _pts = new Map<number, { x: number; y: number; t: number }>();

@@ -21,6 +21,7 @@
  * Unity 對照：ContentSwitcher + TabController + SubPanelManager 的組合
  */
 import { Node, tween, UIOpacity, UITransform } from 'cc';
+import { peekOrientation } from './OrientationManager';
 import { UIPreviewBuilder }   from './UIPreviewBuilder';
 import { refreshLabelLazily } from './LabelLayoutDeferral';
 import { UITemplateBinder }   from './UITemplateBinder';
@@ -125,7 +126,7 @@ export abstract class CompositePanel extends UIPreviewBuilder {
         services().memory?.notifyLoaded(screenId, 'resources', 'json', this._scopeId);
         const locale = services().i18n?.currentLocale;
         const [{ screen, layout, skin }, tokens, i18nStrings] = await Promise.all([
-            services().specLoader.loadFullScreen(screenId),
+            services().specLoader.loadFullScreen(screenId, peekOrientation()),
             services().specLoader.loadDesignTokensForScreen(screenId),
             locale ? services().specLoader.loadI18n(locale).catch(() => undefined) : Promise.resolve(undefined),
         ]);
@@ -149,8 +150,12 @@ export abstract class CompositePanel extends UIPreviewBuilder {
                 this.node.addChild(host);
                 host.addComponent(UITransform);
             }
-            host.getComponent(UITransform)!.setContentSize(
-                layout.canvas?.designWidth ?? 1920, layout.canvas?.designHeight ?? 1080);
+            const designW = layout.canvas?.designWidth ?? 1920;
+            const designH = layout.canvas?.designHeight ?? 1080;
+            // 直屏手機高度各不相同：直屏版面改用畫布實際大小，返回鈕才會貼在左上
+            const canvas = designW < designH ? this.node.parent?.getComponent(UITransform) : null;
+            const real = !!canvas && canvas.width > 0 && canvas.height > canvas.width;
+            host.getComponent(UITransform)!.setContentSize(real ? canvas!.width : designW, real ? canvas!.height : designH);
             host.setPosition(0, 0, 0);
         }
 

@@ -48,6 +48,7 @@
     "DestinyPoolHost": "portrait",
     "DuplicatePullPopupHost": "scalable",
     "GeneralListPanel": "portrait",
+    "RelationGraphHost": "portrait",
     "GeneralDetailComposite": "scalable",
     "MercenaryPanelHost": "scalable",
     "OathHallHost": "scalable",
