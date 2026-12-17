@@ -29,3 +29,4 @@ export function shopRoster(actors: readonly ShopRosterActor[], venueId: string):
         .map((a) => ({ id: a.id, name: a.name, activity: a.activity }))
         .sort((x, y) => (x.name < y.name ? -1 : x.name > y.name ? 1 : 0));
 }
+

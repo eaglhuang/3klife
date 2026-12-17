@@ -3,6 +3,7 @@
  */
 import { assert, TestSuite } from './TestRunner';
 import { SHOP_ROSTER_ENABLED, shopRoster } from '../assets/scripts/ui/life/LifeShopRoster';
+import { SHOP_KEEPER_BUSY_DEFAULT, shopKeeperBusyFallback, shopKeeperSurname } from '../assets/scripts/ui/life/cocos/LifeShopKeeperText';
 
 export function createShopRosterSuite(): TestSuite {
     const suite = new TestSuite('ShopRoster（大街店門前的武將清單；PROG-2-12457）');
@@ -27,6 +28,19 @@ export function createShopRosterSuite(): TestSuite {
 
     suite.test('店裡沒人時回空陣列', () => {
         assert.equals(shopRoster([], 'mkt_pharmacy').length, 0);
+    });
+
+    suite.test('店主字牌用店名第一個字；店名空回「店」', () => {
+        assert.equals(shopKeeperSurname('茶館'), '茶');
+        assert.equals(shopKeeperSurname('藥鋪'), '藥');
+        assert.equals(shopKeeperSurname('鐵匠鋪'), '鐵');
+        assert.equals(shopKeeperSurname('   '), '店');
+    });
+
+    suite.test('每間店店主在忙的句子不同（藥鋪不換茶葉）；沒列的店用通用句', () => {
+        assert.isTrue(shopKeeperBusyFallback('mkt_pharmacy') !== shopKeeperBusyFallback('mkt_teahouse'));
+        assert.isTrue(shopKeeperBusyFallback('mkt_pharmacy').indexOf('茶葉') < 0);
+        assert.equals(shopKeeperBusyFallback('mkt_unknown'), SHOP_KEEPER_BUSY_DEFAULT);
     });
 
     return suite;
