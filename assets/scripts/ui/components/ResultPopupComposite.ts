@@ -28,6 +28,8 @@ import { planResultReveal, touchButtonHeight } from '../../shared/ResultRevealPl
 import { VictoryResultComposite } from './VictoryResultComposite';
 import { resolveResultLayout, type VictoryResultPresentation } from './VictoryResultPresenter';
 import { NEXT_STEP_NODE_NAME, writeNextStepLine } from './ResultNextStepLine';
+import { BATTLE_RESULT_SWITCH, battleResultInputOf } from '../coreux/BattleResultWire';
+import { BattleResultPage } from '../coreux/BattleResultPage';
 
 /** 結算畫面規格掛載的等待上限（毫秒，PROG-2-9404）：畫面規格或皮膚下載 404／卡住時不能讓玩家永遠看不到結果 */
 const RESULT_MOUNT_MAX_MS = 15000;
@@ -177,6 +179,8 @@ export class ResultPopupComposite extends CompositePanel {
     private _avatarPendingId: string | null = null;
     /** 勝利結算資料（PROG-2-11494）：戰場橋接層在 showResult 前設定；只有勝利分支會用，hide 後清掉 */
     private _victoryView: VictoryResultPresentation | null = null;
+    /** 戰果頁新版（coreux）；開關關著就不建立、不顯示 */
+    private _newPage: BattleResultPage | null = null;
     /** 勝利版面子節點（獎勵置中版），第一次勝利時才建立 */
     private _victoryPanel: VictoryResultComposite | null = null;
 
@@ -364,6 +368,7 @@ export class ResultPopupComposite extends CompositePanel {
     }
 
     public hide(): void {
+        this._newPage?.close();
         this._details.reset();
         this._relief = null;
         this._victoryView = null;
@@ -412,6 +417,23 @@ export class ResultPopupComposite extends CompositePanel {
         const relief = resultType === 'victory' ? this._relief : null;
         const desc = relief?.summary ?? causeDesc ?? (retreat ? tr('ui.result.desc.retreat', RETREAT_DESCRIPTION) : descMap[resultType]);
         // 頭像跟掛載同時開始載；結算窗開出來時還沒載好就先藏著（PROG-2-9427）
+        // 阿米敗戰小教學卡目前只畫在舊結算卡上：有卡就先走舊畫面，新頁上的卡位待設計圖後再接（#4796 派工 12:50）
+        if (BATTLE_RESULT_SWITCH.enabled && this._amiCard === null) {
+            const input = battleResultInputOf({
+                show: { result, generalId, retreated, cause },
+                verdict: desc,
+                nextStep: this._nextStepText,
+                victory: this._victoryView,
+                highlights: this._highlights,
+                replayAllowed: this._replayAllowed,
+            });
+            this._newPage ??= new BattleResultPage(this.node, {
+                onRetry: () => this._onClickReplay(),
+                onLobby: () => this._onClickBack(),
+            });
+            this._newPage.open(input);
+            return;
+        }
         this.preloadAvatar(generalId);
         this._avatarPendingId = generalId ?? null;
         await this.show({
