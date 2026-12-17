@@ -1,0 +1,404 @@
+{
+  "task": "PROG-2-12403",
+  "requests": [
+    {
+      "key": "season_show.parade.captured",
+      "zhTW": "{a}攻打{city}，拿下了",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.defection",
+      "zhTW": "{city}倒向{a}",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.war",
+      "zhTW": "{a}攻打{city}，雙方交戰",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.warWin",
+      "zhTW": "{a}攻打{city}，打贏了",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.warLose",
+      "zhTW": "{a}攻打{city}，退兵了",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.alliance",
+      "zhTW": "{a}與{b}結盟，成了盟友",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.marriage",
+      "zhTW": "{a}與{b}結親，親上加親",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.truce",
+      "zhTW": "{a}與{b}議和，暫時休兵",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.raid",
+      "zhTW": "{a}侵擾{city}，搶了一把",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.disaster",
+      "zhTW": "{city}遭災，百姓受苦",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.unrest",
+      "zhTW": "{city}民變，人心不安",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.harvest",
+      "zhTW": "{city}豐收，糧倉滿了",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.festival",
+      "zhTW": "{city}辦節慶，熱鬧一場",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.general_died",
+      "zhTW": "{city}傳來噩耗，名將去世",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.general_captured",
+      "zhTW": "{a}在{city}俘虜敵將",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.other",
+      "zhTW": "{city}有事發生",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.rumor",
+      "zhTW": "（傳聞）{text}",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.confirmed",
+      "zhTW": "先前的傳聞：證實了",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.refuted",
+      "zhTW": "先前的傳聞：原來是訛傳",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.turn",
+      "zhTW": "{name}的行動　{n}／{total}",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.world",
+      "zhTW": "天下大事　{n}／{total}",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.skip",
+      "zhTW": "全部略過",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.hint",
+      "zhTW": "點一下看下一則",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.listTitle",
+      "zhTW": "這一季發生的事",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.mine",
+      "zhTW": "與你有關",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.replay",
+      "zhTW": "重看",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.done",
+      "zhTW": "完成",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.quiet",
+      "zhTW": "這一季天下無事",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "season_show.parade.worldGroup",
+      "zhTW": "天下",
+      "screen": "worldshow",
+      "maxWidth": 24,
+      "note": "季末天下演出的字卡與清單文字，白話；{a}{b}{city}{name}{n}{total}{text} 為代入參數。"
+    },
+    {
+      "key": "world_map.lord_hl.01",
+      "zhTW": "地圖又要重畫一張了。",
+      "screen": "worldmap",
+      "maxWidth": 16,
+      "note": "諸侯榜亮點：曹操（城池）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.02",
+      "zhTW": "到哪都能多交個朋友。",
+      "screen": "worldmap",
+      "maxWidth": 16,
+      "note": "諸侯榜亮點：曹操（交情）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.03",
+      "zhTW": "走到哪都有人請吃飯。",
+      "screen": "worldmap",
+      "maxWidth": 16,
+      "note": "諸侯榜亮點：劉備（交情）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.04",
+      "zhTW": "借個地方坐坐就走啦。",
+      "screen": "worldmap",
+      "maxWidth": 16,
+      "note": "諸侯榜亮點：劉備（城池）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.05",
+      "zhTW": "江東這一塊大家都熟。",
+      "screen": "worldmap",
+      "maxWidth": 16,
+      "note": "諸侯榜亮點：孫權（城池）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.06",
+      "zhTW": "找喝酒隨時找得到人。",
+      "screen": "worldmap",
+      "maxWidth": 16,
+      "note": "諸侯榜亮點：孫權（交情）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.07",
+      "zhTW": "看到他先跑再說。",
+      "screen": "worldmap",
+      "maxWidth": 16,
+      "note": "諸侯榜亮點：呂布（勝場）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.08",
+      "zhTW": "換老大跟換衣服一樣。",
+      "screen": "worldmap",
+      "maxWidth": 16,
+      "note": "諸侯榜亮點：呂布（交情）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.09",
+      "zhTW": "家底厚得花不完呢。",
+      "screen": "worldmap",
+      "maxWidth": 16,
+      "note": "諸侯榜亮點：袁紹（錢糧）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.10",
+      "zhTW": "地盤大到管不過來。",
+      "screen": "worldmap",
+      "maxWidth": 16,
+      "note": "諸侯榜亮點：袁紹（城池）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.11",
+      "zhTW": "家裡有吃有喝很安穩。",
+      "screen": "worldmap",
+      "maxWidth": 16,
+      "note": "諸侯榜亮點：劉璋（城池）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.12",
+      "zhTW": "見誰都客客氣氣的。",
+      "screen": "worldmap",
+      "maxWidth": 16,
+      "note": "諸侯榜亮點：劉璋（交情）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.13",
+      "zhTW": "騎馬打仗快得很呢。",
+      "screen": "worldmap",
+      "maxWidth": 16,
+      "note": "諸侯榜亮點：馬騰（勝場）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.14",
+      "zhTW": "西北漢子講義氣呀。",
+      "screen": "worldmap",
+      "maxWidth": 16,
+      "note": "諸侯榜亮點：馬騰（交情）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.15",
+      "zhTW": "山裡繞來繞去真行。",
+      "screen": "worldmap",
+      "maxWidth": 16,
+      "note": "諸侯榜亮點：孟獲（勝場）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.16",
+      "zhTW": "不打不相識交個友。",
+      "screen": "worldmap",
+      "maxWidth": 16,
+      "note": "諸侯榜亮點：孟獲（交情）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.17",
+      "zhTW": "好地方都被他佔了。",
+      "screen": "worldmap",
+      "maxWidth": 16,
+      "note": "諸侯榜亮點：董卓（城池）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.18",
+      "zhTW": "金銀財寶堆滿屋子。",
+      "screen": "worldmap",
+      "maxWidth": 16,
+      "note": "諸侯榜亮點：董卓（錢糧）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.19",
+      "zhTW": "打起架來拚命得很。",
+      "screen": "worldmap",
+      "maxWidth": 16,
+      "note": "諸侯榜亮點：孫堅（勝場）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.20",
+      "zhTW": "撿到寶貝馬上就跑。",
+      "screen": "worldmap",
+      "maxWidth": 16,
+      "note": "諸侯榜亮點：孫堅（城池）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.21",
+      "zhTW": "荊州日子過得滋潤。",
+      "screen": "worldmap",
+      "maxWidth": 16,
+      "note": "諸侯榜亮點：劉表（城池）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.22",
+      "zhTW": "天天喝茶看書度日。",
+      "screen": "worldmap",
+      "maxWidth": 16,
+      "note": "諸侯榜亮點：劉表（交情）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.23",
+      "zhTW": "白馬騎兵跑得飛快。",
+      "screen": "worldmap",
+      "maxWidth": 16,
+      "note": "諸侯榜亮點：公孫瓚（勝場）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.24",
+      "zhTW": "邊境蓋了好多碉堡。",
+      "screen": "worldmap",
+      "maxWidth": 16,
+      "note": "諸侯榜亮點：公孫瓚（城池）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.25",
+      "zhTW": "老好人見誰都笑瞇瞇。",
+      "screen": "worldmap",
+      "maxWidth": 16,
+      "note": "諸侯榜亮點：陶謙（交情）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.26",
+      "zhTW": "徐州土產多得很呢。",
+      "screen": "worldmap",
+      "maxWidth": 16,
+      "note": "諸侯榜亮點：陶謙（錢糧）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.27",
+      "zhTW": "家裡的梨從來不缺。",
+      "screen": "worldmap",
+      "maxWidth": 16,
+      "note": "諸侯榜亮點：孔融（錢糧）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.28",
+      "zhTW": "見人就送梨真客氣。",
+      "screen": "worldmap",
+      "maxWidth": 16,
+      "note": "諸侯榜亮點：孔融（交情）白話一句，不寫成文言。"
+    }
+  ]
+}
