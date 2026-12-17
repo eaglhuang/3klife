@@ -21,8 +21,9 @@ export interface UxText extends UxRect {
 }
 /** 武將大頭；id 空字串畫剪影 */
 export interface UxHead extends UxRect { k: 'head'; id: string; faded?: boolean }
-/** 圖片；portrait 疊在背景上（立繪），path 空字串＝只有立繪。framed＝裁在框內並加邊；否則鋪滿全畫面當底 */
-export interface UxImage extends UxRect { k: 'image'; path: string; bright: number; framed?: boolean; portrait?: UxRect & { id: string } }
+/** 圖片；portrait 疊在背景上（立繪），path 空字串＝只有立繪。framed＝裁在框內並加邊；否則鋪滿全畫面當底。
+ *  miss＝圖載入失敗時改畫的紙底與名字（座標與其他項目相同） */
+export interface UxImage extends UxRect { k: 'image'; path: string; bright: number; framed?: boolean; portrait?: UxRect & { id: string }; miss?: UxText }
 export interface UxButton extends UxRect {
     k: 'button'; name: string; action: string; style: UxButtonStyle;
     label?: string; sub?: string; size?: number; icon?: 'left' | 'right'; disabled?: boolean;
@@ -126,6 +127,20 @@ export function uxPager(f: UxFrame, out: UxItem[], r: UxRect, page: number, page
 export function uxCover(box: UxRect, imageW: number, imageH: number): UxRect {
     const s = Math.max(box.w / imageW, box.h / imageH);
     return { w: imageW * s, h: imageH * s, x: box.x + (box.w - imageW * s) / 2, y: box.y + (box.h - imageH * s) / 2 };
+}
+
+/** 道具或裝備的圖：有圖放圖，沒有圖或載入失敗就在同一格寫名字；名字太長放不下時只寫第一個字 */
+export function uxItemIcon(f: UxFrame, out: UxItem[], icon: string | null, name: string, r: UxRect): void {
+    const min = f.portrait ? UX_MIN.portrait.font : UX_MIN.landscape.font;
+    // 字放在下面七成，角落的數量與「鎖」標籤不會蓋到它
+    const area = { x: r.x + r.w * 0.06, y: r.y + r.h * 0.3, w: r.w * 0.88, h: r.h * 0.68 };
+    const fit = uxFitText(name, area.w, area.h, Math.max(min, Math.floor(r.h * 0.26)), min);
+    const look = { k: 'text', bold: true, color: 'brown', align: 'center', valign: 'middle' } as const;
+    const miss: UxText = name && fit.fits
+        ? { ...look, text: name, size: fit.size, wrap: true, ...area }
+        : { ...look, text: Array.from(name)[0] ?? '?', size: Math.floor(r.h * 0.5), ...area };
+    if (icon) { out.push({ k: 'image', path: icon, bright: 1, miss, ...r }); return; }
+    out.push({ k: 'box', style: 'paper', ...r }, miss);
 }
 
 /** 把一頁放得下的列數與是否要換頁一次算好 */

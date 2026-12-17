@@ -7,7 +7,7 @@
 import { ITEM_CATEGORIES, ITEM_ADMISSION_TOKEN, ITEM_DIPLOMACY_LETTER, ITEM_FERTILITY, ITEM_JOB_CHANGE_ORDER, ITEM_LEGENDARY_MENTORING_TICKET, ITEM_LONGEVITY_PILL, ITEM_MERGE_TOKEN, ITEM_ORACLE_TOKEN, ITEM_PREMIUM_VITALITY_PILL, ITEM_REFRESH, ITEM_TRIAL_TICKET, ITEM_VITALITY_PILL, ITEM_WISH_SPEED_CARD, type ItemCategory } from '../../core/systems/ItemDef';
 import { LONGEVITY_PILL_YEARS } from '../../core/systems/LongevityPill';
 import type { ItemBagRow } from '../../core/systems/ItemBagView';
-import { itemIconGlyph, itemIconPath } from '../core/ItemIconArt';
+import { itemIconPath } from '../core/ItemIconArt';
 import type { BagT, BagTextKey } from './BagText';
 
 /** 能在背包裡直接用的道具 */
@@ -32,9 +32,9 @@ export const BAG_TABS: readonly (ItemCategory | null)[] = [null, ...ITEM_CATEGOR
 const TAB_KEYS: readonly BagTextKey[] = ['ui.academy.ux.deck_filter_all', 'ui.bag.tab.consumable', 'ui.bag.tab.material', 'ui.bag.tab.special', 'ui.bag.tab.currency', 'ui.bag.tab.treasure'];
 
 export interface BagGeneral { id: string; name: string; age: number }
-export interface BagTile { id: string; name: string; count: number; icon: string | null; glyph: string; on: boolean }
+export interface BagTile { id: string; name: string; count: number; icon: string | null; on: boolean }
 export interface BagDetail {
-    id: string; name: string; icon: string | null; glyph: string; owned: string;
+    id: string; name: string; icon: string | null; owned: string;
     about: string; note: string; notice: string;
     use: { label: string; disabled: boolean };
 }
@@ -60,7 +60,7 @@ export function bagTab(rows: readonly ItemBagRow[], tab: number): ItemBagRow[] {
 }
 
 export function bagTile(row: ItemBagRow, on: boolean): BagTile {
-    return { id: row.itemId, name: row.name, count: row.count, icon: itemIconPath(row.itemId), glyph: itemIconGlyph(row.name), on };
+    return { id: row.itemId, name: row.name, count: row.count, icon: itemIconPath(row.itemId), on };
 }
 
 /** 右邊說明：用途一句、能不能用一句；用完的結果（notice）蓋掉第二句 */
@@ -77,7 +77,7 @@ export function bagDetail(row: ItemBagRow, notice: string, t: BagT): BagDetail {
     const use = usable
         ? { label: t(row.itemId === ITEM_LONGEVITY_PILL ? 'ui.bag.pickWho' : 'ui.bag.use'), disabled: false }
         : { label: t('ui.bag.cannotUse'), disabled: true };
-    return { id: row.itemId, name: row.name, icon: itemIconPath(row.itemId), glyph: itemIconGlyph(row.name), owned: t('shopChoose.owned', String(row.count)), about, note, notice, use };
+    return { id: row.itemId, name: row.name, icon: itemIconPath(row.itemId), owned: t('shopChoose.owned', String(row.count)), about, note, notice, use };
 }
 
 export function bagTabLabels(t: BagT, tab: number): { label: string; on: boolean }[] {

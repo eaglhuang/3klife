@@ -21,7 +21,7 @@ interface Slot { node: Node }
 interface BoxSlot extends Slot { g: Graphics }
 interface TextSlot extends Slot { label: Label }
 interface HeadSlot extends Slot { g: Graphics; face: Sprite; ring: Graphics; opacity: UIOpacity; id: string | null; size: number }
-interface ImageSlot extends Slot { view: Node; mask: Mask | null; bg: Sprite; hero: Sprite; edge: Graphics; path: string; heroId: string; handle: BigImageHandle<SpriteFrame> | null; rect: UxImage | null }
+interface ImageSlot extends Slot { view: Node; mask: Mask | null; bg: Sprite; hero: Sprite; edge: Graphics; path: string; heroId: string; handle: BigImageHandle<SpriteFrame> | null; rect: UxImage | null; failed: boolean; miss: { paper: Graphics; label: Label } | null }
 interface ButtonSlot extends Slot { g: Graphics; button: Button; label: Label; sub: Label; action: string; disabled: boolean }
 
 export class UxPainter {
@@ -141,6 +141,11 @@ export class UxPainter {
             slot = this._texts[i] = { node, label: this._newLabel(node) };
         }
         const { label } = slot;
+        this._writeText(label, item);
+        return slot;
+    }
+
+    private _writeText(label: Label, item: UxText): void {
         label.enableWrapText = !!item.wrap;
         label.fontSize = item.size;
         label.lineHeight = Math.round(item.size * (item.wrap ? UX_LINE : 1.25));
@@ -149,7 +154,6 @@ export class UxPainter {
         label.horizontalAlign = item.align === 'center' ? Label.HorizontalAlign.CENTER : item.align === 'right' ? Label.HorizontalAlign.RIGHT : Label.HorizontalAlign.LEFT;
         label.verticalAlign = item.valign === 'top' ? Label.VerticalAlign.TOP : Label.VerticalAlign.CENTER;
         label.string = item.text;
-        return slot;
     }
 
     private _head(i: number, item: UxHead): HeadSlot {
@@ -217,7 +221,7 @@ export class UxPainter {
             const hero = this._child('Hero', view).addComponent(Sprite);
             for (const sprite of [bg, hero]) sprite.sizeMode = Sprite.SizeMode.CUSTOM;
             const edge = this._child('Edge', node).addComponent(Graphics);
-            slot = pool[i] = { node, view, mask, bg, hero, edge, path: '', heroId: '', handle: null, rect: null };
+            slot = pool[i] = { node, view, mask, bg, hero, edge, path: '', heroId: '', handle: null, rect: null, failed: false, miss: null };
         }
         slot.rect = item;
         slot.view.getComponent(UITransform)!.setContentSize(item.w, item.h);
@@ -233,6 +237,7 @@ export class UxPainter {
         }
         if (slot.path !== item.path) this._loadBg(slot, item.path);
         else this._fitBg(slot);
+        this._showMiss(slot);
         this._hero(slot, item);
         return slot;
     }
@@ -242,6 +247,7 @@ export class UxPainter {
         slot.handle?.release();
         slot.handle = null;
         slot.path = path;
+        slot.failed = false;
         if (!path) return;
         slot.handle = getBigImageCache().acquire(path, {
             onFull: (frame) => {
@@ -249,7 +255,32 @@ export class UxPainter {
                 slot.bg.spriteFrame = frame;
                 this._fitBg(slot);
             },
+            onError: () => {
+                if (!slot.node.isValid || slot.path !== path) return;
+                slot.failed = true;
+                this._showMiss(slot);
+            },
         });
+    }
+
+    /** 圖載入失敗時畫紙底與名字，不留空格；換成別張圖或載入成功就收起來 */
+    private _showMiss(slot: ImageSlot): void {
+        const item = slot.rect;
+        const text = slot.failed ? item?.miss : undefined;
+        if (!item || !text) {
+            if (slot.miss) slot.miss.paper.node.active = false;
+            return;
+        }
+        if (!slot.miss) {
+            const node = this._child('Miss', slot.node);
+            slot.miss = { paper: node.addComponent(Graphics), label: this._newLabel(this._child('Name', node)) };
+        }
+        const { paper, label } = slot.miss;
+        paper.node.active = true;
+        this._paint(paper, item.w, item.h, UX_BOX.paper);
+        label.node.getComponent(UITransform)!.setContentSize(text.w, text.h);
+        label.node.setPosition(text.x + text.w / 2 - item.x - item.w / 2, item.y + item.h / 2 - text.y - text.h / 2, 0);
+        this._writeText(label, text);
     }
 
     private _fitBg(slot: ImageSlot): void {
@@ -298,6 +329,7 @@ export class UxPainter {
         slot.handle?.release();
         slot.handle = null;
         slot.path = '';
+        slot.failed = false;
     }
 
     private _button(i: number, item: UxButton): ButtonSlot {

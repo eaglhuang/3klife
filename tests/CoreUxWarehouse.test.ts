@@ -3,7 +3,9 @@ import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import type { InventoryRecord } from '../assets/scripts/core/systems/InventoryProjection';
 import { warehouseCapacity, warehouseExpandGemCost } from '../assets/scripts/core/systems/WarehouseCapacity';
-import type { UxButton, UxInsets } from '../assets/scripts/ui/coreux/UxDraw';
+import { GEAR_DEFINITIONS } from '../assets/scripts/core/systems/GearDefinitions';
+import { gearIconPath } from '../assets/scripts/ui/core/ItemIconArt';
+import type { UxButton, UxImage, UxInsets, UxItem } from '../assets/scripts/ui/coreux/UxDraw';
 import { WarehouseFlow, type WarehouseFlowHost } from '../assets/scripts/ui/coreux/WarehouseFlow';
 import { warehousePerPage, warehouseScreen, type UxScreen } from '../assets/scripts/ui/coreux/WarehouseLayout';
 import { WAREHOUSE_TEXT, warehouseText } from '../assets/scripts/ui/coreux/WarehouseText';
@@ -61,6 +63,32 @@ export function createCoreUxWarehouseSuite(): TestSuite {
         assert.isTrue(h.draw().items.some((i) => i.k === 'text' && i.text === '鎖'));
         h.flow.act('lock');
         assert.equals('gold', h.button('BtnWhLock')!.style);
+    });
+
+    suite.test('有裝備圖的放圖；沒圖的在圖的位置寫名字，圖載入失敗也寫名字', () => {
+        const items = rig(12).draw().items;
+        const pics = items.filter((i): i is UxImage => i.k === 'image' && i.path.startsWith('sprites/'));
+        assert.isTrue(pics.some((i) => i.path === 'sprites/items/gear_refined_steel_spear'));
+        assert.isTrue(pics.every((i) => !!i.miss?.text), '每張圖都要有失敗時的名字');
+        assert.equals('百鍊鋼槍', pics.find((i) => i.path.endsWith('gear_refined_steel_spear'))!.miss!.text);
+        // 青龍偃月刀沒有圖：圖的位置寫名字，下面的名字照舊
+        assert.isTrue(items.filter((i) => i.k === 'text' && i.text === '青龍偃月刀').length >= 2);
+    });
+
+    suite.test('各種螢幕：圖載入失敗改寫的名字不出界、不蓋到別的字、字夠大', () => {
+        for (const size of UX_TEST_SIZES) {
+            const s = rig(12, { over: (i) => ({ isLocked: true, Quantity: i + 1 }) }).draw(size.w, size.h, size.insets);
+            const shown = s.items.map((i): UxItem => (i.k === 'image' && i.miss ? i.miss : i));
+            const errors = checkUxScreen(size, s.frame, shown);
+            assert.equals('', errors.join('\n'));
+        }
+    });
+
+    suite.test('裝備圖對照：id 都在定義表裡、沒有重複配圖；還沒確認的留空', () => {
+        const paths = GEAR_DEFINITIONS.map((d) => gearIconPath(d.id)).filter((p): p is string => !!p);
+        assert.equals(19, paths.length);
+        assert.equals(19, new Set(paths).size);
+        for (const id of ['GEAR_MOUNT_PACK_HORSE', 'GEAR_MOUNT_RED_HARE', 'GEAR_WEAPON_PLACEHOLDER', '', null]) assert.equals(null, gearIconPath(id));
     });
 
     suite.test('排序三種可切；品質框色 R 藍、SR 紫、SSR 金；選中用亮框', () => {
