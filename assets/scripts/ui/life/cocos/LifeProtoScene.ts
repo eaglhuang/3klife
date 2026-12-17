@@ -16,6 +16,7 @@ import { LifeFirstVisitHintView } from './LifeFirstVisitHintView';
 import { LifeTreasuryBar } from './LifeTreasuryBar';
 import { LifeStreetTopBar } from './LifeStreetTopBar';
 import { LifeMarriagePage } from './LifeMarriagePage';
+import { banquetLines } from '../../../core/dialogue/AntigravityLines';
 import { BondingSuccessService } from '../../../core/systems/BondingSuccessService';
 import { bondingRuntimeFor, courtshipStatus, proposalChance } from '../../../core/life/LifeMarriage';
 import { oathMatchmakerBonus } from '../../../core/systems/MarriageOathMatchmaker';
@@ -1039,6 +1040,8 @@ export class LifeProtoScene extends Component {
                     const joined = res.success && session.enrollBondSpouse(realId).ok;
                     if (!res.success && !res.isMatchmakerFallback) session.giftFemale(realId, bondingConfig.rejectFavorDelta);
                     if (joined && session.hasSaveService) void session.save().catch(() => undefined);
+                    const weddingLines = banquetLines((k: string): string | undefined => this.tr(k, '') || undefined);
+                    const weddingPair = weddingLines.couple;
                     page.show(joined ? {
                         back,
                         bg: this.h > this.w ? 'life/scenes/wedding_hall_portrait/texture' : 'life/scenes/wedding_hall_landscape/texture',
@@ -1048,9 +1051,13 @@ export class LifeProtoScene extends Component {
                             .map((g) => `sprites/generals/avatars/${g.id.replace(/-/g, '_')}_avatar/texture`),
                         title: this.tr('life.marriage.wedding', '喜酒'),
                         subtitle: this.tr('life.marriage.wedding_sub', '今天辦喜事'),
-                        speaker: this.tr('life.marriage.host', '阿米'),
-                        line: this.tr('life.marriage.wedding_line', '吉時到！今天不講大道理，大家吃飽喝足。祝兩位天天一起逛大街！'),
-                        notes: [this.tr('life.marriage.joined', '{0}成為你的家人了', name)],
+                        speaker: this.tr('life.marriage.guest', '賓客'),
+                        line: weddingLines.blessing,
+                        notes: [
+                            this.tr('life.marriage.joined', '{0}成為你的家人了', name),
+                            `${weddingPair.a.speaker}：${weddingPair.a.text}`,
+                            `${weddingPair.b.speaker}：${weddingPair.b.text}`,
+                        ],
                         primary: { title: this.tr('life.marriage.go_home', '一起回家'), onTap: close },
                     } : {
                         back,

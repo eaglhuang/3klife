@@ -1,5 +1,5 @@
 import { assert, TestSuite } from './TestRunner';
-import { coupleExchange, LineRotator, passerbyLine, seasonTransitionLine, weddingBlessing, type SeasonId } from '../assets/scripts/core/dialogue/AntigravityLines';
+import { banquetLines, coupleExchange, LineRotator, passerbyLine, seasonTransitionLine, weddingBlessing, type SeasonId } from '../assets/scripts/core/dialogue/AntigravityLines';
 
 function seeded(seed: number): () => number {
     let s = seed;
@@ -63,6 +63,18 @@ export function createAntigravityLinesSuite(): TestSuite {
             const text = weddingBlessing(rot, seeded(i + 1)) + coupleExchange('couple', rot, undefined, seeded(i + 1)).b.text;
             assert.isFalse(/辣椒|生猛海鮮|不準/.test(text));
         }
+    });
+
+    suite.test('喜酒一場：祝福與夫妻一組都有字，夫妻角色為夫／妻；同樣亂數結果一致', () => {
+        const r = banquetLines(undefined, () => 0.5);
+        assert.isTrue(r.blessing.length > 0);
+        assert.equals(r.couple.a.speaker, '夫');
+        assert.equals(r.couple.b.speaker, '妻');
+        assert.isTrue(r.couple.a.text.length > 0 && r.couple.b.text.length > 0);
+        const x = banquetLines(undefined, () => 0.0);
+        const y = banquetLines(undefined, () => 0.0);
+        assert.equals(x.couple.id, y.couple.id);
+        assert.equals(x.blessing, y.blessing);
     });
 
     return suite;
