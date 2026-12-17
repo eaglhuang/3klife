@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "provisional": true,
+  "$note": "選地區、選出身畫面的暫定文案（總 PM 2026-12-17 審過，core-ux6 plan.md）。介紹只寫「出名的是……」，不寫加成幾成。畫面先讀這份；翻譯管理員接手後改走 i18n 鍵，缺譯時顯示本檔中文。",
+  "regions": {
+    "sili": {
+      "intro": "天子腳下，大官多，規矩也多。",
+      "famous": "官俸和人望",
+      "scene": "gov_hall"
+    },
+    "yu": {
+      "intro": "在天下正中間，田多人也多。",
+      "famous": "糧食和兵員",
+      "scene": "out_farm"
+    },
+    "yan": {
+      "intro": "一望過去都是田，秋天最熱鬧。",
+      "famous": "糧食",
+      "scene": "out_orchard"
+    },
+    "xu": {
+      "intro": "靠海曬鹽，做買賣的人不少。",
+      "famous": "鹽",
+      "scene": "out_ferry"
+    },
+    "qing": {
+      "intro": "出門就是海，天天有魚吃。",
+      "famous": "鹽和魚",
+      "scene": "out_river"
+    },
+    "ji": {
+      "intro": "地方大、人丁旺，騎馬的人多。",
+      "famous": "騎兵",
+      "scene": "out_steppe"
+    },
+    "you": {
+      "intro": "最北邊，冬天很冷，馬很壯。",
+      "famous": "戰馬",
+      "scene": "mil_beacon"
+    },
+    "bing": {
+      "intro": "山多風大，人人會騎馬。",
+      "famous": "騎兵和兵員",
+      "scene": "mtn_fort"
+    },
+    "liang": {
+      "intro": "草原很遠很寬，商隊來來去去。",
+      "famous": "戰馬和皮毛",
+      "scene": "out_steppe"
+    },
+    "jing": {
+      "intro": "江邊大城，船和田都有。",
+      "famous": "水軍和糧食",
+      "scene": "out_ferry"
+    },
+    "yang": {
+      "intro": "到處是水，出門先找船。",
+      "famous": "船",
+      "scene": "out_river"
+    },
+    "yi": {
+      "intro": "四面是山，裡面卻很好過日子。",
+      "famous": "蜀錦",
+      "scene": "mkt_tailor"
+    },
+    "jiao": {
+      "intro": "最南邊，天氣熱，稀奇東西多。",
+      "famous": "香料和珠寶",
+      "scene": "mkt_street"
+    }
+  },
+  "origins": {
+    "gentry": {
+      "scene": "gov_library",
+      "picker": "家僕",
+      "line": "少爺醒啦？您在{0}的田邊睡了一整天，是我背回來的！"
+    },
+    "knight-errant": {
+      "scene": "mkt_tavern",
+      "picker": "同伴",
+      "line": "你昨晚說要單挑一頭牛，結果牛贏了。"
+    },
+    "merchant": {
+      "scene": "mkt_grocery",
+      "picker": "商隊老闆",
+      "line": "你倒在我的貨車上，壓扁了兩筐梨。先別走，梨錢算一算！"
+    },
+    "healer": {
+      "scene": "mkt_clinic",
+      "picker": "師父",
+      "line": "醒了就好。你剛才給自己把脈，把到睡著了。"
+    },
+    "soldier": {
+      "scene": "mil_barracks",
+      "picker": "袍澤",
+      "line": "快起來！點名點到你，我幫你喊了三聲「有」。"
+    },
+    "teacher": {
+      "scene": "edu_tutor",
+      "picker": "同僚",
+      "line": "先生，學生在等你上課。你趴著睡，他們也跟著睡。"
+    },
+    "blacksmith": {
+      "scene": "mkt_smithy",
+      "picker": "鋪子學徒",
+      "line": "師傅，你昏倒前只喊了一句「火別熄」，我守了一夜。"
+    },
+    "carpenter": {
+      "scene": "mkt_carpenter",
+      "picker": "工頭",
+      "line": "椅子還沒做好，你倒先躺下了。"
+    },
+    "farmer": {
+      "scene": "out_farm",
+      "picker": "鄰家老農",
+      "line": "你睡在我家菜園裡，白菜都給你壓平了。"
+    },
+    "actor": {
+      "scene": "mkt_theater",
+      "picker": "戲班班主",
+      "line": "你這一倒演得真好，臺下還在拍手呢！"
+    },
+    "monk": {
+      "scene": "mtn_deep",
+      "picker": "老和尚",
+      "line": "打坐打到滾下山，你是第一個。"
+    },
+    "fallen-general": {
+      "scene": "mil_armory",
+      "picker": "老管家",
+      "line": "主人，家裡只剩這把刀了。還好，您也還在。"
+    }
+  }
+}
