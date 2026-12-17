@@ -15,14 +15,14 @@ import { _decorator, Color, Component, EventTouch, Label, Node, resources, Sprit
 import { LifeFirstVisitHintView } from './LifeFirstVisitHintView';
 import { LifeTreasuryBar } from './LifeTreasuryBar';
 import { LifeStreetTopBar } from './LifeStreetTopBar';
-import {
-    clampPan, LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP, PAN_TAP_SLOP, PORTRAIT_STREET_ART, portraitStreetWidth, shopsOffRight, squeezeToWalkBand,
-} from '../LifeStreetPortrait';
 import { LifeMarriagePage } from './LifeMarriagePage';
 import { BondingSuccessService } from '../../../core/systems/BondingSuccessService';
 import { bondingRuntimeFor, courtshipStatus, proposalChance } from '../../../core/life/LifeMarriage';
 import { oathMatchmakerBonus } from '../../../core/systems/MarriageOathMatchmaker';
 import bondingConfig from '../../../../resources/data/master/bonding-config.json';
+import {
+    clampPan, LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP, PAN_TAP_SLOP, PORTRAIT_STREET_ART, portraitStreetWidth, shopsOffRight, squeezeToWalkBand,
+} from '../LifeStreetPortrait';
 import { LifeTalkPage } from './LifeTalkPage';
 import { LifeStreetEncounter } from './LifeStreetEncounter';
 import { encounterTimeOfDay } from '../../../core/life/StreetEncounterPlay';
