@@ -20,6 +20,7 @@ import { tierOf, isOutboxTier, type TierContext } from '../../../shared/api/Comm
 import { RULE_VER } from '../../../shared/api/RuleVersion';
 import type { CommandRecord, SeedRef } from '../../../shared/api/ServerProtocol';
 import { commandResultHash } from '../../../shared/api/CommandResultHash';
+import type { SeedDrawOptions, SeedPeek, SeedPool } from '../seed/SeedPool';
 
 export interface HandlerContext {
     request: ApiRequest;
@@ -28,6 +29,12 @@ export interface HandlerContext {
     saveRev: number;
     /** 讀檔後把持久化的版本戳併進來（取較大者） */
     syncRev(rev: number): void;
+    /**
+     * 取這筆命令的種子（PROG-2-12480，SRV-01 第 6.1 節）：只有掛了種子池才有。
+     * 種子來源自動寫進命令紀錄的 seedRef；命令成功產生紀錄才前進，一筆命令只能取一次。
+     * 回 needs_online 時處理器自行決定（通常丟 ONLINE_ONLY）。
+     */
+    drawSeed?(purpose: string, opts?: SeedDrawOptions): SeedPeek;
 }
 
 export interface HandlerOutcome<T = unknown> {
@@ -63,6 +70,8 @@ export interface LocalApiAdapterOptions {
     tierContext?: TierContext;
     /** 上次被伺服器確認的命令序號；下一筆紀錄從它 +1 */
     lastRecordSeq?: number;
+    /** 客戶端種子池（PROG-2-12480）；給了處理器才有 ctx.drawSeed */
+    seedPool?: SeedPool;
 }
 
 export class LocalApiAdapter implements IApiClient {
@@ -75,6 +84,7 @@ export class LocalApiAdapter implements IApiClient {
     private readonly _onRecord?: (record: CommandRecord) => void;
     private readonly _configVer: () => string;
     private readonly _tierContext: TierContext;
+    private readonly _seedPool?: SeedPool;
     private _recordSeq: number;
     private _rev: number;
     private _serverTime = 0;
@@ -90,6 +100,7 @@ export class LocalApiAdapter implements IApiClient {
         this._configVer = opts.configVer ?? (() => 'unknown');
         this._tierContext = opts.tierContext ?? {};
         this._recordSeq = Math.max(0, Math.floor(opts.lastRecordSeq ?? 0));
+        this._seedPool = opts.seedPool;
     }
 
     public get view(): ApiReadModel {
@@ -194,13 +205,25 @@ export class LocalApiAdapter implements IApiClient {
         }
 
         let outcome: HandlerOutcome;
+        let drawn: { purpose: string; ref: SeedRef } | undefined;
+        const pool = meta.kind === 'cmd' ? this._seedPool : undefined;
         try {
             outcome = await handler(args, {
                 request: req,
                 nowMs,
                 saveRev: this._rev,
                 syncRev: (rev) => { if (Number.isInteger(rev) && rev > this._rev) this._rev = rev; },
+                ...(pool ? {
+                    drawSeed: (purpose: string, drawOpts?: SeedDrawOptions): SeedPeek => {
+                        if (drawn) throw new Error('一筆命令只能取一次種子');
+                        // 紀錄序號在成功後才 +1，這裡先用下一個（同一玩家的命令依序執行）
+                        const peek = pool.peek(purpose, this._recordSeq + 1, drawOpts);
+                        if (peek.ok) drawn = { purpose, ref: peek.ref };
+                        return peek;
+                    },
+                } : {}),
             });
+            if (drawn && !outcome.seedRef) outcome = { ...outcome, seedRef: drawn.ref };
         } catch (error) {
             if (error instanceof ApiError) return buildFail(req.reqId, error.def, error.message, nowMs, this._rev);
             return buildFail(req.reqId, { code: 'E199', reason: 'INTERNAL_ERROR', retryable: true }, error instanceof Error ? error.message : String(error), nowMs, this._rev);
@@ -219,7 +242,13 @@ export class LocalApiAdapter implements IApiClient {
             ...(events.length > 0 ? { events } : {}),
         };
         if (meta.kind === 'cmd' && req.idemKey) this._idem.put(req.idemKey, ok, nowMs);
-        if (meta.kind === 'cmd' && req.idemKey) this._emitRecord(req, args, outcome, nowMs);
+        if (meta.kind === 'cmd' && req.idemKey) {
+            const emitted = this._emitRecord(req, args, outcome, nowMs);
+            // 有命令紀錄才前進種子；沒紀錄（不是 B 級、沒接 outbox）就當沒取過
+            if (emitted && drawn && pool && outcome.seedRef === drawn.ref) {
+                try { pool.consume(drawn.purpose, drawn.ref); } catch { /* 種子池被外部改過；伺服器會記 E710，不影響命令結果 */ }
+            }
+        }
         for (const e of events) this._publish(e);
         return ok;
     }
@@ -230,9 +259,9 @@ export class LocalApiAdapter implements IApiClient {
     }
 
     /** B 級命令成功（且不是冪等重送）才產生紀錄；A、C 級與查詢不產生 */
-    private _emitRecord(req: ApiRequest, args: Record<string, unknown>, outcome: HandlerOutcome, nowMs: number): void {
-        if (!this._onRecord || !req.idemKey) return;
-        if (!isOutboxTier(tierOf(req.cmd, args, this._tierContext))) return;
+    private _emitRecord(req: ApiRequest, args: Record<string, unknown>, outcome: HandlerOutcome, nowMs: number): boolean {
+        if (!this._onRecord || !req.idemKey) return false;
+        if (!isOutboxTier(tierOf(req.cmd, args, this._tierContext))) return false;
         this._recordSeq += 1;
         const record: CommandRecord = {
             seq: this._recordSeq,
@@ -246,6 +275,7 @@ export class LocalApiAdapter implements IApiClient {
             ...(outcome.output !== undefined ? { localResultHash: commandResultHash(req.cmd, outcome.output) } : {}),
         };
         try { this._onRecord(record); } catch { /* outbox 壞掉不影響命令結果 */ }
+        return true;
     }
 
     private _publish(e: ApiEvent): void {

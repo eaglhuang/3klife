@@ -13,7 +13,8 @@ import type { ApiDeltaOp } from './ApiProtocol';
 /** 種子來源：伺服器預發批次，或預發用完後的本機種子（SRV-01 第 3 章） */
 export type SeedRef =
     | { kind: 'issued'; batchId: string; index: number }
-    | { kind: 'local'; seed: number };
+    /** batchId：推導本機種子用的那一批（PROG-2-12480）；伺服器有帶就用該批檢查，沒帶用最新一批 */
+    | { kind: 'local'; seed: number; batchId?: string };
 
 /** 內容包版本（SRV-06 第 5.3 節） */
 export interface ContentVersions {
