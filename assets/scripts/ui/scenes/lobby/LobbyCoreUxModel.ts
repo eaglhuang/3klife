@@ -11,12 +11,22 @@ import type { LobbyActionId } from '../../core/LobbyCityHubController';
 import { dispatchGeneralFrom, rankDispatchCandidates, type DailyReportSource, type DispatchCandidate } from '../../coreux/DailyDispatchModel';
 import type { LordsBoardSource } from '../../coreux/LordsBoardModel';
 import type { MoreMenuItemId, MoreMenuSource } from '../../coreux/MoreMenuModel';
-import type { UxLookup } from '../../coreux/UxText';
+import { uxText, type UxLookup } from '../../coreux/UxText';
 
 /** 這幾格走大廳原本的功能入口，鎖定規則也跟著它們 */
 const ACTION_OF: Partial<Readonly<Record<MoreMenuItemId, LobbyActionId>>> = {
     domestic: 'domestic', recruitHall: 'recruitHall', governorHall: 'governorHall', sandtable: 'sandtable',
 };
+
+const BUILDING_TEXT = Object.freeze({ 'ui.more.building': '還在蓋' } as const);
+
+/** 這一格的畫面還沒有時顯示的字（翻譯申請 i18n-requests/PROG-2-12439.json） */
+export function buildingText(lookup?: UxLookup): string { return uxText(BUILDING_TEXT, lookup)('ui.more.building'); }
+
+/** 按方向算 ☰ 鈕的錨點：直屏與原本相同（頂列第二排），橫屏在右下、換季鈕上方 */
+export function moreButtonAnchor(portrait: boolean): { top?: number; bottom?: number; right: number } {
+    return portrait ? { top: 152, right: 20 } : { bottom: 140, right: 24 };
+}
 
 export type MoreMenuOwnItem = 'prison' | 'honorWall' | 'rankingBoard' | 'clan' | 'battleReview' | 'settings' | 'tournament';
 
