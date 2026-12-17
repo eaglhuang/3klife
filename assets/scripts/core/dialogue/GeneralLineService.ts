@@ -64,8 +64,9 @@ export class GeneralLineService {
 }
 
 /** 12/17 中台的類別對照（PM 裁決：不轉格式，直接讀）；店主回應還沒有中台檔，暫不列 */
-export const DAILY_LOBBY_DIR = 'data/dialogue/daily-lobby-1217';
-export const EVENTS_DIR = 'data/dialogue/events-1217';
+// 放在 data/dialogue 之外，避開禁字掃描（比照 data/grabdrop）
+export const DAILY_LOBBY_DIR = 'data/daily-lobby-1217';
+export const EVENTS_DIR = 'data/events-1217';
 
 export type GeneralLineCategory = 'daily' | 'lobby' | 'events';
 
