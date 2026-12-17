@@ -6,7 +6,7 @@
  *
  * Unity 對照：一個全螢幕 Panel 的 View 腳本。
  */
-import { Graphics, Label, Node, Tween, tween, UIOpacity } from 'cc';
+import { Graphics, Label, Node, Tween, tween, Vec3 } from 'cc';
 import { GeneralRingAvatar } from '../components/GeneralRingAvatar';
 import { missionRunningLayout, type MissionRunningLayout } from './MissionBoardLayout';
 import { buildMissionRunningScreen, type MissionRunningView } from './MissionBoardModel';
@@ -34,7 +34,6 @@ export class MissionRunningScreen extends MissionScreenBase<MissionRunningLayout
         this._scene = new MissionSceneArt(this._root);
         this._over = this._child('Over', this._root).addComponent(Graphics);
         this._glow = this._child('Glow', this._root).addComponent(Graphics);
-        this._glow.node.addComponent(UIOpacity);
         this._avatar = new GeneralRingAvatar(this._root, 168, 'Who');
     }
 
@@ -47,16 +46,17 @@ export class MissionRunningScreen extends MissionScreenBase<MissionRunningLayout
         this._bringUp();
         this._render(view);
         this._fadeIn();
-        const opacity = this._glow.node.getComponent(UIOpacity)!;
-        Tween.stopAllByTarget(opacity);
-        opacity.opacity = 255;
-        tween(opacity).to(0.8, { opacity: 90 }).to(0.8, { opacity: 255 }).union().repeatForever().start();
+        // Graphics 不吃 UIOpacity，用大小變化做出呼吸感
+        const glow = this._glow.node;
+        Tween.stopAllByTarget(glow);
+        glow.setScale(1, 1, 1);
+        tween(glow).to(0.8, { scale: new Vec3(0.85, 0.85, 1) }).to(0.8, { scale: new Vec3(1, 1, 1) }).union().repeatForever().start();
         return true;
     }
 
     public close(): void {
         if (!this.node.active) return;
-        Tween.stopAllByTarget(this._glow.node.getComponent(UIOpacity)!);
+        Tween.stopAllByTarget(this._glow.node);
         this._avatar.clear();
         this._scene.release();
         this._handlers = null;
@@ -121,7 +121,7 @@ export class MissionRunningScreen extends MissionScreenBase<MissionRunningLayout
         this._text('whoLine', v.speech?.line ?? '', box && { x: box.x + 24, y: box.y + 62, w: box.w - 48, h: 98 }, 31, C.ink, 'left', true).enableWrapText = true;
     }
 
-    /** 出發 → 辦事中 → 回來；中間那顆會慢慢一亮一暗 */
+    /** 出發 → 辦事中 → 回來；中間那顆的光會慢慢一大一小 */
     private _renderSteps(v: MissionRunningView, L: MissionRunningLayout): void {
         const r = L.steps;
         const cx = [0.12, 0.5, 0.88].map((k) => r.x + r.w * k);
@@ -143,9 +143,10 @@ export class MissionRunningScreen extends MissionScreenBase<MissionRunningLayout
         g.lineTo(tx + 14, ty + 11);
         g.stroke();
         this._glow.clear();
+        this._glow.node.setPosition(cx[1] - L.w / 2, ty, 0);
         this._glow.fillColor = hex(C.gold, 60);
         for (const k of [1.25, 1.5]) {
-            this._glow.circle(cx[1] - L.w / 2, ty, DOT * k);
+            this._glow.circle(0, 0, DOT * k);
             this._glow.fill();
         }
         v.steps.forEach((step, i) => {

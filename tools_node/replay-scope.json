@@ -1,0 +1,7 @@
+{
+  "description": "伺服器重演範圍的入口檔（SRV-14 第 8 章、PROG-2-12378）。新登錄重演器或伺服器要重演的規則檔時加進來；check-replay-determinism.js 會沿相對 import 收集其餘檔案。",
+  "entries": [
+    "server-cf/src/commands/ReplayRunner.ts",
+    "assets/scripts/core/systems/RankReplay.ts"
+  ]
+}

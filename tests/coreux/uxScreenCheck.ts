@@ -5,18 +5,17 @@ export interface UxTestSize { w: number; h: number; insets?: UxInsets }
 
 /** 手機（含瀏海）、平板、電腦；單位就是實際畫面像素 */
 export const UX_TEST_SIZES: readonly UxTestSize[] = [
-    { w: 844, h: 390 }, { w: 844, h: 390, insets: { left: 47, right: 47, top: 0, bottom: 21 } }, { w: 667, h: 375 }, { w: 800, h: 360 }, { w: 1024, h: 768 }, { w: 1920, h: 1080 },
-    { w: 390, h: 844 }, { w: 390, h: 844, insets: { left: 0, right: 0, top: 47, bottom: 34 } }, { w: 375, h: 667 }, { w: 360, h: 800 }, { w: 768, h: 1024 },
+    { w: 844, h: 390 }, { w: 844, h: 390, insets: { left: 47, right: 47, top: 0, bottom: 21 } }, { w: 812, h: 375, insets: { left: 50, right: 50, top: 0, bottom: 21 } }, { w: 800, h: 360, insets: { left: 47, right: 47, top: 0, bottom: 21 } }, { w: 667, h: 375 }, { w: 800, h: 360 }, { w: 1024, h: 768 }, { w: 1920, h: 1080 },
+    { w: 390, h: 844 }, { w: 390, h: 844, insets: { left: 0, right: 0, top: 47, bottom: 34 } }, { w: 375, h: 812, insets: { left: 0, right: 0, top: 50, bottom: 34 } }, { w: 360, h: 800, insets: { left: 0, right: 0, top: 47, bottom: 34 } }, { w: 375, h: 667 }, { w: 360, h: 800 }, { w: 768, h: 1024 },
 ];
 
 const hit = (a: UxRect, b: UxRect): boolean => Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 1 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 1;
 
 export function checkUxScreen(size: UxTestSize, f: UxFrame, items: readonly UxItem[]): string[] {
     const errors: string[] = [];
-    // 瀏海會吃掉可用寬高，門檻只放寬到 11px／40px
     const notch = !!size.insets;
-    const minFont = notch ? 11 : 12;
-    const minTap = notch ? 40 : 44;
+    const minFont = 12;
+    const minTap = 44;
     const at = `${size.w}x${size.h}${notch ? '(瀏海)' : ''}`;
     const safe = f.safe;
     const inside = (r: UxRect): boolean => r.x >= safe.x - 0.5 && r.y >= safe.y - 0.5 && r.x + r.w <= safe.x + safe.w + 0.5 && r.y + r.h <= safe.y + safe.h + 0.5;

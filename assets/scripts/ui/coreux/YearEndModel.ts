@@ -4,6 +4,7 @@
  * 帳本沒有記的（打工次數、外出休息、今年勝場）不編數字。
  * Unity 對照：Presenter 把 Model 轉成 ViewModel 的那一層。
  */
+import { DOMESTIC_TASK_OUTPUT, type DomesticResource, type DomesticTaskId } from '../../core/systems/DomesticTasks';
 import { winnerSpeechKey } from '../../core/systems/YearEndCeremonyPodium';
 import { academyScoreOfGrades } from '../../core/systems/YearEndRankingService';
 import type { YearEndT, YearEndTextKey } from './YearEndText';
@@ -26,6 +27,20 @@ export interface YearEndLot { grade: string; poem: string[]; say: string }
 
 const ART = 'life/skill-art/popups/';
 const count = (n: number): string => Math.round(n).toString();
+
+const GOV_NAME: Readonly<Record<DomesticResource, YearEndTextKey>> = {
+    food: 'ui.resource.grain', gold: 'ui.hallMission.report.res.gold', fame: 'mission.proj.res.fame', cityTroops: 'mission.proj.res.troops',
+};
+
+/** 內政收成依種類分開加總（帳本的總數把糧草、黃金、名聲、兵力混在一起，沒有單位），多的在前 */
+function harvest(src: YearEndSource, people: readonly YearEndPerson[], t: YearEndT): string[] {
+    const total = new Map<DomesticResource, number>();
+    for (const task of Object.keys(DOMESTIC_TASK_OUTPUT) as DomesticTaskId[]) {
+        const { resource } = DOMESTIC_TASK_OUTPUT[task];
+        for (const p of people) for (const q of [1, 2, 3, 4]) total.set(resource, (total.get(resource) ?? 0) + src.metric(p.id, `gov.q${q}.${task}`));
+    }
+    return Array.from(total).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).map(([resource, n]) => `${t(GOV_NAME[resource])} ${count(n)}`);
+}
 
 interface Best { person: YearEndPerson; value: number }
 
@@ -50,6 +65,7 @@ export function yearEndView(src: YearEndSource, t: YearEndT): YearEndView {
         && p.graduatedSeason > src.totalSeasons - 4 && p.graduatedSeason <= src.totalSeasons);
     const scholar = bestOf(grads, (p) => academyScoreOfGrades([p.graduationRating ?? '']));
 
+    const goods = harvest(src, src.people, t);
     const names = grads.slice(0, 2).map((p) => p.name).join('、');
     const rows: YearEndRow[] = [
         {
@@ -61,8 +77,9 @@ export function yearEndView(src: YearEndSource, t: YearEndT): YearEndView {
             note: grads.length === 0 ? t('ui.yearEnd.school.none') : t(grads.length > 2 ? 'ui.yearEnd.school.more' : 'ui.yearEnd.school.who', names),
         },
         {
-            icon: `${ART}trading`, name: t('ui.yearEnd.gov'), num: count(sum('gov.totalOutput')),
-            note: gov ? t('ui.yearEnd.gov.top', gov.person.name) : t('ui.yearEnd.gov.none'),
+            icon: `${ART}trading`, name: t('ui.yearEnd.gov'), num: goods[0] ?? '0',
+            // 收了不只一種就寫第二多的，只有一種才寫誰最出力
+            note: goods.length > 1 ? t(goods.length > 2 ? 'ui.yearEnd.gov.more' : 'ui.yearEnd.gov.also', goods[1]) : gov ? t('ui.yearEnd.gov.top', gov.person.name) : t('ui.yearEnd.gov.none'),
         },
     ];
 
@@ -73,7 +90,7 @@ export function yearEndView(src: YearEndSource, t: YearEndT): YearEndView {
     for (const { key, best } of prizes) {
         // 一人只上台一次；同一個人包辦時少頒一項，不把獎改發給第二名
         if (!best || awards.length >= 3 || awards.some((a) => a.id === best.person.id)) continue;
-        const value = key === 'scholar' ? best.person.graduationRating ?? '' : count(best.value);
+        const value = key === 'scholar' ? best.person.graduationRating ?? '' : key === 'gov' ? harvest(src, [best.person], t)[0] ?? '' : count(best.value);
         awards.push({ id: best.person.id, person: best.person.name, title: t(`ui.yearEnd.award.${key}`), num: t(`ui.yearEnd.award.${key}.num`, value) });
     }
     const busy = !!battle || grads.length > 0 || !!gov;

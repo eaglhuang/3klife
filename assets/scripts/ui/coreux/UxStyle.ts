@@ -22,11 +22,15 @@ export const UX_BOX: Readonly<Record<UxBoxStyle, UxPaint>> = {
     stick: { fill: '#ecc985', edge: '#7a4c1c', line: 3, radius: 6 },
     stickHead: { fill: '#a62a1c', edge: '#6f1a10', line: 3, radius: 86 },
     tube: { fill: '#7a3d1e', edge: '#2b1108', line: 4, radius: 22 },
+    badge: { fill: '#ffd87a', line: 0, radius: 9 },
+    bar: { fill: '#120b07', edge: '#8d6a35', line: 3, radius: 20 },
+    barFill: { fill: '#e0a545', line: 0, radius: 16 },
     tubeBand: { fill: '#d9a548', line: 0, radius: 0 },
 };
 
 export const UX_BUTTON: Readonly<Record<UxButtonStyle, UxPaint & { text: string; sub: string }>> = {
     dark: { fill: '#452f1f', edge: '#a98348', line: 3, radius: 18, text: '#f8ecd2', sub: '#e6d2a8' },
+    danger: { fill: '#452f1f', edge: '#a98348', line: 3, radius: 18, text: '#ffb9a0', sub: '#e6d2a8' },
     gold: { fill: '#e6bd66', edge: '#fff0c0', line: 4, radius: 18, text: '#3a2208', sub: '#3a2208' },
     row: { ...UX_BOX.row, text: '#f8ecd2', sub: '#e6d2a8' },
     rowOn: { ...UX_BOX.rowOn, text: '#f8ecd2', sub: '#e6d2a8' },

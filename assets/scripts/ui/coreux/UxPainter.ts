@@ -326,7 +326,7 @@ export class UxPainter {
         if (item.icon) {
             const a = portrait ? 5 : 12;
             const side = item.icon === 'left' ? -1 : 1;
-            const cx = item.label ? side * (item.w / 2 - (portrait ? 14 : 34)) : 0;
+            const cx = item.label || item.style.startsWith('row') ? side * (item.w / 2 - (portrait ? 14 : 34)) : 0;
             shift = item.label ? -side * (portrait ? 7 : 16) : 0;
             slot.g.strokeColor = hex(text);
             slot.g.lineWidth = portrait ? 2.5 : 6;
@@ -339,7 +339,7 @@ export class UxPainter {
         const lift = item.sub ? subSize * 0.65 : 0;
         const inner = item.w - (portrait ? 12 : 28) - Math.abs(shift) * 2;
         this._buttonLabel(slot.label, item.label ?? '', size, text, inner, shift, lift, true);
-        this._buttonLabel(slot.sub, item.sub ?? '', subSize, look.sub, inner, shift, -size * 0.65, false);
+        this._buttonLabel(slot.sub, item.sub ?? '', subSize, item.disabled ? text : look.sub, inner, shift, -size * 0.65, false);
         return slot;
     }
 

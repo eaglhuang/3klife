@@ -2,6 +2,7 @@
  * HallMissionSession — 通用任務服務接進 GameSession：產生、全員候選與原因、派出、委任吃記憶、
  * 換季結算寫武將心智、存讀檔與 v1 舊檔遷移（PROG-2-9148；原 PROG-2-9130 的整合測試改寫）
  */
+import type { HallMissionReportCard } from '../assets/scripts/core/mission/MissionReactionCards';
 import { assert, TestSuite } from './TestRunner';
 import { readFileSync } from 'fs';
 import { join } from 'path';
@@ -272,6 +273,32 @@ export function createHallMissionSessionSuite(): TestSuite {
         assert.equals(12, openCards(session).length);
     });
 
+    suite.test('名聲入帳：沒辦成照資料扣、最低到 0、將階不收回；辦成不扣；讀檔不補扣', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const session = await newSession(adapter, [general('zhang', { generalFame: 103, generalRank: 1 }), general('guan', { generalFame: 3 })]);
+        const raw = session as unknown as {
+            _applyMissionLedger(entries: unknown[], info: unknown): void;
+            _missionSettleByMission: Map<string, { fame: number }>;
+        };
+        const settle = (tier: string, generalId: string, amount: number): number => {
+            raw._applyMissionLedger([{ kind: 'fame', amount, generalId, missionId: 'm1' }], { missionId: 'm1', generalId, tier });
+            return raw._missionSettleByMission.get('m1')!.fame;
+        };
+        const of = (s: GameSession, id: string): GeneralConfig => s.roster.find((g) => g.id === id)!;
+        assert.equals(0, settle('success', 'zhang', -5), '辦成不扣');
+        assert.equals(0, settle('critical', 'zhang', -5), '大成功不扣');
+        assert.equals(103, of(session, 'zhang').generalFame);
+        assert.equals(-8, settle('disaster', 'zhang', -8), '回報寫扣多少');
+        assert.equals(95, of(session, 'zhang').generalFame);
+        assert.equals(1, of(session, 'zhang').generalRank, '已升的將階不收回');
+        assert.equals(-3, settle('fail', 'guan', -8), '只剩 3 就只扣 3');
+        assert.equals(0, of(session, 'guan').generalFame);
+        await session.save();
+        const restored = await reload(adapter);
+        assert.equals(95, of(restored, 'zhang').generalFame, '讀檔不再扣');
+        assert.equals(1, of(restored, 'zhang').generalRank, '讀檔不收回將階');
+    });
+
     suite.test('換季結算：季報行帶成敗標籤；成功類結果加友誼、一般失敗不扣（PROG-2-9965）', async () => {
         FriendshipService.resetInstance();
         const session = await newSession();
@@ -281,7 +308,16 @@ export function createHallMissionSessionSuite(): TestSuite {
         const r = await session.missionService!.dispatch({ requestId: rid(), missionId: card.id, generalIds: ['zhang'] });
         if (!r.ok) throw new Error(r.text);
         let lines: string[] = [];
-        for (let i = 0; i < 5 && lines.length === 0; i += 1) lines = (await session.advanceSeason()).hallMissionReport?.lines ?? [];
+        let cards: HallMissionReportCard[] = [];
+        let officerExp = 0;
+        for (let i = 0; i < 5 && lines.length === 0; i += 1) {
+            officerExp = session.officerState.officerExp;
+            const report = (await session.advanceSeason()).hallMissionReport;
+            lines = report?.lines ?? [];
+            cards = report?.cards ?? [];
+        }
+        assert.equals(session.officerState.officerExp - officerExp, cards[0].officerExp, '回報卡的官職經驗＝實際入帳');
+        assert.isTrue(!!cards[0].story && !!cards[0].titleRef && !!cards[0].keyStats, '回報卡帶經過、任務名與看重的能力');
         assert.equals(1, lines.length, '到期要結算一筆');
         const tag = /^【(大成功|成功|失敗|大失敗)】/.exec(lines[0]);
         assert.isTrue(tag !== null, `成敗標籤在行首：${lines[0]}`);
