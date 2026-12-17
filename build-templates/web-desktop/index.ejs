@@ -33,7 +33,7 @@
           if (!status) return;
           status.textContent = text;
           if (!retry) return;
-          status.style.pointerEvents = 'auto';
+          if (status.style) status.style.pointerEvents = 'auto';
           var btn = document.createElement('button');
           btn.type = 'button';
           btn.textContent = '再試一次';
@@ -42,7 +42,8 @@
           status.appendChild(btn);
         }
         // 圖形初始化失敗（瀏覽器沒有 WebGL）：錯誤碼 16405、16333、getExtension（問題單 #2811）
-        function isGraphicsError(text) { return /16405|16333|getExtension/.test(String(text || '')); }
+        // 只認顯示卡初始化的特徵：getExtension 讀不到，或錯誤碼 16405／16333 緊接在「error／錯誤／code」字樣後；其他碰巧含數字的紀錄不算
+        function isGraphicsError(text) { return /getExtension|(?:error|錯誤|code)[^0-9a-z]{0,12}(?:16405|16333)\b/i.test(String(text || '')); }
         function canUseWebGL() {
           try {
             var c = document.createElement('canvas');
