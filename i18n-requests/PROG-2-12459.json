@@ -1,0 +1,124 @@
+{
+  "task": "PROG-2-12459",
+  "requests": [
+    {
+      "key": "ui.deployForm.title",
+      "zhTW": "出征編制",
+      "screen": "deploy_formation",
+      "maxWidth": 4,
+      "note": "出征編制頁新版用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.deployForm.sub",
+      "zhTW": "主將：{0}",
+      "screen": "deploy_formation",
+      "maxWidth": 4,
+      "note": "出征編制頁新版用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.deployForm.enemy",
+      "zhTW": "敵軍：{0}",
+      "screen": "deploy_formation",
+      "maxWidth": 4,
+      "note": "出征編制頁新版用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.deployForm.advice",
+      "zhTW": "建議：{0}",
+      "screen": "deploy_formation",
+      "maxWidth": 4,
+      "note": "出征編制頁新版用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.deployForm.empty",
+      "zhTW": "＋ 選武將",
+      "screen": "deploy_formation",
+      "maxWidth": 5,
+      "note": "出征編制頁新版用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.deployForm.role.commander",
+      "zhTW": "主將",
+      "screen": "deploy_formation",
+      "maxWidth": 2,
+      "note": "出征編制頁新版用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.deployForm.troops",
+      "zhTW": "兵力 {0}",
+      "screen": "deploy_formation",
+      "maxWidth": 4,
+      "note": "出征編制頁新版用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.deployForm.btn.go",
+      "zhTW": "出征",
+      "screen": "deploy_formation",
+      "maxWidth": 2,
+      "note": "出征編制頁新版用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.deployForm.btn.best",
+      "zhTW": "一鍵最佳",
+      "screen": "deploy_formation",
+      "maxWidth": 4,
+      "note": "出征編制頁新版用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.deployForm.unit.INFANTRY",
+      "zhTW": "步兵",
+      "screen": "deploy_formation",
+      "maxWidth": 2,
+      "note": "出征編制頁新版用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.deployForm.unit.ARCHER",
+      "zhTW": "弓兵",
+      "screen": "deploy_formation",
+      "maxWidth": 2,
+      "note": "出征編制頁新版用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.deployForm.unit.PIKE",
+      "zhTW": "槍兵",
+      "screen": "deploy_formation",
+      "maxWidth": 2,
+      "note": "出征編制頁新版用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.deployForm.unit.SHIELD",
+      "zhTW": "盾兵",
+      "screen": "deploy_formation",
+      "maxWidth": 2,
+      "note": "出征編制頁新版用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.deployForm.unit.CAVALRY",
+      "zhTW": "騎兵",
+      "screen": "deploy_formation",
+      "maxWidth": 2,
+      "note": "出征編制頁新版用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.deployForm.unit.NAVY",
+      "zhTW": "水軍",
+      "screen": "deploy_formation",
+      "maxWidth": 2,
+      "note": "出征編制頁新版用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.deployForm.unit.SIEGE",
+      "zhTW": "攻城",
+      "screen": "deploy_formation",
+      "maxWidth": 2,
+      "note": "出征編制頁新版用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.deployForm.unit.MEDIC",
+      "zhTW": "醫護",
+      "screen": "deploy_formation",
+      "maxWidth": 2,
+      "note": "出征編制頁新版用字；{0} 為代入的名字或數字。"
+    }
+  ]
+}
