@@ -50,7 +50,7 @@ export const LOBBY_PANEL_NODE_NAMES: ReadonlySet<string> = new Set([
     'BloodlineVignetteHost', 'BondingProposalHost', 'BondingSetupHost', 'CharacterDs3Host', 'ChildGrowthPopupHost',
     'ClanShrineHost', 'DailyReportHost', 'DaughterRouteHost', 'DestinyPoolHost', 'DestinyShopHost',
     'DuplicatePullPopupHost', 'EliteTroopCodexComposite', 'ExtremeTaskHost', 'FactorFeedbackHost',
-    'GeneralDetailComposite', 'GeneralJournalHost', 'GeneralListPanel', 'GeneralVersionGalleryHost',
+    'GeneralDetailComposite', 'GeneralDetailScreen', 'GeneralJournalHost', 'GeneralListPanel', 'GeneralVersionGalleryHost',
     'GovernorHallHost', 'GraduationRecordHost', 'HallBoardHost', 'HonorWallHost', 'InitialShowcaseHost',
     'ItemBagHost', 'JealousyPopupHost', 'JobChangeHost', 'JournalHubHost', 'KaimengHost', 'LineageMilestoneHost',
     'LobbyLeaderboardComposite', 'LobbyMissionDetailDialogComposite', 'LobbyRankingBoardHost',
