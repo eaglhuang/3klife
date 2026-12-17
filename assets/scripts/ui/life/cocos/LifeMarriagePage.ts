@@ -3,9 +3,12 @@
  * LifeMarriagePage — 提親頁與喜酒頁（蓋滿全螢幕）。只負責畫面，文字與結果由呼叫端給。
  * 橫式：左立繪右文字；直式：上立繪下文字。尺寸全用畫面比例。
  */
-import { Color, Graphics, Label, Node, resources, Sprite, SpriteFrame, Texture2D } from 'cc';
+import { Color, Graphics, Label, Node, Rect, resources, Sprite, SpriteFrame, Texture2D } from 'cc';
 import { makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
 import { LifeStreetTopBar, STREET_TOP_BAR_REL } from './LifeStreetTopBar';
+
+/** 直式立繪保留的高度比例（全身圖只留到大腿，頭不切） */
+const PORTRAIT_CROP = 0.6;
 
 export interface MarriagePageView {
     back: string;
@@ -18,6 +21,8 @@ export interface MarriagePageView {
     notes: readonly string[];
     /** 場景底圖（resources 路徑，找不到就留深色底） */
     bg?: string;
+    /** 賓客 Q 頭（avatars 路徑）一排，喜酒才給；找不到的圖略過 */
+    guests?: readonly string[];
     primary: { title: string; onTap: () => void };
     secondary?: { title: string; onTap: () => void };
 }
@@ -71,6 +76,7 @@ export class LifeMarriagePage {
         const by = -h / 2 + h * 0.04;
         const bh = portrait ? h * 0.075 : h * 0.13;
         const gap = cw * 0.03;
+        if (v.guests && v.guests.length > 0) this.guestRow(content, v.guests, x, cw, by + bh + h * 0.012, portrait ? h * 0.07 : h * 0.08);
         const first = v.secondary ? cw * 0.34 : 0;
         if (v.secondary) this.button(content, 'Secondary', v.secondary.title, x, by, first, bh, false, v.secondary.onTap);
         const px = v.secondary ? x + first + gap : x;
@@ -123,9 +129,31 @@ export class LifeMarriagePage {
             const { w, h } = this;
             const portrait = h > w;
             const maxH = portrait ? h * (0.49 - STREET_TOP_BAR_REL) : h * (1 - STREET_TOP_BAR_REL);
-            const k = Math.min(maxH / tex.height, (portrait ? w * 0.9 : w * 0.4) / tex.width);
+            // 直式：只取到大腿（頭完整），下半身不畫
+            const cropH = portrait ? tex.height * PORTRAIT_CROP : tex.height;
+            frame.rect = new Rect(0, 0, tex.width, cropH);
+            const k = Math.min(maxH / cropH, (portrait ? w * 0.9 : w * 0.4) / tex.width);
             const cx = portrait ? 0 : -w / 2 + w * 0.22;
-            placeBox(holder, cx - (tex.width * k) / 2, portrait ? 0 : -h / 2, tex.width * k, tex.height * k);
+            placeBox(holder, cx - (tex.width * k) / 2, portrait ? 0 : -h / 2, tex.width * k, cropH * k);
+        });
+    }
+
+    /** 賓客 Q 頭一排（圓形頭像，找不到圖的略過） */
+    private guestRow(parent: Node, paths: readonly string[], x: number, cw: number, y: number, rowH: number): void {
+        const found = paths.filter((p) => resources.getInfoWithPath(p, Texture2D) !== null).slice(0, 6);
+        if (found.length === 0) return;
+        const slot = Math.min(rowH, cw / found.length);
+        found.forEach((path, i) => {
+            const holder = newUiNode(`Guest${i}`, parent);
+            placeBox(holder, x + i * slot, y, slot * 0.92, slot * 0.92);
+            resources.load(path, Texture2D, (err, tex) => {
+                if (err || !tex || !holder.isValid) return;
+                const frame = new SpriteFrame();
+                frame.texture = tex;
+                const sprite = holder.addComponent(Sprite);
+                sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+                sprite.spriteFrame = frame;
+            });
         });
     }
 

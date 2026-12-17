@@ -1004,6 +1004,8 @@ export class LifeProtoScene extends Component {
                     page.show(joined ? {
                         back,
                         bg: 'life/scenes/gov_hall/texture',
+                        guests: session.roster.filter((g) => g.id !== realId).slice(0, 6)
+                            .map((g) => `sprites/generals/avatars/${g.id.replace(/-/g, '_')}_avatar/texture`),
                         title: this.tr('life.marriage.wedding', '喜酒'),
                         subtitle: this.tr('life.marriage.wedding_sub', '今天辦喜事'),
                         speaker: this.tr('life.marriage.host', '阿米'),
