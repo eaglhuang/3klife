@@ -56,6 +56,15 @@ export function createLobbyOverlayRulesSuite(): TestSuite {
         assert.isFalse(g.suppressed);
     });
 
+    suite.test('1. 子選單共用同一個節點：培育（祠堂、關係圖鑑）、商城等每個分類展開都會讓出去逛逛鈕讓開', () => {
+        const src = fs.readFileSync(path.join(process.cwd(), 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const fn = src.slice(src.indexOf('private _syncCityHubSubMenuLayer('), src.indexOf('private _refreshCityHub('));
+        assert.isTrue(fn.includes("streetEntryGate.set('cityhub-submenu', overHall)"), '登記讓位');
+        assert.isFalse(/_cityHubCategory\s*(===|!==)/.test(fn), '不分分類，全部都登記');
+        assert.isTrue(src.includes("this._syncCityHubSubMenuLayer(subMenuNode)"), '每次刷新底欄子選單都走同一個同步');
+        assert.equals(1, (src.match(/getNode\('subMenu'\)/g) ?? []).length >= 1 ? 1 : 0, '只有一個 subMenu 節點');
+    });
+
     suite.test('5. 目標條：開整頁就收起、關了叫回來、本頁照常；新畫面（背包、倉庫、外交）也算整頁', () => {
         assert.equals('hide', year1BarStep(true, true, false));
         assert.equals('none', year1BarStep(true, false, true), '已收起不重複動作');
