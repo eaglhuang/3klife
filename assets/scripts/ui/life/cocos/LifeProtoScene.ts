@@ -23,6 +23,7 @@ import { oathMatchmakerBonus } from '../../../core/systems/MarriageOathMatchmake
 import bondingConfig from '../../../../resources/data/master/bonding-config.json';
 import {
     clampPan, LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP, PAN_TAP_SLOP, PORTRAIT_STREET_ART, portraitStreetWidth, shopsOffRight, squeezeToWalkBand,
+    camMatchWorldSize, STREET_PORTRAIT_CAM_MATCH_LANDSCAPE_HEIGHT,
 } from '../LifeStreetPortrait';
 import { LifeTalkPage } from './LifeTalkPage';
 import { LifeStreetEncounter } from './LifeStreetEncounter';
@@ -1738,7 +1739,7 @@ export class LifeProtoScene extends Component {
         if (!this.isPlayerStreet()) { this.shopLines?.close(); this.shopLines = null; }
         this.panMoved = 0;
         // 進出直式大街時世界寬度會變，重排一次
-        const wantW = this.isStreetPortrait() ? portraitStreetWidth(this.w, this.h) : this.w;
+        const wantW = this.isStreetCamMatch() ? camMatchWorldSize().w : this.isStreetPortrait() ? portraitStreetWidth(this.w, this.h) : this.w;
         if (wantW !== this.worldW || this.isPlayerStreet() !== this.streetBandOn) { this.relayout(); this.reseatActors(); }
         this.refreshPracticeSpots();
         this.showSceneLine(r.sceneId);
@@ -1806,19 +1807,23 @@ export class LifeProtoScene extends Component {
         const w = this.w;
         const h = this.h;
         const portrait = this.isStreetPortrait();
-        const ww = portrait ? portraitStreetWidth(w, h) : w;
+        const cam = this.isStreetCamMatch();
+        // 攝影機開：世界尺寸用橫屏的，直拿只是視窗窄，上下留白置中；關：維持原本的直式大街
+        const world = cam ? camMatchWorldSize() : { w: portrait ? portraitStreetWidth(w, h) : w, h };
+        const ww = world.w;
+        const wh = world.h;
         const widened = ww !== this.worldW;
         this.worldW = ww;
         // 剛進直式大街先看最左邊（雜貨鋪），往右滑看其他店
         this.panX = widened ? clampPan(ww, ww, w) : clampPan(this.panX, ww, w);
-        const base = layoutStreet(ww, h, this.cfg);
+        const base = layoutStreet(ww, wh, this.cfg);
         this.streetBandOn = this.isPlayerStreet();
-        this.layout = portrait ? squeezeToWalkBand(base, h)
-            : this.streetBandOn ? squeezeToWalkBand(base, h, LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP) : base;
+        this.layout = portrait && !cam ? squeezeToWalkBand(base, h)
+            : this.streetBandOn ? squeezeToWalkBand(base, wh, LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP) : base;
         const L = this.layout;
         this.worldNode.setPosition(this.panX, 0, 0);
-        placeBox(this.artNode, -ww / 2, -h / 2, ww, h);
-        placeBox(this.skyBox, -ww / 2, -h / 2, ww, h);
+        placeBox(this.artNode, -ww / 2, -wh / 2, ww, wh);
+        placeBox(this.skyBox, -ww / 2, -wh / 2, ww, wh);
         placeBox(this.groundBox, L.ground.x, L.ground.y, L.ground.w, L.ground.h);
         this.civilians?.place(L.ground);
         this.passerbyTalk?.hideAll();
@@ -1838,12 +1843,13 @@ export class LifeProtoScene extends Component {
             const g = Math.min(b.w, b.h) * 0.28;
             if (this.glowBoxes[i]) placeBox(this.glowBoxes[i], b.x + b.w / 2 - g / 2, b.y + b.h * 0.1, g, g);
         });
-        this.signs?.relayout(ww, h, portrait);
+        this.signs?.relayout(ww, wh, portrait && !cam);
         this.starBoxes.forEach((s, i) => {
             const u = ((i * 0.6180339) % 1);
             const v = ((i * 0.3819660 + 0.11) % 1);
             const sz = 6 + (i % 3) * 3;
-            placeBox(s, -w / 2 + u * w, h / 2 - h * 0.1 * v - sz, sz, sz);
+            const sw = cam ? ww : w; // 星點鋪在天空上：攝影機開時天空是橫屏世界尺寸
+            placeBox(s, -sw / 2 + u * sw, wh / 2 - wh * 0.1 * v - sz, sz, sz);
         });
         this.symbols.system.setFocus(0, 0, ww);
         if (!first) {
@@ -1924,6 +1930,11 @@ export class LifeProtoScene extends Component {
         return this.isPlayerStreet() && this.h > this.w;
     }
 
+    /** 直拿大街且攝影機開關開著：世界用橫屏尺寸（見 LifeStreetPortrait.STREET_PORTRAIT_CAM_MATCH_LANDSCAPE_HEIGHT） */
+    private isStreetCamMatch(): boolean {
+        return STREET_PORTRAIT_CAM_MATCH_LANDSCAPE_HEIGHT && this.isStreetPortrait();
+    }
+
     private onStreetPan(e: EventTouch): void {
         if (this.worldW <= this.w) return;
         if (this.grab.phase === 'grabbed' || this.grab.phase === 'dragging') return; // 抓著武將時不平移街道
@@ -1940,7 +1951,8 @@ export class LifeProtoScene extends Component {
     /** 「往右滑還有 N 家」：只在直式大街、右邊還有店時出現 */
     private refreshSwipeHint(): void {
         const cfg = (buildingSignsJson as unknown as BuildingSignConfig).storefronts;
-        const n = this.isStreetPortrait() ? shopsOffRight((cfg.portraitSigns ?? []).map((e) => e.x), this.worldW, this.w, this.panX) : 0;
+        const xs = this.isStreetCamMatch() ? cfg.signs.map((e) => e.x) : (cfg.portraitSigns ?? []).map((e) => e.x);
+        const n = this.isStreetPortrait() ? shopsOffRight(xs, this.worldW, this.w, this.panX) : 0;
         if (!n) { if (this.swipeHint) this.swipeHint.node.active = false; return; }
         if (!this.swipeHint) {
             this.swipeHint = makeLabel(this.node, 'SwipeHint', 30, new Color(255, 244, 214, 255), 'right');
@@ -2597,7 +2609,7 @@ export class LifeProtoScene extends Component {
      */
     private applySceneArt(sceneId: string): void {
         const token = ++this.artToken;
-        const path = sceneId === STREET_SCENE_ID && this.isStreetPortrait() ? PORTRAIT_STREET_ART : sceneArtPath(sceneId);
+        const path = sceneId === STREET_SCENE_ID && this.isStreetPortrait() && !this.isStreetCamMatch() ? PORTRAIT_STREET_ART : sceneArtPath(sceneId);
         if (!path) { this.clearSceneArt(); return; }
         if (path === this.artPath) { this.setArtVisible(true); return; }
         resources.load(path, SpriteFrame, (err, frame) => {
