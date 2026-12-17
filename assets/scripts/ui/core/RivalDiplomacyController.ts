@@ -16,6 +16,7 @@ import {
 } from '../../core/systems/RivalNations';
 import { formatRivalProposal, pendingRivalProposal } from '../../core/systems/RivalProposals';
 import { allianceTreatyTuning, proposeAlliance, type TreatyReason } from '../../core/systems/diplomacy/AllianceTreaty';
+import { campaignLimitText, campaignSortiesLeft, campaignSortiesPerSeason, recordCampaignSortie } from '../../core/systems/RivalCampaignQuota';
 import { formatAllianceFormed } from '../../core/systems/RivalRulerLines';
 
 export interface RivalDiplomacyFlowView {
@@ -35,6 +36,8 @@ export interface RivalDiplomacyDeps {
     random: () => number;
     /** 目前季序（totalSeasonsElapsed），結盟被拒後的冷卻用；未傳則不套用時間冷卻 */
     season?: () => number;
+    /** 翻譯函式（key, 備援, 參數）；未傳則顯示繁中備援 */
+    text?: (key: string, fallback: string, ...args: (string | number)[]) => string;
     /** 玩家國力，影響對方答應結盟的機率 */
     playerPower?: () => number;
     /** 君主 id → 中文名（找不到就顯示 id） */
@@ -134,9 +137,22 @@ export class RivalDiplomacyController {
         this._lines = [result.message];
     }
 
+    /** 這一季還能征伐幾次；沒傳季序（舊呼叫端、測試）＝不限制 */
+    public sortiesLeft(): number | null {
+        const season = this._deps.season?.();
+        return season === undefined ? null : campaignSortiesLeft(this._deps.world(), season);
+    }
+
     public async campaign(): Promise<void> {
+        if (this.sortiesLeft() === 0) {
+            this._lines = [campaignLimitText(campaignSortiesPerSeason(), this._deps.text)];
+            return;
+        }
         const squad = this._deps.squad();
-        const battle = autoResolveBattle(this._deps.world(), this.selectedId, squad, this._deps.random);
+        const first = autoResolveBattle(this._deps.world(), this.selectedId, squad, this._deps.random);
+        const season = this._deps.season?.();
+        // 開戰才算一次（走到這裡就是開戰）；取消、被擋都不會記
+        const battle = season === undefined ? first : { ...first, world: recordCampaignSortie(first.world, this.selectedId, season) };
         if (battle.goldReward > 0) this._deps.grantGold(battle.goldReward);
         this._deps.recordBattle?.(squad, this.selectedId, battle);
         await this._deps.setWorld(battle.world);
@@ -178,7 +194,9 @@ export class RivalDiplomacyController {
         enabled.btnGift = !state.atWar;
         enabled.btnAlliance = !state.allied && !state.atWar;
         enabled.btnWar = !state.atWar;
-        enabled.btnCampaign = squad.length > 0;
+        const left = this.sortiesLeft();
+        enabled.btnCampaign = squad.length > 0 && left !== 0;
+        if (left === 0) texts.campaignLimitLabel = campaignLimitText(campaignSortiesPerSeason(), this._deps.text);
         const pending = pendingRivalProposal(world);
         texts.proposalLabel = pending ? formatRivalProposal(pending.nationId, pending.proposal) : '';
         texts.btnProposalAcceptLabel = pending?.proposal.kind === 'TRADE' ? '同意' : '接受';
