@@ -145,7 +145,7 @@ import lifeGrabDropJson from '../../../../resources/data/life-grab-drop.json';
 import { shopKeeperBusyFallback, shopKeeperSurname } from './LifeShopKeeperText';
 import type { PasserbyLineService } from '../../../core/dialogue/PasserbyLineService';
 import passerbyTalkJson from '../../../../resources/data/street-passerby-talk.json';
-import { GeneralLineService, generalLinePath } from '../../../core/dialogue/GeneralLineService';
+import { DAILY_LOBBY_DIR, GeneralLineService, generalLineAddress, generalLinePath } from '../../../core/dialogue/GeneralLineService';
 /** 抓放台詞資料夾（中台 #4871）：data/grabdrop/<武將 id> */
 const GRAB_LINES_DIR = 'data/grabdrop';
 import streetPasserbyJson from '../../../../resources/data/street-passerby-backfill.provisional.json';
@@ -1401,12 +1401,27 @@ export class LifeProtoScene extends Component {
 
     /** 讀中台的抓放台詞檔：data/grabdrop/<武將 id>；讀不到記為 null，之後一律用備援 */
     private loadGrabFile(realId: string): void {
-        if (this.generalLines.hasFile(GRAB_LINES_DIR, realId)) return;
-        this.generalLines.setFile(GRAB_LINES_DIR, realId, null);
-        resources.load(generalLinePath(GRAB_LINES_DIR, realId), JsonAsset, (err, asset) => {
-            if (err || !asset) return;
-            this.generalLines.setFile(GRAB_LINES_DIR, realId, asset.json);
-        });
+        if (!this.generalLines.hasFile(GRAB_LINES_DIR, realId)) {
+            this.generalLines.setFile(GRAB_LINES_DIR, realId, null);
+            resources.load(generalLinePath(GRAB_LINES_DIR, realId), JsonAsset, (err, asset) => {
+                if (err || !asset) return;
+                this.generalLines.setFile(GRAB_LINES_DIR, realId, asset.json);
+            });
+        }
+        // 日常台詞（中台 daily-lobby-1217）：丟到人時的中間備援
+        if (!this.generalLines.hasFile(DAILY_LOBBY_DIR, realId)) {
+            this.generalLines.setFile(DAILY_LOBBY_DIR, realId, null);
+            resources.load(generalLinePath(DAILY_LOBBY_DIR, realId), JsonAsset, (err, asset) => {
+                if (err || !asset) return;
+                this.generalLines.setFile(DAILY_LOBBY_DIR, realId, asset.json);
+            });
+        }
+    }
+
+    /** 丟到人時的日常問候：讀中台日常檔（只繁中，缺就 null） */
+    private dailyGreet(a: Actor): string | null {
+        const addr = generalLineAddress('daily', 'greet');
+        return this.generalLines.line(addr.dir, this.realIdOfActor(a.id), addr.keys);
     }
 
     /** 抓放台詞：有檔用檔，沒有用備援（備援寫在 cocos 層，不寫死在純邏輯） */
@@ -1472,7 +1487,7 @@ export class LifeProtoScene extends Component {
                 const target = this.actors.find((t) => t.id === o.targetId);
                 this.chatTaps.set(a.id, n + 1);
                 stay();
-                say(a, this.grabLine(a, grabLineSituation(o, o.relation), this.t(actorChatKey(a.id, n))) ?? '');
+                say(a, this.grabLine(a, grabLineSituation(o, o.relation), this.dailyGreet(a) ?? this.t(actorChatKey(a.id, n))) ?? '');
                 if (target) {
                     this.flashActor(target);
                     this.grabCooldowns.set(pairKey(a.id, o.targetId), cfg.pairCooldownSec);
