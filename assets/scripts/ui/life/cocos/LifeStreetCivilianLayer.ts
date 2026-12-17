@@ -17,6 +17,9 @@ import { CivilianNpcView } from '../../civilian/CivilianNpcView';
 import { CIVILIAN_STREET, civilianStepX } from '../../civilian/CivilianStreetLayer';
 import type { CivilianBand } from '../../civilian/CivilianStreetLayer';
 import type { GeneralDetailRarityTier } from '../../../core/models/GeneralUnit';
+import poolJson from '../../../../resources/data/life-civilian-pool.json';
+import { pickCivilianIdentity, validateCivilianPool } from '../LifeCivilianIdentity';
+import type { CivilianIdentity, CivilianPeriod, CivilianSeason } from '../LifeCivilianIdentity';
 
 const { ccclass } = _decorator;
 
@@ -36,6 +39,17 @@ export interface StreetCivilianData {
 }
 
 export const STREET_CIVILIAN_DATA = dataJson as unknown as StreetCivilianData;
+
+/** 路人名池（life-civilian-pool.v1）；驗證不過為 null，市民退回 life-street-civilians.json 的台詞 */
+export const CIVILIAN_POOL = validateCivilianPool(poolJson);
+
+/** 抽路人身分用的季節與時段（由外層依生活時間傳入） */
+export interface StreetCivilianContext {
+    season: CivilianSeason;
+    period: CivilianPeriod;
+}
+
+export const DEFAULT_CIVILIAN_CONTEXT: StreetCivilianContext = { season: 'spring', period: 'noon' };
 
 /** Q 頭貼圖路徑（與 street-qhead-proto 的 headSource 規則一致：sprites/generals/qhead/<id>_qhead/texture） */
 export function qheadTexturePath(id: string): string {
@@ -111,6 +125,8 @@ export class LifeStreetCivilianLayer extends Component {
     private views: CivilianNpcView[] = [];
     private walks: WalkState[] = [];
     private lastLine: number[] = [];
+    /** 路人身分（姓名、職業、冒泡短語）；null 表示退回舊台詞 */
+    private identities: (CivilianIdentity | null)[] = [];
     private band: CivilianBand = { x: 0, y: 0, w: 0, h: 0 };
     private diameter = 0;
     private footY = 0;
@@ -119,7 +135,12 @@ export class LifeStreetCivilianLayer extends Component {
     private bubbleOwner = -1;
 
     /** 掛到父節點（市井大街的世界節點）下；band 為地面帶（父節點座標）；diameter 由外層排版決定 */
-    public static mount(parent: Node, band: CivilianBand, diameter: number): LifeStreetCivilianLayer {
+    public static mount(
+        parent: Node,
+        band: CivilianBand,
+        diameter: number,
+        ctx: StreetCivilianContext = DEFAULT_CIVILIAN_CONTEXT,
+    ): LifeStreetCivilianLayer {
         // 重複掛載（重新開啟生活圈）不新增節點：已有就重排站位後回傳
         const existing = parent.getChildByName('LifeStreetCivilians')?.getComponent(LifeStreetCivilianLayer);
         if (existing) {
@@ -129,13 +150,13 @@ export class LifeStreetCivilianLayer extends Component {
         const node = new Node('LifeStreetCivilians');
         parent.addChild(node);
         const layer = node.addComponent(LifeStreetCivilianLayer);
-        layer.build(band, diameter);
+        layer.build(band, diameter, ctx);
         // 市民與 Q 頭、框、頭像節點都在 build 時建好，掛載時一次遞迴設 UI_2D（泡泡另在 ensureBubble 設）
         setLayerRecursive(node, Layers.Enum.UI_2D);
         return layer;
     }
 
-    private build(band: CivilianBand, diameter: number): void {
+    private build(band: CivilianBand, diameter: number, ctx: StreetCivilianContext): void {
         this.diameter = diameter;
         const cfg = STREET_CIVILIAN_DATA;
         const n = cfg.civilians.length;
@@ -147,6 +168,7 @@ export class LifeStreetCivilianLayer extends Component {
             this.loadAvatar(view, c.id);
             this.views.push(view);
             this.lastLine.push(-1);
+            this.identities.push(CIVILIAN_POOL ? pickCivilianIdentity(CIVILIAN_POOL, ctx.season, ctx.period, Math.random) : null);
             const moving = i % 2 === 0;
             this.walks.push({ x: 0, dir: moving ? 1 : -1, moving, t: (i * 0.7) % (moving ? cfg.walk.walkSec : cfg.walk.staySec) });
         });
@@ -203,11 +225,12 @@ export class LifeStreetCivilianLayer extends Component {
     /** 點一下：說一句白話台詞；泡泡節點只建一次、輪用 */
     private say(i: number): void {
         const datum = STREET_CIVILIAN_DATA.civilians[i];
-        const pick = pickLine(datum.lines, this.lastLine[i]);
+        const id = this.identities[i] ?? null;
+        const pick = pickLine(id ? [id.bubble] : datum.lines, this.lastLine[i]);
         if (pick.index < 0) return;
         this.lastLine[i] = pick.index;
         const b = this.ensureBubble();
-        b.label.string = pick.text;
+        b.label.string = id ? `${id.name}（${id.job}）\n${pick.text}` : pick.text;
         this.bubbleOwner = i;
         this.bubbleLeft = STREET_CIVILIAN_DATA.bubbleSec;
         b.node.active = true;
