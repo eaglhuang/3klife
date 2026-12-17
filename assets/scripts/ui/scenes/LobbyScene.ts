@@ -462,6 +462,8 @@ import { LobbyShopPanels } from './lobby/LobbyShopPanels';
 import { LobbyWishOfferPanels } from './lobby/LobbyWishOfferPanels';
 import { LobbyBagPanels } from './lobby/LobbyBagPanels';
 import { LobbyStorageWire } from './lobby/LobbyStorageWire';
+import { needsOriginPick, openOriginRegionPick } from '../coreux/OriginRegionOpening';
+import type { OriginPickPage } from '../coreux/OriginPickPage';
 import { LongevityPillController } from '../core/LongevityPillController';
 import { LobbyRecordsPanels } from './lobby/LobbyRecordsPanels';
 import { breedText, toastPregnantMother, seasonClockOf, seasonText, applySubMenuLayout, alignSubMenuToHall } from './lobby/LobbySceneHelpers';
@@ -615,6 +617,7 @@ export class LobbyScene extends Component {
     /** 外交、征伐、太守府新畫面（PROG-2-12441）；取代舊 rival-diplomacy-screen 與 governor-hall-screen */
     private _rivalWire: LobbyRivalWire | null = null;
     private _storageWire: LobbyStorageWire | null = null;
+    private _originPick: OriginPickPage | null = null;
     /** 幕府大廳（UI-2-0149）：另開入口，與主大廳並存 */
     private _lobbyHallHost: UIScreenPreviewHost | null = null;
     private _lobbyHall: LobbyHallScreenBinder | null = null;
@@ -4998,6 +5001,15 @@ export class LobbyScene extends Component {
         this._introTickScheduled = false;
         if (this._introHost) {
             this._introHost.node.active = false;
+        }
+        // 還沒選過出身的新局先選地區與出身（沒有跳過）；選過的舊存檔不再問，直接進名將登場
+        if (needsOriginPick(services().session.playerOriginId)) {
+            if (this._originPick?.isOpen) return;
+            this._originPick = openOriginRegionPick(this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node, () => {
+                this._originPick = null;
+                this._advanceOpening({ type: OPENING_INTRO_DONE });
+            });
+            return;
         }
         this._advanceOpening({ type: OPENING_INTRO_DONE });
     }
