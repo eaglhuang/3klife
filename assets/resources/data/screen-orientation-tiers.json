@@ -32,7 +32,7 @@
     "YouthPickHost": "scalable",
     "DaughterRouteHost": "scalable",
     "MarriageProposalHost": "scalable",
-    "PrisonerPopupHost": "scalable",
+    "PrisonerPopupHost": "portrait",
     "OpeningLetterHost": "portrait",
     "OnboardingTutorialHost": "portrait",
     "LobbyMissionDetailDialogComposite": "portrait",
