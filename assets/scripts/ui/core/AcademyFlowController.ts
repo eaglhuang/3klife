@@ -1215,6 +1215,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             traitSeeds: snap.legacySupport?.traitSeeds ?? [],
             tacticName: (id) => this._deps.tacticName?.(id),
             seasonEventId: snap.seasonEventPending,
+            midtermResult: snap.pendingInterrupt === 'MIDTERM' ? this._midtermResultLine(snap) : null,
         }, this._lookup));
         host.node.active = true;
         this._deps.bringToFront(host);
@@ -1417,6 +1418,15 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     }
 
     private _lastGambleShown: string | null = null;
+
+    /** 期中打斷點出現時（獎懲已在出現時結算）：取紀事最後一筆達標／未達標，顯示在彈窗內文，玩家選方針前就看得到 */
+    private _midtermResultLine(snap: Readonly<AcademyStateSnapshot>): string | null {
+        for (let i = snap.chronicles.length - 1; i >= 0; i--) {
+            const c = snap.chronicles[i];
+            if (c.kind === 'MIDTERM_MET' || c.kind === 'MIDTERM_MISSED') return chronicleLineText(c, this._lookup);
+        }
+        return null;
+    }
 
     /** 期中考三選一做完：把這次寫進紀事的期中結果（達標／未達標＋方針）跳出來，不讓玩家選完就沒下文 */
     private _reportMidtermResult(action: AcademyActionPayload, prev: Readonly<AcademyStateSnapshot>, next: Readonly<AcademyStateSnapshot>): void {
