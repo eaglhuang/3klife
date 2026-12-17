@@ -52,7 +52,7 @@ const GEAR_ART: Readonly<Record<string, string>> = Object.freeze({
     GEAR_MOUNT_SHADOWLESS: 'gear_jueying_black_horse',
     GEAR_TOME_THOUSAND_CHARACTER: 'gear_thousand_character_bamboo_slip',
     GEAR_TOME_SUNZI_FRAGMENT: 'gear_sunzi_fragment',
-    GEAR_TOME_SIX_SECRET_TEACHINGS: 'gear_six_secret_teachings',
+    'GEAR_TOME_SIX_SECRET_TEACHINGS': 'gear_six_secret_teachings',
     GEAR_TREASURE_PEACE_TALISMAN: 'gear_peace_charm',
     GEAR_TREASURE_JADE_RUYI: 'gear_jade_ruyi',
     GEAR_TREASURE_HE_JADE_DISC: 'gear_heshi_bi',
