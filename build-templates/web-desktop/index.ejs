@@ -25,16 +25,55 @@
     </div>
     <script>
       (function () {
-        function bootFailed() {
+        var GL_HINT = '這個瀏覽器開不了遊戲畫面，請換 Chrome 或 Safari，或更新瀏覽器。';
+        var done = false;
+        // 顯示文字與「再試一次」鈕（整頁重載）；pointer-events 要開，鈕才點得到。
+        function show(text, retry) {
           var status = document.getElementById('web-boot-progress');
-          if (status) status.textContent = '啟動遇到問題，若持續停留請重新整理。';
+          if (!status) return;
+          status.textContent = text;
+          if (!retry) return;
+          status.style.pointerEvents = 'auto';
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = '再試一次';
+          btn.style.cssText = 'display:block;margin:12px auto 0;padding:10px 28px;font:16px sans-serif;color:#2a1a08;background:#c8962c;border:0;border-radius:8px;cursor:pointer';
+          btn.addEventListener('click', function () { location.reload(); });
+          status.appendChild(btn);
         }
+        // 圖形初始化失敗（瀏覽器沒有 WebGL）：錯誤碼 16405、16333、getExtension（問題單 #2811）
+        function isGraphicsError(text) { return /16405|16333|getExtension/.test(String(text || '')); }
+        function canUseWebGL() {
+          try {
+            var c = document.createElement('canvas');
+            return !!(c.getContext('webgl2') || c.getContext('webgl') || c.getContext('experimental-webgl'));
+          } catch (e) { return false; }
+        }
+        function fail(text) {
+          if (done) return;
+          done = true;
+          show(text, true);
+        }
+        function bootFailed(ev) {
+          var msg = ev && (ev.message || (ev.reason && (ev.reason.message || ev.reason)));
+          if (isGraphicsError(msg)) { fail(GL_HINT); return; }
+          var status = document.getElementById('web-boot-progress');
+          if (status && !done) status.textContent = '啟動遇到問題，若持續停留請重新整理。';
+        }
+        if (!canUseWebGL()) fail(GL_HINT);
         window.addEventListener('error', bootFailed);
         window.addEventListener('unhandledrejection', bootFailed);
         window.addEventListener('3klife-boot-ready', function () {
+          done = true;
           window.removeEventListener('error', bootFailed);
           window.removeEventListener('unhandledrejection', bootFailed);
         }, { once: true });
+        // 引擎把圖形錯誤只寫到 console.error 時也接得到
+        var origErr = console.error;
+        console.error = function () {
+          try { if (!done && isGraphicsError(Array.prototype.join.call(arguments, ' '))) fail(GL_HINT); } catch (e) { /* 忽略 */ }
+          return origErr.apply(console, arguments);
+        };
       })();
     </script>
     <div id="GameDiv" cc_exact_fit_screen="false">
