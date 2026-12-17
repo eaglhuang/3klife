@@ -8,7 +8,7 @@ import { uxText, type UxLookup } from './UxText';
 
 export interface OriginRegionCopy {
     readonly regions: Readonly<Record<string, { intro: string; famous: string; scene: string }>>;
-    readonly origins: Readonly<Record<string, { scene: string; picker: string; line: string }>>;
+    readonly origins: Readonly<Record<string, { scene: string; picker: string; line: string; line2?: string; intro?: string; slip?: string }>>;
 }
 
 export const ORIGIN_REGION_COPY: OriginRegionCopy = copyRaw as OriginRegionCopy;

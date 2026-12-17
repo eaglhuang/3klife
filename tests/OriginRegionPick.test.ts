@@ -116,7 +116,8 @@ export function createOriginRegionPickSuite(): TestSuite {
             assert.isTrue(!!c && !!c.picker && !!c.line, `${d.id} 缺台詞`);
             assert.isTrue(fs.existsSync(path.join(root, `${c.scene}.png`)), `${d.id} 場景圖 ${c.scene} 不存在`);
         }
-        assert.equals('少爺醒啦？您在豫州的田邊睡了一整天，是我背回來的！', t('ui.origin.gentry.line', '豫州'));
+        assert.equals(ORIGIN_REGION_COPY.origins.gentry.line, t('ui.origin.gentry.line', '豫州'));
+        assert.equals('老家僕', t('ui.origin.gentry.picker'));
         assert.isTrue(t('ui.origin.region.yu.intro').length > 0);
     });
 
