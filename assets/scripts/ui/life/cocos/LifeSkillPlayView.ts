@@ -5,7 +5,7 @@
  * 照玩法的「圖案元件表」建節點：背景（現有彈出插圖 + 向量底圖）、操作物、目標物、回饋特效，
  * 以及該技能自己的操作鈕（圖案是技能相關形狀，不是通用色塊鈕）。狀態與判定全在 core/life/skillplay。
  */
-import { Color, EventTouch, Graphics, LabelOutline, Node, Rect, Sprite, SpriteFrame, Texture2D, UITransform, Vec3, resources } from 'cc';
+import { Color, EventTouch, Graphics, Rect, LabelOutline, Node, Sprite, SpriteFrame, Texture2D, UITransform, Vec3, resources } from 'cc';
 import type { PartState, PlayResult, SkillPlayEntry, SkillPlayInstance } from '../../../core/life/skillplay/SkillPlayTypes';
 import { DragTracker } from '../../../core/life/skillplay/SkillPlayDrag';
 import type { DragPhase } from '../../../core/life/skillplay/SkillPlayDrag';
@@ -219,6 +219,9 @@ export class LifeSkillPlayView {
                 a.g.enabled = false;
             }
             this.layoutArt(a, tex.width, tex.height, { value: 0, value2: 0, tint: 'none' });
+            // 圖晚到：清掉快取鍵，下一格用目前狀態重畫（轉向、傾角、顏色）
+            const owner = Array.from(this.parts.values()).find((q) => q.art === a);
+            if (owner) owner.key = '';
         });
     }
 
