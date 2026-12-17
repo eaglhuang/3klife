@@ -27,7 +27,12 @@ export interface SeasonChronicleView {
     texts: Record<string, string>;
     actives: Record<string, boolean>;
     enabled: Record<string, boolean>;
+    /** 季報卡高度：本頁沒有市井奇遇時收短，原位置不留空白框 */
+    cardHeight: number;
 }
+
+/** 與 season-chronicle-main 版面一致：完整高度 720；沒有奇遇時收到世家風雲框下緣（180+150）再留 24 */
+export const CHRONICLE_CARD_HEIGHT = Object.freeze({ full: 720, noEncounter: 354 });
 
 export const CHRONICLE_HEADINGS = Object.freeze({
     title: '《三國季報》',
@@ -75,7 +80,7 @@ export function seasonChronicleView(
             chronicleTitle: `${archivedPage ? CHRONICLE_HEADINGS.archivePrefix : ''}${CHRONICLE_HEADINGS.title}${seasonLabel}`,
             chronicleTrend: `${CHRONICLE_HEADINGS.trend}${state.trend}`,
             chronicleGossip: `${CHRONICLE_HEADINGS.gossip}\n${gossip.join('\n')}`,
-            encounterTitle: def ? `${CHRONICLE_HEADINGS.encounter}${def.title}` : CHRONICLE_HEADINGS.encounter,
+            encounterTitle: def ? `${CHRONICLE_HEADINGS.encounter}${def.title}` : '',
             encounterDesc: def?.desc ?? '',
             encounterNote: pending
                 ? `${a?.label}：${a?.note}　／　${b?.label}：${b?.note}${stockLine ? `
@@ -89,7 +94,8 @@ ${stockLine}` : ''}`
             chroniclePrevLabel: CHRONICLE_HEADINGS.prev,
             chronicleNextLabel: CHRONICLE_HEADINGS.next,
         },
-        actives: { btnEncounterA: pending, btnEncounterB: pending, btnChroniclePrev: paging.archived > 0, btnChronicleNext: paging.archived > 0 },
+        cardHeight: def ? CHRONICLE_CARD_HEIGHT.full : CHRONICLE_CARD_HEIGHT.noEncounter,
+        actives: { encounterTitle: def !== undefined, encounterBox: def !== undefined, btnEncounterA: pending, btnEncounterB: pending, btnChroniclePrev: paging.archived > 0, btnChronicleNext: paging.archived > 0 },
         enabled: {
             btnEncounterA: pending,
             btnEncounterB: pending,

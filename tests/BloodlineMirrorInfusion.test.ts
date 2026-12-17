@@ -28,11 +28,11 @@ export function createBloodlineMirrorInfusionSuite(): TestSuite {
 
     suite.test('文字：血脈等級、英靈濃度、虎符層級顯示前後值；缺值當 0', () => {
         const texts = buildMirrorInfusionResultTexts('趙雲', card, applyBloodlineInfusion(card, 50));
-        assert.equals('趙雲・血脈灌注', texts.HeaderTitle);
+        assert.equals('趙雲・強化英靈卡', texts.HeaderTitle);
         assert.equals('血脈等級: Lv2 → Lv3', texts.PhaseLabel);
         assert.equals('英靈濃度: 120 → 170', texts.MirrorLabel);
         assert.equals('虎符層級: 1 → 2', texts.CrestLabel);
-        assert.equals('灌注完成', texts.ProgressLabel);
+        assert.equals('強化完成', texts.ProgressLabel);
         assert.equals('血脈等級: Lv0 → Lv1', buildMirrorInfusionResultTexts('甲', {}, applyBloodlineInfusion({}, 0)).PhaseLabel);
     });
 

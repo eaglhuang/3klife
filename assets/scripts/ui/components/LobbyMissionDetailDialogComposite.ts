@@ -30,6 +30,11 @@ const SCREEN_ID = 'lobby-mission-detail-dialog-screen';
 const CONTENT_PATH = 'ui-spec/content/lobby-mission-detail-dialog-states-v1';
 import { detailActionBlockedText, missionText, resolveDetailActionStates, type MissionTr } from '../core/HallDetailActionStates';
 import { MISSION_COST_SHORT_MARKER } from '../mission/MissionDetailPresenter';
+import { GUIDE_NAME_KEY, guideText } from '../../core/systems/GuideName';
+import { personalityTypeOf } from '../../core/mind/MindRules';
+import { MISSION_BLOCK_TEXT } from '../../core/mission/MissionTypes';
+import type { MissionDetailContext } from '../mission/MissionDetailModel';
+import { MissionDetailScreen } from '../mission/MissionDetailScreen';
 import { applyIntelConfirmChoice, IntelConfirmChoice, resolveExecutePress } from '../core/HallExecuteConfirm';
 
 const CONTENT_TAG = 'LobbyMissionDetailDialog';
@@ -147,6 +152,8 @@ export interface LobbyMissionDetailDialogSnapshot extends LobbyMissionDetailDial
 }
 
 export interface LobbyMissionDetailDialogOpenPayload {
+    /** 有填就用新版任務詳情畫面，內容直接讀任務服務（PROG-2-12393）；沒填沿用舊視窗 */
+    missionId?: string;
     stateKey?: string;
     previewVariant?: string;
     state?: Partial<LobbyMissionDetailDialogContentState>;
@@ -156,7 +163,7 @@ export interface LobbyMissionDetailDialogOpenPayload {
     selectedGeneralVolunteer?: boolean;
     onRequestClose?: () => void;
     /** 回傳 false 代表這個行動沒成功（例如再探糧不足），執行前的「先再探」流程會因此中止（PROG-2-9128）。 */
-    onActionSelected?: (action: LobbyMissionActionKey, snapshot: LobbyMissionDetailDialogSnapshot) => void | boolean | Promise<void | boolean>;
+    onActionSelected?: (action: LobbyMissionActionKey, snapshot: Pick<LobbyMissionDetailDialogSnapshot, 'selectedGeneralId'>) => void | boolean | Promise<void | boolean>;
     /** 情報未滿按執行時的「是否再探一次？」選擇（PROG-2-0460）；沒有提供時沿用直接執行。 */
     onIntelConfirmRequested?: (snapshot: LobbyMissionDetailDialogSnapshot) => Promise<IntelConfirmChoice>;
     onGeneralSelected?: (general: MissionGeneralOption, snapshot: LobbyMissionDetailDialogSnapshot) => void | Promise<void>;
@@ -172,6 +179,8 @@ export class LobbyMissionDetailDialogComposite extends CompositePanel {
     private _contentSource: LobbyMissionDetailDialogContentFile | null = null;
     private _isMounted = false;
     private _isVisible = false;
+    /** 新版任務詳情畫面；第一次用到才建 */
+    private _screen: MissionDetailScreen | null = null;
     private _stateKey = DEFAULT_STATE_KEY;
     private _currentState: LobbyMissionDetailDialogSnapshot | null = null;
     private _selectedGeneralId: string | null = null;
@@ -211,6 +220,8 @@ export class LobbyMissionDetailDialogComposite extends CompositePanel {
 
     protected onDestroy(): void {
         input.off(Input.EventType.KEY_DOWN, this._onKeyDown, this);
+        this._screen?.destroy();
+        this._screen = null;
         this.unmount();
         this._isMounted = false;
         this._templateBinder = null;
@@ -233,7 +244,52 @@ export class LobbyMissionDetailDialogComposite extends CompositePanel {
         this._bindStaticEvents();
     }
 
+    /** 新版畫面：不載入舊視窗的版面與內容檔。任務資料還沒就緒或任務不存在時回 false */
+    private _showScreen(missionId: string, payload: LobbyMissionDetailDialogOpenPayload): boolean {
+        const session = services().session;
+        const service = session.missionService;
+        const data = session.missionData;
+        if (!service || !data) return false;
+        const balance = data.balance;
+        const context = (): MissionDetailContext => {
+            const facts = new Map(session.missionGeneralFacts().map((g) => [g.id, g.stats]));
+            const roster = new Map(session.roster.map((g) => [g.id, g]));
+            return {
+                service,
+                season: session.gameTime.totalSeasonsElapsed,
+                stock: session.hallMissionStock(),
+                reconGrainCost: balance.recon.grainCost,
+                hiddenRevealIntel: balance.hiddenRevealIntel,
+                intelMarks: [balance.intelBands.vague, balance.intelBands.clear],
+                statsOf: (id) => facts.get(id),
+                personalityOf: (id) => {
+                    const general = roster.get(id);
+                    return general && personalityTypeOf(general as unknown as Parameters<typeof personalityTypeOf>[0]);
+                },
+                blockLabel: (block) => missionText(this._tr, `ui.mission.block.${block}`, MISSION_BLOCK_TEXT[block]),
+                guideName: guideText(`{@${GUIDE_NAME_KEY}}`),
+                tr: this._tr,
+            };
+        };
+        this.node.active = true;
+        if (this.node.parent) this.node.setSiblingIndex(this.node.parent.children.length - 1);
+        this._screen ??= new MissionDetailScreen(this.node);
+        return this._screen.show(missionId, context, {
+            onAction: async (action, selectedGeneralId) => { await payload.onActionSelected?.(action, { selectedGeneralId }); },
+            onClose: () => this.requestClose(),
+        });
+    }
+
     public async show(payload?: LobbyMissionDetailDialogOpenPayload): Promise<void> {
+        this.onRequestClose = payload?.onRequestClose ?? null;
+        if (payload?.missionId && this._showScreen(payload.missionId, payload)) {
+            if (this._dialogCard) this._dialogCard.active = false;
+            this._isVisible = true;
+            return;
+        }
+        this._screen?.close();
+        if (this._dialogCard) this._dialogCard.active = true;
+
         if (!this._isMounted) {
             await this.mount(SCREEN_ID);
             this._isMounted = true;
@@ -264,6 +320,10 @@ export class LobbyMissionDetailDialogComposite extends CompositePanel {
 
     /** 視窗開著時更新部分欄位（例如再探後情報度到 100），不重開視窗、不動已選武將（PROG-2-9128）。 */
     public applyStatePatch(patch: Partial<LobbyMissionDetailDialogSnapshot>): void {
+        if (this._screen?.isOpen) {
+            this._screen.refresh();
+            return;
+        }
         const snapshot = this._buildSnapshot();
         if (!snapshot) return;
         this._applyRuntimeSnapshot({ ...snapshot, ...patch });
@@ -275,6 +335,11 @@ export class LobbyMissionDetailDialogComposite extends CompositePanel {
         }
 
         this._isVisible = false;
+        if (this._screen?.isOpen) {
+            this._screen.close();
+            this.node.active = false;
+            return;
+        }
         this._setDropdownVisible(false);
 
         const card = this._dialogCard ?? this.node;
@@ -540,6 +605,10 @@ export class LobbyMissionDetailDialogComposite extends CompositePanel {
      */
     private _intelGainNode: Node | null = null;
     public showIntelGain(text: string): void {
+        if (this._screen?.isOpen) {
+            this._screen.playIntelGain(text);
+            return;
+        }
         const card = this._dialogCard;
         if (!card || !text) return;
         if (!this._intelGainNode?.isValid) {

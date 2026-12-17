@@ -13,7 +13,7 @@ import { currentSearch, runQaBattleEntry } from './QaBattleEntryRunner';
 import { applyQaSaveEntry } from './QaSaveEntry';
 import { installQaTime } from '../../core/systems/QaTimeController';
 import { createApiSaveExportPort } from '../../core/services/PlayerSaveExport';
-import { showSaveBackupModal, showSaveRecoveryNotice } from '../core/SaveRecoveryNotice';
+import { showSaveRecoveryNotice } from '../core/SaveRecoveryNotice';
 import { formatQaBattleErrors, isQaBattleRequested } from '../../core/systems/QaBattleEntry';
 import { OrientationDemoPanel } from '../dev/OrientationDemoPanel';
 
@@ -102,6 +102,9 @@ export class LoginScene extends Component {
 
     /** 掛上 title-screen（UI-2-0158）：開始遊戲或點畫面任意處進入；左下公告／設定／帳號尚無功能，先隱藏 */
     private async _mountTitleScreen(): Promise<void> {
+        // PROG-2-12361：標題的設定／帳號鈕會走 services().api，服務層要先初始化（大廳再呼叫一次是空操作）
+        // 不帶節點：帶節點會在標題就掛常駐音源，實測大廳版面會跑掉；音源由大廳那次呼叫補掛
+        services().initialize();
         const hostNode = new Node('TitleScreenHost');
         hostNode.active = false; // 先隱藏，避免 showScreen 期間閃屏
         hostNode.layer = this.node.layer;
@@ -126,7 +129,7 @@ export class LoginScene extends Component {
         }
         // 標題載入是非同步的；回來時場景可能已被切走，對已銷毀節點綁事件會丟例外（PROG-2-9102）
         if (!this.node?.isValid || !hostNode.isValid) { this._finishWebBoot(); return; }
-        this._title = new TitleScreenBinder(hostNode, Node.EventType.TOUCH_END, { onStart: () => this.onClickStart(), onTapSfx: () => services().audio.playUiSfx('ui.click'), onSide: { settings: () => { showSettingsAbout(this.node); }, account: () => { showSaveBackupModal(this.node, createApiSaveExportPort(services().api)); } } });
+        this._title = new TitleScreenBinder(hostNode, Node.EventType.TOUCH_END, { onStart: () => this.onClickStart(), onTapSfx: () => services().audio.playUiSfx('ui.click'), onSide: { settings: () => { showSettingsAbout(this.node, { fromTitle: true }); }, account: () => { showSettingsAbout(this.node, { fromTitle: true, step: 'backup' }); } } });
         hostNode.active = true;
         this._finishWebBoot();
         void this._notifyIfSaveRecovered();

@@ -23,38 +23,12 @@
     "domestic.label.title": {
       "kind": "label-style",
       "font": "fonts/notoserif_tc/notoserif_tc",
-      "fontSize": 40,
-      "lineHeight": 52,
+      "fontSize": 54,
+      "lineHeight": 68,
       "color": "#F6E7C3",
-      "isBold": false,
+      "isBold": true,
       "overflow": "CLAMP",
-      "letterSpacing": 10
-    },
-    "domestic.label.name": {
-      "kind": "label-style",
-      "font": "fonts/notoserif_tc/notoserif_tc",
-      "fontSize": 22,
-      "lineHeight": 28,
-      "color": "#B8A888",
-      "isBold": false,
-      "overflow": "SHRINK"
-    },
-    "domestic.label.meta": {
-      "kind": "label-style",
-      "font": "fonts/notoserif_tc/notoserif_tc",
-      "fontSize": 20,
-      "lineHeight": 26,
-      "color": "#A89470",
-      "overflow": "SHRINK",
-      "letterSpacing": 6
-    },
-    "domestic.label.log": {
-      "kind": "label-style",
-      "font": "fonts/notoserif_tc/notoserif_tc",
-      "fontSize": 20,
-      "lineHeight": 28,
-      "color": "#D9C9A6",
-      "overflow": "SHRINK"
+      "letterSpacing": 2
     },
     "domestic.label.button": {
       "kind": "label-style",
@@ -96,15 +70,373 @@
       "color": "#C4A05C",
       "overflow": "CLAMP"
     },
-    "domestic.label.tile": {
+    "domestic.clear": {
+      "kind": "transparent"
+    },
+    "domestic.shade": {
+      "kind": "color-rect",
+      "color": "#140D09",
+      "alpha": 228
+    },
+    "domestic.stock.bg": {
+      "kind": "color-rect",
+      "color": "#0C0705",
+      "alpha": 150,
+      "cornerRadius": 18,
+      "borderWidth": 2,
+      "borderColor": "#6B5430FF"
+    },
+    "domestic.stock.low": {
+      "kind": "color-rect",
+      "color": "#3A1210",
+      "alpha": 110,
+      "cornerRadius": 18,
+      "borderWidth": 3,
+      "borderColor": "#FF8A65FF"
+    },
+    "domestic.box.bg": {
+      "kind": "color-rect",
+      "color": "#2C1D14",
+      "alpha": 240,
+      "cornerRadius": 22,
+      "borderWidth": 3,
+      "borderColor": "#A88A4EFF"
+    },
+    "domestic.switch.off": {
+      "kind": "color-rect",
+      "color": "#5B5048",
+      "alpha": 255,
+      "cornerRadius": 27
+    },
+    "domestic.switch.on": {
+      "kind": "color-rect",
+      "color": "#4CAE5D",
+      "alpha": 255,
+      "cornerRadius": 27
+    },
+    "domestic.switch.knob": {
+      "kind": "color-rect",
+      "color": "#FFFFFF",
+      "alpha": 255,
+      "cornerRadius": 22
+    },
+    "domestic.tile.bg": {
+      "kind": "gradient-rect",
+      "gradient": {
+        "type": "linear",
+        "angle": 180,
+        "stops": [
+          {
+            "color": "#5D402A",
+            "offset": 0
+          },
+          {
+            "color": "#3A261A",
+            "offset": 1
+          }
+        ]
+      },
+      "cornerRadius": 30,
+      "borderColor": "#B3924FFF",
+      "borderWidth": 4
+    },
+    "domestic.tile.tip": {
+      "kind": "color-rect",
+      "color": "#FFD866",
+      "alpha": 18,
+      "cornerRadius": 30,
+      "borderWidth": 7,
+      "borderColor": "#FFD866FF"
+    },
+    "domestic.rib.bg": {
+      "kind": "color-rect",
+      "color": "#FFD866",
+      "alpha": 255,
+      "cornerRadius": 14
+    },
+    "domestic.tag.bg": {
+      "kind": "color-rect",
+      "color": "#2B1A10",
+      "alpha": 255,
+      "cornerRadius": 22,
+      "borderWidth": 3,
+      "borderColor": "#E6C987FF"
+    },
+    "domestic.do.gold": {
+      "kind": "gradient-rect",
+      "gradient": {
+        "type": "linear",
+        "angle": 180,
+        "stops": [
+          {
+            "color": "#F9DA82",
+            "offset": 0
+          },
+          {
+            "color": "#C8942F",
+            "offset": 1
+          }
+        ]
+      },
+      "cornerRadius": 22,
+      "borderColor": "#FFF0B8FF",
+      "borderWidth": 3
+    },
+    "domestic.do.done": {
+      "kind": "color-rect",
+      "color": "#2F6B3D",
+      "alpha": 255,
+      "cornerRadius": 22,
+      "borderWidth": 3,
+      "borderColor": "#8FE39BFF"
+    },
+    "domestic.do.off": {
+      "kind": "color-rect",
+      "color": "#5A5049",
+      "alpha": 255,
+      "cornerRadius": 22,
+      "borderWidth": 3,
+      "borderColor": "#80746AFF"
+    },
+    "domestic.raise.bg": {
+      "kind": "gradient-rect",
+      "gradient": {
+        "type": "linear",
+        "angle": 180,
+        "stops": [
+          {
+            "color": "#F8EBC9",
+            "offset": 0
+          },
+          {
+            "color": "#E6CF9B",
+            "offset": 1
+          }
+        ]
+      },
+      "cornerRadius": 24,
+      "borderColor": "#C79C4BFF",
+      "borderWidth": 4
+    },
+    "domestic.nav.bg": {
+      "kind": "color-rect",
+      "color": "#1F1510",
+      "alpha": 225,
+      "cornerRadius": 20,
+      "borderWidth": 2,
+      "borderColor": "#7D6539FF"
+    },
+    "domestic.label.season": {
+      "kind": "label-style",
+      "font": "fonts/notoserif_tc/notoserif_tc",
+      "fontSize": 32,
+      "lineHeight": 40,
+      "color": "#DCC596",
+      "overflow": "SHRINK",
+      "horizontalAlign": "LEFT",
+      "verticalAlign": "CENTER"
+    },
+    "domestic.label.stockName": {
+      "kind": "label-style",
+      "font": "fonts/notoserif_tc/notoserif_tc",
+      "fontSize": 30,
+      "lineHeight": 38,
+      "color": "#CDB88D",
+      "overflow": "SHRINK",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER"
+    },
+    "domestic.label.stockValue": {
+      "kind": "label-style",
+      "font": "fonts/notoserif_tc/notoserif_tc",
+      "fontSize": 38,
+      "lineHeight": 48,
+      "color": "#F6EAD0",
+      "overflow": "SHRINK",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "isBold": true
+    },
+    "domestic.label.autoTitle": {
+      "kind": "label-style",
+      "font": "fonts/notoserif_tc/notoserif_tc",
+      "fontSize": 36,
+      "lineHeight": 45,
+      "color": "#F6EAD0",
+      "overflow": "SHRINK",
+      "horizontalAlign": "LEFT",
+      "verticalAlign": "CENTER",
+      "isBold": true
+    },
+    "domestic.label.autoDesc": {
       "kind": "label-style",
       "font": "fonts/notoserif_tc/notoserif_tc",
       "fontSize": 28,
-      "lineHeight": 36,
-      "letterSpacing": 4,
-      "color": "#F1E5CC",
-      "overflow": "CLAMP",
+      "lineHeight": 35,
+      "color": "#CDB88D",
+      "overflow": "SHRINK",
       "horizontalAlign": "LEFT",
+      "verticalAlign": "CENTER"
+    },
+    "domestic.label.close": {
+      "kind": "label-style",
+      "font": "fonts/notoserif_tc/notoserif_tc",
+      "fontSize": 50,
+      "lineHeight": 63,
+      "color": "#F6EAD0",
+      "overflow": "SHRINK",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER"
+    },
+    "domestic.label.hint": {
+      "kind": "label-style",
+      "font": "fonts/notoserif_tc/notoserif_tc",
+      "fontSize": 38,
+      "lineHeight": 48,
+      "color": "#FFE3A0",
+      "overflow": "SHRINK",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "isBold": true
+    },
+    "domestic.label.tileTitle": {
+      "kind": "label-style",
+      "font": "fonts/notoserif_tc/notoserif_tc",
+      "fontSize": 54,
+      "lineHeight": 68,
+      "color": "#F6EAD0",
+      "overflow": "SHRINK",
+      "horizontalAlign": "LEFT",
+      "verticalAlign": "CENTER",
+      "isBold": true
+    },
+    "domestic.label.tileTitleCenter": {
+      "kind": "label-style",
+      "font": "fonts/notoserif_tc/notoserif_tc",
+      "fontSize": 54,
+      "lineHeight": 68,
+      "color": "#F6EAD0",
+      "overflow": "SHRINK",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "isBold": true
+    },
+    "domestic.label.who": {
+      "kind": "label-style",
+      "font": "fonts/notoserif_tc/notoserif_tc",
+      "fontSize": 33,
+      "lineHeight": 41,
+      "color": "#E6D5B1",
+      "overflow": "SHRINK",
+      "horizontalAlign": "LEFT",
+      "verticalAlign": "CENTER"
+    },
+    "domestic.label.whoCenter": {
+      "kind": "label-style",
+      "font": "fonts/notoserif_tc/notoserif_tc",
+      "fontSize": 34,
+      "lineHeight": 43,
+      "color": "#E6D5B1",
+      "overflow": "SHRINK",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER"
+    },
+    "domestic.label.tag": {
+      "kind": "label-style",
+      "font": "fonts/notoserif_tc/notoserif_tc",
+      "fontSize": 31,
+      "lineHeight": 39,
+      "color": "#FFE9B8",
+      "overflow": "SHRINK",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "isBold": true
+    },
+    "domestic.label.do": {
+      "kind": "label-style",
+      "font": "fonts/notoserif_tc/notoserif_tc",
+      "fontSize": 44,
+      "lineHeight": 55,
+      "color": "#2D1B0C",
+      "overflow": "SHRINK",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "isBold": true
+    },
+    "domestic.label.doSub": {
+      "kind": "label-style",
+      "font": "fonts/notoserif_tc/notoserif_tc",
+      "fontSize": 35,
+      "lineHeight": 44,
+      "color": "#2D1B0C",
+      "overflow": "SHRINK",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "isBold": true
+    },
+    "domestic.label.rib": {
+      "kind": "label-style",
+      "font": "fonts/notoserif_tc/notoserif_tc",
+      "fontSize": 31,
+      "lineHeight": 39,
+      "color": "#33200E",
+      "overflow": "SHRINK",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "isBold": true
+    },
+    "domestic.label.raiseWho": {
+      "kind": "label-style",
+      "font": "fonts/notoserif_tc/notoserif_tc",
+      "fontSize": 29,
+      "lineHeight": 36,
+      "color": "#735026",
+      "overflow": "SHRINK",
+      "horizontalAlign": "LEFT",
+      "verticalAlign": "CENTER",
+      "isBold": true
+    },
+    "domestic.label.raiseLine": {
+      "kind": "label-style",
+      "font": "fonts/notoserif_tc/notoserif_tc",
+      "fontSize": 32,
+      "lineHeight": 40,
+      "color": "#33200E",
+      "overflow": "SHRINK",
+      "horizontalAlign": "LEFT",
+      "verticalAlign": "CENTER",
+      "isBold": true
+    },
+    "domestic.label.raiseYes": {
+      "kind": "label-style",
+      "font": "fonts/notoserif_tc/notoserif_tc",
+      "fontSize": 38,
+      "lineHeight": 48,
+      "color": "#2D1B0C",
+      "overflow": "SHRINK",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "isBold": true
+    },
+    "domestic.label.raiseNo": {
+      "kind": "label-style",
+      "font": "fonts/notoserif_tc/notoserif_tc",
+      "fontSize": 36,
+      "lineHeight": 45,
+      "color": "#F6EAD0",
+      "overflow": "SHRINK",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "isBold": true
+    },
+    "domestic.label.nav": {
+      "kind": "label-style",
+      "font": "fonts/notoserif_tc/notoserif_tc",
+      "fontSize": 32,
+      "lineHeight": 40,
+      "color": "#EAD9B4",
+      "overflow": "SHRINK",
+      "horizontalAlign": "CENTER",
       "verticalAlign": "CENTER"
     }
   }

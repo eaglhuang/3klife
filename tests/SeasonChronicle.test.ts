@@ -15,9 +15,13 @@ import { ITEM_WOOD } from '../assets/scripts/core/systems/ItemDef';
 import {
     CITY_ENCOUNTERS,
     chronicleShouldOpen,
+    normalizeChronicleArchive,
     normalizeSeasonChronicle,
+    parseSeasonChronicleConfig,
+    SEASON_CHRONICLE_CFG,
     raiseAptitudeGrade,
     synthesizeSeasonChronicle,
+    visibleSeasonChronicle,
     WORLD_TRENDS,
     WORLD_TREND_FALLBACK,
     type SeasonChronicleState,
@@ -37,6 +41,7 @@ function setup(roster: GeneralConfig[], chronicleRoll: number, adapter = new Mem
     session.setGovernanceEventRandom(() => 0.99);
     session.setSeasonEventRandom(() => 0.99);
     session.setChronicleRandom(() => chronicleRoll);
+    session.setStreetEncounterEnabled(true); // 這份測試驗的是市井奇遇本身，資料開關預設關，所以測試裡打開
     return session;
 }
 
@@ -67,7 +72,7 @@ export function createSeasonChronicleSuite(): TestSuite {
             { id: 'wei', territories: 5 }, { id: 'wu', territories: 4, fallen: true }, { id: 'yuan', territories: 4 },
             { id: 'shu', territories: 3 }, { id: 'nanman', territories: 1 },
         ];
-        const state = synthesizeSeasonChronicle({ season: 3, nations, generals: [general('zhang-fei'), general('mystery', { name: '無名氏' }), general('kid', { age: 8 })] }, () => 0.99);
+        const state = synthesizeSeasonChronicle({ season: 3, nations, generals: [general('zhang-fei'), general('mystery', { name: '無名氏' }), general('kid', { age: 8 })] }, () => 0.99, true);
         assert.equals(3, state.season);
         assert.equals(WORLD_TRENDS.shu, state.trend, '前三為魏、袁、蜀（吳已滅亡），0.99 取第三');
         assert.equals(2, state.gossip.length);
@@ -79,7 +84,7 @@ export function createSeasonChronicleSuite(): TestSuite {
         assert.equals('TAOIST', state.encounterId);
         assert.isFalse(state.read);
         assert.equals(null, state.encounterChoice);
-        const lonely = synthesizeSeasonChronicle({ season: 0, nations: [], generals: [] }, () => 0);
+        const lonely = synthesizeSeasonChronicle({ season: 0, nations: [], generals: [] }, () => 0, true);
         assert.equals(WORLD_TREND_FALLBACK, lonely.trend);
         assert.equals(0, lonely.gossip.length);
         assert.equals('HU_MERCHANT', lonely.encounterId);
@@ -270,6 +275,130 @@ export function createSeasonChronicleSuite(): TestSuite {
         assert.equals('done', after.texts.encounterNote);
         popup.close();
         assert.isFalse(host.node.active);
+    });
+
+    suite.test('沒有市井奇遇時：標題與框一起收掉、卡片收短不留空白', () => {
+        const base = { season: 3, trend: 't', gossip: [], encounterId: null, encounterChoice: null, read: false };
+        const off = seasonChronicleView(base as never, '春', null);
+        assert.isFalse(off.actives.encounterTitle);
+        assert.isFalse(off.actives.encounterBox);
+        assert.equals(354, off.cardHeight);
+    });
+
+    // ── 市井奇遇資料開關（預設關；改由生活圈街上人物任務承接）──
+    function setupOff(roster: GeneralConfig[], adapter = new MemoryStorageAdapter()): GameSession {
+        const session = setup(roster, 0.99, adapter);
+        session.setStreetEncounterEnabled(null); // 不覆寫，吃 season-chronicle-config.json（預設關）
+        return session;
+    }
+
+    suite.test('開關預設關：config 讀出 false，缺漏或非 true 一律視為關', () => {
+        assert.isFalse(SEASON_CHRONICLE_CFG.streetEncounterEnabled);
+        assert.isFalse(parseSeasonChronicleConfig(undefined).streetEncounterEnabled);
+        assert.isFalse(parseSeasonChronicleConfig({ streetEncounterEnabled: 'yes' }).streetEncounterEnabled);
+        assert.isTrue(parseSeasonChronicleConfig({ streetEncounterEnabled: true }).streetEncounterEnabled);
+    });
+
+    suite.test('關閉：合成的季報沒有奇遇；收起鈕直接可按、沒有「請先抉擇」、選項鈕不出現', async () => {
+        const state = synthesizeSeasonChronicle({ season: 1, nations: [], generals: [general('zhang-fei')] }, () => 0, false);
+        assert.equals(null, state.encounterId);
+        assert.equals(null, state.encounterChoice);
+        const view = seasonChronicleView(state, '春', null);
+        assert.equals('', view.texts.encounterTitle, '不留空的【市井奇遇】標題');
+        assert.equals('收起季報', view.texts.closeChronicleLabel);
+        assert.isTrue(view.enabled.btnCloseChronicle);
+        assert.isFalse(view.actives.btnEncounterA);
+        assert.isFalse(view.actives.btnEncounterB);
+        let cur: SeasonChronicleState = { ...state };
+        const host = { node: { active: false }, binder: null };
+        const popup = new SeasonChroniclePopupController({
+            mountHost: async () => host as never, apply: () => undefined, state: () => cur, archive: () => [], seasonLabel: () => '春',
+            markRead: () => { cur = { ...cur, read: true }; },
+            resolve: async () => ({ ok: false, reason: 'none' }), toast: () => undefined,
+        });
+        await popup.mount();
+        assert.isTrue(popup.open());
+        popup.close();
+        assert.isFalse(host.node.active, '沒有奇遇時季報直接收得起來');
+    });
+
+    suite.test('關閉：新局首戰後第一次季報——彈一次、看過就不再彈，不留待抉擇', async () => {
+        const session = setupOff([general('zhang-fei')]);
+        session.recordLoginAt(T0);
+        assert.equals(null, session.seasonChronicle.encounterId);
+        assert.isTrue(session.chronicleShouldOpen('daily-first-login'), '第一次季報照常彈');
+        await session.markSeasonChronicleRead();
+        session.recordLoginAt(T0 + DAY);
+        assert.isFalse(session.chronicleShouldOpen('daily-first-login'), '看過後隔天首登不再因為奇遇而彈');
+        await session.advanceSeason();
+        assert.equals(null, session.seasonChronicle.encounterId);
+        assert.isTrue(session.chronicleShouldOpen('season-advance'), '換季季報照彈');
+        const w = wallet(500);
+        const out = await session.resolveCityEncounter(0, w);
+        assert.isFalse(out.ok);
+        assert.equals(500, w.gold(), '沒有奇遇可選，不扣東西');
+    });
+
+    suite.test('關閉：舊存檔裡還沒選的奇遇直接略過——不扣東西、不卡住、不殘留「請先抉擇」', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const old = setup([general('pang-tong')], 0.99, adapter); // 舊版行為：有奇遇
+        await old.advanceSeason();
+        assert.isTrue(old.seasonChronicle.encounterId !== null && old.seasonChronicle.encounterChoice === null, '前提：存檔裡有一則未選的奇遇');
+        await old.save();
+        const reloaded = setupOff([general('pang-tong')], adapter);
+        await reloaded.load();
+        assert.equals(null, reloaded.seasonChronicle.encounterId, '未選奇遇讀檔後被略過');
+        assert.equals(null, reloaded.seasonChronicle.encounterChoice);
+        const w = wallet(500);
+        assert.isFalse((await reloaded.resolveCityEncounter(0, w)).ok);
+        assert.equals(500, w.gold());
+        const view = seasonChronicleView(reloaded.seasonChronicle, '春', null, { page: 0, archived: 0, currentPending: false });
+        assert.equals('收起季報', view.texts.closeChronicleLabel);
+        assert.isTrue(view.enabled.btnCloseChronicle);
+        await reloaded.markSeasonChronicleRead();
+        assert.isFalse(reloaded.chronicleShouldOpen('daily-first-login'), '不會因為舊的未選奇遇一直彈');
+        const archive = normalizeChronicleArchive([{ season: 1, trend: 't', gossip: [], encounterId: 'TAOIST', encounterChoice: null, read: true }]);
+        assert.equals('TAOIST', archive[0].encounterId, '讀檔正規化不看開關，原樣保留');
+        assert.equals(null, visibleSeasonChronicle(archive[0], false).encounterId, '往期卷軸顯示時略過奇遇');
+        // 存檔層不毀資料：重新打開開關後，原本的奇遇還在
+        const reopened = setup([general('pang-tong')], 0.99, adapter);
+        await reopened.load();
+        assert.isTrue(reopened.seasonChronicle.encounterId !== null);
+    });
+
+    suite.test('開關關著→存檔→重開→打開開關：本季未選、已選與往期的奇遇紀錄都還在', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const old = setup([general('pang-tong')], 0.99, adapter);
+        await old.advanceSeason();
+        assert.isTrue((await old.resolveCityEncounter(1, wallet(500))).ok, '前提：第一季已選');
+        await old.advanceSeason();
+        await old.save();
+        const current = old.seasonChronicle;
+        const archive = old.chronicleArchive;
+        assert.isTrue(current.encounterId !== null && current.encounterChoice === null, '前提：本季未選');
+        assert.isTrue(archive.some((e) => e.encounterId !== null && e.encounterChoice === 1), '前提：往期有已選紀錄');
+
+        const off = setupOff([general('pang-tong')], adapter);
+        await off.load();
+        assert.equals(null, off.seasonChronicle.encounterId, '關著時不顯示');
+        assert.isTrue(off.chronicleArchive.every((e) => e.encounterId === null && e.encounterChoice === null), '關著時往期也不顯示');
+        await off.markSeasonChronicleRead();
+        await off.save();
+
+        const on = setup([general('pang-tong')], 0.99, adapter);
+        await on.load();
+        assert.equals(JSON.stringify({ ...current, read: true }), JSON.stringify(on.seasonChronicle), '本季紀錄仍在');
+        assert.equals(JSON.stringify(archive), JSON.stringify(on.chronicleArchive), '往期紀錄仍在');
+        assert.isTrue((await on.resolveCityEncounter(1, wallet(500))).ok, '未選的奇遇可以接著選');
+
+        // 關著換季：未選的那則進往期卷軸時也不能被清掉
+        const off2 = setupOff([general('pang-tong')], adapter);
+        await off2.load();
+        await off2.advanceSeason();
+        await off2.save();
+        const on2 = setup([general('pang-tong')], 0.99, adapter);
+        await on2.load();
+        assert.equals(current.encounterId, on2.chronicleArchive.find((e) => e.season === current.season)?.encounterId ?? null);
     });
 
     return suite;
