@@ -83,6 +83,7 @@ const ZH: Record<string, string> = {
     "life.play.staff2.status": "第 {0}/{1} 擊　失手 {2}",
     "life.play.staff2.twist.combo": "連擊！時限縮短",
     "life.play.staff2.twist.normal": "注意方位提示",
+    "life.play.tap_to_start": "點一下開始",
 };
 
 export type PlayTranslate = (key: string, ...args: string[]) => string;

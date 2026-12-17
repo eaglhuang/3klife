@@ -82,8 +82,8 @@
             "layout": {
               "type": "horizontal",
               "spacing": 16,
-              "paddingTop": 20,
-              "paddingBottom": 20,
+              "paddingTop": 3,
+              "paddingBottom": 3,
               "paddingLeft": 28,
               "paddingRight": 24
             },
@@ -91,8 +91,8 @@
               {
                 "type": "label",
                 "name": "TitleLabel",
-                "width": 840,
-                "height": 64,
+                "width": 806,
+                "height": 122,
                 "styleSlot": "leaderboard.text.title",
                 "fontSize": 40,
                 "textKey": "lobby.leaderboard.title"
@@ -101,8 +101,8 @@
                 "type": "button",
                 "name": "BtnClose",
                 "id": "btnClose",
-                "width": 88,
-                "height": 88,
+                "width": 122,
+                "height": 122,
                 "skinSlot": "leaderboard.close.btn",
                 "onClick": "onClose",
                 "children": [
@@ -112,7 +112,7 @@
                     "width": "100%",
                     "height": "100%",
                     "styleSlot": "leaderboard.text.primary",
-                    "fontSize": 32,
+                    "fontSize": 40,
                     "text": "X"
                   }
                 ]
@@ -123,7 +123,7 @@
             "type": "panel",
             "name": "MetricRow",
             "width": "100%",
-            "height": 120,
+            "height": 154,
             "skinSlot": "leaderboard.section.bg",
             "layout": {
               "type": "horizontal",
@@ -139,7 +139,7 @@
                 "name": "MetricDamageButton",
                 "id": "metricDamage",
                 "width": 304,
-                "height": 88,
+                "height": 122,
                 "skinSlot": "leaderboard.metric.btn",
                 "onClick": "onMetricDamage",
                 "children": [
@@ -149,7 +149,7 @@
                     "width": "100%",
                     "height": "100%",
                     "styleSlot": "leaderboard.text.primary",
-                    "fontSize": 32,
+                    "fontSize": 34,
                     "textKey": "lobby.leaderboard.metric.damage"
                   }
                 ]
@@ -159,7 +159,7 @@
                 "name": "MetricKillsButton",
                 "id": "metricKills",
                 "width": 304,
-                "height": 88,
+                "height": 122,
                 "skinSlot": "leaderboard.metric.btn",
                 "onClick": "onMetricKills",
                 "children": [
@@ -169,7 +169,7 @@
                     "width": "100%",
                     "height": "100%",
                     "styleSlot": "leaderboard.text.primary",
-                    "fontSize": 32,
+                    "fontSize": 34,
                     "textKey": "lobby.leaderboard.metric.kills"
                   }
                 ]
@@ -179,7 +179,7 @@
                 "name": "MetricGuardianButton",
                 "id": "metricGuardian",
                 "width": 304,
-                "height": 88,
+                "height": 122,
                 "skinSlot": "leaderboard.metric.btn",
                 "onClick": "onMetricGuardian",
                 "children": [
@@ -189,7 +189,7 @@
                     "width": "100%",
                     "height": "100%",
                     "styleSlot": "leaderboard.text.primary",
-                    "fontSize": 32,
+                    "fontSize": 34,
                     "textKey": "lobby.leaderboard.metric.guardian"
                   }
                 ]
@@ -200,7 +200,7 @@
             "type": "scroll-view",
             "name": "ScrollView",
             "width": "100%",
-            "height": 1016,
+            "height": 982,
             "skinSlot": "leaderboard.scroll.bg",
             "children": [
               {
@@ -223,7 +223,7 @@
                     "width": "100%",
                     "height": 64,
                     "styleSlot": "leaderboard.text.secondary",
-                    "fontSize": 32,
+                    "fontSize": 34,
                     "textKey": "lobby.leaderboard.empty"
                   },
                   {
@@ -247,7 +247,7 @@
                         "width": 100,
                         "height": 64,
                         "styleSlot": "leaderboard.text.primary",
-                        "fontSize": 32,
+                        "fontSize": 34,
                         "text": "-"
                       },
                       {
@@ -256,7 +256,7 @@
                         "width": 560,
                         "height": 64,
                         "styleSlot": "leaderboard.text.primary",
-                        "fontSize": 32,
+                        "fontSize": 34,
                         "text": ""
                       },
                       {
@@ -265,7 +265,7 @@
                         "width": 236,
                         "height": 64,
                         "styleSlot": "leaderboard.text.value",
-                        "fontSize": 32,
+                        "fontSize": 34,
                         "text": ""
                       }
                     ]
@@ -291,7 +291,7 @@
                         "width": 100,
                         "height": 64,
                         "styleSlot": "leaderboard.text.primary",
-                        "fontSize": 32,
+                        "fontSize": 34,
                         "text": "-"
                       },
                       {
@@ -300,7 +300,7 @@
                         "width": 560,
                         "height": 64,
                         "styleSlot": "leaderboard.text.primary",
-                        "fontSize": 32,
+                        "fontSize": 34,
                         "text": ""
                       },
                       {
@@ -309,7 +309,7 @@
                         "width": 236,
                         "height": 64,
                         "styleSlot": "leaderboard.text.value",
-                        "fontSize": 32,
+                        "fontSize": 34,
                         "text": ""
                       }
                     ]
@@ -335,7 +335,7 @@
                         "width": 100,
                         "height": 64,
                         "styleSlot": "leaderboard.text.primary",
-                        "fontSize": 32,
+                        "fontSize": 34,
                         "text": "-"
                       },
                       {
@@ -344,7 +344,7 @@
                         "width": 560,
                         "height": 64,
                         "styleSlot": "leaderboard.text.primary",
-                        "fontSize": 32,
+                        "fontSize": 34,
                         "text": ""
                       },
                       {
@@ -353,7 +353,7 @@
                         "width": 236,
                         "height": 64,
                         "styleSlot": "leaderboard.text.value",
-                        "fontSize": 32,
+                        "fontSize": 34,
                         "text": ""
                       }
                     ]
@@ -379,7 +379,7 @@
                         "width": 100,
                         "height": 64,
                         "styleSlot": "leaderboard.text.primary",
-                        "fontSize": 32,
+                        "fontSize": 34,
                         "text": "-"
                       },
                       {
@@ -388,7 +388,7 @@
                         "width": 560,
                         "height": 64,
                         "styleSlot": "leaderboard.text.primary",
-                        "fontSize": 32,
+                        "fontSize": 34,
                         "text": ""
                       },
                       {
@@ -397,7 +397,7 @@
                         "width": 236,
                         "height": 64,
                         "styleSlot": "leaderboard.text.value",
-                        "fontSize": 32,
+                        "fontSize": 34,
                         "text": ""
                       }
                     ]
@@ -423,7 +423,7 @@
                         "width": 100,
                         "height": 64,
                         "styleSlot": "leaderboard.text.primary",
-                        "fontSize": 32,
+                        "fontSize": 34,
                         "text": "-"
                       },
                       {
@@ -432,7 +432,7 @@
                         "width": 560,
                         "height": 64,
                         "styleSlot": "leaderboard.text.primary",
-                        "fontSize": 32,
+                        "fontSize": 34,
                         "text": ""
                       },
                       {
@@ -441,7 +441,7 @@
                         "width": 236,
                         "height": 64,
                         "styleSlot": "leaderboard.text.value",
-                        "fontSize": 32,
+                        "fontSize": 34,
                         "text": ""
                       }
                     ]
@@ -471,7 +471,7 @@
                 "width": "100%",
                 "height": 60,
                 "styleSlot": "leaderboard.text.secondary",
-                "fontSize": 32,
+                "fontSize": 34,
                 "text": ""
               }
             ]

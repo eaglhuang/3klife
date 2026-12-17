@@ -31,6 +31,7 @@
     "OfficerHudHost": "portrait",
     "SpiritFamilyOverviewHost": "portrait",
     "BloodlineMirrorLoadingHost": "portrait",
+    "ScoutPanelHost": "portrait",
     "YouthPickHost": "scalable",
     "DaughterRouteHost": "scalable",
     "MarriageProposalHost": "scalable",
@@ -50,6 +51,7 @@
     "DestinyPoolHost": "portrait",
     "DuplicatePullPopupHost": "scalable",
     "GeneralListPanel": "portrait",
+    "RelationGraphHost": "portrait",
     "GeneralDetailComposite": "scalable",
     "MercenaryPanelHost": "scalable",
     "OathHallHost": "scalable",
@@ -62,7 +64,6 @@
     "QuickSortieHost": "portrait",
     "RivalDiplomacyHost": "scalable",
     "RecruitHallHost": "scalable",
-    "GovernorHallHost": "scalable",
-    "ScoutPanelHost": "portrait"
+    "GovernorHallHost": "scalable"
   }
 }

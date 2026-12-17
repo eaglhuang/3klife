@@ -9,6 +9,7 @@ import { Color, EventTouch, Graphics, Rect, LabelOutline, Node, Sprite, SpriteFr
 import type { PartState, PlayResult, SkillPlayEntry, SkillPlayInstance } from '../../../core/life/skillplay/SkillPlayTypes';
 import { DragTracker } from '../../../core/life/skillplay/SkillPlayDrag';
 import type { DragPhase } from '../../../core/life/skillplay/SkillPlayDrag';
+import { SkillPlayClock } from '../../../core/life/skillplay/SkillPlayClock';
 import { drawShape } from './SkillPlayShapes';
 import { PART_ART, partArtColor } from './SkillPlayPartArt';
 import type { PartArtSpec } from './SkillPlayPartArt';
@@ -70,6 +71,10 @@ export class LifeSkillPlayView {
     private readonly ctrlDraw = new Map<string, CtrlDraw>();
     private readonly ctrlNodes: Node[] = [];
     private ended = false;
+    /** 玩家第一次操作前時間不走（派工-1217-1500 #1） */
+    private readonly clock = new SkillPlayClock();
+    /** 開局「點一下開始」覆蓋層（第一下點擊後隱藏） */
+    private readonly startTap: Node;
     private readonly loaded: string[] = [];
     private alive = true;
 
@@ -139,7 +144,7 @@ export class LifeSkillPlayView {
             if (c.kind === 'drag') {
                 this.bindDrag(n, c.id, c.fw * aw, c.fh * ah);
             } else {
-                const down = (): void => this.inst.press(c.id, true);
+                const down = (): void => { this.clock.touch(); this.inst.press(c.id, true); };
                 const up = (): void => { if (c.kind === 'hold') this.inst.press(c.id, false); };
                 n.on(Node.EventType.TOUCH_START, down);
                 n.on(Node.EventType.TOUCH_END, up);
@@ -147,6 +152,23 @@ export class LifeSkillPlayView {
             }
             this.ctrlNodes.push(n);
         }
+        // 開局「點一下開始」覆蓋層（派工-1217-1500 16:00）：蓋在最上層，第一下只開始計時、不轉給操作鈕
+        const aFull = this.area.getComponent(UITransform)!.height;
+        const tap = newUiNode('StartTap', this.area);
+        placeBox(tap, 0, 0, aw, aFull);
+        const tg = tap.addComponent(Graphics);
+        tg.fillColor = new Color(0, 0, 0, 110);
+        tg.rect(0, 0, aw, aFull);
+        tg.fill();
+        const tapLb = makeLabel(newUiNode('StartTapText', tap), 'Text', 34, new Color(255, 240, 200, 255));
+        tapLb.string = t('life.play.tap_to_start');
+        const tapOl = tapLb.node.addComponent(LabelOutline); tapOl.color = new Color(30, 20, 10, 255); tapOl.width = 4;
+        placeBox(tapLb.node.parent!, aw * 0.1, aFull * 0.4, aw * 0.8, aFull * 0.2);
+        fitLabel(tapLb, aw * 0.8, aFull * 0.2, 4);
+        tap.on(Node.EventType.TOUCH_START, () => {
+            if (this.clock.startByTap()) tap.active = false;
+        });
+        this.startTap = tap;
         const sbox = newUiNode('Status', this.area);
         placeBox(sbox, 0.02 * aw, ah + 0.1 * ah / PLAY_BAND, 0.96 * aw, 0.1 * ah / PLAY_BAND);
         this.statusLb = makeLabel(sbox, 'Text', 24, C_TEXT, 'left');
@@ -302,7 +324,7 @@ export class LifeSkillPlayView {
             const p = e.getUILocation();
             const l = n.getComponent(UITransform)!.convertToNodeSpaceAR(new Vec3(p.x, p.y, 0));
             const input = tracker.feed(phase, e.getID() ?? 0, l.x, l.y);
-            if (input) this.inst.drag?.(id, input);
+            if (input) { this.clock.touch(); this.inst.drag?.(id, input); }
         };
         n.on(Node.EventType.TOUCH_START, feed('start'));
         n.on(Node.EventType.TOUCH_MOVE, feed('move'));
@@ -310,9 +332,15 @@ export class LifeSkillPlayView {
         n.on(Node.EventType.TOUCH_CANCEL, feed('cancel'));
     }
 
+    /** 時間是否已開始走（玩家已操作過）；面板倒數據此決定要不要減 */
+    public get clockRunning(): boolean {
+        return this.clock.running;
+    }
+
     public tick(dt: number): void {
         if (this.ended) return;
-        this.inst.tick(dt);
+        const adv = this.clock.advance(dt);
+        if (adv > 0) this.inst.tick(adv);
         this.render();
         if (this.inst.finished()) {
             this.ended = true;

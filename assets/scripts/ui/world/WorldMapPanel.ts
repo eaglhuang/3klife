@@ -42,7 +42,7 @@ import { LABEL_FONT, WorldMapCityLayer, type CityOwnerMark } from './WorldMapCit
 import { getMapTextureProvider } from './MapTextureProvider';
 import { fitSpriteToSize } from './WorldMapSpriteFit';
 import { WorldMapFaces } from './anim/WorldMapQFaces';
-import { buttonMetrics, cityLabelBoost, layoutTopBar, coverFit, PointerTracker, type BtnRect } from './WorldMapTopBar';
+import { buttonMetrics, cityLabelBoost, homeZoom, layoutTopBar, coverFit, PointerTracker, type BtnRect } from './WorldMapTopBar';
 import { installWorldMapQaHook, type WorldMapQaTarget } from './anim/WorldMapQaHook';
 import type { AnimJob, MapPt, WorldCity, WorldGeo } from './anim/WorldMapContracts';
 import type { DisasterJob } from './anim/WorldDisasterPlayback';
@@ -77,7 +77,6 @@ const OVERLAY_FILL_ALPHA = 92;
 const OVERLAY_BORDER_ALPHA = 150;
 const OVERLAY_EDGE_ALPHA = 70;
 const OVERLAY_GROW_PX = 12;
-const ZOOM_MIN = 1;
 const ZOOM_MAX = 4;
 const WHEEL_STEP = 1.15;
 const CLICK_SLOP_PX = 12;
@@ -170,6 +169,8 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     private _terrainToken = 0;
 
     private _zoom = 1;
+    /** 打開時的縮放＝能縮到的最小；直式可看到整張圖的寬 */
+    private _homeZoom = 1;
     private _fit = 1;
     private _panX = 0;
     private _panY = 0;
@@ -550,6 +551,9 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         const barH = this._layoutButtons(W, H);
         this._barH = barH;
         this._fit = coverFit(W, H, barH, MAP_W, MAP_H);
+        const atHome = this._zoom === this._homeZoom;
+        this._homeZoom = homeZoom(W, H, this._fit, MAP_W);
+        this._zoom = atHome ? this._homeZoom : Math.max(this._homeZoom, this._zoom);
         this._clampPan(W, H);
         this._applyTransform();
         this._drawBar(W, H, barH);
@@ -658,7 +662,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._content.setPosition(this._panX, this._panY - this._barH / 2, 0);
         this._cities?.setDetail(this._zoom);
         const ui = this.node.getComponent(UITransform);
-        if (ui) this._cities?.setLabelBoost(cityLabelBoost(this._unitsPerPt(ui.height), this._fit, LABEL_FONT));
+        if (ui) this._cities?.setLabelBoost(cityLabelBoost(this._unitsPerPt(ui.height), this._fit * Math.min(1, this._zoom), LABEL_FONT));
     }
 
     private _clampPan(W: number, H: number): void {
@@ -670,7 +674,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     }
 
     private _setZoom(z: number): void {
-        this._zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, z));
+        this._zoom = Math.max(this._homeZoom, Math.min(ZOOM_MAX, z));
         const ui = this.node.getComponent(UITransform);
         if (ui) this._clampPan(ui.width, ui.height);
         this._applyTransform();
@@ -894,10 +898,14 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
 
     private _setShowing(on: boolean): void {
         this._showing = on;
+        // 季末演出照原本鋪滿畫面、逐城平移；結束回到看得到全圖
+        this._zoom = on ? 1 : this._homeZoom;
         if (on) this._hideCard();
         this._frontier?.setArrowsHidden(on);
         const ui = this.node.getComponent(UITransform);
         if (ui) this._layoutButtons(ui.width, ui.height);
+        if (ui) this._clampPan(ui.width, ui.height);
+        this._applyTransform();
     }
 
     /** 季末演出圖層（QA 與測試用）。 */
@@ -907,7 +915,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
 
     /** 地圖回到全圖（不縮放、不平移）。 */
     public resetView(): void {
-        this._zoom = 1;
+        this._zoom = this._homeZoom;
         this._panX = 0;
         this._panY = 0;
         this._relayout();
