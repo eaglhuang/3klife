@@ -8,6 +8,7 @@ import { makeBox, newUiNode, placeBox } from './LifeUiKit';
 import { STREET_TOP_BAR_REL } from './LifeStreetTopBar';
 import { LifePageBase, C_CARD, C_EDGE, C_PAPER, C_TEXT, C_SUB, C_TITLE, C_INK } from './LifePageBase';
 import { CHILD_NAME_MAX, ChildNameError } from '../../../core/systems/ChildNaming';
+import { coupleExchange, LineRotator, type CoupleExchange } from '../../../core/dialogue/AntigravityLines';
 import type { Translate } from './LifePanelView';
 
 export interface ChildBornHost {
@@ -31,6 +32,8 @@ export class LifeChildBornPage extends LifePageBase {
     private turn = 0;
     private error = '';
     private busy = false;
+    /** 夫妻一問一答（孩子出生）；同一頁只抽一次，重畫不換句 */
+    private pair: CoupleExchange | null = null;
 
     private constructor(parent: Node, w: number, h: number, private readonly host: ChildBornHost) {
         super(parent, 'LifeChildBornPage', w, h, host.t);
@@ -77,9 +80,11 @@ export class LifeChildBornPage extends LifePageBase {
 
         this.box('Say', x, sayY, cw, sayH, C_PAPER, C_EDGE);
         this.text('Who', this.host.speakerName, x + gap, sayY + sayH * 0.66, cw - gap * 2, sayH * 0.26, sayH * 0.19, C_INK, 'left');
-        this.text('Line1', this.tr(girl ? 'life.child.page.line_girl' : 'life.child.page.line_boy', girl ? '你看她精神多好，以後一定比你還能跑！' : '你看他精神多好，以後一定比你還能跑！'),
+        const pair = this.pair ??= coupleExchange('birth', new LineRotator(), undefined, undefined,
+            (k: string) => { const s = this.host.t(k); return s && s !== k ? s : undefined; });
+        this.text('Line1', `${pair.a.speaker}：${pair.a.text}`,
             x + gap, sayY + sayH * 0.38, cw - gap * 2, sayH * 0.22, sayH * 0.15, C_INK, 'left');
-        this.text('Line2', this.tr(girl ? 'life.child.page.ask_girl' : 'life.child.page.ask_boy', girl ? '快幫她取個好名字。' : '快幫他取個好名字。'),
+        this.text('Line2', `${pair.b.speaker}：${pair.b.text}`,
             x + gap, sayY + sayH * 0.12, cw - gap * 2, sayH * 0.22, sayH * 0.15, C_INK, 'left');
 
         this.box('NameCard', x, nameY, cw, nameH, C_CARD, C_EDGE);
