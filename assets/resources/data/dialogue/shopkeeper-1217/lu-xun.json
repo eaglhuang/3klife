@@ -1,0 +1,15 @@
+{
+ "schema": "shopkeeper.v1",
+ "generalId": "lu-xun",
+ "lines": {
+  "tavern": [],
+  "teahouse": [
+   "陸先生請坐，書生配熱茶，這才是本色嘛。"
+  ],
+  "smithy": [],
+  "pharmacy": [
+   "陸都督臉色有點倦，我抓帖安神的藥給您。",
+   "讀書人用腦過度，喝點清熱的湯藥最合適。"
+  ]
+ }
+}

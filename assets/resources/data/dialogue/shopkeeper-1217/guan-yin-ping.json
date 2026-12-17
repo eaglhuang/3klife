@@ -1,0 +1,14 @@
+{
+ "schema": "shopkeeper.v1",
+ "generalId": "guan-yin-ping",
+ "lines": {
+  "tavern": [
+   "關姑娘來了！這杯酒我請，英雄氣概配好酒！"
+  ],
+  "teahouse": [
+   "關姑娘請坐，這壺好茶先潤潤喉，慢慢歇歇。"
+  ],
+  "smithy": [],
+  "pharmacy": []
+ }
+}

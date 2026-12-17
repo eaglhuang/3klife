@@ -1,0 +1,12 @@
+{
+ "schema": "shopkeeper.v1",
+ "generalId": "diao-chan",
+ "lines": {
+  "tavern": [],
+  "teahouse": [
+   "貂蟬姑娘大駕光臨，我這壺好茶先給您泡上。"
+  ],
+  "smithy": [],
+  "pharmacy": []
+ }
+}
