@@ -1,7 +1,7 @@
 /**
- * ItemIconArt.ts — 道具圖路徑（純邏輯）。商城、背包、倉庫共用。
+ * ItemIconArt.ts — 道具圖與裝備圖路徑（純邏輯）。商城、背包、倉庫、武將寶頁共用。
  * 圖在 assets/resources/sprites/items/（Codex PR #4705 八張＋PR #4758 十二張，256x256）；
- * 沒有圖的道具回 null，畫面端改用名字第一個字當圖。
+ * 沒有圖的回 null；背包與倉庫在圖的位置改寫名字，寶頁維持原本的字。
  */
 const ART: Readonly<Record<string, string>> = Object.freeze({
     ITEM_ADMISSION_TOKEN: 'item_admission_token',
@@ -32,7 +32,34 @@ export function itemIconPath(itemId: string): string | null {
     return name ? `sprites/items/${name}` : null;
 }
 
-/** 沒有圖時用的字：名字第一個字 */
-export function itemIconGlyph(name: string): string {
-    return Array.from(name)[0] ?? '?';
+/**
+ * 裝備定義 id → 圖檔（GearDefinitions 的 24 件）。
+ * 還沒有圖：青龍偃月刀、赤兔馬、孟德新書、傳國玉璽；駑馬待確認是不是 gear_dapple_horse（灰斑馬），先不配。
+ */
+const GEAR_ART: Readonly<Record<string, string>> = Object.freeze({
+    GEAR_WEAPON_RING_POMMEL_SABER: 'gear_ring_saber',
+    GEAR_WEAPON_STEEL_SPEAR: 'gear_refined_steel_spear',
+    GEAR_WEAPON_TWIN_SWORDS: 'gear_male_female_swords',
+    GEAR_ARMOR_LEATHER_ARMOR: 'gear_leather_armor',
+    GEAR_ARMOR_IRON_LAMELLAR: 'gear_iron_lamellar',
+    GEAR_ARMOR_BRIGHT_PLATE: 'gear_mingguang_armor',
+    GEAR_ARMOR_BEAST_FACE_MAIL: 'gear_beast_mask_linked_armor',
+    GEAR_ACCESSORY_WOODEN_HAIRPIN: 'gear_wood_hairpin',
+    GEAR_ACCESSORY_JADE_PENDANT: 'gear_jade_pendant',
+    GEAR_ACCESSORY_GOLD_SEAL_RIBBON: 'gear_gold_seal_purple_ribbon',
+    GEAR_ACCESSORY_EAST_SEA_PEARL: 'gear_east_sea_pearl',
+    GEAR_MOUNT_XILIANG_WARHORSE: 'gear_xiliang_horse',
+    GEAR_MOUNT_SHADOWLESS: 'gear_jueying_black_horse',
+    GEAR_TOME_THOUSAND_CHARACTER: 'gear_thousand_character_bamboo_slip',
+    GEAR_TOME_SUNZI_FRAGMENT: 'gear_sunzi_fragment',
+    GEAR_TOME_SIX_SECRET_TEACHINGS: 'gear_six_secret_teachings',
+    GEAR_TREASURE_PEACE_TALISMAN: 'gear_peace_charm',
+    GEAR_TREASURE_JADE_RUYI: 'gear_jade_ruyi',
+    GEAR_TREASURE_HE_JADE_DISC: 'gear_heshi_bi',
+});
+
+/** 裝備圖的 resources 路徑；沒有圖或沒有 id 回 null */
+export function gearIconPath(gearId: string | null | undefined): string | null {
+    const name = gearId ? GEAR_ART[gearId] : undefined;
+    return name ? `sprites/items/${name}` : null;
 }

@@ -1,11 +1,11 @@
 // @spec-source → 倉庫新畫面（設計圖 橫式／直式 08～10）
 /**
  * WarehouseLayout — 倉庫的排版（純 TS）：排序頁籤＋「多放 20 件」、整頁格子、右邊（直屏在下面）說明與鎖鈕、擴大倉庫確認。
- * 橫屏一頁 10 格（5×2），直屏一頁 9 格（3×3，一排三個）；沒有圖的物件用名字第一個字，格子框色看品質，鎖住的角落有「鎖」。
+ * 橫屏一頁 10 格（5×2），直屏一頁 9 格（3×3，一排三個）；裝備有圖放圖、沒圖寫名字，格子框色看品質，鎖住的角落有「鎖」。
  * Unity 對照：一份 RectTransform 佈局，輸出給 UxPainter 畫。
  */
 import { uxConfirm } from './UxConfirm';
-import { uxBackdrop, uxFitText, uxFrame, uxHeader, uxPager, uxTextWidth, UX_MIN, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
+import { uxBackdrop, uxFitText, uxFrame, uxHeader, uxItemIcon, uxPager, uxTextWidth, UX_MIN, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
 import { qualityStyle, type WarehouseDetail, type WarehouseTile, type WarehouseView } from './WarehouseModel';
 import type { WarehouseT } from './WarehouseText';
 
@@ -15,13 +15,6 @@ export const WAREHOUSE_BACKDROP = 'life/scenes/gov_vault';
 
 export function warehousePerPage(width: number, height: number, insets?: UxInsets): number {
     return uxFrame(width, height, insets).portrait ? 9 : 10;
-}
-
-/** 物件圖：有圖放圖，沒有就放名字第一個字（字放在下面七成，右上角的數量標籤不會蓋到它） */
-function wIcon(out: UxItem[], icon: string | null, glyph: string, r: UxRect): void {
-    if (icon) { out.push({ k: 'image', path: icon, bright: 1, ...r }); return; }
-    out.push({ k: 'box', style: 'paper', ...r });
-    out.push({ k: 'text', text: glyph, size: Math.floor(r.h * 0.5), bold: true, color: 'brown', align: 'center', valign: 'middle', x: r.x + r.w * 0.15, y: r.y + r.h * 0.3, w: r.w * 0.7, h: r.h * 0.7 });
 }
 
 function fit(text: string, width: number, size: number, min: number): number {
@@ -35,7 +28,7 @@ function tile(f: UxFrame, out: UxItem[], t: WarehouseTile, r: UxRect, index: num
     const nameH = p ? 20 : 40;
     const pad = p ? 6 : 12;
     const icon = Math.max(24, Math.min(r.w - pad * 2, r.h - nameH - pad * 2));
-    wIcon(out, null, t.glyph, { x: r.x + (r.w - icon) / 2, y: r.y + pad, w: icon, h: icon });
+    uxItemIcon(f, out, t.icon, t.name, { x: r.x + (r.w - icon) / 2, y: r.y + pad, w: icon, h: icon });
     out.push({ k: 'text', text: t.name, size: fit(t.name, r.w - 6, p ? 14 : 30, font), bold: true, color: 'cream', align: 'center', x: r.x + 3, y: r.y + r.h - nameH - pad / 2, w: r.w - 6, h: nameH });
     const size = p ? 13 : 29;
     const bh = p ? 19 : 38;
@@ -84,7 +77,7 @@ function detail(f: UxFrame, out: UxItem[], d: WarehouseDetail, r: UxRect): void 
     const x = r.x + pad;
     const iw = r.w - pad * 2;
     out.push({ k: 'box', style: 'panel', ...r });
-    wIcon(out, null, d.glyph, { x, y: r.y + pad, w: icon, h: icon });
+    uxItemIcon(f, out, d.icon, d.name, { x, y: r.y + pad, w: icon, h: icon });
     const tx = x + icon + gap;
     const tw = iw - icon - gap;
     out.push({ k: 'text', text: d.name, size: fit(d.name, tw, p ? 20 : 52, min), bold: true, color: 'cream', x: tx, y: r.y + pad, w: tw, h: p ? 30 : 70 });

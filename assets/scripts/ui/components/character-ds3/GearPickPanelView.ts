@@ -8,6 +8,7 @@
  * Unity 對照：像 Presenter 在執行期 Instantiate 一組 Prefab，只負責把 FlowView 的文字與可用狀態寫到節點上，點擊回呼交給 Presenter。
  */
 import { Button, Color, Label, Node, UITransform } from 'cc';
+import { ds3Icon } from './Ds3NodeLookup';
 import type { GearSlotPickFlowView } from '../../core/GearSlotPickController';
 
 const PANEL_NAME = 'gearPickPanel';
@@ -15,6 +16,8 @@ const ROW_COUNT = 8;
 const PANEL_WIDTH = 520;
 const LINE_HEIGHT = 52;
 const LINE_GAP = 8;
+/** 每列左邊的裝備圖 */
+const ROW_ICON = 48;
 
 export type GearPickClick = 'pick' | 'unequip' | 'manage' | 'lock' | 'decompose' | 'close';
 
@@ -67,6 +70,10 @@ export class GearPickPanelView {
             }
             const node = this._buttons.get(key);
             if (node) node.active = enabled;
+        }
+        for (const [key, path] of Object.entries(view.icons)) {
+            const node = this._buttons.get(key);
+            if (node) ds3Icon(node, path, ROW_ICON, -(PANEL_WIDTH - 40 - ROW_ICON) / 2, 0);
         }
     }
 

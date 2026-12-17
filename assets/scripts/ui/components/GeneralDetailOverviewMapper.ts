@@ -19,7 +19,7 @@ import { femaleSourcePresentationOf } from '../../core/systems/FemaleSourcePrese
 import { NATION_DEFS } from '../../core/systems/RivalNations';
 import { PERSON_PAGE_TABS, mapGeneralReadModel, type GeneralReadModel, type PersonPageTab } from '../../core/systems/GeneralReadModel';
 import { buildGeneralCommandRows, type GeneralCommandRow } from '../../core/systems/GeneralCommandPanel';
-import { deriveGeneralBackpack, gearNameOfUid } from '../../core/systems/GeneralBackpackView';
+import { deriveGeneralBackpack, gearIdOfUid, gearNameOfUid } from '../../core/systems/GeneralBackpackView';
 import { buildGearPageSlots, type GearSlotView } from '../../core/systems/GearPageSlots';
 import type { InventoryRecord, InventoryViews } from '../../core/systems/InventoryProjection';
 import { equippedTalismanSlot, type TalismanSlotView } from '../../core/systems/TalismanSlotView';
@@ -434,7 +434,7 @@ export function buildGeneralDetailOverviewContentState(
         commandCapacity: readModel.commandCapacity.state === 'VALUE' ? readModel.commandCapacity.value : null,
         cityTroops,
     });
-    const gearSlots = buildGearPageSlots(deriveGeneralBackpack(records, config.id), (uid) => gearNameOfUid(records, uid));
+    const gearSlots = buildGearPageSlots(deriveGeneralBackpack(records, config.id), (uid) => gearNameOfUid(records, uid), (uid) => gearIdOfUid(records, uid));
     return {
         headerTitle: overview.header.title,
         headerName: overview.header.name,

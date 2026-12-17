@@ -4,7 +4,7 @@
  * 橫屏一頁 8 格（4×2），直屏一頁 9 格（3×3，一排三個）；說明文字都會換行，放不下就縮字。
  * Unity 對照：等同一份 RectTransform 佈局，輸出給 UxPainter 畫。
  */
-import { uxBackdrop, uxFitText, uxFrame, uxHeader, uxPager, uxTextWidth, UX_MIN, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
+import { uxBackdrop, uxFitText, uxFrame, uxHeader, uxItemIcon, uxPager, uxTextWidth, UX_MIN, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
 import { uxConfirm } from './UxConfirm';
 import type { BagDetail, BagPickView, BagTile, BagView } from './BagModel';
 import type { BagT } from './BagText';
@@ -24,14 +24,6 @@ function fit(text: string, width: number, size: number, min: number): number {
     return Math.max(min, Math.min(size, Math.floor(width / Math.max(1, uxTextWidth(text, 1)))));
 }
 
-/** 道具圖：有圖放圖，沒有就放名字第一個字 */
-export function bagIcon(out: UxItem[], icon: string | null, glyph: string, r: UxRect): void {
-    if (icon) { out.push({ k: 'image', path: icon, bright: 1, ...r }); return; }
-    out.push({ k: 'box', style: 'paper', ...r });
-    // 字放在下面七成，右上角的數量標籤不會蓋到它
-    out.push({ k: 'text', text: glyph, size: Math.floor(r.h * 0.5), bold: true, color: 'brown', align: 'center', valign: 'middle', x: r.x + r.w * 0.15, y: r.y + r.h * 0.3, w: r.w * 0.7, h: r.h * 0.7 });
-}
-
 function tile(f: UxFrame, out: UxItem[], t: BagTile, r: UxRect, index: number): void {
     const p = f.portrait;
     const font = p ? UX_MIN.portrait.font : UX_MIN.landscape.font;
@@ -40,7 +32,7 @@ function tile(f: UxFrame, out: UxItem[], t: BagTile, r: UxRect, index: number): 
     const pad = p ? 6 : 12;
     const nameSize = fit(t.name, r.w - 6, p ? 14 : 30, font);
     const icon = Math.max(24, Math.min(r.w - pad * 2, r.h - nameH - pad * 2));
-    bagIcon(out, t.icon, t.glyph, { x: r.x + (r.w - icon) / 2, y: r.y + pad, w: icon, h: icon });
+    uxItemIcon(f, out, t.icon, t.name, { x: r.x + (r.w - icon) / 2, y: r.y + pad, w: icon, h: icon });
     out.push({ k: 'text', text: t.name, size: nameSize, bold: true, color: 'cream', align: 'center', x: r.x + 3, y: r.y + r.h - nameH - pad / 2, w: r.w - 6, h: nameH });
     const label = String(t.count);
     const size = p ? 13 : 29;
@@ -74,7 +66,7 @@ function detail(f: UxFrame, out: UxItem[], d: BagDetail, r: UxRect): void {
     const x = r.x + pad;
     const iw = r.w - pad * 2;
     out.push({ k: 'box', style: 'panel', ...r });
-    bagIcon(out, d.icon, d.glyph, { x, y: r.y + pad, w: icon, h: icon });
+    uxItemIcon(f, out, d.icon, d.name, { x, y: r.y + pad, w: icon, h: icon });
     const tx = x + icon + gap;
     const tw = iw - icon - gap;
     const nameSize = fit(d.name, tw, p ? 20 : 52, min);

@@ -8,11 +8,12 @@ import { gearDefinitionOf } from '../../core/systems/GearDefinitions';
 import type { InventoryRecord } from '../../core/systems/InventoryProjection';
 import { WAREHOUSE_EXPAND_STEP, warehouseCapacity, warehouseExpandGemCost, canExpandWarehouse } from '../../core/systems/WarehouseCapacity';
 import { WAREHOUSE_SORT_KEYS, type WarehouseSortKey } from '../../core/systems/WarehouseSort';
+import { gearIconPath } from '../core/ItemIconArt';
 import type { WarehouseT, WarehouseTextKey } from './WarehouseText';
 
-export interface WarehouseTile { id: string; name: string; glyph: string; count: number; locked: boolean; quality: string; on: boolean }
+export interface WarehouseTile { id: string; name: string; icon: string | null; count: number; locked: boolean; quality: string; on: boolean }
 export interface WarehouseDetail {
-    id: string; name: string; glyph: string; kind: string; stats: string; note: string; notice: string; locked: boolean;
+    id: string; name: string; icon: string | null; kind: string; stats: string; note: string; notice: string; locked: boolean;
     lock: { label: string; gold: boolean };
 }
 export interface WarehouseConfirmView { title: string; lines: readonly string[]; no: string; yes: string }
@@ -54,14 +55,14 @@ export function warehouseKind(record: Readonly<InventoryRecord>, t: WarehouseT):
 
 export function warehouseTile(record: Readonly<InventoryRecord>, on: boolean, t: WarehouseT): WarehouseTile {
     const name = warehouseName(record, t);
-    return { id: record.Inventory_ID, name, glyph: Array.from(name)[0] ?? '?', count: record.Quantity, locked: !!record.isLocked, quality: record.Quality, on };
+    return { id: record.Inventory_ID, name, icon: gearIconPath(record.Gear_ID), count: record.Quantity, locked: !!record.isLocked, quality: record.Quality, on };
 }
 
 export function warehouseDetail(record: Readonly<InventoryRecord>, notice: string, t: WarehouseT): WarehouseDetail {
     const name = warehouseName(record, t);
     const locked = !!record.isLocked;
     return {
-        id: record.Inventory_ID, name, glyph: Array.from(name)[0] ?? '?', kind: warehouseKind(record, t), stats: warehouseStats(record, t),
+        id: record.Inventory_ID, name, icon: gearIconPath(record.Gear_ID), kind: warehouseKind(record, t), stats: warehouseStats(record, t),
         note: t(locked ? 'ui.warehouse.noteLocked' : 'ui.warehouse.noteOpen'), notice, locked,
         // 鎖起來是主要動作用金鈕；解鎖用一般顏色（設計圖 09）
         lock: { label: t(locked ? 'ui.warehouse.unlock' : 'ui.warehouse.lock'), gold: !locked },

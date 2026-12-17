@@ -28,6 +28,8 @@ export interface GearSlotView {
     equippedUid?: string;
     /** 已裝備時的裝備名稱（查不到定義時不設值） */
     equippedName?: string;
+    /** 已裝備時的裝備定義 id，畫面用來查圖（查不到時不設值） */
+    equippedGearId?: string;
 }
 
 /** 槽位的顯示名稱，對應《武將裝備道具系統》一般裝備六類 */
@@ -52,6 +54,7 @@ export function gearSlotText(view: Readonly<GearSlotView>): string {
 export function buildGearPageSlots(
     backpack: Readonly<GeneralBackpack>,
     nameOfUid: (uid: string) => string | undefined = () => undefined,
+    gearIdOf: (uid: string) => string | undefined = () => undefined,
 ): GearSlotView[] {
     const unlocked = new Set<EquipSlot>(backpack.unlocked);
     const views: GearSlotView[] = [];
@@ -62,7 +65,8 @@ export function buildGearPageSlots(
                 views.push({ slot, row, col, state: 'LOCKED' });
             } else if (equippedUid) {
                 const equippedName = nameOfUid(equippedUid);
-                views.push({ slot, row, col, state: 'EQUIPPED', equippedUid, ...(equippedName ? { equippedName } : {}) });
+                const equippedGearId = gearIdOf(equippedUid);
+                views.push({ slot, row, col, state: 'EQUIPPED', equippedUid, ...(equippedName ? { equippedName } : {}), ...(equippedGearId ? { equippedGearId } : {}) });
             } else {
                 views.push({ slot, row, col, state: 'EMPTY' });
             }

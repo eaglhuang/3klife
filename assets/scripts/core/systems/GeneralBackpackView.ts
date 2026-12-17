@@ -24,6 +24,11 @@ export function gearNameOfUid(records: readonly InventoryRecord[], uid: string):
     return gearDefinitionOf(record?.Gear_ID)?.name;
 }
 
+/** 依背包裡的 uid 查出裝備定義 id（給畫面查圖用）；列不存在或沒有定義 id 回傳 undefined。 */
+export function gearIdOfUid(records: readonly InventoryRecord[], uid: string): string | undefined {
+    return records.find((r) => r.Inventory_ID === uid)?.Gear_ID ?? undefined;
+}
+
 /** 依武將 uid 從統一物件庫篩出一般裝備背包；物件庫不會因此被修改。 */
 export function deriveGeneralBackpack(records: readonly InventoryRecord[], generalUid: string): GeneralBackpack {
     const equipped: Partial<Record<EquipSlot, string>> = {};
