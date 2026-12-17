@@ -19,6 +19,15 @@ export function landscapeScaleFit(canvasW: number, canvasH: number): ScaleFit | 
 const watched = new WeakSet<Node>();
 
 /**
+ * 宿主銷毀時解除對父節點的尺寸監聽。換場景時父節點常比宿主先銷毀，這時父節點的事件處理器已清掉，
+ * 再呼叫 off 會丟 TypeError，換場景流程被打斷，畫面停在載入頁（直屏戰後返回首頁卡死）。父節點已銷毀就什麼都不做。
+ */
+export function releaseParentWatch(parent: Node, refit: () => void): void {
+    if (!parent.isValid) return;
+    parent.off(Node.EventType.SIZE_CHANGED, refit);
+}
+
+/**
  * 把宿主節點改成橫式設計尺寸再縮放；可重複呼叫。父節點尺寸改變（轉向、網址列收合）時自動重算，
  * 畫布變寬（轉橫）就還原成原本的滿版對齊。
  */
@@ -30,7 +39,7 @@ export function fitLandscapeHost(host: Node): void {
         watched.add(host);
         const refit = (): void => { fitLandscapeHost(host); };
         parent.on(Node.EventType.SIZE_CHANGED, refit);
-        host.once(Node.EventType.NODE_DESTROYED, () => parent.off(Node.EventType.SIZE_CHANGED, refit));
+        host.once(Node.EventType.NODE_DESTROYED, () => releaseParentWatch(parent, refit));
     }
     const fit = landscapeScaleFit(canvas.width, canvas.height);
     const own = host.getComponent(Widget);
