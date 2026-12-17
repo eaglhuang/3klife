@@ -145,6 +145,15 @@ export function createPrisonerDisposalSuite(): TestSuite {
         assert.isTrue(!c.next(), '沒有下一位了');
     });
 
+    suite.test('武將名旁的陣營不露出英文代碼：enemy 顯示「在野」，蜀魏吳照舊', () => {
+        const { c, prison } = rig({ uids: ['a'] });
+        (prison.pending[0].target as { faction: string }).faction = 'enemy';
+        assert.equals('在野  武力 90  統率 88', c.getView().texts.dispMeta);
+        (prison.pending[0].target as { faction: string }).faction = 'shu';
+        assert.equals('蜀  武力 90  統率 88', c.getView().texts.dispMeta);
+        assert.isFalse(/enemy/i.test(c.getView().texts.dispMeta));
+    });
+
     suite.test('版面：橫直兩版都含控制器用到的每個節點 id', async () => {
         const views = [rig().c.getView()];
         const done = rig({ script: () => ({ joined: true }) });
