@@ -17,7 +17,7 @@ export const SPIRIT_CARD_DETAIL_FALLBACK_ZH_TW: Readonly<Record<string, string>>
     'ui.spirit_card.bloodline_level': '血脈等級 {0}',
     'ui.spirit_card.spirit_power': '英靈濃度 {0}',
     'ui.spirit_card.linked_tally_level': '虎符層級 {0}',
-    'ui.spirit_card.infuse': '血脈灌注',
+    'ui.spirit_card.infuse': '強化英靈卡',
     'ui.spirit_card.close': '關閉',
 };
 
