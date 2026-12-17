@@ -63,6 +63,19 @@ export function createCoreUxSeasonReportSuite(): TestSuite {
         assert.equals('', [...new Set(errors)].slice(0, 12).join('\n'));
     });
 
+    suite.test('人物塊說過的那則不再放進格子', () => {
+        const line = Object.values(PERSONALITY_GOSSIP).flat().map((l) => l.split('{Name}').join('趙雲'))[0];
+        const v = seasonReportOf(viewOf(season(WORLD_TRENDS.wu, [line, NAMED_GOSSIP['zhang-fei']])), t);
+        assert.equals('趙雲', v.hero?.name ?? '');
+        assert.equals(false, v.cards.some((c) => c.text === chronicleNews(line, who, t).text));
+        assert.equals(true, v.cards.some((c) => c.name === '張飛'));
+    });
+
+    suite.test('天下大事一定有主詞：名冊查不到君主時用本名保底', () => {
+        const noName = { nameOf: () => undefined, idOfName: () => undefined };
+        assert.equals('曹操在許昌加緊練兵，還貼出告示找人才。中原很多好手都跑去報到了。', chronicleTrend(WORLD_TRENDS.wei, noName, t).text);
+    });
+
     suite.test('季報的白話版與人物查表沿用（不另外一套）', () => {
         assert.equals('sun-ce', chronicleTrend(WORLD_TRENDS.wu, who, t).heroId);
         assert.equals('zhang-fei', chronicleNews(NAMED_GOSSIP['zhang-fei'], who, t).id);
