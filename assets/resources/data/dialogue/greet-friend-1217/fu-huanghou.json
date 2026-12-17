@@ -1,0 +1,15 @@
+{
+ "schema": "greet.v1",
+ "generalId": "fu-huanghou",
+ "lines": {
+  "greet_friend": [
+   "你來了呀，近來可好？",
+   "又見到你了，真叫人安心。",
+   "路上遇著你，心裡暖了不少。"
+  ],
+  "greet_friend_busy": [
+   "見你匆匆，改日再敘。",
+   "不擾你了，保重。"
+  ]
+ }
+}

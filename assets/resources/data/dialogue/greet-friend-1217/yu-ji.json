@@ -1,0 +1,12 @@
+{
+ "schema": "greet.v1",
+ "generalId": "yu-ji",
+ "lines": {
+  "greet_friend": [],
+  "greet_friend_busy": [
+   "你忙，你先忙，我在旁邊給你祝個福。",
+   "看你腳步匆匆，我不攔你，平安就好。",
+   "點個頭就好，改日再聊，願你諸事順利。"
+  ]
+ }
+}

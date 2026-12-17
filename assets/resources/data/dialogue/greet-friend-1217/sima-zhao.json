@@ -1,0 +1,12 @@
+{
+ "schema": "greet.v1",
+ "generalId": "sima-zhao",
+ "lines": {
+  "greet_friend": [],
+  "greet_friend_busy": [
+   "你忙，你忙，我就是路過，點個頭。",
+   "看你在忙，我不打擾了，改天再聊。",
+   "嗯，先忙吧，我隨便走走，沒什麼事。"
+  ]
+ }
+}

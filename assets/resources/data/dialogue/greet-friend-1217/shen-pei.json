@@ -1,0 +1,13 @@
+{
+ "schema": "greet.v1",
+ "generalId": "shen-pei",
+ "lines": {
+  "greet_friend": [
+   "老友來了，今日氣色不錯，進來坐坐吧。"
+  ],
+  "greet_friend_busy": [
+   "看你正忙，不打擾了，改日再敘。",
+   "嗯，我看見你了，事情要緊，去吧。"
+  ]
+ }
+}
