@@ -127,6 +127,10 @@ import type { StreetRewardOutcome, StreetRoster } from '../StreetEntry';
 import type { StreetOpenFacts } from '../StreetOpenGate';
 import { CivilianStreetLayer } from '../../civilian/CivilianStreetLayer';
 import { parseStreetPasserbyBackfillConfig, planStreetPasserbyVisible } from '../../civilian/StreetPasserbyBackfill';
+import { PasserbyTalkLayer } from '../../civilian/PasserbyTalkLayer';
+import { PasserbyArtLoader } from '../../civilian/PasserbyArtLoader';
+import { passerbyPeople, type PasserbyTalkConfig, type TalkRect } from '../../civilian/PasserbyTalkModel';
+import passerbyTalkJson from '../../../../resources/data/street-passerby-talk.json';
 import streetPasserbyJson from '../../../../resources/data/street-passerby-backfill.provisional.json';
 
 const { ccclass } = _decorator;
@@ -147,6 +151,7 @@ const GLOW_DOTS = false;
 /** 雜貨鋪所在場景（life-area-maps／life-practice-hotspots 的 sceneId） */
 const GROCERY_SCENE_ID = 'mkt_grocery';
 const STREET_SCENE_ID = 'mkt_street';
+const PASSERBY_TALK = passerbyTalkJson as PasserbyTalkConfig;
 const SLOT_COUNT = 7;
 /** 街上店家小面板／練習無人提示面板的節點名 */
 const SHOP_PANEL = 'LifeShopPanel';
@@ -309,6 +314,7 @@ export class LifeProtoScene extends Component {
     private artToken = 0;
     private actorLayer!: Node;
     private civilians: CivilianStreetLayer | null = null;
+    private passerbyTalk: PasserbyTalkLayer | null = null;
     private glowLayer!: Node;
     private starsLayer!: Node;
     private snowLayer!: Node;
@@ -493,9 +499,11 @@ export class LifeProtoScene extends Component {
         this.relayout(true);
         this.spawnActors();
         // 市井路人（P23-N04）：排在角色層底下，地面帶上緩步走動
-        this.civilians = CivilianStreetLayer.create(this.worldNode, this.layout.headH * 0.8, undefined, this.actorLayer);
-        this.civilians.place(this.layout.ground);
+        this.civilians = CivilianStreetLayer.create(this.worldNode, passerbyPeople(PASSERBY_TALK), new PasserbyArtLoader(), this.actorLayer);
+        this.placePasserby();
+        this.buildPasserbyTalk();
         this.backfillPasserby();
+        if (!this.opts.visit) this.civilians.setVisible(true);
         this.lighting.enter(this.quarter, slotOfSeq(this.slotSeq));
         this.applyGround();
         this.applySnapshot(true);
@@ -902,7 +910,7 @@ export class LifeProtoScene extends Component {
         const loc = e.getUILocation();
         const local = ui.convertToNodeSpaceAR(new Vec3(loc.x, loc.y, 0));
         const hit = this.actorAt(local.x - this.panX, local.y);
-        if (!hit) return;
+        if (!hit) { this.passerbyTalk?.tap(local.x - this.panX, local.y); return; }
         // 非首訪找人階段：點 Q 頭跳一句台詞泡泡（同一人連點換句）
         if (!visit || !hud || visit.phase !== 'searching') {
             if (visit) this.openTalk(hit); else this.chatBubble(hit);
@@ -1179,17 +1187,56 @@ export class LifeProtoScene extends Component {
         if (text) this.showHintLine(text);
     }
 
+    private placePasserby(): void {
+        const depth = PASSERBY_TALK.depthRel;
+        this.civilians?.place(this.layout.ground, this.layout.headH * PASSERBY_TALK.sizeRel, this.h > this.w ? depth.portrait : depth.landscape);
+    }
+
     /** 路人補位（進街、季度與時段刷新時）：街上武將＋路人數不足目標人數才補 */
     private backfillPasserby(): void {
         if (!this.civilians) return;
         const config = parseStreetPasserbyBackfillConfig(streetPasserbyJson);
         const walkingGenerals = this.actors.filter((a) => a.walker.phase === 'walk').length;
-        // 早午晚人潮不同：直接設定此時段的可見路人數（多的隱藏、不足補建）
+        const cap = PASSERBY_TALK.maxVisible;
+        // 早午晚人潮不同；每個時段換一批人
         this.civilians.setCrowd(planStreetPasserbyVisible({
             cityId: config.defaultCityId,
             slot: slotOfSeq(this.slotSeq),
             walkingGenerals,
-        }, config));
+        }, config, this.h > this.w ? cap.portrait : cap.landscape), this.slotSeq);
+    }
+
+    /** 路人說話（玩家的大街才有）：泡泡排在武將層底下，避開武將、招牌與按鈕 */
+    private buildPasserbyTalk(): void {
+        if (!this.opts.visit || !this.civilians) return;
+        const bubbles = newUiNode('PasserbyTalk', this.worldNode);
+        bubbles.setSiblingIndex(this.actorLayer.getSiblingIndex());
+        const lines = services().dialogue.passerbyLineSource(() => services().i18n.currentLocale,
+            { maxLoaded: PASSERBY_TALK.maxLoadedFiles, recentLimit: PASSERBY_TALK.recentLimit });
+        this.passerbyTalk = new PasserbyTalkLayer(bubbles, this.civilians, lines, PASSERBY_TALK, {
+            view: () => ({ x: -this.w / 2 - this.panX + 12, y: -this.h * 0.35, w: this.w - 24, h: this.h * 0.65 }),
+            avoid: () => this.passerbyAvoidRects(),
+            portrait: () => this.isStreetPortrait(),
+            paused: () => !!(this.talk || this.marriagePage || this.streetEncounter?.busy),
+            clock: () => ({ slotSeq: this.slotSeq, slot: slotOfSeq(this.slotSeq) }),
+        });
+    }
+
+    private passerbyAvoidRects(): TalkRect[] {
+        const hh = this.layout.headH;
+        const out: TalkRect[] = [];
+        for (const a of this.actors) {
+            // 頭上有圖示時連圖示一起避開
+            if (a.view.root.active) out.push({ x: a.walker.x - hh * 0.65, y: a.walker.y - hh * 0.1, w: hh * 1.3, h: hh * (a.activity ? 2 : 1.4) });
+        }
+        out.push(...(this.signs?.signRects() ?? []));
+        // 這些掛在畫面上、不跟著街滑動，換算成街的座標
+        for (const n of [this.btnCityMap, this.btnFind, this.btnWorks, this.sceneLineBg, this.swipeHint?.node]) {
+            if (!n?.active) continue;
+            const s = n.getComponent(UITransform)!.contentSize;
+            out.push({ x: n.position.x - this.panX, y: n.position.y, w: s.width, h: s.height });
+        }
+        return out;
     }
 
     private advanceSeason(): void {
@@ -1229,6 +1276,7 @@ export class LifeProtoScene extends Component {
     private onSwitched(r: SceneSwitchResult): void {
         const area = r.areaId;
         this.practiceSceneId = r.sceneId;
+        this.passerbyTalk?.setOnStreet(this.isPlayerStreet());
         this.panMoved = 0;
         // 進出直式大街時世界寬度會變，重排一次
         const wantW = this.isStreetPortrait() ? portraitStreetWidth(this.w, this.h) : this.w;
@@ -1313,7 +1361,9 @@ export class LifeProtoScene extends Component {
         placeBox(this.artNode, -ww / 2, -h / 2, ww, h);
         placeBox(this.skyBox, -ww / 2, -h / 2, ww, h);
         placeBox(this.groundBox, L.ground.x, L.ground.y, L.ground.w, L.ground.h);
-        this.civilians?.place(L.ground);
+        this.placePasserby();
+        this.passerbyTalk?.hideAll();
+        this.backfillPasserby(); // 轉橫轉直時人數上限不同
         L.cells.forEach((c, i) => {
             placeBox(this.yardBoxes[i], c.yard.x, c.yard.y, c.yard.w, c.yard.h);
             const b = c.building;
@@ -1922,6 +1972,7 @@ export class LifeProtoScene extends Component {
         this.hud?.tick(dt);
         this.stepActors(dt);
         this.civilians?.tick(dt);
+        this.passerbyTalk?.tick(dt);
         this.anim.update(dt);
         this.symbols.tick(dt);
         this.lighting.update(dt);
@@ -2126,6 +2177,9 @@ export class LifeProtoScene extends Component {
     public onDestroy(): void {
         this.closeTalk();
         this.streetEncounter?.close();
+        this.passerbyTalk?.dispose();
+        this.passerbyTalk = null;
+        this.civilians?.dispose();
         this.releaseSceneArt();
         for (const tex of this.headTextures) tex.decRef();
         this.headTextures.length = 0;

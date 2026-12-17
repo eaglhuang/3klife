@@ -1,0 +1,20 @@
+{
+  "schema": "street-passerby-talk.v1",
+  "note": "市井大街路人的職業與說話設定。segments 由左到右把整條街切成五段（to＝段尾，0～1），每種職業一位固定的路人，站在自己那一段。Q 頭圖 life/passerby/passerby_<職業>，沒有圖的職業不出現。",
+  "maxVisible": { "landscape": 6, "portrait": 4 },
+  "sizeRel": 0.9,
+  "depthRel": { "landscape": [0.6, 0.85], "portrait": [0.85, 1.15] },
+  "maxBubbles": 2,
+  "recentLimit": 3,
+  "maxLoadedFiles": 6,
+  "chatterSec": [5, 9],
+  "showSec": { "base": 2.5, "perChar": 0.06, "max": 7 },
+  "fontPx": { "landscape": 28, "portrait": 30 },
+  "segments": [
+    { "venueId": "mkt_grocery", "to": 0.22, "occupations": ["street_vendor", "farmer", "porter"] },
+    { "venueId": "mkt_teahouse", "to": 0.42, "occupations": ["teahouse_keeper", "storyteller", "elder", "student"] },
+    { "venueId": "mkt_smithy", "to": 0.62, "occupations": ["blacksmith", "patrol_soldier", "gate_guard"] },
+    { "venueId": "mkt_tavern", "to": 0.81, "occupations": ["tavern_owner", "innkeeper", "fisher"] },
+    { "venueId": "mkt_pharmacy", "to": 1, "occupations": ["herb_shop", "weaver", "villager"] }
+  ]
+}
