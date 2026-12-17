@@ -1,0 +1,15 @@
+{
+ "schema": "trade.v1",
+ "generalId": "wang-yi",
+ "lines": {
+  "open_shop": [],
+  "buy_goods": [
+   "家裡正缺這個，妾身收下，銀錢當場點清。"
+  ],
+  "sell_goods": [
+   "這東西妾身親手點過數，您放心帶回去用。",
+   "您要得急，妾身就替您多備一份，絕不誤事。"
+  ],
+  "haggle": []
+ }
+}
