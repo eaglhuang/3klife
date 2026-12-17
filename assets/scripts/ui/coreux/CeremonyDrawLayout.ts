@@ -17,7 +17,7 @@ const art = (path: string, r: UxRect): UxItem => ({ k: 'image', path, bright: 1,
 export const CEREMONY_DRAW_ART_SIZE = { tube: { w: 768, h: 1024 }, stick: { w: 128, h: 768 }, paper: { w: 1024, h: 640 } } as const;
 const TUBE_TAG = { x: 0.41, y: 0.44, w: 0.17, h: 0.35 };
 /** 籤紙上紅框內可寫字的範圍（比例） */
-const PAPER_INNER = { x: 0.12, y: 0.2, w: 0.76, h: 0.6 };
+const PAPER_INNER = { x: 0.12, y: 0.2, w: 0.76, h: 0.54 };
 const tubeRatio = (view: CeremonyDrawView): number => (view.art.tube ? CEREMONY_DRAW_ART_SIZE.tube.w / CEREMONY_DRAW_ART_SIZE.tube.h : 0.5);
 type Screen = { frame: UxFrame; items: UxItem[] };
 const isCjk = (text: string): boolean => /[぀-鿿]/.test(text);
