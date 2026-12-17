@@ -14,7 +14,7 @@ import { destroyAlive, isAlive, runAllSafely } from '../../core/world/SafeTeardo
 import type { SeasonShowStartOptions } from './SeasonShowLayer';
 import type { WorldGeo } from './anim/WorldMapContracts';
 import { cityName } from './anim/WorldMapCityNames';
-import { cityZhFallback } from '../../../core/world/CityZhNames';
+import { cityZhFallback } from '../../core/world/CityZhNames';
 import { nationName } from './anim/WorldMapNationNames';
 import { WorldMapFaces } from './anim/WorldMapQFaces';
 import { tr } from './anim/WorldMapI18n';
