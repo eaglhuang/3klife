@@ -206,6 +206,8 @@ export class BattleScene extends Component {
   /** 直拿手機時停在這裡：載入、戰鬥計時與教學都等轉橫才開始 */
   private async _waitForLandscape(): Promise<void> {
     if (!this._rotateGate?.blocking) return;
+    // 提醒頁等轉橫時先收起載入進度條（開場就 begin 了，會露出 0%）；轉橫後再接上
+    SceneLoadProgress.complete();
     // 攻城戰進場前大廳已扣主將壽命（LobbyScene._enterBattle），離場不退，要先講清楚
     const params = this._resolveBattleParams();
     const encounter = await loadEncounter(params.encounterId).catch(() => null);
@@ -224,6 +226,7 @@ export class BattleScene extends Component {
     if (hidden) hidden.opacity = 0;
     const canvas = this.getCanvasNode();
     if (canvas) this._startupGate = BattleStartupInputGate.attach(canvas);
+    SceneLoadProgress.begin(battleTr('battle.scene.preparing', '正在準備戰鬥'), 7);
   }
 
   async start(): Promise<void> {
