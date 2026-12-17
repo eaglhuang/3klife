@@ -328,7 +328,7 @@ export function createIssue2159BattleHudRetreatFixesSuite(): TestSuite {
 
         const openBody = src.slice(openIdx, openIdx + 900);
         assert.contains(openBody, 'const report = this._isNewPlayer || this._isOpeningInProgress() ? null : this._dailyReport;');
-        assert.contains(openBody, 'if (report) this._coreUxWire().openDaily();');
+        assert.contains(openBody, 'if (report && !this._coreUxWire().openDaily()) this._quietDailyReport();');
 
         const completeIdx = src.indexOf('SceneLoadProgress.complete();');
         const openCallIdx = src.indexOf('this._openDailyReportIfPending();');

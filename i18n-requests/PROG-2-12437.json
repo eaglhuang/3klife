@@ -1,0 +1,12 @@
+{
+  "task": "PROG-2-12437",
+  "requests": [
+    {
+      "key": "ui.rival.campaign.limit",
+      "zhTW": "這一季已經打了 {0} 場，下一季再來。",
+      "screen": "rival",
+      "maxWidth": 20,
+      "note": "征伐每季次數用完時的說明（按鈕同時變灰）；白話；大括號是數字（目前 2）"
+    }
+  ]
+}

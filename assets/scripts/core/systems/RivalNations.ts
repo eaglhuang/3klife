@@ -105,6 +105,10 @@ export interface NationState {
     readonly proposalBlockedUntil?: number;
     /** 毀約後到這一季之前不可重新結盟（AllianceTreaty） */
     readonly rejoinBlockedUntil?: number;
+    /** 最近一次對這國征伐的季序號（RivalCampaignQuota，每季次數上限）；舊存檔缺漏＝本季 0 次 */
+    readonly campaignSeason?: number;
+    /** 該季對這國征伐了幾次；全部勢力加總才是玩家本季用掉的次數 */
+    readonly campaignCount?: number;
 }
 
 /** 招募擲骰的獨立亂數（依勢力與季數定種子），不消耗局內亂數流，免得改動其他既有擲骰結果 */
@@ -579,6 +583,9 @@ export function normalizeRivalWorld(raw: unknown): RivalWorld {
                     : {}),
                 ...(typeof s.tradeRefreshSeason === 'number' && Number.isFinite(s.tradeRefreshSeason)
                     ? { tradeRefreshSeason: Math.floor(s.tradeRefreshSeason) }
+                    : {}),
+                ...(typeof s.campaignSeason === 'number' && Number.isFinite(s.campaignSeason)
+                    ? { campaignSeason: Math.floor(s.campaignSeason), campaignCount: Math.max(0, Math.floor(num(s.campaignCount, 0))) }
                     : {}),
                 ...(typeof s.giftLetterSeason === 'number' && Number.isFinite(s.giftLetterSeason)
                     ? { giftLetterSeason: Math.floor(s.giftLetterSeason), giftLetterCount: Math.max(0, Math.floor(num(s.giftLetterCount, 0))) }

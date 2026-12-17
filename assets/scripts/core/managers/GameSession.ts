@@ -4900,9 +4900,14 @@ export class GameSession implements AcademyRecordPort {
 
     /** 名冊中戰力最高的 3 位在世武將：出征與迎戰的預設陣容 */
     public rivalBattleSquad(): BattleGeneral[] {
+        return this.rivalBattleSquadWithIds().map(({ name, str, int, lea }) => ({ name, str, int, lea }));
+    }
+
+    /** 同上，多帶武將 id（新征伐畫面畫頭像用）；人選與順序與 rivalBattleSquad 完全相同 */
+    public rivalBattleSquadWithIds(): Array<BattleGeneral & { readonly id: string }> {
         return this._roster.getAll()
             .filter((g) => g.status !== 'dead' && !this._assignBlocked(g.id, 'sortie'))
-            .map((g) => ({ name: g.name, str: g.str ?? 0, int: g.int ?? 0, lea: g.lea ?? 0 }))
+            .map((g) => ({ id: g.id, name: g.name, str: g.str ?? 0, int: g.int ?? 0, lea: g.lea ?? 0 }))
             .sort((a, b) => generalPower(b) - generalPower(a))
             .slice(0, 3);
     }

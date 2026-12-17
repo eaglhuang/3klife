@@ -48,7 +48,7 @@ export function createGachaDuplicateRoutingSuite(): TestSuite {
         ]);
         const view = ctrl.getView();
         assert.equals(false, view.enabled.btnDupInfusion);
-        assert.equals('未裝配英靈卡，無法灌注', view.texts.dupInfusionLabel);
+        assert.equals('還沒有英靈卡，不能選', view.texts.dupInfusionLabel);
         assert.equals(false, ctrl.choose('infusion'));
         assert.isTrue(ctrl.getView().texts.dupSubtitle.includes('趙雲'));
         ctrl.choose('rebirth');

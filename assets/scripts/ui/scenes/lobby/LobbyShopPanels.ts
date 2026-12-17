@@ -4,14 +4,11 @@
  * LobbyScene keeps one-line delegating methods with the original names.
  */
 import type { Node } from 'cc';
-import { WAREHOUSE_EXPANSION_ITEM } from '../../../core/managers/GameSession';
 import { services } from '../../../core/managers/ServiceLoader';
-import { warehouseExpandGemCost } from '../../../core/systems/WarehouseCapacity';
 import { ITEM_SHOP_OFFERS } from '../../../core/systems/ItemShopPricing';
 import type { UIScreenPreviewHost } from '../../components/UIScreenPreviewHost';
 import { applyFlowView } from '../../core/NurtureFlowViewApplier';
 import { ShopMainController } from '../../core/ShopMainController';
-import { WarehousePanelController } from '../../core/WarehousePanelController';
 import type { ScreenButtonBinding } from './LobbyConstants';
 
 /** What the Shop panels need from the scene (implemented by LobbyScene). */
@@ -28,59 +25,10 @@ export interface LobbyShopContext {
 }
 
 export class LobbyShopPanels {
-    warehouseHost: UIScreenPreviewHost | null = null;
     shopMainHost: UIScreenPreviewHost | null = null;
-    private _warehouse: WarehousePanelController | null = null;
     private _shopMain: ShopMainController | null = null;
 
     constructor(private readonly ctx: LobbyShopContext) {}
-
-    async mountWarehouse(): Promise<void> {
-        const warehouse = new WarehousePanelController({
-            usedSlots: () => services().session.warehouseUsedSlots,
-            expansions: () => services().session.warehouseExpansions,
-            storedRecords: () => services().session.inventoryRecords.filter((record) => !record.equippedBy),
-            setLocked: (inventoryId, locked) => services().session.setInventoryLocked(inventoryId, locked),
-            expand: () => {
-                const cost = warehouseExpandGemCost(services().session.warehouseExpansions);
-                if (!this.ctx.spendGems(cost)) {
-                    services().event.emit('SHOW_TOAST', { message: `玉璧不足：擴容需要 ${cost} 玉璧`, duration: 2 });
-                    return false;
-                }
-                void this.ctx.grantItem(WAREHOUSE_EXPANSION_ITEM, 1, 'SHOP');
-                return true;
-            },
-        });
-        this._warehouse = warehouse;
-        this.warehouseHost = await this.ctx.mountPreviewScreenHost('WarehouseHost', 'warehouse-panel-screen', [
-            { buttonId: 'btnClose', handler: () => { if (this.warehouseHost) this.warehouseHost.node.active = false; } },
-            { buttonId: 'btnWarehouseExpand', handler: () => { warehouse.expandSelected(); this.refreshWarehouse(); } },
-            { buttonId: 'btnWarehouseSort', handler: () => { warehouse.cycleSort(); this.refreshWarehouse(); } },
-            { buttonId: 'btnWarehousePrev', handler: () => { warehouse.moveSelection(-1); this.refreshWarehouse(); } },
-            { buttonId: 'btnWarehouseNext', handler: () => { warehouse.moveSelection(1); this.refreshWarehouse(); } },
-            { buttonId: 'btnWarehouseLock', handler: () => { warehouse.toggleLockSelected(); this.refreshWarehouse(); } },
-        ]);
-        this.warehouseHost.node.active = false;
-    }
-
-    openWarehouse(): void {
-        const host = this.warehouseHost;
-        if (!host) {
-            this.ctx.showNotOpenYet();
-            return;
-        }
-        host.node.active = true;
-        this.ctx.bringNodeToFront(host.node);
-        this.refreshWarehouse();
-    }
-
-    refreshWarehouse(): void {
-        const binder = this.warehouseHost?.binder;
-        if (!binder || !this._warehouse || !this.warehouseHost?.node.active) {
-            return;
-        }
-        applyFlowView(binder, this._warehouse.getFlowView());
-    }
 
     async mountShopMain(): Promise<void> {
         this._shopMain = new ShopMainController({

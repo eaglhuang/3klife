@@ -2,7 +2,7 @@
  * LobbyPopupLayer.test.ts — 大廳彈窗層序：彈窗永遠在殿內之上（PROG-2-11137）
  */
 import { assert, TestSuite } from './TestRunner';
-import { isPopupCovered, planPopupsAboveHall, type LobbyLayerChild } from '../assets/scripts/ui/scenes/LobbyPopupLayer';
+import { isDecisionPopupOpen, isPopupCovered, planPopupsAboveHall, type LobbyLayerChild } from '../assets/scripts/ui/scenes/LobbyPopupLayer';
 
 const on = (name: string): LobbyLayerChild => ({ name, active: true });
 const off = (name: string): LobbyLayerChild => ({ name, active: false });
@@ -72,6 +72,14 @@ export function createLobbyPopupLayerSuite(): TestSuite {
         assert.isFalse(isPopupCovered([on('LobbyHallHost'), on('PrisonerPopupHost')], 'PrisonerPopupHost'));
         assert.isFalse(isPopupCovered([on('LobbyHallHost'), on('PrisonerPopupHost'), on('ToastContainer')], 'PrisonerPopupHost'));
         assert.isTrue(isPopupCovered([on('PrisonerPopupHost'), off('LobbyHallHost'), on('DailyReportHost')], 'PrisonerPopupHost'), '別的彈窗在上面也算蓋住');
+    });
+
+    suite.test('isDecisionPopupOpen：俘虜、紅顏路線、提親任一開著 → 日報不自己跳出來；都沒開或只是關著 → 可以開', () => {
+        assert.isTrue(isDecisionPopupOpen([on('LobbyHallHost'), on('PrisonerPopupHost')]));
+        assert.isTrue(isDecisionPopupOpen([on('DaughterRouteHost')]));
+        assert.isTrue(isDecisionPopupOpen([on('MarriageProposalHost'), on('DailyDispatchPage')]));
+        assert.isFalse(isDecisionPopupOpen([off('PrisonerPopupHost'), on('LobbyHallHost')]), '俘虜窗收著不算');
+        assert.isFalse(isDecisionPopupOpen([on('LobbyHallHost'), on('DailyDispatchPage')]));
     });
 
     return suite;
