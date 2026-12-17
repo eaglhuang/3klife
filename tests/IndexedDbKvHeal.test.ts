@@ -49,15 +49,23 @@ export function createIndexedDbKvHealSuite(): TestSuite {
 
     suite.test('零 store 的舊庫（v1、無任何 store）：升版補建 kv，版本變 2', async () => {
         const fake = fakeFactory({ version: 1, stores: new Map() });
-        const db = await openKvDatabase(fake.factory, '3KLifeData', 1);
+        const db = await openKvDatabase(fake.factory, '3KLifeData');
         assert.isTrue(db.objectStoreNames.contains('kv'), '補建 kv');
         assert.equals(2, fake.state()!.version, '升一版');
+    });
+
+    suite.test('已補建過的庫（v2 有 kv）再開：不報 VersionError、不再升版', async () => {
+        const kv: Store = new Map([['save', { ok: true }]]);
+        const fake = fakeFactory({ version: 2, stores: new Map([['kv', kv]]) });
+        const db = await openKvDatabase(fake.factory, '3KLifeData');
+        assert.isTrue(db.objectStoreNames.contains('kv'));
+        assert.equals(2, fake.state()!.version, '版本保持 2');
     });
 
     suite.test('正常的 kv 庫：不升版、資料原樣保留', async () => {
         const kv: Store = new Map([['save', { ok: true }]]);
         const fake = fakeFactory({ version: 1, stores: new Map([['kv', kv]]) });
-        const db = await openKvDatabase(fake.factory, '3KLifeData', 1);
+        const db = await openKvDatabase(fake.factory, '3KLifeData');
         assert.isTrue(db.objectStoreNames.contains('kv'));
         assert.equals(1, fake.state()!.version, '版本不變');
         assert.equals(true, (kv.get('save') as { ok: boolean }).ok, '資料仍在');
@@ -66,7 +74,7 @@ export function createIndexedDbKvHealSuite(): TestSuite {
     suite.test('有資料的舊庫（無 kv 但有其他 store）：補 kv，既有資料一筆不刪', async () => {
         const legacy: Store = new Map([['slot-1', { name: '舊存檔' }]]);
         const fake = fakeFactory({ version: 1, stores: new Map([['legacy', legacy]]) });
-        const db = await openKvDatabase(fake.factory, '3KLifeData', 1);
+        const db = await openKvDatabase(fake.factory, '3KLifeData');
         assert.isTrue(db.objectStoreNames.contains('kv'), '補建 kv');
         assert.isTrue(fake.state()!.stores.has('legacy'), '舊 store 仍在');
         assert.equals('舊存檔', (legacy.get('slot-1') as { name: string }).name, '舊資料仍在');
@@ -74,7 +82,7 @@ export function createIndexedDbKvHealSuite(): TestSuite {
 
     suite.test('全新空庫：建立 kv 即可，不需二次升版', async () => {
         const fake = fakeFactory(null);
-        const db = await openKvDatabase(fake.factory, '3KLifeData', 1);
+        const db = await openKvDatabase(fake.factory, '3KLifeData');
         assert.isTrue(db.objectStoreNames.contains('kv'));
         assert.equals(1, fake.state()!.version);
     });
