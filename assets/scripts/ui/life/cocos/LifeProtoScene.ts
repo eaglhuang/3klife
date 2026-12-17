@@ -11,7 +11,7 @@
  * 底圖全是純色方塊（Codex 大圖還沒交）。節點全部重用：Q 頭走物件池、符號走子精靈池、列表列走列池。
  * 除錯：左上兩顆按鈕切時段、切季節；右上下方一行統計（Q 頭數、符號數）。
  */
-import { _decorator, Color, Component, EventTouch, Label, Node, resources, Sprite, SpriteFrame, sys, Texture2D, UIOpacity, UITransform, Vec3, Widget } from 'cc';
+import { _decorator, Color, Component, EventTouch, JsonAsset, Label, Node, resources, Sprite, SpriteFrame, sys, Texture2D, UIOpacity, UITransform, Vec3, Widget } from 'cc';
 import { LifeFirstVisitHintView } from './LifeFirstVisitHintView';
 import { LifeTreasuryBar } from './LifeTreasuryBar';
 import { LifeStreetTopBar } from './LifeStreetTopBar';
@@ -138,8 +138,8 @@ import { UxPage } from '../../coreux/UxPage';
 import { shopRosterScreen, type ShopRosterView } from '../../coreux/ShopRosterLayout';
 import { SHOP_ROSTER_ENABLED, shopRoster } from '../LifeShopRoster';
 import {
-    classifyGrabDrop, GRAB_IDLE, pairKey, stepGrabGesture,
-    type GrabCandidate, type GrabDropConfig, type GrabGesture, type GrabOutcome,
+    classifyGrabDrop, GRAB_IDLE, grabLineSituation, pairKey, pickGrabLine, stepGrabGesture,
+    type GrabCandidate, type GrabDropConfig, type GrabGesture, type GrabLineFile, type GrabOutcome,
 } from '../LifeGrabDrop';
 import lifeGrabDropJson from '../../../../resources/data/life-grab-drop.json';
 import { shopKeeperBusyFallback, shopKeeperSurname } from './LifeShopKeeperText';
@@ -294,6 +294,9 @@ export class LifeProtoScene extends Component {
     /** 長按抓起那一下的手指放開不算丟下 */
     private grabIgnoreEnd = false;
     private grabCooldowns = new Map<string, number>();
+    /** 中台的抓放台詞檔（每人一檔）：null＝讀不到，用備援 */
+    private grabFiles = new Map<string, GrabLineFile | null>();
+    private grabSeq = 0;
     private btnBack: Node | null = null;
     /** 右上角府庫條（黃金、銀兩）；設定讀取失敗時為 null */
     private treasuryBar: LifeTreasuryBar | null = null;
@@ -1382,12 +1385,32 @@ export class LifeProtoScene extends Component {
     }
 
     private beginGrab(a: Actor): void {
+        this.loadGrabFile(this.realIdOfActor(a.id));
         this.grabbedActor = a;
         this.grabOrigin = { x: a.walker.x, y: a.walker.y };
         this.grabClock = 0;
         this.grabIgnoreEnd = true;
         a.view.root.setScale(1.15, 1.15, 1);
         this.flashActor(a);
+        const pu = this.grabLine(a, 'picked_up', null);
+        if (pu) services().event.emit('SHOW_TOAST', { message: `${this.nameOf(a.id)}：${pu}`, duration: 2.0 });
+    }
+
+    /** 讀中台的抓放台詞檔：data/grabdrop/<武將 id>；讀不到記為 null，之後一律用備援 */
+    private loadGrabFile(realId: string): void {
+        if (this.grabFiles.has(realId)) return;
+        this.grabFiles.set(realId, null);
+        resources.load(`data/grabdrop/${realId}`, JsonAsset, (err, asset) => {
+            if (err || !asset) return;
+            this.grabFiles.set(realId, asset.json as GrabLineFile);
+        });
+    }
+
+    /** 抓放台詞：有檔用檔，沒有用備援（備援寫在 cocos 層，不寫死在純邏輯） */
+    private grabLine(a: Actor, situation: string | null, fallback: string | null): string | null {
+        const file = this.grabFiles.get(this.realIdOfActor(a.id)) ?? null;
+        const picked = situation ? pickGrabLine(file, situation, this.grabSeq++) : null;
+        return picked ?? fallback;
     }
 
     private endGrabVisual(): void {
@@ -1402,6 +1425,8 @@ export class LifeProtoScene extends Component {
     private cancelGrab(): void {
         const a = this.grabbedActor;
         if (a) {
+            const line = this.grabLine(a, 'cancelled', null);
+            if (line) services().event.emit('SHOW_TOAST', { message: `${this.nameOf(a.id)}：${line}`, duration: 2.0 });
             a.walker.x = this.grabOrigin.x;
             a.walker.y = this.grabOrigin.y;
             a.view.root.setPosition(a.walker.x, a.walker.y, 0);
@@ -1445,7 +1470,7 @@ export class LifeProtoScene extends Component {
                 const target = this.actors.find((t) => t.id === o.targetId);
                 this.chatTaps.set(a.id, n + 1);
                 stay();
-                say(a, this.t(actorChatKey(a.id, n)));
+                say(a, this.grabLine(a, grabLineSituation(o, o.relation), this.t(actorChatKey(a.id, n))) ?? '');
                 if (target) {
                     this.flashActor(target);
                     this.grabCooldowns.set(pairKey(a.id, o.targetId), cfg.pairCooldownSec);
@@ -1454,11 +1479,11 @@ export class LifeProtoScene extends Component {
             }
             case 'venue_refuse':
                 home();
-                say(a, this.tr('life.grab.refuse', '這地方我不去，你們慢慢逛。'));
+                say(a, this.grabLine(a, grabLineSituation(o), this.tr('life.grab.refuse', '這地方我不去，你們慢慢逛。')) ?? '');
                 return;
             case 'venue_enter':
                 stay();
-                say(a, this.tr('life.grab.enter', '進去看看。'));
+                say(a, this.grabLine(a, grabLineSituation(o), this.tr('life.grab.enter', '進去看看。')) ?? '');
                 return;
             case 'venue_meet': {
                 stay();
@@ -1477,7 +1502,7 @@ export class LifeProtoScene extends Component {
                 say(a, this.tr('life.grab.busy', '他正忙，改天再說。'));
                 return;
             case 'none':
-                if (o.reason === 'no_target') { stay(); say(a, this.tr('life.grab.nothing', '放在這兒了。')); return; }
+                if (o.reason === 'no_target') { stay(); say(a, this.grabLine(a, grabLineSituation(o), this.tr('life.grab.nothing', '放在這兒了。')) ?? ''); return; }
                 home();
                 return;
         }

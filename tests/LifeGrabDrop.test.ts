@@ -6,6 +6,7 @@ import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import {
     classifyGrabDrop, GRAB_IDLE, pairKey, pickGrabTarget, stepGrabGesture,
+    grabLineSituation, pickGrabLine, type GrabLineFile, type GrabOutcome,
     type GrabCandidate, type GrabDropConfig, type GrabGesture, type GrabSource,
 } from '../assets/scripts/ui/life/LifeGrabDrop';
 
@@ -114,6 +115,37 @@ export function createLifeGrabDropSuite(): TestSuite {
         let s = stepGrabGesture(GRAB_IDLE, { type: 'press' }, CFG).state;
         s = stepGrabGesture(s, { type: 'move', dist: CFG.dragSlopDesign + 5 }, CFG).state;
         assert.equals(stepGrabGesture(s, { type: 'release' }, CFG).action, 'none');
+    });
+
+    return suite;
+}
+
+export function createLifeGrabLinesSuite(): TestSuite {
+    const suite = new TestSuite('LifeGrabLines（抓放台詞選取；PM 17:35 下一件）');
+
+    suite.test('茶館拒絕只配茶館的情境，不配酒館句', () => {
+        const teaDislike: GrabOutcome = { kind: 'venue_refuse', venueId: 'mkt_teahouse' };
+        assert.equals('place_dislike.teahouse', grabLineSituation(teaDislike) ?? '');
+        const wineDislike: GrabOutcome = { kind: 'venue_refuse', venueId: 'mkt_tavern' };
+        assert.equals('place_dislike.tavern', grabLineSituation(wineDislike) ?? '');
+    });
+
+    suite.test('情境對照：交談依關係、物品帶類別、入口與落空', () => {
+        assert.equals('talk_friend', grabLineSituation({ kind: 'talk', targetId: 'x', relation: 'friend' }, 'friend') ?? '');
+        assert.equals('talk_rival', grabLineSituation({ kind: 'talk', targetId: 'x', relation: 'rival' }, 'rival') ?? '');
+        assert.equals('item_wine', grabLineSituation({ kind: 'item_look', itemId: 'j', itemCategory: 'wine' }) ?? '');
+        assert.equals('gate_pass', grabLineSituation({ kind: 'entrance_pass', entranceId: 'g' }) ?? '');
+        assert.equals('dropped_nothing', grabLineSituation({ kind: 'none', reason: 'no_target' }) ?? '');
+        assert.isTrue(grabLineSituation({ kind: 'none', reason: 'cooldown' }) === null);
+    });
+
+    suite.test('挑句：有檔就輪替，沒檔或沒有該情境回傳 null（用備援）', () => {
+        const file: GrabLineFile = { generalId: 'zhao_yun', lines: { 'place_dislike.teahouse': ['我不愛喝茶。', '茶太淡了。'] } };
+        assert.equals('我不愛喝茶。', pickGrabLine(file, 'place_dislike.teahouse', 0) ?? '');
+        assert.equals('茶太淡了。', pickGrabLine(file, 'place_dislike.teahouse', 1) ?? '');
+        assert.equals('我不愛喝茶。', pickGrabLine(file, 'place_dislike.teahouse', 2) ?? '');
+        assert.isTrue(pickGrabLine(file, 'place_like.tavern', 0) === null);
+        assert.isTrue(pickGrabLine(null, 'talk_friend', 0) === null);
     });
 
     return suite;
