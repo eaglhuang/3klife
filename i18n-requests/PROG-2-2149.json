@@ -73,7 +73,7 @@
     },
     {
       "key": "life.wedding_guest.bless_line",
-      "zhTW": "恭喜恭喜，祝你們白頭偕老！",
+      "zhTW": "恭喜恭喜，祝你白頭偕老！",
       "screen": "life",
       "maxWidth": 12,
       "note": "大街走過去聊／喜宴賓客小窗；賓客祝賀台詞"
@@ -87,7 +87,7 @@
     },
     {
       "key": "life.wedding_guest.chat_line",
-      "zhTW": "今天人多，連茶都不夠喝了。",
+      "zhTW": "今天人多，茶都不夠喝。",
       "screen": "life",
       "maxWidth": 12,
       "note": "大街走過去聊／喜宴賓客小窗；賓客聊天台詞"
