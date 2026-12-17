@@ -1,0 +1,19 @@
+{
+  "task": "PROG-2-12394",
+  "requests": [
+    {
+      "key": "life.work.work_pottery_4_colored",
+      "zhTW": "彩繪陶壺",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活技能作品名（陶藝四階）。原名「三彩陶壺」，三彩是唐代，改為彩繪陶壺。"
+    },
+    {
+      "key": "life.work.work_paper_making_4_hemp",
+      "zhTW": "細緻麻紙",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活技能作品名（造紙四階）。原名「細緻宣紙」，改為麻紙。"
+    }
+  ]
+}
