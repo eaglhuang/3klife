@@ -1,0 +1,103 @@
+{
+  "task": "PROG-2-12465",
+  "requests": [
+    {
+      "key": "ui.captive.title",
+      "zhTW": "俘虜處置",
+      "screen": "captive",
+      "maxWidth": 7,
+      "note": "俘虜處置頁用字。"
+    },
+    {
+      "key": "ui.captive.opt.persuade",
+      "zhTW": "招降",
+      "screen": "captive",
+      "maxWidth": 7,
+      "note": "俘虜處置頁用字。"
+    },
+    {
+      "key": "ui.captive.opt.release",
+      "zhTW": "放走",
+      "screen": "captive",
+      "maxWidth": 7,
+      "note": "俘虜處置頁用字。"
+    },
+    {
+      "key": "ui.captive.opt.imprison",
+      "zhTW": "關起來",
+      "screen": "captive",
+      "maxWidth": 7,
+      "note": "俘虜處置頁用字。"
+    },
+    {
+      "key": "ui.captive.go",
+      "zhTW": "確定處置",
+      "screen": "captive",
+      "maxWidth": 7,
+      "note": "俘虜處置頁用字。"
+    },
+    {
+      "key": "ui.captive.chance",
+      "zhTW": "招降機會：{0}",
+      "screen": "captive",
+      "maxWidth": 8,
+      "note": "俘虜處置頁；{0} 為「高／中等／低／不肯投降」。"
+    },
+    {
+      "key": "ui.captive.chance.high",
+      "zhTW": "高",
+      "screen": "captive",
+      "maxWidth": 7,
+      "note": "俘虜處置頁用字。"
+    },
+    {
+      "key": "ui.captive.chance.mid",
+      "zhTW": "中等",
+      "screen": "captive",
+      "maxWidth": 7,
+      "note": "俘虜處置頁用字。"
+    },
+    {
+      "key": "ui.captive.chance.low",
+      "zhTW": "低",
+      "screen": "captive",
+      "maxWidth": 7,
+      "note": "俘虜處置頁用字。"
+    },
+    {
+      "key": "ui.captive.chance.none",
+      "zhTW": "不肯投降",
+      "screen": "captive",
+      "maxWidth": 7,
+      "note": "俘虜處置頁用字。"
+    },
+    {
+      "key": "ui.captive.line.0",
+      "zhTW": "輸了就是輸了，要怎麼處置，你說吧。",
+      "screen": "captive",
+      "maxWidth": 20,
+      "note": "俘虜處置頁用字。"
+    },
+    {
+      "key": "ui.captive.line.1",
+      "zhTW": "下次再打，我可不會輸給你。",
+      "screen": "captive",
+      "maxWidth": 20,
+      "note": "俘虜處置頁用字。"
+    },
+    {
+      "key": "ui.captive.line.2",
+      "zhTW": "先說好，我吃得很多，關著我很花錢。",
+      "screen": "captive",
+      "maxWidth": 20,
+      "note": "俘虜處置頁用字。"
+    },
+    {
+      "key": "ui.captive.line.3",
+      "zhTW": "你的兵還真能打，我服氣。",
+      "screen": "captive",
+      "maxWidth": 20,
+      "note": "俘虜處置頁用字。"
+    }
+  ]
+}

@@ -87,6 +87,8 @@ export class PrisonerDisposalController {
 
     get phase(): DisposalPhase { return this._phase; }
     get selected(): PowDecision | null { return this._selected; }
+    /** 剛發生的事要說的話；還沒動作時是空字串 */
+    get speech(): string { return this._speech; }
     get targetUid(): string | null { return this._resolve()?.record.targetUid ?? null; }
     /** 結果頁「看看他」要開的武將 id（只有加入麾下才有） */
     get joinedGeneralId(): string | null {
@@ -180,7 +182,8 @@ export class PrisonerDisposalController {
         const military = this._deps.session.military;
         const slots = prisonCapacityOf(this._deps.session.territoryLevel ?? 1);
         const resultRecord = this._result?.resolution.record ?? null;
-        const shown = current?.record ?? resultRecord;
+        // 結果頁講的是剛處置完的那位，不是清單上的下一位
+        const shown = resultRecord ?? current?.record;
         const position = current ? list.findIndex((p) => p.record.targetUid === current.record.targetUid) + 1 : 0;
 
         const texts: Record<string, string> = {
