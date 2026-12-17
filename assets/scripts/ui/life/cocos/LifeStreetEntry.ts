@@ -101,11 +101,12 @@ export class LifeStreetEntryButton extends Component {
         const w = root.addComponent(Widget);
         w.isAlignRight = true;
         w.isAlignBottom = true;
-        w.isAbsoluteRight = false;
-        w.isAbsoluteBottom = false;
+        w.isAbsoluteRight = isPortrait();
+        w.isAbsoluteBottom = isPortrait();
         // 橫屏：右緣 2%、下緣 11.5%；直屏：右緣 20px、與推進一季（下緣 166px、高 120）同一排
-        w.right = isPortrait() ? 20 / 1080 : 0.02;
-        w.bottom = isPortrait() ? 166 / 1920 : 0.115;
+        // 直屏可視高度隨手機長寬比變動（不是固定 1920），要用與版面「推進一季」相同的絕對距離才會同高同底線
+        w.right = isPortrait() ? 20 : 0.02;
+        w.bottom = isPortrait() ? 166 : 0.115;
         w.alignMode = Widget.AlignMode.ALWAYS;
         w.updateAlignment();
 

@@ -2,7 +2,7 @@
 // 純邏輯、不碰 cc：資料檔 resources/data/screen-orientation-tiers.json（鍵＝Canvas 子節點名稱）。
 import tiersJson from '../../../resources/data/screen-orientation-tiers.json';
 
-/** portrait＝直拿可用；scalable＝橫式縮放後勉強可用（不擋）；landscape＝需橫式（直拿時擋住） */
+/** portrait＝直拿可用；scalable＝橫式整頁縮放顯示（不擋）；landscape＝需橫式（直拿時擋住） */
 export type ScreenTier = 'portrait' | 'scalable' | 'landscape';
 
 const VALID: readonly ScreenTier[] = ['portrait', 'scalable', 'landscape'];
@@ -19,9 +19,9 @@ export function parseTierTable(raw: unknown): Record<string, ScreenTier> {
 
 export const SCREEN_TIERS: Readonly<Record<string, ScreenTier>> = parseTierTable(tiersJson);
 
-/** 沒標級的畫面一律當需橫式（防漏標） */
+/** 沒標級的畫面一律當可縮放：漏標最多字小，不能把流程卡住（總 PM 12/17） */
 export function tierOf(hostName: string, table: Readonly<Record<string, ScreenTier>> = SCREEN_TIERS): ScreenTier {
-    return table[hostName] ?? 'landscape';
+    return table[hostName] ?? 'scalable';
 }
 
 /** 直拿時，啟用中的宿主裡第一個「需橫式」的名稱；沒有則 null。橫屏永遠 null。 */
