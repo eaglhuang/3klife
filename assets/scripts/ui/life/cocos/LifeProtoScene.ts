@@ -128,7 +128,8 @@ import type { StreetOpenFacts } from '../StreetOpenGate';
 import { CivilianStreetLayer } from '../../civilian/CivilianStreetLayer';
 import { parseStreetPasserbyBackfillConfig, planStreetPasserbyVisible } from '../../civilian/StreetPasserbyBackfill';
 import { PasserbyTalkLayer } from '../../civilian/PasserbyTalkLayer';
-import { passerbyOccupation, type PasserbyTalkConfig, type TalkRect } from '../../civilian/PasserbyTalkModel';
+import { PasserbyArtLoader } from '../../civilian/PasserbyArtLoader';
+import { passerbyPeople, type PasserbyTalkConfig, type TalkRect } from '../../civilian/PasserbyTalkModel';
 import passerbyTalkJson from '../../../../resources/data/street-passerby-talk.json';
 import streetPasserbyJson from '../../../../resources/data/street-passerby-backfill.provisional.json';
 
@@ -498,11 +499,11 @@ export class LifeProtoScene extends Component {
         this.relayout(true);
         this.spawnActors();
         // 市井路人（P23-N04）：排在角色層底下，地面帶上緩步走動
-        this.civilians = CivilianStreetLayer.create(this.worldNode, this.layout.headH * 0.8, undefined, this.actorLayer,
-            (i) => PASSERBY_TALK.glyph[passerbyOccupation(PASSERBY_TALK, i)] ?? '');
-        this.civilians.place(this.layout.ground);
+        this.civilians = CivilianStreetLayer.create(this.worldNode, passerbyPeople(PASSERBY_TALK), new PasserbyArtLoader(), this.actorLayer);
+        this.placePasserby();
         this.buildPasserbyTalk();
         this.backfillPasserby();
+        if (!this.opts.visit) this.civilians.setVisible(true);
         this.lighting.enter(this.quarter, slotOfSeq(this.slotSeq));
         this.applyGround();
         this.applySnapshot(true);
@@ -1186,17 +1187,23 @@ export class LifeProtoScene extends Component {
         if (text) this.showHintLine(text);
     }
 
+    private placePasserby(): void {
+        const depth = PASSERBY_TALK.depthRel;
+        this.civilians?.place(this.layout.ground, this.layout.headH * PASSERBY_TALK.sizeRel, this.h > this.w ? depth.portrait : depth.landscape);
+    }
+
     /** 路人補位（進街、季度與時段刷新時）：街上武將＋路人數不足目標人數才補 */
     private backfillPasserby(): void {
         if (!this.civilians) return;
         const config = parseStreetPasserbyBackfillConfig(streetPasserbyJson);
         const walkingGenerals = this.actors.filter((a) => a.walker.phase === 'walk').length;
-        // 早午晚人潮不同：直接設定此時段的可見路人數（多的隱藏、不足補建）
+        const cap = PASSERBY_TALK.maxVisible;
+        // 早午晚人潮不同；每個時段換一批人
         this.civilians.setCrowd(planStreetPasserbyVisible({
             cityId: config.defaultCityId,
             slot: slotOfSeq(this.slotSeq),
             walkingGenerals,
-        }, config));
+        }, config, this.h > this.w ? cap.portrait : cap.landscape), this.slotSeq);
     }
 
     /** 路人說話（玩家的大街才有）：泡泡排在武將層底下，避開武將、招牌與按鈕 */
@@ -1354,8 +1361,9 @@ export class LifeProtoScene extends Component {
         placeBox(this.artNode, -ww / 2, -h / 2, ww, h);
         placeBox(this.skyBox, -ww / 2, -h / 2, ww, h);
         placeBox(this.groundBox, L.ground.x, L.ground.y, L.ground.w, L.ground.h);
-        this.civilians?.place(L.ground);
+        this.placePasserby();
         this.passerbyTalk?.hideAll();
+        this.backfillPasserby(); // 轉橫轉直時人數上限不同
         L.cells.forEach((c, i) => {
             placeBox(this.yardBoxes[i], c.yard.x, c.yard.y, c.yard.w, c.yard.h);
             const b = c.building;
@@ -2171,6 +2179,7 @@ export class LifeProtoScene extends Component {
         this.streetEncounter?.close();
         this.passerbyTalk?.dispose();
         this.passerbyTalk = null;
+        this.civilians?.dispose();
         this.releaseSceneArt();
         for (const tex of this.headTextures) tex.decRef();
         this.headTextures.length = 0;

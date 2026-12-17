@@ -8,6 +8,12 @@ import type { PasserbyLineKind, PasserbyMood } from '../../core/dialogue/Passerb
 export interface TalkRect { x: number; y: number; w: number; h: number }
 
 export interface PasserbyTalkConfig {
+    /** 同時在街上的路人上限 */
+    maxVisible: { landscape: number; portrait: number };
+    /** 路人 Q 頭大小＝武將 Q 頭的幾倍 */
+    sizeRel: number;
+    /** 腳底落在地面帶高度的哪一段：站在武將後面、靠店門，泡泡才有空位 */
+    depthRel: { landscape: readonly number[]; portrait: readonly number[] };
     maxBubbles: number;
     recentLimit: number;
     maxLoadedFiles: number;
@@ -15,26 +21,48 @@ export interface PasserbyTalkConfig {
     showSec: { base: number; perChar: number; max: number };
     fontPx: { landscape: number; portrait: number };
     segments: readonly { venueId: string; to: number; occupations: readonly string[] }[];
-    glyph: Readonly<Record<string, string>>;
 }
 
-/** 第 index 位路人的固定位置（0～1）：黃金比例散開，人數增減時原本的人不會換位置 */
-export function passerbyHome01(index: number): number {
-    return (0.1 + index * 0.6180339887) % 1;
+/** 一位固定的路人 */
+export interface Passerby {
+    index: number;
+    occupation: string;
+    /** 左右位置（0～1，整條街） */
+    home: number;
+    /** 前後位置（0＝最靠前，1＝最靠店門） */
+    depth: number;
 }
 
-function segmentIndex(cfg: PasserbyTalkConfig, x01: number): number {
-    const i = cfg.segments.findIndex((s) => x01 < s.to);
-    return i < 0 ? cfg.segments.length - 1 : i;
+/** 全街的路人名單：每種職業一位，站在自己店面那一段路；前後錯開，不排成一列 */
+export function passerbyPeople(cfg: PasserbyTalkConfig): Passerby[] {
+    const out: Passerby[] = [];
+    let from = 0;
+    for (const seg of cfg.segments) {
+        seg.occupations.forEach((occupation, j) => {
+            const index = out.length;
+            out.push({
+                index,
+                occupation,
+                home: from + ((seg.to - from) * (j + 0.5)) / seg.occupations.length,
+                depth: (0.35 + index * 0.6180339887) % 1,
+            });
+        });
+        from = seg.to;
+    }
+    return out;
 }
 
-/** 第 index 位路人的固定職業：看他落在哪一段路，同一段的人輪流拿該段的職業 */
-export function passerbyOccupation(cfg: PasserbyTalkConfig, index: number): string {
-    const seg = segmentIndex(cfg, passerbyHome01(index));
-    let nth = 0;
-    for (let i = 0; i < index; i++) if (segmentIndex(cfg, passerbyHome01(i)) === seg) nth++;
-    const list = cfg.segments[seg].occupations;
-    return list[nth % list.length];
+/** 挑 count 位上街：把街平分成 count 格、每格挑最近的一位；seq（時段）每進一格就整體挪一點，換一批人 */
+export function pickPassersby(people: readonly Passerby[], count: number, seq: number): Passerby[] {
+    const want = Math.max(0, Math.min(people.length, Math.floor(count)));
+    const shift = ((seq * 0.6180339887) % 1) - 0.5;
+    const out: Passerby[] = [];
+    for (let k = 0; k < want; k++) {
+        const target = (k + 0.5 + shift * 0.9) / want;
+        const left = people.filter((p) => !out.includes(p));
+        out.push(left.reduce((a, b) => (Math.abs(b.home - target) < Math.abs(a.home - target) ? b : a)));
+    }
+    return out;
 }
 
 /** 連點同一人：招呼 → 閒話 → 閒話 → 告別，再從頭 */
@@ -78,25 +106,31 @@ export function rectsOverlap(a: TalkRect, b: TalkRect): boolean {
     return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 }
 
+/** 這個人的臉是不是被擋住 */
+export function isCovered(who: TalkRect, avoid: readonly TalkRect[]): boolean {
+    const face: TalkRect = { x: who.x + who.w * 0.25, y: who.y + who.h * 0.25, w: who.w * 0.5, h: who.h * 0.5 };
+    return avoid.some((a) => rectsOverlap(a, face));
+}
+
+/** 泡泡底邊離頭頂的距離（佔頭高的比例），也就是尾巴長度 */
+export const BUBBLE_GAP_REL = 0.22;
+
 /**
- * 替說話的人找泡泡位置：先放頭上正中，再左右挪、往上抬；必須整個在 view 內、不碰任何 avoid。
- * 找不到回 null（呼叫端就不說這句，或先收起來）。
+ * 泡泡貼在說話的人頭上：先放正中，擋到就往左或往右靠（仍貼著頭頂、尾巴一樣短）。
+ * 必須整個在 view 內、不碰任何 avoid；都不行回 null，這次就不說。
+ * 本人被 avoid（武將）遮住時也不說，否則尾巴會像指著武將。
  */
-export function placeBubble(speaker: TalkRect, size: { w: number; h: number }, view: TalkRect, avoid: readonly TalkRect[]): TalkRect | null {
-    if (size.w > view.w || size.h > view.h) return null;
+export function placeBubble(speaker: TalkRect, size: BubbleSize, view: TalkRect, avoid: readonly TalkRect[]): TalkRect | null {
     const cx = speaker.x + speaker.w / 2;
-    if (cx < view.x || cx > view.x + view.w) return null; // 人已滑出畫面
-    const gap = speaker.h * 0.3;
-    // 最多抬到離頭 10 個身高（直屏街上擠，要抬到店門前那一帶）；尾巴會一路連到說話的人
-    for (let lift = 0; lift <= 20; lift++) {
-        const y = speaker.y + speaker.h + gap + lift * speaker.h * 0.5;
-        if (y + size.h > view.y + view.h) break;
-        if (y < view.y) continue;
-        for (const shift of [0, -0.2, 0.2, -0.4, 0.4]) {
-            const x = Math.min(view.x + view.w - size.w, Math.max(view.x, cx - size.w / 2 + shift * size.w));
-            const r = { x, y, w: size.w, h: size.h };
-            if (!avoid.some((a) => rectsOverlap(a, r))) return r;
-        }
+    const y = speaker.y + speaker.h * (1 + BUBBLE_GAP_REL);
+    if (size.w > view.w || y < view.y || y + size.h > view.y + view.h) return null;
+    const edge = size.w / 2 - size.pad * 2; // 尾巴根部要留在泡泡底邊的直線段上
+    if (cx < view.x + size.pad * 2 || cx > view.x + view.w - size.pad * 2) return null; // 人在畫面邊緣外
+    if (isCovered(speaker, avoid)) return null;
+    for (const shift of [0, -0.5, 0.5, -1, 1]) {
+        const x = Math.min(view.x + view.w - size.w, Math.max(view.x, cx - size.w / 2 + shift * edge));
+        const r = { x, y, w: size.w, h: size.h };
+        if (!avoid.some((a) => rectsOverlap(a, r))) return r;
     }
     return null;
 }

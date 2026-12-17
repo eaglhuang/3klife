@@ -3,13 +3,13 @@
  * PasserbyTalkLayer — 路人泡泡：點一下說一句，走動時偶爾自己冒一句
  *
  *  - 泡泡節點只建 maxBubbles 個輪用；說話的人先停下腳步，說完再走；
- *  - 泡泡排在武將層底下，並避開武將、招牌與按鈕；自己冒的話找不到空位就不說；
+ *  - 泡泡貼在頭上、尾巴短，避開武將、招牌與按鈕；被擋就這次不說，說到一半被擋就收起；
  *  - 台詞由 PasserbyLineService 按職業載入，setOnStreet(false) 或 dispose 時釋放。
  */
 import { Color, Graphics, Label, Layers, Node, UITransform } from 'cc';
 import type { PasserbyLineService } from '../../core/dialogue/PasserbyLineService';
 import type { CivilianStreetLayer } from './CivilianStreetLayer';
-import { bubbleSeconds, bubbleSize, passerbyMood, passerbyOccupation, placeBubble, rectsOverlap, tapLineKind } from './PasserbyTalkModel';
+import { bubbleSeconds, bubbleSize, isCovered, passerbyMood, placeBubble, rectsOverlap, tapLineKind } from './PasserbyTalkModel';
 import type { BubbleSize, PasserbyTalkConfig, TalkRect } from './PasserbyTalkModel';
 
 export interface PasserbyTalkHost {
@@ -31,7 +31,6 @@ interface Bubble {
     speaker: number;
     left: number;
     tapped: boolean;
-    size: BubbleSize;
     rect: TalkRect | null;
 }
 
@@ -68,7 +67,7 @@ export class PasserbyTalkLayer {
             node.addChild(text);
             node.active = false;
             parent.addChild(node);
-            this.bubbles.push({ node, gfx, label, speaker: -1, left: 0, tapped: false, size: { w: 0, h: 0, pad: 0, lineHeight: 0 }, rect: null });
+            this.bubbles.push({ node, gfx, label, speaker: -1, left: 0, tapped: false, rect: null });
         }
     }
 
@@ -88,9 +87,7 @@ export class PasserbyTalkLayer {
         if (!this.onStreet) return false;
         const index = this.people.hitTest(x, y);
         if (index < 0) return false;
-        const n = this.taps.get(index) ?? 0;
-        this.taps.set(index, n + 1);
-        void this.speak(index, true, n);
+        void this.speak(index, true);
         return true;
     }
 
@@ -104,14 +101,14 @@ export class PasserbyTalkLayer {
         this.recheck -= dt;
         if (this.recheck <= 0) {
             this.recheck = 0.3;
-            this.reseat();
+            this.dropBlocked();
         }
         if (this.host.paused()) return;
         this.wait -= dt;
         if (this.wait > 0) return;
         const [min, max] = this.cfg.chatterSec;
         this.wait = min + Math.random() * (max - min);
-        this.chatter();
+        void this.chatter();
     }
 
     /** 版面重排後舊位置作廢 */
@@ -126,81 +123,81 @@ export class PasserbyTalkLayer {
         this.lines.close();
     }
 
-    private chatter(): void {
+    /** 隨機找人開口；被擋住就換人，最多試 3 位 */
+    private async chatter(): Promise<void> {
         if (this.bubbles.every((b) => b.speaker >= 0)) return;
         const view = this.host.view();
         const pool = this.people.shownIndexes().filter((i) => {
             const r = this.people.rectOf(i);
             return r.x >= view.x && r.x + r.w <= view.x + view.w && !this.bubbles.some((b) => b.speaker === i);
         });
-        if (pool.length) void this.speak(pool[Math.floor(Math.random() * pool.length)], false, 0);
+        for (let i = 0; i < 3 && pool.length; i++) {
+            const [who] = pool.splice(Math.floor(Math.random() * pool.length), 1);
+            if (await this.speak(who, false)) return;
+        }
     }
 
-    private async speak(index: number, tapped: boolean, tapCount: number): Promise<void> {
+    /** 說一句；有說出來才回 true */
+    private async speak(index: number, tapped: boolean): Promise<boolean> {
+        const who = this.people.person(index);
+        if (!who) return false;
         const epoch = this.epoch;
         const { slotSeq, slot } = this.host.clock();
         const text = await this.lines.line(
-            { id: String(index), occupation: passerbyOccupation(this.cfg, index), seed: index * 5 + 2 },
-            tapped ? tapLineKind(tapCount) : 'idle',
+            { id: String(index), occupation: who.occupation, seed: index * 5 + 2 },
+            tapped ? tapLineKind(this.taps.get(index) ?? 0) : 'idle',
             passerbyMood(index, slotSeq, slot),
         );
-        if (!text || epoch !== this.epoch || !this.people.isShown(index)) return;
+        if (!text || epoch !== this.epoch || !this.people.isShown(index)) return false;
         const own = this.bubbles.find((e) => e.speaker === index);
-        if (!tapped && (own || this.host.paused())) return;
+        if (!tapped && (own || this.host.paused())) return false;
         // 同一人沿用自己的泡泡；滿了時，點出來的話頂掉自己冒的、或快說完的那個
         const b = own ?? this.bubbles.find((e) => e.speaker < 0)
             ?? (tapped ? this.bubbles.slice().sort((p, q) => Number(p.tapped) - Number(q.tapped) || p.left - q.left)[0] : undefined);
-        if (!b) return;
+        if (!b) return false;
         const font = this.host.portrait() ? this.cfg.fontPx.portrait : this.cfg.fontPx.landscape;
         const size = bubbleSize(text, font, this.host.view().w);
+        const rect = placeBubble(this.people.rectOf(index), size, this.host.view(), this.blockers(b, index, tapped));
+        if (!rect) return false;
         if (b.speaker >= 0) this.hide(b);
-        const rect = this.findSpot(b, index, size);
-        if (!rect && !tapped) return;
+        if (tapped) this.taps.set(index, (this.taps.get(index) ?? 0) + 1);
         b.speaker = index;
         b.tapped = tapped;
-        b.size = size;
         b.left = bubbleSeconds(this.cfg, text);
         b.label.string = text;
         b.label.fontSize = font;
         b.label.lineHeight = size.lineHeight;
         b.label.node.getComponent(UITransform)!.setContentSize(size.w - size.pad * 2, size.h - size.pad * 2);
         this.people.setTalking(index, true);
-        this.show(b, rect);
+        this.show(b, rect, size.pad);
+        return true;
     }
 
-    private blockers(self: Bubble): TalkRect[] {
+    private blockers(self: Bubble, speaker: number, tapped: boolean): TalkRect[] {
         const out = this.host.avoid();
         for (const b of this.bubbles) {
-            if (b.speaker < 0 || b === self) continue;
-            if (b.rect) out.push(b.rect);
-            out.push(this.people.rectOf(b.speaker)); // 別蓋住另一個正在說話的人
+            if (b !== self && b.speaker >= 0 && b.rect) out.push(b.rect);
         }
+        // 自己冒的話也別蓋住其他路人；玩家點的就先讓他聽到
+        if (!tapped) for (const i of this.people.shownIndexes()) if (i !== speaker) out.push(this.people.rectOf(i));
         return out;
     }
 
-    private findSpot(self: Bubble, index: number, size: BubbleSize): TalkRect | null {
-        return placeBubble(this.people.rectOf(index), size, this.host.view(), this.blockers(self));
-    }
-
-    /** 武將走過來或玩家滑街：換位置。自己冒的話沒位置就收掉；點出來的先藏著，有空位再出現 */
-    private reseat(): void {
+    /** 武將走過來或玩家滑街，擋到了就收起 */
+    private dropBlocked(): void {
+        const view = this.host.view();
         for (const b of this.bubbles) {
-            if (b.speaker < 0) continue;
-            const view = this.host.view();
             const r = b.rect;
-            const ok = !!r && r.x >= view.x && r.y >= view.y && r.x + r.w <= view.x + view.w && r.y + r.h <= view.y + view.h
-                && !this.blockers(b).some((a) => rectsOverlap(a, r));
-            if (ok) continue;
-            const next = this.findSpot(b, b.speaker, b.size);
-            if (!next && !b.tapped) this.hide(b);
-            else this.show(b, next);
+            if (b.speaker < 0 || !r) continue;
+            const inside = r.x >= view.x && r.y >= view.y && r.x + r.w <= view.x + view.w && r.y + r.h <= view.y + view.h;
+            const blockers = this.blockers(b, b.speaker, b.tapped);
+            if (!inside || isCovered(this.people.rectOf(b.speaker), blockers) || blockers.some((a) => rectsOverlap(a, r))) this.hide(b);
         }
     }
 
-    private show(b: Bubble, rect: TalkRect | null): void {
+    private show(b: Bubble, rect: TalkRect, pad: number): void {
         b.rect = rect;
-        b.node.active = !!rect;
-        if (!rect) return;
+        b.node.active = true;
         const who = this.people.rectOf(b.speaker);
         const cx = rect.x + rect.w / 2;
         b.node.setPosition(cx, rect.y + rect.h / 2, 0);
@@ -209,11 +206,11 @@ export class PasserbyTalkLayer {
         g.fillColor = new Color(255, 250, 236, 245);
         g.strokeColor = new Color(150, 112, 62, 255);
         g.lineWidth = 2;
-        g.roundRect(-rect.w / 2, -rect.h / 2, rect.w, rect.h, b.size.pad);
+        g.roundRect(-rect.w / 2, -rect.h / 2, rect.w, rect.h, pad);
         g.fill();
         g.stroke();
-        // 尾巴：指到說話的人頭上（整層在武將底下，不會蓋到武將）
-        const t = b.size.pad;
+        // 尾巴：短短一角指到頭頂
+        const t = pad;
         const edge = rect.w / 2 - t * 2;
         const tx = Math.max(-edge, Math.min(edge, who.x + who.w / 2 - cx));
         g.moveTo(tx - t * 0.6, -rect.h / 2 + 2);

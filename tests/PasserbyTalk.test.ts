@@ -5,14 +5,11 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import cfgJson from '../assets/resources/data/street-passerby-talk.json';
-import streetJson from '../assets/resources/data/life-proto-street.json';
 import { PasserbyLineService, passerbyLinePath } from '../assets/scripts/core/dialogue/PasserbyLineService';
 import {
-    bubbleSize, passerbyHome01, passerbyMood, passerbyOccupation, placeBubble, rectsOverlap, tapLineKind,
+    BUBBLE_GAP_REL, bubbleSize, passerbyMood, passerbyPeople, pickPassersby, placeBubble, rectsOverlap, tapLineKind,
 } from '../assets/scripts/ui/civilian/PasserbyTalkModel';
 import type { PasserbyTalkConfig, TalkRect } from '../assets/scripts/ui/civilian/PasserbyTalkModel';
-import { layoutStreet, type StreetConfig } from '../assets/scripts/ui/life/LifeStreetModel';
-import { LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP, portraitStreetWidth, squeezeToWalkBand } from '../assets/scripts/ui/life/LifeStreetPortrait';
 
 const CFG = cfgJson as PasserbyTalkConfig;
 const DIR = path.join(__dirname, '..', 'assets', 'resources', 'data', 'dialogue', 'npc-pool');
@@ -36,28 +33,47 @@ const file = (tag: string): unknown => ({ calm: { normal: { greet: [`${tag}嗨`]
 export function createPasserbyTalkSuite(): TestSuite {
     const suite = new TestSuite('PasserbyTalk (市井大街路人說話 PROG-2-12457)');
 
-    suite.test('設定：每段路的職業四語系都有台詞檔與圓牌字；最多 2 個泡泡；橫屏字級至少 24', () => {
+    suite.test('設定：每段路的職業四語系都有台詞檔；最多 2 個泡泡、橫屏 6 人、直屏 4 人；橫屏字級至少 24', () => {
         const jobs = new Set<string>();
         for (const s of CFG.segments) for (const o of s.occupations) jobs.add(o);
         for (const o of Array.from(jobs)) {
-            assert.equals(1, Array.from(CFG.glyph[o] ?? '').length, `${o} 圓牌字`);
             for (const loc of ['zh-TW', 'zh-CN', 'en', 'ja']) assert.isTrue(fs.existsSync(path.join(DIR, loc, `${o}.json`)), `${loc}/${o}`);
         }
         assert.equals(fs.readdirSync(path.join(DIR, 'zh-TW')).filter((n) => n.endsWith('.json')).length, jobs.size, '每種職業都上街');
         assert.equals(2, CFG.maxBubbles);
+        assert.isTrue(CFG.maxVisible.landscape <= 6 && CFG.maxVisible.portrait <= 4);
+        assert.isTrue(CFG.sizeRel >= 0.8 && CFG.sizeRel < 1, '比武將略小');
         assert.isTrue(CFG.fontPx.landscape >= 24 && CFG.fontPx.portrait >= 30);
     });
 
-    suite.test('職業：同一人固定，且屬於他所在的那段路', () => {
-        for (let i = 0; i < 40; i++) {
-            const job = passerbyOccupation(CFG, i);
-            assert.equals(job, passerbyOccupation(CFG, i));
-            const seg = CFG.segments.find((s) => passerbyHome01(i) < s.to);
-            assert.isTrue(!!seg && seg.occupations.includes(job), `第 ${i} 位 ${job}`);
+    suite.test('名單：每種職業一位，固定站在自己店面那段路', () => {
+        const people = passerbyPeople(CFG);
+        assert.equals(16, new Set(people.map((p) => p.occupation)).size);
+        for (const p of people) {
+            const seg = CFG.segments.find((s) => p.home < s.to);
+            assert.isTrue(!!seg && seg.occupations.includes(p.occupation), p.occupation);
+            assert.isTrue(p.depth >= 0 && p.depth < 1);
         }
-        assert.isTrue(new Set(Array.from({ length: 10 }, (_, i) => passerbyOccupation(CFG, i))).size >= 6, '街上至少六種職業');
         assert.equals('greet,idle,idle,farewell,greet', [0, 1, 2, 3, 4].map(tapLineKind).join());
         assert.equals(passerbyMood(3, 5, 2), passerbyMood(3, 5, 2));
+    });
+
+    suite.test('上街：人數不超過上限、左右散開、不排成一列；換時段會換人，一輪下來每位都會出現', () => {
+        const people = passerbyPeople(CFG);
+        for (const want of [4, 6]) {
+            const seen = new Set<number>();
+            for (let seq = 0; seq < 40; seq++) {
+                const got = pickPassersby(people, want, seq);
+                assert.equals(want, new Set(got).size);
+                got.forEach((p) => seen.add(p.index));
+                const xs = got.map((p) => p.home).sort((a, b) => a - b);
+                for (let i = 1; i < xs.length; i++) assert.isTrue(xs[i] - xs[i - 1] > 0.05, `太近 ${want}/${seq}`);
+                assert.isTrue(new Set(got.map((p) => p.depth.toFixed(2))).size === want, '前後不同');
+                assert.equals(got.map((p) => p.index).join(), pickPassersby(people, want, seq).map((p) => p.index).join());
+            }
+            assert.equals(16, seen.size, `${want} 人時有人永遠不出現`);
+        }
+        assert.equals(0, pickPassersby(people, 0, 1).length);
     });
 
     suite.test('台詞：沒進大街不載；有人開口才載那一職業；同一人不重複最近 3 句', async () => {
@@ -96,36 +112,23 @@ export function createPasserbyTalkSuite(): TestSuite {
         assert.isTrue(loader.balanced(), '載入與釋放次數不符');
     });
 
-    suite.test('泡泡：橫直屏照真實街景擺，找到的位置都在畫面內、不碰武將；大多數時候找得到位置', () => {
-        for (const [w, h] of [[1920, 1080], [2340, 1080], [500, 1080], [1080, 1920]]) {
-            const portrait = h > w;
-            const ww = portraitStreetWidth(w, h);
-            const base = layoutStreet(ww, h, streetJson as unknown as StreetConfig);
-            const L = portrait ? squeezeToWalkBand(base, h) : squeezeToWalkBand(base, h, LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP);
-            const d = L.headH * 0.8;
-            const size = bubbleSize('這長矛該換個矛頭套了，磨得有點鈍，回頭得去領新的。', portrait ? CFG.fontPx.portrait : CFG.fontPx.landscape, w - 24);
-            const view: TalkRect = { x: -w / 2 + 12, y: -h * 0.35, w: w - 24, h: h * 0.65 };
-            let seed = 7;
-            const rnd = (): number => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-            let found = 0;
-            const rounds = 400;
-            for (let k = 0; k < rounds; k++) {
-                const avoid: TalkRect[] = [];
-                for (let i = 0; i < 12; i++) {
-                    const yard = L.cells[Math.floor(rnd() * L.cells.length)].yard;
-                    avoid.push({ x: yard.x + rnd() * yard.w - L.headH * 0.65, y: yard.y + rnd() * yard.h * 0.5, w: L.headH * 1.3, h: L.headH * 1.4 });
-                }
-                const speaker: TalkRect = { x: view.x + rnd() * (view.w - d), y: L.ground.y + d * 0.6, w: d, h: d };
-                const r = placeBubble(speaker, size, view, avoid);
-                if (!r) continue;
-                found++;
-                assert.isTrue(r.x >= view.x - 0.01 && r.x + r.w <= view.x + view.w + 0.01 && r.y >= view.y && r.y + r.h <= view.y + view.h, '超出畫面');
-                assert.isFalse(avoid.some((a) => rectsOverlap(a, r)), '蓋到武將');
-                assert.isFalse(rectsOverlap(speaker, r), '蓋到自己');
-            }
-            assert.isTrue(found / rounds > 0.6, `${w}x${h} 找到位置的比例 ${(found / rounds).toFixed(2)}`);
-            console.log(`      ${w}x${h} 泡泡 ${size.w}x${size.h}，找得到位置 ${Math.round((found / rounds) * 100)}%`);
+    suite.test('泡泡：貼在頭上、在畫面內、不碰武將與自己；左右都被擋就不說', () => {
+        const size = bubbleSize('這長矛該換個矛頭套了，磨得有點鈍，回頭得去領新的。', CFG.fontPx.portrait, 476);
+        const view: TalkRect = { x: -238, y: -378, w: 476, h: 700 };
+        const speaker: TalkRect = { x: -20, y: -300, w: 40, h: 40 };
+        const free = placeBubble(speaker, size, view, []);
+        assert.isTrue(!!free && Math.abs(free.y - (speaker.y + speaker.h * (1 + BUBBLE_GAP_REL))) < 0.01, '貼在頭上');
+        assert.isFalse(rectsOverlap(speaker, free!));
+        for (const x of [-238, 198]) {
+            const r = placeBubble({ ...speaker, x }, size, view, []);
+            assert.isTrue(!r || (r.x >= view.x && r.x + r.w <= view.x + view.w), '超出畫面');
         }
+        assert.equals(null, placeBubble(speaker, size, view, [{ x: -40, y: -240, w: 80, h: 60 }]), '頭頂正上方被擋');
+        assert.equals(null, placeBubble(speaker, size, view, [{ x: -20, y: -330, w: 40, h: 60 }]), '本人被武將遮住');
+        const small = { ...size, w: 200 };
+        const side: TalkRect = { x: 60, y: -260, w: 40, h: 60 };
+        const r = placeBubble(speaker, small, view, [side]);
+        assert.isTrue(!!r && !rectsOverlap(r, side) && r.x <= 0 && r.x + r.w >= 0, '往旁邊靠但仍在頭上');
     });
 
     suite.test('泡泡：字級不縮，最長的英文句也塞得進直屏', () => {
