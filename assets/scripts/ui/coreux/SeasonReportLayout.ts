@@ -45,6 +45,8 @@ export function seasonReportScreen(width: number, height: number, view: SeasonRe
     const bodyH = bodyBottom - top;
     const hero = view.hero;
     const cards = view.cards;
+    // 街上那格沒有名字或店名可寫（季報只有有沒有人在等的事實），獨佔一行時縮成一行
+    const streetAlone = (cols: number) => cards.length > 0 && isStreet(cards[cards.length - 1], t) && (cols === 1 || (cols === 2 && cards.length % 2 === 1));
 
     if (wide) {
         const leftW = hero ? Math.floor(cw0 * 0.33) : 0;
@@ -53,10 +55,12 @@ export function seasonReportScreen(width: number, height: number, view: SeasonRe
         const cols = hero ? 2 : (cards.length <= 2 ? Math.max(1, cards.length) : 2);
         const rows = Math.ceil(cards.length / cols);
         const cardH = Math.min(420, Math.floor((bodyH - gap * (rows - 1)) / Math.max(1, rows)));
-        cards.forEach((c, i) => { const g = cellOf(i, cards.length, cols, rightX, rightW, top, cardH, gap); pushCard(out, c, g.x, g.y, g.w, cardH, min, true, p); });
+        // 寬屏格子要填滿右邊，街上那格不縮，免得右下角空一大塊
+        const hOf = (_i: number) => cardH;
+        cards.forEach((c, i) => { const g = cellOf(i, cards.length, cols, rightX, rightW, top, cardH, gap); pushCard(out, c, g.x, g.y, g.w, hOf(i), min, true, p); });
         if (hero) {
             out.push({ k: 'box', style: 'panel', x: cx0, y: top, w: leftW, h: bodyH });
-            const textH = 190;
+            const textH = 200;
             const figBottom = bodyBottom - textH - gap;
             const figH = Math.max(0, figBottom - top - pad);
             if (figH > 0) out.push(uxHero(hero.id, cx0 + leftW / 2, figBottom, figH));
@@ -71,17 +75,19 @@ export function seasonReportScreen(width: number, height: number, view: SeasonRe
     const cardH = p
         ? 118
         : heroPanel ? Math.min(190, Math.floor(bodyH * 0.42)) : Math.min(220, Math.floor((bodyH - gap * (rows - 1)) / Math.max(1, rows)));
-    cards.forEach((c, i) => { const g = cellOf(i, cards.length, cols, cx0, cw0, top, cardH, gap); pushCard(out, c, g.x, g.y, g.w, cardH, min, false, p); });
-    const cardsBottom = top + rows * cardH + Math.max(0, rows - 1) * gap;
+    const shortLast = streetAlone(cols);
+    const hOf = (i: number) => (shortLast && i === cards.length - 1 ? (p ? STREET_SHORT_PORTRAIT : STREET_SHORT_WIDE) : cardH);
+    cards.forEach((c, i) => { const g = cellOf(i, cards.length, cols, cx0, cw0, top, cardH, gap); pushCard(out, c, g.x, g.y, g.w, hOf(i), min, false, p); });
+    const cardsBottom = rows === 0 ? top : top + (rows - 1) * (cardH + gap) + hOf(cards.length - 1);
 
     if (!hero) return { frame: f, items: out };
     if (p) {
         // 直屏：人物約半高在中間，下面一塊文字
-        const textH = 96;
-        const figBottom = bodyBottom - textH - gap;
+        const textH = 124;
+        const figBottom = bodyBottom - textH - 16;
         const figH = Math.max(0, Math.min(f.h * 0.42, figBottom - cardsBottom - gap));
         if (figH > 0) out.push(uxHero(hero.id, x + w / 2, figBottom, figH));
-        out.push(...heroText(hero, cx0 + pad, figBottom + gap, cw0 - pad * 2, textH, t, p, min));
+        out.push(...heroText(hero, cx0 + pad, figBottom + 16, cw0 - pad * 2, textH - 16, t, p, min));
     } else if (heroPanel) {
         // 窄屏橫：格子下面一個板，左邊人物、右邊文字
         const panelY = cardsBottom + gap;
@@ -92,6 +98,14 @@ export function seasonReportScreen(width: number, height: number, view: SeasonRe
         out.push(...heroText(hero, cx0 + cw0 * 0.28, panelY + pad * 2, cw0 * 0.72 - pad * 2, panelH - pad * 4, t, false, min));
     }
     return { frame: f, items: out };
+}
+
+/** 街上那格縮成一行時的高度（字與小標都放得下一行） */
+const STREET_SHORT_PORTRAIT = 76;
+const STREET_SHORT_WIDE = 120;
+
+function isStreet(c: Card, t: ChronicleT): boolean {
+    return c.text === t('ui.chronicle.report.street');
 }
 
 /** 第 i 格的位置：兩欄時奇數的最後一格橫跨整排，避免右下角空一格 */

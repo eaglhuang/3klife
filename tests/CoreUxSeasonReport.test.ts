@@ -63,6 +63,39 @@ export function createCoreUxSeasonReportSuite(): TestSuite {
         assert.equals('', [...new Set(errors)].slice(0, 12).join('\n'));
     });
 
+    suite.test('直屏：所有文字都在確認鍵上方，最後一句不被壓住', () => {
+        const long = seasonReportOf(viewOf(season(WORLD_TRENDS.wei, [NAMED_GOSSIP['zhang-fei'], '很久以前的舊軼事，文字已經改過了，只好照原文整句放上來給你看看。']), true), t);
+        for (const size of UX_TEST_SIZES.filter((z) => z.h > z.w)) {
+            const s = seasonReportScreen(size.w, size.h, long, t, size.insets);
+            const btn = s.items.find((i) => i.k === 'button');
+            assert.equals(true, !!btn);
+            for (const i of s.items) {
+                if (i.k !== 'text') continue;
+                if (i.y >= (btn as { y: number }).y) continue; // 標題列與按鈕同列的字不算
+                assert.equals(true, i.y + i.h <= (btn as { y: number }).y + 0.5);
+            }
+        }
+    });
+
+    suite.test('天下大事每一句都有主詞：名字查不到（空字串）也用本名，吳國用孫策', () => {
+        const blank = { nameOf: () => '', idOfName: () => undefined };
+        const subjects: Record<string, string> = { wei: '曹操', shu: '劉備', wu: '孫策', lvbu: '呂布', yuan: '袁紹', liuzhang: '劉璋', mateng: '馬騰', nanman: '孟獲', dongzhuo: '董卓', sunjian: '孫堅', liubiao: '劉表', gongsunzan: '公孫瓚', taoqian: '陶謙', kongrong: '孔融' };
+        for (const nation of Object.keys(WORLD_TRENDS)) {
+            const text = chronicleTrend(WORLD_TRENDS[nation], blank, t).text;
+            assert.equals(true, text.startsWith(subjects[nation] ?? '@'), nation + ': ' + text);
+        }
+    });
+
+    suite.test('街上那格獨佔一行時縮短，並排時不縮', () => {
+        const two = Object.values(NAMED_GOSSIP).slice(0, 2);
+        const alone = seasonReportScreen(390, 844, seasonReportOf(viewOf(season(WORLD_TRENDS.wei, two), true), t), t);
+        const street = alone.items.filter((i) => i.k === 'box' && i.style === 'row').pop();
+        assert.equals(76, street?.h ?? 0);
+        const pair = seasonReportScreen(390, 844, seasonReportOf(viewOf(season(WORLD_TRENDS.wei, [NAMED_GOSSIP['zhang-fei']]), false), t), t);
+        const rowsH = pair.items.filter((i) => i.k === 'box' && i.style === 'row').map((i) => (i as { h: number }).h);
+        assert.equals(true, rowsH.every((h) => h === 118));
+    });
+
     suite.test('人物塊說過的那則不再放進格子', () => {
         const line = Object.values(PERSONALITY_GOSSIP).flat().map((l) => l.split('{Name}').join('趙雲'))[0];
         const v = seasonReportOf(viewOf(season(WORLD_TRENDS.wu, [line, NAMED_GOSSIP['zhang-fei']])), t);

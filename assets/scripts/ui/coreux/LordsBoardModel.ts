@@ -25,7 +25,7 @@ export function lordsBoardView(src: LordsBoardSource, t: LordsBoardT): LordsBoar
         const def = nationDef(n.id);
         const id = src.rulerIds[n.id] ?? def?.leaderId ?? '';
         return {
-            id, name: src.nameOf(id) ?? leaderNameZh(id) ?? def?.name ?? n.id, me: false, profile: def?.profile as string | undefined,
+            id, name: src.nameOf(id) || leaderNameZh(id) || def?.name || n.id, me: false, profile: def?.profile as string | undefined,
             troops: n.troops, generalCount: n.officerRoster?.officers.length ?? 0, territories: n.territories,
         };
     });

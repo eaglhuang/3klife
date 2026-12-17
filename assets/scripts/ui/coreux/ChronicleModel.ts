@@ -37,7 +37,7 @@ export function chronicleTrend(raw: string, src: Pick<ChronicleSource, 'nameOf'>
     const nation = Object.keys(WORLD_TRENDS).find((id) => WORLD_TRENDS[id] === raw);
     if (!nation) return { heroId: '', text: raw };
     const heroId = TREND_HERO[nation] ?? nationDef(nation)?.leaderId ?? '';
-    return { heroId, text: keyText(`ui.chronicle.trend.${nation}`, t, src.nameOf(heroId) ?? leaderNameZh(heroId) ?? '') ?? raw };
+    return { heroId, text: keyText(`ui.chronicle.trend.${nation}`, t, src.nameOf(heroId) || leaderNameZh(heroId) || '') ?? raw };
 }
 
 export function chronicleNews(raw: string, src: Pick<ChronicleSource, 'nameOf' | 'idOfName'>, t: ChronicleT): ChronicleNews {
