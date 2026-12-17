@@ -55,5 +55,23 @@ export function createShopkeeperLinesSuite(): TestSuite {
         assert.isTrue(released.includes(passerbyLinePath('zh-TW', 'teahouse_keeper')));
     });
 
+    suite.test('同店進出十次：每次進店店主的話都和上一句不同', async () => {
+        const loader = {
+            load: async (p: string) => JSON.parse(fs.readFileSync(path.join(DIR, 'zh-TW', path.basename(p) + '.json'), 'utf8')),
+            release: (_p: string) => undefined,
+        };
+        const svc = new PasserbyLineService({ loader, locale: () => 'zh-TW', recentLimit: 3, maxLoaded: 2 });
+        const who = shopkeeperSpeaker('mkt_smithy')!;
+        let prev: string | null = null;
+        for (let visit = 0; visit < 10; visit++) {
+            svc.open();
+            const line = await svc.line(who, 'greet', 'normal');
+            assert.isTrue(line !== null && line.length > 0);
+            assert.isTrue(line !== prev);
+            prev = line;
+            svc.close();
+        }
+    });
+
     return suite;
 }

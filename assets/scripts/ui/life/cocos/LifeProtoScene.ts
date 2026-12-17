@@ -620,13 +620,22 @@ export class LifeProtoScene extends Component {
         }
         const lines = this.shopLines;
         lines.open();
-        void lines.line(who, 'greet', 'normal').then((text) => {
+        const show = (text: string | null): void => {
             if (epoch !== this.shopGreetEpoch || !text || !this.sceneLineLabel) return;
             this.sceneLineLabel.string = text;
             this.sceneLineLabel.node.active = true;
             this.sceneLineBg.active = true;
             this.sceneLineLeft = 4;
-        });
+        };
+        const speak = (): void => { void lines.line(who, 'greet', 'normal').then(show); };
+        // 武將在店裡先說，店主隔 2.5 秒後說（不同時冒兩句）
+        const present = this.actors.find((a) => a.arrived && a.sceneId === venueId);
+        if (present) {
+            show(this.nextChatLine(present));
+            this.scheduleOnce(speak, 2.5);
+        } else {
+            speak();
+        }
     }
 
     /** 換場景（離店或進別的店）：作廢還在等的店主台詞；離開大街時才釋放台詞檔 */
