@@ -12,6 +12,7 @@
  * 所有 texts / actives / enabled 的 key 等於 prisoner-disposal-main(.portrait).json 的節點 id（測試會逐一比對）。
  * 文案走 i18n ID（ui.pow.disp.*），找不到譯文時用 fallback 中文。
  */
+import { rosterFactionDisplayName } from './FactionDisplay';
 import { prisonerGiftFailLine, prisonerGiftLine, PRISONER_GIFT_GOLD, type PrisonerGiftResult } from '../../core/systems/PrisonerGift';
 import type { MilitaryReserve } from '../../core/systems/MilitaryReserve';
 import {
@@ -234,7 +235,7 @@ export class PrisonerDisposalController {
 
         const record = current.record;
         const target = current.target as { faction?: string; str?: number; lea?: number; gender?: string };
-        texts.dispMeta = [target.faction, typeof target.str === 'number' ? this._t('prisonerDisposal.str', '武力 {0}', target.str) : '', typeof target.lea === 'number' ? this._t('prisonerDisposal.lea', '統率 {0}', target.lea) : ''].filter(Boolean).join('  ');
+        texts.dispMeta = [target.faction ? rosterFactionDisplayName(target.faction) : '', typeof target.str === 'number' ? this._t('prisonerDisposal.str', '武力 {0}', target.str) : '', typeof target.lea === 'number' ? this._t('prisonerDisposal.lea', '統率 {0}', target.lea) : ''].filter(Boolean).join('  ');
         actives.dispChoosePanel = true;
         if (!this._speech) texts.dispSpeech = this._t('prisonerDisposal.ask', '這一仗抓到{0}。要怎麼處置？', record.targetName);
 
