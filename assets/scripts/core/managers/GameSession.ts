@@ -592,6 +592,8 @@ export const GAME_SESSION_EVENTS = {
     GeneralUnveiled: 'game-session-general-unveiled',
     /** payload: FriendshipActionAppliedPayload（玩家行為經權重表結算友誼後發出；applied=false 代表被次數上限／冷卻擋下，PROG-2-9954） */
     FriendshipActionApplied: 'game-session-friendship-action-applied',
+    /** payload: { generalId: string }（作品已送出；台詞系統據此只載入該武將的送禮台詞檔，PROG-2-12453） */
+    LifeWorkGifted: 'game-session-life-work-gifted',
     /** payload: MentorCard */
     GeneralRetired: 'game-session-general-retired',
     /** payload: { generalId, name, imprints }（退役或去世凝練生平印記，PROG-2-1794） */
@@ -2880,6 +2882,7 @@ export class GameSession implements AcademyRecordPort {
         const result = giftWorkDelta(work.quality, tags, giftTasteOf(generalId, makerSkills));
         this._lifeWorks.take(workUid);
         const affection = this.giftFemale(generalId, result.delta);
+        this._emit(GAME_SESSION_EVENTS.LifeWorkGifted, { generalId });
         if (this._autoSave && this._save) await this.save();
         return { delta: result.delta, level: result.level, affection, reactionTag: tags[0] ?? null };
     }

@@ -20,6 +20,7 @@ import {
     GIFT_TAGS,
     GIFT_TAGS_PARTIAL,
     GiftReactionService,
+    giftGeneralPath,
     giftTagPath,
     type GiftLevel,
     type GiftTag,
@@ -240,6 +241,77 @@ export function createFestiveGiftLineSuite(): TestSuite {
         assert.isTrue(a?.lineId !== b?.lineId);
         svc.releaseAll();
         assert.equals(1, loader.released.length);
+    });
+
+    suite.test('送禮加量句（PROG-2-12453）：每位武將一檔、小於 6KB、只用既有標籤與等級、30 字內、不與標籤檔重複', () => {
+        const dir = path.join(DATA, 'gift-general', 'zh-TW');
+        const ids = new Set((JSON.parse(fs.readFileSync(path.join(DATA, '..', 'generals.json'), 'utf8')) as Array<{ id: string }>).map((g) => g.id));
+        const base = new Set<string>();
+        for (const tag of GIFT_TAGS) for (const e of Object.values(readJson(`gift/zh-TW/${tag}.json`)) as Array<{ lines: Record<string, string[]> }>) for (const l of Object.values(e.lines)) l.forEach((t) => base.add(t));
+        const files = fs.readdirSync(dir).filter((n) => n.endsWith('.json'));
+        assert.isTrue(files.length >= 235, `檔數 ${files.length}`);
+        for (const name of files) {
+            assert.isTrue(ids.has(name.slice(0, -5)), `${name} 不在武將名冊`);
+            assert.isTrue(fs.existsSync(path.join(dir, `${name}.meta`)), `${name} 缺 meta`);
+            assert.isTrue(fs.statSync(path.join(dir, name)).size < 6144, `${name} 過大`);
+            const file = readJson(`gift-general/zh-TW/${name}`) as Record<string, Record<string, string[]>>;
+            for (const [tag, levels] of Object.entries(file)) {
+                assert.isTrue((GIFT_TAGS as readonly string[]).includes(tag), `${name}/${tag}`);
+                for (const [lv, lines] of Object.entries(levels)) {
+                    assert.isTrue((GIFT_LEVELS as readonly string[]).includes(lv), `${name}/${tag}/${lv}`);
+                    for (const line of lines) assert.isTrue([...line].length <= 30 && line.trim().length > 0 && !base.has(line), `${name}/${tag}/${lv}：${line}`);
+                }
+            }
+        }
+    });
+
+    const giftFiles = (): Record<string, unknown> => ({
+        'data/dialogue/gift/zh-TW/tag_tea': { a: { relation: 'liked', lines: { loved: [], liked: ['舊'], neutral: [], disliked: [] } }, b: { relation: 'liked', lines: { loved: [], liked: ['乙舊'], neutral: [], disliked: [] } } },
+        'data/dialogue/gift/en/tag_tea': { a: { relation: 'liked', lines: { loved: [], liked: ['old'], neutral: [], disliked: [] } } },
+        'data/dialogue/gift/zh-TW/tag_wine': { a: { relation: 'liked', lines: { loved: [], liked: ['酒'], neutral: [], disliked: [] } } },
+        [giftGeneralPath('a')]: { tag_tea: { liked: ['新一', '新二'], neutral: ['新平'] } },
+        [giftGeneralPath('b')]: { tag_tea: { liked: ['乙新'] } },
+    });
+
+    suite.test('送禮加量句：只載入收禮武將的檔，連送三次三句都不同，第四次也不跟上一句重複', async () => {
+        const loader = new FakeLoader(giftFiles());
+        const svc = new GiftReactionService({ loader, locale: () => 'zh-TW', random: () => 0, receiver: () => 'a' });
+        await svc.ensureTag('tag_tea');
+        assert.isFalse(loader.loaded.includes(giftGeneralPath('b')));
+        const said = [0, 1, 2, 3].map(() => svc.pick('a', 'tag_tea')?.text ?? '');
+        assert.equals(3, new Set(said.slice(0, 3)).size, said.join('/'));
+        assert.isTrue(said[3] !== said[2], said.join('/'));
+    });
+
+    suite.test('送禮加量句：換武將、換禮物會釋放上一份；全部釋放後載入與釋放次數相等', async () => {
+        const loader = new FakeLoader(giftFiles());
+        let who = 'a';
+        const svc = new GiftReactionService({ loader, locale: () => 'zh-TW', receiver: () => who });
+        await svc.ensureTag('tag_tea');
+        who = 'b';
+        await svc.ensureTag('tag_tea');
+        assert.isTrue(loader.released.includes(giftGeneralPath('a')));
+        await svc.ensureTag('tag_wine');
+        assert.isTrue(loader.released.includes('data/dialogue/gift/zh-TW/tag_tea'));
+        svc.releaseAll();
+        assert.equals(loader.loaded.slice().sort().join(), loader.released.slice().sort().join());
+        // 讀檔途中被全部釋放：晚到的加量檔要立刻還回去
+        who = 'a';
+        const job = svc.ensureTag('tag_wine');
+        svc.releaseAll();
+        await job;
+        svc.releaseAll();
+        assert.equals(loader.loaded.slice().sort().join(), loader.released.slice().sort().join());
+    });
+
+    suite.test('送禮加量句：英文有譯句就用譯句，沒有譯句才顯示中文；沒有個人檔照舊', async () => {
+        const svc = new GiftReactionService({ loader: new FakeLoader(giftFiles()), locale: () => 'en', random: () => 0.99, receiver: () => 'a' });
+        await svc.ensureTag('tag_tea');
+        assert.equals('old', svc.pick('a', 'tag_tea')?.text ?? '');
+        assert.equals('新平', svc.pick('a', 'tag_tea', 'neutral')?.text ?? '');
+        const none = new GiftReactionService({ loader: new FakeLoader({ 'data/dialogue/gift/zh-TW/tag_tea': giftFiles()['data/dialogue/gift/zh-TW/tag_tea'] }), locale: () => 'zh-TW', receiver: () => 'a' });
+        assert.isTrue(await none.ensureTag('tag_tea'));
+        assert.equals('舊', none.pick('a', 'tag_tea')?.text ?? '');
     });
 
     return suite;
