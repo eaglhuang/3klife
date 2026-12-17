@@ -106,6 +106,33 @@
       "color": "secondaryLight",
       "isBold": true,
       "overflow": "CLAMP"
+    },
+    "letter.label.title.landscape": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 48,
+      "lineHeight": 62,
+      "color": "secondaryLight",
+      "isBold": true,
+      "overflow": "CLAMP"
+    },
+    "letter.label.body.landscape": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 34,
+      "lineHeight": 50,
+      "color": "secondaryLight",
+      "overflow": "SHRINK",
+      "verticalAlign": "TOP"
+    },
+    "letter.label.button.landscape": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 34,
+      "lineHeight": 44,
+      "color": "secondaryLight",
+      "isBold": true,
+      "overflow": "CLAMP"
     }
   }
 }
