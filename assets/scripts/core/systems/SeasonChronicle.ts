@@ -24,7 +24,7 @@ import type { GeneralPersonalityType } from '../models/GeneralUnit';
 import chronicleConfigData from '../../../resources/data/season-chronicle-config.json';
 
 export interface SeasonChronicleConfig {
-    /** 季報是否出市井奇遇二選一；false 時不產生、讀檔時也略過（程式與內容保留） */
+    /** 季報是否出市井奇遇二選一；false 時不產生，舊紀錄原樣留在存檔、只是不顯示也不能作答 */
     readonly streetEncounterEnabled: boolean;
 }
 
@@ -306,13 +306,22 @@ export function applyEncounterToRoster<T extends EncounterRosterGeneral>(
     });
 }
 
-/** 讀檔正規化；市井奇遇關閉時一律略過存檔裡的奇遇（含沒選的），不扣東西、不留「請先抉擇」 */
-export function normalizeSeasonChronicle(value: unknown, streetEncounterEnabled: boolean = SEASON_CHRONICLE_CFG.streetEncounterEnabled): SeasonChronicleState {
+/**
+ * 給畫面與作答用的季報：市井奇遇關閉時把奇遇藏起來（含沒選的），不扣東西、不留「請先抉擇」。
+ * 只用在讀取端；存檔與歷史卷軸一律留原始資料，開關重新打開後紀錄仍在。
+ */
+export function visibleSeasonChronicle(state: Readonly<SeasonChronicleState>, streetEncounterEnabled: boolean): SeasonChronicleState {
+    const copy = copySeasonChronicle(state);
+    return streetEncounterEnabled ? copy : { ...copy, encounterId: null, encounterChoice: null };
+}
+
+/** 讀檔正規化；奇遇紀錄原樣保留，不看開關 */
+export function normalizeSeasonChronicle(value: unknown): SeasonChronicleState {
     if (!value || typeof value !== 'object') return copySeasonChronicle(EMPTY_SEASON_CHRONICLE);
     const v = value as Partial<SeasonChronicleState>;
     const season = typeof v.season === 'number' && Number.isFinite(v.season) ? Math.floor(v.season) : -1;
     if (season < 0) return copySeasonChronicle(EMPTY_SEASON_CHRONICLE);
-    const encounterId = streetEncounterEnabled ? (cityEncounterDef(v.encounterId as CityEncounterId)?.id ?? null) : null;
+    const encounterId = cityEncounterDef(v.encounterId as CityEncounterId)?.id ?? null;
     const choice = v.encounterChoice === 0 || v.encounterChoice === 1 ? v.encounterChoice : null;
     return {
         season,
@@ -345,12 +354,12 @@ export function archiveSeasonChronicle(
 }
 
 /** 讀檔正規化：濾掉壞資料與重複季，新的在前，最多 CHRONICLE_ARCHIVE_LIMIT 季 */
-export function normalizeChronicleArchive(value: unknown, streetEncounterEnabled: boolean = SEASON_CHRONICLE_CFG.streetEncounterEnabled): SeasonChronicleState[] {
+export function normalizeChronicleArchive(value: unknown): SeasonChronicleState[] {
     if (!Array.isArray(value)) return [];
     const seen = new Set<number>();
     const entries: SeasonChronicleState[] = [];
     for (const raw of value) {
-        const entry = normalizeSeasonChronicle(raw, streetEncounterEnabled);
+        const entry = normalizeSeasonChronicle(raw);
         if (entry.season < 0 || seen.has(entry.season)) continue;
         seen.add(entry.season);
         entries.push({ ...entry, read: true });
