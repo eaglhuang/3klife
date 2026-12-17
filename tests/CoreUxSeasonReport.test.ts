@@ -91,6 +91,9 @@ export function createCoreUxSeasonReportSuite(): TestSuite {
         const alone = seasonReportScreen(390, 844, seasonReportOf(viewOf(season(WORLD_TRENDS.wei, two), true), t), t);
         const street = alone.items.filter((i) => i.k === 'box' && i.style === 'row').pop();
         assert.equals(76, street?.h ?? 0);
+        const wide = seasonReportScreen(1920, 1080, seasonReportOf(viewOf(season(WORLD_TRENDS.wei, two), true), t), t);
+        const wideStreet = wide.items.filter((i) => i.k === 'box' && i.style === 'row').pop() as { h: number } | undefined;
+        assert.equals(120, wideStreet?.h ?? 0);
         const pair = seasonReportScreen(390, 844, seasonReportOf(viewOf(season(WORLD_TRENDS.wei, [NAMED_GOSSIP['zhang-fei']]), false), t), t);
         const rowsH = pair.items.filter((i) => i.k === 'box' && i.style === 'row').map((i) => (i as { h: number }).h);
         assert.equals(true, rowsH.every((h) => h === 118));

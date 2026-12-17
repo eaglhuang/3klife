@@ -54,9 +54,12 @@ export function seasonReportScreen(width: number, height: number, view: SeasonRe
         const rightW = cw0 - (hero ? leftW + gap : 0);
         const cols = hero ? 2 : (cards.length <= 2 ? Math.max(1, cards.length) : 2);
         const rows = Math.ceil(cards.length / cols);
-        const cardH = Math.min(420, Math.floor((bodyH - gap * (rows - 1)) / Math.max(1, rows)));
-        // 寬屏格子要填滿右邊，街上那格不縮，免得右下角空一大塊
-        const hOf = (_i: number) => cardH;
+        // 街上那格獨佔一行時縮成一行，剩下的高度讓上面的格子補滿，右下角不空
+        const shortLast = streetAlone(cols);
+        const shortH = shortLast ? STREET_SHORT_WIDE : 0;
+        const rowsAbove = shortLast ? rows - 1 : rows;
+        const cardH = Math.floor((bodyH - gap * (rows - 1) - shortH) / Math.max(1, rowsAbove));
+        const hOf = (i: number) => (shortLast && i === cards.length - 1 ? shortH : cardH);
         cards.forEach((c, i) => { const g = cellOf(i, cards.length, cols, rightX, rightW, top, cardH, gap); pushCard(out, c, g.x, g.y, g.w, hOf(i), min, true, p); });
         if (hero) {
             out.push({ k: 'box', style: 'panel', x: cx0, y: top, w: leftW, h: bodyH });
