@@ -246,6 +246,12 @@ export class SortieSetupController {
         }
     }
 
+    /** 點名選定某位參謀官或副官（候選清單直接點）；不合規時保留原編制並寫通知。uid 為 null 即「不派」 */
+    choose(role: SortieRole, uid: string | null): void {
+        const check = this._assign(role, uid);
+        this._notice = check.ok ? '' : check.issues.map((i) => this._t(SORTIE_LOADOUT_ISSUE_KEY[i])).join('、');
+    }
+
     clear(role: SortieRole): void {
         this._assign(role, null);
         this._notice = '';

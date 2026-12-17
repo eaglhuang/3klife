@@ -7,6 +7,9 @@ import { sortieFormationActionsOf, type SortieFormationController } from '../ass
 function fakeCtrl(): { ctrl: SortieFormationController; calls: string[] } {
     const calls: string[] = [];
     const ctrl: SortieFormationController = {
+        options: (role) => (role === 'strategist' ? [null, { id: 'guo-jia', name: '郭嘉' }, { id: 'xun-yu' }] : [null]),
+        nameOf: (id) => (id === 'xun-yu' ? '荀彧' : id),
+        choose: (role, uid) => calls.push(`choose:${role}:${uid ?? 'none'}`),
         cycle: (role, step) => calls.push(`cycle:${role}:${step ?? 1}`),
         clear: (role) => calls.push(`clear:${role}`),
         applyBestLineup: async () => { calls.push('best'); return true; },
@@ -44,6 +47,27 @@ export function createSortieFormationActionsSuite(): TestSuite {
         assert.equals(true, await a.onBest());
         assert.equals(true, await a.onUndoBest());
         assert.equals('best|undo', calls.join('|'));
+    });
+
+    suite.test('候選清單第一格是不派；有名字照名字、沒名字就由 nameOf 補；主將槽沒有清單', () => {
+        const { ctrl } = fakeCtrl();
+        const a = sortieFormationActionsOf(ctrl);
+        const list = a.candidatesOf(1);
+        assert.equals(3, list.length);
+        assert.equals(null, list[0].id);
+        assert.equals('郭嘉', list[1].name);
+        assert.equals('荀彧', list[2].name);
+        assert.equals(0, a.candidatesOf(0).length);
+        assert.equals(0, a.candidatesOf(9).length);
+    });
+
+    suite.test('點候選直接選定，不走循環；主將槽不可選', () => {
+        const { ctrl, calls } = fakeCtrl();
+        const a = sortieFormationActionsOf(ctrl);
+        a.onChoose(1, 'guo-jia');
+        a.onChoose(2, null);
+        a.onChoose(0, 'zhao-yun');
+        assert.equals('choose:strategist:guo-jia|choose:deputy:none', calls.join('|'));
     });
 
     return suite;
