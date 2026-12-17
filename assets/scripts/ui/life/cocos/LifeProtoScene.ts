@@ -18,6 +18,11 @@ import { LifeStreetTopBar } from './LifeStreetTopBar';
 import {
     clampPan, LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP, PAN_TAP_SLOP, PORTRAIT_STREET_ART, portraitStreetWidth, shopsOffRight, squeezeToWalkBand,
 } from '../LifeStreetPortrait';
+import { LifeMarriagePage } from './LifeMarriagePage';
+import { BondingSuccessService } from '../../../core/systems/BondingSuccessService';
+import { bondingRuntimeFor, courtshipStatus, proposalChance } from '../../../core/life/LifeMarriage';
+import { oathMatchmakerBonus } from '../../../core/systems/MarriageOathMatchmaker';
+import bondingConfig from '../../../../resources/data/master/bonding-config.json';
 import { LifeTalkPage } from './LifeTalkPage';
 import { LifeStreetEncounter } from './LifeStreetEncounter';
 import { encounterTimeOfDay } from '../../../core/life/StreetEncounterPlay';
@@ -343,6 +348,7 @@ export class LifeProtoScene extends Component {
     private walletHud: WalletHud | null = null;
     private topBar: LifeStreetTopBar | null = null;
     private talk: LifeTalkPage | null = null;
+    private marriagePage: LifeMarriagePage | null = null;
     private streetEncounter: LifeStreetEncounter | null = null;
     private giftPanel: GiftPickPanel | null = null;
     private btnFind: Node | null = null;
@@ -892,7 +898,7 @@ export class LifeProtoScene extends Component {
         const visit = this.opts.visit;
         const hud = this.hud;
         const ui = this.node.getComponent(UITransform);
-        if (!ui || this.talk || this.streetEncounter?.busy) return; // 說話頁開著時，冒泡上來的點擊不再挑下面的人
+        if (!ui || this.talk || this.marriagePage || this.streetEncounter?.busy) return; // 說話頁開著時，冒泡上來的點擊不再挑下面的人
         const loc = e.getUILocation();
         const local = ui.convertToNodeSpaceAR(new Vec3(loc.x, loc.y, 0));
         const hit = this.actorAt(local.x - this.panX, local.y);
@@ -945,12 +951,95 @@ export class LifeProtoScene extends Component {
             },
             portraitPaths: [`sprites/generals/${file}_portrait/texture`, `sprites/generals/avatars/${file}_avatar/texture`],
             bond: this.bondRatio(realId),
+            bondNote: this.courtshipNote(realId),
             line: this.nextChatLine(a),
             onBack: () => this.closeTalk(),
             buttons: [
                 { name: 'TalkChat', title: this.tr('life.talk.chat', '閒聊'), sub: this.tr('life.talk.chat_sub', '聊兩句'), primary: true, onTap: () => this.talk?.setLine(this.nextChatLine(a)) },
                 { name: 'TalkGift', title: this.t('ui.gift.button'), sub: this.tr('life.talk.gift_sub', '挑一樣東西當禮物'), onTap: () => this.openTalkGift(realId) },
+                ...(this.courtship(realId).status === 'ready'
+                    ? [{ name: 'TalkPropose', title: this.tr('life.marriage.propose', '提親'), sub: this.tr('life.marriage.propose_sub', '送一對玉佩'), onTap: () => this.openProposal(a, realId) }]
+                    : []),
             ],
+        });
+    }
+
+    private courtship(realId: string): ReturnType<typeof courtshipStatus> {
+        const session = services().session;
+        const threshold = session.bondMarriageThreshold(realId);
+        return courtshipStatus({ eligible: threshold !== null, married: session.isSpouse(realId), bond: session.bondAffinityOf(realId), threshold: threshold ?? 0 });
+    }
+
+    private courtshipNote(realId: string): string | undefined {
+        const c = this.courtship(realId);
+        if (c.status === 'building') return this.tr('life.marriage.missing', '還差 {0} 就可以提親', String(c.missing));
+        if (c.status === 'ready') return this.tr('life.marriage.ready', '交情夠了，可以提親');
+        return c.status === 'married' ? this.tr('life.marriage.married', '你的家人') : undefined;
+    }
+
+    /** 提親頁：送出後照結緣公式擲一次；答應就接喜酒頁，沒答應扣交情 */
+    private openProposal(a: Actor, realId: string): void {
+        const session = services().session;
+        const name = this.nameOf(a.id);
+        const file = realId.replace(/-/g, '_');
+        this.closeTalk();
+        const close = (): void => { this.marriagePage?.close(); this.marriagePage = null; };
+        const page = new LifeMarriagePage(this.node, this.w, this.h,
+            [`sprites/generals/${file}_portrait/texture`, `sprites/generals/avatars/${file}_avatar/texture`], close);
+        this.marriagePage = page;
+        const runtime = bondingRuntimeFor(session);
+        const when = { year: session.gameTime.currentYear, season: session.gameTime.currentSeason };
+        const state = runtime.proposalStateFor(realId, session.bondAffinityOf(realId), false);
+        const bonus = oathMatchmakerBonus(session.swornState(), realId, session.roster.filter((g) => g.id !== realId).map((g) => g.id)).bonusPct;
+        const back = `‹ ${this.t('life.sign.mkt_street')}`;
+        let sent = false;
+        page.show({
+            back,
+            title: this.tr('life.marriage.propose', '提親'),
+            subtitle: this.tr('life.marriage.propose_to', '把玉佩送給{0}', name),
+            bg: 'life/scenes/mkt_street/texture',
+            speaker: name,
+            line: this.tr('life.marriage.propose_line', '你手裡拿的是什麼？怎麼笑得那麼奇怪。'),
+            notes: [
+                this.tr('life.marriage.jade', '一對玉佩：一人一塊，收下就算說定了'),
+                this.tr('life.marriage.chance', '{0}答應的機會 {1}%', name, String(proposalChance(state, when, 0, bonus))),
+                this.tr('life.marriage.fail_hint', '沒答應的話，交情會少 {0}', String(-bondingConfig.rejectFavorDelta)),
+            ],
+            secondary: { title: this.tr('life.marriage.later', '再想想'), onTap: close },
+            primary: {
+                title: this.tr('life.marriage.send', '送出玉佩'),
+                onTap: () => {
+                    if (sent) return;
+                    sent = true;
+                    const res = BondingSuccessService.attemptBondingProposal(state, { ...when, compatibilityK: 0, matchmakerBonus: bonus, rollPercent: Math.floor(Math.random() * 100) });
+                    runtime.commitProposal(realId, res.nextState);
+                    const joined = res.success && session.enrollBondSpouse(realId).ok;
+                    if (!res.success && !res.isMatchmakerFallback) session.giftFemale(realId, bondingConfig.rejectFavorDelta);
+                    if (joined && session.hasSaveService) void session.save().catch(() => undefined);
+                    page.show(joined ? {
+                        back,
+                        bg: 'life/scenes/gov_hall/texture',
+                        guests: session.roster.filter((g) => g.id !== realId).slice(0, 6)
+                            .map((g) => `sprites/generals/avatars/${g.id.replace(/-/g, '_')}_avatar/texture`),
+                        title: this.tr('life.marriage.wedding', '喜酒'),
+                        subtitle: this.tr('life.marriage.wedding_sub', '今天辦喜事'),
+                        speaker: this.tr('life.marriage.host', '阿米'),
+                        line: this.tr('life.marriage.wedding_line', '吉時到！今天不講大道理，大家吃飽喝足。祝兩位天天一起逛大街！'),
+                        notes: [this.tr('life.marriage.joined', '{0}成為你的家人了', name)],
+                        primary: { title: this.tr('life.marriage.go_home', '一起回家'), onTap: close },
+                    } : {
+                        back,
+                        title: this.tr('life.marriage.propose', '提親'),
+                        subtitle: this.tr('life.marriage.not_yet', '這次沒成'),
+                        speaker: name,
+                        line: res.success
+                            ? this.tr('life.marriage.no_room', '家裡現在住不下，改天再說吧。')
+                            : this.tr('life.marriage.declined', '我還想再看看。下次可別又空著手來！'),
+                        notes: res.success || res.isMatchmakerFallback ? [] : [this.tr('life.marriage.lost', '交情少了 {0}', String(-bondingConfig.rejectFavorDelta))],
+                        primary: { title: this.tr('life.marriage.ok', '知道了'), onTap: close },
+                    });
+                },
+            },
         });
     }
 

@@ -198,6 +198,7 @@ import type { EnrollOutcome as SpouseSourceOutcome, FamilyHost } from '../api/lo
 import { ApiError } from '../../shared/api/ApiErrors';
 import type { SilverLedger } from '../api/localserver/SilverWalletPort';
 import { MARRIAGE_RELATION_GAIN, MATCHMAKER_CLOSED_LABEL, bondAffinityMet, diplomaticSlot, matchmakerCandidates, matchmakerSlot, matchmakerYearOf, relationAllowsAlliance, spouseHomeNationOf, type MatchmakerCandidate } from '../systems/SpouseSources';
+import { isMarriageBlocked } from '../life/LifeMarriage';
 import { OccupancyService } from '../../shared/occupancy/OccupancyService';
 import { DEFAULT_LIFE_SKILLS, LifeSkillBook, deriveStartSkills } from '../life/LifeSkills';
 import { LifeWorksLedger, type LifeWork, mergeLifeSkillsSave, splitLifeSkillsSave } from '../life/LifeWorks';
@@ -2141,6 +2142,15 @@ export class GameSession implements AcademyRecordPort {
         return null;
     }
 
+    /** 說話頁要不要出提親：回傳 null＝走不了結緣；否則回傳門檻 */
+    public bondMarriageThreshold(generalId: string): number | null {
+        const config = this._familyConfig;
+        if (!config || isMarriageBlocked(generalId) || this._family.get(generalId)) return null;
+        let general: GeneralConfig | undefined = this._roster.getAll().find((g) => g.id === generalId);
+        if (!general && this._rivalOfficerOrigin(generalId)) general = this._generalTemplates.find((g) => g.id === generalId);
+        return general?.gender === '女' ? config.bondAffinityToMarry : null;
+    }
+
     /**
      * 結緣好感納配偶：女性好感達標、尚未是家族成員、配偶未滿上限才成立；失敗不改狀態。
      * 對象可以是名冊上的女性，也可以是他國仕官的女性武將（Q-SP1）：成婚時自動辭官——從原屬國名冊移除、
@@ -2149,6 +2159,7 @@ export class GameSession implements AcademyRecordPort {
     public enrollBondSpouse(generalId: string, options: { hallLevel?: number } = {}): SpouseSourceOutcome {
         const config = this._familyConfig;
         if (!config) return { ok: false, reason: 'no-config' };
+        if (isMarriageBlocked(generalId)) return { ok: false, reason: 'not-eligible' };
         let general: GeneralConfig | undefined = this._roster.getAll().find((g) => g.id === generalId);
         let rivalOrigin: string | null = null;
         if (!general) {

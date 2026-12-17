@@ -33,6 +33,8 @@ export interface TalkPageOptions {
     portraitPaths: readonly string[];
     /** 交情條 0～1；null＝不顯示（沒名沒姓的路人） */
     bond: number | null;
+    /** 交情條下面一行（例如離提親還差多少） */
+    bondNote?: string;
     line: string;
     /** 一排兩顆，只放接好功能的鈕 */
     buttons: readonly TalkPageButton[];
@@ -98,6 +100,9 @@ export class LifeTalkPage {
             this.bondFill = makeBox(this.root, 'BondFill', new Color(224, 170, 72, 255));
             placeBox(this.bondFill, x + cw * 0.41, bodyTop - h * 0.085, bondWidth, h * 0.022);
             this.setBond(this.opts.bond);
+            if (this.opts.bondNote) {
+                this.text(this.root, 'BondNote', this.opts.bondNote, x + cw * 0.26, bodyTop - h * 0.135, cw * 0.72, h * 0.042, h * 0.03, new Color(255, 228, 160, 255), 'left');
+            }
         }
 
         const boxTop = bodyTop - h * 0.14;
