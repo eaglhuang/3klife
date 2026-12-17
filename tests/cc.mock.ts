@@ -37,6 +37,7 @@ export class Label {
     static readonly CacheMode       = { NONE: 0, BITMAP: 1, CHAR: 2 };
     isValid = true; string = ''; fontSize = 20; color = new Color(); horizontalAlign = 0; verticalAlign = 0; overflow = 0;
     isBold = false; font: any = null; lineHeight = 0; enableWrapText = false;
+    declare node: Node;
     declare spacingX: number;
     declare cacheMode: number;
     declare outlineColor: Color;
@@ -436,6 +437,7 @@ export const ResolutionPolicy = { EXACT_FIT: 0, NO_BORDER: 1, SHOW_ALL: 2, FIXED
 export const view = {
     getFrameSize: () => ({ width: 1920, height: 1080 }),
     getDesignResolutionSize: () => ({ width: 1920, height: 1080 }),
+    setDesignResolutionSize: (_w: number, _h: number, _policy?: number): void => undefined,
     getVisibleSize: () => ({ width: 1920, height: 1080 }),
     getScaleX: (): number => 1,
     setResolutionPolicy: (_policy: number): void => undefined,
