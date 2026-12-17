@@ -134,6 +134,36 @@ export function pickLayoutId(screen: { layout: string; layoutPortrait?: string }
     return orientation === 'portrait' && screen.layoutPortrait ? screen.layoutPortrait : screen.layout;
 }
 
+/** 這個方向要套的節點改版表；橫屏或畫面沒宣告時回 null（版面原封不動） */
+export function pickNodeOverrides<T>(screen: { portraitOverrides?: T }, orientation: Orientation): T | null {
+    return orientation === 'portrait' && screen.portraitOverrides ? screen.portraitOverrides : null;
+}
+
+interface OverridableNode { name: string; children?: OverridableNode[] }
+
+/**
+ * 把改版表套到一棵版面樹，回傳新的樹（原樹有快取，不可改）。鍵可用逗號列多個節點名；值為 null 的欄位會被拿掉。
+ * 只換節點自己的欄位，name 與 children 不給換，程式依節點名找按鈕與文字的地方才不會失效。
+ */
+export function applyNodeOverrides<T extends OverridableNode>(root: T, overrides: Readonly<Record<string, Readonly<Record<string, unknown>>>>): T {
+    const byName = new Map<string, Record<string, unknown>>();
+    for (const keys of Object.keys(overrides)) {
+        for (const name of keys.split(',')) byName.set(name.trim(), { ...byName.get(name.trim()), ...overrides[keys] });
+    }
+    const visit = (node: OverridableNode): OverridableNode => {
+        const out = { ...node } as OverridableNode & Record<string, unknown>;
+        const patch = byName.get(node.name);
+        for (const key of Object.keys(patch ?? {})) {
+            if (key === 'name' || key === 'children') continue;
+            if (patch![key] === null) delete out[key];
+            else out[key] = patch![key];
+        }
+        if (node.children) out.children = node.children.map(visit);
+        return out;
+    };
+    return visit(root) as T;
+}
+
 /**
  * 方向改變後是否要以新變體重建畫面：只有「畫面有直屏變體」且「目前掛載的方向與現在方向不同」才需要。
  * 沒有直屏變體的畫面一律沿用既有節點（橫屏版），方向再怎麼變都不重建。

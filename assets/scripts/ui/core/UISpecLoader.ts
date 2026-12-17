@@ -15,7 +15,7 @@ import { UCUFLogger, LogCategory } from './UCUFLogger';
 import { restyleSkinSlots } from './ThemeSkinRestyle';
 import { ThemeService } from './ThemeService';
 import type { ThemeRegistry } from './UIThemeResolver';
-import { pickLayoutId, type Orientation } from './OrientationRegions';
+import { applyNodeOverrides, pickLayoutId, pickNodeOverrides, type Orientation } from './OrientationRegions';
 
 const { ccclass } = _decorator;
 
@@ -446,7 +446,8 @@ export class UISpecLoader {
             this.loadLayout(pickLayoutId(screen, orientation)),
             this.loadSkin(screen.skin),
         ]);
-        return { screen, layout, skin };
+        const overrides = pickNodeOverrides(screen, orientation);
+        return { screen, layout: overrides ? { ...layout, root: applyNodeOverrides(layout.root, overrides) } : layout, skin };
     }
 
     /**

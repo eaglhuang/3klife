@@ -2,6 +2,14 @@
   "id": "gacha-ds3.skin",
   "version": 1,
   "slots": {
+    "gacha.portrait.card": {
+      "kind": "color-rect",
+      "color": "gacha_ds3_local_color_03",
+      "opacity": 0.72,
+      "cornerRadius": 20,
+      "borderWidth": 4,
+      "borderColor": "#d4af37"
+    },
     "auto.gacha-ds3.gachads3_body_background": {
       "kind": "sprite-frame",
       "path": "sprites/ui_bg/recruit_bg",
