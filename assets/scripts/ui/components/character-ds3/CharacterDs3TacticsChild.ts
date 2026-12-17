@@ -242,7 +242,7 @@ export class CharacterDs3TacticsChild extends ChildPanelBase {
     }
 
     public override onUnmount(): void {
-        this._boundNodes.forEach(({ node, handler }) => node.off(Node.EventType.TOUCH_END, handler, this));
+        this._boundNodes.forEach(({ node, handler }) => { if (node.isValid) node.off(Node.EventType.TOUCH_END, handler, this); });
         this._boundNodes.clear();
         this._detailWindow?.destroy();
         this._detailWindow = null;
