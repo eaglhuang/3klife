@@ -10,6 +10,7 @@ import {
     fromTreatyWorld, GIFT_GOLD_COST, GIFT_RELATION_GAIN, nationDef, sendGift, toTreatyWorld, type NationState, type RivalWorld,
 } from '../../core/systems/RivalNations';
 import { pendingRivalProposal, type PendingProposal } from '../../core/systems/RivalProposals';
+import { TRADE_ROUTES, tradeCost, TRADES_PER_SEASON, tradesUsed } from '../../core/systems/RivalTrade';
 import { formatAllianceFormed } from '../../core/systems/RivalRulerLines';
 
 export interface DiplomacyDeps {
@@ -28,6 +29,8 @@ export interface DiplomacyDeps {
     recordAlliance?: (nationId: string, message: string) => void;
     /** 回覆他國提議並存檔（GameSession.respondRivalProposal） */
     respondProposal: (nationId: string, accept: boolean) => Promise<{ readonly ok: boolean }>;
+    /** 主動通商並存檔（GameSession.tradeWithRival） */
+    trade?: (nationId: string, routeId: string, amount: number) => Promise<{ readonly ok: boolean }>;
 }
 
 export type RivalBlockKind = 'war' | 'fallen' | 'hate' | 'gold' | 'max' | 'allied' | 'refuses' | 'relation' | 'full' | 'wait' | 'squad' | 'limit';
@@ -43,6 +46,22 @@ export function giftBlock(nation: NationState, gold: number): RivalBlock | null 
     // 錢給足了還是不收，就是對方拒收
     if (!sendGift({ nations: [nation] }, nation.id, GIFT_GOLD_COST).ok) return { kind: 'hate' };
     return gold < GIFT_GOLD_COST ? { kind: 'gold', n: GIFT_GOLD_COST - gold } : null;
+}
+
+/** 通商固定用黃金換糧草，一次換這麼多；與使者來換的份量相當 */
+export const FOOD_TRADE_ROUTE = 'goldToFood';
+export const FOOD_TRADE_AMOUNT = 600;
+export const foodTradeCost = (nation: NationState): number => tradeCost(TRADE_ROUTES[FOOD_TRADE_ROUTE], FOOD_TRADE_AMOUNT, nation.allied);
+
+/** 不能通商的原因；'limit' 的 n 是一季能換幾次 */
+export function tradeBlock(nation: NationState, gold: number, season: number): RivalBlock | null {
+    const { minRelation } = TRADE_ROUTES[FOOD_TRADE_ROUTE];
+    if (nation.fallen) return { kind: 'fallen' };
+    if (nation.atWar) return { kind: 'war' };
+    if (nation.relation < minRelation) return { kind: 'relation', n: minRelation };
+    if (tradesUsed(nation, season) >= TRADES_PER_SEASON) return { kind: 'limit', n: TRADES_PER_SEASON };
+    const cost = foodTradeCost(nation);
+    return gold < cost ? { kind: 'gold', n: cost - gold } : null;
 }
 
 export const relationAfterGift = (nation: NationState): number => Math.min(100, nation.relation + GIFT_RELATION_GAIN);
