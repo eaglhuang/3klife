@@ -2,7 +2,8 @@
 /**
  * AcademyGradLayout — 學府「畢業成績」與「支援卡編組」兩頁的畫面清單（純 TS，不依賴 cc）。
  *
- * 畢業成績：一張羊皮紙式結業卡。上方是武將立繪與大字評級（B），中段五維條，下段「戰法」與「傳承因子」小格，底部「收下」鈕。
+ * 畢業成績：一張羊皮紙式結業卡。上方是武將立繪與紅色印章式評級（B），中段評級分與五維條，
+ * 下段「戰法」與「傳承因子」兩排小格，底部「收下」鈕。直屏三塊排滿，不留空白。
  * 支援卡編組：六個師門席位（3×2）＋右側（橫）或下方（直）候選支援卡清單，底部「確定編組」。
  * 文字由呼叫端組好，本檔只排版。
  *
@@ -20,15 +21,15 @@ export interface AcademyGradView {
     subtitle: string;
     heroName: string;
     heroId: string;
-    /** 評級大字，例：「B」 */
+    /** 評級大字，例：「B」，直屏用紅色印章樣式 */
     grade: string;
     /** 「結業評級分 596（B）」 */
     scoreLabel: string;
     stats: AcademyGradStat[];
-    /** 戰法（上限 3）：空位文字，例：「空位（還有 1 個）」 */
+    /** 戰法：每格一個文字，沒有則填「空位」 */
     tactics: string[];
     tacticsLimit: string;
-    /** 傳承因子（上限 2） */
+    /** 傳承因子：每格一個文字，沒有則填「未取得」 */
     factors: string[];
     factorsLimit: string;
     closeLabel: string;
@@ -38,7 +39,7 @@ export interface AcademySupportSlot {
     /** 席位內武將，沒有則 null */
     id: string | null;
     name: string;
-    /** 例：「SSR・槍法」「教：—」 */
+    /** 例：「SSR・槍法 · 教：—」 */
     line: string;
     /** 第幾席（1-6） */
     seat: number;
@@ -47,9 +48,9 @@ export interface AcademySupportSlot {
 export interface AcademySupportCard {
     id: string;
     name: string;
-    /** 例：「SSR・專長：奇策」 */
+    /** 例：「SSR」 */
     rarity: string;
-    /** 例：「能教：智課」 */
+    /** 例：「專長：奇策　能教：智課」 */
     teach: string;
 }
 
@@ -88,16 +89,14 @@ export function academySupportScreen(width: number, height: number, view: Academ
 
 function gradLandscape(f: UxFrame, v: AcademyGradView, out: UxItem[]): void {
     const { x, y, w, h } = f.safe;
-    // 左：結業卡（羊皮紙）
     const cardW = Math.round(w * 0.36);
     out.push({ k: 'box', style: 'paper', x, y, w: cardW, h });
     out.push({ k: 'text', text: v.title, size: 30, color: 'ink', bold: true, x: x + 20, y: y + 14, w: cardW - 40, h: 40 });
     out.push({ k: 'text', text: v.subtitle, size: 20, color: 'ink', x: x + 20, y: y + 52, w: cardW - 40, h: 28 });
     out.push({ k: 'image', path: '', bright: 1, x: x + 10, y: y + 90, w: cardW - 20, h: h * 0.55, portrait: { id: v.heroId, x: x + 10, y: y + 90, w: cardW - 20, h: h * 0.55 } });
+    out.push({ k: 'text', text: v.grade, size: 120, color: 'red', bold: true, align: 'center', x: x + cardW - 160, y: y + 70, w: 140, h: 150 });
     out.push({ k: 'text', text: v.heroName, size: 28, color: 'ink', bold: true, x: x + 20, y: y + 90 + h * 0.55 + 6, w: cardW - 40, h: 36 });
     out.push({ k: 'text', text: v.scoreLabel, size: 22, color: 'ink', x: x + 20, y: y + 90 + h * 0.55 + 44, w: cardW - 40, h: 30 });
-    out.push({ k: 'text', text: v.grade, size: 120, color: 'red', bold: true, align: 'center', x: x + cardW - 160, y: y + 70, w: 140, h: 150 });
-    // 右：五維＋戰法＋因子
     const rx = x + cardW + GAP_L;
     const rw = w - cardW - GAP_L;
     const statH = Math.round(h * 0.42);
@@ -132,28 +131,54 @@ function gradPortrait(f: UxFrame, v: AcademyGradView, out: UxItem[]): void {
     const { x, y, w, h } = f.safe;
     const pad = 10;
     const iw = w - pad * 2;
-    out.push({ k: 'box', style: 'paper', x: x + pad, y: y + pad, w: iw, h: h - pad * 2 - 60 });
-    out.push({ k: 'text', text: v.title, size: 17, color: 'ink', bold: true, x: x + pad + 12, y: y + pad + 10, w: iw - 24, h: 24 });
-    out.push({ k: 'text', text: v.subtitle, size: 12, color: 'ink', x: x + pad + 12, y: y + pad + 36, w: iw - 24, h: 18 });
-    // 立繪約佔三分之一畫面高
-    const imgY = y + pad + 60;
-    const imgH = Math.round(h / 3);
-    out.push({ k: 'image', path: '', bright: 1, x: x + pad + 8, y: imgY, w: iw - 16, h: imgH, portrait: { id: v.heroId, x: x + pad + 8, y: imgY, w: iw - 16, h: imgH } });
-    out.push({ k: 'text', text: v.grade, size: 80, color: 'red', bold: true, align: 'right', x: x + pad + iw - 100, y: imgY - 6, w: 88, h: 96 });
-    out.push({ k: 'text', text: v.heroName + '　' + v.scoreLabel, size: 13, color: 'ink', bold: true, x: x + pad + 12, y: imgY + imgH + 6, w: iw - 24, h: 20 });
-    let cy = imgY + imgH + 34;
+    const btnH = 52;
+    const cardY = y + pad;
+    const cardH = h - pad * 2 - btnH - GAP_P;
+    out.push({ k: 'box', style: 'paper', x: x + pad, y: cardY, w: iw, h: cardH });
+    out.push({ k: 'text', text: v.title, size: 17, color: 'ink', bold: true, x: x + pad + 12, y: cardY + 10, w: iw - 24, h: 24 });
+    out.push({ k: 'text', text: v.subtitle, size: 12, color: 'ink', x: x + pad + 12, y: cardY + 36, w: iw - 24, h: 18 });
+    // 立繪＋紅色印章評級
+    let cy = cardY + 62;
+    const imgH = Math.round(cardH * 0.34);
+    out.push({ k: 'image', path: '', bright: 1, x: x + pad + 8, y: cy, w: iw - 16, h: imgH, portrait: { id: v.heroId, x: x + pad + 8, y: cy, w: iw - 16, h: imgH } });
+    const stampS = 74;
+    out.push({ k: 'box', style: 'stickHead', x: x + pad + iw - stampS - 16, y: cy + 10, w: stampS, h: stampS });
+    out.push({ k: 'text', text: v.grade, size: 48, color: 'cream', bold: true, align: 'center', x: x + pad + iw - stampS - 16, y: cy + 16, w: stampS, h: 60 });
+    cy += imgH + 6;
+    out.push({ k: 'text', text: v.heroName + '　' + v.scoreLabel, size: 14, color: 'ink', bold: true, x: x + pad + 12, y: cy, w: iw - 24, h: 22 });
+    cy += 30;
+    // 五維條
+    const statRow = 22;
     v.stats.forEach((s) => {
-        out.push({ k: 'text', text: s.label, size: 12, color: 'ink', x: x + pad + 12, y: cy, w: 44, h: 18 });
+        out.push({ k: 'text', text: s.label, size: 13, color: 'ink', x: x + pad + 12, y: cy, w: 44, h: 20 });
         const bx = x + pad + 60;
-        const bw = iw - 60 - 40;
-        out.push({ k: 'box', style: 'bar', x: bx, y: cy + 5, w: bw, h: 8 });
-        out.push({ k: 'box', style: 'barFill', x: bx, y: cy + 5, w: bw * Math.max(0, Math.min(1, s.pct / 100)), h: 8 });
-        out.push({ k: 'text', text: String(s.value), size: 12, color: 'ink', align: 'right', x: x + pad + iw - 40, y: cy, w: 32, h: 18 });
-        cy += 18;
+        const bw = iw - 60 - 44;
+        out.push({ k: 'box', style: 'bar', x: bx, y: cy + 6, w: bw, h: 9 });
+        out.push({ k: 'box', style: 'barFill', x: bx, y: cy + 6, w: bw * Math.max(0, Math.min(1, s.pct / 100)), h: 9 });
+        out.push({ k: 'text', text: String(s.value), size: 13, color: 'ink', align: 'right', x: x + pad + iw - 44, y: cy, w: 32, h: 20 });
+        cy += statRow;
     });
-    out.push({ k: 'text', text: v.tacticsLimit, size: 12, color: 'ink', bold: true, x: x + pad + 12, y: cy + 4, w: iw - 24, h: 18 });
-    out.push({ k: 'text', text: v.tactics.join('　'), size: 12, color: 'ink', x: x + pad + 12, y: cy + 22, w: iw - 24, h: 18 });
-    out.push({ k: 'button', name: 'GradClose', action: 'close', style: 'gold', label: v.closeLabel, size: 16, x: x + pad, y: y + h - pad - 52, w: iw, h: 52 });
+    cy += 10;
+    // 戰法（三格）
+    out.push({ k: 'text', text: v.tacticsLimit, size: 14, color: 'ink', bold: true, x: x + pad + 12, y: cy, w: iw - 24, h: 22 });
+    cy += 26;
+    const cellW = (iw - 24 - GAP_P * 2) / 3;
+    v.tactics.forEach((t, i) => {
+        const cx = x + pad + 12 + i * (cellW + GAP_P);
+        out.push({ k: 'box', style: 'tag', x: cx, y: cy, w: cellW, h: 46 });
+        out.push({ k: 'text', text: t, size: 13, color: 'cream', bold: true, align: 'center', x: cx, y: cy + 13, w: cellW, h: 22 });
+    });
+    cy += 46 + 14;
+    // 傳承因子（兩格）
+    out.push({ k: 'text', text: v.factorsLimit, size: 14, color: 'ink', bold: true, x: x + pad + 12, y: cy, w: iw - 24, h: 22 });
+    cy += 26;
+    const fw = (iw - 24 - GAP_P) / 2;
+    v.factors.forEach((t, i) => {
+        const cx = x + pad + 12 + i * (fw + GAP_P);
+        out.push({ k: 'box', style: 'tag', x: cx, y: cy, w: fw, h: 46 });
+        out.push({ k: 'text', text: t, size: 13, color: 'cream', bold: true, align: 'center', x: cx, y: cy + 13, w: fw, h: 22 });
+    });
+    out.push({ k: 'button', name: 'GradClose', action: 'close', style: 'gold', label: v.closeLabel, size: 16, x: x + pad, y: y + h - pad - btnH, w: iw, h: btnH });
 }
 
 // ── 07 支援卡編組 ─────────────────────────────────────────
@@ -165,13 +190,12 @@ function supportLandscape(f: UxFrame, v: AcademySupportView, out: UxItem[]): voi
     out.push({ k: 'text', text: v.title, size: 30, color: 'cream', bold: true, x: x + 20, y: y + 8, w: 240, h: 36 });
     out.push({ k: 'text', text: v.subtitle, size: 22, color: 'dim', x: x + 260, y: y + 14, w: w - 280, h: 28 });
     const leftW = Math.round(w * 0.52);
-    const gx = x;
     const gy = y + headH + GAP_L;
     const gh = h - headH - GAP_L;
     const cw = (leftW - GAP_L * 2) / 3;
     const ch = (gh - GAP_L) / 2;
     v.slots.forEach((s, i) => {
-        const cx = gx + (i % 3) * (cw + GAP_L);
+        const cx = x + (i % 3) * (cw + GAP_L);
         const cy = gy + Math.floor(i / 3) * (ch + GAP_L);
         out.push({ k: 'box', style: s.id ? 'rowOn' : 'row', x: cx, y: cy, w: cw, h: ch });
         if (s.id) {
@@ -182,9 +206,8 @@ function supportLandscape(f: UxFrame, v: AcademySupportView, out: UxItem[]): voi
         } else {
             out.push({ k: 'text', text: '空位', size: 28, color: 'dim', align: 'center', x: cx, y: cy + ch / 2 - 36, w: cw, h: 36 });
         }
-        out.push({ k: 'text', text: '第 ' + s.seat + ' 席', size: 20, color: 'dim', align: 'center', x: cx, y: cy + ch - 28, w: cw, h: 24 });
+        out.push({ k: 'text', text: '第 ' + s.seat + ' 席', size: 20, color: 'dim', align: 'center', x: cx, y: cy + ch - 26, w: cw, h: 24 });
     });
-    // 右：候選支援卡
     const rx = x + leftW + GAP_L;
     const rw = w - leftW - GAP_L;
     out.push({ k: 'box', style: 'panel', x: rx, y: gy, w: rw, h: gh });

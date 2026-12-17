@@ -104,26 +104,27 @@ function eventPortrait(f: UxFrame, v: AcademyEventView, out: UxItem[]): void {
     out.push({ k: 'box', style: 'header', x: x + pad, y: y + pad, w: iw, h: 44 });
     out.push({ k: 'text', text: v.title, size: 17, color: 'cream', bold: true, x: x + pad + 12, y: y + pad + 10, w: iw - 120, h: 26 });
     out.push({ k: 'text', text: v.turnLabel, size: 12, color: 'dim', align: 'right', x: x + pad + iw - 110, y: y + pad + 14, w: 100, h: 18 });
-    // 立繪約佔三分之一畫面高
+    // 立繪放大：約佔畫面四成高
     const imgY = y + pad + 44 + GAP_P;
-    const imgH = Math.round(h / 3);
+    const imgH = Math.round(h * 0.4);
     out.push({ k: 'image', path: '', bright: 1, x: x + pad, y: imgY, w: iw, h: imgH, portrait: { id: v.heroId, x: x + pad, y: imgY, w: iw, h: imgH } });
     out.push({ k: 'text', text: v.heroName, size: 14, color: 'cream', bold: true, align: 'center', x: x + pad, y: imgY + imgH - 26, w: iw, h: 22 });
     // 對話框
     let cy = imgY + imgH + GAP_P;
-    const dh = 96;
+    const dh = 110;
     out.push({ k: 'box', style: 'panel', x: x + pad, y: cy, w: iw, h: dh });
-    out.push({ k: 'head', id: v.speakerId, x: x + pad + 8, y: cy + 8, w: 48, h: 48 });
-    out.push({ k: 'text', text: v.speaker, size: 13, color: 'cream', bold: true, x: x + pad + 66, y: cy + 8, w: iw - 76, h: 18 });
-    out.push({ k: 'text', text: v.line, size: 13, color: 'cream', x: x + pad + 66, y: cy + 28, w: iw - 76, h: dh - 36, wrap: true });
+    out.push({ k: 'head', id: v.speakerId, x: x + pad + 8, y: cy + 8, w: 52, h: 52 });
+    out.push({ k: 'text', text: v.speaker, size: 14, color: 'cream', bold: true, x: x + pad + 70, y: cy + 10, w: iw - 80, h: 20 });
+    out.push({ k: 'text', text: v.line, size: 14, color: 'cream', x: x + pad + 70, y: cy + 34, w: iw - 80, h: dh - 42, wrap: true });
     cy += dh + GAP_P;
-    // 選項
+    // 選項：鈕加效果字，填滿到底部提示上方
     const by = y + h - pad - 22;
-    const cH = 46;
+    const perOpt = Math.floor((by - cy - 4) / v.choices.length);
+    const cH = perOpt - 30;
     v.choices.forEach((c, i) => {
-        const oy = cy + i * (cH + 26 + 6);
-        out.push({ k: 'button', name: 'EvChoice' + i, action: 'choice' + i, style: c.focus ? 'rowOn' : 'row', label: c.label, size: 14, x: x + pad, y: oy, w: iw, h: cH });
-        out.push({ k: 'text', text: c.effect, size: 11, color: 'dim', x: x + pad + 10, y: oy + cH + 2, w: iw - 20, h: 18 });
+        const oy = cy + i * perOpt;
+        out.push({ k: 'button', name: 'EvChoice' + i, action: 'choice' + i, style: c.focus ? 'rowOn' : 'row', label: c.label, size: 16, x: x + pad, y: oy, w: iw, h: cH });
+        out.push({ k: 'text', text: c.effect, size: 12, color: 'dim', x: x + pad + 10, y: oy + cH + 4, w: iw - 20, h: 20 });
     });
     out.push({ k: 'text', text: v.hint, size: 11, color: 'dim', align: 'center', x: x + pad, y: by, w: iw, h: 18 });
 }
@@ -158,8 +159,8 @@ function midtermLandscape(f: UxFrame, v: AcademyMidtermView, out: UxItem[]): voi
     out.push({ k: 'text', text: v.comment, size: 24, color: 'ink', x: rx + 24, y: cy + 22, w: rw - 48, h: 60, wrap: true });
     // 章與按鈕
     const by = y + h - 70;
-    out.push({ k: 'box', style: 'badge', x: rx, y: by + 8, w: 220, h: 54 });
-    out.push({ k: 'text', text: v.verdict, size: 26, color: 'ink', bold: true, align: 'center', x: rx, y: by + 16, w: 220, h: 36 });
+    out.push({ k: 'box', style: 'tag', x: rx, y: by + 5, w: 220, h: 58 });
+    out.push({ k: 'text', text: v.verdict, size: 26, color: 'cream', bold: true, align: 'center', x: rx, y: by + 15, w: 220, h: 36 });
     out.push({ k: 'button', name: 'MidtermContinue', action: 'continue', style: 'gold', label: v.continueLabel, size: 28, x: rx + rw - 300, y: by, w: 300, h: 64 });
 }
 
@@ -193,7 +194,7 @@ function midtermPortrait(f: UxFrame, v: AcademyMidtermView, out: UxItem[]): void
     out.push({ k: 'text', text: v.comment, size: 13, color: 'ink', x: x + pad + 12, y: cy + 10, w: iw - 24, h: 46, wrap: true });
     // 章與按鈕
     const by = y + h - pad - 52;
-    out.push({ k: 'box', style: 'badge', x: x + pad, y: by - 44, w: 140, h: 36 });
-    out.push({ k: 'text', text: v.verdict, size: 16, color: 'ink', bold: true, align: 'center', x: x + pad, y: by - 40, w: 140, h: 28 });
+    out.push({ k: 'box', style: 'tag', x: x + pad, y: by - 46, w: 150, h: 38 });
+    out.push({ k: 'text', text: v.verdict, size: 17, color: 'cream', bold: true, align: 'center', x: x + pad, y: by - 41, w: 150, h: 28 });
     out.push({ k: 'button', name: 'MidtermContinue', action: 'continue', style: 'gold', label: v.continueLabel, size: 16, x: x + pad, y: by, w: iw, h: 52 });
 }
