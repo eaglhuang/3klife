@@ -5,7 +5,7 @@ import { TestSuite, assert } from './TestRunner';
 import * as fs from 'fs';
 import * as path from 'path';
 import {
-    pressedScale, signBoardRect, signOf, signRects, validateSignConfig,
+    pressedScale, signBoardRect, signOf, signRects, storefrontRect, validateSignConfig,
 } from '../assets/scripts/ui/life/BuildingSignModel';
 import type { BuildingSignConfig } from '../assets/scripts/ui/life/BuildingSignModel';
 import { layoutStreet } from '../assets/scripts/ui/life/LifeStreetModel';
@@ -30,6 +30,21 @@ function overlap(a: Rect, b: Rect): boolean {
 
 export function createBuildingSignModelSuite(): TestSuite {
     const suite = new TestSuite('BuildingSignModel (PROG-2-11990)');
+
+    suite.test('店門招牌：掛在大街底圖、在畫面內、彼此不重疊', () => {
+        const layout = signCfg.storefronts;
+        assert.equals('mkt_street', layout.sceneId);
+        assert.equals('mkt_grocery,mkt_teahouse,mkt_smithy,mkt_tavern,mkt_pharmacy', layout.signs.map((s) => s.venueId).join(','));
+        for (const [w, h] of [[2000, 1096], [1280, 720]]) {
+            const screen: Rect = { x: -w / 2, y: -h / 2, w, h };
+            const rects = layout.signs.map((s) => storefrontRect(s, w, h));
+            rects.forEach((r, i) => {
+                assert.isTrue(!!zhTW[layout.signs[i].name], `zh-TW 缺 ${layout.signs[i].name}`);
+                assert.isTrue(inside(r, screen), `${layout.signs[i].venueId} 出畫面`);
+                for (let j = 0; j < i; j++) assert.isTrue(!overlap(r, rects[j]), `${layout.signs[i].venueId} 與 ${layout.signs[j].venueId} 重疊`);
+            });
+        }
+    });
 
     suite.test('資料：每棟街上建築都有招牌，圖示都是既有符號部件，名稱 key 在 zh-TW 有字', () => {
         const problems = validateSignConfig(signCfg, streetCfg.venues, symbolParts);
