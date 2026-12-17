@@ -136,6 +136,13 @@
       "presentation": { "type": "instant", "args": {}, "skippable": true }
     },
     {
+      "id": "BUNDLE_SUPPORT_TICKET_FIRST_BATTLE",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "mentorTickets", "amount": 5 }],
+      "sources": ["battle"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
       "id": "BUNDLE_SUPPORT_TICKET_LOGIN7",
       "kind": "reward",
       "effects": [{ "kind": "currency", "id": "mentorTickets", "amount": 1 }],
