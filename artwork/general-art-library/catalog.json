@@ -3086,18 +3086,48 @@
       "uid": "ma-yun-lu",
       "name": "馬雲騄",
       "standing": {
-        "activeVersion": "0001",
-        "status": "integrated",
+        "activeVersion": "0004",
+        "status": "review-pending",
         "history": [
           {
             "version": "0001",
             "file": "standing/ma_yun_lu__馬雲騄__standing_0001.png",
             "status": "integrated"
+          },
+          {
+            "version": "0002",
+            "file": "standing/ma_yun_lu__馬雲騄__standing_0002.png",
+            "status": "review-pending",
+            "sha256": "59a9f55f6519a1fffae480be65a830c203447026a5c6b525fd967cfa44fb1560",
+            "canvas": "1024x1536 RGBA",
+            "note": "Existing remote artwork without a catalog record; preserved as an earlier review candidate."
+          },
+          {
+            "version": "0003",
+            "file": "standing/ma_yun_lu__馬雲騄__standing_0003.png",
+            "status": "review-pending",
+            "sha256": "6c1fbff57a6f8474aa4ac534742ad4849ee10bee71af528a0c8ff1b67ab2a8b0",
+            "canvas": "1024x1536 RGBA",
+            "weaponClass": "long-polearm",
+            "sourceBustFile": "busts/ma_yun_lu__馬雲騄__bust_0001.png",
+            "note": "Revised costume panel reduces the high slit with a restrained sheer ivory underlayer; face, hair, armor, pose, and straight polearm are preserved. Transparent background."
+          },
+          {
+            "version": "0004",
+            "file": "standing/ma_yun_lu__馬雲騄__standing_0004.png",
+            "status": "review-pending",
+            "sha256": "73ce35cf79d975d15b1072c3f448e6a063c7e9ce32f7ac0814feec793bcac5a8",
+            "canvas": "1024x1536 RGBA",
+            "weaponClass": "long-polearm",
+            "method": "Pixel-preserving edge cleanup: white-matte RGB decontamination limited to the outer 8px alpha boundary band; no redraw, resampling or crop change.",
+            "qc": "250px dark/light previews checked: white background cast around hair and outer silhouette reduced; alpha, crop, size and pixels beyond the 8px boundary band remain unchanged. Review pending.",
+            "note": "依總 PM 裁定覆蓋高衩：新增分層長下襬、護腿甲、薄紗與鏈飾；角色可見膚色限臉頸、雙手與胸口 V 領。服裝版本候選待 PM 審核。",
+            "edgeCleanup": "white-matte RGB decontamination limited to outer 8px alpha boundary band; alpha and all RGB beyond the band unchanged; no redraw or resampling"
           }
         ]
       },
       "battle": {
-        "activeVersion": "0002",
+        "activeVersion": "0005",
         "status": "review-pending",
         "displayStatus": "not-yet-verified",
         "weaponClass": "long-polearm",
@@ -3121,17 +3151,154 @@
             "gaze": "toward camera",
             "sourceStanding": "standing/ma_yun_lu__馬雲騄__standing_0001.png",
             "note": "Updated chest-armor contour and waist profile while retaining the selected low lunging long-pole thrust. Spear remains straight. Previewed at 125px/250px; awaiting owner review. v0001 remains preserved."
+          },
+          {
+            "version": "0003",
+            "file": "battle/ma_yun_lu__馬雲騄__battle_0003.png",
+            "status": "review-pending",
+            "sha256": "adac6863ce10bc307bd50de72a1f341bd6bbe351db348a0f6960efceb7e0b701",
+            "canvas": "1024x1536 RGBA",
+            "weaponClass": "long-polearm",
+            "note": "Existing remote artwork without a catalog record; preserved as an earlier review candidate."
+          },
+          {
+            "version": "0004",
+            "file": "battle/ma_yun_lu__馬雲騄__battle_0004.png",
+            "status": "review-pending",
+            "sha256": "9d0736b15e35aa6d98c8240569571cc7328df3b09146a042e5be00176b3323df",
+            "canvas": "1024x1536 RGBA",
+            "weaponClass": "long-polearm",
+            "poseCode": "selected-A-low-lunge-thrust-body-calibration",
+            "weaponShaftAxis": "verified tip-to-butt with a fine straight guide line",
+            "sourceStandingFile": "standing/ma_yun_lu__馬雲騄__standing_0003.png",
+            "note": "Revised costume panel reduces the high slit with a restrained sheer ivory underlayer; low-lunge pose, face, hair, and straight polearm are preserved. Transparent background."
+          },
+          {
+            "version": "0005",
+            "file": "battle/ma_yun_lu__馬雲騄__battle_0005.png",
+            "status": "review-pending",
+            "sha256": "cbb1d9e0a04ad545439b49f64aeb1757e70e43d8ba738a2f1a73311a03579408",
+            "canvas": "1024x1536 RGBA",
+            "weaponClass": "long-polearm",
+            "poseCode": "selected-A-low-lunge-thrust-body-calibration",
+            "sourceStandingFile": "standing/ma_yun_lu__馬雲騄__standing_0004.png",
+            "sourceStandingSha256": "aec605df8770f9fd8626ad3acf2f32e556ca05be06398f69e46fd77a8a5b689e",
+            "method": "Redrawn battle candidate guided by revised standing_0004 costume and prior battle_0004 pose; alpha fringe cleaned and centered with uniform scale.",
+            "qc": "125px/250px previews checked: full polearm tip and butt, both boots, legs covered by skirt and greaves; transparent corners and margins.",
+            "note": "依 PM 裁定重做戰鬥服裝：高衩封閉，長下襬與護腿甲覆蓋大腿，補薄紗與鏈飾；保留低姿勢長柄突刺動態。候選待 PM 審核。"
           }
         ]
       },
       "avatar": {
-        "activeVersion": "0001",
-        "status": "integrated",
+        "activeVersion": "0008",
+        "status": "review-pending",
         "history": [
           {
             "version": "0001",
             "file": "avatars/ma_yun_lu__馬雲騄__avatar_0001.png",
             "status": "integrated"
+          },
+          {
+            "version": "0002",
+            "file": "avatars/ma_yun_lu__馬雲騄__avatar_0002.png",
+            "status": "review-pending",
+            "sha256": "26c7a5569d5e9d336f31e08f4f87d0c956054f1dda79cdbc1fa87eb59fd4f577",
+            "canvas": "720x720 RGBA",
+            "note": "Existing remote artwork without a catalog record; preserved as an earlier review candidate."
+          },
+          {
+            "version": "0003",
+            "file": "avatars/ma_yun_lu__馬雲騄__avatar_0003.png",
+            "status": "review-pending",
+            "sha256": "7aaad70fe879f09a0ff377b272d25e8ea47060b972ddb7997984b8785f4005bd",
+            "canvas": "256x256 RGBA",
+            "sourceStandingFile": "standing/ma_yun_lu__馬雲騄__standing_0003.png",
+            "sourceStandingSha256": "f6ac332f1cab39f8aacf7bb1d7f3dd5702704330347b04e774d6329dceccfad9",
+            "sourceBustFile": "busts/ma_yun_lu__馬雲騄__bust_0001.png",
+            "method": "crop-only; uniform resize; no redraw",
+            "cropBox": {
+              "x": 246,
+              "y": 0,
+              "width": 520,
+              "height": 520
+            },
+            "note": "Half-body crop ends at the complete chest-base line and excludes waist/abdomen; face and hairstyle match standing_0003 exactly."
+          },
+          {
+            "version": "0004",
+            "file": "avatars/ma_yun_lu__馬雲騄__avatar_0004.png",
+            "status": "review-pending",
+            "sha256": "68b657fad437e3186ef4e3b2b33a14b8269cdfe36eab87cef41905452a4dddc1",
+            "canvas": "720x720 RGBA",
+            "sourceStandingVersion": "0003",
+            "sourceStandingFile": "standing/ma_yun_lu__馬雲騄__standing_0003.png",
+            "sourceStandingSha256": "f6ac332f1cab39f8aacf7bb1d7f3dd5702704330347b04e774d6329dceccfad9",
+            "cropBox": {
+              "x": 246,
+              "y": 0,
+              "width": 520,
+              "height": 520
+            },
+            "method": "crop-only; high-quality uniform resize from full-resolution standing; no redraw",
+            "note": "依PM要求由1024px站姿來源重出720px頭像，不放大256px版本；保持胸部底線與原臉髮像素，候選待審。"
+          },
+          {
+            "version": "0005",
+            "file": "avatars/ma_yun_lu__馬雲騄__avatar_0005.png",
+            "status": "review-pending",
+            "sha256": "d8ea32e4331e75409232af2636f6f7cf6eee00f3d175de509067961c553efb96",
+            "canvas": "720x720 RGBA",
+            "sourceStandingVersion": "0004",
+            "sourceStandingFile": "standing/ma_yun_lu__馬雲騄__standing_0004.png",
+            "sourceStandingSha256": "aec605df8770f9fd8626ad3acf2f32e556ca05be06398f69e46fd77a8a5b689e",
+            "method": "crop-only; uniform high-quality resize; no redraw",
+            "cropBox": {
+              "x": 370,
+              "y": 0,
+              "width": 520,
+              "height": 520
+            },
+            "qc": "125px preview checked: face centered, full hair ornament retained, no weapon cropped into frame.",
+            "note": "由新版本 standing_0004 等比裁切，與覆蓋高衩的新服裝、頭臉保持一致；待 PM 審核。"
+          },
+          {
+            "version": "0007",
+            "file": "avatars/ma_yun_lu__馬雲騄__avatar_0007.png",
+            "status": "review-pending",
+            "sha256": "a6a436babe4b40ef890db2edb5211930f4c50f21d0c26bd4d5b1ca1c74d3f0d6",
+            "canvas": "360x360 RGBA",
+            "sourceStandingVersion": "0004",
+            "sourceStandingFile": "standing/ma_yun_lu__馬雲騄__standing_0004.png",
+            "sourceStandingSha256": "aec605df8770f9fd8626ad3acf2f32e556ca05be06398f69e46fd77a8a5b689e",
+            "method": "native-pixel crop only; no resize, redraw, or retouch",
+            "cropBox": {
+              "x": 365,
+              "y": 0,
+              "width": 360,
+              "height": 360
+            },
+            "qc": "250px preview: crown and high ponytail root retained; head centered; shoulder-line crop; exact pixel comparison 0 differences.",
+            "note": "由核定 standing_0004 原像素直接裁切，未重畫、縮放或修飾；待 PM 審核。"
+          },
+          {
+            "version": "0008",
+            "file": "avatars/ma_yun_lu__馬雲騄__avatar_0008.png",
+            "status": "review-pending",
+            "sha256": "a356f97ee29bd59e810407ce49af1f042a7f78d720fff5b9973f5193c226df41",
+            "canvas": "360x360 RGBA",
+            "sourceStandingVersion": "0004",
+            "sourceStandingFile": "standing/ma_yun_lu__馬雲騄__standing_0004.png",
+            "sourceStandingSha256": "aec605df8770f9fd8626ad3acf2f32e556ca05be06398f69e46fd77a8a5b689e",
+            "method": "native-pixel crop; white-matte RGB decontamination limited to the outer 8px alpha boundary band; alpha, crop and pixels beyond the band unchanged; no redraw or resize",
+            "cropBox": {
+              "x": 385,
+              "y": 0,
+              "width": 360,
+              "height": 360
+            },
+            "qc": "250px dark/light previews checked: white background cast around hair and outer silhouette reduced; alpha, crop, size and pixels beyond the 8px boundary band remain unchanged. Review pending.",
+            "note": "Native crop from approved standing_0004; hair, face, headwear and outfit unchanged; only transparent-edge RGB cleaned.",
+            "edgeCleanup": "white-matte RGB decontamination limited to outer 8px alpha boundary band; alpha and all RGB beyond the band unchanged; no redraw or resampling"
           }
         ]
       },
@@ -3174,6 +3341,58 @@
             "qc": "核定站姿原圖直接裁切；輸出尺寸與透明邊界已確認，縮圖已檢視；候選維持 review-pending。",
             "note": "依使用者要求重做小頭像，未重畫人物。",
             "createdAt": "2026-11-18"
+          }
+        ]
+      },
+      "bust": {
+        "activeVersion": "0004",
+        "status": "review-pending",
+        "history": [
+          {
+            "version": "0001",
+            "file": "busts/ma_yun_lu__馬雲騄__bust_0001.png",
+            "status": "review-pending",
+            "sha256": "d21e02d74c16ec87a996cabafdb9e97e59e540c260c042c3694b17136a526f0e",
+            "canvas": "900x1000 RGBA",
+            "note": "Earlier bust candidate; preserved for comparison."
+          },
+          {
+            "version": "0002",
+            "file": "busts/ma_yun_lu__馬雲騄__bust_0002.png",
+            "status": "review-pending",
+            "sha256": "afbe55791ea637c7e7f6d3fb6ce46b771f2eab7bbe385e21560b024656ed13ee",
+            "canvas": "900x1000 RGBA",
+            "sourceStandingFile": "standing/ma_yun_lu__馬雲騄__standing_0004.png",
+            "sourceStandingSha256": "aec605df8770f9fd8626ad3acf2f32e556ca05be06398f69e46fd77a8a5b689e",
+            "method": "Crop-only from standing_0004; uniform resize to portrait frame; no redraw.",
+            "cropBox": {
+              "x": 230,
+              "y": 0,
+              "width": 700,
+              "height": 760
+            },
+            "qc": "125px preview checked: face, head ornament, chest armor, gauze and chains retained; no weapon enters the crop; stops above thigh slit.",
+            "note": "由覆蓋高衩的新站姿裁切至腰部，避免出現腿部露膚；服裝與頭臉一致，待 PM 驗收。"
+          },
+          {
+            "version": "0004",
+            "file": "busts/ma_yun_lu__馬雲騄__bust_0004.png",
+            "status": "review-pending",
+            "sha256": "22a9599324eafc9def3e77cfe070d50de0802ef4e88268d013b888af2fc651c1",
+            "canvas": "560x520 RGBA",
+            "sourceStandingVersion": "0004",
+            "sourceStandingFile": "standing/ma_yun_lu__馬雲騄__standing_0004.png",
+            "sourceStandingSha256": "aec605df8770f9fd8626ad3acf2f32e556ca05be06398f69e46fd77a8a5b689e",
+            "method": "native-pixel crop; white-matte RGB decontamination limited to the outer 8px alpha boundary band; alpha, crop and pixels beyond the band unchanged; no redraw or resize",
+            "cropBox": {
+              "x": 280,
+              "y": 0,
+              "width": 560,
+              "height": 520
+            },
+            "qc": "250px dark/light previews checked: white background cast around hair and outer silhouette reduced; alpha, crop, size and pixels beyond the 8px boundary band remain unchanged. Review pending.",
+            "note": "由核定 standing_0004 原像素裁切；僅清理透明輪廓外緣 RGB；alpha、裁框與內側像素不變；臉髮造型未重畫；下緣到完整胸甲底線，待 PM 審核。",
+            "edgeCleanup": "white-matte RGB decontamination limited to outer 8px alpha boundary band; alpha and all RGB beyond the band unchanged; no redraw or resampling"
           }
         ]
       }
