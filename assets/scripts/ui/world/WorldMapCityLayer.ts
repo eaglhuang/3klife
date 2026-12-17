@@ -8,13 +8,15 @@
  *
  * 持有者色來自 owners（城 id → 色＋名稱）。旗色由呼叫端決定（勢力色），這層不查勢力資料。
  */
-import { Color, Graphics, Label, Node } from 'cc';
+import { Color, Graphics, Label, Node, Sprite, SpriteFrame, UITransform } from 'cc';
 import type { CityTier, WorldCity, WorldGeo } from './anim/WorldMapContracts';
 import { cityName } from './anim/WorldMapCityNames';
+import { CITY_NAME_ZOOM, placeBoxes, provinceOwner } from './WorldMapProvinceLabels';
 
 export interface CityOwnerMark {
     readonly colorHex: string;
     readonly name?: string;
+    readonly nationId?: string;
 }
 
 export interface CityPoint {
@@ -24,11 +26,19 @@ export interface CityPoint {
 }
 
 const TIER_R: Record<CityTier, number> = { famous: 7, mid: 5, small: 3.6, pass: 3.2, port: 4 };
-/** 名字顯示所需的最小縮放（zoom）：名城、大城一直顯示；小城、關隘、港口放大後才顯示。 */
-const LABEL_MIN_ZOOM: Record<CityTier, number> = { famous: 0, mid: 0, small: 1.6, pass: 2, port: 2 };
+/** 名字顯示所需的最小縮放（zoom）：一倍只顯示州名與旗號；放大後名城、大城先出，小城、關隘、港口再放大才出。 */
+const LABEL_MIN_ZOOM: Record<CityTier, number> = { famous: CITY_NAME_ZOOM, mid: CITY_NAME_ZOOM, small: 1.6, pass: 2, port: 2 };
+/** 州牌尺寸與字級（畫面固定大小，再乘 boost） */
+const PROV_FONT = 17;
+const OWNER_FONT = 14;
+const PROV_PLATE_H = 21;
+const OWNER_PLATE_H = 18;
+const PROV_PAD = 5;
+/** 諸侯旗號左邊的小頭像邊長 */
+const FACE_SIZE = 26;
 /** 名字避讓的放置優先順序（小的先放）：名城 > 大城 > 小城 > 關隘／港口。 */
 const LABEL_PRIORITY: Record<CityTier, number> = { famous: 0, mid: 1, small: 2, pass: 3, port: 3 };
-const LABEL_FONT = 15;
+export const LABEL_FONT = 15;
 const LABEL_LINE = 17;
 const LABEL_PAD = 2;
 /** 沒有持有者的城（無主或資料缺）用中立灰褐。 */
@@ -46,6 +56,26 @@ function hexColor(hex: string, alpha = 255): Color {
     return new Color((n >> 16) & 255, (n >> 8) & 255, n & 255, alpha);
 }
 
+/** 州牌資料：州名（已翻譯）與郡治座標。 */
+export interface ProvinceSeed {
+    readonly id: string;
+    readonly name: string;
+    readonly lon: number;
+    readonly lat: number;
+}
+
+interface ProvinceSlot {
+    readonly node: Node;
+    readonly gfx: Graphics;
+    readonly name: Label;
+    readonly owner: Label;
+    readonly face: Sprite;
+    readonly id: string;
+    nationId: string | null;
+    x: number;
+    y: number;
+}
+
 export class WorldMapCityLayer {
     private readonly _host: Node;
     private readonly _marks: Node;
@@ -58,7 +88,13 @@ export class WorldMapCityLayer {
     private _mapW = 1280;
     private _mapH = 960;
     private _zoom = 1;
+    private _boost = 1;
     private _namedCount = 0;
+    private _seeds: readonly ProvinceSeed[] = [];
+    private _provinces: ProvinceSlot[] = [];
+    private _faceSource: ((nationId: string, holder: object) => SpriteFrame | null) | null = null;
+    /** 目前畫出城標的城（名字有顯示的）；一倍時城名都收起來，城點也不畫 */
+    private _shownKey = '';
 
     constructor(host: Node) {
         this._host = host;
@@ -92,12 +128,42 @@ export class WorldMapCityLayer {
         }
         this._buildLabels();
         this._rebuild();
+        this._buildProvinces();
+    }
+
+    /** 州牌來源（需在 setGeo 前設定，投影用 geo）。 */
+    public setProvinces(seeds: readonly ProvinceSeed[]): void {
+        this._seeds = seeds;
+        this._buildProvinces();
+    }
+
+    /** 諸侯小頭像來源（載入中回 null，之後用 refreshFaces 補上）。 */
+    public setFaceSource(source: (nationId: string, holder: object) => SpriteFrame | null): void {
+        this._faceSource = source;
+    }
+
+    /** 還沒載到的頭像補上；全部都有了就什麼都不做。 */
+    public refreshFaces(): void {
+        for (const slot of this._provinces) {
+            if (slot.nationId && !slot.face.spriteFrame) this._applyFace(slot);
+        }
+    }
+
+    /** 頭像貼圖要釋放前先拿掉引用。 */
+    public clearFaces(): void {
+        for (const slot of this._provinces) slot.face.spriteFrame = null;
+    }
+
+    private _applyFace(slot: ProvinceSlot): void {
+        const frame = slot.nationId && this._faceSource ? this._faceSource(slot.nationId, slot.face) : null;
+        slot.face.spriteFrame = frame;
     }
 
     /** 換持有者（城 id → 旗色）；只重畫，不重建名字。 */
     public setOwners(owners: ReadonlyMap<string, CityOwnerMark>): void {
         this._owners = owners;
         this._rebuild();
+        this._buildProvinces();
     }
 
     /** 換流亡標記（城 id 清單，由 exiledMarksOf 算出）；只重畫。 */
@@ -106,10 +172,20 @@ export class WorldMapCityLayer {
         this._rebuild();
     }
 
+    /** 名字放大倍數（手機上讓名字夠大；電腦 1）；變動才重排。 */
+    public setLabelBoost(boost: number): void {
+        const b = boost >= 1 ? boost : 1;
+        if (Math.abs(b - this._boost) < 0.02) return;
+        this._boost = b;
+        this._layoutLabels();
+        this._layoutProvinces();
+    }
+
     /** 依縮放決定名字顯示：縮小只留名城，放大才有中城。 */
     public setDetail(zoom: number): void {
         this._zoom = zoom;
         this._layoutLabels();
+        this._layoutProvinces();
     }
 
     /** 找離 (x, y) 最近、且在 maxDist 內的城；沒有回 null。 */
@@ -173,7 +249,7 @@ export class WorldMapCityLayer {
      */
     private _layoutLabels(): void {
         const zoom = this._zoom;
-        const s = 1 / zoom;
+        const s = this._boost / zoom;
         const placed: { x0: number; y0: number; x1: number; y1: number }[] = [];
         const ordered = this._labels.map((l, i) => ({ l, i })).sort((a, b) => LABEL_PRIORITY[a.l.tier] - LABEL_PRIORITY[b.l.tier] || a.i - b.i);
         for (const { l, i } of ordered) {
@@ -196,12 +272,130 @@ export class WorldMapCityLayer {
             l.node.setScale(s, s, 1);
             l.node.active = true;
         }
+        const key = this._labels.map((l) => (l.node.active ? '1' : '0')).join('');
+        if (key !== this._shownKey) {
+            this._shownKey = key;
+            this._rebuild();
+        }
+    }
+
+    private _buildProvinces(): void {
+        const geo = this._geo;
+        if (!geo) {
+            for (const p of this._provinces) p.node.active = false;
+            return;
+        }
+        if (this._provinces.length === 0) {
+            for (const seed of this._seeds) {
+                const node = new Node(`world_province_${seed.id}`);
+                node.layer = this._host.layer;
+                node.addComponent(UITransform);
+                const gfx = node.addComponent(Graphics);
+                const label = (size: number, color: Color): Label => {
+                    const n = new Node('text');
+                    n.layer = this._host.layer;
+                    const l = n.addComponent(Label);
+                    l.fontSize = size;
+                    l.lineHeight = size + 2;
+                    l.color = color;
+                    node.addChild(n);
+                    return l;
+                };
+                const name = label(PROV_FONT, LABEL_INK);
+                const owner = label(OWNER_FONT, new Color(255, 246, 224, 255));
+                const faceNode = new Node('face');
+                faceNode.layer = this._host.layer;
+                faceNode.addComponent(UITransform);
+                const face = faceNode.addComponent(Sprite);
+                face.sizeMode = Sprite.SizeMode.CUSTOM;
+                faceNode.getComponent(UITransform)?.setContentSize(FACE_SIZE, FACE_SIZE);
+                node.addChild(faceNode);
+                this._host.addChild(node);
+                this._provinces.push({ node, gfx, name, owner, face, id: seed.id, nationId: null, x: 0, y: 0 });
+            }
+        }
+        for (const slot of this._provinces) {
+            const seed = this._seeds.find((s) => s.id === slot.id);
+            if (!seed) continue;
+            const p = geo.project(seed.lon, seed.lat);
+            slot.x = (p.x - 0.5) * this._mapW;
+            slot.y = (0.5 - p.y) * this._mapH;
+            const owner = provinceOwner(geo.cities.filter((c) => c.province === seed.id).map((c) => c.id), this._owners);
+            slot.name.string = seed.name;
+            slot.owner.string = owner?.name ?? '';
+            // 「我軍」沒有固定君主臉
+            const nationId = owner?.nationId && owner.nationId !== 'player' ? owner.nationId : null;
+            if (nationId !== slot.nationId) {
+                slot.nationId = nationId;
+                slot.face.spriteFrame = null;
+            }
+            this._drawProvince(slot, owner?.colorHex ?? null);
+            this._applyFace(slot);
+        }
+        this._layoutProvinces();
+    }
+
+    /** 牌子：上排州名（紙色底），下排諸侯旗號（勢力色底）。原點在兩排正中。 */
+    private _drawProvince(slot: ProvinceSlot, ownerHex: string | null): void {
+        const g = slot.gfx;
+        g.clear();
+        g.lineWidth = 1;
+        g.strokeColor = INK;
+        const nameW = slot.name.string.length * PROV_FONT + PROV_PAD * 2;
+        const nameY = ownerHex ? OWNER_PLATE_H / 2 : 0;
+        g.fillColor = new Color(246, 234, 204, 235);
+        g.rect(-nameW / 2, nameY - PROV_PLATE_H / 2, nameW, PROV_PLATE_H);
+        g.fill();
+        g.stroke();
+        slot.name.node.setPosition(0, nameY, 0);
+        slot.owner.node.active = !!ownerHex;
+        if (!ownerHex) return;
+        const ownerW = this._ownerWidth(slot);
+        const ownerY = -PROV_PLATE_H / 2;
+        g.fillColor = hexColor(ownerHex);
+        g.rect(-ownerW / 2, ownerY - OWNER_PLATE_H / 2, ownerW, OWNER_PLATE_H);
+        g.fill();
+        g.stroke();
+        slot.owner.node.setPosition(0, ownerY, 0);
+        slot.face.node.active = !!slot.nationId;
+        if (!slot.nationId) return;
+        const faceX = -ownerW / 2 - FACE_SIZE / 2 + 2;
+        g.fillColor = hexColor(ownerHex);
+        g.circle(faceX, ownerY, FACE_SIZE / 2 + 2);
+        g.fill();
+        g.stroke();
+        slot.face.node.setPosition(faceX, ownerY, 0);
+    }
+
+    private _ownerWidth(slot: ProvinceSlot): number {
+        return slot.owner.string.length * OWNER_FONT + PROV_PAD * 2;
+    }
+
+    /** 只在未放大到出城名時顯示；相鄰州牌重疊時往下讓開。 */
+    private _layoutProvinces(): void {
+        const show = this._zoom < CITY_NAME_ZOOM;
+        const s = this._boost / this._zoom;
+        const boxes = this._provinces.map((p) => ({
+            x: p.x,
+            y: p.y,
+            w: Math.max(p.name.string.length * PROV_FONT + PROV_PAD * 2, p.owner.string ? this._ownerWidth(p) + (p.nationId ? FACE_SIZE * 2 : 0) : 0) * s,
+            h: (PROV_PLATE_H + (p.owner.string ? OWNER_PLATE_H : 0)) * s,
+        }));
+        placeBoxes(boxes).forEach((b, i) => {
+            const slot = this._provinces[i];
+            slot.node.active = show && !!this._geo;
+            slot.node.setPosition(b.x, b.y, 0);
+            slot.node.setScale(s, s, 1);
+        });
     }
 
     private _rebuild(): void {
         const g = this._gfx;
         g.clear();
-        for (const p of this._points) {
+        for (let i = 0; i < this._points.length; i++) {
+            const p = this._points[i];
+            // 名字沒顯示的城先不畫城點與旗（流亡標記的城照畫）
+            if (!this._labels[i]?.node.active && !this._exiled.has(p.city.id)) continue;
             const r = TIER_R[p.city.tier];
             const owner = this._owners.get(p.city.id);
             g.lineWidth = 1.5;
