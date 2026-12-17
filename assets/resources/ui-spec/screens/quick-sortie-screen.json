@@ -5,6 +5,7 @@
   "layer": "Popup",
   "bundle": "lobby_ui",
   "layout": "quick-sortie-main",
+  "layoutPortrait": "quick-sortie-main.portrait",
   "skin": "quick-sortie-default",
   "validation": {
     "devices": [
