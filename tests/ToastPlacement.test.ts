@@ -17,9 +17,9 @@ export function createToastPlacementSuite(): TestSuite {
         assert.isTrue(o.y > 0, '比畫面中心高');
     });
 
-    suite.test('位置只看比例：直式容器同一規則照用', () => {
+    suite.test('位置只看比例：直式容器用直屏專用位置（較高，不壓上方按鈕）', () => {
         const o = toastOffsetFromCenter('normal', 1080, 1920);
-        assert.isTrue(Math.abs(o.y - 1920 * (0.5 - TOAST_PLACEMENT.normalTopRatio)) < 1e-9);
+        assert.isTrue(Math.abs(o.y - 1920 * (0.5 - TOAST_PLACEMENT.portraitNormalTopRatio)) < 1e-9);
     });
 
     suite.test('重要提示停在畫面正中央', () => {

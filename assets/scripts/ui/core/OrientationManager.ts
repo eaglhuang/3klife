@@ -127,10 +127,12 @@ export function getOrientationManager(): OrientationController {
 const PORTRAIT_CAPABLE_SCENES: readonly string[] = ['LobbyScene', 'LoginScene', 'LoadingScene'];
 const SCENE_LOCK_OWNER = 'scene-landscape';
 
+/** 玩家按過「仍要繼續」：整場（到重開網頁為止）不再問，轉橫再轉回直也不再跳 */
+let continueAnywayForSession = false;
+
 function installNonLobbyLandscapeLock(mgr: OrientationController): void {
     let timer: ReturnType<typeof setInterval> | null = null;
     let overlay: RotateToLandscapeOverlay | null = null;
-    let dismissed = false;
     let iPaused = false;
     // 戰鬥暫停只用戰場現成的 setBattlePaused；只收回自己暫停的，不動別人（例如大招演出）的暫停
     const pause = (): void => { if (!isBattlePaused()) { setBattlePaused(true); iPaused = true; } };
@@ -140,7 +142,6 @@ function installNonLobbyLandscapeLock(mgr: OrientationController): void {
         resume();
         overlay?.hide();
         overlay = null;
-        dismissed = false;
     };
     director.on(Director.EVENT_AFTER_SCENE_LAUNCH, () => {
         stop();
@@ -152,13 +153,13 @@ function installNonLobbyLandscapeLock(mgr: OrientationController): void {
         overlay = new RotateToLandscapeOverlay({
             canvas,
             t: (key) => services().i18n.t(key),
-            onContinue: () => { dismissed = true; resume(); overlay?.hide(); },
+            onContinue: () => { continueAnywayForSession = true; resume(); overlay?.hide(); },
         });
         timer = setInterval(() => {
             const f = view.getFrameSize();
             const portraitFrame = (getDeviceOrientation() ?? (f.height > f.width ? 'portrait' : 'landscape')) === 'portrait';
-            if (portraitFrame && !dismissed) { overlay?.show(); pause(); }
-            else { resume(); overlay?.hide(); if (!portraitFrame) dismissed = false; }
+            if (portraitFrame && !continueAnywayForSession) { overlay?.show(); pause(); }
+            else { resume(); overlay?.hide(); }
         }, 400);
     });
 }

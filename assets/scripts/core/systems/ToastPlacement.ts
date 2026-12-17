@@ -15,6 +15,8 @@ export type ToastLevel = 'normal' | 'important';
 export interface ToastPlacementConfig {
     /** 一般提示中心離畫面頂端的距離（佔畫面高度比例） */
     normalTopRatio: number;
+    /** 直式畫面（高>寬）的一般提示位置：放高一點，避開大廳上方的按鈕列 */
+    portraitNormalTopRatio: number;
     /** 重要提示中心離畫面頂端的距離（0.5＝正中央） */
     importantTopRatio: number;
     /** 水平偏移（佔畫面寬度比例，正右負左；0＝置中） */
@@ -31,6 +33,7 @@ export interface ToastPlacementConfig {
 
 export const TOAST_PLACEMENT: Readonly<ToastPlacementConfig> = Object.freeze({
     normalTopRatio: 0.28,
+    portraitNormalTopRatio: 0.17,
     importantTopRatio: 0.5,
     xOffsetRatio: 0,
     dim: { r: 0, g: 0, b: 0, a: 170 },
@@ -55,7 +58,8 @@ export function toastOffsetFromCenter(
     config: Readonly<ToastPlacementConfig> = TOAST_PLACEMENT,
 ): { x: number; y: number } {
     if (!(containerWidth > 0) || !(containerHeight > 0)) return { x: 0, y: 0 };
-    const topRatio = level === 'important' ? config.importantTopRatio : config.normalTopRatio;
+    const normalRatio = containerHeight > containerWidth ? config.portraitNormalTopRatio : config.normalTopRatio;
+    const topRatio = level === 'important' ? config.importantTopRatio : normalRatio;
     return { x: containerWidth * config.xOffsetRatio, y: containerHeight * (0.5 - topRatio) };
 }
 
