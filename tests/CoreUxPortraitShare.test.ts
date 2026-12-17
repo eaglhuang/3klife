@@ -41,7 +41,7 @@ function patchStubNodes(): void {
         addChild(this: { children: Node[]; layer: number }, child: { parent: unknown }) { child.parent = this; this.children.push(child as unknown as Node); },
         setPosition() { /* no-op */ },
         setScale() { /* no-op */ },
-        setSiblingIndex() { /* no-op */ },
+        setSiblingIndex(this: { siblingIndex?: number }, idx: number) { this.siblingIndex = idx; },
     };
     for (const [key, value] of Object.entries(nodeDefs)) if (!(key in nodeProto)) nodeProto[key] = value;
     if (!('isValid' in nodeProto)) Object.defineProperty(nodeProto, 'isValid', { value: true, writable: true, configurable: true });
