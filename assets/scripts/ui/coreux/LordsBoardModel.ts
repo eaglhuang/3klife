@@ -6,6 +6,7 @@
 import { nationDef, type RivalWorld } from '../../core/systems/RivalNations';
 import { nationPowerScore } from '../../core/systems/RivalRiseFall';
 import type { LordsBoardT, LordsBoardTextKey } from './LordsBoardText';
+import { lordHighlights } from '../../core/world/LordHighlights';
 
 export interface LordsBoardSource {
     world: RivalWorld;
@@ -15,7 +16,7 @@ export interface LordsBoardSource {
     nameOf: (generalId: string) => string | undefined;
 }
 
-export interface LordRow { rank: number; id: string; name: string; line: string; cities: number; me: boolean }
+export interface LordRow { rank: number; id: string; name: string; line: string; /** 亮點小字；查不到就是空字串，畫面不顯示那一行 */ hl: string; cities: number; me: boolean }
 export interface LordsBoardView { rows: LordRow[]; myIndex: number; say: string }
 
 export function lordsBoardView(src: LordsBoardSource, t: LordsBoardT): LordsBoardView {
@@ -44,7 +45,11 @@ export function lordsBoardView(src: LordsBoardSource, t: LordsBoardT): LordsBoar
         if (l.me || !l.profile) return l.me ? t('ui.lords.line.me') : '';
         return t(`ui.lords.line.${l.profile}` as LordsBoardTextKey);
     };
-    const rows = all.map((l, i) => ({ rank: i + 1, id: l.id, name: l.name, line: lineOf(l), cities: l.territories, me: l.me }));
+    const hlOf = (l: (typeof all)[number]): string => {
+        const h = l.me ? undefined : lordHighlights(l.name)[0];
+        return h ? t(h.key as LordsBoardTextKey) : '';
+    };
+    const rows = all.map((l, i) => ({ rank: i + 1, id: l.id, name: l.name, line: lineOf(l), hl: hlOf(l), cities: l.territories, me: l.me }));
     const myIndex = rows.findIndex((r) => r.me);
     return { rows, myIndex, say: sayOf(rows, myIndex, t) };
 }

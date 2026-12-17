@@ -154,6 +154,202 @@
       "screen": "lords-board",
       "maxWidth": 28,
       "note": "諸侯榜的標題、每國一句或阿米的話"
+    },
+    {
+      "key": "world_map.lord_hl.01",
+      "zhTW": "地圖又要重畫一張了。",
+      "screen": "lords-board",
+      "maxWidth": 16,
+      "note": "諸侯榜每位諸侯那列的亮點小字：曹操（城池）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.02",
+      "zhTW": "到哪都能多交個朋友。",
+      "screen": "lords-board",
+      "maxWidth": 16,
+      "note": "諸侯榜每位諸侯那列的亮點小字：曹操（交情）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.03",
+      "zhTW": "走到哪都有人請吃飯。",
+      "screen": "lords-board",
+      "maxWidth": 16,
+      "note": "諸侯榜每位諸侯那列的亮點小字：劉備（交情）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.04",
+      "zhTW": "借個地方坐坐就走啦。",
+      "screen": "lords-board",
+      "maxWidth": 16,
+      "note": "諸侯榜每位諸侯那列的亮點小字：劉備（城池）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.05",
+      "zhTW": "江東這一塊大家都熟。",
+      "screen": "lords-board",
+      "maxWidth": 16,
+      "note": "諸侯榜每位諸侯那列的亮點小字：孫權（城池）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.06",
+      "zhTW": "找喝酒隨時找得到人。",
+      "screen": "lords-board",
+      "maxWidth": 16,
+      "note": "諸侯榜每位諸侯那列的亮點小字：孫權（交情）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.07",
+      "zhTW": "看到他先跑再說。",
+      "screen": "lords-board",
+      "maxWidth": 16,
+      "note": "諸侯榜每位諸侯那列的亮點小字：呂布（勝場）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.08",
+      "zhTW": "換老大跟換衣服一樣。",
+      "screen": "lords-board",
+      "maxWidth": 16,
+      "note": "諸侯榜每位諸侯那列的亮點小字：呂布（交情）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.09",
+      "zhTW": "家底厚得花不完呢。",
+      "screen": "lords-board",
+      "maxWidth": 16,
+      "note": "諸侯榜每位諸侯那列的亮點小字：袁紹（錢糧）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.10",
+      "zhTW": "地盤大到管不過來。",
+      "screen": "lords-board",
+      "maxWidth": 16,
+      "note": "諸侯榜每位諸侯那列的亮點小字：袁紹（城池）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.11",
+      "zhTW": "家裡有吃有喝很安穩。",
+      "screen": "lords-board",
+      "maxWidth": 16,
+      "note": "諸侯榜每位諸侯那列的亮點小字：劉璋（城池）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.12",
+      "zhTW": "見誰都客客氣氣的。",
+      "screen": "lords-board",
+      "maxWidth": 16,
+      "note": "諸侯榜每位諸侯那列的亮點小字：劉璋（交情）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.13",
+      "zhTW": "騎馬打仗快得很呢。",
+      "screen": "lords-board",
+      "maxWidth": 16,
+      "note": "諸侯榜每位諸侯那列的亮點小字：馬騰（勝場）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.14",
+      "zhTW": "西北漢子講義氣呀。",
+      "screen": "lords-board",
+      "maxWidth": 16,
+      "note": "諸侯榜每位諸侯那列的亮點小字：馬騰（交情）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.15",
+      "zhTW": "山裡繞來繞去真行。",
+      "screen": "lords-board",
+      "maxWidth": 16,
+      "note": "諸侯榜每位諸侯那列的亮點小字：孟獲（勝場）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.16",
+      "zhTW": "不打不相識交個友。",
+      "screen": "lords-board",
+      "maxWidth": 16,
+      "note": "諸侯榜每位諸侯那列的亮點小字：孟獲（交情）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.17",
+      "zhTW": "好地方都被他佔了。",
+      "screen": "lords-board",
+      "maxWidth": 16,
+      "note": "諸侯榜每位諸侯那列的亮點小字：董卓（城池）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.18",
+      "zhTW": "金銀財寶堆滿屋子。",
+      "screen": "lords-board",
+      "maxWidth": 16,
+      "note": "諸侯榜每位諸侯那列的亮點小字：董卓（錢糧）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.19",
+      "zhTW": "打起架來拚命得很。",
+      "screen": "lords-board",
+      "maxWidth": 16,
+      "note": "諸侯榜每位諸侯那列的亮點小字：孫堅（勝場）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.20",
+      "zhTW": "江東老家就在他那邊。",
+      "screen": "lords-board",
+      "maxWidth": 16,
+      "note": "諸侯榜每位諸侯那列的亮點小字：孫堅（城池）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.21",
+      "zhTW": "荊州日子過得滋潤。",
+      "screen": "lords-board",
+      "maxWidth": 16,
+      "note": "諸侯榜每位諸侯那列的亮點小字：劉表（城池）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.22",
+      "zhTW": "天天喝茶看書度日。",
+      "screen": "lords-board",
+      "maxWidth": 16,
+      "note": "諸侯榜每位諸侯那列的亮點小字：劉表（交情）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.23",
+      "zhTW": "白馬騎兵跑得飛快。",
+      "screen": "lords-board",
+      "maxWidth": 16,
+      "note": "諸侯榜每位諸侯那列的亮點小字：公孫瓚（勝場）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.24",
+      "zhTW": "邊境蓋了好多碉堡。",
+      "screen": "lords-board",
+      "maxWidth": 16,
+      "note": "諸侯榜每位諸侯那列的亮點小字：公孫瓚（城池）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.25",
+      "zhTW": "老好人見誰都笑瞇瞇。",
+      "screen": "lords-board",
+      "maxWidth": 16,
+      "note": "諸侯榜每位諸侯那列的亮點小字：陶謙（交情）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.26",
+      "zhTW": "徐州土產多得很呢。",
+      "screen": "lords-board",
+      "maxWidth": 16,
+      "note": "諸侯榜每位諸侯那列的亮點小字：陶謙（錢糧）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.27",
+      "zhTW": "錢都拿去請客吃飯了。",
+      "screen": "lords-board",
+      "maxWidth": 16,
+      "note": "諸侯榜每位諸侯那列的亮點小字：孔融（錢糧）白話一句，不寫成文言。"
+    },
+    {
+      "key": "world_map.lord_hl.28",
+      "zhTW": "見人就送梨真客氣。",
+      "screen": "lords-board",
+      "maxWidth": 16,
+      "note": "諸侯榜每位諸侯那列的亮點小字：孔融（交情）白話一句，不寫成文言。"
     }
   ]
 }
