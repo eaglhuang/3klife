@@ -28,6 +28,7 @@ import {
     type SortieLoadoutCheck,
 } from '../../core/systems/SortieDeploy';
 import { sortiePredictText } from '../../core/systems/SortiePrediction';
+import type { SortieFormationSnapshot } from './SortieFormationWire';
 import { hasUsablePreset, normalizePresetV2, resolvePreset, resolvePresetDeck, resolveSlotLeaders, savePresetFor, type SortiePresetStore } from '../../core/systems/SortieLoadoutPreset';
 import {
     recommendForEncounter,
@@ -423,6 +424,24 @@ export class SortieSetupController {
             : out.status === 'declined' ? this._t('sortie.invite.none')
             : this._t('sortie.invite.noAlly');
         return this._notice;
+    }
+
+    /** 出征編制新頁的快照（SortieFormationWire 用）：只讀現有主將、參謀官、副官與敵將，不改狀態 */
+    formationSnapshot(): SortieFormationSnapshot {
+        const commander = this.commander();
+        const enemy = this._deps.getEnemyGeneral?.() ?? null;
+        const support = commander ? this._effective(commander.id) : { strategistUid: null, deputyUid: null };
+        const named = (uid: string | null): { id: string; name: string } | null => (uid ? { id: uid, name: this.nameOf(uid) } : null);
+        return {
+            commander: commander ? { id: commander.id, name: commander.name } : null,
+            strategist: named(support.strategistUid),
+            deputy: named(support.deputyUid),
+            enemyName: enemy ? enemy.name : null,
+            advice: enemy && commander ? sortiePredictText(commander, enemy) : null,
+            canSortie: commander !== null,
+            bestAvailable: this._deps.best !== undefined,
+            slotCount: 3,
+        };
     }
 
     /** 頭列關卡名：守方敵將（資料未載入時空白）；關卡名稱資料目前沒有，不寫死假文字 */
