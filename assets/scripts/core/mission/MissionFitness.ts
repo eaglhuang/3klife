@@ -83,15 +83,15 @@ export function computeFitness(input: FitnessInput): FitnessResult {
 
 export interface MissionCost { grain: number; troops: number; gold: number; silver: number; energy: number }
 
-/** 耗費：定義缺省用難度表；分支 costMul 縮放。耗費一律明牌，所以此值可直接給 UI */
+/** 耗費：定義缺省用難度表（內政不耗兵源，軍事與沙盤不耗黃金，doc_spec_1178 §4）；分支 costMul 縮放。耗費一律明牌，所以此值可直接給 UI */
 export function computeCost(def: MissionDefinition, branch: MissionBranch | null, balance: MissionBalance = DEFAULT_MISSION_BALANCE): MissionCost {
     const d = balance.difficulties[def.difficulty];
     const mul = branch?.modifiers.costMul ?? 1;
     const pick = (v: number | undefined, fallback: number): number => Math.round((v ?? fallback) * mul);
     return {
         grain: pick(def.cost?.grain, d.cost.grain),
-        troops: pick(def.cost?.troops, d.cost.troops),
-        gold: pick(def.cost?.gold, d.cost.gold),
+        troops: pick(def.cost?.troops, balance.noTroopThemes.includes(def.theme) ? 0 : d.cost.troops),
+        gold: pick(def.cost?.gold, balance.noGoldThemes.includes(def.theme) ? 0 : d.cost.gold),
         silver: pick(def.cost?.silver, d.cost.silver),
         energy: def.energy ?? d.energy,
     };
