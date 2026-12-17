@@ -68,12 +68,12 @@ function card(f: UxFrame, out: UxItem[], c: DrawResultCard, i: number, r: UxRect
     const stars = '★'.repeat(c.stars);
     out.push({ k: 'button', name: `BtnDraw${i}`, action: `open:${i}`, style: ROW[c.rarity] ?? 'row', ...r });
     if (p) {
-        const head = Math.min(r.h - pad * 2, 92);
+        const head = Math.min(r.h - pad * 2, 80);
         const tx = r.x + pad + head + 8;
         const tw = r.x + r.w - pad - tx;
         const top = r.y + (r.h - 78) / 2;
         out.push({ k: 'head', id: c.id, x: r.x + pad, y: r.y + (r.h - head) / 2, w: head, h: head });
-        out.push({ k: 'text', text: c.rarity, size: 15, bold: true, color: 'hi', x: tx, y: top, w: 34, h: 22 });
+        out.push({ k: 'text', text: c.rarity, size: 15, bold: true, color: 'hi', x: tx, y: top, w: 28, h: 22 });
         badge(f, out, c, r.x + r.w - pad, top);
         out.push({ k: 'text', text: c.name, size: uxFitText(c.name, tw, 28, 18, min).size, bold: true, color: 'cream', x: tx, y: top + 26, w: tw, h: 26 },
             { k: 'text', text: stars, size: 14, color: 'hi', x: tx, y: top + 56, w: tw, h: 20 });
