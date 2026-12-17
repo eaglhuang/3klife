@@ -9,7 +9,9 @@ export interface RotateToLandscapeDeps {
     readonly canvas: Node;
     readonly t: (key: string) => string;
     /** 按「返回大廳」 */
-    readonly onBack: () => void;
+    readonly onBack?: () => void;
+    /** 給了就多一顆「仍要繼續」（戰場用；需橫式的大廳畫面不給，硬進去會卡死） */
+    readonly onContinue?: () => void;
 }
 
 const GOLD = hexToColor('E8C879');
@@ -59,12 +61,18 @@ export class RotateToLandscapeOverlay {
         placeBox(hint.node, 30, cardH - 470, cardW - 60, 80);
         hint.string = portraitMenuText(t, 'ui.portrait.rotate.hint', '轉不動？請先關掉手機的直向鎖定');
 
-        const btn = makeBox(card, 'Back', ACCEPT);
-        placeBox(btn, cardW / 2 - 170, 50, 340, 92);
-        const bl = makeLabel(btn, 'BackLabel', 42, hexToColor('FFE9B0'));
-        placeBox(bl.node, 0, 0, 340, 92);
-        bl.string = portraitMenuText(t, 'ui.portrait.rotate.back', '返回大廳');
-        btn.on(Node.EventType.TOUCH_END, () => this._deps.onBack());
+        const addBtn = (name: string, x: number, label: string, cb: () => void): void => {
+            const btn = makeBox(card, name, ACCEPT);
+            placeBox(btn, x, 50, 340, 92);
+            const bl = makeLabel(btn, `${name}Label`, 42, hexToColor('FFE9B0'));
+            placeBox(bl.node, 0, 0, 340, 92);
+            bl.string = label;
+            btn.on(Node.EventType.TOUCH_END, cb);
+        };
+        const { onBack, onContinue } = this._deps;
+        const both = !!onBack && !!onContinue;
+        if (onBack) addBtn('Back', both ? cardW / 2 - 360 : cardW / 2 - 170, portraitMenuText(t, 'ui.portrait.rotate.back', '返回大廳'), onBack);
+        if (onContinue) addBtn('Continue', both ? cardW / 2 + 20 : cardW / 2 - 170, portraitMenuText(t, 'ui.portrait.rotate.continue', '仍要繼續'), onContinue);
 
         this._host = host;
         this._raise();

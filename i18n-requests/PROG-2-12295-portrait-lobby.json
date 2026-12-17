@@ -196,6 +196,13 @@
       "screen": "lobby-hall-screen",
       "maxWidth": 5,
       "note": "遮罩唯一按鈕"
+    },
+    {
+      "key": "ui.portrait.rotate.continue",
+      "zhTW": "仍要繼續",
+      "screen": "lobby-hall-screen",
+      "maxWidth": 5,
+      "note": "戰場直拿時遮罩第二顆按鈕"
     }
   ]
 }
