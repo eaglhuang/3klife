@@ -32,7 +32,7 @@ const controls: PlayControl[] = [
 ];
 
 export const STALL_DEF: SkillPlayDef = {
-    skillId: 'street_stall', nameKey: 'life.play.street_stall.name', hintKey: 'life.play.street_stall.hint',
+    skillId: 'street_stall', nameKey: 'life.play.street_stall.name', hintKey: 'life.play.street_stall.hint2',
     coreOp: '客人走到窗口時，點對應那側的吆喝成交',
     twist: '每局客人性子隨機：貪便宜（窗口寬）或挑剔（窗口窄，要抓準時機）',
     expGame: 'timing', durationSec: 30, art, controls,
