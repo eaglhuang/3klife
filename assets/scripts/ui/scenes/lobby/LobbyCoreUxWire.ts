@@ -4,6 +4,7 @@
  * 信箱已由 MindRequestPanel 接好，典禮在 LobbySeasonPanels。
  */
 import type { Node } from 'cc';
+import { isDecisionPopupOpen } from '../LobbyPopupLayer';
 import { DailyDispatchPage } from '../../coreux/DailyDispatchPage';
 import { openLordsBoard } from '../../coreux/LordsBoardPage';
 import { moreMenuHasDot, type MoreMenuItemId } from '../../coreux/MoreMenuModel';
@@ -38,9 +39,13 @@ export class LobbyCoreUxWire {
         });
     }
 
-    public openDaily(): void {
+    /** 開日報；俘虜處置等要決定的彈窗開著就不開，回 false（日報仍在，不算看過） */
+    public openDaily(): boolean {
+        const children = (this._ctx.node?.children ?? []).map((c) => ({ name: c.name, active: c.active }));
+        if (isDecisionPopupOpen(children)) return false;
         this._dailySeen = true;
         this._dailyPage().openDaily();
+        return true;
     }
 
     public openDispatch(): void { this._dailyPage().openDispatch(); }
