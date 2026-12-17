@@ -29,6 +29,9 @@ import { GACHA_GOLD_SUMMON_COST, repullSpend, syncMainPoolCosts } from '../../co
 import { loadGeneralAvatar, loadGeneralPortrait } from './GeneralAvatarLoader';
 import { bindAvatarTalk } from './AvatarTalkBubble';
 import { MissionSceneArt } from '../mission/MissionScreenBase';
+import { DRAW_RESULT_SWITCH } from '../coreux/DrawResultModel';
+import { DrawResultPage } from '../coreux/DrawResultPage';
+import { drawResultText } from '../coreux/DrawResultText';
 
 export const DEFAULT_POOL_ID = 'GENERAL_STANDARD_01';
 
@@ -196,8 +199,19 @@ export class GachaFlowCoordinator {
     public setResultNotice(text: string, hasStarUp = false): void {
         this._notice = text;
         this._noticeHasStarUp = hasStarUp;
+        if (this._drawPage?.node.isValid) {
+            this._drawPage.update((input) => {
+                Object.assign(input, this._drawNotice());
+                input.cards.forEach((card) => { card.stars = this._realStars(card.id) ?? card.stars; });
+            });
+        }
         const binder = this._showcaseBinder;
         if (binder) this._applyNotice(binder);
+    }
+
+    private _drawNotice(): { notice: string; noticeButton: string } {
+        const canView = this._notice !== '' && this._noticeHasStarUp && this._options.onViewStarUp !== undefined;
+        return { notice: this._notice, noticeButton: canView ? this._text('ui.gacha.result.view_star_up') : '' };
     }
 
     private _applyNotice(binder: any): void {
@@ -214,15 +228,19 @@ export class GachaFlowCoordinator {
     /** 招募池的星列寫名冊上的真實星級（剛加入 1 星），升星告知的數字才和卡片一致；其他池維持稀有度星列 */
     private _applyRealStars(binder: any): void {
         if (!this._showRealStars) return;
-        const session = services().session;
         const texts: Record<string, string> = {};
         this._showcaseResults.slice(0, GACHA_PULL_RESULT_CARD_NODE_MAP.length).forEach((entry, index) => {
-            const id = entry.general.id;
-            // 查不到升星進度：在名冊上＝已滿 5 星，不在名冊＝還沒加入，當 1 星
-            const stars = session.starUpProgress(id)?.stars ?? (session.roster.some((general) => general.id === id) ? 5 : 1);
-            texts[GACHA_PULL_RESULT_CARD_NODE_MAP[index].starsId] = '★'.repeat(stars);
+            texts[GACHA_PULL_RESULT_CARD_NODE_MAP[index].starsId] = '★'.repeat(this._realStars(entry.general.id) ?? 1);
         });
         binder.setTexts(texts);
+    }
+
+    /** 名冊上的真實星級；不標新／重複的池回 null（維持稀有度星列） */
+    private _realStars(id: string): number | null {
+        if (!this._showRealStars) return null;
+        const session = services().session;
+        // 查不到升星進度：在名冊上＝已滿 5 星，不在名冊＝還沒加入，當 1 星
+        return session.starUpProgress(id)?.stars ?? (session.roster.some((general) => general.id === id) ? 5 : 1);
     }
 
     /** 「再抽」鈕的花費與剩餘；價格讀卡池設定，讀不到就不寫 */
@@ -368,6 +386,7 @@ export class GachaFlowCoordinator {
             costText?: string;
         },
     ): Promise<void> {
+        if (DRAW_RESULT_SWITCH.enabled) { await this._openDrawPage(host, drawCount, results, title, flow); return; }
         const topResult = flow.hero;
         const repull = flow.repull;
         const cardTexts: Record<string, string> = {};
@@ -482,6 +501,81 @@ export class GachaFlowCoordinator {
             repullNode.off(Button.EventType.CLICK, this._onResultRepullTen, this);
             repullNode.on(Button.EventType.CLICK, this._onResultRepullTen, this);
         }
+    }
+
+    private _drawPage: DrawResultPage | null = null;
+
+    /** 新版抽將結果（DRAW_RESULT_SWITCH）：掛在結果宿主底下，宿主收起或換回轉蛋頁時跟著消失 */
+    private async _openDrawPage(
+        host: UIScreenPreviewHost, drawCount: number, results: LocalGachaResultEntry[], title: string,
+        flow: {
+            onBack: () => void | Promise<void>; onClose?: () => void | Promise<void>; repull: (() => void | Promise<void>) | null;
+            badges?: GachaResultBadge[] | null; costText?: string;
+            labels?: { header: string; heroDesc: string; back: string; repull: string };
+        },
+    ): Promise<void> {
+        const lines = await awaitWithTimeout<GachaLineTable>(loadGachaLines(), GACHA_LOAD_MAX_MS, {}, { label: 'gacha:load-lines' });
+        const t = drawResultText(this._options.translate);
+        const badges = flow.badges ?? null;
+        const labels = flow.labels;
+        this._showRealStars = badges !== null;
+        this._showcaseResults = results;
+        this._showcaseIntros.clear();
+        this._resultBackAction = flow.onBack;
+        this._resultCloseAction = flow.onClose ?? flow.onBack;
+        this._resultRepullAction = flow.repull;
+        const heading = badges ? gachaResultTitle(this._options.translate, badges).split('　') : [labels?.header || title];
+        if (!this._drawPage?.node.isValid) this._drawPage = new DrawResultPage(host.node, this._options.translate);
+        const page = this._drawPage;
+        const close = (): void => { if (!this._resultRepullPending) page.close(); };
+        const isDestiny = !flow.onClose;
+        page.open({
+            title: heading[0],
+            sub: heading.slice(1).join('　') || labels?.heroDesc || t('ui.drawres.hint'),
+            cards: results.map((entry, index) => {
+                const tier = commercialDisplayTier(entry);
+                const badge = badges?.[index] ?? null;
+                return {
+                    id: entry.general.id, name: entry.general.name, courtesy: entry.general.courtesyName ?? '',
+                    rarity: this._toPullResultRarityLabel(tier),
+                    stars: this._realStars(entry.general.id) ?? gachaCardStars(toGachaCardTier(tier)).length,
+                    badge, badgeLabel: badge ? this._text(badge === 'new' ? 'ui.gacha.result.badge_new' : 'ui.gacha.result.badge_dup') : '',
+                    line: showcaseDesc(entry.general, lines), os: '',
+                };
+            }),
+            back: isDestiny ? null : this._text('ui.gacha.result.back_lobby'),
+            keep: isDestiny && labels ? labels.back : t('ui.drawres.keep'),
+            again: flow.repull ? {
+                label: labels?.repull ?? (drawCount === 10 ? this._text('ui.gacha.result.repull_ten') : t('ui.drawres.again')),
+                cost: flow.costText ?? '',
+            } : null,
+            ...this._drawNotice(),
+        }, {
+            onLobby: () => { close(); this._onResultBack(); },
+            onKeep: () => { close(); this._onResultClose(); },
+            onAgain: () => this._onResultRepullTen(),
+            onStarUp: () => this._options.onViewStarUp?.(),
+            onDetail: (index) => { if (!isDestiny) void this._drawDetail(page, results[index].general.id); },
+        });
+    }
+
+    /** 看某位武將的詳情時才補他的自我介紹與提示；宿命池還沒收下，不算說過 */
+    private async _drawDetail(page: DrawResultPage, generalId: string): Promise<void> {
+        this._options.onClearBanner?.();
+        if (!this._showcaseIntros.has(generalId)) {
+            this._showcaseIntros.set(generalId, this._options.introOf?.(generalId).catch(() => null) ?? Promise.resolve(null));
+        }
+        const results = this._showcaseResults;
+        const isShown = (): boolean => page.node.isValid && page.node.active && this._showcaseResults === results
+            && page.detail !== null && results[page.detail]?.general.id === generalId;
+        const intro = await this._showcaseIntros.get(generalId)!;
+        if (intro && this._showcaseResults === results && page.node.isValid) {
+            page.update((input) => {
+                for (const card of input.cards) if (card.id === generalId) { card.line = intro.text; card.os = intro.os; }
+            });
+        }
+        const lines = await this._options.bannerLinesOf?.(generalId) ?? [];
+        if (isShown()) for (const message of lines) this._options.onShowBanner?.(message);
     }
 
     /** 展示這位武將時才跳他的提示橫幅，下方台詞同時淡入（不是整批一次丟出） */

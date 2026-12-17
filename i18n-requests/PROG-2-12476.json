@@ -1,0 +1,166 @@
+{
+  "task": "PROG-2-12476",
+  "requests": [
+    {
+      "key": "ui.bondpair.close",
+      "zhTW": "關閉",
+      "screen": "結緣新畫面",
+      "maxWidth": 4,
+      "note": "結緣頁自己的標籤；{0}、{1} 為代入的頁碼。"
+    },
+    {
+      "key": "ui.bondpair.title",
+      "zhTW": "結緣配置",
+      "screen": "結緣新畫面",
+      "maxWidth": 6,
+      "note": "結緣頁自己的標籤；{0}、{1} 為代入的頁碼。"
+    },
+    {
+      "key": "ui.bondpair.tabDetail",
+      "zhTW": "細看",
+      "screen": "結緣新畫面",
+      "maxWidth": 4,
+      "note": "結緣頁自己的標籤；{0}、{1} 為代入的頁碼。"
+    },
+    {
+      "key": "ui.bondpair.tabAncestors",
+      "zhTW": "看祖先",
+      "screen": "結緣新畫面",
+      "maxWidth": 5,
+      "note": "結緣頁自己的標籤；{0}、{1} 為代入的頁碼。"
+    },
+    {
+      "key": "ui.bondpair.tabPotential",
+      "zhTW": "看潛力",
+      "screen": "結緣新畫面",
+      "maxWidth": 5,
+      "note": "結緣頁自己的標籤；{0}、{1} 為代入的頁碼。"
+    },
+    {
+      "key": "ui.bondpair.confirm",
+      "zhTW": "確認結緣",
+      "screen": "結緣新畫面",
+      "maxWidth": 6,
+      "note": "結緣頁自己的標籤；{0}、{1} 為代入的頁碼。"
+    },
+    {
+      "key": "ui.bondpair.confirmTitle",
+      "zhTW": "確認結緣",
+      "screen": "結緣新畫面",
+      "maxWidth": 6,
+      "note": "結緣頁自己的標籤；{0}、{1} 為代入的頁碼。"
+    },
+    {
+      "key": "ui.bondpair.confirmNo",
+      "zhTW": "再想想",
+      "screen": "結緣新畫面",
+      "maxWidth": 5,
+      "note": "結緣頁自己的標籤；{0}、{1} 為代入的頁碼。"
+    },
+    {
+      "key": "ui.bondpair.confirmYes",
+      "zhTW": "確認結緣",
+      "screen": "結緣新畫面",
+      "maxWidth": 6,
+      "note": "結緣頁自己的標籤；{0}、{1} 為代入的頁碼。"
+    },
+    {
+      "key": "ui.bondpair.oracle",
+      "zhTW": "名士占卜",
+      "screen": "結緣新畫面",
+      "maxWidth": 6,
+      "note": "結緣頁自己的標籤；{0}、{1} 為代入的頁碼。"
+    },
+    {
+      "key": "ui.bondpair.factors",
+      "zhTW": "因子",
+      "screen": "結緣新畫面",
+      "maxWidth": 4,
+      "note": "結緣頁自己的標籤；{0}、{1} 為代入的頁碼。"
+    },
+    {
+      "key": "ui.bondpair.lineage",
+      "zhTW": "血緣",
+      "screen": "結緣新畫面",
+      "maxWidth": 4,
+      "note": "結緣頁自己的標籤；{0}、{1} 為代入的頁碼。"
+    },
+    {
+      "key": "ui.bondpair.sage",
+      "zhTW": "名士說",
+      "screen": "結緣新畫面",
+      "maxWidth": 5,
+      "note": "結緣頁自己的標籤；{0}、{1} 為代入的頁碼。"
+    },
+    {
+      "key": "ui.bondpair.probe",
+      "zhTW": "查驗",
+      "screen": "結緣新畫面",
+      "maxWidth": 4,
+      "note": "結緣頁自己的標籤；{0}、{1} 為代入的頁碼。"
+    },
+    {
+      "key": "ui.bondpair.compact",
+      "zhTW": "合譜",
+      "screen": "結緣新畫面",
+      "maxWidth": 4,
+      "note": "結緣頁自己的標籤；{0}、{1} 為代入的頁碼。"
+    },
+    {
+      "key": "ui.bondpair.odds",
+      "zhTW": "提親機率",
+      "screen": "結緣新畫面",
+      "maxWidth": 6,
+      "note": "結緣頁自己的標籤；{0}、{1} 為代入的頁碼。"
+    },
+    {
+      "key": "ui.bondpair.eval",
+      "zhTW": "評價",
+      "screen": "結緣新畫面",
+      "maxWidth": 4,
+      "note": "結緣頁自己的標籤；{0}、{1} 為代入的頁碼。"
+    },
+    {
+      "key": "ui.bondpair.sideFather",
+      "zhTW": "父方祖先",
+      "screen": "結緣新畫面",
+      "maxWidth": 6,
+      "note": "結緣頁自己的標籤；{0}、{1} 為代入的頁碼。"
+    },
+    {
+      "key": "ui.bondpair.sideMother",
+      "zhTW": "母方祖先",
+      "screen": "結緣新畫面",
+      "maxWidth": 6,
+      "note": "結緣頁自己的標籤；{0}、{1} 為代入的頁碼。"
+    },
+    {
+      "key": "ui.bondpair.potential",
+      "zhTW": "潛力",
+      "screen": "結緣新畫面",
+      "maxWidth": 4,
+      "note": "結緣頁自己的標籤；{0}、{1} 為代入的頁碼。"
+    },
+    {
+      "key": "ui.bondpair.prev",
+      "zhTW": "上一頁",
+      "screen": "結緣新畫面",
+      "maxWidth": 5,
+      "note": "結緣頁自己的標籤；{0}、{1} 為代入的頁碼。"
+    },
+    {
+      "key": "ui.bondpair.next",
+      "zhTW": "下一頁",
+      "screen": "結緣新畫面",
+      "maxWidth": 5,
+      "note": "結緣頁自己的標籤；{0}、{1} 為代入的頁碼。"
+    },
+    {
+      "key": "ui.bondpair.pageOf",
+      "zhTW": "第 {0} 頁，共 {1} 頁",
+      "screen": "結緣新畫面",
+      "maxWidth": 17,
+      "note": "結緣頁自己的標籤；{0}、{1} 為代入的頁碼。"
+    }
+  ]
+}

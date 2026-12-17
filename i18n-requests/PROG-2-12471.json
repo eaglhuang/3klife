@@ -1,0 +1,68 @@
+{
+  "task": "PROG-2-12471",
+  "requests": [
+    {
+      "key": "ui.drawres.keep",
+      "zhTW": "收下",
+      "screen": "gacha-pull-result",
+      "maxWidth": 4,
+      "note": "抽將結果用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.drawres.again",
+      "zhTW": "再抽一次",
+      "screen": "gacha-pull-result",
+      "maxWidth": 6,
+      "note": "抽將結果用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.drawres.hint",
+      "zhTW": "點一位武將，看他的詳情",
+      "screen": "gacha-pull-result",
+      "maxWidth": 13,
+      "note": "抽將結果用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.drawres.detail",
+      "zhTW": "武將詳情",
+      "screen": "gacha-pull-result",
+      "maxWidth": 6,
+      "note": "抽將結果用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.drawres.detailSub",
+      "zhTW": "第 {0} 位，共 {1} 位",
+      "screen": "gacha-pull-result",
+      "maxWidth": 17,
+      "note": "抽將結果用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.drawres.list",
+      "zhTW": "回結果",
+      "screen": "gacha-pull-result",
+      "maxWidth": 5,
+      "note": "抽將結果用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.drawres.prev",
+      "zhTW": "上一位",
+      "screen": "gacha-pull-result",
+      "maxWidth": 5,
+      "note": "抽將結果用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.drawres.next",
+      "zhTW": "下一位",
+      "screen": "gacha-pull-result",
+      "maxWidth": 5,
+      "note": "抽將結果用字；{0} 為代入的名字或數字。"
+    },
+    {
+      "key": "ui.drawres.heart",
+      "zhTW": "心裡話：{0}",
+      "screen": "gacha-pull-result",
+      "maxWidth": 9,
+      "note": "抽將結果用字；{0} 為代入的名字或數字。"
+    }
+  ]
+}

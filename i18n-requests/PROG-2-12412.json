@@ -266,6 +266,34 @@
       "screen": "season-chronicle",
       "maxWidth": 23,
       "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+    },
+    {
+      "key": "ui.chronicle.report.title",
+      "zhTW": "季度戰報",
+      "screen": "season-report",
+      "maxWidth": 12,
+      "note": "季度戰報新版型的標題"
+    },
+    {
+      "key": "ui.chronicle.report.hero",
+      "zhTW": "本季最出風頭的人",
+      "screen": "season-report",
+      "maxWidth": 12,
+      "note": "季度戰報下方人物那塊的小標"
+    },
+    {
+      "key": "ui.chronicle.report.next",
+      "zhTW": "進入下一季",
+      "screen": "season-report",
+      "maxWidth": 12,
+      "note": "季度戰報的確認按鈕"
+    },
+    {
+      "key": "ui.chronicle.report.street",
+      "zhTW": "街上有人在等你，去看看是誰。",
+      "screen": "season-report",
+      "maxWidth": 24,
+      "note": "季度戰報的街上一格，一句話"
     }
   ]
 }

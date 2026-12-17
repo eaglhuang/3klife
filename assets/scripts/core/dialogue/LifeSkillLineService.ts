@@ -46,6 +46,25 @@ export function lifePersonalLinePath(locale: string, skillId: string): string {
     return `${LIFE_PERSONAL_LINES_DIR}/${locale}/${skillId}`;
 }
 
+/** 12/17 中台生活技能完整版（只有繁中）：data/dialogue/life-skill-1217-full/<skillId>.json，{ skill, lines: { 武將 id: [6 句] } } */
+export const LIFE_SKILL_FULL_DIR = 'data/dialogue/life-skill-1217-full';
+export type LifeSkillFullFile = { skill?: string; lines?: Record<string, string[]> };
+
+export function lifeSkillFullPath(skillId: string): string {
+    return `${LIFE_SKILL_FULL_DIR}/${skillId}`;
+}
+
+/** 6 句依序拆給三類：1-2 句→start，3-4→good，5-6→fail_or_idle（不足則取到有的為止） */
+export function fullSliceOf(sentences: readonly string[], kind: LifeSkillLineKind): string[] {
+    const range: Record<LifeSkillLineKind, [number, number]> = { start: [0, 2], good: [2, 4], fail_or_idle: [4, 6] };
+    const [a, b] = range[kind];
+    return sentences.slice(a, b).filter((l) => typeof l === 'string' && l.trim().length > 0);
+}
+
+function isFullFile(raw: unknown): raw is LifeSkillFullFile {
+    return !!raw && typeof raw === 'object' && !Array.isArray(raw) && !!(raw as LifeSkillFullFile).lines;
+}
+
 function isLineFile(raw: unknown): raw is LifeSkillLineFile {
     return !!raw && typeof raw === 'object' && !Array.isArray(raw);
 }
@@ -62,6 +81,9 @@ interface Slot {
     /** 武將專屬台詞檔路徑（缺檔時為 null） */
     personalPath: string | null;
     personal: LifePersonalLineFile;
+    /** 中台完整版句池（只繁中；缺檔為 null、內容為空物件） */
+    fullPath: string | null;
+    full: Record<string, string[]>;
     refs: number;
 }
 
@@ -95,13 +117,24 @@ export class LifeSkillLineService {
     private async _load(skillId: string): Promise<boolean> {
         const main = await this._loadFirst(skillId, lifeSkillLinePath, isLineFile);
         const personal = await this._loadFirst(skillId, lifePersonalLinePath, isPersonalFile);
-        if (!main && !personal) return false;
+        // 完整版只讀繁中；缺檔不影響其他層
+        let full: Loaded<LifeSkillFullFile> | null = null;
+        if (this._deps.locale() === FALLBACK_LOCALE) {
+            const fullPath = lifeSkillFullPath(skillId);
+            let raw: unknown | null = null;
+            try { raw = await this._deps.loader.load(fullPath); } catch { raw = null; }
+            if (isFullFile(raw)) full = { path: fullPath, data: raw };
+            else if (raw != null) this._deps.loader.release(fullPath);
+        }
+        if (!main && !personal && !full) return false;
         this._slots.set(skillId, {
             skillId,
             path: main ? main.path : null,
             data: main ? (main.data as LifeSkillLineFile) : {},
             personalPath: personal ? personal.path : null,
             personal: personal ? (personal.data as LifePersonalLineFile) : {},
+            fullPath: full ? full.path : null,
+            full: full ? ((full.data.lines ?? {}) as Record<string, string[]>) : {},
             refs: 1,
         });
         return true;
@@ -128,6 +161,7 @@ export class LifeSkillLineService {
     private _releaseSlot(slot: Slot): void {
         if (slot.path) this._deps.loader.release(slot.path);
         if (slot.personalPath) this._deps.loader.release(slot.personalPath);
+        if (slot.fullPath) this._deps.loader.release(slot.fullPath);
     }
 
     /** 離開某技能練習：計數歸零就釋放該技能檔。沒進入過的技能忽略。 */
@@ -166,7 +200,10 @@ export class LifeSkillLineService {
             }
         }
         const own = slot?.data[generalId]?.[kind];
-        if (typeof own === 'string' && own.trim()) return own;
+        // 中台完整版的句子是加句池：與既有句一起隨機取，不覆蓋舊句
+        const extra = slot ? fullSliceOf(slot.full[generalId] ?? [], kind) : [];
+        const pool = [...(typeof own === 'string' && own.trim() ? [own] : []), ...extra];
+        if (pool.length > 0) return pool[Math.min(pool.length - 1, Math.max(0, Math.floor(this._random() * pool.length)))];
         return this._genericLine(kind);
     }
 

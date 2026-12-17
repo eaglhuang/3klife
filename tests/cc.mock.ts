@@ -16,6 +16,7 @@ export class Color {
     constructor(public r = 255, public g = 255, public b = 255, public a = 255) {}
     declare static WHITE: Color;
     set(r: number, g: number, b: number, a = 255): this { this.r = r; this.g = g; this.b = b; this.a = a; return this; }
+    declare fromHEX: (hex: string) => Color;
 }
 
 // ─── 基礎 UI 類型 (必須在 Node 之前) ──────────────────────────────────────────
@@ -88,6 +89,7 @@ export class Toggle extends Button {
 }
 export class Sprite {
     enabled = true; isValid = true; spriteFrame: any = null;
+    declare node: Node;
     declare color: Color;
     declare sizeMode: number;
     declare type: number;
@@ -302,6 +304,7 @@ export class Canvas {
 }
 
 export class Graphics {
+    declare node: Node;
     declare fillColor: Color;
     declare strokeColor: Color;
     declare lineWidth: number;
