@@ -12,10 +12,14 @@
 import { Color, Graphics, Label, Node, Tween, tween, UITransform, Vec3, Widget } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { formatSeasonNewsHeadline, type SeasonNewsHeadline } from '../../core/systems/SeasonNews';
+import { peekOrientation } from '../core/OrientationManager';
 import { hidePopupSpeaker, showPopupSpeaker, type PopupSpeakerPlacement } from '../core/PopupGeneralSpeaker';
 
 /** 小報底板佔可視尺寸的比例 */
 export const SEASON_NEWS_PAPER_RATIO = { width: 0.62, height: 0.78 } as const;
+/** 直屏：依直屏寬度滿版重排（左右各留 3%），字級跟著放大；背景幾乎不透明，不透出大廳字 */
+export const SEASON_NEWS_PAPER_RATIO_PORTRAIT = { width: 0.94, height: 0.62 } as const;
+const SHADE_PORTRAIT = new Color(14, 10, 6, 244);
 /** 頭條各行中心高度（底板高度比例，0＝底、1＝頂） */
 const HEADLINE_Y = [0.68, 0.54, 0.40] as const;
 const SPEAKER_SLOT = 'news';
@@ -185,12 +189,14 @@ export class SeasonNewsPopup {
         if (!this._root?.isValid || !this._host?.isValid) return;
         const hostSize = this._host.getComponent(UITransform)?.contentSize;
         if (!hostSize || hostSize.width <= 0 || hostSize.height <= 0) return;
-        const w = Math.round(hostSize.width * SEASON_NEWS_PAPER_RATIO.width);
-        const h = Math.round(hostSize.height * SEASON_NEWS_PAPER_RATIO.height);
+        const portrait = peekOrientation() === 'portrait';
+        const ratio = portrait ? SEASON_NEWS_PAPER_RATIO_PORTRAIT : SEASON_NEWS_PAPER_RATIO;
+        const w = Math.round(hostSize.width * ratio.width);
+        const h = Math.round(hostSize.height * ratio.height);
 
         this._root.getComponent(UITransform)!.setContentSize(hostSize.width, hostSize.height);
         this._shade.clear();
-        this._shade.fillColor = SHADE;
+        this._shade.fillColor = portrait ? SHADE_PORTRAIT : SHADE;
         this._shade.rect(-hostSize.width / 2, -hostSize.height / 2, hostSize.width, hostSize.height);
         this._shade.fill();
 
@@ -223,6 +229,9 @@ export class SeasonNewsPopup {
             const [x, y] = at(item.fx, item.fy);
             item.node.setPosition(x, y, 0);
             item.node.getComponent(UITransform)!.setContentSize(Math.round(item.fw * w), Math.round(item.fh * h));
+            // 直屏：頭條行拉高（可折兩行）、字級以寬度為準放大，閱讀才夠大
+            const tall = portrait && this._rows.includes(item);
+            if (tall) item.node.getComponent(UITransform)!.setContentSize(Math.round(item.fw * w), Math.round(item.fh * h * 1.1));
             item.label.fontSize = Math.max(14, Math.round(item.size * h));
             item.label.lineHeight = Math.round(item.label.fontSize * 1.3);
         }

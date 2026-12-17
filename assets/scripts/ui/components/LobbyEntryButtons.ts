@@ -78,5 +78,7 @@ export function applyLobbyHonorWallEntry(parent: Node, view: HonorWallEntryView,
         hintNode.active = view.hint !== null;
         hintComp.string = view.hint ?? '';
     }
+    // 直屏：榮譽牆入口收進 ☰（總 PM 12/16），底欄上方不放第二顆鈕，避免壓到推進一季／出去逛逛
+    if (peekOrientation() === 'portrait') node.active = false;
     return node;
 }
