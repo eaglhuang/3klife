@@ -846,6 +846,8 @@ async function main() {
                 crowdShotIndex++;
             }
             if (!(await active())) return { claimed, waitedMs: Date.now() - t0 };
+            // 揭曉名次後還有回顧與怪怪獎幾頁，先按到底才露出「收下賞賜」（PROG-2-12406）
+            if (await clickButton('^BtnYearEndNext$')) { await delay(700); continue; }
             if (await clickButton('^BtnYcClose$')) claimed = true;
             await delay(700);
         }
