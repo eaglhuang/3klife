@@ -2661,17 +2661,6 @@
             "note": "Adult 3/4 full-body design with pale skin, a defined waist, long slender legs, two visible skin openings, exposed neck, and flat boots; transparent RGBA with >2% alpha safety margins; pending PM review."
           },
           {
-            "version": "0005",
-            "file": "standing/guan_yin_ping__關銀屏__standing_0005.png",
-            "status": "superseded",
-            "sha256": "6ee26eaa02d35c1e39d7569d9573d99be8f41635ecd45b8346866461cd2233ea",
-            "canvas": "1024x1536 RGBA",
-            "method": "Image_gen redrawn from the user-approved Guan Yinping reference; transparent background.",
-            "qc": "125/250/500px progressive previews checked: full figure, hair and boots visible; spear axis line matches shaft from point to butt.",
-            "createdAt": "2026-12-15",
-            "note": "關銀屏四件組新造型，等待 PM 審核。"
-          },
-          {
             "version": "0006",
             "file": "standing/guan_yin_ping__關銀屏__standing_0006.png",
             "status": "review-pending",
@@ -2770,19 +2759,6 @@
             "note": "Dynamic polearm battle pose with slimmer thighs than Huang Yueying, pale skin, two openings, exposed neck and flat boots; weapon shaft passed the thin-line straightness check; transparent RGBA with >2% safety margins; pending PM review."
           },
           {
-            "version": "0007",
-            "file": "battle/guan_yin_ping__關銀屏__battle_0007.png",
-            "status": "superseded",
-            "sha256": "750e78ce9dd287bfa3d22ba8b0b6dddf7ccef85e2b47c8eeef9131908eaa46e0",
-            "canvas": "1024x1536 RGBA",
-            "method": "Image_gen battle pose based on standing_0005 for face, hairstyle and costume continuity; transparent background.",
-            "qc": "125/250/500px previews checked: dynamic forward thrust, separated grips, full figure and weapon; thin axis overlay confirms a straight shaft.",
-            "createdAt": "2026-12-15",
-            "note": "關銀屏四件組新造型，等待 PM 審核。",
-            "weaponClass": "long-polearm",
-            "poseLabel": "斜步前刺，雙手分握長槍"
-          },
-          {
             "version": "0008",
             "file": "battle/guan_yin_ping__關銀屏__battle_0008.png",
             "status": "review-pending",
@@ -2849,50 +2825,6 @@
             "qc": "125/250px review: head outline centered within 3%; natural 3/4 angle, long neck, both shoulder lines and full chest base visible; no waist or belt.",
             "createdAt": "2026-11-27",
             "note": "Mature 3/4 bust with exposed neck and shoulders, two skin openings, and complete chest-base line; no waist or belt; head centered; pending PM review."
-          },
-          {
-            "version": "0005",
-            "file": "avatars/guan_yin_ping__關銀屏__avatar_0005.png",
-            "status": "superseded",
-            "sha256": "5ffd9b6d27994e95a93e80e053bcb5fee819c7e5b51170d34eb07d02d93f2796",
-            "canvas": "280x420 RGBA",
-            "method": "crop-only; original source pixels; no redraw, resampling, rotation, retouch, or padding",
-            "qc": "Raw pixel crop from the approved standing image; no pixels redrawn or altered. Actual crop 280x420; short edge below 512px and bust height below 800px, retained as a Draft for PM resolution.",
-            "createdAt": "2026-12-16",
-            "note": "PM 2026-12-16: exact source-pixel crop from standing_0005; bust-frame center approximately 50%; lower edge at complete chest baseline; no waistline. No redraw or scaling.",
-            "source": "standing/guan_yin_ping__關銀屏__standing_0005.png",
-            "crop": "x=392, y=0, width=280, height=420; complete chest base, no belt",
-            "sourceStandingFile": "standing/guan_yin_ping__關銀屏__standing_0005.png",
-            "sourceStandingSha256": "6ee26eaa02d35c1e39d7569d9573d99be8f41635ecd45b8346866461cd2233ea",
-            "cropBox": {
-              "x": 392,
-              "y": 0,
-              "width": 280,
-              "height": 420
-            },
-            "sourceStanding": "standing/guan_yin_ping__關銀屏__standing_0005.png"
-          },
-          {
-            "version": "0006",
-            "file": "avatars/guan_yin_ping__關銀屏__avatar_0006.png",
-            "status": "superseded",
-            "sha256": "4cbb5ba1017fd82746d4e71708826892c26f25be8776502b18d3fd286caf0684",
-            "canvas": "512x540 RGBA",
-            "method": "crop-only; original source pixels; no redraw, resampling, rotation, retouch, or padding",
-            "qc": "125/250/500px progressive previews checked. Crop is pixel-identical to standing_0005 at the recorded box; complete chest baseline is retained without waist belt.",
-            "createdAt": "2026-12-16",
-            "note": "Supersedes the too-short avatar_0005 crop. Draft pending PM resolution on source crop dimensions.",
-            "source": "standing/guan_yin_ping__關銀屏__standing_0005.png",
-            "sourceStandingFile": "standing/guan_yin_ping__關銀屏__standing_0005.png",
-            "sourceStandingSha256": "6ee26eaa02d35c1e39d7569d9573d99be8f41635ecd45b8346866461cd2233ea",
-            "crop": "x=256, y=0, width=512, height=540; chest baseline, above waist belt",
-            "cropBox": {
-              "x": 256,
-              "y": 0,
-              "width": 512,
-              "height": 540
-            },
-            "sourceStanding": "standing/guan_yin_ping__關銀屏__standing_0005.png"
           },
           {
             "version": "0007",
@@ -2973,28 +2905,6 @@
             "qc": "125/250px review: head outline centered within 3%, head height approximately 71%; both shoulder surfaces visible; no chest-front framing.",
             "createdAt": "2026-11-27",
             "note": "Centered human head silhouette at approximately 71% height; complete ornament, neck and shoulder line; no chest-front framing; pending PM review."
-          },
-          {
-            "version": "0005",
-            "file": "small_avatars/guan_yin_ping__關銀屏__small_avatar_0005.png",
-            "status": "superseded",
-            "sha256": "f027bde15b7c55cb08efff652142822d9cd3b6b9b474c47c22a63dfdd19f2eac",
-            "canvas": "340x340 RGBA",
-            "method": "crop-only; original source pixels; no redraw, resampling, rotation, retouch, or padding",
-            "qc": "Only a raw crop from the approved standing image. No pixels were altered or enlarged. Actual crop 340x340; short edge is below 512px and bust crop height is below 800px where applicable; candidate remains Draft for PM resolution approval.",
-            "createdAt": "2026-12-16",
-            "note": "PM 2026-12-16: exact source-pixel crop from standing_0005; head-frame center approximately 50%; complete crown and head silhouette retained; outer hair may naturally fall outside frame. No redraw or scaling.",
-            "source": "standing/guan_yin_ping__關銀屏__standing_0005.png",
-            "crop": "shoulder-line; full hairstyle retained",
-            "sourceStandingFile": "standing/guan_yin_ping__關銀屏__standing_0005.png",
-            "sourceStandingSha256": "6ee26eaa02d35c1e39d7569d9573d99be8f41635ecd45b8346866461cd2233ea",
-            "cropBox": {
-              "x": 350,
-              "y": 0,
-              "width": 340,
-              "height": 340
-            },
-            "sourceStanding": "standing/guan_yin_ping__關銀屏__standing_0005.png"
           },
           {
             "version": "0006",
