@@ -1286,9 +1286,9 @@ export class LifeProtoScene extends Component {
             closeLabel: this.tr('life.wedding_guest.leave', '離開'),
         }, insets), (action) => {
             if (action === 'close') { close(); return; }
-            if (action === 'bless') text = this.tr('life.wedding_guest.bless_line', '恭喜恭喜，祝你們白頭偕老！');
+            if (action === 'bless') text = this.tr('life.wedding_guest.bless_line', '恭喜恭喜，祝你白頭偕老！');
             else if (action === 'toast') text = this.tr('life.wedding_guest.toast_line', '乾了這杯！');
-            else text = this.tr('life.wedding_guest.chat_line', '今天人多，連茶都不夠喝了。');
+            else text = this.tr('life.wedding_guest.chat_line', '今天人多，茶都不夠喝。');
             page.render();
         });
         this.weddingGuest = page;
