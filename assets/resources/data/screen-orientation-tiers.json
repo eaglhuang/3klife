@@ -61,7 +61,6 @@
     "QuickSortieHost": "portrait",
     "RivalDiplomacyHost": "scalable",
     "RecruitHallHost": "scalable",
-    "GovernorHallHost": "scalable",
-    "ScoutPanelHost": "portrait"
+    "GovernorHallHost": "scalable"
   }
 }
