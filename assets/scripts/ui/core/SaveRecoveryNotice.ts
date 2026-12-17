@@ -3,6 +3,7 @@
  * SaveRecoveryNotice — 標題畫面的存檔提示與「存檔備份」視窗。
  *
  * - showSaveRecoveryNotice：壞檔被備份救回時，告訴玩家剛才發生什麼事。
+ * - showSaveReattachedNotice：上次還原沒做完、開機時接回原本那局時的提示，一次開機只說一次。
  * - showSaveBackupModal：匯出存檔檔（下載，並盡量複製到剪貼簿）、匯入存檔檔（選檔）。
  *   匯入驗證與寫入都在 PlayerSaveExport，這裡只管畫面與瀏覽器檔案操作；壞檔一律只顯示原因，不動現有存檔。
  * 字串走 i18n（分檔 parts/T10.*.json），分檔尚未合併時用內建繁中備援。
@@ -81,6 +82,18 @@ export function showSaveRecoveryNotice(parent: Node): Node {
     text(panel, 'Title', 580, 56, t('save.recovered.title', '存檔已救回'), 32).node.setPosition(0, 100, 0);
     text(panel, 'Body', 580, 110, t('save.recovered.body', '剛才的存檔檔損壞了，已自動改用上一份備份繼續。最近一次的進度可能沒有保留，建議到存檔備份匯出一份自己留著。'), 22).node.setPosition(0, 10, 0);
     button(panel, 'Ok', -100, t('save.recovered.ok', '知道了'), () => { root.destroy(); });
+    return root;
+}
+
+let reattachedShown = false;
+
+/** 開機時接回上次沒存好的那局（PROG-2-12456）；同一次開機回到標題不重複說 */
+export function showSaveReattachedNotice(parent: Node): Node | null {
+    if (reattachedShown) return null;
+    reattachedShown = true;
+    const { root, panel } = overlay(parent, 'SaveReattachedNotice', 260);
+    text(panel, 'Body', 580, 90, t('save.reattached.body', '上次沒存好，已幫你接回來'), 28).node.setPosition(0, 40, 0);
+    button(panel, 'Ok', -70, t('save.recovered.ok', '知道了'), () => { root.destroy(); });
     return root;
 }
 

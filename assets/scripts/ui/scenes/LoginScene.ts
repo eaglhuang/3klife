@@ -13,7 +13,7 @@ import { currentSearch, runQaBattleEntry } from './QaBattleEntryRunner';
 import { applyQaSaveEntry } from './QaSaveEntry';
 import { installQaTime } from '../../core/systems/QaTimeController';
 import { createApiSaveExportPort } from '../../core/services/PlayerSaveExport';
-import { showSaveRecoveryNotice } from '../core/SaveRecoveryNotice';
+import { showSaveReattachedNotice, showSaveRecoveryNotice } from '../core/SaveRecoveryNotice';
 import { formatQaBattleErrors, isQaBattleRequested } from '../../core/systems/QaBattleEntry';
 import { OrientationDemoPanel } from '../dev/OrientationDemoPanel';
 
@@ -140,6 +140,7 @@ export class LoginScene extends Component {
         try {
             const loaded = await createApiSaveExportPort(services().api).load();
             if (loaded.recoveredFromBackup && this.node?.isValid) showSaveRecoveryNotice(this.node);
+            else if (services().saveReattached && this.node?.isValid) showSaveReattachedNotice(this.node);
         } catch {
             // 標題畫面不因存檔檢查失敗而中斷
         }
