@@ -304,7 +304,7 @@ import { describeRedFacePayment, pickRedFaceCurrency } from '../../core/systems/
 import { bindGachaPoolDetail, setGachaTexts, textLabelOf, updateGachaWalletStrip, raiseGachaWalletStrip } from '../core/GachaScreenExtras';
 import { GachaPoolSwitcher } from '../core/GachaPoolSwitcher';
 import { PORTRAIT_GALLERY_PAGE_SIZE } from '../core/PortraitGallery';
-import { FaceMarks, PORTRAIT_FRAME_SPEC, PortraitFrameSpec, SHOWCASE_ROW_PORTRAIT_SPEC, buildPortraitHeadReference, fitPortraitByHead, fitPortraitInFrame, fitSilhouetteToFrame } from '../core/PortraitFrameFit';
+import { FaceMarks, PORTRAIT_FRAME_SPEC, PortraitBodyCenterDoc, PortraitFrameSpec, SHOWCASE_ROW_PORTRAIT_SPEC, buildPortraitHeadReference, fitPortraitByHead, fitPortraitInFrame, fitSilhouetteToFrame, mergeBodyCenters } from '../core/PortraitFrameFit';
 import { LobbyOpeningPanels } from '../core/LobbyOpeningPanels';
 import { INTRO_TICK_SEC, OpeningIntroController } from '../core/OpeningIntroController';
 import { InitialShowcaseController } from '../core/InitialShowcaseController';
@@ -4741,7 +4741,8 @@ export class LobbyScene extends Component {
             return;
         }
         applyFlowView(binder, this._redFace.getFlowView());
-        this._applyFramePortraits(binder, 'redFace', this._redFace.framePortraitKeys());
+        // 紅顏展示：以身體中線（頸胸腰）對齊卡片中線，不看頭與飾品（PROG-2-12382）
+        this._applyFramePortraits(binder, 'redFace', this._redFace.framePortraitKeys(), undefined, undefined, false, true);
     }
 
     /** 語系字串＋開場面板（宿命轉蛋、信件、第一幕、新手引導）；開場優先時最先掛（PROG-2-2223）。 */
@@ -6258,6 +6259,7 @@ export class LobbyScene extends Component {
         nodeIds: (i: number) => readonly [mask: string, portrait: string] = (i) => [`frame${i}Mask`, `frame${i}Portrait`],
         spec: PortraitFrameSpec = PORTRAIT_FRAME_SPEC,
         fillSilhouette = false,
+        alignBody = false,
     ): void {
         const seq = (this._avatarSeq.get(prefix) ?? 0) + 1;
         this._avatarSeq.set(prefix, seq);
@@ -6276,7 +6278,8 @@ export class LobbyScene extends Component {
             }
             void (async () => {
                 const id = key.replace(/_portrait$/, '').replace(/_/g, '-');
-                const [portrait, marks, bounds] = await Promise.all([loadGeneralPortrait(key), this._loadFaceMarks(), this._loadPortraitBounds()]);
+                const [portrait, marks, headBounds, bodyCenters] = await Promise.all([loadGeneralPortrait(key), this._loadFaceMarks(), this._loadPortraitBounds(), alignBody ? this._loadBodyCenters() : Promise.resolve(null)]);
+                const bounds = alignBody ? mergeBodyCenters(headBounds, bodyCenters) : headBounds;
                 const frame = portrait ?? await loadGeneralAvatar(key);
                 if (seq !== this._avatarSeq.get(prefix) || !sprite.isValid) return;
                 // 真的沒有任何圖：才露出版面預設的剪影
@@ -6288,7 +6291,7 @@ export class LobbyScene extends Component {
                 // 沒立繪：剪影頭像放在頭部位置，不拉成全身比例
                 // 優先用頭頂量測資料：每位頭頂同高、身高同比例（PROG-2-9156）；沒量測才退回臉部標記
                 const headRef = portrait ? buildPortraitHeadReference(bounds, spec) : null;
-                const headFit = headRef && bounds[id] ? fitPortraitByHead(bounds[id], headRef, spec) : null;
+                const headFit = headRef && bounds[id] ? fitPortraitByHead(bounds[id], headRef, spec, alignBody) : null;
                 const place = portrait
                     ? headFit ?? fitPortraitInFrame(size.width, size.height, marks[id], spec)
                     : fillSilhouette
@@ -10250,6 +10253,13 @@ export class LobbyScene extends Component {
         return this._portraitBounds;
     }
     private _portraitBounds: Promise<Record<string, PortraitBounds>> | null = null;
+
+    /** 身體中線資料（data/general-body-centers.json，PROG-2-12382）；只載一次，缺檔就回 null（維持頭中線算法） */
+    private _loadBodyCenters(): Promise<PortraitBodyCenterDoc | null> {
+        this._bodyCenters ??= this._loadDataJson<PortraitBodyCenterDoc>('data/general-body-centers').catch(() => null);
+        return this._bodyCenters;
+    }
+    private _bodyCenters: Promise<PortraitBodyCenterDoc | null> | null = null;
 
     private async _runSupportSummon(drawCount = 1): Promise<void> {
         await this._getGachaFlowCoordinator().runSupportSummon(MENTOR_POOL_ID, await this._supportPoolGenerals(), drawCount);
