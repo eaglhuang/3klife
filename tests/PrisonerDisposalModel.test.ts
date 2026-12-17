@@ -5,7 +5,7 @@ import { DISPOSAL_OPTIONS, PRISONER_DISPOSAL_SWITCH, PRISONER_DISPOSAL_TEXT, pri
 const zh: DisposalT = (_key, fallback, ...args) => fallback.replace(/\{(\d+)\}/g, (_m, i) => String(args[Number(i)] ?? ''));
 
 const base = (over: Partial<DisposalInput> = {}): DisposalInput => ({
-    name: '俘虜甲', status: '曹軍 · 步兵', speech: '', recruitRate: 45, ransomAvailable: true, ransomGold: 300, nationName: '魏', ransomRelationGain: 10, ...over,
+    name: '俘虜甲', status: '曹軍 · 步兵', speech: '', recruitRate: 45, nationName: '魏', releaseRelationGain: 10, ...over,
 });
 
 export function createPrisonerDisposalSuite(): TestSuite {
@@ -40,18 +40,13 @@ export function createPrisonerDisposalSuite(): TestSuite {
         assert.equals(r.options.find(o => o.id === 'ransom')?.confirmNeeded, true);
     });
 
-    suite.test('原勢力不在時換贖金不可選，選了也不能按', () => {
-        const v = prisonerDisposalView(base({ ransomAvailable: false }), 'ransom', zh);
+    suite.test('換贖金鎖住：灰色不可按、顯示尚未開放，選了也不能按', () => {
+        const v = prisonerDisposalView(base(), 'ransom', zh);
         const ransom = v.options.find(o => o.id === 'ransom');
         assert.equals(ransom?.enabled, false);
-        assert.equals(ransom?.sub, PRISONER_DISPOSAL_TEXT['prisonDisposal.sub.ransom_none']);
+        assert.equals(ransom?.sub, PRISONER_DISPOSAL_TEXT['prisonDisposal.sub.ransom_locked']);
         assert.equals(v.actionEnabled, false);
         assert.equals(v.selected, null);
-    });
-
-    suite.test('換贖金文字代入黃金、勢力、交情', () => {
-        const v = prisonerDisposalView(base(), null, zh);
-        assert.equals(v.options.find(o => o.id === 'ransom')?.sub, '黃金 +300、和魏交情 +10');
     });
 
     suite.test('沒有招降成功率時不顯示百分比', () => {

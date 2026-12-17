@@ -30,14 +30,10 @@ export interface DisposalInput {
     readonly speech: string;
     /** 招降成功率（%）；null＝還沒算出來，不顯示百分比 */
     readonly recruitRate: number | null;
-    /** 換贖金可用與否（原勢力還在才可用） */
-    readonly ransomAvailable: boolean;
-    /** 贖金黃金數；ransomAvailable 為 false 時忽略 */
-    readonly ransomGold: number;
-    /** 俘虜原勢力名（放走、換贖金的交情文字用） */
+    /** 俘虜原勢力名（放走的交情文字用） */
     readonly nationName: string;
-    /** 和原勢力的交情增量（顯示用） */
-    readonly ransomRelationGain: number;
+    /** 和原勢力的交情增量（放走顯示用） */
+    readonly releaseRelationGain: number;
 }
 
 export interface DisposalOptionView {
@@ -70,8 +66,7 @@ export const PRISONER_DISPOSAL_TEXT = Object.freeze({
     'prisonDisposal.sub.release': '和{0}交情 +{1}',
     'prisonDisposal.sub.recruit': '成功 {0}%　失敗就不再試',
     'prisonDisposal.sub.recruit_norate': '看他願不願意，失敗就不再試',
-    'prisonDisposal.sub.ransom': '黃金 +{0}、和{1}交情 +{2}',
-    'prisonDisposal.sub.ransom_none': '原勢力已不在，沒有人來贖',
+    'prisonDisposal.sub.ransom_locked': '尚未開放',
     'prisonDisposal.btn.confirm': '確定處置',
     'prisonDisposal.btn.pick_first': '先選一個',
     'prisonDisposal.hint.pick': '先選一種處置，再按下方按鈕',
@@ -84,7 +79,7 @@ export function prisonerDisposalView(input: DisposalInput, selected: DisposalOpt
         {
             id: 'release',
             label: t('prisonDisposal.opt.release', PRISONER_DISPOSAL_TEXT['prisonDisposal.opt.release']),
-            sub: t('prisonDisposal.sub.release', PRISONER_DISPOSAL_TEXT['prisonDisposal.sub.release'], input.nationName, input.ransomRelationGain),
+            sub: t('prisonDisposal.sub.release', PRISONER_DISPOSAL_TEXT['prisonDisposal.sub.release'], input.nationName, input.releaseRelationGain),
             enabled: true,
             confirmNeeded: true,
         },
@@ -100,10 +95,9 @@ export function prisonerDisposalView(input: DisposalInput, selected: DisposalOpt
         {
             id: 'ransom',
             label: t('prisonDisposal.opt.ransom', PRISONER_DISPOSAL_TEXT['prisonDisposal.opt.ransom']),
-            sub: input.ransomAvailable
-                ? t('prisonDisposal.sub.ransom', PRISONER_DISPOSAL_TEXT['prisonDisposal.sub.ransom'], input.ransomGold, input.nationName, input.ransomRelationGain)
-                : t('prisonDisposal.sub.ransom_none', PRISONER_DISPOSAL_TEXT['prisonDisposal.sub.ransom_none']),
-            enabled: input.ransomAvailable,
+            // 換贖金規則與價格未定（使用者未裁決）：先鎖住，不計算、不可按
+            sub: t('prisonDisposal.sub.ransom_locked', PRISONER_DISPOSAL_TEXT['prisonDisposal.sub.ransom_locked']),
+            enabled: false,
             confirmNeeded: true,
         },
     ];
