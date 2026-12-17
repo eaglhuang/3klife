@@ -23,6 +23,7 @@ export function textHash(text: string): string {
 export const missionTextKey = {
     title: (defId: string): string => `${base(defId)}.title`,
     brief: (defId: string): string => `${base(defId)}.brief`,
+    short: (defId: string): string => `${base(defId)}.short`,
     factLabel: (defId: string, factKey: string): string => `${base(defId)}.fact.${factKey}.label`,
     /**
      * 事實內容、目標、提示：鍵取原文雜湊，不含分支／變體／是否誤導資訊——

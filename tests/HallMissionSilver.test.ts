@@ -156,8 +156,8 @@ export function createHallMissionSilverSuite(): TestSuite {
         const service = session.missionService!;
         const board = service.getBoard();
         if (!board.ok) throw new Error('board failed');
-        const target = board.value.missions.find((m) => m.status === 'OPEN' && !(COMMERCE_IDS as readonly string[]).includes(m.defId));
-        assert.isTrue(!!target, '板上有公務任務');
+        const target = board.value.missions.find((m) => m.status === 'OPEN' && bundle.themes.get(m.theme)!.wall === 'Domestic' && !(COMMERCE_IDS as readonly string[]).includes(m.defId));
+        assert.isTrue(!!target, '板上有內政公務任務');
         const detail = service.getDetail(target!.id);
         if (!detail.ok) throw new Error('detail failed');
         assert.isTrue(detail.value.cost.gold > 0 && detail.value.cost.silver === 0, '公務任務耗金、不耗銀兩');
@@ -228,7 +228,7 @@ export function createHallMissionSilverSuite(): TestSuite {
         const wallOfTheme = (theme: string) => bundle.themes.get(theme)!.wall as any;
         const board = session.missionService!.getBoard();
         if (!board.ok) throw new Error('board failed');
-        const gov = board.value.missions.find((m) => m.status === 'OPEN' && !(COMMERCE_IDS as readonly string[]).includes(m.defId))!;
+        const gov = board.value.missions.find((m) => m.status === 'OPEN' && bundle.themes.get(m.theme)!.wall === 'Domestic' && !(COMMERCE_IDS as readonly string[]).includes(m.defId))!;
         const poor = buildMissionDialogState(session.missionService!, gov.id, wallOfTheme, {
             season: 1, selectedGeneralId: null, stock: { grain: 10000, troops: 10000, gold: 0, silver: 9999 }, reconGrainCost: 50,
         })!;
