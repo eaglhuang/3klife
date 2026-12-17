@@ -23,7 +23,7 @@ export interface UxText extends UxRect {
 export interface UxHead extends UxRect { k: 'head'; id: string; faded?: boolean }
 /** 圖片；portrait 疊在背景上（立繪），path 空字串＝只有立繪。framed＝裁在框內並加邊；否則鋪滿全畫面當底。
  *  miss＝圖載入失敗時改畫的紙底與名字（座標與其他項目相同） */
-export interface UxImage extends UxRect { k: 'image'; path: string; bright: number; framed?: boolean; portrait?: UxRect & { id: string }; miss?: UxText }
+export interface UxImage extends UxRect { k: 'image'; path: string; bright: number; framed?: boolean; /** framed 時不畫外框線（正式圖自帶邊） */ noEdge?: boolean; portrait?: UxRect & { id: string }; miss?: UxText }
 export interface UxButton extends UxRect {
     k: 'button'; name: string; action: string; style: UxButtonStyle;
     label?: string; sub?: string; size?: number; icon?: 'left' | 'right'; disabled?: boolean;

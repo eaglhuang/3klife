@@ -2,15 +2,18 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { ceremonyDrawView, type CeremonyDrawInput } from '../assets/scripts/ui/coreux/CeremonyDrawModel';
-import { ceremonyDrawScreen, CEREMONY_DRAW_ART } from '../assets/scripts/ui/coreux/CeremonyDrawLayout';
+import { ceremonyDrawScreen, CEREMONY_DRAW_ART, CEREMONY_DRAW_ART_SIZE } from '../assets/scripts/ui/coreux/CeremonyDrawLayout';
 import { CEREMONY_DRAW_TEXT, ceremonyDrawText } from '../assets/scripts/ui/coreux/CeremonyDrawText';
-import { CEREMONY_DRAW_MAX, CEREMONY_DRAW_SWITCH, drawLotCount, drawLotOf } from '../assets/scripts/ui/coreux/CeremonyDrawWire';
+import { CEREMONY_DRAW_ART_READY, CEREMONY_DRAW_MAX, CEREMONY_DRAW_SWITCH, drawLotCount, drawLotOf } from '../assets/scripts/ui/coreux/CeremonyDrawWire';
+import { YEAR_END_LOTS, yearEndLot, yearEndLotLookup } from '../assets/scripts/ui/coreux/YearEndModel';
 import { checkUxScreen, UX_TEST_SIZES } from './coreux/uxScreenCheck';
 
 const t = ceremonyDrawText();
 const LOT = { grade: '上上', poem: ['茶館有緣', '戰場不慌'], say: '去茶館容易遇到好朋友，打仗記得先吃飽！' };
 const LONG = { grade: '中平', poem: ['雲開見月終有時，莫急莫慌慢慢行', '千里之行始於足下，一步一步向前'], say: '今天不管做什麼事，記得先把眼前的小事做好，大事自然就會跟著順起來，慢慢來比較快喔！' };
 const at = (stage: CeremonyDrawInput['stage'], lot = LOT, canDraw = true): CeremonyDrawInput => ({ stage, lot: stage === 'idle' ? null : lot, canDraw });
+
+const ALL_ART = { tube: true, stick: true, paper: true };
 
 export function createCoreUxCeremonyDrawSuite(): TestSuite {
     const suite = new TestSuite('CoreUxCeremonyDraw（典禮抽籤頁 PROG-2-12462）');
@@ -48,12 +51,60 @@ export function createCoreUxCeremonyDrawSuite(): TestSuite {
         assert.isFalse(none.some((d) => d.k === 'image' && d.path.startsWith('life/lot/')));
         assert.isTrue(none.some((d) => d.k === 'box' && d.style === 'paper'));
         const all = ceremonyDrawScreen(390, 844, ceremonyDrawView({ ...at('lot'), art: { tube: true, stick: true, paper: true } }, t), t).items;
-        for (const path of Object.values(CEREMONY_DRAW_ART)) assert.isTrue(all.some((d) => d.k === 'image' && d.path === path), path);
+        for (const path of [CEREMONY_DRAW_ART.tube, CEREMONY_DRAW_ART.paper]) assert.isTrue(all.some((d) => d.k === 'image' && d.path === path), path);
         assert.isFalse(all.some((d) => d.k === 'box' && (d.style === 'paper' || d.style === 'tube' || d.style === 'stick')));
         for (const size of UX_TEST_SIZES) {
             const s = ceremonyDrawScreen(size.w, size.h, ceremonyDrawView({ ...at('pop'), art: { tube: true, stick: true, paper: true } }, t), t, size.insets);
             assert.equals('', checkUxScreen(size, s.frame, s.items).join('\n'));
         }
+    });
+
+    suite.test('正式圖：三階段全尺寸版面過；圖都無外框；籤紙 1.6:1 不被裁；字在紅框內；求籤疊在籤筒上', () => {
+        const art = ALL_ART;
+        for (const stage of ['idle', 'pop', 'lot'] as const) {
+            for (const size of UX_TEST_SIZES) {
+                const view = ceremonyDrawView({ ...at(stage, LONG), art, drawn: 1, maxDraws: 1 }, t);
+                const s = ceremonyDrawScreen(size.w, size.h, view, t, size.insets);
+                assert.equals('', checkUxScreen(size, s.frame, s.items).join('\n'), `${stage} ${size.w}x${size.h}`);
+                const imgs = s.items.filter((d) => d.k === 'image') as Array<{ path: string; w: number; h: number; x: number; y: number; framed?: boolean; noEdge?: boolean }>;
+                for (const im of imgs.filter((d) => d.path.startsWith('life/lot/'))) assert.isTrue(!!im.framed && !!im.noEdge);
+                const paper = imgs.find((d) => d.path === CEREMONY_DRAW_ART.paper);
+                if (stage === 'lot') {
+                    assert.isTrue(!!paper);
+                    assert.isTrue(Math.abs(paper!.w / paper!.h - CEREMONY_DRAW_ART_SIZE.paper.w / CEREMONY_DRAW_ART_SIZE.paper.h) < 0.01);
+                    const texts = s.items.filter((d) => d.k === 'text' && d.text !== '求\n籤') as Array<{ x: number; y: number; w: number; h: number; text: string }>;
+                    const body = texts.filter((d) => d.y >= paper!.y);
+                    for (const d of body) assert.isTrue(d.x >= paper!.x + paper!.w * 0.09 && d.x + d.w <= paper!.x + paper!.w * 0.91 && d.y >= paper!.y + paper!.h * 0.13 && d.y + d.h <= paper!.y + paper!.h * 0.87 + 1, `${size.w}x${size.h} ${d.text}`);
+                }
+                const tube = imgs.find((d) => d.path === CEREMONY_DRAW_ART.tube)!;
+                assert.isTrue(Math.abs(tube.w / tube.h - 0.75) < 0.01);
+                const tag = s.items.find((d) => d.k === 'text' && d.text === '求\n籤') as { x: number; y: number; w: number; h: number };
+                assert.isTrue(!!tag && tag.x >= tube.x && tag.x + tag.w <= tube.x + tube.w && tag.y >= tube.y && tag.y + tag.h <= tube.y + tube.h);
+                assert.equals(stage === 'pop', imgs.some((d) => d.path === CEREMONY_DRAW_ART.stick));
+            }
+        }
+    });
+
+    suite.test('v12 的 40 支籤用正式圖也全部放得下（所有尺寸）', () => {
+        assert.isTrue(YEAR_END_LOTS.length >= 40);
+        const look = yearEndLotLookup();
+        const bad: string[] = [];
+        YEAR_END_LOTS.forEach((_, i) => {
+            const lot = yearEndLot((i + 0.5) / YEAR_END_LOTS.length, look)!;
+            const view = ceremonyDrawView({ stage: 'lot', lot, canDraw: true, drawn: 1, maxDraws: 1, art: ALL_ART }, t);
+            for (const size of UX_TEST_SIZES) {
+                const s = ceremonyDrawScreen(size.w, size.h, view, t, size.insets);
+                bad.push(...checkUxScreen(size, s.frame, s.items).slice(0, 1).map((e) => `${i} ${e}`));
+            }
+        });
+        assert.equals('', bad.slice(0, 6).join('\n'));
+    });
+
+    suite.test('接進年終典禮：開關預設關；開了才由新抽籤頁接手，一年一支；圖檔未進專案前讀圖旗標為關', () => {
+        assert.isFalse(CEREMONY_DRAW_SWITCH.enabled);
+        const src = fs.readFileSync(path.join(__dirname, '..', 'assets', 'scripts', 'ui', 'coreux', 'YearEndPages.ts'), 'utf8');
+        assert.isTrue(src.includes('CEREMONY_DRAW_SWITCH.enabled') && src.includes('maxDraws: () => CEREMONY_DRAW_MAX') && src.includes('if (lot && !newDraw) steps.push('));
+        assert.isTrue(!CEREMONY_DRAW_ART_READY.tube && !CEREMONY_DRAW_ART_READY.stick && !CEREMONY_DRAW_ART_READY.paper);
     });
 
     suite.test('pop 階段籤條從筒裡升起、沒有按鈕可連按；缺籤退回 idle 不畫空卡', () => {

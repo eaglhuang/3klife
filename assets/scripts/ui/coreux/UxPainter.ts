@@ -228,7 +228,7 @@ export class UxPainter {
         const shade = Math.round(255 * item.bright);
         slot.bg.color = new Color(shade, shade, shade, 255);
         slot.edge.clear();
-        if (item.framed) {
+        if (item.framed && !item.noEdge) {
             const lw = UX_FRAME.line * (this._frame!.portrait ? 0.5 : 1);
             slot.edge.strokeColor = hex(UX_FRAME.edge!);
             slot.edge.lineWidth = lw;
