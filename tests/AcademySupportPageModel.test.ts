@@ -47,7 +47,7 @@ export function createAcademySupportPageModelSuite(): TestSuite {
         assert.equals(slots[1].name, '甲');
         assert.equals(slots[2].name, '空位');
         assert.equals(slots[2].id, null);
-        assert.equals(slots[5].name, '借用（另計）');
+        assert.equals(slots[5].emptyLabel, '借用（另計）');
         assert.equals(slots[5].seat, 6);
     });
 

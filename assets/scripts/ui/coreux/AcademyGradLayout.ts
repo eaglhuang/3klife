@@ -43,6 +43,8 @@ export interface AcademySupportSlot {
     line: string;
     /** 第幾席（1-6） */
     seat: number;
+    /** 空席顯示的字（沒有則「空位」）；借用席用「借用（另計）」 */
+    emptyLabel?: string;
 }
 
 export interface AcademySupportCard {
@@ -222,7 +224,7 @@ function supportLandscape(f: UxFrame, v: AcademySupportView, out: UxItem[]): voi
             out.push({ k: 'text', text: s.name, size: 26, color: 'hi', bold: true, align: 'center', x: cx, y: cy + ch - 92, w: cw, h: 34 });
             out.push({ k: 'text', text: s.line, size: 20, color: 'dim', align: 'center', x: cx, y: cy + ch - 56, w: cw, h: 26 });
         } else {
-            out.push({ k: 'text', text: '空位', size: 28, color: 'dim', align: 'center', x: cx, y: cy + ch / 2 - 36, w: cw, h: 36 });
+            out.push({ k: 'text', text: s.emptyLabel ?? '空位', size: 28, color: 'dim', align: 'center', x: cx, y: cy + ch / 2 - 36, w: cw, h: 36 });
         }
         out.push({ k: 'text', text: '第 ' + s.seat + ' 席', size: 20, color: 'dim', align: 'center', x: cx, y: cy + ch - 26, w: cw, h: 24 });
     });
@@ -277,7 +279,7 @@ function supportPortrait(f: UxFrame, v: AcademySupportView, out: UxItem[]): void
             out.push({ k: 'text', text: s.name, size: 12, color: 'hi', bold: true, align: 'center', x: cx, y: ry + 54, w: cw, h: 18 });
             out.push({ k: 'text', text: s.line, size: 10, color: 'dim', align: 'center', x: cx, y: ry + 72, w: cw, h: 16 });
         } else {
-            out.push({ k: 'text', text: '空位', size: 13, color: 'dim', align: 'center', x: cx, y: ry + 38, w: cw, h: 20 });
+            out.push({ k: 'text', text: s.emptyLabel ?? '空位', size: 13, color: 'dim', align: 'center', x: cx, y: ry + 38, w: cw, h: 20 });
         }
     });
     cy += 2 * (ch + GAP_P) + GAP_P;

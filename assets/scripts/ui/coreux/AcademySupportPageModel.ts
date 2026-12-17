@@ -45,7 +45,7 @@ export function supportSlots(input: SupportPageInput): AcademySupportSlot[] {
         const card = id ? input.cards.find((c) => c.id === id) : undefined;
         slots.push({ id: card ? id : null, name: card ? card.name : '空位', line: card ? card.teach : '', seat: i + 1 });
     }
-    slots.push({ id: null, name: '借用（另計）', line: '', seat: OWN_SUPPORT_DECK_SIZE + 1 });
+    slots.push({ id: null, name: '借用', line: '', seat: OWN_SUPPORT_DECK_SIZE + 1, emptyLabel: '借用（另計）' });
     return slots;
 }
 
