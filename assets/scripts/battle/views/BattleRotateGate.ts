@@ -2,6 +2,7 @@
 // Unity 對照：Screen.orientation 為直向時蓋一張不透明的全螢幕 Canvas
 import { _decorator, BlockInputEvents, Color, Component, Label, Node, sys, UITransform, view } from 'cc';
 import { battleTr } from '../../core/managers/BattleTr';
+import { hasContinuedAnyway } from '../../ui/core/OrientationManager';
 import { SolidBackground } from '../../ui/components/SolidBackground';
 
 const { ccclass } = _decorator;
@@ -106,7 +107,7 @@ export class BattleRotateGate extends Component {
     const cover = this._cover;
     if (!cover?.isValid) return;
     const frame = view.getFrameSize();
-    const blocking = needsRotate(frame.width, frame.height, sys.isMobile);
+    const blocking = !hasContinuedAnyway() && needsRotate(frame.width, frame.height, sys.isMobile);
     // 每次出現時才取字串：onLoad 當下語系可能還沒載入（鍵與大廳的轉橫遮罩共用）
     if (blocking && !cover.active) {
       this._title!.getComponent(Label)!.string = battleTr('ui.portrait.rotate.title', '請把手機轉橫');

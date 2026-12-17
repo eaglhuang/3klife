@@ -129,6 +129,8 @@ const SCENE_LOCK_OWNER = 'scene-landscape';
 
 /** 玩家按過「仍要繼續」：整場（到重開網頁為止）不再問，轉橫再轉回直也不再跳 */
 let continueAnywayForSession = false;
+/** 玩家是否已選過「仍要繼續」（戰場內的轉橫整頁也讀這個，整場只問一次） */
+export function hasContinuedAnyway(): boolean { return continueAnywayForSession; }
 
 function installNonLobbyLandscapeLock(mgr: OrientationController): void {
     let timer: ReturnType<typeof setInterval> | null = null;
