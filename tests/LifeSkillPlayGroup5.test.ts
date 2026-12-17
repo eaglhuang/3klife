@@ -6,6 +6,7 @@ import { TestSuite, assert } from './TestRunner';
 import { makeRng } from '../assets/scripts/core/life/LifeSeedRng';
 import { findSkillPlay, listSkillPlays } from '../assets/scripts/core/life/skillplay/SkillPlayRegistry';
 import type { PartState, PlayResult, SkillPlayInstance } from '../assets/scripts/core/life/skillplay/SkillPlayTypes';
+import { HERB_DRAWERS, HERB_PAN, herbMarkX } from '../assets/scripts/core/life/skillplay/games/HerbalPlay';
 import { GROUP5_SHAPE_IDS } from '../assets/scripts/ui/life/cocos/SkillPlayShapesGroup5';
 
 const G5 = ['herbal', 'acupuncture', 'bonesetting', 'midwife', 'massage', 'trading', 'street_stall', 'appraisal'];
@@ -27,7 +28,7 @@ export function createLifeSkillPlayGroup5Suite(): TestSuite {
         for (const id of G5) assert.isTrue(findSkillPlay(id) !== null, `${id} 已登錄`);
         for (const e of listSkillPlays()) {
             if (!G5.includes(e.def.skillId)) continue;
-            for (const a of e.def.art) assert.isTrue((GROUP5_SHAPE_IDS as readonly string[]).includes(a.shape) || a.shape === 'spark' || a.shape === 'steam' || a.shape === 'heat_gauge' || a.shape === 'breath_gauge', `${e.def.skillId}.${a.id} 圖形合法`);
+            for (const a of e.def.art) assert.isTrue((GROUP5_SHAPE_IDS as readonly string[]).includes(a.shape) || a.shape === 'spark' || a.shape === 'steam' || a.shape === 'heat_gauge' || a.shape === 'breath_gauge' || ['rx_slip', 'herb_icon', 'steelyard_beam', 'steelyard_pan', 'steelyard_weight', 'powder'].includes(a.shape), `${e.def.skillId}.${a.id} 圖形合法`);
         }
         assert.equals(GROUP5_SHAPE_IDS.length, new Set(GROUP5_SHAPE_IDS).size, '第 5 組圖形名稱不重複');
     });
@@ -40,26 +41,47 @@ export function createLifeSkillPlayGroup5Suite(): TestSuite {
         }
     });
 
-    suite.test('草藥：兩味對症藥的組合能通關；點到有害藥當場失敗；閒置逾時失敗', () => {
-        const seed = 'herb-a';
-        let solved = false;
-        for (let a = 0; a < 6 && !solved; a++) for (let b = a + 1; b < 6 && !solved; b++) {
+    /** 拖曳腳本玩家：從 (x0,y0) 拖到 (x1,y1) */
+    const drag = (inst: SkillPlayInstance, x0: number, y0: number, x1: number, y1: number): void => {
+        const base = { startX: x0, startY: y0, dx: 0, dy: 0 };
+        inst.drag!('scale', { ...base, phase: 'start', x: x0, y: y0 });
+        inst.drag!('scale', { ...base, phase: 'move', x: x1, y: y1 });
+        inst.drag!('scale', { ...base, phase: 'end', x: x1, y: y1 });
+    };
+    const mid = (b: { x: number; y: number; w: number; h: number }): [number, number] => [b.x + b.w / 2, b.y + b.h / 2];
+    const addHerb = (inst: SkillPlayInstance, h: number): void => drag(inst, ...mid(HERB_DRAWERS[h]), ...mid(HERB_PAN));
+    const setMark = (inst: SkillPlayInstance, m: number): void => drag(inst, herbMarkX(1), 0.2, herbMarkX(m), 0.2);
+    const herbOf = (inst: SkillPlayInstance, rx: number): number => ['item0', 'item1', 'item2', 'item3', 'item4', 'gold'].indexOf(part(inst, `rx${rx}`).tint!);
+
+    suite.test('草藥：照藥籤調秤砣、抓藥到持平、包起來，兩味都成即通關（抓過頭倒掉重抓）', () => {
+        for (const seed of ['herb-a', 'herb-b', 'herb-c', 'herb-d']) {
             const inst = mk('herbal', seed);
-            inst.press(`d${a}`, true); inst.press(`d${b}`, true);
-            if (inst.result()?.outcome === 'success') solved = true;
+            for (const rx of [0, 1]) {
+                const herb = herbOf(inst, rx), qian = Number(part(inst, `rx${rx}`).text);
+                setMark(inst, qian);
+                assert.equals(String(qian), part(inst, 'weight').text, '秤砣停在藥籤錢數');
+                for (let k = 0; k < 60 && part(inst, 'beam').tint !== 'good'; k++) {
+                    addHerb(inst, herb);
+                    if (part(inst, 'beam').value! > 0.5) drag(inst, ...mid(HERB_PAN), ...mid(HERB_DRAWERS[0]));
+                }
+                inst.press('wrap', true);
+            }
+            assert.equals('success', inst.result()!.outcome, seed);
         }
-        assert.isTrue(solved, '存在一組對症藥可以通關');
-        let poisoned: PlayResult | null = null;
-        for (let i = 0; i < 6 && !poisoned; i++) {
-            const probe = mk('herbal', seed);
-            probe.press(`d${i}`, true);
-            if (probe.result()?.endedBy === 'poison') poisoned = probe.result();
-        }
-        assert.isTrue(poisoned !== null, '恰有一味有害藥，點了當場中毒');
-        assert.equals('fail', poisoned!.outcome, '中毒失敗');
+    });
+
+    suite.test('草藥：禁藥上秤當場失敗；沒持平就包三次失敗；閒置逾時失敗', () => {
+        const p = mk('herbal', 'herb-a');
+        addHerb(p, herbOf(p, 2));
+        assert.equals('poison', p.result()!.endedBy, '禁藥');
+        const w = mk('herbal', 'herb-a');
+        setMark(w, 6);
+        for (let k = 0; k < 3; k++) { addHerb(w, herbOf(w, 0)); w.press('wrap', true); }
+        assert.equals('wrong', w.result()!.endedBy);
         const idle = mk('herbal', 'herb-idle');
         step(idle, 40);
-        assert.equals('timeout', idle.result()!.endedBy, '閒置逾時');
+        assert.equals('timeout', idle.result()!.endedBy);
+        assert.equals('fail', idle.result()!.outcome);
     });
 
     suite.test('針灸：照亮起的目標穴逐一按住下針（深度適中）可中三穴成功；亂下針喊痛失敗', () => {
