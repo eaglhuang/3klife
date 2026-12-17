@@ -1,8 +1,10 @@
 // @spec-source → 見 docs/cross-reference-index.md
-import { director } from "cc";
+import { director, view } from "cc";
 import { SceneLoadProgress } from '../../shared/SceneLoadProgress';
 import { SceneName } from "../config/Constants";
 import { uiScreenRetainCache } from '../../ui/core/CocosScreenRetainAdapter';
+import { battleNeedsRotate, ROTATE_TEXT, showBattleRotateGate, type RotateText } from '../../ui/core/BattleRotateGate';
+import { services } from './ServiceLoader';
 
 export class SceneManager {
     private targetScene: string = "";
@@ -26,6 +28,8 @@ export class SceneManager {
      * 呼叫此函式將進入共用的輕量中繼場景（LoadingScene），藉此安全釋放前場景記憶體
      */
     public switchScene(targetSceneName: string, data?: any): void {
+        // 戰場先維持橫式：手機直拿時先蓋「請轉橫」整頁，轉橫後自動繼續；按「先不去」就留在原場景
+        if (targetSceneName === SceneName.Battle && this._holdForRotate(targetSceneName, data)) return;
         this.targetScene = targetSceneName;
         this.sceneData = data;
         this.boardRenderer = null; // 場景切換時清除舊場景的 boardRenderer 參照
@@ -41,6 +45,22 @@ export class SceneManager {
             SceneLoadProgress.begin('正在準備載入場景');
         } else SceneLoadProgress.complete();
         director.loadScene(SceneName.Loading, (error: Error | null) => { if (error) SceneLoadProgress.fail(); });
+    }
+
+    private _holdForRotate(targetSceneName: string, data: any): boolean {
+        let frame: { width: number; height: number } | null = null;
+        try { const f = view.getFrameSize(); frame = { width: f.width, height: f.height }; } catch { return false; }
+        if (!battleNeedsRotate(frame)) return false;
+        const t = (key: string, fallback: string): string => {
+            try { const v = services().i18n.t(key); return v && v !== key ? v : fallback; } catch { return fallback; }
+        };
+        const text: RotateText = {
+            title: t('ui.battle.rotate.title', ROTATE_TEXT.title),
+            body: t('ui.battle.rotate.body', ROTATE_TEXT.body),
+            cancel: t('ui.battle.rotate.cancel', ROTATE_TEXT.cancel),
+        };
+        showBattleRotateGate(text, () => this.switchScene(targetSceneName, data));
+        return true;
     }
 
     /**

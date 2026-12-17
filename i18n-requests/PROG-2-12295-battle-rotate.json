@@ -1,0 +1,8 @@
+{
+  "task": "PROG-2-12295",
+  "requests": [
+    { "key": "ui.battle.rotate.title", "zhTW": "請把手機轉成橫的", "screen": "battle-rotate-gate", "maxWidth": 10, "note": "直拿手機按出征時的整頁提示標題" },
+    { "key": "ui.battle.rotate.body", "zhTW": "戰場要橫著看才完整，轉過來就會自動出發。", "screen": "battle-rotate-gate", "maxWidth": 22, "note": "提示說明；轉橫後自動進戰場" },
+    { "key": "ui.battle.rotate.cancel", "zhTW": "先不去", "screen": "battle-rotate-gate", "maxWidth": 4, "note": "留在原畫面的按鈕" }
+  ]
+}
