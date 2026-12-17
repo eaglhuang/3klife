@@ -1,19 +1,50 @@
 // @spec-source → 直式大廳 B 版（總 PM 12/16、12/17）：還沒有直式版面的畫面，直拿時整頁縮放顯示、不擋
-import { Node, UITransform, Widget } from 'cc';
+import { BlockInputEvents, Color, Node, UITransform, Widget } from 'cc';
+import { SolidBackground } from '../components/SolidBackground';
 
 /** 橫式版面的設計寬 */
 export const LANDSCAPE_DESIGN_WIDTH = 1920;
+/** 橫式版面的設計高 */
+export const LANDSCAPE_DESIGN_HEIGHT = 1080;
+/** 補滿畫布的底色節點名稱（放在宿主最底層） */
+export const FIT_BACKDROP_NAME = '__fitBackdrop';
+const FIT_BACKDROP_COLOR = new Color(14, 10, 6, 255);
+
+export interface BackdropSize { width: number; height: number; }
+/** 底色節點在宿主座標下要多大才剛好蓋滿畫布（縮放抵消） */
+export function backdropSizeFor(canvasW: number, canvasH: number, scale: number): BackdropSize {
+    return { width: canvasW / scale, height: canvasH / scale };
+}
 
 export interface ScaleFit { width: number; height: number; scale: number; }
 
 /**
- * 直屏畫布（寬 canvasW、高 canvasH）放橫式版面要用的宿主尺寸與縮放：寬固定 1920 再縮到畫布寬，
- * 高度反推到縮放後剛好蓋滿畫布（背景鋪滿、點擊不穿到底下）。畫布本來就夠寬則回 null。
+ * 直屏畫布（寬 canvasW、高 canvasH）放橫式版面要用的宿主尺寸與縮放：維持 1920x1080 的原比例，
+ * 只縮到畫布寬、置中，不拉長也不裁切；上下空出的地方由宿主內的底色節點補滿（見 fitLandscapeHost）。
+ * 畫布本來就夠寬則回 null。
  */
 export function landscapeScaleFit(canvasW: number, canvasH: number): ScaleFit | null {
     if (!(canvasW > 0) || !(canvasH > 0) || canvasW >= LANDSCAPE_DESIGN_WIDTH) return null;
     const scale = canvasW / LANDSCAPE_DESIGN_WIDTH;
-    return { width: LANDSCAPE_DESIGN_WIDTH, height: canvasH / scale, scale };
+    return { width: LANDSCAPE_DESIGN_WIDTH, height: LANDSCAPE_DESIGN_HEIGHT, scale };
+}
+
+/** 宿主最底層的底色節點：蓋滿整個畫布並吃掉點擊，橫屏時移除 */
+function syncBackdrop(host: Node, canvasW: number, canvasH: number, fit: ScaleFit | null): void {
+    let node = host.getChildByName(FIT_BACKDROP_NAME);
+    if (!fit) { node?.destroy(); return; }
+    if (!node) {
+        node = new Node(FIT_BACKDROP_NAME);
+        node.layer = host.layer;
+        node.addComponent(UITransform);
+        node.addComponent(BlockInputEvents);
+        node.addComponent(SolidBackground).color = FIT_BACKDROP_COLOR;
+        host.addChild(node);
+        node.setSiblingIndex(0);
+    }
+    const size = backdropSizeFor(canvasW, canvasH, fit.scale);
+    node.getComponent(UITransform)!.setContentSize(size.width, size.height);
+    node.setPosition(0, 0, 0);
 }
 
 const watched = new WeakSet<Node>();
@@ -44,6 +75,7 @@ export function fitLandscapeHost(host: Node): void {
     const fit = landscapeScaleFit(canvas.width, canvas.height);
     const own = host.getComponent(Widget);
     if (own) own.enabled = !fit;
+    syncBackdrop(host, canvas.width, canvas.height, fit);
     if (fit) {
         const transform = host.getComponent(UITransform) ?? host.addComponent(UITransform);
         transform.setContentSize(fit.width, fit.height);
