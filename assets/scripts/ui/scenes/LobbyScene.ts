@@ -94,6 +94,7 @@ import { weatherPreBattleLine } from '../../core/systems/WeatherEffectText';
 import { BattleTactic } from '../../core/config/Constants';
 import { GeneralListComposite } from '../components/GeneralListComposite';
 import { showConfirmModal } from '../components/ConfirmModal';
+import { isLoadTimeoutError, SESSION_LOAD_TIMEOUT_MS, withTimeout } from '../../core/utils/LoadTimeout';
 import { GeneralDetailComposite } from '../components/GeneralDetailComposite';
 import { canOpenSoulInject, SOUL_INJECT_REASON_I18N_KEY, soulInjectCandidatesFor, type SoulInjectCandidate } from '../../core/systems/SoulInjectCandidates';
 import { EliteTroopCodexComposite, type EliteTroopCodexOpenPayload } from '../components/EliteTroopCodexComposite';
@@ -1400,20 +1401,62 @@ export class LobbyScene extends Component {
         detachRosterClearButton();
     }
 
-    /** 開場讀檔：沒有存檔就維持新局；壞檔只警告，不覆蓋也不中斷大廳啟動 */
-    private async _loadPlayerSave(): Promise<boolean> {
-        try {
-            const loaded = await services().session.load();
-            UCUFLogger.info(LogCategory.DATA, loaded ? '[LobbyScene] 已讀取玩家存檔' : '[LobbyScene] 沒有玩家存檔，從新局開始');
-            // 登入（連續登入 PROG-2-0987、三國日報 PROG-2-1170、離線互動 PROG-2-1193）：讀檔後記一次，當天第一次登入會生成日報
-            services().session.recordLoginAt(Date.now(), (amount) => { this._localGachaService.grantCurrency('gold', amount); });
-            this._claimDailySubsidy();
-            this._showDailyNews();
-            return loaded;
-        } catch (error) {
-            UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 讀取玩家存檔失敗，從新局開始', error);
-            return false;
+    /** 同一時間只保留一個未完成的讀檔請求，逾時重試時不疊加新的 IndexedDB 讀取（PROG-2-12295） */
+    private _saveLoadInFlight: Promise<boolean> | null = null;
+
+    private _startSaveLoad(): Promise<boolean> {
+        if (!this._saveLoadInFlight) {
+            const pending = services().session.load();
+            this._saveLoadInFlight = pending;
+            void pending.then(() => undefined, () => undefined).then(() => {
+                if (this._saveLoadInFlight === pending) this._saveLoadInFlight = null;
+            });
         }
+        return this._saveLoadInFlight;
+    }
+
+    private _saveLoadText(key: string, fallback: string): string {
+        const text = services().i18n.t(key);
+        return text === key ? fallback : text;
+    }
+
+    /** 讀檔逾時：跳出提示，等玩家按「重試」才 resolve */
+    private _waitSaveLoadRetry(): Promise<boolean> {
+        return new Promise<boolean>((resolve) => {
+            showConfirmModal(this.node, {
+                key: 'lobby.save-load-timeout',
+                title: this._saveLoadText('ui.save_load_timeout.title', '存檔讀取逾時'),
+                body: this._saveLoadText('ui.save_load_timeout.body', '讀取存檔花太久，可能是瀏覽器的本機儲存被卡住。請按重試再試一次。'),
+                buttons: [{ label: this._saveLoadText('ui.save_load_timeout.retry', '重試'), primary: true, onClick: () => resolve(true) }],
+            });
+        });
+    }
+
+    /** 開場讀檔：沒有存檔就維持新局；壞檔只警告，不覆蓋也不中斷大廳啟動；逾時則提示並等玩家重試 */
+    private async _loadPlayerSave(): Promise<boolean> {
+        for (;;) {
+            try {
+                const loaded = await withTimeout(this._startSaveLoad(), SESSION_LOAD_TIMEOUT_MS, 'session.load');
+                return this._applyLoadedSave(loaded);
+            } catch (error) {
+                if (!isLoadTimeoutError(error)) {
+                    UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 讀取玩家存檔失敗，從新局開始', error);
+                    return false;
+                }
+                UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 讀取玩家存檔逾時，等待玩家重試', error);
+                await this._waitSaveLoadRetry();
+                if (!this.node?.isValid) return false;
+            }
+        }
+    }
+
+    private _applyLoadedSave(loaded: boolean): boolean {
+        UCUFLogger.info(LogCategory.DATA, loaded ? '[LobbyScene] 已讀取玩家存檔' : '[LobbyScene] 沒有玩家存檔，從新局開始');
+        // 登入（連續登入 PROG-2-0987、三國日報 PROG-2-1170、離線互動 PROG-2-1193）：讀檔後記一次，當天第一次登入會生成日報
+        services().session.recordLoginAt(Date.now(), (amount) => { this._localGachaService.grantCurrency('gold', amount); });
+        this._claimDailySubsidy();
+        this._showDailyNews();
+        return loaded;
     }
 
     /** 每日補貼（ECO-06，PROG-2-1340）：登入後低資源才補；黃金入錢包，有補才提示並存檔（文案暫定） */
