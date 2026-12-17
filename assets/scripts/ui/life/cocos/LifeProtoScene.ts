@@ -602,7 +602,7 @@ export class LifeProtoScene extends Component {
             label.string = this.t(spot.labelKey);
             node.active = false;
             // 雜貨鋪熱區先開三分頁面板；做豆腐改在面板的「練手藝」分頁（PROG-2-11275）
-            node.on(Node.EventType.TOUCH_END, () => (spot.sceneId === GROCERY_SCENE_ID ? this.openGroceryShop(spot) : this.onPracticeSpot(spot)));
+            node.on(Node.EventType.TOUCH_END, () => (spot.skillId === 'tofu' ? this.openGroceryShop(spot) : this.onPracticeSpot(spot)));
             return { node, label, spot };
         });
         this.refreshWalletHud();
@@ -1337,6 +1337,12 @@ export class LifeProtoScene extends Component {
             if (sellHere) buttons.push({ label: this.t('life.listing_board.title'), onTap: () => this.openListingBoard() });
             if (stableHere) buttons.push({ label: this.tOrZh('life.horse.title', '馬市'), onTap: () => this.openHorsePanel() });
             if (stableHere) buttons.push({ label: this.tOrZh('life.stable.title', '馬廄'), onTap: () => this.openStable() });
+            // 臨時入口（PROG-2-12397）：大街不擺練習方塊後，行商議價等直接列在雜貨鋪選單
+            if (sellHere) {
+                for (const { spot } of this.practiceSpots) {
+                    if (spot.sceneId === venueId && spot.skillId !== 'tofu') buttons.push({ label: this.t(spot.labelKey), onTap: () => this.onPracticeSpot(spot) });
+                }
+            }
             if (hasArt) buttons.push({ label: this.t('life.shop_game.enter'), onTap: () => this.enterScene(venueId) });
             buttons.push({ label: this.t('life.street_shop.close') });
             this.openInfoPanel(SHOP_PANEL, {
