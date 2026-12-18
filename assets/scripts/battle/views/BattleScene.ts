@@ -961,21 +961,35 @@ export class BattleScene extends Component {
   private _qaBuffTries = 0;
   private _qaBuffDone = false;
   private _qaApplyDemoBuffs(): void {
+    const g = globalThis as any;
     if (this._qaBuffDone) return;
-    const units = Array.from(this.ctrl.state.units.values());
-    let applied = 0;
-    for (const faction of [Faction.Player, Faction.Enemy]) {
-      const picked = units.filter((u) => u.faction === faction && u.currentHp > 0).slice(0, 2);
-      for (const u of picked) {
-        this.ctrl.qaApplyStatusBurst(u.id, 3);
-        applied++;
+    if (this._qaBuffTries === 0) console.log('[qaBuff] mount start');
+    g.__qaBuffState = g.__qaBuffState ?? { mounted: false, units: 0, error: null, applied: [] };
+    try {
+      const units = Array.from(this.ctrl.state.units.values());
+      let applied = 0;
+      for (const faction of [Faction.Player, Faction.Enemy]) {
+        const picked = units.filter((u) => u.faction === faction && u.currentHp > 0).slice(0, 2);
+        for (const u of picked) {
+          const n = this.ctrl.qaApplyStatusBurst(u.id, 3);
+          applied++;
+          g.__qaBuffState.applied.push({ id: u.id, faction, n });
+          console.log('[qaBuff] applied', u.id, 'faction', faction, 'count', n);
+        }
       }
-    }
-    if (applied > 0) {
-      this._qaBuffDone = true;
-      return;
+      g.__qaBuffState.units = units.length;
+      g.__qaBuffState.mounted = true;
+      if (applied > 0) {
+        this._qaBuffDone = true;
+        console.log('[qaBuff] done, units', units.length, 'applied', applied);
+        return;
+      }
+    } catch (e) {
+      g.__qaBuffState.error = String(e);
+      console.log('[qaBuff] error', String(e));
     }
     if (++this._qaBuffTries < 40) this.scheduleOnce(() => this._qaApplyDemoBuffs(), 0.5);
+    else console.log('[qaBuff] gave up after 40 tries');
   }
 
   /** 預覽戰場且網址帶 qaUlt=1 時才為真（QA 把 SP 補滿，讓奧義可直接點出） */
