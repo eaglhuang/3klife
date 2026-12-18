@@ -319,7 +319,8 @@ export class LifePanelView {
         const hiddenItems = Math.max(0, items.length - (startIdx + count));
         this.moreLabel.node.active = hiddenItems > 0;
         if (this.moreLabel.node.active) {
-            this.moreLabel.node.setPosition(list.x + list.w / 2, list.y + 12, 0);
+            // list.x 即列表中心（與 emptyLabel 相同約定），不另加 w/2
+            this.moreLabel.node.setPosition(list.x, list.y + 12, 0);
             this.moreLabel.node.getComponent(UITransform)!.setContentSize(list.w, 30);
             this.moreLabel.string = `▼ ${hiddenItems}`;
         }
