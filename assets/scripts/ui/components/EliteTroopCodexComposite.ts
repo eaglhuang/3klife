@@ -3,6 +3,7 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { _decorator, Button, Color, ImageAsset, Label, Node, Rect, ScrollView, Sprite, SpriteFrame, Texture2D } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { TroopTypeBadge } from '../shared/TroopTypeBadge';
+import { bindPopupEscape } from '../core/PopupEscape';
 import { CompositePanel } from '../core/CompositePanel';
 import type { UITemplateBinder } from '../core/UITemplateBinder';
 
@@ -69,7 +70,11 @@ export class EliteTroopCodexComposite extends CompositePanel {
         services().initialize(this.node);
     }
 
+    private _unbindEscape: (() => void) | null = null;
+
     protected onDestroy(): void {
+        this._unbindEscape?.();
+        this._unbindEscape = null;
         this.unmount();
         this._isMounted = false;
         this._binder = null;
@@ -125,6 +130,11 @@ export class EliteTroopCodexComposite extends CompositePanel {
         this._bindButton('BtnClose', () => {
             void services().ui.closeCurrentUI();
         });
+        // 背景點擊與 Esc 逃生（PROG-2-12495）：背景是兄弟節點，點列表不會冒泡到這裡；開著才關
+        const closeCodex = (): void => { void services().ui.closeCurrentUI(); };
+        this._binder?.getNode('BackgroundFull')?.on(Node.EventType.TOUCH_END, closeCodex, this);
+        this._unbindEscape?.();
+        this._unbindEscape = bindPopupEscape(() => this.node.active, closeCodex);
     }
 
     private _bindButton(nodeName: string, handler: () => void): void {
