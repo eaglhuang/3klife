@@ -712,6 +712,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     }
 
     private _onTouchMove(e: EventTouch): void {
+        e.propagationStopped = true; // 大地圖開著時，移動與滾輪也不穿透到大廳（與按下／放開一致）
         const id = e.getID();
         const prev = this._pointers.get(id);
         if (!prev) return;
@@ -753,6 +754,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     }
 
     private _onWheel(e: EventMouse): void {
+        e.propagationStopped = true; // 大地圖開著時，滾輪縮放不穿透到大廳
         const dy = e.getScrollY();
         if (dy === 0) return;
         this._setZoom(dy > 0 ? this._zoom / WHEEL_STEP : this._zoom * WHEEL_STEP);
