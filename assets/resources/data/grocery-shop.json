@@ -9,7 +9,7 @@
     { "itemId": "oil", "nameKey": "life.grocery.item.oil", "kind": "grocery", "basePrice": 14 },
     { "itemId": "soybean", "nameKey": "life.grocery.item.soybean", "kind": "ingredient", "basePrice": 6 },
     { "itemId": "rice", "nameKey": "life.grocery.item.rice", "kind": "grocery", "basePrice": 12 },
-    { "itemId": "tea_leaf", "nameKey": "life.grocery.item.tea_leaf", "kind": "grocery", "basePrice": 9, "tags": ["tea"] },
+    { "itemId": "tea_leaf", "nameKey": "life.grocery.item.tea_leaf", "kind": "grocery", "basePrice": 9, "tags": ["tea"], "always": true },
     { "itemId": "chili", "nameKey": "life.grocery.item.chili", "kind": "ingredient", "basePrice": 7 },
     { "itemId": "dried_fish", "nameKey": "life.grocery.item.dried_fish", "kind": "ingredient", "basePrice": 11 },
     { "itemId": "bamboo_shoot", "nameKey": "life.grocery.item.bamboo_shoot", "kind": "ingredient", "basePrice": 9, "seasons": [0] },
