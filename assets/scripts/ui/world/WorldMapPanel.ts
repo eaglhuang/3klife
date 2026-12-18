@@ -62,6 +62,7 @@ import { buildShowScript, type ShowScriptInput } from '../../core/world/SeasonSh
 import { openCityCardPage } from '../coreux/CityCardEntry';
 import { cityListEntryOn, openCityListPage } from './WorldMapCityListEntry';
 import type { CityCardLabels } from '../coreux/CityCardModel';
+import { mapTapAccepted, PROVINCE_PICK_PX } from './WorldMapTapRules';
 import { citiesOfProvince, frontierCardInput, frontierCardOn, nearestFrontier, type FrontierPoint } from './WorldMapPickModel';
 import raidsJson from '../../../resources/data/frontier-raids.provisional.json';
 
@@ -686,6 +687,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     }
 
     private _onTouchStart(e: EventTouch): void {
+        e.propagationStopped = true; // 天下大地圖開著時，觸控不穿透到大廳
         const id = e.getID();
         const loc = e.getUILocation();
         this._pointers.start(id, loc.x, loc.y, Date.now());
@@ -719,13 +721,14 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     }
 
     private _onTouchEnd(e: EventTouch): void {
+        e.propagationStopped = true; // 天下大地圖開著時，觸控不穿透到大廳
         const id = e.getID();
         const wasSingle = this._pointers.size === 1 && this._pointers.has(id);
         const loc = e.getUILocation();
         this._pointers.end(id);
         if (!wasSingle || this._moved > CLICK_SLOP_PX) return;
         // e.target 不是面板本身代表點到了卡片或按鈕，不當作點地圖
-        if (e.target !== this.node) return;
+        if (!mapTapAccepted(e.target === this.node, this._isUnderMap(e.target))) return;
         if (this._show?.running) {
             this._show.onBlankTap();
             return;
@@ -745,6 +748,12 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
     }
 
+    /** 點在地圖內容（含地圖外的州牌）底下的節點。 */
+    private _isUnderMap(target: Node): boolean {
+        for (let n: Node | null = target; n; n = n.parent) if (n === this._content) return true;
+        return false;
+    }
+
     private _pickAt(uiX: number, uiY: number): void {
         const ui = this._content?.getComponent(UITransform);
         if (!ui || !this._cities) return;
@@ -753,7 +762,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         if (frontierCardOn() && this._openFrontierCard(local.x, local.y, PICK_RADIUS_PX / scale)) return;
         const city = this._cities.nearestCity(local.x, local.y, PICK_RADIUS_PX / scale);
         if (!city) {
-            if (this._openProvinceCityList(local.x, local.y, PICK_RADIUS_PX / scale)) return;
+            if (this._openProvinceCityList(local.x, local.y, PROVINCE_PICK_PX / scale)) return;
             this._hideCard();
             return;
         }
