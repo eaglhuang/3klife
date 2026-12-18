@@ -228,6 +228,8 @@ import { GraduationRecordController } from '../core/GraduationRecordController';
 import { AcademyGraduationController } from '../core/AcademyGraduationController';
 import { ACADEMY_TACTIC_TIER_TABLE } from '../../core/systems/nurture/AcademyGraduationPurchase';
 import { AcademyFlowController } from '../core/AcademyFlowController';
+import { enrollView } from '../core/AcademyFlowView';
+import { ACADEMY_ENROLL_PORTRAIT_ON, openAcademyEnrollPage, academyEnrollPageView, academyEnrollPager } from '../coreux/AcademyEnrollPage';
 import { createBorrowRecorder, createKidQuoteDeps, createSupportFormationInput, npcFriendSnapshots } from '../core/AcademyFlowWiring';
 import { academyWhimsyConfig } from '../../core/systems/nurture/AcademyWhimsy';
 import { ACADEMY_KID_QUOTE_TRIGGER_JSON, normalizeKidQuoteTriggerConfig } from '../../core/systems/nurture/AcademyKidQuoteTrigger';
@@ -557,6 +559,8 @@ export class LobbyScene extends Component {
     private _academyTacticNames: ReadonlyMap<string, string> | null = null;
     /** 學府入學與 36 回合修業畫面（PROG-2-9189） */
     private _academyFlow: AcademyFlowController<UIScreenPreviewHost> | null = null;
+    /** 學府入學直屏頁（ACADEMY_ENROLL_PORTRAIT_ON 開才會建立；掛在入學宿主底下） */
+    private _academyEnrollPage: ReturnType<typeof openAcademyEnrollPage> = null;
     /** 學府入學的「前往商城」開著商城中（關閉時回入學畫面） */
     private _academyShopPending = false;
     /** 學府台詞庫（PROG-2-11578）：入學、修業台詞由此取句，資料於 _mountAcademyFlow 載入 */
@@ -2029,7 +2033,10 @@ export class LobbyScene extends Component {
                 audio: services().audio,
             }),
             onInheritDraw: (before, after, ancestorName) => { this.showAcademyInheritDraw(before, after, ancestorName); },
-            apply: (host, view) => { if (host.binder) applyFlowView(host.binder, view); },
+            apply: (host, view) => {
+                if (host.binder) applyFlowView(host.binder, view);
+                if (ACADEMY_ENROLL_PORTRAIT_ON && host === this._academyFlow?.enrollHost) this._syncAcademyEnrollPortrait(host);
+            },
             bringToFront: (host) => this._bringNodeToFront(host.node),
             lookup: () => (key: string): string => services().i18n.t(key),
             toast: (message) => { services().event.emit('SHOW_TOAST', { message, duration: 2.5 }); },
@@ -2182,6 +2189,29 @@ export class LobbyScene extends Component {
         } catch (err) {
             console.warn('[LobbyScene] 結業回顧卡產生失敗', err);
         }
+    }
+
+    /** 學府入學直屏（旗標關時不會進來）：依控制器目前資料建立或重畫直屏頁；入學、換人、返回都交回控制器 */
+    private _syncAcademyEnrollPortrait(host: UIScreenPreviewHost): void {
+        const flow = this._academyFlow;
+        if (!flow) return;
+        const lookup = (key: string): string => services().i18n.t(key);
+        const load = () => {
+            const vm = flow.enrollViewModel();
+            const texts = enrollView(vm, lookup).texts;
+            return {
+                view: academyEnrollPageView(vm, flow.enrollChildren(), texts.acEnrollConfirmLabel ?? ''),
+                backLabel: texts.acEnrollBackLabel ?? '',
+                pager: academyEnrollPager(vm),
+            };
+        };
+        if (this._academyEnrollPage) { this._academyEnrollPage.render(); return; }
+        this._academyEnrollPage = openAcademyEnrollPage(host.node, {
+            load,
+            onEnroll: () => { void flow.enroll(); },
+            onBack: () => flow.closeAll(),
+            onStep: (step) => { void flow.selectChild(step); },
+        });
     }
 
     private _openAcademyFlow(): void {
