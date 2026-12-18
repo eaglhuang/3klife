@@ -136,10 +136,10 @@
     },
     {
       "key": "life.shop.consume.menu",
-      "zhTW": "花 {0} 金吃東西（心情+{1}）",
+      "zhTW": "花 {0} 金{1}（心情+{2}）",
       "screen": "life",
       "maxWidth": 16,
-      "note": "雜貨鋪小選單：花錢吃東西；{0}=金幣 {1}=心情"
+      "note": "雜貨鋪／茶館選單：花錢；{0}=金幣 {1}=動詞 {2}=心情"
     },
     {
       "key": "life.shop.choice.body",
@@ -154,6 +154,20 @@
       "screen": "life",
       "maxWidth": 14,
       "note": "個人錢包黃金：雜貨鋪小選單與做菜結果；{0}=金額"
+    },
+    {
+      "key": "life.shop.consume.verb.food",
+      "zhTW": "吃東西",
+      "screen": "life",
+      "maxWidth": 6,
+      "note": "消費動詞（食物店）"
+    },
+    {
+      "key": "life.shop.consume.verb.tea",
+      "zhTW": "品茶",
+      "screen": "life",
+      "maxWidth": 6,
+      "note": "消費動詞（茶館）"
     }
   ]
 }

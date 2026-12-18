@@ -147,6 +147,12 @@ import {
 import lifeGrabDropJson from '../../../../resources/data/life-grab-drop.json';
 import lifeGrabTargetsJson from '../../../../resources/data/life-grab-targets.json';
 import lifeShopConsumeJson from '../../../../resources/data/life-shop-consume.json';
+
+/** 店面消費規則（life-shop-consume.json）；kind 決定選單動詞（food 吃東西、tea 品茶） */
+type ConsumeShopRule = ShopConsumeRule & { kind?: string };
+function consumeRuleOf(venueId: string): ConsumeShopRule | null {
+    return (lifeShopConsumeJson as { shops: Record<string, ConsumeShopRule> }).shops[venueId] ?? null;
+}
 import { clampMood, consumeAtShop, type ShopConsumeRule } from '../../../core/life/ShopConsume';
 import cookingShopJson from '../../../../resources/data/life-cooking-shop.json';
 import { cookingRewardOf, cookingShopOf, type CookingShopCfg, type CookingShopFile } from '../../../core/life/cooking/CookingShopBridge';
@@ -2155,7 +2161,7 @@ export class LifeProtoScene extends Component {
             // 雜貨鋪：「看市集」唯讀掛單看板（market.list.query）
             if (sellHere) buttons.push({ label: this.t('life.listing_board.title'), onTap: () => this.openListingBoard() });
             // 雜貨鋪：花錢吃東西（需店裡有人）與進去做菜（開關開著才有），與拖武將進店的小選單同一組按鈕
-            if (sellHere) buttons.push(...this.venueChoiceButtons(this.actors.find((x) => x.arrived && x.sceneId === venueId) ?? null, venueId));
+            if (sellHere || consumeRuleOf(venueId)) buttons.push(...this.venueChoiceButtons(this.actors.find((x) => x.arrived && x.sceneId === venueId) ?? null, venueId));
             if (stableHere) buttons.push({ label: this.tOrZh('life.horse.title', '馬市'), onTap: () => this.openHorsePanel() });
             if (stableHere) buttons.push({ label: this.tOrZh('life.stable.title', '馬廄'), onTap: () => this.openStable() });
             // 臨時入口（PROG-2-12397）：大街不擺練習方塊後，行商議價等直接列在雜貨鋪選單
@@ -2205,10 +2211,13 @@ export class LifeProtoScene extends Component {
     /** 雜貨鋪的小選單按鈕（不含離開）：花錢吃東西（要有武將才算在他身上）、進去做菜（開關開著才有） */
     private venueChoiceButtons(a: Actor | null, venueId: string): { label: string; onTap?: () => void }[] {
         const out: { label: string; onTap?: () => void }[] = [];
-        const rule = (lifeShopConsumeJson as { shops: Record<string, ShopConsumeRule> }).shops[venueId];
+        const rule = consumeRuleOf(venueId);
         if (rule && a) {
-            const label = this.tr('life.shop.consume.menu', '花 {0} 金吃東西（心情+{1}）')
-                .replace('{0}', String(rule.goldCost)).replace('{1}', String(rule.moodDelta));
+            // 動詞依店型（food 吃東西、tea 品茶）；數值與店型都在 life-shop-consume.json
+            const verb = rule.kind === 'tea'
+                ? this.tr('life.shop.consume.verb.tea', '品茶')
+                : this.tr('life.shop.consume.verb.food', '吃東西');
+            const label = this.tr('life.shop.consume.menu', '花 {0} 金{1}（心情+{2}）', String(rule.goldCost), verb, String(rule.moodDelta));
             out.push({ label, onTap: () => this.consumeAtVenue(a, venueId) });
         }
         const cooking = cookingShopOf(cookingShopJson as unknown as CookingShopFile, venueId);
