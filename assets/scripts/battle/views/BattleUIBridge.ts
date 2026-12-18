@@ -130,6 +130,7 @@ import { buildBattleSkillUsedMessage, getBattleSkillPresentation } from '../../s
 import { quickViewSkillLines } from '../../shared/QuickViewSkillLines';
 import { SkillSourceType } from '../../shared/SkillRuntimeContract';
 import { planSkillCast } from '../shared/SkillCastPresentation';
+import { frozenUnitIds } from '../shared/UltFreezeGate';
 import { coalesceTileBuffSpawns, tileBuffBadgeOf, tileBuffDeltaText, tileBuffPickupIsDebuff, tileBuffPickupLogLine, tileBuffNameOf, tileBuffSourceFromDelta, tileBuffSpawnLogKey, type TileBuffSpawnCell } from '../shared/TileBuffBadge';
 import { TILE_BUFF_SPAWN_AUDIO_COOLDOWN_MS } from '../shared/TileBuffVfxMath';
 import { SkillNameBanner } from './SkillNameBanner';
@@ -1570,13 +1571,21 @@ export class BattleUIBridge {
         const skillName = skillId ? getBattleSkillPresentation(skillId).name : undefined;
         this.ctx.isUltCutinActive = true;
         this._enqueueCombatVisual(`ult-cutin:${generalId}`, async () => {
+          // 奧義前搖凍結其他單位（UltFreezeGate）：只奧義、開關關時名單為空，行為與原本相同
+          const unitIds: string[] = this.ctx.ctrl ? Array.from(this.ctx.ctrl.state.units.keys()) : [];
+          const frozen = frozenUnitIds(unitIds, generalId ?? '', 'ultimate');
+          if (frozen.length > 0) this.ctx.unitRenderer?.setUltFreezeIds(frozen);
           try {
-            await this.ultCutin.play(generalId, parent, { generalName: data.generalName ?? general?.name, skillName, ultId: data.ultimateId ?? null, combo });
+            try {
+              await this.ultCutin.play(generalId, parent, { generalName: data.generalName ?? general?.name, skillName, ultId: data.ultimateId ?? null, combo });
+            } finally {
+              this.ctx.isUltCutinActive = false;
+            }
+            // cut-in 結束的第一幀：出手頓幀＋全場微震＋白閃，頓完才放傷害飄字（只延後畫面演出，不影響結算）
+            await this._playUltReleaseBeat();
           } finally {
-            this.ctx.isUltCutinActive = false;
+            if (frozen.length > 0) this.ctx.unitRenderer?.setUltFreezeIds([]);
           }
-          // cut-in 結束的第一幀：出手頓幀＋全場微震＋白閃，頓完才放傷害飄字（只延後畫面演出，不影響結算）
-          await this._playUltReleaseBeat();
           this._presentGeneralSkillUsed(data);
         }, true);
         this._enqueueEnemyUltTelegraph(data);
