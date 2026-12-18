@@ -134,6 +134,7 @@ export class LifeCookingShopPanel {
         const lb = makeLabel(parent, name, size, new Color(240, 236, 228, 255));
         placeBox(lb.node, x, y, w, h);
         lb.enableWrapText = true;
+        lb.string = ''; // makeLabel 預設字樣是 Cocos 的 "label"，先清空，之後由 refresh 填入
         return lb;
     }
 

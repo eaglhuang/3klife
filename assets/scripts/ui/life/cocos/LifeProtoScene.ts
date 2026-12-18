@@ -2085,7 +2085,8 @@ export class LifeProtoScene extends Component {
         const session = services().session;
         const shop = sceneId === GROCERY_SCENE_ID;
         const port = this.groceryWalletPort();
-        const gold = shop ? port.balance('gold') : session.treasuryGold;
+        // 府庫（經濟）未載入時 treasuryGold 為 null，改顯示共用錢包的黃金，與雜貨鋪、小選單扣的是同一筆
+        const gold = shop || session.treasuryGold === null ? port.balance('gold') : session.treasuryGold;
         const silver = shop ? port.balance('silver') : session.silverLedger.silverBalance();
         const season = ['spring', 'summer', 'autumn', 'winter'].indexOf(seasonOfQuarter(this.quarter)) + 1;
         const place = this.t(street ? 'life.sign.mkt_street' : `life.scene.${sceneId}`);
