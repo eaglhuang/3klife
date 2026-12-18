@@ -1,36 +1,37 @@
 /**
  * CityListLayout — 州→城池名單頁（純 TS，開關預設關、尚未接線）。
- * 版面：標題列（州名＋副標「城池名單」＋返回鍵），下面一列一座城（可點），底部換頁列。
- * 一頁列不完就換頁（不做拖曳捲動）；點城回傳城池 id，返回回傳 back。
+ * 版面（依 Antigravity 草圖）：標題列「州名｜城池名單（共 N 城）」＋右上關閉鈕「×」；
+ * 每列：勢力色點＋城名＋右側「前往」鈕；底部換頁列。
+ * 點前往（或整列城名）回傳 city:id；關閉回傳 back。
  */
 import { CHRONICLE_BG } from './ChronicleLayout';
-import { uxBackdrop, uxFrame, uxHeader, uxPager, type UxFrame, type UxInsets, type UxItem } from './UxDraw';
+import { UX_MIN, uxBackdrop, uxFrame, uxPager, type UxFrame, type UxInsets, type UxItem } from './UxDraw';
 
 export const CITY_LIST_BG = CHRONICLE_BG;
 
-export interface CityListEntry { id: string; name: string }
+export interface CityListEntry { id: string; name: string; /** 勢力色 #RRGGBB；沒有就畫灰點 */ color?: string }
 
 export interface CityListView {
     title: string;
-    sub: string;
     cities: readonly CityListEntry[];
     page: number;
     back: string;
     empty: string;
 }
 
-/** 每頁幾列：依剩餘高度算，至少 1 列。 */
+/** 每列高度：至少 52，縮放後點擊區不低於 44。 */
 export function cityListRowH(f: UxFrame): number {
-    return Math.max(48, Math.ceil(44 / f.scale));
+    return Math.max(52, Math.ceil(48 / f.scale));
 }
 
+/** 每頁幾列：依剩餘高度算，至少 1 列。 */
 export function cityListPerPage(width: number, height: number, insets?: UxInsets): number {
     const f = uxFrame(width, height, insets);
     const rowH = cityListRowH(f);
     const gap = 8;
     const headerH = f.portrait ? 58 : 122;
-    const pagerH = rowH;
-    const room = f.safe.h - headerH - pagerH - 24;
+    // 留出底部換頁列與標題列的空間，列不能蓋到換頁列
+    const room = f.safe.h - headerH - (f.portrait ? 12 : 24) - (f.portrait ? 8 : 28) - rowH;
     return Math.max(1, Math.floor(room / (rowH + gap)));
 }
 
@@ -42,20 +43,35 @@ export function cityListScreen(width: number, height: number, view: CityListView
     const f = uxFrame(width, height, insets);
     const out = uxBackdrop(f, CITY_LIST_BG, 0.5);
     const { x, y, w, h } = f.safe;
-    const pad = 12;
+    const p = f.portrait;
+    const pad = p ? 8 : 28;
     const gap = 8;
+    const headH = p ? 58 : 122;
+    const tap = p ? UX_MIN.portrait.tap : UX_MIN.landscape.tap;
     const rowH = cityListRowH(f);
-    const top = uxHeader(f, out, { back: view.back, backName: 'BtnCityListBack', title: view.title, sub: view.sub });
+
+    // 標題列：標題靠左、關閉鈕靠右上
+    out.push({ k: 'box', style: 'header', x: 0, y: 0, w: f.w, h: y + headH });
+    const hit = Math.max(tap, Math.ceil(44 / f.scale));
+    const closeW = Math.max(hit, p ? 0 : 64);
+    out.push({ k: 'button', name: 'BtnCityListBack', action: 'back', style: 'dark', label: '×', size: p ? 22 : 32, x: x + w - pad - closeW, y: y + (headH - hit) / 2, w: closeW, h: hit });
+    out.push({ k: 'text', text: view.title, size: p ? 18 : 44, color: 'cream', bold: true, x: x + pad, y, w: w - pad * 2 - closeW - gap, h: headH, valign: 'middle' });
+
     const perPage = cityListPerPage(width, height, insets);
     const pages = cityListPages(view.cities.length, perPage);
     const page = Math.min(Math.max(0, view.page), pages - 1);
     const slice = view.cities.slice(page * perPage, page * perPage + perPage);
+    let cy = y + headH + (p ? 12 : 24);
     if (slice.length === 0) {
-        out.push({ k: 'text', text: view.empty, size: 15, color: 'dim', align: 'center', x: x + pad, y: top + pad, w: w - pad * 2, h: 30 });
+        out.push({ k: 'text', text: view.empty, size: 15, color: 'dim', align: 'center', x: x + pad, y: cy, w: w - pad * 2, h: 30 });
     }
-    let cy = top + pad;
+    // 每列：勢力色點、城名、右側前往鈕（城名占剩下的寬度，不蓋到鈕）
+    const goW = p ? 84 : 120;
     for (const c of slice) {
-        out.push({ k: 'button', name: `BtnCityList_${c.id}`, action: `city:${c.id}`, style: 'dark', label: c.name, size: 17, x: x + pad, y: cy, w: w - pad * 2, h: rowH });
+        out.push({ k: 'box', style: 'row', x: x + pad, y: cy, w: w - pad * 2, h: rowH });
+        out.push({ k: 'dot', x: x + pad + 12, y: cy + rowH / 2 - 6, w: 12, h: 12, color: c.color ?? '#9A8F7A' });
+        out.push({ k: 'text', text: c.name, size: p ? 17 : 34, color: 'cream', bold: true, x: x + pad + 36, y: cy, w: w - pad * 2 - 36 - goW - 12, h: rowH, valign: 'middle' });
+        out.push({ k: 'button', name: `BtnCityList_${c.id}`, action: `city:${c.id}`, style: 'dark', label: '前往', size: p ? 15 : 30, x: x + w - pad - goW - 6, y: cy + 2, w: goW, h: rowH - 4 });
         cy += rowH + gap;
     }
     uxPager(f, out, { x: x + pad, y: y + h - pad - rowH, w: w - pad * 2, h: rowH }, page, pages, 'CityListPager');

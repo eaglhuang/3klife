@@ -16,7 +16,6 @@ export function cityListEntryOn(enabled?: boolean): boolean {
 
 export interface CityListEntryHost {
     title: string;
-    sub: string;
     cities: readonly CityListEntry[];
     back: string;
     empty: string;
@@ -40,7 +39,7 @@ export function openCityListPage(parent: Node, host: CityListEntryHost): UxPage 
         host.onClosed?.();
     };
     const ux: UxPage = new UxPage(parent, 'CityListPage', ({ width, height, insets }) => {
-        const s = cityListScreen(width, height, { title: host.title, sub: host.sub, cities: host.cities, page, back: host.back, empty: host.empty }, insets);
+        const s = cityListScreen(width, height, { title: host.title, cities: host.cities, page, back: host.back, empty: host.empty }, insets);
         lastPages = s.pages;
         page = Math.min(page, lastPages - 1);
         return { frame: s.frame, items: s.items };
