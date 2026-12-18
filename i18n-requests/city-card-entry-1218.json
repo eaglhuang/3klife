@@ -1,0 +1,33 @@
+{
+  "task": "city-card-entry-1218",
+  "requests": [
+    {
+      "key": "world.map.card.sub",
+      "zhTW": "城池說明",
+      "screen": "world-map",
+      "maxWidth": 8,
+      "note": "點城說明卡新頁的副標。"
+    },
+    {
+      "key": "world.map.card.back",
+      "zhTW": "返回",
+      "screen": "world-map",
+      "maxWidth": 4,
+      "note": "點城說明卡新頁唯一的返回鈕。"
+    },
+    {
+      "key": "world.map.card.history",
+      "zhTW": "易主與邊境紀錄",
+      "screen": "world-map",
+      "maxWidth": 10,
+      "note": "說明卡紀錄框的小標。"
+    },
+    {
+      "key": "world.map.card.older",
+      "zhTW": "更早 {n} 則未列",
+      "screen": "world-map",
+      "maxWidth": 12,
+      "note": "紀錄超過放得下的行數時的提示，{n} 為沒列出的則數。"
+    }
+  ]
+}
