@@ -158,3 +158,26 @@ describe('本機種子驗證（SRV-01 第 6.1 節第 4 條，TC-SRV-SYNC-17）',
         expect(await e710(pair)).toEqual([expect.objectContaining({ seq: 1, reason: 'no_issued_batch' })]);
     });
 });
+
+describe('本機種子帶批號（PROG-2-12480）', () => {
+    it('seedRef 帶 batchId 時以該批檢查：其他用途有未用完的批次也不影響', async () => {
+        const clock = new FakeClock();
+        const pair = await setup(clock);
+        const a = (await seeds(clock, pair, { purpose: 'train', count: 1 })).result!;
+        await upload(clock, pair, [earn(1, { kind: 'issued', batchId: a.batchId, index: 0 })]);
+        await seeds(clock, pair, { purpose: 'quest', count: 3 });
+        await upload(clock, pair, [earn(2, { kind: 'local', seed: deriveLocalSeed(a.seeds[0], 2), batchId: a.batchId })]);
+        expect(await e710(pair)).toEqual([]);
+    });
+
+    it('帶的批號查不到或還沒用完：E710', async () => {
+        const clock = new FakeClock();
+        const pair = await setup(clock);
+        const a = (await seeds(clock, pair, { purpose: 'train', count: 2 })).result!;
+        await upload(clock, pair, [
+            earn(1, { kind: 'local', seed: 1, batchId: 'sb-none' }),
+            earn(2, { kind: 'local', seed: deriveLocalSeed(a.seeds[1], 2), batchId: a.batchId }),
+        ]);
+        expect((await e710(pair)).map(d => [d.seq, d.reason])).toEqual([[1, 'unknown_batch'], [2, 'issued_seed_available']]);
+    });
+});
