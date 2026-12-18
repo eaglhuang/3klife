@@ -480,6 +480,8 @@ import type { LifeData } from '../../core/life/types';
 import { LongevityPillController } from '../core/LongevityPillController';
 import { LobbyRecordsPanels } from './lobby/LobbyRecordsPanels';
 import { breedText, toastPregnantMother, seasonClockOf, seasonText, applySubMenuLayout, alignSubMenuToHall } from './lobby/LobbySceneHelpers';
+/** 道場入口總開關（預設關）：關時城市動作表的 dojoOverview 不會開啟任何畫面。 */
+const DOJO_ENTRY_ENABLED = false;
 const { ccclass } = _decorator;
 
 
@@ -2489,6 +2491,7 @@ export class LobbyScene extends Component {
             gacha: () => this.onClickGachaMain(),
             shop: () => this.onClickShopMain(),
             warehouse: () => this._openWarehouse(),
+            dojoOverview: () => { if (DOJO_ENTRY_ENABLED) this.onClickSpiritFamilyOverview(); },
         };
         run[action]();
     }
@@ -6057,7 +6060,7 @@ export class LobbyScene extends Component {
         this._lobbyHall.setWall('wall-left', view('Military'));
         this._lobbyHall.setWall('wall-right', view('Domestic'));
         // 進行中的任務置頂在牆下緣：小頭像＋還有 N 季，最多 3 個、其餘「+N」（doc_spec_1178 §7.3(5)，PROG-2-9966）
-        const boardView = session.missionService?.getBoard();
+        const boardView = session.missionPort?.getBoard();
         const cards = boardView && boardView.ok ? boardView.value.missions : [];
         const wallOf = this._wallOfTheme();
         const season = this._hallSeason();
@@ -6068,14 +6071,14 @@ export class LobbyScene extends Component {
 
     /** 牆上列的獎勵提示：任務卡目前看得到的獎勵字（情報不足為「糧草／武將經驗？」），查不到回空字串改走官階字 */
     private _rewardHintOf(missionId: string): string {
-        const board = services().session.missionService?.getBoard();
+        const board = services().session.missionPort?.getBoard();
         const card = board && board.ok ? findCard(board.value, missionId) : undefined;
         return card?.reward?.text ?? '';
     }
 
     /** 任務若是連鎖生出的，回「連續任務 2/3」，否則空字串（牆上列、詳情共用） */
     private _chainTagOf(missionId: string): string {
-        const board = services().session.missionService?.getBoard();
+        const board = services().session.missionPort?.getBoard();
         const card = board && board.ok ? findCard(board.value, missionId) : undefined;
         return card?.chain ? chainTagText(card.chain.depth, card.chain.total, (key, ...args) => services().i18n.t(key, ...args)) : '';
     }
