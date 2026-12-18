@@ -11,6 +11,8 @@ import { isOnboardingComplete, type OnboardingState } from '../../core/systems/O
 import { shouldShowOpeningLetter, type OpeningLetterState } from '../../core/systems/OpeningLetter';
 import { cityEncounterDef, encounterStockLine, type SeasonChronicleState } from '../../core/systems/SeasonChronicle';
 import type { MentorHoldingsButtonBinding, MentorHoldingsHostLike } from './MentorHoldingsController';
+import { input, Input, EventKeyboard, KeyCode, Node, EventTouch } from 'cc';
+import { makeChronicleDismiss } from './SeasonChronicleLayout';
 
 /** 開場 FSM、信件與三段教學全部退場後，才放行季報；掛載途中也必須保持關閉。 */
 export function canShowSeasonChronicle(context: {
@@ -152,7 +154,21 @@ export class SeasonChroniclePopupController<H extends MentorHoldingsHostLike> {
             { buttonId: 'btnChroniclePrev', handler: () => { this.turnPage(1); } },
             { buttonId: 'btnChronicleNext', handler: () => { this.turnPage(-1); } },
         ]);
-        if (this._host) this._host.node.active = false;
+        if (this._host) {
+            this._host.node.active = false;
+            // 運行時 host.node 即 cc.Node（UIScreenPreviewHost）；介面只宣告最小欄位，故此處轉型
+            this._bindEscapeRoutes(this._host.node as unknown as Node);
+        }
+    }
+
+    /** 逃生路徑：點 backdrop 或按 Esc 都走同一個關閉閘門（只關季報，不動其他彈窗） */
+    private _bindEscapeRoutes(root: Node): void {
+        const dismiss = makeChronicleDismiss(() => this.isOpen, () => this.close());
+        const backdrop = root.getChildByName?.('SeasonChronicleBackdrop');
+        backdrop?.on(Node.EventType.TOUCH_END, (_event: EventTouch) => { dismiss(); });
+        input.on(Input.EventType.KEY_DOWN, (event: EventKeyboard) => {
+            if (event.keyCode === KeyCode.ESCAPE) dismiss();
+        });
     }
 
     public get host(): H | null {

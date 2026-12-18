@@ -5,6 +5,7 @@
   "layer": "Popup",
   "bundle": "lobby_ui",
   "layout": "season-chronicle-main",
+  "layoutPortrait": "season-chronicle-main.portrait",
   "skin": "season-chronicle-default",
   "validation": {
     "devices": [

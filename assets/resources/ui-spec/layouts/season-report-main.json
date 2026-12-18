@@ -61,13 +61,13 @@
             "type": "panel",
             "name": "HeaderBar",
             "width": "100%",
-            "height": 88,
+            "height": 144,
             "skinSlot": "season-report.header.bg",
             "layout": {
               "type": "horizontal",
               "spacing": 16,
-              "paddingTop": 16,
-              "paddingBottom": 16,
+              "paddingTop": 8,
+              "paddingBottom": 8,
               "paddingLeft": 28,
               "paddingRight": 24
             },
@@ -83,7 +83,7 @@
               {
                 "type": "label",
                 "name": "SeasonLabel",
-                "width": 464,
+                "width": 408,
                 "height": 56,
                 "styleSlot": "season-report.text.primary",
                 "text": ""
@@ -92,8 +92,8 @@
                 "type": "button",
                 "name": "BtnClose",
                 "id": "btnClose",
-                "width": 56,
-                "height": 56,
+                "width": 128,
+                "height": 128,
                 "skinSlot": "season-report.close.btn",
                 "onClick": "onClose",
                 "children": [
@@ -113,7 +113,7 @@
             "type": "scroll-view",
             "name": "ScrollView",
             "width": "100%",
-            "height": 732,
+            "height": 676,
             "skinSlot": "season-report.scroll.bg",
             "children": [
               {

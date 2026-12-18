@@ -427,7 +427,7 @@ export enum KeyCode {
     ESCAPE = 27,
 }
 export const Input = {
-    EventType: { TOUCH_START: 'touch-start', TOUCH_END: 'touch-end', MOUSE_DOWN: 'mouse-down', MOUSE_UP: 'mouse-up', MOUSE_MOVE: 'mouse-move', TOUCH_MOVE: 'touch-move', KEY_UP: 'key-up' },
+    EventType: { TOUCH_START: 'touch-start', TOUCH_END: 'touch-end', MOUSE_DOWN: 'mouse-down', MOUSE_UP: 'mouse-up', MOUSE_MOVE: 'mouse-move', TOUCH_MOVE: 'touch-move', KEY_UP: 'key-up', KEY_DOWN: 'key-down' },
 } as const;
 export const input = {
     on(_type: string, _callback: (...args: any[]) => void, _target?: unknown): void {},
