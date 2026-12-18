@@ -23,11 +23,11 @@
       "note": "換錢提示；{0}＝平時中間值，{1}／{2}＝平時區間下限／上限"
     },
     {
-      "key": "life.bank.talk_soon",
-      "zhTW": "錢莊玩法尚未開放",
+      "key": "life.bank.talk_body",
+      "zhTW": "掌櫃：錢莊的帳目還在整理，改日再來談事吧。",
       "screen": "life",
-      "maxWidth": 12,
-      "note": "錢莊進去談事佔位提示"
+      "maxWidth": 40,
+      "note": "進去談事佔位對話（不接府庫）"
     }
   ]
 }
