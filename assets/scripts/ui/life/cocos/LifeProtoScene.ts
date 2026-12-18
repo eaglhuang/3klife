@@ -147,7 +147,10 @@ import {
 import lifeGrabDropJson from '../../../../resources/data/life-grab-drop.json';
 import lifeGrabTargetsJson from '../../../../resources/data/life-grab-targets.json';
 import lifeShopConsumeJson from '../../../../resources/data/life-shop-consume.json';
-import { consumeAtShop, type ShopConsumeRule } from '../../../core/life/ShopConsume';
+import { clampMood, consumeAtShop, type ShopConsumeRule } from '../../../core/life/ShopConsume';
+import cookingShopJson from '../../../../resources/data/life-cooking-shop.json';
+import { cookingRewardOf, cookingShopOf, type CookingShopCfg, type CookingShopFile } from '../../../core/life/cooking/CookingShopBridge';
+import { LifeCookingShopPanel } from './LifeCookingShopPanel';
 import { shopKeeperBusyFallback, shopKeeperSurname } from './LifeShopKeeperText';
 import type { PasserbyLineService } from '../../../core/dialogue/PasserbyLineService';
 import passerbyTalkJson from '../../../../resources/data/street-passerby-talk.json';
@@ -2148,6 +2151,9 @@ export class LifeProtoScene extends Component {
             if (sellHere) buttons.push({ label: this.t('life.market_sell.title'), onTap: () => this.openMarketSell() });
             // 雜貨鋪：「看市集」唯讀掛單看板（market.list.query）
             if (sellHere) buttons.push({ label: this.t('life.listing_board.title'), onTap: () => this.openListingBoard() });
+            // 食物店烹飪小遊戲（life-cooking-shop.json 預設關；開了才出現）
+            const cooking = sellHere ? cookingShopOf(cookingShopJson as unknown as CookingShopFile, venueId) : null;
+            if (cooking) buttons.push({ label: this.tOrZh('life.cooking.enter', '進去做菜'), onTap: () => this.openCookingShop(venueId, cooking) });
             if (stableHere) buttons.push({ label: this.tOrZh('life.horse.title', '馬市'), onTap: () => this.openHorsePanel() });
             if (stableHere) buttons.push({ label: this.tOrZh('life.stable.title', '馬廄'), onTap: () => this.openStable() });
             // 臨時入口（PROG-2-12397）：大街不擺練習方塊後，行商議價等直接列在雜貨鋪選單
@@ -2194,6 +2200,33 @@ export class LifeProtoScene extends Component {
      * 在街上進店玩一次小玩法（#3116 移植，數值見 life-shop-games.json）。
      * 練習人選與點練習熱區相同：場景內在場的武將，無人則用名冊第一位。
      */
+    /** 食物店烹飪小遊戲：在店裡的人（沒有就用替身武將）做菜；結束後依成績入帳 */
+    private openCookingShop(venueId: string, cfg: CookingShopCfg): void {
+        if (this.node.getChildByName('CookingShopPanel')) return;
+        const present = this.actors.find((a) => a.arrived && a.sceneId === venueId);
+        const generalId = present ? this.realIdOfActor(present.id) : (this.pickStandInGeneral()?.id ?? PROTAGONIST_PRACTICE_ID);
+        LifeCookingShopPanel.open(this.node, this.w, this.h, cfg, (k, fb) => this.tOrZh(k, fb), (result) => {
+            if (!result) return;
+            this.applyCookingReward(present?.id ?? null, generalId, cookingRewardOf(result, cfg));
+        });
+    }
+
+    /** 烹飪獎勵入帳：金幣走錢包、心情走該武將狀態（夾在 ±50）、烹飪經驗走 applyLifeSkillPractice */
+    private applyCookingReward(actorId: string | null, generalId: string | undefined, reward: { gold: number; mood: number; exp: number }): void {
+        if (reward.gold > 0) services().wallet.credit('gold', reward.gold);
+        const st = actorId ? this.states.find((s) => s.generalId === actorId) : undefined;
+        if (st && reward.mood !== 0) st.mood = clampMood((st.mood ?? 0) + reward.mood);
+        if (generalId && reward.exp > 0) {
+            services().session.applyLifeSkillPractice(generalId, 'cooking', { game: 'cooking', outcome: 'success', bonusRatio: 1, exp: reward.exp });
+        }
+        this.refreshWalletHud();
+        services().event.emit('SHOW_TOAST', {
+            message: this.tOrZh('life.cooking.reward', '金 +{0}，心情 +{1}，烹飪經驗 +{2}')
+                .replace('{0}', String(reward.gold)).replace('{1}', String(reward.mood)).replace('{2}', String(reward.exp)),
+            duration: 2.5,
+        });
+    }
+
     private openShopGame(venueId: string): void {
         if (this.node.getChildByName(SHOP_GAME_PANEL)) return;
         const def = shopGameOf(venueId);
