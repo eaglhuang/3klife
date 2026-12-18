@@ -1,0 +1,33 @@
+{
+  "task": "life-bank-exchange-1218",
+  "requests": [
+    {
+      "key": "life.bank.exchange",
+      "zhTW": "換錢（金幣⇄糧草）",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "錢莊選單：換錢（目前只顯示參考行情）"
+    },
+    {
+      "key": "life.bank.talk",
+      "zhTW": "進去談事",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "錢莊選單：進去談事（hook，玩法未做）"
+    },
+    {
+      "key": "life.bank.rate",
+      "zhTW": "參考行情：1 金 ≈ {0} 糧（平時 {1}～{2}，尚未實際兌換）",
+      "screen": "life",
+      "maxWidth": 30,
+      "note": "換錢提示；{0}＝平時中間值，{1}／{2}＝平時區間下限／上限"
+    },
+    {
+      "key": "life.bank.talk_soon",
+      "zhTW": "錢莊玩法尚未開放",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "錢莊進去談事佔位提示"
+    }
+  ]
+}
