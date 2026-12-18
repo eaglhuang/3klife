@@ -116,6 +116,20 @@ export function createOrientationCoreSuite(): TestSuite {
         assert.equals('portrait', new OrientationController(fresh.env).orientation);
     });
 
+    suite.test('首次安裝：建構即套用當下方向尺寸；syncDesign 重送同尺寸一次、不改方向、不廣播', () => {
+        const { env, log } = makeEnv({ width: 1080, height: 1920 });
+        const c = new OrientationController(env);
+        assert.equals(1, log.applied.length);
+        assert.equals('1080x1920', log.applied[0]);
+        let n = 0;
+        c.on('changed', () => { n++; });
+        c.syncDesign();
+        assert.equals(2, log.applied.length);
+        assert.equals('1080x1920', log.applied[1]);
+        assert.equals('portrait', c.orientation);
+        assert.equals(0, n);
+    });
+
     suite.test('pickLayoutId：直屏且有 layoutPortrait 才用變體，其餘一律橫屏版', () => {
         const withVariant = { layout: 'a-main', layoutPortrait: 'a-main.portrait' };
         assert.equals('a-main.portrait', pickLayoutId(withVariant, 'portrait'));
