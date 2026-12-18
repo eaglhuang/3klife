@@ -3015,7 +3015,9 @@ export class UnitRenderer extends Component {
   private refreshStatusIcons(view: UnitView, unit: TroopUnit): void {
     const ctx = buildUnitStatusContext(unit, this.latestState, services().buff.getBuffs(unit.id));
     const list = computeUnitStatusIcons(unit, ctx);
-    const { changed } = view.statusBar.apply(list);
+    // 頭頂圖示版面：近排（世界縮放 ≥0.5）帶文字；螢幕倍率＝名牌世界縮放×設計→CSS 像素倍率（補償用）
+    const worldScale = view.labelNode.getWorldScale().x;
+    const { changed } = view.statusBar.apply(list, worldScale, worldScale * view.getScaleX());
     const gained = changed ? newlyGainedKinds(view.statusKinds, list.allKinds) : [];
     if (changed) {
       view.statusKinds = list.allKinds;

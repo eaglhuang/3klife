@@ -14,8 +14,11 @@ import { setCacheModeDeferred } from '../../ui/core/LabelLayoutDeferral';
 import { BADGE_ATLAS_SCALE, loadBadgeAtlasFrames } from '../../ui/shared/TroopTypeBadge';
 import {
   STATUS_ICON_MAX_VISIBLE,
+  isNearStatusRow,
+  statusCompensation,
   statusGlyphFontSize,
   type StatusIconEntry,
+  type StatusIconKind,
   type UnitStatusIconList,
 } from '../shared/UnitStatusIcons';
 import type { LocalExtent } from '../shared/GeneralPlateAvoidance';
@@ -32,8 +35,6 @@ const ICON_SIZE = STATUS_ICON_SIZE;
 const ICON_GAP = 3;
 /** 「+N」溢位字的估計寬度（名牌座標），只用於部隊框避讓（PROG-2-9701） */
 const OVERFLOW_TEXT_EST_WIDTH = 40;
-/** 圖示字視覺開關（預設關）：開時字級 36（名牌縮 0.7 後約 25px，過 24px 可讀門檻），關時維持 32 */
-const STATUS_GLYPH_LEGIBLE_FLAG = false;
 const GLYPH_OUTLINE = new Color(20, 10, 20, 255);
 /** 彈出動畫：放大到 1.35 再回彈到 1，共約 0.2 秒 */
 const POP_UP_SEC = 0.09;
@@ -53,16 +54,26 @@ const DEBUFF_TEXT = new Color(255, 170, 200, 255);
  * 畫一個狀態圖示的圓底（增益金邊、減益紅紫邊）。頭頂圖示列與棋盤 buff 格（PROG-2-9411）共用，
  * 兩邊看起來才是同一套圖示。
  */
-export function drawStatusIconDisc(g: Graphics, radius: number, isDebuff: boolean): void {
-  g.fillColor = isDebuff ? DEBUFF_FILL : BUFF_FILL;
+export function drawStatusIconDisc(g: Graphics, radius: number, isDebuff: boolean, tint: Color | null = null): void {
+  g.fillColor = tint ? new Color(tint.r, tint.g, tint.b, 235) : isDebuff ? DEBUFF_FILL : BUFF_FILL;
   g.circle(0, 0, radius - 1);
   g.fill();
   // 邊框隨尺寸變粗：頭頂 48px 圖示約 3px，棋盤 44px 圖示約 2.75px
   g.lineWidth = Math.max(2, radius / 8);
-  g.strokeColor = isDebuff ? DEBUFF_EDGE : BUFF_EDGE;
+  g.strokeColor = tint ?? (isDebuff ? DEBUFF_EDGE : BUFF_EDGE);
   g.circle(0, 0, radius - 1);
   g.stroke();
 }
+
+/**
+ * 控場減益的固定色塊（PROG-2-12500）：暈紅、定琥珀、緩藍；遠排只靠這個色塊辨識。
+ * 其餘圖示維持增益金／減益紫。
+ */
+export const STATUS_SYMBOL_TINT: Partial<Record<StatusIconKind, Color>> = {
+  stun: new Color(230, 60, 50, 255),
+  rooted: new Color(230, 150, 40, 255),
+  slow: new Color(70, 140, 230, 255),
+};
 
 /** 圖示中央字的顏色 */
 export function statusIconTextColor(isDebuff: boolean): Color {
@@ -113,6 +124,9 @@ export class UnitStatusIconBar {
   private lastSignature = '';
   /** 目前實際顯示中的 slot 對應種類，供彈出動畫找節點 */
   private shownKinds: string[] = [];
+  /** 近排（有文字）與補償倍率；由 apply 依世界縮放算出 */
+  private near = false;
+  private comp = 1;
 
   /**
    * @param parent 名牌節點（labelNode）
@@ -121,15 +135,26 @@ export class UnitStatusIconBar {
    */
   constructor(private readonly parent: Node, private readonly startX: number, private readonly y: number, private readonly layers: StatusBarLayers | null = null) {}
 
-  /** 依新清單更新圖示；簽名相同直接略過（事件驅動，不重畫） */
-  public apply(list: UnitStatusIconList): StatusBarApplyResult {
-    if (list.signature === this.lastSignature) return { changed: false };
-    this.lastSignature = list.signature;
+  /**
+   * 依新清單更新圖示；簽名與版面（近排／補償）都相同才略過（事件驅動，不重畫）。
+   * @param worldScale 名牌世界縮放（近排判斷用）
+   * @param screenScale 名牌設計單位→螢幕 CSS px 倍率（補償用）
+   */
+  public apply(list: UnitStatusIconList, worldScale = 1, screenScale = 1): StatusBarApplyResult {
+    const near = isNearStatusRow(worldScale);
+    const comp = statusCompensation(screenScale, near);
+    const key = `${list.signature}@${near ? 'n' : 'f'}${comp.toFixed(2)}`;
+    if (key === this.lastSignature) return { changed: false };
+    this.lastSignature = key;
+    this.near = near;
+    this.comp = comp;
 
     if (list.icons.length === 0 && !this.root) return { changed: true };
     const root = this.ensureRoot();
     root.active = list.icons.length > 0;
     if (this.textRoot) this.textRoot.active = root.active;
+    root.setScale(comp, comp, 1);
+    if (this.textRoot) this.textRoot.setScale(comp, comp, 1);
 
     this.shownKinds = [];
     for (let i = 0; i < STATUS_ICON_MAX_VISIBLE; i++) {
@@ -138,6 +163,9 @@ export class UnitStatusIconBar {
       if (!entry) { slot.node.active = false; continue; }
       slot.node.active = true;
       this.drawSlot(slot, entry);
+      // 遠排只顯示色塊符號：文字與角標關掉
+      slot.label.node.active = near;
+      if (!near) { slot.turnsLabel.node.active = false; slot.stackLabel.node.active = false; }
       this.shownKinds[i] = entry.kind;
     }
 
@@ -162,10 +190,11 @@ export class UnitStatusIconBar {
     let count = 0;
     for (const kind of this.shownKinds) if (kind) count += 1;
     if (count === 0) return null;
-    let right = this.startX + count * (ICON_SIZE + ICON_GAP) - ICON_GAP;
+    let right = this.startX + (count * (ICON_SIZE + ICON_GAP) - ICON_GAP) * this.comp;
     const overflow = this.overflowLabel;
     if (overflow && isValid(overflow.node) && overflow.node.active) right += 8 + OVERFLOW_TEXT_EST_WIDTH;
-    return { left: this.startX, right, top: this.y + ICON_SIZE / 2, bottom: this.y - ICON_SIZE / 2 };
+    const c = this.comp;
+    return { left: this.startX * c, right, top: (this.y + ICON_SIZE / 2) * c, bottom: (this.y - ICON_SIZE / 2) * c };
   }
 
   /** 讓指定種類（或全部）的圖示做「放大再回彈」；種類不在畫面上時略過 */
@@ -242,7 +271,7 @@ export class UnitStatusIconBar {
     textNode.addComponent(UITransform).setContentSize(ICON_SIZE, ICON_SIZE);
     const label = textNode.addComponent(Label);
     label.string = '';
-    label.fontSize = statusGlyphFontSize(STATUS_GLYPH_LEGIBLE_FLAG);
+    label.fontSize = statusGlyphFontSize();
     label.lineHeight = ICON_SIZE;
     label.isBold = true;
     label.enableOutline = true;
@@ -326,11 +355,12 @@ export class UnitStatusIconBar {
     const key = `${entry.kind}`;
     if (slot.drawnKey === key) return;
     slot.drawnKey = key;
+    const tint = STATUS_SYMBOL_TINT[entry.kind] ?? null;
     if (slot.graphics) {
       slot.graphics.clear();
-      drawStatusIconDisc(slot.graphics, ICON_SIZE / 2, entry.isDebuff);
+      drawStatusIconDisc(slot.graphics, ICON_SIZE / 2, entry.isDebuff, tint);
     }
-    if (slot.disc) slot.disc.color = entry.isDebuff ? DEBUFF_DISC_TINT : Color.WHITE;
+    if (slot.disc) slot.disc.color = tint ?? (entry.isDebuff ? DEBUFF_DISC_TINT : Color.WHITE);
     slot.label.string = battleGlyphLabel(entry.glyph, battleTr);
     slot.label.color = statusIconTextColor(entry.isDebuff);
   }

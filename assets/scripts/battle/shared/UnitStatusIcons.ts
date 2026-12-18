@@ -136,9 +136,15 @@ export function emptyStatusContext(): UnitStatusContext {
   return { effects: [], dot: null, burn: null, teamAura: null, massDebuff: null, selfBurst: null, duelVictory: null, controlled: null, counterReaction: null };
 }
 
-/** 比較順序：減益在前；同類依 order */
+/** 控場優先序（PROG-2-12500，減益內）：暈＞定＞緩，其餘減益照 order；增益永遠排在減益之後 */
+const CONTROL_RANK: Partial<Record<StatusIconKind, number>> = { stun: 0, rooted: 1, slow: 2 };
+
+/** 比較順序：減益在前；減益內先控場（暈＞定＞緩），同類依 order */
 export function compareStatusIcons(a: StatusIconEntry, b: StatusIconEntry): number {
   if (a.isDebuff !== b.isDebuff) return a.isDebuff ? -1 : 1;
+  const ra = CONTROL_RANK[a.kind] ?? 3;
+  const rb = CONTROL_RANK[b.kind] ?? 3;
+  if (ra !== rb) return ra - rb;
   return STATUS_ICON_DEFS[a.kind].order - STATUS_ICON_DEFS[b.kind].order;
 }
 
@@ -286,12 +292,35 @@ export function buildUnitStatusContext(
   };
 }
 
+/** 圖示盤直徑（名牌座標，補償前） */
+export const STATUS_DISC_DESIGN_PX = 48;
+/** 近排門檻：世界縮放（名牌連同透視）≥ 此值才畫文字，否則只畫色塊符號 */
+export const STATUS_NEAR_WORLD_SCALE = 0.5;
+/** 螢幕像素下限（CSS px）：遠排符號 ≥12、近排文字 ≥24 */
+export const STATUS_SYMBOL_MIN_SCREEN_PX = 12;
+export const STATUS_GLYPH_MIN_SCREEN_PX = 24;
+
+/** 是否為近排（有文字）；遠排只顯示色塊符號 */
+export function isNearStatusRow(worldScale: number): boolean {
+  return worldScale >= STATUS_NEAR_WORLD_SCALE;
+}
+
 /**
- * 圖示字級（名牌座標，縮放前）。預設 32；視覺開關 legible 開時為 36。
- * 名牌縮 0.7，32 → 約 22.4px，低於 24px 可讀門檻；36 → 約 25.2px。只改字級，圖示盤不動。
+ * 補償倍率：圖示列自身放大，讓圖示在螢幕上達到目標像素（近排 24、遠排 12）。
+ * screenScale＝名牌設計單位→螢幕 CSS px 的倍率（世界縮放×畫面縮放）；不縮小，最小 1。
  */
-export const STATUS_GLYPH_FONT_SIZE = 32;
-export const STATUS_GLYPH_FONT_SIZE_LEGIBLE = 36;
-export function statusGlyphFontSize(legible: boolean): number {
-    return legible ? STATUS_GLYPH_FONT_SIZE_LEGIBLE : STATUS_GLYPH_FONT_SIZE;
+export function statusCompensation(screenScale: number, near: boolean): number {
+  if (!(screenScale > 0)) return 1;
+  const target = near ? STATUS_GLYPH_MIN_SCREEN_PX : STATUS_SYMBOL_MIN_SCREEN_PX;
+  return Math.max(1, target / (STATUS_DISC_DESIGN_PX * screenScale));
+}
+
+/** 補償後一個圖示盤在螢幕上的 CSS px 寬（遠排 ≥12、近排 ≥24 由補償保證） */
+export function statusDiscScreenPx(screenScale: number, near: boolean): number {
+  return STATUS_DISC_DESIGN_PX * screenScale * statusCompensation(screenScale, near);
+}
+
+/** 近排文字字級（名牌座標）：與圖示盤同大，補償後字高約 24 CSS px；遠排不用字級 */
+export function statusGlyphFontSize(): number {
+  return STATUS_DISC_DESIGN_PX;
 }
