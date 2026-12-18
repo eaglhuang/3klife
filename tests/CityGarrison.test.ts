@@ -1,5 +1,5 @@
 import { assert, TestSuite } from './TestRunner';
-import { garrisonIndex, grainText, type CityGarrisonRow } from '../assets/scripts/ui/world/CityGarrison';
+import { garrisonCardStats, garrisonIndex, grainText, type CityGarrisonRow } from '../assets/scripts/ui/world/CityGarrison';
 import garrisonJson from '../assets/resources/data/city-garrison-grain.provisional.json';
 import geoJson from '../assets/resources/data/world-geo.v1.json';
 
@@ -10,6 +10,15 @@ export function createCityGarrisonSuite(): TestSuite {
 
     suite.test('兵糧文字：萬為單位一位小數，兵數千分位', () => {
         assert.equals('兵糧 13.9萬｜兵 11,800', grainText(row({ troops: 11800, grain: 139300 })));
+    });
+
+    suite.test('說明卡守軍與兵糧：帶暫定字樣；沒有資料回 null', () => {
+        const r = garrisonCardStats({ cityId: 'x', tier: 'famous', capital: false, troops: 11800, grain: 139300 }, '暫定');
+        assert.equals('11,800（暫定）', r.garrison);
+        assert.equals('13.9萬（暫定）', r.grain);
+        const none = garrisonCardStats(undefined, '暫定');
+        assert.equals(null, none.garrison);
+        assert.equals(null, none.grain);
     });
 
     suite.test('沒有資料回 undefined，畫面會顯示「—」', () => {

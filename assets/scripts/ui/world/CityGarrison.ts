@@ -31,3 +31,15 @@ export function grainText(row: CityGarrisonRow | undefined): string | undefined 
     const wan = (row.grain / 10000).toFixed(1);
     return `兵糧 ${wan}萬｜兵 ${row.troops.toLocaleString('en-US')}`;
 }
+
+/**
+ * 說明卡的守軍與兵糧文字（暫定值，數值旁加「暫定」字樣）；沒有資料回 null（卡上顯示「—」）。
+ * 人口城池資料沒有，呼叫端直接給 null。
+ */
+export function garrisonCardStats(row: CityGarrisonRow | undefined, tag: string): { garrison: string | null; grain: string | null } {
+    if (!row) return { garrison: null, grain: null };
+    return {
+        garrison: `${row.troops.toLocaleString('en-US')}（${tag}）`,
+        grain: `${(row.grain / 10000).toFixed(1)}萬（${tag}）`,
+    };
+}

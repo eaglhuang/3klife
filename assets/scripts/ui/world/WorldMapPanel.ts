@@ -67,7 +67,7 @@ import { mapTapAccepted, PROVINCE_PICK_PX, resolveMapPick } from './WorldMapTapR
 import { citiesOfProvince, frontierCardInput, frontierCardOn, nearestFrontier, type FrontierPoint } from './WorldMapPickModel';
 import raidsJson from '../../../resources/data/frontier-raids.provisional.json';
 import garrisonJson from '../../../resources/data/city-garrison-grain.provisional.json';
-import { garrisonIndex, grainText } from './CityGarrison';
+import { garrisonCardStats, garrisonIndex, grainText } from './CityGarrison';
 
 const { ccclass } = _decorator;
 
@@ -879,6 +879,9 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
                 back: tr('world.map.card.back', '返回'),
                 history: tr('world.map.card.history', '易主與邊境紀錄'),
                 older: tr('world.map.card.older', '更早 {n} 則未列'),
+                population: tr('world.map.card.population', '人口'),
+                garrison: tr('world.map.card.garrison', '守軍'),
+                grain: tr('world.map.card.grain', '兵糧'),
         };
     }
 
@@ -897,6 +900,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
                 province: prov ? tr(`world.province.${prov.id}`, prov.name) : city.province,
                 exiledLord: lord ? (nationName(lord) ?? lord) : null,
                 lines: [...frontierLines, ...hist],
+                stats: { population: null, ...garrisonCardStats(garrisonIndex(garrisonJson).get(city.id), tr('world.map.card.provisional', '暫定')) },
             },
             labels: this._cardLabels(),
             onClosed: () => { this._selected = null; },
