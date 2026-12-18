@@ -1,7 +1,7 @@
 /**
  * CityListLayout — 州→城池名單頁（純 TS，開關預設關、尚未接線）。
  * 版面（依 Antigravity 草圖）：標題列「州名｜城池名單（共 N 城）」＋右上關閉鈕「×」；
- * 每列：勢力色點＋城名＋右側「前往」鈕；底部換頁列。
+ * 每列：勢力色點＋城名＋兵糧簡述（無資料顯示「—」）＋右側「前往」鈕；底部換頁列。
  * 點前往（或整列城名）回傳 city:id；關閉回傳 back。
  */
 import { CHRONICLE_BG } from './ChronicleLayout';
@@ -9,7 +9,17 @@ import { UX_MIN, uxBackdrop, uxFrame, uxPager, type UxFrame, type UxInsets, type
 
 export const CITY_LIST_BG = CHRONICLE_BG;
 
-export interface CityListEntry { id: string; name: string; /** 勢力色 #RRGGBB；沒有就畫灰點 */ color?: string }
+/** 兵糧簡述沒有資料時顯示的占位字。 */
+export const CITY_LIST_GRAIN_EMPTY = '—';
+
+export interface CityListEntry {
+    id: string;
+    name: string;
+    /** 勢力色 #RRGGBB；沒有就畫灰點 */
+    color?: string;
+    /** 兵糧簡述；沒有資料就省略，畫面顯示「—」 */
+    grain?: string;
+}
 
 export interface CityListView {
     title: string;
@@ -65,12 +75,18 @@ export function cityListScreen(width: number, height: number, view: CityListView
     if (slice.length === 0) {
         out.push({ k: 'text', text: view.empty, size: 15, color: 'dim', align: 'center', x: x + pad, y: cy, w: w - pad * 2, h: 30 });
     }
-    // 每列：勢力色點、城名、右側前往鈕（城名占剩下的寬度，不蓋到鈕）
+    // 每列：勢力色點、城名、兵糧簡述、右側前往鈕（文字占剩下的寬度，不蓋到鈕）
     const goW = p ? 84 : 120;
+    const textW = w - pad * 2 - 36 - goW - 12;
+    const nameW = Math.floor(textW * 0.5);
+    const grainW = textW - nameW;
+    // 縮放後不低於 12px（與排版檢查一致）
+    const grainSize = Math.max(p ? 14 : 26, Math.ceil(13 / f.scale));
     for (const c of slice) {
         out.push({ k: 'box', style: 'row', x: x + pad, y: cy, w: w - pad * 2, h: rowH });
         out.push({ k: 'dot', x: x + pad + 12, y: cy + rowH / 2 - 6, w: 12, h: 12, color: c.color ?? '#9A8F7A' });
-        out.push({ k: 'text', text: c.name, size: p ? 17 : 34, color: 'cream', bold: true, x: x + pad + 36, y: cy, w: w - pad * 2 - 36 - goW - 12, h: rowH, valign: 'middle' });
+        out.push({ k: 'text', text: c.name, size: p ? 17 : 34, color: 'cream', bold: true, x: x + pad + 36, y: cy, w: nameW, h: rowH, valign: 'middle' });
+        out.push({ k: 'text', text: c.grain ?? CITY_LIST_GRAIN_EMPTY, size: grainSize, color: 'dim', x: x + pad + 36 + nameW, y: cy, w: grainW, h: rowH, valign: 'middle' });
         out.push({ k: 'button', name: `BtnCityList_${c.id}`, action: `city:${c.id}`, style: 'dark', label: '前往', size: p ? 15 : 30, x: x + w - pad - goW - 6, y: cy + 2, w: goW, h: rowH - 4 });
         cy += rowH + gap;
     }

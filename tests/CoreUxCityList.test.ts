@@ -36,6 +36,22 @@ export function createCoreUxCityListSuite(): TestSuite {
         assert.equals('#9A8F7A', dots[0].color);
     });
 
+    suite.test('兵糧簡述沒有資料時每列顯示「—」', () => {
+        const s = cityListScreen(720, 1280, { ...view, cities: [{ id: 'x', name: '無糧城' }] });
+        const grain = s.items.filter((i) => i.k === 'text' && (i as { text: string }).text === '—');
+        assert.equals(1, grain.length);
+    });
+
+    suite.test('有兵糧簡述時顯示該文字，且在城名與前往之間', () => {
+        const s = cityListScreen(720, 1280, { ...view, cities: [{ id: 'x', name: '有糧城', grain: '兵糧 1200' }] });
+        const grain = s.items.find((i) => i.k === 'text' && (i as { text: string }).text === '兵糧 1200') as { x: number; w: number } | undefined;
+        const name = s.items.find((i) => i.k === 'text' && (i as { text: string }).text === '有糧城') as { x: number; w: number };
+        const go = s.items.find((i) => i.k === 'button' && (i as { name: string }).name === 'BtnCityList_x') as { x: number };
+        assert.equals(true, !!grain);
+        assert.equals(true, grain!.x >= name.x + name.w - 0.001);
+        assert.equals(true, grain!.x + grain!.w <= go.x + 0.001);
+    });
+
     suite.test('關閉鈕在右上，動作為 back', () => {
         const s = cityListScreen(720, 1280, view);
         const close = s.items.find((i) => i.k === 'button' && i.name === 'BtnCityListBack') as { x: number; y: number; w: number; action: string; label?: string } | undefined;
