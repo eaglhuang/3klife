@@ -2450,6 +2450,8 @@ export class LifeProtoScene extends Component {
         const panel = root.addComponent(LifeMarketSellPanel);
         // 庫房沒成品時，空狀態的「去看生活技能」：面板先關閉，再開生活技能練習選項頁（PROG-2-11030 接線）
         panel.open({ t: this.t, onClose: () => { if (root.isValid) root.destroy(); }, onGoSkills: () => this.openSkillPractice() });
+        // 全螢幕 Scrim 面板：newUiNode 預設左下錨點會讓遮罩只蓋到右上象限，改整棵中心錨點（實機量測：遮罩 x1280..3840）
+        centerAnchorTree(root);
     }
 
     /** 生活技能入口（無指定玩法，停在選項頁）：練習人選與熱區相同，名冊第一位；名冊空則給「無人可練」引導 */
