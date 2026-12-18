@@ -362,6 +362,8 @@ export class BattleScene extends Component {
       const pgConfig = await loadGeneralConfig(pgId);
       if (pgConfig && isTrialMercenary(pgConfig)) this.ctrl.captureExemptFactions.add(Faction.Player);
       if (enemyScale) this.ctrl.configureAiDifficulty(enemyScale.difficulty);
+      // QA 預覽掛鉤（?qaUlt=1）：只在預覽戰場啟用，把我方主將 SP 補滿，正式建置不會帶此參數
+      if (this._isQaUltRequested()) this.ctrl.qaFillPlayerSp();
       // QA 直進入口（PROG-2-9127）：指定敵軍兵種；正式入口不帶此欄位
       if (battleParams.enemyDeployTroops?.length) this.ctrl.overrideEnemyDeployTroops(battleParams.enemyDeployTroops);
       // 敵軍開場布陣（PROG-2-9420）：QA 指定敵兵種時不布陣，維持該入口只出指定兵種
@@ -923,6 +925,17 @@ export class BattleScene extends Component {
       ]);
     } catch {
       // 無 window 環境略過
+    }
+  }
+
+  /** 預覽戰場且網址帶 qaUlt=1 時才為真（QA 把 SP 補滿，讓奧義可直接點出） */
+  private _isQaUltRequested(): boolean {
+    try {
+      const search = (globalThis as any)?.window?.location?.search as string | undefined;
+      const qaUlt = new URLSearchParams(search ?? '').get('qaUlt');
+      return qaUlt === '1' && this._isBattleCaptureMode();
+    } catch {
+      return false;
     }
   }
 

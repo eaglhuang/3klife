@@ -2564,6 +2564,22 @@ export class BattleController {
   }
   private tutorialHandicapFor: GeneralUnit | null = null;
 
+  /**
+   * 僅供預覽 ?qaUlt=1 掛鉤：把我方主將 SP 補滿，讓 QA 能直接點出真奧義（走正式奧義路徑）。
+   * 只改 SP 並送 GeneralSpChanged，不改血量、回合與規則。
+   */
+  public qaFillPlayerSp(): boolean {
+    const general = this.state.getGeneral(Faction.Player);
+    if (!general) return false;
+    general.currentSp = general.maxSp;
+    services().event.emit(EVENT_NAMES.GeneralSpChanged, {
+      faction: Faction.Player,
+      sp: general.currentSp,
+      maxSp: general.maxSp,
+    });
+    return true;
+  }
+
   public retreatBattle(): BattleResult {
     if (this.flowStateMachine.isFinished()) return this.flowStateMachine.result!;
     this.pendingEnemyTurnResult = null;
