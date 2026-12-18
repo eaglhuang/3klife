@@ -152,6 +152,7 @@ import lifeStorytellerJson from '../../../../resources/data/life-storyteller-lis
 import lifeWorkshopJson from '../../../../resources/data/life-workshop-labor.json';
 import lifeMarketTradeJson from '../../../../resources/data/life-market-trade.json';
 import lifeBankExchangeJson from '../../../../resources/data/life-bank-exchange.json';
+import { bankHotspotsIn, type BankHotspot } from '../BankHotspotModel';
 import { midGrainPerGold } from '../../../core/economy/BankExchangeModel';
 import lifeGoldGrainRateJson from '../../../../resources/data/gold-grain-rate.provisional.json';
 
@@ -455,6 +456,7 @@ export class LifeProtoScene extends Component {
     private btnSeasonLabel!: Label;
     /** 練習熱區（場景內可點，依 sceneId 顯示；PROG-2-10555） */
     private practiceSpots: { node: Node; label: Label; spot: PracticeSpot }[] = [];
+    private bankSpots: { node: Node; hs: BankHotspot }[] = [];
     /** 目前場景切換到的 sceneId，決定哪些熱區可見 */
     private practiceSceneId = '';
     private walletHud: WalletHud | null = null;
@@ -842,6 +844,13 @@ export class LifeProtoScene extends Component {
             // 雜貨鋪熱區先開三分頁面板；做豆腐改在面板的「練手藝」分頁（PROG-2-11275）
             node.on(Node.EventType.TOUCH_END, () => (spot.skillId === 'tofu' ? this.openGroceryShop(spot) : this.onPracticeSpot(spot)));
             return { node, label, spot };
+        });
+        // 錢莊室內掌櫃熱點（life-bank-exchange.json）：旗標關時列表為空、不建節點；點了開店面二選一
+        this.bankSpots = bankHotspotsIn(lifeBankExchangeJson as unknown as { enabled: boolean; hotspots?: BankHotspot[] }, 'mkt_bank').map((hs) => {
+            const node = makeBox(this.node, 'LifeBank_' + hs.id, new Color(0, 0, 0, 0));
+            node.active = false;
+            node.on(Node.EventType.TOUCH_END, () => this.openVenueChoice(null, 'mkt_bank'));
+            return { node, hs };
         });
         this.refreshWalletHud();
         const sbox = newUiNode('LifeStats', this.node);
@@ -1974,6 +1983,7 @@ export class LifeProtoScene extends Component {
             placeBox(ps.node, sx, sy, ps.spot.w * ww, ps.spot.h * h);
             fitLabel(ps.label, ps.spot.w * ww, ps.spot.h * h, 4);
         }
+        for (const bs of this.bankSpots) placeBox(bs.node, -ww / 2 + bs.hs.x * ww, -h / 2 + bs.hs.y * h, bs.hs.w * ww, bs.hs.h * h);
         this.hud?.layout(w, h);
         this.firstHint?.layout(w, h);
         this.layoutTreasuryBar();
@@ -2370,7 +2380,7 @@ export class LifeProtoScene extends Component {
     }
 
     /** 拖武將放進雜貨鋪：小選單二選一（花錢吃東西／進去做菜）；兩者都沒有的店退回原本的店面選單 */
-    private openVenueChoice(a: Actor, venueId: string): void {
+    private openVenueChoice(a: Actor | null, venueId: string): void {
         const choices = this.venueChoiceButtons(a, venueId);
         if (choices.length === 0) { this.openShopEntry(venueId); return; }
         const work = workshopRuleOf(venueId);
@@ -2667,7 +2677,8 @@ export class LifeProtoScene extends Component {
         const scrim = makeBox(panel, 'Scrim', new Color(0, 0, 0, 150));
         placeBox(scrim, -w / 2, -h / 2, w, h);
         scrim.on(Node.EventType.TOUCH_START, () => undefined);
-        scrim.on(Node.EventType.TOUCH_END, () => undefined);
+        // 逃生關閉：點卡片外的空白（Scrim）就關掉面板，連同 Scrim 一起移除，街道恢復可點
+        scrim.on(Node.EventType.TOUCH_END, () => { if (panel.isValid) panel.destroy(); });
         // 版面一次算好（純函式，tests 鎖住不重疊）：標題在上、內文在中、狀態字在按鈕列上方、按鈕列在最下，按鈕多時分列
         const L = infoPanelLayout(w, h, opt.buttons.length, !!opt.status);
         const cardW = L.cardW;
@@ -2723,6 +2734,7 @@ export class LifeProtoScene extends Component {
         // 玩家的大街不擺練習方塊（出城逛逛 UX：練習在店內做）
         const hideOnStreet = !!this.opts.visit && this.practiceSceneId === STREET_SCENE_ID;
         for (const ps of this.practiceSpots) ps.node.active = !hideOnStreet && ps.spot.sceneId === this.practiceSceneId;
+        for (const bs of this.bankSpots) bs.node.active = bs.hs.sceneId === this.practiceSceneId;
         this.signs?.setScene(this.practiceSceneId);
         this.refreshStreetEncounter();
         this.showMoneyFor(this.practiceSceneId);
