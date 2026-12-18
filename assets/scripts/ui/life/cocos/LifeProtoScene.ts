@@ -672,6 +672,7 @@ export class LifeProtoScene extends Component {
                 page.node.destroy();
             }
         });
+        page.show();
         page.render();
     }
 
@@ -705,6 +706,7 @@ export class LifeProtoScene extends Component {
                 try { this.onBuildingTap(venueId); } finally { this.rosterBypass = false; }
             }
         });
+        page.show();
         page.render();
     }
 
@@ -1649,8 +1651,7 @@ export class LifeProtoScene extends Component {
                 const enterKey = (lifeGrabTargetsJson as { venues: Record<string, { lineIds: { enter: string } }> }).venues[o.venueId]?.lineIds.enter ?? 'life.grab.enter';
                 const line = this.grabLine(a, grabLineSituation(o), this.tr(enterKey, '進去看看。')) ?? '';
                 say(a, line);
-                this.consumeAtVenue(a, o.venueId);
-                this.openShopEntry(o.venueId);
+                this.openVenueChoice(a, o.venueId);
                 return;
             }
             case 'venue_meet': {
@@ -2151,9 +2152,8 @@ export class LifeProtoScene extends Component {
             if (sellHere) buttons.push({ label: this.t('life.market_sell.title'), onTap: () => this.openMarketSell() });
             // 雜貨鋪：「看市集」唯讀掛單看板（market.list.query）
             if (sellHere) buttons.push({ label: this.t('life.listing_board.title'), onTap: () => this.openListingBoard() });
-            // 食物店烹飪小遊戲（life-cooking-shop.json 預設關；開了才出現）
-            const cooking = sellHere ? cookingShopOf(cookingShopJson as unknown as CookingShopFile, venueId) : null;
-            if (cooking) buttons.push({ label: this.tOrZh('life.cooking.enter', '進去做菜'), onTap: () => this.openCookingShop(venueId, cooking) });
+            // 雜貨鋪：花錢吃東西（需店裡有人）與進去做菜（開關開著才有），與拖武將進店的小選單同一組按鈕
+            if (sellHere) buttons.push(...this.venueChoiceButtons(this.actors.find((x) => x.arrived && x.sceneId === venueId) ?? null, venueId));
             if (stableHere) buttons.push({ label: this.tOrZh('life.horse.title', '馬市'), onTap: () => this.openHorsePanel() });
             if (stableHere) buttons.push({ label: this.tOrZh('life.stable.title', '馬廄'), onTap: () => this.openStable() });
             // 臨時入口（PROG-2-12397）：大街不擺練習方塊後，行商議價等直接列在雜貨鋪選單
@@ -2200,6 +2200,31 @@ export class LifeProtoScene extends Component {
      * 在街上進店玩一次小玩法（#3116 移植，數值見 life-shop-games.json）。
      * 練習人選與點練習熱區相同：場景內在場的武將，無人則用名冊第一位。
      */
+    /** 雜貨鋪的小選單按鈕（不含離開）：花錢吃東西（要有武將才算在他身上）、進去做菜（開關開著才有） */
+    private venueChoiceButtons(a: Actor | null, venueId: string): { label: string; onTap?: () => void }[] {
+        const out: { label: string; onTap?: () => void }[] = [];
+        const rule = (lifeShopConsumeJson as { shops: Record<string, ShopConsumeRule> }).shops[venueId];
+        if (rule && a) {
+            const label = this.tr('life.shop.consume.menu', '花 {0} 金吃東西（心情+{1}）')
+                .replace('{0}', String(rule.goldCost)).replace('{1}', String(rule.moodDelta));
+            out.push({ label, onTap: () => this.consumeAtVenue(a, venueId) });
+        }
+        const cooking = cookingShopOf(cookingShopJson as unknown as CookingShopFile, venueId);
+        if (cooking) out.push({ label: this.tOrZh('life.cooking.enter', '進去做菜'), onTap: () => this.openCookingShop(venueId, cooking) });
+        return out;
+    }
+
+    /** 拖武將放進雜貨鋪：小選單二選一（花錢吃東西／進去做菜）；兩者都沒有的店退回原本的店面選單 */
+    private openVenueChoice(a: Actor, venueId: string): void {
+        const choices = this.venueChoiceButtons(a, venueId);
+        if (choices.length === 0) { this.openShopEntry(venueId); return; }
+        this.openInfoPanel(SHOP_PANEL, {
+            title: this.t(`life.scene.${venueId}`),
+            body: this.tr('life.shop.choice.body', '要做什麼？'),
+            buttons: [...choices, { label: this.t('life.street_shop.close') }],
+        });
+    }
+
     /** 食物店烹飪小遊戲：在店裡的人（沒有就用替身武將）做菜；結束後依成績入帳 */
     private openCookingShop(venueId: string, cfg: CookingShopCfg): void {
         if (this.node.getChildByName('CookingShopPanel')) return;

@@ -1,24 +1,152 @@
 {
   "task": "life-cooking-shop-1218",
   "requests": [
-    { "key": "life.cooking.enter", "zhTW": "進去做菜", "screen": "life", "maxWidth": 8, "note": "雜貨鋪選單按鈕（life-cooking-shop.json 開關開著才出現）" },
-    { "key": "life.cooking.title", "zhTW": "食物店・做菜", "screen": "life", "maxWidth": 10, "note": "烹飪小遊戲標題" },
-    { "key": "life.cooking.time", "zhTW": "剩餘 {0} 秒", "screen": "life", "maxWidth": 10, "note": "{0}=剩餘秒數" },
-    { "key": "life.cooking.queue", "zhTW": "點單：", "screen": "life", "maxWidth": 6, "note": "點單列前綴" },
-    { "key": "life.cooking.none", "zhTW": "（無）", "screen": "life", "maxWidth": 4, "note": "沒有點單" },
-    { "key": "life.cooking.board_empty", "zhTW": "砧板空著", "screen": "life", "maxWidth": 8, "note": "切菜站沒有菜" },
-    { "key": "life.cooking.board_ready", "zhTW": "切好了", "screen": "life", "maxWidth": 6, "note": "切菜完成" },
-    { "key": "life.cooking.pot_empty", "zhTW": "鍋是空的", "screen": "life", "maxWidth": 8, "note": "鍋沒有東西" },
-    { "key": "life.cooking.pot_cooking", "zhTW": "煮中", "screen": "life", "maxWidth": 4, "note": "鍋煮中" },
-    { "key": "life.cooking.pot_ready", "zhTW": "煮好了，快上菜", "screen": "life", "maxWidth": 12, "note": "鍋煮好、等上菜" },
-    { "key": "life.cooking.station.cut", "zhTW": "切", "screen": "life", "maxWidth": 4, "note": "切菜站按鈕" },
-    { "key": "life.cooking.station.cook", "zhTW": "下鍋", "screen": "life", "maxWidth": 4, "note": "下鍋按鈕" },
-    { "key": "life.cooking.station.serve", "zhTW": "上菜", "screen": "life", "maxWidth": 4, "note": "上菜按鈕" },
-    { "key": "life.cooking.done", "zhTW": "收工", "screen": "life", "maxWidth": 4, "note": "結束按鈕" },
-    { "key": "life.cooking.result", "zhTW": "上菜 {0}，漏單 {1}，評價 {2}", "screen": "life", "maxWidth": 20, "note": "{0}=上菜數 {1}=漏單數 {2}=星數" },
-    { "key": "life.cooking.reward", "zhTW": "金 +{0}，心情 +{1}，烹飪經驗 +{2}", "screen": "life", "maxWidth": 20, "note": "入帳跳字" },
-    { "key": "life.cooking.dish.stew", "zhTW": "燉菜", "screen": "life", "maxWidth": 4, "note": "菜名" },
-    { "key": "life.cooking.dish.noodle", "zhTW": "湯麵", "screen": "life", "maxWidth": 4, "note": "菜名" },
-    { "key": "life.cooking.dish.stirfry", "zhTW": "炒菜", "screen": "life", "maxWidth": 4, "note": "菜名" }
+    {
+      "key": "life.cooking.enter",
+      "zhTW": "進去做菜",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "雜貨鋪選單按鈕（life-cooking-shop.json 開關開著才出現）"
+    },
+    {
+      "key": "life.cooking.title",
+      "zhTW": "食物店・做菜",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "烹飪小遊戲標題"
+    },
+    {
+      "key": "life.cooking.time",
+      "zhTW": "剩餘 {0} 秒",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "{0}=剩餘秒數"
+    },
+    {
+      "key": "life.cooking.queue",
+      "zhTW": "點單：",
+      "screen": "life",
+      "maxWidth": 6,
+      "note": "點單列前綴"
+    },
+    {
+      "key": "life.cooking.none",
+      "zhTW": "（無）",
+      "screen": "life",
+      "maxWidth": 4,
+      "note": "沒有點單"
+    },
+    {
+      "key": "life.cooking.board_empty",
+      "zhTW": "砧板空著",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "切菜站沒有菜"
+    },
+    {
+      "key": "life.cooking.board_ready",
+      "zhTW": "切好了",
+      "screen": "life",
+      "maxWidth": 6,
+      "note": "切菜完成"
+    },
+    {
+      "key": "life.cooking.pot_empty",
+      "zhTW": "鍋是空的",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "鍋沒有東西"
+    },
+    {
+      "key": "life.cooking.pot_cooking",
+      "zhTW": "煮中",
+      "screen": "life",
+      "maxWidth": 4,
+      "note": "鍋煮中"
+    },
+    {
+      "key": "life.cooking.pot_ready",
+      "zhTW": "煮好了，快上菜",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "鍋煮好、等上菜"
+    },
+    {
+      "key": "life.cooking.station.cut",
+      "zhTW": "切",
+      "screen": "life",
+      "maxWidth": 4,
+      "note": "切菜站按鈕"
+    },
+    {
+      "key": "life.cooking.station.cook",
+      "zhTW": "下鍋",
+      "screen": "life",
+      "maxWidth": 4,
+      "note": "下鍋按鈕"
+    },
+    {
+      "key": "life.cooking.station.serve",
+      "zhTW": "上菜",
+      "screen": "life",
+      "maxWidth": 4,
+      "note": "上菜按鈕"
+    },
+    {
+      "key": "life.cooking.done",
+      "zhTW": "收工",
+      "screen": "life",
+      "maxWidth": 4,
+      "note": "結束按鈕"
+    },
+    {
+      "key": "life.cooking.result",
+      "zhTW": "上菜 {0}，漏單 {1}，評價 {2}",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "{0}=上菜數 {1}=漏單數 {2}=星數"
+    },
+    {
+      "key": "life.cooking.reward",
+      "zhTW": "金 +{0}，心情 +{1}，烹飪經驗 +{2}",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "入帳跳字"
+    },
+    {
+      "key": "life.cooking.dish.stew",
+      "zhTW": "燉菜",
+      "screen": "life",
+      "maxWidth": 4,
+      "note": "菜名"
+    },
+    {
+      "key": "life.cooking.dish.noodle",
+      "zhTW": "湯麵",
+      "screen": "life",
+      "maxWidth": 4,
+      "note": "菜名"
+    },
+    {
+      "key": "life.cooking.dish.stirfry",
+      "zhTW": "炒菜",
+      "screen": "life",
+      "maxWidth": 4,
+      "note": "菜名"
+    },
+    {
+      "key": "life.shop.consume.menu",
+      "zhTW": "花 {0} 金吃東西（心情+{1}）",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "雜貨鋪小選單：花錢吃東西；{0}=金幣 {1}=心情"
+    },
+    {
+      "key": "life.shop.choice.body",
+      "zhTW": "要做什麼？",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "雜貨鋪小選單內文"
+    }
   ]
 }
