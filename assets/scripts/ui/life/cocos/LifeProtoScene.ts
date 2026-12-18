@@ -15,6 +15,7 @@ import { _decorator, Color, Component, EventTouch, JsonAsset, Label, Node, resou
 import { LifeFirstVisitHintView } from './LifeFirstVisitHintView';
 import { LifeTreasuryBar } from './LifeTreasuryBar';
 import { LifeStreetTopBar } from './LifeStreetTopBar';
+import { applyPracticeSpotIcon } from './PracticeSpotIcon';
 import { LifeMarriagePage } from './LifeMarriagePage';
 import { banquetLines } from '../../../core/dialogue/AntigravityLines';
 import { BondingSuccessService } from '../../../core/systems/BondingSuccessService';
@@ -786,11 +787,7 @@ export class LifeProtoScene extends Component {
             // 實心木牌：半透明色塊在淺色底圖上看不清字
             const node = makeBox(this.node, 'LifePractice_' + spot.id, new Color(120, 82, 46, 240));
             if (PRACTICE_SPOT_ICON) {
-                resources.load(`life/skill-art/${spot.skillId}`, SpriteFrame, (err, frame) => {
-                    if (err || !frame || !node.isValid) return;
-                    const sp = node.getComponent(Sprite);
-                    if (sp) { sp.spriteFrame = frame; sp.color = new Color(255, 255, 255, 255); }
-                });
+                applyPracticeSpotIcon(node, spot.skillId, (path, cb) => resources.load(path, SpriteFrame, cb as never));
             }
             const label = makeLabel(node, 'Text', 22, new Color(255, 240, 190, 255));
             label.string = this.t(spot.labelKey);
