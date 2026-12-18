@@ -8,6 +8,8 @@ import { assert, TestSuite } from './TestRunner';
 import { migratePlayerSaveRaw, migrateSaveTo120 } from '../assets/scripts/core/storage/PlayerSaveMigrations';
 import { SAVE_VERSION_LATEST } from '../assets/scripts/core/storage/SaveVersion';
 import { pickLineageSaveFields } from '../assets/scripts/core/storage/LineageSaveFields';
+import { PLAYER_SAVE_MIGRATIONS } from '../assets/scripts/core/storage/PlayerSaveMigrations';
+import { runSemverMigrations } from '../assets/scripts/core/storage/SaveVersion';
 
 export function createPlayerSave120MigrationSuite(): TestSuite {
     const suite = new TestSuite('PlayerSave 1.2.0 遷移（傳承卡庫存／抽券／轉蛋保底）');
@@ -65,6 +67,23 @@ export function createPlayerSave120MigrationSuite(): TestSuite {
         assert.equals(JSON.stringify(migrated.dojoVisitLog), JSON.stringify(picked.dojoVisitLog));
         assert.equals(undefined, (picked as Record<string, unknown>).unrelated);
         assert.equals(JSON.stringify({}), JSON.stringify(pickLineageSaveFields({ gold: 1 })));
+    });
+
+    suite.test('舊版（1.1 程式）讀 1.2.0 存檔：不拋錯、版號保留 1.2.0、1.2.0 欄位原樣保留', () => {
+        // 模擬 1.1 版 loader：只認到 1.1.0 的遷移步驟，最新版號為 1.1.0
+        const oldSteps = PLAYER_SAVE_MIGRATIONS.filter((st) => st.to === '1.1.0' || st.to === '1.0.0');
+        const v12 = {
+            saveVersion: '1.2.0', schemaVersion: 1, gold: 500,
+            lineageCardInventory: { c1: { star: 3, count: 2 } }, lineageTickets: 4,
+            lineageGachaPity: { pity: 5, ceiling: 80 }, dojoVisitLog: { day: '2026-12-18', visits: { d1: 1 } },
+        };
+        const result = runSemverMigrations({ ...v12 }, oldSteps as never, '1.1.0');
+        assert.equals('1.2.0', result.version);
+        assert.equals(0, result.applied.length);
+        assert.equals(500, result.data.gold as number);
+        assert.equals(JSON.stringify(v12.lineageCardInventory), JSON.stringify(result.data.lineageCardInventory));
+        assert.equals(4, result.data.lineageTickets as number);
+        assert.equals(JSON.stringify(v12.dojoVisitLog), JSON.stringify(result.data.dojoVisitLog));
     });
 
     return suite;
