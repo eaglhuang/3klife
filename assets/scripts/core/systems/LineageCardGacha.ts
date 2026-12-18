@@ -53,3 +53,41 @@ export function lineageGachaPityState(save: LineageCardGachaSave): GachaPityStat
     if (book[LINEAGE_CARD_POOL_ID] !== undefined) return normalizeGachaPity(book[LINEAGE_CARD_POOL_ID]);
     return normalizeGachaPity(save.lineageGachaPity ?? { pullCount: 0 });
 }
+
+/** 一張傳承卡在池中的權重（池內容未定前由呼叫端傳入；空池＝不能抽） */
+export interface LineageCardPoolEntry {
+    readonly cardId: string;
+    readonly weight: number;
+}
+
+export type LineageCardPullResult<T> =
+    | { readonly ok: true; readonly save: T; readonly cardId: string }
+    | { readonly ok: false; readonly reason: 'NO_TICKET' | 'POOL_EMPTY' };
+
+/** 任務成就給抽券：每個新解鎖成就給 perAchievement 張（非正整數視為 1）。回傳要加的張數，不改存檔。 */
+export function ticketsForNewAchievements(newAchievementIds: readonly string[], perAchievement = 1): number {
+    const per = Number.isInteger(perAchievement) && perAchievement > 0 ? perAchievement : 1;
+    return newAchievementIds.length * per;
+}
+
+/**
+ * 抽一次傳承卡：先檢查池與券（池空或沒券都不扣、不計保底），再扣券、保底 +1，依權重抽出一張。
+ * rng 回傳 [0,1)；權重非正的條目不會被抽到。
+ */
+export function pullLineageCard<T extends LineageCardGachaSave>(
+    save: T,
+    pool: readonly LineageCardPoolEntry[],
+    rng: () => number,
+): LineageCardPullResult<T> {
+    const weighted = pool.filter((e) => Number.isFinite(e.weight) && e.weight > 0);
+    if (weighted.length === 0) return { ok: false, reason: 'POOL_EMPTY' };
+    const next = spendLineageTicketForPull(save);
+    if (next === null) return { ok: false, reason: 'NO_TICKET' };
+    const total = weighted.reduce((sum, e) => sum + e.weight, 0);
+    let roll = Math.min(Math.max(rng(), 0), 0.999999999) * total;
+    for (const entry of weighted) {
+        roll -= entry.weight;
+        if (roll < 0) return { ok: true, save: next, cardId: entry.cardId };
+    }
+    return { ok: true, save: next, cardId: weighted[weighted.length - 1].cardId };
+}
