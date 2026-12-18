@@ -10,5 +10,11 @@
   "shopChoose.cant": "Not enough Essence",
   "shopChoose.lack": "Short by {0} Essence",
   "shopChoose.ask": "Buy 1 {0}?",
-  "shopChoose.after": "Costs {0} Essence. {1} left after."
+  "shopChoose.after": "Costs {0} Essence. {1} left after.",
+  "shopChooseJade.price": "{0} Jade",
+  "shopChooseJade.short": "Not enough jade",
+  "shopChooseJade.error": "Couldn't buy {0}. Check bag.",
+  "shopChooseJade.cant": "Need Jade",
+  "shopChooseJade.lack": "Need {0} jade",
+  "shopChooseJade.after": "Spend {0} jade, {1} left."
 }

@@ -532,5 +532,22 @@
   "life.workshop.ap_out": "今季の行動力を使い切りました",
   "life.workshop.play_soon": "技能ミニゲームは準備中です",
   "life.workshop.choice.work_desc": "アルバイトで稼ぐ：行動力 {0} を消費し、金 +{1}、経験 +{2}",
-  "life.workshop.choice.play_desc": "技能ミニゲームへ：鍛造の小ゲームで腕を磨く"
+  "life.workshop.choice.play_desc": "技能ミニゲームへ：鍛造の小ゲームで腕を磨く",
+  "life.friend.gain": "絆 {0}（{1}）",
+  "life.friend.tier.stranger": "他人",
+  "life.friend.tier.acquaintance": "顔見知り",
+  "life.friend.tier.friend": "友人",
+  "life.friend.tier.sworn_close": "親友",
+  "life.friend.tier.golden_orchid": "金蘭",
+  "life.shop.consume.done": "{0}金使った。気分 +{1}",
+  "life.shop.consume.poor": "お金が足りない。",
+  "life.shop.consume.limit": "今季はもう十分だ",
+  "life.storyteller.listen": "聴書（語り経験 +{0}）",
+  "life.storyteller.enter": "語りに入る",
+  "life.storyteller.listen.done": "聴き終えた。語り経験 +{0}",
+  "life.storyteller.limit": "今季はもう聴けない",
+  "life.storyteller.enter.soon": "語りはまだ準備中",
+  "life.market_trade.shop": "買い物に行く",
+  "life.market_trade.talk": "交渉する",
+  "life.market_trade.talk_soon": "取引はまだ準備中"
 }

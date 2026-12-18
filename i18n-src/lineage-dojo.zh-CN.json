@@ -13,5 +13,6 @@
   "lineage.dojo.card.pupil": "传承弟子：{name}",
   "lineage.dojo.card.visits": "今日可拜访 {used}/{limit} 次",
   "lineage.dojo.card.generation": "传承世代：第 {n} 代",
-  "lineage.dojo.visit": "拜访道场"
+  "lineage.dojo.visit": "拜访道场",
+  "lineage.gacha.drawCard": "抽传承卡"
 }

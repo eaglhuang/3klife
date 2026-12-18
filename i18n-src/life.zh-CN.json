@@ -532,5 +532,22 @@
   "life.workshop.ap_out": "这季行动点用完了",
   "life.workshop.play_soon": "技能玩法尚未开放",
   "life.workshop.choice.work_desc": "打工赚钱：消耗 {0} 行动点，金 +{1}，经验 +{2}",
-  "life.workshop.choice.play_desc": "进去玩技能：进入锻造小游戏，练习锻造"
+  "life.workshop.choice.play_desc": "进去玩技能：进入锻造小游戏，练习锻造",
+  "life.friend.gain": "友谊 {0}（{1}）",
+  "life.friend.tier.stranger": "陌生",
+  "life.friend.tier.acquaintance": "认识",
+  "life.friend.tier.friend": "朋友",
+  "life.friend.tier.sworn_close": "至交",
+  "life.friend.tier.golden_orchid": "金兰",
+  "life.shop.consume.done": "花了 {0} 金，心情 +{1}",
+  "life.shop.consume.poor": "钱不够。",
+  "life.shop.consume.limit": "这季来太多次了，先歇歇。",
+  "life.storyteller.listen": "听书（说书说唱经验 +{0}）",
+  "life.storyteller.enter": "进去讲书",
+  "life.storyteller.listen.done": "听完书，说书说唱经验 +{0}",
+  "life.storyteller.limit": "这季听书的次数已满",
+  "life.storyteller.enter.soon": "讲书玩法尚未开放",
+  "life.market_trade.shop": "逛街买东西",
+  "life.market_trade.talk": "进去谈买卖",
+  "life.market_trade.talk_soon": "买卖玩法尚未开放"
 }

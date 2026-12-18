@@ -532,5 +532,22 @@
   "life.workshop.ap_out": "這季行動點用完了",
   "life.workshop.play_soon": "技能玩法尚未開放",
   "life.workshop.choice.work_desc": "打工賺錢：消耗 {0} 行動點，金 +{1}，經驗 +{2}",
-  "life.workshop.choice.play_desc": "進去玩技能：進入鍛造小遊戲，練習鍛造"
+  "life.workshop.choice.play_desc": "進去玩技能：進入鍛造小遊戲，練習鍛造",
+  "life.friend.gain": "友誼 {0}（{1}）",
+  "life.friend.tier.stranger": "陌生",
+  "life.friend.tier.acquaintance": "認識",
+  "life.friend.tier.friend": "朋友",
+  "life.friend.tier.sworn_close": "至交",
+  "life.friend.tier.golden_orchid": "金蘭",
+  "life.shop.consume.done": "花了 {0} 金，心情 +{1}",
+  "life.shop.consume.poor": "錢不夠。",
+  "life.shop.consume.limit": "這季來太多次了，先歇歇。",
+  "life.storyteller.listen": "聽書（說書說唱經驗 +{0}）",
+  "life.storyteller.enter": "進去講書",
+  "life.storyteller.listen.done": "聽完書，說書說唱經驗 +{0}",
+  "life.storyteller.limit": "這季聽書的次數已滿",
+  "life.storyteller.enter.soon": "講書玩法尚未開放",
+  "life.market_trade.shop": "逛街買東西",
+  "life.market_trade.talk": "進去談買賣",
+  "life.market_trade.talk_soon": "買賣玩法尚未開放"
 }

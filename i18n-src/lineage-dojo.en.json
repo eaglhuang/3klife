@@ -13,5 +13,6 @@
   "lineage.dojo.card.pupil": "Heir: {name}",
   "lineage.dojo.card.visits": "Visits today: {used}/{limit}",
   "lineage.dojo.card.generation": "Generation {n}",
-  "lineage.dojo.visit": "Visit dojo"
+  "lineage.dojo.visit": "Visit dojo",
+  "lineage.gacha.drawCard": "Draw Card"
 }
