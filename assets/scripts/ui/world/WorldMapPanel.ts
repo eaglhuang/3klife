@@ -61,6 +61,7 @@ import { WorldMapEntry } from './WorldMapEntry';
 import { buildShowScript, type ShowScriptInput } from '../../core/world/SeasonShowStage';
 import { openCityCardPage } from '../coreux/CityCardEntry';
 import { cityListEntryOn, openCityListPage } from './WorldMapCityListEntry';
+import type { CityListEntry, CityListStrip } from '../coreux/CityListLayout';
 import type { CityCardLabels } from '../coreux/CityCardModel';
 import { mapTapAccepted, PROVINCE_PICK_PX, resolveMapPick } from './WorldMapTapRules';
 import { citiesOfProvince, frontierCardInput, frontierCardOn, nearestFrontier, type FrontierPoint } from './WorldMapPickModel';
@@ -828,14 +829,13 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     private _openProvinceCityList(provId: string): boolean {
         if (!cityListEntryOn() || !this._cities) return false;
         const all = this._cities.allCities();
-        const prov = PROVINCES.find((p) => p.id === provId);
-        const cities = citiesOfProvince(all, provId).map((c) => ({ id: c.id, name: cityName(c), color: this._owners.get(c.id)?.colorHex }));
+        const view = this._provinceListView(provId);
         const page = openCityListPage(this.node, {
-            title: tr('world.citylist.title', '{0}｜城池名單（共 {1} 城）').replace('{0}', prov ? tr(`world.province.${prov.id}`, prov.name) : provId).replace('{1}', String(cities.length)),
-            cities,
+            ...view,
             back: tr('ui.back', '返回'),
             empty: tr('world.citylist.empty', '這州還沒有城池'),
             enabled: true,
+            switchProvince: (id) => this._provinceListView(id),
             onPick: (cityId) => {
                 const c = all.find((q) => q.id === cityId);
                 if (c && !this._openCityCardPage(c)) this._showCard(c);
@@ -843,6 +843,23 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
             onClosed: () => { this._selected = null; },
         });
         return page !== null;
+    }
+
+    /** 某州的名單內容：標題、城（含勢力色、兵糧簡述）、前後州導覽（循環）。 */
+    private _provinceListView(provId: string): { title: string; cities: CityListEntry[]; strip: CityListStrip } {
+        const all = this._cities ? this._cities.allCities() : [];
+        const idx = Math.max(0, PROVINCES.findIndex((p) => p.id === provId));
+        const prov = PROVINCES[idx];
+        const n = PROVINCES.length;
+        const pname = (p: { id: string; name: string } | undefined) => (p ? tr(`world.province.${p.id}`, p.name) : provId);
+        const cities = citiesOfProvince(all, provId).map((c) => ({ id: c.id, name: cityName(c), color: this._owners.get(c.id)?.colorHex }));
+        const prev = PROVINCES[(idx - 1 + n) % n];
+        const next = PROVINCES[(idx + 1) % n];
+        return {
+            title: tr('world.citylist.title', '{0}｜城池名單（共 {1} 城）').replace('{0}', pname(prov)).replace('{1}', String(cities.length)),
+            cities,
+            strip: { prev: { id: prev.id, name: pname(prev) }, next: { id: next.id, name: pname(next) }, label: pname(prov) },
+        };
     }
 
     /** 說明卡文字（城池與邊疆部族共用）。 */

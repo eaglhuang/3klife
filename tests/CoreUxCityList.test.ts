@@ -83,5 +83,28 @@ export function createCoreUxCityListSuite(): TestSuite {
         assert.equals('', errors.slice(0, 4).join(' | '));
     });
 
+    const stripView = { ...view, strip: { prev: { id: 'ji', name: '冀州' }, next: { id: 'bing', name: '并州' }, label: '司隸' } };
+
+    suite.test('州別導覽：前一州、後一州鈕動作為 prov:id，不關名單', () => {
+        const s = cityListScreen(720, 1280, stripView);
+        const actions = s.items.filter((i) => i.k === 'button').map((i) => (i as { action: string }).action);
+        assert.equals(true, actions.includes('prov:ji'));
+        assert.equals(true, actions.includes('prov:bing'));
+    });
+
+    suite.test('州別導覽佔一條，每頁列數不多於沒有導覽時', () => {
+        assert.equals(true, cityListPerPage(720, 1280, undefined, true) <= cityListPerPage(720, 1280));
+        assert.equals(true, cityListPerPage(844, 390, undefined, true) <= cityListPerPage(844, 390));
+    });
+
+    suite.test('有州別導覽時各尺寸排版檢查通過', () => {
+        const errors: string[] = [];
+        for (const size of UX_TEST_SIZES) {
+            const s = cityListScreen(size.w, size.h, stripView, size.insets);
+            errors.push(...checkUxScreen(size, s.frame, s.items));
+        }
+        assert.equals('', errors.slice(0, 4).join(' | '));
+    });
+
     return suite;
 }

@@ -21,12 +21,25 @@ export interface CityListEntry {
     grain?: string;
 }
 
+/** 底部州別導覽：前一州／後一州鈕（動作 prov:id），不關名單就能換州。 */
+export interface CityListStrip {
+    prev: { id: string; name: string };
+    next: { id: string; name: string };
+    label: string;
+}
+
 export interface CityListView {
     title: string;
     cities: readonly CityListEntry[];
     page: number;
     back: string;
     empty: string;
+    strip?: CityListStrip;
+}
+
+/** 州別導覽列高度：至少 44，縮放後點擊區不低於 44。 */
+export function cityListStripH(f: UxFrame): number {
+    return Math.max(44, Math.ceil(44 / f.scale));
 }
 
 /** 每列高度：至少 52，縮放後點擊區不低於 44。 */
@@ -34,14 +47,15 @@ export function cityListRowH(f: UxFrame): number {
     return Math.max(52, Math.ceil(48 / f.scale));
 }
 
-/** 每頁幾列：依剩餘高度算，至少 1 列。 */
-export function cityListPerPage(width: number, height: number, insets?: UxInsets): number {
+/** 每頁幾列：依剩餘高度算，至少 1 列；有州別導覽列時多留一條。 */
+export function cityListPerPage(width: number, height: number, insets?: UxInsets, stripped = false): number {
     const f = uxFrame(width, height, insets);
     const rowH = cityListRowH(f);
     const gap = 8;
     const headerH = f.portrait ? 58 : 122;
+    const stripRoom = stripped ? cityListStripH(f) + gap : 0;
     // 留出底部換頁列與標題列的空間，列不能蓋到換頁列
-    const room = f.safe.h - headerH - (f.portrait ? 12 : 24) - (f.portrait ? 8 : 28) - rowH;
+    const room = f.safe.h - headerH - (f.portrait ? 12 : 24) - (f.portrait ? 8 : 28) - rowH - stripRoom;
     return Math.max(1, Math.floor(room / (rowH + gap)));
 }
 
@@ -67,7 +81,7 @@ export function cityListScreen(width: number, height: number, view: CityListView
     out.push({ k: 'button', name: 'BtnCityListBack', action: 'back', style: 'dark', label: '×', size: p ? 22 : 32, x: x + w - pad - closeW, y: y + (headH - hit) / 2, w: closeW, h: hit });
     out.push({ k: 'text', text: view.title, size: p ? 18 : 44, color: 'cream', bold: true, x: x + pad, y, w: w - pad * 2 - closeW - gap, h: headH, valign: 'middle' });
 
-    const perPage = cityListPerPage(width, height, insets);
+    const perPage = cityListPerPage(width, height, insets, !!view.strip);
     const pages = cityListPages(view.cities.length, perPage);
     const page = Math.min(Math.max(0, view.page), pages - 1);
     const slice = view.cities.slice(page * perPage, page * perPage + perPage);
@@ -90,6 +104,19 @@ export function cityListScreen(width: number, height: number, view: CityListView
         out.push({ k: 'button', name: `BtnCityList_${c.id}`, action: `city:${c.id}`, style: 'dark', label: '前往', size: p ? 15 : 30, x: x + w - pad - goW - 6, y: cy + 2, w: goW, h: rowH - 4 });
         cy += rowH + gap;
     }
-    uxPager(f, out, { x: x + pad, y: y + h - pad - rowH, w: w - pad * 2, h: rowH }, page, pages, 'CityListPager');
+    const pagerY = y + h - pad - rowH;
+    if (view.strip) {
+        // 州別導覽：左右各一鈕（前一州／後一州），中間小字標示，位於換頁列上方
+        const sh = cityListStripH(f);
+        const sy = pagerY - gap - sh;
+        const mid = p ? 96 : 160;
+        const sideW = Math.floor((w - pad * 2 - mid - gap * 2) / 2);
+        const labelSize = Math.max(p ? 13 : 26, Math.ceil(13 / f.scale));
+        const s = view.strip;
+        out.push({ k: 'button', name: 'BtnCityListPrev', action: `prov:${s.prev.id}`, style: 'dark', label: `‹ ${s.prev.name}`, size: p ? 15 : 30, x: x + pad, y: sy, w: sideW, h: sh });
+        out.push({ k: 'text', text: s.label, size: labelSize, color: 'dim', align: 'center', x: x + pad + sideW + gap, y: sy, w: mid, h: sh, valign: 'middle' });
+        out.push({ k: 'button', name: 'BtnCityListNext', action: `prov:${s.next.id}`, style: 'dark', label: `${s.next.name} ›`, size: p ? 15 : 30, x: x + pad + sideW + gap + mid + gap, y: sy, w: sideW, h: sh });
+    }
+    uxPager(f, out, { x: x + pad, y: pagerY, w: w - pad * 2, h: rowH }, page, pages, 'CityListPager');
     return { frame: f, items: out, pages };
 }
