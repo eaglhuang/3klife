@@ -50,7 +50,9 @@ import {
 
 /** 設計單位→畫面倍率（模組層取 cc view；refreshStatusIcons 的參數名是 view，不能在那裡直接用） */
 function designToScreenScale(): number {
-  return view.getScaleX();
+  // view.getScaleX() 含 devicePixelRatio（實測 1.25 時＝CSS倍率×1.25），要換回 CSS px
+  const dpr = (globalThis as { devicePixelRatio?: number }).devicePixelRatio || 1;
+  return view.getScaleX() / dpr;
 }
 import { BattleTactic, EVENT_NAMES, Faction, GAME_CONFIG, TroopType } from "../../core/config/Constants";
 import { GeneralUnit } from "../../core/models/GeneralUnit";
