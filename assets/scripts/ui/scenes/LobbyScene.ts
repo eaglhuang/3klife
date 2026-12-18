@@ -486,6 +486,8 @@ import { LongevityPillController } from '../core/LongevityPillController';
 import { LobbyRecordsPanels } from './lobby/LobbyRecordsPanels';
 import { breedText, toastPregnantMother, seasonClockOf, seasonText, applySubMenuLayout, alignSubMenuToHall } from './lobby/LobbySceneHelpers';
 const { ccclass } = _decorator;
+/** 成就給傳承卡抽券旗標（預設關）；開啟時才呼叫 globalThis 上的可選掛鉤，未註冊則不做事 */
+const LINEAGE_TICKET_ON_ACHIEVEMENT_ENABLED = false;
 
 
 
@@ -2154,6 +2156,7 @@ export class LobbyScene extends Component {
             if (result && host) this._bringNodeToFront(host.node);
             if (result) {
                 const fresh = await this._settleAcademyAchievements(snapshot, result.grade, houseLearningLevel(readHouseLearningState(result.general.houseLearning)));
+                if (LINEAGE_TICKET_ON_ACHIEVEMENT_ENABLED) (globalThis as { __grantLineageTicketOnAchievement?: (newIds: readonly string[]) => void }).__grantLineageTicketOnAchievement?.(fresh);
                 this._showAcademyRunRecap(snapshot, result.grade, fresh);
             }
         } finally {
