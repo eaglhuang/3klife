@@ -1545,6 +1545,20 @@
             "canvas": "1024x1536 RGBA",
             "sourceStanding": "standing/lu_ling_qi__呂玲綺__standing_0008.png",
             "note": "Codex 新候選，與 standing_0008 同批收件；alpha 最大 254 與既有版本一致，未改像素。"
+          },
+          {
+            "version": "0010",
+            "file": "battle/lu_ling_qi__呂玲綺__battle_0010.png",
+            "status": "review-pending",
+            "sha256": "323d9996c74fdab66b4b9da5cece3b428f60288f4f42f6ce002e50be6dea2d33",
+            "canvas": "1024x1536 RGBA",
+            "weaponClass": "方天畫戟",
+            "poseLabel": "低重心前踏，雙手斜向上前刺",
+            "sourceStanding": "standing/lu_ling_qi__呂玲綺__standing_0002.png",
+            "method": "Imagegen battle candidate using integrated standing_0002 as identity and costume reference; previous battle_0009 used only for pose direction.",
+            "weaponShaftAxis": "fine straight-line check from butt to head socket; continuous rigid shaft",
+            "qc": "128px and 250px previews checked; head near horizontal center, both legs and boots visible, weapon fully in frame, transparent alpha verified.",
+            "note": "New candidate for the previously missing battle item. No approved standing/avatar asset was changed."
           }
         ]
       },
@@ -1728,6 +1742,25 @@
               "width": 235,
               "height": 235
             }
+          },
+          {
+            "version": "0009",
+            "file": "small_avatars/lu_ling_qi__呂玲綺__small_avatar_0009.png",
+            "status": "review-pending",
+            "sha256": "77b8e1c02b51bb79c7df0359c4e9e8a484d12eb431f4504ab43f3130069b7100",
+            "canvas": "256x256 RGBA",
+            "sourceStanding": "standing/lu_ling_qi__呂玲綺__standing_0002.png",
+            "method": "crop-only from standing_0002; cropBox [332,0,360,360] in 1024x1536 source; premultiplied Lanczos resize; no redraw or retouch",
+            "cropBox": {
+              "x": 332,
+              "y": 0,
+              "width": 360,
+              "height": 360
+            },
+            "headHeightRatioEstimate": 0.71,
+            "headCenterOffsetPct": 0.0,
+            "faceHeightRatioEstimate": 0.39,
+            "note": "依 PM 2026-12-18 裁定，維持頭部 70–75% 比例，裁去高馬尾末端；只取 approved standing_0002 原像素，待審。"
           }
         ]
       },
