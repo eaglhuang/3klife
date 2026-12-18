@@ -2299,9 +2299,13 @@ export class LifeProtoScene extends Component {
         services().event.emit('SHOW_TOAST', { message: msg, duration: 3 });
     }
 
-    /** 進去談事：hook，玩法本體未做，目前只給佔位提示 */
+    /** 進去談事：最簡佔位對話，不接府庫；玩法本體之後再做 */
     private onBankTalkHook(): void {
-        services().event.emit('SHOW_TOAST', { message: this.tOrZh('life.bank.talk_soon', '錢莊玩法尚未開放'), duration: 2 });
+        this.openInfoPanel(SHOP_PANEL, {
+            title: this.t('life.scene.mkt_bank'),
+            body: this.tOrZh('life.bank.talk_body', '掌櫃：錢莊的帳目還在整理，改日再來談事吧。'),
+            buttons: [{ label: this.t('life.street_shop.close') }],
+        });
     }
 
     /** 逛街買東西：直接用雜貨鋪既有的商店面板與控制器（商品資料 grocery-shop.json），不另造 */
