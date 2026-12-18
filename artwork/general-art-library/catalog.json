@@ -750,6 +750,19 @@
             "canvas": "1024x1536 RGBA",
             "sourceStandingFile": "standing/bu_lian_shi__步練師__standing_0004.png",
             "note": "依 PM 複審留白提醒，等比縮小並置中，未重繪角色內容；候選待複核。"
+          },
+          {
+            "version": "0004",
+            "file": "battle/bu_lian_shi__步練師__battle_0004.png",
+            "status": "review-pending",
+            "sha256": "AA1ECE7F3CD712EBD34F33216F4121F26C4C650CAE3B10C06637E5B08B134E2E",
+            "canvas": "1024x1536 RGBA",
+            "weaponClass": "bamboo-scroll",
+            "poseLabel": "C：側步指向戰場，手持卷軸",
+            "sourceStandingFile": "standing/bu_lian_shi__步練師__standing_0002.png",
+            "method": "Image generation from integrated standing_0002 identity and costume reference; transparent background.",
+            "qc": "RGBA alpha verified; 128px and 250px previews checked for complete full-body silhouette, centered head/hair, scroll grip, pointing hand, feet and costume detail.",
+            "note": "新增候選；不切換 activeVersion、不覆蓋既有圖。"
           }
         ]
       },
@@ -898,6 +911,25 @@
             "method": "crop-only; uniform resize; no redraw",
             "qc": "125px and 250px previews checked; head centered; shoulder-line crop; same face and hairstyle as standing art.",
             "note": "依使用者要求由核定靜態原圖直接裁切，不重畫。"
+          },
+          {
+            "version": "0006",
+            "file": "small_avatars/bu_lian_shi__步練師__small_avatar_0006.png",
+            "status": "review-pending",
+            "sha256": "D80ECC45B3DD6AA354A5D02906C426D5996CEB26F1F142C7658282BB3BCC6258",
+            "canvas": "256x256 RGBA",
+            "sourceStandingVersion": "0002",
+            "sourceStandingFile": "standing/bu_lian_shi__步練師__standing_0002.png",
+            "sourceStandingSha256": "00B7D30FD3D655859FCC908246DB32C6DD116381EF657A8D7CA439AD654E6283",
+            "cropBox": {
+              "x": 354,
+              "y": 0,
+              "width": 316,
+              "height": 316
+            },
+            "method": "crop-only; uniform downscale; no redraw",
+            "qc": "125px and 250px preview checked; head centered; head outline is approximately 72% of frame height; crop reaches the shoulder line. A small part of the existing fan remains at lower right because removing it would require retouching.",
+            "note": "由已整合 standing_0002 原像素裁切的新小頭像候選；不改造型，不切換 activeVersion。"
           }
         ]
       },
@@ -929,6 +961,25 @@
               "height": 1000
             },
             "note": "由新版靜態立繪直接裁至大腿；保留相同臉髮、服裝與持卷姿勢。"
+          },
+          {
+            "version": "0003",
+            "file": "busts/bu_lian_shi__步練師__bust_0003.png",
+            "status": "review-pending",
+            "sha256": "32855E0AAD6A0A01D4A675CF065B65D39AA4695217FBBE64B1B8B386464DD79E",
+            "canvas": "512x430 RGBA",
+            "sourceStandingVersion": "0002",
+            "sourceStandingFile": "standing/bu_lian_shi__步練師__standing_0002.png",
+            "sourceStandingSha256": "00B7D30FD3D655859FCC908246DB32C6DD116381EF657A8D7CA439AD654E6283",
+            "cropBox": {
+              "x": 256,
+              "y": 0,
+              "width": 512,
+              "height": 430
+            },
+            "method": "crop-only; no redraw, rotation or rescale",
+            "qc": "125px and 250px preview checked; centered head; crop ends just below the complete chest base; original fan and holding hand are retained.",
+            "note": "由已整合 standing_0002 原像素裁切的新半身候選；不改造型，不切換 activeVersion。"
           }
         ]
       }
