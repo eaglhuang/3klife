@@ -12,12 +12,13 @@ import { RELATION_TIER_LABEL, relationTier, type RivalWorld } from '../../core/s
 import { lobbyActionLock, lockedActionLabel } from '../../core/systems/OfficerFeatureUnlocks';
 import type { CityProfile } from '../../core/city/CityProfile';
 import { resolveCityTravel, type TravelCityNode } from '../../core/city/CityTravelRange';
+import { DOJO_ENTRY_ENABLED } from '../../core/api/dojo/DojoBrowseModel';
 
 export type LobbyCategoryId = 'sortie' | 'generals' | 'domestic' | 'nurture' | 'shop';
 
 export type LobbyActionId =
     | 'battle' | 'rival' | 'floodBattle'
-    | 'generalList' | 'mercenary' | 'bonding' | 'jobChange' | 'spiritCodex' | 'honorWall'
+    | 'generalList' | 'mercenary' | 'bonding' | 'jobChange' | 'spiritCodex' | 'honorWall' | 'dojoOverview'
     | 'domestic' | 'recruitHall' | 'hallBoard' | 'sandtable' | 'governorHall' | 'prison' | 'itemBag'
     | 'nurture' | 'academy' | 'supportCard' | 'shrine' | 'relationGraph'
     | 'gacha' | 'shop' | 'warehouse' | 'seasonPass';
@@ -28,9 +29,17 @@ export interface LobbyCategoryDef {
     readonly items: readonly { readonly id: LobbyActionId; readonly label: string }[];
 }
 
+/** 武將類子功能；dojoEntry 為 true 時在榮譽牆前加「道場總覽」（DOJO_ENTRY_ENABLED） */
+export function generalsItems(dojoEntry: boolean): readonly { readonly id: LobbyActionId; readonly label: string }[] {
+    const base: { readonly id: LobbyActionId; readonly label: string }[] = [{ id: 'generalList', label: '武將名冊' }, { id: 'mercenary', label: '傭兵結義' }, { id: 'bonding', label: '結緣' }, { id: 'jobChange', label: '成人禮' }, { id: 'spiritCodex', label: '英靈' }];
+    if (dojoEntry) base.push({ id: 'dojoOverview', label: '道場總覽' });
+    base.push({ id: 'honorWall', label: '榮譽牆' });
+    return base;
+}
+
 export const LOBBY_CATEGORIES: readonly LobbyCategoryDef[] = [
     { id: 'sortie', label: '出征', items: [{ id: 'battle', label: '戰場' }, { id: 'rival', label: '外交・征伐' }, { id: 'floodBattle', label: '洪戰' }] },
-    { id: 'generals', label: '武將', items: [{ id: 'generalList', label: '武將名冊' }, { id: 'mercenary', label: '傭兵結義' }, { id: 'bonding', label: '結緣' }, { id: 'jobChange', label: '成人禮' }, { id: 'spiritCodex', label: '英靈' }, { id: 'honorWall', label: '榮譽牆' }] },
+    { id: 'generals', label: '武將', items: generalsItems(DOJO_ENTRY_ENABLED) },
     { id: 'domestic', label: '內政', items: [{ id: 'domestic', label: '內政' }, { id: 'recruitHall', label: '招賢館' }, { id: 'hallBoard', label: '任務牆' }, { id: 'sandtable', label: '天下沙盤' }, { id: 'governorHall', label: '太守府' }, { id: 'prison', label: '監獄' }] },
     { id: 'nurture', label: '培育', items: [{ id: 'nurture', label: '開獎・培育' }, { id: 'academy', label: '學府' }, { id: 'supportCard', label: '支援卡' }, { id: 'shrine', label: '祠堂' }, { id: 'relationGraph', label: '關係圖鑑' }] },
     { id: 'shop', label: '商城', items: [{ id: 'gacha', label: '轉蛋' }, { id: 'shop', label: '商店' }, { id: 'warehouse', label: '倉庫' }, { id: 'itemBag', label: '背包' }, { id: 'seasonPass', label: '通行證' }] },
