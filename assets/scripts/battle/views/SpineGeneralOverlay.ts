@@ -200,6 +200,8 @@ const sharedMissingClipLogger = new MissingClipLogger(m => UCUFLogger.warn(LogCa
 /** 武將與兵種共用的 Cocos/Spine 薄接層；素材路徑與動作皆由設定提供。 */
 export class SpineUnitOverlay {
   private readonly entries = new Map<string, Entry>();
+  /** 奧義前搖凍結名單（UltFreezeGate）：名單內單位的骨骼動畫不前進，只影響演出，不改規則 */
+  private frozenIds: ReadonlySet<string> = new Set<string>();
   /** 兄弟索引排序緩衝與上一幀順序（PROG-2-10155）：順序沒變就不重排，也不每幀配置新陣列／物件 */
   private readonly sortPool: Array<{ node: Node; y: number }> = [];
   private readonly sortItems: Array<{ node: Node; y: number }> = [];
@@ -381,9 +383,10 @@ export class SpineUnitOverlay {
       if (frozen) entry.freeze = Math.max(0, entry.freeze - dt);
       if (!controlled?.includes(id)) {
         if (entry.volley && !frozen) this.advanceVolley(entry, dt);
-        const state = entry.core.step(frozen ? 0 : dt);
+        const ultFrozen = this.frozenIds.has(id);
+        const state = entry.core.step(frozen || ultFrozen ? 0 : dt);
         this.apply(entry, state);
-        this.emitFootfalls(id, entry, state, dt);
+        if (!ultFrozen) this.emitFootfalls(id, entry, state, dt);
         if (landingPrev !== null) this.emitLandings(id, entry, state, landingPrev);
       }
     }
@@ -426,6 +429,11 @@ export class SpineUnitOverlay {
       if (ground.getSiblingIndex() !== slot) ground.setSiblingIndex(slot);
       slot += 1;
     }
+  }
+
+  /** 設定奧義前搖的凍結名單（空陣列即解除）。名單內單位的骨骼動畫暫停，其餘不受影響。 */
+  public setFrozenIds(ids: readonly string[]): void {
+    this.frozenIds = ids.length > 0 ? new Set(ids) : new Set<string>();
   }
 
   /** 指定要永遠壓在單位底下的地面層容器（PROG-2-9708） */
