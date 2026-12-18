@@ -28,6 +28,12 @@ export interface AcademySessionInput {
     canRest: boolean;
 }
 
+/** 由流程控制器的唯讀快照（AcademySessionReadout 的結構）換成畫面輸入；快照為 null 時給安全預設 */
+export function academySessionInputOf(r: { seasonNo: number; currentWeek: number; mentorName: string | null; lineText: string; canTrain: boolean; canRest: boolean } | null): AcademySessionInput {
+    if (!r) return { seasonNo: 1, currentWeek: 1, mentorName: null, dialogue: '', canTrain: false, canRest: false };
+    return { seasonNo: r.seasonNo, currentWeek: r.currentWeek, mentorName: r.mentorName, dialogue: r.lineText, canTrain: r.canTrain, canRest: r.canRest };
+}
+
 export interface SessionWeekView { label: string; stateLabel: string; state: SessionWeekState }
 
 export interface SessionButtonView { label: string; enabled: boolean }

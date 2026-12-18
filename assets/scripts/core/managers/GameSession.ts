@@ -246,6 +246,7 @@ import type { MissionDataBundle } from '../mission/MissionLoader';
 import type { IMissionService } from '../mission/service/IMissionService';
 import type { MissionHostPort, MissionSettlementInfo } from '../mission/service/MissionPorts';
 import { OfflineMissionService } from '../mission/service/OfflineMissionService';
+import { LocalMissionPort, type IMissionPort } from '../shared-base/MissionPort';
 import type { GeneralMindSave } from '../mind/MindTypes';
 import type { HallTask } from '../systems/LobbyHubSchema';
 import { appendAssignRecord, autoAssignHallTask, listAssignRecords, settleLatestAssign, settleOpenAssignsForSeason, type HallAssignOutcome, type HallAutoAssignRecord, type HallAutoAssignResult, type HallAutoAssignTaskInput } from '../systems/HallAutoAssign';
@@ -4306,6 +4307,7 @@ export class GameSession implements AcademyRecordPort {
         // 開場流程在大廳掛載之後才開新局：資料已綁定的話立刻重建任務服務與任務板，牆才不會變成空的（PROG-2-9130 建置版實測）
         this._missionPending = null;
         this._missionService = null;
+        this._missionPort = null;
         this._installMissionService();
         this.dynamicRelations.restore([]);
         this._mindWrite().reset();
@@ -6822,6 +6824,8 @@ export class GameSession implements AcademyRecordPort {
     /** 任務資料包（資料表、定義、板子規則）；LobbyScene／ServiceLoader 載入後綁定 */
     private _missionData: MissionDataBundle | null = null;
     private _missionService: OfflineMissionService | null = null;
+    /** 任務 port（共用 base）：單機版包住 _missionService；讀取端優先走這個 */
+    private _missionPort: IMissionPort | null = null;
     private _missionWallet: HallMissionWallet | null = null;
     /** 讀檔進來、等資料綁定後才能還原或遷移的存檔：v2 直接用；舊檔（hallMissions／hallIntel／hallWaitSeasons）綁定時遷移，進行中任務不遺失 */
     private _missionPending: { save: unknown; legacy: { hallMissions: unknown; hallIntel: unknown; hallWaitSeasons: unknown } | null } | null = null;
@@ -6837,6 +6841,11 @@ export class GameSession implements AcademyRecordPort {
     /** 任務服務（資料尚未綁定時為 null）；UI 與測試一律經這個接口 */
     public get missionService(): IMissionService | null {
         return this._missionService;
+    }
+
+    /** 任務 port（資料尚未綁定時為 null）；大廳讀取任務一律經這個 */
+    public get missionPort(): IMissionPort | null {
+        return this._missionPort;
     }
 
     /** 任務資料包（含牆別／主題標籤），給 UI 轉接用 */
@@ -6890,6 +6899,7 @@ export class GameSession implements AcademyRecordPort {
         }
         const service = new OfflineMissionService(data, this._missionHost(), snapshot, this._missionSeedNow());
         this._missionService = service;
+        this._missionPort = new LocalMissionPort(service);
         // 讀回的 v2 存檔照原樣還原，不補板：板子的補充只在換季結算（refill）與新局／舊檔遷移時發生，
         // 否則派出任務後讀檔會多冒出一張任務卡，與存檔前的牆不一致
         if (!snapshot || changed) {
