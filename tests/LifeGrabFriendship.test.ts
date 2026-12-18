@@ -5,7 +5,7 @@
  * 累計值寫進 FriendshipService（存檔走既有 friendships 欄位）。
  */
 import { assert, TestSuite } from './TestRunner';
-import { FriendshipService } from '../assets/scripts/core/services/FriendshipService';
+import { FriendshipService, friendshipTierOf } from '../assets/scripts/core/services/FriendshipService';
 import { FriendshipActionEngine, normalizeFriendshipActionTable } from '../assets/scripts/core/systems/FriendshipActionEngine';
 
 function loadTable() {
@@ -48,6 +48,19 @@ export function createLifeGrabFriendshipSuite(): TestSuite {
         for (let i = 0; i < 3; i++) engine.apply({ actionId: 'life_grab_talk', generalId: 'caocao', season: 1 });
         const next = engine.apply({ actionId: 'life_grab_talk', generalId: 'caocao', season: 2 });
         assert.isTrue(next.applied, '新季應可再加分');
+    });
+
+    suite.test('五階：負值歸陌生，0～100 每 20 分一階，邊界正確', () => {
+        assert.equals(friendshipTierOf(-100), 'stranger');
+        assert.equals(friendshipTierOf(-1), 'stranger');
+        assert.equals(friendshipTierOf(0), 'stranger');
+        assert.equals(friendshipTierOf(19), 'stranger');
+        assert.equals(friendshipTierOf(20), 'acquaintance');
+        assert.equals(friendshipTierOf(40), 'friend');
+        assert.equals(friendshipTierOf(60), 'sworn_close');
+        assert.equals(friendshipTierOf(80), 'golden_orchid');
+        assert.equals(friendshipTierOf(100), 'golden_orchid');
+        assert.equals(friendshipTierOf(250), 'golden_orchid');
     });
 
     return suite;
