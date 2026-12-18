@@ -59,6 +59,10 @@ import { installSeasonShowDemoHook, runSeasonShowDemo } from './SeasonShowEntry'
 import { isSeasonAutoShowOn, setSeasonAutoShowOn } from './SeasonAutoShowPref';
 import { WorldMapEntry } from './WorldMapEntry';
 import { buildShowScript, type ShowScriptInput } from '../../core/world/SeasonShowStage';
+import { openCityCardPage } from '../coreux/CityCardEntry';
+import type { CityCardLabels } from '../coreux/CityCardModel';
+import { citiesOfProvince, frontierCardInput, frontierCardOn, nearestFrontier, type FrontierPoint } from './WorldMapPickModel';
+import raidsJson from '../../../resources/data/frontier-raids.provisional.json';
 
 const { ccclass } = _decorator;
 
@@ -745,12 +749,71 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         if (!ui || !this._cities) return;
         const local = ui.convertToNodeSpaceAR(new Vec3(uiX, uiY, 0));
         const scale = this._fit * this._zoom;
+        if (frontierCardOn() && this._openFrontierCard(local.x, local.y, PICK_RADIUS_PX / scale)) return;
         const city = this._cities.nearestCity(local.x, local.y, PICK_RADIUS_PX / scale);
         if (!city) {
             this._hideCard();
             return;
         }
+        if (this._openCityCardPage(city)) return;
         this._showCard(city);
+    }
+
+    /** 點邊疆部族剪影：最近且在半徑內就開部族說明卡（沿用城池卡模板），回傳是否承接。 */
+    private _openFrontierCard(x: number, y: number, radius: number): boolean {
+        const pts: FrontierPoint[] = [];
+        for (const id of Object.keys(TRIBE_NAMES)) {
+            const p = this.frontierPoint(id);
+            if (p) pts.push({ id, x: (p.x - 0.5) * MAP_W, y: (0.5 - p.y) * MAP_H });
+        }
+        const hit = nearestFrontier(x, y, pts, radius);
+        if (!hit) return false;
+        const tribe = (raidsJson as { tribes: Record<string, { provinces: string[] }> }).tribes[hit];
+        const provs = (tribe?.provinces ?? []).map((pid) => {
+            const pr = PROVINCES.find((q) => q.id === pid);
+            return pr ? tr(`world.province.${pr.id}`, pr.name) : pid;
+        });
+        const input = frontierCardInput(TRIBE_NAMES[hit] ?? hit, provs, []);
+        const page = openCityCardPage(this.node, { input, labels: this._cardLabels(), enabled: true, onClosed: () => { this._selected = null; } });
+        return page !== null;
+    }
+
+    /** 說明卡文字（城池與邊疆部族共用）。 */
+    private _cardLabels(): CityCardLabels {
+        return {
+                owner: tr('world.map.card.owner', '持有'),
+                ownerNone: tr('world.map.owner.none', '無主'),
+                ownerSome: tr('world.map.owner.some', '有主'),
+                province: tr('world.map.card.province', '州'),
+                exiled: tr('world.map.card.exiled', '流亡君主駐此'),
+                sub: tr('world.map.card.sub', '城池說明'),
+                back: tr('world.map.card.back', '返回'),
+                history: tr('world.map.card.history', '易主與邊境紀錄'),
+                older: tr('world.map.card.older', '更早 {n} 則未列'),
+        };
+    }
+
+    /** 點城說明卡新頁（開關預設關）：開著時承接並回傳 true，關著回 false 走舊卡。只整理現有資料，不新增事實。 */
+    private _openCityCardPage(city: WorldCity): boolean {
+        const owner = this._owners.get(city.id);
+        const prov = PROVINCES.find((p) => p.id === city.province);
+        const hist = this._history.get(city.id) ?? [];
+        const lord = exiledLordAt(this._exiled, city.province);
+        const frontierLines = this._frontierRecent.get(city.id) ?? [];
+        const page = openCityCardPage(this.node, {
+            input: {
+                name: cityName(city),
+                ownerName: owner?.name ?? null,
+                hasOwner: !!owner,
+                province: prov ? tr(`world.province.${prov.id}`, prov.name) : city.province,
+                exiledLord: lord ? (nationName(lord) ?? lord) : null,
+                lines: [...frontierLines, ...hist],
+            },
+            labels: this._cardLabels(),
+            onClosed: () => { this._selected = null; },
+        });
+        if (page) this._selected = city;
+        return page !== null;
     }
 
     private _showCard(city: WorldCity): void {
