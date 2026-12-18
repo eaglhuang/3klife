@@ -1,0 +1,40 @@
+{
+  "task": "PR-4953",
+  "requests": [
+    {
+      "key": "shopChoose.tab.voucher",
+      "zhTW": "傳承券",
+      "screen": "shop-choose",
+      "maxWidth": 6,
+      "note": "商城分頁按鈕文字（傳承券分頁）；短名詞，不加標點。"
+    },
+    {
+      "key": "shopChoose.tab.general",
+      "zhTW": "武將",
+      "screen": "shop-choose",
+      "maxWidth": 4,
+      "note": "商城分頁按鈕文字（武將分頁）；短名詞，不加標點。"
+    },
+    {
+      "key": "shopChoose.tab.item",
+      "zhTW": "道具",
+      "screen": "shop-choose",
+      "maxWidth": 4,
+      "note": "商城分頁按鈕文字（道具分頁）；短名詞，不加標點。"
+    },
+    {
+      "key": "shopChoose.tab.appearance",
+      "zhTW": "外觀",
+      "screen": "shop-choose",
+      "maxWidth": 4,
+      "note": "商城分頁按鈕文字（外觀分頁）；短名詞，不加標點。"
+    },
+    {
+      "key": "shopChoose.gem",
+      "zhTW": "靈玉：{0}",
+      "screen": "shop-choose",
+      "maxWidth": 8,
+      "note": "商城右上付費貨幣餘額，{0} 為千分位數字；冒號沿用全形。付費貨幣名稱統一為靈玉。"
+    }
+  ]
+}
