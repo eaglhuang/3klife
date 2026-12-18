@@ -10,6 +10,9 @@ import { UxPage } from '../coreux/UxPage';
 /** 開關預設值：關。之後由版本旗標或設定決定。 */
 export const WORLD_MAP_CITY_LIST_DEFAULT = false;
 
+/** 橫屏雙欄開關預設值：關（開了才分兩欄，直屏永遠單欄）。 */
+export const WORLD_MAP_CITY_LIST_TWO_COL_DEFAULT = false;
+
 export function cityListEntryOn(enabled?: boolean): boolean {
     return enabled ?? WORLD_MAP_CITY_LIST_DEFAULT;
 }
@@ -23,6 +26,8 @@ export interface CityListEntryHost {
     enabled?: boolean;
     /** 州別導覽列（底部前一州／後一州）；不給就不顯示 */
     strip?: CityListStrip;
+    /** 橫屏雙欄；不給就用 WORLD_MAP_CITY_LIST_TWO_COL_DEFAULT */
+    twoColumn?: boolean;
     /** 換州：不關名單，回傳新州的名單與導覽；回 null 維持原畫面 */
     switchProvince?: (provId: string) => { title: string; cities: readonly CityListEntry[]; strip: CityListStrip } | null;
     /** 點城：先關名單，再呼叫此函式（由呼叫端開城池卡） */
@@ -45,7 +50,7 @@ export function openCityListPage(parent: Node, host: CityListEntryHost): UxPage 
         host.onClosed?.();
     };
     const ux: UxPage = new UxPage(parent, 'CityListPage', ({ width, height, insets }) => {
-        const s = cityListScreen(width, height, { title: cur.title, cities: cur.cities, page, back: host.back, empty: host.empty, strip: cur.strip }, insets);
+        const s = cityListScreen(width, height, { title: cur.title, cities: cur.cities, page, back: host.back, empty: host.empty, strip: cur.strip, twoColumn: host.twoColumn ?? WORLD_MAP_CITY_LIST_TWO_COL_DEFAULT }, insets);
         lastPages = s.pages;
         page = Math.min(page, lastPages - 1);
         return { frame: s.frame, items: s.items };

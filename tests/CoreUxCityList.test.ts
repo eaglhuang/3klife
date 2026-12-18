@@ -97,6 +97,37 @@ export function createCoreUxCityListSuite(): TestSuite {
         assert.equals(true, cityListPerPage(844, 390, undefined, true) <= cityListPerPage(844, 390));
     });
 
+    suite.test('橫屏雙欄：前兩城同一列、分在左右兩欄', () => {
+        const s = cityListScreen(844, 390, { ...view, twoColumn: true });
+        const a = s.items.find((i) => i.k === 'button' && (i as { name: string }).name === 'BtnCityList_c0') as { x: number; y: number };
+        const b = s.items.find((i) => i.k === 'button' && (i as { name: string }).name === 'BtnCityList_c1') as { x: number; y: number };
+        assert.equals(a.y, b.y);
+        assert.equals(true, b.x > a.x + 100);
+    });
+
+    suite.test('雙欄一頁的城數是單欄的兩倍', () => {
+        const single = cityListScreen(844, 390, view);
+        const double = cityListScreen(844, 390, { ...view, twoColumn: true });
+        const btns = (s: ReturnType<typeof cityListScreen>) => s.items.filter((i) => i.k === 'button' && (i as { name: string }).name.startsWith('BtnCityList_')).length;
+        assert.equals(btns(single) * 2, btns(double));
+    });
+
+    suite.test('直屏忽略雙欄設定，仍單欄', () => {
+        const s = cityListScreen(390, 844, { ...view, twoColumn: true });
+        const a = s.items.find((i) => i.k === 'button' && (i as { name: string }).name === 'BtnCityList_c0') as { x: number; y: number };
+        const b = s.items.find((i) => i.k === 'button' && (i as { name: string }).name === 'BtnCityList_c1') as { x: number; y: number };
+        assert.equals(a.x, b.x);
+    });
+
+    suite.test('有雙欄時各尺寸排版檢查通過', () => {
+        const errors: string[] = [];
+        for (const size of UX_TEST_SIZES) {
+            const s = cityListScreen(size.w, size.h, { ...stripView, twoColumn: true }, size.insets);
+            errors.push(...checkUxScreen(size, s.frame, s.items));
+        }
+        assert.equals('', errors.slice(0, 4).join(' | '));
+    });
+
     suite.test('有州別導覽時各尺寸排版檢查通過', () => {
         const errors: string[] = [];
         for (const size of UX_TEST_SIZES) {

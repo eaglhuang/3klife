@@ -35,6 +35,8 @@ export interface CityListView {
     back: string;
     empty: string;
     strip?: CityListStrip;
+    /** 橫屏雙欄（旗標預設關）；直屏不論給什麼都單欄 */
+    twoColumn?: boolean;
 }
 
 /** 州別導覽列高度：至少 44，縮放後點擊區不低於 44。 */
@@ -81,28 +83,38 @@ export function cityListScreen(width: number, height: number, view: CityListView
     out.push({ k: 'button', name: 'BtnCityListBack', action: 'back', style: 'dark', label: '×', size: p ? 22 : 32, x: x + w - pad - closeW, y: y + (headH - hit) / 2, w: closeW, h: hit });
     out.push({ k: 'text', text: view.title, size: p ? 18 : 44, color: 'cream', bold: true, x: x + pad, y, w: w - pad * 2 - closeW - gap, h: headH, valign: 'middle' });
 
-    const perPage = cityListPerPage(width, height, insets, !!view.strip);
+    // 橫屏雙欄：每列高度不變，一頁的城數乘以欄數
+    const cols = view.twoColumn && !p ? 2 : 1;
+    const perPage = cityListPerPage(width, height, insets, !!view.strip) * cols;
     const pages = cityListPages(view.cities.length, perPage);
     const page = Math.min(Math.max(0, view.page), pages - 1);
     const slice = view.cities.slice(page * perPage, page * perPage + perPage);
-    let cy = y + headH + (p ? 12 : 24);
+    const cy = y + headH + (p ? 12 : 24);
     if (slice.length === 0) {
         out.push({ k: 'text', text: view.empty, size: 15, color: 'dim', align: 'center', x: x + pad, y: cy, w: w - pad * 2, h: 30 });
     }
     // 每列：勢力色點、城名、兵糧簡述、右側前往鈕（文字占剩下的寬度，不蓋到鈕）
-    const goW = p ? 84 : 120;
-    const textW = w - pad * 2 - 36 - goW - 12;
+    const colGap = 8;
+    const colW = (w - pad * 2 - (cols - 1) * colGap) / cols;
+    const wide = cols > 1;
+    // 雙欄的前往鈕寬度依縮放算，不低於 48 個縮放後像素（點擊區 ≥ 44）
+    const goW = wide ? Math.max(96, Math.ceil(48 / f.scale)) : p ? 84 : 120;
+    const textW = colW - 36 - goW - 12;
     const nameW = Math.floor(textW * 0.5);
     const grainW = textW - nameW;
     // 縮放後不低於 12px（與排版檢查一致）
-    const grainSize = Math.max(p ? 14 : 26, Math.ceil(13 / f.scale));
-    for (const c of slice) {
-        out.push({ k: 'box', style: 'row', x: x + pad, y: cy, w: w - pad * 2, h: rowH });
-        out.push({ k: 'dot', x: x + pad + 12, y: cy + rowH / 2 - 6, w: 12, h: 12, color: c.color ?? '#9A8F7A' });
-        out.push({ k: 'text', text: c.name, size: p ? 17 : 34, color: 'cream', bold: true, x: x + pad + 36, y: cy, w: nameW, h: rowH, valign: 'middle' });
-        out.push({ k: 'text', text: c.grain ?? CITY_LIST_GRAIN_EMPTY, size: grainSize, color: 'dim', x: x + pad + 36 + nameW, y: cy, w: grainW, h: rowH, valign: 'middle' });
-        out.push({ k: 'button', name: `BtnCityList_${c.id}`, action: `city:${c.id}`, style: 'dark', label: '前往', size: p ? 15 : 30, x: x + w - pad - goW - 6, y: cy + 2, w: goW, h: rowH - 4 });
-        cy += rowH + gap;
+    const grainSize = Math.max(p ? 14 : wide ? 20 : 26, Math.ceil(13 / f.scale));
+    const nameSize = Math.max(wide ? 26 : p ? 17 : 34, Math.ceil(13 / f.scale));
+    const goSize = wide ? 24 : p ? 15 : 30;
+    for (let i = 0; i < slice.length; i++) {
+        const c = slice[i];
+        const cx = x + pad + (i % cols) * (colW + colGap);
+        const ry = cy + Math.floor(i / cols) * (rowH + gap);
+        out.push({ k: 'box', style: 'row', x: cx, y: ry, w: colW, h: rowH });
+        out.push({ k: 'dot', x: cx + 12, y: ry + rowH / 2 - 6, w: 12, h: 12, color: c.color ?? '#9A8F7A' });
+        out.push({ k: 'text', text: c.name, size: nameSize, color: 'cream', bold: true, x: cx + 36, y: ry, w: nameW, h: rowH, valign: 'middle' });
+        out.push({ k: 'text', text: c.grain ?? CITY_LIST_GRAIN_EMPTY, size: grainSize, color: 'dim', x: cx + 36 + nameW, y: ry, w: grainW, h: rowH, valign: 'middle' });
+        out.push({ k: 'button', name: `BtnCityList_${c.id}`, action: `city:${c.id}`, style: 'dark', label: '前往', size: goSize, x: cx + colW - goW - 6, y: ry + 2, w: goW, h: rowH - 4 });
     }
     const pagerY = y + h - pad - rowH;
     if (view.strip) {
