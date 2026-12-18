@@ -35,6 +35,20 @@
       "screen": "life",
       "maxWidth": 14,
       "note": "技能玩法沒有入口時的佔位提示"
+    },
+    {
+      "key": "life.workshop.choice.work_desc",
+      "zhTW": "打工賺錢：消耗 {0} 行動點，金 +{1}，經驗 +{2}",
+      "screen": "life",
+      "maxWidth": 40,
+      "note": "工坊選單正文：打工說明；{0}行動點、{1}金、{2}經驗"
+    },
+    {
+      "key": "life.workshop.choice.play_desc",
+      "zhTW": "進去玩技能：進入鍛造小遊戲，練習鍛造",
+      "screen": "life",
+      "maxWidth": 40,
+      "note": "工坊選單正文：進去玩技能說明"
     }
   ]
 }

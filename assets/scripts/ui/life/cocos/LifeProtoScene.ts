@@ -2385,9 +2385,14 @@ export class LifeProtoScene extends Component {
         if (choices.length === 0) { this.openShopEntry(venueId); return; }
         const work = workshopRuleOf(venueId);
         if (LIFE_NEW_WORKSHOP_CARDS && a && work) { this.openWorkshopCards(a, venueId, work); return; }
+        // 工坊（UX 圖 1408 二選一）：正文寫清兩個選項的說明與行動點成本，數值用實作值
+        const workBody = work
+            ? `${this.tOrZh('life.workshop.choice.work_desc', '打工賺錢：消耗 {0} 行動點，金 +{1}，經驗 +{2}')
+                .replace('{0}', String(work.actionPointCost)).replace('{1}', String(work.goldReward)).replace('{2}', String(work.exp))}\n${this.tOrZh('life.workshop.choice.play_desc', '進去玩技能：進入鍛造小遊戲，練習鍛造')}`
+            : this.tr('life.shop.choice.body', '要做什麼？');
         this.openInfoPanel(SHOP_PANEL, {
             title: this.t(`life.scene.${venueId}`),
-            body: `${this.tr('life.shop.choice.body', '要做什麼？')}\n${this.tr('life.wallet.held', '持有金幣 {0} 金', String(this.groceryWalletPort().balance('gold')))}`,
+            body: `${workBody}\n${this.tr('life.wallet.held', '持有金幣 {0} 金', String(this.groceryWalletPort().balance('gold')))}`,
             buttons: [...choices, { label: this.t('life.street_shop.close') }],
         });
     }
