@@ -19,6 +19,7 @@ import { hiddenFactorLine } from '../../core/HiddenFactorText';
 import { FactorMaskPresenter } from '../../../core/systems/FactorMaskState';
 import { openLineageCardGacha } from '../lineage/LineageCardDrawOpener';
 import { lineageHouseViewModelFor, lineageTreeViewModelFor, paintLineagePages } from '../lineage/LineagePagesView';
+import { LOCAL_FAKE_DOJO_IDS, localFakeDojoPort } from '../../../core/api/dojo/LocalFakeDojoTable';
 import { UCUFLogger, LogCategory } from '../../../core/utils/UCUFLogger';
 import { services } from '../../../core/managers/ServiceLoader';
 import { factorDetailVisible } from '../../../core/systems/FamilyMilestone';
@@ -133,6 +134,8 @@ export class GeneralDetailBloodlineChild extends ChildPanelBase {
             houseVm: lineageHouseViewModelFor(cfg.id, cfg.name),
             translate: (key) => this.t(key),
             onDrawLineageCard: openLineageCardGacha,
+            dojoPort: localFakeDojoPort(),
+            dojoIds: LOCAL_FAKE_DOJO_IDS,
         });
     }
 
