@@ -15630,6 +15630,23 @@
               799
             ],
             "note": "Geometric crop only; original character design unchanged."
+          },
+          {
+            "version": "0002",
+            "file": "bust/cao_hua__曹華__bust_0002.png",
+            "status": "review-pending",
+            "sha256": "0D49DFF2379A8E2029584A78C63EBD7855C0E5EF96CDCAAC4EA5B7C70B8EC434",
+            "canvas": "512x500 RGBA",
+            "sourceStanding": "standing/cao_hua__曹華__standing_0002.png",
+            "sourceStandingSha256": "584595F403BE346E7B3EA76C8461BFED7BCCB7011B07AB25003CA1D5FF654B88",
+            "cropBox": [
+              256,
+              0,
+              512,
+              500
+            ],
+            "method": "crop-only; no redraw, rotation or rescale",
+            "note": "由已整合 standing_0002 原像素裁至完整胸線底部；保留原髮型、服裝及手持銅鏡，不切換 activeVersion。"
           }
         ],
         "activeVersion": "0001",
