@@ -471,6 +471,9 @@ import { LobbyStorageWire } from './lobby/LobbyStorageWire';
 import { needsOriginPick, openOriginRegionPick } from '../coreux/OriginRegionOpening';
 import type { OriginPickPage } from '../coreux/OriginPickPage';
 import { EpiphanyCardPage } from '../coreux/EpiphanyCardPage';
+import { ACADEMY_SESSION_PORTRAIT_ON, openAcademySessionPage } from '../coreux/AcademySessionPage';
+import { academySessionInputOf } from '../coreux/AcademySessionPageModel';
+import type { UxPage } from '../coreux/UxPage';
 import { RecruitPage } from '../coreux/RecruitPage';
 import { lifeAreaOf, lifeSnapshotNow } from '../coreux/RecruitAreas';
 import { createRecruitHost, recruitLegacyFlag } from '../coreux/RecruitLobbyWire';
@@ -555,6 +558,8 @@ export class LobbyScene extends Component {
     /** 結業結算進行中（防重入，PROG-2-9211） */
     private _academyGraduating = false;
     private _academyTacticNames: ReadonlyMap<string, string> | null = null;
+    /** 學府上課直屏（coreux）頁；旗標關時恆為 null */
+    private _academySessionPage: UxPage | null = null;
     /** 學府入學與 36 回合修業畫面（PROG-2-9189） */
     private _academyFlow: AcademyFlowController<UIScreenPreviewHost> | null = null;
     /** 學府入學的「前往商城」開著商城中（關閉時回入學畫面） */
@@ -2029,7 +2034,11 @@ export class LobbyScene extends Component {
                 audio: services().audio,
             }),
             onInheritDraw: (before, after, ancestorName) => { this.showAcademyInheritDraw(before, after, ancestorName); },
-            apply: (host, view) => { if (host.binder) applyFlowView(host.binder, view); },
+            apply: (host, view) => {
+                // 直屏旗標開：學府上課改由 coreux 頁顯示（旗標關時整段不走）
+                if (ACADEMY_SESSION_PORTRAIT_ON && host === this._academyFlow?.sessionHost) { this._syncAcademySessionPage(host); return; }
+                if (host.binder) applyFlowView(host.binder, view);
+            },
             bringToFront: (host) => this._bringNodeToFront(host.node),
             lookup: () => (key: string): string => services().i18n.t(key),
             toast: (message) => { services().event.emit('SHOW_TOAST', { message, duration: 2.5 }); },
@@ -8369,6 +8378,33 @@ export class LobbyScene extends Component {
 
         this._missionDetailDialogPanel = panelNode.getComponent(LobbyMissionDetailDialogComposite) ?? panelNode.addComponent(LobbyMissionDetailDialogComposite);
         panelNode.active = false;
+    }
+
+    /**
+     * 直屏旗標開：學府上課改用 coreux 頁（AcademySessionPage）。流程每次刷新（開啟、動作後）都會經 apply 進來：
+     * 第一次開頁，之後重畫；ui-spec host 一律隱藏。動作一律走流程公開方法，沒選課的修習按鈕由 canTrain=false 擋住。
+     */
+    private _syncAcademySessionPage(host: UIScreenPreviewHost): void {
+        host.node.active = false;
+        const flow = this._academyFlow;
+        if (!flow) return;
+        if (!flow.sessionReadout) {
+            if (this._academySessionPage) { this._academySessionPage.hide(); this._academySessionPage.node.destroy(); this._academySessionPage = null; }
+            return;
+        }
+        if (this._academySessionPage) { this._academySessionPage.render(); return; }
+        this._academySessionPage = openAcademySessionPage(this.node, {
+            load: () => academySessionInputOf(flow.sessionReadout),
+            lookup: (key) => { const v = services().i18n.t(key); return v && v !== key ? v : undefined; },
+            onAct: (kind) => {
+                if (kind === 'rest') { void flow.act({ actionType: 'REST' }); return; }
+                const stat = flow.sessionReadout?.selected;
+                if (stat) void flow.act({ actionType: 'TRAIN', targetStat: stat });
+            },
+            onLeave: () => { void flow.leave(); },
+            onClosed: () => { this._academySessionPage = null; },
+            bringToFront: (node) => this._bringNodeToFront(node),
+        }, true);
     }
 
     private async _mountPreviewScreenHost(

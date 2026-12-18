@@ -159,6 +159,21 @@ export interface AcademyHostLike {
     node: { active: boolean };
 }
 
+/** sessionReadout 的回傳（唯讀，給 coreux 修業頁） */
+export interface AcademySessionReadout {
+    /** 第幾季（從 1 起） */
+    seasonNo: number;
+    /** 本季第幾週（1～4） */
+    currentWeek: number;
+    mentorName: string | null;
+    /** 目前修業台詞泡泡的句子（空字串＝沒有） */
+    lineText: string;
+    /** 已選中的課程（修習要用的 targetStat）；沒選為 null */
+    selected: AcademyStatKey | null;
+    canRest: boolean;
+    canTrain: boolean;
+}
+
 export interface AcademyButtonBinding {
     buttonId: string;
     handler: () => void;
@@ -2112,6 +2127,26 @@ export class AcademyFlowController<H extends AcademyHostLike> {
 
     public get mode(): AcademySessionMode {
         return this._mode;
+    }
+
+    /**
+     * 唯讀快照（coreux 修業頁用，PROG-2-xxxx 直屏接線）：只讀、不改狀態；沒有進行中的修業回 null。
+     * 修習需要的課程是目前選中的課（tapCourse 第一下的選取）；沒選中時 canTrain 為 false。
+     */
+    public get sessionReadout(): AcademySessionReadout | null {
+        const snap = this._snapshot();
+        if (!snap) return null;
+        const tps = ACADEMY_GROWTH_RULES.seasonEvent.turnsPerSeason;
+        const idle = this._mode === 'idle' && !this._busy;
+        return {
+            seasonNo: Math.floor((snap.currentTurn - 1) / tps) + 1,
+            currentWeek: Math.min(4, ((snap.currentTurn - 1) % tps) + 1),
+            mentorName: yingchuanStateOf(snap as AcademyStateSnapshot).mentors[0]?.name ?? null,
+            lineText: this._line,
+            selected: this._selected,
+            canRest: idle,
+            canTrain: idle && this._selected !== null,
+        };
     }
 
     /**
