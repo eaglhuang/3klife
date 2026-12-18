@@ -1,0 +1,72 @@
+{
+  "$note": "邊疆部族（暫定，只留資料與存檔欄位，不改勢力勝負或數值）。provinces 必須是 hall-map/han13-provinces.json 的州 id。homeCities 為既有城池 id。名稱為顯示用，之後走 i18n。",
+  "provinceSource": "hall-map/han13-provinces.json",
+  "tribes": {
+    "xiongnu": {
+      "name": "匈奴",
+      "provinces": [
+        "bing",
+        "ji",
+        "sili"
+      ],
+      "homeCities": [
+        "meixi",
+        "xianbeizhai"
+      ]
+    },
+    "qiang": {
+      "name": "羌",
+      "provinces": [
+        "liang",
+        "yi",
+        "sili"
+      ],
+      "homeCities": [
+        "qiangying"
+      ]
+    },
+    "nanman": {
+      "name": "南蠻",
+      "provinces": [
+        "yi",
+        "jing",
+        "jiao"
+      ],
+      "homeCities": [
+        "nanzhai"
+      ]
+    },
+    "wuhuan": {
+      "name": "烏桓",
+      "provinces": [
+        "you",
+        "ji"
+      ],
+      "homeCities": [
+        "liucheng"
+      ]
+    },
+    "xianbei": {
+      "name": "鮮卑",
+      "provinces": [
+        "you",
+        "bing"
+      ],
+      "homeCities": [
+        "xianbeizhai",
+        "meixi"
+      ]
+    },
+    "shanyue": {
+      "name": "山越",
+      "provinces": [
+        "yang",
+        "jiao",
+        "jing"
+      ],
+      "homeCities": [
+        "shanyuezhai"
+      ]
+    }
+  }
+}
