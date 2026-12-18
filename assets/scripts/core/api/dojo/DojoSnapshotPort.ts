@@ -9,7 +9,18 @@
 
 export interface DojoSnapshot {
     readonly dojoId: string;
+    /** 道場名（列表與摘要卡標題） */
+    readonly dojoName: string;
     readonly ownerName: string;
+    /** 傳承弟子名（摘要卡） */
+    readonly pupilName: string;
+    /** 聲望（列表右側） */
+    readonly reputation: number;
+    /** 第幾代（摘要卡） */
+    readonly generation: number;
+    /** 今日已拜訪次數與上限（摘要卡；拜訪功能尚未接，僅顯示） */
+    readonly visitsToday: number;
+    readonly visitLimit: number;
     /** 道場等級（整數，≥ 0） */
     readonly level: number;
     /** 門下弟子數（整數，≥ 0） */
