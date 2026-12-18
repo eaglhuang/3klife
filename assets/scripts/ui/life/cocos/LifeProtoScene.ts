@@ -226,6 +226,8 @@ const STREET_SCENE_ID = 'mkt_street';
 const PASSERBY_TALK = passerbyTalkJson as PasserbyTalkConfig;
 /** 新版「走過去聊」換掉現有聊天入口（預設關，PM 12/17） */
 const LIFE_NEW_STREET_CHAT = false;
+/** 工坊選單改成框式兩張卡（打工鍛錘／推進玩技能），對應 Antigravity 1408 版面（預設關，PM 12/18） */
+const LIFE_NEW_WORKSHOP_CARDS = false;
 /** 新版「賓客互動」小窗接在喜酒入口前（預設關，PM 12/17） */
 const LIFE_NEW_WEDDING_GUEST = false;
 /** 婚禮賓客 Q 頭（四位，素材在 life/wedding/guest_qheads/）；讀不到的略過 */
@@ -2371,11 +2373,91 @@ export class LifeProtoScene extends Component {
     private openVenueChoice(a: Actor, venueId: string): void {
         const choices = this.venueChoiceButtons(a, venueId);
         if (choices.length === 0) { this.openShopEntry(venueId); return; }
+        const work = workshopRuleOf(venueId);
+        if (LIFE_NEW_WORKSHOP_CARDS && a && work) { this.openWorkshopCards(a, venueId, work); return; }
         this.openInfoPanel(SHOP_PANEL, {
             title: this.t(`life.scene.${venueId}`),
             body: `${this.tr('life.shop.choice.body', '要做什麼？')}\n${this.tr('life.wallet.held', '持有金幣 {0} 金', String(this.groceryWalletPort().balance('gold')))}`,
             buttons: [...choices, { label: this.t('life.street_shop.close') }],
         });
+    }
+
+    /**
+     * 工坊框式兩張卡：金框深色底，上方標題，下方兩張卡（打工鍛錘、推進玩技能）各自一顆按鈕。
+     * 只換版面；按鈕呼叫的仍是 doWorkshopWork／onWorkshopPlay，行為與文字選單相同。
+     */
+    private openWorkshopCards(a: Actor, venueId: string, work: WorkshopRule): void {
+        this.node.getChildByName('WorkshopCardsPanel')?.destroy();
+        const panel = newUiNode('WorkshopCardsPanel', this.node);
+        const scrim = makeBox(panel, 'Scrim', new Color(0, 0, 0, 150));
+        placeBox(scrim, 0, 0, this.w, this.h);
+        scrim.on(Node.EventType.TOUCH_END, () => undefined);
+
+        const cardW = Math.min(this.w * 0.86, 900);
+        const cardH = Math.min(this.h * 0.8, 640);
+        const gold = new Color(196, 150, 70, 255);
+        const frame = makeBox(panel, 'Frame', gold);
+        placeBox(frame, 0, 0, cardW, cardH);
+        frame.on(Node.EventType.TOUCH_END, () => undefined);
+        const inner = makeBox(frame, 'Inner', new Color(36, 26, 18, 248));
+        placeBox(inner, 0, 0, cardW - 8, cardH - 8);
+
+        const title = makeLabel(inner, 'Title', 40, new Color(255, 214, 120, 255));
+        placeBox(title.node, 0, cardH / 2 - 60, cardW - 80, 56);
+        title.string = this.t(`life.scene.${venueId}`);
+
+        const hint = makeLabel(inner, 'Held', 26, new Color(200, 170, 120, 255));
+        placeBox(hint.node, 0, cardH / 2 - 110, cardW - 80, 36);
+        hint.string = this.tr('life.wallet.held', '持有金幣 {0} 金', String(this.groceryWalletPort().balance('gold')));
+
+        const cellW = (cardW - 8 - 120) / 2;
+        const cellH = 300;
+        const cellY = -cardH / 2 + 110 + cellH / 2 - 10;
+        const cellX = [-(cellW / 2 + 20), cellW / 2 + 20];
+        const cards: { name: string; title: string; desc: string; btn: string; onTap: () => void }[] = [
+            {
+                name: 'WorkCard',
+                title: this.tOrZh('life.workshop.card.work_title', '打工鍛錘'),
+                desc: this.tOrZh('life.workshop.card.work_desc', '消耗 {0} 行動點，金 +{1}，經驗 +{2}')
+                    .replace('{0}', String(work.actionPointCost)).replace('{1}', String(work.goldReward)).replace('{2}', String(work.exp)),
+                btn: this.tOrZh('life.workshop.card.work_btn', '打工 +{0} 金').replace('{0}', String(work.goldReward)),
+                onTap: () => this.doWorkshopWork(a, work),
+            },
+            {
+                name: 'PlayCard',
+                title: this.tOrZh('life.workshop.card.play_title', '推進玩技能'),
+                desc: this.tOrZh('life.workshop.card.play_desc', '進小遊戲練手藝，依成績得經驗。'),
+                btn: this.tOrZh('life.workshop.card.play_btn', '開始玩技能'),
+                onTap: () => this.onWorkshopPlay(venueId, work),
+            },
+        ];
+        cards.forEach((c, i) => {
+            const cell = makeBox(inner, c.name, new Color(64, 46, 32, 255));
+            placeBox(cell, cellX[i], cellY, cellW, cellH);
+            const ct = makeLabel(cell, 'Title', 32, new Color(255, 214, 120, 255));
+            placeBox(ct.node, 0, cellH / 2 - 40, cellW - 30, 46);
+            ct.string = c.title;
+            const cd = makeLabel(cell, 'Desc', 24, new Color(240, 236, 228, 255));
+            cd.enableWrapText = true;
+            placeBox(cd.node, 0, 10, cellW - 40, 150);
+            cd.string = c.desc;
+            const btn = makeBox(cell, 'Btn', new Color(70, 110, 170, 235));
+            placeBox(btn, 0, -cellH / 2 + 40, cellW - 50, 60);
+            const bl = makeLabel(btn, 'Text', 26, new Color(255, 255, 255, 255));
+            fitLabel(bl, cellW - 50, 60, 6);
+            bl.string = c.btn;
+            btn.on(Node.EventType.TOUCH_END, () => {
+                if (panel.isValid) panel.destroy();
+                c.onTap();
+            });
+        });
+
+        const close = makeBox(inner, 'Close', new Color(150, 70, 60, 255));
+        placeBox(close, 0, -cardH / 2 + 60, 240, 56);
+        const cl = makeLabel(close, 'Text', 26, new Color(255, 255, 255, 255));
+        fitLabel(cl, 240, 56, 8);
+        cl.string = this.t('life.street_shop.close');
+        close.on(Node.EventType.TOUCH_END, () => { if (panel.isValid) panel.destroy(); });
     }
 
     /** 食物店烹飪小遊戲：在店裡的人（沒有就用替身武將）做菜；結束後依成績入帳 */
