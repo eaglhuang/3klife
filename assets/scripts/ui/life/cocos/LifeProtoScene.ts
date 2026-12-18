@@ -95,6 +95,7 @@ import type { StreetEventStore } from './LifeStreetEventPanel';
 import type { StreetEventOutcome } from '../LifeStreetEventModel';
 import { WalletHud } from './WalletHud';
 import { GroceryShopController } from '../../../core/economy/GroceryShopController';
+import type { GroceryBuyFilter } from '../../../core/economy/GroceryShopModel';
 import { festivalToday } from '../../../core/economy/GroceryStock';
 import { GroceryWalletPort, parseGroceryShopConfig, walletLines } from '../../../core/economy/GroceryShopModel';
 import { parseSeasonalPriceConfig } from '../../../core/economy/SeasonalPriceDrift';
@@ -2054,7 +2055,7 @@ export class LifeProtoScene extends Component {
     }
 
     /** 雜貨鋪面板（買、賣、練手藝）；交易後刷新右上角錢包 */
-    private openGroceryShop(tofuSpot: PracticeSpot): void {
+    private openGroceryShop(tofuSpot: PracticeSpot, buyFilter?: GroceryBuyFilter): void {
         if (this.node.getChildByName('GroceryShopPanel')) return;
         const svc = services();
         const port = this.groceryWalletPort();
@@ -2075,6 +2076,7 @@ export class LifeProtoScene extends Component {
         GroceryShopPanel.open(this.node, {
             t: this.t,
             controller,
+            buyFilter,
             workName: (uid) => { const w = svc.lifeWorks.allWorks().find((x) => x.uid === uid); return w ? workDisplayName(w) : uid; },
             onPractice: () => { close(); this.onPracticeSpot(tofuSpot); },
             onClose: close,
@@ -2277,7 +2279,8 @@ export class LifeProtoScene extends Component {
     private openMarketTradeShop(): void {
         const grocerySpot = this.practiceSpots.map((p) => p.spot).find((sp) => sp.sceneId === GROCERY_SCENE_ID);
         if (!grocerySpot) { services().event.emit('SHOW_TOAST', { message: this.tOrZh('life.market_trade.talk_soon', '買賣玩法尚未開放'), duration: 2 }); return; }
-        this.openGroceryShop(grocerySpot);
+        // 茶館只給茶葉類（tag tea）；品項資料由 grocery-shop.json 的 tags 決定
+        this.openGroceryShop(grocerySpot, { tag: 'tea' });
     }
 
     /** 進去談買賣：hook，玩法本體未做，目前只給佔位提示 */
