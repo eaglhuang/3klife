@@ -750,6 +750,19 @@
             "canvas": "1024x1536 RGBA",
             "sourceStandingFile": "standing/bu_lian_shi__步練師__standing_0004.png",
             "note": "依 PM 複審留白提醒，等比縮小並置中，未重繪角色內容；候選待複核。"
+          },
+          {
+            "version": "0004",
+            "file": "battle/bu_lian_shi__步練師__battle_0004.png",
+            "status": "review-pending",
+            "sha256": "AA1ECE7F3CD712EBD34F33216F4121F26C4C650CAE3B10C06637E5B08B134E2E",
+            "canvas": "1024x1536 RGBA",
+            "weaponClass": "bamboo-scroll",
+            "poseLabel": "C：側步指向戰場，手持卷軸",
+            "sourceStandingFile": "standing/bu_lian_shi__步練師__standing_0002.png",
+            "method": "Image generation from integrated standing_0002 identity and costume reference; transparent background.",
+            "qc": "RGBA alpha verified; 128px and 250px previews checked for complete full-body silhouette, centered head/hair, scroll grip, pointing hand, feet and costume detail.",
+            "note": "新增候選；不切換 activeVersion、不覆蓋既有圖。"
           }
         ]
       },
