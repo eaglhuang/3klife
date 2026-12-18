@@ -66,6 +66,8 @@ import type { CityCardLabels } from '../coreux/CityCardModel';
 import { mapTapAccepted, PROVINCE_PICK_PX, resolveMapPick } from './WorldMapTapRules';
 import { citiesOfProvince, frontierCardInput, frontierCardOn, nearestFrontier, type FrontierPoint } from './WorldMapPickModel';
 import raidsJson from '../../../resources/data/frontier-raids.provisional.json';
+import garrisonJson from '../../../resources/data/city-garrison-grain.provisional.json';
+import { garrisonIndex, grainText } from './CityGarrison';
 
 const { ccclass } = _decorator;
 
@@ -852,7 +854,8 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         const prov = PROVINCES[idx];
         const n = PROVINCES.length;
         const pname = (p: { id: string; name: string } | undefined) => (p ? tr(`world.province.${p.id}`, p.name) : provId);
-        const cities = citiesOfProvince(all, provId).map((c) => ({ id: c.id, name: cityName(c), color: this._owners.get(c.id)?.colorHex }));
+        const garrison = garrisonIndex(garrisonJson);
+        const cities = citiesOfProvince(all, provId).map((c) => ({ id: c.id, name: cityName(c), color: this._owners.get(c.id)?.colorHex, grain: grainText(garrison.get(c.id)) }));
         const prev = PROVINCES[(idx - 1 + n) % n];
         const next = PROVINCES[(idx + 1) % n];
         return {
