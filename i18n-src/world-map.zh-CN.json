@@ -2,5 +2,9 @@
   "world.map.seasonAuto.on": "换季都动演：开",
   "world.map.seasonAuto.off": "换季都动演：关",
   "season_show.auto.label": "第{0}季",
-  "world.map.card.exiled": "的亡君主驻此"
+  "world.map.card.exiled": "的亡君主驻此",
+  "world.map.card.sub": "城池说明",
+  "world.map.card.back": "返回",
+  "world.map.card.history": "易主与边境纪录",
+  "world.map.card.older": "更早 {n} 则未列"
 }

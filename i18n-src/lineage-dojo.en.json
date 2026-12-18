@@ -1,0 +1,17 @@
+{
+  "lineage.dojo.browse": "Other dojos",
+  "lineage.dojo.exit": "Back",
+  "lineage.dojo.back_list": "Back to list",
+  "lineage.dojo.row": "{name} | Master {owner} | Prestige {reputation}",
+  "lineage.dojo.empty": "No dojos to view yet",
+  "lineage.dojo.loading": "Loading…",
+  "lineage.dojo.prev": "Prev",
+  "lineage.dojo.next": "Next",
+  "lineage.dojo.summary.unavailable": "Dojo unavailable for now",
+  "lineage.dojo.card.title": "Dojo: {name}",
+  "lineage.dojo.card.owner": "Master: {name}",
+  "lineage.dojo.card.pupil": "Heir: {name}",
+  "lineage.dojo.card.visits": "Visits today: {used}/{limit}",
+  "lineage.dojo.card.generation": "Generation {n}",
+  "lineage.dojo.visit": "Visit dojo"
+}

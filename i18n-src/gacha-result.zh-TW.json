@@ -12,5 +12,6 @@
   "ui.gacha.result.repull_ten": "再抽十連",
   "ui.gacha.result.view_star_up": "看升星",
   "ui.gacha.dup.auto_summary": "{0} 位重複武將已自動處理：{1}",
-  "ui.gacha.result.repull_cost": "花 {0}｜剩 {1}"
+  "ui.gacha.result.repull_cost": "花 {0}｜剩 {1}",
+  "gacha.lineage.undecided": "傳承卡池尚未開放，卡池內容與機率待定"
 }
