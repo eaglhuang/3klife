@@ -59,6 +59,7 @@ import { installSeasonShowDemoHook, runSeasonShowDemo } from './SeasonShowEntry'
 import { isSeasonAutoShowOn, setSeasonAutoShowOn } from './SeasonAutoShowPref';
 import { WorldMapEntry } from './WorldMapEntry';
 import { buildShowScript, type ShowScriptInput } from '../../core/world/SeasonShowStage';
+import { openCityCardPage } from '../coreux/CityCardEntry';
 
 const { ccclass } = _decorator;
 
@@ -750,7 +751,41 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
             this._hideCard();
             return;
         }
+        if (this._openCityCardPage(city)) return;
         this._showCard(city);
+    }
+
+    /** 點城說明卡新頁（開關預設關）：開著時承接並回傳 true，關著回 false 走舊卡。只整理現有資料，不新增事實。 */
+    private _openCityCardPage(city: WorldCity): boolean {
+        const owner = this._owners.get(city.id);
+        const prov = PROVINCES.find((p) => p.id === city.province);
+        const hist = this._history.get(city.id) ?? [];
+        const lord = exiledLordAt(this._exiled, city.province);
+        const frontierLines = this._frontierRecent.get(city.id) ?? [];
+        const page = openCityCardPage(this.node, {
+            input: {
+                name: cityName(city),
+                ownerName: owner?.name ?? null,
+                hasOwner: !!owner,
+                province: prov ? tr(`world.province.${prov.id}`, prov.name) : city.province,
+                exiledLord: lord ? (nationName(lord) ?? lord) : null,
+                lines: [...frontierLines, ...hist],
+            },
+            labels: {
+                owner: tr('world.map.card.owner', '持有'),
+                ownerNone: tr('world.map.owner.none', '無主'),
+                ownerSome: tr('world.map.owner.some', '有主'),
+                province: tr('world.map.card.province', '州'),
+                exiled: tr('world.map.card.exiled', '流亡君主駐此'),
+                sub: tr('world.map.card.sub', '城池說明'),
+                back: tr('world.map.card.back', '返回'),
+                history: tr('world.map.card.history', '易主與邊境紀錄'),
+                older: tr('world.map.card.older', '更早 {n} 則未列'),
+            },
+            onClosed: () => { this._selected = null; },
+        });
+        if (page) this._selected = city;
+        return page !== null;
     }
 
     private _showCard(city: WorldCity): void {
