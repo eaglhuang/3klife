@@ -232,6 +232,7 @@ import { emptyItemMeta, normalizeItemMeta, type ItemMeta } from '../../shared/it
 import { EMPTY_AMI_TUTOR_SAVE, isAmiTutorSaveEmpty, normalizeAmiTutorSave, type AmiTutorSave } from '../systems/AmiDefeatTutor';
 import type { SortiePresetEntry } from '../systems/SortieLoadoutPreset';
 import { createPlayerSaveSnapshot, normalizeInfusionRecords, normalizeGachaMentorJournal, normalizeHallAssignLog, type GachaMentorJournalEntry, normalizeSandtableMarkerTerritories, normalizeSortiePresets, normalizeGachaWalletSave, type GachaWalletSave, normalizeDailySubsidyRecord, type DailySubsidyRecord, normalizeClearedStageIds, normalizeFavoriteGeneralIds, normalizeFirstMeetGeneralIds, normalizeHallAssignments, normalizeFame, normalizeScorePoints, normalizeAutoNurtureTickets, normalizeFlag, normalizeYearEndDefenseYear, normalizeTallyCardsMap, normalizeTallyHoldingsMap, normalizeTallyLoyaltyMap, PlayerSaveSnapshot, normalizeClanPrestige, normalizeShrineOfferingDay } from '../services/PlayerSaveService';
+import { pickLineageSaveFields, type LineageSaveFields } from '../storage/LineageSaveFields';
 import { HALL_MISSION_DIFFICULTIES } from '../systems/HallMissionData';
 import { HALL_DIFFICULTY_MIN_RANK } from '../systems/HallMissionBoard';
 import { shouldShowVolunteerEvent } from '../systems/HallVolunteer';
@@ -1181,6 +1182,8 @@ export class GameSession implements AcademyRecordPort {
     private _officerTrial: OfficerTrial | null = null;
     /** 世界沙盤標記所在的領地 id（OFC-06 / PROG-2-0965）；每領地最多一個，數量上限由官職階段決定 */
     private _sandtableMarkerTerritories: readonly string[] = [];
+    /** 1.2.0 傳承／道場欄位：讀檔時原樣保留，存檔時寫回，避免遊戲端尚未接線前被丟掉 */
+    private _lineageSaveFields: LineageSaveFields = {};
     /** 世界沙盤解鎖歷史（HALL-08）：只增不減，天下重組後不倒退 */
     private _sandtableUnlockHistory: SandtableStageId[] = [];
     /** 英靈夢回教學戰的初始虎符（OPEN-13）：只寫一次，之後的教學戰完成不覆蓋 */
@@ -4383,6 +4386,7 @@ export class GameSession implements AcademyRecordPort {
         this._officerTrial = null;
         this._paidFeatureQuota = EMPTY_PAID_FEATURE_QUOTA;
         this._sandtableMarkerTerritories = [];
+        this._lineageSaveFields = {};
         this._sandtableUnlockHistory = [];
         this._startingTalisman = null;
         this._governance = [];
@@ -10034,7 +10038,8 @@ export class GameSession implements AcademyRecordPort {
     }
 
     private _createBaseSnapshot(now?: Date): PlayerSaveSnapshot {
-        const base = createPlayerSaveSnapshot(this._clock.state, this._roster.getAll(), now, this._nurture?.getState(), this._deck, this._leadGeneralId, this._discoveryLevel, this._seeded.snapshot(), this._discoveryExp, this._inventory, this._oracleCount, this._clearedStageIds, this._tallyLoyalty, this._tallyHoldings.holders, this._tallyCards, this._mercenaries, this._femaleSources, this._gachaPity, this._gachaWallet, this._favoriteGeneralIds, this._hallAssignments, this.dynamicRelations.snapshot(), this._legacyCount, this._officerState, this.sandtableMarkersPlaced, this._sandtableMarkerTerritories);
+        const base0 = createPlayerSaveSnapshot(this._clock.state, this._roster.getAll(), now, this._nurture?.getState(), this._deck, this._leadGeneralId, this._discoveryLevel, this._seeded.snapshot(), this._discoveryExp, this._inventory, this._oracleCount, this._clearedStageIds, this._tallyLoyalty, this._tallyHoldings.holders, this._tallyCards, this._mercenaries, this._femaleSources, this._gachaPity, this._gachaWallet, this._favoriteGeneralIds, this._hallAssignments, this.dynamicRelations.snapshot(), this._legacyCount, this._officerState, this.sandtableMarkersPlaced, this._sandtableMarkerTerritories);
+        const base: PlayerSaveSnapshot = { ...base0, ...this._lineageSaveFields };
         const withJournal = this._gachaMentorJournal.length > 0 ? { ...base, gachaMentorJournal: normalizeGachaMentorJournal(this._gachaMentorJournal) } : base;
         const withHallLogOnly = this._hallAssignLog.length > 0 ? { ...withJournal, hallAssignLog: normalizeHallAssignLog(this._hallAssignLog) } : withJournal;
         // 任務服務存檔 v2（PROG-2-9148）：服務已建立就寫 v2；資料還沒綁定時，把讀進來的存檔原樣寫回（v2 或舊檔欄位），不遺失進行中任務
@@ -10398,6 +10403,7 @@ export class GameSession implements AcademyRecordPort {
         this._officerState = normalizeOfficerState(snapshot.officerState);
         this._officerTrial = normalizeOfficerTrial(snapshot.officerTrial);
         this._sandtableMarkerTerritories = normalizeSandtableMarkerTerritories(snapshot.sandtableMarkerTerritories);
+        this._lineageSaveFields = pickLineageSaveFields(snapshot);
         this.restoreLifespanState(snapshot);
         this._gachaMentorJournal = normalizeGachaMentorJournal(snapshot.gachaMentorJournal);
         this._hallAssignLog = normalizeHallAssignLog(snapshot.hallAssignLog);

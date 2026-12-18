@@ -7,6 +7,7 @@
 import { assert, TestSuite } from './TestRunner';
 import { migratePlayerSaveRaw, migrateSaveTo120 } from '../assets/scripts/core/storage/PlayerSaveMigrations';
 import { SAVE_VERSION_LATEST } from '../assets/scripts/core/storage/SaveVersion';
+import { pickLineageSaveFields } from '../assets/scripts/core/storage/LineageSaveFields';
 
 export function createPlayerSave120MigrationSuite(): TestSuite {
     const suite = new TestSuite('PlayerSave 1.2.0 遷移（傳承卡庫存／抽券／轉蛋保底）');
@@ -40,6 +41,30 @@ export function createPlayerSave120MigrationSuite(): TestSuite {
     suite.test('遷移冪等：已升到最新版的存檔再跑一次不改內容', () => {
         const once = migratePlayerSaveRaw({ saveVersion: '1.1.0', gold: 10 });
         assert.equals(JSON.stringify(once), JSON.stringify(migratePlayerSaveRaw(once)));
+    });
+
+    suite.test('道場拜訪欄位：舊 1.1 檔補 dojoVisitLog={day:"",visits:{}}，既有值不覆寫', () => {
+        const fresh = migratePlayerSaveRaw({ saveVersion: '1.1.0' });
+        assert.equals(JSON.stringify({ day: '', visits: {} }), JSON.stringify(fresh.dojoVisitLog));
+        const kept = migrateSaveTo120({ saveVersion: '1.1.0', dojoVisitLog: { day: '2026-12-18', visits: { d1: 2 } } });
+        assert.equals(JSON.stringify({ day: '2026-12-18', visits: { d1: 2 } }), JSON.stringify(kept.dojoVisitLog));
+    });
+
+    suite.test('舊 1.1 檔遷移後原有欄位不變（gold、roster 等不被刪改）', () => {
+        const raw = { saveVersion: '1.1.0', gold: 123, roster: [{ id: 'g1' }] };
+        const migrated = migratePlayerSaveRaw({ ...raw });
+        assert.equals(123, migrated.gold as number);
+        assert.equals(JSON.stringify(raw.roster), JSON.stringify(migrated.roster));
+    });
+
+    suite.test('pickLineageSaveFields：只取存在的 1.2.0 欄位，round-trip 後值不變', () => {
+        const migrated = migratePlayerSaveRaw({ saveVersion: '1.1.0' });
+        const picked = pickLineageSaveFields({ ...migrated, unrelated: 1 });
+        assert.equals(JSON.stringify(migrated.lineageCardInventory), JSON.stringify(picked.lineageCardInventory));
+        assert.equals(migrated.lineageTickets as number, picked.lineageTickets as number);
+        assert.equals(JSON.stringify(migrated.dojoVisitLog), JSON.stringify(picked.dojoVisitLog));
+        assert.equals(undefined, (picked as Record<string, unknown>).unrelated);
+        assert.equals(JSON.stringify({}), JSON.stringify(pickLineageSaveFields({ gold: 1 })));
     });
 
     return suite;

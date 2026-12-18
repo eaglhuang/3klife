@@ -9,5 +9,9 @@
   "lineageGachaPity": {
     "pity": 0,
     "ceiling": 0
+  },
+  "dojoVisitLog": {
+    "day": "",
+    "visits": {}
   }
 }

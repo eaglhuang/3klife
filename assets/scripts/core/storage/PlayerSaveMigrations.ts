@@ -135,6 +135,7 @@ export function migrateAcademyTeacherGratitude(raw: Record<string, unknown>): Re
  *   - lineageCardInventory：傳承卡庫存 cardId → {star,count}，預設空物件（來源＝傳承卡系統）。
  *   - lineageGachaPity：共用轉蛋保底若已存（gachaPity 非空）就複用、不新增；沒有才補 {pity:0,ceiling:0}（來源＝共用轉蛋）。
  *   - lineageTickets：任務成就抽券數，預設 0（來源＝任務／獎勵系統）。
+ *   - dojoVisitLog：道場今日拜訪次數 { day 重置日, visits 道場 id → 今日已拜訪 }，預設 { day: '', visits: {} }。
  * 已存在的欄位一律不覆寫；其餘新欄位各自走自己的升版。
  */
 export function migrateSaveTo120(raw: Record<string, unknown>): Record<string, unknown> {
@@ -144,6 +145,7 @@ export function migrateSaveTo120(raw: Record<string, unknown>): Record<string, u
     const sharedPity = next.gachaPity;
     const hasSharedPity = !!sharedPity && typeof sharedPity === 'object' && !Array.isArray(sharedPity) && Object.keys(sharedPity as object).length > 0;
     if (!hasSharedPity && next.lineageGachaPity === undefined) next.lineageGachaPity = { pity: 0, ceiling: 0 };
+    if (next.dojoVisitLog === undefined) next.dojoVisitLog = { day: '', visits: {} };
     return next;
 }
 

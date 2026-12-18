@@ -277,6 +277,12 @@ export interface PlayerSaveSnapshot {
     sandtableMarkersPlaced?: number;
     /** 標記所在領地 id（PROG-2-0965）；舊檔沒有時讀回空陣列；版號不升 */
     sandtableMarkerTerritories?: string[];
+    /** 1.2.0 新增（傳承）：傳承卡庫存、抽券、傳承卡池保底；缺欄位由遷移補預設，見 LineageSaveFields */
+    lineageCardInventory?: Record<string, { star: number; count: number }>;
+    lineageTickets?: number;
+    lineageGachaPity?: { pity: number; ceiling: number };
+    /** 1.2.0 新增（道場）：今日拜訪次數與重置日，見 LineageSaveFields */
+    dojoVisitLog?: { day: string; visits: Record<string, number> };
     /** 內政任務格的武將指派（PROG-2-0975）；舊檔沒有時讀回空陣列；版號不升 */
     governanceAssignments?: GovernanceAssignment[];
     /** 自動治理開關（領地治理 Auto_Mode，PROG-2-1161）；舊檔沒有時讀回關閉；版號不升 */
