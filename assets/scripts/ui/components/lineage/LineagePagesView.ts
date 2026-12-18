@@ -390,14 +390,15 @@ function render(root: Node): void {
         width * (1 - LINEAGE_LEFT_RESERVE_FRAC), footerH, Math.round(footerH * 0.45), TEXT_ON);
     footer.string = clanName ? formatLineageText({ key: 'lineage.house.clanTier', params: { name: clanName } }, translate) : '';
 
-    // 抽傳承卡小入口：頁尾右側；沒有開啟函式就隱藏（節點重用，所以每次都要明確設定）
+    // 抽傳承卡小入口：頁尾（看其他道場左側）；沒有開啟函式就隱藏（節點重用，所以每次都要明確設定）
     const drawEntry = lineageCardDrawEntry(state.content.onDrawLineageCard, translate);
     const drawNode = ensureButton(root, 'DrawLineageCard', () => state.content.onDrawLineageCard?.());
     drawNode.active = drawEntry.visible;
     if (drawEntry.visible) {
         const drawW = width * 0.22;
         const drawH = footerH * 0.8;
-        paintButton(drawNode, drawEntry.label, width / 2 - drawW / 2 - width * 0.02, (footerH - height) / 2, drawW, drawH, false);
+        // 頁尾中心偏右是「看其他道場」（0.36 寬起算），抽傳承卡放在它左邊，避免重疊
+        paintButton(drawNode, drawEntry.label, width * 0.12, (footerH - height) / 2, drawW, drawH, false);
     }
 }
 
