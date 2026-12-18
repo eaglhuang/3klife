@@ -1,0 +1,19 @@
+{
+  "task": "PR-4957",
+  "requests": [
+    {
+      "key": "world.citylist.title",
+      "zhTW": "{0}｜城池名單（共 {1} 城）",
+      "screen": "world",
+      "maxWidth": 14,
+      "note": "Title of the province city list opened by tapping a 州 on the 天下大地圖. {0} = province name, {1} = city count. Keep the format: name, separator, label, count."
+    },
+    {
+      "key": "world.citylist.empty",
+      "zhTW": "這州還沒有城池",
+      "screen": "world",
+      "maxWidth": 8,
+      "note": "Shown when a 州 has no cities on the city list page. Plain statement, no punctuation."
+    }
+  ]
+}
