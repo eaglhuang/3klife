@@ -29,7 +29,7 @@ export function createPracticeSpotIconSuite(): TestSuite {
             cb(new Error('not found'), null);
         };
         applyPracticeSpotIcon(node, 'paper_making', load);
-        assert.equals('life/skill-art/paper_making', requested);
+        assert.equals('life/skill-art/paper_making/spriteFrame', requested);
         assert.equals(null, sprite.spriteFrame);
         assert.equals(120, sprite.color!.r);
         assert.equals(240, sprite.color!.a);

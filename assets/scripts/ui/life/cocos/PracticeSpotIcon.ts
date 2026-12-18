@@ -9,7 +9,7 @@ import { Color, Node, Sprite, SpriteFrame } from 'cc';
 export type SkillArtLoader = (path: string, cb: (err: unknown, frame: SpriteFrame | null) => void) => void;
 
 export function applyPracticeSpotIcon(node: Node, skillId: string, load: SkillArtLoader): void {
-    load(`life/skill-art/${skillId}`, (err, frame) => {
+    load(`life/skill-art/${skillId}/spriteFrame`, (err, frame) => {
         if (err || !frame || !node.isValid) return;
         const sp = node.getComponent(Sprite);
         if (sp) { sp.spriteFrame = frame; sp.color = new Color(255, 255, 255, 255); }
