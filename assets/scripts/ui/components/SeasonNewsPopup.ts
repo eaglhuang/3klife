@@ -13,6 +13,7 @@ import { Color, Graphics, Label, Node, Tween, tween, UITransform, Vec3, Widget }
 import { services } from '../../core/managers/ServiceLoader';
 import { formatSeasonNewsHeadline, type SeasonNewsHeadline } from '../../core/systems/SeasonNews';
 import { peekOrientation } from '../core/OrientationManager';
+import { bindPopupEscape } from '../core/PopupEscape';
 import { hidePopupSpeaker, showPopupSpeaker, type PopupSpeakerPlacement } from '../core/PopupGeneralSpeaker';
 
 /** 小報底板佔可視尺寸的比例 */
@@ -24,8 +25,9 @@ const SHADE_PORTRAIT = new Color(14, 10, 6, 244);
 const HEADLINE_Y = [0.68, 0.54, 0.40] as const;
 const SPEAKER_SLOT = 'news';
 const SPEAKER_PLACEMENT: PopupSpeakerPlacement = {
-    avatarX: 0.12, avatarY: 0.17, avatarSize: 0.22,
-    bubble: { x: 0.58, y: 0.17, width: 0.7, height: 0.2 },
+    // 與明確關閉鈕（右下）分開：頭像與對話框上移，留出關閉鈕的觸控高度
+    avatarX: 0.12, avatarY: 0.23, avatarSize: 0.22,
+    bubble: { x: 0.58, y: 0.23, width: 0.7, height: 0.2 },
 };
 
 const SHADE = new Color(0, 0, 0, 150);
@@ -36,6 +38,8 @@ const INK_SOFT = new Color(112, 88, 54, 255);
 const ACCENT = new Color(168, 48, 36, 255);
 /** 明確關閉鈕在底板比例中的位置與大小（點它等同點任意處） */
 export const SEASON_NEWS_CLOSE_RECT = { fx: 0.84, fy: 0.035, fw: 0.26, fh: 0.07 } as const;
+/** 關閉鈕最小高度（設計 px）：直屏設計寬 1080 對應 375 螢幕 px，128 ≈ 44 螢幕 px；橫屏較寬，取 96 */
+export const SEASON_NEWS_CLOSE_MIN_H = { portrait: 128, landscape: 96 } as const;
 
 export interface SeasonNewsView {
     headlines: readonly SeasonNewsHeadline[];
@@ -76,6 +80,7 @@ export class SeasonNewsPopup {
     private _rows: PlacedLabel[] = [];
     private _resolve: (() => void) | null = null;
     private _host: Node | null = null;
+    private _unbindEscape: (() => void) | null = null;
 
     get active(): boolean { return !!this._root?.isValid && this._root.active; }
 
@@ -95,6 +100,9 @@ export class SeasonNewsPopup {
         });
         root.active = true;
         root.setSiblingIndex(host.children.length - 1);
+        // Esc 逃生關閉（與點任意處、關閉鈕同一條收起路徑）
+        this._unbindEscape?.();
+        this._unbindEscape = bindPopupEscape(() => this.active, () => this.dismiss());
         this._layout();
         if (view.roasterId) {
             showPopupSpeaker(this._paper, SPEAKER_SLOT, { generalId: view.roasterId, line: view.roastLine }, SPEAKER_PLACEMENT);
@@ -120,6 +128,8 @@ export class SeasonNewsPopup {
     /** 場景離開時真正銷毀 */
     dispose(): void {
         this.dismiss();
+        this._unbindEscape?.();
+        this._unbindEscape = null;
         if (this._host?.isValid) this._host.off(Node.EventType.SIZE_CHANGED, this._layout, this);
         if (this._root?.isValid) this._root.destroy();
         this._root = null;
@@ -236,10 +246,14 @@ export class SeasonNewsPopup {
             item.label.lineHeight = Math.round(item.label.fontSize * 1.3);
         }
 
-        // 明確關閉鈕：圓角底色，文字已在上面排好
-        const [cx, cy] = at(SEASON_NEWS_CLOSE_RECT.fx, SEASON_NEWS_CLOSE_RECT.fy);
+        // 明確關閉鈕：圓角底色，觸控高度不低於最小值（直屏 ≥ 44 螢幕 px）
         const cw = Math.round(SEASON_NEWS_CLOSE_RECT.fw * w);
-        const ch = Math.round(SEASON_NEWS_CLOSE_RECT.fh * h);
+        const minH = portrait ? SEASON_NEWS_CLOSE_MIN_H.portrait : SEASON_NEWS_CLOSE_MIN_H.landscape;
+        const ch = Math.max(Math.round(SEASON_NEWS_CLOSE_RECT.fh * h), minH);
+        const cx = (SEASON_NEWS_CLOSE_RECT.fx - 0.5) * w;
+        const cy = -h / 2 + Math.round(SEASON_NEWS_CLOSE_RECT.fy * h) + ch / 2;
+        this._closeLabel.node.setPosition(cx, cy, 0);
+        this._closeLabel.node.getComponent(UITransform)!.setContentSize(cw, ch);
         this._closeBgNode.setPosition(cx, cy, 0);
         this._closeBg.clear();
         this._closeBg.fillColor = INK_SOFT;

@@ -16,6 +16,7 @@ import {
     LEADERBOARD_PANEL_ROWS,
 } from '../../core/systems/BattleLeaderboardView';
 import type { LeaderboardMetric, LeaderboardSource } from '../../core/systems/BattleLeaderboard';
+import { bindPopupEscape } from '../core/PopupEscape';
 
 const { ccclass } = _decorator;
 
@@ -72,6 +73,16 @@ export class LobbyLeaderboardComposite extends CompositePanel {
         for (const metric of Object.keys(METRIC_BUTTON_IDS) as LeaderboardMetric[]) {
             this._bindClick(METRIC_BUTTON_IDS[metric], () => this._setMetric(metric));
         }
+        // Esc 逃生（PROG-2-12495）：開著才關，走 onRequestClose 或 hide
+        this._unbindEscape?.();
+        this._unbindEscape = bindPopupEscape(() => this.node.active, () => this._close());
+    }
+
+    private _unbindEscape: (() => void) | null = null;
+
+    protected onDestroy(): void {
+        this._unbindEscape?.();
+        this._unbindEscape = null;
     }
 
     private _setMetric(metric: LeaderboardMetric): void {

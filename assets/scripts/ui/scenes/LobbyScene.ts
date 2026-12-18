@@ -4720,6 +4720,10 @@ export class LobbyScene extends Component {
         // 遮罩下的大廳按鈕不能點
         this._redFaceHost.node.addComponent(BlockInputEvents);
         this._redFaceHost.node.active = false;
+        // 點暗幕關閉紅顏展示（PROG-2-12495）；與 btnClose 走同一關閉路徑。Esc 由 _closeTopLobbyOverlay 處理
+        this._redFaceHost.binder?.getNode('RedFaceScrim')?.on(Node.EventType.TOUCH_END, () => {
+            if (this._redFaceHost?.node.active) this._closeRedFaceShowcase();
+        }, this);
         // 新手開場第四幕：首戰通過後第一次回大廳自動展示紅顏；展示時就記下，不重複彈
         if (services().session.shouldShowOpeningRedFace) {
             // 戰後首次回大廳靜默閘：紅顏池展示不自動彈（記成已展示，不會之後補彈；大廳入口仍可手動開）
@@ -6359,6 +6363,11 @@ export class LobbyScene extends Component {
 
     /** UiBackRequested 的處理端：關最上層大廳彈窗；沒有彈窗開著回傳 false（PROG-2-11249） */
     private _closeTopLobbyOverlay(): boolean {
+        // 紅顏展示是全螢幕遮罩（BlockInputEvents），最上層先關（PROG-2-12495）
+        if (this._redFaceHost?.node.active) {
+            this._closeRedFaceShowcase();
+            return true;
+        }
         const hosts = [
             ...this._secondaryOverlayHosts(),
             this._mentorCardHost,
