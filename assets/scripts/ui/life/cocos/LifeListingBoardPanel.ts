@@ -15,7 +15,7 @@ import { isApiFail } from '../../../shared/api/ApiProtocol';
 import { buildListingBoardLabels, buildListingBoardScreen, formatListingRowText, type ListingBoardQueryResult, type ListingBoardTranslate } from '../LifeListingBoardModel';
 import { parseMarketListingBoardParams } from '../../../core/economy/MarketListingBoard';
 import boardJson from '../../../../resources/data/market-listing-board.provisional.json';
-import { centerAnchorTree, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
+import { makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
 
 const C_SCRIM = new Color(0, 0, 0, 150);
 const C_CARD = new Color(28, 32, 44, 250);
@@ -140,7 +140,7 @@ export function openListingBoardNode(parent: Node, name: string, t: ListingBoard
     root.getComponent(UITransform)!.setContentSize(parent.getComponent(UITransform)!.width, parent.getComponent(UITransform)!.height);
     const panel = root.addComponent(LifeListingBoardPanel);
     panel.open({ t, onClose: () => { if (root.isValid) root.destroy(); } });
-    // 看板根節點與卡片以中心為原點排版；newUiNode 預設左下錨點會整體偏到右上（實機量測：根 x1280..3840）
-    centerAnchorTree(root);
+    // 看板卡片座標以左下為原點（與 Stable 同做法）：根節點移到可視區左下角；不可用中心錨點
+    root.setPosition(-parent.getComponent(UITransform)!.width / 2, -parent.getComponent(UITransform)!.height / 2, 0);
     return root;
 }
