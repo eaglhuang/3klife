@@ -364,6 +364,8 @@ export class BattleScene extends Component {
       if (enemyScale) this.ctrl.configureAiDifficulty(enemyScale.difficulty);
       // QA 預覽掛鉤（?qaUlt=1）：只在預覽戰場啟用，把我方主將 SP 補滿，正式建置不會帶此參數
       if (this._isQaUltRequested()) this.ctrl.qaFillPlayerSp();
+      // QA 預覽掛鉤（?qaBuff=1）：雙方各取前 2 個單位掛 3 種示範狀態，讓頭頂 buff 圖示常駐，供截圖比對字級
+      if (this._isQaBuffRequested()) this._qaApplyDemoBuffs();
       // QA 檢視用慢動作（?qaSlow=0.2）：只在預覽戰場生效，預設不啟用，正式建置不會帶此參數
       const qaSlow = this._qaSlowScale();
       if (qaSlow > 0) director.getScheduler().setTimeScale(qaSlow);
@@ -941,6 +943,25 @@ export class BattleScene extends Component {
       return Number.isFinite(v) && v > 0 && v <= 1 ? v : 0;
     } catch {
       return 0;
+    }
+  }
+
+  /** 預覽戰場且網址帶 qaBuff=1 時才為真（QA 讓雙方各 2 個單位常駐 buff 圖示） */
+  private _isQaBuffRequested(): boolean {
+    try {
+      const search = (globalThis as any)?.window?.location?.search as string | undefined;
+      return new URLSearchParams(search ?? '').get('qaBuff') === '1' && this._isBattleCaptureMode();
+    } catch {
+      return false;
+    }
+  }
+
+  /** 僅預覽 ?qaBuff=1：我方與敵方各取前 2 個存活單位，各掛 3 種示範狀態（走 qaApplyStatusBurst 正式獲得路徑） */
+  private _qaApplyDemoBuffs(): void {
+    const units = Array.from(this.ctrl.state.units.values());
+    for (const faction of [Faction.Player, Faction.Enemy]) {
+      const picked = units.filter((u) => u.faction === faction && u.currentHp > 0).slice(0, 2);
+      for (const u of picked) this.ctrl.qaApplyStatusBurst(u.id, 3);
     }
   }
 
