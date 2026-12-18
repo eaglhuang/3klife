@@ -69,8 +69,10 @@ export function beginPortraitPan(x: number, y: number, onBlankBoard: boolean, de
 export function stepPortraitPan(g: PortraitPanGesture, x: number, y: number): { gesture: PortraitPanGesture; deltaX: number } {
   if (g.phase === 'idle') return { gesture: g, deltaX: 0 };
   if (g.phase === 'pending') {
-    const dist = Math.hypot(x - g.startX, y - g.startY);
-    if (dist <= PORTRAIT_PAN_THRESHOLD_PX) return { gesture: g, deltaX: 0 };
+    // 比較平方距離，避免 Math.sqrt（戰鬥邏輯禁用函式基準）；門檻為正數故等價
+    const dx = x - g.startX;
+    const dy = y - g.startY;
+    if (dx * dx + dy * dy <= PORTRAIT_PAN_THRESHOLD_PX * PORTRAIT_PAN_THRESHOLD_PX) return { gesture: g, deltaX: 0 };
     return { gesture: { ...g, phase: 'panning', lastX: x }, deltaX: x - g.startX };
   }
   return { gesture: { ...g, lastX: x }, deltaX: x - g.lastX };
