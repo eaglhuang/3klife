@@ -148,8 +148,13 @@ function installNonLobbyLandscapeLock(mgr: OrientationController): void {
     director.on(Director.EVENT_AFTER_SCENE_LAUNCH, () => {
         stop();
         const scene = director.getScene();
-        if (!scene || PORTRAIT_CAPABLE_SCENES.includes(scene.name)) { mgr.popLock(SCENE_LOCK_OWNER); return; }
+        if (!scene || PORTRAIT_CAPABLE_SCENES.includes(scene.name)) {
+            mgr.popLock(SCENE_LOCK_OWNER);
+            mgr.syncDesign(); // 換場後依當下方向重送設計解析度（戰場等橫屏畫面不留直式尺寸）
+            return;
+        }
         mgr.pushLock(SCENE_LOCK_OWNER, 'landscape');
+        mgr.syncDesign();
         const canvas = scene.getComponentInChildren(Canvas)?.node;
         if (!canvas) return;
         overlay = new RotateToLandscapeOverlay({

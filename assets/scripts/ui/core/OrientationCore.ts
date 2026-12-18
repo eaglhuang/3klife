@@ -2,15 +2,16 @@
 // 純邏輯：不 import 'cc'；引擎與平台相依一律由 OrientationEnv 注入，方便單元測試。
 import type { SafeInsets } from '../../shared/cutin/cutinSupport';
 import type { Orientation } from './OrientationRegions';
+import { designSizeFor as designSizeForIsPortrait, LANDSCAPE_DESIGN, PORTRAIT_DESIGN } from './OrientationDesignSize';
+
+export { LANDSCAPE_DESIGN, PORTRAIT_DESIGN };
 
 export type OrientationMode = 'auto' | 'landscape' | 'portrait';
 
-export const LANDSCAPE_DESIGN = { width: 1920, height: 1080 } as const;
-export const PORTRAIT_DESIGN = { width: 1080, height: 1920 } as const;
 export const ORIENTATION_PREF_KEY = 'orientation.pref';
 
 export function designSizeFor(o: Orientation): { width: number; height: number } {
-    return o === 'portrait' ? PORTRAIT_DESIGN : LANDSCAPE_DESIGN;
+    return designSizeForIsPortrait(o === 'portrait');
 }
 
 export function parseMode(raw: unknown): OrientationMode {
@@ -113,6 +114,15 @@ export class OrientationController {
         this._apply(next);
         this._info = this._buildInfo(next);
         this._emit('changed', this._info);
+    }
+
+    /**
+     * 場景切換後把「目前方向」的設計解析度重送一次（不改方向、不廣播）。
+     * 原因：設計解析度只在方向改變時才套用；場景換場後若引擎端的設計尺寸已不同步，
+     * 不重送就會一直留著錯的尺寸（例：橫屏戰場裡仍是直式 1080×1920 → 右側 HUD 被裁掉）。
+     */
+    syncDesign(): void {
+        this._apply(this._resolved);
     }
 
     private _apply(o: Orientation): void {
