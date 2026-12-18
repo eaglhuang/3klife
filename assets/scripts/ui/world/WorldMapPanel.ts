@@ -60,6 +60,7 @@ import { isSeasonAutoShowOn, setSeasonAutoShowOn } from './SeasonAutoShowPref';
 import { WorldMapEntry } from './WorldMapEntry';
 import { buildShowScript, type ShowScriptInput } from '../../core/world/SeasonShowStage';
 import { openCityCardPage } from '../coreux/CityCardEntry';
+import { cityListEntryOn, openCityListPage } from './WorldMapCityListEntry';
 import type { CityCardLabels } from '../coreux/CityCardModel';
 import { citiesOfProvince, frontierCardInput, frontierCardOn, nearestFrontier, type FrontierPoint } from './WorldMapPickModel';
 import raidsJson from '../../../resources/data/frontier-raids.provisional.json';
@@ -752,6 +753,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         if (frontierCardOn() && this._openFrontierCard(local.x, local.y, PICK_RADIUS_PX / scale)) return;
         const city = this._cities.nearestCity(local.x, local.y, PICK_RADIUS_PX / scale);
         if (!city) {
+            if (this._openProvinceCityList(local.x, local.y, PICK_RADIUS_PX / scale)) return;
             this._hideCard();
             return;
         }
@@ -775,6 +777,30 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         });
         const input = frontierCardInput(TRIBE_NAMES[hit] ?? hit, provs, []);
         const page = openCityCardPage(this.node, { input, labels: this._cardLabels(), enabled: true, onClosed: () => { this._selected = null; } });
+        return page !== null;
+    }
+
+    /** 點州牌開州→城池名單（開關預設關，關著回 false，照舊）；點城後關名單再開城池卡。 */
+    private _openProvinceCityList(x: number, y: number, radius: number): boolean {
+        if (!cityListEntryOn() || !this._cities) return false;
+        const provId = this._cities.nearestProvince(x, y, radius);
+        if (!provId) return false;
+        const all = this._cities.allCities();
+        const prov = PROVINCES.find((p) => p.id === provId);
+        const cities = citiesOfProvince(all, provId).map((c) => ({ id: c.id, name: cityName(c) }));
+        const page = openCityListPage(this.node, {
+            title: prov ? tr(`world.province.${prov.id}`, prov.name) : provId,
+            sub: tr('world.citylist.sub', '城池名單'),
+            cities,
+            back: tr('world.citylist.back', '返回'),
+            empty: tr('world.citylist.empty', '這州還沒有城池'),
+            enabled: true,
+            onPick: (cityId) => {
+                const c = all.find((q) => q.id === cityId);
+                if (c && !this._openCityCardPage(c)) this._showCard(c);
+            },
+            onClosed: () => { this._selected = null; },
+        });
         return page !== null;
     }
 

@@ -189,6 +189,25 @@ export class WorldMapCityLayer {
     }
 
     /** 找離 (x, y) 最近、且在 maxDist 內的城；沒有回 null。 */
+    /** 州牌最近的一個州 id（州牌位置在地圖內容座標，同 nearestCity 的座標系）；不在半徑內回 null。 */
+    public nearestProvince(x: number, y: number, maxDist: number): string | null {
+        let best: string | null = null;
+        let bestD = maxDist;
+        for (const slot of this._provinces) {
+            const d = Math.hypot(slot.x - x, slot.y - y);
+            if (d <= bestD) {
+                best = slot.id;
+                bestD = d;
+            }
+        }
+        return best;
+    }
+
+    /** 全部城（給州→城池名單用）。 */
+    public allCities(): WorldCity[] {
+        return this._points.map((p) => p.city);
+    }
+
     public nearestCity(x: number, y: number, maxDist: number): WorldCity | null {
         let best: WorldCity | null = null;
         let bestD = maxDist;
