@@ -1,6 +1,7 @@
 // @spec-source → 見 docs/cross-reference-index.md
 import { Asset, assetManager, AssetManager, Font, ImageAsset, JsonAsset, Prefab, Rect, resources, SpriteFrame, Texture2D } from "cc";
 import { MemoryManager } from "./MemoryManager";
+import { UCUFLogger, LogCategory } from "../utils/UCUFLogger";
 
 export interface LoadOptions {
     tags?: string[];
@@ -420,7 +421,7 @@ export class ResourceManager {
         // Still held: skip destroy (PROG-2-12481)
         const holders = this.singleSpriteFrameHolders.get(key) ?? 0;
         if (holders > 0) {
-          console.log(`[ResourceManager] forceRelease skipped held SpriteFrame (holders=${holders}): ${key}`);
+          UCUFLogger.debug(LogCategory.LIFECYCLE, `[ResourceManager] forceRelease skipped held SpriteFrame (holders=${holders}): ${key}`);
           continue;
         }
         tryRelease(frame);
