@@ -31,6 +31,8 @@ export interface InterruptViewModel {
     tacticName?: (id: string) => string | undefined;
     /** snapshot.seasonEventPending：SEASON_EVENT 才有 */
     seasonEventId?: string | null;
+    /** 期中打斷才有：打斷點出現時已結算的達標／未達標獎懲一行（來自紀事），玩家選方針前就看得到 */
+    midtermResult?: string | null;
 }
 
 /** 期中、弱冠、季事件是選擇型（要點選項再確認）；共鳴與結業是單鍵型 */
@@ -77,6 +79,8 @@ export function academyInterruptView(vm: Readonly<InterruptViewModel>, lookup: A
         title = academyTextOf(lookup, `${FLOW_K}int.kind.SEASON_EVENT`);
         body = academyTextOf(lookup, `${FLOW_K}season.${vm.seasonEventId}.title`);
     }
+
+    if (vm.kind === 'MIDTERM' && vm.midtermResult) body = body ? `${body}\n\n${vm.midtermResult}` : vm.midtermResult;
 
     const texts: Record<string, string> = {
         interruptTitle: title,
