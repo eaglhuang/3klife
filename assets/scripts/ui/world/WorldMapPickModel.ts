@@ -2,11 +2,11 @@
  * WorldMapPickModel — 世界地圖點選的純邏輯（不依賴 cc，可單元測試）。
  * - 邊疆勢力點選：找離點擊最近、在半徑內的部族，整理成說明卡輸入（沿用城池卡模板）。
  * - 州→城池：列出某州的城池（點州導覽用）。
- * 開關預設關；關著時 WorldMapPanel 行為不變。
+ * 開關預設開（12/18 PM 裁決：純資訊卡、無扣費無存檔）；設 false 時 WorldMapPanel 行為不變。
  */
 import type { CityCardInput } from '../coreux/CityCardModel';
 
-export const WORLD_MAP_FRONTIER_CARD_DEFAULT = false;
+export const WORLD_MAP_FRONTIER_CARD_DEFAULT = true;
 
 export function frontierCardOn(enabled?: boolean): boolean {
     return enabled ?? WORLD_MAP_FRONTIER_CARD_DEFAULT;

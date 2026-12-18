@@ -4,10 +4,10 @@ import { citiesOfProvince, frontierCardInput, frontierCardOn, nearestFrontier, W
 export function createWorldMapPickModelSuite(): TestSuite {
     const suite = new TestSuite('WorldMapPickModel（邊疆點選與州→城池）');
 
-    suite.test('開關預設關', () => {
-        assert.equals(false, WORLD_MAP_FRONTIER_CARD_DEFAULT);
-        assert.equals(false, frontierCardOn());
-        assert.equals(true, frontierCardOn(true));
+    suite.test('邊疆說明卡開關預設開（PM 12/18 裁決）', () => {
+        assert.equals(true, WORLD_MAP_FRONTIER_CARD_DEFAULT);
+        assert.equals(true, frontierCardOn());
+        assert.equals(false, frontierCardOn(false));
     });
 
     suite.test('點擊取半徑內最近的部族；半徑外回 null', () => {
