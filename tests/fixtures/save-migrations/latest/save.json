@@ -1,7 +1,17 @@
 {
-  "saveVersion": "1.1.0",
+  "saveVersion": "1.2.0",
   "schemaVersion": 1,
   "playerId": "fixture-player",
   "gold": 1200,
-  "generals": []
+  "generals": [],
+  "lineageCardInventory": {},
+  "lineageTickets": 0,
+  "lineageGachaPity": {
+    "pity": 0,
+    "ceiling": 0
+  },
+  "dojoVisitLog": {
+    "day": "",
+    "visits": {}
+  }
 }
