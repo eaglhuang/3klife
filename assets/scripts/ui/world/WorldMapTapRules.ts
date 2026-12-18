@@ -29,11 +29,30 @@ export function provinceByRange(pts: readonly ProvinceRangePt[], x: number, y: n
     return best;
 }
 
+/** 州牌的命中框（地圖內容座標，中心在州牌原點，hw／hh 為半寬、半高）。 */
+export interface ProvinceLabelBox { readonly id: string; readonly x: number; readonly y: number; readonly hw: number; readonly hh: number }
+
+/** 點在哪一塊州牌上（框內，多塊重疊取中心最近者）；沒點到回 null。 */
+export function provinceLabelAt(boxes: readonly ProvinceLabelBox[], x: number, y: number): string | null {
+    let best: string | null = null;
+    let bestD = Infinity;
+    for (const b of boxes) {
+        if (Math.abs(x - b.x) > b.hw || Math.abs(y - b.y) > b.hh) continue;
+        const d = Math.hypot(x - b.x, y - b.y);
+        if (d < bestD) {
+            best = b.id;
+            bestD = d;
+        }
+    }
+    return best;
+}
+
 export type MapPickKind = 'frontier' | 'city' | 'province' | 'none';
 
-/** 同一點的命中結果 → 要處理哪一種（邊疆 > 城 > 州）。 */
-export function resolveMapPick(hits: { frontier: boolean; city: boolean; province: boolean }): MapPickKind {
+/** 同一點的命中結果 → 要處理哪一種（邊疆 > 州牌 > 城 > 州範圍）。州牌框命中即為該州。 */
+export function resolveMapPick(hits: { frontier: boolean; city: boolean; province: boolean; label?: boolean }): MapPickKind {
     if (hits.frontier) return 'frontier';
+    if (hits.label) return 'province';
     if (hits.city) return 'city';
     if (hits.province) return 'province';
     return 'none';

@@ -773,11 +773,13 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         const local = ui.convertToNodeSpaceAR(new Vec3(uiX, uiY, 0));
         const scale = this._fit * this._zoom;
         const cityR = PICK_RADIUS_PX / scale;
-        // 同一點先看邊疆、再看城、最後看州（resolveMapPick 定優先序）
+        // 同一點先看邊疆、再看州牌框、城，最後看州範圍（resolveMapPick 定優先序）
         const frontierId = frontierCardOn() ? this._frontierHitAt(local.x, local.y, cityR) : null;
+        const labelId = this._cities.labelAt(local.x, local.y);
         const city = this._cities.nearestCity(local.x, local.y, cityR);
-        const provId = this._cities.provinceAt(local.x, local.y, PROVINCE_PICK_PX / scale);
-        switch (resolveMapPick({ frontier: frontierId !== null, city: city !== null, province: provId !== null })) {
+        const provId = labelId ?? this._cities.provinceAt(local.x, local.y, PROVINCE_PICK_PX / scale);
+        const pick = resolveMapPick({ frontier: frontierId !== null, label: labelId !== null, city: city !== null, province: provId !== null });
+        switch (pick) {
             case 'frontier':
                 if (this._openFrontierCard(frontierId!)) return;
                 break;

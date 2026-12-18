@@ -12,7 +12,7 @@ import { Color, Graphics, Label, Node, Sprite, SpriteFrame, UITransform } from '
 import type { CityTier, WorldCity, WorldGeo } from './anim/WorldMapContracts';
 import { cityName } from './anim/WorldMapCityNames';
 import { CITY_NAME_ZOOM, placeBoxes, provinceOwner } from './WorldMapProvinceLabels';
-import { provinceByRange, type ProvinceRangePt } from './WorldMapTapRules';
+import { provinceByRange, provinceLabelAt, type ProvinceLabelBox, type ProvinceRangePt } from './WorldMapTapRules';
 
 export interface CityOwnerMark {
     readonly colorHex: string;
@@ -203,6 +203,27 @@ export class WorldMapCityLayer {
     public provinceAt(x: number, y: number, fallbackRadius: number): string | null {
         if (this._rangePts.length === 0 || this._rangeCapPx <= 0) return this.nearestProvince(x, y, fallbackRadius);
         return provinceByRange(this._rangePts, x, y, this._rangeCapPx);
+    }
+
+    /** 點在哪塊州牌上（用州牌節點實際位置與縮放；隱藏的州牌不算）；沒點到回 null。 */
+    public labelAt(x: number, y: number): string | null {
+        const boxes: ProvinceLabelBox[] = [];
+        for (const slot of this._provinces) {
+            if (!slot.node.active) continue;
+            const s = slot.node.getScale().x;
+            const hasOwner = slot.owner.string.length > 0;
+            const nameW = slot.name.string.length * PROV_FONT + PROV_PAD * 2;
+            const ownerW = hasOwner ? this._ownerWidth(slot) + (slot.nationId ? FACE_SIZE * 2 : 0) : 0;
+            const p = slot.node.position;
+            boxes.push({
+                id: slot.id,
+                x: p.x,
+                y: p.y,
+                hw: (Math.max(nameW, ownerW) * s) / 2,
+                hh: ((PROV_PLATE_H + (hasOwner ? OWNER_PLATE_H : 0)) * s) / 2,
+            });
+        }
+        return provinceLabelAt(boxes, x, y);
     }
 
     /** 州牌最近的一個州 id（州牌位置在地圖內容座標，同 nearestCity 的座標系）；不在半徑內回 null。 */
