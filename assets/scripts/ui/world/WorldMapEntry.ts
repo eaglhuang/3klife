@@ -18,6 +18,7 @@ import { historyLines, recordOwnerChange, type CityOwnerHistory } from '../../co
 import { exiledLordsOf } from '../../core/world/ExiledLords';
 import { tr } from './anim/WorldMapI18n';
 import { makeSampleJob } from './anim/WorldMapQaHook';
+import { isQaWorldMapOpenRequested } from './WorldMapQaOpen';
 import type { AnimKind, WorldGeo } from './anim/WorldMapContracts';
 
 /** 城池易主插旗動畫秒數（暫定 provisional） */
@@ -110,6 +111,17 @@ export class WorldMapEntry {
         if (!panel) return;
         const kinds: AnimKind[] = ['army', 'duel', 'flag'];
         setTimeout(() => kinds.forEach((k) => panel.play(makeSampleJob(k))), 1200);
+    }
+
+    /** QA 掛鉤：預覽模式＋網址 qaWorldMap=1 才為真，大廳進來後自動開大地圖。 */
+    static qaOpenFlagged(): boolean {
+        try {
+            const search = (globalThis as { location?: { search?: string } }).location?.search ?? '';
+            const stored = (globalThis as { localStorage?: { getItem(k: string): string | null } }).localStorage?.getItem('PREVIEW_MODE') ?? null;
+            return isQaWorldMapOpenRequested(search, stored);
+        } catch {
+            return false;
+        }
     }
 
     static demoFlagged(): boolean {
