@@ -146,11 +146,27 @@ export interface LobbyCityHubFlowView {
     readonly visibleSubCount: number;
 }
 
+/** SubMenu 面板寬度上限（橫屏）；直屏設計寬 1080 扣邊距同為 1060 */
+export const SUB_MENU_MAX_W = 1060;
+/** 按鈕寬下限：再窄文字會截斷（最長名 4 字，約 32px 字級 ×4） */
+export const SUB_MENU_BTN_MIN_W = 120;
+
+/**
+ * 依槽數與可用寬度算每顆按鈕寬：≤6 格維持 SUB_MENU_BTN_W（舊畫面零變動）；7 格起自適應收窄，
+ * btnW = clamp(下限, 160, (avail − 左右邊距 − 間距×(n−1)) / n)。
+ */
+export function subMenuButtonWidth(visibleCount: number, avail: number = SUB_MENU_MAX_W): number {
+    const count = Math.max(1, Math.floor(visibleCount));
+    const fit = Math.floor((avail - SUB_MENU_PAD * 2 - SUB_MENU_BTN_GAP * (count - 1)) / count);
+    return Math.max(SUB_MENU_BTN_MIN_W, Math.min(SUB_MENU_BTN_W, fit));
+}
+
 /** 依目前分類的可見按鈕數計算 SubMenu 緊湊寬度，避免只有 2-4 個選項時右側留下空白底板 */
-export function computeSubMenuWidth(visibleCount: number): number {
+export function computeSubMenuWidth(visibleCount: number, avail: number = SUB_MENU_MAX_W): number {
     const count = Math.max(0, Math.floor(visibleCount));
     if (count <= 0) return 192;
-    return Math.min(1060, Math.max(192, 16 + count * 160 + (count - 1) * 12 + 16));
+    const btnW = subMenuButtonWidth(count, avail);
+    return Math.min(avail, Math.max(192, SUB_MENU_PAD * 2 + count * btnW + (count - 1) * SUB_MENU_BTN_GAP));
 }
 
 /** SubMenu 內部版面常數：與 lobby-city-hub-main.json 的 BtnSub0..4 / SubMenuTitle 保持一致 */
@@ -165,17 +181,25 @@ export interface SubMenuLayout {
     readonly buttonLefts: readonly number[];
     /** 標題左右邊距（Widget.left / right） */
     readonly titleInset: number;
+    /** 每顆按鈕寬；未定義＝沿用版面檔寬（≤6 格），定義時由 applySubMenuLayout 套用 */
+    readonly buttonWidth?: number;
 }
 
 /**
  * 依可見按鈕數算出 SubMenu 內部每顆按鈕的位置。按鈕群寬度 = 面板寬 - 左右邊距，
  * 因此左右邊距對稱、間距一致；隱藏的按鈕不佔位（只回傳可見數量）。純函式，只在可見數量變動時呼叫。
  */
-export function computeSubMenuLayout(visibleCount: number): SubMenuLayout {
+export function computeSubMenuLayout(visibleCount: number, avail: number = SUB_MENU_MAX_W): SubMenuLayout {
     const count = Math.max(0, Math.floor(visibleCount));
+    const btnW = count > 0 ? subMenuButtonWidth(count, avail) : SUB_MENU_BTN_W;
     const buttonLefts: number[] = [];
-    for (let i = 0; i < count; i++) buttonLefts.push(SUB_MENU_PAD + i * (SUB_MENU_BTN_W + SUB_MENU_BTN_GAP));
-    return { width: computeSubMenuWidth(count), buttonLefts, titleInset: SUB_MENU_PAD };
+    for (let i = 0; i < count; i++) buttonLefts.push(SUB_MENU_PAD + i * (btnW + SUB_MENU_BTN_GAP));
+    return {
+        width: computeSubMenuWidth(count, avail),
+        buttonLefts,
+        titleInset: SUB_MENU_PAD,
+        buttonWidth: btnW === SUB_MENU_BTN_W ? undefined : btnW,
+    };
 }
 
 function num(value: number): string {
