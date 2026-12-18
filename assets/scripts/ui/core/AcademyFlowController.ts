@@ -738,6 +738,9 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         return { yearsShort: age.yearsShort, blocked: reasons.length > 0 };
     }
 
+    /** 入學畫面目前的資料（直屏頁包裝用；與 _refreshEnroll 同一份） */
+    public enrollViewModel(): EnrollViewModel { return this._enrollModel(); }
+
     private _enrollModel(): EnrollViewModel {
         const list = this.enrollChildren();
         const child = this._currentChild();

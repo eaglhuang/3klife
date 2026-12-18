@@ -228,6 +228,8 @@ import { GraduationRecordController } from '../core/GraduationRecordController';
 import { AcademyGraduationController } from '../core/AcademyGraduationController';
 import { ACADEMY_TACTIC_TIER_TABLE } from '../../core/systems/nurture/AcademyGraduationPurchase';
 import { AcademyFlowController } from '../core/AcademyFlowController';
+import { enrollView } from '../core/AcademyFlowView';
+import { ACADEMY_ENROLL_PORTRAIT_ON, openAcademyEnrollPage, academyEnrollPageView, academyEnrollPager } from '../coreux/AcademyEnrollPage';
 import { createBorrowRecorder, createKidQuoteDeps, createSupportFormationInput, npcFriendSnapshots } from '../core/AcademyFlowWiring';
 import { academyWhimsyConfig } from '../../core/systems/nurture/AcademyWhimsy';
 import { ACADEMY_KID_QUOTE_TRIGGER_JSON, normalizeKidQuoteTriggerConfig } from '../../core/systems/nurture/AcademyKidQuoteTrigger';
@@ -562,6 +564,8 @@ export class LobbyScene extends Component {
     private _academySessionPage: UxPage | null = null;
     /** 學府入學與 36 回合修業畫面（PROG-2-9189） */
     private _academyFlow: AcademyFlowController<UIScreenPreviewHost> | null = null;
+    /** 學府入學直屏頁（ACADEMY_ENROLL_PORTRAIT_ON 開才會建立；掛在入學宿主底下） */
+    private _academyEnrollPage: ReturnType<typeof openAcademyEnrollPage> = null;
     /** 學府入學的「前往商城」開著商城中（關閉時回入學畫面） */
     private _academyShopPending = false;
     /** 學府台詞庫（PROG-2-11578）：入學、修業台詞由此取句，資料於 _mountAcademyFlow 載入 */
@@ -2038,6 +2042,7 @@ export class LobbyScene extends Component {
                 // 直屏旗標開：學府上課改由 coreux 頁顯示（旗標關時整段不走）
                 if (ACADEMY_SESSION_PORTRAIT_ON && host === this._academyFlow?.sessionHost) { this._syncAcademySessionPage(host); return; }
                 if (host.binder) applyFlowView(host.binder, view);
+                if (ACADEMY_ENROLL_PORTRAIT_ON && host === this._academyFlow?.enrollHost) this._syncAcademyEnrollPortrait(host);
             },
             bringToFront: (host) => this._bringNodeToFront(host.node),
             lookup: () => (key: string): string => services().i18n.t(key),
@@ -2191,6 +2196,29 @@ export class LobbyScene extends Component {
         } catch (err) {
             console.warn('[LobbyScene] 結業回顧卡產生失敗', err);
         }
+    }
+
+    /** 學府入學直屏（旗標關時不會進來）：依控制器目前資料建立或重畫直屏頁；入學、換人、返回都交回控制器 */
+    private _syncAcademyEnrollPortrait(host: UIScreenPreviewHost): void {
+        const flow = this._academyFlow;
+        if (!flow) return;
+        const lookup = (key: string): string => services().i18n.t(key);
+        const load = () => {
+            const vm = flow.enrollViewModel();
+            const texts = enrollView(vm, lookup).texts;
+            return {
+                view: academyEnrollPageView(vm, flow.enrollChildren(), texts.acEnrollConfirmLabel ?? ''),
+                backLabel: texts.acEnrollBackLabel ?? '',
+                pager: academyEnrollPager(vm),
+            };
+        };
+        if (this._academyEnrollPage) { this._academyEnrollPage.render(); return; }
+        this._academyEnrollPage = openAcademyEnrollPage(host.node, {
+            load,
+            onEnroll: () => { void flow.enroll(); },
+            onBack: () => flow.closeAll(),
+            onStep: (step) => { void flow.selectChild(step); },
+        });
     }
 
     private _openAcademyFlow(): void {
@@ -6066,7 +6094,7 @@ export class LobbyScene extends Component {
         this._lobbyHall.setWall('wall-left', view('Military'));
         this._lobbyHall.setWall('wall-right', view('Domestic'));
         // 進行中的任務置頂在牆下緣：小頭像＋還有 N 季，最多 3 個、其餘「+N」（doc_spec_1178 §7.3(5)，PROG-2-9966）
-        const boardView = session.missionService?.getBoard();
+        const boardView = session.missionPort?.getBoard();
         const cards = boardView && boardView.ok ? boardView.value.missions : [];
         const wallOf = this._wallOfTheme();
         const season = this._hallSeason();
@@ -6077,14 +6105,14 @@ export class LobbyScene extends Component {
 
     /** 牆上列的獎勵提示：任務卡目前看得到的獎勵字（情報不足為「糧草／武將經驗？」），查不到回空字串改走官階字 */
     private _rewardHintOf(missionId: string): string {
-        const board = services().session.missionService?.getBoard();
+        const board = services().session.missionPort?.getBoard();
         const card = board && board.ok ? findCard(board.value, missionId) : undefined;
         return card?.reward?.text ?? '';
     }
 
     /** 任務若是連鎖生出的，回「連續任務 2/3」，否則空字串（牆上列、詳情共用） */
     private _chainTagOf(missionId: string): string {
-        const board = services().session.missionService?.getBoard();
+        const board = services().session.missionPort?.getBoard();
         const card = board && board.ok ? findCard(board.value, missionId) : undefined;
         return card?.chain ? chainTagText(card.chain.depth, card.chain.total, (key, ...args) => services().i18n.t(key, ...args)) : '';
     }
