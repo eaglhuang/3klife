@@ -149,6 +149,14 @@ import lifeGrabTargetsJson from '../../../../resources/data/life-grab-targets.js
 import lifeShopConsumeJson from '../../../../resources/data/life-shop-consume.json';
 import lifeStorytellerJson from '../../../../resources/data/life-storyteller-listen.json';
 import lifeWorkshopJson from '../../../../resources/data/life-workshop-labor.json';
+import lifeMarketTradeJson from '../../../../resources/data/life-market-trade.json';
+
+/** 市場商鋪買賣規則（life-market-trade.json）；開關關著回 null，畫面與原本一樣 */
+function marketTradeRuleOf(venueId: string): Record<string, never> | null {
+    const file = lifeMarketTradeJson as { enabled: boolean; venues: Record<string, Record<string, never>> };
+    if (!file.enabled) return null;
+    return file.venues[venueId] ?? null;
+}
 
 /** 工坊打工規則（life-workshop-labor.json）；開關關著時回 null，畫面與原本一樣 */
 type WorkshopRule = { skillId: string; actionPointCost: number; actionPointsPerSeason: number; goldReward: number; exp: number };
@@ -2171,7 +2179,8 @@ export class LifeProtoScene extends Component {
         const stableHere = venueId === 'mkt_horse';
         const storyHere = !!storytellerRuleOf(venueId);
         const workHere = !!workshopRuleOf(venueId);
-        if (game || sellHere || stableHere || storyHere || workHere) {
+        const tradeHere = !!marketTradeRuleOf(venueId);
+        if (game || sellHere || stableHere || storyHere || workHere || tradeHere) {
             const buttons: { label: string; onTap?: () => void }[] = [];
             if (game) buttons.push({ label: this.t('life.shop_game.play'), onTap: () => this.openShopGame(venueId) });
             // 雜貨鋪：「出售成品」入口（收購行情走 life-market-sell.json）
@@ -2179,7 +2188,7 @@ export class LifeProtoScene extends Component {
             // 雜貨鋪：「看市集」唯讀掛單看板（market.list.query）
             if (sellHere) buttons.push({ label: this.t('life.listing_board.title'), onTap: () => this.openListingBoard() });
             // 雜貨鋪：花錢吃東西（需店裡有人）與進去做菜（開關開著才有），與拖武將進店的小選單同一組按鈕
-            if (sellHere || consumeRuleOf(venueId) || storyHere || workHere) buttons.push(...this.venueChoiceButtons(this.actors.find((x) => x.arrived && x.sceneId === venueId) ?? null, venueId));
+            if (sellHere || consumeRuleOf(venueId) || storyHere || workHere || tradeHere) buttons.push(...this.venueChoiceButtons(this.actors.find((x) => x.arrived && x.sceneId === venueId) ?? null, venueId));
             if (stableHere) buttons.push({ label: this.tOrZh('life.horse.title', '馬市'), onTap: () => this.openHorsePanel() });
             if (stableHere) buttons.push({ label: this.tOrZh('life.stable.title', '馬廄'), onTap: () => this.openStable() });
             // 臨時入口（PROG-2-12397）：大街不擺練習方塊後，行商議價等直接列在雜貨鋪選單
@@ -2257,7 +2266,23 @@ export class LifeProtoScene extends Component {
             }
             out.push({ label: this.tOrZh('life.workshop.play', '進去玩技能玩法'), onTap: () => this.onWorkshopPlay(venueId, work) });
         }
+        if (marketTradeRuleOf(venueId)) {
+            out.push({ label: this.tOrZh('life.market_trade.shop', '逛街買東西'), onTap: () => this.openMarketTradeShop() });
+            out.push({ label: this.tOrZh('life.market_trade.talk', '進去談買賣'), onTap: () => this.onMarketTalkHook() });
+        }
         return out;
+    }
+
+    /** 逛街買東西：直接用雜貨鋪既有的商店面板與控制器（商品資料 grocery-shop.json），不另造 */
+    private openMarketTradeShop(): void {
+        const grocerySpot = this.practiceSpots.map((p) => p.spot).find((sp) => sp.sceneId === GROCERY_SCENE_ID);
+        if (!grocerySpot) { services().event.emit('SHOW_TOAST', { message: this.tOrZh('life.market_trade.talk_soon', '買賣玩法尚未開放'), duration: 2 }); return; }
+        this.openGroceryShop(grocerySpot);
+    }
+
+    /** 進去談買賣：hook，玩法本體未做，目前只給佔位提示 */
+    private onMarketTalkHook(): void {
+        services().event.emit('SHOW_TOAST', { message: this.tOrZh('life.market_trade.talk_soon', '買賣玩法尚未開放'), duration: 2 });
     }
 
     /** 打工：花行動點（記憶體計數，每季每人定額，尚未存檔），給金幣與技能經驗 */
