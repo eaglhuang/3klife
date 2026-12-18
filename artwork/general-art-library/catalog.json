@@ -1646,7 +1646,7 @@
         ]
       },
       "smallAvatar": {
-        "activeVersion": "0008",
+        "activeVersion": "0009",
         "status": "review-pending",
         "history": [
           {
@@ -1742,6 +1742,25 @@
               "width": 235,
               "height": 235
             }
+          },
+          {
+            "version": "0009",
+            "file": "small_avatars/lu_ling_qi__呂玲綺__small_avatar_0009.png",
+            "status": "review-pending",
+            "sha256": "77b8e1c02b51bb79c7df0359c4e9e8a484d12eb431f4504ab43f3130069b7100",
+            "canvas": "256x256 RGBA",
+            "sourceStanding": "standing/lu_ling_qi__呂玲綺__standing_0002.png",
+            "method": "crop-only from standing_0002; cropBox [332,0,360,360] in 1024x1536 source; premultiplied Lanczos resize; no redraw or retouch",
+            "cropBox": {
+              "x": 332,
+              "y": 0,
+              "width": 360,
+              "height": 360
+            },
+            "headHeightRatioEstimate": 0.71,
+            "headCenterOffsetPct": 0.0,
+            "faceHeightRatioEstimate": 0.39,
+            "note": "依 PM 2026-12-18 裁定，維持頭部 70–75% 比例，裁去高馬尾末端；只取 approved standing_0002 原像素，待審。"
           }
         ]
       },
