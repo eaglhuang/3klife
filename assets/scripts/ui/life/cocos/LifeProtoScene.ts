@@ -148,6 +148,15 @@ import lifeGrabDropJson from '../../../../resources/data/life-grab-drop.json';
 import lifeGrabTargetsJson from '../../../../resources/data/life-grab-targets.json';
 import lifeShopConsumeJson from '../../../../resources/data/life-shop-consume.json';
 import lifeStorytellerJson from '../../../../resources/data/life-storyteller-listen.json';
+import lifeWorkshopJson from '../../../../resources/data/life-workshop-labor.json';
+
+/** 工坊打工規則（life-workshop-labor.json）；開關關著時回 null，畫面與原本一樣 */
+type WorkshopRule = { skillId: string; actionPointCost: number; actionPointsPerSeason: number; goldReward: number; exp: number };
+function workshopRuleOf(venueId: string): WorkshopRule | null {
+    const file = lifeWorkshopJson as { enabled: boolean; venues: Record<string, WorkshopRule> };
+    if (!file.enabled) return null;
+    return file.venues[venueId] ?? null;
+}
 
 /** 學堂說書規則（life-storyteller-listen.json）：聽書加指定技能經驗，每季次數上限 */
 type StorytellerRule = { skillId: string; exp: number; perSeasonLimit: number };
@@ -2161,7 +2170,8 @@ export class LifeProtoScene extends Component {
         // 馬市：另給「馬廄」入口（已收服的名駒）與名駒事件
         const stableHere = venueId === 'mkt_horse';
         const storyHere = !!storytellerRuleOf(venueId);
-        if (game || sellHere || stableHere || storyHere) {
+        const workHere = !!workshopRuleOf(venueId);
+        if (game || sellHere || stableHere || storyHere || workHere) {
             const buttons: { label: string; onTap?: () => void }[] = [];
             if (game) buttons.push({ label: this.t('life.shop_game.play'), onTap: () => this.openShopGame(venueId) });
             // 雜貨鋪：「出售成品」入口（收購行情走 life-market-sell.json）
@@ -2169,7 +2179,7 @@ export class LifeProtoScene extends Component {
             // 雜貨鋪：「看市集」唯讀掛單看板（market.list.query）
             if (sellHere) buttons.push({ label: this.t('life.listing_board.title'), onTap: () => this.openListingBoard() });
             // 雜貨鋪：花錢吃東西（需店裡有人）與進去做菜（開關開著才有），與拖武將進店的小選單同一組按鈕
-            if (sellHere || consumeRuleOf(venueId) || storyHere) buttons.push(...this.venueChoiceButtons(this.actors.find((x) => x.arrived && x.sceneId === venueId) ?? null, venueId));
+            if (sellHere || consumeRuleOf(venueId) || storyHere || workHere) buttons.push(...this.venueChoiceButtons(this.actors.find((x) => x.arrived && x.sceneId === venueId) ?? null, venueId));
             if (stableHere) buttons.push({ label: this.tOrZh('life.horse.title', '馬市'), onTap: () => this.openHorsePanel() });
             if (stableHere) buttons.push({ label: this.tOrZh('life.stable.title', '馬廄'), onTap: () => this.openStable() });
             // 臨時入口（PROG-2-12397）：大街不擺練習方塊後，行商議價等直接列在雜貨鋪選單
@@ -2238,7 +2248,41 @@ export class LifeProtoScene extends Component {
             }
             out.push({ label: this.tOrZh('life.storyteller.enter', '進去講書'), onTap: () => this.onStorytellerEnter() });
         }
+        const work = workshopRuleOf(venueId);
+        if (work) {
+            if (a) {
+                const label = this.tOrZh('life.workshop.work', '打工賺錢（花 {0} 行動點，金 +{1}，經驗 +{2}）')
+                    .replace('{0}', String(work.actionPointCost)).replace('{1}', String(work.goldReward)).replace('{2}', String(work.exp));
+                out.push({ label, onTap: () => this.doWorkshopWork(a, work) });
+            }
+            out.push({ label: this.tOrZh('life.workshop.play', '進去玩技能玩法'), onTap: () => this.onWorkshopPlay(venueId, work) });
+        }
         return out;
+    }
+
+    /** 打工：花行動點（記憶體計數，每季每人定額，尚未存檔），給金幣與技能經驗 */
+    private doWorkshopWork(a: Actor, rule: WorkshopRule): void {
+        const key = `${a.id}|ap|${this.quarter}`;
+        const spent = this.consumeCounts.get(key) ?? 0;
+        if (spent + rule.actionPointCost > rule.actionPointsPerSeason) {
+            services().event.emit('SHOW_TOAST', { message: this.tOrZh('life.workshop.ap_out', '這季行動點用完了'), duration: 2 });
+            return;
+        }
+        this.consumeCounts.set(key, spent + rule.actionPointCost);
+        services().wallet.credit('gold', rule.goldReward);
+        services().session.applyLifeSkillPractice(this.realIdOfActor(a.id), rule.skillId, { game: 'workshop', outcome: 'success', bonusRatio: 1, exp: rule.exp });
+        this.refreshWalletHud();
+        services().event.emit('SHOW_TOAST', {
+            message: this.tOrZh('life.workshop.done', '打工完成：金 +{0}，經驗 +{1}').replace('{0}', String(rule.goldReward)).replace('{1}', String(rule.exp)),
+            duration: 2.5,
+        });
+    }
+
+    /** 進去玩技能玩法：接技能玩法組既有入口（同技能的練習點）；沒有就給佔位提示 */
+    private onWorkshopPlay(venueId: string, rule: WorkshopRule): void {
+        const spot = this.practiceSpots.map((p) => p.spot).find((sp) => sp.sceneId === venueId && sp.skillId === rule.skillId);
+        if (spot) { this.onPracticeSpot(spot); return; }
+        services().event.emit('SHOW_TOAST', { message: this.tOrZh('life.workshop.play_soon', '技能玩法尚未開放'), duration: 2 });
     }
 
     /** 聽書：加說書說唱經驗（免費），每季次數有上限；計數與消費共用 consumeCounts（鍵帶 listen 前綴） */
