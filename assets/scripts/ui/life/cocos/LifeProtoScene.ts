@@ -1274,6 +1274,7 @@ export class LifeProtoScene extends Component {
             if (action === 'back') { page.hide(); page.node.destroy(); if (this.streetChat === page) this.streetChat = null; }
         });
         this.streetChat = page;
+        page.show();
         page.render();
     }
 
@@ -1304,6 +1305,7 @@ export class LifeProtoScene extends Component {
             page.render();
         });
         this.weddingGuest = page;
+        page.show();
         page.render();
     }
 
