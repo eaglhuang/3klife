@@ -4,7 +4,7 @@
 
 ## 6. 種子批次與時間
 
-- 種子批次：沿用 `rng.issueSeed`（`shared/api/ApiCommands.ts`）。上線時一次預領一批（預設 50 個）存本機，離線依序使用。用完後改本機種子，那批命令上傳時伺服器改用更嚴的上限（SRV-02 第 4 章）。
+- 種子批次：沿用 `rng.issueSeed`（`shared/api/ApiCommands.ts`），端點 `POST /api/v1/rng/seeds`（SRV-06 第 5.4 節）。上線時一次預領一批（預設 50 個）存本機，離線依序使用。用完後改本機種子，那批命令上傳時伺服器改用更嚴的上限（SRV-02 第 4 章）。
 - 伺服器時間：每次連線回應帶 `serverTime`，客戶端記下時間差，離線期間以單調時鐘推算。上線時任何時間類產出（掛機、趕路、日報代勞）的可得量不超過「伺服器時間差 × 每小時上限」。
 - 這補上兩處規格缺口：現有防回撥規格（doc_spec_0469）只防時鐘往回調，沒有防往前調；趕路規格明寫「離線不校正」，須改為上線時夾制。
 - 送出時機：每累積一批命令、App 回到前景、進入背景前（Cocos 的 `game.on(Game.EVENT_HIDE)`，相當於 Unity 的 `OnApplicationPause`）。iOS 背景傳輸與 Android WorkManager 需原生橋接，留到 Phase 2。
@@ -17,6 +17,9 @@
 2. **綁命令類型**：種子批次領取時指定用途（`battle`、`train`、`explore`…），不同用途各自一批，不能拿培育的種子去打仗。
 3. **放棄也要記**：玩家開始一次擲骰後中途離開（例如培育擲骰後退出不存檔），客戶端仍要寫一筆 `*.abandon` 命令，消耗掉那個 index。
 4. **本機種子不可自選**：預發種子用完後，本機種子由「該批最後一個預發種子＋`seq`」以固定雜湊推導（`deriveLocalSeed(lastIssuedSeed, seq)`），伺服器可以重算驗證；客戶端不得自行產生亂數當種子。
+   - 推導：SHA-256(`3klife.localSeed.v1|<lastIssuedSeed>|<seq>`) 取前 4 位元組（大端序）成 uint32；實作在 `assets/scripts/shared/api/LocalSeed.ts`，客戶端與伺服器共用（PROG-2-12472）。
+   - 伺服器檢查：命令的 `seedRef` 帶 `batchId` 時以該批為準（找不到該批記 `unknown_batch`），沒帶時以最新一批為準。還沒領過、該批還沒用完、或重算不符，寫 `E710` 異常，該命令不進重演。用途比對待命令→用途對照（SRV-14 seedPurpose）。
+   - 客戶端：`core/api/seed/SeedPool` 依序取預發種子，用完改本機推導；命令真的產生命令紀錄才前進，命令失敗不跳號（PROG-2-12480）。
 5. **高價值擲骰離線暫停**：會產出 A 級物品或稀有度以上獎勵的擲骰，預發種子用完後改為需要連線，不用本機種子。清單由企劃在配表標記（`requiresIssuedSeed: true`）。
 
 ---

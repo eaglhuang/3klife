@@ -102,11 +102,14 @@ export interface ContentVersions { config: string; dialogue?: string; strategy?:
 ### 5.4 種子批次
 
 ```ts
-export interface SeedBatchRequest { v: number; reqId: string; count: number; }      // 上限 100
-export interface SeedBatchResponse { batchId: string; seeds: number[]; issuedAt: number; serverTime: number; }
+export interface SeedBatchRequest { v: number; reqId: string; purpose: string; count?: number; }  // count 1～100，省略為 50
+export interface SeedBatchResponse { batchId: string; purpose: string; seeds: number[]; usedUpto: number; issuedAt: number; serverTime: number; }
 ```
 
 只發 B 級用的種子。正式轉蛋與排行戰的種子永遠不經這個端點。
+
+- `purpose` 必填，格式 `^[a-z][a-z0-9_.-]{0,31}$`，不符回 `E001`。
+- 同用途還有沒用完的批次時，回同一批與 `usedUpto`（-1＝還沒用），不另發新批，防止反覆領種子挑結果；該批用完才發新批（PROG-2-12472，總PM 2026-12-17 同意）。
 
 ### 5.5 內容包
 
