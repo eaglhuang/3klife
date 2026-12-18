@@ -17,9 +17,10 @@ const DISH_NAME_KEYS: Record<string, string> = { stew: '燉菜', noodle: '湯麵
 
 export class LifeCookingShopPanel {
     /** 開一個覆蓋面板；結束（按收工）時呼叫 onDone(result) 並拆除 */
-    static open(parent: Node, w: number, h: number, cfg: CookingShopCfg, tr: CookingTr, onDone: (result: CookingShopResult | null) => void): void {
+    /** held：個人錢包黃金（做菜結果列顯示「持有金幣 N 金」），不給就不顯示 */
+    static open(parent: Node, w: number, h: number, cfg: CookingShopCfg, tr: CookingTr, onDone: (result: CookingShopResult | null) => void, held?: () => number): void {
         const game: CookingShopGame = createCookingShopGame({ rng: Math.random, durationSec: cfg.durationSec });
-        new LifeCookingShopPanel(parent, w, h, game, cfg, tr, onDone).build();
+        new LifeCookingShopPanel(parent, w, h, game, cfg, tr, onDone, held).build();
     }
 
     private root: Node | null = null;
@@ -38,6 +39,7 @@ export class LifeCookingShopPanel {
         private readonly cfg: CookingShopCfg,
         private readonly tr: CookingTr,
         private readonly onDone: (result: CookingShopResult | null) => void,
+        private readonly held?: () => number,
     ) {}
 
     private build(): void {
@@ -109,8 +111,10 @@ export class LifeCookingShopPanel {
 
     private showResult(r: CookingShopResult | null): void {
         if (!this.resultLb || !r) return;
-        this.resultLb.string = this.tr('life.cooking.result', '上菜 {0}，漏單 {1}，評價 {2}')
+        const line = this.tr('life.cooking.result', '上菜 {0}，漏單 {1}，評價 {2}')
             .replace('{0}', String(r.served)).replace('{1}', String(r.missed)).replace('{2}', String(r.stars));
+        const heldLine = this.held ? this.tr('life.wallet.held', '持有金幣 {0} 金').replace('{0}', String(this.held())) : '';
+        this.resultLb.string = heldLine ? `${line}\n${heldLine}` : line;
         // 獎勵實際入帳由場景端的 onDone 做（金幣、心情、經驗）；這裡只顯示成績
     }
 

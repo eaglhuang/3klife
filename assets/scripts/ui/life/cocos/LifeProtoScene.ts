@@ -2085,8 +2085,7 @@ export class LifeProtoScene extends Component {
         const session = services().session;
         const shop = sceneId === GROCERY_SCENE_ID;
         const port = this.groceryWalletPort();
-        // 府庫（經濟）未載入時 treasuryGold 為 null，改顯示共用錢包的黃金，與雜貨鋪、小選單扣的是同一筆
-        const gold = shop || session.treasuryGold === null ? port.balance('gold') : session.treasuryGold;
+        const gold = shop ? port.balance('gold') : session.treasuryGold;
         const silver = shop ? port.balance('silver') : session.silverLedger.silverBalance();
         const season = ['spring', 'summer', 'autumn', 'winter'].indexOf(seasonOfQuarter(this.quarter)) + 1;
         const place = this.t(street ? 'life.sign.mkt_street' : `life.scene.${sceneId}`);
@@ -2223,7 +2222,7 @@ export class LifeProtoScene extends Component {
         if (choices.length === 0) { this.openShopEntry(venueId); return; }
         this.openInfoPanel(SHOP_PANEL, {
             title: this.t(`life.scene.${venueId}`),
-            body: this.tr('life.shop.choice.body', '要做什麼？'),
+            body: `${this.tr('life.shop.choice.body', '要做什麼？')}\n${this.tr('life.wallet.held', '持有金幣 {0} 金', String(this.groceryWalletPort().balance('gold')))}`,
             buttons: [...choices, { label: this.t('life.street_shop.close') }],
         });
     }
@@ -2236,7 +2235,7 @@ export class LifeProtoScene extends Component {
         LifeCookingShopPanel.open(this.node, this.w, this.h, cfg, (k, fb) => this.tOrZh(k, fb), (result) => {
             if (!result) return;
             this.applyCookingReward(present?.id ?? null, generalId, cookingRewardOf(result, cfg));
-        });
+        }, () => this.groceryWalletPort().balance('gold'));
     }
 
     /** 烹飪獎勵入帳：金幣走錢包、心情走該武將狀態（夾在 ±50）、烹飪經驗走 applyLifeSkillPractice */
