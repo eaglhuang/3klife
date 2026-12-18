@@ -10,6 +10,7 @@
  * Unity 對照：像一個掛在面板上的 TabGroup prefab，兩個 content 用 SetActive 切換。
  */
 import { Button, Color, Graphics, Label, Node, UITransform } from 'cc';
+import { DOJO_BROWSE_ENABLED } from '../../../core/api/dojo/DojoBrowseModel';
 import { services } from '../../../core/managers/ServiceLoader';
 import { buildLineageHouseViewModel, lineageHouseInputForGeneral, type LineageHouseViewModel } from '../../../core/systems/LineageHouseModel';
 import { buildLineageTreePageViewModel, lineageTreeInputFromGeneral, type LineageTreePageViewModel, type LineageTreeText } from '../../../core/systems/LineageTreePageModel';
@@ -57,6 +58,8 @@ export interface LineagePagesContent {
     clanName?: string;
     /** 「抽傳承卡」入口：呼叫端有給才顯示；按下開共用轉蛋並定位到 lineage-card 池（池未定，不扣費） */
     onDrawLineageCard?: () => void;
+    /** 「看其他道場」按鈕（頁尾右側）；沒有回呼或 DOJO_BROWSE_ENABLED 關閉時不畫 */
+    onBrowseDojos?: () => void;
 }
 
 interface PagesState {
@@ -226,6 +229,13 @@ function render(root: Node): void {
         hint.string = hintText ? formatLineageText(hintText, translate) : '';
     } else {
         paintHousePage(root, houseBody, state);
+    }
+
+    const browseButton = ensureButton(root, 'BrowseDojos', () => { STATES.get(root)?.content.onBrowseDojos?.(); });
+    const showBrowse = DOJO_BROWSE_ENABLED && !!state.content.onBrowseDojos;
+    browseButton.active = showBrowse;
+    if (showBrowse) {
+        paintButton(browseButton, translate('lineage.dojo.browse'), width * 0.36, (footerH - height) / 2, width * 0.22, footerH * 0.75, false);
     }
 
     const footer = lineageLabel(root, 'ClanLine', (LINEAGE_LEFT_RESERVE_FRAC / 2) * width, (footerH - height) / 2,
