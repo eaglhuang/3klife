@@ -981,6 +981,8 @@ export class BattleScene extends Component {
       g.__qaBuffState.mounted = true;
       if (applied > 0) {
         this._qaBuffDone = true;
+        // BuffApplied 只飄字不刷新頭頂圖示；這裡手動觸發整體刷新，讓 UnitStatusIconBar 立即出現
+        this.battleUIBridge?.refreshBattleViews();
         console.log('[qaBuff] done, units', units.length, 'applied', applied);
         return;
       }
