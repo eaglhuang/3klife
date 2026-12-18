@@ -16,6 +16,14 @@ export interface PortraitRatios {
 
 export const PORTRAIT_RATIOS: PortraitRatios = { barH: 0.08, cardH: 0.24, sidePad: 0.03 };
 
+/** 直屏新版面開關：預設關，關著維持舊版（WorldMapPanel 照舊 coverFit）。 */
+export const WORLD_MAP_PORTRAIT_NEW_DEFAULT = false;
+
+/** 是否啟用直屏新版面：只在直屏（W < H）且開關開著時為真。 */
+export function portraitLayoutOn(W: number, H: number, enabled?: boolean): boolean {
+    return (enabled ?? WORLD_MAP_PORTRAIT_NEW_DEFAULT) && W < H;
+}
+
 export interface Rect { x: number; y: number; w: number; h: number }
 
 export interface PortraitLayout {

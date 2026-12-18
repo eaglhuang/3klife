@@ -1,5 +1,5 @@
 import { assert, TestSuite } from './TestRunner';
-import { PORTRAIT_RATIOS, portraitWorldMapLayout } from '../assets/scripts/ui/world/WorldMapPortraitLayout';
+import { PORTRAIT_RATIOS, portraitLayoutOn, portraitWorldMapLayout, WORLD_MAP_PORTRAIT_NEW_DEFAULT } from '../assets/scripts/ui/world/WorldMapPortraitLayout';
 
 export function createWorldMapPortraitLayoutSuite(): TestSuite {
     const suite = new TestSuite('WorldMapPortraitLayout（世界地圖直屏版面）');
@@ -32,6 +32,14 @@ export function createWorldMapPortraitLayoutSuite(): TestSuite {
         assert.equals(0, L.bar.h);
         assert.equals(0.4 * 1280, L.card.h);
         assert.equals(true, L.fit >= 0);
+    });
+
+    suite.test('開關預設關；關著或橫屏時不啟用新版面', () => {
+        assert.equals(false, WORLD_MAP_PORTRAIT_NEW_DEFAULT);
+        assert.equals(false, portraitLayoutOn(720, 1280));
+        assert.equals(false, portraitLayoutOn(720, 1280, false));
+        assert.equals(true, portraitLayoutOn(720, 1280, true));
+        assert.equals(false, portraitLayoutOn(1280, 720, true));
     });
 
     suite.test('地圖尺寸為零時 fit 為 0，不丟例外', () => {
