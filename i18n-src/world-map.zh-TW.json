@@ -2,5 +2,11 @@
   "world.map.seasonAuto.on": "換季自動演：開",
   "world.map.seasonAuto.off": "換季自動演：關",
   "season_show.auto.label": "第{0}季",
-  "world.map.card.exiled": "流亡君主駐此"
+  "world.map.card.exiled": "流亡君主駐此",
+  "world.map.card.sub": "城池說明",
+  "world.map.card.back": "返回",
+  "world.map.card.history": "易主與邊境紀錄",
+  "world.map.card.older": "更早 {n} 則未列",
+  "world.citylist.title": "{0}｜城池名單（共 {1} 城）",
+  "world.citylist.empty": "這州還沒有城池"
 }

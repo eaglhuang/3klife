@@ -1,0 +1,18 @@
+{
+  "lineage.dojo.browse": "看其他道场",
+  "lineage.dojo.exit": "返回传承",
+  "lineage.dojo.back_list": "返回名单",
+  "lineage.dojo.row": "{name}｜馆主 {owner}｜声望 {reputation}",
+  "lineage.dojo.empty": "目前没有可看的道场",
+  "lineage.dojo.loading": "读取中…",
+  "lineage.dojo.prev": "上一页",
+  "lineage.dojo.next": "下一页",
+  "lineage.dojo.summary.unavailable": "这间道场暂时无法查看",
+  "lineage.dojo.card.title": "道场摘要：{name}",
+  "lineage.dojo.card.owner": "馆主名称：{name}",
+  "lineage.dojo.card.pupil": "传承弟子：{name}",
+  "lineage.dojo.card.visits": "今日可拜访 {used}/{limit} 次",
+  "lineage.dojo.card.generation": "传承世代：第 {n} 代",
+  "lineage.dojo.visit": "拜访道场",
+  "lineage.gacha.drawCard": "抽传承卡"
+}
