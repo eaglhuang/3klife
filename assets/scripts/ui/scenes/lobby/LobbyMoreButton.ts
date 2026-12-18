@@ -35,7 +35,8 @@ export class LobbyMoreButton {
         const anchor = moreButtonAnchor(this._portrait);
         const w = root.addComponent(Widget);
         w.isAlignRight = true;
-        w.isAbsoluteRight = true;
+        // 直屏右緣用父寬比例（0.02 = 2%），橫屏維持絕對 px
+        w.isAbsoluteRight = !this._portrait;
         w.right = anchor.right;
         if (anchor.top !== undefined) { w.isAlignTop = true; w.isAbsoluteTop = true; w.top = anchor.top; }
         if (anchor.bottom !== undefined) { w.isAlignBottom = true; w.isAbsoluteBottom = true; w.bottom = anchor.bottom; }
