@@ -480,6 +480,8 @@ import type { LifeData } from '../../core/life/types';
 import { LongevityPillController } from '../core/LongevityPillController';
 import { LobbyRecordsPanels } from './lobby/LobbyRecordsPanels';
 import { breedText, toastPregnantMother, seasonClockOf, seasonText, applySubMenuLayout, alignSubMenuToHall } from './lobby/LobbySceneHelpers';
+/** 道場入口總開關（預設關）：關時城市動作表的 dojoOverview 不會開啟任何畫面。 */
+const DOJO_ENTRY_ENABLED = false;
 const { ccclass } = _decorator;
 
 
@@ -2489,6 +2491,7 @@ export class LobbyScene extends Component {
             gacha: () => this.onClickGachaMain(),
             shop: () => this.onClickShopMain(),
             warehouse: () => this._openWarehouse(),
+            dojoOverview: () => { if (DOJO_ENTRY_ENABLED) this.onClickSpiritFamilyOverview(); },
         };
         run[action]();
     }
