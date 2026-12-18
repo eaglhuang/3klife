@@ -91,3 +91,13 @@ export function pullLineageCard<T extends LineageCardGachaSave>(
     }
     return { ok: true, save: next, cardId: weighted[weighted.length - 1].cardId };
 }
+
+/**
+ * 成就給券的獨立入口（PM 12/18 裁定：LobbyScene 只由直屏組改，本模組只提供函式）。
+ * 呼叫點請求：結業後解鎖成就處呼叫一行，把 `newAchievementIds`（settleAcademyAchievements 的回傳）傳入並寫回存檔。
+ * 空陣列回傳原存檔（同一物件）；否則回傳加上抽券的新物件。
+ */
+export function grantLineageTicketOnAchievement<T extends LineageCardGachaSave>(save: T, newAchievementIds: readonly string[], perAchievement = 1): T {
+    const n = ticketsForNewAchievements(newAchievementIds, perAchievement);
+    return n > 0 ? grantLineageTickets(save, n) : save;
+}

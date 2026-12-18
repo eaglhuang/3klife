@@ -3,7 +3,7 @@
  */
 import { assert, TestSuite } from './TestRunner';
 import {
-    LINEAGE_CARD_POOL_ID, grantLineageTickets, lineageGachaPityState, lineageTicketCount, pullLineageCard, spendLineageTicketForPull, ticketsForNewAchievements,
+    LINEAGE_CARD_POOL_ID, grantLineageTickets, lineageGachaPityState, lineageTicketCount, grantLineageTicketOnAchievement, pullLineageCard, spendLineageTicketForPull, ticketsForNewAchievements,
 } from '../assets/scripts/core/systems/LineageCardGacha';
 
 export function createLineageCardGachaSuite(): TestSuite {
@@ -82,6 +82,18 @@ export function createLineageCardPullSuite(): TestSuite {
     suite.test('權重非正的條目不會被抽到', () => {
         const res = pullLineageCard({ lineageTickets: 1 }, [{ cardId: 'off', weight: 0 }, { cardId: 'on', weight: 1 }], () => 0.99);
         assert.equals('on', (res as { cardId: string }).cardId);
+    });
+
+    return suite;
+}
+
+export function createLineageCardAchievementEntrySuite(): TestSuite {
+    const suite = new TestSuite('LineageCardGacha 成就給券獨立入口');
+
+    suite.test('grantLineageTicketOnAchievement：每個新成就加一張；無新成就回原物件', () => {
+        const save = { lineageTickets: 1 };
+        assert.equals(3, lineageTicketCount(grantLineageTicketOnAchievement(save, ['a1', 'a2'])));
+        assert.isTrue(grantLineageTicketOnAchievement(save, []) === save, '無新成就應回傳同一物件');
     });
 
     return suite;
