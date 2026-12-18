@@ -10,7 +10,8 @@
  * Unity 對照：像一個掛在面板上的 TabGroup prefab，兩個 content 用 SetActive 切換。
  */
 import { Button, Color, Graphics, Label, Node, UITransform } from 'cc';
-import { DOJO_BROWSE_ENABLED, dojoCard, listDojoRows, type DojoBrowseRow, type DojoCard } from '../../../core/api/dojo/DojoBrowseModel';
+import { DOJO_BROWSE_ENABLED, DOJO_VISIT_ENABLED, dojoCard, listDojoRows, type DojoBrowseRow, type DojoCard } from '../../../core/api/dojo/DojoBrowseModel';
+import { isDojoVisitPort } from '../../../core/api/dojo/DojoSnapshotPort';
 import type { DojoSnapshotPort } from '../../../core/api/dojo/DojoSnapshotPort';
 import { services } from '../../../core/managers/ServiceLoader';
 import { buildLineageHouseViewModel, lineageHouseInputForGeneral, type LineageHouseViewModel } from '../../../core/systems/LineageHouseModel';
@@ -320,14 +321,39 @@ function paintDojoBrowse(root: Node, body: Node, state: PagesState, width: numbe
             formatLineageText({ key: 'lineage.dojo.card.visits', params: { used: String(summary.visitsToday), limit: String(summary.visitLimit) } }, translate),
             formatLineageText({ key: 'lineage.dojo.card.generation', params: { n: String(summary.generation) } }, translate),
         ].join('\n');
-        // 拜訪功能尚未接：按鈕照圖顯示，今天次數用完時不可按
-        btn('DojoVisit', formatLineageText({ key: 'lineage.dojo.visit' }, translate), 0.5, 0.42, 0.6, 0.08, () => { /* 拜訪未接 */ });
+        // 拜訪：旗標關或 port 不支援時不畫；點擊時讀目前狀態（ensureButton 只保留第一次的 handler）
+        btn('DojoVisit', formatLineageText({ key: 'lineage.dojo.visit' }, translate), 0.5, 0.42, 0.6, 0.08, () => visitCurrentDojo(root));
         const visit = body.getChildByName('DojoVisit');
-        if (visit) visit.active = summary.canVisit;
+        if (visit) visit.active = DOJO_VISIT_ENABLED && isDojoVisitPort(port) && summary.canVisit;
     }
     label.node.active = true;
     const { x, y } = lineageCellCenter(0.5, 0.62, width, bodyH);
     label.node.setPosition(x, y, 0);
+}
+
+/** 拜訪目前詳情頁的道場；成功後更新次數，失敗（次數用完、找不到）則重新讀摘要 */
+function visitCurrentDojo(root: Node): void {
+    const current = STATES.get(root);
+    const browse = current?.browse;
+    const port = current?.content.dojoPort;
+    if (!current || !browse || !port || browse.dojoId === null || !isDojoVisitPort(port)) return;
+    if (!DOJO_VISIT_ENABLED) return;
+    const requested = browse;
+    const dojoId = browse.dojoId;
+    port.visitDojo(dojoId).then((res) => {
+        if (STATES.get(root)?.browse !== requested || requested.dojoId !== dojoId) return;
+        const card = requested.summary;
+        if (res.ok && card) {
+            requested.summary = { ...card, visitsToday: res.visitsToday, canVisit: res.visitsToday < res.visitLimit };
+        } else {
+            requested.summary = null;
+        }
+        render(root);
+    }).catch(() => {
+        if (STATES.get(root)?.browse !== requested) return;
+        requested.summary = null;
+        render(root);
+    });
 }
 
 function render(root: Node): void {

@@ -7,6 +7,8 @@
 import type { DojoSnapshot, DojoSnapshotPort } from './DojoSnapshotPort';
 
 export const DOJO_BROWSE_ENABLED = false;
+/** 拜訪鈕旗標（預設關）：關閉時摘要卡不畫拜訪鈕；開啟需 port 支援 visitDojo */
+export const DOJO_VISIT_ENABLED = false;
 
 export interface DojoBrowseRow {
     readonly dojoId: string;

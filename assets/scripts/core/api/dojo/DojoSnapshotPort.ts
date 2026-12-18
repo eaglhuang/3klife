@@ -38,13 +38,49 @@ export interface DojoSnapshotPort {
     fetchSnapshot(dojoId: string): Promise<DojoSnapshotResult>;
 }
 
-/** 本機假資料 adapter：固定幾間道場，供畫面與測試使用 */
-export class LocalFakeDojoSnapshotAdapter implements DojoSnapshotPort {
+/** 拜訪結果：成功回今日最新次數；次數用完或找不到道場回失敗，不丟例外 */
+export type DojoVisitResult =
+    | { readonly ok: true; readonly visitsToday: number; readonly visitLimit: number }
+    | { readonly ok: false; readonly reason: 'limit-reached' | 'not-found' | 'unavailable' };
+
+/** 拜訪 port（與讀取分開；只有支援拜訪的 adapter 實作，畫面用 isDojoVisitPort 判斷） */
+export interface DojoVisitPort {
+    visitDojo(dojoId: string): Promise<DojoVisitResult>;
+}
+
+export function isDojoVisitPort(port: unknown): port is DojoVisitPort {
+    return !!port && typeof (port as { visitDojo?: unknown }).visitDojo === 'function';
+}
+
+/**
+ * 本機假資料 adapter：固定幾間道場，供畫面與測試使用。
+ * 今日拜訪次數只存在這個 adapter 的記憶體裡（重開即回到假資料初值），不寫進存檔、不新增欄位。
+ */
+export class LocalFakeDojoSnapshotAdapter implements DojoSnapshotPort, DojoVisitPort {
+    private readonly visits = new Map<string, number>();
+
     constructor(private readonly table: Readonly<Record<string, Omit<DojoSnapshot, 'dojoId' | 'capturedAtMs'>>>, private readonly nowMs: () => number = () => 0) {}
 
     async fetchSnapshot(dojoId: string): Promise<DojoSnapshotResult> {
-        const row = Object.prototype.hasOwnProperty.call(this.table, dojoId) ? this.table[dojoId] : undefined;
+        const row = this.rowOf(dojoId);
         if (!row) return { ok: false, reason: 'not-found' };
-        return { ok: true, snapshot: { dojoId, capturedAtMs: this.nowMs(), ...row } };
+        return { ok: true, snapshot: { dojoId, capturedAtMs: this.nowMs(), ...row, visitsToday: this.visitsOf(dojoId, row) } };
+    }
+
+    async visitDojo(dojoId: string): Promise<DojoVisitResult> {
+        const row = this.rowOf(dojoId);
+        if (!row) return { ok: false, reason: 'not-found' };
+        const used = this.visitsOf(dojoId, row);
+        if (used >= row.visitLimit) return { ok: false, reason: 'limit-reached' };
+        this.visits.set(dojoId, used + 1);
+        return { ok: true, visitsToday: used + 1, visitLimit: row.visitLimit };
+    }
+
+    private rowOf(dojoId: string): Omit<DojoSnapshot, 'dojoId' | 'capturedAtMs'> | undefined {
+        return Object.prototype.hasOwnProperty.call(this.table, dojoId) ? this.table[dojoId] : undefined;
+    }
+
+    private visitsOf(dojoId: string, row: Omit<DojoSnapshot, 'dojoId' | 'capturedAtMs'>): number {
+        return this.visits.get(dojoId) ?? row.visitsToday;
     }
 }
