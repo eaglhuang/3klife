@@ -17,6 +17,7 @@ import type { GeneralConfig } from '../../../core/models/GeneralUnit';
 import { mask, formatGene } from './GeneralDetailFormatters';
 import { hiddenFactorLine } from '../../core/HiddenFactorText';
 import { FactorMaskPresenter } from '../../../core/systems/FactorMaskState';
+import { openLineageCardGacha } from '../lineage/LineageCardDrawOpener';
 import { lineageHouseViewModelFor, lineageTreeViewModelFor, paintLineagePages } from '../lineage/LineagePagesView';
 import { UCUFLogger, LogCategory } from '../../../core/utils/UCUFLogger';
 import { services } from '../../../core/managers/ServiceLoader';
@@ -131,6 +132,7 @@ export class GeneralDetailBloodlineChild extends ChildPanelBase {
             treeVm: lineageTreeViewModelFor(cfg),
             houseVm: lineageHouseViewModelFor(cfg.id, cfg.name),
             translate: (key) => this.t(key),
+            onDrawLineageCard: openLineageCardGacha,
         });
     }
 

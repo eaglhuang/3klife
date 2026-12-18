@@ -34,6 +34,9 @@ import { DrawResultPage } from '../coreux/DrawResultPage';
 import { drawResultText } from '../coreux/DrawResultText';
 
 export const DEFAULT_POOL_ID = 'GENERAL_STANDARD_01';
+/** 傳承卡池（PM 12/18）：卡池未定前不能抽，入口顯示「池未定」 */
+export const LINEAGE_CARD_POOL_ENTRY_ID = 'lineage-card';
+export const LINEAGE_CARD_POOL_UNDECIDED_KEY = 'gacha.lineage.undecided';
 
 export { GACHA_SCREEN_ID } from './GachaScreenNodes';
 export const GACHA_PULL_RESULT_SCREEN_ID = 'gacha-pull-result';
@@ -168,6 +171,11 @@ export class GachaFlowCoordinator {
 
     /** 統一抽卡：轉蛋系統抽 → 通知 → 依池呈現設定顯示結果 */
     private async _runPool(poolId: string, drawCount: number, generals: GeneralConfig[], poolTypeHint: string, retry: () => Promise<void>, failMessage: string): Promise<void> {
+        if (poolId === LINEAGE_CARD_POOL_ENTRY_ID) {
+            // 池未定：不扣費、不抽、不計保底
+            this._options.onShowError(this._options.translate?.(LINEAGE_CARD_POOL_UNDECIDED_KEY) ?? '池未定');
+            return;
+        }
         try {
             await this._ensurePools();
             const outcome = await this._pull(poolId, drawCount, generals, poolTypeHint);

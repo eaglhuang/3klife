@@ -17,6 +17,7 @@ import { graduationTitleNameKeyOf } from '../../../core/systems/nurture/AcademyG
 import { readTeacherGratitude } from '../../../core/systems/nurture/AcademyTeacherGratitude';
 import { buildHousePageLayout, HOUSE_CARD_NAMES, type HousePager } from './LineageHousePageLayout';
 import { lineageCellCenter, lineageCellSize, LINEAGE_LEFT_RESERVE_FRAC, type LineageCellSize } from './LineageTreeCellLayout';
+import { lineageCardDrawEntry } from './LineageCardDrawEntry';
 import {
     addLineageNode, drawLineageFrame, formatLineageText, lineageLabel, paintLineageCard, paintLineageTreePage,
     type LineageTextTranslator,
@@ -54,6 +55,8 @@ export interface LineagePagesContent {
     translate: LineageTextTranslator;
     /** 家族門第名稱；沒有就不畫頁尾 */
     clanName?: string;
+    /** 「抽傳承卡」入口：呼叫端有給才顯示；按下開共用轉蛋並定位到 lineage-card 池（池未定，不扣費） */
+    onDrawLineageCard?: () => void;
 }
 
 interface PagesState {
@@ -228,6 +231,16 @@ function render(root: Node): void {
     const footer = lineageLabel(root, 'ClanLine', (LINEAGE_LEFT_RESERVE_FRAC / 2) * width, (footerH - height) / 2,
         width * (1 - LINEAGE_LEFT_RESERVE_FRAC), footerH, Math.round(footerH * 0.45), TEXT_ON);
     footer.string = clanName ? formatLineageText({ key: 'lineage.house.clanTier', params: { name: clanName } }, translate) : '';
+
+    // 抽傳承卡小入口：頁尾右側；沒有開啟函式就隱藏（節點重用，所以每次都要明確設定）
+    const drawEntry = lineageCardDrawEntry(state.content.onDrawLineageCard, translate);
+    const drawNode = ensureButton(root, 'DrawLineageCard', () => state.content.onDrawLineageCard?.());
+    drawNode.active = drawEntry.visible;
+    if (drawEntry.visible) {
+        const drawW = width * 0.22;
+        const drawH = footerH * 0.8;
+        paintButton(drawNode, drawEntry.label, width / 2 - drawW / 2 - width * 0.02, (footerH - height) / 2, drawW, drawH, false);
+    }
 }
 
 /** 在宿主下建立（或更新）傳承／道場兩分頁；選過的分頁會保留，換人時換批頁碼歸零。 */
