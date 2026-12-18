@@ -9,7 +9,7 @@
  * Unity 對照：像 FormerlySerializedAs + 自訂 ISerializationCallbackReceiver，
  * 舊資料在反序列化前先整理成新結構。
  */
-import { runSemverMigrations, SAVE_VERSION_LATEST, SaveVersionString, SemverMigrationStep } from './SaveVersion';
+import { compareSemver, runSemverMigrations, SAVE_VERSION_LATEST, SaveVersionString, SemverMigrationStep, saveVersionOf } from './SaveVersion';
 import { migrateTallyTemplateAliases } from './TallyIdAliasMigration';
 import { readTeacherGratitude } from '../systems/nurture/AcademyTeacherGratitude';
 
@@ -176,4 +176,38 @@ export function migratePlayerSaveRaw(
     const upgraded = runSemverMigrations(raw, steps, latest).data;
     // PROG-2-10864：虎符舊 id（tiger-tally-jiao-ji）同樣每次讀檔掃一次，不升版號（見 TallyIdAliasMigration）
     return migrateAcademyTeacherGratitude(migrateTallyTemplateAliases(migrateLineageToShimen110(upgraded)));
+}
+
+/**
+ * 升版前備份（PM 12/18 裁定 (b) 升級版）：讀到低於最新版的存檔時，先把升版前的原始存檔另存一份。
+ * 獨立鍵 `player.save.pre-upgrade`，只留一份；標明來源版本與目標版本。
+ * 舊版客戶端若之後寫回而丟掉新欄位，可由 PlayerSaveService.restorePreUpgradeBackup 還原。
+ */
+export const PLAYER_SAVE_PRE_UPGRADE_SUFFIX = '.pre-upgrade';
+
+export interface PreUpgradeBackup {
+    readonly sourceVersion: SaveVersionString;
+    readonly targetVersion: SaveVersionString;
+    /** 備份寫入時間（ISO 字串），只供辨識 */
+    readonly backedUpAt: string;
+    readonly snapshot: Record<string, unknown>;
+}
+
+/** 版號低於 latest 時回傳備份內容（淺拷貝），已是最新版則回傳 null（不需要備份） */
+export function buildPreUpgradeBackup(
+    raw: Record<string, unknown>,
+    backedUpAt: string,
+    latest: SaveVersionString = SAVE_VERSION_LATEST,
+): PreUpgradeBackup | null {
+    const sourceVersion = saveVersionOf(raw);
+    if (compareSemver(sourceVersion, latest) >= 0) return null;
+    return { sourceVersion, targetVersion: latest, backedUpAt, snapshot: { ...raw } };
+}
+
+/** 形狀檢查：讀回的鍵值是否為合法的升版前備份（格式不符視為無效，不拿來還原） */
+export function isPreUpgradeBackup(value: unknown): value is PreUpgradeBackup {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+    const rec = value as Record<string, unknown>;
+    if (typeof rec.sourceVersion !== 'string' || typeof rec.targetVersion !== 'string' || typeof rec.backedUpAt !== 'string') return false;
+    return !!rec.snapshot && typeof rec.snapshot === 'object' && !Array.isArray(rec.snapshot);
 }
