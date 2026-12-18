@@ -179,6 +179,8 @@ const PASSERBY_TALK = passerbyTalkJson as PasserbyTalkConfig;
 const LIFE_NEW_STREET_CHAT = false;
 /** 新版「賓客互動」小窗接在喜酒入口前（預設關，PM 12/17） */
 const LIFE_NEW_WEDDING_GUEST = false;
+/** 開：練習熱點改用該技能既有的 icon（life/skill-art/<skillId>），沒有圖的仍留色塊；預設關。 */
+const PRACTICE_SPOT_ICON = false;
 /** 婚禮賓客 Q 頭（四位，素材在 life/wedding/guest_qheads/）；讀不到的略過 */
 const WEDDING_GUEST_QHEADS = ['guest_older_man', 'guest_older_woman', 'guest_young_man', 'guest_young_woman'] as const;
 /** 街上建築的場所 id（與 buildBoxes 的順序相同） */
@@ -781,6 +783,13 @@ export class LifeProtoScene extends Component {
         this.practiceSpots = (practiceSpotsJson as unknown as { hotspots: PracticeSpot[] }).hotspots.map((spot) => {
             // 實心木牌：半透明色塊在淺色底圖上看不清字
             const node = makeBox(this.node, 'LifePractice_' + spot.id, new Color(120, 82, 46, 240));
+            if (PRACTICE_SPOT_ICON) {
+                resources.load(`life/skill-art/${spot.skillId}`, SpriteFrame, (err, frame) => {
+                    if (err || !frame || !node.isValid) return;
+                    const sp = node.getComponent(Sprite);
+                    if (sp) { sp.spriteFrame = frame; sp.color = new Color(255, 255, 255, 255); }
+                });
+            }
             const label = makeLabel(node, 'Text', 22, new Color(255, 240, 190, 255));
             label.string = this.t(spot.labelKey);
             node.active = false;
