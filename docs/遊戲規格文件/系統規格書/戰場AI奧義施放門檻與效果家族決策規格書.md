@@ -73,3 +73,5 @@ return estimatedKills >= 2 || (isLosing && vitality > maxVitality * rules.highLo
    $$\text{FinalCastDecision} = \text{aiShouldUseUltimate}(\dots) \land \text{aiUltimateFamilyPermits}(\dots)$$
    任一審批未過即放棄施放，退回常規行動或等待下一回合更優時機。
 2. **零副作用保證**：審批函式為純邏輯運算，不就地扣除 SP 與精力，實際扣除與冷卻由 `BattleSkillDispatcher` 統一承擔。
+
+5. **奧義演出凍結（#4946）**：奧義 cut-in 期間，除施放者外的單位凍結動畫時間步進（只奧義；一般技能不凍；開關 `ULT_FREEZE_SWITCH.enabled` 預設關，關閉時行為與現況相同）。
