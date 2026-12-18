@@ -37,3 +37,24 @@ export function createDojoEntryFlagSuite(): TestSuite {
 
     return suite;
 }
+
+/** 版面槽數鎖：BtnSub0..N 的數量須 ≥ 武將類開旗標後的項數（含道場總覽） */
+import * as fs from 'fs';
+import * as path from 'path';
+
+function btnSubSlots(file: string): number {
+    const text = fs.readFileSync(path.join(__dirname, '..', 'assets', 'resources', 'ui-spec', 'layouts', file), 'utf8');
+    const ids = text.match(/"id":\s*"btnSub\d+"/g) ?? [];
+    return ids.length;
+}
+
+export function createDojoEntrySlotSuite(): TestSuite {
+    const suite = new TestSuite('DojoEntry 版面槽數');
+    suite.test('橫屏版面槽數 ≥ 武將類項數（旗標開）', () => {
+        assert.isTrue(btnSubSlots('lobby-city-hub-main.json') >= generalsItems(true).length);
+    });
+    suite.test('直屏版面槽數 ≥ 武將類項數（旗標開）', () => {
+        assert.isTrue(btnSubSlots('lobby-city-hub-main.portrait.json') >= generalsItems(true).length);
+    });
+    return suite;
+}
