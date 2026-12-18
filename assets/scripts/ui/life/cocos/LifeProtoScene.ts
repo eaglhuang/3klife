@@ -2600,6 +2600,8 @@ export class LifeProtoScene extends Component {
                 },
                 onClose: () => { if (fresh.isValid) fresh.active = false; },
             });
+            // 遇事面板：newUiNode 左下錨點會讓面板與 4000 遮罩偏到中心右上（實機量測：根節點 x1280..2000）
+            centerAnchorTree(fresh);
         }
         const panel = root.getComponent(LifeEncounterPanel);
         if (!panel) return;
