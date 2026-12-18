@@ -37,6 +37,20 @@ export function newUiNode(name: string, parent: Node | null): Node {
 }
 
 /** 單色方塊（Sprite＋共用白貼圖）。frame 可換成別的圖（例如圓形） */
+/**
+ * 把整棵子樹的錨點設為中心（0.5, 0.5）。
+ * newUiNode 預設左下錨點，但 placeBox 與各面板的版面都以中心為座標原點；
+ * 全螢幕面板若不設中心錨點，遮罩與面板會整個偏到右上，離開鈕與買賣鈕會被裁掉或點不到。
+ */
+export function centerAnchorTree(root: Node): Node {
+    const walk = (n: Node): void => {
+        n.getComponent(UITransform)?.setAnchorPoint(0.5, 0.5);
+        n.children.forEach(walk);
+    };
+    walk(root);
+    return root;
+}
+
 export function makeBox(parent: Node | null, name: string, color: Color, frame: SpriteFrame | null = null): Node {
     const n = newUiNode(name, parent);
     const sp = n.addComponent(Sprite);

@@ -122,7 +122,7 @@ import practiceSpotsJson from '../../../../resources/data/life-practice-hotspots
 import { PRACTICE_GAME_IDS } from '../../../core/life/LifeSkillPracticeEngine';
 import type { PracticeGameId } from '../../../core/life/LifeSkillPracticeEngine';
 import type { Translate } from './LifePanelView';
-import { fitLabel, hexToColor, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
+import { centerAnchorTree, fitLabel, hexToColor, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 import { SpriteTintTargetBox } from './LifeTintTargets';
 import { StreetFirstVisitHud } from './StreetFirstVisitHud';
 import { DEFAULT_STREET_FIRST_VISIT_CONFIG, streetLineKey } from '../StreetFirstVisit';
@@ -2463,6 +2463,8 @@ export class LifeProtoScene extends Component {
         fitLabel(cl, 240, 56, 8);
         cl.string = this.t('life.street_shop.close');
         close.on(Node.EventType.TOUCH_END, () => { if (panel.isValid) panel.destroy(); });
+        // 整個框式卡以中心為原點排版（newUiNode 預設左下錨點會讓框偏右上、持有金幣行被卡蓋住）
+        centerAnchorTree(panel);
     }
 
     /** 食物店烹飪小遊戲：在店裡的人（沒有就用替身武將）做菜；結束後依成績入帳 */

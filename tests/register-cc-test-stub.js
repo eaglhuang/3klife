@@ -14,6 +14,11 @@ class DummyNode {
     this._events = new Map();
   }
 
+  addChild(child) {
+    child.parent = this;
+    this.children.push(child);
+  }
+
   addComponent(ComponentCtor) {
     const instance = new ComponentCtor();
     instance.node = this;
@@ -185,7 +190,7 @@ const baseCcStub = {
   Vec3: DummyVec3,
   Vec4: class { constructor(x = 0, y = 0, z = 0, w = 0) { this.x = x; this.y = y; this.z = z; this.w = w; } },
   Rect: class { constructor(x = 0, y = 0, width = 0, height = 0) { this.x = x; this.y = y; this.width = width; this.height = height; } },
-  UITransform: class extends DummyComponent { constructor() { super(); this.width = 0; this.height = 0; } setContentSize(w, h) { this.width = w; this.height = h; } },
+  UITransform: class extends DummyComponent { constructor() { super(); this.width = 0; this.height = 0; this.anchorX = 0.5; this.anchorY = 0.5; } setContentSize(w, h) { this.width = w; this.height = h; } setAnchorPoint(x, y) { this.anchorX = x; this.anchorY = y; } },
   Widget: class extends DummyComponent { static AlignMode = { ONCE: 0, ALWAYS: 1, ON_WINDOW_RESIZE: 2 }; },
   Button: class extends DummyComponent {},
   Label: class extends DummyComponent { static Overflow = { NONE: 0, CLAMP: 1, SHRINK: 2, RESIZE_HEIGHT: 3 }; static HorizontalAlign = { LEFT: 0, CENTER: 1, RIGHT: 2 }; static VerticalAlign = { TOP: 0, CENTER: 1, BOTTOM: 2 }; constructor() { super(); this.string = ''; } },
