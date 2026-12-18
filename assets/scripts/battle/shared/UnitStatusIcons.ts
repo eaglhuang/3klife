@@ -285,3 +285,13 @@ export function buildUnitStatusContext(
     counterReaction: state.counterReactions?.get(unit.id) ?? null,
   };
 }
+
+/**
+ * 圖示字級（名牌座標，縮放前）。預設 32；視覺開關 legible 開時為 36。
+ * 名牌縮 0.7，32 → 約 22.4px，低於 24px 可讀門檻；36 → 約 25.2px。只改字級，圖示盤不動。
+ */
+export const STATUS_GLYPH_FONT_SIZE = 32;
+export const STATUS_GLYPH_FONT_SIZE_LEGIBLE = 36;
+export function statusGlyphFontSize(legible: boolean): number {
+    return legible ? STATUS_GLYPH_FONT_SIZE_LEGIBLE : STATUS_GLYPH_FONT_SIZE;
+}

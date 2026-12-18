@@ -14,6 +14,7 @@ import { setCacheModeDeferred } from '../../ui/core/LabelLayoutDeferral';
 import { BADGE_ATLAS_SCALE, loadBadgeAtlasFrames } from '../../ui/shared/TroopTypeBadge';
 import {
   STATUS_ICON_MAX_VISIBLE,
+  statusGlyphFontSize,
   type StatusIconEntry,
   type UnitStatusIconList,
 } from '../shared/UnitStatusIcons';
@@ -31,8 +32,8 @@ const ICON_SIZE = STATUS_ICON_SIZE;
 const ICON_GAP = 3;
 /** 「+N」溢位字的估計寬度（名牌座標），只用於部隊框避讓（PROG-2-9701） */
 const OVERFLOW_TEXT_EST_WIDTH = 40;
-/** 圖示字：粗體加深色描邊，在草地、石板、雪地上都看得清楚 */
-const GLYPH_FONT_SIZE = 32;
+/** 圖示字視覺開關（預設關）：開時字級 36（名牌縮 0.7 後約 25px，過 24px 可讀門檻），關時維持 32 */
+const STATUS_GLYPH_LEGIBLE_FLAG = false;
 const GLYPH_OUTLINE = new Color(20, 10, 20, 255);
 /** 彈出動畫：放大到 1.35 再回彈到 1，共約 0.2 秒 */
 const POP_UP_SEC = 0.09;
@@ -241,7 +242,7 @@ export class UnitStatusIconBar {
     textNode.addComponent(UITransform).setContentSize(ICON_SIZE, ICON_SIZE);
     const label = textNode.addComponent(Label);
     label.string = '';
-    label.fontSize = GLYPH_FONT_SIZE;
+    label.fontSize = statusGlyphFontSize(STATUS_GLYPH_LEGIBLE_FLAG);
     label.lineHeight = ICON_SIZE;
     label.isBold = true;
     label.enableOutline = true;
