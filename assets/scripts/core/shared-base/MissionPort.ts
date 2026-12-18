@@ -40,10 +40,10 @@ export class RemoteMissionPortStub implements IMissionPort {
     getBoard(): MissionResult<MissionBoardView> {
         return { ok: false, code: 'NO_EXECUTOR', text: REMOTE_NOT_WIRED };
     }
-    getDetail(): MissionResult<MissionDetailView> {
+    getDetail(_missionId: string, _opts?: { generalId?: string }): MissionResult<MissionDetailView> {
         return { ok: false, code: 'NO_EXECUTOR', text: REMOTE_NOT_WIRED };
     }
     getSnapshot(): MissionSyncSnapshot | null { return null; }
-    loadSnapshot(): void { /* 尚未接線：忽略 */ }
-    onChanged(): () => void { return () => { /* 尚未接線：沒有事件來源 */ }; }
+    loadSnapshot(_s: MissionSyncSnapshot): void { /* 尚未接線：忽略 */ }
+    onChanged(_cb: (e: MissionChangedEvent) => void): () => void { return () => { /* 尚未接線：沒有事件來源 */ }; }
 }
