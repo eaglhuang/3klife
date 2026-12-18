@@ -37,6 +37,27 @@
       "note": "友誼五階 4／5：60～79"
     },
     {
+      "key": "life.shop.consume.done",
+      "zhTW": "花了 {0} 金，心情 +{1}",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "食物店消費成功跳字；{0}=黃金數 15，{1}=心情增量 1"
+    },
+    {
+      "key": "life.shop.consume.poor",
+      "zhTW": "錢不夠。",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "食物店黃金不足時店家台詞"
+    },
+    {
+      "key": "life.shop.consume.limit",
+      "zhTW": "這季來太多次了，先歇歇。",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "食物店同季次數用完時店家台詞"
+    },
+    {
       "key": "life.friend.tier.golden_orchid",
       "zhTW": "金蘭",
       "screen": "life",
