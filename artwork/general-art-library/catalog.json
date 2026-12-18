@@ -1439,7 +1439,7 @@
       },
       "battle": {
         "status": "review-pending",
-        "activeVersion": "0010",
+        "activeVersion": "0009",
         "history": [
           {
             "version": "0001",
@@ -1646,7 +1646,7 @@
         ]
       },
       "smallAvatar": {
-        "activeVersion": "0009",
+        "activeVersion": "0008",
         "status": "review-pending",
         "history": [
           {
