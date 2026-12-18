@@ -956,13 +956,26 @@ export class BattleScene extends Component {
     }
   }
 
-  /** 僅預覽 ?qaBuff=1：我方與敵方各取前 2 個存活單位，各掛 3 種示範狀態（走 qaApplyStatusBurst 正式獲得路徑） */
+  /** 僅預覽 ?qaBuff=1：我方與敵方各取前 2 個存活單位，各掛 3 種示範狀態（走 qaApplyStatusBurst 正式獲得路徑）。
+   *  單位可能尚未生成（開場之後才上陣），找不到就每 0.5 秒重試，最多 40 次（20 秒），找到後只做一次。 */
+  private _qaBuffTries = 0;
+  private _qaBuffDone = false;
   private _qaApplyDemoBuffs(): void {
+    if (this._qaBuffDone) return;
     const units = Array.from(this.ctrl.state.units.values());
+    let applied = 0;
     for (const faction of [Faction.Player, Faction.Enemy]) {
       const picked = units.filter((u) => u.faction === faction && u.currentHp > 0).slice(0, 2);
-      for (const u of picked) this.ctrl.qaApplyStatusBurst(u.id, 3);
+      for (const u of picked) {
+        this.ctrl.qaApplyStatusBurst(u.id, 3);
+        applied++;
+      }
     }
+    if (applied > 0) {
+      this._qaBuffDone = true;
+      return;
+    }
+    if (++this._qaBuffTries < 40) this.scheduleOnce(() => this._qaApplyDemoBuffs(), 0.5);
   }
 
   /** 預覽戰場且網址帶 qaUlt=1 時才為真（QA 把 SP 補滿，讓奧義可直接點出） */
