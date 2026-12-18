@@ -130,12 +130,34 @@ export function migrateAcademyTeacherGratitude(raw: Record<string, unknown>): Re
     return next;
 }
 
+/**
+ * 1.1.0 → 1.2.0：只補「已確定要新增」的欄位，缺欄位讀入補預設（PM 12/18 裁定）。
+ *   - lineageCardInventory：傳承卡庫存 cardId → {star,count}，預設空物件（來源＝傳承卡系統）。
+ *   - lineageGachaPity：共用轉蛋保底若已存（gachaPity 非空）就複用、不新增；沒有才補 {pity:0,ceiling:0}（來源＝共用轉蛋）。
+ *   - lineageTickets：任務成就抽券數，預設 0（來源＝任務／獎勵系統）。
+ * 已存在的欄位一律不覆寫；其餘新欄位各自走自己的升版。
+ */
+export function migrateSaveTo120(raw: Record<string, unknown>): Record<string, unknown> {
+    const next: Record<string, unknown> = { ...raw };
+    if (next.lineageCardInventory === undefined) next.lineageCardInventory = {};
+    if (next.lineageTickets === undefined) next.lineageTickets = 0;
+    const sharedPity = next.gachaPity;
+    const hasSharedPity = !!sharedPity && typeof sharedPity === 'object' && !Array.isArray(sharedPity) && Object.keys(sharedPity as object).length > 0;
+    if (!hasSharedPity && next.lineageGachaPity === undefined) next.lineageGachaPity = { pity: 0, ceiling: 0 };
+    return next;
+}
+
 /** 依版號由舊到新排列的遷移步驟 */
 export const PLAYER_SAVE_MIGRATIONS: readonly SemverMigrationStep<Record<string, unknown>>[] = [
     {
         from: '1.0.0',
         to: '1.1.0',
         migrate: migrateLineageToShimen110,
+    },
+    {
+        from: '1.1.0',
+        to: '1.2.0',
+        migrate: migrateSaveTo120,
     },
 ];
 

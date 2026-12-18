@@ -1,0 +1,46 @@
+/**
+ * PlayerSave 1.1.0 → 1.2.0 遷移（PM 12/18 裁定：只收已確定要新增的欄位，缺欄位讀入補預設）
+ *
+ * 涵蓋：lineageCardInventory 預設空物件、lineageTickets 預設 0、lineageGachaPity 只在共用保底不存在時補、
+ * 已存在的值不覆寫、遷移冪等。
+ */
+import { assert, TestSuite } from './TestRunner';
+import { migratePlayerSaveRaw, migrateSaveTo120 } from '../assets/scripts/core/storage/PlayerSaveMigrations';
+import { SAVE_VERSION_LATEST } from '../assets/scripts/core/storage/SaveVersion';
+
+export function createPlayerSave120MigrationSuite(): TestSuite {
+    const suite = new TestSuite('PlayerSave 1.2.0 遷移（傳承卡庫存／抽券／轉蛋保底）');
+
+    suite.test('1.1.0 舊檔讀入：補 lineageCardInventory={}、lineageTickets=0、無共用保底時補 lineageGachaPity', () => {
+        const migrated = migratePlayerSaveRaw({ saveVersion: '1.1.0', gold: 10 });
+        assert.equals(SAVE_VERSION_LATEST, migrated.saveVersion as string);
+        assert.equals(JSON.stringify({}), JSON.stringify(migrated.lineageCardInventory));
+        assert.equals(0, migrated.lineageTickets as number);
+        assert.equals(JSON.stringify({ pity: 0, ceiling: 0 }), JSON.stringify(migrated.lineageGachaPity));
+    });
+
+    suite.test('共用轉蛋保底已存在（gachaPity 非空）：複用，不新增 lineageGachaPity', () => {
+        const migrated = migrateSaveTo120({ saveVersion: '1.1.0', gachaPity: { pool_a: { pullCount: 7 } } });
+        assert.equals(undefined, migrated.lineageGachaPity, '不應新增 lineageGachaPity');
+        assert.equals(JSON.stringify({ pool_a: { pullCount: 7 } }), JSON.stringify(migrated.gachaPity));
+    });
+
+    suite.test('已存在的新欄位不覆寫', () => {
+        const migrated = migrateSaveTo120({
+            saveVersion: '1.1.0',
+            lineageTickets: 3,
+            lineageCardInventory: { 'card-x': { star: 2, count: 1 } },
+            lineageGachaPity: { pity: 5, ceiling: 9 },
+        });
+        assert.equals(3, migrated.lineageTickets as number);
+        assert.equals(JSON.stringify({ 'card-x': { star: 2, count: 1 } }), JSON.stringify(migrated.lineageCardInventory));
+        assert.equals(JSON.stringify({ pity: 5, ceiling: 9 }), JSON.stringify(migrated.lineageGachaPity));
+    });
+
+    suite.test('遷移冪等：已升到最新版的存檔再跑一次不改內容', () => {
+        const once = migratePlayerSaveRaw({ saveVersion: '1.1.0', gold: 10 });
+        assert.equals(JSON.stringify(once), JSON.stringify(migratePlayerSaveRaw(once)));
+    });
+
+    return suite;
+}
