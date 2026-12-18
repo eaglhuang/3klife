@@ -789,8 +789,8 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         const prov = PROVINCES.find((p) => p.id === provId);
         const cities = citiesOfProvince(all, provId).map((c) => ({ id: c.id, name: cityName(c) }));
         const page = openCityListPage(this.node, {
-            title: prov ? tr(`world.province.${prov.id}`, prov.name) : provId,
-            sub: tr('world.citylist.sub', '城池名單'),
+            title: tr('world.citylist.title', '{p}｜城池名單（共 {n} 城）').replace('{p}', prov ? tr(`world.province.${prov.id}`, prov.name) : provId).replace('{n}', String(cities.length)),
+            sub: '',
             cities,
             back: tr('world.citylist.back', '返回'),
             empty: tr('world.citylist.empty', '這州還沒有城池'),
