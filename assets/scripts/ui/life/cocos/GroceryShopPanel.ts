@@ -10,7 +10,8 @@
  */
 import { _decorator, Color, Component, Label, Node, UITransform } from 'cc';
 import type { GroceryShopController, GroceryShopOutcome, GroceryBuyRow, GroceryWorkRow } from '../../../core/economy/GroceryShopController';
-import { makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
+import type { GroceryBuyFilter } from '../../../core/economy/GroceryShopModel';
+import { centerAnchorTree, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 import type { Translate } from './LifePanelView';
 
 const C_SCRIM = new Color(0, 0, 0, 150);
@@ -30,6 +31,8 @@ const TABS: readonly GroceryTabId[] = ['buy', 'sell', 'practice'];
 export interface GroceryShopPanelDeps {
     readonly t: Translate;
     readonly controller: GroceryShopController;
+    /** 買的品項篩選（例如茶館只給 tea 標籤）；未給＝全部上架品項 */
+    readonly buyFilter?: GroceryBuyFilter;
     /** 作品顯示名（呼叫端用 workDisplayName 算） */
     readonly workName: (uid: string, recipeId: string, quality: string) => string;
     /** 練手藝：呼叫端開 LifeSkillPracticePanel（game: 'timing', skillId: 'tofu'） */
@@ -74,7 +77,9 @@ export class GroceryShopPanel extends Component {
         const pt = root.parent?.getComponent(UITransform);
         const W = pt ? pt.width : 1280;
         const H = pt ? pt.height : 720;
+        // 版面全部以中心為原點（見 centerAnchorTree）；根節點置中於父層，不管父層錨點在哪
         placeBox(root, 0, 0, W, H);
+        if (pt) root.setPosition((0.5 - pt.anchorX) * W, (0.5 - pt.anchorY) * H, 0);
         makeBox(root, 'Scrim', C_SCRIM);
         const pw = W * 0.6;
         const ph = H * 0.8;
@@ -125,6 +130,7 @@ export class GroceryShopPanel extends Component {
         placeBox(close, 0, -ph * 0.46, pw * 0.25, 60);
         placeBox(cl.node, 0, 0, pw * 0.25, 60);
         close.on(Node.EventType.TOUCH_END, () => this.deps.onClose());
+        centerAnchorTree(root);
     }
 
     public showTab(id: GroceryTabId): void {
@@ -147,7 +153,7 @@ export class GroceryShopPanel extends Component {
 
     private renderBuy(): void {
         const t = this.deps.t;
-        const rows: GroceryBuyRow[] = this.deps.controller.buyRows();
+        const rows: GroceryBuyRow[] = this.deps.controller.buyRows(this.deps.buyFilter);
         rows.forEach((r, i) => {
             const row = this.rowAt(i);
             row.name.string = r.special ? `${t(r.nameKey)}  【${t('life.grocery.tag.special')}】` : t(r.nameKey);
@@ -225,6 +231,7 @@ export class GroceryShopPanel extends Component {
         const btnLabel = makeLabel(btn, 'Text', 26, C_TEXT);
         placeBox(btn, W * 0.36, 0, W * 0.18, rh - 12);
         placeBox(btnLabel.node, 0, 0, W * 0.18, rh - 12);
+        centerAnchorTree(root);
         return { root, name, info, btn, btnLabel };
     }
 }

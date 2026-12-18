@@ -27,6 +27,26 @@ export interface GroceryItemDef {
     readonly basePrice: number;
     /** 季節限定：0 春、1 夏、2 秋、3 冬；未填表示進入常備輪替池 */
     readonly seasons?: readonly number[];
+    /** 所屬店舖（預設 mkt_grocery）；分店可用標籤篩選，不必改程式 */
+    readonly shopId?: string;
+    /** 標籤（例如 tea）：買賣面板可依標籤只顯示某類品項 */
+    readonly tags?: readonly string[];
+    /** 常備：每季都上架，不參與輪替（例如茶類，逛街買東西必有得買） */
+    readonly always?: boolean;
+}
+
+/** 買賣面板的品項篩選：未給的欄位不篩 */
+export interface GroceryBuyFilter {
+    readonly shopId?: string;
+    readonly tag?: string;
+}
+
+/** 品項是否符合篩選（純函式，供面板與測試共用） */
+export function matchesBuyFilter(item: GroceryItemDef, filter?: GroceryBuyFilter): boolean {
+    if (!filter) return true;
+    if (filter.shopId !== undefined && (item.shopId ?? 'mkt_grocery') !== filter.shopId) return false;
+    if (filter.tag !== undefined && !(item.tags ?? []).includes(filter.tag)) return false;
+    return true;
 }
 
 export interface GroceryShopConfig {
@@ -104,6 +124,11 @@ export function parseGroceryShopConfig(raw: unknown): GroceryShopConfig {
         if (typeof it.itemId !== 'string' || !it.itemId || ids.has(it.itemId)) throw new Error('grocery-shop: itemId 缺漏或重複');
         if (!Number.isInteger(it.basePrice) || it.basePrice <= 0) throw new Error(`grocery-shop: ${it.itemId} basePrice 需為正整數`);
         if (it.kind !== 'grocery' && it.kind !== 'ingredient') throw new Error(`grocery-shop: ${it.itemId} kind 不合法`);
+        if (it.shopId !== undefined && typeof it.shopId !== 'string') throw new Error(`grocery-shop: ${it.itemId} shopId 需為字串`);
+        if (it.tags !== undefined && (!Array.isArray(it.tags) || it.tags.some((x: unknown) => typeof x !== 'string'))) {
+            throw new Error(`grocery-shop: ${it.itemId} tags 需為字串陣列`);
+        }
+        if (it.always !== undefined && typeof it.always !== 'boolean') throw new Error(`grocery-shop: ${it.itemId} always 需為布林`);
         if (it.seasons !== undefined && (!Array.isArray(it.seasons) || it.seasons.some((x: unknown) => !Number.isInteger(x) || (x as number) < 0 || (x as number) > 3))) {
             throw new Error(`grocery-shop: ${it.itemId} seasons 需為 0～3 的整數陣列`);
         }
