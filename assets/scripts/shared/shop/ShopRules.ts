@@ -123,3 +123,21 @@ export function applyBuy(state: ShopStateV1, shopId: string, listing: ShopListin
         stock: nextStock,
     };
 }
+
+/** 商城新畫面（shop-choose 直屏）旗標：關閉時不進入新程式碼，行為與舊商城相同（PROG-2-12464） */
+export const SHOP_PORTRAIT_ON = false;
+
+/** 存檔讀回：缺值或格式錯誤回空狀態；只保留非負數的計數 */
+export function normalizeShopState(raw: unknown): ShopStateV1 {
+    const pick = (v: unknown): Record<string, number> => {
+        const out: Record<string, number> = {};
+        if (v && typeof v === 'object') {
+            for (const [k, n] of Object.entries(v as Record<string, unknown>)) {
+                if (typeof n === 'number' && Number.isFinite(n) && n >= 0) out[k] = Math.floor(n);
+            }
+        }
+        return out;
+    };
+    const o = raw && typeof raw === 'object' ? (raw as Partial<ShopStateV1>) : {};
+    return { bought: pick(o.bought), stock: pick(o.stock) };
+}

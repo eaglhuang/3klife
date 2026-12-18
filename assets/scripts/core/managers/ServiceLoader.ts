@@ -82,6 +82,7 @@ import { ACADEMY_WHIMSY_JSON, academyWhimsyConfig, configureAcademyWhimsy } from
 import { buildAcademyWhimsyCollectionDef } from "../../shared/collection/AcademyWhimsyCollection";
 import { buildAcademyAchievementCollectionDefs } from "../systems/nurture/AcademyAchievementSettle";
 import { createAcademyQuestAdapter } from "../../shared/quest/AcademyQuest";
+import { SHOP_PORTRAIT_ON } from "../../shared/shop/ShopRules";
 import { DEFAULT_QUEST_CONFIG, normalizeQuestConfig } from "../../shared/quest/QuestConfig";
 import { FAMILY_CONFIG_JSON } from "../../shared/family/FamilyConfig";
 import { OCCUPANCY_MATRIX_JSON } from "../../shared/occupancy/OccupancyMatrix";
@@ -469,6 +470,8 @@ export class ServiceLoader {
         this.localApi.setItemAuthority(this.session.itemAuthority());
         // 收藏／圖鑑（COL）：狀態存在 GameSession，隨存檔 collectionState 保存
         this.localApi.setCollectionAuthority(this.session.collectionAuthority());
+        // 商城（shop-choose 直屏）：旗標關時不安裝，shop.* 維持原狀（SHOP_PORTRAIT_ON）
+        if (SHOP_PORTRAIT_ON) this.localApi.setShopAuthority(this.session.shopAuthority());
         this.session.setItemApi(this.localApi.api);
         this.session.setMarketSellSink((ctx) => this.localApi?.setMarketSellContext(ctx));
         // 雜貨鋪買賣成功記入主公小事（DailyLordNews 的 trade）

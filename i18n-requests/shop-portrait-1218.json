@@ -1,0 +1,47 @@
+{
+  "task": "shop-portrait-1218",
+  "requests": [
+    {
+      "key": "shopChooseJade.price",
+      "zhTW": "靈玉 {0}",
+      "screen": "shop-choose-screen",
+      "maxWidth": 6,
+      "note": "shop-choose-screen；付費貨幣名稱統一為「靈玉」（12/18 裁決）；{0} 為數字。"
+    },
+    {
+      "key": "shopChooseJade.short",
+      "zhTW": "靈玉不夠，沒有買成",
+      "screen": "shop-choose-screen",
+      "maxWidth": 10,
+      "note": "shop-choose-screen；買不成時的提示；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "shopChooseJade.error",
+      "zhTW": "買{0}時出了問題，請看背包和靈玉",
+      "screen": "shop-choose-screen",
+      "maxWidth": 16,
+      "note": "shop-choose-screen；{0} 為道具名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "shopChooseJade.cant",
+      "zhTW": "靈玉不夠",
+      "screen": "shop-choose-screen",
+      "maxWidth": 5,
+      "note": "shop-choose-screen；金鈕灰掉時的按鈕文字。"
+    },
+    {
+      "key": "shopChooseJade.lack",
+      "zhTW": "還差靈玉 {0}",
+      "screen": "shop-choose-screen",
+      "maxWidth": 6,
+      "note": "shop-choose-screen；{0} 為缺少的數量。"
+    },
+    {
+      "key": "shopChooseJade.after",
+      "zhTW": "花掉靈玉 {0}，買完剩 {1}。",
+      "screen": "shop-choose-screen",
+      "maxWidth": 12,
+      "note": "shop-choose-screen；確認視窗說明；{0}{1} 為數字。"
+    }
+  ]
+}
