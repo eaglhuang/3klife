@@ -4,7 +4,7 @@
 import { assert, TestSuite } from './TestRunner';
 import { LocalFakeDojoSnapshotAdapter } from '../assets/scripts/core/api/dojo/DojoSnapshotPort';
 
-const TABLE = { dojo_a: { ownerName: '甲', level: 2, studentCount: 5 } };
+const TABLE = { dojo_a: { dojoName: '甲道場', ownerName: '甲', pupilName: '甲弟子', reputation: 2480, generation: 4, visitsToday: 2, visitLimit: 3, level: 2, studentCount: 5 } };
 
 export function createDojoSnapshotPortSuite(): TestSuite {
     const suite = new TestSuite('DojoSnapshotPort (非同步道場快照 port)');

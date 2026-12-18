@@ -3,11 +3,11 @@
  */
 import { assert, TestSuite } from './TestRunner';
 import { LocalFakeDojoSnapshotAdapter } from '../assets/scripts/core/api/dojo/DojoSnapshotPort';
-import { DOJO_BROWSE_ENABLED, dojoSummary, listDojoRows } from '../assets/scripts/core/api/dojo/DojoBrowseModel';
+import { DOJO_BROWSE_ENABLED, dojoCard, dojoSummary, listDojoRows } from '../assets/scripts/core/api/dojo/DojoBrowseModel';
 
 const TABLE = {
-    dojo_a: { ownerName: '甲', level: 2, studentCount: 5 },
-    dojo_b: { ownerName: '乙', level: 4, studentCount: 0 },
+    dojo_a: { dojoName: '甲道場', ownerName: '甲', pupilName: '甲弟子', reputation: 2480, generation: 4, visitsToday: 2, visitLimit: 3, level: 2, studentCount: 5 },
+    dojo_b: { dojoName: '乙道場', ownerName: '乙', pupilName: '乙弟子', reputation: 2310, generation: 1, visitsToday: 3, visitLimit: 3, level: 4, studentCount: 0 },
 };
 
 export function createDojoBrowseModelSuite(): TestSuite {
@@ -23,6 +23,20 @@ export function createDojoBrowseModelSuite(): TestSuite {
         assert.equals(2, rows.length);
         assert.equals('dojo_b', rows[0].dojoId);
         assert.equals('甲', rows[1].ownerName);
+    });
+
+    suite.test('摘要卡：欄位帶出；今日拜訪滿額時 canVisit 為 false', async () => {
+        const port = new LocalFakeDojoSnapshotAdapter(TABLE, () => 1);
+        const a = await dojoCard(port, 'dojo_a');
+        assert.isTrue(a.ok);
+        if (a.ok) {
+            assert.equals('甲道場', a.card.dojoName);
+            assert.equals('甲弟子', a.card.pupilName);
+            assert.isTrue(a.card.canVisit);
+        }
+        const b = await dojoCard(port, 'dojo_b');
+        assert.isTrue(b.ok);
+        if (b.ok) assert.isFalse(b.card.canVisit);
     });
 
     suite.test('摘要：查到回三行文字；查不到回 not-found', async () => {
