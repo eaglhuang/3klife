@@ -5,7 +5,7 @@ import { restartBattleStarted } from '../../core/systems/AmiDefeatTutor';
 import type { TroopUnit } from '../../core/models/TroopUnit';
 import { deputySupportLine } from '../../core/systems/SortieDeployScripts';
 import { DEV } from 'cc/env';
-import { _decorator, Component, Label, Node, Vec3, geometry, UIOpacity, UITransform } from "cc";
+import { _decorator, Component, Label, Node, Vec3, geometry, UIOpacity, UITransform, director } from "cc";
 import {
   EVENT_NAMES,
   Faction,
@@ -364,6 +364,9 @@ export class BattleScene extends Component {
       if (enemyScale) this.ctrl.configureAiDifficulty(enemyScale.difficulty);
       // QA 預覽掛鉤（?qaUlt=1）：只在預覽戰場啟用，把我方主將 SP 補滿，正式建置不會帶此參數
       if (this._isQaUltRequested()) this.ctrl.qaFillPlayerSp();
+      // QA 檢視用慢動作（?qaSlow=0.2）：只在預覽戰場生效，預設不啟用，正式建置不會帶此參數
+      const qaSlow = this._qaSlowScale();
+      if (qaSlow > 0) director.getScheduler().setTimeScale(qaSlow);
       // QA 直進入口（PROG-2-9127）：指定敵軍兵種；正式入口不帶此欄位
       if (battleParams.enemyDeployTroops?.length) this.ctrl.overrideEnemyDeployTroops(battleParams.enemyDeployTroops);
       // 敵軍開場布陣（PROG-2-9420）：QA 指定敵兵種時不布陣，維持該入口只出指定兵種
@@ -925,6 +928,19 @@ export class BattleScene extends Component {
       ]);
     } catch {
       // 無 window 環境略過
+    }
+  }
+
+  /** 預覽戰場且網址帶 qaSlow=數值（0<x<=1）時回傳時間縮放；否則回傳 0（不啟用） */
+  private _qaSlowScale(): number {
+    try {
+      const search = (globalThis as any)?.window?.location?.search as string | undefined;
+      const raw = new URLSearchParams(search ?? '').get('qaSlow');
+      if (raw === null || !this._isBattleCaptureMode()) return 0;
+      const v = Number(raw);
+      return Number.isFinite(v) && v > 0 && v <= 1 ? v : 0;
+    } catch {
+      return 0;
     }
   }
 
