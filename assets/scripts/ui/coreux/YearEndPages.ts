@@ -9,7 +9,7 @@ import type { UxFrame, UxItem } from './UxDraw';
 import { UxPage, type UxPageSize } from './UxPage';
 import type { UxLookup } from './UxText';
 import { awardsScreen, lotScreen, reviewScreen } from './YearEndLayout';
-import { yearEndLot, yearEndView, type YearEndSource } from './YearEndModel';
+import { yearEndLot, yearEndLotLookup, yearEndView, type YearEndSource } from './YearEndModel';
 import { yearEndText } from './YearEndText';
 
 export interface YearEndPagesHost {
@@ -23,7 +23,7 @@ export interface YearEndPagesHost {
 export function openYearEndPages(parent: Node, host: YearEndPagesHost): void {
     const t = yearEndText(host.lookup);
     const view = yearEndView(host.source, t);
-    const lot = yearEndLot(host.roll, (key) => host.lookup?.(key) ?? key);
+    const lot = yearEndLot(host.roll, yearEndLotLookup(host.lookup));
     const steps: Array<(size: UxPageSize) => { frame: UxFrame; items: UxItem[] }> = [
         ({ width, height, insets }) => reviewScreen(width, height, view, !!lot, t, insets),
     ];
