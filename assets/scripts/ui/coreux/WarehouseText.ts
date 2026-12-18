@@ -1,0 +1,56 @@
+// @spec-source → 倉庫新畫面（設計圖 橫式／直式 08～10）
+/** WarehouseText — 倉庫的繁中備援文字；翻譯申請檔 i18n-requests/ 對應卡與這張表同值（測試會比對）。 */
+import { uxText, type UxLookup, type UxT } from './UxText';
+
+export const WAREHOUSE_TEXT = Object.freeze({
+    'life.panel.backToLobby': '回大廳',
+    'UI_SHOP_TAB_GEM': '靈玉',
+    'ui.academy.shop.page': '第 {0}／{1} 頁',
+    'ui.warehouse.title': '倉庫',
+    'ui.warehouse.sub': '放了 {0}／{1} 件',
+    'ui.warehouse.sortLabel': '排序',
+    'ui.warehouse.sort.quality': '品質',
+    'ui.warehouse.sort.type': '類型',
+    'ui.warehouse.sort.acquired': '取得時間',
+    'ui.warehouse.expand': '多放 {0} 件',
+    'ui.warehouse.expandMax': '已放到最大',
+    'ui.warehouse.locked': '鎖',
+    'ui.warehouse.lock': '鎖起來',
+    'ui.warehouse.unlock': '解鎖',
+    'ui.warehouse.noteOpen': '鎖起來，就不怕不小心賣掉。',
+    'ui.warehouse.noteLocked': '已經鎖住了，不會不小心賣掉。',
+    'ui.warehouse.type.TALLY': '虎符',
+    'ui.warehouse.type.SPIRIT_CARD': '英靈卡',
+    'ui.warehouse.type.OTHER': '裝備',
+    'ui.warehouse.slot.WEAPON': '武器',
+    'ui.warehouse.slot.ARMOR': '防具',
+    'ui.warehouse.slot.ACCESSORY': '飾品',
+    'ui.warehouse.slot.MOUNT': '名馬',
+    'ui.warehouse.slot.TOME': '古書',
+    'ui.warehouse.slot.TREASURE': '秘寶',
+    'ui.warehouse.stat.str': '武力',
+    'ui.warehouse.stat.int': '智力',
+    'ui.warehouse.stat.lea': '統率',
+    'ui.warehouse.stat.pol': '政治',
+    'ui.warehouse.stat.cha': '魅力',
+    'ui.warehouse.stat.hp': '兵力',
+    'ui.warehouse.noStats': '還沒有加成',
+    'ui.warehouse.count': '共 {0} 件',
+    'ui.warehouse.empty.title': '倉庫還是空的',
+    'ui.warehouse.empty.sub': '打仗、招募或商城買到的東西會放在這裡。',
+    'ui.warehouse.confirm.title': '倉庫多放 {0} 件？',
+    'ui.warehouse.confirm.now': '現在放滿了：{0}／{1}。',
+    'ui.warehouse.confirm.nowRoom': '現在放了：{0}／{1}。',
+    'ui.warehouse.confirm.cost': '花掉靈玉 {0}，以後能放 {1} 件。',
+    'ui.warehouse.confirm.no': '先不要',
+    'ui.warehouse.confirm.yes': '擴大倉庫',
+    'ui.warehouse.res.expanded': '倉庫變大了，現在放得下 {0} 件。',
+    'ui.warehouse.res.lackGems': '靈玉不夠，要 {0}，現在有 {1}。',
+    'ui.warehouse.res.locked': '鎖住了。',
+    'ui.warehouse.res.unlocked': '解鎖了。',
+    'ui.warehouse.res.error': '沒成功，晚點再試一次。',
+} as const);
+
+export type WarehouseTextKey = keyof typeof WAREHOUSE_TEXT;
+export type WarehouseT = UxT<WarehouseTextKey>;
+export function warehouseText(lookup?: UxLookup): WarehouseT { return uxText(WAREHOUSE_TEXT, lookup); }

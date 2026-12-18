@@ -11,8 +11,8 @@ export interface UxRect { x: number; y: number; w: number; h: number }
 
 export type UxTextColor = 'cream' | 'dim' | 'hi' | 'ink' | 'brown' | 'red';
 export type UxBoxStyle = 'cover' | 'header' | 'row' | 'rowOn' | 'rowDone' | 'paper' | 'panel' | 'tag' | 'line'
-    | 'stick' | 'stickHead' | 'tube' | 'tubeBand' | 'badge' | 'bar' | 'barFill';
-export type UxButtonStyle = 'dark' | 'danger' | 'gold' | 'row' | 'rowOn' | 'rowDone';
+    | 'stick' | 'stickHead' | 'tube' | 'tubeBand' | 'badge' | 'bar' | 'barFill' | 'rowR' | 'rowSR' | 'rowSSR';
+export type UxButtonStyle = 'dark' | 'danger' | 'gold' | 'row' | 'rowOn' | 'rowDone' | 'rowR' | 'rowSR' | 'rowSSR';
 
 export interface UxBox extends UxRect { k: 'box'; style: UxBoxStyle }
 export interface UxText extends UxRect {
