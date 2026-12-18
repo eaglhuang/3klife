@@ -10,10 +10,10 @@
  *  - 結算交給 onOutcome（銀兩、好感、技能經驗由呼叫端套用），回傳 false 代表銀兩不夠、整件未生效。
  * 存檔：狀態經注入的 store 寫入 GameSession 存檔（PROG-2-12016，不再用 localStorage）。
  */
-import { _decorator, Color, Component, Label, Node } from 'cc';
+import { _decorator, Color, Component, Label, Node, UITransform, view } from 'cc';
 import streetEventJson from '../../../../resources/data/life-street-events.json';
 import {
-    LifeStreetEventModel, canAffordStreetEffect, dayKeyOf, emptyStreetEventState, validateStreetEventData,
+    LifeStreetEventModel, canAffordStreetEffect, dayKeyOf, emptyStreetEventState, streetPanelFitScale, validateStreetEventData,
 } from '../LifeStreetEventModel';
 import type { StreetEventData, StreetEventOutcome, StreetEventState, StreetEventView } from '../LifeStreetEventModel';
 import { fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
@@ -82,6 +82,17 @@ export class LifeStreetEventPanel extends Component {
     public static openToday(parent: Node, opts: StreetEventOpenOpts): LifeStreetEventPanel | null {
         if (validateStreetEventData(STREET_EVENT_DATA).length > 0) return null;
         const node = newUiNode('LifeStreetEventPanel', parent);
+        // 置中並縮到可視區內：離開鈕一定在畫面裡（PM 12/18 裁示）
+        const vs = view.getVisibleSize();
+        const pw = parent.getComponent(UITransform)?.width ?? 0;
+        const ph = parent.getComponent(UITransform)?.height ?? 0;
+        const fit = streetPanelFitScale(
+            pw > 0 ? Math.min(pw, vs.width) : vs.width,
+            ph > 0 ? Math.min(ph, vs.height) : vs.height,
+            PANEL_W, PANEL_H,
+        );
+        node.setPosition(0, 0, 0);
+        node.setScale(fit, fit, 1);
         const panel = node.addComponent(LifeStreetEventPanel);
         panel.build(node, opts);
         panel.showDay(opts.dayKey ?? dayKeyOf(new Date()));
@@ -99,7 +110,8 @@ export class LifeStreetEventPanel extends Component {
 
         const scrim = makeBox(root, 'Scrim', C_SCRIM);
         placeBox(scrim, 0, 0, 4000, 4000);
-        scrim.on(Node.EventType.TOUCH_END, () => undefined);
+        // 遮罩點空白可關（離開後同一天仍可再開，已抽的那件不變）
+        scrim.on(Node.EventType.TOUCH_END, () => this.node.destroy());
 
         const panel = makeBox(root, 'Panel', C_PANEL);
         placeBox(panel, 0, 0, PANEL_W, PANEL_H);
