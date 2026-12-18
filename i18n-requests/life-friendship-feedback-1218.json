@@ -1,0 +1,47 @@
+{
+  "task": "life-friendship-feedback-1218",
+  "requests": [
+    {
+      "key": "life.friend.gain",
+      "zhTW": "友誼 {0}（{1}）",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "生活圈丟到人旁聊天後的友誼回饋小字；{0}=增減量 如 +2，{1}=五階名"
+    },
+    {
+      "key": "life.friend.tier.stranger",
+      "zhTW": "陌生",
+      "screen": "life",
+      "maxWidth": 4,
+      "note": "友誼五階 1／5：0～19"
+    },
+    {
+      "key": "life.friend.tier.acquaintance",
+      "zhTW": "認識",
+      "screen": "life",
+      "maxWidth": 4,
+      "note": "友誼五階 2／5：20～39"
+    },
+    {
+      "key": "life.friend.tier.friend",
+      "zhTW": "朋友",
+      "screen": "life",
+      "maxWidth": 4,
+      "note": "友誼五階 3／5：40～59"
+    },
+    {
+      "key": "life.friend.tier.sworn_close",
+      "zhTW": "至交",
+      "screen": "life",
+      "maxWidth": 4,
+      "note": "友誼五階 4／5：60～79"
+    },
+    {
+      "key": "life.friend.tier.golden_orchid",
+      "zhTW": "金蘭",
+      "screen": "life",
+      "maxWidth": 4,
+      "note": "友誼五階 5／5：80～100"
+    }
+  ]
+}
