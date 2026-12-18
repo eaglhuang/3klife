@@ -147,6 +147,13 @@ import {
 import lifeGrabDropJson from '../../../../resources/data/life-grab-drop.json';
 import lifeGrabTargetsJson from '../../../../resources/data/life-grab-targets.json';
 import lifeShopConsumeJson from '../../../../resources/data/life-shop-consume.json';
+import lifeStorytellerJson from '../../../../resources/data/life-storyteller-listen.json';
+
+/** 學堂說書規則（life-storyteller-listen.json）：聽書加指定技能經驗，每季次數上限 */
+type StorytellerRule = { skillId: string; exp: number; perSeasonLimit: number };
+function storytellerRuleOf(venueId: string): StorytellerRule | null {
+    return (lifeStorytellerJson as { venues: Record<string, StorytellerRule> }).venues[venueId] ?? null;
+}
 
 /** 店面消費規則（life-shop-consume.json）；kind 決定選單動詞（food 吃東西、tea 品茶） */
 type ConsumeShopRule = ShopConsumeRule & { kind?: string };
@@ -2153,7 +2160,8 @@ export class LifeProtoScene extends Component {
         const sellHere = venueId === 'mkt_grocery';
         // 馬市：另給「馬廄」入口（已收服的名駒）與名駒事件
         const stableHere = venueId === 'mkt_horse';
-        if (game || sellHere || stableHere) {
+        const storyHere = !!storytellerRuleOf(venueId);
+        if (game || sellHere || stableHere || storyHere) {
             const buttons: { label: string; onTap?: () => void }[] = [];
             if (game) buttons.push({ label: this.t('life.shop_game.play'), onTap: () => this.openShopGame(venueId) });
             // 雜貨鋪：「出售成品」入口（收購行情走 life-market-sell.json）
@@ -2161,7 +2169,7 @@ export class LifeProtoScene extends Component {
             // 雜貨鋪：「看市集」唯讀掛單看板（market.list.query）
             if (sellHere) buttons.push({ label: this.t('life.listing_board.title'), onTap: () => this.openListingBoard() });
             // 雜貨鋪：花錢吃東西（需店裡有人）與進去做菜（開關開著才有），與拖武將進店的小選單同一組按鈕
-            if (sellHere || consumeRuleOf(venueId)) buttons.push(...this.venueChoiceButtons(this.actors.find((x) => x.arrived && x.sceneId === venueId) ?? null, venueId));
+            if (sellHere || consumeRuleOf(venueId) || storyHere) buttons.push(...this.venueChoiceButtons(this.actors.find((x) => x.arrived && x.sceneId === venueId) ?? null, venueId));
             if (stableHere) buttons.push({ label: this.tOrZh('life.horse.title', '馬市'), onTap: () => this.openHorsePanel() });
             if (stableHere) buttons.push({ label: this.tOrZh('life.stable.title', '馬廄'), onTap: () => this.openStable() });
             // 臨時入口（PROG-2-12397）：大街不擺練習方塊後，行商議價等直接列在雜貨鋪選單
@@ -2222,7 +2230,36 @@ export class LifeProtoScene extends Component {
         }
         const cooking = cookingShopOf(cookingShopJson as unknown as CookingShopFile, venueId);
         if (cooking) out.push({ label: this.tOrZh('life.cooking.enter', '進去做菜'), onTap: () => this.openCookingShop(venueId, cooking) });
+        const story = storytellerRuleOf(venueId);
+        if (story) {
+            if (a) {
+                const label = this.tOrZh('life.storyteller.listen', '聽書（說書說唱經驗 +{0}）').replace('{0}', String(story.exp));
+                out.push({ label, onTap: () => this.listenStory(a, venueId, story) });
+            }
+            out.push({ label: this.tOrZh('life.storyteller.enter', '進去講書'), onTap: () => this.onStorytellerEnter() });
+        }
         return out;
+    }
+
+    /** 聽書：加說書說唱經驗（免費），每季次數有上限；計數與消費共用 consumeCounts（鍵帶 listen 前綴） */
+    private listenStory(a: Actor, venueId: string, rule: StorytellerRule): void {
+        const key = `${a.id}|listen|${venueId}|${this.quarter}`;
+        const soFar = this.consumeCounts.get(key) ?? 0;
+        if (soFar >= rule.perSeasonLimit) {
+            services().event.emit('SHOW_TOAST', { message: this.tOrZh('life.storyteller.limit', '這季聽書的次數已滿'), duration: 2 });
+            return;
+        }
+        this.consumeCounts.set(key, soFar + 1);
+        services().session.applyLifeSkillPractice(this.realIdOfActor(a.id), rule.skillId, { game: 'storytelling', outcome: 'success', bonusRatio: 1, exp: rule.exp });
+        services().event.emit('SHOW_TOAST', {
+            message: this.tOrZh('life.storyteller.listen.done', '聽完書，說書說唱經驗 +{0}').replace('{0}', String(rule.exp)),
+            duration: 2.5,
+        });
+    }
+
+    /** 進去講書：玩法入口留空，目前只給佔位提示 */
+    private onStorytellerEnter(): void {
+        services().event.emit('SHOW_TOAST', { message: this.tOrZh('life.storyteller.enter.soon', '講書玩法尚未開放'), duration: 2 });
     }
 
     /** 拖武將放進雜貨鋪：小選單二選一（花錢吃東西／進去做菜）；兩者都沒有的店退回原本的店面選單 */
