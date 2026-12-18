@@ -14,7 +14,8 @@ export const CHRONICLE_CARD_HEIGHT = 720;
 export const CHRONICLE_SIDE_MARGIN = 48;
 /** 關閉鈕：卡片右上內縮（design px）與按鈕尺寸 */
 export const CHRONICLE_CLOSE_INSET = { top: 20, right: 24 } as const;
-export const CHRONICLE_CLOSE_SIZE: ChronicleSize = { width: 160, height: 48 };
+/** 觸控目標：375 寬直屏下高度須 ≥ 44 螢幕 px（design 高 ≥ 128） */
+export const CHRONICLE_CLOSE_SIZE: ChronicleSize = { width: 160, height: 128 };
 
 /** 卡片寬度 = min(偏好寬, 設計寬 − 左右邊距)，直屏不會超出畫布 */
 export function chronicleCardWidth(

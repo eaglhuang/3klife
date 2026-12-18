@@ -63,7 +63,7 @@
               "top": 20,
               "right": 24
             },
-            "height": 48,
+            "height": 128,
             "width": 160,
             "skinSlot": "season.chronicle.close.bg",
             "children": [
@@ -72,7 +72,7 @@
                 "name": "SeasonChronicleCloseLabel",
                 "id": "closeChronicleLabel",
                 "widget": {
-                  "top": 10,
+                  "top": 50,
                   "left": 8,
                   "right": 8
                 },

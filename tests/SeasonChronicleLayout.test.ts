@@ -68,6 +68,14 @@ export function createSeasonChronicleLayoutSuite(): TestSuite {
         assert.isTrue(c.y - CHRONICLE_CLOSE_SIZE.height / 2 >= cardTop, '按鈕上緣不超出卡片上緣');
     });
 
+    suite.test('關閉鈕在 375 寬直屏下觸控高度 ≥ 44 螢幕 px', () => {
+        const s = containScale(CHRONICLE_PORTRAIT_DESIGN, PHONE);
+        const hPx = CHRONICLE_CLOSE_SIZE.height * s;
+        const wPx = CHRONICLE_CLOSE_SIZE.width * s;
+        assert.isTrue(hPx >= 44, `高度 ${hPx.toFixed(1)}px ≥ 44`);
+        assert.isTrue(wPx >= 44, `寬度 ${wPx.toFixed(1)}px ≥ 44`);
+    });
+
     suite.test('backdrop 關閉函式在開啟中被呼叫一次', () => {
         let open = true;
         let calls = 0;
