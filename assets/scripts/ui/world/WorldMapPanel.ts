@@ -789,6 +789,12 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
                 return;
             case 'province':
                 if (this._openProvinceCityList(provId!)) return;
+                // 名單功能關閉（旗標）或開不了時，點到城仍開城卡，不做死點
+                if (city !== null) {
+                    if (this._openCityCardPage(city)) return;
+                    this._showCard(city);
+                    return;
+                }
                 break;
             default:
                 break;
