@@ -24971,6 +24971,45 @@
         "summary": "",
         "doc": "docs/agent-briefs/tasks/PROG/PROG-2-12281.md"
       }
+    },
+    {
+      "doc_id": "doc_task_pending_12493",
+      "id": "PROG-2-12493",
+      "title": "戰鬥進場依視窗方向重算設計解析度（橫屏 HUD 不被裁）",
+      "owner": "ClaudeCode_claude-opus-5-5",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "feature",
+      "phase": "M0",
+      "created": "2026-12-18",
+      "created_by_agent": "ClaudeCode_claude-opus-5-5",
+      "started_by_agent": "ClaudeCode_claude-opus-5-5",
+      "started_at": "2026-12-18T19:59:07+08:00",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "direct: 直橫屏切換後戰鬥進場設計解析度依視窗方向重算，橫屏 HUD 不被裁。對應 PR #4972。",
+      "related": [
+        "PROG-2-12281"
+      ],
+      "depends": [],
+      "acceptance": [
+        "syncDesign 換場重送",
+        "純函式測試 4 案通過",
+        "1024×768 與 1280×720 實機驗證待做"
+      ],
+      "deliverables": [
+        "assets/scripts/ui/core/OrientationManager.ts",
+        "assets/scripts/ui/core/OrientationCore.ts",
+        "assets/scripts/ui/core/OrientationDesignSize.ts"
+      ],
+      "notes": "2026-12-18 | 狀態: in-progress | 驗證: pending | 變更: ClaudeCode_claude-opus-5-5 開卡 19:59（+08:00）、上鎖 12:04Z（scope 5 檔）；PR #4972（claude/v13-orient-battle，head 13f6b2eb0f） | 阻塞: none",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "doc": "docs/tasks/PROG-2-12493_task.md"
+      }
     }
   ],
   "summary": {
