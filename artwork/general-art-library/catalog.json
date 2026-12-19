@@ -14246,7 +14246,24 @@
         ],
         "activeVersion": "0002"
       },
-      "battle": {
+      "bust": {
+        "activeVersion": "0001",
+        "status": "review-pending",
+        "history": [
+          {
+            "version": "0001",
+            "file": "bust/xiahou_ling_nv__夏侯令女__bust_0001.png",
+            "status": "review-pending",
+            "sha256": "3537015a40ab59d641c8f573c2dc38554b1f034fe8ee735b959962298d18fc77",
+            "canvas": "512x400 RGBA",
+            "sourceStandingFile": "standing/xiahou_ling_nv__夏侯令女__standing_0002.png",
+            "sourceStandingSha256": "5d670ff0ff55a54994b6c98f012872b16241d0520f52013316d64cc61e09422e",
+            "method": "crop-only; no redraw, scaling, rotation or retouch",
+            "cropBox": { "x": 0, "y": 0, "width": 512, "height": 400 },
+            "note": "由已整合站姿原像素裁至完整胸線底部，供 PM 審核。"
+          }
+        ]
+      },      "battle": {
         "status": "review-pending",
         "activeVersion": "0001",
         "history": [
