@@ -1591,6 +1591,8 @@ export class LifeProtoScene extends Component {
                 if (target) {
                     this.flashActor(target);
                     this.grabCooldowns.set(pairKey(a.id, o.targetId), cfg.pairCooldownSec);
+                    // 友誼累計：玩家把武將丟到人旁、對方開口，記在玩家↔被丟的武將（權重表 life_grab_talk，每季上限在表內）
+                    services().session.applyFriendshipAction('life_grab_talk', this.realIdOfActor(a.id));
                 }
                 return;
             }
