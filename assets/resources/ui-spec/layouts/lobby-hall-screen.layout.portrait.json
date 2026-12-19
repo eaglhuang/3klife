@@ -1508,11 +1508,11 @@
             "type": "panel",
             "name": "LobbyHallScreen_div_50",
             "widget": {
-              "hCenter": 0,
-              "top": 1424
+              "left": 40,
+              "right": 40,
+              "bottom": 300
             },
             "_ucufId": "lobby-hall-screen.bubble",
-            "width": 1000,
             "height": 104,
             "layout": {
               "type": "horizontal",
@@ -1529,11 +1529,11 @@
               {
                 "type": "panel",
                 "name": "LobbyHallScreen_div_50_CssShadow",
-                "width": 1016,
                 "height": 120,
                 "widget": {
-                  "hCenter": 0,
-                  "top": 1416
+                  "left": 32,
+                  "right": 32,
+                  "bottom": 292
                 },
                 "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_50_cssshadow",
                 "_cssEffect": "shadow",
