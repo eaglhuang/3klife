@@ -1,5 +1,5 @@
 /**
- * WorldMapCityListEntry — 點州牌後開「州→城池名單」頁的入口（開關預設關）。
+ * WorldMapCityListEntry — 點州牌後開「州→城池名單」頁的入口（開關預設開，12/20 PM 裁決）。
  * 開關關著回傳 null，呼叫端照舊（不開名單、不改舊有點選行為）。
  * 開著時用 UxPage 承接：可點城池（關掉名單後交回呼叫端開城池卡）、可換頁、返回關閉。
  */
@@ -7,8 +7,8 @@ import type { Node } from 'cc';
 import { cityListScreen, type CityListEntry, type CityListStrip } from '../coreux/CityListLayout';
 import { UxPage } from '../coreux/UxPage';
 
-/** 開關預設值：關。之後由版本旗標或設定決定。 */
-export const WORLD_MAP_CITY_LIST_DEFAULT = false;
+/** 開關預設值：開（12/20 PM 裁決，早上公開版起點州可進城池名單）。 */
+export const WORLD_MAP_CITY_LIST_DEFAULT = true;
 
 /** 橫屏雙欄開關預設值：關（開了才分兩欄，直屏永遠單欄）。 */
 export const WORLD_MAP_CITY_LIST_TWO_COL_DEFAULT = false;
