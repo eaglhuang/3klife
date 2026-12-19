@@ -7,8 +7,12 @@ const { ccclass } = _decorator;
 /** 遮罩邊長：遠大於任何解析度，視窗縮放時不必跟著重排 */
 const GATE_SIZE = 20000;
 
-/** 最長存活：start() 任何 await 卡住或低幀率拖慢時，閘門也不得永久擋住按鈕 */
-export const GATE_MAX_LIFETIME_MS = 15000;
+/**
+ * 最長存活：start() 任何 await 卡住時，閘門也不得永久擋住按鈕。
+ * 要遠長於慢網路的正常載入：事件訂閱前就放行，玩家按的「自動」「結束回合」會默默被丟掉
+ * （舊值 15 秒，限速 20Mbps 的公開站重現過）。正常路徑在畫面揭露時就放行，與此值無關。
+ */
+export const GATE_MAX_LIFETIME_MS = 90000;
 
 /**
  * 戰場載入期間的輸入閘門。
