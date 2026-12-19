@@ -321,7 +321,8 @@ export function createKaimengFlowControllerSuite(): TestSuite {
         assert.equals(0, stats.persisted);
 
         const roster = FULL_ROSTER.map((e) => (e.gender === 'female' ? { ...e, available: false } : e));
-        const deferred = buildPopup(memorySlice(), { roster });
+        const deferredSlice = memorySlice();
+        const deferred = buildPopup(deferredSlice, { roster });
         await deferred.popup.mount();
         deferred.popup.open();
         deferred.popup.cycleMentor('A', 1);
@@ -332,6 +333,67 @@ export function createKaimengFlowControllerSuite(): TestSuite {
         await deferred.popup.confirm();
         assert.equals(0, deferred.stats.persisted, '缺人不寫');
         assert.equals(0, deferred.stats.performed.length);
+        // 缺人延後時開窗只准多寫「起算時間」：不得有開蒙結果、不扣款，其他欄位不變
+        const stored = deferredSlice.data[SHARED_BASE_SAVE_KEYS.lineage] as LineageSaveSlice | undefined;
+        assert.equals(12, stored?.kaimengDeferredSince?.kid1, '起算時間寫入');
+        assert.equals(undefined, stored?.kaimeng.kid1, '不寫開蒙結果');
+        assert.equals(0, deferred.stats.spent, '不扣款');
+        assert.equals(undefined, stored?.kaimengByYear['1'], '其他欄位不變');
+    });
+
+    suite.test('缺人延後：重複開窗不重設起算時間', async () => {
+        const slice = memorySlice({ kaimengDeferredSince: { kid1: 5 } } as Partial<LineageSaveSlice>);
+        const roster = FULL_ROSTER.map((e) => (e.gender === 'female' ? { ...e, available: false } : e));
+        const { popup } = buildPopup(slice, { roster, child: child({ round: 13 }) });
+        await popup.mount();
+        popup.open();
+        popup.open();
+        const stored = slice.data[SHARED_BASE_SAVE_KEYS.lineage] as LineageSaveSlice;
+        assert.equals(5, stored.kaimengDeferredSince?.kid1, '起算時間保留為 5');
+    });
+
+    suite.test('學府先生觀禮：缺人滿一季才提供；未滿一季仍延後', () => {
+        const roster = FULL_ROSTER.map((e) => (e.gender === 'female' ? { ...e, available: false } : e));
+        const notYet = memorySlice({ kaimengDeferredSince: { kid1: 5 } } as Partial<LineageSaveSlice>);
+        assert.equals('deferred', vm(child(), { ...EMPTY_KAIMENG_SELECTION }, notYet, roster).state, '12-5=7 未滿一季');
+        const due = memorySlice({ kaimengDeferredSince: { kid1: 3 } } as Partial<LineageSaveSlice>);
+        const model = vm(child(), picked({ mentorBId: 'academy-observer-female' }), due, roster);
+        assert.equals('ready', model.state, '12-3=9 滿一季，學府先生可選');
+        assert.isTrue(model.view.texts.kaimengPreviewBody.includes(t('ui.kaimeng.observer_note')), '預覽先說明無夥伴加成');
+    });
+
+    suite.test('學府先生觀禮：不能選為拜師的一方，擋下且不扣款', async () => {
+        const roster = FULL_ROSTER.map((e) => (e.gender === 'female' ? { ...e, available: false } : e));
+        const slice = memorySlice({ kaimengDeferredSince: { kid1: 3 } } as Partial<LineageSaveSlice>);
+        const { popup, stats } = buildPopup(slice, { roster });
+        await popup.mount();
+        popup.open();
+        popup.cycleMentor('A', 1);
+        for (let i = 0; i < 10 && popup.selection.mentorBId !== 'academy-observer-female'; i++) popup.cycleMentor('B', 1);
+        popup.chooseSide('B');
+        popup.choosePolicy('steady');
+        await popup.confirm();
+        assert.equals(0, stats.spent, '不扣款');
+        assert.equals(0, stats.persisted, '不寫入');
+        assert.isTrue(stats.toasts.includes(t('ui.kaimeng.fail.observer_side')), '提示只能觀禮');
+    });
+
+    suite.test('學府先生觀禮：確認後照常扣束脩、寫紀錄，且不計次數不進稱號', async () => {
+        const roster = FULL_ROSTER.map((e) => (e.gender === 'female' ? { ...e, available: false } : e));
+        const slice = memorySlice({ kaimengDeferredSince: { kid1: 3 } } as Partial<LineageSaveSlice>);
+        const { popup, stats } = buildPopup(slice, { roster });
+        await popup.mount();
+        popup.open();
+        popup.cycleMentor('A', 1);
+        for (let i = 0; i < 10 && popup.selection.mentorBId !== 'academy-observer-female'; i++) popup.cycleMentor('B', 1);
+        popup.chooseSide('A');
+        popup.choosePolicy('steady');
+        await popup.confirm();
+        assert.equals(1, stats.persisted, '寫入一次');
+        assert.isTrue(stats.spent > 0, '照常扣束脩');
+        const stored = slice.data[SHARED_BASE_SAVE_KEYS.lineage] as LineageSaveSlice;
+        assert.equals('academy-observer-female', stored.kaimeng.kid1?.mentorBId, '紀錄含學府先生');
+        assert.equals(undefined, stored.teachLifetime['academy-observer-female'], '學府先生不計次數');
     });
 
     suite.test('已開蒙不可重複：第二次開窗為 done，確認不寫入', async () => {

@@ -29,6 +29,7 @@ import {
     type RosterMentorEntry,
 } from '../systems/RitualCeremonyModel';
 import { evaluateTeachQuota, resolveTeacherTitle, type TeacherTitleId } from '../systems/LineageTitles';
+import { isObserverId } from './KaimengObserverClock';
 import { SHARED_BASE_SAVE_KEYS, normalizeLineageSlice, type LineageKaimengRecord, type LineageSaveSlice } from '../shared-base/SharedBaseTypes';
 import type { ISaveSlicePort } from '../shared-base/SharedBasePorts';
 
@@ -75,6 +76,8 @@ export type KaimengPerformInput = KaimengPairInput & {
     chosenSide: 'A' | 'B';
     policy: KaimengPolicy;
     compatSymbol: CompatSymbol;
+    /** 學府先生觀禮補位的那一格（缺人延後滿一季後才有）；該格不給加成、不計次數、不占用 */
+    observerSide?: 'A' | 'B';
 };
 
 export type KaimengPerformResult =
@@ -90,7 +93,7 @@ export type KaimengPerformResult =
     | {
           ok: false;
           reason: 'ALREADY_DONE' | 'TOO_YOUNG' | 'SAME_MENTOR' | 'SAME_GENDER_PAIR' | 'ROSTER_GENDER_MISSING'
-              | 'MENTOR_YEARLY_LIMIT' | KaimengGateReason | 'SAVE_FAILED';
+              | 'MENTOR_YEARLY_LIMIT' | 'OBSERVER_NOT_CHOOSABLE' | 'OBSERVER_NOT_NEEDED' | KaimengGateReason | 'SAVE_FAILED';
           missingGenders?: ('male' | 'female')[];
       };
 
@@ -146,7 +149,7 @@ export function previewKaimeng(
 function feeAndOccupy(input: Readonly<KaimengPairInput>, config: KaimengRitualConfig) {
     const feeFree = { A: feeFreeOf(input.mentorA), B: feeFreeOf(input.mentorB) };
     const feeCount = (feeFree.A ? 0 : 1) + (feeFree.B ? 0 : 1);
-    const mentorsToOccupy = [input.mentorA, input.mentorB].filter((p) => !feeFreeOf(p)).map((p) => p.id);
+    const mentorsToOccupy = [input.mentorA, input.mentorB].filter((p) => !feeFreeOf(p) && !isObserverId(p.id)).map((p) => p.id);
     return { feeFree, feeSilverDue: feeCount * config.feeSilver, mentorsToOccupy };
 }
 
@@ -161,18 +164,34 @@ export function performKaimeng(
         return { ok: false, reason: 'ALREADY_DONE' };
     }
     const status = evaluateRosterGenderStatus(input.roster);
-    if (status.missingGenders.length > 0) {
+    const observerSide = input.observerSide;
+    if (observerSide) {
+        // 學府先生觀禮：只能補缺的那一性別，且不能當「選擇的那位」（不給加成）
+        const obs = observerSide === 'A' ? input.mentorA : input.mentorB;
+        if (!isObserverId(obs.id)) return { ok: false, reason: 'OBSERVER_NOT_NEEDED' };
+        if (!status.missingGenders.includes(obs.gender)) return { ok: false, reason: 'OBSERVER_NOT_NEEDED' };
+        if (input.chosenSide === observerSide) return { ok: false, reason: 'OBSERVER_NOT_CHOOSABLE' };
+        const realMissing = status.missingGenders.filter((g) => g !== obs.gender);
+        if (realMissing.length > 0) {
+            return { ok: false, reason: 'ROSTER_GENDER_MISSING', missingGenders: realMissing };
+        }
+    } else if (status.missingGenders.length > 0) {
         return { ok: false, reason: 'ROSTER_GENDER_MISSING', missingGenders: status.missingGenders };
     }
 
-    const quotaA = evaluateTeachQuota({
-        teachesThisYear: slice.teachByYear[mentorYearKey(input.mentorA.id, input.year)] ?? 0,
-        isDefaultParentTeacher: isDefaultParentExempt(input.mentorA.exemptKind),
-    });
-    const quotaB = evaluateTeachQuota({
-        teachesThisYear: slice.teachByYear[mentorYearKey(input.mentorB.id, input.year)] ?? 0,
-        isDefaultParentTeacher: isDefaultParentExempt(input.mentorB.exemptKind),
-    });
+    // 學府先生不計次數、不進稱號、不占用；其餘照常
+    const quotaA = observerSide === 'A'
+        ? { allowed: true, countsTowardLimit: false }
+        : evaluateTeachQuota({
+            teachesThisYear: slice.teachByYear[mentorYearKey(input.mentorA.id, input.year)] ?? 0,
+            isDefaultParentTeacher: isDefaultParentExempt(input.mentorA.exemptKind),
+        });
+    const quotaB = observerSide === 'B'
+        ? { allowed: true, countsTowardLimit: false }
+        : evaluateTeachQuota({
+            teachesThisYear: slice.teachByYear[mentorYearKey(input.mentorB.id, input.year)] ?? 0,
+            isDefaultParentTeacher: isDefaultParentExempt(input.mentorB.exemptKind),
+        });
     if (!quotaA.allowed || !quotaB.allowed) {
         return { ok: false, reason: 'MENTOR_YEARLY_LIMIT' };
     }
@@ -237,8 +256,8 @@ export function performKaimeng(
         const lifetime = next.teachLifetime[p.id] ?? 0;
         titles[p.id] = { lifetimeTaught: lifetime, title: resolveTeacherTitle(lifetime) };
     };
-    bump(input.mentorA, quotaA.countsTowardLimit);
-    bump(input.mentorB, quotaB.countsTowardLimit);
+    if (observerSide !== 'A') bump(input.mentorA, quotaA.countsTowardLimit);
+    if (observerSide !== 'B') bump(input.mentorB, quotaB.countsTowardLimit);
 
     const written = saveSlice.write(SHARED_BASE_SAVE_KEYS.lineage, next);
     if (written.code !== 'ok') {
