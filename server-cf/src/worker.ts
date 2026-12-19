@@ -34,8 +34,8 @@ import { GooglePlayService } from './iap/GooglePlayService';
 import { runAlertChecks } from './ops/Alerts';
 
 export { PlayerAuthority } from './do/PlayerAuthority';
+import { CRON_REGRANT, SERVICE_NAME } from './constants';
 
-export const SERVICE_NAME = '3klife-api';
 
 /** 測試可替換的依賴（正式環境用預設值） */
 export interface WorkerDeps {
@@ -295,4 +295,3 @@ export async function runScheduled(cron: string, env: Env, deps: Pick<WorkerDeps
     if (api) safeLog('info', 'cron', { task: 'iap.voided', ...(await new GooglePlayService(env, api).reclaimVoided(now)) });
 }
 
-export const CRON_REGRANT = '*/10 * * * *';
