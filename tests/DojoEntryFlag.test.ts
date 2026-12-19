@@ -1,6 +1,8 @@
 /**
  * 大廳武將子選單「道場總覽」入口：旗標預設關，列表順序鎖定。
  */
+import * as fs from 'fs';
+import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { DOJO_ENTRY_ENABLED } from '../assets/scripts/core/api/dojo/DojoBrowseModel';
 import { LOBBY_CATEGORIES, generalsItems, computeSubMenuLayout, computeSubMenuWidth, subMenuButtonWidth, SUB_MENU_BTN_MIN_W, SUB_MENU_MAX_W } from '../assets/scripts/ui/core/LobbyCityHubController';
@@ -33,6 +35,13 @@ export function createDojoEntryFlagSuite(): TestSuite {
         assert.isTrue(!!generals);
         const ids = (generals?.items ?? []).map((i) => i.id);
         assert.equals(generalsItems(DOJO_ENTRY_ENABLED).map((i) => i.id).join(','), ids.join(','));
+    });
+
+    suite.test('LobbyScene：dojoOverview 改導到 _onClickDojoBrowse（命頁道場分頁），不再開舊世家總覽', () => {
+        const src = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        assert.isTrue(src.includes('dojoOverview: () => { if (DOJO_ENTRY_ENABLED) this._onClickDojoBrowse(); },'));
+        assert.isFalse(src.includes('dojoOverview: () => { if (DOJO_ENTRY_ENABLED) this.onClickSpiritFamilyOverview(); },'));
+        assert.isTrue(src.includes("this._resolveGeneralDetailRuntimeTab('Bloodline')"));
     });
 
     return suite;
