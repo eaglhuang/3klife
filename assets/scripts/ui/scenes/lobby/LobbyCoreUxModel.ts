@@ -23,9 +23,9 @@ const BUILDING_TEXT = Object.freeze({ 'ui.more.building': '還在蓋' } as const
 /** 這一格的畫面還沒有時顯示的字（翻譯申請 i18n-requests/PROG-2-12439.json） */
 export function buildingText(lookup?: UxLookup): string { return uxText(BUILDING_TEXT, lookup)('ui.more.building'); }
 
-/** 按方向算 ☰ 鈕的錨點：直屏與原本相同（頂列第二排），橫屏在右下、換季鈕上方 */
+/** 按方向算 ☰ 鈕的錨點：直屏頂列第二排、右緣用父寬比例（不用絕對 px，避免手機右緣被切）；橫屏在右下、換季鈕上方 */
 export function moreButtonAnchor(portrait: boolean): { top?: number; bottom?: number; right: number } {
-    return portrait ? { top: 152, right: 20 } : { bottom: 140, right: 24 };
+    return portrait ? { top: 152, right: 0.02 } : { bottom: 140, right: 24 };
 }
 
 export type MoreMenuOwnItem = 'prison' | 'honorWall' | 'rankingBoard' | 'clan' | 'battleReview' | 'settings' | 'tournament';
