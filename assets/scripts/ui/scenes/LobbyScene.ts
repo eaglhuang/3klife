@@ -427,9 +427,8 @@ import { applyNewsAvatars } from '../core/DailyReportAvatarView';
 import { dailySubsidyText } from '../core/DailySubsidyNotice';
 import type { TabKey } from '../components/character-ds3/GeneralDetailChromePresenter';
 import { ensureDs3SideAction, ensureDs3SideLabel, setDs3SideActionEnabled } from '../components/character-ds3/Ds3SideActions';
-import { applyLobbyHonorWallEntry } from '../components/LobbyEntryButtons';
 import { NetworkStatusIndicator } from '../components/NetworkStatusIndicator';
-import { honorWallEntryView, shouldShowNetworkStatus } from '../core/LobbyEntryController';
+import { shouldShowNetworkStatus } from '../core/LobbyEntryController';
 import { GiftPickPanel } from '../components/character-ds3/GiftPickPanel';
 import { GIFT_TAGS, type GiftTag } from '../../core/dialogue/GiftReactionService';
 import { workDisplayName } from '../../core/life/LifeWorks';
@@ -1009,7 +1008,6 @@ export class LobbyScene extends Component {
             { id: 'MentorCardDetail', run: () => this._mountMentorCardDetail() },
             { id: 'GeneralVersionGallery', run: () => this._mountGeneralVersionGallery() },
             { id: 'HonorWall', run: () => this._mountHonorWall() },
-            { id: 'HonorWallEntry', run: () => this._mountHonorWallEntry() },
             { id: 'NetworkStatus', run: () => this._mountNetworkStatus() },
             { id: 'LobbyRankingBoard', run: () => this._mountLobbyRankingBoard() },
             { id: 'BondingSetup', run: () => this._mountBondingSetup() },
@@ -2367,6 +2365,7 @@ export class LobbyScene extends Component {
             bonding: () => { void this._openBondingSetup(); },
             jobChange: () => this._openJobChange(),
             spiritCodex: () => { void this._openSpiritCodex(); },
+            honorWall: () => this.openHonorWall(),
             domestic: () => this._openDomestic(),
             governorHall: () => this.openGovernorHall(),
             itemBag: () => this.openItemBag(),
@@ -2803,11 +2802,6 @@ export class LobbyScene extends Component {
 
     private async _mountHonorWall(): Promise<void> {
         await this._records.mountHonorWall();
-    }
-
-    /** 榮譽牆入口（大廳角落）：第一年尚無紀錄時顯示白話預告（PROG-2-11285） */
-    private _mountHonorWallEntry(): void {
-        applyLobbyHonorWallEntry(this.node, honorWallEntryView(services().session.honorWallSlice()), () => this.openHonorWall());
     }
 
     /** 網路狀態指示器：只在線上模式（已設定同步伺服器）顯示，單機模式隱藏（PROG-2-11285） */
