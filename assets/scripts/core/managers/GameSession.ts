@@ -1479,6 +1479,11 @@ export class GameSession implements AcademyRecordPort {
         return result;
     }
 
+    /** 目前遊戲年（唯讀）；升星頁第一年不自動跳用（StarUpBatch） */
+    public get currentYear(): number {
+        return this._clock.state.currentYear;
+    }
+
     /** 首年目標清單進度（唯讀副本；PROG-2-10062） */
     public get year1Goals(): Year1GoalsState {
         return copyYear1GoalsState(this._year1Goals);

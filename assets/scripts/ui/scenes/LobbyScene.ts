@@ -408,6 +408,7 @@ import { UITemplateBinder } from '../core/UITemplateBinder';
 import { startMirrorAmbientMotion } from '../core/UIMirrorAmbientMotion';
 import { runMirrorInfusion } from '../core/UIBloodlineMirrorInfusion';
 import { buildStageAwakenedTexts, buildStageCapRaisedTexts, type MirrorStageResultTexts } from '../core/UIBloodlineMirrorStageResult';
+import { starUpAutoOpens, summarizeStarUpBatch, type StarUpBatchEntry, type StarUpBatchSummary } from '../../core/systems/StarUpBatch';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { restoreLobbyMainUi } from '../core/LobbyHallReturn';
 import { warnGeneralSchemaOnLoad } from '../../core/models/GeneralSchema';
@@ -810,6 +811,10 @@ export class LobbyScene extends Component {
 
     /** DUP-05: duplicates already owned before this pull wait for the route popup; the rest enroll as before. */
     private _gachaOwnedDuplicates: GeneralConfig[] = [];
+    /** 同一次招募的升星結果先收集，迴圈結束後合併成一頁（StarUpBatch）；null 表示沒在收集 */
+    private _starUpBatchBuffer: StarUpBatchEntry[] | null = null;
+    /** 第一年不自動跳頁時暫存的升星摘要，等玩家點「看升星」才開（入口尚未接 UI） */
+    private _pendingStarUpBatch: StarUpBatchSummary | null = null;
 
     private _enrollGachaGenerals(generals: GeneralConfig[]): AddGeneralsResult {
         const ownedIds = services().session.duplicatePopupOwnedIds();
@@ -844,10 +849,17 @@ export class LobbyScene extends Component {
             rebirths: [...base.rebirths, ...rebirth.rebirths],
             bondPointsGained: (base.bondPointsGained ?? 0) + rebirth.bondPointsGained,
         };
-        for (const general of starUpTargetsOf(owned, choices)) {
-            const result = await services().session.addStarUpCard(general.id);
-            if (result?.raised) void this._recruitLineToast(general.id, 'star_up').then((line) => this._showToast(line ?? `${general.name} 升至 ★${result.stars}`));
-            else if (result) this._showToast(`${general.name} 同名卡 +1`);
+        this._starUpBatchBuffer = [];
+        try {
+            for (const general of starUpTargetsOf(owned, choices)) {
+                const result = await services().session.addStarUpCard(general.id);
+                if (result?.raised) void this._recruitLineToast(general.id, 'star_up').then((line) => this._showToast(line ?? `${general.name} 升至 ★${result.stars}`));
+                else if (result) this._showToast(`${general.name} 同名卡 +1`);
+            }
+        } finally {
+            const collected = this._starUpBatchBuffer;
+            this._starUpBatchBuffer = null;
+            await this._presentStarUpBatch(summarizeStarUpBatch(collected ?? []));
         }
         for (const general of infusionTargetsOf(owned, choices)) {
             const card = cards.get(general.id);
@@ -2613,6 +2625,11 @@ export class LobbyScene extends Component {
             event.on(GAME_SESSION_EVENTS.BloodlineStageCapRaised, (payload?: unknown) => {
                 const { generalId, stageCapBefore, stageCap } = payload as BloodlineStageCapRaisedPayload;
                 const name = services().session.roster.find((g) => g.id === generalId)?.name ?? generalId;
+                // 抽卡升星迴圈中：先收集，迴圈結束後由 _presentStarUpBatch 合併成一頁
+                if (this._starUpBatchBuffer) {
+                    this._starUpBatchBuffer.push({ generalId, name, rarityRank: this._rarityRankOf(generalId), capBefore: stageCapBefore, capAfter: stageCap });
+                    return;
+                }
                 void this._showBloodlineStageResult(UIID.BloodlineMirrorAscension, this._bloodlineMirrorAscensionHost, buildStageCapRaisedTexts((key, ...args) => services().i18n.t(key, ...args), name, stageCapBefore, stageCap));
             }),
             // 因子爆發系統 §G 覺醒提示（PROG-2-1783）：培育、名士占卜都走這個事件
@@ -9248,6 +9265,35 @@ export class LobbyScene extends Component {
     private async _showBloodlineStageResult(uiId: UIID, host: UIScreenPreviewHost | null, texts: MirrorStageResultTexts): Promise<void> {
         await services().ui.open(uiId);
         host?.binder?.setTexts(texts);
+    }
+
+    /** 本次升星合併成一頁：第二年起自動開；第一年只暫存，等玩家點「看升星」才開。 */
+    private async _presentStarUpBatch(batch: StarUpBatchSummary | null): Promise<void> {
+        if (!batch) return;
+        if (!starUpAutoOpens(services().session.currentYear)) {
+            this._pendingStarUpBatch = batch;
+            return;
+        }
+        await this._openStarUpBatch(batch);
+    }
+
+    /** 「看升星」入口呼叫：打開第一年暫存的升星頁；沒有暫存時不動作。 */
+    public async openPendingStarUpBatch(): Promise<boolean> {
+        const batch = this._pendingStarUpBatch;
+        if (!batch) return false;
+        this._pendingStarUpBatch = null;
+        await this._openStarUpBatch(batch);
+        return true;
+    }
+
+    private async _openStarUpBatch(batch: StarUpBatchSummary): Promise<void> {
+        const s = batch.speaker;
+        await this._showBloodlineStageResult(UIID.BloodlineMirrorAscension, this._bloodlineMirrorAscensionHost, buildStageCapRaisedTexts((key, ...args) => services().i18n.t(key, ...args), s.name, s.capBefore, s.capAfter));
+    }
+
+    private _rarityRankOf(generalId: string): number {
+        const tier = services().session.roster.find((g) => g.id === generalId)?.rarityTier;
+        return tier === 'mythic' ? 4 : tier === 'legendary' ? 3 : tier === 'epic' ? 2 : 1;
     }
 
     /** DUP-04: infuse a duplicate into the spirit card, then show the result on the mirror ascension page. */
