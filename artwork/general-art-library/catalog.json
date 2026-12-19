@@ -15708,6 +15708,28 @@
             "note": "以核定站姿為身份與服裝參考；全身傳令動作，手持密封軍令卷並作引導手勢，已等比例縮放置中留出畫布安全邊距。透明 PNG，候選待審。"
           }
         ]
+      },
+      "bust": {
+        "activeVersion": "0001",
+        "status": "review-pending",
+        "history": [
+          {
+            "version": "0001",
+            "file": "bust/cao_xian__曹憲__bust_0001.png",
+            "status": "review-pending",
+            "sha256": "f9fa99cdd68ab4667b00f8b1f8f1e16ee2285c63fe68fa395e4252175ccaafeb",
+            "canvas": "800x400 RGBA",
+            "sourceStanding": "standing/cao_xian__曹憲__standing_0002.png",
+            "cropBox": {
+              "x": 112,
+              "y": 0,
+              "width": 800,
+              "height": 400
+            },
+            "method": "crop-only; original pixels; no redraw, resampling, rotation, or retouch",
+            "note": "依核定 standing_0002 原像素裁切，完整保留頭髮、臉、肩部及完整胸線；扇子與握持手保留在畫框內，待 PM 審核。"
+          }
+        ]
       }
     },
     {
