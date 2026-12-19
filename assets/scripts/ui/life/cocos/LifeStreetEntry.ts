@@ -9,7 +9,6 @@
  *  - 只在幕府大廳顯示：跟著 LobbyHallHost 的顯示與層級走，別的全螢幕面板蓋上來就一起被蓋住。
  */
 import { _decorator, Color, Component, director, Layers, Node, UITransform, Vec3, Widget } from 'cc';
-import { STREET_ENTRY_LAYOUT } from '../../core/LobbyEntryLayout';
 import { services } from '../../../core/managers/ServiceLoader';
 import { withTapSfx } from '../../core/UiTapSfx';
 import { FriendshipService } from '../../../core/services/FriendshipService';
@@ -23,6 +22,7 @@ import {
 } from '../StreetEntry';
 import type { RealGeneral } from '../StreetEntry';
 import { LifeProtoScene } from './LifeProtoScene';
+import { peekOrientation } from '../../core/OrientationManager';
 import { hexToColor, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 
 const { ccclass } = _decorator;
@@ -31,8 +31,10 @@ const ENTRY_NODE = 'StreetEntryButton';
 const LAYER_NODE = 'StreetLayer';
 const HALL_NODE = 'LobbyHallHost';
 /** 按鈕大小（設計解析度 px；整個 Canvas 會隨螢幕縮放） */
-const BTN_W = STREET_ENTRY_LAYOUT.width;
-const BTN_H = STREET_ENTRY_LAYOUT.height;
+/** 直屏：與「推進一季」同一排、同高（總 PM 12/16 稿），橫屏維持原尺寸 */
+const isPortrait = (): boolean => peekOrientation() === 'portrait';
+const btnW = (): number => (isPortrait() ? 430 : 264);
+const btnH = (): number => (isPortrait() ? 120 : 84);
 const POLL_SEC = 0.4;
 /** 文字區起點（圖示在左側 0~LABEL_X，文字不可進入這一帶） */
 const LABEL_X = 84;
@@ -94,33 +96,34 @@ export class LifeStreetEntryButton extends Component {
         const root = this.node;
         root.layer = Layers.Enum.UI_2D;
         root.getComponent(UITransform)!.setAnchorPoint(0.5, 0.5);
-        root.getComponent(UITransform)!.setContentSize(BTN_W, BTN_H);
+        root.getComponent(UITransform)!.setContentSize(btnW(), btnH());
         // 右下角、推進一季鈕正上方：右緣 2%、下緣 11%（百分比，隨畫面伸縮）
         const w = root.addComponent(Widget);
         w.isAlignRight = true;
         w.isAlignBottom = true;
         w.isAbsoluteRight = false;
         w.isAbsoluteBottom = false;
-        w.right = STREET_ENTRY_LAYOUT.rightFrac;
-        w.bottom = STREET_ENTRY_LAYOUT.bottomFrac;
+        // 橫屏：右緣 2%、下緣 11.5%；直屏：右緣 20px、與推進一季（下緣 166px、高 120）同一排
+        w.right = isPortrait() ? 20 / 1080 : 0.02;
+        w.bottom = isPortrait() ? 166 / 1920 : 0.115;
         w.alignMode = Widget.AlignMode.ALWAYS;
         w.updateAlignment();
 
         this.frame = makeBox(root, 'Frame', GOLD);
-        placeBox(this.frame, 0, 0, BTN_W, BTN_H);
+        placeBox(this.frame, 0, 0, btnW(), btnH());
         this.body = makeBox(root, 'Body', BODY);
-        placeBox(this.body, 3, 3, BTN_W - 6, BTN_H - 6);
+        placeBox(this.body, 3, 3, btnW() - 6, btnH() - 6);
         this.gateIcon = this.buildGateIcon(root);
         this.lockIcon = this.buildLockIcon(root);
         this.label = makeLabel(root, 'Label', 34, GOLD);
-        placeBox(this.label.node, LABEL_X, 0, BTN_W - LABEL_X - 8, BTN_H);
+        placeBox(this.label.node, LABEL_X, 0, btnW() - LABEL_X - 8, btnH());
         this.label.string = services().i18n.t('life.street_entry.label');
         // 上鎖時鎖頭在字的左邊，字下方再加一行小字說明開放時機（不蓋住「出去逛逛」）
         this.caption = makeLabel(root, 'Caption', 22, GOLD_DIM);
-        placeBox(this.caption.node, LABEL_X, 4, BTN_W - LABEL_X - 8, 26);
+        placeBox(this.caption.node, LABEL_X, 4, btnW() - LABEL_X - 8, 26);
         this.caption.node.active = false;
         // 整顆鈕以左下為原點排版，位置交給 Widget；內容偏移半個尺寸讓中心對齊
-        for (const c of root.children) c.setPosition(c.position.x - BTN_W / 2, c.position.y - BTN_H / 2, 0);
+        for (const c of root.children) c.setPosition(c.position.x - btnW() / 2, c.position.y - btnH() / 2, 0);
         root.on(Node.EventType.TOUCH_END, withTapSfx(() => this.onTap()));
         this.refresh(true);
     }
@@ -192,10 +195,10 @@ export class LifeStreetEntryButton extends Component {
         const caption = text === key ? '' : text; // 缺譯時不顯示鍵名，點下去仍有提示字
         this.caption.string = caption;
         this.caption.node.active = caption.length > 0;
-        const off = new Vec3(-BTN_W / 2, -BTN_H / 2, 0);
-        const w = BTN_W - LABEL_X - 8;
+        const off = new Vec3(-btnW() / 2, -btnH() / 2, 0);
+        const w = btnW() - LABEL_X - 8;
         const y = caption ? 30 : 0;
-        const h = caption ? BTN_H - 34 : BTN_H;
+        const h = caption ? btnH() - 34 : btnH();
         this.label.node.setPosition(LABEL_X + off.x, y + off.y, 0);
         this.label.node.getComponent(UITransform)!.setContentSize(w, h);
     }

@@ -1,0 +1,143 @@
+// @spec-source → 直式大廳 B 版（總 PM 12/16 裁決，對照 lobby-portrait-mock\B-final.png）
+/**
+ * LobbyPortraitHud — 直屏大廳的幾個「照稿補上」的小零件（只在直屏用，橫屏不碰）：
+ *  1. 頂列圓形頭像（設計稿的頭像貼圖被拉成橫向壓扁，改用圓形遮罩的獨立節點）
+ *  2. 左側直排兩顆小圖示鈕「許願」「勢力圖」（取代原本的天下地圖縮圖與祭壇面板）
+ *  3. 底欄「任務」件數紅點
+ * 節點全部重用（有就更新、沒有才建），不每次重建，省手機記憶體。
+ */
+import { Color, Mask, Node, Sprite, SpriteFrame, UITransform, Widget } from 'cc';
+import { hexToColor, makeBox, makeLabel, newUiNode } from '../life/cocos/LifeUiKit';
+import { findUcufNode } from './UcufNodeLookup';
+
+const AVATAR_NODE = 'PortraitLeadAvatar';
+const ICON_COLUMN = 'PortraitHudIcons';
+const BADGE_NODE = 'PortraitDockBadge';
+
+const GOLD = hexToColor('E8C879');
+const GOLD_DIM = hexToColor('8A7B58');
+const BODY = new Color(44, 30, 22, 235);
+const DOT = hexToColor('FFD54A');
+const RED = hexToColor('D8412F');
+const WHITE = hexToColor('FFFFFF');
+
+export const PORTRAIT_AVATAR_SIZE = 108;
+
+/** 建立（或取回）頂列圓形頭像的 Sprite；回傳要塞 SpriteFrame 的那個 Sprite */
+export function ensurePortraitAvatarSprite(screenRoot: Node): Sprite | null {
+    const topbar = findUcufNode(screenRoot, 'lobby-hall-screen.topbar');
+    if (!topbar) return null;
+    let holder = topbar.getChildByName(AVATAR_NODE);
+    if (!holder) {
+        holder = newUiNode(AVATAR_NODE, topbar);
+        put(holder, 0, 0, PORTRAIT_AVATAR_SIZE, PORTRAIT_AVATAR_SIZE);
+        const w = holder.addComponent(Widget);
+        w.isAlignLeft = true; w.left = 12;
+        w.isAlignTop = true; w.top = 8;
+        w.alignMode = Widget.AlignMode.ALWAYS;
+        // 金色外圈：比頭像大 6px 的圓；圓形用 Mask(ELLIPSE) 裁出
+        const ring = newUiNode('Ring', holder);
+        put(ring, 0, 0, PORTRAIT_AVATAR_SIZE + 8, PORTRAIT_AVATAR_SIZE + 8);
+        const ringMask = ring.addComponent(Mask);
+        ringMask.type = Mask.Type.GRAPHICS_ELLIPSE;
+        const ringFill = makeBox(ring, 'RingFill', GOLD);
+        put(ringFill, 0, 0, PORTRAIT_AVATAR_SIZE + 8, PORTRAIT_AVATAR_SIZE + 8);
+        const clip = newUiNode('Clip', holder);
+        put(clip, 0, 0, PORTRAIT_AVATAR_SIZE, PORTRAIT_AVATAR_SIZE);
+        const mask = clip.addComponent(Mask);
+        mask.type = Mask.Type.GRAPHICS_ELLIPSE;
+        const face = newUiNode('Face', clip);
+        put(face, 0, 0, PORTRAIT_AVATAR_SIZE, PORTRAIT_AVATAR_SIZE);
+        const sp = face.addComponent(Sprite);
+        sp.sizeMode = Sprite.SizeMode.CUSTOM;
+    }
+    holder.setSiblingIndex(topbar.children.length - 1);
+    return holder.getChildByName('Clip')?.getChildByName('Face')?.getComponent(Sprite) ?? null;
+}
+
+export function setPortraitAvatarFrame(sprite: Sprite, frame: SpriteFrame): void {
+    sprite.spriteFrame = frame;
+    // 頭像貼圖常是半身，等比放大到把圓填滿、不變形
+    const size = frame.originalSize;
+    const scale = Math.max(PORTRAIT_AVATAR_SIZE / Math.max(1, size.width), PORTRAIT_AVATAR_SIZE / Math.max(1, size.height));
+    sprite.node.getComponent(UITransform)!.setContentSize(size.width * scale, size.height * scale);
+}
+
+export interface PortraitHudIconDeps {
+    readonly t: (key: string) => string;
+    readonly onWish: () => void;
+    readonly onMap: () => void;
+    /** 許願鈕上的小亮點（有可領／可抽才亮） */
+    readonly wishDot?: () => boolean;
+}
+
+/** 以中心點放置：anchor 設 0.5，位置＝相對父節點中心的座標 */
+function put(n: Node, cx: number, cy: number, w: number, h: number): Node {
+    const ui = n.getComponent(UITransform)!;
+    ui.setAnchorPoint(0.5, 0.5);
+    ui.setContentSize(w, h);
+    n.setPosition(cx, cy, 0);
+    return n;
+}
+
+const zhOr = (t: (k: string) => string, key: string, zh: string): string => {
+    const v = t(key);
+    return !v || v === key ? zh : v;
+};
+
+/** 左側直排兩顆小圖示鈕；放在頂列下方、資源列之下 */
+export function mountPortraitHudIcons(screenRoot: Node, deps: PortraitHudIconDeps): Node | null {
+    // 設計稿的天下地圖縮圖與祭壇面板直式不放，換成這兩顆小鈕
+    for (const id of ['lobby-hall-screen.sandbox-group', 'lobby-hall-screen.altar']) {
+        const n = findUcufNode(screenRoot, id);
+        if (n) n.active = false;
+    }
+    const existing = screenRoot.getChildByName(ICON_COLUMN);
+    if (existing) { existing.destroy(); }
+    const col = newUiNode(ICON_COLUMN, screenRoot);
+    put(col, 0, 0, 110, 232);
+    const w = col.addComponent(Widget);
+    w.isAlignLeft = true; w.left = 20;
+    w.isAlignTop = true; w.top = 430;
+    w.alignMode = Widget.AlignMode.ALWAYS;
+    const mk = (idx: number, glyph: string, label: string, onTap: () => void, withDot: boolean): void => {
+        const btn = makeBox(col, `Icon${idx}`, GOLD_DIM);
+        put(btn, 0, 61 - idx * 122, 110, 110);
+        const face = makeBox(btn, 'Face', BODY);
+        put(face, 0, 0, 104, 104);
+        const g = makeLabel(face, 'Glyph', 40, GOLD);
+        g.string = glyph;
+        put(g.node, 0, 16, 100, 50);
+        const l = makeLabel(face, 'Caption', 24, GOLD);
+        l.string = label;
+        put(l.node, 0, -28, 100, 30);
+        if (withDot) {
+            const dot = makeBox(btn, 'Dot', DOT);
+            put(dot, 40, 40, 22, 22);
+            dot.name = 'Dot';
+            dot.active = !!deps.wishDot?.();
+        }
+        btn.on(Node.EventType.TOUCH_END, onTap);
+    };
+    mk(0, '祭', zhOr(deps.t, 'ui.portrait.hud.wish', '許願'), deps.onWish, true);
+    mk(1, '圖', zhOr(deps.t, 'ui.portrait.hud.map', '勢力圖'), deps.onMap, false);
+    return col;
+}
+
+/** 底欄「任務」鈕右上角的件數紅點；0 件隱藏 */
+export function setDockBadge(dockNode: Node | null, count: number): void {
+    if (!dockNode) return;
+    let badge = dockNode.getChildByName(BADGE_NODE);
+    if (count <= 0) { if (badge) badge.active = false; return; }
+    if (!badge) {
+        badge = makeBox(dockNode, BADGE_NODE, RED);
+        put(badge, 0, 0, 44, 44);
+        const l = makeLabel(badge, 'Count', 28, WHITE);
+        put(l.node, 0, 0, 44, 36);
+        const ui = dockNode.getComponent(UITransform);
+        badge.setPosition((ui?.width ?? 204) / 2 - 24, (ui?.height ?? 116) / 2 - 14, 0);
+    }
+    badge.active = true;
+    const label = badge.getChildByName('Count')?.getComponent('cc.Label') as unknown as { string: string } | null;
+    if (label) label.string = String(count);
+}

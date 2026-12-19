@@ -203,6 +203,8 @@ export async function mountYear1Goals(ctx: LobbySeasonPanelsContext): Promise<vo
 
 export function ensureYear1Strip(ctx: LobbySeasonPanelsContext, parent: Node): void {
     if (ctx.year1Strip?.isValid) return;
+    // 直屏大廳（B 版）：首年目標卡已併入「下一步」，不再另掛第二條步驟字
+    if (peekOrientation() === 'portrait') return;
     const node = new Node('Year1ProgressStrip');
     node.layer = parent.layer;
     node.addComponent(UITransform);

@@ -1,5 +1,6 @@
 import { _decorator, Color, Component, Label, Node, UITransform } from 'cc';
-import { year1BarFillWidth, type Year1GoalsPanelView } from '../core/Year1GoalsController';
+import { year1BarFillWidth, year1PortraitLines, type Year1GoalsPanelView } from '../core/Year1GoalsController';
+import { peekOrientation } from '../core/OrientationManager';
 import type { ThemeService } from '../core/ThemeService';
 import type { PanelTranslate } from './BondingAndEpithetPanel';
 
@@ -57,6 +58,18 @@ export class Year1GoalsPanel extends Component {
         this._last = view;
         this.node.active = view.visible;
         if (!view.visible) return;
+        if (peekOrientation() === 'portrait') {
+            // 直式：兩行（第一行小字「下一步・首年目標 0/6」、第二行只放目標），不放進度條與括號玩笑話
+            const lines = year1PortraitLines(view, (progress) => {
+                const v = this._t('ui.portrait.hud.next_step', progress);
+                return !v || v === 'ui.portrait.hud.next_step' ? `下一步・${progress}` : v; // 缺譯時退回中文，不顯示鍵名
+            });
+            if (this.progressLabel) this.progressLabel.string = lines.first;
+            if (this.hintLabel) this.hintLabel.string = lines.second;
+            if (this.barTrack) this.barTrack.active = false;
+            if (this.nextButton) this.nextButton.active = view.nextAction !== null;
+            return;
+        }
         if (this.progressLabel) this.progressLabel.string = view.progressText;
         if (this.hintLabel) this.hintLabel.string = view.hintText;
         if (this.nextButton) this.nextButton.active = view.nextAction !== null;
