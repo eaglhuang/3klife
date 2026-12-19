@@ -415,6 +415,7 @@ import { commitPayrollGift, normalizePayrollGiftLog, planPayrollGift, type Payro
 import { DEFAULT_LIFE_GOODS, DEFAULT_PRODUCT_STOCK_CONFIG, planPracticeProductGrant, productItemIdOf, resolveFoodDispositions, settleFoodToGrain, refundConsumedItems, type FoodStockLine } from '../economy/LifeProductStock';
 import { guardEconomySlice, guardGeneralProductStock, guardLifeSkillsSave, guardMarketListings, knownProductItemIds } from '../economy/EconomySaveGuard';
 import { appendListingsUnique, createSnapshotInventoryPort } from '../economy/MarketListingStore';
+import { planPlayerListing, planTreasuryPurchase, PLAYER_SELLER_ID, type PlayerListRefuse, type PlayerBuyRefuse } from '../economy/PlayerMarketListing';
 import type { MarketHost } from '../api/localserver/MarketCommands';
 import type { EconomyWalletParams } from '../economy/EconomyWalletModel';
 import economyWalletData from '../../../resources/data/economy-wallet.provisional.json';
@@ -8750,6 +8751,49 @@ export class GameSession implements AcademyRecordPort {
         this._payrollGiftLog = commitPayrollGift(this._payrollGiftLog, plan);
         await this._autoSaveAfterTallyChange();
         return plan;
+    }
+
+    /**
+     * 玩家上架（PROG-2-12510）：從庫房扣 count 件生活成品，依 unitPriceGold 掛到市集看板（賣家 PLAYER_SELLER_ID）。
+     * 先檢查庫存與欄位，再 item.consume 扣貨；扣貨失敗不寫掛單。成功後寫入掛單表並存檔。
+     */
+    public async listPlayerGoods(goodId: string, count: number, unitPriceGold: number): Promise<{ ok: true; listingId: string } | { ok: false; reason: PlayerListRefuse | 'no-api' | 'bad-good' }> {
+        const api = this._itemApi;
+        if (!api) return { ok: false, reason: 'no-api' };
+        const good = DEFAULT_LIFE_GOODS.get(goodId);
+        if (!good) return { ok: false, reason: 'bad-good' };
+        const itemId = productItemIdOf(good.id, DEFAULT_PRODUCT_STOCK_CONFIG);
+        const stockRes = await api.cmd<{ count: number }>('item.count', { itemId });
+        const stock = stockRes.ok === true ? stockRes.result.count : 0;
+        const season = this._clock.state.totalSeasonsElapsed;
+        const ids = new Set(this._marketListings.map((listing) => listing.id));
+        let seq = this._marketListings.filter((listing) => listing.id.startsWith(`${PLAYER_SELLER_ID}:${season}:`)).length + 1;
+        while (ids.has(`${PLAYER_SELLER_ID}:${season}:${seq}`)) seq += 1;
+        const listingId = `${PLAYER_SELLER_ID}:${season}:${seq}`;
+        const plan = planPlayerListing({ listingId, itemId, count, unitPriceGold, season, stock });
+        if (!plan.ok) return { ok: false, reason: plan.reason };
+        const consumed = await api.cmd('item.consume', { itemId, qty: count, sink: 'PLAYER_LIST' });
+        if (consumed.ok !== true) return { ok: false, reason: 'no-stock' };
+        this._marketListings = appendListingsUnique(this._marketListings, [plan.listing]).listings;
+        await this._autoSaveAfterTallyChange();
+        return { ok: true, listingId };
+    }
+
+    /**
+     * 玩家用府庫黃金買進市集掛單（PROG-2-12510）：府庫扣全額付給賣家；先 item.grant 入庫，成功才改府庫與掛單。
+     */
+    public async buyMarketListing(listingId: string): Promise<{ ok: true; price: number } | { ok: false; reason: PlayerBuyRefuse | 'no-api' | 'grant-failed' }> {
+        const api = this._itemApi;
+        if (!api) return { ok: false, reason: 'no-api' };
+        const season = this._clock.state.totalSeasonsElapsed;
+        const plan = planTreasuryPurchase({ listings: this._marketListings, economy: this._economy, listingId, settledSeason: season });
+        if (!plan.ok) return { ok: false, reason: plan.reason };
+        const granted = await api.cmd('item.grant', { itemId: plan.itemId, qty: plan.count, source: 'SHOP' });
+        if (granted.ok !== true) return { ok: false, reason: 'grant-failed' };
+        this._economy = plan.economy;
+        this._marketListings = plan.listings;
+        await this._autoSaveAfterTallyChange();
+        return { ok: true, price: plan.price };
     }
 
     /** 本季應領薪的武將（與季末發薪同一套篩選：傭兵、陣亡、傳承師不列入）；供府庫總覽與欠薪徽章（PROG-2-10838） */
