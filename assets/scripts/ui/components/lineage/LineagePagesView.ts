@@ -73,6 +73,8 @@ interface BrowseState {
     rows: DojoBrowseRow[] | null;
     dojoId: string | null;
     summary: DojoCard | null | false;
+    /** 拜訪成功後顯示在摘要卡底下的提示；換道場或失敗時清空 */
+    visitNotice: string | null;
 }
 
 interface PagesState {
@@ -276,11 +278,13 @@ function paintDojoBrowse(root: Node, body: Node, state: PagesState, width: numbe
             btn(`DojoRow_${i}`, text, 0.5, 0.8 - i * 0.12, 0.7, 0.085, () => bump((b) => {
                 b.dojoId = row.dojoId;
                 b.summary = null;
+                b.visitNotice = null;
             }));
         }
         if (rows.length === 0) status(formatLineageText({ key: 'lineage.dojo.empty' }, translate));
-        btn('DojoPrev', formatLineageText({ key: 'lineage.dojo.prev' }, translate), 0.32, 0.2, 0.2, 0.07, () => bump((b) => { b.page = Math.max(0, b.page - 1); }));
-        btn('DojoNext', formatLineageText({ key: 'lineage.dojo.next' }, translate), 0.68, 0.2, 0.2, 0.07, () => bump((b) => { b.page += 1; }));
+        // 名單列 yFrac 0.8 → 0.32（y-up，數字越大越靠下）：最下一列底緣約 y=-0.34bodyH，翻頁鈕放在 yFrac 0.92（y≈-0.42bodyH）
+        btn('DojoPrev', formatLineageText({ key: 'lineage.dojo.prev' }, translate), 0.32, 0.92, 0.2, 0.07, () => bump((b) => { b.page = Math.max(0, b.page - 1); }));
+        btn('DojoNext', formatLineageText({ key: 'lineage.dojo.next' }, translate), 0.68, 0.92, 0.2, 0.07, () => bump((b) => { b.page += 1; }));
         const prev = body.getChildByName('DojoPrev');
         const next = body.getChildByName('DojoNext');
         if (prev) prev.active = page > 0;
@@ -320,6 +324,7 @@ function paintDojoBrowse(root: Node, body: Node, state: PagesState, width: numbe
             formatLineageText({ key: 'lineage.dojo.card.pupil', params: { name: summary.pupilName } }, translate),
             formatLineageText({ key: 'lineage.dojo.card.visits', params: { used: String(summary.visitsToday), limit: String(summary.visitLimit) } }, translate),
             formatLineageText({ key: 'lineage.dojo.card.generation', params: { n: String(summary.generation) } }, translate),
+            ...(browse.visitNotice ? [browse.visitNotice] : []),
         ].join('\n');
         // 拜訪：旗標關或 port 不支援時不畫；點擊時讀目前狀態（ensureButton 只保留第一次的 handler）
         btn('DojoVisit', formatLineageText({ key: 'lineage.dojo.visit' }, translate), 0.5, 0.42, 0.6, 0.08, () => visitCurrentDojo(root));
@@ -340,18 +345,23 @@ function visitCurrentDojo(root: Node): void {
     if (!DOJO_VISIT_ENABLED) return;
     const requested = browse;
     const dojoId = browse.dojoId;
+    const translate = current.content.translate;
     port.visitDojo(dojoId).then((res) => {
         if (STATES.get(root)?.browse !== requested || requested.dojoId !== dojoId) return;
         const card = requested.summary;
         if (res.ok && card) {
             requested.summary = { ...card, visitsToday: res.visitsToday, canVisit: res.visitsToday < res.visitLimit };
+            const left = Math.max(0, res.visitLimit - res.visitsToday);
+            requested.visitNotice = formatLineageText({ key: 'lineage.dojo.visit.done', params: { left: String(left) } }, translate);
         } else {
             requested.summary = null;
+            requested.visitNotice = null;
         }
         render(root);
     }).catch(() => {
         if (STATES.get(root)?.browse !== requested) return;
         requested.summary = null;
+        requested.visitNotice = null;
         render(root);
     });
 }
@@ -403,7 +413,7 @@ function render(root: Node): void {
     const browseButton = ensureButton(root, 'BrowseDojos', () => {
         const current = STATES.get(root);
         if (!current) return;
-        current.browse = { page: 0, rows: null, dojoId: null, summary: null };
+        current.browse = { page: 0, rows: null, dojoId: null, summary: null, visitNotice: null };
         render(root);
     });
     const showBrowse = DOJO_BROWSE_ENABLED && !!state.content.dojoPort && !state.browse;

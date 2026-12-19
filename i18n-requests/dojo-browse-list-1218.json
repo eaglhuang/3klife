@@ -86,6 +86,13 @@
       "note": "摘要卡欄位。"
     },
     {
+      "key": "lineage.dojo.visit.done",
+      "zhTW": "拜訪完成，今日剩餘 {left} 次",
+      "screen": "lineage",
+      "maxWidth": 16,
+      "note": "拜訪成功後摘要卡底部提示；{left} 為今日剩餘次數。"
+    },
+    {
       "key": "lineage.dojo.card.generation",
       "zhTW": "傳承世代：第 {n} 代",
       "screen": "lineage",
