@@ -90,7 +90,7 @@ import type { DynamicRelation } from '../systems/KinRelation';
 import { normalizeFemaleSystemState, type FemaleSystemState } from '../systems/FemaleSystemState';
 import { normalizeGachaPityBook, type GachaPityBook } from '../systems/GachaDraw';
 import { SAVE_VERSION_LATEST, saveVersionOf } from '../storage/SaveVersion';
-import { migratePlayerSaveRaw } from '../storage/PlayerSaveMigrations';
+import { buildPreUpgradeBackup, isPreUpgradeBackup, migratePlayerSaveRaw, PLAYER_SAVE_PRE_UPGRADE_SUFFIX } from '../storage/PlayerSaveMigrations';
 import { normalizeLastCeremonyScore, normalizeYearSilverIncome } from '../systems/YearEndCeremonyRuntime';
 import { normalizeYearAgingEvents, normalizeYearEndDefenseResult, type YearEndDefenseResult } from '../systems/YearReport';
 import type { AgingEvent } from '../systems/GeneralAging';
@@ -277,6 +277,12 @@ export interface PlayerSaveSnapshot {
     sandtableMarkersPlaced?: number;
     /** 標記所在領地 id（PROG-2-0965）；舊檔沒有時讀回空陣列；版號不升 */
     sandtableMarkerTerritories?: string[];
+    /** 1.2.0 新增（傳承）：傳承卡庫存、抽券、傳承卡池保底；缺欄位由遷移補預設，見 LineageSaveFields */
+    lineageCardInventory?: Record<string, { star: number; count: number }>;
+    lineageTickets?: number;
+    lineageGachaPity?: { pity: number; ceiling: number };
+    /** 1.2.0 新增（道場）：今日拜訪次數與重置日，見 LineageSaveFields */
+    dojoVisitLog?: { day: string; visits: Record<string, number> };
     /** 內政任務格的武將指派（PROG-2-0975）；舊檔沒有時讀回空陣列；版號不升 */
     governanceAssignments?: GovernanceAssignment[];
     /** 自動治理開關（領地治理 Auto_Mode，PROG-2-1161）；舊檔沒有時讀回關閉；版號不升 */
@@ -1178,6 +1184,7 @@ export class PlayerSaveService {
         this._lastLoadRecoveredFromBackup = false;
         const raw = await this._adapter.get<unknown>(this._key);
         if (raw === null) return null;
+        await this._keepPreUpgradeBackup(raw);
         try {
             return validatePlayerSaveSnapshot(raw);
         } catch (error) {
@@ -1193,6 +1200,33 @@ export class PlayerSaveService {
         await this._adapter.delete(this._key);
         await this._adapter.delete(this._backupKey);
         await this._adapter.delete(this._revKey);
+        await this._adapter.delete(this._preUpgradeKey);
+    }
+
+    /**
+     * 升版前備份（PM 12/18）：主檔低於最新版且有效時，把升版前原檔存到獨立鍵（只留一份）。
+     * 槽內已有同一目標版本的有效備份就不覆寫，避免舊版寫回的降級存檔蓋掉升版前的原檔。
+     */
+    private async _keepPreUpgradeBackup(raw: unknown): Promise<void> {
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw) || !this._isValid(raw)) return;
+        const existing = await this._adapter.get<unknown>(this._preUpgradeKey);
+        const backup = buildPreUpgradeBackup(raw as Record<string, unknown>, new Date().toISOString());
+        if (!backup) return;
+        if (isPreUpgradeBackup(existing) && existing.targetVersion === backup.targetVersion) return;
+        await this._adapter.set(this._preUpgradeKey, backup);
+    }
+
+    /**
+     * 從升版前備份還原主檔（PM 12/18）：備份格式與內容都要有效才寫回；寫回的是升版前原檔，之後讀檔會照常再升版。
+     * 不動 DS-14 的 .bak 備份槽。回傳 RESTORED／NO_BACKUP／BACKUP_INVALID。
+     */
+    public async restorePreUpgradeBackup(): Promise<'RESTORED' | 'NO_BACKUP' | 'BACKUP_INVALID'> {
+        await this._ensureReady();
+        const backup = await this._adapter.get<unknown>(this._preUpgradeKey);
+        if (backup === null) return 'NO_BACKUP';
+        if (!isPreUpgradeBackup(backup) || !this._isValid(backup.snapshot)) return 'BACKUP_INVALID';
+        await this._adapter.set(this._key, backup.snapshot);
+        return 'RESTORED';
     }
 
     private get _restartKey(): string {
@@ -1452,6 +1486,10 @@ export class PlayerSaveService {
 
     private get _backupKey(): string {
         return `${this._key}${PLAYER_SAVE_BACKUP_SUFFIX}`;
+    }
+
+    private get _preUpgradeKey(): string {
+        return `${this._key}${PLAYER_SAVE_PRE_UPGRADE_SUFFIX}`;
     }
 
     private _isValid(raw: unknown): boolean {
