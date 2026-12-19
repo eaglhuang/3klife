@@ -28,7 +28,9 @@ export interface UxButton extends UxRect {
     k: 'button'; name: string; action: string; style: UxButtonStyle;
     label?: string; sub?: string; size?: number; icon?: 'left' | 'right'; disabled?: boolean;
 }
-export type UxItem = UxBox | UxText | UxHead | UxImage | UxButton;
+/** 實心圓點（勢力色點等）；color 為 #RRGGBB */
+export interface UxDot extends UxRect { k: 'dot'; color: string }
+export type UxItem = UxBox | UxText | UxHead | UxImage | UxButton | UxDot;
 
 export interface UxFrame {
     portrait: boolean;

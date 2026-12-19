@@ -10,7 +10,7 @@ import { getBigImageCache } from '../../core/bigimage/BigImageLoaderCc';
 import type { BigImageHandle } from '../../core/bigimage/BigImageCache';
 import { avatarTalkFrameColor } from '../../core/systems/AvatarTalkHead';
 import { generalGenderOf, loadAvatarTalkHead, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
-import { uxCover, UX_LINE, type UxBox, type UxButton, type UxFrame, type UxHead, type UxImage, type UxItem, type UxText } from './UxDraw';
+import { uxCover, UX_LINE, type UxBox, type UxButton, type UxDot, type UxFrame, type UxHead, type UxImage, type UxItem, type UxText } from './UxDraw';
 import { UX_BOX, UX_BUTTON, UX_DISABLED, UX_FRAME, UX_HEAD, UX_TEXT, type UxPaint } from './UxStyle';
 
 const hex = (value: string): Color => new Color().fromHEX(value);
@@ -25,6 +25,7 @@ interface ButtonSlot extends Slot { g: Graphics; button: Button; label: Label; s
 export class UxPainter {
     public readonly node: Node;
     private readonly _boxes: BoxSlot[] = [];
+    private readonly _dots: BoxSlot[] = [];
     private readonly _texts: TextSlot[] = [];
     private readonly _heads: HeadSlot[] = [];
     /** 滿版底圖與加框圖分開放，底圖不需要遮罩 */
@@ -42,11 +43,12 @@ export class UxPainter {
         this._frame = frame;
         this.node.setScale(frame.scale, frame.scale, 1);
         this.node.getComponent(UITransform)!.setContentSize(frame.w, frame.h);
-        const used = { box: 0, text: 0, head: 0, image: 0, framed: 0, button: 0 };
+        const used = { box: 0, text: 0, head: 0, image: 0, framed: 0, button: 0, dot: 0 };
         items.forEach((item, order) => {
             let slot: Slot;
             switch (item.k) {
                 case 'box': slot = this._box(used.box++, item); break;
+                case 'dot': slot = this._dot(used.dot++, item); break;
                 case 'text': slot = this._text(used.text++, item); break;
                 case 'head': slot = this._head(used.head++, item); break;
                 case 'image': slot = this._image(item.framed ? used.framed++ : used.image++, item); break;
@@ -57,6 +59,7 @@ export class UxPainter {
             slot.node.setSiblingIndex(order);
         });
         this._hide(this._boxes, used.box);
+        this._hide(this._dots, used.dot);
         this._hide(this._texts, used.text);
         this._hide(this._heads, used.head);
         this._hide(this._buttons, used.button);
@@ -103,6 +106,15 @@ export class UxPainter {
         g.strokeColor = hex(paint.edge);
         g.lineWidth = paint.line * k;
         g.stroke();
+    }
+
+    private _dot(i: number, item: UxDot): BoxSlot {
+        const slot = this._dots[i] ??= this._newGraphics('Dot');
+        slot.g.clear();
+        slot.g.fillColor = hex(item.color);
+        slot.g.circle(0, 0, Math.min(item.w, item.h) / 2);
+        slot.g.fill();
+        return slot;
     }
 
     private _box(i: number, item: UxBox): BoxSlot {

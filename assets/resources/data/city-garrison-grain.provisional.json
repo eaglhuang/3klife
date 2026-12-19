@@ -1,0 +1,435 @@
+{
+  "schema": "city-garrison-grain.v1",
+  "provisional": true,
+  "source": "暫定值，企劃待改",
+  "$note": "城池駐軍與兵糧暫定推算（數值由 PM 設計）。城池資料目前沒有人口／農業欄位，僅依 tier 與 capital 推算。小城 troops 3000–8000、grain 20000–60000；過關／港口 ×1.5、中城 ×2、大城 ×3；州治（capital）再 +20%。",
+  "cities": [
+    {
+      "cityId": "luoyang",
+      "tier": "famous",
+      "capital": true,
+      "troops": 11800,
+      "grain": 139300
+    },
+    {
+      "cityId": "changan",
+      "tier": "famous",
+      "capital": false,
+      "troops": 22900,
+      "grain": 130200
+    },
+    {
+      "cityId": "hongnong",
+      "tier": "small",
+      "capital": false,
+      "troops": 6300,
+      "grain": 41700
+    },
+    {
+      "cityId": "henei",
+      "tier": "mid",
+      "capital": false,
+      "troops": 8200,
+      "grain": 50700
+    },
+    {
+      "cityId": "tongguan",
+      "tier": "pass",
+      "capital": false,
+      "troops": 10100,
+      "grain": 33500
+    },
+    {
+      "cityId": "hulao",
+      "tier": "pass",
+      "capital": false,
+      "troops": 9100,
+      "grain": 66800
+    },
+    {
+      "cityId": "xuchang",
+      "tier": "famous",
+      "capital": true,
+      "troops": 14800,
+      "grain": 215200
+    },
+    {
+      "cityId": "runan",
+      "tier": "mid",
+      "capital": false,
+      "troops": 12400,
+      "grain": 104000
+    },
+    {
+      "cityId": "chen",
+      "tier": "small",
+      "capital": false,
+      "troops": 7200,
+      "grain": 41500
+    },
+    {
+      "cityId": "qiao",
+      "tier": "small",
+      "capital": false,
+      "troops": 4600,
+      "grain": 58600
+    },
+    {
+      "cityId": "chenliu",
+      "tier": "mid",
+      "capital": true,
+      "troops": 13600,
+      "grain": 133100
+    },
+    {
+      "cityId": "puyang",
+      "tier": "small",
+      "capital": false,
+      "troops": 5800,
+      "grain": 43900
+    },
+    {
+      "cityId": "dongping",
+      "tier": "small",
+      "capital": false,
+      "troops": 5700,
+      "grain": 53500
+    },
+    {
+      "cityId": "rencheng",
+      "tier": "small",
+      "capital": false,
+      "troops": 5700,
+      "grain": 36600
+    },
+    {
+      "cityId": "xiapi",
+      "tier": "mid",
+      "capital": true,
+      "troops": 17900,
+      "grain": 60200
+    },
+    {
+      "cityId": "pengcheng",
+      "tier": "mid",
+      "capital": false,
+      "troops": 12100,
+      "grain": 59700
+    },
+    {
+      "cityId": "tan",
+      "tier": "small",
+      "capital": false,
+      "troops": 3800,
+      "grain": 33900
+    },
+    {
+      "cityId": "guangling",
+      "tier": "port",
+      "capital": false,
+      "troops": 10600,
+      "grain": 50200
+    },
+    {
+      "cityId": "linzi",
+      "tier": "mid",
+      "capital": true,
+      "troops": 13600,
+      "grain": 118900
+    },
+    {
+      "cityId": "beihai",
+      "tier": "small",
+      "capital": false,
+      "troops": 7500,
+      "grain": 37500
+    },
+    {
+      "cityId": "donglai",
+      "tier": "port",
+      "capital": false,
+      "troops": 7000,
+      "grain": 62200
+    },
+    {
+      "cityId": "ye",
+      "tier": "famous",
+      "capital": true,
+      "troops": 27500,
+      "grain": 129500
+    },
+    {
+      "cityId": "nanpi",
+      "tier": "small",
+      "capital": false,
+      "troops": 4300,
+      "grain": 37500
+    },
+    {
+      "cityId": "zhongshan",
+      "tier": "small",
+      "capital": false,
+      "troops": 5800,
+      "grain": 49800
+    },
+    {
+      "cityId": "julu",
+      "tier": "mid",
+      "capital": false,
+      "troops": 10500,
+      "grain": 65600
+    },
+    {
+      "cityId": "jicheng",
+      "tier": "mid",
+      "capital": true,
+      "troops": 15800,
+      "grain": 58600
+    },
+    {
+      "cityId": "zhuo",
+      "tier": "small",
+      "capital": false,
+      "troops": 5300,
+      "grain": 27500
+    },
+    {
+      "cityId": "yangle",
+      "tier": "pass",
+      "capital": false,
+      "troops": 4700,
+      "grain": 60800
+    },
+    {
+      "cityId": "xiangping",
+      "tier": "small",
+      "capital": false,
+      "troops": 6600,
+      "grain": 24700
+    },
+    {
+      "cityId": "jinyang",
+      "tier": "mid",
+      "capital": true,
+      "troops": 12500,
+      "grain": 143600
+    },
+    {
+      "cityId": "pingyang",
+      "tier": "small",
+      "capital": false,
+      "troops": 7600,
+      "grain": 36800
+    },
+    {
+      "cityId": "changzi",
+      "tier": "small",
+      "capital": false,
+      "troops": 5800,
+      "grain": 39700
+    },
+    {
+      "cityId": "yanmen",
+      "tier": "pass",
+      "capital": false,
+      "troops": 9100,
+      "grain": 79900
+    },
+    {
+      "cityId": "wuwei",
+      "tier": "small",
+      "capital": true,
+      "troops": 8800,
+      "grain": 63800
+    },
+    {
+      "cityId": "tianshui",
+      "tier": "small",
+      "capital": false,
+      "troops": 6700,
+      "grain": 37000
+    },
+    {
+      "cityId": "jincheng",
+      "tier": "small",
+      "capital": false,
+      "troops": 4600,
+      "grain": 41300
+    },
+    {
+      "cityId": "anding",
+      "tier": "small",
+      "capital": false,
+      "troops": 7400,
+      "grain": 47500
+    },
+    {
+      "cityId": "chengdu",
+      "tier": "famous",
+      "capital": true,
+      "troops": 25100,
+      "grain": 126200
+    },
+    {
+      "cityId": "hanzhong",
+      "tier": "pass",
+      "capital": false,
+      "troops": 10800,
+      "grain": 83500
+    },
+    {
+      "cityId": "jiangzhou",
+      "tier": "mid",
+      "capital": false,
+      "troops": 14800,
+      "grain": 73900
+    },
+    {
+      "cityId": "jianning",
+      "tier": "small",
+      "capital": false,
+      "troops": 3000,
+      "grain": 54000
+    },
+    {
+      "cityId": "xiangyang",
+      "tier": "famous",
+      "capital": true,
+      "troops": 13300,
+      "grain": 149000
+    },
+    {
+      "cityId": "jiangling",
+      "tier": "mid",
+      "capital": false,
+      "troops": 9100,
+      "grain": 85600
+    },
+    {
+      "cityId": "wan",
+      "tier": "small",
+      "capital": false,
+      "troops": 3900,
+      "grain": 51600
+    },
+    {
+      "cityId": "changsha",
+      "tier": "mid",
+      "capital": false,
+      "troops": 8500,
+      "grain": 53600
+    },
+    {
+      "cityId": "chaisang",
+      "tier": "port",
+      "capital": false,
+      "troops": 5700,
+      "grain": 62000
+    },
+    {
+      "cityId": "jianye",
+      "tier": "famous",
+      "capital": true,
+      "troops": 14600,
+      "grain": 167900
+    },
+    {
+      "cityId": "shouchun",
+      "tier": "mid",
+      "capital": false,
+      "troops": 14600,
+      "grain": 83700
+    },
+    {
+      "cityId": "shanyin",
+      "tier": "mid",
+      "capital": false,
+      "troops": 10600,
+      "grain": 50500
+    },
+    {
+      "cityId": "lujiang",
+      "tier": "small",
+      "capital": false,
+      "troops": 7800,
+      "grain": 48900
+    },
+    {
+      "cityId": "panyu",
+      "tier": "port",
+      "capital": true,
+      "troops": 10300,
+      "grain": 50000
+    },
+    {
+      "cityId": "longbian",
+      "tier": "small",
+      "capital": false,
+      "troops": 3100,
+      "grain": 44300
+    },
+    {
+      "cityId": "hepu",
+      "tier": "port",
+      "capital": false,
+      "troops": 11500,
+      "grain": 78500
+    },
+    {
+      "cityId": "cangwu",
+      "tier": "small",
+      "capital": false,
+      "troops": 5300,
+      "grain": 55200
+    },
+    {
+      "cityId": "jianguan",
+      "tier": "pass",
+      "capital": false,
+      "troops": 6100,
+      "grain": 34700
+    },
+    {
+      "cityId": "meixi",
+      "tier": "small",
+      "capital": false,
+      "troops": 6900,
+      "grain": 55900
+    },
+    {
+      "cityId": "xianbeizhai",
+      "tier": "small",
+      "capital": false,
+      "troops": 4100,
+      "grain": 57900
+    },
+    {
+      "cityId": "liucheng",
+      "tier": "small",
+      "capital": false,
+      "troops": 6100,
+      "grain": 21000
+    },
+    {
+      "cityId": "qiangying",
+      "tier": "small",
+      "capital": false,
+      "troops": 3500,
+      "grain": 47600
+    },
+    {
+      "cityId": "nanzhai",
+      "tier": "small",
+      "capital": false,
+      "troops": 6800,
+      "grain": 38000
+    },
+    {
+      "cityId": "shanyuezhai",
+      "tier": "small",
+      "capital": false,
+      "troops": 7000,
+      "grain": 42400
+    }
+  ]
+}

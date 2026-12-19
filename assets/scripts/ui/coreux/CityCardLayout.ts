@@ -26,9 +26,10 @@ export function cityCardScreen(width: number, height: number, view: CityCardView
     out.push({ k: 'box', style: 'row', x: x + pad, y: cy, w: w - pad * 2, h: rowH });
     view.rows.forEach((row, i) => {
         const cx = x + pad * 2 + cellW * i;
-        out.push({ k: 'text', text: row.label, size: 13, color: 'dim', x: cx, y: cy + 6, w: cellW - 8, h: 18 });
-        const fit = uxFitText(row.value, cellW - 8, rowH - 26, 17, UX_MIN.portrait.font);
-        out.push({ k: 'text', text: row.value, size: fit.size, bold: true, color: 'cream', x: cx, y: cy + 24, w: cellW - 8, h: rowH - 26 });
+        // 小標 16：小視窗實測約 10 CSS px 偏小，調到約 12 CSS px 以上（12/19 PM 裁決）
+        out.push({ k: 'text', text: row.label, size: 16, color: 'dim', x: cx, y: cy + 4, w: cellW - 8, h: 22 });
+        const fit = uxFitText(row.value, cellW - 8, rowH - 30, 17, UX_MIN.portrait.font);
+        out.push({ k: 'text', text: row.value, size: fit.size, bold: true, color: 'cream', x: cx, y: cy + 28, w: cellW - 8, h: rowH - 30 });
     });
     cy += rowH + gap;
 
