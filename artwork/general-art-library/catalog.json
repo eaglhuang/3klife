@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-20",
   "conventions": {
     "filename": "{uid}__{traditionalName}__{kind}_{version:04}.png",
     "kinds": [
@@ -15263,6 +15263,16 @@
             "method": "Image-generation refinement of the standing_0004 review candidate; body angle, gaze, neckline, and upper-arm volume adjusted per PM review.",
             "qc": "Transparent RGBA; full body and both blades framed with margin; turned three-quarter stance and slight upward gaze; shallower bodice neckline and leaner upper arms; checked at 125px and 250px.",
             "note": "Updated per PM review for a more clearly turned stance, upward gaze, shallower neckline, and refined upper-arm volume. Review candidate; activeVersion remains unchanged."
+          },
+          {
+            "version": "0005",
+            "file": "standing/hua_man__花鬘__standing_0005.png",
+            "status": "review-pending",
+            "sha256": "99b056a88b3a335aa194ec593cd14e07924b2a5b9f054c437e5139a23e2405a7",
+            "canvas": "1024x1536 RGBA",
+            "poseSelection": "C：斜踏向前，雙刃一前一後",
+            "weaponClass": "twin short curved blades",
+            "note": "新靜態立繪候選；保留原髮型與綠金輕鎧，胸腰曲線按女性標準重整；activeVersion 維持 0003，待審。"
           }
         ],
         "activeVersion": "0003"
@@ -15308,6 +15318,23 @@
             "sourceStandingFile": "standing/hua_man__花鬘__standing_0004.png",
             "sourceStandingSha256": "f402ec28c85f00a0c9a12db88fae0c70abf06e5af56bdd7ee40c55d245f7774b",
             "qc": "像素逐點核對為花鬘 standing_0004 原圖裁切；為同時保留完整高髮髻及肩線，頭部佔框高約 64%，未放大、重畫或修飾，待 PM 確認比例例外。"
+          },
+          {
+            "version": "0005",
+            "file": "avatars/hua_man__花鬘__avatar_0005.png",
+            "status": "review-pending",
+            "sha256": "f84fa113ea625a2dd674299c900afc9fcad21407ed8c134982b57a44a37eee85",
+            "canvas": "320x320 RGBA",
+            "sourceStanding": "standing/hua_man__花鬘__standing_0005.png",
+            "sourceStandingSha256": "99b056a88b3a335aa194ec593cd14e07924b2a5b9f054c437e5139a23e2405a7",
+            "cropBox": {
+              "x": 403,
+              "y": 0,
+              "width": 320,
+              "height": 320
+            },
+            "method": "crop-only; original source pixels; no redraw, resampling, rotation, retouch, or padding",
+            "note": "從本批靜態立繪原像素裁切；頭部置中、保留冠髮與肩線；activeVersion 維持 0003，待審。"
           }
         ],
         "activeVersion": "0003"
@@ -15351,6 +15378,17 @@
             "method": "Image-generation refinement using the updated standing_0004 identity and the selected battle-pose candidate.",
             "qc": "Transparent RGBA; cross-body twin-blade sweep retained; face matches standing_0004; shallower bodice, angled torso, slight upward gaze, and both grips checked at 125px and 250px.",
             "note": "Reworked with the same-batch face, hair, outfit, and mature silhouette. Review candidate; activeVersion remains unchanged."
+          },
+          {
+            "version": "0004",
+            "file": "battle/hua_man__花鬘__battle_0004.png",
+            "status": "review-pending",
+            "sha256": "62917873caa1f70cd4cc2d9b628a63a1e825a3e9e2e9af2ed3fc9764a096fa8d",
+            "canvas": "1024x1536 RGBA",
+            "sourceStanding": "standing/hua_man__花鬘__standing_0005.png",
+            "poseLabel": "low diagonal step, cross-body twin-blade sweep and high guard",
+            "weaponClass": "twin short curved blades",
+            "note": "同批戰鬥候選；雙臂、握點、雙刃及雙靴完整可見；activeVersion 維持 0002，待審。"
           }
         ]
       },
@@ -15453,6 +15491,23 @@
             "qc": "像素逐點核對為花鬘 standing_0004 原圖裁切；輸出 420x480，高度低於 PM 建議 800px，PR 維持 Draft 等總 PM 確認解析度。",
             "sourceStandingFile": "standing/hua_man__花鬘__standing_0004.png",
             "createdAt": "2026-12-16"
+          },
+          {
+            "version": "0004",
+            "file": "bust/hua_man__花鬘__bust_0004.png",
+            "status": "review-pending",
+            "sha256": "797201aa21ca7d8af8c74bc7556a7951438dace54142607ce2d1a754300241dd",
+            "canvas": "400x500 RGBA",
+            "sourceStanding": "standing/hua_man__花鬘__standing_0005.png",
+            "sourceStandingSha256": "99b056a88b3a335aa194ec593cd14e07924b2a5b9f054c437e5139a23e2405a7",
+            "cropBox": {
+              "x": 312,
+              "y": 0,
+              "width": 400,
+              "height": 500
+            },
+            "method": "crop-only; original source pixels; no redraw, resampling, rotation, retouch, or padding",
+            "note": "從本批靜態立繪原像素裁切；下緣至完整胸線底部，未帶入腰帶；activeVersion 維持 0001，待審。"
           }
         ],
         "activeVersion": "0001",
