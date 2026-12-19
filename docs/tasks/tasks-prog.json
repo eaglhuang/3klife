@@ -25025,12 +25025,66 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "",
+      "id": "PROG-2-12499",
+      "title": "生活圈字級拉到 12 CSS px 以上（路人字、施工中 Hint、掛單看板）",
+      "owner": "ClaudeCode_claude-haiku-5-5",
+      "priority": "P2",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-19",
+      "created_by_agent": "claude_code",
+      "started_at": "2026-12-19T18:04:25+08:00",
+      "started_by_agent": "claude_code",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "PM 12/19 裁定：路人職業字、掛單看板、施工中 Hint 字級全拉到 ≥30 設計 px（畫布 0.40 時約 12 CSS px）。承接 PROG-2-12498。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "路人字 fontSize ≥30",
+        "掛單看板 label ≥30",
+        "施工中 Hint ≥30",
+        "tests/CivilianNpcView、LifeStreetCivilian、CivilianStreetLayer、MarketListingBoard 通過",
+        "tsc -p tsconfig.test.json 0 錯"
+      ],
+      "deliverables": [
+        "assets/scripts/ui/civilian/CivilianNpcView.ts",
+        "assets/scripts/ui/life/cocos/LifeProtoScene.ts",
+        "assets/scripts/ui/life/cocos/LifeListingBoardPanel.ts"
+      ],
+      "notes": "2026-12-19 | 狀態: in-progress | 驗證: subset tests 28/28、tsc 0；實機待 v27 | 變更: 三檔字級 | 阻塞: 工坊卡實測需新 build",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
     "done": 410,
-    "in_progress": 32,
+    "in_progress": 33,
     "open": 121,
-    "total": 563
+    "total": 564
   }
 }

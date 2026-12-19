@@ -157,8 +157,8 @@ export class CivilianNpcView {
         avatarNode.active = false;
 
         const glyphNode = new Node('Glyph');
-        // 路人職業字：字級下限 18（設計畫布 px，縮到 0.63 時約 11 CSS px 以上），高度跟著字級走，避免裁切
-        const glyphSize = Math.max(18, Math.round(diameter * 0.46));
+        // 路人職業字：字級下限 30（設計畫布 px；畫布縮到 0.40 時約 12 CSS px），高度跟著字級走，避免裁切
+        const glyphSize = Math.max(30, Math.round(diameter * 0.46));
         glyphNode.addComponent(UITransform).setContentSize(diameter * 1.2, glyphSize * 1.3);
         glyphNode.setPosition(0, -diameter * 0.32, 0);
         this.body.addChild(glyphNode);

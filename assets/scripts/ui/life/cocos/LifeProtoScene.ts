@@ -816,7 +816,7 @@ export class LifeProtoScene extends Component {
         frame.setSiblingIndex(0);
         this.placeholderTitle = makeLabel(this.placeholder, 'Title', 44, new Color(255, 240, 210, 255));
         this.placeholderTag = makeLabel(this.placeholder, 'Tag', 36, new Color(255, 214, 120, 255));
-        this.placeholderHint = makeLabel(this.placeholder, 'Hint', 26, new Color(220, 200, 160, 255));
+        this.placeholderHint = makeLabel(this.placeholder, 'Hint', 30, new Color(220, 200, 160, 255));
         this.placeholder.active = false;
         this.sceneLineBg = makeBox(this.node, 'SceneLineBg', LABEL_BACKING_COLOR);
         this.sceneLineBg.active = false;
