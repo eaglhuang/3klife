@@ -50,6 +50,7 @@ import { AllyAidBar } from './AllyAidBar';
 import { buildAllyAidBarText } from '../../core/systems/diplomacy/AllyAidBarModel';
 import { loadAllyAidBattleTuning } from '../../core/systems/diplomacy/AllyAidArrival';
 import { DefenseDeployGuide } from './DefenseDeployGuide';
+import { endTurnShouldConfirm } from '../../shared/EndTurnDeployGate';
 import { EnemyIntentView } from './EnemyIntentView';
 import { TroopType } from '../../core/config/Constants';
 import { AI_USABLE_TYPES } from '../controllers/EnemyAI';
@@ -438,7 +439,11 @@ export class BattleScene extends Component {
       this.sceneContext.battleLogPanel = this.battleLogPanel;
       this.sceneContext.battleScenePanel = this.battleScenePanel;
       // 結束回合二次確認（PROG-2-10878）：還有未行動單位或可出陣名額時第一次按要先確認
-      this.battleScenePanel?.setEndTurnNeedsConfirm?.(() => this.turnFlowManager?.hasPendingPlayerActions() ?? false);
+      // 沒派兵上場（我方無存活單位）時第一次按就直接跳紅字，不出確認提示（裁決）
+      this.battleScenePanel?.setEndTurnNeedsConfirm?.(() => {
+        const units = this.ctrl?.state?.units;
+        return endTurnShouldConfirm(this.turnFlowManager?.hasPendingPlayerActions() ?? false, units ? units.values() : [], Faction.Player);
+      });
       this.sceneContext.strategistHud = ensureStrategistHud(canvas, (this.hud as any)?.node ?? null);
       // 底部輔助將領排（規格 §2.6）：疊在智謀條之上、提示層之下
       this.sceneContext.supportRow = ensureSupportRow(canvas, this.sceneContext.strategistHud?.node ?? null);

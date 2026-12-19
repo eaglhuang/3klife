@@ -3,7 +3,7 @@
  * 場上沒有存活我方單位時擋下並提示請先部署；已有存活我方單位（含武將）照常推進。
  */
 import { TestSuite, assert } from './TestRunner';
-import { endTurnNeedsDeploy, needDeployHintVisible } from '../assets/scripts/battle/shared/EndTurnDeployGate';
+import { endTurnNeedsDeploy, endTurnShouldConfirm, needDeployHintVisible } from '../assets/scripts/battle/shared/EndTurnDeployGate';
 import { BATTLE_BANNER_LAYOUT } from '../assets/scripts/core/data/BattleBannerLayoutData';
 import { readFileSync } from 'fs';
 import { join } from 'path';
@@ -28,6 +28,17 @@ export function createEndTurnDeployGateSuite(): TestSuite {
     suite.test('已部署一名存活我方單位：放行（行為不變）', () => {
         assert.isFalse(endTurnNeedsDeploy<F>([{ faction: 'player', currentHp: 1 }], 'player'));
         assert.isFalse(endTurnNeedsDeploy<F>([{ faction: 'enemy', currentHp: 9 }, { faction: 'player', currentHp: 30 }], 'player'));
+    });
+
+    suite.test('回歸（PROG-2-12502 裁決）：沒派兵上場時第一次按不出確認提示，直接走紅字擋下', () => {
+        const none = [{ faction: 'player', currentHp: 0 }];
+        // 沒有存活我方單位：即使還有可做的事，也不要求確認
+        assert.isFalse(endTurnShouldConfirm(true, [], 'player'));
+        assert.isFalse(endTurnShouldConfirm(true, none, 'player'));
+        // 已派兵且還有可做的事：要求確認
+        assert.isTrue(endTurnShouldConfirm(true, [{ faction: 'player', currentHp: 50 }], 'player'));
+        // 沒有可做的事：不確認
+        assert.isFalse(endTurnShouldConfirm(false, [{ faction: 'player', currentHp: 50 }], 'player'));
     });
 
     suite.test('接受任何可迭代來源（Map.values()）', () => {
