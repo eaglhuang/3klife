@@ -10,7 +10,7 @@
 import type { GeneralConfig } from '../../models/GeneralUnit';
 import { syncGrownStatsToDetailSources } from './AcademyGraduation';
 import type { AcademyGrade } from './AcademyGraduation';
-import { createKnowledgeLedger, spendKnowledge, type AcademyKnowledgeLedger } from './AcademyKnowledgeLedger';
+import { createKnowledgeLedger, readSnapshotKnowledgeLedger, spendKnowledge, type AcademyKnowledgeLedger } from './AcademyKnowledgeLedger';
 import {
     FINAL_ALLOC_STAT_KEYS,
     applyFinalAlloc,
@@ -20,7 +20,7 @@ import {
     type AcademyFinalAllocState,
     type AcademyOugiResult,
 } from './AcademyFinalAllocation';
-import type { AcademyStats } from './AcademyTypes';
+import type { AcademyStateSnapshot, AcademyStats } from './AcademyTypes';
 
 export const FINAL_ALLOC_LEDGER_REF = 'academy-final-alloc';
 
@@ -116,4 +116,31 @@ export function applyOugiFallback(general: Readonly<GeneralConfig>): { general: 
         return { ...s, isUnlocked: true };
     });
     return { general: next, applied, skillId: exclusiveSkillId };
+}
+
+/**
+ * 期末加點用的武將：結業寫回後武將身上還沒有學識點帳本（帳本要等結業商店買完才寫入），
+ * 這裡先把結算後快照的帳本帶進來，期末點才看得到剩餘學識點（PROG-2-12520）。
+ * 武將已有帳本就不動（買過戰法的剩餘點數以名冊為準）；回傳新物件，不改原武將。
+ */
+export function withKnowledgeLedgerFromSnapshot(general: Readonly<GeneralConfig>, snapshot: Readonly<AcademyStateSnapshot> | null | undefined): GeneralConfig {
+    if (general.academyKnowledgeLedger || !snapshot) return general as GeneralConfig;
+    return { ...general, academyKnowledgeLedger: readSnapshotKnowledgeLedger(snapshot) } as GeneralConfig;
+}
+
+/** 要不要開期末加點視窗：有點數（任何評級）或解鎖奧義就開；C 級有點數也要開 */
+export function shouldOpenFinalAlloc(state: AcademyFinalAllocState, ougi: AcademyOugiResult): boolean {
+    return state.totalPoints > 0 || ougi.unlocked;
+}
+
+/**
+ * 加點視窗奧義列的技能名：先查學府技能表，再查戰場技能名語系鍵（battle.skill_name.<id>，固有技能在這裡），
+ * 都查不到才退回 id（語系查不到時回傳原鍵，視為沒有）。
+ */
+export function finalAllocSkillName(id: string, nameOf: (id: string) => string | undefined, lookup: (key: string) => string): string {
+    const own = nameOf(id);
+    if (own) return own;
+    const key = `battle.skill_name.${id}`;
+    const text = lookup(key);
+    return text && text !== key ? text : id;
 }

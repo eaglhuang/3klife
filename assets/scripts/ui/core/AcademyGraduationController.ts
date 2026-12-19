@@ -18,6 +18,7 @@ import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import { buildGraduationCeremonyModel } from '../../core/systems/nurture/AcademyCeremonyViewModel';
 import { buildGraduationSettleInput, type AcademyGraduationWireResult } from '../../core/systems/nurture/AcademyGraduationWire';
 import { settleAcademyGraduation } from '../../core/systems/nurture/AcademyGraduationSettle';
+import { withKnowledgeLedgerFromSnapshot } from '../../core/systems/nurture/AcademyFinalAllocApply';
 import { tacticBlockReason } from '../../core/systems/nurture/AcademyGraduationPurchase';
 import { readSnapshotKnowledgeLedger, type AcademyKnowledgeLedger } from '../../core/systems/nurture/AcademyKnowledgeLedger';
 import type { SeasonEndCandidate } from '../../core/systems/nurture/AcademySeasonEndViewModel';
@@ -104,7 +105,9 @@ export class AcademyGraduationController<H extends MentorHoldingsHostLike> {
         }
         if (this._deps.finalAlloc) {
             try {
-                const updated = await this._deps.finalAlloc(result);
+                // 帳本要等結業商店買完才寫進武將；期末加點先把結算後快照的學識點帶進來，才有剩餘點數可分（PROG-2-12520）
+                const seeded = { ...result, general: withKnowledgeLedgerFromSnapshot(result.general, result.snapshot ?? snapshot) };
+                const updated = await this._deps.finalAlloc(seeded);
                 if (updated) result = { ...result, general: updated };
             } catch {
                 // 期末加點失敗不擋結業結算

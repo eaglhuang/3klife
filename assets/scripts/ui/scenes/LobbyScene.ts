@@ -16,7 +16,7 @@ import { buildAcademyRunRecapText } from '../../core/systems/nurture/AcademyRunR
 import { getAcademyRival } from '../../core/systems/nurture/AcademyRival';
 import { academyRunCountersOf, settleAcademyAchievements } from '../../core/systems/nurture/AcademyAchievementSettle';
 import type { AcademyGrade } from '../../core/systems/nurture/AcademyGraduation';
-import { applyFinalAllocToGeneral, applyOugiFallback, finalAllocStateFor, generalStatsOf, resolveOugiFor } from '../../core/systems/nurture/AcademyFinalAllocApply';
+import { applyFinalAllocToGeneral, applyOugiFallback, finalAllocStateFor, generalStatsOf, resolveOugiFor, shouldOpenFinalAlloc, finalAllocSkillName } from '../../core/systems/nurture/AcademyFinalAllocApply';
 import { openAcademyFinalAllocOverlay } from '../core/AcademyFinalAllocOverlay';
 import { SceneLoadProgress, sceneLoadState } from '../../shared/SceneLoadProgress';
 import { LobbyMountScheduler, normalizeLobbyMountConfig, type LobbyMountConfig, type LobbyMountEntry, type LobbyMountEnv } from '../core/LobbyMountScheduler';
@@ -1923,11 +1923,11 @@ export class LobbyScene extends Component {
                 const general = result.general;
                 const state = finalAllocStateFor(general);
                 const ougi = resolveOugiFor(general, result.grade);
-                if (state.totalPoints <= 0 && !ougi.unlocked) return null;
+                if (!shouldOpenFinalAlloc(state, ougi)) return null;
                 const chosen = await openAcademyFinalAllocOverlay(this.node, {
                     stats: generalStatsOf(general), state, ougi,
                     lookup: (key: string): string => services().i18n.t(key),
-                    skillName: (id) => skillNameOf(id) ?? id,
+                    skillName: (id) => finalAllocSkillName(id, skillNameOf, (key) => services().i18n.t(key)),
                 });
                 const applied = applyFinalAllocToGeneral(general, chosen, result.grade);
                 let finalGeneral = applied.general;
@@ -2091,6 +2091,7 @@ export class LobbyScene extends Component {
             api: new AcademyApiClient(services().api),
             isActive: () => session.isAcademyActive,
             onChanged: () => { this._refreshCityHub(); },
+            onSessionClosed: () => { this._closeAcademySessionPage(); },
             onGraduated: (snapshot) => { void this._settleAcademyGraduation(snapshot); },
         });
         await this._academyFlow.mount();
@@ -8417,6 +8418,14 @@ export class LobbyScene extends Component {
      * 直屏旗標開：學府上課改用 coreux 頁（AcademySessionPage）。流程每次刷新（開啟、動作後）都會經 apply 進來：
      * 第一次開頁，之後重畫；ui-spec host 一律隱藏。動作一律走流程公開方法，沒選課的修習按鈕由 canTrain=false 擋住。
      */
+    /** 修業畫面被流程關掉（結業、離開、回入學）時收起 coreux 頁 */
+    private _closeAcademySessionPage(): void {
+        if (!this._academySessionPage) return;
+        this._academySessionPage.hide();
+        this._academySessionPage.node.destroy();
+        this._academySessionPage = null;
+    }
+
     private _syncAcademySessionPage(host: UIScreenPreviewHost): void {
         host.node.active = false;
         const flow = this._academyFlow;
@@ -8429,11 +8438,7 @@ export class LobbyScene extends Component {
         this._academySessionPage = openAcademySessionPage(this.node, {
             load: () => academySessionInputOf(flow.sessionReadout),
             lookup: (key) => { const v = services().i18n.t(key); return v && v !== key ? v : undefined; },
-            onAct: (kind) => {
-                if (kind === 'rest') { void flow.act({ actionType: 'REST' }); return; }
-                const stat = flow.sessionReadout?.selected;
-                if (stat) void flow.act({ actionType: 'TRAIN', targetStat: stat });
-            },
+            onAct: (action) => { void flow.sessionAction(action); },
             onLeave: () => { void flow.leave(); },
             onClosed: () => { this._academySessionPage = null; },
             bringToFront: (node) => this._bringNodeToFront(node),

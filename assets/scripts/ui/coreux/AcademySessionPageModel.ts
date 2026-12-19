@@ -13,6 +13,66 @@ export type SessionWeekState = 'done' | 'current' | 'todo';
 /** 文字查詢：有譯文回譯文，沒有回 undefined（由呼叫端決定備援） */
 export type SessionTextLookup = (key: string) => string | undefined;
 
+/** 課程卡一列（五維各一張）：文字都由流程端用語系鍵組好，頁面只排版 */
+export interface SessionCourseInput {
+    /** 點下去送出的動作，例：course:str */
+    action: string;
+    /** 屬性名與目前值，例：武力 45 */
+    label: string;
+    /** 預估成長／失敗率／加成 */
+    detail: string;
+    /** 第二行：友情訓練或彩圈標示、教官與羈絆（沒有教官時為空氣文字） */
+    sub: string;
+    /** 有彩圈或友情訓練 */
+    rainbow: boolean;
+    selected: boolean;
+    enabled: boolean;
+}
+
+/** 面板上的一顆按鈕 */
+export interface SessionPanelButton { action: string; label: string; enabled: boolean; picked?: boolean }
+
+/** 蓋在課程區的面板：事件抉擇、結算確認、祈禱結果、清談選牌、打斷繼續 */
+export interface SessionPanelInput {
+    title: string;
+    body: string;
+    buttons: SessionPanelButton[];
+    /** 清談手牌（排在按鈕上方一列一張） */
+    cards?: SessionPanelButton[];
+}
+
+/** 技能提示商店一列 */
+export interface SessionShopRow { name: string; price: string; orig: string; note: string; reason: string; actionLabel: string; actionEnabled: boolean }
+
+export interface SessionShopInput {
+    title: string;
+    balance: string;
+    seasonLine: string;
+    tabs: { action: string; label: string; on: boolean }[];
+    rows: SessionShopRow[];
+    empty: string;
+    pageInfo: string;
+    prev: SessionPanelButton;
+    next: SessionPanelButton;
+    close: SessionPanelButton;
+}
+
+/** 修業頁除了四週格與台詞之外的內容（疲勞字、課程卡、商店、事件面板），舊修業畫面有、新頁原本沒有的部分 */
+export interface AcademySessionExtra {
+    /** 精力、心情與疲勞提示字（連續訓練、同校加成、夏訓提示都在這一行或下一行） */
+    energyLine: string;
+    /** 師承提示行（含折扣百分比） */
+    hintLine: string;
+    notice: string;
+    /** 目前選中課程的預估提示或操作提示 */
+    guide: string;
+    courses: SessionCourseInput[];
+    panel: SessionPanelInput | null;
+    shop: SessionShopInput | null;
+    /** 技能提示商店入口鈕 */
+    shopEntry: { label: string; enabled: boolean; visible: boolean };
+}
+
 export interface AcademySessionInput {
     /** 第幾季（從 1 起） */
     seasonNo: number;
@@ -26,12 +86,14 @@ export interface AcademySessionInput {
     canTrain: boolean;
     /** 能否休息 */
     canRest: boolean;
+    /** 新頁完整內容；沒給時只畫四週格、台詞與三顆按鈕（舊行為） */
+    extra?: AcademySessionExtra;
 }
 
 /** 由流程控制器的唯讀快照（AcademySessionReadout 的結構）換成畫面輸入；快照為 null 時給安全預設 */
-export function academySessionInputOf(r: { seasonNo: number; currentWeek: number; mentorName: string | null; lineText: string; canTrain: boolean; canRest: boolean } | null): AcademySessionInput {
+export function academySessionInputOf(r: { seasonNo: number; currentWeek: number; mentorName: string | null; lineText: string; canTrain: boolean; canRest: boolean; extra?: AcademySessionExtra } | null): AcademySessionInput {
     if (!r) return { seasonNo: 1, currentWeek: 1, mentorName: null, dialogue: '', canTrain: false, canRest: false };
-    return { seasonNo: r.seasonNo, currentWeek: r.currentWeek, mentorName: r.mentorName, dialogue: r.lineText, canTrain: r.canTrain, canRest: r.canRest };
+    return { seasonNo: r.seasonNo, currentWeek: r.currentWeek, mentorName: r.mentorName, dialogue: r.lineText, canTrain: r.canTrain, canRest: r.canRest, ...(r.extra ? { extra: r.extra } : {}) };
 }
 
 export interface SessionWeekView { label: string; stateLabel: string; state: SessionWeekState }
@@ -46,6 +108,8 @@ export interface AcademySessionPageView {
     rest: SessionButtonView;
     train: SessionButtonView;
     leave: SessionButtonView;
+    /** 原樣帶入輸入的完整內容 */
+    extra?: AcademySessionExtra;
 }
 
 /** 依鍵查譯文；查不到用備援，並把 {0}、{1} 換成參數 */
@@ -82,5 +146,6 @@ export function academySessionPageView(input: AcademySessionInput, lookup: Sessi
         rest: { label: t('ui.academy.session.btn_rest', '休息'), enabled: input.canRest },
         train: { label: t('ui.academy.session.btn_train', '修習'), enabled: input.canTrain },
         leave: { label: t('ui.academy.flow.leave', '暫離（進度保留）'), enabled: true },
+        ...(input.extra ? { extra: input.extra } : {}),
     };
 }

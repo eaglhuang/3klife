@@ -21,8 +21,12 @@ export interface AcademySessionPageHost {
     load(): AcademySessionInput;
     /** 譯文查詢（沒有就回 undefined，用中文備援） */
     lookup: SessionTextLookup;
-    /** 按「休息」或「修習」：宿主執行並更新狀態，之後頁面會重畫 */
-    onAct(kind: 'rest' | 'train'): void;
+    /**
+     * 按「休息」「修習」或頁面上其他按鈕（課程卡 course:<stat>、商店 shop／shop:<節點>、確認 confirm、
+     * 事件 eventA／eventB、打斷 interrupt、清談 card:<i>／debate／skip／decline、祈禱 prayerOk）：
+     * 宿主執行並更新狀態，之後頁面會重畫（PROG-2-12520）
+     */
+    onAct(action: string): void;
     /** 按「暫離（進度保留）」：關閉本頁 */
     onLeave(): void;
     onClosed?: () => void;
@@ -34,20 +38,20 @@ export function openAcademySessionPage(parent: Node, host: AcademySessionPageHos
     const screen = ({ width, height, insets }: UxPageSize): AcademySessionScreen =>
         academySessionScreen(width, height, academySessionPageView(host.load(), host.lookup), insets);
     const page: UxPage = new UxPage(parent, 'AcademySessionPage', screen, (action) => {
-        if (action === 'rest' || action === 'train') {
-            const view = academySessionPageView(host.load(), host.lookup);
-            const enabledNow = action === 'rest' ? view.rest.enabled : view.train.enabled;
-            if (!enabledNow) return;
-            host.onAct(action);
-            page.render();
-            return;
-        }
         if (action === 'leave') {
             page.hide();
             page.node.destroy();
             host.onLeave();
             host.onClosed?.();
+            return;
         }
+        if (action === 'rest' || action === 'train') {
+            const view = academySessionPageView(host.load(), host.lookup);
+            const enabledNow = action === 'rest' ? view.rest.enabled : view.train.enabled;
+            if (!enabledNow) return;
+        }
+        host.onAct(action);
+        page.render();
     });
     page.show();
     host.bringToFront?.(page.node);
