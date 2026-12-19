@@ -8,9 +8,9 @@ import { makeRng } from '../assets/scripts/core/life/LifeSeedRng';
 import { findSkillPlay } from '../assets/scripts/core/life/skillplay/SkillPlayRegistry';
 import type { PlayResult, PartState, SkillPlayInstance } from '../assets/scripts/core/life/skillplay/SkillPlayTypes';
 import { WEAVE_COLS, WEAVE_ROWS } from '../assets/scripts/core/life/skillplay/games/WeavingPlay';
-import { inkAt, sawSetup } from '../assets/scripts/core/life/skillplay/games/CarpentryPlay';
+import { JOINT_SLOTS, JOINT_TRAY, KNOCK_ZONE, jointUpright } from '../assets/scripts/core/life/skillplay/games/CarpentryPlay';
 import { dyeRecipe } from '../assets/scripts/core/life/skillplay/games/DyeingPlay';
-import { jadeLayout } from '../assets/scripts/core/life/skillplay/games/JadeCarvingPlay';
+import { jadeCell, jadeFaces } from '../assets/scripts/core/life/skillplay/games/JadeCarvingPlay';
 
 function mk(id: string, seed: string): SkillPlayInstance {
     return findSkillPlay(id)!.create(makeRng(seed));
@@ -57,24 +57,41 @@ export function createLifeSkillPlayGroup1Suite(): TestSuite {
     });
 
     // ---- 木匠 ----
-    suite.test('木匠：鋸片跟著墨線微調，按住拉鋸推完整條墨線成功', () => {
-        const seed = 'cp-a';
-        const curve = sawSetup(makeRng(seed));
-        const r = run(mk('carpentry', seed), (i, tick) => {
-            i.press('saw', true);
-            const x = part(i, 'saw').dx! / 0.7;
-            const h = -part(i, 'saw').dy! / 0.25;
-            const diff = inkAt(curve, x) - h;
-            if (tick % 8 === 0 && Math.abs(diff) > 0.1) i.press(diff > 0 ? 'down' : 'up', true);
-        });
-        assert.equals('success', r.outcome, '墨線鋸完且卡鋸不超過一次');
-        assert.equals('done', r.endedBy, '完整鋸完');
+    const dragTo = (inst: SkillPlayInstance, x0: number, y0: number, x1: number, y1: number): void => {
+        const base = { startX: x0, startY: y0, dx: 0, dy: 0 };
+        inst.drag!('bench', { ...base, phase: 'start', x: x0, y: y0 });
+        inst.drag!('bench', { ...base, phase: 'move', x: x1, y: y1 });
+        inst.drag!('bench', { ...base, phase: 'end', x: x1, y: y1 });
+    };
+    const mid = (b: { x: number; y: number; w: number; h: number }): [number, number] => [b.x + b.w / 2, b.y + b.h / 2];
+    /** 轉到正向再拖進榫眼 */
+    const seat = (inst: SkillPlayInstance, p: number): void => {
+        for (let k = 0; k < 4 && !jointUpright(p, Math.round(part(inst, `p${p}`).value! * 4)); k++) dragTo(inst, ...mid(JOINT_TRAY[p]), ...mid(JOINT_TRAY[p]));
+        dragTo(inst, ...mid(JOINT_TRAY[p]), ...mid(JOINT_SLOTS[p]));
+    };
+    const knockInZone = (inst: SkillPlayInstance): void => {
+        for (let k = 0; k < 400; k++) {
+            const v = part(inst, 'meter').value!;
+            if (v > KNOCK_ZONE[0] + 0.02 && v < KNOCK_ZONE[1] - 0.02) break;
+            inst.tick(0.02);
+        }
+        inst.press('knock', true);
+    };
+
+    suite.test('木匠：轉正、拖進榫眼、抓節拍敲緊，三件全緊即成功', () => {
+        for (const seed of ['cp-a', 'cp-b', 'cp-c']) {
+            const inst = mk('carpentry', seed);
+            for (const p of [0, 1, 2]) { seat(inst, p); knockInZone(inst); }
+            assert.isTrue(inst.result()?.outcome === 'success', seed);
+        }
     });
 
-    suite.test('木匠：沒按拉鋸就會逾時失敗', () => {
+    suite.test('木匠：方向不對裝不進去且記失誤，四次散架；不動就逾時失敗', () => {
+        const inst = mk('carpentry', 'cp-a');
+        for (let k = 0; k < 4; k++) dragTo(inst, ...mid(JOINT_TRAY[0]), ...mid(JOINT_SLOTS[0]));
+        assert.isTrue(inst.result()?.endedBy === 'broken', '凳腳起始必定歪著');
         const r = run(mk('carpentry', 'cp-b'), () => undefined);
-        assert.equals('fail', r.outcome, '閒置失敗');
-        assert.equals('timeout', r.endedBy, '逾時');
+        assert.isTrue(r.outcome === 'fail' && r.endedBy === 'timeout', '閒置');
     });
 
     // ---- 雕刻 ----
@@ -170,44 +187,53 @@ export function createLifeSkillPlayGroup1Suite(): TestSuite {
     });
 
     // ---- 琢玉 ----
-    suite.test('琢玉：點掉全部綠色雜質且不碰玉心紋路，成功', () => {
-        const seed = 'jd-a';
-        const layout = jadeLayout(makeRng(seed));
-        let k = 0;
-        const r = run(mk('jade_carving', seed), (i) => {
-            if (k < layout.impure.length) i.press(`c${layout.impure[k++]}`, true);
-        }, 0.05);
-        assert.equals('success', r.outcome, '雜質全磨、玉心完好');
-        assert.equals('done', r.endedBy, '磨完');
+    const hold = (inst: SkillPlayInstance, cell: number, sec: number): void => {
+        const b = jadeCell(cell), x = b.x + b.w / 2, y = b.y + b.h / 2;
+        inst.drag!('grind', { phase: 'start', x, y, startX: x, startY: y, dx: 0, dy: 0 });
+        for (let t = 0; t < sec; t += 0.05) inst.tick(0.05);
+        inst.drag!('grind', { phase: 'end', x, y, startX: x, startY: y, dx: 0, dy: 0 });
+    };
+
+    suite.test('琢玉：三個面的雜質磨乾淨且不碰玉心，成功', () => {
+        for (const seed of ['jd-a', 'jd-b', 'jd-c']) {
+            const inst = mk('jade_carving', seed);
+            for (const face of jadeFaces(makeRng(seed))) { for (const c of face.impure) hold(inst, c, 0.6); inst.press('turn', true); }
+            assert.isTrue(inst.result()?.outcome === 'success', seed);
+        }
     });
 
-    suite.test('琢玉：碰玉心紋路兩次就裂，閒置逾時失敗', () => {
-        const seed = 'jd-b';
-        const layout = jadeLayout(makeRng(seed));
-        const r = run(mk('jade_carving', seed), (i) => {
-            for (const v of layout.vein.slice(0, 2)) i.press(`c${v}`, true);
-        }, 0.05);
-        assert.equals('crack', r.endedBy, '裂兩次');
-        assert.equals('fail', r.outcome, '失敗');
+    suite.test('琢玉：磨玉心兩次就裂；磨掉一部分仍有小收穫；閒置逾時失敗', () => {
+        const faces = jadeFaces(makeRng('jd-b'));
+        const inst = mk('jade_carving', 'jd-b');
+        hold(inst, faces[0].impure[0], 0.6);
+        hold(inst, faces[0].vein, 0.6); hold(inst, faces[0].vein, 0.6);
+        const r = inst.result()!;
+        assert.isTrue(r.endedBy === 'crack' && r.outcome === 'fail' && r.bonusRatio > 0, '失敗也有小收穫');
         assert.equals('timeout', run(mk('jade_carving', 'jd-c'), () => undefined).endedBy, '閒置逾時');
     });
 
     // ---- 造紙 ----
-    suite.test('造紙：紙簾最高點按上、最低點按下、上下交替，抖夠次數成功', () => {
-        let last: 'up' | 'down' | null = null;
-        const r = run(mk('paper_making', 'pm-a'), (i) => {
-            const w = part(i, 'screen').dy! / 0.04;
-            if (w >= 0.95 && last !== 'up') { i.press('up', true); last = 'up'; }
-            else if (w <= -0.95 && last !== 'down') { i.press('down', true); last = 'down'; }
-        }, 0.01);
-        assert.equals('success', r.outcome, '抖夠且濺水不超過一次');
-        assert.equals('done', r.endedBy, '抖夠');
+    const shake = (inst: SkillPlayInstance): void => {
+        const at = (phase: 'start' | 'move' | 'end', x: number, y: number) => inst.drag!('shake', { phase, x, y, startX: 0.5, startY: 0.5, dx: 0, dy: 0 });
+        at('start', 0.5, 0.5);
+        for (const [x, y] of [[0.3, 0.5], [0.7, 0.5], [0.5, 0.3], [0.5, 0.7]]) at('move', x, y);
+        at('end', 0.5, 0.7);
+    };
+
+    suite.test('造紙：晃勻到過標線再起簾成功', () => {
+        for (const seed of ['pm-a', 'pm-b', 'pm-c']) {
+            const inst = mk('paper_making', seed);
+            assert.isTrue(inst.view().progress! < 0.65, `起始不均 ${seed}`);
+            for (let k = 0; k < 20 && inst.view().progress! < 0.86; k++) shake(inst);
+            inst.press('lift', true);
+            assert.isTrue(inst.result()?.outcome === 'success', seed);
+        }
     });
 
-    suite.test('造紙：一直連按上會濺水而不成紙，閒置逾時失敗', () => {
-        const spam = run(mk('paper_making', 'pm-b'), (i) => i.press('up', true), 0.05);
-        assert.equals('fail', spam.outcome, '連按失敗');
-        assert.equals('timeout', spam.endedBy, '無法完成則逾時');
+    suite.test('造紙：沒晃就起簾失敗但有小收穫；閒置逾時失敗', () => {
+        const inst = mk('paper_making', 'pm-a');
+        inst.press('lift', true);
+        assert.isTrue(inst.result()!.outcome === 'fail' && inst.result()!.bonusRatio > 0, '失敗也有小收穫');
         assert.equals('timeout', run(mk('paper_making', 'pm-c'), () => undefined).endedBy, '閒置逾時');
     });
 
