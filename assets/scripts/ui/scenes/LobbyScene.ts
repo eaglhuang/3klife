@@ -7642,6 +7642,8 @@ export class LobbyScene extends Component {
             if (flow.fileDigest) this._fileSeasonDigest(hallMissionReport);
             // 換季彈窗佇列：任務回報卡 → 季報 → 季末小報 → 三國季報／事件／血統 → 年終典禮（規格 doc_spec_1345 §5）
             const afterNews = (): void => {
+                // 彈窗佇列收完時大廳可能已經離場（切場景），之後的彈窗與 session 都不能再碰
+                if (!this.isValid) return;
                 this._seasonFlowPending = false;
                 this._endSeasonPopupQueue();
                 this._openSeasonChronicle('season-advance');
