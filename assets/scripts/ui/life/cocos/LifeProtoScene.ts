@@ -2776,6 +2776,8 @@ export class LifeProtoScene extends Component {
             const lb = makeLabel(box, 'Text', 28, new Color(255, 255, 255, 255));
             fitLabel(lb, r.w, r.h, 6);
             lb.string = b.label;
+            // 按鈕也要 TOUCH_START 監聽，否則真實點擊會落到 Scrim 而直接關面板（同工坊卡點擊 bug）
+            box.on(Node.EventType.TOUCH_START, () => undefined);
             box.on(Node.EventType.TOUCH_END, () => {
                 if (panel.isValid) panel.destroy();
                 b.onTap?.();
