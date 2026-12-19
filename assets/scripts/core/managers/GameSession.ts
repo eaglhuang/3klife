@@ -1944,6 +1944,14 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /** 結業後買戰法剩下的學識點寫進名冊並存檔（PROG-2-11575）；查無武將回 false */
+    /** 期末加點寫回（PROG-2-12508）：用套好加點與奧義的武將覆蓋名冊並存檔；查無武將回 false */
+    public async saveAcademyFinalAllocGeneral(general: GeneralConfig): Promise<boolean> {
+        if (!this._roster.getAll().some((g) => g.id === general.id)) return false;
+        this._roster.replaceAll(this._roster.getAll().map((g) => (g.id === general.id ? general : g)));
+        if (this._autoSave && this._save) await this.save();
+        return true;
+    }
+
     public async saveGraduateKnowledgeLedger(generalId: string, ledger: AcademyKnowledgeLedger): Promise<boolean> {
         if (!this._roster.getAll().some((g) => g.id === generalId)) return false;
         this._roster.replaceAll(this._roster.getAll().map((g) => (g.id === generalId ? { ...g, academyKnowledgeLedger: ledger } : g)));
