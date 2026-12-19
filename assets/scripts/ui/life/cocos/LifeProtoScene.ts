@@ -146,10 +146,15 @@ import {
     type GrabCandidate, type GrabDropConfig, type GrabGesture, type GrabOutcome,
 } from '../LifeGrabDrop';
 import lifeGrabDropJson from '../../../../resources/data/life-grab-drop.json';
+import lifeGrabTargetsJson from '../../../../resources/data/life-grab-targets.json';
+import lifeShopConsumeJson from '../../../../resources/data/life-shop-consume.json';
+import { consumeAtShop, type ShopConsumeRule } from '../../../core/life/ShopConsume';
 import { shopKeeperBusyFallback, shopKeeperSurname } from './LifeShopKeeperText';
 import type { PasserbyLineService } from '../../../core/dialogue/PasserbyLineService';
 import passerbyTalkJson from '../../../../resources/data/street-passerby-talk.json';
 import shopEntryJson from '../../../../resources/data/life-shop-entry.json';
+import { friendshipTierOf } from '../../../core/services/FriendshipService';
+import type { FriendshipActionAppliedPayload } from '../../../core/systems/FriendshipActionEngine';
 import { shopEntryOf, type ShopEntryFile } from '../LifeShopEntry';
 import { shopEntryScreen, type ShopEntryView } from '../../coreux/ShopEntryLayout';
 import { DAILY_LOBBY_DIR, GeneralLineService, generalLineAddress, generalLinePath } from '../../../core/dialogue/GeneralLineService';
@@ -314,6 +319,8 @@ export class LifeProtoScene extends Component {
     /** 長按抓起那一下的手指放開不算丟下 */
     private grabIgnoreEnd = false;
     private grabCooldowns = new Map<string, number>();
+    /** 店面消費次數（PM 12/18）：key＝武將|店|季；目前只存在記憶體，讀檔後歸零（待存檔欄位） */
+    private consumeCounts = new Map<string, number>();
     /** 中台的抓放台詞檔（每人一檔）：null＝讀不到，用備援 */
     /** 武將台詞共用讀取器（抓放、店舖進入…）；只讀繁中，讀不到用備援 */
     private readonly generalLines = new GeneralLineService({ locale: () => services().i18n.currentLocale });
@@ -1374,6 +1381,46 @@ export class LifeProtoScene extends Component {
         });
     }
 
+    /** 食物店消費（PM 12/18）：花黃金、心情 +1、每季上限；友誼不變。沒有消費規則的店直接略過。
+     * 跳字走 SHOW_TOAST（與友誼回饋同一條路）；錢不夠／次數用完各有一句台詞 ID。 */
+    private consumeAtVenue(a: Actor, venueId: string): void {
+        const rule = (lifeShopConsumeJson as { shops: Record<string, ShopConsumeRule> }).shops[venueId];
+        if (!rule) return;
+        const port = this.groceryWalletPort();
+        const st = this.states.find((s) => s.generalId === a.id);
+        const key = `${a.id}|${venueId}|${this.quarter}`;
+        const r = consumeAtShop({
+            rule,
+            wallet: { balance: (c) => port.balance(c), spend: (c, amt) => port.spend(c, amt) },
+            countSoFar: this.consumeCounts.get(key) ?? 0,
+            mood: st?.mood ?? 0,
+        });
+        console.log(`[life-shop] consume ${JSON.stringify({ actor: a.id, venue: venueId, ok: r.ok, ...(r.ok ? { goldSpent: r.goldSpent, newMood: r.newMood, count: r.count } : { reason: r.reason }) })}`);
+        if (!r.ok) {
+            const msg = r.reason === 'poor'
+                ? this.tr('life.shop.consume.poor', '錢不夠。')
+                : r.reason === 'limit' ? this.tr('life.shop.consume.limit', '這季來太多次了，先歇歇。') : null;
+            if (msg) services().event.emit('SHOW_TOAST', { message: `${this.nameOf(a.id)}：${msg}`, duration: 2.5 });
+            return;
+        }
+        this.consumeCounts.set(key, r.count);
+        if (st) st.mood = r.newMood;
+        services().event.emit('SHOW_TOAST', { message: this.tr('life.shop.consume.done', '花了 {0} 金，心情 +{1}', String(r.goldSpent), String(r.moodDelta)), duration: 2.5 });
+        this.refreshWalletHud();
+    }
+
+    /** 友誼回饋（12/18 PM 裁示）：玩家看得到的一行小字（有變化才顯示）＋一行 console debug 供驗證。
+     * 五階名 key：life.friend.tier.*；缺譯時退回中文 fallback。 */
+    private showFriendshipGain(a: Actor, targetId: string, fr: FriendshipActionAppliedPayload): void {
+        console.log(`[life-grab] friendship ${JSON.stringify({ actor: a.id, target: targetId, applied: fr.applied, delta: fr.delta, value: fr.newValue, reason: fr.reason ?? null })}`);
+        if (!fr.applied || fr.delta === 0) return;
+        const tier = friendshipTierOf(fr.newValue);
+        const tierFallback: Record<string, string> = { stranger: '陌生', acquaintance: '認識', friend: '朋友', sworn_close: '至交', golden_orchid: '金蘭' };
+        const tierName = this.tr(`life.friend.tier.${tier}`, tierFallback[tier]);
+        const sign = fr.delta > 0 ? '+' : '';
+        services().event.emit('SHOW_TOAST', { message: this.tr('life.friend.gain', '友誼 {0}（{1}）', `${sign}${fr.delta}`, tierName), duration: 2.5 });
+    }
+
     private flashActor(a: Actor): void {
         const h = this.layout.headH;
         placeBox(this.highlightBox, a.walker.x - h, a.walker.y - h * 0.3, h * 2, h * 2);
@@ -1591,6 +1638,9 @@ export class LifeProtoScene extends Component {
                 if (target) {
                     this.flashActor(target);
                     this.grabCooldowns.set(pairKey(a.id, o.targetId), cfg.pairCooldownSec);
+                    // 友誼累計：玩家把武將丟到人旁、對方開口，記在玩家↔被丟的武將（權重表 life_grab_talk，每季上限在表內）
+                    const fr = services().session.applyFriendshipAction('life_grab_talk', this.realIdOfActor(a.id));
+                    this.showFriendshipGain(a, o.targetId, fr);
                 }
                 return;
             }
@@ -1600,8 +1650,11 @@ export class LifeProtoScene extends Component {
                 return;
             case 'venue_enter': {
                 stay();
-                const line = this.grabLine(a, grabLineSituation(o), this.tr('life.grab.enter', '進去看看。')) ?? '';
+                // 互動表（life-grab-targets.json）：店的進店台詞 ID；沒有台詞時退回通用句
+                const enterKey = (lifeGrabTargetsJson as { venues: Record<string, { lineIds: { enter: string } }> }).venues[o.venueId]?.lineIds.enter ?? 'life.grab.enter';
+                const line = this.grabLine(a, grabLineSituation(o), this.tr(enterKey, '進去看看。')) ?? '';
                 say(a, line);
+                this.consumeAtVenue(a, o.venueId);
                 this.openShopEntry(o.venueId);
                 return;
             }
