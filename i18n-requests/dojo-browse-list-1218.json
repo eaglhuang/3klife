@@ -1,0 +1,103 @@
+{
+  "task": "dojo-browse-list-1218",
+  "requests": [
+    {
+      "key": "lineage.dojo.exit",
+      "zhTW": "返回傳承",
+      "screen": "lineage",
+      "maxWidth": 6,
+      "note": "看其他道場頁：返回傳承頁。"
+    },
+    {
+      "key": "lineage.dojo.back_list",
+      "zhTW": "返回名單",
+      "screen": "lineage",
+      "maxWidth": 6,
+      "note": "看其他道場詳情：返回道場名單。"
+    },
+    {
+      "key": "lineage.dojo.row",
+      "zhTW": "{name}｜館主 {owner}｜聲望 {reputation}",
+      "screen": "lineage",
+      "maxWidth": 22,
+      "note": "道場名單一列；{name} 道場名、{owner} 館主、{reputation} 聲望。"
+    },
+    {
+      "key": "lineage.dojo.empty",
+      "zhTW": "目前沒有可看的道場",
+      "screen": "lineage",
+      "maxWidth": 16,
+      "note": "看其他道場名單為空。"
+    },
+    {
+      "key": "lineage.dojo.loading",
+      "zhTW": "讀取中…",
+      "screen": "lineage",
+      "maxWidth": 6,
+      "note": "看其他道場載入中。"
+    },
+    {
+      "key": "lineage.dojo.prev",
+      "zhTW": "上一頁",
+      "screen": "lineage",
+      "maxWidth": 4,
+      "note": "道場名單上一頁。"
+    },
+    {
+      "key": "lineage.dojo.next",
+      "zhTW": "下一頁",
+      "screen": "lineage",
+      "maxWidth": 4,
+      "note": "道場名單下一頁。"
+    },
+    {
+      "key": "lineage.dojo.summary.unavailable",
+      "zhTW": "這間道場暫時無法查看",
+      "screen": "lineage",
+      "maxWidth": 14,
+      "note": "道場摘要讀取失敗或找不到。"
+    },
+    {
+      "key": "lineage.dojo.card.title",
+      "zhTW": "道場摘要：{name}",
+      "screen": "lineage",
+      "maxWidth": 16,
+      "note": "看其他道場摘要卡標題。"
+    },
+    {
+      "key": "lineage.dojo.card.owner",
+      "zhTW": "館主名稱：{name}",
+      "screen": "lineage",
+      "maxWidth": 14,
+      "note": "摘要卡欄位。"
+    },
+    {
+      "key": "lineage.dojo.card.pupil",
+      "zhTW": "傳承弟子：{name}",
+      "screen": "lineage",
+      "maxWidth": 14,
+      "note": "摘要卡欄位。"
+    },
+    {
+      "key": "lineage.dojo.card.visits",
+      "zhTW": "今日可拜訪 {used}/{limit} 次",
+      "screen": "lineage",
+      "maxWidth": 16,
+      "note": "摘要卡欄位。"
+    },
+    {
+      "key": "lineage.dojo.card.generation",
+      "zhTW": "傳承世代：第 {n} 代",
+      "screen": "lineage",
+      "maxWidth": 14,
+      "note": "摘要卡欄位。"
+    },
+    {
+      "key": "lineage.dojo.visit",
+      "zhTW": "拜訪道場",
+      "screen": "lineage",
+      "maxWidth": 8,
+      "note": "摘要卡拜訪鈕（拜訪功能未接，目前不執行）。"
+    }
+  ]
+}
