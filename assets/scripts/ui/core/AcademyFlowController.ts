@@ -1917,7 +1917,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             void this._resolveOpportunityReplace(null).finally(() => { this._replaceAutoGiveUp = false; });
             return;
         }
-        if (!host || !snap || !pending || this._replace || this._mode !== 'idle') return;
+        // 已結業的快照不再開換法窗：結業收尾（closeAll）後晚到的 _afterStep 會把它重新打開，變成半透明殘留
+        if (!host || !snap || snap.graduated || !pending || this._replace || this._mode !== 'idle') return;
         const entry = (id: string): { id: string; nameKey: string } => ({ id, nameKey: TACTIC_NAME_KEY_PREFIX + id });
         this._replace = createAcademyTacticReplaceController(
             { candidate: entry(pending.candidateId), current: pending.currentTactics.map(entry) },
