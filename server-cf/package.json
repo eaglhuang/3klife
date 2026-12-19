@@ -6,6 +6,8 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
+    "dev": "node scripts/dev-local.mjs",
+    "dev:smoke": "node scripts/dev-smoke.mjs",
     "test": "vitest run",
     "test:contract": "vitest run test/contract.test.ts",
     "dry-run": "WRANGLER_SEND_METRICS=false wrangler deploy --dry-run --outdir dist"

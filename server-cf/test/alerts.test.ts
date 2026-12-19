@@ -7,7 +7,8 @@
  */
 import { env } from 'cloudflare:test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { runScheduled, CRON_REGRANT } from '../src/worker';
+import { runScheduled } from '../src/worker';
+import { CRON_REGRANT } from '../src/constants';
 import {
     DEFAULT_ALERT_THRESHOLDS,
     checkCallbackFailures,
