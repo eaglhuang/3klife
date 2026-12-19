@@ -412,6 +412,7 @@ import { SHARED_BASE_SAVE_KEYS, normalizeLineageSlice, type LineageSaveSlice } f
 import type { ISaveSlicePort } from '../shared-base/SharedBasePorts';
 import { normalizeEconomySlice, type EconomySaveSlice, type MarketListing } from '../shared-base/SharedBaseTypes';
 import { commitPayrollGift, normalizePayrollGiftLog, planPayrollGift, type PayrollGiftLog, type PayrollGiftPlan } from '../economy/PayrollGiftRule';
+import { planBankExchange, type BankExchangeDirection, type BankExchangeResult } from '../economy/BankExchangeModel';
 import { DEFAULT_LIFE_GOODS, DEFAULT_PRODUCT_STOCK_CONFIG, planPracticeProductGrant, productItemIdOf, resolveFoodDispositions, settleFoodToGrain, refundConsumedItems, type FoodStockLine } from '../economy/LifeProductStock';
 import { guardEconomySlice, guardGeneralProductStock, guardLifeSkillsSave, guardMarketListings, knownProductItemIds } from '../economy/EconomySaveGuard';
 import { appendListingsUnique, createSnapshotInventoryPort } from '../economy/MarketListingStore';
@@ -5535,6 +5536,19 @@ export class GameSession implements AcademyRecordPort {
 
     public get military(): MilitaryReserve {
         return { ...this._military };
+    }
+
+    /** 錢莊府庫兌換（府庫黃金 ⇄ 府庫糧草，糧草即 military.food）：規則在 planBankExchange；成功才改數值，不寫檔，由呼叫端存檔。 */
+    public exchangeTreasuryGoldFood(direction: BankExchangeDirection, amount: number, grainPerGold: number): BankExchangeResult {
+        const economy = this._economy;
+        if (!economy) return { ok: false, reason: 'insufficient-gold' };
+        const plan = planBankExchange({
+            direction, amount, gold: economy.treasury.gold, food: this._military.food, foodCap: this._military.foodCap, grainPerGold,
+        });
+        if (!plan.ok) return plan;
+        this._economy = { ...economy, treasury: { ...economy.treasury, gold: plan.gold } };
+        this._military = { ...this._military, food: plan.food };
+        return plan;
     }
 
     /** 諸侯來訪互動的糧草增減（夾在 0～糧倉上限）；回傳調整後數值，不寫檔。 */

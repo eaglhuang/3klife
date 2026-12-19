@@ -4,7 +4,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
-import { midGrainPerGold, goldToGrain, grainToGold } from '../assets/scripts/core/economy/BankExchangeModel';
+import { midGrainPerGold, goldToGrain, grainToGold, bankExchangeRateOf, planBankExchange } from '../assets/scripts/core/economy/BankExchangeModel';
 
 const DATA = path.join(__dirname, '..', 'assets', 'resources', 'data');
 
@@ -30,6 +30,26 @@ export function createLifeBankExchangeSuite(): TestSuite {
         const file = JSON.parse(fs.readFileSync(path.join(DATA, 'life-bank-exchange.json'), 'utf8')) as { enabled: boolean; venues: Record<string, unknown> };
         assert.equals(file.enabled, true);
         assert.isTrue(!!file.venues.mkt_bank, '缺 mkt_bank');
+    });
+
+    suite.test('兌換整數匯率為平時中間值向下取整（8～15 → 11）', () => {
+        assert.equals(bankExchangeRateOf({ min: 8, max: 15 }), 11);
+    });
+
+    suite.test('金換糧：扣金、加糧；糧倉裝不下整筆就拒絕且不動金', () => {
+        const ok = planBankExchange({ direction: 'goldToFood', amount: 10, gold: 50, food: 100, foodCap: 500, grainPerGold: 11 });
+        assert.equals(JSON.stringify(ok), JSON.stringify({ ok: true, gold: 40, food: 210, goldDelta: -10, foodDelta: 110 }));
+        const full = planBankExchange({ direction: 'goldToFood', amount: 10, gold: 50, food: 450, foodCap: 500, grainPerGold: 11 });
+        assert.equals(JSON.stringify(full), JSON.stringify({ ok: false, reason: 'granary-full' }));
+        const poor = planBankExchange({ direction: 'goldToFood', amount: 60, gold: 50, food: 0, foodCap: 500, grainPerGold: 11 });
+        assert.equals(JSON.stringify(poor), JSON.stringify({ ok: false, reason: 'insufficient-gold' }));
+    });
+
+    suite.test('糧換金：只扣實際換到金的糧，餘糧不丟', () => {
+        const r = planBankExchange({ direction: 'foodToGold', amount: 100, gold: 0, food: 300, foodCap: 500, grainPerGold: 11 });
+        assert.equals(JSON.stringify(r), JSON.stringify({ ok: true, gold: 9, food: 201, goldDelta: 9, foodDelta: -99 }));
+        const short = planBankExchange({ direction: 'foodToGold', amount: 10, gold: 0, food: 5, foodCap: 500, grainPerGold: 11 });
+        assert.equals(JSON.stringify(short), JSON.stringify({ ok: false, reason: 'insufficient-food' }));
     });
 
     return suite;
