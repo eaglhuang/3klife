@@ -288,7 +288,7 @@ export class PlayerAuthority extends DurableObject<Env> {
             const ref = row.record.seedRef;
             if (!ref) continue;
             if (ref.kind === 'local') {
-                const bad = this.checkLocalSeed(row.seq, ref.seed);
+                const bad = this.checkLocalSeed(row.seq, ref.seed, ref.batchId);
                 if (bad) {
                     anomalies.push({ code: API_ERRORS.SEED_ORDER_VIOLATION.code, detail: { seq: row.seq, ...bad } });
                     badSeed.add(row.seq);
@@ -654,11 +654,22 @@ export class PlayerAuthority extends DurableObject<Env> {
      * 還沒領過、最新一批還沒用完、或與 deriveLocalSeed(最後一個, seq) 不符，回異常原因；合格回 undefined。
      * 命令用途與批次用途的比對要等命令→用途對照（SRV-14 seedPurpose），本卡先不分用途。
      */
-    private checkLocalSeed(seq: number, seed: unknown): { reason: string; expected?: number } | undefined {
-        const latest = this.ctx.storage.sql.exec<{ seeds_json: string; used_upto: number }>(
-            'SELECT seeds_json, used_upto FROM seed_batch ORDER BY issued_at DESC, rowid DESC LIMIT 1',
-        ).toArray()[0];
+    private checkLocalSeed(seq: number, seed: unknown, batchId?: unknown): { reason: string; expected?: number } | undefined {
+        const sql = this.ctx.storage.sql;
+        type Row = { seeds_json: string; used_upto: number };
+        // 帶批號（PROG-2-12480）就用那一批，不同用途各自推導；沒帶照舊用最新一批
+        if (batchId !== undefined) {
+            if (typeof batchId !== 'string') return { reason: 'unknown_batch' };
+            const named = sql.exec<Row>('SELECT seeds_json, used_upto FROM seed_batch WHERE batch_id = ?', batchId).toArray()[0];
+            if (!named) return { reason: 'unknown_batch' };
+            return this.checkLocalSeedAgainst(named, seq, seed);
+        }
+        const latest = sql.exec<Row>('SELECT seeds_json, used_upto FROM seed_batch ORDER BY issued_at DESC, rowid DESC LIMIT 1').toArray()[0];
         if (!latest) return { reason: 'no_issued_batch' };
+        return this.checkLocalSeedAgainst(latest, seq, seed);
+    }
+
+    private checkLocalSeedAgainst(latest: { seeds_json: string; used_upto: number }, seq: number, seed: unknown): { reason: string; expected?: number } | undefined {
         const list = JSON.parse(latest.seeds_json) as unknown[];
         if (latest.used_upto < list.length - 1) return { reason: 'issued_seed_available' };
         const last = list[list.length - 1];
