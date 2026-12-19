@@ -8771,7 +8771,7 @@ export class GameSession implements AcademyRecordPort {
         while (ids.has(`${PLAYER_SELLER_ID}:${season}:${seq}`)) seq += 1;
         const listingId = `${PLAYER_SELLER_ID}:${season}:${seq}`;
         const plan = planPlayerListing({ listingId, itemId, count, unitPriceGold, season, stock });
-        if (!plan.ok) return { ok: false, reason: plan.reason };
+        if (plan.ok === false) return { ok: false, reason: plan.reason };
         const consumed = await api.cmd('item.consume', { itemId, qty: count, sink: 'PLAYER_LIST' });
         if (consumed.ok !== true) return { ok: false, reason: 'no-stock' };
         this._marketListings = appendListingsUnique(this._marketListings, [plan.listing]).listings;
@@ -8787,7 +8787,7 @@ export class GameSession implements AcademyRecordPort {
         if (!api) return { ok: false, reason: 'no-api' };
         const season = this._clock.state.totalSeasonsElapsed;
         const plan = planTreasuryPurchase({ listings: this._marketListings, economy: this._economy, listingId, settledSeason: season });
-        if (!plan.ok) return { ok: false, reason: plan.reason };
+        if (plan.ok === false) return { ok: false, reason: plan.reason };
         const granted = await api.cmd('item.grant', { itemId: plan.itemId, qty: plan.count, source: 'SHOP' });
         if (granted.ok !== true) return { ok: false, reason: 'grant-failed' };
         this._economy = plan.economy;

@@ -43,7 +43,7 @@ export function planPlayerListing(input: PlayerListInput): PlayerListResult {
         unitPriceGold: input.unitPriceGold,
         createdSeason: input.season,
     });
-    if (!created.ok) {
+    if (created.ok === false) {
         if (created.reason === 'bad-price') return { ok: false, reason: 'bad-price' };
         if (created.reason === 'bad-season') return { ok: false, reason: 'bad-season' };
         if (created.reason === 'bad-count') return { ok: false, reason: 'bad-count' };
