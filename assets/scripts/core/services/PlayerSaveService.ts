@@ -167,6 +167,7 @@ import type { GeneralMindSave } from '../mind/MindTypes';
 import type { AllyAidSave } from '../systems/AllyAidDecision';
 import type { GroceryMarketSave } from '../economy/GroceryShopModel';
 import { normalizeStreetEventState, type StreetEventState } from '../../ui/life/LifeStreetEventModel';
+import { normalizeLifeActionPoints } from '../../ui/life/LifeActionPointStore';
 import { normalizePayrollGiftLog, type PayrollGiftLog } from '../economy/PayrollGiftRule';
 
 export const PLAYER_SAVE_KEY = 'player.save';
@@ -317,6 +318,8 @@ export interface PlayerSaveSnapshot {
     morningReport?: MorningReportState;
     /** 市井大街每日小事（PROG-2-12016）：今天抽到哪件、是否已選；只在有抽過時寫入；舊檔沒有時為空；版號不升 */
     streetEvent?: StreetEventState;
+    /** 生活圈行動點計數（PROG-2-12500）：`<武將>|ap|<季>` → 已花點數；只在有資料時寫入；舊檔沒有時為空；版號不升 */
+    lifeActionPoints?: Record<string, number>;
     /** 派遣整備：進行中、已完成、冷卻（PROG-2-1178）；只在有資料時寫入；舊檔沒有時為空；版號不升 */
     generalDispatch?: DispatchState;
     /** 離線戰鬥快照（PROG-2-1184，JRN-05）：只在有資料時寫入；舊檔沒有時為空；版號不升 */
@@ -936,6 +939,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(snapshot.morningReport !== undefined ? { morningReport: normalizeMorningReportState(snapshot.morningReport) } : {}),
         ...(snapshot.generalDispatch !== undefined ? { generalDispatch: normalizeDispatchState(snapshot.generalDispatch) } : {}),
         ...(snapshot.streetEvent !== undefined && normalizeStreetEventState(snapshot.streetEvent).day !== null ? { streetEvent: normalizeStreetEventState(snapshot.streetEvent) } : {}),
+        ...(Object.keys(normalizeLifeActionPoints(snapshot.lifeActionPoints)).length > 0 ? { lifeActionPoints: normalizeLifeActionPoints(snapshot.lifeActionPoints) } : {}),
         ...(snapshot.offlineBattleSnapshots !== undefined ? { offlineBattleSnapshots: normalizeOfflineBattleSnapshots(snapshot.offlineBattleSnapshots) } : {}),
         ...(normalizeTournamentState(snapshot.tournament) ? { tournament: normalizeTournamentState(snapshot.tournament)! } : {}),
         ...(normalizeWishPoolState(snapshot.wishPool) ? { wishPool: normalizeWishPoolState(snapshot.wishPool)! } : {}),

@@ -154,6 +154,7 @@ import lifeWorkshopJson from '../../../../resources/data/life-workshop-labor.jso
 import lifeMarketTradeJson from '../../../../resources/data/life-market-trade.json';
 import lifeBankExchangeJson from '../../../../resources/data/life-bank-exchange.json';
 import { bankHotspotsIn, type BankHotspot } from '../BankHotspotModel';
+import { isLifeActionPointKey } from '../LifeActionPointStore';
 import { midGrainPerGold } from '../../../core/economy/BankExchangeModel';
 import lifeGoldGrainRateJson from '../../../../resources/data/gold-grain-rate.provisional.json';
 
@@ -520,6 +521,8 @@ export class LifeProtoScene extends Component {
         this.states = defaultStatesFromRoster(this.lifeData);
         this.quarter = cfg.clock.startQuarter;
         this.slotSeq = cfg.clock.startSlotSeq;
+        // 行動點計數從存檔還原（PROG-2-12500），重開不歸零
+        for (const [key, spent] of Object.entries(services().session.lifeActionPoints)) this.consumeCounts.set(key, spent);
 
         // 世界層（以畫面中心為原點）
         this.worldNode = newUiNode('LifeWorld', root);
@@ -2346,7 +2349,16 @@ export class LifeProtoScene extends Component {
         services().event.emit('SHOW_TOAST', { message: this.tOrZh('life.market_trade.talk_soon', '買賣玩法尚未開放'), duration: 2 });
     }
 
-    /** 打工：花行動點（記憶體計數，每季每人定額，尚未存檔），給金幣與技能經驗 */
+    /** 行動點計數寫進 GameSession 再存檔（只帶 |ap| 鍵），重開後還原 */
+    private saveActionPoints(): void {
+        const snap: Record<string, number> = {};
+        for (const [key, spent] of this.consumeCounts) if (isLifeActionPointKey(key)) snap[key] = spent;
+        const session = services().session;
+        session.setLifeActionPoints(snap);
+        void session.save();
+    }
+
+    /** 打工：花行動點（每季每人定額，寫入存檔），給金幣與技能經驗 */
     private doWorkshopWork(a: Actor, rule: WorkshopRule): void {
         const key = `${a.id}|ap|${this.quarter}`;
         const spent = this.consumeCounts.get(key) ?? 0;
@@ -2355,6 +2367,7 @@ export class LifeProtoScene extends Component {
             return;
         }
         this.consumeCounts.set(key, spent + rule.actionPointCost);
+        this.saveActionPoints();
         services().wallet.credit('gold', rule.goldReward);
         services().session.applyLifeSkillPractice(this.realIdOfActor(a.id), rule.skillId, { game: 'workshop', outcome: 'success', bonusRatio: 1, exp: rule.exp });
         this.refreshWalletHud();

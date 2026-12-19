@@ -123,6 +123,7 @@ import { CAPTIVITY_SEASONS, canRansomCaptive, captiveFreedSpec, captureNoticeSpe
 import { EMPTY_LOGIN_STREAK, LoginStreakState, loginDayOf, recordLogin } from '../systems/LoginStreak';
 import { dailySubsidyOf, type SubsidyResourceKey } from '../systems/DailySubsidy';
 import { emptyStreetEventState, normalizeStreetEventState, type StreetEventState } from '../../ui/life/LifeStreetEventModel';
+import { normalizeLifeActionPoints, type LifeActionPointState } from '../../ui/life/LifeActionPointStore';
 import { activateMonthlyCard, claimMonthlyCardDaily, isMonthlyCardExpiring, monthlyCardDaysLeft, monthlyCardVitalityMultiplier, normalizeMonthlyCard, type MonthlyCardState } from '../systems/MonthlyCard';
 import {
     appendPlayerLog, EMPTY_DAILY_NEWS, markDailyNewsRead, normalizeDailyNewsState, normalizePlayerLogs, refreshDailyNews, revengeRecoverAmount,
@@ -4398,6 +4399,7 @@ export class GameSession implements AcademyRecordPort {
         this._loginStreak = { ...EMPTY_LOGIN_STREAK };
         this._dailySubsidy = null;
         this._streetEvent = emptyStreetEventState();
+        this._lifeActionPoints = {};
         this._monthlyCard = null;
         this._playerLogs = [];
         this._dailyNews = { ...EMPTY_DAILY_NEWS, news: [] };
@@ -6168,6 +6170,17 @@ export class GameSession implements AcademyRecordPort {
 
     public setStreetEventState(state: StreetEventState): void {
         this._streetEvent = normalizeStreetEventState(state);
+    }
+
+    /** 生活圈行動點計數（PROG-2-12500）：每季每人已花的行動點，隨存檔走，重開不歸零 */
+    private _lifeActionPoints: LifeActionPointState = {};
+
+    public get lifeActionPoints(): LifeActionPointState {
+        return { ...this._lifeActionPoints };
+    }
+
+    public setLifeActionPoints(state: LifeActionPointState): void {
+        this._lifeActionPoints = normalizeLifeActionPoints(state);
     }
 
     /** 派遣狀態（複本）：進行中、已完成、冷卻 */
@@ -10060,6 +10073,7 @@ export class GameSession implements AcademyRecordPort {
             ...(Object.keys(this._payrollGiftLog).length > 0 ? { payrollGiftLog: this._payrollGiftLog } : {}),
             ...this.lifespanSaveFields(),
             ...(this._streetEvent.day !== null ? { streetEvent: { ...this._streetEvent } } : {}),
+            ...(Object.keys(this._lifeActionPoints).length > 0 ? { lifeActionPoints: { ...this._lifeActionPoints } } : {}),
             ...(relationEventKeys.length > 0 ? { relationEventKeys } : {}),
             ...(this._npcPlayerId ? { npcPlayerId: this._npcPlayerId } : {}),
             ...(this._npcMemory ? { npcMemory: cloneNpcMemory(this._npcMemory) } : {}),
@@ -10157,6 +10171,7 @@ export class GameSession implements AcademyRecordPort {
         this._morningReport = normalizeMorningReportState(snapshot.morningReport);
         this._dispatch = normalizeDispatchState(snapshot.generalDispatch);
         this._streetEvent = normalizeStreetEventState(snapshot.streetEvent);
+        this._lifeActionPoints = normalizeLifeActionPoints(snapshot.lifeActionPoints);
         this._offlineBattleSnapshots = normalizeOfflineBattleSnapshots(snapshot.offlineBattleSnapshots);
         this._tournament = normalizeTournamentState(snapshot.tournament);
         this._wishPool = normalizeWishPoolState(snapshot.wishPool);
