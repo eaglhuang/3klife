@@ -15529,6 +15529,30 @@
             "note": "Existing remote artwork discovered without a catalog record; kept as review candidate, not asserted as runtime-integrated."
           }
         ]
+      },
+      "bust": {
+        "status": "review-pending",
+        "activeVersion": "0001",
+        "history": [
+          {
+            "version": "0001",
+            "file": "bust/cai_shi__蔡氏__bust_0001.png",
+            "status": "review-pending",
+            "sha256": "2d97b59ad01f056233f456894f3f2df8138880db1479bf29f9d026b414203953",
+            "canvas": "360x460 RGBA",
+            "sourceStanding": "standing/cai_shi__蔡氏__standing_0002.png",
+            "sourceStandingSha256": "a205a64e22c4de96d492042ffb1c8e0b83a1c38c87e00bcb81ee71116abac269",
+            "cropBox": {
+              "x": 346,
+              "y": 0,
+              "width": 360,
+              "height": 460
+            },
+            "method": "crop-only; original source pixels; no redraw, resampling, rotation, retouch, or padding",
+            "qc": "125px/250px/500px progressive previews checked; head remains centered, complete chest base visible, waist excluded.",
+            "note": "由已整合 standing_0002 原像素純裁切；下緣至完整胸線底部，無重畫或改造型。輸出高度 460px，請 PM 確認尺寸偏好。"
+          }
+        ]
       }
     },
     {
