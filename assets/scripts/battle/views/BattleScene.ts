@@ -50,7 +50,7 @@ import { AllyAidBar } from './AllyAidBar';
 import { buildAllyAidBarText } from '../../core/systems/diplomacy/AllyAidBarModel';
 import { loadAllyAidBattleTuning } from '../../core/systems/diplomacy/AllyAidArrival';
 import { DefenseDeployGuide } from './DefenseDeployGuide';
-import { endTurnShouldConfirm } from '../../shared/EndTurnDeployGate';
+import { endTurnShouldConfirm } from '../shared/EndTurnDeployGate';
 import { EnemyIntentView } from './EnemyIntentView';
 import { TroopType } from '../../core/config/Constants';
 import { AI_USABLE_TYPES } from '../controllers/EnemyAI';
