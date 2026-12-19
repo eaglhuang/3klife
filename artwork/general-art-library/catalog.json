@@ -14399,7 +14399,23 @@
         ],
         "activeVersion": "0002"
       },
-      "avatar": {
+      "bust": {
+        "activeVersion": "0001",
+        "status": "review-pending",
+        "history": [
+          {
+            "version": "0001",
+            "file": "bust/mi_shi__糜氏__bust_0001.png",
+            "status": "review-pending",
+            "sha256": "8adb5b8df8d1de054b89cb0cee1ddd498d48ce040d0562b82fc24849e978fe73",
+            "canvas": "410x260 RGBA",
+            "sourceStandingFile": "standing/mi_shi__糜氏__standing_0002.png",
+            "method": "crop-only; original pixels; no redraw, resampling, rotation, or retouch",
+            "cropBox": { "x": 95, "y": 0, "width": 410, "height": 260 },
+            "note": "核定站姿純裁切，完整保留胸部下緣與置中頭部；來源為512x768，輸出高度260px，低於PM建議尺寸；盾形道具仍沿裁切框右側入畫，請PM裁定是否接受，或指定更合適來源。"
+          }
+        ]
+      },      "avatar": {
         "status": "integrated",
         "history": [
           {
