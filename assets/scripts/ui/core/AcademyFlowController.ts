@@ -30,7 +30,7 @@ import { applyLastGraduateToSnapshot } from '../../core/systems/nurture/AcademyC
 import { SECRET_ROUTE_CONFIG } from '../../core/systems/nurture/AcademySecretRoutes';
 import { tr } from '../world/anim/WorldMapI18n';
 import { applyOriginTalent } from '../../core/systems/nurture/AcademyOriginTalent';
-import { academyEnrollRules, checkEnrollAge, shouldRecommendAncestor } from '../../core/systems/nurture/AcademyEnrollRules';
+import { academyEnrollRules, checkEnrollAge, enrollBlockReason, shouldRecommendAncestor } from '../../core/systems/nurture/AcademyEnrollRules';
 import {
     ACADEMY_ENERGY_MAX,
     ACADEMY_STAT_KEYS,
@@ -731,6 +731,10 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const slots = this._mentorSlots();
         const tokens = this._deps.tokensLeft();
         const needToken = !!child && elig.yearsShort === 0 && tokens <= 0;
+        const blockReason = child ? enrollBlockReason({ age: child.age ?? 0, tokens, mentorCount: chosen.length }) : null;
+        const blockNotice = blockReason === 'too_young' ? this._t('enroll.err.too_young', elig.yearsShort)
+            : blockReason === 'no_token' ? this._t('enroll.need_token_season')
+            : blockReason === 'no_mentor' ? this._t('enroll.err.no_mentor') : '';
         const mentors = Array.from({ length: slots }, (_, i) => {
             const card = chosen[i];
             return { name: card ? card.name : null, isAncestor: card ? isAncestorMentor(card, this._ancestors as Set<string>) : false };
@@ -755,7 +759,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             courseBias: { available: this.courseBiasAvailable(), stat: this._courseBias },
             tokens,
             needToken,
-            notice: this._notice || (needToken ? this._t('enroll.need_token_season') : ''),
+            notice: this._notice || blockNotice,
             canEnroll: !!child && elig.yearsShort === 0 && !elig.blocked && tokens > 0 && chosen.length > 0 && !this._deps.isActive(),
             prepUpcoming: list.length === 0 ? this.prepUpcomingStudents() : undefined,
         };
