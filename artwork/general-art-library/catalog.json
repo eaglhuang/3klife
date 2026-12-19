@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-20",
   "conventions": {
     "filename": "{uid}__{traditionalName}__{kind}_{version:04}.png",
     "kinds": [
@@ -3162,6 +3162,30 @@
             "sourceSha256": "ea15de2b31fb787ebaaaa9511bc340bcf232046dd45c46cf4e525e7a3a5dfee3",
             "method": "pure crop from approved standing_0002; weapon-only alpha removal; no person redraw",
             "qc": "大頭像由 standing_0002 純裁切；僅將頭肩框內兵器像素轉為透明，人物像素未重畫。250px 縮圖確認完整髮型與頭部置中。"
+          }
+        ]
+      },
+      "bust": {
+        "activeVersion": "0001",
+        "status": "review-pending",
+        "history": [
+          {
+            "version": "0001",
+            "file": "bust/bao_san_niang__鮑三娘__bust_0001.png",
+            "status": "review-pending",
+            "sha256": "eb1c6cc399fd4f7f336bf4f164639526215cb1aa8186665375694e87f8f006a0",
+            "canvas": "600x500 RGBA",
+            "sourceStandingVersion": "0002",
+            "sourceStandingFile": "standing/bao_san_niang__鮑三娘__standing_0002.png",
+            "sourceSha256": "ea15de2b31fb787ebaaaa9511bc340bcf232046dd45c46cf4e525e7a3a5dfee3",
+            "method": "crop-only; original source pixels; no redraw, retouch or resampling",
+            "cropBox": {
+              "x": 212,
+              "y": 0,
+              "width": 600,
+              "height": 500
+            },
+            "note": "Draft candidate; actual crop height 500px is below PM preferred approximately 800px; awaiting PM confirmation."
           }
         ]
       }
