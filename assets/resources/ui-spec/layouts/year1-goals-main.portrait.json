@@ -1,0 +1,120 @@
+{
+  "id": "year1-goals-main.portrait",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1080,
+    "designHeight": 1920
+  },
+  "root": {
+    "type": "container",
+    "name": "Year1GoalsRoot",
+    "widget": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "children": [
+      {
+        "type": "panel",
+        "name": "Year1GoalsCard",
+        "id": "year1GoalsCard",
+        "widget": {
+          "top": 254,
+          "hCenter": true
+        },
+        "width": 1040,
+        "height": 122,
+        "skinSlot": "y1.card.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "Y1Progress",
+            "id": "y1Progress",
+            "widget": {
+              "top": 8,
+              "left": 24
+            },
+            "height": 42,
+            "text": "首年目標 0/6",
+            "styleSlot": "y1.label.progress",
+            "width": 700,
+            "fontSize": 26
+          },
+          {
+            "type": "panel",
+            "name": "Y1BarTrack",
+            "id": "y1BarTrack",
+            "widget": {
+              "top": 22,
+              "left": 380,
+              "right": 24
+            },
+            "height": 20,
+            "skinSlot": "y1.bar.track",
+            "children": [
+              {
+                "type": "panel",
+                "name": "Y1BarFill",
+                "id": "y1BarFill",
+                "widget": {
+                  "left": 0,
+                  "vCenter": true
+                },
+                "width": 200,
+                "height": 18,
+                "skinSlot": "y1.bar.fill"
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "Y1Hint",
+            "id": "y1Hint",
+            "widget": {
+              "top": 46,
+              "left": 24,
+              "right": 250
+            },
+            "height": 64,
+            "text": "",
+            "styleSlot": "y1.label.hint",
+            "fontSize": 40
+          },
+          {
+            "type": "button",
+            "name": "BtnY1Next",
+            "id": "btnY1Next",
+            "widget": {
+              "top": 19,
+              "right": 20
+            },
+            "width": 210,
+            "height": 84,
+            "skinSlot": "y1.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnY1NextLabel",
+                "id": "btnY1NextLabel",
+                "widget": {
+                  "hCenter": true,
+                  "vCenter": true
+                },
+                "height": 44,
+                "text": "前往",
+                "styleSlot": "y1.label.button",
+                "width": 190,
+                "fontSize": 36
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

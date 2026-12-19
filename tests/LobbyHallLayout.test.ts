@@ -4,7 +4,8 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
-import { hallBgCoverScale } from '../assets/scripts/core/systems/HallBackgroundFit';
+import { hallBgCoverScale, hallBgPortraitRect } from '../assets/scripts/core/systems/HallBackgroundFit';
+import { resolveHallTheme } from '../assets/scripts/core/systems/HallTheme';
 
 interface SpecNode {
     name?: string;
@@ -61,6 +62,29 @@ export function createLobbyHallLayoutSuite(): TestSuite {
         assert.equals(1, hallBgCoverScale(1920, 1080));
         assert.equals(1, hallBgCoverScale(1440, 1080));
         assert.equals(2224 / 1920, hallBgCoverScale(2224, 1080));
+    });
+
+    suite.test('直屏背景：等比放大、頂端對齊、蓋滿寬高（不壓扁）', () => {
+        const r = hallBgPortraitRect(1080, 2337, 1.15);
+        assert.isTrue(Math.abs(r.width / r.height - 1920 / 1480) < 1e-9);
+        assert.isTrue(r.width >= 1080 && r.height >= 2337);
+        assert.equals(2337 / 2, r.y + r.height / 2);
+    });
+
+    suite.test('背景圖取用順序：道具 > 節慶 > 直式圖 > 季節圖；沒有直式圖就用橫式圖', () => {
+        const config = JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/resources/data/hall-map/hall-theme.json'), 'utf8'));
+        const input = { seasonIndex: 1, hour: 12, portrait: true };
+        assert.equals('sprites/ui_bg/lobby_hall_spring_bg', resolveHallTheme({ ...input, portrait: false }, config).backgroundPath);
+        assert.equals('sprites/ui_bg/lobby_hall_spring_bg_portrait', resolveHallTheme(input, config).backgroundPath);
+        assert.equals(1, resolveHallTheme(input, config).portraitFit!.zoom);
+        assert.equals('sprites/ui_bg/lobby_hall_spring_bg_portrait', resolveHallTheme({ ...input, seasonIndex: 2 }, config).backgroundPath);
+        delete config.portrait.art.summer;
+        assert.equals(1.15, resolveHallTheme({ ...input, seasonIndex: 2 }, config).portraitFit!.zoom);
+        config.portrait.art.spring = 'p_{season}';
+        config.festivals = { cny: { backgroundPath: 'f_{season}' } };
+        assert.equals('p_spring', resolveHallTheme(input, config).backgroundPath);
+        assert.equals('f_spring', resolveHallTheme({ ...input, festivalId: 'cny' }, config).backgroundPath);
+        assert.equals('item', resolveHallTheme({ ...input, festivalId: 'cny', itemBackgroundPath: 'item' }, config).backgroundPath);
     });
 
     suite.test('推進一季鈕在右下角（PROG-2-9953），不與底欄、世家面板、信箱入口重疊', () => {

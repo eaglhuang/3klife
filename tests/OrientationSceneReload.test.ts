@@ -2,7 +2,7 @@
  * OrientationSceneReload.test.ts — 做法 C：方向改變時重載大廳場景（純邏輯，不依賴 cc）
  */
 import { assert, TestSuite } from './TestRunner';
-import { OrientationSceneReloader, sceneReloadsOnOrientation, type SceneReloadEnv } from '../assets/scripts/ui/core/OrientationSceneReload';
+import { OrientationSceneReloader, consumeOrientationReload, SCENE_RELOAD_DEBOUNCE_MS, sceneReloadsOnOrientation, type SceneReloadEnv } from '../assets/scripts/ui/core/OrientationSceneReload';
 import type { Orientation } from '../assets/scripts/ui/core/OrientationRegions';
 
 function makeEnv(scene: string) {
@@ -108,6 +108,97 @@ export function createOrientationSceneReloadSuite(): TestSuite {
         mgr.emit('portrait');
         env.fire();
         assert.equals(0, env.reloads.length);
+    });
+
+    suite.test('子畫面開著時方向變了：不重載、記待重載；回到大廳殿才補做一次', () => {
+        const env = Object.assign(makeEnv('LobbyScene'), { busy: true, canReloadNow() { return !env.busy; } });
+        const mgr = makeMgr();
+        const r = new OrientationSceneReloader(env);
+        r.attach(Object.assign(mgr, { orientation: 'landscape' as Orientation }));
+        mgr.emit('portrait');
+        env.fire();
+        assert.equals(0, env.reloads.length);
+        assert.isTrue(r.hasPending);
+        assert.isFalse(r.flushPending(), '還開著子畫面，不補做');
+        env.busy = false;
+        assert.isTrue(r.flushPending());
+        assert.equals(1, env.reloads.length);
+        assert.isFalse(r.flushPending(), '只補做一次');
+    });
+
+    suite.test('延後期間方向又轉回原本的：不需要重載', () => {
+        const env = Object.assign(makeEnv('LobbyScene'), { busy: true, canReloadNow() { return !env.busy; } });
+        const mgr = makeMgr();
+        const r = new OrientationSceneReloader(env);
+        r.attach(Object.assign(mgr, { orientation: 'landscape' as Orientation }));
+        mgr.emit('portrait');
+        env.fire();
+        assert.isTrue(r.hasPending);
+        mgr.emit('landscape');
+        env.fire();
+        env.busy = false;
+        assert.isFalse(r.hasPending);
+        assert.isFalse(r.flushPending());
+        assert.equals(0, env.reloads.length);
+    });
+
+    suite.test('可立即重載時行為不變（沒給 canReloadNow 也一樣）', () => {
+        const env = makeEnv('LobbyScene');
+        const mgr = makeMgr();
+        const r = new OrientationSceneReloader(env);
+        r.attach(Object.assign(mgr, { orientation: 'landscape' as Orientation }));
+        mgr.emit('portrait');
+        env.fire();
+        assert.equals(1, env.reloads.length);
+    });
+
+    suite.test('重載前先寫存檔；存檔失敗不重載、記待重載', async () => {
+        const order: string[] = [];
+        let ok = false;
+        const env = Object.assign(makeEnv('LobbyScene'), { beforeReload: async () => { order.push('save'); return ok; } });
+        env.reload = (n: string) => { order.push('reload:' + n); };
+        const mgr = makeMgr();
+        const r = new OrientationSceneReloader(env);
+        r.attach(Object.assign(mgr, { orientation: 'landscape' as Orientation }));
+        mgr.emit('portrait');
+        env.fire();
+        await Promise.resolve(); await Promise.resolve();
+        assert.equals('save', order.join(','));
+        assert.isTrue(r.hasPending);
+        ok = true;
+        assert.isTrue(r.flushPending());
+        await Promise.resolve(); await Promise.resolve();
+        assert.equals('save,save,reload:LobbyScene', order.join(','));
+    });
+
+    suite.test('存檔期間方向又變了：不照舊方向重載', async () => {
+        let release: (v: boolean) => void = () => {};
+        const env = Object.assign(makeEnv('LobbyScene'), { beforeReload: () => new Promise<boolean>((res) => { release = res; }) });
+        const mgr = makeMgr();
+        const r = new OrientationSceneReloader(env);
+        r.attach(Object.assign(mgr, { orientation: 'landscape' as Orientation }));
+        mgr.emit('portrait');
+        env.fire();
+        mgr.emit('landscape');
+        release(true);
+        await Promise.resolve(); await Promise.resolve();
+        assert.equals(0, env.reloads.length);
+    });
+
+    suite.test('轉向重載留下一次性記號，供大廳略過進場彈窗', () => {
+        consumeOrientationReload();
+        const env = makeEnv('LobbyScene');
+        const mgr = makeMgr();
+        const r = new OrientationSceneReloader(env);
+        r.attach(Object.assign(mgr, { orientation: 'landscape' as Orientation }));
+        mgr.emit('portrait');
+        env.fire();
+        assert.isTrue(consumeOrientationReload());
+        assert.isTrue(!consumeOrientationReload());
+    });
+
+    suite.test('去抖時間約 300 毫秒', () => {
+        assert.equals(300, SCENE_RELOAD_DEBOUNCE_MS);
     });
 
     return suite;
