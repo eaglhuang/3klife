@@ -1,5 +1,5 @@
 /**
- * LifeBankExchange — 錢莊兌換：匯率取平時區間中間值、金糧互換向下取整、資料入口預設關
+ * LifeBankExchange — 錢莊兌換：匯率取平時區間中間值、金糧互換向下取整、資料入口預設開
  */
 import * as fs from 'fs';
 import * as path from 'path';
@@ -26,9 +26,9 @@ export function createLifeBankExchangeSuite(): TestSuite {
         assert.equals(goldToGrain(10, 0), 0);
     });
 
-    suite.test('錢莊資料入口預設關，且有 mkt_bank', () => {
+    suite.test('錢莊資料入口預設開，且有 mkt_bank', () => {
         const file = JSON.parse(fs.readFileSync(path.join(DATA, 'life-bank-exchange.json'), 'utf8')) as { enabled: boolean; venues: Record<string, unknown> };
-        assert.equals(file.enabled, false);
+        assert.equals(file.enabled, true);
         assert.isTrue(!!file.venues.mkt_bank, '缺 mkt_bank');
     });
 
