@@ -16,7 +16,7 @@ import { Label, Layout, Node, Sprite, UITransform, Widget, view } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { withTapSfx } from './UiTapSfx';
 import { loadGeneralAvatar } from './GeneralAvatarLoader';
-import type { HallMapLayout, HallMapTurnStep } from '../../core/systems/HallMapFocusPlanner';
+import type { HallMapEvent, HallMapLayout, HallMapTurnStep } from '../../core/systems/HallMapFocusPlanner';
 import { hallBgCoverScale, hallBgPortraitRect } from '../../core/systems/HallBackgroundFit';
 import { HallBubbleState } from '../../core/systems/HallBubbleState';
 import { HallPortraitFit, HallThemeConfig, resolveHallTheme } from '../../core/systems/HallTheme';
@@ -483,6 +483,11 @@ export class LobbyHallScreenBinder {
     refreshMapOwners(marks: readonly HallMapOwnerMark[]): void {
         this._mapOwners?.render(marks);
         this._worldMap.setMarks(marks);
+    }
+
+    /** 換季事件的城旁標記（大地圖）；與州色同一時機換 */
+    refreshCityEvents(events: readonly HallMapEvent[]): void {
+        this._worldMap.setCityEvents(events);
     }
 
     /** 開大廳時呼叫：立刻排站位並開始定時輪換 */

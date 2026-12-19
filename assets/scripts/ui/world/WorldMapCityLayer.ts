@@ -48,6 +48,7 @@ const STONE = new Color(232, 220, 192, 255);
 /** 流亡旗的破布色（暗紅褐，與勢力旗區分） */
 const EXILE_CLOTH = new Color(120, 52, 40, 255);
 const INK = new Color(42, 31, 20, 255);
+const EVENT_GOLD = new Color(214, 170, 74, 255);
 const LABEL_INK = new Color(60, 42, 26, 255);
 
 function hexColor(hex: string, alpha = 255): Color {
@@ -87,6 +88,7 @@ export class WorldMapCityLayer {
     private readonly _labels: { node: Node; label: Label; tier: CityTier; city: WorldCity; x: number; y: number }[] = [];
     private _owners: ReadonlyMap<string, CityOwnerMark> = new Map();
     private _exiled: ReadonlySet<string> = new Set();
+    private _events: ReadonlySet<string> = new Set();
     private _geo: WorldGeo | null = null;
     private _mapW = 1280;
     private _mapH = 960;
@@ -190,6 +192,12 @@ export class WorldMapCityLayer {
         this._boost = b;
         this._layoutLabels();
         this._layoutProvinces();
+    }
+
+    /** 換季事件城（城 id 清單，由 cityEventIdsOf 算出）：城旁畫小菱形標記；只重畫。 */
+    public setEventCities(cityIds: readonly string[]): void {
+        this._events = new Set(cityIds);
+        this._rebuild();
     }
 
     /** 依縮放決定名字顯示：縮小只留名城，放大才有中城。 */
@@ -499,6 +507,21 @@ export class WorldMapCityLayer {
                 g.lineTo(px, py + 6);
                 g.close();
                 g.fill();
+            }
+            if (this._events.has(p.city.id)) {
+                // 事件標記：城的左下小菱形（金色），與右上旗、左上流亡杆分開
+                const ex = p.x - r - 4;
+                const ey = p.y - r - 4;
+                g.strokeColor = INK;
+                g.lineWidth = 1;
+                g.fillColor = EVENT_GOLD;
+                g.moveTo(ex, ey + 4);
+                g.lineTo(ex + 4, ey);
+                g.lineTo(ex, ey - 4);
+                g.lineTo(ex - 4, ey);
+                g.close();
+                g.fill();
+                g.stroke();
             }
         }
     }

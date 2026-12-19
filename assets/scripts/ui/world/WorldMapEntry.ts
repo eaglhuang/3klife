@@ -19,6 +19,8 @@ import { exiledLordsOf } from '../../core/world/ExiledLords';
 import { tr } from './anim/WorldMapI18n';
 import { makeSampleJob } from './anim/WorldMapQaHook';
 import type { AnimKind, WorldGeo } from './anim/WorldMapContracts';
+import { cityEventIdsOf } from '../../core/world/CityEventMarks';
+import type { HallMapEvent } from '../../core/systems/HallMapFocusPlanner';
 
 /** 城池易主插旗動畫秒數（暫定 provisional） */
 const CAPTURE_FLAG_SEC = 2.2;
@@ -38,6 +40,7 @@ export class WorldMapEntry {
     private _cityForced: Record<string, string> = {};
     /** 州座表（hall-map-events.nationSeats）：勢力 → 州 id，用來判定流亡君主與其所在州（PROG-2-12300） */
     private _nationSeats: Record<string, string> = {};
+    private _events: readonly HallMapEvent[] = [];
     /** 逐城近 3 筆易主紀錄（PROG-2-12274）與目前季序（0 起算；不知道時 null，紀錄只顯示原→新） */
     private _ownerHistory: CityOwnerHistory = {};
     private _seasonIndex: number | null = null;
@@ -101,6 +104,18 @@ export class WorldMapEntry {
     setMarks(marks: readonly HallMapOwnerMark[]): void {
         this._marks = marks;
         this._applyMarks();
+    }
+
+    /** 換季事件（大廳勢力圖的地圖事件）→ 大地圖城旁標記；沒有地理資料前先記下，載入後再算。 */
+    setCityEvents(events: readonly HallMapEvent[]): void {
+        this._events = events;
+        this._applyCityEvents();
+    }
+
+    private _applyCityEvents(): void {
+        if (!this._panel || !this._geo) return;
+        const geo = this._geo;
+        this._panel.setCityEvents(cityEventIdsOf(this._events, (p) => geo.capitalOf(p)));
     }
 
     /** 網址帶 worldMapDemo=1 時自動開啟並試播三種動畫。 */
@@ -199,6 +214,7 @@ export class WorldMapEntry {
         }
         this._panel.setOwnership({ provinceColors, cityOwners });
         this._panel.setExiledLords(this._geo ? exiledLordsOf(this._nationSeats, this._geo.cities, this._cityNationOf(provinceNation, nationColors)) : []);
+        this._applyCityEvents();
     }
 
     /** 逐城持有勢力（與 _applyMarks 同一套規則）；流亡判定用。 */
