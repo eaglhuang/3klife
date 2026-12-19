@@ -9,6 +9,7 @@
   "ui.academy.shop.price": "{0} 点",
   "ui.academy.shop.orig": "原价 {0} 点",
   "ui.academy.shop.discount_tag": "折扣 {0}%",
+  "ui.academy.shop.hint_tag": "提示 Lv{0}（-{1}%）",
   "ui.academy.shop.buy_btn": "学习",
   "ui.academy.shop.upgrade_btn": "升级",
   "ui.academy.shop.facility_name": "学堂（目前 {0} 级）",

@@ -155,11 +155,14 @@ export function createSupportCourseStationSuite(): TestSuite {
         }
     });
 
-    suite.test('促膝（彩圈）不套到支援卡：好感 90 站專長課也不亮彩圈（屬 B6）', () => {
-        const s = seedPlacing('str', 'SUP_WU', (seed) => withSupports(seed, [{ cardId: 'SUP_WU', focus: '武', bond: 90 }]));
-        const hit = supportOn(s, 'SUP_WU')!;
-        assert.equals(false, hit.mentor.rainbow);
-        assert.equals(0, stationAcademyCourses(s)[hit.stat].rainbowCount);
+    suite.test('友情訓練（PROG-2-12504）：好感 90 站得意課亮彩圈；好感 10 不亮', () => {
+        assert.isTrue(ACADEMY_MENTOR_TRAINING.support.friendshipEnabled, '設定檔開啟 friendshipEnabled');
+        const hi = seedPlacing('str', 'SUP_WU', (seed) => withSupports(seed, [{ cardId: 'SUP_WU', focus: '武', bond: 90 }]));
+        const hitHi = supportOn(hi, 'SUP_WU')!;
+        assert.equals(true, hitHi.mentor.rainbow);
+        assert.equals(1, stationAcademyCourses(hi)[hitHi.stat].rainbowCount);
+        const lo = seedPlacing('str', 'SUP_WU', (seed) => withSupports(seed, [{ cardId: 'SUP_WU', focus: '武', bond: 10 }]));
+        assert.equals(false, supportOn(lo, 'SUP_WU')!.mentor.rainbow);
     });
 
     suite.test('訓練後好感回寫到 supportCards 對應的那一張', () => {

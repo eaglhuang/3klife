@@ -1,0 +1,10 @@
+{
+  "ui.academy.finalalloc.title": "期末ポイント振り分け",
+  "ui.academy.finalalloc.remaining": "残り {remaining}／{total} pt",
+  "ui.academy.finalalloc.ougi.innate_upgrade": "固有スキル強化：{skillId}",
+  "ui.academy.finalalloc.ougi.exclusive_skill": "専用スキル習得：{skillId}",
+  "ui.academy.finalalloc.ougi.locked_grade_too_low": "卒業評価A以上で奥義解放",
+  "ui.academy.finalalloc.ougi.locked_no_skill": "この武将には解放できる奥義がありません",
+  "ui.academy.finalalloc.confirm": "振り分け確定",
+  "ui.academy.finalalloc.reset": "やり直す"
+}

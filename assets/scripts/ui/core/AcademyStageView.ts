@@ -36,6 +36,8 @@ export const ACADEMY_STAGE_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     'ui.academy.stage.course.empty': '無教官',
     'ui.academy.stage.course.more': '+{0}',
     'ui.academy.stage.course.rainbow': '彩圈',
+    'ui.academy.stage.course.friendship': '友情訓練',
+    'ui.academy.stage.mentor.bond': '羈絆 {0}',
     'ui.academy.stage.hint.tap': '點一下課程看預估，再點一次開始',
     'ui.academy.stage.hint.rainbow': '彩圈出現了！抓緊機會',
     'ui.academy.stage.hint.selected': '再點一次開始{0}訓練：預估 +{1}，失敗率 {2}%',
@@ -91,6 +93,10 @@ export interface StageMentorModel {
     id: string;
     name: string;
     bondRatio: number;
+    /** 羈絆數值文字（例：羈絆 45），畫面直接顯示 */
+    bondText: string;
+    /** 支援卡（友情訓練用支援卡亮）；教官為 false */
+    support: boolean;
     isSpecialty: boolean;
     rainbow: boolean;
     /** 女將：頭像框用粉紅，男將用淺藍（查不到性別當男將） */
@@ -210,11 +216,13 @@ function courseOf(card: IAcademyCourseCard | undefined, stat: AcademyStatKey, se
         bonusText: card && card.bonusPct > 0 ? t(`${K}course.bonus`, card.bonusPct) : '',
         emptyText: mentors.length === 0 ? t(`${K}course.empty`) : '',
         moreText: mentors.length > STAGE_MENTOR_SLOTS ? t(`${K}course.more`, mentors.length - STAGE_MENTOR_SLOTS) : '',
-        rainbowText: card?.rainbow ? t(`${K}course.rainbow`) : '',
+        // 支援卡亮的彩圈叫「友情訓練」（PROG-2-12504）
+        rainbowText: !card?.rainbow ? '' : mentors.some((m) => m.rainbow && m.source === 'support') ? t(`${K}course.friendship`) : t(`${K}course.rainbow`),
         rainbow: !!card?.rainbow,
         selected,
         mentors: ordered.slice(0, STAGE_MENTOR_SLOTS).map((m) => ({
             id: m.id, name: m.name, bondRatio: Math.max(0, Math.min(1, m.bond / BOND_MAX)),
+            bondText: t(`${K}mentor.bond`, Math.max(0, Math.min(BOND_MAX, Math.floor(m.bond)))), support: m.source === 'support',
             isSpecialty: m.isSpecialty, rainbow: m.rainbow, female: isFemale?.(m.id) === true,
         })),
     };

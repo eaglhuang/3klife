@@ -9,6 +9,7 @@
   "ui.academy.shop.price": "{0} pt",
   "ui.academy.shop.orig": "定価 {0} pt",
   "ui.academy.shop.discount_tag": "{0}%引き",
+  "ui.academy.shop.hint_tag": "ヒント Lv{0}（-{1}%）",
   "ui.academy.shop.buy_btn": "覚える",
   "ui.academy.shop.upgrade_btn": "強化",
   "ui.academy.shop.facility_name": "学堂（現在 Lv{0}）",

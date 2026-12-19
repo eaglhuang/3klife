@@ -16,6 +16,8 @@
     "sameClassBond": 7,
     "seats": 6,
     "perCourseMax": 5,
+    "friendshipEnabled": true,
+    "_friendshipNote": "PROG-2-12504：支援卡羈絆達 resonance.bondMin 且站得意課時亮友情訓練（彩圈），加成同 resonance.bonusPct；false 則支援卡不亮彩圈。",
     "specialtyByFocus": {
       "武": "str",
       "智": "int",
