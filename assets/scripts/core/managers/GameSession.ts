@@ -231,6 +231,7 @@ import { ADMISSION_SEASON_RULE_ID, DEFAULT_CONTAINER_ID, type HolderRef } from '
 import { emptyItemMeta, normalizeItemMeta, type ItemMeta } from '../../shared/item/ItemRules';
 import { EMPTY_AMI_TUTOR_SAVE, isAmiTutorSaveEmpty, normalizeAmiTutorSave, type AmiTutorSave } from '../systems/AmiDefeatTutor';
 import type { SortiePresetEntry } from '../systems/SortieLoadoutPreset';
+import { normalizeDojoVisitCounts } from '../api/dojo/DojoSnapshotPort';
 import { createPlayerSaveSnapshot, normalizeInfusionRecords, normalizeGachaMentorJournal, normalizeHallAssignLog, type GachaMentorJournalEntry, normalizeSandtableMarkerTerritories, normalizeSortiePresets, normalizeGachaWalletSave, type GachaWalletSave, normalizeDailySubsidyRecord, type DailySubsidyRecord, normalizeClearedStageIds, normalizeFavoriteGeneralIds, normalizeFirstMeetGeneralIds, normalizeHallAssignments, normalizeFame, normalizeScorePoints, normalizeAutoNurtureTickets, normalizeFlag, normalizeYearEndDefenseYear, normalizeTallyCardsMap, normalizeTallyHoldingsMap, normalizeTallyLoyaltyMap, PlayerSaveSnapshot, normalizeClanPrestige, normalizeShrineOfferingDay } from '../services/PlayerSaveService';
 import { HALL_MISSION_DIFFICULTIES } from '../systems/HallMissionData';
 import { HALL_DIFFICULTY_MIN_RANK } from '../systems/HallMissionBoard';
@@ -1127,6 +1128,8 @@ export class GameSession implements AcademyRecordPort {
     private _lastAcademyGraduate: AcademyLastGraduate | null = null;
     /** 首年目標清單進度；存檔欄位 year1Goals（PROG-2-10062），舊存檔沒有此欄位視為全空 */
     private _year1Goals: Year1GoalsState = createEmptyYear1GoalsState();
+    /** 看其他道場：今日各道場已拜訪次數（存檔欄位 dojoVisits；舊存檔沒有視為空） */
+    private _dojoVisits: Record<string, number> = {};
     /** 今天三件事小卡（PROG-2-10752）；存檔欄位 todayThree，舊存檔視為未解鎖 */
     private _todayThree: TodayThreeState = createEmptyTodayThreeState();
     /** 納配偶時內部會呼叫 enrollGenerals，那不算「招募」 */
@@ -1941,6 +1944,16 @@ export class GameSession implements AcademyRecordPort {
     /** 上一屆學府結業摘要；沒有或舊存檔回 null */
     public get lastAcademyGraduate(): AcademyLastGraduate | null {
         return this._lastAcademyGraduate ? { ...this._lastAcademyGraduate } : null;
+    }
+
+    /** 道場拜訪次數（唯讀副本） */
+    public get dojoVisitCounts(): Record<string, number> {
+        return { ...this._dojoVisits };
+    }
+
+    /** 記下某道場今日拜訪後的次數（畫面拜訪成功時呼叫，之後存檔會帶上） */
+    public recordDojoVisit(dojoId: string, count: number): void {
+        this._dojoVisits = { ...this._dojoVisits, [dojoId]: count };
     }
 
     /** 結業後買戰法剩下的學識點寫進名冊並存檔（PROG-2-11575）；查無武將回 false */
@@ -4427,6 +4440,7 @@ export class GameSession implements AcademyRecordPort {
         this._borrowLedger = { records: [] };
         this._onboarding = { ...FRESH_ONBOARDING };
         this._lastAcademyGraduate = null;
+        this._dojoVisits = {};
         this._year1Goals = createEmptyYear1GoalsState();
         this._todayThree = createEmptyTodayThreeState();
         this._openingLetter = { ...FRESH_OPENING_LETTER };
@@ -10003,6 +10017,7 @@ export class GameSession implements AcademyRecordPort {
             ...(pending.length > 0 ? { pendingLifespanDeaths: pending } : {}),
             onboarding: { ...this._onboarding },
             ...(this._lastAcademyGraduate ? { lastAcademyGraduate: { ...this._lastAcademyGraduate } } : {}),
+            ...(Object.keys(this._dojoVisits).length > 0 ? { dojoVisits: { ...this._dojoVisits } } : {}),
             year1Goals: copyYear1GoalsState(this._year1Goals),
             todayThree: copyTodayThreeState(this._todayThree),
             openingLetter: { ...this._openingLetter },
@@ -10331,6 +10346,7 @@ export class GameSession implements AcademyRecordPort {
         this._nurture?.restoreState(snapshot.nurture);
         this._onboarding = normalizeOnboardingState(snapshot.onboarding);
         this._lastAcademyGraduate = readLastGraduate(snapshot.lastAcademyGraduate);
+        this._dojoVisits = normalizeDojoVisitCounts(snapshot.dojoVisits);
         this._year1Goals = normalizeYear1GoalsState(snapshot.year1Goals);
         this._todayThree = normalizeTodayThreeState(snapshot.todayThree);
         this._openingLetter = normalizeOpeningLetterState(snapshot.openingLetter);

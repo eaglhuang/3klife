@@ -12,6 +12,7 @@
 import { Button, Color, Graphics, Label, Node, UITransform } from 'cc';
 import { DOJO_BROWSE_ENABLED, DOJO_VISIT_ENABLED, dojoCard, listDojoRows, type DojoBrowseRow, type DojoCard } from '../../../core/api/dojo/DojoBrowseModel';
 import { isDojoVisitPort } from '../../../core/api/dojo/DojoSnapshotPort';
+import type { DojoVisitStore } from '../../../core/api/dojo/DojoSnapshotPort';
 import type { DojoSnapshotPort } from '../../../core/api/dojo/DojoSnapshotPort';
 import { services } from '../../../core/managers/ServiceLoader';
 import { buildLineageHouseViewModel, lineageHouseInputForGeneral, type LineageHouseViewModel } from '../../../core/systems/LineageHouseModel';
@@ -205,6 +206,14 @@ function paintHousePage(root: Node, body: Node, state: PagesState): void {
         const text = formatLineageText({ key: 'lineage.house.more', params: { page: pager.page + 1, total: pager.pageCount } }, translate);
         paintButton(button, text, x, y, size.width * 1.4, height * 0.07, false);
     }
+}
+
+/** 拜訪次數接到目前存檔（session.dojoVisitCounts／recordDojoVisit）；道場畫面用 localFakeDojoPort(dojoVisitStoreFromSession()) */
+export function dojoVisitStoreFromSession(): DojoVisitStore {
+    return {
+        read: () => services().session.dojoVisitCounts,
+        write: (dojoId, count) => services().session.recordDojoVisit(dojoId, count),
+    };
 }
 
 const DOJO_ROWS_PER_PAGE = 5;

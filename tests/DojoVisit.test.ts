@@ -2,7 +2,7 @@
  * 拜訪道場最小版：假資料 adapter 的今日次數、上限、旗標預設與 port 判斷。
  */
 import { assert, TestSuite } from './TestRunner';
-import { LocalFakeDojoSnapshotAdapter, isDojoVisitPort } from '../assets/scripts/core/api/dojo/DojoSnapshotPort';
+import { LocalFakeDojoSnapshotAdapter, isDojoVisitPort, normalizeDojoVisitCounts } from '../assets/scripts/core/api/dojo/DojoSnapshotPort';
 import { DOJO_VISIT_ENABLED } from '../assets/scripts/core/api/dojo/DojoBrowseModel';
 
 const TABLE = { dojo_a: { dojoName: '甲道場', ownerName: '甲', pupilName: '甲弟子', reputation: 2480, generation: 4, visitsToday: 2, visitLimit: 3, level: 2, studentCount: 5 } };
@@ -55,6 +55,28 @@ export function createDojoVisitSuite(): TestSuite {
         assert.isTrue(isDojoVisitPort(new LocalFakeDojoSnapshotAdapter(TABLE)));
         assert.isFalse(isDojoVisitPort({ fetchSnapshot: async () => ({ ok: false, reason: 'unavailable' }) }));
         assert.isFalse(isDojoVisitPort(null));
+    });
+
+    suite.test('有接存檔：拜訪寫入 store，新 adapter 讀回已拜訪次數', async () => {
+        const saved: Record<string, number> = { dojo_a: 2 };
+        const store = { read: () => ({ ...saved }), write: (id: string, n: number) => { saved[id] = n; } };
+        const first = new LocalFakeDojoSnapshotAdapter(TABLE, undefined, store);
+        const res = await first.visitDojo('dojo_a');
+        assert.isTrue(res.ok);
+        assert.equals(3, saved.dojo_a);
+        const second = new LocalFakeDojoSnapshotAdapter(TABLE, undefined, store);
+        const snap = await second.fetchSnapshot('dojo_a');
+        assert.isTrue(snap.ok);
+        if (snap.ok) assert.equals(3, snap.snapshot.visitsToday);
+    });
+
+    suite.test('存檔次數只收非負整數，壞資料丟掉', () => {
+        assert.equals(2, normalizeDojoVisitCounts({ a: 2 }).a);
+        assert.isFalse('b' in normalizeDojoVisitCounts({ b: -1 }));
+        assert.isFalse('c' in normalizeDojoVisitCounts({ c: 1.5 }));
+        assert.isFalse('d' in normalizeDojoVisitCounts({ d: '1' }));
+        assert.equals(0, Object.keys(normalizeDojoVisitCounts(undefined)).length);
+        assert.equals(0, Object.keys(normalizeDojoVisitCounts([1, 2])).length);
     });
 
     return suite;

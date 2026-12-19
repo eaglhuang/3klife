@@ -52,14 +52,39 @@ export function isDojoVisitPort(port: unknown): port is DojoVisitPort {
     return !!port && typeof (port as { visitDojo?: unknown }).visitDojo === 'function';
 }
 
+/** 拜訪次數存檔：dojoId → 今日已拜訪次數（只存有拜訪過的道場） */
+export type DojoVisitCounts = Readonly<Record<string, number>>;
+
+/** 拜訪次數的讀寫介面（由呼叫端接到存檔；未傳入時只存在記憶體） */
+export interface DojoVisitStore {
+    read(): DojoVisitCounts;
+    write(dojoId: string, count: number): void;
+}
+
+/** 讀回存檔的拜訪次數：只留非負整數，其他值（舊檔、壞資料）一律丟掉 */
+export function normalizeDojoVisitCounts(raw: unknown): Record<string, number> {
+    const out: Record<string, number> = {};
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+    for (const [dojoId, value] of Object.entries(raw as Record<string, unknown>)) {
+        if (typeof value === 'number' && Number.isInteger(value) && value >= 0) out[dojoId] = value;
+    }
+    return out;
+}
+
 /**
  * 本機假資料 adapter：固定幾間道場，供畫面與測試使用。
- * 今日拜訪次數只存在這個 adapter 的記憶體裡（重開即回到假資料初值），不寫進存檔、不新增欄位。
+ * 今日拜訪次數以 store 為準（有接存檔就讀寫存檔）；沒傳 store 時只存在這個 adapter 的記憶體裡。
  */
 export class LocalFakeDojoSnapshotAdapter implements DojoSnapshotPort, DojoVisitPort {
-    private readonly visits = new Map<string, number>();
+    private readonly visits: Map<string, number>;
 
-    constructor(private readonly table: Readonly<Record<string, Omit<DojoSnapshot, 'dojoId' | 'capturedAtMs'>>>, private readonly nowMs: () => number = () => 0) {}
+    constructor(
+        private readonly table: Readonly<Record<string, Omit<DojoSnapshot, 'dojoId' | 'capturedAtMs'>>>,
+        private readonly nowMs: () => number = () => 0,
+        private readonly store?: DojoVisitStore,
+    ) {
+        this.visits = new Map(Object.entries(normalizeDojoVisitCounts(store?.read())));
+    }
 
     async fetchSnapshot(dojoId: string): Promise<DojoSnapshotResult> {
         const row = this.rowOf(dojoId);
@@ -73,6 +98,7 @@ export class LocalFakeDojoSnapshotAdapter implements DojoSnapshotPort, DojoVisit
         const used = this.visitsOf(dojoId, row);
         if (used >= row.visitLimit) return { ok: false, reason: 'limit-reached' };
         this.visits.set(dojoId, used + 1);
+        this.store?.write(dojoId, used + 1);
         return { ok: true, visitsToday: used + 1, visitLimit: row.visitLimit };
     }
 
