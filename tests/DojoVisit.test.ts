@@ -1,0 +1,61 @@
+/**
+ * 拜訪道場最小版：假資料 adapter 的今日次數、上限、旗標預設與 port 判斷。
+ */
+import { assert, TestSuite } from './TestRunner';
+import { LocalFakeDojoSnapshotAdapter, isDojoVisitPort } from '../assets/scripts/core/api/dojo/DojoSnapshotPort';
+import { DOJO_VISIT_ENABLED } from '../assets/scripts/core/api/dojo/DojoBrowseModel';
+
+const TABLE = { dojo_a: { dojoName: '甲道場', ownerName: '甲', pupilName: '甲弟子', reputation: 2480, generation: 4, visitsToday: 2, visitLimit: 3, level: 2, studentCount: 5 } };
+
+export function createDojoVisitSuite(): TestSuite {
+    const suite = new TestSuite('DojoVisit (拜訪道場最小版)');
+
+    suite.test('拜訪旗標預設關', () => {
+        assert.isFalse(DOJO_VISIT_ENABLED);
+    });
+
+    suite.test('拜訪一次：次數 2 → 3，快照同步反映', async () => {
+        const adapter = new LocalFakeDojoSnapshotAdapter(TABLE);
+        const res = await adapter.visitDojo('dojo_a');
+        assert.isTrue(res.ok);
+        if (!res.ok) return;
+        assert.equals(3, res.visitsToday);
+        assert.equals(3, res.visitLimit);
+        const snap = await adapter.fetchSnapshot('dojo_a');
+        assert.isTrue(snap.ok);
+        if (snap.ok) assert.equals(3, snap.snapshot.visitsToday);
+    });
+
+    suite.test('次數用完後再拜訪回 limit-reached，次數不再增加', async () => {
+        const adapter = new LocalFakeDojoSnapshotAdapter(TABLE);
+        await adapter.visitDojo('dojo_a');
+        const over = await adapter.visitDojo('dojo_a');
+        assert.isFalse(over.ok);
+        if (!over.ok) assert.equals('limit-reached', over.reason);
+        const snap = await adapter.fetchSnapshot('dojo_a');
+        if (snap.ok) assert.equals(3, snap.snapshot.visitsToday);
+    });
+
+    suite.test('不存在的道場拜訪回 not-found，不丟例外', async () => {
+        const adapter = new LocalFakeDojoSnapshotAdapter(TABLE);
+        const res = await adapter.visitDojo('nope');
+        assert.isFalse(res.ok);
+        if (!res.ok) assert.equals('not-found', res.reason);
+    });
+
+    suite.test('次數只存在 adapter 記憶體：新的 adapter 回到假資料初值', async () => {
+        const first = new LocalFakeDojoSnapshotAdapter(TABLE);
+        await first.visitDojo('dojo_a');
+        const second = new LocalFakeDojoSnapshotAdapter(TABLE);
+        const snap = await second.fetchSnapshot('dojo_a');
+        if (snap.ok) assert.equals(2, snap.snapshot.visitsToday);
+    });
+
+    suite.test('isDojoVisitPort：有 visitDojo 才算；只讀的 port 不算', () => {
+        assert.isTrue(isDojoVisitPort(new LocalFakeDojoSnapshotAdapter(TABLE)));
+        assert.isFalse(isDojoVisitPort({ fetchSnapshot: async () => ({ ok: false, reason: 'unavailable' }) }));
+        assert.isFalse(isDojoVisitPort(null));
+    });
+
+    return suite;
+}

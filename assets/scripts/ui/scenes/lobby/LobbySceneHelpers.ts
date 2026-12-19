@@ -33,8 +33,10 @@ export function seasonText(state: Parameters<typeof seasonDisplayText>[1]): stri
 /** 面板改尺寸後，依可見數量把按鈕 Widget.left 設好，並遞迴重新對齊所有子孫 Widget（Widget 預設只在視窗縮放時才更新） */
 export function applySubMenuLayout(menu: Node, layout: SubMenuLayout): void {
     for (let i = 0; i < layout.buttonLefts.length; i++) {
-        const widget = menu.getChildByName(`BtnSub${i}`)?.getComponent(Widget);
+        const btn = menu.getChildByName(`BtnSub${i}`);
+        const widget = btn?.getComponent(Widget);
         if (widget) widget.left = layout.buttonLefts[i];
+        if (btn && layout.buttonWidth !== undefined) btn.getComponent(UITransform)?.setContentSize(layout.buttonWidth, btn.getComponent(UITransform)?.height ?? 64);
     }
     const realign = (node: Node): void => {
         node.getComponent(Widget)?.updateAlignment();

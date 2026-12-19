@@ -1,0 +1,6 @@
+{
+  "task": "lineage-card-pool-entry-1218",
+  "requests": [
+    { "key": "gacha.lineage.undecided", "zhTW": "傳承卡池尚未開放，卡池內容與機率待定", "screen": "gacha", "maxWidth": 20, "note": "傳承卡池入口按下時的提示（池未定，不扣費不抽）。" }
+  ]
+}

@@ -10,6 +10,9 @@
  * Unity 對照：像一個掛在面板上的 TabGroup prefab，兩個 content 用 SetActive 切換。
  */
 import { Button, Color, Graphics, Label, Node, UITransform } from 'cc';
+import { DOJO_BROWSE_ENABLED, DOJO_VISIT_ENABLED, dojoCard, listDojoRows, type DojoBrowseRow, type DojoCard } from '../../../core/api/dojo/DojoBrowseModel';
+import { isDojoVisitPort } from '../../../core/api/dojo/DojoSnapshotPort';
+import type { DojoSnapshotPort } from '../../../core/api/dojo/DojoSnapshotPort';
 import { services } from '../../../core/managers/ServiceLoader';
 import { buildLineageHouseViewModel, lineageHouseInputForGeneral, type LineageHouseViewModel } from '../../../core/systems/LineageHouseModel';
 import { buildLineageTreePageViewModel, lineageTreeInputFromGeneral, type LineageTreePageViewModel, type LineageTreeText } from '../../../core/systems/LineageTreePageModel';
@@ -17,6 +20,7 @@ import { graduationTitleNameKeyOf } from '../../../core/systems/nurture/AcademyG
 import { readTeacherGratitude } from '../../../core/systems/nurture/AcademyTeacherGratitude';
 import { buildHousePageLayout, HOUSE_CARD_NAMES, type HousePager } from './LineageHousePageLayout';
 import { lineageCellCenter, lineageCellSize, LINEAGE_LEFT_RESERVE_FRAC, type LineageCellSize } from './LineageTreeCellLayout';
+import { lineageCardDrawEntry } from './LineageCardDrawEntry';
 import {
     addLineageNode, drawLineageFrame, formatLineageText, lineageLabel, paintLineageCard, paintLineageTreePage,
     type LineageTextTranslator,
@@ -54,6 +58,23 @@ export interface LineagePagesContent {
     translate: LineageTextTranslator;
     /** 家族門第名稱；沒有就不畫頁尾 */
     clanName?: string;
+    /** 「抽傳承卡」入口：呼叫端有給才顯示；按下開共用轉蛋並定位到 lineage-card 池（池未定，不扣費） */
+    onDrawLineageCard?: () => void;
+    /** 「看其他道場」按鈕（頁尾右側）；沒有回呼或 DOJO_BROWSE_ENABLED 關閉時不畫 */
+    onBrowseDojos?: () => void;
+    /** 看其他道場的資料來源與名單（道場 id）；沒有 port 或 DOJO_BROWSE_ENABLED 關閉時不畫「看其他道場」 */
+    dojoPort?: DojoSnapshotPort;
+    dojoIds?: readonly string[];
+}
+
+/** 看其他道場：名單頁碼；dojoId 有值＝看詳情（rows／summary 為非同步載入結果，null＝載入中） */
+interface BrowseState {
+    page: number;
+    rows: DojoBrowseRow[] | null;
+    dojoId: string | null;
+    summary: DojoCard | null | false;
+    /** 拜訪成功後顯示在摘要卡底下的提示；換道場或失敗時清空 */
+    visitNotice: string | null;
 }
 
 interface PagesState {
@@ -61,6 +82,7 @@ interface PagesState {
     tab: LineagePageTab;
     spousePage: number;
     childPage: number;
+    browse: BrowseState | null;
 }
 
 const STATES = new WeakMap<Node, PagesState>();
@@ -185,6 +207,165 @@ function paintHousePage(root: Node, body: Node, state: PagesState): void {
     }
 }
 
+const DOJO_ROWS_PER_PAGE = 5;
+
+/** 看其他道場（最簡版）：名單分頁，點一間看三行摘要，可返回名單或傳承頁 */
+function paintDojoBrowse(root: Node, body: Node, state: PagesState, width: number, bodyH: number): void {
+    const browse = state.browse;
+    const port = state.content.dojoPort;
+    const translate = state.content.translate;
+    const ids = state.content.dojoIds ?? [];
+    if (!browse || !port) return;
+    const hide = (names: string[]): void => {
+        for (const n of names) {
+            const node = body.getChildByName(n);
+            if (node) node.active = false;
+        }
+    };
+    const btn = (name: string, text: string, xFrac: number, yFrac: number, w: number, h: number, onClick: () => void): void => {
+        const node = ensureButton(body, name, onClick);
+        node.active = true;
+        const { x, y } = lineageCellCenter(xFrac, yFrac, width, bodyH);
+        paintButton(node, text, x, y, width * w, bodyH * h, false);
+    };
+    const bump = (apply: (b: BrowseState) => void): void => {
+        const current = STATES.get(root);
+        if (!current?.browse) return;
+        apply(current.browse);
+        render(root);
+    };
+    const status = (text: string): void => {
+        const label = lineageLabel(body, 'DojoStatus', 0, 0, width * 0.8, bodyH * 0.08, Math.round(bodyH * 0.03), TEXT_OFF);
+        label.string = text;
+        label.node.active = true;
+    };
+    btn('DojoExit', formatLineageText({ key: 'lineage.dojo.exit' }, translate), 0.5, 0.06, 0.5, 0.07, () => {
+        const current = STATES.get(root);
+        if (!current) return;
+        current.browse = null;
+        render(root);
+    });
+
+    if (browse.dojoId === null) {
+        hide(['DojoSummary', 'DojoBack', 'DojoVisit']);
+        if (browse.rows === null) {
+            status(formatLineageText({ key: 'lineage.dojo.loading' }, translate));
+            hide(Array.from({ length: DOJO_ROWS_PER_PAGE }, (_, i) => `DojoRow_${i}`).concat(['DojoPrev', 'DojoNext']));
+            const requested = browse;
+            listDojoRows(port, ids).then((rows) => {
+                if (STATES.get(root)?.browse !== requested) return;
+                requested.rows = rows;
+                render(root);
+            }).catch(() => {
+                if (STATES.get(root)?.browse !== requested) return;
+                requested.rows = [];
+                render(root);
+            });
+            return;
+        }
+        hide(['DojoStatus']);
+        const rows = browse.rows;
+        const pageCount = Math.max(1, Math.ceil(rows.length / DOJO_ROWS_PER_PAGE));
+        const page = Math.min(browse.page, pageCount - 1);
+        const shown = rows.slice(page * DOJO_ROWS_PER_PAGE, page * DOJO_ROWS_PER_PAGE + DOJO_ROWS_PER_PAGE);
+        for (let i = 0; i < DOJO_ROWS_PER_PAGE; i++) {
+            const row = shown[i];
+            if (!row) {
+                hide([`DojoRow_${i}`]);
+                continue;
+            }
+            const text = formatLineageText({ key: 'lineage.dojo.row', params: { name: row.dojoName, owner: row.ownerName, reputation: String(row.reputation) } }, translate);
+            btn(`DojoRow_${i}`, text, 0.5, 0.8 - i * 0.12, 0.7, 0.085, () => bump((b) => {
+                b.dojoId = row.dojoId;
+                b.summary = null;
+                b.visitNotice = null;
+            }));
+        }
+        if (rows.length === 0) status(formatLineageText({ key: 'lineage.dojo.empty' }, translate));
+        // 名單列 yFrac 0.8 → 0.32（y-up，數字越大越靠下）：最下一列底緣約 y=-0.34bodyH，翻頁鈕放在 yFrac 0.92（y≈-0.42bodyH）
+        btn('DojoPrev', formatLineageText({ key: 'lineage.dojo.prev' }, translate), 0.32, 0.92, 0.2, 0.07, () => bump((b) => { b.page = Math.max(0, b.page - 1); }));
+        btn('DojoNext', formatLineageText({ key: 'lineage.dojo.next' }, translate), 0.68, 0.92, 0.2, 0.07, () => bump((b) => { b.page += 1; }));
+        const prev = body.getChildByName('DojoPrev');
+        const next = body.getChildByName('DojoNext');
+        if (prev) prev.active = page > 0;
+        if (next) next.active = page < pageCount - 1;
+        return;
+    }
+
+    // 詳情
+    hide(Array.from({ length: DOJO_ROWS_PER_PAGE }, (_, i) => `DojoRow_${i}`).concat(['DojoPrev', 'DojoNext', 'DojoStatus', 'DojoVisit']));
+    btn('DojoBack', formatLineageText({ key: 'lineage.dojo.back_list' }, translate), 0.5, 0.2, 0.5, 0.07, () => bump((b) => { b.dojoId = null; }));
+    const summary = browse.summary;
+    if (summary === null) {
+        const dojoId = browse.dojoId;
+        const requested = browse;
+        const loading = lineageLabel(body, 'DojoSummary', 0, 0, width * 0.7, bodyH * 0.3, Math.round(bodyH * 0.03), TEXT_OFF);
+        loading.string = formatLineageText({ key: 'lineage.dojo.loading' }, translate);
+        loading.node.active = true;
+        dojoCard(port, dojoId).then((res) => {
+            if (STATES.get(root)?.browse !== requested || requested.dojoId !== dojoId) return;
+            requested.summary = res.ok ? res.card : false;
+            render(root);
+        }).catch(() => {
+            if (STATES.get(root)?.browse !== requested) return;
+            requested.summary = false;
+            render(root);
+        });
+        return;
+    }
+    const label = lineageLabel(body, 'DojoSummary', 0, 0, width * 0.7, bodyH * 0.3, Math.round(bodyH * 0.03), TEXT_ON);
+    if (summary === false) {
+        label.string = formatLineageText({ key: 'lineage.dojo.summary.unavailable' }, translate);
+        hide(['DojoVisit']);
+    } else {
+        label.string = [
+            formatLineageText({ key: 'lineage.dojo.card.title', params: { name: summary.dojoName } }, translate),
+            formatLineageText({ key: 'lineage.dojo.card.owner', params: { name: summary.ownerName } }, translate),
+            formatLineageText({ key: 'lineage.dojo.card.pupil', params: { name: summary.pupilName } }, translate),
+            formatLineageText({ key: 'lineage.dojo.card.visits', params: { used: String(summary.visitsToday), limit: String(summary.visitLimit) } }, translate),
+            formatLineageText({ key: 'lineage.dojo.card.generation', params: { n: String(summary.generation) } }, translate),
+            ...(browse.visitNotice ? [browse.visitNotice] : []),
+        ].join('\n');
+        // 拜訪：旗標關或 port 不支援時不畫；點擊時讀目前狀態（ensureButton 只保留第一次的 handler）
+        btn('DojoVisit', formatLineageText({ key: 'lineage.dojo.visit' }, translate), 0.5, 0.42, 0.6, 0.08, () => visitCurrentDojo(root));
+        const visit = body.getChildByName('DojoVisit');
+        if (visit) visit.active = DOJO_VISIT_ENABLED && isDojoVisitPort(port) && summary.canVisit;
+    }
+    label.node.active = true;
+    const { x, y } = lineageCellCenter(0.5, 0.62, width, bodyH);
+    label.node.setPosition(x, y, 0);
+}
+
+/** 拜訪目前詳情頁的道場；成功後更新次數，失敗（次數用完、找不到）則重新讀摘要 */
+function visitCurrentDojo(root: Node): void {
+    const current = STATES.get(root);
+    const browse = current?.browse;
+    const port = current?.content.dojoPort;
+    if (!current || !browse || !port || browse.dojoId === null || !isDojoVisitPort(port)) return;
+    if (!DOJO_VISIT_ENABLED) return;
+    const requested = browse;
+    const dojoId = browse.dojoId;
+    const translate = current.content.translate;
+    port.visitDojo(dojoId).then((res) => {
+        if (STATES.get(root)?.browse !== requested || requested.dojoId !== dojoId) return;
+        const card = requested.summary;
+        if (res.ok && card) {
+            requested.summary = { ...card, visitsToday: res.visitsToday, canVisit: res.visitsToday < res.visitLimit };
+            const left = Math.max(0, res.visitLimit - res.visitsToday);
+            requested.visitNotice = formatLineageText({ key: 'lineage.dojo.visit.done', params: { left: String(left) } }, translate);
+        } else {
+            requested.summary = null;
+            requested.visitNotice = null;
+        }
+        render(root);
+    }).catch(() => {
+        if (STATES.get(root)?.browse !== requested) return;
+        requested.summary = null;
+        requested.visitNotice = null;
+        render(root);
+    });
+}
+
 function render(root: Node): void {
     const state = STATES.get(root);
     if (!state) return;
@@ -212,10 +393,14 @@ function render(root: Node): void {
 
     const treeBody = addLineageNode(root, 'TreeBody', 0, bodyY, width, bodyH);
     const houseBody = addLineageNode(root, 'HouseBody', 0, bodyY, width, bodyH);
-    treeBody.active = state.tab === 'tree';
-    houseBody.active = state.tab === 'house';
+    const browseBody = addLineageNode(root, 'DojoBrowseBody', 0, bodyY, width, bodyH);
+    treeBody.active = !state.browse && state.tab === 'tree';
+    houseBody.active = !state.browse && state.tab === 'house';
+    browseBody.active = !!state.browse;
 
-    if (state.tab === 'tree') {
+    if (state.browse) {
+        paintDojoBrowse(root, browseBody, state, width, bodyH);
+    } else if (state.tab === 'tree') {
         paintLineageTreePage(treeBody, treeVm, translate);
         const { x, y } = lineageCellCenter(0.5, HINT_Y, width, bodyH);
         const hint = lineageLabel(treeBody, 'PickHint', x, y, width * (1 - LINEAGE_LEFT_RESERVE_FRAC), bodyH * 0.06, Math.round(bodyH * 0.026), TEXT_OFF);
@@ -225,9 +410,32 @@ function render(root: Node): void {
         paintHousePage(root, houseBody, state);
     }
 
+    const browseButton = ensureButton(root, 'BrowseDojos', () => {
+        const current = STATES.get(root);
+        if (!current) return;
+        current.browse = { page: 0, rows: null, dojoId: null, summary: null, visitNotice: null };
+        render(root);
+    });
+    const showBrowse = DOJO_BROWSE_ENABLED && !!state.content.dojoPort && !state.browse;
+    browseButton.active = showBrowse;
+    if (showBrowse) {
+        paintButton(browseButton, translate('lineage.dojo.browse'), width * 0.36, (footerH - height) / 2, width * 0.22, footerH * 0.75, false);
+    }
+
     const footer = lineageLabel(root, 'ClanLine', (LINEAGE_LEFT_RESERVE_FRAC / 2) * width, (footerH - height) / 2,
         width * (1 - LINEAGE_LEFT_RESERVE_FRAC), footerH, Math.round(footerH * 0.45), TEXT_ON);
     footer.string = clanName ? formatLineageText({ key: 'lineage.house.clanTier', params: { name: clanName } }, translate) : '';
+
+    // 抽傳承卡小入口：頁尾（看其他道場左側）；沒有開啟函式就隱藏（節點重用，所以每次都要明確設定）
+    const drawEntry = lineageCardDrawEntry(state.content.onDrawLineageCard, translate);
+    const drawNode = ensureButton(root, 'DrawLineageCard', () => state.content.onDrawLineageCard?.());
+    drawNode.active = drawEntry.visible;
+    if (drawEntry.visible) {
+        const drawW = width * 0.22;
+        const drawH = footerH * 0.8;
+        // 頁尾中心偏右是「看其他道場」（0.36 寬起算），抽傳承卡放在它左邊，避免重疊
+        paintButton(drawNode, drawEntry.label, width * 0.12, (footerH - height) / 2, drawW, drawH, false);
+    }
 }
 
 /** 在宿主下建立（或更新）傳承／道場兩分頁；選過的分頁會保留，換人時換批頁碼歸零。 */
@@ -242,6 +450,7 @@ export function paintLineagePages(host: Node, content: LineagePagesContent): Nod
         tab: prev?.tab ?? 'tree',
         spousePage: samePerson ? prev.spousePage : 0,
         childPage: samePerson ? prev.childPage : 0,
+        browse: samePerson ? prev?.browse ?? null : null,
     });
     if (isNew) {
         host.on(Node.EventType.SIZE_CHANGED, () => {

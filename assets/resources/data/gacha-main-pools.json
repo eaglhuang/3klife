@@ -60,6 +60,20 @@
       "singleCost": 1,
       "tenCost": 10,
       "pityLabel": "SSR 保底進度"
+    },
+    {
+      "key": "lineage-card",
+      "poolId": "lineage-card",
+      "theme": "wood",
+      "name": "傳承卡召喚",
+      "sub": "卡池未定",
+      "badge": "池未定",
+      "series": "★ 傳承",
+      "brief": "卡池內容與機率尚未決定\n目前不能抽",
+      "currencies": ["gems"],
+      "singleCost": 150,
+      "tenCost": 1500,
+      "pityLabel": "保底進度（暫定）"
     }
   ]
 }

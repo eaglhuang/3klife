@@ -11,7 +11,9 @@ import type { AncestorPeekView } from '../../../core/systems/AncestorTreeLayout'
 import type { MilestoneStage } from '../../../core/systems/FamilyMilestone';
 import type { LineageTreePageViewModel } from '../../../core/systems/LineageTreePageModel';
 import type { PopupSpeakerPlacement } from '../../core/PopupGeneralSpeaker';
+import { openLineageCardGacha } from '../lineage/LineageCardDrawOpener';
 import { lineageHouseViewModelFor, paintLineagePages } from '../lineage/LineagePagesView';
+import { LOCAL_FAKE_DOJO_IDS, localFakeDojoPort } from '../../../core/api/dojo/LocalFakeDojoTable';
 import type { LineageTextTranslator } from '../lineage/LineageTreePageView';
 import { DS3_DESIGN_HEIGHT, DS3_DESIGN_WIDTH, ds3BloodlineRegion } from './Ds3BloodlineTreeGeometry';
 
@@ -76,5 +78,8 @@ export function showDs3LineageTreePage(panel: Ds3LineagePanel, vm: LineageTreePa
         houseVm: lineageHouseViewModelFor(self?.id ?? '', self?.name ?? ''),
         translate,
         clanName: panel.clanName,
+        onDrawLineageCard: openLineageCardGacha,
+        dojoPort: localFakeDojoPort(),
+        dojoIds: LOCAL_FAKE_DOJO_IDS,
     });
 }
