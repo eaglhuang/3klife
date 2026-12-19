@@ -3,7 +3,7 @@
  * BattleJuiceFx — 命中衝擊環／輝光、刀光拖尾、攻擊殘影（View 層，純表現）。
  *
  * 全部畫在「同一個」加色混合的 Graphics 節點上：整場最多 1 個節點、1 次繪製批次；
- * 特效資料放固定大小的陣列（槽位重用），播放中每幀只重畫、閒置時完全不動（不 clear、不配置物件）。
+ * 特效資料放固定大小的陣列（槽位重用），播放中限 30Hz 重畫（累積 dt，動畫速度不變）、閒置時完全不動（不 clear、不配置物件）。
  * 外觀與數量上限全在 data/battle-juice.json；關閉對應開關就不會產生任何特效。
  * 座標是畫面層（uiRoot）座標，與 AttackVfxPlayer 同一套。
  *
@@ -45,6 +45,18 @@ export function juiceFxPoolLimit(ultActive: boolean): number {
 const hash = (n: number): number => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
 /** 刀光尾巴切成幾段畫（段數越多越圓滑，也越多描邊指令）。 */
 const TRAIL_SEGMENTS = 8;
+/** 播放中重畫間隔（秒）：最多 30 次 clear＋重畫（PROG-2-10736）。 */
+export const JUICE_REDRAW_SEC = 1 / 30 - 0.001;
+
+/**
+ * 重畫節流的純計算：這一幀的 dt 先累進 pending；未達間隔 due=false（不清、不畫、不推進），
+ * 達到就回傳整段累積的 step（位移與壽命用它推進，動畫速度不變）並把 pending 歸零。
+ */
+export function juiceRedrawPacer(pending: number, dt: number): { due: boolean; pending: number; step: number } {
+  const next = pending + (dt > 0 ? dt : 0);
+  if (next < JUICE_REDRAW_SEC) return { due: false, pending: next, step: 0 };
+  return { due: true, pending: 0, step: next };
+}
 /** 減少動態時光暈凍結的進度（0～1）：取在淡出前段，呈現一團靜態光暈 */
 const REDUCE_GLOW_FROZEN_U = 0.3;
 
@@ -61,6 +73,8 @@ export class BattleJuiceFx {
   /** 本幀新特效可用的槽位數（只影響 spawn 取格，不影響已在播放中的特效）。 */
   private poolLimit = JUICE_FX_SLOTS_BASE;
   private dirty = false;
+  /** 距離上次重畫累計的 dt（秒）。 */
+  private pendingDt = 0;
   /** 放招閃白的透明度倍率：減少動態時 ×0.4（每幀於 update 讀一次偏好）。 */
   private flashK = 1;
   private needAdditive = true;
@@ -189,20 +203,24 @@ export class BattleJuiceFx {
   /** 目前播放中的特效數（QA 用）。 */
   public get active(): number { return this.activeCount; }
 
-  /** 每幀推進；沒有進行中的特效就什麼都不做。 */
+  /** 每幀推進；沒有進行中的特效就什麼都不做。播放中限 30Hz 清除＋重畫，累積的 dt 一次推進。 */
   public update(dt: number): void {
     if (this.activeCount === 0) {
+      this.pendingDt = 0;
       if (this.dirty && this.g) { this.g.clear(); this.dirty = false; }
       return;
     }
     const g = this.ensureGraphics();
     if (!g) return;
+    const pace = juiceRedrawPacer(this.pendingDt, dt);
+    this.pendingDt = pace.pending;
+    if (!pace.due) return;
     g.clear();
     this.dirty = true;
     const reduce = loadReduceMotionPref();
     this.flashK = reduceMotionFlashAlpha(1, reduce);
     const cfg = getBattleJuice();
-    const step = dt > 0 ? dt : 0;
+    const step = pace.step;
     let ultActive = false;
     for (const s of this.slots) if (s.active && (s.kind === FxKind.Shock || s.kind === FxKind.Lines)) { ultActive = true; break; }
     this.poolLimit = juiceFxPoolLimit(ultActive);
