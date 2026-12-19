@@ -86,8 +86,6 @@ export function createSubMenuAdaptiveSuite(): TestSuite {
 }
 
 /** 版面槽數鎖：BtnSub0..N 的數量須 ≥ 武將類開旗標後的項數（含道場總覽） */
-import * as fs from 'fs';
-import * as path from 'path';
 
 function btnSubSlots(file: string): number {
     const text = fs.readFileSync(path.join(__dirname, '..', 'assets', 'resources', 'ui-spec', 'layouts', file), 'utf8');
