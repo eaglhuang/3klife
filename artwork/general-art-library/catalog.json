@@ -13745,11 +13745,11 @@
             "version": "0004",
             "file": "standing/bian_fu_ren__卞夫人__standing_0004.png",
             "status": "review-pending",
-            "sha256": "bc1a37ca897ded9d7498ae075f9e331bccd38a6b564b6cb8ed03257d055a837f",
+            "sha256": "2269d6d29a2dcb4cfa1d8c40c8f45c0026d91f4afac5c31e82f831bde1d8e955",
             "canvas": "1024x1536 RGBA",
             "method": "Image generation redraw",
             "source": "standing/bian_fu_ren__卞夫人__standing_0003.png",
-            "note": "依使用者指出重繪並明確呈現雙臂，右手反握匕首；候選待總PM審核。"
+            "note": "依使用者回饋明確呈現雙臂、右手反握匕首，並加強圓潤胸型與衣甲承托；透明全身至靴底，待總PM審核。"
           }
         ],
         "activeVersion": "0004"
@@ -13782,7 +13782,7 @@
             "version": "0004",
             "file": "avatars/bian_fu_ren__卞夫人__avatar_0004.png",
             "status": "review-pending",
-            "sha256": "fe6109418dae326523c6296d07561fe3bb1b00200b6b9e5c2766d18250703c2c",
+            "sha256": "717f5e972cd6b2feb9c960621ef07a615bb52ee34034d81fbe14e790a971a582",
             "canvas": "400x400 RGBA",
             "sourceStanding": "standing/bian_fu_ren__卞夫人__standing_0004.png",
             "cropBox": {
@@ -13865,7 +13865,7 @@
             "version": "0002",
             "file": "bust/bian_fu_ren__卞夫人__bust_0002.png",
             "status": "review-pending",
-            "sha256": "5453d693461e42bf03a63009b56b5bab48820c589a3fb288a8ae0cd511027901",
+            "sha256": "12cd030db681ad361a68b095016434304d4880b7879a432ea77bcdbf77c9265e",
             "canvas": "640x500 RGBA",
             "sourceStanding": "standing/bian_fu_ren__卞夫人__standing_0004.png",
             "cropBox": {
@@ -13875,7 +13875,7 @@
               "height": 500
             },
             "method": "crop-only; original pixels; no redraw, resampling, rotation, or retouch",
-            "note": "由 standing_0004 純裁切；下緣到完整胸部底線。"
+            "note": "由 standing_0004 純裁切；胸部底線完整，胸型輪廓依步練師基準檢查。"
           }
         ]
       }
