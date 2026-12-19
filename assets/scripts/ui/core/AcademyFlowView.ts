@@ -23,6 +23,8 @@ import { ACADEMY_SCHOOL_EVENTS } from '../../core/systems/nurture/AcademyTrainin
 import { academySessionPointsFields, type AcademyHintRow } from '../../core/systems/nurture/AcademyPointsViewModel';
 import { buildAcademyYear2HomeViewModel } from '../../core/systems/nurture/AcademyYear2HomeView';
 import { readSummerCampState, summerCampRules } from '../../core/systems/nurture/AcademySummerCamp';
+import { fatigueLevel, readAcademyFatigue } from '../../core/systems/nurture/AcademyFatigue';
+import { sameSchoolBonusPct } from '../../core/systems/nurture/AcademySameSchoolTraining';
 import { buildKnowledgeLedgerView } from '../../core/systems/nurture/AcademyKnowledgeLedgerView';
 import { readSnapshotKnowledgeLedger } from '../../core/systems/nurture/AcademyKnowledgeLedger';
 import type { AcademyGoddessPrayerView } from '../../core/systems/nurture/AcademyGoddessPrayerView';
@@ -112,6 +114,11 @@ export const ACADEMY_FLOW_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     "ui.academy.flow.sess.summer_start": "開始夏訓",
     "ui.academy.flow.sess.summer_low": "夏訓（精力不足，先休息）",
     "ui.academy.flow.sess.summer_left": "夏訓進行中，還剩 {0} 回合",
+    "ui.academy.flow.sess.summer_hint": "夏訓期間：照方針加成，外出事件剩 {0} 次",
+    "ui.academy.flow.sess.fatigue.NONE": "疲勞：連續訓練 {0} 回合",
+    "ui.academy.flow.sess.fatigue.WARN": "疲勞：連續訓練 {0} 回合，該休息了",
+    "ui.academy.flow.sess.fatigue.EXHAUSTED": "疲勞過度：連續訓練 {0} 回合，失敗率上升",
+    "ui.academy.flow.sess.same_school": "同校加成 ×{0}",
     "ui.academy.flow.sess.midterm_now": "期中目標：目前 {0}／{1}",
     "ui.academy.flow.sess.midterm_proj": "預估 {0}",
     "ui.academy.flow.sess.midterm_proj_none": "預估：尚無趨勢",
@@ -618,6 +625,13 @@ export function settleText(lookup: AcademyFlowTextLookup, settle: Readonly<Acade
     return lines.join('\n');
 }
 
+/** 疲勞顯示字串（AcademyFatigue）：沒有連續訓練就回空字串；舊存檔缺欄位視為 0 */
+export function academyFatigueText(lookup: AcademyFlowTextLookup, raw: unknown): string {
+    const fatigue = readAcademyFatigue(raw);
+    if (fatigue.consecutiveTraining <= 0) return '';
+    return academyTextOf(lookup, `${K}sess.fatigue.${fatigueLevel(fatigue)}`, fatigue.consecutiveTraining);
+}
+
 export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowTextLookup = IDENTITY_LOOKUP): AcademyFlowViewState {
     const t = (key: string, ...args: (string | number)[]): string => academyTextOf(lookup, K + key, ...args);
     const s = vm.snapshot;
@@ -653,9 +667,15 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         acSummerLabel: summer.state === 'lowEnergy' ? t('sess.summer_low') : t('sess.summer_start'),
         acSummerStatus: summerLeft > 0 ? t('sess.summer_left', summerLeft) : '',
     };
+    // 夏訓期間提示（AcademySummerCamp）：接在學期階段那行，提醒方針加成與剩餘外出事件
+    if (summerLeft > 0 && camp) texts.acSessPhase += `　${t('sess.summer_hint', Math.max(0, camp.outingEventsLeft))}`;
     texts.acSessMentors = g.mentors.length === 0
         ? t('sess.mentors_none')
-        : t('sess.mentors', g.mentors.map((m) => t('sess.mentor_entry', m.name, m.bond, 100)).join('、'));
+        : t('sess.mentors', g.mentors.map((m) => {
+            const entry = t('sess.mentor_entry', m.name, m.bond, 100);
+            const pct = sameSchoolBonusPct(m.bond);
+            return pct > 0 ? `${entry}（${t('sess.same_school', (pct / 100).toFixed(2))}）` : entry;
+        }).join('、'));
     if (vm.mode === 'settling' && vm.settle) texts.acSessLog = settleText(lookup, vm.settle, vm.tacticName);
     else if (vm.mode === 'graduated') {
         const graduatedKey = academyGraduatedTextKey();
@@ -869,7 +889,11 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
     const hintShown = !!hint && hint !== vm.highlightHintKey;
     actives.acHintBubble = hintShown;
     texts.acHintText = hintShown ? hint : '';
-    return { texts: { ...texts, ...home.texts }, actives, enabled, fills: { ...fills, ...home.fills }, highlight };
+    const merged: Record<string, string> = { ...texts, ...home.texts };
+    // 疲勞（AcademyFatigue）：主畫面會覆寫精力行，所以合併後再接上；連續訓練 1 回合以上才顯示
+    const fatigueText = academyFatigueText(lookup, s.academyFatigue);
+    if (fatigueText && merged.acSessEnergy !== undefined) merged.acSessEnergy += `　${fatigueText}`;
+    return { texts: merged, actives, enabled, fills: { ...fills, ...home.fills }, highlight };
 }
 
 /** 夏訓方針選擇的資料（回合、精力、進行中／已完成狀態都讀快照） */
