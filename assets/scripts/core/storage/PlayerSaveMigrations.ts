@@ -12,6 +12,7 @@
 import { runSemverMigrations, SAVE_VERSION_LATEST, SaveVersionString, SemverMigrationStep } from './SaveVersion';
 import { migrateTallyTemplateAliases } from './TallyIdAliasMigration';
 import { readTeacherGratitude } from '../systems/nurture/AcademyTeacherGratitude';
+import { normalizeDojoVisitCounts } from '../api/dojo/DojoSnapshotPort';
 
 /**
  * 1.0.0 → 1.1.0：傳承系統批 0 一次性舊存檔遷移（PROG-2-10360）
@@ -130,12 +131,30 @@ export function migrateAcademyTeacherGratitude(raw: Record<string, unknown>): Re
     return next;
 }
 
+/**
+ * 1.1.0 → 1.2.0：看其他道場今日拜訪次數（選填欄位 dojoVisits）。
+ * 舊檔沒有此欄位不需補值；有的話只留非負整數，全部無效或為空則移除（與寫檔規則一致）。
+ */
+function migrateDojoVisitsTo120(raw: Record<string, unknown>): Record<string, unknown> {
+    if (!('dojoVisits' in raw)) return raw;
+    const next: Record<string, unknown> = { ...raw };
+    const counts = normalizeDojoVisitCounts(raw.dojoVisits);
+    if (Object.keys(counts).length > 0) next.dojoVisits = counts;
+    else delete next.dojoVisits;
+    return next;
+}
+
 /** 依版號由舊到新排列的遷移步驟 */
 export const PLAYER_SAVE_MIGRATIONS: readonly SemverMigrationStep<Record<string, unknown>>[] = [
     {
         from: '1.0.0',
         to: '1.1.0',
         migrate: migrateLineageToShimen110,
+    },
+    {
+        from: '1.1.0',
+        to: '1.2.0',
+        migrate: migrateDojoVisitsTo120,
     },
 ];
 

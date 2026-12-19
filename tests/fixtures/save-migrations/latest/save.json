@@ -1,7 +1,1 @@
-{
-  "saveVersion": "1.1.0",
-  "schemaVersion": 1,
-  "playerId": "fixture-player",
-  "gold": 1200,
-  "generals": []
-}
+{"saveVersion":"1.2.0","schemaVersion":1,"playerId":"fixture-player","gold":1200,"generals":[]}
