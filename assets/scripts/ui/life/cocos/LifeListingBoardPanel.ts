@@ -17,6 +17,7 @@ import { parseMarketListingBoardParams } from '../../../core/economy/MarketListi
 import { PLAYER_SELLER_ID } from '../../../core/economy/PlayerMarketListing';
 import boardJson from '../../../../resources/data/market-listing-board.provisional.json';
 import { makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
+import { openPlayerListNode } from './LifePlayerListPanel';
 
 const C_SCRIM = new Color(0, 0, 0, 150);
 const C_CARD = new Color(28, 32, 44, 250);
@@ -40,7 +41,7 @@ const BUY_REASON_ZH: Record<string, string> = {
 };
 
 /** 點擊按鈕：TOUCH_START 先吃掉，避免點擊穿到遮罩而關閉面板；TOUCH_END 才執行。 */
-function tapButton(node: Node, onTap: () => void): void {
+export function tapButton(node: Node, onTap: () => void): void {
     node.on(Node.EventType.TOUCH_START, () => undefined);
     node.on(Node.EventType.TOUCH_END, onTap);
 }
@@ -180,6 +181,12 @@ export class LifeListingBoardPanel extends Component {
 
         this.moreLb = makeLabel(card, 'More', 14, C_SUB, 'left');
         placeBox(this.moreLb.node, cw * 0.03, ch * FOOT_H * 0.5, cw * 0.62, ch * FOOT_H * 0.9);
+
+        const listBtn = makeBox(card, 'PlayerList', C_BUY);
+        placeBox(listBtn, cw * 0.60, ch * FOOT_H * 0.15, cw * 0.17, ch * FOOT_H * 0.7);
+        const listLb = makeLabel(listBtn, 'Label', 18, C_TEXT);
+        listLb.string = this.t('life.listing_board.sell') === 'life.listing_board.sell' ? '上架' : this.t('life.listing_board.sell');
+        tapButton(listBtn, () => { openPlayerListNode(this.node.parent ?? this.node, 'PlayerListPanel', () => void this.refresh()); });
 
         const closeBtn = makeBox(card, 'Close', C_CLOSE);
         placeBox(closeBtn, cw * 0.80, ch * FOOT_H * 0.15, cw * 0.17, ch * FOOT_H * 0.7);

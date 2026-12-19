@@ -8779,6 +8779,20 @@ export class GameSession implements AcademyRecordPort {
         return { ok: true, listingId };
     }
 
+    /** 玩家可上架的庫房成品（數量 > 0），供選品面板列出（PROG-2-12510）。 */
+    public async playerStockedGoods(): Promise<{ goodId: string; itemId: string; count: number; basePrice: number; name: string }[]> {
+        const api = this._itemApi;
+        if (!api) return [];
+        const rows: { goodId: string; itemId: string; count: number; basePrice: number; name: string }[] = [];
+        for (const good of DEFAULT_LIFE_GOODS.values()) {
+            const itemId = productItemIdOf(good.id, DEFAULT_PRODUCT_STOCK_CONFIG);
+            const res = await api.cmd<{ count: number }>('item.count', { itemId });
+            const count = res.ok === true ? res.result.count : 0;
+            if (count > 0) rows.push({ goodId: good.id, itemId, count, basePrice: good.basePrice, name: good.name?.['zh-TW'] ?? good.name?.['zh'] ?? good.id });
+        }
+        return rows;
+    }
+
     /**
      * 玩家用府庫黃金買進市集掛單（PROG-2-12510）：府庫扣全額付給賣家；先 item.grant 入庫，成功才改府庫與掛單。
      */
