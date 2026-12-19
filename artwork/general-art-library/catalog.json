@@ -15897,6 +15897,90 @@
         "activeVersion": "0001",
         "status": "review-pending"
       }
+    },
+    {
+      "uid": "wang-tao",
+      "name": "王桃",
+      "standing": {
+        "status": "review-pending",
+        "history": [
+          {
+            "version": "0001",
+            "file": "standing/wang_tao__王桃__standing_0001.png",
+            "status": "review-pending",
+            "sha256": "a934ff6bf9822c042456b38ef7be1ea6f7dae508c77a9fe6388adff2744c721c",
+            "canvas": "1024x1536 RGBA",
+            "palette": "deep jade, warm ivory, aged bronze",
+            "weapon": "Chinese dao",
+            "poseLabel": "A：持刀自然待機",
+            "note": "New full-body static candidate for Wang Tao; adult light-armored saber fighter. Identity and weapon follow project roster."
+          }
+        ],
+        "activeVersion": "0001"
+      },
+      "battle": {
+        "status": "review-pending",
+        "activeVersion": "0001",
+        "history": [
+          {
+            "version": "0001",
+            "file": "battle/wang_tao__王桃__battle_0001.png",
+            "status": "review-pending",
+            "sha256": "859f4745c9bd2112206e39b15cb9b1573eb6ac49f0350cc7186cd43465f9a57f",
+            "canvas": "1024x1536 RGBA",
+            "weaponClass": "single-edged Chinese dao",
+            "poseLabel": "A：前踏橫斬",
+            "sourceStanding": "standing/wang_tao__王桃__standing_0001.png",
+            "note": "Full-body forward-step cross-body slash; handle and blade main axis checked; transparent candidate for PM review."
+          }
+        ]
+      },
+      "bust": {
+        "history": [
+          {
+            "version": "0001",
+            "file": "bust/wang_tao__王桃__bust_0001.png",
+            "status": "review-pending",
+            "sha256": "0531bdf75df6b498ad2ec66afa58ead17975f3b2136698bfb5641365c24c036d",
+            "canvas": "716x450 RGBA",
+            "sourceStanding": "standing/wang_tao__王桃__standing_0001.png",
+            "sourceStandingSha256": "a934ff6bf9822c042456b38ef7be1ea6f7dae508c77a9fe6388adff2744c721c",
+            "cropBox": [
+              176,
+              0,
+              716,
+              450
+            ],
+            "method": "crop-only; no redraw, rotation or rescale",
+            "note": "Direct crop from standing_0001; lower edge reaches the complete chest base; face, hair and costume pixels unchanged."
+          }
+        ],
+        "activeVersion": "0001",
+        "status": "review-pending"
+      },
+      "avatar": {
+        "status": "review-pending",
+        "history": [
+          {
+            "version": "0001",
+            "file": "avatars/wang_tao__王桃__avatar_0001.png",
+            "status": "review-pending",
+            "sha256": "594647e8777e628408b72c138fd395cf47ffaadf6ea2da0695e8c401b6016ff1",
+            "canvas": "400x340 RGBA",
+            "sourceStanding": "standing/wang_tao__王桃__standing_0001.png",
+            "sourceStandingSha256": "a934ff6bf9822c042456b38ef7be1ea6f7dae508c77a9fe6388adff2744c721c",
+            "cropBox": [
+              334,
+              0,
+              400,
+              340
+            ],
+            "method": "crop-only; no redraw, rotation or rescale",
+            "note": "Direct crop from standing_0001; head silhouette occupies about 70–75% of frame height, centered; lower edge near shoulders; original hair and costume preserved."
+          }
+        ],
+        "activeVersion": "0001"
+      }
     }
   ]
 }
