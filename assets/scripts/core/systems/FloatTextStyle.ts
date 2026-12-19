@@ -77,13 +77,13 @@ function legacyPop(scalePop: number): Pick<FloatTextStyle, 'startScale' | 'peakS
  */
 export const FLOAT_TEXT_STYLES: Readonly<Record<FloatTextType, FloatTextStyle>> = {
     // 一般傷害：白字，小幅彈出（0.6 → 1.3 → 1）
-    // PROG-2-12497 飄字依陣營分色：我方受傷偏珊瑚紅、敵方受傷偏冰藍白（取代原一律白字）
-    dmg_player: { color: { r: 255, g: 123, b: 107, a: 255 }, fontSize: 52, isBold: true, durationMs: 900, risePixels: 90,
+    // 方案B（#4986）：字色維持白，陣營色改放在描邊：我方受傷珊瑚紅邊、敵方受傷冰藍邊；暴擊金、重擊橘不變
+    dmg_player: { color: { r: 255, g: 255, b: 255, a: 255 }, fontSize: 52, isBold: true, durationMs: 900, risePixels: 90,
         startScale: 0.6, peakScale: 1.3, popInSec: 0.06, settleSec: 0.10, maxConcurrent: 12, randomOffsetX: 8,
-        outlineColor: { r: 110, g: 20, b: 20, a: 255 }, outlineWidth: 3 },
-    dmg_enemy: { color: { r: 184, g: 226, b: 255, a: 255 }, fontSize: 52, isBold: true, durationMs: 900, risePixels: 90,
+        outlineColor: { r: 230, g: 85, b: 70, a: 255 }, outlineWidth: 3 },
+    dmg_enemy: { color: { r: 255, g: 255, b: 255, a: 255 }, fontSize: 52, isBold: true, durationMs: 900, risePixels: 90,
         startScale: 0.6, peakScale: 1.3, popInSec: 0.06, settleSec: 0.10, maxConcurrent: 12, randomOffsetX: 8,
-        outlineColor: { r: 20, g: 50, b: 90, a: 255 }, outlineWidth: 3 },
+        outlineColor: { r: 60, g: 140, b: 220, a: 255 }, outlineWidth: 3 },
     // 爆擊：金色大字，放大到 2 倍後回彈到 1（backOut 會稍微過衝再收）
     dmg_crit: { color: { r: 255, g: 210, b: 40, a: 255 }, fontSize: 66, isBold: true, durationMs: 1000, risePixels: 110,
         startScale: 0.5, peakScale: 2.0, popInSec: 0.09, settleSec: 0.12, maxConcurrent: 8, randomOffsetX: 10,

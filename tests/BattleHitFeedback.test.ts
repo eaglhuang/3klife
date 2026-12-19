@@ -105,12 +105,15 @@ export function createBattleHitFeedbackSuite(): TestSuite {
         same({ flash: true, shake: false, screenShake: false }, planHitFeedback(true, false));
     });
 
-    suite.test('飄字樣式：依陣營分色（我方受傷偏紅、敵方受傷偏藍，兩者不同色）', () => {
-        const mine = FLOAT_TEXT_STYLES.dmg_player.color;
-        const theirs = FLOAT_TEXT_STYLES.dmg_enemy.color;
-        assert.isTrue(mine.r > mine.b, '我方受傷偏紅');
-        assert.isTrue(theirs.b > theirs.r, '敵方受傷偏藍');
-        assert.isTrue(mine.r !== theirs.r || mine.g !== theirs.g || mine.b !== theirs.b, '兩側不同色');
+    suite.test('飄字樣式：字色維持白，陣營色放在描邊（我方珊瑚紅、敵方冰藍，兩者不同）', () => {
+        const white: FloatRgba = { r: 255, g: 255, b: 255, a: 255 };
+        same(white, FLOAT_TEXT_STYLES.dmg_player.color);
+        same(white, FLOAT_TEXT_STYLES.dmg_enemy.color);
+        const mine = FLOAT_TEXT_STYLES.dmg_player.outlineColor;
+        const theirs = FLOAT_TEXT_STYLES.dmg_enemy.outlineColor;
+        assert.isTrue(mine.r > mine.b, '我方描邊偏紅');
+        assert.isTrue(theirs.b > theirs.r, '敵方描邊偏藍');
+        assert.isTrue(mine.r !== theirs.r || mine.g !== theirs.g || mine.b !== theirs.b, '兩側描邊不同色');
     });
 
     suite.test('飄字樣式：爆擊金色、比一般大、放大後回彈', () => {
