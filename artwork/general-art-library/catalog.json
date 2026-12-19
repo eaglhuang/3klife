@@ -13734,15 +13734,25 @@
           {
             "version": "0003",
             "file": "standing/bian_fu_ren__卞夫人__standing_0003.png",
-            "status": "review-pending",
+            "status": "superseded",
             "sha256": "da2408988b0d6914d35a39f15499e70fb6db271ba5f1435ea22ad71ff3bddc52",
             "canvas": "1024x1536 RGBA",
             "method": "Image generation redraw",
             "source": "standing/bian_fu_ren__卞夫人__standing_0002.png",
             "note": "依使用者指出右手臂缺失而重繪；雙臂完整，持握匕首，候選待總PM審核。"
+          },
+          {
+            "version": "0004",
+            "file": "standing/bian_fu_ren__卞夫人__standing_0004.png",
+            "status": "review-pending",
+            "sha256": "bc1a37ca897ded9d7498ae075f9e331bccd38a6b564b6cb8ed03257d055a837f",
+            "canvas": "1024x1536 RGBA",
+            "method": "Image generation redraw",
+            "source": "standing/bian_fu_ren__卞夫人__standing_0003.png",
+            "note": "依使用者指出重繪並明確呈現雙臂，右手反握匕首；候選待總PM審核。"
           }
         ],
-        "activeVersion": "0003"
+        "activeVersion": "0004"
       },
       "avatar": {
         "status": "review-pending",
@@ -13755,7 +13765,7 @@
           {
             "version": "0003",
             "file": "avatars/bian_fu_ren__卞夫人__avatar_0003.png",
-            "status": "review-pending",
+            "status": "superseded",
             "sha256": "bc5d068cd0dbc137e063187af844620cf887cf5dde52c8f97bc1109a308e8c00",
             "canvas": "400x400 RGBA",
             "sourceStanding": "standing/bian_fu_ren__卞夫人__standing_0003.png",
@@ -13767,9 +13777,25 @@
             },
             "method": "crop-only; original pixels; no redraw, resampling, rotation, or retouch",
             "note": "由 standing_0003 純裁切；頭部水平置中，下緣到肩線。"
+          },
+          {
+            "version": "0004",
+            "file": "avatars/bian_fu_ren__卞夫人__avatar_0004.png",
+            "status": "review-pending",
+            "sha256": "fe6109418dae326523c6296d07561fe3bb1b00200b6b9e5c2766d18250703c2c",
+            "canvas": "400x400 RGBA",
+            "sourceStanding": "standing/bian_fu_ren__卞夫人__standing_0004.png",
+            "cropBox": {
+              "x": 312,
+              "y": 0,
+              "width": 400,
+              "height": 400
+            },
+            "method": "crop-only; original pixels; no redraw, resampling, rotation, or retouch",
+            "note": "由 standing_0004 純裁切；頭部水平置中，下緣到肩線。"
           }
         ],
-        "activeVersion": "0003"
+        "activeVersion": "0004"
       },
       "smallAvatar": {
         "activeVersion": "0001",
@@ -13816,13 +13842,13 @@
         ]
       },
       "bust": {
-        "activeVersion": "0001",
+        "activeVersion": "0002",
         "status": "review-pending",
         "history": [
           {
             "version": "0001",
             "file": "bust/bian_fu_ren__卞夫人__bust_0001.png",
-            "status": "review-pending",
+            "status": "superseded",
             "sha256": "9ba142012f657a418d691d4565e5aa461a36d4fcb86a399686ff8f98c5da32f5",
             "canvas": "640x500 RGBA",
             "sourceStanding": "standing/bian_fu_ren__卞夫人__standing_0003.png",
@@ -13834,6 +13860,22 @@
             },
             "method": "crop-only; original pixels; no redraw, resampling, rotation, or retouch",
             "note": "由 standing_0003 純裁切；下緣到完整胸部底線。"
+          },
+          {
+            "version": "0002",
+            "file": "bust/bian_fu_ren__卞夫人__bust_0002.png",
+            "status": "review-pending",
+            "sha256": "5453d693461e42bf03a63009b56b5bab48820c589a3fb288a8ae0cd511027901",
+            "canvas": "640x500 RGBA",
+            "sourceStanding": "standing/bian_fu_ren__卞夫人__standing_0004.png",
+            "cropBox": {
+              "x": 192,
+              "y": 0,
+              "width": 640,
+              "height": 500
+            },
+            "method": "crop-only; original pixels; no redraw, resampling, rotation, or retouch",
+            "note": "由 standing_0004 純裁切；下緣到完整胸部底線。"
           }
         ]
       }
