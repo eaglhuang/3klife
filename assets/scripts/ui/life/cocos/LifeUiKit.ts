@@ -89,3 +89,12 @@ export function fitLabel(lb: Label, w: number, h: number, padX = 0): void {
     lb.node.setPosition(padX, 0, 0);
     lb.node.getComponent(UITransform)!.setContentSize(Math.max(0, w - padX * 2), h);
 }
+
+/**
+ * 可點按鈕的共用掛法：同時掛 TOUCH_START（空監聽）與 TOUCH_END。
+ * 只掛 TOUCH_END 時，真實點擊會被外層 Scrim 吃掉直接關面板（工坊卡、資訊面板按鈕都中過），所以統一由這裡掛。
+ */
+export function onTapButton(node: Node, onTap: () => void): void {
+    node.on(Node.EventType.TOUCH_START, () => undefined);
+    node.on(Node.EventType.TOUCH_END, onTap);
+}

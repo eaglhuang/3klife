@@ -123,7 +123,7 @@ import practiceSpotsJson from '../../../../resources/data/life-practice-hotspots
 import { PRACTICE_GAME_IDS } from '../../../core/life/LifeSkillPracticeEngine';
 import type { PracticeGameId } from '../../../core/life/LifeSkillPracticeEngine';
 import type { Translate } from './LifePanelView';
-import { centerAnchorTree, fitLabel, hexToColor, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
+import { centerAnchorTree, fitLabel, hexToColor, makeBox, makeLabel, newUiNode, placeBox, setBoxColor, onTapButton } from './LifeUiKit';
 import { SpriteTintTargetBox } from './LifeTintTargets';
 import { StreetFirstVisitHud } from './StreetFirstVisitHud';
 import { DEFAULT_STREET_FIRST_VISIT_CONFIG, streetLineKey } from '../StreetFirstVisit';
@@ -246,7 +246,7 @@ const SLOT_COUNT = 7;
 const SHOP_PANEL = 'LifeShopPanel';
 /** 錢莊兌換失敗原因的備用文字（i18n 缺鍵時用） */
 const BANK_EXCHANGE_REASON_ZH: Record<string, string> = {
-    'invalid-amount': '數量不對', 'insufficient-gold': '府庫黃金不足', 'insufficient-food': '府庫糧草不足', 'granary-full': '糧倉裝不下',
+    'invalid-amount': '數量不對', 'insufficient-gold': '府庫黃金不足', 'insufficient-food': '府庫糧草不足', 'granary-full': '糧倉裝不下', 'no-treasury': '府庫還沒蓋，先到內政蓋一間',
 };
 /** 店面小玩法面板的節點名（LifeShopGamePanel.open 建立時使用同名根節點） */
 const SHOP_GAME_PANEL = 'LifeShopGame';
@@ -2776,9 +2776,8 @@ export class LifeProtoScene extends Component {
             const lb = makeLabel(box, 'Text', 28, new Color(255, 255, 255, 255));
             fitLabel(lb, r.w, r.h, 6);
             lb.string = b.label;
-            // 按鈕也要 TOUCH_START 監聽，否則真實點擊會落到 Scrim 而直接關面板（同工坊卡點擊 bug）
-            box.on(Node.EventType.TOUCH_START, () => undefined);
-            box.on(Node.EventType.TOUCH_END, () => {
+            // 共用掛法（onTapButton）：TOUCH_START 空監聽 + TOUCH_END，避免真實點擊落到 Scrim 直接關面板
+            onTapButton(box, () => {
                 if (panel.isValid) panel.destroy();
                 b.onTap?.();
             });
