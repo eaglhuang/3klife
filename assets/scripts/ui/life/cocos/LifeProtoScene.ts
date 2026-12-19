@@ -2432,6 +2432,8 @@ export class LifeProtoScene extends Component {
         const panel = newUiNode('WorkshopCardsPanel', this.node);
         const scrim = makeBox(panel, 'Scrim', new Color(0, 0, 0, 150));
         placeBox(scrim, 0, 0, this.w, this.h);
+        // 與 openInfoPanel 相同：TOUCH_START 也要掛監聽，節點才會被命中（只掛 TOUCH_END 時真實點擊會落空）
+        scrim.on(Node.EventType.TOUCH_START, () => undefined);
         scrim.on(Node.EventType.TOUCH_END, () => undefined);
 
         const cardW = Math.min(this.w * 0.86, 900);
@@ -2439,6 +2441,7 @@ export class LifeProtoScene extends Component {
         const gold = new Color(196, 150, 70, 255);
         const frame = makeBox(panel, 'Frame', gold);
         placeBox(frame, 0, 0, cardW, cardH);
+        frame.on(Node.EventType.TOUCH_START, () => undefined);
         frame.on(Node.EventType.TOUCH_END, () => undefined);
         const inner = makeBox(frame, 'Inner', new Color(36, 26, 18, 248));
         placeBox(inner, 0, 0, cardW - 8, cardH - 8);
@@ -2487,6 +2490,7 @@ export class LifeProtoScene extends Component {
             const bl = makeLabel(btn, 'Text', 26, new Color(255, 255, 255, 255));
             fitLabel(bl, cellW - 50, 60, 6);
             bl.string = c.btn;
+            btn.on(Node.EventType.TOUCH_START, () => undefined);
             btn.on(Node.EventType.TOUCH_END, () => {
                 if (panel.isValid) panel.destroy();
                 c.onTap();
@@ -2498,6 +2502,7 @@ export class LifeProtoScene extends Component {
         const cl = makeLabel(close, 'Text', 26, new Color(255, 255, 255, 255));
         fitLabel(cl, 240, 56, 8);
         cl.string = this.t('life.street_shop.close');
+        close.on(Node.EventType.TOUCH_START, () => undefined);
         close.on(Node.EventType.TOUCH_END, () => { if (panel.isValid) panel.destroy(); });
         // 整個框式卡以中心為原點排版（newUiNode 預設左下錨點會讓框偏右上、持有金幣行被卡蓋住）
         centerAnchorTree(panel);
