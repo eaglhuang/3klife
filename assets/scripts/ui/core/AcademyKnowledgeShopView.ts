@@ -29,7 +29,7 @@ import {
     type KnowledgeShopState,
     type KnowledgeSpendRow,
 } from '../../core/systems/nurture/AcademyKnowledgeShop';
-import { ACADEMY_SKILL_POINT_CONFIG, tacticBlockReason, type AcademySkillTier } from '../../core/systems/nurture/AcademySkillPointLedger';
+import { ACADEMY_SKILL_POINT_CONFIG, hintDiscountPct, tacticBlockReason, type AcademySkillTier } from '../../core/systems/nurture/AcademySkillPointLedger';
 import { quickLearnDiscountPct, type AcademyQuickLearnTraitState } from '../../core/systems/nurture/AcademyQuickLearnTrait';
 import { ACADEMY_TACTIC_SLOTS } from '../../core/systems/nurture/AcademyTypes';
 import {
@@ -158,6 +158,7 @@ export const KNOWLEDGE_SHOP_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     [`${K}price`]: '{0} 點',
     [`${K}orig`]: '原價 {0} 點',
     [`${K}discount_tag`]: '折扣 {0}%',
+    [`${K}hint_tag`]: '提示 Lv{0}（-{1}%）',
     [`${K}buy_btn`]: '學習',
     [`${K}upgrade_btn`]: '升級',
     [`${K}facility_name`]: '學堂（目前 {0} 級）',
@@ -209,6 +210,14 @@ function shopStateOf(vm: Readonly<KnowledgeShopViewModel>): KnowledgeShopState {
     };
 }
 
+/** 戰法列的備註：有提示時顯示「提示 Lv 與省幾 %」，有季折扣時接在後面；兩者都沒有時為空字串。 */
+function tacticNoteText(t: (key: string, ...args: (string | number)[]) => string, row: KnowledgeShopRow, discounted: boolean): string {
+    const parts: string[] = [];
+    if (row.kind === 'tactic' && row.price > 0 && row.hintLevel > 0) parts.push(t('hint_tag', row.hintLevel, hintDiscountPct(row.hintLevel)));
+    if (discounted && row.discountPct > 0) parts.push(t('discount_tag', row.discountPct));
+    return parts.join(' ');
+}
+
 function tacticRow(item: KnowledgeShopTacticItem, vm: KnowledgeShopViewModel, discountPct: number): KnowledgeShopRow {
     const hintLevel = item.hintLevel ?? 0;
     const base = { kind: 'tactic' as const, id: item.id, tier: item.tier, hintLevel, discountPct, shortBy: 0, canAct: false, needsReplace: false };
@@ -227,7 +236,8 @@ function tacticRow(item: KnowledgeShopTacticItem, vm: KnowledgeShopViewModel, di
     };
     // 只試算不入帳：折後價與原價各跑一次，兩個價格與實際購買同一套規則。
     const discounted = purchaseTacticWithKnowledge(vm.ledger, item.id, item.tier, { ...options, seasonDiscountPct: discountPct });
-    const original = purchaseTacticWithKnowledge(vm.ledger, item.id, item.tier, { ...options, seasonDiscountPct: 0 });
+    // 原價不含提示折扣與季折扣，畫面才看得出提示省了多少。
+    const original = purchaseTacticWithKnowledge(vm.ledger, item.id, item.tier, { ...options, hintLevel: 0, seasonDiscountPct: 0 });
     if (discounted.ok) {
         // 點數與單季上限都夠，但戰法格滿：仍可點，點下去走替換流程。
         const needsReplace = learnedListOf(vm).length >= ACADEMY_TACTIC_SLOTS;
@@ -380,7 +390,7 @@ export function academyKnowledgeShopView(
         texts[`shopRowReason${i}`] = reason;
         texts[`shopRowNote${i}`] = row.kind === 'facility'
             ? (row.nextLevel === undefined ? '' : t('facility_next', row.nextLevel, row.nextDiscountPct ?? 0))
-            : (discounted ? t('discount_tag', row.discountPct) : '');
+            : tacticNoteText(t, row, discounted);
         texts[`shopRowActLabel${i}`] = row.kind === 'tactic' ? t('buy_btn') : t('upgrade_btn');
         actives[`shopRowOrig${i}`] = discounted;
         actives[`shopRowReason${i}`] = reason !== '';

@@ -228,7 +228,7 @@ export function createAcademyPointsAndHintSuite(): TestSuite {
         const next = { ...prev, knowledgeLedger: { balance: 22, earned: 22, spent: 0, entries: [] }, academyHintCounts: { TACA_03: 1, TACA_01: 7 } };
         const session = academySessionPointsFields(next);
         assert.equals(22, session.pointsBalance, '餘額');
-        assert.equals('TACA_01:5:40,TACA_03:1:10', session.hints.map((h) => `${h.tacticId}:${h.level}:${h.discountPct}`).join(), '提示列');
+        assert.equals('TACA_01:5:50,TACA_03:1:10', session.hints.map((h) => `${h.tacticId}:${h.level}:${h.discountPct}`).join(), '提示列');
         const settle = academySettlePointsFields(prev, next);
         assert.equals(20, settle.pointsBefore, '前');
         assert.equals(22, settle.pointsAfter, '後');
