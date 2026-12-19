@@ -13615,6 +13615,28 @@
             "note": "以核定站姿的黑鐵與深紫輕甲、短柄連鎖墜錘為基礎；成年董白採側身回旋、收鏈控錘的動態瞬間，待使用者審核。"
           }
         ]
+      },
+      "bust": {
+        "activeVersion": "0001",
+        "status": "review-pending",
+        "history": [
+          {
+            "version": "0001",
+            "file": "bust/dong_bai__董白__bust_0001.png",
+            "status": "review-pending",
+            "sha256": "10f3a2a12dad698f1b63a836d5ed6b2882880cee4c2aa2cf5ca5195f0e56f040",
+            "canvas": "384x250 RGBA",
+            "sourceStanding": "standing/dong_bai__董白__standing_0002.png",
+            "cropBox": {
+              "x": 64,
+              "y": 0,
+              "width": 384,
+              "height": 250
+            },
+            "method": "crop-only; original pixels; no redraw, resampling, rotation, or retouch",
+            "note": "依核定 standing_0002 原像素裁切；完整保留頭髮、臉、肩甲與胸線底部，武器與多餘腰胯內容留在裁框外，待 PM 審核。"
+          }
+        ]
       }
     },
     {
