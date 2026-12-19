@@ -1,0 +1,33 @@
+{
+  "task": "PROG-2-12394-jade",
+  "requests": [
+    {
+      "key": "life.play.jade3.hint",
+      "zhTW": "按住拖砂輪磨掉雜質，白色玉心別碰；這面磨完就轉面。",
+      "screen": "life_skill_practice",
+      "maxWidth": 40,
+      "note": "jade 玩法"
+    },
+    {
+      "key": "life.play.jade3.status",
+      "zhTW": "剩 {0} 處　裂痕 {1}/{2}",
+      "screen": "life_skill_practice",
+      "maxWidth": 20,
+      "note": "jade 玩法"
+    },
+    {
+      "key": "life.play.jade3.face",
+      "zhTW": "第 {0}/{1} 面",
+      "screen": "life_skill_practice",
+      "maxWidth": 12,
+      "note": "jade 玩法"
+    },
+    {
+      "key": "life.play.jade3.turn",
+      "zhTW": "轉面",
+      "screen": "life_skill_practice",
+      "maxWidth": 4,
+      "note": "jade 玩法"
+    }
+  ]
+}
