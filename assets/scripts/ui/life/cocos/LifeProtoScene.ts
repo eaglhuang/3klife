@@ -15,6 +15,7 @@ import { _decorator, Color, Component, EventTouch, JsonAsset, Label, Node, resou
 import { LifeFirstVisitHintView } from './LifeFirstVisitHintView';
 import { LifeTreasuryBar } from './LifeTreasuryBar';
 import { LifeStreetTopBar } from './LifeStreetTopBar';
+import { applyPracticeSpotIcon } from './PracticeSpotIcon';
 import { LifeMarriagePage } from './LifeMarriagePage';
 import { banquetLines } from '../../../core/dialogue/AntigravityLines';
 import { BondingSuccessService } from '../../../core/systems/BondingSuccessService';
@@ -179,6 +180,10 @@ const PASSERBY_TALK = passerbyTalkJson as PasserbyTalkConfig;
 const LIFE_NEW_STREET_CHAT = false;
 /** 新版「賓客互動」小窗接在喜酒入口前（預設關，PM 12/17） */
 const LIFE_NEW_WEDDING_GUEST = false;
+/** 開：施工中佔位板的場景上，練習熱點移到最上層，不被蓋板擋住（造紙、刻章等；預設關）。 */
+const PRACTICE_SPOT_ABOVE_PLACEHOLDER = false;
+/** 開：練習熱點改用該技能既有的 icon（life/skill-art/<skillId>），沒有圖的仍留色塊；預設關。 */
+const PRACTICE_SPOT_ICON = false;
 /** 婚禮賓客 Q 頭（四位，素材在 life/wedding/guest_qheads/）；讀不到的略過 */
 const WEDDING_GUEST_QHEADS = ['guest_older_man', 'guest_older_woman', 'guest_young_man', 'guest_young_woman'] as const;
 /** 街上建築的場所 id（與 buildBoxes 的順序相同） */
@@ -781,6 +786,9 @@ export class LifeProtoScene extends Component {
         this.practiceSpots = (practiceSpotsJson as unknown as { hotspots: PracticeSpot[] }).hotspots.map((spot) => {
             // 實心木牌：半透明色塊在淺色底圖上看不清字
             const node = makeBox(this.node, 'LifePractice_' + spot.id, new Color(120, 82, 46, 240));
+            if (PRACTICE_SPOT_ICON) {
+                applyPracticeSpotIcon(node, spot.skillId, (path, cb) => resources.load(path, SpriteFrame, cb as never));
+            }
             const label = makeLabel(node, 'Text', 22, new Color(255, 240, 190, 255));
             label.string = this.t(spot.labelKey);
             node.active = false;
@@ -2370,7 +2378,10 @@ export class LifeProtoScene extends Component {
     private refreshPracticeSpots(): void {
         // 玩家的大街不擺練習方塊（出城逛逛 UX：練習在店內做）
         const hideOnStreet = !!this.opts.visit && this.practiceSceneId === STREET_SCENE_ID;
-        for (const ps of this.practiceSpots) ps.node.active = !hideOnStreet && ps.spot.sceneId === this.practiceSceneId;
+        for (const ps of this.practiceSpots) {
+            ps.node.active = !hideOnStreet && ps.spot.sceneId === this.practiceSceneId;
+            if (PRACTICE_SPOT_ABOVE_PLACEHOLDER && ps.node.active) ps.node.setSiblingIndex(this.node.children.length - 1);
+        }
         this.signs?.setScene(this.practiceSceneId);
         this.refreshStreetEncounter();
         this.showMoneyFor(this.practiceSceneId);
