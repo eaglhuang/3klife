@@ -87,8 +87,8 @@ export const BATTLE_VISUAL_TIMING = {
   deployAppearEasing: 'cubicOut',
   /** 部署登場起始縮放比例（相對最終縮放）；出生就壓到此值，避免陣營環先以預設大小閃現。 */
   deployAppearStartRatio: 0.01,
-  /** 一般直線移動動畫秒數。 */
-  moveAdvanceSec: 1.2,
+  /** 一般直線移動動畫秒數（PROG-2-12511：1.2 → 0.7，PM 裁決 0.6–0.8 區間取中）。 */
+  moveAdvanceSec: 0.7,
   /** 同一回合連走多格被合併成一段滑行時，每多一格追加的秒數。 */
   moveAdvanceExtraCellSec: 0.15,
   /** 合併滑行最多計入幾格的追加時間；總長 = moveAdvanceSec + (格數-1) * 追加秒數，上限約等於 movementIdleMaxWaitMs。 */
