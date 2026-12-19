@@ -131,7 +131,7 @@ import { STATUS_ICON_DEFS, buildUnitStatusContext, computeUnitStatusIcons, gaine
 import { services } from "../../core/managers/ServiceLoader";
 import { FLOAT_MISS_TEXT, FLOAT_TEXT_STYLES, FloatTextType, cellFloatAnchor } from "../../core/systems/FloatTextStyle";
 import { lootTextPlacement } from "../shared/TacticVfxHooks";
-import { DEFEAT_VFX, defeatTextKeyOf, defeatTextOffsetOf,defeatVfxStats, isGeneralAvatarUnitId } from "./BattleFlowVfx";
+import { DEFEAT_VFX, clampDefeatOffsetY, defeatTextKeyOf, defeatTextOffsetOf,defeatVfxStats, isGeneralAvatarUnitId } from "./BattleFlowVfx";
 import { vitalityRingView, type VitalityRingView } from "../../core/systems/VitalityBarView";
 import { DeployMoveGate } from "../shared/DeployMoveGate";
 import { KeyedMaterialCache } from "./UnitMaterialCache";
@@ -1008,6 +1008,10 @@ export class UnitRenderer extends Component {
       // 擬聲字延後並往側上方偏移，錯開暴擊傷害數字與 +SP（BattleFlowVfx.DEFEAT_VFX）
       const defeatText = services().i18n.t(defeatTextKeyOf(isGeneral));
       const defeatOffset = defeatTextOffsetOf(unitId, FLOAT_TEXT_STYLES.defeat.fontSize);
+      const rootHeight = this.uiRoot?.getComponent(UITransform)?.height ?? 0;
+      if (rootHeight > 0 && this.worldCamera && this.canvasNode) {
+        defeatOffset.y = clampDefeatOffsetY(this.toUiPosition(pos).y, defeatOffset.y, rootHeight);
+      }
       this.scheduleOnce(() => this.spawnFloatText(defeatText, 'defeat', pos, unitId, defeatOffset), DEFEAT_VFX.textDelaySec);
       defeatVfxStats.text++;
       (globalThis as { __DEFEAT_VFX_STATS__?: unknown }).__DEFEAT_VFX_STATS__ = defeatVfxStats;
