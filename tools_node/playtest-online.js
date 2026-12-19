@@ -87,7 +87,7 @@ const ACADEMY_MIDTERM_TURN = (() => {
     try { return Number(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'resources', 'data', 'academy-growth-rules.json'), 'utf8')).midtermGoal.turn) || 18; } catch (e) { return 18; }
 })();
 const { createRealMouse } = require('./playtest-real-mouse');
-const { decideEndTurnAction } = require('./playtest-end-turn-fallback');
+const { decideEndTurnAction, isBattleReady } = require('./playtest-end-turn-fallback');
 const { formatYearQuarterLine, formatFirstBattleLine, isKnownEnvError, evaluateFullYear } = require('./playtest-year-summary');
 
 const projectRoot = path.resolve(__dirname, '..');
@@ -373,7 +373,15 @@ function installPageHelpers() {
                 const op = node.getComponent && node.getComponent('cc.UIOpacity');
                 speedX2 = Boolean(op && op.opacity === 180);
             });
+            // 開場輸入閘門還在時點擊與拖曳都會被擋（PROG-2-11130）
+            let gateUp = false;
+            walk(scene(), (node) => { if (!gateUp && node.name === 'BattleStartupInputGate' && node.activeInHierarchy) gateUp = true; });
+            // 場上我方小兵隊數：拖兵後確認真的上場
+            const units = ctrl && ctrl.state && ctrl.state.units ? Array.from(ctrl.state.units.values()) : [];
+            const allyTroops = units.filter((u) => u && u.faction === 'player' && !String(u.id).includes('-general-')).length;
             return {
+                gateUp,
+                allyTroops,
                 autoPlay: Boolean(bridge && bridge.isAutoPlayActive),
                 speedX2,
                 advancing: Boolean(sc.isAdvancingTurn),
@@ -1876,10 +1884,10 @@ async function main() {
         /** 已在戰場（BattleScene）後：加速、佈陣、打到結算、回大廳。runBattle 與年終守城（換季後自動進戰場）共用 */
         const driveBattle = async (rec, opts, battleT0) => {
             // 等戰場載入完成（PROG-2-10072）：讀取畫面（「正在準備戰鬥」）時按 BtnAuto 會落空，自動代打沒開成功、每回合靠補按結束回合
-            const readyDeadline = Date.now() + 60000;
+            const readyDeadline = Date.now() + 120000;
             while (Date.now() < readyDeadline) {
                 const st = await page.evaluate(() => window.__pt.battleState()).catch(() => null);
-                if (st && !st.advancing && st.canAdvance !== null && st.speedX2 !== null) break;
+                if (isBattleReady(st)) break;
                 await delay(500);
             }
             await delay(1500);
@@ -1891,12 +1899,18 @@ async function main() {
             const vp = page.viewport();
             const sx = vp.width * (120 / 1920), sy = vp.height * (285 / 1080);
             const ex = vp.width * (570 / 1920), ey = vp.height * (760 / 1080);
-            await page.mouse.move(sx, sy);
-            await page.mouse.down();
-            await page.mouse.move((sx + ex) / 2, (sy + ey) / 2, { steps: 12 });
-            await page.mouse.move(ex, ey, { steps: 12 });
-            await page.mouse.up();
-            await delay(1000);
+            // 拖完確認有兵上場才往下按「自動」；沒上場就重拖，最多 3 次
+            for (let attempt = 0; attempt < 3; attempt += 1) {
+                await page.mouse.move(sx, sy);
+                await page.mouse.down();
+                await page.mouse.move((sx + ex) / 2, (sy + ey) / 2, { steps: 12 });
+                await page.mouse.move(ex, ey, { steps: 12 });
+                await page.mouse.up();
+                await delay(1000);
+                const st = await page.evaluate(() => window.__pt.battleState()).catch(() => null);
+                rec.detail.deployedTroops = st ? st.allyTroops : null;
+                if (st && st.allyTroops > 0) break;
+            }
             // 自動代打（PROG-2-9707／9711）：開場按一次「自動」＝委任出兵＋每回合自動結束回合；只按一次，再按會跳到極速決戰
             // --no-auto-play 可改回逐回合手按結束回合
             let autoPlay = false;
