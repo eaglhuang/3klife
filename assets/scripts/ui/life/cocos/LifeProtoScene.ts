@@ -151,6 +151,16 @@ import lifeShopConsumeJson from '../../../../resources/data/life-shop-consume.js
 import lifeStorytellerJson from '../../../../resources/data/life-storyteller-listen.json';
 import lifeWorkshopJson from '../../../../resources/data/life-workshop-labor.json';
 import lifeMarketTradeJson from '../../../../resources/data/life-market-trade.json';
+import lifeBankExchangeJson from '../../../../resources/data/life-bank-exchange.json';
+import { midGrainPerGold } from '../../../core/economy/BankExchangeModel';
+import lifeGoldGrainRateJson from '../../../../resources/data/gold-grain-rate.provisional.json';
+
+/** 錢莊兌換規則（life-bank-exchange.json）；開關關著回 null */
+function bankExchangeRuleOf(venueId: string): Record<string, never> | null {
+    const file = lifeBankExchangeJson as { enabled: boolean; venues: Record<string, Record<string, never>> };
+    if (!file.enabled) return null;
+    return file.venues[venueId] ?? null;
+}
 
 /** 市場商鋪買賣規則（life-market-trade.json）；開關關著回 null，畫面與原本一樣 */
 function marketTradeRuleOf(venueId: string): Record<string, never> | null {
@@ -2182,7 +2192,8 @@ export class LifeProtoScene extends Component {
         const storyHere = !!storytellerRuleOf(venueId);
         const workHere = !!workshopRuleOf(venueId);
         const tradeHere = !!marketTradeRuleOf(venueId);
-        if (game || sellHere || stableHere || storyHere || workHere || tradeHere) {
+        const bankHere = !!bankExchangeRuleOf(venueId);
+        if (game || sellHere || stableHere || storyHere || workHere || tradeHere || bankHere) {
             const buttons: { label: string; onTap?: () => void }[] = [];
             if (game) buttons.push({ label: this.t('life.shop_game.play'), onTap: () => this.openShopGame(venueId) });
             // 雜貨鋪：「出售成品」入口（收購行情走 life-market-sell.json）
@@ -2190,7 +2201,7 @@ export class LifeProtoScene extends Component {
             // 雜貨鋪：「看市集」唯讀掛單看板（market.list.query）
             if (sellHere) buttons.push({ label: this.t('life.listing_board.title'), onTap: () => this.openListingBoard() });
             // 雜貨鋪：花錢吃東西（需店裡有人）與進去做菜（開關開著才有），與拖武將進店的小選單同一組按鈕
-            if (sellHere || consumeRuleOf(venueId) || storyHere || workHere || tradeHere) buttons.push(...this.venueChoiceButtons(this.actors.find((x) => x.arrived && x.sceneId === venueId) ?? null, venueId));
+            if (sellHere || consumeRuleOf(venueId) || storyHere || workHere || tradeHere || bankHere) buttons.push(...this.venueChoiceButtons(this.actors.find((x) => x.arrived && x.sceneId === venueId) ?? null, venueId));
             if (stableHere) buttons.push({ label: this.tOrZh('life.horse.title', '馬市'), onTap: () => this.openHorsePanel() });
             if (stableHere) buttons.push({ label: this.tOrZh('life.stable.title', '馬廄'), onTap: () => this.openStable() });
             // 臨時入口（PROG-2-12397）：大街不擺練習方塊後，行商議價等直接列在雜貨鋪選單
@@ -2272,7 +2283,29 @@ export class LifeProtoScene extends Component {
             out.push({ label: this.tOrZh('life.market_trade.shop', '逛街買東西'), onTap: () => this.openMarketTradeShop() });
             out.push({ label: this.tOrZh('life.market_trade.talk', '進去談買賣'), onTap: () => this.onMarketTalkHook() });
         }
+        if (bankExchangeRuleOf(venueId)) {
+            out.push({ label: this.tOrZh('life.bank.exchange', '換錢（金幣⇄糧草）'), onTap: () => this.showBankRateReference() });
+            out.push({ label: this.tOrZh('life.bank.talk', '進去談事'), onTap: () => this.onBankTalkHook() });
+        }
         return out;
+    }
+
+    /** 換錢：目前只顯示平時參考行情（取 gold-grain-rate 區間中間值），尚未實際移動府庫糧草 */
+    private showBankRateReference(): void {
+        const range = (lifeGoldGrainRateJson as { normalGrainPerGold: { min: number; max: number } }).normalGrainPerGold;
+        const rate = Math.floor(midGrainPerGold(range));
+        const msg = this.tOrZh('life.bank.rate', '參考行情：1 金 ≈ {0} 糧（平時 {1}～{2}，尚未實際兌換）')
+            .replace('{0}', String(rate)).replace('{1}', String(range.min)).replace('{2}', String(range.max));
+        services().event.emit('SHOW_TOAST', { message: msg, duration: 3 });
+    }
+
+    /** 進去談事：最簡佔位對話，不接府庫；玩法本體之後再做 */
+    private onBankTalkHook(): void {
+        this.openInfoPanel(SHOP_PANEL, {
+            title: this.t('life.scene.mkt_bank'),
+            body: this.tOrZh('life.bank.talk_body', '掌櫃：錢莊的帳目還在整理，改日再來談事吧。'),
+            buttons: [{ label: this.t('life.street_shop.close') }],
+        });
     }
 
     /** 逛街買東西：直接用雜貨鋪既有的商店面板與控制器（商品資料 grocery-shop.json），不另造 */
