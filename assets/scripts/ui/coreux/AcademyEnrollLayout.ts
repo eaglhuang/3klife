@@ -107,6 +107,7 @@ function enrollLandscape(f: UxFrame, v: AcademyEnrollView, out: UxItem[]): void 
     [0, 1].forEach((i) => {
         const name = v.lineageNames[i] ?? '';
         const lx = x + 20 + i * (lw + GAP_L);
+        out.push({ k: 'button', name: `AcLineage${i}`, action: 'lineage', style: 'row', label: '', x: lx, y: by + 50, w: lw, h: bottomH - 90 });
         out.push({ k: 'box', style: name ? 'rowOn' : 'row', x: lx, y: by + 50, w: lw, h: bottomH - 90 });
         out.push({ k: 'text', text: name || '（未選）', size: 26, color: name ? 'hi' : 'dim', align: 'center', x: lx, y: by + 50 + (bottomH - 90) / 2 - 18, w: lw, h: 36 });
     });
@@ -145,6 +146,7 @@ function enrollPortrait(f: UxFrame, v: AcademyEnrollView, out: UxItem[]): void {
     [0, 1].forEach((i) => {
         const name = v.lineageNames[i] ?? '';
         const lx = x + pad + 12 + i * (lw + GAP_P);
+        out.push({ k: 'button', name: `AcLineage${i}`, action: 'lineage', style: 'row', label: '', x: lx, y: by + 40, w: lw, h: 44 });
         out.push({ k: 'box', style: name ? 'rowOn' : 'row', x: lx, y: by + 40, w: lw, h: 44 });
         out.push({ k: 'text', text: name || '（未選）', size: 14, color: name ? 'hi' : 'dim', align: 'center', x: lx, y: by + 52, w: lw, h: 20 });
     });
@@ -184,6 +186,7 @@ function lineageLandscape(f: UxFrame, v: AcademyLineageView, out: UxItem[]): voi
     v.candidates.forEach((c, i) => {
         const cx = x + (i % cols) * (cw + GAP_L);
         const cy = gridY + Math.floor(i / cols) * (ch + GAP_L);
+        out.push({ k: 'button', name: `LinPick${i}`, action: `pick:${i}`, style: 'row', label: '', x: cx, y: cy, w: cw, h: ch });
         out.push({ k: 'box', style: c.focus ? 'rowOn' : 'row', x: cx, y: cy, w: cw, h: ch });
         const hd = Math.min(ch - 46, 72);
         avatar(out, c, cx + 14, cy + (ch - hd) / 2, hd);
@@ -227,14 +230,17 @@ function lineagePortrait(f: UxFrame, v: AcademyLineageView, out: UxItem[]): void
     const gridH = y + h - pad - bottomH - GAP_P - cy;
     const rows = Math.ceil(v.candidates.length / 2);
     // 不設上限：格子填滿可用高度，頭像放大到 96
-    const ch = (gridH - GAP_P * (rows - 1)) / rows;
+    // 卡片只裝頭像＋名字＋帶來什麼（派工 12/17 15:10：卡片太高、名字離頭像太遠）
+    const ch = Math.min((gridH - GAP_P * (rows - 1)) / rows, 132);
     v.candidates.forEach((c, i) => {
         const cx = x + pad + (i % 2) * (cw + GAP_P);
         const ry = cy + Math.floor(i / 2) * (ch + GAP_P);
+        out.push({ k: 'button', name: `LinPick${i}`, action: `pick:${i}`, style: 'row', label: '', x: cx, y: ry, w: cw, h: ch });
         out.push({ k: 'box', style: c.focus ? 'rowOn' : 'row', x: cx, y: ry, w: cw, h: ch });
-        const hd = Math.min(ch - 40, 96);
-        avatar(out, c, cx + (cw - hd) / 2, ry + 10, hd);
-        out.push({ k: 'text', text: c.name, size: 13, color: c.focus ? 'hi' : 'cream', bold: true, align: 'center', x: cx, y: ry + ch - 30, w: cw, h: 20 });
+        const hd = Math.min(ch - 64, 72);
+        avatar(out, c, cx + (cw - hd) / 2, ry + 8, hd);
+        out.push({ k: 'text', text: c.name, size: 13, color: c.focus ? 'hi' : 'cream', bold: true, align: 'center', x: cx, y: ry + 8 + hd + 4, w: cw, h: 20 });
+        out.push({ k: 'text', text: c.note, size: 11, color: 'dim', align: 'center', x: cx + 6, y: ry + 8 + hd + 26, w: cw - 12, h: 20, wrap: true });
     });
     const by = y + h - pad - bottomH;
     const rw = Math.round(iw * 0.36);
