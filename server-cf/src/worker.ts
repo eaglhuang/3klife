@@ -35,6 +35,7 @@ import { runAlertChecks } from './ops/Alerts';
 
 export { PlayerAuthority } from './do/PlayerAuthority';
 import { CRON_REGRANT, SERVICE_NAME } from './constants';
+import { allowedOrigin, preflightResponse, withCors } from './cors';
 
 
 /** 測試可替換的依賴（正式環境用預設值） */
@@ -233,6 +234,13 @@ async function handleApi(path: string, req: Request, env: Env, deps: WorkerDeps,
 }
 
 export async function route(req: Request, env: Env, deps: WorkerDeps = defaultDeps): Promise<Response> {
+    // 跨來源（PROG-2-12501）：預檢直接回；其他回應補標頭
+    const origin = allowedOrigin(req.headers.get('origin'), env);
+    if (req.method === 'OPTIONS') return preflightResponse(origin);
+    return withCors(await routeInner(req, env, deps), origin);
+}
+
+async function routeInner(req: Request, env: Env, deps: WorkerDeps): Promise<Response> {
     const now = deps.clock.now();
     const url = new URL(req.url);
     const path = url.pathname.replace(/\/+$/, '') || '/';
