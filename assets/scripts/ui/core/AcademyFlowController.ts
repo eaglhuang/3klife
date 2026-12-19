@@ -703,11 +703,16 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._deck = base.every((uid) => uid === null) ? preferredMentorDeck(this._candidates, this._ancestorUidSet()) : base;
     }
 
-    /** 本次上場的支援卡（教官槽位裡 uid 帶支援卡前綴者）；羈絆值取該卡的 schoolMentorBond 現值 */
+    /**
+     * 本次上場的支援卡（教官槽位裡 uid 帶支援卡前綴者）。
+     * bondKey 用入學時寫進教官槽的 generalId（與 _buildSnapshot 同一算法），一起訓練累積的羈絆才推得動事件鏈（PROG-2-12504）。
+     */
     private _supportBondMentors(): SupportBondMentor[] {
+        const ancestors = this._ancestors as Set<string>;
         return this._chosenMentors()
-            .filter((c) => c.uid.startsWith(SUPPORT_MENTOR_UID_PREFIX))
-            .map((c) => ({ cardId: c.uid.slice(SUPPORT_MENTOR_UID_PREFIX.length), bondKey: c.sourceGeneralId }));
+            .map((c, i) => ({ c, i }))
+            .filter(({ c }) => c.uid.startsWith(SUPPORT_MENTOR_UID_PREFIX))
+            .map(({ c, i }) => ({ cardId: c.uid.slice(SUPPORT_MENTOR_UID_PREFIX.length), bondKey: this._mentorDef(c, i, ancestors).generalId }));
     }
 
     private _chosenMentors(): MentorCard[] {

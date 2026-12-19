@@ -5503,6 +5503,8 @@
   "ui.academy.stage.course.empty": "教官なし",
   "ui.academy.stage.course.more": "+{0}",
   "ui.academy.stage.course.rainbow": "虹",
+  "ui.academy.stage.course.friendship": "友情トレーニング",
+  "ui.academy.stage.mentor.bond": "絆 {0}",
   "ui.academy.stage.hint.tap": "一度押すと予測、もう一度で開始",
   "ui.academy.stage.hint.rainbow": "虹の輪が出た！好機だ",
   "ui.academy.stage.hint.selected": "もう一度で{0}の修練：予測 +{1}、失敗率 {2}%",

@@ -5567,6 +5567,8 @@
   "ui.academy.stage.course.empty": "No mentor",
   "ui.academy.stage.course.more": "+{0}",
   "ui.academy.stage.course.rainbow": "Rainbow",
+  "ui.academy.stage.course.friendship": "Friendship",
+  "ui.academy.stage.mentor.bond": "Bond {0}",
   "ui.academy.stage.hint.tap": "Tap a course to preview, tap again to start",
   "ui.academy.stage.hint.rainbow": "A rainbow circle! Seize it",
   "ui.academy.stage.hint.selected": "Tap again to train {0}: +{1} expected, fail {2}%",

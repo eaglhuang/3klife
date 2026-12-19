@@ -107,6 +107,50 @@ export interface SupportBondSettleResult<T extends SupportBondSnapshotLike> {
     readonly steps: readonly BondChainStep[];
 }
 
+/** 支援卡羈絆上限（與課程站好感同一刻度 0～100） */
+export const SUPPORT_BOND_MAX = 100;
+
+interface BondSlotLike {
+    bond?: unknown;
+    readonly [key: string]: unknown;
+}
+
+function slotList(payload: Readonly<Record<string, unknown>>, key: 'supportCards' | 'mentors', idField: 'cardId' | 'generalId'): BondSlotLike[] {
+    const list = payload[key];
+    return Array.isArray(list) ? (list as BondSlotLike[]).filter((c) => !!c && typeof c[idField] === 'string') : [];
+}
+
+function finiteBond(v: unknown): number {
+    return typeof v === 'number' && Number.isFinite(v) ? v : 0;
+}
+
+/** 這張卡一起訓練累積羈絆的那一格：站課支援卡（supportCards，cardId）或帶入的教官槽（mentors，generalId＝bondKey） */
+function trainingSlotOf(
+    payload: { supportCards: BondSlotLike[]; mentors: BondSlotLike[] }, mentor: SupportBondMentor,
+): BondSlotLike | undefined {
+    return payload.supportCards.find((c) => c.cardId === mentor.cardId) ?? payload.mentors.find((m) => m.generalId === mentor.bondKey);
+}
+
+/** 把改過的格子按原順序放回（原陣列裡不合格的項目原樣保留） */
+function mergeSlots(original: readonly unknown[], edited: readonly BondSlotLike[], idField: 'cardId' | 'generalId'): unknown[] {
+    let i = 0;
+    return original.map((item) => {
+        const ok = !!item && typeof (item as BondSlotLike)[idField] === 'string';
+        return ok && i < edited.length ? edited[i++] : item;
+    });
+}
+
+/**
+ * 這張支援卡目前的羈絆點數：一起訓練累積在課程站那一格（supportCards／mentors 的 bond），
+ * 事件另有 schoolMentorBond[bondKey]，取較大者。
+ * （PROG-2-12504：原本只讀 schoolMentorBond，一起訓練加的羈絆不會推進事件鏈）
+ */
+export function supportBondPointsOf(snapshot: SupportBondSnapshotLike, mentor: SupportBondMentor): number {
+    const payload = snapshot.gimmickStatePayload;
+    const slot = trainingSlotOf({ supportCards: slotList(payload, 'supportCards', 'cardId'), mentors: slotList(payload, 'mentors', 'generalId') }, mentor);
+    return Math.max(snapshot.schoolMentorBond?.[mentor.bondKey] ?? 0, finiteBond(slot?.bond));
+}
+
 /** 已播事件 id 清單（容錯：非陣列或非字串一律忽略） */
 export function firedSupportBondIds(payload: Readonly<Record<string, unknown>>): string[] {
     const raw = payload[SUPPORT_BOND_FIRED_KEY];
@@ -125,7 +169,7 @@ export function settleSupportBondStep<T extends SupportBondSnapshotLike>(
 ): SupportBondSettleResult<T> {
     if (!config.enabled || mentors.length === 0) return { snapshot, steps: [] };
     const bondByCard: Record<string, number> = {};
-    for (const m of mentors) bondByCard[m.cardId] = snapshot.schoolMentorBond?.[m.bondKey] ?? 0;
+    for (const m of mentors) bondByCard[m.cardId] = supportBondPointsOf(snapshot, m);
     const fired = firedSupportBondIds(snapshot.gimmickStatePayload);
     const due = listDueBondEvents(mentors.map((m) => m.cardId), bondByCard, fired, config);
     if (due.length === 0) return { snapshot, steps: [] };
@@ -133,20 +177,39 @@ export function settleSupportBondStep<T extends SupportBondSnapshotLike>(
     const stats = {} as AcademyStats;
     for (const k of ACADEMY_STAT_KEYS) stats[k] = snapshot.stats[k] ?? 0;
     const bonds: Record<string, number> = { ...(snapshot.schoolMentorBond ?? {}) };
+    const payload = snapshot.gimmickStatePayload;
+    const slots = {
+        supportCards: slotList(payload, 'supportCards', 'cardId').map((c) => ({ ...c })),
+        mentors: slotList(payload, 'mentors', 'generalId').map((c) => ({ ...c })),
+    };
+    let slotsTouched = false;
     const nextFired = [...fired];
     for (const { cardId, step } of due) {
         for (const [k, v] of Object.entries(step.statGain) as Array<[AcademyStatKey, number]>) {
             addAcademyStatCapped(stats, k, v); // 超過單項或總量上限的部分被夾掉（與訓練同規則）
         }
         const mentor = mentors.find((m) => m.cardId === cardId);
-        if (mentor && step.bondGain !== 0) bonds[mentor.bondKey] = (bonds[mentor.bondKey] ?? 0) + step.bondGain;
+        if (mentor && step.bondGain !== 0) {
+            const slot = trainingSlotOf(slots, mentor);
+            // 帶入的卡：羈絆加在課程站那一格（訓練與彩圈看這格），上限 100；找不到格子才沿用 schoolMentorBond
+            if (slot) {
+                slot.bond = Math.min(SUPPORT_BOND_MAX, Math.max(finiteBond(slot.bond), bonds[mentor.bondKey] ?? 0) + step.bondGain);
+                slotsTouched = true;
+            } else bonds[mentor.bondKey] = (bonds[mentor.bondKey] ?? 0) + step.bondGain;
+        }
         nextFired.push(step.eventId);
     }
     const snapshotNext = {
         ...snapshot,
         stats,
         schoolMentorBond: bonds,
-        gimmickStatePayload: { ...snapshot.gimmickStatePayload, [SUPPORT_BOND_FIRED_KEY]: nextFired },
+        gimmickStatePayload: {
+            ...snapshot.gimmickStatePayload,
+            // 只回寫原本就有的陣列，不新增欄位
+            ...(slotsTouched && Array.isArray(payload.supportCards) ? { supportCards: mergeSlots(payload.supportCards, slots.supportCards, 'cardId') } : {}),
+            ...(slotsTouched && Array.isArray(payload.mentors) ? { mentors: mergeSlots(payload.mentors, slots.mentors, 'generalId') } : {}),
+            [SUPPORT_BOND_FIRED_KEY]: nextFired,
+        },
     } as T;
     return { snapshot: snapshotNext, steps: due.map((d) => d.step) };
 }

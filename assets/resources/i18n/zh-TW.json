@@ -5569,6 +5569,8 @@
   "ui.academy.stage.course.empty": "無教官",
   "ui.academy.stage.course.more": "+{0}",
   "ui.academy.stage.course.rainbow": "彩圈",
+  "ui.academy.stage.course.friendship": "友情訓練",
+  "ui.academy.stage.mentor.bond": "羈絆 {0}",
   "ui.academy.stage.hint.tap": "點一下課程看預估，再點一次開始",
   "ui.academy.stage.hint.rainbow": "彩圈出現了！抓緊機會",
   "ui.academy.stage.hint.selected": "再點一次開始{0}訓練：預估 +{1}，失敗率 {2}%",
