@@ -808,12 +808,15 @@ export class LifeProtoScene extends Component {
     }
 
     private buildPlaceholder(): void {
-        this.placeholder = makeBox(this.node, 'LifePlaceholder', new Color(58, 64, 82, 255));
+        // 施工中佔位：改成與大廳一致的暖棕底＋金邊，不再是大片深藍色塊
+        this.placeholder = makeBox(this.node, 'LifePlaceholder', new Color(122, 88, 40, 255));
         this.placeholder.on(Node.EventType.TOUCH_START, () => undefined);
         this.placeholder.on(Node.EventType.TOUCH_END, () => undefined);
-        this.placeholderTitle = makeLabel(this.placeholder, 'Title', 44, new Color(255, 255, 255, 255));
+        const frame = makeBox(this.placeholder, 'Frame', new Color(44, 30, 18, 235));
+        frame.setSiblingIndex(0);
+        this.placeholderTitle = makeLabel(this.placeholder, 'Title', 44, new Color(255, 240, 210, 255));
         this.placeholderTag = makeLabel(this.placeholder, 'Tag', 36, new Color(255, 214, 120, 255));
-        this.placeholderHint = makeLabel(this.placeholder, 'Hint', 26, new Color(190, 200, 220, 255));
+        this.placeholderHint = makeLabel(this.placeholder, 'Hint', 26, new Color(220, 200, 160, 255));
         this.placeholder.active = false;
         this.sceneLineBg = makeBox(this.node, 'SceneLineBg', LABEL_BACKING_COLOR);
         this.sceneLineBg.active = false;
@@ -1970,6 +1973,8 @@ export class LifeProtoScene extends Component {
         }
         // 全屏蓋板
         placeBox(this.placeholder, -w / 2, -h / 2, w, h);
+        const frameNode = this.placeholder.getChildByName('Frame');
+        if (frameNode) placeBox(frameNode, 6, 6, w - 12, h - 12);
         fitLabel(this.placeholderTitle, w, h * 0.12, 0);
         this.placeholderTitle.node.setPosition(0, h * 0.56, 0);
         fitLabel(this.placeholderTag, w, h * 0.1, 0);
