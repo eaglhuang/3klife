@@ -8,17 +8,14 @@
  *  3. 退出鈕位移：以第一次記錄的基準位置計算，重複呼叫結果不變（冪等），避免 `_onAfterBuildReady` 重入時累加。
  */
 
-/**
- * 結束回合二次確認的有效秒數（真實時間）。戰場加速會把 scheduleOnce 一起加快（x2 時原本 3 秒只剩 1.5 秒），
- * 所以時限由 isExpired 比對時鐘，不走引擎排程（PROG-2-11162）。
- */
-export const END_TURN_CONFIRM_TIMEOUT_SEC = 6;
-
 export type EndTurnPressResult = 'show-hint' | 'end-turn';
 
+/**
+ * 結束回合二次確認狀態：不逾時（裁決：提示留到玩家做別的操作才收）。
+ * 收起的時機由元件負責：部署、施放技能、換回合、戰鬥結束、點提示本身。
+ */
 export class EndTurnConfirmState {
     private _confirming = false;
-    private _expiresAtMs = 0;
 
     /** 提示是否處於顯示中（等待第二次確認） */
     public get confirming(): boolean {
@@ -30,19 +27,13 @@ export class EndTurnConfirmState {
      * - 需要確認、鈕未鎖、目前未在確認中 → 'show-hint'（進入確認狀態）
      * - 其餘情況（已無可做的事、已在確認中按第二次）→ 'end-turn'（同時清除確認狀態）
      */
-    public onEndTurnPress(input: { locked: boolean; needsConfirm: boolean; nowMs?: number }): EndTurnPressResult {
+    public onEndTurnPress(input: { locked: boolean; needsConfirm: boolean }): EndTurnPressResult {
         if (!this._confirming && !input.locked && input.needsConfirm) {
             this._confirming = true;
-            this._expiresAtMs = (input.nowMs ?? Date.now()) + END_TURN_CONFIRM_TIMEOUT_SEC * 1000;
             return 'show-hint';
         }
         this._confirming = false;
         return 'end-turn';
-    }
-
-    /** 確認中且真實時間已超過時限 */
-    public isExpired(nowMs: number): boolean {
-        return this._confirming && nowMs >= this._expiresAtMs;
     }
 
     /** 點提示取消、逾時或外部重置時呼叫 */
