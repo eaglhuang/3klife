@@ -13,8 +13,8 @@ import { UxPage, type UxPageSize } from './UxPage';
 
 /** 總開關：預設關 */
 export const ACADEMY_SESSION_COREUX_ON = false;
-/** 學府上課直屏旗標：預設關；關閉時 LobbyScene 走原 ui-spec 畫面，行為不變 */
-export const ACADEMY_SESSION_PORTRAIT_ON = false;
+/** 學府上課直屏旗標：預設開（第40版無頭驗收通過）；關閉時 LobbyScene 走原 ui-spec 畫面，行為不變 */
+export const ACADEMY_SESSION_PORTRAIT_ON = true;
 
 export interface AcademySessionPageHost {
     /** 從現有修業狀態取要顯示的內容 */
