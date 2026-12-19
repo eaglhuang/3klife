@@ -13724,26 +13724,52 @@
       "uid": "bian-fu-ren",
       "name": "卞夫人",
       "standing": {
-        "status": "integrated",
+        "status": "review-pending",
         "history": [
           {
             "version": "0002",
             "file": "standing/bian_fu_ren__卞夫人__standing_0002.png",
             "status": "integrated"
+          },
+          {
+            "version": "0003",
+            "file": "standing/bian_fu_ren__卞夫人__standing_0003.png",
+            "status": "review-pending",
+            "sha256": "da2408988b0d6914d35a39f15499e70fb6db271ba5f1435ea22ad71ff3bddc52",
+            "canvas": "1024x1536 RGBA",
+            "method": "Image generation redraw",
+            "source": "standing/bian_fu_ren__卞夫人__standing_0002.png",
+            "note": "依使用者指出右手臂缺失而重繪；雙臂完整，持握匕首，候選待總PM審核。"
           }
         ],
-        "activeVersion": "0002"
+        "activeVersion": "0003"
       },
       "avatar": {
-        "status": "integrated",
+        "status": "review-pending",
         "history": [
           {
             "version": "0002",
             "file": "avatars/bian_fu_ren__卞夫人__avatar_0002.png",
             "status": "integrated"
+          },
+          {
+            "version": "0003",
+            "file": "avatars/bian_fu_ren__卞夫人__avatar_0003.png",
+            "status": "review-pending",
+            "sha256": "bc5d068cd0dbc137e063187af844620cf887cf5dde52c8f97bc1109a308e8c00",
+            "canvas": "400x400 RGBA",
+            "sourceStanding": "standing/bian_fu_ren__卞夫人__standing_0003.png",
+            "cropBox": {
+              "x": 312,
+              "width": 400,
+              "y": 0,
+              "height": 400
+            },
+            "method": "crop-only; original pixels; no redraw, resampling, rotation, or retouch",
+            "note": "由 standing_0003 純裁切；頭部水平置中，下緣到肩線。"
           }
         ],
-        "activeVersion": "0002"
+        "activeVersion": "0003"
       },
       "smallAvatar": {
         "activeVersion": "0001",
@@ -13764,7 +13790,7 @@
       },
       "battle": {
         "status": "review-pending",
-        "activeVersion": "0001",
+        "activeVersion": "0002",
         "history": [
           {
             "version": "0001",
@@ -13776,6 +13802,38 @@
             "poseLabel": "前踏斜架，抬手示令",
             "sourceStanding": "standing/bian_fu_ren__卞夫人__standing_0002.png",
             "note": "延續卞夫人深藍、金繡與暖橘內襯；輕甲直劍、前踏示令姿勢，候選待審。"
+          },
+          {
+            "version": "0002",
+            "file": "battle/bian_fu_ren__卞夫人__battle_0002.png",
+            "status": "review-pending",
+            "sha256": "286946a58cf0231e663d39c7a0be2ae20ad1259308dce6c0db79eb0d71fc62c8",
+            "canvas": "1024x1536 RGBA",
+            "weaponClass": "dagger",
+            "sourceStanding": "standing/bian_fu_ren__卞夫人__standing_0003.png",
+            "note": "戰鬥姿勢候選，雙臂與握持關係清楚，匕首反握，待總PM審核。"
+          }
+        ]
+      },
+      "bust": {
+        "activeVersion": "0001",
+        "status": "review-pending",
+        "history": [
+          {
+            "version": "0001",
+            "file": "bust/bian_fu_ren__卞夫人__bust_0001.png",
+            "status": "review-pending",
+            "sha256": "9ba142012f657a418d691d4565e5aa461a36d4fcb86a399686ff8f98c5da32f5",
+            "canvas": "640x500 RGBA",
+            "sourceStanding": "standing/bian_fu_ren__卞夫人__standing_0003.png",
+            "cropBox": {
+              "x": 192,
+              "width": 640,
+              "y": 0,
+              "height": 500
+            },
+            "method": "crop-only; original pixels; no redraw, resampling, rotation, or retouch",
+            "note": "由 standing_0003 純裁切；下緣到完整胸部底線。"
           }
         ]
       }
