@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-20",
   "conventions": {
     "filename": "{uid}__{traditionalName}__{kind}_{version:04}.png",
     "kinds": [
@@ -5307,6 +5307,29 @@
             "pose": "B",
             "sha256": "cf78f73ab14a2b9580bebcca4c41221dc4060844d96b9df2ed1ff0dca3ec885f",
             "canvas": "1024x1536 RGBA"
+          }
+        ]
+      },
+      "bust": {
+        "activeVersion": "0001",
+        "status": "review-pending",
+        "history": [
+          {
+            "version": "0001",
+            "file": "bust/guo_jia__郭嘉__bust_0001.png",
+            "status": "review-pending",
+            "sha256": "6611c8ec6d41da8e6dbc4b68f10d7517458e1617368727e8295c82ec49fd2ce4",
+            "canvas": "844x560 RGBA",
+            "sourceStandingFile": "standing/guo_jia__郭嘉__standing_0003.png",
+            "sourceStandingSha256": "0e03e4c60d01c8efd56bc0ba7bf03df076a8341e20afacf4f96b9236757e2de8",
+            "method": "crop-only; no redraw, rotation, resize or retouch",
+            "cropBox": {
+              "x": 180,
+              "y": 0,
+              "width": 844,
+              "height": 560
+            },
+            "note": "由核定 standing_0003 純裁切；頭部在 250px 縮圖水平置中，胸部下緣完整；書卷在原圖右側畫框邊緣自然截出。原像素高度 560px，低於 PM 曾提及約 800px 偏好，待審核。"
           }
         ]
       },
