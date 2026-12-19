@@ -1,7 +1,7 @@
 {
   "schema": "life-bank-exchange.v1",
   "status": "provisional",
-  "enabled": false,
+  "enabled": true,
   "note": "錢莊存取／兌換入口（PM 12/18）：點錢莊建築→二選一：換錢（金幣⇄糧草，沿用 gold-grain-rate.provisional.json 的平時區間取中間值，不另造匯率；目前只顯示參考行情，尚未實際移動府庫）／進去談事（hook，玩法本體未做）。開關預設關。",
   "venues": {
     "mkt_bank": {}
