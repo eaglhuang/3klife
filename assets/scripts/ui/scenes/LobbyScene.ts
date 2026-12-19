@@ -16,6 +16,8 @@ import { buildAcademyRunRecapText } from '../../core/systems/nurture/AcademyRunR
 import { getAcademyRival } from '../../core/systems/nurture/AcademyRival';
 import { academyRunCountersOf, settleAcademyAchievements } from '../../core/systems/nurture/AcademyAchievementSettle';
 import type { AcademyGrade } from '../../core/systems/nurture/AcademyGraduation';
+import { applyFinalAllocToGeneral, applyOugiFallback, finalAllocStateFor, generalStatsOf, resolveOugiFor } from '../../core/systems/nurture/AcademyFinalAllocApply';
+import { openAcademyFinalAllocOverlay } from '../core/AcademyFinalAllocOverlay';
 import { SceneLoadProgress, sceneLoadState } from '../../shared/SceneLoadProgress';
 import { LobbyMountScheduler, normalizeLobbyMountConfig, type LobbyMountConfig, type LobbyMountEntry, type LobbyMountEnv } from '../core/LobbyMountScheduler';
 import { isUsableLobbyLeadFrame, presentLobbyLead } from '../core/LobbyLeadPresentation';
@@ -1910,6 +1912,37 @@ export class LobbyScene extends Component {
                 grantTactic: async (generalId, tacticId) => !isApiFail(await services().api.cmd('skill.grant', {
                     holder: { kind: 'general', id: generalId }, skillIds: [tacticId], source: 'academy',
                 }, { idemKey: `skill.grant:academy-buy:${generalId}:${tacticId}` })),
+            },
+            // 期末加點（PROG-2-12508）：結業寫回後先跳加點畫面，確定後套用加點與奧義並存檔
+            finalAlloc: async (result) => {
+                const general = result.general;
+                const state = finalAllocStateFor(general);
+                const ougi = resolveOugiFor(general, result.grade);
+                if (state.totalPoints <= 0 && !ougi.unlocked) return null;
+                const chosen = await openAcademyFinalAllocOverlay(this.node, {
+                    stats: generalStatsOf(general), state, ougi,
+                    lookup: (key: string): string => services().i18n.t(key),
+                    skillName: (id) => skillNameOf(id) ?? id,
+                });
+                const applied = applyFinalAllocToGeneral(general, chosen, result.grade);
+                let finalGeneral = applied.general;
+                if (applied.innateUpgradeSkillId) {
+                    // 固有技能升級走技能 API；升不了（經驗門檻等）改給專屬奧義，兩者都不行才記警告並提示原因
+                    const res = await services().api.cmd('skill.upgrade', {
+                        holder: { kind: 'general', id: general.id }, skillId: applied.innateUpgradeSkillId,
+                    }, { idemKey: `skill.upgrade:academy-ougi:${general.id}:${applied.innateUpgradeSkillId}` });
+                    if (isApiFail(res)) {
+                        const fb = applyOugiFallback(finalGeneral);
+                        if (fb.applied) {
+                            finalGeneral = fb.general;
+                        } else {
+                            console.warn('[LobbyScene] 學府奧義：固有升級失敗且無專屬奧義', res.reason);
+                            services().event.emit('SHOW_TOAST', { message: services().i18n.t('ui.academy.finalalloc.ougi.locked_no_skill'), duration: 3 });
+                        }
+                    }
+                }
+                const saved = await services().session.saveAcademyFinalAllocGeneral(finalGeneral);
+                return saved ? finalGeneral : null;
             },
         });
         await this._academyGraduation.mount();
