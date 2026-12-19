@@ -30,6 +30,8 @@ import { UnitRenderer } from "./UnitRenderer";
 import { SceneBackground } from "./SceneBackground";
 import { Camera, view } from "cc";
 import { BattleStartupInputGate } from './BattleStartupInputGate';
+import { BattleRotateGate } from './BattleRotateGate';
+import { peekOrientationManager } from '../../ui/core/OrientationManager';
 import { loadDamageFonts, prewarmVfxPools, prewarmBattleAudioClips, loadEncounter, loadEnemyScale, createGeneral, loadGeneralConfig, buildUltimateSkills, buildTacticSummary, loadBattleSkillMetadata, buildBattleHandLoadout, buildTallyCards, resolveBattleSortieInput, buildOrderLoyalty, playerPowerOfGeneral } from './BattleSceneLoader';
 import { warmBattleShaders } from './BattleShaderWarmup';
 import { BattleSkillTargetingFlow } from './BattleSkillTargetingFlow';
@@ -185,13 +187,36 @@ export class BattleScene extends Component {
   /** 載入期間擋住尚看不見、事件也還沒訂閱的 HUD 按鈕（PROG-2-11130） */
   private _startupGate: BattleStartupInputGate | null = null;
 
+  /** 直拿手機時的「請轉橫」整頁提醒 */
+  private _rotateGate: BattleRotateGate | null = null;
+
   onLoad(): void {
+    // 戰場固定橫屏：方向管理器已啟用時鎖橫，離場在 onDestroy 解開
+    peekOrientationManager()?.pushLock('battle', 'landscape');
     const canvas = this.getCanvasNode();
     if (!canvas) return;
     // 不停用 Canvas：子元件仍需初始化，但範例 HUD 不得先曝光或接受點擊。
     this._startupOpacity = canvas.getComponent(UIOpacity) ?? canvas.addComponent(UIOpacity);
     this._startupOpacity.opacity = 0;
     this._startupGate = BattleStartupInputGate.attach(canvas);
+    this._rotateGate = BattleRotateGate.attach(canvas);
+  }
+
+  /** 直拿手機時停在這裡：載入、戰鬥計時與教學都等轉橫才開始 */
+  private async _waitForLandscape(): Promise<void> {
+    if (!this._rotateGate?.blocking) return;
+    // 等待時間不算進載入閘門的存活上限，轉橫後重掛
+    this._startupGate?.release();
+    const shown = this._startupOpacity;
+    if (shown) shown.opacity = 255;
+    // 按「先不打」就離場；這裡還沒開打，不算「戰後回大廳」
+    await this._rotateGate.waitForLandscape(() => {
+      services().scene.switchScene(this._resolveBattleParams().entrySource === 'qa' ? SceneName.Login : SceneName.Lobby);
+    });
+    const hidden = this._startupOpacity;
+    if (hidden) hidden.opacity = 0;
+    const canvas = this.getCanvasNode();
+    if (canvas) this._startupGate = BattleStartupInputGate.attach(canvas);
   }
 
   async start(): Promise<void> {
@@ -208,6 +233,7 @@ export class BattleScene extends Component {
       services().initialize(this.node);
       // 不經大廳直接進戰場（登入直進、試玩、直接載場景）時語系字串還沒載入，t(key) 會回傳鍵名（PROG-2-10124）；失敗只警告，與大廳一致
       await services().i18n.ensureLoaded().catch((e) => UCUFLogger.warn(LogCategory.BATTLE, "[BattleScene] 語系字串載入失敗", e));
+      await this._waitForLandscape();
       installBattleSfxGate(); // PROG-2-9481：所有音效走同一個節流閘門
       installBattleButtonFeedback(this.getCanvasNode()); // PROG-2-11206：全部按鈕的點擊音與按壓回饋只在這裡掛
       // ensureGlobalDevOverlay(); // 解耦移除
@@ -715,6 +741,7 @@ export class BattleScene extends Component {
   }
 
   onDestroy(): void {
+    peekOrientationManager()?.popLock('battle');
     uninstallBattleSfxGate();
     releaseQaGlobals(globalThis as unknown as Record<string, unknown>, this._qaOwnedGlobals);
     uninstallBattleButtonFeedback();
