@@ -1,0 +1,19 @@
+{
+  "schema": "life-shop-consume.v1",
+  "status": "provisional",
+  "note": "生活圈店面消費模板（PM 12/18）：花費、效果、每季次數上限、店型（food 吃東西／tea 品茶）。友誼不變。金幣＝黃金。數值 provisional，PM 可改。",
+  "shops": {
+    "mkt_grocery": {
+      "kind": "food",
+      "goldCost": 15,
+      "moodDelta": 1,
+      "perSeasonLimit": 3
+    },
+    "mkt_teahouse": {
+      "kind": "tea",
+      "goldCost": 10,
+      "moodDelta": 1,
+      "perSeasonLimit": 3
+    }
+  }
+}
