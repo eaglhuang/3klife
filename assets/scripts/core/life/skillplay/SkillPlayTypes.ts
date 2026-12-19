@@ -12,11 +12,15 @@
 import type { PracticeGameId, PracticeOutcome } from '../LifeSkillPracticeEngine';
 
 /** 圖案在畫面上的角色：背景、操作物件、目標物、回饋特效 */
+import type { DragInput } from './SkillPlayDrag';
+
 export type ArtSlot = 'background' | 'tool' | 'target' | 'feedback';
 
 /** 向量圖形庫（由 ui/life/cocos/SkillPlayShapes.ts 以 Graphics 繪製） */
 export type VectorShapeId =
     | 'noodle_pull' | 'puppet_cue'
+    | 'drag_area' | 'rx_slip' | 'herb_icon' | 'steelyard_beam' | 'steelyard_pan' | 'steelyard_weight'
+    | 'stool_top' | 'mortise' | 'tenon_piece' | 'knock_meter'
     | 'tea_table' | 'teapot' | 'tea_leaf' | 'thermo' | 'thermo_band' | 'tea_cup' | 'steam'
     | 'smithy_wall' | 'anvil' | 'iron_bar' | 'hammer' | 'furnace' | 'spark' | 'heat_gauge'
     | 'pond' | 'bobber' | 'fish_shadow' | 'ripple' | 'catch_gauge' | 'lane'
@@ -89,11 +93,11 @@ export interface ArtPart {
     readonly labelKey?: string;
 }
 
-/** 玩家操作鈕：tap＝點一下，hold＝按住（按下 down=true、放開 down=false） */
+/** 玩家操作鈕：tap＝點一下，hold＝按住（按下 down=true、放開 down=false），drag＝拖曳（走 drag()，不走 press） */
 export interface PlayControl {
     readonly id: string;
     readonly labelKey: string;
-    readonly kind: 'tap' | 'hold';
+    readonly kind: 'tap' | 'hold' | 'drag';
     readonly shape: VectorShapeId;
     readonly fx: number;
     readonly fy: number;
@@ -145,6 +149,8 @@ export interface PlayResult {
 export interface SkillPlayInstance {
     tick(dtSec: number): void;
     press(controlId: string, down: boolean): void;
+    /** kind='drag' 的控制區才會呼叫 */
+    drag?(controlId: string, input: DragInput): void;
     view(): PlayView;
     finished(): boolean;
     /** 尚未結束回傳 null */

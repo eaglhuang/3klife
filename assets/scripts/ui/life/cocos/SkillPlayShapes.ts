@@ -589,6 +589,61 @@ const DRAW_BASE: Partial<Record<VectorShapeId, (g: G, w: number, h: number, s: S
         const gx = w * (0.08 + 0.84 * 0.8);
         line(g, col(80, 220, 120), 4, gx, h * 0.04, gx, h * 0.96);
     },
+    /** 整塊可拖曳區：不畫任何東西，只接手指 */
+    drag_area: () => undefined,
+    rx_slip: (g, w, h) => {
+        fillRect(g, col(240, 228, 196), 0, 0, w, h, 8);
+        line(g, col(170, 60, 50), 3, w * 0.08, h * 0.84, w * 0.92, h * 0.84);
+    },
+    herb_icon: (g, w, h, s) => {
+        const c = tintColor(s.tint === 'none' ? 'item0' : s.tint);
+        for (const [x, y, r] of [[0.36, 0.42, 0.24], [0.64, 0.44, 0.22], [0.5, 0.66, 0.2]] as const) fillCircle(g, c, w * x, h * y, Math.min(w, h) * r);
+    },
+    steelyard_beam: (g, w, h, s) => {
+        const d = (s.value - 0.5) * h * 0.9;
+        line(g, s.tint === 'good' ? col(250, 220, 110) : col(190, 140, 80), 7, 0, h * 0.5 - d, w, h * 0.5 + d);
+        line(g, col(220, 220, 220), 3, w * 0.34, h * 0.5 - d * 0.32, w * 0.34, h);
+        for (let i = 0; i < 6; i++) { const x = w * (0.49 + 0.093 * i); const y = h * 0.5 - d + 2 * d * (x / w); line(g, col(70, 45, 25), 2, x, y - 6, x, y + 6); }
+    },
+    steelyard_pan: (g, w, h, s) => {
+        line(g, col(220, 220, 220), 2, w * 0.1, h * 0.35, w * 0.5, h);
+        line(g, col(220, 220, 220), 2, w * 0.9, h * 0.35, w * 0.5, h);
+        fillPoly(g, col(200, 160, 80), [[0, h * 0.35], [w, h * 0.35], [w * 0.8, h * 0.1], [w * 0.2, h * 0.1]]);
+        if (s.value > 0) fillEllipse(g, tintColor(s.tint === 'none' ? 'item0' : s.tint), w / 2, h * 0.38, w * (0.12 + 0.26 * s.value), h * (0.05 + 0.14 * s.value));
+    },
+    steelyard_weight: (g, w, h) => {
+        line(g, col(220, 220, 220), 2, w / 2, h, w / 2, h * 0.7);
+        fillCircle(g, col(110, 110, 120), w / 2, h * 0.38, Math.min(w, h) * 0.45);
+    },
+    stool_top: (g, w, h) => {
+        fillRect(g, col(200, 147, 90), 0, h * 0.2, w, h * 0.7, 6);
+        line(g, col(150, 105, 60), 3, w * 0.03, h * 0.55, w * 0.97, h * 0.55);
+    },
+    mortise: (g, w, h) => {
+        g.strokeColor = col(255, 235, 190, 150); g.lineWidth = 3; g.roundRect(2, 2, w - 4, h - 4, 6); g.stroke();
+    },
+    /** 帶榫頭的料：value＝轉向/4（0＝榫頭朝上，順時針），value2＝1 是橫檔；鬆＝tint bad、緊＝good */
+    tenon_piece: (g, w, h, s) => {
+        const body = s.tint === 'good' ? col(215, 165, 95) : s.tint === 'bad' ? col(185, 120, 80) : col(200, 147, 90);
+        const tip = col(70, 45, 20);
+        const r = Math.round(s.value * 4) % 4;
+        const cx = w / 2; const cy = h / 2;
+        const bar = s.value2 > 0.5;
+        const long = bar ? w * 0.9 : h * 0.8;
+        const short = bar ? h * 0.3 : w * 0.4;
+        const vertical = bar ? r % 2 === 1 : r % 2 === 0;
+        const bw = vertical ? short : long; const bh = vertical ? long : short;
+        fillRect(g, body, cx - bw / 2, cy - bh / 2, bw, bh, 4);
+        if (bar) return;
+        const e = long / 2; const t = short * 0.5;
+        const [tx, ty] = r === 0 ? [cx, cy + e] : r === 1 ? [cx + e, cy] : r === 2 ? [cx, cy - e] : [cx - e, cy];
+        fillRect(g, tip, tx - t / 2, ty - t / 2, t, t, 2);
+    },
+    knock_meter: (g, w, h, s) => {
+        fillRect(g, col(60, 50, 45), 0, 0, w, h, 6);
+        fillRect(g, col(90, 180, 110), w * 0.38, 0, w * 0.24, h);
+        fillRect(g, col(255, 235, 180), w * s.value - 4, -4, 8, h + 8, 3);
+    },
     noodle: (g, w, h) => {
         for (let i = 0; i < 4; i++) {
             const y = h * (0.2 + i * 0.2);
