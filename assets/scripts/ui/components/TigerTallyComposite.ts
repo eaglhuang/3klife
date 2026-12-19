@@ -53,7 +53,7 @@ import {
 import { placeTallyPeek, type TallyPeekBounds } from '../../core/systems/TallyPeekLayout';
 import { buildTallyPeek, tallyEffectText, tallyShortBadgeOf } from '../../core/systems/TallyCardPeek';
 import { setNeedDeployHintPeekSuppressed } from './NeedDeployHintComposite';
-import { TALLY_COLUMN_MIN_WIDTH, TALLY_GRAIN_COST_RGBA, tallyCardHeightFor, tallyRarityRightInset } from '../../core/systems/TallyPanelLayout';
+import { TALLY_COLUMN_MAX_WIDTH, TALLY_COLUMN_MIN_WIDTH, TALLY_GRAIN_COST_RGBA, tallyCardHeightFor, tallyRarityRightInset } from '../../core/systems/TallyPanelLayout';
 
 const { ccclass } = _decorator;
 
@@ -1099,7 +1099,7 @@ export class TigerTallyComposite extends CompositePanel {
         const fixedWidth = pickResolutionPolicy(frame.width, frame.height, design.width, design.height) === ResolutionPolicy.FIXED_WIDTH;
         const scale = designToScreenScale(frame.width, frame.height, design.width, design.height, fixedWidth);
         // 卡比例鎖 287:142：寬度不小於列寬下限（窄視窗），高度由寬換算（PROG-2-10881）；再撐觸控下限
-        const w = Math.max(ui.width, TALLY_COLUMN_MIN_WIDTH);
+        const w = Math.min(Math.max(ui.width, TALLY_COLUMN_MIN_WIDTH), TALLY_COLUMN_MAX_WIDTH);
         const h = tallyCardHeightFor(w);
         // 熱區下限 48 螢幕 px（PROG-2-11210，統一戰場小螢幕門檻）
         ui.setContentSize(enforceTouchMinDesign(w, scale, BATTLE_HIT_MIN_PX), enforceTouchMinDesign(h, scale, BATTLE_HIT_MIN_PX));
