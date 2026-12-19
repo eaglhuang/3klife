@@ -89,7 +89,7 @@ class FishingInstance implements SkillPlayInstance {
 
     view(): PlayView {
         const parts: PartState[] = [
-            { id: 'fish', dy: this.fish * 0.7 },
+            { id: 'fish', dy: this.fish * 0.7, tint: this.kind.id === 'small' ? 'item0' : this.kind.id === 'big' ? 'item1' : 'item2' },
             { id: 'bobber', dy: this.bob * 0.7 },
             { id: 'ripple', dy: this.bob * 0.7, visible: this.over, value: (this.t * 2) % 1 },
             { id: 'catch', value: this.meter, tint: this.over ? 'good' : 'bad' },

@@ -16,7 +16,7 @@ export type ArtSlot = 'background' | 'tool' | 'target' | 'feedback';
 
 /** 向量圖形庫（由 ui/life/cocos/SkillPlayShapes.ts 以 Graphics 繪製） */
 export type VectorShapeId =
-    | 'noodle_pull' | 'puppet_cue'
+    | 'noodle_pull' | 'puppet_cue' | 'wok_heat' | 'lyric_lines' | 'noodle_goal'
     | 'tea_table' | 'teapot' | 'tea_leaf' | 'thermo' | 'thermo_band' | 'tea_cup' | 'steam'
     | 'smithy_wall' | 'anvil' | 'iron_bar' | 'hammer' | 'furnace' | 'spark' | 'heat_gauge'
     | 'pond' | 'bobber' | 'fish_shadow' | 'ripple' | 'catch_gauge' | 'lane'
@@ -78,6 +78,8 @@ export interface ArtPart {
     /** 有現有圖時填 resources 路徑（無副檔名）；沒有就只畫 shape */
     /** 背景插圖路徑；省略＝不放背景（插圖與玩法物件是同一樣東西、疊起來會變兩個時用） */
     readonly sprite?: string;
+    /** 主物件插圖（life/skill-art/play/…，不含副檔名）：載入成功就蓋在向量圖上並隱藏向量；載入失敗保留向量。判定範圍不變 */
+    readonly partSprite?: string;
     readonly source: ArtSource;
     readonly fx: number;
     readonly fy: number;

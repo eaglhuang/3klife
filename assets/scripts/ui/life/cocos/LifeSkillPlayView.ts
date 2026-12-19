@@ -5,9 +5,11 @@
  * 照玩法的「圖案元件表」建節點：背景（現有彈出插圖 + 向量底圖）、操作物、目標物、回饋特效，
  * 以及該技能自己的操作鈕（圖案是技能相關形狀，不是通用色塊鈕）。狀態與判定全在 core/life/skillplay。
  */
-import { Color, Graphics, LabelOutline, Node, Sprite, SpriteFrame, Texture2D, UITransform, resources } from 'cc';
+import { Color, Graphics, Rect, LabelOutline, Node, Sprite, SpriteFrame, Texture2D, UITransform, resources } from 'cc';
 import type { PartState, PlayResult, SkillPlayEntry, SkillPlayInstance } from '../../../core/life/skillplay/SkillPlayTypes';
 import { drawShape } from './SkillPlayShapes';
+import { PART_ART, partArtColor } from './SkillPlayPartArt';
+import type { PartArtSpec } from './SkillPlayPartArt';
 import type { ShapeStyle } from './SkillPlayShapes';
 import { fitLabel, makeLabel, newUiNode, placeBox } from './LifeUiKit';
 import type { Translate } from './LifePanelView';
@@ -15,15 +17,29 @@ import type { Translate } from './LifePanelView';
 const C_TEXT = new Color(255, 255, 255, 255);
 const C_SUB = new Color(255, 230, 160, 255);
 
+/** 單件圖的掛載狀態（零件與操作鈕共用） */
+interface ArtHost {
+    readonly host: Node;
+    readonly spec: PartArtSpec;
+    readonly w: number;
+    readonly h: number;
+    readonly shape: SkillPlayEntry['def']['art'][number]['shape'];
+    g: Graphics;
+    path: string;
+    gen: number;
+    nodes: Node[];
+}
+
 interface PartNode {
     readonly node: Node;
-    readonly g: Graphics;
+    g: Graphics;
     readonly shape: SkillPlayEntry['def']['art'][number]['shape'];
     readonly baseX: number;
     readonly baseY: number;
     readonly w: number;
     readonly h: number;
     key: string;
+    art?: ArtHost;
     textLb?: ReturnType<typeof makeLabel>;
 }
 
@@ -42,6 +58,7 @@ export class LifeSkillPlayView {
     private readonly area: Node;
     private readonly inst: SkillPlayInstance;
     private readonly parts = new Map<string, PartNode>();
+    private readonly ctrlArt = new Map<string, ArtHost>();
     private readonly statusLb;
     private readonly twistLb;
     private readonly barG: Graphics;
@@ -81,6 +98,13 @@ export class LifeSkillPlayView {
             // 沒列在 view() 的靜態圖案（木板、棋盤、輪廓…）也要先畫一次，否則整個看不到
             if (a.slot === 'target' || a.slot === 'tool') drawShape(g, a.shape, a.fw * aw, a.fh * ah, { value: 0, value2: 0, tint: 'none' });
             if (a.sprite) this.loadSprite(a.id, a.sprite);
+            if (a.partSprite) this.loadPartSprite(a.id, a.partSprite);
+            const spec = PART_ART[a.shape];
+            if (spec && spec.target !== 'ctrl') {
+                const pn = this.parts.get(a.id)!;
+                pn.art = { host: n, spec, w: a.fw * aw, h: a.fh * ah, shape: a.shape, g, path: '', gen: 0, nodes: [] };
+                this.attachArt(pn.art, { value: 0, value2: 0, tint: 'none' });
+            }
             if (a.labelKey) {
                 const lw = Math.max(a.fw * aw, 150);
                 const ln = newUiNode(`${a.id}Label`, this.area);
@@ -98,6 +122,12 @@ export class LifeSkillPlayView {
             this.ctrlDraw.set(c.id, { g, shape: c.shape, w: c.fw * aw, h: c.fh * ah, key: '' });
             // 刻章印面格：操作區與同 id 的圖案格重疊，只當點擊區不重畫，免得靜態米色蓋掉筆畫／廢料狀態
             if (!((c.shape === 'seal_cell' || !c.labelKey) && this.parts.has(c.id))) drawShape(g, c.shape, c.fw * aw, c.fh * ah, { value: 0, value2: 0, tint: c.tint ?? 'none' });
+            const cspec = PART_ART[c.shape];
+            if (cspec && cspec.target !== 'part' && c.shape !== 'seal_cell') {
+                const ah2: ArtHost = { host: n, spec: cspec, w: c.fw * aw, h: c.fh * ah, shape: c.shape, g, path: '', gen: 0, nodes: [] };
+                this.ctrlArt.set(c.id, ah2);
+                this.attachArt(ah2, { value: 0, value2: 0, tint: c.tint ?? 'none' });
+            }
             if (c.labelKey) {
                 const lb = makeLabel(n, 'Text', 26, new Color(40, 30, 20, 255));
                 lb.string = t(c.labelKey);
@@ -141,6 +171,98 @@ export class LifeSkillPlayView {
         g.fillColor = p >= 0.999 ? new Color(90, 210, 120, 255) : new Color(255, 200, 80, 255);
         const fw = Math.max(0, Math.min(1, p)) * (this.barW - 4);
         if (fw > 0) { g.roundRect(2, 2, Math.max(8, fw), this.barH - 4, 6); g.fill(); }
+    }
+
+    /** 依圖案 id 對應的單件圖：載入成功才換外觀（replace 隱藏向量；under 把向量改畫火候／進度疊層），失敗維持向量 */
+    private attachArt(a: ArtHost, style: ShapeStyle): void {
+        const path = a.spec.path(style);
+        if (path === a.path) return;
+        a.path = path;
+        const gen = ++a.gen;
+        resources.load(`${path}/texture`, Texture2D, (err, tex) => {
+            if (err || !tex) { console.warn(`[SkillPlayView] 零件圖載入失敗 ${path}: ${err?.message ?? 'no texture'}`); return; }
+            this.loaded.push(`${path}/texture`);
+            if (!this.alive || !a.host.isValid || gen !== a.gen) return;
+            for (const o of a.nodes) if (o.isValid) o.destroy();
+            a.nodes = [];
+            const spec = a.spec;
+            const copies = spec.copies ?? 1;
+            for (let i = 0; i < copies; i++) {
+                const sf = new SpriteFrame();
+                sf.texture = tex;
+                if (spec.crop) sf.rect = new Rect(spec.crop[0], spec.crop[1], spec.crop[2], spec.crop[3]);
+                const n = newUiNode('PartArt', a.host);
+                n.setSiblingIndex(i);
+                const sp = n.addComponent(Sprite);
+                sp.sizeMode = Sprite.SizeMode.CUSTOM;
+                sp.spriteFrame = sf;
+                a.nodes.push(n);
+            }
+            if (spec.mode === 'under' && spec.overlay) {
+                // 向量疊層放在圖的上面：另開子節點，狀態繪製改畫到它身上
+                const on = newUiNode('PartOver', a.host);
+                on.setSiblingIndex(copies);
+                placeBox(on, 0, 0, a.w, a.h);
+                const og = on.addComponent(Graphics);
+                a.g.enabled = false;
+                a.g = og;
+                const pn = Array.from(this.parts.values()).find((q) => q.art === a);
+                if (pn) { pn.g = og; pn.key = ''; }
+                drawShape(og, spec.overlay, a.w, a.h, { value: 0, value2: 0, tint: 'none' });
+            } else if (spec.mode === 'replace') {
+                a.g.enabled = false;
+            }
+            this.layoutArt(a, tex.width, tex.height, { value: 0, value2: 0, tint: 'none' });
+        });
+    }
+
+    /** 每份圖的位置與大小：預設在原圖案框內等比置中；有 focus 就把判定中心對到框中心 */
+    private layoutArt(a: ArtHost, tw: number, th: number, style: ShapeStyle): void {
+        const spec = a.spec;
+        a.nodes.forEach((n, i) => {
+            if (!n.isValid) return;
+            if (spec.copyBox) { const b = spec.copyBox(i, style, a.w, a.h); placeBox(n, b[0], b[1], b[2], b[3]); return; }
+            const iw = spec.crop ? spec.crop[2] : tw, ih = spec.crop ? spec.crop[3] : th;
+            if (spec.focus) {
+                const k = Math.min(a.w, a.h) / spec.focus[2];
+                placeBox(n, a.w / 2 - spec.focus[0] * k, a.h / 2 - (th - spec.focus[1]) * k, tw * k, th * k);
+                return;
+            }
+            const k = Math.min(a.w / iw, a.h / ih);
+            placeBox(n, (a.w - iw * k) / 2, (a.h - ih * k) / 2, iw * k, ih * k);
+        });
+        this.updateArt(a, style);
+    }
+
+    private updateArt(a: ArtHost, style: ShapeStyle): void {
+        const c = partArtColor(style.tint);
+        for (const n of a.nodes) {
+            const sp = n.isValid ? n.getComponent(Sprite) : null;
+            if (sp) sp.color = new Color(c[0], c[1], c[2], 255);
+        }
+        if (a.spec.copyBox) a.nodes.forEach((n, i) => { if (n.isValid) { const b = a.spec.copyBox!(i, style, a.w, a.h); placeBox(n, b[0], b[1], b[2], b[3]); } });
+        a.spec.update?.(a.nodes, style, a.w, a.h);
+    }
+
+    /** 主物件插圖：載入成功才蓋上並隱藏向量圖（原判定範圍不變）；失敗就維持向量圖 */
+    private loadPartSprite(partId: string, path: string): void {
+        resources.load(`${path}/texture`, Texture2D, (err, tex) => {
+            if (err || !tex) { console.warn(`[SkillPlayView] 主物件插圖載入失敗 ${path}: ${err?.message ?? 'no texture'}`); return; }
+            const p = this.parts.get(partId);
+            if (!this.alive || !p || !p.node.isValid) { resources.release(`${path}/texture`, Texture2D); return; }
+            this.loaded.push(`${path}/texture`);
+            const sf = new SpriteFrame();
+            sf.texture = tex;
+            // 等比放進原圖案框內置中
+            const k = Math.min(p.w / tex.width, p.h / tex.height);
+            const w = tex.width * k, h = tex.height * k;
+            const n = newUiNode('PartArt', p.node);
+            placeBox(n, (p.w - w) / 2, (p.h - h) / 2, w, h);
+            const sp = n.addComponent(Sprite);
+            sp.sizeMode = Sprite.SizeMode.CUSTOM;
+            sp.spriteFrame = sf;
+            p.g.enabled = false;
+        });
     }
 
     /** 背景等有現有圖的元件：載入後蓋在向量圖上（半透明，向量圖保底） */
@@ -196,10 +318,14 @@ export class LifeSkillPlayView {
         p.node.setPosition(p.baseX + (s.dx ?? 0) * ui.width, p.baseY + (s.dy ?? 0) * ui.height * PLAY_BAND, 0);
         const style: ShapeStyle = { value: s.value ?? 0, value2: s.value2 ?? 0, tint: s.tint ?? 'none' };
         if (s.text !== undefined) this.setPartText(p, s.text);
+        if (p.art) this.attachArt(p.art, style);
         const key = `${style.value.toFixed(2)}|${style.value2.toFixed(2)}|${style.tint}`;
         if (key === p.key) return;
         p.key = key;
-        drawShape(p.g, p.shape, p.w, p.h, style);
+        if (p.art) this.updateArt(p.art, style);
+        const art = p.art;
+        if (art && art.nodes.length && art.spec.mode === 'replace') return;
+        drawShape(p.g, art && art.nodes.length && art.spec.overlay ? art.spec.overlay : p.shape, p.w, p.h, style);
     }
 
     /** 操作鈕的狀態（例如沒到時機變灰）：view.parts 用鈕的 id 即可 */
@@ -209,6 +335,8 @@ export class LifeSkillPlayView {
         const key = s.tint ?? 'none';
         if (key === c.key) return;
         c.key = key;
+        const ca = this.ctrlArt.get(s.id);
+        if (ca && ca.nodes.length) { this.updateArt(ca, { value: 0, value2: 0, tint: s.tint ?? 'none' }); return; }
         drawShape(c.g, c.shape, c.w, c.h, { value: 0, value2: 0, tint: s.tint ?? 'none' });
     }
 
