@@ -41,7 +41,7 @@ export interface BankExchangeInput {
 
 export type BankExchangeResult =
     | { ok: true; gold: number; food: number; goldDelta: number; foodDelta: number }
-    | { ok: false; reason: 'invalid-amount' | 'insufficient-gold' | 'insufficient-food' | 'granary-full' };
+    | { ok: false; reason: 'invalid-amount' | 'insufficient-gold' | 'insufficient-food' | 'granary-full' | 'no-treasury' };
 
 /** 兌換用的整數匯率：平時區間中間值向下取整（8～15 → 11） */
 export function bankExchangeRateOf(range: GrainPerGoldRange): number {

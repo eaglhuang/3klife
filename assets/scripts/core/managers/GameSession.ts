@@ -5541,7 +5541,7 @@ export class GameSession implements AcademyRecordPort {
     /** 錢莊府庫兌換（府庫黃金 ⇄ 府庫糧草，糧草即 military.food）：規則在 planBankExchange；成功才改數值，不寫檔，由呼叫端存檔。 */
     public exchangeTreasuryGoldFood(direction: BankExchangeDirection, amount: number, grainPerGold: number): BankExchangeResult {
         const economy = this._economy;
-        if (!economy) return { ok: false, reason: 'insufficient-gold' };
+        if (!economy) return { ok: false, reason: 'no-treasury' };
         const plan = planBankExchange({
             direction, amount, gold: economy.treasury.gold, food: this._military.food, foodCap: this._military.foodCap, grainPerGold,
         });
