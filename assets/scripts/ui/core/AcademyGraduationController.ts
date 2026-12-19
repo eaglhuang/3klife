@@ -14,6 +14,7 @@
  */
 import type { AcademyGraduationResult } from '../../core/systems/nurture/AcademyGraduation';
 import type { AcademyStateSnapshot } from '../../core/systems/nurture/AcademyTypes';
+import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import { buildGraduationCeremonyModel } from '../../core/systems/nurture/AcademyCeremonyViewModel';
 import { buildGraduationSettleInput, type AcademyGraduationWireResult } from '../../core/systems/nurture/AcademyGraduationWire';
 import { settleAcademyGraduation } from '../../core/systems/nurture/AcademyGraduationSettle';
@@ -53,6 +54,8 @@ export interface AcademyGraduationDeps<H extends MentorHoldingsHostLike> {
     shop?: AcademyGraduationShopDeps;
     /** 串接入口（PROG-2-11605）：結業成功開窗後交給結業畫面串接器（AcademyGraduationSequence）；不注入就不演 */
     onSequence?(result: AcademyGraduationWireResult, snapshot: Readonly<AcademyStateSnapshot>): void;
+    /** 期末加點（PROG-2-12508）：結業寫回後、開結算窗前呼叫；回傳套好加點的武將（已存檔），null 代表沒改 */
+    finalAlloc?(result: AcademyGraduationWireResult): Promise<GeneralConfig | null>;
 }
 
 export class AcademyGraduationController<H extends MentorHoldingsHostLike> {
@@ -98,6 +101,14 @@ export class AcademyGraduationController<H extends MentorHoldingsHostLike> {
         if (!result) {
             this._deps.toast(academyGraduationFailedText(this._deps.view().lookup));
             return null;
+        }
+        if (this._deps.finalAlloc) {
+            try {
+                const updated = await this._deps.finalAlloc(result);
+                if (updated) result = { ...result, general: updated };
+            } catch {
+                // 期末加點失敗不擋結業結算
+            }
         }
         const view = this._deps.view();
         const generalName = view.generalName ?? result.general.name;
