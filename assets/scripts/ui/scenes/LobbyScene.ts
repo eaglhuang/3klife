@@ -16,7 +16,7 @@ import { buildAcademyRunRecapText } from '../../core/systems/nurture/AcademyRunR
 import { getAcademyRival } from '../../core/systems/nurture/AcademyRival';
 import { academyRunCountersOf, settleAcademyAchievements } from '../../core/systems/nurture/AcademyAchievementSettle';
 import type { AcademyGrade } from '../../core/systems/nurture/AcademyGraduation';
-import { applyFinalAllocToGeneral, finalAllocStateFor, generalStatsOf, resolveOugiFor } from '../../core/systems/nurture/AcademyFinalAllocApply';
+import { applyFinalAllocToGeneral, applyOugiFallback, finalAllocStateFor, generalStatsOf, resolveOugiFor } from '../../core/systems/nurture/AcademyFinalAllocApply';
 import { openAcademyFinalAllocOverlay } from '../core/AcademyFinalAllocOverlay';
 import { SceneLoadProgress, sceneLoadState } from '../../shared/SceneLoadProgress';
 import { LobbyMountScheduler, normalizeLobbyMountConfig, type LobbyMountConfig, type LobbyMountEntry, type LobbyMountEnv } from '../core/LobbyMountScheduler';
@@ -1925,15 +1925,24 @@ export class LobbyScene extends Component {
                     skillName: (id) => skillNameOf(id) ?? id,
                 });
                 const applied = applyFinalAllocToGeneral(general, chosen, result.grade);
-                const saved = await services().session.saveAcademyFinalAllocGeneral(applied.general);
+                let finalGeneral = applied.general;
                 if (applied.innateUpgradeSkillId) {
-                    // 固有技能升級走技能 API；升不了（未學會、已滿級）只記警告，不擋結業
+                    // 固有技能升級走技能 API；升不了（經驗門檻等）改給專屬奧義，兩者都不行才記警告並提示原因
                     const res = await services().api.cmd('skill.upgrade', {
                         holder: { kind: 'general', id: general.id }, skillId: applied.innateUpgradeSkillId,
                     }, { idemKey: `skill.upgrade:academy-ougi:${general.id}:${applied.innateUpgradeSkillId}` });
-                    if (isApiFail(res)) console.warn('[LobbyScene] 學府奧義升級固有技能失敗', res.reason);
+                    if (isApiFail(res)) {
+                        const fb = applyOugiFallback(finalGeneral);
+                        if (fb.applied) {
+                            finalGeneral = fb.general;
+                        } else {
+                            console.warn('[LobbyScene] 學府奧義：固有升級失敗且無專屬奧義', res.reason);
+                            services().event.emit('SHOW_TOAST', { message: services().i18n.t('ui.academy.finalalloc.ougi.locked_no_skill'), duration: 3 });
+                        }
+                    }
                 }
-                return saved ? applied.general : null;
+                const saved = await services().session.saveAcademyFinalAllocGeneral(finalGeneral);
+                return saved ? finalGeneral : null;
             },
         });
         await this._academyGraduation.mount();

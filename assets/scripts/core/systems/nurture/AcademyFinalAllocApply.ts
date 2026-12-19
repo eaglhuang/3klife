@@ -100,3 +100,20 @@ export function applyFinalAllocToGeneral(
     }
     return { general: next, ougi, ougiApplied, innateUpgradeSkillId, spent: usedPointsOf(applied) };
 }
+
+/**
+ * 固有技能升不了（經驗門檻等）時的備案（PM 12/19 裁決）：改給專屬奧義。
+ * 兩者都不行回 applied=false，呼叫端記警告並在結算窗顯示原因。
+ */
+export function applyOugiFallback(general: Readonly<GeneralConfig>): { general: GeneralConfig; applied: boolean; skillId: string | null } {
+    const { exclusiveSkillId } = ougiSkillIdsOf(general);
+    if (!exclusiveSkillId) return { general: general as GeneralConfig, applied: false, skillId: null };
+    let applied = false;
+    const next = JSON.parse(JSON.stringify(general)) as GeneralConfig;
+    next.ultimateSlots = (next.ultimateSlots ?? []).map((s) => {
+        if (s.ultimateId !== exclusiveSkillId || !s.isExclusive || s.isUnlocked) return s;
+        applied = true;
+        return { ...s, isUnlocked: true };
+    });
+    return { general: next, applied, skillId: exclusiveSkillId };
+}

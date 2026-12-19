@@ -10,7 +10,7 @@ import {
 } from '../assets/scripts/core/systems/nurture/AcademyFinalAllocApply';
 import { createKnowledgeLedger, earnKnowledge } from '../assets/scripts/core/systems/nurture/AcademyKnowledgeLedger';
 import { AcademyFinalAllocFlow, ACADEMY_FINAL_ALLOC_WIRE_I18N_KEYS, fillParams } from '../assets/scripts/ui/core/AcademyFinalAllocFlow';
-import { resolveOugiFor, generalStatsOf } from '../assets/scripts/core/systems/nurture/AcademyFinalAllocApply';
+import { applyOugiFallback, resolveOugiFor, generalStatsOf } from '../assets/scripts/core/systems/nurture/AcademyFinalAllocApply';
 import { AcademyGraduationController } from '../assets/scripts/ui/core/AcademyGraduationController';
 import partZhTW from '../assets/resources/i18n/parts/ACADFINALWIRE.zh-TW.json';
 import partZhCN from '../assets/resources/i18n/parts/ACADFINALWIRE.zh-CN.json';
@@ -121,6 +121,15 @@ export function createAcademyFinalAllocWireSuite(): TestSuite {
         assert.isTrue(!!res);
         assert.equals(1, allocCalled);
         assert.equals(99, (seen as unknown as Record<string, number>).str);
+    });
+
+    suite.test('固有升不了改給專屬奧義；兩者都沒有回 false', () => {
+        const g = makeGeneral(0, { skillId: 'innate_x', ultimateSlots: [{ slot: 1, ultimateId: 'ex_1', unlockReincarnation: 3, isExclusive: true }] });
+        const fb = applyOugiFallback(g);
+        assert.equals(true, fb.applied);
+        assert.equals('ex_1', fb.skillId);
+        assert.equals(true, fb.general.ultimateSlots![0].isUnlocked);
+        assert.equals(false, applyOugiFallback(makeGeneral(0, { skillId: 'innate_x' })).applied);
     });
 
     suite.test('四語都有提醒文字鍵', () => {
