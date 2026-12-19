@@ -182,8 +182,8 @@ const LIFE_NEW_STREET_CHAT = false;
 const LIFE_NEW_WEDDING_GUEST = false;
 /** 開：施工中佔位板的場景上，練習熱點移到最上層，不被蓋板擋住（造紙、刻章等；預設關）。 */
 const PRACTICE_SPOT_ABOVE_PLACEHOLDER = false;
-/** 開：練習熱點改用該技能既有的 icon（life/skill-art/<skillId>），沒有圖的仍留色塊；預設關。 */
-const PRACTICE_SPOT_ICON = false;
+/** 開：練習熱點改用該技能既有的 icon（life/skill-art/<skillId>），沒有圖的仍留色塊；12/20 PM 裁定打開。 */
+const PRACTICE_SPOT_ICON = true;
 /** 婚禮賓客 Q 頭（四位，素材在 life/wedding/guest_qheads/）；讀不到的略過 */
 const WEDDING_GUEST_QHEADS = ['guest_older_man', 'guest_older_woman', 'guest_young_man', 'guest_young_woman'] as const;
 /** 街上建築的場所 id（與 buildBoxes 的順序相同） */
