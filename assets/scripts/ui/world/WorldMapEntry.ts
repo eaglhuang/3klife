@@ -173,7 +173,7 @@ export class WorldMapEntry {
             if (nation) provinceNation[m.provinceId] = nation;
         }
         const nationColors = this._nationColors();
-        const cityOwners: Record<string, { colorHex: string; name?: string }> = {};
+        const cityOwners: Record<string, { colorHex: string; name?: string; nationId?: string }> = {};
         let provinceColors = rawProvinceColors;
         if (this._geo) {
             const r = resolveCityOwners(this._geo.cities, provinceNation, nationColors, this._cityOverrides, this._cityForced);
@@ -181,7 +181,7 @@ export class WorldMapEntry {
             for (const c of this._geo.cities) {
                 const nation = r.cityNation[c.id];
                 if (nation) {
-                    cityOwners[c.id] = { colorHex: nationColors[nation], name: nationName(nation) };
+                    cityOwners[c.id] = { colorHex: nationColors[nation], name: nationName(nation), nationId: nation };
                 } else if (rawProvinceColors[c.province]) {
                     // 州色查不到勢力（色表尚未載入或自訂色）：維持舊做法，城跟州色
                     cityOwners[c.id] = { colorHex: rawProvinceColors[c.province] };

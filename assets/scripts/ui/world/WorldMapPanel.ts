@@ -38,10 +38,11 @@ import type { CityCapture } from '../../core/world/SeasonShowCityCapture';
 import { WorldMapAnimLayer } from './WorldMapAnimLayer';
 import { FrontierSilhouetteLayer, parseFrontier } from './anim/FrontierSilhouetteLayer';
 import { normalizeSwayParams, planFrontierSway, type GradedFrontierEvent } from '../../core/world/FrontierSway';
-import { WorldMapCityLayer, type CityOwnerMark } from './WorldMapCityLayer';
+import { LABEL_FONT, WorldMapCityLayer, type CityOwnerMark } from './WorldMapCityLayer';
 import { getMapTextureProvider } from './MapTextureProvider';
 import { fitSpriteToSize } from './WorldMapSpriteFit';
-import { layoutTopBar, PointerTracker, type BtnRect } from './WorldMapTopBar';
+import { WorldMapFaces } from './anim/WorldMapQFaces';
+import { buttonMetrics, cityLabelBoost, layoutTopBar, coverFit, containFit, PointerTracker, type BtnRect } from './WorldMapTopBar';
 import { installWorldMapQaHook, type WorldMapQaTarget } from './anim/WorldMapQaHook';
 import type { AnimJob, MapPt, WorldCity, WorldGeo } from './anim/WorldMapContracts';
 import type { DisasterJob } from './anim/WorldDisasterPlayback';
@@ -86,17 +87,35 @@ const CARD_H = 104;
 const CARD_HIST_LINE_H = 18;
 const CARD_HIST_FONT = 14;
 const CLOSE_W = 96;
+/** 手機上標題字級（點） */
+const TITLE_PT = 17;
 const SHOW_BTN_W = 120;
 const AUTO_BTN_W = 150;
 const CLOSE_H = 38;
 
 const PROVINCES: readonly { id: string; name: string }[] = (provincesJson as { provinces: { id: string; name: string }[] }).provinces;
 
+/** 州牌：名稱與郡治座標（取第一個種子）。 */
+const PROVINCE_SEEDS = (provincesJson as { provinces: { id: string; name: string; seeds: number[][] }[] }).provinces
+    .map((p) => ({ id: p.id, name: p.name, lon: p.seeds[0][0], lat: p.seeds[0][1] }));
+
 function hexRgb(hex: string): { r: number; g: number; b: number } | null {
     const m = /^#?([0-9a-fA-F]{6})$/.exec(hex);
     if (!m) return null;
     const n = parseInt(m[1], 16);
     return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+}
+
+/** 在已畫好底框的鈕上畫 ✕。 */
+function drawCross(g: Graphics, size: number): void {
+    const r = size * 0.24;
+    g.strokeColor = new Color(255, 240, 210, 255);
+    g.lineWidth = Math.max(3, size * 0.08);
+    g.moveTo(-r, -r);
+    g.lineTo(r, r);
+    g.moveTo(-r, r);
+    g.lineTo(r, -r);
+    g.stroke();
 }
 
 function child(parent: Node, name: string, w = 0, h = 0): Node {
@@ -154,7 +173,12 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     private _panX = 0;
     private _panY = 0;
     private readonly _pointers = new PointerTracker();
-    private _closeBottom: Node | null = null;
+    private _bar: Graphics | null = null;
+    private _barH = 0;
+    /** 州牌上的諸侯小頭像（關面板時釋放） */
+    private readonly _lordFaces = new WorldMapFaces();
+    /** 目前的適配是否為「演出中看全圖」 */
+    private _showFit = false;
     private _pinchDist = 0;
     private _moved = 0;
     private _lastW = -1;
@@ -206,6 +230,8 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         fitSpriteToSize(this._overlay, MAP_W, MAP_H);
         this._cities = new WorldMapCityLayer(this._content);
         this._cities.setMapSize(MAP_W, MAP_H);
+        this._cities.setFaceSource((id, holder) => this._lordFaces.frameFor(id, false, holder));
+        this._cities.setProvinces(PROVINCE_SEEDS.map((p) => ({ ...p, name: tr(`world.province.${p.id}`, p.name) })));
         this._frontier = new FrontierSilhouetteLayer(child(this._content, 'frontier', MAP_W, MAP_H));
         this._frontier.setMapSize(MAP_W, MAP_H);
         this._frontier.setNameResolver((id) => tr(`world.frontier.${id}`, TRIBE_NAMES[id] ?? id));
@@ -225,7 +251,8 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._layoutCard(0);
         this._card.active = false;
 
-        // 標題與關閉鈕
+        // 上方標題列（地圖畫在它下面）、標題與關閉鈕
+        this._bar = child(root, 'topBar').addComponent(Graphics);
         this._title = this._labelChild(root, 'title', 26, 0, 0);
         this._title.string = tr('world.map.title', '天下大地圖');
         this._closeBtn = child(root, 'close', CLOSE_W, CLOSE_H);
@@ -236,25 +263,8 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         closeBg.roundRect(-CLOSE_W / 2, -CLOSE_H / 2, CLOSE_W, CLOSE_H, 8);
         closeBg.fill();
         closeBg.stroke();
-        const closeLabel = this._labelChild(this._closeBtn, 'label', 18, 0, 0);
-        closeLabel.string = tr('world.map.close', '關閉');
-        closeLabel.color = new Color(255, 240, 210, 255);
+        drawCross(closeBg, CLOSE_H);
         this._closeBtn.on(Node.EventType.TOUCH_END, () => {
-            this.hide();
-        });
-        // 保險：右下角再放一顆「關閉」（上方三鈕被系統手勢吃掉時還能關）
-        this._closeBottom = child(root, 'closeBottom', CLOSE_W, CLOSE_H);
-        const cbBg = this._closeBottom.addComponent(Graphics);
-        cbBg.fillColor = new Color(70, 52, 36, 240);
-        cbBg.strokeColor = new Color(214, 188, 128, 255);
-        cbBg.lineWidth = 2;
-        cbBg.roundRect(-CLOSE_W / 2, -CLOSE_H / 2, CLOSE_W, CLOSE_H, 8);
-        cbBg.fill();
-        cbBg.stroke();
-        const cbLabel = this._labelChild(this._closeBottom, 'label', 18, 0, 0);
-        cbLabel.string = tr('world.map.close', '關閉');
-        cbLabel.color = new Color(255, 240, 210, 255);
-        this._closeBottom.on(Node.EventType.TOUCH_END, () => {
             this.hide();
         });
         // 「季末演出」鈕：放在關閉鈕左側（相對關閉鈕定位，見 _layout）
@@ -307,6 +317,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._show?.dispose();
         this._show = null;
         this._releaseTerrain();
+        this._lordFaces.dispose();
         this._overlayTex?.destroy();
         this._overlayTex = null;
     }
@@ -346,6 +357,8 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         try {
             this._show?.stop();
             this._releaseTerrain();
+            this._cities?.clearFaces();
+            this._lordFaces.dispose();
             this._anim?.clear();
             this._hideCard();
         } finally {
@@ -434,6 +447,9 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         if (!this.node.active) return;
         this._anim?.update(dt);
         this._show?.update(dt);
+        this._cities?.refreshFaces();
+        // 演出結束後回到鋪滿畫面
+        if (this._showFit && !this._show?.running) this._relayout();
         this._frontier?.tick(dt);
     }
 
@@ -524,14 +540,37 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._bg.fillColor = new Color(18, 14, 10, 236);
         this._bg.rect(-W / 2, -H / 2, W, H);
         this._bg.fill();
-        // 留出標題與關閉鈕的空間：地圖以寬高兩方取小，乘 0.94／0.84
-        this._fit = Math.min((W * 0.94) / MAP_W, (H * 0.84) / MAP_H);
-        if (!(this._fit > 0)) this._fit = 1;
+        const barH = this._layoutButtons(W, H);
+        this._barH = barH;
+        this._showFit = !!this._show?.running;
+        this._fit = (this._showFit ? containFit : coverFit)(W, H, barH, MAP_W, MAP_H);
         this._clampPan(W, H);
         this._applyTransform();
-        if (this._title) this._title.node.setPosition(0, H / 2 - 30, 0);
-        this._layoutButtons(W, H);
+        this._drawBar(W, H, barH);
         this._card?.setPosition(-W / 2 + CARD_W / 2 + 18, -H / 2 + this._cardH / 2 + 18, 0);
+    }
+
+    /** 標題列底色與標題：橫式置中，直式靠左（讓出右上按鈕）。 */
+    private _drawBar(W: number, H: number, barH: number): void {
+        const g = this._bar;
+        if (g) {
+            g.clear();
+            g.fillColor = new Color(38, 27, 18, 255);
+            g.rect(-W / 2, H / 2 - barH, W, barH);
+            g.fill();
+            g.strokeColor = new Color(214, 188, 128, 255);
+            g.lineWidth = 3;
+            g.moveTo(-W / 2, H / 2 - barH);
+            g.lineTo(W / 2, H / 2 - barH);
+            g.stroke();
+        }
+        const t = this._title;
+        if (!t) return;
+        t.fontSize = Math.round(Math.max(26, TITLE_PT * this._unitsPerPt(H)));
+        t.lineHeight = t.fontSize + 4;
+        const portrait = W < H;
+        t.node.getComponent(UITransform)?.setAnchorPoint(portrait ? 0 : 0.5, 0.5);
+        t.node.setPosition(portrait ? -W / 2 + t.fontSize * 0.6 : 0, this._closeBtn?.position.y ?? H / 2 - barH / 2, 0);
     }
 
     /** 螢幕一點（CSS px）等於幾個設計單位；取不到時當 1。 */
@@ -558,42 +597,66 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         }
     }
 
-    /** 四顆關閉／演出鈕：避開安全區與螢幕頂端手勢區，點擊範圍至少 44 點。 */
-    private _layoutButtons(W: number, H: number): void {
+    /** 關閉／演出鈕：避開安全區與螢幕頂端手勢區，點擊範圍至少 44 點；回傳標題列高度。 */
+    private _layoutButtons(W: number, H: number): number {
         const inset = this._safeInsets(W, H);
+        const upp = this._unitsPerPt(H);
+        const m = buttonMetrics(upp, CLOSE_H, 18);
         const lay = layoutTopBar({
             W,
             H,
-            unitsPerPt: this._unitsPerPt(H),
+            unitsPerPt: upp,
             safeTop: inset.top,
             safeRight: inset.right,
             safeBottom: inset.bottom,
-            widths: [CLOSE_W, SHOW_BTN_W, AUTO_BTN_W],
-            drawH: CLOSE_H,
+            widths: [m.drawH, SHOW_BTN_W * m.k, AUTO_BTN_W * m.k],
+            drawH: m.drawH,
         });
-        const put = (n: Node | null, r: BtnRect): void => {
+        const put = (n: Node | null, r: BtnRect, baseW: number, baseFont: number): void => {
             if (!n) return;
             n.getComponent(UITransform)?.setContentSize(r.w, r.h);
             n.setPosition(r.x, r.y, 0);
+            // 畫出來的鈕（手機放大；電腦維持原樣）與字級；✕ 鈕是正方形
+            const drawW = n === this._closeBtn ? m.drawH : baseW * m.k;
+            const g = n.getComponent(Graphics);
+            if (g) {
+                g.clear();
+                g.fillColor = new Color(70, 52, 36, 240);
+                g.strokeColor = new Color(214, 188, 128, 255);
+                g.lineWidth = 2;
+                g.roundRect(-drawW / 2, -m.drawH / 2, drawW, m.drawH, 8 * Math.min(m.k, 2));
+                g.fill();
+                g.stroke();
+                if (n === this._closeBtn) drawCross(g, m.drawH);
+            }
+            const lb = n.getChildByName('label')?.getComponent(Label);
+            if (lb) {
+                lb.fontSize = Math.round(baseFont * m.fontK);
+                lb.lineHeight = lb.fontSize + 4;
+            }
         };
-        put(this._closeBtn, lay.close);
-        put(this._showBtn, lay.show);
-        put(this._autoBtn, lay.auto);
-        put(this._closeBottom, lay.closeBottom);
+        put(this._closeBtn, lay.close, CLOSE_W, 18);
+        put(this._showBtn, lay.show, SHOW_BTN_W, 18);
+        put(this._autoBtn, lay.auto, AUTO_BTN_W, 16);
+        // 直式寬度放不下三顆加標題：收起「自動演」開關
+        if (this._autoBtn) this._autoBtn.active = W >= H;
+        return lay.barH;
     }
 
     private _applyTransform(): void {
         if (!this._content) return;
         const s = this._fit * this._zoom;
         this._content.setScale(s, s, 1);
-        this._content.setPosition(this._panX, this._panY, 0);
+        this._content.setPosition(this._panX, this._panY - this._barH / 2, 0);
         this._cities?.setDetail(this._zoom);
+        const ui = this.node.getComponent(UITransform);
+        if (ui) this._cities?.setLabelBoost(cityLabelBoost(this._unitsPerPt(ui.height), this._fit, LABEL_FONT));
     }
 
     private _clampPan(W: number, H: number): void {
         const s = this._fit * this._zoom;
         const maxX = Math.max(0, (MAP_W * s - W) / 2);
-        const maxY = Math.max(0, (MAP_H * s - H) / 2);
+        const maxY = Math.max(0, (MAP_H * s - (H - this._barH)) / 2);
         this._panX = Math.max(-maxX, Math.min(maxX, this._panX));
         this._panY = Math.max(-maxY, Math.min(maxY, this._panY));
     }
@@ -784,7 +847,8 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._zoom = 1;
         this._panX = 0;
         this._panY = 0;
-        this._applyTransform();
+        // 演出開始時會呼叫：重算適配（演出中看全圖）
+        this._relayout();
     }
 
     // --- QA 掛鉤（WorldMapQaTarget） ---
