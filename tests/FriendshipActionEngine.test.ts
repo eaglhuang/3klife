@@ -31,10 +31,10 @@ function newEngine() {
 export function createFriendshipActionEngineSuite(): TestSuite {
     const suite = new TestSuite('FriendshipActionEngine (友誼行為結算 PROG-2-9954)');
 
-    suite.test('權重表可解析：42 項、delta 整數且在 ±30 內', () => {
+    suite.test('權重表可解析：43 項、delta 整數且在 ±30 內', () => {
         const { table } = loadTable();
         const defs = Object.values(table.actions);
-        assert.equals(defs.length, 42);
+        assert.equals(defs.length, 43);
         assert.isTrue(defs.every((d) => Number.isInteger(d.delta) && Math.abs(d.delta) <= 30));
     });
 
