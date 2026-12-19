@@ -966,6 +966,11 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         if (this._selected && this._card?.active) this._showCard(this._selected);
     }
 
+    /** 換季事件城（城 id 清單）：地圖城旁畫小標記；只重畫。 */
+    public setCityEvents(cityIds: readonly string[]): void {
+        this._cities?.setEventCities(cityIds);
+    }
+
     /** 地圖上流亡標記跟著流亡清單與地理資料走（兩者任一先到都會重算）。 */
     private _refreshExiledMarks(): void {
         const marks = exiledMarksOf(this._exiled, this._geo?.cities ?? []);

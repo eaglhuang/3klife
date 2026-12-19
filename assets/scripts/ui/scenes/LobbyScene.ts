@@ -55,7 +55,7 @@ import { missionContextOf } from '../mission/MissionContext';
 import { MissionHallScreens } from '../mission/MissionHallScreens';
 import { buildMissionDialogState, candidateOptions, intelGainFloatText, type MissionDialogState } from '../mission/MissionDetailPresenter';
 import { buildLobbyHallAltarView } from '../core/LobbyHallAltarView';
-import { buildHallMapTurnSteps, hasHallMapFocus, type HallMapProvinceSource } from '../../core/systems/HallMapSeasonTurn';
+import { buildHallMapTurnSteps, hallMapEventsOf, hasHallMapFocus, type HallMapProvinceSource } from '../../core/systems/HallMapSeasonTurn';
 import { buildHallMapOwnerMarks } from '../../core/systems/HallMapOwnership';
 import type { HallStageLayout } from '../../core/systems/HallStagePlanner';
 import { parseHallWanderData, spinePathFor, type HallWanderData } from '../../shared/lobby/wanderSupport';
@@ -5765,6 +5765,7 @@ export class LobbyScene extends Component {
                     const events = drained.length > 0 ? drained : ((payload as RivalSeasonEventsPayload | undefined)?.events ?? []);
                     this._refreshHallMapOwners?.();
                     const steps = buildHallMapTurnSteps(events, config);
+                    this._lobbyHall?.refreshCityEvents(hallMapEventsOf(events, config));
                     if (!hasHallMapFocus(steps)) return;
                     if (host.node.active) this._lobbyHall?.playMapTurn(steps);
                     else this._pendingHallMapTurn = steps;
