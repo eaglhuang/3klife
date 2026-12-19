@@ -23,6 +23,19 @@ export function createCoreUxCityCardSuite(): TestSuite {
         assert.equals('袁紹', exiled.rows[2].value);
     });
 
+    suite.test('城池才有的人口／守軍／兵糧三列：有資料顯示、沒資料顯示「—」，不造資料', () => {
+        const none = cityCardOf({ ...base, stats: { population: null, garrison: null, grain: null } }, labels);
+        assert.equals(5, none.rows.length);
+        assert.equals('人口', none.rows[2].label);
+        assert.equals('—', none.rows[2].value);
+        assert.equals('—', none.rows[3].value);
+        assert.equals('—', none.rows[4].value);
+        const some = cityCardOf({ ...base, stats: { population: null, garrison: '11,800（暫定）', grain: '13.9萬（暫定）' } }, labels);
+        assert.equals('11,800（暫定）', some.rows[3].value);
+        assert.equals('13.9萬（暫定）', some.rows[4].value);
+        assert.equals(2, cityCardOf(base, labels).rows.length);
+    });
+
     suite.test('紀錄照原順序放，不增不減、不補假資料', () => {
         const v = cityCardOf({ ...base, lines: ['甲', '乙', '丙'] }, labels);
         assert.equals('甲', v.lines[0]);

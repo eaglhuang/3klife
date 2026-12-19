@@ -59,6 +59,15 @@ import { installSeasonShowDemoHook, runSeasonShowDemo } from './SeasonShowEntry'
 import { isSeasonAutoShowOn, setSeasonAutoShowOn } from './SeasonAutoShowPref';
 import { WorldMapEntry } from './WorldMapEntry';
 import { buildShowScript, type ShowScriptInput } from '../../core/world/SeasonShowStage';
+import { openCityCardPage } from '../coreux/CityCardEntry';
+import { cityListEntryOn, openCityListPage } from './WorldMapCityListEntry';
+import type { CityListEntry, CityListStrip } from '../coreux/CityListLayout';
+import type { CityCardLabels } from '../coreux/CityCardModel';
+import { mapTapAccepted, PROVINCE_PICK_PX, resolveMapPick } from './WorldMapTapRules';
+import { citiesOfProvince, frontierCardInput, frontierCardOn, nearestFrontier, type FrontierPoint } from './WorldMapPickModel';
+import raidsJson from '../../../resources/data/frontier-raids.provisional.json';
+import garrisonJson from '../../../resources/data/city-garrison-grain.provisional.json';
+import { garrisonCardStats, garrisonIndex, grainText } from './CityGarrison';
 
 const { ccclass } = _decorator;
 
@@ -96,8 +105,20 @@ const CLOSE_H = 38;
 const PROVINCES: readonly { id: string; name: string }[] = (provincesJson as { provinces: { id: string; name: string }[] }).provinces;
 
 /** 州牌：名稱與郡治座標（取第一個種子）。 */
-const PROVINCE_SEEDS = (provincesJson as { provinces: { id: string; name: string; seeds: number[][] }[] }).provinces
-    .map((p) => ({ id: p.id, name: p.name, lon: p.seeds[0][0], lat: p.seeds[0][1] }));
+const HAN13 = provincesJson as {
+    maxSeedDistanceDeg?: number;
+    projection: { lonMin: number; lonMax: number; width: number };
+    provinces: { id: string; name: string; seeds: number[][] }[];
+};
+const PROVINCE_SEEDS = HAN13.provinces.map((p) => ({
+    id: p.id,
+    name: p.name,
+    lon: p.seeds[0][0],
+    lat: p.seeds[0][1],
+    ranges: p.seeds.map(([lon, lat]) => ({ lon, lat })),
+}));
+/** 州範圍上限：種子最遠 maxSeedDistanceDeg 度，換成地圖內容座標（同 han13 投影）。 */
+const PROVINCE_RANGE_CAP_PX = ((HAN13.maxSeedDistanceDeg ?? 2.2) * HAN13.projection.width) / (HAN13.projection.lonMax - HAN13.projection.lonMin);
 
 function hexRgb(hex: string): { r: number; g: number; b: number } | null {
     const m = /^#?([0-9a-fA-F]{6})$/.exec(hex);
@@ -236,6 +257,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._cities.setMapSize(MAP_W, MAP_H);
         this._cities.setFaceSource((id, holder) => this._lordFaces.frameFor(id, false, holder));
         this._cities.setProvinces(PROVINCE_SEEDS.map((p) => ({ ...p, name: tr(`world.province.${p.id}`, p.name) })));
+        this._cities.setRangeCap(PROVINCE_RANGE_CAP_PX);
         this._frontier = new FrontierSilhouetteLayer(child(this._content, 'frontier', MAP_W, MAP_H));
         this._frontier.setMapSize(MAP_W, MAP_H);
         this._frontier.setNameResolver((id) => tr(`world.frontier.${id}`, TRIBE_NAMES[id] ?? id));
@@ -681,6 +703,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     }
 
     private _onTouchStart(e: EventTouch): void {
+        e.propagationStopped = true; // 天下大地圖開著時，觸控不穿透到大廳
         const id = e.getID();
         const loc = e.getUILocation();
         this._pointers.start(id, loc.x, loc.y, Date.now());
@@ -689,6 +712,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     }
 
     private _onTouchMove(e: EventTouch): void {
+        e.propagationStopped = true; // 大地圖開著時，移動與滾輪也不穿透到大廳（與按下／放開一致）
         const id = e.getID();
         const prev = this._pointers.get(id);
         if (!prev) return;
@@ -714,13 +738,14 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     }
 
     private _onTouchEnd(e: EventTouch): void {
+        e.propagationStopped = true; // 天下大地圖開著時，觸控不穿透到大廳
         const id = e.getID();
         const wasSingle = this._pointers.size === 1 && this._pointers.has(id);
         const loc = e.getUILocation();
         this._pointers.end(id);
         if (!wasSingle || this._moved > CLICK_SLOP_PX) return;
         // e.target 不是面板本身代表點到了卡片或按鈕，不當作點地圖
-        if (e.target !== this.node) return;
+        if (!mapTapAccepted(e.target === this.node, this._isUnderMap(e.target))) return;
         if (this._show?.running) {
             this._show.onBlankTap();
             return;
@@ -729,6 +754,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     }
 
     private _onWheel(e: EventMouse): void {
+        e.propagationStopped = true; // 大地圖開著時，滾輪縮放不穿透到大廳
         const dy = e.getScrollY();
         if (dy === 0) return;
         this._setZoom(dy > 0 ? this._zoom / WHEEL_STEP : this._zoom * WHEEL_STEP);
@@ -740,17 +766,147 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
     }
 
+    /** 點在地圖內容（含地圖外的州牌）底下的節點。 */
+    private _isUnderMap(target: Node): boolean {
+        for (let n: Node | null = target; n; n = n.parent) if (n === this._content) return true;
+        return false;
+    }
+
     private _pickAt(uiX: number, uiY: number): void {
         const ui = this._content?.getComponent(UITransform);
         if (!ui || !this._cities) return;
         const local = ui.convertToNodeSpaceAR(new Vec3(uiX, uiY, 0));
         const scale = this._fit * this._zoom;
-        const city = this._cities.nearestCity(local.x, local.y, PICK_RADIUS_PX / scale);
-        if (!city) {
-            this._hideCard();
-            return;
+        const cityR = PICK_RADIUS_PX / scale;
+        // 同一點先看邊疆、再看州牌框、城，最後看州範圍（resolveMapPick 定優先序）
+        const frontierId = frontierCardOn() ? this._frontierHitAt(local.x, local.y, cityR) : null;
+        const labelId = this._cities.labelAt(local.x, local.y);
+        const city = this._cities.nearestCity(local.x, local.y, cityR);
+        const provId = labelId ?? this._cities.provinceAt(local.x, local.y, PROVINCE_PICK_PX / scale);
+        const pick = resolveMapPick({ frontier: frontierId !== null, label: labelId !== null, city: city !== null, province: provId !== null });
+        switch (pick) {
+            case 'frontier':
+                if (this._openFrontierCard(frontierId!)) return;
+                break;
+            case 'city':
+                if (this._openCityCardPage(city!)) return;
+                this._showCard(city!);
+                return;
+            case 'province':
+                if (this._openProvinceCityList(provId!)) return;
+                // 名單功能關閉（旗標）或開不了時，點到城仍開城卡，不做死點
+                if (city !== null) {
+                    if (this._openCityCardPage(city)) return;
+                    this._showCard(city);
+                    return;
+                }
+                break;
+            default:
+                break;
         }
-        this._showCard(city);
+        this._hideCard();
+    }
+
+    /** 點邊疆部族剪影：最近且在半徑內就開部族說明卡（沿用城池卡模板），回傳是否承接。 */
+    /** 點中的邊疆部族 id（半徑內最近者）；沒有回 null。 */
+    private _frontierHitAt(x: number, y: number, radius: number): string | null {
+        const pts: FrontierPoint[] = [];
+        for (const id of Object.keys(TRIBE_NAMES)) {
+            const p = this.frontierPoint(id);
+            if (p) pts.push({ id, x: (p.x - 0.5) * MAP_W, y: (0.5 - p.y) * MAP_H });
+        }
+        return nearestFrontier(x, y, pts, radius);
+    }
+
+    private _openFrontierCard(hit: string): boolean {
+        const tribe = (raidsJson as { tribes: Record<string, { provinces: string[] }> }).tribes[hit];
+        const provs = (tribe?.provinces ?? []).map((pid) => {
+            const pr = PROVINCES.find((q) => q.id === pid);
+            return pr ? tr(`world.province.${pr.id}`, pr.name) : pid;
+        });
+        const input = frontierCardInput(TRIBE_NAMES[hit] ?? hit, provs, []);
+        const page = openCityCardPage(this.node, { input, labels: this._cardLabels(), enabled: true, onClosed: () => { this._selected = null; } });
+        return page !== null;
+    }
+
+    /** 點州牌開州→城池名單（開關預設關，關著回 false，照舊）；點城後關名單再開城池卡。 */
+    private _openProvinceCityList(provId: string): boolean {
+        if (!cityListEntryOn() || !this._cities) return false;
+        const all = this._cities.allCities();
+        const view = this._provinceListView(provId);
+        const page = openCityListPage(this.node, {
+            ...view,
+            back: tr('ui.back', '返回'),
+            empty: tr('world.citylist.empty', '這州還沒有城池'),
+            enabled: true,
+            switchProvince: (id) => this._provinceListView(id),
+            onPick: (cityId) => {
+                const c = all.find((q) => q.id === cityId);
+                if (c && !this._openCityCardPage(c)) this._showCard(c);
+            },
+            onClosed: () => { this._selected = null; },
+        });
+        return page !== null;
+    }
+
+    /** 某州的名單內容：標題、城（含勢力色、兵糧簡述）、前後州導覽（循環）。 */
+    private _provinceListView(provId: string): { title: string; cities: CityListEntry[]; strip: CityListStrip } {
+        const all = this._cities ? this._cities.allCities() : [];
+        const idx = Math.max(0, PROVINCES.findIndex((p) => p.id === provId));
+        const prov = PROVINCES[idx];
+        const n = PROVINCES.length;
+        const pname = (p: { id: string; name: string } | undefined) => (p ? tr(`world.province.${p.id}`, p.name) : provId);
+        const garrison = garrisonIndex(garrisonJson);
+        const cities = citiesOfProvince(all, provId).map((c) => ({ id: c.id, name: cityName(c), color: this._owners.get(c.id)?.colorHex, grain: grainText(garrison.get(c.id)) }));
+        const prev = PROVINCES[(idx - 1 + n) % n];
+        const next = PROVINCES[(idx + 1) % n];
+        return {
+            title: tr('world.citylist.title', '{0}｜城池名單（共 {1} 城）').replace('{0}', pname(prov)).replace('{1}', String(cities.length)),
+            cities,
+            strip: { prev: { id: prev.id, name: pname(prev) }, next: { id: next.id, name: pname(next) }, label: pname(prov) },
+        };
+    }
+
+    /** 說明卡文字（城池與邊疆部族共用）。 */
+    private _cardLabels(): CityCardLabels {
+        return {
+                owner: tr('world.map.card.owner', '持有'),
+                ownerNone: tr('world.map.owner.none', '無主'),
+                ownerSome: tr('world.map.owner.some', '有主'),
+                province: tr('world.map.card.province', '州'),
+                exiled: tr('world.map.card.exiled', '流亡君主駐此'),
+                sub: tr('world.map.card.sub', '城池說明'),
+                back: tr('world.map.card.back', '返回'),
+                history: tr('world.map.card.history', '易主與邊境紀錄'),
+                older: tr('world.map.card.older', '更早 {n} 則未列'),
+                population: tr('world.map.card.population', '人口'),
+                garrison: tr('world.map.card.garrison', '守軍'),
+                grain: tr('world.map.card.grain', '兵糧'),
+        };
+    }
+
+    /** 點城說明卡新頁（開關預設關）：開著時承接並回傳 true，關著回 false 走舊卡。只整理現有資料，不新增事實。 */
+    private _openCityCardPage(city: WorldCity): boolean {
+        const owner = this._owners.get(city.id);
+        const prov = PROVINCES.find((p) => p.id === city.province);
+        const hist = this._history.get(city.id) ?? [];
+        const lord = exiledLordAt(this._exiled, city.province);
+        const frontierLines = this._frontierRecent.get(city.id) ?? [];
+        const page = openCityCardPage(this.node, {
+            input: {
+                name: cityName(city),
+                ownerName: owner?.name ?? null,
+                hasOwner: !!owner,
+                province: prov ? tr(`world.province.${prov.id}`, prov.name) : city.province,
+                exiledLord: lord ? (nationName(lord) ?? lord) : null,
+                lines: [...frontierLines, ...hist],
+                stats: { population: null, ...garrisonCardStats(garrisonIndex(garrisonJson).get(city.id), tr('world.map.card.provisional', '暫定')) },
+            },
+            labels: this._cardLabels(),
+            onClosed: () => { this._selected = null; },
+        });
+        if (page) this._selected = city;
+        return page !== null;
     }
 
     private _showCard(city: WorldCity): void {
