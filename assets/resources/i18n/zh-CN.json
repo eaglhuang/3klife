@@ -5562,6 +5562,8 @@
   "ui.academy.stage.course.empty": "无教官",
   "ui.academy.stage.course.more": "+{0}",
   "ui.academy.stage.course.rainbow": "彩圈",
+  "ui.academy.stage.course.friendship": "友情训练",
+  "ui.academy.stage.mentor.bond": "羁绊 {0}",
   "ui.academy.stage.hint.tap": "点一下课程看预估，再点一次开始",
   "ui.academy.stage.hint.rainbow": "彩圈出现了！抓紧机会",
   "ui.academy.stage.hint.selected": "再点一次开始{0}训练：预估 +{1}，失败率 {2}%",
