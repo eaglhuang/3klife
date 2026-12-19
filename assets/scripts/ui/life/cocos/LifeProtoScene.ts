@@ -155,7 +155,7 @@ import lifeMarketTradeJson from '../../../../resources/data/life-market-trade.js
 import lifeBankExchangeJson from '../../../../resources/data/life-bank-exchange.json';
 import { bankHotspotsIn, type BankHotspot } from '../BankHotspotModel';
 import { isLifeActionPointKey } from '../LifeActionPointStore';
-import { midGrainPerGold } from '../../../core/economy/BankExchangeModel';
+import { bankExchangeRateOf, type BankExchangeDirection } from '../../../core/economy/BankExchangeModel';
 import lifeGoldGrainRateJson from '../../../../resources/data/gold-grain-rate.provisional.json';
 
 /** 錢莊兌換規則（life-bank-exchange.json）；開關關著回 null */
@@ -244,6 +244,10 @@ function cfgVenueIds(cfg: { venues: string[] }): string[] { return cfg.venues; }
 const SLOT_COUNT = 7;
 /** 街上店家小面板／練習無人提示面板的節點名 */
 const SHOP_PANEL = 'LifeShopPanel';
+/** 錢莊兌換失敗原因的備用文字（i18n 缺鍵時用） */
+const BANK_EXCHANGE_REASON_ZH: Record<string, string> = {
+    'invalid-amount': '數量不對', 'insufficient-gold': '府庫黃金不足', 'insufficient-food': '府庫糧草不足', 'granary-full': '糧倉裝不下',
+};
 /** 店面小玩法面板的節點名（LifeShopGamePanel.open 建立時使用同名根節點） */
 const SHOP_GAME_PANEL = 'LifeShopGame';
 /** 雜貨鋪收購面板與地點偶遇面板的節點名；偶遇只掛在有偶遇資料的地點 */
@@ -2318,13 +2322,43 @@ export class LifeProtoScene extends Component {
         return out;
     }
 
-    /** 換錢：目前只顯示平時參考行情（取 gold-grain-rate 區間中間值），尚未實際移動府庫糧草 */
-    private showBankRateReference(): void {
+    /** 換錢：府庫金糧兌換面板。匯率取平時區間中間值（整數 11 糧/金）；成交會寫進存檔（府庫黃金與糧草）。 */
+    private showBankRateReference(note?: string): void {
         const range = (lifeGoldGrainRateJson as { normalGrainPerGold: { min: number; max: number } }).normalGrainPerGold;
-        const rate = Math.floor(midGrainPerGold(range));
-        const msg = this.tOrZh('life.bank.rate', '參考行情：1 金 ≈ {0} 糧（平時 {1}～{2}，尚未實際兌換）')
-            .replace('{0}', String(rate)).replace('{1}', String(range.min)).replace('{2}', String(range.max));
-        services().event.emit('SHOW_TOAST', { message: msg, duration: 3 });
+        const rate = bankExchangeRateOf(range);
+        const session = services().session;
+        const gold = session.treasuryGold ?? 0;
+        const food = session.military.food;
+        const cap = session.military.foodCap;
+        const body = this.tOrZh('life.bank.exchange_body', '參考行情：1 金 ≈ {0} 糧（平時 {1}～{2}）。\n府庫黃金 {3}，府庫糧草 {4} / {5}。')
+            .replace('{0}', String(rate)).replace('{1}', String(range.min)).replace('{2}', String(range.max))
+            .replace('{3}', String(gold)).replace('{4}', String(food)).replace('{5}', String(cap));
+        const exchange = (direction: BankExchangeDirection, amount: number): void => {
+            const r = session.exchangeTreasuryGoldFood(direction, amount, rate);
+            if (r.ok) void session.save();
+            const msg = r.ok
+                ? this.tOrZh('life.bank.exchange_done', '兌換完成：府庫黃金 {0}（{1}），府庫糧草 {2}。')
+                    .replace('{0}', String(r.gold)).replace('{1}', (r.goldDelta > 0 ? '+' : '') + String(r.goldDelta)).replace('{2}', String(r.food))
+                : this.failBankExchangeText(r as { reason?: string });
+            this.showBankRateReference(msg);
+            services().event.emit('SHOW_TOAST', { message: msg, duration: 3 });
+        };
+        this.openInfoPanel(SHOP_PANEL, {
+            title: this.tOrZh('life.bank.exchange', '換錢（金幣⇄糧草）'),
+            body: note ? `${note}\n${body}` : body,
+            buttons: [
+                { label: this.tOrZh('life.bank.exchange_gold', '用 10 金換糧'), onTap: () => exchange('goldToFood', 10) },
+                { label: this.tOrZh('life.bank.exchange_food', '用 110 糧換金'), onTap: () => exchange('foodToGold', 110) },
+                { label: this.t('life.street_shop.close') },
+            ],
+        });
+    }
+
+    /** 錢莊兌換失敗的說明文字（原因鍵走 i18n，缺鍵用備用文字） */
+    private failBankExchangeText(r: { reason?: string }): string {
+        const reason = r.reason ?? 'invalid-amount';
+        const zh = BANK_EXCHANGE_REASON_ZH[reason] ?? reason;
+        return this.tOrZh('life.bank.exchange_fail', '兌換失敗：{0}。').replace('{0}', this.tOrZh(`life.bank.reason.${reason}`, zh));
     }
 
     /** 進去談事：最簡佔位對話，不接府庫；玩法本體之後再做 */
