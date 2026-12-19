@@ -11,7 +11,7 @@
 import { _decorator, Color, Component, Label, Node, UITransform } from 'cc';
 import type { GroceryShopController, GroceryShopOutcome, GroceryBuyRow, GroceryWorkRow } from '../../../core/economy/GroceryShopController';
 import type { GroceryBuyFilter } from '../../../core/economy/GroceryShopModel';
-import { makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
+import { centerAnchorTree, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 import type { Translate } from './LifePanelView';
 
 const C_SCRIM = new Color(0, 0, 0, 150);
@@ -77,7 +77,9 @@ export class GroceryShopPanel extends Component {
         const pt = root.parent?.getComponent(UITransform);
         const W = pt ? pt.width : 1280;
         const H = pt ? pt.height : 720;
+        // 版面全部以中心為原點（見 centerAnchorTree）；根節點置中於父層，不管父層錨點在哪
         placeBox(root, 0, 0, W, H);
+        if (pt) root.setPosition((0.5 - pt.anchorX) * W, (0.5 - pt.anchorY) * H, 0);
         makeBox(root, 'Scrim', C_SCRIM);
         const pw = W * 0.6;
         const ph = H * 0.8;
@@ -128,6 +130,7 @@ export class GroceryShopPanel extends Component {
         placeBox(close, 0, -ph * 0.46, pw * 0.25, 60);
         placeBox(cl.node, 0, 0, pw * 0.25, 60);
         close.on(Node.EventType.TOUCH_END, () => this.deps.onClose());
+        centerAnchorTree(root);
     }
 
     public showTab(id: GroceryTabId): void {
@@ -228,6 +231,7 @@ export class GroceryShopPanel extends Component {
         const btnLabel = makeLabel(btn, 'Text', 26, C_TEXT);
         placeBox(btn, W * 0.36, 0, W * 0.18, rh - 12);
         placeBox(btnLabel.node, 0, 0, W * 0.18, rh - 12);
+        centerAnchorTree(root);
         return { root, name, info, btn, btnLabel };
     }
 }

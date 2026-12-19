@@ -24971,13 +24971,178 @@
         "summary": "",
         "doc": "docs/agent-briefs/tasks/PROG/PROG-2-12281.md"
       }
+    },
+    {
+      "doc_id": "",
+      "id": "PROG-2-12498",
+      "title": "生活圈字與色塊打磨（路人字、施工中佔位、掛單看板小字）",
+      "owner": "ClaudeCode_claude-haiku-5-5",
+      "priority": "P2",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-19",
+      "created_by_agent": "claude_code",
+      "started_at": "2026-12-19T17:27:36+08:00",
+      "started_by_agent": "claude_code",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 12/19 唯讀盤點（字與色塊盤點-1219.md）：路人職業字放大到設計畫布字級 ≥18；施工中佔位改暖棕底金邊樣式；掛單看板小字 14–18 提到 20。工坊卡字已是 24+，未改。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "路人字 fontSize ≥18 且不裁切",
+        "施工中佔位不再是大片深藍色塊",
+        "掛單看板 label ≥20",
+        "tests/CivilianNpcView、LifeStreetCivilian、CivilianStreetLayer 通過",
+        "tsc -p tsconfig.test.json 0 錯"
+      ],
+      "deliverables": [
+        "assets/scripts/ui/civilian/CivilianNpcView.ts",
+        "assets/scripts/ui/life/cocos/LifeProtoScene.ts",
+        "assets/scripts/ui/life/cocos/LifeListingBoardPanel.ts"
+      ],
+      "notes": "2026-12-19 | 狀態: in-progress | 驗證: subset tests 20/20、tsc 0 | 變更: 三檔 | 阻塞: 實機未驗（工坊卡字未量）",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "",
+      "id": "PROG-2-12499",
+      "title": "生活圈字級拉到 12 CSS px 以上（路人字、施工中 Hint、掛單看板）",
+      "owner": "ClaudeCode_claude-haiku-5-5",
+      "priority": "P2",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-19",
+      "created_by_agent": "claude_code",
+      "started_at": "2026-12-19T18:04:25+08:00",
+      "started_by_agent": "claude_code",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "PM 12/19 裁定：路人職業字、掛單看板、施工中 Hint 字級全拉到 ≥30 設計 px（畫布 0.40 時約 12 CSS px）。承接 PROG-2-12498。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "路人字 fontSize ≥30",
+        "掛單看板 label ≥30",
+        "施工中 Hint ≥30",
+        "tests/CivilianNpcView、LifeStreetCivilian、CivilianStreetLayer、MarketListingBoard 通過",
+        "tsc -p tsconfig.test.json 0 錯"
+      ],
+      "deliverables": [
+        "assets/scripts/ui/civilian/CivilianNpcView.ts",
+        "assets/scripts/ui/life/cocos/LifeProtoScene.ts",
+        "assets/scripts/ui/life/cocos/LifeListingBoardPanel.ts"
+      ],
+      "notes": "2026-12-19 | 狀態: in-progress | 驗證: subset tests 28/28、tsc 0；實機待 v27 | 變更: 三檔字級 | 阻塞: 工坊卡實測需新 build",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "",
+      "id": "PROG-2-12500",
+      "title": "生活圈行動點存檔（重開不歸零）",
+      "owner": "ClaudeCode_claude-haiku-5-5",
+      "priority": "P2",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-19",
+      "created_by_agent": "claude_code",
+      "started_at": "2026-12-19T18:28:41+08:00",
+      "started_by_agent": "claude_code",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "使用者 12/19 在對話裡同意：打工花掉的行動點寫進存檔，重開遊戲不歸零。做法比照街頭小事：GameSession 新增 lifeActionPoints 欄位，只存 |ap| 鍵，存檔正規化保留，讀檔還原到場景計數。不動既有存檔版號、不清任何存檔。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "打工後行動點寫入存檔並於重開後保留",
+        "舊檔沒有此欄位時行為不變",
+        "只存",
+        "ap",
+        "鍵",
+        "LifeActionPointStore、PlayerSaveExport、PlayerSaveBackup、PlayerSaveTableRows 測試通過",
+        "tsc -p tsconfig.test.json 0 錯"
+      ],
+      "deliverables": [
+        "assets/scripts/ui/life/LifeActionPointStore.ts",
+        "assets/scripts/core/managers/GameSession.ts",
+        "assets/scripts/core/services/PlayerSaveService.ts",
+        "assets/scripts/ui/life/cocos/LifeProtoScene.ts",
+        "tests/LifeActionPointStore.test.ts"
+      ],
+      "notes": "2026-12-19 | 狀態: in-progress | 驗證: subset 5/5 與存檔相關測試通過、tsc 0；實機待新 build | 變更: 存檔欄位與場景還原 | 阻塞: 實機重開驗證需新 build",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
-    "done": 402,
-    "in_progress": 3,
-    "open": 88,
-    "total": 559,
-    "in_review": 0
+    "done": 410,
+    "in_progress": 34,
+    "open": 121,
+    "total": 565
   }
 }

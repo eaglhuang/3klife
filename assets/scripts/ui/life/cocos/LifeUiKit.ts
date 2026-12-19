@@ -37,6 +37,20 @@ export function newUiNode(name: string, parent: Node | null): Node {
 }
 
 /** 單色方塊（Sprite＋共用白貼圖）。frame 可換成別的圖（例如圓形） */
+/**
+ * 把整棵子樹的錨點設為中心（0.5, 0.5）。
+ * newUiNode 預設左下錨點，但 placeBox 與各面板的版面都以中心為座標原點；
+ * 全螢幕面板若不設中心錨點，遮罩與面板會整個偏到右上，離開鈕與買賣鈕會被裁掉或點不到。
+ */
+export function centerAnchorTree(root: Node): Node {
+    const walk = (n: Node): void => {
+        n.getComponent(UITransform)?.setAnchorPoint(0.5, 0.5);
+        n.children.forEach(walk);
+    };
+    walk(root);
+    return root;
+}
+
 export function makeBox(parent: Node | null, name: string, color: Color, frame: SpriteFrame | null = null): Node {
     const n = newUiNode(name, parent);
     const sp = n.addComponent(Sprite);
@@ -74,4 +88,13 @@ export function makeLabel(parent: Node, name: string, fontSize: number, color: C
 export function fitLabel(lb: Label, w: number, h: number, padX = 0): void {
     lb.node.setPosition(padX, 0, 0);
     lb.node.getComponent(UITransform)!.setContentSize(Math.max(0, w - padX * 2), h);
+}
+
+/**
+ * 可點按鈕的共用掛法：同時掛 TOUCH_START（空監聽）與 TOUCH_END。
+ * 只掛 TOUCH_END 時，真實點擊會被外層 Scrim 吃掉直接關面板（工坊卡、資訊面板按鈕都中過），所以統一由這裡掛。
+ */
+export function onTapButton(node: Node, onTap: () => void): void {
+    node.on(Node.EventType.TOUCH_START, () => undefined);
+    node.on(Node.EventType.TOUCH_END, onTap);
 }

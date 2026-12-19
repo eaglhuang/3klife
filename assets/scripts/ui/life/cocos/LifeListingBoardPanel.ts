@@ -101,14 +101,14 @@ export class LifeListingBoardPanel extends Component {
         card.on(Node.EventType.TOUCH_END, () => undefined);
 
         const titleY = ch * (1 - TITLE_H);
-        this.titleLb = makeLabel(card, 'Title', 20, C_TEXT, 'left');
+        this.titleLb = makeLabel(card, 'Title', 30, C_TEXT, 'left');
         placeBox(this.titleLb.node, cw * 0.03, titleY, cw * 0.94, ch * TITLE_H);
 
         const summaryY = ch * (1 - TITLE_H - SUMMARY_H);
-        this.summaryLb = makeLabel(card, 'Summary', 16, C_GOLD, 'left');
+        this.summaryLb = makeLabel(card, 'Summary', 30, C_GOLD, 'left');
         placeBox(this.summaryLb.node, cw * 0.03, summaryY, cw * 0.94, ch * SUMMARY_H);
 
-        this.emptyLb = makeLabel(card, 'Empty', 18, C_SUB, 'center');
+        this.emptyLb = makeLabel(card, 'Empty', 30, C_SUB, 'center');
         placeBox(this.emptyLb.node, cw * 0.05, ch * 0.4, cw * 0.9, ch * 0.12);
 
         for (let i = 0; i < LISTING_VISIBLE_ROWS; i++) {
@@ -116,18 +116,18 @@ export class LifeListingBoardPanel extends Component {
             const rh = ch * ROW_H * 0.84;
             const root = makeBox(card, `Row${i}`, C_ROW);
             placeBox(root, cw * 0.02, y + ch * ROW_H * 0.08, cw * 0.96, rh);
-            const lb = makeLabel(root, 'Text', 16, C_TEXT, 'left');
+            const lb = makeLabel(root, 'Text', 30, C_TEXT, 'left');
             placeBox(lb.node, cw * 0.01, 0, cw * 0.94, rh);
             this.rowNodes.push(root);
             this.rowLbs.push(lb);
         }
 
-        this.moreLb = makeLabel(card, 'More', 14, C_SUB, 'left');
+        this.moreLb = makeLabel(card, 'More', 30, C_SUB, 'left');
         placeBox(this.moreLb.node, cw * 0.03, ch * FOOT_H * 0.5, cw * 0.62, ch * FOOT_H * 0.9);
 
         const closeBtn = makeBox(card, 'Close', C_CLOSE);
         placeBox(closeBtn, cw * 0.80, ch * FOOT_H * 0.15, cw * 0.17, ch * FOOT_H * 0.7);
-        const closeLb = makeLabel(closeBtn, 'Label', 18, C_TEXT);
+        const closeLb = makeLabel(closeBtn, 'Label', 30, C_TEXT);
         closeLb.string = this.t('life.listing_board.close');
         closeBtn.on(Node.EventType.TOUCH_END, () => this.close());
         this.titleLb.string = this.t('life.listing_board.title');
@@ -140,5 +140,7 @@ export function openListingBoardNode(parent: Node, name: string, t: ListingBoard
     root.getComponent(UITransform)!.setContentSize(parent.getComponent(UITransform)!.width, parent.getComponent(UITransform)!.height);
     const panel = root.addComponent(LifeListingBoardPanel);
     panel.open({ t, onClose: () => { if (root.isValid) root.destroy(); } });
+    // 看板卡片座標以左下為原點（與 Stable 同做法）：根節點移到可視區左下角；不可用中心錨點
+    root.setPosition(-parent.getComponent(UITransform)!.width / 2, -parent.getComponent(UITransform)!.height / 2, 0);
     return root;
 }

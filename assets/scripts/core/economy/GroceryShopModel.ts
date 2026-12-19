@@ -31,6 +31,8 @@ export interface GroceryItemDef {
     readonly shopId?: string;
     /** 標籤（例如 tea）：買賣面板可依標籤只顯示某類品項 */
     readonly tags?: readonly string[];
+    /** 常備：每季都上架，不參與輪替（例如茶類，逛街買東西必有得買） */
+    readonly always?: boolean;
 }
 
 /** 買賣面板的品項篩選：未給的欄位不篩 */
@@ -126,6 +128,7 @@ export function parseGroceryShopConfig(raw: unknown): GroceryShopConfig {
         if (it.tags !== undefined && (!Array.isArray(it.tags) || it.tags.some((x: unknown) => typeof x !== 'string'))) {
             throw new Error(`grocery-shop: ${it.itemId} tags 需為字串陣列`);
         }
+        if (it.always !== undefined && typeof it.always !== 'boolean') throw new Error(`grocery-shop: ${it.itemId} always 需為布林`);
         if (it.seasons !== undefined && (!Array.isArray(it.seasons) || it.seasons.some((x: unknown) => !Number.isInteger(x) || (x as number) < 0 || (x as number) > 3))) {
             throw new Error(`grocery-shop: ${it.itemId} seasons 需為 0～3 的整數陣列`);
         }

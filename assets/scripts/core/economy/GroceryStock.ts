@@ -3,7 +3,8 @@
  *
  * 規則：
  *  - 季節限定：items 上有 seasons（0 春、1 夏、2 秋、3 冬）的品項，只在該季上架。
- *  - 輪替池：沒有 seasons 的品項。每季以「城市｜季」為種子，隨機取 rotation.min～max 樣上架。
+ *  - 常備：always 為 true 的品項每季都上架，不占輪替名額。
+ *  - 輪替池：沒有 seasons、也不是常備的品項。每季以「城市｜季」為種子，隨機取 rotation.min～max 樣上架。
  *  - 節慶特價：以「節慶｜年｜品項」為種子，從當季上架貨中取 festivalSale.min～max 樣，價格乘 festivalSale.rate。
  * 全部由種子決定，同一季／同一節慶每次結果相同，不需要存檔（存檔沿用 groceryMarket，舊檔相容）。
  */
@@ -29,8 +30,8 @@ export function seasonIndexOf(season: number): number {
 export function stockForSeason(cfg: GroceryShopConfig, season: number, cityId: string = GROCERY_CITY_ID): string[] {
     if (!cfg.rotation) return cfg.items.map((i) => i.itemId);
     const idx = seasonIndexOf(season);
-    const limited = cfg.items.filter((i) => i.seasons && i.seasons.includes(idx)).map((i) => i.itemId);
-    const pool = cfg.items.filter((i) => !i.seasons || i.seasons.length === 0);
+    const limited = cfg.items.filter((i) => i.always || (i.seasons && i.seasons.includes(idx))).map((i) => i.itemId);
+    const pool = cfg.items.filter((i) => !i.always && (!i.seasons || i.seasons.length === 0));
     const ranked = [...pool].sort((a, b) =>
         seededUnit(`${cityId}|${season}|${a.itemId}`) - seededUnit(`${cityId}|${season}|${b.itemId}`));
     const k = Math.min(ranked.length, pickCount(seededUnit(`${cityId}|${season}|count`), cfg.rotation.min, cfg.rotation.max));

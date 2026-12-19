@@ -4,7 +4,8 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
-import { matchesBuyFilter, GroceryItemDef } from '../assets/scripts/core/economy/GroceryShopModel';
+import { matchesBuyFilter, parseGroceryShopConfig, GroceryItemDef } from '../assets/scripts/core/economy/GroceryShopModel';
+import { stockForSeason } from '../assets/scripts/core/economy/GroceryStock';
 
 const DATA = path.join(__dirname, '..', 'assets', 'resources', 'data');
 
@@ -33,6 +34,16 @@ export function createLifeMarketTradeSuite(): TestSuite {
         assert.isTrue(matchesBuyFilter(salt, undefined));
         assert.isTrue(matchesBuyFilter(salt, { shopId: 'mkt_grocery' }), '預設店為 mkt_grocery');
         assert.isTrue(!matchesBuyFilter(tea, { shopId: 'mkt_teahouse' }));
+    });
+
+    suite.test('茶葉常備：每季都上架，且不擠掉輪替名額', () => {
+        const cfg = parseGroceryShopConfig(JSON.parse(fs.readFileSync(path.join(DATA, 'grocery-shop.json'), 'utf8')));
+        for (let season = 0; season < 4; season++) {
+            const stock = stockForSeason(cfg, season);
+            assert.isTrue(stock.includes('tea_leaf'), `第 ${season} 季缺茶葉`);
+            const rotating = stock.filter((id) => id !== 'tea_leaf' && !cfg.items.find((i) => i.itemId === id)?.seasons);
+            assert.isTrue(rotating.length >= cfg.rotation!.min, `第 ${season} 季輪替名額不足`);
+        }
     });
 
     return suite;

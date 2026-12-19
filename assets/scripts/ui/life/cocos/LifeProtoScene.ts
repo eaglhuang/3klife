@@ -15,6 +15,7 @@ import { _decorator, Color, Component, EventTouch, JsonAsset, Label, Node, resou
 import { LifeFirstVisitHintView } from './LifeFirstVisitHintView';
 import { LifeTreasuryBar } from './LifeTreasuryBar';
 import { LifeStreetTopBar } from './LifeStreetTopBar';
+import { applyPracticeSpotIcon } from './PracticeSpotIcon';
 import { LifeMarriagePage } from './LifeMarriagePage';
 import { banquetLines } from '../../../core/dialogue/AntigravityLines';
 import { BondingSuccessService } from '../../../core/systems/BondingSuccessService';
@@ -122,7 +123,7 @@ import practiceSpotsJson from '../../../../resources/data/life-practice-hotspots
 import { PRACTICE_GAME_IDS } from '../../../core/life/LifeSkillPracticeEngine';
 import type { PracticeGameId } from '../../../core/life/LifeSkillPracticeEngine';
 import type { Translate } from './LifePanelView';
-import { fitLabel, hexToColor, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
+import { centerAnchorTree, fitLabel, hexToColor, makeBox, makeLabel, newUiNode, placeBox, setBoxColor, onTapButton } from './LifeUiKit';
 import { SpriteTintTargetBox } from './LifeTintTargets';
 import { StreetFirstVisitHud } from './StreetFirstVisitHud';
 import { DEFAULT_STREET_FIRST_VISIT_CONFIG, streetLineKey } from '../StreetFirstVisit';
@@ -152,7 +153,9 @@ import lifeStorytellerJson from '../../../../resources/data/life-storyteller-lis
 import lifeWorkshopJson from '../../../../resources/data/life-workshop-labor.json';
 import lifeMarketTradeJson from '../../../../resources/data/life-market-trade.json';
 import lifeBankExchangeJson from '../../../../resources/data/life-bank-exchange.json';
-import { midGrainPerGold } from '../../../core/economy/BankExchangeModel';
+import { bankHotspotsIn, type BankHotspot } from '../BankHotspotModel';
+import { isLifeActionPointKey } from '../LifeActionPointStore';
+import { bankExchangeRateOf, type BankExchangeDirection } from '../../../core/economy/BankExchangeModel';
 import lifeGoldGrainRateJson from '../../../../resources/data/gold-grain-rate.provisional.json';
 
 /** 錢莊兌換規則（life-bank-exchange.json）；開關關著回 null */
@@ -226,8 +229,14 @@ const STREET_SCENE_ID = 'mkt_street';
 const PASSERBY_TALK = passerbyTalkJson as PasserbyTalkConfig;
 /** 新版「走過去聊」換掉現有聊天入口（預設關，PM 12/17） */
 const LIFE_NEW_STREET_CHAT = false;
+/** 工坊選單改成框式兩張卡（打工鍛錘／推進玩技能），對應 Antigravity 1408 版面（預設關，PM 12/18） */
+const LIFE_NEW_WORKSHOP_CARDS = false;
 /** 新版「賓客互動」小窗接在喜酒入口前（預設關，PM 12/17） */
 const LIFE_NEW_WEDDING_GUEST = false;
+/** 開：施工中佔位板的場景上，練習熱點移到最上層，不被蓋板擋住（造紙、刻章等；預設關）。 */
+const PRACTICE_SPOT_ABOVE_PLACEHOLDER = false;
+/** 開：練習熱點改用該技能既有的 icon（life/skill-art/<skillId>），沒有圖的仍留色塊；預設關。 */
+const PRACTICE_SPOT_ICON = false;
 /** 婚禮賓客 Q 頭（四位，素材在 life/wedding/guest_qheads/）；讀不到的略過 */
 const WEDDING_GUEST_QHEADS = ['guest_older_man', 'guest_older_woman', 'guest_young_man', 'guest_young_woman'] as const;
 /** 街上建築的場所 id（與 buildBoxes 的順序相同） */
@@ -235,6 +244,10 @@ function cfgVenueIds(cfg: { venues: string[] }): string[] { return cfg.venues; }
 const SLOT_COUNT = 7;
 /** 街上店家小面板／練習無人提示面板的節點名 */
 const SHOP_PANEL = 'LifeShopPanel';
+/** 錢莊兌換失敗原因的備用文字（i18n 缺鍵時用） */
+const BANK_EXCHANGE_REASON_ZH: Record<string, string> = {
+    'invalid-amount': '數量不對', 'insufficient-gold': '府庫黃金不足', 'insufficient-food': '府庫糧草不足', 'granary-full': '糧倉裝不下', 'no-treasury': '府庫還沒蓋，先到內政蓋一間',
+};
 /** 店面小玩法面板的節點名（LifeShopGamePanel.open 建立時使用同名根節點） */
 const SHOP_GAME_PANEL = 'LifeShopGame';
 /** 雜貨鋪收購面板與地點偶遇面板的節點名；偶遇只掛在有偶遇資料的地點 */
@@ -453,6 +466,7 @@ export class LifeProtoScene extends Component {
     private btnSeasonLabel!: Label;
     /** 練習熱區（場景內可點，依 sceneId 顯示；PROG-2-10555） */
     private practiceSpots: { node: Node; label: Label; spot: PracticeSpot }[] = [];
+    private bankSpots: { node: Node; hs: BankHotspot }[] = [];
     /** 目前場景切換到的 sceneId，決定哪些熱區可見 */
     private practiceSceneId = '';
     private walletHud: WalletHud | null = null;
@@ -511,6 +525,8 @@ export class LifeProtoScene extends Component {
         this.states = defaultStatesFromRoster(this.lifeData);
         this.quarter = cfg.clock.startQuarter;
         this.slotSeq = cfg.clock.startSlotSeq;
+        // 行動點計數從存檔還原（PROG-2-12500），重開不歸零
+        for (const [key, spent] of Object.entries(services().session.lifeActionPoints)) this.consumeCounts.set(key, spent);
 
         // 世界層（以畫面中心為原點）
         this.worldNode = newUiNode('LifeWorld', root);
@@ -799,12 +815,15 @@ export class LifeProtoScene extends Component {
     }
 
     private buildPlaceholder(): void {
-        this.placeholder = makeBox(this.node, 'LifePlaceholder', new Color(58, 64, 82, 255));
+        // 施工中佔位：改成與大廳一致的暖棕底＋金邊，不再是大片深藍色塊
+        this.placeholder = makeBox(this.node, 'LifePlaceholder', new Color(122, 88, 40, 255));
         this.placeholder.on(Node.EventType.TOUCH_START, () => undefined);
         this.placeholder.on(Node.EventType.TOUCH_END, () => undefined);
-        this.placeholderTitle = makeLabel(this.placeholder, 'Title', 44, new Color(255, 255, 255, 255));
+        const frame = makeBox(this.placeholder, 'Frame', new Color(44, 30, 18, 235));
+        frame.setSiblingIndex(0);
+        this.placeholderTitle = makeLabel(this.placeholder, 'Title', 44, new Color(255, 240, 210, 255));
         this.placeholderTag = makeLabel(this.placeholder, 'Tag', 36, new Color(255, 214, 120, 255));
-        this.placeholderHint = makeLabel(this.placeholder, 'Hint', 26, new Color(190, 200, 220, 255));
+        this.placeholderHint = makeLabel(this.placeholder, 'Hint', 30, new Color(220, 200, 160, 255));
         this.placeholder.active = false;
         this.sceneLineBg = makeBox(this.node, 'SceneLineBg', LABEL_BACKING_COLOR);
         this.sceneLineBg.active = false;
@@ -834,12 +853,22 @@ export class LifeProtoScene extends Component {
         this.practiceSpots = (practiceSpotsJson as unknown as { hotspots: PracticeSpot[] }).hotspots.map((spot) => {
             // 實心木牌：半透明色塊在淺色底圖上看不清字
             const node = makeBox(this.node, 'LifePractice_' + spot.id, new Color(120, 82, 46, 240));
+            if (PRACTICE_SPOT_ICON) {
+                applyPracticeSpotIcon(node, spot.skillId, (path, cb) => resources.load(path, SpriteFrame, cb as never));
+            }
             const label = makeLabel(node, 'Text', 22, new Color(255, 240, 190, 255));
             label.string = this.t(spot.labelKey);
             node.active = false;
             // 雜貨鋪熱區先開三分頁面板；做豆腐改在面板的「練手藝」分頁（PROG-2-11275）
             node.on(Node.EventType.TOUCH_END, () => (spot.skillId === 'tofu' ? this.openGroceryShop(spot) : this.onPracticeSpot(spot)));
             return { node, label, spot };
+        });
+        // 錢莊室內掌櫃熱點（life-bank-exchange.json）：旗標關時列表為空、不建節點；點了開店面二選一
+        this.bankSpots = bankHotspotsIn(lifeBankExchangeJson as unknown as { enabled: boolean; hotspots?: BankHotspot[] }, 'mkt_bank').map((hs) => {
+            const node = makeBox(this.node, 'LifeBank_' + hs.id, new Color(0, 0, 0, 0));
+            node.active = false;
+            node.on(Node.EventType.TOUCH_END, () => this.openVenueChoice(null, 'mkt_bank'));
+            return { node, hs };
         });
         this.refreshWalletHud();
         const sbox = newUiNode('LifeStats', this.node);
@@ -1951,6 +1980,8 @@ export class LifeProtoScene extends Component {
         }
         // 全屏蓋板
         placeBox(this.placeholder, -w / 2, -h / 2, w, h);
+        const frameNode = this.placeholder.getChildByName('Frame');
+        if (frameNode) placeBox(frameNode, 6, 6, w - 12, h - 12);
         fitLabel(this.placeholderTitle, w, h * 0.12, 0);
         this.placeholderTitle.node.setPosition(0, h * 0.56, 0);
         fitLabel(this.placeholderTag, w, h * 0.1, 0);
@@ -1972,6 +2003,7 @@ export class LifeProtoScene extends Component {
             placeBox(ps.node, sx, sy, ps.spot.w * ww, ps.spot.h * h);
             fitLabel(ps.label, ps.spot.w * ww, ps.spot.h * h, 4);
         }
+        for (const bs of this.bankSpots) placeBox(bs.node, -ww / 2 + bs.hs.x * ww, -h / 2 + bs.hs.y * h, bs.hs.w * ww, bs.hs.h * h);
         this.hud?.layout(w, h);
         this.firstHint?.layout(w, h);
         this.layoutTreasuryBar();
@@ -2290,13 +2322,43 @@ export class LifeProtoScene extends Component {
         return out;
     }
 
-    /** 換錢：目前只顯示平時參考行情（取 gold-grain-rate 區間中間值），尚未實際移動府庫糧草 */
-    private showBankRateReference(): void {
+    /** 換錢：府庫金糧兌換面板。匯率取平時區間中間值（整數 11 糧/金）；成交會寫進存檔（府庫黃金與糧草）。 */
+    private showBankRateReference(note?: string): void {
         const range = (lifeGoldGrainRateJson as { normalGrainPerGold: { min: number; max: number } }).normalGrainPerGold;
-        const rate = Math.floor(midGrainPerGold(range));
-        const msg = this.tOrZh('life.bank.rate', '參考行情：1 金 ≈ {0} 糧（平時 {1}～{2}，尚未實際兌換）')
-            .replace('{0}', String(rate)).replace('{1}', String(range.min)).replace('{2}', String(range.max));
-        services().event.emit('SHOW_TOAST', { message: msg, duration: 3 });
+        const rate = bankExchangeRateOf(range);
+        const session = services().session;
+        const gold = session.treasuryGold ?? 0;
+        const food = session.military.food;
+        const cap = session.military.foodCap;
+        const body = this.tOrZh('life.bank.exchange_body', '參考行情：1 金 ≈ {0} 糧（平時 {1}～{2}）。\n府庫黃金 {3}，府庫糧草 {4} / {5}。')
+            .replace('{0}', String(rate)).replace('{1}', String(range.min)).replace('{2}', String(range.max))
+            .replace('{3}', String(gold)).replace('{4}', String(food)).replace('{5}', String(cap));
+        const exchange = (direction: BankExchangeDirection, amount: number): void => {
+            const r = session.exchangeTreasuryGoldFood(direction, amount, rate);
+            if (r.ok) void session.save();
+            const msg = r.ok
+                ? this.tOrZh('life.bank.exchange_done', '兌換完成：府庫黃金 {0}（{1}），府庫糧草 {2}。')
+                    .replace('{0}', String(r.gold)).replace('{1}', (r.goldDelta > 0 ? '+' : '') + String(r.goldDelta)).replace('{2}', String(r.food))
+                : this.failBankExchangeText(r as { reason?: string });
+            this.showBankRateReference(msg);
+            services().event.emit('SHOW_TOAST', { message: msg, duration: 3 });
+        };
+        this.openInfoPanel(SHOP_PANEL, {
+            title: this.tOrZh('life.bank.exchange', '換錢（金幣⇄糧草）'),
+            body: note ? `${note}\n${body}` : body,
+            buttons: [
+                { label: this.tOrZh('life.bank.exchange_gold', '用 10 金換糧'), onTap: () => exchange('goldToFood', 10) },
+                { label: this.tOrZh('life.bank.exchange_food', '用 110 糧換金'), onTap: () => exchange('foodToGold', 110) },
+                { label: this.t('life.street_shop.close') },
+            ],
+        });
+    }
+
+    /** 錢莊兌換失敗的說明文字（原因鍵走 i18n，缺鍵用備用文字） */
+    private failBankExchangeText(r: { reason?: string }): string {
+        const reason = r.reason ?? 'invalid-amount';
+        const zh = BANK_EXCHANGE_REASON_ZH[reason] ?? reason;
+        return this.tOrZh('life.bank.exchange_fail', '兌換失敗：{0}。').replace('{0}', this.tOrZh(`life.bank.reason.${reason}`, zh));
     }
 
     /** 進去談事：最簡佔位對話，不接府庫；玩法本體之後再做 */
@@ -2321,7 +2383,16 @@ export class LifeProtoScene extends Component {
         services().event.emit('SHOW_TOAST', { message: this.tOrZh('life.market_trade.talk_soon', '買賣玩法尚未開放'), duration: 2 });
     }
 
-    /** 打工：花行動點（記憶體計數，每季每人定額，尚未存檔），給金幣與技能經驗 */
+    /** 行動點計數寫進 GameSession 再存檔（只帶 |ap| 鍵），重開後還原 */
+    private saveActionPoints(): void {
+        const snap: Record<string, number> = {};
+        for (const [key, spent] of this.consumeCounts) if (isLifeActionPointKey(key)) snap[key] = spent;
+        const session = services().session;
+        session.setLifeActionPoints(snap);
+        void session.save();
+    }
+
+    /** 打工：花行動點（每季每人定額，寫入存檔），給金幣與技能經驗 */
     private doWorkshopWork(a: Actor, rule: WorkshopRule): void {
         const key = `${a.id}|ap|${this.quarter}`;
         const spent = this.consumeCounts.get(key) ?? 0;
@@ -2330,6 +2401,7 @@ export class LifeProtoScene extends Component {
             return;
         }
         this.consumeCounts.set(key, spent + rule.actionPointCost);
+        this.saveActionPoints();
         services().wallet.credit('gold', rule.goldReward);
         services().session.applyLifeSkillPractice(this.realIdOfActor(a.id), rule.skillId, { game: 'workshop', outcome: 'success', bonusRatio: 1, exp: rule.exp });
         this.refreshWalletHud();
@@ -2368,14 +2440,106 @@ export class LifeProtoScene extends Component {
     }
 
     /** 拖武將放進雜貨鋪：小選單二選一（花錢吃東西／進去做菜）；兩者都沒有的店退回原本的店面選單 */
-    private openVenueChoice(a: Actor, venueId: string): void {
+    private openVenueChoice(a: Actor | null, venueId: string): void {
         const choices = this.venueChoiceButtons(a, venueId);
         if (choices.length === 0) { this.openShopEntry(venueId); return; }
+        const work = workshopRuleOf(venueId);
+        if (LIFE_NEW_WORKSHOP_CARDS && a && work) { this.openWorkshopCards(a, venueId, work); return; }
+        // 工坊（UX 圖 1408 二選一）：正文寫清兩個選項的說明與行動點成本，數值用實作值
+        const workBody = work
+            ? `${this.tOrZh('life.workshop.choice.work_desc', '打工賺錢：消耗 {0} 行動點，金 +{1}，經驗 +{2}')
+                .replace('{0}', String(work.actionPointCost)).replace('{1}', String(work.goldReward)).replace('{2}', String(work.exp))}\n${this.tOrZh('life.workshop.choice.play_desc', '進去玩技能：進入鍛造小遊戲，練習鍛造')}`
+            : this.tr('life.shop.choice.body', '要做什麼？');
         this.openInfoPanel(SHOP_PANEL, {
             title: this.t(`life.scene.${venueId}`),
-            body: `${this.tr('life.shop.choice.body', '要做什麼？')}\n${this.tr('life.wallet.held', '持有金幣 {0} 金', String(this.groceryWalletPort().balance('gold')))}`,
+            body: `${workBody}\n${this.tr('life.wallet.held', '持有金幣 {0} 金', String(this.groceryWalletPort().balance('gold')))}`,
             buttons: [...choices, { label: this.t('life.street_shop.close') }],
         });
+    }
+
+    /**
+     * 工坊框式兩張卡：金框深色底，上方標題，下方兩張卡（打工鍛錘、推進玩技能）各自一顆按鈕。
+     * 只換版面；按鈕呼叫的仍是 doWorkshopWork／onWorkshopPlay，行為與文字選單相同。
+     */
+    private openWorkshopCards(a: Actor, venueId: string, work: WorkshopRule): void {
+        this.node.getChildByName('WorkshopCardsPanel')?.destroy();
+        const panel = newUiNode('WorkshopCardsPanel', this.node);
+        const scrim = makeBox(panel, 'Scrim', new Color(0, 0, 0, 150));
+        placeBox(scrim, 0, 0, this.w, this.h);
+        // 與 openInfoPanel 相同：TOUCH_START 也要掛監聽，節點才會被命中（只掛 TOUCH_END 時真實點擊會落空）
+        scrim.on(Node.EventType.TOUCH_START, () => undefined);
+        scrim.on(Node.EventType.TOUCH_END, () => undefined);
+
+        const cardW = Math.min(this.w * 0.86, 900);
+        const cardH = Math.min(this.h * 0.8, 640);
+        const gold = new Color(196, 150, 70, 255);
+        const frame = makeBox(panel, 'Frame', gold);
+        placeBox(frame, 0, 0, cardW, cardH);
+        frame.on(Node.EventType.TOUCH_START, () => undefined);
+        frame.on(Node.EventType.TOUCH_END, () => undefined);
+        const inner = makeBox(frame, 'Inner', new Color(36, 26, 18, 248));
+        placeBox(inner, 0, 0, cardW - 8, cardH - 8);
+
+        const title = makeLabel(inner, 'Title', 40, new Color(255, 214, 120, 255));
+        placeBox(title.node, 0, cardH / 2 - 60, cardW - 80, 56);
+        title.string = this.t(`life.scene.${venueId}`);
+
+        const hint = makeLabel(inner, 'Held', 26, new Color(200, 170, 120, 255));
+        placeBox(hint.node, 0, cardH / 2 - 110, cardW - 80, 36);
+        hint.string = this.tr('life.wallet.held', '持有金幣 {0} 金', String(this.groceryWalletPort().balance('gold')));
+
+        const cellW = (cardW - 8 - 120) / 2;
+        const cellH = 300;
+        const cellY = -cardH / 2 + 110 + cellH / 2 - 10;
+        const cellX = [-(cellW / 2 + 20), cellW / 2 + 20];
+        const cards: { name: string; title: string; desc: string; btn: string; onTap: () => void }[] = [
+            {
+                name: 'WorkCard',
+                title: this.tOrZh('life.workshop.card.work_title', '打工鍛錘'),
+                desc: this.tOrZh('life.workshop.card.work_desc', '消耗 {0} 行動點，金 +{1}，經驗 +{2}')
+                    .replace('{0}', String(work.actionPointCost)).replace('{1}', String(work.goldReward)).replace('{2}', String(work.exp)),
+                btn: this.tOrZh('life.workshop.card.work_btn', '打工 +{0} 金').replace('{0}', String(work.goldReward)),
+                onTap: () => this.doWorkshopWork(a, work),
+            },
+            {
+                name: 'PlayCard',
+                title: this.tOrZh('life.workshop.card.play_title', '推進玩技能'),
+                desc: this.tOrZh('life.workshop.card.play_desc', '進小遊戲練手藝，依成績得經驗。'),
+                btn: this.tOrZh('life.workshop.card.play_btn', '開始玩技能'),
+                onTap: () => this.onWorkshopPlay(venueId, work),
+            },
+        ];
+        cards.forEach((c, i) => {
+            const cell = makeBox(inner, c.name, new Color(64, 46, 32, 255));
+            placeBox(cell, cellX[i], cellY, cellW, cellH);
+            const ct = makeLabel(cell, 'Title', 32, new Color(255, 214, 120, 255));
+            placeBox(ct.node, 0, cellH / 2 - 40, cellW - 30, 46);
+            ct.string = c.title;
+            const cd = makeLabel(cell, 'Desc', 24, new Color(240, 236, 228, 255));
+            cd.enableWrapText = true;
+            placeBox(cd.node, 0, 10, cellW - 40, 150);
+            cd.string = c.desc;
+            const btn = makeBox(cell, 'Btn', new Color(70, 110, 170, 235));
+            placeBox(btn, 0, -cellH / 2 + 40, cellW - 50, 60);
+            const bl = makeLabel(btn, 'Text', 26, new Color(255, 255, 255, 255));
+            fitLabel(bl, cellW - 50, 60, 6);
+            bl.string = c.btn;
+            btn.on(Node.EventType.TOUCH_START, () => undefined);
+            btn.on(Node.EventType.TOUCH_END, () => {
+                if (panel.isValid) panel.destroy();
+                c.onTap();
+            });
+        });
+
+        const close = makeBox(inner, 'Close', new Color(150, 70, 60, 255));
+        placeBox(close, 0, -cardH / 2 + 60, 240, 56);
+        const cl = makeLabel(close, 'Text', 26, new Color(255, 255, 255, 255));
+        fitLabel(cl, 240, 56, 8);
+        cl.string = this.t('life.street_shop.close');
+        close.on(Node.EventType.TOUCH_START, () => undefined);
+        close.on(Node.EventType.TOUCH_END, () => { if (panel.isValid) panel.destroy(); });
+        // 整個框式卡以中心為原點排版（newUiNode 預設左下錨點會讓框偏右上、持有金幣行被卡蓋住）
+        centerAnchorTree(panel);
     }
 
     /** 食物店烹飪小遊戲：在店裡的人（沒有就用替身武將）做菜；結束後依成績入帳 */
@@ -2483,6 +2647,8 @@ export class LifeProtoScene extends Component {
         const panel = root.addComponent(LifeMarketSellPanel);
         // 庫房沒成品時，空狀態的「去看生活技能」：面板先關閉，再開生活技能練習選項頁（PROG-2-11030 接線）
         panel.open({ t: this.t, onClose: () => { if (root.isValid) root.destroy(); }, onGoSkills: () => this.openSkillPractice() });
+        // 賣貨面板的版面以左下為原點（sellPanelLayout 的 cardX/cardY）：根節點移到可視區左下角，與 Stable／SkillPractice 同做法；不可用中心錨點
+        root.setPosition(-this.w / 2, -this.h / 2, 0);
     }
 
     /** 生活技能入口（無指定玩法，停在選項頁）：練習人選與熱區相同，名冊第一位；名冊空則給「無人可練」引導 */
@@ -2516,6 +2682,8 @@ export class LifeProtoScene extends Component {
                 },
                 onClose: () => { if (fresh.isValid) fresh.active = false; },
             });
+            // 遇事面板：newUiNode 左下錨點會讓面板與 4000 遮罩偏到中心右上（實機量測：根節點 x1280..2000）
+            centerAnchorTree(fresh);
         }
         const panel = root.getComponent(LifeEncounterPanel);
         if (!panel) return;
@@ -2579,7 +2747,8 @@ export class LifeProtoScene extends Component {
         const scrim = makeBox(panel, 'Scrim', new Color(0, 0, 0, 150));
         placeBox(scrim, -w / 2, -h / 2, w, h);
         scrim.on(Node.EventType.TOUCH_START, () => undefined);
-        scrim.on(Node.EventType.TOUCH_END, () => undefined);
+        // 逃生關閉：點卡片外的空白（Scrim）就關掉面板，連同 Scrim 一起移除，街道恢復可點
+        scrim.on(Node.EventType.TOUCH_END, () => { if (panel.isValid) panel.destroy(); });
         // 版面一次算好（純函式，tests 鎖住不重疊）：標題在上、內文在中、狀態字在按鈕列上方、按鈕列在最下，按鈕多時分列
         const L = infoPanelLayout(w, h, opt.buttons.length, !!opt.status);
         const cardW = L.cardW;
@@ -2607,7 +2776,8 @@ export class LifeProtoScene extends Component {
             const lb = makeLabel(box, 'Text', 28, new Color(255, 255, 255, 255));
             fitLabel(lb, r.w, r.h, 6);
             lb.string = b.label;
-            box.on(Node.EventType.TOUCH_END, () => {
+            // 共用掛法（onTapButton）：TOUCH_START 空監聽 + TOUCH_END，避免真實點擊落到 Scrim 直接關面板
+            onTapButton(box, () => {
                 if (panel.isValid) panel.destroy();
                 b.onTap?.();
             });
@@ -2634,7 +2804,11 @@ export class LifeProtoScene extends Component {
     private refreshPracticeSpots(): void {
         // 玩家的大街不擺練習方塊（出城逛逛 UX：練習在店內做）
         const hideOnStreet = !!this.opts.visit && this.practiceSceneId === STREET_SCENE_ID;
-        for (const ps of this.practiceSpots) ps.node.active = !hideOnStreet && ps.spot.sceneId === this.practiceSceneId;
+        for (const ps of this.practiceSpots) {
+            ps.node.active = !hideOnStreet && ps.spot.sceneId === this.practiceSceneId;
+            if (PRACTICE_SPOT_ABOVE_PLACEHOLDER && ps.node.active) ps.node.setSiblingIndex(this.node.children.length - 1);
+        }
+        for (const bs of this.bankSpots) bs.node.active = bs.hs.sceneId === this.practiceSceneId;
         this.signs?.setScene(this.practiceSceneId);
         this.refreshStreetEncounter();
         this.showMoneyFor(this.practiceSceneId);
