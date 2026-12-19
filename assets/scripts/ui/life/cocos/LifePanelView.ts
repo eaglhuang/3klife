@@ -70,6 +70,7 @@ export class LifePanelView {
     private readonly searchPlaceholder: Label;
     private readonly searchText: Label;
     private readonly emptyLabel: Label;
+    private readonly moreLabel: Label;
     private readonly rowPool: RowNode[] = [];
     private readonly listArea: Node;
     private w = 0;
@@ -128,6 +129,7 @@ export class LifePanelView {
 
         this.listArea = newUiNode('LifeList', this.drawer);
         this.emptyLabel = makeLabel(this.drawer, 'Empty', 26, C_SUB);
+        this.moreLabel = makeLabel(this.drawer, 'More', 22, C_SUB);
 
         this.fab = makeBox(root, 'LifeMapFab', C_FAB);
         this.fabLabel = makeLabel(this.fab, 'Text', 26, new Color(40, 24, 8, 255));
@@ -311,6 +313,16 @@ export class LifePanelView {
             this.emptyLabel.node.setPosition(list.x, list.y + list.h / 2 - 20, 0);
             this.emptyLabel.node.getComponent(UITransform)!.setContentSize(list.w, 40);
             this.emptyLabel.string = t(view.emptyKey!);
+        }
+
+        // 列表底部提示：還有未顯示的項目時，顯示「▼ N」（數字與符號，不需翻譯鍵）
+        const hiddenItems = Math.max(0, items.length - (startIdx + count));
+        this.moreLabel.node.active = hiddenItems > 0;
+        if (this.moreLabel.node.active) {
+            // list.x 即列表中心（與 emptyLabel 相同約定），不另加 w/2
+            this.moreLabel.node.setPosition(list.x, list.y + 12, 0);
+            this.moreLabel.node.getComponent(UITransform)!.setContentSize(list.w, 30);
+            this.moreLabel.string = `▼ ${hiddenItems}`;
         }
 
         const cellW = list.w / cols;

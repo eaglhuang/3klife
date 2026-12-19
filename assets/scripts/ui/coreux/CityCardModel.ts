@@ -17,6 +17,15 @@ export interface CityCardInput {
     exiledLord: string | null;
     /** 易主與邊境紀錄，已是可直接顯示的句子，舊到新 */
     lines: readonly string[];
+    /** 城池才有的數字列（邊疆部族不帶）；缺的欄位呈現「—」，不造資料 */
+    stats?: CityCardStats;
+}
+
+/** 已格式化好的數字文字；null 表示沒有資料，畫面顯示「—」。 */
+export interface CityCardStats {
+    population: string | null;
+    garrison: string | null;
+    grain: string | null;
 }
 
 export interface CityCardLabels {
@@ -24,6 +33,10 @@ export interface CityCardLabels {
     ownerNone: string;
     ownerSome: string;
     province: string;
+    /** 以下三列只有城池卡用；沒給就用預設中文 */
+    population?: string;
+    garrison?: string;
+    grain?: string;
     exiled: string;
     /** 說明卡的副標（例如「城池說明」） */
     sub: string;
@@ -52,6 +65,14 @@ export function cityCardOf(input: CityCardInput, labels: CityCardLabels): CityCa
         { label: labels.owner, value: ownerText },
         { label: labels.province, value: input.province },
     ];
+    if (input.stats) {
+        const dash = '—';
+        rows.push(
+            { label: labels.population ?? '人口', value: input.stats.population ?? dash },
+            { label: labels.garrison ?? '守軍', value: input.stats.garrison ?? dash },
+            { label: labels.grain ?? '兵糧', value: input.stats.grain ?? dash },
+        );
+    }
     if (input.exiledLord) rows.push({ label: labels.exiled, value: input.exiledLord });
     return { name: input.name, sub: labels.sub, rows, history: labels.history, older: labels.older, lines: [...input.lines] };
 }
