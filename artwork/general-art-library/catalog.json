@@ -13298,6 +13298,18 @@
             "poseLabel": "前踏斜刺，轉肩發力",
             "weaponClass": "sword",
             "qc": "全身動態姿勢；直劍端點、握點及柄身軸線連續，縮圖確認無裁切。"
+          },
+          {
+            "version": "0004",
+            "file": "battle/zhang_chun_hua__張春華__battle_0004.png",
+            "status": "review-pending",
+            "sha256": "03778adb9a2d1d881092445f55f04ae7903987bad779453a4d9df4e2866654db",
+            "canvas": "1024x1536 RGBA",
+            "weaponClass": "jian",
+            "sourceStanding": "standing/zhang_chun_hua__張春華__standing_0004.png",
+            "poseLabel": "持劍前踏，斜上劍勢",
+            "poseSelection": "C; approved by PM on 2026-12-18",
+            "qc": "全身戰鬥姿勢；直劍清楚可辨，身體與劍勢方向一致；透明底；PM 核准候選。"
           }
         ]
       },
