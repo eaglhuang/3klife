@@ -25494,12 +25494,389 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "doc_task_6431",
+      "id": "PROG-2-12574",
+      "title": "生活圈頭上泡泡＋表情＋音效（含抓放反應）",
+      "owner": "ClaudeCode_Sonnet55",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-20",
+      "created_by_agent": "ClaudeCode_Sonnet55",
+      "started_at": "2026-12-20T22:34:35+08:00",
+      "started_by_agent": "ClaudeCode_Sonnet55",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "生活圈角色頭上泡泡與表情：依狀態（需求、心情、抓放反應）顯示泡泡與表情，並配對音效。以圖示為主，文字收進「？」鈕，點擊才展開說明。i18n 鍵 life.grab.* 只在本卡定義鍵名，四語文案本卡不改。動存檔欄位須先問使用者。建議分支 life-head-bubbles。",
+      "related": [
+        "PROG-2-12575",
+        "PROG-2-12576"
+      ],
+      "depends": [],
+      "acceptance": [
+        "抓與放兩種反應各有可辨識的泡泡與音效",
+        "預設不顯示文字，只有「？」鈕展開說明",
+        "不改存檔欄位；若需要先問使用者",
+        "tsc 與既有生活圈測試無新增錯誤"
+      ],
+      "deliverables": [
+        "assets/scripts/ui/life/cocos/StreetQHeadProto.ts",
+        "assets/scripts/ui/life/StreetQHeadModel.ts",
+        "assets/scripts/ui/life/StreetBubbleEvents.ts",
+        "assets/scripts/ui/life/cocos/LifeProtoScene.ts"
+      ],
+      "notes": "2026-12-20 | 狀態: in-progress | 驗證: pending | 變更: 開卡（生活圈 7 項，主卡 12574～12580）| 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_6432",
+      "id": "PROG-2-12575",
+      "title": "生活圈需求條四項（飢睏樂交）＋自主走去對應店",
+      "owner": "ClaudeCode_Sonnet55",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-20",
+      "created_by_agent": "ClaudeCode_Sonnet55",
+      "started_at": "2026-12-20T22:35:21+08:00",
+      "started_by_agent": "ClaudeCode_Sonnet55",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "需求條四項（飢、睏、樂、交）以圖示呈現，文字收進「？」鈕。需求低於門檻時，角色自主走去對應店（StreetQHeadProto.pickVenue）。數值不寫入新存檔欄位；動存檔欄位須先問使用者。",
+      "related": [
+        "PROG-2-12574",
+        "PROG-2-12577"
+      ],
+      "depends": [],
+      "acceptance": [
+        "四項需求皆以圖示顯示，文字只在「？」鈕後",
+        "需求低於門檻時 pickVenue 選到對應店並走過去",
+        "需求數值不改寫存檔；動存檔欄位先問使用者",
+        "pickVenue 選店邏輯有測試覆蓋"
+      ],
+      "deliverables": [
+        "assets/scripts/ui/life/StreetNeedBook.ts",
+        "assets/scripts/ui/life/LifeNeedIcon.ts",
+        "assets/resources/data/life-need.json",
+        "assets/scripts/ui/life/cocos/StreetQHeadProto.ts"
+      ],
+      "notes": "2026-12-20 | 狀態: in-progress | 驗證: pending | 變更: 開卡（生活圈 7 項，主卡 12574～12580）| 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_6433",
+      "id": "PROG-2-12576",
+      "title": "生活圈角色名字底板依勢力上色（我藍／盟綠／中灰白／敵紅）",
+      "owner": "ClaudeCode_Sonnet55",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-20",
+      "created_by_agent": "ClaudeCode_Sonnet55",
+      "started_at": "2026-12-20T22:36:01+08:00",
+      "started_by_agent": "ClaudeCode_Sonnet55",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "生活圈角色名字底板依勢力上色：我方藍、盟友綠、中立灰白、敵方紅。色票常數與戰場陣營色共用同一份常數，不另寫色碼。開工時先偵查生活圈名字底板程式與戰場陣營色常數檔（檔案待偵查，確定後補進 deliverables）。圖示為主，文字不變；動存檔欄位須先問使用者。",
+      "related": [
+        "PROG-2-12574"
+      ],
+      "depends": [],
+      "acceptance": [
+        "四種勢力的名字底板顏色對應正確",
+        "色票引用戰場既有常數，程式內無重複色碼",
+        "不改文字、不改存檔；動存檔欄位先問使用者"
+      ],
+      "deliverables": [
+        "assets/scripts/ui/life/cocos/LifeProtoScene.ts"
+      ],
+      "notes": "2026-12-20 | 狀態: in-progress | 驗證: pending | 變更: 開卡（生活圈 7 項，主卡 12574～12580）| 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_6434",
+      "id": "PROG-2-12577",
+      "title": "生活圈人際互動選單＋關係圖示",
+      "owner": "ClaudeCode_Sonnet55",
+      "priority": "P2",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-20",
+      "created_by_agent": "ClaudeCode_Sonnet55",
+      "started_at": "2026-12-20T22:36:38+08:00",
+      "started_by_agent": "ClaudeCode_Sonnet55",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "兩人互動選單：資料在 ui/life/StreetPairMenuModel.ts（新檔），面板在 cocos/StreetPairMenuPanel.ts（新檔）。選項與關係以圖示為主，文字收進「？」鈕。若關係值需存檔，須先問使用者。建議分支 life-pair-menu-model。",
+      "related": [
+        "PROG-2-12575"
+      ],
+      "depends": [],
+      "acceptance": [
+        "互動選單以圖示列出，文字只在「？」鈕後",
+        "關係圖示與關係數值對應正確（純模型測試）",
+        "不新增存檔欄位；需要時先問使用者"
+      ],
+      "deliverables": [
+        "assets/scripts/ui/life/StreetPairMenuModel.ts",
+        "assets/scripts/ui/life/cocos/StreetPairMenuPanel.ts"
+      ],
+      "notes": "2026-12-20 | 狀態: in-progress | 驗證: pending | 變更: 開卡（生活圈 7 項，主卡 12574～12580）| 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_6435",
+      "id": "PROG-2-12578",
+      "title": "生活圈意外小劇場（固定種子防 SL，不進存檔）",
+      "owner": "ClaudeCode_Sonnet55",
+      "priority": "P2",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-20",
+      "created_by_agent": "ClaudeCode_Sonnet55",
+      "started_at": "2026-12-20T22:37:16+08:00",
+      "started_by_agent": "ClaudeCode_Sonnet55",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "生活圈意外小劇場：core/life/LifeMishapEvents.ts 與 life-mishap-events.json（皆新檔）。以固定種子產生結果，不使用 Math.random，防讀檔重抽；結果不進存檔。圖示為主，文字收進「？」鈕。建議分支 life-mishap-model。動存檔欄位須先問使用者。",
+      "related": [
+        "PROG-2-12574"
+      ],
+      "depends": [],
+      "acceptance": [
+        "同一種子重跑，事件結果完全一致（純邏輯測試）",
+        "程式不含 Math.random，結果不寫入存檔",
+        "life-mishap-events.json 欄位齊全且可載入"
+      ],
+      "deliverables": [
+        "assets/scripts/core/life/LifeMishapEvents.ts",
+        "assets/resources/data/life-mishap-events.json"
+      ],
+      "notes": "2026-12-20 | 狀態: in-progress | 驗證: pending | 變更: 開卡（生活圈 7 項，主卡 12574～12580）| 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_6436",
+      "id": "PROG-2-12579",
+      "title": "生活圈人生心願圖示＋達成獎勵",
+      "owner": "ClaudeCode_Sonnet55",
+      "priority": "P2",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-20",
+      "created_by_agent": "ClaudeCode_Sonnet55",
+      "started_at": "2026-12-20T22:37:48+08:00",
+      "started_by_agent": "ClaudeCode_Sonnet55",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "人生心願以圖示列出，文字收進「？」鈕；達成後給獎勵。檔案待偵查（開工時先找心願資料與顯示位置，確定後補進 deliverables）。若達成狀態或獎勵需要存檔欄位，須先經使用者同意；未同意前只做不落檔的部分。",
+      "related": [
+        "PROG-2-12575"
+      ],
+      "depends": [],
+      "acceptance": [
+        "心願圖示可辨識，達成狀態正確顯示",
+        "達成獎勵只發放一次",
+        "存檔欄位變更前已取得使用者同意；未同意則不改存檔結構"
+      ],
+      "deliverables": [
+        "assets/scripts/ui/life/cocos/LifeProtoScene.ts"
+      ],
+      "notes": "2026-12-20 | 狀態: in-progress | 驗證: pending | 變更: 開卡（生活圈 7 項，主卡 12574～12580）| 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_6437",
+      "id": "PROG-2-12580",
+      "title": "生活圈店家選單與街頭小事改圖示",
+      "owner": "ClaudeCode_Sonnet55",
+      "priority": "P3",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-20",
+      "created_by_agent": "ClaudeCode_Sonnet55",
+      "started_at": "2026-12-20T22:38:25+08:00",
+      "started_by_agent": "ClaudeCode_Sonnet55",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "LifeProtoScene.openInfoPanel 的店家選單與 LifeStreetEventPanel 的街頭小事，改以圖示為主，文字收進「？」鈕。純 UI，功能與點擊行為不變；不動存檔，動存檔欄位須先問使用者。",
+      "related": [
+        "PROG-2-12577"
+      ],
+      "depends": [],
+      "acceptance": [
+        "店家選單與街頭小事以圖示呈現，文字經「？」鈕展開",
+        "點擊行為與原功能不變（回歸）",
+        "不改存檔"
+      ],
+      "deliverables": [
+        "assets/scripts/ui/life/cocos/LifeProtoScene.ts",
+        "assets/scripts/ui/life/cocos/LifeStreetEventPanel.ts"
+      ],
+      "notes": "2026-12-20 | 狀態: in-progress | 驗證: pending | 變更: 開卡（生活圈 7 項，主卡 12574～12580）| 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
     "done": 412,
-    "in_progress": 35,
+    "in_progress": 42,
     "open": 126,
-    "total": 573
+    "total": 580
   }
 }
