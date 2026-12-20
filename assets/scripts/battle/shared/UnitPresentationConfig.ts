@@ -64,6 +64,9 @@ function clips(tier: 'general' | 'soldier', attackDuration: number): Record<Unit
 const generals: Record<string, { name: string; footX: number }> = {
   zhao_yun: { name: 'zhao_v2', footX: 4.5 }, zhang_fei: { name: 'char2', footX: 15 },
   guan_yu: { name: 'guan_yu', footX: 9 }, lu_bu: { name: 'lu_bu', footX: 9 },
+  // Q 版四將（Grok 匯入，PROG-2-12561）：骨架檔名與資料夾同名；footX 暫估 9（與關羽、呂布同），實點後再調。
+  da_qiao: { name: 'da_qiao', footX: 9 }, zhuge_liang: { name: 'zhuge_liang', footX: 9 },
+  taishi_ci: { name: 'taishi_ci', footX: 9 }, sima_yi: { name: 'sima_yi', footX: 9 },
 };
 /**
  * 騎馬武將（PROG-2-9738、PROG-2-9993）：騎馬是「騎術」資格（使用者 11/23 裁決），武將資料的 ridingTier > 0 就騎馬，與帶什麼兵種無關；
