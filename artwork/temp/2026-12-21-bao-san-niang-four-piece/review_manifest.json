@@ -1,0 +1,24 @@
+{
+  "generalId": "bao-san-niang",
+  "generalName": "鮑三娘",
+  "reviewStatus": "ready-for-pm-review",
+  "bodyReference": "artwork/general-art-library/standing/diao_chan__貂蟬__standing_0005.png",
+  "sourceStanding": {
+    "path": "artwork/general-art-library/standing/bao_san_niang__鮑三娘__standing_0002.png",
+    "status": "integrated",
+    "sha256": "ea15de2b31fb787ebaaaa9511bc340bcf232046dd45c46cf4e525e7a3a5dfee3",
+    "size": "1024x1536"
+  },
+  "sets": [
+    {"set": "fullbody", "path": "artwork/general-art-library/standing/bao_san_niang__鮑三娘__standing_0002.png", "size": "1024x1536", "status": "existing-integrated"},
+    {"set": "story_halfbody", "path": "artwork/temp/2026-12-21-bao-san-niang-four-piece/bao_san_niang__鮑三娘__story_halfbody_candidate_0001.png", "size": "720x960", "status": "candidate"},
+    {"set": "avatar", "path": "artwork/general-art-library/small_avatars/bao_san_niang__鮑三娘__small_avatar_0003.png", "size": "256x256", "status": "existing-integrated"},
+    {"set": "chibi_fullbody", "path": "artwork/temp/2026-12-21-bao-san-niang-four-piece/bao_san_niang__鮑三娘__chibi_full_candidate_0001.png", "size": "427x512", "status": "candidate", "alpha": true}
+  ],
+  "reviewNotes": [
+    "女性身材以貂蟬 standing_0005 的胸腰胯比例作參照，只取比例，不借用貂蟬的臉、髮型、服裝、配色或姿勢。",
+    "全身母圖與頭像已整合；劇情半身來自同一全身來源，先前已按 125px 至 250px 檢查。",
+    "Q版候選 427x512 RGBA，完整武器與鞋靴入鏡；125px、250px 確認長桿筆直、握點連續，側身朝前看。",
+    "候選留在 artwork/temp，等待 PM 審核；未移入正式美術區。"
+  ]
+}
