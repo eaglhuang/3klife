@@ -201,6 +201,7 @@ import { MARRIAGE_RELATION_GAIN, MATCHMAKER_CLOSED_LABEL, bondAffinityMet, diplo
 import { isMarriageBlocked } from '../life/LifeMarriage';
 import { OccupancyService } from '../../shared/occupancy/OccupancyService';
 import { DEFAULT_LIFE_SKILLS, LifeSkillBook, deriveStartSkills, findLifeSkillDef } from '../life/LifeSkills';
+import { LIFE_WISHES_CONFIG, deriveWish, isLifeWishClaimed, isWishDone, lifeWishRewardOf, normalizeLifeWishClaimed, withLifeWishClaimed } from '../life/LifeWishes';
 import { LifeWorksLedger, type LifeWork, mergeLifeSkillsSave, splitLifeSkillsSave } from '../life/LifeWorks';
 import { consumePracticeQuota, emptyPracticeQuota, practiceRemaining, PRACTICE_QUOTA_CFG, seasonKeyOf, type PracticeQuotaState } from '../life/LifeSkillPracticeQuota';
 import { applyPracticeResult } from '../life/LifeSkillPracticeSave';
@@ -2564,6 +2565,40 @@ export class GameSession implements AcademyRecordPort {
 
     public get stable(): StableSave { return this._stable; }
 
+    /** 人生心願已領取的武將 id（存檔欄位 lifeWishClaimed，選填；舊檔缺值＝沒領，版號不升） */
+    private _lifeWishClaimed: string[] = [];
+
+    public get lifeWishClaimed(): string[] { return [...this._lifeWishClaimed]; }
+
+    /**
+     * 領取人生心願獎勵（線5）：未達成或已領回 false；達成才發獎（黃金交 grantGold，糧草併入軍備且不超過上限）並記已領。
+     * friendIds 為可結交的武將候選（排除自己）；心願由 deriveWish 確定性推導，不另存。成功時自動存檔（若有開啟）。
+     */
+    public async claimLifeWish(
+        generalId: string,
+        input: { stats: Record<string, number>; friendIds: readonly string[] },
+        grantGold: (amount: number) => void = () => {},
+    ): Promise<{ ok: boolean; reason?: 'noWish' | 'alreadyClaimed' | 'notDone'; gold?: number; grain?: number }> {
+        if (isLifeWishClaimed(this._lifeWishClaimed, generalId)) return { ok: false, reason: 'alreadyClaimed' };
+        const wish = deriveWish(generalId, input.stats, LIFE_WISHES_CONFIG.seed, {
+            skillIds: DEFAULT_LIFE_SKILLS.skills.map((s) => s.id),
+            friendIds: input.friendIds,
+        });
+        if (!wish) return { ok: false, reason: 'noWish' };
+        const done = isWishDone(wish, {
+            skillLevel: (skillId) => this._lifeSkills.level(generalId, skillId, input.stats),
+            affinity: (friendId) => this.pairAffinity(generalId, friendId),
+        });
+        if (!done) return { ok: false, reason: 'notDone' };
+        const reward = lifeWishRewardOf(wish.kind);
+        const food = Math.max(0, Math.min(this._military.foodCap, this._military.food + reward.grain) - this._military.food);
+        this._military = { ...this._military, food: this._military.food + food };
+        if (reward.gold > 0) grantGold(reward.gold);
+        this._lifeWishClaimed = withLifeWishClaimed(this._lifeWishClaimed, generalId);
+        if (this._autoSave && this._save) await this.save();
+        return { ok: true, gold: reward.gold, grain: food };
+    }
+
     /** 收服名駒寫進馬廄：已擁有或資料表沒有此馬回 false；新收進且有自動存檔就存一次。 */
     public captureFamousHorse(horseId: string, data: FamousHorseData): boolean {
         const r = addFamousHorse(this._stable, horseId, data);
@@ -4363,6 +4398,7 @@ export class GameSession implements AcademyRecordPort {
         this._lifeWorks = new LifeWorksLedger();
         this._groceryMarket = EMPTY_GROCERY_MARKET;
         this._stable = EMPTY_STABLE;
+        this._lifeWishClaimed = [];
         this._allyAid = createDefaultAllyAidSave();
         this._tallyHoldings = createTallyHoldings([]);
         this._tallyCards = {};
@@ -10245,8 +10281,8 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /** 領地治理欄位（PROG-2-0975）：只寫入非預設值，舊檔格式與預設狀態的快照不變。 */
-    private lifespanSaveFields(): Pick<PlayerSaveSnapshot, 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable'> {
-        const fields: Pick<PlayerSaveSnapshot, 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable'> = {};
+    private lifespanSaveFields(): Pick<PlayerSaveSnapshot, 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed'> {
+        const fields: Pick<PlayerSaveSnapshot, 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed'> = {};
         if (this._magistrateUid) fields.magistrateUid = this._magistrateUid;
         if (this._territoryLevel > 1) fields.territoryLevel = this._territoryLevel;
         fields.cityEconomy = { ...this._cityEconomy };
@@ -10301,6 +10337,7 @@ export class GameSession implements AcademyRecordPort {
         const idleSave = this._idleProposalSave();
         if (idleSave) fields.idleProposals = idleSave;
         if (!isEmptyStable(this._stable)) fields.stable = { famousHorseIds: [...this._stable.famousHorseIds] };
+        if (this._lifeWishClaimed.length > 0) fields.lifeWishClaimed = [...this._lifeWishClaimed];
         return fields;
     }
 
@@ -10352,6 +10389,7 @@ export class GameSession implements AcademyRecordPort {
         this._seasonPass = normalizeSeasonPassState(snapshot.seasonPass);
         this._restoreIdleProposals(snapshot.idleProposals);
         this._stable = normalizeStableSave(snapshot.stable);
+        this._lifeWishClaimed = normalizeLifeWishClaimed(snapshot.lifeWishClaimed);
     }
 
     /**
