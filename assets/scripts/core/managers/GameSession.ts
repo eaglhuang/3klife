@@ -417,6 +417,8 @@ import { planBankExchange, type BankExchangeDirection, type BankExchangeResult }
 import { DEFAULT_LIFE_GOODS, DEFAULT_PRODUCT_STOCK_CONFIG, planPracticeProductGrant, productItemIdOf, resolveFoodDispositions, settleFoodToGrain, refundConsumedItems, type FoodStockLine } from '../economy/LifeProductStock';
 import { guardEconomySlice, guardGeneralProductStock, guardLifeSkillsSave, guardMarketListings, knownProductItemIds } from '../economy/EconomySaveGuard';
 import { appendListingsUnique, createSnapshotInventoryPort } from '../economy/MarketListingStore';
+import { planMerchantListings, type NpcMerchantConfig, type NpcMerchantGood } from '../economy/NpcMerchantListing';
+import npcMerchantData from '../../../resources/data/npc-merchant-listings.json';
 import { planPlayerListing, planTreasuryPurchase, PLAYER_SELLER_ID, type PlayerListRefuse, type PlayerBuyRefuse } from '../economy/PlayerMarketListing';
 import type { MarketHost } from '../api/localserver/MarketCommands';
 import type { EconomyWalletParams } from '../economy/EconomyWalletModel';
@@ -8589,6 +8591,28 @@ export class GameSession implements AcademyRecordPort {
      * 扣貨失敗或同 id 已存在者不掛。沒綁共用 API 時不掛任何武將掛單（避免掛了卻沒扣貨）。回傳本季實際新增筆數。
      */
     public async planSeasonEndListings(): Promise<number> {
+        // 先補 NPC 商人掛單（無限貨源，不需共用 API；PROG-2-12534），再走武將成品掛單
+        const npcAdded = this.applySeasonEndListings(this._planNpcMerchantListings());
+        return npcAdded + await this._planGeneralSeasonEndListings();
+    }
+
+    /** NPC 商人本季補貨（PROG-2-12534）：各店補到 3～5 件本店產品 */
+    private _planNpcMerchantListings(): MarketListing[] {
+        const season = this._clock.state.totalSeasonsElapsed;
+        const goods = new Map<string, NpcMerchantGood>();
+        for (const good of DEFAULT_LIFE_GOODS.values()) {
+            goods.set(good.id, { goodId: good.id, itemId: productItemIdOf(good.id, DEFAULT_PRODUCT_STOCK_CONFIG), basePrice: good.basePrice });
+        }
+        return planMerchantListings({
+            season,
+            config: npcMerchantData as unknown as NpcMerchantConfig,
+            goods,
+            existing: this._marketListings,
+            rng: createSeededRng(`npc-merchant:${season}`),
+        });
+    }
+
+    private async _planGeneralSeasonEndListings(): Promise<number> {
         const api = this._itemApi;
         if (!api) return 0;
         const season = this._clock.state.totalSeasonsElapsed;
