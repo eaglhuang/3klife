@@ -1,0 +1,20 @@
+{
+  "character":"孫魯班",
+  "character_id":"sun-lu-ban",
+  "status":"待PM審核",
+  "bodyReference":"artwork/general-art-library/standing/diao_chan__貂蟬__standing_0005.png",
+  "sourceStanding":"artwork/general-art-library/standing/sun_lu_ban__孫魯班__standing_0002.png",
+  "sets":[
+    {"set":"fullbody","path":"artwork/general-art-library/standing/sun_lu_ban__孫魯班__standing_0002.png","size":"1024x1536","status":"existing-integrated"},
+    {"set":"story_halfbody","path":"artwork/temp/2026-12-21-sun-lu-ban-four-piece/sun_lu_ban__孫魯班__story_halfbody_candidate_0001.png","size":"720x960","status":"candidate","source":"standing_0002 crop-only","cropRect":[212,0,600,800]},
+    {"set":"avatar","path":"artwork/general-art-library/small_avatars/sun_lu_ban__孫魯班__small_avatar_0003.png","size":"256x256","status":"existing-review-pending","sourceStandingVersion":"0002"},
+    {"set":"chibi_fullbody","path":"artwork/temp/2026-12-21-sun-lu-ban-four-piece/sun_lu_ban__孫魯班__chibi_full_candidate_0001.png","size":"202x512","status":"candidate","alpha":true,"source":"image_gen: integrated standing_0002 + Diao Chan standing_0005 body-proportion reference + user-approved chibi proportion/angle reference"}
+  ],
+  "reviewNotes":[
+    "身材曲線只參照貂蟬 standing_0005，不借用臉、髮型、服裝、配色或姿勢。",
+    "半身以已整合母圖純裁切，保留原臉、衣裝、抬手姿勢和腰線；125px 縮圖確認頭頂與手部完整。",
+    "Q版保留孫魯班深紅黑衣裝、金色腰帶和原手勢；依使用者核准的Q版比例與側身朝前角度生成。",
+    "既有 256x256 頭像仍標記 review-pending，列為既有待審版本。",
+    "本次新增圖留在 artwork/temp，未移入正式美術區。"
+  ]
+}
