@@ -10,6 +10,7 @@
  *             + UIEventHandler (純事件轉接，無業務邏輯)
  */
 
+import { ultimateCutinGeneralId } from '../shared/DeputyAutoCast';
 import type { GeneralCaptureRecord } from '../../shared/GeneralCaptureContract';
 import { tallyLegendDeploySpec } from '../../core/systems/TallyScripts';
 import { applyQaMixedShortfall, parseQaTallyMode } from '../../core/systems/QaTallyFixture';
@@ -1552,7 +1553,7 @@ export class BattleUIBridge {
     setPendingTacticHit({ skillId: data.skillId, group: data.group, cells: data.cells });
   }
 
-  private _onGeneralSkillUsed(data: { faction: Faction; skillId?: string; skillName?: string; sourceType?: SkillSourceType; generalName?: string; ultimateId?: string | null }): void {
+  private _onGeneralSkillUsed(data: { faction: Faction; skillId?: string; skillName?: string; sourceType?: SkillSourceType; generalName?: string; ultimateId?: string | null; casterGeneralId?: string }): void {
     this._hideTileBuffInfo();
     if (data.faction === Faction.Player) {
       const skillId = data.skillId ?? data.skillName;
@@ -1564,7 +1565,7 @@ export class BattleUIBridge {
     if (data.sourceType === SkillSourceType.Ultimate) {
       const combo = takePendingComboUltimate(); // 組合奧義：全屏演出 ≤1.4 秒（PROG-2-11957）；不論有沒有播 cut-in 都取走，避免殘留
       const general = data.faction === Faction.Player ? this.ctx.pg : this.ctx.eg;
-      const generalId = general?.id;
+      const generalId = ultimateCutinGeneralId(data.casterGeneralId, general?.id);
       const hud = this.ctx.hud;
       if (hud?.node?.isValid && this.ultCutin.mayPlay(generalId)) {
         const parent = hud.node.parent?.isValid ? hud.node.parent : hud.node;

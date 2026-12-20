@@ -34,7 +34,7 @@ import { type BattleSkillProfile, isBattleSkillImplemented, resolveBattleSkillPr
 import { BattleSkillSourceTranslator } from '../skills/adapters/BattleSkillSourceTranslator';
 import { BattleSkillDispatcher, type GeneralSkillCastOptions } from '../runtime/BattleSkillDispatcher';
 import { battleSkillDisplayName } from '../../shared/BattleSkillPresentation';
-import { deputyShouldFire, type DeputyPersonality } from '../shared/DeputyAutoCast';
+import { stepDeputyAutoCast, type DeputyPersonality } from '../shared/DeputyAutoCast';
 import { offlinePersonalityOf } from '../../core/systems/OfflinePersonalityBehavior';
 import { buildUltimateSkills, findAncestorSignatureSkillId, findUltBasePowerTable, findUltimateBattleSkillId, findUltimateDamageDef, findUltimateSpecialRule, findUltimateTeamHealMissingRatio, findUltimateFamily, findUltimateVitalityCostPct } from '../views/BattleSceneLoader';
 import { BattleFlowStateMachine } from './BattleFlowStateMachine';
@@ -841,6 +841,7 @@ export class BattleController {
   // ── 副將依個性自動施放（PROG-2-12597）──────────────────────────────────────
   private deputyAuto = new Map<'staff' | 'logistics', {
     id: string;
+    name: string;
     personality: DeputyPersonality;
     seedKey: string;
     ultimate: { skillId: string; ultimateId: string } | null;
@@ -864,6 +865,7 @@ export class BattleController {
       const ultimate = buildUltimateSkills(g as unknown as GeneralUnit)[0];
       this.deputyAuto.set(role, {
         id: g.id,
+        name: String((g as { name?: unknown }).name ?? ''),
         personality: offlinePersonalityOf(g as unknown as Parameters<typeof offlinePersonalityOf>[0]),
         seedKey: `${commanderId}:${g.id}:${role}`,
         ultimate: ultimate ? { skillId: ultimate.skillId, ultimateId: ultimate.ultimateId ?? '' } : null,
@@ -883,34 +885,29 @@ export class BattleController {
     };
     let used = 0;
     for (const [role, entry] of this.deputyAuto) {
-      if ((entry.ultimateDone && entry.tacticDone) || !deputyShouldFire(entry.personality, ctx, entry.seedKey)) continue;
       const target = pickDelegateSkillTarget(this.livingUnitsOf(Faction.Enemy));
-      if (!entry.ultimateDone && entry.ultimate && target) {
-        const { skillId, ultimateId } = entry.ultimate;
-        if (!isBattleSkillImplemented(skillId)) {
-          entry.ultimateDone = true;
-        } else {
+      used += stepDeputyAutoCast(entry, entry.personality, ctx, entry.seedKey, {
+        castUltimate: () => {
+          if (!entry.ultimate) return 'unavailable';
+          const { skillId, ultimateId } = entry.ultimate;
+          if (!isBattleSkillImplemented(skillId)) return 'unavailable';
+          if (!target) return 'retry';
           const result = this.castBattleSkill(Faction.Player, {
             battleSkillId: skillId,
             ultimateId,
             targetMode: resolveBattleSkillTargetMode(skillId, BattleSkillTargetMode.EnemyAll),
             targetUnitUid: target,
           }, SkillSourceType.Ultimate);
-          if (result.applied) {
-            entry.ultimateDone = true;
-            used += 1;
-            services().event.emit(EVENT_NAMES.GeneralSkillUsed, {
-              faction: Faction.Player, skillName: skillId, skillId, sourceType: SkillSourceType.Ultimate,
-              ...(ultimateId ? { ultimateId } : {}),
-            });
-          }
-        }
-      }
-      if (!entry.tacticDone) {
-        const outcome = this.activateSupportSkill(role, target);
-        if (outcome === 'ok') { entry.tacticDone = true; used += 1; }
-        else if (outcome === 'none') entry.tacticDone = true;
-      }
+          if (!result.applied) return 'retry';
+          services().event.emit(EVENT_NAMES.GeneralSkillUsed, {
+            faction: Faction.Player, skillName: skillId, skillId, sourceType: SkillSourceType.Ultimate,
+            casterGeneralId: entry.id, generalName: entry.name,
+            ...(ultimateId ? { ultimateId } : {}),
+          });
+          return 'applied';
+        },
+        castTactic: () => this.activateSupportSkill(role, target),
+      });
     }
     return used;
   }

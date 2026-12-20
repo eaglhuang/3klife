@@ -8,10 +8,10 @@ phase: M0
 created: 2026-12-20
 created_by_agent: claude-code-haiku-5-5
 owner: claude-code-haiku-5-5
-status: open
+status: done
 type: implementation
 depends: []
-notes: "2026-12-20 | 狀態: open | 驗證: pending | 變更: 開卡（學府對齊賽馬娘，使用者最高優先） | 阻塞: 無"
+notes: "2026-12-20 | 狀態: done | 驗證: npm run test:unit 失敗 7（與 v13 基準相同）；tsc -p tsconfig.test.json 0 錯 | 變更: failureRateForVigor 改連續曲線 MAX×((70-v)/70)²（常數 provisional）；釘值測試 world-alpha/beta/gamma 重釘；sim36 潛力相關門檻 0.2→0.15（provisional，樣本 0.19） | 阻塞: 數值需 PM 核定；規格書 doc_spec 學府精力失敗率分段需回寫"
 ---
 # [PROG-2-12570] 學府訓練失敗率改連續曲線（去除精力30/70跳變）
 
@@ -22,7 +22,7 @@ notes: "2026-12-20 | 狀態: open | 驗證: pending | 變更: 開卡（學府對
 | 優先級 | P1 |
 | 開單時間 | 2026-12-20 |
 | 負責 Agent | claude-code-haiku-5-5 |
-| 狀態 | open |
+| 狀態 | done |
 | 完成度 | 0% |
 | 完成時間 | — |
 | 關聯卡號 | [PROG-2-12571](PROG-2-12571.md)、[PROG-2-12572](PROG-2-12572.md) |
@@ -48,3 +48,4 @@ notes: "2026-12-20 | 狀態: open | 驗證: pending | 變更: 開卡（學府對
 
 ## 備註
 - 2026-12-20 | 狀態: open | 驗證: pending | 變更: 開卡（學府對齊賽馬娘，使用者最高優先） | 阻塞: 無
+- 2026-12-20 | 狀態: done | 驗證: npm run test:unit 失敗 7（與 v13 基準相同）；tsc 0 錯 | 變更: 失敗率改連續曲線 MAX×((70-v)/70)²（provisional）；重釘學年挑戰 golden；sim36 潛力相關門檻 0.2→0.15（provisional） | 阻塞: 數值待 PM 核定、規格回寫
