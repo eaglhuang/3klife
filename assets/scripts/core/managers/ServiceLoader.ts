@@ -36,7 +36,8 @@ import { CommandOutbox } from "../api/outbox/CommandOutbox";
 import { OutboxSaveStore } from "../api/outbox/OutboxSaveStore";
 import { readGameApiEnv, resolveGameApiBaseUrl } from "../api/remote/GameApiEndpoint";
 import { defaultKeyValueStore, ServerLink } from "../api/remote/ServerLink";
-import { configVerOf, effectiveRewardConfig, SERVER_CONFIG_BUNDLE_VERSION } from "../../shared/api/ServerConfigBundle";
+import type { ServerRollFn } from "../gacha/RewardGachaPull";
+import { configVerOf, effectiveRewardConfig, rewardTierContext, SERVER_CONFIG_BUNDLE_VERSION } from "../../shared/api/ServerConfigBundle";
 import { GAME_VERSION_LABEL } from "../config/BuildInfo";
 import { createSupportCardHandler, SUPPORT_CARD_EFFECT_KIND } from "../api/localserver/SupportCardEffect";
 import { createGeneralGrantHandler, type GeneralGrantHost } from "../gacha/RewardGachaPull";
@@ -322,6 +323,8 @@ export class ServiceLoader {
     private commandOutbox: CommandOutbox | null = null;
     /** 目前配表版本（PROG-2-12523）；applyRewardConfig 更新，命令紀錄的 configVer 讀它 */
     private configVer = configVerOf({ v: SERVER_CONFIG_BUNDLE_VERSION, reward: DEFAULT_REWARD_CONFIG });
+    /** 目前生效的獎勵設定（基礎＋轉蛋池）；命令級別判斷用 */
+    private effectiveReward: RewardConfigV1 = DEFAULT_REWARD_CONFIG;
     /** 遊戲伺服器連線（PROG-2-12501）；沒有伺服器位址、QA 存檔槽或暫時狀態時為 null＝單機 */
     private serverLink: ServerLink | null = null;
     /** 物品庫存設定（item-config.json，PROG-2-9203）；載入前用內建預設，API 重建時沿用 */
@@ -356,6 +359,7 @@ export class ServiceLoader {
 
     private applyRewardConfig(): void {
         const config = effectiveRewardConfig(this.rewardConfig, this.gachaRewardPools);
+        this.effectiveReward = config;
         // 配表版本（PROG-2-12523）：命令紀錄帶它，伺服器依它從 R2 讀同一份獎池重演
         this.configVer = configVerOf({ v: SERVER_CONFIG_BUNDLE_VERSION, reward: config });
         this.localApi?.setRewardConfig(config);
@@ -430,6 +434,16 @@ export class ServiceLoader {
      * 遊戲伺服器連線（PROG-2-12501）：位址規則見 GameApiEndpoint（本機開發主機預設連 server-cf `npm run dev`）。
      * QA 存檔槽與暫時狀態不連，避免測試存檔的命令上傳到正式帳號。
      */
+    /**
+     * gems 抽改問伺服器的掛鉤（PROG-2-12528）；沒設伺服器位址（純單機版）回 null，轉蛋照舊本機抽。
+     * 帶目前配表版本，伺服器對不上會回 E703。
+     */
+    public serverGachaRoll(): ServerRollFn | null {
+        const link = this.serverLink;
+        if (!link) return null;
+        return (args) => link.serverRoll(args, this.configVer);
+    }
+
     private createServerLink(outbox: CommandOutbox): ServerLink | null {
         if (this.ephemeralStorage || this.qaSavePrefix) return null;
         const baseUrl = resolveGameApiBaseUrl(readGameApiEnv());
@@ -478,6 +492,8 @@ export class ServiceLoader {
         this.localApi = createLocalApi(store, {
             onCommandRecord: (record) => outbox.append(record),
             configVer: () => this.configVer,
+            // 免費獎池的抽獎是 B 級：寫命令紀錄、取伺服器種子、上傳給伺服器重演；收 gems 的是 A 級（PROG-2-12525）
+            tierContext: rewardTierContext(() => this.effectiveReward),
             ...(this.serverLink ? { seedPool: this.serverLink.seedPool } : {}),
         });
         // 重新開始／還原上一局（PROG-2-12361）：畫面走 save.restart* 命令，備份與清除由同一個存檔服務執行

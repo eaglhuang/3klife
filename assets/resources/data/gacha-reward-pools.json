@@ -1,7 +1,12 @@
 {
   "$note": "轉蛋三池的獎池設定（reward-pool.v1，GCH-R3／PROG-2-9462）。抽樣、等階機率、UP、保底全在這裡；項目用 rosterQuery 依武將名冊展開（RewardRoster.ts），不手寫角色。保底數值照獎勵規格書 doc_spec_1186 §12.3（PM 設計值），要調只改這個檔。UP 名單為暫定，企劃可直接改 rosterRefs。",
   "schema": "reward-pool-file.v1",
-  "legacyPoolIds": { "GENERAL_STANDARD_01": "POOL_GENERAL_MAIN", "support-pool": "POOL_HEROINE", "mentor-pool": "POOL_SUPPORT" },
+  "legacyPoolIds": { "GENERAL_STANDARD_01": "POOL_GENERAL_MAIN", "support-pool": "POOL_HEROINE_TICKET", "mentor-pool": "POOL_SUPPORT" },
+  "$currencyPoolsNote": "畫面池＋付款貨幣 → 獎池（PROG-2-12526；使用者 2026-12-20 選拆池）：gems 池由伺服器抽（A 級），銅錢／抽卡券池本機抽、伺服器比對（B 級），保底分開算；舊存檔保底照 legacyPoolIds 留在本機池",
+  "currencyPools": {
+    "GENERAL_STANDARD_01": { "bronze": "POOL_GENERAL_MAIN", "gems": "POOL_GENERAL_GEMS" },
+    "support-pool": { "tickets": "POOL_HEROINE_TICKET", "gems": "POOL_HEROINE" }
+  },
   "rosterRefs": {
     "gacha.general.up.ssr": ["lu-bu", "zhao-yun", "zhuge-liang"],
     "gacha.general.up.sr": ["zhang-liao", "pang-tong", "xu-zhu", "dian-wei"],
@@ -18,7 +23,7 @@
       "id": "POOL_GENERAL_MAIN",
       "nameKey": "gacha.pool.general",
       "disclosure": { "public": true, "version": "2026-11-21" },
-      "currency": ["bronze", "gems"],
+      "currency": ["bronze"],
       "maxCount": 10,
       "draw": { "mode": "weighted", "picks": 1, "replacement": true },
       "tiers": ["R", "SR", "SSR"],
@@ -45,10 +50,42 @@
     },
     {
       "schema": "reward-pool.v1",
+      "id": "POOL_GENERAL_GEMS",
+      "nameKey": "gacha.pool.general",
+      "disclosure": { "public": true, "version": "2026-11-21" },
+      "currency": ["gems"],
+      "price": { "gems": { "single": 150, "ten": 1500 } },
+      "maxCount": 10,
+      "draw": { "mode": "weighted", "picks": 1, "replacement": true },
+      "tiers": ["R", "SR", "SSR"],
+      "tierRates": { "R": 0.87, "SR": 0.10, "SSR": 0.03 },
+      "tallies": [{ "counterKey": "gacha.general_gems.pulls", "creditEvery": 200, "spentKey": "gacha.general_gems.exchanged" }],
+      "tierGroups": {
+        "SSR": [{ "group": "up", "share": 0.7 }, { "group": "normal", "share": 0.3 }],
+        "SR": [{ "group": "up", "share": 0.8 }, { "group": "normal", "share": 0.2 }]
+      },
+      "entries": [
+        { "tier": "SSR", "group": "up", "effect": { "kind": "general" }, "rosterQuery": { "ref": "gacha.general.up.ssr", "gender": "male" } },
+        { "tier": "SSR", "group": "normal", "effect": { "kind": "general" }, "rosterQuery": { "rarity": "SSR", "gender": "male", "excludeRefs": ["gacha.general.up.ssr"] } },
+        { "tier": "SR", "group": "up", "effect": { "kind": "general" }, "rosterQuery": { "ref": "gacha.general.up.sr", "gender": "male" } },
+        { "tier": "SR", "group": "normal", "effect": { "kind": "general" }, "rosterQuery": { "rarity": "SR", "gender": "male", "excludeRefs": ["gacha.general.up.sr"] } },
+        { "tier": "R", "effect": { "kind": "general" }, "rosterQuery": { "rarity": "R", "gender": "male" } }
+      ],
+      "pity": [
+        { "counterKey": "gacha.general_gems.sr", "tier": "SR", "soft": { "startAt": 6, "curveExp": 1 }, "hard": { "count": 10, "guaranteeTier": "SR" } },
+        { "counterKey": "gacha.general_gems.ssr", "tier": "SSR", "soft": { "startAt": 50, "curveExp": 2 }, "hard": { "count": 90, "guaranteeTier": "SSR" } }
+      ],
+      "rules": ["duplicate.convert", "destiny.exchange"],
+      "sources": ["shop"],
+      "presentation": { "type": "gachaReveal", "args": { "pool": "general" }, "skippable": true }
+    },
+    {
+      "schema": "reward-pool.v1",
       "id": "POOL_HEROINE",
       "nameKey": "gacha.pool.heroine",
       "disclosure": { "public": true, "version": "2026-11-21" },
       "currency": ["gems"],
+      "price": { "gems": { "single": 150, "ten": 1500 } },
       "maxCount": 10,
       "draw": { "mode": "weighted", "picks": 1, "replacement": true },
       "tiers": ["R", "SR", "SSR"],
@@ -66,6 +103,34 @@
       "pity": [
         { "counterKey": "gacha.heroine.sr", "tier": "SR", "soft": { "startAt": 3, "curveExp": 1 }, "hard": { "count": 5, "guaranteeTier": "SR" } },
         { "counterKey": "gacha.heroine.ssr", "tier": "SSR", "soft": { "startAt": 30, "curveExp": 2 }, "hard": { "count": 50, "guaranteeTier": "SSR" } }
+      ],
+      "rules": ["duplicate.convert", "heroine.initialAffection60"],
+      "sources": ["shop"],
+      "presentation": { "type": "gachaReveal", "args": { "pool": "heroine" }, "skippable": true }
+    },
+    {
+      "schema": "reward-pool.v1",
+      "id": "POOL_HEROINE_TICKET",
+      "nameKey": "gacha.pool.heroine",
+      "disclosure": { "public": true, "version": "2026-11-21" },
+      "currency": ["tickets"],
+      "maxCount": 10,
+      "draw": { "mode": "weighted", "picks": 1, "replacement": true },
+      "tiers": ["R", "SR", "SSR"],
+      "tierRates": { "R": 0.85, "SR": 0.125, "SSR": 0.025 },
+      "tallies": [{ "counterKey": "gacha.heroine_ticket.pulls", "creditEvery": 200, "spentKey": "gacha.heroine_ticket.exchanged" }],
+      "tierGroups": {
+        "SSR": [{ "group": "up", "share": 0.7 }, { "group": "normal", "share": 0.3 }]
+      },
+      "entries": [
+        { "tier": "SSR", "group": "up", "effect": { "kind": "general" }, "rosterQuery": { "ref": "gacha.heroine.up.ssr", "gender": "female" } },
+        { "tier": "SSR", "group": "normal", "effect": { "kind": "general" }, "rosterQuery": { "ref": "gacha.heroine.normal.ssr", "gender": "female", "excludeRefs": ["gacha.heroine.up.ssr", "gacha.heroine.exclude"] } },
+        { "tier": "SR", "effect": { "kind": "general" }, "rosterQuery": { "rarity": "SR", "gender": "female", "excludeRefs": ["gacha.heroine.exclude"] } },
+        { "tier": "R", "effect": { "kind": "general" }, "rosterQuery": { "rarity": "R", "gender": "female", "excludeRefs": ["gacha.heroine.exclude"] } }
+      ],
+      "pity": [
+        { "counterKey": "gacha.heroine_ticket.sr", "tier": "SR", "soft": { "startAt": 3, "curveExp": 1 }, "hard": { "count": 5, "guaranteeTier": "SR" } },
+        { "counterKey": "gacha.heroine_ticket.ssr", "tier": "SSR", "soft": { "startAt": 30, "curveExp": 2 }, "hard": { "count": 50, "guaranteeTier": "SSR" } }
       ],
       "rules": ["duplicate.convert", "heroine.initialAffection60"],
       "sources": ["shop"],

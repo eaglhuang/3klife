@@ -7,7 +7,8 @@
  * Unity 對照：像 Addressables 的 content hash，資料一變 hash 就變，伺服器用 hash 找到同一份 catalog。
  */
 import { sha256Hex, stableStringify } from '../battle/BattleInputLog';
-import { normalizeRewardConfig, type RewardConfigV1, type RewardPoolDef } from '../reward/RewardConfig';
+import { findPool, type RewardConfigV1, type RewardPoolDef } from '../reward/RewardConfig';
+import type { TierContext } from './CommandTier';
 
 export const SERVER_CONFIG_BUNDLE_VERSION = 1;
 const CONFIG_VER_PREFIX = 'cfg1-';
@@ -40,6 +41,14 @@ export function parseServerConfigBundle(text: string, configVer: string): Server
     if (!b || typeof b !== 'object' || b.v !== SERVER_CONFIG_BUNDLE_VERSION || !b.reward || typeof b.reward !== 'object') return null;
     const bundle: ServerConfigBundle = { v: b.v, reward: b.reward as RewardConfigV1 };
     if (configVerOf(bundle) !== configVer) return null;
-    // 已驗過雜湊；再正規化一次讓欄位預設值齊全（正規化不改已正規化的內容）
-    return { v: bundle.v, reward: normalizeRewardConfig(bundle.reward) };
+    // 發布時存的就是正規化後的設定，原樣使用；不可再正規化一次（normalizeRewardConfig 對已正規化的內容不冪等，保底會被清掉，PROG-2-12525）
+    return bundle;
+}
+
+/**
+ * 依獎勵設定查 reward.roll 的級別（PROG-2-12525）：獎池收付費幣（gems）是 A 級、伺服器執行；其他是 B 級、本機抽後上傳重演。
+ * 遊戲（ServiceLoader）與伺服器（批次裁決）共用；查不到獎池回 undefined（照命令表的預設級別 A）。
+ */
+export function rewardTierContext(config: () => RewardConfigV1 | null): TierContext {
+    return { poolCurrencies: (poolId: string) => { const c = config(); return c ? findPool(c, poolId)?.currency : undefined; } };
 }

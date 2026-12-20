@@ -290,7 +290,7 @@ import { RewardGachaPort, type RewardGachaPullOutcome } from '../../core/gacha/R
 import { supportCardItemMembers } from '../../core/gacha/SupportCardGachaView';
 import { buildRateTableRows } from '../../core/gacha/GachaRateTable';
 import { findSupportCard } from '../../shared/support/SupportCardConfig';
-import { buildRewardPools, legacyPoolIdsOf, type RosterMember } from '../../shared/reward/RewardRoster';
+import { buildRewardPools, currencyPoolIdsOf, legacyPoolIdsOf, type RosterMember } from '../../shared/reward/RewardRoster';
 import { GachaWalletPort } from '../../core/api/localserver/GachaWalletPort';
 import { isApiFail } from '../../shared/api/ApiProtocol';
 import type { ItemListResult } from '../../shared/api/ApiCommands';
@@ -10025,7 +10025,7 @@ export class LobbyScene extends Component {
                         loader.session.queueGachaMentorDraw({ drawn: info.results.map((r) => r.general), time: { ...loader.session.gameTime }, poolId: info.poolId });
                         this._saveGachaState();
                     },
-                }, Date.now, true);
+                }, Date.now, true).withCurrencyPools(currencyPoolIdsOf(raw)).withServerRoll(loader.serverGachaRoll());
             })().catch((error) => {
                 UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 轉蛋獎池載入失敗，改走舊路徑', error);
             }).finally(() => { this._gachaRewardLoading = null; });
