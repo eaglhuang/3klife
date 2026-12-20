@@ -13,6 +13,8 @@ export interface Env {
     RL_LLM: RateLimit;
     RL_AUTH: RateLimit;
     ENV: string;
+    /** 允許跨來源的網頁來源（逗號分隔、逐字比對）；空白＝不放行（PROG-2-12501）。ENV=development 另外放行本機開發主機 */
+    CORS_ORIGINS?: string;
     NPC_BRAIN_URL: string;
     /** Worker 呼叫 NPC Brain 的權杖（secret，`wrangler secret put NPC_BRAIN_TOKEN`）；空白＝不生成新台詞 */
     NPC_BRAIN_TOKEN?: string;

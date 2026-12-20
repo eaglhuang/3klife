@@ -34,6 +34,9 @@ import { ApiSaveGateway } from "../api/localserver/ApiSaveGateway";
 import { createLocalApi, type LocalApiBundle } from "../api/localserver/createLocalApi";
 import { CommandOutbox } from "../api/outbox/CommandOutbox";
 import { OutboxSaveStore } from "../api/outbox/OutboxSaveStore";
+import { readGameApiEnv, resolveGameApiBaseUrl } from "../api/remote/GameApiEndpoint";
+import { defaultKeyValueStore, ServerLink } from "../api/remote/ServerLink";
+import { GAME_VERSION_LABEL } from "../config/BuildInfo";
 import { createSupportCardHandler, SUPPORT_CARD_EFFECT_KIND } from "../api/localserver/SupportCardEffect";
 import { createGeneralGrantHandler, type GeneralGrantHost } from "../gacha/RewardGachaPull";
 import type { DebugHost } from "../api/localserver/DebugCommands";
@@ -296,6 +299,7 @@ export class ServiceLoader {
         this.session.setNurtureStatePort(this.nurture);
         this.bindSaveStorage();
         this.wireCloudSave();
+        this.wireServerLink();
 
         // 血統圖本身不依賴 cc，person-registry.json 由 ResourceManager 讀取
         BloodlineGraph.getInstance().setRegistryLoader(
@@ -313,8 +317,10 @@ export class ServiceLoader {
 
     /** 本機 API 組合（存檔命令＋錢包命令）；bindSaveStorage() 建立，暫時狀態模式切換時重建 */
     private localApi: LocalApiBundle | null = null;
-    /** B 級命令紀錄佇列（PROG-2-11662）；上傳由 PROG-2-11669 接 */
+    /** B 級命令紀錄佇列（PROG-2-11662）；有伺服器位址時由 serverLink 上傳（PROG-2-12501） */
     private commandOutbox: CommandOutbox | null = null;
+    /** 遊戲伺服器連線（PROG-2-12501）；沒有伺服器位址、QA 存檔槽或暫時狀態時為 null＝單機 */
+    private serverLink: ServerLink | null = null;
     /** 物品庫存設定（item-config.json，PROG-2-9203）；載入前用內建預設，API 重建時沿用 */
     private itemConfig: ItemConfigV1 = DEFAULT_ITEM_CONFIG;
     /** 學府支援卡資料（academy-support-cards.json，PROG-2-9240）；卡片的物品定義由此推導併入 itemConfig，不在 item-config.json 重複列 */
@@ -418,6 +424,44 @@ export class ServiceLoader {
         this.event.on(EVENT_SAVE_CONFLICT_RESOLVED, (outcome: SaveSyncOutcome) => { void cloud.onConflictResolved(outcome); });
     }
 
+    /**
+     * 遊戲伺服器連線（PROG-2-12501）：位址規則見 GameApiEndpoint（本機開發主機預設連 server-cf `npm run dev`）。
+     * QA 存檔槽與暫時狀態不連，避免測試存檔的命令上傳到正式帳號。
+     */
+    private createServerLink(outbox: CommandOutbox): ServerLink | null {
+        if (this.ephemeralStorage || this.qaSavePrefix) return null;
+        const baseUrl = resolveGameApiBaseUrl(readGameApiEnv());
+        const fetchFn = (globalThis as { fetch?: unknown }).fetch;
+        const storage = defaultKeyValueStore();
+        if (!baseUrl || typeof fetchFn !== "function" || !storage) return null;
+        // cc.sys.os 的 iOS 值為字串 'iOS'（sys.OS.IOS）
+        const platform = !sys.isNative ? "web" : (sys as { os?: string }).os === "iOS" ? "ios" : "android";
+        return new ServerLink({
+            baseUrl,
+            fetch: fetchFn.bind(globalThis) as ConstructorParameters<typeof ServerLink>[0]["fetch"],
+            platform,
+            clientVersion: GAME_VERSION_LABEL,
+            storage,
+            outbox,
+        });
+    }
+
+    /** 開局讀檔後與每次存檔後同步一輪：種子池先存回本機，再上傳命令、補種子；連不上就靜默留待下次 */
+    private wireServerLink(): void {
+        const syncNow = (): void => {
+            const link = this.serverLink;
+            if (!link) return;
+            link.saveSeedPool();
+            void link.sync().then((report) => {
+                if (report.upload.kind === "rejected") {
+                    UCUFLogger.warn(LogCategory.DATA, `[ServiceLoader] 伺服器拒收命令紀錄：${report.upload.errorCode ?? "unknown"}`);
+                }
+            }).catch((e) => UCUFLogger.warn(LogCategory.DATA, "[ServiceLoader] 伺服器同步失敗", e));
+        };
+        this.event.on(GAME_SESSION_EVENTS.Loaded, syncNow);
+        this.event.on(GAME_SESSION_EVENTS.Saved, syncNow);
+    }
+
     /** 存檔與退役歸檔共用同一個儲存後端（key 不同，不會互蓋）；初始化與切換暫時狀態時呼叫 */
     private bindSaveStorage(): void {
         const storageAdapter = this.createSaveStorageAdapter();
@@ -427,7 +471,12 @@ export class ServiceLoader {
         this.commandOutbox = outbox;
         const saveService = new PlayerSaveService(storageAdapter);
         const store = new OutboxSaveStore(saveService, outbox, (seq) => this.localApi?.api.syncRecordSeq(seq));
-        this.localApi = createLocalApi(store, { onCommandRecord: (record) => outbox.append(record) });
+        // 遊戲伺服器（PROG-2-12501）：只有正式存檔才連；種子池交給本機 adapter，擲骰取伺服器預發種子
+        this.serverLink = this.createServerLink(outbox);
+        this.localApi = createLocalApi(store, {
+            onCommandRecord: (record) => outbox.append(record),
+            ...(this.serverLink ? { seedPool: this.serverLink.seedPool } : {}),
+        });
         // 重新開始／還原上一局（PROG-2-12361）：畫面走 save.restart* 命令，備份與清除由同一個存檔服務執行
         this.localApi.setSaveRestartHost(saveService);
         this.localApi.setWallet(this.routedWallet());

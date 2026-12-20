@@ -1,0 +1,124 @@
+// @spec-source → 伺服器程式模組拆分與開發任務規格書 (doc_spec_1617) §3；命令上傳與伺服器重演同步協定規格書 (doc_spec_1609) §6；PROG-2-12501
+/**
+ * ServerLink — 遊戲端的伺服器連線組裝：傳輸、訪客登入、種子池、命令上傳。
+ * `sync()` 做一輪「登入 → 補預發種子 → 上傳 outbox」；連不上就回報離線，遊戲照常離線玩。
+ * 權杖、裝置 ID、種子池快照、伺服器存檔版本存在本機儲存（KeyValueStore），重開遊戲沿用。
+ *
+ * Unity 對照：像一個 NetworkSession 元件，持有連線、登入狀態與待送佇列；場景只管呼叫 Sync()。
+ */
+import type { ContentVersions, ServerPlatform } from '../../../shared/api/ServerProtocol';
+import type { CommandOutbox } from '../outbox/CommandOutbox';
+import { SeedPool, type SeedPoolSnapshot } from '../seed/SeedPool';
+import { REWARD_SEED_PURPOSE } from '../../../shared/reward/RewardRules';
+import { AuthSession, type StoredAuth, type TokenStore } from './AuthSession';
+import { uploadOutbox, type UploadResult, type UploadState } from './CommandUploader';
+import { HttpTransport, type FetchLike } from './HttpTransport';
+import { refillSeedPool } from './SeedBatchClient';
+
+/** 本機鍵值儲存（cc.sys.localStorage、瀏覽器 localStorage 都符合） */
+export interface KeyValueStore {
+    getItem(key: string): string | null;
+    setItem(key: string, value: string): void;
+}
+
+/**
+ * 連線資料的本機儲存：權杖、裝置 ID、種子池快照屬於連線層，不是遊戲存檔（clientOwned），
+ * 所以放在 API 層這裡取瀏覽器／原生的 localStorage；取不到回 null＝不連線。
+ */
+export function defaultKeyValueStore(): KeyValueStore | null {
+    const g = globalThis as { localStorage?: KeyValueStore; cc?: { sys?: { localStorage?: KeyValueStore } } };
+    return g.cc?.sys?.localStorage ?? g.localStorage ?? null;
+}
+
+export const SERVER_LINK_KEYS = {
+    auth: 'server.auth',
+    deviceId: 'server.deviceId',
+    seedPool: 'server.seedPool',
+    baseRev: 'server.baseRev',
+} as const;
+
+/** 目前會領預發種子的用途（獎勵抽獎；學府、子嗣命令化後再加，SRV-14 第 6.3 節） */
+export const DEFAULT_SEED_PURPOSES: readonly string[] = [REWARD_SEED_PURPOSE];
+
+export interface ServerLinkOptions {
+    baseUrl: string;
+    fetch: FetchLike;
+    platform: ServerPlatform;
+    clientVersion: string;
+    storage: KeyValueStore;
+    outbox: CommandOutbox;
+    have?: () => ContentVersions;
+    seedPurposes?: readonly string[];
+    newDeviceId?: () => string;
+    now?: () => number;
+}
+
+export interface ServerSyncReport {
+    online: boolean;
+    signedIn: boolean;
+    seedsRefilled: string[];
+    upload: UploadResult;
+}
+
+function readJson<T>(storage: KeyValueStore, key: string): T | null {
+    try {
+        const raw = storage.getItem(key);
+        return raw ? JSON.parse(raw) as T : null;
+    } catch {
+        return null;
+    }
+}
+
+class StorageTokenStore implements TokenStore {
+    public constructor(private readonly _s: KeyValueStore) {}
+    public loadAuth(): StoredAuth | null { return readJson<StoredAuth>(this._s, SERVER_LINK_KEYS.auth); }
+    public saveAuth(auth: StoredAuth | null): void { this._s.setItem(SERVER_LINK_KEYS.auth, auth ? JSON.stringify(auth) : ''); }
+    public loadDeviceId(): string | null { return this._s.getItem(SERVER_LINK_KEYS.deviceId) || null; }
+    public saveDeviceId(id: string): void { this._s.setItem(SERVER_LINK_KEYS.deviceId, id); }
+}
+
+export class ServerLink {
+    public readonly transport: HttpTransport;
+    public readonly auth: AuthSession;
+    public readonly seedPool: SeedPool;
+    private readonly _state: UploadState;
+    private _running: Promise<ServerSyncReport> | null = null;
+
+    public constructor(private readonly _opts: ServerLinkOptions) {
+        this.transport = new HttpTransport({ baseUrl: _opts.baseUrl, fetch: _opts.fetch, platform: _opts.platform, clientVersion: _opts.clientVersion });
+        this.auth = new AuthSession(this.transport, new StorageTokenStore(_opts.storage), {
+            clientVersion: _opts.clientVersion,
+            ...(_opts.now ? { now: _opts.now } : {}),
+            ...(_opts.newDeviceId ? { newDeviceId: _opts.newDeviceId } : {}),
+        });
+        this.seedPool = new SeedPool(readJson<SeedPoolSnapshot>(_opts.storage, SERVER_LINK_KEYS.seedPool) ?? undefined);
+        const rev = Number(_opts.storage.getItem(SERVER_LINK_KEYS.baseRev) ?? '');
+        this._state = { baseRev: _opts.storage.getItem(SERVER_LINK_KEYS.baseRev) !== null && Number.isInteger(rev) ? rev : null };
+    }
+
+    /** 種子池有變動（本機用掉或領到新批）後存回本機儲存；本機 adapter 取種子後也要呼叫 */
+    public saveSeedPool(): void {
+        this._opts.storage.setItem(SERVER_LINK_KEYS.seedPool, JSON.stringify(this.seedPool.snapshot()));
+    }
+
+    /** 一輪同步；同時間只跑一輪，重複呼叫拿到同一個結果 */
+    public sync(): Promise<ServerSyncReport> {
+        if (!this._running) {
+            this._running = this._sync().finally(() => { this._running = null; });
+        }
+        return this._running;
+    }
+
+    private async _sync(): Promise<ServerSyncReport> {
+        const token = await this.auth.accessToken();
+        if (!token) return { online: false, signedIn: false, seedsRefilled: [], upload: { kind: 'offline' } };
+        const seedsRefilled: string[] = [];
+        for (const purpose of this._opts.seedPurposes ?? DEFAULT_SEED_PURPOSES) {
+            if (await refillSeedPool(this.seedPool, this.transport, this.auth, purpose)) seedsRefilled.push(purpose);
+        }
+        if (seedsRefilled.length > 0) this.saveSeedPool();
+        const upload = await uploadOutbox(this._opts.outbox, this.transport, token, this._state, this._opts.have?.() ?? { config: '' });
+        if (this._state.baseRev !== null) this._opts.storage.setItem(SERVER_LINK_KEYS.baseRev, String(this._state.baseRev));
+        return { online: upload.kind !== 'offline', signedIn: true, seedsRefilled, upload };
+    }
+}
