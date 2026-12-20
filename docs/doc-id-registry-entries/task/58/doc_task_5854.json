@@ -1,6 +1,6 @@
 {
   "id": "doc_task_5854",
-  "path": "docs/tasks/PROG-2-12514_task.md",
-  "title": "PROG-2-12514 入學鈕灰色時顯示原因（enrollBlockReason）",
+  "path": "docs/agent-briefs/tasks/PROG/PROG-2-12523.md",
+  "title": "[PROG-2-12523] 伺服器配表包與配表版本：遊戲命令紀錄帶真的 configVer，伺服器能依版本讀獎池",
   "category": "task"
 }

@@ -1,6 +1,6 @@
 {
   "id": "doc_task_5856",
-  "path": "docs/agent-briefs/tasks/PROG-2-12522_task.md",
-  "title": "[PROG-2-12522] 學府直屏修業頁預設開＋結業後視窗殘留修正",
+  "path": "docs/agent-briefs/tasks/PROG/PROG-2-12525.md",
+  "title": "[PROG-2-12525] 伺服器重演抽獎、自己累計保底：每筆 reward.roll 都在伺服器重算比對",
   "category": "task"
 }

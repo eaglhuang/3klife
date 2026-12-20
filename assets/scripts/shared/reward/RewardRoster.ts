@@ -72,6 +72,8 @@ export interface RewardPoolFile {
     rosterRefs?: Record<string, string[]>;
     /** 舊轉蛋池 id → 獎池 id（GCH-R4：轉蛋畫面沿用的池 id 對到 reward-pool） */
     legacyPoolIds?: Record<string, string>;
+    /** 畫面池 id ＋ 付款貨幣 → 獎池 id（PROG-2-12526 拆池）；沒列的貨幣照 legacyPoolIds */
+    currencyPools?: Record<string, Record<string, string>>;
     pools: unknown[];
 }
 
@@ -214,5 +216,18 @@ export function legacyPoolIdsOf(raw: unknown): Record<string, string> {
     const out: Record<string, string> = {};
     const map = isRecord(raw) && isRecord(raw.legacyPoolIds) ? raw.legacyPoolIds : {};
     for (const [k, v] of Object.entries(map)) if (typeof v === 'string' && v.length > 0) out[k] = v;
+    return out;
+}
+
+/** 名單檔的付款貨幣對照（畫面池 id → 貨幣 → 獎池 id，PROG-2-12526）；格式不對的項目略過 */
+export function currencyPoolIdsOf(raw: unknown): Record<string, Record<string, string>> {
+    const out: Record<string, Record<string, string>> = {};
+    const map = isRecord(raw) && isRecord(raw.currencyPools) ? raw.currencyPools : {};
+    for (const [poolId, byCurrency] of Object.entries(map)) {
+        if (!isRecord(byCurrency)) continue;
+        const inner: Record<string, string> = {};
+        for (const [c, v] of Object.entries(byCurrency)) if (typeof v === 'string' && v.length > 0) inner[c] = v;
+        out[poolId] = inner;
+    }
     return out;
 }
