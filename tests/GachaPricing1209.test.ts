@@ -21,11 +21,11 @@ function mainPools(): Array<GachaMainPoolConfig & { key: string }> {
 export function createGachaPricing1209Suite(): TestSuite {
     const suite = new TestSuite('GachaPricing1209 (轉蛋計價 12/09 裁定)');
 
-    suite.test('名將池資料：單抽 150、十連 1500，可用貨幣含靈玉', () => {
+    suite.test('名將池資料：單抽 150、十連 1350，可用貨幣含靈玉', () => {
         const general = mainPools().find((p) => p.key === 'general');
         assert.isTrue(!!general, '找到名將池');
         assert.equals(150, general!.singleCost);
-        assert.equals(1500, general!.tenCost);
+        assert.equals(1350, general!.tenCost);
         assert.isTrue(general!.currencies.includes('gems'));
     });
 
@@ -33,7 +33,7 @@ export function createGachaPricing1209Suite(): TestSuite {
         const heroine = mainPools().find((p) => p.key === 'heroine');
         assert.isTrue(!!heroine, '找到紅顏池');
         assert.equals(150, heroine!.singleCost);
-        assert.equals(1500, heroine!.tenCost);
+        assert.equals(1350, heroine!.tenCost);
         assert.isTrue(heroine!.currencies.includes('tickets'));
         assert.isTrue(heroine!.currencies.includes('gems'));
     });
@@ -42,9 +42,10 @@ export function createGachaPricing1209Suite(): TestSuite {
         const general = mainPools().find((p) => p.key === 'general')!;
         const single = pickPullCurrency(general, 1, { gems: 150 });
         assert.isTrue(single.ok && single.currency === 'gems' && single.cost === 150);
-        const ten = pickPullCurrency(general, 10, { gems: 1500 });
-        assert.isTrue(ten.ok && ten.currency === 'gems' && ten.cost === 1500);
-        const short = pickPullCurrency(general, 10, { gems: 1499 });
+        // 靈玉十連九折 1350（使用者 2026-12-20 裁定，PROG-2-12540）
+        const ten = pickPullCurrency(general, 10, { gems: 1350 });
+        assert.isTrue(ten.ok && ten.currency === 'gems' && ten.cost === 1350);
+        const short = pickPullCurrency(general, 10, { gems: 1349 });
         assert.isTrue(!short.ok, '靈玉差 1 不夠，不扣');
     });
 
@@ -53,8 +54,8 @@ export function createGachaPricing1209Suite(): TestSuite {
         assert.isTrue(!!all && all.tickets === 10 && all.gems === 0);
         const mixed = pickRedFaceCurrency(10, { tickets: 3, gems: 1050 });
         assert.isTrue(!!mixed && mixed.tickets === 3 && mixed.gems === 1050, '3 張券＋7 抽×150');
-        const noTicket = pickRedFaceCurrency(10, { tickets: 0, gems: 1500 });
-        assert.isTrue(!!noTicket && noTicket.tickets === 0 && noTicket.gems === 1500);
+        const noTicket = pickRedFaceCurrency(10, { tickets: 0, gems: 1350 });
+        assert.isTrue(!!noTicket && noTicket.tickets === 0 && noTicket.gems === 1350, '沒有券：靈玉十連 1350');
         assert.isTrue(pickRedFaceCurrency(10, { tickets: 3, gems: 1049 }) === null, '靈玉差 1 不夠，不扣');
     });
 

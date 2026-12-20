@@ -64,6 +64,8 @@ export interface GachaPoolDto {
     currencies: GachaCurrencyId[];
     singleCost: number;
     tenCost: number;
+    /** 依貨幣另訂的十連價（例如靈玉十連九折 1350，使用者 2026-12-20 裁定，PROG-2-12540）；沒列的貨幣照 tenCost */
+    tenCostBy?: Partial<Record<GachaCurrencyId, number>>;
     rates: GachaRateDto[];
     pity: GachaPityDto;
     /** 走共通 API 的池：各階保底（硬保底抽數）；十連鈕小字由此產生 */
@@ -125,6 +127,8 @@ export interface GachaMainPoolConfig {
     currencies: GachaCurrencyId[];
     singleCost: number;
     tenCost: number;
+    /** 依貨幣另訂的十連價（例如靈玉十連九折 1350，使用者 2026-12-20 裁定，PROG-2-12540）；沒列的貨幣照 tenCost */
+    tenCostBy?: Partial<Record<GachaCurrencyId, number>>;
     pityLabel: string;
 }
 
@@ -143,12 +147,19 @@ export function parseGachaMainPools(raw: unknown): GachaMainPoolConfig[] {
         const currencies = Array.isArray(e.currencies) ? (e.currencies as unknown[]).filter((c): c is GachaCurrencyId => CURRENCIES.includes(c as GachaCurrencyId)) : [];
         const theme = THEMES.includes(e.theme as GachaPoolThemeId) ? (e.theme as GachaPoolThemeId) : 'wood';
         const single = Number(e.singleCost), ten = Number(e.tenCost);
+        const tenBy: Partial<Record<GachaCurrencyId, number>> = {};
+        if (e.tenCostBy && typeof e.tenCostBy === 'object') {
+            for (const [c, v] of Object.entries(e.tenCostBy as Record<string, unknown>)) {
+                if (CURRENCIES.includes(c as GachaCurrencyId) && typeof v === 'number' && v > 0) tenBy[c as GachaCurrencyId] = v;
+            }
+        }
         if (!str('key') || !str('poolId') || currencies.length === 0 || !(single > 0) || !(ten > 0)) continue;
         if (e.enabled === false) continue;
         result.push({
             key: str('key'), poolId: str('poolId'), theme, name: str('name'), sub: str('sub'), badge: str('badge'),
             series: str('series'), brief: str('brief'), showcaseGeneralId: str('showcaseGeneralId') || undefined,
-            currencies, singleCost: single, tenCost: ten, pityLabel: str('pityLabel') || 'SSR 保底進度',
+            currencies, singleCost: single, tenCost: ten, ...(Object.keys(tenBy).length > 0 ? { tenCostBy: tenBy } : {}),
+            pityLabel: str('pityLabel') || 'SSR 保底進度',
         });
     }
     return result;
@@ -159,14 +170,20 @@ export function gachaCostOf(pool: Pick<GachaMainPoolConfig, 'singleCost' | 'tenC
     return count === 10 ? pool.tenCost : pool.singleCost * count;
 }
 
-/** 單一貨幣的費用：召喚券一抽一張（單抽 1、十連 10），其他貨幣照 singleCost／tenCost（12/09 紅顏池裁定） */
-export function gachaCostFor(pool: Pick<GachaMainPoolConfig, 'singleCost' | 'tenCost'>, currency: GachaCurrencyId, count: number): number {
-    return currency === 'tickets' ? count : gachaCostOf(pool, count);
+/**
+ * 單一貨幣的費用：召喚券一抽一張（單抽 1、十連 10）；十連有依貨幣另訂價（tenCostBy）時用它；其他照 singleCost／tenCost（12/09 紅顏池裁定）。
+ * Unity 對照：同一個商品依付款方式查不同價目表，按鈕上顯示的價格與實際扣款共用這一個函式。
+ */
+export function gachaCostFor(pool: Pick<GachaMainPoolConfig, 'singleCost' | 'tenCost' | 'tenCostBy'>, currency: GachaCurrencyId, count: number): number {
+    if (currency === 'tickets') return count;
+    const ten = pool.tenCostBy?.[currency];
+    if (count === 10 && ten !== undefined) return ten;
+    return gachaCostOf(pool, count);
 }
 
 /** 依池的貨幣順序挑第一個夠付的；指定貨幣時只檢查該貨幣 */
 export function pickPullCurrency(
-    pool: Pick<GachaMainPoolConfig, 'currencies' | 'singleCost' | 'tenCost'>,
+    pool: Pick<GachaMainPoolConfig, 'currencies' | 'singleCost' | 'tenCost' | 'tenCostBy'>,
     count: number,
     wallet: Readonly<Partial<GachaWalletDto>>,
     preferred?: GachaCurrencyId,
@@ -177,7 +194,7 @@ export function pickPullCurrency(
         const tickets = Math.min(Math.max(0, wallet.tickets ?? 0), count);
         const restCount = count - tickets;
         if (restCount === 0) return { ok: true, currency: 'tickets', cost: count, tickets };
-        const restCost = gachaCostOf(pool, restCount);
+        const restCost = gachaCostFor(pool, 'gems', restCount);
         const gems = wallet.gems ?? 0;
         if (gems >= restCost) return { ok: true, currency: 'gems', cost: restCost, tickets };
         return { ok: false, error: 'INSUFFICIENT_CURRENCY', shortfall: restCost - gems };

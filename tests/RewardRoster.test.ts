@@ -71,7 +71,7 @@ export function createRewardRosterSuite(): TestSuite {
     suite.test('三池資料可載入；名單檔 refs 的 id 都在名冊內，UP 名單等階正確', () => {
         const pools = loadPools();
         // 拆池後（PROG-2-12526）武將池、紅顏池各多一個依付款方式分開的池
-        assert.equals('POOL_GENERAL_MAIN,POOL_GENERAL_GEMS,POOL_HEROINE,POOL_HEROINE_TICKET,POOL_DESTINY', Object.keys(pools).join(','));
+        assert.equals('POOL_GENERAL_MAIN,POOL_GENERAL_GEMS,POOL_LIMITED,POOL_HEROINE,POOL_HEROINE_TICKET,POOL_DESTINY', Object.keys(pools).join(','));
         const byId = new Map(generals().map((g) => [g.id, g]));
         const refs = poolFile().rosterRefs;
         // gacha.support.* 是教官池的支援卡 id（itemQuery 用，卡表是它們的名冊；SupportPoolRoll.test.ts 驗證）
