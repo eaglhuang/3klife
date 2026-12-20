@@ -1,0 +1,17 @@
+{
+  "task": "PROG-2-12600",
+  "requests": [
+    { "key": "ui.academy.festival.r1.win", "zhTW": "一曲清音驚四座，滿堂學子起立喝采，連客串名師也頻頻點頭。", "screen": "academy", "maxWidth": 28, "note": "風華祭第 1 回合大勝敘述（序幕・初試）。" },
+    { "key": "ui.academy.festival.r1.normal", "zhTW": "表現穩健合於禮法，順利完成初試，為後續角逐墊下好基礎。", "screen": "academy", "maxWidth": 27, "note": "風華祭第 1 回合普通敘述（序幕・初試）。" },
+    { "key": "ui.academy.festival.r1.lose", "zhTW": "初登盛會難免緊張，節奏微亂，所幸尚有餘地急起直追。", "screen": "academy", "maxWidth": 25, "note": "風華祭第 1 回合失利敘述（序幕・初試）。" },
+    { "key": "ui.academy.festival.r2.win", "zhTW": "金光彩圈照亮書院，與同窗激盪出絕妙火花，屬性突飛猛進！", "screen": "academy", "maxWidth": 27, "note": "風華祭第 2 回合大勝敘述（仲秋・群英共鳴）。" },
+    { "key": "ui.academy.festival.r2.normal", "zhTW": "按部就班研習琴劍，略有小成，贏得教官一聲溫和勉勵。", "screen": "academy", "maxWidth": 25, "note": "風華祭第 2 回合普通敘述（仲秋・群英共鳴）。" },
+    { "key": "ui.academy.festival.r2.lose", "zhTW": "連日操勞略顯疲態，未能跟上堂上節奏，得早點喝茶歇息。", "screen": "academy", "maxWidth": 26, "note": "風華祭第 2 回合失利敘述（仲秋・群英共鳴）。" },
+    { "key": "ui.academy.festival.r3.win", "zhTW": "巧破難題驚豔全場，同代宿敵不禁抱拳服氣，掌聲震響桂花林！", "screen": "academy", "maxWidth": 28, "note": "風華祭第 3 回合大勝敘述（高潮・名師爭鋒）。" },
+    { "key": "ui.academy.festival.r3.normal", "zhTW": "與宿敵你來我往不相上下，各展所長，場下議論紛紛。", "screen": "academy", "maxWidth": 24, "note": "風華祭第 3 回合普通敘述（高潮・名師爭鋒）。" },
+    { "key": "ui.academy.festival.r3.lose", "zhTW": "關鍵一著略遜半籌，心有不甘，暗下決心下回合定要扳回。", "screen": "academy", "maxWidth": 26, "note": "風華祭第 3 回合失利敘述（高潮・名師爭鋒）。" },
+    { "key": "ui.academy.festival.r4.win", "zhTW": "月下放榜高居魁首！桃李彩光滿天，全城傳誦這段青春佳話！", "screen": "academy", "maxWidth": 27, "note": "風華祭第 4 回合大勝敘述（終幕・桂月放榜）。" },
+    { "key": "ui.academy.festival.r4.normal", "zhTW": "順利完賽捧回結業嘉獎，收穫同窗情誼與紮實成長，不虛此行。", "screen": "academy", "maxWidth": 28, "note": "風華祭第 4 回合普通敘述（終幕・桂月放榜）。" },
+    { "key": "ui.academy.festival.r4.lose", "zhTW": "雖與桂冠擦身而過，但歷經風華洗禮，來日定能捲土重來！", "screen": "academy", "maxWidth": 26, "note": "風華祭第 4 回合失利敘述（終幕・桂月放榜）。" }
+  ]
+}
