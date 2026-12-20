@@ -1,0 +1,42 @@
+{
+  "id": "taishi_ci",
+  "name": "太史慈",
+  "priority": "P1",
+  "gender": "male",
+  "faction": "wu",
+  "sets": {
+    "full": {
+      "chosen": null,
+      "candidates": []
+    },
+    "bust": {
+      "chosen": null,
+      "candidates": []
+    },
+    "avatar": {
+      "chosen": null,
+      "candidates": []
+    },
+    "chibi_full": {
+      "chosen": null,
+      "candidates": []
+    },
+    "battle_spine": {
+      "chosen": {
+        "ver": "r1",
+        "owner": "Grok",
+        "repo": "spine-trial",
+        "path": null,
+        "commit": "ddb8682472",
+        "approvedBy": null,
+        "date": "2026-12-20"
+      },
+      "candidates": []
+    },
+    "horse_spine": {
+      "chosen": null,
+      "candidates": []
+    },
+    "allure": null
+  }
+}

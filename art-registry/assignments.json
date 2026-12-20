@@ -1,1 +1,204 @@
-{"items":[]}
+{
+  "items": [
+    {
+      "generalId": "cao_cao",
+      "set": "chibi_full",
+      "ver": "r1",
+      "owner": "Codex",
+      "status": "claimed",
+      "claimedAt": "2026-12-20T18:38:00+08:00"
+    },
+    {
+      "generalId": "sun_quan",
+      "set": "chibi_full",
+      "ver": "r2",
+      "owner": "Codex",
+      "status": "claimed",
+      "claimedAt": "2026-12-20T18:38:00+08:00"
+    },
+    {
+      "generalId": "zhou_yu",
+      "set": "chibi_full",
+      "ver": "r1",
+      "owner": "Codex",
+      "status": "claimed",
+      "claimedAt": "2026-12-20T18:38:00+08:00"
+    },
+    {
+      "generalId": "dian_wei",
+      "set": "chibi_full",
+      "ver": "r1",
+      "owner": "Codex",
+      "status": "claimed",
+      "claimedAt": "2026-12-20T18:38:00+08:00"
+    },
+    {
+      "generalId": "ma_chao",
+      "set": "chibi_full",
+      "ver": "r1",
+      "owner": "Codex",
+      "status": "claimed",
+      "claimedAt": "2026-12-20T18:38:00+08:00"
+    },
+    {
+      "generalId": "pang_tong",
+      "set": "chibi_full",
+      "ver": "r1",
+      "owner": "Codex",
+      "status": "claimed",
+      "claimedAt": "2026-12-20T18:38:00+08:00"
+    },
+    {
+      "generalId": "xu_zhu",
+      "set": "chibi_full",
+      "ver": "r1",
+      "owner": "小豆",
+      "status": "claimed",
+      "claimedAt": "2026-12-20T18:38:00+08:00"
+    },
+    {
+      "generalId": "guo_jia",
+      "set": "chibi_full",
+      "ver": "r1",
+      "owner": "小豆",
+      "status": "claimed",
+      "claimedAt": "2026-12-20T18:38:00+08:00"
+    },
+    {
+      "generalId": "lu_xun",
+      "set": "chibi_full",
+      "ver": "r1",
+      "owner": "小豆",
+      "status": "claimed",
+      "claimedAt": "2026-12-20T18:38:00+08:00"
+    },
+    {
+      "generalId": "zhang_liao",
+      "set": "chibi_full",
+      "ver": "r1",
+      "owner": "小豆",
+      "status": "claimed",
+      "claimedAt": "2026-12-20T18:38:00+08:00"
+    },
+    {
+      "generalId": "xu_huang",
+      "set": "chibi_full",
+      "ver": "r1",
+      "owner": "小豆",
+      "status": "claimed",
+      "claimedAt": "2026-12-20T18:38:00+08:00"
+    },
+    {
+      "generalId": "cao_ren",
+      "set": "chibi_full",
+      "ver": "r1",
+      "owner": "小豆",
+      "status": "claimed",
+      "claimedAt": "2026-12-20T18:38:00+08:00"
+    },
+    {
+      "generalId": "da_qiao",
+      "set": "chibi_full",
+      "ver": "r1",
+      "owner": "Grok",
+      "status": "claimed",
+      "claimedAt": "2026-12-20T18:38:00+08:00"
+    },
+    {
+      "generalId": "lu_bu",
+      "set": "chibi_full",
+      "ver": "r1",
+      "owner": "Grok",
+      "status": "claimed",
+      "claimedAt": "2026-12-20T18:38:00+08:00"
+    },
+    {
+      "generalId": "sima_yi",
+      "set": "chibi_full",
+      "ver": "r1",
+      "owner": "Grok",
+      "status": "claimed",
+      "claimedAt": "2026-12-20T18:38:00+08:00"
+    },
+    {
+      "generalId": "taishi_ci",
+      "set": "chibi_full",
+      "ver": "r1",
+      "owner": "Grok",
+      "status": "claimed",
+      "claimedAt": "2026-12-20T18:38:00+08:00"
+    },
+    {
+      "generalId": "zhao_yun",
+      "set": "chibi_full",
+      "ver": "r1",
+      "owner": "Grok",
+      "status": "claimed",
+      "claimedAt": "2026-12-20T18:38:00+08:00"
+    },
+    {
+      "generalId": "diao_chan",
+      "set": "allure",
+      "ver": "r1",
+      "owner": "Codex",
+      "status": "claimed",
+      "claimedAt": "2026-12-20T18:38:00+08:00"
+    },
+    {
+      "generalId": "da_qiao",
+      "set": "allure",
+      "ver": "r1",
+      "owner": "Codex",
+      "status": "claimed",
+      "claimedAt": "2026-12-20T18:38:00+08:00"
+    },
+    {
+      "generalId": "xiao_qiao",
+      "set": "allure",
+      "ver": "r1",
+      "owner": "Codex",
+      "status": "claimed",
+      "claimedAt": "2026-12-20T18:38:00+08:00"
+    },
+    {
+      "generalId": "zhen_ji",
+      "set": "allure",
+      "ver": "r1",
+      "owner": "Codex",
+      "status": "claimed",
+      "claimedAt": "2026-12-20T18:38:00+08:00"
+    },
+    {
+      "generalId": "cai_yan",
+      "set": "allure",
+      "ver": "r1",
+      "owner": "小豆",
+      "status": "claimed",
+      "claimedAt": "2026-12-20T18:38:00+08:00"
+    },
+    {
+      "generalId": "sun_shang_xiang",
+      "set": "allure",
+      "ver": "r1",
+      "owner": "小豆",
+      "status": "claimed",
+      "claimedAt": "2026-12-20T18:38:00+08:00"
+    },
+    {
+      "generalId": "huang_yue_ying",
+      "set": "allure",
+      "ver": "r1",
+      "owner": "小豆",
+      "status": "claimed",
+      "claimedAt": "2026-12-20T18:38:00+08:00"
+    },
+    {
+      "generalId": "wang_yuan_ji",
+      "set": "allure",
+      "ver": "r1",
+      "owner": "小豆",
+      "status": "claimed",
+      "claimedAt": "2026-12-20T18:38:00+08:00"
+    }
+  ]
+}
