@@ -1130,6 +1130,8 @@ export class GameSession implements AcademyRecordPort {
     private _year1Goals: Year1GoalsState = createEmptyYear1GoalsState();
     /** 看其他道場：今日各道場已拜訪次數（存檔欄位 dojoVisits；舊存檔沒有視為空） */
     private _dojoVisits: Record<string, number> = {};
+    /** 拜訪次數所屬的季（totalSeasonsElapsed）；不是本季就視為沒有拜訪，達到「一季一清」 */
+    private _dojoVisitSeason = -1;
     /** 今天三件事小卡（PROG-2-10752）；存檔欄位 todayThree，舊存檔視為未解鎖 */
     private _todayThree: TodayThreeState = createEmptyTodayThreeState();
     /** 納配偶時內部會呼叫 enrollGenerals，那不算「招募」 */
@@ -1948,12 +1950,16 @@ export class GameSession implements AcademyRecordPort {
 
     /** 道場拜訪次數（唯讀副本） */
     public get dojoVisitCounts(): Record<string, number> {
+        if (this._dojoVisitSeason !== this._clock.state.totalSeasonsElapsed) return {};
         return { ...this._dojoVisits };
     }
 
-    /** 記下某道場今日拜訪後的次數（畫面拜訪成功時呼叫，之後存檔會帶上） */
+    /** 記下某道場本季拜訪後的次數（畫面拜訪成功時呼叫，之後存檔會帶上）；跨季的舊次數先清掉 */
     public recordDojoVisit(dojoId: string, count: number): void {
-        this._dojoVisits = { ...this._dojoVisits, [dojoId]: count };
+        const season = this._clock.state.totalSeasonsElapsed;
+        const base = this._dojoVisitSeason === season ? this._dojoVisits : {};
+        this._dojoVisits = { ...base, [dojoId]: count };
+        this._dojoVisitSeason = season;
     }
 
     /** 結業後買戰法剩下的學識點寫進名冊並存檔（PROG-2-11575）；查無武將回 false */
@@ -4441,6 +4447,7 @@ export class GameSession implements AcademyRecordPort {
         this._onboarding = { ...FRESH_ONBOARDING };
         this._lastAcademyGraduate = null;
         this._dojoVisits = {};
+        this._dojoVisitSeason = -1;
         this._year1Goals = createEmptyYear1GoalsState();
         this._todayThree = createEmptyTodayThreeState();
         this._openingLetter = { ...FRESH_OPENING_LETTER };
@@ -8218,8 +8225,6 @@ export class GameSession implements AcademyRecordPort {
         const autoDomestic = this._autoGovernance ? await this._runSuggestedDomestic() : undefined;
         const economyBase = this._seasonEconomyBase ?? { ...this._cityEconomy };
         const advance = this._clock.advanceSeason();
-        // 道場拜訪次數一季一清（與練習次數同步）：季度推進時歸零，之後存檔不再帶舊次數
-        this._dojoVisits = {};
         this._syncMarketSellContext();
         this._seasonWorldSink?.({ seasonIndex: advance.previous.totalSeasonsElapsed }); // 剛結束的那一季（0 起算）
         this._tickTravel();
@@ -10019,7 +10024,7 @@ export class GameSession implements AcademyRecordPort {
             ...(pending.length > 0 ? { pendingLifespanDeaths: pending } : {}),
             onboarding: { ...this._onboarding },
             ...(this._lastAcademyGraduate ? { lastAcademyGraduate: { ...this._lastAcademyGraduate } } : {}),
-            ...(Object.keys(this._dojoVisits).length > 0 ? { dojoVisits: { ...this._dojoVisits } } : {}),
+            ...(Object.keys(this._dojoVisits).length > 0 ? { dojoVisits: { ...this._dojoVisits }, dojoVisitsSeason: this._dojoVisitSeason } : {}),
             year1Goals: copyYear1GoalsState(this._year1Goals),
             todayThree: copyTodayThreeState(this._todayThree),
             openingLetter: { ...this._openingLetter },
@@ -10349,6 +10354,7 @@ export class GameSession implements AcademyRecordPort {
         this._onboarding = normalizeOnboardingState(snapshot.onboarding);
         this._lastAcademyGraduate = readLastGraduate(snapshot.lastAcademyGraduate);
         this._dojoVisits = normalizeDojoVisitCounts(snapshot.dojoVisits);
+        this._dojoVisitSeason = typeof snapshot.dojoVisitsSeason === 'number' ? snapshot.dojoVisitsSeason : -1;
         this._year1Goals = normalizeYear1GoalsState(snapshot.year1Goals);
         this._todayThree = normalizeTodayThreeState(snapshot.todayThree);
         this._openingLetter = normalizeOpeningLetterState(snapshot.openingLetter);

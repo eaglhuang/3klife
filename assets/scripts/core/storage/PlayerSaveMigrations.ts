@@ -144,6 +144,17 @@ function migrateDojoVisitsTo120(raw: Record<string, unknown>): Record<string, un
     return next;
 }
 
+/**
+ * 1.2.0 → 1.3.0：拜訪次數改為記錄所屬季（選填欄位 dojoVisitsSeason）。
+ * 舊存檔的 dojoVisits 沒有季戳記，無法判斷是否本季，直接清掉（一次性歸零）。
+ */
+function migrateDojoVisitsTo130(raw: Record<string, unknown>): Record<string, unknown> {
+    if (!('dojoVisits' in raw)) return raw;
+    const next: Record<string, unknown> = { ...raw };
+    delete next.dojoVisits;
+    return next;
+}
+
 /** 依版號由舊到新排列的遷移步驟 */
 export const PLAYER_SAVE_MIGRATIONS: readonly SemverMigrationStep<Record<string, unknown>>[] = [
     {
@@ -155,6 +166,11 @@ export const PLAYER_SAVE_MIGRATIONS: readonly SemverMigrationStep<Record<string,
         from: '1.1.0',
         to: '1.2.0',
         migrate: migrateDojoVisitsTo120,
+    },
+    {
+        from: '1.2.0',
+        to: '1.3.0',
+        migrate: migrateDojoVisitsTo130,
     },
 ];
 

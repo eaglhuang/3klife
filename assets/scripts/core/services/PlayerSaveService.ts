@@ -440,6 +440,8 @@ export interface PlayerSaveSnapshot {
     lastAcademyGraduate?: import('../systems/nurture/AcademyCohortCarryover').AcademyLastGraduate;
     /** 看其他道場今日拜訪次數（dojoId → 次數）；後加的選填欄位，舊檔讀回視為全 0 */
     dojoVisits?: Record<string, number>;
+    /** 上列拜訪次數所屬的季（totalSeasonsElapsed）；後加的選填欄位，舊檔沒有則視為不是本季（PROG-2-dojo-quarter） */
+    dojoVisitsSeason?: number;
     /** 首年目標清單進度（已完成、已領獎、稱號、計數）；後加的選填欄位，舊檔讀回視為全空（PROG-2-10062） */
     year1Goals?: Year1GoalsState;
     /** 今天三件事小卡（PROG-2-10752）；後加的選填欄位，舊檔讀回視為全空（未解鎖） */
@@ -882,7 +884,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(snapshot.mercenaries !== undefined ? { mercenaries: normalizeMercenaryBundle(snapshot.mercenaries) } : {}),
         ...(snapshot.onboarding !== undefined ? { onboarding: normalizeOnboardingState(snapshot.onboarding) } : {}),
         ...(readLastGraduate(snapshot.lastAcademyGraduate) ? { lastAcademyGraduate: readLastGraduate(snapshot.lastAcademyGraduate) as AcademyLastGraduate } : {}),
-        ...(Object.keys(normalizeDojoVisitCounts(snapshot.dojoVisits)).length > 0 ? { dojoVisits: normalizeDojoVisitCounts(snapshot.dojoVisits) } : {}),
+        ...(Object.keys(normalizeDojoVisitCounts(snapshot.dojoVisits)).length > 0 ? { dojoVisits: normalizeDojoVisitCounts(snapshot.dojoVisits), ...(Number.isInteger(snapshot.dojoVisitsSeason) && (snapshot.dojoVisitsSeason as number) >= 0 ? { dojoVisitsSeason: snapshot.dojoVisitsSeason as number } : {}) } : {}),
         ...(snapshot.year1Goals !== undefined ? { year1Goals: normalizeYear1GoalsState(snapshot.year1Goals) } : {}),
         ...(snapshot.todayThree !== undefined ? { todayThree: normalizeTodayThreeState(snapshot.todayThree) } : {}),
         ...(snapshot.openingLetter !== undefined ? { openingLetter: normalizeOpeningLetterState(snapshot.openingLetter) } : {}),
