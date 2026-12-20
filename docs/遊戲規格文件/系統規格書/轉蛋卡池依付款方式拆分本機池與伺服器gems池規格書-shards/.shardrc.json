@@ -5,9 +5,10 @@
   "indexPath": "docs/遊戲規格文件/系統規格書/轉蛋卡池依付款方式拆分本機池與伺服器gems池規格書.md",
   "type": "markdown-h2",
   "preambleShard": "shard-a",
-  "defaultShard": "shard-b",
+  "defaultShard": "shard-c",
   "shards": [
     {"name": "shard-a", "title": "1–4 為什麼拆池、拆分對照、各池保底與累計、價格", "pattern": "^[1-4][.] "},
-    {"name": "shard-b", "title": "5–10 gems 池伺服器流程、伺服器欄位、對舊紀錄的影響、待決事項、測試、程式位置", "pattern": "."}
+    {"name": "shard-b", "title": "5–7 gems 池伺服器流程、伺服器欄位、對舊紀錄的影響", "pattern": "^[5-7][.] "},
+    {"name": "shard-c", "title": "8–11 待決事項、測試、程式位置、裁定後新增的伺服器流程", "pattern": "."}
   ]
 }
