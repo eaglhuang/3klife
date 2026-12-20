@@ -25281,12 +25281,225 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "doc_task_6422",
+      "id": "PROG-2-12564",
+      "title": "學府宿敵 Math.random 改注入確定性 rng（防 SL）",
+      "owner": "claude-code-haiku-5-5",
+      "priority": "P2",
+      "status": "open",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-20",
+      "created_by_agent": "claude-code-haiku-5-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "AcademyRival.ts 的台詞挑選函式預設參數 rng 為 Math.random（第 85、101 行），違反學府防 SL 規格（禁用 Math.random，改由根種子衍生）。改為由呼叫端注入 AcademyRng 衍生流，移除預設值。純程式修正，不改文案與數值。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "AcademyRival.ts 不再含 Math.random 預設值",
+        "呼叫端改傳入 AcademyRng 衍生的 rng",
+        "同種子重跑台詞選擇結果一致（純邏輯測試）",
+        "tsc（tsconfig.test.json）錯誤數 0"
+      ],
+      "deliverables": [
+        "assets/scripts/core/systems/nurture/AcademyRival.ts",
+        "tests/AcademyRival.test.ts"
+      ],
+      "notes": "2026-12-20 | 狀態: open | 驗證: pending | 變更: 開卡（Antigravity 學府定案規格審稿發現違規，見 doc_spec_1595 12/20 段） | 阻塞: none",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_6423",
+      "id": "PROG-2-12565",
+      "title": "學府仲秋・桂月風華祭 4 回合純邏輯與資料表（provisional）",
+      "owner": "claude-code-haiku-5-5",
+      "priority": "P1",
+      "status": "open",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-20",
+      "created_by_agent": "claude-code-haiku-5-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 12/20 使用者定案：第 28–31 回合為仲秋・桂月風華祭，全堂強制 Lv.5，男學子修劍舞、槍舞、演武、策論，女學子修琴棋書畫樂舞，同倍率觸發多重彩圈；雲遊名師客串為 18+。GuestMult ×1.2 與數值為提案，標 provisional。本卡只做純邏輯與資料表，不接 UI，不含性感或裸露描寫。規格：docs/遊戲規格文件/系統規格書/學府培育機制拆解_賽馬娘對照.md 12/20 段。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "第 28 至 31 回合判定為風華祭，其他回合不觸發",
+        "風華祭期間學堂等級強制視為 Lv.5",
+        "男學子與女學子課程對應表完整，同倍率觸發多重彩圈",
+        "資料表數值標 provisional，由 PM 另行裁定",
+        "純邏輯測試通過，tsc 錯誤數 0"
+      ],
+      "deliverables": [
+        "assets/scripts/core/systems/nurture/AcademyAutumnFestival.ts",
+        "assets/resources/data/academy-autumn-festival.json",
+        "tests/AcademyAutumnFestival.test.ts"
+      ],
+      "notes": "2026-12-20 | 狀態: open | 驗證: pending | 變更: 開卡（Antigravity 學府定案規格 12/20，見 doc_spec_1595 12/20 段） | 阻塞: none",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_6424",
+      "id": "PROG-2-12566",
+      "title": "學府桃李種子票與美女大會連動純邏輯",
+      "owner": "claude-code-haiku-5-5",
+      "priority": "P1",
+      "status": "open",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-20",
+      "created_by_agent": "claude-code-haiku-5-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 12/20 使用者定案：種子票上限 120 票；換算美女大會人氣加分，最高 +10 分（SeedVotes ÷ 12，封頂 +10）；前 3 名取得美女大會種子席位；不與荷池才藝會、全國才女大會重複疊加。本卡只做純邏輯，不改 UI 與文案。依賴 PROG-2-12565 之風華祭資料。規格：docs/遊戲規格文件/系統規格書/學府培育機制拆解_賽馬娘對照.md 12/20 段。",
+      "related": [],
+      "depends": [
+        "PROG-2-12565"
+      ],
+      "acceptance": [
+        "種子票數上限 120 夾制",
+        "換算人氣加分 SeedVotes÷12 封頂 +10",
+        "前 3 名取得美女大會種子席位",
+        "與荷池才藝會、全國才女大會加分不重複疊加",
+        "純邏輯測試通過，tsc 錯誤數 0"
+      ],
+      "deliverables": [
+        "assets/scripts/core/systems/nurture/AcademySeedVotes.ts",
+        "tests/AcademySeedVotes.test.ts"
+      ],
+      "notes": "2026-12-20 | 狀態: open | 驗證: pending | 變更: 開卡（Antigravity 學府定案規格 12/20，見 doc_spec_1595 12/20 段） | 阻塞: none",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_6425",
+      "id": "PROG-2-12567",
+      "title": "學府 18+ 年齡閘門（選拔、才女大會、美女大會、結親）",
+      "owner": "claude-code-haiku-5-5",
+      "priority": "P1",
+      "status": "open",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-20",
+      "created_by_agent": "claude-code-haiku-5-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 12/20 使用者定案：荷池才藝會、全國才女大會、美女大會、結親一律限 18 歲以上；未滿 18 歲學子不得參賽或議親，互動僅限師恩與同窗切磋。學府課程與培育全齡開放。本卡實作純邏輯年齡閘門函式，不改畫面文案。全系統嚴禁性感或裸露描寫。與 commit 1133b97047（分級未定不進正式版）之關係待 PM 確認；結親模組目前未在 nurture 目錄找到，接線點待確認。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "未滿 18 歲學子無法報名荷池才藝會與兩大會",
+        "未滿 18 歲不可結親，閘門回傳禁止原因",
+        "學府課程與培育不受年齡閘門影響",
+        "純邏輯測試通過，tsc 錯誤數 0"
+      ],
+      "deliverables": [
+        "assets/scripts/core/systems/nurture/AcademyAgeGate.ts",
+        "tests/AcademyAgeGate.test.ts"
+      ],
+      "notes": "2026-12-20 | 狀態: open | 驗證: pending | 變更: 開卡（Antigravity 學府定案規格 12/20，見 doc_spec_1595 12/20 段） | 阻塞: none",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
     "done": 412,
     "in_progress": 35,
-    "open": 122,
-    "total": 569
+    "open": 126,
+    "total": 573
   }
 }
