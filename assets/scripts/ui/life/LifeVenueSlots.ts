@@ -1,0 +1,69 @@
+/**
+ * LifeVenueSlots — 店內全身小人站位與透視縮放（純函式，不依賴 cc；PROG-2-12531）
+ *
+ * 資料來自 data/life-venue-slots.json：每店 4～6 個站位（場景底圖 0~1 比例）、近大遠小的縮放區間。
+ *  - 站位 y 越大越靠近鏡頭：縮放線性內插，畫面順序（遮擋）由近到遠繪製，近的蓋住遠的。
+ *  - 直式時小人再放大 portraitBoost 倍（PM 裁定 1.2）。
+ *  - 同一批人每次進店分到的站位固定（以 id 排序，不隨機），所以畫面不會跳來跳去。
+ *  - 缺資料或沒人時回空陣列，呼叫端維持現況畫法。
+ *  - 本檔不含玩家可見文字。
+ */
+export interface VenueSlot { readonly x: number; readonly y: number }
+
+export interface VenueSlotsFile {
+    readonly scaleFar: number;
+    readonly scaleNear: number;
+    readonly farY: number;
+    readonly nearY: number;
+    readonly portraitBoost: number;
+    /** 縮放 1.0 時小人高度占場景底圖高度的比例 */
+    readonly bodyHeightFrac: number;
+    readonly default: readonly VenueSlot[];
+    readonly venues: Readonly<Record<string, readonly VenueSlot[]>>;
+}
+
+export interface PlacedFigure {
+    readonly id: string;
+    /** 場景底圖 0~1 比例的腳底位置 */
+    readonly x: number;
+    readonly y: number;
+    /** 小人高度／場景底圖高度 */
+    readonly heightFrac: number;
+    /** 繪製順序：0 最先畫（最遠），越大越近 */
+    readonly order: number;
+}
+
+function clamp01(v: number): number { return v < 0 ? 0 : v > 1 ? 1 : v; }
+
+/** 站位 y 對應的縮放：farY 以上取 scaleFar，nearY 以下取 scaleNear，中間線性內插 */
+export function venueSlotScale(file: VenueSlotsFile, y: number): number {
+    const span = file.nearY - file.farY;
+    if (span <= 0) return file.scaleNear;
+    const k = clamp01((y - file.farY) / span);
+    return file.scaleFar + (file.scaleNear - file.scaleFar) * k;
+}
+
+/** 該店可用站位：先看 venues 覆寫，沒有就用 default */
+export function venueSlotsOf(file: VenueSlotsFile, venueId: string): readonly VenueSlot[] {
+    const own = file.venues[venueId];
+    return own && own.length > 0 ? own : file.default;
+}
+
+/**
+ * 把店內的人排進站位。ids 以字串排序後依序分配（固定），超過站位數的略過。
+ * portrait 為 true 時整體再乘 portraitBoost。回傳依 order 由遠到近。
+ */
+export function placeVenueFigures(file: VenueSlotsFile, venueId: string, ids: readonly string[], portrait: boolean): PlacedFigure[] {
+    const slots = venueSlotsOf(file, venueId);
+    if (slots.length === 0 || ids.length === 0) return [];
+    const sorted = ids.slice().sort();
+    const take = Math.min(sorted.length, slots.length);
+    const boost = portrait ? file.portraitBoost : 1;
+    const placed: Omit<PlacedFigure, 'order'>[] = [];
+    for (let i = 0; i < take; i++) {
+        const s = slots[i];
+        placed.push({ id: sorted[i], x: s.x, y: s.y, heightFrac: file.bodyHeightFrac * venueSlotScale(file, s.y) * boost });
+    }
+    placed.sort((a, b) => a.y - b.y || (a.id < b.id ? -1 : 1));
+    return placed.map((p, order) => ({ ...p, order }));
+}
