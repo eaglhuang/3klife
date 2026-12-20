@@ -1,0 +1,35 @@
+{
+  "character": "鄒氏",
+  "character_id": "zou_shi",
+  "status": "待PM審核",
+  "approved_fullbody_source": "artwork/temp/2026-12-20-zhang-ning-zou-shi-pose-c/zou_shi__鄒氏__standing_candidate_0004.png",
+  "pieces": [
+    {
+      "type": "全身立繪",
+      "size": "1024x1536",
+      "file": "zou_shi__鄒氏__standing_candidate_0004.png",
+      "source": "PM通過母圖 _0004"
+    },
+    {
+      "type": "劇情半身",
+      "size": "720x960",
+      "file": "zou_shi__鄒氏__story_halfbody_candidate_0001.png",
+      "source": "PM通過母圖 _0004 裁切",
+      "crop": "source x=212,y=0,w=600,h=800"
+    },
+    {
+      "type": "頭像",
+      "size": "256x256",
+      "file": "zou_shi__鄒氏__avatar_candidate_0001.png",
+      "source": "PM通過母圖 _0004 裁切",
+      "crop": "source x=270,y=0,w=500,h=500"
+    },
+    {
+      "type": "Q版全身",
+      "size": "250x512",
+      "file": "zou_shi__鄒氏__chibi_full_candidate_0001.png",
+      "prompt": "Make a full-body chibi version of the woman in reference image 1. Preserve her young adult face and identity, dark hair gathered in an elegant updo with a small flower ornament and dangling earring, pale ivory and muted plum flowing robes, waist sash, and original graceful hand pose. Use reference image 2 only for the approved chibi head-to-body proportions and three-quarter side-facing angle with the face looking forward. One character, head to toe, about 512 pixels tall, transparent background. Keep the garment refined and restrained with material-rich folds and light shadows; ornament remains concentrated at the hair and waist. Do not add weapons, props, scenery, text, or extra people.",
+      "source": "image_gen; reference = PM通過母圖 _0004 + 使用者核准Q版比例角度圖; transparent_background=true"
+    }
+  ]
+}
