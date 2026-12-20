@@ -45,6 +45,8 @@ export const API_COMMANDS = Object.freeze({
     'item.ledger': { kind: 'query', revGuard: false, tier: 'B' },
     // 糧草入帳（府庫軍糧 military.food，夾在上限內）：開局出身等系統來源入帳
     'grain.grant': { kind: 'cmd', revGuard: false, tier: 'B' },
+    // 他國通商（PROG-2-12551）：本機成交、寫紀錄上傳，伺服器用共用報價重演並檢查單筆上限與每季次數
+    'rival.trade': { kind: 'cmd', revGuard: false, tier: 'B' },
     'shop.sell': { kind: 'cmd', revGuard: false, tier: 'B' },
     'shop.sell.prices': { kind: 'query', revGuard: false, tier: 'B' },
     'market.list.sell': { kind: 'cmd', revGuard: false, tier: 'B' },

@@ -33,6 +33,7 @@ import { registerWalletCommands, type WalletAuthority } from './WalletCommands';
 import { registerShopSellCommands } from './ShopSellCommands';
 import { registerMarketCommands, type MarketHost } from './MarketCommands';
 import { registerGrainCommands, type GrainHost } from './GrainCommands';
+import { registerRivalTradeCommands, type RivalTradeHost } from './RivalTradeCommands';
 import {
     DEFAULT_LIFE_MARKET_SELL, DEFAULT_MARKET_SELL_CONTEXT, normalizeLifeMarketSellConfig, normalizeMarketPriceConfig,
     type LifeMarketSellConfigV1, type MarketSellContext,
@@ -89,6 +90,8 @@ export interface LocalApiBundle {
     setMarketSellContext(ctx: MarketSellContext): void;
     /** 綁定掛單宿主（單機＝GameSession）：market.list.* 命令每次呼叫才取 */
     setMarketHost(host: MarketHost | null): void;
+    /** 他國通商宿主（PROG-2-12551）；rival.trade 寫命令紀錄上傳重演 */
+    setRivalTradeHost(host: RivalTradeHost | null): void;
     /** 綁定糧草宿主（單機＝GameSession）：grain.grant 每次呼叫才取 */
     setGrainHost(host: GrainHost | null): void;
     /** 買賣商店（PROG-2-11228）：狀態存放綁定與商店設定換入 */
@@ -129,6 +132,7 @@ export function createLocalApi(store: LocalSaveStore, opts: LocalApiAdapterOptio
     let marketCtx: MarketSellContext = DEFAULT_MARKET_SELL_CONTEXT;
     let marketPrice: MarketPriceConfig = DEFAULT_MARKET_PRICE_CONFIG;
     let marketHost: MarketHost | null = null;
+    let rivalTradeHost: RivalTradeHost | null = null;
     let grainHost: GrainHost | null = null;
     let shopAuthority: ShopAuthority | null = null;
     let shopConfig: ShopConfigV1 = { schema: 'shop-config.v1', shops: [] };
@@ -150,6 +154,7 @@ export function createLocalApi(store: LocalSaveStore, opts: LocalApiAdapterOptio
     registerAcademyHostCommands(api, () => academyHost);
     registerMarketCommands(api, () => marketHost);
     registerGrainCommands(api, () => grainHost);
+    registerRivalTradeCommands(api, () => rivalTradeHost, () => wallet);
     registerQuestCommands(api, () => ({ authority: questAuthority, config: questConfig, kinds: questKinds, ...questHooks }));
     registerShopCommands(api, () => ({ authority: shopAuthority, wallet, config: shopConfig }));
     registerCollectionCommands(api, () => ({ authority: collectionAuthority, config: collectionConfig }));
@@ -186,6 +191,7 @@ export function createLocalApi(store: LocalSaveStore, opts: LocalApiAdapterOptio
         setMarketPriceConfig: (next) => { marketPrice = normalizeMarketPriceConfig(next); },
         setMarketSellContext: (next) => { marketCtx = { seasonIndex: next.seasonIndex, seed: next.seed }; },
         setMarketHost: (next) => { marketHost = next; },
+        setRivalTradeHost: (next) => { rivalTradeHost = next; },
         setGrainHost: (next) => { grainHost = next; },
     };
 }

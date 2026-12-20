@@ -18,6 +18,7 @@ import type { CommandRecord } from '../../../assets/scripts/shared/api/ServerPro
 import { claimedOutputOf, type JudgedRow } from './BatchJudge';
 import type { ServerConfigBundle } from '../../../assets/scripts/shared/api/ServerConfigBundle';
 import { REWARD_ROLL_REPLAYER } from './RewardReplay';
+import { RIVAL_TRADE_REPLAYER } from './RivalTradeReplay';
 
 export interface ReplayPolicy {
     /** 每筆被抽中的機率（`server.replaySampleRate`，初值 0.02＝每 50 筆 1 筆） */
@@ -34,7 +35,8 @@ export const DEFAULT_REPLAY_POLICY: Readonly<ReplayPolicy> = Object.freeze({
     sampleRate: 0.02,
     cpuBudgetMs: 6,
     // 抽獎每筆都重演：保底由伺服器從頭累計，不能漏（使用者 2026-12-20 選「伺服器自己算保底」，PROG-2-12525）
-    mustReplay: Object.freeze(['reward.roll']) as readonly string[],
+    // 通商每筆都重演：每季同國次數要從頭累計（PROG-2-12551）
+    mustReplay: Object.freeze(['reward.roll', 'rival.trade']) as readonly string[],
     fullReplayMs: 24 * 3_600_000,
 });
 
@@ -45,6 +47,8 @@ export const DEFAULT_REPLAY_POLICY: Readonly<ReplayPolicy> = Object.freeze({
 export interface ReplayContext {
     config(configVer: string): ServerConfigBundle | null;
     pity: Record<string, number>;
+    /** 每季同國通商次數（key＝國別:季序；PROG-2-12551），跑完由 PlayerAuthority 存回 */
+    tradeCounts?: Record<string, number>;
 }
 
 export interface Replayer {
@@ -63,6 +67,7 @@ export function emptyReplayContext(): ReplayContext {
 export const REPLAYERS: Readonly<Record<string, Replayer>> = Object.freeze({
     'wallet.earn': { cpuMs: 0.05, replay: (record: CommandRecord) => claimedOutputOf(record) },
     'reward.roll': REWARD_ROLL_REPLAYER,
+    'rival.trade': RIVAL_TRADE_REPLAYER,
 });
 
 /** 不重演的原因碼：規則或配表版本超出保留範圍 */

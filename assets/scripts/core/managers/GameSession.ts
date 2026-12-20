@@ -493,6 +493,7 @@ import type { DomesticPickBlock } from '../systems/DomesticGovernorView';
 import type { DomesticResource, DomesticTaskId } from '../systems/DomesticTasks';
 import { refreshRivalTrade as refreshRivalTradePure, TRADE_RESOURCE_NAMES, tradeWithRival as tradeWithRivalPure, type TradeResult } from '../systems/RivalTrade';
 import { sendGiftWithLetter } from '../systems/RivalNations';
+import type { RivalTradeHost } from '../api/localserver/RivalTradeCommands';
 import { ITEM_DIPLOMACY_LETTER } from '../systems/ItemDef';
 import { consumePaidFeatureUse, EMPTY_PAID_FEATURE_QUOTA, normalizePaidFeatureQuota, previewPaidFeatureUse, QUOTA_FEATURE_OFC_REFRESH, type PaidFeatureQuotaState, type QuotaPreview } from '../systems/PaidFeatureQuota';
 import { newAiHegemonOf } from '../systems/RivalHegemony';
@@ -5006,6 +5007,20 @@ export class GameSession implements AcademyRecordPort {
         this._rivals = result.world;
         if (this._autoSave && this._save) await this.save();
         return { ok: true, message: result.message };
+    }
+
+    /**
+     * 通商宿主（PROG-2-12551）：rival.trade 命令透過它成交；回傳成交當下是否結盟與季序，寫進命令紀錄給伺服器重演。
+     */
+    public get rivalTradeHost(): RivalTradeHost {
+        return {
+            tradeWithRival: async (nationId, routeId, amount, wallet) => {
+                const allied = this._rivals.nations.find((n) => n.id === nationId)?.allied === true;
+                const season = this._clock.state.totalSeasonsElapsed;
+                const res = await this.tradeWithRival(nationId, routeId, amount, wallet);
+                return { ok: res.ok, message: res.message, ...(res.give ? { give: res.give } : {}), ...(res.get ? { get: res.get } : {}), allied, season };
+            },
+        };
     }
 
     /**
