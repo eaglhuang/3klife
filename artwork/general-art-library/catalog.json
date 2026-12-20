@@ -1565,13 +1565,13 @@
             "version": "0007",
             "file": "battle/lu_ling_qi__呂玲綺__battle_0007.png",
             "status": "review-pending",
-            "sha256": "2a5f01c0b71bcdb0d9f4654aa98cbc4e7975e32caf6df745a430529a4411c14e",
+            "sha256": "81049f7a802602ba97fd1c919af2836152aba780dea1694d4325b51ef223858c",
             "canvas": "1024x1536 RGBA",
             "weaponClass": "Fangtian halberd",
             "poseLabel": "低重心前跨斜刺",
             "gaze": "forward-three-quarter",
             "sourceStanding": "standing/lu_ling_qi__呂玲綺__standing_0006.png",
-            "note": "v0007：戟尾至槍尖共線；依握點校直桿身並微調戟頭位置與尺寸。人物臉、姿勢與服裝沿用 v0006；武器長約人物全高 1.07 倍，尖端略高於頭頂；保留透明背景。"
+            "note": "v0007修訂：戟尾至槍尖共線，桿軸穿過雙手握點並連續；武器略長於人物全高，尖端高於頭頂；保留透明背景。人物沿用呂玲綺既有臉部與服裝識別，依PM核准微調握姿及戰鬥姿勢。"
           },
           {
             "version": "0008",
@@ -2477,7 +2477,7 @@
             "version": "0008",
             "file": "battle/huang_yue_ying__黃月英__battle_0008.png",
             "status": "review-pending",
-            "sha256": "729D030DA76CD7FA4F8B79497EC7B24B45A31139BAFD82014AD25A8C67ADBCA0",
+            "sha256": "3280ACE7F624740EEDCE121FD543AE652532151425595D2CC67B8924950A1876",
             "canvas": "1024x1536 RGBA",
             "weaponClass": "compact mechanical device and brass measuring tool",
             "poseLabel": "mechanical deployment",
@@ -3164,24 +3164,60 @@
             "qc": "大頭像由 standing_0002 純裁切；僅將頭肩框內兵器像素轉為透明，人物像素未重畫。250px 縮圖確認完整髮型與頭部置中。"
           }
         ]
+      },
+      "bust": {
+        "history": [
+          {
+            "version": "0001",
+            "file": "bust/bao_san_niang__鮑三娘__bust_0001.png",
+            "status": "review-pending",
+            "sha256": "eb1c6cc399fd4f7f336bf4f164639526215cb1aa8186665375694e87f8f006a0",
+            "canvas": "600x500 RGBA",
+            "sourceStandingVersion": "0002",
+            "sourceStandingFile": "standing/bao_san_niang__鮑三娘__standing_0002.png",
+            "sourceSha256": "ea15de2b31fb787ebaaaa9511bc340bcf232046dd45c46cf4e525e7a3a5dfee3",
+            "method": "crop-only; original source pixels; no redraw, retouch or resampling",
+            "cropBox": {
+              "x": 212,
+              "y": 0,
+              "width": 600,
+              "height": 500
+            },
+            "note": "Draft candidate; actual crop height 500px is below PM preferred approximately 800px; awaiting PM confirmation."
+          }
+        ],
+        "activeVersion": "0001",
+        "status": "review-pending"
       }
     },
     {
       "uid": "ma-yun-lu",
       "name": "馬雲騄",
       "standing": {
-        "activeVersion": "0001",
-        "status": "integrated",
+        "activeVersion": "0004",
+        "status": "review-pending",
         "history": [
           {
             "version": "0001",
             "file": "standing/ma_yun_lu__馬雲騄__standing_0001.png",
             "status": "integrated"
+          },
+          {
+            "version": "0004",
+            "file": "standing/ma_yun_lu__馬雲騄__standing_0004.png",
+            "status": "review-pending",
+            "sha256": "73ce35cf79d975d15b1072c3f448e6a063c7e9ce32f7ac0814feec793bcac5a8",
+            "canvas": "1024x1536 RGBA",
+            "weaponClass": "long-polearm",
+            "method": "Pixel-preserving edge cleanup: white-matte RGB decontamination limited to the outer 8px alpha boundary band; no redraw, resampling or crop change.",
+            "qc": "250px dark/light previews checked: white background cast around hair and outer silhouette reduced; alpha, crop, size and pixels beyond the 8px boundary band remain unchanged. Review pending.",
+            "note": "依總 PM 裁定覆蓋高衩：新增分層長下襬、護腿甲、薄紗與鏈飾；角色可見膚色限臉頸、雙手與胸口 V 領。服裝版本候選待 PM 審核。",
+            "edgeCleanup": "white-matte RGB decontamination limited to outer 8px alpha boundary band; alpha and all RGB beyond the band unchanged; no redraw or resampling"
           }
         ]
       },
       "battle": {
-        "activeVersion": "0002",
+        "activeVersion": "0005",
         "status": "review-pending",
         "displayStatus": "not-yet-verified",
         "weaponClass": "long-polearm",
@@ -3205,17 +3241,51 @@
             "gaze": "toward camera",
             "sourceStanding": "standing/ma_yun_lu__馬雲騄__standing_0001.png",
             "note": "Updated chest-armor contour and waist profile while retaining the selected low lunging long-pole thrust. Spear remains straight. Previewed at 125px/250px; awaiting owner review. v0001 remains preserved."
+          },
+          {
+            "version": "0005",
+            "file": "battle/ma_yun_lu__馬雲騄__battle_0005.png",
+            "status": "review-pending",
+            "sha256": "cbb1d9e0a04ad545439b49f64aeb1757e70e43d8ba738a2f1a73311a03579408",
+            "canvas": "1024x1536 RGBA",
+            "weaponClass": "long-polearm",
+            "poseCode": "selected-A-low-lunge-thrust-body-calibration",
+            "sourceStandingFile": "standing/ma_yun_lu__馬雲騄__standing_0004.png",
+            "sourceStandingSha256": "aec605df8770f9fd8626ad3acf2f32e556ca05be06398f69e46fd77a8a5b689e",
+            "method": "Redrawn battle candidate guided by revised standing_0004 costume and prior battle_0004 pose; alpha fringe cleaned and centered with uniform scale.",
+            "qc": "125px/250px previews checked: full polearm tip and butt, both boots, legs covered by skirt and greaves; transparent corners and margins.",
+            "note": "依 PM 裁定重做戰鬥服裝：高衩封閉，長下襬與護腿甲覆蓋大腿，補薄紗與鏈飾；保留低姿勢長柄突刺動態。候選待 PM 審核。"
           }
         ]
       },
       "avatar": {
-        "activeVersion": "0001",
-        "status": "integrated",
+        "activeVersion": "0008",
+        "status": "review-pending",
         "history": [
           {
             "version": "0001",
             "file": "avatars/ma_yun_lu__馬雲騄__avatar_0001.png",
             "status": "integrated"
+          },
+          {
+            "version": "0008",
+            "file": "avatars/ma_yun_lu__馬雲騄__avatar_0008.png",
+            "status": "review-pending",
+            "sha256": "a356f97ee29bd59e810407ce49af1f042a7f78d720fff5b9973f5193c226df41",
+            "canvas": "360x360 RGBA",
+            "sourceStandingVersion": "0004",
+            "sourceStandingFile": "standing/ma_yun_lu__馬雲騄__standing_0004.png",
+            "sourceStandingSha256": "aec605df8770f9fd8626ad3acf2f32e556ca05be06398f69e46fd77a8a5b689e",
+            "method": "native-pixel crop; white-matte RGB decontamination limited to the outer 8px alpha boundary band; alpha, crop and pixels beyond the band unchanged; no redraw or resize",
+            "cropBox": {
+              "x": 385,
+              "y": 0,
+              "width": 360,
+              "height": 360
+            },
+            "qc": "250px dark/light previews checked: white background cast around hair and outer silhouette reduced; alpha, crop, size and pixels beyond the 8px boundary band remain unchanged. Review pending.",
+            "note": "Native crop from approved standing_0004; hair, face, headwear and outfit unchanged; only transparent-edge RGB cleaned.",
+            "edgeCleanup": "white-matte RGB decontamination limited to outer 8px alpha boundary band; alpha and all RGB beyond the band unchanged; no redraw or resampling"
           }
         ]
       },
@@ -3260,6 +3330,32 @@
             "createdAt": "2026-11-18"
           }
         ]
+      },
+      "bust": {
+        "history": [
+          {
+            "version": "0004",
+            "file": "busts/ma_yun_lu__馬雲騄__bust_0004.png",
+            "status": "review-pending",
+            "sha256": "22a9599324eafc9def3e77cfe070d50de0802ef4e88268d013b888af2fc651c1",
+            "canvas": "560x520 RGBA",
+            "sourceStandingVersion": "0004",
+            "sourceStandingFile": "standing/ma_yun_lu__馬雲騄__standing_0004.png",
+            "sourceStandingSha256": "aec605df8770f9fd8626ad3acf2f32e556ca05be06398f69e46fd77a8a5b689e",
+            "method": "native-pixel crop; white-matte RGB decontamination limited to the outer 8px alpha boundary band; alpha, crop and pixels beyond the band unchanged; no redraw or resize",
+            "cropBox": {
+              "x": 280,
+              "y": 0,
+              "width": 560,
+              "height": 520
+            },
+            "qc": "250px dark/light previews checked: white background cast around hair and outer silhouette reduced; alpha, crop, size and pixels beyond the 8px boundary band remain unchanged. Review pending.",
+            "note": "由核定 standing_0004 原像素裁切；僅清理透明輪廓外緣 RGB；alpha、裁框與內側像素不變；臉髮造型未重畫；下緣到完整胸甲底線，待 PM 審核。",
+            "edgeCleanup": "white-matte RGB decontamination limited to outer 8px alpha boundary band; alpha and all RGB beyond the band unchanged; no redraw or resampling"
+          }
+        ],
+        "activeVersion": "0004",
+        "status": "review-pending"
       }
     },
     {
@@ -3359,6 +3455,28 @@
             "note": "Centered face by proportional reframe; shoulder-line crop, no chest front."
           }
         ]
+      },
+      "bust": {
+        "history": [
+          {
+            "version": "0001",
+            "file": "bust/zhu_rong_furen__祝融夫人__bust_0001.png",
+            "status": "review-pending",
+            "sha256": "1aa37db9d045690e5d38235af6f2cb1a87ba378cca5d1214733a13acd00acdb9",
+            "canvas": "400x500 RGBA",
+            "sourceStandingVersion": "0001",
+            "sourceStandingFile": "standing/zhu_rong_furen__祝融夫人__standing_0001.png",
+            "method": "crop-only; original source pixels; no redraw, retouch or resampling",
+            "cropBox": {
+              "x": 340,
+              "y": 0,
+              "width": 400,
+              "height": 500
+            }
+          }
+        ],
+        "activeVersion": "0001",
+        "status": "review-pending"
       }
     },
     {
@@ -4914,6 +5032,28 @@
             "sourceSha256ForResize": "9e4e38c9fafdc0376f4568785c6e0f1b1d5617f59ed30a8888233d12e0713d33"
           }
         ]
+      },
+      "bust": {
+        "history": [
+          {
+            "version": "0001",
+            "file": "bust/taishi_ci__太史慈__bust_0001.png",
+            "status": "review-pending",
+            "sha256": "a6985502a49fa135561bf2e44f6247567e99e06889d5643968c32f5c3d3cadd5",
+            "canvas": "800x800 RGBA",
+            "sourceStanding": "standing/taishi_ci__太史慈__standing_0002.png",
+            "cropBox": {
+              "x": 132,
+              "y": 0,
+              "width": 800,
+              "height": 800
+            },
+            "method": "crop-only; original pixels; no redraw, resampling, rotation, or retouch",
+            "note": "從已整合 standing_0002 純裁切，保留太史慈原臉、頭盔、髮型、肩甲與完整胸甲下緣；待 PM 審核。"
+          }
+        ],
+        "activeVersion": "0001",
+        "status": "review-pending"
       }
     },
     {
@@ -4942,7 +5082,7 @@
         "activeVersion": "0002"
       },
       "battle": {
-        "activeVersion": "0001",
+        "activeVersion": "0002",
         "status": "review-pending",
         "displayStatus": "not-yet-verified",
         "history": [
@@ -4957,6 +5097,18 @@
             "sourceStanding": "standing/zhang_liao__張遼__standing_0002.png",
             "poseLabel": "轉身斜斬，前踏壓陣",
             "note": "保留藍銀札甲、紅藍高馬尾與原立姿長柄偃月刃；單純等比例縮放至中央安全區。"
+          },
+          {
+            "version": "0002",
+            "file": "battle/zhang_liao__張遼__battle_0002.png",
+            "status": "review-pending",
+            "sha256": "701130b6ec371c97ede4a2e1d6ecdd3346610f3e9af0a1920f6b76b08660d5f3",
+            "canvas": "1024x1536 RGBA",
+            "weaponClass": "long-handled dao with crescent blade",
+            "gaze": "direct-to-camera",
+            "sourceStanding": "standing/zhang_liao__張遼__standing_0002.png",
+            "poseLabel": "轉身斜斬，前踏壓陣",
+            "note": "沿用紅藍高馬尾、藍銀札甲與長柄斬勢；降低藍色飽和度、加強銀鋼與布料的體積層次，長柄縮細並經細軸線檢查保持筆直。"
           }
         ]
       },
@@ -4980,6 +5132,29 @@
             "note": "從正式站姿等比例裁切，頭盔完整；臉部水平置中，頭部約佔畫面七成以上；僅見肩線上緣，未重畫或改造型。"
           }
         ]
+      },
+      "bust": {
+        "history": [
+          {
+            "version": "0002",
+            "file": "busts/zhang_liao__張遼__bust_0002.png",
+            "status": "review-pending",
+            "sha256": "4edb888047371980630ee147dfff3c0dcd3fc698d67a0d98a340f90da1e242aa",
+            "canvas": "500x590 RGBA",
+            "sourceStandingFile": "standing/zhang_liao__張遼__standing_0002.png",
+            "sourceStandingSha256": "ddcde6ee2813178028fdee2ff8fc5dc7fc562163002af78860d74abc7b5c4f7b",
+            "method": "crop-only; no redraw, rotation, resize or retouch",
+            "cropBox": {
+              "x": 340,
+              "y": 0,
+              "width": 500,
+              "height": 590
+            },
+            "note": "直接裁切核准站姿，完整保留原髮型、頭盔、臉與胸甲；下緣到完整胸線，不含腰帶。高度低於 800px，待總 PM 確認解析度。"
+          }
+        ],
+        "activeVersion": "0002",
+        "status": "review-pending"
       }
     },
     {
@@ -5358,6 +5533,29 @@
             "qc": "125px preview: directly cropped from standing art; full head and chin visible; head fills about 75%; shoulder edge only."
           }
         ]
+      },
+      "bust": {
+        "history": [
+          {
+            "version": "0001",
+            "file": "bust/guo_jia__郭嘉__bust_0001.png",
+            "status": "review-pending",
+            "sha256": "6611c8ec6d41da8e6dbc4b68f10d7517458e1617368727e8295c82ec49fd2ce4",
+            "canvas": "844x560 RGBA",
+            "sourceStandingFile": "standing/guo_jia__郭嘉__standing_0003.png",
+            "sourceStandingSha256": "0e03e4c60d01c8efd56bc0ba7bf03df076a8341e20afacf4f96b9236757e2de8",
+            "method": "crop-only; no redraw, rotation, resize or retouch",
+            "cropBox": {
+              "x": 180,
+              "y": 0,
+              "width": 844,
+              "height": 560
+            },
+            "note": "由核定 standing_0003 純裁切；頭部在 250px 縮圖水平置中，胸部下緣完整；書卷在原圖右側畫框邊緣自然截出。原像素高度 560px，低於 PM 曾提及約 800px 偏好，待審核。"
+          }
+        ],
+        "activeVersion": "0001",
+        "status": "review-pending"
       }
     },
     {
@@ -10812,6 +11010,29 @@
             "version": "0002",
             "file": "avatars/wang_yi__王異__avatar_0002.png",
             "status": "integrated"
+          },
+          {
+            "version": "0004",
+            "file": "avatars/wang_yi__王異__avatar_0004.png",
+            "status": "review-pending",
+            "sha256": "1f08be9890717067cbaa65ae54e5fe2b041928f71ef5b7f8f110657af92dd3f0",
+            "canvas": "512x512 RGBA",
+            "sourceStandingFile": "standing/wang_yi__王異__standing_0003.png",
+            "cropBox": {
+              "x": 385,
+              "y": 0,
+              "width": 512,
+              "height": 512,
+              "output": "512x512 original pixels"
+            },
+            "method": "crop-only; original pixels; no resize, redraw, rotation or retouch",
+            "cropMeasurements": {
+              "head": "complete head and full braid included; smaller share allowed by PM",
+              "faceCenterX": "about 48% on 250px preview",
+              "topClearance": "about 7%",
+              "shoulderLine": "upper chest retained; full braid remains inside crop"
+            },
+            "note": "PM 12/16 裁定：由 standing_0003 原像素正方形裁切，完整保留辮髮；不縮放、不重畫、不修補。"
           }
         ],
         "activeVersion": "0002"
@@ -10870,6 +11091,44 @@
             "note": "沿用靜態圖臉、髮型、服裝和配色；待 PM 審核。"
           }
         ]
+      },
+      "bust": {
+        "history": [
+          {
+            "version": "0003",
+            "file": "busts/wang_yi__王異__bust_0003.png",
+            "status": "review-pending",
+            "sha256": "097F63425645994A84D0EE153B7457D39E985CC1AE9E9DD346149369847744F9",
+            "canvas": "900x1000 RGBA",
+            "sourceStandingFile": "standing/wang_yi__王異__standing_0003.png",
+            "method": "crop-only; no redraw, rotation or retouch",
+            "cropBox": {
+              "x": 62,
+              "y": 0,
+              "width": 900,
+              "height": 1000
+            },
+            "note": "依 PM 裁定由 standing_0003 純裁切至大腿，保留完整臉、髮型、服裝及斜向延伸武器；125px→250px→500px 縮圖複核。"
+          },
+          {
+            "version": "0001",
+            "file": "bust/wang_yi__王異__bust_0001.png",
+            "status": "review-pending",
+            "sha256": "ddc8f8162c8c6cea153ad80d8cc9a1288f85180eac4b1f41fa2b1c925ccd39e8",
+            "canvas": "704x600 RGBA",
+            "sourceStanding": "standing/wang_yi__王異__standing_0003.png",
+            "cropBox": {
+              "x": 160,
+              "y": 0,
+              "width": 704,
+              "height": 600
+            },
+            "method": "crop-only; original pixels; no redraw, resampling, rotation, or retouch",
+            "note": "由已整合 standing_0003 純裁切；保留完整頭髮、頭飾、肩部與胸線底部，人物置中。"
+          }
+        ],
+        "activeVersion": "0001",
+        "status": "review-pending"
       }
     },
     {
@@ -13068,7 +13327,8 @@
           {
             "version": "0002",
             "file": "standing/cai_yan__蔡琰__standing_0002.png",
-            "status": "integrated"
+            "status": "integrated",
+            "sha256": "91c7ebdc1a877fa650876b98034ce5a85818941c6e6590a35c358704d858e13d"
           },
           {
             "version": "0003",
@@ -13078,9 +13338,39 @@
             "canvas": "1024x1536 RGBA",
             "sourceBustFile": "busts/cai_wenji__蔡文姬__bust_0002.png",
             "note": "沿用最新蔡琰胸像的臉、髮型與紫金象牙白服裝，手持琵琶；透明全身靜態候選，待 PM 審核。"
+          },
+          {
+            "version": "0004",
+            "file": "standing/cai_yan__蔡琰__standing_0004.png",
+            "status": "review-pending",
+            "sha256": "91c7ebdc1a877fa650876b98034ce5a85818941c6e6590a35c358704d858e13d",
+            "canvas": "1024x1536 RGBA",
+            "method": "imagegen redraw; transparent PNG",
+            "note": "四件組重繪：減少服裝彩帶，只保留少量有方向性的裝飾帶，確保臉部、琵琶與服裝結構清楚。"
+          },
+          {
+            "version": "0005",
+            "file": "standing/cai_yan__蔡琰__standing_0005.png",
+            "status": "review-pending",
+            "canvas": "1024x1536 RGBA",
+            "sourceBustFile": "busts/cai_yan__蔡琰__bust_0003.png",
+            "method": "imagegen redraw; transparent full-body standing portrait",
+            "note": "以蔡琰女文官基準重畫；保留成熟比例與紫金琵琶造型，整合衣裝大形、減少零碎彩帶，待 PM 審核。",
+            "sha256": "a696dd0e4ee34aab29ef91b597d814ee7e3e8aec60909a0ae0fe0dde1a98007d"
+          },
+          {
+            "version": "0006",
+            "file": "standing/cai_yan__蔡琰__standing_0006.png",
+            "status": "review-pending",
+            "sha256": "5e36d5b29ae49a12d02754d03404da362499cf563424bee220ddea4d56a67f37",
+            "canvas": "1024x1536 RGBA",
+            "sourceBustFile": "busts/cai_yan__蔡琰__bust_0003.png",
+            "method": "imagegen redraw; transparent full-body standing portrait",
+            "gaze": "約15–20度側向並微微上視",
+            "note": "依PM審核修正頭部側向與微上視，補上腿部金飾環與短垂飾；保留琵琶、紫金層疊裙裝與薄紗，供審核。"
           }
         ],
-        "activeVersion": "0003"
+        "activeVersion": "0006"
       },
       "avatar": {
         "status": "review-pending",
@@ -13088,7 +13378,8 @@
           {
             "version": "0002",
             "file": "avatars/cai_yan__蔡琰__avatar_0002.png",
-            "status": "integrated"
+            "status": "integrated",
+            "sha256": "a6de5aa834f0e6feb0c46e52a4787712c1d306fe559d0dc70e75e8c2900cf86c"
           },
           {
             "version": "0003",
@@ -13099,13 +13390,53 @@
             "sourceBustFile": "busts/cai_wenji__蔡文姬__bust_0002.png",
             "method": "imagegen redraw; translated composition to center head silhouette",
             "note": "胸像頭部輪廓置中，三分之四角度；下緣收在完整胸部底線，不含腰腹；眼神與暖象牙膚色、紫金服裝及玫瑰桃色唇妝協調。"
+          },
+          {
+            "version": "0004",
+            "file": "avatars/cai_yan__蔡琰__avatar_0004.png",
+            "status": "review-pending",
+            "sha256": "700da0b033bc78334d0783260a10d8ece4223522b38a20c7646c8b9fed8fdf71",
+            "canvas": "520x520 RGBA",
+            "method": "crop-only; original source pixels; no redraw, resampling, rotation, retouch, or padding",
+            "note": "PM 2026-12-16: exact source-pixel crop from standing_0004; bust-frame center approximately 50%; lower edge at complete chest baseline; no waistline. No redraw or scaling.",
+            "sourceStandingVersion": "0004",
+            "sourceStandingFile": "standing/cai_yan__蔡琰__standing_0004.png",
+            "sourceStandingSha256": "91c7ebdc1a877fa650876b98034ce5a85818941c6e6590a35c358704d858e13d",
+            "cropBox": {
+              "x": 220,
+              "y": 0,
+              "width": 520,
+              "height": 520
+            },
+            "headOutlineCenterXPercent": 50,
+            "qc": "像素逐點核對為蔡琰 standing_0004 原圖裁切；輸出 520x520，高度低於 PM 建議 800px，PR 維持 Draft 等總 PM 確認解析度。",
+            "sourceStanding": "standing/cai_yan__蔡琰__standing_0004.png"
+          },
+          {
+            "version": "0005",
+            "file": "avatars/cai_yan__蔡琰__avatar_0005.png",
+            "status": "review-pending",
+            "canvas": "320x320 RGBA",
+            "sourceStandingFile": "standing/cai_yan__蔡琰__standing_0006.png",
+            "method": "crop-only; original source pixels; no redraw, resampling, rotation, retouch, or padding",
+            "cropBox": {
+              "x": 352,
+              "y": 0,
+              "width": 320,
+              "height": 320
+            },
+            "note": "頭部左右置中，裁切至肩線；僅取原立繪像素，不含琵琶與手部，待 PM 審核。",
+            "sha256": "10595e70bbb6f8c055fb179f64b753c63f944d3b170e68cafe066e16a4f7c13c",
+            "sourceStandingSha256": "5e36d5b29ae49a12d02754d03404da362499cf563424bee220ddea4d56a67f37",
+            "qc": "Only a raw crop from the approved standing image. No pixels were altered or enlarged. Actual crop 320x320; short edge is below 512px and bust crop height is below 800px where applicable; candidate remains Draft for PM resolution approval.",
+            "createdAt": "2026-12-16"
           }
         ],
-        "activeVersion": "0003"
+        "activeVersion": "0005"
       },
       "smallAvatar": {
         "status": "review-pending",
-        "activeVersion": "0003",
+        "activeVersion": "0004",
         "history": [
           {
             "version": "0001",
@@ -13137,12 +13468,33 @@
             "sourceBustFile": "busts/cai_wenji__蔡文姬__bust_0002.png",
             "method": "imagegen redraw; uniform resize",
             "note": "頭部本體左右置中；頭高約70%，保留完整髮飾並於肩線收尾；眼神、膚色及唇妝與半身像一致。"
+          },
+          {
+            "version": "0004",
+            "file": "small_avatars/cai_yan__蔡琰__small_avatar_0004.png",
+            "status": "review-pending",
+            "sha256": "a73577df228a63628ad21a4df0a3f58ef924b6d10ac0cffd39e46969ba95d946",
+            "canvas": "320x320 RGBA",
+            "method": "crop-only; original source pixels; no redraw, resampling, rotation, retouch, or padding",
+            "note": "PM 2026-12-16: exact source-pixel crop from standing_0004; head-frame center approximately 50%; full crown and head silhouette retained; outer braid may naturally fall outside frame. No redraw or scaling.",
+            "sourceStandingVersion": "0004",
+            "sourceStandingFile": "standing/cai_yan__蔡琰__standing_0004.png",
+            "sourceStandingSha256": "91c7ebdc1a877fa650876b98034ce5a85818941c6e6590a35c358704d858e13d",
+            "cropBox": {
+              "x": 260,
+              "y": 0,
+              "width": 320,
+              "height": 320
+            },
+            "headOutlineCenterXPercent": 50,
+            "qc": "像素逐點核對為蔡琰 standing_0004 原圖裁切；裁圖320×320，未放大、重畫或修飾；頭部框置中。",
+            "sourceStanding": "standing/cai_yan__蔡琰__standing_0004.png"
           }
         ]
       },
       "battle": {
         "status": "review-pending",
-        "activeVersion": "0002",
+        "activeVersion": "0005",
         "history": [
           {
             "version": "0001",
@@ -13166,8 +13518,65 @@
             "poseLabel": "斜身踏步撥弦，衣袖與裙擺帶出旋身演奏動勢",
             "gaze": "三分之四側臉，目光與觀者交流",
             "note": "與靜態立繪沿用同一套服裝、髮型及琵琶；透明戰鬥候選，待 PM 審核。"
+          },
+          {
+            "version": "0003",
+            "file": "battle/cai_yan__蔡琰__battle_0003.png",
+            "status": "review-pending",
+            "sha256": "79ccf6c8170485ef0ce1c3c6adddedfdb6401144411cf6db956cd205caac3070",
+            "canvas": "1024x1536 RGBA",
+            "method": "imagegen redraw; transparent PNG",
+            "note": "四件組重繪：減少服裝彩帶並保留原戰鬥姿勢與琵琶演奏動勢；依使用者回饋降低過深重複陰影，讓明暗更接近靜態立繪，背景透明。"
+          },
+          {
+            "version": "0004",
+            "file": "battle/cai_yan__蔡琰__battle_0004.png",
+            "status": "review-pending",
+            "canvas": "1024x1536 RGBA",
+            "weaponClass": "pipa",
+            "sourceStanding": "standing/cai_yan__蔡琰__standing_0005.png",
+            "poseLabel": "低勢斜坐旋身撥弦，雙足完整可見，寬幅薄紗隨動勢展開",
+            "gaze": "三分之四側臉，目光與觀者交流",
+            "note": "沿用靜態立繪的臉、髮型、服裝與琵琶；雙手握弦自然，待 PM 審核。",
+            "sha256": "9c23212ce86b113149f72c118b5e39c9b0e3b41376934efc431ac55f37492812"
+          },
+          {
+            "version": "0005",
+            "file": "battle/cai_yan__蔡琰__battle_0005.png",
+            "status": "review-pending",
+            "sha256": "127ce1f57f4a19adb03e022f76e476453d3fa40c8ab06289bf930b4c233d11db",
+            "canvas": "1024x1536 RGBA",
+            "weaponClass": "pipa",
+            "sourceStanding": "standing/cai_yan__蔡琰__standing_0006.png",
+            "poseLabel": "踏步旋身撥弦，雙足完整可見，薄紗隨動勢展開",
+            "gaze": "約15–20度側向並微微上視",
+            "method": "imagegen redraw; transparent action portrait coordinated with standing_0006",
+            "note": "依PM審核補齊頭部側向與微上視、腿部金飾環與短垂飾；與standing_0006統一臉髮、琵琶與服裝，待審。"
           }
         ]
+      },
+      "bust": {
+        "history": [
+          {
+            "version": "0004",
+            "file": "busts/cai_yan__蔡琰__bust_0004.png",
+            "status": "review-pending",
+            "canvas": "320x480 RGBA",
+            "sourceStandingFile": "standing/cai_yan__蔡琰__standing_0006.png",
+            "method": "crop-only; original source pixels; no redraw, resampling, rotation, retouch, or padding",
+            "cropBox": {
+              "x": 352,
+              "y": 0,
+              "width": 320,
+              "height": 480
+            },
+            "note": "由核定候選 standing_0006 原像素直接裁至完整胸線底部，不包含腰帶；實際高度 480px，低於 PM 的 800px 參考門檻，維持 Draft 待 PM 確認。",
+            "sha256": "ad52bab8ee9539dd96f0e1f5f899fb5b44e01b43a775dab32bb7f04f646d71e2",
+            "sourceStandingSha256": "5e36d5b29ae49a12d02754d03404da362499cf563424bee220ddea4d56a67f37"
+          }
+        ],
+        "activeVersion": "0004",
+        "status": "review-pending"
       }
     },
     {
@@ -13320,6 +13729,18 @@
             "poseLabel": "前踏斜刺，轉肩發力",
             "weaponClass": "sword",
             "qc": "全身動態姿勢；直劍端點、握點及柄身軸線連續，縮圖確認無裁切。"
+          },
+          {
+            "version": "0004",
+            "file": "battle/zhang_chun_hua__張春華__battle_0004.png",
+            "status": "review-pending",
+            "sha256": "03778adb9a2d1d881092445f55f04ae7903987bad779453a4d9df4e2866654db",
+            "canvas": "1024x1536 RGBA",
+            "weaponClass": "jian",
+            "sourceStanding": "standing/zhang_chun_hua__張春華__standing_0004.png",
+            "poseLabel": "持劍前踏，斜上劍勢",
+            "poseSelection": "C; approved by PM on 2026-12-18",
+            "qc": "全身戰鬥姿勢；直劍清楚可辨，身體與劍勢方向一致；透明底；PM 核准候選。"
           }
         ]
       },
@@ -13637,6 +14058,28 @@
             "note": "以核定站姿的黑鐵與深紫輕甲、短柄連鎖墜錘為基礎；成年董白採側身回旋、收鏈控錘的動態瞬間，待使用者審核。"
           }
         ]
+      },
+      "bust": {
+        "history": [
+          {
+            "version": "0001",
+            "file": "bust/dong_bai__董白__bust_0001.png",
+            "status": "review-pending",
+            "sha256": "10f3a2a12dad698f1b63a836d5ed6b2882880cee4c2aa2cf5ca5195f0e56f040",
+            "canvas": "384x250 RGBA",
+            "sourceStanding": "standing/dong_bai__董白__standing_0002.png",
+            "cropBox": {
+              "x": 64,
+              "y": 0,
+              "width": 384,
+              "height": 250
+            },
+            "method": "crop-only; original pixels; no redraw, resampling, rotation, or retouch",
+            "note": "依核定 standing_0002 原像素裁切；完整保留頭髮、臉、肩甲與胸線底部，武器與多餘腰胯內容留在裁框外，待 PM 審核。"
+          }
+        ],
+        "activeVersion": "0001",
+        "status": "review-pending"
       }
     },
     {
@@ -13740,32 +14183,81 @@
             "sourceSha256ForResize": "8e515166e18724626e90afe794c4b9f4658c6805d0db553c4e73e409cd1cee39"
           }
         ]
+      },
+      "bust": {
+        "history": [
+          {
+            "version": "0001",
+            "file": "bust/fan_shi__樊氏__bust_0001.png",
+            "status": "review-pending",
+            "sha256": "fdbb081ea7fb68d54d5bc6dc613de31e6eaf007bb14ae14069e8d8f43e33c0d8",
+            "canvas": "397x310 RGBA",
+            "sourceStanding": "standing/fan_shi__樊氏__standing_0002.png",
+            "cropBox": {
+              "x": 57,
+              "y": 0,
+              "width": 397,
+              "height": 310
+            },
+            "method": "crop-only; original pixels; no redraw, resampling, rotation, or retouch",
+            "note": "依核定 standing_0002 原像素裁切；頭部置中，完整保留頭髮、臉、雙手、持燈及胸線底部，待 PM 審核。"
+          }
+        ],
+        "activeVersion": "0001",
+        "status": "review-pending"
       }
     },
     {
       "uid": "bian-fu-ren",
       "name": "卞夫人",
       "standing": {
-        "status": "integrated",
+        "status": "review-pending",
         "history": [
           {
             "version": "0002",
             "file": "standing/bian_fu_ren__卞夫人__standing_0002.png",
             "status": "integrated"
+          },
+          {
+            "version": "0003",
+            "file": "standing/bian_fu_ren__卞夫人__standing_0003.png",
+            "status": "review-pending",
+            "canvas": "1024x1536 RGBA",
+            "method": "User-approved final full-body portrait supplied directly",
+            "source": "standing/bian_fu_ren__卞夫人__standing_0002.png",
+            "weapon": "reverse-grip dagger; blade points downward",
+            "note": "使用者直接核准並提供完整全身稿；右手反握匕首，刀尖朝下。全身至靴底，待總PM審核。",
+            "sha256": "91fcc9cccc457fc84a5fad4ddd15ab41ffcbdeb6cd8c2cf2212f86cb80b845bb"
           }
         ],
-        "activeVersion": "0002"
+        "activeVersion": "0003"
       },
       "avatar": {
-        "status": "integrated",
+        "status": "review-pending",
         "history": [
           {
             "version": "0002",
             "file": "avatars/bian_fu_ren__卞夫人__avatar_0002.png",
             "status": "integrated"
+          },
+          {
+            "version": "0003",
+            "file": "avatars/bian_fu_ren__卞夫人__avatar_0003.png",
+            "status": "review-pending",
+            "canvas": "400x400 RGBA",
+            "sourceStanding": "standing/bian_fu_ren__卞夫人__standing_0003.png",
+            "cropBox": {
+              "x": 312,
+              "y": 0,
+              "width": 400,
+              "height": 400
+            },
+            "method": "crop-only; original pixels; no redraw, resampling, rotation, or retouch",
+            "note": "由 standing_0003 純裁切；頭部水平置中，下緣到肩線。",
+            "sha256": "93f8f0957c5e6e48b030e3377a7b7c7ded43aee00ae62c9c9ce65bc38e6c0f28"
           }
         ],
-        "activeVersion": "0002"
+        "activeVersion": "0003"
       },
       "smallAvatar": {
         "activeVersion": "0001",
@@ -13786,7 +14278,7 @@
       },
       "battle": {
         "status": "review-pending",
-        "activeVersion": "0001",
+        "activeVersion": "0002",
         "history": [
           {
             "version": "0001",
@@ -13798,8 +14290,40 @@
             "poseLabel": "前踏斜架，抬手示令",
             "sourceStanding": "standing/bian_fu_ren__卞夫人__standing_0002.png",
             "note": "延續卞夫人深藍、金繡與暖橘內襯；輕甲直劍、前踏示令姿勢，候選待審。"
+          },
+          {
+            "version": "0002",
+            "file": "battle/bian_fu_ren__卞夫人__battle_0002.png",
+            "status": "review-pending",
+            "canvas": "1024x1536 RGBA",
+            "weaponClass": "dagger",
+            "sourceStanding": "standing/bian_fu_ren__卞夫人__standing_0003.png",
+            "note": "保留原戰鬥姿勢與匕首握法，依使用者回饋加強成熟圓潤胸型與甲衣承托；待總PM審核。",
+            "sha256": "036552b7004bf9aa86002a1f19f87520c8abd2df0a5219a2417f7bafb4d3ec90"
           }
         ]
+      },
+      "bust": {
+        "history": [
+          {
+            "version": "0001",
+            "file": "bust/bian_fu_ren__卞夫人__bust_0001.png",
+            "status": "review-pending",
+            "canvas": "640x500 RGBA",
+            "sourceStanding": "standing/bian_fu_ren__卞夫人__standing_0003.png",
+            "cropBox": {
+              "x": 192,
+              "y": 0,
+              "width": 640,
+              "height": 500
+            },
+            "method": "crop-only; original pixels; no redraw, resampling, rotation, or retouch",
+            "note": "由 standing_0003 純裁切；下緣至完整胸線底部。",
+            "sha256": "d8717f22b54694b262765a604469a4bd1cc2612802dc2f5063d10780061da3d5"
+          }
+        ],
+        "activeVersion": "0001",
+        "status": "review-pending"
       }
     },
     {
@@ -13855,7 +14379,7 @@
             "weaponClass": "jian",
             "poseLabel": "鎮定高架防守，抬手示令",
             "sourceStanding": "standing/wu_guo_tai__吳國太__standing_0002.png",
-            "note": "延續吳國太朱紅、深綠與金飾服制；成熟端穩的高架直劍防守姿勢，候選待審。"
+            "note": "延續吳國太朱紅、深綠與金飾服制；成熟端穩的高架直劍防守姿勢，候選待審。曾於清理中移除，已從提交 22edb33025388430ae9af193b9586db488518c55 恢復原圖；SHA256 與既有記錄一致。"
           }
         ]
       },
@@ -13960,6 +14484,28 @@
             "note": "Crop-only, proportional bilinear resize from approved standing portrait; awaiting visual approval."
           }
         ]
+      },
+      "bust": {
+        "history": [
+          {
+            "version": "0001",
+            "file": "bust/guo_nu_wang__郭女王__bust_0001.png",
+            "status": "review-pending",
+            "sha256": "505af1c08e9f35916977dda522ddc5c25a9ef5bfc8bc17854bb0addabfec7d85",
+            "canvas": "400x340 RGBA",
+            "sourceStandingFile": "standing/guo_nu_wang__郭女王__standing_0002.png",
+            "method": "crop-only; original pixels; no redraw, resampling, rotation, or retouch",
+            "cropBox": {
+              "x": 56,
+              "y": 0,
+              "width": 400,
+              "height": 340
+            },
+            "note": "核定站姿純裁切，頭部置中、雙肩與持物雙手保留，胸部下緣完整；來源為512x768，輸出高度340px，低於PM建議尺寸，待審核。"
+          }
+        ],
+        "activeVersion": "0001",
+        "status": "review-pending"
       }
     },
     {
@@ -14301,6 +14847,29 @@
             "qc": "Generated by crop-only from the approved standing image using a tighter square crop centered on the source portrait; candidate remains review-pending until final face-size and shoulder-boundary inspection."
           }
         ]
+      },
+      "bust": {
+        "history": [
+          {
+            "version": "0001",
+            "file": "bust/xiahou_ling_nv__夏侯令女__bust_0001.png",
+            "status": "review-pending",
+            "sha256": "3537015a40ab59d641c8f573c2dc38554b1f034fe8ee735b959962298d18fc77",
+            "canvas": "512x400 RGBA",
+            "sourceStandingFile": "standing/xiahou_ling_nv__夏侯令女__standing_0002.png",
+            "sourceStandingSha256": "5d670ff0ff55a54994b6c98f012872b16241d0520f52013316d64cc61e09422e",
+            "method": "crop-only; no redraw, scaling, rotation or retouch",
+            "cropBox": {
+              "x": 0,
+              "y": 0,
+              "width": 512,
+              "height": 400
+            },
+            "note": "由已整合站姿原像素裁至完整胸線底部，供 PM 審核。"
+          }
+        ],
+        "activeVersion": "0001",
+        "status": "review-pending"
       }
     },
     {
@@ -14405,6 +14974,28 @@
             "createdAt": "2026-11-20"
           }
         ]
+      },
+      "bust": {
+        "history": [
+          {
+            "version": "0001",
+            "file": "bust/gan_shi__甘氏__bust_0001.png",
+            "status": "review-pending",
+            "sha256": "c24ddb62de7173d69aec599c39a6420b039ea1c1a3aac8cd30fff74ee807778b",
+            "canvas": "280x300 RGBA",
+            "sourceStanding": "standing/gan_shi__甘氏__standing_0002.png",
+            "cropBox": {
+              "x": 220,
+              "y": 0,
+              "width": 280,
+              "height": 300
+            },
+            "method": "crop-only; original pixels; no redraw, resampling, rotation, or retouch",
+            "note": "由已整合靜態立繪純裁切，頭部置中並保留完整髮型；下緣到完整胸線底部。來源為 512x768，短邊 280px，低於 PM 建議尺寸，候選待審。"
+          }
+        ],
+        "activeVersion": "0001",
+        "status": "review-pending"
       }
     },
     {
@@ -14491,6 +15082,28 @@
             "createdAt": "2026-11-18"
           }
         ]
+      },
+      "bust": {
+        "history": [
+          {
+            "version": "0001",
+            "file": "bust/mi_shi__糜氏__bust_0001.png",
+            "status": "review-pending",
+            "sha256": "8adb5b8df8d1de054b89cb0cee1ddd498d48ce040d0562b82fc24849e978fe73",
+            "canvas": "410x260 RGBA",
+            "sourceStandingFile": "standing/mi_shi__糜氏__standing_0002.png",
+            "method": "crop-only; original pixels; no redraw, resampling, rotation, or retouch",
+            "cropBox": {
+              "x": 95,
+              "y": 0,
+              "width": 410,
+              "height": 260
+            },
+            "note": "核定站姿純裁切，完整保留胸部下緣與置中頭部；來源為512x768，輸出高度260px，低於PM建議尺寸；盾形道具仍沿裁切框右側入畫，請PM裁定是否接受，或指定更合適來源。"
+          }
+        ],
+        "activeVersion": "0001",
+        "status": "review-pending"
       }
     },
     {
@@ -15285,6 +15898,16 @@
             "method": "Image-generation refinement of the standing_0004 review candidate; body angle, gaze, neckline, and upper-arm volume adjusted per PM review.",
             "qc": "Transparent RGBA; full body and both blades framed with margin; turned three-quarter stance and slight upward gaze; shallower bodice neckline and leaner upper arms; checked at 125px and 250px.",
             "note": "Updated per PM review for a more clearly turned stance, upward gaze, shallower neckline, and refined upper-arm volume. Review candidate; activeVersion remains unchanged."
+          },
+          {
+            "version": "0005",
+            "file": "standing/hua_man__花鬘__standing_0005.png",
+            "status": "review-pending",
+            "sha256": "99b056a88b3a335aa194ec593cd14e07924b2a5b9f054c437e5139a23e2405a7",
+            "canvas": "1024x1536 RGBA",
+            "poseSelection": "C：斜踏向前，雙刃一前一後",
+            "weaponClass": "twin short curved blades",
+            "note": "新靜態立繪候選；保留原髮型與綠金輕鎧，胸腰曲線按女性標準重整；activeVersion 維持 0003，待審。"
           }
         ],
         "activeVersion": "0003"
@@ -15330,6 +15953,23 @@
             "sourceStandingFile": "standing/hua_man__花鬘__standing_0004.png",
             "sourceStandingSha256": "f402ec28c85f00a0c9a12db88fae0c70abf06e5af56bdd7ee40c55d245f7774b",
             "qc": "像素逐點核對為花鬘 standing_0004 原圖裁切；為同時保留完整高髮髻及肩線，頭部佔框高約 64%，未放大、重畫或修飾，待 PM 確認比例例外。"
+          },
+          {
+            "version": "0005",
+            "file": "avatars/hua_man__花鬘__avatar_0005.png",
+            "status": "review-pending",
+            "sha256": "f84fa113ea625a2dd674299c900afc9fcad21407ed8c134982b57a44a37eee85",
+            "canvas": "320x320 RGBA",
+            "sourceStanding": "standing/hua_man__花鬘__standing_0005.png",
+            "sourceStandingSha256": "99b056a88b3a335aa194ec593cd14e07924b2a5b9f054c437e5139a23e2405a7",
+            "cropBox": {
+              "x": 403,
+              "y": 0,
+              "width": 320,
+              "height": 320
+            },
+            "method": "crop-only; original source pixels; no redraw, resampling, rotation, retouch, or padding",
+            "note": "從本批靜態立繪原像素裁切；頭部置中、保留冠髮與肩線；activeVersion 維持 0003，待審。"
           }
         ],
         "activeVersion": "0003"
@@ -15373,6 +16013,17 @@
             "method": "Image-generation refinement using the updated standing_0004 identity and the selected battle-pose candidate.",
             "qc": "Transparent RGBA; cross-body twin-blade sweep retained; face matches standing_0004; shallower bodice, angled torso, slight upward gaze, and both grips checked at 125px and 250px.",
             "note": "Reworked with the same-batch face, hair, outfit, and mature silhouette. Review candidate; activeVersion remains unchanged."
+          },
+          {
+            "version": "0004",
+            "file": "battle/hua_man__花鬘__battle_0004.png",
+            "status": "review-pending",
+            "sha256": "62917873caa1f70cd4cc2d9b628a63a1e825a3e9e2e9af2ed3fc9764a096fa8d",
+            "canvas": "1024x1536 RGBA",
+            "sourceStanding": "standing/hua_man__花鬘__standing_0005.png",
+            "poseLabel": "low diagonal step, cross-body twin-blade sweep and high guard",
+            "weaponClass": "twin short curved blades",
+            "note": "同批戰鬥候選；雙臂、握點、雙刃及雙靴完整可見；activeVersion 維持 0002，待審。"
           }
         ]
       },
@@ -15475,6 +16126,23 @@
             "qc": "像素逐點核對為花鬘 standing_0004 原圖裁切；輸出 420x480，高度低於 PM 建議 800px，PR 維持 Draft 等總 PM 確認解析度。",
             "sourceStandingFile": "standing/hua_man__花鬘__standing_0004.png",
             "createdAt": "2026-12-16"
+          },
+          {
+            "version": "0004",
+            "file": "bust/hua_man__花鬘__bust_0004.png",
+            "status": "review-pending",
+            "sha256": "797201aa21ca7d8af8c74bc7556a7951438dace54142607ce2d1a754300241dd",
+            "canvas": "400x500 RGBA",
+            "sourceStanding": "standing/hua_man__花鬘__standing_0005.png",
+            "sourceStandingSha256": "99b056a88b3a335aa194ec593cd14e07924b2a5b9f054c437e5139a23e2405a7",
+            "cropBox": {
+              "x": 312,
+              "y": 0,
+              "width": 400,
+              "height": 500
+            },
+            "method": "crop-only; original source pixels; no redraw, resampling, rotation, retouch, or padding",
+            "note": "從本批靜態立繪原像素裁切；下緣至完整胸線底部，未帶入腰帶；activeVersion 維持 0001，待審。"
           }
         ],
         "activeVersion": "0001",
@@ -15551,6 +16219,30 @@
             "note": "Existing remote artwork discovered without a catalog record; kept as review candidate, not asserted as runtime-integrated."
           }
         ]
+      },
+      "bust": {
+        "history": [
+          {
+            "version": "0001",
+            "file": "bust/cai_shi__蔡氏__bust_0001.png",
+            "status": "review-pending",
+            "sha256": "2d97b59ad01f056233f456894f3f2df8138880db1479bf29f9d026b414203953",
+            "canvas": "360x460 RGBA",
+            "sourceStanding": "standing/cai_shi__蔡氏__standing_0002.png",
+            "sourceStandingSha256": "a205a64e22c4de96d492042ffb1c8e0b83a1c38c87e00bcb81ee71116abac269",
+            "cropBox": {
+              "x": 346,
+              "y": 0,
+              "width": 360,
+              "height": 460
+            },
+            "method": "crop-only; original source pixels; no redraw, resampling, rotation, retouch, or padding",
+            "qc": "125px/250px/500px progressive previews checked; head remains centered, complete chest base visible, waist excluded.",
+            "note": "由已整合 standing_0002 原像素純裁切；下緣至完整胸線底部，無重畫或改造型。輸出高度 460px，請 PM 確認尺寸偏好。"
+          }
+        ],
+        "activeVersion": "0001",
+        "status": "review-pending"
       }
     },
     {
@@ -15730,6 +16422,28 @@
             "note": "以核定站姿為身份與服裝參考；全身傳令動作，手持密封軍令卷並作引導手勢，已等比例縮放置中留出畫布安全邊距。透明 PNG，候選待審。"
           }
         ]
+      },
+      "bust": {
+        "history": [
+          {
+            "version": "0001",
+            "file": "bust/cao_xian__曹憲__bust_0001.png",
+            "status": "review-pending",
+            "sha256": "f9fa99cdd68ab4667b00f8b1f8f1e16ee2285c63fe68fa395e4252175ccaafeb",
+            "canvas": "800x400 RGBA",
+            "sourceStanding": "standing/cao_xian__曹憲__standing_0002.png",
+            "cropBox": {
+              "x": 112,
+              "y": 0,
+              "width": 800,
+              "height": 400
+            },
+            "method": "crop-only; original pixels; no redraw, resampling, rotation, or retouch",
+            "note": "依核定 standing_0002 原像素裁切，完整保留頭髮、臉、肩部及完整胸線；扇子與握持手保留在畫框內，待 PM 審核。"
+          }
+        ],
+        "activeVersion": "0001",
+        "status": "review-pending"
       }
     },
     {
