@@ -197,6 +197,10 @@ import { shopKeeperBusyFallback, shopKeeperSurname } from './LifeShopKeeperText'
 import type { PasserbyLineService } from '../../../core/dialogue/PasserbyLineService';
 import passerbyTalkJson from '../../../../resources/data/street-passerby-talk.json';
 import shopEntryJson from '../../../../resources/data/life-shop-entry.json';
+import venueSlotsJson from '../../../../resources/data/life-venue-slots.json';
+import { LifeVenueFigureLayer, type VenueFigureEntry } from './LifeVenueFigureLayer';
+import { pickVenueFigurePath } from '../LifeVenueFigureArt';
+import type { VenueSlotsFile } from '../LifeVenueSlots';
 import { friendshipTierOf } from '../../../core/services/FriendshipService';
 import type { FriendshipActionAppliedPayload } from '../../../core/systems/FriendshipActionEngine';
 import { shopEntryOf, type ShopEntryFile } from '../LifeShopEntry';
@@ -422,6 +426,9 @@ export class LifeProtoScene extends Component {
     private artToken = 0;
     private actorLayer!: Node;
     private civilians: CivilianStreetLayer | null = null;
+    /** 店內全身小人層（PROG-2-12532）與被它蓋住、暫時看不見的小圓點頭像 */
+    private venueFigures: LifeVenueFigureLayer | null = null;
+    private figureHiddenHeads: Actor[] = [];
     private passerbyTalk: PasserbyTalkLayer | null = null;
     private glowLayer!: Node;
     private starsLayer!: Node;
@@ -550,6 +557,7 @@ export class LifeProtoScene extends Component {
         this.snowLayer.setSiblingIndex(this.worldNode.children.length - 1);
         this.glowLayer.setSiblingIndex(this.worldNode.children.length - 1);
         this.actorLayer = newUiNode('Actors', this.worldNode);
+        this.venueFigures = new LifeVenueFigureLayer(this.worldNode);
         this.symbols.container.setSiblingIndex(this.worldNode.children.length - 1);
 
         this.highlightBox = makeBox(this.worldNode, 'Highlight', new Color(255, 240, 120, 0));
@@ -1871,6 +1879,76 @@ export class LifeProtoScene extends Component {
         }
         // 放在佔位判斷之後：有底圖（同步快取或已載入）時蓋過佔位板
         this.applySceneArt(r.sceneId);
+        this.refreshVenueFigures();
+    }
+
+    /**
+     * 店內全身小人（PROG-2-12532）：進非大街的店，把在店裡且有 Q 版全身圖的武將畫在站位上；
+     * 沒圖的人保留原本小圓點。離開或換場景先收掉並把頭像還原。
+     */
+    private refreshVenueFigures(): void {
+        const layer = this.venueFigures;
+        if (!layer) return;
+        layer.hide();
+        for (const a of this.figureHiddenHeads) if (a.view.root.isValid) a.view.root.getComponent(UIOpacity)!.opacity = 255;
+        this.figureHiddenHeads = [];
+        const sceneId = this.practiceSceneId;
+        if (!sceneId || sceneId === STREET_SCENE_ID || !sceneArtPath(sceneId)) return;
+        const entries: VenueFigureEntry[] = [];
+        const byId = new Map<string, Actor>();
+        for (const a of this.actors) {
+            if (!a.arrived || a.sceneId !== sceneId || !a.view.root.active) continue;
+            const realId = this.realIdOfActor(a.id);
+            const path = pickVenueFigurePath(realId, (p) => resources.getInfoWithPath(`${p}/texture`, Texture2D) !== null);
+            if (!path) continue;
+            entries.push({ id: a.id, path, sortKey: realId });
+            byId.set(a.id, a);
+        }
+        if (entries.length === 0) return;
+        const ww = this.worldW;
+        const portrait = this.h > this.w;
+        const shown = layer.show(sceneId, entries, { x: -ww / 2, y: -this.h / 2, w: ww, h: this.h }, portrait, venueSlotsJson as unknown as VenueSlotsFile, (id) => this.onVenueFigureTap(id));
+        for (const id of shown) {
+            const a = byId.get(id);
+            if (!a) continue;
+            const op = a.view.root.getComponent(UIOpacity) ?? a.view.root.addComponent(UIOpacity);
+            op.opacity = 0;
+            this.figureHiddenHeads.push(a);
+        }
+    }
+
+    /** 點店內小人：進劇情畫面（PROG-2-12533）：店景當底、武將名與一句話、做事／搭話／離開 */
+    private onVenueFigureTap(id: string): void {
+        const a = this.actors.find((x) => x.id === id);
+        if (a) this.openFigureStory(a, this.practiceSceneId, this.nextChatLine(a));
+    }
+
+    private openFigureStory(a: Actor, venueId: string, line: string): void {
+        this.node.getChildByName('FigureStory')?.destroy();
+        const canDo = this.venueChoiceButtons(a, venueId).length > 0;
+        const actions = [
+            ...(canDo ? [this.tr('life.figure.do', '做事')] : []),
+            this.tr('life.figure.talk', '搭話'),
+        ];
+        const view: ShopEntryView = {
+            bg: `life/scenes/${venueId}`,
+            shopName: this.tr(`life.scene.${venueId}`, venueId),
+            keeperName: this.nameOf(a.id),
+            line,
+            actions,
+            leaveLabel: this.tr('life.shop_roster.leave', '離開'),
+        };
+        const page = new UxPage(this.node, 'FigureStory', ({ width, height, insets }) => shopEntryScreen(width, height, view, insets), (action) => {
+            page.hide();
+            page.node.destroy();
+            if (action === 'leave') return;
+            const idx = Number(action.replace('action:', ''));
+            const doIdx = canDo ? 0 : -1;
+            if (idx === doIdx) this.openVenueChoice(a, venueId);
+            else this.openFigureStory(a, venueId, this.nextChatLine(a));
+        });
+        page.show();
+        page.render();
     }
 
     /** 進場景：場景內有武將且其生活技能夠等級時，顯示該技能的場景台詞；否則不顯示。 */
@@ -2735,6 +2813,7 @@ export class LifeProtoScene extends Component {
             this.relayout();
             this.reseatActors();
             if (this.practiceSceneId) this.applySceneArt(this.practiceSceneId); // 直橫切換要換底圖
+            this.refreshVenueFigures();
             this.panel.setSize(this.w, this.h);
             this.syncClockUi();
         }
