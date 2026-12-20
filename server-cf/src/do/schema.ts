@@ -132,6 +132,13 @@ export const DO_MIGRATIONS: readonly DoMigration[] = Object.freeze([
             'CREATE TABLE server_grant (grant_key TEXT PRIMARY KEY, pool_id TEXT NOT NULL, count INTEGER NOT NULL, cost_gems INTEGER NOT NULL, seed_hex TEXT NOT NULL, config_ver TEXT NOT NULL, items_json TEXT NOT NULL, created_at INTEGER NOT NULL)',
         ],
     },
+    {
+        version: 5,
+        note: 'PROG-2-12550 通商節鉞刷新令：伺服器記錄每次刷新（哪國、哪一季、扣多少 gems），同季同國只能一次',
+        statements: [
+            'CREATE TABLE rival_refresh (nation_id TEXT NOT NULL, season INTEGER NOT NULL, idem_key TEXT NOT NULL, cost_gems INTEGER NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (nation_id, season))',
+        ],
+    },
 ]);
 
 export function latestSchemaVersion(migrations: readonly DoMigration[] = DO_MIGRATIONS): number {
