@@ -1,0 +1,167 @@
+{
+  "item": "passerby_lookup",
+  "recruit_hall": [
+    {
+      "id": "rh_01",
+      "text": "聽聞{name}人在{area}，速去"
+    },
+    {
+      "id": "rh_02",
+      "text": "若得{name}助陣於{area}，穩"
+    },
+    {
+      "id": "rh_03",
+      "text": "今早{name}現身{area}，快請"
+    },
+    {
+      "id": "rh_04",
+      "text": "{name}真乃奇才，留駐於{area}"
+    },
+    {
+      "id": "rh_05",
+      "text": "主公欲求{name}，可往{area}"
+    },
+    {
+      "id": "rh_06",
+      "text": "聽說{name}雲遊至{area}啦"
+    },
+    {
+      "id": "rh_07",
+      "text": "{name}大名鼎鼎，留宿{area}"
+    },
+    {
+      "id": "rh_08",
+      "text": "欲招攬{name}必去{area}拜訪"
+    },
+    {
+      "id": "rh_09",
+      "text": "{name}身手不凡，正在{area}"
+    },
+    {
+      "id": "rh_10",
+      "text": "尋找{name}不妨去{area}碰頭"
+    },
+    {
+      "id": "rh_11",
+      "text": "{name}久居{area}，盼賢才若渴"
+    },
+    {
+      "id": "rh_12",
+      "text": "聽聞{name}落腳於{area}多日"
+    },
+    {
+      "id": "rh_13",
+      "text": "想請{name}出山得去{area}迎"
+    },
+    {
+      "id": "rh_14",
+      "text": "{name}目前歇息在{area}館驛"
+    },
+    {
+      "id": "rh_15",
+      "text": "若求{name}可赴{area}相候"
+    },
+    {
+      "id": "rh_16",
+      "text": "聽聞{name}在{area}廣交豪傑"
+    },
+    {
+      "id": "rh_17",
+      "text": "{name}風骨清高，寄居{area}"
+    },
+    {
+      "id": "rh_18",
+      "text": "欲得{name}效力速尋{area}"
+    },
+    {
+      "id": "rh_19",
+      "text": "{name}路過{area}切莫錯過"
+    },
+    {
+      "id": "rh_20",
+      "text": "訪得{name}芳蹤在{area}也"
+    }
+  ],
+  "teahouse": [
+    {
+      "id": "th_01",
+      "text": "聽說{name}在{area}偷吃酒"
+    },
+    {
+      "id": "th_02",
+      "text": "{name}跑去{area}買餅啦"
+    },
+    {
+      "id": "th_03",
+      "text": "茶客說{name}在{area}打架"
+    },
+    {
+      "id": "th_04",
+      "text": "嘿！{name}昨天在{area}跌倒"
+    },
+    {
+      "id": "th_05",
+      "text": "{name}在{area}跟人鬥嘴鼓"
+    },
+    {
+      "id": "th_06",
+      "text": "聽聞{name}在{area}弄丟錢"
+    },
+    {
+      "id": "th_07",
+      "text": "{name}跑去{area}看戲囉"
+    },
+    {
+      "id": "th_08",
+      "text": "有人見{name}在{area}發呆"
+    },
+    {
+      "id": "th_09",
+      "text": "{name}在{area}喝茶嫌苦呢"
+    },
+    {
+      "id": "th_10",
+      "text": "聽說{name}在{area}睡大覺"
+    },
+    {
+      "id": "th_11",
+      "text": "{name}跑到{area}買新鞋"
+    },
+    {
+      "id": "th_12",
+      "text": "哎呀！{name}在{area}迷路"
+    },
+    {
+      "id": "th_13",
+      "text": "{name}在{area}跟小販討價"
+    },
+    {
+      "id": "th_14",
+      "text": "聽講{name}在{area}吃包子"
+    },
+    {
+      "id": "th_15",
+      "text": "{name}在{area}說書吹牛皮"
+    },
+    {
+      "id": "th_16",
+      "text": "隔壁{name}跑去{area}釣魚"
+    },
+    {
+      "id": "th_17",
+      "text": "{name}在{area}打瞌睡被抓"
+    },
+    {
+      "id": "th_18",
+      "text": "聽聞{name}在{area}搶茶喝"
+    },
+    {
+      "id": "th_19",
+      "text": "{name}在{area}逛街忘記回"
+    },
+    {
+      "id": "th_20",
+      "text": "大家說{name}在{area}偷懶"
+    }
+  ]
+}

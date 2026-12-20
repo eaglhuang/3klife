@@ -1,0 +1,293 @@
+{
+  "category": "排行榜諸侯上榜亮點句",
+  "count": 40,
+  "categories_breakdown": [
+    "勝場",
+    "錢糧",
+    "交情",
+    "城池"
+  ],
+  "per_category_count": 10,
+  "items": [
+    {
+      "id": "win_01",
+      "category": "勝場",
+      "lord": "曹操",
+      "metric_used": "累積勝場 {value} 場",
+      "highlight_sentence": "曹操：打仗嘛，十場有九場在贏，還有一場在想怎麼贏更多。"
+    },
+    {
+      "id": "win_02",
+      "category": "勝場",
+      "lord": "劉備",
+      "metric_used": "連勝記錄 {value} 連勝",
+      "highlight_sentence": "劉備：雖然常常跑路，但跑著跑著就把對手全跑贏了！"
+    },
+    {
+      "id": "win_03",
+      "category": "勝場",
+      "lord": "孫權",
+      "metric_used": "防守反擊勝率 {value} %",
+      "highlight_sentence": "孫權：江東水面我不一定最帥，但對手絕對會沉得很安祥。"
+    },
+    {
+      "id": "win_04",
+      "category": "勝場",
+      "lord": "呂布",
+      "metric_used": "單挑擊殺 {value} 人",
+      "highlight_sentence": "呂布：不要問我戰術是什麼，赤兔跑得比腦袋快，人就贏了。"
+    },
+    {
+      "id": "win_05",
+      "category": "勝場",
+      "lord": "袁紹",
+      "metric_used": "兵力壓制勝場 {value} 場",
+      "highlight_sentence": "袁紹：本初我人多勢眾，用勝場洗版也是一種實力好嗎！"
+    },
+    {
+      "id": "win_06",
+      "category": "勝場",
+      "lord": "劉璋",
+      "metric_used": "智謀計策勝率 {value} %",
+      "highlight_sentence": "諸葛亮：我本想以理服人，奈何羽扇一揮，對方便全倒了。"
+    },
+    {
+      "id": "win_07",
+      "category": "勝場",
+      "lord": "董卓",
+      "metric_used": "暴風狂掃勝場 {value} 場",
+      "highlight_sentence": "董卓：擋我路的人太多了，乾脆通通列入勝場清單！"
+    },
+    {
+      "id": "win_08",
+      "category": "勝場",
+      "lord": "馬超",
+      "metric_used": "西涼突襲勝場 {value} 場",
+      "highlight_sentence": "馬超：西涼鐵騎衝過的地方，連勝場紀錄都要趕快閃開。"
+    },
+    {
+      "id": "win_09",
+      "category": "勝場",
+      "lord": "馬騰",
+      "metric_used": "青龍偃月斬勝場 {value} 場",
+      "highlight_sentence": "關羽：酒還沒溫熱，對手的勝場牌子就已經被我拔了。"
+    },
+    {
+      "id": "win_10",
+      "category": "勝場",
+      "lord": "孟獲",
+      "metric_used": "當陽橋嚇退勝場 {value} 場",
+      "highlight_sentence": "張飛：俺眼睛一瞪，對手就自己把勝場送上門來了，省事！"
+    },
+    {
+      "id": "gold_01",
+      "category": "錢糧",
+      "lord": "曹操",
+      "metric_used": "稅收結餘 {value} 銅錢",
+      "highlight_sentence": "曹操：寧教我負天下人，莫教我庫房少一枚銅錢！"
+    },
+    {
+      "id": "gold_02",
+      "category": "錢糧",
+      "lord": "劉備",
+      "metric_used": "草鞋營收 {value} 貫",
+      "highlight_sentence": "劉備：賣草鞋也能賣到富可敵國，皇叔的商業帝國懂不懂？"
+    },
+    {
+      "id": "gold_03",
+      "category": "錢糧",
+      "lord": "孫權",
+      "metric_used": "航海貿易收益 {value} 貫",
+      "highlight_sentence": "孫權：大海就是我的提款機，運回來的全都是閃閃發光的金子。"
+    },
+    {
+      "id": "gold_04",
+      "category": "錢糧",
+      "lord": "董卓",
+      "metric_used": "郿塢藏金 {value} 兩",
+      "highlight_sentence": "董卓：金銀珠寶多到不知道怎麼花，只好蓋個郿塢來堆灰塵。"
+    },
+    {
+      "id": "gold_05",
+      "category": "錢糧",
+      "lord": "袁紹",
+      "metric_used": "家族世襲資產 {value} 貫",
+      "highlight_sentence": "袁紹：四世三公的底氣，就是錢多到隨手撒都有人撿。"
+    },
+    {
+      "id": "gold_06",
+      "category": "錢糧",
+      "lord": "呂布",
+      "metric_used": "掠奪戰利品 {value} 貫",
+      "highlight_sentence": "呂布：理財太麻煩，直接把別人的庫房搬回家最快！"
+    },
+    {
+      "id": "gold_07",
+      "category": "錢糧",
+      "lord": "劉表",
+      "metric_used": "屯田發明利潤 {value} 貫",
+      "highlight_sentence": "諸葛亮：木牛流馬不僅能運糧，還能順便幫我賺大錢。"
+    },
+    {
+      "id": "gold_08",
+      "category": "錢糧",
+      "lord": "馬超",
+      "metric_used": "西涼牧場收益 {value} 貫",
+      "highlight_sentence": "馬超：養馬的利潤超乎想像，數錢數到手軟也是一種煩惱。"
+    },
+    {
+      "id": "gold_09",
+      "category": "錢糧",
+      "lord": "劉璋",
+      "metric_used": "漢壽亭侯俸祿 {value} 貫",
+      "highlight_sentence": "關羽：金銀封鎖不住我的忠義，但這些俸祿拿來買美酒剛好。"
+    },
+    {
+      "id": "gold_10",
+      "category": "錢糧",
+      "lord": "馬騰",
+      "metric_used": "桃園莊園產值 {value} 貫",
+      "highlight_sentence": "張飛：俺釀的桃花酒全天下搶著買，錢賺得比肉還快！"
+    },
+    {
+      "id": "bond_01",
+      "category": "交情",
+      "lord": "劉備",
+      "metric_used": "好友結拜數 {value} 人",
+      "highlight_sentence": "劉備：天下英雄皆吾友，只要路子對，人人都是好兄弟！"
+    },
+    {
+      "id": "bond_02",
+      "category": "交情",
+      "lord": "曹操",
+      "metric_used": "祕密筆記本厚度 {value} 卷",
+      "highlight_sentence": "曹操：每天記錄對手的缺點，不知不覺就寫了這麼多卷！"
+    },
+    {
+      "id": "bond_03",
+      "category": "交情",
+      "lord": "孫權",
+      "metric_used": "江東宗親聯姻數 {value} 筆",
+      "highlight_sentence": "孫權：聯姻是門藝術，江東的交情網密得連蒼蠅都飛不進去。"
+    },
+    {
+      "id": "bond_04",
+      "category": "交情",
+      "lord": "呂布",
+      "metric_used": "義父認領數 {value} 人",
+      "highlight_sentence": "呂布：交情深不深沒關係，主要是看義父給的方天畫戟夠不夠帥。"
+    },
+    {
+      "id": "bond_05",
+      "category": "交情",
+      "lord": "孟獲",
+      "metric_used": "隆中對話契合度 {value} %",
+      "highlight_sentence": "諸葛亮：主公三顧茅廬的誠意，換來我一輩子的掏心掏肺。"
+    },
+    {
+      "id": "bond_06",
+      "category": "交情",
+      "lord": "袁紹",
+      "metric_used": "門生故吏遍天下 {value} 人",
+      "highlight_sentence": "袁紹：只要我大喊一聲，全天下的熟人都要給我幾分面子！"
+    },
+    {
+      "id": "bond_07",
+      "category": "交情",
+      "lord": "劉表",
+      "metric_used": "千里走單騎忠義值 {value}",
+      "highlight_sentence": "關羽：過五關斬六將是為了去見大哥，這交情誰人能比？"
+    },
+    {
+      "id": "bond_08",
+      "category": "交情",
+      "lord": "劉璋",
+      "metric_used": "桃園三結義好感度 MAX",
+      "highlight_sentence": "張飛：大哥二哥在哪，俺老張的拳頭和酒罈子就在哪！"
+    },
+    {
+      "id": "bond_09",
+      "category": "交情",
+      "lord": "董卓",
+      "metric_used": "呂布專屬羈絆 {value} 條",
+      "highlight_sentence": "董卓：我對奉先這麼好，怎麼最後交情變成了驚嚇？"
+    },
+    {
+      "id": "bond_10",
+      "category": "交情",
+      "lord": "馬超",
+      "metric_used": "西涼生死之交 {value} 人",
+      "highlight_sentence": "馬超：喝酒要喝烈酒，交朋友就要交能一起上陣殺敵的硬漢！"
+    },
+    {
+      "id": "city_01",
+      "category": "城池",
+      "lord": "曹操",
+      "metric_used": "佔領州郡 {value} 座",
+      "highlight_sentence": "曹操：地盤越打越大，導航都快找不到我的首都啦！"
+    },
+    {
+      "id": "city_02",
+      "category": "城池",
+      "lord": "孫權",
+      "metric_used": "江東要塞 {value} 座",
+      "highlight_sentence": "孫權：築城抗敵我在行，長江天險就是我最強的防護罩。"
+    },
+    {
+      "id": "city_03",
+      "category": "城池",
+      "lord": "劉備",
+      "metric_used": "寄人籬下變主城 {value} 座",
+      "highlight_sentence": "劉備：從借荊州開始，不知不覺就把整片江山都借到手了。"
+    },
+    {
+      "id": "city_04",
+      "category": "城池",
+      "lord": "袁紹",
+      "metric_used": "河北大城 {value} 座",
+      "highlight_sentence": "袁紹：河北土地肥沃，城池多到每天巡視都要換三匹馬。"
+    },
+    {
+      "id": "city_05",
+      "category": "城池",
+      "lord": "董卓",
+      "metric_used": "首都切換次數 {value} 次",
+      "highlight_sentence": "董卓：首都嫌一座不夠？直接搬家換著住，豪華大氣！"
+    },
+    {
+      "id": "city_06",
+      "category": "城池",
+      "lord": "馬騰",
+      "metric_used": "北伐前哨站 {value} 座",
+      "highlight_sentence": "諸葛亮：步步為營，每佔領一座城池就離目標更近一步。"
+    },
+    {
+      "id": "city_07",
+      "category": "城池",
+      "lord": "呂布",
+      "metric_used": "流浪轉移據點 {value} 座",
+      "highlight_sentence": "呂布：天下雖大，但沒有一座城能關住我瀟灑的步伐。"
+    },
+    {
+      "id": "city_08",
+      "category": "城池",
+      "lord": "馬超",
+      "metric_used": "西涼重鎮 {value} 座",
+      "highlight_sentence": "馬超：西涼鐵騎駐守的城池，連風吹過都要繞道走。"
+    },
+    {
+      "id": "city_09",
+      "category": "城池",
+      "lord": "孟獲",
+      "metric_used": "荊州大本營 {value} 座",
+      "highlight_sentence": "關羽：荊州在我手裡固若金湯，誰敢來犯就得先問過青龍刀！"
+    },
+    {
+      "id": "city_10",
+      "category": "城池",
+      "lord": "劉表",
+      "metric_used": "巴西郡守據點 {value} 座",
+      "highlight_sentence": "張飛：喝酒管城兩不誤，巴西郡被俺治理得井井有條！"
+    }
+  ]
+}

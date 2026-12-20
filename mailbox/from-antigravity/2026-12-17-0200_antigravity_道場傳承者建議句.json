@@ -1,0 +1,161 @@
+{
+  "title": "道場傳承者建議句交付清單",
+  "version": "1.0.0",
+  "count": 20,
+  "description": "白話、搞笑、健康，無「AI」「系統」字樣，統一用「道場」，僅使用規格既有條件 [星數, 夫妻, 家學]。嚴格符合 20 句要求。同時符合時採用條件最多的那句；家學強調不佔格。",
+  "questions_for_pm": [
+    "請問若傳承者同時滿足多項條件，系統是否自動優先採用條件最多的那句規則？"
+  ],
+  "suggestions": [
+    {
+      "id": "dojo_rec_01",
+      "trigger_conditions": [
+        "星數"
+      ],
+      "content": "這傢伙星數高得像夜裡橫跨千里的千里快馬，不傳給他傳給誰？"
+    },
+    {
+      "id": "dojo_rec_02",
+      "trigger_conditions": [
+        "夫妻"
+      ],
+      "content": "兩口子天天在道場眉來眼去，乾脆把傳承棒子交給他們，省得打情罵俏沒完沒了。"
+    },
+    {
+      "id": "dojo_rec_03",
+      "trigger_conditions": [
+        "家學"
+      ],
+      "content": "祖傳祕技帶進道場直接原地起飛，這波家學傳承穩到不行，閉著眼睛都能拿滿分！"
+    },
+    {
+      "id": "dojo_rec_04",
+      "trigger_conditions": [
+        "星數",
+        "夫妻"
+      ],
+      "content": "星數突破天際又帶了另一半放閃，道場交給這對夫妻檔，保證香火鼎盛、閃瞎眾人！"
+    },
+    {
+      "id": "dojo_rec_05",
+      "trigger_conditions": [
+        "星數",
+        "家學"
+      ],
+      "content": "高星數加上祖傳祕籍護體，這不叫傳承，這叫直接把道場開成連鎖旗艦店！"
+    },
+    {
+      "id": "dojo_rec_06",
+      "trigger_conditions": [
+        "夫妻",
+        "家學"
+      ],
+      "content": "夫妻聯手外加滿滿的祖傳家學，這默契簡直無敵，道場傳承選他們絕對笑呵呵！"
+    },
+    {
+      "id": "dojo_rec_07",
+      "trigger_conditions": [
+        "星數",
+        "夫妻",
+        "家學"
+      ],
+      "content": "星數爆表、夫妻同心還帶獨門家學！這配置簡直是道場祖師爺轉世，不選他你會睡不著覺！"
+    },
+    {
+      "id": "dojo_rec_08",
+      "trigger_conditions": [
+        "星數"
+      ],
+      "content": "別看他平常愛摸魚，這顆星閃得比夜明珠還亮，傳承給他，道場招牌直接擦得金光閃閃！"
+    },
+    {
+      "id": "dojo_rec_09",
+      "trigger_conditions": [
+        "夫妻"
+      ],
+      "content": "夫妻雙劍合璧，連道場門口的狗看了都得汪兩聲祝福，傳承位非他們莫屬！"
+    },
+    {
+      "id": "dojo_rec_10",
+      "trigger_conditions": [
+        "家學"
+      ],
+      "content": "帶著滿滿一箱祖傳絕學來道場，這不只是傳承，簡直是來踢館兼開課的！"
+    },
+    {
+      "id": "dojo_rec_11",
+      "trigger_conditions": [
+        "星數"
+      ],
+      "content": "這星數高得連路過的貓都想跟著拜師，道場交給他，保證每天熱鬧滾滾！"
+    },
+    {
+      "id": "dojo_rec_12",
+      "trigger_conditions": [
+        "夫妻"
+      ],
+      "content": "一個眼神就知道對方想吃什麼宵夜的夫妻檔，道場傳承交給他們，絕對比蜜還甜、比金還堅！"
+    },
+    {
+      "id": "dojo_rec_13",
+      "trigger_conditions": [
+        "家學"
+      ],
+      "content": "家學淵源深厚，連祖宗牌位都點頭說讚的傳承人選，道場交給他穩妥啦！"
+    },
+    {
+      "id": "dojo_rec_14",
+      "trigger_conditions": [
+        "星數",
+        "家學"
+      ],
+      "content": "高星實力配上祖傳家底，這波傳承操作簡直秀得人頭皮發麻，穩贏不虧！"
+    },
+    {
+      "id": "dojo_rec_15",
+      "trigger_conditions": [
+        "夫妻",
+        "星數"
+      ],
+      "content": "星數高、放閃凶，道場裡有這對夫妻坐鎮，連隔壁村的都要跑來圍觀拍照！"
+    },
+    {
+      "id": "dojo_rec_16",
+      "trigger_conditions": [
+        "星數"
+      ],
+      "content": "這顆閃耀的星數，不拿來當道場傳承者，簡直是暴殄天物、對不起鄉親父老！"
+    },
+    {
+      "id": "dojo_rec_17",
+      "trigger_conditions": [
+        "家學"
+      ],
+      "content": "祖傳招式一出，道場地板都得抖三抖，這傳承人選夠力、夠純、夠好玩！"
+    },
+    {
+      "id": "dojo_rec_18",
+      "trigger_conditions": [
+        "夫妻",
+        "家學"
+      ],
+      "content": "夫妻雙雙把家學發揚光大，道場傳承給他們，直接可以開班授課收學費啦！"
+    },
+    {
+      "id": "dojo_rec_19",
+      "trigger_conditions": [
+        "星數",
+        "夫妻",
+        "家學"
+      ],
+      "content": "三全其美！星數、夫妻緣、家學全中！這不傳承簡直對不起道場上百年的祖訓！"
+    },
+    {
+      "id": "dojo_rec_20",
+      "trigger_conditions": [
+        "星數"
+      ],
+      "content": "星光閃閃放光芒，道場傳承選這位準沒錯，今天起你就是道場最靚的仔！"
+    }
+  ]
+}

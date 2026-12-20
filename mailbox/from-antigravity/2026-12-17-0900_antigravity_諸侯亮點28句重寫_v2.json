@@ -1,0 +1,293 @@
+{
+  "category": "排行榜諸侯上榜亮點句",
+  "count": 40,
+  "categories_breakdown": [
+    "勝場",
+    "錢糧",
+    "交情",
+    "城池"
+  ],
+  "per_category_count": 10,
+  "items": [
+    {
+      "id": "win_01",
+      "category": "勝場",
+      "lord": "曹操",
+      "metric_used": "累積勝場 {value} 場",
+      "highlight_sentence": "天天打勝仗，開心！"
+    },
+    {
+      "id": "win_02",
+      "category": "勝場",
+      "lord": "劉備",
+      "metric_used": "連勝記錄 {value} 連勝",
+      "highlight_sentence": "跑路也是一種贏！"
+    },
+    {
+      "id": "win_03",
+      "category": "勝場",
+      "lord": "孫權",
+      "metric_used": "防守反擊勝率 {value} %",
+      "highlight_sentence": "浪花拍岸全躺平。"
+    },
+    {
+      "id": "win_04",
+      "category": "勝場",
+      "lord": "呂布",
+      "metric_used": "單挑擊殺 {value} 人",
+      "highlight_sentence": "赤兔比腦袋還快。"
+    },
+    {
+      "id": "win_05",
+      "category": "勝場",
+      "lord": "袁紹",
+      "metric_used": "兵力壓制勝場 {value} 場",
+      "highlight_sentence": "人多勢眾贏面大。"
+    },
+    {
+      "id": "win_06",
+      "category": "勝場",
+      "lord": "劉璋",
+      "metric_used": "智謀計策勝率 {value} %",
+      "highlight_sentence": "羽扇輕搖敵自倒。"
+    },
+    {
+      "id": "win_07",
+      "category": "勝場",
+      "lord": "董卓",
+      "metric_used": "暴風狂掃勝場 {value} 場",
+      "highlight_sentence": "橫掃千軍超爽快。"
+    },
+    {
+      "id": "win_08",
+      "category": "勝場",
+      "lord": "馬超",
+      "metric_used": "西涼突襲勝場 {value} 場",
+      "highlight_sentence": "鐵騎過處皆勝績。"
+    },
+    {
+      "id": "win_09",
+      "category": "勝場",
+      "lord": "馬騰",
+      "metric_used": "青龍偃月斬勝場 {value} 場",
+      "highlight_sentence": "酒未溫勝局已定。"
+    },
+    {
+      "id": "win_10",
+      "category": "勝場",
+      "lord": "孟獲",
+      "metric_used": "當陽橋嚇退勝場 {value} 場",
+      "highlight_sentence": "瞪眼嚇退各路敵。"
+    },
+    {
+      "id": "gold_01",
+      "category": "錢糧",
+      "lord": "曹操",
+      "metric_used": "稅收結餘 {value} 銅錢",
+      "highlight_sentence": "庫房滿到裝不下。"
+    },
+    {
+      "id": "gold_02",
+      "category": "錢糧",
+      "lord": "劉備",
+      "metric_used": "草鞋營收 {value} 貫",
+      "highlight_sentence": "賣草鞋賺大錢囉。"
+    },
+    {
+      "id": "gold_03",
+      "category": "錢糧",
+      "lord": "孫權",
+      "metric_used": "航海貿易收益 {value} 貫",
+      "highlight_sentence": "大海全是提款機。"
+    },
+    {
+      "id": "gold_04",
+      "category": "錢糧",
+      "lord": "董卓",
+      "metric_used": "郿塢藏金 {value} 兩",
+      "highlight_sentence": "金銀多到滿出來。"
+    },
+    {
+      "id": "gold_05",
+      "category": "錢糧",
+      "lord": "袁紹",
+      "metric_used": "家族世襲資產 {value} 貫",
+      "highlight_sentence": "家底豐厚隨便花。"
+    },
+    {
+      "id": "gold_06",
+      "category": "錢糧",
+      "lord": "呂布",
+      "metric_used": "掠奪戰利品 {value} 貫",
+      "highlight_sentence": "搶劫庫房最快啦。"
+    },
+    {
+      "id": "gold_07",
+      "category": "錢糧",
+      "lord": "劉表",
+      "metric_used": "屯田發明利潤 {value} 貫",
+      "highlight_sentence": "發明賺錢有一套。"
+    },
+    {
+      "id": "gold_08",
+      "category": "錢糧",
+      "lord": "馬超",
+      "metric_used": "西涼牧場收益 {value} 貫",
+      "highlight_sentence": "養馬數錢數到手。"
+    },
+    {
+      "id": "gold_09",
+      "category": "錢糧",
+      "lord": "劉璋",
+      "metric_used": "漢壽亭侯俸祿 {value} 貫",
+      "highlight_sentence": "拿俸祿買美酒喝。"
+    },
+    {
+      "id": "gold_10",
+      "category": "錢糧",
+      "lord": "馬騰",
+      "metric_used": "桃園莊園產值 {value} 貫",
+      "highlight_sentence": "桃花酒全城搶買。"
+    },
+    {
+      "id": "bond_01",
+      "category": "交情",
+      "lord": "劉備",
+      "metric_used": "好友結拜數 {value} 人",
+      "highlight_sentence": "天下處處是好友。"
+    },
+    {
+      "id": "bond_02",
+      "category": "交情",
+      "lord": "曹操",
+      "metric_used": "祕密筆記本厚度 {value} 卷",
+      "highlight_sentence": "筆記記滿好有趣。"
+    },
+    {
+      "id": "bond_03",
+      "category": "交情",
+      "lord": "孫權",
+      "metric_used": "江東宗親聯姻數 {value} 筆",
+      "highlight_sentence": "聯姻網密織得緊。"
+    },
+    {
+      "id": "bond_04",
+      "category": "交情",
+      "lord": "呂布",
+      "metric_used": "義父認領數 {value} 人",
+      "highlight_sentence": "認義父帥氣滿分。"
+    },
+    {
+      "id": "bond_05",
+      "category": "交情",
+      "lord": "孟獲",
+      "metric_used": "隆中對話契合度 {value} %",
+      "highlight_sentence": "真心換真心真好。"
+    },
+    {
+      "id": "bond_06",
+      "category": "交情",
+      "lord": "袁紹",
+      "metric_used": "門生故吏遍天下 {value} 人",
+      "highlight_sentence": "熟人多面子真大。"
+    },
+    {
+      "id": "bond_07",
+      "category": "交情",
+      "lord": "劉表",
+      "metric_used": "千里走單騎忠義值 {value}",
+      "highlight_sentence": "千里尋兄情意真。"
+    },
+    {
+      "id": "bond_08",
+      "category": "交情",
+      "lord": "劉璋",
+      "metric_used": "桃園三結義好感度 MAX",
+      "highlight_sentence": "結拜兄弟隨身跑。"
+    },
+    {
+      "id": "bond_09",
+      "category": "交情",
+      "lord": "董卓",
+      "metric_used": "呂布專屬羈絆 {value} 條",
+      "highlight_sentence": "對乾爹超好驚喜。"
+    },
+    {
+      "id": "bond_10",
+      "category": "交情",
+      "lord": "馬超",
+      "metric_used": "西涼生死之交 {value} 人",
+      "highlight_sentence": "烈酒交心硬漢多。"
+    },
+    {
+      "id": "city_01",
+      "category": "城池",
+      "lord": "曹操",
+      "metric_used": "佔領州郡 {value} 座",
+      "highlight_sentence": "地盤大到迷路啦。"
+    },
+    {
+      "id": "city_02",
+      "category": "城池",
+      "lord": "孫權",
+      "metric_used": "江東要塞 {value} 座",
+      "highlight_sentence": "長江天險最安全。"
+    },
+    {
+      "id": "city_03",
+      "category": "城池",
+      "lord": "劉備",
+      "metric_used": "寄人籬下變主城 {value} 座",
+      "highlight_sentence": "借來江山變主城。"
+    },
+    {
+      "id": "city_04",
+      "category": "城池",
+      "lord": "袁紹",
+      "metric_used": "河北大城 {value} 座",
+      "highlight_sentence": "河北城池逛不完。"
+    },
+    {
+      "id": "city_05",
+      "category": "城池",
+      "lord": "董卓",
+      "metric_used": "首都切換次數 {value} 次",
+      "highlight_sentence": "搬家換房真豪華。"
+    },
+    {
+      "id": "city_06",
+      "category": "城池",
+      "lord": "馬騰",
+      "metric_used": "北伐前哨站 {value} 座",
+      "highlight_sentence": "步步為營穩穩拿。"
+    },
+    {
+      "id": "city_07",
+      "category": "城池",
+      "lord": "呂布",
+      "metric_used": "流浪轉移據點 {value} 座",
+      "highlight_sentence": "流浪四海皆我家。"
+    },
+    {
+      "id": "city_08",
+      "category": "城池",
+      "lord": "馬超",
+      "metric_used": "西涼重鎮 {value} 座",
+      "highlight_sentence": "西涼鐵騎駐重鎮。"
+    },
+    {
+      "id": "city_09",
+      "category": "城池",
+      "lord": "孟獲",
+      "metric_used": "荊州大本營 {value} 座",
+      "highlight_sentence": "守住荊州固若金。"
+    },
+    {
+      "id": "city_10",
+      "category": "城池",
+      "lord": "劉表",
+      "metric_used": "巴西郡守據點 {value} 座",
+      "highlight_sentence": "喝酒管城兩不誤。"
+    }
+  ]
+}

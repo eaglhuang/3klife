@@ -1,0 +1,823 @@
+{
+  "schema": "3klife.canonicalRigPose.v3.1",
+  "canvas": {
+    "w": 2048,
+    "h": 2048
+  },
+  "groundY": 1900,
+  "H": 1600,
+  "headTopY": 300,
+  "note": "所有武將共用同一組關節座標（畫布像素，朝右 3/4）。體型只改肉與甲的粗細，不改關節。身高差在執行期以整體縮放處理。",
+  "joints": {
+    "head_center": {
+      "x": 1040,
+      "y": 580,
+      "tol": 30
+    },
+    "nose": {
+      "x": 1150,
+      "y": 640,
+      "tol": 30
+    },
+    "neck": {
+      "x": 1030,
+      "y": 880,
+      "tol": 20
+    },
+    "chest": {
+      "x": 1024,
+      "y": 980,
+      "tol": 20
+    },
+    "shoulder_f": {
+      "x": 1120,
+      "y": 925,
+      "tol": 20
+    },
+    "shoulder_b": {
+      "x": 930,
+      "y": 925,
+      "tol": 20
+    },
+    "elbow_f": {
+      "x": 1230,
+      "y": 1080,
+      "tol": 20
+    },
+    "elbow_b": {
+      "x": 820,
+      "y": 1080,
+      "tol": 20
+    },
+    "wrist_f": {
+      "x": 1330,
+      "y": 1180,
+      "tol": 20
+    },
+    "wrist_b": {
+      "x": 715,
+      "y": 1180,
+      "tol": 20
+    },
+    "waist": {
+      "x": 1024,
+      "y": 1130,
+      "tol": 20
+    },
+    "pelvis": {
+      "x": 1024,
+      "y": 1260,
+      "tol": 20
+    },
+    "hip_f": {
+      "x": 1085,
+      "y": 1290,
+      "tol": 20
+    },
+    "hip_b": {
+      "x": 963,
+      "y": 1290,
+      "tol": 20
+    },
+    "knee_f": {
+      "x": 1120,
+      "y": 1580,
+      "tol": 20
+    },
+    "knee_b": {
+      "x": 930,
+      "y": 1580,
+      "tol": 20
+    },
+    "ankle_f": {
+      "x": 1135,
+      "y": 1850,
+      "tol": 20
+    },
+    "ankle_b": {
+      "x": 915,
+      "y": 1850,
+      "tol": 20
+    },
+    "root": {
+      "x": 1024,
+      "y": 1900,
+      "tol": 10
+    },
+    "hair_root": {
+      "x": 960,
+      "y": 420,
+      "tol": 40,
+      "note": "髮尾根部（髮髻後下方），hairtail 圖的根部對齊此點"
+    },
+    "cape_root": {
+      "x": 1010,
+      "y": 900,
+      "tol": 30,
+      "note": "披風掛點（頸後）"
+    }
+  },
+  "grips": {
+    "grip_A": {
+      "x": 1365,
+      "y": 1225,
+      "tol": 12,
+      "note": "前手拳心孔中心"
+    },
+    "grip_B": {
+      "x": 680,
+      "y": 1225,
+      "tol": 12,
+      "note": "後手拳心孔中心"
+    }
+  },
+  "segments": {
+    "head": {
+      "from": "neck",
+      "to": "head_center",
+      "zone": [
+        670,
+        260,
+        1340,
+        900
+      ],
+      "zoneAppliesTo": "core",
+      "neckExtension": {
+        "joint": "neck",
+        "minBelowPx": 48,
+        "maxBelowPx": 64,
+        "maxHalfWidthPx": 64,
+        "rotationTestDeg": 15,
+        "note": "v3.7（2026-10-27）：head 槽以 neck 關節水平線分為 core（線上）與 neck extension（線下）。core 只在 0° 設定姿勢檢 zone＋scopeMarginPx；extension 須向下延伸 minBelowPx～maxBelowPx、左右不超出 neck.x±maxHalfWidthPx，藏入 torso 衣領，以 ±rotationTestDeg 疊圖不露縫驗收。旋轉後 core 移出靜態 zone 屬預期，不計失敗。",
+        "replacesGenericHiddenExtension": true,
+        "replaceNote": "v3.8（2026-10-27）：此關節（parent torso ↔ child head）不再套用 layeredSlots.hiddenExtensionH 的雙側通用延伸檢查；child 側以本規則 minBelowPx～maxBelowPx 驗收，parent 側不設長度門檻，兩側改以 ±rotationTestDeg 旋轉露縫為準。"
+      },
+      "registration": {
+        "pivot": "neck",
+        "gated": [
+          "neck",
+          "head_center"
+        ],
+        "recorded": [
+          "nose"
+        ],
+        "note": "v3.7：頭部以 neck 單點定位、等比縮放；head_center 為閘門（沿用 joints 容差），nose 只記錄實測值不當閘門——Q 版髮量不同，臉在頭區內的高度因武將而異。"
+      },
+      "zoneNote": "v3.19（2026-10-28）：zone 左緣 760→670。R316 分布圖證實核心外 12,064 px 是單一連通區 bbox [681,549,747,835]，為左側鬢髮（正常美術，非殘渣）。新左緣含 scopeMarginPx 12 後為 658，涵蓋 681 並留餘裕。"
+    },
+    "torso": {
+      "from": "pelvis",
+      "to": "neck",
+      "halfWidth": {
+        "slim": [
+          90,
+          120
+        ],
+        "standard": [
+          110,
+          145
+        ],
+        "heavy": [
+          140,
+          190
+        ]
+      },
+      "note": "halfWidth 指肩寬；腰部須比肩窄，手肘內側與腰之間保留 minGapPx"
+    },
+    "upperarm_f": {
+      "from": "shoulder_f",
+      "to": "elbow_f",
+      "halfWidth": {
+        "slim": [
+          38,
+          55
+        ],
+        "standard": [
+          45,
+          65
+        ],
+        "heavy": [
+          60,
+          85
+        ]
+      }
+    },
+    "forearm_f": {
+      "from": "elbow_f",
+      "to": "wrist_f",
+      "halfWidth": {
+        "slim": [
+          32,
+          48
+        ],
+        "standard": [
+          38,
+          55
+        ],
+        "heavy": [
+          50,
+          72
+        ]
+      }
+    },
+    "hand_f": {
+      "center": "grip_A",
+      "radius": [
+        55,
+        80
+      ]
+    },
+    "upperarm_b": {
+      "from": "shoulder_b",
+      "to": "elbow_b",
+      "halfWidth": "同 upperarm_f"
+    },
+    "forearm_b": {
+      "from": "elbow_b",
+      "to": "wrist_b",
+      "halfWidth": "同 forearm_f"
+    },
+    "hand_b": {
+      "center": "grip_B",
+      "radius": [
+        55,
+        80
+      ]
+    },
+    "thigh_f": {
+      "from": "hip_f",
+      "to": "knee_f",
+      "halfWidth": {
+        "slim": [
+          45,
+          62
+        ],
+        "standard": [
+          52,
+          72
+        ],
+        "heavy": [
+          68,
+          95
+        ]
+      }
+    },
+    "shin_f": {
+      "from": "knee_f",
+      "to": "ankle_f",
+      "halfWidth": {
+        "slim": [
+          38,
+          55
+        ],
+        "standard": [
+          45,
+          62
+        ],
+        "heavy": [
+          58,
+          80
+        ]
+      }
+    },
+    "foot_f": {
+      "zone": [
+        1060,
+        1800,
+        1290,
+        1900
+      ],
+      "toeDirection": "right"
+    },
+    "thigh_b": {
+      "from": "hip_b",
+      "to": "knee_b",
+      "halfWidth": "同 thigh_f"
+    },
+    "shin_b": {
+      "from": "knee_b",
+      "to": "ankle_b",
+      "halfWidth": "同 shin_f"
+    },
+    "foot_b": {
+      "zone": [
+        840,
+        1800,
+        1070,
+        1900
+      ],
+      "toeDirection": "right"
+    }
+  },
+  "minGapPx": {
+    "arm_to_torso": 20,
+    "leg_to_leg": 16,
+    "hand_to_any": 16
+  },
+  "status": "v3.1 draft：關節座標未變；新增 bones 階層、hair_root、cape_root、weaponRules",
+  "angles": {
+    "upperarm_from_vertical_deg": [
+      30,
+      40
+    ],
+    "elbow_bend_deg": [
+      8,
+      18
+    ],
+    "thigh_from_vertical_deg": [
+      3,
+      8
+    ],
+    "knee_bend_deg": [
+      0,
+      6
+    ],
+    "fistHoleAxis": "水平，孔朝畫面右方"
+  },
+  "bones": [
+    {
+      "name": "root",
+      "parent": null,
+      "pivotCanvasPx": [
+        1024,
+        1900
+      ]
+    },
+    {
+      "name": "pelvis",
+      "parent": "root",
+      "pivotCanvasPx": [
+        1024,
+        1260
+      ]
+    },
+    {
+      "name": "ik_foot_f",
+      "parent": "root",
+      "pivotCanvasPx": [
+        1135,
+        1850
+      ],
+      "role": "ik_target"
+    },
+    {
+      "name": "ik_foot_b",
+      "parent": "root",
+      "pivotCanvasPx": [
+        915,
+        1850
+      ],
+      "role": "ik_target"
+    },
+    {
+      "name": "torso",
+      "parent": "pelvis",
+      "pivotCanvasPx": [
+        1024,
+        1130
+      ]
+    },
+    {
+      "name": "head",
+      "parent": "torso",
+      "pivotCanvasPx": [
+        1030,
+        880
+      ]
+    },
+    {
+      "name": "cape",
+      "parent": "torso",
+      "pivotCanvasPx": [
+        1010,
+        900
+      ]
+    },
+    {
+      "name": "hair_tail",
+      "parent": "head",
+      "pivotCanvasPx": [
+        960,
+        420
+      ]
+    },
+    {
+      "name": "hair_tail_mid",
+      "parent": "hair_tail",
+      "pivotCanvasPx": [
+        856,
+        540
+      ]
+    },
+    {
+      "name": "hair_tail_tip",
+      "parent": "hair_tail_mid",
+      "pivotCanvasPx": [
+        752,
+        660
+      ]
+    },
+    {
+      "name": "skirt",
+      "parent": "pelvis",
+      "pivotCanvasPx": [
+        1024,
+        1260
+      ]
+    },
+    {
+      "name": "skirt_mid",
+      "parent": "skirt",
+      "pivotCanvasPx": [
+        1024,
+        1412
+      ]
+    },
+    {
+      "name": "skirt_tip",
+      "parent": "skirt_mid",
+      "pivotCanvasPx": [
+        1024,
+        1564
+      ]
+    },
+    {
+      "name": "arm_upper_f",
+      "parent": "torso",
+      "pivotCanvasPx": [
+        1120,
+        925
+      ]
+    },
+    {
+      "name": "arm_lower_f",
+      "parent": "arm_upper_f",
+      "pivotCanvasPx": [
+        1230,
+        1080
+      ]
+    },
+    {
+      "name": "hand_f",
+      "parent": "arm_lower_f",
+      "pivotCanvasPx": [
+        1330,
+        1180
+      ],
+      "note": "樞紐＝拳心孔中心（grip_A／grip_B），不是手腕",
+      "pivotNote": "v3.18（2026-10-28）：hand_f 樞紐由拳心 [1365,1225] 改到實際手腕 joints.wrist_f [1330,1180]。理由：Sparkle v11 實際動作 hand_f 轉到 50.67°，以拳心為樞紐時腕口繞大圓弧，±30° 裂縫 301/245 px、±51° 364/329 px，前臂延伸 48 px 會露在手外約 41.5 px（Codex R313 量測）。weapon 仍掛在 hand_f 下、樞紐維持 [1365,1225]，雙手握點不變。"
+    },
+    {
+      "name": "pauldron_f",
+      "parent": "arm_upper_f",
+      "pivotCanvasPx": [
+        1120,
+        925
+      ]
+    },
+    {
+      "name": "weapon",
+      "parent": "hand_f",
+      "pivotCanvasPx": [
+        1365,
+        1225
+      ],
+      "note": "父骨 hand_f；只能 1 根掛貼圖的骨"
+    },
+    {
+      "name": "weapon_grip_rear",
+      "parent": "weapon",
+      "pivotCanvasPx": [
+        917,
+        1225
+      ],
+      "role": "ik_target（後手握在槍桿上的位置，無貼圖）",
+      "note": "距前手握點 0.28H（雙手間距規則 0.22–0.35H）"
+    },
+    {
+      "name": "arm_upper_b",
+      "parent": "torso",
+      "pivotCanvasPx": [
+        930,
+        925
+      ]
+    },
+    {
+      "name": "arm_lower_b",
+      "parent": "arm_upper_b",
+      "pivotCanvasPx": [
+        820,
+        1080
+      ]
+    },
+    {
+      "name": "hand_b",
+      "parent": "arm_lower_b",
+      "pivotCanvasPx": [
+        680,
+        1225
+      ],
+      "note": "樞紐＝拳心孔中心（grip_A／grip_B），不是手腕"
+    },
+    {
+      "name": "pauldron_b",
+      "parent": "arm_upper_b",
+      "pivotCanvasPx": [
+        930,
+        925
+      ]
+    },
+    {
+      "name": "thigh_f",
+      "parent": "pelvis",
+      "pivotCanvasPx": [
+        1085,
+        1290
+      ]
+    },
+    {
+      "name": "shin_f",
+      "parent": "thigh_f",
+      "pivotCanvasPx": [
+        1120,
+        1580
+      ]
+    },
+    {
+      "name": "foot_f",
+      "parent": "ik_foot_f",
+      "pivotCanvasPx": [
+        1135,
+        1850
+      ]
+    },
+    {
+      "name": "thigh_b",
+      "parent": "pelvis",
+      "pivotCanvasPx": [
+        963,
+        1290
+      ]
+    },
+    {
+      "name": "shin_b",
+      "parent": "thigh_b",
+      "pivotCanvasPx": [
+        930,
+        1580
+      ]
+    },
+    {
+      "name": "foot_b",
+      "parent": "ik_foot_b",
+      "pivotCanvasPx": [
+        915,
+        1850
+      ]
+    }
+  ],
+  "bonesNote": "v3.1：骨架階層唯一來源。名稱、父子、樞紐（畫布像素，y 向下）兩邊工具都必須完全一致；Spine 輸出時換算成 y 向上、root 在 (1024,1900)。",
+  "weaponRules": {
+    "buttAboveGround": true,
+    "twoHandGripSpacingH": [
+      0.22,
+      0.35
+    ],
+    "note": "任何一格槍尾不得低於地面線；雙手持槍段兩手間距 0.22–0.35H",
+    "buttGroundToleranceH": 0.01,
+    "twoHandGripSpacingAppliesTo": "animation",
+    "spacingNote": "twoHandGripSpacingH 只管動畫影格（後手 IK 目標 weapon_grip_rear）；setup pose 的 grip_A–grip_B 固定錨點（685px≈0.428H）是分件圖的雙手位置，不受此範圍限制。動畫中後手沿槍桿滑到 0.22–0.35H。v3.6（2026-10-27）。",
+    "gripSampleHalfWidthPx": 32,
+    "gripSampleNote": "v3.17（2026-10-28）：weaponGripOnShaft 以每個握點為中心、沿槍桿方向半寬 32 px（0.02H，對齊 gripRegistration 距離門檻）量測；範圍內每欄 alpha 厚度須落在木桿自身中位數 ±30%。取代先前估計的拳頭半徑 50 px。"
+  },
+  "shoulderOverlapZone": {
+    "joints": [
+      "shoulder_f",
+      "shoulder_b"
+    ],
+    "radiusH": 0.06,
+    "note": "以肩關節為圓心、半徑 0.06H（H=1600 時 96px）內允許肩甲與軀幹前後重疊，不要求 arm_to_torso 透明縫；圈內屬上臂膠囊者歸手臂。圈外至手腕全段仍須 ≥ minGapPx.arm_to_torso。切圖工具須為圈內被肩甲遮住的軀幹補底。",
+    "parentSideExtensionWaivedWhen": "pauldron",
+    "waiverNote": "肩關節的父側（torso）隱藏延伸 ≥hiddenExtensionH 規則：同側 pauldron 槽存在且其 alpha 蓋住肩關節（≤20px）時豁免，改由含 pauldron 的旋轉露縫檢查把關。子側 arm_upper 的延伸仍須 ≥hiddenExtensionH。v3.6（2026-10-27）。"
+  },
+  "layeredSlots": {
+    "names": [
+      "pelvis",
+      "torso",
+      "head",
+      "cape",
+      "hair_tail",
+      "skirt",
+      "arm_upper_f",
+      "arm_lower_f",
+      "hand_f",
+      "pauldron_f",
+      "weapon",
+      "arm_upper_b",
+      "arm_lower_b",
+      "hand_b",
+      "pauldron_b",
+      "thigh_f",
+      "shin_f",
+      "foot_f",
+      "thigh_b",
+      "shin_b",
+      "foot_b"
+    ],
+    "canvas": "與本檔 canvas 相同（2048²），每槽一張全畫布透明 PNG，原位不裁切",
+    "hiddenExtensionH": 0.03,
+    "rotationTestDeg": 30,
+    "jointGeometry": {
+      "rotationPivot": "childBonePivot",
+      "scopeCapsuleAxis": "boneToChildBonePivot",
+      "hiddenExtensionFrom": "childBonePivot",
+      "note": "v3.12（2026-10-27）：旋轉檢查、隱藏延伸、範圍膠囊一律以 bones[].pivotCanvasPx 為準（Spine 實際繞此點旋轉），joints 只用於姿勢容差。手部骨點即拳心握點（grip_A／grip_B），比 wrist 遠約 56 px；前臂膠囊軸改為 arm_lower 骨點→hand 骨點，延伸須越過 hand 骨點 ≥ hiddenExtensionH×H，形狀為沿軸圓頭短樁，±rotationTestDeg 繞 hand 骨點旋轉後不得露在 hand ∪ weapon 之外。其他關節的 joints 與骨點重合，結果不變。"
+    },
+    "rotationCrack": {
+      "maxWidthPx": 12,
+      "gate": {
+        "referenceDisplayHeightPx": 360,
+        "maxCrackAreaDisplayPx2": 4,
+        "derivedMaxCrackCanvasPx": 79,
+        "note": "v3.13（2026-10-27）：戰場顯示高約 180 px，取 2 倍餘裕 360 px 為參考。jointCrackPx 正負角度各 ≤ maxCrackAreaDisplayPx2 ×(H／referenceDisplayHeightPx)² ＝ 4 ×(1600／360)² ≈ 79 canvas px。程式須由 H 與本節數值計算，不可寫死 79。立繪特寫不播骨架動畫，不適用。",
+        "promoted": true,
+        "promotedNote": "v3.16（2026-10-27）：擬議閘門（裂縫量＋覆蓋規則）升為正式 rotation_leak 判定，舊的全半徑露縫只留報告不擋。理由：AG-28～34 逐步驗證，R299 候選 20 關節在擬議閘門下全數判讀與人工看圖一致。",
+        "ownerApproved": "2026-10-27 21:40 使用者確認 360 px 參考顯示高照用"
+      },
+      "note": "v3.11（2026-10-27）：旋轉露縫只認『片與片之間的窄裂縫』：在 check_radius 圓盤內，對旋轉後 parent ∪ child ∪ 遮蔽槽做 maxWidthPx 閉運算，閉運算補上、原本透明的像素；再扣掉 0° 時同樣算法已存在的天然凹口與握點拳孔。子件轉走後留下的空位是正常動作，不算縫。"
+    },
+    "jointOverrides": {
+      "weapon": {
+        "rigid": true,
+        "note": "與 hand_f 剛性連接，不做旋轉露縫，只檢握點"
+      },
+      "pauldron_f": {
+        "rotationTestDeg": 15,
+        "detachedChild": true,
+        "detachedChildNote": "v3.11：此子件是掛件，切圖不必延伸到樞紐，免核心覆蓋率要求；仍檢旋轉裂縫。R292 實測樞紐距最近像素：hair_tail 83.6 px、pauldron_b 72.7 px。"
+      },
+      "pauldron_b": {
+        "rotationTestDeg": 15,
+        "detachedChild": true,
+        "detachedChildNote": "v3.11：此子件是掛件，切圖不必延伸到樞紐，免核心覆蓋率要求；仍檢旋轉裂縫。R292 實測樞紐距最近像素：hair_tail 83.6 px、pauldron_b 72.7 px。"
+      },
+      "foot_f": {
+        "parent": "shin_f",
+        "note": "foot 骨父為 ik_foot，分槽關節改接 shin"
+      },
+      "foot_b": {
+        "parent": "shin_b"
+      },
+      "hair_tail": {
+        "detachedChild": true,
+        "detachedChildNote": "v3.11：此子件是掛件，切圖不必延伸到樞紐，免核心覆蓋率要求；仍檢旋轉裂縫。R292 實測樞紐距最近像素：hair_tail 83.6 px、pauldron_b 72.7 px。"
+      },
+      "torso": {
+        "parentSideOccluders": [
+          "skirt"
+        ],
+        "parentSideOccludersNote": "v3.11：腰部樞紐由 pelvis 側的 skirt 遮住（R286 方案 A：pelvis 藏在裙下）。parentSideOccluders 留在 0° 不跟 child 轉，算入 parent 側覆蓋與裂縫判斷。"
+      },
+      "arm_upper_f": {
+        "rotationOccluders": [
+          "pauldron_f"
+        ],
+        "rotationOccludersNote": "v3.10（2026-10-27）：肩甲為上臂子骨、同樞紐、畫在上臂之前，±rotationTestDeg 檢查時以肩甲槽 alpha 一併視為遮蔽。R292 實測前肩輪廓內透光縫 27/35 px → 0/0 px（肩甲蓋掉 487 px）。"
+      },
+      "arm_upper_b": {
+        "rotationOccluders": [
+          "pauldron_b"
+        ],
+        "rotationOccludersNote": "v3.10（2026-10-27）：肩甲為上臂子骨、同樞紐、畫在上臂之前，±rotationTestDeg 檢查時以肩甲槽 alpha 一併視為遮蔽。R292 實測前肩輪廓內透光縫 27/35 px → 0/0 px（肩甲蓋掉 487 px）。"
+      },
+      "hand_f": {
+        "rotationOccluders": [
+          "weapon"
+        ],
+        "rotationOccludersNote": "v3.9：握點拳孔在 ±rotationTestDeg 檢查時以 weapon 槽 alpha 一併視為遮蔽（持槍時槍桿穿過拳孔）。三片聯集後仍露出的像素才算關節縫。非持槍時拳孔外露屬設計，不算關節縫。"
+      },
+      "hand_b": {
+        "rotationOccluders": [
+          "weapon"
+        ],
+        "rotationOccludersNote": "v3.9：握點拳孔在 ±rotationTestDeg 檢查時以 weapon 槽 alpha 一併視為遮蔽（持槍時槍桿穿過拳孔）。三片聯集後仍露出的像素才算關節縫。非持槍時拳孔外露屬設計，不算關節縫。"
+      }
+    },
+    "note": "21 槽＝bones 去掉 root、ik_*、weapon_grip_rear、*_mid、*_tip；槽名即骨名，動作庫可直接共用。每個關節兩側部件須畫出被遮擋的延伸，至少越過關節 hiddenExtensionH×H；關節 ±rotationTestDeg 旋轉不得露縫。cape／skirt／hair_tail 可為空槽。runtime 再裁成圖集並附 offset/pivot manifest。",
+    "scopeMarginPx": 12,
+    "gripTolerancePx": 12,
+    "drawOrder": [
+      "cape",
+      "hair_tail",
+      "arm_upper_b",
+      "arm_lower_b",
+      "hand_b",
+      "pauldron_b",
+      "thigh_b",
+      "shin_b",
+      "foot_b",
+      "pelvis",
+      "thigh_f",
+      "shin_f",
+      "foot_f",
+      "skirt",
+      "torso",
+      "head",
+      "weapon",
+      "arm_upper_f",
+      "arm_lower_f",
+      "hand_f",
+      "pauldron_f"
+    ],
+    "drawOrderNote": "由後到前。遠側（_b）整條手臂與 pauldron_b 都在 torso 後；近側肩甲蓋住近側上臂。雙手持槍時後手在 torso 後、槍在 torso 前，此類遮擋由動畫的 drawOrder 關鍵格調整，不改本預設。v3.6（2026-10-27）。",
+    "scopeGate": {
+      "mode": "advisory",
+      "looseIslandMinAreaPx": 16,
+      "note": "v3.14（2026-10-27）：R301 量測 19 槽中 12 槽 scope_capsule_bounds 超過 1%（含已驗收的 hand_f、arm_upper_f），甲片與 Q 版剪影本來就寬於標準膠囊，此門檻無法區分好壞。改為只報告不擋（advisory）：報告仍列各槽超界百分比。擋的條件改為：(1) 與主體不相連的 alpha 小島，面積 ≥ looseIslandMinAreaPx 且位在 scope 外者 FAIL；< looseIslandMinAreaPx（戰場 360 px 參考下 < 1 顯示像素）只列清單；(2) rotationCrack 與 hiddenExtension 照舊。不加逐槽例外。",
+      "designedPieceMinAreaPx": 400,
+      "islandAreaMeasure": "wholeComponent",
+      "noteV315": "v3.15（2026-10-27）：R299 預掃發現 arm_lower_f、arm_upper_f、hand_f、thigh_f、thigh_b 有 1,464～23,726 px 的不相連形狀，屬甲片／手指等設計拆分，不是雜片。小島面積以整個連通區計（wholeComponent）。分三級：< looseIslandMinAreaPx 只列清單；looseIslandMinAreaPx ≤ 面積 < designedPieceMinAreaPx 且有像素在 scope 外 → FAIL（游離雜片）；≥ designedPieceMinAreaPx → 視為設計分塊，不擋，報告列出供人工看一次。400 canvas px 在 360 px 參考顯示下約 20 顯示像素²。"
+    },
+    "coverageRule": {
+      "childAloneSufficientPct": 90,
+      "note": "v3.14（2026-10-27）：(1) 有握孔的關節（gripHoleSource 為 enclosedHole 或 radiusFallback，即 arm_lower_*_to_hand_*）覆蓋條件一律標 notApplicable，只看裂縫：手繞握點轉，握點永遠有槍桿穿過，可見縫由含 weapon 遮蔽的裂縫檢查負責。(2) 若 child 側（含 rotationOccluders）在 ±rotationTestDeg 各自蓋住核心 ≥ childAloneSufficientPct%，且裂縫達標，parent 覆蓋不足不擋，報告標 childAloneSufficient（pelvis_to_torso 用）。",
+      "gripJointCoverage": "notApplicable",
+      "hiddenExtensionWaivers": {
+        "childAloneSufficient": "parentExtensionNotRequired",
+        "gripJoint": "advisoryWhenCrackPasses",
+        "note": "v3.16（2026-10-27）：(1) 關節標 childAloneSufficient 時，parent 側隱藏延伸不要求（pelvis_to_torso：軀幹自己蓋住核心 100%）。(2) 握孔關節（arm_lower_*_to_hand_*）隱藏延伸改為只報告，條件是該關節裂縫達標；裂縫不達標時照舊要求延伸。child 側與其他關節不變。",
+        "rigidAttachment": "notApplicable",
+        "rigidNote": "v3.19（2026-10-28）：runtime 為 rigid=true 的掛點（例如 hand_f→weapon）父子同轉、無相對旋轉，隱藏延伸與旋轉裂縫均不適用，標 NOT_APPLICABLE、不擋驗收。握點位置仍由 gripRegistration 與 weaponGripOnShaft 檢查。"
+      },
+      "extensionQuantizationTolPx": 1,
+      "extensionQuantizationNote": "v3.20（2026-10-28）：隱藏延伸長度比較時容許 1 px 像素格量化誤差（例如要求 48 px，量得 ≥47 px 即通過）。理由：Codex R317 證明 R48 圓內 45° 方向最大可達投影為 47.376 px，下一格點 (34,34) 投影 48.083 px 但半徑也超出 R48。幾何像素仍不得超出允許半徑，半徑上限不放寬。",
+      "extensionMeasureOn": "mainComponent",
+      "extensionMeasureNote": "v3.22（2026-10-28）：隱藏延伸與核心覆蓋只量該槽主連通區（alpha >= 128 最大 8 鄰接連通區，與 AG-40 握點一致），游離碎片不計。起因：R324 r40 三處大腿延伸 68 px 的最大投影點全落在 R320 要刪的游離方條上，主體實際只有 31～40 px。"
+    },
+    "gripRule": {
+      "modes": [
+        "hole",
+        "occludingFist"
+      ],
+      "occludingFistAppliesTo": "slotsDrawnAboveWeapon",
+      "occludingFist": {
+        "gripInsideMainComponent": true,
+        "minInsetPx": 12,
+        "shaftExitSearchPx": 160,
+        "visibleHoleNearGrip": "advisory"
+      },
+      "note": "v3.21（2026-10-28）：drawOrder 在 weapon 之後的手槽（目前為 hand_f）可改用 occludingFist：fistHoleAxis 為水平、朝畫面右方，正視角看不到拳孔，槍桿在拳頭範圍內應被手指完全蓋住，不必在 alpha 挖透明孔。判定：(1) 握點落在該槽主連通區（alpha >= 128）內；(2) 由握點沿 8 方向各走 minInsetPx 仍在主連通區內（握點不在拳緣）；(3) 由握點沿槍桿軸向兩側，各在 shaftExitSearchPx 內找到未被該手槽蓋住的 weapon 像素（槍桿從拳頭兩側穿出）。hole 或 occludingFist 任一成立即通過。occludingFist 模式下握點周圍 40 px 內的透明孔只列 ADVISORY 提示（看起來像破洞）。畫在 weapon 之前的手槽（hand_b）維持 hole 模式。起因：R318 v4 為了過 hole 判定在拳心挖 26×20 px 孔，畫面讀成破洞；v5 純旋轉的拳頭看起來像握持，卻因無孔判 FAIL。"
+    }
+  },
+  "standingCenter": 1024,
+  "standingCenterTol": 25,
+  "weaponAnchors": {
+    "status": "advisory",
+    "note": "v3.23（2026-10-29）：v3.23 建議欄位；僅報告，不作正式擋關。待第二把武器完成動作、方向與換裝驗證並由美術總監審核後再決定升級。",
+    "coordinateSpace": {
+      "origin": "original-image-top-left",
+      "xAxis": "right",
+      "yAxis": "down",
+      "unit": "pixel",
+      "note": "記錄原始圖片尺寸；裁切、縮放、atlas 打包旋轉和引擎座標轉換須可還原。"
+    },
+    "requiredMarkers": [
+      "grip_A",
+      "grip_B",
+      "tip"
+    ],
+    "markerMeaning": {
+      "grip_A": "前手握點，作為武器定位點。",
+      "grip_B": "武器上後手參考點，用於檢查滑動範圍與槍桿接觸，不參與剛體定位。",
+      "tip": "有效刃尖；與 grip_A 決定武器方向。"
+    },
+    "placement": {
+      "translationAnchor": "grip_A",
+      "directionFrom": "grip_A",
+      "directionTo": "tip",
+      "frontGripTolerancePx": 12,
+      "frontGripToleranceReferenceH": 1600,
+      "rearGripConstraint": "依 weaponRules.twoHandGripSpacingH 動畫範圍及 v3.17 weaponGripOnShaft 量測；setup pose 不適用動畫範圍。",
+      "missingMarkerPolicy": "report-invalid-do-not-infer",
+      "degenerateDirectionPolicy": "report-invalid-do-not-infer"
+    },
+    "scale": {
+      "mode": "uniform",
+      "default": 1.0,
+      "perWeaponFixed": true,
+      "animatedScaleAllowed": false,
+      "nonUniformAllowed": false,
+      "note": "比例與數值由美術裁定。"
+    },
+    "assetFields": [
+      "imageWidth",
+      "imageHeight",
+      "grip_A",
+      "grip_B",
+      "tip",
+      "uniformScale",
+      "markerReviewStatus"
+    ],
+    "validationNote": "逐格驗證前手握點、後手沿槍桿滑動、刃尖及特效位置；檢查鏡像、遮擋、裝備切換與缺點負例。傷害判定依遊戲戰鬥事件。"
+  }
+}
