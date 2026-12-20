@@ -74,6 +74,8 @@ export interface ListingBoardRosterEntry {
 export function buildListingBoardLabels(
     roster: readonly ListingBoardRosterEntry[],
     t: ListingBoardTranslate,
+    /** i18n 查無時的退回品名（例如成品表內建的 zh-TW 名稱）；查無回 undefined */
+    fallbackItemName?: (itemId: string) => string | undefined,
 ): ListingBoardLabels {
     const names = new Map<string, string>();
     for (const entry of roster) {
@@ -84,7 +86,7 @@ export function buildListingBoardLabels(
         itemName: (itemId) => {
             const key = `life.shop_game.item.${itemId}`;
             const s = t(key);
-            return s === key ? undefined : s;
+            return s === key ? fallbackItemName?.(itemId) : s;
         },
     };
 }

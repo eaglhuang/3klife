@@ -121,6 +121,14 @@ export function createLifeListingBoardModelSuite(): TestSuite {
         assert.equals(params.unknownItemLabel, screen.view.rows[0].itemLabel);
     });
 
+    suite.test('品名退回：i18n 查無時用 fallbackItemName，仍查無回 undefined', () => {
+        const t = (k: string): string => k;
+        const labels = buildListingBoardLabels([], t, (id) => (id === 'ITEM_GOOD_SMITHING' ? '精鐵軍械' : undefined));
+        assert.equals('精鐵軍械', labels.itemName('ITEM_GOOD_SMITHING'));
+        assert.equals(undefined, labels.itemName('ITEM_X'));
+        assert.equals(undefined, buildListingBoardLabels([], t).itemName('ITEM_GOOD_SMITHING'));
+    });
+
     suite.test('輸入不被修改', () => {
         const input = [listing({ id: 'b' }), listing({ id: 'a' })];
         const snapshot = JSON.stringify(input);

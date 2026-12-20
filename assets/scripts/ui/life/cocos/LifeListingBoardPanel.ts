@@ -12,6 +12,7 @@
 import { _decorator, Color, Component, Label, Node, UITransform } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import { isApiFail } from '../../../shared/api/ApiProtocol';
+import { DEFAULT_LIFE_GOODS } from '../../../core/economy/LifeProductStock';
 import { buildListingBoardLabels, buildListingBoardScreen, formatListingRowText, type ListingBoardQueryResult, type ListingBoardTranslate } from '../LifeListingBoardModel';
 import { parseMarketListingBoardParams } from '../../../core/economy/MarketListingBoard';
 import { PLAYER_SELLER_ID } from '../../../core/economy/PlayerMarketListing';
@@ -58,6 +59,12 @@ const LISTING_VISIBLE_ROWS = 6;
 
 const { ccclass } = _decorator;
 
+/** 成品道具 id（ITEM_GOOD_SMITHING）→ 成品表內建 zh-TW 名；i18n 沒有品名時的退回（PROG-2-12510 後續） */
+function productNameOfItem(itemId: string): string | undefined {
+    const good = DEFAULT_LIFE_GOODS.get(itemId.replace(/^ITEM_/, '').toLowerCase());
+    return good?.name?.['zh-TW'];
+}
+
 @ccclass('LifeListingBoardPanel')
 export class LifeListingBoardPanel extends Component {
     private t: ListingBoardTranslate = (k) => k;
@@ -101,7 +108,7 @@ export class LifeListingBoardPanel extends Component {
         const params = parseMarketListingBoardParams(boardJson);
         const t = this.t;
         // 武將名由名冊（session.roster）查；查無時模型改用通用稱呼，不露出內部 id
-        const labels = buildListingBoardLabels(services().session.roster, t);
+        const labels = buildListingBoardLabels(services().session.roster, t, productNameOfItem);
         const screen = buildListingBoardScreen(data, labels, params, t, LISTING_VISIBLE_ROWS);
 
         this.summaryLb.string = screen.summaryText;
