@@ -1,0 +1,26 @@
+{
+  "_status": "provisional — PM 暫定，待定案",
+  "hanchiPerformance": {
+    "participantAllStatBonus": 2,
+    "championAllStatBonus": 5,
+    "championMark": "shiming",
+    "entriesPerSeason": 1
+  },
+  "relationship": {
+    "encounterGainWithMark": 10,
+    "unlockThreshold": 50,
+    "cap": 100,
+    "famousMarkEncounterGain": 20
+  },
+  "nationalContest": {
+    "rounds": 3,
+    "drawFromSkills": 3,
+    "sameSkillBonusPct": 10,
+    "rankingPoints": { "participate": 1, "top3": 3, "champion": 5 },
+    "qualifyToNationalTop": 8,
+    "championAllStatBonus": 3,
+    "rewardReviewerAllStatBonusSameState": 1,
+    "homeCityCommerceReputationPct": 5
+  },
+  "eligibility": { "minAge": 18 }
+}

@@ -1,0 +1,103 @@
+{
+  "task": "docs/lotus-talent-fair-1220",
+  "requests": [
+    {
+      "key": "ui.hanchi.title",
+      "zhTW": "荷池才藝會",
+      "screen": "hanchi",
+      "maxWidth": 6,
+      "note": "荷池才藝會（州級季賽）活動名稱，標題列用。"
+    },
+    {
+      "key": "ui.natcontest.title",
+      "zhTW": "全國才女大會",
+      "screen": "natcontest",
+      "maxWidth": 8,
+      "note": "全國才女大會（年度冬季決賽）活動名稱，標題列用。"
+    },
+    {
+      "key": "ui.hanchi.skill.qin",
+      "zhTW": "琴",
+      "screen": "hanchi",
+      "maxWidth": 1,
+      "note": "六藝之一：琴。單字。"
+    },
+    {
+      "key": "ui.hanchi.skill.qi",
+      "zhTW": "棋",
+      "screen": "hanchi",
+      "maxWidth": 1,
+      "note": "六藝之一：棋。單字。"
+    },
+    {
+      "key": "ui.hanchi.skill.shu",
+      "zhTW": "書",
+      "screen": "hanchi",
+      "maxWidth": 1,
+      "note": "六藝之一：書。單字。"
+    },
+    {
+      "key": "ui.hanchi.skill.hua",
+      "zhTW": "畫",
+      "screen": "hanchi",
+      "maxWidth": 1,
+      "note": "六藝之一：畫。單字。"
+    },
+    {
+      "key": "ui.hanchi.skill.wu",
+      "zhTW": "舞",
+      "screen": "hanchi",
+      "maxWidth": 1,
+      "note": "六藝之一：舞。單字。"
+    },
+    {
+      "key": "ui.hanchi.skill.cha",
+      "zhTW": "茶",
+      "screen": "hanchi",
+      "maxWidth": 1,
+      "note": "六藝之一：茶（茶藝）。單字。"
+    },
+    {
+      "key": "ui.hanchi.result.announce",
+      "zhTW": "{0}季荷池才藝會結果",
+      "screen": "hanchi",
+      "maxWidth": 14,
+      "note": "季賽結果公告標題。{0} = 季數。"
+    },
+    {
+      "key": "ui.natcontest.result.announce",
+      "zhTW": "{0}年全國才女大會結果",
+      "screen": "natcontest",
+      "maxWidth": 14,
+      "note": "全國賽結果公告標題。{0} = 年份。"
+    },
+    {
+      "key": "ui.hanchi.mark.shiming",
+      "zhTW": "識得",
+      "screen": "hanchi",
+      "maxWidth": 2,
+      "note": "季魁首取得的「識得」標記名。"
+    },
+    {
+      "key": "ui.natcontest.mark.famousRenown",
+      "zhTW": "名動天下",
+      "screen": "natcontest",
+      "maxWidth": 4,
+      "note": "全國魁首「天下才女」的「識得」升級後的標記名。"
+    },
+    {
+      "key": "ui.natcontest.title.champion",
+      "zhTW": "天下才女",
+      "screen": "natcontest",
+      "maxWidth": 4,
+      "note": "全國魁首稱號。"
+    },
+    {
+      "key": "ui.hanchi.hint.bondThreshold",
+      "zhTW": "結識度達 {0} 可結緣",
+      "screen": "hanchi",
+      "maxWidth": 12,
+      "note": "相遇結緣提示。{0} = 結緣門檻（目前 50，暫定值，待 PM 定案）。"
+    }
+  ]
+}
