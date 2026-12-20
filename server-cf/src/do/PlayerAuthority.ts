@@ -35,7 +35,10 @@ import { SqlSaveStore, type SnapshotRow } from './ports/SqlSaveStore';
 import { decideConfigVer, loadConfigVersions } from '../commands/ConfigVersions';
 import { COMMAND_ARCHIVE_BATCH, DEFAULT_RETENTION, commandArchiveCutoff, commandArchiveKey, type RetentionPolicy } from '../retention/Retention';
 import { DEFAULT_COMMAND_POLICY, judgeBatch, refillCredit, type BatchAdjustment, type BatchAnomaly, type CommandPolicy } from '../commands/BatchJudge';
-import { DEFAULT_REPLAY_POLICY, runReplays, selectForReplay, type ReplayItem, type ReplayPolicy, type ReplayVerdict } from '../commands/ReplayRunner';
+import { DEFAULT_REPLAY_POLICY, runReplays, selectForReplay, type ReplayContext, type ReplayItem, type ReplayPolicy, type ReplayVerdict } from '../commands/ReplayRunner';
+import { loadServerConfig } from '../config/ServerConfig';
+import { planServerRoll } from '../commands/ServerGacha';
+import { rewardTierContext, type ServerConfigBundle } from '../../../assets/scripts/shared/api/ServerConfigBundle';
 import { COMMAND_BATCH_MAX, DEFAULT_SEED_BATCH_COUNT, SEED_BATCH_MAX, type CommandBatchResponse, type SeedBatchResponse, type CommandRecord, type DialogueLookupResponse } from '../../../assets/scripts/shared/api/ServerProtocol';
 import { RULE_VER } from '../../../assets/scripts/shared/api/RuleVersion';
 import { deriveLocalSeed } from '../../../assets/scripts/shared/api/LocalSeed';
@@ -188,9 +191,10 @@ export class PlayerAuthority extends DurableObject<Env> {
         const hit = this.idemHit(idemKey, now);
         if (hit) return { ...hit, reqId: req.reqId, replayed: true, errorCode: 'E101' } as ApiResult;
 
-        if (!SERVER_A_COMMANDS.includes(cmd)) return fail(API_ERRORS.MAINTENANCE, `${cmd} 尚未開放`);
+        if (!SERVER_A_COMMANDS.includes(cmd) && cmd !== 'reward.roll') return fail(API_ERRORS.MAINTENANCE, `${cmd} 尚未開放`);
         const wallet = this.wallet();
         if (PAID_CURRENCIES.some(c => wallet.balance(c) < 0)) return fail(API_ERRORS.PAYMENT_LOCKED, '付費貨幣為負，付費功能鎖定中');
+        if (cmd === 'reward.roll') return this.serverRoll(req.reqId, a, idemKey, typeof body.configVer === 'string' ? body.configVer : '', now);
 
         wallet.ref = { reason: `${cmd}:${typeof a.reason === 'string' ? a.reason : ''}`, refKind: 'cmd', refId: idemKey };
         const request: ApiRequest = {
@@ -213,6 +217,43 @@ export class PlayerAuthority extends DurableObject<Env> {
         return out;
     }
 
+    /**
+     * 伺服器抽 gems 池（PROG-2-12527）：照配表包價格扣 gems、伺服器種子與保底抽、寫 server_grant。
+     * 先算好抽取結果（純函式）再扣款，扣款成功才寫保底與紀錄，避免扣了錢沒結果。
+     */
+    private async serverRoll(reqId: string, args: Record<string, unknown>, idemKey: string, configVer: string, now: number): Promise<ApiResult> {
+        const sql = this.ctx.storage.sql;
+        const fail = (def: ApiErrorDef, message: string) => this.failResult(reqId, def, message, now);
+        const pity: Record<string, number> = {};
+        for (const row of sql.exec<{ counter_key: string; value: number }>('SELECT counter_key, value FROM reward_pity').toArray()) pity[row.counter_key] = Number(row.value);
+        const seedHex = randomHex(32);
+        const decision = planServerRoll(args, await loadServerConfig(this.env, configVer), pity, seedHex);
+        if (!decision.ok) return fail(decision.err, decision.message);
+        const plan = decision.plan;
+        if (sql.exec('SELECT 1 FROM server_grant WHERE grant_key = ?', plan.grantKey).toArray().length > 0) {
+            return fail(API_ERRORS.INVALID_SCHEMA, 'grantKey 已經用過');
+        }
+        const wallet = this.wallet();
+        wallet.ref = { reason: `reward.roll:${plan.poolId}`, refKind: 'cmd', refId: idemKey };
+        if (!wallet.spend('gems', plan.cost)) return fail(API_ERRORS.INSUFFICIENT_BALANCE, `gems 不足，需要 ${plan.cost}`);
+        for (const [key, value] of Object.entries(plan.pityAfter)) {
+            sql.exec('INSERT INTO reward_pity (counter_key, value) VALUES (?, ?) ON CONFLICT(counter_key) DO UPDATE SET value = excluded.value', key, value);
+        }
+        sql.exec(
+            'INSERT INTO server_grant (grant_key, pool_id, count, cost_gems, seed_hex, config_ver, items_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+            plan.grantKey, plan.poolId, plan.count, plan.cost, seedHex, configVer, JSON.stringify(plan.items), now,
+        );
+        const balance = wallet.balance('gems');
+        const result = { grantKey: plan.grantKey, poolId: plan.poolId, count: plan.count, spent: { gems: plan.cost }, items: plan.items, pities: plan.pities, balance: { gems: balance } };
+        const aRev = this.bumpMeta('a_rev');
+        const out: ApiOk = {
+            ...this.okResult(reqId, result, now, this.metaInt('save_rev'), aRev),
+            delta: [{ path: '/gachaWallet/gems', op: 'replace', value: balance }],
+        } as ApiOk;
+        sql.exec('INSERT INTO idempotency (idem_key, response_json, created_at) VALUES (?, ?, ?)', idemKey, JSON.stringify(out), now);
+        return out;
+    }
+
     // ── 命令批次（B 級，PROG-2-11669） ──
 
     private async commands(req: AuthorityRequest): Promise<CommandBatchResponse | ApiResult> {
@@ -232,7 +273,14 @@ export class PlayerAuthority extends DurableObject<Env> {
         const credit = refillCredit(parseCredit(this.getMeta('rate_credit')), lastAt, now, policy);
         const ackedSeq = this.metaInt('cmd_acked_seq');
         const configRows = await loadConfigVersions(this.env.DB);
-        const judged = judgeBatch({ commands: commands as CommandRecord[], ackedSeq, credit, policy, serverNow: now, configStatus: v => decideConfigVer(v, configRows) });
+        // 獎池幣別決定 reward.roll 的級別（免費池 B 級進重演、付費池 A 級），依命令的配表版本查（PROG-2-12525）
+        const bundles = new Map<string, ServerConfigBundle | null>();
+        for (const c of commands as CommandRecord[]) {
+            const ver = typeof c?.configVer === 'string' ? c.configVer : '';
+            if (c?.name === 'reward.roll' && !bundles.has(ver)) bundles.set(ver, await loadServerConfig(this.env, ver));
+        }
+        const tierContextOf = (r: CommandRecord) => rewardTierContext(() => bundles.get(r.configVer)?.reward ?? null);
+        const judged = judgeBatch({ commands: commands as CommandRecord[], ackedSeq, credit, policy, serverNow: now, configStatus: v => decideConfigVer(v, configRows), tierContextOf });
         if (judged.errorCode === API_ERRORS.INVALID_SCHEMA.code) return fail(API_ERRORS.INVALID_SCHEMA, '命令格式錯誤或序號不連續');
 
         const hour = Math.floor(now / 3_600_000) * 3_600_000;
@@ -253,7 +301,7 @@ export class PlayerAuthority extends DurableObject<Env> {
             this.setMeta('rate_credit', JSON.stringify(judged.credit));
             this.setMeta('rate_credit_at', String(now));
         });
-        const replayAdjusted = this.replayBatch(judged.rows, now);
+        const replayAdjusted = await this.replayBatch(judged.rows, now);
         for (const a of [...judged.anomalies, ...replayAdjusted.anomalies]) {
             await this.env.DB.prepare('INSERT INTO anomaly_log (player_id, code, detail_json, created_at) VALUES (?, ?, ?, ?)')
                 .bind(req.playerId, a.code, JSON.stringify(a.detail), now).run();
@@ -278,8 +326,8 @@ export class PlayerAuthority extends DurableObject<Env> {
      * 預發種子檢查（SRV-01 第 6.1 節）＋抽樣重演（第 4.1 節）。回本批要追加的異常與 adjusted；
      * 超過 CPU 預算的命令標 pending_replay，由 alarm 接著跑。
      */
-    private replayBatch(rows: readonly { seq: number; record: CommandRecord; status: string; reason?: string }[], now: number):
-        { anomalies: BatchAnomaly[]; adjusted: BatchAdjustment[]; pending: boolean } {
+    private async replayBatch(rows: readonly { seq: number; record: CommandRecord; status: string; reason?: string }[], now: number):
+        Promise<{ anomalies: BatchAnomaly[]; adjusted: BatchAdjustment[]; pending: boolean }> {
         const sql = this.ctx.storage.sql;
         const anomalies: BatchAnomaly[] = [];
         const seeds = new Map<number, string | number>();
@@ -315,11 +363,39 @@ export class PlayerAuthority extends DurableObject<Env> {
         const picked = selectForReplay(rows as Parameters<typeof selectForReplay>[0], { policy: this.replayPolicy, full, random: this.random })
             .filter(r => !badSeed.has(r.seq));
         const items: ReplayItem[] = picked.map(r => ({ record: r.record, seed: seeds.get(r.seq) }));
-        const run = runReplays(items, this.replayPolicy.cpuBudgetMs);
+        // 有狀態重演（保底）要照序號：前面還有排隊的重演，這批全部排到後面（PROG-2-12525）
+        const queued = sql.exec<{ n: number }>("SELECT COUNT(*) AS n FROM command_log WHERE status = 'pending_replay'").one().n;
+        const ctx = await this.replayContext(items);
+        const run = queued > 0
+            ? { verdicts: [] as ReplayVerdict[], pending: items.map(i => i.record.seq) }
+            : runReplays(items, this.replayPolicy.cpuBudgetMs, undefined, ctx);
+        this.saveRewardPity(ctx.pity);
         for (const seq of run.pending) sql.exec("UPDATE command_log SET status = 'pending_replay' WHERE seq = ?", seq);
         const adjusted: BatchAdjustment[] = [];
         for (const v of this.applyVerdicts(run.verdicts, now, anomalies)) adjusted.push({ seq: v.seq, reason: API_ERRORS.REPLAY_MISMATCH.code });
         return { anomalies, adjusted: this.commandPolicy.enforce === 'clamp' ? adjusted : [], pending: run.pending.length > 0 };
+    }
+
+    /** 重演環境：預先讀這批用到的配表包（R2，async），保底讀 reward_pity（PROG-2-12525） */
+    private async replayContext(items: readonly ReplayItem[]): Promise<ReplayContext> {
+        const configs = new Map<string, ServerConfigBundle | null>();
+        for (const item of items) {
+            const ver = item.record.configVer;
+            if (!configs.has(ver)) configs.set(ver, await loadServerConfig(this.env, ver));
+        }
+        const pity: Record<string, number> = {};
+        for (const row of this.ctx.storage.sql.exec<{ counter_key: string; value: number }>('SELECT counter_key, value FROM reward_pity').toArray()) {
+            pity[row.counter_key] = Number(row.value);
+        }
+        return { config: (ver) => configs.get(ver) ?? null, pity };
+    }
+
+    /** 伺服器自己算的保底存回（只寫有變的值） */
+    private saveRewardPity(pity: Record<string, number>): void {
+        const sql = this.ctx.storage.sql;
+        for (const [key, value] of Object.entries(pity)) {
+            sql.exec('INSERT INTO reward_pity (counter_key, value) VALUES (?, ?) ON CONFLICT(counter_key) DO UPDATE SET value = excluded.value', key, value);
+        }
     }
 
     /** 寫入重演結果：不一致的標 E700、寫異常、開全量重演；回不一致的那些 */
@@ -353,7 +429,9 @@ export class PlayerAuthority extends DurableObject<Env> {
             };
             return { record, seed };
         });
-        const run = runReplays(items, this.replayPolicy.cpuBudgetMs);
+        const ctx = await this.replayContext(items);
+        const run = runReplays(items, this.replayPolicy.cpuBudgetMs, undefined, ctx);
+        this.saveRewardPity(ctx.pity);
         for (const v of run.verdicts) sql.exec("UPDATE command_log SET status = 'logged' WHERE seq = ?", v.seq);
         const anomalies: BatchAnomaly[] = [];
         this.applyVerdicts(run.verdicts, now, anomalies);

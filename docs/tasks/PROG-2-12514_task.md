@@ -1,5 +1,5 @@
 ---
-doc_id: doc_task_5854
+doc_id: doc_task_6397
 id: "PROG-2-12514"
 task_id: "PROG-2-12514"
 title: "入學鈕灰色時顯示原因（enrollBlockReason）"

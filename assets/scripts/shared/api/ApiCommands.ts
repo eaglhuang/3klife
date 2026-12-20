@@ -51,6 +51,8 @@ export const API_COMMANDS = Object.freeze({
     'market.list.query': { kind: 'query', revGuard: false, tier: 'B' },
     'reward.roll': { kind: 'cmd', revGuard: false, tier: 'A' },
     'reward.claim': { kind: 'cmd', revGuard: false, tier: 'B' },
+    /** 套用伺服器抽 gems 池的結果（PROG-2-12528）：只在本機入帳，伺服器已有 server_grant 紀錄 */
+    'reward.applyServerRoll': { kind: 'cmd', revGuard: false, tier: 'C' },
     'reward.pools': { kind: 'query', revGuard: false, tier: 'B' },
     'reward.pity': { kind: 'query', revGuard: false, tier: 'A' },
     'reward.pity.redeem': { kind: 'cmd', revGuard: false, tier: 'A' },

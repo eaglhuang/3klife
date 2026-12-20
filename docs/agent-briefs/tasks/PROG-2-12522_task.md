@@ -1,5 +1,5 @@
 ---
-doc_id: doc_task_5856
+doc_id: doc_task_6399
 id: PROG-2-12522
 task_id: PROG-2-12522
 title: "學府直屏修業頁預設開＋結業後視窗殘留修正"

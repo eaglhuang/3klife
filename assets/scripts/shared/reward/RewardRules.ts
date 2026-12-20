@@ -439,3 +439,20 @@ const REWARD_ROLL_SEED_DOMAIN = '3klife.rewardRoll.v1';
 export function rewardRollSeedHex(seed: number): string {
     return deriveRngSeed(REWARD_ROLL_SEED_DOMAIN, 'seed', seed);
 }
+
+/**
+ * 抽獎的可重演產出（PROG-2-12524）：算成命令紀錄的 localResultHash，伺服器用同一個函式重算比對。
+ * 只含「同種子、同獎池、同抽前保底」一定算得出的東西：抽到的項目（entryId、tier、擲定的 effect）與本池抽後的保底／累計計數；
+ * 不含入帳後的 applied、trace、重複轉換等要看玩家存檔的結果。
+ */
+export function rewardRollOutput(pool: RewardPoolDef, count: number, rolled: RollOutcome): unknown {
+    const keys = [...pool.pity.map((l) => l.counterKey), ...pool.tallies.map((t) => t.counterKey)];
+    const pity: Record<string, number> = {};
+    for (const k of keys) pity[k] = rolled.pity[k] ?? 0;
+    return {
+        poolId: pool.id,
+        count,
+        picks: rolled.items.map((i) => ({ entryId: i.entryId, tier: i.tier, effect: i.effect })),
+        pity,
+    };
+}

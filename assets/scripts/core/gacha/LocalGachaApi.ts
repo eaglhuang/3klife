@@ -105,7 +105,12 @@ export class LocalGachaApi implements GachaApi {
 
         if (port) {
             try {
-                const out = await port.pull({ poolId, count, currency: pick.currency, cost: pick.cost, requestId });
+                // 紅顏池券＋gems 混付（拆池後券池與 gems 池分開，PROG-2-12526）：券的抽數走券池、其餘走 gems 池，券也要扣
+                const ticketPart = pick.currency === 'gems' && pick.tickets > 0 && pick.tickets < count
+                    ? await port.pull({ poolId, count: pick.tickets, currency: 'tickets', cost: pick.tickets, requestId: requestId ? `${requestId}:t` : undefined })
+                    : null;
+                const main = await port.pull({ poolId, count: ticketPart ? count - pick.tickets : count, currency: pick.currency, cost: pick.cost, requestId });
+                const out = ticketPart ? { ...main, results: [...ticketPart.results, ...main.results] } : main;
                 this._deps.onPulled?.(poolId, out.results);
                 const wallet = await this.getWallet();
                 const featuredIds = new Set(window?.featuredGeneralIds ?? []);
