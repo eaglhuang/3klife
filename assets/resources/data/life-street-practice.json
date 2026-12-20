@@ -10,7 +10,7 @@
     "sameSkillBonus": 2,
     "hobbyBonus": 1,
     "seasonCapPerGeneral": 15,
-    "seasonCapTotal": 20,
+    "seasonCapTotal": 60,
     "cooldownSlots": 2,
     "expBase": 2,
     "expSameSkillBonus": 1,
