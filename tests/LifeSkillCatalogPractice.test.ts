@@ -44,18 +44,19 @@ export function createLifeSkillCatalogPracticeSuite(): TestSuite {
         assert.equals(CFG.baseExp, weaving!.gained, '非愛好、無節慶時以 baseExp 計');
     });
 
-    suite.test('TC-CAT-P03 非 legacy 技能可升到第 4 階（900 經驗）與第 5 階（2000）', () => {
+    suite.test('TC-CAT-P03 非 legacy 技能可升到第 4 階（684 經驗）與第 5 階（1344）', () => {
         const book = new LifeSkillBook(CFG, PROF);
         const def = findLifeSkillDef(CFG, 'weaving')!;
         const curve = def.levelExp!;
-        assert.equals(4, levelOfExp(CFG, 900, curve), '900 經驗應為第 4 階');
-        assert.equals(5, levelOfExp(CFG, 2000, curve), '2000 經驗應為第 5 階');
+        assert.equals(4, levelOfExp(CFG, 684, curve), '684 經驗應為第 4 階');
+        assert.equals(5, levelOfExp(CFG, 1344, curve), '1344 經驗應為第 5 階');
 
         // 直接以存檔經驗走 applyPracticeResult，驗證升級路徑（與練習面板同一條寫檔邏輯）
-        const save = { [GENERAL]: { weaving: 890 } };
+        // 起點須低於第 4 階門檻 684（890 已是第 4 階，加 20 不會升級）
+        const save = { [GENERAL]: { weaving: 670 } };
         const out = applyPracticeResult(save, GENERAL, 'weaving', { exp: 20 } as unknown as EnginePracticeResult, CFG, PROF);
         assert.isTrue(out.ok, '非 legacy 技能應通過 applyPracticeResult');
-        assert.equals(4, out.levelAfter, '890+20 應升到第 4 階');
+        assert.equals(4, out.levelAfter, '670+20 應升到第 4 階');
         assert.isTrue(out.leveledUp, '應有升級旗標');
 
         // 以練習迴圈升到第 4 階以上
