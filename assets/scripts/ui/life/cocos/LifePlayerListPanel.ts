@@ -164,6 +164,9 @@ export class LifePlayerListPanel extends Component {
 export function openPlayerListNode(parent: Node, name: string, onClose: () => void): Node {
     const root = newUiNode(name, parent);
     root.getComponent(UITransform)!.setContentSize(parent.getComponent(UITransform)!.width, parent.getComponent(UITransform)!.height);
+    // 場景根節點原點在中心，面板自己以左下為原點（同城市地圖面板的擺法）
+    const pui = parent.getComponent(UITransform)!;
+    root.setPosition(-pui.width * pui.anchorX, -pui.height * pui.anchorY, 0);
     const panel = root.addComponent(LifePlayerListPanel);
     panel.open({ onClose: () => { if (root.isValid) root.destroy(); onClose(); } });
     return root;

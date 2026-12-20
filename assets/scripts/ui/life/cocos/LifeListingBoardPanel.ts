@@ -201,6 +201,9 @@ export class LifeListingBoardPanel extends Component {
 export function openListingBoardNode(parent: Node, name: string, t: ListingBoardTranslate): Node {
     const root = newUiNode(name, parent);
     root.getComponent(UITransform)!.setContentSize(parent.getComponent(UITransform)!.width, parent.getComponent(UITransform)!.height);
+    // 場景根節點原點在中心，面板自己以左下為原點（同城市地圖面板的擺法）
+    const pui = parent.getComponent(UITransform)!;
+    root.setPosition(-pui.width * pui.anchorX, -pui.height * pui.anchorY, 0);
     const panel = root.addComponent(LifeListingBoardPanel);
     panel.open({ t, onClose: () => { if (root.isValid) root.destroy(); } });
     return root;
