@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "provisional": true,
+  "_note": "仲秋・桂月風華祭（12/20 使用者定案：第 28–31 回合、4 回合、全堂強制 Lv.5、男女課程不同、同倍率觸發多重彩圈；客串名師為雲遊之 18+ 人物）。課程對應主修屬性與 multPct、guestMultPct 為提案，標 provisional，待 PM 裁定。內容不得含性感或裸露描寫；參賽年齡門檻不在此檔（見 PROG-2-12567）。",
+  "startTurn": 28,
+  "endTurn": 31,
+  "turns": 4,
+  "forcedLevel": 5,
+  "guestMultPct": 120,
+  "genders": {
+    "F": {
+      "label": "女學子",
+      "courses": [
+        { "id": "QIN", "label": "琴", "stat": "cha", "multPct": 150 },
+        { "id": "QI", "label": "棋", "stat": "int", "multPct": 150 },
+        { "id": "SHU", "label": "書", "stat": "pol", "multPct": 150 },
+        { "id": "HUA", "label": "畫", "stat": "cha", "multPct": 150 },
+        { "id": "YUE", "label": "樂", "stat": "lea", "multPct": 150 },
+        { "id": "WU", "label": "舞", "stat": "str", "multPct": 150 }
+      ]
+    },
+    "M": {
+      "label": "男學子",
+      "courses": [
+        { "id": "JIAN_WU", "label": "劍舞", "stat": "str", "multPct": 150 },
+        { "id": "QIANG_WU", "label": "槍舞", "stat": "str", "multPct": 150 },
+        { "id": "YAN_WU", "label": "演武", "stat": "lea", "multPct": 150 },
+        { "id": "CE_LUN", "label": "策論", "stat": "int", "multPct": 150 }
+      ]
+    }
+  }
+}

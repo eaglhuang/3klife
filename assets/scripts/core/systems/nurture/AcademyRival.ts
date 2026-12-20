@@ -77,12 +77,13 @@ export function rivalScoreAtRound(schoolId: string, round: number, exam: Academy
 /**
  * 台詞鍵：期中與平手直接取 lineKeys；期末勝負則把 lineKeys 的 final_win／final_lose
  * 與 finalLinePools 合併成候選，由 rng（0 以上、未滿 1）抽一句。
+ * rng 必須由呼叫端注入（學府確定性 rng 衍生），不提供預設值，避免防 SL 失效（PROG-2-12564）。
  */
 export function pickRivalLineKey(
     rival: AcademyRivalDef,
     exam: AcademyRivalExam,
     outcome: AcademyRivalOutcome,
-    rng: () => number = Math.random,
+    rng: () => number,
 ): string {
     const base = rival.lineKeys[`${exam}_${outcome}`];
     if (exam !== 'final' || outcome === 'draw') return base;
@@ -98,7 +99,7 @@ export function resolveRivalExam(
     round: number,
     exam: AcademyRivalExam,
     playerScore: number,
-    rng: () => number = Math.random,
+    rng: () => number,
 ): AcademyRivalResult | null {
     const rival = getAcademyRival(schoolId);
     if (!rival) return null;

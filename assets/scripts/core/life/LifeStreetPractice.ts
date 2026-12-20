@@ -28,8 +28,10 @@ export interface StreetPracticeData {
         friendBase: number;
         sameSkillBonus: number;
         hobbyBonus: number;
-        dailyCapPerGeneral: number;
-        dailyCapTotal: number;
+        /** 好感每季每位武將上限（換季歸零） */
+        seasonCapPerGeneral: number;
+        /** 好感每季合計上限（換季歸零） */
+        seasonCapTotal: number;
         cooldownSlots: number;
         expBase: number;
         expSameSkillBonus: number;
@@ -132,9 +134,11 @@ export function listPracticingGenerals(
 // ───────── 存檔欄位 ─────────
 
 export interface LifePracticeJoinState {
-    /** 目前計算每日上限的天序號；換天自動歸零 */
+    /** 目前計算每日上限的天序號；換天自動歸零（熟練用） */
     dayKey: number;
-    /** 今天各武將已得友誼 */
+    /** 目前計算季上限的季序號；換季自動歸零（好感用）；舊檔缺欄位為 0＝視為新季 */
+    seasonIndex: number;
+    /** 本季各武將已得友誼 */
     friendToday: Record<string, number>;
     /** 今天已得熟練（經驗） */
     expToday: number;
@@ -143,7 +147,7 @@ export interface LifePracticeJoinState {
 }
 
 export function emptyPracticeJoinState(): LifePracticeJoinState {
-    return { dayKey: 0, friendToday: {}, expToday: 0, lastJoin: {} };
+    return { dayKey: 0, seasonIndex: 0, friendToday: {}, expToday: 0, lastJoin: {} };
 }
 
 function nonNegInt(v: unknown): number | null {
@@ -168,12 +172,12 @@ export function normalizePracticeJoinState(raw: unknown): LifePracticeJoinState 
             if (n !== null) lastJoin[k] = n;
         }
     }
-    return { dayKey: nonNegInt(r.dayKey) ?? 0, friendToday, expToday: nonNegInt(r.expToday) ?? 0, lastJoin };
+    return { dayKey: nonNegInt(r.dayKey) ?? 0, seasonIndex: nonNegInt(r.seasonIndex) ?? 0, friendToday, expToday: nonNegInt(r.expToday) ?? 0, lastJoin };
 }
 
 /** 空狀態不寫進存檔（保持舊存檔格式不變） */
 export function isEmptyPracticeJoinState(s: LifePracticeJoinState): boolean {
-    return s.dayKey === 0 && s.expToday === 0 && Object.keys(s.friendToday).length === 0 && Object.keys(s.lastJoin).length === 0;
+    return s.dayKey === 0 && s.seasonIndex === 0 && s.expToday === 0 && Object.keys(s.friendToday).length === 0 && Object.keys(s.lastJoin).length === 0;
 }
 
 // ───────── 一起練 ─────────
@@ -241,9 +245,10 @@ export function joinPractice(
     const last = state.lastJoin[joinKey];
     if (last !== undefined && seq - last < j.cooldownSlots) return refuse('cooldown', PRACTICE_LINE_KEYS.cooldown);
 
-    // 換天歸零每日計數
+    // 換季歸零好感計數；換天歸零熟練計數
+    const sameSeason = state.seasonIndex === ctx.time.seasonIndex;
     const sameDay = state.dayKey === ctx.time.dayKey;
-    const friendToday = sameDay ? { ...state.friendToday } : {};
+    const friendToday = sameSeason ? { ...state.friendToday } : {};
     const expToday = sameDay ? state.expToday : 0;
 
     const sameSkill = (player.skills[skillId] ?? 0) >= 1;
@@ -252,7 +257,7 @@ export function joinPractice(
     const wantExp = j.expBase + (sameSkill ? j.expSameSkillBonus : 0);
 
     const gTotal = Object.values(friendToday).reduce((a, b) => a + b, 0);
-    const friendRoom = Math.max(0, Math.min(j.dailyCapPerGeneral - (friendToday[generalId] ?? 0), j.dailyCapTotal - gTotal));
+    const friendRoom = Math.max(0, Math.min(j.seasonCapPerGeneral - (friendToday[generalId] ?? 0), j.seasonCapTotal - gTotal));
     const friendshipDelta = Math.min(wantFriend, friendRoom);
     const skillExpDelta = Math.min(wantExp, Math.max(0, j.expDailyCap - expToday));
     const capped = friendshipDelta < wantFriend || skillExpDelta < wantExp;
@@ -269,6 +274,6 @@ export function joinPractice(
 
     return {
         ok: true, friendshipDelta, skillExpDelta, lineKey, sameSkill, capped,
-        state: { dayKey: ctx.time.dayKey, friendToday, expToday: expToday + skillExpDelta, lastJoin },
+        state: { dayKey: ctx.time.dayKey, seasonIndex: ctx.time.seasonIndex, friendToday, expToday: expToday + skillExpDelta, lastJoin },
     };
 }

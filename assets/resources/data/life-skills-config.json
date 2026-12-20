@@ -5,7 +5,7 @@
   "whiteFactorMinLv": 4,
   "lv5FactorRateMul": 1.25,
   "_comment_lv5FactorRateMul": "只是傳承儀式抽樣時的機率加權（0.25×1.25）與選技能權重，不是戰場效果；戰場數值只看 factorEffect.combat，每星線性、5★ 為上限",
-  "levelExp": [30, 120, 360, 900, 2000],
+  "levelExp": [30, 120, 360, 684, 1344],
   "baseExp": 4,
   "hobbyMul": 1.5,
   "coachExp": 20,

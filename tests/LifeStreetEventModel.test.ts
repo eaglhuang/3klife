@@ -7,6 +7,8 @@ import * as path from 'path';
 import {
     LifeStreetEventModel, canAffordStreetEffect, dayKeyOf, hashSeed, makeSeededRng, normalizeStreetEventState, validateStreetEventData,
 } from '../assets/scripts/ui/life/LifeStreetEventModel';
+import { resolveStreetEventSkillId } from '../assets/scripts/core/life/LifeStreetEventSkill';
+import { findLifeSkillDef, DEFAULT_LIFE_SKILLS } from '../assets/scripts/core/life/LifeSkills';
 import type { StreetEventData } from '../assets/scripts/ui/life/LifeStreetEventModel';
 
 const RES = path.join(__dirname, '..', 'assets', 'resources');
@@ -171,6 +173,25 @@ export function createLifeStreetEventModelSuite(): TestSuite {
     suite.test('dayKeyOf：本地時間格式 YYYY-MM-DD（月日補零）', () => {
         assert.equals('2026-01-05', dayKeyOf(new Date(2026, 0, 5, 23, 59)));
         assert.equals('2026-12-31', dayKeyOf(new Date(2026, 11, 31, 0, 0)));
+    });
+
+    suite.test('街頭事件 effect.skill.id 全部能解析成可練技能（分類/標籤會被換成真技能）', () => {
+        const bad: string[] = [];
+        for (const ev of data.events) {
+            for (const ch of ev.choices) {
+                const id = ch.effect.skill?.id;
+                if (!id) continue;
+                const r = resolveStreetEventSkillId(id);
+                if (!r || !findLifeSkillDef(DEFAULT_LIFE_SKILLS, r)) bad.push(`${ev.id}/${ch.id}:${id}`);
+            }
+        }
+        assert.equals('', bad.join(','));
+    });
+    suite.test('解析規則：技能原樣、分類取該類第一個、未知回 undefined', () => {
+        assert.equals('smithing', resolveStreetEventSkillId('smithing'));
+        const food = resolveStreetEventSkillId('food');
+        assert.isTrue(!!food && !!findLifeSkillDef(DEFAULT_LIFE_SKILLS, food), 'food 要變成真技能');
+        assert.equals(undefined, resolveStreetEventSkillId('no_such_thing'));
     });
 
     return suite;
