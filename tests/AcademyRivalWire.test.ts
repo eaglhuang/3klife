@@ -9,7 +9,7 @@ import { ACADEMY_GROWTH_RULES } from '../assets/scripts/core/systems/nurture/Aca
 import type { AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 
 function snap(turn: number, each: number): Readonly<AcademyStateSnapshot> {
-    return { currentTurn: turn, academyId: 'ACAD_YINGCHUAN', stats: { str: each, lea: each, int: each, pol: each, cha: each } } as unknown as AcademyStateSnapshot;
+    return { currentTurn: turn, academyId: 'ACAD_YINGCHUAN', prngSeedHex: '0'.repeat(64), stats: { str: each, lea: each, int: each, pol: each, cha: each } } as unknown as AcademyStateSnapshot;
 }
 
 export function createAcademyRivalWireSuite(): TestSuite {

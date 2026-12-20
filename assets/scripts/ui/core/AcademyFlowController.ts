@@ -69,6 +69,8 @@ import { amiRecapOf } from '../../core/systems/nurture/AcademyAmiRecap';
 import { termThemeName, termThemeOpening } from '../../core/systems/nurture/AcademyTermTheme';
 import { trainBreakthroughStatLines } from '../../core/systems/nurture/AcademyTrainBreakthrough';
 import { resolveRivalExam, withRivalWinRecorded, type AcademyRivalResult } from '../../core/systems/nurture/AcademyRival';
+import { AcademyRng } from '../../core/systems/nurture/AcademyDeterministicRng';
+import { deriveRngSeed } from '../../shared/foundation/DeterministicRng';
 import { isCourseBiasAvailable } from '../../core/systems/nurture/AcademyHouseLearning';
 import { readSnapshotKnowledgeLedger } from '../../core/systems/nurture/AcademyKnowledgeLedger';
 import { createKnowledgeShopState, upgradeHall } from '../../core/systems/nurture/AcademyKnowledgeShop';
@@ -332,7 +334,10 @@ export function rivalResultOf(prev: Readonly<AcademyStateSnapshot>, next: Readon
         : prev.currentTurn === ACADEMY_TOTAL_TURNS ? 'final' : null;
     if (!exam) return null;
     const total = ACADEMY_STAT_KEYS.reduce((sum, key) => sum + next.stats[key], 0);
-    return resolveRivalExam(next.academyId, prev.currentTurn, exam, total);
+    // 勁敵台詞抽選走學府確定性 rng（由 prngSeedHex 衍生，SL 重播結果一致；PROG-2-12564）
+    const session = new AcademyRng(deriveRngSeed(prev.prngSeedHex, 'academy-rival', prev.currentTurn, exam));
+    const rng = (): number => session.nextUint32('rival-line') / 0x100000000;
+    return resolveRivalExam(next.academyId, prev.currentTurn, exam, total, rng);
 }
 
 /** 本回合師承共鳴加成：有加成（resonance 且 bonusPct > 100）才回傳欄位，沒有就不帶 */

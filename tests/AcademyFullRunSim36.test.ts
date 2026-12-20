@@ -368,7 +368,7 @@ function runSim36Body(seed: string, bond: number, strategy: Sim36Strategy, start
         mottoId: null, mottoStatGain: 0, mottoRestEnergy: 0, gambles: 0, gambleBig: 0, gambleFail: 0, gambleSafe: 0,
     };
     const tallyRival = (round: number, exam: 'midterm' | 'final', total: number): void => {
-        const res = resolveRivalExam(SIM36_RIVAL_SCHOOL, round, exam, total);
+        const res = resolveRivalExam(SIM36_RIVAL_SCHOOL, round, exam, total, () => 0.5);
         if (!res) return;
         if (res.outcome === 'win') r.rivalWins++; else if (res.outcome === 'lose') r.rivalLosses++; else r.rivalDraws++;
     };
