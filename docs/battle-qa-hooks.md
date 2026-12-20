@@ -38,3 +38,4 @@ __qaCastUnit(p); __qaHitUnit(p); __qaDefeatGeneral(p);
 ## 注意
 - 回傳 `false`／`null` 多半是參數不合法、單位不存在、格子被佔或戰場未就緒，不會拋錯。
 - 新增掛鉤時：名稱加進 `QA_BATTLE_HOOK_NAMES`、handler 介面與 `installQaBattleHooks` 做輸入檢查、`tests/QaBattleHooks.test.ts` 補測試，再更新本表。
+- ⚠️ `?qaBattle=1` 是**暫存模式**（`ServiceLoader.useEphemeralStorage()`）：整個頁面工作階段不讀寫玩家存檔，存檔、開場信、新手引導、首年目標等旗標重載後都不會保留（IndexedDB 只會有 `sync.*`，沒有 `player.save`）。驗存檔／信件／引導類功能請改用不帶 `qaBattle` 的真實入口，否則會誤判成「旗標沒存」。
