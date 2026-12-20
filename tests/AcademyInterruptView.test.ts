@@ -107,6 +107,15 @@ export function createAcademyInterruptViewSuite(): TestSuite {
         assert.equals('身體期中考評', state.texts.interruptBody);
     });
 
+    suite.test('期中：打斷點出現時已結算的達標／未達標獎懲，接在內文後面，選方針前就看得到', () => {
+        const plain = academyInterruptView(vm({ kind: 'MIDTERM', options: ['STRENGTH'] }), lookup);
+        const met = academyInterruptView(vm({ kind: 'MIDTERM', options: ['STRENGTH'], midtermResult: '期中達標：五維合計達 600，各項 +5' }), lookup);
+        assert.equals(`${plain.texts.interruptBody}\n\n期中達標：五維合計達 600，各項 +5`, met.texts.interruptBody, '結果接在原內文後');
+        assert.equals(plain.texts.interruptOptionLabel0, met.texts.interruptOptionLabel0, '方針選項文字不受結果影響');
+        const other = academyInterruptView(vm({ kind: 'COMING_OF_AGE', options: ['TACTIC_X'], midtermResult: '不該出現' }), lookup);
+        assert.isFalse(other.texts.interruptBody.indexOf('不該出現') >= 0, '只有期中打斷才顯示結果');
+    });
+
     suite.test('季事件：選擇型，顯示類別、事件名與 A／B 兩個選項；點選前不可確認，鈕不寫結業', () => {
         const model = vm({ kind: 'SEASON_EVENT', options: ['A', 'B'], seasonEventId: 'SE_STUDY_CIRCLE' });
         const state = academyInterruptView(model, lookup);

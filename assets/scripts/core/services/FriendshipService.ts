@@ -200,3 +200,16 @@ export class FriendshipService implements IFriendshipService {
         }
     }
 }
+
+/** 生活圈友誼五階（PM 12/18 裁決）：只看 0 以上，0～19 陌生、20～39 認識、40～59 朋友、60～79 至交、80～100 金蘭；負值歸陌生。數值保留 −100～100 不動 */
+export const FRIENDSHIP_TIERS = ['stranger', 'acquaintance', 'friend', 'sworn_close', 'golden_orchid'] as const;
+export type FriendshipTier = typeof FRIENDSHIP_TIERS[number];
+
+export function friendshipTierOf(value: number): FriendshipTier {
+    const v = Math.max(0, Math.min(100, Math.floor(value)));
+    if (v >= 80) return 'golden_orchid';
+    if (v >= 60) return 'sworn_close';
+    if (v >= 40) return 'friend';
+    if (v >= 20) return 'acquaintance';
+    return 'stranger';
+}
