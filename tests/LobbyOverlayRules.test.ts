@@ -126,11 +126,11 @@ export function createLobbyOverlayRulesSuite(): TestSuite {
         assert.equals(r.table.offers[0].id, r.popup.offer?.id);
     });
 
-    suite.test('9. 季報信箱入口：直屏抬到推進一季那排上面不壓底欄；橫屏位置不變', () => {
+    suite.test('9. 季報信箱入口：直屏抬到推進一季那排上面不壓底欄；橫屏抬到推進一季正上方', () => {
         const p = mailboxEntryAnchor(true);
         assert.isTrue(p.bottom >= PORTRAIT_ACTION_ROW_BOTTOM + PORTRAIT_ACTION_ROW_HEIGHT, `直屏 bottom ${p.bottom}`);
         const l = mailboxEntryAnchor(false);
-        assert.equals('38/250', `${l.bottom}/${l.right}`);
+        assert.equals('120/20', `${l.bottom}/${l.right}`);
     });
 
     return suite;

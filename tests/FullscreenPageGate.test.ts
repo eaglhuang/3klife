@@ -46,6 +46,7 @@ export function createFullscreenPageGateSuite(): TestSuite {
         }
         assert.isTrue(LOBBY_OVERLAY_NODE_NAMES.includes('Year1GoalsHost'));
         assert.isTrue(LOBBY_OVERLAY_NODE_NAMES.includes('HonorWallHost'));
+        assert.isTrue(LOBBY_OVERLAY_NODE_NAMES.includes('BtnMindMailbox'), '季報信箱入口整頁開著要收起');
     });
 
     suite.test('轉蛋、重複武將三選一、內政開著時，首年目標卡要收起（PROG-2-12383）', () => {

@@ -21,6 +21,7 @@ export const LOBBY_OVERLAY_NODE_NAMES: readonly string[] = [
     'HonorWallHost',
     'HonorWallEntry',
     'TodayThreeHost',
+    'BtnMindMailbox', // 季報信箱入口：出征編制等整頁開著時不蓋住按鈕（issue #5091）
 ];
 
 export interface NamedActiveNode {

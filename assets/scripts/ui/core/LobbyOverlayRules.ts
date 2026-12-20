@@ -61,5 +61,5 @@ const MAILBOX_GAP = 16;
 export function mailboxEntryAnchor(portrait: boolean): MailboxAnchor {
     return portrait
         ? { bottom: PORTRAIT_ACTION_ROW_BOTTOM + PORTRAIT_ACTION_ROW_HEIGHT + MAILBOX_GAP, right: 20 }
-        : { bottom: 38, right: 250 };
+        : { bottom: 120, right: 20 }; // 橫屏：抬到推進一季鈕（右下 200x84）正上方，不貼在它左邊（issue #5091）
 }
