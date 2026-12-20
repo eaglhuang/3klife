@@ -1,0 +1,33 @@
+{
+  "schema": "life-mishap-events.v1",
+  "events": [
+    {
+      "id": "quarrel",
+      "icon": "✖",
+      "lineKey": "life.mishap.quarrel",
+      "effect": { "friendship": -2, "silver": 0 },
+      "weight": 4
+    },
+    {
+      "id": "duel",
+      "icon": "⚔",
+      "lineKey": "life.mishap.duel",
+      "effect": { "friendship": 1, "silver": 0 },
+      "weight": 2
+    },
+    {
+      "id": "drunk",
+      "icon": "☁",
+      "lineKey": "life.mishap.drunk",
+      "effect": { "friendship": -1, "silver": 0 },
+      "weight": 3
+    },
+    {
+      "id": "wrongShop",
+      "icon": "？",
+      "lineKey": "life.mishap.wrong_shop",
+      "effect": { "friendship": 0, "silver": 0 },
+      "weight": 3
+    }
+  ]
+}
