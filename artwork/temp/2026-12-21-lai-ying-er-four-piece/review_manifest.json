@@ -1,0 +1,40 @@
+{
+  "character": "來鶯兒",
+  "character_id": "lai_ying_er",
+  "status": "待PM審核",
+  "approved_fullbody_source": "artwork/temp/2026-12-21-lai-ying-er/lai_ying_er__來鶯兒__standing_candidate_0002.png",
+  "pieces": [
+    {
+      "size": "1024x1536",
+      "file": "lai_ying_er__來鶯兒__standing_candidate_0002.png",
+      "type": "全身立繪",
+      "source": "PM通過母圖 _0002"
+    },
+    {
+      "size": "720x960",
+      "file": "lai_ying_er__來鶯兒__story_halfbody_candidate_0001.png",
+      "source": "PM通過母圖 _0002 裁切",
+      "type": "劇情半身",
+      "crop": "source x=280,y=0,w=600,h=800"
+    },
+    {
+      "size": "256x256",
+      "file": "lai_ying_er__來鶯兒__avatar_candidate_0001.png",
+      "source": "PM通過母圖 _0002 裁切",
+      "type": "頭像",
+      "crop": "source x=380,y=0,w=500,h=500"
+    },
+    {
+      "size": "305x512",
+      "file": "lai_ying_er__來鶯兒__chibi_full_candidate_0001.png",
+      "prompt": "Create a full-body chibi version of the same young adult woman in reference image 1. Preserve her face and identity, dark hair with small red ornaments, burgundy and ivory dancer robes, flowing wide sleeves, and her original dancing pose with the small round hand fan in her left hand. Use reference image 2 only for the approved chibi head-to-body ratio and three-quarter side-facing direction with the face looking toward the viewer. One character only, head to toe fully visible, about 512 pixels tall, transparent background. Keep the semi-realistic clothing materials and folds while simplifying details for chibi readability. Keep ornaments concentrated at the sleeve cuff and waist; retain calm fabric areas elsewhere. The fan stays small, circular, and held naturally. Add no other props, weapons, people, scenery, or text.",
+      "type": "Q版全身",
+      "source": "image_gen; reference = PM通過母圖 _0002 + 使用者核准Q版比例角度圖; transparent_background=true"
+    }
+  ],
+  "reviewNotes": [
+    "全身母圖 standing_candidate_0002 已由 PM 通過。",
+    "劇情半身依指示嚴格裁至腰下；原母圖舞姿橫向展開，圓扇與右手延伸至 720x960 裁框之外，請 PM 判斷是否保留此腰位裁切。",
+    "Q版保留原母圖圓扇、舞姿與使用者核准的側身朝前比例。"
+  ]
+}
