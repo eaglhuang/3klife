@@ -443,6 +443,8 @@ export class ServiceLoader {
         // 技能命令（PROG-2-9204）：持有與學習權威由 GameSession 提供，結業戰法經 skill.grant 寫入
         this.localApi.setSkillHost(this.session.skillHost);
         this.session.setSkillApi(this.localApi.api);
+        // 掛單（PROG-2-12510）：市集看板讀 market.list.query，宿主沒綁會回「掛單宿主尚未綁定」而永遠是空的
+        this.localApi.setMarketHost(this.session.marketHost);
         // 人員占用（PROG-2-9207）：登記表（academy／mentorAssign）＋六處唯讀轉接器由 GameSession 提供，寫入走 occupancy.* 命令
         this.localApi.setOccupancyHost(this.session.occupancyHost);
         // 家族（PROG-2-9582）：配偶納入名冊走 family.enrollSpouse，上限與去重由 GameSession 判定
