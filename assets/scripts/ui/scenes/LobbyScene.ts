@@ -485,6 +485,8 @@ import type { LifeData } from '../../core/life/types';
 import { LongevityPillController } from '../core/LongevityPillController';
 import { LobbyRecordsPanels } from './lobby/LobbyRecordsPanels';
 import { breedText, toastPregnantMother, seasonClockOf, seasonText, applySubMenuLayout, alignSubMenuToHall } from './lobby/LobbySceneHelpers';
+/** 道場入口總開關（預設關）：關時城市動作表的 dojoOverview 不會開啟任何畫面。 */
+const DOJO_ENTRY_ENABLED = false;
 const { ccclass } = _decorator;
 
 
@@ -2532,6 +2534,7 @@ export class LobbyScene extends Component {
             gacha: () => this.onClickGachaMain(),
             shop: () => this.onClickShopMain(),
             warehouse: () => this._openWarehouse(),
+            dojoOverview: () => { if (DOJO_ENTRY_ENABLED) this._onClickDojoBrowse(); },
         };
         run[action]();
     }
@@ -10860,6 +10863,18 @@ export class LobbyScene extends Component {
         this.scheduleOnce(() => {
             if (!this._mentorHoldings) this._showNotOpenYet();
             void this._mentorHoldings?.open();
+        }, 0);
+    }
+
+    /** ☰道場總覽：改導到「看其他道場」（武將命頁的道場分頁）。以領頭武將開人物頁並切到命頁；無武將時不動作。 */
+    private _onClickDojoBrowse(): void {
+        const leadId = services().session.leadGeneralId;
+        const config = this._generals.find((g) => g.id === leadId) ?? this._generals[0];
+        if (!config) return;
+        this._lobbyHall?.hideBubble();
+        this.scheduleOnce(() => {
+            void this._openCharacterFormalPanel(config)
+                .then(() => this._detailPanel?.switchTab(this._resolveGeneralDetailRuntimeTab('Bloodline')));
         }, 0);
     }
 
