@@ -1,0 +1,1645 @@
+{
+ "schema": "outing-cards.v1",
+ "_note": "出巡卡局第一版 50 張事件卡（Antigravity 1220）。H=豪勇遠征 M=商路奇遇 T=反差彩蛋。options.effectsText 為原文效果，數值結構化留給後續卡。",
+ "cards": [
+  {
+   "id": "H01",
+   "family": "H",
+   "desc": "出營前軍需官捧來三件裝備。",
+   "role": "foreshadow",
+   "title": "裝備籌備",
+   "terrain": "平原",
+   "generalName": "通用",
+   "options": [
+    {
+     "key": "A",
+     "label": "選長戟重盾",
+     "effectsText": "``",
+     "grants": [
+      "重裝"
+     ],
+     "requires": []
+    },
+    {
+     "key": "B",
+     "label": "選勁弩箭袋",
+     "effectsText": "``",
+     "grants": [
+      "遠射"
+     ],
+     "requires": []
+    },
+    {
+     "key": "C",
+     "label": "選輕甲快馬",
+     "effectsText": "``",
+     "grants": [
+      "輕騎"
+     ],
+     "requires": []
+    }
+   ],
+   "diary": "臨行前特意挑選了稱手傢伙，不知前路會碰上誰。"
+  },
+  {
+   "id": "H02",
+   "family": "H",
+   "desc": "弓弩陣封鎖渡口，強敵列陣。",
+   "role": "reveal",
+   "title": "界橋攔截",
+   "terrain": "冀州",
+   "generalName": "麴義",
+   "pairWith": "H01",
+   "options": [
+    {
+     "key": "A",
+     "label": "正面硬抗推進",
+     "effectsText": "名聲+6、兵力-2",
+     "grants": [],
+     "requires": [
+      "重裝"
+     ]
+    },
+    {
+     "key": "B",
+     "label": "對射壓制",
+     "effectsText": "兵力-1、麴義好感+6",
+     "grants": [],
+     "requires": [
+      "遠射"
+     ]
+    },
+    {
+     "key": "C",
+     "label": "無標籤繞道",
+     "effectsText": "糧草-20",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "diary": "界橋箭雨如蝗，幸好先前備對了傢伙！"
+  },
+  {
+   "id": "H03",
+   "family": "H",
+   "desc": "棧道風雨欲來，三名嚮導自薦。",
+   "role": "foreshadow",
+   "title": "嚮導選擇",
+   "terrain": "山地",
+   "generalName": "益州",
+   "options": [
+    {
+     "key": "A",
+     "label": "獵戶",
+     "effectsText": "``",
+     "grants": [
+      "山路熟"
+     ],
+     "requires": []
+    },
+    {
+     "key": "B",
+     "label": "退役斥候",
+     "effectsText": "``",
+     "grants": [
+      "識伏兵"
+     ],
+     "requires": []
+    },
+    {
+     "key": "C",
+     "label": "當地腳夫",
+     "effectsText": "``",
+     "grants": [
+      "省糧"
+     ],
+     "requires": []
+    }
+   ],
+   "diary": "花點銅錢找個好嚮導，省得在山裡迷路。"
+  },
+  {
+   "id": "H04",
+   "family": "H",
+   "desc": "隘口突然滾下巨石與伏兵。",
+   "role": "reveal",
+   "title": "劍閣落石",
+   "terrain": "益州",
+   "generalName": "張任",
+   "pairWith": "H03",
+   "options": [
+    {
+     "key": "A",
+     "label": "繞行懸崖側翼",
+     "effectsText": "安全＋張任好感+8",
+     "grants": [],
+     "requires": [
+      "山路熟"
+     ]
+    },
+    {
+     "key": "B",
+     "label": "提前反制",
+     "effectsText": "名聲+8",
+     "grants": [],
+     "requires": [
+      "識伏兵"
+     ]
+    },
+    {
+     "key": "C",
+     "label": "硬衝",
+     "effectsText": "兵力-6",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "diary": "山腰滾石隆隆作響，差點把隊伍沖散！"
+  },
+  {
+   "id": "H05",
+   "family": "H",
+   "desc": "渡口酒肆偶遇水軍士卒，邀你共飲。",
+   "role": "foreshadow",
+   "title": "陣前飲酒",
+   "terrain": "江河",
+   "generalName": "江東",
+   "options": [
+    {
+     "key": "A",
+     "label": "豪飲助興",
+     "effectsText": "``、金-10",
+     "grants": [
+      "軍氣盛"
+     ],
+     "requires": []
+    },
+    {
+     "key": "B",
+     "label": "以茶代酒",
+     "effectsText": "``",
+     "grants": [
+      "神志清"
+     ],
+     "requires": []
+    },
+    {
+     "key": "C",
+     "label": "贈酒不飲",
+     "effectsText": "``、金-15",
+     "grants": [
+      "善交際"
+     ],
+     "requires": []
+    }
+   ],
+   "diary": "江邊海風鹹澀，喝兩口暖身正合適。"
+  },
+  {
+   "id": "H06",
+   "family": "H",
+   "desc": "太史慈邀你箭術與膽量對決。",
+   "role": "reveal",
+   "title": "曲阿比試",
+   "terrain": "江東",
+   "generalName": "太史慈",
+   "pairWith": "H05",
+   "options": [
+    {
+     "key": "A",
+     "label": "放聲應戰",
+     "effectsText": "太史慈好感+12、武藝+5",
+     "grants": [],
+     "requires": [
+      "軍氣盛"
+     ]
+    },
+    {
+     "key": "B",
+     "label": "穩射靶心",
+     "effectsText": "滿分加成+1",
+     "grants": [],
+     "requires": [
+      "神志清"
+     ]
+    },
+    {
+     "key": "C",
+     "label": "謝絕",
+     "effectsText": "無損益",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "diary": "太史將軍眼神如鷹，這場比試打得痛快！"
+  },
+  {
+   "id": "H07",
+   "family": "H",
+   "desc": "營外抓到一名形跡可疑的牧羊人。",
+   "role": "foreshadow",
+   "title": "斥候情報",
+   "terrain": "邊塞",
+   "generalName": "幽州",
+   "options": [
+    {
+     "key": "A",
+     "label": "嚴審",
+     "effectsText": "``、名聲-2",
+     "grants": [
+      "知敵營"
+     ],
+     "requires": []
+    },
+    {
+     "key": "B",
+     "label": "給餅安撫套話",
+     "effectsText": "``、糧草-10",
+     "grants": [
+      "民心佳"
+     ],
+     "requires": []
+    },
+    {
+     "key": "C",
+     "label": "放走",
+     "effectsText": "無標籤",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "diary": "這老鄉眼神閃爍，多半見過北邊騎兵。"
+  },
+  {
+   "id": "H08",
+   "family": "H",
+   "desc": "白馬義從突然包圍哨卡盤查。",
+   "role": "reveal",
+   "title": "白馬圍道",
+   "terrain": "幽州",
+   "generalName": "公孫瓚",
+   "pairWith": "H07",
+   "options": [
+    {
+     "key": "A",
+     "label": "報出巡防暗號",
+     "effectsText": "直通＋公孫瓚好感+8",
+     "grants": [],
+     "requires": [
+      "知敵營"
+     ]
+    },
+    {
+     "key": "B",
+     "label": "百姓作保",
+     "effectsText": "名聲+6",
+     "grants": [],
+     "requires": [
+      "民心佳"
+     ]
+    },
+    {
+     "key": "C",
+     "label": "硬辯",
+     "effectsText": "兵力-3",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "diary": "白馬列陣如銀浪，好險沒鬧出誤會。"
+  },
+  {
+   "id": "H09",
+   "family": "H",
+   "desc": "風沙侵襲，馬匹顯得躁動。",
+   "role": "foreshadow",
+   "title": "戰馬保養",
+   "terrain": "荒漠",
+   "generalName": "西涼",
+   "options": [
+    {
+     "key": "A",
+     "label": "精料加倍",
+     "effectsText": "``、糧草-15",
+     "grants": [
+      "馬力足"
+     ],
+     "requires": []
+    },
+    {
+     "key": "B",
+     "label": "遮眼包蹄",
+     "effectsText": "``、金-10",
+     "grants": [
+      "耐風沙"
+     ],
+     "requires": []
+    },
+    {
+     "key": "C",
+     "label": "強行趕路",
+     "effectsText": "心情-5",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "diary": "西涼風沙刮得人睜不開眼，先顧好坐騎。"
+  },
+  {
+   "id": "H10",
+   "family": "H",
+   "desc": "少年馬超縱馬喝問來者何人。",
+   "role": "reveal",
+   "title": "涼州攔路",
+   "terrain": "西涼",
+   "generalName": "馬超",
+   "pairWith": "H09",
+   "options": [
+    {
+     "key": "A",
+     "label": "併駕衝刺比速",
+     "effectsText": "馬超好感+12",
+     "grants": [],
+     "requires": [
+      "馬力足"
+     ]
+    },
+    {
+     "key": "B",
+     "label": "穩陣對峙",
+     "effectsText": "名聲+6",
+     "grants": [],
+     "requires": [
+      "耐風沙"
+     ]
+    },
+    {
+     "key": "C",
+     "label": "退避",
+     "effectsText": "心情-5",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "diary": "馬超一桿銀槍威風凜凜，真是少年英豪！"
+  },
+  {
+   "id": "H11",
+   "family": "H",
+   "desc": "陷陣營鐵律森嚴，逐一搜查行囊。",
+   "role": "single",
+   "title": "下邳城門搜檢",
+   "terrain": "徐州",
+   "generalName": "高順",
+   "options": [
+    {
+     "key": "A",
+     "label": "坦然受檢",
+     "effectsText": "高順好感+10",
+     "grants": [],
+     "requires": []
+    },
+    {
+     "key": "B",
+     "label": "亮將印交涉",
+     "effectsText": "名聲+4、高順好感+2",
+     "grants": [],
+     "requires": []
+    },
+    {
+     "key": "C",
+     "label": "改走草市",
+     "effectsText": "糧草-10",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "diary": "陷陣營軍容整肅，難怪威震徐州。"
+  },
+  {
+   "id": "H12",
+   "family": "H",
+   "desc": "斷壁殘垣間山賊劫掠流民。",
+   "role": "single",
+   "title": "洛陽清匪",
+   "terrain": "司隸",
+   "generalName": "徐晃",
+   "options": [
+    {
+     "key": "A",
+     "label": "協同徐晃清剿",
+     "effectsText": "徐晃好感+10、名聲+8、兵力-3",
+     "grants": [],
+     "requires": []
+    },
+    {
+     "key": "B",
+     "label": "留糧安撫",
+     "effectsText": "糧草-20、聲望+6",
+     "grants": [],
+     "requires": []
+    },
+    {
+     "key": "C",
+     "label": "繞道",
+     "effectsText": "精力-5",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "diary": "殘破洛陽令人唏噓，能救一人是一人。"
+  },
+  {
+   "id": "H13",
+   "family": "H",
+   "desc": "蘆葦蕩裡拾得一支綁著布條的信箭。",
+   "role": "foreshadow",
+   "title": "拾獲信箭",
+   "terrain": "河堤",
+   "generalName": "揚州",
+   "options": [
+    {
+     "key": "A",
+     "label": "拆開詳閱",
+     "effectsText": "``",
+     "grants": [
+      "得密訊"
+     ],
+     "requires": []
+    },
+    {
+     "key": "B",
+     "label": "原封交官",
+     "effectsText": "``",
+     "grants": [
+      "守規矩"
+     ],
+     "requires": []
+    },
+    {
+     "key": "C",
+     "label": "焚毀免惹禍",
+     "effectsText": "精力+5",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "diary": "蘆葦叢裡撿到支怪箭，上面似乎藏著字。"
+  },
+  {
+   "id": "H14",
+   "family": "H",
+   "desc": "紀靈攔路索要「迎風過堤費」。",
+   "role": "reveal",
+   "title": "壽春長堤稅卡",
+   "terrain": "揚州",
+   "generalName": "紀靈",
+   "pairWith": "H13",
+   "options": [
+    {
+     "key": "A",
+     "label": "揭露敵軍調動免繳",
+     "effectsText": "名聲+8",
+     "grants": [],
+     "requires": [
+      "得密訊"
+     ]
+    },
+    {
+     "key": "B",
+     "label": "照繳換護送",
+     "effectsText": "金-30",
+     "grants": [],
+     "requires": [
+      "守規矩"
+     ]
+    },
+    {
+     "key": "C",
+     "label": "夜半潛行",
+     "effectsText": "糧草-10",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "diary": "壽春稅卡名目真多，幸好早有防備。"
+  },
+  {
+   "id": "H15",
+   "family": "H",
+   "desc": "傍晚抵達廢棄哨塔，決定今晚怎麼過。",
+   "role": "foreshadow",
+   "title": "營地整修",
+   "terrain": "丘陵",
+   "generalName": "荊州",
+   "options": [
+    {
+     "key": "A",
+     "label": "修繕柵欄",
+     "effectsText": "``、精力-6",
+     "grants": [
+      "防禦穩"
+     ],
+     "requires": []
+    },
+    {
+     "key": "B",
+     "label": "輪值警戒",
+     "effectsText": "``",
+     "grants": [
+      "防夜襲"
+     ],
+     "requires": []
+    },
+    {
+     "key": "C",
+     "label": "生火酣睡",
+     "effectsText": "精力+15",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "diary": "荒山野嶺過夜，總得留個心眼。"
+  },
+  {
+   "id": "H16",
+   "family": "H",
+   "desc": "黑夜裡火把閃爍，山越試圖劫糧。",
+   "role": "reveal",
+   "title": "夜半山越襲營",
+   "terrain": "揚州",
+   "generalName": "周泰",
+   "pairWith": "H15",
+   "options": [
+    {
+     "key": "A",
+     "label": "憑柵擊退",
+     "effectsText": "周泰好感+10、糧草保住",
+     "grants": [],
+     "requires": [
+      "防禦穩"
+     ]
+    },
+    {
+     "key": "B",
+     "label": "反包圍",
+     "effectsText": "名聲+8",
+     "grants": [],
+     "requires": [
+      "防夜襲"
+     ]
+    },
+    {
+     "key": "C",
+     "label": "急退",
+     "effectsText": "兵力-5",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "diary": "黑燈瞎火打了一仗，嚇得馬兒直嘶鳴。"
+  },
+  {
+   "id": "H17",
+   "family": "H",
+   "desc": "烈馬受驚衝向路旁民婦與商隊。",
+   "role": "single",
+   "title": "天水驚馬",
+   "terrain": "西涼",
+   "generalName": "龐德",
+   "options": [
+    {
+     "key": "A",
+     "label": "飛身制伏",
+     "effectsText": "龐德好感+14、武藝+5",
+     "grants": [],
+     "requires": []
+    },
+    {
+     "key": "B",
+     "label": "拉開群眾",
+     "effectsText": "名聲+5",
+     "grants": [],
+     "requires": []
+    },
+    {
+     "key": "C",
+     "label": "避開",
+     "effectsText": "心情-4",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "diary": "那匹西涼烈馬差點闖禍，好在身手還行。"
+  },
+  {
+   "id": "H18",
+   "family": "H",
+   "desc": "典韋護送至隘口，零星山賊攔路。",
+   "role": "single",
+   "title": "泰山送行",
+   "terrain": "兗州",
+   "generalName": "典韋",
+   "options": [
+    {
+     "key": "A",
+     "label": "聯手擊退",
+     "effectsText": "典韋好感+14、名聲+6、兵力-2",
+     "grants": [],
+     "requires": []
+    },
+    {
+     "key": "B",
+     "label": "勸散免殺戮",
+     "effectsText": "名聲+8",
+     "grants": [],
+     "requires": []
+    },
+    {
+     "key": "C",
+     "label": "加速衝過",
+     "effectsText": "心情-4",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "diary": "跟著典將軍同行，沿途宵小連頭都不敢抬。"
+  },
+  {
+   "id": "H19",
+   "family": "H",
+   "desc": "張遼在渡頭以涼水代酒暢談兵法。",
+   "role": "single",
+   "title": "彭城對飲",
+   "terrain": "徐州",
+   "generalName": "張遼",
+   "options": [
+    {
+     "key": "A",
+     "label": "論兵析陣",
+     "effectsText": "張遼好感+14、統率+5",
+     "grants": [],
+     "requires": []
+    },
+    {
+     "key": "B",
+     "label": "留下信物",
+     "effectsText": "張遼好感+8",
+     "grants": [],
+     "requires": []
+    },
+    {
+     "key": "C",
+     "label": "抱拳告別",
+     "effectsText": "無損益",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "diary": "張文遠用兵極有章法，這番話聽得痛快！"
+  },
+  {
+   "id": "H20",
+   "family": "H",
+   "desc": "冬日邊鎮缺炭，趙雲正猶豫是否動用軍備。",
+   "role": "single",
+   "title": "漁陽送炭",
+   "terrain": "幽州",
+   "generalName": "趙雲",
+   "options": [
+    {
+     "key": "A",
+     "label": "捐金買炭",
+     "effectsText": "金-30、趙雲好感+15、名聲+8",
+     "grants": [],
+     "requires": []
+    },
+    {
+     "key": "B",
+     "label": "另籌乾糧",
+     "effectsText": "糧草-15、趙雲好感+8",
+     "grants": [],
+     "requires": []
+    },
+    {
+     "key": "C",
+     "label": "勸民互助",
+     "effectsText": "聲望+3",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "diary": "風雪裡送上一車木炭，百姓看我的眼神都熱了。"
+  },
+  {
+   "id": "M01",
+   "family": "M",
+   "desc": "商行掌櫃推薦三批隨行貨。",
+   "role": "foreshadow",
+   "title": "出發配貨",
+   "terrain": "城鎮",
+   "generalName": "通用",
+   "options": [
+    {
+     "key": "A",
+     "label": "精鐵農具",
+     "effectsText": "``、金-25",
+     "grants": [
+      "貨:鐵具"
+     ],
+     "requires": []
+    },
+    {
+     "key": "B",
+     "label": "漢中藥材",
+     "effectsText": "``、金-30",
+     "grants": [
+      "貨:藥材"
+     ],
+     "requires": []
+    },
+    {
+     "key": "C",
+     "label": "吳越絲綢",
+     "effectsText": "``、金-40",
+     "grants": [
+      "貨:絲綢"
+     ],
+     "requires": []
+    }
+   ],
+   "diary": "押了點本錢上路，希望能遇上好買家。"
+  },
+  {
+   "id": "M02",
+   "family": "M",
+   "desc": "軍械趕工缺料，顏良高價收貨。",
+   "role": "reveal",
+   "title": "鄴城鐵坊急購",
+   "terrain": "冀州",
+   "generalName": "顏良",
+   "pairWith": "M01",
+   "options": [
+    {
+     "key": "A",
+     "label": "售出",
+     "effectsText": "金+70、顏良好感+10",
+     "grants": [],
+     "requires": [
+      "貨:鐵具"
+     ]
+    },
+    {
+     "key": "B",
+     "label": "轉介本地鐵匠",
+     "effectsText": "金+20、聲望+5",
+     "grants": [],
+     "requires": []
+    },
+    {
+     "key": "C",
+     "label": "婉拒",
+     "effectsText": "無損益",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "diary": "鐵坊急著交差，這批農具直接翻倍賣出！"
+  },
+  {
+   "id": "M03",
+   "family": "M",
+   "desc": "盛夏屯田軍士中暑，急缺藥材。",
+   "role": "reveal",
+   "title": "許昌暑疫",
+   "terrain": "兗州",
+   "generalName": "夏侯惇",
+   "pairWith": "M01",
+   "options": [
+    {
+     "key": "A",
+     "label": "義贈",
+     "effectsText": "名聲+12、夏侯惇好感+12",
+     "grants": [],
+     "requires": [
+      "貨:藥材"
+     ]
+    },
+    {
+     "key": "B",
+     "label": "平價售出",
+     "effectsText": "金+55",
+     "grants": [],
+     "requires": []
+    },
+    {
+     "key": "C",
+     "label": "另買涼茶慰問",
+     "effectsText": "金-20、聲望+4",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "diary": "這批藥材來得正是時候，幫了不少弟兄。"
+  },
+  {
+   "id": "M04",
+   "family": "M",
+   "desc": "甄姜笑問是否手上有好絲綢可搭上船隊。",
+   "role": "reveal",
+   "title": "建業豪商私單",
+   "terrain": "江東",
+   "generalName": "甄姜",
+   "pairWith": "M01",
+   "options": [
+    {
+     "key": "A",
+     "label": "售出",
+     "effectsText": "金+95、甄姜好感+12",
+     "grants": [],
+     "requires": [
+      "貨:絲綢"
+     ]
+    },
+    {
+     "key": "B",
+     "label": "合股跑下一程",
+     "effectsText": "``、滿分加成+1",
+     "grants": [
+      "商股"
+     ],
+     "requires": []
+    },
+    {
+     "key": "C",
+     "label": "只談茶道",
+     "effectsText": "心情+8",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "diary": "甄姑娘眼光真準，帳目算得滴水不漏。"
+  },
+  {
+   "id": "M05",
+   "family": "M",
+   "desc": "碼頭有人兜售來路不明的鹽袋。",
+   "role": "foreshadow",
+   "title": "江夏私鹽風聲",
+   "terrain": "江河",
+   "generalName": "甘寧",
+   "options": [
+    {
+     "key": "A",
+     "label": "檢驗成色後婉拒",
+     "effectsText": "``",
+     "grants": [
+      "守商譽"
+     ],
+     "requires": []
+    },
+    {
+     "key": "B",
+     "label": "舉報官府",
+     "effectsText": "金+20、名聲+5、甘寧好感-8",
+     "grants": [],
+     "requires": []
+    },
+    {
+     "key": "C",
+     "label": "裝作不知",
+     "effectsText": "無標籤",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "diary": "江湖水深，貪小便宜容易翻船。"
+  },
+  {
+   "id": "M06",
+   "family": "M",
+   "desc": "碼頭稅吏隨機抽檢外來船隊。",
+   "role": "reveal",
+   "title": "官府免驗金牌",
+   "terrain": "荊州",
+   "generalName": "蔡瑁",
+   "pairWith": "M05",
+   "options": [
+    {
+     "key": "A",
+     "label": "快速放行",
+     "effectsText": "金+30、蔡瑁好感+6",
+     "grants": [],
+     "requires": [
+      "守商譽"
+     ]
+    },
+    {
+     "key": "B",
+     "label": "繳交檢驗費",
+     "effectsText": "金-25",
+     "grants": [],
+     "requires": []
+    },
+    {
+     "key": "C",
+     "label": "延誤等待",
+     "effectsText": "糧草-10",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "diary": "平常守規矩，關鍵時刻就能省大錢。"
+  },
+  {
+   "id": "M07",
+   "family": "M",
+   "desc": "廣陵書攤上躺著一張泛黃古圖。",
+   "role": "foreshadow",
+   "title": "古書攤奇遇",
+   "terrain": "徐州",
+   "generalName": "陳宮",
+   "options": [
+    {
+     "key": "A",
+     "label": "公道價買下",
+     "effectsText": "``、金-35、陳宮好感+10",
+     "grants": [
+      "藏古圖"
+     ],
+     "requires": []
+    },
+    {
+     "key": "B",
+     "label": "勸陳宮留作傳家",
+     "effectsText": "陳宮好感+8",
+     "grants": [],
+     "requires": []
+    },
+    {
+     "key": "C",
+     "label": "轉身離開",
+     "effectsText": "無損益",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "diary": "書攤老闆不識貨，這古圖看著不簡單。"
+  },
+  {
+   "id": "M08",
+   "family": "M",
+   "desc": "黃月英正在尋找失傳的漢水水利舊圖。",
+   "role": "reveal",
+   "title": "隱士重金求圖",
+   "terrain": "荊州",
+   "generalName": "黃月英",
+   "pairWith": "M07",
+   "options": [
+    {
+     "key": "A",
+     "label": "贈閱",
+     "effectsText": "學識點+15、黃月英好感+15、金+60",
+     "grants": [],
+     "requires": [
+      "藏古圖"
+     ]
+    },
+    {
+     "key": "B",
+     "label": "協助測繪",
+     "effectsText": "智力+4",
+     "grants": [],
+     "requires": []
+    },
+    {
+     "key": "C",
+     "label": "不打擾",
+     "effectsText": "名聲+2",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "diary": "原來這張古圖正是黃小姐苦尋的寶貝！"
+  },
+  {
+   "id": "M09",
+   "family": "M",
+   "desc": "士燮捧出南珠樣品，提議開通海貿線。",
+   "role": "single",
+   "title": "南海珍珠約",
+   "terrain": "交州",
+   "generalName": "士燮",
+   "options": [
+    {
+     "key": "A",
+     "label": "結成商約",
+     "effectsText": "金+55、士燮好感+12、聲望+8",
+     "grants": [],
+     "requires": []
+    },
+    {
+     "key": "B",
+     "label": "取樣回稟",
+     "effectsText": "生活商品+1",
+     "grants": [],
+     "requires": []
+    },
+    {
+     "key": "C",
+     "label": "禮貌告辭",
+     "effectsText": "心情+6",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "diary": "南海港口船帆點點，真是生財好地方。"
+  },
+  {
+   "id": "M10",
+   "family": "M",
+   "desc": "韓遂遣使送上兩匹西涼駿馬示好。",
+   "role": "single",
+   "title": "西涼駿馬禮",
+   "terrain": "西涼",
+   "generalName": "韓遂",
+   "options": [
+    {
+     "key": "A",
+     "label": "回贈絲綢",
+     "effectsText": "生活商品-1、駿馬+1、韓遂好感+8",
+     "grants": [],
+     "requires": []
+    },
+    {
+     "key": "B",
+     "label": "婉拒保中立",
+     "effectsText": "名聲+6",
+     "grants": [],
+     "requires": []
+    },
+    {
+     "key": "C",
+     "label": "收下賣金",
+     "effectsText": "金+40、好感-4",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "diary": "西涼駿馬神駿非凡，帶回去定能派上用場。"
+  },
+  {
+   "id": "M11",
+   "family": "M",
+   "desc": "成都茶肆裡客商低聲談論即將封關。",
+   "role": "foreshadow",
+   "title": "茶樓聽風",
+   "terrain": "益州",
+   "generalName": "法正",
+   "options": [
+    {
+     "key": "A",
+     "label": "請茶細聽",
+     "effectsText": "``、金-12、法正好感+6",
+     "grants": [
+      "知封關"
+     ],
+     "requires": []
+    },
+    {
+     "key": "B",
+     "label": "置之不理",
+     "effectsText": "無標籤",
+     "grants": [],
+     "requires": []
+    },
+    {
+     "key": "C",
+     "label": "買些乾餅備用",
+     "effectsText": "糧草+15、金-10",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "diary": "茶肆裡消息跑得比快馬還快。"
+  },
+  {
+   "id": "M12",
+   "family": "M",
+   "desc": "關口突然實施物資管制，通行費暴漲。",
+   "role": "reveal",
+   "title": "綿竹關口漲價",
+   "terrain": "益州",
+   "generalName": "黃權",
+   "pairWith": "M11",
+   "options": [
+    {
+     "key": "A",
+     "label": "提前備妥批文",
+     "effectsText": "免繳＋黃權好感+10",
+     "grants": [],
+     "requires": [
+      "知封關"
+     ]
+    },
+    {
+     "key": "B",
+     "label": "補繳通關金",
+     "effectsText": "金-35",
+     "grants": [],
+     "requires": []
+    },
+    {
+     "key": "C",
+     "label": "滯留",
+     "effectsText": "糧草-15",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "diary": "還好先在茶樓聽了一耳朵，省下一筆冤枉錢。"
+  },
+  {
+   "id": "M13",
+   "family": "M",
+   "desc": "吳郡學館正在徵集失傳古琴譜。",
+   "role": "single",
+   "title": "吳郡樂譜買賣",
+   "terrain": "江東",
+   "generalName": "周瑜",
+   "options": [
+    {
+     "key": "A",
+     "label": "獻上名家樂譜",
+     "effectsText": "生活商品-1、周瑜好感+15、名聲+6",
+     "grants": [],
+     "requires": []
+    },
+    {
+     "key": "B",
+     "label": "靜聽合奏",
+     "effectsText": "心情+10",
+     "grants": [],
+     "requires": []
+    },
+    {
+     "key": "C",
+     "label": "贈茶結緣",
+     "effectsText": "金-15、好感+6",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "diary": "江東雅韻悠揚，這趟跑商像來遊山玩水。"
+  },
+  {
+   "id": "M14",
+   "family": "M",
+   "desc": "荀彧展示新擬的稅收與屯田帳本。",
+   "role": "single",
+   "title": "陳留屯田帳冊",
+   "terrain": "兗州",
+   "generalName": "荀彧",
+   "options": [
+    {
+     "key": "A",
+     "label": "貢獻市井物價數據",
+     "effectsText": "荀彧好感+12、政治+6",
+     "grants": [],
+     "requires": []
+    },
+    {
+     "key": "B",
+     "label": "抄錄學習",
+     "effectsText": "學識點+10",
+     "grants": [],
+     "requires": []
+    },
+    {
+     "key": "C",
+     "label": "告辭趕路",
+     "effectsText": "精力+10",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "diary": "荀令君算盤打得比商人還精細。"
+  },
+  {
+   "id": "M15",
+   "family": "M",
+   "desc": "夜市角落有位蒙面老者賣著未標名的銅匣。",
+   "role": "foreshadow",
+   "title": "神秘行商攤",
+   "terrain": "城鎮",
+   "generalName": "神秘NPC",
+   "options": [
+    {
+     "key": "A",
+     "label": "花小錢買下",
+     "effectsText": "``、金-25",
+     "grants": [
+      "神秘銅匣"
+     ],
+     "requires": []
+    },
+    {
+     "key": "B",
+     "label": "用茶葉交換",
+     "effectsText": "``、生活商品-1",
+     "grants": [
+      "神秘銅匣"
+     ],
+     "requires": []
+    },
+    {
+     "key": "C",
+     "label": "懷疑是騙局走人",
+     "effectsText": "心情+2",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "diary": "夜市那老頭眼神怪得很，買個匣子碰碰運氣。"
+  },
+  {
+   "id": "M16",
+   "family": "M",
+   "desc": "臨別時黃忠一眼認出銅匣上的軍徽。",
+   "role": "reveal",
+   "title": "長沙鑑定開匣",
+   "terrain": "荊州",
+   "generalName": "黃忠",
+   "pairWith": "M15",
+   "options": [
+    {
+     "key": "A",
+     "label": "開出古弓弦秘寶",
+     "effectsText": "滿分盲盒券+1、黃忠好感+12",
+     "grants": [],
+     "requires": [
+      "神秘銅匣"
+     ]
+    },
+    {
+     "key": "B",
+     "label": "借黃忠鑑賞",
+     "effectsText": "名聲+5",
+     "grants": [],
+     "requires": []
+    },
+    {
+     "key": "C",
+     "label": "留待返程再拆",
+     "effectsText": "金+20",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "diary": "隨手買的舊銅匣，竟然藏著前朝寶物！"
+  },
+  {
+   "id": "M17",
+   "family": "M",
+   "desc": "許攸神秘兮兮兜售北方商路情報。",
+   "role": "single",
+   "title": "南皮秘報開價",
+   "terrain": "冀州",
+   "generalName": "許攸",
+   "options": [
+    {
+     "key": "A",
+     "label": "付金買下",
+     "effectsText": "金-45、獲得「商路捷徑」",
+     "grants": [],
+     "requires": []
+    },
+    {
+     "key": "B",
+     "label": "微笑婉拒",
+     "effectsText": "許攸好感+4",
+     "grants": [],
+     "requires": []
+    },
+    {
+     "key": "C",
+     "label": "勸其慎言",
+     "effectsText": "名聲+3、好感-6",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "diary": "許子遠這人嘴碎，消息倒是偶爾能派上用場。"
+  },
+  {
+   "id": "M18",
+   "family": "M",
+   "desc": "賈詡笑問你這趟商旅最重何物。",
+   "role": "single",
+   "title": "弘農茶敘盤問",
+   "terrain": "司隸",
+   "generalName": "賈詡",
+   "options": [
+    {
+     "key": "A",
+     "label": "答「商機」",
+     "effectsText": "賈詡好感+12、金+25",
+     "grants": [],
+     "requires": []
+    },
+    {
+     "key": "B",
+     "label": "答「信用」",
+     "effectsText": "名聲+6",
+     "grants": [],
+     "requires": []
+    },
+    {
+     "key": "C",
+     "label": "答「平安」",
+     "effectsText": "安全性+1",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "diary": "跟賈文和喝茶，每句話都得先過三遍腦子。"
+  },
+  {
+   "id": "M19",
+   "family": "M",
+   "desc": "返程缺糧，田豫分出一袋軍糧救急。",
+   "role": "single",
+   "title": "易京急難互助",
+   "terrain": "幽州",
+   "generalName": "田豫",
+   "options": [
+    {
+     "key": "A",
+     "label": "折價付清",
+     "effectsText": "金-15、糧草+25、名聲+5",
+     "grants": [],
+     "requires": []
+    },
+    {
+     "key": "B",
+     "label": "記帳日後歸還",
+     "effectsText": "糧草+25、田豫好感+12",
+     "grants": [],
+     "requires": []
+    },
+    {
+     "key": "C",
+     "label": "婉拒",
+     "effectsText": "精力-8",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "diary": "落難時見真情，田豫是條漢子。"
+  },
+  {
+   "id": "M20",
+   "family": "M",
+   "desc": "魯肅在江岸提醒未來商路須靠盟友。",
+   "role": "single",
+   "title": "建業臨行結盟",
+   "terrain": "江東",
+   "generalName": "魯肅",
+   "options": [
+    {
+     "key": "A",
+     "label": "互留信物",
+     "effectsText": "魯肅好感+15、外交伏筆+1",
+     "grants": [],
+     "requires": []
+    },
+    {
+     "key": "B",
+     "label": "先顧眼下民生",
+     "effectsText": "名聲+4",
+     "grants": [],
+     "requires": []
+    },
+    {
+     "key": "C",
+     "label": "告辭登船",
+     "effectsText": "精力+8",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "diary": "魯子敬氣度非凡，改日定要再來江東做生意。"
+  },
+  {
+   "id": "T01",
+   "family": "T",
+   "desc": "面對山賊攔路，諸葛亮／荀彧從容搖扇。",
+   "role": "contrast",
+   "title": "豪勇局×派文臣",
+   "options": [
+    {
+     "key": "X",
+     "label": "空城疑兵・不戰屈人",
+     "effectsText": "一兵不損嚇退山賊，名聲+10、滿分+1",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "taskFamily": "H",
+   "generals": [
+    "諸葛亮",
+    "荀彧"
+   ],
+   "archetype": "scholar"
+  },
+  {
+   "id": "T02",
+   "family": "T",
+   "desc": "面對山賊劫道，甄姜／糜竺直接開出工資清單。",
+   "role": "contrast",
+   "title": "豪勇局×派商賈",
+   "options": [
+    {
+     "key": "X",
+     "label": "重金招安・收編護衛",
+     "effectsText": "金-30、兵力+8（把賊變自己人！）",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "taskFamily": "H",
+   "generals": [
+    "甄姜",
+    "糜竺"
+   ],
+   "archetype": "merchant"
+  },
+  {
+   "id": "T03",
+   "family": "T",
+   "desc": "貪財稅吏想狠宰一筆，張飛／許褚拍碎櫃台。",
+   "role": "contrast",
+   "title": "商路局×派猛將",
+   "options": [
+    {
+     "key": "X",
+     "label": "瞪眼壓價・拍桌議價",
+     "effectsText": "免繳過路費＋對方好感-4、心情+10",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "taskFamily": "M",
+   "generals": [
+    "張飛",
+    "許褚"
+   ],
+   "archetype": "warrior"
+  },
+  {
+   "id": "T04",
+   "family": "T",
+   "desc": "私鹽販子想設局坑你，賈詡／李儒笑著反寫一份假帳。",
+   "role": "contrast",
+   "title": "商路局×派毒士",
+   "options": [
+    {
+     "key": "X",
+     "label": "將計就計・反套本錢",
+     "effectsText": "金+60、獲得「把柄情報」",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "taskFamily": "M",
+   "generals": [
+    "賈詡",
+    "李儒"
+   ],
+   "archetype": "schemer"
+  },
+  {
+   "id": "T05",
+   "family": "T",
+   "desc": "兩軍劍拔弩張，高魅紅顏在陣前撫琴吟唱思鄉曲。",
+   "role": "contrast",
+   "title": "豪勇局×派樂師／紅顏",
+   "options": [
+    {
+     "key": "X",
+     "label": "楚歌攻心・不戰而過",
+     "effectsText": "無傷通關、名聲+8、當地好感+8",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "taskFamily": "H",
+   "generals": [],
+   "archetype": "musician"
+  },
+  {
+   "id": "T06",
+   "family": "T",
+   "desc": "遇到古董騙子兜售假玉，呂布／典韋以為是石頭當場捏碎測試。",
+   "role": "contrast",
+   "title": "商路局×派呆萌猛將",
+   "options": [
+    {
+     "key": "X",
+     "label": "力大出奇蹟・逼退奸商",
+     "effectsText": "免被詐騙＋圍觀群眾叫好，名聲+6",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "taskFamily": "M",
+   "generals": [
+    "呂布",
+    "典韋"
+   ],
+   "archetype": "warrior_naive"
+  },
+  {
+   "id": "T07",
+   "family": "T",
+   "desc": "敵方守將突然舊傷復發，隊上醫者順手施針救治。",
+   "role": "contrast",
+   "title": "豪勇局×派醫者",
+   "options": [
+    {
+     "key": "X",
+     "label": "仁醫感化・化敵為友",
+     "effectsText": "守將好感+20、直接滿分通關",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "taskFamily": "H",
+   "generals": [],
+   "archetype": "healer"
+  },
+  {
+   "id": "T08",
+   "family": "T",
+   "desc": "商隊遭遇海盜，趙雲單人立於船頭護衛全場。",
+   "role": "contrast",
+   "title": "商路局×派名將趙雲",
+   "options": [
+    {
+     "key": "X",
+     "label": "常山威名・海寇退散",
+     "effectsText": "貨物無損＋金+40、名聲+8",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "taskFamily": "M",
+   "generals": [
+    "趙雲"
+   ],
+   "archetype": "famed"
+  },
+  {
+   "id": "T09",
+   "family": "T",
+   "desc": "城門機關卡死，黃月英順手拆解修復。",
+   "role": "contrast",
+   "title": "豪勇局×派巧匠黃月英",
+   "options": [
+    {
+     "key": "X",
+     "label": "機關神解・贈禮感謝",
+     "effectsText": "獲得盲盒券+1、學識點+10",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "taskFamily": "H",
+   "generals": [
+    "黃月英"
+   ],
+   "archetype": "artisan"
+  },
+  {
+   "id": "T10",
+   "family": "T",
+   "desc": "異國胡商原本緊抓價格不放，被張飛拉著拚酒拚到結拜。",
+   "role": "contrast",
+   "title": "商路局×派豪飲張飛",
+   "options": [
+    {
+     "key": "X",
+     "label": "不打不相識・醉裡成交",
+     "effectsText": "金+80、解鎖「西域奇珍」彩蛋",
+     "grants": [],
+     "requires": []
+    }
+   ],
+   "taskFamily": "M",
+   "generals": [
+    "張飛"
+   ],
+   "archetype": "drinker"
+  }
+ ]
+}

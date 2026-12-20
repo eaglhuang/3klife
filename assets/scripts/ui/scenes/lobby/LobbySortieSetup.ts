@@ -18,6 +18,9 @@ import { ComboRosterPanel } from '../../components/ComboRosterPanel';
 import type { UIScreenPreviewHost } from '../../components/UIScreenPreviewHost';
 import { applyFlowView } from '../../core/NurtureFlowViewApplier';
 import { SortieRosterStrip } from '../../core/SortieRosterStrip';
+import { DetailSubWindow } from '../../core/DetailSubWindow';
+import { SORTIE_SKILL_HINT_KEYS, buildSortieSkillHintBody, sortieHintLabel, sortieSkillHintOf } from '../../core/SortieSkillHint';
+import { loadTacticDefinitionMap, loadUltimateDefinitionMap } from '../../components/general-detail/SkillDefinitionCache';
 import { SortieSetupController, type SortieDeckCardInfo, type SortieRole, type SortieStripCell } from '../../core/SortieSetupController';
 import type { DeckSelectController } from '../../core/DeckSelectController';
 import type { LeadSelectController } from '../../core/LeadSelectController';
@@ -112,7 +115,7 @@ export async function mountSortieSetup(ctx: LobbySortieSetupContext): Promise<vo
     await mountComboRoster(ctx, sortie);
     // 底部武將頭像列（doc_spec_1603 §8）：節點池掛在 sortieRosterStrip 下；點不可出戰者顯示原因與解決提示
     const stripNode = ctx.sortieHost.binder?.getNode('sortieRosterStrip') ?? null;
-    ctx.sortieStrip = stripNode ? new SortieRosterStrip(stripNode, (cell) => { onSortieStripTap(cell); }) : null;
+    ctx.sortieStrip = stripNode ? new SortieRosterStrip(stripNode, (cell) => { onSortieStripTap(cell); }, (cell) => { void openSortieSkillHint(ctx, cell, stripNode); }) : null;
     const refresh = (): void => { refreshSortieSetup(ctx); };
     const event = services().event;
     ctx.sessionEventUnsubscribers.push(
@@ -233,6 +236,46 @@ function onSortieStripTap(cell: SortieStripCell): void {
     if (cell.eligible || !cell.reasonText) return;
     const message = cell.fixText ? `${cell.reasonText}：${cell.fixText}` : cell.reasonText;
     services().event.emit('SHOW_TOAST', { message, duration: 3 });
+}
+
+/** 往上找掛有 cc.Canvas 的節點；子視窗掛在它底下才會蓋在最上層 */
+function canvasOf(start: Node): Node | null {
+    let current: Node | null = start;
+    while (current) {
+        if (current.getComponent('cc.Canvas')) return current;
+        current = current.parent;
+    }
+    return null;
+}
+
+let skillHintWindow: DetailSubWindow | null = null;
+let skillHintCanvas: Node | null = null;
+
+/** 底列頭像右上角「？」：開這位武將的奧義／軍師戰法說明（圖示在底列，文字收在這裡；PROG-2-12588） */
+async function openSortieSkillHint(ctx: LobbySortieSetupContext, cell: SortieStripCell, stripNode: Node): Promise<void> {
+    const canvas = canvasOf(stripNode);
+    if (!canvas) return;
+    try {
+        const [tactics, ultimates] = await Promise.all([loadTacticDefinitionMap(), loadUltimateDefinitionMap()]);
+        const general = (services().session.roster ?? ctx.generals).find((g) => g.id === cell.id);
+        const body = buildSortieSkillHintBody(sortieSkillHintOf(general), {
+            tactics,
+            ultimates,
+            label: (key) => services().i18n.t(key),
+            describeTactic: (key) => {
+                const text = services().i18n.t(key);
+                return text === key ? undefined : text;
+            },
+        });
+        if (!skillHintWindow || skillHintCanvas !== canvas) {
+            skillHintWindow?.destroy();
+            skillHintWindow = new DetailSubWindow(canvas);
+            skillHintCanvas = canvas;
+        }
+        skillHintWindow.open({ title: cell.name, kindLabel: sortieHintLabel(SORTIE_SKILL_HINT_KEYS.title, (key) => services().i18n.t(key)), body });
+    } catch (error) {
+        UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 編隊技能提示載入失敗', error);
+    }
 }
 
 /** 編成卡上的「合攻組合」入口與名單（PROG-2-11201） */
