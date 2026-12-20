@@ -8,15 +8,14 @@ import type { HintStorage } from './LifeFirstVisitHint';
 
 export const HOWTO_STORAGE_KEY = 'life.howto.seen.v1';
 
-/** 說明卡四行文字的 i18n 鍵與中文退回字（缺譯時顯示退回字；四語系由翻譯管理員補） */
-export interface HowToKeys { key: string; fallback: string }
-export const HOWTO_TEXT: Readonly<Record<'title' | 'op' | 'win' | 'ok' | 'help', HowToKeys>> = {
-    title: { key: 'life.howto.title', fallback: '怎麼玩' },
-    op: { key: 'life.howto.op', fallback: '怎麼操作：照畫面提示點按或拖曳，不用急，慢慢來。' },
-    win: { key: 'life.howto.win', fallback: '怎麼算成功：完成目標就會結算，成績越好，獎勵越多。' },
-    ok: { key: 'life.howto.ok', fallback: '知道了' },
-    help: { key: 'life.howto.help', fallback: '？' },
-};
+/** 說明卡文字的 i18n 鍵（中文退回字在 cocos 層 LifeHowToCard.ts 的 HOWTO_FALLBACK；本檔不放中文顯示字） */
+export const HOWTO_KEYS = {
+    title: 'life.howto.title',
+    op: 'life.howto.op',
+    win: 'life.howto.win',
+    ok: 'life.howto.ok',
+    help: 'life.howto.help',
+} as const;
 
 export function loadHowToSeen(storage: HintStorage | null): Set<string> {
     if (!storage) return new Set();
@@ -52,11 +51,11 @@ export function shouldAutoShowHowTo(storage: HintStorage | null, gameId: string)
     return !isHowToSeen(storage, gameId);
 }
 
-/** 說明卡四行（標題、目標、操作、成功）；goalText 由呼叫端傳該玩法自己的簡介（缺就用空字串略過） */
-export function howToLines(goalText: string, tr: (key: string, fallback: string) => string): string[] {
-    const lines = [tr(HOWTO_TEXT.title.key, HOWTO_TEXT.title.fallback)];
+/** 說明卡四行（標題、目標、操作、成功）；goalText 由呼叫端傳該玩法自己的簡介（缺就用空字串略過）；tr 由呼叫端給（key → 譯文） */
+export function howToLines(goalText: string, tr: (key: string) => string): string[] {
+    const lines = [tr(HOWTO_KEYS.title)];
     const goal = goalText.trim();
     if (goal) lines.push(goal);
-    lines.push(tr(HOWTO_TEXT.op.key, HOWTO_TEXT.op.fallback), tr(HOWTO_TEXT.win.key, HOWTO_TEXT.win.fallback));
+    lines.push(tr(HOWTO_KEYS.op), tr(HOWTO_KEYS.win));
     return lines;
 }
