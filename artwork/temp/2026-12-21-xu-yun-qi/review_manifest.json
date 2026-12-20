@@ -1,13 +1,54 @@
 {
   "character": "許允妻（阮氏）",
-  "candidate": "artwork/temp/2026-12-21-xu-yun-qi/xu_yun_qi__許允妻__standing_candidate_0005.png",
-  "candidateType": "全身母圖候選，待 PM 審核",
-  "size": "1024x1536",
-  "redrawReason": "前版寬袍遮平胸腰胯線條；此版重整衣料支撐與腰封輪廓，呈現自然成熟曲線。",
-  "references": {
-    "characterDesign": "artwork/temp/2026-12-21-xu-yun-qi/xu_yun_qi__許允妻__standing_candidate_0004.png",
-    "bodyProportionOnly": "artwork/general-art-library/standing/diao_chan__貂蟬__standing_0005.png",
-    "designNotes": "青年成人觀感、半寫實動漫臉、相對寫實服裝；裝飾集中於領口、袖口、腰帶，其餘衣料保持清雅。未沿用貂蟬臉型、服裝、配色、髮型或飾品。"
-  },
-  "status": "待 PM 核准母圖；核准後再衍生劇情半身與頭像，Q 版另依同母圖設計。"
+  "generalId": "xu_yun_qi",
+  "approval": "PM approved standing_candidate_0007; derivatives pending PM review",
+  "bodyReference": "C:/Users/User/.codex/worktrees/chibi-six-20261220/3KLife/artwork/general-art-library/standing/diao_chan__貂蟬__standing_0005.png",
+  "bodyReferenceNote": "身材比例標準，僅校準胸腰胯；不沿用角色身份、臉、髮型、服裝或配色。",
+  "designNotes": "青年成人、半寫實動漫臉、相對寫實服裝；裝飾只集中在袖口與腰封；沿用許允妻 0007 臉、髮型與服裝。",
+  "sets": [
+    {
+      "path": "artwork/temp/2026-12-21-xu-yun-qi/xu_yun_qi__許允妻__standing_candidate_0007.png",
+      "status": "PM-approved-mother",
+      "set": "fullbody",
+      "size": "1024x1536"
+    },
+    {
+      "set": "story_halfbody",
+      "path": "artwork/temp/2026-12-21-xu-yun-qi/xu_yun_qi__許允妻__story_halfbody_candidate_0001.png",
+      "status": "candidate",
+      "source": "standing_candidate_0007",
+      "size": "720x960",
+      "cropRect": [
+        212,
+        0,
+        600,
+        800
+      ]
+    },
+    {
+      "set": "avatar",
+      "path": "artwork/temp/2026-12-21-xu-yun-qi/xu_yun_qi__許允妻__avatar_candidate_0001.png",
+      "status": "candidate",
+      "source": "standing_candidate_0007",
+      "size": "256x256",
+      "cropRect": [
+        262,
+        0,
+        500,
+        500
+      ]
+    },
+    {
+      "source": "standing_candidate_0007 plus user-approved chibi proportion/angle reference",
+      "path": "artwork/temp/2026-12-21-xu-yun-qi/xu_yun_qi__許允妻__chibi_full_candidate_0001.png",
+      "status": "candidate",
+      "set": "chibi_fullbody",
+      "size": "468x512"
+    }
+  ],
+  "reviewNotes": [
+    "劇情半身與頭像均從 PM 通過的 standing_candidate_0007 嚴格裁切。",
+    "Q版延續 0007 的臉、髮型與服裝，採使用者已核准的側身朝前頭身比例。",
+    "所有候選留在 artwork/temp，等待 PM 審核。"
+  ]
 }
