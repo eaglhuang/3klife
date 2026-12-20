@@ -14,12 +14,14 @@ export interface HowToCardOpts {
     lines: readonly string[];
     okText: string;
     onClose?: () => void;
+    /** parent 原點在畫面中央（預設）；parent 原點在左下角時填 false */
+    centered?: boolean;
 }
 
 export function openHowToCard(parent: Node, w: number, h: number, opts: HowToCardOpts): Node {
     parent.getChildByName(HOWTO_CARD_NODE)?.destroy();
     const root = newUiNode(HOWTO_CARD_NODE, parent);
-    placeBox(root, -w / 2, -h / 2, w, h);
+    placeBox(root, opts.centered === false ? 0 : -w / 2, opts.centered === false ? 0 : -h / 2, w, h);
     const dim = makeBox(root, 'Dim', new Color(0, 0, 0, 170));
     placeBox(dim, 0, 0, w, h);
     const close = (): void => {
