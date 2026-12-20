@@ -230,6 +230,7 @@ import { GraduationRecordController } from '../core/GraduationRecordController';
 import { AcademyGraduationController } from '../core/AcademyGraduationController';
 import { ACADEMY_TACTIC_TIER_TABLE } from '../../core/systems/nurture/AcademyGraduationPurchase';
 import { AcademyFlowController } from '../core/AcademyFlowController';
+import { OutingFlow } from '../outing/OutingFlow';
 import { createBorrowRecorder, createKidQuoteDeps, createSupportFormationInput, npcFriendSnapshots } from '../core/AcademyFlowWiring';
 import { academyWhimsyConfig } from '../../core/systems/nurture/AcademyWhimsy';
 import { ACADEMY_KID_QUOTE_TRIGGER_JSON, normalizeKidQuoteTriggerConfig } from '../../core/systems/nurture/AcademyKidQuoteTrigger';
@@ -2228,6 +2229,17 @@ export class LobbyScene extends Component {
         }
     }
 
+    private _outingFlow: OutingFlow | null = null;
+
+    /** 出巡卡局最小版入口（文字面板；旗標預設開，結果暫不寫回州郡） */
+    private _openOuting(): void {
+        this._outingFlow?.close();
+        const season = services().session.gameTime.totalSeasonsElapsed;
+        const roster = this._generals.map((g) => ({ name: g.name, personality: g.personality, str: g.str, lea: g.lea, int: g.int, cha: g.cha }));
+        this._outingFlow = new OutingFlow(this.node, roster, 'lobby', 'season' + season, () => { this._outingFlow = null; });
+        void this._outingFlow.open();
+    }
+
     private _openAcademyFlow(): void {
         const flow = this._academyFlow;
         if (!flow?.enrollHost) { this._showNotOpenYet(); return; }
@@ -2511,6 +2523,7 @@ export class LobbyScene extends Component {
             battle: () => this.onClickEnterBattle(),
             rival: () => this._openRivalDiplomacy(),
             floodBattle: () => this.onClickFloodBattle(),
+            outing: () => this._openOuting(),
             generalList: () => this.onClickGeneralList(),
             mercenary: () => this.openMercenaryPanel(),
             bonding: () => { void this._openBondingSetup(); },
