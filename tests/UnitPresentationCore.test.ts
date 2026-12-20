@@ -111,6 +111,12 @@ export function createUnitPresentationCoreSuite(): TestSuite {
 
         assert.equal(generalSpineConfig('zhao-yun')?.walkGroundSpeed, 93.33);
         assert.equal(generalSpineConfig('unknown'), null);
+        // PROG-2-12561：Q 版四將要登記在對照表，id 用資料表的連字號寫法，帶 templateId（GEN_…）也要找得到
+        for (const [id, key] of [['da-qiao', 'da_qiao'], ['zhuge-liang', 'zhuge_liang'], ['taishi-ci', 'taishi_ci'], ['sima-yi', 'sima_yi']]) {
+            assert.equal(generalSpineConfig(id)?.path, `spine/generals/${key}/${key}`, `${id} 對得到骨架`);
+            assert.equal(generalSpineConfig(id, `GEN_${key.toUpperCase()}`)?.path, `spine/generals/${key}/${key}`, `${id} 帶 templateId 仍對得到`);
+            assert.equal(generalSpineConfig(id)?.clips.move.name, 'dash_in');
+        }
         assert.equal(soldierSpineConfig(false).walkGroundSpeed, 100);
         assert.equal(soldierSpineConfig(true).clips.attack.name, 'duel_attack');
         // PROG-2-9407：小兵前進播 walk，缺 walk 的骨架退回 dash_in；武將骨架只有 dash_in 維持原狀
@@ -270,7 +276,7 @@ assert.ok(brakeSpeeds[brakeSpeeds.length - 1] < 0.5, '到點前步態已明顯�
 assert.ok(brakeSpeeds[brakeSpeeds.length - 1] >= STOP_BRAKE_MIN_RATIO, '到點前保留最低速度，不會卡住');
 console.log('UnitPresentationCore retreat facing ok');
     });
-    // 12/12 盤點草稿：曹操、呂玲綺、諸葛亮、張遼的 Q 版四視已交件，Spine 尚未切件，條目「不啟用」。
+    // 12/12 盤點草稿：曹操、呂玲綺、張遼（諸葛亮已於 PROG-2-12561 接線，移出本清單）的 Q 版四視已交件，Spine 尚未切件，條目「不啟用」。
     // 下列 fixture 只作為待辦記錄，不寫進 UnitPresentationConfig.generals；footX 待實機量測。
     // 啟用時：先確認 spine/generals/<id>/<name>.json 存在，再把條目加進 generals 表，並刪掉本段「缺條目」斷言。
     suite.test('UnitPresentationCore：未接線武將（草稿）缺 Spine 條目時不回傳 Spine 設定，走站牌／替身回退', () => {
@@ -278,10 +284,9 @@ console.log('UnitPresentationCore retreat facing ok');
             cao_cao: { name: 'cao_cao', footX: null },
             zhang_liao: { name: 'zhang_liao', footX: null },
             lu_lingqi: { name: 'lu_lingqi', footX: null },
-            zhuge_liang: { name: 'zhuge_liang', footX: null },
         };
         const cases: Array<[string, string | null]> = [
-            ['cao-cao', 'GEN_WEI_CAO_CAO'], ['zhang-liao', 'GEN_WEI_ZHANG_LIAO'], ['lu-lingqi', 'GEN_WU_LU_LINGQI'], ['zhuge-liang', 'GEN_SHU_ZHUGE_LIANG'],
+            ['cao-cao', 'GEN_WEI_CAO_CAO'], ['zhang-liao', 'GEN_WEI_ZHANG_LIAO'], ['lu-lingqi', 'GEN_WU_LU_LINGQI'],
         ];
         for (const [id, templateId] of cases) {
             const key = id.replace(/-/g, '_');
