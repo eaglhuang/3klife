@@ -23,7 +23,7 @@ import {
     findBundle, findPool, type RewardBundleDef, type RewardConfigV1, type RewardEffectDef, type RewardPoolDef, type RewardPresentationDef,
 } from '../../../shared/reward/RewardConfig';
 import {
-    capLoss, emptyRewardMeta, planBundle, REWARD_GRANT_LIMIT, REWARD_SEED_PURPOSE, rewardRollSeedHex, rollPool, scaleEffect,
+    capLoss, emptyRewardMeta, planBundle, REWARD_GRANT_LIMIT, REWARD_SEED_PURPOSE, rewardRollOutput, rewardRollSeedHex, rollPool, scaleEffect,
     type RewardMeta, type RewardPlanItem,
 } from '../../../shared/reward/RewardRules';
 import type { HandlerContext, HandlerOutcome, LocalApiAdapter } from './LocalApiAdapter';
@@ -337,7 +337,8 @@ export function registerRewardCommands(adapter: LocalApiAdapter, getPorts: () =>
             { evt: 'reward.granted', data: { grantId, kind: 'pool', refId: poolId, source, presentation: result.presentation } },
             ...(pool.pity.length > 0 ? [{ evt: 'reward.pity.changed', data: { poolId, ...result.pity } }] : []),
         ];
-        return { result, delta: settled.delta, events };
+        // 用種子抽才附可重演產出，adapter 算成 localResultHash 供伺服器比對（PROG-2-12524）
+        return { result, delta: settled.delta, events, ...(seeded !== null ? { output: rewardRollOutput(pool, count, rolled) } : {}) };
     });
 
     adapter.register('reward.claim', async (args) => {
