@@ -1,0 +1,24 @@
+{
+  "generalId": "zhang-chun-hua",
+  "generalName": "張春華",
+  "reviewStatus": "ready-for-pm-review",
+  "bodyReference": "artwork/general-art-library/standing/diao_chan__貂蟬__standing_0005.png",
+  "sourceStanding": {
+    "path": "artwork/general-art-library/standing/zhang_chun_hua__張春華__standing_0004.png",
+    "status": "integrated",
+    "size": "1024x1536"
+  },
+  "sets": [
+    {"set": "fullbody", "path": "artwork/general-art-library/standing/zhang_chun_hua__張春華__standing_0004.png", "size": "1024x1536", "status": "existing-integrated"},
+    {"set": "story_halfbody", "path": "artwork/temp/2026-12-21-zhang-chun-hua-four-piece/zhang_chun_hua__張春華__story_halfbody_candidate_0001.png", "size": "720x960", "status": "candidate"},
+    {"set": "avatar", "path": "artwork/general-art-library/small_avatars/zhang_chun_hua__張春華__small_avatar_0002.png", "size": "256x256", "status": "review-pending-existing"},
+    {"set": "chibi_fullbody", "path": "artwork/temp/2026-12-21-zhang-chun-hua-four-piece/zhang_chun_hua__張春華__chibi_full_candidate_0001.png", "size": "468x512", "status": "candidate", "alpha": true}
+  ],
+  "reviewNotes": [
+    "女性胸腰胯參照貂蟬 standing_0005；standing_0004 胸線與收腰可辨，胯部受長裙遮擋，請 PM 一併判斷。",
+    "全身母圖已整合；story_halfbody_candidate_0001 為同造型頭頂到腰下沿裁切。",
+    "頭像使用既有 256x256 review-pending 版本；125px 縮圖確認頭頂、髮飾、下巴與肩線完整。",
+    "Q版 candidate_0001 按使用者已確認的 Q版頭身比例與側身朝前方向製作；468x512 RGBA，125px 與 250px 確認全身入鏡、劍身筆直且握法可讀。",
+    "全身、半身與頭像的既有來源僅列於清單，不在本 PR 修改；新候選放在 artwork/temp 等待 PM 審核。"
+  ]
+}
