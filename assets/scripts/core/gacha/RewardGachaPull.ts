@@ -66,12 +66,31 @@ export interface ServerRollResult {
     spent: Record<string, number>;
     items: Array<{ entryId: string; tier: string; effect: Record<string, unknown> }>;
     pities: RewardPityView[];
+    /** 本池抽後的保底與累計計數（PROG-2-12541）；本機照它鏡像，天命商店額度才看得到 gems 池的累計 */
+    counters?: Record<string, number>;
     balance: Record<string, number>;
 }
 
+type ServerFail = { ok: false; reason: 'offline' | 'rejected'; errorCode?: string; message?: string };
+
 /** 伺服器抽 gems 池的掛鉤（PROG-2-12528）：連不上回 offline，伺服器拒絕回 rejected */
 export type ServerRollFn = (args: { poolId: string; count: number; grantKey: string; source: { kind: string; ref?: string } }) =>
-    Promise<{ ok: true; result: ServerRollResult } | { ok: false; reason: 'offline' | 'rejected'; errorCode?: string; message?: string }>;
+    Promise<{ ok: true; result: ServerRollResult } | ServerFail>;
+
+/** 伺服器天命兌換的結果（PROG-2-12541） */
+export interface ServerRedeemResult {
+    grantKey: string;
+    poolId: string;
+    targetId: string;
+    counters: Record<string, number>;
+}
+
+/** gems 池天命兌換改問伺服器（PROG-2-12541）：伺服器扣資格、驗目標是本池 SSR */
+export type ServerRedeemFn = (args: { poolId: string; grantKey: string; targetId: string }) =>
+    Promise<{ ok: true; result: ServerRedeemResult } | ServerFail>;
+
+/** 舊保底交給伺服器（PROG-2-12542）：ok＝伺服器已處理（收或不收都算），offline＝下次再送，rejected＝不再送 */
+export type LegacyPityImportFn = (poolId: string, counters: Record<string, number>) => Promise<'ok' | 'offline' | 'rejected'>;
 
 export interface RewardGachaPullOutcome {
     results: LocalGachaResultEntry[];
@@ -111,6 +130,10 @@ export class RewardGachaPort {
     /** 畫面池 id → 付款貨幣 → 獎池 id（PROG-2-12526 拆池）；沒列的照 _poolMap */
     private _currencyPools: Readonly<Record<string, Readonly<Record<string, string>>>> = {};
     private _serverRoll: ServerRollFn | null = null;
+    private _serverRedeem: ServerRedeemFn | null = null;
+    private _legacyImport: LegacyPityImportFn | null = null;
+    /** 第一次伺服器抽之前要交出本機舊保底的獎池；交過（或伺服器拒絕）就移除 */
+    private readonly _legacyPending = new Set<string>();
 
     public constructor(
         private readonly _api: IApiClient,
@@ -121,8 +144,13 @@ export class RewardGachaPort {
         private readonly _deferDuplicates: boolean = false,
     ) {}
 
+    /**
+     * 這個畫面池走不走共通 API：有舊對照的池一律走；只靠付款貨幣對照的池（限定池）只在有伺服器時走，
+     * 沒有伺服器的純單機版照舊用舊引擎（舊引擎依排程算本期焦點，PROG-2-12541）。
+     */
     public handles(legacyPoolId: string): boolean {
-        return this._poolMap[legacyPoolId] !== undefined;
+        if (this._poolMap[legacyPoolId] !== undefined) return true;
+        return this._serverRoll !== null && this._currencyPools[legacyPoolId] !== undefined;
     }
 
     /** 依付款貨幣選獎池（拆池，PROG-2-12526）；鏈式呼叫 */
@@ -137,10 +165,46 @@ export class RewardGachaPort {
         return this;
     }
 
-    /** 畫面池＋付款貨幣 → 獎池；不給貨幣或該貨幣沒列，照舊對照 */
+    /** gems 池天命兌換改問伺服器（PROG-2-12541）；不掛就照舊本機兌換 */
+    public withServerRedeem(fn: ServerRedeemFn | null): this {
+        this._serverRedeem = fn;
+        return this;
+    }
+
+    /** 舊保底交給伺服器（PROG-2-12542）：poolIds 是標 acceptsLegacyPity 的獎池 */
+    public withLegacyPityImport(fn: LegacyPityImportFn | null, poolIds: readonly string[]): this {
+        this._legacyImport = fn;
+        this._legacyPending.clear();
+        if (fn) for (const id of poolIds) this._legacyPending.add(id);
+        return this;
+    }
+
+    /** 畫面池＋付款貨幣 → 獎池；不給貨幣或該貨幣沒列，照舊對照；沒有舊對照的池（限定池）用付款對照的第一個 */
     public rewardPoolOf(legacyPoolId: string, currency?: string): string | null {
         const byCurrency = currency ? this._currencyPools[legacyPoolId]?.[currency] : undefined;
-        return byCurrency ?? this._poolMap[legacyPoolId] ?? null;
+        const fallback = Object.values(this._currencyPools[legacyPoolId] ?? {})[0];
+        return byCurrency ?? this._poolMap[legacyPoolId] ?? fallback ?? null;
+    }
+
+    /** gems 池（伺服器抽的那個）；沒有伺服器或這個畫面池不收 gems 回 null */
+    private _gemsPoolOf(legacyPoolId: string): string | null {
+        if (!this._serverRoll) return null;
+        return this._currencyPools[legacyPoolId]?.gems ?? null;
+    }
+
+    /** 第一次伺服器抽之前交出本機舊保底（PROG-2-12542）；連不上丟「要連線」，本機不動 */
+    private async _importLegacyPity(rewardPoolId: string): Promise<void> {
+        if (!this._legacyImport || !this._legacyPending.has(rewardPoolId)) return;
+        const local = await this._api.query<{ pities?: RewardPityView[]; tallies?: RewardTallyView[] }>('reward.pity', { poolId: rewardPoolId });
+        const counters: Record<string, number> = {};
+        if (!isApiFail(local)) {
+            for (const p of local.result.pities ?? []) if (p.counter > 0) counters[p.counterKey] = p.counter;
+            for (const t of local.result.tallies ?? []) if (t.count > 0) counters[t.counterKey] = t.count;
+        }
+        if (Object.keys(counters).length === 0) { this._legacyPending.delete(rewardPoolId); return; }
+        const outcome = await this._legacyImport(rewardPoolId, counters);
+        if (outcome === 'offline') throw new Error('要連線才能用 gems 抽');
+        this._legacyPending.delete(rewardPoolId);
     }
 
     public async pull(args: RewardGachaPullArgs): Promise<RewardGachaPullOutcome> {
@@ -156,6 +220,7 @@ export class RewardGachaPort {
         let grant: RewardGrantResult;
         if (this._serverRoll && args.currency === 'gems') {
             // gems 抽由伺服器抽、扣款、算保底；本機只把結果入帳（PROG-2-12528）
+            await this._importLegacyPity(rewardPoolId);
             const out = await this._serverRoll({ poolId: rewardPoolId, count: args.count, grantKey, source });
             if (!out.ok) {
                 throw new Error(out.reason === 'offline' ? '要連線才能用 gems 抽' : `伺服器拒絕這次抽卡：${out.message ?? out.errorCode ?? ''}`);
@@ -163,6 +228,7 @@ export class RewardGachaPort {
             const applied = await this._api.cmd<RewardGrantResult>('reward.applyServerRoll', {
                 grantKey, poolId: rewardPoolId, count: args.count, items: out.result.items,
                 pities: out.result.pities, serverBalance: out.result.balance, source,
+                ...(out.result.counters ? { counters: out.result.counters } : {}),
             });
             if (isApiFail(applied)) throw new Error(failText(applied));
             grant = applied.result;
@@ -216,23 +282,50 @@ export class RewardGachaPort {
         return { results, currency: args.currency, spent: args.cost, added, duplicates, supportDraws, converted, pities: grant.pities ?? [] };
     }
 
-    /** 天命商店進度（reward.pity 的累計計數）：每滿 creditEvery 抽得 1 次資格；沒有累計計數的池回 null */
-    public async tally(legacyPoolId: string): Promise<RewardTallyView | null> {
-        const rewardPoolId = this.rewardPoolOf(legacyPoolId);
-        if (!rewardPoolId) return null;
+    private async _tallyOf(rewardPoolId: string): Promise<RewardTallyView | null> {
         const res = await this._api.query<{ tallies?: RewardTallyView[] }>('reward.pity', { poolId: rewardPoolId });
         if (isApiFail(res)) return null;
         return res.result.tallies?.[0] ?? null;
     }
 
-    /** 兌換一次天命商店資格（reward.pity.redeem）；成功回 true，資格不足回 false。武將入冊由呼叫端接著做 */
-    public async redeem(legacyPoolId: string, requestId?: string): Promise<boolean> {
+    /**
+     * 天命商店進度（reward.pity 的累計計數）：每滿 creditEvery 抽得 1 次資格；沒有累計計數的池回 null。
+     * 有伺服器時加上 gems 池的資格（本機鏡像的是伺服器回傳的計數，PROG-2-12541）；距下一次取兩池中較近的。
+     */
+    public async tally(legacyPoolId: string): Promise<RewardTallyView | null> {
+        const rewardPoolId = this.rewardPoolOf(legacyPoolId);
+        if (!rewardPoolId) return null;
+        const local = await this._tallyOf(rewardPoolId);
+        const gemsPool = this._gemsPoolOf(legacyPoolId);
+        const gems = gemsPool && gemsPool !== rewardPoolId ? await this._tallyOf(gemsPool) : null;
+        if (!local || !gems) return local ?? gems;
+        return { ...local, credits: local.credits + gems.credits, toNext: Math.min(local.toNext, gems.toNext) };
+    }
+
+    /**
+     * 兌換一次天命商店資格；成功回 true，資格不足回 false。武將入冊由呼叫端接著做。
+     * gems 池有資格且有伺服器時先用 gems 池的（伺服器扣資格、驗 targetId 是本池 SSR，PROG-2-12541），再把伺服器的計數鏡像到本機；
+     * 否則照舊在本機池扣（reward.pity.redeem）。
+     */
+    public async redeem(legacyPoolId: string, requestId?: string, targetId?: string): Promise<boolean> {
         const rewardPoolId = this.rewardPoolOf(legacyPoolId);
         if (!rewardPoolId) return false;
         this._seq += 1;
-        const res = await this._api.cmd('reward.pity.redeem', {
-            poolId: rewardPoolId, grantKey: `redeem:${legacyPoolId}:${requestId ?? `${this._now()}-${this._seq}`}`,
-        });
+        const grantKey = `redeem:${legacyPoolId}:${requestId ?? `${this._now()}-${this._seq}`}`;
+        const gemsPool = this._gemsPoolOf(legacyPoolId);
+        if (gemsPool && this._serverRedeem && targetId) {
+            const gems = await this._tallyOf(gemsPool);
+            if (gems && gems.credits >= 1) {
+                const out = await this._serverRedeem({ poolId: gemsPool, grantKey, targetId });
+                if (!out.ok) return false;
+                const applied = await this._api.cmd('reward.applyServerRoll', {
+                    grantKey, poolId: gemsPool, count: 0, items: [], pities: [], serverBalance: {}, counters: out.result.counters, source: { kind: 'shop', ref: legacyPoolId },
+                });
+                return !isApiFail(applied);
+            }
+        }
+        if (gemsPool === rewardPoolId) return false;
+        const res = await this._api.cmd('reward.pity.redeem', { poolId: rewardPoolId, grantKey });
         return !isApiFail(res);
     }
 

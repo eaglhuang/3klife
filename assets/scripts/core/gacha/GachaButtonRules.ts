@@ -106,7 +106,7 @@ export type GachaAffordability = { ok: true } | { ok: false; message: string };
 /** 按下前檢查餘額。不足時回傳玩家看得懂的原因（缺哪種、要多少、現有多少）。 */
 export function checkGachaAffordable(
     plan: GachaButtonPlan,
-    pool: Pick<GachaMainPoolConfig, 'currencies' | 'singleCost' | 'tenCost'> | null,
+    pool: Pick<GachaMainPoolConfig, 'currencies' | 'singleCost' | 'tenCost' | 'tenCostBy'> | null,
     wallet: Readonly<Partial<GachaWalletDto>>,
 ): GachaAffordability {
     if (plan.run === 'blocked') return { ok: false, message: plan.message };
@@ -121,7 +121,7 @@ export function checkGachaAffordable(
     if (!pool) return { ok: true }; // 池設定還沒載入時交給抽卡流程自己判斷
     const pick = pickPullCurrency(pool, plan.count, wallet);
     if (pick.ok) return { ok: true };
-    const cost = plan.count === 10 ? pool.tenCost : pool.singleCost * plan.count;
+    const cost = gachaCostFor(pool, pool.currencies[0], plan.count);
     const names = pool.currencies.map((key) => CURRENCY_LABELS[key]).join('或');
     return { ok: false, message: `${names}不足：${plan.count === 10 ? '十連' : '單抽'}需要 ${formatCurrencyAmount(cost)}，目前 ${formatPoolBalance(pool.currencies, wallet)}` };
 }

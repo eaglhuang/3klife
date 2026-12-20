@@ -5,7 +5,7 @@
  *
  * Unity 對照：Presenter 把 DTO 轉成 View 的字串。
  */
-import { pickPullCurrency, type GachaCurrencyId, type GachaPoolDto, type GachaWalletDto } from '../../core/gacha/GachaApi';
+import { gachaCostFor, pickPullCurrency, type GachaCurrencyId, type GachaPoolDto, type GachaWalletDto } from '../../core/gacha/GachaApi';
 import { GACHA_NODES, GACHA_RATE_NODES, GACHA_RATE_ROWS, type GachaPoolDef } from './GachaScreenNodes';
 import { destinyProgressLine, gachaPityTargetKey, pityProgressLine } from '../../core/systems/GachaPoolGuide';
 
@@ -101,6 +101,11 @@ export function gachaApiView(
     // 「我的餘額」顯示下一次單抽會扣的那種貨幣（銅錢符不夠就顯示靈玉）；全部資源在畫面頂部資源列
     const spend = pickPullCurrency(dto, 1, wallet);
     const mainCurrency = spend.ok ? spend.currency : dto.currencies[0];
+    // 十連價依貨幣不同（靈玉十連九折，PROG-2-12540）：顯示十連實際會扣的那種貨幣的價；券一抽一張，價格框改看靈玉
+    const tenPick = pickPullCurrency(dto, 10, wallet);
+    const tenShown = tenPick.ok ? tenPick.currency : mainCurrency;
+    const tenCurrency: GachaCurrencyId = tenShown === 'tickets' && dto.currencies.includes('gems') ? 'gems' : tenShown;
+    const tenCost = gachaCostFor(dto, tenCurrency, 10);
     const heroId = gachaHeroIdOf(pool, dto);
     const heroName = heroId ? nameOf(heroId) : '';
     const [briefFirst] = dto.brief.split('\n');
@@ -117,7 +122,7 @@ export function gachaApiView(
         [GACHA_NODES.pityFillLabel]: `${meterCur} / ${meterMax}`,
         // 價格框是原稿的窄數字框（貨幣圖示在框外），只放數字
         [GACHA_NODES.pullSingleCost]: String(dto.singleCost),
-        [GACHA_NODES.pullTenCost]: String(dto.tenCost),
+        [GACHA_NODES.pullTenCost]: String(tenCost),
         [GACHA_NODES.pullTenOriginalCost]: String(dto.singleCost * 10),
         ...gachaWalletLabelTexts(wallet, mainCurrency),
         // 十連鈕下方小字：只寫程式真的有的保底（累計每 N 抽必出 SR 以上；十連本身沒有額外保底，原稿「必得 SR 以上 1 名」程式沒做）
@@ -138,7 +143,7 @@ export function gachaApiView(
 
     const actives: Record<string, boolean> = {
         // 十連沒打折時不顯示刪除線原價
-        [GACHA_NODES.pullTenOriginalCost]: dto.singleCost * 10 !== dto.tenCost,
+        [GACHA_NODES.pullTenOriginalCost]: dto.singleCost * 10 !== tenCost,
         // 黃金召喚、召喚券召喚只有名將池能用，其他池看得到卻按不動的鈕直接隱藏（PROG-2-9118）
         [GACHA_NODES.goldSummon]: pool.key === 'general',
         [GACHA_NODES.ticketSummon]: pool.key === 'general',

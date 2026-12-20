@@ -14,7 +14,7 @@
       "showcaseGeneralId": "guan-yu",
       "currencies": ["bronze", "gems"],
       "singleCost": 150,
-      "tenCost": 1500,
+      "tenCost": 1350,
       "pityLabel": "SSR 保底進度"
     },
     {
@@ -28,7 +28,7 @@
       "brief": "僅限靈玉召喚，銅錢符不可用\n本期焦點武將機率提升",
       "currencies": ["gems"],
       "singleCost": 150,
-      "tenCost": 1500,
+      "tenCost": 1350,
       "pityLabel": "SSR 保底進度"
     },
     {
@@ -43,7 +43,7 @@
       "showcaseGeneralId": "da-qiao",
       "currencies": ["tickets", "gems"],
       "singleCost": 150,
-      "tenCost": 1500,
+      "tenCost": 1350,
       "pityLabel": "SSR 保底進度"
     },
     {
@@ -72,7 +72,7 @@
       "brief": "卡池內容與機率尚未決定\n目前不能抽",
       "currencies": ["gems"],
       "singleCost": 150,
-      "tenCost": 1500,
+      "tenCost": 1350,
       "pityLabel": "保底進度（暫定）"
     }
   ]
