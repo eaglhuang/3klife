@@ -8218,6 +8218,8 @@ export class GameSession implements AcademyRecordPort {
         const autoDomestic = this._autoGovernance ? await this._runSuggestedDomestic() : undefined;
         const economyBase = this._seasonEconomyBase ?? { ...this._cityEconomy };
         const advance = this._clock.advanceSeason();
+        // 道場拜訪次數一季一清（與練習次數同步）：季度推進時歸零，之後存檔不再帶舊次數
+        this._dojoVisits = {};
         this._syncMarketSellContext();
         this._seasonWorldSink?.({ seasonIndex: advance.previous.totalSeasonsElapsed }); // 剛結束的那一季（0 起算）
         this._tickTravel();

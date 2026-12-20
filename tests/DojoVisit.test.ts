@@ -79,5 +79,12 @@ export function createDojoVisitSuite(): TestSuite {
         assert.equals(0, Object.keys(normalizeDojoVisitCounts([1, 2])).length);
     });
 
+    suite.test('季度推進時拜訪次數歸零（GameSession 原始碼守門）', () => {
+        const fs = require('fs');
+        const path = require('path');
+        const src: string = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/core/managers/GameSession.ts'), 'utf8');
+        assert.isTrue(/const advance = this\._clock\.advanceSeason\(\);\s*\n\s*\/\/[^\n]*\n\s*this\._dojoVisits = \{\};/.test(src));
+    });
+
     return suite;
 }
