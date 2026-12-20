@@ -26,6 +26,8 @@ export interface LobbySeasonPopupsContext {
     /** Gold wallet accessors; the currency API calls stay in LobbyScene so the api-bypass ratchet counts do not move between files. */
     readonly goldWallet: { gold(): number; spendGold(amount: number): ReturnType<LocalGachaService['spendCurrency']> };
     readonly sessionEventUnsubscribers: Array<() => void>;
+    /** 這次進大廳是轉向重載：不重播進場彈窗 */
+    readonly skipEntryPopups?: boolean;
     readonly childGrowthPopup: { refreshAvailability(): unknown } | null;
     readonly mindPanel: MindRequestPanel | null;
     readonly openingUiReady: boolean;
@@ -108,7 +110,7 @@ export async function mountSeasonChroniclePopup(ctx: LobbySeasonPopupsContext): 
     });
     await popup.mount();
     ctx.seasonChroniclePopup = popup;
-    if (services().session.loginStartedNewDay) openSeasonChronicle(ctx, 'daily-first-login');
+    if (services().session.loginStartedNewDay && !ctx.skipEntryPopups) openSeasonChronicle(ctx, 'daily-first-login');
 }
 
 export function openSeasonChronicle(ctx: LobbySeasonPopupsContext, trigger: ChronicleTrigger): void {

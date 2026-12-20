@@ -1,0 +1,306 @@
+{
+  "task": "PROG-2-12446",
+  "requests": [
+    {
+      "key": "ui.warehouse.title",
+      "zhTW": "倉庫",
+      "screen": "warehouse",
+      "maxWidth": 4,
+      "note": "倉庫畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.warehouse.sub",
+      "zhTW": "放了 {0}／{1} 件",
+      "screen": "warehouse",
+      "maxWidth": 17,
+      "note": "倉庫畫面的說明或按鈕，白話短句；{0}{1} 為數字，不帶他／她。"
+    },
+    {
+      "key": "ui.warehouse.sortLabel",
+      "zhTW": "排序",
+      "screen": "warehouse",
+      "maxWidth": 4,
+      "note": "倉庫畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.warehouse.sort.quality",
+      "zhTW": "品質",
+      "screen": "warehouse",
+      "maxWidth": 4,
+      "note": "倉庫畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.warehouse.sort.type",
+      "zhTW": "類型",
+      "screen": "warehouse",
+      "maxWidth": 4,
+      "note": "倉庫畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.warehouse.sort.acquired",
+      "zhTW": "取得時間",
+      "screen": "warehouse",
+      "maxWidth": 6,
+      "note": "倉庫畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.warehouse.expand",
+      "zhTW": "多放 {0} 件",
+      "screen": "warehouse",
+      "maxWidth": 12,
+      "note": "倉庫畫面的說明或按鈕，白話短句；{0}{1} 為數字，不帶他／她。"
+    },
+    {
+      "key": "ui.warehouse.expandMax",
+      "zhTW": "已放到最大",
+      "screen": "warehouse",
+      "maxWidth": 7,
+      "note": "倉庫畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.warehouse.locked",
+      "zhTW": "鎖",
+      "screen": "warehouse",
+      "maxWidth": 4,
+      "note": "倉庫畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.warehouse.lock",
+      "zhTW": "鎖起來",
+      "screen": "warehouse",
+      "maxWidth": 5,
+      "note": "倉庫畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.warehouse.unlock",
+      "zhTW": "解鎖",
+      "screen": "warehouse",
+      "maxWidth": 4,
+      "note": "倉庫畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.warehouse.noteOpen",
+      "zhTW": "鎖起來，就不怕不小心賣掉。",
+      "screen": "warehouse",
+      "maxWidth": 19,
+      "note": "倉庫畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.warehouse.noteLocked",
+      "zhTW": "已經鎖住了，不會不小心賣掉。",
+      "screen": "warehouse",
+      "maxWidth": 20,
+      "note": "倉庫畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.warehouse.type.TALLY",
+      "zhTW": "虎符",
+      "screen": "warehouse",
+      "maxWidth": 4,
+      "note": "倉庫畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.warehouse.type.SPIRIT_CARD",
+      "zhTW": "英靈卡",
+      "screen": "warehouse",
+      "maxWidth": 5,
+      "note": "倉庫畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.warehouse.type.OTHER",
+      "zhTW": "裝備",
+      "screen": "warehouse",
+      "maxWidth": 4,
+      "note": "倉庫畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.warehouse.slot.WEAPON",
+      "zhTW": "武器",
+      "screen": "warehouse",
+      "maxWidth": 4,
+      "note": "倉庫畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.warehouse.slot.ARMOR",
+      "zhTW": "防具",
+      "screen": "warehouse",
+      "maxWidth": 4,
+      "note": "倉庫畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.warehouse.slot.ACCESSORY",
+      "zhTW": "飾品",
+      "screen": "warehouse",
+      "maxWidth": 4,
+      "note": "倉庫畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.warehouse.slot.MOUNT",
+      "zhTW": "名馬",
+      "screen": "warehouse",
+      "maxWidth": 4,
+      "note": "倉庫畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.warehouse.slot.TOME",
+      "zhTW": "古書",
+      "screen": "warehouse",
+      "maxWidth": 4,
+      "note": "倉庫畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.warehouse.slot.TREASURE",
+      "zhTW": "秘寶",
+      "screen": "warehouse",
+      "maxWidth": 4,
+      "note": "倉庫畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.warehouse.stat.str",
+      "zhTW": "武力",
+      "screen": "warehouse",
+      "maxWidth": 4,
+      "note": "倉庫畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.warehouse.stat.int",
+      "zhTW": "智力",
+      "screen": "warehouse",
+      "maxWidth": 4,
+      "note": "倉庫畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.warehouse.stat.lea",
+      "zhTW": "統率",
+      "screen": "warehouse",
+      "maxWidth": 4,
+      "note": "倉庫畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.warehouse.stat.pol",
+      "zhTW": "政治",
+      "screen": "warehouse",
+      "maxWidth": 4,
+      "note": "倉庫畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.warehouse.stat.cha",
+      "zhTW": "魅力",
+      "screen": "warehouse",
+      "maxWidth": 4,
+      "note": "倉庫畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.warehouse.stat.hp",
+      "zhTW": "兵力",
+      "screen": "warehouse",
+      "maxWidth": 4,
+      "note": "倉庫畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.warehouse.noStats",
+      "zhTW": "還沒有加成",
+      "screen": "warehouse",
+      "maxWidth": 7,
+      "note": "倉庫畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.warehouse.count",
+      "zhTW": "共 {0} 件",
+      "screen": "warehouse",
+      "maxWidth": 10,
+      "note": "倉庫畫面的說明或按鈕，白話短句；{0}{1} 為數字，不帶他／她。"
+    },
+    {
+      "key": "ui.warehouse.empty.title",
+      "zhTW": "倉庫還是空的",
+      "screen": "warehouse",
+      "maxWidth": 9,
+      "note": "倉庫畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.warehouse.empty.sub",
+      "zhTW": "打仗、招募或商城買到的東西會放在這裡。",
+      "screen": "warehouse",
+      "maxWidth": 27,
+      "note": "倉庫畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.warehouse.confirm.title",
+      "zhTW": "倉庫多放 {0} 件？",
+      "screen": "warehouse",
+      "maxWidth": 16,
+      "note": "倉庫畫面的說明或按鈕，白話短句；{0}{1} 為數字，不帶他／她。"
+    },
+    {
+      "key": "ui.warehouse.confirm.now",
+      "zhTW": "現在放滿了：{0}／{1}。",
+      "screen": "warehouse",
+      "maxWidth": 20,
+      "note": "倉庫畫面的說明或按鈕，白話短句；{0}{1} 為數字，不帶他／她。"
+    },
+    {
+      "key": "ui.warehouse.confirm.nowRoom",
+      "zhTW": "現在放了：{0}／{1}。",
+      "screen": "warehouse",
+      "maxWidth": 19,
+      "note": "倉庫畫面的說明或按鈕，白話短句；{0}{1} 為數字，不帶他／她。"
+    },
+    {
+      "key": "ui.warehouse.confirm.cost",
+      "zhTW": "花掉靈玉 {0}，以後能放 {1} 件。",
+      "screen": "warehouse",
+      "maxWidth": 28,
+      "note": "倉庫畫面的說明或按鈕，白話短句；{0}{1} 為數字，不帶他／她。"
+    },
+    {
+      "key": "ui.warehouse.confirm.no",
+      "zhTW": "先不要",
+      "screen": "warehouse",
+      "maxWidth": 5,
+      "note": "倉庫畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.warehouse.confirm.yes",
+      "zhTW": "擴大倉庫",
+      "screen": "warehouse",
+      "maxWidth": 6,
+      "note": "倉庫畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.warehouse.res.expanded",
+      "zhTW": "倉庫變大了，現在放得下 {0} 件。",
+      "screen": "warehouse",
+      "maxWidth": 26,
+      "note": "倉庫畫面的說明或按鈕，白話短句；{0}{1} 為數字，不帶他／她。"
+    },
+    {
+      "key": "ui.warehouse.res.lackGems",
+      "zhTW": "靈玉不夠，要 {0}，現在有 {1}。",
+      "screen": "warehouse",
+      "maxWidth": 27,
+      "note": "倉庫畫面的說明或按鈕，白話短句；{0}{1} 為數字，不帶他／她。"
+    },
+    {
+      "key": "ui.warehouse.res.locked",
+      "zhTW": "鎖住了。",
+      "screen": "warehouse",
+      "maxWidth": 6,
+      "note": "倉庫畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.warehouse.res.unlocked",
+      "zhTW": "解鎖了。",
+      "screen": "warehouse",
+      "maxWidth": 6,
+      "note": "倉庫畫面的說明或按鈕，白話短句"
+    },
+    {
+      "key": "ui.warehouse.res.error",
+      "zhTW": "沒成功，晚點再試一次。",
+      "screen": "warehouse",
+      "maxWidth": 16,
+      "note": "倉庫畫面的說明或按鈕，白話短句"
+    }
+  ]
+}

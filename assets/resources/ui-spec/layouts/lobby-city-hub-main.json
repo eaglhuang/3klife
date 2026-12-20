@@ -516,9 +516,63 @@
                 "styleSlot": "hub.label.button"
               }
             ]
+          },
+          {
+            "type": "button",
+            "name": "BtnSub5",
+            "id": "btnSub5",
+            "widget": {
+              "top": 40,
+              "left": 876
+            },
+            "width": 160,
+            "height": 64,
+            "skinSlot": "hub.sub.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "Sub5Label",
+                "id": "sub5Label",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 32,
+                "text": "",
+                "styleSlot": "hub.label.button"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnSub6",
+            "id": "btnSub6",
+            "widget": {
+              "top": 40,
+              "left": 1048
+            },
+            "width": 160,
+            "height": 64,
+            "skinSlot": "hub.sub.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "Sub6Label",
+                "id": "sub6Label",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 32,
+                "text": "",
+                "styleSlot": "hub.label.button"
+              }
+            ]
           }
         ],
-        "width": 900
+        "width": 1224
       },
       {
         "type": "container",

@@ -1,0 +1,12 @@
+{
+  "task": "PROG-2-12407",
+  "requests": [
+    {
+      "key": "life.street.swipe_more",
+      "zhTW": "往右滑還有 {0} 家 ›",
+      "screen": "life-street",
+      "maxWidth": 16,
+      "note": "直拿手機的大街右側提示；{0} 是畫面右邊外的店數。"
+    }
+  ]
+}

@@ -3,17 +3,16 @@
  * Moved from LobbyScene.ts; behavior-neutral. State fields and @property stay on LobbyScene and are
  * reached through LobbySeasonPanelsContext (replaces `this`). LobbyScene keeps one-line delegating stubs.
  */
-import { assetManager, AudioClip, Color, Label, LabelOutline, Node, tween, UITransform, Widget } from 'cc';
+import { assetManager, AudioClip, Label, Node, tween } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import { GAME_SESSION_EVENTS } from '../../../core/managers/GameSession';
 import type { GeneralConfig } from '../../../core/models/GeneralUnit';
 import { lobbyActionLock, type LobbyActionLock } from '../../../core/systems/OfficerFeatureUnlocks';
-import { year1StripMetrics, year1StripTop } from '../../core/Year1StripLayout';
-import { peekOrientation } from '../../core/OrientationManager';
-import { buildYear1StripWire } from '../../../core/systems/Year1ProgressHint';
 import { lobbyActionName, type LobbyActionId } from '../../core/LobbyCityHubController';
 import { UIScreenPreviewHost } from '../../components/UIScreenPreviewHost';
 import { YearEndCeremonyPanel } from '../../components/YearEndCeremonyPanel';
+import { openYearEndPages } from '../../coreux/YearEndPages';
+import type { YearEndSource } from '../../coreux/YearEndModel';
 import { buildYearEndCeremonyResult } from '../../../core/systems/YearEndCeremonyRuntime';
 import { pickCeremonyCrowd, type CeremonyCrowdConfig } from '../../../core/systems/YearEndCeremonyCrowd';
 import { buildFameBoard, type CeremonyBoard } from '../../../core/systems/YearEndCeremonyPodium';
@@ -32,6 +31,7 @@ import { AnnualRankingManager } from '../../../core/systems/annual_ranking/Annua
 import { loadGeneralNameTagStyle } from '../../components/GeneralNameTag';
 import type { ScreenButtonBinding } from './LobbyConstants';
 import { withYear1ZhFallback } from '../../../core/systems/Year1I18nFallback';
+import { isLobbyPanelOpen } from '../../core/FullscreenPageGate';
 
 /** Narrow view of LobbyScene used by the season panels (node roots, state slots, host services). */
 export interface LobbySeasonPanelsContext {
@@ -55,8 +55,6 @@ export interface LobbySeasonPanelsContext {
     pendingCeremonyYear: number;
     year1Goals: Year1GoalsController | null;
     year1Panel: Year1GoalsPanel | null;
-    year1Strip: Node | null;
-    year1StripLabel: Label | null;
     todayThreeCard: TodayThreeTasksCard | null;
 }
 
@@ -126,7 +124,7 @@ export function refreshTodayThree(ctx: LobbySeasonPanelsContext): void {
     if (!card?.isValid) return;
     const session = services().session;
     card.refresh(buildTodayThreeView(session.todayThree, session.gameTime.currentYear));
-    if (ctx.isOpeningInProgress() || session.openingPhase !== null) card.node.active = false;
+    if (ctx.isOpeningInProgress() || session.openingPhase !== null || isLobbyPanelOpen(ctx.node.children)) card.node.active = false;
     keepTodayThreeOnTop(ctx);
 }
 
@@ -185,7 +183,6 @@ export async function mountYear1Goals(ctx: LobbySeasonPanelsContext): Promise<vo
         toast: (message) => ctx.queueYear1Toast(message),
     });
     ctx.year1Panel = panel;
-    ensureYear1Strip(ctx, host.node);
     const refresh = (): void => { applyGoLabel(); void ctx.settleYear1Goals(); };
     ctx.sessionEventUnsubscribers.push(
         services().event.on(GAME_SESSION_EVENTS.Year1GoalsChanged, refresh),
@@ -201,53 +198,7 @@ export async function mountYear1Goals(ctx: LobbySeasonPanelsContext): Promise<vo
     if (!services().i18n.isLoaded) void services().i18n.ensureLoaded().catch(() => undefined);
 }
 
-export function ensureYear1Strip(ctx: LobbySeasonPanelsContext, parent: Node): void {
-    if (ctx.year1Strip?.isValid) return;
-    const node = new Node('Year1ProgressStrip');
-    node.layer = parent.layer;
-    node.addComponent(UITransform);
-    // 方向切換走重載大廳（做法 C），節點只在載入時建一次，所以建立當下取方向即可
-    const stripOrient = peekOrientation();
-    const stripM = year1StripMetrics(stripOrient);
-    const label = node.addComponent(Label);
-    label.fontSize = stripM.fontSize;
-    label.lineHeight = stripM.lineHeight;
-    label.color = new Color().fromHEX('#FFF4D6');
-    const outline = node.addComponent(LabelOutline);
-    outline.color = Color.BLACK;
-    outline.width = 2;
-    // 條寬固定、文字縮放塞進去；位置貼在進度卡正下方（Year1StripLayout，避開頂列與進度卡）
-    node.getComponent(UITransform)!.setContentSize(stripM.width, stripM.height);
-    label.overflow = Label.Overflow.SHRINK;
-    label.horizontalAlign = Label.HorizontalAlign.CENTER;
-    label.verticalAlign = Label.VerticalAlign.CENTER;
-    const widget = node.addComponent(Widget);
-    widget.isAlignTop = true;
-    widget.isAbsoluteTop = true;
-    widget.top = year1StripTop(stripOrient);
-    widget.isAlignHorizontalCenter = true;
-    widget.isAbsoluteHorizontalCenter = false;
-    widget.horizontalCenter = 0;
-    node.on(Node.EventType.TOUCH_END, () => { runYear1GoalsNext(ctx); });
-    parent.addChild(node);
-    ctx.year1Strip = node;
-    ctx.year1StripLabel = label;
-}
-
-/** 依 Year1ProgressHint 的接線決策更新精簡條；隱藏時只關顯示 */
-export function refreshYear1Strip(ctx: LobbySeasonPanelsContext): void {
-    const strip = ctx.year1Strip;
-    const goals = ctx.year1Goals;
-    if (!strip?.isValid || !goals) return;
-    const hint = goals.getProgressHint();
-    const wire = buildYear1StripWire(hint, hint.nextNameKey ? withYear1ZhFallback(ctx.panelT)(hint.nextNameKey) : '');
-    strip.active = wire.textKey !== null;
-    if (wire.textKey && ctx.year1StripLabel) {
-        ctx.year1StripLabel.string = withYear1ZhFallback(ctx.panelT)(wire.textKey, ...wire.textParams.map((value) => String(value)));
-    }
-}
-
-/** 「下一步」按鈕與精簡條點擊共用：未解鎖只給提示，已解鎖就開對應功能 */
+/** 「下一步」按鈕：未解鎖只給提示，已解鎖就開對應功能 */
 export function runYear1GoalsNext(ctx: LobbySeasonPanelsContext): void {
     const action = ctx.year1Goals?.getView().nextAction as LobbyActionId | null | undefined;
     if (!action) return;
@@ -305,9 +256,12 @@ export function openYearEndCeremony(ctx: LobbySeasonPanelsContext): boolean {
                 : null;
         },
     );
+    const pages = yearEndPagesSource(year);
     panel.setOnFinished(() => {
         void session.archiveYearEndHonor(buildYearEndHonorRecord(year, result.standings)).catch(() => undefined);
         void session.settleAnnualRankingYear(year).catch(() => undefined).then(() => session.markYearEndCeremonySeen()).catch(() => undefined);
+        // 回顧與怪怪獎蓋在典禮上面，看完或跳過就露出「收下賞賜」（PROG-2-12406）
+        openYearEndPages(ctx.node, { source: pages, roll: Math.random(), lookup: ctx.panelT, bringToFront: (node) => ctx.bringNodeToFront(node) });
     });
     panel.setPortraits({
         npc: Object.fromEntries(ceremonyRankingConfig.npcFillPool.map((npc) => [npc.id, npc.portraitId])),
@@ -320,6 +274,22 @@ export function openYearEndCeremony(ctx: LobbySeasonPanelsContext): boolean {
     host.node.active = true;
     ctx.bringNodeToFront(host.node);
     return true;
+}
+
+/** 典禮三頁要的資料：典禮一收尾帳本就歸零，所以開場時先把數字抄下來 */
+function yearEndPagesSource(year: number): YearEndSource {
+    const session = services().session;
+    const ledger = AnnualRankingManager.getInstance().ledger;
+    const people = session.roster.map((g) => {
+        const { graduationRating, graduatedSeason } = g as { graduationRating?: string; graduatedSeason?: number };
+        return { id: g.id, name: g.name, graduationRating, graduatedSeason };
+    });
+    const book = new Map(people.map((p) => [p.id, ledger.getMetrics(p.id)]));
+    return {
+        people, year, totalSeasons: session.gameTime.totalSeasonsElapsed,
+        metric: (id, key) => book.get(id)?.[key] ?? 0,
+        heroId: session.resolveLeadGeneralId(people[0]?.id ?? ''),
+    };
 }
 
 /**

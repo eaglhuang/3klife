@@ -5,7 +5,8 @@
  * 轉換器把有底色的文字拆成「面板＋文字」兩層，名字在面板上、文字在子節點；
  * 綁定表取的名字可能落在任一層，所以找 Label 時也要往子節點找。
  */
-import { Label, Layout, Node, UITransform } from 'cc';
+import { Label, Layout, Node, Sprite, UITransform } from 'cc';
+import { services } from '../../../core/managers/ServiceLoader';
 
 export interface Ds3BinderLike {
     getNode(name: string): Node | null | undefined;
@@ -32,6 +33,37 @@ export function ds3Label(binder: Ds3BinderLike, host: Node | null | undefined, n
     // 這裡拿到的文字會隨武將改變，字元不可預期，不佔共用字元圖集（CHAR 滿了會缺字）
     if (label && label.cacheMode === Label.CacheMode.CHAR) label.cacheMode = Label.CacheMode.NONE;
     return label;
+}
+
+const _iconWanted = new WeakMap<Node, string>();
+
+/**
+ * 在 host 節點上疊一張小圖（裝備圖），載入成功才顯示。onShown 告訴呼叫端現在有沒有圖，
+ * 沒有圖或載入失敗時呼叫端維持原本的文字。連續換圖時只認最後一次要的路徑。
+ */
+export function ds3Icon(host: Node, path: string | null, size: number, x: number, y: number, onShown?: (shown: boolean) => void): void {
+    const old = host.getChildByName('GearIcon');
+    if (path && old?.active && _iconWanted.get(host) === path) { onShown?.(true); return; }
+    _iconWanted.set(host, path ?? '');
+    if (old) old.active = false;
+    onShown?.(false);
+    if (!path) return;
+    void services().resource.loadSpriteFrame(path, { tags: ['CharacterDs3'] }).then((frame) => {
+        if (!host.isValid || _iconWanted.get(host) !== path) return;
+        let node = host.getChildByName('GearIcon');
+        if (!node) {
+            node = new Node('GearIcon');
+            node.layer = host.layer;
+            host.addChild(node);
+            node.addComponent(UITransform);
+            node.addComponent(Sprite).sizeMode = Sprite.SizeMode.CUSTOM;
+        }
+        node.getComponent(UITransform)!.setContentSize(size, size);
+        node.setPosition(x, y, 0);
+        node.getComponent(Sprite)!.spriteFrame = frame;
+        node.active = true;
+        onShown?.(true);
+    }).catch(() => undefined);
 }
 
 export function ds3SetActive(binder: Ds3BinderLike, host: Node | null | undefined, name: string, active: boolean): void {

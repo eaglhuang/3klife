@@ -73,5 +73,19 @@ export function createHallMapEventMapperSuite(): TestSuite {
         assert.notContains(out[0].label, '{');
     });
 
+    suite.test('來源事件有指定城就透傳城 id；沒指定則不帶，交給州首府退回', () => {
+        const withCity = mapSeasonEventsToHallMap(
+            [{ nationId: 'wei', kind: 'attack', targetNationId: 'player', fromCityId: 'xuchang', toCityId: 'luoyang' }],
+            catalog,
+            names,
+        );
+        assert.equals(withCity[0].fromCityId, 'xuchang');
+        assert.equals(withCity[0].toCityId, 'luoyang');
+
+        const withoutCity = mapSeasonEventsToHallMap([{ nationId: 'wei', kind: 'attack' }], catalog, names);
+        assert.equals(withoutCity[0].fromCityId, undefined);
+        assert.equals(withoutCity[0].toCityId, undefined);
+    });
+
     return suite;
 }

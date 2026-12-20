@@ -14,6 +14,7 @@
  * Unity 對照：像一個 Spawner＋Despawner，依「目標名單」與「現場名單」的差異生成與回收。
  */
 import { _decorator, Color, Component, Label, LabelOutline, Node, resources, Sprite, SpriteFrame, sp, Tween, tween, UITransform, Vec3 } from 'cc';
+import { peekOrientation } from '../core/OrientationManager';
 import { services } from '../../core/managers/ServiceLoader';
 import type { HallStagePlacement } from '../../core/systems/HallStagePlanner';
 import { HallMarkStyle, HallStageDecor, hallStageCrowdPose } from '../../core/systems/HallStageCrowdPose';
@@ -45,6 +46,8 @@ const MARK_COLOR = new Color(255, 224, 136, 255);
 /** 名牌防疊：每列錯開高度與最多列數 */
 const TAG_ROW_HEIGHT = 20;
 const TAG_MAX_ROWS = 4;
+/** 直屏名牌字級：390px 寬手機上約 12px（總 PM 12/17） */
+const PORTRAIT_TAG_FONT = 34;
 const SKELETON_BOX = { width: 420, height: 1300 };
 
 /** 場上的一位武將：Spine 武將會走動（skeleton 非 null），靜態小人固定站著當障礙物 */
@@ -347,7 +350,7 @@ export class HallStageCrowd extends Component {
         }
 
         // 名牌等小人載完、站位算好才建立（#2107-3）：先建會停在原點，載入慢時幾張名牌疊在畫面中間
-        const tag = this._makeLabel(`tag-${placement.generalId}`, this._tagText(placement), 16, TAG_COLOR);
+        const tag = this._makeLabel(`tag-${placement.generalId}`, this._tagText(placement), peekOrientation() === 'portrait' ? PORTRAIT_TAG_FONT : 16, TAG_COLOR);
         const mark = placement.hasTaskMark ? this._makeMark(placement, decor) : null;
         const pose = hallStageCrowdPose(placement, placement.height, decor, index);
         const data = this._wanderData;
@@ -417,7 +420,7 @@ export class HallStageCrowd extends Component {
         }
         this.node.addChild(body);
 
-        const tag = this._makeLabel(`tag-${placement.generalId}`, this._tagText(placement), 16, TAG_COLOR);
+        const tag = this._makeLabel(`tag-${placement.generalId}`, this._tagText(placement), peekOrientation() === 'portrait' ? PORTRAIT_TAG_FONT : 16, TAG_COLOR);
         const mark = placement.hasTaskMark ? this._makeMark(placement, decor) : null;
         // 輪替進場的人先放在場外，走動模擬接手後自己走進來；第一批直接站在站位上
         const at = arrive

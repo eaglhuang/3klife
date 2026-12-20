@@ -1,0 +1,12 @@
+{
+  "task": "PROG-2-12439",
+  "requests": [
+    {
+      "key": "ui.more.building",
+      "zhTW": "還在蓋",
+      "screen": "more",
+      "maxWidth": 6,
+      "note": "大廳「更多」某一格的畫面還沒有時的提示；白話、一個短詞"
+    }
+  ]
+}

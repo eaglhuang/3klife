@@ -66,9 +66,18 @@ export interface BaselineFitReport {
     headLimitY: number;
 }
 
+/** 直屏上方有標題、資源列與天命入口，頭頂上限要再往下讓這麼多；橫屏為 0 */
+let headRoom = 0;
+
+export function setBannerHeadRoom(px: number): void {
+    headRoom = Math.max(0, px);
+}
+
 /** 標準身高（畫面 px）：從腳底基準線到頭頂上限的距離，所有立繪共用 */
 export function standardBodyHeight(frame: BaselineFrame): number {
-    return frame.headLimitY - frame.baselineY;
+    const full = frame.headLimitY - frame.baselineY;
+    // 畫面太矮時最多讓掉一半，立繪不會縮到看不見或變成負的
+    return Math.max(full - headRoom, full / 2);
 }
 
 /** 單張立繪在統一基準下的縮放與位置 */

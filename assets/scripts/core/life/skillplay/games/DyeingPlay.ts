@@ -136,6 +136,7 @@ class DyeingInstance implements SkillPlayInstance {
         return {
             parts,
             statusKey: 'life.play.dyeing.status', statusArgs: [String(this.total()), String(this.soak.toFixed(1))],
+            progress: clamp(this.soak / this.soakTarget, 0, 1),
             twistKey: `life.play.dyeing.twist.${this.soakTarget >= 3 ? 'deep' : 'light'}`, twistArgs: [],
         };
     }

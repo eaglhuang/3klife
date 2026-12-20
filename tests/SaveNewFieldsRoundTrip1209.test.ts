@@ -86,7 +86,7 @@ function samplePrison(): Record<string, unknown> {
             targetUid: 'gen_enemy_b', targetName: '敵將乙', imprisonedSeason: 6,
             yieldPerSeason: { intel: 2, resource: 3 }, capturedSeason: 4, factionId: 'wu',
         }],
-        slots: 3, fame: 2, intel: 7, released: [],
+        slots: 3, fame: 2, intel: 7, released: [], everCaptured: true,
     };
 }
 

@@ -18,6 +18,7 @@ import type { GearEquipRejectReason, GearEquipResult } from '../../core/systems/
 import type { InventoryRecord } from '../../core/systems/InventoryProjection';
 import { GEAR_SLOT_NAMES } from '../../core/systems/GearPageSlots';
 import type { GearDecomposeResult } from '../../core/systems/GearLockDecompose';
+import { gearIconPath } from './ItemIconArt';
 import { equipHorseLine } from '../../core/systems/BackpackScripts';
 
 /** 選取面板的列節點數（與 layout 固定列對應，之後接 layout 時使用）。 */
@@ -39,6 +40,8 @@ export interface GearSlotPickDeps {
 export interface GearSlotPickFlowView {
     texts: Record<string, string>;
     actives: Record<string, boolean>;
+    /** 每列按鈕 id → 裝備圖路徑；沒有圖是 null，只顯示文字 */
+    icons: Record<string, string | null>;
 }
 
 const DECOMPOSE_REJECT_TEXT: Record<Extract<GearDecomposeResult, { ok: false }>['reason'], string> = {
@@ -168,9 +171,11 @@ export class GearSlotPickController {
             gearPickMessage: this._message,
         };
         const actives: Record<string, boolean> = {};
+        const icons: Record<string, string | null> = {};
         for (let i = 0; i < GEAR_PICK_ROW_SLOTS; i++) {
             texts[`gearPickLabel${i}`] = rows[i] ? (rows[i].quality ? `${rows[i].quality}｜${rows[i].name}` : rows[i].name) : '';
             actives[`btnGearPick${i}`] = rows[i] !== undefined;
+            icons[`btnGearPick${i}`] = gearIconPath(rows[i]?.gearId);
         }
         const equipped = this._slot !== null && hasEquippedInSlot(this._deps.records(), this._deps.generalUid(), this._slot);
         actives.btnGearUnequip = equipped;
@@ -184,7 +189,7 @@ export class GearSlotPickController {
         actives.btnGearDecompose = selected !== null;
         actives.btnGearPickClose = this._slot !== null;
         texts.gearPickCloseLabel = '關閉';
-        return { texts, actives };
+        return { texts, actives, icons };
     }
 
     private _finish(result: GearEquipResult, okText: string): void {

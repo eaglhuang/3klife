@@ -19,7 +19,7 @@ export function createLobbyMountGuardSuite(): TestSuite {
         const startIdx = src.indexOf('const mounts: Array<() => Promise<void>> = [');
         const critical = src.slice(startIdx, src.indexOf('];', startIdx));
         assert.isTrue(!critical.includes('this._mountWarehouse()'), '倉庫等彈窗不應擋在載入遮罩前');
-        assert.isTrue(src.includes('this._mountWarehouse()'), '倉庫仍要在背景掛載');
+        assert.isTrue(!src.includes('this._mountWarehouse()'), '倉庫改成點開才建（LobbyStorageWire），不再預先掛載');
         const completeIdx = src.indexOf('SceneLoadProgress.complete();');
         assert.isTrue(src.indexOf('void this._runDeferredMounts();') > completeIdx, '背景掛載要在載入遮罩收起之後才開始');
         const run = src.slice(src.indexOf('private async _runDeferredMounts'), src.indexOf('private async _setupRivalOfficers'));

@@ -2,14 +2,16 @@
  * CivilianStreetLayer.ts — 市井大街路人層（P23-N04 接線）
  *
  *  - 在生活層（市井大街）的地面帶上放數位路人（CivilianNpcView，素色半透明底盤）；
- *  - 左右緩步走動，走到邊界就折返，不做逐幀資料、不寫存檔、不說台詞；
+ *  - 在自己那一段路左右緩步走動，走到邊界就折返，不做逐幀資料、不寫存檔；說話由 PasserbyTalkLayer 負責；
  *  - 節點建一次後重用（不每次 new）；位置與尺寸只依傳入的地面矩形與直徑算，不寫死橫式；
  *  - 純函式 civilianStepX 可在 ts-node 直接測。
  *
  * 數值（人數、步速）皆為 provisional，由 PM／美術後續調整。
  */
-import { Node } from 'cc';
+import { Layers, Node, resources, SpriteFrame, Texture2D } from 'cc';
 import { CivilianNpcView } from './CivilianNpcView';
+import { passerbyHome01 } from './PasserbyTalkModel';
+import type { TalkRect } from './PasserbyTalkModel';
 
 /** 路人層參數（provisional） */
 export const CIVILIAN_STREET = {
@@ -18,6 +20,10 @@ export const CIVILIAN_STREET = {
     speedRel: 0.035,
     /** 路人中心離地面底緣的高度占直徑的倍數 */
     footRel: 0.6,
+    /** 只在自己的位置左右這麼遠之內走動（占地面帶寬度的比例） */
+    roamRel: 0.12,
+    /** 前後站三排，每排差這麼多個直徑，才不會排成一直線 */
+    laneRel: 0.55,
 } as const;
 
 export interface CivilianBand {
@@ -57,6 +63,17 @@ interface Walker {
     view: CivilianNpcView;
     x: number;
     dir: 1 | -1;
+    /** 固定位置（0～1） */
+    home: number;
+    /** 站第幾排（0～2，越大越靠後） */
+    lane: number;
+    talking: boolean;
+}
+
+/** 把節點與子孫都放到畫面用的圖層；預設圖層會畫在大街底圖後面，看不到 */
+function toUiLayer(node: Node): void {
+    node.layer = Layers.Enum.UI_2D;
+    for (const c of node.children) toUiLayer(c);
 }
 
 /** 路人層：建一次，之後只換位置與縮放 */
@@ -65,7 +82,12 @@ export class CivilianStreetLayer {
     private band: CivilianBand = { x: 0, y: 0, w: 0, h: 0 };
     private footY = 0;
 
-    private constructor(private readonly node: Node, private readonly diameter: number) {}
+    private constructor(
+        private readonly node: Node,
+        private readonly diameter: number,
+        private readonly glyphOf: (index: number) => string,
+        private readonly avatarPathOf: (index: number) => string | null,
+    ) {}
 
     /** 掛到父節點（通常是生活層的世界節點）下；diameter 由外層依排版決定 */
     public static create(
@@ -73,16 +95,15 @@ export class CivilianStreetLayer {
         diameter: number,
         count: number = CIVILIAN_STREET.count,
         below: Node | null = null,
+        glyphOf: (index: number) => string = () => '',
+        avatarPathOf: (index: number) => string | null = () => null,
     ): CivilianStreetLayer {
         const node = new Node('CivilianStreet');
         parent.addChild(node);
         if (below) node.setSiblingIndex(below.getSiblingIndex());
-        const layer = new CivilianStreetLayer(node, diameter);
-        for (let i = 0; i < count; i++) {
-            const view = new CivilianNpcView(node, diameter);
-            view.setIdentity({ kind: 'passerby' });
-            layer.walkers.push({ view, x: 0, dir: i % 2 === 0 ? 1 : -1 });
-        }
+        const layer = new CivilianStreetLayer(node, diameter, glyphOf, avatarPathOf);
+        node.layer = Layers.Enum.UI_2D;
+        layer.addWalkers(count);
         return layer;
     }
 
@@ -90,34 +111,63 @@ export class CivilianStreetLayer {
     public place(band: CivilianBand): void {
         this.band = band;
         this.footY = band.y + this.diameter * CIVILIAN_STREET.footRel;
-        const n = this.walkers.length;
-        this.walkers.forEach((w, i) => {
-            w.x = band.x + (band.w * (i + 0.5)) / n;
-            w.view.root.setPosition(w.x, this.footY + this.diameter / 2, 0);
+        for (const w of this.walkers) this.seat(w);
+    }
+
+    private seat(w: Walker): void {
+        w.x = this.band.x + this.band.w * w.home;
+        w.view.root.setPosition(w.x, this.footOf(w) + this.diameter / 2, 0);
+    }
+
+    private footOf(w: Walker): number {
+        return this.footY + w.lane * this.diameter * CIVILIAN_STREET.laneRel;
+    }
+
+    /** 這位路人走動的那一段路 */
+    private roam(w: Walker): CivilianBand {
+        const b = this.band;
+        const left = Math.max(b.x, b.x + b.w * (w.home - CIVILIAN_STREET.roamRel));
+        const right = Math.min(b.x + b.w, b.x + b.w * (w.home + CIVILIAN_STREET.roamRel));
+        return { x: left, y: b.y, w: right - left, h: b.h };
+    }
+
+    /** Q 頭素材：有對應且讀得到才換上，讀不到維持圓牌字 */
+    private loadAvatar(view: CivilianNpcView, path: string | null): void {
+        if (!path) return;
+        resources.load(path, Texture2D, (err, tex) => {
+            if (err || !tex) return;
+            const frame = new SpriteFrame();
+            frame.texture = tex;
+            view.setAvatar(frame);
         });
     }
 
     public tick(dt: number): void {
         for (const w of this.walkers) {
             if (!w.view.root.active) continue;
-            const s = civilianStepX(w.x, w.dir, dt, this.band);
+            if (w.talking) { w.view.tick(dt); continue; }
+            const road = this.roam(w);
+            const s = civilianStepX(w.x, w.dir, dt, road, road.w > 0 ? (CIVILIAN_STREET.speedRel * this.band.w) / road.w : 0);
             w.x = s.x;
             w.dir = s.dir;
-            w.view.root.setPosition(w.x, this.footY + this.diameter / 2, 0);
+            w.view.root.setPosition(w.x, this.footOf(w) + this.diameter / 2, 0);
             w.view.tick(dt);
         }
     }
 
-    /** 補位：新增 count 位路人並重排站位（沿用 place 的地面帶）；回傳實際新增數 */
+    /** 補位：新增 count 位路人（原本的人不動）；回傳實際新增數 */
     public addWalkers(count: number): number {
         if (count <= 0) return 0;
         const start = this.walkers.length;
         for (let i = 0; i < count; i++) {
             const view = new CivilianNpcView(this.node, this.diameter);
-            view.setIdentity({ kind: 'passerby' });
-            this.walkers.push({ view, x: 0, dir: (start + i) % 2 === 0 ? 1 : -1 });
+            view.setIdentity({ kind: 'passerby', glyph: this.glyphOf(start + i) });
+            this.loadAvatar(view, this.avatarPathOf(start + i));
+            toUiLayer(view.root);
+            const w: Walker = { view, x: 0, dir: (start + i) % 2 === 0 ? 1 : -1, home: passerbyHome01(start + i), lane: (start + i) % 3, talking: false };
+            this.walkers.push(w);
+            this.seat(w);
         }
-        this.place(this.band);
         return count;
     }
 
@@ -132,6 +182,39 @@ export class CivilianStreetLayer {
     /** 畫面上可見的路人數（驗收與除錯用） */
     public visibleCount(): number {
         return this.walkers.filter((w) => w.view.root.active).length;
+    }
+
+    public shownIndexes(): number[] {
+        return this.walkers.map((_, i) => i).filter((i) => this.isShown(i));
+    }
+
+    public isShown(index: number): boolean {
+        return this.node.active && !!this.walkers[index]?.view.root.active;
+    }
+
+    /** 說話時停下腳步 */
+    public setTalking(index: number, on: boolean): void {
+        const w = this.walkers[index];
+        if (w) w.talking = on;
+    }
+
+    /** 第 index 位路人目前佔的方框（與父節點同座標） */
+    public rectOf(index: number): TalkRect {
+        const d = this.diameter;
+        const w = this.walkers[index];
+        return w ? { x: w.x - d / 2, y: this.footOf(w), w: d, h: d } : { x: 0, y: this.footY, w: d, h: d };
+    }
+
+    /** 點到哪一位；範圍放大到直徑的 1.6 倍，手指好點。沒點到回 -1 */
+    public hitTest(x: number, y: number): number {
+        let best = -1;
+        let bestD = this.diameter * 0.8;
+        this.walkers.forEach((w, i) => {
+            if (!this.isShown(i)) return;
+            const d = Math.max(Math.abs(x - w.x), Math.abs(y - this.footOf(w) - this.diameter / 2));
+            if (d <= bestD) { best = i; bestD = d; }
+        });
+        return best;
     }
 
     public setVisible(visible: boolean): void {

@@ -3,7 +3,12 @@
  *
  * 鎖住：只有全畫面頁宿主顯示中才判定為開啟；大廳浮層名單與全畫面頁名單不重疊。
  */
-import { FULLSCREEN_PAGE_NODE_NAMES, LOBBY_OVERLAY_NODE_NAMES, isFullscreenPageNode, isFullscreenPageOpen } from '../assets/scripts/ui/core/FullscreenPageGate';
+import * as fs from 'fs';
+import * as path from 'path';
+import {
+    FULLSCREEN_PAGE_NODE_NAMES, LOBBY_BASE_NODE_NAMES, LOBBY_OVERLAY_NODE_NAMES, LOBBY_PANEL_NODE_NAMES,
+    isFullscreenPageNode, isFullscreenPageOpen, isLobbyPanelOpen,
+} from '../assets/scripts/ui/core/FullscreenPageGate';
 import { assert, TestSuite } from './TestRunner';
 
 export function createFullscreenPageGateSuite(): TestSuite {
@@ -41,6 +46,39 @@ export function createFullscreenPageGateSuite(): TestSuite {
         }
         assert.isTrue(LOBBY_OVERLAY_NODE_NAMES.includes('Year1GoalsHost'));
         assert.isTrue(LOBBY_OVERLAY_NODE_NAMES.includes('HonorWallHost'));
+    });
+
+    suite.test('轉蛋、重複武將三選一、內政開著時，首年目標卡要收起（PROG-2-12383）', () => {
+        for (const name of ['GachaHost', 'DuplicatePullPopupHost', 'DomesticHost', 'ShopMainHost', 'BloodlineMirrorAscensionHost']) {
+            assert.isTrue(isLobbyPanelOpen([{ name: 'LobbyHallHost', activeInHierarchy: true }, { name, activeInHierarchy: true }]), name);
+            assert.isTrue(!isLobbyPanelOpen([{ name, activeInHierarchy: false }]), `${name} 已關閉`);
+        }
+        assert.isTrue(isFullscreenPageNode('GachaHost'));
+        assert.isTrue(!isFullscreenPageNode('DuplicatePullPopupHost'));
+    });
+
+    suite.test('大廳本體與常駐宿主不算面板，目標卡照常顯示', () => {
+        assert.isTrue(!isLobbyPanelOpen([...LOBBY_BASE_NODE_NAMES].map((name) => ({ name, activeInHierarchy: true }))));
+    });
+
+    suite.test('三份名單互不重疊；所有掛在大廳的宿主都已登記，新增面板不會漏', () => {
+        const lists = [FULLSCREEN_PAGE_NODE_NAMES, LOBBY_PANEL_NODE_NAMES, LOBBY_BASE_NODE_NAMES];
+        const all = lists.flatMap((list) => [...list]);
+        assert.equals(all.length, new Set(all).size);
+        const root = path.resolve(__dirname, '../assets/scripts/ui');
+        const missing = new Set<string>();
+        const walk = (dir: string): void => {
+            for (const item of fs.readdirSync(dir, { withFileTypes: true })) {
+                const full = path.join(dir, item.name);
+                if (item.isDirectory()) { walk(full); continue; }
+                if (!item.name.endsWith('.ts')) continue;
+                for (const m of fs.readFileSync(full, 'utf8').matchAll(/ountPreviewScreenHost\(\s*'(\w+)'/g)) {
+                    if (!all.includes(m[1])) missing.add(m[1]);
+                }
+            }
+        };
+        walk(root);
+        assert.equals('', [...missing].join(','));
     });
 
     return suite;

@@ -1,0 +1,12 @@
+{
+  "schema": "life-storyteller-listen.v1",
+  "status": "provisional",
+  "note": "學堂說書（PM 12/18）：拖武將進學府或點學府→二選一：聽書加說書說唱經驗（免費，每季上限）／進去講書（玩法入口留空，尚未開放）。數值 provisional，PM 可改。",
+  "venues": {
+    "edu_academy": {
+      "skillId": "storytelling",
+      "exp": 2,
+      "perSeasonLimit": 3
+    }
+  }
+}

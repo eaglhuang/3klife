@@ -1,0 +1,11 @@
+{
+ "schema": "greet.v1",
+ "generalId": "gao-gan",
+ "lines": {
+  "greet_friend": [],
+  "greet_friend_busy": [
+   "嗯，你先忙，改天來并州找我。",
+   "路過而已，招呼一聲就走。"
+  ]
+ }
+}

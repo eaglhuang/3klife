@@ -55,6 +55,8 @@ export interface LifePanelHooks {
 
 export class LifePanelView {
     private readonly fab: Node;
+    private fabHidden = false;
+    private badgeHidden = false;
     private readonly fabLabel: Label;
     private readonly badge: Node;
     private readonly badgeLabel: Label;
@@ -68,6 +70,7 @@ export class LifePanelView {
     private readonly searchPlaceholder: Label;
     private readonly searchText: Label;
     private readonly emptyLabel: Label;
+    private readonly moreLabel: Label;
     private readonly rowPool: RowNode[] = [];
     private readonly listArea: Node;
     private w = 0;
@@ -126,6 +129,7 @@ export class LifePanelView {
 
         this.listArea = newUiNode('LifeList', this.drawer);
         this.emptyLabel = makeLabel(this.drawer, 'Empty', 26, C_SUB);
+        this.moreLabel = makeLabel(this.drawer, 'More', 22, C_SUB);
 
         this.fab = makeBox(root, 'LifeMapFab', C_FAB);
         this.fabLabel = makeLabel(this.fab, 'Text', 26, new Color(40, 24, 8, 255));
@@ -215,6 +219,14 @@ export class LifePanelView {
     }
 
     /** 重畫：只改節點內容與位置，不新增節點（列池依可見列數長大後固定） */
+    /** 玩家畫面有自己的標題列與城市地圖鈕，原型的「地圖」鈕與時段徽章不露出 */
+    public hidePrototypeChrome(): void {
+        this.fabHidden = true;
+        this.badgeHidden = true;
+        this.fab.active = false;
+        this.badge.active = false;
+    }
+
     public refresh(): void {
         if (this.w <= 0) return;
         const t = this.hooks.t;
@@ -240,7 +252,7 @@ export class LifePanelView {
         }
         this.scrim.active = open;
         this.drawer.active = open;
-        this.fab.active = !open; // 抽屜開著時地圖鈕會蓋住第一個分頁，先收起
+        this.fab.active = !open && !this.fabHidden; // 抽屜開著時地圖鈕會蓋住第一個分頁，先收起
         placeBox(this.scrim, ox, oy, this.w, this.h);
         if (!open) return;
         this.place(this.drawer, L.scenePanel);
@@ -301,6 +313,16 @@ export class LifePanelView {
             this.emptyLabel.node.setPosition(list.x, list.y + list.h / 2 - 20, 0);
             this.emptyLabel.node.getComponent(UITransform)!.setContentSize(list.w, 40);
             this.emptyLabel.string = t(view.emptyKey!);
+        }
+
+        // 列表底部提示：還有未顯示的項目時，顯示「▼ N」（數字與符號，不需翻譯鍵）
+        const hiddenItems = Math.max(0, items.length - (startIdx + count));
+        this.moreLabel.node.active = hiddenItems > 0;
+        if (this.moreLabel.node.active) {
+            // list.x 即列表中心（與 emptyLabel 相同約定），不另加 w/2
+            this.moreLabel.node.setPosition(list.x, list.y + 12, 0);
+            this.moreLabel.node.getComponent(UITransform)!.setContentSize(list.w, 30);
+            this.moreLabel.string = `▼ ${hiddenItems}`;
         }
 
         const cellW = list.w / cols;

@@ -1,0 +1,14 @@
+{
+ "schema": "shopkeeper.v1",
+ "generalId": "zhuge-ke",
+ "lines": {
+  "tavern": [
+   "坐吧坐吧，先說好，今天這頓您得照價付錢！"
+  ],
+  "teahouse": [
+   "公子肯賞光，小店蓬蓽生輝，茶點隨您挑！"
+  ],
+  "smithy": [],
+  "pharmacy": []
+ }
+}

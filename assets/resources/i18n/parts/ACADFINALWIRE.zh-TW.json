@@ -1,0 +1,5 @@
+{
+  "ui.academy.finalalloc.warn_unspent": "還有 {remaining} 點沒分配，沒分的點會留著買戰法。確定結束？",
+  "ui.academy.finalalloc.warn_yes": "仍要確定",
+  "ui.academy.finalalloc.warn_no": "繼續分配"
+}

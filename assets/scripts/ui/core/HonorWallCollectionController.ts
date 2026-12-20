@@ -28,6 +28,18 @@ export interface HonorWallCollectionView {
     progress: HonorWallCollectionProgress;
 }
 
+type Translate = (key: string, ...args: string[]) => string;
+
+/** 榮譽牆語系字串用的是 {year} 這種具名佔位，i18n.t 只認 {0}：先照順序交給 t，再把剩下的具名佔位補上（PROG-2-12413） */
+function namedText(t: Translate, key: string, args: Readonly<Record<string, string>>): string {
+    const text = t(key, ...Object.keys(args).map((name) => args[name]));
+    return text.replace(/\{(\w+)\}/g, (match, name: string) => args[name] ?? match);
+}
+
+function yearText(t: Translate, key: string, rec: HonorWallYearRecord): string {
+    return namedText(t, key, { year: String(rec.year), rank: String(rec.playerRank), score: String(rec.playerScore) });
+}
+
 export class HonorWallCollectionController {
     private _slice: HonorWallSaveSlice = { honorWallRecords: [], currentYearSnapshot: null };
     private _currentYear = 1;
@@ -95,18 +107,18 @@ export class HonorWallCollectionController {
             emptyNotice: this._slice.honorWallRecords.length === 0 ? t('ui.honor_wall.empty') : '',
             detailHeader: selected
                 ? selected.isPreview
-                    ? t('ui.honor_wall.current_year_preview', String(selected.year), String(selected.playerRank), String(selected.playerScore))
-                    : t('ui.honor_wall.year_row', String(selected.year), String(selected.playerRank), String(selected.playerScore))
+                    ? yearText(t, 'ui.honor_wall.current_year_preview', selected)
+                    : yearText(t, 'ui.honor_wall.year_row', selected)
                 : '',
             topThreeHeader: t('ui.honor_wall.top_three_label'),
             topThreeBody: selected && selected.topThree.length > 0
                 ? selected.topThree.map((e) => `#${e.rank} ${e.familyName} (${e.score})`).join(' ｜ ')
                 : '-',
             speechSummary: selected?.speechSummaryKey
-                ? t('ui.honor_wall.speech_summary', t(selected.speechSummaryKey))
+                ? namedText(t, 'ui.honor_wall.speech_summary', { speech: t(selected.speechSummaryKey) })
                 : '',
             badgeLabel: selected?.badgeUnlocked
-                ? t('ui.honor_wall.badge_label', this._badgeNameResolver(selected.badgeUnlocked))
+                ? namedText(t, 'ui.honor_wall.badge_label', { badgeName: this._badgeNameResolver(selected.badgeUnlocked) })
                 : '',
         };
 
@@ -121,8 +133,8 @@ export class HonorWallCollectionController {
             actives[`yearCard${i}`] = Boolean(rec);
             texts[`yearCard${i}Label`] = rec
                 ? rec.isPreview
-                    ? t('ui.honor_wall.current_year_preview', String(rec.year), String(rec.playerRank), String(rec.playerScore))
-                    : t('ui.honor_wall.year_row', String(rec.year), String(rec.playerRank), String(rec.playerScore))
+                    ? yearText(t, 'ui.honor_wall.current_year_preview', rec)
+                    : yearText(t, 'ui.honor_wall.year_row', rec)
                 : '';
         }
 

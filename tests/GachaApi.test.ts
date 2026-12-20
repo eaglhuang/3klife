@@ -49,6 +49,15 @@ export function createGachaApiSuite(): TestSuite {
         assert.equals('SSR 保底進度', pools[0].pityLabel);
     });
 
+    suite.test('池清單 enabled：false 不列出；缺欄位預設列出', () => {
+        const pools = parseGachaMainPools({ pools: [
+            { key: 'a', poolId: 'on', currencies: ['gems'], singleCost: 150, tenCost: 1500 },
+            { key: 'b', poolId: 'off', currencies: ['gems'], singleCost: 150, tenCost: 1500, enabled: false },
+            { key: 'c', poolId: 'yes', currencies: ['gems'], singleCost: 150, tenCost: 1500, enabled: true },
+        ] });
+        assert.equals('on,yes', pools.map((x) => x.poolId).join(','));
+    });
+
     suite.test('扣款：依貨幣順序挑第一個夠付的；不足回報差額', () => {
         const pool = { currencies: ['bronze', 'gems'] as const, singleCost: 150, tenCost: 1500 };
         const p = { ...pool, currencies: [...pool.currencies] };

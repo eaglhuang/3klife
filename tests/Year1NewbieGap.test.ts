@@ -39,7 +39,7 @@ export function createYear1NewbieGapSuite(): TestSuite {
         assert.equals('year1.goal.top3_sprint.action_roster', goal?.actionKey ?? '');
     });
 
-    suite.test('開局未結算：顯示首年目標 0/6，且新手滿貫未達成', () => {
+    suite.test('開局未結算：顯示第 1 步／共 6 步，且新手滿貫未達成', () => {
         const table = getYear1GoalTable();
         const state = createEmptyYear1GoalsState();
         const view = buildYear1GoalsView(table, state, table.year);
@@ -58,7 +58,7 @@ export function createYear1NewbieGapSuite(): TestSuite {
             t: (key: string, ...args: string[]) => (args.length ? `${key}:${args.join('/')}` : key),
             toast: () => undefined,
         });
-        assert.equals('year1.panel.progress:0/6', controller.getView().progressText);
+        assert.equals('year1.panel.step:1/6', controller.getView().progressText);
     });
 
     suite.test('第一次發薪說明只出一次：沒有報告不出，第一次有報告出，已出過就不再出', () => {

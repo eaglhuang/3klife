@@ -424,6 +424,15 @@
       "personalityAffected": false,
       "perSeasonCap": 3,
       "cooldownSeasons": 0
+    },
+    {
+      "actionId": "life_grab_talk",
+      "label": "生活圈抓放：丟到人旁，對方開口說話",
+      "tag": "life",
+      "delta": 2,
+      "personalityAffected": false,
+      "perSeasonCap": 3,
+      "cooldownSeasons": 0
     }
   ]
 }

@@ -135,7 +135,7 @@ export interface GachaMainPoolConfig {
 const THEMES: readonly GachaPoolThemeId[] = ['wood', 'black-gold', 'sakura', 'jade'];
 const CURRENCIES: readonly GachaCurrencyId[] = ['gems', 'gold', 'tickets', 'bronze', 'oracle', 'mentorTickets', 'scorePoints'];
 
-/** 解析主畫面池清單；格式不對的項目略過。 */
+/** 解析主畫面池清單；格式不對的項目略過；`enabled: false` 的池不列出（預設 true，舊設定檔行為不變）。 */
 export function parseGachaMainPools(raw: unknown): GachaMainPoolConfig[] {
     const list = (raw as { pools?: unknown } | null | undefined)?.pools;
     if (!Array.isArray(list)) return [];
@@ -154,6 +154,7 @@ export function parseGachaMainPools(raw: unknown): GachaMainPoolConfig[] {
             }
         }
         if (!str('key') || !str('poolId') || currencies.length === 0 || !(single > 0) || !(ten > 0)) continue;
+        if (e.enabled === false) continue;
         result.push({
             key: str('key'), poolId: str('poolId'), theme, name: str('name'), sub: str('sub'), badge: str('badge'),
             series: str('series'), brief: str('brief'), showcaseGeneralId: str('showcaseGeneralId') || undefined,

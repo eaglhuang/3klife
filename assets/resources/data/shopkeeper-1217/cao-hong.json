@@ -1,0 +1,12 @@
+{
+ "schema": "shopkeeper.v1",
+ "generalId": "cao-hong",
+ "lines": {
+  "tavern": [],
+  "teahouse": [],
+  "smithy": [
+   "別捂著錢包啦，好鐵好工，價錢我算您公道。"
+  ],
+  "pharmacy": []
+ }
+}

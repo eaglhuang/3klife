@@ -96,15 +96,15 @@ export function createAcademySkillPointLedgerSuite(): TestSuite {
         assert.equals(10, hintDiscountPct(1), 'Lv1');
         assert.equals(20, hintDiscountPct(2), 'Lv2');
         assert.equals(30, hintDiscountPct(3), 'Lv3');
-        assert.equals(35, hintDiscountPct(4), 'Lv4');
-        assert.equals(40, hintDiscountPct(5), 'Lv5');
+        assert.equals(40, hintDiscountPct(4), 'Lv4');
+        assert.equals(50, hintDiscountPct(5), 'Lv5');
     });
 
     suite.test('提示級數超過 5 時 clamp 到 Lv5；未提示（0、負數、NaN）不給折扣（PM 裁定 12/07）', () => {
         assert.equals(0, hintDiscountPct(0), '0 次未提示應為 0%');
         assert.equals(0, hintDiscountPct(-3), '負數應為 0%');
-        assert.equals(40, hintDiscountPct(6), '6 應 clamp 為 Lv5');
-        assert.equals(40, hintDiscountPct(99), '99 應 clamp 為 Lv5');
+        assert.equals(50, hintDiscountPct(6), '6 應 clamp 為 Lv5');
+        assert.equals(50, hintDiscountPct(99), '99 應 clamp 為 Lv5');
         assert.equals(0, hintDiscountPct(NaN), 'NaN 應為 0%');
     });
 
@@ -118,13 +118,13 @@ export function createAcademySkillPointLedgerSuite(): TestSuite {
         assert.equals(14, discountedPrice(15, 1), '15 + Lv1');
     });
 
-    suite.test('折扣後學費：Lv5（−40%）與 Lv3（−30%）換算正確', () => {
-        assert.equals(9, discountedPrice(15, 5), '15 × 60% = 9');
+    suite.test('折扣後學費：Lv5（−50%）與 Lv3（−30%）換算正確', () => {
+        assert.equals(8, discountedPrice(15, 5), '15 × 50% = 7.5 → 8');
         assert.equals(70, discountedPrice(100, 3), '100 × 70% = 70');
     });
 
     suite.test('折扣後學費不低於 1', () => {
-        assert.equals(1, discountedPrice(1, 5), '1 × 60% = 0.6 應進位為 1');
+        assert.equals(1, discountedPrice(1, 5), '1 × 50% = 0.5 應進位為 1');
         assert.equals(1, discountedPrice(0, 5), '0 元學費折後仍至少為 1');
     });
 
@@ -201,10 +201,10 @@ export function createAcademySkillPointLedgerSuite(): TestSuite {
         assert.equals(24, skillLearnPrice('small', 2.0), '2.0 等同 Lv2');
     });
 
-    suite.test('提示級數小數四捨五入後 clamp：2.4→Lv2(20%)、2.6→Lv3(30%)、4.5→Lv5(40%)', () => {
+    suite.test('提示級數小數四捨五入後 clamp：2.4→Lv2(20%)、2.6→Lv3(30%)、4.5→Lv5(50%)', () => {
         assert.equals(20, hintDiscountPct(2.4), '2.4 → Lv2');
         assert.equals(30, hintDiscountPct(2.6), '2.6 → Lv3');
-        assert.equals(40, hintDiscountPct(4.5), '4.5 → Lv5（Math.round 進位）');
+        assert.equals(50, hintDiscountPct(4.5), '4.5 → Lv5（Math.round 進位）');
     });
 
     suite.test('提示級數 Infinity 視為非有限數字，不給折扣（0%，PM 裁定 12/07）', () => {
@@ -237,9 +237,9 @@ export function createAcademySkillPointLedgerSuite(): TestSuite {
         assert.isFalse(withinSeasonCap(0, Number.NaN), 'NaN 價格應不合格');
     });
 
-    suite.test('折扣後學費：Lv2（−20%）與 Lv4（−35%）換算正確，55 × 65% = 35.75 進位為 36', () => {
+    suite.test('折扣後學費：Lv2（−20%）與 Lv4（−40%）換算正確，55 × 60% = 33', () => {
         assert.equals(24, discountedPrice(30, 2), '30 × 80% = 24');
-        assert.equals(36, discountedPrice(55, 4), '55 × 65% = 35.75 → 36');
+        assert.equals(33, discountedPrice(55, 4), '55 × 60% = 33');
     });
 
     suite.test('折扣後學費：負數或 NaN 學費丟錯', () => {

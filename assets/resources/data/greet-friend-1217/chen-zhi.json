@@ -1,0 +1,15 @@
+{
+ "schema": "greet.v1",
+ "generalId": "chen-zhi",
+ "lines": {
+  "greet_friend": [
+   "老朋友，正想找你喝杯茶呢！",
+   "見到你真高興，有空多聊聊。"
+  ],
+  "greet_friend_busy": [
+   "你先忙，改日再敘。",
+   "看你忙，我不打擾了，回頭聊。",
+   "點個頭就好，辛苦了！"
+  ]
+ }
+}

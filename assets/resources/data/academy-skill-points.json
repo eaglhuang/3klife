@@ -28,12 +28,12 @@
     "3": 2.4
   },
   "hintDiscountByLevel": {
-    "_note": "師承提示折扣（百分比，PM 裁定 6 採版本 C：UmamusumeDB 的 Lv1–5 曲線）。",
+    "_note": "師承提示折扣（百分比，PM 12/19 定案：每級 -10%，Lv5 封頂 -50%）。",
     "1": 10,
     "2": 20,
     "3": 30,
-    "4": 35,
-    "5": 40
+    "4": 40,
+    "5": 50
   },
   "ceilingRatio": 0.7,
   "cumulativeStepPct": 10,

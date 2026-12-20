@@ -1,0 +1,13 @@
+{
+ "schema": "greet.v1",
+ "generalId": "liu-feng",
+ "lines": {
+  "greet_friend": [
+   "老朋友，好久不見，最近過得還行嗎？"
+  ],
+  "greet_friend_busy": [
+   "看你忙，我就不打擾了，點個頭就走。",
+   "嘿，我路過而已，你忙你的。"
+  ]
+ }
+}

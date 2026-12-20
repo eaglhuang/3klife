@@ -5,6 +5,7 @@
   "layer": "Popup",
   "bundle": "lobby_ui",
   "layout": "year1-goals-main",
+  "layoutPortrait": "year1-goals-main.portrait",
   "skin": "year1-goals-screen.skin",
   "validation": {
     "devices": [

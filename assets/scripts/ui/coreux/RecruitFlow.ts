@@ -9,6 +9,8 @@ import { recruitHallScreen, recruitLockedScreen, recruitVisitScreen, type UxScre
 import { recruitHallView, recruitLockedView, visitLines, waitText, type RecruitVisit } from './RecruitModel';
 import { recruitText, type RecruitT } from './RecruitText';
 import type { UxInsets } from './UxDraw';
+import { LineRotator, passerbyLine, passerbyNoAreaLine, passerbyTrait } from '../../core/dialogue/AntigravityLines';
+import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import type { UxLookup } from './UxText';
 
 export interface RecruitFlowHost extends RecruitHallDeps {
@@ -21,6 +23,8 @@ export interface RecruitFlowHost extends RecruitHallDeps {
     openGeneral: (generalId: string) => void;
     openOfficer: () => void;
     lookup?: UxLookup;
+    /** 這位武將目前在哪（地名）；沒給或回空就改說不帶地點的傳聞，不亂編地點 */
+    areaOf?: (general: GeneralConfig) => string | null;
 }
 
 /** 做完一個動作後：重畫、關掉、或不用動 */
@@ -31,6 +35,9 @@ export class RecruitFlow {
     private readonly _hall: RecruitHallController;
     private _visit: RecruitVisit | null = null;
     private _joinedId = '';
+    private readonly _rot = new LineRotator();
+    private _rumor = '';
+    private _rumorFor = '';
     /** 招募或尋訪還沒完成時不收第二下，免得扣兩次錢 */
     private _busy = false;
 
@@ -51,9 +58,16 @@ export class RecruitFlow {
             return recruitVisitScreen(width, height, { sub, lines: visitLines(this._visit, t) }, t, insets);
         }
         const hall = this._hall;
+        const picked = hall.selectedGeneral();
+        if (!picked) this._rumorFor = '';
+        else if (this._rumorFor !== picked.id) {
+            const area = host.areaOf?.(picked);
+            this._rumor = !area ? passerbyNoAreaLine(picked.name, this._rot, undefined, host.lookup) : passerbyLine('recruit_hall', picked.name, area, this._rot, undefined, host.lookup, passerbyTrait(picked.str ?? 0, picked.int ?? 0));
+            this._rumorFor = picked.id;
+        }
         return recruitHallScreen(width, height, recruitHallView({
             all: host.candidates(), page: hall.pageGenerals(), pageIndex: hall.page, pageCount: hall.pageCount, picked: hall.selectedGeneral(),
-            owned: host.ownedIds(), gold: host.gold(), cost: RECRUIT_GOLD_COST, visitWaitMs: wait, joinedId: this._joinedId,
+            owned: host.ownedIds(), gold: host.gold(), cost: RECRUIT_GOLD_COST, visitWaitMs: wait, joinedId: this._joinedId, rumor: picked ? this._rumor : '',
         }, t), t, insets);
     }
 
@@ -66,8 +80,8 @@ export class RecruitFlow {
                 if (!this._visit) return { kind: 'close' };
                 this._visit = null;
                 break;
-            case 'pick': this._hall.select(Number(arg)); this._joinedId = ''; break;
-            case 'page': if (Number(arg) < 0) this._hall.prev(); else this._hall.next(); break;
+            case 'pick': this._hall.select(Number(arg)); this._joinedId = ''; this._rumorFor = ''; break;
+            case 'page': if (Number(arg) < 0) this._hall.prev(); else this._hall.next(); this._rumorFor = ''; break;
             case 'hire':
                 await this._wait(async () => { if (await this._hall.recruitSelected()) this._joinedId = picked?.id ?? ''; });
                 break;

@@ -38,6 +38,10 @@ export interface HallMapSourceEvent {
     regionId?: string;
     /** 對象勢力 id；對玩家為 'player'。有就用它定兩地線的另一端。 */
     targetNationId?: string;
+    /** 行動方指定的城 id；有就用它，沒有則退回州首府（PROG-2-12486 裁示：兩層，預設州首府）。 */
+    fromCityId?: string;
+    /** 對象方指定的城 id；有就用它，沒有則退回州首府。 */
+    toCityId?: string;
 }
 
 /** 玩家在兩地演出線上的 id（與 hall-map-events.json 的 playerSeat 對應）。 */
@@ -97,6 +101,8 @@ export function mapSeasonEventsToHallMap(
             ...(fxColor ? { fxColor } : {}),
             ...(fromProvinceId ? { fromProvinceId } : {}),
             ...(toProvinceId ? { toProvinceId } : {}),
+            ...(e.fromCityId ? { fromCityId: e.fromCityId } : {}),
+            ...(e.toCityId ? { toCityId: e.toCityId } : {}),
         });
     }
     return out;

@@ -6,7 +6,7 @@ import { TestSuite, assert } from './TestRunner';
 import * as fs from 'fs';
 import * as path from 'path';
 import {
-    LIFE_SKILL_LINE_KINDS, LifeSkillLineService, lifeSkillLinePath,
+    LIFE_SKILL_LINE_KINDS, LifeSkillLineService, fullSliceOf, lifeSkillLinePath,
 } from '../assets/scripts/core/dialogue/LifeSkillLineService';
 import type { GenericLifeSkillLines, LifeSkillLineLoader } from '../assets/scripts/core/dialogue/LifeSkillLineService';
 
@@ -17,17 +17,21 @@ const SKILL_IDS = (JSON.parse(fs.readFileSync(path.join(DATA, 'life-skill-catalo
 const GENERIC = JSON.parse(fs.readFileSync(path.join(DATA, 'life-skill-lines-generic.json'), 'utf8')) as GenericLifeSkillLines;
 
 /** 假讀檔端：記錄載入與釋放次數；files 沒有的路徑回 null */
+function isExtraPath(p: string): boolean {
+    return p.startsWith('data/dialogue/life/') || p.startsWith('data/dialogue/life-skill-1217-full/');
+}
+
 function fakeLoader(files: Record<string, unknown>): LifeSkillLineLoader & { loads: string[]; releases: string[] } {
     const loads: string[] = [];
     const releases: string[] = [];
     return {
         loads, releases,
-        // 武將專屬台詞檔（data/dialogue/life，PROG-2-11374）不計入通用檔的載入／釋放次數
+        // 武將專屬台詞檔（data/dialogue/life，PROG-2-11374）與中台完整版（life-skill-1217-full）不計入通用檔的載入／釋放次數
         load: async (p: string) => {
-            if (!p.startsWith('data/dialogue/life/')) loads.push(p);
+            if (!isExtraPath(p)) loads.push(p);
             return Object.prototype.hasOwnProperty.call(files, p) ? files[p] : null;
         },
-        release: (p: string) => { if (!p.startsWith('data/dialogue/life/')) releases.push(p); },
+        release: (p: string) => { if (!isExtraPath(p)) releases.push(p); },
     };
 }
 
@@ -165,5 +169,35 @@ export function createLifeSkillLineServiceSuite(): TestSuite {
         assert.contains(dlg, 'lifeSkillLineSource', '台詞系統提供來源');
     });
 
+    return suite;
+}
+
+export function createLifeSkillFullPoolSuite(): TestSuite {
+    const suite = new TestSuite('LifeSkillLineService（中台完整版加句池）');
+    const six = ['a1', 'a2', 'b1', 'b2', 'c1', 'c2'];
+    const make = (locale: string) => new LifeSkillLineService({
+        loader: {
+            async load(path: string) {
+                if (path === 'data/dialogue/life-skill-1217-full/farm') return { skill: 'farm', lines: { g1: six } };
+                return null;
+            },
+            release() { /* noop */ },
+        },
+        generic: { locales: { 'zh-TW': { start: ['通用'], good: ['通用'], fail_or_idle: ['通用'] } } },
+        locale: () => locale,
+        random: () => 0,
+    });
+    suite.test('6 句依序拆給三類，句池取到中台句', async () => {
+        const svc = make('zh-TW');
+        await svc.enter('farm');
+        assert.equals(svc.lineFor('g1', 'farm', 'start'), 'a1', 'start 第 1 句');
+        assert.equals(fullSliceOf(six, 'good').join('|'), 'b1|b2', 'good 切片');
+        assert.equals(fullSliceOf(six, 'fail_or_idle').join('|'), 'c1|c2', 'fail 切片');
+    });
+    suite.test('非繁中不讀完整版，維持原本的通用句', async () => {
+        const svc = make('en');
+        await svc.enter('farm');
+        assert.equals(svc.lineFor('g1', 'farm', 'start'), '通用', '非繁中');
+    });
     return suite;
 }

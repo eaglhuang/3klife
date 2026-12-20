@@ -1,0 +1,13 @@
+{
+ "schema": "greet.v1",
+ "generalId": "liu-yan",
+ "lines": {
+  "greet_friend": [
+   "見到你真好，我這州牧當得可自在了。"
+  ],
+  "greet_friend_busy": [
+   "點個頭就好，你先忙你的。",
+   "看你忙，我先走一步，益州見。"
+  ]
+ }
+}

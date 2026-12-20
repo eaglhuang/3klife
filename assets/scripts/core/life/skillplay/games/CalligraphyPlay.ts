@@ -19,7 +19,7 @@ const art: ArtPart[] = [
     { id: 'bg', slot: 'background', shape: 'script_sheet', sprite: 'life/skill-art/popups/calligraphy', source: 'existing', fx: 0, fy: 0, fw: 1, fh: 1, missingArt: '寫字彈出插圖（字帖與硯台）' },
     { id: 'guide', slot: 'target', shape: 'stroke_guide', source: 'vector', fx: 0.1, fy: 0.3, fw: 0.8, fh: 0.4, missingArt: '字帖筆劃（虛線描紅，標出帶寬）' },
     { id: 'ink', slot: 'target', shape: 'ink_gauge', source: 'vector', fx: 0.02, fy: 0.1, fw: 0.07, fh: 0.8, missingArt: '墨量條' },
-    { id: 'brush', slot: 'tool', shape: 'brush', source: 'vector', fx: 0.1, fy: 0.08, fw: 0.1, fh: 0.2, missingArt: '毛筆（筆鋒、筆桿，兩幀）' },
+    { id: 'brush', slot: 'tool', shape: 'brush', source: 'vector', partSprite: 'life/skill-art/play/brush', fx: 0.1, fy: 0.08, fw: 0.1, fh: 0.2, missingArt: '毛筆（筆鋒、筆桿，兩幀）' },
     { id: 'bloom', slot: 'feedback', shape: 'ink_bloom', source: 'vector', fx: 0.1, fy: 0.3, fw: 0.8, fh: 0.4, missingArt: '墨暈（穩筆與歪筆兩色）' },
 ];
 const controls: PlayControl[] = [
@@ -121,6 +121,7 @@ class CalligraphyInstance implements SkillPlayInstance {
         return {
             parts,
             statusKey: 'life.play.calligraphy.status', statusArgs: [String(Math.min(this.stroke + 1, STROKES))],
+            progress: clamp(this.stroke / STROKES, 0, 1),
             twistKey: 'life.play.calligraphy.twist', twistArgs: [],
         };
     }

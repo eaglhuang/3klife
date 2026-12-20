@@ -1,0 +1,47 @@
+{
+  "task": "PROG-2-12394-ferry",
+  "requests": [
+    {
+      "key": "life.play.ferry3.hint",
+      "zhTW": "往後斜拖再放開撐一篙；避開漩渦礁石，靠上渡口。",
+      "screen": "life_skill_practice",
+      "maxWidth": 40,
+      "note": "ferry 玩法"
+    },
+    {
+      "key": "life.play.ferry3.status",
+      "zhTW": "航程 {0}%　船身 {1}/{2}",
+      "screen": "life_skill_practice",
+      "maxWidth": 20,
+      "note": "ferry 玩法"
+    },
+    {
+      "key": "life.play.ferry3.left_calm",
+      "zhTW": "水流往左，平緩",
+      "screen": "life_skill_practice",
+      "maxWidth": 16,
+      "note": "ferry 玩法"
+    },
+    {
+      "key": "life.play.ferry3.left_strong",
+      "zhTW": "水流往左，湍急",
+      "screen": "life_skill_practice",
+      "maxWidth": 16,
+      "note": "ferry 玩法"
+    },
+    {
+      "key": "life.play.ferry3.right_calm",
+      "zhTW": "水流往右，平緩",
+      "screen": "life_skill_practice",
+      "maxWidth": 16,
+      "note": "ferry 玩法"
+    },
+    {
+      "key": "life.play.ferry3.right_strong",
+      "zhTW": "水流往右，湍急",
+      "screen": "life_skill_practice",
+      "maxWidth": 16,
+      "note": "ferry 玩法"
+    }
+  ]
+}

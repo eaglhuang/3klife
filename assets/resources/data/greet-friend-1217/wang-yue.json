@@ -1,0 +1,14 @@
+{
+ "schema": "greet.v1",
+ "generalId": "wang-yue",
+ "lines": {
+  "greet_friend": [
+   "好久不見，今天又碰上你，真巧！",
+   "路過看到你，就想著過來打聲招呼。"
+  ],
+  "greet_friend_busy": [
+   "看你正忙，晚點再聊。",
+   "打聲招呼就好，不耽誤你。"
+  ]
+ }
+}

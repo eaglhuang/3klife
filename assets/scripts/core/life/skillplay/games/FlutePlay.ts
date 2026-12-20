@@ -30,7 +30,7 @@ const controls: PlayControl[] = [
 ];
 
 export const FLUTE_DEF: SkillPlayDef = {
-    skillId: 'flute', nameKey: 'life.play.flute.name', hintKey: 'life.play.flute.hint',
+    skillId: 'flute', nameKey: 'life.play.flute.name', hintKey: 'life.play.flute.hint2',
     coreOp: '按住吹氣，用孔一孔二調音，氣用完要換氣',
     twist: '曲譜隨機，每次只升降一階；氣用完會斷音，要放開換氣',
     expGame: 'timing', durationSec: 30, art, controls,
@@ -121,6 +121,7 @@ class FluteInstance implements SkillPlayInstance {
         return {
             parts,
             statusKey: 'life.play.flute.status', statusArgs: [String(Math.min(this.idx + 1, FLUTE_NOTES)), String(FLUTE_NOTES), String(Math.round(this.score() * 100))],
+            progress: this.idx / FLUTE_NOTES,
             twistKey: this.stalled ? 'life.play.flute.twist.breath' : 'life.play.flute.twist.normal', twistArgs: [],
         };
     }

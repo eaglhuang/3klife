@@ -5,6 +5,7 @@
  * Unity 對照：征伐畫面的 UseCase 層，宿主注入存檔、錢包與亂數。
  */
 import { autoResolveBattle, declareWar, type AutoBattleResult, type BattleGeneral, type NationState, type RivalWorld } from '../../core/systems/RivalNations';
+import { recordCampaignSortie } from '../../core/systems/RivalCampaignQuota';
 import { rivalNation, type RivalBlock } from './DiplomacyModel';
 
 /** 出戰武將；id 給頭像用 */
@@ -20,6 +21,8 @@ export interface CampaignDeps {
     random: () => number;
     /** 這一季還能打幾次；null＝沒有限制，畫面不顯示 */
     sortiesLeft: () => number | null;
+    /** 目前季序（totalSeasonsElapsed）；有給才會在出征走到結算時記一次每季次數（RivalCampaignQuota），沒給就不記 */
+    season?: () => number;
     /** 寫戰報；在存檔之前呼叫（攻城判定要看出征前的領地） */
     recordBattle: (squad: readonly BattleGeneral[], nationId: string, battle: AutoBattleResult) => void;
     /** 宣戰後的守城季與季事件；在存檔之前呼叫 */
@@ -64,7 +67,10 @@ export async function sortie(d: CampaignDeps, nationId: string): Promise<Campaig
     const squad = d.squad();
     if (!before || sortieBlock(before, squad.length, d.sortiesLeft())) return null;
     const fighters = squad.map(({ name, str, int, lea }) => ({ name, str, int, lea }));
-    const battle = autoResolveBattle(world, nationId, fighters, d.random);
+    const first = autoResolveBattle(world, nationId, fighters, d.random);
+    // 開戰才算一次：走到這裡就是出征；取消、被擋、宣戰都不會進來
+    const season = d.season?.();
+    const battle = season === undefined ? first : { ...first, world: recordCampaignSortie(first.world, nationId, season) };
     const purse = d.gold();
     if (battle.goldReward > 0) d.grantGold(battle.goldReward);
     const gold = d.gold() - purse;

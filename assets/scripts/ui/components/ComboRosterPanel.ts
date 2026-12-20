@@ -50,6 +50,15 @@ export function entryButtonMetrics(realPerDesign: number): { height: number; fon
     };
 }
 
+/** 入口鈕位置：橫式在標題與關閉鈕之間；直式（卡片高大於寬）靠右、與「完成」鈕同高，免得蓋住標題 */
+export function entryButtonBox(width: number, height: number, wanted: number): { width: number; height: number; x: number; y: number } {
+    if (height > width) {
+        return { width: 300, height: 88, x: width / 2 - 24 - 150, y: height / 2 - 16 - 44 };
+    }
+    const h = Math.min(wanted, ENTRY_TITLE_ROW_MAX_H);
+    return { width: width * 0.4, height: h, x: width * 0.12, y: height / 2 - 12 - h / 2 };
+}
+
 interface Row {
     node: Node;
     title: Label;
@@ -121,8 +130,9 @@ export class ComboRosterPanel extends Component {
         // 入口鈕放在標題列的標題與關閉鈕之間
         const metrics = entryButtonMetrics(currentRealPerDesign());
         // 上緣固定在標題列位置；高度不超過標題列（卡片上緣 12～72），免得在小螢幕變高後蓋住下方的主將列與更換主將鈕
-        const entryH = Math.min(metrics.height, ENTRY_TITLE_ROW_MAX_H);
-        this.entry = this.button(this.node, 'Entry', width * 0.4, width * 0.12, height / 2 - 12 - entryH / 2, () => this.open(), { ...metrics, height: entryH });
+        const box = entryButtonBox(width, height, metrics.height);
+        const entryH = box.height;
+        this.entry = this.button(this.node, 'Entry', box.width, box.x, box.y, () => this.open(), { ...metrics, height: entryH });
 
         const sheet = this.child(this.node, 'Sheet', width, height);
         sheet.addComponent(BlockInputEvents);

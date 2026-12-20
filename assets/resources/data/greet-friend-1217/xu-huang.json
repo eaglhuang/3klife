@@ -1,0 +1,14 @@
+{
+ "schema": "greet.v1",
+ "generalId": "xu-huang",
+ "lines": {
+  "greet_friend": [
+   "你也在這兒，一切可還順利？",
+   "見著你就安心，今日營中諸事妥當。"
+  ],
+  "greet_friend_busy": [
+   "手上的事要緊，改日再聊。",
+   "忙吧，我先過去，不耽誤你。"
+  ]
+ }
+}

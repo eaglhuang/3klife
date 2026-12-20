@@ -14,10 +14,45 @@ import {
 } from './DataStorageAdapter';
 
 const DB_NAME = '3KLifeData';
-const DB_VERSION = 1;
 
 // 預設 object store 名稱
 const STORE_KV = 'kv'; // 通用 key-value store
+
+/**
+ * 開啟 kv 資料庫；不指定版本（開現有版本，新庫建成 v1）。庫缺 kv store（零 store 的舊庫）時升一版補建，
+ * 不刪任何既有資料，補建失敗就拋錯，不靜默。
+ */
+export async function openKvDatabase(idb: IDBFactory, name: string): Promise<IDBDatabase> {
+    const db = await openAt(idb, name, undefined);
+    if (db.objectStoreNames.contains(STORE_KV)) return db;
+    const next = db.version + 1;
+    db.close();
+    console.warn(`[IndexedDbAdapter] ${name} 缺 ${STORE_KV} store，升版 ${next} 補建（不刪既有資料）`);
+    const healed = await openAt(idb, name, next);
+    if (!healed.objectStoreNames.contains(STORE_KV)) {
+        healed.close();
+        const error = new Error(`[IndexedDbAdapter] ${name} 補建 ${STORE_KV} store 失敗`);
+        console.error(error.message);
+        throw error;
+    }
+    return healed;
+}
+
+function openAt(idb: IDBFactory, name: string, version: number | undefined): Promise<IDBDatabase> {
+    return new Promise<IDBDatabase>((resolve, reject) => {
+        const req = idb.open(name, version);
+        req.onupgradeneeded = (event) => {
+            const db = (event.target as IDBOpenDBRequest).result;
+            if (!db.objectStoreNames.contains(STORE_KV)) {
+                db.createObjectStore(STORE_KV, { keyPath: 'key' });
+            }
+        };
+        req.onsuccess = (event) => resolve((event.target as IDBOpenDBRequest).result);
+        req.onerror = (event) => reject((event.target as IDBOpenDBRequest).error);
+        // 只記錄，不改行為：被其他分頁佔住時 open 會一直等（PROG-2-12295）
+        req.onblocked = () => console.warn(`[IndexedDbAdapter] open ${name} 被阻擋（其他分頁仍持有舊連線）`);
+    });
+}
 
 /**
  * IndexedDbAdapter — Web 平台 IndexedDB 實作
@@ -127,19 +162,7 @@ export class IndexedDbAdapter extends DataStorageAdapter {
   // ---- private helpers ----
 
   private _openDatabase(): Promise<IDBDatabase> {
-    return new Promise<IDBDatabase>((resolve, reject) => {
-      const req = indexedDB.open(DB_NAME, DB_VERSION);
-
-      req.onupgradeneeded = (event) => {
-        const db = (event.target as IDBOpenDBRequest).result;
-        if (!db.objectStoreNames.contains(STORE_KV)) {
-          db.createObjectStore(STORE_KV, { keyPath: 'key' });
-        }
-      };
-
-      req.onsuccess = (event) => resolve((event.target as IDBOpenDBRequest).result);
-      req.onerror = (event) => reject((event.target as IDBOpenDBRequest).error);
-    });
+    return openKvDatabase(indexedDB, DB_NAME);
   }
 
   private _getStore(storeName: string, mode: IDBTransactionMode): IDBObjectStore {

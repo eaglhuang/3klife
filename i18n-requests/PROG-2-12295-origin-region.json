@@ -1,0 +1,152 @@
+{
+  "task": "PROG-2-12295",
+  "requests": [
+    {
+      "key": "ui.origin.seat.ji",
+      "zhTW": "冀州",
+      "screen": "origin-pick",
+      "maxWidth": 2,
+      "note": "選地區畫面的州名；其餘 12 州已在 ORG 檔。"
+    },
+    {
+      "key": "ui.origin.flow.title",
+      "zhTW": "你是在哪裡醒來的？",
+      "screen": "origin-pick",
+      "maxWidth": 20,
+      "note": "選地區、選出身畫面文字；{0}{1} 為州名或出身名。"
+    },
+    {
+      "key": "ui.origin.flow.step1",
+      "zhTW": "第 1 步，共 2 步．選你的根據地",
+      "screen": "origin-pick",
+      "maxWidth": 20,
+      "note": "選地區、選出身畫面文字；{0}{1} 為州名或出身名。"
+    },
+    {
+      "key": "ui.origin.flow.title2",
+      "zhTW": "醒來時，你說你是誰？",
+      "screen": "origin-pick",
+      "maxWidth": 20,
+      "note": "選地區、選出身畫面文字；{0}{1} 為州名或出身名。"
+    },
+    {
+      "key": "ui.origin.flow.step2",
+      "zhTW": "第 2 步，共 2 步．選一個身分",
+      "screen": "origin-pick",
+      "maxWidth": 20,
+      "note": "選地區、選出身畫面文字；{0}{1} 為州名或出身名。"
+    },
+    {
+      "key": "ui.origin.flow.settle",
+      "zhTW": "就在{0}落腳",
+      "screen": "origin-pick",
+      "maxWidth": 20,
+      "note": "選地區、選出身畫面文字；{0}{1} 為州名或出身名。"
+    },
+    {
+      "key": "ui.origin.flow.local",
+      "zhTW": "本地多",
+      "screen": "origin-pick",
+      "maxWidth": 20,
+      "note": "選地區、選出身畫面文字；{0}{1} 為州名或出身名。"
+    },
+    {
+      "key": "ui.origin.flow.reselect",
+      "zhTW": "重選地區",
+      "screen": "origin-pick",
+      "maxWidth": 20,
+      "note": "選地區、選出身畫面文字；{0}{1} 為州名或出身名。"
+    },
+    {
+      "key": "ui.origin.flow.famous",
+      "zhTW": "出名的是{0}",
+      "screen": "origin-pick",
+      "maxWidth": 20,
+      "note": "選地區、選出身畫面文字；{0}{1} 為州名或出身名。"
+    },
+    {
+      "key": "ui.origin.flow.cover",
+      "zhTW": "露餡風險 {0}",
+      "screen": "origin-pick",
+      "maxWidth": 20,
+      "note": "選地區、選出身畫面文字；{0}{1} 為州名或出身名。"
+    },
+    {
+      "key": "ui.origin.flow.gift",
+      "zhTW": "身上帶著：{0}",
+      "screen": "origin-pick",
+      "maxWidth": 20,
+      "note": "選地區、選出身畫面文字；{0}{1} 為州名或出身名。"
+    },
+    {
+      "key": "ui.origin.flow.gift_silver",
+      "zhTW": "銀兩 {0}",
+      "screen": "origin-pick",
+      "maxWidth": 20,
+      "note": "選地區、選出身畫面文字；{0}{1} 為州名或出身名。"
+    },
+    {
+      "key": "ui.origin.flow.gift_items",
+      "zhTW": "道具 {0} 件",
+      "screen": "origin-pick",
+      "maxWidth": 20,
+      "note": "選地區、選出身畫面文字；{0}{1} 為州名或出身名。"
+    },
+    {
+      "key": "ui.origin.flow.say_as",
+      "zhTW": "就說是{0}",
+      "screen": "origin-pick",
+      "maxWidth": 20,
+      "note": "選地區、選出身畫面文字；{0}{1} 為州名或出身名。"
+    },
+    {
+      "key": "ui.origin.flow.confirm_title",
+      "zhTW": "就說是{0}？",
+      "screen": "origin-pick",
+      "maxWidth": 20,
+      "note": "選地區、選出身畫面文字；{0}{1} 為州名或出身名。"
+    },
+    {
+      "key": "ui.origin.flow.confirm_line1",
+      "zhTW": "根據地在{0}，出身是{1}。",
+      "screen": "origin-pick",
+      "maxWidth": 20,
+      "note": "選地區、選出身畫面文字；{0}{1} 為州名或出身名。"
+    },
+    {
+      "key": "ui.origin.flow.confirm_line2",
+      "zhTW": "選了就不能改。",
+      "screen": "origin-pick",
+      "maxWidth": 20,
+      "note": "選地區、選出身畫面文字；{0}{1} 為州名或出身名。"
+    },
+    {
+      "key": "ui.origin.flow.no",
+      "zhTW": "再想想",
+      "screen": "origin-pick",
+      "maxWidth": 20,
+      "note": "選地區、選出身畫面文字；{0}{1} 為州名或出身名。"
+    },
+    {
+      "key": "ui.origin.flow.yes",
+      "zhTW": "就這樣",
+      "screen": "origin-pick",
+      "maxWidth": 20,
+      "note": "選地區、選出身畫面文字；{0}{1} 為州名或出身名。"
+    },
+    {
+      "key": "ui.origin.flow.prev",
+      "zhTW": "上一州",
+      "screen": "origin-pick",
+      "maxWidth": 20,
+      "note": "選地區、選出身畫面文字；{0}{1} 為州名或出身名。"
+    },
+    {
+      "key": "ui.origin.flow.next",
+      "zhTW": "下一州",
+      "screen": "origin-pick",
+      "maxWidth": 20,
+      "note": "選地區、選出身畫面文字；{0}{1} 為州名或出身名。"
+    }
+  ]
+}

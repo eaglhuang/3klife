@@ -24,12 +24,20 @@ import { FestiveLineService } from './FestiveLineService';
 import { GiftReactionService } from './GiftReactionService';
 import { RecruitLineService } from './RecruitLineService';
 import { AffinityLineService, type AffinityStageTable } from './AffinityLineService';
+import { PasserbyLineService } from './PasserbyLineService';
 import affinityStageConfig from '../../../resources/data/affinity-line-stages.json';
+
+/** 送完禮過多久沒再送，就把送禮台詞檔全部釋放 */
+const GIFT_LINES_IDLE_MS = 30_000;
 
 export class DialogueSystem {
     private _rules: DialogueRulesConfig | null = null;
     private _requester: DialogueRequester | null = null;
     private _unsubscribe: (() => void) | null = null;
+    private _unsubscribeGift: (() => void) | null = null;
+    /** 最近一次收禮的武將：送禮台詞只載入他的個人檔 */
+    private _giftReceiver: string | null = null;
+    private _giftIdleTimer: ReturnType<typeof setTimeout> | null = null;
     private _lifeSkillLines: LifeSkillLineService | null = null;
     private _lobbyLines: LobbyLineService | null = null;
     private _pairDialogues: PairDialogueService | null = null;
@@ -78,6 +86,11 @@ export class DialogueSystem {
             show: (generalId, text) => toast(generalId, text),
         });
         this._unsubscribe = event.on<FriendshipActionAppliedPayload>(GAME_SESSION_EVENTS.FriendshipActionApplied, (payload) => { void hub.onFriendshipApplied(payload); });
+        this._unsubscribeGift = event.on<{ generalId: string }>(GAME_SESSION_EVENTS.LifeWorkGifted, (payload) => {
+            this._giftReceiver = payload.generalId;
+            if (this._giftIdleTimer) clearTimeout(this._giftIdleTimer);
+            this._giftIdleTimer = setTimeout(() => { this._giftIdleTimer = null; this._giftReactions?.releaseAll(); }, GIFT_LINES_IDLE_MS);
+        });
     }
 
     /** 本機快取裡目前情境（心情、好感、天下大勢都吻合）的一句；沒有或參數推不齊回 null。不送請求。 */
@@ -144,7 +157,7 @@ export class DialogueSystem {
     /** 送禮反應台詞來源（PROG-2-11273）：依禮物標籤與武將喜好等級取句，標籤檔依需要才載入。 */
     public giftReactionSource(locale: () => string): GiftReactionService {
         if (!this._giftReactions) {
-            this._giftReactions = new GiftReactionService({ loader: createResourcesLifeSkillLineLoader(), locale });
+            this._giftReactions = new GiftReactionService({ loader: createResourcesLifeSkillLineLoader(), locale, receiver: () => this._giftReceiver });
         }
         return this._giftReactions;
     }
@@ -176,6 +189,11 @@ export class DialogueSystem {
             });
         }
         return this._affinityLines;
+    }
+
+    /** 市井大街路人台詞（PROG-2-12457）：進大街才開、按職業載入，離開由呼叫端 close。每次呼叫都是新的一份。 */
+    public passerbyLineSource(locale: () => string, limits: { maxLoaded: number; recentLimit: number }): PasserbyLineService {
+        return new PasserbyLineService({ loader: createResourcesLifeSkillLineLoader(), locale, ...limits });
     }
 
     public prefetch(generalId: string, contextKey: string, scene?: string): void {
@@ -211,6 +229,11 @@ export class DialogueSystem {
         this._affinityLines = null;
         this._unsubscribe?.();
         this._unsubscribe = null;
+        this._unsubscribeGift?.();
+        this._unsubscribeGift = null;
+        this._giftReceiver = null;
+        if (this._giftIdleTimer) clearTimeout(this._giftIdleTimer);
+        this._giftIdleTimer = null;
         this._requester = null;
     }
 }

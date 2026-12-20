@@ -14,11 +14,11 @@ export type IntelLevel = 0 | 1 | 2 | 3 | 4 | 5;
 /** intel 值門檻（QSOC-01 第 5.2 節，PM 暫定；正式值日後由 life-intel-levels.json 提供） */
 export const DEFAULT_INTEL_THRESHOLDS: readonly number[] = [0, 10, 25, 45, 65, 85];
 
-/** 自家家臣在此等級（含）以下，位置與活動都不可見 */
-export const VASSAL_HIDDEN_MAX_LEVEL = 2;
+/** 友誼達此值（含）以上視為熟人（好感段「熟識」下限，affinity-line-stages.json）：知道他在哪一區 */
+export const ACQUAINTANCE_FRIENDSHIP = 20;
 
-/** 友誼達此值（含）以上視為熟人 */
-export const ACQUAINTANCE_FRIENDSHIP = 30;
+/** 友誼達此值（含）以上視為知己（好感段「至交」下限）：知道確切地點 */
+export const CONFIDANT_FRIENDSHIP = 80;
 
 export interface FindPersonEntry {
     generalId: string;
@@ -37,8 +37,10 @@ export interface FindPersonEntry {
     activityId: string;
     /** 下一時段預測場景 */
     nextSceneId?: string;
-    /** 自家家臣（QSOC-01 第 5.2 節，使用者 11/28 裁決：身分永遠可見，位置與活動仍受情報等級限制） */
+    /** 自家麾下：一律知道確切地點（總 PM 12/17 裁定，取代 11/28 的低情報隱藏） */
     isOwnVassal?: boolean;
+    /** 本季在茶館打聽過：知道確切地點 */
+    inquired?: boolean;
 }
 
 /** 要跳去哪：focus=center 鏡頭置中、actor 對焦該武將、none 不特別對焦 */
@@ -110,7 +112,10 @@ export class FindPersonResolver {
     public resolve(entry: FindPersonEntry, playerIntel: number): FindResultView {
         const boost = isAcquaintance(entry);
         const base = this.levelOf(playerIntel);
-        const level = effectiveIntelLevel(base, boost);
+        // 不靠情報就知道的部分：麾下／打聽過／知己＝確切地點，熟人＝哪一區；情報（大牢問出來的）再往上加
+        const known = entry.isOwnVassal || entry.inquired || entry.hasBond || entry.friendship >= CONFIDANT_FRIENDSHIP
+            ? 3 : (boost ? 1 : 0);
+        const level = Math.max(known, effectiveIntelLevel(base, boost)) as IntelLevel;
         const friendBoost = boost && level > base;
         const view: FindResultView = {
             generalId: entry.generalId,
@@ -124,10 +129,8 @@ export class FindPersonResolver {
             jump: null,
         };
         if (entry.isOwnVassal) view.showAvatar = true; // 家臣的臉與名永遠可見
-        // 家臣在情報 Lv0～2：查不到所在場景、也看不到活動（熟人加成不適用；以玩家自身情報等級為準）
-        const hidden = entry.isOwnVassal === true && base <= VASSAL_HIDDEN_MAX_LEVEL;
         const scene = this._registry.getScene(entry.sceneId);
-        if (level === 0 || !scene || hidden) return view;
+        if (level === 0 || !scene) return view;
 
         if (level === 1) {
             const area = this._registry.getArea(scene.areaId);

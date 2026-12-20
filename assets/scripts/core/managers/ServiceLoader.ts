@@ -492,6 +492,13 @@ export class ServiceLoader {
         this.event.on(GAME_SESSION_EVENTS.Saved, syncNow);
     }
 
+    private saveService: PlayerSaveService | null = null;
+
+    /** 這次開機是否接回了上次沒換完的那局（PROG-2-12456）；讀過一次存檔後才有結果，標題用來提示玩家 */
+    public get saveReattached(): boolean {
+        return this.saveService?.reattachedFromSwap() ?? false;
+    }
+
     /** 存檔與退役歸檔共用同一個儲存後端（key 不同，不會互蓋）；初始化與切換暫時狀態時呼叫 */
     private bindSaveStorage(): void {
         const storageAdapter = this.createSaveStorageAdapter();
@@ -500,6 +507,7 @@ export class ServiceLoader {
         const outbox = new CommandOutbox();
         this.commandOutbox = outbox;
         const saveService = new PlayerSaveService(storageAdapter);
+        this.saveService = saveService;
         const store = new OutboxSaveStore(saveService, outbox, (seq) => this.localApi?.api.syncRecordSeq(seq));
         // 遊戲伺服器（PROG-2-12501）：只有正式存檔才連；種子池交給本機 adapter，擲骰取伺服器預發種子
         this.serverLink = this.createServerLink(outbox);
@@ -517,6 +525,8 @@ export class ServiceLoader {
         // 技能命令（PROG-2-9204）：持有與學習權威由 GameSession 提供，結業戰法經 skill.grant 寫入
         this.localApi.setSkillHost(this.session.skillHost);
         this.session.setSkillApi(this.localApi.api);
+        // 掛單（PROG-2-12510）：市集看板讀 market.list.query，宿主沒綁會回「掛單宿主尚未綁定」而永遠是空的
+        this.localApi.setMarketHost(this.session.marketHost);
         // 人員占用（PROG-2-9207）：登記表（academy／mentorAssign）＋六處唯讀轉接器由 GameSession 提供，寫入走 occupancy.* 命令
         this.localApi.setOccupancyHost(this.session.occupancyHost);
         // 家族（PROG-2-9582）：配偶納入名冊走 family.enrollSpouse，上限與去重由 GameSession 判定

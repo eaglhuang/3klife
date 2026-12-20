@@ -1,0 +1,19 @@
+{
+  "task": "PROG-2-12450",
+  "requests": [
+    {
+      "key": "ui.payroll.treasury",
+      "zhTW": "府庫存金 {0} 黃金、{1} 糧",
+      "screen": "season_report",
+      "maxWidth": 16,
+      "note": "季報本季行動裡的府庫餘額一行；{0} 府庫黃金、{1} 軍糧。取代舊句 ui.payroll.balance，重點是講明這是府庫的錢。"
+    },
+    {
+      "key": "ui.payroll.apart",
+      "zhTW": "發薪用，和你身上的金分開",
+      "screen": "season_report",
+      "maxWidth": 14,
+      "note": "接在府庫存金那行後面的一句白話提醒：府庫黃金只拿來發薪，不是大廳上方玩家身上的金。口氣輕鬆。"
+    }
+  ]
+}

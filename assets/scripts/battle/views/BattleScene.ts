@@ -30,6 +30,13 @@ import { UnitRenderer } from "./UnitRenderer";
 import { SceneBackground } from "./SceneBackground";
 import { Camera, view } from "cc";
 import { BattleStartupInputGate } from './BattleStartupInputGate';
+import { BattleRotateGate } from './BattleRotateGate';
+import { PORTRAIT_BATTLE_CAMERA_SWITCH } from '../shared/PortraitBattleCamera';
+import { setBattleFixedHeightPolicy } from '../../ui/core/AdaptiveResolution';
+import { PortraitBattlePan, buildRecenterButton, isPointOnUi } from './PortraitBattlePan';
+import { battleTr } from '../../core/managers/BattleTr';
+import { lifespanCommandForBattleKind } from '../../core/systems/LifespanWiring';
+import { peekOrientationManager } from '../../ui/core/OrientationManager';
 import { loadDamageFonts, prewarmVfxPools, prewarmBattleAudioClips, loadEncounter, loadEnemyScale, createGeneral, loadGeneralConfig, buildUltimateSkills, buildTacticSummary, loadBattleSkillMetadata, buildBattleHandLoadout, buildTallyCards, resolveBattleSortieInput, buildOrderLoyalty, playerPowerOfGeneral } from './BattleSceneLoader';
 import { warmBattleShaders } from './BattleShaderWarmup';
 import { BattleSkillTargetingFlow } from './BattleSkillTargetingFlow';
@@ -43,11 +50,11 @@ import { AllyAidBar } from './AllyAidBar';
 import { buildAllyAidBarText } from '../../core/systems/diplomacy/AllyAidBarModel';
 import { loadAllyAidBattleTuning } from '../../core/systems/diplomacy/AllyAidArrival';
 import { DefenseDeployGuide } from './DefenseDeployGuide';
+import { endTurnShouldConfirm } from '../shared/EndTurnDeployGate';
 import { EnemyIntentView } from './EnemyIntentView';
 import { TroopType } from '../../core/config/Constants';
 import { AI_USABLE_TYPES } from '../controllers/EnemyAI';
 import { battleTroopPreloadList } from '../shared/UnitPresentationConfig';
-import { battleTr } from '../../core/managers/BattleTr';
 import { localizeTallyCardLabels } from '../shared/TallyCardLabels';
 import { guardTicketJustUsed, withDefenseGuideFallback } from '../../core/systems/DefenseGuide';
 import { BattleUIBridge, createBattleSceneContext } from './BattleUIBridge';
@@ -185,13 +192,47 @@ export class BattleScene extends Component {
   /** 載入期間擋住尚看不見、事件也還沒訂閱的 HUD 按鈕（PROG-2-11130） */
   private _startupGate: BattleStartupInputGate | null = null;
 
+  /** 直拿手機時的「請轉橫」整頁提醒 */
+  private _rotateGate: BattleRotateGate | null = null;
+
   onLoad(): void {
+    // 戰場固定橫屏：方向管理器已啟用時鎖橫，離場在 onDestroy 解開
+    // 直屏攝影機方案開啟時不鎖橫（見 PortraitBattleCamera.ts）
+    if (!PORTRAIT_BATTLE_CAMERA_SWITCH.enabled) peekOrientationManager()?.pushLock('battle', 'landscape');
+    if (PORTRAIT_BATTLE_CAMERA_SWITCH.enabled) setBattleFixedHeightPolicy(true);
     const canvas = this.getCanvasNode();
     if (!canvas) return;
     // 不停用 Canvas：子元件仍需初始化，但範例 HUD 不得先曝光或接受點擊。
     this._startupOpacity = canvas.getComponent(UIOpacity) ?? canvas.addComponent(UIOpacity);
     this._startupOpacity.opacity = 0;
     this._startupGate = BattleStartupInputGate.attach(canvas);
+    this._rotateGate = BattleRotateGate.attach(canvas);
+  }
+
+  /** 直拿手機時停在這裡：載入、戰鬥計時與教學都等轉橫才開始 */
+  private async _waitForLandscape(): Promise<void> {
+    if (!this._rotateGate?.blocking) return;
+    // 提醒頁等轉橫時先收起載入進度條（開場就 begin 了，會露出 0%）；轉橫後再接上
+    SceneLoadProgress.complete();
+    // 攻城戰進場前大廳已扣主將壽命（LobbyScene._enterBattle），離場不退，要先講清楚
+    const params = this._resolveBattleParams();
+    const encounter = await loadEncounter(params.encounterId).catch(() => null);
+    const costText = lifespanCommandForBattleKind(encounter?.battleKind) && params.playerGeneralId
+      ? battleTr('battle.rotate.siege_cost', '攻城已扣主將壽命，先不打也不會退回')
+      : '';
+    // 等待時間不算進載入閘門的存活上限，轉橫後重掛
+    this._startupGate?.release();
+    const shown = this._startupOpacity;
+    if (shown) shown.opacity = 255;
+    // 按「先不打」就離場；這裡還沒開打，不算「戰後回大廳」
+    await this._rotateGate.waitForLandscape(() => {
+      services().scene.switchScene(params.entrySource === 'qa' ? SceneName.Login : SceneName.Lobby);
+    }, costText);
+    const hidden = this._startupOpacity;
+    if (hidden) hidden.opacity = 0;
+    const canvas = this.getCanvasNode();
+    if (canvas) this._startupGate = BattleStartupInputGate.attach(canvas);
+    SceneLoadProgress.begin(battleTr('battle.scene.preparing', '正在準備戰鬥'), 7);
   }
 
   async start(): Promise<void> {
@@ -208,6 +249,7 @@ export class BattleScene extends Component {
       services().initialize(this.node);
       // 不經大廳直接進戰場（登入直進、試玩、直接載場景）時語系字串還沒載入，t(key) 會回傳鍵名（PROG-2-10124）；失敗只警告，與大廳一致
       await services().i18n.ensureLoaded().catch((e) => UCUFLogger.warn(LogCategory.BATTLE, "[BattleScene] 語系字串載入失敗", e));
+      await this._waitForLandscape();
       installBattleSfxGate(); // PROG-2-9481：所有音效走同一個節流閘門
       installBattleButtonFeedback(this.getCanvasNode()); // PROG-2-11206：全部按鈕的點擊音與按壓回饋只在這裡掛
       // ensureGlobalDevOverlay(); // 解耦移除
@@ -397,7 +439,11 @@ export class BattleScene extends Component {
       this.sceneContext.battleLogPanel = this.battleLogPanel;
       this.sceneContext.battleScenePanel = this.battleScenePanel;
       // 結束回合二次確認（PROG-2-10878）：還有未行動單位或可出陣名額時第一次按要先確認
-      this.battleScenePanel?.setEndTurnNeedsConfirm?.(() => this.turnFlowManager?.hasPendingPlayerActions() ?? false);
+      // 沒派兵上場（我方無存活單位）時第一次按就直接跳紅字，不出確認提示（裁決）
+      this.battleScenePanel?.setEndTurnNeedsConfirm?.(() => {
+        const units = this.ctrl?.state?.units;
+        return endTurnShouldConfirm(this.turnFlowManager?.hasPendingPlayerActions() ?? false, units ? units.values() : [], Faction.Player);
+      });
       this.sceneContext.strategistHud = ensureStrategistHud(canvas, (this.hud as any)?.node ?? null);
       // 底部輔助將領排（規格 §2.6）：疊在智謀條之上、提示層之下
       this.sceneContext.supportRow = ensureSupportRow(canvas, this.sceneContext.strategistHud?.node ?? null);
@@ -474,6 +520,7 @@ export class BattleScene extends Component {
 
       this.boardRenderer?.setDeployHintFaction(Faction.Player);
       setupCameraForBoard(this.node.scene!, this.getCanvasNode());
+      if (PORTRAIT_BATTLE_CAMERA_SWITCH.enabled) this._attachPortraitPan();
       const labelCanvas = this.getCanvasNode();
       if (labelCanvas && !labelCanvas.getComponent(BattleLabelBatcher)) labelCanvas.addComponent(BattleLabelBatcher);
       this.unitRenderer =(ensureUnitRenderer(this.unitRenderer, this.node.scene, this.boardRenderer, this.getMainCamera(), canvas) ?? this.unitRenderer) as UnitRenderer;
@@ -714,7 +761,31 @@ export class BattleScene extends Component {
     this._startupGate = null;
   }
 
+  /** 直屏攝影機方案：拖曳平移與「回到我方」鈕（開關開時才接） */
+  private _portraitPan: PortraitBattlePan | null = null;
+
+  private _attachPortraitPan(): void {
+    const canvas = this.getCanvasNode();
+    const cam3d = this.getMainCamera();
+    const br = this.boardRenderer;
+    if (!canvas || !cam3d || !br || this._portraitPan) return;
+    const deployNode = (this._deployPanelRuntime as unknown as { node?: Node } | null)?.node ?? null;
+    this._portraitPan = new PortraitBattlePan({
+      canvas,
+      camNode: cam3d.node,
+      getCamera: () => this.getMainCamera(),
+      boardWorldWidth: br.cols * (br.cellSize + br.cellGap),
+      isOccupiedAt: (x, y) => isPointOnUi(canvas, x, y, deployNode ? [deployNode] : []) || this._raycastBoardCell(x, y) !== null,
+    });
+    this._portraitPan.attach();
+    buildRecenterButton(canvas, battleTr('battle.portrait.recenter', '回到我方'), () => this._portraitPan?.recenterToOwnSide());
+  }
+
   onDestroy(): void {
+    this._portraitPan?.detach();
+    this._portraitPan = null;
+    peekOrientationManager()?.popLock('battle');
+    if (PORTRAIT_BATTLE_CAMERA_SWITCH.enabled) setBattleFixedHeightPolicy(false);
     uninstallBattleSfxGate();
     releaseQaGlobals(globalThis as unknown as Record<string, unknown>, this._qaOwnedGlobals);
     uninstallBattleButtonFeedback();
