@@ -46,7 +46,8 @@ import { SceneLightingController } from '../../../shared/presentation/lighting/S
 import type { ILightingTintTarget } from '../../../shared/presentation/lighting/SceneLightingController';
 import { buildSnapshot, defaultStatesFromRoster } from '../../../core/life/LifeSceneChooser';
 import { slotOfSeq } from '../../../core/life/LifeClock';
-import { LifeEnergyBook } from '../../../core/life/LifeEnergy';
+import { DEFAULT_LIFE_ENERGY, LifeEnergyBook } from '../../../core/life/LifeEnergy';
+import { pickRestBias } from '../../../core/life/LifeEnergyVenueBias';
 import { LifeSkillBook } from '../../../core/life/LifeSkills';
 import { services } from '../../../core/managers/ServiceLoader';
 import { buildPeerHint, formatBonus, lifeIdOfCast } from '../LifeSkillPresenter';
@@ -597,7 +598,7 @@ export class StreetQHeadProto extends Component {
         if (scheduled) return scheduled;
         const keys = Object.keys(this.cfg.venues).filter((k) => k !== a.venue);
         const r = hash01(`${a.cast.id}:${Math.floor(this.elapsed * 3)}`);
-        return keys[Math.floor(r * keys.length) % keys.length];
+        return pickRestBias(keys, this.energyBook.level(a.cast.id), () => r, DEFAULT_LIFE_ENERGY);
     }
 
     /** 到店面門口後依機率進店：隱身停留（仍算在該場景，生活技能照常結算） */
