@@ -39,6 +39,8 @@ import { DEFAULT_REPLAY_POLICY, runReplays, selectForReplay, type ReplayContext,
 import { loadServerConfig } from '../config/ServerConfig';
 import { planLegacyPityImport, planServerRedeem, planServerRoll } from '../commands/ServerGacha';
 import { pruneRivalTradeCounts } from '../commands/RivalTradeReplay';
+import { planRivalRefresh } from '../commands/RivalRefresh';
+import { normalizePaidFeatureQuota } from '../../../assets/scripts/core/systems/PaidFeatureQuota';
 import { rewardTierContext, type ServerConfigBundle } from '../../../assets/scripts/shared/api/ServerConfigBundle';
 import { COMMAND_BATCH_MAX, DEFAULT_SEED_BATCH_COUNT, SEED_BATCH_MAX, type CommandBatchResponse, type SeedBatchResponse, type CommandRecord, type DialogueLookupResponse } from '../../../assets/scripts/shared/api/ServerProtocol';
 import { RULE_VER } from '../../../assets/scripts/shared/api/RuleVersion';
@@ -194,13 +196,14 @@ export class PlayerAuthority extends DurableObject<Env> {
         const hit = this.idemHit(idemKey, now);
         if (hit) return { ...hit, reqId: req.reqId, replayed: true, errorCode: 'E101' } as ApiResult;
 
-        if (!SERVER_A_COMMANDS.includes(cmd) && !SERVER_REWARD_COMMANDS.includes(cmd)) return fail(API_ERRORS.MAINTENANCE, `${cmd} 尚未開放`);
+        if (!SERVER_A_COMMANDS.includes(cmd) && !SERVER_REWARD_COMMANDS.includes(cmd) && cmd !== 'rival.refreshTrade') return fail(API_ERRORS.MAINTENANCE, `${cmd} 尚未開放`);
         const wallet = this.wallet();
         if (PAID_CURRENCIES.some(c => wallet.balance(c) < 0)) return fail(API_ERRORS.PAYMENT_LOCKED, '付費貨幣為負，付費功能鎖定中');
         const configVer = typeof body.configVer === 'string' ? body.configVer : '';
         if (cmd === 'reward.roll') return this.serverRoll(req.reqId, a, idemKey, configVer, now);
         if (cmd === 'reward.pity.redeem') return this.serverRedeem(req.reqId, a, idemKey, configVer, now);
         if (cmd === 'reward.importLegacyPity') return this.importLegacyPity(req.reqId, a, idemKey, configVer, now);
+        if (cmd === 'rival.refreshTrade') return this.rivalRefresh(req.reqId, a, idemKey, now);
 
         wallet.ref = { reason: `${cmd}:${typeof a.reason === 'string' ? a.reason : ''}`, refKind: 'cmd', refId: idemKey };
         const request: ApiRequest = {
@@ -321,6 +324,41 @@ export class PlayerAuthority extends DurableObject<Env> {
             this.setMeta(markKey, String(now));
         });
         return this.finishCmd(reqId, idemKey, { poolId, imported: !rolled, written }, now);
+    }
+
+    /**
+     * 通商節鉞刷新令（PROG-2-12550）：免費次數（每登入日 1 次）與同季同國紀錄都存在伺服器，超額照價扣 gems。
+     * 先算好要不要錢（純函式）再扣款，扣款成功才寫免費次數與刷新紀錄。
+     */
+    private rivalRefresh(reqId: string, args: Record<string, unknown>, idemKey: string, now: number): ApiResult {
+        const sql = this.ctx.storage.sql;
+        const fail = (def: ApiErrorDef, message: string) => this.failResult(reqId, def, message, now);
+        const wallet = this.wallet();
+        let quotaRaw: unknown = null;
+        try { quotaRaw = JSON.parse(this.getMeta('paid_feature_quota') ?? 'null'); } catch { quotaRaw = null; }
+        const refreshed = (nationId: string, season: number) =>
+            sql.exec('SELECT 1 FROM rival_refresh WHERE nation_id = ? AND season = ?', nationId, season).toArray().length > 0;
+        const decision = planRivalRefresh(args, normalizePaidFeatureQuota(quotaRaw), refreshed, now, wallet.balance('gems'));
+        if (!decision.ok) return fail(decision.err, decision.message);
+        const plan = decision.plan;
+        if (plan.cost > 0) {
+            wallet.ref = { reason: `rival.refreshTrade:${plan.nationId}`, refKind: 'cmd', refId: idemKey };
+            if (!wallet.spend('gems', plan.cost)) return fail(API_ERRORS.INSUFFICIENT_BALANCE, `gems 不足，需要 ${plan.cost}`);
+        }
+        this.setMeta('paid_feature_quota', JSON.stringify(plan.quotaAfter));
+        sql.exec(
+            'INSERT INTO rival_refresh (nation_id, season, idem_key, cost_gems, created_at) VALUES (?, ?, ?, ?, ?)',
+            plan.nationId, plan.season, idemKey, plan.cost, now,
+        );
+        const balance = wallet.balance('gems');
+        const result = { nationId: plan.nationId, season: plan.season, free: plan.free, spent: { gems: plan.cost }, balance: { gems: balance } };
+        const aRev = this.bumpMeta('a_rev');
+        const out: ApiOk = {
+            ...this.okResult(reqId, result, now, this.metaInt('save_rev'), aRev),
+            delta: [{ path: '/gachaWallet/gems', op: 'replace', value: balance }],
+        } as ApiOk;
+        sql.exec('INSERT INTO idempotency (idem_key, response_json, created_at) VALUES (?, ?, ?)', idemKey, JSON.stringify(out), now);
+        return out;
     }
 
     // ── 命令批次（B 級，PROG-2-11669） ──
