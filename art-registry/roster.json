@@ -1,1 +1,1920 @@
-[]
+[
+  {
+    "id": "cao_cao",
+    "name": "曹操",
+    "priority": "P1",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "liu_bei",
+    "name": "劉備",
+    "priority": "P1",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "sun_quan",
+    "name": "孫權",
+    "priority": "P1",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "zhuge_liang",
+    "name": "諸葛亮",
+    "priority": "P1",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "zhou_yu",
+    "name": "周瑜",
+    "priority": "P1",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "guan_yu",
+    "name": "關羽",
+    "priority": "P1",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "zhang_fei",
+    "name": "張飛",
+    "priority": "P1",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "zhao_yun",
+    "name": "趙雲",
+    "priority": "P1",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "lu_bu",
+    "name": "呂布",
+    "priority": "P1",
+    "gender": "male",
+    "faction": "enemy"
+  },
+  {
+    "id": "sima_yi",
+    "name": "司馬懿",
+    "priority": "P1",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "dian_wei",
+    "name": "典韋",
+    "priority": "P1",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "xu_zhu",
+    "name": "許褚",
+    "priority": "P1",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "huang_zhong",
+    "name": "黃忠",
+    "priority": "P1",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "ma_chao",
+    "name": "馬超",
+    "priority": "P1",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "lu_xun",
+    "name": "陸遜",
+    "priority": "P1",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "taishi_ci",
+    "name": "太史慈",
+    "priority": "P1",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "zhang_liao",
+    "name": "張遼",
+    "priority": "P1",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "xu_huang",
+    "name": "徐晃",
+    "priority": "P1",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "cao_ren",
+    "name": "曹仁",
+    "priority": "P1",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "pang_tong",
+    "name": "龐統",
+    "priority": "P1",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "guo_jia",
+    "name": "郭嘉",
+    "priority": "P1",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "xun_yu",
+    "name": "荀彧",
+    "priority": "P1",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "jia_xu",
+    "name": "賈詡",
+    "priority": "P1",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "zhang_he",
+    "name": "張郃",
+    "priority": "P1",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "yu_jin",
+    "name": "于禁",
+    "priority": "P1",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "cao_ang",
+    "name": "曹昂",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "xiahou_dun",
+    "name": "夏侯惇",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "xiahou_yuan",
+    "name": "夏侯淵",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "wei_yan",
+    "name": "魏延",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "jiang_wei",
+    "name": "姜維",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "deng_ai",
+    "name": "鄧艾",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "zhong_hui",
+    "name": "鍾會",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "huang_gai",
+    "name": "黃蓋",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "cheng_pu",
+    "name": "程普",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "han_dang",
+    "name": "韓當",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "gan_ning",
+    "name": "甘寧",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "ling_tong",
+    "name": "凌統",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "zhou_tai",
+    "name": "周泰",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "xu_sheng",
+    "name": "徐盛",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "ding_feng",
+    "name": "丁奉",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "zhang_zhao",
+    "name": "張昭",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "lu_meng",
+    "name": "呂蒙",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "sun_ce",
+    "name": "孫策",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "sun_jian",
+    "name": "孫堅",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "dong_zhuo",
+    "name": "董卓",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "enemy"
+  },
+  {
+    "id": "yuan_shao",
+    "name": "袁紹",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "enemy"
+  },
+  {
+    "id": "liu_biao",
+    "name": "劉表",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "neutral"
+  },
+  {
+    "id": "ma_teng",
+    "name": "馬騰",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "neutral"
+  },
+  {
+    "id": "gongsun_zan",
+    "name": "公孫瓚",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "enemy"
+  },
+  {
+    "id": "tao_qian",
+    "name": "陶謙",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "neutral"
+  },
+  {
+    "id": "liu_zhang",
+    "name": "劉璋",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "neutral"
+  },
+  {
+    "id": "zhang_lu",
+    "name": "張魯",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "neutral"
+  },
+  {
+    "id": "han_sui",
+    "name": "韓遂",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "enemy"
+  },
+  {
+    "id": "yuan_shu",
+    "name": "袁術",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "enemy"
+  },
+  {
+    "id": "kong_rong",
+    "name": "孔融",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "neutral"
+  },
+  {
+    "id": "liu_yan",
+    "name": "劉焉",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "neutral"
+  },
+  {
+    "id": "cao_pi",
+    "name": "曹丕",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "cao_xiu",
+    "name": "曹休",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "sima_zhao",
+    "name": "司馬昭",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "sima_shi",
+    "name": "司馬師",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "zhuge_jin",
+    "name": "諸葛瑾",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "zhuge_ke",
+    "name": "諸葛恪",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "bu_zhi",
+    "name": "步騭",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "zhu_ran",
+    "name": "朱然",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "pan_zhang",
+    "name": "潘璋",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "ma_zhong",
+    "name": "馬忠",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "liu_feng",
+    "name": "劉封",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "meng_da",
+    "name": "孟達",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "neutral"
+  },
+  {
+    "id": "peng_yang",
+    "name": "彭羕",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "fa_zheng",
+    "name": "法正",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "huang_quan",
+    "name": "黃權",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "li_yan",
+    "name": "李嚴",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "wang_ping",
+    "name": "王平",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "zhang_yi",
+    "name": "張嶷",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "liao_hua",
+    "name": "廖化",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "guan_xing",
+    "name": "關興",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "zhang_bao",
+    "name": "張苞",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "ma_dai",
+    "name": "馬岱",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "cao_hong",
+    "name": "曹洪",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "cao_zhang",
+    "name": "曹彰",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "man_chong",
+    "name": "滿寵",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "wang_shuang",
+    "name": "王雙",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "guo_huai",
+    "name": "郭淮",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "chen_tai",
+    "name": "陳泰",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "wen_pin",
+    "name": "文聘",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "le_jin",
+    "name": "樂進",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "li_dian",
+    "name": "李典",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "chen_qun",
+    "name": "陳群",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "hua_xin",
+    "name": "華歆",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "wang_lang",
+    "name": "王朗",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "xun_you",
+    "name": "荀攸",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "cheng_yu",
+    "name": "程昱",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "liu_ye",
+    "name": "劉曄",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "sun_shao",
+    "name": "孫邵",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "gu_yong",
+    "name": "顧雍",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "zhu_jun",
+    "name": "朱治",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "lv_fan",
+    "name": "呂範",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "sun_huan",
+    "name": "孫桓",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "sun_jun",
+    "name": "孫峻",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "he_qi",
+    "name": "賀齊",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "lu_kang",
+    "name": "陸抗",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "zhu_huan",
+    "name": "朱桓",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "lu_yin",
+    "name": "陸胤",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "cheng_bing",
+    "name": "程秉",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "han_xuan",
+    "name": "韓玄",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "neutral"
+  },
+  {
+    "id": "jin_xuan",
+    "name": "金旋",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "neutral"
+  },
+  {
+    "id": "liu_du",
+    "name": "劉度",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "neutral"
+  },
+  {
+    "id": "zhao_fan",
+    "name": "趙范",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "neutral"
+  },
+  {
+    "id": "wen_chou",
+    "name": "文醜",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "enemy"
+  },
+  {
+    "id": "yan_liang",
+    "name": "顏良",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "enemy"
+  },
+  {
+    "id": "zhang_bao_enemy",
+    "name": "張寶",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "enemy"
+  },
+  {
+    "id": "zhang_jue",
+    "name": "張角",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "enemy"
+  },
+  {
+    "id": "zhang_liang_enemy",
+    "name": "張梁",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "enemy"
+  },
+  {
+    "id": "hua_tuo",
+    "name": "華佗",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "neutral"
+  },
+  {
+    "id": "mi_zhu",
+    "name": "麋竺",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "jian_yong",
+    "name": "簡雍",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "sun_qian",
+    "name": "孫乾",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "yin_mo",
+    "name": "尹默",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "deng_zhi",
+    "name": "鄧芝",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "yang_yi",
+    "name": "楊儀",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "fei_yi",
+    "name": "費禕",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "dong_yun",
+    "name": "董允",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "xu_shu",
+    "name": "徐庶",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "pang_de",
+    "name": "龐德",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "enemy"
+  },
+  {
+    "id": "zhang_xiu",
+    "name": "張繡",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "enemy"
+  },
+  {
+    "id": "zhang_xian",
+    "name": "張羨",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "neutral"
+  },
+  {
+    "id": "liu_bao",
+    "name": "劉豹",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "enemy"
+  },
+  {
+    "id": "ke_bi_neng",
+    "name": "軻比能",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "enemy"
+  },
+  {
+    "id": "meng_huo",
+    "name": "孟獲",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "enemy"
+  },
+  {
+    "id": "zhu_rong",
+    "name": "祝融",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "enemy"
+  },
+  {
+    "id": "wu_tugu",
+    "name": "兀突骨",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "enemy"
+  },
+  {
+    "id": "ahui_nan",
+    "name": "阿會喃",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "enemy"
+  },
+  {
+    "id": "dong_tu_na",
+    "name": "董荼那",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "enemy"
+  },
+  {
+    "id": "jin_huan_san_jie",
+    "name": "金環三結",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "enemy"
+  },
+  {
+    "id": "yuan_tan",
+    "name": "袁譚",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "enemy"
+  },
+  {
+    "id": "yuan_shang",
+    "name": "袁尚",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "enemy"
+  },
+  {
+    "id": "yuan_xi",
+    "name": "袁熙",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "enemy"
+  },
+  {
+    "id": "gao_lan",
+    "name": "高覽",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "enemy"
+  },
+  {
+    "id": "gao_gan",
+    "name": "高幹",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "enemy"
+  },
+  {
+    "id": "tian_feng",
+    "name": "田豐",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "enemy"
+  },
+  {
+    "id": "ju_shou",
+    "name": "沮授",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "enemy"
+  },
+  {
+    "id": "guo_tu",
+    "name": "郭圖",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "enemy"
+  },
+  {
+    "id": "shen_pei",
+    "name": "審配",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "enemy"
+  },
+  {
+    "id": "dong_zhao",
+    "name": "董昭",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "han_hao",
+    "name": "韓浩",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "wang_yi",
+    "name": "王異",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "xi_zhi_cai",
+    "name": "戲志才",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "mao_jie",
+    "name": "毛玠",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "lu_su",
+    "name": "魯肅",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "huo_yi",
+    "name": "霍弋",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "liao_li",
+    "name": "廖立",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "du_qiong",
+    "name": "杜瓊",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "fei_guan",
+    "name": "費觀",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "luo_xian",
+    "name": "羅憲",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "jiang_wan",
+    "name": "蔣琬",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "gou_fu",
+    "name": "句扶",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "liu_chen",
+    "name": "劉諶",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "zhu_bao",
+    "name": "朱褒",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "li_hui",
+    "name": "李恢",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "chen_zhi",
+    "name": "陳祗",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "zhang_yi_shu",
+    "name": "張翼（蜀）",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "fu_tong",
+    "name": "傅彤",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "ma_liang",
+    "name": "馬良",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "guan_suo",
+    "name": "關索",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "yu_fan",
+    "name": "虞翻",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "chen_wu",
+    "name": "陳武",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "sun_yi",
+    "name": "孫翊",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "zhu_ji",
+    "name": "朱績",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "quan_cong",
+    "name": "全琮",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "lv_dai",
+    "name": "呂岱",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "hu_zun",
+    "name": "胡遵",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "wang_ji",
+    "name": "王基",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "sun_li",
+    "name": "孫禮",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "wang_hun",
+    "name": "王渾",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "wen_qin",
+    "name": "文欽",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "gongsun_yuan",
+    "name": "公孫淵",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "enemy"
+  },
+  {
+    "id": "mu_lu_da_wang",
+    "name": "木鹿大王",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "enemy"
+  },
+  {
+    "id": "e_huan",
+    "name": "鄂煥",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "enemy"
+  },
+  {
+    "id": "sha_mo_ke",
+    "name": "沙摩柯",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "enemy"
+  },
+  {
+    "id": "mi_heng",
+    "name": "禰衡",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "neutral"
+  },
+  {
+    "id": "tian_chou",
+    "name": "田疇",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "neutral"
+  },
+  {
+    "id": "guan_ning",
+    "name": "管寧",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "neutral"
+  },
+  {
+    "id": "zuo_ci",
+    "name": "左慈",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "neutral"
+  },
+  {
+    "id": "yu_ji",
+    "name": "于吉",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "neutral"
+  },
+  {
+    "id": "liu_ba",
+    "name": "劉巴",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "qin_mi",
+    "name": "秦宓",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "yi_ji",
+    "name": "伊籍",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "fei_shi",
+    "name": "費詩",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "zhang_nan",
+    "name": "張南",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "fu_shou",
+    "name": "傅肜",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "sun_sheng",
+    "name": "孫盛",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "wei_zhao",
+    "name": "韋昭",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "xue_zong",
+    "name": "薛綜",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "zhu_yi",
+    "name": "朱異",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "pan_jun",
+    "name": "潘浚",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wu"
+  },
+  {
+    "id": "cao_zhi",
+    "name": "曹植",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "wei"
+  },
+  {
+    "id": "lv_kai",
+    "name": "呂凱",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "chen_dao",
+    "name": "陳到",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "wu_ban",
+    "name": "吳班",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "shu"
+  },
+  {
+    "id": "sun_hao",
+    "name": "孫皓",
+    "priority": "P2",
+    "gender": "male",
+    "faction": "enemy"
+  },
+  {
+    "id": "diao_chan",
+    "name": "貂蟬",
+    "priority": "P1",
+    "gender": "female",
+    "faction": "enemy"
+  },
+  {
+    "id": "da_qiao",
+    "name": "大喬",
+    "priority": "P1",
+    "gender": "female",
+    "faction": "wu"
+  },
+  {
+    "id": "xiao_qiao",
+    "name": "小喬",
+    "priority": "P1",
+    "gender": "female",
+    "faction": "wu"
+  },
+  {
+    "id": "zhen_ji",
+    "name": "甄姬",
+    "priority": "P1",
+    "gender": "female",
+    "faction": "wei"
+  },
+  {
+    "id": "sun_shang_xiang",
+    "name": "孫尚香",
+    "priority": "P1",
+    "gender": "female",
+    "faction": "wu"
+  },
+  {
+    "id": "cai_yan",
+    "name": "蔡琰",
+    "priority": "P1",
+    "gender": "female",
+    "faction": "enemy"
+  },
+  {
+    "id": "huang_yue_ying",
+    "name": "黃月英",
+    "priority": "P1",
+    "gender": "female",
+    "faction": "shu"
+  },
+  {
+    "id": "zhang_chun_hua",
+    "name": "張春華",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "wei"
+  },
+  {
+    "id": "xin_xian_ying",
+    "name": "辛憲英",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "wei"
+  },
+  {
+    "id": "bu_lian_shi",
+    "name": "步練師",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "wu"
+  },
+  {
+    "id": "guan_yin_ping",
+    "name": "關銀屏",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "shu"
+  },
+  {
+    "id": "lu_ling_qi",
+    "name": "呂玲綺",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "enemy"
+  },
+  {
+    "id": "ma_yun_lu",
+    "name": "馬雲騄",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "shu"
+  },
+  {
+    "id": "dong_bai",
+    "name": "董白",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "enemy"
+  },
+  {
+    "id": "fan_shi",
+    "name": "樊氏",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "enemy"
+  },
+  {
+    "id": "bian_fu_ren",
+    "name": "卞夫人",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "wei"
+  },
+  {
+    "id": "wu_guo_tai",
+    "name": "吳國太",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "wu"
+  },
+  {
+    "id": "guo_nu_wang",
+    "name": "郭女王",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "wei"
+  },
+  {
+    "id": "wang_yuan_ji",
+    "name": "王元姬",
+    "priority": "P1",
+    "gender": "female",
+    "faction": "wei"
+  },
+  {
+    "id": "xiahou_shi",
+    "name": "夏侯氏",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "shu"
+  },
+  {
+    "id": "xiahou_ling_nv",
+    "name": "夏侯令女",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "wei"
+  },
+  {
+    "id": "gan_shi",
+    "name": "甘氏",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "shu"
+  },
+  {
+    "id": "mi_shi",
+    "name": "糜氏",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "shu"
+  },
+  {
+    "id": "cao_jie",
+    "name": "曹節",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "wei"
+  },
+  {
+    "id": "sun_lu_ban",
+    "name": "孫魯班",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "wu"
+  },
+  {
+    "id": "sun_lu_yu",
+    "name": "孫魯育",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "wu"
+  },
+  {
+    "id": "zhao_e",
+    "name": "趙娥",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "enemy"
+  },
+  {
+    "id": "yang_hui_yu",
+    "name": "羊徽瑜",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "wei"
+  },
+  {
+    "id": "zhu_rong_furen",
+    "name": "祝融夫人",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "other"
+  },
+  {
+    "id": "bao_san_niang",
+    "name": "鮑三娘",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "shu"
+  },
+  {
+    "id": "hua_man",
+    "name": "花鬘",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "other"
+  },
+  {
+    "id": "cai_shi",
+    "name": "蔡氏",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "wei"
+  },
+  {
+    "id": "cao_hua",
+    "name": "曹華",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "wei"
+  },
+  {
+    "id": "cao_xian",
+    "name": "曹憲",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "wei"
+  },
+  {
+    "id": "xu_shi",
+    "name": "徐氏",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "wu"
+  },
+  {
+    "id": "zhang_ning",
+    "name": "張寧",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "enemy"
+  },
+  {
+    "id": "he_fu_ren",
+    "name": "何夫人",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "enemy"
+  },
+  {
+    "id": "he_fu_ren_mei",
+    "name": "張讓子婦",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "enemy"
+  },
+  {
+    "id": "dong_yi",
+    "name": "董宜",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "enemy"
+  },
+  {
+    "id": "zhen_jiang",
+    "name": "甄薑",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "wei"
+  },
+  {
+    "id": "zou_shi",
+    "name": "鄒氏",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "enemy"
+  },
+  {
+    "id": "lai_ying_er",
+    "name": "來鶯兒",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "wei"
+  },
+  {
+    "id": "du_shi",
+    "name": "杜氏",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "enemy"
+  },
+  {
+    "id": "tang_ji",
+    "name": "唐姬",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "enemy"
+  },
+  {
+    "id": "fu_huanghou",
+    "name": "伏皇后",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "enemy"
+  },
+  {
+    "id": "dong_gui_ren",
+    "name": "董貴人",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "enemy"
+  },
+  {
+    "id": "jing_ai_zhang",
+    "name": "敬哀張皇后",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "shu"
+  },
+  {
+    "id": "hou_zhang_huanghou",
+    "name": "後張皇后",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "shu"
+  },
+  {
+    "id": "mu_huanghou_wu",
+    "name": "穆皇后吳氏",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "shu"
+  },
+  {
+    "id": "ding_furen",
+    "name": "丁夫人",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "wei"
+  },
+  {
+    "id": "ang_mu_liu_shi",
+    "name": "昂母劉氏",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "wei"
+  },
+  {
+    "id": "yin_furen",
+    "name": "尹夫人",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "wei"
+  },
+  {
+    "id": "mao_huanghou",
+    "name": "毛皇后",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "wei"
+  },
+  {
+    "id": "xiahou_hui",
+    "name": "夏侯徽",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "wei"
+  },
+  {
+    "id": "zhang_chang_pu",
+    "name": "張昌蒲",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "wei"
+  },
+  {
+    "id": "xun_cai",
+    "name": "荀采",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "enemy"
+  },
+  {
+    "id": "yan_shi",
+    "name": "嚴氏",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "enemy"
+  },
+  {
+    "id": "liu_furen_yuan",
+    "name": "劉夫人",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "enemy"
+  },
+  {
+    "id": "feng_shi",
+    "name": "馮氏",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "enemy"
+  },
+  {
+    "id": "pan_shu",
+    "name": "潘淑",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "wu"
+  },
+  {
+    "id": "wang_furen_wu",
+    "name": "王夫人",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "wu"
+  },
+  {
+    "id": "quan_hui_jie",
+    "name": "全惠解",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "wu"
+  },
+  {
+    "id": "teng_fang_lan",
+    "name": "滕芳蘭",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "wu"
+  },
+  {
+    "id": "xue_lingyun",
+    "name": "薛靈芸",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "wei"
+  },
+  {
+    "id": "zhao_furen_wu",
+    "name": "趙夫人",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "wu"
+  },
+  {
+    "id": "xu_yun_qi",
+    "name": "許允妻",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "wei"
+  },
+  {
+    "id": "wang_tao",
+    "name": "王桃",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "enemy"
+  },
+  {
+    "id": "wang_yue",
+    "name": "王悅",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "enemy"
+  },
+  {
+    "id": "xi_qiang_gongzhu",
+    "name": "西羌公主",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "other"
+  },
+  {
+    "id": "nan_xiongnu_gongzhu",
+    "name": "南匈奴公主",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "other"
+  },
+  {
+    "id": "xianbei_gongzhu",
+    "name": "鮮卑公主",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "other"
+  },
+  {
+    "id": "wuhuan_gongzhu",
+    "name": "烏桓公主",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "other"
+  },
+  {
+    "id": "shanyue_nvshou",
+    "name": "山越女首領",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "other"
+  },
+  {
+    "id": "yu_shi_goguryeo",
+    "name": "于氏",
+    "priority": "P2",
+    "gender": "female",
+    "faction": "other"
+  }
+]

@@ -1,16 +1,50 @@
 {
   "id": "zhuge_liang",
   "name": "諸葛亮",
-  "priority": "P0",
+  "priority": "P1",
   "gender": "male",
-  "faction": "蜀",
+  "faction": "shu",
   "sets": {
-    "full": { "chosen": null, "candidates": [] },
-    "bust": { "chosen": null, "candidates": [] },
-    "avatar": { "chosen": null, "candidates": [] },
-    "chibi_full": { "chosen": null, "candidates": [] },
-    "battle_spine": { "chosen": null, "candidates": [] },
-    "horse_spine": { "chosen": null, "candidates": [] },
+    "full": {
+      "chosen": null,
+      "candidates": []
+    },
+    "bust": {
+      "chosen": null,
+      "candidates": []
+    },
+    "avatar": {
+      "chosen": null,
+      "candidates": []
+    },
+    "chibi_full": {
+      "chosen": {
+        "ver": "r1",
+        "owner": "Codex",
+        "repo": "3klife",
+        "path": "assets/resources/sprites/generals/chibi/zhuge_liang_chibi.png",
+        "commit": "3e81ce3fdddcb82d3a141d1fc215076bbdd5e553",
+        "approvedBy": "總PM",
+        "date": "2026-12-20"
+      },
+      "candidates": []
+    },
+    "battle_spine": {
+      "chosen": {
+        "ver": "r1",
+        "owner": "Grok",
+        "repo": "spine-trial",
+        "path": null,
+        "commit": "ddb8682472",
+        "approvedBy": null,
+        "date": "2026-12-20"
+      },
+      "candidates": []
+    },
+    "horse_spine": {
+      "chosen": null,
+      "candidates": []
+    },
     "allure": null
   }
 }
