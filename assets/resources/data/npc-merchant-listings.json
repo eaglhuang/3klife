@@ -6,13 +6,61 @@
   "maxItems": 5,
   "countPerListing": 1,
   "shops": {
-    "mkt_pharmacy": ["good_herbal", "good_acupuncture", "good_cooking_brew"],
-    "mkt_smithy": ["good_smithing", "good_archery", "good_spear_drill"],
-    "mkt_tavern": ["good_cooking_brew", "good_music_tea", "good_sword_dance"],
-    "mkt_teahouse": ["good_music_tea", "good_snacks", "good_chess_art"],
-    "mkt_carpenter": ["good_carpentry", "good_farming", "good_hunting"],
-    "mkt_tailor": ["good_weaving", "good_poetry", "good_divination"],
-    "mkt_grocery": ["good_snacks", "good_farming", "good_fishing"],
-    "mkt_horse": ["good_horse_care", "good_archery", "good_trading"]
+    "mkt_pharmacy": [
+      "good_herbal",
+      "good_acupuncture",
+      "good_cooking_brew",
+      "good_divination",
+      "good_snacks"
+    ],
+    "mkt_smithy": [
+      "good_smithing",
+      "good_archery",
+      "good_spear_drill",
+      "good_sword_dance",
+      "good_carpentry"
+    ],
+    "mkt_tavern": [
+      "good_cooking_brew",
+      "good_music_tea",
+      "good_sword_dance",
+      "good_snacks",
+      "good_storytelling"
+    ],
+    "mkt_teahouse": [
+      "good_music_tea",
+      "good_snacks",
+      "good_chess_art",
+      "good_poetry",
+      "good_storytelling"
+    ],
+    "mkt_carpenter": [
+      "good_carpentry",
+      "good_farming",
+      "good_hunting",
+      "good_weaving",
+      "good_smithing"
+    ],
+    "mkt_tailor": [
+      "good_weaving",
+      "good_poetry",
+      "good_divination",
+      "good_chess_art",
+      "good_music_tea"
+    ],
+    "mkt_grocery": [
+      "good_snacks",
+      "good_farming",
+      "good_fishing",
+      "good_cooking_brew",
+      "good_hunting"
+    ],
+    "mkt_horse": [
+      "good_horse_care",
+      "good_archery",
+      "good_trading",
+      "good_hunting",
+      "good_spear_drill"
+    ]
   }
 }
