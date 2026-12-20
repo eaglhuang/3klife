@@ -3,7 +3,7 @@
  */
 import { Node, Sprite, SpriteFrame, UITransform, view } from 'cc';
 import { assert, TestSuite } from './TestRunner';
-import { coverSize, LobbyBackdrop, resolveBackdropView } from '../assets/scripts/ui/core/LobbyBackdrop';
+import { centerBandRect, coverSize, LobbyBackdrop, resolveBackdropView } from '../assets/scripts/ui/core/LobbyBackdrop';
 import { SolidBackground } from '../assets/scripts/ui/components/SolidBackground';
 import { mainLobbyBackdropOf, resolveHallTheme, type HallThemeConfig } from '../assets/scripts/core/systems/HallTheme';
 
@@ -43,6 +43,22 @@ export function createLobbyBackdropSuite(): TestSuite {
         assert.equals(`${small.width}x${small.height}`, '1920x1080', '等比放大');
         const bad = coverSize({ width: 0, height: 0 }, VIEW);
         assert.equals(`${bad.width}x${bad.height}`, '1920x1080', '無效尺寸');
+    });
+
+    suite.test('方形底圖取中央帶：直屏取直帶、橫屏取橫帶；非方形不裁', () => {
+        const sq = { width: 2048, height: 2048 };
+        const land = centerBandRect(sq, { width: 1920, height: 1080 });
+        assert.equals(2048, land!.width);
+        assert.equals(1152, land!.height);
+        assert.equals(0, land!.x);
+        assert.equals(448, land!.y);
+        const port = centerBandRect(sq, { width: 1080, height: 1920 });
+        assert.equals(1152, port!.width);
+        assert.equals(2048, port!.height);
+        assert.equals(448, port!.x);
+        assert.equals(0, port!.y);
+        assert.equals(null, centerBandRect({ width: 1920, height: 1480 }, { width: 1920, height: 1080 }));
+        assert.equals(null, centerBandRect({ width: 0, height: 0 }, { width: 1920, height: 1080 }));
     });
 
     suite.test('白天只疊壓暗層；夜間先夜色再壓暗；節慶換背景', () => {

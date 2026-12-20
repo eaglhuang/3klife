@@ -103,7 +103,8 @@ export class LifeTreasuryBar extends Component {
 
     private readValues(): { gold: number | null; silver: number } {
         const session = services().session;
-        return { gold: session.treasuryGold, silver: session.silverLedger.silverBalance() };
+        // 府庫未建（null）時回退到大廳同一來源：gacha 錢包黃金（LobbyScene 頂列 wallet.gold）
+        return { gold: session.treasuryGold ?? session.gachaWalletSave?.gold ?? 0, silver: session.silverLedger.silverBalance() };
     }
 
     /** 欠薪文字（沒有欠薪回傳 null）：沿用既有鍵 ui.payroll.badge.owed */

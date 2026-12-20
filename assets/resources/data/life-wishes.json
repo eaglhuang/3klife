@@ -1,0 +1,35 @@
+{
+  "schema": "life-wishes.v1",
+  "seed": "life-wish-v1",
+  "icons": {
+    "learnSkill": "✎",
+    "befriend": "☺",
+    "achieved": "★"
+  },
+  "kinds": {
+    "learnSkill": {
+      "targetValues": [2, 3]
+    },
+    "befriend": {
+      "targetValues": [60]
+    }
+  },
+  "preferredKindByTopStat": {
+    "cha": "befriend",
+    "int": "learnSkill",
+    "lea": "learnSkill",
+    "pol": "learnSkill"
+  },
+  "rewards": {
+    "learnSkill": {
+      "rewardKey": "life.wish.reward.learnSkill",
+      "gold": 200,
+      "grain": 100
+    },
+    "befriend": {
+      "rewardKey": "life.wish.reward.befriend",
+      "gold": 150,
+      "grain": 150
+    }
+  }
+}
