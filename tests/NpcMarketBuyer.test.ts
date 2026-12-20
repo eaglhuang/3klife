@@ -57,6 +57,12 @@ export function createNpcMarketBuyerSuite(): TestSuite {
         assert.equals(2, plan.units);
     });
 
+    suite.test('NPC 商人掛單（賣家 npc: 開頭）不被 NPC 買家買走，武將掛單照買', () => {
+        const plan = planNpcMarketPurchases([listing('m', 2, 10, { sellerId: 'npc:mkt_smithy' }), listing('g', 1, 20)], base(), ample);
+        assert.equals(1, plan.purchases.length);
+        assert.equals('g', plan.purchases[0].listingId);
+    });
+
     suite.test('庫存為零不買：數量 0 或已成交的掛單都不列入採購', () => {
         const plan = planNpcMarketPurchases(
             [listing('zero', 0, 5), listing('done', 2, 5, { settledAt: 3, buyerId: 'p' })],

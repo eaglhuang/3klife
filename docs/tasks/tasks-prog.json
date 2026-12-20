@@ -25198,7 +25198,7 @@
       "title": "NPC 商人每季自動上架：各店商人掛 3～5 件本店產品，看板永遠有貨",
       "owner": "ClaudeCode_claude-sonnet-5-5",
       "priority": "P1",
-      "status": "open",
+      "status": "in-progress",
       "type": "implementation",
       "phase": "M0",
       "created": "2026-12-20",

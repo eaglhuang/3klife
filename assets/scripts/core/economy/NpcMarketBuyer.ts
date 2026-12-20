@@ -104,6 +104,7 @@ export function planNpcMarketPurchases(
     const candidates = listings
         .filter((listing) => listing.settledAt === null)
         .filter((listing) => listing.sellerId !== params.buyerId)
+        .filter((listing) => !listing.sellerId.startsWith('npc:')) // NPC 商人掛單不被 NPC 買家買走（PROG-2-12534，避免空轉累積黃金）
         .filter((listing) => listing.count > 0 && listing.unitPriceGold > 0)
         .filter((listing) => listing.unitPriceGold * input.priceFactor <= params.maxUnitPriceGold)
         .slice()
