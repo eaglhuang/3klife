@@ -511,9 +511,9 @@ export class LifeSkillPracticePanel extends Component {
     private refreshQuota(): void {
         const session = services().session;
         const left = session.practiceRemaining(this.generalId);
-        // 圖示化：◎ 剩餘/上限；用完加 × 表示純玩玩（說明文字收進「？」卡）
+        // 圖示化：☆ 剩餘/上限；用完加 × 表示純玩玩（說明文字收進「？」卡）
         const limit = practiceLimitOf(PRACTICE_QUOTA_CFG, this.generalId);
-        this.quotaLb.string = left > 0 ? `◎ ${left}/${limit}` : `◎ 0/${limit} ×`;
+        this.quotaLb.string = left > 0 ? `☆ ${left}/${limit}` : `☆ 0/${limit} —`;
     }
 
     /** 本季次數是否已用完（用完就是純玩玩） */
@@ -565,8 +565,8 @@ export class LifeSkillPracticePanel extends Component {
         this.stopBtn.active = isTea || isPack;
         const stopRect: [number, number, number, number] = isPack ? [0.1, 0.06, 0.8, 0.12] : [0.52, 0.22, 0.38, 0.18];
         this.place(this.stopBtn, ...stopRect);
-        this.strikeLb.string = isPack ? '' : `${isTea ? '♨' : '●'} ${this.t(`life.practice.${game === 'timing' ? 'smithing' : game}.strike`)}`;
-        this.stopLb.string = isPack ? `★ ${this.t('life.practice.pack.confirm')}` : `✂ ${this.t('life.practice.tea.stop')}`;
+        this.strikeLb.string = isPack ? '' : `${isTea ? '▼' : '■'} ${this.t(`life.practice.${game === 'timing' ? 'smithing' : game}.strike`)}`;
+        this.stopLb.string = isPack ? `★ ${this.t('life.practice.pack.confirm')}` : `■ ${this.t('life.practice.tea.stop')}`;
         this.holdBtn.active = game === 'fishing';
         this.progressBox.active = game === 'fishing' || isTea || isPack;
         this.progressLb.node.active = game === 'fishing' || isTea || isPack;
@@ -693,7 +693,7 @@ export class LifeSkillPracticePanel extends Component {
             if (this.page !== 'playing' || this.settled) return;
             // 玩家第一次操作前倒數不走（派工-1217-1500 #1）
             if (this.playView.clockRunning) this.playElapsed += dt;
-            this.timerLb.string = `◷ ${Math.max(0, Math.ceil(this.playEntry.def.durationSec - this.playElapsed))}s`;
+            this.timerLb.string = `▶ ${Math.max(0, Math.ceil(this.playEntry.def.durationSec - this.playElapsed))}s`;
             this.playView.tick(dt);
             return;
         }
@@ -705,20 +705,20 @@ export class LifeSkillPracticePanel extends Component {
 
     private refresh(): void {
         const s = this.state;
-        this.timerLb.string = `◷ ${Math.ceil(remainingSec(s))}s`;
+        this.timerLb.string = `▶ ${Math.ceil(remainingSec(s))}s`;
         if (isHeatGame(s.game)) {
             const t = s.tune;
             this.place(this.heatMark, Math.min(0.98, heatAt(s.elapsedSec, t.periodSec)), 0, 0.02, 1);
             setBoxColor(this.heatTrack, isHot(s.elapsedSec, t.hotMin, t.hotMax, t.periodSec) ? C_HOT : C_TRACK);
         }
         if (isStrikeGame(s.game)) {
-            this.strikeLb.string = `● ${this.t('life.practice.smithing.strike')} ${s.strikes}/${s.tune.taps}`;
+            this.strikeLb.string = `■ ${this.t('life.practice.smithing.strike')} ${s.strikes}/${s.tune.taps}`;
         } else if (s.game === 'cooking' && s.limits) {
-            this.strikeLb.string = `● ${this.t('life.practice.cooking.strike')} ${s.hotHits}/${s.limits.cookRounds}`;
+            this.strikeLb.string = `■ ${this.t('life.practice.cooking.strike')} ${s.hotHits}/${s.limits.cookRounds}`;
         } else if (s.game === 'calligraphy' && s.limits) {
-            this.strikeLb.string = `● ${this.t('life.practice.calligraphy.strike')} ${s.strikes}/${s.limits.strokes}`;
+            this.strikeLb.string = `■ ${this.t('life.practice.calligraphy.strike')} ${s.strikes}/${s.limits.strokes}`;
         } else if (s.game === 'tea' && s.pourCfg) {
-            this.strikeLb.string = `♨ ${this.t('life.practice.tea.strike')} ${s.strikes}/${s.pourCfg.maxPours}`;
+            this.strikeLb.string = `▼ ${this.t('life.practice.tea.strike')} ${s.strikes}/${s.pourCfg.maxPours}`;
             this.progressLb.string = `${Math.round(s.pour)}/${s.pourCfg.cap}`;
             this.place(this.progressFill, 0, 0, Math.min(1, s.pour / s.pourCfg.cap), 1);
         } else if (s.game === 'pack' && s.packCfg) {
@@ -838,7 +838,7 @@ export class LifeSkillPracticePanel extends Component {
         // 圖示＋數字：▲ 經驗、Lv 等級、進度條（既有 ResultBarFill）、數字進度
         this.resultExp.string = `▲ ${out.gained}`;
         if (out.leveledUp) {
-            this.resultLevel.string = `Lv ${out.levelBefore} ➜ ${out.levelAfter}`;
+            this.resultLevel.string = `Lv ${out.levelBefore} → ${out.levelAfter}`;
             this.resultLevel.color = C_GOLD;
         } else {
             this.resultLevel.string = `Lv ${p.level}`;
@@ -851,7 +851,7 @@ export class LifeSkillPracticePanel extends Component {
             : `${p.intoLevel}/${p.bandSize}`;
         this.resultToNextLb.string = p.maxed
             ? this.t('life.practice.result.capped')
-            : `➜ Lv ${p.level + 1}  ${this.tf('life.practice.result.toNextShort', '差 {0}', String(p.toNext))}`;
+            : `→ Lv ${p.level + 1}  ${this.tf('life.practice.result.toNextShort', '差 {0}', String(p.toNext))}`;
         this.resultNote.string = out.leveledUp
             ? this.t('life.practice.result.levelUp')
             : (out.capped ? this.t('life.practice.result.capped') : '');
