@@ -25706,7 +25706,7 @@
     {
       "doc_id": "",
       "id": "PROG-2-12582",
-      "title": "出巡卡局：卡池與標籤系統（純邏輯）",
+      "title": "出巡卡局：標籤引擎與卡池（純邏輯）",
       "owner": "claude_code",
       "priority": "P1",
       "status": "open",
@@ -25719,19 +25719,20 @@
       "chain_id": "",
       "chain_step": "",
       "sensor_triggered_by": "",
-      "description": "出巡卡局卡池：以地形／勢力／季節／個性標籤組合抽卡，純邏輯可獨立測試。依總PM審定（1220）。",
+      "description": "四流派共用標籤引擎：地形、勢力、季節、個性、原型、兵種、武器類標籤組合抽卡。第一版只涵蓋豪勇遠征、商路奇遇。混合版定案 1220。",
       "related": [],
       "depends": [],
       "acceptance": [
-        "標籤組合命中正確卡片",
+        "標籤組合命中正確卡",
         "同種子結果固定",
-        "以標籤組合取代逐任務手寫"
+        "只含豪勇遠征與商路奇遇",
+        "不改存檔"
       ],
       "deliverables": [
         "assets/scripts/core/outing/OutingCardPool.ts",
         "tests/OutingCardPool.test.ts"
       ],
-      "notes": "2026-12-20 | 狀態: open | 驗證: pending | 變更: 開卡 | 阻塞: 待PM合開卡小PR後上鎖",
+      "notes": "2026-12-20 | 狀態: open | 驗證: pending | 變更: 依使用者定案混合版改卡（出卡局混合版規格-1220） | 阻塞: 無",
       "brief": {
         "style": "classic",
         "label": "",
@@ -25770,20 +25771,21 @@
       "chain_id": "",
       "chain_step": "",
       "sensor_triggered_by": "",
-      "description": "抵達／進行／收尾三段，每段從卡池抽3選1；武將能力與個性改成功率；交給武將依個性自動選，關鍵卡才停下。依總PM審定（1220）。",
+      "description": "抵達／進行／收尾三段，每段3選1；能力與個性改成功率；交給武將依個性自動選，關鍵卡才停下；段數依距離表。接伏筆揭曉引擎。混合版定案 1220。",
       "related": [],
       "depends": [],
       "acceptance": [
-        "三段流程順序正確",
+        "三段順序正確",
         "三選一輸出合法",
         "關鍵卡才停下",
-        "成功率受能力與個性影響"
+        "成功率受能力與個性影響",
+        "不改存檔"
       ],
       "deliverables": [
         "assets/scripts/core/outing/OutingStageFlow.ts",
         "tests/OutingStageFlow.test.ts"
       ],
-      "notes": "2026-12-20 | 狀態: open | 驗證: pending | 變更: 開卡 | 阻塞: 待PM合開卡小PR後上鎖",
+      "notes": "2026-12-20 | 狀態: open | 驗證: pending | 變更: 依使用者定案混合版改卡（出卡局混合版規格-1220） | 阻塞: 無",
       "brief": {
         "style": "classic",
         "label": "",
@@ -25911,7 +25913,7 @@
     {
       "doc_id": "",
       "id": "PROG-2-12586",
-      "title": "出巡卡局：結果寫回天下地圖（碰存檔）",
+      "title": "出巡卡局：結果寫回天下地圖與冷落的州",
       "owner": "claude_code",
       "priority": "P1",
       "status": "open",
@@ -25924,19 +25926,19 @@
       "chain_id": "",
       "chain_step": "",
       "sensor_triggered_by": "",
-      "description": "出巡結束寫回當地民心／治安／糧產±1～5、勢力好感±1～3，每州每季累計±10，夾0～100；沿用既有州郡欄位，不新增存檔欄位。依總PM審定（1220）。",
+      "description": "出巡結果寫回既有州郡欄位（民心治安糧產±1～5、好感±1～3，每州每季±10，夾0～100）；多季無人去的州由現有地圖值推導民心治安下滑與敵將更難任務，不新增存檔欄位。混合版定案 1220。",
       "related": [],
       "depends": [],
       "acceptance": [
-        "寫回數值在範圍內",
-        "每州每季累計上限生效",
-        "不新增存檔欄位"
+        "寫回在範圍內",
+        "每州每季上限生效",
+        "冷落推導不新增存檔欄位"
       ],
       "deliverables": [
         "assets/scripts/core/outing/OutingWriteback.ts",
         "tests/OutingWriteback.test.ts"
       ],
-      "notes": "2026-12-20 | 狀態: open | 驗證: pending | 變更: 開卡 | 阻塞: 待PM合開卡小PR後上鎖",
+      "notes": "2026-12-20 | 狀態: open | 驗證: pending | 變更: 依使用者定案混合版改卡（出卡局混合版規格-1220） | 阻塞: 無",
       "brief": {
         "style": "classic",
         "label": "",
@@ -25962,7 +25964,7 @@
     {
       "doc_id": "",
       "id": "PROG-2-12587",
-      "title": "出巡卡局：生活圈與學府連動",
+      "title": "出巡卡局：生活圈學府連動、出巡日記與反差派遣彩蛋",
       "owner": "claude_code",
       "priority": "P1",
       "status": "open",
@@ -25975,18 +25977,124 @@
       "chain_id": "",
       "chain_step": "",
       "sensor_triggered_by": "",
-      "description": "生活圈技能達標解鎖特殊卡，好友等級以上每次出巡20%出現助陣卡；學府因子強化卡，同代宿敵可在當地出現。依總PM審定（1220）。",
+      "description": "生活圈技能解鎖特殊卡、好友助陣20%；學府因子強化、宿敵出現；出巡結束4格日記並讓武將回生活圈冒泡、帶少量技能經驗；反差派遣彩蛋（如張飛查案暴喝）。混合版定案 1220。",
       "related": [],
       "depends": [],
       "acceptance": [
-        "好友助陣機率與等級門檻正確",
-        "學府因子與宿敵出現條件正確"
+        "助陣機率正確",
+        "日記4格產生",
+        "彩蛋以標籤表驅動",
+        "不改存檔"
       ],
       "deliverables": [
         "assets/scripts/core/outing/OutingLinks.ts",
         "tests/OutingLinks.test.ts"
       ],
-      "notes": "2026-12-20 | 狀態: open | 驗證: pending | 變更: 開卡 | 阻塞: 待PM合開卡小PR後上鎖",
+      "notes": "2026-12-20 | 狀態: open | 驗證: pending | 變更: 依使用者定案混合版改卡（出卡局混合版規格-1220） | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "",
+      "id": "PROG-2-12590",
+      "title": "出巡卡局：伏筆→揭曉引擎（純邏輯）",
+      "owner": "claude_code",
+      "priority": "P1",
+      "status": "open",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-20",
+      "created_by_agent": "claude_code",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "選卡寫入伏筆標記（每任務最多2個），下一段揭曉卡讀標記決定剋制+25%／被剋-25%；兵種進場由種子決定，讀檔不重抽。±25%待PM裁。混合版定案 1220。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "伏筆最多2個",
+        "剋制被剋加減正確",
+        "同種子揭曉結果固定",
+        "不改存檔"
+      ],
+      "deliverables": [
+        "assets/scripts/core/outing/OutingReveal.ts",
+        "tests/OutingReveal.test.ts"
+      ],
+      "notes": "2026-12-20 | 狀態: open | 驗證: pending | 變更: 依使用者定案混合版改卡（出卡局混合版規格-1220） | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "",
+      "id": "PROG-2-12591",
+      "title": "出巡卡局：組隊二人三人（純邏輯）",
+      "owner": "claude_code",
+      "priority": "P1",
+      "status": "open",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-20",
+      "created_by_agent": "claude_code",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "該種任務完成5次升2人、15次升3人（4、5人預留）；隊員各貢獻1張專長卡，選項數=人數+2（上限5）；隊上智力高可先看穿下一張卡。次數不新增存檔欄位。混合版定案 1220。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "5與15次門檻正確",
+        "選項數規則正確",
+        "看穿規則可測",
+        "不新增存檔欄位"
+      ],
+      "deliverables": [
+        "assets/scripts/core/outing/OutingParty.ts",
+        "tests/OutingParty.test.ts"
+      ],
+      "notes": "2026-12-20 | 狀態: open | 驗證: pending | 變更: 依使用者定案混合版改卡（出卡局混合版規格-1220） | 阻塞: 無",
       "brief": {
         "style": "classic",
         "label": "",
@@ -26012,8 +26120,8 @@
   ],
   "summary": {
     "done": 412,
-    "in_progress": 35,
-    "open": 129,
-    "total": 576
+    "in_progress": 36,
+    "open": 137,
+    "total": 585
   }
 }
