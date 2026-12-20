@@ -66,7 +66,7 @@ export interface ServerRollResult {
     spent: Record<string, number>;
     items: Array<{ entryId: string; tier: string; effect: Record<string, unknown> }>;
     pities: RewardPityView[];
-    /** 本池抽後的保底與累計計數（PROG-2-12531）；本機照它鏡像，天命商店額度才看得到 gems 池的累計 */
+    /** 本池抽後的保底與累計計數（PROG-2-12541）；本機照它鏡像，天命商店額度才看得到 gems 池的累計 */
     counters?: Record<string, number>;
     balance: Record<string, number>;
 }
@@ -77,7 +77,7 @@ type ServerFail = { ok: false; reason: 'offline' | 'rejected'; errorCode?: strin
 export type ServerRollFn = (args: { poolId: string; count: number; grantKey: string; source: { kind: string; ref?: string } }) =>
     Promise<{ ok: true; result: ServerRollResult } | ServerFail>;
 
-/** 伺服器天命兌換的結果（PROG-2-12531） */
+/** 伺服器天命兌換的結果（PROG-2-12541） */
 export interface ServerRedeemResult {
     grantKey: string;
     poolId: string;
@@ -85,11 +85,11 @@ export interface ServerRedeemResult {
     counters: Record<string, number>;
 }
 
-/** gems 池天命兌換改問伺服器（PROG-2-12531）：伺服器扣資格、驗目標是本池 SSR */
+/** gems 池天命兌換改問伺服器（PROG-2-12541）：伺服器扣資格、驗目標是本池 SSR */
 export type ServerRedeemFn = (args: { poolId: string; grantKey: string; targetId: string }) =>
     Promise<{ ok: true; result: ServerRedeemResult } | ServerFail>;
 
-/** 舊保底交給伺服器（PROG-2-12532）：ok＝伺服器已處理（收或不收都算），offline＝下次再送，rejected＝不再送 */
+/** 舊保底交給伺服器（PROG-2-12542）：ok＝伺服器已處理（收或不收都算），offline＝下次再送，rejected＝不再送 */
 export type LegacyPityImportFn = (poolId: string, counters: Record<string, number>) => Promise<'ok' | 'offline' | 'rejected'>;
 
 export interface RewardGachaPullOutcome {
@@ -146,7 +146,7 @@ export class RewardGachaPort {
 
     /**
      * 這個畫面池走不走共通 API：有舊對照的池一律走；只靠付款貨幣對照的池（限定池）只在有伺服器時走，
-     * 沒有伺服器的純單機版照舊用舊引擎（舊引擎依排程算本期焦點，PROG-2-12531）。
+     * 沒有伺服器的純單機版照舊用舊引擎（舊引擎依排程算本期焦點，PROG-2-12541）。
      */
     public handles(legacyPoolId: string): boolean {
         if (this._poolMap[legacyPoolId] !== undefined) return true;
@@ -165,13 +165,13 @@ export class RewardGachaPort {
         return this;
     }
 
-    /** gems 池天命兌換改問伺服器（PROG-2-12531）；不掛就照舊本機兌換 */
+    /** gems 池天命兌換改問伺服器（PROG-2-12541）；不掛就照舊本機兌換 */
     public withServerRedeem(fn: ServerRedeemFn | null): this {
         this._serverRedeem = fn;
         return this;
     }
 
-    /** 舊保底交給伺服器（PROG-2-12532）：poolIds 是標 acceptsLegacyPity 的獎池 */
+    /** 舊保底交給伺服器（PROG-2-12542）：poolIds 是標 acceptsLegacyPity 的獎池 */
     public withLegacyPityImport(fn: LegacyPityImportFn | null, poolIds: readonly string[]): this {
         this._legacyImport = fn;
         this._legacyPending.clear();
@@ -192,7 +192,7 @@ export class RewardGachaPort {
         return this._currencyPools[legacyPoolId]?.gems ?? null;
     }
 
-    /** 第一次伺服器抽之前交出本機舊保底（PROG-2-12532）；連不上丟「要連線」，本機不動 */
+    /** 第一次伺服器抽之前交出本機舊保底（PROG-2-12542）；連不上丟「要連線」，本機不動 */
     private async _importLegacyPity(rewardPoolId: string): Promise<void> {
         if (!this._legacyImport || !this._legacyPending.has(rewardPoolId)) return;
         const local = await this._api.query<{ pities?: RewardPityView[]; tallies?: RewardTallyView[] }>('reward.pity', { poolId: rewardPoolId });
@@ -290,7 +290,7 @@ export class RewardGachaPort {
 
     /**
      * 天命商店進度（reward.pity 的累計計數）：每滿 creditEvery 抽得 1 次資格；沒有累計計數的池回 null。
-     * 有伺服器時加上 gems 池的資格（本機鏡像的是伺服器回傳的計數，PROG-2-12531）；距下一次取兩池中較近的。
+     * 有伺服器時加上 gems 池的資格（本機鏡像的是伺服器回傳的計數，PROG-2-12541）；距下一次取兩池中較近的。
      */
     public async tally(legacyPoolId: string): Promise<RewardTallyView | null> {
         const rewardPoolId = this.rewardPoolOf(legacyPoolId);
@@ -304,7 +304,7 @@ export class RewardGachaPort {
 
     /**
      * 兌換一次天命商店資格；成功回 true，資格不足回 false。武將入冊由呼叫端接著做。
-     * gems 池有資格且有伺服器時先用 gems 池的（伺服器扣資格、驗 targetId 是本池 SSR，PROG-2-12531），再把伺服器的計數鏡像到本機；
+     * gems 池有資格且有伺服器時先用 gems 池的（伺服器扣資格、驗 targetId 是本池 SSR，PROG-2-12541），再把伺服器的計數鏡像到本機；
      * 否則照舊在本機池扣（reward.pity.redeem）。
      */
     public async redeem(legacyPoolId: string, requestId?: string, targetId?: string): Promise<boolean> {

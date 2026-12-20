@@ -125,9 +125,9 @@ export interface RewardPoolDef {
      * 不信任客戶端報價（PROG-2-12527）。沒填＝空物件。
      */
     price: Record<string, { single: number; ten: number }>;
-    /** 每週輪替焦點（限定池，PROG-2-12531）；沒有＝null。由 withRotation 依時間把本期焦點歸入 up 群組 */
+    /** 每週輪替焦點（限定池，PROG-2-12541）；沒有＝null。由 withRotation 依時間把本期焦點歸入 up 群組 */
     rotation: RewardRotationDef | null;
-    /** 第一次用伺服器抽之前，伺服器接受一次本機舊保底（舊紅顏池，PROG-2-12532）；預設 false */
+    /** 第一次用伺服器抽之前，伺服器接受一次本機舊保底（舊紅顏池，PROG-2-12542）；預設 false */
     acceptsLegacyPity: boolean;
 }
 

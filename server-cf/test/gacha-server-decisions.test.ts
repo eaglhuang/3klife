@@ -1,5 +1,5 @@
 /**
- * PROG-2-12530～12532：使用者 2026-12-20 對總PM 裁定信回「都對，照改」。
+ * PROG-2-12540～12542：使用者 2026-12-20 對總PM 裁定信回「都對，照改」。
  * (a) gems 池十連 1350；(b) 限定池與 gems 池天命兌換改由伺服器扣款與驗證；(c) 舊紅顏保底搬到伺服器保底，不歸零。
  * 先寫測試：純函式（輪替焦點、兌換、舊保底匯入）與 /api/v1/cmd 實跑。
  */
@@ -45,7 +45,7 @@ const BUNDLE: ServerConfigBundle = {
 const VER = configVerOf(BUNDLE);
 const SEED = '00'.repeat(32);
 
-describe('限定池輪替焦點由伺服器時間決定（PROG-2-12531）', () => {
+describe('限定池輪替焦點由伺服器時間決定（PROG-2-12541）', () => {
     it('第一週焦點 a、第二週 b、第三週回到 a；十連扣 1350', () => {
         const at = (ms: number) => planServerRoll({ poolId: 'POOL_L', count: 10, grantKey: 'k' }, BUNDLE, {}, SEED, ms);
         const w1 = at(1 * DAY);
@@ -81,7 +81,7 @@ describe('限定池輪替焦點由伺服器時間決定（PROG-2-12531）', () =
     });
 });
 
-describe('gems 池天命兌換由伺服器扣資格、驗目標（PROG-2-12531）', () => {
+describe('gems 池天命兌換由伺服器扣資格、驗目標（PROG-2-12541）', () => {
     it('資格夠且目標是本池 SSR：已兌換次數 +1', () => {
         const res = planServerRedeem({ poolId: 'POOL_G', grantKey: 'r', targetId: 's1' }, BUNDLE, { 'g.pulls': 25, 'g.spent': 1 });
         expect(res.ok).toBe(true);
@@ -101,7 +101,7 @@ describe('gems 池天命兌換由伺服器扣資格、驗目標（PROG-2-12531�
     });
 });
 
-describe('舊紅顏保底搬到伺服器（PROG-2-12532）', () => {
+describe('舊紅顏保底搬到伺服器（PROG-2-12542）', () => {
     it('只收標記的池、只收本池計數；保底截在硬保底前一抽、累計截在兌換門檻前一抽，已兌換次數不收', () => {
         const res = planLegacyPityImport({ poolId: 'POOL_G', counters: { 'g.ssr': 500, 'g.pulls': 999, 'g.spent': 3, other: 7 } }, BUNDLE, {}, false);
         expect(res.ok).toBe(true);
@@ -143,7 +143,7 @@ async function cmd<T>(clock: FakeClock, pair: TokenPair, name: string, args: Rec
     return (await res.json()) as ApiResult<T>;
 }
 
-describe('/api/v1/cmd 實跑（PROG-2-12531、12532）', () => {
+describe('/api/v1/cmd 實跑（PROG-2-12541、12532）', () => {
     it('匯入舊保底一次後，第一次伺服器抽從匯入值往上累計；第二次匯入不再生效', async () => {
         const clock = new FakeClock();
         const pair = await login(clock);

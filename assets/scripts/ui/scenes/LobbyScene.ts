@@ -10531,7 +10531,7 @@ export class LobbyScene extends Component {
                 });
                 // 舊保底存檔一次性轉成 reward.pity 階梯與累計計數（GCH-R5）；已轉過的池不重複
                 const authority = loader.session.rewardAuthority();
-                // 紅顏池舊紀錄轉到 POOL_HEROINE（之後交給伺服器，PROG-2-12532）
+                // 紅顏池舊紀錄轉到 POOL_HEROINE（之後交給伺服器，PROG-2-12542）
                 const migration = migrateLegacyPity(this._localGachaService.readPityBook(), authority.meta(), pools, legacyPityPoolsOf(raw));
                 if (migration.migrated.length > 0) authority.setMeta(migration.meta);
                 this._gachaRewardPort = new RewardGachaPort(loader.api, legacyPoolIdsOf(raw), {

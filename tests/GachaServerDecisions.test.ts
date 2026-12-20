@@ -1,5 +1,5 @@
 /**
- * GachaServerDecisions.test.ts — 使用者 2026-12-20 對總PM 裁定信回「都對，照改」的遊戲端（PROG-2-12531、PROG-2-12532）
+ * GachaServerDecisions.test.ts — 使用者 2026-12-20 對總PM 裁定信回「都對，照改」的遊戲端（PROG-2-12541、PROG-2-12542）
  *
  * 鎖住：
  * - 限定池 POOL_LIMITED 的輪替與 limited-pool-schedule.json 相同；焦點每週換一位。
@@ -89,7 +89,7 @@ function fakeRoll(calls: Array<Record<string, unknown>>, tallyBase = 0): ServerR
 }
 
 export function createGachaServerDecisionsSuite(): TestSuite {
-    const suite = new TestSuite('GachaServerDecisions（限定池、gems 兌換、舊紅顏保底改伺服器 PROG-2-12531／12532）');
+    const suite = new TestSuite('GachaServerDecisions（限定池、gems 兌換、舊紅顏保底改伺服器 PROG-2-12541／12532）');
 
     suite.test('POOL_LIMITED 的輪替與 limited-pool-schedule.json 相同；焦點每週換一位', () => {
         const { cfg } = rig();

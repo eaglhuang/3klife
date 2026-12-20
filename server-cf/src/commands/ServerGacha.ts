@@ -23,7 +23,7 @@ export interface ServerRollPlan {
     items: Array<{ entryId: string; tier: string; effect: RewardEffectDef }>;
     pityAfter: Record<string, number>;
     pities: RewardPityView[];
-    /** 本池的保底與累計計數（抽後），客戶端照它顯示並鏡像到本機（PROG-2-12531） */
+    /** 本池的保底與累計計數（抽後），客戶端照它顯示並鏡像到本機（PROG-2-12541） */
     counters: Record<string, number>;
     tallies: RewardTallyView[];
 }
@@ -65,7 +65,7 @@ export function planServerRoll(
     if (!poolId || !grantKey) return fail(API_ERRORS.INVALID_SCHEMA, 'reward.roll 需要 poolId 與 grantKey');
     const found = gemsPool(bundle, poolId);
     if (!found.ok) return fail(found.err, found.message);
-    // 限定池（PROG-2-12531）：本期焦點由伺服器時間決定，客戶端不能指定；還沒到起算時刻＝未開放
+    // 限定池（PROG-2-12541）：本期焦點由伺服器時間決定，客戶端不能指定；還沒到起算時刻＝未開放
     if (found.pool.rotation && rotationFocusOf(found.pool, nowMs) === null) return fail(API_ERRORS.REWARD_POOL_CLOSED, `${poolId} 目前未開放`);
     const pool = withRotation(found.pool, nowMs);
     const count = args.count === undefined ? 1 : args.count;
@@ -101,7 +101,7 @@ export interface ServerRedeemPlan {
 export type ServerRedeemDecision = { ok: true; plan: ServerRedeemPlan } | { ok: false; err: ApiErrorDef; message: string };
 
 /**
- * gems 池的天命兌換（PROG-2-12531；使用者 2026-12-20 裁定「寶石兌換改由伺服器扣款與驗證」）：
+ * gems 池的天命兌換（PROG-2-12541；使用者 2026-12-20 裁定「寶石兌換改由伺服器扣款與驗證」）：
  * 資格＝floor(累計 / 門檻) − 已兌換，用伺服器自己的計數；目標必須是本池的 SSR 武將。只扣資格，武將由客戶端入冊。
  */
 export function planServerRedeem(args: Record<string, unknown>, bundle: ServerConfigBundle | null, pity: Readonly<Record<string, number>>): ServerRedeemDecision {
@@ -134,7 +134,7 @@ const IMPORT_ARGS = ['poolId', 'counters'];
 export type LegacyImportDecision = { ok: true; plan: { poolId: string; write: Record<string, number> } } | { ok: false; err: ApiErrorDef; message: string };
 
 /**
- * 舊保底搬到伺服器（PROG-2-12532；使用者 2026-12-20 裁定舊紅顏保底不歸零）：只收標 acceptsLegacyPity 的 gems 池，伺服器每池只收一次。
+ * 舊保底搬到伺服器（PROG-2-12542；使用者 2026-12-20 裁定舊紅顏保底不歸零）：只收標 acceptsLegacyPity 的 gems 池，伺服器每池只收一次。
  * 防灌水：保底截在硬保底前一抽、累計截在兌換門檻前一抽（不會直接多出兌換資格），已兌換次數不收；伺服器已有的值不覆蓋；
  * 伺服器已在這池抽過（alreadyRolled）就什麼都不寫。
  */

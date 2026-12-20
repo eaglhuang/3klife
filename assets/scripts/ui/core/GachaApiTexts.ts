@@ -101,7 +101,7 @@ export function gachaApiView(
     // 「我的餘額」顯示下一次單抽會扣的那種貨幣（銅錢符不夠就顯示靈玉）；全部資源在畫面頂部資源列
     const spend = pickPullCurrency(dto, 1, wallet);
     const mainCurrency = spend.ok ? spend.currency : dto.currencies[0];
-    // 十連價依貨幣不同（靈玉十連九折，PROG-2-12530）：顯示十連實際會扣的那種貨幣的價；券一抽一張，價格框改看靈玉
+    // 十連價依貨幣不同（靈玉十連九折，PROG-2-12540）：顯示十連實際會扣的那種貨幣的價；券一抽一張，價格框改看靈玉
     const tenPick = pickPullCurrency(dto, 10, wallet);
     const tenShown = tenPick.ok ? tenPick.currency : mainCurrency;
     const tenCurrency: GachaCurrencyId = tenShown === 'tickets' && dto.currencies.includes('gems') ? 'gems' : tenShown;

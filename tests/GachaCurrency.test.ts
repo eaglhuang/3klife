@@ -45,7 +45,7 @@ export function createGachaCurrencySuite(): TestSuite {
     });
 
     suite.test('扣款：餘額不足拒絕並回報差額，足夠則通過', () => {
-        // 靈玉十連九折 1350（PROG-2-12530）
+        // 靈玉十連九折 1350（PROG-2-12540）
         const short = checkGachaSpend('SPIRIT_JADE', 'HERO', 10, 1000);
         assert.isFalse(short.ok);
         assert.equals('INSUFFICIENT', short.reason);

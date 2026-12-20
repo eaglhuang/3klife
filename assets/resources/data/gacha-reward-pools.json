@@ -8,8 +8,8 @@
     "support-pool": { "tickets": "POOL_HEROINE_TICKET", "gems": "POOL_HEROINE" },
     "limited-pool": { "gems": "POOL_LIMITED" }
   },
-  "$limitedNote": "限定池（PROG-2-12531；使用者 2026-12-20 裁定限定池改由伺服器扣款與驗證）：POOL_LIMITED 只收靈玉、由伺服器抽。rotation 與 data/limited-pool-schedule.json 的 rotations 相同（測試鎖住），伺服器用自己的時間算本期焦點，焦點武將歸入 SSR 的 up 群組。沒有伺服器的純單機版仍走舊抽取引擎。",
-  "$legacyPityNote": "legacyPityPools：舊保底存檔一次性轉換的目標獎池，覆蓋 legacyPoolIds（PROG-2-12532；使用者 2026-12-20 裁定舊紅顏保底搬到伺服器保底、不歸零）。獎池標 acceptsLegacyPity 的，第一次用伺服器抽之前把本機保底交給伺服器（伺服器只收一次、截在硬保底與兌換門檻以下）。",
+  "$limitedNote": "限定池（PROG-2-12541；使用者 2026-12-20 裁定限定池改由伺服器扣款與驗證）：POOL_LIMITED 只收靈玉、由伺服器抽。rotation 與 data/limited-pool-schedule.json 的 rotations 相同（測試鎖住），伺服器用自己的時間算本期焦點，焦點武將歸入 SSR 的 up 群組。沒有伺服器的純單機版仍走舊抽取引擎。",
+  "$legacyPityNote": "legacyPityPools：舊保底存檔一次性轉換的目標獎池，覆蓋 legacyPoolIds（PROG-2-12542；使用者 2026-12-20 裁定舊紅顏保底搬到伺服器保底、不歸零）。獎池標 acceptsLegacyPity 的，第一次用伺服器抽之前把本機保底交給伺服器（伺服器只收一次、截在硬保底與兌換門檻以下）。",
   "legacyPityPools": { "support-pool": "POOL_HEROINE" },
   "rosterRefs": {
     "gacha.general.up.ssr": ["lu-bu", "zhao-yun", "zhuge-liang"],

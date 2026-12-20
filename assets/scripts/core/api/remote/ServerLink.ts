@@ -71,7 +71,7 @@ export interface ServerRollResult {
     spent: Record<string, number>;
     items: Array<{ entryId: string; tier: string; effect: RewardEffectDef }>;
     pities: RewardPityView[];
-    /** 本池抽後的保底與累計計數（PROG-2-12531） */
+    /** 本池抽後的保底與累計計數（PROG-2-12541） */
     counters?: Record<string, number>;
     balance: Record<string, number>;
 }
@@ -82,7 +82,7 @@ export type ServerRollOutcome =
     | { ok: true; result: ServerRollResult }
     | ServerCmdFail;
 
-/** 伺服器天命兌換（PROG-2-12531） */
+/** 伺服器天命兌換（PROG-2-12541） */
 export interface ServerRedeemResult {
     grantKey: string;
     poolId: string;
@@ -146,12 +146,12 @@ export class ServerLink {
         return this._cmd<ServerRollResult>('reward.roll', args as unknown as Record<string, unknown>, `roll:${args.grantKey}`, configVer, (r) => Array.isArray(r.items));
     }
 
-    /** 伺服器天命兌換（PROG-2-12531）：POST /api/v1/cmd reward.pity.redeem；同 grantKey 重送回原結果 */
+    /** 伺服器天命兌換（PROG-2-12541）：POST /api/v1/cmd reward.pity.redeem；同 grantKey 重送回原結果 */
     public async serverRedeem(args: { poolId: string; grantKey: string; targetId: string }, configVer: string): Promise<{ ok: true; result: ServerRedeemResult } | ServerCmdFail> {
         return this._cmd<ServerRedeemResult>('reward.pity.redeem', args, `redeem:${args.grantKey}`, configVer, (r) => !!r.counters && typeof r.counters === 'object');
     }
 
-    /** 舊保底交給伺服器（PROG-2-12532）：伺服器每池只收一次；連不上回 offline */
+    /** 舊保底交給伺服器（PROG-2-12542）：伺服器每池只收一次；連不上回 offline */
     public async importLegacyPity(poolId: string, counters: Record<string, number>, configVer: string): Promise<'ok' | 'offline' | 'rejected'> {
         const out = await this._cmd<{ imported: boolean }>('reward.importLegacyPity', { poolId, counters }, `legacy-pity:${poolId}`, configVer, () => true);
         return out.ok ? 'ok' : out.reason;

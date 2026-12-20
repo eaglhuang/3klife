@@ -69,7 +69,7 @@ export type AuthorityResponse =
 
 /** M1 伺服器已實作的 A 級命令；其餘 A 級命令（正式轉蛋、保底、付費商城）由後續卡接上，先回 E104 */
 export const SERVER_A_COMMANDS: readonly string[] = Object.freeze(['wallet.spend']);
-/** 伺服器執行的獎勵命令：gems 池抽卡（PROG-2-12527）、天命兌換（PROG-2-12531）、舊保底匯入（PROG-2-12532） */
+/** 伺服器執行的獎勵命令：gems 池抽卡（PROG-2-12527）、天命兌換（PROG-2-12541）、舊保底匯入（PROG-2-12542） */
 export const SERVER_REWARD_COMMANDS: readonly string[] = Object.freeze(['reward.roll', 'reward.pity.redeem', 'reward.importLegacyPity']);
 
 /** M1 的 /query 只開放錢包餘額 */
@@ -282,7 +282,7 @@ export class PlayerAuthority extends DurableObject<Env> {
     }
 
     /**
-     * gems 池天命兌換（PROG-2-12531）：用伺服器的累計扣一次資格、驗目標是本池 SSR，寫 server_grant（count 0、cost 0）。
+     * gems 池天命兌換（PROG-2-12541）：用伺服器的累計扣一次資格、驗目標是本池 SSR，寫 server_grant（count 0、cost 0）。
      * 武將由客戶端入冊；同 grantKey 用過回錯、同 idemKey 回原結果。
      */
     private async serverRedeem(reqId: string, args: Record<string, unknown>, idemKey: string, configVer: string, now: number): Promise<ApiResult> {
@@ -304,7 +304,7 @@ export class PlayerAuthority extends DurableObject<Env> {
     }
 
     /**
-     * 舊保底搬到伺服器（PROG-2-12532）：每池只收一次（meta legacy_pity:<poolId>），伺服器已在這池抽過就不寫；截斷規則見 planLegacyPityImport。
+     * 舊保底搬到伺服器（PROG-2-12542）：每池只收一次（meta legacy_pity:<poolId>），伺服器已在這池抽過就不寫；截斷規則見 planLegacyPityImport。
      */
     private async importLegacyPity(reqId: string, args: Record<string, unknown>, idemKey: string, configVer: string, now: number): Promise<ApiResult> {
         const sql = this.ctx.storage.sql;

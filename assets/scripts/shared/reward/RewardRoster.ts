@@ -194,7 +194,7 @@ function expandPool(rawPool: unknown, roster: readonly RosterMember[], refs: Rea
             });
         }
     }
-    // 限定池每週輪替（PROG-2-12531）：rotation.rosterRef 展開成武將 id 清單
+    // 限定池每週輪替（PROG-2-12541）：rotation.rosterRef 展開成武將 id 清單
     const rotation = isRecord(rawPool.rotation) && typeof rawPool.rotation.rosterRef === 'string'
         ? { ...rawPool.rotation, generalIds: [...(refs[rawPool.rotation.rosterRef] ?? [])] }
         : rawPool.rotation;
@@ -224,7 +224,7 @@ export function legacyPoolIdsOf(raw: unknown): Record<string, string> {
 }
 
 /**
- * 舊保底存檔一次性轉換用的對照（舊 id → 獎池 id）：legacyPoolIds 加上 legacyPityPools 覆蓋（PROG-2-12532；
+ * 舊保底存檔一次性轉換用的對照（舊 id → 獎池 id）：legacyPoolIds 加上 legacyPityPools 覆蓋（PROG-2-12542；
  * 使用者 2026-12-20 裁定舊紅顏保底搬到伺服器保底：紅顏池舊紀錄轉到 gems 紅顏池，之後交給伺服器）。格式不對的項目略過。
  */
 export function legacyPityPoolsOf(raw: unknown): Record<string, string> {

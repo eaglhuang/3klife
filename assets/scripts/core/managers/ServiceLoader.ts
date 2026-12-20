@@ -444,14 +444,14 @@ export class ServiceLoader {
         return (args) => link.serverRoll(args, this.configVer);
     }
 
-    /** gems 池天命兌換問伺服器（PROG-2-12531）；沒有伺服器回 null（照舊本機兌換） */
+    /** gems 池天命兌換問伺服器（PROG-2-12541）；沒有伺服器回 null（照舊本機兌換） */
     public serverGachaRedeem(): ServerRedeemFn | null {
         const link = this.serverLink;
         if (!link) return null;
         return (args) => link.serverRedeem(args, this.configVer);
     }
 
-    /** 舊保底交給伺服器（PROG-2-12532）；沒有伺服器回 null */
+    /** 舊保底交給伺服器（PROG-2-12542）；沒有伺服器回 null */
     public serverLegacyPityImport(): LegacyPityImportFn | null {
         const link = this.serverLink;
         if (!link) return null;

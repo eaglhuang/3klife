@@ -42,7 +42,7 @@ export function createGachaPricing1209Suite(): TestSuite {
         const general = mainPools().find((p) => p.key === 'general')!;
         const single = pickPullCurrency(general, 1, { gems: 150 });
         assert.isTrue(single.ok && single.currency === 'gems' && single.cost === 150);
-        // 靈玉十連九折 1350（使用者 2026-12-20 裁定，PROG-2-12530）
+        // 靈玉十連九折 1350（使用者 2026-12-20 裁定，PROG-2-12540）
         const ten = pickPullCurrency(general, 10, { gems: 1350 });
         assert.isTrue(ten.ok && ten.currency === 'gems' && ten.cost === 1350);
         const short = pickPullCurrency(general, 10, { gems: 1349 });

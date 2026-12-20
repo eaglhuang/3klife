@@ -47,7 +47,7 @@ export function createGachaPriceConsistencySuite(): TestSuite {
         }
     });
 
-    suite.test('gems 池單抽 150、十連 1350（九折，使用者 2026-12-20 裁定，PROG-2-12530）；銅錢十連維持 1500', () => {
+    suite.test('gems 池單抽 150、十連 1350（九折，使用者 2026-12-20 裁定，PROG-2-12540）；銅錢十連維持 1500', () => {
         const raw = readJson('assets/resources/data/gacha-reward-pools.json') as { pools: Array<{ id: string; price?: Record<string, { single: number; ten: number }> }> };
         for (const id of ['POOL_GENERAL_GEMS', 'POOL_HEROINE', 'POOL_LIMITED']) {
             const pool = raw.pools.find((p) => p.id === id);

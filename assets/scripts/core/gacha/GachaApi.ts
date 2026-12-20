@@ -64,7 +64,7 @@ export interface GachaPoolDto {
     currencies: GachaCurrencyId[];
     singleCost: number;
     tenCost: number;
-    /** 依貨幣另訂的十連價（例如靈玉十連九折 1350，使用者 2026-12-20 裁定，PROG-2-12530）；沒列的貨幣照 tenCost */
+    /** 依貨幣另訂的十連價（例如靈玉十連九折 1350，使用者 2026-12-20 裁定，PROG-2-12540）；沒列的貨幣照 tenCost */
     tenCostBy?: Partial<Record<GachaCurrencyId, number>>;
     rates: GachaRateDto[];
     pity: GachaPityDto;
@@ -127,7 +127,7 @@ export interface GachaMainPoolConfig {
     currencies: GachaCurrencyId[];
     singleCost: number;
     tenCost: number;
-    /** 依貨幣另訂的十連價（例如靈玉十連九折 1350，使用者 2026-12-20 裁定，PROG-2-12530）；沒列的貨幣照 tenCost */
+    /** 依貨幣另訂的十連價（例如靈玉十連九折 1350，使用者 2026-12-20 裁定，PROG-2-12540）；沒列的貨幣照 tenCost */
     tenCostBy?: Partial<Record<GachaCurrencyId, number>>;
     pityLabel: string;
 }
