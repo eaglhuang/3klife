@@ -1081,7 +1081,7 @@ export class LifeProtoScene extends Component {
                 onEnter: (id) => { this.enterScene(id); },
                 money: () => {
                     const session = services().session;
-                    return `${this.t('UI_SHOP_TAB_GOLD')} ${session.treasuryGold ?? '—'}\n${this.t('ui.resource.silver')} ${session.silverLedger.silverBalance()}`;
+                    return `${this.t('UI_SHOP_TAB_GOLD')} ${session.treasuryGold ?? session.gachaWalletSave?.gold ?? 0}\n${this.t('ui.resource.silver')} ${session.silverLedger.silverBalance()}`;
                 },
             }, () => undefined);
         });
@@ -2224,7 +2224,7 @@ export class LifeProtoScene extends Component {
         const session = services().session;
         const shop = sceneId === GROCERY_SCENE_ID;
         const port = this.groceryWalletPort();
-        const gold = shop ? port.balance('gold') : session.treasuryGold;
+        const gold = shop ? port.balance('gold') : (session.treasuryGold ?? session.gachaWalletSave?.gold ?? 0);
         const silver = shop ? port.balance('silver') : session.silverLedger.silverBalance();
         const season = ['spring', 'summer', 'autumn', 'winter'].indexOf(seasonOfQuarter(this.quarter)) + 1;
         const place = this.t(street ? 'life.sign.mkt_street' : `life.scene.${sceneId}`);
@@ -2232,7 +2232,7 @@ export class LifeProtoScene extends Component {
             back: `‹ ${this.t(street ? 'life.street_entry.back' : 'life.practice.backToStreet')}`,
             title: `${(cityNameJson as { name: string }).name}・${place}`,
             subtitle: `${this.t('ui.season.display', String(session.gameTime.currentYear), this.t(`life.panel.season.${season}`))}　${this.t(`life.panel.slot.${slotOfSeq(this.slotSeq) - 1}`)}`,
-            money: `${this.t('UI_SHOP_TAB_GOLD')} ${gold ?? '—'}　　${this.t('ui.resource.silver')} ${silver}`,
+            money: `${this.t('UI_SHOP_TAB_GOLD')} ${gold}　　${this.t('ui.resource.silver')} ${silver}`,
         });
     }
 
