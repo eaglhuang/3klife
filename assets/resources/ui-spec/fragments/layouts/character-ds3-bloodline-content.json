@@ -85,7 +85,7 @@
                     {
                       "type": "label",
                       "name": "CharacterDs3TabBloodline_span_1",
-                      "text": "查看世家 →",
+                      "text": "血統小傳 →",
                       "styleSlot": "auto.character-ds3-tab-bloodline.characterds3tabbloodline_span_1",
                       "width": 88,
                       "height": 38
@@ -2004,7 +2004,7 @@
                               "name": "CharacterDs3TabBloodline_span_50",
                               "width": 47,
                               "height": 16,
-                              "text": "世家·關氏",
+                              "text": "道場·關氏",
                               "styleSlot": "auto.character-ds3-tab-bloodline.characterds3tabbloodline_span_50"
                             },
                             {

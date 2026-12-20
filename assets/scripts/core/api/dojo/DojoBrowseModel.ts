@@ -6,9 +6,9 @@
  */
 import type { DojoSnapshot, DojoSnapshotPort } from './DojoSnapshotPort';
 
-export const DOJO_BROWSE_ENABLED = false;
+export const DOJO_BROWSE_ENABLED = true;
 /** 拜訪鈕旗標（預設關）：關閉時摘要卡不畫拜訪鈕；開啟需 port 支援 visitDojo */
-export const DOJO_VISIT_ENABLED = false;
+export const DOJO_VISIT_ENABLED = true;
 /** 大廳武將子選單「道場總覽」入口旗標（預設關）；開啟時武將類變成 7 項，需版面多一個 BtnSub 槽 */
 export const DOJO_ENTRY_ENABLED = true;
 
