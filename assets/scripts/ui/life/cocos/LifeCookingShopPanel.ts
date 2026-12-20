@@ -66,15 +66,15 @@ export class LifeCookingShopPanel {
         this.pot = this.label(card, 'Pot', cardW * 0.05, cardH * 0.46, cardW * 0.9, cardH * 0.08, 28);
         this.resultLb = this.label(card, 'Result', cardW * 0.05, cardH * 0.3, cardW * 0.9, cardH * 0.14, 32);
 
-        const stations: { id: CookingStation; key: string; fb: string }[] = [
-            { id: 'cut', key: 'life.cooking.station.cut', fb: '切' },
-            { id: 'cook', key: 'life.cooking.station.cook', fb: '下鍋' },
-            { id: 'serve', key: 'life.cooking.station.serve', fb: '上菜' },
+        const stations: { id: CookStation; key: string; fb: string; sym: string }[] = [
+            { id: 'cut', key: 'life.cooking.station.cut', fb: '切', sym: '■' },
+            { id: 'cook', key: 'life.cooking.station.cook', fb: '下鍋', sym: '▼' },
+            { id: 'serve', key: 'life.cooking.station.serve', fb: '上菜', sym: '→' },
         ];
         stations.forEach((s, i) => {
             const bw = cardW * 0.27;
             const x = cardW * 0.05 + i * cardW * 0.3;
-            this.button(card, `Station_${s.id}`, x, cardH * 0.14, bw, cardH * 0.1, this.tr(s.key, s.fb), () => this.game.pressStation(s.id));
+            this.button(card, `Station_${s.id}`, x, cardH * 0.14, bw, cardH * 0.1, `${s.sym} ${this.tr(s.key, s.fb)}`, () => this.game.pressStation(s.id));
         });
         this.button(card, 'Done', cardW * 0.25, cardH * 0.03, cardW * 0.5, cardH * 0.08, this.tr('life.cooking.done', '收工'), () => this.finish());
 
@@ -119,28 +119,28 @@ export class LifeCookingShopPanel {
 
     private refresh(): void {
         const v = this.game.view();
-        if (this.info) this.info.string = this.tr('life.cooking.time', '剩餘 {0} 秒').replace('{0}', Math.ceil(v.timeLeftSec).toString());
+        // 圖示＋數字為主（不用彩色 emoji）；說明長句收在 showHowTo 的說明卡
+        if (this.info) this.info.string = `▶ ${Math.ceil(v.timeLeftSec)}`;
         if (this.queueLb) {
-            const names = v.queue.map((o) => this.dishName(o.dish)).join('、');
-            this.queueLb.string = this.tr('life.cooking.queue', '點單：') + (names || this.tr('life.cooking.none', '（無）'));
+            const names = v.queue.map((o) => this.dishName(o.dish)).join(' / ');
+            this.queueLb.string = `▤ ×${v.queue.length}` + (names ? `  ${names}` : '  —');
         }
         if (this.board) {
             this.board.string = v.board
-                ? `${this.dishName(v.board.dish)}：${v.board.ready ? this.tr('life.cooking.board_ready', '切好了') : Math.round(v.board.progress * 100) + '%'}`
-                : this.tr('life.cooking.board_empty', '砧板空著');
+                ? `■ ${this.dishName(v.board.dish)} ${v.board.ready ? '✓' : Math.round(v.board.progress * 100) + '%'}`
+                : '■ —';
         }
         if (this.pot) {
             this.pot.string = v.pot
-                ? `${this.dishName(v.pot.dish)}：${v.pot.state === 'ready' ? this.tr('life.cooking.pot_ready', '煮好了，快上菜') : this.tr('life.cooking.pot_cooking', '煮中')}`
-                : this.tr('life.cooking.pot_empty', '鍋是空的');
+                ? `▼ ${this.dishName(v.pot.dish)} ${v.pot.state === 'ready' ? '★' : '…'}`
+                : '▼ —';
         }
     }
 
     private showResult(r: CookingShopResult | null): void {
         if (!this.resultLb || !r) return;
-        const line = this.tr('life.cooking.result', '上菜 {0}，漏單 {1}，評價 {2}')
-            .replace('{0}', String(r.served)).replace('{1}', String(r.missed)).replace('{2}', String(r.stars));
-        const heldLine = this.held ? this.tr('life.wallet.held', '持有金幣 {0} 金').replace('{0}', String(this.held())) : '';
+        const line = `■ ${r.served}   × ${r.missed}   ★ ${r.stars}`;
+        const heldLine = this.held ? `☆ ${this.held()}` : '';
         this.resultLb.string = heldLine ? `${line}\n${heldLine}` : line;
         // 獎勵實際入帳由場景端的 onDone 做（金幣、心情、經驗）；這裡只顯示成績
     }
