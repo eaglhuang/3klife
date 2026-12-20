@@ -7,6 +7,9 @@
  * Unity 對照：像一個 NetworkSession 元件，持有連線、登入狀態與待送佇列；場景只管呼叫 Sync()。
  */
 import type { ContentVersions, ServerPlatform } from '../../../shared/api/ServerProtocol';
+import type { RewardPityView } from '../../../shared/api/ApiCommands';
+import type { RewardEffectDef } from '../../../shared/reward/RewardConfig';
+import { API_PROTOCOL_VERSION } from '../../../shared/api/ApiProtocol';
 import type { CommandOutbox } from '../outbox/CommandOutbox';
 import { SeedPool, type SeedPoolSnapshot } from '../seed/SeedPool';
 import { REWARD_SEED_PURPOSE } from '../../../shared/reward/RewardRules';
@@ -52,6 +55,28 @@ export interface ServerLinkOptions {
     newDeviceId?: () => string;
     now?: () => number;
 }
+
+/** 伺服器抽 gems 池的參數與結果（PROG-2-12528；伺服器端 PROG-2-12527） */
+export interface ServerRollArgs {
+    poolId: string;
+    count: number;
+    grantKey: string;
+    source: { kind: string; ref?: string };
+}
+
+export interface ServerRollResult {
+    grantKey: string;
+    poolId: string;
+    count: number;
+    spent: Record<string, number>;
+    items: Array<{ entryId: string; tier: string; effect: RewardEffectDef }>;
+    pities: RewardPityView[];
+    balance: Record<string, number>;
+}
+
+export type ServerRollOutcome =
+    | { ok: true; result: ServerRollResult }
+    | { ok: false; reason: 'offline' | 'rejected'; errorCode?: string; message?: string };
 
 export interface ServerSyncReport {
     online: boolean;
@@ -99,6 +124,26 @@ export class ServerLink {
     /** 種子池有變動（本機用掉或領到新批）後存回本機儲存；本機 adapter 取種子後也要呼叫 */
     public saveSeedPool(): void {
         this._opts.storage.setItem(SERVER_LINK_KEYS.seedPool, JSON.stringify(this.seedPool.snapshot()));
+    }
+
+    /**
+     * 伺服器抽 gems 池（PROG-2-12528）：POST /api/v1/cmd reward.roll，帶 idemKey（同 grantKey 重送回原結果）與 configVer。
+     * 連不上回 offline；伺服器拒絕回 rejected 與錯誤碼。
+     */
+    public async serverRoll(args: ServerRollArgs, configVer: string): Promise<ServerRollOutcome> {
+        const token = await this.auth.accessToken();
+        if (!token) return { ok: false, reason: 'offline' };
+        const res = await this.transport.post('/api/v1/cmd', {
+            v: API_PROTOCOL_VERSION, reqId: `roll_${args.grantKey}`, clientTime: Date.now(), cmd: 'reward.roll', args, idemKey: `roll:${args.grantKey}`, configVer,
+        }, token);
+        if (res.kind === 'network') return { ok: false, reason: 'offline' };
+        const b = res.body as { ok?: unknown; result?: ServerRollResult; errorCode?: unknown; message?: unknown } | null;
+        if (b && b.ok === true && b.result && Array.isArray(b.result.items)) return { ok: true, result: b.result };
+        return {
+            ok: false, reason: 'rejected',
+            ...(typeof b?.errorCode === 'string' ? { errorCode: b.errorCode } : {}),
+            ...(typeof b?.message === 'string' ? { message: b.message } : {}),
+        };
     }
 
     /** 一輪同步；同時間只跑一輪，重複呼叫拿到同一個結果 */

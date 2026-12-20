@@ -10025,7 +10025,7 @@ export class LobbyScene extends Component {
                         loader.session.queueGachaMentorDraw({ drawn: info.results.map((r) => r.general), time: { ...loader.session.gameTime }, poolId: info.poolId });
                         this._saveGachaState();
                     },
-                }, Date.now, true).withCurrencyPools(currencyPoolIdsOf(raw));
+                }, Date.now, true).withCurrencyPools(currencyPoolIdsOf(raw)).withServerRoll(loader.serverGachaRoll());
             })().catch((error) => {
                 UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 轉蛋獎池載入失敗，改走舊路徑', error);
             }).finally(() => { this._gachaRewardLoading = null; });

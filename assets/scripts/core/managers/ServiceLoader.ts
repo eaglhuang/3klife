@@ -36,6 +36,7 @@ import { CommandOutbox } from "../api/outbox/CommandOutbox";
 import { OutboxSaveStore } from "../api/outbox/OutboxSaveStore";
 import { readGameApiEnv, resolveGameApiBaseUrl } from "../api/remote/GameApiEndpoint";
 import { defaultKeyValueStore, ServerLink } from "../api/remote/ServerLink";
+import type { ServerRollFn } from "../gacha/RewardGachaPull";
 import { configVerOf, effectiveRewardConfig, rewardTierContext, SERVER_CONFIG_BUNDLE_VERSION } from "../../shared/api/ServerConfigBundle";
 import { GAME_VERSION_LABEL } from "../config/BuildInfo";
 import { createSupportCardHandler, SUPPORT_CARD_EFFECT_KIND } from "../api/localserver/SupportCardEffect";
@@ -433,6 +434,16 @@ export class ServiceLoader {
      * 遊戲伺服器連線（PROG-2-12501）：位址規則見 GameApiEndpoint（本機開發主機預設連 server-cf `npm run dev`）。
      * QA 存檔槽與暫時狀態不連，避免測試存檔的命令上傳到正式帳號。
      */
+    /**
+     * gems 抽改問伺服器的掛鉤（PROG-2-12528）；沒設伺服器位址（純單機版）回 null，轉蛋照舊本機抽。
+     * 帶目前配表版本，伺服器對不上會回 E703。
+     */
+    public serverGachaRoll(): ServerRollFn | null {
+        const link = this.serverLink;
+        if (!link) return null;
+        return (args) => link.serverRoll(args, this.configVer);
+    }
+
     private createServerLink(outbox: CommandOutbox): ServerLink | null {
         if (this.ephemeralStorage || this.qaSavePrefix) return null;
         const baseUrl = resolveGameApiBaseUrl(readGameApiEnv());

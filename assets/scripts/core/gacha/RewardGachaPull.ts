@@ -58,6 +58,21 @@ export interface RewardGachaPullArgs {
     requestId?: string;
 }
 
+/** 伺服器抽 gems 池的結果（同 ServerLink 的 ServerRollResult；寫在這裡讓轉接層不依賴網路層） */
+export interface ServerRollResult {
+    grantKey: string;
+    poolId: string;
+    count: number;
+    spent: Record<string, number>;
+    items: Array<{ entryId: string; tier: string; effect: Record<string, unknown> }>;
+    pities: RewardPityView[];
+    balance: Record<string, number>;
+}
+
+/** 伺服器抽 gems 池的掛鉤（PROG-2-12528）：連不上回 offline，伺服器拒絕回 rejected */
+export type ServerRollFn = (args: { poolId: string; count: number; grantKey: string; source: { kind: string; ref?: string } }) =>
+    Promise<{ ok: true; result: ServerRollResult } | { ok: false; reason: 'offline' | 'rejected'; errorCode?: string; message?: string }>;
+
 export interface RewardGachaPullOutcome {
     results: LocalGachaResultEntry[];
     currency: GachaCurrencyId;
@@ -95,6 +110,7 @@ export class RewardGachaPort {
     private _seq = 0;
     /** 畫面池 id → 付款貨幣 → 獎池 id（PROG-2-12526 拆池）；沒列的照 _poolMap */
     private _currencyPools: Readonly<Record<string, Readonly<Record<string, string>>>> = {};
+    private _serverRoll: ServerRollFn | null = null;
 
     public constructor(
         private readonly _api: IApiClient,
@@ -115,6 +131,12 @@ export class RewardGachaPort {
         return this;
     }
 
+    /** gems 抽改問伺服器（PROG-2-12528）；不掛就照舊本機抽（純單機版） */
+    public withServerRoll(fn: ServerRollFn | null): this {
+        this._serverRoll = fn;
+        return this;
+    }
+
     /** 畫面池＋付款貨幣 → 獎池；不給貨幣或該貨幣沒列，照舊對照 */
     public rewardPoolOf(legacyPoolId: string, currency?: string): string | null {
         const byCurrency = currency ? this._currencyPools[legacyPoolId]?.[currency] : undefined;
@@ -130,14 +152,29 @@ export class RewardGachaPort {
 
         this._seq += 1;
         const grantKey = `gacha:${args.poolId}:${args.requestId ?? `${this._now()}-${this._seq}`}`;
-        const roll = await this._api.cmd<RewardGrantResult>('reward.roll', {
-            poolId: rewardPoolId, count: args.count, grantKey, source: { kind: 'shop', ref: args.poolId },
-        });
-        if (isApiFail(roll)) throw new Error(failText(roll));
-        const grant = roll.result;
-
-        const spend = await this._api.cmd('wallet.spend', { currency: args.currency, amount: args.cost, reason: `gacha:${args.poolId}` });
-        if (isApiFail(spend)) throw new Error(failText(spend));
+        const source = { kind: 'shop', ref: args.poolId };
+        let grant: RewardGrantResult;
+        if (this._serverRoll && args.currency === 'gems') {
+            // gems 抽由伺服器抽、扣款、算保底；本機只把結果入帳（PROG-2-12528）
+            const out = await this._serverRoll({ poolId: rewardPoolId, count: args.count, grantKey, source });
+            if (!out.ok) {
+                throw new Error(out.reason === 'offline' ? '要連線才能用 gems 抽' : `伺服器拒絕這次抽卡：${out.message ?? out.errorCode ?? ''}`);
+            }
+            const applied = await this._api.cmd<RewardGrantResult>('reward.applyServerRoll', {
+                grantKey, poolId: rewardPoolId, count: args.count, items: out.result.items,
+                pities: out.result.pities, serverBalance: out.result.balance, source,
+            });
+            if (isApiFail(applied)) throw new Error(failText(applied));
+            grant = applied.result;
+        } else {
+            const roll = await this._api.cmd<RewardGrantResult>('reward.roll', {
+                poolId: rewardPoolId, count: args.count, grantKey, source,
+            });
+            if (isApiFail(roll)) throw new Error(failText(roll));
+            grant = roll.result;
+            const spend = await this._api.cmd('wallet.spend', { currency: args.currency, amount: args.cost, reason: `gacha:${args.poolId}` });
+            if (isApiFail(spend)) throw new Error(failText(spend));
+        }
 
         const results: LocalGachaResultEntry[] = [];
         const added: GeneralConfig[] = [];

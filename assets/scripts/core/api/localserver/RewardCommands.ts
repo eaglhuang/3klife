@@ -11,7 +11,7 @@
  * 純邏輯，不 import cc。
  */
 import {
-    WALLET_CURRENCIES, type RewardGrantResult, type RewardPlanLine,
+    WALLET_CURRENCIES, type RewardGrantResult, type RewardPityView, type RewardPlanLine,
 } from '../../../shared/api/ApiCommands';
 import { ApiError } from '../../../shared/api/ApiErrors';
 import type { ApiDeltaOp } from '../../../shared/api/ApiProtocol';
@@ -73,6 +73,7 @@ export interface RewardPorts {
 }
 
 const ROLL_ARGS = ['poolId', 'count', 'grantKey', 'source'];
+const SERVER_ROLL_ARGS = ['grantKey', 'poolId', 'count', 'items', 'pities', 'serverBalance', 'source'];
 const CLAIM_ARGS = ['bundleId', 'grantKey', 'source'];
 const REDEEM_ARGS = ['poolId', 'counterKey', 'grantKey'];
 
@@ -339,6 +340,45 @@ export function registerRewardCommands(adapter: LocalApiAdapter, getPorts: () =>
         ];
         // 用種子抽才附可重演產出，adapter 算成 localResultHash 供伺服器比對（PROG-2-12524）
         return { result, delta: settled.delta, events, ...(seeded !== null ? { output: rewardRollOutput(pool, count, rolled) } : {}) };
+    });
+
+    /**
+     * 套用伺服器抽 gems 池的結果（PROG-2-12528）：項目照原本的發放流程入帳（武將入冊、重複轉換），
+     * 本機 gems 對齊伺服器餘額，保底顯示改用伺服器的值；同 grantKey 回原結果、不重複入帳。
+     */
+    adapter.register('reward.applyServerRoll', async (args) => {
+        rejectExtra(args, SERVER_ROLL_ARGS);
+        const poolId = requireText(args.poolId, 'poolId');
+        const grantKey = requireText(args.grantKey, 'grantKey');
+        const source = requireSource(args.source);
+        const pool = findPool(getPorts().config, poolId);
+        if (!pool) throw new ApiError('REWARD_POOL_NOT_FOUND', `找不到獎池 ${poolId}`);
+        const meta = authorityOf().meta();
+        const replay = replayOf(meta, grantKey, 'pool', poolId);
+        if (replay) return replay;
+        if (!Array.isArray(args.items)) throw new ApiError('INVALID_SCHEMA', 'items 必須是陣列');
+        const items: RewardPlanItem[] = (args.items as Array<{ entryId: string; tier: string; effect: RewardEffectDef }>).map((i) => ({
+            entryId: String(i.entryId), tier: String(i.tier), effect: i.effect, applied: { ...i.effect }, trace: [],
+        }));
+        const settled = await settle(items, poolId, source, null);
+        const wallet = getPorts().wallet;
+        const balance = (args.serverBalance ?? {}) as Record<string, unknown>;
+        if (wallet && typeof balance.gems === 'number') {
+            const diff = balance.gems - wallet.balance('gems');
+            if (diff > 0 && wallet.credit) wallet.credit('gems', diff);
+            else if (diff < 0) wallet.spend('gems', -diff);
+            settled.delta.push({ path: '/gachaWallet/gems', op: 'replace', value: wallet.balance('gems') });
+        }
+        const pities = Array.isArray(args.pities) ? args.pities as RewardPityView[] : [];
+        const pity = { ...meta.pity };
+        for (const p of pities) if (typeof p.counterKey === 'string' && typeof p.counter === 'number') pity[p.counterKey] = p.counter;
+        const grantId = `gr_${meta.seq + 1}`;
+        const result: RewardGrantResult = {
+            grantId, grantKey, kind: 'pool', refId: poolId, plan: settled.lines, settled: true, overflow: settled.overflow,
+            presentation: presentationOf(pool.presentation), pity: pityView(pool, pity), pities: pityViewsOf(pool, pity), replayed: false,
+        };
+        commit(meta, grantKey, 'pool', poolId, result, { pity });
+        return { result, delta: settled.delta, events: [...settled.events, { evt: 'reward.granted', data: { grantId, kind: 'pool', refId: poolId, source, presentation: result.presentation } }] };
     });
 
     adapter.register('reward.claim', async (args) => {
