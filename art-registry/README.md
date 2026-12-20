@@ -7,7 +7,7 @@
 - 只放文字檔：`roster.json`、`generals/<id>.json`、`assignments.json`。
 - 圖片本體**不放這裡**。正選靜態圖在 3klife 資源路徑；Spine 動畫與所有候選圖在私有 `spine-trial`。
 
-## 六套圖
+## 七套圖
 
 | 套 key | 內容 | 尺寸 |
 |---|---|---|
@@ -17,6 +17,7 @@
 | `chibi_full` | Q版全身 | 約 512 高，透明底 |
 | `battle_spine` | 戰場Q版動畫 | Spine |
 | `horse_spine` | 騎馬動畫 | Spine |
+| `allure` | 性感立繪（女角專屬，男角留 `null`） | 1024×1536，透明底或場景底皆可 |
 
 ## roster.json
 
