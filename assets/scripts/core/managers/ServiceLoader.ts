@@ -36,6 +36,7 @@ import { CommandOutbox } from "../api/outbox/CommandOutbox";
 import { OutboxSaveStore } from "../api/outbox/OutboxSaveStore";
 import { readGameApiEnv, resolveGameApiBaseUrl } from "../api/remote/GameApiEndpoint";
 import { defaultKeyValueStore, ServerLink } from "../api/remote/ServerLink";
+import { configVerOf, effectiveRewardConfig, SERVER_CONFIG_BUNDLE_VERSION } from "../../shared/api/ServerConfigBundle";
 import { GAME_VERSION_LABEL } from "../config/BuildInfo";
 import { createSupportCardHandler, SUPPORT_CARD_EFFECT_KIND } from "../api/localserver/SupportCardEffect";
 import { createGeneralGrantHandler, type GeneralGrantHost } from "../gacha/RewardGachaPull";
@@ -319,6 +320,8 @@ export class ServiceLoader {
     private localApi: LocalApiBundle | null = null;
     /** B 級命令紀錄佇列（PROG-2-11662）；有伺服器位址時由 serverLink 上傳（PROG-2-12501） */
     private commandOutbox: CommandOutbox | null = null;
+    /** 目前配表版本（PROG-2-12523）；applyRewardConfig 更新，命令紀錄的 configVer 讀它 */
+    private configVer = configVerOf({ v: SERVER_CONFIG_BUNDLE_VERSION, reward: DEFAULT_REWARD_CONFIG });
     /** 遊戲伺服器連線（PROG-2-12501）；沒有伺服器位址、QA 存檔槽或暫時狀態時為 null＝單機 */
     private serverLink: ServerLink | null = null;
     /** 物品庫存設定（item-config.json，PROG-2-9203）；載入前用內建預設，API 重建時沿用 */
@@ -352,10 +355,9 @@ export class ServiceLoader {
     }
 
     private applyRewardConfig(): void {
-        const extra = this.gachaRewardPools;
-        const config = extra && extra.length > 0
-            ? { ...this.rewardConfig, pools: [...this.rewardConfig.pools.filter((p) => !extra.some((e) => e.id === p.id)), ...extra] }
-            : this.rewardConfig;
+        const config = effectiveRewardConfig(this.rewardConfig, this.gachaRewardPools);
+        // 配表版本（PROG-2-12523）：命令紀錄帶它，伺服器依它從 R2 讀同一份獎池重演
+        this.configVer = configVerOf({ v: SERVER_CONFIG_BUNDLE_VERSION, reward: config });
         this.localApi?.setRewardConfig(config);
     }
 
@@ -475,6 +477,7 @@ export class ServiceLoader {
         this.serverLink = this.createServerLink(outbox);
         this.localApi = createLocalApi(store, {
             onCommandRecord: (record) => outbox.append(record),
+            configVer: () => this.configVer,
             ...(this.serverLink ? { seedPool: this.serverLink.seedPool } : {}),
         });
         // 重新開始／還原上一局（PROG-2-12361）：畫面走 save.restart* 命令，備份與清除由同一個存檔服務執行
