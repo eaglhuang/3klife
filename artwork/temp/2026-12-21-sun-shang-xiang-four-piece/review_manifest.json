@@ -1,0 +1,57 @@
+{
+  "reviewStatus": "ready-for-pm-review",
+  "sets": [
+    {
+      "path": "artwork/general-art-library/standing/sun_shang_xiang__孫尚香__standing_0010.png",
+      "set": "fullbody",
+      "size": "1024x1536",
+      "status": "existing-integrated"
+    },
+    {
+      "path": "artwork\\temp\\2026-12-21-sun-shang-xiang-four-piece\\sun_shang_xiang__孫尚香__story_halfbody_candidate_0001.png",
+      "set": "story_halfbody",
+      "size": "720x960",
+      "cropRect": [
+        152,
+        0,
+        720,
+        960
+      ],
+      "status": "candidate"
+    },
+    {
+      "path": "artwork\\temp\\2026-12-21-sun-shang-xiang-four-piece\\sun_shang_xiang__孫尚香__avatar_candidate_0001.png",
+      "set": "avatar",
+      "size": "256x256",
+      "cropRect": [
+        252,
+        0,
+        520,
+        520
+      ],
+      "status": "candidate"
+    },
+    {
+      "path": "artwork\\temp\\2026-12-21-sun-shang-xiang-four-piece\\sun_shang_xiang__孫尚香__chibi_full_candidate_0001.png",
+      "set": "chibi_fullbody",
+      "size": "359x512",
+      "alpha": true,
+      "status": "candidate"
+    }
+  ],
+  "generalId": "sun-shang-xiang",
+  "generalName": "孫尚香",
+  "reviewNotes": [
+    "孫尚香全身母圖沿用 master 已存在的 standing_0010。",
+    "Q版保留母圖的棕髮、紅黑金弓手服、箭筒與自然彎弓；弓弦和握點可辨。",
+    "女性身材曲線參照貂蟬 standing_0005 僅取胸腰胯比例，不複製身份元素。",
+    "Q版裝飾收斂為鳳翼髮飾與弓上鳳紋，其他甲片和裙片保持簡潔。",
+    "故事半身與頭像從同一母圖裁切，留在 artwork/temp 待審。"
+  ],
+  "sourceStanding": {
+    "path": "artwork/general-art-library/standing/sun_shang_xiang__孫尚香__standing_0010.png",
+    "size": "1024x1536",
+    "status": "existing-integrated"
+  },
+  "bodyReference": "artwork/general-art-library/standing/diao_chan__貂蟬__standing_0005.png"
+}
