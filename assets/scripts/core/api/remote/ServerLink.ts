@@ -71,12 +71,24 @@ export interface ServerRollResult {
     spent: Record<string, number>;
     items: Array<{ entryId: string; tier: string; effect: RewardEffectDef }>;
     pities: RewardPityView[];
+    /** 本池抽後的保底與累計計數（PROG-2-12541） */
+    counters?: Record<string, number>;
     balance: Record<string, number>;
 }
 
+type ServerCmdFail = { ok: false; reason: 'offline' | 'rejected'; errorCode?: string; message?: string };
+
 export type ServerRollOutcome =
     | { ok: true; result: ServerRollResult }
-    | { ok: false; reason: 'offline' | 'rejected'; errorCode?: string; message?: string };
+    | ServerCmdFail;
+
+/** 伺服器天命兌換（PROG-2-12541） */
+export interface ServerRedeemResult {
+    grantKey: string;
+    poolId: string;
+    targetId: string;
+    counters: Record<string, number>;
+}
 
 /** 通商節鉞刷新令（PROG-2-12550）：只送哪國、哪一季；價格與免費次數由伺服器決定 */
 export interface ServerRivalRefreshArgs {
@@ -151,14 +163,30 @@ export class ServerLink {
      * 連不上回 offline；伺服器拒絕回 rejected 與錯誤碼。
      */
     public async serverRoll(args: ServerRollArgs, configVer: string): Promise<ServerRollOutcome> {
+        return this._cmd<ServerRollResult>('reward.roll', args as unknown as Record<string, unknown>, `roll:${args.grantKey}`, configVer, (r) => Array.isArray(r.items));
+    }
+
+    /** 伺服器天命兌換（PROG-2-12541）：POST /api/v1/cmd reward.pity.redeem；同 grantKey 重送回原結果 */
+    public async serverRedeem(args: { poolId: string; grantKey: string; targetId: string }, configVer: string): Promise<{ ok: true; result: ServerRedeemResult } | ServerCmdFail> {
+        return this._cmd<ServerRedeemResult>('reward.pity.redeem', args, `redeem:${args.grantKey}`, configVer, (r) => !!r.counters && typeof r.counters === 'object');
+    }
+
+    /** 舊保底交給伺服器（PROG-2-12542）：伺服器每池只收一次；連不上回 offline */
+    public async importLegacyPity(poolId: string, counters: Record<string, number>, configVer: string): Promise<'ok' | 'offline' | 'rejected'> {
+        const out = await this._cmd<{ imported: boolean }>('reward.importLegacyPity', { poolId, counters }, `legacy-pity:${poolId}`, configVer, () => true);
+        return out.ok ? 'ok' : out.reason;
+    }
+
+    /** 送一個 A 級命令到 /api/v1/cmd；連不上回 offline，伺服器拒絕回 rejected 與錯誤碼 */
+    private async _cmd<T>(cmd: string, args: Record<string, unknown>, idemKey: string, configVer: string, valid: (r: T) => boolean): Promise<{ ok: true; result: T } | ServerCmdFail> {
         const token = await this.auth.accessToken();
         if (!token) return { ok: false, reason: 'offline' };
         const res = await this.transport.post('/api/v1/cmd', {
-            v: API_PROTOCOL_VERSION, reqId: `roll_${args.grantKey}`, clientTime: Date.now(), cmd: 'reward.roll', args, idemKey: `roll:${args.grantKey}`, configVer,
+            v: API_PROTOCOL_VERSION, reqId: `${cmd}_${idemKey}`, clientTime: Date.now(), cmd, args, idemKey, configVer,
         }, token);
         if (res.kind === 'network') return { ok: false, reason: 'offline' };
-        const b = res.body as { ok?: unknown; result?: ServerRollResult; errorCode?: unknown; message?: unknown } | null;
-        if (b && b.ok === true && b.result && Array.isArray(b.result.items)) return { ok: true, result: b.result };
+        const b = res.body as { ok?: unknown; result?: T; errorCode?: unknown; message?: unknown } | null;
+        if (b && b.ok === true && b.result && valid(b.result)) return { ok: true, result: b.result };
         return {
             ok: false, reason: 'rejected',
             ...(typeof b?.errorCode === 'string' ? { errorCode: b.errorCode } : {}),

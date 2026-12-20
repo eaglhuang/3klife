@@ -125,6 +125,17 @@ export interface RewardPoolDef {
      * 不信任客戶端報價（PROG-2-12527）。沒填＝空物件。
      */
     price: Record<string, { single: number; ten: number }>;
+    /** 每週輪替焦點（限定池，PROG-2-12541）；沒有＝null。由 withRotation 依時間把本期焦點歸入 up 群組 */
+    rotation: RewardRotationDef | null;
+    /** 第一次用伺服器抽之前，伺服器接受一次本機舊保底（舊紅顏池，PROG-2-12542）；預設 false */
+    acceptsLegacyPity: boolean;
+}
+
+/** 輪替：從 anchorMs 起每 periodDays 天換下一位焦點，名單輪完再從頭（與 limited-pool-schedule.json 的 rotations 同格式） */
+export interface RewardRotationDef {
+    anchorMs: number;
+    periodDays: number;
+    generalIds: string[];
 }
 
 /** 懲罰上限（規格 §4 規則 5）：每種貨幣單次最多扣多少；截斷記入 trace */
@@ -355,6 +366,46 @@ function normalizePool(raw: unknown): RewardPoolDef | null {
         presentation: normalizePresentation(raw.presentation),
         requiresIssuedSeed: raw.requiresIssuedSeed === true,
         price: normalizePrice(raw.price),
+        rotation: normalizeRotation(raw.rotation),
+        acceptsLegacyPity: raw.acceptsLegacyPity === true,
+    };
+}
+
+function normalizeRotation(raw: unknown): RewardRotationDef | null {
+    if (!isRecord(raw)) return null;
+    const { anchorMs, periodDays } = raw;
+    const generalIds = strList(raw.generalIds);
+    if (typeof anchorMs !== 'number' || !Number.isFinite(anchorMs)) return null;
+    if (typeof periodDays !== 'number' || !Number.isFinite(periodDays) || periodDays <= 0) return null;
+    if (generalIds.length === 0) return null;
+    return { anchorMs, periodDays, generalIds };
+}
+
+const DAY_MS = 86_400_000;
+
+/** 此刻的輪替焦點武將 id；沒有輪替或還沒到起算時刻回 null（伺服器傳自己的時間，客戶端不能指定） */
+export function rotationFocusOf(pool: RewardPoolDef, nowMs: number): string | null {
+    const r = pool.rotation;
+    if (!r || !Number.isFinite(nowMs) || nowMs < r.anchorMs) return null;
+    const index = Math.floor((nowMs - r.anchorMs) / (r.periodDays * DAY_MS)) % r.generalIds.length;
+    return r.generalIds[index] ?? null;
+}
+
+/**
+ * 套用輪替：本期焦點武將的項目改歸 up 群組，其餘輪替名單上的項目歸 normal；沒有輪替原樣回傳（不改原物件）。
+ * Unity 對照：每週活動的 ScriptableObject 不改資產本身，執行時複製一份把當週主角標成 UP 再拿去抽。
+ */
+export function withRotation(pool: RewardPoolDef, nowMs: number): RewardPoolDef {
+    if (!pool.rotation) return pool;
+    const focus = rotationFocusOf(pool, nowMs);
+    const members = new Set(pool.rotation.generalIds);
+    return {
+        ...pool,
+        entries: pool.entries.map((e) => {
+            const id = String(e.effect.generalId ?? '');
+            if (!members.has(id)) return e;
+            return { ...e, group: id === focus ? 'up' : 'normal' };
+        }),
     };
 }
 

@@ -66,8 +66,10 @@ export class LocalGachaApi implements GachaApi {
                 featuredGeneralIds: featured,
                 endsAtMs: window ? window.endMs : null,
                 currencies: [...pool.currencies], singleCost: pool.singleCost, tenCost: pool.tenCost,
+                ...(pool.tenCostBy ? { tenCostBy: { ...pool.tenCostBy } } : {}),
                 // 走共通 API 的池：機率與保底進度取自獎池（與抽樣同一份資料）；天命值仍由舊服務提供
-                rates: rewardView ? rewardView.rates : gachaRatesOf(rates as Record<GachaRarityId, number>, GACHA_UP_SHARE_SSR, featured.length > 0),
+                // 限定池：本期焦點每週換（伺服器依時間算），機率說明照排程的焦點拆 UP／一般 SSR，不看獎池的靜態群組（PROG-2-12541）
+                rates: rewardView && featured.length === 0 ? rewardView.rates : gachaRatesOf(rates as Record<GachaRarityId, number>, GACHA_UP_SHARE_SSR, featured.length > 0),
                 pities: rewardView?.pities,
                 showcaseIsUp: !featured[0] && !!upShowcase,
                 pity: rewardView?.pity ? { ...legacyPity, current: rewardView.pity.current, max: rewardView.pity.max } : legacyPity,
