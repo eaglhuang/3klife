@@ -344,13 +344,49 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         assert.equals(0, new AcademyAntiSLManager(store).acknowledge().sessionCrashCounter);
     });
 
-    suite.test('訓練失敗率分段：>70 為 0；30～70 由 1% 到 15%；<30 由 20% 到 60%（精力分段模型 §3）', () => {
+    suite.test('訓練失敗率連續曲線：≥70 為 0；0 為 60%；精力越低越高（PROG-2-12570，provisional）', () => {
         assert.equals(0, failureRateForVigor(100));
-        assert.isTrue(Math.abs(failureRateForVigor(70) - 0.01) < 1e-9);
-        assert.isTrue(Math.abs(failureRateForVigor(50) - 0.08) < 1e-9);
-        assert.isTrue(Math.abs(failureRateForVigor(30) - 0.15) < 1e-9);
-        assert.isTrue(Math.abs(failureRateForVigor(15) - 0.4) < 1e-9);
+        assert.equals(0, failureRateForVigor(70));
         assert.isTrue(Math.abs(failureRateForVigor(0) - 0.6) < 1e-9);
+        // 舊分段在 70／30 有跳變；新曲線在 30 與 70 附近都是連續值
+        assert.isTrue(Math.abs(failureRateForVigor(50) - 0.6 * (20 / 70) ** 2) < 1e-9);
+        assert.isTrue(Math.abs(failureRateForVigor(30) - 0.6 * (40 / 70) ** 2) < 1e-9);
+        assert.isTrue(Math.abs(failureRateForVigor(15) - 0.6 * (55 / 70) ** 2) < 1e-9);
+    });
+
+    suite.test('訓練失敗率在 0～100 全區間連續、單調不增，相鄰整數精力無跳變', () => {
+        let prev = failureRateForVigor(0);
+        let maxStep = 0;
+        for (let v = 1; v <= 100; v++) {
+            const cur = failureRateForVigor(v);
+            assert.isTrue(cur <= prev + 1e-12, `精力 ${v} 的失敗率不應高於 ${v - 1}`);
+            maxStep = Math.max(maxStep, prev - cur);
+            prev = cur;
+        }
+        // 舊分段在 30 處單步跳 0.05、70 處跳 0.01；新曲線單步差都小於 0.02
+        assert.isTrue(maxStep < 0.02, `單步跳變過大：${maxStep}`);
+    });
+
+    suite.test('舊分段行為邊界值對照：100/70 不變（0%），0 不變（60%），中段改為連續曲線', () => {
+        const oldTable: Array<{ vigor: number; old: number }> = [
+            { vigor: 100, old: 0 },
+            { vigor: 70, old: 0.01 },
+            { vigor: 50, old: 0.08 },
+            { vigor: 30, old: 0.15 },
+            { vigor: 15, old: 0.4 },
+            { vigor: 0, old: 0.6 },
+        ];
+        for (const row of oldTable) {
+            const now = failureRateForVigor(row.vigor);
+            assert.isTrue(now >= 0 && now <= 0.6, `精力 ${row.vigor} 失敗率越界：${now}`);
+            // 與舊值差距皆在 0.05 以內（連續曲線的近似誤差）
+            assert.isTrue(Math.abs(now - row.old) <= 0.05, `精力 ${row.vigor}：新 ${now} 舊 ${row.old}`);
+        }
+    });
+
+    suite.test('精力超出範圍時失敗率夾限：負值視為 0（60%），高於 70 為 0', () => {
+        assert.isTrue(Math.abs(failureRateForVigor(-20) - 0.6) < 1e-9);
+        assert.equals(0, failureRateForVigor(150));
     });
 
     suite.test('精力充足（> 70）的訓練不擲骰，不會失敗', () => {
@@ -652,11 +688,11 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         assert.isTrue(state.currentTurn > turnBefore, '繼續訓練後應推進回合');
     });
 
-    suite.test('學年挑戰關閉（旗標預設）：固定輸入的全程結果與改動前相同（三組種子、36 回合）', () => {
+    suite.test('學年挑戰關閉（旗標預設）：固定輸入的全程結果釘住（三組種子、36 回合；PROG-2-12570 失敗率改連續後重新釘值）', () => {
         const golden: Record<string, { stats: Record<string, number>; turn: number; energy: number; chronicles: number }> = {
-            'world-alpha': { stats: { str: 71, lea: 135, int: 129, pol: 107, cha: 97 }, turn: 36, energy: 16, chronicles: 26 },
-            'world-beta': { stats: { str: 99, lea: 135, int: 103, pol: 89, cha: 84 }, turn: 36, energy: 16, chronicles: 20 },
-            'world-gamma': { stats: { str: 67, lea: 147, int: 111, pol: 128, cha: 77 }, turn: 36, energy: 39, chronicles: 20 },
+            'world-alpha': { stats: { str: 63, lea: 132, int: 128, pol: 93, cha: 98 }, turn: 36, energy: 18, chronicles: 29 },
+            'world-beta': { stats: { str: 99, lea: 135, int: 116, pol: 89, cha: 84 }, turn: 36, energy: 16, chronicles: 19 },
+            'world-gamma': { stats: { str: 76, lea: 147, int: 111, pol: 128, cha: 77 }, turn: 36, energy: 39, chronicles: 19 },
         };
         for (const ws of Object.keys(golden)) {
             let st = createAcademySnapshot({ ...ADMISSION, worldSeed: ws, controlMode: AcademyControlMode.AUTO });

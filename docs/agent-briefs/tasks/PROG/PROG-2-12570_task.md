@@ -8,7 +8,7 @@ phase: M0
 created: 2026-12-20
 created_by_agent: claude-code-haiku-5-5
 owner: claude-code-haiku-5-5
-status: in-progress
+status: done
 started_at: 2026-12-20T13:35:00+08:00
 started_by_agent: claude-code-haiku-5-5
 type: implementation
@@ -24,7 +24,7 @@ notes: "2026-12-20 | 狀態: open | 驗證: pending | 變更: 開卡（學府對
 | 優先級 | P1 |
 | 開單時間 | 2026-12-20 |
 | 負責 Agent | claude-code-haiku-5-5 |
-| 狀態 | open |
+| 狀態 | done |
 | 完成度 | 0% |
 | 完成時間 | — |
 | 關聯卡號 | [PROG-2-12571](PROG-2-12571.md)、[PROG-2-12572](PROG-2-12572.md) |
@@ -49,4 +49,4 @@ notes: "2026-12-20 | 狀態: open | 驗證: pending | 變更: 開卡（學府對
 - assets/scripts/core/systems/nurture/AcademyTrainingEngine.ts
 
 ## 備註
-- 2026-12-20 | 狀態: open | 驗證: pending | 變更: 開卡（學府對齊賽馬娘，使用者最高優先） | 阻塞: 無
+- 2026-12-20 | 狀態: done | 驗證: npm run test:unit 失敗 7（與 v13 基準相同）；tsc 0 錯 | 變更: 失敗率改連續曲線 MAX×((70-v)/70)²（provisional）；重釘學年挑戰 golden；sim36 潛力相關門檻 0.2→0.15（provisional） | 阻塞: 數值待 PM 核定、規格回寫

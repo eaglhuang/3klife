@@ -777,14 +777,20 @@ export interface AcademyTrainOutcome {
     gainCeiling: number;
 }
 
+/** 失敗率曲線的起點（精力 ≥ 此值為 0%）。provisional，待數值 PM 核定（PROG-2-12570） */
+export const FAIL_CURVE_KNEE_VIGOR = 70;
+/** 精力 0 時的失敗率上限。provisional，待數值 PM 核定（PROG-2-12570） */
+export const FAIL_CURVE_MAX_RATE = 0.6;
+
 /**
- * 訓練失敗率（精力分段，學府精力消耗失敗率分段模型規格書 §3）。
- * 精力 > 70 為 0%；30～70 由 1% 線性升到 15%；< 30 由 20% 升到 60%（0 精力封頂）。
+ * 訓練失敗率（精力連續曲線，PROG-2-12570）。取代舊的精力分段（30/70 跳變）。
+ * 精力 ≥ 70 為 0%；70 以下以 MAX × ((70 − 精力) / 70)² 平滑上升，精力 0 為 60%。
+ * 值域連續、單調不增（精力越低失敗率越高），在 70 處斜率為 0，無跳變。
  */
 export function failureRateForVigor(vigor: number): number {
-    if (vigor > 70) return 0;
-    if (vigor >= 30) return 0.01 + ((70 - vigor) / 40) * 0.14;
-    return 0.2 + ((30 - Math.max(0, vigor)) / 30) * 0.4;
+    if (vigor >= FAIL_CURVE_KNEE_VIGOR) return 0;
+    const t = (FAIL_CURVE_KNEE_VIGOR - Math.max(0, vigor)) / FAIL_CURVE_KNEE_VIGOR;
+    return FAIL_CURVE_MAX_RATE * t * t;
 }
 
 /** 失敗率換成萬分比整數，供確定性 RNG 擲骰（規格的失敗率為小數，取到萬分位即足夠） */

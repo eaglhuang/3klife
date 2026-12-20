@@ -25501,7 +25501,7 @@
       "title": "學府訓練失敗率改連續曲線（去除精力30/70跳變）",
       "owner": "claude-code-haiku-5-5",
       "priority": "P1",
-      "status": "in-progress",
+      "status": "done",
       "type": "implementation",
       "phase": "M0",
       "created": "2026-12-20",
@@ -25523,7 +25523,7 @@
       "deliverables": [
         "assets/scripts/core/systems/nurture/AcademyTrainingEngine.ts"
       ],
-      "notes": "2026-12-20 | 狀態: open | 驗證: pending | 變更: 開卡（學府對齊賽馬娘，使用者最高優先） | 阻塞: 無",
+      "notes": "2026-12-20 | 狀態: done | 驗證: npm run test:unit 失敗 7（與 v13 基準相同）；tsc -p tsconfig.test.json 0 錯 | 變更: failureRateForVigor 改連續曲線 MAX×((70-v)/70)²（常數 provisional）；釘值測試 world-alpha/beta/gamma 重釘；sim36 潛力相關門檻 0.2→0.15（provisional，樣本 0.19） | 阻塞: 數值需 PM 核定；規格書 doc_spec 學府精力失敗率分段需回寫",
       "brief": {
         "style": "classic",
         "label": "",
