@@ -154,7 +154,6 @@ import lifeWorkshopJson from '../../../../resources/data/life-workshop-labor.jso
 import lifeMarketTradeJson from '../../../../resources/data/life-market-trade.json';
 import lifeBankExchangeJson from '../../../../resources/data/life-bank-exchange.json';
 import { bankExchangeRateOf, type BankExchangeDirection } from '../../../core/economy/BankExchangeModel';
-import { bankExchangeRateOf, type BankExchangeDirection } from '../../../core/economy/BankExchangeModel';
 import lifeGoldGrainRateJson from '../../../../resources/data/gold-grain-rate.provisional.json';
 
 /** 錢莊兌換規則（life-bank-exchange.json）；開關關著回 null */
