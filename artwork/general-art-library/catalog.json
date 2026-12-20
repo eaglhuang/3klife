@@ -13736,11 +13736,11 @@
             "file": "standing/bian_fu_ren__卞夫人__standing_0003.png",
             "status": "review-pending",
             "canvas": "1024x1536 RGBA",
-            "method": "Image generation localized dagger grip correction; user-approved chest contour preserved",
+            "method": "User-approved final full-body portrait supplied directly",
             "source": "standing/bian_fu_ren__卞夫人__standing_0002.png",
-            "weapon": "reverse-grip dagger; blade points outward behind the body",
-            "note": "右手反握匕首，刀尖朝身體後外側；使用者確認胸型，僅修正握法。全身至靴底，待總PM審核。",
-            "sha256": "8184dd6a47bd43a69e452ece1ff4412d01f43824673edb6d8ee5a0437e90fc90"
+            "weapon": "reverse-grip dagger; blade points downward",
+            "note": "使用者直接核准並提供完整全身稿；右手反握匕首，刀尖朝下。全身至靴底，待總PM審核。",
+            "sha256": "91fcc9cccc457fc84a5fad4ddd15ab41ffcbdeb6cd8c2cf2212f86cb80b845bb"
           }
         ],
         "activeVersion": "0003"
@@ -13767,7 +13767,7 @@
             },
             "method": "crop-only; original pixels; no redraw, resampling, rotation, or retouch",
             "note": "由 standing_0003 純裁切；頭部水平置中，下緣到肩線。",
-            "sha256": "23935e41390c65be9e2527bc33238490d51e44c0b4f9cbe661ac56a9423d3237"
+            "sha256": "93f8f0957c5e6e48b030e3377a7b7c7ded43aee00ae62c9c9ce65bc38e6c0f28"
           }
         ],
         "activeVersion": "0003"
@@ -13834,7 +13834,7 @@
             },
             "method": "crop-only; original pixels; no redraw, resampling, rotation, or retouch",
             "note": "由 standing_0003 純裁切；下緣至完整胸線底部。",
-            "sha256": "022fd835287709664aba0d47e097b9fcdd2c111e7ec893447992c9319a9eb274"
+            "sha256": "d8717f22b54694b262765a604469a4bd1cc2612802dc2f5063d10780061da3d5"
           }
         ]
       }
