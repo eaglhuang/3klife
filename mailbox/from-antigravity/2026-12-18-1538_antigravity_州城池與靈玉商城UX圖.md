@@ -1,1 +1,0 @@
-已交付：學府羈絆直屏 `ux-20261217/ux_academy_bond_boost_1080x1920.png`、州城池名單橫直屏 `ux-20261217/ux_world_province_cities_1920x1080.png` & `1080x1920.png`、靈玉商城橫直屏 `ux-20261217/ux_shop_lingyu_1920x1080.png` & `1080x1920.png`。
