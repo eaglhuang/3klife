@@ -1447,7 +1447,7 @@ export class LifeProtoScene extends Component {
             countSoFar: this.consumeCounts.get(key) ?? 0,
             mood: st?.mood ?? 0,
         });
-        console.log(`[life-shop] consume ${JSON.stringify({ actor: a.id, venue: venueId, ok: r.ok, ...(r.ok ? { goldSpent: r.goldSpent, newMood: r.newMood, count: r.count } : { reason: r.reason }) })}`);
+        console.log(`[life-shop] consume ${JSON.stringify({ actor: a.id, venue: venueId, ok: r.ok, ...(r.ok ? { goldSpent: r.goldSpent, newMood: r.newMood, count: r.count } : { reason: r.reason }) })}`); // eslint-disable-line no-console -- 生活圈 QA 讀此輸出
         if (!r.ok) {
             const msg = r.reason === 'poor'
                 ? this.tr('life.shop.consume.poor', '錢不夠。')
@@ -1464,7 +1464,7 @@ export class LifeProtoScene extends Component {
     /** 友誼回饋（12/18 PM 裁示）：玩家看得到的一行小字（有變化才顯示）＋一行 console debug 供驗證。
      * 五階名 key：life.friend.tier.*；缺譯時退回中文 fallback。 */
     private showFriendshipGain(a: Actor, targetId: string, fr: FriendshipActionAppliedPayload): void {
-        console.log(`[life-grab] friendship ${JSON.stringify({ actor: a.id, target: targetId, applied: fr.applied, delta: fr.delta, value: fr.newValue, reason: fr.reason ?? null })}`);
+        console.log(`[life-grab] friendship ${JSON.stringify({ actor: a.id, target: targetId, applied: fr.applied, delta: fr.delta, value: fr.newValue, reason: fr.reason ?? null })}`); // eslint-disable-line no-console -- 生活圈 QA 讀此輸出
         if (!fr.applied || fr.delta === 0) return;
         const tier = friendshipTierOf(fr.newValue);
         const tierFallback: Record<string, string> = { stranger: '陌生', acquaintance: '認識', friend: '朋友', sworn_close: '至交', golden_orchid: '金蘭' };
