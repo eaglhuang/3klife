@@ -841,6 +841,7 @@ export class BattleController {
   // ── 副將依個性自動施放（PROG-2-12597）──────────────────────────────────────
   private deputyAuto = new Map<'staff' | 'logistics', {
     id: string;
+    name: string;
     personality: DeputyPersonality;
     seedKey: string;
     ultimate: { skillId: string; ultimateId: string } | null;
@@ -864,6 +865,7 @@ export class BattleController {
       const ultimate = buildUltimateSkills(g as unknown as GeneralUnit)[0];
       this.deputyAuto.set(role, {
         id: g.id,
+        name: String((g as { name?: unknown }).name ?? ''),
         personality: offlinePersonalityOf(g as unknown as Parameters<typeof offlinePersonalityOf>[0]),
         seedKey: `${commanderId}:${g.id}:${role}`,
         ultimate: ultimate ? { skillId: ultimate.skillId, ultimateId: ultimate.ultimateId ?? '' } : null,
@@ -899,6 +901,7 @@ export class BattleController {
           if (!result.applied) return 'retry';
           services().event.emit(EVENT_NAMES.GeneralSkillUsed, {
             faction: Faction.Player, skillName: skillId, skillId, sourceType: SkillSourceType.Ultimate,
+            casterGeneralId: entry.id, generalName: entry.name,
             ...(ultimateId ? { ultimateId } : {}),
           });
           return 'applied';

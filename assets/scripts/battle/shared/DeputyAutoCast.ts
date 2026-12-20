@@ -94,3 +94,11 @@ export function stepDeputyAutoCast(
     }
     return used;
 }
+
+/**
+ * 奧義分鏡（cut-in）要播誰的：事件帶了施放者武將 id（副將放招）就用他的，沒帶才用主將。
+ * 避免副將放奧義時借用主將的分鏡與立繪。
+ */
+export function ultimateCutinGeneralId(casterGeneralId: string | null | undefined, mainGeneralId: string | null | undefined): string | undefined {
+    return casterGeneralId || mainGeneralId || undefined;
+}
