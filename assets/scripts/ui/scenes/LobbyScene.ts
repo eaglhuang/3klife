@@ -485,8 +485,7 @@ import type { LifeData } from '../../core/life/types';
 import { LongevityPillController } from '../core/LongevityPillController';
 import { LobbyRecordsPanels } from './lobby/LobbyRecordsPanels';
 import { breedText, toastPregnantMother, seasonClockOf, seasonText, applySubMenuLayout, alignSubMenuToHall } from './lobby/LobbySceneHelpers';
-/** 道場入口總開關（預設關）：關時城市動作表的 dojoOverview 不會開啟任何畫面。 */
-const DOJO_ENTRY_ENABLED = false;
+import { DOJO_ENTRY_ENABLED } from '../../core/api/dojo/DojoBrowseModel';
 const { ccclass } = _decorator;
 
 
@@ -6343,7 +6342,8 @@ export class LobbyScene extends Component {
                 prison: () => { void this._openPrisonCell(); },
                 honorWall: () => this.openHonorWall(),
                 rankingBoard: () => this._openRankingBoard(),
-                clan: () => this.onClickSpiritFamilyOverview(),
+                // 更多「道場總覽」（MoreMenuModel 的 clan）：走道場瀏覽；入口旗標關時退回原世家總覽
+                clan: () => { if (DOJO_ENTRY_ENABLED) this._onClickDojoBrowse(); else this.onClickSpiritFamilyOverview(); },
                 battleReview: orBuilding(() => !!this._battleReviewHost && !!this._battleReview, () => this._openBattleReview()),
                 settings: () => { showSettingsAbout(this.node); },
                 tournament: orBuilding(() => !!this._tournamentHost && !!this._tournament, () => this._openTournament()),
