@@ -1,0 +1,113 @@
+/**
+ * AcademyAutumnFestival.test.ts — 仲秋・桂月風華祭純邏輯單元測試：回合區間、Lv.5 強制、課程表、多重彩圈、客串倍率。
+ */
+import { assert, TestSuite } from './TestRunner';
+import {
+    applyAutumnFestivalGain,
+    autumnFestivalCircleGroups,
+    autumnFestivalCourses,
+    autumnFestivalEndTurn,
+    autumnFestivalHasMultiCircle,
+    autumnFestivalRules,
+    autumnFestivalStartTurn,
+    autumnFestivalTurnCount,
+    effectiveAcademyLevelForTurn,
+    findAutumnFestivalCourse,
+    isAutumnFestivalCourseFor,
+    isAutumnFestivalTurn,
+} from '../assets/scripts/core/systems/nurture/AcademyAutumnFestival';
+
+export function createAcademyAutumnFestivalSuite(): TestSuite {
+    const suite = new TestSuite('AcademyAutumnFestival');
+
+    suite.test('JSON 數值：第 28–31 回合、4 回合、強制 Lv.5、客串 120，標 provisional', () => {
+        const rules = autumnFestivalRules();
+        assert.equals(28, autumnFestivalStartTurn());
+        assert.equals(31, autumnFestivalEndTurn());
+        assert.equals(4, rules.turns);
+        assert.equals(5, rules.forcedLevel);
+        assert.equals(120, rules.guestMultPct);
+        assert.isTrue(rules.provisional === true);
+        assert.equals(4, autumnFestivalTurnCount());
+    });
+
+    suite.test('回合區間含首尾：27 與 32 不觸發，28 與 31 觸發', () => {
+        assert.isFalse(isAutumnFestivalTurn(27));
+        assert.isTrue(isAutumnFestivalTurn(28));
+        assert.isTrue(isAutumnFestivalTurn(29));
+        assert.isTrue(isAutumnFestivalTurn(30));
+        assert.isTrue(isAutumnFestivalTurn(31));
+        assert.isFalse(isAutumnFestivalTurn(32));
+        assert.isFalse(isAutumnFestivalTurn(19));
+        assert.isFalse(isAutumnFestivalTurn(Number.NaN));
+        assert.isFalse(isAutumnFestivalTurn(28.5));
+    });
+
+    suite.test('風華祭期間學堂等級強制為 Lv.5，其他回合維持原等級', () => {
+        assert.equals(5, effectiveAcademyLevelForTurn(1, 28));
+        assert.equals(5, effectiveAcademyLevelForTurn(2, 31));
+        assert.equals(3, effectiveAcademyLevelForTurn(3, 27));
+        assert.equals(1, effectiveAcademyLevelForTurn(1, 32));
+    });
+
+    suite.test('女學子課程：琴棋書畫樂舞共 6 門，男學子課程：劍舞槍舞演武策論共 4 門', () => {
+        const f = autumnFestivalCourses('F').map(c => c.label);
+        const m = autumnFestivalCourses('M').map(c => c.label);
+        assert.equals(6, f.length);
+        assert.equals('琴', f[0]);
+        assert.equals('棋', f[1]);
+        assert.equals('書', f[2]);
+        assert.equals('畫', f[3]);
+        assert.equals('樂', f[4]);
+        assert.equals('舞', f[5]);
+        assert.equals(4, m.length);
+        assert.equals('劍舞', m[0]);
+        assert.equals('槍舞', m[1]);
+        assert.equals('演武', m[2]);
+        assert.equals('策論', m[3]);
+    });
+
+    suite.test('課程 id 唯一，且男女課程不互相混用', () => {
+        const all = [...autumnFestivalCourses('F'), ...autumnFestivalCourses('M')].map(c => c.id);
+        assert.equals(all.length, new Set(all).size);
+        assert.isTrue(isAutumnFestivalCourseFor('F', 'QIN'));
+        assert.isFalse(isAutumnFestivalCourseFor('M', 'QIN'));
+        assert.isTrue(isAutumnFestivalCourseFor('M', 'CE_LUN'));
+        assert.isFalse(isAutumnFestivalCourseFor('F', 'CE_LUN'));
+        assert.isTrue(findAutumnFestivalCourse('NOPE') === null);
+    });
+
+    suite.test('同倍率的課程同時選到即觸發多重彩圈；倍率不同則不構成', () => {
+        assert.isTrue(autumnFestivalHasMultiCircle(['QIN', 'QI']));
+        assert.isTrue(autumnFestivalHasMultiCircle(['JIAN_WU', 'CE_LUN', 'YAN_WU']));
+        assert.isFalse(autumnFestivalHasMultiCircle(['QIN']));
+        assert.isFalse(autumnFestivalHasMultiCircle([]));
+        assert.isFalse(autumnFestivalHasMultiCircle(['NOPE']));
+    });
+
+    suite.test('autumnFestivalCircleGroups 去除重複 id 與未知課程，並標記多重彩圈', () => {
+        const groups = autumnFestivalCircleGroups(['QIN', 'QIN', 'NOPE', 'QI']);
+        assert.equals(1, groups.length);
+        assert.equals(150, groups[0].multPct);
+        assert.equals(2, groups[0].courseIds.length);
+        assert.isTrue(groups[0].multiCircle);
+        const single = autumnFestivalCircleGroups(['QIN']);
+        assert.isFalse(single[0].multiCircle);
+    });
+
+    suite.test('applyAutumnFestivalGain：課程倍率 ×1.5、客串再乘 ×1.2，無條件捨去', () => {
+        assert.equals(150, applyAutumnFestivalGain(100, 'QIN', false));
+        assert.equals(180, applyAutumnFestivalGain(100, 'QIN', true));
+        assert.equals(10, applyAutumnFestivalGain(7, 'QIN', false));
+        assert.equals(12, applyAutumnFestivalGain(7, 'QIN', true));
+    });
+
+    suite.test('applyAutumnFestivalGain：負數、非有限數或未知課程視為 0', () => {
+        assert.equals(0, applyAutumnFestivalGain(-10, 'QIN', true));
+        assert.equals(0, applyAutumnFestivalGain(Number.NaN, 'QIN', false));
+        assert.equals(0, applyAutumnFestivalGain(100, 'NOPE', true));
+        assert.equals(0, applyAutumnFestivalGain(0, 'JIAN_WU', false));
+    });
+
+    return suite;
+}
