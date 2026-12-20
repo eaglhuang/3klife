@@ -114,6 +114,42 @@ export function createOfficerDiplomacyItemsSuite(): TestSuite {
         assert.equals(60, wallet.spent);
     });
 
+    suite.test('GameSession 刷新令接伺服器（PROG-2-12550）：伺服器決定扣多少，本機照伺服器結果扣玉璧並歸零次數', async () => {
+        const { session, internals } = sessionWithTrades();
+        const calls: Array<{ nationId: string; season: number }> = [];
+        session.setServerRivalRefresh(async (args) => {
+            calls.push(args);
+            return { ok: true, result: { nationId: args.nationId, season: args.season, free: false, spent: { gems: 60 }, balance: { gems: 10 } } };
+        });
+        const wallet = gemWallet(70);
+        const res = await session.refreshRivalTrade(ID, wallet, DAY1);
+        assert.equals(true, res.ok);
+        assert.equals(1, calls.length);
+        assert.equals(internals._clock.state.totalSeasonsElapsed, calls[0].season);
+        assert.equals(60, wallet.spent);
+        assert.equals(0, nationOf(internals._rivals).tradeCount);
+    });
+
+    suite.test('GameSession 刷新令接伺服器：離線或伺服器拒絕時不扣玉璧、不歸零次數；本機判定無效時不打伺服器', async () => {
+        const { session, internals } = sessionWithTrades();
+        let called = 0;
+        session.setServerRivalRefresh(async () => { called += 1; return { ok: false, reason: 'offline' }; });
+        const wallet = gemWallet(500);
+        const offline = await session.refreshRivalTrade(ID, wallet, DAY1);
+        assert.equals(false, offline.ok);
+        assert.equals(true, offline.message.indexOf('連線') >= 0);
+        session.setServerRivalRefresh(async () => { called += 1; return { ok: false, reason: 'rejected', message: 'gems 不足' }; });
+        assert.equals(false, (await session.refreshRivalTrade(ID, wallet, DAY1)).ok);
+        assert.equals(0, wallet.spent);
+        assert.equals(2, nationOf(internals._rivals).tradeCount);
+        assert.equals(true, session.previewRivalTradeRefresh(0, DAY1).free);
+
+        const fresh = new GameSession();
+        fresh.setServerRivalRefresh(async () => { called += 1; return { ok: false, reason: 'offline' }; });
+        assert.equals(false, (await fresh.refreshRivalTrade(ID, gemWallet(0), DAY1)).ok);
+        assert.equals(2, called);
+    });
+
     suite.test('GameSession 刷新令：無效刷新不消耗每日額度', async () => {
         const session = new GameSession();
         const wallet = gemWallet(0);

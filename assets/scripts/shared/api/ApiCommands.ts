@@ -60,6 +60,8 @@ export const API_COMMANDS = Object.freeze({
     'reward.pity.redeem': { kind: 'cmd', revGuard: false, tier: 'A' },
     /** 舊保底搬到伺服器（PROG-2-12542）：只在伺服器執行，每池只收一次；本機不註冊 */
     'reward.importLegacyPity': { kind: 'cmd', revGuard: false, tier: 'A' },
+    /** 通商節鉞刷新令（PROG-2-12550）：免費次數與玉璧扣款由伺服器決定，離線不可用 */
+    'rival.refreshTrade': { kind: 'cmd', revGuard: false, tier: 'A' },
     // 劇情（劇情演出 Base 規格 §11；STY-M 最小版）
     'story.trigger': { kind: 'cmd', revGuard: false, tier: 'B' },
     'story.choose': { kind: 'cmd', revGuard: false, tier: 'B' },
