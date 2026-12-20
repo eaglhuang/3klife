@@ -1,0 +1,50 @@
+---
+doc_id: doc_task_6427
+id: PROG-2-12570
+task_id: PROG-2-12570
+title: "學府訓練失敗率改連續曲線（去除精力30/70跳變）"
+priority: P1
+phase: M0
+created: 2026-12-20
+created_by_agent: claude-code-haiku-5-5
+owner: claude-code-haiku-5-5
+status: open
+type: implementation
+depends: []
+notes: "2026-12-20 | 狀態: open | 驗證: pending | 變更: 開卡（學府對齊賽馬娘，使用者最高優先） | 阻塞: 無"
+---
+# [PROG-2-12570] 學府訓練失敗率改連續曲線（去除精力30/70跳變）
+
+## 基本資訊
+| 欄位 | 值 |
+|---|---|
+| 卡號 | PROG-2-12570 |
+| 優先級 | P1 |
+| 開單時間 | 2026-12-20 |
+| 負責 Agent | claude-code-haiku-5-5 |
+| 狀態 | open |
+| 完成度 | 0% |
+| 完成時間 | — |
+| 關聯卡號 | [PROG-2-12571](PROG-2-12571.md)、[PROG-2-12572](PROG-2-12572.md) |
+
+## 開單原因
+學府訓練失敗率目前以精力分段（>70 為 0%、30～70 線性、<30 另一段），在精力 70 與 30 兩處有跳變。改為單一連續曲線：精力越低失敗率越高，精力 >70 仍為 0。參數以常數標 provisional。
+
+## 完整描述
+- assets/scripts/core/systems/nurture/AcademyTrainingEngine.ts
+
+## 如何驗證
+1. failureRateForVigor 在 0～100 全區間連續、單調不增，相鄰精力點無跳變；精力 >70 為 0；精力 0 約 60%
+
+## 建議作法
+- 待補：依任務類型補上最小可執行步驟。
+
+## 相關聯任務卡
+- [PROG-2-12571](PROG-2-12571.md)
+- [PROG-2-12572](PROG-2-12572.md)
+
+## 交付物
+- assets/scripts/core/systems/nurture/AcademyTrainingEngine.ts
+
+## 備註
+- 2026-12-20 | 狀態: open | 驗證: pending | 變更: 開卡（學府對齊賽馬娘，使用者最高優先） | 阻塞: 無
