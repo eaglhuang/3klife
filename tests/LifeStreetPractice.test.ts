@@ -146,27 +146,31 @@ export function createLifeStreetPracticeSuite(): TestSuite {
         assert.isTrue(later.ok);
     });
 
-    suite.test('每日上限：單一武將達上限後友誼為 0，台詞改 capped；換天恢復', () => {
+    suite.test('每季上限：單一武將達上限後友誼為 0，台詞改 capped；換天不恢復，換季恢復', () => {
+        const capData: StreetPracticeData = { ...ALWAYS, join: { ...ALWAYS.join, seasonCapPerGeneral: 6 } };
+        const cc = (dayKey: number, slot: number, seasonIndex = 1) => ({ time: { dayKey, hourSlot: slot, seasonIndex }, generalProfile: gProf, entryMap: ENTRIES, data: capData });
         let s = emptyPracticeJoinState();
         let total = 0;
         let hitCap = false;
         for (let slot = 1; slot <= 7; slot += ALWAYS.join.cooldownSlots) {
-            const r = joinPractice(s, mk({}), 'g1', sid, ctx(1, slot));
+            const r = joinPractice(s, mk({}), 'g1', sid, cc(1, slot));
             assert.isTrue(r.ok);
             total += r.friendshipDelta;
             s = r.state;
             if (r.friendshipDelta === 0) { hitCap = true; assert.equals(PRACTICE_LINE_KEYS.capped, r.lineKey); assert.isTrue(r.capped); }
         }
-        assert.isTrue(total <= ALWAYS.join.dailyCapPerGeneral, `總友誼 ${total}`);
-        assert.equals(ALWAYS.join.dailyCapPerGeneral, total);
+        assert.equals(capData.join.seasonCapPerGeneral, total);
         assert.isTrue(hitCap);
-        const nextDay = joinPractice(s, mk({}), 'g1', sid, ctx(2, 3));
-        assert.equals(ALWAYS.join.friendBase, nextDay.friendshipDelta);
+        const nextDay = joinPractice(s, mk({}), 'g1', sid, cc(2, 3));
+        assert.equals(0, nextDay.friendshipDelta);
         assert.equals(2, nextDay.state.dayKey);
+        const nextSeason = joinPractice(nextDay.state, mk({}), 'g1', sid, cc(2, 5, 2));
+        assert.equals(ALWAYS.join.friendBase, nextSeason.friendshipDelta);
+        assert.equals(2, nextSeason.state.seasonIndex);
     });
 
     suite.test('每日總上限與熟練上限：多位武將合計不超過', () => {
-        const tiny: StreetPracticeData = { ...ALWAYS, join: { ...ALWAYS.join, dailyCapTotal: 3, expDailyCap: 3 } };
+        const tiny: StreetPracticeData = { ...ALWAYS, join: { ...ALWAYS.join, seasonCapTotal: 3, expDailyCap: 3 } };
         const c = (slot: number) => ({ ...ctx(1, slot), data: tiny });
         let s = emptyPracticeJoinState();
         const r1 = joinPractice(s, mk({}), 'g1', sid, c(3)); s = r1.state;
@@ -184,8 +188,9 @@ export function createLifeStreetPracticeSuite(): TestSuite {
         const back = normalizePracticeJoinState(JSON.parse(JSON.stringify(s)));
         assert.equals(JSON.stringify(s), JSON.stringify(back));
         assert.isFalse(isEmptyPracticeJoinState(back));
-        const dirty = normalizePracticeJoinState({ dayKey: -1, friendToday: { a: -2, b: 1.5, c: 3 }, expToday: 'x', lastJoin: { k: 'z', m: 7 } });
+        const dirty = normalizePracticeJoinState({ dayKey: -1, seasonIndex: 'x', friendToday: { a: -2, b: 1.5, c: 3 }, expToday: 'x', lastJoin: { k: 'z', m: 7 } });
         assert.equals(0, dirty.dayKey);
+        assert.equals(0, dirty.seasonIndex);
         assert.equals(3, dirty.friendToday.c);
         assert.equals(undefined, dirty.friendToday.a);
         assert.equals(7, dirty.lastJoin.m);
