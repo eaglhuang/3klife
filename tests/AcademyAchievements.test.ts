@@ -273,7 +273,7 @@ export function createAcademyAchievementsSuite(): TestSuite {
         let wins = 0;
         for (const exam of Object.keys(ACADEMY_RIVAL_RULES.exams) as AcademyRivalExam[]) {
             const rivalScore = rivalScoreAtRound(school, 1, exam);
-            const res = resolveRivalExam(school, 1, exam, rivalScore + 10);
+            const res = resolveRivalExam(school, 1, exam, rivalScore + 10, () => 0.5);
             if (res && res.outcome === 'win') wins++;
         }
         assert.equals(Object.keys(ACADEMY_RIVAL_RULES.exams).length, wins, '期中期末都該能贏');
