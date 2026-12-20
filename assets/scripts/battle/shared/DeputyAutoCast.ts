@@ -52,3 +52,45 @@ export function deputyShouldFire(personality: DeputyPersonality, ctx: DeputyAuto
             return false;
     }
 }
+
+/** 單位副將的施放進度（「各放一次」旗標） */
+export interface DeputyCastProgress {
+    ultimateDone: boolean;
+    tacticDone: boolean;
+}
+
+export type DeputyUltimateResult = 'applied' | 'unavailable' | 'retry';
+export type DeputyTacticResult = 'ok' | 'none' | 'cooling' | 'failed' | 'locked';
+
+export interface DeputyCastHooks {
+    /** 嘗試放奧義：applied=放出去了；unavailable=這招放不出（未實作等），不用再試；retry=現在不行，之後再試 */
+    castUltimate(): DeputyUltimateResult;
+    /** 嘗試放戰法（底排主動技入口的回傳值） */
+    castTactic(): DeputyTacticResult;
+}
+
+/**
+ * 單一副將的一次檢查：時機到了才放，已放的不重放，放不出的留到之後回合補放。
+ * 回傳這次實際放出的招數。
+ */
+export function stepDeputyAutoCast(
+    progress: DeputyCastProgress,
+    personality: DeputyPersonality,
+    ctx: DeputyAutoCastContext,
+    seedKey: string,
+    hooks: DeputyCastHooks,
+): number {
+    if ((progress.ultimateDone && progress.tacticDone) || !deputyShouldFire(personality, ctx, seedKey)) return 0;
+    let used = 0;
+    if (!progress.ultimateDone) {
+        const r = hooks.castUltimate();
+        if (r === 'applied') { progress.ultimateDone = true; used += 1; }
+        else if (r === 'unavailable') progress.ultimateDone = true;
+    }
+    if (!progress.tacticDone) {
+        const r = hooks.castTactic();
+        if (r === 'ok') { progress.tacticDone = true; used += 1; }
+        else if (r === 'none') progress.tacticDone = true;
+    }
+    return used;
+}
