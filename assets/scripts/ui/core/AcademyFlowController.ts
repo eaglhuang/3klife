@@ -104,6 +104,8 @@ import { stageModel, type StageInput } from './AcademyStageView';
 import { academySessionExtraOf } from './AcademySessionExtra';
 import type { AcademySessionExtra } from '../coreux/AcademySessionPageModel';
 import { ACADEMY_INTERRUPT_OPTION_SLOTS, academyInterruptView, isChoiceInterrupt } from './AcademyInterruptView';
+import { ACADEMY_EVENT_BUTTONS } from './AcademyEventView';
+import { ACADEMY_POPUP_DEFAULT_FLAGS, academyEventPickOption, academyEventPopupView, academyMidtermPopupView, academyPopupKind, type AcademyPopupKind } from './AcademyPopupWire';
 import { ACADEMY_GROWTH_RULES, clampMood } from '../../core/systems/nurture/AcademyGrowthRules';
 import { settleSupportBondStep, type SupportBondMentor } from '../../core/systems/nurture/AcademySupportBondChain';
 import { SUPPORT_MENTOR_UID_PREFIX } from '../../core/systems/SupportCardMentorBridge';
@@ -264,6 +266,10 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     onChanged?(): void;
     /** PROG-2-9190 打斷點彈窗宿主（學府打斷宿主，見 academy-interrupt-screen）；沒有時用修業畫面的占位框 */
     mountInterruptHost?(bindings: AcademyButtonBinding[]): Promise<H>;
+    /** PROG-2-12595：季事件三選項彈窗宿主；沒掛或 ACADEMY_EVENT_POPUP_ENABLED 關閉時仍走打斷彈窗 */
+    mountEventHost?(bindings: AcademyButtonBinding[]): Promise<H>;
+    /** PROG-2-12595：期中專用畫面宿主；沒掛或 ACADEMY_MIDTERM_SCREEN_ENABLED 關閉時仍走打斷彈窗 */
+    mountMidtermHost?(bindings: AcademyButtonBinding[]): Promise<H>;
     /** 戰法顯示名（tactic-library，查無回 undefined）；打斷彈窗的戰法選項用 */
     tacticName?(id: string): string | undefined;
     /** PROG-2-9183：期中、弱冠打斷結算後呼叫，傳結算前後快照與先祖教官名 */
@@ -404,6 +410,11 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _interruptHost: H | null = null;
     /** 打斷彈窗中玩家點選、尚未確認的選項（選擇型才會用到） */
     private _interruptPick: string | null = null;
+    /** PROG-2-12595：季事件彈窗／期中畫面宿主（沒掛就為 null） */
+    private _eventHost: H | null = null;
+    private _midtermHost: H | null = null;
+    /** 這一輪打斷點是否由季事件彈窗或期中畫面接手（接手時占位框不顯示） */
+    private _popupActive = false;
     /** 已點選、等第二下確認的課程 */
     private _selected: AcademyStatKey | null = null;
     /** 入學時選的課程偏向（家學解鎖才生效） */
@@ -537,6 +548,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._enrollHost = await this._deps.mountEnrollHost(enrollBindings);
         this._sessionHost = await this._deps.mountSessionHost(sessionBindings);
         if (this._deps.mountInterruptHost) this._interruptHost = await this._deps.mountInterruptHost(interruptBindings);
+        if (this._deps.mountEventHost) this._eventHost = await this._deps.mountEventHost(ACADEMY_EVENT_BUTTONS.map((b) => ({ buttonId: b.buttonId, handler: () => { void this.pickEventPopup(b.index); } })));
+        if (this._deps.mountMidtermHost) this._midtermHost = await this._deps.mountMidtermHost(interruptBindings);
         if (this._deps.mountProgressReviewHost) this._reviewHost = await this._deps.mountProgressReviewHost(reviewBindings);
         if (this._deps.mountSupportFormationHost) this._formationHost = await this._deps.mountSupportFormationHost(formationBindings);
         if (this._deps.mountTacticReplaceHost) this._replaceHost = await this._deps.mountTacticReplaceHost(replaceBindings);
@@ -585,7 +598,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._formation = null;
         this._replace = null;
         this._summerEventOpen = false;
-        for (const extra of [this._reviewHost, this._formationHost, this._replaceHost, this._summerEventHost]) if (extra) extra.node.active = false;
+        for (const extra of [this._reviewHost, this._formationHost, this._replaceHost, this._summerEventHost, this._eventHost, this._midtermHost]) if (extra) extra.node.active = false;
+        this._popupActive = false;
         this._selected = null;
         this._deps.stage?.stop();
     }
@@ -1259,9 +1273,13 @@ export class AcademyFlowController<H extends AcademyHostLike> {
      * 沒掛宿主時不做事，修業畫面的占位框（acInterruptBox）負責顯示。
      */
     private _refreshInterrupt(): void {
+        const snap = this._snapshot();
+        if (this._refreshPopupHost(snap)) {
+            if (this._interruptHost) this._interruptHost.node.active = false;
+            return;
+        }
         const host = this._interruptHost;
         if (!host) return;
-        const snap = this._snapshot();
         // 校內事件的選擇由修業畫面的 A／B 按鈕處理（acGimmickBox），不走彈窗宿主；季事件彈窗現已帶兩個選項（PROG-2-11287），照常顯示
         const sessionEvent = snap?.pendingInterrupt === 'SCHOOL_EVENT' || snap?.pendingInterrupt === 'GAMBLE_EVENT';
         if (this._mode !== 'interrupt' || !snap || !snap.pendingInterrupt || sessionEvent) {
@@ -1283,6 +1301,50 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._deps.bringToFront(host);
     }
 
+    /** PROG-2-12595：季事件彈窗或期中畫面接手時回 true；未接手（旗標關、沒掛宿主、非這兩種打斷）回 false，走原打斷路徑 */
+    private _refreshPopupHost(snap: Readonly<AcademyStateSnapshot> | null): boolean {
+        const shown = this._mode === 'interrupt' && !!snap && !!snap.pendingInterrupt;
+        if (!shown) this._interruptPick = null;
+        const kind: AcademyPopupKind = snap && shown ? academyPopupKind(snap.pendingInterrupt, ACADEMY_POPUP_DEFAULT_FLAGS) : 'interrupt';
+        const child = snap ? this._deps.roster().find((g) => g.id === snap.childId) : undefined;
+        const eventView = kind === 'event' && snap && this._eventHost
+            ? academyEventPopupView(snap, this._lookup, child?.name ?? '')
+            : null;
+        const eventShown = this._eventHost !== null && eventView !== null;
+        const midtermShown = kind === 'midterm' && snap !== null && this._midtermHost !== null;
+        if (eventShown && this._eventHost && eventView) {
+            this._deps.apply(this._eventHost, eventView);
+            this._eventHost.node.active = true;
+            this._deps.bringToFront(this._eventHost);
+        } else if (this._eventHost) {
+            this._eventHost.node.active = false;
+        }
+        if (midtermShown && snap && this._midtermHost) {
+            if (this._interruptPick !== null && snap.interruptOptions.indexOf(this._interruptPick) < 0) this._interruptPick = null;
+            this._deps.apply(this._midtermHost, academyMidtermPopupView(snap, this._lookup, this._interruptPick));
+            this._midtermHost.node.active = true;
+            this._deps.bringToFront(this._midtermHost);
+        } else if (this._midtermHost) {
+            this._midtermHost.node.active = false;
+        }
+        this._popupActive = eventShown || midtermShown;
+        return this._popupActive;
+    }
+
+    /** 占位框是否要讓位：有打斷宿主或彈窗／期中畫面接手時為 true */
+    private _interruptHosted(): boolean {
+        return this._interruptHost !== null || this._popupActive;
+    }
+
+    /** PROG-2-12595：季事件彈窗的選項鈕；點了就結算該選項（三選項彈窗沒有確認鈕） */
+    public async pickEventPopup(index: number): Promise<void> {
+        const snap = this._snapshot();
+        if (this._mode !== 'interrupt' || !snap || snap.pendingInterrupt !== 'SEASON_EVENT') return;
+        const option = academyEventPickOption(snap.interruptOptions, index);
+        if (option === null) return;
+        await this.resolveInterrupt(option);
+    }
+
     private _refreshSession(): void {
         const snap = this._snapshot();
         if (!this._sessionHost || !snap) return;
@@ -1290,7 +1352,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const onboardHint = this._onboardingHint(snap);
         const view = sessionView({
             snapshot: snap, childName: child?.name ?? snap.childId, mode: this._mode, settle: this._settle,
-            notice: this._notice, pickedCards: this._picked, interruptHosted: this._interruptHost !== null,
+            notice: this._notice, pickedCards: this._picked, interruptHosted: this._interruptHosted(),
             tacticName: (id) => this._deps.tacticName?.(id),
             guideStep: this._guideStep(snap),
             guideSkipAsk: this._guideSkipAsk,
@@ -2227,7 +2289,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const child = this._deps.roster().find((g) => g.id === snap.childId);
         const view = sessionView({
             snapshot: snap, childName: child?.name ?? snap.childId, mode: this._mode, settle: this._settle,
-            notice: this._notice, pickedCards: this._picked, interruptHosted: this._interruptHost !== null,
+            notice: this._notice, pickedCards: this._picked, interruptHosted: this._interruptHosted(),
             tacticName: (id) => this._deps.tacticName?.(id),
             lineText: this._line, shop: this._shop,
             prayer: this._prayer?.panel ? { view: this._prayer.view, plan: this._prayer.plan } : null,
