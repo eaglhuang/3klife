@@ -7,7 +7,7 @@
  * 縮放與懲罰上限：純函式，截斷與縮放都寫進 trace，方便稽核。
  */
 import { weightedPick, weightedTotal, type WeightedEntry } from '../foundation/WeightedTable';
-import type { RandomSource, RngSessionState } from '../foundation/DeterministicRng';
+import { deriveRngSeed, type RandomSource, type RngSessionState } from '../foundation/DeterministicRng';
 import type {
     RewardAmount, RewardBundleDef, RewardDrawSlotDef, RewardEffectDef, RewardEntryDef, RewardPityDef, RewardPitySoftDef, RewardPoolDef,
 } from './RewardConfig';
@@ -426,4 +426,16 @@ export function planBundle(bundle: RewardBundleDef): RewardPlanItem[] {
 /** 機率公開用：各等階命中機率（不計保底；不用亂數，客戶端可呼叫） */
 export function tierProbabilities(pool: RewardPoolDef): Array<{ tier: string; probability: number }> {
     return poolDistribution(pool, {}, { applyLadders: false }).tiers.map((t) => ({ tier: t.tier, probability: t.baseRate }));
+}
+
+/** 獎勵抽獎取種子的用途名（SRV-01 第 6.1 節第 2 條；PROG-2-12492） */
+export const REWARD_SEED_PURPOSE = 'reward';
+const REWARD_ROLL_SEED_DOMAIN = '3klife.rewardRoll.v1';
+
+/**
+ * 由一個 uint32 種子（預發或本機推導）導出這次抽取的亂數會話種子。
+ * 客戶端與伺服器重演共用：同一個種子必抽出同一個結果（PROG-2-12492）。
+ */
+export function rewardRollSeedHex(seed: number): string {
+    return deriveRngSeed(REWARD_ROLL_SEED_DOMAIN, 'seed', seed);
 }

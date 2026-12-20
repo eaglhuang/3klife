@@ -115,6 +115,11 @@ export interface RewardPoolDef {
     /** 允許的來源種類；空陣列＝不限（憑證核對由來源種類白名單做，規格 §11.2） */
     sources: string[];
     presentation: RewardPresentationDef;
+    /**
+     * 企劃標記：會出稀有物品的獎池，離線用完伺服器預發種子時改為需要連線，不用本機推導種子
+     * （SRV-01 doc_spec_1609 第 6.1 節第 5 條；使用者 2026-12-18 選定；PROG-2-12492）。預設 false。
+     */
+    requiresIssuedSeed: boolean;
 }
 
 /** 懲罰上限（規格 §4 規則 5）：每種貨幣單次最多扣多少；截斷記入 trace */
@@ -343,6 +348,7 @@ function normalizePool(raw: unknown): RewardPoolDef | null {
         rules: strList(raw.rules),
         sources: strList(raw.sources),
         presentation: normalizePresentation(raw.presentation),
+        requiresIssuedSeed: raw.requiresIssuedSeed === true,
     };
 }
 

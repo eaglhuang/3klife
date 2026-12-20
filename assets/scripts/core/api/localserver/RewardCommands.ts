@@ -23,10 +23,10 @@ import {
     findBundle, findPool, type RewardBundleDef, type RewardConfigV1, type RewardEffectDef, type RewardPoolDef, type RewardPresentationDef,
 } from '../../../shared/reward/RewardConfig';
 import {
-    capLoss, emptyRewardMeta, planBundle, REWARD_GRANT_LIMIT, rollPool, scaleEffect,
+    capLoss, emptyRewardMeta, planBundle, REWARD_GRANT_LIMIT, REWARD_SEED_PURPOSE, rewardRollSeedHex, rollPool, scaleEffect,
     type RewardMeta, type RewardPlanItem,
 } from '../../../shared/reward/RewardRules';
-import type { HandlerOutcome, LocalApiAdapter } from './LocalApiAdapter';
+import type { HandlerContext, HandlerOutcome, LocalApiAdapter } from './LocalApiAdapter';
 import type { WalletAuthority } from './WalletCommands';
 
 /** 權威端的獎勵狀態存放 port：單機由 GameSession 實作（存檔欄位 rewardMeta）；連線時由伺服器取代 */
@@ -184,6 +184,17 @@ function presentationOf(def: RewardPresentationDef): RewardGrantResult['presenta
     return { type: def.type, args: { ...def.args }, skippable: def.skippable };
 }
 
+/**
+ * 從種子池取這次抽取的種子；沒掛種子池回 null（維持舊行為）。
+ * 種子池回需要連線（企劃標記 requiresIssuedSeed 的獎池用完預發種子，或還沒領過）→ E706（SRV-01 第 6.1 節第 5 條）。
+ */
+function drawRollSeed(ctx: HandlerContext, pool: RewardPoolDef): number | null {
+    if (!ctx.drawSeed) return null;
+    const peek = ctx.drawSeed(REWARD_SEED_PURPOSE, { requiresIssued: pool.requiresIssuedSeed });
+    if (!peek.ok) throw new ApiError('ONLINE_ONLY', `獎池 ${pool.id} 要用伺服器發的種子，請先連線`);
+    return peek.seed;
+}
+
 function defaultEntropy(): string {
     return `${Date.now()}:${Math.random()}:${Math.random()}`;
 }
@@ -289,7 +300,7 @@ export function registerRewardCommands(adapter: LocalApiAdapter, getPorts: () =>
         authorityOf().setMeta({ ...meta, ...extra, v: 1, seq: meta.seq + 1, grants });
     };
 
-    adapter.register('reward.roll', async (args) => {
+    adapter.register('reward.roll', async (args, ctx) => {
         rejectExtra(args, ROLL_ARGS);
         const poolId = requireText(args.poolId, 'poolId');
         const grantKey = requireText(args.grantKey, 'grantKey');
@@ -307,7 +318,11 @@ export function registerRewardCommands(adapter: LocalApiAdapter, getPorts: () =>
         if (!isPoolOpen(pool)) throw new ApiError('REWARD_POOL_CLOSED', `獎池 ${poolId} 未開放`);
         requireSourceAllowed(pool.sources, source);
 
-        const base = meta.rng ?? { seedHex: deriveRngSeed((getPorts().entropy ?? defaultEntropy)(), 'reward-session'), stepIndex: 0 };
+        // 掛了種子池：這次抽取用一個 reward 種子（PROG-2-12492）；沒掛：沿用存檔裡的亂數會話
+        const seeded = drawRollSeed(ctx, pool);
+        const base = seeded !== null
+            ? { seedHex: rewardRollSeedHex(seeded), stepIndex: 0 }
+            : meta.rng ?? { seedHex: deriveRngSeed((getPorts().entropy ?? defaultEntropy)(), 'reward-session'), stepIndex: 0 };
         const session = DeterministicRngSession.restore(base);
         const rolled = rollPool(pool, count, session, meta.pity);
         const settled = await settle(rolled.items, poolId, source, null);
@@ -316,7 +331,7 @@ export function registerRewardCommands(adapter: LocalApiAdapter, getPorts: () =>
             grantId, grantKey, kind: 'pool', refId: poolId, plan: settled.lines, settled: true, overflow: settled.overflow,
             presentation: presentationOf(pool.presentation), pity: pityView(pool, rolled.pity), pities: pityViewsOf(pool, rolled.pity), replayed: false,
         };
-        commit(meta, grantKey, 'pool', poolId, result, { rng: session.snapshot(), pity: rolled.pity });
+        commit(meta, grantKey, 'pool', poolId, result, seeded !== null ? { pity: rolled.pity } : { rng: session.snapshot(), pity: rolled.pity });
         const events = [
             ...settled.events,
             { evt: 'reward.granted', data: { grantId, kind: 'pool', refId: poolId, source, presentation: result.presentation } },
