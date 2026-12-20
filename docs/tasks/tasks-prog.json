@@ -25110,7 +25110,7 @@
       "title": "店內全身小人圖載入，缺圖退回小圓點（先用現有 Q 版圖）",
       "owner": "ClaudeCode_claude-sonnet-5-5",
       "priority": "P1",
-      "status": "open",
+      "status": "in-progress",
       "type": "implementation",
       "phase": "M0",
       "created": "2026-12-20",
