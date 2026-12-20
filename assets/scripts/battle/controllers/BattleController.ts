@@ -34,6 +34,8 @@ import { type BattleSkillProfile, isBattleSkillImplemented, resolveBattleSkillPr
 import { BattleSkillSourceTranslator } from '../skills/adapters/BattleSkillSourceTranslator';
 import { BattleSkillDispatcher, type GeneralSkillCastOptions } from '../runtime/BattleSkillDispatcher';
 import { battleSkillDisplayName } from '../../shared/BattleSkillPresentation';
+import { deputyShouldFire, type DeputyPersonality } from '../shared/DeputyAutoCast';
+import { offlinePersonalityOf } from '../../core/systems/OfflinePersonalityBehavior';
 import { buildUltimateSkills, findAncestorSignatureSkillId, findUltBasePowerTable, findUltimateBattleSkillId, findUltimateDamageDef, findUltimateSpecialRule, findUltimateTeamHealMissingRatio, findUltimateFamily, findUltimateVitalityCostPct } from '../views/BattleSceneLoader';
 import { BattleFlowStateMachine } from './BattleFlowStateMachine';
 import { BattleRuntimeOrchestrator } from '../orchestrators/BattleRuntimeOrchestrator';
@@ -393,6 +395,7 @@ export class BattleController {
     this.turnManager.resetForBattle();
     this.supportCooldowns.reset();
     this.supportActiveDefs.clear();
+    this.deputyAuto.clear();
     this.tileBuffLifecycleManager.resetForBattle();
     this.unitSpawner.resetForBattle();
     this.pendingAdvanceTurnResult = null;
@@ -833,6 +836,83 @@ export class BattleController {
       sourceType: SkillSourceType.SeedTactic,
     });
     return 'ok';
+  }
+
+  // ── 副將依個性自動施放（PROG-2-12597）──────────────────────────────────────
+  private deputyAuto = new Map<'staff' | 'logistics', {
+    id: string;
+    personality: DeputyPersonality;
+    seedKey: string;
+    ultimate: { skillId: string; ultimateId: string } | null;
+    ultimateDone: boolean;
+    tacticDone: boolean;
+  }>();
+
+  /**
+   * 登記兩位副將（參謀官 staff、後勤官 logistics）的自動施放資料。可重複呼叫：同一位武將不重置「已放」旗標。
+   * 威力用原值（不加成、不耗 SP）；奧義取第一個已解鎖奧義，戰法走底排主動技（activateSupportSkill）。
+   */
+  public configureDeputyAutoCast(
+    deputies: Partial<Record<'staff' | 'logistics', { id: string } | null | undefined>>,
+  ): void {
+    const commanderId = this.state.playerGeneral?.id ?? '';
+    for (const role of ['staff', 'logistics'] as const) {
+      const g = deputies[role] as (Record<string, unknown> & { id: string }) | null | undefined;
+      if (!g) { this.deputyAuto.delete(role); continue; }
+      const prev = this.deputyAuto.get(role);
+      if (prev && prev.id === g.id) continue;
+      const ultimate = buildUltimateSkills(g as unknown as GeneralUnit)[0];
+      this.deputyAuto.set(role, {
+        id: g.id,
+        personality: offlinePersonalityOf(g as unknown as Parameters<typeof offlinePersonalityOf>[0]),
+        seedKey: `${commanderId}:${g.id}:${role}`,
+        ultimate: ultimate ? { skillId: ultimate.skillId, ultimateId: ultimate.ultimateId ?? '' } : null,
+        ultimateDone: !ultimate,
+        tacticDone: false,
+      });
+    }
+  }
+
+  /** 檢查兩位副將是否到了施放時機；回傳這次實際放出的招數。每回合開頭與登記後各呼叫一次 */
+  public runDeputyAutoCast(): number {
+    const commander = this.state.playerGeneral;
+    if (this.deputyAuto.size === 0 || !commander || commander.isDead() || !this.canUsePlayerSkills()) return 0;
+    const ctx = {
+      turn: services().battle.getSnapshot().turn,
+      commanderHpRatio: commander.maxHp > 0 ? commander.currentHp / commander.maxHp : 1,
+    };
+    let used = 0;
+    for (const [role, entry] of this.deputyAuto) {
+      if ((entry.ultimateDone && entry.tacticDone) || !deputyShouldFire(entry.personality, ctx, entry.seedKey)) continue;
+      const target = pickDelegateSkillTarget(this.livingUnitsOf(Faction.Enemy));
+      if (!entry.ultimateDone && entry.ultimate && target) {
+        const { skillId, ultimateId } = entry.ultimate;
+        if (!isBattleSkillImplemented(skillId)) {
+          entry.ultimateDone = true;
+        } else {
+          const result = this.castBattleSkill(Faction.Player, {
+            battleSkillId: skillId,
+            ultimateId,
+            targetMode: resolveBattleSkillTargetMode(skillId, BattleSkillTargetMode.EnemyAll),
+            targetUnitUid: target,
+          }, SkillSourceType.Ultimate);
+          if (result.applied) {
+            entry.ultimateDone = true;
+            used += 1;
+            services().event.emit(EVENT_NAMES.GeneralSkillUsed, {
+              faction: Faction.Player, skillName: skillId, skillId, sourceType: SkillSourceType.Ultimate,
+              ...(ultimateId ? { ultimateId } : {}),
+            });
+          }
+        }
+      }
+      if (!entry.tacticDone) {
+        const outcome = this.activateSupportSkill(role, target);
+        if (outcome === 'ok') { entry.tacticDone = true; used += 1; }
+        else if (outcome === 'none') entry.tacticDone = true;
+      }
+    }
+    return used;
   }
 
   /** 委任：就緒的主動技由自動流程代按，條件與手動相同（就緒才放，不無視冷卻；規格 §8.1.3） */
@@ -2322,6 +2402,7 @@ export class BattleController {
     this.maybeArriveAlly(svc.battle.getSnapshot().turn);
     this.tileBuffLifecycleManager.spawnTileBuffsForTurn();
     this.publishEnemyIntent();
+    this.runDeputyAutoCast();
   }
 
   private commitBattleResult(result: BattleResult): BattleResult {
