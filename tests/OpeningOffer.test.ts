@@ -115,15 +115,19 @@ export function createOpeningOfferSuite(): TestSuite {
         assert.equals(table.offers[0].id, session.nextOpeningOffer(table, false)?.id);
         assert.equals(null, session.nextOpeningOffer(table, true));
         assert.equals(true, session.resolveOpeningOffer(table, table.offers[0].id, 'declined'));
-        assert.equals(table.offers[1].id, session.nextOpeningOffer(table, false)?.id);
+        // 第 12 版修錯 7：同一季婉拒就結束，不接第二封
+        assert.equals(null, session.nextOpeningOffer(table, false), '同一季不再來信');
 
         const fields = (session as any).lifespanSaveFields();
-        assert.equals(JSON.stringify({ declined: [table.offers[0].id], purchased: [] }), JSON.stringify(fields.openingOffers));
+        const season = (session as any)._clock.state.totalSeasonsElapsed;
+        assert.equals(JSON.stringify({ declined: [table.offers[0].id], purchased: [], declinedSeason: season }), JSON.stringify(fields.openingOffers));
 
         const reloaded = new GameSession();
         (reloaded as any)._leadGeneralId = 'cao-cao';
         reloaded.restoreLifespanState(fields as any);
-        assert.equals(table.offers[1].id, reloaded.nextOpeningOffer(table, false)?.id);
+        assert.equals(null, reloaded.nextOpeningOffer(table, false), '讀檔後同一季仍不再來信');
+        (reloaded as any)._clock._state.totalSeasonsElapsed = season + 1;
+        assert.equals(table.offers[1].id, reloaded.nextOpeningOffer(table, false)?.id, '下一季才來第二封');
     });
 
     suite.test('GameSession：沒有紀錄時存檔不寫欄位', () => {

@@ -254,11 +254,7 @@
       "name": "市井大街",
       "district": "market",
       "sceneId": "mkt_street",
-      "skills": [
-        "trading",
-        "street_stall",
-        "snacks"
-      ],
+      "skills": [],
       "functionIds": [],
       "status": "open",
       "adjacent": [
@@ -271,7 +267,10 @@
       "district": "market",
       "sceneId": "mkt_grocery",
       "skills": [
-        "tofu"
+        "tofu",
+        "trading",
+        "snacks",
+        "street_stall"
       ],
       "functionIds": [],
       "status": "open",

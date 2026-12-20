@@ -1,0 +1,12 @@
+{
+ "schema": "greet.v1",
+ "generalId": "sun-li",
+ "lines": {
+  "greet_friend": [
+   "老朋友，你來了！有話直說，我不繞彎。"
+  ],
+  "greet_friend_busy": [
+   "事要緊，你先辦，我先走了。"
+  ]
+ }
+}

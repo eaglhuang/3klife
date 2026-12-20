@@ -8,6 +8,7 @@ import { TestSuite, assert } from './TestRunner';
 import { skillPopupArtTexturePath, hasSkillPopupArt } from '../assets/scripts/core/life/LifeSkillArtPaths';
 import { makeRng } from '../assets/scripts/core/life/LifeSeedRng';
 import { findSkillPlay, listSkillPlays } from '../assets/scripts/core/life/skillplay/SkillPlayRegistry';
+import { PART_ART } from '../assets/scripts/ui/life/cocos/SkillPlayPartArt';
 
 const ROOT = path.join(__dirname, '..');
 const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'resources', 'data', 'life-skill-catalog.json'), 'utf8')) as { skills: { id: string }[] };
@@ -97,6 +98,43 @@ export function createLifeSkillPlayAll52Suite(): TestSuite {
                 assert.isTrue(t >= limit - 0.001, `${e.def.skillId}（種子 ${seed}）閒置 ${t.toFixed(1)} 秒就結束，少於 ${limit} 秒`);
                 assert.isTrue(inst.finished(), `${e.def.skillId} 閒置最後一定會結束`);
             }
+        }
+    });
+
+    suite.test('主物件插圖（partSprite）：圖檔與 texture 子資產都在，且是原圖大小內的小圖（不塞大圖）', () => {
+        let n = 0;
+        for (const e of listSkillPlays()) {
+            for (const a of e.def.art) {
+                if (!a.partSprite) continue;
+                n += 1;
+                const png = path.join(ROOT, 'assets', 'resources', `${a.partSprite}.png`);
+                assert.isTrue(fs.existsSync(png), `${e.def.skillId}.${a.id} 圖檔存在`);
+                const meta = JSON.parse(fs.readFileSync(`${png}.meta`, 'utf8'));
+                const subs = Object.values(meta.subMetas ?? {}) as { name?: string; importer?: string }[];
+                assert.isTrue(subs.some((m) => m.name === 'texture' && m.importer === 'texture'), `${e.def.skillId}.${a.id} meta 有 texture 子資產`);
+                const buf = fs.readFileSync(png);
+                assert.isTrue(buf.readUInt32BE(16) <= 320 && buf.readUInt32BE(20) <= 320, `${e.def.skillId}.${a.id} 尺寸不超過 320`);
+            }
+        }
+        assert.isTrue(n >= 4, `至少 4 個主物件換圖（實際 ${n}）`);
+    });
+
+    suite.test('零件圖對應（PART_ART）：每個路徑都有圖檔與 texture meta、尺寸 ≤256，且圖案 id 在某個玩法裡真的用到', () => {
+        const used = new Set<string>();
+        for (const e of listSkillPlays()) { for (const a of e.def.art) used.add(a.shape); for (const c of e.def.controls) used.add(c.shape); }
+        const tints = ['none', 'item0', 'item1', 'item2', 'item3', 'item4', 'bad', 'gray'] as const;
+        for (const [shape, spec] of Object.entries(PART_ART)) {
+            assert.isTrue(used.has(shape as never), `${shape} 有玩法在用`);
+            for (const t of tints) {
+                const p = spec!.path({ value: 0.5, value2: 0, tint: t });
+                const png = path.join(ROOT, 'assets', 'resources', `${p}.png`);
+                assert.isTrue(fs.existsSync(png), `${shape}/${t} 圖檔存在：${p}`);
+                const meta = JSON.parse(fs.readFileSync(`${png}.meta`, 'utf8'));
+                assert.isTrue(Object.values(meta.subMetas ?? {}).some((m) => (m as { name?: string }).name === 'texture'), `${shape}/${t} meta 有 texture`);
+                const buf = fs.readFileSync(png);
+                assert.isTrue(buf.readUInt32BE(16) <= 256 && buf.readUInt32BE(20) <= 256, `${shape}/${t} 尺寸 ≤256`);
+            }
+            if (spec!.mode === 'under') assert.isDefined(spec!.overlay, `${shape} under 模式要有 overlay 向量`);
         }
     });
 

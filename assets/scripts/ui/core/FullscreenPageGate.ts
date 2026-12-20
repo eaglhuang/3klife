@@ -6,12 +6,13 @@
  * 從 qa 直入或修業入口進入時，三國日報與季報又先蓋住畫面。
  */
 
-/** 會蓋住大廳、需要整頁顯示的宿主（學府入學、修業、內政、出征編制）；名稱與 LobbyScene 掛載時的節點名一致 */
+/** 會蓋住大廳、需要整頁顯示的宿主（學府入學、修業、內政、出征編制、轉蛋）；名稱與 LobbyScene 掛載時的節點名一致 */
 export const FULLSCREEN_PAGE_NODE_NAMES: ReadonlySet<string> = new Set([
     'AcademyEnrollHost',
     'AcademySessionHost',
     'DomesticHost',
     'SortieSetupHost',
+    'GachaHost',
 ]);
 
 /** 全畫面頁開啟時要暫時隱藏的大廳浮層（首年目標面板、榮譽牆全頁與入口；入口名同 LobbyEntryButtons 的 HONOR_WALL_ENTRY_NODE_NAME） */
@@ -19,6 +20,7 @@ export const LOBBY_OVERLAY_NODE_NAMES: readonly string[] = [
     'Year1GoalsHost',
     'HonorWallHost',
     'HonorWallEntry',
+    'TodayThreeHost',
 ];
 
 export interface NamedActiveNode {
@@ -34,4 +36,55 @@ export function isFullscreenPageOpen(children: ReadonlyArray<NamedActiveNode>): 
 /** 節點名是否為需要監看的全畫面頁宿主 */
 export function isFullscreenPageNode(name: string): boolean {
     return FULLSCREEN_PAGE_NODE_NAMES.has(name);
+}
+
+/**
+ * 其他會蓋在大廳上的面板與彈窗（PROG-2-12383）：開著時首年目標卡、今天三件事小卡收起，武將登場小劇場延後。
+ * 與 FULLSCREEN_PAGE_NODE_NAMES 的差別：這些開著時不延後日報與季報。
+ * 新增面板時要把宿主名加進這裡、FULLSCREEN_PAGE_NODE_NAMES 或 LOBBY_BASE_NODE_NAMES 其中之一（測試會擋漏登記）。
+ */
+export const LOBBY_PANEL_NODE_NAMES: ReadonlySet<string> = new Set([
+    'AcademyGraduationHost', 'AcademyInterruptHost', 'AcademyProgressReviewHost', 'AcademySummerEventHost',
+    'AcademySupportFormationHost', 'AcademyTacticReplaceHost', 'BattleReviewHost', 'BloodlineMirrorAscensionHost',
+    'BloodlineMirrorAwakeningHost', 'BloodlineMirrorLoadingHost', 'BloodlineMirrorUnownedHost',
+    'BloodlineVignetteHost', 'BondingProposalHost', 'BondingSetupHost', 'CharacterDs3Host', 'ChildGrowthPopupHost',
+    'ClanShrineHost', 'DailyReportHost', 'DaughterRouteHost', 'DestinyPoolHost', 'DestinyShopHost',
+    'DuplicatePullPopupHost', 'EliteTroopCodexComposite', 'ExtremeTaskHost', 'FactorFeedbackHost',
+    'GeneralDetailComposite', 'GeneralDetailScreen', 'GeneralJournalHost', 'GeneralListPanel', 'GeneralVersionGalleryHost',
+    'GovernorHallHost', 'GraduationRecordHost', 'HallBoardHost', 'HonorWallHost', 'InitialShowcaseHost',
+    'ItemBagHost', 'JealousyPopupHost', 'JobChangeHost', 'JournalHubHost', 'KaimengHost', 'LineageMilestoneHost',
+    'LobbyLeaderboardComposite', 'LobbyMissionDetailDialogComposite', 'LobbyRankingBoardHost',
+    'MarriageProposalHost', 'MentorBorrowHost', 'MentorCardDetailHost', 'MentorHoldingsHost', 'MercenaryPanelHost',
+    'NurtureFlowHost', 'OathHallHost', 'OpeningIntroHost', 'OpeningOfferHost', 'PrisonerPopupHost', 'QuickSortieHost',
+    'RankUnlockPopupHost', 'RecruitHallHost', 'RedFaceShowcaseHost', 'RelationGraphHost', 'RetireReviewHost',
+    'RivalDiplomacyHost', 'SageOracleHost', 'SandtableTerritoryComposite', 'ScoutPanelHost', 'SeasonChronicleHost',
+    'SeasonEventHost', 'SeasonPassHost', 'SeasonReportComposite', 'ShopMainHost', 'SpiritCardDetailHost',
+    'SpiritCodexHost', 'SpiritFamilyOverviewHost', 'TournamentHost', 'UltimateCodexHost', 'WarehouseHost',
+    'WishAltarHost', 'YearEndCeremonyHost', 'YearReportHost', 'YouthPickHost',
+]);
+
+/** 大廳本體與常駐元件：不算面板，開著時目標卡照常顯示 */
+export const LOBBY_BASE_NODE_NAMES: ReadonlySet<string> = new Set([
+    'LobbyHallHost', 'LobbyMainHost', 'SeasonHudHost', 'CityHubHost', 'LeadSelectHost', 'DeckSelectHost',
+    'NetworkStatusHost', 'Year1GoalsHost', 'TodayThreeHost',
+    // 諸侯來訪宿主常駐啟用（排程掛在上面），開關的是它底下的面板，不能拿宿主判斷是否開著
+    'LordInteractionHost',
+]);
+
+/** 節點是否為會蓋住大廳的面板（含全畫面頁） */
+export function isLobbyPanelNode(name: string): boolean {
+    return FULLSCREEN_PAGE_NODE_NAMES.has(name) || LOBBY_PANEL_NODE_NAMES.has(name) || isUxPageNodeName(name);
+}
+
+/**
+ * coreux 新畫面（UxPage 撐滿畫面）節點名都以 Page 或 Panel 結尾（BagPage、WarehousePage、DiplomacyPage、MindMailboxPanel…），
+ * 新增時不用再登記名單；開著就算整頁開啟（第 12 版修錯 5：目標條浮在背包、倉庫、外交頁上面）。
+ */
+export function isUxPageNodeName(name: string): boolean {
+    return /(Page|Pages)$/.test(name) || name === 'MindMailboxPanel';
+}
+
+/** 任一面板（含全畫面頁）顯示中：首年目標卡要收起、小劇場要延後 */
+export function isLobbyPanelOpen(children: ReadonlyArray<NamedActiveNode>): boolean {
+    return children.some((child) => isLobbyPanelNode(child.name) && child.activeInHierarchy);
 }

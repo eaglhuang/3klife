@@ -21,7 +21,7 @@ const art: ArtPart[] = [
     { id: 'bg', slot: 'background', shape: 'pond', sprite: 'life/skill-art/popups/fishing', source: 'existing', fx: 0, fy: 0, fw: 1, fh: 1 },
     { id: 'lane', slot: 'target', shape: 'lane', source: 'vector', fx: 0.3, fy: 0.08, fw: 0.14, fh: 0.84 },
     { id: 'fish', slot: 'target', shape: 'fish_shadow', source: 'vector', fx: 0.32, fy: 0.08, fw: 0.1, fh: 0.12, missingArt: '魚影（小魚、大魚、鯉魚三種剪影，朝右）' },
-    { id: 'bobber', slot: 'tool', shape: 'bobber', source: 'vector', fx: 0.31, fy: 0.08, fw: 0.12, fh: 0.18, missingArt: '浮標（紅白，附釣線）' },
+    { id: 'bobber', slot: 'tool', shape: 'bobber', source: 'vector', partSprite: 'life/skill-art/play/bobber', fx: 0.31, fy: 0.08, fw: 0.12, fh: 0.18 },
     { id: 'ripple', slot: 'feedback', shape: 'ripple', source: 'vector', fx: 0.27, fy: 0.08, fw: 0.2, fh: 0.12, missingArt: '水波圈（三幀擴散）' },
     { id: 'catch', slot: 'target', shape: 'catch_gauge', source: 'vector', fx: 0.52, fy: 0.08, fw: 0.08, fh: 0.84 },
 ];
@@ -89,7 +89,7 @@ class FishingInstance implements SkillPlayInstance {
 
     view(): PlayView {
         const parts: PartState[] = [
-            { id: 'fish', dy: this.fish * 0.7 },
+            { id: 'fish', dy: this.fish * 0.7, tint: this.kind.id === 'small' ? 'item0' : this.kind.id === 'big' ? 'item1' : 'item2' },
             { id: 'bobber', dy: this.bob * 0.7 },
             { id: 'ripple', dy: this.bob * 0.7, visible: this.over, value: (this.t * 2) % 1 },
             { id: 'catch', value: this.meter, tint: this.over ? 'good' : 'bad' },

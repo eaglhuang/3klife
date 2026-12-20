@@ -12,7 +12,7 @@
  * Unity 對照：像 MVP 的 Presenter，輸出 ViewModel，不碰 GameObject。
  */
 import { buildRelationGraph, radialPositions, type RelationGraphEdge } from '../../core/systems/RelationGraph';
-import { RING_NODE_SIZE, RELATION_PEEK_SIZE, relationEdgeStyle, relationPeekIntimacyText, sortRelationGraph, type RelationEdgeStyle } from '../../core/systems/RelationGraphStyle';
+import { RING_NODE_SIZE, RELATION_PEEK_SIZE, RELATION_PORTRAIT_PEEK_Y, RELATION_PORTRAIT_SPREAD, relationEdgeStyle, relationPeekIntimacyText, sortRelationGraph, type RelationEdgeStyle } from '../../core/systems/RelationGraphStyle';
 import { RELATION_TYPE_LABELS } from '../../core/systems/RelationGraphView';
 import type { HistoricalPairTable } from '../../core/systems/HistoricalPairs';
 import type { DynamicRelation } from '../../core/systems/KinRelation';
@@ -81,10 +81,18 @@ export class RelationGraphController {
         return 'recenter';
     }
 
-    /** 簡卡中心座標（與節點同座標系），放在節點朝外那一側；沒開簡卡回傳 null。 */
-    public peekPosition(): { x: number; y: number } | null {
+    /** 節點的畫面座標；直屏拉成直長橢圓。 */
+    public nodePosition(slot: number, portrait: boolean): { x: number; y: number } | null {
+        const node = this._nodes[slot];
+        if (!node) return null;
+        return portrait ? { x: node.x * RELATION_PORTRAIT_SPREAD.x, y: node.y * RELATION_PORTRAIT_SPREAD.y } : { x: node.x, y: node.y };
+    }
+
+    /** 簡卡中心座標（與節點同座標系），放在節點朝外那一側；直屏兩側沒空間，放在圈內。沒開簡卡回傳 null。 */
+    public peekPosition(portrait = false): { x: number; y: number } | null {
         const node = this._nodes[this._peekSlot];
         if (!node) return null;
+        if (portrait) return { x: 0, y: node.y > 0 ? RELATION_PORTRAIT_PEEK_Y.down : -RELATION_PORTRAIT_PEEK_Y.up };
         const side = node.x >= 0 ? 1 : -1;
         return { x: node.x + side * (RING_NODE_SIZE / 2 + PEEK_GAP + RELATION_PEEK_SIZE.width / 2), y: node.y };
     }

@@ -10,6 +10,15 @@ export interface EndTurnUnitLike<F> {
     readonly currentHp: number;
 }
 
+/**
+ * 結束回合第一次按是否要先出「再按一次」確認（PROG-2-12502 裁決）：
+ * 有可做的事、且場上有存活我方單位才確認；沒派兵上場時第一次就直接結束（由 TurnFlowManager 跳紅字）。
+ */
+export function endTurnShouldConfirm<F>(hasPendingPlayerActions: boolean, units: Iterable<EndTurnUnitLike<F>>, playerFaction: F): boolean {
+    if (!hasPendingPlayerActions) return false;
+    return !endTurnNeedsDeploy(units, playerFaction);
+}
+
 export function endTurnNeedsDeploy<F>(units: Iterable<EndTurnUnitLike<F>>, playerFaction: F): boolean {
     for (const unit of units) {
         if (unit.faction === playerFaction && unit.currentHp > 0) return false;

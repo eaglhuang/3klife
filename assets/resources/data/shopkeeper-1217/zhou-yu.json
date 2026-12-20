@@ -1,0 +1,12 @@
+{
+ "schema": "shopkeeper.v1",
+ "generalId": "zhou-yu",
+ "lines": {
+  "tavern": [],
+  "teahouse": [],
+  "smithy": [
+   "要打劍還是打琴軫？我這手藝，您盡管挑剔。"
+  ],
+  "pharmacy": []
+ }
+}

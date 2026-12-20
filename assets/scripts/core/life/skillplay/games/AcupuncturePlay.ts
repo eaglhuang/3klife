@@ -6,6 +6,7 @@
  * 專屬變化：每局隨機病症，目標穴位組合不同。
  */
 import type { ArtPart, PartState, PlayControl, PlayResult, PlayView, SkillPlayDef, SkillPlayEntry, SkillPlayInstance } from '../SkillPlayTypes';
+import { clamp } from '../SkillPlayTypes';
 
 export const ACU_NEED = 3;
 export const ACU_PAIN_MAX = 3;
@@ -22,9 +23,9 @@ const TWISTS = ['head', 'shoulder', 'waist'] as const;
 
 const art: ArtPart[] = [
     { id: 'bg', slot: 'background', shape: 'clinic_wall', sprite: 'life/skill-art/popups/acupuncture', source: 'existing', fx: 0, fy: 0, fw: 1, fh: 1 },
-    { id: 'body', slot: 'target', shape: 'body_map', source: 'vector', fx: 0.25, fy: 0.06, fw: 0.5, fh: 0.84, missingArt: '人體穴位圖' },
+    { id: 'body', slot: 'target', shape: 'body_map', source: 'vector', partSprite: 'life/skill-art/play/body_map', fx: 0.25, fy: 0.06, fw: 0.5, fh: 0.84 },
     ...PTS.map((p, i): ArtPart => ({ id: `pt${i}`, slot: 'target', shape: 'acu_point', source: 'vector', fx: p.fx, fy: p.fy, fw: 0.1, fh: 0.12 })),
-    { id: 'needle', slot: 'tool', shape: 'needle', source: 'vector', fx: 0.4, fy: 0.02, fw: 0.2, fh: 0.2, missingArt: '銀針' },
+    { id: 'needle', slot: 'tool', shape: 'needle', source: 'vector', partSprite: 'life/skill-art/play/needle', fx: 0.4, fy: 0.02, fw: 0.2, fh: 0.2 },
     { id: 'depth', slot: 'target', shape: 'breath_gauge', source: 'vector', fx: 0.82, fy: 0.22, fw: 0.07, fh: 0.6, missingArt: '深度條' },
     { id: 'glow', slot: 'feedback', shape: 'spark', source: 'vector', fx: 0.3, fy: 0.3, fw: 0.4, fh: 0.4, missingArt: '針光' },
 ];
@@ -113,6 +114,7 @@ class AcupunctureInstance implements SkillPlayInstance {
         return {
             parts,
             statusKey: 'life.play.acupuncture.status', statusArgs: [String(this.hits), String(ACU_NEED), String(this.pain), String(ACU_PAIN_MAX)],
+            progress: clamp(this.hits / ACU_NEED, 0, 1),
             twistKey: `life.play.acupuncture.twist.${TWISTS[this.kind]}`, twistArgs: [],
         };
     }

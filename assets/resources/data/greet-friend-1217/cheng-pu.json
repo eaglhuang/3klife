@@ -1,0 +1,15 @@
+{
+ "schema": "greet.v1",
+ "generalId": "cheng-pu",
+ "lines": {
+  "greet_friend": [
+   "老朋友，來得正好，坐下喝杯茶。",
+   "哦，是你啊！近來可好？",
+   "這麼巧，在路上遇見你。"
+  ],
+  "greet_friend_busy": [
+   "你先忙，改日再聊。",
+   "嗯，我看見你了，去吧。"
+  ]
+ }
+}

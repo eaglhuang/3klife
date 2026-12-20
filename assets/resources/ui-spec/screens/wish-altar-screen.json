@@ -5,6 +5,7 @@
   "layer": "Popup",
   "bundle": "lobby_ui",
   "layout": "wish-altar-main",
+  "layoutPortrait": "wish-altar-main.portrait",
   "skin": "wish-altar-screen.skin",
   "validation": {
     "devices": [

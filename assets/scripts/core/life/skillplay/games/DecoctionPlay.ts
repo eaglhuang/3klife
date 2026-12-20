@@ -24,7 +24,7 @@ const DURATION = 30;
 const art: ArtPart[] = [
     { id: 'bg', slot: 'background', shape: 'kitchen_wall', sprite: 'life/skill-art/popups/decoction', source: 'existing', fx: 0, fy: 0, fw: 1, fh: 1 },
     { id: 'fan', slot: 'tool', shape: 'fan', source: 'vector', fx: 0.04, fy: 0.5, fw: 0.22, fh: 0.26, missingArt: '蒲扇' },
-    { id: 'pot', slot: 'target', shape: 'medicine_pot', source: 'vector', fx: 0.36, fy: 0.3, fw: 0.3, fh: 0.42, missingArt: '藥鍋' },
+    { id: 'pot', slot: 'target', shape: 'medicine_pot', source: 'vector', partSprite: 'life/skill-art/play/medicine_jar', fx: 0.36, fy: 0.3, fw: 0.3, fh: 0.42, missingArt: '藥鍋' },
     { id: 'fire', slot: 'target', shape: 'heat_gauge', source: 'vector', fx: 0.7, fy: 0.3, fw: 0.08, fh: 0.5, labelKey: 'life.play.decoction.fire', missingArt: '火勢條' },
     { id: 'zone', slot: 'target', shape: 'thermo_band', source: 'vector', fx: 0.8, fy: 0.3, fw: 0.14, fh: 0.5, labelKey: 'life.play.decoction.zone' },
     { id: 'steam', slot: 'feedback', shape: 'steam', source: 'vector', fx: 0.36, fy: 0.72, fw: 0.3, fh: 0.2, missingArt: '藥氣' },
@@ -98,6 +98,7 @@ class DecoctionInstance implements SkillPlayInstance {
             parts,
             statusKey: 'life.play.decoction.status', statusArgs: [String(Math.round(this.fire * 100)), String(Math.round(this.density * 100))],
             twistKey: `life.play.decoction.twist.${this.recipeIdx}`, twistArgs: [],
+            progress: this.density,
         };
     }
 

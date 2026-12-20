@@ -261,8 +261,6 @@
       "district": "market",
       "sceneId": "mkt_street",
       "skills": [
-        "trading",
-        "street_stall",
         "riddles",
         "puppetry",
         "massage"
@@ -279,7 +277,10 @@
       "district": "market",
       "sceneId": "mkt_grocery",
       "skills": [
-        "tofu"
+        "tofu",
+        "trading",
+        "snacks",
+        "street_stall"
       ],
       "functionIds": [],
       "status": "preparing",
@@ -293,9 +294,7 @@
       "name": "小吃攤",
       "district": "market",
       "sceneId": "mkt_snack",
-      "skills": [
-        "snacks"
-      ],
+      "skills": [],
       "functionIds": [],
       "status": "preparing",
       "adjacent": [

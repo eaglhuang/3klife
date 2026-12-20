@@ -21,11 +21,15 @@
             engine.view.setFrameSize(size.width, size.height);
         }
         browserWindow.addEventListener('resize', resize);
+        // 轉向後部分瀏覽器（含手機模擬）的 visualViewport 要晚一拍才更新：事件後再讀一次，避免留在轉向前的尺寸
+        const onOrientation = function () { resize(); if (browserWindow.setTimeout) browserWindow.setTimeout(resize, 300); };
+        browserWindow.addEventListener('orientationchange', onOrientation);
         const viewport = browserWindow.visualViewport;
         if (viewport && viewport.addEventListener) viewport.addEventListener('resize', resize);
         resize();
         return function dispose() {
             browserWindow.removeEventListener('resize', resize);
+            browserWindow.removeEventListener('orientationchange', onOrientation);
             if (viewport && viewport.removeEventListener) viewport.removeEventListener('resize', resize);
         };
     }

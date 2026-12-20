@@ -1,0 +1,15 @@
+{
+ "schema": "trade.v1",
+ "generalId": "chen-zhi",
+ "lines": {
+  "open_shop": [],
+  "buy_goods": [
+   "價錢好說，咱們都是自己人，我先收下就是。"
+  ],
+  "sell_goods": [
+   "這件是特地替您留的，旁人來問我都沒賣。",
+   "您識貨，我就樂意讓給您，往後常來走動啊。"
+  ],
+  "haggle": []
+ }
+}

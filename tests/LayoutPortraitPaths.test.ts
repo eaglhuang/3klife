@@ -5,6 +5,7 @@
 import { readdirSync, readFileSync, existsSync } from 'fs';
 import { join } from 'path';
 import { assert, TestSuite } from './TestRunner';
+import { applyNodeOverrides, pickNodeOverrides } from '../assets/scripts/ui/core/OrientationRegions';
 
 const SPEC_DIR = join(__dirname, '../assets/resources/ui-spec');
 
@@ -29,6 +30,39 @@ export function createLayoutPortraitPathsSuite(): TestSuite {
             const layout = JSON.parse(readFileSync(path, 'utf8')) as { root?: unknown };
             assert.isTrue(typeof layout === 'object' && layout !== null);
             assert.isTrue(layout.root !== undefined, `layouts/${layoutId}.json 缺 root`);
+        });
+    }
+    const readSpec = (path: string): any => JSON.parse(readFileSync(join(SPEC_DIR, path), 'utf8'));
+    const portraitRoot = (screenId: string): any => {
+        const screen = readSpec(`screens/${screenId}.json`);
+        const root = readSpec(`layouts/${screen.layoutPortrait ?? screen.layout}.json`).root;
+        const overrides = pickNodeOverrides(screen, 'portrait') as Record<string, Record<string, unknown>> | null;
+        return overrides ? applyNodeOverrides(root, overrides) : root;
+    };
+    const flat = (n: any): any[] => [n, ...[...(n.children ?? []), ...(n.itemTemplate ? [n.itemTemplate] : [])].flatMap(flat)];
+
+    for (const [screenId, back] of [['general-list-screen', 'BtnBack'], ['relation-graph-screen', 'BtnClose']]) {
+        suite.test(`${screenId} 直屏：返回鈕在左上、按鈕至少 122、字至少 33`, () => {
+            const nodes = flat(portraitRoot(screenId));
+            const btn = nodes.find((n) => n.name === back);
+            assert.equals('{"top":24,"left":24}', JSON.stringify(btn.widget));
+            const bad = nodes.filter((n) => (n.type === 'label' && !(n.fontSize >= 33)) || (n.type === 'button' && !(n.width >= 122 && n.height >= 122)));
+            assert.equals('', bad.map((n) => n.name).join(','));
+        });
+    }
+
+    suite.test('武將名冊直屏每張卡片都有頭像、名字、稀有度、等級，且放得進 1032 寬', () => {
+        const row = flat(portraitRoot('general-list-screen')).find((n) => n.name === 'DataList').itemTemplate;
+        for (const name of ['AvatarBox', 'Name', 'Rarity', 'Level']) assert.isTrue(row.children.some((c: any) => c.name === name), name);
+        for (const c of row.children) assert.isTrue(c.widget.left + c.width <= 1012 && c.widget.top + c.height <= row.height, c.name);
+    });
+
+    for (const screenId of ['clan-shrine-screen', 'honor-wall-panel-screen', 'wish-altar-screen']) {
+        suite.test(`${screenId} 直屏：字至少 34、按鈕至少 120 高`, () => {
+            const nodes = flat(portraitRoot(screenId));
+            const badLabels = nodes.filter((n) => n.type === 'label' && !(n.fontSize >= 34)).map((n) => n.name);
+            const badButtons = nodes.filter((n) => n.type === 'button' && !(n.height >= 120)).map((n) => n.name);
+            assert.equals('', [...badLabels, ...badButtons].join(','));
         });
     }
     return suite;

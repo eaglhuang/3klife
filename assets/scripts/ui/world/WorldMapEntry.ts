@@ -9,7 +9,8 @@ import { JsonAsset, Node, find, resources } from 'cc';
 import { createWorldGeo } from '../../core/world/WorldGeo';
 import type { HallMapOwnerMark } from '../../core/systems/HallMapOwnership';
 import { WorldMapPanel } from './WorldMapPanel';
-import type { SeasonShowLayer, SeasonShowStartOptions } from './SeasonShowLayer';
+import type { SeasonShowStartOptions } from './SeasonShowLayer';
+import type { SeasonParadeLayer } from './SeasonParadeLayer';
 import type { ShowScriptInput } from '../../core/world/SeasonShowStage';
 import { nationName } from './anim/WorldMapNationNames';
 import { applyCityOwnerChange, nationOfActor, parseCityOwnerOverrides, resolveCityOwners } from './anim/WorldMapCityOwners';
@@ -18,6 +19,8 @@ import { exiledLordsOf } from '../../core/world/ExiledLords';
 import { tr } from './anim/WorldMapI18n';
 import { makeSampleJob } from './anim/WorldMapQaHook';
 import type { AnimKind, WorldGeo } from './anim/WorldMapContracts';
+import { cityEventIdsOf } from '../../core/world/CityEventMarks';
+import type { HallMapEvent } from '../../core/systems/HallMapFocusPlanner';
 
 /** 城池易主插旗動畫秒數（暫定 provisional） */
 const CAPTURE_FLAG_SEC = 2.2;
@@ -37,6 +40,7 @@ export class WorldMapEntry {
     private _cityForced: Record<string, string> = {};
     /** 州座表（hall-map-events.nationSeats）：勢力 → 州 id，用來判定流亡君主與其所在州（PROG-2-12300） */
     private _nationSeats: Record<string, string> = {};
+    private _events: readonly HallMapEvent[] = [];
     /** 逐城近 3 筆易主紀錄（PROG-2-12274）與目前季序（0 起算；不知道時 null，紀錄只顯示原→新） */
     private _ownerHistory: CityOwnerHistory = {};
     private _seasonIndex: number | null = null;
@@ -66,10 +70,18 @@ export class WorldMapEntry {
     openSeasonShow(
         input: ShowScriptInput,
         extra: Pick<SeasonShowStartOptions, 'seasonLabel' | 'onFinish' | 'onAction' | 'onCityCaptured'> & { seasonIndex?: number },
-    ): SeasonShowLayer | null {
+    ): SeasonParadeLayer | null {
         if (typeof extra.seasonIndex === 'number') this.setSeasonIndex(extra.seasonIndex);
+        const wasOpen = this._panel?.isOpen ?? false;
         const panel = this.open();
-        return panel ? panel.openSeasonShow(input, extra) : null;
+        if (!panel) return null;
+        const layer = panel.openSeasonShow(input, extra);
+        if (!wasOpen) {
+            // 沒東西可演就別留一張地圖蓋住換季彈窗
+            if (layer) panel.closeWhenShowDone();
+            else panel.hide();
+        }
+        return layer;
     }
 
     /** 目前季序（絕對季序，0 起算；春夏秋冬 = 0～3）；資訊卡的易主紀錄用它算「去年秋」。 */
@@ -92,6 +104,18 @@ export class WorldMapEntry {
     setMarks(marks: readonly HallMapOwnerMark[]): void {
         this._marks = marks;
         this._applyMarks();
+    }
+
+    /** 換季事件（大廳勢力圖的地圖事件）→ 大地圖城旁標記；沒有地理資料前先記下，載入後再算。 */
+    setCityEvents(events: readonly HallMapEvent[]): void {
+        this._events = events;
+        this._applyCityEvents();
+    }
+
+    private _applyCityEvents(): void {
+        if (!this._panel || !this._geo) return;
+        const geo = this._geo;
+        this._panel.setCityEvents(cityEventIdsOf(this._events, (p) => geo.capitalOf(p)));
     }
 
     /** 網址帶 worldMapDemo=1 時自動開啟並試播三種動畫。 */
@@ -173,7 +197,7 @@ export class WorldMapEntry {
             if (nation) provinceNation[m.provinceId] = nation;
         }
         const nationColors = this._nationColors();
-        const cityOwners: Record<string, { colorHex: string; name?: string }> = {};
+        const cityOwners: Record<string, { colorHex: string; name?: string; nationId?: string }> = {};
         let provinceColors = rawProvinceColors;
         if (this._geo) {
             const r = resolveCityOwners(this._geo.cities, provinceNation, nationColors, this._cityOverrides, this._cityForced);
@@ -181,7 +205,7 @@ export class WorldMapEntry {
             for (const c of this._geo.cities) {
                 const nation = r.cityNation[c.id];
                 if (nation) {
-                    cityOwners[c.id] = { colorHex: nationColors[nation], name: nationName(nation) };
+                    cityOwners[c.id] = { colorHex: nationColors[nation], name: nationName(nation), nationId: nation };
                 } else if (rawProvinceColors[c.province]) {
                     // 州色查不到勢力（色表尚未載入或自訂色）：維持舊做法，城跟州色
                     cityOwners[c.id] = { colorHex: rawProvinceColors[c.province] };
@@ -190,6 +214,7 @@ export class WorldMapEntry {
         }
         this._panel.setOwnership({ provinceColors, cityOwners });
         this._panel.setExiledLords(this._geo ? exiledLordsOf(this._nationSeats, this._geo.cities, this._cityNationOf(provinceNation, nationColors)) : []);
+        this._applyCityEvents();
     }
 
     /** 逐城持有勢力（與 _applyMarks 同一套規則）；流亡判定用。 */

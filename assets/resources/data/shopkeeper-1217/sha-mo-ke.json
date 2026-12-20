@@ -1,0 +1,12 @@
+{
+ "schema": "shopkeeper.v1",
+ "generalId": "sha-mo-ke",
+ "lines": {
+  "tavern": [
+   "您一進門酒杯都跟著響，快坐下，酒管夠！"
+  ],
+  "teahouse": [],
+  "smithy": [],
+  "pharmacy": []
+ }
+}

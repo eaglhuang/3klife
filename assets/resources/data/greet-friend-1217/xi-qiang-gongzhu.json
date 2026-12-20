@@ -1,0 +1,14 @@
+{
+ "schema": "greet.v1",
+ "generalId": "xi-qiang-gongzhu",
+ "lines": {
+  "greet_friend": [
+   "朋友，好久不見，我的馬都想你了！",
+   "朋友，騎馬走一段吧，路上說說話！"
+  ],
+  "greet_friend_busy": [
+   "看你步子急，先點個頭，朋友。",
+   "去吧去吧，我的馬等你下次同行。"
+  ]
+ }
+}

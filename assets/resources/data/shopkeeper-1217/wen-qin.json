@@ -1,0 +1,15 @@
+{
+ "schema": "shopkeeper.v1",
+ "generalId": "wen-qin",
+ "lines": {
+  "tavern": [],
+  "teahouse": [
+   "文將軍請坐，這壺茶專治愛說大話的毛病。"
+  ],
+  "smithy": [
+   "文將軍，您這身膽識，配把好刀才算相稱。",
+   "您那猛兒子要是來，我兩把刀一起給你們打。"
+  ],
+  "pharmacy": []
+ }
+}

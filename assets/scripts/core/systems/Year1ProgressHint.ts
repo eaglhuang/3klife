@@ -13,12 +13,12 @@ import { expRequiredForTier, type LobbyActionLock } from './OfficerFeatureUnlock
 export type Year1ProgressHintKey = 'year1.hint.step' | 'year1.hint.done' | 'year1.hint.wrapup' | 'year1.hint.hidden';
 
 export interface Year1ProgressHint {
-    /** 呼叫端查翻譯用的鍵：step 需要參數 {0}=步數、{1}=總步數、{2}=下一步名稱（已翻譯） */
+    /** 目前狀態：step＝還有下一步、done＝全部完成、wrapup＝已結算、hidden＝不顯示 */
     readonly key: Year1ProgressHintKey;
     /** 目前要做的步數（1 起算）；全部完成時等於總步數 */
     readonly step: number;
     readonly total: number;
-    /** 下一步目標的名稱鍵（呼叫端 t() 後填入 {2}）；沒有下一步為 null */
+    /** 下一步目標的名稱鍵；沒有下一步為 null */
     readonly nextNameKey: string | null;
     /** 下一步導向的大廳功能 id；沒有為 null */
     readonly nextAction: string | null;
@@ -76,22 +76,6 @@ export function buildLockReason(name: string, lock: LobbyActionLock, currentExp?
         key: 'lobby.lock.reason_exp',
         params: [name, lock.requiredTitle, need, Math.max(0, Math.floor(currentExp))],
     };
-}
-
-/** 大廳精簡條的接線決策：textKey 為 null 代表隱藏；其餘照 hint 組字，點擊導向 action（null＝只顯示不導向） */
-export interface Year1StripWire {
-    readonly textKey: Year1ProgressHintKey | null;
-    readonly textParams: ReadonlyArray<string | number>;
-    readonly action: string | null;
-}
-
-/** nextName 為已翻譯的下一步名稱（hint.nextNameKey 為 null 時傳空字串） */
-export function buildYear1StripWire(hint: Year1ProgressHint, nextName: string): Year1StripWire {
-    if (hint.key === 'year1.hint.hidden') return { textKey: null, textParams: [], action: null };
-    if (hint.key === 'year1.hint.step') {
-        return { textKey: hint.key, textParams: [hint.step, hint.total, nextName], action: hint.nextAction };
-    }
-    return { textKey: hint.key, textParams: [], action: null };
 }
 
 /** 上鎖原因組字：沒鎖回 null；參數一律轉成字串後交給 t（與 i18n 的 {0}{1}… 對應） */

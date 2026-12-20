@@ -27,7 +27,7 @@ const controls: PlayControl[] = [
 ];
 
 export const TOFU_DEF: SkillPlayDef = {
-    skillId: 'tofu', nameKey: 'life.play.tofu.name', hintKey: 'life.play.tofu.hint',
+    skillId: 'tofu', nameKey: 'life.play.tofu.name', hintKey: 'life.play.tofu.hint2',
     coreOp: '按住壓板慢慢下壓，出水量落在綠區時點成型',
     twist: '每局豆漿濃度隨機；濃的出水慢，壓過 0.9 豆腐碎掉',
     expGame: 'cooking', durationSec: DURATION, art, controls,
@@ -81,6 +81,7 @@ class TofuInstance implements SkillPlayInstance {
         return {
             parts,
             statusKey: 'life.play.tofu.status', statusArgs: [String(Math.round(this.water * 100))],
+            progress: this.water,
             twistKey: this.density > 0.8 ? 'life.play.tofu.twist.thick' : 'life.play.tofu.twist.thin', twistArgs: [],
         };
     }

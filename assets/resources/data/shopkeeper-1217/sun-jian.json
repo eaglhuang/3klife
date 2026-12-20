@@ -1,0 +1,14 @@
+{
+ "schema": "shopkeeper.v1",
+ "generalId": "sun-jian",
+ "lines": {
+  "tavern": [],
+  "teahouse": [
+   "江東之虎也愛喝茶？慢慢品，這裡不趕時間。"
+  ],
+  "smithy": [],
+  "pharmacy": [
+   "江東之虎別逞強，傷養好了，才有力氣再衝。"
+  ]
+ }
+}

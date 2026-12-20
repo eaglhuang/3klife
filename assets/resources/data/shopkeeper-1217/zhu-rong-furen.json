@@ -1,0 +1,17 @@
+{
+ "schema": "shopkeeper.v1",
+ "generalId": "zhu-rong-furen",
+ "lines": {
+  "tavern": [
+   "夫人飛刀一甩人人叫好，今天這桌我請客！"
+  ],
+  "teahouse": [
+   "火神後裔光臨小店，這壺熱茶請慢慢品。",
+   "聽說夫人連蜀將都收拾了，來，坐下歇歇腳。"
+  ],
+  "smithy": [],
+  "pharmacy": [
+   "火神後裔來抓藥啊，是要補氣還是要驅寒？"
+  ]
+ }
+}

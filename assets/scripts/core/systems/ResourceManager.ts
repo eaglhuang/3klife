@@ -1,6 +1,7 @@
 // @spec-source → 見 docs/cross-reference-index.md
 import { Asset, assetManager, AssetManager, Font, ImageAsset, JsonAsset, Prefab, Rect, resources, SpriteFrame, Texture2D } from "cc";
 import { MemoryManager } from "./MemoryManager";
+import { UCUFLogger, LogCategory } from "../utils/UCUFLogger";
 
 export interface LoadOptions {
     tags?: string[];
@@ -13,6 +14,8 @@ export class ResourceManager {
   private prefabCache = new Map<string, Prefab>();
   private spriteFrameCache = new Map<string, SpriteFrame[]>();
   private singleSpriteFrameCache = new Map<string, SpriteFrame>();
+  /** Per-holder ref count for singleSpriteFrameCache (PROG-2-12481). */
+  private singleSpriteFrameHolders = new Map<string, number>();
   private fontCache = new Map<string, Font>();
   
   // 管理資源綁定的標籤
@@ -206,7 +209,10 @@ export class ResourceManager {
     const preferTextureFallback = !!options?.preferTextureFallback && !normalizedPath.endsWith('/spriteFrame');
 
     const cached = this.singleSpriteFrameCache.get(cacheKey);
-    if (cached) return Promise.resolve(cached);
+    if (cached) {
+      this.retainSingleSpriteFrame(cacheKey);
+      return Promise.resolve(cached);
+    }
 
     return new Promise((resolve, reject) => {
       const failures: string[] = [];
@@ -237,6 +243,7 @@ export class ResourceManager {
           frame.name = candidate.split('/').pop() ?? 'generated-sprite-frame';
           frame.addRef();
           this.singleSpriteFrameCache.set(cacheKey, frame);
+          this.retainSingleSpriteFrame(cacheKey);
           this.memoryManager?.notifyLoaded(cacheKey, 'resources', 'SpriteFrame(Texture2D fallback)');
           resolve(frame);
         });
@@ -258,6 +265,7 @@ export class ResourceManager {
 
           asset.addRef();
           this.singleSpriteFrameCache.set(cacheKey, asset);
+          this.retainSingleSpriteFrame(cacheKey);
           this.memoryManager?.notifyLoaded(cacheKey, 'resources', 'SpriteFrame');
           resolve(asset);
         });
@@ -306,6 +314,11 @@ export class ResourceManager {
     });
   }
 
+  /** +1 holder for a cached SpriteFrame */
+  private retainSingleSpriteFrame(cacheKey: string): void {
+    this.singleSpriteFrameHolders.set(cacheKey, (this.singleSpriteFrameHolders.get(cacheKey) ?? 0) + 1);
+  }
+
   public releaseAsset(path: string): void {
     let released = false;
     const spriteFrameCandidates = this.buildSpriteFrameCandidates(path);
@@ -334,6 +347,13 @@ export class ResourceManager {
       if (!asset) {
         return;
       }
+      // Other holders remain: decrement only (PROG-2-12481)
+      const holders = (this.singleSpriteFrameHolders.get(candidate) ?? 1) - 1;
+      if (holders > 0) {
+        this.singleSpriteFrameHolders.set(candidate, holders);
+        return;
+      }
+      this.singleSpriteFrameHolders.delete(candidate);
       asset.decRef();
       this.singleSpriteFrameCache.delete(candidate);
       this.memoryManager?.notifyReleased(candidate);
@@ -398,8 +418,15 @@ export class ResourceManager {
     // singleSpriteFrameCache 可能以衍生 cacheKey 存入，逐一掃描
     for (const [key, frame] of this.singleSpriteFrameCache) {
       if (key === path || key.startsWith(`${path}/`)) {
+        // Still held: skip destroy (PROG-2-12481)
+        const holders = this.singleSpriteFrameHolders.get(key) ?? 0;
+        if (holders > 0) {
+          UCUFLogger.debug(LogCategory.LIFECYCLE, `[ResourceManager] forceRelease skipped held SpriteFrame (holders=${holders}): ${key}`);
+          continue;
+        }
         tryRelease(frame);
         this.singleSpriteFrameCache.delete(key);
+        this.singleSpriteFrameHolders.delete(key);
       }
     }
 
@@ -521,6 +548,7 @@ export class ResourceManager {
     this.singleSpriteFrameCache.forEach((_, path) => this.memoryManager?.notifyReleased(path));
     this.singleSpriteFrameCache.forEach(asset => asset.decRef());
     this.singleSpriteFrameCache.clear();
+    this.singleSpriteFrameHolders.clear();
     
     // 清除標籤紀錄
     this.pathTags.clear();

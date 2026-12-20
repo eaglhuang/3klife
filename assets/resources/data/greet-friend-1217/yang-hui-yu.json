@@ -1,0 +1,15 @@
+{
+ "schema": "greet.v1",
+ "generalId": "yang-hui-yu",
+ "lines": {
+  "greet_friend": [
+   "你來了，家裡可還安好？",
+   "見你平安，妾身便放心了。",
+   "路上辛苦，要不要歇口氣？"
+  ],
+  "greet_friend_busy": [
+   "你先忙，妾身不擾你。",
+   "去吧，這邊有我。"
+  ]
+ }
+}

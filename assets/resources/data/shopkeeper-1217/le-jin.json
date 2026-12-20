@@ -1,0 +1,12 @@
+{
+ "schema": "shopkeeper.v1",
+ "generalId": "le-jin",
+ "lines": {
+  "tavern": [],
+  "teahouse": [
+   "樂將軍請坐，這壺熱茶慢慢喝，不急著衝鋒。"
+  ],
+  "smithy": [],
+  "pharmacy": []
+ }
+}

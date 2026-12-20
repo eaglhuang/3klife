@@ -1,0 +1,15 @@
+{
+ "schema": "shopkeeper.v1",
+ "generalId": "du-qiong",
+ "lines": {
+  "tavern": [],
+  "teahouse": [
+   "杜先生，快請坐，這壺新茶配你的星圖正好。",
+   "茶涼了我再換，您慢慢看天象，我不吵您。"
+  ],
+  "smithy": [
+   "哎，杜先生，來打鐵還是來看我爐火旺不旺？"
+  ],
+  "pharmacy": []
+ }
+}

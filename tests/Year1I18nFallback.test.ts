@@ -32,7 +32,7 @@ export function createYear1I18nFallbackSuite(): TestSuite {
 
     suite.test('字串未載完：t 回傳鍵名時改顯示中文預設並填入參數', () => {
         const t = withYear1ZhFallback(makeT({}));
-        assert.equals('首年目標 2/6', t('year1.panel.progress', '2', '6'));
+        assert.equals('首年目標　第 3 步／共 6 步', t('year1.panel.step', '3', '6'));
         assert.equals('前往', t('year1.panel.go'));
         assert.equals('下一步：招募', t('year1.panel.next', '招募'));
     });
@@ -54,7 +54,7 @@ export function createYear1I18nFallbackSuite(): TestSuite {
         assert.isTrue(!/year1\./.test(before.progressText) && !/year1\./.test(before.hintText), `未載完不可顯示鍵名：${before.progressText} / ${before.hintText}`);
         assert.isTrue(before.progressText.startsWith('首年目標'), `應先顯示中文預設：${before.progressText}`);
         // 載完（模擬 onLocaleChanged 之後再取一次）
-        strings['year1.panel.progress'] = 'First-year goals {0}/{1}';
+        strings['year1.panel.step'] = 'First-year goals {0}/{1}';
         const after = controller.getView();
         assert.isTrue(after.progressText.startsWith('First-year goals'), `載完應更新：${after.progressText}`);
     });
@@ -67,7 +67,7 @@ export function createYear1I18nFallbackSuite(): TestSuite {
         const before = read();
         assert.equals('前往', before.go);
         assert.isTrue(!/year1\./.test(before.view.progressText + before.view.hintText + before.go), '未載完不可有鍵名');
-        strings['year1.panel.progress'] = 'Goals {0}/{1}';
+        strings['year1.panel.step'] = 'Goals {0}/{1}';
         strings['year1.panel.next'] = 'Next: {0}';
         strings['year1.panel.go'] = 'Go';
         const after = read();
@@ -79,8 +79,11 @@ export function createYear1I18nFallbackSuite(): TestSuite {
     suite.test('中文預設與 zh-TW 總檔一致（避免兩邊改字漂移）', () => {
         // eslint-disable-next-line @typescript-eslint/no-require-imports
         const zh = require('../assets/resources/i18n/zh-TW.json') as Record<string, string>;
+        // 已提申請、翻譯管理員還沒入檔的新鍵：與申請檔一致即可
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const pending = (require('../i18n-requests/PROG-2-12386-goal-card.json') as { requests: Array<{ key: string; zhTW: string }> }).requests;
         for (const key of Object.keys(YEAR1_ZH_DEFAULTS)) {
-            assert.equals(zh[key], YEAR1_ZH_DEFAULTS[key], `${key} 預設與總檔不同`);
+            assert.equals(zh[key] ?? pending.find((item) => item.key === key)?.zhTW, YEAR1_ZH_DEFAULTS[key], `${key} 預設與總檔不同`);
         }
     });
 

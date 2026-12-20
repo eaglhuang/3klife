@@ -12,6 +12,7 @@ import { EVENT_NAMES } from '../../../core/config/Constants';
 import { services } from '../../../core/managers/ServiceLoader';
 import { Ds3LifeSkillCard } from './CharacterDs3LifeSkillCard';
 import { buildSkillRows } from '../../life/LifeSkillPresenter';
+import { starRankRowView } from '../../core/StarRankRowView';
 import {
     PERSONALITY_BADGE_RADIUS,
     estimateLabelTextWidth,
@@ -24,6 +25,12 @@ const PERSONALITY_BADGE_NODE = 'PersonalityBadge';
 /** 總覽頁垂直排版容器；生活技能卡插在「逸事故事」那一列之前（該列在 v3 隱藏，等於接在虎符戰記後） */
 const OVERVIEW_STACK = 'CharacterDs3TabOverview_div_1';
 const LIFE_SKILL_BEFORE = 'OverviewStoryExpand';
+/** 星階列：整列、標題、五顆星（由左到右） */
+const STAR_ROW = 'CharacterDs3TabOverview_div_41';
+const STAR_ROW_TITLE = 'CharacterDs3TabOverview_div_43';
+const STAR_NODES = [9, 10, 11, 12, 13].map((n) => `CharacterDs3TabOverview_span_${n}`);
+const STAR_ON = new Color(255, 208, 92, 255);
+const STAR_OFF = new Color(122, 104, 74, 255);
 
 /** character_v3 將分頁身份欄節點（綁定表 ui-bind-maps/character-ds3-main.json 命名） */
 const IDENTITY_LABELS: Partial<Record<keyof GeneralDetailOverviewContentState['identity'], string>> = {
@@ -64,6 +71,7 @@ export class CharacterDs3OverviewChild extends ChildPanelBase {
     }
 
     private _personalityTooltip = '';
+    private _starRankDetail = '';
     private readonly _lifeSkillCard = new Ds3LifeSkillCard();
 
     public override onDataUpdate(data: unknown): void {
@@ -88,6 +96,7 @@ export class CharacterDs3OverviewChild extends ChildPanelBase {
         this._applyRarityPill(state.rarityTier);
         this._applyCommandPanel(state);
         this._applyTallySummary(state);
+        this._applyStarRank(state);
         this._applyLifeSkills(state);
 
         UCUFLogger.info(LogCategory.LIFECYCLE, '[CharacterDs3OverviewChild] onDataUpdate applied', {
@@ -227,6 +236,32 @@ export class CharacterDs3OverviewChild extends ChildPanelBase {
             const label = ds3Label(this.binder, this.hostNode, name);
             if (label) label.string = text;
         }
+    }
+
+    /** 星階列：照名冊顯示真實星數與同名卡張數，點整列說明還差幾張；不放手動升星鈕（PROG-2-12415） */
+    private _applyStarRank(state: GeneralDetailOverviewContentState): void {
+        const id = state.lifeSkillSource?.generalId;
+        const i18n = services().i18n;
+        const tr = (key: string, zhTW: string, ...args: string[]) => i18n.tr(key, zhTW, ...args);
+        const view = starRankRowView(id ? services().session.roster.find((g) => g.id === id) : undefined, tr);
+        ds3SetActive(this.binder, this.hostNode, STAR_ROW, !!view);
+        const row = ds3Node(this.binder, this.hostNode, STAR_ROW);
+        if (!view || !row) return;
+        const title = ds3Label(this.binder, this.hostNode, STAR_ROW_TITLE);
+        if (title) title.string = tr('ui.general.star_rank.title', '星 階');
+        const hint = ds3Label(this.binder, this.hostNode, 'OverviewStarHint');
+        if (hint) hint.string = view.hint;
+        STAR_NODES.forEach((name, index) => {
+            const star = ds3Label(this.binder, this.hostNode, name);
+            if (star) star.color = index < view.stars ? STAR_ON : STAR_OFF;
+        });
+        this._starRankDetail = view.detail;
+        row.off(Node.EventType.TOUCH_END, this._onStarRankTap, this);
+        row.on(Node.EventType.TOUCH_END, this._onStarRankTap, this);
+    }
+
+    private _onStarRankTap(): void {
+        services().event.emit(EVENT_NAMES.ShowToast, { text: this._starRankDetail });
     }
 
     /** 生活技能卡（QLIFE-03，PROG-2-10343）：六項技能的等級與經驗條；Lv0 的不列，全空就整卡隱藏 */

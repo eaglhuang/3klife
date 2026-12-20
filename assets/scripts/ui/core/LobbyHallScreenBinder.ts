@@ -16,10 +16,10 @@ import { Label, Layout, Node, Sprite, UITransform, Widget, view } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { withTapSfx } from './UiTapSfx';
 import { loadGeneralAvatar } from './GeneralAvatarLoader';
-import type { HallMapLayout, HallMapTurnStep } from '../../core/systems/HallMapFocusPlanner';
-import { hallBgCoverScale } from '../../core/systems/HallBackgroundFit';
+import type { HallMapEvent, HallMapLayout, HallMapTurnStep } from '../../core/systems/HallMapFocusPlanner';
+import { hallBgCoverScale, hallBgPortraitRect } from '../../core/systems/HallBackgroundFit';
 import { HallBubbleState } from '../../core/systems/HallBubbleState';
-import { HallThemeConfig, resolveHallTheme } from '../../core/systems/HallTheme';
+import { HallPortraitFit, HallThemeConfig, resolveHallTheme } from '../../core/systems/HallTheme';
 import type { HallSeason, HallSeasonFxConfig } from '../../core/systems/HallSeasonFx';
 import type { HallStageCast } from '../../core/systems/HallStageDirector';
 import { LOBBY_HALL_WALL_PIN_TEXT, type LobbyHallWallView } from '../../core/systems/LobbyHallWallView';
@@ -43,6 +43,7 @@ import { findUcufNode } from './UcufNodeLookup';
 import { WorldMapEntry } from '../world/WorldMapEntry';
 import { mountSeasonAutoShow } from '../world/SeasonCycleMount';
 import { peekOrientation } from './OrientationManager';
+import { ensurePortraitAvatarSprite, mountPortraitHudIcons, placePortraitHallTime, setDockBadge, setPortraitAvatarFrame, type PortraitHudIconDeps } from './LobbyPortraitHud';
 
 /** 任務牆牆頭計數字樣的最小寬度（容得下「未接取 4・進行中 2 件」） */
 const WALL_COUNT_MIN_WIDTH = 170;
@@ -134,6 +135,9 @@ export interface LobbyHallTopbarView {
     food?: number | string;
     troops?: number | string;
     officerSubtitle?: string;
+    /** 直屏頂列：主將名（粗體大字）與「官職 X · 勢力」一行；橫屏不用 */
+    portraitLeadName?: string;
+    portraitOfficerLine?: string;
     timeLabel?: string;
     /** 世家總覽卡片兩行字（取代設計稿示意文字） */
     clanSubtitle?: string;
@@ -211,7 +215,8 @@ export class LobbyHallScreenBinder {
         this._bindTap('lobby-hall-screen.sandbox', () => this._worldMap.open());
         // 換季自動演季末天下（PROG-2-12294）：地圖資料載入後才掛 sink
         try {
-            mountSeasonAutoShow(services().session, this._worldMap);
+            // 直屏先跳過天下地圖演出，換季只給文字季報（總 PM 12/16）；勢力圖可由左側小鈕手動開
+            if (peekOrientation() !== 'portrait') mountSeasonAutoShow(services().session, this._worldMap);
         } catch {
             /* 季序旁路掛不上不擋大廳（測試環境或服務未就緒） */
         }
@@ -230,8 +235,26 @@ export class LobbyHallScreenBinder {
         const bg = findUcufNode(this._screenRoot, 'lobby-hall-screen.hall-bg');
         if (!bg) return;
         const size = view.getVisibleSize();
+        if (peekOrientation() === 'portrait') return; // 直屏等主題決定用哪張圖後再擺（_fitPortrait）
         const scale = hallBgCoverScale(size.width, size.height);
         bg.setScale(scale, scale, 1);
+    }
+
+    /** 直屏：整張背景等比放大裁切（不拉寬變形），停掉版面的四邊貼齊改由程式給尺寸；人群跟著下移 */
+    private _fitPortrait(fit: HallPortraitFit): void {
+        const size = view.getVisibleSize();
+        const bg = findUcufNode(this._screenRoot, 'lobby-hall-screen.hall-bg');
+        if (bg) {
+            const widget = bg.getComponent(Widget);
+            if (widget) widget.enabled = false;
+            const sprite = bg.getComponent(Sprite);
+            if (sprite) sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+            const rect = hallBgPortraitRect(size.width, size.height, fit.zoom, fit.aspect);
+            bg.getComponent(UITransform)?.setContentSize(rect.width, rect.height);
+            bg.setScale(1, 1, 1);
+            bg.setPosition(0, rect.y, 0);
+        }
+        this._crowd?.node.setPosition(0, -size.height * fit.crowdDropRatio, 0);
     }
 
     /** 顯示或隱藏場景面板（例如家族系統未解鎖時隱藏世家） */
@@ -271,7 +294,12 @@ export class LobbyHallScreenBinder {
         applyField('LobbyHallScreen_span_3', formatVal(view.food ?? 0));
         applyField('LobbyHallScreen_span_4', formatVal(view.troops ?? 0));
         if (view.officerSubtitle !== undefined) {
-            applyField('LobbyHallScreen_div_7', view.officerSubtitle);
+            if (peekOrientation() === 'portrait' && view.portraitLeadName !== undefined && view.portraitOfficerLine !== undefined) {
+                applyField('LobbyHallScreen_div_6', view.portraitLeadName);
+                applyField('LobbyHallScreen_div_7', view.portraitOfficerLine);
+                const nameLabel = this._findDescendantByName(this._screenRoot, 'LobbyHallScreen_div_6')?.getComponent(Label);
+                if (nameLabel) nameLabel.isBold = true;
+            } else applyField('LobbyHallScreen_div_7', view.officerSubtitle);
             this._syncLeadAvatar();
         }
         if (view.clanSubtitle !== undefined) applyField('LobbyHallScreen_div_70', view.clanSubtitle);
@@ -281,18 +309,35 @@ export class LobbyHallScreenBinder {
         }
     }
 
+    /** 直屏：左側直排小圖示鈕（許願、勢力圖），取代天下地圖縮圖與祭壇面板 */
+    mountPortraitIcons(deps: Omit<PortraitHudIconDeps, 'onMap'>): void {
+        placePortraitHallTime(this._screenRoot);
+        mountPortraitHudIcons(this._screenRoot, { ...deps, onMap: () => this._worldMap.open() });
+    }
+
+    /** 底欄按鈕右上角件數紅點（0 件隱藏） */
+    setDockBadge(dockId: LobbyHallDockId, count: number): void {
+        setDockBadge(findUcufNode(this._screenRoot, `lobby-hall-screen.dock-${dockId}`), count);
+    }
+
     private _leadAvatarId: string | null = null;
 
     /** 左上角頭像：設計稿上是固定的張飛圖，改成跟著目前主將（頭像與「主將 xxx」同一人） */
     private _syncLeadAvatar(): void {
         const leadId = services().session.leadGeneralId;
         if (!leadId || leadId === this._leadAvatarId) return;
+        const portrait = peekOrientation() === 'portrait';
         const node = this._findDescendantByName(this._screenRoot, 'skinLayer_LobbyHallScreen_img_1');
-        const sprite = node?.getComponent(Sprite);
+        // 直屏：設計稿的頭像貼圖會被拉成橫向壓扁，改畫圓形頭像節點，原貼圖層關掉
+        const circle = portrait ? ensurePortraitAvatarSprite(this._screenRoot) : null;
+        if (circle && node) node.active = false;
+        const sprite = circle ?? node?.getComponent(Sprite);
         if (!sprite) return;
         this._leadAvatarId = leadId;
         void loadGeneralAvatar(leadId).then((frame) => {
-            if (frame && leadId === this._leadAvatarId && sprite.isValid) sprite.spriteFrame = frame;
+            if (frame && leadId === this._leadAvatarId && sprite.isValid) {
+                if (circle) setPortraitAvatarFrame(sprite, frame); else sprite.spriteFrame = frame;
+            }
         });
     }
 
@@ -440,6 +485,11 @@ export class LobbyHallScreenBinder {
         this._worldMap.setMarks(marks);
     }
 
+    /** 換季事件的城旁標記（大地圖）；與州色同一時機換 */
+    refreshCityEvents(events: readonly HallMapEvent[]): void {
+        this._worldMap.setCityEvents(events);
+    }
+
     /** 開大廳時呼叫：立刻排站位並開始定時輪換 */
     openStage(): void {
         if (!this._stage || !this._crowd || !this._deps.stage) return;
@@ -470,8 +520,9 @@ export class LobbyHallScreenBinder {
     refresh(seasonIndex: number, hour: number, festivalId: string | null = null): void {
         const config = this._deps.themeConfig;
         if (!config) return;
-        const theme = resolveHallTheme({ seasonIndex, hour, festivalId }, config);
+        const theme = resolveHallTheme({ seasonIndex, hour, festivalId, portrait: peekOrientation() === 'portrait' }, config);
         this._applier.apply(theme);
+        if (theme.portraitFit) this._fitPortrait(theme.portraitFit);
         if (this._fx && theme.fxSeason !== this._fxSeason) {
             this._fxSeason = theme.fxSeason;
             this._fx.setSeason(theme.fxSeason);

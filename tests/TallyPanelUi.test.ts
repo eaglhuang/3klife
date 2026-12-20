@@ -298,7 +298,7 @@ export function createTallyPanelUiSuite(): TestSuite {
 
     suite.test('版面：1920x1080 與 812x375 的卡列都在頂列之下、底排之上', () => {
         // 設計單位：fitHeight 時設計高 1080；812x375 的設計寬 = 1080*812/375
-        for (const [vw, vh] of [[1920, 1080], [812, 375]]) {
+        for (const [vw, vh] of [[1920, 1080], [812, 375], [2000, 660]]) {
             const designW = 1080 * vw / vh;
             const width = tallyColumnWidth(designW);
             const top = TALLY_COLUMN_TOP_RATIO * 1080;

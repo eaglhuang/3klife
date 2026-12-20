@@ -2,7 +2,7 @@
  * LobbyPopupLayer.test.ts — 大廳彈窗層序：彈窗永遠在殿內之上（PROG-2-11137）
  */
 import { assert, TestSuite } from './TestRunner';
-import { planPopupsAboveHall, type LobbyLayerChild } from '../assets/scripts/ui/scenes/LobbyPopupLayer';
+import { effectiveLayerChildren, isDecisionPopupOpen, isPopupCovered, planPopupsAboveHall, type LobbyLayerChild } from '../assets/scripts/ui/scenes/LobbyPopupLayer';
 
 const on = (name: string): LobbyLayerChild => ({ name, active: true });
 const off = (name: string): LobbyLayerChild => ({ name, active: false });
@@ -57,6 +57,51 @@ export function createLobbyPopupLayerSuite(): TestSuite {
     suite.test('抬起後再算一次：已在最上層，不再重複抬', () => {
         const after = [on('Background'), on('LeadSelectHost'), on('DailyReportHost'), on('SeasonChronicleHost'), on('ToastContainer')];
         same(planPopupsAboveHall(after), []);
+    });
+
+    suite.test('俘虜窗在名單內：殿內掛在它之後會蓋住它 → 整批抬起（第 9 版：窗被大廳蓋住）', () => {
+        const children = [on('Background'), on('PrisonerPopupHost'), on('LobbyHallHost')];
+        same(planPopupsAboveHall(children), ['PrisonerPopupHost']);
+        same(planPopupsAboveHall([on('Background'), on('DaughterRouteHost'), on('MarriageProposalHost'), on('PrisonerPopupHost'), on('CityHubHost')]), ['DaughterRouteHost', 'MarriageProposalHost', 'PrisonerPopupHost']);
+    });
+
+    suite.test('isPopupCovered：被殿內壓住或沒開 → true（按鈕不能處理點擊）；在最上層或只有提示條在上 → false', () => {
+        assert.isTrue(isPopupCovered([on('PrisonerPopupHost'), on('LobbyHallHost')], 'PrisonerPopupHost'));
+        assert.isTrue(isPopupCovered([off('PrisonerPopupHost'), on('LobbyHallHost')], 'PrisonerPopupHost'), '沒開不能處理');
+        assert.isTrue(isPopupCovered([on('LobbyHallHost')], 'PrisonerPopupHost'), '不存在不能處理');
+        assert.isFalse(isPopupCovered([on('LobbyHallHost'), on('PrisonerPopupHost')], 'PrisonerPopupHost'));
+        assert.isFalse(isPopupCovered([on('LobbyHallHost'), on('PrisonerPopupHost'), on('ToastContainer')], 'PrisonerPopupHost'));
+        assert.isTrue(isPopupCovered([on('PrisonerPopupHost'), off('LobbyHallHost'), on('DailyReportHost')], 'PrisonerPopupHost'), '別的彈窗在上面也算蓋住');
+    });
+
+    suite.test('重現第 12 版卡死：諸侯來訪宿主常駐啟用且抬到俘虜頁之上，即使面板已收起，舊判斷仍說俘虜頁被蓋（PROG-2-12475）', () => {
+        const raw = [on('LobbyHallHost'), on('PrisonerPopupHost'), on('LordInteractionHost')];
+        assert.isTrue(isPopupCovered(raw, 'PrisonerPopupHost'), '原始節點狀態：會被判成蓋住');
+    });
+
+    suite.test('常駐宿主面板收起：不算擋住俘虜頁，俘虜頁可點；也不再把它抬起', () => {
+        const raw = [on('LobbyHallHost'), on('PrisonerPopupHost'), on('LordInteractionHost')];
+        const shown = effectiveLayerChildren(raw, () => false);
+        assert.isFalse(isPopupCovered(shown, 'PrisonerPopupHost'));
+        same(planPopupsAboveHall(shown), []);
+    });
+
+    suite.test('常駐宿主面板真的開著：仍算擋住俘虜頁（同一時間只開一個窗）', () => {
+        const raw = [on('LobbyHallHost'), on('PrisonerPopupHost'), on('LordInteractionHost')];
+        assert.isTrue(isPopupCovered(effectiveLayerChildren(raw, (name) => name === 'LordInteractionHost'), 'PrisonerPopupHost'));
+    });
+
+    suite.test('effectiveLayerChildren：只改常駐宿主，其他節點原樣', () => {
+        const mapped = effectiveLayerChildren([off('DailyReportHost'), on('SeasonChronicleHost')], () => false);
+        assert.equals(JSON.stringify([off('DailyReportHost'), on('SeasonChronicleHost')]), JSON.stringify(mapped));
+    });
+
+    suite.test('isDecisionPopupOpen：俘虜、紅顏路線、提親任一開著 → 日報不自己跳出來；都沒開或只是關著 → 可以開', () => {
+        assert.isTrue(isDecisionPopupOpen([on('LobbyHallHost'), on('PrisonerPopupHost')]));
+        assert.isTrue(isDecisionPopupOpen([on('DaughterRouteHost')]));
+        assert.isTrue(isDecisionPopupOpen([on('MarriageProposalHost'), on('DailyDispatchPage')]));
+        assert.isFalse(isDecisionPopupOpen([off('PrisonerPopupHost'), on('LobbyHallHost')]), '俘虜窗收著不算');
+        assert.isFalse(isDecisionPopupOpen([on('LobbyHallHost'), on('DailyDispatchPage')]));
     });
 
     return suite;

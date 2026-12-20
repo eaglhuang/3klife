@@ -129,5 +129,19 @@ export function createGearSlotPickControllerSuite(): TestSuite {
         assert.isFalse(view.actives.btnGearPick0);
     });
 
+    suite.test('選取清單每列帶裝備圖；沒圖的列是 null，只顯示文字', () => {
+        const records = [
+            { Inventory_ID: 'a', Item_Type: 'OTHER', Gear_ID: 'GEAR_MOUNT_SHADOWLESS', Quality: 'SR' },
+            { Inventory_ID: 'b', Item_Type: 'OTHER', Gear_ID: 'GEAR_MOUNT_RED_HARE', Quality: 'SR' },
+        ] as unknown as InventoryRecord[];
+        const none = () => ({ ok: false, reason: 'NOT_FOUND' }) as never;
+        const picker = new GearSlotPickController({ records: () => records, generalUid: () => 'g', equip: none, unequip: none, setLocked: () => false, decompose: none });
+        picker.open('MOUNT');
+        const { icons } = picker.getFlowView();
+        assert.equals('sprites/items/gear_jueying_black_horse', icons.btnGearPick0);
+        assert.equals(null, icons.btnGearPick1);
+        assert.equals(null, icons.btnGearPick7);
+    });
+
     return suite;
 }

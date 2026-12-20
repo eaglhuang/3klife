@@ -47,7 +47,7 @@ const clip = (name: string, duration: number, loop = false, fallback?: string): 
 /**
  * 步態倍率上限（PROG-2-9407）。倍率 1 時 walk 一個週期 0.8 秒、左右腳各一步；
  * 1.6 倍時約每 0.25 秒落一腳，是肉眼還讀得出「走路」的上限，再快就像快轉。
- * 位移時間（BattlePresentationTiming）固定為 2 秒起跳、總長不能超過 2.5 秒（movementIdleMaxWaitMs），
+ * 位移時間（BattlePresentationTiming）單格 1.2 秒起跳（PROG-2-12497 由 2 秒加快）、總長不能超過 2.5 秒（movementIdleMaxWaitMs），
  * 所以多格合併時不靠加快步伐追位移：步頻封頂，位移照時間走完。
  */
 export const MAX_WALK_ANIMATION_SPEED = MOVE_GAIT_TUNING.maxAnimationSpeed;

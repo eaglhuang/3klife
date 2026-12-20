@@ -320,20 +320,15 @@ export function createIssue2159BattleHudRetreatFixesSuite(): TestSuite {
         assert.equals(1, fallbackShown);
     });
 
-    suite.test('LobbyScene._mountDailyReport 保持隱藏，直到 SceneLoadProgress.complete() 後才由 _openDailyReportIfPending 開啟', () => {
+    suite.test('日報新畫面不預先掛載，等 SceneLoadProgress.complete() 後才由 _openDailyReportIfPending 開啟（PROG-2-12439）', () => {
         const src = readLobbySceneSources();
-        const mountIdx = src.indexOf('private async _mountDailyReport(): Promise<void>');
+        assert.isFalse(src.includes('private async _mountDailyReport()'));
         const openIdx = src.indexOf('private _openDailyReportIfPending(): void');
-        assert.isTrue(mountIdx !== -1 && openIdx !== -1 && mountIdx < openIdx);
+        assert.isTrue(openIdx !== -1);
 
-        const mountBody = src.slice(mountIdx, openIdx);
-        assert.contains(mountBody, 'this._dailyReportHost.node.active = false;');
-        assert.isFalse(mountBody.includes('this._bringNodeToFront'));
-
-        const openBody = src.slice(openIdx, openIdx + 700);
+        const openBody = src.slice(openIdx, openIdx + 900);
         assert.contains(openBody, 'const report = this._isNewPlayer || this._isOpeningInProgress() ? null : this._dailyReport;');
-        assert.contains(openBody, 'this._dailyReportHost.node.active = report !== null;');
-        assert.contains(openBody, 'this._bringNodeToFront(this._dailyReportHost.node);');
+        assert.contains(openBody, 'if (report && !this._coreUxWire().openDaily()) this._quietDailyReport();');
 
         const completeIdx = src.indexOf('SceneLoadProgress.complete();');
         const openCallIdx = src.indexOf('this._openDailyReportIfPending();');

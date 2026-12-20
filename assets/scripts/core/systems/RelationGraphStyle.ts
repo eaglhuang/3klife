@@ -29,6 +29,10 @@ export interface RelationEdgeStyle {
 export const CENTER_NODE_SIZE = 80;
 export const RING_NODE_SIZE = 56;
 export const RELATION_PEEK_SIZE = { width: 220, height: 140 } as const;
+/** 直屏（寬 1080）把圓周拉成直長橢圓的倍數：節點 122、名字 144 寬時 16 格互不相疊 */
+export const RELATION_PORTRAIT_SPREAD = { x: 450 / 240, y: 590 / 240 } as const;
+/** 直屏簡卡放在中心與外圈之間，離中心的垂直距離（中心點到中心點） */
+export const RELATION_PORTRAIT_PEEK_Y = { up: 225, down: 285 } as const;
 export const RECENTER_TWEEN_SEC = 0.4;
 export const RELATION_ZOOM_MIN = 0.6;
 export const RELATION_ZOOM_MAX = 1.5;

@@ -40,6 +40,51 @@ export interface BuildingSignConfig {
     schema: string;
     style: BuildingSignStyle;
     signs: Record<string, BuildingSignEntry>;
+    storefronts: StorefrontLayout;
+}
+
+/** 底圖上的一個店門招牌：中心點與寬高為畫面寬高的 0～1 比例（原點左下） */
+export interface Storefront {
+    venueId: string;
+    name: string;
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    color: string;
+    /** 直書布幌 */
+    vertical: boolean;
+}
+
+export interface StorefrontLayout {
+    /** 招牌位置對著哪一張場景底圖 */
+    sceneId: string;
+    borderColor: string;
+    signs: Storefront[];
+    portraitSigns?: PortraitSign[];
+}
+
+/** 直式樣張上的招牌位置（文字、顏色沿用 signs）；door＝整個店門的點擊範圍 */
+export interface PortraitSign {
+    venueId: string;
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    door: { x: number; y: number; w: number; h: number };
+}
+
+/** 直式時把招牌換到樣張的匾額上、改橫寫；沒有直式資料的照原樣 */
+export function portraitStorefront(at: Storefront, list: readonly PortraitSign[] | undefined): Storefront {
+    const p = list?.find((e) => e.venueId === at.venueId);
+    return p ? { ...at, x: p.x, y: p.y, w: p.w, h: p.h, vertical: false } : at;
+}
+
+/** 店門招牌矩形（原點在畫面中心，和其他版面座標一致） */
+export function storefrontRect(at: Storefront, w: number, h: number): Rect {
+    const rw = w * at.w;
+    const rh = h * at.h;
+    return { x: at.x * w - w / 2 - rw / 2, y: at.y * h - h / 2 - rh / 2, w: rw, h: rh };
 }
 
 export interface BuildingSignRects {

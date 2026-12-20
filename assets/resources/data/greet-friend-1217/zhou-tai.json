@@ -1,0 +1,14 @@
+{
+ "schema": "greet.v1",
+ "generalId": "zhou-tai",
+ "lines": {
+  "greet_friend": [
+   "老朋友，路上走得順嗎？有我在，放心走。",
+   "你來啦，走，找個地方坐下聊兩句。"
+  ],
+  "greet_friend_busy": [
+   "你先忙，我在這兒守著。",
+   "改天再聊，我先走了。"
+  ]
+ }
+}

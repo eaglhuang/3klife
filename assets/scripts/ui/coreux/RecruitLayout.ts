@@ -34,7 +34,10 @@ export function recruitHallScreen(width: number, height: number, view: RecruitHa
     const gridH = p ? cellH * 2 + cellGap : cellH;
     const padX = p ? 12 : 26;
     const padY = p ? 12 : 14;
-    const inner = tap + statH + gridH + tap + footH + gap * 4 + padY * 2;
+    const base = tap + statH + gridH + tap + footH + gap * 4 + padY * 2;
+    // 路人傳聞：直屏是面板裡多一行；橫屏是立繪下方的一塊紙條（面板已經滿了）
+    const rumorH = view.rumor && p ? 38 : 0;
+    const inner = base + (rumorH ? rumorH + gap : 0);
     // 直屏面板佔下面六成，矮螢幕優先放得下內容；橫屏是右邊一塊
     const panelH = p ? Math.max(inner, h * 0.6) : h - headH - 28;
     const panel = p
@@ -80,6 +83,17 @@ export function recruitHallScreen(width: number, height: number, view: RecruitHa
         out.push({ k: 'text', text: s.value, size: p ? 21 : 42, bold: true, color: 'cream', align: 'center', x: sx, y: cy + labelH + 3, w: statW, h: statH - labelH - 6 });
     });
     cy += statH + gap;
+    if (rumorH) {
+        const fit = uxFitText(view.rumor, cw, rumorH, 15, font);
+        out.push({ k: 'text', text: view.rumor, size: fit.size, color: 'dim', wrap: true, x: cx, y: cy, w: cw, h: rumorH });
+        cy += rumorH + gap;
+    } else if (view.rumor && view.picked) {
+        const slip = { x: x + 24, y: bottom - 24 - 110, w: panel.x - x - 24 - 24, h: 110 };
+        const pad = 22;
+        const fit = uxFitText(view.rumor, slip.w - pad * 2, slip.h - pad, 36, font);
+        out.push({ k: 'box', style: 'paper', ...slip });
+        out.push({ k: 'text', text: view.rumor, size: fit.size, color: 'ink', wrap: true, valign: 'middle', x: slip.x + pad, y: slip.y + pad / 2, w: slip.w - pad * 2, h: slip.h - pad });
+    }
 
     const cellW = (cw - cellGap * (cols - 1)) / cols;
     const head = p ? 56 : 106;

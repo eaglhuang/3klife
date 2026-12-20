@@ -1,0 +1,341 @@
+{
+  "task": "PROG-2-12401",
+  "requests": [
+    {
+      "key": "prisonerDisposal.blocked.gold",
+      "zhTW": "黃金不足",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 8,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。"
+    },
+    {
+      "key": "prisonerDisposal.title",
+      "zhTW": "戰後俘虜",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 8,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。"
+    },
+    {
+      "key": "prisonerDisposal.back",
+      "zhTW": "‹ 回大廳",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 8,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。"
+    },
+    {
+      "key": "prisonerDisposal.gold",
+      "zhTW": "黃金 {0}",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 8,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。"
+    },
+    {
+      "key": "prisonerDisposal.troops",
+      "zhTW": "兵源 {0}",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 8,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。"
+    },
+    {
+      "key": "prisonerDisposal.pager",
+      "zhTW": "第 {0} 位，共 {1} 位",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 12,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。"
+    },
+    {
+      "key": "prisonerDisposal.prison",
+      "zhTW": "監獄 {0}／{1}",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 8,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。"
+    },
+    {
+      "key": "prisonerDisposal.empty",
+      "zhTW": "目前沒有待處置的俘虜。",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 16,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。"
+    },
+    {
+      "key": "prisonerDisposal.gift",
+      "zhTW": "送禮（{0} 金）",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 9,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。"
+    },
+    {
+      "key": "prisonerDisposal.next_one",
+      "zhTW": "處置下一位",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 8,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。"
+    },
+    {
+      "key": "prisonerDisposal.done",
+      "zhTW": "回大廳",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 8,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。"
+    },
+    {
+      "key": "prisonerDisposal.view",
+      "zhTW": "看看{0}",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 8,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。"
+    },
+    {
+      "key": "prisonerDisposal.str",
+      "zhTW": "武力 {0}",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 8,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。"
+    },
+    {
+      "key": "prisonerDisposal.lea",
+      "zhTW": "統率 {0}",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 8,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。"
+    },
+    {
+      "key": "prisonerDisposal.ask",
+      "zhTW": "這一仗抓到{0}。要怎麼處置？",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 18,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。"
+    },
+    {
+      "key": "prisonerDisposal.sub.persuade",
+      "zhTW": "成功 {0}%　失敗就不能再勸",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 16,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。"
+    },
+    {
+      "key": "prisonerDisposal.sub.recruit",
+      "zhTW": "黃金 {0}、城市兵源 {1}",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 13,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。"
+    },
+    {
+      "key": "prisonerDisposal.sub.imprison",
+      "zhTW": "每季情報 {0}、資源 {1}",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 13,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。"
+    },
+    {
+      "key": "prisonerDisposal.sub.release",
+      "zhTW": "名聲 +{0}",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 8,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。"
+    },
+    {
+      "key": "prisonerDisposal.opt.persuade",
+      "zhTW": "勸降",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 8,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。"
+    },
+    {
+      "key": "prisonerDisposal.opt.recruit",
+      "zhTW": "花錢招募",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 8,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。"
+    },
+    {
+      "key": "prisonerDisposal.opt.imprison",
+      "zhTW": "關進監獄",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 8,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。"
+    },
+    {
+      "key": "prisonerDisposal.opt.release",
+      "zhTW": "放走",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 8,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。"
+    },
+    {
+      "key": "prisonerDisposal.go.persuade",
+      "zhTW": "就勸降",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 8,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。"
+    },
+    {
+      "key": "prisonerDisposal.go.recruit",
+      "zhTW": "就花錢招募",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 8,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。"
+    },
+    {
+      "key": "prisonerDisposal.go.imprison",
+      "zhTW": "就關進監獄",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 8,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。"
+    },
+    {
+      "key": "prisonerDisposal.go.release",
+      "zhTW": "就放走",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 8,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。"
+    },
+    {
+      "key": "prisonerDisposal.badge",
+      "zhTW": "選這個",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 8,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。"
+    },
+    {
+      "key": "prisonerDisposal.next",
+      "zhTW": "下一位 ›",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 8,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。"
+    },
+    {
+      "key": "prisonerDisposal.pick_one",
+      "zhTW": "先選一個",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 8,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。"
+    },
+    {
+      "key": "prisonerDisposal.blocked.persuade",
+      "zhTW": "不肯投降，不能再勸了",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 13,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。"
+    },
+    {
+      "key": "prisonerDisposal.blocked.troops",
+      "zhTW": "城市兵源不足",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 9,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。"
+    },
+    {
+      "key": "prisonerDisposal.blocked.full",
+      "zhTW": "監獄已滿",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 8,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。"
+    },
+    {
+      "key": "prisonerDisposal.res.joined",
+      "zhTW": "{0}加入了",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 8,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。"
+    },
+    {
+      "key": "prisonerDisposal.res.imprisoned",
+      "zhTW": "{0}關進監獄了",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 9,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。"
+    },
+    {
+      "key": "prisonerDisposal.res.released",
+      "zhTW": "{0}走了",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 8,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。"
+    },
+    {
+      "key": "prisonerDisposal.res.joined_sub",
+      "zhTW": "已經放進武將名冊，可以出征。",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 20,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。"
+    },
+    {
+      "key": "prisonerDisposal.res.imprisoned_sub",
+      "zhTW": "每季會帶來情報和資源。",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 16,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。"
+    },
+    {
+      "key": "prisonerDisposal.res.released_sub",
+      "zhTW": "名聲 +{0}。",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 8,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。"
+    },
+    {
+      "key": "prisonerDisposal.speech.persuade_fail",
+      "zhTW": "{0}：寧死不降！",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 10,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。說話句為俘虜台詞（原本寫死在 PrisonerOfWar.ts powResultLine/POW_FAIL_TEXT），尚未接線。"
+    },
+    {
+      "key": "prisonerDisposal.speech.persuade_ok",
+      "zhTW": "{0}：主公仁義，{0} 願效死命！",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 18,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。說話句為俘虜台詞（原本寫死在 PrisonerOfWar.ts powResultLine/POW_FAIL_TEXT），尚未接線。"
+    },
+    {
+      "key": "prisonerDisposal.speech.recruit_ok",
+      "zhTW": "以金帛厚禮招攬 {0}，{0} 勉強就範。",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 21,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。說話句為俘虜台詞（原本寫死在 PrisonerOfWar.ts powResultLine/POW_FAIL_TEXT），尚未接線。"
+    },
+    {
+      "key": "prisonerDisposal.speech.imprison_ok",
+      "zhTW": "{0} 被投入大牢，每日審訊取得情報。",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 22,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。說話句為俘虜台詞（原本寫死在 PrisonerOfWar.ts powResultLine/POW_FAIL_TEXT），尚未接線。"
+    },
+    {
+      "key": "prisonerDisposal.speech.release_ok",
+      "zhTW": "主公義釋 {0}，{0}：此恩必報！",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 18,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。說話句為俘虜台詞（原本寫死在 PrisonerOfWar.ts powResultLine/POW_FAIL_TEXT），尚未接線。"
+    },
+    {
+      "key": "prisonerDisposal.speech.gold_short",
+      "zhTW": "黃金不足",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 8,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。說話句為俘虜台詞（原本寫死在 PrisonerOfWar.ts powResultLine/POW_FAIL_TEXT），尚未接線。"
+    },
+    {
+      "key": "prisonerDisposal.speech.troops_short",
+      "zhTW": "城市兵源不足",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 9,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。說話句為俘虜台詞（原本寫死在 PrisonerOfWar.ts powResultLine/POW_FAIL_TEXT），尚未接線。"
+    },
+    {
+      "key": "prisonerDisposal.speech.prison_full",
+      "zhTW": "監獄已滿",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 8,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。說話句為俘虜台詞（原本寫死在 PrisonerOfWar.ts powResultLine/POW_FAIL_TEXT），尚未接線。"
+    },
+    {
+      "key": "prisonerDisposal.speech.already",
+      "zhTW": "此俘虜已處置",
+      "screen": "prisoner-disposal-screen",
+      "maxWidth": 9,
+      "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。說話句為俘虜台詞（原本寫死在 PrisonerOfWar.ts powResultLine/POW_FAIL_TEXT），尚未接線。"
+    }
+  ]
+}

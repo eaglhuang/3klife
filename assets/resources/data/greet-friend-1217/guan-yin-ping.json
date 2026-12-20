@@ -1,0 +1,15 @@
+{
+ "schema": "greet.v1",
+ "generalId": "guan-yin-ping",
+ "lines": {
+  "greet_friend": [
+   "喲，老朋友！本姑娘正想找你呢！",
+   "好久不見，最近過得可好？",
+   "哈，你來得正好，一起走走吧！"
+  ],
+  "greet_friend_busy": [
+   "看你正忙，晚些再聊！",
+   "嗨，你先忙，我不打擾！"
+  ]
+ }
+}

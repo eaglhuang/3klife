@@ -1,0 +1,110 @@
+{
+  "task": "PROG-2-12473",
+  "requests": [
+    {
+      "key": "ui.general.ux.tab_story",
+      "zhTW": "故事",
+      "screen": "general",
+      "maxWidth": 2,
+      "note": "武將詳情畫面，口氣白話；分頁名"
+    },
+    {
+      "key": "ui.general.ux.rank_tag",
+      "zhTW": "將階 {0}・{1}",
+      "screen": "general",
+      "maxWidth": 12,
+      "note": "武將詳情畫面，口氣白話；{0}=第幾階，{1}=名稱，例：將階 3・偏將軍"
+    },
+    {
+      "key": "ui.general.ux.rarity",
+      "zhTW": "稀有度",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "武將詳情畫面，口氣白話"
+    },
+    {
+      "key": "ui.general.ux.rumor",
+      "zhTW": "聽說",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "武將詳情畫面，口氣白話；民間傳聞的小標"
+    },
+    {
+      "key": "ui.general.ux.bits",
+      "zhTW": "小故事",
+      "screen": "general",
+      "maxWidth": 6,
+      "note": "武將詳情畫面，口氣白話；六格小故事的小標"
+    },
+    {
+      "key": "ui.general.ux.bio",
+      "zhTW": "生平",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "武將詳情畫面，口氣白話"
+    },
+    {
+      "key": "ui.general.ux.read",
+      "zhTW": "看全文 ›",
+      "screen": "general",
+      "maxWidth": 6,
+      "note": "武將詳情畫面，口氣白話"
+    },
+    {
+      "key": "ui.general.ux.troops_line",
+      "zhTW": "兵種適性：{0}",
+      "screen": "general",
+      "maxWidth": 16,
+      "note": "能力頁最下面一行；{0}=騎兵 S・步兵 A 這種列表"
+    },
+    {
+      "key": "ui.general.ux.bit_locked",
+      "zhTW": "還沒解鎖",
+      "screen": "general",
+      "maxWidth": 6,
+      "note": "故事頁沒打開的小故事格"
+    },
+    {
+      "key": "ui.general.ux.bonds_all",
+      "zhTW": "看全部關係 ›",
+      "screen": "general",
+      "maxWidth": 12,
+      "note": "武將詳情・關係；關係頁入口鈕，進武將詳情・關係"
+    },
+    {
+      "key": "ui.general.ux.rel_title",
+      "zhTW": "武將詳情・關係",
+      "screen": "general",
+      "maxWidth": 12,
+      "note": "武將詳情・關係；關係頁標題"
+    },
+    {
+      "key": "ui.general.ux.rel_empty",
+      "zhTW": "還沒有可以看的關係",
+      "screen": "general",
+      "maxWidth": 12,
+      "note": "武將詳情・關係；關係頁沒有人時的字"
+    },
+    {
+      "key": "ui.general.ux.rel_more",
+      "zhTW": "還有 {0} 位",
+      "screen": "general",
+      "maxWidth": 12,
+      "note": "武將詳情・關係；關係頁超出時的小字；{0}=剩幾位"
+    },
+    {
+      "key": "ui.general.ux.rel_back",
+      "zhTW": "‹ 回武將詳情",
+      "screen": "general",
+      "maxWidth": 12,
+      "note": "武將詳情・關係；關係頁返回鈕"
+    },
+    {
+      "key": "ui.general.ux.rel_format",
+      "zhTW": "{0}・親密 {1}",
+      "screen": "general",
+      "maxWidth": 12,
+      "note": "武將詳情・關係；關係頁每列；{0}=關係名，{1}=親密度"
+    }
+  ]
+}

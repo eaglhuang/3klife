@@ -1,0 +1,12 @@
+{
+ "schema": "shopkeeper.v1",
+ "generalId": "li-hui",
+ "lines": {
+  "tavern": [],
+  "teahouse": [],
+  "smithy": [
+   "鐵打的交情，您來了我這爐火都旺三分。"
+  ],
+  "pharmacy": []
+ }
+}

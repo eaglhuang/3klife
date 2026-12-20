@@ -1,0 +1,33 @@
+{
+  "task": "PROG-2-12415",
+  "requests": [
+    {
+      "key": "ui.general.star_rank.title",
+      "zhTW": "星 階",
+      "screen": "character-ds3-overview",
+      "maxWidth": 6,
+      "note": "武將詳情總覽的列標題，指同名卡升星的星數；不要譯成奧義。"
+    },
+    {
+      "key": "ui.general.star_rank.cards",
+      "zhTW": "同名卡 {0}／{1}",
+      "screen": "character-ds3-overview",
+      "maxWidth": 14,
+      "note": "{0} 已有張數，{1} 升下一星要的張數。"
+    },
+    {
+      "key": "ui.general.star_rank.full",
+      "zhTW": "已滿 5 星",
+      "screen": "character-ds3-overview",
+      "maxWidth": 14,
+      "note": "星數已達上限。"
+    },
+    {
+      "key": "ui.general.star_rank.detail",
+      "zhTW": "再抽到 {0} 張{1}並選「升星」，就升到 {2} 星",
+      "screen": "character-ds3-overview",
+      "maxWidth": 30,
+      "note": "點星階列的提示。{0} 還差張數，{1} 武將名，{2} 下一個星數。"
+    }
+  ]
+}

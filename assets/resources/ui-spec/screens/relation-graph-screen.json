@@ -13,5 +13,133 @@
       "tablet-4-3"
     ],
     "allowMissingSkin": false
+  },
+  "portraitOverrides": {
+    "RelationTitle": {
+      "widget": {
+        "top": 24,
+        "left": 232
+      },
+      "width": 500,
+      "height": 122,
+      "fontSize": 48
+    },
+    "RelationHint": {
+      "widget": {
+        "top": 158,
+        "left": 32
+      },
+      "width": 1016,
+      "height": 46,
+      "fontSize": 34
+    },
+    "BtnClose": {
+      "widget": {
+        "top": 24,
+        "left": 24
+      },
+      "width": 184,
+      "height": 122
+    },
+    "BtnCloseLabel": {
+      "fontSize": 40,
+      "height": 60
+    },
+    "RelationStage": {
+      "widget": {
+        "top": 214,
+        "bottom": 16,
+        "left": 16,
+        "right": 16
+      }
+    },
+    "RelationCenter": {
+      "width": 160,
+      "height": 160
+    },
+    "RelationCenterAvatar": {
+      "width": 152,
+      "height": 152
+    },
+    "RelationCenterName": {
+      "widget": {
+        "bottom": -58,
+        "left": -60,
+        "right": -60
+      },
+      "height": 54,
+      "fontSize": 42
+    },
+    "RelationNode0,RelationNode1,RelationNode2,RelationNode3,RelationNode4,RelationNode5,RelationNode6,RelationNode7,RelationNode8,RelationNode9,RelationNode10,RelationNode11,RelationNode12,RelationNode13,RelationNode14,RelationNode15": {
+      "width": 122,
+      "height": 122
+    },
+    "RelationNodeAvatar0,RelationNodeAvatar1,RelationNodeAvatar2,RelationNodeAvatar3,RelationNodeAvatar4,RelationNodeAvatar5,RelationNodeAvatar6,RelationNodeAvatar7,RelationNodeAvatar8,RelationNodeAvatar9,RelationNodeAvatar10,RelationNodeAvatar11,RelationNodeAvatar12,RelationNodeAvatar13,RelationNodeAvatar14,RelationNodeAvatar15": {
+      "width": 118,
+      "height": 118
+    },
+    "RelationNodeName0,RelationNodeName1,RelationNodeName2,RelationNodeName3,RelationNodeName4,RelationNodeName5,RelationNodeName6,RelationNodeName7,RelationNodeName8,RelationNodeName9,RelationNodeName10,RelationNodeName11,RelationNodeName12,RelationNodeName13,RelationNodeName14,RelationNodeName15": {
+      "widget": {
+        "bottom": -46,
+        "left": -11,
+        "right": -11
+      },
+      "height": 44,
+      "fontSize": 34
+    },
+    "RelationEmpty": {
+      "widget": {
+        "hCenter": true,
+        "bottom": 480
+      },
+      "width": 980,
+      "height": 56,
+      "fontSize": 36
+    },
+    "RelationOverflow": {
+      "width": 340,
+      "height": 46,
+      "fontSize": 34
+    },
+    "RelationPeek": {
+      "width": 440,
+      "height": 270
+    },
+    "PeekName": {
+      "widget": {
+        "top": 14,
+        "left": 20,
+        "right": 20
+      },
+      "height": 58,
+      "fontSize": 42
+    },
+    "PeekRelation": {
+      "widget": {
+        "top": 80,
+        "left": 20,
+        "right": 20
+      },
+      "height": 48,
+      "fontSize": 34
+    },
+    "PeekIntimacy": {
+      "widget": {
+        "top": 142,
+        "left": 20,
+        "right": 20
+      },
+      "height": 48,
+      "fontSize": 34
+    },
+    "PeekStatus": {
+      "widget": {
+        "top": 204,
+        "left": 20,
+        "right": 20
+      },
+      "height": 48,
+      "fontSize": 34
+    }
   }
 }

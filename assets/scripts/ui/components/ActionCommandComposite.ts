@@ -136,8 +136,6 @@ export class ActionCommandComposite extends CompositePanel {
     /** 小螢幕（如 812x375）放大操作群；1920 不套用（PROG-2-10634） */
     protected update(): void {
         this._touchEnlarge.refresh(this.node);
-        // 確認時限比對真實時間：不受戰場加速影響
-        if (this._endTurnConfirm.isExpired(Date.now())) this._hideEndTurnConfirm();
     }
 
     protected onDestroy(): void {
@@ -374,6 +372,8 @@ export class ActionCommandComposite extends CompositePanel {
 
     /** 玩家奧義生效後記下 skillId，選單灰化（PROG-2-1512） */
     private _onSkillUsed(data: { faction: Faction; skillId?: string; ultimateId?: string; sourceType?: SkillSourceType }): void {
+        // 玩家施放技能＝做了別的操作，撤銷結束回合確認（裁決：提示留到玩家做別的操作才收）
+        if (data.faction === Faction.Player) this._hideEndTurnConfirm();
         if (data.faction !== Faction.Player || data.sourceType !== SkillSourceType.Ultimate || !data.skillId) return;
         this._usedUltimateSkillIds.add(ultimateUsageKey({ skillId: data.skillId, ultimateId: data.ultimateId }));
     }

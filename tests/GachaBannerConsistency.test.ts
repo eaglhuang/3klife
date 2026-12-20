@@ -106,6 +106,15 @@ export function createGachaBannerConsistencySuite(): TestSuite {
         assert.contains(lobby, 'gachaHeroIdOf(pool, dto)');
     });
 
+    suite.test('PROG-2-12414：四池說明每一行都放得進說明框，不會跑出左邊', () => {
+        const readJson = (rel: string) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', rel), 'utf8'));
+        const style = readJson('assets/resources/ui-spec/skins/gacha-ds3.skin.json').slots['auto.gacha-ds3.briefline'];
+        const perLine = Math.floor(358 / (style.fontSize + style.letterSpacing)); // BriefLine 寬 358
+        for (const pool of readJson('assets/resources/data/gacha-main-pools.json').pools as Array<{ key: string; brief: string }>) {
+            for (const line of pool.brief.split('\n')) assert.isTrue(line.length <= perLine, `${pool.key}「${line}」${line.length} 字，最多 ${perLine} 字`);
+        }
+    });
+
     suite.test('紅顏池用召喚券計價（12/08 裁決）：價格與說明文字與主畫面資料一致，不被改寫成靈玉', () => {
         const base = { key: 'legendary', poolId: 'support-pool', theme: 'sakura', name: '紅顏召喚', sub: '', badge: '', series: '', brief: '女將專屬池，使用召喚券\n抽得女將入名冊', currencies: ['tickets'], singleCost: 1, tenCost: 10, pityLabel: 'SSR 保底進度' };
         const cfg = { poolId: 'support-pool', poolType: 'heroine', currencyType: 'ticket', singlePullCost: 1 };
