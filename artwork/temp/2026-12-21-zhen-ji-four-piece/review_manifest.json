@@ -1,0 +1,57 @@
+{
+  "sourceStanding": {
+    "path": "artwork/general-art-library/standing/zhen_ji__甄姬__standing_0004.png",
+    "size": "1024x1536",
+    "status": "existing-integrated"
+  },
+  "generalId": "zhen-ji",
+  "generalName": "甄姬",
+  "bodyReference": "artwork/general-art-library/standing/diao_chan__貂蟬__standing_0005.png",
+  "sets": [
+    {
+      "path": "artwork/general-art-library/standing/zhen_ji__甄姬__standing_0004.png",
+      "status": "existing-integrated",
+      "set": "fullbody",
+      "size": "1024x1536"
+    },
+    {
+      "path": "artwork\\temp\\2026-12-21-zhen-ji-four-piece\\zhen_ji__甄姬__story_halfbody_candidate_0001.png",
+      "status": "candidate",
+      "set": "story_halfbody",
+      "cropRect": [
+        152,
+        0,
+        720,
+        960
+      ],
+      "size": "720x960"
+    },
+    {
+      "path": "artwork\\temp\\2026-12-21-zhen-ji-four-piece\\zhen_ji__甄姬__avatar_candidate_0001.png",
+      "status": "candidate",
+      "set": "avatar",
+      "cropRect": [
+        252,
+        0,
+        520,
+        520
+      ],
+      "size": "256x256"
+    },
+    {
+      "alpha": true,
+      "path": "artwork\\temp\\2026-12-21-zhen-ji-four-piece\\zhen_ji__甄姬__chibi_full_candidate_0001.png",
+      "status": "candidate",
+      "set": "chibi_fullbody",
+      "size": "384x512"
+    }
+  ],
+  "reviewNotes": [
+    "甄姬全身母圖沿用 master 既有 standing_0004。",
+    "Q版保留原母圖的淺紫銀髮、長袖禮服及手持長形物件；依使用者核准的 Q版比例和側身朝前角度。",
+    "女性身材曲線參照貂蟬 standing_0005 僅作胸腰胯比例校準。",
+    "Q版減少裙身散花、珠鏈和肩部堆飾，細節集中於冠飾、腰扣及少量窄邊。",
+    "半身和頭像由既有全身母圖純裁切；全部候選留在 artwork/temp 待 PM 審核。"
+  ],
+  "reviewStatus": "ready-for-pm-review"
+}
