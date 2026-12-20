@@ -26116,12 +26116,65 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "",
+      "id": "PROG-2-12594",
+      "title": "出巡卡局：任務板生成與武將自薦（純邏輯）",
+      "owner": "claude_code",
+      "priority": "P1",
+      "status": "open",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-20",
+      "created_by_agent": "claude_code",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "每季4～6個出巡任務：60%依麾下武將個性加權、40%保底其他流派；任務卡帶1～2位自薦武將；小米推薦陣容與一鍵採納（僅關鍵卡停）；第一版只含豪勇遠征與商路奇遇。依 Antigravity v2 與混合版定案 1220。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "每季數量4到6",
+        "60/40比例正確",
+        "永遠有輕鬆局",
+        "同種子結果固定",
+        "不改存檔"
+      ],
+      "deliverables": [
+        "assets/scripts/core/outing/OutingBoard.ts",
+        "tests/OutingBoard.test.ts"
+      ],
+      "notes": "2026-12-20 | 狀態: open | 驗證: pending | 變更: 補卡（v2信任務板） | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
     "done": 412,
     "in_progress": 36,
-    "open": 137,
-    "total": 585
+    "open": 138,
+    "total": 586
   }
 }
