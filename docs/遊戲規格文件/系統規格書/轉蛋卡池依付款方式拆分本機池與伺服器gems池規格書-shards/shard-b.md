@@ -39,6 +39,6 @@ PlayerAuthority（每位玩家一個 Durable Object）新增兩張表：
 
 ## 7. 對舊紀錄的影響
 
-1. 拆池前的舊保底存檔由一次性轉換 `migrateLegacyPity` 搬進本機：名將池進 `POOL_GENERAL_MAIN`；**紅顏池進 `POOL_HEROINE`**（`legacyPityPools` 覆蓋 `legacyPoolIds`，2026-12-20 裁定，PROG-2-12542），第一次用靈玉抽紅顏池前再交給伺服器（第 11.3 節），不歸零。
-2. 名將 gems 池與限定池的保底與累計**從 0 開始**，由伺服器算。
+1. 拆池前的舊保底存檔由一次性轉換 `migrateLegacyPity` 搬進本機：名將池進 `POOL_GENERAL_MAIN`；**紅顏池進 `POOL_HEROINE`、限定池舊天命值進 `POOL_LIMITED`**（`legacyPityPools` 覆蓋 `legacyPoolIds`，2026-12-20 兩輪裁定，PROG-2-12542），第一次用伺服器抽那個池前再交給伺服器（第 11.3 節），不歸零。
+2. 名將 gems 池的保底與累計**從 0 開始**，由伺服器算。
 3. 拆池前的 gems 抽取都在本機發生，伺服器沒有紀錄，`server_grant` 只從上線後開始記。
