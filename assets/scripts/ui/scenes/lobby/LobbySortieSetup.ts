@@ -19,7 +19,7 @@ import type { UIScreenPreviewHost } from '../../components/UIScreenPreviewHost';
 import { applyFlowView } from '../../core/NurtureFlowViewApplier';
 import { SortieRosterStrip } from '../../core/SortieRosterStrip';
 import { DetailSubWindow } from '../../core/DetailSubWindow';
-import { buildSortieSkillHintBody, sortieSkillHintOf } from '../../core/SortieSkillHint';
+import { SORTIE_SKILL_HINT_KEYS, buildSortieSkillHintBody, sortieHintLabel, sortieSkillHintOf } from '../../core/SortieSkillHint';
 import { loadTacticDefinitionMap, loadUltimateDefinitionMap } from '../../components/general-detail/SkillDefinitionCache';
 import { SortieSetupController, type SortieDeckCardInfo, type SortieRole, type SortieStripCell } from '../../core/SortieSetupController';
 import type { DeckSelectController } from '../../core/DeckSelectController';
@@ -261,6 +261,7 @@ async function openSortieSkillHint(ctx: LobbySortieSetupContext, cell: SortieStr
         const body = buildSortieSkillHintBody(sortieSkillHintOf(general), {
             tactics,
             ultimates,
+            label: (key) => services().i18n.t(key),
             describeTactic: (key) => {
                 const text = services().i18n.t(key);
                 return text === key ? undefined : text;
@@ -271,7 +272,7 @@ async function openSortieSkillHint(ctx: LobbySortieSetupContext, cell: SortieStr
             skillHintWindow = new DetailSubWindow(canvas);
             skillHintCanvas = canvas;
         }
-        skillHintWindow.open({ title: cell.name, kindLabel: '奧義與軍師戰法', body });
+        skillHintWindow.open({ title: cell.name, kindLabel: sortieHintLabel(SORTIE_SKILL_HINT_KEYS.title, (key) => services().i18n.t(key)), body });
     } catch (error) {
         UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 編隊技能提示載入失敗', error);
     }
