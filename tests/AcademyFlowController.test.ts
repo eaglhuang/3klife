@@ -1109,7 +1109,7 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.isFalse(h.session.last!.actives.acSummerSelectRoot === true, '開始後收起');
     });
 
-    suite.test('flowwire：學識點商店入口打開／關閉，可切頁籤；購買鈕標示即將開放且不可按', async () => {
+    suite.test('flowwire：學識點商店入口打開／關閉，可切頁籤；沒有學識點時購買鈕不可按', async () => {
         const h = await startFlow();
         assert.isTrue(h.session.last!.actives.btnAcShop === true, '主畫面有商店入口');
         assert.isFalse(h.session.last!.actives.acShopRoot === true, '預設收起');
@@ -1119,14 +1119,13 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.isTrue(v.actives.acShopRoot === true, '按入口打開商店');
         assert.isTrue(v.actives.shopTabTacticOn === true, '預設在買戰法頁');
         assertKeysInLayout(v);
-        assert.isFalse(v.enabled.shopRowAct0 === true, '購買鈕不可按');
-        if (v.actives.shopRow0) assert.equals('即將開放', v.texts.shopRowActLabel0);
+        assert.isFalse(v.enabled.shopRowAct0 === true, '沒有學識點，購買鈕不可按');
+        if (v.actives.shopRow0) assert.isTrue(v.texts.shopRowActLabel0 !== '即將開放', '購買鈕不再標即將開放（購買已接線）');
         h.clickers.shopTabFacility();
         await flush();
         v = h.session.last!;
         assert.isTrue(v.actives.shopTabFacilityOn === true, '切到升學堂頁');
-        assert.isFalse(v.enabled.shopRowAct0 === true, '升級鈕也不可按');
-        assert.equals('即將開放', v.texts.shopRowActLabel0);
+        assert.isTrue(v.texts.shopRowActLabel0 !== '即將開放', '升級鈕不再標即將開放');
         h.clickers.shopTabSpend();
         await flush();
         assert.isTrue(h.session.last!.actives.shopTabSpendOn === true, '切到花用明細頁');

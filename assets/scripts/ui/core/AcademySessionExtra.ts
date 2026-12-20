@@ -12,8 +12,11 @@ import type { AcademyFlowViewState } from './AcademyFlowView';
 import { KNOWLEDGE_SHOP_ROW_SLOTS } from './AcademyKnowledgeShopView';
 import type { StageModel } from './AcademyStageView';
 import type {
-    AcademySessionExtra, SessionCourseInput, SessionPanelButton, SessionPanelInput, SessionShopInput, SessionShopRow,
+    AcademySessionExtra, SessionCourseInput, SessionEntryButton, SessionMenuInput, SessionMenuRow, SessionPanelButton,
+    SessionPanelInput, SessionShopInput, SessionShopRow,
 } from '../coreux/AcademySessionPageModel';
+import { ACADEMY_OUTING_MENU_SLOTS } from './AcademyOutingMenuView';
+import { ACADEMY_SUMMER_CAMP_SELECT_SLOTS } from './AcademySummerCampSelectView';
 
 /** 新頁一次最多顯示的清談手牌數（舊畫面是 5 張） */
 const CARD_SLOTS = 5;
@@ -137,6 +140,63 @@ function shopOf(view: AcademyFlowViewState): SessionShopInput | null {
     };
 }
 
+/** 學識帳本：開著時列出餘額、入帳來源、最近各回合明細與下一級學堂需求（文字都由 AcademyFlowView.ledgerTexts 備好） */
+function ledgerMenuOf(view: AcademyFlowViewState): SessionMenuInput {
+    const lines = ['acLedgerBalance', 'acLedgerIncome', 'acLedgerRecent', 'acLedgerNext'].map((id) => textOf(view, id)).filter((t) => t !== '');
+    return { title: textOf(view, 'acLedgerTitle'), lines, rows: [], close: { action: 'ledgerclose', label: textOf(view, 'acLedgerCloseLabel'), enabled: true } };
+}
+
+/** 外出與療養：五列（四去處＋療養），不能去的列顯示原因 */
+function outingMenuOf(view: AcademyFlowViewState): SessionMenuInput {
+    const rows: SessionMenuRow[] = [];
+    for (let i = 0; i < ACADEMY_OUTING_MENU_SLOTS; i++) {
+        if (!view.actives[`outingItem${i}`]) continue;
+        rows.push({
+            action: `outingpick:${i}`, title: textOf(view, `outingItemName${i}`), desc: textOf(view, `outingItemDesc${i}`),
+            effect: textOf(view, `outingItemEffect${i}`), reason: view.actives[`outingItemReason${i}`] ? textOf(view, `outingItemReason${i}`) : '',
+            enabled: view.enabled[`outingItem${i}`] === true,
+        });
+    }
+    return { title: textOf(view, 'outingMenuTitle'), lines: [textOf(view, 'outingMenuSeasonLeft')], rows, close: { action: 'outingclose', label: textOf(view, 'outingMenuCloseLabel'), enabled: true } };
+}
+
+/** 夏訓方針：四列，每列主修倍率、其餘倍率、外出事件次數 */
+function summerMenuOf(view: AcademyFlowViewState): SessionMenuInput {
+    const rows: SessionMenuRow[] = [];
+    for (let i = 0; i < ACADEMY_SUMMER_CAMP_SELECT_SLOTS; i++) {
+        if (!view.actives[`summerCampItem${i}`]) continue;
+        const effect = [textOf(view, `summerCampItemFocus${i}`), textOf(view, `summerCampItemOther${i}`), textOf(view, `summerCampItemOuting${i}`)].filter(Boolean).join('　');
+        rows.push({
+            action: `summerpick:${i}`, title: textOf(view, `summerCampItemName${i}`), desc: textOf(view, `summerCampItemDesc${i}`),
+            effect, reason: view.actives[`summerCampItemReason${i}`] ? textOf(view, `summerCampItemReason${i}`) : '',
+            enabled: view.enabled[`summerCampItemPick${i}`] === true,
+        });
+    }
+    return {
+        title: textOf(view, 'summerCampSelectTitle'),
+        lines: [textOf(view, 'summerCampSelectSub'), textOf(view, 'summerCampSelectEnergy')].filter(Boolean),
+        rows,
+        close: { action: 'summerclose', label: textOf(view, 'summerCampSelectCloseLabel'), enabled: true },
+    };
+}
+
+/** 入口鈕：外出、食堂、夏訓（窗口內或進行中才有）、學識帳本 */
+function entriesOf(view: AcademyFlowViewState): SessionEntryButton[] {
+    const a = view.actives;
+    const e = view.enabled;
+    const summerOn = a.btnAcSummerCamp === true;
+    const summerStatus = textOf(view, 'acSummerStatus');
+    return [
+        { action: 'outing', label: textOf(view, 'acOutingLabel'), sub: '', enabled: e.btnAcOuting === true, visible: a.btnAcOuting === true },
+        { action: 'canteen', label: textOf(view, 'acCanteenLabel'), sub: '', enabled: e.btnAcCanteen === true, visible: a.btnAcCanteen === true },
+        {
+            action: 'summer', label: summerOn ? textOf(view, 'acSummerLabel') : summerStatus, sub: '',
+            enabled: e.btnAcSummerCamp === true, visible: summerOn || summerStatus !== '',
+        },
+        { action: 'ledger', label: textOf(view, 'acLedgerLabel'), sub: '', enabled: e.btnAcLedger === true, visible: a.btnAcLedger === true },
+    ];
+}
+
 export function academySessionExtraOf(input: AcademySessionExtraInput): AcademySessionExtra {
     const { view, stage } = input;
     return {
@@ -152,5 +212,9 @@ export function academySessionExtraOf(input: AcademySessionExtraInput): AcademyS
             enabled: view.enabled.btnAcShop === true,
             visible: view.actives.btnAcShop === true,
         },
+        entries: entriesOf(view),
+        menu: view.actives.acLedgerBox ? ledgerMenuOf(view)
+            : view.actives.acOutingMenuRoot ? outingMenuOf(view)
+                : view.actives.acSummerSelectRoot ? summerMenuOf(view) : null,
     };
 }
