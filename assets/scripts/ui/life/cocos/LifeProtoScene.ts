@@ -202,6 +202,7 @@ import type { FriendshipActionAppliedPayload } from '../../../core/systems/Frien
 import { shopEntryOf, type ShopEntryFile } from '../LifeShopEntry';
 import { shopEntryScreen, type ShopEntryView } from '../../coreux/ShopEntryLayout';
 import { DAILY_LOBBY_DIR, GeneralLineService, generalLineAddress, generalLinePath } from '../../../core/dialogue/GeneralLineService';
+import { UCUFLogger, LogCategory } from '../../../core/utils/UCUFLogger';
 /** 抓放台詞資料夾（中台 #4871）：data/grabdrop/<武將 id> */
 const GRAB_LINES_DIR = 'data/grabdrop';
 import streetPasserbyJson from '../../../../resources/data/street-passerby-backfill.provisional.json';
@@ -1447,7 +1448,7 @@ export class LifeProtoScene extends Component {
             countSoFar: this.consumeCounts.get(key) ?? 0,
             mood: st?.mood ?? 0,
         });
-        console.log(`[life-shop] consume ${JSON.stringify({ actor: a.id, venue: venueId, ok: r.ok, ...(r.ok ? { goldSpent: r.goldSpent, newMood: r.newMood, count: r.count } : { reason: r.reason }) })}`);
+        UCUFLogger.info(LogCategory.UI, `[life-shop] consume ${JSON.stringify({ actor: a.id, venue: venueId, ok: r.ok, ...(r.ok ? { goldSpent: r.goldSpent, newMood: r.newMood, count: r.count } : { reason: r.reason }) })}`);
         if (!r.ok) {
             const msg = r.reason === 'poor'
                 ? this.tr('life.shop.consume.poor', '錢不夠。')
@@ -1464,7 +1465,7 @@ export class LifeProtoScene extends Component {
     /** 友誼回饋（12/18 PM 裁示）：玩家看得到的一行小字（有變化才顯示）＋一行 console debug 供驗證。
      * 五階名 key：life.friend.tier.*；缺譯時退回中文 fallback。 */
     private showFriendshipGain(a: Actor, targetId: string, fr: FriendshipActionAppliedPayload): void {
-        console.log(`[life-grab] friendship ${JSON.stringify({ actor: a.id, target: targetId, applied: fr.applied, delta: fr.delta, value: fr.newValue, reason: fr.reason ?? null })}`);
+        UCUFLogger.info(LogCategory.UI, `[life-grab] friendship ${JSON.stringify({ actor: a.id, target: targetId, applied: fr.applied, delta: fr.delta, value: fr.newValue, reason: fr.reason ?? null })}`);
         if (!fr.applied || fr.delta === 0) return;
         const tier = friendshipTierOf(fr.newValue);
         const tierFallback: Record<string, string> = { stranger: '陌生', acquaintance: '認識', friend: '朋友', sworn_close: '至交', golden_orchid: '金蘭' };
