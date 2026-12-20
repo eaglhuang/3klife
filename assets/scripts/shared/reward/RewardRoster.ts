@@ -194,7 +194,11 @@ function expandPool(rawPool: unknown, roster: readonly RosterMember[], refs: Rea
             });
         }
     }
-    return { ...rawPool, entries: out };
+    // 限定池每週輪替（PROG-2-12531）：rotation.rosterRef 展開成武將 id 清單
+    const rotation = isRecord(rawPool.rotation) && typeof rawPool.rotation.rosterRef === 'string'
+        ? { ...rawPool.rotation, generalIds: [...(refs[rawPool.rotation.rosterRef] ?? [])] }
+        : rawPool.rotation;
+    return { ...rawPool, entries: out, ...(rotation !== undefined ? { rotation } : {}) };
 }
 
 /** 展開名單檔裡所有池的 rosterQuery，回傳可直接餵 normalizeRewardConfig 的原始設定 */
@@ -215,6 +219,17 @@ export function buildRewardPools(raw: unknown, roster: readonly RosterMember[], 
 export function legacyPoolIdsOf(raw: unknown): Record<string, string> {
     const out: Record<string, string> = {};
     const map = isRecord(raw) && isRecord(raw.legacyPoolIds) ? raw.legacyPoolIds : {};
+    for (const [k, v] of Object.entries(map)) if (typeof v === 'string' && v.length > 0) out[k] = v;
+    return out;
+}
+
+/**
+ * 舊保底存檔一次性轉換用的對照（舊 id → 獎池 id）：legacyPoolIds 加上 legacyPityPools 覆蓋（PROG-2-12532；
+ * 使用者 2026-12-20 裁定舊紅顏保底搬到伺服器保底：紅顏池舊紀錄轉到 gems 紅顏池，之後交給伺服器）。格式不對的項目略過。
+ */
+export function legacyPityPoolsOf(raw: unknown): Record<string, string> {
+    const out = legacyPoolIdsOf(raw);
+    const map = isRecord(raw) && isRecord(raw.legacyPityPools) ? raw.legacyPityPools : {};
     for (const [k, v] of Object.entries(map)) if (typeof v === 'string' && v.length > 0) out[k] = v;
     return out;
 }

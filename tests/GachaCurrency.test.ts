@@ -45,11 +45,13 @@ export function createGachaCurrencySuite(): TestSuite {
     });
 
     suite.test('扣款：餘額不足拒絕並回報差額，足夠則通過', () => {
+        // 靈玉十連九折 1350（PROG-2-12530）
         const short = checkGachaSpend('SPIRIT_JADE', 'HERO', 10, 1000);
         assert.isFalse(short.ok);
         assert.equals('INSUFFICIENT', short.reason);
-        assert.equals(500, short.shortfall);
-        assert.isTrue(checkGachaSpend('SPIRIT_JADE', 'HERO', 10, 1500).ok);
+        assert.equals(350, short.shortfall);
+        assert.isTrue(checkGachaSpend('SPIRIT_JADE', 'HERO', 10, 1350).ok);
+        assert.isFalse(checkGachaSpend('BRONZE_CHARM', 'HERO', 10, 1350).ok, '銅錢符十連仍是 1500');
         assert.isTrue(checkGachaSpend('BRONZE_CHARM', 'SUPPORT', 1, 150).ok);
     });
 

@@ -37,7 +37,7 @@ import { COMMAND_ARCHIVE_BATCH, DEFAULT_RETENTION, commandArchiveCutoff, command
 import { DEFAULT_COMMAND_POLICY, judgeBatch, refillCredit, type BatchAdjustment, type BatchAnomaly, type CommandPolicy } from '../commands/BatchJudge';
 import { DEFAULT_REPLAY_POLICY, runReplays, selectForReplay, type ReplayContext, type ReplayItem, type ReplayPolicy, type ReplayVerdict } from '../commands/ReplayRunner';
 import { loadServerConfig } from '../config/ServerConfig';
-import { planServerRoll } from '../commands/ServerGacha';
+import { planLegacyPityImport, planServerRedeem, planServerRoll } from '../commands/ServerGacha';
 import { rewardTierContext, type ServerConfigBundle } from '../../../assets/scripts/shared/api/ServerConfigBundle';
 import { COMMAND_BATCH_MAX, DEFAULT_SEED_BATCH_COUNT, SEED_BATCH_MAX, type CommandBatchResponse, type SeedBatchResponse, type CommandRecord, type DialogueLookupResponse } from '../../../assets/scripts/shared/api/ServerProtocol';
 import { RULE_VER } from '../../../assets/scripts/shared/api/RuleVersion';
@@ -69,6 +69,8 @@ export type AuthorityResponse =
 
 /** M1 伺服器已實作的 A 級命令；其餘 A 級命令（正式轉蛋、保底、付費商城）由後續卡接上，先回 E104 */
 export const SERVER_A_COMMANDS: readonly string[] = Object.freeze(['wallet.spend']);
+/** 伺服器執行的獎勵命令：gems 池抽卡（PROG-2-12527）、天命兌換（PROG-2-12531）、舊保底匯入（PROG-2-12532） */
+export const SERVER_REWARD_COMMANDS: readonly string[] = Object.freeze(['reward.roll', 'reward.pity.redeem', 'reward.importLegacyPity']);
 
 /** M1 的 /query 只開放錢包餘額 */
 export const SERVER_QUERIES: readonly string[] = Object.freeze(['wallet.balance']);
@@ -191,10 +193,13 @@ export class PlayerAuthority extends DurableObject<Env> {
         const hit = this.idemHit(idemKey, now);
         if (hit) return { ...hit, reqId: req.reqId, replayed: true, errorCode: 'E101' } as ApiResult;
 
-        if (!SERVER_A_COMMANDS.includes(cmd) && cmd !== 'reward.roll') return fail(API_ERRORS.MAINTENANCE, `${cmd} 尚未開放`);
+        if (!SERVER_A_COMMANDS.includes(cmd) && !SERVER_REWARD_COMMANDS.includes(cmd)) return fail(API_ERRORS.MAINTENANCE, `${cmd} 尚未開放`);
         const wallet = this.wallet();
         if (PAID_CURRENCIES.some(c => wallet.balance(c) < 0)) return fail(API_ERRORS.PAYMENT_LOCKED, '付費貨幣為負，付費功能鎖定中');
-        if (cmd === 'reward.roll') return this.serverRoll(req.reqId, a, idemKey, typeof body.configVer === 'string' ? body.configVer : '', now);
+        const configVer = typeof body.configVer === 'string' ? body.configVer : '';
+        if (cmd === 'reward.roll') return this.serverRoll(req.reqId, a, idemKey, configVer, now);
+        if (cmd === 'reward.pity.redeem') return this.serverRedeem(req.reqId, a, idemKey, configVer, now);
+        if (cmd === 'reward.importLegacyPity') return this.importLegacyPity(req.reqId, a, idemKey, configVer, now);
 
         wallet.ref = { reason: `${cmd}:${typeof a.reason === 'string' ? a.reason : ''}`, refKind: 'cmd', refId: idemKey };
         const request: ApiRequest = {
@@ -227,7 +232,7 @@ export class PlayerAuthority extends DurableObject<Env> {
         const pity: Record<string, number> = {};
         for (const row of sql.exec<{ counter_key: string; value: number }>('SELECT counter_key, value FROM reward_pity').toArray()) pity[row.counter_key] = Number(row.value);
         const seedHex = randomHex(32);
-        const decision = planServerRoll(args, await loadServerConfig(this.env, configVer), pity, seedHex);
+        const decision = planServerRoll(args, await loadServerConfig(this.env, configVer), pity, seedHex, now);
         if (!decision.ok) return fail(decision.err, decision.message);
         const plan = decision.plan;
         if (sql.exec('SELECT 1 FROM server_grant WHERE grant_key = ?', plan.grantKey).toArray().length > 0) {
@@ -244,7 +249,10 @@ export class PlayerAuthority extends DurableObject<Env> {
             plan.grantKey, plan.poolId, plan.count, plan.cost, seedHex, configVer, JSON.stringify(plan.items), now,
         );
         const balance = wallet.balance('gems');
-        const result = { grantKey: plan.grantKey, poolId: plan.poolId, count: plan.count, spent: { gems: plan.cost }, items: plan.items, pities: plan.pities, balance: { gems: balance } };
+        const result = {
+            grantKey: plan.grantKey, poolId: plan.poolId, count: plan.count, spent: { gems: plan.cost }, items: plan.items, pities: plan.pities,
+            counters: plan.counters, tallies: plan.tallies, balance: { gems: balance },
+        };
         const aRev = this.bumpMeta('a_rev');
         const out: ApiOk = {
             ...this.okResult(reqId, result, now, this.metaInt('save_rev'), aRev),
@@ -252,6 +260,66 @@ export class PlayerAuthority extends DurableObject<Env> {
         } as ApiOk;
         sql.exec('INSERT INTO idempotency (idem_key, response_json, created_at) VALUES (?, ?, ?)', idemKey, JSON.stringify(out), now);
         return out;
+    }
+
+    private readPity(): Record<string, number> {
+        const pity: Record<string, number> = {};
+        for (const row of this.ctx.storage.sql.exec<{ counter_key: string; value: number }>('SELECT counter_key, value FROM reward_pity').toArray()) pity[row.counter_key] = Number(row.value);
+        return pity;
+    }
+
+    private writePity(values: Readonly<Record<string, number>>): void {
+        for (const [key, value] of Object.entries(values)) {
+            this.ctx.storage.sql.exec('INSERT INTO reward_pity (counter_key, value) VALUES (?, ?) ON CONFLICT(counter_key) DO UPDATE SET value = excluded.value', key, value);
+        }
+    }
+
+    private finishCmd(reqId: string, idemKey: string, result: unknown, now: number): ApiOk {
+        const aRev = this.bumpMeta('a_rev');
+        const out = this.okResult(reqId, result, now, this.metaInt('save_rev'), aRev) as ApiOk;
+        this.ctx.storage.sql.exec('INSERT INTO idempotency (idem_key, response_json, created_at) VALUES (?, ?, ?)', idemKey, JSON.stringify(out), now);
+        return out;
+    }
+
+    /**
+     * gems 池天命兌換（PROG-2-12531）：用伺服器的累計扣一次資格、驗目標是本池 SSR，寫 server_grant（count 0、cost 0）。
+     * 武將由客戶端入冊；同 grantKey 用過回錯、同 idemKey 回原結果。
+     */
+    private async serverRedeem(reqId: string, args: Record<string, unknown>, idemKey: string, configVer: string, now: number): Promise<ApiResult> {
+        const sql = this.ctx.storage.sql;
+        const decision = planServerRedeem(args, await loadServerConfig(this.env, configVer), this.readPity());
+        if (!decision.ok) return this.failResult(reqId, decision.err, decision.message, now);
+        const plan = decision.plan;
+        if (sql.exec('SELECT 1 FROM server_grant WHERE grant_key = ?', plan.grantKey).toArray().length > 0) {
+            return this.failResult(reqId, API_ERRORS.INVALID_SCHEMA, 'grantKey 已經用過', now);
+        }
+        this.ctx.storage.transactionSync(() => {
+            this.writePity(plan.counters);
+            sql.exec(
+                'INSERT INTO server_grant (grant_key, pool_id, count, cost_gems, seed_hex, config_ver, items_json, created_at) VALUES (?, ?, 0, 0, ?, ?, ?, ?)',
+                plan.grantKey, plan.poolId, '', configVer, JSON.stringify([{ redeem: plan.targetId }]), now,
+            );
+        });
+        return this.finishCmd(reqId, idemKey, { grantKey: plan.grantKey, poolId: plan.poolId, targetId: plan.targetId, tally: plan.tally, counters: plan.counters }, now);
+    }
+
+    /**
+     * 舊保底搬到伺服器（PROG-2-12532）：每池只收一次（meta legacy_pity:<poolId>），伺服器已在這池抽過就不寫；截斷規則見 planLegacyPityImport。
+     */
+    private async importLegacyPity(reqId: string, args: Record<string, unknown>, idemKey: string, configVer: string, now: number): Promise<ApiResult> {
+        const sql = this.ctx.storage.sql;
+        const poolId = typeof args.poolId === 'string' ? args.poolId : '';
+        const markKey = `legacy_pity:${poolId}`;
+        const done = this.getMeta(markKey) !== undefined;
+        const rolled = done || sql.exec('SELECT 1 FROM server_grant WHERE pool_id = ? LIMIT 1', poolId).toArray().length > 0;
+        const decision = planLegacyPityImport(args, await loadServerConfig(this.env, configVer), this.readPity(), rolled);
+        if (!decision.ok) return this.failResult(reqId, decision.err, decision.message, now);
+        const written = decision.plan.write;
+        this.ctx.storage.transactionSync(() => {
+            this.writePity(written);
+            this.setMeta(markKey, String(now));
+        });
+        return this.finishCmd(reqId, idemKey, { poolId, imported: !rolled, written }, now);
     }
 
     // ── 命令批次（B 級，PROG-2-11669） ──

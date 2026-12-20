@@ -6,7 +6,7 @@
  *   - 靈玉（付費）：三國名將池、支援卡池、限定池皆可用（限定池為暫定，見 PROG-2-0336）。
  *   - 銅錢符（免費）：僅常設池可用，限定池不支援。
  *   - 求籤令：定向道具，不作為抽卡幣；指定一位 SSR，最多 100 抽內必出該角色。
- *   - 單抽 150、十連 1500；餘額不足直接拒絕（不自動補款）。
+ *   - 單抽 150、十連 1500；靈玉十連九折 1350（使用者 2026-12-20 裁定，PROG-2-12530）；餘額不足直接拒絕（不自動補款）。
  *
  * 本檔只定義規則，不碰錢包；錢包接線見 GachaFlowCoordinator（PROG-2-1094）。
  *
@@ -19,6 +19,8 @@ export type GachaPoolKind = 'HERO' | 'SUPPORT' | 'LIMITED';
 
 export const GACHA_SINGLE_PULL_COST = 150;
 export const GACHA_TEN_PULL_COST = 1500;
+/** 靈玉十連（九折）；與 gacha-main-pools.json 的 tenCostBy.gems、gacha-reward-pools.json 的 price.gems.ten 一致 */
+export const GACHA_GEMS_TEN_PULL_COST = 1350;
 /** 求籤令定向保底：最多 100 抽內必出目標 SSR */
 export const DIRECTED_PITY_CAP = 100;
 
@@ -31,10 +33,10 @@ export function isPoolAcceptingCurrency(currency: GachaCurrencyType, pool: Gacha
     return POOL_ACCEPTS[currency][pool];
 }
 
-/** 單抽 ×1 = 150；十連 = 1500（與 10 次單抽同價）；其他次數依單抽價計 */
-export function quoteGachaCost(drawCount: number): number {
+/** 單抽 ×1 = 150；十連銅錢符 1500、靈玉 1350（九折）；其他次數依單抽價計 */
+export function quoteGachaCost(drawCount: number, currency: GachaCurrencyType = 'BRONZE_CHARM'): number {
     const count = Math.max(0, Math.floor(Number.isFinite(drawCount) ? drawCount : 0));
-    if (count === 10) return GACHA_TEN_PULL_COST;
+    if (count === 10) return currency === 'SPIRIT_JADE' ? GACHA_GEMS_TEN_PULL_COST : GACHA_TEN_PULL_COST;
     return count * GACHA_SINGLE_PULL_COST;
 }
 
@@ -56,7 +58,7 @@ export function checkGachaSpend(
     if (!isPoolAcceptingCurrency(currency, pool)) {
         return { ok: false, reason: 'POOL_NOT_ALLOWED', shortfall: 0 };
     }
-    const cost = quoteGachaCost(drawCount);
+    const cost = quoteGachaCost(drawCount, currency);
     const have = Number.isFinite(balance) ? Math.max(0, balance) : 0;
     if (have < cost) {
         return { ok: false, reason: 'INSUFFICIENT', shortfall: cost - have };
@@ -104,16 +106,15 @@ export function pickGachaCurrency(
     drawCount: number,
     wallet: { readonly gems: number; readonly bronze: number },
 ): { coin: GachaWalletCoin; cost: number } | null {
-    const cost = quoteGachaCost(drawCount);
-    if (checkGachaSpend('BRONZE_CHARM', pool, drawCount, wallet.bronze).ok) return { coin: 'bronze', cost };
-    if (checkGachaSpend('SPIRIT_JADE', pool, drawCount, wallet.gems).ok) return { coin: 'gems', cost };
+    if (checkGachaSpend('BRONZE_CHARM', pool, drawCount, wallet.bronze).ok) return { coin: 'bronze', cost: quoteGachaCost(drawCount, 'BRONZE_CHARM') };
+    if (checkGachaSpend('SPIRIT_JADE', pool, drawCount, wallet.gems).ok) return { coin: 'gems', cost: quoteGachaCost(drawCount, 'SPIRIT_JADE') };
     return null;
 }
 
 export interface RedFacePayment {
     /** 召喚券張數（一抽一張） */
     readonly tickets: number;
-    /** 靈玉數（剩下的抽數照單抽 150、十連 1500 計） */
+    /** 靈玉數（剩下的抽數照單抽 150、十連 1350 計） */
     readonly gems: number;
 }
 
@@ -127,7 +128,7 @@ export function pickRedFaceCurrency(
 ): RedFacePayment | null {
     const count = Math.max(0, Math.floor(Number.isFinite(drawCount) ? drawCount : 0));
     const tickets = Math.min(Math.max(0, wallet.tickets ?? 0), count);
-    const gems = quoteGachaCost(count - tickets);
+    const gems = quoteGachaCost(count - tickets, 'SPIRIT_JADE');
     if ((wallet.gems ?? 0) < gems) return null;
     return { tickets, gems };
 }

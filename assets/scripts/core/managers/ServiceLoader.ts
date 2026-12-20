@@ -36,7 +36,7 @@ import { CommandOutbox } from "../api/outbox/CommandOutbox";
 import { OutboxSaveStore } from "../api/outbox/OutboxSaveStore";
 import { readGameApiEnv, resolveGameApiBaseUrl } from "../api/remote/GameApiEndpoint";
 import { defaultKeyValueStore, ServerLink } from "../api/remote/ServerLink";
-import type { ServerRollFn } from "../gacha/RewardGachaPull";
+import type { LegacyPityImportFn, ServerRedeemFn, ServerRollFn } from "../gacha/RewardGachaPull";
 import { configVerOf, effectiveRewardConfig, rewardTierContext, SERVER_CONFIG_BUNDLE_VERSION } from "../../shared/api/ServerConfigBundle";
 import { GAME_VERSION_LABEL } from "../config/BuildInfo";
 import { createSupportCardHandler, SUPPORT_CARD_EFFECT_KIND } from "../api/localserver/SupportCardEffect";
@@ -442,6 +442,20 @@ export class ServiceLoader {
         const link = this.serverLink;
         if (!link) return null;
         return (args) => link.serverRoll(args, this.configVer);
+    }
+
+    /** gems 池天命兌換問伺服器（PROG-2-12531）；沒有伺服器回 null（照舊本機兌換） */
+    public serverGachaRedeem(): ServerRedeemFn | null {
+        const link = this.serverLink;
+        if (!link) return null;
+        return (args) => link.serverRedeem(args, this.configVer);
+    }
+
+    /** 舊保底交給伺服器（PROG-2-12532）；沒有伺服器回 null */
+    public serverLegacyPityImport(): LegacyPityImportFn | null {
+        const link = this.serverLink;
+        if (!link) return null;
+        return (poolId, counters) => link.importLegacyPity(poolId, counters, this.configVer);
     }
 
     private createServerLink(outbox: CommandOutbox): ServerLink | null {

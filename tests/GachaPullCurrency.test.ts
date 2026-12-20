@@ -24,7 +24,7 @@ export function createGachaPullCurrencySuite(): TestSuite {
 
     suite.test('常設池先扣銅錢符；不夠改扣靈玉；兩者都不夠回 null', () => {
         assert.equals(JSON.stringify({ coin: 'bronze', cost: 1500 }), JSON.stringify(pickGachaCurrency('HERO', 10, { gems: 9999, bronze: 1500 })));
-        assert.equals(JSON.stringify({ coin: 'gems', cost: 1500 }), JSON.stringify(pickGachaCurrency('HERO', 10, { gems: 1500, bronze: 1499 })));
+        assert.equals(JSON.stringify({ coin: 'gems', cost: 1350 }), JSON.stringify(pickGachaCurrency('HERO', 10, { gems: 1500, bronze: 1499 })), '靈玉十連 1350（PROG-2-12530）');
         assert.equals(JSON.stringify({ coin: 'gems', cost: 150 }), JSON.stringify(pickGachaCurrency('HERO', 1, { gems: 150, bronze: 0 })));
         assert.equals(null, pickGachaCurrency('HERO', 1, { gems: 149, bronze: 149 }));
     });

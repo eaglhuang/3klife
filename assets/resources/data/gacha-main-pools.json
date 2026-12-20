@@ -15,6 +15,7 @@
       "currencies": ["bronze", "gems"],
       "singleCost": 150,
       "tenCost": 1500,
+      "tenCostBy": { "gems": 1350 },
       "pityLabel": "SSR 保底進度"
     },
     {
@@ -28,7 +29,7 @@
       "brief": "僅限靈玉召喚，銅錢符不可用\n本期焦點武將機率提升",
       "currencies": ["gems"],
       "singleCost": 150,
-      "tenCost": 1500,
+      "tenCost": 1350,
       "pityLabel": "SSR 保底進度"
     },
     {
@@ -44,6 +45,7 @@
       "currencies": ["tickets", "gems"],
       "singleCost": 150,
       "tenCost": 1500,
+      "tenCostBy": { "gems": 1350 },
       "pityLabel": "SSR 保底進度"
     },
     {

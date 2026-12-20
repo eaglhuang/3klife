@@ -290,7 +290,7 @@ import { RewardGachaPort, type RewardGachaPullOutcome } from '../../core/gacha/R
 import { supportCardItemMembers } from '../../core/gacha/SupportCardGachaView';
 import { buildRateTableRows } from '../../core/gacha/GachaRateTable';
 import { findSupportCard } from '../../shared/support/SupportCardConfig';
-import { buildRewardPools, currencyPoolIdsOf, legacyPoolIdsOf, type RosterMember } from '../../shared/reward/RewardRoster';
+import { buildRewardPools, currencyPoolIdsOf, legacyPityPoolsOf, legacyPoolIdsOf, type RosterMember } from '../../shared/reward/RewardRoster';
 import { GachaWalletPort } from '../../core/api/localserver/GachaWalletPort';
 import { isApiFail } from '../../shared/api/ApiProtocol';
 import type { ItemListResult } from '../../shared/api/ApiCommands';
@@ -7079,7 +7079,7 @@ export class LobbyScene extends Component {
                 return (async () => {
                     const blocked = gacha.checkDestinyTarget(generals, targetId);
                     if (blocked) return finish(null, blocked);
-                    if (!(await port.redeem(poolId))) return finish(null, 'no-credit');
+                    if (!(await port.redeem(poolId, undefined, targetId))) return finish(null, 'no-credit');
                     const { entry, reason } = gacha.exchangeDestinyShop(poolId, generals, targetId, true);
                     await this._refreshDestinyTally(poolId);
                     return finish(entry, reason);
@@ -10015,7 +10015,8 @@ export class LobbyScene extends Component {
                 });
                 // 舊保底存檔一次性轉成 reward.pity 階梯與累計計數（GCH-R5）；已轉過的池不重複
                 const authority = loader.session.rewardAuthority();
-                const migration = migrateLegacyPity(this._localGachaService.readPityBook(), authority.meta(), pools, legacyPoolIdsOf(raw));
+                // 紅顏池舊紀錄轉到 POOL_HEROINE（之後交給伺服器，PROG-2-12532）
+                const migration = migrateLegacyPity(this._localGachaService.readPityBook(), authority.meta(), pools, legacyPityPoolsOf(raw));
                 if (migration.migrated.length > 0) authority.setMeta(migration.meta);
                 this._gachaRewardPort = new RewardGachaPort(loader.api, legacyPoolIdsOf(raw), {
                     resolveGeneral: (id) => this._cloneGeneralById(id),
@@ -10025,7 +10026,9 @@ export class LobbyScene extends Component {
                         loader.session.queueGachaMentorDraw({ drawn: info.results.map((r) => r.general), time: { ...loader.session.gameTime }, poolId: info.poolId });
                         this._saveGachaState();
                     },
-                }, Date.now, true).withCurrencyPools(currencyPoolIdsOf(raw)).withServerRoll(loader.serverGachaRoll());
+                }, Date.now, true).withCurrencyPools(currencyPoolIdsOf(raw)).withServerRoll(loader.serverGachaRoll())
+                    .withServerRedeem(loader.serverGachaRedeem())
+                    .withLegacyPityImport(loader.serverLegacyPityImport(), pools.filter((p) => p.acceptsLegacyPity).map((p) => p.id));
             })().catch((error) => {
                 UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 轉蛋獎池載入失敗，改走舊路徑', error);
             }).finally(() => { this._gachaRewardLoading = null; });

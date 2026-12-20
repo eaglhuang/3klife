@@ -73,7 +73,7 @@ export interface RewardPorts {
 }
 
 const ROLL_ARGS = ['poolId', 'count', 'grantKey', 'source'];
-const SERVER_ROLL_ARGS = ['grantKey', 'poolId', 'count', 'items', 'pities', 'serverBalance', 'source'];
+const SERVER_ROLL_ARGS = ['grantKey', 'poolId', 'count', 'items', 'pities', 'serverBalance', 'source', 'counters'];
 const CLAIM_ARGS = ['bundleId', 'grantKey', 'source'];
 const REDEEM_ARGS = ['poolId', 'counterKey', 'grantKey'];
 
@@ -372,6 +372,14 @@ export function registerRewardCommands(adapter: LocalApiAdapter, getPorts: () =>
         const pities = Array.isArray(args.pities) ? args.pities as RewardPityView[] : [];
         const pity = { ...meta.pity };
         for (const p of pities) if (typeof p.counterKey === 'string' && typeof p.counter === 'number') pity[p.counterKey] = p.counter;
+        // 伺服器回傳的本池計數（保底、天命累計、已兌換，PROG-2-12531）：只收本池的 key，照伺服器的值鏡像
+        const counters = args.counters;
+        if (counters && typeof counters === 'object' && !Array.isArray(counters)) {
+            const own = new Set([...pool.pity.map((l) => l.counterKey), ...pool.tallies.flatMap((t) => [t.counterKey, t.spentKey])]);
+            for (const [key, value] of Object.entries(counters as Record<string, unknown>)) {
+                if (own.has(key) && typeof value === 'number' && Number.isFinite(value) && value >= 0) pity[key] = value;
+            }
+        }
         const grantId = `gr_${meta.seq + 1}`;
         const result: RewardGrantResult = {
             grantId, grantKey, kind: 'pool', refId: poolId, plan: settled.lines, settled: true, overflow: settled.overflow,
