@@ -26,17 +26,17 @@
       "gain": {
         "good": {
           "bundleId": "BUNDLE_LIFE_SHOP_SMITHY_GOOD",
-          "prof": 3,
+          "prof": 20,
           "msgKey": "life.shop_game.mkt_smithy.msg.good"
         },
         "ok": {
           "bundleId": "BUNDLE_LIFE_SHOP_SMITHY_OK",
-          "prof": 2,
+          "prof": 16,
           "msgKey": "life.shop_game.mkt_smithy.msg.ok"
         },
         "bad": {
           "bundleId": "BUNDLE_LIFE_SHOP_SMITHY_BAD",
-          "prof": 1,
+          "prof": 12,
           "msgKey": "life.shop_game.mkt_smithy.msg.bad"
         }
       },
@@ -56,17 +56,17 @@
       "gain": {
         "good": {
           "bundleId": "BUNDLE_LIFE_SHOP_TAILOR_GOOD",
-          "prof": 3,
+          "prof": 20,
           "msgKey": "life.shop_game.mkt_tailor.msg.good"
         },
         "ok": {
           "bundleId": "BUNDLE_LIFE_SHOP_TAILOR_OK",
-          "prof": 2,
+          "prof": 16,
           "msgKey": "life.shop_game.mkt_tailor.msg.ok"
         },
         "bad": {
           "bundleId": "BUNDLE_LIFE_SHOP_TAILOR_BAD",
-          "prof": 1,
+          "prof": 12,
           "msgKey": "life.shop_game.mkt_tailor.msg.bad"
         }
       },
@@ -147,17 +147,17 @@
       "gain": {
         "good": {
           "bundleId": "BUNDLE_LIFE_SHOP_INN_GOOD",
-          "prof": 3,
+          "prof": 20,
           "msgKey": "life.shop_game.mkt_inn.msg.good"
         },
         "ok": {
           "bundleId": "BUNDLE_LIFE_SHOP_INN_OK",
-          "prof": 2,
+          "prof": 16,
           "msgKey": "life.shop_game.mkt_inn.msg.ok"
         },
         "bad": {
           "bundleId": "BUNDLE_LIFE_SHOP_INN_BAD",
-          "prof": 1,
+          "prof": 12,
           "msgKey": "life.shop_game.mkt_inn.msg.bad"
         }
       },
@@ -180,17 +180,17 @@
       "gain": {
         "good": {
           "bundleId": "BUNDLE_LIFE_SHOP_BOOKSHOP_GOOD",
-          "prof": 3,
+          "prof": 20,
           "msgKey": "life.shop_game.mkt_bookshop.msg.good"
         },
         "ok": {
           "bundleId": "BUNDLE_LIFE_SHOP_BOOKSHOP_OK",
-          "prof": 2,
+          "prof": 16,
           "msgKey": "life.shop_game.mkt_bookshop.msg.ok"
         },
         "bad": {
           "bundleId": "BUNDLE_LIFE_SHOP_BOOKSHOP_BAD",
-          "prof": 1,
+          "prof": 12,
           "msgKey": "life.shop_game.mkt_bookshop.msg.bad"
         }
       },
@@ -217,17 +217,17 @@
       "gain": {
         "good": {
           "bundleId": "BUNDLE_LIFE_SHOP_TEAHOUSE_GOOD",
-          "prof": 3,
+          "prof": 20,
           "msgKey": "life.shop_game.mkt_teahouse.msg.good"
         },
         "ok": {
           "bundleId": "BUNDLE_LIFE_SHOP_TEAHOUSE_OK",
-          "prof": 2,
+          "prof": 16,
           "msgKey": "life.shop_game.mkt_teahouse.msg.ok"
         },
         "bad": {
           "bundleId": "BUNDLE_LIFE_SHOP_TEAHOUSE_BAD",
-          "prof": 1,
+          "prof": 12,
           "msgKey": "life.shop_game.mkt_teahouse.msg.bad"
         }
       }
@@ -287,17 +287,17 @@
       "gain": {
         "good": {
           "bundleId": "BUNDLE_LIFE_SHOP_GROCERY_GOOD",
-          "prof": 3,
+          "prof": 20,
           "msgKey": "life.shop_game.mkt_grocery.msg.good"
         },
         "ok": {
           "bundleId": "BUNDLE_LIFE_SHOP_GROCERY_OK",
-          "prof": 2,
+          "prof": 16,
           "msgKey": "life.shop_game.mkt_grocery.msg.ok"
         },
         "bad": {
           "bundleId": "BUNDLE_LIFE_SHOP_GROCERY_BAD",
-          "prof": 1,
+          "prof": 12,
           "msgKey": "life.shop_game.mkt_grocery.msg.bad"
         }
       }
