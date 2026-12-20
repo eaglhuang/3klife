@@ -104,6 +104,10 @@ export interface WorldEvent {
     readonly entryId?: string;
     /** 結緣機會旗標（美女大會等）：只是旗標，不改傳承檔；由互動端決定要不要用 */
     readonly bondOpportunity?: { readonly playerGeneralId: string; readonly rivalNationId: string; readonly rivalGeneralId: string };
+    /** 行動方指定的城 id（PROG-2-12560）；沒有則大廳地圖退回該州首府 */
+    readonly fromCityId?: string;
+    /** 對象方指定的城 id（PROG-2-12560）；沒有則大廳地圖退回該州首府 */
+    readonly toCityId?: string;
 }
 
 /** 呼叫端提供的事件內容；seq 與 group 由佇列補上 */
@@ -142,6 +146,8 @@ export interface BattleWorldEventParams {
     readonly battle: AutoBattleResult;
     /** 出征時目標國的領地數（攻城判定用；AI 來犯時傳 0） */
     readonly targetTerritories: number;
+    /** 本場涉及的城（PROG-2-12560）：沒給就不帶城 id，大廳地圖退回州首府 */
+    readonly cities?: { readonly fromCityId?: string; readonly toCityId?: string };
 }
 
 /**
@@ -150,13 +156,18 @@ export interface BattleWorldEventParams {
  * 占領一律以我方為主體（autoResolveBattle 只會把領地給我方），source 固定為 player。
  */
 export function battleWorldEvents(params: BattleWorldEventParams): WorldEventInput[] {
-    const { season, source, nationId, nationName, battle, targetTerritories } = params;
+    const { season, source, nationId, nationName, battle, targetTerritories, cities } = params;
+    // 城 id 只在有給時才帶上（舊呼叫端與既有測試的輸出形狀不變）
+    const at = cities ? {
+        ...(cities.fromCityId ? { fromCityId: cities.fromCityId } : {}),
+        ...(cities.toCityId ? { toCityId: cities.toCityId } : {}),
+    } : {};
     const out: WorldEventInput[] = [];
     if (source === 'player') {
-        out.push({ season, kind: 'campaign', source, nationId, message: `出征 ${nationName}` });
-        if (targetTerritories > 0) out.push({ season, kind: 'siege', source, nationId, message: `攻打 ${nationName} 城池` });
+        out.push({ season, kind: 'campaign', source, nationId, message: `出征 ${nationName}`, ...at });
+        if (targetTerritories > 0) out.push({ season, kind: 'siege', source, nationId, message: `攻打 ${nationName} 城池`, ...at });
     } else {
-        out.push({ season, kind: 'attack', source, nationId, message: `${nationName} 來犯` });
+        out.push({ season, kind: 'attack', source, nationId, message: `${nationName} 來犯`, ...at });
     }
     out.push({
         season,
@@ -165,9 +176,10 @@ export function battleWorldEvents(params: BattleWorldEventParams): WorldEventInp
         nationId,
         message: battle.win ? `大勝 ${nationName}` : `敗於 ${nationName}`,
         playerWon: battle.win,
+        ...at,
     });
     if (battle.territoryGained) {
-        out.push({ season, kind: 'occupy', source: 'player', nationId, message: `奪下 ${nationName} 一塊領地`, playerWon: true });
+        out.push({ season, kind: 'occupy', source: 'player', nationId, message: `奪下 ${nationName} 一塊領地`, playerWon: true, ...at });
     }
     return out;
 }

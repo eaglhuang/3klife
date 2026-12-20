@@ -5,7 +5,10 @@ import { assert, TestSuite } from './TestRunner';
 import { nationDef } from '../assets/scripts/core/systems/RivalNations';
 import type { HallMapEventCatalog } from '../assets/scripts/core/systems/HallMapEventMapper';
 import type { HallMapLayout } from '../assets/scripts/core/systems/HallMapFocusPlanner';
-import { buildHallMapTurnSteps, hasHallMapFocus, type HallMapProvinceSource } from '../assets/scripts/core/systems/HallMapSeasonTurn';
+import { buildHallMapTurnSteps, hallMapEventsOf, hasHallMapFocus, type HallMapProvinceSource } from '../assets/scripts/core/systems/HallMapSeasonTurn';
+import { battleWorldEvents, createWorldEventQueue, drainWorldEvents, enqueueWorldEvents } from '../assets/scripts/core/systems/RivalWorldEvents';
+import { cityEventIdsOf } from '../assets/scripts/core/world/CityEventMarks';
+import type { AutoBattleResult } from '../assets/scripts/core/systems/RivalNations';
 
 function loadJson<T>(rel: string): T {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -38,6 +41,36 @@ export function createHallMapSeasonTurnSuite(): TestSuite {
         const steps = buildHallMapTurnSteps([{ nationId: 'nobody', kind: 'attack' }], CONFIG);
         assert.isFalse(hasHallMapFocus(steps));
         assert.isFalse(hasHallMapFocus(buildHallMapTurnSteps([], CONFIG)));
+    });
+
+    // PROG-2-12560：真實戰鬥事件 → 季事件總線 → 大地圖城旁標記（不注入）
+    const PLAYER_CATALOG = { ...CONFIG.catalog, playerSeat: 'player-seat-province' };
+    const capitalOf = (p: string): string | null => `CAP_${p}`;
+    const battle = (win: boolean): AutoBattleResult => ({ win, territoryGained: false } as unknown as AutoBattleResult);
+    const cityMarksOf = (inputs: ReturnType<typeof battleWorldEvents>, cfg = CONFIG): string[] => {
+        const queued = enqueueWorldEvents(createWorldEventQueue(), inputs);
+        const drained = drainWorldEvents(queued).events;
+        return cityEventIdsOf(hallMapEventsOf(drained, { ...cfg, catalog: PLAYER_CATALOG }), capitalOf);
+    };
+
+    suite.test('AI 來犯帶城 id：來犯城與我方被攻城都標城，不退回首府', () => {
+        const inputs = battleWorldEvents({ season: 1, source: 'ai', nationId: 'wei', nationName: '魏', battle: battle(false), targetTerritories: 0, cities: { fromCityId: 'wei-city-7', toCityId: 'player-city-3' } });
+        const ids = cityMarksOf(inputs);
+        assert.isTrue(ids.includes('wei-city-7'));
+        assert.isTrue(ids.includes('player-city-3'));
+        assert.isFalse(ids.includes(`CAP_${CONFIG.catalog.nationSeats.wei}`));
+    });
+
+    suite.test('AI 來犯沒帶城 id：退回勢力首府與我方首府（舊行為不變）', () => {
+        const inputs = battleWorldEvents({ season: 1, source: 'ai', nationId: 'wei', nationName: '魏', battle: battle(true), targetTerritories: 0 });
+        const ids = cityMarksOf(inputs);
+        assert.isTrue(ids.includes(`CAP_${CONFIG.catalog.nationSeats.wei}`));
+        assert.isTrue(ids.includes('CAP_player-seat-province'));
+    });
+
+    suite.test('城 id 不改事件形狀：沒給 cities 時輸入與舊版相同（無城欄位）', () => {
+        const inputs = battleWorldEvents({ season: 1, source: 'ai', nationId: 'wei', nationName: '魏', battle: battle(true), targetTerritories: 0 });
+        assert.isTrue(inputs.every((e) => e.fromCityId === undefined && e.toCityId === undefined));
     });
 
     return suite;
