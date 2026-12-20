@@ -67,9 +67,9 @@ export class LifeCookingShopPanel {
         this.resultLb = this.label(card, 'Result', cardW * 0.05, cardH * 0.3, cardW * 0.9, cardH * 0.14, 32);
 
         const stations: { id: CookStation; key: string; fb: string; sym: string }[] = [
-            { id: 'cut', key: 'life.cooking.station.cut', fb: '切', sym: '✂' },
-            { id: 'cook', key: 'life.cooking.station.cook', fb: '下鍋', sym: '♨' },
-            { id: 'serve', key: 'life.cooking.station.serve', fb: '上菜', sym: '➜' },
+            { id: 'cut', key: 'life.cooking.station.cut', fb: '切', sym: '■' },
+            { id: 'cook', key: 'life.cooking.station.cook', fb: '下鍋', sym: '▼' },
+            { id: 'serve', key: 'life.cooking.station.serve', fb: '上菜', sym: '→' },
         ];
         stations.forEach((s, i) => {
             const bw = cardW * 0.27;
@@ -120,27 +120,27 @@ export class LifeCookingShopPanel {
     private refresh(): void {
         const v = this.game.view();
         // 圖示＋數字為主（不用彩色 emoji）；說明長句收在 showHowTo 的說明卡
-        if (this.info) this.info.string = `◷ ${Math.ceil(v.timeLeftSec)}`;
+        if (this.info) this.info.string = `▶ ${Math.ceil(v.timeLeftSec)}`;
         if (this.queueLb) {
             const names = v.queue.map((o) => this.dishName(o.dish)).join(' / ');
             this.queueLb.string = `▤ ×${v.queue.length}` + (names ? `  ${names}` : '  —');
         }
         if (this.board) {
             this.board.string = v.board
-                ? `✂ ${this.dishName(v.board.dish)} ${v.board.ready ? '✓' : Math.round(v.board.progress * 100) + '%'}`
-                : '✂ —';
+                ? `■ ${this.dishName(v.board.dish)} ${v.board.ready ? '✓' : Math.round(v.board.progress * 100) + '%'}`
+                : '■ —';
         }
         if (this.pot) {
             this.pot.string = v.pot
-                ? `♨ ${this.dishName(v.pot.dish)} ${v.pot.state === 'ready' ? '★' : '⋯'}`
-                : '♨ —';
+                ? `▼ ${this.dishName(v.pot.dish)} ${v.pot.state === 'ready' ? '★' : '…'}`
+                : '▼ —';
         }
     }
 
     private showResult(r: CookingShopResult | null): void {
         if (!this.resultLb || !r) return;
-        const line = `● ${r.served}   × ${r.missed}   ★ ${r.stars}`;
-        const heldLine = this.held ? `◎ ${this.held()}` : '';
+        const line = `■ ${r.served}   × ${r.missed}   ★ ${r.stars}`;
+        const heldLine = this.held ? `☆ ${this.held()}` : '';
         this.resultLb.string = heldLine ? `${line}\n${heldLine}` : line;
         // 獎勵實際入帳由場景端的 onDone 做（金幣、心情、經驗）；這裡只顯示成績
     }
