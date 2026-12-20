@@ -1,0 +1,2475 @@
+{
+  "title": "生活圈武將 Q 版全身缺圖盤點",
+  "date": "2026-12-20",
+  "source": "origin/master c5f09d8400: assets/resources/data/generals.json and assets/resources/sprites/generals/chibi/",
+  "definition": "Formal/runtime PNG presence only; local review candidates do not count as delivered.",
+  "totalRoster": 274,
+  "existingRuntimeGeneralCount": 5,
+  "missingRuntimeChibiCount": 269,
+  "missingByGender": {
+    "female": 74,
+    "male": 195,
+    "other": 0
+  },
+  "prioritization": "Missing female generals first, then male generals; source roster order within each group.",
+  "existingRuntimeGenerals": [
+    {
+      "id": "liu-bei",
+      "name": "劉備",
+      "gender": "男",
+      "faction": "shu",
+      "file": "assets\\resources\\sprites\\generals\\chibi\\liu_bei_chibi.png"
+    },
+    {
+      "id": "zhuge-liang",
+      "name": "諸葛亮",
+      "gender": "男",
+      "faction": "shu",
+      "file": "assets\\resources\\sprites\\generals\\chibi\\zhuge_liang_chibi.png"
+    },
+    {
+      "id": "guan-yu",
+      "name": "關羽",
+      "gender": "男",
+      "faction": "shu",
+      "file": "assets\\resources\\sprites\\generals\\chibi\\guan_yu_chibi.png"
+    },
+    {
+      "id": "zhang-fei",
+      "name": "張飛",
+      "gender": "男",
+      "faction": "shu",
+      "file": "assets\\resources\\sprites\\generals\\chibi\\zhang_fei_chibi.png"
+    },
+    {
+      "id": "huang-zhong",
+      "name": "黃忠",
+      "gender": "男",
+      "faction": "shu",
+      "file": "assets\\resources\\sprites\\generals\\chibi\\huang_zhong_chibi.png"
+    }
+  ],
+  "missing": [
+    {
+      "priorityOrder": 1,
+      "id": "diao-chan",
+      "name": "貂蟬",
+      "gender": "女",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 2,
+      "id": "da-qiao",
+      "name": "大喬",
+      "gender": "女",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 3,
+      "id": "xiao-qiao",
+      "name": "小喬",
+      "gender": "女",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 4,
+      "id": "zhen-ji",
+      "name": "甄姬",
+      "gender": "女",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 5,
+      "id": "sun-shang-xiang",
+      "name": "孫尚香",
+      "gender": "女",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 6,
+      "id": "cai-yan",
+      "name": "蔡琰",
+      "gender": "女",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 7,
+      "id": "huang-yue-ying",
+      "name": "黃月英",
+      "gender": "女",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 8,
+      "id": "zhang-chun-hua",
+      "name": "張春華",
+      "gender": "女",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 9,
+      "id": "xin-xian-ying",
+      "name": "辛憲英",
+      "gender": "女",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 10,
+      "id": "bu-lian-shi",
+      "name": "步練師",
+      "gender": "女",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 11,
+      "id": "guan-yin-ping",
+      "name": "關銀屏",
+      "gender": "女",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 12,
+      "id": "lu-ling-qi",
+      "name": "呂玲綺",
+      "gender": "女",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 13,
+      "id": "ma-yun-lu",
+      "name": "馬雲騄",
+      "gender": "女",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 14,
+      "id": "dong-bai",
+      "name": "董白",
+      "gender": "女",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 15,
+      "id": "fan-shi",
+      "name": "樊氏",
+      "gender": "女",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 16,
+      "id": "bian-fu-ren",
+      "name": "卞夫人",
+      "gender": "女",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 17,
+      "id": "wu-guo-tai",
+      "name": "吳國太",
+      "gender": "女",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 18,
+      "id": "guo-nu-wang",
+      "name": "郭女王",
+      "gender": "女",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 19,
+      "id": "wang-yuan-ji",
+      "name": "王元姬",
+      "gender": "女",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 20,
+      "id": "xiahou-shi",
+      "name": "夏侯氏",
+      "gender": "女",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 21,
+      "id": "xiahou-ling-nv",
+      "name": "夏侯令女",
+      "gender": "女",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 22,
+      "id": "gan-shi",
+      "name": "甘氏",
+      "gender": "女",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 23,
+      "id": "mi-shi",
+      "name": "糜氏",
+      "gender": "女",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 24,
+      "id": "cao-jie",
+      "name": "曹節",
+      "gender": "女",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 25,
+      "id": "sun-lu-ban",
+      "name": "孫魯班",
+      "gender": "女",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 26,
+      "id": "sun-lu-yu",
+      "name": "孫魯育",
+      "gender": "女",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 27,
+      "id": "zhao-e",
+      "name": "趙娥",
+      "gender": "女",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 28,
+      "id": "yang-hui-yu",
+      "name": "羊徽瑜",
+      "gender": "女",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 29,
+      "id": "zhu-rong-furen",
+      "name": "祝融夫人",
+      "gender": "女",
+      "faction": "other",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 30,
+      "id": "bao-san-niang",
+      "name": "鮑三娘",
+      "gender": "女",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 31,
+      "id": "hua-man",
+      "name": "花鬘",
+      "gender": "女",
+      "faction": "other",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 32,
+      "id": "cai-shi",
+      "name": "蔡氏",
+      "gender": "女",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 33,
+      "id": "cao-hua",
+      "name": "曹華",
+      "gender": "女",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 34,
+      "id": "cao-xian",
+      "name": "曹憲",
+      "gender": "女",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 35,
+      "id": "xu-shi",
+      "name": "徐氏",
+      "gender": "女",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 36,
+      "id": "zhang-ning",
+      "name": "張寧",
+      "gender": "女",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 37,
+      "id": "he-fu-ren",
+      "name": "何夫人",
+      "gender": "女",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 38,
+      "id": "he-fu-ren-mei",
+      "name": "張讓子婦",
+      "gender": "女",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 39,
+      "id": "dong-yi",
+      "name": "董宜",
+      "gender": "女",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 40,
+      "id": "zhen-jiang",
+      "name": "甄薑",
+      "gender": "女",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 41,
+      "id": "zou-shi",
+      "name": "鄒氏",
+      "gender": "女",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 42,
+      "id": "lai-ying-er",
+      "name": "來鶯兒",
+      "gender": "女",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 43,
+      "id": "du-shi",
+      "name": "杜氏",
+      "gender": "女",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 44,
+      "id": "tang-ji",
+      "name": "唐姬",
+      "gender": "女",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 45,
+      "id": "fu-huanghou",
+      "name": "伏皇后",
+      "gender": "女",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 46,
+      "id": "dong-gui-ren",
+      "name": "董貴人",
+      "gender": "女",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 47,
+      "id": "jing-ai-zhang",
+      "name": "敬哀張皇后",
+      "gender": "女",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 48,
+      "id": "hou-zhang-huanghou",
+      "name": "後張皇后",
+      "gender": "女",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 49,
+      "id": "mu-huanghou-wu",
+      "name": "穆皇后吳氏",
+      "gender": "女",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 50,
+      "id": "ding-furen",
+      "name": "丁夫人",
+      "gender": "女",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 51,
+      "id": "ang-mu-liu-shi",
+      "name": "昂母劉氏",
+      "gender": "女",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 52,
+      "id": "yin-furen",
+      "name": "尹夫人",
+      "gender": "女",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 53,
+      "id": "mao-huanghou",
+      "name": "毛皇后",
+      "gender": "女",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 54,
+      "id": "xiahou-hui",
+      "name": "夏侯徽",
+      "gender": "女",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 55,
+      "id": "zhang-chang-pu",
+      "name": "張昌蒲",
+      "gender": "女",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 56,
+      "id": "xun-cai",
+      "name": "荀采",
+      "gender": "女",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 57,
+      "id": "yan-shi",
+      "name": "嚴氏",
+      "gender": "女",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 58,
+      "id": "liu-furen-yuan",
+      "name": "劉夫人",
+      "gender": "女",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 59,
+      "id": "feng-shi",
+      "name": "馮氏",
+      "gender": "女",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 60,
+      "id": "pan-shu",
+      "name": "潘淑",
+      "gender": "女",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 61,
+      "id": "wang-furen-wu",
+      "name": "王夫人",
+      "gender": "女",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 62,
+      "id": "quan-hui-jie",
+      "name": "全惠解",
+      "gender": "女",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 63,
+      "id": "teng-fang-lan",
+      "name": "滕芳蘭",
+      "gender": "女",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 64,
+      "id": "xue-lingyun",
+      "name": "薛靈芸",
+      "gender": "女",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 65,
+      "id": "zhao-furen-wu",
+      "name": "趙夫人",
+      "gender": "女",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 66,
+      "id": "xu-yun-qi",
+      "name": "許允妻",
+      "gender": "女",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 67,
+      "id": "wang-tao",
+      "name": "王桃",
+      "gender": "女",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 68,
+      "id": "wang-yue",
+      "name": "王悅",
+      "gender": "女",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 69,
+      "id": "xi-qiang-gongzhu",
+      "name": "西羌公主",
+      "gender": "女",
+      "faction": "other",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 70,
+      "id": "nan-xiongnu-gongzhu",
+      "name": "南匈奴公主",
+      "gender": "女",
+      "faction": "other",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 71,
+      "id": "xianbei-gongzhu",
+      "name": "鮮卑公主",
+      "gender": "女",
+      "faction": "other",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 72,
+      "id": "wuhuan-gongzhu",
+      "name": "烏桓公主",
+      "gender": "女",
+      "faction": "other",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 73,
+      "id": "shanyue-nvshou",
+      "name": "山越女首領",
+      "gender": "女",
+      "faction": "other",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 74,
+      "id": "yu-shi-goguryeo",
+      "name": "于氏",
+      "gender": "女",
+      "faction": "other",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 75,
+      "id": "cao-cao",
+      "name": "曹操",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": true
+    },
+    {
+      "priorityOrder": 76,
+      "id": "sun-quan",
+      "name": "孫權",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": true
+    },
+    {
+      "priorityOrder": 77,
+      "id": "zhou-yu",
+      "name": "周瑜",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": true
+    },
+    {
+      "priorityOrder": 78,
+      "id": "zhao-yun",
+      "name": "趙雲",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 79,
+      "id": "lu-bu",
+      "name": "呂布",
+      "gender": "男",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 80,
+      "id": "sima-yi",
+      "name": "司馬懿",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 81,
+      "id": "dian-wei",
+      "name": "典韋",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": true
+    },
+    {
+      "priorityOrder": 82,
+      "id": "xu-zhu",
+      "name": "許褚",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 83,
+      "id": "ma-chao",
+      "name": "馬超",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": true
+    },
+    {
+      "priorityOrder": 84,
+      "id": "lu-xun",
+      "name": "陸遜",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 85,
+      "id": "taishi-ci",
+      "name": "太史慈",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 86,
+      "id": "zhang-liao",
+      "name": "張遼",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 87,
+      "id": "xu-huang",
+      "name": "徐晃",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 88,
+      "id": "cao-ren",
+      "name": "曹仁",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 89,
+      "id": "pang-tong",
+      "name": "龐統",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": true
+    },
+    {
+      "priorityOrder": 90,
+      "id": "guo-jia",
+      "name": "郭嘉",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 91,
+      "id": "xun-yu",
+      "name": "荀彧",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 92,
+      "id": "jia-xu",
+      "name": "賈詡",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 93,
+      "id": "zhang-he",
+      "name": "張郃",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 94,
+      "id": "yu-jin",
+      "name": "于禁",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 95,
+      "id": "cao-ang",
+      "name": "曹昂",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 96,
+      "id": "xiahou-dun",
+      "name": "夏侯惇",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 97,
+      "id": "xiahou-yuan",
+      "name": "夏侯淵",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 98,
+      "id": "wei-yan",
+      "name": "魏延",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 99,
+      "id": "jiang-wei",
+      "name": "姜維",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 100,
+      "id": "deng-ai",
+      "name": "鄧艾",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 101,
+      "id": "zhong-hui",
+      "name": "鍾會",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 102,
+      "id": "huang-gai",
+      "name": "黃蓋",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 103,
+      "id": "cheng-pu",
+      "name": "程普",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 104,
+      "id": "han-dang",
+      "name": "韓當",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 105,
+      "id": "gan-ning",
+      "name": "甘寧",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 106,
+      "id": "ling-tong",
+      "name": "凌統",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 107,
+      "id": "zhou-tai",
+      "name": "周泰",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 108,
+      "id": "xu-sheng",
+      "name": "徐盛",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 109,
+      "id": "ding-feng",
+      "name": "丁奉",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 110,
+      "id": "zhang-zhao",
+      "name": "張昭",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 111,
+      "id": "lu-meng",
+      "name": "呂蒙",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 112,
+      "id": "sun-ce",
+      "name": "孫策",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 113,
+      "id": "sun-jian",
+      "name": "孫堅",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 114,
+      "id": "dong-zhuo",
+      "name": "董卓",
+      "gender": "男",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 115,
+      "id": "yuan-shao",
+      "name": "袁紹",
+      "gender": "男",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 116,
+      "id": "liu-biao",
+      "name": "劉表",
+      "gender": "男",
+      "faction": "neutral",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 117,
+      "id": "ma-teng",
+      "name": "馬騰",
+      "gender": "男",
+      "faction": "neutral",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 118,
+      "id": "gongsun-zan",
+      "name": "公孫瓚",
+      "gender": "男",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 119,
+      "id": "tao-qian",
+      "name": "陶謙",
+      "gender": "男",
+      "faction": "neutral",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 120,
+      "id": "liu-zhang",
+      "name": "劉璋",
+      "gender": "男",
+      "faction": "neutral",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 121,
+      "id": "zhang-lu",
+      "name": "張魯",
+      "gender": "男",
+      "faction": "neutral",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 122,
+      "id": "han-sui",
+      "name": "韓遂",
+      "gender": "男",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 123,
+      "id": "yuan-shu",
+      "name": "袁術",
+      "gender": "男",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 124,
+      "id": "kong-rong",
+      "name": "孔融",
+      "gender": "男",
+      "faction": "neutral",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 125,
+      "id": "liu-yan",
+      "name": "劉焉",
+      "gender": "男",
+      "faction": "neutral",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 126,
+      "id": "cao-pi",
+      "name": "曹丕",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 127,
+      "id": "cao-xiu",
+      "name": "曹休",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 128,
+      "id": "sima-zhao",
+      "name": "司馬昭",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 129,
+      "id": "sima-shi",
+      "name": "司馬師",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 130,
+      "id": "zhuge-jin",
+      "name": "諸葛瑾",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 131,
+      "id": "zhuge-ke",
+      "name": "諸葛恪",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 132,
+      "id": "bu-zhi",
+      "name": "步騭",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 133,
+      "id": "zhu-ran",
+      "name": "朱然",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 134,
+      "id": "pan-zhang",
+      "name": "潘璋",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 135,
+      "id": "ma-zhong",
+      "name": "馬忠",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 136,
+      "id": "liu-feng",
+      "name": "劉封",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 137,
+      "id": "meng-da",
+      "name": "孟達",
+      "gender": "男",
+      "faction": "neutral",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 138,
+      "id": "peng-yang",
+      "name": "彭羕",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 139,
+      "id": "fa-zheng",
+      "name": "法正",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 140,
+      "id": "huang-quan",
+      "name": "黃權",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 141,
+      "id": "li-yan",
+      "name": "李嚴",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 142,
+      "id": "wang-ping",
+      "name": "王平",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 143,
+      "id": "zhang-yi",
+      "name": "張嶷",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 144,
+      "id": "liao-hua",
+      "name": "廖化",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 145,
+      "id": "guan-xing",
+      "name": "關興",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 146,
+      "id": "zhang-bao",
+      "name": "張苞",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 147,
+      "id": "ma-dai",
+      "name": "馬岱",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 148,
+      "id": "cao-hong",
+      "name": "曹洪",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 149,
+      "id": "cao-zhang",
+      "name": "曹彰",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 150,
+      "id": "man-chong",
+      "name": "滿寵",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 151,
+      "id": "wang-shuang",
+      "name": "王雙",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 152,
+      "id": "guo-huai",
+      "name": "郭淮",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 153,
+      "id": "chen-tai",
+      "name": "陳泰",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 154,
+      "id": "wen-pin",
+      "name": "文聘",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 155,
+      "id": "le-jin",
+      "name": "樂進",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 156,
+      "id": "li-dian",
+      "name": "李典",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 157,
+      "id": "chen-qun",
+      "name": "陳群",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 158,
+      "id": "hua-xin",
+      "name": "華歆",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 159,
+      "id": "wang-lang",
+      "name": "王朗",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 160,
+      "id": "xun-you",
+      "name": "荀攸",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 161,
+      "id": "cheng-yu",
+      "name": "程昱",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 162,
+      "id": "liu-ye",
+      "name": "劉曄",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 163,
+      "id": "sun-shao",
+      "name": "孫邵",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 164,
+      "id": "gu-yong",
+      "name": "顧雍",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 165,
+      "id": "zhu-jun",
+      "name": "朱治",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 166,
+      "id": "lv-fan",
+      "name": "呂範",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 167,
+      "id": "sun-huan",
+      "name": "孫桓",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 168,
+      "id": "sun-jun",
+      "name": "孫峻",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 169,
+      "id": "he-qi",
+      "name": "賀齊",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 170,
+      "id": "lu-kang",
+      "name": "陸抗",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 171,
+      "id": "zhu-huan",
+      "name": "朱桓",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 172,
+      "id": "lu-yin",
+      "name": "陸胤",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 173,
+      "id": "cheng-bing",
+      "name": "程秉",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 174,
+      "id": "han-xuan",
+      "name": "韓玄",
+      "gender": "男",
+      "faction": "neutral",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 175,
+      "id": "jin-xuan",
+      "name": "金旋",
+      "gender": "男",
+      "faction": "neutral",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 176,
+      "id": "liu-du",
+      "name": "劉度",
+      "gender": "男",
+      "faction": "neutral",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 177,
+      "id": "zhao-fan",
+      "name": "趙范",
+      "gender": "男",
+      "faction": "neutral",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 178,
+      "id": "wen-chou",
+      "name": "文醜",
+      "gender": "男",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 179,
+      "id": "yan-liang",
+      "name": "顏良",
+      "gender": "男",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 180,
+      "id": "zhang-bao-enemy",
+      "name": "張寶",
+      "gender": "男",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 181,
+      "id": "zhang-jue",
+      "name": "張角",
+      "gender": "男",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 182,
+      "id": "zhang-liang-enemy",
+      "name": "張梁",
+      "gender": "男",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 183,
+      "id": "hua-tuo",
+      "name": "華佗",
+      "gender": "男",
+      "faction": "neutral",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 184,
+      "id": "mi-zhu",
+      "name": "麋竺",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 185,
+      "id": "jian-yong",
+      "name": "簡雍",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 186,
+      "id": "sun-qian",
+      "name": "孫乾",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 187,
+      "id": "yin-mo",
+      "name": "尹默",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 188,
+      "id": "deng-zhi",
+      "name": "鄧芝",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 189,
+      "id": "yang-yi",
+      "name": "楊儀",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 190,
+      "id": "fei-yi",
+      "name": "費禕",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 191,
+      "id": "dong-yun",
+      "name": "董允",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 192,
+      "id": "xu-shu",
+      "name": "徐庶",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 193,
+      "id": "pang-de",
+      "name": "龐德",
+      "gender": "男",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 194,
+      "id": "zhang-xiu",
+      "name": "張繡",
+      "gender": "男",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 195,
+      "id": "zhang-xian",
+      "name": "張羨",
+      "gender": "男",
+      "faction": "neutral",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 196,
+      "id": "liu-bao",
+      "name": "劉豹",
+      "gender": "男",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 197,
+      "id": "ke-bi-neng",
+      "name": "軻比能",
+      "gender": "男",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 198,
+      "id": "meng-huo",
+      "name": "孟獲",
+      "gender": "男",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 199,
+      "id": "zhu-rong",
+      "name": "祝融",
+      "gender": "男",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 200,
+      "id": "wu-tugu",
+      "name": "兀突骨",
+      "gender": "男",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 201,
+      "id": "ahui-nan",
+      "name": "阿會喃",
+      "gender": "男",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 202,
+      "id": "dong-tu-na",
+      "name": "董荼那",
+      "gender": "男",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 203,
+      "id": "jin-huan-san-jie",
+      "name": "金環三結",
+      "gender": "男",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 204,
+      "id": "yuan-tan",
+      "name": "袁譚",
+      "gender": "男",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 205,
+      "id": "yuan-shang",
+      "name": "袁尚",
+      "gender": "男",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 206,
+      "id": "yuan-xi",
+      "name": "袁熙",
+      "gender": "男",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 207,
+      "id": "gao-lan",
+      "name": "高覽",
+      "gender": "男",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 208,
+      "id": "gao-gan",
+      "name": "高幹",
+      "gender": "男",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 209,
+      "id": "tian-feng",
+      "name": "田豐",
+      "gender": "男",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 210,
+      "id": "ju-shou",
+      "name": "沮授",
+      "gender": "男",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 211,
+      "id": "guo-tu",
+      "name": "郭圖",
+      "gender": "男",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 212,
+      "id": "shen-pei",
+      "name": "審配",
+      "gender": "男",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 213,
+      "id": "dong-zhao",
+      "name": "董昭",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 214,
+      "id": "han-hao",
+      "name": "韓浩",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 215,
+      "id": "wang-yi",
+      "name": "王異",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 216,
+      "id": "xi-zhi-cai",
+      "name": "戲志才",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 217,
+      "id": "mao-jie",
+      "name": "毛玠",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 218,
+      "id": "lu-su",
+      "name": "魯肅",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 219,
+      "id": "huo-yi",
+      "name": "霍弋",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 220,
+      "id": "liao-li",
+      "name": "廖立",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 221,
+      "id": "du-qiong",
+      "name": "杜瓊",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 222,
+      "id": "fei-guan",
+      "name": "費觀",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 223,
+      "id": "luo-xian",
+      "name": "羅憲",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 224,
+      "id": "jiang-wan",
+      "name": "蔣琬",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 225,
+      "id": "gou-fu",
+      "name": "句扶",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 226,
+      "id": "liu-chen",
+      "name": "劉諶",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 227,
+      "id": "zhu-bao",
+      "name": "朱褒",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 228,
+      "id": "li-hui",
+      "name": "李恢",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 229,
+      "id": "chen-zhi",
+      "name": "陳祗",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 230,
+      "id": "zhang-yi-shu",
+      "name": "張翼（蜀）",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 231,
+      "id": "fu-tong",
+      "name": "傅彤",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 232,
+      "id": "ma-liang",
+      "name": "馬良",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 233,
+      "id": "guan-suo",
+      "name": "關索",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 234,
+      "id": "yu-fan",
+      "name": "虞翻",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 235,
+      "id": "chen-wu",
+      "name": "陳武",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 236,
+      "id": "sun-yi",
+      "name": "孫翊",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 237,
+      "id": "zhu-ji",
+      "name": "朱績",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 238,
+      "id": "quan-cong",
+      "name": "全琮",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 239,
+      "id": "lv-dai",
+      "name": "呂岱",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 240,
+      "id": "hu-zun",
+      "name": "胡遵",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 241,
+      "id": "wang-ji",
+      "name": "王基",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 242,
+      "id": "sun-li",
+      "name": "孫禮",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 243,
+      "id": "wang-hun",
+      "name": "王渾",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 244,
+      "id": "wen-qin",
+      "name": "文欽",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 245,
+      "id": "gongsun-yuan",
+      "name": "公孫淵",
+      "gender": "男",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 246,
+      "id": "mu-lu-da-wang",
+      "name": "木鹿大王",
+      "gender": "男",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 247,
+      "id": "e-huan",
+      "name": "鄂煥",
+      "gender": "男",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 248,
+      "id": "sha-mo-ke",
+      "name": "沙摩柯",
+      "gender": "男",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 249,
+      "id": "mi-heng",
+      "name": "禰衡",
+      "gender": "男",
+      "faction": "neutral",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 250,
+      "id": "tian-chou",
+      "name": "田疇",
+      "gender": "男",
+      "faction": "neutral",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 251,
+      "id": "guan-ning",
+      "name": "管寧",
+      "gender": "男",
+      "faction": "neutral",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 252,
+      "id": "zuo-ci",
+      "name": "左慈",
+      "gender": "男",
+      "faction": "neutral",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 253,
+      "id": "yu-ji",
+      "name": "于吉",
+      "gender": "男",
+      "faction": "neutral",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 254,
+      "id": "liu-ba",
+      "name": "劉巴",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 255,
+      "id": "qin-mi",
+      "name": "秦宓",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 256,
+      "id": "yi-ji",
+      "name": "伊籍",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 257,
+      "id": "fei-shi",
+      "name": "費詩",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 258,
+      "id": "zhang-nan",
+      "name": "張南",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 259,
+      "id": "fu-shou",
+      "name": "傅肜",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 260,
+      "id": "sun-sheng",
+      "name": "孫盛",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 261,
+      "id": "wei-zhao",
+      "name": "韋昭",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 262,
+      "id": "xue-zong",
+      "name": "薛綜",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 263,
+      "id": "zhu-yi",
+      "name": "朱異",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 264,
+      "id": "pan-jun",
+      "name": "潘浚",
+      "gender": "男",
+      "faction": "wu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 265,
+      "id": "cao-zhi",
+      "name": "曹植",
+      "gender": "男",
+      "faction": "wei",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 266,
+      "id": "lv-kai",
+      "name": "呂凱",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 267,
+      "id": "chen-dao",
+      "name": "陳到",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 268,
+      "id": "wu-ban",
+      "name": "吳班",
+      "gender": "男",
+      "faction": "shu",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    },
+    {
+      "priorityOrder": 269,
+      "id": "sun-hao",
+      "name": "孫皓",
+      "gender": "男",
+      "faction": "enemy",
+      "runtimeChibiPresent": false,
+      "localCandidateInTemp": false
+    }
+  ]
+}
