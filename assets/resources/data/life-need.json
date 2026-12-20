@@ -1,0 +1,25 @@
+{
+  "schema": "life-need.v1",
+  "max": 100,
+  "startDefault": 100,
+  "lowThreshold": 30,
+  "satisfyAmount": 40,
+  "decayPerSlot": {
+    "hunger": 12,
+    "sleep": 10,
+    "fun": 8,
+    "social": 8
+  },
+  "needScenes": {
+    "hunger": ["mkt_grocery", "mkt_tavern"],
+    "sleep": ["mkt_inn", "mkt_bath"],
+    "fun": ["mkt_teahouse", "mkt_theater", "mkt_street"],
+    "social": ["mkt_tavern", "mkt_street", "mkt_guild"]
+  },
+  "icons": {
+    "hunger": "♨",
+    "sleep": "☾",
+    "fun": "♪",
+    "social": "☺"
+  }
+}
