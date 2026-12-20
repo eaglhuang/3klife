@@ -125,6 +125,13 @@ export const DO_MIGRATIONS: readonly DoMigration[] = Object.freeze([
             'CREATE TABLE reward_pity (counter_key TEXT PRIMARY KEY, value INTEGER NOT NULL)',
         ],
     },
+    {
+        version: 4,
+        note: 'PROG-2-12527 伺服器抽 gems 池：每一次抽取的紀錄（扣多少、用哪顆種子、抽到什麼），客戶端入冊與日後稽核用',
+        statements: [
+            'CREATE TABLE server_grant (grant_key TEXT PRIMARY KEY, pool_id TEXT NOT NULL, count INTEGER NOT NULL, cost_gems INTEGER NOT NULL, seed_hex TEXT NOT NULL, config_ver TEXT NOT NULL, items_json TEXT NOT NULL, created_at INTEGER NOT NULL)',
+        ],
+    },
 ]);
 
 export function latestSchemaVersion(migrations: readonly DoMigration[] = DO_MIGRATIONS): number {

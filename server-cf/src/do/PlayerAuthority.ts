@@ -37,6 +37,7 @@ import { COMMAND_ARCHIVE_BATCH, DEFAULT_RETENTION, commandArchiveCutoff, command
 import { DEFAULT_COMMAND_POLICY, judgeBatch, refillCredit, type BatchAdjustment, type BatchAnomaly, type CommandPolicy } from '../commands/BatchJudge';
 import { DEFAULT_REPLAY_POLICY, runReplays, selectForReplay, type ReplayContext, type ReplayItem, type ReplayPolicy, type ReplayVerdict } from '../commands/ReplayRunner';
 import { loadServerConfig } from '../config/ServerConfig';
+import { planServerRoll } from '../commands/ServerGacha';
 import { rewardTierContext, type ServerConfigBundle } from '../../../assets/scripts/shared/api/ServerConfigBundle';
 import { COMMAND_BATCH_MAX, DEFAULT_SEED_BATCH_COUNT, SEED_BATCH_MAX, type CommandBatchResponse, type SeedBatchResponse, type CommandRecord, type DialogueLookupResponse } from '../../../assets/scripts/shared/api/ServerProtocol';
 import { RULE_VER } from '../../../assets/scripts/shared/api/RuleVersion';
@@ -190,9 +191,10 @@ export class PlayerAuthority extends DurableObject<Env> {
         const hit = this.idemHit(idemKey, now);
         if (hit) return { ...hit, reqId: req.reqId, replayed: true, errorCode: 'E101' } as ApiResult;
 
-        if (!SERVER_A_COMMANDS.includes(cmd)) return fail(API_ERRORS.MAINTENANCE, `${cmd} 尚未開放`);
+        if (!SERVER_A_COMMANDS.includes(cmd) && cmd !== 'reward.roll') return fail(API_ERRORS.MAINTENANCE, `${cmd} 尚未開放`);
         const wallet = this.wallet();
         if (PAID_CURRENCIES.some(c => wallet.balance(c) < 0)) return fail(API_ERRORS.PAYMENT_LOCKED, '付費貨幣為負，付費功能鎖定中');
+        if (cmd === 'reward.roll') return this.serverRoll(req.reqId, a, idemKey, typeof body.configVer === 'string' ? body.configVer : '', now);
 
         wallet.ref = { reason: `${cmd}:${typeof a.reason === 'string' ? a.reason : ''}`, refKind: 'cmd', refId: idemKey };
         const request: ApiRequest = {
@@ -212,6 +214,43 @@ export class PlayerAuthority extends DurableObject<Env> {
             'INSERT INTO idempotency (idem_key, response_json, created_at) VALUES (?, ?, ?)',
             idemKey, JSON.stringify(out), now,
         );
+        return out;
+    }
+
+    /**
+     * 伺服器抽 gems 池（PROG-2-12527）：照配表包價格扣 gems、伺服器種子與保底抽、寫 server_grant。
+     * 先算好抽取結果（純函式）再扣款，扣款成功才寫保底與紀錄，避免扣了錢沒結果。
+     */
+    private async serverRoll(reqId: string, args: Record<string, unknown>, idemKey: string, configVer: string, now: number): Promise<ApiResult> {
+        const sql = this.ctx.storage.sql;
+        const fail = (def: ApiErrorDef, message: string) => this.failResult(reqId, def, message, now);
+        const pity: Record<string, number> = {};
+        for (const row of sql.exec<{ counter_key: string; value: number }>('SELECT counter_key, value FROM reward_pity').toArray()) pity[row.counter_key] = Number(row.value);
+        const seedHex = randomHex(32);
+        const decision = planServerRoll(args, await loadServerConfig(this.env, configVer), pity, seedHex);
+        if (!decision.ok) return fail(decision.err, decision.message);
+        const plan = decision.plan;
+        if (sql.exec('SELECT 1 FROM server_grant WHERE grant_key = ?', plan.grantKey).toArray().length > 0) {
+            return fail(API_ERRORS.INVALID_SCHEMA, 'grantKey 已經用過');
+        }
+        const wallet = this.wallet();
+        wallet.ref = { reason: `reward.roll:${plan.poolId}`, refKind: 'cmd', refId: idemKey };
+        if (!wallet.spend('gems', plan.cost)) return fail(API_ERRORS.INSUFFICIENT_BALANCE, `gems 不足，需要 ${plan.cost}`);
+        for (const [key, value] of Object.entries(plan.pityAfter)) {
+            sql.exec('INSERT INTO reward_pity (counter_key, value) VALUES (?, ?) ON CONFLICT(counter_key) DO UPDATE SET value = excluded.value', key, value);
+        }
+        sql.exec(
+            'INSERT INTO server_grant (grant_key, pool_id, count, cost_gems, seed_hex, config_ver, items_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+            plan.grantKey, plan.poolId, plan.count, plan.cost, seedHex, configVer, JSON.stringify(plan.items), now,
+        );
+        const balance = wallet.balance('gems');
+        const result = { grantKey: plan.grantKey, poolId: plan.poolId, count: plan.count, spent: { gems: plan.cost }, items: plan.items, pities: plan.pities, balance: { gems: balance } };
+        const aRev = this.bumpMeta('a_rev');
+        const out: ApiOk = {
+            ...this.okResult(reqId, result, now, this.metaInt('save_rev'), aRev),
+            delta: [{ path: '/gachaWallet/gems', op: 'replace', value: balance }],
+        } as ApiOk;
+        sql.exec('INSERT INTO idempotency (idem_key, response_json, created_at) VALUES (?, ?, ?)', idemKey, JSON.stringify(out), now);
         return out;
     }
 

@@ -120,6 +120,11 @@ export interface RewardPoolDef {
      * （SRV-01 doc_spec_1609 第 6.1 節第 5 條；使用者 2026-12-18 選定；PROG-2-12492）。預設 false。
      */
     requiresIssuedSeed: boolean;
+    /**
+     * 每種付款貨幣的價格（單抽、十連；十連以外的抽數＝單抽價×抽數）。伺服器抽 gems 池時照這裡扣款，
+     * 不信任客戶端報價（PROG-2-12527）。沒填＝空物件。
+     */
+    price: Record<string, { single: number; ten: number }>;
 }
 
 /** 懲罰上限（規格 §4 規則 5）：每種貨幣單次最多扣多少；截斷記入 trace */
@@ -349,7 +354,28 @@ function normalizePool(raw: unknown): RewardPoolDef | null {
         sources: strList(raw.sources),
         presentation: normalizePresentation(raw.presentation),
         requiresIssuedSeed: raw.requiresIssuedSeed === true,
+        price: normalizePrice(raw.price),
     };
+}
+
+function normalizePrice(raw: unknown): Record<string, { single: number; ten: number }> {
+    const out: Record<string, { single: number; ten: number }> = {};
+    if (!isRecord(raw)) return out;
+    for (const [currency, v] of Object.entries(raw)) {
+        if (!isRecord(v)) continue;
+        const single = v.single, ten = v.ten;
+        if (typeof single !== 'number' || !Number.isInteger(single) || single < 1) continue;
+        if (typeof ten !== 'number' || !Number.isInteger(ten) || ten < 1) continue;
+        out[currency] = { single, ten };
+    }
+    return out;
+}
+
+/** 照獎池價格算這次要付多少（十連用十連價，其他抽數＝單抽價×抽數）；沒有這種貨幣的價格回 null */
+export function poolPriceOf(pool: RewardPoolDef, currency: string, count: number): number | null {
+    const p = pool.price[currency];
+    if (!p) return null;
+    return count === 10 ? p.ten : p.single * count;
 }
 
 function normalizeBundle(raw: unknown): RewardBundleDef | null {
