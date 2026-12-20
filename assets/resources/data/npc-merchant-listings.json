@@ -1,0 +1,18 @@
+{
+  "schema": "npc-merchant-listings.v1",
+  "provisional": true,
+  "_comment": "NPC 商人每季自動上架（PROG-2-12534）：每間店每季補到 minItems～maxItems 件本店產品（無限貨源），賣家 npc:<venueId>。單價＝成品基準價，數量每筆 1 件。PM 可改。",
+  "minItems": 3,
+  "maxItems": 5,
+  "countPerListing": 1,
+  "shops": {
+    "mkt_pharmacy": ["good_herbal", "good_acupuncture", "good_cooking_brew"],
+    "mkt_smithy": ["good_smithing", "good_archery", "good_spear_drill"],
+    "mkt_tavern": ["good_cooking_brew", "good_music_tea", "good_sword_dance"],
+    "mkt_teahouse": ["good_music_tea", "good_snacks", "good_chess_art"],
+    "mkt_carpenter": ["good_carpentry", "good_farming", "good_hunting"],
+    "mkt_tailor": ["good_weaving", "good_poetry", "good_divination"],
+    "mkt_grocery": ["good_snacks", "good_farming", "good_fishing"],
+    "mkt_horse": ["good_horse_care", "good_archery", "good_trading"]
+  }
+}
