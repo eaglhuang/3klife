@@ -1,6 +1,6 @@
 // 副將依個性自動施放時機（PROG-2-12597）
 import { TestSuite, assert } from './TestRunner';
-import { deputyShouldFire, playfulFireTurn, DEPUTY_PLAYFUL_MIN_TURN, DEPUTY_PLAYFUL_MAX_TURN } from '../assets/scripts/battle/shared/DeputyAutoCast';
+import { stepDeputyAutoCast, deputyShouldFire, playfulFireTurn, DEPUTY_PLAYFUL_MIN_TURN, DEPUTY_PLAYFUL_MAX_TURN } from '../assets/scripts/battle/shared/DeputyAutoCast';
 
 export function createDeputyAutoCastSuite(): TestSuite {
     const suite = new TestSuite('DeputyAutoCast (副將個性施放時機 PROG-2-12597)');
@@ -25,6 +25,37 @@ export function createDeputyAutoCastSuite(): TestSuite {
         assert.isTrue(turns.size > 1);
         assert.isFalse(deputyShouldFire('Playful', { turn: a - 1, commanderHpRatio: 1 }, 'zhang-fei:da-qiao:staff'));
         assert.isTrue(deputyShouldFire('Playful', { turn: a, commanderHpRatio: 1 }, 'zhang-fei:da-qiao:staff'));
+    });
+    suite.test('施放步驟：時機未到不放；到了各放一次，之後不重放', () => {
+        const p = { ultimateDone: false, tacticDone: false };
+        let u = 0; let t = 0;
+        const hooks = { castUltimate: () => { u += 1; return 'applied' as const; }, castTactic: () => { t += 1; return 'ok' as const; } };
+        assert.equals(stepDeputyAutoCast(p, 'Wise', { turn: 2, commanderHpRatio: 1 }, 'k', hooks), 0);
+        assert.equals(u + t, 0);
+        assert.equals(stepDeputyAutoCast(p, 'Wise', { turn: 3, commanderHpRatio: 1 }, 'k', hooks), 2);
+        assert.equals(stepDeputyAutoCast(p, 'Wise', { turn: 4, commanderHpRatio: 1 }, 'k', hooks), 0);
+        assert.equals(`${u},${t}`, '1,1');
+    });
+    suite.test('施放步驟：同招去重(cooling)或沒目標(retry)時留到之後補放，補到才算一次', () => {
+        const p = { ultimateDone: false, tacticDone: false };
+        let tacticReplies: Array<'cooling' | 'ok'> = ['cooling', 'ok'];
+        let ultReplies: Array<'retry' | 'applied'> = ['retry', 'applied'];
+        const hooks = { castUltimate: () => ultReplies.shift() ?? 'applied', castTactic: () => tacticReplies.shift() ?? 'ok' };
+        assert.equals(stepDeputyAutoCast(p, 'Brave', { turn: 1, commanderHpRatio: 1 }, 'k', hooks), 0);
+        assert.isFalse(p.ultimateDone || p.tacticDone);
+        assert.equals(stepDeputyAutoCast(p, 'Brave', { turn: 2, commanderHpRatio: 1 }, 'k', hooks), 2);
+        assert.isTrue(p.ultimateDone && p.tacticDone);
+        assert.equals(stepDeputyAutoCast(p, 'Brave', { turn: 3, commanderHpRatio: 1 }, 'k', hooks), 0);
+        tacticReplies = []; ultReplies = [];
+    });
+    suite.test('施放步驟：沒有奧義／沒有戰法(none、unavailable)直接算完成，不無限重試', () => {
+        const p = { ultimateDone: false, tacticDone: false };
+        let calls = 0;
+        const hooks = { castUltimate: () => { calls += 1; return 'unavailable' as const; }, castTactic: () => { calls += 1; return 'none' as const; } };
+        assert.equals(stepDeputyAutoCast(p, 'Brave', { turn: 1, commanderHpRatio: 1 }, 'k', hooks), 0);
+        assert.isTrue(p.ultimateDone && p.tacticDone);
+        stepDeputyAutoCast(p, 'Brave', { turn: 2, commanderHpRatio: 1 }, 'k', hooks);
+        assert.equals(calls, 2);
     });
     return suite;
 }
