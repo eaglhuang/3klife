@@ -12,8 +12,8 @@ const WITHOUT = ['generalList', 'mercenary', 'bonding', 'jobChange', 'spiritCode
 export function createDojoEntryFlagSuite(): TestSuite {
     const suite = new TestSuite('DojoEntryFlag (大廳道場總覽入口)');
 
-    suite.test('DOJO_ENTRY_ENABLED 預設關', () => {
-        assert.isFalse(DOJO_ENTRY_ENABLED);
+    suite.test('DOJO_ENTRY_ENABLED 已開（PROG 1220 開入口）', () => {
+        assert.isTrue(DOJO_ENTRY_ENABLED);
     });
 
     suite.test('旗標關：武將類維持原 6 項，不含 dojoOverview', () => {
