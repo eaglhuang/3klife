@@ -5804,6 +5804,8 @@ export class LobbyScene extends Component {
                 this._lobbyHall?.refreshMapOwners(buildHallMapOwnerMarks(services().session.hallMapOwners, centroids, mapCatalog.nationColors ?? {}));
             };
             this._refreshHallMapOwners();
+            // PROG-2-12560：大廳關閉期間累積的季事件留在總線上，重開時唯讀補一次城旁標記（不取走，讓演出端照常消費）
+            this._lobbyHall?.refreshCityEvents(hallMapEventsOf(services().session.peekWorldEvents(), config));
             this._sessionEventUnsubscribers.push(
                 services().event.on(GAME_SESSION_EVENTS.RivalSeasonEvents, (payload?: unknown) => {
                     // 季事件總線（PROG-2-10480）是超集：優先取走，取不到才退回 payload（季演出 PROG-11256）
