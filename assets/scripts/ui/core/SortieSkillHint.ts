@@ -37,30 +37,55 @@ export interface SortieSkillHintBodyDeps {
     ultimates: ReadonlyMap<string, CanonicalUltimateDefinition>;
     /** 戰法說明文案（descKey → 已翻譯文字；查無翻譯回 undefined） */
     describeTactic: (descKey: string) => string | undefined;
+    /** 介面文案：key → 已翻譯文字；查無翻譯（回傳 key 本身或空）時退回中文預設 */
+    label?: (key: string) => string;
+}
+
+export const SORTIE_SKILL_HINT_KEYS = {
+    title: 'sortie.skillhint.title',
+    ultimate: 'sortie.skillhint.ultimate',
+    tactic: 'sortie.skillhint.tactic',
+    locked: 'sortie.skillhint.locked',
+    none: 'sortie.skillhint.none',
+} as const;
+
+const DEFAULT_LABELS: Record<string, string> = {
+    [SORTIE_SKILL_HINT_KEYS.title]: '奧義與軍師戰法',
+    [SORTIE_SKILL_HINT_KEYS.ultimate]: '【奧義】',
+    [SORTIE_SKILL_HINT_KEYS.tactic]: '【軍師戰法】',
+    [SORTIE_SKILL_HINT_KEYS.locked]: '{0} 轉解鎖',
+    [SORTIE_SKILL_HINT_KEYS.none]: '這位武將沒有可用的奧義與戰法。',
+};
+
+/** 取文案：有翻譯用翻譯，沒有（回 key 或空字串）就用中文預設 */
+export function sortieHintLabel(key: string, label?: (key: string) => string): string {
+    const text = label?.(key);
+    return text && text !== key ? text : (DEFAULT_LABELS[key] ?? key);
 }
 
 /** 詳情子視窗內文：奧義、戰法各一段，每項「名稱：說明」。 */
 export function buildSortieSkillHintBody(hint: SortieSkillHint, deps: SortieSkillHintBodyDeps): string {
     const lines: string[] = [];
+    const L = (key: string): string => sortieHintLabel(key, deps.label);
     if (hint.ultimateIds.length > 0 || hint.lockedUltimates.length > 0) {
-        lines.push('【奧義】');
+        lines.push(L(SORTIE_SKILL_HINT_KEYS.ultimate));
         for (const id of hint.ultimateIds) {
             const u = deps.ultimates.get(id);
             lines.push(u?.description ? `${u.name}：${u.description}` : (u?.name ?? id));
         }
         for (const locked of hint.lockedUltimates) {
             const name = deps.ultimates.get(locked.id)?.name ?? locked.id;
-            lines.push(`${name}（${locked.unlockReincarnation} 轉解鎖）`);
+            lines.push(`${name}（${L(SORTIE_SKILL_HINT_KEYS.locked).replace('{0}', String(locked.unlockReincarnation))}）`);
         }
     }
     if (hint.tacticIds.length > 0) {
         if (lines.length > 0) lines.push('');
-        lines.push('【軍師戰法】');
+        lines.push(L(SORTIE_SKILL_HINT_KEYS.tactic));
         for (const id of hint.tacticIds) {
             const t = deps.tactics.get(id);
             const desc = t?.descKey ? deps.describeTactic(t.descKey) : undefined;
             lines.push(desc ? `${t?.displayName ?? id}：${desc}` : (t?.displayName ?? id));
         }
     }
-    return lines.length > 0 ? lines.join('\n') : '這位武將沒有可用的奧義與戰法。';
+    return lines.length > 0 ? lines.join('\n') : L(SORTIE_SKILL_HINT_KEYS.none);
 }
