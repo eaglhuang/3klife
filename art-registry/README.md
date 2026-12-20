@@ -19,6 +19,8 @@
 | `horse_spine` | 騎馬動畫 | Spine |
 | `allure` | 性感立繪（女角專屬，男角留 `null`） | 1024×1536，透明底或場景底皆可 |
 
+**硬規則**：allure 只限設定年齡 18 歲以上的成年女角；學府學子及任何未滿 18 或外貌偏幼的角色一律不做 allure；遊戲分級未定案前，allure 圖不進正式版本，只放 spine-trial 候選。
+
 ## roster.json
 
 陣列，每筆：`id`、`name`（中文名）、`priority`（`P0` 開局／`P1` 主角／`P2` 其他）、`gender`（`male`／`female`）、`faction`。
