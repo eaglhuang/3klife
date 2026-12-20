@@ -70,7 +70,8 @@ export function createRewardRosterSuite(): TestSuite {
 
     suite.test('三池資料可載入；名單檔 refs 的 id 都在名冊內，UP 名單等階正確', () => {
         const pools = loadPools();
-        assert.equals('POOL_GENERAL_MAIN,POOL_HEROINE,POOL_DESTINY', Object.keys(pools).join(','));
+        // 拆池後（PROG-2-12526）武將池、紅顏池各多一個依付款方式分開的池
+        assert.equals('POOL_GENERAL_MAIN,POOL_GENERAL_GEMS,POOL_HEROINE,POOL_HEROINE_TICKET,POOL_DESTINY', Object.keys(pools).join(','));
         const byId = new Map(generals().map((g) => [g.id, g]));
         const refs = poolFile().rosterRefs;
         // gacha.support.* 是教官池的支援卡 id（itemQuery 用，卡表是它們的名冊；SupportPoolRoll.test.ts 驗證）
@@ -81,10 +82,10 @@ export function createRewardRosterSuite(): TestSuite {
         for (const id of refs['gacha.general.up.ssr']) assert.equals('SSR', rosterRarityOf(byId.get(id)!));
         for (const id of refs['gacha.general.up.sr']) assert.equals('SR', rosterRarityOf(byId.get(id)!));
         for (const id of refs['gacha.heroine.up.ssr']) assert.equals('SSR', rosterRarityOf(byId.get(id)!));
-        for (const poolId of ['POOL_GENERAL_MAIN', 'POOL_HEROINE']) {
+        for (const poolId of ['POOL_GENERAL_MAIN', 'POOL_GENERAL_GEMS', 'POOL_HEROINE', 'POOL_HEROINE_TICKET']) {
             for (const e of pools[poolId].entries) {
                 // 12/11 裁決：紅顏池 SSR 一般組暫以 SR 評級的女將補位（名冊內女將只有貂蟬為 SSR 且已是 UP）；PM 確認後再調整
-                if (poolId === 'POOL_HEROINE' && e.tier === 'SSR' && refs['gacha.heroine.normal.ssr'].includes(e.id)) continue;
+                if (poolId.startsWith('POOL_HEROINE') && e.tier === 'SSR' && refs['gacha.heroine.normal.ssr'].includes(e.id)) continue;
                 assert.equals(rosterRarityOf(byId.get(e.id)!), e.tier, `${poolId}/${e.id}`);
             }
         }

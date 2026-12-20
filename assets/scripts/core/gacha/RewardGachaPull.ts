@@ -93,6 +93,8 @@ export interface RewardGachaPoolView {
 
 export class RewardGachaPort {
     private _seq = 0;
+    /** 畫面池 id → 付款貨幣 → 獎池 id（PROG-2-12526 拆池）；沒列的照 _poolMap */
+    private _currencyPools: Readonly<Record<string, Readonly<Record<string, string>>>> = {};
 
     public constructor(
         private readonly _api: IApiClient,
@@ -107,12 +109,20 @@ export class RewardGachaPort {
         return this._poolMap[legacyPoolId] !== undefined;
     }
 
-    public rewardPoolOf(legacyPoolId: string): string | null {
-        return this._poolMap[legacyPoolId] ?? null;
+    /** 依付款貨幣選獎池（拆池，PROG-2-12526）；鏈式呼叫 */
+    public withCurrencyPools(map: Readonly<Record<string, Readonly<Record<string, string>>>>): this {
+        this._currencyPools = map;
+        return this;
+    }
+
+    /** 畫面池＋付款貨幣 → 獎池；不給貨幣或該貨幣沒列，照舊對照 */
+    public rewardPoolOf(legacyPoolId: string, currency?: string): string | null {
+        const byCurrency = currency ? this._currencyPools[legacyPoolId]?.[currency] : undefined;
+        return byCurrency ?? this._poolMap[legacyPoolId] ?? null;
     }
 
     public async pull(args: RewardGachaPullArgs): Promise<RewardGachaPullOutcome> {
-        const rewardPoolId = this.rewardPoolOf(args.poolId);
+        const rewardPoolId = this.rewardPoolOf(args.poolId, args.currency);
         if (!rewardPoolId) throw new Error(`轉蛋池 ${args.poolId} 沒有對應的獎池`);
         const bal = await this._api.query<Record<string, number>>('wallet.balance', { currency: args.currency });
         if (isApiFail(bal)) throw new Error(failText(bal));
