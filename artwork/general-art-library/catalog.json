@@ -3296,6 +3296,28 @@
         ],
         "activeVersion": "0002"
       },
+      "bust": {
+        "activeVersion": "0001",
+        "status": "review-pending",
+        "history": [
+          {
+            "version": "0001",
+            "file": "bust/zhu_rong_furen__祝融夫人__bust_0001.png",
+            "status": "review-pending",
+            "sha256": "1aa37db9d045690e5d38235af6f2cb1a87ba378cca5d1214733a13acd00acdb9",
+            "canvas": "400x500 RGBA",
+            "sourceStandingVersion": "0001",
+            "sourceStandingFile": "standing/zhu_rong_furen__祝融夫人__standing_0001.png",
+            "method": "crop-only; original source pixels; no redraw, retouch or resampling",
+            "cropBox": {
+              "x": 340,
+              "y": 0,
+              "width": 400,
+              "height": 500
+            }
+          }
+        ]
+      },
       "avatar": {
         "activeVersion": "0001",
         "status": "integrated",
