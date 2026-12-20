@@ -13,7 +13,9 @@
  *    節奏與成敗門檻由 life-skill-practice-mini.json 的 timing 區塊提供，台詞與存檔都以 skillId 為鍵。
  */
 import { withPlayFallback } from '../../../core/life/skillplay/SkillPlayZhFallback';
-import { _decorator, Color, Component, Graphics, Label, Node, Sprite, SpriteFrame, Texture2D, UITransform, resources } from 'cc';
+import { _decorator, Color, Component, Graphics, Label, Node, Sprite, SpriteFrame, Texture2D, UITransform, resources, sys } from 'cc';
+import { HOWTO_TEXT, howToLines, markHowToSeen, shouldAutoShowHowTo } from '../LifeHowTo';
+import { makeHowToHelpButton, openHowToCard } from './LifeHowToCard';
 import { hasSkillPopupArt, skillPopupArtTexturePath } from '../../../core/life/LifeSkillArtPaths';
 import practiceJson from '../../../../resources/data/life-skill-practice-mini.json';
 import practiceGamesJson from '../../../../resources/data/life-practice-games.json';
@@ -311,6 +313,9 @@ export class LifeSkillPracticePanel extends Component {
 
         const play = this.makePage(panel, 'playing');
         this.hintLb = this.text(play, 'Hint', 0.05, 0.76, 0.9, 0.08, 24, C_SUB);
+        // 「？」鈕：重看這個玩法的說明（PROG-2-12535）
+        this.howToBtn = makeHowToHelpButton(play, 0, 0, this.tf(HOWTO_TEXT.help.key, HOWTO_TEXT.help.fallback), () => this.showHowTo(false), 56);
+        this.place(this.howToBtn, 0.86, 0.84, 0.1, 0.07);
         this.heatTrack = makeBox(play, 'HeatTrack', C_TRACK);
         this.place(this.heatTrack, 0.1, 0.5, 0.8, 0.07);
         this.heatHot = makeBox(this.heatTrack, 'HeatHot', C_HOT);
@@ -545,6 +550,7 @@ export class LifeSkillPracticePanel extends Component {
         this.settled = false;
         this.titleLb.string = game === 'timing' ? this.skillTitle(key) : this.t(`life.practice.${game}.name`);
         this.hintLb.string = this.t(`life.practice.${game}.hint`);
+        this.armHowTo(`practice:${game}:${key}`);
         this.holdLb.string = this.t('life.practice.fishing.hold');
         const isHeat = isHeatGame(game);
         const isTea = game === 'tea';
@@ -592,6 +598,7 @@ export class LifeSkillPracticePanel extends Component {
         this.playElapsed = 0;
         this.titleLb.string = this.t(entry.def.nameKey);
         this.hintLb.string = this.t(entry.def.hintKey);
+        this.armHowTo(`skill:${entry.def.skillId}`);
         for (const n of [this.heatTrack, this.strikeBtn, this.stopBtn, this.holdBtn, this.progressBox, this.progressLb.node, this.tensionBox, ...this.packBtns, ...this.herbBtns]) n.active = false;
         this.showPage('playing');
         this.playView = new LifeSkillPlayView(this.pages.playing!, [0.03, 0.09, 0.94, 0.56], entry, this.t, Math.random, (r) => this.settlePlay(entry, r));
@@ -845,6 +852,29 @@ export class LifeSkillPracticePanel extends Component {
     }
 
     /** 翻譯；四語系尚未補入的新鍵（翻譯管理員補譯前）讀取端顯示中文原文 */
+    // ── 怎麼玩說明卡（PROG-2-12535）：每個玩法第一次進入自動彈出，之後點「？」重看；已看過只存本機偏好 ──
+    private howToBtn!: Node;
+    private howToId = '';
+
+    private howToStorage(): { getItem(key: string): string | null; setItem(key: string, value: string): void } | null {
+        try { return sys.localStorage; } catch { return null; }
+    }
+
+    private armHowTo(gameId: string): void {
+        this.howToId = gameId;
+        this.showHowTo(true);
+    }
+
+    private showHowTo(auto: boolean): void {
+        if (!this.howToId) return;
+        const storage = this.howToStorage();
+        if (auto && !shouldAutoShowHowTo(storage, this.howToId)) return;
+        const ui = this.node.getComponent(UITransform)!;
+        const lines = howToLines(this.hintLb.string, (k, fb) => this.tf(k, fb));
+        const id = this.howToId;
+        openHowToCard(this.node, ui.width, ui.height, { lines, okText: this.tf(HOWTO_TEXT.ok.key, HOWTO_TEXT.ok.fallback), onClose: () => { markHowToSeen(storage, id); } });
+    }
+
     private tf(key: string, zhTW: string, ...args: string[]): string {
         const r = this.t(key, ...args);
         if (r !== key && r !== '') return r;
