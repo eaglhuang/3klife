@@ -114,7 +114,8 @@ describe('錢包：gems 只由伺服器加減（PROG-2-11668）', () => {
         expect(b.body.ok).toBe(false);
         if (!b.body.ok) expect(b.body.errorCode).toBe('E105');
         clock.advance(2_000);
-        const pity = await call(clock, pair, '/api/v1/cmd', { cmd: 'reward.pity.redeem', args: {}, idemKey: uniq('k') });
+        // reward.pity.redeem 已改由伺服器執行（PROG-2-12541），改用還沒接上的 shop.buy 驗 E104
+        const pity = await call(clock, pair, '/api/v1/cmd', { cmd: 'shop.buy', args: {}, idemKey: uniq('k') });
         expect(pity.body.ok).toBe(false);
         if (!pity.body.ok) expect(pity.body.errorCode).toBe('E104');
     });

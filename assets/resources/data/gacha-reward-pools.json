@@ -5,8 +5,12 @@
   "$currencyPoolsNote": "畫面池＋付款貨幣 → 獎池（PROG-2-12526；使用者 2026-12-20 選拆池）：gems 池由伺服器抽（A 級），銅錢／抽卡券池本機抽、伺服器比對（B 級），保底分開算；舊存檔保底照 legacyPoolIds 留在本機池",
   "currencyPools": {
     "GENERAL_STANDARD_01": { "bronze": "POOL_GENERAL_MAIN", "gems": "POOL_GENERAL_GEMS" },
-    "support-pool": { "tickets": "POOL_HEROINE_TICKET", "gems": "POOL_HEROINE" }
+    "support-pool": { "tickets": "POOL_HEROINE_TICKET", "gems": "POOL_HEROINE" },
+    "limited-pool": { "gems": "POOL_LIMITED" }
   },
+  "$limitedNote": "限定池（PROG-2-12541；使用者 2026-12-20 裁定限定池改由伺服器扣款與驗證）：POOL_LIMITED 只收靈玉、由伺服器抽。rotation 與 data/limited-pool-schedule.json 的 rotations 相同（測試鎖住），伺服器用自己的時間算本期焦點，焦點武將歸入 SSR 的 up 群組。沒有伺服器的純單機版仍走舊抽取引擎。",
+  "$legacyPityNote": "legacyPityPools：舊保底存檔一次性轉換的目標獎池，覆蓋 legacyPoolIds（PROG-2-12542；使用者 2026-12-20 裁定舊紅顏保底、14:15 再裁定限定池舊天命值都搬到伺服器保底、不歸零）。獎池標 acceptsLegacyPity 的，第一次用伺服器抽之前把本機保底交給伺服器（伺服器只收一次、截在硬保底與兌換門檻以下）。",
+  "legacyPityPools": { "support-pool": "POOL_HEROINE", "limited-pool": "POOL_LIMITED" },
   "rosterRefs": {
     "gacha.general.up.ssr": ["lu-bu", "zhao-yun", "zhuge-liang"],
     "gacha.general.up.sr": ["zhang-liao", "pang-tong", "xu-zhu", "dian-wei"],
@@ -15,6 +19,7 @@
     "gacha.heroine.normal.ssr": ["sun-shang-xiang", "cai-yan", "bian-fu-ren", "wang-yuan-ji", "zhu-rong-furen", "bu-lian-shi"],
     "gacha.support.up.ssr": ["SUP_HUA_TUO"],
     "gacha.support.up.sr": ["SUP_PANG_DEGONG", "SUP_HUANG_YUEYING"],
+    "gacha.limited.rotation": ["lu-bu", "zhao-yun", "zhuge-liang", "cao-cao", "zhou-yu", "sima-yi", "guan-yu", "liu-bei", "sun-quan", "guo-jia", "zhang-fei", "diao-chan"],
     "gacha.destiny.stars": ["zhang-fei", "wei-yan", "xiahou-dun", "zhang-he", "sun-ce", "gan-ning"]
   },
   "pools": [
@@ -54,7 +59,7 @@
       "nameKey": "gacha.pool.general",
       "disclosure": { "public": true, "version": "2026-11-21" },
       "currency": ["gems"],
-      "price": { "gems": { "single": 150, "ten": 1500 } },
+      "price": { "gems": { "single": 150, "ten": 1350 } },
       "maxCount": 10,
       "draw": { "mode": "weighted", "picks": 1, "replacement": true },
       "tiers": ["R", "SR", "SSR"],
@@ -81,11 +86,43 @@
     },
     {
       "schema": "reward-pool.v1",
+      "id": "POOL_LIMITED",
+      "nameKey": "gacha.pool.limited",
+      "disclosure": { "public": true, "version": "2026-12-20" },
+      "currency": ["gems"],
+      "acceptsLegacyPity": true,
+      "price": { "gems": { "single": 150, "ten": 1350 } },
+      "maxCount": 10,
+      "draw": { "mode": "weighted", "picks": 1, "replacement": true },
+      "tiers": ["R", "SR", "SSR"],
+      "tierRates": { "R": 0.87, "SR": 0.10, "SSR": 0.03 },
+      "tallies": [{ "counterKey": "gacha.limited.pulls", "creditEvery": 200, "spentKey": "gacha.limited.exchanged" }],
+      "tierGroups": {
+        "SSR": [{ "group": "up", "share": 0.7 }, { "group": "normal", "share": 0.3 }]
+      },
+      "rotation": { "anchorMs": 1794153600000, "periodDays": 7, "rosterRef": "gacha.limited.rotation" },
+      "entries": [
+        { "tier": "SSR", "group": "normal", "effect": { "kind": "general" }, "rosterQuery": { "ref": "gacha.limited.rotation" } },
+        { "tier": "SSR", "group": "normal", "effect": { "kind": "general" }, "rosterQuery": { "rarity": "SSR", "gender": "male", "excludeRefs": ["gacha.limited.rotation"] } },
+        { "tier": "SR", "effect": { "kind": "general" }, "rosterQuery": { "rarity": "SR", "gender": "male", "excludeRefs": ["gacha.limited.rotation"] } },
+        { "tier": "R", "effect": { "kind": "general" }, "rosterQuery": { "rarity": "R", "gender": "male", "excludeRefs": ["gacha.limited.rotation"] } }
+      ],
+      "pity": [
+        { "counterKey": "gacha.limited.sr", "tier": "SR", "soft": { "startAt": 6, "curveExp": 1 }, "hard": { "count": 10, "guaranteeTier": "SR" } },
+        { "counterKey": "gacha.limited.ssr", "tier": "SSR", "soft": { "startAt": 50, "curveExp": 2 }, "hard": { "count": 90, "guaranteeTier": "SSR" } }
+      ],
+      "rules": ["duplicate.convert", "destiny.exchange"],
+      "sources": ["shop"],
+      "presentation": { "type": "gachaReveal", "args": { "pool": "general" }, "skippable": true }
+    },
+    {
+      "schema": "reward-pool.v1",
       "id": "POOL_HEROINE",
       "nameKey": "gacha.pool.heroine",
       "disclosure": { "public": true, "version": "2026-11-21" },
       "currency": ["gems"],
-      "price": { "gems": { "single": 150, "ten": 1500 } },
+      "acceptsLegacyPity": true,
+      "price": { "gems": { "single": 150, "ten": 1350 } },
       "maxCount": 10,
       "draw": { "mode": "weighted", "picks": 1, "replacement": true },
       "tiers": ["R", "SR", "SSR"],
