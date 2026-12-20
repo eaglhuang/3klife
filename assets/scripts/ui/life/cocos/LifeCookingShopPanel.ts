@@ -5,7 +5,9 @@
  * 這裡只負責版面與按鈕：每 0.1 秒 tick 一次，結束後顯示成績，並把結果交給 onDone。
  * 第一版為靜態畫面（無 Q 頭動畫），文字 key 走 i18n，缺譯用中文 fallback。
  */
-import { Color, Label, Node } from 'cc';
+import { Color, Label, Node, sys } from 'cc';
+import { HOWTO_TEXT, howToLines, markHowToSeen, shouldAutoShowHowTo } from '../LifeHowTo';
+import { makeHowToHelpButton, openHowToCard } from './LifeHowToCard';
 import { createCookingShopGame, type CookingShopGame, type CookStation, type CookingShopResult } from '../../../core/life/cooking/CookingShopGame';
 import type { CookingShopCfg } from '../../../core/life/cooking/CookingShopBridge';
 import { makeBox, makeLabel, newUiNode, placeBox, fitLabel } from './LifeUiKit';
@@ -77,7 +79,32 @@ export class LifeCookingShopPanel {
         this.button(card, 'Done', cardW * 0.25, cardH * 0.03, cardW * 0.5, cardH * 0.08, this.tr('life.cooking.done', '收工'), () => this.finish());
 
         this.refresh();
-        this.timer = setInterval(() => this.step(), TICK_SEC * 1000);
+        // 「？」鈕：隨時重看說明（看說明時暫停計時）；第一次進來自動先彈出，關掉才開始計時（PROG-2-12535）
+        makeHowToHelpButton(card, cardW - 70, cardH - 70, this.tr(HOWTO_TEXT.help.key, HOWTO_TEXT.help.fallback), () => this.showHowTo(false), 56);
+        if (!this.showHowTo(true)) this.startTimer();
+    }
+
+    private startTimer(): void {
+        if (this.timer === null && !this.game.finished()) this.timer = setInterval(() => this.step(), TICK_SEC * 1000);
+    }
+
+    private howToStorage(): { getItem(key: string): string | null; setItem(key: string, value: string): void } | null {
+        try { return sys.localStorage; } catch { return null; }
+    }
+
+    /** 回傳是否真的彈出了說明卡（auto 且已看過則不彈） */
+    private showHowTo(auto: boolean): boolean {
+        const id = 'shop:cooking';
+        const storage = this.howToStorage();
+        if (!this.root || (auto && !shouldAutoShowHowTo(storage, id))) return false;
+        this.stopTimer();
+        const goal = this.tr('life.cooking.howto.goal', '照訂單做菜：上方會列出客人點的菜，依序按「切」「下鍋」，鍋裡煮好了就快按「上菜」；上得慢或漏單會扣評價。');
+        openHowToCard(this.root, this.w, this.h, {
+            lines: howToLines(goal, (k, fb) => this.tr(k, fb)),
+            okText: this.tr(HOWTO_TEXT.ok.key, HOWTO_TEXT.ok.fallback),
+            onClose: () => { markHowToSeen(storage, id); this.startTimer(); },
+        });
+        return true;
     }
 
     private step(): void {
