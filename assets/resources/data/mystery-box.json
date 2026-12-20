@@ -1,34 +1,128 @@
 {
   "schema": "mystery-box.v1",
-  "_note": "出巡滿分盲盒獎池（PROG-2-12585，PM 審定 1220）。weight 為相對權重（各盒總和 100，等於百分比）。card 類只給種類，具體卡由接線處依既有轉蛋池決定。數值待 PM 再審。",
-  "kindByDifficulty": { "EASY": "pouch", "NORMAL": "pouch", "ELITE": "general", "ADVANCED": "treasure", "HELL": "bloodline" },
+  "_note": "出巡滿分盲盒獎池（PROG-2-12585）。使用者12/21定：出巡不限次數→金額約減半、稀有卡機率下調（名將盒武將卡1%、珍寶盒武將0.5%傳承1%、血統盒傳承2%）。weight 各盒總和100。數值待PM再審。",
+  "kindByDifficulty": {
+    "EASY": "pouch",
+    "NORMAL": "pouch",
+    "ELITE": "general",
+    "ADVANCED": "treasure",
+    "HELL": "bloodline"
+  },
   "kinds": {
-    "pouch": { "name": "小錦囊盒", "entries": [
-      { "type": "grain", "amount": 200, "weight": 40 },
-      { "type": "gold", "amount": 120, "weight": 30 },
-      { "type": "fame", "amount": 3, "weight": 20 },
-      { "type": "generalExp", "amount": 80, "weight": 10 }
-    ] },
-    "general": { "name": "名將盒", "entries": [
-      { "type": "generalExp", "amount": 150, "weight": 30 },
-      { "type": "gold", "amount": 200, "weight": 22 },
-      { "type": "officerExp", "amount": 100, "weight": 20 },
-      { "type": "fame", "amount": 6, "weight": 20 },
-      { "type": "troops", "amount": 150, "weight": 6 },
-      { "type": "generalCard", "amount": 1, "weight": 2 }
-    ] },
-    "treasure": { "name": "珍寶盒", "entries": [
-      { "type": "generalExp", "amount": 250, "weight": 24 },
-      { "type": "fame", "amount": 10, "weight": 24 },
-      { "type": "gold", "amount": 350, "weight": 19 },
-      { "type": "grain", "amount": 350, "weight": 15 },
-      { "type": "troops", "amount": 250, "weight": 15 },
-      { "type": "generalCard", "amount": 1, "weight": 1 },
-      { "type": "legacyCard", "amount": 1, "weight": 2 }
-    ] },
-    "bloodline": { "name": "血統盒", "entries": [
-      { "type": "bloodlineResource", "amount": 1, "weight": 97 },
-      { "type": "legacyCard", "amount": 1, "weight": 3 }
-    ] }
+    "pouch": {
+      "name": "小錦囊盒",
+      "entries": [
+        {
+          "type": "grain",
+          "amount": 100,
+          "weight": 40
+        },
+        {
+          "type": "gold",
+          "amount": 60,
+          "weight": 30
+        },
+        {
+          "type": "fame",
+          "amount": 2,
+          "weight": 20
+        },
+        {
+          "type": "generalExp",
+          "amount": 40,
+          "weight": 10
+        }
+      ]
+    },
+    "general": {
+      "name": "名將盒",
+      "entries": [
+        {
+          "type": "generalExp",
+          "amount": 75,
+          "weight": 31
+        },
+        {
+          "type": "gold",
+          "amount": 100,
+          "weight": 22
+        },
+        {
+          "type": "officerExp",
+          "amount": 50,
+          "weight": 20
+        },
+        {
+          "type": "fame",
+          "amount": 3,
+          "weight": 20
+        },
+        {
+          "type": "troops",
+          "amount": 75,
+          "weight": 6
+        },
+        {
+          "type": "generalCard",
+          "amount": 1,
+          "weight": 1
+        }
+      ]
+    },
+    "treasure": {
+      "name": "珍寶盒",
+      "entries": [
+        {
+          "type": "generalExp",
+          "amount": 125,
+          "weight": 25.5
+        },
+        {
+          "type": "fame",
+          "amount": 5,
+          "weight": 24
+        },
+        {
+          "type": "gold",
+          "amount": 175,
+          "weight": 19
+        },
+        {
+          "type": "grain",
+          "amount": 175,
+          "weight": 15
+        },
+        {
+          "type": "troops",
+          "amount": 125,
+          "weight": 15
+        },
+        {
+          "type": "generalCard",
+          "amount": 1,
+          "weight": 0.5
+        },
+        {
+          "type": "legacyCard",
+          "amount": 1,
+          "weight": 1
+        }
+      ]
+    },
+    "bloodline": {
+      "name": "血統盒",
+      "entries": [
+        {
+          "type": "bloodlineResource",
+          "amount": 1,
+          "weight": 98
+        },
+        {
+          "type": "legacyCard",
+          "amount": 1,
+          "weight": 2
+        }
+      ]
+    }
   }
 }

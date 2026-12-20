@@ -32,15 +32,15 @@ export function createMysteryBoxSuite(): TestSuite {
         }
     });
 
-    suite.test('稀有度：小錦囊盒沒有卡；名將盒武將卡 2%；珍寶盒武將1%傳承2%；血統盒傳承卡 3%', () => {
+    suite.test('稀有度：小錦囊盒沒有卡；名將盒武將卡 1%；珍寶盒武將0.5%傳承1%；血統盒傳承卡 2%', () => {
         const t = table();
         const pct = (k: BoxKind, ty: string) => boxOdds(t, k).filter(o => o.type === ty).reduce((s, o) => s + o.percent, 0);
         assert.equals(0, pct('pouch', 'generalCard') + pct('pouch', 'legacyCard'));
-        assert.equals(2, pct('general', 'generalCard'));
-        assert.equals(1, pct('treasure', 'generalCard'));
-        assert.equals(2, pct('treasure', 'legacyCard'));
-        assert.equals(3, pct('bloodline', 'legacyCard'));
-        assert.equals(97, pct('bloodline', 'bloodlineResource'));
+        assert.equals(1, pct('general', 'generalCard'));
+        assert.equals(0.5, pct('treasure', 'generalCard'));
+        assert.equals(1, pct('treasure', 'legacyCard'));
+        assert.equals(2, pct('bloodline', 'legacyCard'));
+        assert.equals(98, pct('bloodline', 'bloodlineResource'));
     });
 
     suite.test('固定種子：同種子同結果（讀檔不重抽）；不同種子會有不同結果', () => {
@@ -53,11 +53,11 @@ export function createMysteryBoxSuite(): TestSuite {
         assert.isTrue(Object.keys(seen).length >= 4);
     });
 
-    suite.test('抽樣分佈：血統盒 5000 次傳承卡約 3%（1.5%～4.5%）', () => {
+    suite.test('抽樣分佈：血統盒 5000 次傳承卡約 2%（1%～3.5%）', () => {
         const t = table();
         let n = 0;
         for (let i = 0; i < 5000; i++) if (rollBox(t, 'bloodline', `d${i}`).type === 'legacyCard') n++;
-        assert.isTrue(n / 5000 > 0.015 && n / 5000 < 0.045);
+        assert.isTrue(n / 5000 > 0.01 && n / 5000 < 0.035);
     });
 
     suite.test('boxEarned：只有滿分且有盒種才得盒', () => {
