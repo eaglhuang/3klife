@@ -903,6 +903,21 @@ export class BattleScene extends Component {
             return null;
           }
         },
+        setMainGeneral: async (side, generalId) => {
+          // 只換顯示用的主將物件（血量／SP 沿用）；讀不到武將回 false，不拋錯
+          const faction = side === 'enemy' ? Faction.Enemy : Faction.Player;
+          try {
+            const general = await createGeneral(generalId, faction);
+            const state = this.ctrl?.state;
+            const old = state?.getGeneral(faction);
+            if (!state || !old) return false;
+            general.currentHp = old.currentHp; general.maxHp = old.maxHp; general.currentSp = old.currentSp;
+            if (faction === Faction.Player) state.playerGeneral = general; else state.enemyGeneral = general;
+            return true;
+          } catch {
+            return false;
+          }
+        },
         allyAidState: () => (this.ctrl && this.allyAidName ? { name: this.allyAidName, ...this.ctrl.getAllyAidReport(), debug: this.ctrl.getAllyAidDebug(), turn: services().battle.getSnapshot().turn, bar: this.allyAidBar?.debugState() ?? null } : null),
         useWeatherItem: (item) => {
           const r = this.ctrl?.useWeatherItem(item as any);

@@ -31,6 +31,7 @@ export const QA_BATTLE_HOOK_NAMES = [
     '__qaHealAllies',
     '__qaCritHit',
     '__qaSpawnGeneral',
+    '__qaSetMainGeneral',
 ] as const;
 
 export type QaHookFaction = 'player' | 'enemy';
@@ -135,6 +136,8 @@ export interface QaBattleHookHandlers {
     critHit(unitId: string, damage: number): boolean;
     /** 在我方（player）或敵方（enemy）放一名武將單位，generalId 缺省為趙雲（我方）／呂布（敵方）；回 unitId，失敗回 null */
     spawnGeneral(side: 'player' | 'enemy', generalId: string | undefined): Promise<string | null>;
+    /** 把某陣營的主將換成指定武將（只換素材與數值，血量／SP 沿用），回是否成功；供實點新武將外觀 */
+    setMainGeneral(side: 'player' | 'enemy', generalId: string): Promise<boolean>;
 }
 
 /**
@@ -176,6 +179,7 @@ export function installQaBattleHooks(
     target.__qaHealAllies = (amount?: unknown) => (typeof amount === 'number' && amount > 0 ? handlers.healAllies(amount) : 0);
     target.__qaCritHit = (unitId?: unknown, damage?: unknown) => (typeof unitId === 'string' && unitId && typeof damage === 'number' && damage > 0 ? handlers.critHit(unitId, damage) : false);
     target.__qaSpawnGeneral = (side?: unknown, generalId?: unknown) => (side === 'player' || side === 'enemy' ? handlers.spawnGeneral(side, typeof generalId === 'string' && /^[a-z0-9-]+$/.test(generalId) ? generalId : undefined) : Promise.resolve(null));
+    target.__qaSetMainGeneral = (side?: unknown, generalId?: unknown) => ((side === 'player' || side === 'enemy') && typeof generalId === 'string' && /^[a-z0-9-]+$/.test(generalId) ? handlers.setMainGeneral(side, generalId) : Promise.resolve(false));
     target.__qaDefeatGeneral = (unitId?: unknown) => (typeof unitId === 'string' && /^(player|enemy)-general-/.test(unitId) ? handlers.defeatGeneral(unitId) : false);
     target.__qaAllyAidState = () => handlers.allyAidState();
     target.__qaUseWeatherItem = (item?: unknown) => (item === 'wind-prayer' || item === 'rain-charm' ? handlers.useWeatherItem(item) : 'unknown-item');

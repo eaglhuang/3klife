@@ -37,6 +37,7 @@ function makeHandlers(calls: string[]): QaBattleHookHandlers {
         applyBuffs: (unitId, count) => { calls.push(`buffs:${unitId}:${count}`); return count; },
         healAllies: (amount) => { calls.push(`heal:${amount}`); return 6; },
         critHit: (unitId, damage) => { calls.push(`crit:${unitId}:${damage}`); return true; },
+        setMainGeneral: async (side, generalId) => { calls.push(`main:${side}:${generalId}`); return true; },
         spawnGeneral: async (side, generalId) => { calls.push(`general:${side}:${generalId ?? 'default'}`); return `${side}-general-qa-1`; },
         allyAidState: () => ({ deployed: false }),
     };
@@ -151,6 +152,18 @@ export function createQaBattleHooksSuite(): TestSuite {
         assert.isTrue(calls.includes('general:player:default'));
         assert.isTrue(calls.includes('general:enemy:lu-bu'));
         assert.isTrue(calls.includes('general:enemy:default'));
+    });
+
+    suite.test('__qaSetMainGeneral：只接受 player／enemy 與合法武將代號，其餘不呼叫', () => {
+        const calls: string[] = [];
+        const target: Record<string, unknown> = {};
+        installQaBattleHooks(target, '?qaBattle=1', makeHandlers(calls));
+        const set = target.__qaSetMainGeneral as (side?: unknown, id?: unknown) => unknown;
+        set('neutral', 'da-qiao'); set('player'); set('player', '../x');
+        assert.equals(0, calls.filter((c) => c.startsWith('main:')).length);
+        set('player', 'da-qiao'); set('enemy', 'sima-yi');
+        assert.isTrue(calls.includes('main:player:da-qiao'));
+        assert.isTrue(calls.includes('main:enemy:sima-yi'));
     });
 
     suite.test('盟軍戰後結算行：只加總我方邦交變化，帶正負號', () => {
