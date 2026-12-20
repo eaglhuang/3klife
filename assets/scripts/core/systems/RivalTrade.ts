@@ -11,20 +11,25 @@ export interface TradeRoute {
     readonly rate: number;
     /** 邦交門檻（含） */
     readonly minRelation: number;
+    /** 結盟 8 折只折「買入」方向；賣出不打折，否則買賣對等時折扣會變成穩賺迴圈 */
+    readonly allyDiscount?: boolean;
 }
 
 /** 治理模式他國 AI 系統 E-6：糧草↔黃金 2:1（邦交 ≥ 0）、糧草↔兵力 3:1（≥ 20）、黃金↔名聲 5:1（≥ 40）；反向同比率 */
 export const TRADE_ROUTES: Readonly<Record<string, TradeRoute>> = {
-    foodToGold: { give: 'food', get: 'gold', rate: 2, minRelation: 0 },
-    goldToFood: { give: 'gold', get: 'food', rate: 1 / 2, minRelation: 0 },
+    // 買糧 0.6 金／糧、賣糧 0.4 金／糧（留價差；Duet 錢莊檢查第 1 點）。結盟 8 折後買價 0.48 仍高於賣價 0.4。
+    foodToGold: { give: 'food', get: 'gold', rate: 2.5, minRelation: 0 },
+    goldToFood: { give: 'gold', get: 'food', rate: 0.6, minRelation: 0, allyDiscount: true },
     foodToTroops: { give: 'food', get: 'troops', rate: 3, minRelation: 20 },
     troopsToFood: { give: 'troops', get: 'food', rate: 1 / 3, minRelation: 20 },
     goldToFame: { give: 'gold', get: 'fame', rate: 5, minRelation: 40 },
     fameToGold: { give: 'fame', get: 'gold', rate: 1 / 5, minRelation: 40 },
 };
 
-/** 結盟國付出打 8 折 */
+/** 結盟國買入（付出黃金換糧草）打 8 折；賣出與其他路線不打折 */
 export const ALLY_TRADE_DISCOUNT = 0.8;
+/** 單筆交易搬動的糧草上限（買糧收到幾糧，賣糧付出幾糧） */
+export const MAX_TRADE_FOOD = 100;
 /** 每季同一國最多交易次數 */
 export const TRADES_PER_SEASON = 2;
 
@@ -60,9 +65,9 @@ export function refreshRivalTrade(world: RivalWorld, nationId: string, season: n
     return { ok: true, world: next, message: `與 ${name} 的通商次數已刷新` };
 }
 
-/** 收到 amount 單位要付出多少：無條件進位、最少 1；結盟國打 8 折 */
+/** 收到 amount 單位要付出多少：無條件進位、最少 1；結盟國只在買糧時打 8 折 */
 export function tradeCost(route: TradeRoute, amount: number, allied: boolean): number {
-    const raw = amount * route.rate * (allied ? ALLY_TRADE_DISCOUNT : 1);
+    const raw = amount * route.rate * (allied && route.allyDiscount ? ALLY_TRADE_DISCOUNT : 1);
     return Math.max(1, Math.ceil(raw - 1e-9));
 }
 
@@ -80,6 +85,8 @@ export function tradeWithRival(world: RivalWorld, nationId: string, routeId: str
     const used = tradesUsed(nation, season);
     if (used >= TRADES_PER_SEASON) return { ok: false, world, message: `本季已與 ${name} 交易 ${TRADES_PER_SEASON} 次` };
     const cost = tradeCost(route, qty, nation.allied);
+    const foodMoved = route.get === 'food' ? qty : route.give === 'food' ? cost : 0;
+    if (foodMoved > MAX_TRADE_FOOD) return { ok: false, world, message: `單筆最多搬動 ${MAX_TRADE_FOOD} 糧草` };
     if (stock[route.give] < cost) return { ok: false, world, message: `${TRADE_RESOURCE_NAMES[route.give]}不足，需要 ${cost}` };
     const next: RivalWorld = {
         nations: world.nations.map((n) => (n.id === nationId ? { ...n, tradeSeason: season, tradeCount: used + 1 } : n)),
