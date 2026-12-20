@@ -78,6 +78,26 @@ export type ServerRollOutcome =
     | { ok: true; result: ServerRollResult }
     | { ok: false; reason: 'offline' | 'rejected'; errorCode?: string; message?: string };
 
+/** 通商節鉞刷新令（PROG-2-12550）：只送哪國、哪一季；價格與免費次數由伺服器決定 */
+export interface ServerRivalRefreshArgs {
+    nationId: string;
+    season: number;
+}
+
+export interface ServerRivalRefreshResult {
+    nationId: string;
+    season: number;
+    free: boolean;
+    spent: { gems: number };
+    balance: { gems: number };
+}
+
+export type ServerRivalRefreshOutcome =
+    | { ok: true; result: ServerRivalRefreshResult }
+    | { ok: false; reason: 'offline' | 'rejected'; errorCode?: string; message?: string };
+
+export type ServerRivalRefreshFn = (args: ServerRivalRefreshArgs) => Promise<ServerRivalRefreshOutcome>;
+
 export interface ServerSyncReport {
     online: boolean;
     signedIn: boolean;
@@ -139,6 +159,27 @@ export class ServerLink {
         if (res.kind === 'network') return { ok: false, reason: 'offline' };
         const b = res.body as { ok?: unknown; result?: ServerRollResult; errorCode?: unknown; message?: unknown } | null;
         if (b && b.ok === true && b.result && Array.isArray(b.result.items)) return { ok: true, result: b.result };
+        return {
+            ok: false, reason: 'rejected',
+            ...(typeof b?.errorCode === 'string' ? { errorCode: b.errorCode } : {}),
+            ...(typeof b?.message === 'string' ? { message: b.message } : {}),
+        };
+    }
+
+    /**
+     * 通商節鉞刷新令（PROG-2-12550）：POST /api/v1/cmd rival.refreshTrade；伺服器扣 gems、記免費次數與同季同國紀錄。
+     * idemKey 由國別與季組成，重送拿回原結果、不重複扣款。連不上回 offline；伺服器拒絕回 rejected 與錯誤碼。
+     */
+    public async serverRivalRefresh(args: ServerRivalRefreshArgs): Promise<ServerRivalRefreshOutcome> {
+        const token = await this.auth.accessToken();
+        if (!token) return { ok: false, reason: 'offline' };
+        const key = `rival-refresh:${args.nationId}:${args.season}`;
+        const res = await this.transport.post('/api/v1/cmd', {
+            v: API_PROTOCOL_VERSION, reqId: key, clientTime: Date.now(), cmd: 'rival.refreshTrade', args: { nationId: args.nationId, season: args.season }, idemKey: key,
+        }, token);
+        if (res.kind === 'network') return { ok: false, reason: 'offline' };
+        const b = res.body as { ok?: unknown; result?: ServerRivalRefreshResult; errorCode?: unknown; message?: unknown } | null;
+        if (b && b.ok === true && b.result && typeof b.result.spent?.gems === 'number') return { ok: true, result: b.result };
         return {
             ok: false, reason: 'rejected',
             ...(typeof b?.errorCode === 'string' ? { errorCode: b.errorCode } : {}),

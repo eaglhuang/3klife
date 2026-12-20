@@ -497,6 +497,9 @@ export class ServiceLoader {
         const store = new OutboxSaveStore(saveService, outbox, (seq) => this.localApi?.api.syncRecordSeq(seq));
         // 遊戲伺服器（PROG-2-12501）：只有正式存檔才連；種子池交給本機 adapter，擲骰取伺服器預發種子
         this.serverLink = this.createServerLink(outbox);
+        // 通商刷新令扣玉璧改由伺服器決定（PROG-2-12550）；純單機版沒有 serverLink，照舊本機扣
+        const rivalLink = this.serverLink;
+        this.session.setServerRivalRefresh(rivalLink ? (args) => rivalLink.serverRivalRefresh(args) : null);
         this.localApi = createLocalApi(store, {
             onCommandRecord: (record) => outbox.append(record),
             configVer: () => this.configVer,

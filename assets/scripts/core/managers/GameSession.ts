@@ -491,6 +491,7 @@ import type { DomesticPickBlock } from '../systems/DomesticGovernorView';
 import type { DomesticResource, DomesticTaskId } from '../systems/DomesticTasks';
 import { refreshRivalTrade as refreshRivalTradePure, TRADE_RESOURCE_NAMES, tradeWithRival as tradeWithRivalPure, type TradeResult } from '../systems/RivalTrade';
 import { sendGiftWithLetter } from '../systems/RivalNations';
+import type { ServerRivalRefreshFn } from '../api/remote/ServerLink';
 import { ITEM_DIPLOMACY_LETTER } from '../systems/ItemDef';
 import { consumePaidFeatureUse, EMPTY_PAID_FEATURE_QUOTA, normalizePaidFeatureQuota, previewPaidFeatureUse, QUOTA_FEATURE_OFC_REFRESH, type PaidFeatureQuotaState, type QuotaPreview } from '../systems/PaidFeatureQuota';
 import { newAiHegemonOf } from '../systems/RivalHegemony';
@@ -4980,10 +4981,32 @@ export class GameSession implements AcademyRecordPort {
         return previewPaidFeatureUse(this._paidFeatureQuota, QUOTA_FEATURE_OFC_REFRESH, epochMs, gems);
     }
 
+    private _serverRivalRefresh: ServerRivalRefreshFn | null = null;
+
+    /** 通商刷新令改問伺服器的掛鉤（PROG-2-12550）；純單機版不設，照舊本機扣玉璧 */
+    public setServerRivalRefresh(fn: ServerRivalRefreshFn | null): void {
+        this._serverRivalRefresh = fn;
+    }
+
     /** 使用通商節鉞刷新令（OFC-12）：先確認這次刷新有效才計費，失敗不扣額度也不扣玉璧 */
     public async refreshRivalTrade(nationId: string, wallet: { gems: number; spend: (n: number) => void }, epochMs: number = Date.now()): Promise<TradeResult> {
-        const result = refreshRivalTradePure(this._rivals, nationId, this._clock.state.totalSeasonsElapsed);
+        const season = this._clock.state.totalSeasonsElapsed;
+        const result = refreshRivalTradePure(this._rivals, nationId, season);
         if (!result.ok) return result;
+        if (this._serverRivalRefresh) {
+            // 有連伺服器（PROG-2-12550）：玉璧扣款、免費次數與同季同國紀錄以伺服器為準，本機只照結果入帳
+            const out = await this._serverRivalRefresh({ nationId, season });
+            if (!out.ok) {
+                const message = out.reason === 'offline' ? '要連線才能使用通商刷新令' : `伺服器拒絕這次刷新：${out.message ?? out.errorCode ?? ''}`;
+                return { ok: false, world: this._rivals, message };
+            }
+            if (out.result.spent.gems > 0) wallet.spend(out.result.spent.gems);
+            const local = consumePaidFeatureUse(this._paidFeatureQuota, QUOTA_FEATURE_OFC_REFRESH, epochMs, Number.MAX_SAFE_INTEGER);
+            if (local.ok) this._paidFeatureQuota = local.state;
+            this._rivals = result.world;
+            if (this._autoSave && this._save) await this.save();
+            return result;
+        }
         const quota = consumePaidFeatureUse(this._paidFeatureQuota, QUOTA_FEATURE_OFC_REFRESH, epochMs, wallet.gems);
         if (!quota.ok) return { ok: false, world: this._rivals, message: '玉璧不足，無法刷新通商' };
         if (quota.gemsSpent > 0) wallet.spend(quota.gemsSpent);
