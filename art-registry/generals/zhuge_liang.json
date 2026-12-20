@@ -10,6 +10,7 @@
     "avatar": { "chosen": null, "candidates": [] },
     "chibi_full": { "chosen": null, "candidates": [] },
     "battle_spine": { "chosen": null, "candidates": [] },
-    "horse_spine": { "chosen": null, "candidates": [] }
+    "horse_spine": { "chosen": null, "candidates": [] },
+    "allure": null
   }
 }
