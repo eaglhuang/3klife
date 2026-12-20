@@ -57,6 +57,21 @@ export interface SessionShopInput {
     close: SessionPanelButton;
 }
 
+/** 修業頁入口鈕（外出、食堂、夏訓、學識帳本）：label 是短名，sub 是第二行說明 */
+export interface SessionEntryButton { action: string; label: string; sub: string; enabled: boolean; visible: boolean }
+
+/** 選單面板一列（外出去處、夏訓方針）：標題、說明、效果、不能選的原因 */
+export interface SessionMenuRow { action: string; title: string; desc: string; effect: string; reason: string; enabled: boolean }
+
+/** 蓋在課程區的選單：外出與療養、夏訓方針、學識帳本（rows 為空時只顯示 lines） */
+export interface SessionMenuInput {
+    title: string;
+    /** 標題下的說明或帳本明細，一項一行（可含換行） */
+    lines: string[];
+    rows: SessionMenuRow[];
+    close: SessionPanelButton;
+}
+
 /** 修業頁除了四週格與台詞之外的內容（疲勞字、課程卡、商店、事件面板），舊修業畫面有、新頁原本沒有的部分 */
 export interface AcademySessionExtra {
     /** 精力、心情與疲勞提示字（連續訓練、同校加成、夏訓提示都在這一行或下一行） */
@@ -71,6 +86,10 @@ export interface AcademySessionExtra {
     shop: SessionShopInput | null;
     /** 技能提示商店入口鈕 */
     shopEntry: { label: string; enabled: boolean; visible: boolean };
+    /** 外出／食堂／夏訓／學識帳本入口鈕（直屏修業頁補齊的四項）；沒給就不畫 */
+    entries?: SessionEntryButton[];
+    /** 外出、夏訓、帳本選單；開著時蓋住課程卡 */
+    menu?: SessionMenuInput | null;
 }
 
 export interface AcademySessionInput {

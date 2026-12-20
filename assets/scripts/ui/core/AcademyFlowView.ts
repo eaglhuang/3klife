@@ -34,7 +34,7 @@ import { academyTutorBonds, isTutorBondUnlocked } from '../../core/systems/nurtu
 import { academyMoodHintView, buildAcademyMoodHintModel } from './AcademyMoodHintBar';
 import { academyMidtermProgressView, buildAcademyMidtermProgressModel, isAcademyMidtermBarVisible } from './AcademyMidtermProgressBar';
 import { academySummerCampSelectView, buildAcademySummerCampSelectModel, type AcademySummerCampSelectModel } from './AcademySummerCampSelectView';
-import { academyKnowledgeShopView, KNOWLEDGE_SHOP_ROW_SLOTS, type KnowledgeShopTab, type KnowledgeShopViewModel } from './AcademyKnowledgeShopView';
+import { academyKnowledgeShopView, type KnowledgeShopTab, type KnowledgeShopViewModel } from './AcademyKnowledgeShopView';
 import { ACADEMY_TACTIC_TIER_TABLE } from '../../core/systems/nurture/AcademyGraduationPurchase';
 import { hintLevelFor } from '../../core/systems/nurture/AcademyHintSource';
 
@@ -295,6 +295,11 @@ export const ACADEMY_FLOW_PENDING_ZH_TW: Readonly<Record<string, string>> = {
     'ui.academy.flow.shop.quick_tier.QUICK': '速學',
     'ui.academy.flow.shop.quick_tier.SHARP': '敏學',
     'ui.academy.flow.enroll.legacy_hint': '師承提示：{0}（Lv1）',
+    // 直屏修業頁：外出／食堂／夏訓／學識帳本入口與商店回饋（翻譯管理員收錄前先走中文）
+    'ui.academy.flow.sess.ledger_turn_row': '第 {0} 回合・{1}・{2} {3}（餘 {4}）',
+    'ui.academy.flow.shop.bought': '學會了：{0}（花 {1} 點）',
+    'ui.academy.flow.shop.upgraded': '學堂升到 {0} 級（花 {1} 點）',
+    'ui.academy.flow.shop.slot_full': '戰法格已滿，先到戰法欄替換再買',
 };
 
 /** 查語系並代入 {0}{1}…；查無時退回 zh-TW 預設（lookup 回傳 key 本身視為查無） */
@@ -836,7 +841,7 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         Object.assign(actives, select.actives);
         Object.assign(enabled, select.enabled);
     }
-    // 學識點商店（flowwire 接 #3871）：入口鈕常駐；購買邏輯尚未接線，學習／升級鈕一律停用並標「即將開放」
+    // 學識點商店（flowwire 接 #3871）：入口鈕常駐；學習／升級鈕沿用商店元件判定（買得起才可按），購買由控制器 tapShop 執行
     texts.acShopLabel = academyTextOf(lookup, 'ui.academy.shop.title');
     actives.btnAcShop = vm.mode !== 'graduated';
     enabled.btnAcShop = idle;
@@ -847,10 +852,6 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         Object.assign(texts, shopView.texts);
         Object.assign(actives, shopView.actives);
         Object.assign(enabled, shopView.enabled);
-        for (let i = 0; i < KNOWLEDGE_SHOP_ROW_SLOTS; i++) {
-            enabled[`shopRowAct${i}`] = false;
-            if (actives[`shopRow${i}`]) texts[`shopRowActLabel${i}`] = t('soon');
-        }
     }
     // 女神祈禱結果面板
     const prayer = vm.prayer ?? null;
@@ -933,8 +934,11 @@ function ledgerTexts(lookup: AcademyFlowTextLookup, s: Readonly<AcademyStateSnap
         facilityLevel: s.facilityLevel ?? 0,
     });
     const row = (labelKey: string, amount: number): string => academyTextOf(lookup, `${K}sess.ledger_row`, academyTextOf(lookup, labelKey), amount);
-    const recent = view.recent.map((r) => academyTextOf(lookup, `${K}sess.ledger_recent_row`,
-        academyTextOf(lookup, r.kindKey), academyTextOf(lookup, r.categoryKey), r.amount, r.balanceAfter));
+    // 有回合資訊的明細寫「第 N 回合」，看得出每回合加了哪些點數（學識帳本）
+    const recent = view.recent.map((r) => r.turn !== undefined
+        ? academyTextOf(lookup, `${K}sess.ledger_turn_row`, r.turn, academyTextOf(lookup, r.kindKey), academyTextOf(lookup, r.categoryKey), r.amount, r.balanceAfter)
+        : academyTextOf(lookup, `${K}sess.ledger_recent_row`,
+            academyTextOf(lookup, r.kindKey), academyTextOf(lookup, r.categoryKey), r.amount, r.balanceAfter));
     const next = view.nextFacility;
     return {
         acLedgerTitle: academyTextOf(lookup, view.titleKey),

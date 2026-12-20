@@ -71,6 +71,7 @@ import { trainBreakthroughStatLines } from '../../core/systems/nurture/AcademyTr
 import { resolveRivalExam, withRivalWinRecorded, type AcademyRivalResult } from '../../core/systems/nurture/AcademyRival';
 import { isCourseBiasAvailable } from '../../core/systems/nurture/AcademyHouseLearning';
 import { readSnapshotKnowledgeLedger } from '../../core/systems/nurture/AcademyKnowledgeLedger';
+import { createKnowledgeShopState, upgradeHall } from '../../core/systems/nurture/AcademyKnowledgeShop';
 import { academySettlePointsFields } from '../../core/systems/nurture/AcademyPointsViewModel';
 import { academyMentorRarityOf } from '../../core/systems/nurture/AcademyCourseStation';
 import { ancestorIdsOf, ancestorMentorsFirst, guestScholarMentorCard, isAncestorMentor, isGuestMentorCard, type LineageGeneral } from '../../core/systems/LineageMilestones';
@@ -1129,15 +1130,30 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const shop = this._shop;
         if (!snap || !shop) return;
         let bought: KnowledgeShopBuyPayload | null = null;
+        let upgraded: string | null = null;
         dispatchKnowledgeShopTap(nodeId, academyShopViewModel(snap, shop.tab, shop.page), {
             onBuy: (payload) => { bought = payload; },
-            onUpgrade: () => { /* 購買邏輯另卡（shoplogic）接線 */ },
+            onUpgrade: (payload) => { upgraded = payload.facilityId; },
+            onPendingReplace: () => { this._deps.toast(this._t('shop.slot_full')); },
             onTab: (tab) => { this._shop = { tab, page: 0 }; },
             onPage: (page) => { this._shop = { tab: shop.tab, page }; },
             onClose: () => { this._shop = null; },
         });
         if (bought) this._applyShopBuy(bought);
+        if (upgraded !== null) this._applyShopUpgrade(upgraded);
         this._refreshSession();
+    }
+
+    /** 升學堂一級：扣學識點、facilityLevel +1（既有欄位）並落盤；點數不足或已滿級不動 */
+    private _applyShopUpgrade(facilityId: string): void {
+        const record = this._store.read();
+        if (!record) return;
+        const state = createKnowledgeShopState(readSnapshotKnowledgeLedger(record.committed), record.committed.facilityLevel ?? 0);
+        const res = upgradeHall(state, { turn: record.committed.currentTurn, facilityId });
+        if (!res.ok) return;
+        this._store.replace({ ...record, committed: { ...record.committed, knowledgeLedger: res.state.ledger, facilityLevel: res.state.facilityLevel } });
+        this._deps.toast(this._t('shop.upgraded', res.state.facilityLevel, res.price));
+        void this._persistQuiet();
     }
 
     /** 買戰法成功：把帳本、已學戰法、速學／敏學狀態寫回快照並落盤；速學升級時提示 */
@@ -1154,6 +1170,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         };
         this._store.replace({ ...record, committed: next });
         const tier = next.quickLearn?.tier ?? 'NONE';
+        const name = this._deps.tacticName?.(bought.tacticId) ?? bought.tacticId;
+        this._deps.toast(this._t('shop.bought', name, bought.price));
         if (tier !== before && tier !== 'NONE') this._deps.toast(this._t('shop.quick_up', this._t(`shop.quick_tier.${tier}`)));
         void this._persistQuiet();
     }
@@ -2238,13 +2256,22 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             case 'skip': await this.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: 'SKIP' }); return;
             case 'decline': await this.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: 'DECLINE' }); return;
             case 'prayerOk': await this.dismissPrayer(); return;
+            case 'outing': this.openOuting(); return;
+            case 'outingclose': this.closeOuting(); return;
+            case 'canteen': await this.eatCanteen(); return;
+            case 'summer': this.openSummerSelect(); return;
+            case 'summerclose': this.closeSummerSelect(); return;
+            case 'ledger': this.toggleLedger(); return;
+            case 'ledgerclose': this.toggleLedger(false); return;
             default: break;
         }
         const [kind, arg] = action.split(':');
         if (kind === 'course' && (ACADEMY_STAT_KEYS as readonly string[]).includes(arg)) { await this.tapCourse(arg as AcademyStatKey); return; }
         if (kind === 'card') { await this.pickCard(Number(arg)); return; }
         if (kind === 'shop') { this.tapShop(arg); return; }
-        if (kind === 'shopbuy') this.tapShop(`shopRowAct${arg}`);
+        if (kind === 'shopbuy') { this.tapShop(`shopRowAct${arg}`); return; }
+        if (kind === 'outingpick') { await this.pickOuting(Number(arg)); return; }
+        if (kind === 'summerpick') await this.pickSummerPolicy(Number(arg));
     }
 
     /**
