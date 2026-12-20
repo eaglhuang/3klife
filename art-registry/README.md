@@ -25,7 +25,7 @@
 
 ## generals/<id>.json
 
-每將一檔，`sets` 含六套。每套：
+每將一檔，`sets` 含七套（含 `allure`）。每套：
 
 - `chosen`：正選 `{ver, owner, repo, path, commit, approvedBy, date}`，沒有則 `null`。
 - `candidates`：`[{ver, owner, repo, path, status, note}]`，`status` 為 `review`／`rejected`／`superseded`。被退件與被取代的版本保留，不刪。
