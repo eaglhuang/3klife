@@ -14,6 +14,7 @@ import { ACADEMY_GRADE_SCORE_MIN, academyRatingScore, midtermMissRatingDeduction
 import type { IAcademyCourseCard, IAcademyTrainFx } from '../../core/systems/nurture/AcademyCoursePlacement';
 import { resolveMentorResonanceGlow } from './AcademyMentorResonanceGlow';
 import { academyTextOf, statLabelText, type AcademyFlowTextLookup, type AcademySessionMode } from './AcademyFlowView';
+import { academyHelpModel, type AcademyHelpId, type AcademyHelpPanelModel } from './AcademyHelpButton';
 
 export const ACADEMY_STAGE_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     'ui.academy.stage.goal.midterm': '下一個目標：期中考評（第 {0} 回合）',
@@ -134,6 +135,8 @@ export interface StageModel {
     courses: StageCourseModel[];
     hint: string;
     resonanceHint: string;
+    /** 「？說明鈕」的面板資料：主畫面說明，預設收起 */
+    help: AcademyHelpPanelModel;
     /** 引導官框內的一句話：師承共鳴提示優先，其次操作提示，沒有就用預設建議 */
     guideText: string;
 }
@@ -145,6 +148,8 @@ export interface StageInput {
     mode: AcademySessionMode;
     /** 教官是否為女將；沒給就一律當男將 */
     isFemale?: (mentorId: string) => boolean;
+    /** 目前展開的說明面板；沒給就全部收起 */
+    helpOpen?: AcademyHelpId | null;
 }
 
 type T = (key: string, ...args: (string | number)[]) => string;
@@ -249,6 +254,7 @@ export function stageModel(input: Readonly<StageInput>, lookup: AcademyFlowTextL
         courses,
         hint,
         resonanceHint: resonance.visible ? t('ui.academy.friendship_ready', resonance.bonusPct) : '',
+        help: academyHelpModel('stage', lookup, input.helpOpen === 'stage'),
         guideText: (resonance.visible ? t('ui.academy.friendship_ready', resonance.bonusPct) : '') || hint || t('ui.academy.ux.guide_default'),
     };
 }

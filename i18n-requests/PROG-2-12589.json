@@ -1,0 +1,9 @@
+{
+  "task": "PROG-2-12589",
+  "requests": [
+    { "key": "ui.academy.help.stage.title", "zhTW": "修業說明", "screen": "academy-stage", "maxWidth": 6, "note": "學府主畫面「？說明鈕」面板標題。" },
+    { "key": "ui.academy.help.stage.body", "zhTW": "五維數字是本回合的能力值，圖示是課程。點一次課程看預估，再點一次開始修習。精力用完就去休息。期中與結業的門檻在目標欄。", "screen": "academy-stage", "maxWidth": 60, "note": "學府主畫面說明內文，取代畫面上的長段文字。" },
+    { "key": "ui.academy.help.outing.title", "zhTW": "外出與休息", "screen": "academy-outing-menu", "maxWidth": 6, "note": "外出／休息選單「？說明鈕」面板標題。" },
+    { "key": "ui.academy.help.outing.body", "zhTW": "外出可逛市集、茶館、山坡、後園，心情與精力會有變化。靜心療養能清掉負面狀態。本季外出次數用完後，外出的去處就不能再選。", "screen": "academy-outing-menu", "maxWidth": 60, "note": "外出與休息選單說明內文。" }
+  ]
+}
