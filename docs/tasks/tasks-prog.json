@@ -25494,6 +25494,59 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "doc_task_6430",
+      "id": "PROG-2-12573",
+      "title": "學府群英爭輝同堂加成與雲遊名師 ×1.2 客串倍率（provisional）",
+      "owner": "claude-code-haiku-5-5",
+      "priority": "P1",
+      "status": "done",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-20",
+      "created_by_agent": "claude-code-haiku-5-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 12/20 學府群英爭輝與雲遊名師定案：同堂協同每多一位 +15%、封頂 +60%（provisional）；雲遊名師（guest）站課加成 ×1.2（guestMultPct: 120，provisional，無條件捨去）。以最小方式新增名師 guest 選填欄位，舊資料不受影響。不碰風華祭。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "同堂人數越多協同越高且封頂",
+        "guest 名師站課加成乘 guestMultPct/100 無條件捨去",
+        "無 guest 欄位時行為不變",
+        "純邏輯測試通過，tsc 錯誤數 0"
+      ],
+      "deliverables": [
+        "assets/scripts/core/systems/nurture/AcademyCourseStation.ts",
+        "assets/resources/data/academy-course-placement.json",
+        "tests/AcademyCoursePlacement.test.ts"
+      ],
+      "notes": "2026-12-20 | 狀態: done | 驗證: 見 PR 內文 | 變更: 同堂協同與 guest 客串倍率實作完成，數值 provisional | 阻塞: none",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
