@@ -16,6 +16,8 @@ import { commandResultHash } from '../../../assets/scripts/shared/api/CommandRes
 import { API_ERRORS } from '../../../assets/scripts/shared/api/ApiErrors';
 import type { CommandRecord } from '../../../assets/scripts/shared/api/ServerProtocol';
 import { claimedOutputOf, type JudgedRow } from './BatchJudge';
+import type { ServerConfigBundle } from '../../../assets/scripts/shared/api/ServerConfigBundle';
+import { REWARD_ROLL_REPLAYER } from './RewardReplay';
 
 export interface ReplayPolicy {
     /** 每筆被抽中的機率（`server.replaySampleRate`，初值 0.02＝每 50 筆 1 筆） */
@@ -31,20 +33,36 @@ export interface ReplayPolicy {
 export const DEFAULT_REPLAY_POLICY: Readonly<ReplayPolicy> = Object.freeze({
     sampleRate: 0.02,
     cpuBudgetMs: 6,
-    mustReplay: Object.freeze([]) as readonly string[],
+    // 抽獎每筆都重演：保底由伺服器從頭累計，不能漏（使用者 2026-12-20 選「伺服器自己算保底」，PROG-2-12525）
+    mustReplay: Object.freeze(['reward.roll']) as readonly string[],
     fullReplayMs: 24 * 3_600_000,
 });
+
+/**
+ * 有狀態重演的共用環境（PROG-2-12525）：依 configVer 取配表包、伺服器自己累計的保底計數。
+ * 重演器可以讀寫 pity（照序號一筆一筆走），跑完由 PlayerAuthority 存回。
+ */
+export interface ReplayContext {
+    config(configVer: string): ServerConfigBundle | null;
+    pity: Record<string, number>;
+}
 
 export interface Replayer {
     /** 每筆 CPU 估算（毫秒；SRV-08 第 6.5 節的實測值） */
     cpuMs: number;
-    /** 依命令參數與種子算出產出；格式錯誤丟例外 */
-    replay(record: CommandRecord, seed: string | number | undefined): unknown;
+    /** 依命令參數與種子算出產出；格式錯誤或重演不了丟例外 */
+    replay(record: CommandRecord, seed: string | number | undefined, ctx: ReplayContext): unknown;
+}
+
+/** 沒有配表、沒有保底狀態的環境（只跑無狀態重演器時用） */
+export function emptyReplayContext(): ReplayContext {
+    return { config: () => null, pity: {} };
 }
 
 /** 目前能在伺服器純函式重演的命令 */
 export const REPLAYERS: Readonly<Record<string, Replayer>> = Object.freeze({
     'wallet.earn': { cpuMs: 0.05, replay: (record: CommandRecord) => claimedOutputOf(record) },
+    'reward.roll': REWARD_ROLL_REPLAYER,
 });
 
 /** 不重演的原因碼：規則或配表版本超出保留範圍 */
@@ -63,9 +81,12 @@ export function selectForReplay(rows: readonly JudgedRow[], opts: SelectOptions)
     const out: JudgedRow[] = [];
     for (const row of rows) {
         if (row.status !== 'logged') break; // 第一筆截斷或拒絕之後不逐筆比對（第 4.3 節）
-        if (!row.record.localResultHash || !registry[row.record.name]) continue;
+        if (!registry[row.record.name]) continue;
+        const must = opts.policy.mustReplay.includes(row.record.name);
+        // 沒附摘要的命令只有必重演的才選（有狀態的重演不能漏一筆；沒摘要會記不一致）
+        if (!row.record.localResultHash && !must) continue;
         if (row.reason && NO_REPLAY_REASONS.includes(row.reason)) continue;
-        const hit = opts.full || opts.policy.mustReplay.includes(row.record.name) || opts.random() < opts.policy.sampleRate;
+        const hit = opts.full || must || opts.random() < opts.policy.sampleRate;
         if (hit) out.push(row);
     }
     return out;
@@ -90,7 +111,12 @@ export interface ReplayRun {
     pending: number[];
 }
 
-export function runReplays(items: readonly ReplayItem[], budgetMs: number, registry: Readonly<Record<string, Replayer>> = REPLAYERS): ReplayRun {
+export function runReplays(
+    items: readonly ReplayItem[],
+    budgetMs: number,
+    registry: Readonly<Record<string, Replayer>> = REPLAYERS,
+    ctx: ReplayContext = emptyReplayContext(),
+): ReplayRun {
     const out: ReplayRun = { verdicts: [], pending: [] };
     let spent = 0;
     for (const item of items) {
@@ -103,7 +129,7 @@ export function runReplays(items: readonly ReplayItem[], budgetMs: number, regis
         spent += r.cpuMs;
         let serverHash: string;
         try {
-            serverHash = commandResultHash(item.record.name, r.replay(item.record, item.seed));
+            serverHash = commandResultHash(item.record.name, r.replay(item.record, item.seed, ctx));
         } catch {
             serverHash = 'invalid';
         }

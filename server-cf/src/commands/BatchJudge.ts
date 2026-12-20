@@ -10,7 +10,7 @@
  * Unity 對照：像伺服器上的「收貨檢查員」，只核對單據序號與數量上限，不打開箱子重做一次。
  */
 import { API_ERRORS } from '../../../assets/scripts/shared/api/ApiErrors';
-import { PAID_CURRENCIES, tierOf } from '../../../assets/scripts/shared/api/CommandTier';
+import { PAID_CURRENCIES, tierOf, type TierContext } from '../../../assets/scripts/shared/api/CommandTier';
 import { decideRuleVer, keptRuleVers, RULE_VER } from '../../../assets/scripts/shared/api/RuleVersion';
 import type { CommandRecord } from '../../../assets/scripts/shared/api/ServerProtocol';
 
@@ -77,6 +77,8 @@ export interface JudgeInput {
     serverNow?: number;
     /** 配表版本狀態（PROG-2-12290）；'expired' 的命令標 E703：照收、只套上限、不重演 */
     configStatus?: (configVer: string) => 'ok' | 'expired' | 'unchecked';
+    /** 依命令的配表版本查級別（獎池幣別等，PROG-2-12525）；不給時 reward.roll 視為 A 級被拒 */
+    tierContextOf?: (record: CommandRecord) => TierContext;
 }
 
 export interface JudgeOutput {
@@ -142,7 +144,7 @@ export function judgeBatch(input: JudgeInput): JudgeOutput {
         if (rule.mode === 'clamp') row.reason = rule.reason;
         else if (input.configStatus?.(record.configVer) === 'expired') row.reason = API_ERRORS.CONFIG_VERSION_EXPIRED.code;
 
-        if (tierOf(record.name, record.args) !== 'B') {
+        if (tierOf(record.name, record.args, input.tierContextOf?.(record)) !== 'B') {
             row.status = 'rejected';
             row.reason = API_ERRORS.COMMAND_UNKNOWN.code;
             rejected = true;

@@ -118,6 +118,13 @@ export const DO_MIGRATIONS: readonly DoMigration[] = Object.freeze([
             "CREATE INDEX idx_rank_ticket_review ON rank_ticket(created_at) WHERE review = 'pending'",
         ],
     },
+    {
+        version: 3,
+        note: 'PROG-2-12525 伺服器自己累計抽獎保底：重演 reward.roll 時讀寫，不採用客戶端的保底',
+        statements: [
+            'CREATE TABLE reward_pity (counter_key TEXT PRIMARY KEY, value INTEGER NOT NULL)',
+        ],
+    },
 ]);
 
 export function latestSchemaVersion(migrations: readonly DoMigration[] = DO_MIGRATIONS): number {
