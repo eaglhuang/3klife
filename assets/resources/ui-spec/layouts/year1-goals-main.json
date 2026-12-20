@@ -40,9 +40,9 @@
               "left": 20
             },
             "height": 30,
-            "text": "首年目標 0/6",
+            "text": "首年目標　第 1 步／共 6 步",
             "styleSlot": "y1.label.progress",
-            "width": 220
+            "width": 330
           },
           {
             "type": "panel",
@@ -50,7 +50,7 @@
             "id": "y1BarTrack",
             "widget": {
               "top": 14,
-              "left": 250,
+              "left": 360,
               "right": 20
             },
             "height": 18,
@@ -67,6 +67,66 @@
                 "width": 200,
                 "height": 18,
                 "skinSlot": "y1.bar.fill"
+              },
+              {
+                "type": "panel",
+                "name": "Y1BarDivider1",
+                "id": "y1BarDivider1",
+                "widget": {
+                  "left": 61,
+                  "vCenter": true
+                },
+                "width": 4,
+                "height": 18,
+                "skinSlot": "y1.card.bg"
+              },
+              {
+                "type": "panel",
+                "name": "Y1BarDivider2",
+                "id": "y1BarDivider2",
+                "widget": {
+                  "left": 125,
+                  "vCenter": true
+                },
+                "width": 4,
+                "height": 18,
+                "skinSlot": "y1.card.bg"
+              },
+              {
+                "type": "panel",
+                "name": "Y1BarDivider3",
+                "id": "y1BarDivider3",
+                "widget": {
+                  "left": 188,
+                  "vCenter": true
+                },
+                "width": 4,
+                "height": 18,
+                "skinSlot": "y1.card.bg"
+              },
+              {
+                "type": "panel",
+                "name": "Y1BarDivider4",
+                "id": "y1BarDivider4",
+                "widget": {
+                  "left": 251,
+                  "vCenter": true
+                },
+                "width": 4,
+                "height": 18,
+                "skinSlot": "y1.card.bg"
+              },
+              {
+                "type": "panel",
+                "name": "Y1BarDivider5",
+                "id": "y1BarDivider5",
+                "widget": {
+                  "left": 315,
+                  "vCenter": true
+                },
+                "width": 4,
+                "height": 18,
+                "skinSlot": "y1.card.bg"
               }
             ]
           },

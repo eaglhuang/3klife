@@ -15,6 +15,11 @@ import { TALLY_CARD_HEIGHT, TALLY_CARD_WIDTH } from './TallyCardFace';
 export const TALLY_COLUMN_WIDTH_RATIO = 0.14;
 /** 列寬下限（設計單位）：低於這個寬度卡內「糧 N／共鳴」兩列會相撞 */
 export const TALLY_COLUMN_MIN_WIDTH = 200;
+/**
+ * 列寬上限（設計單位）：超寬畫面（如 2000×660）的設計寬很大，14% 會把卡撐高到壓住左下主將資訊列。
+ * 由「4 張卡＋3 個間距要停在設計高 800 以上」反推：((800 - 122 - 30) / 4) × 287 / 142。
+ */
+export const TALLY_COLUMN_MAX_WIDTH = 327;
 /** 頂邊錨點：TopBar 高度 112 + 間距 10，占 1080 設計高的比例 */
 export const TALLY_TOP_BAR_HEIGHT = 112;
 export const TALLY_TOP_GAP = 10;
@@ -22,7 +27,7 @@ export const TALLY_COLUMN_TOP_RATIO = (TALLY_TOP_BAR_HEIGHT + TALLY_TOP_GAP) / 1
 
 /** 列寬（設計單位）：視窗設計寬 × 14%，不小於下限 */
 export function tallyColumnWidth(designWidth: number): number {
-    return Math.max(TALLY_COLUMN_MIN_WIDTH, designWidth * TALLY_COLUMN_WIDTH_RATIO);
+    return Math.min(TALLY_COLUMN_MAX_WIDTH, Math.max(TALLY_COLUMN_MIN_WIDTH, designWidth * TALLY_COLUMN_WIDTH_RATIO));
 }
 
 /** 卡高：依卡寬鎖 287:142 */

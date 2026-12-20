@@ -19,6 +19,11 @@ export interface EncounterConfig {
   name: string;
   playerGeneralId: string;
   enemyGeneralId: string;
+  /**
+   * 本關俘虜名單（可選，依序遞補）：打贏後依序挑第一位「玩家未擁有、不在待處置、不在監獄」的武將當俘虜。
+   * 有填時敵方主將不會被俘（落敗撤走）；整份都不可用就這關不出俘虜。沒填維持原規則（俘虜敵方主將）。
+   */
+  captiveGeneralIds?: string[];
   /** 敵方軍師武將 id（可選，PROG-2-10391）：有值時戰場頂部右側顯示敵方軍師小 chip；沒填就不顯示 */
   enemyStrategistId?: string;
   terrain?: TerrainGrid;

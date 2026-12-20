@@ -21,6 +21,7 @@ import shopGamesJson from '../../../../resources/data/life-shop-games.json';
 import { computePracticeExp, parseLifeSkillPracticeConfig, resolvePractice } from '../../../core/life/LifeSkillPracticeEngine';
 import type { LifeSkillPracticeConfig, PracticeGameId, PracticeResult } from '../../../core/life/LifeSkillPracticeEngine';
 import { findSkillPlay } from '../../../core/life/skillplay/SkillPlayRegistry';
+import { endCardKeyOf } from '../../../core/life/skillplay/EndCard';
 import { playWorkOutput } from '../../../core/life/skillplay/PlayWorkOutput';
 import type { PlayResult, SkillPlayEntry } from '../../../core/life/skillplay/SkillPlayTypes';
 import { LifeSkillPlayView } from './LifeSkillPlayView';
@@ -177,6 +178,8 @@ export class LifeSkillPracticePanel extends Component {
     private resultExp!: Label;
     private resultLevel!: Label;
     private resultNote!: Label;
+    /** 結束小卡的一句評語（右欄，成品插圖下方） */
+    private resultQuip!: Label;
     private resultProductLb!: Label;
     private againBtn!: Node;
     private againLb!: Label;
@@ -357,6 +360,7 @@ export class LifeSkillPracticePanel extends Component {
         this.resultBarFill = makeBox(this.resultBarBox, 'ResultBarFill', C_FILL);
         this.resultToNextLb = this.text(result, 'ResultToNext', 0.05, 0.51, 0.68, 0.05, 22, C_SUB);
         this.resultNote = this.text(result, 'ResultNote', 0.05, 0.45, 0.68, 0.05, 22, C_GOLD);
+        this.resultQuip = this.text(result, 'ResultQuip', 0.73, 0.40, 0.25, 0.12, 22, C_GOLD);
         this.resultProductLb = this.text(result, 'ResultProduct', 0.05, 0.395, 0.68, 0.05, 22, C_TEXT);
         this.buildArt(result);
         for (let i = 0; i < PERK_ROWS; i++) {
@@ -676,7 +680,8 @@ export class LifeSkillPracticePanel extends Component {
     public update(dt: number): void {
         if (this.playView && this.playEntry) {
             if (this.page !== 'playing' || this.settled) return;
-            this.playElapsed += dt;
+            // 玩家第一次操作前倒數不走（派工-1217-1500 #1）
+            if (this.playView.clockRunning) this.playElapsed += dt;
             this.timerLb.string = `${Math.max(0, Math.ceil(this.playEntry.def.durationSec - this.playElapsed))}s`;
             this.playView.tick(dt);
             return;
@@ -749,10 +754,16 @@ export class LifeSkillPracticePanel extends Component {
         this.sayLine(out.ok && result.outcome === 'success' ? 'good' : 'fail_or_idle', result.outcome);
     }
 
+    /** 結束小卡評語：依技能與成敗挑一句（沒有專屬句的技能用通用句） */
+    private setQuip(outcome: string): void {
+        this.resultQuip.string = this.t(endCardKeyOf(this.skillKey, outcome));
+    }
+
     /** 純玩玩的結算頁：講清楚這局沒有熟練度與材料 */
     private showCasualResult(outcome: string): void {
         this.showPage('result');
         this.showArt(this.skillKey);
+        this.setQuip(outcome);
         this.resultProductLb.string = '';
         this.againBtn.active = !!this.lastPlayEntry && this.skillKey === this.lastPlayEntry.def.skillId;
         this.againLb.string = this.tf('life.practice.result.again', '再來一局');
@@ -792,6 +803,7 @@ export class LifeSkillPracticePanel extends Component {
     private showResult(outcome: string, out: ApplyPracticeWithGrant): void {
         this.showPage('result');
         this.showArt(this.skillKey);
+        this.setQuip(outcome);
         this.resultProductLb.string = '';
         this.againBtn.active = !!this.lastPlayEntry && this.skillKey === this.lastPlayEntry.def.skillId;
         this.againLb.string = this.tf('life.practice.result.again', '再來一局');

@@ -1,0 +1,194 @@
+{
+  "task": "PROG-2-12404",
+  "requests": [
+    {
+      "key": "prisonChoose.back",
+      "zhTW": "‹ 回大廳",
+      "screen": "prison-choose-screen",
+      "maxWidth": 8,
+      "note": "prison-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "prisonChoose.gold",
+      "zhTW": "黃金 {0}",
+      "screen": "prison-choose-screen",
+      "maxWidth": 8,
+      "note": "prison-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "prisonChoose.count",
+      "zhTW": "關了 {0} 位，最多 {1} 位",
+      "screen": "prison-choose-screen",
+      "maxWidth": 16,
+      "note": "prison-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "prisonChoose.held",
+      "zhTW": "關了 {0} 季",
+      "screen": "prison-choose-screen",
+      "maxWidth": 8,
+      "note": "prison-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "prisonChoose.yield",
+      "zhTW": "每季情報 {0}、資源 {1}",
+      "screen": "prison-choose-screen",
+      "maxWidth": 15,
+      "note": "prison-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "prisonChoose.cancel",
+      "zhTW": "再想想",
+      "screen": "prison-choose-screen",
+      "maxWidth": 8,
+      "note": "prison-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "prisonChoose.badge",
+      "zhTW": "選這個",
+      "screen": "prison-choose-screen",
+      "maxWidth": 8,
+      "note": "prison-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "prisonChoose.opt.visit",
+      "zhTW": "去探望",
+      "screen": "prison-choose-screen",
+      "maxWidth": 8,
+      "note": "prison-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "prisonChoose.opt.recruit",
+      "zhTW": "勸降",
+      "screen": "prison-choose-screen",
+      "maxWidth": 8,
+      "note": "prison-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "prisonChoose.opt.ransom",
+      "zhTW": "收贖金放人",
+      "screen": "prison-choose-screen",
+      "maxWidth": 8,
+      "note": "prison-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "prisonChoose.opt.release",
+      "zhTW": "直接放走",
+      "screen": "prison-choose-screen",
+      "maxWidth": 8,
+      "note": "prison-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "prisonChoose.sub.visit",
+      "zhTW": "招降機會 +{0}%　已算 {1}／{2} 次",
+      "screen": "prison-choose-screen",
+      "maxWidth": 20,
+      "note": "prison-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "prisonChoose.sub.recruit",
+      "zhTW": "成功 {0}%　失敗就重算探望",
+      "screen": "prison-choose-screen",
+      "maxWidth": 17,
+      "note": "prison-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "prisonChoose.sub.recruit_norate",
+      "zhTW": "多探望幾次更容易成功　失敗就重算探望",
+      "screen": "prison-choose-screen",
+      "maxWidth": 25,
+      "note": "prison-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "prisonChoose.sub.ransom",
+      "zhTW": "黃金 +{0}、和{1}交情 +{2}",
+      "screen": "prison-choose-screen",
+      "maxWidth": 16,
+      "note": "prison-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "prisonChoose.sub.ransom_none",
+      "zhTW": "原勢力已不在，沒有人來贖",
+      "screen": "prison-choose-screen",
+      "maxWidth": 17,
+      "note": "prison-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "prisonChoose.sub.release",
+      "zhTW": "和{0}交情 +{1}",
+      "screen": "prison-choose-screen",
+      "maxWidth": 9,
+      "note": "prison-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "prisonChoose.sub.nodata",
+      "zhTW": "資料不全，沒辦法談",
+      "screen": "prison-choose-screen",
+      "maxWidth": 13,
+      "note": "prison-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "prisonChoose.confirm.release",
+      "zhTW": "確定要放走{0}？放走後就救不回來了。",
+      "screen": "prison-choose-screen",
+      "maxWidth": 24,
+      "note": "prison-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "prisonChoose.confirm.ransom",
+      "zhTW": "確定收下贖金放走{0}？放走後就救不回來了。",
+      "screen": "prison-choose-screen",
+      "maxWidth": 28,
+      "note": "prison-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "prisonChoose.go.release_yes",
+      "zhTW": "確定放走",
+      "screen": "prison-choose-screen",
+      "maxWidth": 8,
+      "note": "prison-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "prisonChoose.go.ransom_yes",
+      "zhTW": "確定收贖金放人",
+      "screen": "prison-choose-screen",
+      "maxWidth": 11,
+      "note": "prison-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "prisonChoose.go.visit",
+      "zhTW": "就去探望",
+      "screen": "prison-choose-screen",
+      "maxWidth": 8,
+      "note": "prison-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "prisonChoose.go.recruit",
+      "zhTW": "就勸降",
+      "screen": "prison-choose-screen",
+      "maxWidth": 8,
+      "note": "prison-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "prisonChoose.go.ransom",
+      "zhTW": "就收贖金放人",
+      "screen": "prison-choose-screen",
+      "maxWidth": 9,
+      "note": "prison-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "prisonChoose.go.release",
+      "zhTW": "就直接放走",
+      "screen": "prison-choose-screen",
+      "maxWidth": 8,
+      "note": "prison-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    },
+    {
+      "key": "prisonChoose.pick_one",
+      "zhTW": "先選一個",
+      "screen": "prison-choose-screen",
+      "maxWidth": 8,
+      "note": "prison-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
+    }
+  ]
+}

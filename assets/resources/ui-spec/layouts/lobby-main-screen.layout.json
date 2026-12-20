@@ -46,8 +46,8 @@
             "type": "label",
             "name": "LobbyMainScreen_div_1",
             "widget": {
-              "left": 740,
-              "right": 154,
+              "left": 572,
+              "right": 572,
               "top": 24,
               "bottom": 680
             },
@@ -61,8 +61,8 @@
             "type": "label",
             "name": "LobbyMainScreen_div_2",
             "widget": {
-              "left": 806,
-              "right": 220,
+              "left": 572,
+              "right": 572,
               "top": 72,
               "bottom": 663
             },
@@ -1142,28 +1142,31 @@
       },
       {
         "type": "button",
-        "name": "PrisonCellEntry",
-        "id": "btnPrisonCell",
-        "widget": {
-          "bottom": 104,
-          "right": 32
-        },
-        "width": 200,
-        "height": 56,
+        "name": "PendingPrisonerEntry",
+        "id": "btnPendingPrisoner",
+        "widget": { "bottom": 316, "right": 24 },
+        "width": 88,
+        "height": 88,
         "skinSlot": "prison.entry.bg",
         "children": [
           {
+            "type": "image",
+            "name": "PendingPrisonerAvatar",
+            "id": "pendingPrisonerAvatar",
+            "widget": { "hCenter": true, "vCenter": true },
+            "width": 72,
+            "height": 72,
+            "skinSlot": "pending.pow.avatar"
+          },
+          {
             "type": "label",
-            "name": "PrisonCellEntryLabel",
-            "id": "prisonCellEntryLabel",
-            "widget": {
-              "vCenter": true,
-              "left": 0,
-              "right": 0
-            },
-            "height": 28,
-            "text": "監獄",
-            "styleSlot": "prison.entry.label"
+            "name": "PendingPrisonerDot",
+            "id": "pendingPrisonerDot",
+            "widget": { "top": -6, "right": -6 },
+            "width": 52,
+            "height": 36,
+            "text": "●",
+            "styleSlot": "pending.pow.dot"
           }
         ]
       }

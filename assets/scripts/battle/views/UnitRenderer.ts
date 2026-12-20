@@ -131,7 +131,7 @@ import { STATUS_ICON_DEFS, buildUnitStatusContext, computeUnitStatusIcons, gaine
 import { services } from "../../core/managers/ServiceLoader";
 import { FLOAT_MISS_TEXT, FLOAT_TEXT_STYLES, FloatTextType, cellFloatAnchor } from "../../core/systems/FloatTextStyle";
 import { lootTextPlacement } from "../shared/TacticVfxHooks";
-import { DEFEAT_VFX, defeatTextKeyOf, defeatTextOffsetOf,defeatVfxStats, isGeneralAvatarUnitId } from "./BattleFlowVfx";
+import { DEFEAT_VFX, clampDefeatOffsetY, defeatTextKeyOf, defeatTextOffsetOf,defeatVfxStats, isGeneralAvatarUnitId } from "./BattleFlowVfx";
 import { vitalityRingView, type VitalityRingView } from "../../core/systems/VitalityBarView";
 import { DeployMoveGate } from "../shared/DeployMoveGate";
 import { KeyedMaterialCache } from "./UnitMaterialCache";
@@ -1008,6 +1008,10 @@ export class UnitRenderer extends Component {
       // 擬聲字延後並往側上方偏移，錯開暴擊傷害數字與 +SP（BattleFlowVfx.DEFEAT_VFX）
       const defeatText = services().i18n.t(defeatTextKeyOf(isGeneral));
       const defeatOffset = defeatTextOffsetOf(unitId, FLOAT_TEXT_STYLES.defeat.fontSize);
+      const rootHeight = this.uiRoot?.getComponent(UITransform)?.height ?? 0;
+      if (rootHeight > 0 && this.worldCamera && this.canvasNode) {
+        defeatOffset.y = clampDefeatOffsetY(this.toUiPosition(pos).y, defeatOffset.y, rootHeight);
+      }
       this.scheduleOnce(() => this.spawnFloatText(defeatText, 'defeat', pos, unitId, defeatOffset), DEFEAT_VFX.textDelaySec);
       defeatVfxStats.text++;
       (globalThis as { __DEFEAT_VFX_STATS__?: unknown }).__DEFEAT_VFX_STATS__ = defeatVfxStats;
@@ -1120,6 +1124,39 @@ export class UnitRenderer extends Component {
    * 致命一擊只閃白，不抖也不震畫面（接著要播倒地與 boom，疊起來會亂）。
    * 抖動只作用在 Spine 疊層的畫面偏移與 Visual 子節點，不動 worldNode 的移動 tween。
    */
+  /**
+   * PROG-2-12497：攻擊者閃光＋攻擊線，讓玩家看得出是誰打誰。
+   * 閃光只動攻擊者的 visualNode（不碰位移節點，移動中也不影響）；攻擊線是短暫的 Graphics，0.22 秒後自動移除。
+   */
+  private playAttackerCue(attackerId: string | null, defenderId: string): void {
+    if (!attackerId || attackerId === defenderId) return;
+    const aView = this.unitViews.get(attackerId);
+    const dView = this.unitViews.get(defenderId);
+    if (!aView?.worldNode?.isValid || !dView?.worldNode?.isValid) return;
+    const vis = aView.visualNode;
+    if (vis?.isValid) {
+      const base = vis.scale.clone();
+      const peak = new Vec3(base.x * 1.12, base.y * 1.12, base.z);
+      tween(vis).to(0.07, { scale: peak }).to(0.12, { scale: base }).start();
+    }
+    const parent = aView.worldNode.parent;
+    if (!parent) return;
+    const from = aView.worldNode.worldPosition.clone();
+    const to = dView.worldNode.worldPosition.clone();
+    const s = parent.getWorldScale().x || 1;
+    const lineNode = new Node('AttackCueLine');
+    lineNode.layer = aView.worldNode.layer;
+    parent.addChild(lineNode);
+    lineNode.setWorldPosition(from);
+    const g = lineNode.addComponent(Graphics);
+    g.lineWidth = 6;
+    g.strokeColor = new Color(255, 233, 160, 230);
+    g.moveTo(0, 0);
+    g.lineTo((to.x - from.x) / s, (to.y - from.y) / s);
+    g.stroke();
+    this.scheduler.schedule(220, () => { if (lineNode.isValid) lineNode.destroy(); });
+  }
+
   public playHitAnimation(defenderId: string, _attackerId: string | null, opts?: { heavy?: boolean; lethal?: boolean; crit?: boolean; blocked?: boolean }): void {
     // 放招反應與受擊合併：這個單位真正被結算命中，就由下面這套（分級頓格／閃白／擊退／火花）接手，放招的備援反應取消
     this.castReactPending.delete(defenderId);
@@ -1130,6 +1167,7 @@ export class UnitRenderer extends Component {
     const defenderNode = defenderView?.worldNode ?? null;
     const defenderUnit = this.findUnitById(defenderId);
     if (!defenderNode || !defenderUnit) return;
+    this.playAttackerCue(_attackerId, defenderId);
 
     const plan = planHitFeedback(opts?.lethal === true, opts?.heavy === true);
     // 先打一次 Spine 疊層（小兵與武將化身都走這裡）；沒有 Spine 的單位走下面的 3D 後備
@@ -1392,11 +1430,12 @@ export class UnitRenderer extends Component {
     await this.waitSeconds(BATTLE_VISUAL_TIMING.generalValueAwaitSec);
   }
 
-  public playValueChange(unit: TroopUnit | null, value: number, kind: "damage" | "heal", isCrit = false, heavy = false, damageSource?: string): void {
+  /** attackerName（PROG-2-12497）：傷害字前綴攻擊者名字前兩字，讓玩家看得出是誰打的；治療不加。 */
+  public playValueChange(unit: TroopUnit | null, value: number, kind: "damage" | "heal", isCrit = false, heavy = false, damageSource?: string, attackerName?: string): void {
     if (!unit || !this.uiRoot || !this.worldCamera || !this.canvasNode) return;
 
     const worldPos = this.getUnitWorldPosition(unit.lane, unit.depth);
-    
+
 
     if (!worldPos) return;
 
@@ -1406,14 +1445,15 @@ export class UnitRenderer extends Component {
       // 主戰場UI規格書 §3.2：暴擊用橘金放大字（PROG-2-1875）
       const dmgType: FloatTextType = unitValueFloatType(kind, unit.faction === Faction.Player, isCrit, heavy, damageSource);
       const fo = floatOffset(isCrit ? 'crit' : heavy ? 'heavy' : 'normal'); // 跳字偏頭頂右上，不蓋住被擊單位身體
-      this.spawnFloatText(`${sign}${value}`, dmgType, worldPos!, unit.id, fo);
+      const prefix = kind === "damage" && attackerName ? `${Array.from(attackerName).slice(0, 2).join('')} ` : '';
+      this.spawnFloatText(`${prefix}${sign}${value}`, dmgType, worldPos!, unit.id, fo);
     };
     if (BATTLE_VISUAL_TIMING.valuePopupDelayMs > 0) this.scheduler.schedule(BATTLE_VISUAL_TIMING.valuePopupDelayMs, showValue);
     else showValue();
   }
 
-  public async playValueChangeAsync(unit: TroopUnit | null, value: number, kind: "damage" | "heal", isCrit = false, heavy = false, damageSource?: string): Promise<void> {
-    this.playValueChange(unit, value, kind, isCrit, heavy, damageSource);
+  public async playValueChangeAsync(unit: TroopUnit | null, value: number, kind: "damage" | "heal", isCrit = false, heavy = false, damageSource?: string, attackerName?: string): Promise<void> {
+    this.playValueChange(unit, value, kind, isCrit, heavy, damageSource, attackerName);
     await this.waitSeconds(BATTLE_VISUAL_TIMING.unitValueAwaitSec);
   }
 

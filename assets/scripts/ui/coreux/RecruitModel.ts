@@ -26,6 +26,8 @@ export interface RecruitHallView {
     picked: { id: string; name: string; faction: string; stats: { label: string; value: string }[] } | null;
     visit: { label: string; ready: boolean };
     go: { action: 'hire' | 'roster'; label: string; sub?: string; disabled?: boolean } | null;
+    /** 路人傳聞一句；沒有就空字串 */
+    rumor: string;
 }
 
 export interface RecruitHallSource {
@@ -40,6 +42,7 @@ export interface RecruitHallSource {
     visitWaitMs: number;
     /** 剛招到的人 */
     joinedId: string;
+    rumor?: string;
 }
 
 /** 不足一分鐘算一分鐘 */
@@ -65,6 +68,7 @@ export function recruitHallView(s: RecruitHallSource, t: RecruitT): RecruitHallV
         },
         visit: { ready, label: ready ? t('ui.recruit.visitReady') : t('ui.recruit.visitWait', waitText(s.visitWaitMs, t)) },
         go: g && goOf(g, s, t),
+        rumor: g ? s.rumor ?? '' : '',
     };
 }
 

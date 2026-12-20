@@ -17,8 +17,14 @@ function flatten(node: unknown, prefix: string, out: Map<string, string[]>): voi
 }
 
 function load(pool: string, locale: string): Map<string, string[]> {
-    const j = JSON.parse(fs.readFileSync(path.join(ROOT, pool, `${locale}.json`), 'utf8')) as { pool: unknown };
     const m = new Map<string, string[]>();
+    if (pool === 'npc-pool') {
+        // 路人依職業拆檔（PROG-2-12457）
+        const dir = path.join(ROOT, pool, locale);
+        for (const name of fs.readdirSync(dir).filter((n) => n.endsWith('.json'))) flatten(JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8')), name.slice(0, -5), m);
+        return m;
+    }
+    const j = JSON.parse(fs.readFileSync(path.join(ROOT, pool, `${locale}.json`), 'utf8')) as { pool: unknown };
     flatten(j.pool, '', m);
     return m;
 }

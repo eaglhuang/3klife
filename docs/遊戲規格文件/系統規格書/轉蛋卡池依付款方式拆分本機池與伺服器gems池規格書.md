@@ -1,4 +1,4 @@
-<!-- doc_id: doc_spec_1658 -->
+<!-- doc_id: doc_spec_1662 -->
 <!-- spec_id: GCH-15 -->
 # 轉蛋卡池依付款方式拆分本機池與伺服器 gems 池規格書（GCH-15，分片索引）
 

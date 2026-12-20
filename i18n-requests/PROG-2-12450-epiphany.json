@@ -1,0 +1,11 @@
+{
+  "task": "PROG-2-12450",
+  "requests": [
+    { "key": "ui.epiphany.title", "zhTW": "花 {0} 黃金學這招？", "screen": "prisoner_epiphany", "maxWidth": 14, "note": "放走俘虜後的頓悟小卡標題；{0} 是黃金數。" },
+    { "key": "ui.epiphany.line1", "zhTW": "放走俘虜，你有了新領悟。", "screen": "prisoner_epiphany", "maxWidth": 14, "note": "小卡第一行。" },
+    { "key": "ui.epiphany.line2", "zhTW": "按「學」才會花錢，現在有 {0} 黃金。", "screen": "prisoner_epiphany", "maxWidth": 18, "note": "小卡第二行；{0} 是目前大廳的黃金。" },
+    { "key": "ui.epiphany.no", "zhTW": "先不要", "screen": "prisoner_epiphany", "maxWidth": 4, "note": "不學、不扣錢。" },
+    { "key": "ui.epiphany.yes", "zhTW": "學", "screen": "prisoner_epiphany", "maxWidth": 2, "note": "確認扣黃金並學會。" },
+    { "key": "ui.epiphany.none", "zhTW": "這次沒有新領悟，沒有扣錢", "screen": "prisoner_epiphany", "maxWidth": 14, "note": "按了學但抽到的人沒有戰法收穫時的提示。" }
+  ]
+}

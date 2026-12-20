@@ -31,7 +31,7 @@ const controls: PlayControl[] = [
 ];
 
 export const FARM_DEF: SkillPlayDef = {
-    skillId: 'farming', nameKey: 'life.play.farming.name', hintKey: 'life.play.farming.hint',
+    skillId: 'farming', nameKey: 'life.play.farming.name', hintKey: 'life.play.farming.hint2',
     coreOp: '跟著播種頭的節奏，在田格中央點插秧',
     twist: '隨機天氣（雨天田軟一次就插好；旱天田硬要點兩下）；點歪的算失誤',
     expGame: 'pack', durationSec: 40, art, controls,
@@ -97,6 +97,7 @@ class FarmingInstance implements SkillPlayInstance {
         return {
             parts,
             statusKey: 'life.play.farming.status', statusArgs: [String(filled), String(FARM_CELLS * this.cfg.need), String(this.misses)],
+            progress: filled,
             twistKey: `life.play.farming.twist.${this.weather}`, twistArgs: [],
         };
     }

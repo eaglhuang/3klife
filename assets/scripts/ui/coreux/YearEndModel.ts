@@ -7,6 +7,7 @@
 import { DOMESTIC_TASK_OUTPUT, type DomesticResource, type DomesticTaskId } from '../../core/systems/DomesticTasks';
 import { winnerSpeechKey } from '../../core/systems/YearEndCeremonyPodium';
 import { academyScoreOfGrades } from '../../core/systems/YearEndRankingService';
+import lotsRaw from '../../../resources/data/antigravity-1217/wish-slips.json';
 import type { YearEndT, YearEndTextKey } from './YearEndText';
 
 export interface YearEndPerson { id: string; name: string; graduationRating?: string; graduatedSeason?: number }
@@ -102,10 +103,21 @@ export function yearEndView(src: YearEndSource, t: YearEndT): YearEndView {
 }
 
 /**
- * 籤只有文字、沒有任何加減。內容還在重寫，先留空位：空表時整頁不出現；
- * 交稿後在這裡加列、文字走翻譯申請。
+ * 籤只有文字、沒有任何加減。40 支籤來自 Antigravity 12/17 v3（資料檔 antigravity-1217/wish-slips.json），
+ * 文字存的是鍵；四語系檔缺譯時顯示 YEAR_END_LOT_ZH 的中文。
  */
-export const YEAR_END_LOTS: ReadonlyArray<{ grade: string; poem: readonly string[]; say: string }> = [];
+export const YEAR_END_LOTS: ReadonlyArray<{ grade: string; poem: readonly string[]; say: string }> = lotsRaw.lots;
+
+/** 籤文的繁中備援（翻譯申請檔 i18n-requests/PROG-2-12449.json 與此同值，測試會比對） */
+export const YEAR_END_LOT_ZH: Readonly<Record<string, string>> = lotsRaw.zh;
+
+/** 查文字：四語系有就用，沒有（回傳空或原鍵）就顯示中文備援 */
+export function yearEndLotLookup(lookup?: (key: string) => string | undefined): (key: string) => string {
+    return (key) => {
+        const found = lookup?.(key);
+        return found && found !== key ? found : YEAR_END_LOT_ZH[key] ?? key;
+    };
+}
 
 /** roll 為 0～1；沒有籤可抽回 null。lots 存的是文字鍵 */
 export function yearEndLot(roll: number, t: (key: string) => string, lots = YEAR_END_LOTS): YearEndLot | null {

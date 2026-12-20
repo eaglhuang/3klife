@@ -55,3 +55,13 @@ export function checkEnrollAge(age: number): { ok: boolean; yearsShort: number }
 export function shouldRecommendAncestor(age: number): boolean {
     return age >= _config.ancestorRecommendAge;
 }
+
+export type EnrollBlockReason = 'too_young' | 'no_token' | 'no_mentor';
+
+/** 入學鈕灰色的原因，依序判斷：未滿入學年齡 → 缺入學令 → 缺教官；都沒問題回 null。 */
+export function enrollBlockReason(input: { age: number; tokens: number; mentorCount: number }): EnrollBlockReason | null {
+    if (!checkEnrollAge(input.age).ok) return 'too_young';
+    if (input.tokens <= 0) return 'no_token';
+    if (input.mentorCount <= 0) return 'no_mentor';
+    return null;
+}

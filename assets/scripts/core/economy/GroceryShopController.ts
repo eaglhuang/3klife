@@ -9,7 +9,7 @@
  */
 import {
     buyGrocery, GROCERY_CURRENCY, GroceryMarketSave, GroceryShopConfig, GroceryWalletPort, quoteSeasonal, sellWork,
-    findGroceryItem,
+    findGroceryItem, GroceryBuyFilter, matchesBuyFilter,
 } from './GroceryShopModel';
 import type { SeasonalPriceConfig } from './SeasonalPriceDrift';
 import { festivalSpecials, stockForSeason, type FestivalHit } from './GroceryStock';
@@ -59,11 +59,11 @@ export class GroceryShopController {
         return { stock, specials: [...sp.itemIds], rate: sp.rate };
     }
 
-    public buyRows(): GroceryBuyRow[] {
+    public buyRows(filter?: GroceryBuyFilter): GroceryBuyRow[] {
         const save = this._d.getSave();
         const season = this._d.season();
         const shelf = this._shelf();
-        return this._d.cfg.items.filter((item) => shelf.stock.includes(item.itemId)).map((item) => {
+        return this._d.cfg.items.filter((item) => shelf.stock.includes(item.itemId) && matchesBuyFilter(item, filter)).map((item) => {
             const q = quoteSeasonal(item.itemId, item.basePrice, season, save, this._d.seasonCfg, this._d.cfg);
             const special = shelf.specials.includes(item.itemId) && shelf.rate < 1;
             const price = special ? Math.max(1, Math.round(q.price * shelf.rate)) : q.price;

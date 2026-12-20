@@ -1,0 +1,656 @@
+{
+  "id": "prisoner-disposal-main.portrait",
+  "version": 1,
+  "specVersion": 1,
+  "canvas": {
+    "designWidth": 1080,
+    "designHeight": 1920,
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true
+  },
+  "root": {
+    "type": "container",
+    "name": "PrisonerDisposal",
+    "widget": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "children": [
+      {
+        "type": "panel",
+        "name": "DispBackdrop",
+        "id": "dispBackdrop",
+        "widget": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "skinSlot": "pow2.bg"
+      },
+      {
+        "type": "panel",
+        "name": "DispHeader",
+        "id": "dispHeader",
+        "widget": {
+          "top": 0,
+          "left": 0,
+          "right": 0
+        },
+        "height": 170,
+        "skinSlot": "pow2.header",
+        "children": [
+          {
+            "type": "button",
+            "name": "BtnDispBack",
+            "id": "btnDispBack",
+            "widget": {
+              "left": 28,
+              "top": 46
+            },
+            "width": 230,
+            "height": 84,
+            "skinSlot": "pow2.back.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnDispBackLabel",
+                "id": "btnDispBackLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 44,
+                "text": "",
+                "styleSlot": "pow2.label.btn"
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "DispTitle",
+            "id": "dispTitle",
+            "widget": {
+              "top": 34,
+              "left": 290
+            },
+            "height": 56,
+            "text": "",
+            "styleSlot": "pow2.label.title",
+            "width": 420
+          },
+          {
+            "type": "label",
+            "name": "DispPager",
+            "id": "dispPager",
+            "widget": {
+              "top": 94,
+              "left": 290
+            },
+            "height": 34,
+            "text": "",
+            "styleSlot": "pow2.label.sub",
+            "width": 420
+          },
+          {
+            "type": "label",
+            "name": "DispGold",
+            "id": "dispGold",
+            "widget": {
+              "top": 34,
+              "right": 28
+            },
+            "height": 44,
+            "text": "",
+            "styleSlot": "pow2.label.gold",
+            "width": 320
+          },
+          {
+            "type": "label",
+            "name": "DispTroops",
+            "id": "dispTroops",
+            "widget": {
+              "top": 90,
+              "right": 28
+            },
+            "height": 44,
+            "text": "",
+            "styleSlot": "pow2.label.gold",
+            "width": 320
+          }
+        ]
+      },
+      {
+        "type": "panel",
+        "name": "DispContent",
+        "id": "dispContent",
+        "widget": {
+          "top": 170,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "children": [
+          {
+            "type": "panel",
+            "name": "DispPortraitFrame",
+            "id": "dispPortraitFrame",
+            "widget": {
+              "top": 0,
+              "left": 0,
+              "right": 0
+            },
+            "height": 700,
+            "skinSlot": "pow2.portrait.frame",
+            "children": [
+              {
+                "type": "container",
+                "name": "DispPortraitMask",
+                "id": "dispPortraitMask",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 700,
+                "children": [
+                  {
+                    "type": "image",
+                    "name": "DispPortrait",
+                    "id": "dispPortrait",
+                    "widget": {
+                      "hCenter": true,
+                      "bottom": 0
+                    },
+                    "width": 700,
+                    "height": 700,
+                    "skinSlot": "pow2.portrait"
+                  }
+                ]
+              },
+              {
+                "type": "label",
+                "name": "DispPrison",
+                "id": "dispPrison",
+                "widget": {
+                  "top": 20,
+                  "left": 24
+                },
+                "height": 44,
+                "text": "",
+                "styleSlot": "pow2.label.chip",
+                "width": 200
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnDispGift",
+            "id": "btnDispGift",
+            "widget": {
+              "top": 24,
+              "right": 24
+            },
+            "width": 300,
+            "height": 72,
+            "skinSlot": "pow2.secondary.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnDispGiftLabel",
+                "id": "btnDispGiftLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 44,
+                "text": "",
+                "styleSlot": "pow2.label.btn"
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "DispName",
+            "id": "dispName",
+            "widget": {
+              "top": 716,
+              "left": 28
+            },
+            "height": 68,
+            "text": "",
+            "styleSlot": "pow2.label.name",
+            "width": 360
+          },
+          {
+            "type": "label",
+            "name": "DispMeta",
+            "id": "dispMeta",
+            "widget": {
+              "top": 736,
+              "left": 400,
+              "right": 28
+            },
+            "height": 48,
+            "text": "",
+            "styleSlot": "pow2.label.meta"
+          },
+          {
+            "type": "panel",
+            "name": "DispBubble",
+            "id": "dispBubble",
+            "widget": {
+              "top": 800,
+              "left": 24,
+              "right": 24
+            },
+            "height": 112,
+            "skinSlot": "pow2.bubble",
+            "children": [
+              {
+                "type": "label",
+                "name": "DispSpeech",
+                "id": "dispSpeech",
+                "widget": {
+                  "vCenter": true,
+                  "left": 28,
+                  "right": 28
+                },
+                "height": 70,
+                "text": "",
+                "styleSlot": "pow2.label.speech"
+              }
+            ]
+          },
+          {
+            "type": "container",
+            "name": "DispChoosePanel",
+            "id": "dispChoosePanel",
+            "widget": {
+              "top": 932,
+              "left": 24,
+              "right": 24
+            },
+            "height": 560,
+            "children": [
+              {
+                "type": "button",
+                "name": "BtnOptPersuade",
+                "id": "btnOptPersuade",
+                "widget": {
+                  "top": 0,
+                  "left": 0
+                },
+                "width": 496,
+                "height": 270,
+                "skinSlot": "pow2.option.bg",
+                "children": [
+                  {
+                    "type": "panel",
+                    "name": "OptPersuadeSel",
+                    "id": "optPersuadeSel",
+                    "widget": {
+                      "top": 0,
+                      "bottom": 0,
+                      "left": 0,
+                      "right": 0
+                    },
+                    "skinSlot": "pow2.option.sel"
+                  },
+                  {
+                    "type": "label",
+                    "name": "OptPersuadeTitle",
+                    "id": "optPersuadeTitle",
+                    "widget": {
+                      "top": 70,
+                      "left": 8,
+                      "right": 8
+                    },
+                    "height": 56,
+                    "text": "",
+                    "styleSlot": "pow2.label.optTitle"
+                  },
+                  {
+                    "type": "label",
+                    "name": "OptPersuadeSub",
+                    "id": "optPersuadeSub",
+                    "widget": {
+                      "top": 150,
+                      "left": 12,
+                      "right": 12
+                    },
+                    "height": 40,
+                    "text": "",
+                    "styleSlot": "pow2.label.optSub"
+                  },
+                  {
+                    "type": "label",
+                    "name": "OptPersuadeBadge",
+                    "id": "optPersuadeBadge",
+                    "widget": {
+                      "top": 8,
+                      "right": 16
+                    },
+                    "height": 40,
+                    "text": "選這個",
+                    "styleSlot": "pow2.label.badge",
+                    "width": 150
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "BtnOptRecruit",
+                "id": "btnOptRecruit",
+                "widget": {
+                  "top": 0,
+                  "right": 0
+                },
+                "width": 496,
+                "height": 270,
+                "skinSlot": "pow2.option.bg",
+                "children": [
+                  {
+                    "type": "panel",
+                    "name": "OptRecruitSel",
+                    "id": "optRecruitSel",
+                    "widget": {
+                      "top": 0,
+                      "bottom": 0,
+                      "left": 0,
+                      "right": 0
+                    },
+                    "skinSlot": "pow2.option.sel"
+                  },
+                  {
+                    "type": "label",
+                    "name": "OptRecruitTitle",
+                    "id": "optRecruitTitle",
+                    "widget": {
+                      "top": 70,
+                      "left": 8,
+                      "right": 8
+                    },
+                    "height": 56,
+                    "text": "",
+                    "styleSlot": "pow2.label.optTitle"
+                  },
+                  {
+                    "type": "label",
+                    "name": "OptRecruitSub",
+                    "id": "optRecruitSub",
+                    "widget": {
+                      "top": 150,
+                      "left": 12,
+                      "right": 12
+                    },
+                    "height": 40,
+                    "text": "",
+                    "styleSlot": "pow2.label.optSub"
+                  },
+                  {
+                    "type": "label",
+                    "name": "OptRecruitBadge",
+                    "id": "optRecruitBadge",
+                    "widget": {
+                      "top": 8,
+                      "right": 16
+                    },
+                    "height": 40,
+                    "text": "選這個",
+                    "styleSlot": "pow2.label.badge",
+                    "width": 150
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "BtnOptImprison",
+                "id": "btnOptImprison",
+                "widget": {
+                  "top": 290,
+                  "left": 0
+                },
+                "width": 496,
+                "height": 270,
+                "skinSlot": "pow2.option.bg",
+                "children": [
+                  {
+                    "type": "panel",
+                    "name": "OptImprisonSel",
+                    "id": "optImprisonSel",
+                    "widget": {
+                      "top": 0,
+                      "bottom": 0,
+                      "left": 0,
+                      "right": 0
+                    },
+                    "skinSlot": "pow2.option.sel"
+                  },
+                  {
+                    "type": "label",
+                    "name": "OptImprisonTitle",
+                    "id": "optImprisonTitle",
+                    "widget": {
+                      "top": 70,
+                      "left": 8,
+                      "right": 8
+                    },
+                    "height": 56,
+                    "text": "",
+                    "styleSlot": "pow2.label.optTitle"
+                  },
+                  {
+                    "type": "label",
+                    "name": "OptImprisonSub",
+                    "id": "optImprisonSub",
+                    "widget": {
+                      "top": 150,
+                      "left": 12,
+                      "right": 12
+                    },
+                    "height": 40,
+                    "text": "",
+                    "styleSlot": "pow2.label.optSub"
+                  },
+                  {
+                    "type": "label",
+                    "name": "OptImprisonBadge",
+                    "id": "optImprisonBadge",
+                    "widget": {
+                      "top": 8,
+                      "right": 16
+                    },
+                    "height": 40,
+                    "text": "選這個",
+                    "styleSlot": "pow2.label.badge",
+                    "width": 150
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "BtnOptRelease",
+                "id": "btnOptRelease",
+                "widget": {
+                  "top": 290,
+                  "right": 0
+                },
+                "width": 496,
+                "height": 270,
+                "skinSlot": "pow2.option.bg",
+                "children": [
+                  {
+                    "type": "panel",
+                    "name": "OptReleaseSel",
+                    "id": "optReleaseSel",
+                    "widget": {
+                      "top": 0,
+                      "bottom": 0,
+                      "left": 0,
+                      "right": 0
+                    },
+                    "skinSlot": "pow2.option.sel"
+                  },
+                  {
+                    "type": "label",
+                    "name": "OptReleaseTitle",
+                    "id": "optReleaseTitle",
+                    "widget": {
+                      "top": 70,
+                      "left": 8,
+                      "right": 8
+                    },
+                    "height": 56,
+                    "text": "",
+                    "styleSlot": "pow2.label.optTitle"
+                  },
+                  {
+                    "type": "label",
+                    "name": "OptReleaseSub",
+                    "id": "optReleaseSub",
+                    "widget": {
+                      "top": 150,
+                      "left": 12,
+                      "right": 12
+                    },
+                    "height": 40,
+                    "text": "",
+                    "styleSlot": "pow2.label.optSub"
+                  },
+                  {
+                    "type": "label",
+                    "name": "OptReleaseBadge",
+                    "id": "optReleaseBadge",
+                    "widget": {
+                      "top": 8,
+                      "right": 16
+                    },
+                    "height": 40,
+                    "text": "選這個",
+                    "styleSlot": "pow2.label.badge",
+                    "width": 150
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "DispResultPanel",
+            "id": "dispResultPanel",
+            "widget": {
+              "top": 932,
+              "left": 24,
+              "right": 24
+            },
+            "height": 560,
+            "skinSlot": "pow2.result.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "DispResultTitle",
+                "id": "dispResultTitle",
+                "widget": {
+                  "top": 180,
+                  "left": 20,
+                  "right": 20
+                },
+                "height": 90,
+                "text": "",
+                "styleSlot": "pow2.label.resultTitle"
+              },
+              {
+                "type": "label",
+                "name": "DispResultText",
+                "id": "dispResultText",
+                "widget": {
+                  "top": 300,
+                  "left": 20,
+                  "right": 20
+                },
+                "height": 50,
+                "text": "",
+                "styleSlot": "pow2.label.resultText"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnDispSecondary",
+            "id": "btnDispSecondary",
+            "widget": {
+              "bottom": 40,
+              "left": 24
+            },
+            "width": 240,
+            "height": 130,
+            "skinSlot": "pow2.secondary.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnDispSecondaryLabel",
+                "id": "btnDispSecondaryLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 44,
+                "text": "",
+                "styleSlot": "pow2.label.btn"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnDispPrimary",
+            "id": "btnDispPrimary",
+            "widget": {
+              "bottom": 40,
+              "left": 284,
+              "right": 24
+            },
+            "height": 130,
+            "skinSlot": "pow2.primary.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnDispPrimaryLabel",
+                "id": "btnDispPrimaryLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 56,
+                "text": "",
+                "styleSlot": "pow2.label.primary"
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "DispEmptyHint",
+            "id": "dispEmptyHint",
+            "widget": {
+              "top": 600,
+              "left": 60,
+              "right": 60
+            },
+            "height": 60,
+            "text": "",
+            "styleSlot": "pow2.label.speech"
+          }
+        ]
+      }
+    ]
+  }
+}

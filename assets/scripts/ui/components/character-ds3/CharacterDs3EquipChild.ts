@@ -16,13 +16,15 @@ import type { HeirloomCardView, ItemSummaryView } from '../../../core/systems/He
 import { EQUIP_GEAR_NODE_PREFIX, EQUIP_ITEM_SUMMARY_NODE, buildDs3EquipCards } from './EquipBindPathPolicy';
 import { GradientBackground } from '../GradientBackground';
 import { RoundedRectBackground } from '../RoundedRectBackground';
-import { ds3Label, ds3Node, ds3Reflow, ds3SetActive } from './Ds3NodeLookup';
+import { ds3Icon, ds3Label, ds3Node, ds3Reflow, ds3SetActive } from './Ds3NodeLookup';
 import { GearSlotPickController, type GearSlotPickFlowView } from '../../core/GearSlotPickController';
 import { GearPickPanelView, type GearPickClick } from './GearPickPanelView';
 
 
 /** 卡片外框：範例依稀有度寫死顏色，沒有稀有度資料前統一用暗金框 */
 const DS3_EQUIP_BORDER = new Color(77, 70, 53, 255);
+/** 裝備圖邊長；卡片 167，圖的下緣對齊原本那個字的下緣，不壓到裝備名 */
+const DS3_EQUIP_ICON = 72;
 /** 道具列只有第一格接資料；評價區目前沒有資料來源，都先不顯示 */
 const DS3_EQUIP_DEMO_NODES = ['EquipItemCell_2', 'EquipItemCell_3', 'EquipItemCell_4', 'EquipRating_title', 'EquipRating_card', 'EquipItem_count'];
 
@@ -101,6 +103,7 @@ export class CharacterDs3EquipChild extends ChildPanelBase {
             const card = cards[i];
             this._setLabelText(`EquipTitle_${slot}`, GEAR_SLOT_NAMES[slot] ?? '');
             this._setLabelText(`EquipGlyph_${slot}`, card?.glyph ?? '');
+            this._setEquipIcon(`EquipGlyph_${slot}`, card?.icon ?? null);
             this._setLabelText(`${EQUIP_GEAR_NODE_PREFIX}${slot}`, card?.name ?? '');
             // 沒有稀有度與強化值資料；這兩欄是定位用的，清空文字不改版面
             this._setLabelText(`EquipRarity_${slot}`, '');
@@ -110,6 +113,13 @@ export class CharacterDs3EquipChild extends ChildPanelBase {
             if (rounded) rounded.borderColor = DS3_EQUIP_BORDER;
             node?.getComponent(GradientBackground)?.setBorderColor(DS3_EQUIP_BORDER);
         });
+    }
+
+    /** 有裝備圖就疊在原本那個字的位置上；字只關掉顯示、節點還在，版面高度不變 */
+    private _setEquipIcon(nodeName: string, path: string | null): void {
+        const label = ds3Label(this.binder, this.hostNode, nodeName);
+        if (!label) return;
+        ds3Icon(label.node, path, DS3_EQUIP_ICON, 0, (DS3_EQUIP_ICON - 28) / 2, (shown) => { if (label.isValid) label.enabled = !shown; });
     }
 
     private _setHeirloomCard(card: HeirloomCardView): void {

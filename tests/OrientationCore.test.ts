@@ -123,5 +123,29 @@ export function createOrientationCoreSuite(): TestSuite {
         assert.equals('b-main', pickLayoutId({ layout: 'b-main' }, 'portrait'));
     });
 
+    suite.test('auto：裝置回報的方向優先於視窗寬高（鍵盤把視窗變矮不算轉橫）', () => {
+        assert.equals('portrait', resolveOrientation('auto', 1080, 600, [], 'portrait'));
+        assert.equals('landscape', resolveOrientation('auto', 1080, 1920, [], 'landscape'));
+        assert.equals('portrait', resolveOrientation('auto', 1080, 1920, [], null));
+        assert.equals('landscape', resolveOrientation('auto', 1080, 1920, ['landscape'], 'portrait'));
+    });
+
+    suite.test('輸入框有焦點時不切換；失焦後補判才切', () => {
+        const { env, state } = makeEnv({ width: 1080, height: 1920 });
+        let focused = true;
+        let device: 'portrait' | 'landscape' | null = 'portrait';
+        env.isTextInputFocused = () => focused;
+        env.getDeviceOrientation = () => device;
+        const ctl = new OrientationController(env);
+        assert.equals('portrait', ctl.orientation);
+        device = 'landscape';
+        state.frame = { width: 1920, height: 1080 };
+        ctl.refresh();
+        assert.equals('portrait', ctl.orientation);
+        focused = false;
+        ctl.refresh();
+        assert.equals('landscape', ctl.orientation);
+    });
+
     return suite;
 }

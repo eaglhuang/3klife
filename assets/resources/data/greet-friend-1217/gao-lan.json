@@ -1,0 +1,14 @@
+{
+ "schema": "greet.v1",
+ "generalId": "gao-lan",
+ "lines": {
+  "greet_friend": [
+   "老朋友，你來啦！最近過得可好？",
+   "哎，這不是故人嗎？有空一起坐坐吧！"
+  ],
+  "greet_friend_busy": [
+   "看你忙著，晚點再聊！",
+   "嗯，打聲招呼，不耽誤你了。"
+  ]
+ }
+}

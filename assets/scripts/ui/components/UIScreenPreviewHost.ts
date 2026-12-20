@@ -7,13 +7,13 @@ import { CocosCompositeRenderer } from '../platform/cocos/CocosCompositeRenderer
 import { services } from '../../core/managers/ServiceLoader';
 import { UITemplateBinder } from '../core/UITemplateBinder';
 import { applyUIScreenRuntimeState } from '../core/UIScreenRuntimeStateRegistry';
-import type { SkinSlot, UILayoutNodeSpec, UIScreenSpec, TabRoute } from '../core/UISpecTypes';
+import type { SkinSlot, UILayoutNodeSpec, UILayoutSpec, UIScreenSpec, TabRoute } from '../core/UISpecTypes';
 import { UCUFLogger, LogCategory } from '../core/UCUFLogger';
 import { orientationReloadHandlesCurrentScene } from '../core/OrientationSceneReload';
 import { ensureTopmostPopupGuard } from './TopmostPopupGuard';
 import { LazySlotSerialQueue } from '../core/LazySlotSerialQueue';
 import { peekOrientation, peekOrientationManager } from '../core/OrientationManager';
-import { needsOrientationRebuild, type Orientation } from '../core/OrientationRegions';
+import { applyNodeOverrides, needsOrientationRebuild, pickNodeOverrides, type Orientation } from '../core/OrientationRegions';
 
 const { ccclass, property } = _decorator;
 
@@ -150,7 +150,7 @@ export class UIScreenPreviewHost extends UIPreviewBuilder {
             console.warn(`[UIScreenPreviewHost] mountSection: 找不到錨點 ${anchorName}`);
             return null;
         }
-        const fragmentLayout = await this._specLoader.loadLayout(fragmentId);
+        const fragmentLayout = await this._loadFragmentLayout(fragmentId);
         if (this.isValid === false || !this._isNodeUsable(anchor)) return null;
         const rootName = fragmentLayout.root?.name;
         const existing = rootName ? anchor.getChildByName(rootName) : null;
@@ -253,6 +253,7 @@ export class UIScreenPreviewHost extends UIPreviewBuilder {
             const { screen, layout, skin } = await this._specLoader.loadFullScreen(screenId, orientation);
             if (!this._isHostUsable()) return;
             this._layoutRoot = layout.root;
+            this._nodeOverrides = pickNodeOverrides(screen, orientation);
             const effectiveLocale = (this.locale ?? '').trim() || services().i18n?.currentLocale?.trim() || 'zh-TW';
             const i18n = await this._specLoader.loadI18n(effectiveLocale).catch(() => ({} as Record<string, string>));
             if (!this._isHostUsable()) return;
@@ -267,7 +268,7 @@ export class UIScreenPreviewHost extends UIPreviewBuilder {
             if (!this._isHostUsable()) return;
             this._currentScreenId = screenId;
             this._mountedOrientation = orientation;
-            this._hasPortraitVariant = !!screen.layoutPortrait;
+            this._hasPortraitVariant = !!(screen.layoutPortrait || screen.portraitOverrides);
             this._watchOrientation(screenId);
             await this._applyRuntimeState(screenId);
 
@@ -284,6 +285,16 @@ export class UIScreenPreviewHost extends UIPreviewBuilder {
     }
 
     private _hasPortraitVariant = false;
+    /** 目前畫面的直屏節點改版表；插槽片段是切換時才載入，載入後也要套同一份 */
+    private _nodeOverrides: NonNullable<UIScreenSpec['portraitOverrides']> | null = null;
+
+    private async _loadFragmentLayout(fragmentId: string): Promise<UILayoutSpec> {
+        const layout = await this._specLoader.loadLayout(fragmentId);
+        return this._nodeOverrides ? { ...layout, root: applyNodeOverrides(layout.root, this._nodeOverrides) } : layout;
+    }
+
+    /** 掛上的畫面是否有直屏版面（沒有的由呼叫端整頁縮放） */
+    public get hasPortraitVariant(): boolean { return this._hasPortraitVariant; }
 
     /** 有直屏變體的畫面才訂閱方向改變（管理器沒啟用就什麼都不做）；方向變了就以新變體重建 */
     private _watchOrientation(screenId: string): void {
@@ -700,7 +711,7 @@ export class UIScreenPreviewHost extends UIPreviewBuilder {
             child.destroy();
         }
 
-        const fragmentLayout = await this._specLoader.loadLayout(fragmentId);
+        const fragmentLayout = await this._loadFragmentLayout(fragmentId);
         if (this.isValid === false || !this._isNodeUsable(entry.node)) return;
         await this._buildNode(fragmentLayout.root, entry.node, entry.parentW, entry.parentH);
         if (this.isValid === false || !this._isNodeUsable(entry.node)) return;

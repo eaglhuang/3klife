@@ -57,6 +57,40 @@
       "kind": "color-rect",
       "color": "backgroundDeep",
       "alpha": 200
+    },
+    "quick.sortie.label.title.portrait": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 56,
+      "lineHeight": 72,
+      "color": "secondaryLight",
+      "overflow": "CLAMP",
+      "isBold": true
+    },
+    "quick.sortie.label.body.portrait": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 40,
+      "lineHeight": 60,
+      "color": "secondaryLight",
+      "overflow": "CLAMP"
+    },
+    "quick.sortie.label.note.portrait": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 36,
+      "lineHeight": 52,
+      "color": "secondaryLight",
+      "overflow": "CLAMP"
+    },
+    "quick.sortie.label.button.portrait": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 44,
+      "lineHeight": 52,
+      "color": "secondaryLight",
+      "overflow": "CLAMP",
+      "isBold": true
     }
   }
 }

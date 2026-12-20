@@ -1,0 +1,15 @@
+{
+ "schema": "greet.v1",
+ "generalId": "quan-hui-jie",
+ "lines": {
+  "greet_friend": [
+   "你來啦，最近過得還好嗎？",
+   "哎呀，在這遇見你，真巧。",
+   "朋友，好久不見，有空聊聊嗎？"
+  ],
+  "greet_friend_busy": [
+   "看你正忙，晚些再聊。",
+   "嗯，先不打擾你了。"
+  ]
+ }
+}

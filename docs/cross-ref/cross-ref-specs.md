@@ -242,7 +242,7 @@
 | 伺服端裝備記錄表與客端同步協議 | doc_spec_0439 | doc_spec_1184 第 11 章 |
 | 伺服端數值配表熱更新下發 | doc_spec_0662 | 獎池、貨架、任務定義以配表下發（doc_spec_1182 5.12） |
 | 抽卡伺服端同步記錄與離線防回撥 | doc_spec_0469 | doc_spec_1186 第 11 章；doc_spec_1182 5.11 |
-| 轉蛋卡池依付款方式拆分（GCH-15，PROG-2-12529） | doc_spec_1658（分片索引，正文 doc_spec_1659～1661） | doc_spec_1186 第 12 章；doc_spec_0462；doc_spec_0469；doc_spec_1654（伺服器重演）；PR #5051 已實作 |
+| 轉蛋卡池依付款方式拆分（GCH-15，PROG-2-12529） | doc_spec_1662（分片索引，正文 doc_spec_1659～1661） | doc_spec_1186 第 12 章；doc_spec_0462；doc_spec_0469；doc_spec_1654（伺服器重演）；PR #5051 已實作 |
 | 同步限流 429／5MB 413 | doc_spec_0656 | doc_spec_1182 5.3、5.11 |
 | HTTPS 強制與 PII 遮蔽 | doc_spec_0683 | doc_spec_1182 5.11 |
 | 官職權限快照 API | doc_spec_0591 | 權限檢查範例 |

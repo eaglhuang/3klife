@@ -379,6 +379,8 @@ export interface PrisonState<T = unknown> {
     intel: number;
     /** 已放走、尚未來投的俘虜 */
     released: PrisonReleaseEntry[];
+    /** 曾經抓到過俘虜（選填；舊存檔沒有，讀檔時依清單推算）。大廳選單的監獄項目靠它決定要不要出現 */
+    everCaptured?: boolean;
 }
 
 export function createPrisonState<T = unknown>(): PrisonState<T> {
@@ -434,6 +436,7 @@ export function normalizePrisonState<T = unknown>(raw: unknown): PrisonState<T> 
         fame: nonNegInt(r.fame, 0),
         intel: nonNegInt(r.intel, 0),
         released,
+        ...(r.everCaptured === true || pending.length > 0 || prisoners.length > 0 || released.length > 0 ? { everCaptured: true } : {}),
     };
 }
 

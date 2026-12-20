@@ -1,0 +1,26 @@
+{
+  "task": "PROG-2-12391",
+  "requests": [
+    {
+      "key": "ui.gacha.dup.auto_star_up",
+      "zhTW": "{0}重複，{1} 星升到 {2} 星",
+      "screen": "gacha-result",
+      "maxWidth": 28,
+      "note": "第一年抽到重複武將的一行告知；{0}＝武將名、{1}＝原本星級、{2}＝升完星級"
+    },
+    {
+      "key": "ui.gacha.dup.auto_card",
+      "zhTW": "{0}重複，同名卡 {1}／{2}，集滿升星",
+      "screen": "gacha-result",
+      "maxWidth": 28,
+      "note": "同上，還沒集滿；{1}＝目前張數、{2}＝升星所需張數"
+    },
+    {
+      "key": "ui.gacha.dup.auto_rebirth",
+      "zhTW": "{0}重複，已滿 5 星，改走復生",
+      "screen": "gacha-result",
+      "maxWidth": 28,
+      "note": "同上，已滿星；「復生」與三選一彈窗「復生重練」同義"
+    }
+  ]
+}

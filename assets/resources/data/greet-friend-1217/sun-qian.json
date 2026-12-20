@@ -1,0 +1,12 @@
+{
+ "schema": "greet.v1",
+ "generalId": "sun-qian",
+ "lines": {
+  "greet_friend": [],
+  "greet_friend_busy": [
+   "看你在忙，我不打擾，改天再聊啊！",
+   "你先忙你的，我點個頭就走，晚點再說。",
+   "哎，正忙是吧？那我長話短說，問聲好就好！"
+  ]
+ }
+}

@@ -37,17 +37,17 @@
 
 ## 11. 裁定後新增的伺服器流程（2026-12-20）
 
-### 11.1 限定池輪替（PROG-2-12531）
+### 11.1 限定池輪替（PROG-2-12541）
 
 - `POOL_LIMITED` 的 `rotation`：`anchorMs`、`periodDays` 與名單（`rosterRef: gacha.limited.rotation`），與 `limited-pool-schedule.json` 的 `rotations` 相同，測試鎖住。
 - 本期焦點＝名單第 floor((現在 − anchorMs) ÷ 週期) 位（輪完從頭）。`withRotation` 把焦點武將的項目歸入 SSR 的 up 群組（SSR 中 70%），其餘歸 normal。
 - 名單上的武將在限定池一律算 SSR（畫面寫「限定 SSR」）；一般 SSR、SR、R 用男將名冊，排除名單上的武將。
 - 遊戲端：有伺服器時 `RewardGachaPort` 接手限定池（只收靈玉，改問伺服器）；機率說明照排程焦點拆 UP／一般 SSR。
 
-### 11.2 gems 池天命兌換（PROG-2-12531）
+### 11.2 gems 池天命兌換（PROG-2-12541）
 
 `reward.pity.redeem`（A 級）：參數 `poolId`、`grantKey`、`targetId`（可加 `counterKey`）。只收 gems 池；資格不足 E323；目標不是本池 SSR 回 E320；成功把已兌換次數 +1，回 `counters`，寫 `server_grant`。遊戲端把 `counters` 用 `reward.applyServerRoll` 鏡像到本機，武將照舊由天命商店入冊。
 
-### 11.3 舊保底匯入（PROG-2-12532）
+### 11.3 舊保底匯入（PROG-2-12542）
 
 `reward.importLegacyPity`（A 級，只在伺服器執行）：參數 `poolId`、`counters`。只收標 `acceptsLegacyPity` 的 gems 池（目前 `POOL_HEROINE`）；每池只收一次；伺服器已在這池抽過就不寫；伺服器已有值的 key 不覆蓋；保底截在硬保底前一抽、累計截在兌換門檻前一抽，已兌換次數不收。遊戲端在每輪遊戲第一次用靈玉抽紅顏池前送一次（本機計數都是 0 就不送）；連不上就不抽、下次再送。

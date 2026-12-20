@@ -11,12 +11,11 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
 import { buildYear1GoalsView, createEmptyYear1GoalsState, getYear1GoalTable, type Year1GoalsState } from '../assets/scripts/core/systems/Year1Goals';
-import { DESIGN_HEIGHT, YEAR1_CARD, YEAR1_STRIP, designWidthFor, rectsOverlap, year1StripRect, year1StripTop, type StripRect } from '../assets/scripts/ui/core/Year1StripLayout';
-import { buildYear1ProgressHint, buildLockReason, buildYear1StripWire, lockReasonText } from '../assets/scripts/core/systems/Year1ProgressHint';
+import { buildYear1ProgressHint, buildLockReason, lockReasonText } from '../assets/scripts/core/systems/Year1ProgressHint';
 
 const ROOT = path.join(__dirname, '..');
 const LANGS = ['zh-TW', 'zh-CN', 'en', 'ja'];
-const NEW_KEYS = ['year1.hint.step', 'year1.hint.done', 'year1.hint.wrapup', 'lobby.lock.reason', 'lobby.lock.reason_exp'];
+const NEW_KEYS = ['year1.hint.done', 'year1.hint.wrapup', 'lobby.lock.reason', 'lobby.lock.reason_exp'];
 
 function placeholderCount(text: string): number {
     return (text.match(/\{\d+\}/g) ?? []).length;
@@ -84,27 +83,6 @@ export function createYear1ProgressHintSuite(): TestSuite {
         assert.equals(reason.params[1], '郡守');
     });
 
-    suite.test('接線：第 N 步帶 步數／總數／下一步名稱與導向；隱藏時不顯示', () => {
-        const view = buildYear1GoalsView(table, createEmptyYear1GoalsState(), table.year);
-        const wire = buildYear1StripWire(buildYear1ProgressHint(table, view), '名A');
-        assert.equals(wire.textKey, 'year1.hint.step');
-        assert.equals(wire.textParams[0], 1);
-        assert.equals(wire.textParams[1], table.goals.length);
-        assert.equals(wire.textParams[2], '名A');
-        assert.equals(wire.action, table.goals[0].nextAction ?? null);
-
-        const hidden = buildYear1StripWire(buildYear1ProgressHint(table, buildYear1GoalsView(table, createEmptyYear1GoalsState(), table.year + 1)), '');
-        assert.equals(hidden.textKey, null);
-    });
-
-    suite.test('接線：完成與結算後不導向，只顯示 done／wrapup', () => {
-        const done: Year1GoalsState = { ...createEmptyYear1GoalsState(), completed: table.goals.map((g) => g.id) };
-        const wire = buildYear1StripWire(buildYear1ProgressHint(table, buildYear1GoalsView(table, done, table.year)), '');
-        assert.equals(wire.textKey, 'year1.hint.done');
-        assert.equals(wire.textParams.length, 0);
-        assert.equals(wire.action, null);
-    });
-
     suite.test('上鎖原因組字：沒鎖回 null；有鎖把參數轉字串後交給 t', () => {
         assert.equals(lockReasonText(buildLockReason('招賢館', { locked: false, requiredTier: 0, requiredTitle: '' }), (k) => k), null);
         const text = lockReasonText(buildLockReason('招賢館', { locked: true, requiredTier: 2, requiredTitle: '郡守' }), (key, ...args) => `${key}|${args.join(',')}`);
@@ -124,67 +102,6 @@ export function createYear1ProgressHintSuite(): TestSuite {
                 assert.equals(placeholderCount(data[key]), placeholderCount(base[key]), `${lang} ${key} 佔位符數量不一致`);
             }
             assert.isFalse(/AI|系統/.test(base[key]), `zh-TW ${key} 不可出現「AI」「系統」`);
-        }
-    });
-
-    // ---- 精簡條版面：812x375、1920x1080 下與既有頂列／進度卡／季節卡／換季略過鈕不重疊 ----
-    const readJson = (rel: string): any => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
-    const findNode = (n: any, name: string): any => {
-        if (n.name === name) return n;
-        for (const c of n.children ?? []) { const r = findNode(c, name); if (r) return r; }
-        return null;
-    };
-    /** 依 widget 的 top/left/right/hCenter 與固定寬高，算設計座標（由上往下）的矩形 */
-    const rectOfWidget = (node: any, hostW: number, hostH: number): StripRect => {
-        const g = node.widget ?? {};
-        const w = node.width ?? (hostW - (g.left ?? 0) - (g.right ?? 0));
-        const h = node.height ?? (hostH - (g.top ?? 0) - (g.bottom ?? 0));
-        const x = g.hCenter === true ? (hostW - w) / 2 : g.right !== undefined && g.left === undefined ? hostW - g.right - w : (g.left ?? 0);
-        const y = g.top !== undefined ? g.top : g.bottom !== undefined ? hostH - g.bottom - h : 0;
-        return { x, y, w, h };
-    };
-    const VIEWPORTS: Array<[string, number, number]> = [['812x375', 812, 375], ['1920x1080', 1920, 1080], ['1280x720', 1280, 720]];
-
-    suite.test('精簡條位置貼在進度卡正下方（卡位置常數與 year1-goals-main.json 一致）', () => {
-        const card = findNode(readJson('assets/resources/ui-spec/layouts/year1-goals-main.json').root, 'Year1GoalsCard');
-        assert.equals(card.widget.top, YEAR1_CARD.top);
-        assert.equals(card.width, YEAR1_CARD.width);
-        assert.equals(card.height, YEAR1_CARD.height);
-        assert.equals(year1StripTop(), YEAR1_CARD.top + YEAR1_CARD.height + YEAR1_STRIP.gap);
-        assert.isTrue(YEAR1_STRIP.height >= YEAR1_STRIP.lineHeight, '條高不小於行高');
-    });
-
-    suite.test('精簡條在各視窗下與頂列、進度卡、季節卡、官職卡、大廳雙側欄、換季略過鈕不重疊', () => {
-        const skipSrc = fs.readFileSync(path.join(ROOT, 'assets/scripts/ui/components/SeasonPopupSkipButton.ts'), 'utf8');
-        const m = /SEASON_SKIP_BUTTON_RECT = \{ fx: ([\d.]+), fy: ([\d.]+), fw: ([\d.]+), fh: ([\d.]+) \}/.exec(skipSrc);
-        assert.isTrue(!!m, '讀不到 SEASON_SKIP_BUTTON_RECT');
-        const [fx, fy, fw, fh] = [1, 2, 3, 4].map((i) => Number(m![i]));
-        const seasonHud = findNode(readJson('assets/resources/ui-spec/layouts/lobby-season-hud-main.json').root, 'SeasonHudCard');
-        const officerHud = findNode(readJson('assets/resources/ui-spec/layouts/lobby-officer-hud-main.json').root, 'OfficerHudCard');
-        const yearCard = findNode(readJson('assets/resources/ui-spec/layouts/year1-goals-main.json').root, 'Year1GoalsCard');
-        const hall = readJson('assets/resources/ui-spec/layouts/lobby-hall-screen.layout.json').root;
-        const hallTop = findNode(hall, 'LobbyHallScreen_div_3');
-        const hallLeft = findNode(hall, 'LobbyHallScreen_section_1');
-        const hallRight = findNode(hall, 'LobbyHallScreen_section_2');
-        for (const [label, fw0, fh0] of VIEWPORTS) {
-            const hostW = designWidthFor(fw0, fh0);
-            const hostH = fw0 / fh0 < 1920 / 1080 ? (fh0 / fw0) * 1920 : DESIGN_HEIGHT;
-            const strip = year1StripRect(hostW);
-            assert.isTrue(strip.x >= 0 && strip.x + strip.w <= hostW, `${label} 精簡條要在畫面左右內`);
-            const skipW = fw * hostW;
-            const skipH = fh * hostH;
-            const others: Array<[string, StripRect]> = [
-                ['大廳頂列', rectOfWidget({ ...hallTop, widget: { top: 20, left: 28, right: 28 }, height: 84 }, hostW, hostH)],
-                ['進度卡', rectOfWidget(yearCard, hostW, hostH)],
-                ['季節卡', rectOfWidget(seasonHud, hostW, hostH)],
-                ['官職卡', rectOfWidget(officerHud, hostW, hostH)],
-                ['左側欄', rectOfWidget(hallLeft, hostW, hostH)],
-                ['右側欄', rectOfWidget(hallRight, hostW, hostH)],
-                ['換季略過鈕', { x: fx * hostW - skipW / 2, y: (1 - fy) * hostH - skipH / 2, w: skipW, h: skipH }],
-            ];
-            for (const [name, rect] of others) {
-                assert.isFalse(rectsOverlap(strip, rect), `${label} 精簡條不可壓到${name}`);
-            }
         }
     });
 

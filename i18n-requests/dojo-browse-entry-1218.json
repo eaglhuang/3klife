@@ -1,0 +1,6 @@
+{
+  "task": "dojo-browse-entry-1218",
+  "requests": [
+    { "key": "lineage.dojo.browse", "zhTW": "看其他道場", "screen": "lineage", "maxWidth": 6, "note": "傳承頁底部按鈕：看其他玩家的道場（旗標 DOJO_BROWSE_ENABLED 預設關）。" }
+  ]
+}

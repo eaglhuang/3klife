@@ -1,0 +1,14 @@
+{
+ "schema": "greet.v1",
+ "generalId": "da-qiao",
+ "lines": {
+  "greet_friend": [
+   "好久不見，家裡都還順心嗎？",
+   "來得正巧，進來喝杯熱茶歇歇腳吧。"
+  ],
+  "greet_friend_busy": [
+   "你先忙，我就不打擾了。",
+   "見你忙著，我先走啦，改日再敘。"
+  ]
+ }
+}

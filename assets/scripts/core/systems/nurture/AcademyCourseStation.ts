@@ -26,7 +26,7 @@ export interface AcademyMentorTrainingConfig {
     train: { bondGain: number; specialtyBondMultiplier: number };
     resonance: { bondMin: number; bonusPct: number };
     /** 師門支援卡站課設定（PROG-2-11386）：同堂羈絆基值、席數、一堂上限、focus→得意課 */
-    support: { sameClassBond: number; seats: number; perCourseMax: number; specialtyByFocus: Record<string, AcademyStatKey> };
+    support: { sameClassBond: number; seats: number; perCourseMax: number; specialtyByFocus: Record<string, AcademyStatKey>; friendshipEnabled: boolean };
 }
 
 function configFail(path: string, why: string): never {
@@ -72,6 +72,8 @@ function normalizeSupportStationConfig(raw: unknown): AcademyMentorTrainingConfi
         seats: configNum(s.seats, 'support.seats', 1, 10),
         perCourseMax: configNum(s.perCourseMax, 'support.perCourseMax', 1, 10),
         specialtyByFocus,
+        // 支援卡友情訓練（PROG-2-12504）：缺值視為關閉，舊設定行為不變
+        friendshipEnabled: s.friendshipEnabled === true,
     };
 }
 
@@ -339,14 +341,20 @@ export function stationAcademyCourses(state: Readonly<AcademyStateSnapshot>): Re
         if (out[stat].mentors.length >= support.perCourseMax) continue;
         const isSpecialty = stat === mentor.specialty;
         if (mentor.source === 'support') {
-            // 支援卡（規格 §6.3、§7.2）：基值＝卡的 trainBoost 實際值，不乘好感係數；彩圈（促膝）屬 B6，這裡不亮
+            // 支援卡（規格 §6.3、§7.2）：基值＝卡的 trainBoost 實際值，不乘好感係數
             const card = { rarity: mentor.rarity, mult: mentor.mult ?? 1 };
             const trainPart = Math.floor((supportTrainPct(card, mentor.level ?? 1, DEFAULT_SUPPORT_RULES) * (isSpecialty ? 100 : cfg.offSpecialtyPct)) / 100);
             const bondPct = supportEffectValue(DEFAULT_SUPPORT_RULES, 'bondGain', card, mentor.level ?? 1);
+            // 友情訓練（PROG-2-12504）：羈絆達同門門檻、站在得意課，與教官同一套冷卻／上限／保底規則
+            const friendship = support.friendshipEnabled && isSpecialty && state.resonanceLockTurns === 0 && !rainbowCapped
+                && (rainbowGuaranteed(state) || (isSameSchoolReady(mentor.bond) && !rainbowCooling(state, stat)));
+            const friendPart = friendship ? SAME_SCHOOL_BONUS_PCT - 100 : 0;
             boost[stat] += trainPart;
+            rainbowSum[stat] += friendPart;
+            if (friendship) out[stat].rainbowCount += 1;
             out[stat].mentors.push({
-                id: mentor.id, source: 'support', cardId: mentor.cardId, name: mentor.name, bond: mentor.bond, isSpecialty, rainbow: false, rarity: mentor.rarity,
-                bonusPct: trainPart,
+                id: mentor.id, source: 'support', cardId: mentor.cardId, name: mentor.name, bond: mentor.bond, isSpecialty, rainbow: friendship, rarity: mentor.rarity,
+                bonusPct: trainPart + friendPart,
                 bondGain: Math.floor(support.sameClassBond * (1 + bondPct / 100)),
             });
             continue;
@@ -390,7 +398,8 @@ export function applyAcademyCourseBonds(state: AcademyStateSnapshot, mentors: re
         if (mentor.source === 'support') {
             const card = supports.find((s) => s.cardId === mentor.id);
             if (card) card.bond = after;
-            return { id: mentor.id, before: mentor.bond, after, unlockedRainbow: false };
+            const unlocked = ACADEMY_MENTOR_TRAINING.support.friendshipEnabled && !isSameSchoolReady(mentor.bond) && isSameSchoolReady(after);
+            return { id: mentor.id, before: mentor.bond, after, unlockedRainbow: unlocked };
         }
         const slot = slots.find((m) => m.generalId === mentor.id);
         if (slot) slot.bond = after;

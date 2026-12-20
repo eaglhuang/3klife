@@ -194,11 +194,14 @@ function tapText(page, text, pick) {
 }
 
 // 點「結束回合」；若畫面出現「再按確認」（battle.end_turn.confirm_btn）就再點一次
+// 第一下只會顯示「再按確認」提示（不一定馬上出現），所以輪詢最多 1.5 秒，見到提示就再點一次確認
 async function endTurn(page) {
   await tapText(page, '結束回合');
-  await sleep(300);
-  const s = await ev(page, pageSnapshot);
-  if (s.texts.includes('再按確認')) await tapText(page, '再按確認');
+  for (let i = 0; i < 15; i += 1) {
+    await sleep(100);
+    const s = await ev(page, pageSnapshot);
+    if (s.texts.includes('再按確認')) { await tapText(page, '再按確認'); return; }
+  }
 }
 
 async function ensureHelpers(page) {
@@ -1047,10 +1050,10 @@ async function playBattle(page, opt) {
     }
     if (cur && cur.endedAt && s.turn === cur.turn) {
       const waited = Date.now() - cur.endedAt;
-      if (waited > 8000 && !cur.retapped && (s.texts.includes('結束回合') || s.texts.includes('再按確認'))) {
+      if (waited > 2500 && !cur.retapped && (s.texts.includes('結束回合') || s.texts.includes('再按確認'))) {
         cur.retapped = true;
         await endTurn(page);
-        log(`第 ${cur.turn} 回合：結束回合點擊後 8 秒仍未前進，補點一次`);
+        log(`第 ${cur.turn} 回合：結束回合點擊後 2.5 秒仍未前進，補點一次`);
       }
       if (waited > 20000) {
         throw new QaError('回合推進', `第 ${cur.turn} 回合結束後 20 秒回合數未前進（卡住）`, s.texts);

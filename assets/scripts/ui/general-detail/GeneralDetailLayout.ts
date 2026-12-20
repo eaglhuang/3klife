@@ -23,6 +23,8 @@ export interface GeneralDetailLayout {
     /** 立繪的正方形，會超出畫面下緣，由內容區或螢幕邊蓋掉 */
     figure: PickerRect;
     nth: PickerRect;
+    /** 稀有度、將階兩個小牌 */
+    tags: [PickerRect, PickerRect];
     prev: PickerRect;
     next: PickerRect;
     /** 直式內容區的底板 */
@@ -38,7 +40,7 @@ export interface GeneralDetailLayout {
     wide: PickerRect;
 }
 
-export const GENERAL_DETAIL_TAB_COUNT = 6;
+export const GENERAL_DETAIL_TAB_COUNT = 5;
 /** 每頁放幾格：戰法、奧義各 2，生活技能與關係各 4 */
 export const MOVES_PER_PAGE = 2;
 export const CARDS_PER_PAGE = 4;
@@ -67,10 +69,11 @@ export function generalDetailLayout(screenW: number, screenH: number): GeneralDe
             art: { x: 0, y: 110, w, h: 454 },
             figure: { x: w / 2 - 480, y: 124, w: 960, h: 960 },
             nth: { x: 20, y: 130, w: 176, h: 50 },
+            tags: [{ x: w - 290, y: 130, w: 270, h: 50 }, { x: w - 290, y: 190, w: 270, h: 50 }],
             prev: { x: 20, y: 300, w: 92, h: 92 },
             next: { x: w - 112, y: 300, w: 92, h: 92 },
             sheet: { x: 0, y: 564, w, h: h - 564 },
-            tabs: row(x, inner, GENERAL_DETAIL_TAB_COUNT, 588, 88, 10),
+            tabs: row(x, inner, GENERAL_DETAIL_TAB_COUNT, 588, 92, 8),
             panel: { x, y: 694, w: inner, h: bottom - 694 },
             tall: { x, y: 588, w: inner, h: bottom - 588 },
             more: { x, y: footY, w: 192, h: 106 },
@@ -91,6 +94,7 @@ export function generalDetailLayout(screenW: number, screenH: number): GeneralDe
         art: { x: 0, y: 118, w, h: h - 118 },
         figure: { x: -150, y: 128, w: 1010, h: 1010 },
         nth: { x: 28, y: 142, w: 190, h: 50 },
+        tags: [{ x: 28, y: 204, w: 270, h: 50 }, { x: 28, y: 266, w: 270, h: 50 }],
         prev: { x: 28, y: 420, w: 100, h: 100 },
         next: { x: 600, y: 420, w: 100, h: 100 },
         sheet: null,
@@ -116,22 +120,47 @@ function grid(L: GeneralDetailLayout, y: number, h: number, gap: number): Picker
     return Array.from({ length: CARDS_PER_PAGE }, (_, i) => ({ x: x + (i % cols) * (each + 16), y: y + Math.floor(i / cols) * (h + gap), w: each, h }));
 }
 
-export interface OverviewRects { star: PickerRect | null; facts: PickerRect[]; quip: PickerRect; closest: PickerRect }
-/** 總覽：星數列（子嗣沒有）、六項資料、一句介紹、最親的人 */
-export function overviewRects(L: GeneralDetailLayout, hasStar: boolean): OverviewRects {
+export interface StatsRects { stats: PickerRect[]; troops: PickerRect }
+/** 能力：六項（武力、統率、智力、政治、魅力、運氣）；直式兩欄三列，橫式左欄六列；最後一行是兵種適性 */
+export function statsRects(L: GeneralDetailLayout): StatsRects {
     const { x, w } = inside(L);
-    const top = L.panel.y;
-    const star = hasStar ? { x, y: top + (L.portrait ? 22 : 18), w, h: L.portrait ? 94 : 78 } : null;
-    const y = star ? star.y + star.h + (L.portrait ? 12 : 6) : top + 20;
-    const line = L.portrait ? 58 : 54;
+    const y = L.panel.y;
     const col = (w - 46) / 2;
-    const facts = Array.from({ length: 6 }, (_, i) => L.portrait
-        ? { x, y: y + i * line, w, h: line }
-        : { x: x + Math.floor(i / 3) * (col + 46), y: y + (i % 3) * line, w: col, h: line });
-    const below = y + (L.portrait ? 6 : 3) * line + 6;
-    const closestH = L.portrait ? 118 : 100;
-    const closestY = L.portrait ? below + 130 : top + L.panel.h - closestH - 14;
-    return { star, facts, quip: { x, y: below, w, h: Math.min(112, closestY - below - 4) }, closest: { x, y: closestY, w, h: closestH } };
+    if (L.portrait) {
+        return {
+            stats: Array.from({ length: 6 }, (_, i) => ({ x: x + (i % 2) * (col + 46), y: y + 36 + Math.floor(i / 2) * 130, w: col, h: 110 })),
+            troops: { x, y: y + 36 + 3 * 130 + 20, w, h: 80 },
+        };
+    }
+    const right = x + col + 46;
+    return {
+        stats: Array.from({ length: 6 }, (_, i) => ({ x, y: y + 24 + i * 72, w: col, h: 64 })),
+        troops: { x: right, y: y + 24, w: col, h: 120 },
+    };
+}
+
+export interface StoryRects { rumorHead: PickerRect; rumor: PickerRect; bitsHead: PickerRect; progress: PickerRect; bits: PickerRect[]; bio: PickerRect }
+/** 故事：傳聞、六格小故事、生平（點開看全文） */
+export function storyRects(L: GeneralDetailLayout): StoryRects {
+    const { x, w } = inside(L);
+    const y = L.panel.y;
+    const P = L.portrait;
+    const col = P ? w : (w - 46) / 2;
+    const right = P ? x : x + col + 46;
+    const bitsY = P ? y + 280 : y + 18;
+    return {
+        rumorHead: { x, y: y + 18, w: col, h: 52 },
+        rumor: { x, y: y + 76, w: col, h: P ? 190 : 260 },
+        bitsHead: { x: right, y: bitsY, w: col * 0.5, h: 52 },
+        progress: { x: right + col * 0.5, y: bitsY, w: col * 0.5, h: 52 },
+        bits: Array.from({ length: 6 }, (_, i) => ({ x: right, y: bitsY + 60 + i * 58, w: col, h: 58 })),
+        bio: { x, y: P ? y + 708 : y + 356, w: col, h: 106 },
+    };
+}
+
+/** 舊內容等比放進分頁：寬度撐滿，太高就上下捲 */
+export function embedRect(L: GeneralDetailLayout): PickerRect {
+    return { x: L.panel.x + 10, y: L.panel.y + 10, w: L.panel.w - 20, h: L.panel.h - 20 };
 }
 
 export interface StarUpRects { stars: PickerRect; cards: PickerRect; bar: PickerRect; line: PickerRect; head: PickerRect; steps: PickerRect[]; use: PickerRect }
@@ -195,7 +224,7 @@ export function lifeRects(L: GeneralDetailLayout): { cells: PickerRect[]; note: 
     return { cells, note: { x, y, w: w - 230, h: 80 }, pager: { x: x + w - 210, y: y + 10, w: 210, h: 58 } };
 }
 
-export interface BondRects { head: PickerRect; value: PickerRect; bar: PickerRect; hint: PickerRect; others: PickerRect; pager: PickerRect; cells: PickerRect[]; empty: PickerRect }
+export interface BondRects { head: PickerRect; value: PickerRect; bar: PickerRect; hint: PickerRect; others: PickerRect; pager: PickerRect; all: PickerRect; cells: PickerRect[]; empty: PickerRect }
 export function bondRects(L: GeneralDetailLayout): BondRects {
     const { x, w } = inside(L);
     const y = L.panel.y;
@@ -206,7 +235,8 @@ export function bondRects(L: GeneralDetailLayout): BondRects {
         head: { x, y: y + 18, w: w * 0.45, h: 54 },
         value: { x: x + w * 0.45, y: y + 18, w: w * 0.55, h: 54 },
         bar: { x, y: y + 80, w, h: 26 },
-        hint: { x, y: y + 112, w, h: 42 },
+        hint: { x, y: y + 112, w: w - 290, h: 42 },
+        all: { x: x + w - 270, y: y + 106, w: 270, h: 48 },
         others: { x, y: y + others, w: w - 230, h: 52 },
         pager: { x: x + w - 210, y: y + others - 4, w: 210, h: 58 },
         cells,
@@ -215,11 +245,11 @@ export function bondRects(L: GeneralDetailLayout): BondRects {
 }
 
 export interface PopupRects { box: PickerRect; title: PickerRect; left: PickerRect; right: PickerRect; relation: PickerRect; body: PickerRect; close: PickerRect; go: PickerRect; wide: PickerRect }
-/** 中間的小視窗：標題、兩個頭像夾關係名（看招式時沒有）、說明、按鈕 */
-export function popupRects(L: GeneralDetailLayout, faces: boolean): PopupRects {
+/** 中間的小視窗：標題、兩個頭像夾關係名（看招式時沒有）、說明、按鈕；long 是看生平長文 */
+export function popupRects(L: GeneralDetailLayout, faces: boolean, long = false): PopupRects {
     const P = L.portrait;
     const w = P ? L.w - 56 : 880;
-    const h = faces ? (P ? 600 : 586) : 460;
+    const h = faces ? (P ? 600 : 586) : long ? (P ? 1080 : 780) : 460;
     const x = (L.w - w) / 2;
     const y = (L.h - h) / 2;
     const face = P ? 168 : 152;

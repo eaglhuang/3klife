@@ -9,6 +9,7 @@
   "ui.academy.shop.price": "{0} pts",
   "ui.academy.shop.orig": "Was {0} pts",
   "ui.academy.shop.discount_tag": "{0}% off",
+  "ui.academy.shop.hint_tag": "Hint Lv{0} (-{1}%)",
   "ui.academy.shop.buy_btn": "Learn",
   "ui.academy.shop.upgrade_btn": "Upgrade",
   "ui.academy.shop.facility_name": "School hall (now level {0})",

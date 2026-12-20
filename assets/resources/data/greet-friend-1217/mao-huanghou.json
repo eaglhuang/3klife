@@ -1,0 +1,13 @@
+{
+ "schema": "greet.v1",
+ "generalId": "mao-huanghou",
+ "lines": {
+  "greet_friend": [
+   "老朋友，看到你真好，心裡踏實多了。",
+   "你來啦？趁我還坐在這位子上，陪我說說話。"
+  ],
+  "greet_friend_busy": [
+   "不打擾你了，路上小心。"
+  ]
+ }
+}

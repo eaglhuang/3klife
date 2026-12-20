@@ -1,0 +1,12 @@
+{
+ "schema": "greet.v1",
+ "generalId": "zhong-hui",
+ "lines": {
+  "greet_friend": [],
+  "greet_friend_busy": [
+   "看你忙，我就不打擾了，點個頭。",
+   "你先忙，改天再聊，我也還有一堆事。",
+   "嗯，你忙你的，我路過而已。"
+  ]
+ }
+}

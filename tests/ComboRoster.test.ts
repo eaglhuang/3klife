@@ -9,7 +9,7 @@ import {
     combosOfTally, comboHandSources, comboRowText, listCombos, readyCombos, type ComboContext,
 } from '../assets/scripts/core/systems/ComboRoster';
 import { HistoricalPairTable } from '../assets/scripts/core/systems/HistoricalPairs';
-import { entryButtonMetrics } from '../assets/scripts/ui/components/ComboRosterPanel';
+import { entryButtonBox, entryButtonMetrics } from '../assets/scripts/ui/components/ComboRosterPanel';
 import { assert, TestSuite } from './TestRunner';
 
 const ROOT = path.resolve(__dirname, '..');
@@ -96,6 +96,13 @@ export function createComboRosterSuite(): TestSuite {
             assert.isTrue(line.includes(dict[`combo.name.${pair.id}`]) && line.includes('1.5'), lang);
         }
         assert.equals('組合奧義：苦肉火攻（威力 ×1.5）', comboUltimateLogLine(pair, (key) => key));
+    });
+
+    suite.test('直式卡片：入口鈕靠右，不壓到左側標題文字', () => {
+        const box = entryButtonBox(1080, 1920, 120);
+        assert.isTrue(box.x - box.width / 2 + 540 >= 700, '左緣在標題文字右邊');
+        assert.equals(1056, box.x + box.width / 2 + 540);
+        assert.equals(432, entryButtonBox(1080, 760, 60).width, '橫式不變');
     });
 
     return suite;

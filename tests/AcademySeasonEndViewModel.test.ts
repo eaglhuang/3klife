@@ -96,9 +96,9 @@ export function createAcademySeasonEndViewModelSuite(): TestSuite {
         assert.isFalse(row.affordable, '奧義不可買');
     });
 
-    suite.test('提示折扣反映在價格：提示級數越高，學費越低，且等於手算折扣值（30 → 27 / 18）', () => {
+    suite.test('提示折扣反映在價格：提示級數越高，學費越低，且等於手算折扣值（30 → 27 / 15）', () => {
         // 手算：medium 基礎 30 × Lv1 倍率 1.0 = 30；已買 0 次 → 30。
-        // Lv1 折扣 10%：30 × (100 − 10) / 100 = 27；Lv5 折扣 40%：30 × (100 − 40) / 100 = 18。
+        // Lv1 折扣 10%：30 × (100 − 10) / 100 = 27；Lv5 折扣 50%：30 × (100 − 50) / 100 = 15。
         const vm = buildSeasonEndViewModel({
             ledger: createLedger(1000),
             purchasesThisSeason: 0,
@@ -112,7 +112,7 @@ export function createAcademySeasonEndViewModelSuite(): TestSuite {
         });
         assert.equals(30, vm.rows[0].price, '未提示不給折扣，價格 30');
         assert.equals(27, vm.rows[1].price, 'Lv1 提示折扣 30 × 90% = 27');
-        assert.equals(18, vm.rows[2].price, 'Lv5 提示折扣 30 × 60% = 18');
+        assert.equals(15, vm.rows[2].price, 'Lv5 提示折扣 30 × 50% = 15');
         assert.isTrue(vm.rows[2].price < vm.rows[1].price, '提示級數高者較便宜');
         assert.isTrue(vm.rows[1].price < vm.rows[0].price, '有提示者較未提示便宜');
     });

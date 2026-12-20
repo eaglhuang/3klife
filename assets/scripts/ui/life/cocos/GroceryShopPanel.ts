@@ -10,6 +10,7 @@
  */
 import { _decorator, Color, Component, Label, Node, UITransform } from 'cc';
 import type { GroceryShopController, GroceryShopOutcome, GroceryBuyRow, GroceryWorkRow } from '../../../core/economy/GroceryShopController';
+import type { GroceryBuyFilter } from '../../../core/economy/GroceryShopModel';
 import { makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 import type { Translate } from './LifePanelView';
 
@@ -30,6 +31,8 @@ const TABS: readonly GroceryTabId[] = ['buy', 'sell', 'practice'];
 export interface GroceryShopPanelDeps {
     readonly t: Translate;
     readonly controller: GroceryShopController;
+    /** 買的品項篩選（例如茶館只給 tea 標籤）；未給＝全部上架品項 */
+    readonly buyFilter?: GroceryBuyFilter;
     /** 作品顯示名（呼叫端用 workDisplayName 算） */
     readonly workName: (uid: string, recipeId: string, quality: string) => string;
     /** 練手藝：呼叫端開 LifeSkillPracticePanel（game: 'timing', skillId: 'tofu'） */
@@ -147,7 +150,7 @@ export class GroceryShopPanel extends Component {
 
     private renderBuy(): void {
         const t = this.deps.t;
-        const rows: GroceryBuyRow[] = this.deps.controller.buyRows();
+        const rows: GroceryBuyRow[] = this.deps.controller.buyRows(this.deps.buyFilter);
         rows.forEach((r, i) => {
             const row = this.rowAt(i);
             row.name.string = r.special ? `${t(r.nameKey)}  【${t('life.grocery.tag.special')}】` : t(r.nameKey);

@@ -13,8 +13,8 @@
 4. **驗證**（`ServerGacha.planServerRoll`，純函式）：配表版本查不到 E703；找不到獎池 E320；池不收 gems 回 E105（請在本機抽）；`count` 不是 1～10 的整數 E324；池沒有 gems 價格 E105。
 5. **先算後扣**：用伺服器產生的 32 bytes 隨機種子與伺服器保底跑 `rollPool`，算好結果後才扣 gems；餘額不足回 E301，什麼都不寫。
 6. **寫入**：扣款成功才寫回 `reward_pity` 與抽取紀錄 `server_grant`。同一個 `grantKey` 用過回錯；同一個 `idemKey` 重送回原結果（idempotency 表）。
-7. **回傳**：`{ grantKey, poolId, count, spent: { gems }, items[{ entryId, tier, effect }], pities, counters, tallies, balance: { gems } }`，並附 `/gachaWallet/gems` 的 delta。`counters` 是本池抽後的保底、累計、已兌換計數（PROG-2-12531），客戶端照它鏡像。
-8. **限定池**（PROG-2-12531）：本期焦點由伺服器時間算（第 11.1 節），客戶端不能指定；還沒到輪替起算時刻回 E322。
+7. **回傳**：`{ grantKey, poolId, count, spent: { gems }, items[{ entryId, tier, effect }], pities, counters, tallies, balance: { gems } }`，並附 `/gachaWallet/gems` 的 delta。`counters` 是本池抽後的保底、累計、已兌換計數（PROG-2-12541），客戶端照它鏡像。
+8. **限定池**（PROG-2-12541）：本期焦點由伺服器時間算（第 11.1 節），客戶端不能指定；還沒到輪替起算時刻回 E322。
 
 遊戲端（PROG-2-12528）：
 
@@ -39,6 +39,6 @@ PlayerAuthority（每位玩家一個 Durable Object）新增兩張表：
 
 ## 7. 對舊紀錄的影響
 
-1. 拆池前的舊保底存檔由一次性轉換 `migrateLegacyPity` 搬進本機：名將池進 `POOL_GENERAL_MAIN`；**紅顏池進 `POOL_HEROINE`**（`legacyPityPools` 覆蓋 `legacyPoolIds`，2026-12-20 裁定，PROG-2-12532），第一次用靈玉抽紅顏池前再交給伺服器（第 11.3 節），不歸零。
+1. 拆池前的舊保底存檔由一次性轉換 `migrateLegacyPity` 搬進本機：名將池進 `POOL_GENERAL_MAIN`；**紅顏池進 `POOL_HEROINE`**（`legacyPityPools` 覆蓋 `legacyPoolIds`，2026-12-20 裁定，PROG-2-12542），第一次用靈玉抽紅顏池前再交給伺服器（第 11.3 節），不歸零。
 2. 名將 gems 池與限定池的保底與累計**從 0 開始**，由伺服器算。
 3. 拆池前的 gems 抽取都在本機發生，伺服器沒有紀錄，`server_grant` 只從上線後開始記。

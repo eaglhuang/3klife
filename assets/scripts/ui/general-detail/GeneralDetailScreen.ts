@@ -1,14 +1,14 @@
-// @spec-source → 武將人物介面規格書.md (doc_ui_0012)；武將詳情新畫面（PROG-2-12426）
+// @spec-source → 武將人物介面規格書.md (doc_ui_0012)；武將詳情新畫面（PROG-2-12426、PROG-2-12473）
 /**
- * GeneralDetailScreen — 武將詳情新畫面：總覽、升星、星階、技能（戰法／生活技能）、關係，加上一個小視窗。
+ * GeneralDetailScreen — 武將詳情新畫面：五個分頁（能力、技能、裝備、關係、故事），加上升星、星階兩頁與一個小視窗。
  *
  * 只管畫和回報點擊；內容由 GeneralDetailModel 算好，送禮、點亮、換人由呼叫端做完後再呼叫 refresh()。
- * 能力、裝備、兵種三個分頁還在舊畫面，點了交給呼叫端開。
+ * 裝備頁的內容是舊畫面的 ContentSlot，由呼叫端 attachEmbed() 放進來，離開分頁時 detachEmbed() 還回去。
  * 節點只建一次，重畫時只換內容；背景走大圖快取，立繪和技能小圖換掉或關閉時放開。
  *
  * Unity 對照：一個全螢幕 Panel 的 View 腳本。
  */
-import { BlockInputEvents, Graphics, Label, Node, resources, Sprite, SpriteFrame, Texture2D } from 'cc';
+import { BlockInputEvents, Graphics, Label, Mask, Node, resources, ScrollView, Sprite, SpriteFrame, Texture2D, UITransform, Vec3 } from 'cc';
 import type { BigImageHandle } from '../../core/bigimage/BigImageCache';
 import { getBigImageCache } from '../../core/bigimage/BigImageLoaderCc';
 import { hasSkillPopupArt, skillPopupArtTexturePath } from '../../core/life/LifeSkillArtPaths';
@@ -17,18 +17,18 @@ import { GeneralRingAvatar } from '../components/GeneralRingAvatar';
 import type { PickerRect } from '../core/GeneralPickerLayout';
 import { C, hex, MissionSceneArt, MissionScreenBase } from '../mission/MissionScreenBase';
 import {
-    bondRects, CARDS_PER_PAGE, generalDetailLayout, lifeRects, moveColumns, MOVES_PER_PAGE, overviewRects, popupRects, skillSwitchRects, stageRects, starUpRects,
+    bondRects, CARDS_PER_PAGE, embedRect, generalDetailLayout, lifeRects, moveColumns, MOVES_PER_PAGE, popupRects, skillSwitchRects, stageRects, starUpRects,
+    statsRects, storyRects,
     type GeneralDetailLayout, type MoveColumn,
 } from './GeneralDetailLayout';
 import {
-    buildBonds, buildHead, buildLife, buildOverview, buildSkills, buildStage, buildStarUp, pageOf,
+    buildBonds, buildHead, buildLife, buildSkills, buildStage, buildStarUp, buildStats, buildStory, pageOf,
     type BondRow, type GeneralDetailContext, type KeyValue, type MoveView, type StepTone,
 } from './GeneralDetailModel';
 import { generalDetailText, type GeneralDetailTextId } from './GeneralDetailUxText';
 
-export type GeneralDetailPage = 'overview' | 'star' | 'stage' | 'skills' | 'life' | 'bonds';
-/** 還在舊畫面的分頁 */
-export type GeneralDetailOtherTab = 'stats' | 'gear' | 'troops';
+/** 分頁：stats 能力、skills 技能（life 是技能裡的生活技能）、gear 裝備、bonds 關係、story 故事；star、stage 是升星、星階 */
+export type GeneralDetailPage = 'stats' | 'skills' | 'life' | 'gear' | 'bonds' | 'story' | 'star' | 'stage';
 
 export interface GeneralDetailHandlers {
     onBack(): void;
@@ -36,29 +36,32 @@ export interface GeneralDetailHandlers {
     onCycle(step: -1 | 1): void;
     /** 改看另一位（關係小視窗的金鈕） */
     onLookAt(generalId: string): void;
-    onOtherTab(tab: GeneralDetailOtherTab): void;
+    /** 換了分頁；裝備頁要在這裡把舊內容接進來 */
+    onPageChange(page: GeneralDetailPage, prev: GeneralDetailPage): void;
     onMore(): void;
     onGift(generalId: string): void;
     onGacha(): void;
     /** 點亮下一階；等待期間不收第二次點擊，做完自動重畫 */
     onAwaken(generalId: string): void | Promise<unknown>;
+    /** 關係頁入口鈕：開「武將詳情・關係」獨立頁 */
+    onOpenRelations?(): void;
 }
 
-type Popup = { kind: 'bond'; row: BondRow } | { kind: 'move'; move: MoveView };
+type Popup = { kind: 'bond'; row: BondRow } | { kind: 'move'; move: MoveView } | { kind: 'bio'; text: string };
 
-const TABS: ReadonlyArray<{ id: GeneralDetailTextId; page?: GeneralDetailPage; other?: GeneralDetailOtherTab }> = [
-    { id: 'tab_overview', page: 'overview' },
-    { id: 'tab_stats', other: 'stats' },
+const TABS: ReadonlyArray<{ id: GeneralDetailTextId; page: GeneralDetailPage }> = [
+    { id: 'tab_stats', page: 'stats' },
     { id: 'tab_skills', page: 'skills' },
-    { id: 'tab_gear', other: 'gear' },
-    { id: 'tab_troops', other: 'troops' },
+    { id: 'tab_gear', page: 'gear' },
     { id: 'tab_bonds', page: 'bonds' },
+    { id: 'tab_story', page: 'story' },
 ];
 /** 選中的分頁：米色底、深色字 */
 const PICKED = '#f1dcae';
 const BAR_FILL = '#e0a84a';
 const STAR_OFF = '#7d6a4c';
 const DIM_TEXT = '#8f7a58';
+const noop = (): void => undefined;
 
 /** 一格技能小圖；png 的 meta 是 texture 型別，要載 Texture2D 再包成 SpriteFrame */
 class SkillIcon {
@@ -88,6 +91,9 @@ class SkillIcon {
     }
 }
 
+/** 裝備頁接進來的舊節點，離開時要還原到原位 */
+interface EmbedHome { node: Node; parent: Node; index: number; scale: Vec3; position: Vec3; anchor: { x: number; y: number } }
+
 export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> {
     private readonly _scene: MissionSceneArt;
     private readonly _figure: Sprite;
@@ -100,9 +106,14 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
     private readonly _pop: Node;
     private readonly _popInk: Graphics;
     private readonly _popFaces: GeneralRingAvatar[];
+    /** 裝備頁的容器：捲動＋遮罩；內容是接進來的舊節點 */
+    private readonly _embedScroll: Node;
+    private readonly _embedView: Node;
+    private readonly _embedContent: Node;
+    private _embedded: EmbedHome | null = null;
     private _context: (() => GeneralDetailContext | null) | null = null;
     private _handlers: GeneralDetailHandlers | null = null;
-    private _page: GeneralDetailPage = 'overview';
+    private _page: GeneralDetailPage = 'stats';
     private _popup: Popup | null = null;
     /** 各清單看到第幾頁 */
     private readonly _pages = { tactics: 0, ultimates: 0, life: 0, bonds: 0 };
@@ -122,10 +133,27 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         this._popInk = this._child('Bg', this._pop).addComponent(Graphics);
         this._popFaces = ['Left', 'Right'].map((name) => new GeneralRingAvatar(this._pop, 152, name));
         this._pop.active = false;
+
+        this._embedScroll = this._child('EmbedScroll', this._root);
+        this._embedScroll.addComponent(ScrollView);
+        this._embedView = this._child('EmbedView', this._embedScroll);
+        this._embedView.addComponent(Mask).type = Mask.Type.RECT;
+        this._embedContent = this._child('EmbedContent', this._embedView);
+        this._embedContent.getComponent(UITransform)!.setAnchorPoint(0.5, 1);
+        const scroll = this._embedScroll.getComponent(ScrollView)!;
+        scroll.content = this._embedContent;
+        scroll.vertical = true;
+        scroll.horizontal = false;
+        this._embedScroll.active = false;
+    }
+
+    /** 現在停在哪一頁（裝備頁的呼叫端要先看這個，免得接到已經離開的頁） */
+    public get page(): GeneralDetailPage {
+        return this._page;
     }
 
     /** context 每次重畫都會再呼叫一次，拿到最新的武將；回 null 代表人不在了，畫面關掉 */
-    public show(context: () => GeneralDetailContext | null, handlers: GeneralDetailHandlers, page: GeneralDetailPage = 'overview'): boolean {
+    public show(context: () => GeneralDetailContext | null, handlers: GeneralDetailHandlers, page: GeneralDetailPage = 'stats'): boolean {
         this._context = context;
         this._handlers = handlers;
         this._busy = false;
@@ -150,6 +178,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
 
     public close(): void {
         if (!this.node.active) return;
+        this.detachEmbed();
         this._popup = null;
         for (const face of this._faces.concat(this._popFaces)) face.clear();
         for (const icon of this._icons) icon.clear();
@@ -157,7 +186,43 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         this._scene.release();
         this._context = null;
         this._handlers = null;
+        this._embedScroll.active = false;
         this._hide();
+    }
+
+    /**
+     * 把舊的內容節點（裝備頁）接進分頁：寬度撐滿、太高就上下捲。
+     * 只在裝備頁有效；離開分頁或關畫面時會自動還原。
+     */
+    public attachEmbed(node: Node): boolean {
+        if (!node.isValid || this._page !== 'gear' || !this.node.active) return false;
+        this.detachEmbed();
+        const ui = node.getComponent(UITransform);
+        const parent = node.parent;
+        if (!ui || !parent) return false;
+        this._embedded = {
+            node, parent, index: node.getSiblingIndex(), scale: node.scale.clone(), position: node.position.clone(),
+            anchor: { x: ui.anchorPoint.x, y: ui.anchorPoint.y },
+        };
+        ui.setAnchorPoint(0.5, 1);
+        node.setParent(this._embedContent, false);
+        node.active = true;
+        this._fitEmbed(this._layout);
+        return true;
+    }
+
+    /** 還原接進來的舊節點到原來的父節點與順序 */
+    public detachEmbed(): void {
+        const home = this._embedded;
+        if (!home) return;
+        this._embedded = null;
+        if (home.node.isValid && home.parent.isValid) {
+            home.node.setParent(home.parent, false);
+            home.node.setSiblingIndex(home.index);
+            home.node.setScale(home.scale);
+            home.node.setPosition(home.position);
+            home.node.getComponent(UITransform)?.setAnchorPoint(home.anchor.x, home.anchor.y);
+        }
     }
 
     protected _onResize(): void {
@@ -165,10 +230,13 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
     }
 
     private _go(page: GeneralDetailPage): void {
+        const prev = this._page;
         this._page = page;
         this._popup = null;
         this._pages.tactics = this._pages.ultimates = this._pages.life = this._pages.bonds = 0;
+        if (prev === 'gear' && page !== 'gear') this.detachEmbed();
         this.refresh();
+        if (prev !== page) this._handlers?.onPageChange(page, prev);
     }
 
     private _open(popup: Popup | null): void {
@@ -194,9 +262,9 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
     }
 
     private _render(ctx: GeneralDetailContext): void {
-        // 子嗣沒有升星頁，換人換到子嗣時回總覽
+        // 子嗣沒有升星頁，換人換到子嗣時回能力頁
         const starUp = this._page === 'star' ? buildStarUp(ctx) : null;
-        if (this._page === 'star' && !starUp) this._page = 'overview';
+        if (this._page === 'star' && !starUp) this._page = 'stats';
         const L = this._beginPage(generalDetailLayout);
         this._clearItems();
         this._front.clear();
@@ -204,6 +272,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         this._layer = this._root;
         for (const face of this._faces) face.node.active = false;
         for (const icon of this._icons) icon.sprite.node.active = false;
+        this._embedScroll.active = this._page === 'gear';
 
         this._place(this._scene.node, L.art);
         this._scene.render('gov_hall', L.art.w, L.art.h, 0, 0, 110);
@@ -223,31 +292,34 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         this._panel(body, 22, '#291910', C.edge);
 
         if (starUp) {
-            this._head(L, t('back_to', name), t('star_title'), starUp.sub, () => this._go('overview'));
+            this._head(L, t('back_to', name), t('star_title'), starUp.sub, () => this._go('stats'));
             this._renderStarUp(L, starUp, t);
         } else if (this._page === 'stage') {
             const stage = buildStage(ctx);
             const fromStar = buildStarUp(ctx) !== null;
-            this._head(L, t('back_to', fromStar ? t('star_title') : name), t('stage_title'), stage.sub, () => this._go(fromStar ? 'star' : 'overview'));
+            this._head(L, t('back_to', fromStar ? t('star_title') : name), t('stage_title'), stage.sub, () => this._go(fromStar ? 'star' : 'stats'));
             this._renderStage(L, stage, ctx.general.id);
         } else {
             this._head(L, t('back_roster'), head.name, head.sub, () => this._handlers?.onBack());
-            this._panel(L.nth, 10, C.cell);
-            this._text('nth', head.nthText, L.nth, 28, C.title, 'center', true);
+            if (head.nthText) {
+                this._panel(L.nth, 10, C.cell);
+                this._text('nth', head.nthText, L.nth, 28, C.title, 'center', true);
+            } else {
+                this._hot('nth', null, noop);
+            }
             this._button('prev', head.canCycle ? L.prev : null, { label: '‹', size: 52, kind: 'dark', press: () => this._switchTo(() => this._handlers?.onCycle(-1)) });
             this._button('next', head.canCycle ? L.next : null, { label: '›', size: 52, kind: 'dark', press: () => this._switchTo(() => this._handlers?.onCycle(1)) });
+            this._renderTags(L, ctx, head.tags);
             TABS.forEach((tab, i) => {
                 const on = tab.page === this._page || (tab.page === 'skills' && this._page === 'life');
-                this._pick(`tab${i}`, L.tabs[i], t(tab.id), on, () => {
-                    if (tab.page) this._go(tab.page);
-                    else this._handlers?.onOtherTab(tab.other!);
-                });
+                this._pick(`tab${i}`, L.tabs[i], t(tab.id), on, () => this._go(tab.page));
             });
-            const gift = this._page === 'overview' || this._page === 'bonds';
-            this._button('more', gift ? L.more : L.wide, { label: t('more'), size: 36, kind: 'dark', press: () => this._handlers?.onMore() });
-            this._button('gift', gift ? L.main : null, { label: t('gift', name), size: 42, kind: 'gold', press: () => this._handlers?.onGift(ctx.general.id) });
-            if (this._page === 'overview') this._renderOverview(L, ctx, t);
+            this._button('more', L.more, { label: t('more'), size: 36, kind: 'dark', press: () => this._handlers?.onMore() });
+            this._button('gift', L.main, { label: t('gift', name), size: 42, kind: 'gold', press: () => this._handlers?.onGift(ctx.general.id) });
+            if (this._page === 'stats') this._renderStats(L, ctx, t);
             else if (this._page === 'bonds') this._renderBonds(L, ctx, t);
+            else if (this._page === 'story') this._renderStory(L, ctx, t);
+            else if (this._page === 'gear') this._fitEmbed(L);
             else {
                 skillSwitchRects(L).forEach((r, i) => {
                     const page = i === 0 ? 'skills' : 'life';
@@ -266,29 +338,53 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         this._text('sub', sub, L.sub, 30, C.sub, 'left');
     }
 
-    private _renderOverview(L: GeneralDetailLayout, ctx: GeneralDetailContext, t: (id: GeneralDetailTextId, ...args: Array<string | number>) => string): void {
-        const view = buildOverview(ctx);
-        const R = overviewRects(L, !!view.star);
-        if (view.star && R.star) {
-            const r = R.star;
-            this._card(r);
-            this._stars({ x: r.x + 26, y: r.y, w: 230, h: r.h }, view.star.stars);
-            this._text('cards', view.star.cardsText, { x: r.x + r.w - 440, y: r.y, w: 240, h: r.h }, 30, C.title, 'right');
-            this._text('seeStar', t('see_star'), { x: r.x + r.w - 186, y: r.y, w: 164, h: r.h }, 30, C.accent, 'right');
-            this._hot('star', r, () => this._go('star'));
+    /** 頭部的稀有度、將階小牌；將階能升星時點了去升星頁 */
+    private _renderTags(L: GeneralDetailLayout, ctx: GeneralDetailContext, tags: [string, string]): void {
+        const canStar = buildStarUp(ctx) !== null;
+        this._tag('tagRarity', L.tags[0], tags[0], null);
+        this._tag('tagRank', L.tags[1], canStar ? `${tags[1]} ›` : tags[1], canStar ? () => this._go('star') : null);
+    }
+
+    private _tag(name: string, r: PickerRect, text: string, press: (() => void) | null): void {
+        this._panel(r, 16, '#2c1c13', press ? C.goldEdge : C.edge);
+        this._text(name, text, { x: r.x + 8, y: r.y, w: r.w - 16, h: r.h }, 32, C.title, 'center', true);
+        this._hot(name, press ? r : null, press ?? noop);
+    }
+
+    /** 能力：六項一行一項，最後是兵種適性（沒有資料就不畫） */
+    private _renderStats(L: GeneralDetailLayout, ctx: GeneralDetailContext, t: (id: GeneralDetailTextId, ...args: Array<string | number>) => string): void {
+        const view = buildStats(ctx);
+        const R = statsRects(L);
+        view.stats.forEach((row, i) => this._fact(`stat${i}`, row, R.stats[i]));
+        if (view.troopsText) this._paragraph('troops', t('troops_line', view.troopsText), R.troops, 36, C.accent, 'left');
+    }
+
+    /** 故事：聽說、六格小故事（沒開的寫還沒解鎖）、生平（點開看全文） */
+    private _renderStory(L: GeneralDetailLayout, ctx: GeneralDetailContext, t: (id: GeneralDetailTextId, ...args: Array<string | number>) => string): void {
+        const view = buildStory(ctx);
+        const R = storyRects(L);
+        if (view.rumor) {
+            this._text('rumorHead', t('rumor'), R.rumorHead, 38, C.accent, 'left', true);
+            this._card(R.rumor);
+            this._paragraph('rumor', view.rumor, { x: R.rumor.x + 24, y: R.rumor.y + 12, w: R.rumor.w - 48, h: R.rumor.h - 24 }, 32, C.title, 'left');
         }
-        view.facts.forEach((fact, i) => this._fact(`fact${i}`, fact, R.facts[i]));
-        this._paragraph('quip', view.quip, R.quip, 32, C.title, 'left');
-        const r = R.closest;
-        this._card(r);
-        const { id, text } = view.closest;
-        const size = r.h - 24;
-        const left = id ? size + 36 : 26;
-        if (id) this._face(this._faces[0], id, { x: r.x + 18, y: r.y + 12, w: size, h: size });
-        this._text('closest', t('closest'), { x: r.x + left, y: r.y + 10, w: r.w - left - 210, h: r.h / 2 - 8 }, 33, C.title, 'left', true);
-        this._text('closestWho', text, { x: r.x + left, y: r.y + r.h / 2, w: r.w - left - 210, h: r.h / 2 - 10 }, 30, C.sub, 'left');
-        this._text('seeBonds', t('see_bonds'), { x: r.x + r.w - 196, y: r.y, w: 174, h: r.h }, 31, C.accent, 'right');
-        this._hot('closest', r, () => this._go('bonds'));
+        this._text('bitsHead', t('bits'), R.bitsHead, 38, C.accent, 'left', true);
+        if (view.progress) this._text('progress', view.progress, R.progress, 30, C.sub, 'right');
+        view.bits.forEach((bit, i) => {
+            const r = R.bits[i];
+            this._card(r);
+            this._paragraph(`bit${i}`, bit.open ? bit.text : t('bit_locked'), { x: r.x + 24, y: r.y + 6, w: r.w - 48, h: r.h - 12 }, 30, bit.open ? C.title : C.sub, 'left');
+        });
+        if (view.bio) {
+            const r = R.bio;
+            this._card(r);
+            this._text('bioHead', t('bio'), { x: r.x + 24, y: r.y + 8, w: r.w * 0.5, h: 40 }, 32, C.accent, 'left', true);
+            this._text('bioMore', t('read'), { x: r.x + r.w - 200, y: r.y + 8, w: 176, h: 40 }, 28, C.accent, 'right');
+            this._paragraph('bio', view.bio, { x: r.x + 24, y: r.y + 50, w: r.w - 48, h: r.h - 60 }, 28, C.title, 'left');
+            this._hot('bio', r, () => this._open({ kind: 'bio', text: view.bio }));
+        } else {
+            this._hot('bio', null, noop);
+        }
     }
 
     private _renderStarUp(L: GeneralDetailLayout, view: NonNullable<ReturnType<typeof buildStarUp>>, t: (id: GeneralDetailTextId) => string): void {
@@ -412,6 +508,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
             this._text(`bondC${i}`, `${item.relation} ›`, { x: r.x + r.w - 180, y: r.y, w: 158, h: r.h }, 31, C.accent, 'right');
             this._hot(`bond${i}`, r, () => this._open({ kind: 'bond', row: item }));
         });
+        this._button('bondsAll', R.all, { label: t('bonds_all'), size: 30, kind: 'dark', press: () => this._handlers?.onOpenRelations?.() });
         if (view.rows.length > 0) return;
         const r = R.empty;
         this._card(r);
@@ -427,7 +524,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
             return;
         }
         const bond = popup.kind === 'bond' ? popup.row : null;
-        const R = popupRects(L, !!bond);
+        const R = popupRects(L, !!bond, popup.kind === 'bio');
         this._place(this._pop, { x: 0, y: 0, w: L.w, h: L.h });
         // 這頁後來才建的文字和按鈕會排在小視窗前面，所以每次都抬到最上層
         this._pop.setSiblingIndex(this._root.children.length - 1);
@@ -449,6 +546,9 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         } else if (popup.kind === 'move') {
             this._text('popTitle', popup.move.name, R.title, 42, C.accent, 'center', true);
             this._paragraph('popMove', popup.move.full, R.body, 34, C.title, 'left');
+        } else if (popup.kind === 'bio') {
+            this._text('popTitle', t('bio'), R.title, 42, C.accent, 'center', true);
+            this._paragraph('popBio', popup.text, R.body, 32, C.title, 'left');
         }
         const canGo = !!bond?.canOpen;
         this._button('popClose', canGo ? R.close : R.wide, { label: t('close'), size: 36, kind: 'dark', press: () => this._open(null) });
@@ -458,6 +558,26 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         });
         this._layer = this._root;
         this._ink = this._front;
+    }
+
+    /** 裝備頁的容器：寬度撐滿、高度不夠就捲；接進來的內容等比放大 */
+    private _fitEmbed(L: GeneralDetailLayout): void {
+        const r = embedRect(L);
+        this._embedScroll.active = true;
+        this._place(this._embedScroll, r);
+        this._embedView.setPosition(0, 0, 0);
+        this._embedView.getComponent(UITransform)!.setContentSize(r.w, r.h);
+        let height = r.h;
+        const home = this._embedded;
+        if (home?.node.isValid) {
+            const ui = home.node.getComponent(UITransform)!;
+            const s = r.w / (ui.width || r.w);
+            home.node.setScale(s, s, 1);
+            home.node.setPosition(0, 0, 0);
+            height = Math.max(r.h, (ui.height || r.h) * s);
+        }
+        this._embedContent.getComponent(UITransform)!.setContentSize(r.w, height);
+        this._embedContent.setPosition(0, r.h / 2, 0);
     }
 
     // ── 小零件 ──

@@ -99,9 +99,9 @@ export function createAcademyBudgetDraftConsistencySuite(): TestSuite {
         }
     });
 
-    suite.test('師承提示折扣覆蓋 Lv1～5（版本 C：10／20／30／35／40），皆為 1～99 的整數且遞增', () => {
+    suite.test('師承提示折扣覆蓋 Lv1～5（版本 C：10／20／30／40／50），皆為 1～99 的整數且遞增', () => {
         const hint = loadSkillPointsJson().hintDiscountByLevel;
-        const expected = [10, 20, 30, 35, 40];
+        const expected = [10, 20, 30, 40, 50];
         let prev = 0;
         for (let lv = 1; lv <= 5; lv++) {
             const pct = hint[String(lv)];

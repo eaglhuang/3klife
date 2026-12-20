@@ -1,0 +1,13 @@
+{
+ "schema": "greet.v1",
+ "generalId": "zhen-jiang",
+ "lines": {
+  "greet_friend": [
+   "路上遇到你真巧，快過來坐坐，喝口熱茶。"
+  ],
+  "greet_friend_busy": [
+   "你先忙，改天我再帶針線活來找你聊。",
+   "嗯，我路過而已，你忙你的，保重啊。"
+  ]
+ }
+}

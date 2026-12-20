@@ -1,0 +1,6 @@
+{
+  "task": "battle-rotate-siege-cost-1217",
+  "requests": [
+    { "key": "battle.rotate.siege_cost", "zhTW": "攻城已扣主將壽命，先不打也不會退回", "screen": "battle", "maxWidth": 20, "note": "轉橫提醒頁，只有攻城戰顯示：進場前已扣主將壽命，按「先不打」不退。" }
+  ]
+}

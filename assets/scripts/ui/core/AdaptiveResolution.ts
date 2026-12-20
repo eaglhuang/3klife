@@ -14,8 +14,31 @@ export function pickResolutionPolicy(frameWidth: number, frameHeight: number, de
         : ResolutionPolicy.FIXED_HEIGHT;
 }
 
+/**
+ * 戰場直屏攝影機方案：戰場開著時強制 FIXED_HEIGHT（高度同橫屏、寬度超出由攝影機平移）。
+ * 只在戰場開啟期間生效；離開戰場還原，橫屏與其他畫面不受影響。
+ */
+export function resolveResolutionPolicy(
+    frameWidth: number,
+    frameHeight: number,
+    designWidth: number,
+    designHeight: number,
+    battleFixedHeight: boolean,
+): number {
+    if (battleFixedHeight) return ResolutionPolicy.FIXED_HEIGHT;
+    return pickResolutionPolicy(frameWidth, frameHeight, designWidth, designHeight);
+}
+
 let installed = false;
 let currentPolicy: number | null = null;
+let battleFixedHeight = false;
+let applyNow: (() => void) | null = null;
+
+/** 戰場開始／離開時呼叫；已安裝時立即重套策略 */
+export function setBattleFixedHeightPolicy(on: boolean): void {
+    battleFixedHeight = on;
+    applyNow?.();
+}
 
 /** 安裝一次即可；之後視窗縮放時自動重選策略（只在策略真的改變時才重設，避免 resize 迴圈） */
 export function installAdaptiveResolution(): void {
@@ -24,11 +47,12 @@ export function installAdaptiveResolution(): void {
     const apply = (): void => {
         const frame = view.getFrameSize();
         const design = view.getDesignResolutionSize();
-        const next = pickResolutionPolicy(frame.width, frame.height, design.width, design.height);
+        const next = resolveResolutionPolicy(frame.width, frame.height, design.width, design.height, battleFixedHeight);
         if (next === currentPolicy) return;
         currentPolicy = next;
         view.setResolutionPolicy(next);
     };
+    applyNow = apply;
     apply();
     view.on('canvas-resize', apply);
 }

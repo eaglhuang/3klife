@@ -1,0 +1,22 @@
+{
+  "schema": "street-passerby-talk.v1",
+  "note": "市井大街路人的職業與說話設定。segments 由左到右把整條街切成五段（to＝段尾，0～1），路人依固定位置落在哪一段，輪流拿該段的職業，之後不變。glyph 是圓牌上的一個字。",
+  "maxBubbles": 2,
+  "recentLimit": 3,
+  "maxLoadedFiles": 4,
+  "chatterSec": [5, 9],
+  "showSec": { "base": 2.5, "perChar": 0.06, "max": 7 },
+  "fontPx": { "landscape": 28, "portrait": 30 },
+  "segments": [
+    { "venueId": "mkt_grocery", "to": 0.22, "occupations": ["street_vendor", "farmer", "porter"] },
+    { "venueId": "mkt_teahouse", "to": 0.42, "occupations": ["teahouse_keeper", "storyteller", "elder", "student"] },
+    { "venueId": "mkt_smithy", "to": 0.62, "occupations": ["blacksmith", "patrol_soldier", "gate_guard"] },
+    { "venueId": "mkt_tavern", "to": 0.81, "occupations": ["tavern_owner", "innkeeper", "fisher"] },
+    { "venueId": "mkt_pharmacy", "to": 1, "occupations": ["herb_shop", "weaver", "villager"] }
+  ],
+  "glyph": {
+    "street_vendor": "販", "farmer": "農", "porter": "挑", "teahouse_keeper": "茶", "storyteller": "說", "elder": "老", "student": "學",
+    "blacksmith": "鐵", "patrol_soldier": "巡", "gate_guard": "守", "tavern_owner": "酒", "innkeeper": "棧", "fisher": "漁",
+    "herb_shop": "藥", "weaver": "織", "villager": "民"
+  }
+}

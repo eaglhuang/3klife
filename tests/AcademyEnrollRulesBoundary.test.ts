@@ -9,6 +9,7 @@ import {
     academyEnrollRules,
     checkEnrollAge,
     configureAcademyEnrollRules,
+    enrollBlockReason,
     resetAcademyEnrollRules,
     shouldRecommendAncestor,
 } from '../assets/scripts/core/systems/nurture/AcademyEnrollRules';
@@ -122,6 +123,14 @@ export function createAcademyEnrollRulesBoundarySuite(): TestSuite {
         } finally {
             resetAcademyEnrollRules();
         }
+    });
+
+    suite.test('enrollBlockReason：未滿 15 → 缺入學令 → 缺教官 → null，依序優先', () => {
+        resetAcademyEnrollRules();
+        assert.equals('too_young', enrollBlockReason({ age: 14, tokens: 0, mentorCount: 0 }), '未滿 15 最優先');
+        assert.equals('no_token', enrollBlockReason({ age: 15, tokens: 0, mentorCount: 0 }), '滿 15 缺令先於缺教官');
+        assert.equals('no_mentor', enrollBlockReason({ age: 15, tokens: 1, mentorCount: 0 }), '有令無教官');
+        assert.equals(null, enrollBlockReason({ age: 15, tokens: 1, mentorCount: 1 }), '條件齊全回 null');
     });
 
     return suite;

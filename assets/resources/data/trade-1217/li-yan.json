@@ -1,0 +1,14 @@
+{
+ "schema": "trade.v1",
+ "generalId": "li-yan",
+ "lines": {
+  "open_shop": [],
+  "buy_goods": [
+   "這批貨我收了，帳先記著，過幾日一定補上。"
+  ],
+  "sell_goods": [],
+  "haggle": [
+   "你再加一點，不然我回頭報帳沒法交代。"
+  ]
+ }
+}

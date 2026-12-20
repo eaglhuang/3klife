@@ -128,6 +128,27 @@ export function createRelationGraphControllerSuite(): TestSuite {
         assert.equals(true, (c.peekPosition()?.x ?? 0) < c.nodes[2].x);
     });
 
+    suite.test('直屏：16 格節點與名字都在畫面內、互不相疊，簡卡不壓到任何節點', () => {
+        const c = controller(Array.from({ length: 16 }, (_, i): [string, string, string] => ['a', `g${i}`, 'SWORN']));
+        c.open('a');
+        // 節點 122 見方，下面名字 144 寬、到 46 為止
+        const box = (i: number) => { const p = c.nodePosition(i, true)!; return { l: p.x - 72, r: p.x + 72, t: p.y - 61, b: p.y + 107 }; };
+        const hit = (a: ReturnType<typeof box>, b: ReturnType<typeof box>) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
+        for (let i = 0; i < 16; i += 1) {
+            const a = box(i);
+            assert.isTrue(a.l >= -524 && a.r <= 524 && a.t >= -705 && a.b <= 705, `節點 ${i} 出界`);
+            for (let j = i + 1; j < 16; j += 1) assert.isFalse(hit(a, box(j)), `節點 ${i}、${j} 相疊`);
+        }
+        for (let i = 0; i < 16; i += 1) {
+            c.open('a');
+            c.tapNode(i);
+            const p = c.peekPosition(true)!;
+            const peek = { l: p.x - 220, r: p.x + 220, t: p.y - 135, b: p.y + 135 };
+            for (let j = 0; j < 16; j += 1) assert.isFalse(hit(peek, box(j)), `簡卡 ${i} 壓到節點 ${j}`);
+        }
+        assert.equals(c.nodes[3].x, c.nodePosition(3, false)!.x);
+    });
+
     suite.test('線段：實線一段、虛線與點線分段且不超過終點', () => {
         const from = { x: 0, y: 0 };
         const to = { x: 100, y: 0 };

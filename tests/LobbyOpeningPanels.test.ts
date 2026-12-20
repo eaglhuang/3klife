@@ -260,8 +260,9 @@ export function createLobbyOpeningPanelsSuite(): TestSuite {
         assert.equals(0, f.session.onboarding.nextIndex);
         f.click('DestinyOpeningHost', 'btnDestinyConfirm');
         await flush();
-        assert.equals(4, calls);
-        assert.equals(3, persisted);
+        // #4923：存檔失敗後重按確定只重試存檔（不重開新局），故只多一次 save 呼叫
+        assert.equals(3, calls);
+        assert.equals(2, persisted);
         assert.equals(1, f.events.filter(e => e.startsWith('beauty:')).length);
         assert.equals(13, f.session.roster.length);
         assert.isFalse(f.hosts.get('DestinyOpeningHost')!.node.active);

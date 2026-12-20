@@ -1,5 +1,5 @@
 // @spec-source → 見 docs/cross-reference-index.md
-import { installOrientationDebugHook } from '../core/OrientationManager';
+import { installOrientationAuto, installOrientationDebugHook } from '../core/OrientationManager';
 import { _decorator, Color, Component, Label, Node, UITransform, Widget } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { installUiClickSfx } from '../../core/systems/UiClickSfx';
@@ -13,7 +13,7 @@ import { currentSearch, runQaBattleEntry } from './QaBattleEntryRunner';
 import { applyQaSaveEntry } from './QaSaveEntry';
 import { installQaTime } from '../../core/systems/QaTimeController';
 import { createApiSaveExportPort } from '../../core/services/PlayerSaveExport';
-import { showSaveRecoveryNotice } from '../core/SaveRecoveryNotice';
+import { showSaveReattachedNotice, showSaveRecoveryNotice } from '../core/SaveRecoveryNotice';
 import { formatQaBattleErrors, isQaBattleRequested } from '../../core/systems/QaBattleEntry';
 import { OrientationDemoPanel } from '../dev/OrientationDemoPanel';
 
@@ -38,6 +38,7 @@ export class LoginScene extends Component {
         services().audio.preloadUiSfxClips();
         installAdaptiveResolution();
         installOrientationDebugHook(); // 僅 ?orient= 測試參數才生效，預設關閉
+        installOrientationAuto(); // 自動偵測預設開，?orient=off 可關
         ensureGlobalDevOverlay();
         // QA 慢動作／定格（PROG-2-9405）：沒有 qa* 參數時直接回傳，不改任何全域
         installQaTime(currentSearch());
@@ -140,6 +141,7 @@ export class LoginScene extends Component {
         try {
             const loaded = await createApiSaveExportPort(services().api).load();
             if (loaded.recoveredFromBackup && this.node?.isValid) showSaveRecoveryNotice(this.node);
+            else if (services().saveReattached && this.node?.isValid) showSaveReattachedNotice(this.node);
         } catch {
             // 標題畫面不因存檔檢查失敗而中斷
         }

@@ -518,7 +518,14 @@ export class UIPreviewBuilder extends Component {
         if (source.type === 'label') {
             const label = node.getComponent(Label);
             const style = source.styleSlot ? this.skinResolver.getLabelStyle(source.styleSlot) : null;
-            if (label && style) this.styleBuilder.applyLabelStyle(label, style);
+            if (label && style) {
+                this.styleBuilder.applyLabelStyle(label, style);
+                // 換色後補回直屏字級
+                if (typeof target.fontSize === 'number' && target.fontSize > 0) {
+                    label.fontSize = target.fontSize;
+                    label.lineHeight = Math.round(target.fontSize * 1.25);
+                }
+            }
         } else if (source.skinSlot) {
             // Same fallback as buildButton: gradient skins are not button skins
             const button = node.getComponent(Button);

@@ -31,9 +31,9 @@ export function grainDrift(s: { pull: number; p1: number; p2: number }, t: numbe
 
 const art: ArtPart[] = [
     { id: 'bg', slot: 'background', shape: 'craft_wall', sprite: 'life/skill-art/popups/carving', source: 'existing', fx: 0, fy: 0, fw: 1, fh: 1 },
-    { id: 'block', slot: 'target', shape: 'carving_block', source: 'vector', fx: 0.1, fy: 0.2, fw: 0.8, fh: 0.5, missingArt: '木塊（方形木料，木紋清楚）' },
+    { id: 'block', slot: 'target', shape: 'carving_block', source: 'vector', partSprite: 'life/skill-art/play/carving_block', fx: 0.1, fy: 0.2, fw: 0.8, fh: 0.5, missingArt: '木塊（方形木料，木紋清楚）' },
     { id: 'outline', slot: 'target', shape: 'outline', source: 'vector', fx: 0.2, fy: 0.27, fw: 0.6, fh: 0.36, missingArt: '淡色輪廓圖樣（鳥、花、魚三款線稿）' },
-    { id: 'blade', slot: 'tool', shape: 'chisel', source: 'vector', fx: 0.44, fy: 0.5, fw: 0.12, fh: 0.2, missingArt: '刻刀（小平口刀，Q 版）' },
+    { id: 'blade', slot: 'tool', shape: 'chisel', source: 'vector', partSprite: 'life/skill-art/play/chisel', fx: 0.44, fy: 0.5, fw: 0.12, fh: 0.2, missingArt: '刻刀（小平口刀，Q 版）' },
     { id: 'chips', slot: 'feedback', shape: 'wood_chip', source: 'vector', fx: 0.5, fy: 0.22, fw: 0.2, fh: 0.12, missingArt: '木屑飛濺（三幀）' },
 ];
 

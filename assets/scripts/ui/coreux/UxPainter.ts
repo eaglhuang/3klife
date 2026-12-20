@@ -1,18 +1,16 @@
 // @spec-source → 季報信箱與日報新畫面（PROG-2-12399）
 /**
  * UxPainter — 把 UxDraw 的畫面清單畫成節點。節點依種類各自重複使用，換頁、換信只改內容不重建；
- * 圖片只載正在看的，換掉或 clear() 時先清掉 Sprite 再還給快取。
+ * 圖片只載正在看的，換掉或 clear() 時只清掉自己的 Sprite，不釋放共用快取的立繪。
  *
  * Unity 對照：一個帶物件池的 View，SetItems() 後把用不到的 GameObject 設 inactive。
  */
 import { Button, Color, Graphics, Label, Mask, Node, Sprite, SpriteFrame, UIOpacity, UITransform } from 'cc';
 import { getBigImageCache } from '../../core/bigimage/BigImageLoaderCc';
 import type { BigImageHandle } from '../../core/bigimage/BigImageCache';
-import { services } from '../../core/managers/ServiceLoader';
 import { avatarTalkFrameColor } from '../../core/systems/AvatarTalkHead';
-import { portraitCandidates } from '../../core/systems/GeneralArtPaths';
 import { generalGenderOf, loadAvatarTalkHead, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
-import { uxCover, UX_LINE, type UxBox, type UxButton, type UxFrame, type UxHead, type UxImage, type UxItem, type UxText } from './UxDraw';
+import { uxCover, UX_LINE, type UxBox, type UxButton, type UxDot, type UxFrame, type UxHead, type UxImage, type UxItem, type UxText } from './UxDraw';
 import { UX_BOX, UX_BUTTON, UX_DISABLED, UX_FRAME, UX_HEAD, UX_TEXT, type UxPaint } from './UxStyle';
 
 const hex = (value: string): Color => new Color().fromHEX(value);
@@ -21,12 +19,13 @@ interface Slot { node: Node }
 interface BoxSlot extends Slot { g: Graphics }
 interface TextSlot extends Slot { label: Label }
 interface HeadSlot extends Slot { g: Graphics; face: Sprite; ring: Graphics; opacity: UIOpacity; id: string | null; size: number }
-interface ImageSlot extends Slot { view: Node; mask: Mask | null; bg: Sprite; hero: Sprite; edge: Graphics; path: string; heroId: string; handle: BigImageHandle<SpriteFrame> | null; rect: UxImage | null }
+interface ImageSlot extends Slot { view: Node; mask: Mask | null; bg: Sprite; hero: Sprite; edge: Graphics; path: string; heroId: string; handle: BigImageHandle<SpriteFrame> | null; rect: UxImage | null; failed: boolean; miss: { paper: Graphics; label: Label } | null }
 interface ButtonSlot extends Slot { g: Graphics; button: Button; label: Label; sub: Label; action: string; disabled: boolean }
 
 export class UxPainter {
     public readonly node: Node;
     private readonly _boxes: BoxSlot[] = [];
+    private readonly _dots: BoxSlot[] = [];
     private readonly _texts: TextSlot[] = [];
     private readonly _heads: HeadSlot[] = [];
     /** 滿版底圖與加框圖分開放，底圖不需要遮罩 */
@@ -44,11 +43,12 @@ export class UxPainter {
         this._frame = frame;
         this.node.setScale(frame.scale, frame.scale, 1);
         this.node.getComponent(UITransform)!.setContentSize(frame.w, frame.h);
-        const used = { box: 0, text: 0, head: 0, image: 0, framed: 0, button: 0 };
+        const used = { box: 0, text: 0, head: 0, image: 0, framed: 0, button: 0, dot: 0 };
         items.forEach((item, order) => {
             let slot: Slot;
             switch (item.k) {
                 case 'box': slot = this._box(used.box++, item); break;
+                case 'dot': slot = this._dot(used.dot++, item); break;
                 case 'text': slot = this._text(used.text++, item); break;
                 case 'head': slot = this._head(used.head++, item); break;
                 case 'image': slot = this._image(item.framed ? used.framed++ : used.image++, item); break;
@@ -59,6 +59,7 @@ export class UxPainter {
             slot.node.setSiblingIndex(order);
         });
         this._hide(this._boxes, used.box);
+        this._hide(this._dots, used.dot);
         this._hide(this._texts, used.text);
         this._hide(this._heads, used.head);
         this._hide(this._buttons, used.button);
@@ -107,6 +108,15 @@ export class UxPainter {
         g.stroke();
     }
 
+    private _dot(i: number, item: UxDot): BoxSlot {
+        const slot = this._dots[i] ??= this._newGraphics('Dot');
+        slot.g.clear();
+        slot.g.fillColor = hex(item.color);
+        slot.g.circle(0, 0, Math.min(item.w, item.h) / 2);
+        slot.g.fill();
+        return slot;
+    }
+
     private _box(i: number, item: UxBox): BoxSlot {
         const slot = this._boxes[i] ??= this._newGraphics('Box');
         if (item.style !== 'header') { this._paint(slot.g, item.w, item.h, UX_BOX[item.style]); return slot; }
@@ -141,6 +151,11 @@ export class UxPainter {
             slot = this._texts[i] = { node, label: this._newLabel(node) };
         }
         const { label } = slot;
+        this._writeText(label, item);
+        return slot;
+    }
+
+    private _writeText(label: Label, item: UxText): void {
         label.enableWrapText = !!item.wrap;
         label.fontSize = item.size;
         label.lineHeight = Math.round(item.size * (item.wrap ? UX_LINE : 1.25));
@@ -149,7 +164,6 @@ export class UxPainter {
         label.horizontalAlign = item.align === 'center' ? Label.HorizontalAlign.CENTER : item.align === 'right' ? Label.HorizontalAlign.RIGHT : Label.HorizontalAlign.LEFT;
         label.verticalAlign = item.valign === 'top' ? Label.VerticalAlign.TOP : Label.VerticalAlign.CENTER;
         label.string = item.text;
-        return slot;
     }
 
     private _head(i: number, item: UxHead): HeadSlot {
@@ -217,7 +231,7 @@ export class UxPainter {
             const hero = this._child('Hero', view).addComponent(Sprite);
             for (const sprite of [bg, hero]) sprite.sizeMode = Sprite.SizeMode.CUSTOM;
             const edge = this._child('Edge', node).addComponent(Graphics);
-            slot = pool[i] = { node, view, mask, bg, hero, edge, path: '', heroId: '', handle: null, rect: null };
+            slot = pool[i] = { node, view, mask, bg, hero, edge, path: '', heroId: '', handle: null, rect: null, failed: false, miss: null };
         }
         slot.rect = item;
         slot.view.getComponent(UITransform)!.setContentSize(item.w, item.h);
@@ -233,6 +247,7 @@ export class UxPainter {
         }
         if (slot.path !== item.path) this._loadBg(slot, item.path);
         else this._fitBg(slot);
+        this._showMiss(slot);
         this._hero(slot, item);
         return slot;
     }
@@ -242,6 +257,7 @@ export class UxPainter {
         slot.handle?.release();
         slot.handle = null;
         slot.path = path;
+        slot.failed = false;
         if (!path) return;
         slot.handle = getBigImageCache().acquire(path, {
             onFull: (frame) => {
@@ -249,7 +265,32 @@ export class UxPainter {
                 slot.bg.spriteFrame = frame;
                 this._fitBg(slot);
             },
+            onError: () => {
+                if (!slot.node.isValid || slot.path !== path) return;
+                slot.failed = true;
+                this._showMiss(slot);
+            },
         });
+    }
+
+    /** 圖載入失敗時畫紙底與名字，不留空格；換成別張圖或載入成功就收起來 */
+    private _showMiss(slot: ImageSlot): void {
+        const item = slot.rect;
+        const text = slot.failed ? item?.miss : undefined;
+        if (!item || !text) {
+            if (slot.miss) slot.miss.paper.node.active = false;
+            return;
+        }
+        if (!slot.miss) {
+            const node = this._child('Miss', slot.node);
+            slot.miss = { paper: node.addComponent(Graphics), label: this._newLabel(this._child('Name', node)) };
+        }
+        const { paper, label } = slot.miss;
+        paper.node.active = true;
+        this._paint(paper, item.w, item.h, UX_BOX.paper);
+        label.node.getComponent(UITransform)!.setContentSize(text.w, text.h);
+        label.node.setPosition(text.x + text.w / 2 - item.x - item.w / 2, item.y + item.h / 2 - text.y - text.h / 2, 0);
+        this._writeText(label, text);
     }
 
     private _fitBg(slot: ImageSlot): void {
@@ -273,23 +314,19 @@ export class UxPainter {
         slot.heroId = id;
         if (!id) return;
         void loadGeneralPortrait(id).then((frame) => {
-            if (!frame) return;
-            if (slot.node.isValid && slot.heroId === id) { slot.hero.spriteFrame = frame; return; }
-            this._dropPortrait(id);
+            if (slot.node.isValid && slot.heroId === id && frame) slot.hero.spriteFrame = frame;
         }).catch(() => undefined);
     }
 
+    /**
+     * 只把自己的 Sprite 指向空，不對立繪快取呼叫 releaseAsset：
+     * loadGeneralPortrait 與大廳主將、立繪展示等共用同一個快取 key，沒有逐使用者的引用計數，
+     * 這裡若釋放，會把別處仍掛著的 SpriteFrame 銷毀（PROG-2-12481，大廳主將貼圖變 null、主迴圈凍結）。
+     * 快取交給 ResourceManager 既有的 LRU 管理。
+     */
     private _releaseHero(slot: ImageSlot): void {
-        const old = slot.heroId;
         slot.heroId = '';
-        const shown = !!slot.hero.spriteFrame;
         slot.hero.spriteFrame = null;
-        if (old && shown) this._dropPortrait(old);
-    }
-
-    /** 立繪一張約 6MB，不留在共用快取；別的畫面正在用的話有它自己的引用，不會被收走 */
-    private _dropPortrait(id: string): void {
-        for (const path of portraitCandidates(id)) services().resource.releaseAsset(path);
     }
 
     private _releaseImage(slot: ImageSlot): void {
@@ -298,6 +335,7 @@ export class UxPainter {
         slot.handle?.release();
         slot.handle = null;
         slot.path = '';
+        slot.failed = false;
     }
 
     private _button(i: number, item: UxButton): ButtonSlot {

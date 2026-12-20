@@ -69,7 +69,7 @@ export function createPlayerSaveLineageMigrationSuite(): TestSuite {
         };
 
         const migrated = migratePlayerSaveRaw(modernSave);
-        assert.equals(migrated.saveVersion, '1.1.0');
+        assert.equals(migrated.saveVersion, '1.3.0', '1.1.0 存檔只補升到最新版（1.2.0 之後的步驟不動血緣欄位）');
         const children = migrated.children as Record<string, unknown>[];
         assert.equals(children[0].surname, '趙');
         assert.equals(JSON.stringify(children[0].mentorIds), JSON.stringify(['zhang_fei']));

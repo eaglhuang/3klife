@@ -16,6 +16,12 @@ export class Color {
     constructor(public r = 255, public g = 255, public b = 255, public a = 255) {}
     declare static WHITE: Color;
     set(r: number, g: number, b: number, a = 255): this { this.r = r; this.g = g; this.b = b; this.a = a; return this; }
+    /** 與引擎相同：#RRGGBB 或 #RRGGBBAA */
+    fromHEX(hex: string): this {
+        const h = hex.replace("#", "");
+        const n = (i: number) => parseInt(h.slice(i, i + 2), 16);
+        return this.set(n(0), n(2), n(4), h.length >= 8 ? n(6) : 255);
+    }
 }
 
 // ─── 基礎 UI 類型 (必須在 Node 之前) ──────────────────────────────────────────
@@ -37,6 +43,7 @@ export class Label {
     static readonly CacheMode       = { NONE: 0, BITMAP: 1, CHAR: 2 };
     isValid = true; string = ''; fontSize = 20; color = new Color(); horizontalAlign = 0; verticalAlign = 0; overflow = 0;
     isBold = false; font: any = null; lineHeight = 0; enableWrapText = false;
+    declare node: Node;
     declare spacingX: number;
     declare cacheMode: number;
     declare outlineColor: Color;
@@ -87,6 +94,7 @@ export class Toggle extends Button {
 }
 export class Sprite {
     enabled = true; isValid = true; spriteFrame: any = null;
+    declare node: Node;
     declare color: Color;
     declare sizeMode: number;
     declare type: number;
@@ -301,6 +309,7 @@ export class Canvas {
 }
 
 export class Graphics {
+    declare node: Node;
     declare fillColor: Color;
     declare strokeColor: Color;
     declare lineWidth: number;
@@ -436,6 +445,7 @@ export const ResolutionPolicy = { EXACT_FIT: 0, NO_BORDER: 1, SHOW_ALL: 2, FIXED
 export const view = {
     getFrameSize: () => ({ width: 1920, height: 1080 }),
     getDesignResolutionSize: () => ({ width: 1920, height: 1080 }),
+    setDesignResolutionSize: (_w: number, _h: number, _policy?: number): void => undefined,
     getVisibleSize: () => ({ width: 1920, height: 1080 }),
     getScaleX: (): number => 1,
     setResolutionPolicy: (_policy: number): void => undefined,

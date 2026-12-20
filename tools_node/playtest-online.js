@@ -87,7 +87,7 @@ const ACADEMY_MIDTERM_TURN = (() => {
     try { return Number(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'resources', 'data', 'academy-growth-rules.json'), 'utf8')).midtermGoal.turn) || 18; } catch (e) { return 18; }
 })();
 const { createRealMouse } = require('./playtest-real-mouse');
-const { decideEndTurnAction } = require('./playtest-end-turn-fallback');
+const { decideEndTurnAction, isBattleReady } = require('./playtest-end-turn-fallback');
 const { formatYearQuarterLine, formatFirstBattleLine, isKnownEnvError, evaluateFullYear } = require('./playtest-year-summary');
 
 const projectRoot = path.resolve(__dirname, '..');
@@ -373,7 +373,15 @@ function installPageHelpers() {
                 const op = node.getComponent && node.getComponent('cc.UIOpacity');
                 speedX2 = Boolean(op && op.opacity === 180);
             });
+            // 開場輸入閘門還在時點擊與拖曳都會被擋（PROG-2-11130）
+            let gateUp = false;
+            walk(scene(), (node) => { if (!gateUp && node.name === 'BattleStartupInputGate' && node.activeInHierarchy) gateUp = true; });
+            // 場上我方小兵隊數：拖兵後確認真的上場
+            const units = ctrl && ctrl.state && ctrl.state.units ? Array.from(ctrl.state.units.values()) : [];
+            const allyTroops = units.filter((u) => u && u.faction === 'player' && !String(u.id).includes('-general-')).length;
             return {
+                gateUp,
+                allyTroops,
                 autoPlay: Boolean(bridge && bridge.isAutoPlayActive),
                 speedX2,
                 advancing: Boolean(sc.isAdvancingTurn),
@@ -846,6 +854,8 @@ async function main() {
                 crowdShotIndex++;
             }
             if (!(await active())) return { claimed, waitedMs: Date.now() - t0 };
+            // 揭曉名次後還有回顧與怪怪獎幾頁，先按到底才露出「收下賞賜」（PROG-2-12406）
+            if (await clickButton('^BtnYearEndNext$')) { await delay(700); continue; }
             if (await clickButton('^BtnYcClose$')) claimed = true;
             await delay(700);
         }
@@ -1143,7 +1153,7 @@ async function main() {
         /** 任務詳情窗與任務牆底下的面板都關掉（真滑鼠點各自的 BtnClose） */
         const closeMissionLayers = async () => {
             for (let i = 0; i < 4; i++) {
-                const hit = (await rm.tryClick({ name: '^BtnClose$', under: MISSION_DIALOG })) || (await rm.tryClick({ name: '^BtnClose$', under: '^HallBoardHost$' }));
+                const hit = (await rm.tryClick({ name: '^BtnClose$', under: MISSION_DIALOG })) || (await rm.tryClick({ name: '^Btn_close$', under: '^MissionBoardScreen$' }));
                 if (!hit) break;
                 await delay(900);
             }
@@ -1177,7 +1187,7 @@ async function main() {
             }
             rec.detail.detailOpenMs = Date.now() - openT0;
             if (!opened) {
-                const board = await rm.present({ name: '^HallBoardHost$' });
+                const board = await rm.present({ name: '^MissionBoardScreen$' });
                 throw new Error(`點左牆第一張任務卡「${title}」（${card.meta || '無副標'}；點擊 ${Math.round(clickedCard.page.x)},${Math.round(clickedCard.page.y)} 命中 ${clickedCard.name}）後 30 秒內沒有開出任務詳情窗；任務牆面板${board ? '有' : '沒有'}開；點擊後新出現的文字：${Array.from(newTexts).slice(0, 8).join(' / ') || '無'}`);
             }
             await delay(800);
@@ -1250,8 +1260,8 @@ async function main() {
         const SEASON_POPUPS = [
             // 任務回報卡一疊（PROG-2-9966）：換季後先出現、全螢幕吃點擊，會擋住後面所有步驟；有「全部略過」就按它，
             // 只剩最後一張（沒有略過鈕）就按「完成」。兩者都是普通節點（TOUCH_END），不是 cc.Button，所以不加 button
-            { kind: 'mission-report-skip', specs: [{ name: '^Skip$', under: '^HallMissionReportStack$' }] },
-            { kind: 'mission-report-done', specs: [{ name: '^Next$', under: '^HallMissionReportStack$' }] },
+            { kind: 'mission-report-skip', specs: [{ name: '^Btn_all$', under: '^MissionResultScreen$' }] },
+            { kind: 'mission-report-done', specs: [{ name: '^Btn_go$', under: '^MissionResultScreen$' }] },
             // 官職晉升解鎖彈窗（PROG-2-9151）：升官時蓋住整個大廳，要先按「知道了」
             { kind: 'rank-unlock', specs: [{ name: '^BtnRankUnlockOk$' }] },
             { kind: 'season-report', specs: [{ name: '^BtnClose$', under: '^SeasonReportComposite$' }] },
@@ -1876,10 +1886,10 @@ async function main() {
         /** 已在戰場（BattleScene）後：加速、佈陣、打到結算、回大廳。runBattle 與年終守城（換季後自動進戰場）共用 */
         const driveBattle = async (rec, opts, battleT0) => {
             // 等戰場載入完成（PROG-2-10072）：讀取畫面（「正在準備戰鬥」）時按 BtnAuto 會落空，自動代打沒開成功、每回合靠補按結束回合
-            const readyDeadline = Date.now() + 60000;
+            const readyDeadline = Date.now() + 120000;
             while (Date.now() < readyDeadline) {
                 const st = await page.evaluate(() => window.__pt.battleState()).catch(() => null);
-                if (st && !st.advancing && st.canAdvance !== null && st.speedX2 !== null) break;
+                if (isBattleReady(st)) break;
                 await delay(500);
             }
             await delay(1500);
@@ -1891,12 +1901,18 @@ async function main() {
             const vp = page.viewport();
             const sx = vp.width * (120 / 1920), sy = vp.height * (285 / 1080);
             const ex = vp.width * (570 / 1920), ey = vp.height * (760 / 1080);
-            await page.mouse.move(sx, sy);
-            await page.mouse.down();
-            await page.mouse.move((sx + ex) / 2, (sy + ey) / 2, { steps: 12 });
-            await page.mouse.move(ex, ey, { steps: 12 });
-            await page.mouse.up();
-            await delay(1000);
+            // 拖完確認有兵上場才往下按「自動」；沒上場就重拖，最多 3 次
+            for (let attempt = 0; attempt < 3; attempt += 1) {
+                await page.mouse.move(sx, sy);
+                await page.mouse.down();
+                await page.mouse.move((sx + ex) / 2, (sy + ey) / 2, { steps: 12 });
+                await page.mouse.move(ex, ey, { steps: 12 });
+                await page.mouse.up();
+                await delay(1000);
+                const st = await page.evaluate(() => window.__pt.battleState()).catch(() => null);
+                rec.detail.deployedTroops = st ? st.allyTroops : null;
+                if (st && st.allyTroops > 0) break;
+            }
             // 自動代打（PROG-2-9707／9711）：開場按一次「自動」＝委任出兵＋每回合自動結束回合；只按一次，再按會跳到極速決戰
             // --no-auto-play 可改回逐回合手按結束回合
             let autoPlay = false;
@@ -3230,7 +3246,7 @@ async function main() {
                     // 點「委任」看候選（若有）；只收集文字，不執行
                     await clickByText('.*', '^\\s*委任\\s*$');
                     await delay(1500);
-                    dialogTexts = dialogTexts.concat((await rm.textsUnder(MISSION_DIALOG)) || [], (await rm.textsUnder('^HallBoardHost$')) || []);
+                    dialogTexts = dialogTexts.concat((await rm.textsUnder(MISSION_DIALOG)) || [], (await rm.textsUnder('^MissionBoardScreen$')) || []);
                     await acShot('03-taskwall-delegate');
                 } catch (e) { wallError = String((e && e.message) || e).split('\n')[0]; }
                 await closeMissionLayers();

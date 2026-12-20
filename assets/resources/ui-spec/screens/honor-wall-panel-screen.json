@@ -5,6 +5,7 @@
   "layer": "Popup",
   "bundle": "lobby_ui",
   "layout": "honor-wall-panel-main",
+  "layoutPortrait": "honor-wall-panel-main.portrait",
   "skin": "nurture-flow-default",
   "validation": {
     "devices": [

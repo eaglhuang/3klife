@@ -32,5 +32,446 @@
       "slotId": "RightPanel",
       "fragment": "fragments/layouts/gacha-ds3-support-content"
     }
+  },
+  "portraitOverrides": {
+    "GachaDs3_body": {
+      "skinLayers": [
+        {
+          "layerId": "GachaDs3_body_Background",
+          "slotId": "auto.gacha-ds3.gachads3_body_background",
+          "zOrder": 0,
+          "expand": true
+        },
+        {
+          "layerId": "GachaDs3_body_PseudoBefore",
+          "slotId": "auto.gacha-ds3.gachads3_body_pseudobefore",
+          "zOrder": 1,
+          "expand": true
+        }
+      ]
+    },
+    "GachaDs3_div_1": {
+      "widget": {
+        "left": 24,
+        "right": 24,
+        "top": 396,
+        "bottom": 596
+      },
+      "skinLayers": [
+        {
+          "layerId": "portraitCard",
+          "slotId": "gacha.portrait.card",
+          "zOrder": 0,
+          "expand": true
+        }
+      ]
+    },
+    "BannerSlide_general": {
+      "skinLayers": [
+        {
+          "layerId": "GachaDs3_div_4",
+          "slotId": "auto.gacha-ds3.gachads3_div_4",
+          "zOrder": 1,
+          "expand": false,
+          "height": 380,
+          "widget": {
+            "left": 0,
+            "right": 0,
+            "bottom": 0
+          }
+        }
+      ]
+    },
+    "BannerSlide_legendary,BannerSlide_heroine,BannerSlide_support": {
+      "skinLayers": null
+    },
+    "PoolGeneralArt": {
+      "skinLayers": [
+        {
+          "layerId": "PoolGeneralArt_PseudoBefore",
+          "slotId": "auto.gacha-ds3.poolgeneralart_pseudobefore",
+          "zOrder": 0,
+          "expand": false,
+          "width": 900,
+          "height": 900,
+          "widget": {
+            "hCenter": true,
+            "bottom": 0
+          }
+        }
+      ]
+    },
+    "PoolLegendaryArt_PseudoBefore,PoolHeroineArt_PseudoBefore,PoolSupportArt_PseudoBefore": {
+      "widget": {
+        "hCenter": true,
+        "bottom": 0
+      }
+    },
+    "PoolGeneralArtSlot,PoolLegendaryArtSlot,PoolHeroineArtSlot,PoolSupportArtSlot": {
+      "width": 640,
+      "height": 640
+    },
+    "GachaDs3TabLegendaryPoolPanelLegendary_div_2,GachaDs3TabHeroinePoolPanelHeroine_div_2,GachaDs3TabSupportPoolPanelSupport_div_2": {
+      "active": false
+    },
+    "GachaDs3TabLegendaryPoolPanelLegendary_div_3,GachaDs3TabHeroinePoolPanelHeroine_div_3,GachaDs3TabSupportPoolPanelSupport_div_3": {
+      "height": 380
+    },
+    "GachaDs3_div_5,GachaDs3TabLegendaryPoolPanelLegendary_div_4,GachaDs3TabHeroinePoolPanelHeroine_div_4,GachaDs3TabSupportPoolPanelSupport_div_4": {
+      "widget": {
+        "left": 40,
+        "bottom": 56
+      },
+      "width": 700,
+      "height": 336
+    },
+    "GachaDs3_div_6,GachaDs3TabLegendaryPoolPanelLegendary_div_5,GachaDs3TabSupportPoolPanelSupport_div_5,PoolHeroineEventChip": {
+      "width": 540,
+      "height": 56
+    },
+    "PoolGeneralEventChip,PoolLegendaryEventChip,PoolSupportEventChip,GachaDs3TabHeroinePoolPanelHeroine_span_1": {
+      "width": 504,
+      "height": 44,
+      "fontSize": 34
+    },
+    "PoolGeneralHeroTitle,PoolLegendaryHeroTitle,PoolHeroineHeroTitle,PoolSupportHeroTitle": {
+      "width": 660,
+      "height": 48,
+      "fontSize": 36
+    },
+    "GachaDs3_div_7,GachaDs3TabLegendaryPoolPanelLegendary_div_6,GachaDs3TabSupportPoolPanelSupport_div_6,PoolHeroineGuarantee": {
+      "width": 660,
+      "height": 60
+    },
+    "PoolGeneralGuarantee,PoolLegendaryGuarantee,PoolSupportGuarantee,GachaDs3TabHeroinePoolPanelHeroine_span_2": {
+      "width": 616,
+      "height": 44,
+      "fontSize": 34
+    },
+    "BtnPoolPrev": {
+      "widget": {
+        "left": 36,
+        "vCenter": 100
+      },
+      "width": 122,
+      "height": 122
+    },
+    "BtnPoolNext": {
+      "widget": {
+        "right": 36,
+        "vCenter": 100
+      },
+      "width": 122,
+      "height": 122
+    },
+    "PoolTabRail": {
+      "widget": {
+        "hCenter": true,
+        "bottom": 608
+      },
+      "width": 500,
+      "height": 28,
+      "layout": {
+        "type": "horizontal",
+        "justifyContent": "start",
+        "spacingX": 20
+      }
+    },
+    "PoolDot_general,PoolDot_legendary,PoolDot_heroine,PoolDot_support": {
+      "width": 110,
+      "height": 28
+    },
+    "PoolBrief": {
+      "widget": {
+        "left": 24,
+        "top": 262
+      },
+      "width": 1032,
+      "height": 122,
+      "layout": {
+        "type": "vertical",
+        "alignItems": "center",
+        "justifyContent": "center"
+      }
+    },
+    "BriefTag": {
+      "width": 980,
+      "height": 50,
+      "fontSize": 38
+    },
+    "BriefLine": {
+      "active": false
+    },
+    "GachaDs3_div_26": {
+      "height": 358,
+      "layout": null
+    },
+    "GachaDs3_div_27": {
+      "widget": {
+        "hCenter": true,
+        "bottom": 228
+      },
+      "width": 1032,
+      "height": 122,
+      "layout": {
+        "type": "horizontal",
+        "alignItems": "center",
+        "justifyContent": "start",
+        "spacingX": 21
+      }
+    },
+    "BtnGachaHistory,BtnGoldSummon,BtnTicketSummon": {
+      "width": 330,
+      "height": 122
+    },
+    "GachaDs3_div_28,GachaDs3_div_30,GachaDs3_div_32": {
+      "active": false
+    },
+    "GachaDs3_div_29,GachaDs3_div_31,GachaDs3_div_33": {
+      "width": 200,
+      "height": 48,
+      "fontSize": 38
+    },
+    "GoldSummonLabel,TicketSummonLabel": {
+      "width": 200,
+      "height": 44,
+      "fontSize": 34
+    },
+    "GachaDs3_div_34": {
+      "widget": {
+        "hCenter": true,
+        "bottom": 28
+      },
+      "width": 1032,
+      "height": 184
+    },
+    "BtnPullSingle,BtnPullTen": {
+      "width": 504,
+      "height": 184
+    },
+    "GachaDs3_div_37": {
+      "width": 460,
+      "height": 42,
+      "fontSize": 33
+    },
+    "GachaDs3_div_35": {
+      "width": 176
+    },
+    "GachaDs3_div_38": {
+      "width": 196
+    },
+    "PullSingleCost": {
+      "width": 70,
+      "fontSize": 36
+    },
+    "PullTenCost": {
+      "width": 90,
+      "fontSize": 36
+    },
+    "PullTenOriginalCost": {
+      "width": 80,
+      "height": 42,
+      "fontSize": 33
+    },
+    "RightPanel": {
+      "type": "container",
+      "skinSlot": null,
+      "widget": {
+        "left": 12,
+        "right": 12,
+        "top": 0,
+        "bottom": 0
+      },
+      "width": null
+    },
+    "GachaDs3GeneralRoot,GachaDs3LegendaryRoot,GachaDs3HeroineRoot,GachaDs3SupportRoot": {
+      "layout": null
+    },
+    "GachaDs3TabGeneral_div_1,GachaDs3TabLegendary_div_1,GachaDs3TabHeroine_div_1,GachaDs3TabSupport_div_1": {
+      "layout": null,
+      "width": null,
+      "height": null,
+      "widget": {
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "bottom": 0
+      }
+    },
+    "GachaDs3TabGeneral_div_2,GachaDs3TabLegendary_div_2,GachaDs3TabHeroine_div_2,GachaDs3TabSupport_div_2": {
+      "widget": {
+        "left": 354,
+        "top": 24
+      },
+      "width": 466,
+      "height": 122
+    },
+    "GachaDs3TabGeneral_div_3,GachaDs3TabLegendary_div_3,GachaDs3TabHeroine_div_3,GachaDs3TabSupport_div_3": {
+      "width": 466,
+      "height": 122
+    },
+    "RpPoolName": {
+      "width": 466,
+      "height": 68,
+      "fontSize": 52
+    },
+    "RpPoolSub": {
+      "width": 466,
+      "height": 44,
+      "fontSize": 33
+    },
+    "RpPoolBadge": {
+      "active": false
+    },
+    "GachaDs3TabGeneral_div_4,GachaDs3TabLegendary_div_4,GachaDs3TabHeroine_div_4,GachaDs3TabSupport_div_4": {
+      "widget": {
+        "hCenter": true,
+        "bottom": 472
+      },
+      "width": 1032,
+      "height": 108,
+      "layout": {
+        "type": "vertical",
+        "alignItems": "start",
+        "spacingY": 8
+      }
+    },
+    "GachaDs3TabGeneral_div_5,GachaDs3TabLegendary_div_5,GachaDs3TabHeroine_div_5,GachaDs3TabSupport_div_5": {
+      "width": 1032,
+      "height": 52
+    },
+    "PityTitle": {
+      "width": 420,
+      "height": 46,
+      "fontSize": 36
+    },
+    "GachaDs3TabGeneral_div_6,GachaDs3TabLegendary_div_6,GachaDs3TabHeroine_div_6,GachaDs3TabSupport_div_6": {
+      "width": 190,
+      "height": 52
+    },
+    "GachaDs3TabGeneral_span_2,GachaDs3TabLegendary_span_2,GachaDs3TabHeroine_span_2,GachaDs3TabSupport_span_2": {
+      "width": 68,
+      "height": 44,
+      "fontSize": 33
+    },
+    "GachaDs3TabGeneral_span_3,GachaDs3TabLegendary_span_3,GachaDs3TabHeroine_span_3,GachaDs3TabSupport_span_3": {
+      "width": 36,
+      "height": 44,
+      "fontSize": 33
+    },
+    "PityRemain": {
+      "width": 70,
+      "height": 50,
+      "fontSize": 40
+    },
+    "PityTrack": {
+      "width": 1032
+    },
+    "PityFillLabel": {
+      "width": 130,
+      "height": 42,
+      "fontSize": 33
+    },
+    "GachaDs3TabGeneral_div_7,GachaDs3TabLegendary_div_7,GachaDs3TabHeroine_div_7,GachaDs3TabSupport_div_7": {
+      "widget": {
+        "hCenter": true,
+        "bottom": 374
+      },
+      "width": 1032,
+      "height": 84,
+      "layout": null
+    },
+    "GachaDs3TabGeneral_div_8,GachaDs3TabLegendary_div_8,GachaDs3TabHeroine_div_8,GachaDs3TabSupport_div_8": {
+      "widget": {
+        "left": 0,
+        "top": 20
+      },
+      "width": 150,
+      "height": 44,
+      "fontSize": 34
+    },
+    "GachaDs3TabGeneral_div_9,GachaDs3TabLegendary_div_9,GachaDs3TabHeroine_div_9,GachaDs3TabSupport_div_9": {
+      "widget": {
+        "right": 0,
+        "top": 0
+      },
+      "width": 866,
+      "height": 84,
+      "layout": {
+        "type": "grid",
+        "spacingX": 14,
+        "spacingY": 14,
+        "constraint": "fixed-col",
+        "constraintNum": 4,
+        "cellWidth": 206,
+        "cellHeight": 84
+      }
+    },
+    "RateItem0,RateItem1,RateItem2,RateItem3": {
+      "width": 206,
+      "height": 84,
+      "layout": {
+        "type": "horizontal",
+        "alignItems": "center",
+        "justifyContent": "space-between",
+        "paddingTop": 16,
+        "paddingRight": 14,
+        "paddingBottom": 16,
+        "paddingLeft": 14
+      }
+    },
+    "RateRarity0,RateRarity1,RateRarity2,RateRarity3": {
+      "fontSize": 33
+    },
+    "GachaDs3TabGeneral_div_10_margin,GachaDs3TabLegendary_div_10_margin,GachaDs3TabHeroine_div_10_margin,GachaDs3TabSupport_div_10_margin": {
+      "widget": {
+        "right": 12,
+        "top": 24
+      },
+      "width": 200,
+      "height": 122,
+      "layout": null
+    },
+    "GachaDs3TabGeneral_div_10,GachaDs3TabLegendary_div_10,GachaDs3TabHeroine_div_10,GachaDs3TabSupport_div_10": {
+      "widget": {
+        "left": 0,
+        "top": 0
+      },
+      "width": 200,
+      "height": 122,
+      "layout": null
+    },
+    "GachaDs3TabGeneral_div_11,GachaDs3TabLegendary_div_11,GachaDs3TabHeroine_div_11,GachaDs3TabSupport_div_11": {
+      "active": false
+    },
+    "BtnPoolDetail": {
+      "widget": {
+        "left": 0,
+        "top": 0
+      },
+      "width": 200,
+      "height": 122,
+      "layout": {
+        "type": "horizontal",
+        "alignItems": "center",
+        "justifyContent": "center"
+      }
+    },
+    "GachaDs3TabGeneral_span_4,GachaDs3TabLegendary_span_4,GachaDs3TabHeroine_span_4,GachaDs3TabSupport_span_4": {
+      "width": 130,
+      "height": 48,
+      "fontSize": 38
+    },
+    "GachaDs3_span_1,GachaDs3_span_2,GachaDs3TabLegendaryPoolPanelLegendary_span_1,GachaDs3TabLegendaryPoolPanelLegendary_span_2,GachaDs3TabSupportPoolPanelSupport_span_1,GachaDs3TabSupportPoolPanelSupport_span_2": {
+      "active": false
+    },
+    "GachaDs3_span_11,GachaDs3_span_12": {
+      "width": 36,
+      "height": 42,
+      "fontSize": 33
+    },
+    "PoolHeroineArtSlot": {
+      "fontSize": 33
+    }
   }
 }

@@ -1,0 +1,6 @@
+{
+  "task": "battle-rotate-back-1217",
+  "requests": [
+    { "key": "battle.rotate.back", "zhTW": "先不打", "screen": "battle", "maxWidth": 6, "note": "直拿手機進戰場的轉橫提醒頁返回鈕：不開打，回大廳。" }
+  ]
+}

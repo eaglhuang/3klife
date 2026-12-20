@@ -1,0 +1,120 @@
+/**
+ * MarketPlayerListingE2E.test.ts — 玩家上架／府庫黃金買進走真實背包路徑（PROG-2-12510）
+ *
+ * 不啟動 Cocos：GameSession + createLocalApi + MemoryStorageAdapter 真實接線（接法同 PayrollGiftE2E）。
+ * 驗證：playerStockedGoods 只列有庫存者；listPlayerGoods 扣庫存並寫入掛單（賣家 player）；
+ * 庫存不足不扣不寫；buyMarketListing 府庫扣款、賣家加錢、買到的貨入庫、掛單標成交；黃金不足／府庫未建不入庫。
+ * 府庫與他人掛單只能以私有欄位注入（同 PayrollGiftE2E 的做法）。
+ */
+import { assert, TestSuite } from './TestRunner';
+import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
+import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
+import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
+import type { WalletAuthority } from '../assets/scripts/core/api/localserver/WalletCommands';
+import { DEFAULT_PRODUCT_STOCK_CONFIG, productItemIdOf } from '../assets/scripts/core/economy/LifeProductStock';
+import { PLAYER_SELLER_ID } from '../assets/scripts/core/economy/PlayerMarketListing';
+import type { EconomySaveSlice, MarketListing } from '../assets/scripts/core/shared-base/SharedBaseTypes';
+
+const GOOD_ID = 'good_smithing';
+const ITEM_ID = productItemIdOf(GOOD_ID, DEFAULT_PRODUCT_STOCK_CONFIG);
+
+class FakeWallet implements WalletAuthority {
+    public balance(): number { return 0; }
+    public spend(): boolean { return false; }
+    public snapshot(): Record<string, number> { return {}; }
+    public credit(): void { /* 不用 */ }
+}
+
+interface Rig { session: GameSession; api: ReturnType<typeof createLocalApi>['api']; }
+
+function makeRig(): Rig {
+    const store = new PlayerSaveService(new MemoryStorageAdapter());
+    const bundle = createLocalApi(store, { now: () => 1_000 });
+    const session = new GameSession();
+    session.setRosterStore(new InMemoryRosterStore([]));
+    session.setSaveService(store);
+    session.setRandomSource(() => 0.4);
+    bundle.setWallet(new FakeWallet());
+    bundle.setItemAuthority(session.itemAuthority());
+    session.setItemApi(bundle.api);
+    return { session, api: bundle.api };
+}
+
+async function stock(rig: Rig, qty: number): Promise<void> {
+    const res = await rig.api.cmd('item.grant', { itemId: ITEM_ID, qty, source: 'REWARD' });
+    if (res.ok === false) throw new Error('item.grant 失敗');
+}
+
+async function countOf(rig: Rig): Promise<number> {
+    const res = await rig.api.cmd<{ count: number }>('item.count', { itemId: ITEM_ID });
+    return res.ok === true ? res.result.count : -1;
+}
+
+function inject(session: GameSession, economy: EconomySaveSlice | null, listings: MarketListing[]): void {
+    const s = session as unknown as { _economy: EconomySaveSlice | null; _marketListings: MarketListing[] };
+    s._economy = economy;
+    s._marketListings = listings;
+}
+
+const OTHER: MarketListing = { id: 'npc:1', sellerId: 'gen_x', itemId: ITEM_ID, count: 2, unitPriceGold: 30, buyerId: null, createdSeason: 0, settledAt: null };
+
+export function createMarketPlayerListingE2ESuite(): TestSuite {
+    const suite = new TestSuite('MarketPlayerListingE2E (玩家上架／買進真實背包 PROG-2-12510)');
+
+    suite.test('playerStockedGoods：無庫存不列、有庫存才列', async () => {
+        const rig = makeRig();
+        assert.equals(0, (await rig.session.playerStockedGoods()).length);
+        await stock(rig, 3);
+        const rows = await rig.session.playerStockedGoods();
+        assert.equals(1, rows.length);
+        assert.equals(GOOD_ID, rows[0].goodId);
+        assert.equals(3, rows[0].count);
+    });
+
+    suite.test('listPlayerGoods：扣庫存並寫入玩家掛單；庫存不足不扣不寫', async () => {
+        const rig = makeRig();
+        await stock(rig, 3);
+        const ok = await rig.session.listPlayerGoods(GOOD_ID, 2, 40);
+        assert.equals(true, ok.ok);
+        assert.equals(1, await countOf(rig));
+        const mine = rig.session.marketListings.filter((l) => l.sellerId === PLAYER_SELLER_ID);
+        assert.equals(1, mine.length);
+        assert.equals(2, mine[0].count);
+        assert.equals(null, mine[0].settledAt);
+        const over = await rig.session.listPlayerGoods(GOOD_ID, 5, 40);
+        assert.equals(false, over.ok);
+        assert.equals(1, await countOf(rig));
+        assert.equals(1, rig.session.marketListings.length);
+    });
+
+    suite.test('buyMarketListing：府庫扣款、賣家加錢、貨入庫、掛單成交', async () => {
+        const rig = makeRig();
+        inject(rig.session, { treasury: { gold: 100, grain: 0 }, personalGold: { gen_x: 5 } }, [{ ...OTHER }]);
+        const res = await rig.session.buyMarketListing('npc:1');
+        assert.equals(true, res.ok);
+        assert.equals(60, (res as { price: number }).price);
+        assert.equals(40, rig.session.treasuryGold as number);
+        assert.equals(2, await countOf(rig));
+        assert.equals(true, rig.session.marketListings[0].settledAt !== null);
+    });
+
+    suite.test('buyMarketListing：黃金不足、府庫未建、重複購買皆不入庫、狀態不變', async () => {
+        const rig = makeRig();
+        inject(rig.session, { treasury: { gold: 10, grain: 0 }, personalGold: {} }, [{ ...OTHER }]);
+        const poor = await rig.session.buyMarketListing('npc:1');
+        assert.equals('insufficient-gold', (poor as { reason: string }).reason);
+        assert.equals(0, await countOf(rig));
+        assert.equals(10, rig.session.treasuryGold as number);
+        inject(rig.session, null, [{ ...OTHER }]);
+        const none = await rig.session.buyMarketListing('npc:1');
+        assert.equals('no-treasury', (none as { reason: string }).reason);
+        inject(rig.session, { treasury: { gold: 500, grain: 0 }, personalGold: {} }, [{ ...OTHER }]);
+        assert.equals(true, (await rig.session.buyMarketListing('npc:1')).ok);
+        const again = await rig.session.buyMarketListing('npc:1');
+        assert.equals('already-settled', (again as { reason: string }).reason);
+        assert.equals(2, await countOf(rig));
+    });
+
+    return suite;
+}
