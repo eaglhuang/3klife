@@ -115,13 +115,13 @@ function gradLandscape(f: UxFrame, v: AcademyGradView, out: UxItem[]): void {
     const half = (rw - GAP_L) / 2;
     out.push({ k: 'text', text: v.tacticsLimit, size: 22, color: 'hi', bold: true, x: rx, y: cy, w: half, h: 30 });
     v.tactics.forEach((t, i) => {
-        out.push({ k: 'box', style: 'tag', x: rx + i * (half / 2), y: cy + 36, w: half / 2 - 8, h: 56 });
+        out.push({ k: 'box', style: 'row', x: rx + i * (half / 2), y: cy + 36, w: half / 2 - 8, h: 56 });
         out.push({ k: 'text', text: t, size: 22, color: 'cream', align: 'center', x: rx + i * (half / 2), y: cy + 50, w: half / 2 - 8, h: 30 });
     });
     const fx = rx + half + GAP_L;
     out.push({ k: 'text', text: v.factorsLimit, size: 22, color: 'hi', bold: true, x: fx, y: cy, w: half, h: 30 });
     v.factors.forEach((t, i) => {
-        out.push({ k: 'box', style: 'tag', x: fx + i * (half / 2), y: cy + 36, w: half / 2 - 8, h: 56 });
+        out.push({ k: 'box', style: 'row', x: fx + i * (half / 2), y: cy + 36, w: half / 2 - 8, h: 56 });
         out.push({ k: 'text', text: t, size: 22, color: 'cream', align: 'center', x: fx + i * (half / 2), y: cy + 50, w: half / 2 - 8, h: 30 });
     });
     out.push({ k: 'button', name: 'GradClose', action: 'close', style: 'gold', label: v.closeLabel, size: 28, x: rx + rw - 300, y: y + h - 64, w: 300, h: 64 });
@@ -139,7 +139,7 @@ function gradPortrait(f: UxFrame, v: AcademyGradView, out: UxItem[]): void {
     out.push({ k: 'text', text: v.subtitle, size: 12, color: 'ink', x: x + pad + 12, y: cardY + 36, w: iw - 24, h: 18 });
     // 立繪＋紅色印章評級
     let cy = cardY + 62;
-    const imgH = Math.round(cardH * 0.34);
+    const imgH = Math.round(cardH * 0.44);
     out.push({ k: 'image', path: '', bright: 1, x: x + pad + 8, y: cy, w: iw - 16, h: imgH, portrait: { id: v.heroId, x: x + pad + 8, y: cy, w: iw - 16, h: imgH } });
     const stampS = 74;
     out.push({ k: 'box', style: 'stickHead', x: x + pad + iw - stampS - 16, y: cy + 10, w: stampS, h: stampS });
@@ -148,7 +148,7 @@ function gradPortrait(f: UxFrame, v: AcademyGradView, out: UxItem[]): void {
     out.push({ k: 'text', text: v.heroName + '　' + v.scoreLabel, size: 14, color: 'ink', bold: true, x: x + pad + 12, y: cy, w: iw - 24, h: 22 });
     cy += 30;
     // 五維條
-    const statRow = 22;
+    const statRow = 26;
     v.stats.forEach((s) => {
         out.push({ k: 'text', text: s.label, size: 13, color: 'ink', x: x + pad + 12, y: cy, w: 44, h: 20 });
         const bx = x + pad + 60;
@@ -165,18 +165,18 @@ function gradPortrait(f: UxFrame, v: AcademyGradView, out: UxItem[]): void {
     const cellW = (iw - 24 - GAP_P * 2) / 3;
     v.tactics.forEach((t, i) => {
         const cx = x + pad + 12 + i * (cellW + GAP_P);
-        out.push({ k: 'box', style: 'tag', x: cx, y: cy, w: cellW, h: 46 });
-        out.push({ k: 'text', text: t, size: 13, color: 'cream', bold: true, align: 'center', x: cx, y: cy + 13, w: cellW, h: 22 });
+        out.push({ k: 'box', style: 'row', x: cx, y: cy, w: cellW, h: 58 });
+        out.push({ k: 'text', text: t, size: 13, color: 'cream', bold: true, align: 'center', x: cx, y: cy + 18, w: cellW, h: 22 });
     });
-    cy += 46 + 14;
+    cy += 58 + 18;
     // 傳承因子（兩格）
     out.push({ k: 'text', text: v.factorsLimit, size: 14, color: 'ink', bold: true, x: x + pad + 12, y: cy, w: iw - 24, h: 22 });
     cy += 26;
     const fw = (iw - 24 - GAP_P) / 2;
     v.factors.forEach((t, i) => {
         const cx = x + pad + 12 + i * (fw + GAP_P);
-        out.push({ k: 'box', style: 'tag', x: cx, y: cy, w: fw, h: 46 });
-        out.push({ k: 'text', text: t, size: 13, color: 'cream', bold: true, align: 'center', x: cx, y: cy + 13, w: fw, h: 22 });
+        out.push({ k: 'box', style: 'row', x: cx, y: cy, w: fw, h: 58 });
+        out.push({ k: 'text', text: t, size: 13, color: 'cream', bold: true, align: 'center', x: cx, y: cy + 18, w: fw, h: 22 });
     });
     out.push({ k: 'button', name: 'GradClose', action: 'close', style: 'gold', label: v.closeLabel, size: 16, x: x + pad, y: y + h - pad - btnH, w: iw, h: btnH });
 }
