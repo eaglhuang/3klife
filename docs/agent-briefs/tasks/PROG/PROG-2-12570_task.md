@@ -8,7 +8,9 @@ phase: M0
 created: 2026-12-20
 created_by_agent: claude-code-haiku-5-5
 owner: claude-code-haiku-5-5
-status: open
+status: in-progress
+started_at: 2026-12-20T13:35:00+08:00
+started_by_agent: claude-code-haiku-5-5
 type: implementation
 depends: []
 notes: "2026-12-20 | 狀態: open | 驗證: pending | 變更: 開卡（學府對齊賽馬娘，使用者最高優先） | 阻塞: 無"
