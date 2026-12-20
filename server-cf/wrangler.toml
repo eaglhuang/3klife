@@ -20,6 +20,8 @@ GOOGLE_PLAY_PACKAGE = ""
 CONTENT_CDN_BASE = ""
 # Web 訪客建立帳號時驗 Cloudflare Turnstile；"false"＝關閉（預設）。密鑰用 wrangler secret put TURNSTILE_SECRET_KEY
 TURNSTILE_ENABLED = "false"
+# 允許跨來源的網頁來源（逗號分隔、逐字比對）；空白＝不放行。Web 版上線網址定了再填（PROG-2-12501）
+CORS_ORIGINS = ""
 
 [[durable_objects.bindings]]
 name = "PLAYER_AUTHORITY"
@@ -76,6 +78,7 @@ GOOGLE_PLAY_PACKAGE = ""
 CONTENT_CDN_BASE = ""
 # Web 訪客建立帳號時驗 Cloudflare Turnstile；"false"＝關閉（預設）。密鑰用 wrangler secret put TURNSTILE_SECRET_KEY
 TURNSTILE_ENABLED = "false"
+CORS_ORIGINS = ""
 
 [[env.staging.durable_objects.bindings]]
 name = "PLAYER_AUTHORITY"

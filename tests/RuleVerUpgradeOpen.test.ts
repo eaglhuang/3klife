@@ -45,8 +45,10 @@ export function createRuleVerUpgradeOpenSuite(): TestSuite {
     });
 
     suite.test('伺服器裁決：新版（5）對版本 4 的紀錄照常重演；版本 5 的紀錄送到仍是 4 的伺服器只延後、不丟', () => {
-        assert.equals('replay', decideRuleVer(OLD_VER, RULE_VER, keptRuleVers(RULE_VER)).mode);
-        const ahead = decideRuleVer(RULE_VER, OLD_VER, keptRuleVers(OLD_VER));
+        // 固定看 4→5 這一次升級：用目前 RULE_VER 的話，版本 4 會在之後幾次遞增後超出保留範圍（PROG-2-12492）
+        const NEW_VER = OLD_VER + 1;
+        assert.equals('replay', decideRuleVer(OLD_VER, NEW_VER, keptRuleVers(NEW_VER)).mode);
+        const ahead = decideRuleVer(NEW_VER, OLD_VER, keptRuleVers(OLD_VER));
         assert.equals('defer', ahead.mode);
     });
 

@@ -16,6 +16,8 @@ import { buildAcademyRunRecapText } from '../../core/systems/nurture/AcademyRunR
 import { getAcademyRival } from '../../core/systems/nurture/AcademyRival';
 import { academyRunCountersOf, settleAcademyAchievements } from '../../core/systems/nurture/AcademyAchievementSettle';
 import type { AcademyGrade } from '../../core/systems/nurture/AcademyGraduation';
+import { applyFinalAllocToGeneral, applyOugiFallback, finalAllocStateFor, generalStatsOf, resolveOugiFor, shouldOpenFinalAlloc, finalAllocSkillName } from '../../core/systems/nurture/AcademyFinalAllocApply';
+import { openAcademyFinalAllocOverlay } from '../core/AcademyFinalAllocOverlay';
 import { SceneLoadProgress, sceneLoadState } from '../../shared/SceneLoadProgress';
 import { LobbyMountScheduler, normalizeLobbyMountConfig, type LobbyMountConfig, type LobbyMountEntry, type LobbyMountEnv } from '../core/LobbyMountScheduler';
 import { isUsableLobbyLeadFrame, presentLobbyLead } from '../core/LobbyLeadPresentation';
@@ -55,7 +57,7 @@ import { missionContextOf } from '../mission/MissionContext';
 import { MissionHallScreens } from '../mission/MissionHallScreens';
 import { buildMissionDialogState, candidateOptions, intelGainFloatText, type MissionDialogState } from '../mission/MissionDetailPresenter';
 import { buildLobbyHallAltarView } from '../core/LobbyHallAltarView';
-import { buildHallMapTurnSteps, hasHallMapFocus, type HallMapProvinceSource } from '../../core/systems/HallMapSeasonTurn';
+import { buildHallMapTurnSteps, hallMapEventsOf, hasHallMapFocus, type HallMapProvinceSource } from '../../core/systems/HallMapSeasonTurn';
 import { buildHallMapOwnerMarks } from '../../core/systems/HallMapOwnership';
 import type { HallStageLayout } from '../../core/systems/HallStagePlanner';
 import { parseHallWanderData, spinePathFor, type HallWanderData } from '../../shared/lobby/wanderSupport';
@@ -471,6 +473,9 @@ import { LobbyStorageWire } from './lobby/LobbyStorageWire';
 import { needsOriginPick, openOriginRegionPick } from '../coreux/OriginRegionOpening';
 import type { OriginPickPage } from '../coreux/OriginPickPage';
 import { EpiphanyCardPage } from '../coreux/EpiphanyCardPage';
+import { ACADEMY_SESSION_PORTRAIT_ON, openAcademySessionPage } from '../coreux/AcademySessionPage';
+import { academySessionInputOf } from '../coreux/AcademySessionPageModel';
+import type { UxPage } from '../coreux/UxPage';
 import { RecruitPage } from '../coreux/RecruitPage';
 import { lifeAreaOf, lifeSnapshotNow } from '../coreux/RecruitAreas';
 import { createRecruitHost, recruitLegacyFlag } from '../coreux/RecruitLobbyWire';
@@ -480,6 +485,8 @@ import type { LifeData } from '../../core/life/types';
 import { LongevityPillController } from '../core/LongevityPillController';
 import { LobbyRecordsPanels } from './lobby/LobbyRecordsPanels';
 import { breedText, toastPregnantMother, seasonClockOf, seasonText, applySubMenuLayout, alignSubMenuToHall } from './lobby/LobbySceneHelpers';
+/** 道場入口總開關（預設關）：關時城市動作表的 dojoOverview 不會開啟任何畫面。 */
+const DOJO_ENTRY_ENABLED = false;
 const { ccclass } = _decorator;
 
 
@@ -555,6 +562,8 @@ export class LobbyScene extends Component {
     /** 結業結算進行中（防重入，PROG-2-9211） */
     private _academyGraduating = false;
     private _academyTacticNames: ReadonlyMap<string, string> | null = null;
+    /** 學府上課直屏（coreux）頁；旗標關時恆為 null */
+    private _academySessionPage: UxPage | null = null;
     /** 學府入學與 36 回合修業畫面（PROG-2-9189） */
     private _academyFlow: AcademyFlowController<UIScreenPreviewHost> | null = null;
     /** 學府入學的「前往商城」開著商城中（關閉時回入學畫面） */
@@ -1911,6 +1920,37 @@ export class LobbyScene extends Component {
                     holder: { kind: 'general', id: generalId }, skillIds: [tacticId], source: 'academy',
                 }, { idemKey: `skill.grant:academy-buy:${generalId}:${tacticId}` })),
             },
+            // 期末加點（PROG-2-12508）：結業寫回後先跳加點畫面，確定後套用加點與奧義並存檔
+            finalAlloc: async (result) => {
+                const general = result.general;
+                const state = finalAllocStateFor(general);
+                const ougi = resolveOugiFor(general, result.grade);
+                if (!shouldOpenFinalAlloc(state, ougi)) return null;
+                const chosen = await openAcademyFinalAllocOverlay(this.node, {
+                    stats: generalStatsOf(general), state, ougi,
+                    lookup: (key: string): string => services().i18n.t(key),
+                    skillName: (id) => finalAllocSkillName(id, skillNameOf, (key) => services().i18n.t(key)),
+                });
+                const applied = applyFinalAllocToGeneral(general, chosen, result.grade);
+                let finalGeneral = applied.general;
+                if (applied.innateUpgradeSkillId) {
+                    // 固有技能升級走技能 API；升不了（經驗門檻等）改給專屬奧義，兩者都不行才記警告並提示原因
+                    const res = await services().api.cmd('skill.upgrade', {
+                        holder: { kind: 'general', id: general.id }, skillId: applied.innateUpgradeSkillId,
+                    }, { idemKey: `skill.upgrade:academy-ougi:${general.id}:${applied.innateUpgradeSkillId}` });
+                    if (isApiFail(res)) {
+                        const fb = applyOugiFallback(finalGeneral);
+                        if (fb.applied) {
+                            finalGeneral = fb.general;
+                        } else {
+                            console.warn('[LobbyScene] 學府奧義：固有升級失敗且無專屬奧義', res.reason);
+                            services().event.emit('SHOW_TOAST', { message: services().i18n.t('ui.academy.finalalloc.ougi.locked_no_skill'), duration: 3 });
+                        }
+                    }
+                }
+                const saved = await services().session.saveAcademyFinalAllocGeneral(finalGeneral);
+                return saved ? finalGeneral : null;
+            },
         });
         await this._academyGraduation.mount();
     }
@@ -2029,7 +2069,11 @@ export class LobbyScene extends Component {
                 audio: services().audio,
             }),
             onInheritDraw: (before, after, ancestorName) => { this.showAcademyInheritDraw(before, after, ancestorName); },
-            apply: (host, view) => { if (host.binder) applyFlowView(host.binder, view); },
+            apply: (host, view) => {
+                // 直屏旗標開：學府上課改由 coreux 頁顯示（旗標關時整段不走）
+                if (ACADEMY_SESSION_PORTRAIT_ON && host === this._academyFlow?.sessionHost) { this._syncAcademySessionPage(host); return; }
+                if (host.binder) applyFlowView(host.binder, view);
+            },
             bringToFront: (host) => this._bringNodeToFront(host.node),
             lookup: () => (key: string): string => services().i18n.t(key),
             toast: (message) => { services().event.emit('SHOW_TOAST', { message, duration: 2.5 }); },
@@ -2049,6 +2093,7 @@ export class LobbyScene extends Component {
             api: new AcademyApiClient(services().api),
             isActive: () => session.isAcademyActive,
             onChanged: () => { this._refreshCityHub(); },
+            onSessionClosed: () => { this._closeAcademySessionPage(); },
             onGraduated: (snapshot) => { void this._settleAcademyGraduation(snapshot); },
         });
         await this._academyFlow.mount();
@@ -2489,6 +2534,7 @@ export class LobbyScene extends Component {
             gacha: () => this.onClickGachaMain(),
             shop: () => this.onClickShopMain(),
             warehouse: () => this._openWarehouse(),
+            dojoOverview: () => { if (DOJO_ENTRY_ENABLED) this._onClickDojoBrowse(); },
         };
         run[action]();
     }
@@ -5765,6 +5811,7 @@ export class LobbyScene extends Component {
                     const events = drained.length > 0 ? drained : ((payload as RivalSeasonEventsPayload | undefined)?.events ?? []);
                     this._refreshHallMapOwners?.();
                     const steps = buildHallMapTurnSteps(events, config);
+                    this._lobbyHall?.refreshCityEvents(hallMapEventsOf(events, config));
                     if (!hasHallMapFocus(steps)) return;
                     if (host.node.active) this._lobbyHall?.playMapTurn(steps);
                     else this._pendingHallMapTurn = steps;
@@ -8371,6 +8418,37 @@ export class LobbyScene extends Component {
         panelNode.active = false;
     }
 
+    /**
+     * 直屏旗標開：學府上課改用 coreux 頁（AcademySessionPage）。流程每次刷新（開啟、動作後）都會經 apply 進來：
+     * 第一次開頁，之後重畫；ui-spec host 一律隱藏。動作一律走流程公開方法，沒選課的修習按鈕由 canTrain=false 擋住。
+     */
+    /** 修業畫面被流程關掉（結業、離開、回入學）時收起 coreux 頁 */
+    private _closeAcademySessionPage(): void {
+        if (!this._academySessionPage) return;
+        this._academySessionPage.hide();
+        this._academySessionPage.node.destroy();
+        this._academySessionPage = null;
+    }
+
+    private _syncAcademySessionPage(host: UIScreenPreviewHost): void {
+        host.node.active = false;
+        const flow = this._academyFlow;
+        if (!flow) return;
+        if (!flow.sessionReadout) {
+            if (this._academySessionPage) { this._academySessionPage.hide(); this._academySessionPage.node.destroy(); this._academySessionPage = null; }
+            return;
+        }
+        if (this._academySessionPage) { this._academySessionPage.render(); return; }
+        this._academySessionPage = openAcademySessionPage(this.node, {
+            load: () => academySessionInputOf(flow.sessionReadout),
+            lookup: (key) => { const v = services().i18n.t(key); return v && v !== key ? v : undefined; },
+            onAct: (action) => { void flow.sessionAction(action); },
+            onLeave: () => { void flow.leave(); },
+            onClosed: () => { this._academySessionPage = null; },
+            bringToFront: (node) => this._bringNodeToFront(node),
+        }, true);
+    }
+
     private async _mountPreviewScreenHost(
         hostName: string,
         screenId: string,
@@ -10785,6 +10863,18 @@ export class LobbyScene extends Component {
         this.scheduleOnce(() => {
             if (!this._mentorHoldings) this._showNotOpenYet();
             void this._mentorHoldings?.open();
+        }, 0);
+    }
+
+    /** ☰道場總覽：改導到「看其他道場」（武將命頁的道場分頁）。以領頭武將開人物頁並切到命頁；無武將時不動作。 */
+    private _onClickDojoBrowse(): void {
+        const leadId = services().session.leadGeneralId;
+        const config = this._generals.find((g) => g.id === leadId) ?? this._generals[0];
+        if (!config) return;
+        this._lobbyHall?.hideBubble();
+        this.scheduleOnce(() => {
+            void this._openCharacterFormalPanel(config)
+                .then(() => this._detailPanel?.switchTab(this._resolveGeneralDetailRuntimeTab('Bloodline')));
         }, 0);
     }
 

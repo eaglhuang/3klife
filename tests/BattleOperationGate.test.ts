@@ -11,7 +11,7 @@
 import { TestSuite, assert } from './TestRunner';
 import * as fs from 'fs';
 import * as path from 'path';
-import { childRectInParent, END_TURN_HINT_TOUCH_MIN_CSS_PX, END_TURN_CONFIRM_TIMEOUT_SEC, END_TURN_HINT_GAP, END_TURN_HINT_HEIGHT, END_TURN_HINT_MARGIN, END_TURN_HINT_MAX_WIDTH, EndTurnConfirmState, endTurnHintHitHeight, endTurnHintLayout, endTurnHintPlacement, EndTurnHintRect, rectsOverlap, nudgeExitX, readyHaloRadius } from '../assets/scripts/ui/components/BattleOperationGate';
+import { childRectInParent, END_TURN_HINT_TOUCH_MIN_CSS_PX, END_TURN_HINT_GAP, END_TURN_HINT_HEIGHT, END_TURN_HINT_MARGIN, END_TURN_HINT_MAX_WIDTH, EndTurnConfirmState, endTurnHintHitHeight, endTurnHintLayout, endTurnHintPlacement, EndTurnHintRect, rectsOverlap, nudgeExitX, readyHaloRadius } from '../assets/scripts/ui/components/BattleOperationGate';
 import { hasPendingPlayerActions } from '../assets/scripts/battle/controllers/PendingPlayerActions';
 
 const ROOT = path.resolve(__dirname, '..');
@@ -49,23 +49,19 @@ export function createBattleOperationGateSuite(): TestSuite {
         assert.equals('show-hint', s.onEndTurnPress({ locked: false, needsConfirm: true }));
     });
 
-    suite.test('逾時比對真實時間：時限內仍在確認中，到期才算過期', () => {
-        assert.equals(6, END_TURN_CONFIRM_TIMEOUT_SEC);
+    suite.test('回歸（裁決）：確認提示不逾時，等多久再按仍是確認；只有取消或玩家做別的操作才收', () => {
         const s = new EndTurnConfirmState();
-        assert.isFalse(s.isExpired(1000));
-        s.onEndTurnPress({ locked: false, needsConfirm: true, nowMs: 1000 });
-        assert.isFalse(s.isExpired(1000 + END_TURN_CONFIRM_TIMEOUT_SEC * 1000 - 1));
-        assert.isTrue(s.isExpired(1000 + END_TURN_CONFIRM_TIMEOUT_SEC * 1000));
-        // 元件發現過期後呼叫 cancel，下一次按重新出提示
-        s.cancel();
-        assert.isFalse(s.isExpired(999999));
         assert.equals('show-hint', s.onEndTurnPress({ locked: false, needsConfirm: true }));
+        // 沒有時限：一直處於確認中，第二下就結束回合（不會退化成又出一次提示）
+        assert.isTrue(s.confirming);
+        assert.equals('end-turn', s.onEndTurnPress({ locked: false, needsConfirm: true }));
+        assert.isFalse(s.confirming);
     });
 
     suite.test('快速連按：第二下不論多快都結束回合', () => {
         const s = new EndTurnConfirmState();
-        assert.equals('show-hint', s.onEndTurnPress({ locked: false, needsConfirm: true, nowMs: 1000 }));
-        assert.equals('end-turn', s.onEndTurnPress({ locked: false, needsConfirm: false, nowMs: 1000 }));
+        assert.equals('show-hint', s.onEndTurnPress({ locked: false, needsConfirm: true }));
+        assert.equals('end-turn', s.onEndTurnPress({ locked: false, needsConfirm: false }));
     });
 
     suite.test('四語系都有 battle.end_turn.confirm_btn 且不含「AI」「系統」', () => {

@@ -16,7 +16,12 @@ export class Color {
     constructor(public r = 255, public g = 255, public b = 255, public a = 255) {}
     declare static WHITE: Color;
     set(r: number, g: number, b: number, a = 255): this { this.r = r; this.g = g; this.b = b; this.a = a; return this; }
-    declare fromHEX: (hex: string) => Color;
+    /** 與引擎相同：#RRGGBB 或 #RRGGBBAA */
+    fromHEX(hex: string): this {
+        const h = hex.replace("#", "");
+        const n = (i: number) => parseInt(h.slice(i, i + 2), 16);
+        return this.set(n(0), n(2), n(4), h.length >= 8 ? n(6) : 255);
+    }
 }
 
 // ─── 基礎 UI 類型 (必須在 Node 之前) ──────────────────────────────────────────

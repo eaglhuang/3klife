@@ -8,7 +8,7 @@
  * Unity 對照：像把 GameEvent 交給 Timeline 產生器，回傳一段可直接播放的 PlayableAsset。
  */
 import { HallMapEventCatalog, HallMapSourceEvent, mapSeasonEventsToHallMap } from './HallMapEventMapper';
-import { HallMapLayout, HallMapTurnStep, planHallMapTurn, readProvinceCentroids } from './HallMapFocusPlanner';
+import { HallMapEvent, HallMapLayout, HallMapTurnStep, planHallMapTurn, readProvinceCentroids } from './HallMapFocusPlanner';
 
 export interface HallMapProvinceSource {
     readonly id: string;
@@ -23,16 +23,23 @@ export interface HallMapSeasonTurnConfig {
     readonly nationName: (id: string) => string | undefined;
 }
 
+/** 他國季事件 → 大廳地圖事件（聚焦序列與大地圖城旁標記共用同一份） */
+export function hallMapEventsOf(
+    events: ReadonlyArray<HallMapSourceEvent>,
+    config: HallMapSeasonTurnConfig,
+): HallMapEvent[] {
+    const names = new Map(config.provinces.map((p) => [p.id, p.name]));
+    return mapSeasonEventsToHallMap(events, config.catalog, {
+        nationName: config.nationName,
+        provinceName: (id) => names.get(id),
+    });
+}
+
 export function buildHallMapTurnSteps(
     events: ReadonlyArray<HallMapSourceEvent>,
     config: HallMapSeasonTurnConfig,
 ): HallMapTurnStep[] {
-    const names = new Map(config.provinces.map((p) => [p.id, p.name]));
-    const mapEvents = mapSeasonEventsToHallMap(events, config.catalog, {
-        nationName: config.nationName,
-        provinceName: (id) => names.get(id),
-    });
-    return planHallMapTurn(mapEvents, readProvinceCentroids(config.provinces), config.layout);
+    return planHallMapTurn(hallMapEventsOf(events, config), readProvinceCentroids(config.provinces), config.layout);
 }
 
 /** 序列裡有沒有要聚焦的事件（只有一站 mini 時不必播） */

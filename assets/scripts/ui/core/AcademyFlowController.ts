@@ -30,7 +30,7 @@ import { applyLastGraduateToSnapshot } from '../../core/systems/nurture/AcademyC
 import { SECRET_ROUTE_CONFIG } from '../../core/systems/nurture/AcademySecretRoutes';
 import { tr } from '../world/anim/WorldMapI18n';
 import { applyOriginTalent } from '../../core/systems/nurture/AcademyOriginTalent';
-import { academyEnrollRules, checkEnrollAge, shouldRecommendAncestor } from '../../core/systems/nurture/AcademyEnrollRules';
+import { academyEnrollRules, checkEnrollAge, enrollBlockReason, shouldRecommendAncestor } from '../../core/systems/nurture/AcademyEnrollRules';
 import {
     ACADEMY_ENERGY_MAX,
     ACADEMY_STAT_KEYS,
@@ -97,7 +97,9 @@ import {
 
 import { fastForwardAcademy, type AcademyFastForwardResult } from './AcademyQaFastForward';
 import { getAcademyCourseCards, getAcademyLastTrainFx, type IAcademyTrainFx } from '../../core/systems/nurture/AcademyCoursePlacement';
-import type { StageInput } from './AcademyStageView';
+import { stageModel, type StageInput } from './AcademyStageView';
+import { academySessionExtraOf } from './AcademySessionExtra';
+import type { AcademySessionExtra } from '../coreux/AcademySessionPageModel';
 import { ACADEMY_INTERRUPT_OPTION_SLOTS, academyInterruptView, isChoiceInterrupt } from './AcademyInterruptView';
 import { ACADEMY_GROWTH_RULES, clampMood } from '../../core/systems/nurture/AcademyGrowthRules';
 import { settleSupportBondStep, type SupportBondMentor } from '../../core/systems/nurture/AcademySupportBondChain';
@@ -159,6 +161,23 @@ export interface AcademyHostLike {
     node: { active: boolean };
 }
 
+/** sessionReadout 的回傳（唯讀，給 coreux 修業頁） */
+export interface AcademySessionReadout {
+    /** 第幾季（從 1 起） */
+    seasonNo: number;
+    /** 本季第幾週（1～4） */
+    currentWeek: number;
+    mentorName: string | null;
+    /** 目前修業台詞泡泡的句子（空字串＝沒有） */
+    lineText: string;
+    /** 已選中的課程（修習要用的 targetStat）；沒選為 null */
+    selected: AcademyStatKey | null;
+    canRest: boolean;
+    canTrain: boolean;
+    /** 新頁完整內容（疲勞字、課程卡、商店、事件面板）；最近一次畫面刷新時算好 */
+    extra: AcademySessionExtra;
+}
+
 export interface AcademyButtonBinding {
     buttonId: string;
     handler: () => void;
@@ -199,6 +218,8 @@ export interface AcademyStagePort<H> {
 export interface AcademyFlowDeps<H extends AcademyHostLike> {
     /** 有舞台時課程鈕是「點一下看預估、再點一次開始」 */
     stage?: AcademyStagePort<H>;
+    /** 修業畫面被關掉（closeAll）時通知宿主收起 coreux 修業頁（PROG-2-12520） */
+    onSessionClosed?(): void;
     mountEnrollHost(bindings: AcademyButtonBinding[]): Promise<H>;
     mountSessionHost(bindings: AcademyButtonBinding[]): Promise<H>;
     apply(host: H, view: AcademyFlowViewState): void;
@@ -401,6 +422,12 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _prayer: { view: AcademyGoddessPrayerView; plan: PrayerFxPlan; panel: boolean } | null = null;
     /** 結業結算被祈禱面板擋住，等玩家確認祈禱後再開 */
     private _graduationDeferred = false;
+    /** 已把結業交給 onGraduated（防 QA 快進收尾重複觸發） */
+    private _graduationFired = false;
+    /** 修業畫面（舊 host 或新頁）目前是否開著；closeAll 關、openSession 開 */
+    private _sessionOpen = false;
+    /** 新修業頁用的內容（每次 _refreshSession 重算） */
+    private _sessionExtra: AcademySessionExtra | null = null;
     /** 祈禱演出逾時保底的計時器 */
     private _prayerTimer: ReturnType<typeof setTimeout> | null = null;
     /** 進度評量面板宿主與是否顯示中（flowwire2） */
@@ -536,6 +563,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     }
 
     public closeAll(): void {
+        this._sessionOpen = false;
+        this._deps.onSessionClosed?.();
         this._resetPrayer();
         this._line = '';
         this._ledgerOpen = false;
@@ -703,11 +732,16 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._deck = base.every((uid) => uid === null) ? preferredMentorDeck(this._candidates, this._ancestorUidSet()) : base;
     }
 
-    /** 本次上場的支援卡（教官槽位裡 uid 帶支援卡前綴者）；羈絆值取該卡的 schoolMentorBond 現值 */
+    /**
+     * 本次上場的支援卡（教官槽位裡 uid 帶支援卡前綴者）。
+     * bondKey 用入學時寫進教官槽的 generalId（與 _buildSnapshot 同一算法），一起訓練累積的羈絆才推得動事件鏈（PROG-2-12504）。
+     */
     private _supportBondMentors(): SupportBondMentor[] {
+        const ancestors = this._ancestors as Set<string>;
         return this._chosenMentors()
-            .filter((c) => c.uid.startsWith(SUPPORT_MENTOR_UID_PREFIX))
-            .map((c) => ({ cardId: c.uid.slice(SUPPORT_MENTOR_UID_PREFIX.length), bondKey: c.sourceGeneralId }));
+            .map((c, i) => ({ c, i }))
+            .filter(({ c }) => c.uid.startsWith(SUPPORT_MENTOR_UID_PREFIX))
+            .map(({ c, i }) => ({ cardId: c.uid.slice(SUPPORT_MENTOR_UID_PREFIX.length), bondKey: this._mentorDef(c, i, ancestors).generalId }));
     }
 
     private _chosenMentors(): MentorCard[] {
@@ -731,6 +765,10 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const slots = this._mentorSlots();
         const tokens = this._deps.tokensLeft();
         const needToken = !!child && elig.yearsShort === 0 && tokens <= 0;
+        const blockReason = child ? enrollBlockReason({ age: child.age ?? 0, tokens, mentorCount: chosen.length }) : null;
+        const blockNotice = blockReason === 'too_young' ? this._t('enroll.err.too_young', elig.yearsShort)
+            : blockReason === 'no_token' ? this._t('enroll.need_token_season')
+            : blockReason === 'no_mentor' ? this._t('enroll.err.no_mentor') : '';
         const mentors = Array.from({ length: slots }, (_, i) => {
             const card = chosen[i];
             return { name: card ? card.name : null, isAncestor: card ? isAncestorMentor(card, this._ancestors as Set<string>) : false };
@@ -755,7 +793,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             courseBias: { available: this.courseBiasAvailable(), stat: this._courseBias },
             tokens,
             needToken,
-            notice: this._notice || (needToken ? this._t('enroll.need_token_season') : ''),
+            notice: this._notice || blockNotice,
             canEnroll: !!child && elig.yearsShort === 0 && !elig.blocked && tokens > 0 && chosen.length > 0 && !this._deps.isActive(),
             prepUpcoming: list.length === 0 ? this.prepUpcomingStudents() : undefined,
         };
@@ -979,6 +1017,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             this._busy = false;
         }
         if (this._enrollHost) this._enrollHost.node.active = false;
+        this._sessionOpen = true;
         host.node.active = true;
         this._deps.bringToFront(host);
         // 升學堂發生在別的畫面（學堂設施）；回到修業畫面時發現等級變高才說台詞
@@ -1215,6 +1254,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             traitSeeds: snap.legacySupport?.traitSeeds ?? [],
             tacticName: (id) => this._deps.tacticName?.(id),
             seasonEventId: snap.seasonEventPending,
+            midtermResult: snap.pendingInterrupt === 'MIDTERM' ? this._midtermResultLine(snap) : null,
         }, this._lookup));
         host.node.active = true;
         this._deps.bringToFront(host);
@@ -1225,7 +1265,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (!this._sessionHost || !snap) return;
         const child = this._deps.roster().find((g) => g.id === snap.childId);
         const onboardHint = this._onboardingHint(snap);
-        this._deps.apply(this._sessionHost, sessionView({
+        const view = sessionView({
             snapshot: snap, childName: child?.name ?? snap.childId, mode: this._mode, settle: this._settle,
             notice: this._notice, pickedCards: this._picked, interruptHosted: this._interruptHost !== null,
             tacticName: (id) => this._deps.tacticName?.(id),
@@ -1239,7 +1279,14 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             summerSelectOpen: this._summerSelectOpen,
             shop: this._shop,
             prayer: this._prayer?.panel ? { view: this._prayer.view, plan: this._prayer.plan } : null,
-        }, this._lookup));
+        }, this._lookup);
+        // 新頁（coreux）要的內容跟舊畫面同一份 view 算出，apply 之前先備好，頁面重畫時直接讀
+        this._sessionExtra = academySessionExtraOf({
+            view,
+            stage: stageModel({ snapshot: snap, cards: getAcademyCourseCards(snap), selected: this._selected, mode: this._mode }, this._lookup),
+            mode: this._mode,
+        });
+        this._deps.apply(this._sessionHost, view);
         this._deps.stage?.render(this._sessionHost, { snapshot: snap, cards: getAcademyCourseCards(snap), selected: this._selected, mode: this._mode });
     }
 
@@ -1418,6 +1465,15 @@ export class AcademyFlowController<H extends AcademyHostLike> {
 
     private _lastGambleShown: string | null = null;
 
+    /** 期中打斷點出現時（獎懲已在出現時結算）：取紀事最後一筆達標／未達標，顯示在彈窗內文，玩家選方針前就看得到 */
+    private _midtermResultLine(snap: Readonly<AcademyStateSnapshot>): string | null {
+        for (let i = snap.chronicles.length - 1; i >= 0; i--) {
+            const c = snap.chronicles[i];
+            if (c.kind === 'MIDTERM_MET' || c.kind === 'MIDTERM_MISSED') return chronicleLineText(c, this._lookup);
+        }
+        return null;
+    }
+
     /** 期中考三選一做完：把這次寫進紀事的期中結果（達標／未達標＋方針）跳出來，不讓玩家選完就沒下文 */
     private _reportMidtermResult(action: AcademyActionPayload, prev: Readonly<AcademyStateSnapshot>, next: Readonly<AcademyStateSnapshot>): void {
         if (action.actionType !== 'RESOLVE_INTERRUPT' || prev.pendingInterrupt !== 'MIDTERM') return;
@@ -1500,7 +1556,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (this._mode !== 'graduated') return;
         // 結業年的祈禱還沒確認，先不開結業結算（確認後由 dismissPrayer 補開）
         if (this._prayer) this._graduationDeferred = true;
-        else this._deps.onGraduated?.(snap);
+        else this._fireGraduated(snap);
     }
 
     /** 學識點帳本：入口鈕切換（open 有給就設為該值） */
@@ -1582,6 +1638,13 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._clearPrayerTimer();
         this._prayer = null;
         this._graduationDeferred = false;
+        this._graduationFired = false;
+    }
+
+    /** 把結業交給結業卡（onGraduated）並記下已觸發 */
+    private _fireGraduated(snap: Readonly<AcademyStateSnapshot>): void {
+        this._graduationFired = true;
+        this._deps.onGraduated?.(snap);
     }
 
     /** 祈禱結果面板的確定鈕（演出中也可當跳過）：收起面板；被擋住的結業結算此時才開 */
@@ -1593,7 +1656,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const snap = this._snapshot();
         if (this._graduationDeferred && snap) {
             this._graduationDeferred = false;
-            this._deps.onGraduated?.(snap);
+            this._fireGraduated(snap);
         }
     }
 
@@ -1621,7 +1684,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const snap = this._snapshot();
         if (!snap || !snap.graduated) return false;
         this._mode = 'graduated';
-        this._deps.onGraduated?.(snap);
+        this._fireGraduated(snap);
         return true;
     }
 
@@ -1864,7 +1927,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             void this._resolveOpportunityReplace(null).finally(() => { this._replaceAutoGiveUp = false; });
             return;
         }
-        if (!host || !snap || !pending || this._replace || this._mode !== 'idle') return;
+        // 已結業的快照不再開換法窗：結業收尾（closeAll）後晚到的 _afterStep 會把它重新打開，變成半透明殘留
+        if (!host || !snap || snap.graduated || !pending || this._replace || this._mode !== 'idle') return;
         const entry = (id: string): { id: string; nameKey: string } => ({ id, nameKey: TACTIC_NAME_KEY_PREFIX + id });
         this._replace = createAcademyTacticReplaceController(
             { candidate: entry(pending.candidateId), current: pending.currentTactics.map(entry) },
@@ -2115,6 +2179,75 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     }
 
     /**
+     * 唯讀快照（coreux 修業頁用，PROG-2-xxxx 直屏接線）：只讀、不改狀態；沒有進行中的修業回 null。
+     * 修習需要的課程是目前選中的課（tapCourse 第一下的選取）；沒選中時 canTrain 為 false。
+     */
+    public get sessionReadout(): AcademySessionReadout | null {
+        const snap = this._snapshot();
+        if (!snap || !this._sessionOpen) return null;
+        const tps = ACADEMY_GROWTH_RULES.seasonEvent.turnsPerSeason;
+        const idle = this._mode === 'idle' && !this._busy;
+        return {
+            seasonNo: Math.floor((snap.currentTurn - 1) / tps) + 1,
+            currentWeek: Math.min(4, ((snap.currentTurn - 1) % tps) + 1),
+            mentorName: yingchuanStateOf(snap as AcademyStateSnapshot).mentors[0]?.name ?? null,
+            lineText: this._line,
+            selected: this._selected,
+            canRest: idle,
+            canTrain: idle && this._selected !== null,
+            extra: this._sessionExtra ?? this._buildSessionExtraNow(snap),
+        };
+    }
+
+    /** 還沒刷新過畫面就被讀時，現算一份（極少發生：頁面在第一次 apply 之前先讀） */
+    private _buildSessionExtraNow(snap: Readonly<AcademyStateSnapshot>): AcademySessionExtra {
+        const child = this._deps.roster().find((g) => g.id === snap.childId);
+        const view = sessionView({
+            snapshot: snap, childName: child?.name ?? snap.childId, mode: this._mode, settle: this._settle,
+            notice: this._notice, pickedCards: this._picked, interruptHosted: this._interruptHost !== null,
+            tacticName: (id) => this._deps.tacticName?.(id),
+            lineText: this._line, shop: this._shop,
+            prayer: this._prayer?.panel ? { view: this._prayer.view, plan: this._prayer.plan } : null,
+        }, this._lookup);
+        return academySessionExtraOf({
+            view,
+            stage: stageModel({ snapshot: snap, cards: getAcademyCourseCards(snap), selected: this._selected, mode: this._mode }, this._lookup),
+            mode: this._mode,
+        });
+    }
+
+    /**
+     * 新修業頁（coreux）的按鈕動作分派（PROG-2-12520）：rest／train／shop／confirm／eventA／eventB／interrupt／
+     * card:<i>／debate／skip／decline／prayerOk／course:<stat>／shop:<節點>／shopbuy:<列>。
+     * 全部轉呼叫舊畫面同一批公開方法，條件檢查（可不可操作）仍在各方法裡。
+     */
+    public async sessionAction(action: string): Promise<void> {
+        switch (action) {
+            case 'rest': await this.act({ actionType: 'REST' }); return;
+            case 'train': {
+                const stat = this._selected;
+                if (stat) await this.act({ actionType: 'TRAIN', targetStat: stat });
+                return;
+            }
+            case 'shop': this.openShop(); return;
+            case 'confirm': await this.confirm(); return;
+            case 'eventA': await this.pickEventOption('A'); return;
+            case 'eventB': await this.pickEventOption('B'); return;
+            case 'interrupt': await this.resolveInterrupt(); return;
+            case 'debate': await this.playDebate(); return;
+            case 'skip': await this.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: 'SKIP' }); return;
+            case 'decline': await this.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: 'DECLINE' }); return;
+            case 'prayerOk': await this.dismissPrayer(); return;
+            default: break;
+        }
+        const [kind, arg] = action.split(':');
+        if (kind === 'course' && (ACADEMY_STAT_KEYS as readonly string[]).includes(arg)) { await this.tapCourse(arg as AcademyStatKey); return; }
+        if (kind === 'card') { await this.pickCard(Number(arg)); return; }
+        if (kind === 'shop') { this.tapShop(arg); return; }
+        if (kind === 'shopbuy') this.tapShop(`shopRowAct${arg}`);
+    }
+
+    /**
      * QA 快進（PROG-2-9192，只由本機 adapter 的 debug.fastForward 呼叫）：沒有進行中的修業就先以 QA 入學，
      * 再連續 commit 到「已完成 turns 回合」，最後開修業畫面（停在打斷點時由畫面彈出）。
      */
@@ -2130,6 +2263,10 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             confirm: () => this.confirm(),
         }, turns, YINGCHUAN_GIMMICK);
         await this.openSession();
+        // 回合滿要自動開結業窗：祈禱面板在 QA 快進沒人按確定，等於擋住結業；這裡代按，沒擋住但沒觸發過就補觸發
+        if (this._prayer) await this.dismissPrayer();
+        const end = this._snapshot();
+        if (end?.graduated && !this._graduationFired && !this._prayer) this._fireGraduated(end);
         return result;
     }
 

@@ -12,6 +12,7 @@ import { Color, Graphics, Label, Node, Sprite, SpriteFrame, UITransform } from '
 import type { CityTier, WorldCity, WorldGeo } from './anim/WorldMapContracts';
 import { cityName } from './anim/WorldMapCityNames';
 import { CITY_NAME_ZOOM, placeBoxes, provinceOwner } from './WorldMapProvinceLabels';
+import { provinceByRange, provinceLabelAt, type ProvinceLabelBox, type ProvinceRangePt } from './WorldMapTapRules';
 
 export interface CityOwnerMark {
     readonly colorHex: string;
@@ -47,6 +48,7 @@ const STONE = new Color(232, 220, 192, 255);
 /** 流亡旗的破布色（暗紅褐，與勢力旗區分） */
 const EXILE_CLOTH = new Color(120, 52, 40, 255);
 const INK = new Color(42, 31, 20, 255);
+const EVENT_GOLD = new Color(214, 170, 74, 255);
 const LABEL_INK = new Color(60, 42, 26, 255);
 
 function hexColor(hex: string, alpha = 255): Color {
@@ -62,6 +64,8 @@ export interface ProvinceSeed {
     readonly name: string;
     readonly lon: number;
     readonly lat: number;
+    /** 州的全部郡治種子點（經緯度）；州的範圍＝各種子的最近區域 */
+    readonly ranges?: readonly { readonly lon: number; readonly lat: number }[];
 }
 
 interface ProvinceSlot {
@@ -84,6 +88,7 @@ export class WorldMapCityLayer {
     private readonly _labels: { node: Node; label: Label; tier: CityTier; city: WorldCity; x: number; y: number }[] = [];
     private _owners: ReadonlyMap<string, CityOwnerMark> = new Map();
     private _exiled: ReadonlySet<string> = new Set();
+    private _events: ReadonlySet<string> = new Set();
     private _geo: WorldGeo | null = null;
     private _mapW = 1280;
     private _mapH = 960;
@@ -91,6 +96,9 @@ export class WorldMapCityLayer {
     private _boost = 1;
     private _namedCount = 0;
     private _seeds: readonly ProvinceSeed[] = [];
+    /** 州範圍用的種子點（地圖內容座標）與範圍上限（地圖座標） */
+    private _rangePts: ProvinceRangePt[] = [];
+    private _rangeCapPx = 0;
     private _provinces: ProvinceSlot[] = [];
     private _faceSource: ((nationId: string, holder: object) => SpriteFrame | null) | null = null;
     /** 目前畫出城標的城（名字有顯示的）；一倍時城名都收起來，城點也不畫 */
@@ -132,6 +140,11 @@ export class WorldMapCityLayer {
     }
 
     /** 州牌來源（需在 setGeo 前設定，投影用 geo）。 */
+    /** 州範圍上限（地圖內容座標）；沒設或沒有種子資料時，州改用備援半徑。 */
+    public setRangeCap(capPx: number): void {
+        this._rangeCapPx = capPx;
+    }
+
     public setProvinces(seeds: readonly ProvinceSeed[]): void {
         this._seeds = seeds;
         this._buildProvinces();
@@ -181,6 +194,12 @@ export class WorldMapCityLayer {
         this._layoutProvinces();
     }
 
+    /** 換季事件城（城 id 清單，由 cityEventIdsOf 算出）：城旁畫小菱形標記；只重畫。 */
+    public setEventCities(cityIds: readonly string[]): void {
+        this._events = new Set(cityIds);
+        this._rebuild();
+    }
+
     /** 依縮放決定名字顯示：縮小只留名城，放大才有中城。 */
     public setDetail(zoom: number): void {
         this._zoom = zoom;
@@ -188,7 +207,52 @@ export class WorldMapCityLayer {
         this._layoutProvinces();
     }
 
-    /** 找離 (x, y) 最近、且在 maxDist 內的城；沒有回 null。 */
+    /** 點在哪個州：有範圍資料就用種子範圍判斷；沒有就退回最近州（半徑 fallbackRadius）。 */
+    public provinceAt(x: number, y: number, fallbackRadius: number): string | null {
+        if (this._rangePts.length === 0 || this._rangeCapPx <= 0) return this.nearestProvince(x, y, fallbackRadius);
+        return provinceByRange(this._rangePts, x, y, this._rangeCapPx);
+    }
+
+    /** 點在哪塊州牌上（用州牌節點實際位置與縮放；隱藏的州牌不算）；沒點到回 null。 */
+    public labelAt(x: number, y: number): string | null {
+        const boxes: ProvinceLabelBox[] = [];
+        for (const slot of this._provinces) {
+            if (!slot.node.active) continue;
+            const s = slot.node.getScale().x;
+            const hasOwner = slot.owner.string.length > 0;
+            const nameW = slot.name.string.length * PROV_FONT + PROV_PAD * 2;
+            const ownerW = hasOwner ? this._ownerWidth(slot) + (slot.nationId ? FACE_SIZE * 2 : 0) : 0;
+            const p = slot.node.position;
+            boxes.push({
+                id: slot.id,
+                x: p.x,
+                y: p.y,
+                hw: (Math.max(nameW, ownerW) * s) / 2,
+                hh: ((PROV_PLATE_H + (hasOwner ? OWNER_PLATE_H : 0)) * s) / 2,
+            });
+        }
+        return provinceLabelAt(boxes, x, y);
+    }
+
+    /** 州牌最近的一個州 id（州牌位置在地圖內容座標，同 nearestCity 的座標系）；不在半徑內回 null。 */
+    public nearestProvince(x: number, y: number, maxDist: number): string | null {
+        let best: string | null = null;
+        let bestD = maxDist;
+        for (const slot of this._provinces) {
+            const d = Math.hypot(slot.x - x, slot.y - y);
+            if (d <= bestD) {
+                best = slot.id;
+                bestD = d;
+            }
+        }
+        return best;
+    }
+
+    /** 全部城（給州→城池名單用）。 */
+    public allCities(): WorldCity[] {
+        return this._points.map((p) => p.city);
+    }
+
     public nearestCity(x: number, y: number, maxDist: number): WorldCity | null {
         let best: WorldCity | null = null;
         let bestD = maxDist;
@@ -314,6 +378,10 @@ export class WorldMapCityLayer {
                 this._provinces.push({ node, gfx, name, owner, face, id: seed.id, nationId: null, x: 0, y: 0 });
             }
         }
+        this._rangePts = this._seeds.flatMap((seed) => (seed.ranges ?? []).map((r) => {
+            const p = geo.project(r.lon, r.lat);
+            return { id: seed.id, x: (p.x - 0.5) * this._mapW, y: (0.5 - p.y) * this._mapH };
+        }));
         for (const slot of this._provinces) {
             const seed = this._seeds.find((s) => s.id === slot.id);
             if (!seed) continue;
@@ -439,6 +507,21 @@ export class WorldMapCityLayer {
                 g.lineTo(px, py + 6);
                 g.close();
                 g.fill();
+            }
+            if (this._events.has(p.city.id)) {
+                // 事件標記：城的左下小菱形（金色），與右上旗、左上流亡杆分開
+                const ex = p.x - r - 4;
+                const ey = p.y - r - 4;
+                g.strokeColor = INK;
+                g.lineWidth = 1;
+                g.fillColor = EVENT_GOLD;
+                g.moveTo(ex, ey + 4);
+                g.lineTo(ex + 4, ey);
+                g.lineTo(ex, ey - 4);
+                g.lineTo(ex - 4, ey);
+                g.close();
+                g.fill();
+                g.stroke();
             }
         }
     }

@@ -1,0 +1,10 @@
+{
+  "ui.academy.finalalloc.title": "期末加点",
+  "ui.academy.finalalloc.remaining": "剩余 {remaining}／{total} 点",
+  "ui.academy.finalalloc.ougi.innate_upgrade": "固有技能升级：{skillId}",
+  "ui.academy.finalalloc.ougi.exclusive_skill": "习得专属技能：{skillId}",
+  "ui.academy.finalalloc.ougi.locked_grade_too_low": "毕业评级 A 以上才能解锁奥义",
+  "ui.academy.finalalloc.ougi.locked_no_skill": "这位武将暂无可解锁的奥义",
+  "ui.academy.finalalloc.confirm": "确定分配",
+  "ui.academy.finalalloc.reset": "重来"
+}

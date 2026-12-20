@@ -231,6 +231,7 @@ import { ADMISSION_SEASON_RULE_ID, DEFAULT_CONTAINER_ID, type HolderRef } from '
 import { emptyItemMeta, normalizeItemMeta, type ItemMeta } from '../../shared/item/ItemRules';
 import { EMPTY_AMI_TUTOR_SAVE, isAmiTutorSaveEmpty, normalizeAmiTutorSave, type AmiTutorSave } from '../systems/AmiDefeatTutor';
 import type { SortiePresetEntry } from '../systems/SortieLoadoutPreset';
+import { normalizeDojoVisitCounts } from '../api/dojo/DojoSnapshotPort';
 import { createPlayerSaveSnapshot, normalizeInfusionRecords, normalizeGachaMentorJournal, normalizeHallAssignLog, type GachaMentorJournalEntry, normalizeSandtableMarkerTerritories, normalizeSortiePresets, normalizeGachaWalletSave, type GachaWalletSave, normalizeDailySubsidyRecord, type DailySubsidyRecord, normalizeClearedStageIds, normalizeFavoriteGeneralIds, normalizeFirstMeetGeneralIds, normalizeHallAssignments, normalizeFame, normalizeScorePoints, normalizeAutoNurtureTickets, normalizeFlag, normalizeYearEndDefenseYear, normalizeTallyCardsMap, normalizeTallyHoldingsMap, normalizeTallyLoyaltyMap, PlayerSaveSnapshot, normalizeClanPrestige, normalizeShrineOfferingDay } from '../services/PlayerSaveService';
 import { HALL_MISSION_DIFFICULTIES } from '../systems/HallMissionData';
 import { HALL_DIFFICULTY_MIN_RANK } from '../systems/HallMissionBoard';
@@ -412,6 +413,7 @@ import { SHARED_BASE_SAVE_KEYS, normalizeLineageSlice, type LineageSaveSlice } f
 import type { ISaveSlicePort } from '../shared-base/SharedBasePorts';
 import { normalizeEconomySlice, type EconomySaveSlice, type MarketListing } from '../shared-base/SharedBaseTypes';
 import { commitPayrollGift, normalizePayrollGiftLog, planPayrollGift, type PayrollGiftLog, type PayrollGiftPlan } from '../economy/PayrollGiftRule';
+import { planBankExchange, type BankExchangeDirection, type BankExchangeResult } from '../economy/BankExchangeModel';
 import { DEFAULT_LIFE_GOODS, DEFAULT_PRODUCT_STOCK_CONFIG, planPracticeProductGrant, productItemIdOf, resolveFoodDispositions, settleFoodToGrain, refundConsumedItems, type FoodStockLine } from '../economy/LifeProductStock';
 import { guardEconomySlice, guardGeneralProductStock, guardLifeSkillsSave, guardMarketListings, knownProductItemIds } from '../economy/EconomySaveGuard';
 import { appendListingsUnique, createSnapshotInventoryPort } from '../economy/MarketListingStore';
@@ -1128,6 +1130,10 @@ export class GameSession implements AcademyRecordPort {
     private _lastAcademyGraduate: AcademyLastGraduate | null = null;
     /** 首年目標清單進度；存檔欄位 year1Goals（PROG-2-10062），舊存檔沒有此欄位視為全空 */
     private _year1Goals: Year1GoalsState = createEmptyYear1GoalsState();
+    /** 看其他道場：今日各道場已拜訪次數（存檔欄位 dojoVisits；舊存檔沒有視為空） */
+    private _dojoVisits: Record<string, number> = {};
+    /** 拜訪次數所屬的季（totalSeasonsElapsed）；不是本季就視為沒有拜訪，達到「一季一清」 */
+    private _dojoVisitSeason = -1;
     /** 今天三件事小卡（PROG-2-10752）；存檔欄位 todayThree，舊存檔視為未解鎖 */
     private _todayThree: TodayThreeState = createEmptyTodayThreeState();
     /** 納配偶時內部會呼叫 enrollGenerals，那不算「招募」 */
@@ -1944,7 +1950,29 @@ export class GameSession implements AcademyRecordPort {
         return this._lastAcademyGraduate ? { ...this._lastAcademyGraduate } : null;
     }
 
+    /** 道場拜訪次數（唯讀副本） */
+    public get dojoVisitCounts(): Record<string, number> {
+        if (this._dojoVisitSeason !== this._clock.state.totalSeasonsElapsed) return {};
+        return { ...this._dojoVisits };
+    }
+
+    /** 記下某道場本季拜訪後的次數（畫面拜訪成功時呼叫，之後存檔會帶上）；跨季的舊次數先清掉 */
+    public recordDojoVisit(dojoId: string, count: number): void {
+        const season = this._clock.state.totalSeasonsElapsed;
+        const base = this._dojoVisitSeason === season ? this._dojoVisits : {};
+        this._dojoVisits = { ...base, [dojoId]: count };
+        this._dojoVisitSeason = season;
+    }
+
     /** 結業後買戰法剩下的學識點寫進名冊並存檔（PROG-2-11575）；查無武將回 false */
+    /** 期末加點寫回（PROG-2-12508）：用套好加點與奧義的武將覆蓋名冊並存檔；查無武將回 false */
+    public async saveAcademyFinalAllocGeneral(general: GeneralConfig): Promise<boolean> {
+        if (!this._roster.getAll().some((g) => g.id === general.id)) return false;
+        this._roster.replaceAll(this._roster.getAll().map((g) => (g.id === general.id ? general : g)));
+        if (this._autoSave && this._save) await this.save();
+        return true;
+    }
+
     public async saveGraduateKnowledgeLedger(generalId: string, ledger: AcademyKnowledgeLedger): Promise<boolean> {
         if (!this._roster.getAll().some((g) => g.id === generalId)) return false;
         this._roster.replaceAll(this._roster.getAll().map((g) => (g.id === generalId ? { ...g, academyKnowledgeLedger: ledger } : g)));
@@ -4428,6 +4456,8 @@ export class GameSession implements AcademyRecordPort {
         this._borrowLedger = { records: [] };
         this._onboarding = { ...FRESH_ONBOARDING };
         this._lastAcademyGraduate = null;
+        this._dojoVisits = {};
+        this._dojoVisitSeason = -1;
         this._year1Goals = createEmptyYear1GoalsState();
         this._todayThree = createEmptyTodayThreeState();
         this._openingLetter = { ...FRESH_OPENING_LETTER };
@@ -5528,6 +5558,19 @@ export class GameSession implements AcademyRecordPort {
 
     public get military(): MilitaryReserve {
         return { ...this._military };
+    }
+
+    /** 錢莊府庫兌換（府庫黃金 ⇄ 府庫糧草，糧草即 military.food）：規則在 planBankExchange；成功才改數值，不寫檔，由呼叫端存檔。 */
+    public exchangeTreasuryGoldFood(direction: BankExchangeDirection, amount: number, grainPerGold: number): BankExchangeResult {
+        const economy = this._economy;
+        if (!economy) return { ok: false, reason: 'no-treasury' };
+        const plan = planBankExchange({
+            direction, amount, gold: economy.treasury.gold, food: this._military.food, foodCap: this._military.foodCap, grainPerGold,
+        });
+        if (!plan.ok) return plan;
+        this._economy = { ...economy, treasury: { ...economy.treasury, gold: plan.gold } };
+        this._military = { ...this._military, food: plan.food };
+        return plan;
     }
 
     /** 諸侯來訪互動的糧草增減（夾在 0～糧倉上限）；回傳調整後數值，不寫檔。 */
@@ -10061,6 +10104,7 @@ export class GameSession implements AcademyRecordPort {
             ...(pending.length > 0 ? { pendingLifespanDeaths: pending } : {}),
             onboarding: { ...this._onboarding },
             ...(this._lastAcademyGraduate ? { lastAcademyGraduate: { ...this._lastAcademyGraduate } } : {}),
+            ...(Object.keys(this._dojoVisits).length > 0 ? { dojoVisits: { ...this._dojoVisits }, dojoVisitsSeason: this._dojoVisitSeason } : {}),
             year1Goals: copyYear1GoalsState(this._year1Goals),
             todayThree: copyTodayThreeState(this._todayThree),
             openingLetter: { ...this._openingLetter },
@@ -10389,6 +10433,8 @@ export class GameSession implements AcademyRecordPort {
         this._nurture?.restoreState(snapshot.nurture);
         this._onboarding = normalizeOnboardingState(snapshot.onboarding);
         this._lastAcademyGraduate = readLastGraduate(snapshot.lastAcademyGraduate);
+        this._dojoVisits = normalizeDojoVisitCounts(snapshot.dojoVisits);
+        this._dojoVisitSeason = typeof snapshot.dojoVisitsSeason === 'number' ? snapshot.dojoVisitsSeason : -1;
         this._year1Goals = normalizeYear1GoalsState(snapshot.year1Goals);
         this._todayThree = normalizeTodayThreeState(snapshot.todayThree);
         this._openingLetter = normalizeOpeningLetterState(snapshot.openingLetter);

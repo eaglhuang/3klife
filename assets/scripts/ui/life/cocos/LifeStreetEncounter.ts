@@ -2,7 +2,7 @@
 /**
  * LifeStreetEncounter — 大街上的奇遇：「！」記號＋左下提示條 → 說話頁（接或不接）→ 玩一局 → 謝禮
  *
- * 人物圖還沒畫好，街上只放「！」與稱呼，不用剪影頂。謝禮只列真的會入帳的（銀兩；熟練度由練習面板自己結算）。
+ * 街上只放「！」與稱呼；說話頁立繪讀 life/street/encounter_npcs/<sprite>，缺圖時不顯示（不用剪影頂）。謝禮只列真的會入帳的（銀兩；熟練度由練習面板自己結算）。
  * 抽選規則在 core/life/StreetEncounterRoller；這裡只做畫面與把結果寫回存檔。
  */
 import { Color, Node } from 'cc';
@@ -22,6 +22,8 @@ import hotspotsJson from '../../../../resources/data/life-practice-hotspots.json
 
 const DATA = dataJson as unknown as StreetEncounterData;
 const NPC_NAMES = new Map((dataJson as unknown as { encounters: { id: string; npc: { name: string } }[] }).encounters.map((e) => [e.id, e.npc.name]));
+/** 奇遇人物立繪：life/street/encounter_npcs/<npc.sprite>.png（Texture2D）；沒圖時說話頁維持無立繪 */
+const NPC_SPRITES = new Map((dataJson as unknown as { encounters: { id: string; npc: { sprite?: string } }[] }).encounters.map((e) => [e.id, e.npc.sprite ?? '']));
 const HOTSPOTS = (hotspotsJson as unknown as { hotspots: { skillId: string; game: PracticeGameId }[] }).hotspots;
 
 type SettleHook = { settleWith(result: PracticeResult): void };
@@ -121,7 +123,7 @@ export class LifeStreetEncounter {
         const street = this.host.t('life.sign.mkt_street');
         this.page = new LifeTalkPage(this.host.parent, w, h, {
             texts: { back: `‹ ${street}`, title, subtitle: this.host.tr('life.encounter_street.subtitle', '街上遇到的人'), name: this.nameOf(def) },
-            portraitPaths: [],
+            portraitPaths: NPC_SPRITES.get(def.id) ? [`life/street/encounter_npcs/${NPC_SPRITES.get(def.id)}/texture`] : [],
             bond: null,
             line,
             buttons,
