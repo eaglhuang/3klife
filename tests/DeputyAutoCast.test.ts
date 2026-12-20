@@ -1,6 +1,6 @@
 // 副將依個性自動施放時機（PROG-2-12597）
 import { TestSuite, assert } from './TestRunner';
-import { stepDeputyAutoCast, deputyShouldFire, playfulFireTurn, DEPUTY_PLAYFUL_MIN_TURN, DEPUTY_PLAYFUL_MAX_TURN } from '../assets/scripts/battle/shared/DeputyAutoCast';
+import { ultimateCutinGeneralId, stepDeputyAutoCast, deputyShouldFire, playfulFireTurn, DEPUTY_PLAYFUL_MIN_TURN, DEPUTY_PLAYFUL_MAX_TURN } from '../assets/scripts/battle/shared/DeputyAutoCast';
 
 export function createDeputyAutoCastSuite(): TestSuite {
     const suite = new TestSuite('DeputyAutoCast (副將個性施放時機 PROG-2-12597)');
@@ -56,6 +56,19 @@ export function createDeputyAutoCastSuite(): TestSuite {
         assert.isTrue(p.ultimateDone && p.tacticDone);
         stepDeputyAutoCast(p, 'Brave', { turn: 2, commanderHpRatio: 1 }, 'k', hooks);
         assert.equals(calls, 2);
+    });
+    suite.test('副將奧義分鏡：事件帶施放者 id 就播副將的，沒帶才用主將，都沒有回 undefined', () => {
+        assert.equals(ultimateCutinGeneralId('dep1', 'main'), 'dep1');
+        assert.equals(ultimateCutinGeneralId(undefined, 'main'), 'main');
+        assert.equals(ultimateCutinGeneralId('', 'main'), 'main');
+        assert.equals(ultimateCutinGeneralId(null, null), undefined);
+    });
+    suite.test('接線：副將放招事件帶 casterGeneralId、橋接層分鏡用 ultimateCutinGeneralId', () => {
+        const fs = require('fs');
+        const ctrl = fs.readFileSync('assets/scripts/battle/controllers/BattleController.ts', 'utf8');
+        const bridge = fs.readFileSync('assets/scripts/battle/views/BattleUIBridge.ts', 'utf8');
+        assert.contains(ctrl, 'casterGeneralId: entry.id');
+        assert.contains(bridge, 'ultimateCutinGeneralId(data.casterGeneralId');
     });
     return suite;
 }
