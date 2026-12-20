@@ -6,8 +6,8 @@
  * 第一版為靜態畫面（無 Q 頭動畫），文字 key 走 i18n，缺譯用中文 fallback。
  */
 import { Color, Label, Node, sys } from 'cc';
-import { HOWTO_TEXT, howToLines, markHowToSeen, shouldAutoShowHowTo } from '../LifeHowTo';
-import { makeHowToHelpButton, openHowToCard } from './LifeHowToCard';
+import { HOWTO_KEYS, howToLines, markHowToSeen, shouldAutoShowHowTo } from '../LifeHowTo';
+import { howToTr, makeHowToHelpButton, openHowToCard } from './LifeHowToCard';
 import { createCookingShopGame, type CookingShopGame, type CookStation, type CookingShopResult } from '../../../core/life/cooking/CookingShopGame';
 import type { CookingShopCfg } from '../../../core/life/cooking/CookingShopBridge';
 import { makeBox, makeLabel, newUiNode, placeBox, fitLabel } from './LifeUiKit';
@@ -80,7 +80,7 @@ export class LifeCookingShopPanel {
 
         this.refresh();
         // 「？」鈕：隨時重看說明（看說明時暫停計時）；第一次進來自動先彈出，關掉才開始計時（PROG-2-12535）
-        makeHowToHelpButton(card, cardW - 70, cardH - 70, this.tr(HOWTO_TEXT.help.key, HOWTO_TEXT.help.fallback), () => this.showHowTo(false), 56);
+        makeHowToHelpButton(card, cardW - 70, cardH - 70, howToTr((k, fb) => this.tr(k, fb))(HOWTO_KEYS.help), () => this.showHowTo(false), 56);
         if (!this.showHowTo(true)) this.startTimer();
     }
 
@@ -100,8 +100,8 @@ export class LifeCookingShopPanel {
         this.stopTimer();
         const goal = this.tr('life.cooking.howto.goal', '照訂單做菜：上方會列出客人點的菜，依序按「切」「下鍋」，鍋裡煮好了就快按「上菜」；上得慢或漏單會扣評價。');
         openHowToCard(this.root, this.w, this.h, {
-            lines: howToLines(goal, (k, fb) => this.tr(k, fb)),
-            okText: this.tr(HOWTO_TEXT.ok.key, HOWTO_TEXT.ok.fallback),
+            lines: howToLines(goal, howToTr((k, fb) => this.tr(k, fb))),
+            okText: howToTr((k, fb) => this.tr(k, fb))(HOWTO_KEYS.ok),
             onClose: () => { markHowToSeen(storage, id); this.startTimer(); },
         });
         return true;

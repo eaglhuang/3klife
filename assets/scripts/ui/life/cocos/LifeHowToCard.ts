@@ -10,6 +10,20 @@ import { fitLabel, hexToColor, makeBox, makeLabel, newUiNode, onTapButton, place
 
 export const HOWTO_CARD_NODE = 'LifeHowToCard';
 
+/** 說明卡文字的中文退回字（缺譯時用；key 同 ../LifeHowTo.ts 的 HOWTO_KEYS） */
+export const HOWTO_FALLBACK: Readonly<Record<string, string>> = {
+    'life.howto.title': '怎麼玩',
+    'life.howto.op': '怎麼操作：照畫面提示點按或拖曳，不用急，慢慢來。',
+    'life.howto.win': '怎麼算成功：完成目標就會結算，成績越好，獎勵越多。',
+    'life.howto.ok': '知道了',
+    'life.howto.help': '？',
+};
+
+/** 把 i18n 查表（key, 退回字）包成只傳 key 的查表，退回字取自 HOWTO_FALLBACK */
+export function howToTr(tr: (key: string, fallback: string) => string): (key: string) => string {
+    return (key) => tr(key, HOWTO_FALLBACK[key] ?? key);
+}
+
 export interface HowToCardOpts {
     lines: readonly string[];
     okText: string;

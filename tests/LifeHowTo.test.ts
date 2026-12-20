@@ -1,5 +1,5 @@
 import { strict as assert } from 'node:assert';
-import { HOWTO_STORAGE_KEY, howToLines, isHowToSeen, markHowToSeen, shouldAutoShowHowTo } from '../assets/scripts/ui/life/LifeHowTo';
+import { HOWTO_KEYS, HOWTO_STORAGE_KEY, howToLines, isHowToSeen, markHowToSeen, shouldAutoShowHowTo } from '../assets/scripts/ui/life/LifeHowTo';
 
 function mem(init: Record<string, string> = {}) {
     const m = new Map(Object.entries(init));
@@ -22,10 +22,10 @@ function mem(init: Record<string, string> = {}) {
     // storage 不可用：永遠彈、不記錄
     assert.equal(shouldAutoShowHowTo(null, 'x'), true);
     assert.equal(markHowToSeen(null, 'x'), false);
-    // 四行；缺目標略過；缺譯用退回字
-    const tr = (_k: string, fb: string) => fb;
+    // 四行；缺目標略過；標題取 i18n key（中文退回字在 cocos 層，不在此測）
+    const tr = (k: string) => k;
     assert.equal(howToLines('目標一句', tr).length, 4);
     assert.equal(howToLines('  ', tr).length, 3);
-    assert.equal(howToLines('', tr)[0], '怎麼玩');
+    assert.equal(howToLines('', tr)[0], HOWTO_KEYS.title);
     console.log('LifeHowTo OK');
 })();

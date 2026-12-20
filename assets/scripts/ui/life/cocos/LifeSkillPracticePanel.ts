@@ -14,8 +14,8 @@
  */
 import { withPlayFallback } from '../../../core/life/skillplay/SkillPlayZhFallback';
 import { _decorator, Color, Component, Graphics, Label, Node, Sprite, SpriteFrame, Texture2D, UITransform, resources, sys } from 'cc';
-import { HOWTO_TEXT, howToLines, markHowToSeen, shouldAutoShowHowTo } from '../LifeHowTo';
-import { makeHowToHelpButton, openHowToCard } from './LifeHowToCard';
+import { HOWTO_KEYS, howToLines, markHowToSeen, shouldAutoShowHowTo } from '../LifeHowTo';
+import { howToTr, makeHowToHelpButton, openHowToCard } from './LifeHowToCard';
 import { hasSkillPopupArt, skillPopupArtTexturePath } from '../../../core/life/LifeSkillArtPaths';
 import practiceJson from '../../../../resources/data/life-skill-practice-mini.json';
 import practiceGamesJson from '../../../../resources/data/life-practice-games.json';
@@ -314,7 +314,7 @@ export class LifeSkillPracticePanel extends Component {
         const play = this.makePage(panel, 'playing');
         this.hintLb = this.text(play, 'Hint', 0.05, 0.76, 0.9, 0.08, 24, C_SUB);
         // 「？」鈕：重看這個玩法的說明（PROG-2-12535）
-        this.howToBtn = makeHowToHelpButton(play, 0, 0, this.tf(HOWTO_TEXT.help.key, HOWTO_TEXT.help.fallback), () => this.showHowTo(false), 56);
+        this.howToBtn = makeHowToHelpButton(play, 0, 0, howToTr((k, fb) => this.tf(k, fb))(HOWTO_KEYS.help), () => this.showHowTo(false), 56);
         this.place(this.howToBtn, 0.86, 0.84, 0.1, 0.07);
         this.heatTrack = makeBox(play, 'HeatTrack', C_TRACK);
         this.place(this.heatTrack, 0.1, 0.5, 0.8, 0.07);
@@ -876,9 +876,10 @@ export class LifeSkillPracticePanel extends Component {
         const storage = this.howToStorage();
         if (auto && !shouldAutoShowHowTo(storage, this.howToId)) return;
         const ui = this.node.getComponent(UITransform)!;
-        const lines = howToLines(this.hintLb.string, (k, fb) => this.tf(k, fb));
+        const ht = howToTr((k, fb) => this.tf(k, fb));
+        const lines = howToLines(this.hintLb.string, ht);
         const id = this.howToId;
-        openHowToCard(this.node, ui.width, ui.height, { lines, okText: this.tf(HOWTO_TEXT.ok.key, HOWTO_TEXT.ok.fallback), onClose: () => { markHowToSeen(storage, id); }, centered: false });
+        openHowToCard(this.node, ui.width, ui.height, { lines, okText: ht(HOWTO_KEYS.ok), onClose: () => { markHowToSeen(storage, id); }, centered: false });
     }
 
     private tf(key: string, zhTW: string, ...args: string[]): string {
