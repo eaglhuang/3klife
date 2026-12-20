@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
-  "baseCommit": "8c3d911e2cc60cd004484fed98711793dc8744e0",
+  "sourceBaselineCommit": "8c3d911e2cc60cd004484fed98711793dc8744e0",
+  "baseCommit": "3494e511cb1c4e568a1b9713181bad2a35284b68",
   "sourceAssets": [
     {
       "sourceBranch": "codex/prog-2-10819-life-props-draft",
@@ -1989,7 +1990,7 @@
       "sourcePath": "artwork/general-art-library/battle/cheng_yu__程昱__battle_0001.png",
       "gitBlob": "a20d96637ecbddf0b392bf39c82e3617eb9e4427",
       "destination": "artwork/general-art-library/battle/cheng_yu__程昱__battle_0001.png",
-      "disposition": "canonical"
+      "disposition": "base"
     },
     {
       "sourceBranch": "codex/cheng-yu-battle-restore-20261220",
@@ -1998,7 +1999,7 @@
       "sourcePath": "artwork/general-art-library/battle/cheng_yu__程昱__battle_0001.png",
       "gitBlob": "a20d96637ecbddf0b392bf39c82e3617eb9e4427",
       "destination": "artwork/general-art-library/battle/cheng_yu__程昱__battle_0001.png",
-      "disposition": "canonical"
+      "disposition": "base"
     },
     {
       "sourceBranch": "codex/portrait-integration-20261210",
@@ -2007,7 +2008,7 @@
       "sourcePath": "artwork/general-art-library/battle/cheng_yu__程昱__battle_0001.png",
       "gitBlob": "a20d96637ecbddf0b392bf39c82e3617eb9e4427",
       "destination": "artwork/general-art-library/battle/cheng_yu__程昱__battle_0001.png",
-      "disposition": "canonical"
+      "disposition": "base"
     },
     {
       "sourceBranch": "codex/dian-wei-four-piece",
@@ -2097,7 +2098,7 @@
       "sourcePath": "artwork/general-art-library/battle/guan_yu__關羽__battle_0007.png",
       "gitBlob": "36a9dfb3bbb1a638de752788111a190bcb3f4c7b",
       "destination": "artwork/general-art-library/battle/guan_yu__關羽__battle_0007.png",
-      "disposition": "canonical"
+      "disposition": "base"
     },
     {
       "sourceBranch": "codex/hua-man-four-piece-20261212",
@@ -2169,7 +2170,7 @@
       "sourcePath": "artwork/general-art-library/battle/huang_zhong__黃忠__battle_0004.png",
       "gitBlob": "0ea7dca5bbad7a00c797ebba5dd087d3c1379d2f",
       "destination": "artwork/general-art-library/battle/huang_zhong__黃忠__battle_0004.png",
-      "disposition": "canonical"
+      "disposition": "base"
     },
     {
       "sourceBranch": "codex/jia-xu-portrait-continuation",
@@ -2187,7 +2188,7 @@
       "sourcePath": "artwork/general-art-library/battle/lu_bu__呂布__battle_0002.png",
       "gitBlob": "037c0f7f3ee7d8b11d53a73d6054f2f3ce0236c2",
       "destination": "artwork/general-art-library/battle/lu_bu__呂布__battle_0002.png",
-      "disposition": "canonical"
+      "disposition": "base"
     },
     {
       "sourceBranch": "codex/lu-ling-qi-four-piece",
@@ -2403,7 +2404,7 @@
       "sourcePath": "artwork/general-art-library/battle/zhang_fei__張飛__battle_0004.png",
       "gitBlob": "1f8a791f07334b6b76b34554e87f9c1dbfd7e183",
       "destination": "artwork/general-art-library/battle/zhang_fei__張飛__battle_0004.png",
-      "disposition": "canonical"
+      "disposition": "base"
     },
     {
       "sourceBranch": "codex/zhang-he-battle-bust-20261216",
@@ -2448,7 +2449,7 @@
       "sourcePath": "artwork/general-art-library/battle/zhao_e__趙娥__battle_0004.png",
       "gitBlob": "567d69df90baf45af2324aca5d813be2896179f9",
       "destination": "artwork/general-art-library/battle/zhao_e__趙娥__battle_0004.png",
-      "disposition": "canonical"
+      "disposition": "base"
     },
     {
       "sourceBranch": "codex/zhao-e-battle-restore-20261219",
@@ -2457,7 +2458,7 @@
       "sourcePath": "artwork/general-art-library/battle/zhao_e__趙娥__battle_0004.png",
       "gitBlob": "567d69df90baf45af2324aca5d813be2896179f9",
       "destination": "artwork/general-art-library/battle/zhao_e__趙娥__battle_0004.png",
-      "disposition": "canonical"
+      "disposition": "base"
     },
     {
       "sourceBranch": "codex/zhao-e-full-quartet-20261211",
@@ -2484,7 +2485,7 @@
       "sourcePath": "artwork/general-art-library/battle/zhao_yun__趙雲__battle_0004.png",
       "gitBlob": "fb0546ac6b61bc4e3df7ca836b2dd2f0c15f8584",
       "destination": "artwork/general-art-library/battle/zhao_yun__趙雲__battle_0004.png",
-      "disposition": "canonical"
+      "disposition": "base"
     },
     {
       "sourceBranch": "codex/zhen-ji-four-piece",
@@ -2718,7 +2719,7 @@
       "sourcePath": "artwork/general-art-library/bust/zhu_rong_furen__祝融夫人__bust_0001.png",
       "gitBlob": "ce3d3d2c55e73bb16f91000d0e820cdb8d7b960f",
       "destination": "artwork/general-art-library/bust/zhu_rong_furen__祝融夫人__bust_0001.png",
-      "disposition": "canonical"
+      "disposition": "base"
     },
     {
       "sourceBranch": "codex/bu-lian-shi-four-piece-20261212",
