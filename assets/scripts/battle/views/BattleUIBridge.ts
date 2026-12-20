@@ -995,6 +995,8 @@ export class BattleUIBridge {
       staff: support.strategist ? slotsOf(support.strategist) : undefined,
       logistics: support.deputy ? slotsOf(support.deputy) : undefined,
     }, row.defaultActiveCooldownTurns);
+    c.ctrl?.configureDeputyAutoCast({ staff: support.strategist, logistics: support.deputy });
+    c.ctrl?.runDeputyAutoCast();
     const activeOf = (role: SupportRole) => {
       const info = c.ctrl?.getSupportActiveInfo(role);
       return info ? { cooldown: info.cooldown, activeSkillName: info.name } : {};
