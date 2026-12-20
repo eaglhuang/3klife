@@ -25,6 +25,11 @@ const TAP_SLOP = 8;
 /** 頭像框粗細與外擴（女粉紅、男淺藍） */
 const FRAME_WIDTH = 3;
 const FRAME_PAD = 2;
+/** 技能提示小圖示半徑與顏色（奧金、戰藍、？灰） */
+const ICON_R = 12;
+const ICON_ULTIMATE = new Color(200, 140, 30, 255);
+const ICON_TACTIC = new Color(50, 110, 190, 255);
+const ICON_HELP = new Color(90, 90, 90, 255);
 
 interface StripCellNode {
     root: Node;
@@ -36,6 +41,10 @@ interface StripCellNode {
     name: Label;
     badge: Label;
     reason: Label;
+    /** 技能提示圖示（奧／戰）與「？」鈕：單一 Graphics 畫圓，字用 Label */
+    ultimateIcon: Node;
+    tacticIcon: Node;
+    helpIcon: Node;
     /** 目前綁的武將 id；頭像載入完成時用來檢查是否還是同一格（避免捲動後貼錯頭像） */
     boundId: string | null;
 }
@@ -51,6 +60,8 @@ export class SortieRosterStrip {
     constructor(
         private readonly _host: Node,
         private readonly _onTap: (cell: SortieStripCell) => void,
+        /** 點頭像右上角「？」：開技能詳情（PROG-2-12588）；未給則不顯示「？」 */
+        private readonly _onInfo?: (cell: SortieStripCell) => void,
     ) {
         this._host.on(Node.EventType.TOUCH_START, this._onTouchStart, this);
         this._host.on(Node.EventType.TOUCH_MOVE, this._onTouchMove, this);
@@ -130,6 +141,9 @@ export class SortieRosterStrip {
         cell.reason.node.active = !data.eligible;
         cell.reason.string = data.reasonText ?? '';
         cell.avatar.color = data.eligible ? WHITE : GRAY;
+        cell.ultimateIcon.active = data.ultimateCount > 0;
+        cell.tacticIcon.active = data.tacticCount > 0;
+        cell.helpIcon.active = this._onInfo !== undefined && (data.ultimateCount > 0 || data.tacticCount > 0);
         if (cell.boundId === data.id) return;
         cell.boundId = data.id;
         cell.avatar.spriteFrame = null;
@@ -185,7 +199,36 @@ export class SortieRosterStrip {
         const reason = this._label(root, 'Reason', fm.reason, 0, -CELL_HEIGHT / 2 + 14);
         reason.overflow = Label.Overflow.SHRINK;
 
-        return { root, avatar, frame, frameKey: '', name, badge, reason, boundId: null };
+        const avatarY = avatarNode.position.y;
+        const half = AVATAR_SIZE / 2;
+        const ultimateIcon = this._icon(root, 'UltimateIcon', '奧', ICON_ULTIMATE, -half + ICON_R, avatarY - half + ICON_R);
+        const tacticIcon = this._icon(root, 'TacticIcon', '戰', ICON_TACTIC, -half + ICON_R * 3 + 2, avatarY - half + ICON_R);
+        const helpIcon = this._icon(root, 'HelpIcon', '？', ICON_HELP, half - ICON_R, avatarY + half - ICON_R);
+        return { root, avatar, frame, frameKey: '', name, badge, reason, ultimateIcon, tacticIcon, helpIcon, boundId: null };
+    }
+
+    /** 小圓形圖示（Graphics 畫圓＋單字 Label），不載圖檔 */
+    private _icon(parent: Node, name: string, glyph: string, color: Color, x: number, y: number): Node {
+        const node = new Node(name);
+        node.layer = parent.layer;
+        node.addComponent(UITransform).setContentSize(ICON_R * 2, ICON_R * 2);
+        node.setPosition(new Vec3(x, y, 0));
+        node.parent = parent;
+        const g = node.addComponent(Graphics);
+        g.fillColor = color;
+        g.circle(0, 0, ICON_R);
+        g.fill();
+        const textNode = new Node('Glyph');
+        textNode.layer = parent.layer;
+        textNode.addComponent(UITransform).setContentSize(ICON_R * 2, ICON_R * 2);
+        textNode.parent = node;
+        const label = textNode.addComponent(Label);
+        label.fontSize = ICON_R + 4;
+        label.lineHeight = ICON_R + 6;
+        label.string = glyph;
+        label.color = WHITE;
+        node.active = false;
+        return node;
     }
 
     private _label(parent: Node, name: string, size: number, x: number, y: number): Label {
@@ -215,6 +258,16 @@ export class SortieRosterStrip {
         this._layout();
     }
 
+    /** 觸點是否落在該格頭像右上角的「？」（放寬到 1.5 倍半徑，好點） */
+    private _hitHelp(localX: number, localY: number, index: number): boolean {
+        const cx = -this._viewportWidth() / 2 + index * (CELL_WIDTH + CELL_GAP) + CELL_WIDTH / 2 - this._scrollX;
+        const avatarY = CELL_HEIGHT / 2 - AVATAR_SIZE / 2 - 4;
+        const hx = cx + AVATAR_SIZE / 2 - ICON_R;
+        const hy = avatarY + AVATAR_SIZE / 2 - ICON_R;
+        const reach = ICON_R * 1.5;
+        return Math.abs(localX - hx) <= reach && Math.abs(localY - hy) <= reach;
+    }
+
     private _onTouchEnd(event: EventTouch): void {
         if (this._dragMoved > TAP_SLOP) return;
         // convertToNodeSpaceAR 第一參數是 Vec3 世界座標，不可傳兩個數字（否則 transformMat4 讀 x 失敗）
@@ -224,6 +277,11 @@ export class SortieRosterStrip {
         const viewW = this._viewportWidth();
         const index = Math.floor((local.x + viewW / 2 + this._scrollX) / (CELL_WIDTH + CELL_GAP));
         const cell = this._cells[index];
-        if (cell) this._onTap(cell);
+        if (!cell) return;
+        if (this._onInfo && (cell.ultimateCount > 0 || cell.tacticCount > 0) && this._hitHelp(local.x, local.y, index)) {
+            this._onInfo(cell);
+            return;
+        }
+        this._onTap(cell);
     }
 }

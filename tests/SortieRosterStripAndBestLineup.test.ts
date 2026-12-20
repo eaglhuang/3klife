@@ -8,6 +8,7 @@ import { parsePreBattleWeights } from '../assets/scripts/core/systems/PreBattleR
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 import type { DeployCheck } from '../assets/scripts/core/systems/BattleRoster';
 import { zhTwLookup } from './SortieZhTwLookup';
+import { sortieSkillHintOf, buildSortieSkillHintBody } from '../assets/scripts/ui/core/SortieSkillHint';
 
 type Session = SortieSetupDeps['session'];
 
@@ -160,6 +161,35 @@ export function createSortieRosterStripSuite(): TestSuite {
         assert.isTrue(src.includes('avatarNode.addComponent(Sprite)'));
         assert.isTrue(src.includes('addComponent(Graphics)'));
         assert.isTrue(src.includes('generalGenderOf'));
+    });
+
+    suite.test('底列技能提示：已解鎖奧義與戰法計數，未解鎖只在說明裡標轉數（PROG-2-12588）', () => {
+        const g = {
+            ...general('g-s', '乙', { PIKEMAN: 'A' }),
+            tacticSlots: [{ slotId: 's1', tacticId: 't1' }, { slotId: 's2', tacticId: 't2' }],
+            ultimateSlots: [
+                { slot: 1, ultimateId: 'u1', unlockReincarnation: 1, isUnlocked: true },
+                { slot: 2, ultimateId: 'u2', unlockReincarnation: 2 },
+            ],
+        } as unknown as GeneralConfig;
+        const hint = sortieSkillHintOf(g);
+        assert.equals(hint.tacticIds.length, 2);
+        assert.equals(hint.ultimateIds.join(','), 'u1');
+        assert.equals(hint.lockedUltimates[0].unlockReincarnation, 2);
+        const { ctrl } = controllerFor([g]);
+        const cell = ctrl.rosterStripCells()[0];
+        assert.equals(cell.tacticCount, 2);
+        assert.equals(cell.ultimateCount, 1);
+        const body = buildSortieSkillHintBody(hint, {
+            tactics: new Map([['t1', { id: 't1', displayName: '火計', descKey: 'tactic.desc.t1' } as never]]),
+            ultimates: new Map([['u1', { id: 'u1', name: '天崩', description: '全軍突擊' } as never], ['u2', { id: 'u2', name: '地裂' } as never]]),
+            describeTactic: (key) => (key === 'tactic.desc.t1' ? '燒敵陣' : undefined),
+        });
+        assert.isTrue(body.includes('天崩：全軍突擊'));
+        assert.isTrue(body.includes('地裂（2 轉解鎖）'));
+        assert.isTrue(body.includes('火計：燒敵陣'));
+        assert.isTrue(body.includes('t2'));
+        assert.isTrue(buildSortieSkillHintBody(sortieSkillHintOf(undefined), { tactics: new Map(), ultimates: new Map(), describeTactic: () => undefined }).includes('沒有可用'));
     });
 
     return suite;

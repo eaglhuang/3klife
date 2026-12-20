@@ -41,6 +41,7 @@ import {
 import { PLAYER_DECK_MAX_SIZE } from '../../core/services/PlayerDeckRules';
 import { pickStartingLead } from '../../core/services/StarterRosterService';
 import type { DeployCheck } from '../../core/systems/BattleRoster';
+import { sortieSkillHintOf } from './SortieSkillHint';
 import {
     buildBestSortieLineup,
     buildSortieRosterView,
@@ -148,6 +149,9 @@ export interface SortieStripCell {
     reasonText: string | null;
     /** 解決提示（對應原因 key 的 .fix）；可出戰為 null */
     fixText: string | null;
+    /** 已配置的戰法數、可施放的奧義數（底列圖示用；PROG-2-12588） */
+    tacticCount: number;
+    ultimateCount: number;
 }
 
 /** 一鍵最佳陣容前的編制快照，供「復原」 */
@@ -523,14 +527,20 @@ export class SortieSetupController {
 
     /** 底列每格要顯示的文字：名字、NEW、可否出戰、原因與解決提示（已套文案，畫面端只負責排版） */
     rosterStripCells(): SortieStripCell[] {
-        return this.rosterView().map((entry) => ({
-            id: entry.id,
-            name: this.nameOf(entry.id),
-            isNew: entry.isNew,
-            eligible: entry.eligible,
-            reasonText: entry.primaryReasonKey ? this._t(entry.primaryReasonKey) : null,
-            fixText: entry.primaryReasonKey ? this._t(`${entry.primaryReasonKey}.fix`) : null,
-        }));
+        const generals = this._rosterGenerals();
+        return this.rosterView().map((entry) => {
+            const hint = sortieSkillHintOf(generals.find((g) => g.id === entry.id));
+            return {
+                id: entry.id,
+                name: this.nameOf(entry.id),
+                isNew: entry.isNew,
+                eligible: entry.eligible,
+                reasonText: entry.primaryReasonKey ? this._t(entry.primaryReasonKey) : null,
+                fixText: entry.primaryReasonKey ? this._t(`${entry.primaryReasonKey}.fix`) : null,
+                tacticCount: hint.tacticIds.length,
+                ultimateCount: hint.ultimateIds.length,
+            };
+        });
     }
 
     /** 底列某位武將的名字（找不到回 id） */
