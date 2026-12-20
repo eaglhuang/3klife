@@ -49,6 +49,11 @@ export interface HandlerOutcome<T = unknown> {
      * 由 adapter 算成 CommandRecord.localResultHash；格式必須與伺服器重演器一致（doc_spec_1609 §4.1；PROG-2-12289）
      */
     output?: unknown;
+    /**
+     * 寫進命令紀錄的參數（預設＝玩家送來的 args）。用在重演需要、但玩家不能自報的成交當下狀態
+     * （例：rival.trade 的是否結盟、季序，PROG-2-12551）。
+     */
+    recordArgs?: Record<string, unknown>;
 }
 
 export type CommandHandler = (args: Record<string, unknown>, ctx: HandlerContext) => Promise<HandlerOutcome> | HandlerOutcome;
@@ -266,7 +271,7 @@ export class LocalApiAdapter implements IApiClient {
         const record: CommandRecord = {
             seq: this._recordSeq,
             name: req.cmd,
-            args,
+            args: outcome.recordArgs ?? args,
             idemKey: req.idemKey,
             configVer: this._configVer(),
             ruleVer: RULE_VER,

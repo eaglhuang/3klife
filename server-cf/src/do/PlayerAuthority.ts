@@ -38,6 +38,7 @@ import { DEFAULT_COMMAND_POLICY, judgeBatch, refillCredit, type BatchAdjustment,
 import { DEFAULT_REPLAY_POLICY, runReplays, selectForReplay, type ReplayContext, type ReplayItem, type ReplayPolicy, type ReplayVerdict } from '../commands/ReplayRunner';
 import { loadServerConfig } from '../config/ServerConfig';
 import { planServerRoll } from '../commands/ServerGacha';
+import { pruneRivalTradeCounts } from '../commands/RivalTradeReplay';
 import { rewardTierContext, type ServerConfigBundle } from '../../../assets/scripts/shared/api/ServerConfigBundle';
 import { COMMAND_BATCH_MAX, DEFAULT_SEED_BATCH_COUNT, SEED_BATCH_MAX, type CommandBatchResponse, type SeedBatchResponse, type CommandRecord, type DialogueLookupResponse } from '../../../assets/scripts/shared/api/ServerProtocol';
 import { RULE_VER } from '../../../assets/scripts/shared/api/RuleVersion';
@@ -370,6 +371,7 @@ export class PlayerAuthority extends DurableObject<Env> {
             ? { verdicts: [] as ReplayVerdict[], pending: items.map(i => i.record.seq) }
             : runReplays(items, this.replayPolicy.cpuBudgetMs, undefined, ctx);
         this.saveRewardPity(ctx.pity);
+        this.saveTradeCounts(ctx.tradeCounts);
         for (const seq of run.pending) sql.exec("UPDATE command_log SET status = 'pending_replay' WHERE seq = ?", seq);
         const adjusted: BatchAdjustment[] = [];
         for (const v of this.applyVerdicts(run.verdicts, now, anomalies)) adjusted.push({ seq: v.seq, reason: API_ERRORS.REPLAY_MISMATCH.code });
@@ -387,10 +389,23 @@ export class PlayerAuthority extends DurableObject<Env> {
         for (const row of this.ctx.storage.sql.exec<{ counter_key: string; value: number }>('SELECT counter_key, value FROM reward_pity').toArray()) {
             pity[row.counter_key] = Number(row.value);
         }
-        return { config: (ver) => configs.get(ver) ?? null, pity };
+        let tradeCounts: Record<string, number> = {};
+        try {
+            const raw = JSON.parse(this.getMeta('rival_trade_counts') ?? '{}') as unknown;
+            if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+                for (const [k, v] of Object.entries(raw as Record<string, unknown>)) if (typeof v === 'number' && Number.isInteger(v)) tradeCounts[k] = v;
+            }
+        } catch { tradeCounts = {}; }
+        return { config: (ver) => configs.get(ver) ?? null, pity, tradeCounts };
     }
 
     /** 伺服器自己算的保底存回（只寫有變的值） */
+    /** 通商次數存回（PROG-2-12551）；只留最近幾季 */
+    private saveTradeCounts(counts: Record<string, number> | undefined): void {
+        if (!counts) return;
+        this.setMeta('rival_trade_counts', JSON.stringify(pruneRivalTradeCounts(counts)));
+    }
+
     private saveRewardPity(pity: Record<string, number>): void {
         const sql = this.ctx.storage.sql;
         for (const [key, value] of Object.entries(pity)) {
@@ -432,6 +447,7 @@ export class PlayerAuthority extends DurableObject<Env> {
         const ctx = await this.replayContext(items);
         const run = runReplays(items, this.replayPolicy.cpuBudgetMs, undefined, ctx);
         this.saveRewardPity(ctx.pity);
+        this.saveTradeCounts(ctx.tradeCounts);
         for (const v of run.verdicts) sql.exec("UPDATE command_log SET status = 'logged' WHERE seq = ?", v.seq);
         const anomalies: BatchAnomaly[] = [];
         this.applyVerdicts(run.verdicts, now, anomalies);
