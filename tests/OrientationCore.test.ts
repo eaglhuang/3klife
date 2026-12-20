@@ -125,7 +125,9 @@ export function createOrientationCoreSuite(): TestSuite {
 
     suite.test('auto：裝置回報的方向優先於視窗寬高（鍵盤把視窗變矮不算轉橫）', () => {
         assert.equals('portrait', resolveOrientation('auto', 1080, 600, [], 'portrait'));
-        assert.equals('landscape', resolveOrientation('auto', 1080, 1920, [], 'landscape'));
+        assert.equals('portrait', resolveOrientation('auto', 547, 818, [], 'landscape')); // 桌機窄視窗：裝置回橫但視窗是直的 → 直屏（#5093）
+        assert.equals('landscape', resolveOrientation('auto', 1920, 1080, [], 'landscape'));
+        assert.equals('landscape', resolveOrientation('auto', 800, 300, [], 'landscape')); // 手機橫屏跳鍵盤：視窗變矮仍是橫
         assert.equals('portrait', resolveOrientation('auto', 1080, 1920, [], null));
         assert.equals('landscape', resolveOrientation('auto', 1080, 1920, ['landscape'], 'portrait'));
     });

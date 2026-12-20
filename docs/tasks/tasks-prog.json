@@ -25494,6 +25494,59 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "",
+      "id": "PROG-2-12569",
+      "title": "直屏大廳版面骨架（#5093）",
+      "owner": "ClaudeCode_opus-5-5",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-20",
+      "created_by_agent": "ClaudeCode_opus-5-5",
+      "started_at": "2026-12-20T21:31:28+08:00",
+      "started_by_agent": "ClaudeCode_opus-5-5",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "對應 GitHub issue #5093：直屏冷啟動進大廳仍是桌機 16:9 版面縮小、文字讀不到、上方露出天花板。範圍：只做直屏 layout 骨架（直屏 layout/skin 檔＋依 AdaptiveResolution 方向分流的最小掛接），不含美術底圖（底圖由 Codex 另案）。版面：頂欄圖示＋數字＋？、中央舞台、兩張任務圖卡、底部五顆圖示導覽鈕（兩字小標）、底部手勢區；每畫面一份？說明。分支從 integration/v13 開短分支，小 PR 到 v13。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "直屏 547x818 與 375x812 截圖文字可讀",
+        "天花板不入鏡",
+        "導覽鈕點擊區 >=44 css px",
+        "橫屏行為不變"
+      ],
+      "deliverables": [
+        "直屏 layout/skin 骨架檔",
+        "AdaptiveResolution 方向分流最小掛接",
+        "截圖證據"
+      ],
+      "notes": "2026-12-20 | 狀態: in-progress | 驗證: pending | 變更: 側輔組開卡並開工 | 阻塞: 底圖待 Codex",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {

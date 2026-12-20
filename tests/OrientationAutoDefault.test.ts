@@ -41,9 +41,10 @@ export function createOrientationAutoDefaultSuite(): TestSuite {
         assert.equals('portrait', c.orientation);
     });
 
-    suite.test('電腦（螢幕回報橫向）把視窗拉窄仍維持橫屏', () => {
+    suite.test('電腦（螢幕回報橫向）把視窗拉窄到高>寬就判直屏（#5093）；寬>高仍橫屏', () => {
         const c = new OrientationController(makeEnv({ width: 500, height: 900 }, 'landscape', null));
-        assert.equals('landscape', c.orientation);
+        assert.equals('portrait', c.orientation);
+        assert.equals('landscape', new OrientationController(makeEnv({ width: 900, height: 500 }, 'landscape', null)).orientation);
     });
 
     suite.test('舊存檔／沒偏好＝自動；玩家設定選過橫屏優先於裝置方向；壞值當自動', () => {
