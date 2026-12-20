@@ -11,6 +11,7 @@
  * 底圖全是純色方塊（Codex 大圖還沒交）。節點全部重用：Q 頭走物件池、符號走子精靈池、列表列走列池。
  * 除錯：左上兩顆按鈕切時段、切季節；右上下方一行統計（Q 頭數、符號數）。
  */
+import { resolveStreetEventSkillId } from '../../../core/life/LifeStreetEventSkill';
 import { _decorator, Color, Component, EventTouch, JsonAsset, Label, Node, resources, Sprite, SpriteFrame, sys, Texture2D, UIOpacity, UITransform, Vec3, Widget } from 'cc';
 import { LifeFirstVisitHintView } from './LifeFirstVisitHintView';
 import { LifeTreasuryBar } from './LifeTreasuryBar';
@@ -2684,7 +2685,9 @@ export class LifeProtoScene extends Component {
             if (!r.ok) return false;
         }
         if (o.effect.skill) {
-            session.applyLifeSkillPractice(o.generalId, o.effect.skill.id, { game: o.effect.skill.id as PracticeGameId, outcome: 'success', bonusRatio: 1, exp: o.effect.skill.exp });
+            // 資料裡寫的是分類／標籤，先換成真技能 id；換不到就略過，免得白扣季練習次數
+            const skillId = resolveStreetEventSkillId(o.effect.skill.id);
+            if (skillId) session.applyLifeSkillPractice(o.generalId, skillId, { game: skillId as PracticeGameId, outcome: 'success', bonusRatio: 1, exp: o.effect.skill.exp });
         }
         await session.save();
         return true;
