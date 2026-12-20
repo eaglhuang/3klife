@@ -25494,12 +25494,167 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "doc_task_6427",
+      "id": "PROG-2-12570",
+      "title": "學府訓練失敗率改連續曲線（去除精力30/70跳變）",
+      "owner": "claude-code-haiku-5-5",
+      "priority": "P1",
+      "status": "open",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-20",
+      "created_by_agent": "claude-code-haiku-5-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "學府訓練失敗率目前以精力分段（>70 為 0%、30～70 線性、<30 另一段），在精力 70 與 30 兩處有跳變。改為單一連續曲線：精力越低失敗率越高，精力 >70 仍為 0。參數以常數標 provisional。",
+      "related": [
+        "PROG-2-12571",
+        "PROG-2-12572"
+      ],
+      "depends": [],
+      "acceptance": [
+        "failureRateForVigor 在 0～100 全區間連續、單調不增，相鄰精力點無跳變；精力 >70 為 0；精力 0 約 60%"
+      ],
+      "deliverables": [
+        "assets/scripts/core/systems/nurture/AcademyTrainingEngine.ts"
+      ],
+      "notes": "2026-12-20 | 狀態: open | 驗證: pending | 變更: 開卡（學府對齊賽馬娘，使用者最高優先） | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_6428",
+      "id": "PROG-2-12571",
+      "title": "學府訓練飄字「預估→實際」＋學府專屬音效 6 個",
+      "owner": "claude-code-haiku-5-5",
+      "priority": "P2",
+      "status": "open",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-20",
+      "created_by_agent": "claude-code-haiku-5-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "學府訓練飄字目前只顯示單一數值。改為顯示「預估→實際」（使用 previewAcademyTrain 的預估與實際結果），並接上學府專屬 6 個音效（音效資料檔登記）。範圍限表現層，不動數值規則。",
+      "related": [
+        "PROG-2-12570",
+        "PROG-2-12572"
+      ],
+      "depends": [],
+      "acceptance": [
+        "訓練後飄字顯示預估→實際，失敗時顯示零增益"
+      ],
+      "deliverables": [
+        "assets/scripts/ui/core/AcademyTrainFxLayer.ts"
+      ],
+      "notes": "2026-12-20 | 狀態: open | 驗證: pending | 變更: 開卡（學府對齊賽馬娘） | 阻塞: 無；音效資料檔位置待實作時確認",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_6429",
+      "id": "PROG-2-12572",
+      "title": "學府課程卡顯示下回合精力→失敗率",
+      "owner": "claude-code-haiku-5-5",
+      "priority": "P2",
+      "status": "open",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-20",
+      "created_by_agent": "claude-code-haiku-5-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "課程卡上顯示訓練後下回合預估精力，以及對應失敗率，讓玩家在選課前看到風險。依賴 PROG-2-12570 提供連續失敗率曲線。",
+      "related": [
+        "PROG-2-12570",
+        "PROG-2-12571"
+      ],
+      "depends": [
+        "PROG-2-12570"
+      ],
+      "acceptance": [
+        "課程卡顯示下回合精力與失敗率，數值與引擎預估一致"
+      ],
+      "deliverables": [
+        "assets/scripts/ui/core/AcademyStageView.ts"
+      ],
+      "notes": "2026-12-20 | 狀態: open | 驗證: pending | 變更: 開卡（學府對齊賽馬娘） | 阻塞: 等待 PROG-2-12570 合併",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
     "done": 412,
     "in_progress": 35,
-    "open": 126,
-    "total": 573
+    "open": 129,
+    "total": 576
   }
 }
