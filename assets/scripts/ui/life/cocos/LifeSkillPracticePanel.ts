@@ -872,7 +872,7 @@ export class LifeSkillPracticePanel extends Component {
         const ui = this.node.getComponent(UITransform)!;
         const lines = howToLines(this.hintLb.string, (k, fb) => this.tf(k, fb));
         const id = this.howToId;
-        openHowToCard(this.node, ui.width, ui.height, { lines, okText: this.tf(HOWTO_TEXT.ok.key, HOWTO_TEXT.ok.fallback), onClose: () => { markHowToSeen(storage, id); } });
+        openHowToCard(this.node, ui.width, ui.height, { lines, okText: this.tf(HOWTO_TEXT.ok.key, HOWTO_TEXT.ok.fallback), onClose: () => { markHowToSeen(storage, id); }, centered: false });
     }
 
     private tf(key: string, zhTW: string, ...args: string[]): string {
