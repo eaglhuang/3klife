@@ -7,7 +7,7 @@
  * - 伺服器回傳的本池計數（含天命累計）鏡像到本機；天命商店額度＝本機池＋gems 池。
  * - gems 池有兌換資格時，天命兌換改問伺服器（帶目標武將），本機池的資格不動。
  * - 紅顏 gems 池第一次伺服器抽之前，把本機舊保底交給伺服器一次；同一輪遊戲不重送；武將 gems 池不送。
- * - 舊保底轉換：紅顏池舊紀錄轉到 POOL_HEROINE（之後交給伺服器），不再轉到券池。
+ * - 舊保底轉換：紅顏池舊紀錄轉到 POOL_HEROINE、限定池舊天命值轉到 POOL_LIMITED（之後交給伺服器），不歸零。
  */
 import * as fs from 'fs';
 import * as path from 'path';
@@ -187,6 +187,23 @@ export function createGachaServerDecisionsSuite(): TestSuite {
         const out = migrateLegacyPity(book, emptyRewardMeta(), cfg.pools, map);
         assert.equals(37, out.meta.pity['gacha.heroine.ssr']);
         assert.equals(undefined, out.meta.pity['gacha.heroine_ticket.ssr']);
+    });
+
+    suite.test('限定池舊天命值（12/20 14:15 裁定）：舊紀錄轉到 POOL_LIMITED，第一次伺服器抽限定池前交給伺服器', async () => {
+        const { cfg, raw } = rig();
+        const map = legacyPityPoolsOf(raw);
+        assert.equals('POOL_LIMITED', map['limited-pool']);
+        const out = migrateLegacyPity({ 'limited-pool': { pullCount: 150, lastSsrPull: 140 } }, emptyRewardMeta(), cfg.pools, map);
+        assert.equals(150, out.meta.pity['gacha.limited.pulls']);
+        assert.equals(10, out.meta.pity['gacha.limited.ssr']);
+        const imports: Array<{ poolId: string; counters: Record<string, number> }> = [];
+        const importPity: LegacyPityImportFn = async (poolId, counters) => { imports.push({ poolId, counters }); return 'ok'; };
+        const online = rig({ roll: fakeRoll([]), importPity });
+        online.reward.rewardMeta = { ...online.reward.rewardMeta, pity: { ...out.meta.pity } };
+        await online.port.pull({ poolId: 'limited-pool', count: 1, currency: 'gems', cost: 150 });
+        assert.equals(1, imports.length);
+        assert.equals('POOL_LIMITED', imports[0].poolId);
+        assert.equals(150, imports[0].counters['gacha.limited.pulls']);
     });
 
     return suite;

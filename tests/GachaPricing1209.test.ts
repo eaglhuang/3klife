@@ -21,11 +21,11 @@ function mainPools(): Array<GachaMainPoolConfig & { key: string }> {
 export function createGachaPricing1209Suite(): TestSuite {
     const suite = new TestSuite('GachaPricing1209 (轉蛋計價 12/09 裁定)');
 
-    suite.test('名將池資料：單抽 150、十連 1500，可用貨幣含靈玉', () => {
+    suite.test('名將池資料：單抽 150、十連 1350，可用貨幣含靈玉', () => {
         const general = mainPools().find((p) => p.key === 'general');
         assert.isTrue(!!general, '找到名將池');
         assert.equals(150, general!.singleCost);
-        assert.equals(1500, general!.tenCost);
+        assert.equals(1350, general!.tenCost);
         assert.isTrue(general!.currencies.includes('gems'));
     });
 
@@ -33,7 +33,7 @@ export function createGachaPricing1209Suite(): TestSuite {
         const heroine = mainPools().find((p) => p.key === 'heroine');
         assert.isTrue(!!heroine, '找到紅顏池');
         assert.equals(150, heroine!.singleCost);
-        assert.equals(1500, heroine!.tenCost);
+        assert.equals(1350, heroine!.tenCost);
         assert.isTrue(heroine!.currencies.includes('tickets'));
         assert.isTrue(heroine!.currencies.includes('gems'));
     });

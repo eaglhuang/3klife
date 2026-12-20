@@ -32,7 +32,7 @@ export function createGachaCurrencySuite(): TestSuite {
 
     suite.test('費用：單抽 150、十連 1500，其他次數依單抽價計', () => {
         assert.equals(150, quoteGachaCost(1));
-        assert.equals(1500, quoteGachaCost(10));
+        assert.equals(1350, quoteGachaCost(10), '十連九折（12/20 裁定）');
         assert.equals(450, quoteGachaCost(3));
         assert.equals(0, quoteGachaCost(0));
         assert.equals(0, quoteGachaCost(Number.NaN));
@@ -51,7 +51,7 @@ export function createGachaCurrencySuite(): TestSuite {
         assert.equals('INSUFFICIENT', short.reason);
         assert.equals(350, short.shortfall);
         assert.isTrue(checkGachaSpend('SPIRIT_JADE', 'HERO', 10, 1350).ok);
-        assert.isFalse(checkGachaSpend('BRONZE_CHARM', 'HERO', 10, 1350).ok, '銅錢符十連仍是 1500');
+        assert.isTrue(checkGachaSpend('BRONZE_CHARM', 'HERO', 10, 1350).ok, '銅錢符十連也 1350');
         assert.isTrue(checkGachaSpend('BRONZE_CHARM', 'SUPPORT', 1, 150).ok);
     });
 

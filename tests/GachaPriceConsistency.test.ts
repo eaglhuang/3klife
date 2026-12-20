@@ -47,7 +47,7 @@ export function createGachaPriceConsistencySuite(): TestSuite {
         }
     });
 
-    suite.test('gems 池單抽 150、十連 1350（九折，使用者 2026-12-20 裁定，PROG-2-12540）；銅錢十連維持 1500', () => {
+    suite.test('單抽 150、十連 1350（九折，使用者 2026-12-20 裁定，PROG-2-12540）；14:15 再裁定銅錢十連也 1350', () => {
         const raw = readJson('assets/resources/data/gacha-reward-pools.json') as { pools: Array<{ id: string; price?: Record<string, { single: number; ten: number }> }> };
         for (const id of ['POOL_GENERAL_GEMS', 'POOL_HEROINE', 'POOL_LIMITED']) {
             const pool = raw.pools.find((p) => p.id === id);
@@ -57,7 +57,7 @@ export function createGachaPriceConsistencySuite(): TestSuite {
         }
         const screens = parseGachaMainPools(readJson('assets/resources/data/gacha-main-pools.json'));
         const general = screens.find((p) => p.poolId === 'GENERAL_STANDARD_01')!;
-        assert.equals(1500, gachaCostFor(general, 'bronze', 10), '銅錢十連不打折');
+        assert.equals(1350, gachaCostFor(general, 'bronze', 10), '銅錢十連也打九折');
         assert.equals(1350, gachaCostFor(general, 'gems', 10), '靈玉十連 1350');
         assert.equals(300, gachaCostFor(general, 'gems', 2), '非十連照單價');
         assert.equals(10, gachaCostFor(screens.find((p) => p.poolId === 'support-pool')!, 'tickets', 10), '券一抽一張');

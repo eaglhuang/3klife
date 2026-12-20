@@ -14,8 +14,7 @@
       "showcaseGeneralId": "guan-yu",
       "currencies": ["bronze", "gems"],
       "singleCost": 150,
-      "tenCost": 1500,
-      "tenCostBy": { "gems": 1350 },
+      "tenCost": 1350,
       "pityLabel": "SSR 保底進度"
     },
     {
@@ -44,8 +43,7 @@
       "showcaseGeneralId": "da-qiao",
       "currencies": ["tickets", "gems"],
       "singleCost": 150,
-      "tenCost": 1500,
-      "tenCostBy": { "gems": 1350 },
+      "tenCost": 1350,
       "pityLabel": "SSR 保底進度"
     },
     {

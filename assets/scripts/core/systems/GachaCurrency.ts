@@ -6,7 +6,7 @@
  *   - 靈玉（付費）：三國名將池、支援卡池、限定池皆可用（限定池為暫定，見 PROG-2-0336）。
  *   - 銅錢符（免費）：僅常設池可用，限定池不支援。
  *   - 求籤令：定向道具，不作為抽卡幣；指定一位 SSR，最多 100 抽內必出該角色。
- *   - 單抽 150、十連 1500；靈玉十連九折 1350（使用者 2026-12-20 裁定，PROG-2-12540）；餘額不足直接拒絕（不自動補款）。
+ *   - 單抽 150、十連九折 1350（靈玉與銅錢符都一樣，使用者 2026-12-20 裁定，PROG-2-12540）；餘額不足直接拒絕（不自動補款）。
  *
  * 本檔只定義規則，不碰錢包；錢包接線見 GachaFlowCoordinator（PROG-2-1094）。
  *
@@ -18,9 +18,8 @@ export type GachaCurrencyType = 'SPIRIT_JADE' | 'BRONZE_CHARM';
 export type GachaPoolKind = 'HERO' | 'SUPPORT' | 'LIMITED';
 
 export const GACHA_SINGLE_PULL_COST = 150;
-export const GACHA_TEN_PULL_COST = 1500;
-/** 靈玉十連（九折）；與 gacha-main-pools.json 的 tenCostBy.gems、gacha-reward-pools.json 的 price.gems.ten 一致 */
-export const GACHA_GEMS_TEN_PULL_COST = 1350;
+/** 十連九折（靈玉與銅錢符相同，使用者 2026-12-20 裁定）；與 gacha-main-pools.json 的 tenCost、gacha-reward-pools.json 的 price.gems.ten 一致 */
+export const GACHA_TEN_PULL_COST = 1350;
 /** 求籤令定向保底：最多 100 抽內必出目標 SSR */
 export const DIRECTED_PITY_CAP = 100;
 
@@ -33,10 +32,11 @@ export function isPoolAcceptingCurrency(currency: GachaCurrencyType, pool: Gacha
     return POOL_ACCEPTS[currency][pool];
 }
 
-/** 單抽 ×1 = 150；十連銅錢符 1500、靈玉 1350（九折）；其他次數依單抽價計 */
+/** 單抽 ×1 = 150；十連 1350（九折，靈玉與銅錢符相同）；其他次數依單抽價計。currency 保留給日後兩種貨幣分開定價 */
 export function quoteGachaCost(drawCount: number, currency: GachaCurrencyType = 'BRONZE_CHARM'): number {
+    void currency;
     const count = Math.max(0, Math.floor(Number.isFinite(drawCount) ? drawCount : 0));
-    if (count === 10) return currency === 'SPIRIT_JADE' ? GACHA_GEMS_TEN_PULL_COST : GACHA_TEN_PULL_COST;
+    if (count === 10) return GACHA_TEN_PULL_COST;
     return count * GACHA_SINGLE_PULL_COST;
 }
 
