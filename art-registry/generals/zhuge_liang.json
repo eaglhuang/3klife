@@ -1,0 +1,15 @@
+{
+  "id": "zhuge_liang",
+  "name": "諸葛亮",
+  "priority": "P0",
+  "gender": "male",
+  "faction": "蜀",
+  "sets": {
+    "full": { "chosen": null, "candidates": [] },
+    "bust": { "chosen": null, "candidates": [] },
+    "avatar": { "chosen": null, "candidates": [] },
+    "chibi_full": { "chosen": null, "candidates": [] },
+    "battle_spine": { "chosen": null, "candidates": [] },
+    "horse_spine": { "chosen": null, "candidates": [] }
+  }
+}

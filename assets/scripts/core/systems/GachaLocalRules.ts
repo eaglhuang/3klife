@@ -18,13 +18,13 @@ export function heroPoolRule(service: LocalGachaService, opts: LocalGachaRuleOpt
             const pick = fixed !== undefined
                 ? { coin: 'gems' as const, cost: req.drawCount * fixed }
                 : pickGachaCurrency(kind, req.drawCount, { gems: service.getCurrencyAmount('gems'), bronze: service.getCurrencyAmount('bronze') });
-            if (!pick) throw new Error(`${kind === 'LIMITED' ? '靈玉' : '靈玉或銅錢符'}不足，需要 ${quoteGachaCost(req.drawCount)}`);
+            if (!pick) throw new Error(`${kind === 'LIMITED' ? '靈玉' : '靈玉或銅錢符'}不足，需要 ${quoteGachaCost(req.drawCount, kind === 'LIMITED' ? 'SPIRIT_JADE' : 'BRONZE_CHARM')}`);
             return service.performLocalGacha(req.poolId, req.drawCount, pick.cost, req.generals, opts.rollOptions ?? {}, pick.coin);
         },
     };
 }
 
-/** 紅顏池（12/09 使用者裁定；PM 補充拆分扣款）：有券先扣券（一抽一張），券不足的抽數用靈玉補（單抽 150、十連 1500 計）；抽女性武將入名冊 */
+/** 紅顏池（12/09 使用者裁定；PM 補充拆分扣款）：有券先扣券（一抽一張），券不足的抽數用靈玉補（單抽 150、十連 1350 計）；抽女性武將入名冊 */
 export function beautyPoolRule(service: LocalGachaService): GachaPoolRule {
     return {
         async pull(req) {
@@ -35,7 +35,7 @@ export function beautyPoolRule(service: LocalGachaService): GachaPoolRule {
             });
             if (!payment) {
                 const tickets = Math.min(service.getCurrencyAmount('tickets'), req.drawCount);
-                const gemsNeed = quoteGachaCost(req.drawCount - tickets);
+                const gemsNeed = quoteGachaCost(req.drawCount - tickets, 'SPIRIT_JADE');
                 const gemsShort = gemsNeed - service.getCurrencyAmount('gems');
                 throw new Error(`靈玉不足：本次 ${req.drawCount} 抽有 ${tickets} 張券，剩下抽數需靈玉 ${gemsNeed}，還差 ${gemsShort}`);
             }
