@@ -14306,6 +14306,23 @@
         ],
         "activeVersion": "0002"
       },
+      "bust": {
+        "activeVersion": "0001",
+        "status": "review-pending",
+        "history": [
+          {
+            "version": "0001",
+            "file": "bust/gan_shi__甘氏__bust_0001.png",
+            "status": "review-pending",
+            "sha256": "c24ddb62de7173d69aec599c39a6420b039ea1c1a3aac8cd30fff74ee807778b",
+            "canvas": "280x300 RGBA",
+            "sourceStanding": "standing/gan_shi__甘氏__standing_0002.png",
+            "cropBox": {"x": 220, "y": 0, "width": 280, "height": 300},
+            "method": "crop-only; original pixels; no redraw, resampling, rotation, or retouch",
+            "note": "由已整合靜態立繪純裁切，頭部置中並保留完整髮型；下緣到完整胸線底部。來源為 512x768，短邊 280px，低於 PM 建議尺寸，候選待審。"
+          }
+        ]
+      },
       "battle": {
         "activeVersion": "0001",
         "status": "review-pending",
