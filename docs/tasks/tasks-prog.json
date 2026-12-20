@@ -25709,7 +25709,7 @@
       "title": "直屏大廳版面骨架（#5093）",
       "owner": "ClaudeCode_opus-5-5",
       "priority": "P1",
-      "status": "in-progress",
+      "status": "done",
       "type": "implementation",
       "phase": "M0",
       "created": "2026-12-20",
@@ -25733,7 +25733,7 @@
         "AdaptiveResolution 方向分流最小掛接",
         "截圖證據"
       ],
-      "notes": "2026-12-20 | 狀態: in-progress | 驗證: pending | 變更: 側輔組開卡並開工 | 阻塞: 底圖待 Codex",
+      "notes": "2026-12-21 | 狀態: done | 驗證: 單測通過（8 個既有失敗屬生活圈組）；直橫截圖待 v13 網頁版補 | 變更: PR #5117 已合併（桌機窄視窗判直屏、方形底圖中央帶、兩測試更新） | 阻塞: 無",
       "brief": {
         "style": "classic",
         "label": "",
