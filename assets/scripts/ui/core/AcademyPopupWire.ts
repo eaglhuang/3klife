@@ -62,10 +62,11 @@ export function academyEventPopupView(
     snap: Readonly<AcademyPopupEventSnapshot>,
     lookup: AcademyFlowTextLookup,
     childName = '',
+    helpOpen = false,
 ): AcademyFlowViewState | null {
     const event: AcademyEventData | null = seasonEventDataById(snap.seasonEventPending, lookup);
     if (!event) return null;
-    return academyEventView({ event, turn: snap.currentTurn, childName }, lookup);
+    return academyEventView({ event, turn: snap.currentTurn, childName, helpOpen }, lookup);
 }
 
 /** 三選項彈窗的通用版本：給任何已組好的事件資料（例如之後的校內事件）用，超過三個選項只顯示前三個 */

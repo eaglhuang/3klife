@@ -104,7 +104,7 @@ import { stageModel, type StageInput } from './AcademyStageView';
 import { academySessionExtraOf } from './AcademySessionExtra';
 import type { AcademySessionExtra } from '../coreux/AcademySessionPageModel';
 import { ACADEMY_INTERRUPT_OPTION_SLOTS, academyInterruptView, isChoiceInterrupt } from './AcademyInterruptView';
-import { ACADEMY_EVENT_BUTTONS } from './AcademyEventView';
+import { ACADEMY_EVENT_BUTTONS, ACADEMY_EVENT_HELP_BUTTON_ID } from './AcademyEventView';
 import { ACADEMY_POPUP_DEFAULT_FLAGS, academyEventPickOption, academyEventPopupView, academyMidtermPopupView, academyPopupKind, type AcademyPopupKind } from './AcademyPopupWire';
 import { ACADEMY_GROWTH_RULES, clampMood } from '../../core/systems/nurture/AcademyGrowthRules';
 import { academyCalendarOf } from '../../core/systems/nurture/AcademyCalendar';
@@ -416,6 +416,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _midtermHost: H | null = null;
     /** 這一輪打斷點是否由季事件彈窗或期中畫面接手（接手時占位框不顯示） */
     private _popupActive = false;
+    /** PROG-2-12595：季事件彈窗的「？」說明面板是否展開（每次結算後收起） */
+    private _eventHelpOpen = false;
     /** 已點選、等第二下確認的課程 */
     private _selected: AcademyStatKey | null = null;
     /** 入學時選的課程偏向（家學解鎖才生效） */
@@ -549,7 +551,10 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._enrollHost = await this._deps.mountEnrollHost(enrollBindings);
         this._sessionHost = await this._deps.mountSessionHost(sessionBindings);
         if (this._deps.mountInterruptHost) this._interruptHost = await this._deps.mountInterruptHost(interruptBindings);
-        if (this._deps.mountEventHost) this._eventHost = await this._deps.mountEventHost(ACADEMY_EVENT_BUTTONS.map((b) => ({ buttonId: b.buttonId, handler: () => { void this.pickEventPopup(b.index); } })));
+        if (this._deps.mountEventHost) this._eventHost = await this._deps.mountEventHost([
+            ...ACADEMY_EVENT_BUTTONS.map((b) => ({ buttonId: b.buttonId, handler: () => { void this.pickEventPopup(b.index); } })),
+            { buttonId: ACADEMY_EVENT_HELP_BUTTON_ID, handler: () => this.toggleEventHelp() },
+        ]);
         if (this._deps.mountMidtermHost) this._midtermHost = await this._deps.mountMidtermHost(interruptBindings);
         if (this._deps.mountProgressReviewHost) this._reviewHost = await this._deps.mountProgressReviewHost(reviewBindings);
         if (this._deps.mountSupportFormationHost) this._formationHost = await this._deps.mountSupportFormationHost(formationBindings);
@@ -1309,7 +1314,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const kind: AcademyPopupKind = snap && shown ? academyPopupKind(snap.pendingInterrupt, ACADEMY_POPUP_DEFAULT_FLAGS) : 'interrupt';
         const child = snap ? this._deps.roster().find((g) => g.id === snap.childId) : undefined;
         const eventView = kind === 'event' && snap && this._eventHost
-            ? academyEventPopupView(snap, this._lookup, child?.name ?? '')
+            ? academyEventPopupView(snap, this._lookup, child?.name ?? '', this._eventHelpOpen)
             : null;
         const eventShown = this._eventHost !== null && eventView !== null;
         const midtermShown = kind === 'midterm' && snap !== null && this._midtermHost !== null;
@@ -1343,7 +1348,14 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (this._mode !== 'interrupt' || !snap || snap.pendingInterrupt !== 'SEASON_EVENT') return;
         const option = academyEventPickOption(snap.interruptOptions, index);
         if (option === null) return;
+        this._eventHelpOpen = false;
         await this.resolveInterrupt(option);
+    }
+
+    /** PROG-2-12595：「？」說明鈕，開關季事件彈窗的說明面板 */
+    public toggleEventHelp(): void {
+        this._eventHelpOpen = !this._eventHelpOpen;
+        this._refreshInterrupt();
     }
 
     private _refreshSession(): void {

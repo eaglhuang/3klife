@@ -96,6 +96,21 @@ export function createAcademyPopupWireSuite(): TestSuite {
         assert.equals(null, view);
     });
 
+    suite.test('季事件彈窗：「？」說明鈕常駐，面板依 helpOpen 展開並帶出 event 說明鍵', () => {
+        const pool = ACADEMY_GROWTH_RULES.seasonEvent.pool;
+        const snap = { currentTurn: 1, seasonEventPending: pool[0].id, interruptOptions: pool[0].options.map((o) => o.id) };
+        const closed = academyEventPopupView(snap, identity, '', false);
+        const open = academyEventPopupView(snap, identity, '', true);
+        assert.isTrue(closed !== null && open !== null);
+        if (!closed || !open) return;
+        assert.isTrue(closed.actives.eventHelpBtn);
+        assert.isFalse(closed.actives.eventHelpPanel);
+        assert.isTrue(open.actives.eventHelpPanel);
+        assert.equals('ui.academy.help.event.title', open.texts.eventHelpTitle);
+        assert.equals('ui.academy.help.event.body', open.texts.eventHelpBody);
+        assert.equals('?', open.texts.eventHelpBtnLabel);
+    });
+
     suite.test('三選項資料走三鈕列，每鈕帶效果字；超過三個選項只取前三個', () => {
         const event = threeOptionEvent();
         const view = academyEventPopupViewFromData(event, 1, identity);
