@@ -27,6 +27,8 @@ export interface UxImage extends UxRect { k: 'image'; path: string; bright: numb
 export interface UxButton extends UxRect {
     k: 'button'; name: string; action: string; style: UxButtonStyle;
     label?: string; sub?: string; size?: number; icon?: 'left' | 'right'; disabled?: boolean;
+    /** 第二行（sub）字級；沒給就用畫面預設（直屏 13、橫屏 29） */
+    subSize?: number;
 }
 /** 實心圓點（勢力色點等）；color 為 #RRGGBB */
 export interface UxDot extends UxRect { k: 'dot'; color: string }

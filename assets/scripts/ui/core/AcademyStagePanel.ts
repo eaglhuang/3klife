@@ -36,6 +36,8 @@ export interface AcademyStageBinder {
 
 /** 雷達與色條的軸序：力、智、統、政、魅（設計稿） */
 const RADAR_ORDER: readonly AcademyStatKey[] = ['str', 'int', 'lea', 'pol', 'cha'];
+/** 期中倒數膠囊內各行的節點名（_drawGoal 會關掉本次沒有的行） */
+const GOAL_ROW_NAMES: readonly string[] = ['GoalTitle', 'GoalLeft', 'GoalSummer', 'GoalProgress'];
 const MOOD_ORDER: readonly string[] = ['EXCELLENT', 'GOOD', 'NORMAL', 'LOW'];
 /** 羊皮紙面板（學子、五維、行動）：有這些 id 才畫底 */
 const PAPER_PANELS: readonly string[] = ['acStudentPanel', 'acStatPanel', 'acActionPanel'];
@@ -302,14 +304,32 @@ export class AcademyStagePanel extends Component {
         g.lineWidth = 2;
         g.roundRect(-w / 2, -h / 2, w, h, h / 2);
         g.stroke();
-        const put = (name: string, text: string, color: string, y: number): void => {
-            const label = childLabel(box.node, name, 30, color, w * 0.9, true, null);
-            label.string = text;
-            label.node.setPosition(0, y, 0);
-        };
-        put('GoalTitle', `${goal.title}　${goal.left}`, PAPER.goldLight, h * 0.2);
+        // 各自一行：目標名、期中倒數（goal.left，已過節點為空不顯示）、夏訓剩餘回合（無夏訓不顯示）、進度與狀態
+        // 沒有資料的行不排版、不顯示；行數依實際有的行決定，字級依膠囊高度縮
         const second = goal.history || `${goal.progress}　${goal.statusText}`;
-        put('GoalProgress', second, goal.status === 'met' ? '#BFEBD3' : '#F3E9D2', -h * 0.2);
+        const rows: { name: string; text: string; color: string }[] = [
+            { name: 'GoalTitle', text: goal.title, color: PAPER.goldLight },
+        ];
+        if (goal.left) rows.push({ name: 'GoalLeft', text: goal.left, color: PAPER.goldLight });
+        if (model.summerLeft) rows.push({ name: 'GoalSummer', text: model.summerLeft, color: PAPER.goldLight });
+        rows.push({ name: 'GoalProgress', text: second, color: goal.status === 'met' ? '#BFEBD3' : '#F3E9D2' });
+        const n = rows.length;
+        const fontSize = Math.max(16, Math.min(30, Math.floor(h / (n * 1.13))));
+        // 節點會沿用：本次沒有的行要關掉，免得上一輪的夏訓行或期中倒數殘留
+        for (const name of GOAL_ROW_NAMES) {
+            if (!rows.some((r) => r.name === name)) {
+                const stale = box.node.getChildByName(name);
+                if (stale) stale.active = false;
+            }
+        }
+        rows.forEach((row, i) => {
+            const label = childLabel(box.node, row.name, fontSize, row.color, w * 0.9, true, null);
+            label.fontSize = fontSize;
+            label.lineHeight = Math.round(fontSize * 1.2);
+            label.string = row.text;
+            label.node.active = true;
+            label.node.setPosition(0, h * (0.5 - (i + 0.5) / n), 0);
+        });
     }
 
     /** 五維雷達＋五色條（AcademyRadarDraw）；面板尺寸變動就重建 */

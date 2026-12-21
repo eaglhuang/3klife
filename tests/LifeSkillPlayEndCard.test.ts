@@ -5,7 +5,7 @@
  */
 import { TestSuite, assert } from './TestRunner';
 import { withPlayFallback } from '../assets/scripts/core/life/skillplay/SkillPlayZhFallback';
-import { ENDCARD_SKILLS, endCardKeyOf, endCardTier } from '../assets/scripts/core/life/skillplay/EndCard';
+import { ENDCARD_SKILLS, endCardKeyOf, endCardTier, RESULT_LEFT_COL_WIDTH, RESULT_QUIP_BOX, toNextExpText } from '../assets/scripts/core/life/skillplay/EndCard';
 
 export function createLifeSkillPlayEndCardSuite(): TestSuite {
     const suite = new TestSuite('LifeSkillPlayEndCard 結束小卡 (12/17)');
@@ -46,6 +46,19 @@ export function createLifeSkillPlayEndCardSuite(): TestSuite {
             const set = new Set(['good', 'ok', 'fail'].map((tier) => t(`life.endcard.${id}.${tier}`)));
             assert.equals(3, set.size, `${id} 三句不同`);
         }
+    });
+
+    suite.test('結算卡「還差多少」改成「再 N 經驗升 Lv X」', () => {
+        const tr = (_k: string, fb: string, ...a: string[]) => fb.replace(/\{(\d+)\}/g, (_m, i: string) => a[Number(i)] ?? '');
+        assert.equals('再 21 經驗升 Lv 1', toNextExpText(1, 21, tr), 'Lv0 → Lv1 差 21');
+        assert.equals('再 5 經驗升 Lv 4', toNextExpText(4, 5, tr), 'Lv3 → Lv4 差 5');
+    });
+
+    suite.test('結算卡評語框夠寬、不與左側兩列重疊、不超出面板', () => {
+        assert.isTrue(RESULT_QUIP_BOX.fw >= 0.5, '評語框寬至少一半面板');
+        assert.isTrue(RESULT_QUIP_BOX.fx >= 0.05 + RESULT_LEFT_COL_WIDTH, '評語框在左側兩列右邊');
+        assert.isTrue(RESULT_QUIP_BOX.fx + RESULT_QUIP_BOX.fw <= 1, '不超出右緣');
+        assert.isTrue(RESULT_QUIP_BOX.fy + RESULT_QUIP_BOX.fh <= 0.58, '在右上角技能插圖（0.58 以上）下方');
     });
 
     return suite;

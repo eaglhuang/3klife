@@ -14544,10 +14544,20 @@
               "height": 340
             },
             "note": "核定站姿純裁切，頭部置中、雙肩與持物雙手保留，胸部下緣完整；來源為512x768，輸出高度340px，低於PM建議尺寸，待審核。"
+          },
+          {
+            "version": "0002",
+            "file": "busts/guo_nu_wang__郭女王__bust_0002.png",
+            "status": "integrated",
+            "sha256": "42ce99381ddf84495d9ae49f9dc2e901db261afd3284bc7981e837fa5119ea6b",
+            "canvas": "720x960 RGBA",
+            "sourceStandingFile": "standing/guo_nu_wang__郭女王__standing_0002.png",
+            "method": "story halfbody candidate (PR #5195 candidate_0002); user selected 新版 on 2026-12-21",
+            "note": "劇情半身新版，使用者 2026-12-21 裁定採用（選新版）；舊版 bust_0001 標為 superseded，原檔保留。"
           }
         ],
-        "activeVersion": "0001",
-        "status": "review-pending"
+        "activeVersion": "0002",
+        "status": "integrated"
       }
     },
     {
