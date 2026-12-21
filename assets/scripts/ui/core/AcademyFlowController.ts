@@ -105,6 +105,7 @@ import { academySessionExtraOf } from './AcademySessionExtra';
 import type { AcademySessionExtra } from '../coreux/AcademySessionPageModel';
 import { ACADEMY_INTERRUPT_OPTION_SLOTS, academyInterruptView, isChoiceInterrupt } from './AcademyInterruptView';
 import { ACADEMY_GROWTH_RULES, clampMood } from '../../core/systems/nurture/AcademyGrowthRules';
+import { academyCalendarOf } from '../../core/systems/nurture/AcademyCalendar';
 import { settleSupportBondStep, type SupportBondMentor } from '../../core/systems/nurture/AcademySupportBondChain';
 import { SUPPORT_MENTOR_UID_PREFIX } from '../../core/systems/SupportCardMentorBridge';
 import { selectAcademyLine, type AcademyLineEvent } from '../../core/dialogue/AcademyLineSelector';
@@ -2208,11 +2209,11 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     public get sessionReadout(): AcademySessionReadout | null {
         const snap = this._snapshot();
         if (!snap || !this._sessionOpen) return null;
-        const tps = ACADEMY_GROWTH_RULES.seasonEvent.turnsPerSeason;
         const idle = this._mode === 'idle' && !this._busy;
+        const cal = academyCalendarOf(snap.currentTurn);
         return {
-            seasonNo: Math.floor((snap.currentTurn - 1) / tps) + 1,
-            currentWeek: Math.min(4, ((snap.currentTurn - 1) % tps) + 1),
+            seasonNo: cal.seasonNo,
+            currentWeek: cal.currentWeek,
             mentorName: yingchuanStateOf(snap as AcademyStateSnapshot).mentors[0]?.name ?? null,
             lineText: this._line,
             selected: this._selected,
