@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "basePath": "icons/academy/",
+  "stat": {
+    "str": "academy_attribute_strength",
+    "int": "academy_attribute_intelligence",
+    "lea": "academy_attribute_leadership",
+    "pol": "academy_attribute_politics",
+    "cha": "academy_attribute_charisma"
+  },
+  "training": {
+    "str": "academy_training_strength",
+    "int": "academy_training_intelligence",
+    "lea": "academy_training_leadership",
+    "pol": "academy_training_politics",
+    "cha": "academy_training_charisma"
+  },
+  "mood": {
+    "EXCELLENT": "academy_mood_excellent",
+    "GOOD": "academy_mood_good",
+    "NORMAL": "academy_mood_normal",
+    "LOW": "academy_mood_low",
+    "VERY_LOW": "academy_mood_very_low"
+  },
+  "outing": {
+    "outing": "academy_outing_outing",
+    "theater": "academy_outing_theater",
+    "banquet": "academy_outing_banquet"
+  }
+}
