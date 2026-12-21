@@ -14,10 +14,13 @@ import {
     effectiveAcademyLevelForTurn,
     findAutumnFestivalCourse,
     isAutumnFestivalCourseFor,
+    festivalJudgeLine,
+    festivalJudgeLineForSeed,
     festivalRoundNarration,
     isAutumnFestivalTurn,
 } from '../assets/scripts/core/systems/nurture/AcademyAutumnFestival';
 import festivalNarrationRequests from '../i18n-requests/PROG-2-12600.json';
+import festivalJudgeRequests from '../i18n-requests/PROG-2-12605.json';
 
 export function createAcademyAutumnFestivalSuite(): TestSuite {
     const suite = new TestSuite('AcademyAutumnFestival');
@@ -144,6 +147,57 @@ export function createAcademyAutumnFestivalSuite(): TestSuite {
             }
         }
         assert.equals(12, requests.length);
+        for (const req of requests) {
+            assert.isTrue([...req.zhTW].length <= 30);
+        }
+    });
+
+    suite.test('festivalJudgeLine：4 回合 × 10 句共 40 組，鍵名符合 ui.academy.festival.judge.r<round>.<n>', () => {
+        const keys = new Set<string>();
+        for (const r of [1, 2, 3, 4] as const) {
+            for (let n = 1; n <= 10; n++) {
+                const key = festivalJudgeLine(r, n);
+                assert.equals(`ui.academy.festival.judge.r${r}.${n}`, key);
+                keys.add(key as string);
+            }
+        }
+        assert.equals(40, keys.size);
+    });
+
+    suite.test('festivalJudgeLine：非法回合、索引或非整數回傳 null', () => {
+        assert.equals(null, festivalJudgeLine(0 as 1, 1));
+        assert.equals(null, festivalJudgeLine(5 as 1, 1));
+        assert.equals(null, festivalJudgeLine(1, 0));
+        assert.equals(null, festivalJudgeLine(1, 11));
+        assert.equals(null, festivalJudgeLine(1, 1.5));
+        assert.equals(null, festivalJudgeLine(1, Number.NaN));
+    });
+
+    suite.test('festivalJudgeLineForSeed：同種子同結果、結果落在該回合 10 句內、非有限種子回 null', () => {
+        const a = festivalJudgeLineForSeed(2, 20261221);
+        const b = festivalJudgeLineForSeed(2, 20261221);
+        assert.equals(a, b);
+        assert.isTrue(a !== null && a.startsWith('ui.academy.festival.judge.r2.'));
+        const valid = new Set<string>();
+        for (let n = 1; n <= 10; n++) valid.add(festivalJudgeLine(2, n) as string);
+        for (let seed = 0; seed < 200; seed++) {
+            assert.isTrue(valid.has(festivalJudgeLineForSeed(2, seed) as string));
+        }
+        assert.equals(null, festivalJudgeLineForSeed(2, Number.NaN));
+        assert.equals(null, festivalJudgeLineForSeed(9 as 1, 1));
+    });
+
+    suite.test('festival judge i18n 申請：40 句涵蓋所有鍵、每句 zh-TW 不超過 30 字', () => {
+        const requests = festivalJudgeRequests.requests;
+        assert.equals(40, requests.length);
+        const byKey = new Map(requests.map(r => [r.key, r.zhTW] as const));
+        assert.equals(40, byKey.size);
+        for (const r of [1, 2, 3, 4] as const) {
+            for (let n = 1; n <= 10; n++) {
+                const key = festivalJudgeLine(r, n) as string;
+                assert.isTrue(byKey.has(key));
+            }
+        }
         for (const req of requests) {
             assert.isTrue([...req.zhTW].length <= 30);
         }
