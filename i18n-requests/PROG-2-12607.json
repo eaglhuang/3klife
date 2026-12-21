@@ -1,0 +1,285 @@
+{
+  "task": "PROG-2-12607",
+  "requests": [
+    {
+      "key": "ui.academy.season_event.SE_SUMMER_LAMP_READING.title",
+      "zhTW": "荷池夜讀",
+      "screen": "academy-season-event",
+      "maxWidth": 4,
+      "note": "夏訓（夏季）季事件標題；學府校園、白話、輕鬆語氣，不出現「AI」或「系統」字樣。"
+    },
+    {
+      "key": "ui.academy.season_event.SE_SUMMER_LAMP_READING.line",
+      "zhTW": "蟬鳴陣陣，同窗邀你在荷池邊點燈溫書到三更。",
+      "screen": "academy-season-event",
+      "maxWidth": 21,
+      "note": "夏訓（夏季）季事件敘述段（事件文案，約 40 字內）；保持白話、不做性暗示，{0} 不使用。"
+    },
+    {
+      "key": "ui.academy.season_event.SE_SUMMER_LAMP_READING.opt_1",
+      "zhTW": "欣然同讀",
+      "screen": "academy-season-event",
+      "maxWidth": 4,
+      "note": "夏訓（夏季）季事件選項 A 的動作短語（只寫行動，效果數值由畫面另外顯示）。"
+    },
+    {
+      "key": "ui.academy.season_event.SE_SUMMER_LAMP_READING.opt_2",
+      "zhTW": "準時就寢",
+      "screen": "academy-season-event",
+      "maxWidth": 4,
+      "note": "夏訓（夏季）季事件選項 B 的動作短語（只寫行動，效果數值由畫面另外顯示）。"
+    },
+    {
+      "key": "ui.academy.season_event.SE_SUMMER_WATERMELON.title",
+      "zhTW": "西瓜消暑",
+      "screen": "academy-season-event",
+      "maxWidth": 4,
+      "note": "夏訓（夏季）季事件標題；學府校園、白話、輕鬆語氣，不出現「AI」或「系統」字樣。"
+    },
+    {
+      "key": "ui.academy.season_event.SE_SUMMER_WATERMELON.line",
+      "zhTW": "教官搬來兩顆冰鎮西瓜，笑說誰背出兵法就先吃。",
+      "screen": "academy-season-event",
+      "maxWidth": 22,
+      "note": "夏訓（夏季）季事件敘述段（事件文案，約 40 字內）；保持白話、不做性暗示，{0} 不使用。"
+    },
+    {
+      "key": "ui.academy.season_event.SE_SUMMER_WATERMELON.opt_1",
+      "zhTW": "搶答背誦",
+      "screen": "academy-season-event",
+      "maxWidth": 4,
+      "note": "夏訓（夏季）季事件選項 A 的動作短語（只寫行動，效果數值由畫面另外顯示）。"
+    },
+    {
+      "key": "ui.academy.season_event.SE_SUMMER_WATERMELON.opt_2",
+      "zhTW": "謙讓同窗",
+      "screen": "academy-season-event",
+      "maxWidth": 4,
+      "note": "夏訓（夏季）季事件選項 B 的動作短語（只寫行動，效果數值由畫面另外顯示）。"
+    },
+    {
+      "key": "ui.academy.season_event.SE_SUMMER_RAIN_SHELTER.title",
+      "zhTW": "驟雨避涼",
+      "screen": "academy-season-event",
+      "maxWidth": 4,
+      "note": "夏訓（夏季）季事件標題；學府校園、白話、輕鬆語氣，不出現「AI」或「系統」字樣。"
+    },
+    {
+      "key": "ui.academy.season_event.SE_SUMMER_RAIN_SHELTER.line",
+      "zhTW": "午後雷雨傾盆，眾人擠進迴廊下聽老先生講古。",
+      "screen": "academy-season-event",
+      "maxWidth": 21,
+      "note": "夏訓（夏季）季事件敘述段（事件文案，約 40 字內）；保持白話、不做性暗示，{0} 不使用。"
+    },
+    {
+      "key": "ui.academy.season_event.SE_SUMMER_RAIN_SHELTER.opt_1",
+      "zhTW": "仔細筆記",
+      "screen": "academy-season-event",
+      "maxWidth": 4,
+      "note": "夏訓（夏季）季事件選項 A 的動作短語（只寫行動，效果數值由畫面另外顯示）。"
+    },
+    {
+      "key": "ui.academy.season_event.SE_SUMMER_RAIN_SHELTER.opt_2",
+      "zhTW": "趁機歇息",
+      "screen": "academy-season-event",
+      "maxWidth": 4,
+      "note": "夏訓（夏季）季事件選項 B 的動作短語（只寫行動，效果數值由畫面另外顯示）。"
+    },
+    {
+      "key": "ui.academy.season_event.SE_SUMMER_DUEL_FIELD.title",
+      "zhTW": "演武比快",
+      "screen": "academy-season-event",
+      "maxWidth": 4,
+      "note": "夏訓（夏季）季事件標題；學府校園、白話、輕鬆語氣，不出現「AI」或「系統」字樣。"
+    },
+    {
+      "key": "ui.academy.season_event.SE_SUMMER_DUEL_FIELD.line",
+      "zhTW": "烈日下武館加練長槍，宿敵遞來毛巾邀你再比十回合。",
+      "screen": "academy-season-event",
+      "maxWidth": 24,
+      "note": "夏訓（夏季）季事件敘述段（事件文案，約 40 字內）；保持白話、不做性暗示，{0} 不使用。"
+    },
+    {
+      "key": "ui.academy.season_event.SE_SUMMER_DUEL_FIELD.opt_1",
+      "zhTW": "接下挑戰",
+      "screen": "academy-season-event",
+      "maxWidth": 4,
+      "note": "夏訓（夏季）季事件選項 A 的動作短語（只寫行動，效果數值由畫面另外顯示）。"
+    },
+    {
+      "key": "ui.academy.season_event.SE_SUMMER_DUEL_FIELD.opt_2",
+      "zhTW": "微笑喝茶",
+      "screen": "academy-season-event",
+      "maxWidth": 4,
+      "note": "夏訓（夏季）季事件選項 B 的動作短語（只寫行動，效果數值由畫面另外顯示）。"
+    },
+    {
+      "key": "ui.academy.season_event.SE_SUMMER_FIREFLY_WISH.title",
+      "zhTW": "螢火許願",
+      "screen": "academy-season-event",
+      "maxWidth": 4,
+      "note": "夏訓（夏季）季事件標題；學府校園、白話、輕鬆語氣，不出現「AI」或「系統」字樣。"
+    },
+    {
+      "key": "ui.academy.season_event.SE_SUMMER_FIREFLY_WISH.line",
+      "zhTW": "夏夜流螢滿院，大家寫下今年最想達成的心願放進竹燈。",
+      "screen": "academy-season-event",
+      "maxWidth": 25,
+      "note": "夏訓（夏季）季事件敘述段（事件文案，約 40 字內）；保持白話、不做性暗示，{0} 不使用。"
+    },
+    {
+      "key": "ui.academy.season_event.SE_SUMMER_FIREFLY_WISH.opt_1",
+      "zhTW": "寫下報國志向",
+      "screen": "academy-season-event",
+      "maxWidth": 6,
+      "note": "夏訓（夏季）季事件選項 A 的動作短語（只寫行動，效果數值由畫面另外顯示）。"
+    },
+    {
+      "key": "ui.academy.season_event.SE_SUMMER_FIREFLY_WISH.opt_2",
+      "zhTW": "寫下平安順遂",
+      "screen": "academy-season-event",
+      "maxWidth": 6,
+      "note": "夏訓（夏季）季事件選項 B 的動作短語（只寫行動，效果數值由畫面另外顯示）。"
+    },
+    {
+      "key": "ui.academy.graduation_event.GRAD_LAST_LESSON.title",
+      "zhTW": "最後一堂課",
+      "screen": "academy-graduation-event",
+      "maxWidth": 5,
+      "note": "結業事件標題；學府校園、白話、輕鬆語氣，不出現「AI」或「系統」字樣。"
+    },
+    {
+      "key": "ui.academy.graduation_event.GRAD_LAST_LESSON.line",
+      "zhTW": "老教官合上書卷，含笑說：「往後天下便是你們的考場。」",
+      "screen": "academy-graduation-event",
+      "maxWidth": 26,
+      "note": "結業事件敘述段（事件文案，約 40 字內）；保持白話、不做性暗示，{0} 不使用。"
+    },
+    {
+      "key": "ui.academy.graduation_event.GRAD_LAST_LESSON.opt_1",
+      "zhTW": "行拜師大禮",
+      "screen": "academy-graduation-event",
+      "maxWidth": 5,
+      "note": "結業事件選項 A 的動作短語（只寫行動，效果數值由畫面另外顯示）。"
+    },
+    {
+      "key": "ui.academy.graduation_event.GRAD_LAST_LESSON.opt_2",
+      "zhTW": "追問一個兵法難題",
+      "screen": "academy-graduation-event",
+      "maxWidth": 8,
+      "note": "結業事件選項 B 的動作短語（只寫行動，效果數值由畫面另外顯示）。"
+    },
+    {
+      "key": "ui.academy.graduation_event.GRAD_FAREWELL_RIVAL.title",
+      "zhTW": "同窗贈別",
+      "screen": "academy-graduation-event",
+      "maxWidth": 4,
+      "note": "結業事件標題；學府校園、白話、輕鬆語氣，不出現「AI」或「系統」字樣。"
+    },
+    {
+      "key": "ui.academy.graduation_event.GRAD_FAREWELL_RIVAL.line",
+      "zhTW": "宿敵拋給你一塊木牌：「別輸給別人，來日在沙場再分高下！」",
+      "screen": "academy-graduation-event",
+      "maxWidth": 28,
+      "note": "結業事件敘述段（事件文案，約 40 字內）；保持白話、不做性暗示，{0} 不使用。"
+    },
+    {
+      "key": "ui.academy.graduation_event.GRAD_FAREWELL_RIVAL.opt_1",
+      "zhTW": "鄭重回贈",
+      "screen": "academy-graduation-event",
+      "maxWidth": 4,
+      "note": "結業事件選項 A 的動作短語（只寫行動，效果數值由畫面另外顯示）。"
+    },
+    {
+      "key": "ui.academy.graduation_event.GRAD_FAREWELL_RIVAL.opt_2",
+      "zhTW": "豪氣大笑約戰",
+      "screen": "academy-graduation-event",
+      "maxWidth": 6,
+      "note": "結業事件選項 B 的動作短語（只寫行動，效果數值由畫面另外顯示）。"
+    },
+    {
+      "key": "ui.academy.graduation_event.GRAD_BANQUET.title",
+      "zhTW": "結業宴席",
+      "screen": "academy-graduation-event",
+      "maxWidth": 4,
+      "note": "結業事件標題；學府校園、白話、輕鬆語氣，不出現「AI」或「系統」字樣。"
+    },
+    {
+      "key": "ui.academy.graduation_event.GRAD_BANQUET.line",
+      "zhTW": "飯堂端出全席好菜，同窗舉杯互相道賀學有所成。",
+      "screen": "academy-graduation-event",
+      "maxWidth": 22,
+      "note": "結業事件敘述段（事件文案，約 40 字內）；保持白話、不做性暗示，{0} 不使用。"
+    },
+    {
+      "key": "ui.academy.graduation_event.GRAD_BANQUET.opt_1",
+      "zhTW": "敬每位教官一杯",
+      "screen": "academy-graduation-event",
+      "maxWidth": 7,
+      "note": "結業事件選項 A 的動作短語（只寫行動，效果數值由畫面另外顯示）。"
+    },
+    {
+      "key": "ui.academy.graduation_event.GRAD_BANQUET.opt_2",
+      "zhTW": "大口吃菜聊天",
+      "screen": "academy-graduation-event",
+      "maxWidth": 6,
+      "note": "結業事件選項 B 的動作短語（只寫行動，效果數值由畫面另外顯示）。"
+    },
+    {
+      "key": "ui.academy.graduation_event.GRAD_PACK_UP.title",
+      "zhTW": "收拾行囊",
+      "screen": "academy-graduation-event",
+      "maxWidth": 4,
+      "note": "結業事件標題；學府校園、白話、輕鬆語氣，不出現「AI」或「系統」字樣。"
+    },
+    {
+      "key": "ui.academy.graduation_event.GRAD_PACK_UP.line",
+      "zhTW": "箱底翻出剛入學時的舊練習冊，字跡歪斜得令人發笑。",
+      "screen": "academy-graduation-event",
+      "maxWidth": 24,
+      "note": "結業事件敘述段（事件文案，約 40 字內）；保持白話、不做性暗示，{0} 不使用。"
+    },
+    {
+      "key": "ui.academy.graduation_event.GRAD_PACK_UP.opt_1",
+      "zhTW": "妥善珍藏",
+      "screen": "academy-graduation-event",
+      "maxWidth": 4,
+      "note": "結業事件選項 A 的動作短語（只寫行動，效果數值由畫面另外顯示）。"
+    },
+    {
+      "key": "ui.academy.graduation_event.GRAD_PACK_UP.opt_2",
+      "zhTW": "寫下結業感言贈學弟",
+      "screen": "academy-graduation-event",
+      "maxWidth": 9,
+      "note": "結業事件選項 B 的動作短語（只寫行動，效果數值由畫面另外顯示）。"
+    },
+    {
+      "key": "ui.academy.graduation_event.GRAD_GATE_LOOK_BACK.title",
+      "zhTW": "校門回望",
+      "screen": "academy-graduation-event",
+      "maxWidth": 4,
+      "note": "結業事件標題；學府校園、白話、輕鬆語氣，不出現「AI」或「系統」字樣。"
+    },
+    {
+      "key": "ui.academy.graduation_event.GRAD_GATE_LOOK_BACK.line",
+      "zhTW": "晨光灑在書院匾額上，你整了整衣襟，準備踏出學府。",
+      "screen": "academy-graduation-event",
+      "maxWidth": 24,
+      "note": "結業事件敘述段（事件文案，約 40 字內）；保持白話、不做性暗示，{0} 不使用。"
+    },
+    {
+      "key": "ui.academy.graduation_event.GRAD_GATE_LOOK_BACK.opt_1",
+      "zhTW": "昂首大步啟程",
+      "screen": "academy-graduation-event",
+      "maxWidth": 6,
+      "note": "結業事件選項 A 的動作短語（只寫行動，效果數值由畫面另外顯示）。"
+    },
+    {
+      "key": "ui.academy.graduation_event.GRAD_GATE_LOOK_BACK.opt_2",
+      "zhTW": "駐足默記師訓",
+      "screen": "academy-graduation-event",
+      "maxWidth": 6,
+      "note": "結業事件選項 B 的動作短語（只寫行動，效果數值由畫面另外顯示）。"
+    }
+  ]
+}

@@ -102,13 +102,13 @@ export function createPlaytestRound4FixesSuite(): TestSuite {
         assert.isFalse(closed.actives.subMenu);
 
         const sortie = buildLobbyCityHubView(createBaseCityHubInput('sortie'));
-        assert.equals(3, sortie.visibleSubCount);
+        assert.equals(4, sortie.visibleSubCount);
         assert.isTrue(sortie.actives.subMenu);
         assert.isTrue(sortie.actives.btnSub2);
-        assert.isFalse(sortie.actives.btnSub3);
+        assert.isTrue(sortie.actives.btnSub3);
 
         const generals = buildLobbyCityHubView(createBaseCityHubInput('generals'));
-        assert.equals(6, generals.visibleSubCount);
+        assert.equals(7, generals.visibleSubCount);
         assert.isTrue(generals.actives.btnSub4);
         assert.isTrue(generals.actives.btnSub5);
     });

@@ -39,6 +39,7 @@ import {
     rollSprain,
     tickInjuryTurn,
 } from './AcademyInjury';
+import { ACADEMY_MOOD_STAGES, applyMoodToFailRate, applyMoodToSprainRoll, moodAfterTrainFail, recoverTowardNormal, shiftMoodStages } from './AcademyMood';
 import { hasGoddessPrayerFor, type AcademyPrayerMentor } from './AcademyGoddessPrayer';
 import { resetYearTally, settleYearEndPrayer, tallyYearRing, tallyYearTrain } from './AcademyYearTally';
 import {
@@ -76,6 +77,7 @@ import { facilityBonusForTraining, failRateReductionOf } from './AcademyFacility
 import { applyBurstRound, createBurstState, isBurstRound } from '../LineageBurst';
 import { planAcademyEncounterBond } from './AcademyEncounterBond';
 import familyConfigJson from '../../../../resources/data/family-config.json';
+import { ACADEMY_GRADUATION_EVENTS, ACADEMY_SUMMER_GRAD_CONFIG, findSummerGradEvent, isGraduationEventId, summerEventsForSeason } from './AcademySummerGradEvents';
 import { findAcademyChainSegment, nextAcademyChainEvent } from './AcademyEventChain';
 import { legacyHintCounts } from './AcademyLegacyHint';
 import { resetSeason } from './AcademyQuickLearnTrait';
@@ -498,16 +500,20 @@ function applyAction(state: AcademyStateSnapshot, action: AcademyActionPayload, 
         state.lastTrainMentorEffect = outcome.mentor;
         state.lastTrainFx = outcome.fx;
         const moodRules = ACADEMY_GROWTH_RULES.mood;
-        state.mood = clampMood(clampMood(state.mood) + (outcome.failed ? moodRules.trainFailDelta : moodRules.trainSuccessDelta));
+        if (ACADEMY_MOOD_STAGES.enabled && outcome.failed) state.mood = moodAfterTrainFail(clampMood(state.mood)); // 五段心情：失敗 -1 段（PROG-2-12602）
+        else state.mood = clampMood(clampMood(state.mood) + (outcome.failed ? moodRules.trainFailDelta : moodRules.trainSuccessDelta));
         injuredNow = rollTrainSprain(state, action.targetStat);
         tallyYearAfterTrain(state, action.targetStat, outcome.fx.rainbow);
     } else if (action.actionType === 'OUTING' || action.actionType === 'RECUPERATE') {
+        const moodBeforeOuting = clampMood(state.mood);
         applyOutingOrRecuperate(state, action.actionType, rng, action.selectedOptionId);
+        // 五段心情：外出固定 +1 段，取代出遊事件的心情數值（PROG-2-12602）
+        if (ACADEMY_MOOD_STAGES.enabled && action.actionType === 'OUTING') state.mood = shiftMoodStages(moodBeforeOuting, 1);
         if (hadCamp && action.actionType === 'OUTING') consumeSummerCampOuting(state);
         if (action.actionType === 'RECUPERATE') cureInjuryAtInfirmary(state);
     } else {
         state.energy = clampEnergy(state.energy + rollEnergyRange(ACADEMY_GROWTH_RULES.energy.restGain, rng, 'rest-energy'), state.energyMax);
-        state.mood = clampMood(clampMood(state.mood) + ACADEMY_GROWTH_RULES.mood.restDelta);
+        state.mood = ACADEMY_MOOD_STAGES.enabled ? recoverTowardNormal(clampMood(state.mood)) : clampMood(clampMood(state.mood) + ACADEMY_GROWTH_RULES.mood.restDelta);
         cureInjuryAtInfirmary(state);
     }
     applyTermThemeEffects(state, preTerm, action, gainCeiling);
@@ -538,7 +544,8 @@ function mountOutingChainSegment(state: AcademyStateSnapshot): void {
 /** 訓練後擲扭傷：injury 欄位有值（已啟用）才擲；亂數取本回合獨立種子，不動引擎種子鏈。回傳本回合是否新受傷 */
 function rollTrainSprain(state: AcademyStateSnapshot, target: AcademyStatKey): boolean {
     if (state.injury === undefined) return false;
-    const roll = academyTurnRng(state, `sprain|${target}`).nextInt(FAILURE_RATE_DENOMINATOR, 'sprain-roll') / FAILURE_RATE_DENOMINATOR;
+    let roll = academyTurnRng(state, `sprain|${target}`).nextInt(FAILURE_RATE_DENOMINATOR, 'sprain-roll') / FAILURE_RATE_DENOMINATOR;
+    if (ACADEMY_MOOD_STAGES.enabled) roll = applyMoodToSprainRoll(roll, state.mood); // 極差 x2／差 x1.5（PROG-2-12602）
     const result = rollSprain(readAcademyInjury(state.injury), roll);
     if (!result.injuredNow) return false;
     state.injury = result.state;
@@ -817,7 +824,8 @@ function trainFailRate(state: Readonly<AcademyStateSnapshot>): number {
     const injuryPct = injuryFailBonusPct(readAcademyInjury(state.injury));
     const raw = Math.min(1, failureRateForVigor(state.energy) + seasonFatigueFailBonusPct(readAcademyFatigue(state.academyFatigue)) / 100 + injuryPct / 100);
     // 學堂減失敗率（PROG-2 enginewire2，#3782）：百分點，缺值＝0 級不變，下限 0
-    return Math.max(0, raw - failRateReductionOf(state.facilityLevel ?? 0) / 100);
+    const base = Math.max(0, raw - failRateReductionOf(state.facilityLevel ?? 0) / 100);
+    return ACADEMY_MOOD_STAGES.enabled ? applyMoodToFailRate(base, state.mood) : base;
 }
 
 /** 訓練成功時的收益（未受屬性上限截斷）；浮動值依回合固定，預覽與結算一致 */
@@ -1091,6 +1099,8 @@ function endTurn(state: AcademyStateSnapshot, resonance: boolean, rng: IDetermin
     settleYearEndAtTurnEnd(state);
     appendTurnTotal(state);
     if (state.currentTurn >= ACADEMY_TOTAL_TURNS) {
+        // 結業事件（PROG-2-12607，flag 預設關）：進結業確認前先抽一則，結算後才回到結業打斷點再 graduated = true
+        if (drawGraduationEvent(state, rng)) return;
         setInterrupt(state, 'GRADUATION', rng, gimmick);
         return;
     }
@@ -1322,6 +1332,16 @@ function applyGambleOption(state: AcademyStateSnapshot, optionId: string): void 
     state.chronicles.push({ turn: state.currentTurn, kind: 'SEASON_EVENT', title: academyChronicleTitleKey('SEASON_EVENT'), description: academyChronicleDescKey('event_pair'), descArgs: [event.titleKey, optionId === 'safe' ? event.safe.labelKey : event.gamble.labelKey], highlightScore: 1 });
 }
 
+/** 結業事件：從 5 則抽 1（決定性種子），掛成 SEASON_EVENT 打斷點；未啟用或已抽過回傳 false */
+function drawGraduationEvent(state: AcademyStateSnapshot, rng: IDeterministicRng): boolean {
+    if (!ACADEMY_SUMMER_GRAD_CONFIG.enabled || state.graduationEventDone) return false;
+    const event = ACADEMY_GRADUATION_EVENTS[rng.pickWeighted(ACADEMY_GRADUATION_EVENTS.map(() => 1), 'graduation-event')];
+    state.seasonEventPending = event.id;
+    state.pendingInterrupt = 'SEASON_EVENT';
+    state.interruptOptions = event.options.map((o) => o.id);
+    return true;
+}
+
 /** 抽一件季隨機事件（同一件不重複），掛成 SEASON_EVENT 打斷點；池子抽空回傳 false */
 function drawSeasonEvent(state: AcademyStateSnapshot, season: number, rng: IDeterministicRng): boolean {
     state.seasonEventsDrawn = [...(state.seasonEventsDrawn ?? []), season];
@@ -1335,7 +1355,10 @@ function drawSeasonEvent(state: AcademyStateSnapshot, season: number, rng: IDete
         return true;
     }
     const done = state.seasonEventDoneIds ?? [];
-    const pool = ACADEMY_GROWTH_RULES.seasonEvent.pool.filter((e) => done.indexOf(e.id) < 0);
+    const basePool: Array<{ id: string; weight: number; options: ReadonlyArray<{ id: string }> }> = ACADEMY_GROWTH_RULES.seasonEvent.pool;
+    // 夏訓事件（PROG-2-12607）：flag 開且夏季才併池，其餘季節與 flag 關時池子與原來完全相同
+    const summerPool = summerEventsForSeason(season).map((e) => ({ id: e.id, weight: 1, options: e.options }));
+    const pool = [...basePool, ...summerPool].filter((e) => done.indexOf(e.id) < 0);
     if (pool.length === 0) {
         // 池子抽空時不掛打斷點；清掉殘留的打斷（例如共鳴剛結算完）
         state.pendingInterrupt = null;
@@ -1374,7 +1397,7 @@ function applyMidtermGoal(state: AcademyStateSnapshot): void {
 }
 
 /** 季事件選項結算：屬性依 statDelta（受上限約束）、心情依 moodDelta */
-function applySeasonEventOption(state: AcademyStateSnapshot, optionId: string, rng: IDeterministicRng): void {
+function applySeasonEventOption(state: AcademyStateSnapshot, optionId: string, rng: IDeterministicRng, gimmick?: IAcademyGimmickHandler): void {
     const segment = findAcademyChainSegment(state.seasonEventPending);
     if (segment) {
         const choice = segment.options.find((o) => o.id === optionId);
@@ -1387,6 +1410,27 @@ function applySeasonEventOption(state: AcademyStateSnapshot, optionId: string, r
         state.seasonEventPending = null;
         state.chronicles.push({ turn: state.currentTurn, kind: 'SEASON_EVENT', title: academyChronicleTitleKey('SEASON_EVENT'), description: academyChronicleDescKey('event_pair'), descArgs: [segment.titleKey, choice.labelKey], highlightScore: 1 });
         grantPoints(state, ACADEMY_SKILL_POINT_CONFIG.seasonEventPoints);
+        return;
+    }
+    const summerGrad = findSummerGradEvent(state.seasonEventPending);
+    if (summerGrad) {
+        const choice = summerGrad.options.find((o) => o.id === optionId);
+        if (!choice) throw new AcademyActionError(`夏訓／結業事件 ${summerGrad.id} 找不到選項 ${optionId}`);
+        for (const key of ACADEMY_STAT_KEYS) {
+            const delta = choice.statDelta[key] ?? 0;
+            if (delta) addAcademyStatCapped(state.stats, key, delta);
+        }
+        state.mood = clampMood(clampMood(state.mood) + choice.moodDelta);
+        state.seasonEventPending = null;
+        state.chronicles.push({ turn: state.currentTurn, kind: 'SEASON_EVENT', title: academyChronicleTitleKey('SEASON_EVENT'), description: academyChronicleDescKey('event_pair'), descArgs: [summerGrad.titleKey, choice.labelKey], highlightScore: 1 });
+        if (isGraduationEventId(summerGrad.id)) {
+            // 結業事件：結算完回到結業確認打斷點，不重複給季事件技能點
+            state.graduationEventDone = true;
+            setInterrupt(state, 'GRADUATION', rng, gimmick);
+        } else {
+            state.seasonEventDoneIds = [...(state.seasonEventDoneIds ?? []), summerGrad.id];
+            grantPoints(state, ACADEMY_SKILL_POINT_CONFIG.seasonEventPoints);
+        }
         return;
     }
     const event = ACADEMY_GROWTH_RULES.seasonEvent.pool.find((e) => e.id === state.seasonEventPending);
@@ -1541,11 +1585,13 @@ function resolveInterrupt(state: AcademyStateSnapshot, optionId: string | undefi
         state.graduated = true;
         state.chronicles.push({ turn: state.currentTurn, kind: 'GRADUATION', title: academyChronicleTitleKey('GRADUATION'), description: academyChronicleDescKey('graduation'), highlightScore: 2 });
     }
-    if (kind === 'SEASON_EVENT') applySeasonEventOption(state, optionId, rng);
+    if (kind === 'SEASON_EVENT') applySeasonEventOption(state, optionId, rng, gimmick);
     if (kind === 'SCHOOL_EVENT') applySchoolEventOption(state, optionId);
     if (kind === 'GAMBLE_EVENT') applyGambleOption(state, optionId);
     if (kind === 'RESONANCE') {
         setScheduledInterrupt(state, rng, gimmick);
+    } else if (kind === 'SEASON_EVENT' && state.pendingInterrupt === 'GRADUATION') {
+        // 結業事件剛結算完，已回到結業確認打斷點，不清除
     } else {
         state.pendingInterrupt = null;
         state.interruptOptions = [];

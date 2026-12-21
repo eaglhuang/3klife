@@ -36,17 +36,58 @@ export interface LabelBox {
     readonly h: number;
 }
 
-/** 依序放置（中心座標，y 向上）：與已放的重疊就移到它正下方。回傳新座標，不改輸入。 */
-export function placeBoxes(boxes: readonly LabelBox[], gap = 2): LabelBox[] {
+/** 可放置的範圍（中心座標系，與牌子同一座標）；牌子整塊都要在範圍內。 */
+export interface LabelBounds {
+    readonly minX: number;
+    readonly maxX: number;
+    readonly minY: number;
+    readonly maxY: number;
+}
+
+function overlapsBox(a: LabelBox, b: LabelBox): boolean {
+    return Math.abs(a.x - b.x) < (a.w + b.w) / 2 && Math.abs(a.y - b.y) < (a.h + b.h) / 2;
+}
+
+function insideBounds(b: LabelBox, bounds: LabelBounds): boolean {
+    return b.x - b.w / 2 >= bounds.minX && b.x + b.w / 2 <= bounds.maxX
+        && b.y - b.h / 2 >= bounds.minY && b.y + b.h / 2 <= bounds.maxY;
+}
+
+function clampInto(b: LabelBox, bounds: LabelBounds): LabelBox {
+    const x = Math.min(Math.max(b.x, bounds.minX + b.w / 2), Math.max(bounds.minX + b.w / 2, bounds.maxX - b.w / 2));
+    const y = Math.min(Math.max(b.y, bounds.minY + b.h / 2), Math.max(bounds.minY + b.h / 2, bounds.maxY - b.h / 2));
+    return { x, y, w: b.w, h: b.h };
+}
+
+/**
+ * 依序放置（中心座標，y 向上）：與已放的重疊就讓開。回傳新座標，不改輸入。
+ * - 不給 bounds：與舊版相同，一律往下讓開。
+ * - 給 bounds：先往下；下方會出地圖框就改試往上、再試往左右；都放不下就夾回框內（允許少量重疊）。
+ */
+export function placeBoxes(boxes: readonly LabelBox[], gap = 2, bounds?: LabelBounds): LabelBox[] {
     const placed: LabelBox[] = [];
-    for (const src of boxes) {
-        const b: LabelBox = { x: src.x, y: src.y, w: src.w, h: src.h };
+    // 依方向逐步讓開：dx/dy 為方向單位（y 向上，所以「往下」是 dy = -1）
+    const shiftAway = (start: LabelBox, dx: number, dy: number): LabelBox => {
+        const b: LabelBox = { ...start };
         for (let guard = 0; guard < boxes.length; guard++) {
-            const hit = placed.find((p) => Math.abs(p.x - b.x) < (p.w + b.w) / 2 && Math.abs(p.y - b.y) < (p.h + b.h) / 2);
+            const hit = placed.find((p) => overlapsBox(p, b));
             if (!hit) break;
-            b.y = hit.y - (hit.h + b.h) / 2 - gap;
+            if (dy !== 0) b.y = hit.y + dy * ((hit.h + b.h) / 2 + gap);
+            if (dx !== 0) b.x = hit.x + dx * ((hit.w + b.w) / 2 + gap);
         }
-        placed.push(b);
+        return b;
+    };
+    const fits = (b: LabelBox): boolean => !placed.some((p) => overlapsBox(p, b));
+    for (const src of boxes) {
+        const start: LabelBox = { x: src.x, y: src.y, w: src.w, h: src.h };
+        const down = shiftAway(start, 0, -1);
+        if (!bounds) {
+            placed.push(down);
+            continue;
+        }
+        const options = [down, shiftAway(start, 0, 1), shiftAway(start, 1, 0), shiftAway(start, -1, 0)];
+        const ok = options.find((c) => insideBounds(c, bounds) && fits(c));
+        placed.push(ok ?? clampInto(start, bounds));
     }
     return placed;
 }

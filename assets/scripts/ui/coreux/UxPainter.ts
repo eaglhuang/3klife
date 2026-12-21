@@ -373,7 +373,7 @@ export class UxPainter {
             slot.g.lineTo(cx - side * a * 0.5, -a);
             slot.g.stroke();
         }
-        const subSize = portrait ? 13 : 29;
+        const subSize = item.subSize ?? (portrait ? 13 : 29);
         const lift = item.sub ? subSize * 0.65 : 0;
         const inner = item.w - (portrait ? 12 : 28) - Math.abs(shift) * 2;
         this._buttonLabel(slot.label, item.label ?? '', size, text, inner, shift, lift, true);

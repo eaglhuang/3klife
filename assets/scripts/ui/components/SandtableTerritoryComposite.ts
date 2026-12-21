@@ -9,6 +9,7 @@
  */
 import { _decorator, Button } from 'cc';
 import { CompositePanel } from '../core/CompositePanel';
+import { bindPopupEscape } from '../core/PopupEscape';
 import type { UITemplateBinder } from '../core/UITemplateBinder';
 import {
     buildSandtableTerritoryPickerTexts,
@@ -67,6 +68,9 @@ export class SandtableTerritoryComposite extends CompositePanel {
         for (const id of ['overlayMask', 'btnClose']) {
             this._bindClick(id, () => this._close());
         }
+        // Esc 逃生（PROG-2-12495）
+        this._unbindEscape?.();
+        this._unbindEscape = bindPopupEscape(() => this.node.active, () => this._close());
         for (let i = 0; i < SANDTABLE_PICKER_ROWS; i += 1) {
             this._bindClick(`territoryRow${i}`, () => this._onRowClick(i));
         }
@@ -98,6 +102,13 @@ export class SandtableTerritoryComposite extends CompositePanel {
         if (!payload) return;
         const rows = this._rowStates();
         this._templateBinder?.setTextsByPath(buildSandtableTerritoryPickerTexts(rows, payload.nameOf, payload.stage, this._markers.length, payload.seasonCard ?? null));
+    }
+
+    private _unbindEscape: (() => void) | null = null;
+
+    protected onDestroy(): void {
+        this._unbindEscape?.();
+        this._unbindEscape = null;
     }
 
     private _close(): void {

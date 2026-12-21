@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "_note": "學府心情事件 9 則（宴會 3／聽戲 3／外出 3，PROG-2-12602）。來源：Antigravity 原稿（12/21），每則單一情境加單一效果，無 A／B 選項。效果欄位：stageDelta＝心情段數增減（每則 +1 段，沿用 academy-mood.json 的段位規則）；moodDelta＝額外心情點數（0～100 制；原稿『精力』引擎不支援，改以心情 +3 代替）；statDelta 只用五維 key（str 武、lea 統、int 智、pol 政、cha 魅），整數，允許 -1 至 5。文案 key 為 ui.academy.mood_event.<id>.line，zh-TW 文字經 i18n-requests/PROG-2-12602.json 交翻譯管理員，本檔不寫文字。由 AcademyMoodEvents.ts 的 ACADEMY_MOOD_STAGES.enabled（預設 false）控制。",
+  "events": [
+    {
+      "id": "MOOD_BANQUET_TOAST",
+      "activity": "BANQUET",
+      "lineKey": "ui.academy.mood_event.MOOD_BANQUET_TOAST.line",
+      "stageDelta": 1,
+      "statDelta": { "cha": 2 },
+      "moodDelta": 0,
+      "adaptNote": "原稿：心情 +1 段、魅 +2"
+    },
+    {
+      "id": "MOOD_BANQUET_OSMANTHUS",
+      "activity": "BANQUET",
+      "lineKey": "ui.academy.mood_event.MOOD_BANQUET_OSMANTHUS.line",
+      "stageDelta": 1,
+      "statDelta": {},
+      "moodDelta": 3,
+      "adaptNote": "原稿：心情 +1 段、精力 +6；精力引擎不支援，改為心情 +3 點"
+    },
+    {
+      "id": "MOOD_BANQUET_VINEGAR",
+      "activity": "BANQUET",
+      "lineKey": "ui.academy.mood_event.MOOD_BANQUET_VINEGAR.line",
+      "stageDelta": 1,
+      "statDelta": { "pol": -1 },
+      "moodDelta": 0,
+      "adaptNote": "原稿：心情 +1 段、政 -1"
+    },
+    {
+      "id": "MOOD_OPERA_SPIRITED",
+      "activity": "LISTEN_OPERA",
+      "lineKey": "ui.academy.mood_event.MOOD_OPERA_SPIRITED.line",
+      "stageDelta": 1,
+      "statDelta": { "str": 2 },
+      "moodDelta": 0,
+      "adaptNote": "原稿：心情 +1 段、武 +2"
+    },
+    {
+      "id": "MOOD_OPERA_GRACEFUL",
+      "activity": "LISTEN_OPERA",
+      "lineKey": "ui.academy.mood_event.MOOD_OPERA_GRACEFUL.line",
+      "stageDelta": 1,
+      "statDelta": { "int": 2 },
+      "moodDelta": 0,
+      "adaptNote": "原稿：心情 +1 段、智 +2"
+    },
+    {
+      "id": "MOOD_OPERA_SPOILER",
+      "activity": "LISTEN_OPERA",
+      "lineKey": "ui.academy.mood_event.MOOD_OPERA_SPOILER.line",
+      "stageDelta": 1,
+      "statDelta": {},
+      "moodDelta": 0,
+      "adaptNote": "原稿：心情 +1 段"
+    },
+    {
+      "id": "MOOD_OUTING_RIVERSIDE",
+      "activity": "OUTING",
+      "lineKey": "ui.academy.mood_event.MOOD_OUTING_RIVERSIDE.line",
+      "stageDelta": 1,
+      "statDelta": {},
+      "moodDelta": 3,
+      "adaptNote": "原稿：心情 +1 段、精力 +8；精力引擎不支援，改為心情 +3 點"
+    },
+    {
+      "id": "MOOD_OUTING_JUGGLER",
+      "activity": "OUTING",
+      "lineKey": "ui.academy.mood_event.MOOD_OUTING_JUGGLER.line",
+      "stageDelta": 1,
+      "statDelta": { "cha": 1 },
+      "moodDelta": 0,
+      "adaptNote": "原稿：心情 +1 段、魅 +1"
+    },
+    {
+      "id": "MOOD_OUTING_RAIN_TEA",
+      "activity": "OUTING",
+      "lineKey": "ui.academy.mood_event.MOOD_OUTING_RAIN_TEA.line",
+      "stageDelta": 1,
+      "statDelta": { "int": 1 },
+      "moodDelta": 0,
+      "adaptNote": "原稿：心情 +1 段、智 +1"
+    }
+  ]
+}

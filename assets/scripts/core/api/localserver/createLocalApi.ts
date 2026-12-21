@@ -34,6 +34,7 @@ import { registerShopSellCommands } from './ShopSellCommands';
 import { registerMarketCommands, type MarketHost } from './MarketCommands';
 import { registerGrainCommands, type GrainHost } from './GrainCommands';
 import { registerRivalTradeCommands, type RivalTradeHost } from './RivalTradeCommands';
+import { registerFoodGrainCommands } from './FoodGrainCommands';
 import {
     DEFAULT_LIFE_MARKET_SELL, DEFAULT_MARKET_SELL_CONTEXT, normalizeLifeMarketSellConfig, normalizeMarketPriceConfig,
     type LifeMarketSellConfigV1, type MarketSellContext,
@@ -155,6 +156,7 @@ export function createLocalApi(store: LocalSaveStore, opts: LocalApiAdapterOptio
     registerMarketCommands(api, () => marketHost);
     registerGrainCommands(api, () => grainHost);
     registerRivalTradeCommands(api, () => rivalTradeHost, () => wallet);
+    registerFoodGrainCommands(api);
     registerQuestCommands(api, () => ({ authority: questAuthority, config: questConfig, kinds: questKinds, ...questHooks }));
     registerShopCommands(api, () => ({ authority: shopAuthority, wallet, config: shopConfig }));
     registerCollectionCommands(api, () => ({ authority: collectionAuthority, config: collectionConfig }));

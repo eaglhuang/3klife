@@ -47,6 +47,8 @@ export const API_COMMANDS = Object.freeze({
     'grain.grant': { kind: 'cmd', revGuard: false, tier: 'B' },
     // 他國通商（PROG-2-12551）：本機成交、寫紀錄上傳，伺服器用共用報價重演並檢查單筆上限與每季次數
     'rival.trade': { kind: 'cmd', revGuard: false, tier: 'B' },
+    // 季末食物換糧草紀錄（PROG-2-12551，使用者選 B）：本機已結算，只寫紀錄上傳；伺服器查匯率與件數上限
+    'food.toGrain': { kind: 'cmd', revGuard: false, tier: 'B' },
     'shop.sell': { kind: 'cmd', revGuard: false, tier: 'B' },
     'shop.sell.prices': { kind: 'query', revGuard: false, tier: 'B' },
     'market.list.sell': { kind: 'cmd', revGuard: false, tier: 'B' },

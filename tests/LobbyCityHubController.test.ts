@@ -31,9 +31,9 @@ export function createLobbyCityHubControllerSuite(): TestSuite {
 
     suite.test('五類收納涵蓋大廳所有功能入口，不重複', () => {
         const actions = LOBBY_CATEGORIES.flatMap(c => c.items.map(i => i.id));
-        assert.equals(25, actions.length, '幕府大廳已移出選單（PROG-2-9116）；含祠堂（PROG-2-1958）、榮譽牆（PROG-2-12295）、監獄（PROG-2-12385）、關係圖鑑（PROG-2-2123）、通行證（PROG-2-2197）、學府（PROG-2-9189）');
+        assert.equals(27, actions.length, '出巡（PROG-2-12584）；幕府大廳已移出選單（PROG-2-9116）；含祠堂（PROG-2-1958）、榮譽牆（PROG-2-12295）、監獄（PROG-2-12385）、關係圖鑑（PROG-2-2123）、通行證（PROG-2-2197）、學府（PROG-2-9189）');
         assert.equals(actions.length, new Set(actions).size);
-        assert.equals(6, LOBBY_SUB_SLOTS);
+        assert.equals(7, LOBBY_SUB_SLOTS);
     });
 
     suite.test('點類別展開，再點同一類收起，點別類切換', () => {
@@ -42,7 +42,8 @@ export function createLobbyCityHubControllerSuite(): TestSuite {
         assert.equals('shop', toggleCategory('sortie', 'shop'));
         assert.equals('battle', actionAt('sortie', 0));
         assert.equals('rival', actionAt('sortie', 1), '出征分類可直接進外交・征伐（AI 勢力互動）');
-        assert.equals(null, actionAt('sortie', 3), '大廳不會關閉，選單不再放「幕府大廳」（PROG-2-9116）');
+        assert.equals('outing', actionAt('sortie', 3), '出巡入口（PROG-2-12584）');
+        assert.equals(null, actionAt('sortie', 4), '大廳不會關閉，選單不再放「幕府大廳」（PROG-2-9116）');
         assert.equals('recruitHall', actionAt('domestic', 1), '內政分類可直接進招賢館（20 位名將可選）');
         assert.equals('governorHall', actionAt('domestic', 4), '內政分類可進太守府（PROG-2-0986）');
         assert.equals('warehouse', actionAt('shop', 2));

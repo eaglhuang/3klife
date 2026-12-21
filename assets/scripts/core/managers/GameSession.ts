@@ -5725,6 +5725,14 @@ export class GameSession implements AcademyRecordPort {
         return this._cityEconomy.morale;
     }
 
+    /** 出巡結果寫回民心（PROG-2-12586）；夾 0～100，回傳實際增減量 */
+    public applyOutingMorale(delta: number): number {
+        const before = this._cityEconomy.morale;
+        const morale = clampMorale(before + Math.trunc(delta));
+        this._cityEconomy = { ...this._cityEconomy, morale };
+        return morale - before;
+    }
+
     /**
      * 守城戰敗（PROG-2-9138）：民心 −3；'rout'（守城大敗）另扣人口 3%。
      * 守城戰的戰後結算（recordBattle 帶 defense，PROG-2-9425）會走同一套變動；這支給戰場外的守城結果用。
@@ -8851,6 +8859,12 @@ export class GameSession implements AcademyRecordPort {
                 return food;
             }
             done.push(c);
+        }
+        // 換糧紀錄（PROG-2-12551，使用者選 B）：寫一筆 food.toGrain 上傳，伺服器查匯率與件數上限；紀錄失敗不影響已完成的換糧
+        const converted = dispo.entries.filter((e) => e.policy === 'toGrain').map((e) => ({ goodId: e.goodId, count: e.count }));
+        if (converted.length > 0) {
+            const logged = await api.cmd('food.toGrain', { season, endedSeason, lines: converted });
+            if (logged.ok !== true) console.warn('[GameSession] 季末換糧紀錄寫入失敗：' + JSON.stringify(logged));
         }
         return settled.state.treasury.grain;
     }

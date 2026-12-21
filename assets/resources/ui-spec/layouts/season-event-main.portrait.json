@@ -1,0 +1,167 @@
+{
+  "id": "season-event-main.portrait",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1080,
+    "designHeight": 1920
+  },
+  "root": {
+    "type": "container",
+    "name": "SeasonEventRoot",
+    "widget": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "children": [
+      {
+        "type": "panel",
+        "name": "SeasonEventBackdrop",
+        "widget": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "skinSlot": "season.event.backdrop.bg"
+      },
+      {
+        "type": "panel",
+        "name": "SeasonEventCard",
+        "widget": {
+          "hCenter": true,
+          "vCenter": true
+        },
+        "width": 960,
+        "height": 780,
+        "skinSlot": "season.event.card.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "SeasonEventTitle",
+            "id": "eventTitle",
+            "widget": {
+              "top": 32,
+              "left": 40,
+              "right": 40
+            },
+            "height": 64,
+            "text": "",
+            "styleSlot": "season.event.label.title"
+          },
+          {
+            "type": "panel",
+            "name": "SeasonEventDescBox",
+            "widget": {
+              "top": 120,
+              "left": 40,
+              "right": 40
+            },
+            "height": 300,
+            "skinSlot": "season.event.row.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "SeasonEventDesc",
+                "id": "eventDesc",
+                "widget": {
+                  "top": 12,
+                  "left": 16,
+                  "right": 16
+                },
+                "height": 276,
+                "text": "",
+                "styleSlot": "season.event.label.body"
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "SeasonEventNoteA",
+            "id": "eventNoteA",
+            "widget": {
+              "top": 448,
+              "left": 40,
+              "right": 40
+            },
+            "height": 48,
+            "text": "",
+            "styleSlot": "season.event.label.body"
+          },
+          {
+            "type": "label",
+            "name": "SeasonEventNoteB",
+            "id": "eventNoteB",
+            "widget": {
+              "top": 508,
+              "left": 40,
+              "right": 40
+            },
+            "height": 48,
+            "text": "",
+            "styleSlot": "season.event.label.body"
+          },
+          {
+            "type": "button",
+            "name": "SeasonEventOptionB",
+            "id": "btnEventOptionB",
+            "widget": {
+              "bottom": 128,
+              "hCenter": true
+            },
+            "height": 88,
+            "width": 880,
+            "skinSlot": "season.event.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "SeasonEventOptionBLabel",
+                "id": "eventOptionBLabel",
+                "widget": {
+                  "top": 24,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 40,
+                "text": "",
+                "styleSlot": "season.event.label.button"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "SeasonEventOptionA",
+            "id": "btnEventOptionA",
+            "widget": {
+              "bottom": 24,
+              "hCenter": true
+            },
+            "height": 88,
+            "width": 880,
+            "skinSlot": "season.event.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "SeasonEventOptionALabel",
+                "id": "eventOptionALabel",
+                "widget": {
+                  "top": 24,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 40,
+                "text": "",
+                "styleSlot": "season.event.label.button"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

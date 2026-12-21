@@ -20,7 +20,7 @@ import {
     JOURNAL_REACTION_PERSONAL, JOURNAL_REACTION_FALLBACK, canAcceptReactionLine, journalReactionLine,
 } from '../assets/scripts/core/systems/JournalReaction';
 import { rollSeasonPersonalityEvents } from '../assets/scripts/core/systems/SeasonPersonalityEvents';
-import { buildMindRequestRows, mindBadgeText } from '../assets/scripts/ui/components/mind/MindRequestView';
+import { buildMindRequestRows, mindBadgeText, mindWaitingCounts } from '../assets/scripts/ui/components/mind/MindRequestView';
 import { GameSession } from '../assets/scripts/core/managers/GameSession';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 
@@ -486,6 +486,8 @@ export function createMindRequestsSuite(): TestSuite {
         assert.equals('張飛・求封', rows[0].kindLabel);
         assert.equals('信箱 2', mindBadgeText(2));
         assert.equals('信箱', mindBadgeText(0));
+        const c = mindWaitingCounts([{ status: 'PENDING' }, { status: 'DONE' }, { status: 'PENDING' }], [{ read: false }, { read: true }]);
+        assert.equals('2/1', `${c.letters}/${c.unreadNotes}`);
     });
 
     suite.test('PROG-2-9148 的任務標籤（主題、牆別、b:分支、t:等級）：學習規則讀得到分支連敗，等級標籤不當對象', () => {

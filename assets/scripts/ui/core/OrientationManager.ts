@@ -35,13 +35,35 @@ function savePref(value: string): void {
     try { sys.localStorage.setItem(ORIENTATION_PREF_KEY, value); } catch { /* 忽略 */ }
 }
 
-/** 裝置回報的實體方向：優先 screen.orientation（不受軟鍵盤影響）；沒有才用 matchMedia；都沒有回 null（改看視窗寬高）。桌機螢幕回橫＝桌機維持橫式 */
+/**
+ * 裝置回報的實體方向判定（純函式，可測）。
+ * 手機（有觸控）：採信 screen.orientation／matchMedia；沒有就回 null（改看視窗寬高）。
+ * 桌機（無觸控）：只採信「橫」（桌機螢幕回橫＝維持橫式，把視窗拉窄也不跳）；桌機回直（例如 headless／旋轉過的螢幕）不採信，改看視窗寬高，
+ * 否則 1024×768 的橫向視窗會被判成直拿，跳出「請把手機轉橫」遮罩並擋住所有觸控（PROG-2-12502）。
+ */
+export function resolveDeviceOrientation(input: { screenType?: string | null; matchesPortrait?: boolean | null; maxTouchPoints?: number }): Orientation | null {
+    let o: Orientation | null = null;
+    if (typeof input.screenType === 'string') o = input.screenType.startsWith('portrait') ? 'portrait' : 'landscape';
+    else if (typeof input.matchesPortrait === 'boolean') o = input.matchesPortrait ? 'portrait' : 'landscape';
+    const touch = (input.maxTouchPoints ?? 0) > 0;
+    if (touch) return o;
+    return o === 'landscape' ? 'landscape' : null;
+}
+
+/** 裝置回報的實體方向：讀 screen.orientation／matchMedia 後交給 resolveDeviceOrientation；都沒有回 null（改看視窗寬高） */
 function getDeviceOrientation(): Orientation | null {
-    const g = globalThis as { screen?: { orientation?: { type?: string } }; matchMedia?: (q: string) => { matches: boolean } };
-    const type = g.screen?.orientation?.type;
-    if (typeof type === 'string') return type.startsWith('portrait') ? 'portrait' : 'landscape';
-    try { if (g.matchMedia) return g.matchMedia('(orientation: portrait)').matches ? 'portrait' : 'landscape'; } catch { /* 忽略 */ }
-    return null;
+    const g = globalThis as {
+        screen?: { orientation?: { type?: string } };
+        matchMedia?: (q: string) => { matches: boolean };
+        navigator?: { maxTouchPoints?: number };
+    };
+    let matchesPortrait: boolean | null = null;
+    try { if (g.matchMedia) matchesPortrait = g.matchMedia('(orientation: portrait)').matches; } catch { /* 忽略 */ }
+    return resolveDeviceOrientation({
+        screenType: g.screen?.orientation?.type ?? null,
+        matchesPortrait,
+        maxTouchPoints: g.navigator?.maxTouchPoints ?? 0,
+    });
 }
 
 function isTextInputFocused(): boolean {

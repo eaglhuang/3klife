@@ -4,7 +4,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
-import { boxEarned, boxKindFor, boxOdds, parseMysteryBoxTable, rollBox, type BoxKind } from '../assets/scripts/core/outing/MysteryBox';
+import { boxEarned, boxKindFor, boxKindForToday, boxOdds, parseMysteryBoxTable, rollBox, type BoxKind } from '../assets/scripts/core/outing/MysteryBox';
 
 function table() {
     const p = path.join(__dirname, '..', 'assets', 'resources', 'data', 'mystery-box.json');
@@ -64,6 +64,15 @@ export function createMysteryBoxSuite(): TestSuite {
         assert.isTrue(boxEarned(true, 'pouch'));
         assert.isFalse(boxEarned(false, 'pouch'));
         assert.isFalse(boxEarned(true, null));
+    });
+
+    suite.test('每日限量：前 3 個照難度，第 4 個起改普通盒；未知難度仍不發', () => {
+        const t = table();
+        assert.equals('treasure', boxKindForToday(t, 'ADVANCED', 0) as string);
+        assert.equals('treasure', boxKindForToday(t, 'ADVANCED', 2) as string);
+        assert.equals('pouch', boxKindForToday(t, 'ADVANCED', 3) as string);
+        assert.equals('pouch', boxKindForToday(t, 'HELL', 9) as string);
+        assert.isTrue(boxKindForToday(t, 'X', 0) === null);
     });
 
     return suite;

@@ -39,7 +39,7 @@ export function markHowToSeen(storage: HintStorage | null, gameId: string): bool
     if (seen.has(gameId)) return false;
     seen.add(gameId);
     try {
-        storage.setItem(HOWTO_STORAGE_KEY, JSON.stringify([...seen].sort()));
+        storage.setItem(HOWTO_STORAGE_KEY, JSON.stringify(Array.from(seen).sort()));
         return true;
     } catch {
         return false;
