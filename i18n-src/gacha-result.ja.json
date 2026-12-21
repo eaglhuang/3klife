@@ -12,5 +12,6 @@
   "ui.gacha.result.repull_ten": "もう一度十連",
   "ui.gacha.result.view_star_up": "昇星を見る",
   "ui.gacha.dup.auto_summary": "重複武将 {0} 人を自動処理しました：{1}",
-  "ui.gacha.result.repull_cost": "消費 {0}｜残り {1}"
+  "ui.gacha.result.repull_cost": "消費 {0}｜残り {1}",
+  "gacha.lineage.undecided": "伝承ガチャは未開放、確率は未定"
 }

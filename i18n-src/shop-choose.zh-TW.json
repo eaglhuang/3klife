@@ -10,5 +10,11 @@
   "shopChoose.cant": "精元不夠",
   "shopChoose.lack": "還差精元 {0}",
   "shopChoose.ask": "買 1 個{0}？",
-  "shopChoose.after": "花掉精元 {0}，買完剩 {1}。"
+  "shopChoose.after": "花掉精元 {0}，買完剩 {1}。",
+  "shopChooseJade.price": "靈玉 {0}",
+  "shopChooseJade.short": "靈玉不夠，沒有買成",
+  "shopChooseJade.error": "買{0}時出了問題，請看背包和靈玉",
+  "shopChooseJade.cant": "靈玉不夠",
+  "shopChooseJade.lack": "還差靈玉 {0}",
+  "shopChooseJade.after": "花掉靈玉 {0}，買完剩 {1}。"
 }

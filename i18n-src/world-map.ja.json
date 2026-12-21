@@ -2,5 +2,11 @@
   "world.map.seasonAuto.on": "季替自動演出：入",
   "world.map.seasonAuto.off": "季替自動演出：切",
   "season_show.auto.label": "第{0}季",
-  "world.map.card.exiled": "亡命の君主が滞在"
+  "world.map.card.exiled": "亡命の君主が滞在",
+  "world.map.card.sub": "城の説明",
+  "world.map.card.back": "戻る",
+  "world.map.card.history": "支配と国境の記録",
+  "world.map.card.older": "それ以前 {n} 件は省略",
+  "world.citylist.title": "{0}｜城一覧（全{1}城）",
+  "world.citylist.empty": "まだ城がない"
 }

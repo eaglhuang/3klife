@@ -10,5 +10,11 @@
   "shopChoose.cant": "精元が足りない",
   "shopChoose.lack": "精元があと{0}足りない",
   "shopChoose.ask": "{0}を1個買いますか？",
-  "shopChoose.after": "精元{0}を使い、残り{1}になります。"
+  "shopChoose.after": "精元{0}を使い、残り{1}になります。",
+  "shopChooseJade.price": "霊玉 {0}",
+  "shopChooseJade.short": "霊玉が足りない",
+  "shopChooseJade.error": "{0}を買えなかった。持ち物を確認",
+  "shopChooseJade.cant": "霊玉不足",
+  "shopChooseJade.lack": "霊玉あと {0}",
+  "shopChooseJade.after": "霊玉 {0} 使用、残り {1}。"
 }

@@ -12,5 +12,6 @@
   "ui.gacha.result.repull_ten": "Pull x10 Again",
   "ui.gacha.result.view_star_up": "View Star Up",
   "ui.gacha.dup.auto_summary": "{0} duplicate generals handled automatically: {1}",
-  "ui.gacha.result.repull_cost": "Cost {0} | Left {1}"
+  "ui.gacha.result.repull_cost": "Cost {0} | Left {1}",
+  "gacha.lineage.undecided": "Lineage pool not open yet; odds TBD"
 }
