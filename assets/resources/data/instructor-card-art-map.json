@@ -1,0 +1,281 @@
+{
+  "schema": "instructor-card-art-map.v1",
+  "$comment": "學府教官池十連結果卡的載圖對照。cardId 對應 academy-support-cards.json；generalId 為有對應武將的教官卡（projectionOf），沒有的保留剪影。artFile 為引擎內既有頭像（resources 相對路徑，不含副檔名），沿用 general-art-paths 的 avatar 規則。artVersion 為引擎檔與美術庫哪一版相同，activeVersion 為美術庫現行版；兩者不同時 source 會註明。僅讀取，不改美術庫。",
+  "entries": [
+    {
+      "cardId": "SUP_SIMA_HUI",
+      "name": "司馬徽",
+      "kind": "sage",
+      "generalId": null,
+      "artFile": null,
+      "artVersion": null,
+      "activeVersion": null,
+      "source": null,
+      "note": "保留剪影：無對應武將（sage 類）"
+    },
+    {
+      "cardId": "SUP_PANG_DEGONG",
+      "name": "龐德公",
+      "kind": "sage",
+      "generalId": null,
+      "artFile": null,
+      "artVersion": null,
+      "activeVersion": null,
+      "source": null,
+      "note": "保留剪影：無對應武將（sage 類）"
+    },
+    {
+      "cardId": "SUP_ZHENG_XUAN",
+      "name": "鄭玄",
+      "kind": "sage",
+      "generalId": null,
+      "artFile": null,
+      "artVersion": null,
+      "activeVersion": null,
+      "source": null,
+      "note": "保留剪影：無對應武將（sage 類）"
+    },
+    {
+      "cardId": "SUP_LU_ZHI",
+      "name": "盧植",
+      "kind": "sage",
+      "generalId": null,
+      "artFile": null,
+      "artVersion": null,
+      "activeVersion": null,
+      "source": null,
+      "note": "保留剪影：無對應武將（sage 類）"
+    },
+    {
+      "cardId": "SUP_MA_RONG",
+      "name": "馬融",
+      "kind": "sage",
+      "generalId": null,
+      "artFile": null,
+      "artVersion": null,
+      "activeVersion": null,
+      "source": null,
+      "note": "保留剪影：無對應武將（sage 類）"
+    },
+    {
+      "cardId": "SUP_HUA_TUO",
+      "name": "華佗",
+      "kind": "sage",
+      "generalId": "hua-tuo",
+      "artFile": "sprites/generals/avatars/hua_tuo_avatar",
+      "artVersion": "0002",
+      "activeVersion": "0002",
+      "source": "引擎既有頭像（＝美術庫 activeVersion 0002）",
+      "note": null
+    },
+    {
+      "cardId": "SUP_ZUO_CI",
+      "name": "左慈",
+      "kind": "sage",
+      "generalId": "zuo-ci",
+      "artFile": "sprites/generals/avatars/zuo_ci_avatar",
+      "artVersion": "0002",
+      "activeVersion": "0002",
+      "source": "引擎既有頭像（＝美術庫 activeVersion 0002）",
+      "note": null
+    },
+    {
+      "cardId": "SUP_GUAN_LU",
+      "name": "管輅",
+      "kind": "sage",
+      "generalId": null,
+      "artFile": null,
+      "artVersion": null,
+      "activeVersion": null,
+      "source": null,
+      "note": "保留剪影：無對應武將（sage 類）"
+    },
+    {
+      "cardId": "SUP_SUN_WU",
+      "name": "孫武",
+      "kind": "sage",
+      "generalId": null,
+      "artFile": null,
+      "artVersion": null,
+      "activeVersion": null,
+      "source": null,
+      "note": "保留剪影：無對應武將（sage 類）"
+    },
+    {
+      "cardId": "SUP_SUN_BIN",
+      "name": "孫臏",
+      "kind": "sage",
+      "generalId": null,
+      "artFile": null,
+      "artVersion": null,
+      "activeVersion": null,
+      "source": null,
+      "note": "保留剪影：無對應武將（sage 類）"
+    },
+    {
+      "cardId": "SUP_WU_QI",
+      "name": "吳起",
+      "kind": "sage",
+      "generalId": null,
+      "artFile": null,
+      "artVersion": null,
+      "activeVersion": null,
+      "source": null,
+      "note": "保留剪影：無對應武將（sage 類）"
+    },
+    {
+      "cardId": "SUP_GUAN_YU",
+      "name": "關羽·夜讀",
+      "kind": "general",
+      "generalId": "guan-yu",
+      "artFile": "sprites/generals/avatars/guan_yu_avatar",
+      "artVersion": "0002",
+      "activeVersion": "0003",
+      "source": "引擎既有頭像（＝美術庫 0002 舊版；activeVersion 為 0003）",
+      "note": null
+    },
+    {
+      "cardId": "SUP_ZHUGE_LIANG",
+      "name": "諸葛亮·草廬",
+      "kind": "general",
+      "generalId": "zhuge-liang",
+      "artFile": "sprites/generals/avatars/zhuge_liang_avatar",
+      "artVersion": "0003",
+      "activeVersion": "0005",
+      "source": "引擎既有頭像（＝美術庫 0003 舊版；activeVersion 為 0005）",
+      "note": null
+    },
+    {
+      "cardId": "SUP_XU_SHU",
+      "name": "徐庶·單福",
+      "kind": "general",
+      "generalId": "xu-shu",
+      "artFile": "sprites/generals/avatars/xu_shu_avatar",
+      "artVersion": "0002",
+      "activeVersion": "0002",
+      "source": "引擎既有頭像（＝美術庫 activeVersion 0002）",
+      "note": null
+    },
+    {
+      "cardId": "SUP_ZHOU_YU",
+      "name": "周瑜·曲有誤",
+      "kind": "general",
+      "generalId": "zhou-yu",
+      "artFile": "sprites/generals/avatars/zhou_yu_avatar",
+      "artVersion": "0002",
+      "activeVersion": "0002",
+      "source": "引擎既有頭像（＝美術庫 activeVersion 0002）",
+      "note": null
+    },
+    {
+      "cardId": "SUP_LV_MENG",
+      "name": "呂蒙·三日不見",
+      "kind": "general",
+      "generalId": "lu-meng",
+      "artFile": "sprites/generals/avatars/lu_meng_avatar",
+      "artVersion": "0002",
+      "activeVersion": "0002",
+      "source": "引擎既有頭像（＝美術庫 activeVersion 0002）",
+      "note": null
+    },
+    {
+      "cardId": "SUP_SIMA_YI",
+      "name": "司馬懿·病假中",
+      "kind": "general",
+      "generalId": "sima-yi",
+      "artFile": "sprites/generals/avatars/sima_yi_avatar",
+      "artVersion": "0002",
+      "activeVersion": "0002",
+      "source": "引擎既有頭像（＝美術庫 activeVersion 0002）",
+      "note": null
+    },
+    {
+      "cardId": "SUP_ZHANG_FEI",
+      "name": "張飛·畫室",
+      "kind": "general",
+      "generalId": "zhang-fei",
+      "artFile": "sprites/generals/avatars/zhang_fei_avatar",
+      "artVersion": "0002",
+      "activeVersion": "0003",
+      "source": "引擎既有頭像（＝美術庫 0002 舊版；activeVersion 為 0003）",
+      "note": null
+    },
+    {
+      "cardId": "SUP_ZHAO_YUN",
+      "name": "趙雲·全勤獎",
+      "kind": "general",
+      "generalId": "zhao-yun",
+      "artFile": "sprites/generals/avatars/zhao_yun_avatar",
+      "artVersion": "0002",
+      "activeVersion": "0003",
+      "source": "引擎既有頭像（＝美術庫 0002 舊版；activeVersion 為 0003）",
+      "note": null
+    },
+    {
+      "cardId": "SUP_CAI_WENJI",
+      "name": "蔡文姬",
+      "kind": "beauty",
+      "generalId": "cai-yan",
+      "artFile": "sprites/generals/avatars/cai_yan_avatar",
+      "artVersion": null,
+      "activeVersion": "0005",
+      "source": "引擎既有頭像；美術庫各版本檔皆與之不同",
+      "note": null
+    },
+    {
+      "cardId": "SUP_HUANG_YUEYING",
+      "name": "黃月英",
+      "kind": "beauty",
+      "generalId": "huang-yue-ying",
+      "artFile": "sprites/generals/avatars/huang_yue_ying_avatar",
+      "artVersion": "0002",
+      "activeVersion": "0008",
+      "source": "引擎既有頭像（＝美術庫 0002 舊版；activeVersion 為 0008）",
+      "note": null
+    },
+    {
+      "cardId": "SUP_DIAO_CHAN",
+      "name": "貂蟬·連環計",
+      "kind": "beauty",
+      "generalId": "diao-chan",
+      "artFile": "sprites/generals/avatars/diao_chan_avatar",
+      "artVersion": "0002",
+      "activeVersion": "0005",
+      "source": "引擎既有頭像（＝美術庫 0002 舊版；activeVersion 為 0005）",
+      "note": null
+    },
+    {
+      "cardId": "SUP_SUN_SHANGXIANG",
+      "name": "孫尚香·娘家班",
+      "kind": "beauty",
+      "generalId": "sun-shang-xiang",
+      "artFile": "sprites/generals/avatars/sun_shang_xiang_avatar",
+      "artVersion": null,
+      "activeVersion": "0009",
+      "source": "引擎既有頭像；美術庫各版本檔皆與之不同",
+      "note": null
+    },
+    {
+      "cardId": "SUP_ZHEN_MI",
+      "name": "甄宓·洛神",
+      "kind": "beauty",
+      "generalId": "zhen-ji",
+      "artFile": "sprites/generals/avatars/zhen_ji_avatar",
+      "artVersion": "0002",
+      "activeVersion": "0006",
+      "source": "引擎既有頭像（＝美術庫 0002 舊版；activeVersion 為 0006）",
+      "note": null
+    },
+    {
+      "cardId": "SUP_ZHURONG",
+      "name": "祝融夫人·烤肉攤",
+      "kind": "beauty",
+      "generalId": "zhu-rong-furen",
+      "artFile": "sprites/generals/avatars/zhu_rong_furen_avatar",
+      "artVersion": "0001",
+      "activeVersion": "0001",
+      "source": "引擎既有頭像（＝美術庫 activeVersion 0001）",
+      "note": null
+    }
+  ]
+}
