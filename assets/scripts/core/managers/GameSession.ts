@@ -5725,6 +5725,14 @@ export class GameSession implements AcademyRecordPort {
         return this._cityEconomy.morale;
     }
 
+    /** 出巡結果寫回民心（PROG-2-12586）；夾 0～100，回傳實際增減量 */
+    public applyOutingMorale(delta: number): number {
+        const before = this._cityEconomy.morale;
+        const morale = clampMorale(before + Math.trunc(delta));
+        this._cityEconomy = { ...this._cityEconomy, morale };
+        return morale - before;
+    }
+
     /**
      * 守城戰敗（PROG-2-9138）：民心 −3；'rout'（守城大敗）另扣人口 3%。
      * 守城戰的戰後結算（recordBattle 帶 defense，PROG-2-9425）會走同一套變動；這支給戰場外的守城結果用。
