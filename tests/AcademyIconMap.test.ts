@@ -104,6 +104,17 @@ export function createAcademyIconMapSuite(): TestSuite {
         assert.equals('good', hit ?? '');
     });
 
+    suite.test('心情臉譜：成長規則裡每一段心情都有臉譜路徑（不調檔也要有圖）', () => {
+        const rules = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'resources', 'data', 'academy-growth-rules.json'), 'utf8')) as {
+            mood: { tiers: { id: string }[] };
+        };
+        for (const tier of rules.mood.tiers) {
+            const p = academyIconResourcePath('mood', tier.id);
+            assert.isTrue(p !== null, `心情 ${tier.id} 沒有臉譜`);
+            assert.isTrue(fs.existsSync(path.join(ROOT, 'assets', 'resources', `${p!.replace(/\/spriteFrame$/, '')}.png`)), `心情 ${tier.id} 臉譜檔缺`);
+        }
+    });
+
     suite.test('群組列表與對照表結構一致', () => {
         const groups: AcademyIconGroup[] = ['stat', 'training', 'mood', 'outing'];
         assert.equals(groups.length, ACADEMY_ICON_GROUPS.length);
