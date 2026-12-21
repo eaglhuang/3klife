@@ -302,14 +302,17 @@ export class AcademyStagePanel extends Component {
         g.lineWidth = 2;
         g.roundRect(-w / 2, -h / 2, w, h, h / 2);
         g.stroke();
+        // 三行：目標名、剩餘回合倒數（獨立一行，不再與目標名擠同一行被截）、進度與狀態；字級依膠囊高度縮
+        const fontSize = Math.max(18, Math.min(30, Math.floor(h / 3.4)));
         const put = (name: string, text: string, color: string, y: number): void => {
-            const label = childLabel(box.node, name, 30, color, w * 0.9, true, null);
+            const label = childLabel(box.node, name, fontSize, color, w * 0.9, true, null);
             label.string = text;
             label.node.setPosition(0, y, 0);
         };
-        put('GoalTitle', `${goal.title}　${goal.left}`, PAPER.goldLight, h * 0.2);
+        put('GoalTitle', goal.title, PAPER.goldLight, h * 0.3);
+        put('GoalLeft', goal.left, PAPER.goldLight, 0);
         const second = goal.history || `${goal.progress}　${goal.statusText}`;
-        put('GoalProgress', second, goal.status === 'met' ? '#BFEBD3' : '#F3E9D2', -h * 0.2);
+        put('GoalProgress', second, goal.status === 'met' ? '#BFEBD3' : '#F3E9D2', -h * 0.3);
     }
 
     /** 五維雷達＋五色條（AcademyRadarDraw）；面板尺寸變動就重建 */

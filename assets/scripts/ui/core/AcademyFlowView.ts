@@ -762,8 +762,10 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         : undefined;
     // 校內事件（PROG-2-11179）：同樣借用 A／B 二選一；標題與選項取事件表 zh-TW，說明放在修業紀錄區
     // 賭一把（二選一）：A＝安全選項，B＝賭一把；標題與台詞取事件語系鍵，說明放修業紀錄區
-    const gambleDef = s.pendingInterrupt === 'GAMBLE_EVENT' ? listGambleEvents().find((e) => e.id === s.gambleEventPending) : undefined;
-    const schoolDef = s.pendingInterrupt === 'SCHOOL_EVENT'
+    // 事件排隊：結算面板未關閉（settling）前不開校內／賭一把事件，確認結算後（interrupt／idle）才出現，避免蓋住修習結算
+    const eventQueueOpen = vm.mode !== 'settling';
+    const gambleDef = eventQueueOpen && s.pendingInterrupt === 'GAMBLE_EVENT' ? listGambleEvents().find((e) => e.id === s.gambleEventPending) : undefined;
+    const schoolDef = eventQueueOpen && s.pendingInterrupt === 'SCHOOL_EVENT'
         ? ACADEMY_SCHOOL_EVENTS.find((e) => e.id === s.schoolEventPending)
         : undefined;
     if (gambleDef) {
