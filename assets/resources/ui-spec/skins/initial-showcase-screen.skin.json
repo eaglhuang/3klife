@@ -4,6 +4,11 @@
   "bundle": "lobby_ui",
   "atlasPolicy": "lobby_ui",
   "slots": {
+    "oi.backdrop.bg": {
+      "kind": "color-rect",
+      "color": "backgroundDeep",
+      "alpha": 255
+    },
     "oi.card.bg": {
       "kind": "color-rect",
       "color": "backgroundDeep",
@@ -75,6 +80,49 @@
       "path": "sprites/ui_avatars/unknown_avatar_f",
       "expectedWidth": 256,
       "expectedHeight": 256
+    },
+    "oi.label.title.landscape": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 44,
+      "lineHeight": 56,
+      "color": "secondaryLight",
+      "isBold": true,
+      "overflow": "CLAMP"
+    },
+    "oi.label.name.landscape": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 38,
+      "lineHeight": 46,
+      "color": "secondaryLight",
+      "isBold": true,
+      "overflow": "SHRINK"
+    },
+    "oi.label.meta.landscape": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 26,
+      "lineHeight": 32,
+      "color": "secondaryLight",
+      "overflow": "SHRINK"
+    },
+    "oi.label.body.landscape": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 31,
+      "lineHeight": 42,
+      "color": "secondaryLight",
+      "overflow": "SHRINK"
+    },
+    "oi.label.button.landscape": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 32,
+      "lineHeight": 42,
+      "color": "secondaryLight",
+      "isBold": true,
+      "overflow": "CLAMP"
     }
   }
 }

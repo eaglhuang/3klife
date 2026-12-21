@@ -22,6 +22,18 @@
     "children": [
       {
         "type": "panel",
+        "name": "ShowcaseBackdrop",
+        "id": "showcaseBackdrop",
+        "widget": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "skinSlot": "oi.backdrop.bg"
+      },
+      {
+        "type": "panel",
         "name": "ShowcaseCard",
         "id": "showcaseCard",
         "widget": {
@@ -29,7 +41,7 @@
           "vCenter": true
         },
         "width": 1800,
-        "height": 800,
+        "height": 1020,
         "skinSlot": "oi.card.bg",
         "_doc": "PROG-2-10064：六名將一頁橫排；立繪 Mask 由 LobbyScene 掛上，立繪依臉部標記對齊；每位名將一個 Column 容器（避免卡片子節點超過 20 的版面守門）",
         "children": [
@@ -42,20 +54,20 @@
               "left": 40
             },
             "width": 1720,
-            "height": 50,
+            "height": 60,
             "text": "",
-            "styleSlot": "oi.label.title"
+            "styleSlot": "oi.label.title.landscape"
           },
           {
             "type": "container",
             "name": "ShowcaseColumn0",
             "id": "showcaseColumn0",
             "widget": {
-              "top": 90,
+              "top": 100,
               "left": 22
             },
             "width": 280,
-            "height": 680,
+            "height": 790,
             "children": [
               {
                 "type": "panel",
@@ -99,39 +111,39 @@
                 "name": "ShowcaseName0",
                 "id": "showcaseName0",
                 "widget": {
-                  "top": 392,
+                  "top": 390,
                   "left": 0
                 },
                 "width": 280,
-                "height": 40,
+                "height": 50,
                 "text": "",
-                "styleSlot": "oi.label.name"
+                "styleSlot": "oi.label.name.landscape"
               },
               {
                 "type": "label",
                 "name": "ShowcaseTitle0",
                 "id": "showcaseTitle0",
                 "widget": {
-                  "top": 436,
+                  "top": 442,
                   "left": 0
                 },
                 "width": 280,
-                "height": 56,
+                "height": 66,
                 "text": "",
-                "styleSlot": "oi.label.meta"
+                "styleSlot": "oi.label.meta.landscape"
               },
               {
                 "type": "label",
                 "name": "ShowcaseLine0",
                 "id": "showcaseLine0",
                 "widget": {
-                  "top": 500,
+                  "top": 516,
                   "left": 0
                 },
                 "width": 280,
-                "height": 120,
+                "height": 270,
                 "text": "",
-                "styleSlot": "oi.label.body"
+                "styleSlot": "oi.label.body.landscape"
               }
             ]
           },
@@ -140,11 +152,11 @@
             "name": "ShowcaseColumn1",
             "id": "showcaseColumn1",
             "widget": {
-              "top": 90,
+              "top": 100,
               "left": 317
             },
             "width": 280,
-            "height": 680,
+            "height": 790,
             "children": [
               {
                 "type": "panel",
@@ -188,39 +200,39 @@
                 "name": "ShowcaseName1",
                 "id": "showcaseName1",
                 "widget": {
-                  "top": 392,
+                  "top": 390,
                   "left": 0
                 },
                 "width": 280,
-                "height": 40,
+                "height": 50,
                 "text": "",
-                "styleSlot": "oi.label.name"
+                "styleSlot": "oi.label.name.landscape"
               },
               {
                 "type": "label",
                 "name": "ShowcaseTitle1",
                 "id": "showcaseTitle1",
                 "widget": {
-                  "top": 436,
+                  "top": 442,
                   "left": 0
                 },
                 "width": 280,
-                "height": 56,
+                "height": 66,
                 "text": "",
-                "styleSlot": "oi.label.meta"
+                "styleSlot": "oi.label.meta.landscape"
               },
               {
                 "type": "label",
                 "name": "ShowcaseLine1",
                 "id": "showcaseLine1",
                 "widget": {
-                  "top": 500,
+                  "top": 516,
                   "left": 0
                 },
                 "width": 280,
-                "height": 120,
+                "height": 270,
                 "text": "",
-                "styleSlot": "oi.label.body"
+                "styleSlot": "oi.label.body.landscape"
               }
             ]
           },
@@ -229,11 +241,11 @@
             "name": "ShowcaseColumn2",
             "id": "showcaseColumn2",
             "widget": {
-              "top": 90,
+              "top": 100,
               "left": 612
             },
             "width": 280,
-            "height": 680,
+            "height": 790,
             "children": [
               {
                 "type": "panel",
@@ -277,39 +289,39 @@
                 "name": "ShowcaseName2",
                 "id": "showcaseName2",
                 "widget": {
-                  "top": 392,
+                  "top": 390,
                   "left": 0
                 },
                 "width": 280,
-                "height": 40,
+                "height": 50,
                 "text": "",
-                "styleSlot": "oi.label.name"
+                "styleSlot": "oi.label.name.landscape"
               },
               {
                 "type": "label",
                 "name": "ShowcaseTitle2",
                 "id": "showcaseTitle2",
                 "widget": {
-                  "top": 436,
+                  "top": 442,
                   "left": 0
                 },
                 "width": 280,
-                "height": 56,
+                "height": 66,
                 "text": "",
-                "styleSlot": "oi.label.meta"
+                "styleSlot": "oi.label.meta.landscape"
               },
               {
                 "type": "label",
                 "name": "ShowcaseLine2",
                 "id": "showcaseLine2",
                 "widget": {
-                  "top": 500,
+                  "top": 516,
                   "left": 0
                 },
                 "width": 280,
-                "height": 120,
+                "height": 270,
                 "text": "",
-                "styleSlot": "oi.label.body"
+                "styleSlot": "oi.label.body.landscape"
               }
             ]
           },
@@ -318,11 +330,11 @@
             "name": "ShowcaseColumn3",
             "id": "showcaseColumn3",
             "widget": {
-              "top": 90,
+              "top": 100,
               "left": 907
             },
             "width": 280,
-            "height": 680,
+            "height": 790,
             "children": [
               {
                 "type": "panel",
@@ -366,39 +378,39 @@
                 "name": "ShowcaseName3",
                 "id": "showcaseName3",
                 "widget": {
-                  "top": 392,
+                  "top": 390,
                   "left": 0
                 },
                 "width": 280,
-                "height": 40,
+                "height": 50,
                 "text": "",
-                "styleSlot": "oi.label.name"
+                "styleSlot": "oi.label.name.landscape"
               },
               {
                 "type": "label",
                 "name": "ShowcaseTitle3",
                 "id": "showcaseTitle3",
                 "widget": {
-                  "top": 436,
+                  "top": 442,
                   "left": 0
                 },
                 "width": 280,
-                "height": 56,
+                "height": 66,
                 "text": "",
-                "styleSlot": "oi.label.meta"
+                "styleSlot": "oi.label.meta.landscape"
               },
               {
                 "type": "label",
                 "name": "ShowcaseLine3",
                 "id": "showcaseLine3",
                 "widget": {
-                  "top": 500,
+                  "top": 516,
                   "left": 0
                 },
                 "width": 280,
-                "height": 120,
+                "height": 270,
                 "text": "",
-                "styleSlot": "oi.label.body"
+                "styleSlot": "oi.label.body.landscape"
               }
             ]
           },
@@ -407,11 +419,11 @@
             "name": "ShowcaseColumn4",
             "id": "showcaseColumn4",
             "widget": {
-              "top": 90,
+              "top": 100,
               "left": 1202
             },
             "width": 280,
-            "height": 680,
+            "height": 790,
             "children": [
               {
                 "type": "panel",
@@ -455,39 +467,39 @@
                 "name": "ShowcaseName4",
                 "id": "showcaseName4",
                 "widget": {
-                  "top": 392,
+                  "top": 390,
                   "left": 0
                 },
                 "width": 280,
-                "height": 40,
+                "height": 50,
                 "text": "",
-                "styleSlot": "oi.label.name"
+                "styleSlot": "oi.label.name.landscape"
               },
               {
                 "type": "label",
                 "name": "ShowcaseTitle4",
                 "id": "showcaseTitle4",
                 "widget": {
-                  "top": 436,
+                  "top": 442,
                   "left": 0
                 },
                 "width": 280,
-                "height": 56,
+                "height": 66,
                 "text": "",
-                "styleSlot": "oi.label.meta"
+                "styleSlot": "oi.label.meta.landscape"
               },
               {
                 "type": "label",
                 "name": "ShowcaseLine4",
                 "id": "showcaseLine4",
                 "widget": {
-                  "top": 500,
+                  "top": 516,
                   "left": 0
                 },
                 "width": 280,
-                "height": 120,
+                "height": 270,
                 "text": "",
-                "styleSlot": "oi.label.body"
+                "styleSlot": "oi.label.body.landscape"
               }
             ]
           },
@@ -496,11 +508,11 @@
             "name": "ShowcaseColumn5",
             "id": "showcaseColumn5",
             "widget": {
-              "top": 90,
+              "top": 100,
               "left": 1497
             },
             "width": 280,
-            "height": 680,
+            "height": 790,
             "children": [
               {
                 "type": "panel",
@@ -544,39 +556,39 @@
                 "name": "ShowcaseName5",
                 "id": "showcaseName5",
                 "widget": {
-                  "top": 392,
+                  "top": 390,
                   "left": 0
                 },
                 "width": 280,
-                "height": 40,
+                "height": 50,
                 "text": "",
-                "styleSlot": "oi.label.name"
+                "styleSlot": "oi.label.name.landscape"
               },
               {
                 "type": "label",
                 "name": "ShowcaseTitle5",
                 "id": "showcaseTitle5",
                 "widget": {
-                  "top": 436,
+                  "top": 442,
                   "left": 0
                 },
                 "width": 280,
-                "height": 56,
+                "height": 66,
                 "text": "",
-                "styleSlot": "oi.label.meta"
+                "styleSlot": "oi.label.meta.landscape"
               },
               {
                 "type": "label",
                 "name": "ShowcaseLine5",
                 "id": "showcaseLine5",
                 "widget": {
-                  "top": 500,
+                  "top": 516,
                   "left": 0
                 },
                 "width": 280,
-                "height": 120,
+                "height": 270,
                 "text": "",
-                "styleSlot": "oi.label.body"
+                "styleSlot": "oi.label.body.landscape"
               }
             ]
           },
@@ -585,11 +597,11 @@
             "name": "BtnShowcaseNext",
             "id": "btnShowcaseNext",
             "widget": {
-              "bottom": 16,
+              "bottom": 20,
               "hCenter": true
             },
-            "width": 360,
-            "height": 64,
+            "width": 460,
+            "height": 96,
             "skinSlot": "oi.button.bg",
             "children": [
               {
@@ -601,9 +613,9 @@
                   "left": 0,
                   "right": 0
                 },
-                "height": 40,
+                "height": 56,
                 "text": "前往宿命轉蛋",
-                "styleSlot": "oi.label.button"
+                "styleSlot": "oi.label.button.landscape"
               }
             ]
           }

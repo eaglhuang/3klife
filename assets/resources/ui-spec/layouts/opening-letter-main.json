@@ -39,8 +39,8 @@
           "hCenter": true,
           "vCenter": true
         },
-        "width": 960,
-        "height": 640,
+        "width": 1600,
+        "height": 980,
         "skinSlot": "letter.card.bg",
         "children": [
           {
@@ -48,37 +48,37 @@
             "name": "LetterTitle",
             "id": "openingLetterTitle",
             "widget": {
-              "top": 24,
-              "left": 48,
-              "right": 48
+              "top": 36,
+              "left": 80,
+              "right": 80
             },
-            "height": 48,
+            "height": 70,
             "text": "",
-            "styleSlot": "letter.label.title"
+            "styleSlot": "letter.label.title.landscape"
           },
           {
             "type": "label",
             "name": "LetterBody",
             "id": "openingLetterBody",
             "widget": {
-              "top": 96,
-              "left": 56,
-              "right": 56
+              "top": 130,
+              "left": 80,
+              "right": 80
             },
-            "height": 440,
+            "height": 700,
             "text": "",
-            "styleSlot": "letter.label.body"
+            "styleSlot": "letter.label.body.landscape"
           },
           {
             "type": "button",
             "name": "BtnCloseOpeningLetter",
             "id": "btnCloseOpeningLetter",
             "widget": {
-              "bottom": 28,
+              "bottom": 32,
               "hCenter": true
             },
-            "width": 240,
-            "height": 64,
+            "width": 400,
+            "height": 100,
             "skinSlot": "letter.button.confirm.bg",
             "children": [
               {
@@ -92,7 +92,7 @@
                 },
                 "height": 56,
                 "text": "關閉",
-                "styleSlot": "letter.label.button"
+                "styleSlot": "letter.label.button.landscape"
               }
             ]
           }
