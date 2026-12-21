@@ -5,6 +5,7 @@
   "layer": "Popup",
   "bundle": "lobby_ui",
   "layout": "youth-pick-main",
+  "layoutPortrait": "youth-pick-main.portrait",
   "skin": "youth-pick-screen.skin",
   "validation": {
     "devices": [
