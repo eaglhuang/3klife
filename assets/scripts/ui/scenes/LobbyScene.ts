@@ -8498,9 +8498,10 @@ export class LobbyScene extends Component {
         }
 
         this._ensureWidget(hostNode);
+        // 城池主視覺（CityHubHost）整頁透明，吃點擊會蓋住上方 HUD 與底欄推進鈕；只有它的按鈕要收點擊
         // 彈窗／全螢幕 host 必須吃掉點擊，避免點空白或按鈕邊緣穿透到底層大廳與武將
         // 選主將／選卡組是大廳底層的小卡，不是彈窗：整頁透明 host 若吃點擊，會蓋住左上主將頭像等底下可點的東西（頭像點擊說話 PROG-2-9885）
-        const nonBlockingHosts = new Set(['LobbyHallHost', 'LobbyMainHost', 'SeasonHudHost', 'Year1GoalsHost', 'LeadSelectHost', 'DeckSelectHost', 'NetworkStatusHost']);
+        const nonBlockingHosts = new Set(['LobbyHallHost', 'LobbyMainHost', 'SeasonHudHost', 'CityHubHost', 'Year1GoalsHost', 'LeadSelectHost', 'DeckSelectHost', 'NetworkStatusHost']);
         if (BlockInputEvents && !nonBlockingHosts.has(hostName) && !hostNode.getComponent(BlockInputEvents)) {
             hostNode.addComponent(BlockInputEvents);
         }
