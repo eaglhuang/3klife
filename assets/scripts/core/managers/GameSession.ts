@@ -540,6 +540,7 @@ import { commitAidStart, loadAllyAidFlowTuning, settleAid, type AidAllyStatus, t
 import { createDefaultAllyAidSave, isAllyAidSaveEmpty, normalizeAllyAidSave, type AllyAidSave, type AllyAidTuning } from '../systems/AllyAidDecision';
 import allyAidTuningData from '../../../resources/data/world-stage/ally-aid-tuning.json';
 import { EMPTY_GROCERY_MARKET, normalizeGroceryMarket, type GroceryMarketSave } from '../economy/GroceryShopModel';
+import { EMPTY_SHOP_STATE, normalizeShopState, type ShopStateV1 } from '../../shared/shop/ShopRules';
 import { EMPTY_STABLE, addFamousHorse, isEmptyStable, normalizeStableSave, type StableSave } from '../systems/riding/HorseStable';
 import type { FamousHorseData } from '../systems/riding/FamousHorseEvents';
 
@@ -2619,6 +2620,24 @@ export class GameSession implements AcademyRecordPort {
         if (this._autoSave && this._save) void this.save();
     }
 
+    /** 商城狀態（限購計數、剩餘庫存）：存檔欄位 shopState，空狀態不寫入，舊檔讀回空狀態（不升版本） */
+    private _shopState: ShopStateV1 = EMPTY_SHOP_STATE;
+
+    public get shopState(): ShopStateV1 { return this._shopState; }
+
+    public setShopState(state: ShopStateV1): void {
+        this._shopState = state;
+        if (this._autoSave && this._save) void this.save();
+    }
+
+    /** 商城權威 port：ShopCommands 的 shop.* 命令經此讀寫 shopState */
+    public shopAuthority(): { state(): ShopStateV1; setState(state: ShopStateV1): void } {
+        return {
+            state: () => this._shopState,
+            setState: (state) => { this.setShopState(state); },
+        };
+    }
+
     /** 盟軍援兵天下層存檔（規格 §5.8）：冷卻、請援次數、盟友來請、歷史；空狀態不寫，舊檔缺值補預設 */
     private _allyAid: AllyAidSave = createDefaultAllyAidSave();
 
@@ -4397,6 +4416,7 @@ export class GameSession implements AcademyRecordPort {
         this._practiceQuota = emptyPracticeQuota();
         this._lifeWorks = new LifeWorksLedger();
         this._groceryMarket = EMPTY_GROCERY_MARKET;
+        this._shopState = EMPTY_SHOP_STATE;
         this._stable = EMPTY_STABLE;
         this._lifeWishClaimed = [];
         this._allyAid = createDefaultAllyAidSave();
@@ -10291,6 +10311,7 @@ export class GameSession implements AcademyRecordPort {
             ...(mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks, this._practiceQuota) ? { lifeSkills: mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks, this._practiceQuota) } : {}),
             ...(isAllyAidSaveEmpty(this._allyAid) ? {} : { allyAid: JSON.parse(JSON.stringify(this._allyAid)) as AllyAidSave }),
             ...(this._groceryMarket.log.length > 0 || Object.keys(this._groceryMarket.prevPrice).length > 0 ? { groceryMarket: this._groceryMarket } : {}),
+            ...(Object.keys(this._shopState.bought).length > 0 || Object.keys(this._shopState.stock).length > 0 ? { shopState: this._shopState } : {}),
         };
     }
 
@@ -10531,6 +10552,7 @@ export class GameSession implements AcademyRecordPort {
         this._lifeWorks = new LifeWorksLedger(undefined, undefined, undefined, lifeSave.works);
         this._practiceQuota = lifeSave.quota;
         this._groceryMarket = normalizeGroceryMarket(snapshot.groceryMarket);
+        this._shopState = normalizeShopState((snapshot as { shopState?: unknown }).shopState);
         this._allyAid = normalizeAllyAidSave(snapshot.allyAid, (allyAidTuningData as { historyLimit: number }).historyLimit).save;
         this._seasonDigest = normalizeSeasonDigest(snapshot.seasonDigest);
         // 先還原任務狀態：學府占用 refId 取自任務實例（PROG-2-9215），要在對帳學府紀錄之前就位

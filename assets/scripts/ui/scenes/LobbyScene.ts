@@ -10367,6 +10367,8 @@ export class LobbyScene extends Component {
 
     /** 「商城」按鈕 */
     public onClickShopMain() {
+        // 旗標 SHOP_PORTRAIT_ON 開時走直屏新商城；關時不動，照舊開 ShopMain
+        if (this._shop.usesShopChoose()) { void this._shop.openShopChoose(); return; }
         this._openUIOnNextTick(UIID.ShopMain);
     }
 
