@@ -15,6 +15,7 @@ import { STAGE_MENTOR_SLOTS, type StageCourseModel, type StageModel } from './Ac
 import { ACADEMY_PARCHMENT_PALETTE as PAPER } from './AcademyUiTheme';
 import { AcademyRadarDraw } from './AcademyRadarDraw';
 import { toggleAcademyHelp } from './AcademyHelpButton';
+import type { AcademyIconGroup } from './AcademyIconMap';
 import { childGraphics, childLabel, childNode, childSprite, colorOf, fxFrame, hueColor, opacityOf, STAGE_COLORS } from './AcademyStageNodes';
 
 const { ccclass } = _decorator;
@@ -24,6 +25,8 @@ export interface AcademyStageArt {
     portrait(childId: string): Promise<SpriteFrame | null>;
     /** 教官頭像 */
     avatar(mentorId: string): Promise<SpriteFrame | null>;
+    /** 學府圖示（對照表見 academy-icon-map.json）；缺圖回 null，畫面保留文字 */
+    icon?(group: AcademyIconGroup, key: string): Promise<SpriteFrame | null>;
 }
 
 export interface AcademyStageBinder {
@@ -335,6 +338,7 @@ export class AcademyStagePanel extends Component {
             select.stroke();
         }
 
+        this._drawCourseIcon(node, course, w, h);
         const size = Math.min(78, (w - 24) / STAGE_MENTOR_SLOTS - 6);
         const shown = course.mentors.length;
         for (let i = 0; i < STAGE_MENTOR_SLOTS; i++) {
@@ -354,6 +358,25 @@ export class AcademyStagePanel extends Component {
             course.failLevel === 'danger' ? '#B02A2A' : course.failLevel === 'warn' ? '#9A6A00' : '#2F7A52',
             0, -h * 0.41, w - 16);
         put('CourseRainbow', course.rainbowText, 26, '#C77700', -w / 2 + 34, h * 0.43, 60);
+    }
+
+    /**
+     * 訓練卡圖示（卡 A 缺口 2）：卡片上方置中。圖未載入或缺檔時節點留空，文字照常顯示（佔位）。
+     * 節點依名稱重用；同一張卡的圖只請求一次，卡換了課程才重載。
+     */
+    private _drawCourseIcon(node: Node, course: StageCourseModel, w: number, h: number): void {
+        const size = Math.min(w * 0.4, h * 0.2);
+        const sprite = childSprite(node, 'CourseIcon', null, size, size);
+        sprite.node.setPosition(0, h * 0.34, 0);
+        const tagged = sprite.node as Node & { __iconKey?: string };
+        const key = String(course.stat);
+        if (tagged.__iconKey === key) return;
+        tagged.__iconKey = key;
+        sprite.spriteFrame = null;
+        void this._art?.icon?.('training', key)?.then((frame) => {
+            if (!frame || !sprite.isValid || tagged.__iconKey !== key) return;
+            sprite.spriteFrame = frame;
+        });
     }
 
     /** 按下縮小、放開還原；每個按鈕節點只掛一次 */
