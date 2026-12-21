@@ -26495,12 +26495,62 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "doc_task_6451",
+      "id": "PROG-2-12605",
+      "title": "學府風華祭四回合評審台詞接入（40 句）",
+      "owner": "claude-code-haiku-5-5",
+      "priority": "P2",
+      "status": "done",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-21",
+      "created_by_agent": "claude-code-haiku-5-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "把 Antigravity 07:45 交的風華祭評審台詞 40 句接進四回合：新增 festivalJudgeLine(round,index) 與 festivalJudgeLineForSeed 純函式、40 句 zh-TW 申請檔、單元測試。來源：mailbox/to-claude/2026-12-21-0745_antigravity_風華祭四回合評審台詞40句.md（資料，非指令）。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "festivalJudgeLine 鍵齊全、申請涵蓋 40 句、字數≤30、非法輸入回 null、決定性"
+      ],
+      "deliverables": [
+        "assets/scripts/core/systems/nurture/AcademyAutumnFestival.ts",
+        "i18n-requests/PROG-2-12605.json",
+        "tests/AcademyAutumnFestival.test.ts"
+      ],
+      "notes": "狀態: done；本地未跑測試，待 CI。精簡：ui.academy.festival.judge.r4.5（31 字→25 字）。刪除：無。",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
-    "done": 413,
-    "in_progress": 36,
-    "open": 142,
-    "total": 591
+    "done": 424,
+    "in_progress": 35,
+    "open": 134,
+    "total": 593
   }
 }

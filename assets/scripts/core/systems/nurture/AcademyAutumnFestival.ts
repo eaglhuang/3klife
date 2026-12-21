@@ -187,3 +187,39 @@ export function festivalRoundNarration(
     if (!(ACADEMY_AUTUMN_FESTIVAL_OUTCOMES as readonly unknown[]).includes(outcome)) return null;
     return `${ACADEMY_AUTUMN_FESTIVAL_NARRATION_KEY_PREFIX}.r${round}.${outcome}`;
 }
+
+/** 每回合評審台詞句數（索引 1–10）。 */
+export const ACADEMY_AUTUMN_FESTIVAL_JUDGE_LINES_PER_ROUND = 10;
+
+/** 評審台詞 i18n 鍵前綴；完整鍵為 `<前綴>.r<round>.<n>`。 */
+export const ACADEMY_AUTUMN_FESTIVAL_JUDGE_KEY_PREFIX = 'ui.academy.festival.judge';
+
+/**
+ * 風華祭評審台詞的 i18n 鍵。
+ * 回傳 `ui.academy.festival.judge.r<round>.<index>`（index 為 1–10）；
+ * 回合不在 1–4、index 非整數或超出 1–10 時回傳 null。只產生鍵名，不做翻譯查表。
+ */
+export function festivalJudgeLine(round: AcademyAutumnFestivalRound, index: number): string | null {
+    if (!(ACADEMY_AUTUMN_FESTIVAL_ROUNDS as readonly unknown[]).includes(round)) return null;
+    if (!Number.isInteger(index)) return null;
+    if (index < 1 || index > ACADEMY_AUTUMN_FESTIVAL_JUDGE_LINES_PER_ROUND) return null;
+    return `${ACADEMY_AUTUMN_FESTIVAL_JUDGE_KEY_PREFIX}.r${round}.${index}`;
+}
+
+/** 32 位整數雜湊（確定性；同輸入同輸出）。 */
+function festivalSeedHash(value: number): number {
+    let h = value >>> 0;
+    h = Math.imul(h ^ (h >>> 16), 0x45d9f3b) >>> 0;
+    h = Math.imul(h ^ (h >>> 16), 0x45d9f3b) >>> 0;
+    return (h ^ (h >>> 16)) >>> 0;
+}
+
+/**
+ * 依種子決定性挑選某回合的一句評審台詞（同種子同結果，不用 Math.random）。
+ * 種子非有限數或回合不合法時回傳 null。
+ */
+export function festivalJudgeLineForSeed(round: AcademyAutumnFestivalRound, seed: number): string | null {
+    if (!Number.isFinite(seed)) return null;
+    const index = (festivalSeedHash(Math.trunc(seed)) % ACADEMY_AUTUMN_FESTIVAL_JUDGE_LINES_PER_ROUND) + 1;
+    return festivalJudgeLine(round, index);
+}
