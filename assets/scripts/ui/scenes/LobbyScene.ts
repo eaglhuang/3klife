@@ -231,6 +231,7 @@ import { AcademyGraduationController } from '../core/AcademyGraduationController
 import { ACADEMY_TACTIC_TIER_TABLE } from '../../core/systems/nurture/AcademyGraduationPurchase';
 import { AcademyFlowController } from '../core/AcademyFlowController';
 import { OutingFlow } from '../outing/OutingFlow';
+import { applyWriteback, resultToDelta, type StatDelta } from '../../core/outing/OutingWriteback';
 import { createBorrowRecorder, createKidQuoteDeps, createSupportFormationInput, npcFriendSnapshots } from '../core/AcademyFlowWiring';
 import { academyWhimsyConfig } from '../../core/systems/nurture/AcademyWhimsy';
 import { ACADEMY_KID_QUOTE_TRIGGER_JSON, normalizeKidQuoteTriggerConfig } from '../../core/systems/nurture/AcademyKidQuoteTrigger';
@@ -2236,8 +2237,25 @@ export class LobbyScene extends Component {
         this._outingFlow?.close();
         const season = services().session.gameTime.totalSeasonsElapsed;
         const roster = this._generals.map((g) => ({ name: g.name, personality: g.personality, str: g.str, lea: g.lea, int: g.int, cha: g.cha }));
-        this._outingFlow = new OutingFlow(this.node, roster, 'lobby', 'season' + season, () => { this._outingFlow = null; });
+        this._outingFlow = new OutingFlow(this.node, roster, 'lobby', 'season' + season, () => { this._outingFlow = null; }, (r) => this._applyOutingResult(season, r));
         void this._outingFlow.open();
+    }
+
+    /** 本季出巡已寫入量（只在記憶體；重開遊戲歸零，不新增存檔欄位） */
+    private _outingSeasonApplied: { season: number; applied: StatDelta } = { season: -1, applied: {} };
+
+    /** 出巡結束：結果換變動量，套每季 ±10 上限後寫回民心（其他欄位待州層欄位） */
+    private _applyOutingResult(season: number, r: { wins: number; stages: number; rewardMult: number; perfect: boolean }): void {
+        const session = services().session;
+        if (this._outingSeasonApplied.season !== season) this._outingSeasonApplied = { season, applied: {} };
+        const res = applyWriteback(
+            { morale: session.cityMorale, security: 50, grain: 50, favor: 50 },
+            { morale: resultToDelta(r.wins, r.stages, r.rewardMult, r.perfect).morale ?? 0 },
+            this._outingSeasonApplied.applied,
+        );
+        this._outingSeasonApplied.applied = res.seasonTotal;
+        const real = session.applyOutingMorale(res.applied.morale ?? 0);
+        if (real !== 0) this._showToast(`出巡之後，民心 ${real > 0 ? '+' : ''}${real}`);
     }
 
     private _openAcademyFlow(): void {
