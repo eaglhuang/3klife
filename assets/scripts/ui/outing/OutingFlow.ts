@@ -115,8 +115,25 @@ export class OutingFlow {
         if (!r) { this._showBoard(); return; }
         if (!this._finishedReported) { this._finishedReported = true; this._onFinished?.(r); }
         const lines = r.diary.map(p => `${p.index + 1}. ${p.text}`).join('\n');
-        const boxLine = r.box ? `\n滿分！獲得盲盒：${r.box.kind}（打開是 ${r.box.type} ×${r.box.amount}）` : '';
-        this._panel.show(r.perfect ? '出巡大成功' : '出巡結束', `${lines}\n\n${r.bubble}${boxLine}`,
+        const title = r.perfect ? '出巡大成功' : '出巡結束';
+        const tail = [{ label: '再看任務板', onClick: () => this._showBoard() }, { label: '關閉', onClick: () => this.close() }];
+        if (!r.box) { this._panel.show(title, `${lines}\n\n${r.bubble}`, tail); return; }
+        // 先告知盒種，玩家自己按「打開」才揭示獎品（使用者 12/20 裁定）
+        const box = r.box;
+        const boxName = this._box?.kinds[box.kind]?.name ?? box.kind;
+        this._panel.show(title, `${lines}\n\n${r.bubble}\n\n滿分！獲得一個「${boxName}」`, [
+            { label: `打開「${boxName}」`, highlight: true, onClick: () => this._showBoxReveal(boxName, box) },
+            ...tail,
+        ]);
+    }
+
+    private _showBoxReveal(boxName: string, box: { type: string; amount: number }): void {
+        const names: Record<string, string> = {
+            grain: '糧草', gold: '黃金', fame: '名聲', generalExp: '武將經驗', officerExp: '官職經驗', troops: '兵力',
+            generalCard: '武將卡', legacyCard: '傳承卡', bloodlineResource: '血統資源',
+        };
+        const what = `${names[box.type] ?? box.type} ×${box.amount}`;
+        this._panel.show(`打開「${boxName}」`, `盒子裡是：${what}`,
             [{ label: '再看任務板', onClick: () => this._showBoard() }, { label: '關閉', onClick: () => this.close() }]);
     }
 }
