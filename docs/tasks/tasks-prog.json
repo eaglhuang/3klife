@@ -25888,7 +25888,7 @@
       "deliverables": [
         "assets/scripts/ui/outing/OutingLocalGeneralCard.ts"
       ],
-      "notes": "2026-12-20 | 狀態: open | 驗證: pending | 變更: 開卡 | 阻塞: 待PM合開卡小PR後上鎖",
+      "notes": "2026-12-21 | 狀態: in-progress | 驗證: OutingSession 5/5；畫面未實機看；tsc 交給 CI | 變更: OutingSession.ts、ui/outing/OutingPanel.ts、OutingFlow.ts（文字版）；當地武將卡 OutingLocalGeneralCard 未做 | 阻塞: 無",
       "brief": {
         "style": "classic",
         "label": "",

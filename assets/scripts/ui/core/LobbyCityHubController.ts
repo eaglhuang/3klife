@@ -17,7 +17,7 @@ import { DOJO_ENTRY_ENABLED } from '../../core/api/dojo/DojoBrowseModel';
 export type LobbyCategoryId = 'sortie' | 'generals' | 'domestic' | 'nurture' | 'shop';
 
 export type LobbyActionId =
-    | 'battle' | 'rival' | 'floodBattle'
+    | 'battle' | 'rival' | 'floodBattle' | 'outing'
     | 'generalList' | 'mercenary' | 'bonding' | 'jobChange' | 'spiritCodex' | 'honorWall' | 'dojoOverview'
     | 'domestic' | 'recruitHall' | 'hallBoard' | 'sandtable' | 'governorHall' | 'prison' | 'itemBag'
     | 'nurture' | 'academy' | 'supportCard' | 'shrine' | 'relationGraph'
@@ -38,7 +38,7 @@ export function generalsItems(dojoEntry: boolean): readonly { readonly id: Lobby
 }
 
 export const LOBBY_CATEGORIES: readonly LobbyCategoryDef[] = [
-    { id: 'sortie', label: '出征', items: [{ id: 'battle', label: '戰場' }, { id: 'rival', label: '外交・征伐' }, { id: 'floodBattle', label: '洪戰' }] },
+    { id: 'sortie', label: '出征', items: [{ id: 'battle', label: '戰場' }, { id: 'rival', label: '外交・征伐' }, { id: 'floodBattle', label: '洪戰' }, { id: 'outing', label: '出巡' }] },
     { id: 'generals', label: '武將', items: generalsItems(DOJO_ENTRY_ENABLED) },
     { id: 'domestic', label: '內政', items: [{ id: 'domestic', label: '內政' }, { id: 'recruitHall', label: '招賢館' }, { id: 'hallBoard', label: '任務牆' }, { id: 'sandtable', label: '天下沙盤' }, { id: 'governorHall', label: '太守府' }, { id: 'prison', label: '監獄' }] },
     { id: 'nurture', label: '培育', items: [{ id: 'nurture', label: '開獎・培育' }, { id: 'academy', label: '學府' }, { id: 'supportCard', label: '支援卡' }, { id: 'shrine', label: '祠堂' }, { id: 'relationGraph', label: '關係圖鑑' }] },
