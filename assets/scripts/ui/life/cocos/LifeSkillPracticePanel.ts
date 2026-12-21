@@ -23,7 +23,7 @@ import shopGamesJson from '../../../../resources/data/life-shop-games.json';
 import { computePracticeExp, parseLifeSkillPracticeConfig, resolvePractice } from '../../../core/life/LifeSkillPracticeEngine';
 import type { LifeSkillPracticeConfig, PracticeGameId, PracticeResult } from '../../../core/life/LifeSkillPracticeEngine';
 import { findSkillPlay } from '../../../core/life/skillplay/SkillPlayRegistry';
-import { endCardKeyOf } from '../../../core/life/skillplay/EndCard';
+import { endCardKeyOf, RESULT_LEFT_COL_WIDTH, RESULT_QUIP_BOX, toNextExpText } from '../../../core/life/skillplay/EndCard';
 import { playWorkOutput } from '../../../core/life/skillplay/PlayWorkOutput';
 import type { PlayResult, SkillPlayEntry } from '../../../core/life/skillplay/SkillPlayTypes';
 import { LifeSkillPlayView } from './LifeSkillPlayView';
@@ -364,9 +364,9 @@ export class LifeSkillPracticePanel extends Component {
         this.place(this.resultBarBox, 0.1, 0.57, 0.6, 0.04);
         this.resultBarFill = makeBox(this.resultBarBox, 'ResultBarFill', C_FILL);
         this.resultToNextLb = this.text(result, 'ResultToNext', 0.05, 0.51, 0.68, 0.05, 22, C_SUB);
-        this.resultNote = this.text(result, 'ResultNote', 0.05, 0.45, 0.68, 0.05, 22, C_GOLD);
-        this.resultQuip = this.text(result, 'ResultQuip', 0.73, 0.40, 0.25, 0.12, 22, C_GOLD);
-        this.resultProductLb = this.text(result, 'ResultProduct', 0.05, 0.395, 0.68, 0.05, 22, C_TEXT);
+        this.resultNote = this.text(result, 'ResultNote', 0.05, 0.45, RESULT_LEFT_COL_WIDTH, 0.05, 22, C_GOLD);
+        this.resultQuip = this.text(result, 'ResultQuip', RESULT_QUIP_BOX.fx, RESULT_QUIP_BOX.fy, RESULT_QUIP_BOX.fw, RESULT_QUIP_BOX.fh, 22, C_GOLD);
+        this.resultProductLb = this.text(result, 'ResultProduct', 0.05, 0.395, RESULT_LEFT_COL_WIDTH, 0.05, 22, C_TEXT);
         this.buildArt(result);
         for (let i = 0; i < PERK_ROWS; i++) {
             this.perkLbs.push(this.text(result, `Perk${i}`, 0.04, 0.335 - i * 0.052, 0.92, 0.05, 20, C_SUB));
@@ -851,7 +851,7 @@ export class LifeSkillPracticePanel extends Component {
             : `${p.intoLevel}/${p.bandSize}`;
         this.resultToNextLb.string = p.maxed
             ? this.t('life.practice.result.capped')
-            : `→ Lv ${p.level + 1}  ${this.tf('life.practice.result.toNextShort', '差 {0}', String(p.toNext))}`;
+            : toNextExpText(p.level + 1, p.toNext, (k, fb, ...a) => this.tf(k, fb, ...a));
         this.resultNote.string = out.leveledUp
             ? this.t('life.practice.result.levelUp')
             : (out.capped ? this.t('life.practice.result.capped') : '');

@@ -25,3 +25,17 @@ export function endCardKeyOf(skillId: string | null | undefined, outcome: PlayRe
     const id = skillId ?? '';
     return ENDCARD_SKILLS.includes(id) ? `life.endcard.${id}.${tier}` : `life.endcard.default.${tier}`;
 }
+
+/** 結算卡「離下一級還差多少」的鍵與中文備援（四語由翻譯管理員補入前讀取端顯示備援） */
+export const TO_NEXT_EXP_KEY = 'life.practice.result.toNextExp';
+export const TO_NEXT_EXP_FALLBACK = '再 {0} 經驗升 Lv {1}';
+
+/** 結算卡版面（佔面板寬高的比例）：評語一行放寬，避免被縮成幾乎看不到的小字 */
+export const RESULT_QUIP_BOX = { fx: 0.40, fy: 0.40, fw: 0.58, fh: 0.12 } as const;
+/** 評語左側兩列（提示、成品）收窄，讓出評語的位置 */
+export const RESULT_LEFT_COL_WIDTH = 0.33;
+
+/** 「再 N 經驗升 Lv X」：tr 依鍵查譯文（查不到用備援），並把 {0}、{1} 換成傳入的值 */
+export function toNextExpText(nextLevel: number, toNext: number, tr: (key: string, fallback: string, ...args: string[]) => string): string {
+    return tr(TO_NEXT_EXP_KEY, TO_NEXT_EXP_FALLBACK, String(toNext), String(nextLevel));
+}
