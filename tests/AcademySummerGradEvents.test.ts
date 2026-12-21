@@ -113,9 +113,11 @@ export function createAcademySummerGradEventsSuite(): TestSuite {
         assert.equals(0, missing.length, `請求檔缺少或空白的文案 key：${missing.join(', ')}`);
     });
 
-    suite.test('4. 請求的 key 不得已存在於 zh-TW 語系檔', () => {
-        const clashes = [...REQUESTS.keys()].filter((k) => Object.prototype.hasOwnProperty.call(LOCALE, k));
-        assert.equals(0, clashes.length, `以下 key 已存在於 zh-TW：${clashes.join(', ')}`);
+    suite.test('4. 請求的 key 若已存在於 zh-TW 語系檔，文字必須與請求 zhTW 相同（翻譯管理員已入庫）', () => {
+        const clashes = [...REQUESTS.entries()]
+            .filter(([k, row]) => Object.prototype.hasOwnProperty.call(LOCALE, k) && LOCALE[k] !== row.zhTW)
+            .map(([k]) => k);
+        assert.equals(0, clashes.length, `以下 key 已存在於 zh-TW 且文字不同：${clashes.join(', ')}`);
     });
 
     suite.test('5. flag 預設 false：不抽夏訓、不抽結業，流程不插入結業事件', () => {
