@@ -13,13 +13,19 @@
   "needScenes": {
     "hunger": ["mkt_grocery", "mkt_tavern"],
     "sleep": ["mkt_inn", "mkt_bath"],
-    "fun": ["mkt_teahouse", "mkt_theater", "mkt_street"],
+    "fun": ["mkt_bookshop", "mkt_guild"],
     "social": ["mkt_tavern", "mkt_street", "mkt_guild"]
   },
   "icons": {
     "hunger": "♨",
     "sleep": "☾",
-    "fun": "♪",
-    "social": "☺"
+    "fun": "✎",
+    "social": "★"
+  },
+  "labelKeys": {
+    "hunger": "life.need.hunger",
+    "sleep": "life.need.sleep",
+    "fun": "life.need.fun",
+    "social": "life.need.social"
   }
 }
