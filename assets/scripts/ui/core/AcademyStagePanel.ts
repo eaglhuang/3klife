@@ -245,7 +245,8 @@ export class AcademyStagePanel extends Component {
         g.clear();
         const slot = box.w / MOOD_ORDER.length;
         MOOD_ORDER.forEach((id, i) => {
-            const on = id === model.moodId;
+            // 不調檔同時涵蓋 LOW 與 VERY_LOW（版面只有四顆膠囊）
+            const on = id === model.moodId || (id === 'LOW' && model.moodId === 'VERY_LOW');
             const w = slot - 8;
             const x = -box.w / 2 + slot * i + 4;
             g.fillColor = colorOf(on ? PAPER.jadeGreen : PAPER.panelInner);
@@ -255,8 +256,29 @@ export class AcademyStagePanel extends Component {
             g.lineWidth = 2;
             g.roundRect(x, -box.h / 2, w, box.h, box.h / 2);
             g.stroke();
-            const label = this._binder?.getNode(`acMoodChip_${id}`)?.getComponent(Label);
+            const label = this._binder?.getNode(`acMoodChip_${id}`)?.getComponent(Label) ?? null;
             if (label) label.color = colorOf(on ? '#FFFFFF' : '#8A7150');
+            this._drawMoodFace(box.node, id, x + w / 2, w, box.h, on, label);
+        });
+    }
+
+    /**
+     * 心情臉譜（以圖為主）：每顆膠囊中央放一張臉譜，目前檔全亮、其餘半透明。
+     * 圖載入成功才隱藏該顆文字；缺圖或尚未載入時保留文字佔位。節點依名稱重用。
+     */
+    private _drawMoodFace(parent: Node, id: string, cx: number, w: number, h: number, on: boolean, label: Label | null): void {
+        const size = Math.min(w, h) - 6;
+        const sprite = childSprite(parent, `MoodFace_${id}`, null, size, size);
+        sprite.node.setPosition(cx, 0, 0);
+        sprite.color = colorOf('#FFFFFF', on ? 255 : 110);
+        const tagged = sprite.node as Node & { __moodKey?: string };
+        if (tagged.__moodKey === id) return;
+        tagged.__moodKey = id;
+        sprite.spriteFrame = null;
+        void this._art?.icon?.('mood', id)?.then((frame) => {
+            if (!frame || !sprite.isValid || tagged.__moodKey !== id) return;
+            sprite.spriteFrame = frame;
+            if (label) label.node.active = false;
         });
     }
 
