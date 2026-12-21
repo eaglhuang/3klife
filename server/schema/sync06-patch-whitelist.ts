@@ -290,6 +290,7 @@ export const SYNC_ROOT_KEY_KINDS: Readonly<Record<string, SyncRootValueKind>> = 
     storyMeta: 'object',
     occupancy: 'array',
     lifeSkills: 'object',
+    lifeWishClaimed: 'array',
     familyState: 'object',
     officerState: 'object',
     sandtableMarkersPlaced: 'number',
