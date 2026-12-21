@@ -16383,7 +16383,7 @@
           {
             "version": "0001",
             "file": "bust/cao_hua__曹華__bust_0001.png",
-            "status": "review-pending",
+            "status": "superseded",
             "sha256": "2253132ff785bce6d6dade61133d83b9034a8efe136b28e03604c7edd750ebf4",
             "canvas": "716x799",
             "sourceStanding": "standing/cao_hua__曹華__standing_0002.png",
@@ -16398,7 +16398,7 @@
           {
             "version": "0002",
             "file": "bust/cao_hua__曹華__bust_0002.png",
-            "status": "review-pending",
+            "status": "superseded",
             "sha256": "0D49DFF2379A8E2029584A78C63EBD7855C0E5EF96CDCAAC4EA5B7C70B8EC434",
             "canvas": "512x500 RGBA",
             "sourceStanding": "standing/cao_hua__曹華__standing_0002.png",
@@ -16410,11 +16410,19 @@
               500
             ],
             "method": "crop-only; no redraw, rotation or rescale",
-            "note": "由已整合 standing_0002 原像素裁至完整胸線底部；保留原髮型、服裝及手持銅鏡，不切換 activeVersion。"
+            "note": "由已整合 standing_0002 原像素裁至完整胸線底部；保留原髮型、服裝及手持銅鏡。"
+          },
+          {
+            "version": "0003",
+            "file": "busts/cao_hua__曹華__bust_0003.png",
+            "status": "integrated",
+            "sha256": "39bd7299fb0862ab2a09c2f9a39dfbbe0c0abc43ef31bd713f074ec0d5a47afa",
+            "canvas": "720x960 RGBA",
+            "note": "12/21 使用者裁定：劇情半身新版定為正式（舊版保留不刪）。來源 story_halfbody_candidate_0001。"
           }
         ],
-        "activeVersion": "0001",
-        "status": "review-pending"
+        "activeVersion": "0003",
+        "status": "integrated"
       }
     },
     {
