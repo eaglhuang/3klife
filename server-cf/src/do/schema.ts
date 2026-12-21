@@ -139,6 +139,13 @@ export const DO_MIGRATIONS: readonly DoMigration[] = Object.freeze([
             'CREATE TABLE rival_refresh (nation_id TEXT NOT NULL, season INTEGER NOT NULL, idem_key TEXT NOT NULL, cost_gems INTEGER NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (nation_id, season))',
         ],
     },
+    {
+        version: 6,
+        note: 'PROG-2-12613 伺服器持有 B 級分片（SRV-14 第 4.1 節）：每個分片一列，名冊每位武將一列；玩家存檔格式不變',
+        statements: [
+            "CREATE TABLE b_state (slice TEXT PRIMARY KEY, body TEXT NOT NULL, body_hash TEXT NOT NULL, ownership TEXT NOT NULL CHECK (ownership IN ('owned','mirror')), applied_seq INTEGER NOT NULL, rule_ver INTEGER NOT NULL, bytes INTEGER NOT NULL, updated_at INTEGER NOT NULL)",
+        ],
+    },
 ]);
 
 export function latestSchemaVersion(migrations: readonly DoMigration[] = DO_MIGRATIONS): number {
