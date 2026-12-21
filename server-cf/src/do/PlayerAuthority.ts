@@ -32,6 +32,7 @@ import {
 } from '../../../assets/scripts/shared/api/ServerProtocol';
 import { SqlWalletPort } from './ports/SqlWalletPort';
 import { SqlSaveStore, type SnapshotRow } from './ports/SqlSaveStore';
+import { SqlBStateStore } from './BStateStore';
 import { decideConfigVer, loadConfigVersions } from '../commands/ConfigVersions';
 import { COMMAND_ARCHIVE_BATCH, DEFAULT_RETENTION, commandArchiveCutoff, commandArchiveKey, type RetentionPolicy } from '../retention/Retention';
 import { DEFAULT_COMMAND_POLICY, judgeBatch, refillCredit, type BatchAdjustment, type BatchAnomaly, type CommandPolicy } from '../commands/BatchJudge';
@@ -574,12 +575,17 @@ export class PlayerAuthority extends DurableObject<Env> {
         const wallet = this.wallet().snapshot();
         const authorityWallet: Record<string, number> = {};
         for (const c of PAID_CURRENCIES) authorityWallet[c] = wallet[c] ?? 0;
+        const bstate = new SqlBStateStore(this.ctx.storage.sql);
+        const raw = row ? JSON.parse(row.body) as unknown : null;
+        // owned 分片以伺服器為準組回（SRV-14 第 5.6 節）；換裝置拿到伺服器認可的進度
+        const snapshot = raw && typeof raw === 'object' && !Array.isArray(raw) ? bstate.mergeOwned(raw as Record<string, unknown>) : raw;
         return this.okResult(req.reqId, {
-            snapshot: row ? JSON.parse(row.body) : null,
+            snapshot,
             anchorHash: row ? row.body_hash : null,
             saveRev,
             aRev,
             authority: { wallet: authorityWallet },
+            bstate: bstate.hasAny() ? 'ready' : 'missing',
         }, now, saveRev, aRev);
     }
 
@@ -596,16 +602,35 @@ export class PlayerAuthority extends DurableObject<Env> {
         const forbidden = findAuthorityField(snapshot);
         if (forbidden) return fail(API_ERRORS.FORBIDDEN_FIELD, `快照不得帶 A 級欄位 ${forbidden}`);
 
+        // 檢查點帶 ackSeq（快照當下已確認的最後一筆命令）；沒帶就用伺服器目前的確認水位（SRV-14 第 5.3 節）
+        const rawAck = asRecord(req.body).args && asRecord(asRecord(req.body).args).ackSeq;
+        const ackSeq = typeof rawAck === 'number' && Number.isInteger(rawAck) && rawAck >= 0 ? rawAck : this.metaInt('cmd_acked_seq');
+        const bstate = new SqlBStateStore(this.ctx.storage.sql);
+        if (bstate.isStale(ackSeq)) {
+            return fail(API_ERRORS.CHECKPOINT_STALE, `檢查點 ackSeq ${ackSeq} 早於伺服器水位 ${bstate.baseSeq()}，整份忽略`);
+        }
+
         const hash = hashSnapshot(snapshot);
         const text = JSON.stringify(snapshot);
         const rev = this.metaInt('save_rev') + 1;
-        const archived = new SqlSaveStore(this.ctx.storage.sql).insert(rev, text, hash, now);
-        this.setMeta('save_rev', String(rev));
-        const out = this.okResult<SaveFullResponse>(req.reqId, { hash, saveRev: rev }, now, rev, this.metaInt('a_rev'));
-        this.ctx.storage.sql.exec(
-            'INSERT INTO idempotency (idem_key, response_json, created_at) VALUES (?, ?, ?)',
-            idemKey, JSON.stringify(out), now,
-        );
+        let archived: SnapshotRow[] = [];
+        let applied!: ReturnType<SqlBStateStore['apply']>;
+        let out!: ApiResult<SaveFullResponse>;
+        this.ctx.storage.transactionSync(() => {
+            archived = new SqlSaveStore(this.ctx.storage.sql).insert(rev, text, hash, now);
+            this.setMeta('save_rev', String(rev));
+            applied = bstate.apply(snapshot as Record<string, unknown>, ackSeq, RULE_VER, now);
+            const { anomalies: _anomalies, ...summary } = applied;
+            out = this.okResult<SaveFullResponse>(req.reqId, { hash, saveRev: rev, bstate: summary }, now, rev, this.metaInt('a_rev'));
+            this.ctx.storage.sql.exec(
+                'INSERT INTO idempotency (idem_key, response_json, created_at) VALUES (?, ?, ?)',
+                idemKey, JSON.stringify(out), now,
+            );
+        });
+        for (const a of applied.anomalies) {
+            await this.env.DB.prepare('INSERT INTO anomaly_log (player_id, code, detail_json, created_at) VALUES (?, ?, ?, ?)')
+                .bind(req.playerId, a.code, JSON.stringify(a.detail), now).run();
+        }
         if (archived.length > 0) await this.archiveSnapshots(archived);
         return out;
     }
