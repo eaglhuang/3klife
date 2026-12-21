@@ -63,3 +63,18 @@ export function neglectInfo(values: StatValues, seasonsSinceLastOuting: number):
         harderEnemy: neglected,
     };
 }
+
+/**
+ * 一趟出巡的結果換成州郡變動量（再交給 applyWriteback 套每季上限）。
+ * 滿分：民心+3、治安+2、好感+1；過半：民心+1；全敗：民心-1。遠途倍率向下取整後仍受單項上限約束。
+ * 數值為草案，待 PM 裁。
+ */
+export function resultToDelta(wins: number, stages: number, rewardMult: number, perfect: boolean): StatDelta {
+    if (stages <= 0) return {};
+    const mult = Math.max(1, rewardMult);
+    const scale = (n: number) => Math.floor(n * mult);
+    if (perfect) return { morale: scale(3), security: scale(2), favor: scale(1) };
+    if (wins * 2 > stages) return { morale: scale(1) };
+    if (wins === 0) return { morale: -1 };
+    return {};
+}

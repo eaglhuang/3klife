@@ -9,7 +9,7 @@ import { JsonAsset, Node, resources } from 'cc';
 import { OutingCardPool } from '../../core/outing/OutingCardPool';
 import { MysteryBoxTable, parseMysteryBoxTable } from '../../core/outing/MysteryBox';
 import { BoardTask, BoardGeneral, generateBoard, recommendLineup } from '../../core/outing/OutingBoard';
-import { OutingSession, actorFromGeneral } from '../../core/outing/OutingSession';
+import { OutingResult, OutingSession, actorFromGeneral } from '../../core/outing/OutingSession';
 import { OutingPanel } from './OutingPanel';
 
 export interface OutingRosterEntry {
@@ -37,9 +37,12 @@ export class OutingFlow {
     private readonly _panel: OutingPanel;
     private _pool: OutingCardPool | null = null;
     private _box: MysteryBoxTable | null = null;
+    private _finishedReported = false;
 
     constructor(host: Node, private readonly _roster: readonly OutingRosterEntry[], private readonly _saveSeed: string,
-        private readonly _seasonSeed: string, private readonly _onClose: () => void) {
+        private readonly _seasonSeed: string, private readonly _onClose: () => void,
+        /** 出巡結束時回報（寫回州郡由接線端決定；沒給就只顯示） */
+        private readonly _onFinished?: (r: OutingResult) => void) {
         this._panel = new OutingPanel(host);
     }
 
@@ -87,6 +90,7 @@ export class OutingFlow {
     }
 
     private _start(task: BoardTask, place: string, who: OutingRosterEntry): void {
+        this._finishedReported = false;
         const session = new OutingSession(this._pool!, this._box!, task, actorFromGeneral(who), place, this._saveSeed);
         this._showCard(session, place);
     }
@@ -109,6 +113,7 @@ export class OutingFlow {
     private _showResult(session: OutingSession): void {
         const r = session.result();
         if (!r) { this._showBoard(); return; }
+        if (!this._finishedReported) { this._finishedReported = true; this._onFinished?.(r); }
         const lines = r.diary.map(p => `${p.index + 1}. ${p.text}`).join('\n');
         const boxLine = r.box ? `\n滿分！獲得盲盒：${r.box.kind}（打開是 ${r.box.type} ×${r.box.amount}）` : '';
         this._panel.show(r.perfect ? '出巡大成功' : '出巡結束', `${lines}\n\n${r.bubble}${boxLine}`,
