@@ -8860,6 +8860,12 @@ export class GameSession implements AcademyRecordPort {
             }
             done.push(c);
         }
+        // 換糧紀錄（PROG-2-12551，使用者選 B）：寫一筆 food.toGrain 上傳，伺服器查匯率與件數上限；紀錄失敗不影響已完成的換糧
+        const converted = dispo.entries.filter((e) => e.policy === 'toGrain').map((e) => ({ goodId: e.goodId, count: e.count }));
+        if (converted.length > 0) {
+            const logged = await api.cmd('food.toGrain', { season, endedSeason, lines: converted });
+            if (logged.ok !== true) console.warn('[GameSession] 季末換糧紀錄寫入失敗：' + JSON.stringify(logged));
+        }
         return settled.state.treasury.grain;
     }
 
