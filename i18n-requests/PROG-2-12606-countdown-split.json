@@ -1,0 +1,12 @@
+{
+  "task": "PROG-2-12606",
+  "requests": [
+    {
+      "key": "ui.academy.stage.summer.left",
+      "zhTW": "夏訓還剩 {0} 回合",
+      "screen": "academy-stage",
+      "maxWidth": 12,
+      "note": "修業舞台頂列膠囊的夏訓剩餘回合獨立一行（與期中倒數 ui.academy.stage.goal.left 分開）；{0} 為剩餘回合數（正整數）。英文/日文請留意寬度。"
+    }
+  ]
+}
