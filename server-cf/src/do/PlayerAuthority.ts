@@ -33,6 +33,7 @@ import {
 import { SqlWalletPort } from './ports/SqlWalletPort';
 import { SqlSaveStore, type SnapshotRow } from './ports/SqlSaveStore';
 import { SqlBStateStore } from './BStateStore';
+import { B_REPLAYERS, runBReplays, type BReplayer } from '../commands/BReplayRunner';
 import { decideConfigVer, loadConfigVersions } from '../commands/ConfigVersions';
 import { COMMAND_ARCHIVE_BATCH, DEFAULT_RETENTION, commandArchiveCutoff, commandArchiveKey, type RetentionPolicy } from '../retention/Retention';
 import { DEFAULT_COMMAND_POLICY, judgeBatch, refillCredit, type BatchAdjustment, type BatchAnomaly, type CommandPolicy } from '../commands/BatchJudge';
@@ -480,7 +481,46 @@ export class PlayerAuthority extends DurableObject<Env> {
         for (const seq of run.pending) sql.exec("UPDATE command_log SET status = 'pending_replay' WHERE seq = ?", seq);
         const adjusted: BatchAdjustment[] = [];
         for (const v of this.applyVerdicts(run.verdicts, now, anomalies)) adjusted.push({ seq: v.seq, reason: API_ERRORS.REPLAY_MISMATCH.code });
-        return { anomalies, adjusted: this.commandPolicy.enforce === 'clamp' ? adjusted : [], pending: run.pending.length > 0 };
+        // 有狀態 B 級重演（SRV-14 第 5.2、9.2 節，PROG-2-12612）：寫 owned 分片的命令在伺服器分片上執行
+        const bRun = this.replayBState(rows, seeds, badSeed, now, anomalies, queued);
+        for (const v of this.applyVerdicts(bRun.verdicts, now, anomalies)) adjusted.push({ seq: v.seq, reason: API_ERRORS.REPLAY_MISMATCH.code });
+        return { anomalies, adjusted: this.commandPolicy.enforce === 'clamp' ? adjusted : [], pending: run.pending.length > 0 || bRun.pending };
+    }
+
+    /**
+     * 一段 B 級重演：在同一個交易裡寫回改過的 owned 分片、推進 bstate_replay_seq、標 pending；
+     * 中途例外整段不寫；積壓超過上限就降 mirror。還沒登錄任何重演器時什麼都不做。
+     */
+    private replayBState(
+        rows: readonly { seq: number; record: CommandRecord; status: string }[],
+        seeds: ReadonlyMap<number, string | number>,
+        badSeed: ReadonlySet<number>,
+        now: number,
+        anomalies: BatchAnomaly[],
+        queued: number,
+        registry: Readonly<Record<string, BReplayer>> = B_REPLAYERS,
+    ): { verdicts: ReplayVerdict[]; pending: boolean } {
+        if (Object.keys(registry).length === 0) return { verdicts: [], pending: false };
+        const store = new SqlBStateStore(this.ctx.storage.sql);
+        if (!store.hasAny()) return { verdicts: [], pending: false };
+        const items = [];
+        for (const row of rows) {
+            if (row.status !== 'logged') break;
+            if (!registry[row.record.name] || badSeed.has(row.seq)) continue;
+            items.push({ record: row.record, seed: seeds.get(row.seq) });
+        }
+        if (items.length === 0) return { verdicts: [], pending: false };
+        const run = runBReplays(items, store.loadState(), {
+            budgetMs: this.replayPolicy.cpuBudgetMs, now, registry, pendingBefore: queued,
+        });
+        for (const a of run.anomalies) anomalies.push(a);
+        if (run.aborted) return { verdicts: [], pending: false };
+        this.ctx.storage.transactionSync(() => {
+            if (run.lastSeq !== null) store.writeBack(run.writes, run.lastSeq, RULE_VER, now);
+            if (run.demote.length > 0) store.demote(run.demote);
+            for (const seq of run.pending) this.ctx.storage.sql.exec("UPDATE command_log SET status = 'pending_replay' WHERE seq = ?", seq);
+        });
+        return { verdicts: run.verdicts, pending: run.pending.length > 0 };
     }
 
     /** 重演環境：預先讀這批用到的配表包（R2，async），保底讀 reward_pity（PROG-2-12525） */

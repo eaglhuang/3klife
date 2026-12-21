@@ -151,3 +151,28 @@ describe('伺服器 B 級分片（PROG-2-12611）', () => {
         expect((await rows(pair)).map((x) => x.slice)).toEqual(['nurture', 'roster:guanyu', 'roster:zhangfei']);
     });
 });
+
+describe('分片寫回與降級（PROG-2-12612）', () => {
+    it('重演結果寫回 owned 分片、推進 applied_seq 與 bstate_replay_seq；積壓時降 mirror', async () => {
+        const clock = new FakeClock();
+        const pair = await login(clock);
+        await saveFull(clock, pair, SNAP);
+        await runInDurableObject(stub(pair), async (_i, state) => {
+            const { SqlBStateStore } = await import('../src/do/BStateStore');
+            state.storage.sql.exec("UPDATE b_state SET ownership = 'owned' WHERE slice IN ('nurture', 'roster:guanyu')");
+            const store = new SqlBStateStore(state.storage.sql);
+            const loaded = store.loadState();
+            expect(loaded.get('nurture')?.ownership).toBe('owned');
+            store.writeBack({ nurture: { generalId: 'guanyu', step: 2 } }, 7, 9, 1_000);
+            const row = state.storage.sql.exec<{ body: string; body_hash: string; applied_seq: number; rule_ver: number }>("SELECT body, body_hash, applied_seq, rule_ver FROM b_state WHERE slice = 'nurture'").toArray()[0];
+            expect(JSON.parse(row.body)).toEqual({ generalId: 'guanyu', step: 2 });
+            expect(row.body_hash).toBe(bSliceHash('nurture', { generalId: 'guanyu', step: 2 }));
+            expect(row.applied_seq).toBe(7);
+            expect(row.rule_ver).toBe(9);
+            expect(store.replaySeq()).toBe(7);
+            store.demote(['nurture', 'roster:guanyu']);
+            const own = state.storage.sql.exec<{ ownership: string }>("SELECT ownership FROM b_state WHERE slice IN ('nurture', 'roster:guanyu')").toArray();
+            expect(own.every((r) => r.ownership === 'mirror')).toBe(true);
+        });
+    });
+});
