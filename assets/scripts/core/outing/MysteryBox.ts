@@ -18,6 +18,9 @@ export interface BoxEntry { type: BoxRewardType; amount: number; weight: number 
 export interface BoxDef { name: string; entries: BoxEntry[] }
 export interface MysteryBoxTable {
     schema: string;
+    /** 每日滿分盲盒上限（超過改給 overflowKind）；缺值視為不限 */
+    dailyLimit?: number;
+    overflowKind?: BoxKind;
     kindByDifficulty: Record<string, BoxKind>;
     kinds: Record<BoxKind, BoxDef>;
 }
@@ -62,4 +65,13 @@ export function boxOdds(table: MysteryBoxTable, kind: BoxKind): BoxOdd[] {
 /** 只有出巡達滿分才可得盒；一般任務拿不到 */
 export function boxEarned(isPerfect: boolean, kind: BoxKind | null): boolean {
     return isPerfect && kind !== null;
+}
+
+/** 每日限量：今天已開 openedToday 個；達上限後改給普通盒（overflowKind，預設小錦囊盒）。次數由呼叫端從既有紀錄傳入，不新增存檔欄位 */
+export function boxKindForToday(table: MysteryBoxTable, difficulty: string, openedToday: number): BoxKind | null {
+    const kind = boxKindFor(table, difficulty);
+    if (kind === null) return null;
+    const limit = table.dailyLimit;
+    if (limit === undefined || openedToday < limit) return kind;
+    return table.overflowKind ?? 'pouch';
 }
