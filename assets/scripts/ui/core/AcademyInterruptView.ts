@@ -8,6 +8,7 @@
  * 文案：標題與內文讀劇情資料（academyInterruptTextKeys）；方針、戰法、按鈕、提示走 i18n，不外露內部 id。
  * 季事件沒有劇本檔：標題是類別名、內文是事件名、選項鈕是該事件的 A／B（語系鍵 ui.academy.flow.season.*）。
  */
+import { findSummerGradEvent } from '../../core/systems/nurture/AcademySummerGradEvents';
 import { ACADEMY_TUNING } from '../../core/systems/nurture/AcademyTrainingEngine';
 import { academyInterruptTextKeys } from '../../core/systems/nurture/AcademyStoryTexts';
 import type { AcademyInterruptKind } from '../../core/systems/nurture/AcademyTypes';
@@ -46,7 +47,8 @@ function optionLabel(lookup: AcademyFlowTextLookup, vm: Readonly<InterruptViewMo
     let name: string;
     let desc = '';
     if (vm.kind === 'SEASON_EVENT') {
-        name = academyTextOf(lookup, `${FLOW_K}season.${vm.seasonEventId}.${id.toLowerCase()}`);
+        const sg = findSummerGradEvent(vm.seasonEventId);
+        name = sg ? academyTextOf(lookup, sg.options.find((o) => o.id === id)?.labelKey ?? '') : academyTextOf(lookup, `${FLOW_K}season.${vm.seasonEventId}.${id.toLowerCase()}`);
     } else if (vm.kind === 'MIDTERM') {
         if (id === 'STRENGTH') {
             name = t('midterm.STRENGTH.name');
@@ -77,7 +79,8 @@ export function academyInterruptView(vm: Readonly<InterruptViewModel>, lookup: A
     let body = keys?.textKey ? academyTextOf(lookup, keys.textKey, title) : '';
     if (season) {
         title = academyTextOf(lookup, `${FLOW_K}int.kind.SEASON_EVENT`);
-        body = academyTextOf(lookup, `${FLOW_K}season.${vm.seasonEventId}.title`);
+        const sgBody = findSummerGradEvent(vm.seasonEventId);
+        body = sgBody ? academyTextOf(lookup, sgBody.titleKey) : academyTextOf(lookup, `${FLOW_K}season.${vm.seasonEventId}.title`);
     }
 
     if (vm.kind === 'MIDTERM' && vm.midtermResult) body = body ? `${body}\n\n${vm.midtermResult}` : vm.midtermResult;

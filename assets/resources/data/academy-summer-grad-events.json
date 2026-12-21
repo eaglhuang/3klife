@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "_note": "學府夏訓事件 5 則（season 1＝夏季）與結業事件 5 則（graduation）。格式對齊季事件池（academy-growth-rules.json seasonEvent.pool）：每則兩選項 A／B，效果欄位只用 statDelta（str 武、lea 統、int 智、pol 政、cha 魅，整數 1～5）與 moodDelta（心情 -6～8）。Antigravity 原稿的精力、好感、學識點、師恩、宿敵好感、名聲目前引擎不支援，已不寫入（見 PR 內文對映表）。文案 key 在 ui.academy.season_event.<id>.{title,line,opt_1,opt_2}（夏訓）與 ui.academy.graduation_event.<id>.{title,line,opt_1,opt_2}（結業），zh-TW 文字經 i18n-requests/PROG-2-12607.json 交翻譯管理員，本檔不寫文字。未接線：夏訓事件尚未併入季事件池（季事件池的 i18n 測試要求四語鍵已存在），結業事件尚未掛到結業回合。",
+  "_note": "學府夏訓事件 5 則（season 1＝夏季）與結業事件 5 則（graduation）。格式對齊季事件池（academy-growth-rules.json seasonEvent.pool）：每則兩選項 A／B，效果欄位只用 statDelta（str 武、lea 統、int 智、pol 政、cha 魅，整數 1～5）與 moodDelta（心情 -6～8）。Antigravity 原稿的精力、好感、學識點、師恩、宿敵好感、名聲目前引擎不支援，已不寫入（見 PR 內文對映表）。文案 key 在 ui.academy.season_event.<id>.{title,line,opt_1,opt_2}（夏訓）與 ui.academy.graduation_event.<id>.{title,line,opt_1,opt_2}（結業），zh-TW 文字經 i18n-requests/PROG-2-12607.json 交翻譯管理員，本檔不寫文字。接線：由 AcademySummerGradEvents.ts 的 flag（預設 false）控制；四語到齊後打開。驟雨避涼 B 的心情 +15 約為引擎心情一檔（檔寬 20～30）。",
   "summer": [
     {
       "id": "SE_SUMMER_LAMP_READING",
@@ -29,7 +29,7 @@
       "lineKey": "ui.academy.season_event.SE_SUMMER_RAIN_SHELTER.line",
       "options": [
         { "id": "A", "labelKey": "ui.academy.season_event.SE_SUMMER_RAIN_SHELTER.opt_1", "statDelta": { "pol": 3 }, "moodDelta": 0 },
-        { "id": "B", "labelKey": "ui.academy.season_event.SE_SUMMER_RAIN_SHELTER.opt_2", "statDelta": {}, "moodDelta": 0 }
+        { "id": "B", "labelKey": "ui.academy.season_event.SE_SUMMER_RAIN_SHELTER.opt_2", "statDelta": {}, "moodDelta": 15 }
       ]
     },
     {
