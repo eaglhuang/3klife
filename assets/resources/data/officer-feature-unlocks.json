@@ -12,6 +12,18 @@
           "lobbyAction": "battle"
         },
         {
+          "id": "CORE_OUTING",
+          "name": "出巡",
+          "description": "帶武將出城走一趟，路上事件靠選擇決定成敗。開局就開放。",
+          "lobbyAction": "outing"
+        },
+        {
+          "id": "CORE_DOJO_OVERVIEW",
+          "name": "道場總覽",
+          "description": "看自己與其他道場的概況，開局就開放。",
+          "lobbyAction": "dojoOverview"
+        },
+        {
           "id": "CORE_GENERAL_LIST",
           "name": "武將名冊",
           "description": "檢視手下武將與能力。",
