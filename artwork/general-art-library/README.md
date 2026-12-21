@@ -8,6 +8,7 @@
 - battle：戰鬥瞬間立繪
 - avatars：大頭像
 - small_avatars：小頭像
+- chibi：Q 版全身（512 透明，過審後入庫）
 
 ## 狀態與接入
 

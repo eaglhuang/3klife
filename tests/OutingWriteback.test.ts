@@ -2,7 +2,7 @@
  * OutingWriteback.test.ts — 出巡寫回與冷落的州（PROG-2-12586）。
  */
 import { TestSuite, assert } from './TestRunner';
-import { applyWriteback, clampStep, neglectInfo, type StatValues } from '../assets/scripts/core/outing/OutingWriteback';
+import { applyWriteback, clampStep, neglectInfo, resultToDelta, type StatValues } from '../assets/scripts/core/outing/OutingWriteback';
 
 const base: StatValues = { morale: 50, security: 50, grain: 50, favor: 50 };
 
@@ -45,6 +45,15 @@ export function createOutingWritebackSuite(): TestSuite {
         assert.isFalse(neglectInfo(base, 9).neglected);
         assert.equals(-2, neglectInfo({ ...base, morale: 30 }, 3).moraleDrift);
         assert.equals(0, neglectInfo(base, 9).moraleDrift);
+    });
+
+    suite.test('結果換變動量：滿分三項加、過半只加民心、全敗-1、其他不變；遠途倍率放大', () => {
+        assert.equals('3,2,1', [resultToDelta(3, 3, 1, true).morale, resultToDelta(3, 3, 1, true).security, resultToDelta(3, 3, 1, true).favor].join(','));
+        assert.equals(6, resultToDelta(4, 4, 2.2, true).morale as number);
+        assert.equals(1, resultToDelta(2, 3, 1, false).morale as number);
+        assert.equals(-1, resultToDelta(0, 3, 1, false).morale as number);
+        assert.equals(0, Object.keys(resultToDelta(1, 3, 1, false)).length);
+        assert.equals(0, Object.keys(resultToDelta(0, 0, 1, false)).length);
     });
 
     return suite;

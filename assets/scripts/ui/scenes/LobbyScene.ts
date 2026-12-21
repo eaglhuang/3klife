@@ -230,6 +230,8 @@ import { GraduationRecordController } from '../core/GraduationRecordController';
 import { AcademyGraduationController } from '../core/AcademyGraduationController';
 import { ACADEMY_TACTIC_TIER_TABLE } from '../../core/systems/nurture/AcademyGraduationPurchase';
 import { AcademyFlowController } from '../core/AcademyFlowController';
+import { OutingFlow } from '../outing/OutingFlow';
+import { applyWriteback, resultToDelta, type StatDelta } from '../../core/outing/OutingWriteback';
 import { createBorrowRecorder, createKidQuoteDeps, createSupportFormationInput, npcFriendSnapshots } from '../core/AcademyFlowWiring';
 import { academyWhimsyConfig } from '../../core/systems/nurture/AcademyWhimsy';
 import { ACADEMY_KID_QUOTE_TRIGGER_JSON, normalizeKidQuoteTriggerConfig } from '../../core/systems/nurture/AcademyKidQuoteTrigger';
@@ -2228,6 +2230,34 @@ export class LobbyScene extends Component {
         }
     }
 
+    private _outingFlow: OutingFlow | null = null;
+
+    /** 出巡卡局最小版入口（文字面板；旗標預設開，結果暫不寫回州郡） */
+    private _openOuting(): void {
+        this._outingFlow?.close();
+        const season = services().session.gameTime.totalSeasonsElapsed;
+        const roster = this._generals.map((g) => ({ name: g.name, personality: g.personality, str: g.str, lea: g.lea, int: g.int, cha: g.cha }));
+        this._outingFlow = new OutingFlow(this.node, roster, 'lobby', 'season' + season, () => { this._outingFlow = null; }, (r) => this._applyOutingResult(season, r));
+        void this._outingFlow.open();
+    }
+
+    /** 本季出巡已寫入量（只在記憶體；重開遊戲歸零，不新增存檔欄位） */
+    private _outingSeasonApplied: { season: number; applied: StatDelta } = { season: -1, applied: {} };
+
+    /** 出巡結束：結果換變動量，套每季 ±10 上限後寫回民心（其他欄位待州層欄位） */
+    private _applyOutingResult(season: number, r: { wins: number; stages: number; rewardMult: number; perfect: boolean }): void {
+        const session = services().session;
+        if (this._outingSeasonApplied.season !== season) this._outingSeasonApplied = { season, applied: {} };
+        const res = applyWriteback(
+            { morale: session.cityMorale, security: 50, grain: 50, favor: 50 },
+            { morale: resultToDelta(r.wins, r.stages, r.rewardMult, r.perfect).morale ?? 0 },
+            this._outingSeasonApplied.applied,
+        );
+        this._outingSeasonApplied.applied = res.seasonTotal;
+        const real = session.applyOutingMorale(res.applied.morale ?? 0);
+        if (real !== 0) this._showToast(`出巡之後，民心 ${real > 0 ? '+' : ''}${real}`);
+    }
+
     private _openAcademyFlow(): void {
         const flow = this._academyFlow;
         if (!flow?.enrollHost) { this._showNotOpenYet(); return; }
@@ -2511,6 +2541,7 @@ export class LobbyScene extends Component {
             battle: () => this.onClickEnterBattle(),
             rival: () => this._openRivalDiplomacy(),
             floodBattle: () => this.onClickFloodBattle(),
+            outing: () => this._openOuting(),
             generalList: () => this.onClickGeneralList(),
             mercenary: () => this.openMercenaryPanel(),
             bonding: () => { void this._openBondingSetup(); },
@@ -8467,9 +8498,10 @@ export class LobbyScene extends Component {
         }
 
         this._ensureWidget(hostNode);
+        // 城池主視覺（CityHubHost）整頁透明，吃點擊會蓋住上方 HUD 與底欄推進鈕；只有它的按鈕要收點擊
         // 彈窗／全螢幕 host 必須吃掉點擊，避免點空白或按鈕邊緣穿透到底層大廳與武將
         // 選主將／選卡組是大廳底層的小卡，不是彈窗：整頁透明 host 若吃點擊，會蓋住左上主將頭像等底下可點的東西（頭像點擊說話 PROG-2-9885）
-        const nonBlockingHosts = new Set(['LobbyHallHost', 'LobbyMainHost', 'SeasonHudHost', 'Year1GoalsHost', 'LeadSelectHost', 'DeckSelectHost', 'NetworkStatusHost']);
+        const nonBlockingHosts = new Set(['LobbyHallHost', 'LobbyMainHost', 'SeasonHudHost', 'CityHubHost', 'Year1GoalsHost', 'LeadSelectHost', 'DeckSelectHost', 'NetworkStatusHost']);
         if (BlockInputEvents && !nonBlockingHosts.has(hostName) && !hostNode.getComponent(BlockInputEvents)) {
             hostNode.addComponent(BlockInputEvents);
         }

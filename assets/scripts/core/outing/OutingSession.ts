@@ -1,0 +1,106 @@
+/**
+ * OutingSession — 一趟出巡的流程編排（PROG-2-12584 的純邏輯部分，不 import 'cc'）
+ *
+ * 把卡池、三段流程、盲盒、日記串起來，供畫面面板一步步呼叫：
+ *   start → card() → choose(key) / auto() → … → result()
+ * 不碰存檔；寫回州郡與經驗由接線端依 result() 的內容決定。
+ */
+import { OutingCard, OutingCardPool } from './OutingCardPool';
+import {
+    OUTING_REWARD_MULT, OutingActor, OutingPersonality, OutingRun, autoAdvance, chooseOption, currentCard, isFinished,
+    isKeyCard, startRun, successRate,
+} from './OutingStageFlow';
+import { BoxReward, MysteryBoxTable, boxKindFor, rollBox } from './MysteryBox';
+import { DiaryPanel, buildDiary, returnBubble, skillExpReward } from './OutingLinks';
+import type { BoardTask } from './OutingBoard';
+
+export interface OutingResult {
+    perfect: boolean;
+    wins: number;
+    stages: number;
+    rewardMult: number;
+    box: BoxReward | null;
+    diary: DiaryPanel[];
+    bubble: string;
+    skillExp: number;
+}
+
+export interface OutingOptionView { key: string; label: string; effectsText: string; boosted: boolean; rate: number }
+
+const PERSONALITY_MAP: Record<string, OutingPersonality> = { Brave: 'bold', Loyal: 'cautious', Wise: 'crafty', Playful: 'merchant' };
+
+/** 既有武將設定轉成出巡用的角色；缺值用保守預設 */
+export function actorFromGeneral(g: { name?: string; personality?: { type?: string }; str?: number; lea?: number; int?: number; cha?: number }): OutingActor {
+    return {
+        name: g.name ?? '無名',
+        personality: PERSONALITY_MAP[g.personality?.type ?? ''] ?? 'cautious',
+        stats: { str: g.str ?? 50, lea: g.lea ?? 50, int: g.int ?? 50, cha: g.cha ?? 50 },
+    };
+}
+
+export class OutingSession {
+    private run: OutingRun;
+
+    constructor(
+        private readonly pool: OutingCardPool,
+        private readonly boxTable: MysteryBoxTable,
+        private readonly task: BoardTask,
+        private readonly actor: OutingActor,
+        private readonly placeName: string,
+        saveSeed: string,
+        private readonly difficulty: string = 'NORMAL',
+    ) {
+        this.run = startRun(task.id, saveSeed, task.family, task.distance);
+    }
+
+    get finished(): boolean { return isFinished(this.run); }
+    get stageIndex(): number { return this.run.stageIndex; }
+    get actorName(): string { return this.actor.name; }
+
+    card(): OutingCard | null { return currentCard(this.pool, this.run); }
+
+    /** 目前卡的選項（含是否被伏筆強化、預估成功率） */
+    options(): OutingOptionView[] {
+        const c = this.card();
+        if (!c) return [];
+        return c.options.map(o => ({
+            key: o.key, label: o.label, effectsText: o.effectsText,
+            boosted: o.requires.length > 0 && o.requires.every(t => this.run.tags.indexOf(t) >= 0),
+            rate: successRate(this.actor, this.run, o),
+        }));
+    }
+
+    isKey(): boolean {
+        const c = this.card();
+        return !!c && isKeyCard(c, this.actor, this.run);
+    }
+
+    choose(key: string): void {
+        const c = this.card();
+        if (!c) return;
+        this.run = chooseOption(c, key, this.actor, this.run);
+    }
+
+    /** 交給武將：連續自動，遇關鍵卡停下；回傳是否停在關鍵卡 */
+    auto(): boolean {
+        const r = autoAdvance(this.pool, this.run, this.actor);
+        this.run = r.run;
+        return r.stoppedAt !== null;
+    }
+
+    result(): OutingResult | null {
+        if (!this.finished) return null;
+        const log = this.run.log;
+        const wins = log.filter(l => l.success).length;
+        const perfect = log.length > 0 && wins === log.length;
+        const kind = boxKindFor(this.boxTable, this.difficulty);
+        return {
+            perfect, wins, stages: log.length,
+            rewardMult: OUTING_REWARD_MULT[this.task.distance],
+            box: perfect && kind ? rollBox(this.boxTable, kind, this.run.seed) : null,
+            diary: buildDiary(this.actor.name, this.placeName, log),
+            bubble: returnBubble(this.actor.name, this.placeName, perfect),
+            skillExp: skillExpReward(this.task.distance),
+        };
+    }
+}

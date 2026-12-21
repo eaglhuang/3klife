@@ -25888,7 +25888,7 @@
       "deliverables": [
         "assets/scripts/ui/outing/OutingLocalGeneralCard.ts"
       ],
-      "notes": "2026-12-20 | 狀態: open | 驗證: pending | 變更: 開卡 | 阻塞: 待PM合開卡小PR後上鎖",
+      "notes": "2026-12-21 | 狀態: in-progress | 驗證: OutingSession 5/5；畫面未實機看；tsc 交給 CI | 變更: OutingSession.ts、ui/outing/OutingPanel.ts、OutingFlow.ts（文字版）；當地武將卡 OutingLocalGeneralCard 未做 | 阻塞: 無",
       "brief": {
         "style": "classic",
         "label": "",
@@ -26498,7 +26498,7 @@
     },
     {
       "doc_id": "doc_task_6447",
-      "id": "PROG-2-12601",
+      "id": "PROG-2-12608",
       "title": "學府失敗扣屬性與低精力受傷（數值 provisional）",
       "owner": "claude-code-haiku-5-5",
       "priority": "P1",
@@ -26576,7 +26576,7 @@
       "related": [
         "PROG-2-12587",
         "PROG-2-12573",
-        "PROG-2-12601"
+        "PROG-2-12608"
       ],
       "depends": [],
       "acceptance": [
@@ -26702,7 +26702,7 @@
       ],
       "depends": [
         "PROG-2-12565",
-        "PROG-2-12601",
+        "PROG-2-12608",
         "PROG-2-12602",
         "PROG-2-12603"
       ],
@@ -26719,7 +26719,7 @@
         "tests/AcademyTurnTable.test.ts",
         "tests/AcademyFullRunSim36.test.ts"
       ],
-      "notes": "2026-12-21 | 狀態: open | 驗證: pending | 變更: 開卡（12/21 早上使用者裁定，見 project_rulings_1221_morning 學府條） | 阻塞: 等 PROG-2-12601、PROG-2-12602、PROG-2-12603 完成後定最終步調；時長目標與每回合秒數需 PM 核定",
+      "notes": "2026-12-21 | 狀態: open | 驗證: pending | 變更: 開卡（12/21 早上使用者裁定，見 project_rulings_1221_morning 學府條） | 阻塞: 等 PROG-2-12608、PROG-2-12602、PROG-2-12603 完成後定最終步調；時長目標與每回合秒數需 PM 核定",
       "brief": {
         "style": "classic",
         "label": "",

@@ -9,6 +9,7 @@
  */
 import type { CommandRecord } from '../../../assets/scripts/shared/api/ServerProtocol';
 import { MAX_TRADES_PER_SEASON_WITH_REFRESH, rivalTradeOutput } from '../../../assets/scripts/shared/economy/RivalTradePricing';
+import { foodToGrainOutput } from '../../../assets/scripts/core/economy/FoodGrainRecord';
 import type { ReplayContext, Replayer } from './ReplayRunner';
 
 /** 只保留最近幾季的次數，避免 meta 無限長 */
@@ -43,6 +44,22 @@ export const RIVAL_TRADE_REPLAYER: Replayer = {
             throw new Error(`${out.nationId} 第 ${out.season} 季交易超過 ${MAX_TRADES_PER_SEASON_WITH_REFRESH} 次`);
         }
         counts[key] = used + 1;
+        return out;
+    },
+};
+
+/**
+ * 季末食物換糧草 food.toGrain（使用者 12/20 選 B「只查範圍與上限」）：匯率照季節兌換表重算、單項件數上限，
+ * 同一季只能一筆（次數記在同一份 tradeCounts，key＝food:季序）。不重算庫存。
+ */
+export const FOOD_TO_GRAIN_REPLAYER: Replayer = {
+    cpuMs: 0.05,
+    replay(record: CommandRecord, _seed: string | number | undefined, ctx: ReplayContext): unknown {
+        const out = foodToGrainOutput((record.args ?? {}) as Record<string, unknown>);
+        const counts = ctx.tradeCounts ?? (ctx.tradeCounts = {});
+        const key = rivalTradeCountKey('food', out.season);
+        if ((counts[key] ?? 0) >= 1) throw new Error(`第 ${out.season} 季已換過糧草`);
+        counts[key] = 1;
         return out;
     },
 };
