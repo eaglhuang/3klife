@@ -71,6 +71,9 @@ export class AcademyStagePanel extends Component {
     private _portraitFrame: SpriteFrame | null = null;
     private _radar: AcademyRadarDraw | null = null;
     private _radarKey = '';
+    /** 五維圖示（力智統政魅順序）；null 表示尚未載入或已請求過；缺圖的軸為 null */
+    private _statFrames: (SpriteFrame | null)[] | null = null;
+    private _statFramesRequested = false;
     /** 訓練後五維「+N」的顯示板（槽位一次建好，倒數 1.2 秒後自動隱藏） */
     private readonly _delta = new AcademyStatDeltaBoard();
     /** 「？說明鈕」是否展開；由面板自己持有，重繪（每回合 render）不會把它收起來 */
@@ -313,6 +316,7 @@ export class AcademyStagePanel extends Component {
     private _drawRadar(model: StageModel): void {
         const box = this._box('acRadarBox');
         if (!box) return;
+        this._loadStatIcons();
         const key = `${Math.round(box.w)}x${Math.round(box.h)}`;
         if (!this._radar || this._radarKey !== key) {
             this._radar?.destroy();
@@ -332,9 +336,21 @@ export class AcademyStagePanel extends Component {
             });
             this._radarKey = key;
             this._radar.setDeltas(this._delta.slots);
+            if (this._statFrames) this._radar.setIcons(this._statFrames);
         }
         const byStat = (k: AcademyStatKey) => model.stats.find((s) => s.stat === k);
         this._radar.update(RADAR_ORDER.map((k) => byStat(k)?.value ?? 0), RADAR_ORDER.map((k) => byStat(k)?.grade ?? ''));
+    }
+
+    /** 五維圖示只請求一次；缺圖回 null，雷達保留文字軸名。載入完成後套到目前的雷達上 */
+    private _loadStatIcons(): void {
+        const icon = this._art?.icon;
+        if (this._statFramesRequested || !icon) return;
+        this._statFramesRequested = true;
+        void Promise.all(RADAR_ORDER.map((k) => icon('stat', k).catch(() => null))).then((frames) => {
+            this._statFrames = frames;
+            this._radar?.setIcons(frames);
+        });
     }
 
     private _drawCourse(course: StageCourseModel): void {

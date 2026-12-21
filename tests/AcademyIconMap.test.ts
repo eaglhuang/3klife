@@ -115,6 +115,15 @@ export function createAcademyIconMapSuite(): TestSuite {
         }
     });
 
+    suite.test('五維圖示：每個屬性都解析到存在的 PNG（缺圖才回 null）', () => {
+        for (const key of ACADEMY_STAT_KEYS) {
+            const p = academyIconResourcePath('stat', key);
+            assert.isTrue(p !== null, `五維 ${key} 沒有圖示路徑`);
+            assert.isTrue(fs.existsSync(path.join(ROOT, 'assets', 'resources', `${p!.replace(/\/spriteFrame$/, '')}.png`)), `五維 ${key} 圖示檔缺`);
+        }
+        assert.equals(null, academyIconResourcePath('stat', 'not-a-stat'));
+    });
+
     suite.test('群組列表與對照表結構一致', () => {
         const groups: AcademyIconGroup[] = ['stat', 'training', 'mood', 'outing'];
         assert.equals(groups.length, ACADEMY_ICON_GROUPS.length);

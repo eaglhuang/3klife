@@ -9,7 +9,7 @@
  * - 節點重用：建構時一次建立，之後只 clear 與重畫，不重建節點。
  * - 數值與評級門檻為暫定佔位，集中在 RADAR_GRADE_TABLE 與 RADAR_MAX_VALUE。
  */
-import { Color, Graphics, Label, Node, UITransform, Vec3 } from 'cc';
+import { Color, Graphics, Label, Node, Sprite, SpriteFrame, UITransform, Vec3 } from 'cc';
 
 export interface RadarPoint {
     x: number;
@@ -43,6 +43,13 @@ export const RADAR_AXIS_COLORS: readonly string[] = ['#b5402a', '#2f5d8a', '#7a5
 
 /** 五軸名稱（與草稿一致）。 */
 export const RADAR_AXIS_NAMES: readonly string[] = ['力', '智', '統', '政', '魅'];
+
+/**
+ * 軸名的呈現方式（純函式）：有圖示就只畫圖，文字收進「？說明鈕」；缺圖保留文字佔位。
+ */
+export function radarNameMode(hasIcon: boolean): 'icon' | 'text' {
+    return hasIcon ? 'icon' : 'text';
+}
 
 // ─── 純函式 ─────────────────────────────────────────────────────────────
 
@@ -172,6 +179,9 @@ export class AcademyRadarDraw {
     private readonly _deltaLabels: Label[] = [];
     private readonly _capLabels: Label[] = [];
     private readonly _deltaNodes: Node[] = [];
+    /** 每軸的圖示節點（位置與色條左側軸名相同）；未設圖時隱藏 */
+    private readonly _iconNodes: Node[] = [];
+    private readonly _iconSprites: Sprite[] = [];
     private readonly _capNodes: Node[] = [];
     private readonly _nodes: Node[] = [];
     private readonly _options: AcademyRadarDrawOptions;
@@ -200,6 +210,14 @@ export class AcademyRadarDraw {
             const nameNode = this._make(`NameLabel${i}`);
             nameNode.setPosition(new Vec3(barLeft - font * 1.2, rowY(i), 0));
             this._nameLabels.push(this._label(nameNode, names[i], font, RADAR_AXIS_COLORS[i], true));
+            const iconNode = this._make(`NameIcon${i}`);
+            iconNode.setPosition(new Vec3(barLeft - font * 1.2, rowY(i), 0));
+            const iconSprite = iconNode.addComponent(Sprite);
+            iconSprite.sizeMode = Sprite.SizeMode.CUSTOM;
+            (iconNode.getComponent(UITransform) ?? iconNode.addComponent(UITransform)).setContentSize(font * 1.6, font * 1.6);
+            iconNode.active = false;
+            this._iconNodes.push(iconNode);
+            this._iconSprites.push(iconSprite);
             const valueNode = this._make(`ValueLabel${i}`);
             (valueNode.getComponent(UITransform) ?? valueNode.addComponent(UITransform)).setAnchorPoint(0, 0.5);
             valueNode.setPosition(new Vec3(barLeft + options.barMaxWidth + 10, rowY(i), 0));
@@ -236,6 +254,21 @@ export class AcademyRadarDraw {
                 this._deltaLabels[i].string = slot.deltaText;
                 this._capLabels[i].string = slot.capText;
             }
+        }
+    }
+
+    /**
+     * 設定五軸圖示（順序同五軸）；null 或缺項保留文字軸名。有圖的軸隱藏雷達外圈與色條旁的文字。
+     * 只改既有節點的 spriteFrame 與 active，不建立節點。
+     */
+    setIcons(frames: readonly (SpriteFrame | null)[]): void {
+        for (let i = 0; i < RADAR_AXIS_COUNT; i++) {
+            const frame = frames[i] ?? null;
+            const mode = radarNameMode(!!frame);
+            this._iconSprites[i].spriteFrame = frame;
+            this._iconNodes[i].active = mode === 'icon';
+            this._nameLabels[i].node.active = mode === 'text';
+            this._axisLabels[i].node.active = mode === 'text';
         }
     }
 
