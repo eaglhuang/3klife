@@ -26495,6 +26495,252 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "doc_task_6447",
+      "id": "PROG-2-12608",
+      "title": "學府失敗扣屬性與低精力受傷（數值 provisional）",
+      "owner": "claude-code-haiku-5-5",
+      "priority": "P1",
+      "status": "open",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-21",
+      "created_by_agent": "claude-code-haiku-5-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "12/21 使用者裁定：學府訓練失敗＝扣對應屬性；精力很低時有小機率受傷。本卡做失敗扣屬性、受傷機率、受傷狀態與恢復的純邏輯，數值全部標 provisional 待 PM 核定。既有 AcademyInjury.ts（ACADEMY_INJURY_RULES）與 AcademyTrainingEngine.ts 失敗路徑先做差異盤點，能沿用就擴充，不重寫。規格：學府培育事件系統受傷好感控流與入學令發放規格書、學府精力消耗失敗率分段模型與教官同格協同規格書。",
+      "related": [
+        "PROG-2-12570",
+        "PROG-2-12571",
+        "PROG-2-12572"
+      ],
+      "depends": [],
+      "acceptance": [
+        "失敗時扣屬性量依 provisional 資料表計算",
+        "精力越低受傷機率越高，精力高於門檻時受傷機率為 0",
+        "受傷機率以注入的 AcademyRng 計算，不使用 Math.random",
+        "受傷狀態含開始與恢復條件，恢復方式寫入資料表",
+        "同種子重跑結果一致（純邏輯測試）",
+        "tsc -p tsconfig.test.json 錯誤數 0"
+      ],
+      "deliverables": [
+        "assets/scripts/core/systems/nurture/AcademyInjury.ts",
+        "assets/scripts/core/systems/nurture/AcademyTrainingEngine.ts",
+        "assets/resources/data/academy-failure-provisional.json",
+        "tests/AcademyInjury.test.ts"
+      ],
+      "notes": "2026-12-21 | 狀態: open | 驗證: pending | 變更: 開卡（12/21 早上使用者裁定，見 project_rulings_1221_morning 學府條） | 阻塞: 扣屬性量、受傷機率曲線、受傷持續回合數需 PM 核定",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_6448",
+      "id": "PROG-2-12602",
+      "title": "學府五段心情模型與外出聽戲宴會提振（連動生活圈）",
+      "owner": "claude-code-haiku-5-5",
+      "priority": "P2",
+      "status": "open",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-21",
+      "created_by_agent": "claude-code-haiku-5-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "12/21 使用者裁定：心情分五段；外出、聽戲、宴會可提振心情，並連動生活圈。本卡先寫純模型接口：五段分段函式、各活動的提振量、每回合衰減、以及送給生活圈的事件 payload。既有 AcademyMoodNotice.ts 目前只有 LOW／VERY_LOW 兩段提示，本卡以五段模型取代或擴充它，先盤點呼叫端。數值標 provisional。UI 原則：心情以圖示與數字為主，文字說明進 ？說明鈕。規格：學府培育心情季事件與期中達標規格書。",
+      "related": [
+        "PROG-2-12587",
+        "PROG-2-12573",
+        "PROG-2-12608"
+      ],
+      "depends": [],
+      "acceptance": [
+        "五段分段函式在邊界值行為明確，單元測試覆蓋每一段與邊界",
+        "外出、聽戲、宴會三種活動的提振量由 provisional 資料表讀取",
+        "心情每回合衰減規則可測，同輸入同輸出",
+        "生活圈連動只輸出 payload 介面，不直接改生活圈狀態",
+        "不使用 Math.random，rng 由呼叫端注入",
+        "tsc -p tsconfig.test.json 錯誤數 0"
+      ],
+      "deliverables": [
+        "assets/scripts/core/systems/nurture/AcademyMood.ts",
+        "assets/scripts/core/systems/nurture/AcademyMoodNotice.ts",
+        "assets/resources/data/academy-mood-provisional.json",
+        "tests/AcademyMood.test.ts"
+      ],
+      "notes": "2026-12-21 | 狀態: open | 驗證: pending | 變更: 開卡（12/21 早上使用者裁定，見 project_rulings_1221_morning 學府條） | 阻塞: 五段門檻與提振量需 PM 核定；心情對訓練的實際影響待 PM 裁定",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_6449",
+      "id": "PROG-2-12603",
+      "title": "學府結業成果：永久小幅屬性加成與一個專屬技能",
+      "owner": "claude-code-haiku-5-5",
+      "priority": "P1",
+      "status": "open",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-21",
+      "created_by_agent": "claude-code-haiku-5-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "12/21 使用者裁定：結業成果＝武將永久小幅屬性加成＋1 個學到的專屬技能。既有 AcademyGraduation.ts（S/A/B/C 評價）、AcademyGraduationFactors.ts（因子傳道場）、AcademyOpportunitySkill.ts 已存在。12/20 舊裁定是 S/A/B/C 評價加 1 到 3 個因子傳道場，本卡以 12/21 新裁定為準實作；S/A/B/C 是取代還是補充，列為待 PM 確認，未確認前不刪既有評價流程。專屬技能沿用 SKL-M 技能 base（PROG-2-9204）的 grant／learn 接口，由 rng 注入決定。存檔欄位（schema 版本與新欄位）必須由使用者 PM 裁定，本卡不自行改 GameAcademySaveStore schema。",
+      "related": [
+        "PROG-2-9204",
+        "PROG-2-12596",
+        "PROG-2-12602"
+      ],
+      "depends": [
+        "PROG-2-9204"
+      ],
+      "acceptance": [
+        "結業永久加成的屬性與上下限由 provisional 資料表定義，且只做小幅加成",
+        "專屬技能由候選池依修業紀錄決定，同種子結果一致（純邏輯測試）",
+        "技能授予走既有 skill 接口，不另開通道",
+        "存檔欄位未經 PM 裁定前不改 schema，卡內留下方案草稿",
+        "S/A/B/C 評價與新加成的取代或補充關係寫入 notes 並列為待 PM 確認",
+        "tsc -p tsconfig.test.json 錯誤數 0"
+      ],
+      "deliverables": [
+        "assets/scripts/core/systems/nurture/AcademyGraduationWire.ts",
+        "assets/scripts/core/systems/nurture/AcademyGraduationSettle.ts",
+        "assets/resources/data/academy-graduation-rewards-provisional.json",
+        "tests/AcademyGraduationReward.test.ts"
+      ],
+      "notes": "2026-12-21 | 狀態: open | 驗證: pending | 變更: 開卡（12/21 早上使用者裁定，見 project_rulings_1221_morning 學府條；與 12/20 S/A/B/C 裁定的關係待 PM 確認） | 阻塞: 存檔 schema 需 PM 裁定；專屬技能候選池與加成數值需 PM 核定",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_6450",
+      "id": "PROG-2-12604",
+      "title": "學府36回合節奏與時長（約25分鐘）與全程模擬驗收",
+      "owner": "claude-code-haiku-5-5",
+      "priority": "P2",
+      "status": "open",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-21",
+      "created_by_agent": "claude-code-haiku-5-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "12/21 使用者裁定：一屆 36 回合，約 25 分鐘。本卡定出回合表（入學到結業各階段的回合數與時長），確認仲秋風華祭為第 28 到 31 回合（12/20 核准 4 回合），並以全程模擬量測單屆總時長與每回合平均時長，驗收步調。既有 AcademyFullRunSim36.test.ts 與 AcademyFullYearIntegration.test.ts 先沿用。本卡是整合驗收卡，依賴前面三張行為卡完成後才能定最終步調。UI 原則：進度以圖示與數字為主，文字進 ？說明鈕。",
+      "related": [
+        "PROG-2-12565",
+        "PROG-2-12570",
+        "PROG-2-12600"
+      ],
+      "depends": [
+        "PROG-2-12565",
+        "PROG-2-12608",
+        "PROG-2-12602",
+        "PROG-2-12603"
+      ],
+      "acceptance": [
+        "36 回合回合表為資料表，與階段一一對應，可由測試檢查",
+        "風華祭定位在第 28 到 31 回合，與 PROG-2-12565 資料一致",
+        "全程模擬 36 回合可跑完，無例外、無卡死，同種子結果一致",
+        "單屆模擬估計時長約 25 分鐘，量測方法與偏差範圍寫入卡內，偏差超出時回報 PM",
+        "不使用 Math.random",
+        "tsc -p tsconfig.test.json 錯誤數 0"
+      ],
+      "deliverables": [
+        "assets/resources/data/academy-turn-table.json",
+        "tests/AcademyTurnTable.test.ts",
+        "tests/AcademyFullRunSim36.test.ts"
+      ],
+      "notes": "2026-12-21 | 狀態: open | 驗證: pending | 變更: 開卡（12/21 早上使用者裁定，見 project_rulings_1221_morning 學府條） | 阻塞: 等 PROG-2-12608、PROG-2-12602、PROG-2-12603 完成後定最終步調；時長目標與每回合秒數需 PM 核定",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
