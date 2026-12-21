@@ -14,11 +14,11 @@ function loadPool(): OutingCardPool {
 export function createOutingCardPoolSuite(): TestSuite {
     const suite = new TestSuite('OutingCardPool (出巡標籤引擎與卡池)');
 
-    suite.test('卡池 50 張：豪勇 20、商路 20、反差 10；每張都有選項', () => {
+    suite.test('卡池 60 張：豪勇 25、商路 25、反差 10（含 10 張劇情單張）；每張都有選項', () => {
         const pool = loadPool();
-        assert.equals(50, pool.cards.length);
-        assert.equals(20, pool.ofFamily('H').length);
-        assert.equals(20, pool.ofFamily('M').length);
+        assert.equals(60, pool.cards.length);
+        assert.equals(25, pool.ofFamily('H').length);
+        assert.equals(25, pool.ofFamily('M').length);
         assert.equals(10, pool.cards.filter(c => c.role === 'contrast').length);
         assert.isTrue(pool.cards.every(c => c.options.length >= 1));
     });
