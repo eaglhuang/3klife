@@ -15,5 +15,3 @@
 `C:\Users\User\.codex\worktrees\art-consolidated-review-20261221\3KLife\artwork\temp\2026-12-22-pm-art-review\approved-unassigned-chibi-0001.png`
 
 請 PM 依圖核定角色，確認後我再以該角色名整理送審。未建立 PR。
-
-本回報由 GitHub mailbox contents API 提交；commit SHA：`待工具回傳後補`。
