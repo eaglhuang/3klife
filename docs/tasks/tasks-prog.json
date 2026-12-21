@@ -26741,12 +26741,65 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "",
+      "id": "PROG-2-12611",
+      "title": "直式畫面修正：少年投靠框邊距、季事件框放大置中",
+      "owner": "ClaudeCode_opus-5-5",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-21",
+      "created_by_agent": "ClaudeCode_opus-5-5",
+      "started_at": "2026-12-21T17:32:43+08:00",
+      "started_by_agent": "ClaudeCode_opus-5-5",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "v53 直式（430x932）兩個問題：①少年投靠邀請框說明文字左緣被切、三張少年卡變滿版紅條（youth-pick-main.portrait.json 的 youthCard 缺 width，#5172 改過）；②推進一季後的季事件框（season-event-main.json 寫死 760x440、橫式設計 1920x1080）直式下縮到約 39% 寬，字幾乎看不到，需新增直式版面並放大置中。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "直式 430x932 少年投靠框說明文字完整、三張卡有邊距",
+        "季事件框直式寬約 960 置中、字可讀、按鈕可點",
+        "橫屏行為不變",
+        "附修正前後截圖"
+      ],
+      "deliverables": [
+        "assets/resources/ui-spec/layouts/youth-pick-main.portrait.json",
+        "assets/resources/ui-spec/layouts/season-event-main.portrait.json",
+        "assets/resources/ui-spec/screens/season-event-screen.json"
+      ],
+      "notes": "2026-12-21 | 狀態: in-progress | 驗證: pending | 變更: 側輔組開卡並開工 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
-    "done": 413,
+    "done": 423,
     "in_progress": 36,
-    "open": 142,
-    "total": 591
+    "open": 138,
+    "total": 597
   }
 }
