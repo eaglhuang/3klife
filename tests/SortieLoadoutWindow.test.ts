@@ -233,7 +233,8 @@ export function createSortieLoadoutWindowSuite(): TestSuite {
         // 新文字改走 i18n-requests（翻譯管理員補四語系）：已提申請的 key 視為合規
         const requested = new Set<string>();
         const reqDir = path.join(ROOT, 'i18n-requests');
-        for (const f of fs.readdirSync(reqDir).filter((n) => /^PROG-.*\.json$/.test(n))) {
+        // 排除 *.translations.json 附檔（譯文 sidecar，非請求檔）
+        for (const f of fs.readdirSync(reqDir).filter((n) => /^PROG-(?!.*\.translations\.json$).*\.json$/.test(n))) {
             for (const r of readJson<{ requests: Array<{ key: string }> }>(`i18n-requests/${f}`).requests) requested.add(r.key);
         }
         for (const lang of ['zh-TW', 'en', 'ja', 'zh-CN']) {
