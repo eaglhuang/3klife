@@ -1,0 +1,68 @@
+{
+  "task": "PROG-2-12602",
+  "requests": [
+    {
+      "key": "ui.academy.mood_event.MOOD_BANQUET_TOAST.line",
+      "zhTW": "席間舉杯暢談天下大勢，眾人笑聲不斷。",
+      "screen": "academy-mood-event",
+      "maxWidth": 18,
+      "note": "學府心情事件（宴會）敘述段，單一情境；白話、校園語氣，不出現「AI」或「系統」字樣，{0} 不使用。效果數值由畫面另外顯示。"
+    },
+    {
+      "key": "ui.academy.mood_event.MOOD_BANQUET_OSMANTHUS.line",
+      "zhTW": "嚐到主廚拿手的桂花糖藕，頓覺神清氣爽。",
+      "screen": "academy-mood-event",
+      "maxWidth": 19,
+      "note": "學府心情事件（宴會）敘述段，單一情境；白話、校園語氣，{0} 不使用。效果數值由畫面另外顯示。"
+    },
+    {
+      "key": "ui.academy.mood_event.MOOD_BANQUET_VINEGAR.line",
+      "zhTW": "誤把陳醋當美酒乾杯，惹得滿桌同僚大笑。",
+      "screen": "academy-mood-event",
+      "maxWidth": 19,
+      "note": "學府心情事件（宴會）敘述段，單一情境；輕鬆詼諧語氣，{0} 不使用。效果數值由畫面另外顯示。"
+    },
+    {
+      "key": "ui.academy.mood_event.MOOD_OPERA_SPIRITED.line",
+      "zhTW": "台上名角一曲慷慨激昂，聽得熱血沸騰！",
+      "screen": "academy-mood-event",
+      "maxWidth": 18,
+      "note": "學府心情事件（聽戲）敘述段，單一情境；白話、熱血語氣，{0} 不使用。效果數值由畫面另外顯示。"
+    },
+    {
+      "key": "ui.academy.mood_event.MOOD_OPERA_GRACEFUL.line",
+      "zhTW": "折子戲唱腔婉轉動人，不覺已聽入迷。",
+      "screen": "academy-mood-event",
+      "maxWidth": 17,
+      "note": "學府心情事件（聽戲）敘述段，單一情境；白話、雅緻語氣，{0} 不使用。效果數值由畫面另外顯示。"
+    },
+    {
+      "key": "ui.academy.mood_event.MOOD_OPERA_SPOILER.line",
+      "zhTW": "鄰座老伯劇透下一幕，哭笑不得卻挺熱鬧。",
+      "screen": "academy-mood-event",
+      "maxWidth": 19,
+      "note": "學府心情事件（聽戲）敘述段，單一情境；輕鬆詼諧語氣，{0} 不使用。效果數值由畫面另外顯示。"
+    },
+    {
+      "key": "ui.academy.mood_event.MOOD_OUTING_RIVERSIDE.line",
+      "zhTW": "河畔微風徐徐，散步片刻煩惱一掃而空。",
+      "screen": "academy-mood-event",
+      "maxWidth": 18,
+      "note": "學府心情事件（外出）敘述段，單一情境；白話、舒緩語氣，{0} 不使用。效果數值由畫面另外顯示。"
+    },
+    {
+      "key": "ui.academy.mood_event.MOOD_OUTING_JUGGLER.line",
+      "zhTW": "巧遇街頭雜耍藝人，拍手叫好心情大悅。",
+      "screen": "academy-mood-event",
+      "maxWidth": 18,
+      "note": "學府心情事件（外出）敘述段，單一情境；白話、輕快語氣，{0} 不使用。效果數值由畫面另外顯示。"
+    },
+    {
+      "key": "ui.academy.mood_event.MOOD_OUTING_RAIN_TEA.line",
+      "zhTW": "半途遇陣雨躲進茶亭，靜聽雨聲意外舒心。",
+      "screen": "academy-mood-event",
+      "maxWidth": 19,
+      "note": "學府心情事件（外出）敘述段，單一情境；白話、溫和語氣，{0} 不使用。效果數值由畫面另外顯示。"
+    }
+  ]
+}

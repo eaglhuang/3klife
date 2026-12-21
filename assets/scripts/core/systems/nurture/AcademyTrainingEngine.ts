@@ -39,6 +39,7 @@ import {
     rollSprain,
     tickInjuryTurn,
 } from './AcademyInjury';
+import { ACADEMY_MOOD_STAGES, applyMoodToFailRate, applyMoodToSprainRoll, moodAfterTrainFail, recoverTowardNormal, shiftMoodStages } from './AcademyMood';
 import { hasGoddessPrayerFor, type AcademyPrayerMentor } from './AcademyGoddessPrayer';
 import { resetYearTally, settleYearEndPrayer, tallyYearRing, tallyYearTrain } from './AcademyYearTally';
 import {
@@ -499,16 +500,20 @@ function applyAction(state: AcademyStateSnapshot, action: AcademyActionPayload, 
         state.lastTrainMentorEffect = outcome.mentor;
         state.lastTrainFx = outcome.fx;
         const moodRules = ACADEMY_GROWTH_RULES.mood;
-        state.mood = clampMood(clampMood(state.mood) + (outcome.failed ? moodRules.trainFailDelta : moodRules.trainSuccessDelta));
+        if (ACADEMY_MOOD_STAGES.enabled && outcome.failed) state.mood = moodAfterTrainFail(clampMood(state.mood)); // 五段心情：失敗 -1 段（PROG-2-12602）
+        else state.mood = clampMood(clampMood(state.mood) + (outcome.failed ? moodRules.trainFailDelta : moodRules.trainSuccessDelta));
         injuredNow = rollTrainSprain(state, action.targetStat);
         tallyYearAfterTrain(state, action.targetStat, outcome.fx.rainbow);
     } else if (action.actionType === 'OUTING' || action.actionType === 'RECUPERATE') {
+        const moodBeforeOuting = clampMood(state.mood);
         applyOutingOrRecuperate(state, action.actionType, rng, action.selectedOptionId);
+        // 五段心情：外出固定 +1 段，取代出遊事件的心情數值（PROG-2-12602）
+        if (ACADEMY_MOOD_STAGES.enabled && action.actionType === 'OUTING') state.mood = shiftMoodStages(moodBeforeOuting, 1);
         if (hadCamp && action.actionType === 'OUTING') consumeSummerCampOuting(state);
         if (action.actionType === 'RECUPERATE') cureInjuryAtInfirmary(state);
     } else {
         state.energy = clampEnergy(state.energy + rollEnergyRange(ACADEMY_GROWTH_RULES.energy.restGain, rng, 'rest-energy'), state.energyMax);
-        state.mood = clampMood(clampMood(state.mood) + ACADEMY_GROWTH_RULES.mood.restDelta);
+        state.mood = ACADEMY_MOOD_STAGES.enabled ? recoverTowardNormal(clampMood(state.mood)) : clampMood(clampMood(state.mood) + ACADEMY_GROWTH_RULES.mood.restDelta);
         cureInjuryAtInfirmary(state);
     }
     applyTermThemeEffects(state, preTerm, action, gainCeiling);
@@ -539,7 +544,8 @@ function mountOutingChainSegment(state: AcademyStateSnapshot): void {
 /** 訓練後擲扭傷：injury 欄位有值（已啟用）才擲；亂數取本回合獨立種子，不動引擎種子鏈。回傳本回合是否新受傷 */
 function rollTrainSprain(state: AcademyStateSnapshot, target: AcademyStatKey): boolean {
     if (state.injury === undefined) return false;
-    const roll = academyTurnRng(state, `sprain|${target}`).nextInt(FAILURE_RATE_DENOMINATOR, 'sprain-roll') / FAILURE_RATE_DENOMINATOR;
+    let roll = academyTurnRng(state, `sprain|${target}`).nextInt(FAILURE_RATE_DENOMINATOR, 'sprain-roll') / FAILURE_RATE_DENOMINATOR;
+    if (ACADEMY_MOOD_STAGES.enabled) roll = applyMoodToSprainRoll(roll, state.mood); // 極差 x2／差 x1.5（PROG-2-12602）
     const result = rollSprain(readAcademyInjury(state.injury), roll);
     if (!result.injuredNow) return false;
     state.injury = result.state;
@@ -818,7 +824,8 @@ function trainFailRate(state: Readonly<AcademyStateSnapshot>): number {
     const injuryPct = injuryFailBonusPct(readAcademyInjury(state.injury));
     const raw = Math.min(1, failureRateForVigor(state.energy) + seasonFatigueFailBonusPct(readAcademyFatigue(state.academyFatigue)) / 100 + injuryPct / 100);
     // 學堂減失敗率（PROG-2 enginewire2，#3782）：百分點，缺值＝0 級不變，下限 0
-    return Math.max(0, raw - failRateReductionOf(state.facilityLevel ?? 0) / 100);
+    const base = Math.max(0, raw - failRateReductionOf(state.facilityLevel ?? 0) / 100);
+    return ACADEMY_MOOD_STAGES.enabled ? applyMoodToFailRate(base, state.mood) : base;
 }
 
 /** 訓練成功時的收益（未受屬性上限截斷）；浮動值依回合固定，預覽與結算一致 */
