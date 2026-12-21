@@ -7,6 +7,7 @@
  */
 import { uxBackdrop, uxFitText, uxFrame, uxSay, uxTextWidth, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
 import type { AcademySessionExtra, AcademySessionPageView, SessionMenuInput, SessionPanelButton, SessionShopInput, SessionWeekState } from './AcademySessionPageModel';
+import { bondRingTier } from '../../core/systems/nurture/AcademyBondRing';
 
 export const ACADEMY_SESSION_BG = 'life/scenes/edu_academy';
 
@@ -208,13 +209,29 @@ function courseRegion(f: UxFrame, ex: AcademySessionExtra, r: UxRect, out: UxIte
     ex.courses.forEach((c, i) => {
         const ry = y + i * (rowH + gap);
         const detail = c.detail ? `${c.label}　${c.detail}` : c.label;
+        // 右側留一條頭像帶（教官頭像外圈表示羈絆級別），文字區讓出這段寬度
+        const heads = (c.mentors ?? []).slice(0, COURSE_HEAD_SLOTS);
+        const headSize = Math.max(24, Math.min(rowH - 12, f.portrait ? 44 : 64));
+        const step = headSize + 12;
+        const stripW = heads.length > 0 ? heads.length * step + 8 : 0;
+        const textW = r.w - stripW;
         out.push({
             k: 'button', name: `SessionCourse${i}`, action: c.action, style: c.selected ? 'rowOn' : c.rainbow ? 'gold' : 'row',
-            label: sessionClip(detail, s.fs + 1, r.w - 16), sub: sessionClip(c.sub, s.fs, r.w - 16), size: s.fs + 1, disabled: !c.enabled,
+            label: sessionClip(detail, s.fs + 1, textW - 16), sub: sessionClip(c.sub, s.fs, textW - 16), size: s.fs + 1, disabled: !c.enabled,
             x: r.x, y: ry, w: r.w, h: rowH,
+        });
+        heads.forEach((m, j) => {
+            const fromRight = heads.length - 1 - j;
+            out.push({
+                k: 'head', id: m.id, bond: bondRingTier(m.bond),
+                x: r.x + r.w - 8 - headSize - fromRight * step, y: ry + (rowH - headSize) / 2, w: headSize, h: headSize,
+            });
         });
     });
 }
+
+/** 課程列最多畫幾位教官頭像 */
+const COURSE_HEAD_SLOTS = 2;
 
 function wrapped(out: UxItem[], text: string, size: number, color: 'cream' | 'ink' | 'brown', r: UxRect): number {
     if (!text) return 0;

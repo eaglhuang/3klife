@@ -103,8 +103,10 @@ export interface StageMentorModel {
     id: string;
     name: string;
     bondRatio: number;
-    /** 羈絆數值文字（例：羈絆 45），畫面直接顯示 */
+    /** 羈絆數值文字（例：羈絆 45）；畫面不再顯示，保留給除錯與測試 */
     bondText: string;
+    /** 羈絆原始值（0～100）；畫面用 bondRingTier 決定頭像外圈級別 */
+    bond: number;
     /** 支援卡（友情訓練用支援卡亮）；教官為 false */
     support: boolean;
     isSpecialty: boolean;
@@ -250,7 +252,7 @@ function courseOf(card: IAcademyCourseCard | undefined, stat: AcademyStatKey, se
         selected,
         mentors: ordered.slice(0, STAGE_MENTOR_SLOTS).map((m) => ({
             id: m.id, name: m.name, bondRatio: Math.max(0, Math.min(1, m.bond / BOND_MAX)),
-            bondText: t(`${K}mentor.bond`, Math.max(0, Math.min(BOND_MAX, Math.floor(m.bond)))), support: m.source === 'support',
+            bondText: t(`${K}mentor.bond`, Math.max(0, Math.min(BOND_MAX, Math.floor(m.bond)))), bond: m.bond, support: m.source === 'support',
             isSpecialty: m.isSpecialty, rainbow: m.rainbow, female: isFemale?.(m.id) === true,
         })),
     };

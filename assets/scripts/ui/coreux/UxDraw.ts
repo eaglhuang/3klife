@@ -6,6 +6,8 @@
  *
  * Unity 對照：像 IMGUI 的指令清單，Painter 再把它對應到物件池裡的節點。
  */
+import type { BondRingTier } from '../../core/systems/nurture/AcademyBondRing';
+
 export interface UxInsets { left: number; right: number; top: number; bottom: number }
 export interface UxRect { x: number; y: number; w: number; h: number }
 
@@ -19,8 +21,8 @@ export interface UxText extends UxRect {
     k: 'text'; text: string; size: number; color: UxTextColor;
     align?: 'left' | 'center' | 'right'; valign?: 'top' | 'middle'; bold?: boolean; wrap?: boolean;
 }
-/** 武將大頭；id 空字串畫剪影 */
-export interface UxHead extends UxRect { k: 'head'; id: string; faded?: boolean }
+/** 武將大頭；id 空字串畫剪影。bond＝教官羈絆圈級（none 或沒給就不畫圈），圈畫在頭像外側 */
+export interface UxHead extends UxRect { k: 'head'; id: string; faded?: boolean; bond?: BondRingTier }
 /** 圖片；portrait 疊在背景上（立繪），path 空字串＝只有立繪。framed＝裁在框內並加邊；否則鋪滿全畫面當底。
  *  miss＝圖載入失敗時改畫的紙底與名字（座標與其他項目相同） */
 export interface UxImage extends UxRect { k: 'image'; path: string; bright: number; framed?: boolean; portrait?: UxRect & { id: string }; miss?: UxText }

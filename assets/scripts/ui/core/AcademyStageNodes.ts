@@ -6,6 +6,7 @@
  */
 import { Color, Graphics, ImageAsset, Label, LabelOutline, Node, Sprite, SpriteFrame, Texture2D, UIOpacity, UITransform } from 'cc';
 import { glowPixels, hueRgb, rainbowRingPixels, rayPixels, sparkPixels, type FxPixels } from './AcademyFxPixels';
+import { ACADEMY_BOND_RING_CONFIG, type BondRingTier } from '../../core/systems/nurture/AcademyBondRing';
 
 export const STAGE_COLORS = {
     panel: '#1A1E26',
@@ -69,6 +70,37 @@ export function childLabel(parent: Node, name: string, size: number, hex: string
 export function childGraphics(parent: Node, name: string): Graphics {
     const node = childNode(parent, name);
     return node.getComponent(Graphics) ?? node.addComponent(Graphics);
+}
+
+/**
+ * 教官羈絆圈（頭像外側）：單圈銀灰、雙圈內深金外亮金、彩圈五色分段＋外側金框。
+ * 色碼與門檻來自 academy-bond-rings.json（AcademyBondRing）；none 只清空不畫。
+ */
+export function paintBondRing(g: Graphics, r: number, tier: BondRingTier): void {
+    g.clear();
+    if (tier === 'none') return;
+    const cfg = ACADEMY_BOND_RING_CONFIG;
+    const width = Math.max(2, r * 0.07);
+    const arc = (radius: number, hex: string, lineWidth: number, from: number, to: number): void => {
+        g.strokeColor = colorOf(hex);
+        g.lineWidth = lineWidth;
+        g.arc(0, 0, radius, from, to, false);
+        g.stroke();
+    };
+    const full = Math.PI * 2;
+    if (tier === 'single') {
+        arc(r * 1.1, cfg.single.color, width, 0, full);
+        return;
+    }
+    if (tier === 'double') {
+        arc(r * 1.1, cfg.double.inner, width, 0, full);
+        arc(r * 1.2, cfg.double.outer, width, 0, full);
+        return;
+    }
+    const colors = cfg.rainbow.colors;
+    const seg = full / colors.length;
+    colors.forEach((c, i) => arc(r * 1.13, c, width * 1.4, -Math.PI / 2 + i * seg, -Math.PI / 2 + (i + 1) * seg));
+    arc(r * 1.24, cfg.double.outer, width, 0, full);
 }
 
 export function opacityOf(node: Node): UIOpacity {
