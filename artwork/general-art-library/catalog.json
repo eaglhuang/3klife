@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-21",
   "conventions": {
     "filename": "{uid}__{traditionalName}__{kind}_{version:04}.png",
     "kinds": [
@@ -3170,7 +3170,7 @@
           {
             "version": "0001",
             "file": "bust/bao_san_niang__鮑三娘__bust_0001.png",
-            "status": "review-pending",
+            "status": "superseded",
             "sha256": "eb1c6cc399fd4f7f336bf4f164639526215cb1aa8186665375694e87f8f006a0",
             "canvas": "600x500 RGBA",
             "sourceStandingVersion": "0002",
@@ -3184,10 +3184,18 @@
               "height": 500
             },
             "note": "Draft candidate; actual crop height 500px is below PM preferred approximately 800px; awaiting PM confirmation."
+          },
+          {
+            "version": "0003",
+            "file": "busts/bao_san_niang__鮑三娘__bust_0003.png",
+            "status": "integrated",
+            "sha256": "bc32229c3ffd73c72b823069d2869df4a55205972cdff08fe186bd747ea53e80",
+            "canvas": "720x960 RGBA",
+            "note": "12/21 使用者裁定：新版定為正式（舊版保留不刪）。"
           }
         ],
-        "activeVersion": "0001",
-        "status": "review-pending"
+        "activeVersion": "0003",
+        "status": "integrated"
       }
     },
     {
@@ -3505,7 +3513,7 @@
         "activeVersion": "0002"
       },
       "bust": {
-        "activeVersion": "0002",
+        "activeVersion": "0003",
         "status": "integrated",
         "history": [
           {
@@ -3519,7 +3527,7 @@
           {
             "version": "0002",
             "file": "busts/cao_cao__曹操__bust_0002.png",
-            "status": "integrated",
+            "status": "superseded",
             "sha256": "f7e9b4c4ca68b656f840aec4542b7280c85ad65800076b06ac9ce71e62eea85c",
             "canvas": "600x540 RGBA",
             "sourceStandingFile": "standing/cao_cao__曹操__standing_0002.png",
@@ -3532,6 +3540,14 @@
               "height": 540
             },
             "note": "直接裁切核准 standing_0002，完整保留原髮型、頭飾、臉與服裝；下緣到完整胸甲底線，不含腰帶。高度低於 800px，待總 PM 確認解析度。"
+          },
+          {
+            "version": "0003",
+            "file": "busts/cao_cao__曹操__bust_0003.png",
+            "status": "integrated",
+            "sha256": "b8960a4c07697f0b01f680daf9182bf07ce0bc266c0e3cfdb28e3c20dc4f12ab",
+            "canvas": "720x960 RGBA",
+            "note": "12/21 使用者裁定：新版定為正式（舊版保留不刪）。"
           }
         ]
       },
@@ -13745,13 +13761,13 @@
         ]
       },
       "bust": {
-        "activeVersion": "0001",
-        "status": "review-pending",
+        "activeVersion": "0006",
+        "status": "integrated",
         "history": [
           {
             "version": "0001",
             "file": "busts/zhang_chun_hua__張春華__bust_0001.png",
-            "status": "review-pending",
+            "status": "superseded",
             "sha256": "275F93D08452424D7F1F57D7F1BF50018D75FB549FE0584FC57B6BA6F81E3EF0",
             "canvas": "900x1000 RGBA",
             "sourceStanding": "standing/zhang_chun_hua__張春華__standing_0003.png",
@@ -13801,6 +13817,14 @@
             },
             "method": "crop-only; no redraw; no resize",
             "note": "直接從核准 standing_0004 裁切；頭部、臉、髮型、頭飾與服裝造型完全不變；下緣到完整胸線底部。"
+          },
+          {
+            "version": "0006",
+            "file": "busts/zhang_chun_hua__張春華__bust_0006.png",
+            "status": "integrated",
+            "sha256": "5234a5111d3e96da8c2ee630990ee4259460e1646eeeed559d5c42315fa98443",
+            "canvas": "720x960 RGBA",
+            "note": "12/21 使用者裁定：新版定為正式（舊版保留不刪）。"
           }
         ]
       }
@@ -14753,8 +14777,8 @@
         "activeVersion": "0001"
       },
       "bust": {
-        "activeVersion": "0002",
-        "status": "review-pending",
+        "activeVersion": "0004",
+        "status": "integrated",
         "history": [
           {
             "version": "0001",
@@ -14774,7 +14798,7 @@
           {
             "version": "0002",
             "file": "busts/xiahou_shi__夏侯氏__bust_0002.png",
-            "status": "review-pending",
+            "status": "superseded",
             "sha256": "1248d6402e3849280763858a9de2308bfe1e04ab8fe5300cb2394e579f2c1647",
             "canvas": "432x480 RGBA",
             "sourceStanding": "standing/xiahou_shi__夏侯氏__standing_0004.png",
@@ -14785,6 +14809,14 @@
               480
             ],
             "note": "由 standing_0004 原像素直接裁切；不重畫、不縮放、不修補；保留原髮型與服裝，下緣到完整胸部底線且不含腰腹。"
+          },
+          {
+            "version": "0004",
+            "file": "busts/xiahou_shi__夏侯氏__bust_0004.png",
+            "status": "integrated",
+            "sha256": "4e5c0c26a9f09b63e6529c31222687ce0c820330273b1583e517512bca91df4d",
+            "canvas": "720x960 RGBA",
+            "note": "12/21 使用者裁定：新版定為正式（舊版保留不刪）。"
           }
         ]
       }
