@@ -1079,8 +1079,8 @@
         "displayStatus": "not-yet-verified"
       },
       "bust": {
-        "activeVersion": "0003",
-        "status": "review-pending",
+        "activeVersion": "0004",
+        "status": "integrated",
         "history": [
           {
             "version": "0001",
@@ -1119,7 +1119,7 @@
           {
             "version": "0003",
             "file": "bust/zhen_ji__甄姬__bust_0003.png",
-            "status": "review-pending",
+            "status": "superseded",
             "canvas": "720x500 RGBA",
             "sha256": "86c604435bf2fcb292517c0de51bedd3dd65584354f81f0192114ec5f19a1437",
             "sourceStandingFile": "standing/zhen_ji__甄姬__standing_0004.png",
@@ -1131,6 +1131,16 @@
               "height": 500
             },
             "note": "由 standing_0004 原像素裁切；保留完整髮型與頭飾，下緣至胸甲底線。"
+          },
+          {
+            "version": "0004",
+            "file": "busts/zhen_ji__甄姬__bust_0004.png",
+            "status": "integrated",
+            "sha256": "414f2904e309ecabe1d374d77fb285b30f5f744d55b6bf1f89a039190a2b3e8e",
+            "canvas": "720x960 RGBA",
+            "sourceStandingFile": "standing/zhen_ji__甄姬__standing_0004.png",
+            "method": "centered with transparent margin; head to just below waist; reviewed as candidate_0001 (PM review15)",
+            "note": "劇情半身新版，使用者 2026-12-21 裁定採用；舊版 bust_0003 標為 superseded，原檔保留。"
           }
         ]
       },
@@ -1240,6 +1250,14 @@
             "faceWidthRatio": 0.304,
             "centerlineErrorPx": 0.5,
             "note": "保留完整頭髮與頭飾及自然側轉；頭高76.9%、臉高40.2%、臉寬30.4%，臉框中線誤差0.5px；雙肩錨點通過並與七張核可基準同尺度複核。"
+          },
+          {
+            "version": "0005",
+            "file": "small_avatars/zhen_ji__甄姬__small_avatar_0005.png",
+            "status": "parallel-candidate",
+            "sha256": "376cca39da358cb3e80827e03413be2ba46c8883738fe84c6149ba0d3a8d54ed",
+            "canvas": "256x256 RGBA",
+            "note": "頭像新版並存，使用者 2026-12-21 裁定；activeVersion 維持 0004，正式版不變。"
           }
         ]
       },
