@@ -42,7 +42,7 @@
       "set": "chibi_fullbody",
       "path": "artwork/temp/2026-12-21-sun-lu-yu-four-piece/sun_lu_yu__孫魯育__chibi_full_candidate_0002.png",
       "size": "208x512",
-      "status": "PM-approved review18b",
+      "status": "candidate for quartet review; prior review18b approval date is future-dated and needs PM confirmation",
       "alpha": true,
       "source": "image_gen: integrated standing_0002 + Diao Chan standing_0005 body-proportion reference + user-approved chibi proportion/angle reference"
     }
@@ -52,17 +52,15 @@
     "故事半身候選0001落到大腿並截住側邊下垂手。候選0003從已整合母圖純裁切至腰下沿，保留原臉、紅米色衣裝與左手筆具；125px和250px確認頭、筆、腰線完整，側邊手不再被截。",
     "Story halfbody candidate0003 verified 720x960 RGBA; crop source x=212,y=0,w=600,h=620, scaled to 720x744 with 216 transparent rows below.",
     "Q版保留原髮型、紅米色長袍與手勢；頭身比例和側身朝前角度依使用者核准樣本。125px縮圖確認頭到鞋完整。",
-    "既有256x256頭像仍標記review-pending。",
     "本次候選留在artwork/temp，未移入正式美術區。",
     "Q版候選0001 alpha bbox [0,0,208,512] touched all canvas edges. Candidate0002 uniformly scaled to 480px tall and centered; bbox [6,16,201,496]. At 125px, hair ornament, sleeves and shoes remain fully visible with margins.",
-    "PM review18b: PM-approved review18b (sun_lu_yu__孫魯育__chibi_full_candidate_0002.png).",
-    "PM review18b: PM-approved review18b (sun_lu_yu__孫魯育__chibi_full_candidate_0002.png).",
     "小頭像候選0003由 standing_0002 純裁切：完整頭飾輪廓留邊，頭高70.6%，臉高48.9%，雙肩可見且臉置中；工具幾何檢查通過，250px檢視確認髮飾與髮髻未貼邊。候選仍在 artwork/temp，等待四件組一起送PM審核。",
-    "PM mailbox ruling 2026-12-21: measure hair-top to chin only, 60–70%; face height is not a blocker and ornaments may crop. Small avatar candidate0006 uses this standard: y≈19 to186 (65.2%); 125px view confirms brush excluded and shoulders retained."
+    "PM mailbox ruling 2026-12-21: measure hair-top to chin only, 60–70%; face height is not a blocker and ornaments may crop. Small avatar candidate0006 uses this standard: y≈19 to186 (65.2%); 125px view confirms brush excluded and shoulders retained.",
+    "The manifest review18b date is 2026-12-23, later than current date 2026-12-21; its approval status is unverified pending PM confirmation."
   ],
   "nextAction": "PM review the four-piece set together; no assets have been moved into formal art paths.",
   "review18b": {
-    "status": "PM-approved review18b",
+    "status": "date-unverified",
     "candidate": "sun_lu_yu__孫魯育__chibi_full_candidate_0002.png",
     "date": "2026-12-23"
   },
