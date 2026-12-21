@@ -47,7 +47,34 @@ function loadShardZh(root) {
 
 function listRequestFiles(dir) {
     if (!fs.existsSync(dir)) return [];
-    return fs.readdirSync(dir).filter((f) => f.endsWith('.json') && !f.startsWith('_') && f !== 'i18n-request.schema.json').sort();
+    return fs.readdirSync(dir).filter((f) => f.endsWith('.json') && !f.startsWith('_') && !f.endsWith(TRANSLATIONS_SUFFIX) && f !== 'i18n-request.schema.json').sort();
+}
+
+/** Sidecar `<task>.translations.json` next to a request file: pre-translated en/ja/zh-CN texts for that request file's keys (PROG-2-12607). */
+const TRANSLATIONS_SUFFIX = '.translations.json';
+const TRANSLATION_LOCALES = ['en', 'ja', 'zh-CN'];
+function checkTranslationSidecars(dir, requestsByFile, errors, warnings) {
+    if (!fs.existsSync(dir)) return;
+    for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(TRANSLATIONS_SUFFIX)).sort()) {
+        const base = f.slice(0, -TRANSLATIONS_SUFFIX.length) + '.json';
+        const reqs = requestsByFile.get(base);
+        if (!reqs) { errors.push(`${f}: sidecar has no matching request file ${base}`); continue; }
+        let doc;
+        try { doc = readJson(path.join(dir, f)); } catch (e) { errors.push(`${f}: invalid JSON (${e.message})`); continue; }
+        const tr = doc && doc.translations;
+        if (!tr || typeof tr !== 'object') { errors.push(`${f}: "translations" must be an object keyed by locale`); continue; }
+        for (const l of Object.keys(tr)) if (!TRANSLATION_LOCALES.includes(l)) errors.push(`${f}: unknown locale "${l}"`);
+        for (const l of TRANSLATION_LOCALES) {
+            const m = tr[l] || {};
+            for (const r of reqs) {
+                const t = m[r.key];
+                if (typeof t !== 'string' || !t.trim()) { errors.push(`${f}: ${l} missing text for "${r.key}"`); continue; }
+                const w = textWidth(t);
+                if (w > r.maxWidth) warnings.push(`${f}: ${l} "${r.key}" width ${w} exceeds maxWidth ${r.maxWidth} (translator to shorten)`);
+            }
+            for (const k of Object.keys(m)) if (!reqs.some((r) => r.key === k)) errors.push(`${f}: ${l} key "${k}" is not requested in ${base}`);
+        }
+    }
 }
 
 /** @returns {{errors: string[], warnings: string[], count: number}} */
@@ -63,12 +90,14 @@ function checkRequests(opts = {}) {
     const seenInRequests = new Map(); // key -> file
     const seenZh = new Map(); // zh -> `file:key`
     let count = 0;
+    const requestsByFile = new Map(); // file -> request rows (for sidecar checks)
     for (const f of listRequestFiles(dir)) {
         let doc;
         try { doc = readJson(path.join(dir, f)); } catch (e) { errors.push(`${f}: invalid JSON (${e.message})`); continue; }
         if (!doc || typeof doc !== 'object' || Array.isArray(doc)) { errors.push(`${f}: root must be an object {task, requests}`); continue; }
         if (typeof doc.task !== 'string' || !doc.task) errors.push(`${f}: "task" must be a non-empty string`);
         if (!Array.isArray(doc.requests) || doc.requests.length === 0) { errors.push(`${f}: "requests" must be a non-empty array`); continue; }
+        requestsByFile.set(f, doc.requests.filter((r) => r && typeof r === 'object' && typeof r.key === 'string' && typeof r.maxWidth === 'number'));
         doc.requests.forEach((r, i) => {
             const at = `${f}[${i}]`;
             if (!r || typeof r !== 'object') { errors.push(`${at}: must be an object`); return; }
@@ -96,6 +125,7 @@ function checkRequests(opts = {}) {
             }
         });
     }
+    checkTranslationSidecars(dir, requestsByFile, errors, warnings);
     return { errors, warnings, count };
 }
 
