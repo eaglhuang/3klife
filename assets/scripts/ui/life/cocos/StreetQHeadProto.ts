@@ -45,7 +45,11 @@ import { parseLightingTable } from '../../../shared/presentation/lighting/Lighti
 import { SceneLightingController } from '../../../shared/presentation/lighting/SceneLightingController';
 import type { ILightingTintTarget } from '../../../shared/presentation/lighting/SceneLightingController';
 import { buildSnapshot, defaultStatesFromRoster } from '../../../core/life/LifeSceneChooser';
-import { slotOfSeq } from '../../../core/life/LifeClock';
+import { slotOfSeq, dayOfSeq } from '../../../core/life/LifeClock';
+import { pickSlotMishap } from '../../../core/life/LifeMishapSlot';
+import type { MishapSlotData } from '../../../core/life/LifeMishapSlot';
+import mishapJson from '../../../../resources/data/life-mishap-events.json';
+import { MISHAP_FALLBACK_ZH } from './StreetMishapFallbackZh';
 import { DEFAULT_LIFE_ENERGY, LifeEnergyBook } from '../../../core/life/LifeEnergy';
 import { pickRestBias } from '../../../core/life/LifeEnergyVenueBias';
 import { StreetNeedBook, pickNeedVenue, NEED_KEYS } from '../StreetNeedBook';
@@ -188,6 +192,8 @@ export class StreetQHeadProto extends Component {
     /** 外部事件來的一句台詞泡泡（抓起／丟下反應）：同時最多一句，逾時自動收掉 */
     private lineBubble: { actor: Actor; text: string; left: number } | null = null;
     private unsubLineBubble: (() => void) | null = null;
+    /** 街頭小劇場：上一次已判定的時段序號（每時段最多判一次；不進存檔、不改數值） */
+    private lastMishapSlotSeq = -1;
     private fallbackBook: LifeSkillBook | null = null;
     private bubbles: BubbleNode[] = [];
     private shown: ShownBubble[] = [];
@@ -643,6 +649,22 @@ export class StreetQHeadProto extends Component {
         this.slotSeq = slot - 1;
         this.lighting.setSlot(slot, true);
         this.syncSlotLabel();
+        this.rollSlotMishap();
+    }
+
+    /** 每個時段最多一則街頭小劇場：只在當事武將頭上冒一句泡泡，不改任何數值 */
+    private rollSlotMishap(): void {
+        if (this.slotSeq === this.lastMishapSlotSeq) return;
+        this.lastMishapSlotSeq = this.slotSeq;
+        const hit = pickSlotMishap({
+            dayKey: `${this.quarter}:${dayOfSeq(this.slotSeq)}`,
+            slotSeq: this.slotSeq,
+            present: this.actors.map((a) => a.cast.id),
+            data: mishapJson as unknown as MishapSlotData,
+        });
+        if (!hit) return;
+        const zh = MISHAP_FALLBACK_ZH[hit.lineKey] ?? hit.lineKey;
+        this.showLineBubble(hit.actorId, `${hit.icon} ${this.tOrZh(hit.lineKey, zh)}`);
     }
 
     private syncSlotLabel(): void {
