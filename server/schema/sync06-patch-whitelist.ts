@@ -64,6 +64,7 @@ export const SYNC_PATCH_ROOT_KEYS: readonly string[] = [
     'storyMeta',
     'occupancy',
     'lifeSkills',
+    'lifeWishClaimed',
     'seasonDigest',
     'familyState',
     'officerState',
