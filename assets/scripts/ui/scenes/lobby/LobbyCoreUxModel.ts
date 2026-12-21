@@ -15,7 +15,7 @@ import { uxText, type UxLookup } from '../../coreux/UxText';
 
 /** 這幾格走大廳原本的功能入口，鎖定規則也跟著它們 */
 const ACTION_OF: Partial<Readonly<Record<MoreMenuItemId, LobbyActionId>>> = {
-    domestic: 'domestic', recruitHall: 'recruitHall', governorHall: 'governorHall', sandtable: 'sandtable',
+    domestic: 'domestic', recruitHall: 'recruitHall', governorHall: 'governorHall', sandtable: 'sandtable', outing: 'outing',
 };
 
 const BUILDING_TEXT = Object.freeze({ 'ui.more.building': '還在蓋' } as const);
