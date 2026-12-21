@@ -86,6 +86,8 @@ export interface AcademyResidentMentorDef {
     name: string;
     specialty: AcademyStatKey;
     rarity: AcademyMentorRarity;
+    /** 雲遊名師（客串）：站課訓練加成乘 guestMultPct/100（PROG-2-12573）；缺省視為非客串 */
+    guest?: boolean;
 }
 
 interface AcademyCoursePlacementConfig {
@@ -111,6 +113,8 @@ interface AcademyCoursePlacementConfig {
     /** 整局下限：進入最後 rainbowFloorLastTurns 回合時，累計仍少於此次數就強制補亮（0 = 不補；建議值待 PM 校準） */
     rainbowMinPerRun: number;
     rainbowFloorLastTurns: number;
+    /** 雲遊名師（guest: true）站課訓練加成倍率，百分比整數；缺值視為 100（不變）（PROG-2-12573，provisional） */
+    guestMultPct?: number;
     specialtyByGeneralId: Record<string, string>;
     residentFillTo: number;
     /** 駐院名師的起始好感（未寫入 courseResidentBonds 前的預設）；讓每一課一開始就有可亮彩圈的教官（PROG-2-11441） */
@@ -136,6 +140,8 @@ export interface AcademyStationedRoster {
     specialty: AcademyStatKey;
     rarity: AcademyMentorRarity;
     resident: boolean;
+    /** 雲遊名師（客串）旗標，只有駐院名師且資料標 guest 時才有（PROG-2-12573） */
+    guest?: boolean;
     /** 來源：教官武將（缺省）或師門支援卡（PROG-2-11386） */
     source?: 'teacher' | 'support';
     cardId?: string;
@@ -225,6 +231,7 @@ export function academyCourseRoster(state: Readonly<AcademyStateSnapshot>): Acad
             roster.push({
                 id: def.id, name: def.name, bond: clampBond(state.courseResidentBonds?.[def.id] ?? cfg.residentInitialBond),
                 specialty: def.specialty, rarity: def.rarity, resident: true,
+                ...(def.guest === true ? { guest: true } : {}),
             });
         };
         const taken = (def: AcademyResidentMentorDef): boolean => roster.some((m) => m.id === def.baseId || m.name.indexOf(def.name) >= 0);
@@ -362,7 +369,9 @@ export function stationAcademyCourses(state: Readonly<AcademyStateSnapshot>): Re
         const rainbow = isSpecialty && state.resonanceLockTurns === 0 && !rainbowCapped
             && (rainbowGuaranteed(state) || (isSameSchoolReady(mentor.bond) && !rainbowCooling(state, stat)));
         const bondFactor = 100 + Math.floor((mentor.bond * cfg.bondScalePct) / ACADEMY_BOND_MAX);
-        const trainPart = Math.floor((cfg.trainBoostPctByRarity[mentor.rarity] * (isSpecialty ? 100 : cfg.offSpecialtyPct) * bondFactor) / 10000);
+        const baseTrainPart = Math.floor((cfg.trainBoostPctByRarity[mentor.rarity] * (isSpecialty ? 100 : cfg.offSpecialtyPct) * bondFactor) / 10000);
+        // 雲遊名師（客串）收益乘 guestMultPct/100，無條件捨去；非客串 ×100 不變
+        const trainPart = mentor.guest ? Math.floor((baseTrainPart * (cfg.guestMultPct ?? 100)) / 100) : baseTrainPart;
         const rainbowPart = rainbow ? SAME_SCHOOL_BONUS_PCT - 100 : 0;
         boost[stat] += trainPart;
         rainbowSum[stat] += rainbowPart;

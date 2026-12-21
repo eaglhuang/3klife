@@ -2,6 +2,7 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { ULTIMATE_POPUP_OPEN } from '../../core/systems/UltimateRingView';
 import { ULTIMATE_REASON_FONT_DESIGN, ultimateSpShortfallPct } from '../core/UltimateUsage';
 import { bindLongPressPreview } from '../core/LongPressPreview';
+import { bindPopupEscape } from '../core/PopupEscape';
 // @spec-source → 見 docs/cross-reference-index.md
 /**
  * UltimateSelectPopup — 奧義選擇小窗（現行使用中）
@@ -145,6 +146,9 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
 
         // 背景遮罩點擊 → 關閉
         binder.getNode('OverlayMask')?.on(Node.EventType.TOUCH_END, this.hide, this);
+        // Esc 逃生（PROG-2-12495）：開著才關
+        this._unbindEscape?.();
+        this._unbindEscape = bindPopupEscape(() => this.node.active, () => this.hide());
 
         // 若 show() 在 build 完成前被呼叫，在此重播
         if (this._pendingSkills !== null) {
@@ -249,6 +253,13 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
             tween(card).to(durationSec, { position: target }, { easing: 'quadOut' }).start();
         }
         tween(opacity).to(durationSec, { opacity: 255 }).start();
+    }
+
+    private _unbindEscape: (() => void) | null = null;
+
+    protected onDestroy(): void {
+        this._unbindEscape?.();
+        this._unbindEscape = null;
     }
 
     hide(): void {

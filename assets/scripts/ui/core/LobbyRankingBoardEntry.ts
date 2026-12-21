@@ -13,6 +13,21 @@ const { ccclass } = _decorator;
 
 const ENTRY_NODE = 'LobbyRankingEntryButton';
 const HALL_NODE = 'LobbyHallHost';
+const CITY_HUB_NODE = 'CityHubHost';
+const SUB_MENU_NODE = 'SubMenu';
+
+/** 城池底欄的子選單（出征／武將…展開）開著時，風雲榜鈕要讓開，免得蓋住最左邊的子按鈕（例如戰場） */
+function findSubMenu(canvas: Node): Node | null {
+    const hub = canvas.getChildByName(CITY_HUB_NODE);
+    if (!hub) return null;
+    const stack: Node[] = [hub];
+    while (stack.length > 0) {
+        const n = stack.pop()!;
+        if (n.name === SUB_MENU_NODE) return n;
+        for (const c of n.children) stack.push(c);
+    }
+    return null;
+}
 
 /** 版面（畫面中心為原點的偏移）：貼左緣、離底 156px，位於底欄之上、頭像列之下 */
 export const LOBBY_RANKING_ENTRY_LAYOUT = {
@@ -30,9 +45,15 @@ const TEXT = new Color(250, 240, 214, 255);
 @ccclass('LobbyRankingEntryKeeper')
 class LobbyRankingEntryKeeper extends Component {
     private _btn: Node | null = null;
+    private _subMenu: Node | null = null;
 
     public bind(btn: Node): void {
         this._btn = btn;
+    }
+
+    private _subMenuOpen(): boolean {
+        if (!this._subMenu || !this._subMenu.isValid) this._subMenu = findSubMenu(this.node);
+        return !!this._subMenu && this._subMenu.activeInHierarchy;
     }
 
     public update(): void {
@@ -40,7 +61,7 @@ class LobbyRankingEntryKeeper extends Component {
         if (!btn || !btn.isValid) return;
         const hall = this.node.getChildByName(HALL_NODE);
         const blocked = this.node.children.some((c) => c !== btn && c.active && !!c.getComponent(BlockInputEvents));
-        const visible = !!hall && hall.active && !blocked;
+        const visible = !!hall && hall.active && !blocked && !this._subMenuOpen();
         if (btn.active !== visible) btn.active = visible;
         if (!visible) return;
         const want = Math.min(this.node.children.length - 1, hall!.getSiblingIndex() + 1);

@@ -204,3 +204,36 @@ export type ResultLayoutRoute = 'victory' | 'classic';
 export function resolveResultLayout(resultType: 'victory' | 'defeat' | 'stalemate', hasVictoryView: boolean): ResultLayoutRoute {
     return resultType === 'victory' && hasVictoryView ? 'victory' : 'classic';
 }
+
+/** 戰報重點一列（同結算窗的 ResultDetailRow：欄名可為空字串，表示整行是敘述句） */
+export interface VictoryReportRow {
+    key: string;
+    value: string;
+}
+
+/**
+ * 勝利結算「戰報（首功、勝因）」的文字（Issue #4849，PROG-2-12601）：每列一行「欄名：內容」；
+ * 沒有任何內容回 null，畫面據此藏起折疊鈕，不會出現按了沒反應。
+ */
+export function victoryReportText(rows: readonly VictoryReportRow[] | null | undefined): string | null {
+    const lines = (rows ?? [])
+        .filter((row) => row.value.trim() !== '')
+        .map((row) => (row.key ? `${row.key}：${row.value}` : row.value));
+    return lines.length > 0 ? lines.join('\n') : null;
+}
+
+/**
+ * 戰報浮層位置：浮在折疊列上方、不進結算卡的版面流（卡片各列已佔滿，塞進流裡會把按鈕擠出去）。
+ * 高度 = 行數 × 行高 + 上下留白，至少一行、不超過上限；centerY 讓底邊貼齊折疊列上緣（座標同折疊列的父節點）。
+ */
+export function planVictoryReportPanel(input: {
+    lines: number;
+    lineHeight: number;
+    padding: number;
+    foldTopY: number;
+    maxHeight: number;
+}): { height: number; centerY: number } {
+    const lines = Math.max(1, Math.floor(input.lines));
+    const height = Math.min(input.maxHeight, lines * input.lineHeight + input.padding * 2);
+    return { height, centerY: input.foldTopY + height / 2 };
+}

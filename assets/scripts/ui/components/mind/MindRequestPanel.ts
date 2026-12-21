@@ -9,7 +9,7 @@ import { Button, Color, Graphics, HorizontalTextAlignment, Label, Node, UITransf
 import type { MindRequest, MindResolveResult } from '../../../core/mind/MindTypes';
 import { mailboxEntryAnchor } from '../../core/LobbyOverlayRules';
 import { peekOrientation } from '../../core/OrientationManager';
-import { mindBadgeText } from './MindRequestView';
+import { mindBadgeText, mindWaitingCounts } from './MindRequestView';
 import type { SeasonDigestNote } from '../../../core/systems/SeasonDigest';
 import { mailboxScreen, mailPageOf } from '../../coreux/MailboxLayout';
 import { keepMailOrder, letterItem, mailOrder, nextMail, noteItem, type MailItem } from '../../coreux/MailboxModel';
@@ -163,9 +163,9 @@ export class MindRequestPanel {
         this._applyEntryAnchor();
         const requests = this._host.mailbox();
         const notes = this._host.digest?.() ?? [];
-        const waiting = requests.filter((r) => r.status === 'PENDING').length + notes.filter((n) => !n.read).length;
-        this._badge.string = mindBadgeText(waiting, this._entryLabel());
-        this._dot.active = waiting > 0;
+        const counts = mindWaitingCounts(requests, notes);
+        this._badge.string = mindBadgeText(counts.letters, this._entryLabel());
+        this._dot.active = counts.letters + counts.unreadNotes > 0;
         const show = requests.length > 0 || notes.length > 0;
         if (show && !this.entry.active) this._host.bringToFront?.(this.entry);
         this.entry.active = show;

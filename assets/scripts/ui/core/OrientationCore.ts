@@ -22,6 +22,8 @@ export function resolveOrientation(mode: OrientationMode, frameW: number, frameH
     if (locks.length > 0) return locks[locks.length - 1];
     if (mode === 'landscape' || mode === 'portrait') return mode;
     // 裝置自己回報的方向優先（手機跳鍵盤會讓視窗變矮，不能拿寬高比誤判成轉橫）；拿不到才看寬高
+    // 例外：桌機瀏覽器的 screen.orientation 永遠回橫；視窗明顯是直的（高>寬）就跟著視窗（#5093）。手機鍵盤只會讓視窗變矮，不會變成高>寬的橫屏
+    if (device === 'landscape' && frameW > 0 && frameH > frameW) return 'portrait';
     if (device) return device;
     return frameW > 0 && frameH > frameW ? 'portrait' : 'landscape';
 }

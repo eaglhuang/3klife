@@ -7,6 +7,7 @@ import { assert, TestSuite } from './TestRunner';
 import { normalizeAcademyRecord } from '../assets/scripts/core/services/GameAcademySaveStore';
 import { getAcademyCourseCards, getAcademyLastTrainFx, type IAcademyCourseCard } from '../assets/scripts/core/systems/nurture/AcademyCoursePlacement';
 import { ACADEMY_COURSE_CONFIG, ACADEMY_MENTOR_TRAINING, academyCourseRoster } from '../assets/scripts/core/systems/nurture/AcademyCourseStation';
+import { SAME_SCHOOL_BONUS_PCT } from '../assets/scripts/core/systems/nurture/AcademySameSchoolTraining';
 import { createAcademySnapshot, resolveAcademyAction } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
 import {
     ACADEMY_STAT_KEYS,
@@ -151,15 +152,75 @@ export function createAcademyCoursePlacementSuite(): TestSuite {
         assert.isTrue(multi > 0, '60 個種子內應出現多人同堂');
     });
 
-    suite.test('同格協同：同課每多一位 +10%', () => {
+    suite.test('同格協同：同課每多一位 +synergyPctPerExtraMentor，封頂 synergyCapPct（PROG-2-12573 provisional）', () => {
+        const per = ACADEMY_COURSE_CONFIG.synergyPctPerExtraMentor;
+        const cap = ACADEMY_COURSE_CONFIG.synergyCapPct;
         let multi = false;
         for (let i = 0; i < 60; i++) {
             for (const card of getAcademyCourseCards(enrolled(`syn-${i}`, ['xun-yu', GUO, 'chen-qun']))) {
-                assert.equals(Math.max(0, card.mentors.length - 1) * 10, card.synergyPct);
+                assert.equals(Math.min(cap, Math.max(0, card.mentors.length - 1) * per), card.synergyPct);
                 if (card.mentors.length >= 2) multi = true;
             }
         }
         assert.isTrue(multi, '60 個種子內應出現多人同格');
+    });
+
+    suite.test('同格協同：人數越多加成越高，且不超過封頂（一堂上限內逐人數檢查）', () => {
+        const cfg = ACADEMY_COURSE_CONFIG;
+        let prev = -1;
+        for (let n = 1; n <= ACADEMY_MENTOR_TRAINING.support.perCourseMax; n++) {
+            const synergy = Math.min(cfg.synergyCapPct, (n - 1) * cfg.synergyPctPerExtraMentor);
+            assert.isTrue(synergy >= prev, `${n} 人協同 ${synergy} 低於 ${n - 1} 人的 ${prev}`);
+            assert.isTrue(synergy <= cfg.synergyCapPct, `${n} 人協同 ${synergy} 超過封頂`);
+            prev = synergy;
+        }
+        assert.isTrue(cfg.synergyCapPct >= (ACADEMY_MENTOR_TRAINING.support.perCourseMax - 1) * cfg.synergyPctPerExtraMentor, '封頂應不低於一堂滿員的協同');
+    });
+
+    suite.test('雲遊名師（guest）：站課訓練加成乘 guestMultPct/100 無條件捨去；彩圈部分不變', () => {
+        const cfg = ACADEMY_COURSE_CONFIG;
+        const mult = cfg.guestMultPct ?? 100;
+        assert.equals(120, mult);
+        let checked = 0;
+        for (let i = 0; i < 40; i++) {
+            const s = enrolled(`guest-${i}`, ['xun-yu', GUO, 'chen-qun']);
+            const plain = getAcademyCourseCards(s);
+            try {
+                for (const r of cfg.residents) r.guest = true;
+                for (const card of getAcademyCourseCards(s)) {
+                    const base = plain.find((c) => c.stat === card.stat)!;
+                    for (const m of card.mentors) {
+                        if (!cfg.residents.some((r) => r.id === m.id)) continue;
+                        const before = base.mentors.find((x) => x.id === m.id);
+                        if (!before) continue;
+                        assert.equals(before.rainbow, m.rainbow, `${m.id} 彩圈不應因客串改變`);
+                        const rainbowPart = m.rainbow ? SAME_SCHOOL_BONUS_PCT - 100 : 0;
+                        const trainBefore = before.bonusPct - rainbowPart;
+                        assert.equals(Math.floor((trainBefore * mult) / 100) + rainbowPart, m.bonusPct, `${m.id} 客串加成`);
+                        checked += 1;
+                    }
+                }
+            } finally {
+                for (const r of cfg.residents) delete r.guest;
+            }
+        }
+        assert.isTrue(checked > 0, '應有駐院名師被檢查到客串加成');
+    });
+
+    suite.test('沒有 guest 欄位時行為不變：改動 guestMultPct 不影響任何站課結果', () => {
+        const cfg = ACADEMY_COURSE_CONFIG;
+        const original = cfg.guestMultPct;
+        try {
+            for (let i = 0; i < 20; i++) {
+                const s = enrolled(`noguest-${i}`, ['xun-yu', GUO, 'chen-qun']);
+                assert.isTrue(academyCourseRoster(s).every((m) => !m.guest), '預設資料不應有客串名師');
+                const before = JSON.stringify(getAcademyCourseCards(s));
+                cfg.guestMultPct = 200;
+                assert.equals(before, JSON.stringify(getAcademyCourseCards(s)));
+            }
+        } finally {
+            cfg.guestMultPct = original;
+        }
     });
 
     suite.test('預覽等於結算：整屆 36 回合逐回合比對（失敗與受挫除外）', () => {

@@ -449,7 +449,9 @@ export class WorldMapCityLayer {
             w: Math.max(p.name.string.length * PROV_FONT + PROV_PAD * 2, p.owner.string ? this._ownerWidth(p) + (p.nationId ? FACE_SIZE * 2 : 0) : 0) * s,
             h: (PROV_PLATE_H + (p.owner.string ? OWNER_PLATE_H : 0)) * s,
         }));
-        placeBoxes(boxes).forEach((b, i) => {
+        // 州牌不出地圖框：超出就改往上／橫向讓（見 placeBoxes）
+        const bounds = { minX: -this._mapW / 2, maxX: this._mapW / 2, minY: -this._mapH / 2, maxY: this._mapH / 2 };
+        placeBoxes(boxes, 2, bounds).forEach((b, i) => {
             const slot = this._provinces[i];
             slot.node.active = show && !!this._geo;
             slot.node.setPosition(b.x, b.y, 0);

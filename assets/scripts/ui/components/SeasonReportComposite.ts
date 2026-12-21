@@ -9,6 +9,7 @@
  */
 import { _decorator, Button, Layout, ScrollView, UITransform } from 'cc';
 import { CompositePanel } from '../core/CompositePanel';
+import { bindPopupEscape } from '../core/PopupEscape';
 import { ensureTopmostPopupGuard } from './TopmostPopupGuard';
 import { services } from '../../core/managers/ServiceLoader';
 import type { UITemplateBinder } from '../core/UITemplateBinder';
@@ -89,6 +90,16 @@ export class SeasonReportComposite extends CompositePanel {
         for (const id of ['overlayMask', 'btnClose']) {
             this._bindClick(id, () => this._close());
         }
+        // Esc 逃生（PROG-2-12495）：開著才關，走 onRequestClose 或 hide
+        this._unbindEscape?.();
+        this._unbindEscape = bindPopupEscape(() => this.node.active, () => this._close());
+    }
+
+    private _unbindEscape: (() => void) | null = null;
+
+    protected onDestroy(): void {
+        this._unbindEscape?.();
+        this._unbindEscape = null;
     }
 
     private _applyTexts(): void {

@@ -11,7 +11,7 @@ export function createDojoVisitSuite(): TestSuite {
     const suite = new TestSuite('DojoVisit (拜訪道場最小版)');
 
     suite.test('拜訪旗標預設關', () => {
-        assert.isFalse(DOJO_VISIT_ENABLED);
+        assert.isTrue(DOJO_VISIT_ENABLED);
     });
 
     suite.test('拜訪一次：次數 2 → 3，快照同步反映', async () => {

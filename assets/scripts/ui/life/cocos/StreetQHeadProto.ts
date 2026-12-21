@@ -46,7 +46,11 @@ import { SceneLightingController } from '../../../shared/presentation/lighting/S
 import type { ILightingTintTarget } from '../../../shared/presentation/lighting/SceneLightingController';
 import { buildSnapshot, defaultStatesFromRoster } from '../../../core/life/LifeSceneChooser';
 import { slotOfSeq } from '../../../core/life/LifeClock';
-import { LifeEnergyBook } from '../../../core/life/LifeEnergy';
+import { DEFAULT_LIFE_ENERGY, LifeEnergyBook } from '../../../core/life/LifeEnergy';
+import { pickRestBias } from '../../../core/life/LifeEnergyVenueBias';
+import { StreetNeedBook, pickNeedVenue, NEED_KEYS } from '../StreetNeedBook';
+import type { StreetNeedConfig } from '../StreetNeedBook';
+import needJson from '../../../../resources/data/life-need.json';
 import { LifeSkillBook } from '../../../core/life/LifeSkills';
 import { services } from '../../../core/managers/ServiceLoader';
 import { buildPeerHint, formatBonus, lifeIdOfCast } from '../LifeSkillPresenter';
@@ -65,6 +69,8 @@ import {
 } from '../StreetQHeadModel';
 import type { BubbleKind, BubbleRequest, HeadSourceChoice, StreetCastEntry, StreetDialogue, StreetQHeadConfig, Walker } from '../StreetQHeadModel';
 import { orderByBubblePriority } from '../StreetQHeadModel';
+import { STREET_LINE_BUBBLE_EVENT } from '../StreetBubbleEvents';
+import type { StreetLineBubblePayload } from '../StreetBubbleEvents';
 import type { Translate } from './LifePanelView';
 import { makeBox, makeLabel, placeBox, fitLabel } from './LifeUiKit';
 import { SpriteTintTargetBox } from './LifeTintTargets';
@@ -78,6 +84,8 @@ const CLICK_MOVE_PX = 10;
 const NAME_SHOW_SEC = 2.2;
 const PEER_SCAN_SEC = 0.5;
 const PRAISE_SHOW_SEC = 6;
+/** 抓起／丟下反應泡泡（外部事件 STREET_LINE_BUBBLE）顯示秒數 */
+const LINE_BUBBLE_SHOW_SEC = 2.5;
 const PRAISE_PERSONALITIES = ['Loyal', 'Brave', 'Wise', 'Playful'];
 
 type ActorState = 'idle' | 'walk' | 'talk';
@@ -168,6 +176,12 @@ export class StreetQHeadProto extends Component {
     /** 路人讚嘆（PROG-2-10373）：記憶體狀態、每季歸零；同時最多一句泡泡 */
     private readonly praise = new StreetPraiseHost(praiseJson as unknown as StreetPraiseData);
     private praiseBubble: { actor: Actor; text: string; left: number } | null = null;
+    /** 武將四需求（記憶體、不進存檔）：低於門檻時自己去對應店 */
+    private readonly needCfg = needJson as unknown as StreetNeedConfig;
+    private readonly needBook = new StreetNeedBook(this.needCfg);
+    /** 外部事件來的一句台詞泡泡（抓起／丟下反應）：同時最多一句，逾時自動收掉 */
+    private lineBubble: { actor: Actor; text: string; left: number } | null = null;
+    private unsubLineBubble: (() => void) | null = null;
     private fallbackBook: LifeSkillBook | null = null;
     private bubbles: BubbleNode[] = [];
     private shown: ShownBubble[] = [];
@@ -201,6 +215,7 @@ export class StreetQHeadProto extends Component {
         this.t = t;
         this.onExit = onExit;
         this.buildAll();
+        this.unsubLineBubble = services().event.on<StreetLineBubblePayload>(STREET_LINE_BUBBLE_EVENT, (p) => this.showLineBubble(p.actorId, p.text ?? ''));
     }
 
     // ───────────────────────────── 建構 ─────────────────────────────
@@ -506,6 +521,7 @@ export class StreetQHeadProto extends Component {
         for (const a of this.actors) {
             const sc = data.scenes.scenes.find((x) => x.id === a.venue);
             if (sc) this.energyBook.applySlot(a.cast.id, sc, slot, resolveProfile(data.profiles, a.cast.id).chronotype);
+            this.needBook.tick(a.cast.id, 1, this.needCfg);
         }
         this.rollPraise(practiced);
     }
@@ -528,6 +544,20 @@ export class StreetQHeadProto extends Component {
     /** 展示用個性：尚未接上武將真實個性前，依 id 固定挑一個（接上後改讀名冊） */
     private personalityOf(castId: string): string {
         return PRAISE_PERSONALITIES[Math.floor(hash01(castId) * PRAISE_PERSONALITIES.length) % PRAISE_PERSONALITIES.length];
+    }
+
+    /** 讓指定武將頭上冒一句泡泡（取代目前的同類泡泡）；找不到武將或沒字就略過 */
+    public showLineBubble(actorId: string, text: string, icon?: string): void {
+        void icon;
+        const actor = this.actors.find((a) => a.cast.id === actorId);
+        if (!actor || !text) return;
+        this.lineBubble = { actor, text, left: LINE_BUBBLE_SHOW_SEC };
+    }
+
+    private tickLineBubble(dt: number): void {
+        if (!this.lineBubble) return;
+        this.lineBubble.left -= dt;
+        if (this.lineBubble.left <= 0) this.lineBubble = null;
     }
 
     private tickPraise(dt: number): void {
@@ -597,13 +627,20 @@ export class StreetQHeadProto extends Component {
         if (scheduled) return scheduled;
         const keys = Object.keys(this.cfg.venues).filter((k) => k !== a.venue);
         const r = hash01(`${a.cast.id}:${Math.floor(this.elapsed * 3)}`);
-        return keys[Math.floor(r * keys.length) % keys.length];
+        // 作息之後、隨機之前：有低需求就去對應店（無對應店才落回隨機）
+        const low = this.needBook.lowest(a.cast.id, this.needCfg);
+        const needVenue = low ? pickNeedVenue(low.need, keys, () => r, this.needCfg) : undefined;
+        if (needVenue) return needVenue;
+        return pickRestBias(keys, this.energyBook.level(a.cast.id), () => r, DEFAULT_LIFE_ENERGY);
     }
 
     /** 到店面門口後依機率進店：隱身停留（仍算在該場景，生活技能照常結算） */
     private enterShop(a: Actor): void {
         const stay = planShopVisit(this.cfg, a.cast.id, a.venue, a.cast.role ?? 'stroller', Math.floor(this.elapsed));
         if (stay === null || a.talk) return;
+        for (const k of NEED_KEYS) {
+            if (this.needCfg.needScenes[k].indexOf(a.venue) >= 0) this.needBook.satisfy(a.cast.id, k, this.needCfg.satisfyAmount, this.needCfg);
+        }
         a.inside = stay;
         a.view.root.active = false;
         this.symbols.system.setOnScreen(a.symId, false);
@@ -973,6 +1010,7 @@ export class StreetQHeadProto extends Component {
         }
         this.stepActors(dt);
         this.tickPraise(dt);
+        this.tickLineBubble(dt);
         this.anim.update(dt);
         this.symbols.tick(dt);
         this.symbols.system.setFocus(-this.px / this.scale, 0, this.w / this.scale);
@@ -1040,9 +1078,16 @@ export class StreetQHeadProto extends Component {
             const speaker = (line.who === 0) !== talk.swap ? talk.a : talk.b;
             out.push({ id: `${talk.dialogue.id}:${i}`, actor: speaker, text: this.t(line.key), kind: 'line' });
         }
+        if (this.lineBubble) out.push({ id: `grab:${this.lineBubble.actor.cast.id}`, actor: this.lineBubble.actor, text: this.lineBubble.text, kind: 'line' });
         if (this.praiseBubble) out.push({ id: `praise:${this.praiseBubble.actor.cast.id}`, actor: this.praiseBubble.actor, text: this.praiseBubble.text, kind: 'praise' });
         for (const a of this.actors) {
             if (a.nameLeft > 0 && !out.some((b) => b.actor === a)) out.push({ id: `name:${a.cast.id}`, actor: a, text: this.t(a.cast.nameKey), kind: 'name' });
+        }
+        // 低需求小圖示：只在該武將頭上沒有其他泡泡時顯示（沿用 praise 種類，不新增 kind）
+        for (const a of this.actors) {
+            if (out.some((b) => b.actor === a)) continue;
+            const low = this.needBook.lowest(a.cast.id, this.needCfg);
+            if (low) out.push({ id: `need:${a.cast.id}`, actor: a, text: this.needCfg.icons[low.need], kind: 'praise' });
         }
         return orderByBubblePriority(out.filter((b) => b.actor.inside <= 0)).slice(0, Math.min(BUBBLE_POOL, this.cfg.bubble.maxShown));
     }
@@ -1162,6 +1207,9 @@ export class StreetQHeadProto extends Component {
     }
 
     protected onDestroy(): void {
+        this.unsubLineBubble?.();
+        this.unsubLineBubble = null;
+        this.lineBubble = null;
         this.releasePopupView();
         for (const asset of this.heldAssets) asset.decRef();
         this.heldAssets = [];

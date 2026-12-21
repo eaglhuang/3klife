@@ -7,7 +7,7 @@
  * - 連續換圖只採用最後一次載入結果；圖載入失敗時保留原本的底色。
  * Unity 對照：像 Canvas 最底層的 RawImage（AspectRatioFitter = EnvelopeParent）加幾張半透明 Image。
  */
-import { Color, Node, Sprite, SpriteFrame, UITransform, view } from 'cc';
+import { Color, Node, Rect, Sprite, SpriteFrame, UITransform, view } from 'cc';
 import type { MainLobbyBackdrop } from '../../core/systems/HallTheme';
 import { SolidBackground } from '../components/SolidBackground';
 import { loadSpriteFrameFromResources, parseHexRgb, type SpriteFrameLoader } from './LobbyHallThemeNodeView';
@@ -22,6 +22,30 @@ export function coverSize(image: Readonly<BackdropSize>, viewSize: Readonly<Back
     if (image.width <= 0 || image.height <= 0) return { width: viewSize.width, height: viewSize.height };
     const scale = Math.max(viewSize.width / image.width, viewSize.height / image.height);
     return { width: image.width * scale, height: image.height * scale };
+}
+
+/** 橫直共用的方形底圖：判定為方形的容許誤差（寬高比 1±2%） */
+const SQUARE_TOLERANCE = 0.02;
+
+export interface BandRect {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+}
+
+/**
+ * 方形底圖依視窗比例取「中央帶」：直屏取中間直帶、橫屏取中間橫帶（取最大、不放大）。
+ * 圖不是方形（寬高比不在 1±2%）或尺寸無效時回 null，沿用原本 cover。
+ */
+export function centerBandRect(image: Readonly<BackdropSize>, viewSize: Readonly<BackdropSize>): BandRect | null {
+    if (image.width <= 0 || image.height <= 0 || viewSize.width <= 0 || viewSize.height <= 0) return null;
+    if (Math.abs(image.width / image.height - 1) > SQUARE_TOLERANCE) return null;
+    const side = Math.min(image.width, image.height);
+    const viewAspect = viewSize.width / viewSize.height;
+    const width = viewAspect >= 1 ? side : side * viewAspect;
+    const height = viewAspect >= 1 ? side / viewAspect : side;
+    return { x: (image.width - width) / 2, y: (image.height - height) / 2, width, height };
 }
 
 /** 寬於設計尺寸時改用可見範圍，讓背景 cover 兩側，不留黑邊 */
@@ -70,8 +94,16 @@ export class LobbyBackdrop {
             if (this._requestedPath !== path || !frame) return;
             const sprite = this._art.getComponent(Sprite) ?? this._art.addComponent(Sprite);
             sprite.sizeMode = Sprite.SizeMode.CUSTOM;
-            sprite.spriteFrame = frame;
-            const size = coverSize(frameSizeOf(frame), this._resolvedView());
+            const viewSize = this._resolvedView();
+            const band = centerBandRect(frameSizeOf(frame), viewSize);
+            const clone = band ? (frame as { clone?: () => SpriteFrame }).clone?.() : undefined;
+            if (band && clone) {
+                clone.rect = new Rect(band.x, band.y, band.width, band.height);
+                sprite.spriteFrame = clone;
+            } else {
+                sprite.spriteFrame = frame;
+            }
+            const size = coverSize(band && clone ? { width: band.width, height: band.height } : frameSizeOf(frame), viewSize);
             (this._art.getComponent(UITransform) ?? this._art.addComponent(UITransform)).setContentSize(size.width, size.height);
             this._art.active = true;
         });

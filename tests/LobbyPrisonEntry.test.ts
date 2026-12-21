@@ -90,11 +90,12 @@ export function createLobbyPrisonEntrySuite(): TestSuite {
             for (const hidden of [undefined, new Set<LobbyActionId>(['prison'])]) {
                 const n = visibleCategoryItems(c, hidden).length;
                 const layout = computeSubMenuLayout(n);
-                const lastRight = layout.buttonLefts[n - 1] + SUB_MENU_BTN_W;
+                const bw = layout.buttonWidth ?? SUB_MENU_BTN_W;
+                const lastRight = layout.buttonLefts[n - 1] + bw;
                 assert.isTrue(lastRight + 16 <= layout.width, `${c.id} n=${n} 橫式按鈕超出面板`);
                 assert.isTrue(layout.width <= 1920, `${c.id} 橫式面板超出畫面`);
                 // 直式按鈕 192 寬（版面檔），左緣沿用同一份算式
-                assert.isTrue(layout.buttonLefts[n - 1] + 192 <= 1080, `${c.id} n=${n} 直式按鈕超出 1080`);
+                assert.isTrue(layout.buttonLefts[n - 1] + bw <= 1080, `${c.id} n=${n} 直式按鈕超出 1080`);
             }
         }
         const landscape = JSON.parse(readFileSync(join(ROOT, 'assets/resources/ui-spec/layouts/lobby-city-hub-main.json'), 'utf8'));

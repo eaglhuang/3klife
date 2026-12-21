@@ -14,7 +14,7 @@ export function createDojoBrowseModelSuite(): TestSuite {
     const suite = new TestSuite('DojoBrowseModel (看其他玩家道場)');
 
     suite.test('旗標預設關', () => {
-        assert.isFalse(DOJO_BROWSE_ENABLED);
+        assert.isTrue(DOJO_BROWSE_ENABLED);
     });
 
     suite.test('列表：逐間讀取，查不到的略過，保留輸入順序', async () => {

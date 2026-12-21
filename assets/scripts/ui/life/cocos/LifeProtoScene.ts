@@ -66,6 +66,7 @@ import { buildSnapshot, defaultStatesFromRoster } from '../../../core/life/LifeS
 import { DEFAULT_GENERIC_SCENE_LINES, DEFAULT_SKILL_SCENE_LINES, pickSceneLine } from '../../../core/life/LifeSceneLines';
 import type { LineGender } from '../../../core/life/LifeSceneLines';
 import { services } from '../../../core/managers/ServiceLoader';
+import { buildLineBubblePayload, emitLineBubble, STREET_REACTION_SFX } from '../StreetBubbleEvents';
 import { isApiFail } from '../../../shared/api/ApiProtocol';
 import type { WalletBalanceResult } from '../../../shared/api/ApiCommands';
 import type { EncounterSilverPort } from '../../../core/life/LifeEncounterSettlement';
@@ -1080,7 +1081,7 @@ export class LifeProtoScene extends Component {
                 onEnter: (id) => { this.enterScene(id); },
                 money: () => {
                     const session = services().session;
-                    return `${this.t('UI_SHOP_TAB_GOLD')} ${session.treasuryGold ?? '—'}\n${this.t('ui.resource.silver')} ${session.silverLedger.silverBalance()}`;
+                    return `${this.t('UI_SHOP_TAB_GOLD')} ${session.treasuryGold ?? session.gachaWalletSave?.gold ?? 0}\n${this.t('ui.resource.silver')} ${session.silverLedger.silverBalance()}`;
                 },
             }, () => undefined);
         });
@@ -1685,7 +1686,11 @@ export class LifeProtoScene extends Component {
 
     private applyGrabOutcome(a: Actor, o: GrabOutcome, x: number, y: number): void {
         const cfg = this.grabCfg();
-        const say = (who: Actor, line: string) => services().event.emit('SHOW_TOAST', { message: `${this.nameOf(who.id)}：${line}`, duration: 2.5 });
+        // 同時：頭上泡泡（事件匯流，街上 overlay 開著才看得到）＋原本的 toast＋反應音效
+        const say = (who: Actor, line: string) => {
+            services().event.emit('SHOW_TOAST', { message: `${this.nameOf(who.id)}：${line}`, duration: 2.5 });
+            emitLineBubble(buildLineBubblePayload(who.id, line, { sfx: STREET_REACTION_SFX }));
+        };
         const n = this.chatTaps.get(a.id) ?? 0;
         const home = () => { a.walker.x = this.grabOrigin.x; a.walker.y = this.grabOrigin.y; a.view.root.setPosition(a.walker.x, a.walker.y, 0); };
         const stay = () => { a.walker.x = x; a.walker.y = y - this.layout.headH * 0.6; a.view.root.setPosition(a.walker.x, a.walker.y, 0); };
@@ -1708,12 +1713,12 @@ export class LifeProtoScene extends Component {
             }
             case 'venue_refuse':
                 home();
-                say(a, this.grabLine(a, grabLineSituation(o), this.tr('life.grab.refuse', '這地方我不去，你們慢慢逛。')) ?? '');
+                say(a, this.grabLine(a, grabLineSituation(o), this.tr('life.grab.venue.refuse', '這地方我不去，你們慢慢逛。')) ?? '');
                 return;
             case 'venue_enter': {
                 stay();
                 // 互動表（life-grab-targets.json）：店的進店台詞 ID；沒有台詞時退回通用句
-                const enterKey = (lifeGrabTargetsJson as { venues: Record<string, { lineIds: { enter: string } }> }).venues[o.venueId]?.lineIds.enter ?? 'life.grab.enter';
+                const enterKey = (lifeGrabTargetsJson as { venues: Record<string, { lineIds: { enter: string } }> }).venues[o.venueId]?.lineIds.enter ?? 'life.grab.venue.enter';
                 const line = this.grabLine(a, grabLineSituation(o), this.tr(enterKey, '進去看看。')) ?? '';
                 say(a, line);
                 this.openVenueChoice(a, o.venueId);
@@ -1722,18 +1727,18 @@ export class LifeProtoScene extends Component {
             case 'venue_meet': {
                 stay();
                 const other = this.actors.find((t) => t.id === o.occupantId);
-                say(a, this.tr('life.grab.meet', '咦，你也在這兒。'));
+                say(a, this.tr('life.grab.venue.meet', '咦，你也在這兒。'));
                 if (other) this.flashActor(other);
                 return;
             }
             case 'item_look':
             case 'entrance_pass':
                 stay();
-                say(a, this.tr('life.grab.look', '這個啊，我看看。'));
+                say(a, this.tr('life.grab.item.look', '這個啊，我看看。'));
                 return;
             case 'busy_target':
                 home();
-                say(a, this.tr('life.grab.busy', '他正忙，改天再說。'));
+                say(a, this.tr('life.grab.general.busy', '他正忙，改天再說。'));
                 return;
             case 'none':
                 if (o.reason === 'no_target') { stay(); say(a, this.grabLine(a, grabLineSituation(o), this.tr('life.grab.nothing', '放在這兒了。')) ?? ''); return; }
@@ -2219,7 +2224,7 @@ export class LifeProtoScene extends Component {
         const session = services().session;
         const shop = sceneId === GROCERY_SCENE_ID;
         const port = this.groceryWalletPort();
-        const gold = shop ? port.balance('gold') : session.treasuryGold;
+        const gold = shop ? port.balance('gold') : (session.treasuryGold ?? session.gachaWalletSave?.gold ?? 0);
         const silver = shop ? port.balance('silver') : session.silverLedger.silverBalance();
         const season = ['spring', 'summer', 'autumn', 'winter'].indexOf(seasonOfQuarter(this.quarter)) + 1;
         const place = this.t(street ? 'life.sign.mkt_street' : `life.scene.${sceneId}`);
@@ -2227,7 +2232,7 @@ export class LifeProtoScene extends Component {
             back: `‹ ${this.t(street ? 'life.street_entry.back' : 'life.practice.backToStreet')}`,
             title: `${(cityNameJson as { name: string }).name}・${place}`,
             subtitle: `${this.t('ui.season.display', String(session.gameTime.currentYear), this.t(`life.panel.season.${season}`))}　${this.t(`life.panel.slot.${slotOfSeq(this.slotSeq) - 1}`)}`,
-            money: `${this.t('UI_SHOP_TAB_GOLD')} ${gold ?? '—'}　　${this.t('ui.resource.silver')} ${silver}`,
+            money: `${this.t('UI_SHOP_TAB_GOLD')} ${gold}　　${this.t('ui.resource.silver')} ${silver}`,
         });
     }
 

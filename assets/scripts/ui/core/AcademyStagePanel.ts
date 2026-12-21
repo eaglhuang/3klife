@@ -14,6 +14,8 @@ import type { IAcademyTrainFx } from '../../core/systems/nurture/AcademyCoursePl
 import { STAGE_MENTOR_SLOTS, type StageCourseModel, type StageModel } from './AcademyStageView';
 import { ACADEMY_PARCHMENT_PALETTE as PAPER } from './AcademyUiTheme';
 import { AcademyRadarDraw } from './AcademyRadarDraw';
+import { toggleAcademyHelp } from './AcademyHelpButton';
+import type { AcademyIconGroup } from './AcademyIconMap';
 import { childGraphics, childLabel, childNode, childSprite, colorOf, fxFrame, hueColor, opacityOf, STAGE_COLORS } from './AcademyStageNodes';
 
 const { ccclass } = _decorator;
@@ -23,6 +25,8 @@ export interface AcademyStageArt {
     portrait(childId: string): Promise<SpriteFrame | null>;
     /** 教官頭像 */
     avatar(mentorId: string): Promise<SpriteFrame | null>;
+    /** 學府圖示（對照表見 academy-icon-map.json）；缺圖回 null，畫面保留文字 */
+    icon?(group: AcademyIconGroup, key: string): Promise<SpriteFrame | null>;
 }
 
 export interface AcademyStageBinder {
@@ -69,6 +73,9 @@ export class AcademyStagePanel extends Component {
     private _radarKey = '';
     /** 訓練後五維「+N」的顯示板（槽位一次建好，倒數 1.2 秒後自動隱藏） */
     private readonly _delta = new AcademyStatDeltaBoard();
+    /** 「？說明鈕」是否展開；由面板自己持有，重繪（每回合 render）不會把它收起來 */
+    private _helpOpen = false;
+    private _helpPanel: Node | null = null;
 
     public bind(binder: AcademyStageBinder, art: AcademyStageArt, model: StageModel): void {
         this._binder = binder;
@@ -126,6 +133,63 @@ export class AcademyStagePanel extends Component {
         this._drawRadar(model);
         for (const course of model.courses) this._drawCourse(course);
         this._drawHint(model);
+        this._drawHelp(model);
+    }
+
+    /**
+     * 「？說明鈕」：掛在五維面板右上角；點一下展開說明覆蓋層，再點或點覆蓋層收起。
+     * 文字走 model.help（i18n 鍵解析後的字串），本檔不寫死任何中文。
+     */
+    private _drawHelp(model: StageModel): void {
+        const host = this._box('acStatPanel');
+        if (!host) return;
+        const { w, h } = host;
+
+        const panelW = w * 0.92;
+        const panelH = h * 0.62;
+        const overlay = childNode(host.node, 'AcHelpPanel', panelW, panelH);
+        overlay.setPosition(0, -h * 0.08, 0);
+        const backing = childGraphics(overlay, 'HelpBacking');
+        backing.node.setSiblingIndex(0);
+        this._frame(backing, panelW, panelH, PAPER.panelInner, PAPER.edgeTan, 3, 14);
+        const title = childLabel(overlay, 'HelpTitle', 34, PAPER.inkBrown, panelW * 0.9, true, null);
+        title.string = model.help.title;
+        title.node.setPosition(0, panelH / 2 - 44, 0);
+        const body = childLabel(overlay, 'HelpBody', 28, PAPER.inkBrown, panelW * 0.86, false, null);
+        body.string = model.help.body;
+        body.enableWrapText = true;
+        body.overflow = Label.Overflow.SHRINK;
+        body.horizontalAlign = Label.HorizontalAlign.LEFT;
+        body.node.getComponent(UITransform)!.setContentSize(panelW * 0.86, panelH * 0.7);
+        body.node.setPosition(0, -panelH * 0.06, 0);
+        if (!(overlay as Node & { __helpTap?: boolean }).__helpTap) {
+            (overlay as Node & { __helpTap?: boolean }).__helpTap = true;
+            // 點說明覆蓋層本身也收起
+            overlay.on(Node.EventType.TOUCH_END, (): void => this._toggleHelp());
+        }
+        this._helpPanel = overlay;
+        overlay.active = this._helpOpen;
+
+        const button = childNode(host.node, 'AcHelpBtn', 64, 64);
+        button.setPosition(w / 2 - 44, h / 2 - 44, 0);
+        const ring = childGraphics(button, 'HelpBacking');
+        ring.node.setSiblingIndex(0);
+        this._frame(ring, 64, 64, PAPER.panelInner, '#B8A07A', 3, 32);
+        const mark = childLabel(button, 'HelpMark', 40, PAPER.inkBrown, 64, true, null);
+        mark.string = model.help.buttonLabel;
+        mark.node.setPosition(0, 0, 0);
+        if (!(button as Node & { __helpTap?: boolean }).__helpTap) {
+            (button as Node & { __helpTap?: boolean }).__helpTap = true;
+            button.on(Node.EventType.TOUCH_END, (): void => this._toggleHelp());
+        }
+        // 按鈕與覆蓋層永遠排在五維面板子節點最上層
+        overlay.setSiblingIndex(host.node.children.length - 1);
+        button.setSiblingIndex(host.node.children.length - 1);
+    }
+
+    private _toggleHelp(): void {
+        this._helpOpen = toggleAcademyHelp(this._helpOpen ? 'stage' : null, 'stage') !== null;
+        if (this._helpPanel?.isValid) this._helpPanel.active = this._helpOpen;
     }
 
     private _frame(g: Graphics, w: number, h: number, fill: string, edge: string, edgeWidth = 3, radius = 14): void {
@@ -181,7 +245,8 @@ export class AcademyStagePanel extends Component {
         g.clear();
         const slot = box.w / MOOD_ORDER.length;
         MOOD_ORDER.forEach((id, i) => {
-            const on = id === model.moodId;
+            // 不調檔同時涵蓋 LOW 與 VERY_LOW（版面只有四顆膠囊）
+            const on = id === model.moodId || (id === 'LOW' && model.moodId === 'VERY_LOW');
             const w = slot - 8;
             const x = -box.w / 2 + slot * i + 4;
             g.fillColor = colorOf(on ? PAPER.jadeGreen : PAPER.panelInner);
@@ -191,8 +256,29 @@ export class AcademyStagePanel extends Component {
             g.lineWidth = 2;
             g.roundRect(x, -box.h / 2, w, box.h, box.h / 2);
             g.stroke();
-            const label = this._binder?.getNode(`acMoodChip_${id}`)?.getComponent(Label);
+            const label = this._binder?.getNode(`acMoodChip_${id}`)?.getComponent(Label) ?? null;
             if (label) label.color = colorOf(on ? '#FFFFFF' : '#8A7150');
+            this._drawMoodFace(box.node, id, x + w / 2, w, box.h, on, label);
+        });
+    }
+
+    /**
+     * 心情臉譜（以圖為主）：每顆膠囊中央放一張臉譜，目前檔全亮、其餘半透明。
+     * 圖載入成功才隱藏該顆文字；缺圖或尚未載入時保留文字佔位。節點依名稱重用。
+     */
+    private _drawMoodFace(parent: Node, id: string, cx: number, w: number, h: number, on: boolean, label: Label | null): void {
+        const size = Math.min(w, h) - 6;
+        const sprite = childSprite(parent, `MoodFace_${id}`, null, size, size);
+        sprite.node.setPosition(cx, 0, 0);
+        sprite.color = colorOf('#FFFFFF', on ? 255 : 110);
+        const tagged = sprite.node as Node & { __moodKey?: string };
+        if (tagged.__moodKey === id) return;
+        tagged.__moodKey = id;
+        sprite.spriteFrame = null;
+        void this._art?.icon?.('mood', id)?.then((frame) => {
+            if (!frame || !sprite.isValid || tagged.__moodKey !== id) return;
+            sprite.spriteFrame = frame;
+            if (label) label.node.active = false;
         });
     }
 
@@ -274,6 +360,7 @@ export class AcademyStagePanel extends Component {
             select.stroke();
         }
 
+        this._drawCourseIcon(node, course, w, h);
         const size = Math.min(78, (w - 24) / STAGE_MENTOR_SLOTS - 6);
         const shown = course.mentors.length;
         for (let i = 0; i < STAGE_MENTOR_SLOTS; i++) {
@@ -293,6 +380,25 @@ export class AcademyStagePanel extends Component {
             course.failLevel === 'danger' ? '#B02A2A' : course.failLevel === 'warn' ? '#9A6A00' : '#2F7A52',
             0, -h * 0.41, w - 16);
         put('CourseRainbow', course.rainbowText, 26, '#C77700', -w / 2 + 34, h * 0.43, 60);
+    }
+
+    /**
+     * 訓練卡圖示（卡 A 缺口 2）：卡片上方置中。圖未載入或缺檔時節點留空，文字照常顯示（佔位）。
+     * 節點依名稱重用；同一張卡的圖只請求一次，卡換了課程才重載。
+     */
+    private _drawCourseIcon(node: Node, course: StageCourseModel, w: number, h: number): void {
+        const size = Math.min(w * 0.4, h * 0.2);
+        const sprite = childSprite(node, 'CourseIcon', null, size, size);
+        sprite.node.setPosition(0, h * 0.34, 0);
+        const tagged = sprite.node as Node & { __iconKey?: string };
+        const key = String(course.stat);
+        if (tagged.__iconKey === key) return;
+        tagged.__iconKey = key;
+        sprite.spriteFrame = null;
+        void this._art?.icon?.('training', key)?.then((frame) => {
+            if (!frame || !sprite.isValid || tagged.__iconKey !== key) return;
+            sprite.spriteFrame = frame;
+        });
     }
 
     /** 按下縮小、放開還原；每個按鈕節點只掛一次 */

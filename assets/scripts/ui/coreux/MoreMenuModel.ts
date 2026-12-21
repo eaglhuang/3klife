@@ -3,7 +3,7 @@
 import type { TournamentStatus } from '../../core/systems/TournamentLocal';
 import type { MoreMenuT, MoreMenuTextKey } from './MoreMenuText';
 
-export type MoreMenuItemId = 'domestic' | 'recruitHall' | 'governorHall' | 'sandtable' | 'prison'
+export type MoreMenuItemId = 'domestic' | 'recruitHall' | 'governorHall' | 'sandtable' | 'outing' | 'prison'
     | 'dailyReport' | 'honorWall' | 'rankingBoard' | 'lordsBoard' | 'clan' | 'battleReview'
     | 'settings' | 'tournament';
 
@@ -33,14 +33,14 @@ export interface MoreMenuView { resources: string; groups: MoreMenuGroup[] }
 
 const TITLE: Readonly<Record<MoreMenuItemId, MoreMenuTextKey>> = {
     domestic: 'ui.portrait.menu.item.domestic', recruitHall: 'ui.portrait.menu.item.recruitHall', governorHall: 'ui.portrait.menu.item.governorHall',
-    sandtable: 'ui.portrait.menu.item.sandtable', prison: 'prison.title',
+    sandtable: 'ui.portrait.menu.item.sandtable', outing: 'ui.portrait.menu.item.outing', prison: 'prison.title',
     dailyReport: 'ui.portrait.menu.item.dailyReport', honorWall: 'ui.portrait.menu.item.honorWall', rankingBoard: 'ui.portrait.menu.item.rankingBoard',
     lordsBoard: 'ui.lords.title', clan: 'ui.more.item.dojo', battleReview: 'battle.review.title',
     settings: 'ui.portrait.menu.item.settings', tournament: 'ui.more.item.tournament',
 };
 
 const GROUPS: ReadonlyArray<{ title: MoreMenuTextKey; items: readonly MoreMenuItemId[] }> = [
-    { title: 'ui.portrait.menu.group.domestic', items: ['domestic', 'recruitHall', 'governorHall', 'sandtable', 'prison'] },
+    { title: 'ui.portrait.menu.group.domestic', items: ['domestic', 'recruitHall', 'governorHall', 'sandtable', 'outing', 'prison'] },
     { title: 'ui.portrait.menu.group.records', items: ['dailyReport', 'honorWall', 'rankingBoard', 'lordsBoard', 'clan', 'battleReview'] },
     { title: 'ui.more.group.other', items: ['settings', 'tournament'] },
 ];
