@@ -3,6 +3,7 @@
  */
 import { TestSuite, assert } from './TestRunner';
 import { StreetNeedBook, pickNeedVenue, DEFAULT_STREET_NEED, NEED_KEYS } from '../assets/scripts/ui/life/StreetNeedBook';
+import { needLabel, NEED_LABEL_FALLBACK_ZH } from '../assets/scripts/ui/life/cocos/StreetNeedLabel';
 import type { StreetNeedConfig } from '../assets/scripts/ui/life/StreetNeedBook';
 
 const CFG: StreetNeedConfig = {
@@ -15,10 +16,11 @@ const CFG: StreetNeedConfig = {
     needScenes: {
         hunger: ['mkt_grocery', 'mkt_tavern'],
         sleep: ['mkt_inn'],
-        fun: ['mkt_teahouse'],
+        fun: ['mkt_bookshop'],
         social: ['mkt_guild'],
     },
     icons: { hunger: 'h', sleep: 's', fun: 'f', social: 'c' },
+    labelKeys: { hunger: 'k.h', sleep: 'k.s', fun: 'k.f', social: 'k.c' },
 };
 
 export function createStreetNeedBookSuite(): TestSuite {
@@ -108,6 +110,26 @@ export function createStreetNeedBookSuite(): TestSuite {
     suite.test('pickNeedVenue：無對應店（或 availableKeys 皆不含）回 undefined', () => {
         assert.equals(undefined, pickNeedVenue('sleep', ['mkt_street'], () => 0.5, CFG));
         assert.equals(undefined, pickNeedVenue('social', [], () => 0.5, CFG));
+    });
+
+    suite.test('志向（fun）：低於門檻時只挑出征／讀書類場所（預設設定：書肆、傭兵公會）', () => {
+        const fun = [...DEFAULT_STREET_NEED.needScenes.fun].sort();
+        assert.equals('mkt_bookshop,mkt_guild', fun.join(','));
+        const all = ['mkt_bookshop', 'mkt_guild', 'mkt_teahouse', 'mkt_street'];
+        assert.equals('mkt_bookshop', pickNeedVenue('fun', all, () => 0, DEFAULT_STREET_NEED));
+        assert.equals('mkt_guild', pickNeedVenue('fun', all, () => 0.99, DEFAULT_STREET_NEED));
+        assert.equals(undefined, pickNeedVenue('fun', ['mkt_teahouse', 'mkt_street'], () => 0.5, DEFAULT_STREET_NEED));
+    });
+
+    suite.test('顯示名稱：四需求都有 i18n 鍵；查無譯文時退回中文後備', () => {
+        for (const k of NEED_KEYS) assert.isTrue(!!DEFAULT_STREET_NEED.labelKeys[k]);
+        const miss = (key: string) => key;
+        assert.equals('飽食', needLabel(miss, DEFAULT_STREET_NEED.labelKeys.hunger, 'hunger'));
+        assert.equals('精力', needLabel(miss, DEFAULT_STREET_NEED.labelKeys.sleep, 'sleep'));
+        assert.equals('名望', needLabel(miss, DEFAULT_STREET_NEED.labelKeys.social, 'social'));
+        assert.equals('志向', needLabel(miss, DEFAULT_STREET_NEED.labelKeys.fun, 'fun'));
+        assert.equals('譯文', needLabel(() => '譯文', 'k', 'fun'));
+        assert.equals(NEED_LABEL_FALLBACK_ZH.fun, '志向');
     });
 
     suite.test('pickNeedVenue：使用預設設定時，各需求的店都在對應清單內', () => {

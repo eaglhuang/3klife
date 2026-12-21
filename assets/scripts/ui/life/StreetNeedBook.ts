@@ -1,5 +1,5 @@
 /**
- * StreetNeedBook.ts — 市井大街武將四需求（飢／睏／樂／交）0..100，隨時段衰減；低於門檻時挑對應店（純邏輯，不依賴 cc）
+ * StreetNeedBook.ts — 市井大街武將四需求（飽食／精力／名望／志向；內部 id 仍為 hunger/sleep/social/fun）0..100，隨時段衰減；低於門檻時挑對應店（純邏輯，不依賴 cc）
  *
  * 職責：需求值帳本（記憶體）、時段衰減、進店回升、挑最低需求、依需求挑店。
  * 不負責：存檔（需求值不進存檔）、頭上圖示繪製（StreetQHeadProto 讀 lowest）。
@@ -20,6 +20,8 @@ export interface StreetNeedConfig {
     decayPerSlot: Record<NeedKey, number>;
     needScenes: Record<NeedKey, string[]>;
     icons: Record<NeedKey, string>;
+    /** 顯示名稱的 i18n 鍵（中文後備在 cocos/ 層） */
+    labelKeys: Record<NeedKey, string>;
 }
 
 export const DEFAULT_STREET_NEED: StreetNeedConfig = needData as unknown as StreetNeedConfig;
