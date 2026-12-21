@@ -16,6 +16,7 @@ export const MORE_MENU_TEXT = Object.freeze({
     'ui.portrait.menu.item.recruitHall': '招賢館',
     'ui.portrait.menu.item.governorHall': '太守府',
     'ui.portrait.menu.item.sandtable': '天下沙盤',
+    'ui.portrait.menu.item.outing': '出巡',
     'ui.portrait.menu.item.dailyReport': '日報',
     'ui.portrait.menu.item.honorWall': '榮譽牆',
     'ui.portrait.menu.item.rankingBoard': '風雲榜',

@@ -126,6 +126,13 @@
       "screen": "more",
       "maxWidth": 12,
       "note": "大廳「更多」整頁的入口名稱或下面一行小字；白話"
+    },
+    {
+      "key": "ui.portrait.menu.item.outing",
+      "zhTW": "出巡",
+      "screen": "more",
+      "maxWidth": 9,
+      "note": "大廳「更多」的出巡入口（PROG-2-12584）；與大廳底欄「出征→出巡」同名"
     }
   ]
 }

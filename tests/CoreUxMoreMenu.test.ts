@@ -25,7 +25,7 @@ export function createCoreUxMoreMenuSuite(): TestSuite {
 
     suite.test('三組與順序；世家總覽改叫道場總覽；沒抓過人就沒有監獄', () => {
         const v = moreMenuView(source(fake()), t);
-        assert.equals('內政:內政,招賢館,太守府,天下沙盤,監獄|紀錄:日報,榮譽牆,風雲榜,諸侯榜,道場總覽,戰報|其他:設定,名將挑戰賽', v.groups.map((g) => `${g.title}:${g.items.map((i) => i.title).join(',')}`).join('|'));
+        assert.equals('內政:內政,招賢館,太守府,天下沙盤,出巡,監獄|紀錄:日報,榮譽牆,風雲榜,諸侯榜,道場總覽,戰報|其他:設定,名將挑戰賽', v.groups.map((g) => `${g.title}:${g.items.map((i) => i.title).join(',')}`).join('|'));
         assert.equals('銀兩 600　兵 3,000', v.resources);
         assert.equals(undefined, item(source(fake(), { prison: { visible: false, dot: true } }), 'prison'));
     });
