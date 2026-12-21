@@ -1,0 +1,91 @@
+{
+  "character": "孫魯育",
+  "character_id": "sun-lu-yu",
+  "status": "孫魯育四件組候選已備齊，待PM整組審核",
+  "bodyReference": "artwork/general-art-library/standing/diao_chan__貂蟬__standing_0005.png",
+  "sourceStanding": "artwork/general-art-library/standing/sun_lu_yu__孫魯育__standing_0002.png",
+  "sets": [
+    {
+      "set": "fullbody",
+      "path": "artwork/general-art-library/standing/sun_lu_yu__孫魯育__standing_0002.png",
+      "size": "1024x1536",
+      "status": "existing-integrated"
+    },
+    {
+      "set": "story_halfbody",
+      "path": "artwork/temp/2026-12-21-sun-lu-yu-four-piece/sun_lu_yu__孫魯育__story_halfbody_candidate_0003.png",
+      "size": "720x960",
+      "status": "local-candidate; waist-lower-edge crop; 125px and 250px visual checks passed; ready for quartet review",
+      "source": "standing_0002 crop-only; source x=212,y=0,w=600,h=620, scaled uniformly to 720x744 and top-aligned on transparent 720x960 canvas",
+      "cropRect": [
+        212,
+        0,
+        600,
+        620
+      ]
+    },
+    {
+      "set": "avatar",
+      "path": "artwork/temp/2026-12-21-sun-lu-yu-four-piece/sun_lu_yu__孫魯育__small_avatar_candidate_0006.png",
+      "size": "256x256",
+      "status": "local-candidate; PM head-height rule pass at 65.1%; 125px visual check; hold for quartet review",
+      "sourceStandingVersion": "0002",
+      "cropRect": [
+        390,
+        0,
+        315,
+        280
+      ],
+      "cropNotes": "From approved standing_0002 crop-only. Source crop x=390,y=0,w=315,h=280; uniform scale 256/315; positioned x=36,y=6 on 256x256 transparent canvas. Hair-top to chin y≈19..186 (167/256=65.2%). Brush excluded, shoulder line retained; head ornaments may be cropped per PM ruling."
+    },
+    {
+      "set": "chibi_fullbody",
+      "path": "artwork/temp/2026-12-21-sun-lu-yu-four-piece/sun_lu_yu__孫魯育__chibi_full_candidate_0002.png",
+      "size": "208x512",
+      "status": "PM-approved review18b",
+      "alpha": true,
+      "source": "image_gen: integrated standing_0002 + Diao Chan standing_0005 body-proportion reference + user-approved chibi proportion/angle reference"
+    }
+  ],
+  "reviewNotes": [
+    "身材曲線只參照貂蟬 standing_0005，不借用臉、髮型、服裝、配色或姿勢。",
+    "故事半身候選0001落到大腿並截住側邊下垂手。候選0003從已整合母圖純裁切至腰下沿，保留原臉、紅米色衣裝與左手筆具；125px和250px確認頭、筆、腰線完整，側邊手不再被截。",
+    "Story halfbody candidate0003 verified 720x960 RGBA; crop source x=212,y=0,w=600,h=620, scaled to 720x744 with 216 transparent rows below.",
+    "Q版保留原髮型、紅米色長袍與手勢；頭身比例和側身朝前角度依使用者核准樣本。125px縮圖確認頭到鞋完整。",
+    "既有256x256頭像仍標記review-pending。",
+    "本次候選留在artwork/temp，未移入正式美術區。",
+    "Q版候選0001 alpha bbox [0,0,208,512] touched all canvas edges. Candidate0002 uniformly scaled to 480px tall and centered; bbox [6,16,201,496]. At 125px, hair ornament, sleeves and shoes remain fully visible with margins.",
+    "PM review18b: PM-approved review18b (sun_lu_yu__孫魯育__chibi_full_candidate_0002.png).",
+    "PM review18b: PM-approved review18b (sun_lu_yu__孫魯育__chibi_full_candidate_0002.png).",
+    "小頭像候選0003由 standing_0002 純裁切：完整頭飾輪廓留邊，頭高70.6%，臉高48.9%，雙肩可見且臉置中；工具幾何檢查通過，250px檢視確認髮飾與髮髻未貼邊。候選仍在 artwork/temp，等待四件組一起送PM審核。",
+    "PM mailbox ruling 2026-12-21: measure hair-top to chin only, 60–70%; face height is not a blocker and ornaments may crop. Small avatar candidate0006 uses this standard: y≈19 to186 (65.2%); 125px view confirms brush excluded and shoulders retained."
+  ],
+  "nextAction": "PM review the four-piece set together; no assets have been moved into formal art paths.",
+  "review18b": {
+    "status": "PM-approved review18b",
+    "candidate": "sun_lu_yu__孫魯育__chibi_full_candidate_0002.png",
+    "date": "2026-12-23"
+  },
+  "assetList": [
+    {
+      "path": "artwork/general-art-library/standing/sun_lu_yu__孫魯育__standing_0002.png",
+      "set": "全身立繪",
+      "general": "孫魯育"
+    },
+    {
+      "path": "artwork/temp/2026-12-21-sun-lu-yu-four-piece/sun_lu_yu__孫魯育__story_halfbody_candidate_0003.png",
+      "set": "劇情半身",
+      "general": "孫魯育"
+    },
+    {
+      "path": "artwork/temp/2026-12-21-sun-lu-yu-four-piece/sun_lu_yu__孫魯育__small_avatar_candidate_0006.png",
+      "set": "頭像",
+      "general": "孫魯育"
+    },
+    {
+      "path": "artwork/temp/2026-12-21-sun-lu-yu-four-piece/sun_lu_yu__孫魯育__chibi_full_candidate_0002.png",
+      "set": "Q版全身",
+      "general": "孫魯育"
+    }
+  ]
+}
