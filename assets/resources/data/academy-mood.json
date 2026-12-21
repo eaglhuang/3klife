@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "_note": "學府五段心情（PROG-2-12602，總PM 12/21 裁定）。以現有 0~100 心情數值映射五段，不改存檔欄位。stageMinMood 對齊 academy-growth-rules.json 檔位 10/30/60/80；stageAnchorMood 是『以段加減』後落到的目標心情（各段中點）。banquet.cost 為暫定值：現有學府資料沒有宴會價，待 PM 或經濟線提供後替換。",
+  "stageIds": ["VERY_BAD", "BAD", "NORMAL", "GOOD", "VERY_GOOD"],
+  "stageLabels": ["極差", "差", "普通", "好", "極好"],
+  "stageMinMood": [0, 10, 30, 60, 80],
+  "stageAnchorMood": [5, 20, 45, 70, 90],
+  "trainSuccessModPct": [-20, -10, 0, 10, 20],
+  "injuryChanceMul": [2, 1.5, 1, 1, 1],
+  "normalStage": 2,
+  "idleRecoverStages": 1,
+  "activities": {
+    "OUTING": { "stageDelta": 1, "cost": 0 },
+    "LISTEN_OPERA": { "stageDelta": 1, "cost": 0 },
+    "BANQUET": { "stageDelta": 2, "cost": 300 }
+  },
+  "trainFailStageDelta": -1
+}
