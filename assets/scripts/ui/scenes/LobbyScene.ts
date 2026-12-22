@@ -207,6 +207,7 @@ import { dispatchClickMessage, dispatchSettleToast } from '../../core/systems/Di
 
 /** 倉庫擴容費用：規格（doc_spec_0017）只寫「付費或任務解鎖」，暫定每次 5000 黃金 */
 import type { SeasonAdvancedPayload } from '../../core/managers/GameSession';
+import { peekSeasonWorldNews } from '../../core/world/SeasonWorldNews';
 import { bloodlineBirthLines } from '../../core/systems/BloodlineBirthLines';
 import type { DiscoveryGain } from '../../core/systems/DiscoveryProgress';
 import { discoveryPhaseUnlockLines } from '../../core/systems/DiscoveryProgress';
@@ -7889,6 +7890,7 @@ export class LobbyScene extends Component {
                 // 主將優先，其次成年武將，最後連少年（開局只有幼苗）也行：小報一定有人吐槽
                 fallbackRoasterIds: [session.leadGeneralId ?? '', ...after.filter(isAdult).map((g) => g.id), ...after.filter((g) => g.status !== 'dead' && !(g as { isMentorCard?: boolean }).isMentorCard).map((g) => g.id)],
                 rosterIds,
+                worldNews: peekSeasonWorldNews(session.clanUuid, advance.previous.totalSeasonsElapsed),
             });
             const t = (key: string): string => services().i18n.t(key);
             const roaster = after.find((g) => g.id === issue.roasterId);
