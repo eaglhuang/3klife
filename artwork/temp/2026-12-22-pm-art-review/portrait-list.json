@@ -32,7 +32,7 @@
       "character": "卞夫人",
       "set": "全身立繪",
       "path": "artwork/temp/2026-12-22-pm-art-review/bian_fu_ren__卞夫人__standing_candidate_0001.png",
-      "status": "PM審核候選"
+      "status": "使用者已通過，待PM審核"
     },
     {
       "character": "卞夫人",
@@ -221,10 +221,10 @@
       "status": "PM審核候選"
     },
     {
-      "character": "",
-      "set": "未知",
+      "character": "待指派",
+      "set": "Q版全身",
       "path": "artwork/temp/2026-12-22-pm-art-review/unassigned__chibi_full_candidate_0001.png",
-      "status": "PM審核候選"
+      "status": "使用者已通過，待指派角色與PM審核"
     },
     {
       "character": "王夫人",
@@ -308,7 +308,7 @@
       "character": "張昌蒲",
       "set": "頭像",
       "path": "artwork/temp/2026-12-22-pm-art-review/zhang_chang_pu__張昌蒲__avatar_candidate_0005.png",
-      "status": "PM審核候選"
+      "status": "舊候選，待PM判定"
     },
     {
       "character": "張昌蒲",
