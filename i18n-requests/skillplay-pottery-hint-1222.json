@@ -1,0 +1,12 @@
+{
+  "task": "PROG-2-12013",
+  "requests": [
+    {
+      "key": "life.play.pottery.hint2",
+      "zhTW": "按住拉坯往上拉；坯身歪過頭就拉不動，要點「左扶」「右扶」扶正，歪太久會垮。",
+      "screen": "life",
+      "maxWidth": 60,
+      "note": "生活技能玩法 pottery 的操作說明；規則改了，取代舊鍵 life.play.pottery.hint。"
+    }
+  ]
+}

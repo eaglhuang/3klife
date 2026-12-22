@@ -5,14 +5,16 @@
  * 歪太久坯會垮掉，拉到目標高度且歪得少才算成功。
  * 專屬變化：每局隨機花瓶樣式（細頸高瓶、圓肚矮罐），目標高度不同。
  */
+import tuning from '../../../../../resources/data/skill-play-pottery.json';
 import type { ArtPart, PartState, PlayControl, PlayResult, PlayView, SkillPlayDef, SkillPlayEntry, SkillPlayInstance } from '../SkillPlayTypes';
 import { clamp } from '../SkillPlayTypes';
 
-export const POT_PULL_PER_SEC = 0.14;
-export const POT_NUDGE = 0.15;
-export const POT_WOBBLE_LIMIT = 0.35;
-export const POT_COLLAPSE_SEC = 4;
-export const POT_OK_SEC = 2;
+export const POT_PULL_PER_SEC: number = tuning.pullPerSec;
+export const POT_NUDGE: number = tuning.nudge;
+export const POT_WOBBLE_LIMIT: number = tuning.wobbleLimit;
+export const POT_COLLAPSE_SEC: number = tuning.collapseSec;
+export const POT_OK_SEC: number = tuning.okSec;
+export const POT_DRAW_SEC: number = tuning.drawSec;
 
 export const POT_STYLES = [
     { id: 'tall', target: 0.9 },
@@ -23,7 +25,7 @@ export const POT_STYLES = [
 export function potterySetup(rng: () => number): { styleId: string; target: number; phase: number; drift: number } {
     const s = POT_STYLES[Math.floor(rng() * POT_STYLES.length) % POT_STYLES.length];
     const phase = rng() * Math.PI * 2;
-    const drift = 0.15 + rng() * 0.1;
+    const drift = tuning.driftBase + rng() * tuning.driftVary;
     return { styleId: s.id, target: s.target, phase, drift };
 }
 
@@ -42,7 +44,7 @@ const controls: PlayControl[] = [
 ];
 
 export const POT_DEF: SkillPlayDef = {
-    skillId: 'pottery', nameKey: 'life.play.pottery.name', hintKey: 'life.play.pottery.hint',
+    skillId: 'pottery', nameKey: 'life.play.pottery.name', hintKey: 'life.play.pottery.hint2',
     coreOp: '按住拉高泥團，左右點調整保持坯身對稱',
     twist: '每局隨機花瓶樣式（細頸高瓶、圓肚矮罐）；轉速忽快忽慢，坯身會慢慢歪',
     expGame: 'tea', durationSec: 30, art, controls,
@@ -75,9 +77,13 @@ class PotteryInstance implements SkillPlayInstance {
         if (this.done || !(dt > 0)) return;
         this.t += dt;
         const sp = this.speed();
-        this.lean = clamp(this.lean + this.drift * Math.sin(0.9 * this.t + this.phase) * sp * dt, -1, 1);
-        if (Math.abs(this.lean) > POT_WOBBLE_LIMIT) this.wobble += dt;
-        if (this.pulling) this.height = clamp(this.height + POT_PULL_PER_SEC * sp * dt, 0, 1.2);
+        // 泥坯越高越不穩；拉坯時歪得更快；一直往同一邊歪（不是來回晃），不扶就越歪越遠
+        const grow = 1 + tuning.driftGrow * this.height + (this.pulling ? tuning.pullTilt : 0);
+        this.lean = clamp(this.lean + this.drift * (Math.sin(0.9 * this.t + this.phase) + tuning.bias) * sp * grow * dt, -1, 1);
+        const wobbly = Math.abs(this.lean) > POT_WOBBLE_LIMIT;
+        if (wobbly) this.wobble += dt;
+        // 坯身歪過頭時泥會打滑，拉不起來；要先扶正
+        if (this.pulling && !wobbly) this.height = clamp(this.height + POT_PULL_PER_SEC * sp * dt, 0, 1.2);
         if (this.wobble >= POT_COLLAPSE_SEC) { this.finish('collapse'); return; }
         if (this.height >= this.target) { this.finish('done'); return; }
         if (this.t >= POT_DEF.durationSec) this.finish('timeout');
@@ -93,7 +99,7 @@ class PotteryInstance implements SkillPlayInstance {
 
     private finish(why: string): void {
         let outcome: PlayResult['outcome'] = 'fail';
-        if (why === 'done') outcome = this.wobble < POT_OK_SEC ? 'success' : 'draw';
+        if (why === 'done') outcome = this.wobble < POT_OK_SEC ? 'success' : this.wobble < POT_DRAW_SEC ? 'draw' : 'fail';
         this.done = { outcome, bonusRatio: clamp(this.height / this.target - this.wobble / POT_COLLAPSE_SEC, 0, 1), endedBy: why };
     }
 
