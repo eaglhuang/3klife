@@ -61,7 +61,7 @@ export const LOBBY_PANEL_NODE_NAMES: ReadonlySet<string> = new Set([
     'RivalDiplomacyHost', 'SageOracleHost', 'SandtableTerritoryComposite', 'ScoutPanelHost', 'SeasonChronicleHost',
     'SeasonEventHost', 'SeasonPassHost', 'SeasonReportComposite', 'ShopMainHost', 'SpiritCardDetailHost',
     'SpiritCodexHost', 'SpiritFamilyOverviewHost', 'TournamentHost', 'UltimateCodexHost', 'WarehouseHost',
-    'WishAltarHost', 'YearEndCeremonyHost', 'YearReportHost', 'YouthPickHost',
+    'WishAltarHost', 'WorldMapPanel', 'YearEndCeremonyHost', 'YearReportHost', 'YouthPickHost',
 ]);
 
 /** 大廳本體與常駐元件：不算面板，開著時目標卡照常顯示 */
