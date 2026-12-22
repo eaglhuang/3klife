@@ -9,12 +9,16 @@ import { utils, primitives, view } from "cc";
 import {
     type BoardViewTransform,
     backgroundNeedsMirror,
+    backgroundSideShadeAlpha,
     computeBackgroundMeshScale,
     computeBackgroundTilingOffset,
     computeBackgroundWideFactor,
 } from "../../core/systems/BattleBoardView";
 
 const { ccclass } = _decorator;
+
+/** 暗漸層貼圖寬度（像素） */
+const SHADE_TEX_W = 256;
 
 /** scene-backgrounds.json 中單條背景設定 */
 interface BackgroundEntry {
@@ -74,6 +78,11 @@ export class SceneBackground extends Component {
     /** 棋盤上移讓位的相似變換（PROG-2-10567）；恆等或尚未設定時為 null */
     private boardView: BoardViewTransform | null = null;
 
+    /** 鏡射補邊的暗漸層（與底圖同一個 Quad 大小，疊在底圖前） */
+    private shadeNode: Node | null = null;
+    private shadeTexture: Texture2D | null = null;
+    private shadeMaterial: Material | null = null;
+
     /** 寬視窗係數 k = max(1, 視窗長寬比/16:9)；窄於 16:9 時為 1（見 computeBackgroundWideFactor） */
     private wideK = 1;
 
@@ -94,11 +103,17 @@ export class SceneBackground extends Component {
         // 延到下一個 tick：同一幀還沒收完的渲染不要讀到已銷毀的貼圖
         const tex = this.bgTexture;
         const mat = this.bgMaterial;
+        const shadeTex = this.shadeTexture;
+        const shadeMat = this.shadeMaterial;
         this.bgTexture = null;
         this.bgMaterial = null;
+        this.shadeTexture = null;
+        this.shadeMaterial = null;
         setTimeout(() => {
             if (tex?.isValid) tex.destroy();
             if (mat?.isValid) mat.destroy();
+            if (shadeTex?.isValid) shadeTex.destroy();
+            if (shadeMat?.isValid) shadeMat.destroy();
         }, 0);
     }
 
@@ -140,6 +155,7 @@ export class SceneBackground extends Component {
         const t = this.boardView;
         const [tx, ty, ox, oy] = computeBackgroundTilingOffset(t, this.wideK);
         this.bgMaterial?.setProperty("tilingOffset", new Vec4(tx, ty, ox, oy));
+        this.paintSideShade(tx, ox);
         if (this.bgTexture) {
             const mode = backgroundNeedsMirror(t, this.wideK)
                 ? Texture2D.WrapMode.MIRRORED_REPEAT
@@ -211,6 +227,7 @@ export class SceneBackground extends Component {
         // 水平可見範圍 = 2*(16/9) ≈ 3.556 → meshScaleX=3.556
         // 對照 Unity：primitives.quad() UV (0,0) 在左下，但引擎座標 Y 朝上，需翻轉
         this.bgMeshNode = meshNode;
+        this.setupSideShade();
         this.applyBGMeshCover();
 
         const mr = meshNode.getComponent(MeshRenderer) ?? meshNode.addComponent(MeshRenderer);
@@ -250,8 +267,51 @@ export class SceneBackground extends Component {
         this.wideK = computeBackgroundWideFactor(screenAspect);
         const [sx, sy, sz] = computeBackgroundMeshScale(this.wideK);
         this.bgMeshNode.setScale(sx, sy, sz);
+        this.shadeNode?.setScale(sx, sy, sz);
         // tiling 也依 k 重算（寬視窗補償）；尚未套材質時 syncBoardView 會略過
         this.syncBoardView();
+    }
+
+    /** 鏡射補邊的暗漸層 Quad：一列漸層貼圖，alpha 依 tiling 重算；沒有露出補邊時整片隱藏 */
+    private setupSideShade(): void {
+        const node = new Node("BGSideShade");
+        node.layer = SceneBackground.BG_LAYER;
+        node.setPosition(0, 0, 0.1); // 比底圖（z=0）靠近相機
+        this.node.addChild(node);
+        const tex = new Texture2D();
+        tex.reset({ width: SHADE_TEX_W, height: 1, format: Texture2D.PixelFormat.RGBA8888 });
+        tex.setWrapMode(Texture2D.WrapMode.CLAMP_TO_EDGE, Texture2D.WrapMode.CLAMP_TO_EDGE);
+        const mat = new Material();
+        mat.initialize({
+            effectName: "builtin-unlit",
+            technique: 1, // 透明版
+            defines: { USE_TEXTURE: true },
+            states: {
+                rasterizerState: { cullMode: gfx.CullMode.NONE },
+                depthStencilState: { depthTest: false, depthWrite: false },
+            },
+        });
+        mat.setProperty("mainTexture", tex);
+        const mr = node.addComponent(MeshRenderer);
+        mr.mesh = utils.MeshUtils.createMesh(primitives.quad());
+        mr.setSharedMaterial(mat, 0);
+        node.active = false;
+        this.shadeNode = node;
+        this.shadeTexture = tex;
+        this.shadeMaterial = mat;
+    }
+
+    private paintSideShade(tilingX: number, offsetX: number): void {
+        if (!this.shadeNode || !this.shadeTexture) return;
+        const data = new Uint8Array(SHADE_TEX_W * 4);
+        let visible = false;
+        for (let i = 0; i < SHADE_TEX_W; i++) {
+            const alpha = Math.round(backgroundSideShadeAlpha((i + 0.5) / SHADE_TEX_W, tilingX, offsetX) * 255);
+            data[i * 4 + 3] = alpha;
+            if (alpha > 0) visible = true;
+        }
+        this.shadeTexture.uploadData(data);
+        this.shadeNode.active = visible;
     }
 
     /** 建立天氣特效根節點（目前為空，供未來擴充） */

@@ -17,6 +17,7 @@ import {
     mapBoardViewPoint,
     parseBattleBoardViewConfig,
     backgroundNeedsMirror,
+    backgroundSideShadeAlpha,
     computeBackgroundMeshScale,
     computeBackgroundTilingOffset,
     computeBackgroundWideFactor,
@@ -114,6 +115,16 @@ export function createBattleBoardViewSuite(): TestSuite {
         const below = computeBoardViewTransform({ top: 0.4, bottom: 0.95 }, CFG);
         assert.equals(below.scale, 1);
         assert.isTrue(Math.abs(mapBoardViewPoint(below, 0.5, 0.95).y - CFG.bottomRatio) < 1e-9);
+    });
+
+    suite.test('兩側暗漸層：原圖範圍內不變暗，鏡射補邊往外漸暗；16:9 整片不變暗', () => {
+        for (const x of [0, 0.5, 1]) assert.equals(backgroundSideShadeAlpha(x, 1, 0), 0);
+        const [tx, , ox] = computeBackgroundTilingOffset(null, 1.25); // 原圖佔畫面 0.1～0.9
+        assert.equals(backgroundSideShadeAlpha(0.11, tx, ox), 0);
+        assert.equals(backgroundSideShadeAlpha(0.89, tx, ox), 0);
+        assert.isTrue(backgroundSideShadeAlpha(0.07, tx, ox) > 0);
+        assert.isTrue(backgroundSideShadeAlpha(0, tx, ox) > backgroundSideShadeAlpha(0.07, tx, ox));
+        assert.isTrue(Math.abs(backgroundSideShadeAlpha(0, tx, ox) - backgroundSideShadeAlpha(1, tx, ox)) < 1e-9);
     });
 
     suite.test('接線：背景載入後套用、底圖鏡射重複、參數不寫死像素', () => {
