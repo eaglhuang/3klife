@@ -120,7 +120,7 @@
     "GachaDs3_div_5,GachaDs3TabLegendaryPoolPanelLegendary_div_4,GachaDs3TabHeroinePoolPanelHeroine_div_4,GachaDs3TabSupportPoolPanelSupport_div_4": {
       "widget": {
         "left": 40,
-        "bottom": 56
+        "bottom": 100
       },
       "width": 700,
       "height": 336
@@ -258,7 +258,7 @@
       "width": 176
     },
     "GachaDs3_div_38": {
-      "width": 196
+      "width": 272
     },
     "PullSingleCost": {
       "width": 70,

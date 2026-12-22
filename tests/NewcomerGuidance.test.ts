@@ -1,4 +1,4 @@
-import { tutorialPointerPlacement } from '../assets/scripts/ui/core/OnboardingTargetHighlight';
+import { tutorialPointerPlacement, tutorialPointerWidth } from '../assets/scripts/ui/core/OnboardingTargetHighlight';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { assert, TestSuite } from './TestRunner';
@@ -73,5 +73,12 @@ export function createNewcomerGuidanceSuite(): TestSuite {
         assert.isTrue(src.indexOf('await ensureDeployPanelRuntime') < src.indexOf('new BattleTutorialHint'));
         assert.isTrue(src.indexOf('this.battleUIBridge?.subscribeEvents') < src.indexOf('new BattleTutorialHint'));
     });
+    suite.test('提示字框貼著字寬：出征鈕靠左時框不被推走，仍置中指著目標（v55 箭頭指到許願祭壇）', () => {
+        const width = tutorialPointerWidth('▼ 出征', 32, 600);
+        assert.isTrue(width >= 4 * 32 && width < 200, String(width));
+        assert.equals(0, tutorialPointerPlacement(-385, -470, 88, width, -960, 960, -540).offsetX);
+        assert.equals(600, tutorialPointerWidth('長'.repeat(60), 32, 600));
+    });
+
     return suite;
 }
