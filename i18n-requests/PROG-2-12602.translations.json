@@ -11,7 +11,9 @@
       "ui.academy.mood_event.MOOD_OPERA_SPOILER.line": "邻座老伯剧透下一幕，哭笑不得却挺热闹。",
       "ui.academy.mood_event.MOOD_OUTING_RIVERSIDE.line": "河畔微风徐徐，散步片刻烦恼一扫而空。",
       "ui.academy.mood_event.MOOD_OUTING_JUGGLER.line": "巧遇街头杂耍艺人，拍手叫好心情大悦。",
-      "ui.academy.mood_event.MOOD_OUTING_RAIN_TEA.line": "半途遇阵雨躲进茶亭，静听雨声意外舒心。"
+      "ui.academy.mood_event.MOOD_OUTING_RAIN_TEA.line": "半途遇阵雨躲进茶亭，静听雨声意外舒心。",
+      "ui.academy.chronicle.tag.outing": "外出见闻",
+      "ui.academy.chronicle.tag.exam": "考场趣闻"
     },
     "en": {
       "ui.academy.mood_event.MOOD_BANQUET_TOAST.line": "You raise a cup and chat about the state of the realm; laughter fills the table.",
@@ -22,7 +24,9 @@
       "ui.academy.mood_event.MOOD_OPERA_SPOILER.line": "The old man beside you spoils the next scene; it is awkward but lively.",
       "ui.academy.mood_event.MOOD_OUTING_RIVERSIDE.line": "A gentle breeze by the river; a short walk clears your worries.",
       "ui.academy.mood_event.MOOD_OUTING_JUGGLER.line": "You run into a street juggler and clap along, delighted.",
-      "ui.academy.mood_event.MOOD_OUTING_RAIN_TEA.line": "Caught in a shower, you shelter in a tea pavilion; the rain is oddly soothing."
+      "ui.academy.mood_event.MOOD_OUTING_RAIN_TEA.line": "Caught in a shower, you shelter in a tea pavilion; the rain is oddly soothing.",
+      "ui.academy.chronicle.tag.outing": "Outing note",
+      "ui.academy.chronicle.tag.exam": "Exam anecdote"
     },
     "ja": {
       "ui.academy.mood_event.MOOD_BANQUET_TOAST.line": "宴席で杯を挙げ天下の情勢を語り合い、笑い声が絶えない。",
@@ -33,7 +37,9 @@
       "ui.academy.mood_event.MOOD_OPERA_SPOILER.line": "隣の老人が次の場面をばらしてしまい、困りつつも賑やか。",
       "ui.academy.mood_event.MOOD_OUTING_RIVERSIDE.line": "川辺のそよ風の中を少し歩くと、悩みが晴れた。",
       "ui.academy.mood_event.MOOD_OUTING_JUGGLER.line": "街角の大道芸に出会い、拍手喝采で気分が弾む。",
-      "ui.academy.mood_event.MOOD_OUTING_RAIN_TEA.line": "にわか雨で茶亭に避難し、雨音に思わず心が和らいだ。"
+      "ui.academy.mood_event.MOOD_OUTING_RAIN_TEA.line": "にわか雨で茶亭に避難し、雨音に思わず心が和らいだ。",
+      "ui.academy.chronicle.tag.outing": "外出の出来事",
+      "ui.academy.chronicle.tag.exam": "試験場の小話"
     }
   }
 }

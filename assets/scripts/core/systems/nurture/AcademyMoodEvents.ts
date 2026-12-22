@@ -14,6 +14,10 @@ import { ACADEMY_MOOD_STAGES, AcademyMoodActivity, shiftMoodStages } from './Aca
 import type { AcademyStatKey } from './AcademyTypes';
 import { canonicalOutingPlaceId } from './AcademyOutingPlaces';
 
+/** 紀事參數：標籤鍵（顯示端換語系，缺譯退回繁中，見 AcademyChronicleText） */
+export const ACADEMY_CHRONICLE_TAG_OUTING = 'ui.academy.chronicle.tag.outing';
+export const ACADEMY_CHRONICLE_TAG_EXAM = 'ui.academy.chronicle.tag.exam';
+
 export interface AcademyMoodEvent {
     id: string;
     activity: AcademyMoodActivity;

@@ -39,9 +39,8 @@ import {
     rollSprain,
     tickInjuryTurn,
 } from './AcademyInjury';
-import { moodActivityForPlace, pickAcademyMoodEvent } from './AcademyMoodEvents';
+import { ACADEMY_CHRONICLE_TAG_EXAM, ACADEMY_CHRONICLE_TAG_OUTING, moodActivityForPlace, pickAcademyMoodEvent } from './AcademyMoodEvents';
 import { ACADEMY_EXAM_ANECDOTE_DATA, pickAcademyExamAnecdoteKey } from './AcademyExamAnecdote';
-import examAnecdoteZhTw from '../../../../resources/i18n/parts/ACADEXAM.zh-TW.json';
 import { ACADEMY_MOOD_STAGES, applyMoodToFailRate, applyMoodToSprainRoll, moodAfterTrainFail, recoverTowardNormal, shiftMoodStages } from './AcademyMood';
 import { hasGoddessPrayerFor, type AcademyPrayerMentor } from './AcademyGoddessPrayer';
 import { resetYearTally, settleYearEndPrayer, tallyYearRing, tallyYearTrain } from './AcademyYearTally';
@@ -540,8 +539,7 @@ function pushGraduationExamAnecdote(state: AcademyStateSnapshot): void {
     const grade = academyGradeOf(state.stats, midtermMissRatingDeduction(state.midtermMissed));
     const key = pickAcademyExamAnecdoteKey(state.academyId, grade, academyTurnRng(state, 'exam-anecdote').nextUint32('exam-anecdote'));
     if (key === null) return;
-    const text = (examAnecdoteZhTw as unknown as Record<string, string>)[key] ?? key;
-    state.chronicles.push({ turn: state.currentTurn, kind: 'SCHOOL_EVENT', title: academyChronicleTitleKey('SCHOOL_EVENT'), description: academyChronicleDescKey('event_pair'), descArgs: ['考場趣聞', text], highlightScore: 0 });
+    state.chronicles.push({ turn: state.currentTurn, kind: 'SCHOOL_EVENT', title: academyChronicleTitleKey('SCHOOL_EVENT'), description: academyChronicleDescKey('event_pair'), descArgs: [ACADEMY_CHRONICLE_TAG_EXAM, key], highlightScore: 0 });
 }
 
 /**
@@ -558,7 +556,7 @@ function applyOutingMoodEvent(state: AcademyStateSnapshot, placeId?: string): vo
         if (d > 0) addAcademyStatCapped(state.stats, key, d);
         else if (d < 0) state.stats[key] = Math.max(0, state.stats[key] + d);
     }
-    state.chronicles.push({ turn: state.currentTurn, kind: 'SCHOOL_EVENT', title: academyChronicleTitleKey('SCHOOL_EVENT'), description: academyChronicleDescKey('event_pair'), descArgs: ['外出見聞', ev.zhTW ?? ev.lineKey], highlightScore: 0 });
+    state.chronicles.push({ turn: state.currentTurn, kind: 'SCHOOL_EVENT', title: academyChronicleTitleKey('SCHOOL_EVENT'), description: academyChronicleDescKey('event_pair'), descArgs: [ACADEMY_CHRONICLE_TAG_OUTING, ev.lineKey], highlightScore: 0 });
 }
 
 /** 出遊觸發的連鎖段：回合收尾後沒有其他打斷點時，掛成季事件打斷點（彈窗）；有別的打斷點就留到下次。 */

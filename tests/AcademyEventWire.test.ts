@@ -15,10 +15,11 @@ import { ACADEMY_EXAM_ANECDOTE_DATA } from '../assets/scripts/core/systems/nurtu
 import { createAcademySnapshot, resolveAcademyAction } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
 import { AcademyControlMode, AcademyId, type AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 import { YINGCHUAN_GIMMICK } from '../assets/scripts/core/systems/nurture/YingchuanAcademy';
+import { chronicleDetailText } from '../assets/scripts/ui/core/AcademyChronicleText';
 import examZhTw from '../assets/resources/i18n/parts/ACADEXAM.zh-TW.json';
 
-const MOOD_TAG = '外出見聞';
-const EXAM_TAG = '考場趣聞';
+const MOOD_TAG = 'ui.academy.chronicle.tag.outing';
+const EXAM_TAG = 'ui.academy.chronicle.tag.exam';
 const OUTING_TURNS = new Set([3, 8, 13, 20, 26]);
 const PLACES = ['market', 'teahouse', 'hill', 'garden'];
 
@@ -107,7 +108,7 @@ export function createAcademyEventWireSuite(): TestSuite {
             assert.equals(r.outingTurns.length, entries.length, '整局筆數＝外出次數');
             const turns = entries.map((c) => c.turn);
             assert.equals(turns.length, new Set(turns).size, '同一回合不會有兩筆');
-            const pool = [...moodEventsFor('OUTING'), ...moodEventsFor('LISTEN_OPERA')].map((e) => e.zhTW);
+            const pool = [...moodEventsFor('OUTING'), ...moodEventsFor('LISTEN_OPERA')].map((e) => e.lineKey);
             for (const c of entries) assert.isTrue(pool.indexOf(String(c.descArgs![1])) >= 0, `文字來自外出／聽戲事件池：${String(c.descArgs![1])}`);
             assert.equals(0, tagged(r.final, EXAM_TAG).length, '趣聞旗標關著不出現');
         });
@@ -115,8 +116,8 @@ export function createAcademyEventWireSuite(): TestSuite {
 
     suite.test('茶館走聽戲池、其餘去處走外出池（暫定對應）；宴會池不會被外出抽到', () => {
         withFlags(true, false, () => {
-            const opera = moodEventsFor('LISTEN_OPERA').map((e) => e.zhTW);
-            const outing = moodEventsFor('OUTING').map((e) => e.zhTW);
+            const opera = moodEventsFor('LISTEN_OPERA').map((e) => e.lineKey);
+            const outing = moodEventsFor('OUTING').map((e) => e.lineKey);
             const seen = new Set<string>();
             for (let i = 0; i < 24; i++) {
                 for (const place of PLACES) {
@@ -160,10 +161,24 @@ export function createAcademyEventWireSuite(): TestSuite {
             assert.equals(1, entries.length, '結業趣聞恰一筆');
             const table = examZhTw as unknown as Record<string, string>;
             const text = String(entries[0].descArgs![1]);
-            assert.isTrue(Object.values(table).indexOf(text) >= 0, `文字取自語系表：${text}`);
+            assert.isTrue(Object.prototype.hasOwnProperty.call(table, text), `紀事存的是語系鍵：${text}`);
             assert.equals(0, tagged(a.final, MOOD_TAG).length, '心情旗標關著不出現外出見聞');
             const b = runFull('wire-exam');
             assert.equals(JSON.stringify(a.final), JSON.stringify(b.final), '同種子一致');
+        });
+    });
+
+    suite.test('紀事存鍵：顯示端換語系，缺譯退回繁中，換語言後文字跟著換', () => {
+        withFlags(true, true, () => {
+            const r = runFull('wire-lang');
+            const mood = tagged(r.final, MOOD_TAG)[0];
+            const exam = tagged(r.final, EXAM_TAG)[0];
+            const zhMood = chronicleDetailText(mood);
+            assert.isTrue(/[\u4e00-\u9fff]/.test(zhMood) && zhMood.indexOf('ui.academy') < 0, '缺譯退回繁中：' + zhMood);
+            const en = (key: string): string => (key === mood.description ? '{0}: {1}' : key === String(mood.descArgs![1]) ? 'EN mood line' : key === 'ui.academy.chronicle.tag.outing' ? 'Outing note' : key);
+            assert.equals('Outing note: EN mood line', chronicleDetailText(mood, en), '換語言後走語系表');
+            const zhExam = chronicleDetailText(exam);
+            assert.isTrue(zhExam.indexOf('exam.anecdote') < 0 && zhExam.indexOf('考場趣聞') >= 0, '趣聞退回繁中：' + zhExam);
         });
     });
 

@@ -63,6 +63,20 @@
       "screen": "academy-mood-event",
       "maxWidth": 19,
       "note": "學府心情事件（外出）敘述段，單一情境；白話、溫和語氣，{0} 不使用。效果數值由畫面另外顯示。"
+    },
+    {
+      "key": "ui.academy.chronicle.tag.outing",
+      "zhTW": "外出見聞",
+      "screen": "academy-chronicle",
+      "maxWidth": 6,
+      "note": "紀事標籤，外出後心情事件。"
+    },
+    {
+      "key": "ui.academy.chronicle.tag.exam",
+      "zhTW": "考場趣聞",
+      "screen": "academy-chronicle",
+      "maxWidth": 6,
+      "note": "紀事標籤，結業考場趣聞。"
     }
   ]
 }
