@@ -39,6 +39,9 @@ import {
     rollSprain,
     tickInjuryTurn,
 } from './AcademyInjury';
+import { pickAcademyMoodEvent } from './AcademyMoodEvents';
+import { ACADEMY_EXAM_ANECDOTE_DATA, pickAcademyExamAnecdoteKey } from './AcademyExamAnecdote';
+import examAnecdoteZhTw from '../../../../resources/i18n/parts/ACADEXAM.zh-TW.json';
 import { ACADEMY_MOOD_STAGES, applyMoodToFailRate, applyMoodToSprainRoll, moodAfterTrainFail, recoverTowardNormal, shiftMoodStages } from './AcademyMood';
 import { hasGoddessPrayerFor, type AcademyPrayerMentor } from './AcademyGoddessPrayer';
 import { resetYearTally, settleYearEndPrayer, tallyYearRing, tallyYearTrain } from './AcademyYearTally';
@@ -509,6 +512,7 @@ function applyAction(state: AcademyStateSnapshot, action: AcademyActionPayload, 
         applyOutingOrRecuperate(state, action.actionType, rng, action.selectedOptionId);
         // 五段心情：外出固定 +1 段，取代出遊事件的心情數值（PROG-2-12602）
         if (ACADEMY_MOOD_STAGES.enabled && action.actionType === 'OUTING') state.mood = shiftMoodStages(moodBeforeOuting, 1);
+        if (ACADEMY_MOOD_STAGES.enabled && action.actionType === 'OUTING') applyOutingMoodEvent(state);
         if (hadCamp && action.actionType === 'OUTING') consumeSummerCampOuting(state);
         if (action.actionType === 'RECUPERATE') cureInjuryAtInfirmary(state);
     } else {
@@ -525,6 +529,36 @@ function applyAction(state: AcademyStateSnapshot, action: AcademyActionPayload, 
     gimmick?.onTurnEnd(state, rng);
     endTurn(state, resonance, rng, gimmick);
     mountOutingChainSegment(state);
+}
+
+/**
+ * 結業時補一則考場趣聞進紀事（academy-exam-anecdotes.json 的 enabled 預設 false，關閉時什麼都不做）。
+ * 成績等級用結業評級（academyGradeOf），學府用 academyId，種子取結業回合的 exam-anecdote 標籤；整局只會在結業結算一次。
+ */
+function pushGraduationExamAnecdote(state: AcademyStateSnapshot): void {
+    if ((ACADEMY_EXAM_ANECDOTE_DATA as unknown as { enabled?: boolean }).enabled !== true) return;
+    const grade = academyGradeOf(state.stats, midtermMissRatingDeduction(state.midtermMissed));
+    const key = pickAcademyExamAnecdoteKey(state.academyId, grade, academyTurnRng(state, 'exam-anecdote').nextUint32('exam-anecdote'));
+    if (key === null) return;
+    const text = (examAnecdoteZhTw as unknown as Record<string, string>)[key] ?? key;
+    state.chronicles.push({ turn: state.currentTurn, kind: 'SCHOOL_EVENT', title: academyChronicleTitleKey('SCHOOL_EVENT'), description: academyChronicleDescKey('event_pair'), descArgs: ['考場趣聞', text], highlightScore: 0 });
+}
+
+/**
+ * 五段心情開啟時，外出後再抽一則心情事件（外出事件池，種子＝本回合 mood-event 標籤，同局同回合必同結果）。
+ * 效果：心情段數與點數、五維（正值受上限約束、負值不低於 0）；結果寫一筆紀事。每次外出只呼叫一次。
+ * 與外出本身 +1 段疊加（暫定，待總PM 定是否改為取代）。
+ */
+function applyOutingMoodEvent(state: AcademyStateSnapshot): void {
+    const ev = pickAcademyMoodEvent('OUTING', academyTurnRng(state, 'mood-event').nextUint32('mood-event'));
+    if (!ev) return;
+    state.mood = clampMood(shiftMoodStages(clampMood(state.mood), ev.stageDelta) + ev.moodDelta);
+    for (const key of ACADEMY_STAT_KEYS) {
+        const d = ev.statDelta[key] ?? 0;
+        if (d > 0) addAcademyStatCapped(state.stats, key, d);
+        else if (d < 0) state.stats[key] = Math.max(0, state.stats[key] + d);
+    }
+    state.chronicles.push({ turn: state.currentTurn, kind: 'SCHOOL_EVENT', title: academyChronicleTitleKey('SCHOOL_EVENT'), description: academyChronicleDescKey('event_pair'), descArgs: ['外出見聞', ev.zhTW ?? ev.lineKey], highlightScore: 0 });
 }
 
 /** 出遊觸發的連鎖段：回合收尾後沒有其他打斷點時，掛成季事件打斷點（彈窗）；有別的打斷點就留到下次。 */
@@ -1575,6 +1609,7 @@ function resolveInterrupt(state: AcademyStateSnapshot, optionId: string | undefi
                 });
             }
         }
+        pushGraduationExamAnecdote(state);
         // 結業給技能提示（12/15 裁決：2 個，本屆戰法）
         if (ACADEMY_MIDTERM_HINT_CONFIG.enabled) {
             for (let i = 0; i < ACADEMY_MIDTERM_HINT_CONFIG.graduationHints; i++) {

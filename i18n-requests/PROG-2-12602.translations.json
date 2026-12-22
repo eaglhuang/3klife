@@ -1,0 +1,39 @@
+{
+  "task": "PROG-2-12602",
+  "note": "zh-CN/en/ja 翻譯，鍵與 PROG-2-12602.json 對應；zhTW 留在請求檔。",
+  "translations": {
+    "zh-CN": {
+      "ui.academy.mood_event.MOOD_BANQUET_TOAST.line": "席间举杯畅谈天下大势，众人笑声不断。",
+      "ui.academy.mood_event.MOOD_BANQUET_OSMANTHUS.line": "尝到主厨拿手的桂花糖藕，顿觉神清气爽。",
+      "ui.academy.mood_event.MOOD_BANQUET_VINEGAR.line": "误把陈醋当美酒干杯，惹得满桌同僚大笑。",
+      "ui.academy.mood_event.MOOD_OPERA_SPIRITED.line": "台上名角一曲慷慨激昂，听得热血沸腾！",
+      "ui.academy.mood_event.MOOD_OPERA_GRACEFUL.line": "折子戏唱腔婉转动人，不觉已听入迷。",
+      "ui.academy.mood_event.MOOD_OPERA_SPOILER.line": "邻座老伯剧透下一幕，哭笑不得却挺热闹。",
+      "ui.academy.mood_event.MOOD_OUTING_RIVERSIDE.line": "河畔微风徐徐，散步片刻烦恼一扫而空。",
+      "ui.academy.mood_event.MOOD_OUTING_JUGGLER.line": "巧遇街头杂耍艺人，拍手叫好心情大悦。",
+      "ui.academy.mood_event.MOOD_OUTING_RAIN_TEA.line": "半途遇阵雨躲进茶亭，静听雨声意外舒心。"
+    },
+    "en": {
+      "ui.academy.mood_event.MOOD_BANQUET_TOAST.line": "You raise a cup and chat about the state of the realm; laughter fills the table.",
+      "ui.academy.mood_event.MOOD_BANQUET_OSMANTHUS.line": "The chef's osmanthus lotus root leaves you feeling refreshed.",
+      "ui.academy.mood_event.MOOD_BANQUET_VINEGAR.line": "You toast with aged vinegar by mistake, and the whole table roars with laughter.",
+      "ui.academy.mood_event.MOOD_OPERA_SPIRITED.line": "The star performer sings a stirring aria, and your blood runs hot!",
+      "ui.academy.mood_event.MOOD_OPERA_GRACEFUL.line": "The tender singing of the excerpt draws you in before you notice.",
+      "ui.academy.mood_event.MOOD_OPERA_SPOILER.line": "The old man beside you spoils the next scene; it is awkward but lively.",
+      "ui.academy.mood_event.MOOD_OUTING_RIVERSIDE.line": "A gentle breeze by the river; a short walk clears your worries.",
+      "ui.academy.mood_event.MOOD_OUTING_JUGGLER.line": "You run into a street juggler and clap along, delighted.",
+      "ui.academy.mood_event.MOOD_OUTING_RAIN_TEA.line": "Caught in a shower, you shelter in a tea pavilion; the rain is oddly soothing."
+    },
+    "ja": {
+      "ui.academy.mood_event.MOOD_BANQUET_TOAST.line": "宴席で杯を挙げ天下の情勢を語り合い、笑い声が絶えない。",
+      "ui.academy.mood_event.MOOD_BANQUET_OSMANTHUS.line": "料理長自慢の桂花蓮根を味わい、すっかり気分爽快。",
+      "ui.academy.mood_event.MOOD_BANQUET_VINEGAR.line": "黒酢を美酒と間違えて乾杯し、同僚たちの大笑いを誘った。",
+      "ui.academy.mood_event.MOOD_OPERA_SPIRITED.line": "名優の熱唱に聞き入り、血が沸き立つ！",
+      "ui.academy.mood_event.MOOD_OPERA_GRACEFUL.line": "しっとりした節回しに、いつの間にか聞き惚れていた。",
+      "ui.academy.mood_event.MOOD_OPERA_SPOILER.line": "隣の老人が次の場面をばらしてしまい、困りつつも賑やか。",
+      "ui.academy.mood_event.MOOD_OUTING_RIVERSIDE.line": "川辺のそよ風の中を少し歩くと、悩みが晴れた。",
+      "ui.academy.mood_event.MOOD_OUTING_JUGGLER.line": "街角の大道芸に出会い、拍手喝采で気分が弾む。",
+      "ui.academy.mood_event.MOOD_OUTING_RAIN_TEA.line": "にわか雨で茶亭に避難し、雨音に思わず心が和らいだ。"
+    }
+  }
+}

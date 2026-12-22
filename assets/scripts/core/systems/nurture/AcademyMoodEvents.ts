@@ -17,6 +17,8 @@ export interface AcademyMoodEvent {
     id: string;
     activity: AcademyMoodActivity;
     lineKey: string;
+    /** 紀事用繁中退回字（學府紀事沿用繁中字存法）；缺則用 lineKey */
+    zhTW?: string;
     stageDelta: number;
     statDelta: Partial<Record<AcademyStatKey, number>>;
     moodDelta: number;

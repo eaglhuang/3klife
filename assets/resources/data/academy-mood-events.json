@@ -1,13 +1,16 @@
 {
   "schemaVersion": 1,
-  "_note": "學府心情事件 9 則（宴會 3／聽戲 3／外出 3，PROG-2-12602）。來源：Antigravity 原稿（12/21），每則單一情境加單一效果，無 A／B 選項。效果欄位：stageDelta＝心情段數增減（每則 +1 段，沿用 academy-mood.json 的段位規則）；moodDelta＝額外心情點數（0～100 制；原稿『精力』引擎不支援，改以心情 +3 代替）；statDelta 只用五維 key（str 武、lea 統、int 智、pol 政、cha 魅），整數，允許 -1 至 5。文案 key 為 ui.academy.mood_event.<id>.line，zh-TW 文字經 i18n-requests/PROG-2-12602.json 交翻譯管理員，本檔不寫文字。由 AcademyMoodEvents.ts 的 ACADEMY_MOOD_STAGES.enabled（預設 false）控制。",
+  "_note": "學府心情事件 9 則（宴會 3／聽戲 3／外出 3，PROG-2-12602）。來源：Antigravity 原稿（12/21），每則單一情境加單一效果，無 A／B 選項。效果欄位：stageDelta＝心情段數增減（每則 +1 段，沿用 academy-mood.json 的段位規則）；moodDelta＝額外心情點數（0～100 制；原稿『精力』引擎不支援，改以心情 +3 代替）；statDelta 只用五維 key（str 武、lea 統、int 智、pol 政、cha 魅），整數，允許 -1 至 5。文案 key 為 ui.academy.mood_event.<id>.line，zh-TW 文字經 i18n-requests/PROG-2-12602.json 交翻譯管理員，本檔不寫文字。由 AcademyMoodEvents.ts 的 ACADEMY_MOOD_STAGES.enabled（預設 false）控制。 12/22：每則補 zhTW（紀事退回字，學府紀事沿用繁中字存法）；接線見 AcademyTrainingEngine applyOutingMoodEvent，只有外出事件池接上，聽戲與宴會尚無入口。",
   "events": [
     {
       "id": "MOOD_BANQUET_TOAST",
       "activity": "BANQUET",
       "lineKey": "ui.academy.mood_event.MOOD_BANQUET_TOAST.line",
+      "zhTW": "席間舉杯暢談天下大勢，眾人笑聲不斷。",
       "stageDelta": 1,
-      "statDelta": { "cha": 2 },
+      "statDelta": {
+        "cha": 2
+      },
       "moodDelta": 0,
       "adaptNote": "原稿：心情 +1 段、魅 +2"
     },
@@ -15,6 +18,7 @@
       "id": "MOOD_BANQUET_OSMANTHUS",
       "activity": "BANQUET",
       "lineKey": "ui.academy.mood_event.MOOD_BANQUET_OSMANTHUS.line",
+      "zhTW": "嚐到主廚拿手的桂花糖藕，頓覺神清氣爽。",
       "stageDelta": 1,
       "statDelta": {},
       "moodDelta": 3,
@@ -24,8 +28,11 @@
       "id": "MOOD_BANQUET_VINEGAR",
       "activity": "BANQUET",
       "lineKey": "ui.academy.mood_event.MOOD_BANQUET_VINEGAR.line",
+      "zhTW": "誤把陳醋當美酒乾杯，惹得滿桌同僚大笑。",
       "stageDelta": 1,
-      "statDelta": { "pol": -1 },
+      "statDelta": {
+        "pol": -1
+      },
       "moodDelta": 0,
       "adaptNote": "原稿：心情 +1 段、政 -1"
     },
@@ -33,8 +40,11 @@
       "id": "MOOD_OPERA_SPIRITED",
       "activity": "LISTEN_OPERA",
       "lineKey": "ui.academy.mood_event.MOOD_OPERA_SPIRITED.line",
+      "zhTW": "台上名角一曲慷慨激昂，聽得熱血沸騰！",
       "stageDelta": 1,
-      "statDelta": { "str": 2 },
+      "statDelta": {
+        "str": 2
+      },
       "moodDelta": 0,
       "adaptNote": "原稿：心情 +1 段、武 +2"
     },
@@ -42,8 +52,11 @@
       "id": "MOOD_OPERA_GRACEFUL",
       "activity": "LISTEN_OPERA",
       "lineKey": "ui.academy.mood_event.MOOD_OPERA_GRACEFUL.line",
+      "zhTW": "折子戲唱腔婉轉動人，不覺已聽入迷。",
       "stageDelta": 1,
-      "statDelta": { "int": 2 },
+      "statDelta": {
+        "int": 2
+      },
       "moodDelta": 0,
       "adaptNote": "原稿：心情 +1 段、智 +2"
     },
@@ -51,6 +64,7 @@
       "id": "MOOD_OPERA_SPOILER",
       "activity": "LISTEN_OPERA",
       "lineKey": "ui.academy.mood_event.MOOD_OPERA_SPOILER.line",
+      "zhTW": "鄰座老伯劇透下一幕，哭笑不得卻挺熱鬧。",
       "stageDelta": 1,
       "statDelta": {},
       "moodDelta": 0,
@@ -60,6 +74,7 @@
       "id": "MOOD_OUTING_RIVERSIDE",
       "activity": "OUTING",
       "lineKey": "ui.academy.mood_event.MOOD_OUTING_RIVERSIDE.line",
+      "zhTW": "河畔微風徐徐，散步片刻煩惱一掃而空。",
       "stageDelta": 1,
       "statDelta": {},
       "moodDelta": 3,
@@ -69,8 +84,11 @@
       "id": "MOOD_OUTING_JUGGLER",
       "activity": "OUTING",
       "lineKey": "ui.academy.mood_event.MOOD_OUTING_JUGGLER.line",
+      "zhTW": "巧遇街頭雜耍藝人，拍手叫好心情大悅。",
       "stageDelta": 1,
-      "statDelta": { "cha": 1 },
+      "statDelta": {
+        "cha": 1
+      },
       "moodDelta": 0,
       "adaptNote": "原稿：心情 +1 段、魅 +1"
     },
@@ -78,8 +96,11 @@
       "id": "MOOD_OUTING_RAIN_TEA",
       "activity": "OUTING",
       "lineKey": "ui.academy.mood_event.MOOD_OUTING_RAIN_TEA.line",
+      "zhTW": "半途遇陣雨躲進茶亭，靜聽雨聲意外舒心。",
       "stageDelta": 1,
-      "statDelta": { "int": 1 },
+      "statDelta": {
+        "int": 1
+      },
       "moodDelta": 0,
       "adaptNote": "原稿：心情 +1 段、智 +1"
     }
