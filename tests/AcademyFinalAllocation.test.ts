@@ -51,13 +51,14 @@ export function createAcademyFinalAllocationSuite(): TestSuite {
         assert.equals(5, remainingPointsOf(resetFinalAlloc(s)));
     });
 
-    suite.test('奧義：評級 B 不解鎖；A 以上有固有升固有，否則給專屬', () => {
+    suite.test('奧義：評級 B 不解鎖；A 以上有專屬直接送專屬，沒有才升固有', () => {
         assert.equals('grade_too_low', resolveAcademyOugi({ grade: 'B', innateSkillId: 'x' }).reason);
         const a = resolveAcademyOugi({ grade: 'A', innateSkillId: 'innate_1', exclusiveSkillId: 'ex_1' });
-        assert.equals('innate_upgrade', a.kind);
-        assert.equals('innate_1', a.skillId);
-        const s = resolveAcademyOugi({ grade: 'S', innateSkillId: null, exclusiveSkillId: 'ex_1' });
-        assert.equals('exclusive_skill', s.kind);
+        assert.equals('exclusive_skill', a.kind);
+        assert.equals('ex_1', a.skillId);
+        const s = resolveAcademyOugi({ grade: 'S', innateSkillId: 'innate_1', exclusiveSkillId: null });
+        assert.equals('innate_upgrade', s.kind);
+        assert.equals('innate_1', s.skillId);
         assert.equals('no_skill', resolveAcademyOugi({ grade: 'S' }).reason);
     });
 

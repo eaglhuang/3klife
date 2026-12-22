@@ -91,9 +91,9 @@ export type AcademyOugiKind = 'innate_upgrade' | 'exclusive_skill';
 
 export interface AcademyOugiInput {
     readonly grade: AcademyGrade;
-    /** 武將固有技能 id；沒有就給專屬技能 */
+    /** 武將固有技能 id（沒有專屬奧義時才升級） */
     readonly innateSkillId?: string | null;
-    /** 專屬技能 id（沒有固有技能時使用） */
+    /** 專屬奧義 id；有就直接送專屬奧義（總PM 12/22 裁定） */
     readonly exclusiveSkillId?: string | null;
 }
 
@@ -105,15 +105,20 @@ export interface AcademyOugiResult {
     readonly reason: 'grade_too_low' | 'no_skill' | null;
 }
 
+/** 評級是否達到結業送奧義的門檻 */
+export function ougiGrantAllowed(grade: AcademyGrade): boolean {
+    return (GRADE_RANK[grade] ?? 0) >= GRADE_RANK[FINAL_ALLOC_OUGI_MIN_GRADE];
+}
+
 export function resolveAcademyOugi(input: AcademyOugiInput): AcademyOugiResult {
-    if ((GRADE_RANK[input.grade] ?? 0) < GRADE_RANK[FINAL_ALLOC_OUGI_MIN_GRADE]) {
+    if (!ougiGrantAllowed(input.grade)) {
         return { unlocked: false, kind: null, skillId: null, reason: 'grade_too_low' };
-    }
-    if (input.innateSkillId) {
-        return { unlocked: true, kind: 'innate_upgrade', skillId: input.innateSkillId, reason: null };
     }
     if (input.exclusiveSkillId) {
         return { unlocked: true, kind: 'exclusive_skill', skillId: input.exclusiveSkillId, reason: null };
+    }
+    if (input.innateSkillId) {
+        return { unlocked: true, kind: 'innate_upgrade', skillId: input.innateSkillId, reason: null };
     }
     return { unlocked: false, kind: null, skillId: null, reason: 'no_skill' };
 }

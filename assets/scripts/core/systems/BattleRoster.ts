@@ -213,12 +213,15 @@ export function battleIntelligenceSlotsOf(general: BattleRosterGeneral): General
     // 槽位上限依戰場智力（規格 §F-7），並不超過全域上限
     const capacity = Math.min(tacticLoadoutCapacity(battleIntelligenceOf(general)), BATTLE_TACTIC_SLOT_LIMIT);
     const explicit = (general.tacticSlots ?? []).filter((slot) => slot.tacticId !== COMMON_TACTIC_ID);
-    if (explicit.length > 0) {
+    // 孩子出生帶的父母戰法（全是 bloodline）只補空位，自己學會的排前面，不會被擠掉
+    if (explicit.length > 0 && !explicit.every((slot) => slot.source === 'bloodline')) {
         return explicit.slice(0, capacity).map((slot) => ({ ...slot }));
     }
     // 靈感戰法（規格 TAC_* id）轉成戰法庫 id 才查得到戰場技能；多招對到同一招只佔一槽（PROG-2-1135）
-    const learned = Array.from(new Set((general.learnedTactics ?? []).map(toLibraryTacticId))).slice(0, capacity);
-    return learned.map((tacticId, index) => ({ slotId: `slot-${index + 1}`, tacticId, source: 'learned' as GeneralTacticSlotConfig['source'] }));
+    const learned = Array.from(new Set((general.learnedTactics ?? []).map(toLibraryTacticId)))
+        .map((tacticId): GeneralTacticSlotConfig => ({ slotId: '', tacticId, source: 'learned' as GeneralTacticSlotConfig['source'] }));
+    const inherited = explicit.filter((slot) => !learned.some((own) => own.tacticId === slot.tacticId));
+    return [...learned, ...inherited].slice(0, capacity).map((slot, index) => ({ ...slot, slotId: `slot-${index + 1}` }));
 }
 
 function buildTacticSlots(general: BattleRosterGeneral): GeneralTacticSlotConfig[] {

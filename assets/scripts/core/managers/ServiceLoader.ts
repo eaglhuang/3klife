@@ -56,6 +56,7 @@ import { BreedingService } from "../services/BreedingService";
 import { UnveilingService } from "../services/UnveilingService";
 import { buildFactorDictionary, FactorDictionary } from "../systems/FactorInheritance";
 import type { ChildUltimateDefinition } from "../systems/ChildUltimateAwaken";
+import { ultimateLevelHelps, type UltimateLevelEffectDef } from "../systems/UltimateLevelEffect";
 import { parseNpcFriendMentors } from "../systems/NpcFriendMentor";
 import type { PersonRegistryData } from "../models/PersonRegistry";
 import { DataStorageAdapter } from "../storage/DataStorageAdapter";
@@ -182,6 +183,8 @@ export class ServiceLoader {
     private ultimateDefinitions: ChildUltimateDefinition[] = [];
     /** 奧義 id → 顯示名（PROG-2-1780）；loadUltimateDefinitions() 載入，含沒有繼承基因的奧義 */
     private ultimateNames = new Map<string, string>();
+    /** 奧義 id → 升級是否有作用要看的兩個欄位（結業送奧義用） */
+    private ultimateLevelDefs = new Map<string, UltimateLevelEffectDef>();
     /** loadFactorDictionary() 載入後的因子字典；結緣產生子嗣時用來補因子名稱與顏色 */
     private factorDictionary: FactorDictionary | undefined;
     /** loadHistoricalPairs() 載入後的史實配對表（KIN-02）；結緣契合與宿敵受孕率讀它 */
@@ -765,9 +768,22 @@ export class ServiceLoader {
         return this.ultimateNames.get(ultimateId);
     }
 
+    /** 這招升級在戰場有沒有實際作用；母表沒載入時視為有 */
+    public ultimateLevelHelpsOf(ultimateId: string): boolean {
+        return ultimateLevelHelps(this.ultimateLevelDefs.get(ultimateId));
+    }
+
+    /** 奧義母表還沒載入就載入（重複呼叫不會重讀） */
+    public async ensureUltimateDefinitions(): Promise<void> {
+        if (this.ultimateNames.size === 0) await this.loadUltimateDefinitions();
+    }
+
     public async loadUltimateDefinitions(): Promise<void> {
         try {
-            const raw = await this.resource.loadJson<{ data?: Array<{ id?: unknown; name?: unknown; inheritanceGeneId?: unknown }> }>('data/master/ultimate-definitions');
+            const raw = await this.resource.loadJson<{ data?: Array<{ id?: unknown; name?: unknown; inheritanceGeneId?: unknown; scalingStat?: string | null; battleSkillId?: string | null }> }>('data/master/ultimate-definitions');
+            this.ultimateLevelDefs = new Map((raw?.data ?? [])
+                .filter((d) => typeof d.id === 'string')
+                .map((d) => [d.id as string, { scalingStat: d.scalingStat, battleSkillId: d.battleSkillId }]));
             this.ultimateNames = new Map((raw?.data ?? [])
                 .filter((d) => typeof d.id === 'string' && typeof d.name === 'string')
                 .map((d) => [d.id as string, d.name as string]));
