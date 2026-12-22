@@ -543,14 +543,13 @@ function pushGraduationExamAnecdote(state: AcademyStateSnapshot): void {
 }
 
 /**
- * 五段心情開啟時，外出後再抽一則心情事件（依去處選池（茶館＝聽戲，暫定），種子＝本回合 mood-event 標籤，同局同回合必同結果）。
- * 效果：心情段數與點數、五維（正值受上限約束、負值不低於 0）；結果寫一筆紀事。每次外出只呼叫一次。
- * 與外出本身 +1 段疊加（暫定，待總PM 定是否改為取代）。
+ * 五段心情開啟時，外出後再抽一則心情事件（依去處選池，茶館＝聽戲；種子＝本回合 mood-event 標籤，同局同回合必同結果）。
+ * 效果只有五維（正值受上限約束、負值不低於 0）與一筆紀事；心情一律只靠外出固定 +1 段（總PM 12/22 裁定：不疊加），
+ * 事件資料裡的 stageDelta／moodDelta 保留在資料檔，但外出流程不套用。每次外出只呼叫一次。
  */
 function applyOutingMoodEvent(state: AcademyStateSnapshot, placeId?: string): void {
     const ev = pickAcademyMoodEvent(moodActivityForPlace(placeId), academyTurnRng(state, 'mood-event').nextUint32('mood-event'));
     if (!ev) return;
-    state.mood = clampMood(shiftMoodStages(clampMood(state.mood), ev.stageDelta) + ev.moodDelta);
     for (const key of ACADEMY_STAT_KEYS) {
         const d = ev.statDelta[key] ?? 0;
         if (d > 0) addAcademyStatCapped(state.stats, key, d);

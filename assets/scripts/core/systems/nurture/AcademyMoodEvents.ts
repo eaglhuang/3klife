@@ -38,7 +38,7 @@ interface AcademyMoodEventsFile {
 export const ACADEMY_MOOD_EVENTS: readonly AcademyMoodEvent[] = (moodEventsJson as unknown as AcademyMoodEventsFile).events;
 
 /**
- * 外出去處對應的事件池：資料 placeActivity 有列的去處走該池（暫定：茶館＝聽戲），其餘走外出池。
+ * 外出去處對應的事件池：資料 placeActivity 有列的去處走該池（茶館＝聽戲，總PM 12/22 定案），其餘走外出池。
  * 去處寫法不認得時走外出池。
  */
 export function moodActivityForPlace(placeRaw: string | null | undefined): AcademyMoodActivity {

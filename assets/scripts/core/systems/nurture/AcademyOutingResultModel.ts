@@ -28,7 +28,7 @@ export interface AcademyOutingResultModel {
     /** 外出所在回合（去重用，同一回合只彈一次） */
     readonly turn: number;
     readonly placeId: AcademyOutingPlaceId | null;
-    /** academy-icon-map 的 outing 群組鍵（暫定：茶館＝theater，其餘 outing，待總PM 定） */
+    /** academy-icon-map 的 outing 群組鍵（茶館＝聽戲＝theater，其餘 outing，總PM 12/22 定案） */
     readonly iconKey: 'outing' | 'theater';
     readonly titleKey: string;
     readonly lineKey: string;

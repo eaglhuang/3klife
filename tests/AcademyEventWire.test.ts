@@ -9,7 +9,7 @@
  * 宴會 300 金為暫定佔位，學府快照沒有金幣欄位，本接線沒有扣款路徑（沒有金額被扣兩次的可能）；宴會入口待流程層接。
  */
 import { assert, TestSuite } from './TestRunner';
-import { ACADEMY_MOOD_STAGES } from '../assets/scripts/core/systems/nurture/AcademyMood';
+import { ACADEMY_MOOD_STAGES, ACADEMY_MOOD_STAGE_RULES, moodStageOf } from '../assets/scripts/core/systems/nurture/AcademyMood';
 import { moodEventsFor } from '../assets/scripts/core/systems/nurture/AcademyMoodEvents';
 import { ACADEMY_EXAM_ANECDOTE_DATA } from '../assets/scripts/core/systems/nurture/AcademyExamAnecdote';
 import { createAcademySnapshot, resolveAcademyAction } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
@@ -187,6 +187,21 @@ export function createAcademyEventWireSuite(): TestSuite {
             const r = runFull('wire-both');
             assert.equals(1, tagged(r.final, EXAM_TAG).length, '趣聞一筆');
             assert.equals(r.outingTurns.length, tagged(r.final, MOOD_TAG).length, '外出見聞筆數＝外出次數');
+        });
+    });
+
+    suite.test('外出心情固定 +1 段（總PM 12/22：事件不再改心情）；已在最高段則不變，事件仍給故事', () => {
+        withFlags(true, false, () => {
+            for (let stage = 0; stage <= 4; stage++) {
+                for (const place of PLACES) {
+                    for (const seed of ['m1', 'm2', 'm3']) {
+                        const prev = { ...enroll(seed), currentTurn: 3, energy: 60, mood: ACADEMY_MOOD_STAGE_RULES.stageAnchorMood[stage] };
+                        const next = resolveAcademyAction(prev, { actionType: 'OUTING', selectedOptionId: place }, YINGCHUAN_GIMMICK);
+                        assert.equals(Math.min(4, stage + 1), moodStageOf(next.mood), `第${stage}段 ${place} ${seed} 外出後心情段`);
+                        assert.equals(1, tagged(next, MOOD_TAG).length, '事件故事仍有一筆紀事');
+                    }
+                }
+            }
         });
     });
 
