@@ -50,7 +50,7 @@ export function createFullscreenPageGateSuite(): TestSuite {
     });
 
     suite.test('轉蛋、重複武將三選一、內政開著時，首年目標卡要收起（PROG-2-12383）', () => {
-        for (const name of ['GachaHost', 'DuplicatePullPopupHost', 'DomesticHost', 'ShopMainHost', 'BloodlineMirrorAscensionHost']) {
+        for (const name of ['GachaHost', 'DuplicatePullPopupHost', 'DomesticHost', 'ShopMainHost', 'BloodlineMirrorAscensionHost', 'WorldMapPanel']) {
             assert.isTrue(isLobbyPanelOpen([{ name: 'LobbyHallHost', activeInHierarchy: true }, { name, activeInHierarchy: true }]), name);
             assert.isTrue(!isLobbyPanelOpen([{ name, activeInHierarchy: false }]), `${name} 已關閉`);
         }

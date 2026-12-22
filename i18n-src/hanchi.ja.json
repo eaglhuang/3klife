@@ -1,0 +1,12 @@
+{
+  "ui.hanchi.title": "蓮池芸競べ",
+  "ui.hanchi.skill.qin": "琴",
+  "ui.hanchi.skill.qi": "碁",
+  "ui.hanchi.skill.shu": "書",
+  "ui.hanchi.skill.hua": "画",
+  "ui.hanchi.skill.wu": "舞",
+  "ui.hanchi.skill.cha": "茶",
+  "ui.hanchi.result.announce": "第{0}季 蓮池芸競べ結果",
+  "ui.hanchi.mark.shiming": "面識",
+  "ui.hanchi.hint.bondThreshold": "知己度{0}で縁結び可"
+}

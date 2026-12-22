@@ -60,6 +60,8 @@ export interface HallMapEvent {
     fromCityId?: string;
     /** 對象方所在城 id（缺則退回 toProvinceId 的州首府）。 */
     toCityId?: string;
+    /** 兩方交戰的事件（來犯、出征、圍城、勝敗、占領）；沒指定城時大地圖依道路挑被攻的城。 */
+    battle?: true;
     /** 雙方君主 id（[攻方, 守方]）；有值才會在抵達後播君主對撞。 */
     rulers?: [string, string];
     /** 本事件被攻克的城 id；有值才會插旗換色。 */

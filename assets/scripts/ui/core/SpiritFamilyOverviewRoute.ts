@@ -46,7 +46,7 @@ export function buildSpiritFamilyOverviewDisplayModel(
                 CrestLabel: '用途：陳列 / 主卡切換',
                 TipTitle: '入口說明',
                 TipBody: '先看這個分支的英靈卡群，再決定主卡、副卡與要回看的英靈詳情。',
-                ProgressLabel: '返回後仍可從大廳進入世家總覽',
+                ProgressLabel: '返回後仍可從大廳進入道場總覽',
                 PrimaryActionLabel: '返回命頁',
                 PublicMarker: '現役武將',
                 SpiritMarker: '該家英靈',
@@ -70,7 +70,7 @@ export function buildSpiritFamilyOverviewDisplayModel(
                 },
                 future: {
                     title: '後續路由',
-                    body: '若要比較各家狀態，請回到大廳的世家總覽，從君主層重新挑選分支。',
+                    body: '若要比較各家狀態，請回到大廳的道場總覽，從君主層重新挑選分支。',
                 },
             },
         };
@@ -79,7 +79,7 @@ export function buildSpiritFamilyOverviewDisplayModel(
     return {
         texts: {
             StateBadgeLabel: '君主總覽',
-            HeaderTitle: '世家總覽',
+            HeaderTitle: '道場總覽',
             HeaderSubtitle: '統覽麾下所有世家、主卡狀態與家族深度，再挑選要深入的分支。',
             PhaseLabel: '入口：大廳',
             RarityLabel: '視角：君主層',

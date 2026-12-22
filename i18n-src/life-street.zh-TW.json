@@ -84,5 +84,6 @@
   "life.encounter_street.accept_sub": "接下這件事",
   "life.encounter_street.done": "幫上忙了",
   "life.encounter_street.got": "收到銀兩",
-  "life.encounter_street.take": "收下謝禮"
+  "life.encounter_street.take": "收下謝禮",
+  "life.street.swipe_more": "往右滑還有 {0} 家 ›"
 }

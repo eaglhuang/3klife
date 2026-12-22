@@ -1,0 +1,33 @@
+{
+  "task": "PROG-2-12618",
+  "note": "Translator-ready zh-CN/en/ja texts for PROG-2-12618.json. zhTW stays in the request file.",
+  "translations": {
+    "en": {
+      "instructor.gacha.rates.entry": "Rates",
+      "instructor.gacha.rates.summary": "Instructor Pool Rates & Rules",
+      "instructor.gacha.rates.basis": "Base rates shown; the pity guarantee is not included",
+      "instructor.gacha.rates.percard": "{0} cards in pool, {1} each",
+      "instructor.gacha.pity.remain": "{0} pulls to go",
+      "instructor.gacha.shard.rule": "At max star, duplicates give shards: SSR {0}, SR {1}, R {2}",
+      "instructor.gacha.shard.use": "Shards only top up instructor stars; they cannot buy an SSR"
+    },
+    "zh-CN": {
+      "instructor.gacha.rates.entry": "概率",
+      "instructor.gacha.rates.summary": "教官池概率与规则",
+      "instructor.gacha.rates.basis": "公布的是基础概率，不含保底",
+      "instructor.gacha.rates.percard": "池内 {0} 张，每张 {1}",
+      "instructor.gacha.pity.remain": "目前还差 {0} 抽",
+      "instructor.gacha.shard.rule": "满星重复：SSR {0}、SR {1}、R {2} 碎片",
+      "instructor.gacha.shard.use": "碎片只用来补教官升星，不能换 SSR"
+    },
+    "ja": {
+      "instructor.gacha.rates.entry": "確率",
+      "instructor.gacha.rates.summary": "教官ガチャの確率とルール",
+      "instructor.gacha.rates.basis": "表示は基本確率で、天井は含みません",
+      "instructor.gacha.rates.percard": "プール内 {0} 枚、1枚あたり {1}",
+      "instructor.gacha.pity.remain": "あと {0} 連",
+      "instructor.gacha.shard.rule": "最大星の重複：SSR {0}・SR {1}・R {2} 欠片",
+      "instructor.gacha.shard.use": "欠片は教官の星上げ補填専用で、SSRとは交換できません"
+    }
+  }
+}

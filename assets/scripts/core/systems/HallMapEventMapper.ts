@@ -61,6 +61,9 @@ function fillTemplate(template: string, values: Record<string, string>): string 
     return template.replace(/\{(\w+)\}/g, (whole, key: string) => values[key] ?? whole);
 }
 
+/** 兩方交戰的事件種類 */
+const BATTLE_KINDS: ReadonlySet<string> = new Set(['attack', 'campaign', 'siege', 'victory', 'defeat', 'occupy']);
+
 export function mapSeasonEventsToHallMap(
     events: ReadonlyArray<HallMapSourceEvent>,
     catalog: HallMapEventCatalog,
@@ -103,6 +106,7 @@ export function mapSeasonEventsToHallMap(
             ...(toProvinceId ? { toProvinceId } : {}),
             ...(e.fromCityId ? { fromCityId: e.fromCityId } : {}),
             ...(e.toCityId ? { toCityId: e.toCityId } : {}),
+            ...(BATTLE_KINDS.has(e.kind) ? { battle: true as const } : {}),
         });
     }
     return out;

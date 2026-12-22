@@ -2,7 +2,7 @@
 /**
  * GeneralDetailPortraitWire — 直屏時把武將詳情新畫面蓋在舊的 GeneralDetailComposite 上面。
  *
- * 開關 GENERAL_DETAIL_PORTRAIT_SWITCH 預設關；關著或橫屏時什麼都不做，舊畫面照走。
+ * 開關 GENERAL_DETAIL_PORTRAIT_SWITCH 已打開；橫屏時什麼都不做，舊畫面照走。
  * 舊畫面仍負責載入武將與 DS3 版面；這裡只管新畫面的資料組裝、按鈕要去哪、裝備頁接舊內容。
  *
  * Unity 對照：一個 Presenter 把新 View 接到舊 Controller 上，舊 Controller 的公開方法當 API 用。
@@ -28,8 +28,8 @@ import { relationTypeLabelOf } from './GeneralRelationText';
 import type { GeneralDetailContext } from './GeneralDetailModel';
 import type { CanonicalTacticDefinition, CanonicalUltimateDefinition } from '../../shared/SkillRuntimeContract';
 
-/** 直屏新畫面的開關：預設關，舊畫面照走。打開後只在直屏生效。 */
-export const GENERAL_DETAIL_PORTRAIT_SWITCH = false;
+/** 直屏新畫面的開關：只在直屏生效，橫屏照走舊畫面。 */
+export const GENERAL_DETAIL_PORTRAIT_SWITCH = true;
 
 /** 舊畫面（GeneralDetailComposite）提供給新畫面用的公開介面 */
 export interface GeneralDetailPortraitHost {

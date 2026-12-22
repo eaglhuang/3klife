@@ -1,0 +1,19 @@
+{
+  "lineage.dojo.browse": "Other Dojos",
+  "lineage.dojo.exit": "To Lineage",
+  "lineage.dojo.back_list": "To List",
+  "lineage.dojo.row": "{name}｜Master {owner}｜Fame {reputation}",
+  "lineage.dojo.empty": "No dojos to view right now",
+  "lineage.dojo.loading": "Loading…",
+  "lineage.dojo.prev": "Prev",
+  "lineage.dojo.next": "Next",
+  "lineage.dojo.summary.unavailable": "Dojo unavailable right now",
+  "lineage.dojo.card.title": "Dojo Summary: {name}",
+  "lineage.dojo.card.owner": "Master: {name}",
+  "lineage.dojo.card.pupil": "Heir pupil: {name}",
+  "lineage.dojo.card.visits": "Visits today: {used}/{limit}",
+  "lineage.dojo.visit.done": "Visit done. {left} left today",
+  "lineage.dojo.card.generation": "Generation: {n}",
+  "lineage.dojo.visit": "Visit Dojo",
+  "lineage.gacha.drawCard": "Draw Lineage"
+}
