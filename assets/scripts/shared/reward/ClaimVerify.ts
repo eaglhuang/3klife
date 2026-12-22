@@ -142,3 +142,69 @@ export function verifyReported(reported: number, input: Readonly<ReasonableCount
     const r = Number.isFinite(reported) ? Math.max(0, Math.floor(reported)) : 0;
     return r > reasonable ? { count: reasonable, reasonable, tampered: true } : { count: r, reasonable, tampered: false };
 }
+
+// ── 通用獎勵底層的三個對外功能（總PM 2026-12-22 23:29「通用獎勵底層由你寫核心」） ──
+
+export interface RewardItem {
+    readonly itemId: string;
+    readonly count: number;
+}
+
+/** 發固定獎勵：輸入獎勵ID，輸出道具清單（查 A 表；表裡沒有回空清單） */
+export function grantFixed(rewardId: string, fixed: readonly FixedRewardRow[]): RewardItem[] {
+    return fixed.filter((r) => r.rewardId === rewardId && validCount(r.count) > 0).map((r) => ({ itemId: r.itemId, count: validCount(r.count) }));
+}
+
+/** 抽隨機獎勵：從第 firstIndex 次起連抽 times 次（各自一次 pickRandomRow），輸出抽中的道具清單（沒中不列） */
+export function drawRandom(
+    randomId: string, seed: string, sourceCode: string, firstIndex: number, times: number, random: readonly RandomRewardRow[],
+): RewardItem[] {
+    const out: RewardItem[] = [];
+    const n = validCount(times);
+    for (let k = 0; k < n; k++) {
+        const row = pickRandomRow(seed, sourceCode, firstIndex + k, randomId, random);
+        if (row && row.itemId !== null && validCount(row.count) > 0) out.push({ itemId: row.itemId, count: validCount(row.count) });
+    }
+    return out;
+}
+
+/** 消耗紀錄：consumeKey 唯一（例如「抽卡:第幾次」），重複只扣一次 */
+export interface ConsumeRecord {
+    readonly consumeKey: string;
+    readonly itemId: string;
+    readonly count: number;
+}
+
+/** 某道具的已用總數（重算驗證的「已用」） */
+export function spentTotal(itemId: string, consumes: readonly ConsumeRecord[]): number {
+    const seen = new Set<string>();
+    let total = 0;
+    for (const c of consumes) {
+        if (seen.has(c.consumeKey)) continue;
+        seen.add(c.consumeKey);
+        if (c.itemId === itemId) total += validCount(c.count);
+    }
+    return total;
+}
+
+/** 現有 reward-config.json 的最小形狀（只讀 bundles 的 id 與 effects） */
+export interface RewardConfigLike {
+    readonly bundles: ReadonlyArray<{ readonly id: string; readonly effects: ReadonlyArray<{ readonly kind: string; readonly [field: string]: unknown }> }>;
+}
+
+/**
+ * 由現有 reward-config.json 轉出 A 表：每個 bundle 的每個「固定數量」效果一列，道具ID＝`效果種類:id`。
+ * 數量取 amount 或 qty；範圍數量（{min,max}）不是固定獎勵，不列（之後搬進 B 表）。
+ */
+export function fixedTableFromRewardConfig(config: RewardConfigLike): FixedRewardRow[] {
+    const rows: FixedRewardRow[] = [];
+    for (const bundle of config.bundles) {
+        for (const effect of bundle.effects) {
+            const id = effect.id;
+            const amount = typeof effect.amount === 'number' ? effect.amount : typeof effect.qty === 'number' ? effect.qty : null;
+            if (typeof id !== 'string' || amount === null || validCount(amount) <= 0) continue;
+            rows.push({ rewardId: bundle.id, itemId: `${effect.kind}:${id}`, count: validCount(amount) });
+        }
+    }
+    return rows;
+}

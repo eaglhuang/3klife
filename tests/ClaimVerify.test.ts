@@ -7,6 +7,7 @@
 import { assert, TestSuite } from './TestRunner';
 import {
     pickRandomRow, fixedLedgerTotal, randomLedgerTotal, reasonableCount, verifyReported,
+    grantFixed, drawRandom, spentTotal, fixedTableFromRewardConfig,
     type FixedRewardRow, type RandomRewardRow, type ClaimRecord, type ClaimTables,
 } from '../assets/scripts/shared/reward/ClaimVerify';
 
@@ -103,6 +104,39 @@ export function createClaimVerifySuite(): TestSuite {
         const b = reasonableCount({ itemId: 'TICKET', start: 10, spent: 0, seed: SEED, claims, tables: TABLES });
         assert.equals(a, b);
         assert.isTrue(a >= 10 + 2500 * 5);
+    });
+
+    suite.test('發固定獎勵：輸入獎勵ID 輸出道具清單；表裡沒有回空', () => {
+        assert.equals(JSON.stringify([{ itemId: 'TICKET', count: 5 }, { itemId: 'GOLD', count: 100 }]), JSON.stringify(grantFixed('R_TERM', FIXED)));
+        assert.equals('[]', JSON.stringify(grantFixed('R_NONE', FIXED)));
+    });
+
+    suite.test('抽隨機獎勵：抽 n 次＝第 i～i+n-1 次各抽一次，沒中不列；同輸入同輸出', () => {
+        const out = drawRandom('BOX', SEED, 'SRC_BOX', 1, 20, RANDOM);
+        let expected = 0;
+        for (let i = 1; i <= 20; i++) { const r = pickRandomRow(SEED, 'SRC_BOX', i, 'BOX', RANDOM); if (r && r.itemId) expected += r.count; }
+        assert.equals(expected, out.reduce((s, x) => s + x.count, 0));
+        assert.isTrue(out.every((x) => x.itemId !== null));
+        assert.equals(JSON.stringify(out), JSON.stringify(drawRandom('BOX', SEED, 'SRC_BOX', 1, 20, RANDOM)));
+    });
+
+    suite.test('消耗紀錄：同一筆重複只扣一次，只算指定道具', () => {
+        const spent = spentTotal('TICKET', [
+            { consumeKey: 'pull:1', itemId: 'TICKET', count: 1 }, { consumeKey: 'pull:2', itemId: 'TICKET', count: 10 },
+            { consumeKey: 'pull:2', itemId: 'TICKET', count: 10 }, { consumeKey: 'buy:1', itemId: 'GOLD', count: 50 },
+        ]);
+        assert.equals(11, spent);
+    });
+
+    suite.test('A 表可由現有 reward-config.json 轉出（固定數量的效果；範圍數量不算固定）', () => {
+        const rows = fixedTableFromRewardConfig({ bundles: [
+            { id: 'B1', effects: [{ kind: 'currency', id: 'mentorTickets', amount: 5 }, { kind: 'currency', id: 'silver', amount: { min: 1, max: 3 } }] },
+            { id: 'B2', effects: [{ kind: 'item', id: 'ITEM_X', qty: 2 }] },
+        ] });
+        assert.equals(JSON.stringify([
+            { rewardId: 'B1', itemId: 'currency:mentorTickets', count: 5 },
+            { rewardId: 'B2', itemId: 'item:ITEM_X', count: 2 },
+        ]), JSON.stringify(rows));
     });
 
     return suite;
