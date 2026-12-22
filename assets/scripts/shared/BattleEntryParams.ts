@@ -109,6 +109,13 @@ export interface IBattleEntryParams {
   weatherSchedule?: WeatherScheduleEntry[];
   /** AI 難度（可選，PROG-2-0921）；有值時優先於遭遇資料 */
   aiDifficulty?: string;
+  /**
+   * 玩家自選難度（可選，自選難度規則）：easy / normal / hard / nightmare；hell 不可自選。
+   * 有效時（功能開關開且值合法）難度用它、略過戰力拉平、勝利獎勵依倍數調整。與 aiDifficulty 不同：
+   * aiDifficulty 是關卡或系統指定的 AI 難度，仍會參與戰力拉平；selfDifficulty 是玩家主動選的，不拉平。
+   * 沒帶或功能關閉就走原規則。
+   */
+  selfDifficulty?: string;
   /** 戰場戰法 */
   battleTactic: BattleTactic;
   /** 背景 ID（覆蓋 encounter 設定；為空時由 encounter 決定） */

@@ -67,6 +67,7 @@ import { BattleLabelBatcher } from './BattleLabelBatcher';
 import { markReturnFromBattle } from '../../core/systems/PostBattleQuietGate';
 import { setupCameraForBoard, applyBoardViewLayout, initSceneBackground, addBackgroundSwitchUI, resolveSceneBackgroundId } from './BattleSceneSetup';
 import { resolveAiDifficulty } from '../../core/systems/AiSpCharge';
+import { resolveSelfDifficulty } from '../../core/systems/SelfDifficulty';
 import { applyQaGeneralStartHp, qaPlayerStartFame } from '../../core/systems/QaBattleEntry';
 import { installQaBattleHooks, QA_BATTLE_HOOK_NAMES, QA_END_TURN_TRACE_LIMIT, releaseQaGlobals, snapshotQaGlobals } from '../../core/systems/QaBattleHooks';
 import { isTrialMercenary } from '../../core/systems/PrisonerOfWar';
@@ -308,6 +309,9 @@ export class BattleScene extends Component {
       this.currentEncounterId = battleParams.encounterId;
       this.sceneContext.encounterId = battleParams.encounterId;
       this.sceneContext.teachingSpirit = battleParams.teachingSpirit ?? null;
+      // 自選難度（沒有或功能關閉時為 null）：勝利獎勵結算要用，同一場沿用
+      const selfDifficulty = resolveSelfDifficulty(battleParams.selfDifficulty);
+      this.sceneContext.selfDifficulty = selfDifficulty;
 
       // 3. 從 encounters.json 讀取遭遇戰設定
       const encounter = await loadEncounter(this.currentEncounterId);
@@ -324,9 +328,10 @@ export class BattleScene extends Component {
       );
 
       // 4. 從 JSON 讀取武將設定（失敗時使用預設值）
-      const difficulty = resolveAiDifficulty(battleParams.aiDifficulty, encounter?.difficulty);
+      // 自選難度有值時難度用它，並略過戰力拉平（playerPower 傳 null）；沒有值走原本程式
+      const difficulty = selfDifficulty ?? resolveAiDifficulty(battleParams.aiDifficulty, encounter?.difficulty);
       const pg = await createGeneral(pgId, Faction.Player);
-      const enemyScale = await loadEnemyScale(this.currentEncounterId, difficulty, services().session.aiAdaptiveStreak, playerPowerOfGeneral(pg), egId);
+      const enemyScale = await loadEnemyScale(this.currentEncounterId, difficulty, services().session.aiAdaptiveStreak, selfDifficulty ? null : playerPowerOfGeneral(pg), egId);
       const eg = await createGeneral(egId, Faction.Enemy, enemyScale);
       // 存為類別欄位，供 RequestGeneralQuickView 事件轉接層查詢
       this._pg = pg;

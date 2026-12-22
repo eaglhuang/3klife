@@ -64,6 +64,7 @@ import { factorAwakeningLines } from '../../core/systems/FactorAwakening';
 import { UCUFLogger, LogCategory } from "../../core/utils/UCUFLogger";
 import { awaitWithTimeout } from "../../core/utils/AwaitGuard";
 import type { TeachingSpiritInput } from '../../core/systems/TeachingSpiritTalisman';
+import type { SelfDifficulty } from '../../core/systems/SelfDifficulty';
 import { BlockInputEvents, Button, Color, Component, EventKeyboard, EventMouse, EventTouch, Input, KeyCode, Node, UITransform, input, view } from 'cc';
 import { isBoardPanning } from '../shared/BattleBoardFocus';
 import { decideTileBuffTap, isEmptyTerrainTap, pointInRect, TILE_BUFF_TAP_SLOP_PX, watchUiTaps } from './TileBuffInfoCard';
@@ -222,6 +223,8 @@ export interface BattleSceneContext {
   encounterStage?:   QuickResolveStage | null;
   /** 教學戰的傳說英靈（OPEN-13）；沒有時為 null */
   teachingSpirit:    TeachingSpiritInput | null;
+  /** 玩家自選難度（自選難度規則）：沒有或功能關閉時為 null；勝利獎勵依倍數調整 */
+  selfDifficulty?:   SelfDifficulty | null;
   isAdvancingTurn:   boolean;
   isDuelPanelActive: boolean;
   /** 奧義 cut-in 演出中（含載入）；回合推進與安全解鎖計時都要等它（PROG-2-9352），由 Bridge 保證一定會放掉 */
@@ -2437,7 +2440,7 @@ export class BattleUIBridge {
         bossOrInvasionWin: false,
         cityCaptured: false,
       });
-      const rewards = computeVictoryRewards(facts, victoryResultConfigJson as unknown as BattleVictoryResultConfig, { seed: this._battleRewardSeed });
+      const rewards = computeVictoryRewards(facts, victoryResultConfigJson as unknown as BattleVictoryResultConfig, { seed: this._battleRewardSeed, selfDifficulty: this.ctx.selfDifficulty ?? null });
       return payableRewards(rewards, { teaching: Boolean(this.ctx.teachingSpirit), commanderInRoster: roster !== undefined });
     } catch (error) {
       UCUFLogger.error(LogCategory.BATTLE, '[BattleUIBridge] 勝利獎勵計算失敗，改用戰後獎懲預設值', error);

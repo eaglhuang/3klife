@@ -10,6 +10,7 @@
  */
 import { GENERAL_FAME_AWARD } from './GeneralRankProgress';
 import { ITEM_TREASURE } from './ItemDef';
+import { scaleLootChance, scaleRewardAmount, selfDifficultyRewardMul, type SelfDifficulty } from './SelfDifficulty';
 
 export type VictoryOutcome = 'win' | 'draw' | 'loss';
 export type VictoryRole = 'commander' | 'deployed' | 'reserve';
@@ -85,6 +86,11 @@ export interface VictoryRewardOptions {
     seed?: number;
     /** 直接注入亂數函式（回傳 0～1），優先於 seed */
     random?: () => number;
+    /**
+     * 玩家自選難度（可選，自選難度規則）：呼叫端先經 resolveSelfDifficulty 過濾，沒有或功能關閉傳 null／不帶。
+     * 勝利時糧草、黃金、武將經驗乘倍數，掉落只乘機率；名聲、戰功、軍令狀不乘；敗與平手不乘。
+     */
+    selfDifficulty?: SelfDifficulty | null;
 }
 
 export interface VictoryStarCheck {
@@ -194,6 +200,7 @@ function computeExp(
     battleResult: VictoryBattleResult,
     config: BattleVictoryResultConfig,
     stars: 0 | 1 | 2 | 3,
+    expMul: number,
 ): VictoryExpResult[] {
     const e = config.exp;
     const base = e.baseByOutcome[battleResult.outcome];
@@ -210,7 +217,8 @@ function computeExp(
         const mvp = battleResult.mvpGeneralId !== undefined && p.generalId === battleResult.mvpGeneralId;
         const mvpPct = mvp ? 100 + e.mvpBonusPct : 100;
         const raw = base * (starPct / 100) * (e.participationPct[p.role] / 100) * (mvpPct / 100) * (enemyPct / 100);
-        const gained = Math.min(e.perGeneralCap, Math.round(raw));
+        // 自選難度的經驗倍數放在單將上限之後乘（只在勝利時 expMul ≠ 1）；沒有自選難度時 expMul 為 1，結果不變
+        const gained = scaleRewardAmount(Math.min(e.perGeneralCap, Math.round(raw)), expMul);
 
         let level = p.level;
         let exp = p.expInLevel + gained;
@@ -249,6 +257,7 @@ function computeLoot(
     config: BattleVictoryResultConfig,
     stars: 0 | 1 | 2 | 3,
     random: () => number,
+    rewardMul: number,
 ): { loot: VictoryLootDrop[]; overflow: number } {
     const loot: VictoryLootDrop[] = [];
     if (battleResult.outcome !== 'win') return { loot, overflow: 0 };
@@ -256,12 +265,13 @@ function computeLoot(
     const glowOf = (rarity: VictoryRarity): string => config.loot.displayGlowByRarity[rarity] ?? 'none';
     // 固定資源（糧草、黃金）：只有勝利發，不乘星數
     for (const f of config.loot.fixed) {
-        loot.push({ kind: 'currency', id: f.kind, qty: f.baseWin, rarity: f.rarity, glow: glowOf(f.rarity) });
+        loot.push({ kind: 'currency', id: f.kind, qty: scaleRewardAmount(f.baseWin, rewardMul), rarity: f.rarity, glow: glowOf(f.rarity) });
     }
     // 擲骰項目：星數只乘機率，單項上限 chanceCap；每項各擲一次，順序固定
     const mult = config.loot.starChanceMultiplierPct[String(stars > 0 ? stars : 1)] / 100;
     for (const roll of config.loot.rolls) {
-        const p = Math.min(config.loot.chanceCap, roll.chance * mult);
+        // 自選難度只乘機率（夾在 0～chanceCap）；倍數為 1 時原值回傳，亂數次數不變
+        const p = scaleLootChance(Math.min(config.loot.chanceCap, roll.chance * mult), rewardMul, config.loot.chanceCap);
         if (random() >= p) continue;
         const span = Math.max(0, roll.max - roll.min);
         const qty = roll.min + Math.floor(random() * (span + 1));
@@ -288,8 +298,10 @@ export function computeVictoryRewards(
 ): VictoryRewards {
     const random = options.random ?? createSeededRandom(options.seed ?? 0);
     const { stars, checks } = evaluateStars(battleResult, config);
-    const exp = computeExp(battleResult, config, stars);
-    const { loot, overflow } = computeLoot(battleResult, config, stars, random);
+    // 自選難度倍數只在勝利時生效；敗與平手一律 1
+    const rewardMul = battleResult.outcome === 'win' ? selfDifficultyRewardMul(options.selfDifficulty ?? null) : 1;
+    const exp = computeExp(battleResult, config, stars, rewardMul);
+    const { loot, overflow } = computeLoot(battleResult, config, stars, random, rewardMul);
 
     // 名聲：勝利才給（討伐／入侵勝 40，一般勝 15），斬敵將每位 +20；敗平名聲走 battleFameGain 既有帳，不在此算
     let fame = 0;

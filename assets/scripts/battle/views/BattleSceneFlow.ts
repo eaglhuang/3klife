@@ -20,6 +20,7 @@ import type { GeneralUnit } from '../../core/models/GeneralUnit';
 
 import type { BoardRenderer } from './BoardRenderer';
 import { resolveAiDifficulty } from '../../core/systems/AiSpCharge';
+import { resolveSelfDifficulty } from '../../core/systems/SelfDifficulty';
 import { openingAiLogLinesOf } from '../../core/systems/AiEntranceLines';
 import { resolveDefenseTurnLimit, siegeDefenderOf } from '../../core/systems/DefenseBattle';
 import { consumeBattleTip } from '../../core/systems/DefeatDiagnosis';
@@ -80,9 +81,11 @@ export class BattleSceneFlow {
     const { playerGeneralId: pgId, enemyGeneralId: egId } = resolveRematchGeneralIds(battleParams, encounter);
     const terrain: TerrainGrid | undefined = encounter?.terrain;
 
-    const difficulty = resolveAiDifficulty(battleParams?.aiDifficulty, encounter?.difficulty);
+    // 自選難度有值時難度用它，並略過戰力拉平；沒有值走原本程式
+    const selfDifficulty = resolveSelfDifficulty(battleParams?.selfDifficulty);
+    const difficulty = selfDifficulty ?? resolveAiDifficulty(battleParams?.aiDifficulty, encounter?.difficulty);
     const pg = await createGeneral(pgId, Faction.Player);
-    const enemyScale = await loadEnemyScale(this.ctx.getCurrentEncounterId(), difficulty, services().session.aiAdaptiveStreak, playerPowerOfGeneral(pg), egId);
+    const enemyScale = await loadEnemyScale(this.ctx.getCurrentEncounterId(), difficulty, services().session.aiAdaptiveStreak, selfDifficulty ? null : playerPowerOfGeneral(pg), egId);
 
     const eg = await createGeneral(egId, Faction.Enemy, enemyScale);
     this.ctx.setPlayerGeneral(pg);
