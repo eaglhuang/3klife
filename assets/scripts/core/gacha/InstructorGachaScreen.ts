@@ -122,7 +122,10 @@ export class InstructorGachaSession {
     constructor(private readonly deps: InstructorGachaSessionDeps) {
         const w = readInstructorWallet(deps.wallet);
         this.store = new InMemoryInstructorGachaStore({ tickets: w.tickets, jade: w.jade });
-        this.service = new InstructorGachaService({ store: this.store, rules: deps.rules, pool: deps.pool, rng: deps.rng, enabled: true });
+        this.service = new InstructorGachaService({ store: this.store, rules: deps.rules, pool: deps.pool, rng: deps.rng, enabled: true,
+            // 測試用記憶體版：只在記憶體副本扣 gems，不碰玩家真實錢包；正式版 gems 由伺服器扣（IInstructorServerGachaPort）
+            allowLocalJadeSpend: true,
+        });
     }
 
     get pity(): InstructorPityState { return this.store.getPity(); }
@@ -145,6 +148,7 @@ export class InstructorGachaSession {
                 const out = this.service.pull({ requestId, count, confirm });
                 switch (out.status) {
                     case 'disabled': this.active = null; return { status: 'failed', reason: 'disabled' };
+                    case 'serverRequired': this.active = null; return { status: 'failed', reason: 'serverRequired' };
                     case 'invalid': this.active = null; return { status: 'failed', reason: out.reason };
                     case 'failed': return { status: 'failed', reason: out.reason };
                     case 'insufficient': {
