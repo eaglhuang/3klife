@@ -2,382 +2,1117 @@
   "task": "life-city-qheads",
   "requests": [
     {
-      "key": "life.cityq.name.lu_bu",
-      "zhTW": "呂布",
+      "key": "life.cityq.hero.liu_bei.1",
+      "zhTW": "別戳啦，草鞋快掉囉！",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
-      "key": "life.cityq.name.drunkard",
-      "zhTW": "醉漢",
+      "key": "life.cityq.hero.liu_bei.2",
+      "zhTW": "哎呀，這可是仁德之頭！",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
-      "key": "life.cityq.name.xiao_qiao",
-      "zhTW": "小喬",
+      "key": "life.cityq.hero.liu_bei.3",
+      "zhTW": "有事好商量，先喝口茶！",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
-      "key": "life.cityq.name.scholar",
-      "zhTW": "書生",
+      "key": "life.cityq.hero.zhao_yun.1",
+      "zhTW": "主公，街上人多請自重！",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.hero.zhao_yun.2",
+      "zhTW": "這是在考驗我的閃避嗎？",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.hero.zhao_yun.3",
+      "zhTW": "常山趙子龍，隨時待命！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.hero.zhuge_liang.1",
+      "zhTW": "主公，羽扇都快被戳禿了！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.hero.zhuge_liang.2",
+      "zhTW": "此事我早算到你會戳我。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.hero.zhuge_liang.3",
+      "zhTW": "別鬧，容我再想一條妙計。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.hero.huang_zhong.1",
+      "zhTW": "哈哈！老夫骨頭還硬朗著！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.hero.huang_zhong.2",
+      "zhTW": "別看我白髮，手腳可快啦！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.hero.huang_zhong.3",
+      "zhTW": "再戳，請你吃我一記箭靶！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.hero.cao_cao.1",
+      "zhTW": "大膽！敢戳孟德的腦袋？",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.hero.cao_cao.2",
+      "zhTW": "哈哈，莫非想與我煮酒？",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.hero.cao_cao.3",
+      "zhTW": "頭風又犯了，別戳太陽穴！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.hero.zhang_liao.1",
+      "zhTW": "再戳，小兒可要嚇哭囉！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.hero.zhang_liao.2",
+      "zhTW": "軍務繁忙，請長話短說。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.hero.zhang_liao.3",
+      "zhTW": "合淝來的，不怕你這點力！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.hero.zhang_he.1",
+      "zhTW": "戳人也要講究優雅姿勢！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.hero.zhang_he.2",
+      "zhTW": "哎呀，髮冠稍微歪了半分！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.hero.zhang_he.3",
+      "zhTW": "陣法講美感，戳我算什麼！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
       "key": "life.cityq.name.sun_quan",
       "zhTW": "孫權",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.hero.sun_quan.1",
+      "zhTW": "碧眼紫髯很好奇嗎？別戳！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.hero.sun_quan.2",
+      "zhTW": "江東事務繁重，別逗我笑。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.hero.sun_quan.3",
+      "zhTW": "生子當如我？算你會說話！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.name.zhou_yu",
+      "zhTW": "周瑜",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.hero.zhou_yu.1",
+      "zhTW": "曲有誤才回頭，戳可不算！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.hero.zhou_yu.2",
+      "zhTW": "別弄皺我這身白袍啊！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.hero.zhou_yu.3",
+      "zhTW": "哼，這點小把戲騙不了我。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.name.lu_su",
+      "zhTW": "魯肅",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.hero.lu_su.1",
+      "zhTW": "哈哈，有話好說別動手嘛！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.hero.lu_su.2",
+      "zhTW": "要借糧草還是要談生意？",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.hero.lu_su.3",
+      "zhTW": "別急，老魯請你吃碗甜湯！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.hero.gan_ning.1",
+      "zhTW": "鈴鐺響囉！嚇你一跳吧！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.hero.gan_ning.2",
+      "zhTW": "敢戳錦帆賊，膽子不小嘛！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.hero.gan_ning.3",
+      "zhTW": "走啊，去市集喝兩杯去！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.name.xiao_qiao",
+      "zhTW": "小喬",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.hero.xiao_qiao.1",
+      "zhTW": "嘻嘻，好癢喔別戳臉頰！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.hero.xiao_qiao.2",
+      "zhTW": "再鬧我就要告訴公瑾囉！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.hero.xiao_qiao.3",
+      "zhTW": "市集有糖葫蘆，買給我嘛！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.name.lu_bu",
+      "zhTW": "呂布",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.hero.lu_bu.1",
+      "zhTW": "放肆！赤兔馬都要生氣了！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.hero.lu_bu.2",
+      "zhTW": "天下第一的頭你也敢戳？",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.hero.lu_bu.3",
+      "zhTW": "再碰一下，方天畫戟伺候！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.hero.diao_chan.1",
+      "zhTW": "呀，嚇我一跳呢！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.hero.diao_chan.2",
+      "zhTW": "步搖差點掉下來啦。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.hero.diao_chan.3",
+      "zhTW": "今天市集真熱鬧，一起逛？",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.name.yuan_shao",
+      "zhTW": "袁紹",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.hero.yuan_shao.1",
+      "zhTW": "無禮！我乃四世三公！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.hero.yuan_shao.2",
+      "zhTW": "名門體面何在？快縮手！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.hero.yuan_shao.3",
+      "zhTW": "哼，看你誠心就寬恕你吧。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.name.drunkard",
+      "zhTW": "醉漢",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.name.scholar",
+      "zhTW": "書生",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
       "key": "life.cityq.name.blacksmith",
       "zhTW": "鐵匠",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
       "key": "life.cityq.poke.1",
       "zhTW": "哎喲！",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
       "key": "life.cityq.poke.2",
       "zhTW": "誰戳我？",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
       "key": "life.cityq.poke.3",
       "zhTW": "嘿嘿，好癢。",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
       "key": "life.cityq.poke.4",
       "zhTW": "別鬧啦。",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
       "key": "life.cityq.poke.5",
       "zhTW": "今天心情好！",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
       "key": "life.cityq.poke.6",
       "zhTW": "戳到我肚子餓了。",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
       "key": "life.cityq.angry.1",
       "zhTW": "別跑，手指給我站住！",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
       "key": "life.cityq.angry.2",
       "zhTW": "五下了！你死定了！",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
       "key": "life.cityq.dizzy.1",
       "zhTW": "天地在轉……",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
       "key": "life.cityq.dizzy.2",
       "zhTW": "我看到兩個你……",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
       "key": "life.cityq.grab.1",
       "zhTW": "放我下來！",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
       "key": "life.cityq.grab.2",
       "zhTW": "哇，好高！",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
       "key": "life.cityq.meet.1",
       "zhTW": "好久不見！",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
       "key": "life.cityq.meet.2",
       "zhTW": "你越來越俊了！",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
       "key": "life.cityq.meet.3",
       "zhTW": "一起哼一段？",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
       "key": "life.cityq.meet.4",
       "zhTW": "來，我起音！",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
       "key": "life.cityq.meet.5",
       "zhTW": "上次借你的錢呢？",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
       "key": "life.cityq.meet.6",
       "zhTW": "呃，風好大……",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
       "key": "life.cityq.meet.7",
       "zhTW": "你是不是胖了？",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
       "key": "life.cityq.meet.8",
       "zhTW": "你再說一次！",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
       "key": "life.cityq.meet.9",
       "zhTW": "我餓了。",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
       "key": "life.cityq.meet.10",
       "zhTW": "走，我請客！",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
       "key": "life.cityq.bump.1",
       "zhTW": "走路看路！",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
       "key": "life.cityq.bump.2",
       "zhTW": "你才看路！",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
       "key": "life.cityq.bump.3",
       "zhTW": "對不住！",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
       "key": "life.cityq.bump.4",
       "zhTW": "我也沒看路。",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
       "key": "life.cityq.bump.5",
       "zhTW": "我的頭……",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
       "key": "life.cityq.bump.6",
       "zhTW": "揉揉就好。",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.pair.enc_f09.a",
+      "zhTW": "老將軍，買這麼多弓弦？",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.pair.enc_f09.b",
+      "zhTW": "給年輕人做榜樣，不能鬆懈！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.pair.enc_f10.a",
+      "zhTW": "喜歡那支玉簪嗎？買給你。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.pair.enc_f10.b",
+      "zhTW": "公瑾最好啦！再買串糖葫蘆！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.pair.enc_f12.a",
+      "zhTW": "公瑾，這批江南茶賣得真好！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.pair.enc_f12.b",
+      "zhTW": "子敬果然是咱們的財神爺。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.pair.enc_f14.a",
+      "zhTW": "子龍，巡街辛苦了。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.pair.enc_f14.b",
+      "zhTW": "軍師才該早點歇息才是。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.pair.enc_r04.a",
+      "zhTW": "都督好雅興，來買潤喉茶？",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.pair.enc_r04.b",
+      "zhTW": "哼！氣色好得很，勞你費心！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.pair.enc_r05.a",
+      "zhTW": "玄德，今天青梅挺酸的。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.pair.enc_r05.b",
+      "zhTW": "孟德兄，我只來買草鞋呢。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.pair.enc_r08.a",
+      "zhTW": "鈴鐺吵死了，安靜點！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.pair.enc_r08.b",
+      "zhTW": "怕吵別上街，老子就愛響！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.pair.enc_r09.a",
+      "zhTW": "阿瞞，你這攤位也太寒酸！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.pair.enc_r09.b",
+      "zhTW": "本初兄，實用勝過虛名喔。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.pair.enc_r13.a",
+      "zhTW": "儁乂兄，長槍擦得挺亮啊。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.pair.enc_r13.b",
+      "zhTW": "子龍也不差，下次演武見！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.pair.enc_c02.a",
+      "zhTW": "今日城防排班我先盯著。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.pair.enc_c02.b",
+      "zhTW": "多謝文遠，待會換我接手。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.pair.enc_c08.a",
+      "zhTW": "子龍，幫百姓修屋辛苦了。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.pair.enc_c08.b",
+      "zhTW": "分內之事，主公不必客氣。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.pair.enc_c10.a",
+      "zhTW": "文遠，軍械鋪新刀試過沒？",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.pair.enc_c10.b",
+      "zhTW": "鋒利無比，弟兄們很滿意！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.pair.enc_s01.a",
+      "zhTW": "姑娘，這條街的布莊怎麼走？",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.pair.enc_s01.b",
+      "zhTW": "前面左轉，那家粉紗最美喔！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.pair.enc_s15.a",
+      "zhTW": "這攤位擺設倒也算整齊。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.pair.enc_s15.b",
+      "zhTW": "嗯，勉強入得了本公法眼。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.mediate.1",
+      "zhTW": "看在你面子上，算了。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.mediate.2",
+      "zhTW": "哼，下次再比！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
       "key": "life.cityq.stroll.1",
       "zhTW": "今天逛點什麼好？",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
       "key": "life.cityq.stroll.2",
       "zhTW": "走得有點睏了。",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
       "key": "life.cityq.stroll.3",
       "zhTW": "好香，哪家在煮？",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
       "key": "life.cityq.stroll.4",
       "zhTW": "這家是新開的嗎？",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
       "key": "life.cityq.stroll.5",
       "zhTW": "這條街真熱鬧！",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
       "key": "life.cityq.stroll.6",
       "zhTW": "掌櫃，便宜點嘛。",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
       "key": "life.cityq.visit.1",
       "zhTW": "這齣太精彩了！",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
       "key": "life.cityq.visit.2",
       "zhTW": "結局好慘……",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
-    },
-    {
-      "key": "life.cityq.visit.3",
-      "zhTW": "好茶，順口！",
-      "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
-    },
-    {
-      "key": "life.cityq.visit.4",
-      "zhTW": "坐著坐著睡著了。",
-      "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
-    },
-    {
-      "key": "life.cityq.visit.5",
-      "zhTW": "再、再來一杯……",
-      "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
-    },
-    {
-      "key": "life.cityq.visit.6",
-      "zhTW": "酒逢知己！",
-      "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
-    },
-    {
-      "key": "life.cityq.visit.7",
-      "zhTW": "新衣好看嗎？",
-      "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
-    },
-    {
-      "key": "life.cityq.visit.8",
-      "zhTW": "腰圍又寬了。",
-      "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
-    },
-    {
-      "key": "life.cityq.visit.9",
-      "zhTW": "撿到便宜了！",
-      "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
-    },
-    {
-      "key": "life.cityq.visit.10",
-      "zhTW": "錢包空了……",
-      "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
       "key": "life.cityq.visit.11",
       "zhTW": "睡得真飽。",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
       "key": "life.cityq.visit.12",
       "zhTW": "隔壁打呼一整晚！",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
       "key": "life.cityq.visit.13",
       "zhTW": "利息到手！",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     },
     {
       "key": "life.cityq.visit.14",
       "zhTW": "利錢這麼高？",
       "screen": "life",
-      "maxWidth": 14,
-      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.drop.market_square.like",
+      "zhTW": "哈哈，今日市集真熱鬧！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.drop.market_square.neutral",
+      "zhTW": "四處逛逛，看有啥便宜貨。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.drop.market_square.funny_resist",
+      "zhTW": "人擠人啦，快把我拎走！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.drop.general_store.like",
+      "zhTW": "掌櫃，上回的小玩意還有嗎？",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.drop.general_store.neutral",
+      "zhTW": "補點日常零碎倒也方便。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.drop.general_store.funny_resist",
+      "zhTW": "我堂堂大將來買針線？！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.drop.tavern.like",
+      "zhTW": "太棒了！小二，先來兩斤肉！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.drop.tavern.neutral",
+      "zhTW": "坐下聽聽街坊八卦也好。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.drop.tavern.funny_resist",
+      "zhTW": "軍令禁酒，別害我犯戒啊！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.drop.teahouse.like",
+      "zhTW": "好茶配說書，人生一大樂事！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.drop.teahouse.neutral",
+      "zhTW": "歇口氣，喝杯清茶再走。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.drop.teahouse.funny_resist",
+      "zhTW": "茶水淡出鳥了，我要喝酒！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.drop.tailor.like",
+      "zhTW": "這匹料子手感真柔滑！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.drop.tailor.neutral",
+      "zhTW": "順便量量新戰袍的尺寸吧。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.drop.tailor.funny_resist",
+      "zhTW": "別給我套花衣服啊喂！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.drop.pharmacy.like",
+      "zhTW": "備點金創藥，有備無患。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.drop.pharmacy.neutral",
+      "zhTW": "這草藥味聞著挺提神的。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.drop.pharmacy.funny_resist",
+      "zhTW": "我沒生病！別塞苦藥給我！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.drop.bookstore.like",
+      "zhTW": "喔！這本孤本找好久了！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.drop.bookstore.neutral",
+      "zhTW": "翻兩頁兵書消磨時光。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.drop.bookstore.funny_resist",
+      "zhTW": "看到字我就想睡覺啦！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.drop.clinic.like",
+      "zhTW": "正好調養一下舊傷。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.drop.clinic.neutral",
+      "zhTW": "來看看大夫需不需要幫忙。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.drop.clinic.funny_resist",
+      "zhTW": "我壯得像牛，看啥大夫！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.drop.blacksmith.like",
+      "zhTW": "好火候！幫我磨亮兵器！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.drop.blacksmith.neutral",
+      "zhTW": "來瞧瞧新鍛的鐵錠成色。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.drop.blacksmith.funny_resist",
+      "zhTW": "火星濺到白袍啦，救命！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.drop.carpenter.like",
+      "zhTW": "這手藝做攻城具一定穩！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.drop.carpenter.neutral",
+      "zhTW": "聞著木頭香心情挺平靜。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.drop.carpenter.funny_resist",
+      "zhTW": "滿地木屑，弄髒靴子啦！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.visitany.1",
+      "zhTW": "裡面真有意思！",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.visitany.2",
+      "zhTW": "差點又亂花錢。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.visitany.3",
+      "zhTW": "剛剛要買什麼來著？",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.cityq.mediate.button",
+      "zhTW": "勸和",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
+    },
+    {
+      "key": "life.citymap.marketHint",
+      "zhTW": "點店家進去，按住小人可以抓起來",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "市集分區地圖 Q 頭小人的名字或頭上短句。"
     }
   ]
 }
