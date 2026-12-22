@@ -1,0 +1,63 @@
+{
+  "task": "PROG-2-12643",
+  "note": "Translator-ready zh-CN/en/ja texts for PROG-2-12643.json. zhTW stays in the request file.",
+  "translations": {
+    "en": {
+      "instructor.gacha.test.banner": "Test only - not saved",
+      "instructor.gacha.confirm.title": "Confirm Pull",
+      "instructor.gacha.confirm.changed": "Details changed, please confirm again",
+      "instructor.gacha.confirm.ticket": "Instructor Ticket x{0}",
+      "instructor.gacha.confirm.jade": "Spirit Jade x{0}",
+      "instructor.gacha.confirm.ok": "OK",
+      "instructor.gacha.confirm.cancel": "Cancel",
+      "instructor.gacha.pity.progress": "{0} pulls to a guaranteed SSR",
+      "instructor.gacha.short.title": "Not enough Spirit Jade",
+      "instructor.gacha.short.by": "{0} Spirit Jade short",
+      "instructor.gacha.short.close": "Got it",
+      "instructor.gacha.result.new": "New",
+      "instructor.gacha.result.star": "Star {0}→{1}",
+      "instructor.gacha.result.shard": "Max star, +{0} shards",
+      "instructor.gacha.result.pity": "Pity",
+      "instructor.gacha.result.fail": "Pull failed. Tap again (you will not be charged twice)",
+      "instructor.gacha.result.summary": "Shards +{0}"
+    },
+    "zh-CN": {
+      "instructor.gacha.test.banner": "测试中・不会保存",
+      "instructor.gacha.confirm.title": "确认抽卡",
+      "instructor.gacha.confirm.changed": "内容已变，请重新确认",
+      "instructor.gacha.confirm.ticket": "教官券 ×{0}",
+      "instructor.gacha.confirm.jade": "灵玉 ×{0}",
+      "instructor.gacha.confirm.ok": "确定",
+      "instructor.gacha.confirm.cancel": "取消",
+      "instructor.gacha.pity.progress": "再 {0} 抽必出 SSR",
+      "instructor.gacha.short.title": "灵玉不足",
+      "instructor.gacha.short.by": "还差 {0} 灵玉",
+      "instructor.gacha.short.close": "知道了",
+      "instructor.gacha.result.new": "新",
+      "instructor.gacha.result.star": "★{0}→★{1}",
+      "instructor.gacha.result.shard": "满星 碎片+{0}",
+      "instructor.gacha.result.pity": "天井",
+      "instructor.gacha.result.fail": "抽卡失败，请再按一次（不会重复扣款）",
+      "instructor.gacha.result.summary": "碎片 +{0}"
+    },
+    "ja": {
+      "instructor.gacha.test.banner": "テスト中・保存されません",
+      "instructor.gacha.confirm.title": "ガチャ確認",
+      "instructor.gacha.confirm.changed": "内容が変わりました。もう一度ご確認ください",
+      "instructor.gacha.confirm.ticket": "教官チケット ×{0}",
+      "instructor.gacha.confirm.jade": "霊玉 ×{0}",
+      "instructor.gacha.confirm.ok": "決定",
+      "instructor.gacha.confirm.cancel": "キャンセル",
+      "instructor.gacha.pity.progress": "あと {0} 回でSSR確定",
+      "instructor.gacha.short.title": "霊玉が足りません",
+      "instructor.gacha.short.by": "霊玉があと {0} 足りません",
+      "instructor.gacha.short.close": "OK",
+      "instructor.gacha.result.new": "NEW",
+      "instructor.gacha.result.star": "★{0}→★{1}",
+      "instructor.gacha.result.shard": "最大★ 欠片+{0}",
+      "instructor.gacha.result.pity": "天井",
+      "instructor.gacha.result.fail": "失敗しました。もう一度押してください（二重課金はありません）",
+      "instructor.gacha.result.summary": "欠片 +{0}"
+    }
+  }
+}

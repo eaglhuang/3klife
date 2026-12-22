@@ -16,7 +16,8 @@ import { ACADEMY_PARCHMENT_PALETTE as PAPER } from './AcademyUiTheme';
 import { AcademyRadarDraw } from './AcademyRadarDraw';
 import { toggleAcademyHelp } from './AcademyHelpButton';
 import type { AcademyIconGroup } from './AcademyIconMap';
-import { childGraphics, childLabel, childNode, childSprite, colorOf, fxFrame, hueColor, opacityOf, STAGE_COLORS } from './AcademyStageNodes';
+import { childGraphics, childLabel, childNode, childSprite, colorOf, fxFrame, hueColor, opacityOf, paintBondRing, STAGE_COLORS } from './AcademyStageNodes';
+import { bondRingTier } from '../../core/systems/nurture/AcademyBondRing';
 
 const { ccclass } = _decorator;
 
@@ -518,10 +519,8 @@ export class AcademyStagePanel extends Component {
             edge.rect(-bw / 2, -size / 2 - 14, bw * mentor.bondRatio, 9);
             edge.fill();
         }
-        // 羈絆數值：好感條下方，滿彩圈門檻同樣轉橙色（PROG-2-12504）
-        const bondLabel = childLabel(slot, 'Bond', 20, mentor.bondRatio >= 0.8 ? '#C77700' : PAPER.inkBrown, size + 16, true, null);
-        bondLabel.string = mentor.bondText;
-        bondLabel.node.setPosition(0, -size / 2 - 30, 0);
+        // 羈絆級別改畫在頭像外圈（AcademyBondRing 分級），不再寫「羈絆 N」文字
+        paintBondRing(childGraphics(slot, 'BondRing'), size * 0.62, bondRingTier(mentor.bond));
         const name = childLabel(slot, 'Name', 24, PAPER.inkBrown, size + 6, true, null);
         name.string = mentor.name;
         name.node.setPosition(0, size / 2 + 11, 0);

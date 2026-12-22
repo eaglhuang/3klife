@@ -10,6 +10,11 @@ import { join } from 'path';
 
 type F = 'player' | 'enemy';
 
+/** ui-spec 的 widget／寬度可為設計像素（數字）或百分比字串（相對可視寬），換成設計像素 */
+function specPx(v: unknown, visibleWidth: number): number {
+    return typeof v === 'string' && v.endsWith('%') ? (parseFloat(v) / 100) * visibleWidth : Number(v);
+}
+
 export function createEndTurnDeployGateSuite(): TestSuite {
     const suite = new TestSuite('EndTurnDeployGate (結束回合需先部署)');
 
@@ -87,11 +92,11 @@ export function createEndTurnDeployGateSuite(): TestSuite {
     suite.test('need-deploy-hint-main.json 避開保留區（可視寬 1920／1937／2339，PROG-2-10812）', () => {
         const root = JSON.parse(readFileSync(join(__dirname, '../assets/resources/ui-spec/layouts/need-deploy-hint-main.json'), 'utf8')).root;
         const DESIGN_H = 1080;
-        const l = root.widget.left;
         const t = root.widget.top;
-        const r = l + root.width;
         const b = t + root.height;
         for (const vw of [1920, 1937, 2339]) {
+            const l = specPx(root.widget.left, vw);
+            const r = l + root.width;
             for (const [name, z] of Object.entries(BATTLE_BANNER_LAYOUT.reserved)) {
                 const zl = z.x * vw;
                 const zr = (z.x + z.width) * vw;
@@ -100,6 +105,16 @@ export function createEndTurnDeployGateSuite(): TestSuite {
                 const hit = l < zr && r > zl && t < zb && b > zt;
                 assert.isFalse(hit, `可視寬 ${vw} 壓到保留區 ${name}`);
             }
+        }
+    });
+
+    suite.test('need-deploy-hint 不蓋左側虎符卡欄（寬螢幕卡欄按比例變寬，提示也要跟著右移）', () => {
+        const hint = JSON.parse(readFileSync(join(__dirname, '../assets/resources/ui-spec/layouts/need-deploy-hint-main.json'), 'utf8')).root;
+        const tally = JSON.parse(readFileSync(join(__dirname, '../assets/resources/ui-spec/layouts/tiger-tally-main.json'), 'utf8')).root;
+        for (const vw of [1920, 2133, 2400, 2560]) {
+            const tallyRight = specPx(tally.widget.left, vw) + specPx(tally.width, vw);
+            const hintLeft = specPx(hint.widget.left, vw);
+            assert.isTrue(hintLeft >= tallyRight + 8, `可視寬 ${vw} 提示 ${hintLeft} 蓋到虎符卡欄（右緣 ${tallyRight}）`);
         }
     });
 

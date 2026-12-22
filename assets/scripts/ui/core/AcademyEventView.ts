@@ -11,6 +11,7 @@
  */
 import { ACADEMY_GROWTH_RULES } from '../../core/systems/nurture/AcademyGrowthRules';
 import { academyTextOf, type AcademyFlowTextLookup, type AcademyFlowViewState } from './AcademyFlowView';
+import { academyHelpModel } from './AcademyHelpButton';
 
 export const ACADEMY_EVENT_MAX_OPTIONS = 3;
 import { findSummerGradEvent } from '../../core/systems/nurture/AcademySummerGradEvents';
@@ -111,6 +112,8 @@ export interface AcademyEventViewModel {
     /** 學子年齡；沒有資料時不顯示年齡膠囊 */
     age?: number | null;
     childName?: string;
+    /** 「？」說明面板是否展開（PROG-2-12595，說明內容走 AcademyHelpButton 的 event 項） */
+    helpOpen?: boolean;
 }
 
 /** 查語系 → 本檔後備字 → 回傳 key；並代入 {0} */
@@ -239,6 +242,9 @@ export interface AcademyEventButton {
     index: number;
 }
 
+/** 「？」說明鈕的節點 id（見 academy-event-main.json） */
+export const ACADEMY_EVENT_HELP_BUTTON_ID = 'eventHelpBtn';
+
 /** 版面上全部的選項鈕；接線時每顆綁 onPick(index) */
 export const ACADEMY_EVENT_BUTTONS: readonly AcademyEventButton[] = [
     { buttonId: 'eventTrio0', index: 0 },
@@ -268,6 +274,15 @@ export function academyEventView(vm: Readonly<AcademyEventViewModel>, lookup: Ac
         eventIllustSchool: event.source === 'school',
     };
     const enabled: Record<string, boolean> = {};
+
+    // 「？」說明鈕與面板（PROG-2-12595）：鈕文字是符號，面板標題／內文走 i18n 鍵
+    const help = academyHelpModel('event', lookup, vm.helpOpen === true);
+    texts[`${ACADEMY_EVENT_HELP_BUTTON_ID}Label`] = help.buttonLabel;
+    texts.eventHelpTitle = help.title;
+    texts.eventHelpBody = help.body;
+    actives[ACADEMY_EVENT_HELP_BUTTON_ID] = true;
+    enabled[ACADEMY_EVENT_HELP_BUTTON_ID] = true;
+    actives.eventHelpPanel = help.open;
 
     const count = Math.min(event.options.length, ACADEMY_EVENT_MAX_OPTIONS);
     const row = count === 2 ? 'eventDuo' : 'eventTrio';

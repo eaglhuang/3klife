@@ -25,6 +25,7 @@ import type {
     AcademyBorrowRules,
     BorrowableGeneralSnapshot,
 } from '../../core/systems/nurture/AcademyBorrowedSupport';
+import { canAddToDeck } from '../../core/systems/nurture/AcademyInstructorDeck';
 import type { AcademyFlowTextLookup, AcademyFlowViewState } from './AcademyFlowView';
 
 /** 自有格數（與引擎 MentorDeck 一致；版面固定 5 格） */
@@ -86,6 +87,8 @@ export interface AcademySupportOwnRow {
     readonly generalId: string;
     readonly displayName: string;
     readonly selected: boolean;
+    /** 同一武將的另一張卡已在編組（含借用格），不能再放 */
+    readonly blocked: boolean;
 }
 
 export interface AcademySupportBorrowRow {
@@ -109,6 +112,13 @@ export interface AcademySupportFormationModel {
     /** 編組合法才可確定 */
     readonly canConfirm: boolean;
     readonly groupRules: AcademyBorrowGroupRules;
+}
+
+/** 目前編組裡所有已放的鍵（自有格＋借用格的武將 id） */
+function deckKeysOf(state: Readonly<AcademySupportFormationState>): string[] {
+    const keys = state.ownSlots.filter((g): g is string => typeof g === 'string' && g.length > 0);
+    if (state.borrowedGeneralId) keys.push(state.borrowedGeneralId);
+    return keys;
 }
 
 /** 空白編組狀態 */
@@ -140,6 +150,7 @@ export function buildAcademySupportFormationModel(
             generalId: c.generalId,
             displayName: c.displayName,
             selected: state.ownSlots.indexOf(c.generalId) >= 0,
+            blocked: state.ownSlots.indexOf(c.generalId) < 0 && !canAddToDeck(deckKeysOf(state), c.generalId),
         }));
 
     const borrowRows: AcademySupportBorrowRow[] = borrowCandidates
@@ -183,6 +194,8 @@ export function applyAcademySupportOwnPick(
     if (at >= 0) return { ...state, ownSlots: state.ownSlots.map((g, i) => (i === at ? null : g)) };
     const empty = state.ownSlots.indexOf(null);
     if (empty < 0) return state;
+    // 同一武將的另一張卡已在編組（含借用格）不能再放（PROG-2-12620）；只擋新放入，取下永遠可以
+    if (!canAddToDeck(deckKeysOf(state), generalId)) return state;
     return { ...state, ownSlots: state.ownSlots.map((g, i) => (i === empty ? generalId : g)) };
 }
 
@@ -275,10 +288,10 @@ export function academySupportFormationView(
     for (let i = 0; i < ACADEMY_SUPPORT_OWN_ROWS; i++) {
         const row = model.ownRows[i];
         const present = row !== undefined;
-        texts[`supportPickOwnName${i}`] = present ? row.displayName : '';
+        texts[`supportPickOwnName${i}`] = present ? (row.blocked ? `${row.displayName}（${textOf(lookup, `${K}reason.alreadyInGroup`)}）` : row.displayName) : '';
         actives[`supportPickOwn${i}`] = present;
         actives[`supportPickOwnSelected${i}`] = present && row.selected;
-        enabled[`supportPickOwn${i}`] = present;
+        enabled[`supportPickOwn${i}`] = present && !row.blocked;
     }
     for (let i = 0; i < ACADEMY_SUPPORT_BORROW_ROWS; i++) {
         const row = model.borrowRows[i];

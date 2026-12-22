@@ -84,5 +84,6 @@
   "life.encounter_street.accept_sub": "この件を引き受ける",
   "life.encounter_street.done": "役に立てた",
   "life.encounter_street.got": "銀両を受け取った",
-  "life.encounter_street.take": "お礼を受け取る"
+  "life.encounter_street.take": "お礼を受け取る",
+  "life.street.swipe_more": "右へ：あと{0}軒 ›"
 }

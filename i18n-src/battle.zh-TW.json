@@ -4,5 +4,7 @@
   "battle.allybar.arrived": "盟軍 {0}：已到場作戰",
   "battle.allybar.resting": "盟軍 {0}：受傷退場休養",
   "battle.ally.arrived_lanes": "盟軍{0}的援兵從第 {1} 路趕到戰場！",
-  "battle.tutorial.auto_advance": "部署完會自動結束回合，敵軍行動後輪到你再部署。"
+  "battle.tutorial.auto_advance": "部署完會自動結束回合，敵軍行動後輪到你再部署。",
+  "battle.rotate.back": "先不打",
+  "battle.rotate.siege_cost": "攻城已扣主將壽命，先不打也不會退回"
 }
