@@ -481,6 +481,8 @@ import { ACADEMY_SESSION_PORTRAIT_ON, openAcademySessionPage } from '../coreux/A
 import { academySessionInputOf } from '../coreux/AcademySessionPageModel';
 import type { UxPage } from '../coreux/UxPage';
 import { RecruitPage } from '../coreux/RecruitPage';
+import { AlbumPage, instructorAlbumEnabled } from '../coreux/AlbumPage';
+import { albumSourceFromSaves, type AlbumData, type AlbumItemRow } from '../../core/gacha/InstructorAlbumModel';
 import { lifeAreaOf, lifeSnapshotNow } from '../coreux/RecruitAreas';
 import { createRecruitHost, recruitLegacyFlag } from '../coreux/RecruitLobbyWire';
 import { slotFromHour } from '../../core/life/LifeClock';
@@ -10910,10 +10912,39 @@ export class LobbyScene extends Component {
     /** 「支援卡」按鈕 */
     /** 「支援」：開我的教官卡列表（ui/support-card 預製件不存在，PROG-2-1097） */
     public onClickSupportCard() {
+        if (instructorAlbumEnabled((globalThis as { location?: { search?: string } }).location?.search)) { void this._openInstructorAlbum(); return; }
         this.scheduleOnce(() => {
             if (!this._mentorHoldings) this._showNotOpenYet();
             void this._mentorHoldings?.open();
         }, 0);
+    }
+
+    /** 教官卡圖鑑（唯讀，PROG-2-12645）：旗標 INSTRUCTOR_ALBUM_ON／?instructorAlbum=1 才進來；擁有與星等讀物品庫存與舊教官卡存檔，不寫回 */
+    private async _openInstructorAlbum(): Promise<void> {
+        const [cards, aliases, art, academy, mentor] = await Promise.all([
+            this._loadDataJson<AlbumData['cards']>('data/instructor-cards'),
+            this._loadDataJson<AlbumData['aliases']>('data/instructor-card-aliases'),
+            this._loadDataJson<{ entries: AlbumData['artEntries'] }>('data/instructor-card-art-map'),
+            this._loadDataJson<{ cards: AlbumData['academyCards'] }>('data/academy-support-cards'),
+            this._loadDataJson<AlbumData['mentorCards']>('data/mentor-support-cards'),
+        ]);
+        if (!cards || !aliases) { this._showToast('教官圖鑑資料載入失敗。'); return; }
+        const data: AlbumData = { cards, aliases, artEntries: art?.entries ?? [], academyCards: academy?.cards ?? [], mentorCards: mentor ?? [] };
+        let rows: AlbumItemRow[] = [];
+        try {
+            const res = await services().api.query<ItemListResult>('item.list', {});
+            if (!isApiFail(res)) rows = res.result.rows as AlbumItemRow[];
+        } catch (error) {
+            UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 圖鑑讀庫存失敗', error);
+        }
+        const source = albumSourceFromSaves(cards, aliases, rows, (await services().legacy?.getMentorCards()) ?? []);
+        const parent = this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node;
+        const page = new AlbumPage(parent, {
+            data, source, lookup: (key, ...args) => services().i18n.t(key, ...args),
+            bringToFront: (node) => this._bringNodeToFront(node),
+            onClosed: () => { page.node.destroy(); },
+        });
+        page.open();
     }
 
     /** ☰道場總覽：改導到「看其他道場」（武將命頁的道場分頁）。以領頭武將開人物頁並切到命頁；無武將時不動作。 */

@@ -1,0 +1,124 @@
+{
+  "task": "PROG-2-12645",
+  "requests": [
+    {
+      "key": "instructor.album.title",
+      "zhTW": "教官圖鑑",
+      "screen": "instructor-album",
+      "maxWidth": 8,
+      "note": "教官卡圖鑑畫面文字，白話短句；{0}{1} 為數字。圖示優先，長說明收在說明鈕裡。"
+    },
+    {
+      "key": "instructor.album.sub",
+      "zhTW": "點卡片看詳情",
+      "screen": "instructor-album",
+      "maxWidth": 10,
+      "note": "教官卡圖鑑畫面文字，白話短句；{0}{1} 為數字。圖示優先，長說明收在說明鈕裡。"
+    },
+    {
+      "key": "instructor.album.progress",
+      "zhTW": "{0} / {1}",
+      "screen": "instructor-album",
+      "maxWidth": 9,
+      "note": "教官卡圖鑑畫面文字，白話短句；{0}{1} 為數字。圖示優先，長說明收在說明鈕裡。"
+    },
+    {
+      "key": "instructor.album.shards",
+      "zhTW": "碎片",
+      "screen": "instructor-album",
+      "maxWidth": 3,
+      "note": "教官卡圖鑑畫面文字，白話短句；{0}{1} 為數字。圖示優先，長說明收在說明鈕裡。"
+    },
+    {
+      "key": "instructor.album.empty",
+      "zhTW": "沒有符合的教官卡",
+      "screen": "instructor-album",
+      "maxWidth": 10,
+      "note": "教官卡圖鑑畫面文字，白話短句；{0}{1} 為數字。圖示優先，長說明收在說明鈕裡。"
+    },
+    {
+      "key": "instructor.album.close",
+      "zhTW": "關閉",
+      "screen": "instructor-album",
+      "maxWidth": 3,
+      "note": "教官卡圖鑑畫面文字，白話短句；{0}{1} 為數字。圖示優先，長說明收在說明鈕裡。"
+    },
+    {
+      "key": "instructor.album.help.title",
+      "zhTW": "圖鑑說明",
+      "screen": "instructor-album",
+      "maxWidth": 6,
+      "note": "教官卡圖鑑畫面文字，白話短句；{0}{1} 為數字。圖示優先，長說明收在說明鈕裡。"
+    },
+    {
+      "key": "instructor.album.help.1",
+      "zhTW": "亮的是已經抽到的卡，暗的還沒有。",
+      "screen": "instructor-album",
+      "maxWidth": 20,
+      "note": "教官卡圖鑑畫面文字，白話短句；{0}{1} 為數字。圖示優先，長說明收在說明鈕裡。"
+    },
+    {
+      "key": "instructor.album.help.2",
+      "zhTW": "星星是目前的星等，重複抽到會升星。",
+      "screen": "instructor-album",
+      "maxWidth": 20,
+      "note": "教官卡圖鑑畫面文字，白話短句；{0}{1} 為數字。圖示優先，長說明收在說明鈕裡。"
+    },
+    {
+      "key": "instructor.album.help.3",
+      "zhTW": "碎片是所有卡共用的一個總數；目前還沒有存檔欄位，所以先顯示「—」。",
+      "screen": "instructor-album",
+      "maxWidth": 36,
+      "note": "教官卡圖鑑畫面文字，白話短句；{0}{1} 為數字。圖示優先，長說明收在說明鈕裡。"
+    },
+    {
+      "key": "instructor.album.help.4",
+      "zhTW": "紅顏池的卡不在教官池，持有紀錄還沒接進圖鑑。",
+      "screen": "instructor-album",
+      "maxWidth": 26,
+      "note": "教官卡圖鑑畫面文字，白話短句；{0}{1} 為數字。圖示優先，長說明收在說明鈕裡。"
+    },
+    {
+      "key": "instructor.album.owned",
+      "zhTW": "已擁有",
+      "screen": "instructor-album",
+      "maxWidth": 5,
+      "note": "教官卡圖鑑畫面文字，白話短句；{0}{1} 為數字。圖示優先，長說明收在說明鈕裡。"
+    },
+    {
+      "key": "instructor.album.notOwned",
+      "zhTW": "還沒有",
+      "screen": "instructor-album",
+      "maxWidth": 5,
+      "note": "教官卡圖鑑畫面文字，白話短句；{0}{1} 為數字。圖示優先，長說明收在說明鈕裡。"
+    },
+    {
+      "key": "instructor.album.unknown",
+      "zhTW": "持有紀錄還沒接進圖鑑",
+      "screen": "instructor-album",
+      "maxWidth": 12,
+      "note": "教官卡圖鑑畫面文字，白話短句；{0}{1} 為數字。圖示優先，長說明收在說明鈕裡。"
+    },
+    {
+      "key": "instructor.album.acq.instructor",
+      "zhTW": "在教官池抽卡取得",
+      "screen": "instructor-album",
+      "maxWidth": 14,
+      "note": "教官卡圖鑑畫面文字，白話短句；{0}{1} 為數字。圖示優先，長說明收在說明鈕裡。"
+    },
+    {
+      "key": "instructor.album.acq.heroine",
+      "zhTW": "在紅顏池取得，不在教官池",
+      "screen": "instructor-album",
+      "maxWidth": 16,
+      "note": "教官卡圖鑑畫面文字，白話短句；{0}{1} 為數字。圖示優先，長說明收在說明鈕裡。"
+    },
+    {
+      "key": "instructor.album.acq.other",
+      "zhTW": "取得方式還沒定",
+      "screen": "instructor-album",
+      "maxWidth": 12,
+      "note": "教官卡圖鑑畫面文字，白話短句；{0}{1} 為數字。圖示優先，長說明收在說明鈕裡。"
+    }
+  ]
+}
