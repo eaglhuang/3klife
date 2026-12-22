@@ -71,6 +71,7 @@ import {
 import type { BubbleKind, BubbleRequest, HeadSourceChoice, StreetCastEntry, StreetDialogue, StreetQHeadConfig, Walker } from '../StreetQHeadModel';
 import { orderByBubblePriority } from '../StreetQHeadModel';
 import { STREET_LINE_BUBBLE_EVENT } from '../StreetBubbleEvents';
+import { LifeBondsStreetLink } from './LifeBondsStreetLink';
 import type { StreetLineBubblePayload } from '../StreetBubbleEvents';
 import type { Translate } from './LifePanelView';
 import { makeBox, makeLabel, placeBox, fitLabel } from './LifeUiKit';
@@ -182,6 +183,7 @@ export class StreetQHeadProto extends Component {
     /** 人生心願：達成且尚未領取的武將 id（記憶體，每 WISH_SCAN_SEC 重判） */
     private wishReady = new Set<string>();
     private wishScanAcc = 0;
+    private bondLink = new LifeBondsStreetLink();
     /** 武將四需求（記憶體、不進存檔）：低於門檻時自己去對應店 */
     private readonly needCfg = needJson as unknown as StreetNeedConfig;
     private readonly needBook = new StreetNeedBook(this.needCfg);
@@ -222,6 +224,7 @@ export class StreetQHeadProto extends Component {
         this.onExit = onExit;
         this.buildAll();
         this.unsubLineBubble = services().event.on<StreetLineBubblePayload>(STREET_LINE_BUBBLE_EVENT, (p) => this.showLineBubble(p.actorId, p.text ?? ''));
+        this.bondLink.start(this.t);
     }
 
     // ───────────────────────────── 建構 ─────────────────────────────
@@ -565,6 +568,7 @@ export class StreetQHeadProto extends Component {
         const s = this.sessionOrNull();
         this.wishReady.clear();
         if (!s) return;
+        this.bondLink.refreshBadges(s.lifeBonds);
         const roster = s.roster;
         const friendIds = roster.map((g) => g.id);
         const skillIds = DEFAULT_LIFE_SKILLS.skills.map((k) => k.id);
@@ -1161,6 +1165,12 @@ export class StreetQHeadProto extends Component {
             if (out.some((b) => b.actor === a)) continue;
             if (this.wishReady.has(a.cast.id)) out.push({ id: `wish:${a.cast.id}`, actor: a, text: wishBadgeIcon(), kind: 'praise' });
         }
+        // 知己／結親小標記（☆／♥）：同樣只在頭上沒有其他泡泡時顯示
+        for (const a of this.actors) {
+            if (out.some((b) => b.actor === a)) continue;
+            const bondIcon = this.bondLink.badgeOf(a.cast.id);
+            if (bondIcon) out.push({ id: `bond:${a.cast.id}`, actor: a, text: bondIcon, kind: 'praise' });
+        }
         for (const a of this.actors) {
             if (out.some((b) => b.actor === a)) continue;
             const low = this.needBook.lowest(a.cast.id, this.needCfg);
@@ -1284,6 +1294,7 @@ export class StreetQHeadProto extends Component {
     }
 
     protected onDestroy(): void {
+        this.bondLink.destroy();
         this.unsubLineBubble?.();
         this.unsubLineBubble = null;
         this.lineBubble = null;
