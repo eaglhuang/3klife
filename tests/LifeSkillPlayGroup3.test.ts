@@ -166,5 +166,39 @@ export function createLifeSkillPlayGroup3Suite(): TestSuite {
         assert.equals('hot', part(hold, 'calm')!.tint, '燻過頭量條要變色');
     });
 
+    suite.test('採野菜：採滿 9 株且誤採不超過 1 次成功，誤採第 2 次就失敗', () => {
+        const inst = mk('foraging', 'fg-rule');
+        const pick = (tint: string): boolean => {
+            for (let k = 0; k < 6; k++) { const p = part(inst, `patch${k}`)!; if (p.visible && (tint === 'green' ? p.tint === 'green' : p.tint !== 'green')) { inst.press(`patch${k}`, true); return true; } }
+            return false;
+        };
+        for (let n = 0; n < 2000 && !pick('poison'); n++) inst.tick(0.02);
+        assert.isTrue(!inst.finished(), '誤採一次還沒失敗');
+        for (let n = 0; n < 2000 && !pick('poison'); n++) inst.tick(0.02);
+        inst.tick(0.02);
+        assert.equals('fail', inst.result()!.outcome, '誤採第二次失敗');
+        const ok = mk('foraging', 'fg-rule2');
+        for (let n = 0; n < 4000 && !ok.finished(); n++) {
+            for (let k = 0; k < 6; k++) { const p = part(ok, `patch${k}`)!; if (p.visible && p.tint === 'green') ok.press(`patch${k}`, true); }
+            ok.tick(0.02);
+        }
+        assert.equals('success', ok.result()!.outcome, '全採可食者成功');
+        assert.equals('9', ok.view().statusArgs[1], '目標 9 株');
+    });
+
+    suite.test('採野菜：不看畫面亂點，過關不到兩成', () => {
+        const rng = makeRng('fg-spam');
+        let pass = 0;
+        for (let k = 0; k < 300; k++) {
+            const inst = mk('foraging', `fg-spam-${k}`);
+            for (let n = 0; n < 4000 && !inst.finished(); n++) {
+                if (n % 15 === 0) inst.press(`patch${Math.floor(rng() * 6)}`, true);
+                inst.tick(0.02);
+            }
+            if (inst.result()?.outcome !== 'fail') pass += 1;
+        }
+        assert.isTrue(pass <= 60, `亂點 300 局過關 ${pass} 局`);
+    });
+
     return suite;
 }

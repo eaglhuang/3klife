@@ -54,6 +54,7 @@ const ZH: Record<string, string> = {
     "life.play.poetry.hint2": "把字塊排成通順的四字句，句尾字要跟右上韻腳牌同色（同一韻部）。順序全對才算佳句。",
     "life.play.poetry.hint3": "字塊依序排成通順四字句，句尾押韻。兩句排對成功，只對一句平手，只押韻不算。",
     "life.play.puppetry.cue": "照這個擺",
+    "life.play.foraging.hint2": "點可食的草採進籃子，避開毒草。採滿 9 株過關，誤採兩次就失敗。",
     "life.play.painting2.zone": "墨到綠區放手",
     "life.play.decoction.fire": "火勢",
     "life.play.dagger.hint2": "按住左右調角度，按住蓄力、放開擲向移動靶。三刀全中成功，中兩刀平手。",
