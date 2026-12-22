@@ -1,0 +1,64 @@
+{
+  "schema": "life-persona-venue.v1",
+  "chance": 0.4,
+  "default": {},
+  "generals": {
+    "zhang_fei": {
+      "mkt_tavern": 3,
+      "mkt_gamble": 1
+    },
+    "guan_yu": {
+      "mkt_bookshop": 2,
+      "mkt_tavern": 1
+    },
+    "liu_bei": {
+      "mkt_teahouse": 2,
+      "mkt_guild": 1
+    },
+    "zhuge_liang": {
+      "mkt_bookshop": 3,
+      "mkt_teahouse": 1
+    },
+    "zhao_yun": {
+      "mkt_smithy": 2,
+      "mkt_match": 1
+    },
+    "cao_cao": {
+      "mkt_bookshop": 2,
+      "mkt_guild": 1
+    },
+    "diao_chan": {
+      "mkt_tailor": 3,
+      "mkt_teahouse": 1
+    },
+    "sun_shangxiang": {
+      "mkt_match": 2,
+      "mkt_tailor": 1
+    },
+    "zhang_liao": {
+      "mkt_smithy": 2,
+      "mkt_match": 1
+    },
+    "zhang_he": {
+      "mkt_smithy": 2,
+      "mkt_carpenter": 1
+    },
+    "huang_zhong": {
+      "mkt_match": 2,
+      "mkt_tavern": 1
+    },
+    "gan_ning": {
+      "mkt_tavern": 3,
+      "mkt_gamble": 2
+    },
+    "lu_bu": {
+      "mkt_tavern": 2,
+      "mkt_smithy": 1
+    },
+    "zhou_yu": {
+      "mkt_teahouse": 2,
+      "mkt_bookshop": 1
+    }
+  },
+  "_vendored_from": "origin/life-persona-venue @734c495db8 (PR #5205), assets/resources/data/life-persona-venue.json；唯讀複製，非本卡修改"
+}
