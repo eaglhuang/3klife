@@ -25,6 +25,8 @@ import type { AnnualRankingSaveData } from '../systems/annual_ranking/AnnualRank
 import { migrateHonorWallSaveSlice, type HonorWallSaveSlice } from '../systems/HonorWallModel';
 import { normalizeBreedingBirthRecords } from '../systems/BreedingBirthRecordSave';
 import { isEmptyChildLedger, normalizeChildLedger, type BloodlineChildLedgerState } from '../systems/BloodlineChildLedger';
+import { normalizeLifeBonds, normalizeLifeChildren, type LifeBond, type LifeChild } from '../life/LifeBonds';
+import { normalizeLifeSeasonCounts, type LifeSeasonCountsSave } from '../life/LifeSideGainBook';
 import { isEmptyFunState, normalizeFunState, type FunState } from '../fun/FunState';
 import { isEmptyBloodlineGrowth, normalizeBloodlineGrowthSave, type BloodlineGrowthSave } from '../systems/BloodlineGrowthSettlement';
 import { normalizeTravelCountdown, type TravelCountdown } from '../systems/TravelCountdown';
@@ -367,6 +369,12 @@ export interface PlayerSaveSnapshot {
     stable?: StableSave;
     /** 人生心願已領取的武將 id（線5）；空陣列不寫，舊檔缺值＝沒領，版號不升 */
     lifeWishClaimed?: string[];
+    /** 生活圈武將之間的知己／結親（PROG-2-12616）；空陣列不寫，舊檔缺值＝空，版號不升 */
+    lifeBonds?: LifeBond[];
+    /** 上列夫妻的子嗣（只作道場候補名單，非可招募武將）；空陣列不寫，舊檔缺值＝空，版號不升 */
+    lifeChildren?: LifeChild[];
+    /** 生活圈每季次數：打工、聽書、煮菜、店面消費（PROG-2-12690）；沒有計數不寫，舊檔缺值＝0，版號不升 */
+    lifeSeasonCounts?: LifeSeasonCountsSave;
     /** 極速決戰每日次數與天下征鋒 Boss 關勝利紀錄（PROG-2-9709）；選填，舊檔缺值視為今日未用、Boss 關未勝過，版號不升 */
     quickResolve?: QuickResolveSave;
     /** 季度通行證 Mock（ECO-13）；全新狀態不寫入 */
@@ -967,6 +975,9 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(normalizeIdleProposalSave(snapshot.idleProposals) ? { idleProposals: normalizeIdleProposalSave(snapshot.idleProposals)! } : {}),
         ...(isEmptyStable(normalizeStableSave(snapshot.stable)) ? {} : { stable: normalizeStableSave(snapshot.stable) }),
         ...(normalizeLifeWishClaimed(snapshot.lifeWishClaimed).length > 0 ? { lifeWishClaimed: normalizeLifeWishClaimed(snapshot.lifeWishClaimed) } : {}),
+        ...(normalizeLifeBonds(snapshot.lifeBonds).length > 0 ? { lifeBonds: normalizeLifeBonds(snapshot.lifeBonds) } : {}),
+        ...(normalizeLifeChildren(snapshot.lifeChildren).length > 0 ? { lifeChildren: normalizeLifeChildren(snapshot.lifeChildren) } : {}),
+        ...(normalizeLifeSeasonCounts(snapshot.lifeSeasonCounts) ? { lifeSeasonCounts: normalizeLifeSeasonCounts(snapshot.lifeSeasonCounts)! } : {}),
         ...(normalizeShrineOfferingDay(snapshot.shrineOfferingDay) !== null ? { shrineOfferingDay: normalizeShrineOfferingDay(snapshot.shrineOfferingDay)! } : {}),
         ...(!isDefaultQuickResolveState(normalizeQuickResolveSave(snapshot.quickResolve)) ? { quickResolve: quickResolveSaveOf(normalizeQuickResolveSave(snapshot.quickResolve)) } : {}),
         ...(!isDefaultSeasonPassState(normalizeSeasonPassState(snapshot.seasonPass)) ? { seasonPass: normalizeSeasonPassState(snapshot.seasonPass) } : {}),

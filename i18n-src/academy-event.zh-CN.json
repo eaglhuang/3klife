@@ -98,5 +98,7 @@
   "ui.academy.school_event.school_rnd_32.desc": "毕业太书学府墙拿贴都读大张纸书让大家写话给教官们收",
   "ui.academy.school_event.school_rnd_32.opt.write_thanks": "认真写读长串感谢",
   "ui.academy.school_event.school_rnd_32.opt.draw_comic": "画三位教官书说笑漫画",
-  "ui.academy.school_event.school_rnd_32.opt.write_promise": "写准都要书准读我计画"
+  "ui.academy.school_event.school_rnd_32.opt.write_promise": "写准都要书准读我计画",
+  "ui.academy.help.event.title": "季事件说明",
+  "ui.academy.help.event.body": "每季一次的事件，三个选项各有效果图标与数字。点选项即结算，没有确认按钮。箭头向上为提升，向下为减少。"
 }

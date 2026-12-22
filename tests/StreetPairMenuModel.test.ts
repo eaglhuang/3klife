@@ -3,30 +3,36 @@
  */
 import { TestSuite, assert } from './TestRunner';
 import {
-    applyPairAction, availableActions, PAIR_RELATION_DEFAULT_CONFIG, relationKindOf,
+    applyPairAction, availableActions, menuActions, PAIR_ACTION_FRIENDSHIP_ID, PAIR_RELATION_DEFAULT_CONFIG, relationKindOf,
 } from '../assets/scripts/ui/life/StreetPairMenuModel';
+import weightsJson from '../assets/resources/data/friendship-action-weights.json';
 
 const constRng = (v: number) => () => v;
 
 export function createStreetPairMenuModelSuite(): TestSuite {
     const suite = new TestSuite('StreetPairMenuModel (線2 第一步)');
 
-    suite.test('門檻：friend 邊界 +30 含在內，29 為 stranger', () => {
-        assert.equals('friend', relationKindOf(30));
+    suite.test('門檻：friend 邊界 70 含在內，69 不是', () => {
+        assert.equals('friend', relationKindOf(70));
         assert.equals('friend', relationKindOf(100));
-        assert.equals('stranger', relationKindOf(29));
+        assert.equals('stranger', relationKindOf(69));
     });
 
-    suite.test('門檻：rival 邊界 -30 含在內，-29 為 stranger', () => {
-        assert.equals('rival', relationKindOf(-30));
+    suite.test('門檻：rival 邊界 -20 含在內，-19 不是；好感 0＝普通', () => {
+        assert.equals('rival', relationKindOf(-20));
         assert.equals('rival', relationKindOf(-100));
-        assert.equals('stranger', relationKindOf(-29));
+        assert.equals('stranger', relationKindOf(-19));
+        assert.equals('stranger', relationKindOf(0));
     });
 
-    suite.test('門檻：0 為 stranger；預設門檻為 ±30', () => {
+    suite.test('好感預設 0 的新武將是普通關係，選單有聊天', () => {
         assert.equals('stranger', relationKindOf(0));
-        assert.equals(30, PAIR_RELATION_DEFAULT_CONFIG.friendThreshold);
-        assert.equals(-30, PAIR_RELATION_DEFAULT_CONFIG.rivalThreshold);
+        assert.isTrue(menuActions(relationKindOf(0)).indexOf('chat') >= 0);
+    });
+
+    suite.test('門檻：預設 70／-20（暫定，待總 PM 最後裁定）', () => {
+        assert.equals(70, PAIR_RELATION_DEFAULT_CONFIG.friendThreshold);
+        assert.equals(-20, PAIR_RELATION_DEFAULT_CONFIG.rivalThreshold);
     });
 
     suite.test('門檻：可注入自訂 cfg', () => {
@@ -55,6 +61,20 @@ export function createStreetPairMenuModelSuite(): TestSuite {
         }
         assert.equals('chat,spar', availableActions('stranger', { hasGift: false }).join(','));
         assert.equals('chat,spar', availableActions('friend', { hasGift: false }).join(','));
+    });
+
+    suite.test('選單：實際顯示項目不含沒有現成好感行為的送禮', () => {
+        assert.equals('chat,spar', menuActions('stranger').join(','));
+        assert.equals('chat,spar', menuActions('friend').join(','));
+        assert.equals('quarrel,spar', menuActions('rival').join(','));
+        assert.isTrue(PAIR_ACTION_FRIENDSHIP_ID.gift === undefined);
+    });
+
+    suite.test('選單：每個顯示項目都對應友誼行為表內的 id', () => {
+        const ids = (weightsJson as unknown as { actions: { actionId: string }[] }).actions.map(a => a.actionId);
+        for (const k of ['stranger', 'friend', 'rival'] as const) {
+            for (const a of menuActions(k)) assert.isTrue(ids.includes(PAIR_ACTION_FRIENDSHIP_ID[a] as string), a);
+        }
     });
 
     suite.test('delta：chat +3', () => {

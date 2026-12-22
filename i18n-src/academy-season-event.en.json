@@ -1,0 +1,22 @@
+{
+  "ui.academy.season_event.SE_SUMMER_LAMP_READING.title": "Pond",
+  "ui.academy.season_event.SE_SUMMER_LAMP_READING.line": "Cicadas hum. Study late by the lotus pond?",
+  "ui.academy.season_event.SE_SUMMER_LAMP_READING.opt_1": "Join In",
+  "ui.academy.season_event.SE_SUMMER_LAMP_READING.opt_2": "Bedtime",
+  "ui.academy.season_event.SE_SUMMER_WATERMELON.title": "Melon",
+  "ui.academy.season_event.SE_SUMMER_WATERMELON.line": "Cold melons! Recite tactics, eat first.",
+  "ui.academy.season_event.SE_SUMMER_WATERMELON.opt_1": "Recite",
+  "ui.academy.season_event.SE_SUMMER_WATERMELON.opt_2": "Yield",
+  "ui.academy.season_event.SE_SUMMER_RAIN_SHELTER.title": "Shelter",
+  "ui.academy.season_event.SE_SUMMER_RAIN_SHELTER.line": "Downpour! All crowd in for old tales.",
+  "ui.academy.season_event.SE_SUMMER_RAIN_SHELTER.opt_1": "Notes",
+  "ui.academy.season_event.SE_SUMMER_RAIN_SHELTER.opt_2": "Nap",
+  "ui.academy.season_event.SE_SUMMER_DUEL_FIELD.title": "Race",
+  "ui.academy.season_event.SE_SUMMER_DUEL_FIELD.line": "Sunny spear drills. Rival wants 10 more bouts.",
+  "ui.academy.season_event.SE_SUMMER_DUEL_FIELD.opt_1": "Accept",
+  "ui.academy.season_event.SE_SUMMER_DUEL_FIELD.opt_2": "Sip Tea",
+  "ui.academy.season_event.SE_SUMMER_FIREFLY_WISH.title": "Glowfly",
+  "ui.academy.season_event.SE_SUMMER_FIREFLY_WISH.line": "Fireflies glow. All tuck yearly wishes into lamps.",
+  "ui.academy.season_event.SE_SUMMER_FIREFLY_WISH.opt_1": "For Realm",
+  "ui.academy.season_event.SE_SUMMER_FIREFLY_WISH.opt_2": "For Peace"
+}

@@ -1,0 +1,23 @@
+{
+  "ui.origin.seat.ji": "冀州",
+  "ui.origin.flow.title": "どこで目を覚ました？",
+  "ui.origin.flow.step1": "手順 1/2：本拠地を選ぶ",
+  "ui.origin.flow.title2": "目覚めた時、何者と名乗った？",
+  "ui.origin.flow.step2": "手順 2/2：身分を選ぶ",
+  "ui.origin.flow.settle": "{0}に腰を据える",
+  "ui.origin.flow.local": "この地に多い",
+  "ui.origin.flow.reselect": "地域を選び直す",
+  "ui.origin.flow.famous": "名高いのは{0}",
+  "ui.origin.flow.cover": "正体露見リスク {0}",
+  "ui.origin.flow.gift": "所持品：{0}",
+  "ui.origin.flow.gift_silver": "銀両 {0}",
+  "ui.origin.flow.gift_items": "道具 {0} 個",
+  "ui.origin.flow.say_as": "{0}と名乗る",
+  "ui.origin.flow.confirm_title": "{0}と名乗る？",
+  "ui.origin.flow.confirm_line1": "本拠地は{0}、出自は{1}。",
+  "ui.origin.flow.confirm_line2": "一度決めると変更できない。",
+  "ui.origin.flow.no": "考え直す",
+  "ui.origin.flow.yes": "これで決定",
+  "ui.origin.flow.prev": "前の州",
+  "ui.origin.flow.next": "次の州"
+}

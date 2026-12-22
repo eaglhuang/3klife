@@ -2,5 +2,18 @@
   "world.map.seasonAuto.on": "換季自動演：開",
   "world.map.seasonAuto.off": "換季自動演：關",
   "season_show.auto.label": "第{0}季",
-  "world.map.card.exiled": "流亡君主駐此"
+  "world.map.card.exiled": "流亡君主駐此",
+  "world.map.card.sub": "城池說明",
+  "world.map.card.back": "返回",
+  "world.map.card.history": "易主與邊境紀錄",
+  "world.map.card.older": "更早 {n} 則未列",
+  "world.map.card.ev.title": "近三季大事",
+  "world.map.card.ev.player": "你",
+  "world.map.card.ev.captured": "{1}自{2}手中奪得",
+  "world.map.card.ev.defection": "倒向{1}（原屬{2}）",
+  "world.map.card.ev.alliance": "{1}與{2}結盟",
+  "world.map.card.ev.trade": "{1}與{2}通商",
+  "world.map.card.ev.gift": "{1}贈禮予{2}",
+  "world.map.card.ev.diplomacy": "{1}與{2}修好",
+  "world.map.card.ev.summit": "{1}與{2}會盟"
 }

@@ -17,6 +17,7 @@ import { DEFAULT_SUPPORT_RULES, supportEffectValue, supportTrainPct } from '../.
 import type { IAcademyCourseMentor, AcademyMentorRarity } from './AcademyCoursePlacement';
 import { ACADEMY_HOUSE_LEARNING_CONFIG } from './AcademyHouseLearning';
 import { AcademyRng } from './AcademyDeterministicRng';
+import { bondRingTrainPct } from './AcademyBondRingTraining';
 import { isSameSchoolReady, SAME_SCHOOL_BONUS_PCT } from './AcademySameSchoolTraining';
 import { ACADEMY_STAT_KEYS, ACADEMY_TOTAL_TURNS, AcademyId, type AcademyStateSnapshot, type AcademyStatKey } from './AcademyTypes';
 
@@ -356,12 +357,13 @@ export function stationAcademyCourses(state: Readonly<AcademyStateSnapshot>): Re
             const friendship = support.friendshipEnabled && isSpecialty && state.resonanceLockTurns === 0 && !rainbowCapped
                 && (rainbowGuaranteed(state) || (isSameSchoolReady(mentor.bond) && !rainbowCooling(state, stat)));
             const friendPart = friendship ? SAME_SCHOOL_BONUS_PCT - 100 : 0;
-            boost[stat] += trainPart;
+            const ringPart = bondRingTrainPct(mentor.bond, friendship);
+            boost[stat] += trainPart + ringPart;
             rainbowSum[stat] += friendPart;
             if (friendship) out[stat].rainbowCount += 1;
             out[stat].mentors.push({
                 id: mentor.id, source: 'support', cardId: mentor.cardId, name: mentor.name, bond: mentor.bond, isSpecialty, rainbow: friendship, rarity: mentor.rarity,
-                bonusPct: trainPart + friendPart,
+                bonusPct: trainPart + ringPart + friendPart,
                 bondGain: Math.floor(support.sameClassBond * (1 + bondPct / 100)),
             });
             continue;
@@ -373,12 +375,13 @@ export function stationAcademyCourses(state: Readonly<AcademyStateSnapshot>): Re
         // 雲遊名師（客串）收益乘 guestMultPct/100，無條件捨去；非客串 ×100 不變
         const trainPart = mentor.guest ? Math.floor((baseTrainPart * (cfg.guestMultPct ?? 100)) / 100) : baseTrainPart;
         const rainbowPart = rainbow ? SAME_SCHOOL_BONUS_PCT - 100 : 0;
-        boost[stat] += trainPart;
+        const ringPart = bondRingTrainPct(mentor.bond, rainbow);
+        boost[stat] += trainPart + ringPart;
         rainbowSum[stat] += rainbowPart;
         if (rainbow) out[stat].rainbowCount += 1;
         out[stat].mentors.push({
             id: mentor.id, name: mentor.name, bond: mentor.bond, isSpecialty, rainbow, rarity: mentor.rarity,
-            bonusPct: trainPart + rainbowPart,
+            bonusPct: trainPart + ringPart + rainbowPart,
             bondGain: train.bondGain * (isSpecialty ? train.specialtyBondMultiplier : 1),
         });
     }

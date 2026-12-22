@@ -1,0 +1,13 @@
+{
+  "life.citymap.zone.gov": "官署区",
+  "life.citymap.zone.edu": "学舎と寺社",
+  "life.citymap.zone.mil": "兵営",
+  "life.citymap.zone.mkt": "市井区",
+  "life.citymap.zone.home": "住宅区",
+  "life.citymap.zone.out": "郊外",
+  "life.citymap.zone.mtn": "深山秘境",
+  "life.citymap.count": "{0}か所",
+  "life.citymap.here": "現在地",
+  "life.citymap.tapHint": "場所をタップで拡大",
+  "life.citymap.citySuffix": "城"
+}

@@ -4,5 +4,7 @@
   "battle.allybar.arrived": "Ally {0}: in the fight",
   "battle.allybar.resting": "Ally {0}: wounded, resting",
   "battle.ally.arrived_lanes": "Ally {0}'s reinforcements arrived on lane {1}!",
-  "battle.tutorial.auto_advance": "Once deployed, the turn ends automatically. You deploy again after the enemy acts."
+  "battle.tutorial.auto_advance": "Once deployed, the turn ends automatically. You deploy again after the enemy acts.",
+  "battle.rotate.back": "Not Now",
+  "battle.rotate.siege_cost": "Siege lifespan cost is not refunded"
 }

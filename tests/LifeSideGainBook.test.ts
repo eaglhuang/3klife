@@ -1,20 +1,21 @@
 /**
- * LifeSideGainBook.test.ts — 副玩法（打工、聽書、煮菜）每季次數計數（PROG-2-12690）
+ * LifeSideGainBook.test.ts — 副玩法（打工、聽書、煮菜、店面消費）每季次數（PROG-2-12690）
  * 覆蓋：純計數類別（換季清空、武將與來源分開、上限判斷）、煮菜第 7 次起不給金幣與經驗但心情照給（含滿級武將）、
- * GameSession 的 consumeQuota:false（用完 3 次後仍給經驗、次數不變）與預設行為不變、副玩法計數不進存檔。
+ * GameSession 的 consumeQuota:false（用完 3 次後仍給經驗、次數不變）與預設行為不變、每季次數存讀檔（lifeSeasonCounts）。
  */
 import { assert, TestSuite } from './TestRunner';
-import { LifeSideGainBook, sideGainOpen } from '../assets/scripts/core/life/LifeSideGainBook';
+import { LifeSideGainBook, normalizeLifeSeasonCounts, sideGainOpen } from '../assets/scripts/core/life/LifeSideGainBook';
 import { cookLimitOf, type CookingShopCfg } from '../assets/scripts/core/life/cooking/CookingShopBridge';
 import { GameSession } from '../assets/scripts/core/managers/GameSession';
 import { consumePracticeQuota, emptyPracticeQuota, PRACTICE_QUOTA_CFG, seasonKeyOf } from '../assets/scripts/core/life/LifeSkillPracticeQuota';
+import { SYNC_PATCH_ROOT_KEYS, validateSyncPatchPaths } from '../server/schema/sync06-patch-whitelist';
 import cookingJson from '../assets/resources/data/life-cooking-shop.json';
 
-const S1 = seasonKeyOf(1200, 1);
-const S2 = seasonKeyOf(1200, 2);
+const S1 = 12;
+const S2 = 13;
 
 /** 煮菜結算的純決定（與場景 applyCookingReward 同一條規則）：回傳這次是否給金幣與經驗 */
-function cookPaysOut(book: LifeSideGainBook, season: string, gid: string, limit: number): boolean {
+function cookPaysOut(book: LifeSideGainBook, season: number, gid: string, limit: number): boolean {
     if (!sideGainOpen(book.used(season, gid, 'cooking'), limit)) return false;
     book.spend(season, gid, 'cooking', 1);
     return true;
@@ -36,10 +37,10 @@ export function createLifeSideGainBookSuite(): TestSuite {
 
     suite.test('武將與來源各自獨立計數', () => {
         const b = new LifeSideGainBook();
-        b.spend(S1, 'liu_bei', 'listen', 1);
-        assert.equals(0, b.used(S1, 'guan_yu', 'listen'));
+        b.spend(S1, 'liu_bei', 'listen:edu_academy', 1);
+        assert.equals(0, b.used(S1, 'guan_yu', 'listen:edu_academy'));
         assert.equals(0, b.used(S1, 'liu_bei', 'cooking'));
-        assert.equals(1, b.used(S1, 'liu_bei', 'listen'));
+        assert.equals(1, b.used(S1, 'liu_bei', 'listen:edu_academy'));
     });
 
     suite.test('上限判斷：用到上限就不能再花，非正數與空武將不記', () => {
@@ -56,16 +57,16 @@ export function createLifeSideGainBookSuite(): TestSuite {
 
     suite.test('reset 清空（讀檔、開新局）', () => {
         const b = new LifeSideGainBook();
-        b.spend(S1, 'g', 'listen', 2);
+        b.spend(S1, 'g', 'listen:edu_academy', 2);
         b.reset();
-        assert.equals(0, b.used(S1, 'g', 'listen'));
+        assert.equals(0, b.used(S1, 'g', 'listen:edu_academy'));
     });
 
     suite.test('同一本計數跨「場景」讀回仍保留（不因離開再進場歸零）', () => {
         const session = new GameSession();
-        session.spendSideGain('g_side_1', 'listen', 1);
-        session.spendSideGain('g_side_1', 'listen', 1);
-        assert.equals(2, session.sideGainUsed('g_side_1', 'listen'));
+        session.spendSideGain('g_side_1', 'listen:edu_academy', 1);
+        session.spendSideGain('g_side_1', 'listen:edu_academy', 1);
+        assert.equals(2, session.sideGainUsed('g_side_1', 'listen:edu_academy'));
     });
 
     suite.test('煮菜第 6 次有金幣與經驗，第 7 次起都沒有但心情照給（上限取 JSON 設定 6）', () => {
@@ -130,10 +131,48 @@ export function createLifeSideGainBookSuite(): TestSuite {
     });
 
     suite.test('練習次數的純函式與副玩法計數互不影響', () => {
-        const q = consumePracticeQuota(emptyPracticeQuota(), S1, 'g', PRACTICE_QUOTA_CFG);
+        const q = consumePracticeQuota(emptyPracticeQuota(), seasonKeyOf(1200, 1), 'g', PRACTICE_QUOTA_CFG);
         assert.isTrue(q.ok);
         const b = new LifeSideGainBook();
         assert.equals(0, b.used(S1, 'g', 'cooking'));
+    });
+
+    suite.test('讀檔清洗：壞值與不認得的項目丟掉，全空就不寫欄位', () => {
+        const r = normalizeLifeSeasonCounts({ season: 12, counts: { 'liu-bei': { cooking: 6, 'consume:mkt_grocery': 1, workshop: 0, 'listen:edu_academy': 1.5, dance: 3 }, bad: 5, empty: { workshop: 1000 } } });
+        assert.equals(JSON.stringify({ season: 12, counts: { 'liu-bei': { cooking: 6, 'consume:mkt_grocery': 1 } } }), JSON.stringify(r));
+        for (const bad of [undefined, null, 'x', [], {}, { season: -1, counts: { a: { cooking: 1 } } }, { season: 1, counts: {} }]) {
+            assert.isTrue(normalizeLifeSeasonCounts(bad) === null);
+        }
+        assert.isTrue(normalizeLifeSeasonCounts(JSON.parse('{"season":1,"counts":{"__proto__":{"cooking":1}}}')) === null);
+    });
+
+    suite.test('GameSession 存讀檔：次數讀回仍在；沒有計數不寫欄位；舊檔讀進來歸零', async () => {
+        const a = new GameSession();
+        const clean = JSON.parse(JSON.stringify(a.createSnapshot()));
+        assert.isFalse('lifeSeasonCounts' in clean);
+        a.spendSideGain('liu-bei', 'cooking', 6);
+        a.spendSideGain('liu-bei', 'consume:mkt_grocery', 1);
+        const saved = JSON.parse(JSON.stringify(a.createSnapshot()));
+        assert.equals(6, saved.lifeSeasonCounts.counts['liu-bei'].cooking);
+        assert.equals(clean.schemaVersion, saved.schemaVersion);
+        const b = new GameSession();
+        await b.applySnapshot(saved);
+        assert.equals(6, b.sideGainUsed('liu-bei', 'cooking'));
+        assert.equals(1, b.sideGainUsed('liu-bei', 'consume:mkt_grocery'));
+        // 存檔的季和現在不同：整包當 0，且不再寫出
+        const old = JSON.parse(JSON.stringify(saved));
+        old.lifeSeasonCounts.season += 1;
+        await b.applySnapshot(old);
+        assert.equals(0, b.sideGainUsed('liu-bei', 'cooking'));
+        assert.isFalse('lifeSeasonCounts' in JSON.parse(JSON.stringify(b.createSnapshot())));
+        a.spendSideGain('liu-bei', 'workshop', 1);
+        await a.applySnapshot(clean);
+        assert.equals(0, a.sideGainUsed('liu-bei', 'workshop'));
+    });
+
+    suite.test('伺服器白名單收這個欄位，且只收物件', () => {
+        assert.isTrue(SYNC_PATCH_ROOT_KEYS.indexOf('lifeSeasonCounts') >= 0);
+        assert.isTrue(validateSyncPatchPaths([{ op: 'add', path: '/lifeSeasonCounts', value: { season: 1, counts: {} } }]) === null);
     });
 
     return suite;

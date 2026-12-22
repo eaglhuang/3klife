@@ -1,0 +1,22 @@
+{
+  "life.find.page.title": "找人",
+  "life.find.page.subtitle": "點一位，地圖上會指給你看",
+  "life.find.page.no_one": "現在城裡沒有認識的人",
+  "life.find.page.more": "下一排",
+  "life.find.page.all": "看全部的人",
+  "life.find.page.go": "過去找人",
+  "life.find.page.go_area": "去這區看看",
+  "life.find.page.all_title": "全部的人",
+  "life.find.page.count": "{0} 位在城裡",
+  "life.find.page.search_hint": "輸入名字、勢力或官職",
+  "life.find.page.try_again": "換個名字試試，或清掉看全部",
+  "life.find.page.tap_hint": "點一位，回地圖指給你看。",
+  "life.find.page.city_only": "在城裡，不知道在哪",
+  "life.find.page.ask_more": "去茶館問問，這一季就知道他在哪",
+  "life.find.page.maybe": "可能在{0}",
+  "life.find.page.at": "在{0}",
+  "life.find.page.which_shop": "還不知道在哪一間",
+  "life.find.page.next": "接著去{0}",
+  "life.find.page.friend": "你們熟，所以知道得多一點",
+  "life.find.page.inquire": "去茶館打聽"
+}

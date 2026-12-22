@@ -9,7 +9,7 @@
 import type { SyncJsonPatch } from '../../../../shared/protocols';
 
 /** 這一版客戶端新增、舊伺服器可能還不認得的頂層欄位；訊息看不出是哪個欄位時，只拆這幾個 */
-export const NEW_SAVE_ROOTS: readonly string[] = ['stable'];
+export const NEW_SAVE_ROOTS: readonly string[] = ['stable', 'lifeBonds', 'lifeChildren', 'lifeSeasonCounts'];
 
 /** patch 路徑的頂層欄位名（JSON Pointer 第一段，還原 ~1 ~0）；路徑不合法回 null */
 export function patchRoot(path: string): string | null {
