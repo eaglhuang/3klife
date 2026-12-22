@@ -10,6 +10,8 @@
  */
 import { Color, Graphics, Node, resources, Sprite, SpriteFrame, Texture2D, Tween, tween, Vec3 } from 'cc';
 import { fitLabel, hexToColor, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
+import bodyScaleJson from '../../../../resources/data/life-chibi-body-scale.json';
+import { chibiBodyFit, type ChibiBodyFile } from '../LifeChibiBodyScale';
 import { placeVenueFigures, type VenueArtRect, type VenueSlotsFile } from '../LifeVenueSlots';
 
 /** 呼吸：半個週期的秒數與身高伸縮幅度 */
@@ -71,7 +73,8 @@ export class LifeVenueFigureLayer {
             const e = bySortKey.get(p.id);
             if (!e) continue;
             shown.push(e.id);
-            const fh = p.heightFrac * rect.h;
+            const fit = chibiBodyFit(bodyScaleJson as unknown as ChibiBodyFile, e.path); // 帶長兵器、高翎的人補回身高
+            const fh = p.heightFrac * rect.h * fit.scale;
             const group = newUiNode(`Fig_${e.id}`, this.root);
             group.active = false;
             const shadow = newUiNode('Shadow', group);
@@ -90,17 +93,18 @@ export class LifeVenueFigureLayer {
                 node.getComponent(Sprite)!.spriteFrame = f;
                 const aspect = tex.width > 0 && tex.height > 0 ? tex.width / tex.height : 0.5;
                 const fw = fh * aspect;
-                // 腳底置中對齊站位點（節點原點在左下，所以只伸縮高度時腳不會動）
-                placeBox(node, cx - fw / 2, footY, fw, fh);
+                // 腳底與身體中線對齊站位點（節點原點在左下，所以只伸縮高度時腳不會動）
+                placeBox(node, cx - fw * fit.centerX, footY - fh * fit.footDrop, fw, fh);
                 shadow.setPosition(cx, footY, 0);
+                const shadowR = p.heightFrac * rect.h * 0.2; // 依身高，不依圖寬：長兵器不會把影子撐大
                 const g = shadow.addComponent(Graphics);
                 g.fillColor = SHADOW;
-                g.ellipse(0, 0, fw * 0.36, fw * 0.09);
+                g.ellipse(0, 0, shadowR, shadowR / 4);
                 g.fill();
                 group.active = true;
                 this.bodies.push(node);
                 this.breathe(node, p.order * 0.35);
-                this.figures.set(e.id, { cx, headY: footY + fh, unit: rect.h });
+                this.figures.set(e.id, { cx, headY: footY + fh * (1 - fit.footDrop), unit: rect.h });
                 if (bubble && e.id === speaker) this.chatter(e.id, tr ? tr(bubble.key, bubble.zh) : bubble.zh, token);
             });
         }
