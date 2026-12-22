@@ -1,0 +1,17 @@
+{
+  "life.works.page.count": "共 {0} 件，新的在前面",
+  "life.works.page.count_zero": "共 0 件",
+  "life.works.page.empty_title": "還沒做出作品",
+  "life.works.page.empty_hint": "去練練手藝，做好了就會出現在這裡。",
+  "life.works.page.go_practice": "回大街練手藝",
+  "life.works.page.made_by": "{0}做的",
+  "life.works.page.heirloom_hint": "傳家寶要留給後代，不能送、不能賣。",
+  "life.works.page.sell": "拿去雜貨鋪賣",
+  "life.works.page.give": "拿去送人",
+  "life.works.page.to_who": "送給誰？",
+  "life.works.page.no_one": "現在沒有可以送的人",
+  "life.works.page.give_to": "送給{0}",
+  "life.works.page.no_return": "送出去就拿不回來",
+  "life.works.page.sent": "{0}收下了「{1}」，交情 +{2}",
+  "life.works.page.swipe": "上下滑看更多"
+}

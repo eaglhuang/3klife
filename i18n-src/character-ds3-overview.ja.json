@@ -1,0 +1,6 @@
+{
+  "ui.general.star_rank.title": "星ランク",
+  "ui.general.star_rank.cards": "同名カード {0}／{1}",
+  "ui.general.star_rank.full": "星5で上限",
+  "ui.general.star_rank.detail": "あと{0}枚の{1}を引き「星上げ」を選ぶと星{2}に"
+}
