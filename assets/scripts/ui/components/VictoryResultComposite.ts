@@ -13,7 +13,7 @@ import { CompositePanel } from '../core/CompositePanel';
 import type { UITemplateBinder } from '../core/UITemplateBinder';
 import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
 import type { VictoryResultPresentation } from './VictoryResultPresenter';
-import { VICTORY_EXP_VISIBLE_MAX } from './VictoryResultPresenter';
+import { planVictoryReportPanel, VICTORY_EXP_VISIBLE_MAX } from './VictoryResultPresenter';
 import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import { planVictoryCelebration, type VictoryConfettiConfig, type VictoryPosePlan } from '../../core/systems/VictoryCelebrationPlan';
 import victoryResultConfigJson from '../../../resources/data/battle-victory-result.json';
@@ -78,6 +78,8 @@ export class VictoryResultComposite extends CompositePanel {
     private _celebrateToken = 0;
     /** 「下一步建議」文字（PROG-2-11603，與戰敗結算共用 ResultNextStepLine）；null＝不顯示 */
     private _nextStepText: string | null = null;
+    /** 戰報（首功、勝因）文字；null＝沒有戰報，折疊鈕藏起來（Issue #4849） */
+    private _reportText: string | null = null;
     /** 結算卡原本的列距；沒有建議時把預留高度平分進去 */
     private _cardBaseSpacing = -1;
 
@@ -208,6 +210,7 @@ export class VictoryResultComposite extends CompositePanel {
 
         this._setAvatar('heroAvatar', view.heroGeneralId, seq);
         this._applyNextStep();
+        this._applyReport();
 
         for (let i = 0; i < VICTORY_EXP_VISIBLE_MAX; i++) {
             const cell = view.exp[i];
@@ -278,10 +281,61 @@ export class VictoryResultComposite extends CompositePanel {
         }
         this._bindClick('btnHome', () => this._handlers.onHome?.());
         this._bindClick('btnAgain', () => this._handlers.onAgain?.());
-        this._bindClick('btnReportToggle', () => {
-            const body = binder.getNode('reportBody');
-            if (body) body.active = !body.active;
+        this._bindClick('btnReportToggle', () => this._toggleReport());
+    }
+
+    /** 設定戰報（首功、勝因）文字（已翻譯）；須在 show() 前呼叫。null＝沒有戰報。 */
+    setReportText(text: string | null): void {
+        this._reportText = text;
+    }
+
+    /** 寫入戰報文字；沒有戰報時藏起折疊鈕，並收起上一場留下的浮層 */
+    private _applyReport(): void {
+        const binder = this._binder;
+        if (!binder) return;
+        binder.setTexts({ reportText: this._reportText ?? '' });
+        this._setActive('btnReportToggle', this._reportText !== null);
+        this._setActive('reportBody', false);
+    }
+
+    /**
+     * 打開／收合戰報（Issue #4849）：原本 reportBody 高度 0% 又沒有文字，按了看不出變化。
+     * 打開時把它移到結算卡外層、浮在折疊列上方，高度依行數，不擠動卡片裡的其他列。
+     */
+    private _toggleReport(): void {
+        const binder = this._binder;
+        const body = binder?.getNode('reportBody');
+        const fold = binder?.getNode('foldRow');
+        if (!binder || !body || !fold || this._reportText === null) return;
+        if (body.active) {
+            body.active = false;
+            return;
+        }
+        const host = fold.parent?.parent ?? fold.parent;
+        const foldTf = fold.getComponent(UITransform);
+        const bodyTf = body.getComponent(UITransform);
+        if (!host || !foldTf || !bodyTf) return;
+        if (body.parent !== host) body.setParent(host);
+        const label = binder.getLabel('reportText');
+        const lineHeight = label ? Math.max(label.lineHeight, label.fontSize * 1.2) : 30;
+        const hostTf = host.getComponent(UITransform);
+        // 折疊列上緣換算到外層座標
+        const foldTopWorld = foldTf.convertToWorldSpaceAR(new Vec3(0, foldTf.height * (1 - foldTf.anchorY), 0));
+        const foldTop = hostTf ? hostTf.convertToNodeSpaceAR(foldTopWorld) : foldTopWorld;
+        const plan = planVictoryReportPanel({
+            lines: this._reportText.split('\n').length,
+            lineHeight,
+            padding: 12,
+            foldTopY: foldTop.y,
+            maxHeight: hostTf ? hostTf.height * 0.5 : 400,
         });
+        bodyTf.setAnchorPoint(0.5, 0.5);
+        bodyTf.setContentSize(foldTf.width, plan.height);
+        const foldCenterWorld = foldTf.convertToWorldSpaceAR(new Vec3(0, 0, 0));
+        const foldCenter = hostTf ? hostTf.convertToNodeSpaceAR(foldCenterWorld) : foldCenterWorld;
+        body.setPosition(foldCenter.x, plan.centerY, 0);
+        body.active = true;
+        body.setSiblingIndex(host.children.length - 1);
     }
 
     private _bindClick(id: string, fn: () => void): void {

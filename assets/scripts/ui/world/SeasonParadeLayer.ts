@@ -246,7 +246,7 @@ export class SeasonParadeLayer {
         if (!parade || this._destroyed) return;
         this._clock += dt;
         const f = this._host.frame();
-        const size = `${f.W}x${f.H}`;
+        const size = this._sizeKey(f);
         if (size !== this._lastSize) {
             this._build();
             if (this._listing) this._showList();
@@ -301,6 +301,13 @@ export class SeasonParadeLayer {
     }
 
     /** 一個螢幕點在地圖內容座標裡的長度 */
+    /** 畫面大小＋地圖縮放＋每點單位：任一個變了，城名牌與「戰」字章（建好時就乘死的倍率）都要重建，否則會跟著放大或縮小 */
+    private _sizeKey(f: { W: number; H: number }): string {
+        const m = Math.round(this._host.mapScale() * 100);
+        const u = Math.round(this._host.unitsPerPt() * 100);
+        return `${f.W}x${f.H}@${m}/${u}`;
+    }
+
     private _pt(): number {
         return Math.max(1.6, this._host.unitsPerPt()) / Math.max(0.2, this._host.mapScale());
     }
@@ -318,7 +325,7 @@ export class SeasonParadeLayer {
         if (!parade) return;
         this._destroyNodes();
         const f = this._host.frame();
-        this._lastSize = `${f.W}x${f.H}`;
+        this._lastSize = this._sizeKey(f);
         this._world = mk(this._host.content, 'season_parade_world', this._host.mapW, this._host.mapH);
         const s = this._pt();
         this._actors = [];

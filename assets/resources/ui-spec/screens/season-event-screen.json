@@ -5,6 +5,7 @@
   "layer": "Popup",
   "bundle": "lobby_ui",
   "layout": "season-event-main",
+  "layoutPortrait": "season-event-main.portrait",
   "skin": "season-event-default",
   "validation": {
     "devices": [

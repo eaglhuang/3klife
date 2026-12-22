@@ -11,9 +11,19 @@
 import { ACADEMY_STAT_KEYS, ACADEMY_TOTAL_TURNS, chronicleKindOf, type AcademyStateSnapshot, type AcademyStatKey, type AcademyStats } from '../../core/systems/nurture/AcademyTypes';
 import { ACADEMY_GROWTH_RULES, clampMood, midtermGoalMet, moodTierOf } from '../../core/systems/nurture/AcademyGrowthRules';
 import { ACADEMY_GRADE_SCORE_MIN, academyRatingScore, midtermMissRatingDeduction } from '../../core/systems/nurture/AcademyGraduation';
+import { isSummerCampComplete, readSummerCampState, summerCampRules } from '../../core/systems/nurture/AcademySummerCamp';
 import type { IAcademyCourseCard, IAcademyTrainFx } from '../../core/systems/nurture/AcademyCoursePlacement';
 import { resolveMentorResonanceGlow } from './AcademyMentorResonanceGlow';
 import { academyTextOf, statLabelText, type AcademyFlowTextLookup, type AcademySessionMode } from './AcademyFlowView';
+import { academyHelpModel, type AcademyHelpId, type AcademyHelpPanelModel } from './AcademyHelpButton';
+
+/**
+ * 新文字申請中、四語系 JSON 尚未收錄的預設中文（翻譯管理員收錄後移出）。
+ * 不放進 ACADEMY_STAGE_FALLBACK_ZH_TW，避免語系對照測試要求四語系先有鍵。
+ */
+export const ACADEMY_STAGE_PENDING_ZH_TW: Readonly<Record<string, string>> = {
+    'ui.academy.stage.summer.left': '夏訓還剩 {0} 回合',
+};
 
 export const ACADEMY_STAGE_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     'ui.academy.stage.goal.midterm': '下一個目標：期中考評（第 {0} 回合）',
@@ -129,11 +139,15 @@ export interface StageStatModel {
 export interface StageModel {
     childId: string;
     goal: StageGoalModel;
+    /** 夏訓剩餘回合的獨立一行；沒有進行中的夏訓時為 null（畫面不顯示該行） */
+    summerLeft: string | null;
     moodId: string;
     stats: StageStatModel[];
     courses: StageCourseModel[];
     hint: string;
     resonanceHint: string;
+    /** 「？說明鈕」的面板資料：主畫面說明，預設收起 */
+    help: AcademyHelpPanelModel;
     /** 引導官框內的一句話：師承共鳴提示優先，其次操作提示，沒有就用預設建議 */
     guideText: string;
 }
@@ -145,6 +159,8 @@ export interface StageInput {
     mode: AcademySessionMode;
     /** 教官是否為女將；沒給就一律當男將 */
     isFemale?: (mentorId: string) => boolean;
+    /** 目前展開的說明面板；沒給就全部收起 */
+    helpOpen?: AcademyHelpId | null;
 }
 
 type T = (key: string, ...args: (string | number)[]) => string;
@@ -153,7 +169,7 @@ type T = (key: string, ...args: (string | number)[]) => string;
 export function stageTextOf(lookup: AcademyFlowTextLookup): T {
     return (key, ...args) => academyTextOf((k) => {
         const found = lookup(k);
-        return found === k ? (ACADEMY_STAGE_FALLBACK_ZH_TW[k] ?? k) : found;
+        return found === k ? (ACADEMY_STAGE_FALLBACK_ZH_TW[k] ?? ACADEMY_STAGE_PENDING_ZH_TW[k] ?? k) : found;
     }, key, ...args);
 }
 
@@ -167,7 +183,8 @@ export function stageGoalOf(snapshot: Readonly<AcademyStateSnapshot>, lookup: Ac
     // 期中考評在該回合開始前就結算：回合到了、打斷點未處理時，仍顯示期中目標
     const beforeMidterm = turn < midterm.turn || snapshot.pendingInterrupt === 'MIDTERM';
     const history = beforeMidterm ? '' : midtermHistory(snapshot, t);
-    const left = (target: number): string => t(`${K}goal.left`, Math.max(0, target - turn));
+    // 倒數歸零（已過該節點）時整行留空，由畫面隱藏，不顯示「還剩 0 回合」
+    const left = (target: number): string => (target - turn > 0 ? t(`${K}goal.left`, target - turn) : '');
 
     if (beforeMidterm) {
         const need = midterm.fiveStatTotalAtLeast;
@@ -194,6 +211,17 @@ export function stageGoalOf(snapshot: Readonly<AcademyStateSnapshot>, lookup: Ac
         statusText: next ? `${t(`${K}goal.grade`, next)}　${t(`${K}goal.short`, need - score)}` : t(`${K}goal.top`),
         status: next ? 'short' : 'met', ratio: Math.min(1, score / need), history,
     };
+}
+
+/**
+ * 夏訓剩餘回合（獨立資料來源：快照 summerCamp）。沒有夏訓、或已修滿時回 null，不產生 0 或空字串。
+ */
+export function stageSummerLeftOf(snapshot: Readonly<AcademyStateSnapshot>, lookup: AcademyFlowTextLookup): string | null {
+    const state = readSummerCampState(snapshot.summerCamp);
+    if (!state || isSummerCampComplete(state)) return null;
+    const remaining = summerCampRules().turns - state.turnsDone;
+    if (remaining <= 0) return null;
+    return stageTextOf(lookup)(`${K}summer.left`, remaining);
 }
 
 /** 期中結果看紀事（引擎在考評時寫「期中達標／期中未達標」） */
@@ -242,6 +270,7 @@ export function stageModel(input: Readonly<StageInput>, lookup: AcademyFlowTextL
     return {
         childId: s.childId,
         goal: stageGoalOf(s, lookup),
+        summerLeft: stageSummerLeftOf(s, lookup),
         moodId: moodTierOf(clampMood(s.mood)).id,
         stats: ACADEMY_STAT_KEYS.map((stat) => ({
             stat, label: statLabelText(lookup, stat), shortLabel: t(`ui.academy.ux.stat_short.${stat}`), value: s.stats[stat], grade: statGradeOf(s.stats[stat]),
@@ -249,6 +278,7 @@ export function stageModel(input: Readonly<StageInput>, lookup: AcademyFlowTextL
         courses,
         hint,
         resonanceHint: resonance.visible ? t('ui.academy.friendship_ready', resonance.bonusPct) : '',
+        help: academyHelpModel('stage', lookup, input.helpOpen === 'stage'),
         guideText: (resonance.visible ? t('ui.academy.friendship_ready', resonance.bonusPct) : '') || hint || t('ui.academy.ux.guide_default'),
     };
 }

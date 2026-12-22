@@ -97,6 +97,13 @@ export function sessionClip(text: string, size: number, width: number): string {
     return `${cut}…`;
 }
 
+/** 單行字級：能放進寬度就用原字級，放不下就縮到 min（不低於 min；仍放不下由 sessionClip 截） */
+export function fitOneLineSize(text: string, width: number, size: number, min: number): number {
+    let s = size;
+    while (s > min && uxTextWidth(text, s) > width) s--;
+    return s;
+}
+
 function line(out: UxItem[], text: string, size: number, color: 'cream' | 'dim' | 'ink' | 'brown' | 'hi' | 'red', r: UxRect, bold = false): void {
     if (!text) return;
     out.push({ k: 'text', text: sessionClip(text, size, r.w), size, color, bold, x: r.x, y: r.y, w: r.w, h: r.h });
@@ -223,21 +230,36 @@ function panelRegion(f: UxFrame, panel: NonNullable<AcademySessionExtra['panel']
     let y = r.y + pad / 2;
     const innerW = r.w - pad * 2;
     if (panel.title) {
-        out.push({ k: 'text', text: sessionClip(panel.title, s.fs + 3, innerW), size: s.fs + 3, color: 'ink', bold: true, x: r.x + pad, y, w: innerW, h: s.lh + 4 });
-        y += s.lh + 8;
+        // 標題最多兩行、整句換行顯示，不再截成「…」（名士品評異議等長標題）
+        const fit = uxFitText(panel.title, innerW, (s.lh + 4) * 2, s.fs + 3, s.fs);
+        out.push({ k: 'text', text: panel.title, size: fit.size, color: 'ink', bold: true, wrap: true, valign: 'top', x: r.x + pad, y, w: innerW, h: fit.height });
+        y += fit.height + 8;
     }
     const gap = f.portrait ? 6 : 12;
     const cards = panel.cards ?? [];
     const btnH = Math.min(s.btnH, f.portrait ? 44 : 96);
     const cardH = f.portrait ? 38 : 80;
-    const buttonsH = panel.buttons.length > 0 ? btnH + gap : 0;
+    // 選項一列放不下整句時改成每項一列（整寬），橫屏直屏都適用，不再把戰法名稱截成「…」
+    const nBtn = panel.buttons.length;
+    const oneRowW = nBtn > 0 ? (innerW - gap * (nBtn - 1)) / nBtn - 12 : 0;
+    const stacked = nBtn > 1 && panel.buttons.some((b) => uxTextWidth(b.label, s.fs) > oneRowW);
+    const buttonsH = nBtn === 0 ? 0 : stacked ? nBtn * btnH + (nBtn - 1) * gap + gap : btnH + gap;
     const cardsH = cards.length > 0 ? cards.length * (cardH + 4) + gap : 0;
     const bodyH = Math.max(f.portrait ? 24 : 48, r.y + r.h - pad / 2 - y - buttonsH - cardsH);
     y += wrapped(out, panel.body, s.fs, 'brown', { x: r.x + pad, y, w: innerW, h: bodyH }) + gap;
     cards.forEach((c, i) => {
-        out.push({ k: 'button', name: `SessionCard${i}`, action: c.action, style: c.picked ? 'rowOn' : 'row', label: sessionClip(c.label, s.fs, innerW - 12), size: s.fs, disabled: !c.enabled, x: r.x + pad, y: y + i * (cardH + 4), w: innerW, h: cardH });
+        // 手牌文字是「名稱\n★ 辯力 N」兩行；卡片只有一行高，換行併成一行，免得第二行被截掉
+        const oneLine = c.label.replace(/\s*\n\s*/g, '　');
+        out.push({ k: 'button', name: `SessionCard${i}`, action: c.action, style: c.picked ? 'rowOn' : 'row', label: sessionClip(oneLine, s.fs, innerW - 12), size: s.fs, disabled: !c.enabled, x: r.x + pad, y: y + i * (cardH + 4), w: innerW, h: cardH });
     });
-    panelButtons(out, panel.buttons, { x: r.x + pad, y: r.y + r.h - pad / 2 - btnH, w: innerW, h: btnH }, s.fs, gap);
+    const btnTop = r.y + r.h - pad / 2 - (stacked ? nBtn * btnH + (nBtn - 1) * gap : btnH);
+    if (stacked) {
+        panel.buttons.forEach((b, i) => {
+            out.push({ k: 'button', name: `SessionPanel${i}`, action: b.action, style: i === 0 ? 'gold' : 'row', label: sessionClip(b.label, s.fs, innerW - 12), size: s.fs, disabled: !b.enabled, x: r.x + pad, y: btnTop + i * (btnH + gap), w: innerW, h: btnH });
+        });
+    } else {
+        panelButtons(out, panel.buttons, { x: r.x + pad, y: btnTop, w: innerW, h: btnH }, s.fs, gap);
+    }
 }
 
 function panelButtons(out: UxItem[], buttons: SessionPanelButton[], r: UxRect, size: number, gap: number): void {
@@ -309,11 +331,14 @@ function menuRegion(f: UxFrame, menu: SessionMenuInput, r: UxRect, out: UxItem[]
         const rowH = Math.max(f.portrait ? 40 : 52, Math.min(f.portrait ? 54 : 110, (bottom - y - gap * (rowN - 1)) / rowN));
         menu.rows.forEach((row, i) => {
             const ry = y + i * (rowH + gap);
-            const sub = [row.desc, row.effect].filter(Boolean).join('　');
-            const label = row.reason ? `${row.title}　${row.reason}` : row.title;
+            // 一列兩行各放一句：標題列放「名稱＋說明」（不能選時放原因），第二行放效果；每行各自縮字到七成為下限，仍放不下才截
+            const primary = row.reason ? `${row.title}　${row.reason}` : [row.title, row.desc].filter(Boolean).join('　');
+            const secondary = row.reason ? [row.desc, row.effect].filter(Boolean).join('　') : row.effect;
+            const labelFs = fitOneLineSize(primary, iw - 16, s.fs + 1, Math.round((s.fs + 1) * 0.7));
+            const subFs = fitOneLineSize(secondary, iw - 16, s.fs, Math.round(s.fs * 0.7));
             out.push({
-                k: 'button', name: `SessionMenuRow${i}`, action: row.action, style: 'row', label: sessionClip(label, s.fs + 1, iw - 16),
-                sub: sessionClip(sub, s.fs, iw - 16), size: s.fs + 1, disabled: !row.enabled, x: ix, y: ry, w: iw, h: rowH,
+                k: 'button', name: `SessionMenuRow${i}`, action: row.action, style: 'row', label: sessionClip(primary, labelFs, iw - 16),
+                sub: sessionClip(secondary, subFs, iw - 16), subSize: subFs, size: labelFs, disabled: !row.enabled, x: ix, y: ry, w: iw, h: rowH,
             });
         });
     } else {

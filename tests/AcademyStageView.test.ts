@@ -53,6 +53,25 @@ export function createAcademyStageViewSuite(): TestSuite {
         assert.equals(false, withGender.mentors.find((m) => m.id === 'm0')!.female);
     });
 
+    suite.test('期中倒數與夏訓剩餘回合各自獨立：有夏訓才有夏訓行，無資料不產生行', () => {
+        const input = { cards: [card(false, 2)], selected: null, mode: 'idle' as const };
+        const noCamp = stageModel({ ...input, snapshot: snap({ currentTurn: 19 }) }, same);
+        assert.equals(null, noCamp.summerLeft);
+        assert.isTrue(noCamp.goal.left.indexOf('還剩') >= 0, noCamp.goal.left);
+        const camp = stageModel({ ...input, snapshot: snap({ currentTurn: 20, summerCamp: { policy: 'WEN', turnsDone: 1, outingEventsLeft: 0 } } as Partial<AcademyStateSnapshot>) }, same);
+        assert.equals('夏訓還剩 3 回合', camp.summerLeft);
+        // 期中倒數與夏訓剩餘是兩筆獨立資料，不互相覆寫
+        assert.isTrue(camp.goal.left !== camp.summerLeft, camp.goal.left);
+        const done = stageModel({ ...input, snapshot: snap({ currentTurn: 23, summerCamp: { policy: 'WEN', turnsDone: 4, outingEventsLeft: 0 } } as Partial<AcademyStateSnapshot>) }, same);
+        assert.equals(null, done.summerLeft);
+    });
+
+    suite.test('期中倒數歸零（已過節點）時 left 留空，不顯示「還剩 0 回合」', () => {
+        const model = stageModel({ cards: [], selected: null, mode: 'idle', snapshot: snap({ currentTurn: 36 }) }, same);
+        assert.equals('', model.goal.left);
+        assert.equals(null, model.summerLeft);
+    });
+
     suite.test('期中目標沿用引擎門檻：進度、剩餘回合與達標狀態', () => {
         const goal = ACADEMY_GROWTH_RULES.midtermGoal;
         const short = stageGoalOf(snap(), same);

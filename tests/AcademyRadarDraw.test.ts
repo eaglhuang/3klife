@@ -20,6 +20,7 @@ import {
     radarAxisDirection,
     RADAR_SHAPE_GAMMA,
     radarRatio,
+    radarNameMode,
 } from '../assets/scripts/ui/core/AcademyRadarDraw';
 
 const EPS = 1e-6;
@@ -158,6 +159,38 @@ export function createAcademyRadarDrawSuite(): TestSuite {
             assert.equals(0, (ui as unknown as { anchorX: number }).anchorX, `${n.name} anchorX 應為 0`);
             assert.equals(0.5, (ui as unknown as { anchorY: number }).anchorY, `${n.name} anchorY 應為 0.5`);
         }
+        draw.destroy();
+    });
+
+    suite.test('軸名呈現：有圖示只畫圖，缺圖保留文字', () => {
+        assert.equals('icon', radarNameMode(true));
+        assert.equals('text', radarNameMode(false));
+    });
+
+    suite.test('設定圖示後：有圖的軸隱藏文字軸名、缺圖的軸保留文字', () => {
+        const stub = (n: Node): Node => {
+            const o = n as unknown as Record<string, unknown>;
+            o.addChild = (c: Node) => { stub(c); (n as unknown as { children: Node[] }).children.push(c); };
+            o.setPosition = () => undefined;
+            o.destroy = () => undefined;
+            o.isValid = true;
+            const rawAdd = (n as unknown as { addComponent: (c: unknown) => unknown }).addComponent.bind(n);
+            o.addComponent = (c: unknown) => {
+                const inst = rawAdd(c) as Record<string, unknown>;
+                if (c === UITransform) inst.setAnchorPoint = (x: number, y: number) => { inst.anchorX = x; inst.anchorY = y; };
+                return inst;
+            };
+            return n;
+        };
+        const host = stub(new Node('Host'));
+        const draw = new AcademyRadarDraw(host, { radius: 100, barMaxWidth: 200, axisNames: ['力', '智', '統', '政', '魅'] });
+        const frame = {} as never;
+        draw.setIcons([frame, null, frame, null, frame]);
+        const icons = host.children.filter((n) => n.name.startsWith('NameIcon'));
+        const names = host.children.filter((n) => n.name.startsWith('NameLabel'));
+        assert.equals(RADAR_AXIS_COUNT, icons.length, '應有每軸一個圖示節點');
+        assert.isTrue(icons[0].active && !icons[1].active && icons[2].active, '有圖的軸顯示圖示');
+        assert.isTrue(!names[0].active && names[1].active && !names[2].active && names[3].active, '缺圖的軸保留文字');
         draw.destroy();
     });
 

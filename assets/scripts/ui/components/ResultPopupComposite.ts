@@ -26,7 +26,7 @@ import { enforceTouchMinDesign } from '../core/TouchTargetMin';
 import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import { planResultReveal, touchButtonHeight } from '../../shared/ResultRevealPlan';
 import { VictoryResultComposite } from './VictoryResultComposite';
-import { resolveResultLayout, type VictoryResultPresentation } from './VictoryResultPresenter';
+import { resolveResultLayout, victoryReportText, type VictoryResultPresentation } from './VictoryResultPresenter';
 import { NEXT_STEP_NODE_NAME, writeNextStepLine } from './ResultNextStepLine';
 import { BATTLE_RESULT_SWITCH, battleResultInputOf } from '../coreux/BattleResultWire';
 import { BattleResultPage } from '../coreux/BattleResultPage';
@@ -370,6 +370,8 @@ export class ResultPopupComposite extends CompositePanel {
         panel.node.active = true;
         panel.setReplayAllowed(this._replayAllowed);
         panel.setNextStep(this._nextStepText);
+        // 戰報（首功、勝因）：沿用結算窗的戰報重點列（Issue #4849）
+        panel.setReportText(victoryReportText(this._highlights));
         panel.show(view, {
             onHome: () => this._onClickBack(),
             onAgain: () => this._onClickReplay(),

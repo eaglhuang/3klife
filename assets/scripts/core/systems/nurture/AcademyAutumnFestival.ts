@@ -161,3 +161,29 @@ export function applyAutumnFestivalGain(baseGain: number, courseId: string, gues
     const guestPct = guest ? positiveIntOr(RULES.guestMultPct, DEFAULT_GUEST_MULT_PCT) : 100;
     return Math.floor((baseGain * course.multPct * guestPct) / 10000);
 }
+
+/** 風華祭敘述文案的回合（第 1–4 回合，即風華祭第 28–31 回合的回合序號）。 */
+export type AcademyAutumnFestivalRound = 1 | 2 | 3 | 4;
+
+/** 風華祭單回合結果：大勝 / 普通 / 失利。 */
+export type AcademyAutumnFestivalOutcome = 'win' | 'normal' | 'lose';
+
+export const ACADEMY_AUTUMN_FESTIVAL_ROUNDS: readonly AcademyAutumnFestivalRound[] = [1, 2, 3, 4];
+export const ACADEMY_AUTUMN_FESTIVAL_OUTCOMES: readonly AcademyAutumnFestivalOutcome[] = ['win', 'normal', 'lose'];
+
+/** 敘述文案 i18n 鍵前綴；完整鍵為 `<前綴>.r<round>.<outcome>`。 */
+export const ACADEMY_AUTUMN_FESTIVAL_NARRATION_KEY_PREFIX = 'ui.academy.festival';
+
+/**
+ * 風華祭單回合敘述文案的 i18n 鍵。
+ * 回傳 `ui.academy.festival.r<round>.<outcome>`；回合不在 1–4 或結果不在三種之內時回傳 null。
+ * 只產生鍵名，不做翻譯查表（查表由畫面層透過 i18n 完成）。
+ */
+export function festivalRoundNarration(
+    round: AcademyAutumnFestivalRound,
+    outcome: AcademyAutumnFestivalOutcome,
+): string | null {
+    if (!(ACADEMY_AUTUMN_FESTIVAL_ROUNDS as readonly unknown[]).includes(round)) return null;
+    if (!(ACADEMY_AUTUMN_FESTIVAL_OUTCOMES as readonly unknown[]).includes(outcome)) return null;
+    return `${ACADEMY_AUTUMN_FESTIVAL_NARRATION_KEY_PREFIX}.r${round}.${outcome}`;
+}

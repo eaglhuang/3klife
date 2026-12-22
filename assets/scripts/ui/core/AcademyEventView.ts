@@ -13,6 +13,7 @@ import { ACADEMY_GROWTH_RULES } from '../../core/systems/nurture/AcademyGrowthRu
 import { academyTextOf, type AcademyFlowTextLookup, type AcademyFlowViewState } from './AcademyFlowView';
 
 export const ACADEMY_EVENT_MAX_OPTIONS = 3;
+import { findSummerGradEvent } from '../../core/systems/nurture/AcademySummerGradEvents';
 import { chainSegmentAsSeasonDef } from '../../core/systems/nurture/AcademyEventChain';
 const K = 'ui.academy.event.';
 
@@ -154,6 +155,13 @@ export function seasonEventData(def: Readonly<SeasonEventDefLike>, lookup: Acade
 
 /** 依 snapshot.seasonEventPending 取季事件；查無回 null */
 export function seasonEventDataById(eventId: string | null | undefined, lookup: AcademyFlowTextLookup): AcademyEventData | null {
+    const sg = findSummerGradEvent(eventId);
+    if (sg) {
+        return {
+            source: 'season', id: sg.id, title: academyEventTextOf(lookup, sg.titleKey), description: academyEventTextOf(lookup, sg.lineKey),
+            options: sg.options.map((o) => ({ id: o.id, label: academyEventTextOf(lookup, o.labelKey), statDelta: o.statDelta as Record<string, number>, moodDelta: o.moodDelta })),
+        };
+    }
     const def = ACADEMY_GROWTH_RULES.seasonEvent.pool.find((e) => e.id === eventId) ?? chainSegmentAsSeasonDef(eventId);
     return def ? seasonEventData(def, lookup) : null;
 }

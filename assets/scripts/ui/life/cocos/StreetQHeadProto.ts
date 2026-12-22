@@ -48,7 +48,11 @@ import { buildSnapshot, defaultStatesFromRoster } from '../../../core/life/LifeS
 import { slotOfSeq } from '../../../core/life/LifeClock';
 import { DEFAULT_LIFE_ENERGY, LifeEnergyBook } from '../../../core/life/LifeEnergy';
 import { pickRestBias } from '../../../core/life/LifeEnergyVenueBias';
-import { LifeSkillBook } from '../../../core/life/LifeSkills';
+import { StreetNeedBook, pickNeedVenue, NEED_KEYS } from '../StreetNeedBook';
+import { isWishBadgeVisible, wishBadgeIcon, wishStatsOf } from '../StreetWishBadge';
+import type { StreetNeedConfig } from '../StreetNeedBook';
+import needJson from '../../../../resources/data/life-need.json';
+import { DEFAULT_LIFE_SKILLS, LifeSkillBook } from '../../../core/life/LifeSkills';
 import { services } from '../../../core/managers/ServiceLoader';
 import { buildPeerHint, formatBonus, lifeIdOfCast } from '../LifeSkillPresenter';
 import { findPeerPair, gatherTargets, pairKey, settleStreetSlot } from '../StreetSkillModel';
@@ -81,6 +85,8 @@ const CLICK_MOVE_PX = 10;
 const NAME_SHOW_SEC = 2.2;
 const PEER_SCAN_SEC = 0.5;
 const PRAISE_SHOW_SEC = 6;
+/** 心願圖示重新判斷的間隔（秒）；領取後會立刻重判 */
+const WISH_SCAN_SEC = 0.5;
 /** 抓起／丟下反應泡泡（外部事件 STREET_LINE_BUBBLE）顯示秒數 */
 const LINE_BUBBLE_SHOW_SEC = 2.5;
 const PRAISE_PERSONALITIES = ['Loyal', 'Brave', 'Wise', 'Playful'];
@@ -173,6 +179,12 @@ export class StreetQHeadProto extends Component {
     /** 路人讚嘆（PROG-2-10373）：記憶體狀態、每季歸零；同時最多一句泡泡 */
     private readonly praise = new StreetPraiseHost(praiseJson as unknown as StreetPraiseData);
     private praiseBubble: { actor: Actor; text: string; left: number } | null = null;
+    /** 人生心願：達成且尚未領取的武將 id（記憶體，每 WISH_SCAN_SEC 重判） */
+    private wishReady = new Set<string>();
+    private wishScanAcc = 0;
+    /** 武將四需求（記憶體、不進存檔）：低於門檻時自己去對應店 */
+    private readonly needCfg = needJson as unknown as StreetNeedConfig;
+    private readonly needBook = new StreetNeedBook(this.needCfg);
     /** 外部事件來的一句台詞泡泡（抓起／丟下反應）：同時最多一句，逾時自動收掉 */
     private lineBubble: { actor: Actor; text: string; left: number } | null = null;
     private unsubLineBubble: (() => void) | null = null;
@@ -490,6 +502,7 @@ export class StreetQHeadProto extends Component {
             const d = Math.hypot(g.wx - wx, g.wy + g.lift + g.D / 2 - wy);
             if (d < g.D * 0.9 && d < bd) { bd = d; best = a; }
         }
+        if (best && this.wishReady.has(best.cast.id)) { void this.claimWish(best); return; }
         if (best && this.tapPeer(best)) return;
         if (best) { best.nameLeft = NAME_SHOW_SEC; this.openPopup(best); }
     }
@@ -515,6 +528,7 @@ export class StreetQHeadProto extends Component {
         for (const a of this.actors) {
             const sc = data.scenes.scenes.find((x) => x.id === a.venue);
             if (sc) this.energyBook.applySlot(a.cast.id, sc, slot, resolveProfile(data.profiles, a.cast.id).chronotype);
+            this.needBook.tick(a.cast.id, 1, this.needCfg);
         }
         this.rollPraise(practiced);
     }
@@ -537,6 +551,71 @@ export class StreetQHeadProto extends Component {
     /** 展示用個性：尚未接上武將真實個性前，依 id 固定挑一個（接上後改讀名冊） */
     private personalityOf(castId: string): string {
         return PRAISE_PERSONALITIES[Math.floor(hash01(castId) * PRAISE_PERSONALITIES.length) % PRAISE_PERSONALITIES.length];
+    }
+
+    /** 人生心願：每 WISH_SCAN_SEC 重判一次哪些武將可領取（沒有遊戲工作階段時永遠沒有） */
+    private scanWish(dt: number): void {
+        this.wishScanAcc += dt;
+        if (this.wishScanAcc < WISH_SCAN_SEC) return;
+        this.wishScanAcc = 0;
+        this.refreshWish();
+    }
+
+    private refreshWish(): void {
+        const s = this.sessionOrNull();
+        this.wishReady.clear();
+        if (!s) return;
+        const roster = s.roster;
+        const friendIds = roster.map((g) => g.id);
+        const skillIds = DEFAULT_LIFE_SKILLS.skills.map((k) => k.id);
+        for (const a of this.actors) {
+            const g = roster.find((x) => x.id === a.cast.id);
+            if (!g) continue;
+            const stats = wishStatsOf(g);
+            const ok = isWishBadgeVisible({
+                generalId: a.cast.id,
+                stats,
+                friendIds,
+                skillIds,
+                claimed: s.lifeWishClaimed,
+                state: {
+                    skillLevel: (skillId) => s.lifeSkills.level(a.cast.id, skillId, stats),
+                    affinity: (friendId) => s.pairAffinity(a.cast.id, friendId),
+                },
+            });
+            if (ok) this.wishReady.add(a.cast.id);
+        }
+    }
+
+    /** 點到可領取的武將：呼叫 claimLifeWish（資格與獎勵都在 session 裡判）；成功才冒說明泡泡 */
+    private async claimWish(a: Actor): Promise<void> {
+        const s = this.sessionOrNull();
+        if (!s) return;
+        const g = s.roster.find((x) => x.id === a.cast.id);
+        if (!g) return;
+        const r = await s.claimLifeWish(a.cast.id, {
+            stats: wishStatsOf(g),
+            friendIds: s.roster.map((x) => x.id),
+        }, (amount) => services().wallet.credit('gold', amount));
+        this.refreshWish();
+        if (!r.ok) return;
+        const text = this.tOrZh('life.wish.claimed', '金+{0} 糧+{1}')
+            .replace('{0}', String(r.gold ?? 0))
+            .replace('{1}', String(r.grain ?? 0));
+        this.showLineBubble(a.cast.id, `${wishBadgeIcon()} ${text}`);
+    }
+
+    private sessionOrNull(): ReturnType<typeof services>['session'] | null {
+        try {
+            return services().session;
+        } catch {
+            return null;
+        }
+    }
+
+    private tOrZh(key: string, zh: string): string {
+        const s = this.t(key);
+        return s === key ? zh : s;
     }
 
     /** 讓指定武將頭上冒一句泡泡（取代目前的同類泡泡）；找不到武將或沒字就略過 */
@@ -620,6 +699,10 @@ export class StreetQHeadProto extends Component {
         if (scheduled) return scheduled;
         const keys = Object.keys(this.cfg.venues).filter((k) => k !== a.venue);
         const r = hash01(`${a.cast.id}:${Math.floor(this.elapsed * 3)}`);
+        // 作息之後、隨機之前：有低需求就去對應店（無對應店才落回隨機）
+        const low = this.needBook.lowest(a.cast.id, this.needCfg);
+        const needVenue = low ? pickNeedVenue(low.need, keys, () => r, this.needCfg) : undefined;
+        if (needVenue) return needVenue;
         return pickRestBias(keys, this.energyBook.level(a.cast.id), () => r, DEFAULT_LIFE_ENERGY);
     }
 
@@ -627,6 +710,9 @@ export class StreetQHeadProto extends Component {
     private enterShop(a: Actor): void {
         const stay = planShopVisit(this.cfg, a.cast.id, a.venue, a.cast.role ?? 'stroller', Math.floor(this.elapsed));
         if (stay === null || a.talk) return;
+        for (const k of NEED_KEYS) {
+            if (this.needCfg.needScenes[k].indexOf(a.venue) >= 0) this.needBook.satisfy(a.cast.id, k, this.needCfg.satisfyAmount, this.needCfg);
+        }
         a.inside = stay;
         a.view.root.active = false;
         this.symbols.system.setOnScreen(a.symId, false);
@@ -997,6 +1083,7 @@ export class StreetQHeadProto extends Component {
         this.stepActors(dt);
         this.tickPraise(dt);
         this.tickLineBubble(dt);
+        this.scanWish(dt);
         this.anim.update(dt);
         this.symbols.tick(dt);
         this.symbols.system.setFocus(-this.px / this.scale, 0, this.w / this.scale);
@@ -1068,6 +1155,16 @@ export class StreetQHeadProto extends Component {
         if (this.praiseBubble) out.push({ id: `praise:${this.praiseBubble.actor.cast.id}`, actor: this.praiseBubble.actor, text: this.praiseBubble.text, kind: 'praise' });
         for (const a of this.actors) {
             if (a.nameLeft > 0 && !out.some((b) => b.actor === a)) out.push({ id: `name:${a.cast.id}`, actor: a, text: this.t(a.cast.nameKey), kind: 'name' });
+        }
+        // 低需求小圖示：只在該武將頭上沒有其他泡泡時顯示（沿用 praise 種類，不新增 kind）
+        for (const a of this.actors) {
+            if (out.some((b) => b.actor === a)) continue;
+            if (this.wishReady.has(a.cast.id)) out.push({ id: `wish:${a.cast.id}`, actor: a, text: wishBadgeIcon(), kind: 'praise' });
+        }
+        for (const a of this.actors) {
+            if (out.some((b) => b.actor === a)) continue;
+            const low = this.needBook.lowest(a.cast.id, this.needCfg);
+            if (low) out.push({ id: `need:${a.cast.id}`, actor: a, text: this.needCfg.icons[low.need], kind: 'praise' });
         }
         return orderByBubblePriority(out.filter((b) => b.actor.inside <= 0)).slice(0, Math.min(BUBBLE_POOL, this.cfg.bubble.maxShown));
     }

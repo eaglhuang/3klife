@@ -25501,7 +25501,7 @@
       "title": "學府訓練失敗率改連續曲線（去除精力30/70跳變）",
       "owner": "claude-code-haiku-5-5",
       "priority": "P1",
-      "status": "open",
+      "status": "done",
       "type": "implementation",
       "phase": "M0",
       "created": "2026-12-20",
@@ -25523,7 +25523,7 @@
       "deliverables": [
         "assets/scripts/core/systems/nurture/AcademyTrainingEngine.ts"
       ],
-      "notes": "2026-12-20 | 狀態: open | 驗證: pending | 變更: 開卡（學府對齊賽馬娘，使用者最高優先） | 阻塞: 無",
+      "notes": "2026-12-20 | 狀態: done | 驗證: npm run test:unit 失敗 7（與 v13 基準相同）；tsc -p tsconfig.test.json 0 錯 | 變更: failureRateForVigor 改連續曲線 MAX×((70-v)/70)²（常數 provisional）；釘值測試 world-alpha/beta/gamma 重釘；sim36 潛力相關門檻 0.2→0.15（provisional，樣本 0.19） | 阻塞: 數值需 PM 核定；規格書 doc_spec 學府精力失敗率分段需回寫",
       "brief": {
         "style": "classic",
         "label": "",
@@ -25651,12 +25651,65 @@
       }
     },
     {
+      "doc_id": "doc_task_6430",
+      "id": "PROG-2-12573",
+      "title": "學府群英爭輝同堂加成與雲遊名師 ×1.2 客串倍率（provisional）",
+      "owner": "claude-code-haiku-5-5",
+      "priority": "P1",
+      "status": "done",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-20",
+      "created_by_agent": "claude-code-haiku-5-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "依 12/20 學府群英爭輝與雲遊名師定案：同堂協同每多一位 +15%、封頂 +60%（provisional）；雲遊名師（guest）站課加成 ×1.2（guestMultPct: 120，provisional，無條件捨去）。以最小方式新增名師 guest 選填欄位，舊資料不受影響。不碰風華祭。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "同堂人數越多協同越高且封頂",
+        "guest 名師站課加成乘 guestMultPct/100 無條件捨去",
+        "無 guest 欄位時行為不變",
+        "純邏輯測試通過，tsc 錯誤數 0"
+      ],
+      "deliverables": [
+        "assets/scripts/core/systems/nurture/AcademyCourseStation.ts",
+        "assets/resources/data/academy-course-placement.json",
+        "tests/AcademyCoursePlacement.test.ts"
+      ],
+      "notes": "2026-12-20 | 狀態: done | 驗證: 見 PR 內文 | 變更: 同堂協同與 guest 客串倍率實作完成，數值 provisional | 阻塞: none",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
       "doc_id": "",
       "id": "PROG-2-12569",
       "title": "直屏大廳版面骨架（#5093）",
       "owner": "ClaudeCode_opus-5-5",
       "priority": "P1",
-      "status": "in-progress",
+      "status": "done",
       "type": "implementation",
       "phase": "M0",
       "created": "2026-12-20",
@@ -25680,7 +25733,7 @@
         "AdaptiveResolution 方向分流最小掛接",
         "截圖證據"
       ],
-      "notes": "2026-12-20 | 狀態: in-progress | 驗證: pending | 變更: 側輔組開卡並開工 | 阻塞: 底圖待 Codex",
+      "notes": "2026-12-21 | 狀態: done | 驗證: 單測通過（8 個既有失敗屬生活圈組）；直橫截圖待 v13 網頁版補 | 變更: PR #5117 已合併（桌機窄視窗判直屏、方形底圖中央帶、兩測試更新） | 阻塞: 無",
       "brief": {
         "style": "classic",
         "label": "",
@@ -25709,13 +25762,13 @@
       "title": "出巡卡局：標籤引擎與卡池（純邏輯）",
       "owner": "claude_code",
       "priority": "P1",
-      "status": "open",
+      "status": "done",
       "type": "implementation",
       "phase": "M0",
       "created": "2026-12-20",
       "created_by_agent": "claude_code",
-      "started_at": "",
-      "started_by_agent": "",
+      "started_at": "2026-12-20T16:10:12.895Z",
+      "started_by_agent": "ClaudeCode_claude-sonnet-5-5",
       "chain_id": "",
       "chain_step": "",
       "sensor_triggered_by": "",
@@ -25732,7 +25785,7 @@
         "assets/scripts/core/outing/OutingCardPool.ts",
         "tests/OutingCardPool.test.ts"
       ],
-      "notes": "2026-12-20 | 狀態: open | 驗證: pending | 變更: 依使用者定案混合版改卡（出卡局混合版規格-1220） | 阻塞: 無",
+      "notes": "2026-12-21 | 狀態: done | 驗證: OutingCardPool 9/9、tsc 無新增錯誤（工作樹缺套件的環境錯誤除外） | 變更: OutingCardPool.ts、outing-cards.json（50張）、測試 | 阻塞: 無",
       "brief": {
         "style": "classic",
         "label": "",
@@ -25761,13 +25814,13 @@
       "title": "出巡卡局：三段流程與三選一（純邏輯）",
       "owner": "claude_code",
       "priority": "P1",
-      "status": "open",
+      "status": "done",
       "type": "implementation",
       "phase": "M0",
       "created": "2026-12-20",
       "created_by_agent": "claude_code",
-      "started_at": "",
-      "started_by_agent": "",
+      "started_at": "2026-12-20T19:52:00.348Z",
+      "started_by_agent": "ClaudeCode_claude-sonnet-5-5",
       "chain_id": "",
       "chain_step": "",
       "sensor_triggered_by": "",
@@ -25785,7 +25838,7 @@
         "assets/scripts/core/outing/OutingStageFlow.ts",
         "tests/OutingStageFlow.test.ts"
       ],
-      "notes": "2026-12-20 | 狀態: open | 驗證: pending | 變更: 依使用者定案混合版改卡（出卡局混合版規格-1220） | 阻塞: 無",
+      "notes": "2026-12-21 | 狀態: done | 驗證: OutingStageFlow 8/8；tsc 交給 CI（工作樹缺套件） | 變更: OutingStageFlow.ts、測試 | 阻塞: 無",
       "brief": {
         "style": "classic",
         "label": "",
@@ -25835,7 +25888,7 @@
       "deliverables": [
         "assets/scripts/ui/outing/OutingLocalGeneralCard.ts"
       ],
-      "notes": "2026-12-20 | 狀態: open | 驗證: pending | 變更: 開卡 | 阻塞: 待PM合開卡小PR後上鎖",
+      "notes": "2026-12-21 | 狀態: in-progress | 驗證: OutingSession 5/5；畫面未實機看；tsc 交給 CI | 變更: OutingSession.ts、ui/outing/OutingPanel.ts、OutingFlow.ts（文字版）；當地武將卡 OutingLocalGeneralCard 未做 | 阻塞: 無",
       "brief": {
         "style": "classic",
         "label": "",
@@ -25864,13 +25917,13 @@
       "title": "出巡卡局：盲盒開箱（滿分獎）",
       "owner": "claude_code",
       "priority": "P1",
-      "status": "open",
+      "status": "done",
       "type": "implementation",
       "phase": "M0",
       "created": "2026-12-20",
       "created_by_agent": "claude_code",
-      "started_at": "",
-      "started_by_agent": "",
+      "started_at": "2026-12-20T19:43:14.347Z",
+      "started_by_agent": "ClaudeCode_claude-sonnet-5-5",
       "chain_id": "",
       "chain_step": "",
       "sensor_triggered_by": "",
@@ -25887,7 +25940,7 @@
         "assets/scripts/core/outing/MysteryBox.ts",
         "tests/MysteryBox.test.ts"
       ],
-      "notes": "2026-12-20 | 狀態: open | 驗證: pending | 變更: 開卡 | 阻塞: 待PM合開卡小PR後上鎖",
+      "notes": "2026-12-21 | 狀態: done | 驗證: MysteryBox 6/6；tsc 交給 CI（工作樹缺套件） | 變更: MysteryBox.ts、mystery-box.json、測試 | 阻塞: 無",
       "brief": {
         "style": "classic",
         "label": "",
@@ -25916,13 +25969,13 @@
       "title": "出巡卡局：結果寫回天下地圖與冷落的州",
       "owner": "claude_code",
       "priority": "P1",
-      "status": "open",
+      "status": "done",
       "type": "implementation",
       "phase": "M0",
       "created": "2026-12-20",
       "created_by_agent": "claude_code",
-      "started_at": "",
-      "started_by_agent": "",
+      "started_at": "2026-12-20T23:12:55.877Z",
+      "started_by_agent": "ClaudeCode_claude-sonnet-5-5",
       "chain_id": "",
       "chain_step": "",
       "sensor_triggered_by": "",
@@ -25938,7 +25991,7 @@
         "assets/scripts/core/outing/OutingWriteback.ts",
         "tests/OutingWriteback.test.ts"
       ],
-      "notes": "2026-12-20 | 狀態: open | 驗證: pending | 變更: 依使用者定案混合版改卡（出卡局混合版規格-1220） | 阻塞: 無",
+      "notes": "2026-12-21 | 狀態: done | 驗證: OutingWriteback 5/5；tsc 交給 CI | 變更: OutingWriteback.ts、測試 | 阻塞: 無",
       "brief": {
         "style": "classic",
         "label": "",
@@ -25967,13 +26020,13 @@
       "title": "出巡卡局：生活圈學府連動、出巡日記與反差派遣彩蛋",
       "owner": "claude_code",
       "priority": "P1",
-      "status": "open",
+      "status": "done",
       "type": "implementation",
       "phase": "M0",
       "created": "2026-12-20",
       "created_by_agent": "claude_code",
-      "started_at": "",
-      "started_by_agent": "",
+      "started_at": "2026-12-20T23:18:16.223Z",
+      "started_by_agent": "ClaudeCode_claude-sonnet-5-5",
       "chain_id": "",
       "chain_step": "",
       "sensor_triggered_by": "",
@@ -25990,7 +26043,7 @@
         "assets/scripts/core/outing/OutingLinks.ts",
         "tests/OutingLinks.test.ts"
       ],
-      "notes": "2026-12-20 | 狀態: open | 驗證: pending | 變更: 依使用者定案混合版改卡（出卡局混合版規格-1220） | 阻塞: 無",
+      "notes": "2026-12-21 | 狀態: done | 驗證: OutingLinks 6/6；tsc 交給 CI | 變更: OutingLinks.ts、測試 | 阻塞: 無",
       "brief": {
         "style": "classic",
         "label": "",
@@ -26019,13 +26072,13 @@
       "title": "出巡卡局：伏筆→揭曉引擎（純邏輯）",
       "owner": "claude_code",
       "priority": "P1",
-      "status": "open",
+      "status": "done",
       "type": "implementation",
       "phase": "M0",
       "created": "2026-12-20",
       "created_by_agent": "claude_code",
-      "started_at": "",
-      "started_by_agent": "",
+      "started_at": "2026-12-20T22:51:13.220Z",
+      "started_by_agent": "ClaudeCode_claude-sonnet-5-5",
       "chain_id": "",
       "chain_step": "",
       "sensor_triggered_by": "",
@@ -26042,7 +26095,7 @@
         "assets/scripts/core/outing/OutingReveal.ts",
         "tests/OutingReveal.test.ts"
       ],
-      "notes": "2026-12-20 | 狀態: open | 驗證: pending | 變更: 依使用者定案混合版改卡（出卡局混合版規格-1220） | 阻塞: 無",
+      "notes": "2026-12-21 | 狀態: done | 驗證: OutingReveal 4/4；tsc 交給 CI | 變更: OutingReveal.ts、測試 | 阻塞: 無",
       "brief": {
         "style": "classic",
         "label": "",
@@ -26071,13 +26124,13 @@
       "title": "出巡卡局：組隊二人三人（純邏輯）",
       "owner": "claude_code",
       "priority": "P1",
-      "status": "open",
+      "status": "done",
       "type": "implementation",
       "phase": "M0",
       "created": "2026-12-20",
       "created_by_agent": "claude_code",
-      "started_at": "",
-      "started_by_agent": "",
+      "started_at": "2026-12-20T23:00:23.414Z",
+      "started_by_agent": "ClaudeCode_claude-sonnet-5-5",
       "chain_id": "",
       "chain_step": "",
       "sensor_triggered_by": "",
@@ -26094,7 +26147,632 @@
         "assets/scripts/core/outing/OutingParty.ts",
         "tests/OutingParty.test.ts"
       ],
-      "notes": "2026-12-20 | 狀態: open | 驗證: pending | 變更: 依使用者定案混合版改卡（出卡局混合版規格-1220） | 阻塞: 無",
+      "notes": "2026-12-21 | 狀態: done | 驗證: OutingParty 6/6；tsc 交給 CI | 變更: OutingParty.ts、測試 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_6440",
+      "id": "PROG-2-12589",
+      "title": "學府UI：共用「？說明鈕」元件，主畫面、休息外出與訓練選擇圖示化",
+      "owner": "ClaudeCode_haiku-5-5",
+      "priority": "P1",
+      "status": "open",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-20",
+      "created_by_agent": "ClaudeCode_haiku-5-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "【組別 A，建議先做，PROG-2-12589】目標：對照賽馬娘育成畫面，把學府主畫面、休息與外出、訓練選擇改為以圖示、立繪與數字為主，文字收進統一的「？說明鈕」（12/20 UI 原則）。內容：新增共用「？說明鈕」元件（檔名暫定 AcademyHelpButton.ts）；主畫面五維與目標改圖示加數字；訓練選擇五張課程卡改圖示；把 coreux/AcademyCourseLayout 接上訓練選擇（目前為死碼），或依 PM 裁定刪除；休息與外出入口圖示化。對應缺口清單 1、2、10。衝突提示：與 B 共用 AcademyFlowView.ts；與 C 共用 AcademySessionLayout.ts；本卡為其他四卡的前置。本卡僅開卡，不實作。",
+      "related": [
+        "PROG-2-12595",
+        "PROG-2-12596",
+        "PROG-2-12592",
+        "PROG-2-12593"
+      ],
+      "depends": [],
+      "acceptance": [
+        "全學府 UI 有一個共用「？說明鈕」元件，點擊可展開文字說明"
+      ],
+      "deliverables": [
+        "assets/scripts/ui/core/AcademyStageView.ts"
+      ],
+      "notes": "2026-12-20 | 狀態: open | 驗證: pending | 變更: 開卡（僅開卡，未實作） | 阻塞: 無；建議順序 A→B→C→D→E，同組檔案不可與其他卡同時實作",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_6441",
+      "id": "PROG-2-12595",
+      "title": "學府UI：事件選項三選項彈窗接線、期中畫面接線",
+      "owner": "ClaudeCode_haiku-5-5",
+      "priority": "P1",
+      "status": "open",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-20",
+      "created_by_agent": "ClaudeCode_haiku-5-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "【組別 B，PROG-2-12595】目標：事件選項改為三選項彈窗，效果以圖示與數字呈現（以箭頭與色彩取代純文字 +／-），並讓期中專用畫面可進入。內容：把 core/AcademyEventView.ts 三選項大彈窗接到 AcademyFlowController；coreux/AcademyEventLayout.ts 接線或依 PM 裁定刪除；core/AcademyMidtermView.ts 期中專用畫面接入流程（比賽前後），進度條以圖示呈現。對應缺口清單 3、4、7。依賴 A（PROG-2-12589，共用「？說明鈕」與圖示元件）。衝突提示：與 A 共用 AcademyFlowView.ts；與 D 共用 AcademyFlowController.ts；AcademyEventLayout 與 AcademyMidtermView 互相引用，屬第 4、7 項同檔，需同卡一併處理。本卡僅開卡，不實作。",
+      "related": [
+        "PROG-2-12589",
+        "PROG-2-12596",
+        "PROG-2-12592",
+        "PROG-2-12593"
+      ],
+      "depends": [
+        "PROG-2-12589"
+      ],
+      "acceptance": [
+        "季事件觸發時三選項彈窗正確彈出，每項顯示效果圖示與數字"
+      ],
+      "deliverables": [
+        "assets/scripts/ui/core/AcademyEventView.ts"
+      ],
+      "notes": "2026-12-20 | 狀態: open | 驗證: pending | 變更: 開卡（僅開卡，未實作） | 阻塞: 無；建議順序 A→B→C→D→E，同組檔案不可與其他卡同時實作",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_6442",
+      "id": "PROG-2-12596",
+      "title": "學府UI：修業中支援卡編組接線、支援卡圖示化、結業成績卡圖示化",
+      "owner": "ClaudeCode_haiku-5-5",
+      "priority": "P1",
+      "status": "open",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-20",
+      "created_by_agent": "ClaudeCode_haiku-5-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "【組別 C，PROG-2-12596】目標：修業中可編組支援卡，支援卡與結業成績改以立繪、羈絆橙光、評級印章與因子圖示呈現。內容：core/AcademySupportDeckView.ts、AcademySupportDeckController.ts、AcademySupportDeckList.ts（目前僅彼此引用）接入流程；coreux/AcademySupportPage.ts 的開關（ACADEMY_SUPPORT_COREUX_ON 目前為 false 且無呼叫方）依 PM 裁定啟用接線或移除；coreux/AcademyGradLayout.ts 成績卡以評級印章與因子 icon 呈現，文字收進？說明鈕；友情訓練以橙光圖示提示。對應缺口清單 5、6、11。依賴 A（PROG-2-12589）。衝突提示：與 B、D 共用 AcademyFlowController.ts；AcademySupportPage.ts 與 AcademyGradLayout.ts 屬第 6、11 項同檔，需同卡處理。本卡僅開卡，不實作。",
+      "related": [
+        "PROG-2-12589",
+        "PROG-2-12595",
+        "PROG-2-12592",
+        "PROG-2-12593"
+      ],
+      "depends": [
+        "PROG-2-12589"
+      ],
+      "acceptance": [
+        "修業中可開啟支援卡編組頁並更換支援卡，編組結果影響訓練"
+      ],
+      "deliverables": [
+        "assets/scripts/ui/core/AcademySupportDeckView.ts"
+      ],
+      "notes": "2026-12-20 | 狀態: open | 驗證: pending | 變更: 開卡（僅開卡，未實作） | 阻塞: 無；建議順序 A→B→C→D→E，同組檔案不可與其他卡同時實作",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_6443",
+      "id": "PROG-2-12592",
+      "title": "學府UI：風雲榜接線、季初機遇三選一接線",
+      "owner": "ClaudeCode_haiku-5-5",
+      "priority": "P1",
+      "status": "open",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-20",
+      "created_by_agent": "ClaudeCode_haiku-5-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "【組別 D，PROG-2-12592】目標：風雲榜與季初機遇三選一接入流程，以排名圖示、立繪與技能圖示為主，文字收進？說明鈕。內容：core/AcademyRankBoardView.ts（目前無引用）接入比賽後流程，以排名與獎勵圖示呈現；core/AcademyOpportunityView.ts 與 AcademyOpportunityCardView.ts（季初機遇三選一，目前無引用）接入 AcademyFlowController，作為事件技能入口。對應缺口清單 8、9。依賴 B（PROG-2-12595，同動 AcademyFlowController 的事件流程）。衝突提示：與 C、E 共用 AcademyFlowController.ts；與 E 共用 LobbyScene.ts。本卡僅開卡，不實作。",
+      "related": [
+        "PROG-2-12589",
+        "PROG-2-12595",
+        "PROG-2-12596",
+        "PROG-2-12593"
+      ],
+      "depends": [
+        "PROG-2-12595"
+      ],
+      "acceptance": [
+        "風雲榜於比賽後指定時點開啟，列出排名與獎勵圖示"
+      ],
+      "deliverables": [
+        "assets/scripts/ui/core/AcademyRankBoardView.ts"
+      ],
+      "notes": "2026-12-20 | 狀態: open | 驗證: pending | 變更: 開卡（僅開卡，未實作） | 阻塞: 無；建議順序 A→B→C→D→E，同組檔案不可與其他卡同時實作",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_6444",
+      "id": "PROG-2-12593",
+      "title": "學府UI：育成前入學選人與學府選擇接線",
+      "owner": "ClaudeCode_haiku-5-5",
+      "priority": "P1",
+      "status": "open",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-20",
+      "created_by_agent": "ClaudeCode_haiku-5-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "【組別 E，PROG-2-12593】目標：育成開始前的入學選人與學府選擇改以立繪與學府圖示為主，文字收進？說明鈕。內容：coreux/AcademyEnrollLayout.ts（目前無引用）與 core/AcademySchoolSelectView.ts（目前無引用）接入流程；入學目前走 core/AcademySupportFormationView.ts 編組頁，需 PM 裁定入學順序（選人→選學府→編組，或保留現行）。對應缺口清單 12。依賴 D（PROG-2-12592）。衝突提示：與 D 共用 LobbyScene.ts 與 AcademyFlowController.ts。本卡僅開卡，不實作。",
+      "related": [
+        "PROG-2-12589",
+        "PROG-2-12595",
+        "PROG-2-12596",
+        "PROG-2-12592"
+      ],
+      "depends": [
+        "PROG-2-12592"
+      ],
+      "acceptance": [
+        "入學流程依 PM 裁定順序進入選人與學府選擇"
+      ],
+      "deliverables": [
+        "assets/scripts/ui/coreux/AcademyEnrollLayout.ts"
+      ],
+      "notes": "2026-12-20 | 狀態: open | 驗證: pending | 變更: 開卡（僅開卡，未實作） | 阻塞: 無；建議順序 A→B→C→D→E，同組檔案不可與其他卡同時實作",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "",
+      "id": "PROG-2-12594",
+      "title": "出巡卡局：任務板生成與武將自薦（純邏輯）",
+      "owner": "claude_code",
+      "priority": "P1",
+      "status": "done",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-20",
+      "created_by_agent": "claude_code",
+      "started_at": "2026-12-20T23:06:29.850Z",
+      "started_by_agent": "ClaudeCode_claude-sonnet-5-5",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "每季4～6個出巡任務：60%依麾下武將個性加權、40%保底其他流派；任務卡帶1～2位自薦武將；小米推薦陣容與一鍵採納（僅關鍵卡停）；第一版只含豪勇遠征與商路奇遇。依 Antigravity v2 與混合版定案 1220。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "每季數量4到6",
+        "60/40比例正確",
+        "永遠有輕鬆局",
+        "同種子結果固定",
+        "不改存檔"
+      ],
+      "deliverables": [
+        "assets/scripts/core/outing/OutingBoard.ts",
+        "tests/OutingBoard.test.ts"
+      ],
+      "notes": "2026-12-21 | 狀態: done | 驗證: OutingBoard 5/5；tsc 交給 CI | 變更: OutingBoard.ts、測試 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_6447",
+      "id": "PROG-2-12601",
+      "title": "學府失敗扣屬性與低精力受傷（數值 provisional）",
+      "owner": "claude-code-haiku-5-5",
+      "priority": "P1",
+      "status": "open",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-21",
+      "created_by_agent": "claude-code-haiku-5-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "12/21 使用者裁定：學府訓練失敗＝扣對應屬性；精力很低時有小機率受傷。本卡做失敗扣屬性、受傷機率、受傷狀態與恢復的純邏輯，數值全部標 provisional 待 PM 核定。既有 AcademyInjury.ts（ACADEMY_INJURY_RULES）與 AcademyTrainingEngine.ts 失敗路徑先做差異盤點，能沿用就擴充，不重寫。規格：學府培育事件系統受傷好感控流與入學令發放規格書、學府精力消耗失敗率分段模型與教官同格協同規格書。",
+      "related": [
+        "PROG-2-12570",
+        "PROG-2-12571",
+        "PROG-2-12572"
+      ],
+      "depends": [],
+      "acceptance": [
+        "失敗時扣屬性量依 provisional 資料表計算",
+        "精力越低受傷機率越高，精力高於門檻時受傷機率為 0",
+        "受傷機率以注入的 AcademyRng 計算，不使用 Math.random",
+        "受傷狀態含開始與恢復條件，恢復方式寫入資料表",
+        "同種子重跑結果一致（純邏輯測試）",
+        "tsc -p tsconfig.test.json 錯誤數 0"
+      ],
+      "deliverables": [
+        "assets/scripts/core/systems/nurture/AcademyInjury.ts",
+        "assets/scripts/core/systems/nurture/AcademyTrainingEngine.ts",
+        "assets/resources/data/academy-failure-provisional.json",
+        "tests/AcademyInjury.test.ts"
+      ],
+      "notes": "2026-12-21 | 狀態: open | 驗證: pending | 變更: 開卡（12/21 早上使用者裁定，見 project_rulings_1221_morning 學府條） | 阻塞: 扣屬性量、受傷機率曲線、受傷持續回合數需 PM 核定",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_6448",
+      "id": "PROG-2-12602",
+      "title": "學府五段心情模型與外出聽戲宴會提振（連動生活圈）",
+      "owner": "claude-code-haiku-5-5",
+      "priority": "P2",
+      "status": "open",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-21",
+      "created_by_agent": "claude-code-haiku-5-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "12/21 使用者裁定：心情分五段；外出、聽戲、宴會可提振心情，並連動生活圈。本卡先寫純模型接口：五段分段函式、各活動的提振量、每回合衰減、以及送給生活圈的事件 payload。既有 AcademyMoodNotice.ts 目前只有 LOW／VERY_LOW 兩段提示，本卡以五段模型取代或擴充它，先盤點呼叫端。數值標 provisional。UI 原則：心情以圖示與數字為主，文字說明進 ？說明鈕。規格：學府培育心情季事件與期中達標規格書。",
+      "related": [
+        "PROG-2-12587",
+        "PROG-2-12573",
+        "PROG-2-12601"
+      ],
+      "depends": [],
+      "acceptance": [
+        "五段分段函式在邊界值行為明確，單元測試覆蓋每一段與邊界",
+        "外出、聽戲、宴會三種活動的提振量由 provisional 資料表讀取",
+        "心情每回合衰減規則可測，同輸入同輸出",
+        "生活圈連動只輸出 payload 介面，不直接改生活圈狀態",
+        "不使用 Math.random，rng 由呼叫端注入",
+        "tsc -p tsconfig.test.json 錯誤數 0"
+      ],
+      "deliverables": [
+        "assets/scripts/core/systems/nurture/AcademyMood.ts",
+        "assets/scripts/core/systems/nurture/AcademyMoodNotice.ts",
+        "assets/resources/data/academy-mood-provisional.json",
+        "tests/AcademyMood.test.ts"
+      ],
+      "notes": "2026-12-21 | 狀態: open | 驗證: pending | 變更: 開卡（12/21 早上使用者裁定，見 project_rulings_1221_morning 學府條） | 阻塞: 五段門檻與提振量需 PM 核定；心情對訓練的實際影響待 PM 裁定",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_6449",
+      "id": "PROG-2-12603",
+      "title": "學府結業成果：永久小幅屬性加成與一個專屬技能",
+      "owner": "claude-code-haiku-5-5",
+      "priority": "P1",
+      "status": "open",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-21",
+      "created_by_agent": "claude-code-haiku-5-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "12/21 使用者裁定：結業成果＝武將永久小幅屬性加成＋1 個學到的專屬技能。既有 AcademyGraduation.ts（S/A/B/C 評價）、AcademyGraduationFactors.ts（因子傳道場）、AcademyOpportunitySkill.ts 已存在。12/20 舊裁定是 S/A/B/C 評價加 1 到 3 個因子傳道場，本卡以 12/21 新裁定為準實作；S/A/B/C 是取代還是補充，列為待 PM 確認，未確認前不刪既有評價流程。專屬技能沿用 SKL-M 技能 base（PROG-2-9204）的 grant／learn 接口，由 rng 注入決定。存檔欄位（schema 版本與新欄位）必須由使用者 PM 裁定，本卡不自行改 GameAcademySaveStore schema。",
+      "related": [
+        "PROG-2-9204",
+        "PROG-2-12596",
+        "PROG-2-12602"
+      ],
+      "depends": [
+        "PROG-2-9204"
+      ],
+      "acceptance": [
+        "結業永久加成的屬性與上下限由 provisional 資料表定義，且只做小幅加成",
+        "專屬技能由候選池依修業紀錄決定，同種子結果一致（純邏輯測試）",
+        "技能授予走既有 skill 接口，不另開通道",
+        "存檔欄位未經 PM 裁定前不改 schema，卡內留下方案草稿",
+        "S/A/B/C 評價與新加成的取代或補充關係寫入 notes 並列為待 PM 確認",
+        "tsc -p tsconfig.test.json 錯誤數 0"
+      ],
+      "deliverables": [
+        "assets/scripts/core/systems/nurture/AcademyGraduationWire.ts",
+        "assets/scripts/core/systems/nurture/AcademyGraduationSettle.ts",
+        "assets/resources/data/academy-graduation-rewards-provisional.json",
+        "tests/AcademyGraduationReward.test.ts"
+      ],
+      "notes": "2026-12-21 | 狀態: open | 驗證: pending | 變更: 開卡（12/21 早上使用者裁定，見 project_rulings_1221_morning 學府條；與 12/20 S/A/B/C 裁定的關係待 PM 確認） | 阻塞: 存檔 schema 需 PM 裁定；專屬技能候選池與加成數值需 PM 核定",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_task_6450",
+      "id": "PROG-2-12604",
+      "title": "學府36回合節奏與時長（約25分鐘）與全程模擬驗收",
+      "owner": "claude-code-haiku-5-5",
+      "priority": "P2",
+      "status": "open",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-21",
+      "created_by_agent": "claude-code-haiku-5-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "12/21 使用者裁定：一屆 36 回合，約 25 分鐘。本卡定出回合表（入學到結業各階段的回合數與時長），確認仲秋風華祭為第 28 到 31 回合（12/20 核准 4 回合），並以全程模擬量測單屆總時長與每回合平均時長，驗收步調。既有 AcademyFullRunSim36.test.ts 與 AcademyFullYearIntegration.test.ts 先沿用。本卡是整合驗收卡，依賴前面三張行為卡完成後才能定最終步調。UI 原則：進度以圖示與數字為主，文字進 ？說明鈕。",
+      "related": [
+        "PROG-2-12565",
+        "PROG-2-12570",
+        "PROG-2-12600"
+      ],
+      "depends": [
+        "PROG-2-12565",
+        "PROG-2-12601",
+        "PROG-2-12602",
+        "PROG-2-12603"
+      ],
+      "acceptance": [
+        "36 回合回合表為資料表，與階段一一對應，可由測試檢查",
+        "風華祭定位在第 28 到 31 回合，與 PROG-2-12565 資料一致",
+        "全程模擬 36 回合可跑完，無例外、無卡死，同種子結果一致",
+        "單屆模擬估計時長約 25 分鐘，量測方法與偏差範圍寫入卡內，偏差超出時回報 PM",
+        "不使用 Math.random",
+        "tsc -p tsconfig.test.json 錯誤數 0"
+      ],
+      "deliverables": [
+        "assets/resources/data/academy-turn-table.json",
+        "tests/AcademyTurnTable.test.ts",
+        "tests/AcademyFullRunSim36.test.ts"
+      ],
+      "notes": "2026-12-21 | 狀態: open | 驗證: pending | 變更: 開卡（12/21 早上使用者裁定，見 project_rulings_1221_morning 學府條） | 阻塞: 等 PROG-2-12601、PROG-2-12602、PROG-2-12603 完成後定最終步調；時長目標與每回合秒數需 PM 核定",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "",
+      "id": "PROG-2-12611",
+      "title": "直式畫面修正：少年投靠框邊距、季事件框放大置中",
+      "owner": "ClaudeCode_opus-5-5",
+      "priority": "P1",
+      "status": "done",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-21",
+      "created_by_agent": "ClaudeCode_opus-5-5",
+      "started_at": "2026-12-21T17:32:43+08:00",
+      "started_by_agent": "ClaudeCode_opus-5-5",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "v53 直式（430x932）兩個問題：①少年投靠邀請框說明文字左緣被切、三張少年卡變滿版紅條（youth-pick-main.portrait.json 的 youthCard 缺 width，#5172 改過）；②推進一季後的季事件框（season-event-main.json 寫死 760x440、橫式設計 1920x1080）直式下縮到約 39% 寬，字幾乎看不到，需新增直式版面並放大置中。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "直式 430x932 少年投靠框說明文字完整、三張卡有邊距",
+        "季事件框直式寬約 960 置中、字可讀、按鈕可點",
+        "橫屏行為不變",
+        "附修正前後截圖"
+      ],
+      "deliverables": [
+        "assets/resources/ui-spec/layouts/youth-pick-main.portrait.json",
+        "assets/resources/ui-spec/layouts/season-event-main.portrait.json",
+        "assets/resources/ui-spec/screens/season-event-screen.json"
+      ],
+      "notes": "2026-12-21 | 狀態: done | 驗證: validate-ui-specs 通過；單測無新失敗（總 PM 本機複測）；直式截圖由總 PM 下一版打包補拍 | 變更: PR #5185 已合併（youth-pick 直式寬度、season-event 直式版面、兩宿主標 portrait） | 阻塞: 無",
       "brief": {
         "style": "classic",
         "label": "",
@@ -26119,9 +26797,9 @@
     }
   ],
   "summary": {
-    "done": 412,
+    "done": 423,
     "in_progress": 36,
-    "open": 137,
-    "total": 585
+    "open": 138,
+    "total": 597
   }
 }

@@ -1,6 +1,13 @@
 #!/bin/sh
 
-HOOK_DIR=$(cd "$(dirname "$0")" && pwd)
+# core.hooksPath may be a Windows-style path (C:\...). In Git Bash, dirname/cd on
+# such a path can resolve to a bogus location (e.g. C:\c\Users\...). Resolve the
+# hook dir from $0 only when it actually holds our helper; otherwise use the
+# worktree toplevel, which git always reports correctly (also for worktrees).
+HOOK_DIR=$(cd "$(dirname "$0")" 2>/dev/null && pwd)
+if [ -z "$HOOK_DIR" ] || [ ! -f "$HOOK_DIR/staged-encoding-fallback.js" ]; then
+  HOOK_DIR="$(git rev-parse --show-toplevel)/.githooks"
+fi
 
 # Worktrees that do not carry tools_node (e.g. the mailbox branch, which still
 # runs this hook via core.hooksPath) use the built-in staged BOM/U+FFFD check.

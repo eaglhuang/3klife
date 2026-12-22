@@ -14,8 +14,10 @@ import {
     effectiveAcademyLevelForTurn,
     findAutumnFestivalCourse,
     isAutumnFestivalCourseFor,
+    festivalRoundNarration,
     isAutumnFestivalTurn,
 } from '../assets/scripts/core/systems/nurture/AcademyAutumnFestival';
+import festivalNarrationRequests from '../i18n-requests/PROG-2-12600.json';
 
 export function createAcademyAutumnFestivalSuite(): TestSuite {
     const suite = new TestSuite('AcademyAutumnFestival');
@@ -107,6 +109,44 @@ export function createAcademyAutumnFestivalSuite(): TestSuite {
         assert.equals(0, applyAutumnFestivalGain(Number.NaN, 'QIN', false));
         assert.equals(0, applyAutumnFestivalGain(100, 'NOPE', true));
         assert.equals(0, applyAutumnFestivalGain(0, 'JIAN_WU', false));
+    });
+
+    suite.test('festivalRoundNarration：4 回合 × 3 結果共 12 組，鍵名符合 ui.academy.festival.r<round>.<outcome>', () => {
+        const rounds = [1, 2, 3, 4] as const;
+        const outcomes = ['win', 'normal', 'lose'] as const;
+        const keys = new Set<string>();
+        for (const r of rounds) {
+            for (const o of outcomes) {
+                const key = festivalRoundNarration(r, o);
+                assert.equals(`ui.academy.festival.r${r}.${o}`, key);
+                keys.add(key as string);
+            }
+        }
+        assert.equals(12, keys.size);
+    });
+
+    suite.test('festivalRoundNarration：非法回合或結果回傳 null', () => {
+        assert.equals(null, festivalRoundNarration(0 as 1, 'win'));
+        assert.equals(null, festivalRoundNarration(5 as 1, 'win'));
+        assert.equals(null, festivalRoundNarration(1.5 as 1, 'win'));
+        assert.equals(null, festivalRoundNarration(1, 'draw' as 'win'));
+    });
+
+    suite.test('festival narration i18n 申請：涵蓋 12 鍵，且每句 zh-TW 不超過 30 字', () => {
+        const requests = festivalNarrationRequests.requests;
+        const byKey = new Map(requests.map(r => [r.key, r.zhTW] as const));
+        const rounds = [1, 2, 3, 4] as const;
+        const outcomes = ['win', 'normal', 'lose'] as const;
+        for (const r of rounds) {
+            for (const o of outcomes) {
+                const key = festivalRoundNarration(r, o) as string;
+                assert.isTrue(byKey.has(key));
+            }
+        }
+        assert.equals(12, requests.length);
+        for (const req of requests) {
+            assert.isTrue([...req.zhTW].length <= 30);
+        }
     });
 
     return suite;

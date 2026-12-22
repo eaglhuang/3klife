@@ -66,6 +66,17 @@ export function buildMindRequestRows(requests: readonly MindRequest[], nameOf: (
     });
 }
 
+/** 入口徽章數字＝等你回的信（與信箱標題「N 封等你回」同算法）；紅點另看有沒有未讀紀要（issue #5091） */
+export function mindWaitingCounts(
+    requests: ReadonlyArray<{ status: string }>,
+    notes: ReadonlyArray<{ read?: boolean }>,
+): { letters: number; unreadNotes: number } {
+    return {
+        letters: requests.filter((r) => r.status === 'PENDING').length,
+        unreadNotes: notes.filter((n) => !n.read).length,
+    };
+}
+
 /** 入口徽章文字：沒有待回應時只顯示「信箱」 */
 export function mindBadgeText(pendingCount: number, label = '信箱'): string {
     return pendingCount > 0 ? `${label} ${pendingCount}` : label;

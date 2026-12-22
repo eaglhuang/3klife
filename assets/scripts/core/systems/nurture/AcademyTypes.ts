@@ -438,6 +438,8 @@ export interface AcademyStateSnapshot {
     seasonEventPending?: string | null;
     /** 已發生過的季隨機事件 id，同一件不重複抽 */
     seasonEventDoneIds?: string[];
+    /** 結業事件已抽過（PROG-2-12607）；缺值為未抽 */
+    graduationEventDone?: boolean;
     /** 最近一次在食堂吃推薦菜的回合（同一回合只能吃一次）；缺值為沒吃過 */
     canteenEatenTurn?: number;
     /** 已觸發的跨季連鎖事件段（段 id、觸發當下的季序）；缺值為空 */
