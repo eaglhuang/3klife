@@ -14,7 +14,7 @@ import type { BondRingTier } from '../../core/systems/nurture/AcademyBondRing';
 import { paintBondRing } from '../core/AcademyStageNodes';
 import { academyIconCandidates, loadAcademyIcon } from '../core/AcademyIconMap';
 import { generalGenderOf, generalHeadArtPaths, loadAvatarTalkHead, loadGeneralAvatar, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
-import { uxContain, uxCover, uxTextRaster, UX_LINE, type UxBox, type UxButton, type UxDot, type UxFrame, type UxHead, type UxIcon, type UxImage, type UxItem, type UxText } from './UxDraw';
+import { uxButtonInnerW, uxContain, uxCover, uxTextRaster, UX_LINE, type UxBox, type UxButton, type UxDot, type UxFrame, type UxHead, type UxIcon, type UxImage, type UxItem, type UxText } from './UxDraw';
 import { UX_BOX, UX_BUTTON, UX_DISABLED, UX_FRAME, UX_HEAD, UX_TEXT, type UxPaint } from './UxStyle';
 import { storyBustCrop, storyBustPlace, storyHeadCropAdjust, type StoryHeadArtKind } from './FigureStoryLayout';
 
@@ -554,21 +554,25 @@ export class UxPainter {
         }
         const subSize = item.subSize ?? (portrait ? 13 : 29);
         const lift = item.sub ? subSize * 0.65 : 0;
-        const inner = item.w - (portrait ? 12 : 28) - Math.abs(shift) * 2;
-        this._buttonLabel(slot.label, item.label ?? '', size, text, inner, shift, lift, true);
+        const inner = uxButtonInnerW(item.w, portrait) - Math.abs(shift) * 2;
+        if (item.wrap) this._buttonLabel(slot.label, item.label ?? '', size, text, inner, shift, 0, true, item.h - 4);
+        else this._buttonLabel(slot.label, item.label ?? '', size, text, inner, shift, lift, true);
         this._buttonLabel(slot.sub, item.sub ?? '', subSize, item.disabled ? text : look.sub, inner, shift, -size * 0.65, false);
         return slot;
     }
 
-    private _buttonLabel(label: Label, text: string, size: number, color: string, w: number, x: number, y: number, bold: boolean): void {
+    /** wrapH 有值＝可換行的標籤（行高 UX_LINE、框高 wrapH）；沒有＝單行（與原本相同） */
+    private _buttonLabel(label: Label, text: string, size: number, color: string, w: number, x: number, y: number, bold: boolean, wrapH?: number): void {
         const k = this._raster();
+        const wrap = wrapH !== undefined;
         label.node.active = text !== '';
         label.string = text;
         label.fontSize = size * k;
-        label.lineHeight = Math.round(size * 1.25 * k);
+        label.lineHeight = Math.round((wrap ? UX_LINE : 1.25) * size * k);
         label.isBold = bold;
         label.color = hex(color);
-        this._sharpen(label.node, Math.max(1, w), Math.round(size * 1.35));
+        label.enableWrapText = wrap;
+        this._sharpen(label.node, Math.max(1, w), wrap ? wrapH : Math.round(size * 1.35));
         label.node.setPosition(x, y, 0);
     }
 }

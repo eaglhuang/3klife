@@ -5,7 +5,7 @@
  * 沒人在店裡就寫店主在忙什麼，附店主位置（沒有大頭就用姓氏字牌）。字串由呼叫端備好（已翻譯）。
  * Unity 對照：一份 RectTransform 佈局，輸出給 UxPainter 畫。
  */
-import { UX_MIN, uxFitText, uxFrame, type UxFrame, type UxInsets, type UxItem } from './UxDraw';
+import { UX_LINE, UX_MIN, uxButtonInnerW, uxFitText, uxFrame, uxLineCount, type UxFrame, type UxInsets, type UxItem } from './UxDraw';
 
 export interface ShopRosterRow { id: string; name: string; activity: string | null }
 
@@ -42,7 +42,14 @@ export interface ShopRosterView {
     /** 有值時底部改放這些大按鈕＋一顆關閉鈕，不放舊的「進去／離開」 */
     direct?: ShopRosterDirect[];
     closeLabel?: string;
+    /** 有值＝分頁附圖版面（額外入口 ≥3）：一頁最多 4 顆附圖大按鈕（tiles 必須都有 icon）；pages>1 時底列多一顆「更多」換頁 */
+    paged?: { tiles: ShopRosterDirect[]; page: number; pages: number; moreLabel: string };
 }
+
+/** 分頁版面一頁的格數（一頁最多 4 顆；不足 4 顆時照位置靠左上排）；直式 2×2，橫式一排四格 */
+export const SHOP_ROSTER_TILE_SLOTS = 4;
+/** 分頁格的字級（CSS px）：固定 14，放不下就加高按鈕，不縮字 */
+export const SHOP_ROSTER_TILE_FONT_CSS = 14;
 
 export function shopRosterScreen(width: number, height: number, view: ShopRosterView, insets?: UxInsets): { frame: UxFrame; items: UxItem[] } {
     const f = uxFrame(width, height, insets);
@@ -53,12 +60,15 @@ export function shopRosterScreen(width: number, height: number, view: ShopRoster
     ];
     const { x, y, w, h } = f.safe;
     const bottom = y + h;
-    const min = p ? UX_MIN.portrait.font : UX_MIN.landscape.font;
+    // 字最小 12 實際 px（窄螢幕上 UX_MIN 的設計單位字會低於 12 px）
+    const min = Math.max(p ? UX_MIN.portrait.font : UX_MIN.landscape.font, 12 / f.scale);
     const gap = 8;
-    const direct = view.direct && view.direct.length > 0 ? view.direct : null;
+    const paged = view.paged && view.paged.tiles.length > 0 ? view.paged : null;
+    const direct = !paged && view.direct && view.direct.length > 0 ? view.direct : null;
     // CSS px（= 畫布短邊 ÷ 390）換成設計單位：畫布 px = css × 短邊/390，設計單位 = 畫布 px ÷ 縮放
     const css = (v: number): number => (v * Math.min(width, height) / 390) / f.scale;
-    const closeH = css(44);
+    // 按鈕最小 44 CSS px，且不小於 44 實際 px（與 checkUxScreen 的點擊下限一致）
+    const closeH = Math.max(css(44), 44 / f.scale);
     const heroes = direct ? direct.filter((d) => d.icon !== undefined) : [];
     const extras = direct ? direct.filter((d) => d.icon === undefined) : [];
     const btnH = direct ? css(56) : (p ? 58 : 100);
@@ -77,10 +87,37 @@ export function shopRosterScreen(width: number, height: number, view: ShopRoster
     // 示意圖：直式有空間時 72 CSS px，橫式 48；名單仍要至少兩列（測試守住）
     const iconH = heroes.length > 0 ? (p ? css(72) : css(48)) : 0;
     const iconY = heroes.length > 0 ? btnY - css(4) - iconH : btnY;
-    const panelBottom = iconY - gap;
+    // 分頁版面：附圖格（圖＋按鈕）在底列上面，直式 2×2、橫式一排四格；格數不足照位置靠左上排
+    const cols = p ? 2 : SHOP_ROSTER_TILE_SLOTS;
+    const rowsN = Math.ceil(SHOP_ROSTER_TILE_SLOTS / cols);
+    const tgap = css(6);
+    const rowGap = css(6);
+    const tw = (col.w - tgap * (cols - 1)) / cols;
+    const tileFont = css(SHOP_ROSTER_TILE_FONT_CSS);
+    // 按鈕高：至少 44 CSS px；字換行多時加高（與 UxPainter 的換行標籤同一個內寬、行高 UX_LINE）
+    let tileBtnH = closeH;
+    if (paged) {
+        const innerW = uxButtonInnerW(tw, p);
+        for (const d of paged.tiles) {
+            const lines = uxLineCount(d.label, tileFont, innerW);
+            tileBtnH = Math.max(tileBtnH, Math.ceil(lines * tileFont * UX_LINE) + 6);
+        }
+    }
+    const rowH0 = p ? 74 : 96;
+    const pad0 = 14;
+    const gridH = (imgH: number): number => rowsN * (imgH + css(4) + tileBtnH) + (rowsN - 1) * rowGap;
+    const gridTopOf = (imgH: number): number => closeY - css(8) - gridH(imgH);
+    // 圖高：直式 56、橫式 52 CSS px；名單放不下至少一列就降到最低 40 CSS px
+    let tileImgH = paged ? (p ? css(56) : css(52)) : 0;
+    if (paged) {
+        const minImg = css(40);
+        while (tileImgH > minImg && gridTopOf(tileImgH) - gap - (y + headH + gap) < rowH0 + pad0 * 2) tileImgH = Math.max(minImg, tileImgH - css(4));
+    }
+    const gridTop = paged ? gridTopOf(tileImgH) : 0;
+    const panelBottom = paged ? gridTop - gap : iconY - gap;
     // 橫屏列高 96（原 110）：底部多了示意圖，要讓名單仍至少露出兩列＋「還有 N 位」那行
-    const rowH = p ? 74 : 96;
-    const pad = 14;
+    const rowH = rowH0;
+    const pad = pad0;
     const rowsNeeded = view.rows.length > 0 ? view.rows.length : 1;
     const contentH = pad * 2 + rowsNeeded * rowH + (rowsNeeded - 1) * gap;
     // 人數多時框撐到最高（不超過標題帶下方），超出的列改成「還有 N 位」
@@ -123,7 +160,22 @@ export function shopRosterScreen(width: number, height: number, view: ShopRoster
         out.push({ k: 'text', text: view.more(view.rows.length - shown), size: p ? 15 : 28, color: 'hi', x: col.x + 12, y: cy, w: col.w - 24, h: p ? 26 : 40 });
     }
 
-    if (direct) {
+    if (paged) {
+        paged.tiles.forEach((d, i) => {
+            const c = i % cols;
+            const r = Math.floor(i / cols);
+            const tx = col.x + c * (tw + tgap);
+            const ty = gridTop + r * (tileImgH + css(4) + tileBtnH + rowGap);
+            const fit = (d.icon ?? '').indexOf('life/skill-art/') === 0 ? 'contain' : 'cover';
+            out.push({ k: 'image', framed: true, path: d.icon ?? view.bg, bright: 1, fit, action: d.action, x: tx, y: ty, w: tw, h: tileImgH });
+            out.push({ k: 'button', name: `BtnRosterTile${i}`, action: d.action, style: i === 0 ? 'gold' : 'dark', label: d.label, size: tileFont, wrap: true, x: tx, y: ty + tileImgH + css(4), w: tw, h: tileBtnH });
+        });
+        const bottomRow: { name: string; action: string; label: string }[] = [];
+        if (paged.pages > 1) bottomRow.push({ name: 'BtnRosterMore', action: 'more', label: paged.moreLabel });
+        bottomRow.push({ name: 'BtnRosterClose', action: 'leave', label: view.closeLabel ?? view.leaveLabel });
+        const rw = (col.w - between * (bottomRow.length - 1)) / bottomRow.length;
+        bottomRow.forEach((d, i) => out.push({ k: 'button', name: d.name, action: d.action, style: 'dark', label: d.label, size: css(16), x: col.x + i * (rw + between), y: closeY, w: rw, h: closeH }));
+    } else if (direct) {
         // 大按鈕（有示意圖）左右並排；其他入口與關閉並排在最下一列，字 ≥14 CSS px
         const hbw = heroes.length === 2 ? (col.w - between) / 2 : col.w;
         heroes.forEach((d, i) => {

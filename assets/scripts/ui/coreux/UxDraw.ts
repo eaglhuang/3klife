@@ -35,6 +35,8 @@ export interface UxIcon extends UxRect { k: 'icon'; group: UxIconGroup; key: str
 export interface UxButton extends UxRect {
     k: 'button'; name: string; action: string; style: UxButtonStyle;
     label?: string; sub?: string; size?: number; icon?: 'left' | 'right'; disabled?: boolean;
+    /** 標籤可換行（置中，行高 UX_LINE；文字框高度用按鈕內高）；預設 false＝單行，行為不變 */
+    wrap?: boolean;
     /** 第二行（sub）字級；沒給就用畫面預設（直屏 13、橫屏 29） */
     subSize?: number;
 }
@@ -74,6 +76,13 @@ export function uxTextWidth(text: string, size: number): number {
 }
 
 export const UX_LINE = 1.45;
+
+/** 按鈕內側留白（設計單位）：直式 12、橫式 28；畫按鈕字與版面算寬度共用這一份 */
+export const UX_BUTTON_PAD = { portrait: 12, landscape: 28 } as const;
+/** 按鈕標籤可用寬度（扣掉內距）；UxPainter 與版面計算都用這個 */
+export function uxButtonInnerW(w: number, portrait: boolean): number {
+    return w - (portrait ? UX_BUTTON_PAD.portrait : UX_BUTTON_PAD.landscape);
+}
 
 /** 文字點陣倍率：字以「實際像素」產生（字級×倍率），節點再縮回 1/倍率；下限 1（縮小顯示維持現行字級），上限 3 避免貼圖過大 */
 export const UX_TEXT_RASTER_MAX = 3;

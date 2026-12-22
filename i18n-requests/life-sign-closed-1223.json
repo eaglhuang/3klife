@@ -4,9 +4,6 @@
     {
       "key": "life.sign.closed_tag",
       "zhTW": "打烊",
-      "zhCN": "打烊",
-      "en": "Closed",
-      "ja": "閉店",
       "screen": "life",
       "maxWidth": 4,
       "note": "大街招牌上的打烊小牌（深底淺字）；這時段店不開。字要短，掛在招牌正下方。"

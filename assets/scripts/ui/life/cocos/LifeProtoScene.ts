@@ -11,7 +11,7 @@
  * 底圖全是純色方塊（Codex 大圖還沒交）。節點全部重用：Q 頭走物件池、符號走子精靈池、列表列走列池。
  * 除錯：左上兩顆按鈕切時段、切季節；右上下方一行統計（Q 頭數、符號數）。
  */
-import { _decorator, Color, Component, EventTouch, JsonAsset, Label, Node, resources, Sprite, SpriteFrame, sys, Texture2D, UIOpacity, UITransform, Vec3, Widget } from 'cc';
+import { _decorator, Color, Component, EventTouch, Graphics, JsonAsset, Label, Node, resources, Sprite, SpriteFrame, sys, Texture2D, UIOpacity, UITransform, Vec3, Widget } from 'cc';
 import { LifeFirstVisitHintView } from './LifeFirstVisitHintView';
 import { LifeFirstGuideView } from './LifeFirstGuideView';
 import { streetFirstVisitBlocksGuide } from '../LifeFirstGuide';
@@ -144,6 +144,7 @@ import { LifeTimeTint } from './LifeTimeTint';
 import type { PracticeGameId } from '../../../core/life/LifeSkillPracticeEngine';
 import type { Translate } from './LifePanelView';
 import { fitLabel, hexToColor, makeBox, makeLabel, newUiNode, placeBox, setBoxColor, onTapButton } from './LifeUiKit';
+import { SwipeHintShapeCache, swipeHintRadius } from '../LifeSwipeHintShape';
 import { SpriteTintTargetBox } from './LifeTintTargets';
 import { StreetFirstVisitHud } from './StreetFirstVisitHud';
 import { DEFAULT_STREET_FIRST_VISIT_CONFIG, streetLineKey } from '../StreetFirstVisit';
@@ -159,7 +160,7 @@ import { passerbyQHeadPath } from '../../civilian/PasserbyQHead';
 import { shopkeeperSpeaker } from '../../../core/dialogue/ShopkeeperLines';
 import { UxPage } from '../../coreux/UxPage';
 import { shopRosterPlayIcon, shopRosterScreen, type ShopRosterDirect, type ShopRosterView } from '../../coreux/ShopRosterLayout';
-import { shopEntryFlags, shopEntryItems, shopRosterRoute, type ShopRosterRoute } from '../LifeShopEntryKinds';
+import { shopEntryFlags, shopEntryIconOf, shopEntryItems, shopEntryPages, shopRosterMode, shopRosterRoute, type ShopEntryItem, type ShopRosterRoute } from '../LifeShopEntryKinds';
 import { streetChatScreen, type StreetChatView } from '../../coreux/StreetChatLayout';
 import { weddingGuestWindow } from '../../coreux/WeddingGuestLayout';
 import { SHOP_ROSTER_ENABLED, shopRoster } from '../LifeShopRoster';
@@ -470,6 +471,9 @@ export class LifeProtoScene extends Component {
     private swipeHint: Label | null = null;
     private swipeHintBg: Node | null = null;
     private swipeHintKey = '';
+    /** 圓角底板：子節點 Graphics；只在尺寸或半徑改變時重畫 */
+    private swipeHintRound: Node | null = null;
+    private swipeHintShape = new SwipeHintShapeCache();
     private skyBox!: Node;
     private groundBox!: Node;
     /** 場景底圖（生活場景背景圖）；缺圖時隱藏，保留既有佔位色塊 */
@@ -833,14 +837,30 @@ export class LifeProtoScene extends Component {
             enterLabel: this.tr('life.shop_roster.enter', '進去'),
             leaveLabel: this.tr('life.shop_roster.leave', '離開'),
         };
-        // 店門頁：玩一次／看看放大按鈕（有示意圖）、其他入口（最多 2 顆）與關閉並排在最下一列；
-        // 入口 3 顆以上，或沒有任何入口的店，維持「進去」→ 舊對話框（與店內選單同一份清單）
+        // 店門頁：有任何入口就在店門頁放按鈕，不跳舊對話框。
+        // 額外入口 ≤2：玩一次／看看放大按鈕（有示意圖）、其他入口與關閉並排在最下一列；
+        // 額外入口 ≥3：分頁附圖大按鈕（一頁 4 顆，「更多」換頁，玩一次／看看排第一頁最前面）
         const entries = this.shopEntryButtons(venueId);
         const hasArt = !!this.registry.getScene(venueId)?.hasArt;
-        const tapList: (() => void)[] = entries ? entries.map((e) => e.onTap ?? (() => undefined)) : [() => this.enterScene(venueId)];
-        const kinds: ShopEntry['kind'][] = entries ? entries.map((e) => e.kind) : ['look'];
-        const labels: string[] = entries ? entries.map((e) => e.label) : [view.enterLabel];
-        if (this.shopRosterRouteOf(venueId, entries, hasArt) === 'direct') {
+        const list = entries ? entries.filter((e) => e.kind !== 'close') : null;
+        const items: ShopEntryItem[] | null = list ? list.map((e) => ({ id: e.id ?? '', kind: e.kind === 'close' ? 'extra' : e.kind })) : null;
+        const tapList: (() => void)[] = list ? list.map((e) => e.onTap ?? (() => undefined)) : [() => this.enterScene(venueId)];
+        const kinds: ShopEntry['kind'][] = list ? list.map((e) => e.kind) : ['look'];
+        const labels: string[] = list ? list.map((e) => e.label) : [view.enterLabel];
+        const iconOf = (i: number): string => {
+            const e = list?.[i];
+            if (e?.kind === 'play') return shopRosterPlayIcon(venueId) ?? view.bg;
+            return (e?.id ? shopEntryIconOf(e.id) : null) ?? view.bg;
+        };
+        const tilesOf = (pg: number[]): ShopRosterDirect[] => pg.map((i) => ({ action: `entry:${i}`, label: labels[i], icon: iconOf(i) }));
+        let pagedPages: number[][] = [];
+        let pagedNo = 0;
+        const routeDirect = this.shopRosterRouteOf(venueId, entries, hasArt) === 'direct';
+        if (routeDirect && items && shopRosterMode(items) === 'paged') {
+            pagedPages = shopEntryPages(items);
+            view.paged = { tiles: tilesOf(pagedPages[0]), page: 0, pages: pagedPages.length, moreLabel: this.t('ui.general.ux.more', '更多') };
+            view.closeLabel = this.t('life.street_shop.close');
+        } else if (routeDirect) {
             const heroes = kinds.map((k, i) => ({ k, i })).filter((x) => x.k === 'play' || x.k === 'look');
             const extras = kinds.map((k, i) => ({ k, i })).filter((x) => x.k === 'extra');
             const single = heroes.length === 1 && extras.length === 0;
@@ -854,6 +874,13 @@ export class LifeProtoScene extends Component {
             }
         }
         const page = new UxPage(this.node, 'ShopRoster', ({ width, height, insets }) => shopRosterScreen(width, height, view, insets), (action) => {
+            // 換頁：不關頁，只換 tiles 重畫（UxPainter 會放掉上一頁沒用到的圖）
+            if (action === 'more' && view.paged) {
+                pagedNo = (pagedNo + 1) % pagedPages.length;
+                view.paged = { ...view.paged, tiles: tilesOf(pagedPages[pagedNo]), page: pagedNo };
+                page.render();
+                return;
+            }
             page.hide();
             page.node.destroy();
             if (action.indexOf('entry:') === 0) tapList[Number(action.slice(6))]?.();
@@ -2686,6 +2713,11 @@ export class LifeProtoScene extends Component {
         this.swipeHintKey = key;
         if (!this.swipeHint || !this.swipeHintBg) {
             this.swipeHintBg = makeBox(this.node, 'SwipeHintBg', new Color(0, 0, 0, 150));
+            // 矩形 Sprite 關掉，改由子節點 Graphics 畫圓角（底板節點的尺寸與位置不變）
+            const rect = this.swipeHintBg.getComponent(Sprite);
+            if (rect) rect.enabled = false;
+            this.swipeHintRound = newUiNode('SwipeHintRound', this.swipeHintBg);
+            this.swipeHintRound.addComponent(Graphics);
             this.swipeHint = makeLabel(this.swipeHintBg, 'SwipeHint', 30, new Color(255, 244, 214, 255), 'center');
             outlineLabel(this.swipeHint);
         }
@@ -2702,6 +2734,18 @@ export class LifeProtoScene extends Component {
         const bgX = this.w / 2 - bgW - this.w * 0.02;
         const bgY = this.h / 2 - this.h * 0.3 - bgH / 2;
         placeBox(this.swipeHintBg, bgX, bgY, bgW, bgH);
+        // 圓角只在尺寸或半徑改變時重畫（文字變化不重畫）
+        const radius = swipeHintRadius(bgH, css);
+        if (this.swipeHintRound && this.swipeHintShape.update(bgW, bgH, radius)) {
+            placeBox(this.swipeHintRound, 0, 0, bgW, bgH);
+            const g = this.swipeHintRound.getComponent(Graphics);
+            if (g) {
+                g.clear();
+                g.fillColor = new Color(0, 0, 0, 150);
+                g.roundRect(0, 0, bgW, bgH, radius);
+                g.fill();
+            }
+        }
         this.swipeHintBg.active = true;
         this.swipeHint.node.active = true;
         fitLabel(this.swipeHint, bgW, bgH, 0);
@@ -2832,7 +2876,7 @@ export class LifeProtoScene extends Component {
         const person = this.actors.find((x) => x.arrived && x.sceneId === venueId) ?? null;
         const spots = this.practiceSpots.filter(({ spot }) => spot.sceneId === venueId && spot.skillId !== 'tofu');
         // 入口種類與順序由純函式決定（同一份設定；店門頁路線也用它）；這裡只負責把每顆接上動作
-        const items = shopEntryItems({ venueId, hasPerson: !!person, hasArt, practiceSpots: spots.length });
+        const items = shopEntryItems({ venueId, hasPerson: !!person, hasArt, practiceSpotIds: spots.map(({ spot }) => spot.skillId) });
         if (items === null) return null;
         const f = shopEntryFlags(venueId);
         const buttons: ShopEntry[] = [];
@@ -2849,7 +2893,7 @@ export class LifeProtoScene extends Component {
         if (f.stableHere) buttons.push({ id: 'stable', kind: 'extra', label: this.tOrZh('life.stable.title', '馬廄'), onTap: () => this.openStable() });
         // 臨時入口（PROG-2-12397）：大街不擺練習方塊後，行商議價等直接列在雜貨鋪選單
         if (f.sellHere) {
-            spots.forEach(({ spot }, n) => buttons.push({ id: `spot:${n}`, kind: 'extra', label: this.t(spot.labelKey), onTap: () => this.onPracticeSpot(spot) }));
+            spots.forEach(({ spot }) => buttons.push({ id: `spot:${spot.skillId}`, kind: 'extra', label: this.t(spot.labelKey), onTap: () => this.onPracticeSpot(spot) }));
         }
         if (hasArt) buttons.push({ id: 'look', kind: 'look', label: this.t('life.shop_game.enter'), onTap: () => this.enterScene(venueId) });
         buttons.push({ id: 'close', kind: 'close', label: this.t('life.street_shop.close') });

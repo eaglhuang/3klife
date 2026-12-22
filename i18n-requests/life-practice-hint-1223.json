@@ -4,9 +4,6 @@
     {
       "key": "life.work.exp_gain",
       "zhTW": "經驗 +{0}",
-      "zhCN": "经验 +{0}",
-      "en": "EXP +{0}",
-      "ja": "経験値 +{0}",
       "screen": "life",
       "maxWidth": 12,
       "note": "打工／聽書結算的經驗提示；{0} 是實際加到的經驗（清貧打折、接近上限會變少）。"
@@ -14,9 +11,6 @@
     {
       "key": "life.work.quota_full",
       "zhTW": "本季練習次數已滿",
-      "zhCN": "本季练习次数已满",
-      "en": "No practice left this season",
-      "ja": "今季の練習回数は上限です",
       "screen": "life",
       "maxWidth": 14,
       "note": "打工／聽書時本季練習次數用完：不寫經驗，只說次數已滿。與既有 life.practice.quota.exhausted（練習面板，句子較長）分開。"
@@ -24,9 +18,6 @@
     {
       "key": "life.work.no_exp",
       "zhTW": "這次沒有加到經驗",
-      "zhCN": "这次没有增加经验",
-      "en": "No experience gained this time",
-      "ja": "今回は経験値が入りませんでした",
       "screen": "life",
       "maxWidth": 14,
       "note": "打工／聽書沒加到經驗且不是次數用完、也不是滿級（例如技能不存在）時的提示。"
@@ -34,9 +25,6 @@
     {
       "key": "life.workshop.done_gold",
       "zhTW": "打工完成：金 +{0}",
-      "zhCN": "打工完成：金 +{0}",
-      "en": "Work done: gold +{0}",
-      "ja": "アルバイト完了：金 +{0}",
       "screen": "life",
       "maxWidth": 16,
       "note": "打工結算的金幣句；經驗結果接在後面（取代舊鍵 life.workshop.done，該鍵已不再使用）。"
