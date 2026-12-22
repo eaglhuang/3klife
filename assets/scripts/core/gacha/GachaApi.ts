@@ -13,6 +13,7 @@
  *
  * Unity 對照：IGachaService 介面＋LocalGachaService / RemoteGachaService 兩個實作，以 DI 切換。
  */
+import { quoteTenPullRest } from '../systems/GachaCurrency';
 
 export const GACHA_API_VERSION = 1;
 
@@ -194,7 +195,8 @@ export function pickPullCurrency(
         const tickets = Math.min(Math.max(0, wallet.tickets ?? 0), count);
         const restCount = count - tickets;
         if (restCount === 0) return { ok: true, currency: 'tickets', cost: count, tickets };
-        const restCost = gachaCostFor(pool, 'gems', restCount);
+        // 十連用券抵掉幾抽就少付幾抽，每抽＝十連價 ÷ 10（使用者 2026-12-22 裁定）
+        const restCost = count === 10 ? quoteTenPullRest(restCount, gachaCostFor(pool, 'gems', 10)) : gachaCostFor(pool, 'gems', restCount);
         const gems = wallet.gems ?? 0;
         if (gems >= restCost) return { ok: true, currency: 'gems', cost: restCost, tickets };
         return { ok: false, error: 'INSUFFICIENT_CURRENCY', shortfall: restCost - gems };

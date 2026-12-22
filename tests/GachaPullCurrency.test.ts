@@ -36,15 +36,15 @@ export function createGachaPullCurrencySuite(): TestSuite {
     suite.test('紅顏池（12/09 裁定）：有券先扣券，一抽一張；券不足的抽數用靈玉補（150／抽，十連 1500）；靈玉也不夠回 null', () => {
         assert.equals(JSON.stringify({ tickets: 10, gems: 0 }), JSON.stringify(pickRedFaceCurrency(10, { tickets: 10, gems: 0 })));
         assert.equals(JSON.stringify({ tickets: 1, gems: 0 }), JSON.stringify(pickRedFaceCurrency(1, { tickets: 1, gems: 9999 })));
-        assert.equals(JSON.stringify({ tickets: 9, gems: 150 }), JSON.stringify(pickRedFaceCurrency(10, { tickets: 9, gems: 1500 })));
-        assert.equals(JSON.stringify({ tickets: 3, gems: 1050 }), JSON.stringify(pickRedFaceCurrency(10, { tickets: 3, gems: 1050 })));
+        assert.equals(JSON.stringify({ tickets: 9, gems: 135 }), JSON.stringify(pickRedFaceCurrency(10, { tickets: 9, gems: 1500 })));
+        assert.equals(JSON.stringify({ tickets: 3, gems: 945 }), JSON.stringify(pickRedFaceCurrency(10, { tickets: 3, gems: 945 })));
         assert.equals(JSON.stringify({ tickets: 0, gems: 150 }), JSON.stringify(pickRedFaceCurrency(1, { tickets: 0, gems: 150 })));
         assert.equals(null, pickRedFaceCurrency(1, { tickets: 0, gems: 149 }));
-        assert.equals(null, pickRedFaceCurrency(10, { tickets: 3, gems: 1049 }));
+        assert.equals(null, pickRedFaceCurrency(10, { tickets: 3, gems: 944 }));
     });
 
     suite.test('紅顏池扣款確認文字：寫清楚券與靈玉各扣多少', () => {
-        assert.equals('本次 10 抽將扣：召喚券 3 張＋靈玉 1050', describeRedFacePayment(10, { tickets: 3, gems: 1050 }));
+        assert.equals('本次 10 抽將扣：召喚券 3 張＋靈玉 945', describeRedFacePayment(10, { tickets: 3, gems: 945 }));
         assert.equals('本次 10 抽將扣：召喚券 10 張', describeRedFacePayment(10, { tickets: 10, gems: 0 }));
         assert.equals('本次 1 抽將扣：靈玉 150', describeRedFacePayment(1, { tickets: 0, gems: 150 }));
     });

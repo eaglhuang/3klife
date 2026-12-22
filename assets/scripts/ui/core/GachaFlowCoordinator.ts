@@ -18,7 +18,7 @@ import { bestGachaRevealSfxKey } from '../../core/systems/UiSfxTable';
 import { services } from '../../core/managers/ServiceLoader';
 import { DESTINY_POOL_ID } from '../../core/systems/DestinyPool';
 import { parseGachaMainPools, type GachaCurrencyId, type GachaMainPoolConfig } from '../../core/gacha/GachaApi';
-import type { RewardGachaPort, RewardGachaPullOutcome } from '../../core/gacha/RewardGachaPull';
+import { pullByQuote, type RewardGachaPort, type RewardGachaPullOutcome } from '../../core/gacha/RewardGachaPull';
 import { isInstructorPullCancelled, portCostText } from '../../core/gacha/InstructorGachaScreen';
 import {
     commercialDisplayTier, countPullResultRarities, coverCropRect, fitContain, heroRarityText, pickTopGachaResult, pullResultRarityLabel,
@@ -98,7 +98,7 @@ export interface GachaFlowCoordinatorOptions {
      * rewardQuote 依餘額與價格表決定這次付哪種貨幣、付多少；餘額不足時丟錯（訊息直接顯示給玩家）。
      */
     rewardPull?: () => Pick<RewardGachaPort, 'handles' | 'pull'> | null;
-    rewardQuote?: (poolId: string, drawCount: number) => Promise<{ currency: GachaCurrencyId; cost: number }>;
+    rewardQuote?: (poolId: string, drawCount: number) => Promise<{ currency: GachaCurrencyId; cost: number; tickets?: number }>;
     /** 走共通 API 抽完（入冊、扣款都完成）後、顯示結果前通知，讓大廳記下入冊結果給提示用 */
     onRewardPulled?: (outcome: RewardGachaPullOutcome) => void;
     /** 讀池設定（data/gacha-config）；沒給時各池用 poolType 預設呈現 */
@@ -282,7 +282,7 @@ export class GachaFlowCoordinator {
         const quote = this._options.rewardQuote;
         if (!port || !quote || !port.handles(poolId)) return this._system.pull({ poolId, drawCount, generals, poolTypeHint });
         const price = await quote(poolId, drawCount);
-        const out = await port.pull({ poolId, count: drawCount, currency: price.currency, cost: price.cost });
+        const out = await pullByQuote(port, { poolId, count: drawCount }, price);
         this._options.onRewardPulled?.(out);
         return { poolId, drawCount, results: out.results, presentation: this._system.presentation(poolId) };
     }

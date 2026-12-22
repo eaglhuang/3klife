@@ -56,6 +56,8 @@ export interface RewardGachaPullArgs {
     /** 這一次的總價（價格表仍在 gacha-main-pools.json；商店框架上線後改由商店命令報價） */
     cost: number;
     requestId?: string;
+    /** 這幾抽是十連用券抵掉後剩下的：伺服器照十連的每抽價算 */
+    tenPull?: boolean;
 }
 
 /** 伺服器抽 gems 池的結果（同 ServerLink 的 ServerRollResult；寫在這裡讓轉接層不依賴網路層） */
@@ -74,7 +76,7 @@ export interface ServerRollResult {
 type ServerFail = { ok: false; reason: 'offline' | 'rejected'; errorCode?: string; message?: string };
 
 /** 伺服器抽 gems 池的掛鉤（PROG-2-12528）：連不上回 offline，伺服器拒絕回 rejected */
-export type ServerRollFn = (args: { poolId: string; count: number; grantKey: string; source: { kind: string; ref?: string } }) =>
+export type ServerRollFn = (args: { poolId: string; count: number; grantKey: string; source: { kind: string; ref?: string }; tenPull?: boolean }) =>
     Promise<{ ok: true; result: ServerRollResult } | ServerFail>;
 
 /** 伺服器天命兌換的結果（PROG-2-12541） */
@@ -221,7 +223,7 @@ export class RewardGachaPort {
         if (this._serverRoll && args.currency === 'gems') {
             // gems 抽由伺服器抽、扣款、算保底；本機只把結果入帳（PROG-2-12528）
             await this._importLegacyPity(rewardPoolId);
-            const out = await this._serverRoll({ poolId: rewardPoolId, count: args.count, grantKey, source });
+            const out = await this._serverRoll({ poolId: rewardPoolId, count: args.count, grantKey, source, ...(args.tenPull ? { tenPull: true } : {}) });
             if (!out.ok) {
                 throw new Error(out.reason === 'offline' ? '要連線才能用 gems 抽' : `伺服器拒絕這次抽卡：${out.message ?? out.errorCode ?? ''}`);
             }
@@ -360,4 +362,36 @@ export class RewardGachaPort {
                 .flatMap((t) => t.entries.filter((e) => e.isUp).map((e) => e.entryId)),
         };
     }
+}
+
+/**
+ * 依報價抽一次。紅顏池十連用券抵掉幾抽時拆成兩份：券的抽數走券池扣券，其餘走 gems 池扣靈玉（PROG-2-12526、使用者 2026-12-22 裁定）。
+ * 先抽 gems 那份：它可能要連線，失敗時券還沒扣。所有抽卡入口都走這裡，免得只扣靈玉、漏扣券。
+ */
+export async function pullByQuote(
+    port: Pick<RewardGachaPort, 'pull'>,
+    req: { poolId: string; count: number; requestId?: string },
+    quote: { currency: GachaCurrencyId; cost: number; tickets?: number },
+): Promise<RewardGachaPullOutcome> {
+    const { poolId, count, requestId } = req;
+    const tickets = quote.tickets ?? 0;
+    if (quote.currency !== 'gems' || tickets <= 0 || tickets >= count) {
+        return port.pull({ poolId, count, currency: quote.currency, cost: quote.cost, requestId });
+    }
+    const main = await port.pull({
+        poolId, count: count - tickets, currency: 'gems', cost: quote.cost, requestId,
+        ...(count === 10 ? { tenPull: true } : {}),
+    });
+    const part = await port.pull({ poolId, count: tickets, currency: 'tickets', cost: tickets, requestId: requestId ? `${requestId}:t` : undefined });
+    const results = [...part.results, ...main.results].map((r, i) => ({
+        ...r, drawIndex: i + 1, displayText: formatDrawResultText(i, r.general, r.rarityTier),
+    }));
+    return {
+        ...main,
+        results,
+        added: [...part.added, ...main.added],
+        duplicates: [...part.duplicates, ...main.duplicates],
+        supportDraws: [...part.supportDraws, ...main.supportDraws],
+        converted: [...part.converted, ...main.converted],
+    };
 }

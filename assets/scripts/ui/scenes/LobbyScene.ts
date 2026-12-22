@@ -10716,13 +10716,13 @@ export class LobbyScene extends Component {
     }
 
     /** 走共通 API 抽卡前的報價：依價格表與餘額挑貨幣；不足時丟錯（開發自動補款開著則補到夠） */
-    private async _quoteGachaReward(poolId: string, drawCount: number): Promise<{ currency: GachaCurrencyId; cost: number }> {
+    private async _quoteGachaReward(poolId: string, drawCount: number): Promise<{ currency: GachaCurrencyId; cost: number; tickets?: number }> {
         await this._loadGachaMainPools();
         const config = this._gachaMainPools.find((entry) => entry.poolId === poolId);
         if (!config) throw new Error('找不到這個卡池的價格設定');
         const wallet = await this._getGachaApi().getWallet();
         const pick = pickPullCurrency(config, drawCount, wallet);
-        if (pick.ok) return { currency: pick.currency, cost: pick.cost };
+        if (pick.ok) return { currency: pick.currency, cost: pick.cost, tickets: pick.tickets };
         const miss = pick as { error: string; shortfall: number };
         if (miss.error === 'INSUFFICIENT_CURRENCY' && this._localGachaService.devTopUp(config.currencies[0], gachaCostFor(config, config.currencies[0], drawCount))) {
             return { currency: config.currencies[0], cost: gachaCostFor(config, config.currencies[0], drawCount) };
