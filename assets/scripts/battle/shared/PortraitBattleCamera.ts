@@ -95,6 +95,6 @@ export const BATTLE_REFERENCE_ASPECT = 16 / 9;
 export function battleCameraFovForAspect(baseFovDeg: number, aspect: number): number {
   if (!(baseFovDeg > 0) || !(aspect > 0) || aspect >= 1) return baseFovDeg;
   const half = (baseFovDeg * Math.PI) / 360;
-  const widened = (Math.atan(Math.tan(half) * (BATTLE_REFERENCE_ASPECT / aspect)) * 360) / Math.PI;
+  const widened = (Math.atan(Math.tan(half) * (BATTLE_REFERENCE_ASPECT / aspect)) * 360) / Math.PI; // determinism-allow: 只算畫面鏡頭視角，不影響戰鬥狀態
   return Math.min(PORTRAIT_BATTLE_MAX_FOV_DEG, Math.max(baseFovDeg, widened));
 }
