@@ -19,6 +19,7 @@ import { services } from '../../../core/managers/ServiceLoader';
 import { findSkillPlay } from '../../../core/life/skillplay/SkillPlayRegistry';
 import { LifeSkillPracticePanel } from './LifeSkillPracticePanel';
 import { LifeProtoScene } from './LifeProtoScene';
+import { openBondDevPanel } from './LifeBondsDevOpen';
 import { installBigImageProbe } from '../../../core/bigimage/BigImageProbe';
 
 const LAYER_NODE = 'LifeProtoLayer';
@@ -58,6 +59,7 @@ const bigImageStart = installBigImageProbe();
 if (bigImageStart) registerLifeDevPanel('bigimage', () => bigImageStart()); // 大圖記憶體實測（PROG-2-12215）
 registerLifeDevPanel('tea', (c) => openPractice(c, 'music_tea', devGeneralId()));
 registerLifeDevPanel('skill_art', (c) => openPractice(c, null, devGeneralId()));
+registerLifeDevPanel('bond', openBondDevPanel); // 結親面板預覽（PROG-2-12623，僅預覽模式）
 for (const name of ['grocery', 'granary', 'market', 'listing', 'notice', 'event']) {
     registerLifeDevPanel(name, (c) => !!c.scene && c.scene.devOpen(name === 'granary' ? 'grocery' : name));
 }
