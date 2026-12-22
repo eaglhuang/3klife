@@ -1,0 +1,15 @@
+{
+  "instructor.gacha.rates.title": "教官カード確率",
+  "instructor.gacha.rates.row": "{0}　{1}",
+  "instructor.gacha.pity.rule": "{0}連でSSR確定。排出後リセット",
+  "instructor.gacha.tenpull.rule": "10連で{0}以上1枚",
+  "instructor.gacha.cost.rule": "券を優先、不足分は霊玉",
+  "instructor.gacha.duplicate.rule": "重複は星+1、満星は欠片",
+  "instructor.gacha.rates.entry": "確率",
+  "instructor.gacha.rates.summary": "教官の確率と規則",
+  "instructor.gacha.rates.basis": "基本確率（天井除く）",
+  "instructor.gacha.rates.percard": "{0}枚、各{1}",
+  "instructor.gacha.pity.remain": "あと{0}回",
+  "instructor.gacha.shard.rule": "満星重複：SSR{0} SR{1} R{2}欠片",
+  "instructor.gacha.shard.use": "欠片は星上げ専用。SSR交換不可"
+}

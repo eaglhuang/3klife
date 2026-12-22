@@ -560,5 +560,16 @@
   "life.wedding_guest.leave": "Leave",
   "life.wedding_guest.bless_line": "Congrats! Stay together!",
   "life.wedding_guest.toast_line": "Bottoms up!",
-  "life.wedding_guest.chat_line": "Busy day, tea ran out!"
+  "life.wedding_guest.chat_line": "Busy day, tea ran out!",
+  "life.play.divination.hint2": "Flip 3 slips; \"reversed\" ones swap luck. Judge which side wins. Get all 5 right.",
+  "life.play.rope.hint2": "Alternate left and right; repeats knot and set you back. Tap \"Mend\" within 2s of a break. Finish in time.",
+  "life.play.spear_drill.hint2": "Stab where the dummy lights up. Flickering ones are decoys; a miss wastes the turn.",
+  "life.play.staff2.hint2": "Watch the side, then block in time. Wrong side counts as a miss. Combos shorten the timer.",
+  "life.play.beekeeping.hint2": "Hold smoke to calm bees; let go when the bar turns orange. Over-smoke: no honey. Harvest a calm cell or get stung.",
+  "life.play.dagger.hint2": "Hold left/right to aim; hold to charge, release at the moving target. 3 hits win, 2 draw.",
+  "life.play.drumming.hint2": "Hit the matching drum as beats cross the line. Wrong side misses; over 3 stray hits fail.",
+  "life.play.foraging.hint2": "Tap edible herbs into the basket; avoid poison. Pick 9 to clear; 2 mistakes fail.",
+  "life.play.poetry.hint3": "Order tiles into a 4-character line that rhymes. 2 lines win, 1 draws; rhyme alone fails.",
+  "life.play.pottery.hint2": "Hold to raise the clay. If it leans too far it stalls; tap Left or Right to fix, or it falls.",
+  "life.play.riddles.hint2": "Read the riddle and tap the answer lantern in time. 4/4 wins, 3 draws; misses add decoys."
 }

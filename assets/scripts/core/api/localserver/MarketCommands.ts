@@ -65,7 +65,7 @@ export function registerMarketCommands(adapter: LocalApiAdapter, getHost: () => 
         host.setEconomy(sold.economy);
         host.setListings(sold.listings);
         return {
-            result: { ok: true, price: sold.price, treasuryPart: sold.treasuryPart, sellerPart: sold.sellerPart },
+            result: { ok: true, price: sold.price, treasuryPart: sold.treasuryPart, sellerPart: sold.sellerPart, taxPart: sold.taxPart },
             events: [{ evt: 'market.listingSettled', data: { listingId: requireString(args.listingId, 'listingId') } }],
         };
     });

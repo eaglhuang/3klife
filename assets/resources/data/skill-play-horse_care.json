@@ -1,6 +1,10 @@
 {
-  "brushAgitationPerSec": 0.08,
-  "overRedAgitationPerSec": 0.2,
+  "brushPerSec": 0.18,
+  "hotPerSec": 0.1,
+  "gentlePerSec": 0.05,
+  "kickLimit": 2,
+  "brushAgitationPerSec": 0.12,
+  "overRedAgitationPerSec": 0.65,
   "patCalm": 0.35,
   "patMinAgitation": 0.4,
   "startleAgitation": 0.25

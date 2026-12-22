@@ -25,21 +25,30 @@ export function garrisonIndex(raw: unknown): Map<string, CityGarrisonRow> {
     return out;
 }
 
+/** 取文字：t(key, 繁中預設)；畫面端傳 tr，沒傳就用預設 */
+export type GarrisonText = (key: string, zhTW: string) => string;
+const zh: GarrisonText = (_key, zhTW) => zhTW;
+const fill = (text: string, v: Record<string, string>): string => text.replace(/\{(\w+)\}/g, (m, k: string) => v[k] ?? m);
+
 /** 兵糧簡述文字：「兵糧 13.9萬｜兵 11,800」；沒有資料回 undefined（畫面顯示「—」）。 */
-export function grainText(row: CityGarrisonRow | undefined): string | undefined {
+export function grainText(row: CityGarrisonRow | undefined, t: GarrisonText = zh): string | undefined {
     if (!row) return undefined;
     const wan = (row.grain / 10000).toFixed(1);
-    return `兵糧 ${wan}萬｜兵 ${row.troops.toLocaleString('en-US')}`;
+    return fill(t('world.citylist.stock', '兵糧 {wan}萬｜兵 {troops}'), {
+        wan, grain: row.grain.toLocaleString('en-US'), troops: row.troops.toLocaleString('en-US'),
+    });
 }
 
 /**
  * 說明卡的守軍與兵糧文字（暫定值，數值旁加「暫定」字樣）；沒有資料回 null（卡上顯示「—」）。
  * 人口城池資料沒有，呼叫端直接給 null。
  */
-export function garrisonCardStats(row: CityGarrisonRow | undefined, tag: string): { garrison: string | null; grain: string | null } {
+export function garrisonCardStats(row: CityGarrisonRow | undefined, tag: string, t: GarrisonText = zh): { garrison: string | null; grain: string | null } {
     if (!row) return { garrison: null, grain: null };
     return {
-        garrison: `${row.troops.toLocaleString('en-US')}（${tag}）`,
-        grain: `${(row.grain / 10000).toFixed(1)}萬（${tag}）`,
+        garrison: fill(t('world.map.card.garrisonValue', '{troops}（{tag}）'), { troops: row.troops.toLocaleString('en-US'), tag }),
+        grain: fill(t('world.map.card.grainValue', '{wan}萬（{tag}）'), {
+            wan: (row.grain / 10000).toFixed(1), grain: row.grain.toLocaleString('en-US'), tag,
+        }),
     };
 }

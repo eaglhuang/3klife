@@ -1,0 +1,12 @@
+{
+  "task": "PROG-2-12013",
+  "requests": [
+    {
+      "key": "life.play.paper3.hint2",
+      "zhTW": "往漿薄的那邊拖，把漿晃勻；過標線先停手，等長條變綠再按「起簾」，太早會破。",
+      "screen": "life",
+      "maxWidth": 60,
+      "note": "生活技能玩法 paper_making 的操作說明；規則改了，取代舊鍵 life.play.paper3.hint。"
+    }
+  ]
+}

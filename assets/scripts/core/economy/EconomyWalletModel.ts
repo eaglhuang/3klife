@@ -49,7 +49,7 @@ export interface WalletDelta {
 }
 
 /** 消耗分類（之後要加再擴列）。 */
-export type WalletConsumptionKind = 'grain-salary';
+export type WalletConsumptionKind = 'grain-salary' | 'market-tax';
 
 /** 經濟錢包參數（資料檔 assets/resources/data/economy-wallet.provisional.json，全部 provisional）。 */
 export interface EconomyWalletParams {
@@ -57,6 +57,8 @@ export interface EconomyWalletParams {
     saleTreasuryShare: number;
     /** 食物類成品兌換糧草：每單位 → 糧草數（provisional）。 */
     foodToGrainRatePerUnit: number;
+    /** 市場交易稅率（0～1）。12/22 使用者裁定 5%＝0.05；稅金從成交價先扣除並回收（不入任何帳戶）。省略視為 0。 */
+    marketTaxRate?: number;
 }
 
 export type WalletRefuseReason =
@@ -84,7 +86,7 @@ export type WalletApplyResult =
 
 const CURRENCIES: readonly EconomyCurrency[] = ['gold', 'grain'];
 const EXTERNAL_SOURCES: readonly ExternalInjectionSource[] = ['specialty-npc', 'commerce-tax'];
-const CONSUMPTION_KINDS: readonly WalletConsumptionKind[] = ['grain-salary'];
+const CONSUMPTION_KINDS: readonly WalletConsumptionKind[] = ['grain-salary', 'market-tax'];
 
 /** 驗證單筆 delta；合法回傳 null，否則回傳拒絕原因。 */
 export function validateWalletDelta(entry: WalletDelta): WalletRefuseReason | null {
@@ -125,7 +127,11 @@ export function parseEconomyWalletParams(raw: unknown): EconomyWalletParams | nu
     const rate = src.foodToGrainRatePerUnit;
     if (typeof share !== 'number' || !Number.isFinite(share) || share < 0 || share > 1) return null;
     if (typeof rate !== 'number' || !Number.isInteger(rate) || rate <= 0) return null;
-    return { saleTreasuryShare: share, foodToGrainRatePerUnit: rate };
+    const tax = src.marketTaxRate;
+    if (tax !== undefined && (typeof tax !== 'number' || !Number.isFinite(tax) || tax < 0 || tax > 1)) return null;
+    return tax === undefined
+        ? { saleTreasuryShare: share, foodToGrainRatePerUnit: rate }
+        : { saleTreasuryShare: share, foodToGrainRatePerUnit: rate, marketTaxRate: tax };
 }
 
 /** 單一帳戶餘額。 */
@@ -187,28 +193,39 @@ export interface SaleSettlementInput {
     /** 府庫分成比例，取自 EconomyWalletParams.saleTreasuryShare。 */
     treasuryShare: number;
     itemLabel: string;
+    /** 市場交易稅率（0～1），取自 EconomyWalletParams.marketTaxRate；省略視為 0。 */
+    taxRate?: number;
 }
 
 /**
  * 成交分帳：買方個人錢包扣 price；府庫入帳 price × treasuryShare（取整數，四捨五入）；
  * 賣方個人錢包入帳剩餘部分。內部轉移，淨額為 0。
  */
-export function buildSaleDeltas(input: SaleSettlementInput): { ok: true; batch: WalletDelta[]; treasuryPart: number; sellerPart: number } | { ok: false; reason: WalletRefuseReason } {
+export function buildSaleDeltas(input: SaleSettlementInput): { ok: true; batch: WalletDelta[]; treasuryPart: number; sellerPart: number; taxPart: number } | { ok: false; reason: WalletRefuseReason } {
     if (!Number.isInteger(input.price) || input.price <= 0) return { ok: false, reason: 'bad-amount' };
     if (!(input.treasuryShare >= 0 && input.treasuryShare <= 1)) return { ok: false, reason: 'bad-params' };
-    const treasuryPart = Math.round(input.price * input.treasuryShare);
-    const sellerPart = input.price - treasuryPart;
+    const taxRate = input.taxRate ?? 0;
+    if (!(taxRate >= 0 && taxRate <= 1)) return { ok: false, reason: 'bad-params' };
+    // 稅金先從成交價扣除，剩餘部分再依 saleTreasuryShare 分帳。
+    const taxPart = Math.round(input.price * taxRate);
+    const net = input.price - taxPart;
+    const treasuryPart = Math.round(net * input.treasuryShare);
+    const sellerPart = net - treasuryPart;
     const base = { eventId: input.eventId, currency: 'gold' as const, timestamp: input.timestamp };
     const batch: WalletDelta[] = [
         { ...base, account: { kind: 'personal', generalId: input.buyerId }, delta: -input.price, reason: `購入 ${input.itemLabel}` },
     ];
-    if (treasuryPart > 0) {
-        batch.push({ ...base, account: { kind: 'treasury' }, delta: treasuryPart, reason: `販賣所得入府庫：${input.itemLabel}` });
+    if (treasuryPart + taxPart > 0) {
+        batch.push({ ...base, account: { kind: 'treasury' }, delta: treasuryPart + taxPart, reason: `販賣所得入府庫：${input.itemLabel}` });
+    }
+    if (taxPart > 0) {
+        // 稅金入帳後立刻回收（消耗），守恆：買方扣款 = 府庫實收 + 賣方實收 + 稅金。
+        batch.push({ ...base, account: { kind: 'treasury' }, delta: -taxPart, reason: `市場交易稅回收：${input.itemLabel}`, consumption: 'market-tax' });
     }
     if (sellerPart > 0) {
         batch.push({ ...base, account: { kind: 'personal', generalId: input.sellerId }, delta: sellerPart, reason: `販賣所得歸賣方：${input.itemLabel}` });
     }
-    return { ok: true, batch, treasuryPart, sellerPart };
+    return { ok: true, batch, treasuryPart, sellerPart, taxPart };
 }
 
 /** 食物類成品（kind 必須為 food）；其他種類拒絕。 */

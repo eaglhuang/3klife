@@ -41,5 +41,17 @@
   "ui.bresult.report.no": "✗",
   "ui.bresult.fallback.win": "这场打赢了。",
   "ui.bresult.fallback.lose": "这场没打赢。",
-  "ui.bresult.fallback.draw": "这场打成平手。"
+  "ui.bresult.fallback.draw": "这场打成平手。",
+  "ui.bresult.btn.continue": "继续",
+  "ui.bresult.btn.prepare": "回大厅整备",
+  "ui.bresult.reason.head": "这场的胜因",
+  "ui.bresult.reason.win.general": "敌将被击破，这场打赢了。",
+  "ui.bresult.reason.win.fortress": "我军攻破敌方城寨，这场打赢了。",
+  "ui.bresult.reason.win.camp": "我军夺下敌营，敌军不战自溃。",
+  "ui.bresult.reason.win.time_up": "守满回合，敌军鸣金退兵。",
+  "ui.bresult.reason.win.auto": "极速决战：敌军溃散，我军大获全胜。",
+  "ui.bresult.reason.lose.general": "主将倒下，我军溃败。",
+  "ui.bresult.reason.lose.fortress": "敌军攻破我方城寨。",
+  "ui.bresult.reason.lose.time_up": "时限到仍未破敌，鸣金撤兵。",
+  "ui.bresult.reason.lose.retreat": "我军主动撤退，先保住兵力。"
 }

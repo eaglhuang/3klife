@@ -1,0 +1,46 @@
+{
+  "schema": "street-auto-interact.v1",
+  "status": "初版（數值為暫定，待企劃調整）",
+  "scanSec": 2,
+  "pairCooldownSec": 90,
+  "actorCooldownSec": 40,
+  "perSlotCap": { "total": 3, "quarrel": 1, "reconcile": 2, "tea": 2 },
+  "adjacentPx": 260,
+  "adjacentYPx": 60,
+  "quarrel": {
+    "chance": 0.3,
+    "friendshipMax": -20,
+    "needBranchFriendshipMax": 10,
+    "requireBothNeedLow": true,
+    "allowSameVenue": true,
+    "durationSec": 4,
+    "symbolActivity": "quarrel"
+  },
+  "reconcile": {
+    "chance": 0.5,
+    "minSlotGap": 1,
+    "allowSameVenue": true,
+    "durationSec": 3.5,
+    "symbolActivity": "reconcile"
+  },
+  "tea": {
+    "chance": 0.35,
+    "friendshipMin": 30,
+    "venue": "mkt_teahouse",
+    "maxDistPx": 1400,
+    "goTimeoutSec": 40,
+    "durationSec": 6,
+    "symbolActivity": "tea"
+  },
+  "duo": { "chance": 0.5, "allowSameVenue": true },
+  "friendshipActions": {
+    "quarrel": null,
+    "reconcile": null,
+    "tea": "idle_proposal_visit"
+  },
+  "lineKeys": {
+    "quarrel": "life.auto.quarrel",
+    "reconcile": "life.auto.reconcile",
+    "tea": "life.auto.tea"
+  }
+}

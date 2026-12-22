@@ -70,10 +70,12 @@ export interface MatchInput {
     timestamp: number;
     /** 府庫分成比例（取自 EconomyWalletParams.saleTreasuryShare，0～1）。 */
     treasuryShare: number;
+    /** 市場交易稅率（0～1）；省略視為 0。NPC 掛單呼叫端傳 0（全額入府庫、不收稅）。 */
+    taxRate?: number;
 }
 
 export type MatchResult =
-    | { ok: true; listings: MarketListing[]; matched: MarketListing; price: number; batch: WalletDelta[]; treasuryPart: number; sellerPart: number }
+    | { ok: true; listings: MarketListing[]; matched: MarketListing; price: number; batch: WalletDelta[]; treasuryPart: number; sellerPart: number; taxPart: number }
     | { ok: false; reason: ListingRefuseReason };
 
 /**
@@ -97,11 +99,12 @@ export function matchListing(input: MatchInput): MatchResult {
         price,
         timestamp: input.timestamp,
         treasuryShare: input.treasuryShare,
+        taxRate: input.taxRate,
         itemLabel: `${target.itemId} × ${target.count}`,
     });
     if (!split.ok) return { ok: false, reason: 'bad-params' };
 
     const matched: MarketListing = { ...target, buyerId: input.buyerId, settledAt: input.settledSeason };
     const listings = input.listings.map((item, i) => (i === index ? matched : item));
-    return { ok: true, listings, matched, price, batch: split.batch, treasuryPart: split.treasuryPart, sellerPart: split.sellerPart };
+    return { ok: true, listings, matched, price, batch: split.batch, treasuryPart: split.treasuryPart, sellerPart: split.sellerPart, taxPart: split.taxPart };
 }

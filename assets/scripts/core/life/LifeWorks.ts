@@ -469,6 +469,9 @@ export function splitLifeSkillsSave(saved?: LifeSkillsSave): { exp: Record<strin
     let quota: PracticeQuotaState = emptyPracticeQuota();
     if (saved) {
         for (const k of Object.keys(saved)) {
+            const rowRaw = saved[k] as unknown;
+            // 壞資料（null、字串、陣列）不當機也不當成武將經驗，直接略過；作品帳本與練習次數鍵照舊處理
+            if (k !== LIFE_WORKS_SAVE_KEY && k !== PRACTICE_QUOTA_SAVE_KEY && (!rowRaw || typeof rowRaw !== 'object' || Array.isArray(rowRaw))) continue;
             if (k === LIFE_WORKS_SAVE_KEY) works = saved[k] as LifeWorksSnapshot;
             else if (k === PRACTICE_QUOTA_SAVE_KEY) quota = normalizePracticeQuota(saved[k]);
             else {
