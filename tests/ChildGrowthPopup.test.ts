@@ -7,6 +7,7 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { assert, TestSuite } from './TestRunner';
+import { isLobbyPanelOpen } from '../assets/scripts/ui/core/FullscreenPageGate';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 import {
     addChildInteraction,
@@ -280,6 +281,27 @@ export function createChildGrowthPopupSuite(): TestSuite {
         assert.isTrue(guarded.ctrl.isOpen);
         assert.equals(1, guarded.applied.length);
         assert.isFalse(await guarded.ctrl.refreshAvailability(), '待開請求只補一次');
+    });
+
+    suite.test('查詢期間玩家打開整頁（出征編制）：先不彈，整頁關掉後補開一次', async () => {
+        let checks = 0;
+        let sortieOpen = false;
+        const p = popupSetup([EVENT], { canOpen: () => { const ok = !sortieOpen; if (++checks === 1) sortieOpen = true; return ok; } });
+        await p.ctrl.mount();
+        assert.isFalse(await p.ctrl.open());
+        assert.isFalse(p.ctrl.isOpen);
+        assert.isFalse(await p.ctrl.refreshAvailability());
+        sortieOpen = false;
+        assert.isTrue(await p.ctrl.refreshAvailability());
+        assert.isTrue(p.ctrl.isOpen);
+    });
+
+    suite.test('大廳接線：開窗守衛看其他整頁與彈窗、排除自己；整頁都關了會補開', () => {
+        const src = readFileSync(join(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        assert.isTrue(src.includes("!isLobbyPanelOpen(this._overlayChildren().filter((c) => c.name !== 'ChildGrowthPopupHost'))"));
+        assert.isTrue(src.includes('if (!panelOpen) void this._childGrowthPopup?.refreshAvailability();'));
+        assert.isTrue(isLobbyPanelOpen([{ name: 'SortieSetupHost', activeInHierarchy: true }]));
+        assert.isFalse(isLobbyPanelOpen([{ name: 'SortieSetupHost', activeInHierarchy: false }, { name: 'LobbyHallHost', activeInHierarchy: true }]));
     });
 
     suite.test('選項入帳：點 A 呼叫 resolve 並 Toast 結果；還有下一件就接著顯示，沒有就收起', async () => {
