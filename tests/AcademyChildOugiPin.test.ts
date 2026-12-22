@@ -12,6 +12,7 @@ import {
     applyOugiFallback,
     finalAllocStateFor,
 } from '../assets/scripts/core/systems/nurture/AcademyFinalAllocApply';
+import { applyInheritedOugi, inheritedOugiLine, pickInheritedOugi } from '../assets/scripts/core/systems/nurture/AcademyInheritedOugi';
 import { createKnowledgeLedger, earnKnowledge } from '../assets/scripts/core/systems/nurture/AcademyKnowledgeLedger';
 
 function parent(id: string, gender: string): Record<string, unknown> {
@@ -65,6 +66,48 @@ export function createAcademyChildOugiPinSuite(): TestSuite {
         assert.equals('exclusive_skill', out.ougi.kind);
         assert.equals(false, out.ougiApplied);
         assert.isTrue(out.general.ultimateSlots![0].isUnlocked === undefined);
+    });
+
+    const par = (id: string, rarityTier: string, rebirthCount: number, n = 5): GeneralConfig => ({
+        id, name: id, rarityTier, rebirthCount,
+        ultimateSlots: Array.from({ length: n }, (_, i) => ({ slot: i + 1, ultimateId: `${id}-${i + 1}`, unlockReincarnation: i + 1, isExclusive: true })),
+    } as unknown as GeneralConfig);
+    const pickOf = (dad: GeneralConfig | undefined, mom: GeneralConfig | undefined, grade: 'S' | 'A' | 'B' = 'S', kid = realChild()) =>
+        pickInheritedOugi(kid, grade, (id) => (id === 'dad' ? dad : id === 'mom' ? mom : undefined));
+
+    suite.test('傳承：父母各有時取稀有度高的一方，即使另一方轉數較高', () => {
+        assert.equals('mom-1', pickOf(par('dad', 'epic', 5), par('mom', 'legendary', 1))!.ultimateId);
+        assert.equals('dad-1', pickOf(par('dad', 'legendary', 1), par('mom', 'epic', 5))!.ultimateId);
+    });
+
+    suite.test('傳承：同級取轉數要求較高的那招，父母對調結果相同；只傳父母已經開的', () => {
+        assert.equals('mom-3', pickOf(par('dad', 'legendary', 2), par('mom', 'legendary', 3))!.ultimateId);
+        assert.equals('dad-3', pickOf(par('dad', 'legendary', 3), par('mom', 'legendary', 2))!.ultimateId);
+    });
+
+    suite.test('傳承：父母都沒有、不在名冊、評級不到 A 都回 null（呼叫端改走固有技能）', () => {
+        assert.equals(null, pickOf(par('dad', 'legendary', 5, 0), par('mom', 'epic', 5, 0)));
+        assert.equals(null, pickOf(undefined, undefined));
+        assert.equals(null, pickOf(par('dad', 'legendary', 5), undefined, 'B'));
+        assert.equals('dad-5', pickOf(par('dad', 'legendary', 5), undefined, 'A')!.ultimateId);
+    });
+
+    suite.test('傳承：寫進 inheritedUltimates、不改原物件、同一次結業只傳一次；培育時已覺醒的那招改選下一招', () => {
+        const kid = realChild() as GeneralConfig & { inheritedUltimates?: Array<{ ultimateId: string; level: number; sourceParentUid: string }> };
+        const dad = par('dad', 'legendary', 2);
+        const out = applyInheritedOugi(kid, pickOf(dad, undefined, 'S', kid)!) as typeof kid;
+        assert.equals('dad-2', out.inheritedUltimates![0].ultimateId);
+        assert.equals('dad', out.inheritedUltimates![0].sourceParentUid);
+        assert.equals(1, out.inheritedUltimates![0].level);
+        assert.isTrue(kid.inheritedUltimates === undefined);
+        const restored = JSON.parse(JSON.stringify(out)) as GeneralConfig;
+        assert.equals(null, pickOf(dad, undefined, 'S', restored));
+        const awakened = { ...kid, inheritedUltimates: out.inheritedUltimates } as unknown as GeneralConfig;
+        assert.equals('dad-1', pickOf(dad, undefined, 'S', awakened)!.ultimateId);
+    });
+
+    suite.test('傳承文字：缺語系用繁中後備，不露鍵名', () => {
+        assert.equals('傳承貂蟬的奧義：閉月傾城', inheritedOugiLine('貂蟬', '閉月傾城', (k) => k));
     });
 
     return suite;

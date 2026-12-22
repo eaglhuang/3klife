@@ -17,6 +17,7 @@ import {
     ougiGrantTextOf,
     previewExclusiveGrant,
 } from '../assets/scripts/core/systems/nurture/AcademyFinalAllocApply';
+import { INHERITED_OUGI_TEXT_KEY } from '../assets/scripts/core/systems/nurture/AcademyInheritedOugi';
 import { createKnowledgeLedger } from '../assets/scripts/core/systems/nurture/AcademyKnowledgeLedger';
 import { grantNextExclusiveUltimate, isUltimateSlotUnlocked } from '../assets/scripts/core/systems/UltimateSlotUnlock';
 import reqOugi from '../i18n-requests/PROG-2-12508-ougi.json';
@@ -195,7 +196,7 @@ export function createAcademyOugiGrantSuite(): TestSuite {
 
     suite.test('新字串四語齊全：request 檔的鍵與 translations 的 zh-CN／en／ja 都對得上', () => {
         const reqKeys = (reqOugi.requests as Array<{ key: string }>).map((r) => r.key).sort();
-        assert.equals(JSON.stringify([...ACADEMY_OUGI_TEXT_I18N_KEYS].sort()), JSON.stringify(reqKeys));
+        assert.equals(JSON.stringify([...ACADEMY_OUGI_TEXT_I18N_KEYS, INHERITED_OUGI_TEXT_KEY].sort()), JSON.stringify(reqKeys));
         const tr = transOugi.translations as Record<string, Record<string, string>>;
         for (const lang of ['zh-CN', 'en', 'ja']) {
             for (const key of ACADEMY_OUGI_TEXT_I18N_KEYS) assert.isTrue(!!tr[lang][key], `${lang} 缺 ${key}`);
