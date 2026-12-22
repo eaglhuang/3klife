@@ -68,9 +68,9 @@ const NO_FX: AcademySessionFxView = {
 };
 
 /** 橫屏 1600×900 設計座標（scale 1），沒有安全區 */
-function screenOf(extra: AcademySessionExtra, fx: Partial<AcademySessionFxView> = {}) {
+function screenOf(extra: AcademySessionExtra, fx: Partial<Omit<AcademySessionFxView, 'valueOf'>> = {}, valueOf: AcademySessionFxView['valueOf'] = NO_FX.valueOf) {
     const view = academySessionPageView(inputOf(extra), NO_LOOKUP);
-    return academySessionScreen(1600, 900, view, undefined, { ...NO_FX, ...fx });
+    return academySessionScreen(1600, 900, view, undefined, { ...NO_FX, ...fx, valueOf });
 }
 
 const texts = (items: UxItem[]): UxText[] => items.filter((i): i is UxText => i.k === 'text');
@@ -101,11 +101,11 @@ export function createAcademySessionPageFxSuite(): TestSuite {
 
     suite.test('數字條：課程卡的大數字用 fx.valueOf（動畫中是增加前的值）', () => {
         const extra = extraOf({ trainDeltas: [{ stat: 'str', text: '+3' }] }, { str: 53 });
-        const shown = screenOf(extra, { valueOf: (stat, after) => (stat === 'str' ? 50 : after) });
+        const shown = screenOf(extra, {}, (stat, after) => (stat === 'str' ? 50 : after));
         const all = texts(shown.items).map((t) => t.text);
         assert.isTrue(all.includes('50'), '畫面顯示 50');
         assert.isFalse(all.includes('53'), '動畫中不顯示最終值');
-        const done = screenOf(extra, { valueOf: (_s, after) => after });
+        const done = screenOf(extra, {}, (_s, after) => after);
         assert.isTrue(texts(done.items).map((t) => t.text).includes('53'), '動畫後回到真實值');
     });
 
@@ -160,7 +160,7 @@ export function createAcademySessionPageFxSuite(): TestSuite {
         const s = screenOf(extraOf({ entries } as Partial<AcademySessionExtra>));
         const btns = buttons(s.items).filter((b) => b.name.startsWith('SessionEntry'));
         assert.equals(4, btns.length);
-        for (const b of btns) assert.isFalse(b.label.includes('…'), `${b.label} 不截字`);
+        for (const b of btns) assert.isFalse(b.label!.includes('…'), `${b.label} 不截字`);
         const summer = btns.find((b) => b.action === 'summer')!;
         assert.equals('夏訓進行中，還剩 3 回合', summer.label);
         assert.isTrue(summer.w > 400, '兩欄：格寬變寬');
