@@ -9,6 +9,9 @@
  * - 季名取既有「春季／夏季／秋季／冬季」字串。
  * - 城池歸屬（PROG-2-12627）：由存檔的玩家 id 與已過季數重算，不存檔。掛上時、重進大廳時、沒播演出的季都同步給地圖；
  *   播演出的季只先同步到上一季，這一季的換主留給演出逐城播。
+ * - 資訊卡「近三季大事」（PROG-2-12646）：重開時由季事件重算近三季（S／A／B 級，傳聞不收）；播演出的季演完才併入，
+ *   沒播的季立即併入。大勢外交（交易／送禮／會盟）只在 worldDiplomacy 旗標開時收，且只能取目前事件總線裡還在的，重開後可能缺。
+ *   restoreOwners 關時，重開、重進大廳與沒播演出的季都不列易主／叛變（地圖沒換色）。
  * - 「自動演出」開關關閉時照常推進世界與傳聞，只是不開演出（SeasonAutoShowPref）。
  */
 import { JsonAsset, resources } from 'cc';
@@ -27,6 +30,7 @@ import { diplomacyShowEvents, type DiplomacyWorldEvent } from '../../core/world/
 import { setParadeAboutYou } from '../../core/world/ParadeAboutYou';
 import { PLAYER_OWNER_ID } from '../../core/systems/HallMapOwnership';
 import { relationTier, type NationState } from '../../core/systems/RivalNations';
+import { RECENT_EVENT_SEASONS, recordsFromGraded, type CityEventRecord } from '../../core/world/CityRecentEvents';
 import { isSeasonAutoShowOn } from './SeasonAutoShowPref';
 import type { WorldMapEntry } from './WorldMapEntry';
 import { tr } from './anim/WorldMapI18n';
@@ -180,9 +184,19 @@ function buildSeasonSink(
         });
         // 補算到上一季（不播演出）；結果由玩家 id 與季數決定，和一路玩下來相同
         const elapsed = session.seasonsElapsed ?? 0;
-        if (elapsed > 0) cycle.step(elapsed - 1);
-        let cityNation = cycle.state.cityNation;
+        const dipOn = worldDiplomacyOn(tuning);
         const restore = restoreOwnersOn(tuning);
+        // 不還原歸屬時，地圖以存檔為準：沒在地圖上演過的易主不能寫進資訊卡，否則文字和州色互相矛盾
+        const mapVisible = (rs: CityEventRecord[]): CityEventRecord[] => (restore ? rs : rs.filter((x) => x.kind !== 'captured' && x.kind !== 'defection'));
+        // 逐季補算（結果與一次補算相同），近三季的大事順便留下給資訊卡
+        let records: CityEventRecord[] = [];
+        let current: number | null = elapsed > 0 ? elapsed - 1 : null;
+        for (let s = 0; s < elapsed; s++) {
+            const st = cycle.step(s);
+            if (s >= elapsed - RECENT_EVENT_SEASONS) records = records.concat(recordsFromGraded(st.graded, s, dipOn));
+        }
+        records = mapVisible(records);
+        let cityNation = cycle.state.cityNation;
         const syncOwners = (owners = cityNation): void => {
             if (!restore) return;
             // 地圖入口失效時不能連累本季演出與後面每一季
@@ -192,12 +206,33 @@ function buildSeasonSink(
                 console.warn('[SeasonCycleMount] 同步城池歸屬失敗，略過這次', e);
             }
         };
+        const pushEvents = (): void => {
+            try {
+                entryOf().setCityRecentEvents(records, current);
+            } catch (e) {
+                console.warn('[SeasonCycleMount] 更新近三季大事失敗，略過這次', e);
+            }
+        };
+        const reveal = (recs: CityEventRecord[], season: number): void => {
+            current = season;
+            records = records.concat(recs).filter((r) => r.season > season - RECENT_EVENT_SEASONS);
+            pushEvents();
+        };
+        // 播演出的季：演完（或下一季開始、重進大廳重算）才公開本季大事，避免資訊卡提前劇透
+        let pendingReveal: (() => void) | null = null;
         const credibility: CredibilityParams = parseCredibilityParams(grading);
         const rumor: RumorParams = parseRumorParams(grading);
         const worldGeo = createWorldGeo(geo);
         const hops: HopsFinder = hopsFromWorldGeo(worldGeo);
         const seat = session.playerHallMapSeat;
         const homeCityIds = world.cities.filter((c) => c.province === seat).map((c) => c.id);
+        if (dipOn && session.peekWorldEvents) {
+            const evs = session.peekWorldEvents();
+            for (let s = Math.max(0, elapsed - RECENT_EVENT_SEASONS); s < elapsed; s++) {
+                const dip = diplomacyShowEvents(evs.filter((e) => e.season === s + 1), (n) => worldGeo.seatCityOf(n), homeCityIds[0]);
+                records = records.concat(recordsFromGraded(dip, s, true));
+            }
+        }
         const factionOf: Record<string, string> = {};
         const generalList: { id: string; faction?: string }[] = (generals as { id: string; faction?: string }[] | null) ?? [];
         for (const g of generalList) {
@@ -211,6 +246,8 @@ function buildSeasonSink(
         const sink = createSeasonCycleSink(cycle, (step) => {
             held?.();
             held = null;
+            pendingReveal?.();
+            pendingReveal = null;
             syncOwners();
             cityNation = step.state.cityNation;
             // 耳目每季重新推導：結義會隨玩家行動變動
@@ -231,8 +268,14 @@ function buildSeasonSink(
                 setParadeAboutYou(aboutYouFirstOn(tuning)
                     ? { playerLordId: PLAYER_OWNER_ID, playerCityIds: homeCityIds, allyIds: idsOf('ally'), rivalIds: idsOf('nemesis') }
                     : null);
-                const shown = canShow() && showStep(entryOf(), tuning as SeasonShowStageTuning, { ...step, graded }, feed.rumorRecords, feed.revealed);
-                if (!shown) syncOwners();
+                const recs = recordsFromGraded(graded, step.seasonIndex, dipOn);
+                let done = false;
+                const stage = entryOf();
+                // 演出途中重進大廳會換新地圖，新地圖沒演過本季易主
+                const publish = (): void => { if (!done) { done = true; reveal(entryOf() === stage ? recs : mapVisible(recs), step.seasonIndex); } };
+                const shown = canShow() && showStep(entryOf(), tuning as SeasonShowStageTuning, { ...step, graded }, feed.rumorRecords, feed.revealed, publish);
+                if (shown) pendingReveal = publish;
+                else { syncOwners(); reveal(mapVisible(recs), step.seasonIndex); }
             };
             if (!onWorldReport || !session.peekWorldEvents || !worldDiplomacyOn(tuning)) {
                 show(step.graded);
@@ -245,7 +288,7 @@ function buildSeasonSink(
             };
             held = release;
         });
-        return { sink, seasons: () => cycle.nextSeason, sync: syncOwners };
+        return { sink, seasons: () => cycle.nextSeason, sync: () => { syncOwners(); records = mapVisible(records); pushEvents(); } };
     });
 }
 
@@ -256,10 +299,11 @@ function showStep(
     step: SeasonCycleStep,
     rumorRecords: RumorRecord[],
     revealed: RevealedRumor[],
+    onFinish?: () => void,
 ): boolean {
     if ((!forceShow && !isSeasonAutoShowOn()) || (step.graded.length === 0 && revealed.length === 0)) return false;
     return !!entry.openSeasonShow(
         toShowScriptInput({ tuning, rumorRecords, revealed }, step),
-        { seasonLabel: seasonNameOf(step.seasonIndex), seasonIndex: step.seasonIndex },
+        { seasonLabel: seasonNameOf(step.seasonIndex), seasonIndex: step.seasonIndex, ...(onFinish ? { onFinish } : {}) },
     );
 }

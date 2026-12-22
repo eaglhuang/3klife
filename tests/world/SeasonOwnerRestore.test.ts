@@ -34,6 +34,8 @@ class FakeMap {
         }
         return {};
     }
+    events: readonly { kind: string; season: number }[] = [];
+    setCityRecentEvents(records: readonly { kind: string; season: number }[]): void { this.events = records; }
     syncCityOwners(owners: Record<string, string>): void {
         this.forced = { ...owners };
     }
@@ -212,6 +214,24 @@ export function createSeasonOwnerRestoreSuite(): TestSuite {
         aboutYouFirst = false;
         await play(1);
         assert.isTrue(getParadeAboutYou() === null);
+    });
+
+    it('近三季大事：還原開時重開列得出易主；旗標關時沒在地圖上演過的易主不列', async () => {
+        const reopen = async (): Promise<FakeMap> => {
+            const mod = boot();
+            const map = new FakeMap();
+            const session = new FakeSession('clan-a', 20);
+            mod.mountSeasonAutoShow(session, map, undefined, () => false);
+            await settle();
+            for (let i = 0; i < 3; i++) session.advance();
+            return map;
+        };
+        const owned = (m: FakeMap): number => m.events.filter((e) => e.kind === 'captured' || e.kind === 'defection').length;
+        const on = await reopen();
+        assert.isTrue(owned(on) > 0, '測試資料要真的有易主');
+        assert.isTrue(on.events.every((e) => e.season > 19), '只留近三季');
+        restoreOwners = undefined;
+        assert.equals(0, owned(await reopen()));
     });
 
     return suite;

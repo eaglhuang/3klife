@@ -1,0 +1,14 @@
+{
+  "task": "PROG-2-12646",
+  "requests": [
+    { "key": "world.map.card.ev.title", "zhTW": "近三季大事", "screen": "world-map", "maxWidth": 8, "note": "大地圖城池資訊卡段落標題" },
+    { "key": "world.map.card.ev.player", "zhTW": "你", "screen": "world-map", "maxWidth": 2, "note": "大事裡的玩家自己" },
+    { "key": "world.map.card.ev.captured", "zhTW": "{1}自{2}手中奪得", "screen": "world-map", "maxWidth": 14, "note": "前面會接季別「去年秋：」；1 新主、2 原主" },
+    { "key": "world.map.card.ev.defection", "zhTW": "倒向{1}（原屬{2}）", "screen": "world-map", "maxWidth": 14, "note": "1 新主、2 原主" },
+    { "key": "world.map.card.ev.alliance", "zhTW": "{1}與{2}結盟", "screen": "world-map", "maxWidth": 14, "note": "" },
+    { "key": "world.map.card.ev.trade", "zhTW": "{1}與{2}通商", "screen": "world-map", "maxWidth": 14, "note": "" },
+    { "key": "world.map.card.ev.gift", "zhTW": "{1}贈禮予{2}", "screen": "world-map", "maxWidth": 14, "note": "1 送禮方、2 受禮方" },
+    { "key": "world.map.card.ev.diplomacy", "zhTW": "{1}與{2}修好", "screen": "world-map", "maxWidth": 14, "note": "" },
+    { "key": "world.map.card.ev.summit", "zhTW": "{1}與{2}會盟", "screen": "world-map", "maxWidth": 14, "note": "" }
+  ]
+}
