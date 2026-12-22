@@ -35,6 +35,13 @@
       "screen": "academy-graduation-result",
       "maxWidth": 18,
       "note": "學府期末加點畫面：孩子結業傳承父母一招專屬奧義。{parent} 為父或母的名字，{name} 為奧義名稱。"
+    },
+    {
+      "key": "ui.academy.finalalloc.ougi.points",
+      "zhTW": "奧義已練到頂，獲得學識點 {points}",
+      "screen": "academy-graduation-result",
+      "maxWidth": 18,
+      "note": "學府期末加點畫面：專屬奧義全開，升級不會讓傷害變強，改送學識點。{points} 為點數。"
     }
   ]
 }

@@ -465,6 +465,8 @@ export interface GeneralConfig {
   /** 戰法經驗值（戰法 id → 經驗）：轉蛋重複抽到已持有的戰法時累積（PROG-2-1168） */
   tacticExp?: Record<string, number>;
   ultimateSlots?: GeneralUltimateSlotConfig[];
+  /** 孩子從父母傳承來的奧義（既有存檔資料，這裡只補型別）；舊存檔沒有視為空 */
+  inheritedUltimates?: import('../systems/ChildUltimateAwaken').InheritedUltimate[];
   /** 五階血脈傳承奧義的點亮狀態（PROG-2-0737）；缺欄位時讀取端以 normalizeUltimateState 補成初始值 */
   bloodlineUltimate?: { stageCap?: number; stageCurrent?: number };
   /** 升星累積的同名卡張數（裁決 11/09 第 8 題）；星級就是 bloodlineUltimate.stageCap */
