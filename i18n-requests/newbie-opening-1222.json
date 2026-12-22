@@ -1,0 +1,19 @@
+{
+  "task": "fix/newbie-opening-1222",
+  "requests": [
+    {
+      "key": "copy.letter.opening.button",
+      "zhTW": "翻開下一頁",
+      "screen": "opening-letter",
+      "maxWidth": 8,
+      "note": "改既有鍵的字。開場信的按鈕原本寫「啟動宿命轉蛋」，但按下後實際是選地區、選出身、六名將登場，最後才是轉蛋，玩家會以為被騙。改成中性字；「啟動宿命轉蛋」留給六名將那一頁（那頁按鈕已是「前往宿命轉蛋」）。四語都要改：zh-CN「翻开下一页」、en 例如「Turn the page」、ja 例如「次のページへ」。程式照舊讀這個鍵，管理員改主檔後就生效。"
+    },
+    {
+      "key": "copy.letter.opening.body",
+      "zhTW": "（結尾那句「就按下：啟動宿命轉蛋。」改成「就按下：翻開下一頁。」，其餘不動）",
+      "screen": "opening-letter",
+      "maxWidth": 0,
+      "note": "信的結尾句要跟按鈕字對上，否則信說按「啟動宿命轉蛋」、按鈕卻寫別的。只改最後這一句，四語同步；信內文其他段落不動。"
+    }
+  ]
+}
