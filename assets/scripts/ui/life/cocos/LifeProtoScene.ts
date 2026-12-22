@@ -66,7 +66,8 @@ import { buildSnapshot, defaultStatesFromRoster } from '../../../core/life/LifeS
 import { DEFAULT_GENERIC_SCENE_LINES, DEFAULT_SKILL_SCENE_LINES, pickSceneLine } from '../../../core/life/LifeSceneLines';
 import type { LineGender } from '../../../core/life/LifeSceneLines';
 import { services } from '../../../core/managers/ServiceLoader';
-import { buildLineBubblePayload, emitLineBubble, STREET_REACTION_SFX } from '../StreetBubbleEvents';
+import { buildLineBubblePayload, emitLineBubble, hasLineBubbleListener, shouldDrawFallbackBubble, STREET_REACTION_SFX } from '../StreetBubbleEvents';
+import { showLifeHeadBubble } from './LifeHeadBubble';
 import { isApiFail } from '../../../shared/api/ApiProtocol';
 import type { WalletBalanceResult } from '../../../shared/api/ApiCommands';
 import type { EncounterSilverPort } from '../../../core/life/LifeEncounterSettlement';
@@ -202,6 +203,8 @@ import shopEntryJson from '../../../../resources/data/life-shop-entry.json';
 import venueSlotsJson from '../../../../resources/data/life-venue-slots.json';
 import { LifeVenueFigureLayer, type VenueFigureEntry } from './LifeVenueFigureLayer';
 import { pickVenueFigurePath } from '../LifeVenueFigureArt';
+import { venueCommands } from '../LifeVenueCommand';
+import { syncCommandMarker } from './LifeCommandMarker';
 import type { VenueSlotsFile } from '../LifeVenueSlots';
 import { friendshipTierOf } from '../../../core/services/FriendshipService';
 import type { FriendshipActionAppliedPayload } from '../../../core/systems/FriendshipActionEngine';
@@ -910,7 +913,7 @@ export class LifeProtoScene extends Component {
         const slot = slotOfSeq(this.slotSeq);
         const byScene: Record<string, Actor[]> = {};
         for (const a of this.actors) {
-            const sceneId = snap.choices[a.id]?.sceneId ?? this.cfg.venues[0];
+            const sceneId = venueCommands.venueOf(a.id) ?? snap.choices[a.id]?.sceneId ?? this.cfg.venues[0];
             const cell = cellOf(this.layout, sceneId) ?? this.layout.cells[0];
             const sid = cell.sceneId;
             (byScene[sid] = byScene[sid] ?? []).push(a);
@@ -933,6 +936,7 @@ export class LifeProtoScene extends Component {
                 const act = activityOf(this.cfg, sid, slot);
                 if (a.arrived) this.setActivity(a, act);
                 else this.setActivity(a, null);
+                syncCommandMarker(a.view.root, venueCommands.venueOf(a.id) !== null, this.layout.headH);
             });
         }
         this.refreshPairs();
@@ -975,7 +979,7 @@ export class LifeProtoScene extends Component {
             name: this.nameOf(a.id),
             faction: this.lifeData.roster.generals.find((g) => g.id === a.id)?.faction
                 ?? this.opts.roster?.lifeRoster.find((g) => g.id === a.id)?.faction ?? '',
-            sceneId: snap?.choices[a.id]?.sceneId ?? a.sceneId,
+            sceneId: venueCommands.venueOf(a.id) ?? snap?.choices[a.id]?.sceneId ?? a.sceneId,
             activityId: symbolOf(activityOf(this.cfg, a.sceneId, slotOfSeq(this.slotSeq))),
             nextSceneId: next?.choices[a.id]?.sceneId,
         })), this.opts.find);
@@ -1689,7 +1693,11 @@ export class LifeProtoScene extends Component {
         // 同時：頭上泡泡（事件匯流，街上 overlay 開著才看得到）＋原本的 toast＋反應音效
         const say = (who: Actor, line: string) => {
             services().event.emit('SHOW_TOAST', { message: `${this.nameOf(who.id)}：${line}`, duration: 2.5 });
-            emitLineBubble(buildLineBubblePayload(who.id, line, { sfx: STREET_REACTION_SFX }));
+            const payload = buildLineBubblePayload(who.id, line, { sfx: STREET_REACTION_SFX });
+            const hasReceiver = hasLineBubbleListener();
+            emitLineBubble(payload);
+            // 街上沒開（沒有 StreetQHeadProto 接收）時，直接畫在武將頭上；toast 已照常顯示
+            if (shouldDrawFallbackBubble(hasReceiver, payload)) showLifeHeadBubble(who.view.root, who.id, line, this.layout.headH + 4);
         };
         const n = this.chatTaps.get(a.id) ?? 0;
         const home = () => { a.walker.x = this.grabOrigin.x; a.walker.y = this.grabOrigin.y; a.view.root.setPosition(a.walker.x, a.walker.y, 0); };
@@ -1721,6 +1729,8 @@ export class LifeProtoScene extends Component {
                 const enterKey = (lifeGrabTargetsJson as { venues: Record<string, { lineIds: { enter: string } }> }).venues[o.venueId]?.lineIds.enter ?? 'life.grab.venue.enter';
                 const line = this.grabLine(a, grabLineSituation(o), this.tr(enterKey, '進去看看。')) ?? '';
                 say(a, line);
+                venueCommands.assign(a.id, o.venueId);
+                this.applySnapshot(false);
                 this.openVenueChoice(a, o.venueId);
                 return;
             }
@@ -1729,6 +1739,8 @@ export class LifeProtoScene extends Component {
                 const other = this.actors.find((t) => t.id === o.occupantId);
                 say(a, this.tr('life.grab.venue.meet', '咦，你也在這兒。'));
                 if (other) this.flashActor(other);
+                venueCommands.assign(a.id, o.venueId);
+                this.applySnapshot(false);
                 return;
             }
             case 'item_look':
@@ -1833,6 +1845,7 @@ export class LifeProtoScene extends Component {
     }
 
     private recompute(manual: boolean, seasonChanged = false): void {
+        venueCommands.clear(); // 換時段：玩家指令到期
         this.snapshot = buildSnapshot({
             data: this.lifeData, quarter: this.quarter, slotSeq: this.slotSeq, states: this.states, previous: this.snapshot,
         });

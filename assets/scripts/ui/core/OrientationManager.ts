@@ -1,7 +1,7 @@
 // @spec-source → docs/遊戲規格文件/系統規格書/直屏橫屏切換與區域版面規格書.md (§4.1 方向管理器)
 import { Canvas, Director, director, sys, view } from 'cc';
 import { computeSafeInsets } from '../../shared/cutin/cutinSupport';
-import { pickResolutionPolicy } from './AdaptiveResolution';
+import { noteAppliedResolutionPolicy, pickResolutionPolicy } from './AdaptiveResolution';
 import { ORIENTATION_PREF_KEY, OrientationController, type OrientationEnv } from './OrientationCore';
 import type { Orientation } from './OrientationRegions';
 import { OrientationSceneReloader, setActiveSceneReloader } from './OrientationSceneReload';
@@ -80,7 +80,9 @@ function createCocosEnv(): OrientationEnv {
         },
         getSafeInsets: () => computeSafeInsets(view.getVisibleSize(), sys.getSafeAreaRect?.() ?? null),
         applyDesign: (w, h, frameW, frameH) => {
-            view.setDesignResolutionSize(w, h, pickResolutionPolicy(frameW, frameH, w, h));
+            const policy = pickResolutionPolicy(frameW, frameH, w, h);
+            noteAppliedResolutionPolicy(policy); // 先記再套：套用時會觸發 canvas-resize，快取要已經是新值
+            view.setDesignResolutionSize(w, h, policy);
         },
         loadPref,
         savePref,

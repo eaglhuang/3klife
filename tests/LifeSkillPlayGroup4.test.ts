@@ -44,12 +44,12 @@ function poetryLazyBot(i: SkillPlayInstance): void {
     if (tiles[0]) i.press(tiles[0].id, true);
 }
 
-/** 卜卦：先翻完三張，再依加總的吉凶選答案（牌面吉＝good） */
+/** 卜卦：先翻完三張，帶「反」的牌自己對調，再依加總的吉凶選答案 */
 function divinationBot(i: SkillPlayInstance): void {
     const parts = i.view().parts.filter((p) => /^card\d$/.test(p.id));
     const hidden = parts.find((p) => p.tint === 'none');
     if (hidden) { i.press(hidden.id, true); return; }
-    const net = parts.reduce((s, p) => s + (p.tint === 'good' ? 1 : -1), 0);
+    const net = parts.reduce((s, p) => s + (p.tint === 'good' ? 1 : -1) * ((p.text ?? '').startsWith('反') ? -1 : 1), 0);
     i.press(net > 0 ? 'good' : 'bad', true);
 }
 
@@ -202,6 +202,21 @@ export function createLifeSkillPlayGroup4Suite(): TestSuite {
         assert.equals(0, inst.view().parts.filter((p) => /^card\d$/.test(p.id) && p.tint !== 'none').length, '開局全蓋');
         const glowVisible = inst.view().parts.find((p) => p.id === 'glow')!.visible;
         assert.isFalse(!!glowVisible, '開局沒有金光');
+    });
+
+    suite.test('卜卦：不看畫面亂點，過關不到兩成', () => {
+        const rng = makeRng('divination-spam');
+        const ids = findSkillPlay('divination')!.def.controls.map((c) => c.id);
+        let pass = 0;
+        for (let k = 0; k < 300; k++) {
+            const inst = mk('divination', `divination-spam-${k}`);
+            for (let n = 0; n < 4000 && !inst.finished(); n++) {
+                if (n % 15 === 0) inst.press(ids[Math.floor(rng() * ids.length)], true);
+                inst.tick(0.02);
+            }
+            if (inst.result()?.outcome !== 'fail') pass += 1;
+        }
+        assert.isTrue(pass <= 60, `亂點 300 局過關 ${pass} 局`);
     });
 
     suite.test('猜燈謎：開局只有 4 盞燈，答錯後多掛黑燈；答對題號推進', () => {

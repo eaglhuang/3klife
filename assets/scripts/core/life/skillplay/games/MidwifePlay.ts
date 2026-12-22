@@ -5,10 +5,11 @@
  * 漏拍或按錯會讓緊張度上升；按對會安撫產婦。緊張度滿了就失敗。十二拍中按對十拍以上成功。
  * 專屬變化：每局隨機節奏（慢／中／快），第六拍之後節拍會突然變快。
  */
+import tuning from '../../../../../resources/data/skill-play-midwife.json';
 import type { ArtPart, PartState, PlayControl, PlayResult, PlayView, SkillPlayDef, SkillPlayEntry, SkillPlayInstance } from '../SkillPlayTypes';
 
 export const MID_BEATS = 12;
-export const MID_WINDOW = 0.25;
+export const MID_WINDOW: number = tuning.window;
 const MID_BEAT_TIMEOUT = 40;
 const SURGE_AT = 6;
 const SURGE_MUL = 0.7;
@@ -98,8 +99,8 @@ class MidwifeInstance implements SkillPlayInstance {
 
     private finish(why: string): void {
         let outcome: PlayResult['outcome'] = 'fail';
-        if (why === 'end') outcome = this.hits >= 10 ? 'success' : this.hits >= 7 ? 'draw' : 'fail';
-        else if (why === 'timeout') outcome = this.hits >= 10 ? 'draw' : 'fail';
+        if (why === 'end') outcome = this.hits >= tuning.successHits ? 'success' : this.hits >= tuning.drawHits ? 'draw' : 'fail';
+        else if (why === 'timeout') outcome = this.hits >= tuning.successHits ? 'draw' : 'fail';
         this.done = { outcome, bonusRatio: Math.min(1, this.hits / MID_BEATS), endedBy: why };
     }
 

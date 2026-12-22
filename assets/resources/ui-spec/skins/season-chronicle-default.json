@@ -118,6 +118,49 @@
         20
       ],
       "allowAutoAtlas": true
+    },
+    "season.chronicle.portrait.label.title": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 40,
+      "lineHeight": 56,
+      "color": "textOnParchment",
+      "overflow": "CLAMP",
+      "isBold": true
+    },
+    "season.chronicle.portrait.label.heading": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 38,
+      "lineHeight": 50,
+      "color": "textOnParchment",
+      "overflow": "CLAMP",
+      "isBold": true
+    },
+    "season.chronicle.portrait.label.body": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 34,
+      "lineHeight": 46,
+      "color": "textOnParchment",
+      "overflow": "CLAMP"
+    },
+    "season.chronicle.portrait.label.note": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 30,
+      "lineHeight": 40,
+      "color": "textOnParchmentMuted",
+      "overflow": "CLAMP"
+    },
+    "season.chronicle.portrait.label.button": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 34,
+      "lineHeight": 42,
+      "color": "textOnParchment",
+      "overflow": "CLAMP",
+      "isBold": true
     }
   }
 }
