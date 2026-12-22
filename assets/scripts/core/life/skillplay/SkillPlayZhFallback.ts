@@ -62,6 +62,7 @@ const ZH: Record<string, string> = {
     "life.play.carving2.status": "完整度 {0}%",
     "life.play.carving2.twist.soft": "木料軟，木紋帶得慢",
     "life.play.carving2.twist.hard": "木料有硬紋，刀會被猛帶偏",
+    "life.play.divination.hint2": "翻開三張卦牌，帶「反」的吉凶要對調，再看吉多還是凶多。五卦都解對才算成功。",
     "life.play.jade2.name": "琢玉去料",
     "life.play.jade2.hint": "點綠色雜質逐一磨掉，白色玉心紋路不能碰，碰到會裂。",
     "life.play.jade2.status": "剩餘雜質 {0}　裂痕 {1}/2",
