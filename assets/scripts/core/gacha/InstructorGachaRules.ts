@@ -2,7 +2,7 @@
 /**
  * InstructorGachaRules — 教官卡抽卡規則模型（純函式，不依賴 cc、不碰存檔）。
  *
- * 所有數值來自 instructor-gacha-rules.json（目前為待PM定價的占位值）。
+ * 所有數值來自 instructor-gacha-rules.json（一抽 150 靈玉等已定案；機率與碎片數仍待PM定價）。
  * 靈玉餘額、教官券數以參數傳入；本檔不讀不寫存檔欄位。亂數以注入的 rng() 取得（0 <= x < 1），方便重現。
  */
 import type { InstructorCardEntry, InstructorRarity } from './InstructorCardCatalog';

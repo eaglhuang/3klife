@@ -1,7 +1,7 @@
 {
   "schema": "instructor-gacha-rules.v1",
   "pendingPricing": true,
-  "pendingPricingNote": "待PM定價：所有數字都是占位值，不是定案。使用者只裁定規則（券優先靈玉補、天井 50、重複升星、滿星轉碎片、靈玉只買抽數、機率公開）。",
+  "pendingPricingNote": "已定案：一抽 150 靈玉（玩家原本的 gems 錢包）、天井 50、券優先靈玉補、重複升星至 5、滿星轉碎片、靈玉只買抽數。仍待PM定價：各稀有度機率與滿星碎片數、碎片升星價格（shardsToUpgrade＝null）。",
   "pool": "instructor",
   "pullCount": { "single": 1, "ten": 10 },
   "cost": {
