@@ -2467,7 +2467,7 @@ export class BattleUIBridge {
       };
       const names = {
         general: (id: string) => (pg && id === pg.id ? pg.name : id),
-        item: (id: string) => resolveItemDisplayName(id, t, itemDefOf(id)?.name ?? (id === 'mentorTickets' ? '連線券' : null)),
+        item: (id: string) => resolveItemDisplayName(id, t, itemDefOf(id)?.name ?? (id === 'mentorTickets' ? '教官券' : null)),
       };
       // 沒有功業資料的武將沒有可入帳的成長，經驗列不顯示
       const before = this._careerEpBefore;
@@ -2708,9 +2708,9 @@ export class BattleUIBridge {
         for (const line of lossLines) this.appendLog(line);
         this.ctx.resultPopup?.appendDetails?.(lossLines);
       }
-      // 第一場仗連線券（PROG-2-12389）：與開局券湊成一次十連，告訴玩家可以去教官池
+      // 第一場仗教官券（PROG-2-12389）：與開局券湊成一次十連，告訴玩家可以去教官池
       if ((settlement.firstBattleTickets ?? 0) > 0) {
-        const ticketLine = hlTranslate('battle.result.firstBattleTickets', '連線券 ×{0}，可以去教官池十連', settlement.firstBattleTickets ?? 0);
+        const ticketLine = hlTranslate('battle.result.firstBattleTickets', '教官券 ×{0}，可以去教官池十連', settlement.firstBattleTickets ?? 0);
         this.appendLog(ticketLine);
         this.ctx.resultPopup?.appendDetails?.([ticketLine]);
       }
