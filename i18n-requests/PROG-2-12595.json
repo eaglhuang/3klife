@@ -1,0 +1,19 @@
+{
+  "task": "PROG-2-12595",
+  "requests": [
+    {
+      "key": "ui.academy.help.event.title",
+      "zhTW": "季事件說明",
+      "screen": "academy-event",
+      "maxWidth": 6,
+      "note": "學府季事件三選項彈窗「？說明鈕」面板標題。"
+    },
+    {
+      "key": "ui.academy.help.event.body",
+      "zhTW": "每季一次的事件，三個選項各有效果圖示與數字。點選項即結算，沒有確認鈕。箭頭向上為提升，向下為減少。",
+      "screen": "academy-event",
+      "maxWidth": 60,
+      "note": "季事件彈窗說明內文，取代畫面上的長段文字。"
+    }
+  ]
+}

@@ -50,7 +50,8 @@ function buttons(f: UxFrame, out: UxItem[], r: UxRect, view: BattleResultView, t
         { name: 'BtnResultReport', action: 'report', label: t('ui.bresult.btn.report'), gold: false, weight: 0.7 },
     ];
     const retry = { name: 'BtnResultRetry', action: 'retry', label: t('ui.bresult.btn.retry'), gold: lose, disabled: !view.replayAllowed, weight: 1 };
-    const lobby = { name: 'BtnResultLobby', action: 'lobby', label: t('ui.bresult.btn.lobby'), gold: !lose, weight: 1.3 };
+    // 打贏的回大廳寫「繼續」；沒打贏寫「回大廳整備」（大廳可調整編隊，沒有直達編隊的路徑）
+    const lobby = { name: 'BtnResultLobby', action: 'lobby', label: t(lose ? 'ui.bresult.btn.prepare' : 'ui.bresult.btn.continue'), gold: !lose, weight: 1.3 };
     if (view.replayAllowed) list.push(...(lose ? [lobby, { ...retry, weight: 1.3 }] : [retry, lobby]));
     else list.push({ ...lobby, gold: true });
     const total = list.reduce((s, b) => s + b.weight, 0);
@@ -88,16 +89,16 @@ function expRows(out: UxItem[], view: BattleResultView, r: UxRect, rowH: number,
 
 /** 首功武將卡高度：兩行字（名字、勝因句換行）加上下留白 */
 function causeHeight(view: BattleResultView, w: number, size: number): number {
-    if (!view.firstHead) return 0;
-    return 8 + size * 1.3 + paragraphHeight(view.cause ?? '', w - 20, size) + 8;
+    if (!view.cardHead) return 0;
+    return 8 + size * 1.3 + paragraphHeight(view.cardLine ?? '', w - 20, size) + 8;
 }
 
-/** 首功武將卡：一個框，上行首功武將名字，下行勝因句 */
+/** 勝因卡：一個框，上行卡頭（首功武將名字，或「這場的勝因」），下行一句主因 */
 function causeCard(out: UxItem[], view: BattleResultView, r: UxRect, size: number): void {
     out.push({ k: 'box', style: 'rowOn', x: r.x, y: r.y, w: r.w, h: r.h });
     const head = size * 1.3;
-    out.push({ k: 'text', text: view.firstHead ?? '', size, bold: true, color: 'hi', x: r.x + 10, y: r.y + 8, w: r.w - 20, h: head });
-    out.push({ k: 'text', text: view.cause ?? '', size, color: 'cream', wrap: true, x: r.x + 10, y: r.y + 8 + head, w: r.w - 20, h: r.h - 16 - head });
+    out.push({ k: 'text', text: view.cardHead ?? '', size, bold: true, color: 'hi', x: r.x + 10, y: r.y + 8, w: r.w - 20, h: head });
+    out.push({ k: 'text', text: view.cardLine ?? '', size, color: 'cream', wrap: true, x: r.x + 10, y: r.y + 8 + head, w: r.w - 20, h: r.h - 16 - head });
 }
 
 function rewardCells(out: UxItem[], rewards: readonly ResultRewardView[], r: UxRect, p: boolean): void {
@@ -168,7 +169,7 @@ function mainPortrait(f: UxFrame, out: UxItem[], view: BattleResultView, t: Batt
             else rewardCells(out, view.rewards, { x: r.x + 6, y: r.y + z.headH, w: r.w - 12, h: r.h - z.headH - 8 }, true);
         } });
     }
-    if (win && view.firstHead) {
+    if (win && view.cardHead) {
         const ch = causeHeight(view, inner, z.small);
         panels.push({ h: ch, draw: (r) => causeCard(out, view, r, z.small) });
     }
@@ -261,7 +262,7 @@ function mainLandscape(f: UxFrame, out: UxItem[], view: BattleResultView, t: Bat
         if (view.rewards.length === 0) out.push({ k: 'text', text: view.rewardsNone, size: z.small, color: 'dim', x: r.x + z.pad, y: r.y + z.headH, w: r.w - z.pad * 2, h: 40 });
         else rewardCells(out, view.rewards, { x: r.x + 10, y: r.y + z.headH, w: r.w - 20, h: r.h - z.headH - 12 }, false);
         cursor -= z.gap;
-        if (view.firstHead) {
+        if (view.cardHead) {
             const ch = causeHeight(view, colW, z.small);
             cursor -= ch;
             causeCard(out, view, { x: colX, y: cursor, w: colW, h: ch }, z.small);

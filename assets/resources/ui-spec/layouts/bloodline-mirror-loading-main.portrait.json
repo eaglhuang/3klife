@@ -1,0 +1,696 @@
+{
+  "id": "bloodline-mirror-loading-main.portrait",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "designWidth": 1080,
+    "designHeight": 1920
+  },
+  "root": {
+    "type": "container",
+    "name": "BloodlineMirrorLoadingRoot",
+    "widget": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "children": [
+      {
+        "type": "image",
+        "name": "MirrorBackground",
+        "widget": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "skinSlot": "bml.bg.full"
+      },
+      {
+        "type": "image",
+        "name": "PublicHero",
+        "widget": {
+          "top": 310,
+          "left": 40
+        },
+        "skinSlot": "bml.hero.public",
+        "width": "38%",
+        "height": 330
+      },
+      {
+        "type": "image",
+        "name": "SpiritHero",
+        "widget": {
+          "top": 310,
+          "right": 40
+        },
+        "skinSlot": "bml.hero.spirit",
+        "width": "38%",
+        "height": 330
+      },
+      {
+        "type": "container",
+        "name": "UnownedLayer",
+        "widget": {
+          "top": 310,
+          "left": 40,
+          "right": 40
+        },
+        "height": 330,
+        "children": [
+          {
+            "type": "image",
+            "name": "UnownedVeil",
+            "widget": {
+              "top": 0,
+              "bottom": 0,
+              "left": 0,
+              "right": 0
+            },
+            "skinSlot": "bml.unowned.veil"
+          },
+          {
+            "type": "panel",
+            "name": "LockBadge",
+            "widget": {
+              "top": 12,
+              "left": "30%",
+              "right": "30%"
+            },
+            "height": 56,
+            "skinSlot": "bml.unowned.lockBadge"
+          },
+          {
+            "type": "label",
+            "name": "UnownedStateTag",
+            "widget": {
+              "top": 12,
+              "left": "30%",
+              "right": "30%"
+            },
+            "height": 56,
+            "fontSize": 28,
+            "lineHeight": 35,
+            "styleSlot": "bml.label.unowned"
+          },
+          {
+            "type": "label",
+            "name": "UnownedMarkerMeet",
+            "widget": {
+              "bottom": 12,
+              "left": "2%",
+              "right": "68%"
+            },
+            "height": 44,
+            "fontSize": 28,
+            "lineHeight": 35,
+            "styleSlot": "bml.label.unowned"
+          },
+          {
+            "type": "label",
+            "name": "UnownedMarkerFate",
+            "widget": {
+              "bottom": 12,
+              "left": "34%",
+              "right": "34%"
+            },
+            "height": 44,
+            "fontSize": 28,
+            "lineHeight": 35,
+            "styleSlot": "bml.label.unowned"
+          },
+          {
+            "type": "label",
+            "name": "UnownedMarkerSpirit",
+            "widget": {
+              "bottom": 12,
+              "left": "68%",
+              "right": "2%"
+            },
+            "height": 44,
+            "fontSize": 28,
+            "lineHeight": 35,
+            "styleSlot": "bml.label.unowned"
+          }
+        ]
+      },
+      {
+        "type": "container",
+        "name": "MirrorChrome",
+        "widget": {
+          "top": 24,
+          "left": 40,
+          "right": 40
+        },
+        "height": 276,
+        "children": [
+          {
+            "type": "panel",
+            "name": "StateBadgePanel",
+            "widget": {
+              "top": 0,
+              "left": "25%",
+              "right": "25%"
+            },
+            "height": 48,
+            "skinSlot": "bml.panel.state"
+          },
+          {
+            "type": "container",
+            "name": "StateBadgeRow",
+            "widget": {
+              "top": 4,
+              "left": "25%",
+              "right": "25%"
+            },
+            "height": 40,
+            "layout": {
+              "type": "horizontal",
+              "spacing": 8
+            },
+            "children": [
+              {
+                "type": "image",
+                "name": "StateBadgeIcon",
+                "width": 36,
+                "height": 36,
+                "skinSlot": "bml.badge.state"
+              },
+              {
+                "type": "label",
+                "name": "StateBadgeLabel",
+                "width": 440,
+                "height": 40,
+                "fontSize": 28,
+                "lineHeight": 34,
+                "styleSlot": "bml.label.state"
+              }
+            ]
+          },
+          {
+            "type": "container",
+            "name": "MirrorHeader",
+            "widget": {
+              "top": 58,
+              "left": 0,
+              "right": 0
+            },
+            "height": 132,
+            "layout": {
+              "type": "vertical",
+              "spacing": 4
+            },
+            "children": [
+              {
+                "type": "label",
+                "name": "HeaderTitle",
+                "width": "100%",
+                "height": 56,
+                "fontSize": 44,
+                "lineHeight": 54,
+                "styleSlot": "bml.label.header"
+              },
+              {
+                "type": "label",
+                "name": "HeaderSubtitle",
+                "width": "100%",
+                "height": 72,
+                "fontSize": 28,
+                "lineHeight": 34,
+                "styleSlot": "bml.label.subtitle"
+              }
+            ]
+          },
+          {
+            "type": "container",
+            "name": "MirrorMetaRow",
+            "widget": {
+              "top": 196,
+              "left": 0,
+              "right": 0
+            },
+            "height": 80,
+            "children": [
+              {
+                "type": "label",
+                "name": "PhaseLabel",
+                "widget": {
+                  "top": 0,
+                  "left": 0,
+                  "right": "50%"
+                },
+                "height": 38,
+                "fontSize": 28,
+                "lineHeight": 35,
+                "styleSlot": "bml.label.meta"
+              },
+              {
+                "type": "label",
+                "name": "RarityLabel",
+                "widget": {
+                  "top": 0,
+                  "left": "50%",
+                  "right": 0
+                },
+                "height": 38,
+                "fontSize": 28,
+                "lineHeight": 35,
+                "styleSlot": "bml.label.meta"
+              },
+              {
+                "type": "label",
+                "name": "MirrorLabel",
+                "widget": {
+                  "top": 42,
+                  "left": 0,
+                  "right": "50%"
+                },
+                "height": 38,
+                "fontSize": 28,
+                "lineHeight": 35,
+                "styleSlot": "bml.label.meta"
+              },
+              {
+                "type": "label",
+                "name": "CrestLabel",
+                "widget": {
+                  "top": 42,
+                  "left": "50%",
+                  "right": 0
+                },
+                "height": 38,
+                "fontSize": 28,
+                "lineHeight": 35,
+                "styleSlot": "bml.label.meta"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "container",
+        "name": "CenterStage",
+        "widget": {
+          "top": 310,
+          "left": "38%",
+          "right": "38%"
+        },
+        "height": 330,
+        "children": [
+          {
+            "type": "image",
+            "name": "SigilField",
+            "widget": {
+              "top": 0,
+              "bottom": 0,
+              "left": 0,
+              "right": 0
+            },
+            "skinSlot": "bml.sigil.field"
+          },
+          {
+            "type": "image",
+            "name": "MirrorGate",
+            "widget": {
+              "top": 20,
+              "bottom": 90,
+              "left": "10%",
+              "right": "10%"
+            },
+            "skinSlot": "bml.gate"
+          },
+          {
+            "type": "image",
+            "name": "VesselCore",
+            "widget": {
+              "bottom": 0,
+              "left": "20%",
+              "right": "20%"
+            },
+            "skinSlot": "bml.vessel.core",
+            "height": 120
+          },
+          {
+            "type": "image",
+            "name": "CrestBadge",
+            "widget": {
+              "top": 100,
+              "left": "30%",
+              "right": "30%"
+            },
+            "skinSlot": "bml.crest.badge",
+            "height": 84
+          }
+        ]
+      },
+      {
+        "type": "container",
+        "name": "SideMarkers",
+        "widget": {
+          "top": 584,
+          "left": 40,
+          "right": 40
+        },
+        "height": 48,
+        "children": [
+          {
+            "type": "label",
+            "name": "PublicMarker",
+            "widget": {
+              "left": 8,
+              "top": 0
+            },
+            "height": 48,
+            "fontSize": 28,
+            "lineHeight": 35,
+            "styleSlot": "bml.label.marker.public",
+            "width": 420
+          },
+          {
+            "type": "label",
+            "name": "SpiritMarker",
+            "widget": {
+              "right": 8,
+              "top": 0
+            },
+            "height": 48,
+            "fontSize": 28,
+            "lineHeight": 35,
+            "styleSlot": "bml.label.marker.spirit",
+            "width": 420
+          }
+        ]
+      },
+      {
+        "type": "container",
+        "name": "MirrorStatePanels",
+        "widget": {
+          "top": 660,
+          "left": 40,
+          "right": 40
+        },
+        "height": 310,
+        "children": [
+          {
+            "type": "panel",
+            "name": "TipPanel",
+            "widget": {
+              "left": 0,
+              "right": 0,
+              "top": 0
+            },
+            "height": 190,
+            "skinSlot": "bml.panel.tip"
+          },
+          {
+            "type": "container",
+            "name": "TipPanelContent",
+            "widget": {
+              "left": 24,
+              "right": 24,
+              "top": 12
+            },
+            "height": 168,
+            "layout": {
+              "type": "vertical",
+              "spacing": 4
+            },
+            "children": [
+              {
+                "type": "label",
+                "name": "TipTitle",
+                "width": "100%",
+                "height": 40,
+                "fontSize": 32,
+                "lineHeight": 40,
+                "styleSlot": "bml.label.tipTitle"
+              },
+              {
+                "type": "label",
+                "name": "TipBody",
+                "width": "100%",
+                "height": 112,
+                "fontSize": 28,
+                "lineHeight": 34,
+                "styleSlot": "bml.label.tipBody"
+              }
+            ]
+          },
+          {
+            "type": "container",
+            "name": "ActionRow",
+            "widget": {
+              "left": 0,
+              "right": 0,
+              "bottom": 0
+            },
+            "height": 96,
+            "layout": {
+              "type": "horizontal",
+              "spacing": 16
+            },
+            "children": [
+              {
+                "type": "label",
+                "name": "ProgressLabel",
+                "width": "56%",
+                "height": 96,
+                "fontSize": 28,
+                "lineHeight": 34,
+                "styleSlot": "bml.label.progress"
+              },
+              {
+                "type": "button",
+                "name": "PrimaryActionButton",
+                "width": "40%",
+                "height": 96,
+                "skinSlot": "bml.button.primary",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "PrimaryActionLabel",
+                    "widget": {
+                      "vCenter": true,
+                      "left": 0,
+                      "right": 0
+                    },
+                    "height": 44,
+                    "fontSize": 36,
+                    "lineHeight": 44,
+                    "styleSlot": "bml.label.button",
+                    "text": "返回"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "panel",
+        "name": "StoryRail",
+        "widget": {
+          "left": 0,
+          "right": 0,
+          "bottom": 0,
+          "top": 980
+        },
+        "skinSlot": "bml.story.rail"
+      },
+      {
+        "type": "container",
+        "name": "StoryStrip",
+        "widget": {
+          "top": 996,
+          "bottom": 20,
+          "left": 40,
+          "right": 40
+        },
+        "layout": {
+          "type": "vertical",
+          "spacing": 6
+        },
+        "children": [
+          {
+            "type": "panel",
+            "name": "StoryCellOrigin",
+            "width": "100%",
+            "height": 172,
+            "skinSlot": "bml.story.cell.origin",
+            "children": [
+              {
+                "type": "label",
+                "name": "StoryTitle",
+                "widget": {
+                  "top": 10,
+                  "left": 20,
+                  "right": 20
+                },
+                "height": 40,
+                "fontSize": 32,
+                "lineHeight": 40,
+                "styleSlot": "bml.label.storyTitle"
+              },
+              {
+                "type": "label",
+                "name": "StoryBody",
+                "widget": {
+                  "top": 52,
+                  "bottom": 10,
+                  "left": 20,
+                  "right": 20
+                },
+                "fontSize": 28,
+                "lineHeight": 34,
+                "styleSlot": "bml.label.storyBody"
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "StoryCellBloodline",
+            "width": "100%",
+            "height": 172,
+            "skinSlot": "bml.story.cell.bloodline",
+            "children": [
+              {
+                "type": "label",
+                "name": "StoryTitle",
+                "widget": {
+                  "top": 10,
+                  "left": 20,
+                  "right": 20
+                },
+                "height": 40,
+                "fontSize": 32,
+                "lineHeight": 40,
+                "styleSlot": "bml.label.storyTitle"
+              },
+              {
+                "type": "label",
+                "name": "StoryBody",
+                "widget": {
+                  "top": 52,
+                  "bottom": 10,
+                  "left": 20,
+                  "right": 20
+                },
+                "fontSize": 28,
+                "lineHeight": 34,
+                "styleSlot": "bml.label.storyBody"
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "StoryCellTrial",
+            "width": "100%",
+            "height": 172,
+            "skinSlot": "bml.story.cell.trial",
+            "children": [
+              {
+                "type": "label",
+                "name": "StoryTitle",
+                "widget": {
+                  "top": 10,
+                  "left": 20,
+                  "right": 20
+                },
+                "height": 40,
+                "fontSize": 32,
+                "lineHeight": 40,
+                "styleSlot": "bml.label.storyTitle"
+              },
+              {
+                "type": "label",
+                "name": "StoryBody",
+                "widget": {
+                  "top": 52,
+                  "bottom": 10,
+                  "left": 20,
+                  "right": 20
+                },
+                "fontSize": 28,
+                "lineHeight": 34,
+                "styleSlot": "bml.label.storyBody"
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "StoryCellAwakening",
+            "width": "100%",
+            "height": 172,
+            "skinSlot": "bml.story.cell.awakening",
+            "children": [
+              {
+                "type": "label",
+                "name": "StoryTitle",
+                "widget": {
+                  "top": 10,
+                  "left": 20,
+                  "right": 20
+                },
+                "height": 40,
+                "fontSize": 32,
+                "lineHeight": 40,
+                "styleSlot": "bml.label.storyTitle"
+              },
+              {
+                "type": "label",
+                "name": "StoryBody",
+                "widget": {
+                  "top": 52,
+                  "bottom": 10,
+                  "left": 20,
+                  "right": 20
+                },
+                "fontSize": 28,
+                "lineHeight": 34,
+                "styleSlot": "bml.label.storyBody"
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "StoryCellFuture",
+            "width": "100%",
+            "height": 172,
+            "skinSlot": "bml.story.cell.future",
+            "children": [
+              {
+                "type": "label",
+                "name": "StoryTitle",
+                "widget": {
+                  "top": 10,
+                  "left": 20,
+                  "right": 20
+                },
+                "height": 40,
+                "fontSize": 32,
+                "lineHeight": 40,
+                "styleSlot": "bml.label.storyTitle"
+              },
+              {
+                "type": "label",
+                "name": "StoryBody",
+                "widget": {
+                  "top": 52,
+                  "bottom": 10,
+                  "left": 20,
+                  "right": 20
+                },
+                "fontSize": 28,
+                "lineHeight": 34,
+                "styleSlot": "bml.label.storyBody"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

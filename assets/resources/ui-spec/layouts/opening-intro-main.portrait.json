@@ -70,6 +70,7 @@
               "right": 0
             },
             "height": 40,
+            "fontSize": 28,
             "text": "略過",
             "styleSlot": "oi.label.button"
           }

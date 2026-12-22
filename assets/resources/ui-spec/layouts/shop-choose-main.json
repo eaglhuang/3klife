@@ -100,15 +100,184 @@
         ]
       },
       {
+        "type": "panel",
+        "name": "ShopTabs",
+        "id": "shopTabs",
+        "widget": {
+          "top": 132,
+          "left": 0,
+          "right": 0
+        },
+        "height": 56,
+        "children": [
+          {
+            "type": "button",
+            "name": "BtnShopTab0",
+            "id": "btnShopTab0",
+            "widget": {
+              "left": 30,
+              "top": 0
+            },
+            "width": 450,
+            "height": 56,
+            "skinSlot": "pow2.back.bg",
+            "children": [
+              {
+                "type": "panel",
+                "name": "ShopTabSel0",
+                "id": "shopTabSel0",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "skinSlot": "pow2.option.sel"
+              },
+              {
+                "type": "label",
+                "name": "ShopTabLabel0",
+                "id": "shopTabLabel0",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 44,
+                "text": "",
+                "styleSlot": "pow2.label.btn"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnShopTab1",
+            "id": "btnShopTab1",
+            "widget": {
+              "left": 500,
+              "top": 0
+            },
+            "width": 450,
+            "height": 56,
+            "skinSlot": "pow2.back.bg",
+            "children": [
+              {
+                "type": "panel",
+                "name": "ShopTabSel1",
+                "id": "shopTabSel1",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "skinSlot": "pow2.option.sel"
+              },
+              {
+                "type": "label",
+                "name": "ShopTabLabel1",
+                "id": "shopTabLabel1",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 44,
+                "text": "",
+                "styleSlot": "pow2.label.btn"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnShopTab2",
+            "id": "btnShopTab2",
+            "widget": {
+              "left": 970,
+              "top": 0
+            },
+            "width": 450,
+            "height": 56,
+            "skinSlot": "pow2.back.bg",
+            "children": [
+              {
+                "type": "panel",
+                "name": "ShopTabSel2",
+                "id": "shopTabSel2",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "skinSlot": "pow2.option.sel"
+              },
+              {
+                "type": "label",
+                "name": "ShopTabLabel2",
+                "id": "shopTabLabel2",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 44,
+                "text": "",
+                "styleSlot": "pow2.label.btn"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnShopTab3",
+            "id": "btnShopTab3",
+            "widget": {
+              "left": 1440,
+              "top": 0
+            },
+            "width": 450,
+            "height": 56,
+            "skinSlot": "pow2.back.bg",
+            "children": [
+              {
+                "type": "panel",
+                "name": "ShopTabSel3",
+                "id": "shopTabSel3",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "skinSlot": "pow2.option.sel"
+              },
+              {
+                "type": "label",
+                "name": "ShopTabLabel3",
+                "id": "shopTabLabel3",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 44,
+                "text": "",
+                "styleSlot": "pow2.label.btn"
+              }
+            ]
+          }
+        ]
+      },
+      {
         "type": "button",
         "name": "BtnShopTile0",
         "id": "btnShopTile0",
         "widget": {
-          "top": 150,
+          "top": 210,
           "left": 30
         },
         "width": 420,
-        "height": 400,
+        "height": 360,
         "skinSlot": "pow2.option.bg",
         "children": [
           {
@@ -128,7 +297,7 @@
             "name": "ShopTileIcon0",
             "id": "shopTileIcon0",
             "widget": {
-              "top": 48.0,
+              "top": 48,
               "hCenter": true
             },
             "width": 150,
@@ -183,11 +352,11 @@
         "name": "BtnShopTile1",
         "id": "btnShopTile1",
         "widget": {
-          "top": 150,
+          "top": 210,
           "left": 464
         },
         "width": 420,
-        "height": 400,
+        "height": 360,
         "skinSlot": "pow2.option.bg",
         "children": [
           {
@@ -207,7 +376,7 @@
             "name": "ShopTileIcon1",
             "id": "shopTileIcon1",
             "widget": {
-              "top": 48.0,
+              "top": 48,
               "hCenter": true
             },
             "width": 150,
@@ -262,11 +431,11 @@
         "name": "BtnShopTile2",
         "id": "btnShopTile2",
         "widget": {
-          "top": 150,
+          "top": 210,
           "left": 898
         },
         "width": 420,
-        "height": 400,
+        "height": 360,
         "skinSlot": "pow2.option.bg",
         "children": [
           {
@@ -286,7 +455,7 @@
             "name": "ShopTileIcon2",
             "id": "shopTileIcon2",
             "widget": {
-              "top": 48.0,
+              "top": 48,
               "hCenter": true
             },
             "width": 150,
@@ -341,11 +510,11 @@
         "name": "BtnShopTile3",
         "id": "btnShopTile3",
         "widget": {
-          "top": 570,
+          "top": 590,
           "left": 30
         },
         "width": 420,
-        "height": 400,
+        "height": 360,
         "skinSlot": "pow2.option.bg",
         "children": [
           {
@@ -365,7 +534,7 @@
             "name": "ShopTileIcon3",
             "id": "shopTileIcon3",
             "widget": {
-              "top": 48.0,
+              "top": 48,
               "hCenter": true
             },
             "width": 150,
@@ -420,11 +589,11 @@
         "name": "BtnShopTile4",
         "id": "btnShopTile4",
         "widget": {
-          "top": 570,
+          "top": 590,
           "left": 464
         },
         "width": 420,
-        "height": 400,
+        "height": 360,
         "skinSlot": "pow2.option.bg",
         "children": [
           {
@@ -444,7 +613,7 @@
             "name": "ShopTileIcon4",
             "id": "shopTileIcon4",
             "widget": {
-              "top": 48.0,
+              "top": 48,
               "hCenter": true
             },
             "width": 150,
@@ -499,11 +668,11 @@
         "name": "BtnShopTile5",
         "id": "btnShopTile5",
         "widget": {
-          "top": 570,
+          "top": 590,
           "left": 898
         },
         "width": 420,
-        "height": 400,
+        "height": 360,
         "skinSlot": "pow2.option.bg",
         "children": [
           {
@@ -523,7 +692,7 @@
             "name": "ShopTileIcon5",
             "id": "shopTileIcon5",
             "widget": {
-              "top": 48.0,
+              "top": 48,
               "hCenter": true
             },
             "width": 150,
@@ -578,7 +747,7 @@
         "name": "ShopDetail",
         "id": "shopDetail",
         "widget": {
-          "top": 150,
+          "top": 210,
           "bottom": 30,
           "right": 30
         },

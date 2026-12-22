@@ -25,7 +25,7 @@ import type {
   CanonicalTacticDefinition,
   CanonicalUltimateDefinition,
 } from "../../shared/SkillRuntimeContract";
-import { isUltimateSlotUnlocked } from '../../core/systems/UltimateSlotUnlock';
+import { resolveUltimateChoices } from '../../core/systems/UltimateChoice';
 import { checkRecommendedLoadout, loadoutTagsOf, type LoadoutCheckResult, type TacticCounterTagTable } from '../../core/systems/LoadoutCheck';
 import { bindHeldTallyInstances, buildTallyCardCatalog } from '../../core/config/TallyCardCatalog';
 import { cinematicProfileOf } from '../../core/systems/UltimateCinematic';
@@ -590,43 +590,27 @@ export function resolveTallyDeckIds(selectedCardIds?: readonly string[]): string
  * Unity 對照：UltimateSkillBuilder.Build(general)
  */
 export function buildUltimateSkills(general: GeneralUnit): UltimateSkillItem[] {
-  const slotSkills = [...(general.ultimateSlots ?? [])]
-    .filter((slot) => isUltimateSlotUnlocked(slot, general.rebirthCount))
-    .sort((left, right) => left.slot - right.slot)
-    .map((slot) => {
-      const ultimateDef = ultimateDefinitionMap.get(slot.ultimateId);
-      const resolvedSkillId = ultimateDef?.battleSkillId ?? general.battlePrimarySkillId ?? general.skillId ?? null;
-      if (!resolvedSkillId) {
-        return null;
-      }
-
-      const skillDef = services().action.getSkill(resolvedSkillId);
-      return {
-        skillId: resolvedSkillId,
-        ultimateId: slot.ultimateId,
-        label: ultimateDef?.name ?? skillDef?.label ?? slot.ultimateId,
-        costSp: skillDef?.costSp ?? general.maxSp,
-        // 殼戰法（效果未實作）標灰態，判定只看 BattleSkillProfiles
-        pending: !isBattleSkillImplemented(resolvedSkillId),
-        vitalityBlockedPct: () => ultimateVitalityBlockedPct(general.vitality, general.maxVitality),
-        cinematicProfile: cinematicProfileOf({ family: ultimateDef?.family, cinematicProfile: ultimateDef?.cinematicProfile }),
-      } as UltimateSkillItem;
-    })
-    .filter((item): item is UltimateSkillItem => item !== null);
-
-  if (slotSkills.length > 0) {
-    return slotSkills;
-  }
-
-  if (!general.skillId) {
-    // 沒有奧義槽也沒有主技能：給通用奧義，選單不再只顯示「未配置奧義」（PROG-2-9326）
-    const generic = GAME_CONFIG.genericUltimate;
-    return [{ skillId: generic.skillId, label: generic.name, costSp: general.maxSp }];
-  }
-  const skillDef = services().action.getSkill(general.skillId);
-  return [{
-    skillId: general.skillId,
-    label:   skillDef?.label ?? general.skillId,
-    costSp:  skillDef?.costSp ?? general.maxSp,
-  }];
+  // 選招規則與出征編制提示共用（core/systems/UltimateChoice.ts）
+  return resolveUltimateChoices(general, ultimateDefinitionMap, GAME_CONFIG.genericUltimate.skillId).map((choice): UltimateSkillItem => {
+    if (choice.source === 'generic') {
+      // 沒有奧義槽也沒有主技能：給通用奧義，選單不再只顯示「未配置奧義」（PROG-2-9326）
+      const generic = GAME_CONFIG.genericUltimate;
+      return { skillId: generic.skillId, label: generic.name, costSp: general.maxSp };
+    }
+    const skillDef = services().action.getSkill(choice.skillId);
+    if (choice.source === 'primary') {
+      return { skillId: choice.skillId, label: skillDef?.label ?? choice.skillId, costSp: skillDef?.costSp ?? general.maxSp };
+    }
+    const ultimateDef = ultimateDefinitionMap.get(choice.ultimateId ?? '');
+    return {
+      skillId: choice.skillId,
+      ultimateId: choice.ultimateId ?? undefined,
+      label: ultimateDef?.name ?? skillDef?.label ?? choice.ultimateId ?? choice.skillId,
+      costSp: skillDef?.costSp ?? general.maxSp,
+      // 殼戰法（效果未實作）標灰態，判定只看 BattleSkillProfiles
+      pending: !isBattleSkillImplemented(choice.skillId),
+      vitalityBlockedPct: () => ultimateVitalityBlockedPct(general.vitality, general.maxVitality),
+      cinematicProfile: cinematicProfileOf({ family: ultimateDef?.family, cinematicProfile: ultimateDef?.cinematicProfile }),
+    } as UltimateSkillItem;
+  });
 }

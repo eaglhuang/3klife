@@ -143,7 +143,7 @@ export function createCoreUxBagSuite(): TestSuite {
 
     suite.test('許願鈕：有東西可領時寫數量；按下關掉背包再開許願', async () => {
         const h = rig(MANY, { wishReady: () => 3 });
-        assert.equals('許願 有 3 個可以領', h.button('BtnBagWish')!.label);
+        assert.equals('許願有 3 個可以領取', h.button('BtnBagWish')!.label);
         const next = await h.flow.act('wish');
         if (next.kind === 'close') next.after?.();
         assert.equals(1, h.s.wish);

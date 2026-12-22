@@ -91,6 +91,7 @@
                   "right": 0
                 },
                 "height": 56,
+                "fontSize": 28,
                 "text": "下一步",
                 "styleSlot": "tutorial.label.button"
               }

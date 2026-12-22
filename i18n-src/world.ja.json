@@ -1,0 +1,8 @@
+{
+  "world.map.card.population": "人口",
+  "world.map.card.garrison": "守備兵",
+  "world.map.card.grain": "兵糧",
+  "world.map.card.provisional": "暫定",
+  "world.citylist.title": "{0}｜城一覧（全{1}城）",
+  "world.citylist.empty": "この州に城はない"
+}

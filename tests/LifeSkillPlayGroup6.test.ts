@@ -8,7 +8,7 @@ import { makeRng } from '../assets/scripts/core/life/LifeSeedRng';
 import { findSkillPlay } from '../assets/scripts/core/life/skillplay/SkillPlayRegistry';
 import type { PartState, PlayResult, SkillPlayInstance } from '../assets/scripts/core/life/skillplay/SkillPlayTypes';
 import { SpearDrillInstance } from '../assets/scripts/core/life/skillplay/games/SpearDrillPlay';
-import { daggerHits, daggerLanding } from '../assets/scripts/core/life/skillplay/games/DaggerPlay';
+import { DAGGER_DRAW_HITS, DAGGER_SUCCESS_HITS, daggerHits, daggerLanding } from '../assets/scripts/core/life/skillplay/games/DaggerPlay';
 import { fluePitch } from '../assets/scripts/core/life/skillplay/games/FlutePlay';
 import { singCurve } from '../assets/scripts/core/life/skillplay/games/SingingPlay';
 import { PUPPET_POSES } from '../assets/scripts/core/life/skillplay/games/PuppetryPlay';
@@ -65,6 +65,40 @@ export function createLifeSkillPlayGroup6Suite(): TestSuite {
         assert.equals('fail', r2.outcome, '只刺假靶，一次也沒中');
     });
 
+    suite.test('耍槍：假靶會閃爍、真靶穩定亮；刺沒亮的靶算失手', () => {
+        const inst = new SpearDrillInstance(makeRng('spear-c'));
+        let realOff = 0, fakeOff = 0, fakeSeen = 0;
+        for (let n = 0; n < 2000 && !inst.finished(); n++) {
+            const p = inst.peek();
+            if (p.real >= 0 && part(inst, `dummy${p.real}`).value !== 1) realOff += 1;
+            if (p.fake >= 0) { fakeSeen += 1; if (part(inst, `dummy${p.fake}`).value === 0) fakeOff += 1; }
+            inst.tick(0.02);
+        }
+        assert.equals(0, realOff, '真靶一直亮');
+        assert.isTrue(fakeSeen > 0 && fakeOff > 0 && fakeOff < fakeSeen, '假靶忽明忽暗');
+
+        const miss = new SpearDrillInstance(makeRng('spear-d'));
+        while (miss.peek().real < 0) miss.tick(0.02);
+        miss.press(`stab${(miss.peek().real + 1) % 3}`, true);
+        assert.equals(-1, miss.peek().real, '刺錯直接結束這回合');
+        assert.equals('0', miss.view().statusArgs[2], '沒有命中');
+    });
+
+    suite.test('耍槍：不看畫面亂點，過關不到兩成', () => {
+        const rng = makeRng('spear_drill-spam');
+        const ids = findSkillPlay('spear_drill')!.def.controls.map((c) => c.id);
+        let pass = 0;
+        for (let k = 0; k < 300; k++) {
+            const inst = mk('spear_drill', `spear_drill-spam-${k}`);
+            for (let n = 0; n < 4000 && !inst.finished(); n++) {
+                if (n % 15 === 0) inst.press(ids[Math.floor(rng() * ids.length)], true);
+                inst.tick(0.02);
+            }
+            if (inst.result()?.outcome !== 'fail') pass += 1;
+        }
+        assert.isTrue(pass <= 60, `亂點 300 局過關 ${pass} 局`);
+    });
+
     suite.test('角力：左右交替推並在爆發時按穩住可以推出對手；閒置會被推出圈外', () => {
         const inst = mk('wrestling', 'wr-a');
         let lastSide = 0;
@@ -97,6 +131,29 @@ export function createLifeSkillPlayGroup6Suite(): TestSuite {
         assert.equals('fail', r2.outcome, '不格擋全部失手');
     });
 
+    suite.test('使棍：擋錯邊算一次失手', () => {
+        const inst = mk('staff', 'st-c');
+        while (!part(inst, 'cue').visible) inst.tick(0.02);
+        const side = Math.round((part(inst, 'cue').dx ?? 0) / 0.3) + 1;
+        inst.press(`block${(side + 1) % 3}`, true);
+        assert.equals('1', inst.view().statusArgs[2], '失手 1 次');
+    });
+
+    suite.test('使棍：不看畫面亂點，過關不到兩成', () => {
+        const rng = makeRng('staff-spam');
+        const ids = findSkillPlay('staff')!.def.controls.map((c) => c.id);
+        let pass = 0;
+        for (let k = 0; k < 300; k++) {
+            const inst = mk('staff', `staff-spam-${k}`);
+            for (let n = 0; n < 4000 && !inst.finished(); n++) {
+                if (n % 15 === 0) inst.press(ids[Math.floor(rng() * ids.length)], true);
+                inst.tick(0.02);
+            }
+            if (inst.result()?.outcome !== 'fail') pass += 1;
+        }
+        assert.isTrue(pass <= 60, `亂點 300 局過關 ${pass} 局`);
+    });
+
     suite.test('擲刀：落點由角度加力道偏差決定；標準力道時落點等於角度', () => {
         assert.equals(0, daggerLanding(0, 0.6), '標準力道、角度 0');
         assert.isTrue(Math.abs(daggerLanding(0.5, 0.6) - 0.5) < 1e-9, '標準力道落點＝角度');
@@ -115,6 +172,33 @@ export function createLifeSkillPlayGroup6Suite(): TestSuite {
         assert.isTrue(inst.finished(), '三刀後結束');
         assert.isTrue(['success', 'draw', 'fail'].includes(inst.result()!.outcome), '結果合法');
         assert.equals('clear', inst.result()!.endedBy);
+    });
+
+    suite.test('擲刀：三刀全中成功、中兩刀平手、只中一刀失敗', () => {
+        const d = findSkillPlay('dagger')!.def;
+        assert.equals(3, DAGGER_SUCCESS_HITS, '全中才成功');
+        assert.equals(2, DAGGER_DRAW_HITS, '兩刀平手');
+        assert.isTrue(d.hintKey.endsWith('hint2'), '說明已換新鍵');
+    });
+
+    suite.test('擲刀：不看畫面亂點，過關不到兩成', () => {
+        const rng = makeRng('dagger-spam');
+        const ids = findSkillPlay('dagger')!.def.controls.map((c) => c.id);
+        let pass = 0;
+        for (let k = 0; k < 300; k++) {
+            const inst = mk('dagger', `dagger-spam-${k}`);
+            const held: Record<string, boolean> = {};
+            for (let n = 0; n < 2000 && !inst.finished(); n++) {
+                if (n % 15 === 0) {
+                    const id = ids[Math.floor(rng() * ids.length)];
+                    held[id] = !held[id];
+                    inst.press(id, held[id]);
+                }
+                inst.tick(0.02);
+            }
+            if (inst.result()?.outcome !== 'fail') pass += 1;
+        }
+        assert.isTrue(pass <= 60, `亂點 300 局過關 ${pass} 局`);
     });
 
     suite.test('劍舞：拍點準時按對應方向八招全滿分過關；全按錯方向失敗', () => {
@@ -172,6 +256,28 @@ export function createLifeSkillPlayGroup6Suite(): TestSuite {
             if ((beat.value ?? 0) >= 0.95) i.press(beat.tint === 'item4' ? 'drum_r' : 'drum_l', true);
         });
         assert.equals('fail', wrong.outcome, '敲錯邊失敗');
+    });
+
+    suite.test('擊鼓：沒拍點時亂敲超過三次直接失敗', () => {
+        const inst = mk('drumming', 'dr-c');
+        for (let i = 0; i < 4; i++) inst.press('drum_l', true);
+        assert.isTrue(inst.finished(), '多敲四次結束');
+        assert.equals('fail', inst.result()!.outcome, '多敲失敗');
+    });
+
+    suite.test('擊鼓：不看畫面亂點，過關不到兩成', () => {
+        const rng = makeRng('drum-spam');
+        const ids = findSkillPlay('drumming')!.def.controls.map((c) => c.id);
+        let pass = 0;
+        for (let k = 0; k < 300; k++) {
+            const inst = mk('drumming', `drum-spam-${k}`);
+            for (let n = 0; n < 4000 && !inst.finished(); n++) {
+                if (n % 15 === 0) inst.press(ids[Math.floor(rng() * ids.length)], true);
+                inst.tick(0.02);
+            }
+            if (inst.result()?.outcome !== 'fail') pass += 1;
+        }
+        assert.isTrue(pass <= 60, `亂點 300 局過關 ${pass} 局`);
     });
 
     suite.test('唱曲：旋律曲線可重現；腳本玩家跟著曲線走過關，閒置不及格', () => {

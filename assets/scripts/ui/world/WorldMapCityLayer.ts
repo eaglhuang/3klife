@@ -11,7 +11,8 @@
 import { Color, Graphics, Label, Node, Sprite, SpriteFrame, UITransform } from 'cc';
 import type { CityTier, WorldCity, WorldGeo } from './anim/WorldMapContracts';
 import { cityName } from './anim/WorldMapCityNames';
-import { CITY_NAME_ZOOM, placeBoxes, provinceOwner } from './WorldMapProvinceLabels';
+import { CITY_NAME_ZOOM, placeBoxes, plateNeedsDarkText, provinceOwner } from './WorldMapProvinceLabels';
+import { fitCityLabels, fitPlates, markRects, zoomLevel, zoomOfLevel, type CityLabelIn, type FitRect } from './WorldMapLabelFit';
 import { provinceByRange, provinceLabelAt, type ProvinceLabelBox, type ProvinceRangePt } from './WorldMapTapRules';
 
 export interface CityOwnerMark {
@@ -50,6 +51,7 @@ const EXILE_CLOTH = new Color(120, 52, 40, 255);
 const INK = new Color(42, 31, 20, 255);
 const EVENT_GOLD = new Color(214, 170, 74, 255);
 const LABEL_INK = new Color(60, 42, 26, 255);
+const OWNER_LIGHT = new Color(255, 246, 224, 255);
 
 function hexColor(hex: string, alpha = 255): Color {
     const m = /^#?([0-9a-fA-F]{6})$/.exec(hex);
@@ -92,7 +94,6 @@ export class WorldMapCityLayer {
     private _geo: WorldGeo | null = null;
     private _mapW = 1280;
     private _mapH = 960;
-    private _zoom = 1;
     private _boost = 1;
     private _namedCount = 0;
     private _seeds: readonly ProvinceSeed[] = [];
@@ -103,6 +104,8 @@ export class WorldMapCityLayer {
     private _faceSource: ((nationId: string, holder: object) => SpriteFrame | null) | null = null;
     /** 目前畫出城標的城（名字有顯示的）；一倍時城名都收起來，城點也不畫 */
     private _shownKey = '';
+    /** 目前排版用的縮放級距（0.02 一級）；只有級距變了才重排，平移不重算 */
+    private _level = zoomLevel(1);
 
     constructor(host: Node) {
         this._host = host;
@@ -175,6 +178,7 @@ export class WorldMapCityLayer {
     /** 換持有者（城 id → 旗色）；只重畫，不重建名字。 */
     public setOwners(owners: ReadonlyMap<string, CityOwnerMark>): void {
         this._owners = owners;
+        this._layoutLabels();
         this._rebuild();
         this._buildProvinces();
     }
@@ -182,6 +186,8 @@ export class WorldMapCityLayer {
     /** 換流亡標記（城 id 清單，由 exiledMarksOf 算出）；只重畫。 */
     public setExiledCities(cityIds: readonly string[]): void {
         this._exiled = new Set(cityIds);
+        this._layoutLabels();
+        this._layoutProvinces();
         this._rebuild();
     }
 
@@ -197,12 +203,16 @@ export class WorldMapCityLayer {
     /** 換季事件城（城 id 清單，由 cityEventIdsOf 算出）：城旁畫小菱形標記；只重畫。 */
     public setEventCities(cityIds: readonly string[]): void {
         this._events = new Set(cityIds);
+        this._layoutLabels();
         this._rebuild();
     }
 
     /** 依縮放決定名字顯示：縮小只留名城，放大才有中城。 */
     public setDetail(zoom: number): void {
-        this._zoom = zoom;
+        // 排版只依縮放級距與固定座標；同一級內平移、微縮放都不重算（標籤不閃）
+        const level = zoomLevel(zoom);
+        if (level === this._level) return;
+        this._level = level;
         this._layoutLabels();
         this._layoutProvinces();
     }
@@ -307,33 +317,43 @@ export class WorldMapCityLayer {
         this._layoutLabels();
     }
 
+    /** 城名排版輸入：優先級＝玩家的城／勢力首都／州府 > 有旗號的城 > 其他；同級再依城等級。 */
+    private _fitInputs(): CityLabelIn[] {
+        return this._points.map((p) => {
+            const owner = this._owners.get(p.city.id);
+            const top = p.city.capital === true || p.city.seatOf !== undefined || owner?.nationId === 'player';
+            return {
+                x: p.x,
+                y: p.y,
+                r: TIER_R[p.city.tier],
+                flag: !!owner,
+                exile: this._exiled.has(p.city.id),
+                event: this._events.has(p.city.id),
+                chars: cityName(p.city).length,
+                cls: top ? 0 : owner ? 1 : 2,
+                tierRank: LABEL_PRIORITY[p.city.tier],
+                // 最高優先的城放大到出城名時就顯示，不等小城等級的門檻
+                minZoom: top ? Math.min(LABEL_MIN_ZOOM[p.city.tier], CITY_NAME_ZOOM) : LABEL_MIN_ZOOM[p.city.tier],
+            };
+        });
+    }
+
     /**
      * 名字排版：字級在畫面上固定（節點反向縮放），所以放大時名字之間變疏。
-     * 依 tier 優先級由高到低放，與已放名字的包圍盒相交的（較低優先）就隱藏；縮放變大空間夠了再出現。
+     * 先換位置（下、右、左、上），再不行才隱藏較次要的名字；放大後空間夠了再出現（見 WorldMapLabelFit）。
      */
     private _layoutLabels(): void {
-        const zoom = this._zoom;
-        const s = this._boost / zoom;
-        const placed: { x0: number; y0: number; x1: number; y1: number }[] = [];
-        const ordered = this._labels.map((l, i) => ({ l, i })).sort((a, b) => LABEL_PRIORITY[a.l.tier] - LABEL_PRIORITY[b.l.tier] || a.i - b.i);
-        for (const { l, i } of ordered) {
-            if (i >= this._namedCount || zoom < LABEL_MIN_ZOOM[l.tier]) {
+        const zq = zoomOfLevel(this._level);
+        const res = fitCityLabels(this._fitInputs(), { zoom: zq, boost: this._boost, font: LABEL_FONT, line: LABEL_LINE, pad: LABEL_PAD });
+        for (let i = 0; i < this._labels.length; i++) {
+            const l = this._labels[i];
+            const r = i < this._namedCount ? res[i] : null;
+            if (!r || !r.show) {
                 l.node.active = false;
                 continue;
             }
-            const w = (l.label.string.length * LABEL_FONT + LABEL_PAD * 2) * s;
-            const h = (LABEL_LINE + LABEL_PAD * 2) * s;
-            const cx = l.x;
-            const cy = l.y - TIER_R[l.tier] - 3 * s - h / 2;
-            const box = { x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2 };
-            const hit = placed.some((b) => box.x0 < b.x1 && box.x1 > b.x0 && box.y0 < b.y1 && box.y1 > b.y0);
-            if (hit) {
-                l.node.active = false;
-                continue;
-            }
-            placed.push(box);
-            l.node.setPosition(cx, cy, 0);
-            l.node.setScale(s, s, 1);
+            l.node.setPosition(r.x, r.y, 0);
+            l.node.setScale(r.s, r.s, 1);
             l.node.active = true;
         }
         const key = this._labels.map((l) => (l.node.active ? '1' : '0')).join('');
@@ -366,7 +386,7 @@ export class WorldMapCityLayer {
                     return l;
                 };
                 const name = label(PROV_FONT, LABEL_INK);
-                const owner = label(OWNER_FONT, new Color(255, 246, 224, 255));
+                const owner = label(OWNER_FONT, OWNER_LIGHT);
                 const faceNode = new Node('face');
                 faceNode.layer = this._host.layer;
                 faceNode.addComponent(UITransform);
@@ -418,6 +438,7 @@ export class WorldMapCityLayer {
         slot.name.node.setPosition(0, nameY, 0);
         slot.owner.node.active = !!ownerHex;
         if (!ownerHex) return;
+        slot.owner.color = plateNeedsDarkText(ownerHex) ? LABEL_INK : OWNER_LIGHT;
         const ownerW = this._ownerWidth(slot);
         const ownerY = -PROV_PLATE_H / 2;
         g.fillColor = hexColor(ownerHex);
@@ -439,11 +460,12 @@ export class WorldMapCityLayer {
         return slot.owner.string.length * OWNER_FONT + PROV_PAD * 2;
     }
 
-    /** 只在未放大到出城名時顯示；相鄰州牌重疊時往下讓開。 */
+    /** 只在未放大到出城名時顯示；牌子互相讓開，讓不開就整批縮小（不低於約 10 點字級），見 fitPlates。 */
     private _layoutProvinces(): void {
-        const show = this._zoom < CITY_NAME_ZOOM;
-        const s = this._boost / this._zoom;
-        const boxes = this._provinces.map((p) => ({
+        const zq = zoomOfLevel(this._level);
+        const show = zq < CITY_NAME_ZOOM;
+        const s = this._boost / zq;
+        const base = this._provinces.map((p) => ({
             x: p.x,
             y: p.y,
             w: Math.max(p.name.string.length * PROV_FONT + PROV_PAD * 2, p.owner.string ? this._ownerWidth(p) + (p.nationId ? FACE_SIZE * 2 : 0) : 0) * s,
@@ -451,11 +473,17 @@ export class WorldMapCityLayer {
         }));
         // 州牌不出地圖框：超出就改往上／橫向讓（見 placeBoxes）
         const bounds = { minX: -this._mapW / 2, maxX: this._mapW / 2, minY: -this._mapH / 2, maxY: this._mapH / 2 };
-        placeBoxes(boxes, 2, bounds).forEach((b, i) => {
-            const slot = this._provinces[i];
+        // 流亡旗一直畫著，牌子盡量不蓋住
+        const obstacles: FitRect[] = [];
+        for (const p of this._points) if (this._exiled.has(p.city.id)) obstacles.push(...markRects({ x: p.x, y: p.y, r: TIER_R[p.city.tier], flag: false, exile: true, event: false }));
+        // 縮小下限：面板的放大倍數在 zoom<1 時為 10 點字級再除以 zoom，所以乘回 zoom 就是約 10 點
+        const fit = show ? fitPlates(base, Math.min(1, zq), 2, bounds, obstacles, placeBoxes) : null;
+        const k = fit ? fit.k : 1;
+        this._provinces.forEach((slot, i) => {
             slot.node.active = show && !!this._geo;
+            const b = fit ? fit.boxes[i] : base[i];
             slot.node.setPosition(b.x, b.y, 0);
-            slot.node.setScale(s, s, 1);
+            slot.node.setScale(s * k, s * k, 1);
         });
     }
 

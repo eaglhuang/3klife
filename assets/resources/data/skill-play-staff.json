@@ -1,0 +1,7 @@
+{
+  "windowNormal": 0.9,
+  "windowCombo": 0.7,
+  "paceVary": 0.45,
+  "successFails": 1,
+  "drawFails": 3
+}

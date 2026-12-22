@@ -1,0 +1,5 @@
+{
+  "ui.academy.help.stage.title": "修業の説明",
+  "ui.academy.help.stage.body": "数値は今ターンの五能力、アイコンは授業。一度押すと予測、再度で修練。気力が尽きたら休息。中間と修了の条件は目標欄へ。",
+  "ui.academy.stage.summer.left": "夏期講習 残り{0}ターン"
+}

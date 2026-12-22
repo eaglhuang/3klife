@@ -2,15 +2,16 @@
 /**
  * SpearDrillPlay — 耍槍「連刺點靶」
  * 三個稻草人依序亮起，在亮起的瞬間點對應位置刺。
- * 專屬變化：每回合亮起順序與間隔隨機；約三成回合另亮一個假動作靶（看起來一樣），刺假靶算失手。刺中 6 靶以上過關。
+ * 專屬變化：每回合亮起順序與間隔隨機；約三成回合另亮一個假動作靶（會一直閃爍，真靶穩定亮著），刺假靶或刺沒亮的靶都算失手。
  */
+import tuning from '../../../../../resources/data/skill-play-spear_drill.json';
 import type { ArtPart, PartState, PlayControl, PlayResult, PlayView, SkillPlayDef, SkillPlayEntry, SkillPlayInstance } from '../SkillPlayTypes';
 import { clamp } from '../SkillPlayTypes';
 
 export const SPEAR_ROUNDS = 8;
-export const SPEAR_SUCCESS_HITS = 6;
-export const SPEAR_DRAW_HITS = 4;
-export const SPEAR_LIGHT_SEC = 1.2;
+export const SPEAR_SUCCESS_HITS: number = tuning.successHits;
+export const SPEAR_DRAW_HITS: number = tuning.drawHits;
+export const SPEAR_LIGHT_SEC: number = tuning.lightSec;
 export const SPEAR_GAP_SEC = 0.4;
 const FAKE_CHANCE = 0.3;
 const SLOTS = 3;
@@ -31,9 +32,9 @@ const controls: PlayControl[] = [0, 1, 2].map((i) => ({
 }));
 
 export const SPEAR_DEF: SkillPlayDef = {
-    skillId: 'spear_drill', nameKey: 'life.play.spear_drill.name', hintKey: 'life.play.spear_drill.hint',
+    skillId: 'spear_drill', nameKey: 'life.play.spear_drill.name', hintKey: 'life.play.spear_drill.hint2',
     coreOp: '稻草人亮起的瞬間點對應位置刺',
-    twist: '每回合亮起順序隨機；約三成回合混進假動作靶，刺假靶算失手；刺中 6 靶過關',
+    twist: '每回合亮起順序隨機；約三成回合混進會閃爍的假動作靶，刺錯算失手',
     expGame: 'timing', durationSec: 30, art, controls,
 };
 
@@ -50,7 +51,10 @@ export class SpearDrillInstance implements SkillPlayInstance {
     private flashIdx = 0;
     private done: PlayResult | null = null;
 
-    constructor(private readonly rng: () => number) {}
+    /** 本局亮燈秒數：每局快慢不同 */
+    private readonly lightSec: number;
+
+    constructor(private readonly rng: () => number) { this.lightSec = SPEAR_LIGHT_SEC * (1 + (rng() * 2 - 1) * tuning.paceVary); }
 
     peek(): { real: number; fake: number } { return { real: this.lit, fake: this.fake }; }
 
@@ -58,7 +62,7 @@ export class SpearDrillInstance implements SkillPlayInstance {
         this.lit = Math.min(SLOTS - 1, Math.floor(this.rng() * SLOTS));
         this.fake = -1;
         if (this.rng() < FAKE_CHANCE) this.fake = (this.lit + 1 + Math.min(1, Math.floor(this.rng() * 2))) % SLOTS;
-        this.litLeft = SPEAR_LIGHT_SEC;
+        this.litLeft = this.lightSec;
     }
 
     private endRound(): void {
@@ -90,8 +94,8 @@ export class SpearDrillInstance implements SkillPlayInstance {
         const idx = Number(m[1]);
         this.flash = FLASH_SEC;
         this.flashIdx = idx;
-        if (idx === this.fake) { this.endRound(); return; }
-        if (idx === this.lit) { this.hits += 1; this.endRound(); }
+        if (idx === this.lit) this.hits += 1;
+        this.endRound();
     }
 
     private finish(why: string): void {
@@ -100,9 +104,12 @@ export class SpearDrillInstance implements SkillPlayInstance {
     }
 
     view(): PlayView {
-        const parts: PartState[] = [0, 1, 2].map((i) => ({
-            id: `dummy${i}`, value: i === this.lit || i === this.fake ? 1 : 0, tint: i === this.lit || i === this.fake ? 'gold' as const : 'none' as const,
-        }));
+        // 真靶穩定亮著；假靶忽明忽暗
+        const blinkOn = Math.floor((this.lightSec - this.litLeft) / tuning.fakeBlinkSec) % 2 === 0;
+        const parts: PartState[] = [0, 1, 2].map((i) => {
+            const on = i === this.lit || (i === this.fake && blinkOn);
+            return { id: `dummy${i}`, value: on ? 1 : 0, tint: on ? 'gold' as const : 'none' as const };
+        });
         parts.push({ id: 'spear', visible: this.flash > 0, dx: (this.flashIdx - 1) * SPACING });
         parts.push({ id: 'thrust', visible: this.flash > 0, dx: (this.flashIdx - 1) * SPACING });
         return {

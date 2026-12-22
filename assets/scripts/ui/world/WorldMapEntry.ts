@@ -15,12 +15,16 @@ import type { ShowScriptInput } from '../../core/world/SeasonShowStage';
 import { nationName } from './anim/WorldMapNationNames';
 import { applyCityOwnerChange, nationOfActor, parseCityOwnerOverrides, resolveCityOwners } from './anim/WorldMapCityOwners';
 import { historyLines, recordOwnerChange, type CityOwnerHistory } from '../../core/world/CityOwnerHistory';
+import { recentEventLines, type CityEventRecord } from '../../core/world/CityRecentEvents';
+import { provinceFlipOf } from '../../core/world/OwnerChangeFx';
 import { exiledLordsOf } from '../../core/world/ExiledLords';
 import { tr } from './anim/WorldMapI18n';
 import { makeSampleJob } from './anim/WorldMapQaHook';
 import { isQaWorldMapOpenRequested } from './WorldMapQaOpen';
 import type { AnimKind, WorldGeo } from './anim/WorldMapContracts';
-import { cityEventIdsOf } from '../../core/world/CityEventMarks';
+import { cityEventIdsOf, withBattleTargetCity } from '../../core/world/CityEventMarks';
+import garrisonJson from '../../../resources/data/city-garrison-grain.provisional.json';
+import { garrisonIndex } from './CityGarrison';
 import type { HallMapEvent } from '../../core/systems/HallMapFocusPlanner';
 
 /** 城池易主插旗動畫秒數（暫定 provisional） */
@@ -45,6 +49,9 @@ export class WorldMapEntry {
     /** 逐城近 3 筆易主紀錄（PROG-2-12274）與目前季序（0 起算；不知道時 null，紀錄只顯示原→新） */
     private _ownerHistory: CityOwnerHistory = {};
     private _seasonIndex: number | null = null;
+    /** 資訊卡「近三季大事」：已可公開的紀錄與目前季序（播演出的那一季演完才併入，不提前劇透） */
+    private _recentRecords: readonly CityEventRecord[] = [];
+    private _recentCurrent: number | null = null;
 
     constructor(private readonly _fallbackParent: Node) {}
 
@@ -64,6 +71,7 @@ export class WorldMapEntry {
         this._loadNations();
         this._loadCityOwners();
         this._applyMarks();
+        this._pushRecentEvents();
         return panel;
     }
 
@@ -85,6 +93,11 @@ export class WorldMapEntry {
         return layer;
     }
 
+    /** 季末演出（含結尾清單）還開著；這時歸屬由演出逐城播，不要整份同步。 */
+    get isSeasonShowRunning(): boolean {
+        return this._panel?.isSeasonShowRunning ?? false;
+    }
+
     /** 目前季序（絕對季序，0 起算；春夏秋冬 = 0～3）；資訊卡的易主紀錄用它算「去年秋」。 */
     setSeasonIndex(season: number | null): void {
         this._seasonIndex = season;
@@ -100,6 +113,25 @@ export class WorldMapEntry {
             if (l.length > 0) lines[cityId] = l;
         });
         this._panel.setCityOwnerHistory(lines);
+        this._pushRecentEvents();
+    }
+
+    /** 換成最新的可公開大事紀錄（current＝最後一個已公開的季序）；重進大廳時整份重送。 */
+    setCityRecentEvents(records: readonly CityEventRecord[], current: number | null): void {
+        this._recentRecords = records;
+        this._recentCurrent = current;
+        this._pushRecentEvents();
+    }
+
+    private _pushRecentEvents(): void {
+        if (!this._panel) return;
+        const lines: Record<string, string[]> = {};
+        const cities = new Set(this._recentRecords.map((r) => r.cityId));
+        cities.forEach((cityId) => {
+            const l = recentEventLines(this._recentRecords, cityId, this._recentCurrent, this._ownerHistory, nationName, tr);
+            if (l.length > 0) lines[cityId] = l;
+        });
+        this._panel.setCityRecentEvents(lines);
     }
 
     setMarks(marks: readonly HallMapOwnerMark[]): void {
@@ -116,7 +148,9 @@ export class WorldMapEntry {
     private _applyCityEvents(): void {
         if (!this._panel || !this._geo) return;
         const geo = this._geo;
-        this._panel.setCityEvents(cityEventIdsOf(this._events, (p) => geo.capitalOf(p)));
+        const garrison = garrisonIndex(garrisonJson);
+        const events = withBattleTargetCity(this._events, geo, (id) => garrison.get(id)?.troops);
+        this._panel.setCityEvents(cityEventIdsOf(events, (p) => geo.capitalOf(p)));
     }
 
     /** 網址帶 worldMapDemo=1 時自動開啟並試播三種動畫。 */
@@ -166,11 +200,18 @@ export class WorldMapEntry {
             const nation = this._nationByColor.get(m.color.toUpperCase());
             if (nation) provinceNation[m.provinceId] = nation;
         }
+        const nationColors = this._nationColors();
         const change = applyCityOwnerChange({
-            cities: this._geo.cities, provinceNation, nationColors: this._nationColors(),
+            cities: this._geo.cities, provinceNation, nationColors,
             overrides: this._cityOverrides, forced: this._cityForced,
         }, cityId, nationId);
         if (!change) return false;
+        if (change.provinceColorChanged) {
+            const before = resolveCityOwners(this._geo.cities, provinceNation, nationColors, this._cityOverrides, this._cityForced);
+            const pid = change.provinceId;
+            const flip = provinceFlipOf(pid, before.provinceColors[pid], change.provinceColors[pid], this._nationByColor);
+            if (flip) this._panel?.noteProvinceFlip(flip);
+        }
         this._cityForced = change.forced;
         this._ownerHistory = recordOwnerChange(this._ownerHistory, cityId, {
             season: this._seasonIndex, fromNation: change.fromNation, toNation: nationId,
@@ -190,6 +231,17 @@ export class WorldMapEntry {
             });
         }
         return true;
+    }
+
+    /**
+     * 整份換成季末世界目前的歸屬（只含和開局不同的城；PROG-2-12627）：重開遊戲、重進大廳、沒播演出時用。
+     * 只換顏色與持有者，不播插旗、不寫易主紀錄。
+     */
+    syncCityOwners(changed: Readonly<Record<string, string>>): void {
+        const ids = Object.keys(changed);
+        if (ids.length === Object.keys(this._cityForced).length && ids.every((c) => this._cityForced[c] === changed[c])) return;
+        this._cityForced = { ...changed };
+        this._applyMarks();
     }
 
     /** 示範用：先把城池歸屬設成指定勢力（沒有大廳勢力圖時，失城易主才知道「從誰手上」）。 */

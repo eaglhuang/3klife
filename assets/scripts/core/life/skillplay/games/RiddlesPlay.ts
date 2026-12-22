@@ -2,13 +2,14 @@
 /**
  * RiddlesPlay — 猜燈謎「看謎面選燈」
  * 掛著四盞彩燈（紅、橙、綠、藍），每盞寫著一個答案。看謎面，在限時內點中答案那盞。
- * 三題中答對兩題以上算成功；對一題算平手；全錯失敗。
- * 專屬變化：每題限時 9 秒（逾時算錯）；答錯後之後的題會多掛一盞黑燈，那是干擾，點了就錯。
+ * 題數、限時、成功與平手的答對數見設定檔（四題全對成功、對三題平手、其餘失敗）。
+ * 專屬變化：每題限時見設定檔（逾時算錯）；答錯後之後的題會多掛一盞黑燈，那是干擾，點了就錯。
  */
+import tuning from '../../../../../resources/data/skill-play-riddles.json';
 import type { ArtPart, PlayControl, PlayView, PartState, PlayResult, PartTint, SkillPlayDef, SkillPlayEntry, SkillPlayInstance } from '../SkillPlayTypes';
 
-export const TOTAL = 3;
-export const PER_RIDDLE = 9;
+export const TOTAL: number = tuning.total;
+export const PER_RIDDLE: number = tuning.perRiddleSec;
 /** 題庫：每題的正確燈號（0 紅、1 橙、2 綠、3 藍）；題目文字與燈面答案在 i18n life.play.riddles.q／opt */
 export const RIDDLE_ANSWER: readonly number[] = [0, 1, 3, 1];
 const RIDDLE_COUNT = RIDDLE_ANSWER.length;
@@ -28,9 +29,9 @@ for (let i = 0; i <= DECOY; i++) {
 }
 
 export const RIDDLES_DEF: SkillPlayDef = {
-    skillId: 'riddles', nameKey: 'life.play.riddles.name', hintKey: 'life.play.riddles.hint',
+    skillId: 'riddles', nameKey: 'life.play.riddles.name', hintKey: 'life.play.riddles.hint2',
     coreOp: '看謎面，限時內點中答案那盞燈',
-    twist: '每題限時 9 秒；答錯後會多掛一盞黑燈干擾',
+    twist: '四題全對才成功，錯一題平手；每題限時，答錯後會多掛一盞黑燈干擾',
     expGame: 'timing', durationSec: TOTAL * PER_RIDDLE + 3, art, controls,
 };
 
@@ -81,8 +82,8 @@ class RiddlesInstance implements SkillPlayInstance {
         this.left = PER_RIDDLE;
         if (this.idx >= TOTAL) {
             this.done = {
-                outcome: this.correct >= 2 ? 'success' : this.correct === 1 ? 'draw' : 'fail',
-                bonusRatio: this.correct >= 2 ? (this.correct === 3 ? 0.6 : 0.35) : this.correct === 1 ? 0.1 : 0,
+                outcome: this.correct >= tuning.successCorrect ? 'success' : this.correct >= tuning.drawCorrect ? 'draw' : 'fail',
+                bonusRatio: this.correct >= tuning.successCorrect ? 0.6 : this.correct >= tuning.drawCorrect ? 0.25 : 0,
                 endedBy: 'riddles',
             };
         }

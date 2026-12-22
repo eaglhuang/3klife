@@ -15,6 +15,7 @@ import { SolidBackground } from '../components/SolidBackground';
 import { GACHA_NODES } from './GachaScreenNodes';
 import { setBannerHeadRoom } from './GachaPortraitBaseline';
 import { peekOrientation } from './OrientationManager';
+import { findFreeSlot, rateEntrySize, type Rect } from '../../core/gacha/InstructorRatePage';
 
 export const GACHA_WALLET_STRIP_NODE = 'GachaWalletStrip';
 export const GACHA_POOL_DETAIL_NODE = 'BtnPoolDetail';
@@ -148,4 +149,66 @@ export function setGachaTexts(binder: Pick<UITemplateBinder, 'getNode' | 'setTex
         direct[name] = text;
     }
     binder.setTexts(direct);
+}
+
+export const GACHA_INSTRUCTOR_RATE_NODE = 'BtnInstructorRates';
+
+/**
+ * 教官池「機率」入口鈕（PROG-2-12618）。旗標關或不是教官池時藏起來；開啟時在畫面上量出所有文字與按鈕的外框，
+ * 找一塊不碰任何東西的空位（優先靠近「詳情 ›」），找不到就不顯示（寧可沒有入口也不重疊）。節點只建一次，之後只改位置與字。
+ */
+export function syncInstructorRateEntry(host: Node | null, show: boolean, label: string, onClick: () => void, owner: object): void {
+    if (!host?.isValid) return;
+    let node = host.getChildByName(GACHA_INSTRUCTOR_RATE_NODE);
+    if (!show) { if (node) node.active = false; return; }
+    const portrait = peekOrientation() === 'portrait';
+    const size = rateEntrySize(portrait);
+    const hostUi = host.getComponent(UITransform);
+    if (!hostUi) return;
+    if (node) node.active = false; // 量測時不把自己算進去
+    const hostBox = hostUi.getBoundingBoxToWorld();
+    const bounds = { x: hostBox.x, y: hostBox.y, w: hostBox.width, h: hostBox.height };
+    const avoid: Rect[] = [];
+    let near = { x: bounds.x + bounds.w * 0.85, y: bounds.y + bounds.h * 0.2 };
+    const walk = (n: Node): void => {
+        if (!n.activeInHierarchy || n.name === GACHA_INSTRUCTOR_RATE_NODE) return;
+        const ui = n.getComponent(UITransform);
+        // 只算文字與按鈕（大背景、橫幅、立繪不算，否則整個畫面都沒空位）
+        if (ui && (n.getComponent(Label) || n.getComponent(Button))) {
+            const b = ui.getBoundingBoxToWorld();
+            if (b.width < bounds.w * 0.8 && b.height < bounds.h * 0.5) {
+                avoid.push({ x: b.x, y: b.y, w: b.width, h: b.height });
+                if (n.name === GACHA_POOL_DETAIL_NODE) near = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+            }
+        }
+        n.children.forEach(walk);
+    };
+    walk(host);
+    const slot = findFreeSlot(bounds, avoid, size, near);
+    if (!slot) return;
+    if (!node) {
+        node = new Node(GACHA_INSTRUCTOR_RATE_NODE);
+        node.layer = host.layer;
+        node.parent = host;
+        node.addComponent(UITransform);
+        node.addComponent(SolidBackground).color = new Color(54, 84, 108, 235);
+        const text = node.addComponent(Label);
+        text.enableWrapText = false;
+        text.color = new Color(245, 210, 122, 255);
+        text.horizontalAlign = Label.HorizontalAlign.CENTER;
+        text.verticalAlign = Label.VerticalAlign.CENTER;
+        text.overflow = Label.Overflow.SHRINK;
+        text.cacheMode = Label.CacheMode.NONE;
+        node.addComponent(Button);
+    }
+    node.getComponent(UITransform)?.setContentSize(size.w, size.h);
+    const text = node.getComponent(Label);
+    if (text) { text.string = label; text.fontSize = size.font; text.lineHeight = Math.round(size.font * 1.25); }
+    node.setWorldPosition(slot.x + slot.w / 2, slot.y + slot.h / 2, node.worldPosition.z);
+    node.off(Button.EventType.CLICK, undefined, owner);
+    node.off('touch-end', undefined, owner);
+    node.on(Button.EventType.CLICK, onClick, owner);
+    node.on('touch-end', onClick, owner);
+    node.active = true;
+    node.setSiblingIndex(host.children.length - 1);
 }

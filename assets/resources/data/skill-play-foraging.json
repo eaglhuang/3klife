@@ -1,0 +1,9 @@
+{
+  "goal": 9,
+  "missOk": 1,
+  "failMistakes": 2,
+  "life": 1.4,
+  "spawnGap": 0.9,
+  "poisonRatio": 0.6,
+  "drawPicked": 3
+}
