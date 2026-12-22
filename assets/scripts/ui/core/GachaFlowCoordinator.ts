@@ -27,7 +27,7 @@ import {
 import { buildHeroSlotAliases, buildResultSlotAliases, gachaCardStars, gachaLayoutNodeSlotId, toGachaCardTier } from './GachaResultCardTheme';
 import { gachaResultBadges, gachaResultText, gachaResultTitle, type GachaResultBadge, type GachaResultTextKey } from '../../core/systems/GachaResultTexts';
 import { GACHA_GOLD_SUMMON_COST, repullSpend, syncMainPoolCosts } from '../../core/gacha/GachaButtonRules';
-import { loadGeneralAvatar, loadGeneralPortrait } from './GeneralAvatarLoader';
+import { loadGeneralAvatar, loadGeneralPortrait, resolveGachaArtId } from './GeneralAvatarLoader';
 import { bindAvatarTalk } from './AvatarTalkBubble';
 import { MissionSceneArt } from '../mission/MissionScreenBase';
 import { DRAW_RESULT_SWITCH } from '../coreux/DrawResultModel';
@@ -831,7 +831,7 @@ export class GachaFlowCoordinator {
             const height = cardBox.height - (frameHost.getChildByName(`${id}_plate`)?.getComponent(UITransform)?.height ?? 64) - 6;
             portraitNode.getComponent(UITransform)!.setContentSize(width, height);
             portraitNode.setPosition(0, cardBox.height * 0.5 - height * 0.5 - 6, 0);
-            void loadGeneralAvatar(entry.general.id).then((frame) => {
+            void resolveGachaArtId(entry.general.id).then((artId) => (artId === entry.general.id ? loadGeneralAvatar(entry.general.id) : loadGeneralAvatar(artId))).then((frame) => {
                 if (seq !== this._cardPortraitSeq || !sprite.isValid || !frame) return;
                 sprite.sizeMode = Sprite.SizeMode.CUSTOM;
                 sprite.trim = false;
@@ -856,7 +856,7 @@ export class GachaFlowCoordinator {
         // 新立繪載完前先藏起來：不讓版面預設圖或上一位冒充這次的主角
         const seq = ++this._heroPortraitSeq;
         sprite.enabled = false;
-        void loadGeneralPortrait(generalId).then((frame) => frame ?? loadGeneralAvatar(generalId)).then((frame) => {
+        void resolveGachaArtId(generalId).then((artId) => loadGeneralPortrait(artId).then((frame) => frame ?? loadGeneralAvatar(artId))).then((frame) => {
             if (seq !== this._heroPortraitSeq || !sprite.isValid || !frame) return;
             sprite.sizeMode = Sprite.SizeMode.CUSTOM;
             sprite.trim = false;
