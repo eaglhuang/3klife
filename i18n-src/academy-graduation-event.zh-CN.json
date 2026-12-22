@@ -1,0 +1,22 @@
+{
+  "ui.academy.graduation_event.GRAD_LAST_LESSON.title": "最后一课",
+  "ui.academy.graduation_event.GRAD_LAST_LESSON.line": "老教官合上书卷，含笑说：“往后天下便是你们的考场。”",
+  "ui.academy.graduation_event.GRAD_LAST_LESSON.opt_1": "行拜师大礼",
+  "ui.academy.graduation_event.GRAD_LAST_LESSON.opt_2": "追问一个兵法难题",
+  "ui.academy.graduation_event.GRAD_FAREWELL_RIVAL.title": "同窗赠别",
+  "ui.academy.graduation_event.GRAD_FAREWELL_RIVAL.line": "宿敌抛给你一块木牌：“别输给别人，来日在沙场再分高下！”",
+  "ui.academy.graduation_event.GRAD_FAREWELL_RIVAL.opt_1": "郑重回赠",
+  "ui.academy.graduation_event.GRAD_FAREWELL_RIVAL.opt_2": "豪气大笑约战",
+  "ui.academy.graduation_event.GRAD_BANQUET.title": "结业宴席",
+  "ui.academy.graduation_event.GRAD_BANQUET.line": "饭堂端出满桌好菜，同窗举杯互相道贺学有所成。",
+  "ui.academy.graduation_event.GRAD_BANQUET.opt_1": "敬每位教官一杯",
+  "ui.academy.graduation_event.GRAD_BANQUET.opt_2": "大口吃菜聊天",
+  "ui.academy.graduation_event.GRAD_PACK_UP.title": "收拾行囊",
+  "ui.academy.graduation_event.GRAD_PACK_UP.line": "箱底翻出刚入学时的旧练习册，字迹歪斜得令人发笑。",
+  "ui.academy.graduation_event.GRAD_PACK_UP.opt_1": "妥善珍藏",
+  "ui.academy.graduation_event.GRAD_PACK_UP.opt_2": "写下结业感言赠学弟",
+  "ui.academy.graduation_event.GRAD_GATE_LOOK_BACK.title": "校门回望",
+  "ui.academy.graduation_event.GRAD_GATE_LOOK_BACK.line": "晨光洒在书院匾额上，你整了整衣襟，准备踏出学府。",
+  "ui.academy.graduation_event.GRAD_GATE_LOOK_BACK.opt_1": "昂首大步启程",
+  "ui.academy.graduation_event.GRAD_GATE_LOOK_BACK.opt_2": "驻足默记师训"
+}

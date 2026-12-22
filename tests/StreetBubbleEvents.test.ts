@@ -2,7 +2,7 @@
  * StreetBubbleEvents.test.ts — 街上頭上泡泡事件 payload 的純邏輯（抓起／丟下反應）
  */
 import { TestSuite, assert } from './TestRunner';
-import { buildLineBubblePayload, STREET_LINE_BUBBLE_EVENT, STREET_REACTION_SFX } from '../assets/scripts/ui/life/StreetBubbleEvents';
+import { buildLineBubblePayload, shouldDrawFallbackBubble, STREET_LINE_BUBBLE_EVENT, STREET_REACTION_SFX } from '../assets/scripts/ui/life/StreetBubbleEvents';
 
 export function createStreetBubbleEventsSuite(): TestSuite {
     const suite = new TestSuite('StreetBubbleEvents 街上頭上泡泡事件');
@@ -30,6 +30,21 @@ export function createStreetBubbleEventsSuite(): TestSuite {
         const p = buildLineBubblePayload('cao_cao', '放在這兒了。');
         assert.equals(false, p !== null && 'sfx' in p);
         assert.equals(false, p !== null && 'icon' in p);
+    });
+
+    suite.test('街上沒開（沒有接收者）且有字時要自己畫備援泡泡', () => {
+        const p = buildLineBubblePayload('cao_cao', '放在這兒了。');
+        assert.equals(true, shouldDrawFallbackBubble(false, p));
+    });
+
+    suite.test('街上有接收者時不重複畫備援泡泡', () => {
+        const p = buildLineBubblePayload('cao_cao', '放在這兒了。');
+        assert.equals(false, shouldDrawFallbackBubble(true, p));
+    });
+
+    suite.test('沒有 payload（無字）時不畫備援泡泡', () => {
+        assert.equals(false, shouldDrawFallbackBubble(false, null));
+        assert.equals(false, shouldDrawFallbackBubble(true, null));
     });
 
     return suite;

@@ -2,7 +2,7 @@
  * WorldMapProvinceLabels.test.ts — 州牌不出地圖框（直屏縮圖州名溢出）
  */
 import { assert, TestSuite } from './TestRunner';
-import { placeBoxes, type LabelBox } from '../assets/scripts/ui/world/WorldMapProvinceLabels';
+import { placeBoxes, plateNeedsDarkText, type LabelBox } from '../assets/scripts/ui/world/WorldMapProvinceLabels';
 
 const MAP = { minX: -640, maxX: 640, minY: -480, maxY: 480 };
 
@@ -53,6 +53,11 @@ export function createWorldMapProvinceLabelsSuite(): TestSuite {
         ], 2, tiny);
         assert.equals(inside(out[1], { minX: -1000, maxX: 1000, minY: -1000, maxY: 1000 }), true);
         assert.equals(out[1].y - out[1].h / 2 >= tiny.minY - 1e-6, true);
+    });
+
+    suite.test('旗號底色偏淺時用深色字（我軍米白底看不清），深底維持淺字', () => {
+        assert.isTrue(plateNeedsDarkText('#f2e6cc'));
+        for (const hex of ['#c0392b', '#1f618d', '#6a1b9a', '#1e8449']) assert.isFalse(plateNeedsDarkText(hex), hex);
     });
 
     return suite;

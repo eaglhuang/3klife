@@ -221,7 +221,7 @@ import { HallBoardPanelController, HALL_BOARD_MAX_ROWS } from '../core/HallBoard
 import { hallPlayerOf, officerPromotionScriptLines, OFFICER_ERA_KEPT_LINE } from '../../core/systems/OfficerSnapshot';
 import { loadLobbyHub } from '../../core/systems/HallMissionBoardPresenter';
 import { officerDisplayOf } from '../../core/systems/OfficerDisplay';
-import { LOBBY_ACTION_NOT_OPEN_TEXT, LOBBY_CATEGORIES, LOBBY_SUB_SLOTS, actionAt, lobbyActionName, buildLobbyCityHubView, categoryButtonId, computeSubMenuLayout, switchCityHubCity, toggleCategory, type LobbyActionId, type SubMenuLayout, type LobbyCategoryId } from '../core/LobbyCityHubController';
+import { LOBBY_ACTION_NOT_OPEN_TEXT, LOBBY_CATEGORIES, LOBBY_SUB_SLOTS, actionAt, lobbyActionName, buildLobbyCityHubView, categoryButtonId, computeSubMenuLayout, SUB_MENU_BTN_W, SUB_MENU_BTN_W_PORTRAIT, SUB_MENU_MAX_W, switchCityHubCity, toggleCategory, type LobbyActionId, type SubMenuLayout, type LobbyCategoryId } from '../core/LobbyCityHubController';
 import { parseCityProfileFile, type CityProfile } from '../../core/city/CityProfile';
 import cityProfilesJson from '../../../resources/data/city-profiles.provisional.json';
 import { nurtureGraduationRows } from '../core/NurtureGraduationView';
@@ -486,6 +486,8 @@ import { ACADEMY_SESSION_PORTRAIT_ON, openAcademySessionPage } from '../coreux/A
 import { academySessionInputOf } from '../coreux/AcademySessionPageModel';
 import type { UxPage } from '../coreux/UxPage';
 import { RecruitPage } from '../coreux/RecruitPage';
+import { AlbumPage, instructorAlbumDemoEnabled, instructorAlbumEnabled } from '../coreux/AlbumPage';
+import { albumDemoSource, albumSourceFromSaves, type AlbumData, type AlbumItemRow } from '../../core/gacha/InstructorAlbumModel';
 import { lifeAreaOf, lifeSnapshotNow } from '../coreux/RecruitAreas';
 import { createRecruitHost, recruitLegacyFlag } from '../coreux/RecruitLobbyWire';
 import { slotFromHour } from '../../core/life/LifeClock';
@@ -2042,6 +2044,9 @@ export class LobbyScene extends Component {
             mountEnrollHost: (bindings) => this._mountPreviewScreenHost('AcademyEnrollHost', 'academy-enroll-screen', bindings),
             mountSessionHost: (bindings) => this._mountPreviewScreenHost('AcademySessionHost', 'academy-session-screen', bindings),
             mountInterruptHost: (bindings) => this._mountPreviewScreenHost('AcademyInterruptHost', 'academy-interrupt-screen', bindings),
+            // PROG-2-12595：季事件三選項彈窗、期中專用畫面宿主；旗標預設關閉，宿主掛著但不顯示
+            mountEventHost: (bindings) => this._mountPreviewScreenHost('AcademyEventHost', 'academy-event-screen', bindings),
+            mountMidtermHost: (bindings) => this._mountPreviewScreenHost('AcademyMidtermHost', 'academy-midterm-screen', bindings),
             // 進度評量、支援編組、換法三個視窗宿主（PROG-2-11726）：沒掛換法宿主，戰法格滿的季初機遇會一直待決
             mountProgressReviewHost: (bindings) => this._mountPreviewScreenHost('AcademyProgressReviewHost', 'academy-progress-review-screen', bindings),
             mountSupportFormationHost: (bindings) => this._mountPreviewScreenHost('AcademySupportFormationHost', 'academy-support-formation-screen', bindings),
@@ -2088,7 +2093,7 @@ export class LobbyScene extends Component {
             roster: () => session.roster,
             nurtureBlockReasons: (childId) => services().nurture.checkStart(childId).reasons,
             loadMentorCards: async () => await this._loadAllMentorCards(),
-            lockedMentorIds: () => services().nurture.lockedMentorIds(),
+            lockedMentorIds: (childId) => services().nurture.lockedMentorIdsForRetake(childId),
             // 入學令改走物品庫存（PROG-2-9203）：家庭倉庫的 ITEM_ADMISSION_TOKEN；NurtureService.admission 只留給舊培育入口
             tokensLeft: () => session.itemCount(ADMISSION_TOKEN_ID),
             openShop: () => { this._academyShopPending = true; this._openUIOnNextTick(UIID.ShopMain); },
@@ -2643,7 +2648,7 @@ export class LobbyScene extends Component {
         const subMenuUi = subMenuNode?.getComponent(UITransform);
         if (subMenuUi && view.visibleSubCount > 0) {
             if (subMenuNode && (this._cityHubSubMenuAppliedCount !== view.visibleSubCount || this._cityHubSubMenuAppliedNode !== subMenuNode)) {
-                const layout = computeSubMenuLayout(view.visibleSubCount);
+                const layout = computeSubMenuLayout(view.visibleSubCount, SUB_MENU_MAX_W, peekOrientation() === 'portrait' ? SUB_MENU_BTN_W_PORTRAIT : SUB_MENU_BTN_W);
                 subMenuUi.setContentSize(layout.width, subMenuUi.height);
                 applySubMenuLayout(subMenuNode, layout);
                 this._cityHubSubMenuAppliedCount = view.visibleSubCount;
@@ -9082,7 +9087,7 @@ export class LobbyScene extends Component {
         const lobbyMainController = this._createLobbyMainController();
         const generalListController = this._createGeneralListController();
         const generalDetailController = this._createGeneralDetailController();
-        const shopMainController = this._createPreviewScreenController(this._shop.shopMainHost, 'shop-main-screen', () => {
+        const shopMainController = this._createPreviewScreenController(this._shop.shopMainHost, this._shop.shopScreenId, () => {
             this._shop.openShopMain();
             this._refreshShopMain();
         });
@@ -10973,10 +10978,40 @@ export class LobbyScene extends Component {
     /** 「支援卡」按鈕 */
     /** 「支援」：開我的教官卡列表（ui/support-card 預製件不存在，PROG-2-1097） */
     public onClickSupportCard() {
+        if (instructorAlbumEnabled((globalThis as { location?: { search?: string } }).location?.search)) { void this._openInstructorAlbum(); return; }
         this.scheduleOnce(() => {
             if (!this._mentorHoldings) this._showNotOpenYet();
             void this._mentorHoldings?.open();
         }, 0);
+    }
+
+    /** 教官卡圖鑑（唯讀，PROG-2-12645）：旗標 INSTRUCTOR_ALBUM_ON／?instructorAlbum=1 才進來；擁有與星等讀物品庫存與舊教官卡存檔，不寫回 */
+    private async _openInstructorAlbum(): Promise<void> {
+        const [cards, aliases, art, academy, mentor] = await Promise.all([
+            this._loadDataJson<AlbumData['cards']>('data/instructor-cards'),
+            this._loadDataJson<AlbumData['aliases']>('data/instructor-card-aliases'),
+            this._loadDataJson<{ entries: AlbumData['artEntries'] }>('data/instructor-card-art-map'),
+            this._loadDataJson<{ cards: AlbumData['academyCards'] }>('data/academy-support-cards'),
+            this._loadDataJson<AlbumData['mentorCards']>('data/mentor-support-cards'),
+        ]);
+        if (!cards || !aliases) { this._showToast('教官圖鑑資料載入失敗。'); return; }
+        const data: AlbumData = { cards, aliases, artEntries: art?.entries ?? [], academyCards: academy?.cards ?? [], mentorCards: mentor ?? [] };
+        const demo = instructorAlbumDemoEnabled((globalThis as { location?: { search?: string } }).location?.search);
+        let rows: AlbumItemRow[] = [];
+        if (!demo) try {
+            const res = await services().api.query<ItemListResult>('item.list', {});
+            if (!isApiFail(res)) rows = res.result.rows as AlbumItemRow[];
+        } catch (error) {
+            UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 圖鑑讀庫存失敗', error);
+        }
+        const source = demo ? albumDemoSource(cards) : albumSourceFromSaves(cards, aliases, rows, (await services().legacy?.getMentorCards()) ?? []);
+        const parent = this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node;
+        const page = new AlbumPage(parent, {
+            data, source, demo, lookup: (key, ...args) => services().i18n.t(key, ...args),
+            bringToFront: (node) => this._bringNodeToFront(node),
+            onClosed: () => { page.node.destroy(); },
+        });
+        page.open();
     }
 
     /** ☰道場總覽：改導到「看其他道場」（武將命頁的道場分頁）。以領頭武將開人物頁並切到命頁；無武將時不動作。 */

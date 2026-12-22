@@ -1,0 +1,13 @@
+{
+  "life.citymap.zone.gov": "官署区",
+  "life.citymap.zone.edu": "文教庙宇",
+  "life.citymap.zone.mil": "军营",
+  "life.citymap.zone.mkt": "市井区",
+  "life.citymap.zone.home": "住宅区",
+  "life.citymap.zone.out": "郊外",
+  "life.citymap.zone.mtn": "深山秘境",
+  "life.citymap.count": "{0} 处",
+  "life.citymap.here": "你在这里",
+  "life.citymap.tapHint": "点一个地方，拉近去看",
+  "life.citymap.citySuffix": "城"
+}

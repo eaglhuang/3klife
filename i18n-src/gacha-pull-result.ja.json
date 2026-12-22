@@ -1,0 +1,11 @@
+{
+  "ui.drawres.keep": "受け取る",
+  "ui.drawres.again": "もう一度引く",
+  "ui.drawres.hint": "武将をタップで詳細表示",
+  "ui.drawres.detail": "武将詳細",
+  "ui.drawres.detailSub": "{1}人中 {0}人目",
+  "ui.drawres.list": "結果へ",
+  "ui.drawres.prev": "前へ",
+  "ui.drawres.next": "次へ",
+  "ui.drawres.heart": "本音：{0}"
+}

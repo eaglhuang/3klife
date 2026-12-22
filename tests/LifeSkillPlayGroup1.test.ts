@@ -186,6 +186,29 @@ export function createLifeSkillPlayGroup1Suite(): TestSuite {
         assert.equals('fail', r.outcome, '失敗');
     });
 
+    suite.test('編繩：連點同一顆會打結倒退', () => {
+        const inst = mk('rope', 'rp-c');
+        for (const id of ['left', 'right', 'left', 'right']) inst.press(id, true);
+        const before = inst.view().progress!;
+        inst.press('right', true);
+        assert.isTrue(inst.view().progress! < before, '進度倒退');
+    });
+
+    suite.test('編繩：不看畫面亂點，過關不到兩成', () => {
+        const rng = makeRng('rope-spam');
+        const ids = findSkillPlay('rope')!.def.controls.map((c) => c.id);
+        let pass = 0;
+        for (let k = 0; k < 300; k++) {
+            const inst = mk('rope', `rope-spam-${k}`);
+            for (let n = 0; n < 4000 && !inst.finished(); n++) {
+                if (n % 15 === 0) inst.press(ids[Math.floor(rng() * ids.length)], true);
+                inst.tick(0.02);
+            }
+            if (inst.result()?.outcome !== 'fail') pass += 1;
+        }
+        assert.isTrue(pass <= 60, `亂點 300 局過關 ${pass} 局`);
+    });
+
     // ---- 琢玉 ----
     const hold = (inst: SkillPlayInstance, cell: number, sec: number): void => {
         const b = jadeCell(cell), x = b.x + b.w / 2, y = b.y + b.h / 2;
