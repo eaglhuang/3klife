@@ -51,7 +51,7 @@ export function createInstructorGachaScreenSuite(): TestSuite {
     });
 
     suite.test('旗標關：抽卡埠與報價原樣交回，線上行為不變', () => {
-        const base = { handles: (id: string) => id === 'mentor-pool', pull: () => 'old' };
+        const base = { handles: (id: string): boolean => id === 'mentor-pool', pull: () => 'old' };
         assert.isTrue(composePullPort(base, null) === base);
         assert.isTrue(composePullPort(null, null) === null);
         let called = 0;
@@ -63,8 +63,8 @@ export function createInstructorGachaScreenSuite(): TestSuite {
     });
 
     suite.test('旗標開：只攔教官池，其他池仍走原埠與原報價', async () => {
-        const base = { handles: (id: string) => id === 'general-pool', pull: () => 'old' };
-        const extra = { handles: (id: string) => id === 'mentor-pool', pull: () => 'new' };
+        const base = { handles: (id: string): boolean => id === 'general-pool', pull: () => 'old' };
+        const extra = { handles: (id: string): boolean => id === 'mentor-pool', pull: () => 'new' };
         const port = composePullPort(base, extra) as unknown as { handles(id: string): boolean; pull(a: { poolId: string }): string };
         assert.isTrue(port.handles('mentor-pool'));
         assert.isTrue(port.handles('general-pool'));
@@ -124,7 +124,7 @@ export function createInstructorGachaScreenSuite(): TestSuite {
         const s = make({ mentorTickets: 0, gems: 5 * jade });
         const log = newLog();
         let first = true;
-        const r = await s.run(2, ui([true, true], log, () => { if (first) { first = false; s.store.setBalances({ jade: 3 * jade }); } }));
+        const r = await s.run(2, ui([true, true], log, () => { if (first) { first = false; s.store.setBalances({ tickets: 1 }); } }));
         assert.equals('done', r.status);
         assert.equals(2, log.confirms.length);
         assert.isFalse(log.confirms[0].changed);
