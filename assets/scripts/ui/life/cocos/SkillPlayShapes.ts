@@ -167,7 +167,7 @@ const DRAW_BASE: Partial<Record<VectorShapeId, (g: G, w: number, h: number, s: S
         fillPoly(g, s.tint === 'good' ? col(250, 220, 90) : col(220, 220, 220), [[w * 0.1, h], [w * 0.0, h * 0.8], [w * 0.2, h * 0.8]]);
         fillCircle(g, col(60, 60, 60), w / 2, h / 2, Math.max(2, w * 0.1));
     },
-    breath_gauge: (g, w, h, s) => { vGauge(g, w, h, s.value, col(120, 190, 230)); },
+    breath_gauge: (g, w, h, s) => { vGauge(g, w, h, s.value, s.tint === 'good' ? col(110, 210, 130) : s.tint === 'hot' ? col(240, 120, 60) : col(120, 190, 230)); },
     chess_board: (g, w, h) => {
         cellWood(g, w, h, col(190, 150, 90));
     },
