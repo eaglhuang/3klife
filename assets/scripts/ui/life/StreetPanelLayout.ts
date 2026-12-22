@@ -1,6 +1,7 @@
 /**
  * StreetPanelLayout.ts — 街頭需求面板與人際選單的版面計算（純函式，無 Cocos 依賴、無中文字串）
- * 依可用寬高算，不寫死；座標原點＝面板左下角、y 往上（與 LifeUiKit 同一套）。
+ * 依可用寬高算，不寫死；座標原點＝畫面中心、y 往上（需求面板的 x/y 也是畫面中心座標）。
+ * 子元素的 rect 則以面板左下角為原點、y 往上（與 LifeUiKit 同一套）。
  * u＝每個 CSS px 佔幾個設計單位（以短邊對應手機 CSS 短邊 cssShort，預設 360＝窄機）。
  * 字級 ≥ 12 CSS px、觸控鈕 ≥ 44 CSS px 都換算成設計單位後再比。
  */
@@ -12,6 +13,10 @@ export interface LayoutOptions {
     cssShort?: number;
     /** 底欄／彈窗要讓出的高度（設計單位，從畫面底算起） */
     bottomReserve?: number;
+    /** 寬度上限（設計單位）；需求面板傳彈窗寬，讓兩者同寬 */
+    maxW?: number;
+    /** 強制欄數（縮矮用）；不給則依寬度自動排 */
+    cols?: 1 | 2;
 }
 
 export const MIN_FONT_CSS = 12;
@@ -58,10 +63,10 @@ export function computeNeedPanelLayout(viewW: number, viewH: number, opts: Layou
     const markW = Math.ceil(font * 1.1);
     const barMin = Math.ceil(font * 3);
     const minCellW = iconSize + barMin + valueW + markW + pad * 5;
-    const availW = Math.max(1, viewW - margin * 2);
+    const availW = Math.max(1, Math.min(viewW - margin * 2, opts.maxW ?? Infinity));
     const cap = Math.max(560, Math.round(Math.min(viewW, viewH) * 0.9));
     const panelW = Math.min(availW, cap);
-    const cols = panelW >= minCellW * 2 + pad * 3 ? 2 : 1;
+    const cols = opts.cols ?? (panelW >= minCellW * 2 + pad * 3 ? 2 : 1);
     const rows = Math.ceil(count / cols);
     const cellW = Math.floor((panelW - pad * (cols + 1)) / cols);
     const cellH = Math.ceil(font * 2);
@@ -87,20 +92,60 @@ export function computeNeedPanelLayout(viewW: number, viewH: number, opts: Layou
     return { panelW, panelH, cols, rows, fontSize: font, iconSize, showName, cells, u };
 }
 
+/** 彈窗的位置與大小（座標同畫面中心原點；cx/cy＝中心，hw/hh＝半寬半高） */
+export interface PopupBox { cx: number; cy: number; hw: number; hh: number }
+export type NeedPanelSide = 'below' | 'above' | 'left' | 'right';
+export interface NeedPanelPlacement { layout: NeedPanelLayout; x: number; y: number; side: NeedPanelSide }
+
+/** 長條最窄要有幾個字寬（字級單位），再窄就不算放得下 */
+const MIN_BAR_EM = 2.5;
+
 /**
- * 需求面板放在彈窗下方（pairs 以彈窗中心為原點的區域座標）；下方放不下就翻到彈窗上方，
- * 並夾在畫面與底欄之間。回傳面板中心的 y（與彈窗同座標，viewH 的一半為上下邊界）。
+ * 需求面板不可蓋到彈窗，依序試：彈窗下方 → 上方 → 左側 → 右側；每個方向再依序試
+ * 自動欄數（寬時 2 欄）→ 強制 2 欄（較矮）→ 強制 1 欄。寬度上限：上下方向＝opts.maxW（與彈窗同寬），
+ * 左右方向再收到不超出畫面邊。都放不下回傳 null（呼叫端隱藏面板，不硬塞）。
+ * 不超出畫面、不壓底欄（bottomReserve 從畫面底算起）。
  */
-export function placePanelBelowOrAbove(
-    popupCenterY: number, popupHalfH: number, panelH: number, viewH: number, bottomReserve: number, gap: number,
-): number {
-    const minY = -viewH / 2 + bottomReserve + gap + panelH / 2;
-    const maxY = viewH / 2 - gap - panelH / 2;
-    const below = popupCenterY - popupHalfH - gap - panelH / 2;
-    if (below >= minY) return below;
-    const above = popupCenterY + popupHalfH + gap + panelH / 2;
-    if (above <= maxY) return above;
-    return Math.min(maxY, Math.max(minY, below));
+export function placeNeedPanel(
+    viewW: number, viewH: number, popup: PopupBox,
+    opts: { bottomReserve: number; gap: number; maxW: number; cssShort?: number },
+): NeedPanelPlacement | null {
+    const u = unitsPerCss(viewW, viewH, opts.cssShort);
+    const margin = Math.ceil(8 * u);
+    const gap = opts.gap;
+    const bottomY = -viewH / 2 + opts.bottomReserve;
+    const topY = viewH / 2 - margin;
+    const leftX = -viewW / 2 + margin;
+    const rightX = viewW / 2 - margin;
+    const EPS = 0.001;
+    const sides: NeedPanelSide[] = ['below', 'above', 'left', 'right'];
+    for (const cols of [undefined, 2, 1] as const) {
+        for (const side of sides) {
+            let maxW = opts.maxW;
+            if (side === 'left') maxW = Math.min(maxW, popup.cx - popup.hw - gap - leftX);
+            if (side === 'right') maxW = Math.min(maxW, rightX - (popup.cx + popup.hw + gap));
+            if (!(maxW >= 1)) continue;
+            const L = computeNeedPanelLayout(viewW, viewH, { cssShort: opts.cssShort, bottomReserve: opts.bottomReserve, maxW, cols });
+            if (L.cells[0].bar.w < L.fontSize * MIN_BAR_EM) continue;
+            const w = L.panelW;
+            const h = L.panelH;
+            if (side === 'below') {
+                const y = popup.cy - popup.hh - gap - h / 2;
+                if (y - h / 2 >= bottomY - EPS) return { layout: L, x: popup.cx, y, side };
+            } else if (side === 'above') {
+                const y = popup.cy + popup.hh + gap + h / 2;
+                if (y + h / 2 <= topY + EPS) return { layout: L, x: popup.cx, y, side };
+            } else {
+                const lo = bottomY + h / 2;
+                const hi = topY - h / 2;
+                if (lo > hi + EPS) continue;
+                const y = Math.min(hi, Math.max(lo, popup.cy));
+                const x = side === 'left' ? popup.cx - popup.hw - gap - w / 2 : popup.cx + popup.hw + gap + w / 2;
+                if (x - w / 2 >= leftX - EPS && x + w / 2 <= rightX + EPS) return { layout: L, x, y, side };
+            }
+        }
+    }
+    return null;
 }
 
 // ───────────────────────────── 人際選單 ─────────────────────────────

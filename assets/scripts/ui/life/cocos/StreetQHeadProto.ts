@@ -80,6 +80,7 @@ import { STREET_PAIR_MENU_EVENT } from '../StreetPairMenuEvents';
 import type { StreetPairMenuPayload } from '../StreetPairMenuEvents';
 import { PAIR_ACTION_FRIENDSHIP_ID, PAIR_ACTION_ICON, menuActions, relationKindOf } from '../StreetPairMenuModel';
 import type { PairAction } from '../StreetPairMenuModel';
+import type { FriendshipActionSkipReason } from '../../../core/systems/FriendshipActionEngine';
 import { StreetNeedPanelView } from './StreetNeedPanelView';
 import { StreetPairMenuView } from './StreetPairMenuView';
 import type { StreetLineBubblePayload } from '../StreetBubbleEvents';
@@ -96,6 +97,11 @@ const MAX_TALKS = 2;
 const ENERGY_TICK_SEC = 0.5;
 const CLICK_MOVE_PX = 10;
 const NAME_SHOW_SEC = 2.2;
+/** 點武將彈窗的尺寸（設計單位，中心為原點）；需求面板寬度與它同寬 */
+const POPUP_W = 560;
+const POPUP_H = 320;
+/** 彈窗開著時需求數值的刷新間隔（秒） */
+const POPUP_NEED_REFRESH_SEC = 0.25;
 const PEER_SCAN_SEC = 0.5;
 const PRAISE_SHOW_SEC = 6;
 /** 心願圖示重新判斷的間隔（秒）；領取後會立刻重判 */
@@ -222,6 +228,8 @@ export class StreetQHeadProto extends Component {
     private popupActor: Actor | null = null;
     private popupLastId: string | null = null;
     private popupSeed = 0;
+    /** 距離下次刷新彈窗需求數值的秒數 */
+    private popupNeedLeft = 0;
     /** 彈窗裡會動的 Q 頭：從同一個 Q 頭池借一個 view，用 master 既有動作（idle／nod）；借不到時退回靜態頭像 */
     private popupView: QHeadView | null = null;
     private popupHandle: ActorHandle = INVALID_HANDLE;
@@ -516,9 +524,9 @@ export class StreetQHeadProto extends Component {
         this.layoutPairMenu();
     }
 
-    /** 需求面板：依畫面尺寸算版面，底欄上方留白（彈窗高 320＝半高 160） */
+    /** 需求面板：依畫面尺寸算版面（寬同彈窗），放在彈窗下／上／左／右，都放不下就隱藏；避開底欄 */
     private layoutNeedPanel(): void {
-        this.needPanel?.layout(this.w, this.h, 0, 160, Math.round(this.h * 0.2));
+        this.needPanel?.layout(this.w, this.h, POPUP_W / 2, POPUP_H / 2, Math.round(this.h * 0.2));
     }
 
     private layoutPairMenu(): void {
@@ -539,10 +547,28 @@ export class StreetQHeadProto extends Component {
             const d = Math.hypot(g.wx - wx, g.wy + g.lift + g.D / 2 - wy);
             if (d < g.D * 0.9 && d < bd) { bd = d; best = a; }
         }
-        if (best && this.wishReady.has(best.cast.id)) { void this.claimWish(best); return; }
-        if (best && best.talk && this.openPairMenu(best.talk.a, best.talk.b)) return;
-        if (best && this.tapPeer(best)) return;
-        if (best) { best.nameLeft = NAME_SHOW_SEC; this.openPopup(best); }
+        if (!best) {
+            // 點在空白處：關掉彈窗與人際選單（點在它們自己的面板上不算空白）；拖動街景不會走到這裡（見 bindTouch）
+            if (!this.isOverOverlay(p)) { this.closePopup(); this.closePairMenu(); }
+            return;
+        }
+        if (this.wishReady.has(best.cast.id)) { void this.claimWish(best); return; }
+        if (best.talk && this.openPairMenu(best.talk.a, best.talk.b)) return;
+        if (this.tapPeer(best)) return;
+        best.nameLeft = NAME_SHOW_SEC;
+        this.openPopup(best);
+    }
+
+    /** 點位是否落在開著的彈窗、需求面板或人際選單上（這些面板是 root 的子節點，點它們不應關掉彼此） */
+    private isOverOverlay(p: { x: number; y: number }): boolean {
+        for (const n of [this.popup, this.needPanel?.node, this.pairMenu?.node]) {
+            if (!n || !n.active) continue;
+            const ut = n.getComponent(UITransform);
+            if (!ut) continue;
+            const l = ut.convertToNodeSpaceAR(new Vec3(p.x, p.y, 0));
+            if (Math.abs(l.x) <= ut.contentSize.width / 2 && Math.abs(l.y) <= ut.contentSize.height / 2) return true;
+        }
+        return false;
     }
 
     /** 生活技能帳本：與人物頁共用遊戲存檔那一本；沒有遊戲工作階段（單獨預覽）時用自己的 */
@@ -665,6 +691,15 @@ export class StreetQHeadProto extends Component {
         this.lineBubble = { actor, text, left: LINE_BUBBLE_SHOW_SEC };
     }
 
+    /** 彈窗開著時定時刷新四需求數值（街上時間照常流動，數值會變） */
+    private tickPopupNeeds(dt: number): void {
+        if (!this.popupActor || !this.popup?.active) return;
+        this.popupNeedLeft -= dt;
+        if (this.popupNeedLeft > 0) return;
+        this.popupNeedLeft = POPUP_NEED_REFRESH_SEC;
+        this.needPanel?.show(this.needBook.get(this.popupActor.cast.id));
+    }
+
     private tickLineBubble(dt: number): void {
         if (!this.lineBubble) return;
         this.lineBubble.left -= dt;
@@ -763,6 +798,8 @@ export class StreetQHeadProto extends Component {
             if (this.needCfg.needScenes[k].indexOf(a.venue) >= 0) this.needBook.satisfy(a.cast.id, k, this.needCfg.satisfyAmount, this.needCfg);
         }
         a.inside = stay;
+        // 進店隱身：若彈窗正顯示他，關掉（否則會對著看不見的人）
+        if (this.popupActor === a) this.closePopup();
         a.view.root.active = false;
         this.symbols.system.setOnScreen(a.symId, false);
         this.setActivity(a, null);
@@ -867,7 +904,7 @@ export class StreetQHeadProto extends Component {
     private buildPopup(): void {
         const root = this.node;
         const panel = makeBox(root, 'StreetCharPopup', new Color(28, 26, 36, 235));
-        placeBox(panel, 0, 0, 560, 320);
+        placeBox(panel, 0, 0, POPUP_W, POPUP_H);
         panel.getComponent(UITransform)!.setAnchorPoint(0.5, 0.5);
         panel.active = false;
         this.popup = panel;
@@ -933,6 +970,7 @@ export class StreetQHeadProto extends Component {
 
     private openPopup(a: Actor): void {
         if (!this.popup) return;
+        this.closePairMenu();
         this.popupActor = a;
         this.popupSeed = a.seed * 1000 + Math.floor(this.elapsed * 10);
         const pick = this.choices.get(a.cast.id);
@@ -1057,8 +1095,24 @@ export class StreetQHeadProto extends Component {
         this.closePairMenu();
         if (!pair || !s || !id) return;
         const r = s.applyFriendshipAction(id, pair[0].cast.id, pair[1].cast.id);
+        if (!r.applied) {
+            // 次數用完／冷卻中／沒有變化：不顯示「♥ 0」，改說明原因
+            this.showLineBubble(pair[0].cast.id, this.pairBlockedText(r.reason));
+            return;
+        }
+        if (s.hasSaveService) void s.save().catch(() => undefined);
         const sign = r.delta > 0 ? '+' : '';
         this.showLineBubble(pair[0].cast.id, `${PAIR_ACTION_ICON[act]} ${sign}${r.delta}`);
+    }
+
+    /** 友誼行為沒生效時給玩家看的原因（i18n 缺譯就用中文後備） */
+    private pairBlockedText(reason: FriendshipActionSkipReason | undefined): string {
+        switch (reason) {
+            case 'season-cap': return this.tOrZh('life.street.pair.seasonCap', '這季已經做過很多次了');
+            case 'cooldown': return this.tOrZh('life.street.pair.cooldown', '過陣子再說吧');
+            case 'no-change': return this.tOrZh('life.street.pair.noChange', '關係沒有變化');
+            default: return this.tOrZh('life.street.pair.unavailable', '現在沒辦法這樣做');
+        }
     }
 
     private closePopup(): void {
@@ -1197,6 +1251,7 @@ export class StreetQHeadProto extends Component {
         this.tickPraise(dt);
         this.tickLineBubble(dt);
         this.scanWish(dt);
+        this.tickPopupNeeds(dt);
         this.anim.update(dt);
         this.symbols.tick(dt);
         this.symbols.system.setFocus(-this.px / this.scale, 0, this.w / this.scale);
