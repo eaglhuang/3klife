@@ -344,6 +344,14 @@ export class ResultPopupComposite extends CompositePanel {
         this._victoryView = view;
     }
 
+    /** 入帳完成後改用實際入帳值（倉庫滿會被截）；窗已開就原地更新文字，沒開就等 showResult 用 */
+    public updateVictoryView(view: VictoryResultPresentation): void {
+        if (this._victoryView === null) return;
+        this._victoryView = view;
+        this._newPage?.updateRewards(view);
+        if (this._visible && this._victoryPanel?.node.active) this._showVictoryPanel(view);
+    }
+
     /** 勝利版面顯示時收起舊結算卡（保留暗幕 Overlay）；舊版路徑整包還原。 */
     private _setClassicVisible(classic: boolean): void {
         for (const child of this.node.children) {
