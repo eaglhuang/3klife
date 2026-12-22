@@ -171,14 +171,14 @@ export function createLifeSkillPlayGroup3Suite(): TestSuite {
     });
 
     suite.test('刷馬：慢慢來回拖才刷得掉；拖太快刷不掉還更焦躁；刷腿焦躁漲得快', () => {
-        /** 在某片灰塵上來回拖 1 秒，回傳 [剩多少灰塵, 焦躁] */
+        /** 在某片灰塵上來回拖 0.5 秒（太久會被踢，焦躁會重設），回傳 [剩多少灰塵, 焦躁] */
         const rub = (k: number, speed: number): number[] => {
             const i = mk('horse_care', 'rub');
             const p = HORSE_DUST[k];
             const ev = (phase: 'start' | 'move', x: number): void => i.drag!('body', { phase, x, y: p.y, startX: p.x, startY: p.y, dx: 0, dy: 0 });
             let x = p.x, dir = 1;
             ev('start', x);
-            for (let n = 0; n < 50; n++) {
+            for (let n = 0; n < 25; n++) {
                 x += dir * speed * 0.02;
                 if (Math.abs(x - p.x) >= 0.05) dir = x > p.x ? -1 : 1;
                 ev('move', x);
@@ -187,7 +187,7 @@ export function createLifeSkillPlayGroup3Suite(): TestSuite {
             return [part(i, `dust${k}_0`)!.value!, part(i, 'agitation')!.value!];
         };
         const slow = rub(2, 0.3), fast = rub(2, 2.5), leg = rub(4, 0.3);
-        assert.isTrue(slow[0] < 0.75, `慢慢拖刷得掉：剩 ${slow[0]}`);
+        assert.isTrue(slow[0] < 0.9, `慢慢拖刷得掉：剩 ${slow[0]}`);
         assert.isTrue(fast[0] > slow[0], '拖太快刷得比較少');
         assert.isTrue(fast[1] > slow[1], '拖太快比較焦躁');
         assert.isTrue(leg[1] > slow[1], '刷腿比較焦躁');
