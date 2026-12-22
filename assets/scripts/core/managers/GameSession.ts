@@ -4366,6 +4366,7 @@ export class GameSession implements AcademyRecordPort {
         this._leadGeneralId = null;
         this._sortieSupport = { strategistUid: null, deputyUid: null };
         this._sortiePresets = {};
+        this._streetEnergyRuntime = {};
         this._travel = null;
         this._countdown = null;
         this._discoveryLevel = 1;
@@ -8313,6 +8314,17 @@ export class GameSession implements AcademyRecordPort {
         this._streetEncounter = normalizeStreetEncounterState(state);
     }
 
+    /** 街頭武將精力（只在記憶體、不進存檔）：離開大街再進來沿用；開新局與讀檔時清空 */
+    private _streetEnergyRuntime: Record<string, number> = {};
+
+    public get streetEnergyRuntime(): Readonly<Record<string, number>> {
+        return this._streetEnergyRuntime;
+    }
+
+    public setStreetEnergyRuntime(values: Record<string, number>): void {
+        this._streetEnergyRuntime = { ...values };
+    }
+
     public get lifeEncounterModel(): LifeEncounterModel {
         this._lifeEncounter.onSeasonChange(this._clock.state.totalSeasonsElapsed);
         return this._lifeEncounter;
@@ -10508,6 +10520,7 @@ export class GameSession implements AcademyRecordPort {
         if (!snapshot) {
             return false;
         }
+        this._streetEnergyRuntime = {};
         await this.applySnapshot(snapshot);
         if (this._requireSave().lastLoadRecoveredFromBackup()) {
             this._emit(GAME_SESSION_EVENTS.LoadRecoveredFromBackup, snapshot);

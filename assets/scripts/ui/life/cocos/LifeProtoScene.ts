@@ -11,7 +11,6 @@
  * 底圖全是純色方塊（Codex 大圖還沒交）。節點全部重用：Q 頭走物件池、符號走子精靈池、列表列走列池。
  * 除錯：左上兩顆按鈕切時段、切季節；右上下方一行統計（Q 頭數、符號數）。
  */
-import { resolveStreetEventSkillId } from '../../../core/life/LifeStreetEventSkill';
 import { _decorator, Color, Component, EventTouch, JsonAsset, Label, Node, resources, Sprite, SpriteFrame, sys, Texture2D, UIOpacity, UITransform, Vec3, Widget } from 'cc';
 import { LifeFirstVisitHintView } from './LifeFirstVisitHintView';
 import { LifeTreasuryBar } from './LifeTreasuryBar';
@@ -34,6 +33,8 @@ import { GIFT_TAGS, type GiftTag } from '../../../core/dialogue/GiftReactionServ
 import cityNameJson from '../../../../resources/data/life-city-map.luoyang.json';
 import { sceneArtPath } from '../../../core/life/LifeSceneArt';
 import { PROTAGONIST_PRACTICE_ID } from '../../../core/life/LifeSkills';
+import { applyStreetEventOutcome } from '../LifeStreetEventApply';
+import type { StreetEventApplyResult } from '../LifeStreetEventApply';
 import { realGeneralKeyOf, workDisplayName } from '../../../core/life/LifeWorks';
 import streetJson from '../../../../resources/data/life-proto-street.json';
 import buildingSignsJson from '../../../../resources/data/life-building-signs.json';
@@ -72,7 +73,7 @@ import type { WalletBalanceResult } from '../../../shared/api/ApiCommands';
 import type { EncounterSilverPort } from '../../../core/life/LifeEncounterSettlement';
 import { pickFirstMeetGeneral } from '../../../core/dialogue/FirstMeet';
 import { loadRecruitLine } from '../../../core/dialogue/RecruitLineSpeech';
-import { SLOT_REAL_SECONDS, seasonOfQuarter, slotOfSeq } from '../../../core/life/LifeClock';
+import { SLOT_REAL_SECONDS, absoluteLifeSeason, seasonOfQuarter, slotOfSeq } from '../../../core/life/LifeClock';
 import type { LifeData, LifeGeneralState, LifeSnapshot } from '../../../core/life/types';
 import { actorChatKey, pickActorHeadPath } from '../LifeActorHead';
 import { SceneRegistry } from '../SceneRegistry';
@@ -395,6 +396,7 @@ export class LifeProtoScene extends Component {
     private states: LifeGeneralState[] = [];
     private snapshot: LifeSnapshot | null = null;
     private quarter = 1;
+    private startQuarter = 1;
     private slotSeq = 0;
     private autoAcc = 0;
     private anim!: QAnimManager;
@@ -531,6 +533,7 @@ export class LifeProtoScene extends Component {
         }, cfg.venues);
         this.states = defaultStatesFromRoster(this.lifeData);
         this.quarter = cfg.clock.startQuarter;
+        this.startQuarter = cfg.clock.startQuarter;
         this.slotSeq = cfg.clock.startSlotSeq;
 
         // 世界層（以畫面中心為原點）
@@ -660,7 +663,7 @@ export class LifeProtoScene extends Component {
                 t: this.t,
                 store: this.streetEventStore(),
                 silverBalance: () => this.encounterSilverPort().silverBalance(),
-                nameOf: (id) => services().session.roster.find((g) => g.id === id)?.name ?? id,
+                nameOf: (id) => services().session.roster.find((g) => g.id === realGeneralKeyOf(id))?.name ?? id,
                 onOutcome: (o) => this.applyStreetEvent(o),
             });
         }
@@ -985,6 +988,11 @@ export class LifeProtoScene extends Component {
     }
 
     // ───────────────────────────── 首訪任務（大廳「出去逛逛」入口） ─────────────────────────────
+
+    /** 絕對季序（遊戲時鐘的 totalSeasonsElapsed ＋ debug 換季偏移）；奇遇、市集、稱讚、消費次數的「季」都用它，不用場景內只在 init 設 1 的 quarter */
+    private absSeason(): number {
+        return absoluteLifeSeason(services().session.gameTime.totalSeasonsElapsed, this.quarter - this.startQuarter);
+    }
 
     private nameOf(id: string): string {
         return this.opts.roster?.names[id] ?? this.cfg.names[id] ?? id;
@@ -1454,7 +1462,7 @@ export class LifeProtoScene extends Component {
         if (!rule) return;
         const port = this.groceryWalletPort();
         const st = this.states.find((s) => s.generalId === a.id);
-        const key = `${a.id}|${venueId}|${this.quarter}`;
+        const key = `${a.id}|${venueId}|${this.absSeason()}`;
         const r = consumeAtShop({
             rule,
             wallet: { balance: (c) => port.balance(c), spend: (c, amt) => port.spend(c, amt) },
@@ -1780,7 +1788,7 @@ export class LifeProtoScene extends Component {
     /** 市場時段推進：在市場的武將依決策買賣；有街頭稱讚就用底部台詞條顯示 */
     private tickMarket(): void {
         const actors = this.actors.map((a) => ({ realId: this.realIdOfActor(a.id), sceneId: a.sceneId }));
-        const text = runLifeMarketSlot({ season: this.quarter, slotSeq: this.slotSeq, actors, cityId: this.opts.cityId });
+        const text = runLifeMarketSlot({ season: this.absSeason(), slotSeq: this.slotSeq, actors, cityId: this.opts.cityId });
         if (text) this.showHintLine(text);
     }
 
@@ -2271,7 +2279,7 @@ export class LifeProtoScene extends Component {
     private onPracticeClosed(generalId: string, skillId: string, levelBefore: number): void {
         const lv = services().session.lifeSkills.levels(generalId)[skillId] ?? 0;
         if (lv <= levelBefore) return;
-        const text = runLifeSkillUpPraise(generalId, skillId, lv, this.quarter);
+        const text = runLifeSkillUpPraise(generalId, skillId, lv, this.absSeason());
         if (text) this.showHintLine(text);
     }
 
@@ -2458,7 +2466,7 @@ export class LifeProtoScene extends Component {
 
     /** 打工：花行動點（記憶體計數，每季每人定額，尚未存檔），給金幣與技能經驗 */
     private doWorkshopWork(a: Actor, rule: WorkshopRule): void {
-        const key = `${a.id}|ap|${this.quarter}`;
+        const key = `${a.id}|ap|${this.absSeason()}`;
         const spent = this.consumeCounts.get(key) ?? 0;
         if (spent + rule.actionPointCost > rule.actionPointsPerSeason) {
             services().event.emit('SHOW_TOAST', { message: this.tOrZh('life.workshop.ap_out', '這季行動點用完了'), duration: 2 });
@@ -2483,7 +2491,7 @@ export class LifeProtoScene extends Component {
 
     /** 聽書：加說書說唱經驗（免費），每季次數有上限；計數與消費共用 consumeCounts（鍵帶 listen 前綴） */
     private listenStory(a: Actor, venueId: string, rule: StorytellerRule): void {
-        const key = `${a.id}|listen|${venueId}|${this.quarter}`;
+        const key = `${a.id}|listen|${venueId}|${this.absSeason()}`;
         const soFar = this.consumeCounts.get(key) ?? 0;
         if (soFar >= rule.perSeasonLimit) {
             services().event.emit('SHOW_TOAST', { message: this.tOrZh('life.storyteller.limit', '這季聽書的次數已滿'), duration: 2 });
@@ -2689,21 +2697,14 @@ export class LifeProtoScene extends Component {
     }
 
     /** 街頭小事結算：銀兩與好感走偶遇同一條路徑（銀兩不夠整件不生效），技能經驗走修習入帳 */
-    private async applyStreetEvent(o: StreetEventOutcome): Promise<boolean> {
+    private applyStreetEvent(o: StreetEventOutcome): Promise<StreetEventApplyResult> {
         const session = services().session;
-        const f = o.effect.friendship ?? 0;
-        const s = o.effect.silver ?? 0;
-        if (f !== 0 || s !== 0) {
-            const r = await session.settleLifeEncounter({ sceneId: 'street', generalId: o.generalId, reply: '', effect: { friendship: f, silver: s } }, this.encounterSilverPort());
-            if (!r.ok) return false;
-        }
-        if (o.effect.skill) {
-            // 資料裡寫的是分類／標籤，先換成真技能 id；換不到就略過，免得白扣季練習次數
-            const skillId = resolveStreetEventSkillId(o.effect.skill.id);
-            if (skillId) session.applyLifeSkillPractice(o.generalId, skillId, { game: skillId as PracticeGameId, outcome: 'success', bonusRatio: 1, exp: o.effect.skill.exp });
-        }
-        await session.save();
-        return true;
+        return applyStreetEventOutcome(o, {
+            hasGeneral: (id) => session.roster.some((g) => g.id === id),
+            settle: ({ generalId, friendship, silver }) => session.settleLifeEncounter({ sceneId: 'street', generalId, reply: '', effect: { friendship, silver } }, this.encounterSilverPort()),
+            practice: (generalId, skillId, exp) => session.applyLifeSkillPractice(generalId, skillId, { game: skillId as PracticeGameId, outcome: 'success', bonusRatio: 1, exp }),
+            save: () => session.save(),
+        });
     }
 
     /** 置中小面板：標題、內文、可選狀態字、底部按鈕列；按任一鈕關閉，按鈕可帶動作；點外面不關 */
@@ -2792,7 +2793,7 @@ export class LifeProtoScene extends Component {
             t: this.t,
         });
         const onStreet = this.practiceSceneId === STREET_SCENE_ID && visit.phase !== 'searching';
-        this.streetEncounter.setOnStreet(onStreet, this.quarter, this.slotSeq, encounterTimeOfDay(slotOfSeq(this.slotSeq) - 1));
+        this.streetEncounter.setOnStreet(onStreet, this.absSeason(), this.slotSeq, encounterTimeOfDay(slotOfSeq(this.slotSeq) - 1));
     }
 
     /** 回到某格的站位（換尺寸時） */

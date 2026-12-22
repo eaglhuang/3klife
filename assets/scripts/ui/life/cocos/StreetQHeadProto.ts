@@ -45,13 +45,13 @@ import { parseLightingTable } from '../../../shared/presentation/lighting/Lighti
 import { SceneLightingController } from '../../../shared/presentation/lighting/SceneLightingController';
 import type { ILightingTintTarget } from '../../../shared/presentation/lighting/SceneLightingController';
 import { buildSnapshot, defaultStatesFromRoster } from '../../../core/life/LifeSceneChooser';
-import { slotOfSeq } from '../../../core/life/LifeClock';
+import { energyChronotypeOf } from '../../../core/life/GeneralPrefsWire';
+import { absoluteLifeSeason, slotOfSeq } from '../../../core/life/LifeClock';
 import { DEFAULT_LIFE_ENERGY, LifeEnergyBook } from '../../../core/life/LifeEnergy';
-import { pickRestBias } from '../../../core/life/LifeEnergyVenueBias';
-import { pickPersonaVenue } from '../StreetPersonaVenue';
+import { pickVenueByPriority } from '../StreetVenuePicker';
 import type { PersonaVenueConfig } from '../StreetPersonaVenue';
 import personaVenueJson from '../../../../resources/data/life-persona-venue.json';
-import { StreetNeedBook, pickNeedVenue, NEED_KEYS } from '../StreetNeedBook';
+import { StreetNeedBook, satisfyNeedsAtVenue } from '../StreetNeedBook';
 import { isWishBadgeVisible, wishBadgeIcon, wishStatsOf } from '../StreetWishBadge';
 import type { StreetNeedConfig } from '../StreetNeedBook';
 import needJson from '../../../../resources/data/life-need.json';
@@ -164,9 +164,10 @@ export class StreetQHeadProto extends Component {
     private snapshot: LifeSnapshot | null = null;
     private slotSeq = 0;
     /** 精力真資料（QLIFE-01 6.10）：切時段時依武將所在場景結算 */
-    private readonly energyBook = new LifeEnergyBook();
+    private energyBook = new LifeEnergyBook();
     private lifeData: LifeData | null = null;
     private quarter = 1;
+    private startQuarter = 1;
 
     private w = 1920;
     private h = 1080;
@@ -225,6 +226,8 @@ export class StreetQHeadProto extends Component {
     public init(t: Translate, onExit: () => void): void {
         this.t = t;
         this.onExit = onExit;
+        // 精力只在記憶體跨進場保留（不進存檔）：離開大街再進來接著上次的值
+        this.energyBook = new LifeEnergyBook(DEFAULT_LIFE_ENERGY, services().session.streetEnergyRuntime);
         this.buildAll();
         this.unsubLineBubble = services().event.on<StreetLineBubblePayload>(STREET_LINE_BUBBLE_EVENT, (p) => this.showLineBubble(p.actorId, p.text ?? ''));
     }
@@ -246,6 +249,7 @@ export class StreetQHeadProto extends Component {
         const cfg = this.cfg;
         const street = streetJson as unknown as StreetConfig;
         this.quarter = street.clock.startQuarter;
+        this.startQuarter = street.clock.startQuarter;
         this.slotSeq = street.clock.startSlotSeq;
 
         // 世界層：以全景中心為原點、y 向上；整體縮放到「整條街高度剛好填滿畫面高度」
@@ -534,8 +538,10 @@ export class StreetQHeadProto extends Component {
         const practiced = settleStreetSlot(this.skillBook(), this.skillActors(), (id) => this.energyBook.level(id));
         for (const a of this.actors) {
             const sc = data.scenes.scenes.find((x) => x.id === a.venue);
-            if (sc) this.energyBook.applySlot(a.cast.id, sc, slot, resolveProfile(data.profiles, a.cast.id).chronotype);
+            if (sc) this.energyBook.applySlot(a.cast.id, sc, slot, energyChronotypeOf(data.prefs, a.cast.id, resolveProfile(data.profiles, a.cast.id).chronotype));
             this.needBook.tick(a.cast.id, 1, this.needCfg);
+            // 喝酒、跳舞的人不走動也不進店，所在店對得上的需求每時段照進店量補，需求面板才不會只減不增
+            if (a.cast.role === 'drinker' || a.cast.role === 'jumper') satisfyNeedsAtVenue(this.needBook, a.cast.id, a.venue, this.needCfg);
         }
         this.rollPraise(practiced);
     }
@@ -547,7 +553,7 @@ export class StreetQHeadProto extends Component {
             const candidates = this.actors
                 .filter((a) => a.cast.id !== castId && a.talk === null)
                 .map((a) => ({ generalId: a.cast.id, personality: this.personalityOf(a.cast.id), gender: (a.cast.gender === 'F' ? 'female' : 'male') as StreetPraiseGender }));
-            const hit = this.praise.tryPraiseAny(candidates, { skillId: top.skillId, skillLevel: top.levelAfter }, this.quarter, this.elapsed * 1000);
+            const hit = this.praise.tryPraiseAny(candidates, { skillId: top.skillId, skillLevel: top.levelAfter }, absoluteLifeSeason(services().session.gameTime.totalSeasonsElapsed, this.quarter - this.startQuarter), this.elapsed * 1000);
             if (hit) {
                 this.praiseBubble = { actor: this.byId(hit.speakerId), text: this.t(hit.textKey), left: PRAISE_SHOW_SEC };
                 return;
@@ -704,32 +710,32 @@ export class StreetQHeadProto extends Component {
     }
 
     private pickVenue(a: Actor): string {
-        // 玩家指令壓過排程、需求與個性（抓放指派；下一時段到期）
+        // 玩家指令壓過需求、個性與作息（抓放指派；下一時段到期）；順序見 StreetVenuePicker
         const ordered = venueCommands.venueOf(a.cast.id);
-        if (ordered && this.cfg.venues[ordered]) return ordered;
-        const scheduled = this.scheduledVenue(a);
-        if (scheduled) return scheduled;
         const keys = Object.keys(this.cfg.venues).filter((k) => k !== a.venue);
         const r = hash01(`${a.cast.id}:${Math.floor(this.elapsed * 3)}`);
-        // 作息之後、隨機之前：有低需求就去對應店（無對應店才落回隨機）
-        const low = this.needBook.lowest(a.cast.id, this.needCfg);
-        const needVenue = low ? pickNeedVenue(low.need, keys, () => r, this.needCfg) : undefined;
-        if (needVenue) return needVenue;
-        // 史實個性偏好（約 40% 採用）；無偏好或未過機率閘才落回隨機
         let seq = 0;
-        const pr = () => hash01(`${a.cast.id}:persona:${Math.floor(this.elapsed * 3)}:${seq++}`);
-        const persona = pickPersonaVenue(a.cast.id, keys, pr, personaVenueJson as unknown as PersonaVenueConfig);
-        if (persona) return persona;
-        return pickRestBias(keys, this.energyBook.level(a.cast.id), () => r, DEFAULT_LIFE_ENERGY);
+        const low = this.needBook.lowest(a.cast.id, this.needCfg);
+        return pickVenueByPriority({
+            generalId: a.cast.id,
+            ordered: ordered && this.cfg.venues[ordered] ? ordered : null,
+            keys,
+            lowNeed: low?.need,
+            needCfg: this.needCfg,
+            needRoll: r,
+            personaCfg: personaVenueJson as unknown as PersonaVenueConfig,
+            personaRng: () => hash01(`${a.cast.id}:persona:${Math.floor(this.elapsed * 3)}:${seq++}`),
+            scheduled: () => this.scheduledVenue(a),
+            energyLevel: this.energyBook.level(a.cast.id),
+            restRoll: r,
+        }).venue;
     }
 
     /** 到店面門口後依機率進店：隱身停留（仍算在該場景，生活技能照常結算） */
     private enterShop(a: Actor): void {
         const stay = planShopVisit(this.cfg, a.cast.id, a.venue, a.cast.role ?? 'stroller', Math.floor(this.elapsed));
         if (stay === null || a.talk) return;
-        for (const k of NEED_KEYS) {
-            if (this.needCfg.needScenes[k].indexOf(a.venue) >= 0) this.needBook.satisfy(a.cast.id, k, this.needCfg.satisfyAmount, this.needCfg);
-        }
+        satisfyNeedsAtVenue(this.needBook, a.cast.id, a.venue, this.needCfg);
         a.inside = stay;
         a.view.root.active = false;
         this.symbols.system.setOnScreen(a.symId, false);
@@ -1301,6 +1307,7 @@ export class StreetQHeadProto extends Component {
     }
 
     protected onDestroy(): void {
+        services().session.setStreetEnergyRuntime(this.energyBook.snapshot());
         this.unsubLineBubble?.();
         this.unsubLineBubble = null;
         this.lineBubble = null;
