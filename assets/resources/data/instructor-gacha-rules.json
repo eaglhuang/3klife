@@ -18,6 +18,8 @@
   "star": {
     "maxStar": 5,
     "starPerDuplicate": 1,
+    "shardsToUpgradeNote": "待定：碎片補教官升星，每一星要幾碎片（長度 maxStar 的陣列，第 i 項＝從 i 星升到 i+1 星）。null＝未開放，服務回 unavailable。不要自己編數字。",
+    "shardsToUpgrade": null,
     "shardsOnMaxDuplicate": { "SSR": 30, "SR": 15, "R": 5 }
   },
   "textKeys": {
