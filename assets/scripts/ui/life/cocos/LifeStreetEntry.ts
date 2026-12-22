@@ -17,12 +17,14 @@ import type { GeneralConfig } from '../../../core/models/GeneralUnit';
 import rosterJson from '../../../../resources/data/life-roster.json';
 import budgetJson from '../../../../resources/data/q-anim-budget.json';
 import streetJson from '../../../../resources/data/life-proto-street.json';
+import streetVisitorPoolJson from '../../../../resources/data/life-street-visitor-pool.json';
 import { ownedLivingGenerals } from '../../core/OwnedRosterSource';
 import {
     buildStreetRoster, claimStreetFirstVisitReward, markStreetRewardClaimed, openStreetFirstVisit, streetEntryState, toLifeId,
 } from '../StreetEntry';
 import type { RealGeneral } from '../StreetEntry';
 import { chibiPathOf } from '../LifeVenueFigureArt';
+import { pickStreetVisitorIds, streetActorCap } from '../StreetVisitorPool';
 import { LifeProtoScene } from './LifeProtoScene';
 import { peekOrientation } from '../../core/OrientationManager';
 import { streetEntryGate } from '../../core/LobbyOverlayRules';
@@ -233,8 +235,11 @@ export class LifeStreetEntryButton extends Component {
         const s = services();
         try {
             const owned = ownedLivingGenerals(s.session.roster).map(toReal);
+            // 城裡訪客：原名冊的訪客 ＋ 有全身圖的訪客池（以季為種子挑一批，已擁有者不進）
+            const seasonPick = pickStreetVisitorIds((streetVisitorPoolJson as unknown as { ids: string[] }).ids,
+                owned.map((g) => g.id), s.session.gameTime.totalSeasonsElapsed);
             const wanted = new Set((rosterJson as unknown as { generals: Array<{ id: string; kind: string }> }).generals
-                .filter((g) => g.kind === 'visitor').map((g) => g.id));
+                .filter((g) => g.kind === 'visitor').map((g) => g.id).concat(seasonPick.map((id) => toLifeId(id))));
             let visitors: RealGeneral[] = [];
             try {
                 const all = await s.resource.loadJson<GeneralConfig[]>('data/generals');
@@ -249,7 +254,7 @@ export class LifeStreetEntryButton extends Component {
                 retainers: owned,
                 visitors,
                 intimacyOf: (id) => friendship.get(id),
-                maxActors: budget.maxActors,
+                maxActors: streetActorCap(budget.maxActors, owned.length, (streetJson as unknown as { tier: string }).tier),
                 maxVisitors: 4,
                 hasFigure: (id) => resources.getInfoWithPath(`${chibiPathOf(id)}/texture`, Texture2D) !== null,
             });

@@ -11,7 +11,8 @@ import { ROSTER_RAIL_MAX, rosterRailLayout, RosterRailScroll, type RailRect, typ
 import { getWhiteFrame, makeBox, makeLabel, newUiNode, onTapButton, placeBox } from './LifeUiKit';
 
 /** avatarPath：resources 路徑，結尾有沒有 /texture 都可以 */
-export interface RosterRailItem { readonly id: string; readonly name: string; readonly avatarPath: string }
+/** badge：選填角落小標（已翻譯好的字），例如借來父母臉時的「子」 */
+export interface RosterRailItem { readonly id: string; readonly name: string; readonly avatarPath: string; readonly badge?: string }
 
 const FRAME = new Color(196, 154, 82, 255);
 const FACE_BG = new Color(226, 200, 132, 255);
@@ -19,7 +20,7 @@ const WHITE = new Color(255, 255, 255, 255);
 const NAME_BG = new Color(30, 20, 14, 225);
 const NAME_TEXT = new Color(255, 244, 214, 255);
 
-interface Cell { node: Node; bg: Node; initial: Label; face: Node; nameBg: Node; name: Label; path: string }
+interface Cell { node: Node; bg: Node; initial: Label; face: Node; nameBg: Node; name: Label; badge: Node; badgeText: Label; path: string }
 
 export class LifeVenueRosterRailView {
     private readonly root: Node;
@@ -90,6 +91,8 @@ export class LifeVenueRosterRailView {
         const face = makeBox(node, 'Face', WHITE);
         const nameBg = makeBox(node, 'NameBg', NAME_BG);
         const name = makeLabel(node, 'Name', 28, NAME_TEXT);
+        const badge = makeBox(node, 'Badge', new Color(150, 38, 28, 245));
+        const badgeText = makeLabel(badge, 'Text', 20, NAME_TEXT);
         // START 也要接，否則點擊會穿到底下的場景
         node.on(Node.EventType.TOUCH_START, (e: EventTouch) => { this.scroll.begin(this.posOf(e)); });
         node.on(Node.EventType.TOUCH_MOVE, (e: EventTouch) => { if (this.scroll.move(this.posOf(e))) this.refresh(); });
@@ -98,7 +101,7 @@ export class LifeVenueRosterRailView {
             const item = this.items[this.scroll.offset + index];
             if (this.scroll.end() && item) this.onTap(item.id);
         });
-        return { node, bg, initial, face, nameBg, name, path: '' };
+        return { node, bg, initial, face, nameBg, name, badge, badgeText, path: '' };
     }
 
     private buildArrow(name: string, dir: -1 | 1): Node {
@@ -122,6 +125,10 @@ export class LifeVenueRosterRailView {
         placeBox(cell.nameBg, b, b, inner, nameH);
         this.placeText(cell.initial, b, b + nameH, inner, inner - nameH, r.w * 0.42);
         this.placeText(cell.name, b, b, inner, nameH, nameH * 0.78);
+        // 角落小標：貼在照片右上角
+        const d = Math.max(22, r.w * 0.26);
+        placeBox(cell.badge, r.w - d - b * 2, r.h - d - b * 2, d, d);
+        this.placeText(cell.badgeText, 0, 0, d, d, d * 0.7);
     }
 
     private placeArrow(node: Node, r: RailRect | null): void {
@@ -145,7 +152,9 @@ export class LifeVenueRosterRailView {
         this.slots.forEach((_, i) => {
             const item = this.items[this.scroll.offset + i];
             const cell = this.cells[i];
-            if (!item) { cell.path = ''; return; }
+            if (!item) { cell.path = ''; cell.badge.active = false; return; }
+            cell.badge.active = !!item.badge;
+            cell.badgeText.string = item.badge ?? '';
             cell.path = item.avatarPath.replace(/\/(texture|spriteFrame)$/, '');
             cell.name.string = item.name;
             cell.initial.string = item.name.slice(0, 1);
@@ -185,7 +194,7 @@ export class LifeVenueRosterRailView {
 
     private releaseExcept(keep: ReadonlySet<string>): void {
         if (keep.size === 0) for (const cell of this.cells) cell.path = '';
-        const drop = [...this.frames.entries()].filter(([path]) => !keep.has(path));
+        const drop = Array.from(this.frames.entries()).filter(([path]) => !keep.has(path));
         if (drop.length === 0) return;
         for (const [path] of drop) this.frames.delete(path);
         this.paintFaces();
