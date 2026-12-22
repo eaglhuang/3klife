@@ -231,6 +231,28 @@ export function createLifeSkillPlayGroup6Suite(): TestSuite {
         assert.equals('fail', wrong.outcome, '敲錯邊失敗');
     });
 
+    suite.test('擊鼓：沒拍點時亂敲超過三次直接失敗', () => {
+        const inst = mk('drumming', 'dr-c');
+        for (let i = 0; i < 4; i++) inst.press('drum_l', true);
+        assert.isTrue(inst.finished(), '多敲四次結束');
+        assert.equals('fail', inst.result()!.outcome, '多敲失敗');
+    });
+
+    suite.test('擊鼓：不看畫面亂點，過關不到兩成', () => {
+        const rng = makeRng('drum-spam');
+        const ids = findSkillPlay('drumming')!.def.controls.map((c) => c.id);
+        let pass = 0;
+        for (let k = 0; k < 300; k++) {
+            const inst = mk('drumming', `drum-spam-${k}`);
+            for (let n = 0; n < 4000 && !inst.finished(); n++) {
+                if (n % 15 === 0) inst.press(ids[Math.floor(rng() * ids.length)], true);
+                inst.tick(0.02);
+            }
+            if (inst.result()?.outcome !== 'fail') pass += 1;
+        }
+        assert.isTrue(pass <= 60, `亂點 300 局過關 ${pass} 局`);
+    });
+
     suite.test('唱曲：旋律曲線可重現；腳本玩家跟著曲線走過關，閒置不及格', () => {
         assert.equals(singCurve(1.3, 0.2, 0.7), singCurve(1.3, 0.2, 0.7), '同參數同結果');
         assert.isTrue(Math.abs(singCurve(0, 0, 0)) < 1e-9, 't=0 且相位 0 時曲線為 0');

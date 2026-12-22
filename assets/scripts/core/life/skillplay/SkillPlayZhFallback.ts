@@ -71,6 +71,7 @@ const ZH: Record<string, string> = {
     "life.play.jade2.twist.few": "玉心紋路少，比較好磨",
     "life.play.jade2.twist.many": "玉心紋路多，要小心避開",
     "life.play.painting2.name": "潑墨作畫",
+    "life.play.drumming.hint2": "拍點經過判定線時敲對應的鼓。敲錯面不算中，沒拍點時亂敲超過三次就失敗。",
     "life.play.painting2.hint": "依序畫山、水、樹。按住畫筆蓄墨，放開落墨。濃淡要落在帶內；墨太濃糊成一團，留白不足也不過。三筆都過才算成功。",
     "life.play.painting2.next.mountain": "下一筆：山（墨偏濃）",
     "life.play.painting2.next.water": "下一筆：水（墨偏淡）",
