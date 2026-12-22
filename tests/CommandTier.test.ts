@@ -72,7 +72,8 @@ export function createCommandTierSuite(): TestSuite {
         const e7 = Object.values(API_ERRORS).filter((d) => d.code.indexOf('E7') === 0);
         for (const d of e7) {
             const n = Number(d.code.slice(1));
-            const inRange = (n >= 700 && n <= 710) || (n >= 720 && n <= 727) || (n >= 750 && n <= 754) || (n >= 770 && n <= 774) || (n >= 790 && n <= 798);
+            // E711～E716：SRV-14 §10 伺服器 B 級分片（屬同步段 E700～E719，2026-12-21 使用者照建議定案）
+            const inRange = (n >= 700 && n <= 716) || (n >= 720 && n <= 727) || (n >= 750 && n <= 754) || (n >= 770 && n <= 774) || (n >= 790 && n <= 798);
             assert.isTrue(inRange, `${d.code} 不在已定案的範圍`);
         }
         assert.equals(AUTH_LINK_REQUIRED, API_ERRORS.AUTH_LINK_REQUIRED.code);

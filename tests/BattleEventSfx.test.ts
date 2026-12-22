@@ -70,6 +70,20 @@ export function createBattleEventSfxSuite(): TestSuite {
         }
     });
 
+    suite.test('真實資料表：合攻、生死相隨、最後衝刺、主將被擒四件大事都有對應音效', () => {
+        const parsed = parseBattleEventSfxConfig(loadRealTable());
+        const majorEvents: Array<[string, string]> = [
+            [EVENT_NAMES.KinComboAttack, BATTLE_AUDIO_CUE.kinCombo],
+            [EVENT_NAMES.KinRescue, BATTLE_AUDIO_CUE.kinRescue],
+            [EVENT_NAMES.LastSpurtEntered, BATTLE_AUDIO_CUE.lastSpurt],
+            [EVENT_NAMES.GeneralCaptured, BATTLE_AUDIO_CUE.generalCaptured],
+        ];
+        for (const [eventName, cue] of majorEvents) {
+            assert.isTrue(!!parsed[eventName], `缺音效：${eventName}`);
+            assert.equals(cue, parsed[eventName].cue);
+        }
+    });
+
     suite.test('真實資料表：每個 cue 的 clip 都有音檔（音效鍵缺漏或拼錯時先擋下）', () => {
         const parsed = parseBattleEventSfxConfig(loadRealTable());
         for (const [eventName, entry] of Object.entries(parsed)) {
