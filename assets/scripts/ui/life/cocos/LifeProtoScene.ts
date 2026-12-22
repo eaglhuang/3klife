@@ -102,6 +102,7 @@ import {
 import type { Rect, StreetConfig, StreetLayout, WalkerState } from '../LifeStreetModel';
 import { LifePanelView } from './LifePanelView';
 import { LifeSkillPracticePanel } from './LifeSkillPracticePanel';
+import { isPortrait, uiUnitH } from '../LifePortraitLayout';
 import { GroceryShopPanel } from './GroceryShopPanel';
 import { LifeStreetEventPanel } from './LifeStreetEventPanel';
 import type { StreetEventStore } from './LifeStreetEventPanel';
@@ -1085,14 +1086,15 @@ export class LifeProtoScene extends Component {
 
     /** 玩家畫面底部三顆：由右往左 打開城市地圖（主鈕）、找人、我的作品 */
     private layoutPlayerButtons(w: number, h: number): void {
-        const bh = h * 0.11;
+        const p = isPortrait(w, h); // 直式：按鈕加寬、高度以寬度換算，避免拉成瘦高
+        const bh = uiUnitH(w, h) * 0.11;
         const gap = w * 0.013;
         const y = -h / 2 + h * 0.03;
         let right = w / 2 - w * 0.015;
         const row: [Node | null, Label | null, number][] = [
-            [this.btnCityMap, this.btnCityMapLabel, 0.17],
-            [this.btnFind, this.btnFindLabel, 0.1],
-            [this.btnWorks, this.btnWorksLabel, 0.105],
+            [this.btnCityMap, this.btnCityMapLabel, p ? 0.36 : 0.17],
+            [this.btnFind, this.btnFindLabel, p ? 0.27 : 0.1],
+            [this.btnWorks, this.btnWorksLabel, p ? 0.3 : 0.105],
         ];
         for (const [btn, label, rel] of row) {
             if (!btn || !label) continue;

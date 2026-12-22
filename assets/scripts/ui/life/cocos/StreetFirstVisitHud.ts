@@ -12,6 +12,7 @@ import type { StreetFirstVisit, StreetFirstVisitConfig } from '../StreetFirstVis
 import { DEFAULT_STREET_FIRST_VISIT_CONFIG, escortProgress } from '../StreetFirstVisit';
 import { fitLabel, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
 import type { Translate } from './LifePanelView';
+import { isPortrait, uiUnitH } from '../LifePortraitLayout';
 
 const TOAST_SECONDS = 3;
 
@@ -45,14 +46,18 @@ export class StreetFirstVisitHud {
 
     /** 版面變動時呼叫（以畫面中心為原點、寬高 w×h）：進度小標放左上、提示字放中上 */
     public layout(w: number, h: number): void {
-        const pw = Math.min(w * 0.3, 480);
-        const ph = Math.max(44, h * 0.048);
-        placeBox(this._chip, -w / 2 + w * 0.015, h / 2 - h * 0.135 - ph, pw, ph);
+        const portrait = isPortrait(w, h);
+        const u = uiUnitH(w, h);
+        const pw = portrait ? w * 0.8 : Math.min(w * 0.3, 480);
+        const ph = Math.max(44, u * 0.048);
+        this._progress.fontSize = portrait ? 34 : 26;
+        this._progress.lineHeight = portrait ? 41 : 31;
+        placeBox(this._chip, -w / 2 + w * 0.015, h / 2 - u * 0.135 - ph, pw, ph);
         placeBox(this._progress.node, 0, 0, pw, ph);
         fitLabel(this._progress, pw, ph, 12);
         const tw = Math.min(w * 0.7, 1100);
-        const th = Math.max(56, h * 0.07);
-        placeBox(this._toastBack, -tw / 2, h / 2 - h * 0.16, tw, th);
+        const th = Math.max(56, u * 0.07);
+        placeBox(this._toastBack, -tw / 2, h / 2 - u * 0.16, tw, th);
         placeBox(this._toast.node, 0, 0, tw, th);
         fitLabel(this._toast, tw, th, 16);
     }

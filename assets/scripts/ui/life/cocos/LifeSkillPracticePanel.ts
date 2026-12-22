@@ -45,6 +45,7 @@ import { DEFAULT_LIFE_SKILLS, findLifeSkillDef } from '../../../core/life/LifeSk
 import { buildHighPerkRows } from '../LifeSkillPresenter';
 import { drawShape } from './SkillPlayShapes';
 import { fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
+import { centeredPanel } from '../LifePortraitLayout';
 import type { Translate } from './LifePanelView';
 import type { LifeSkillLineKind } from '../../../core/dialogue/LifeSkillLineService';
 
@@ -295,7 +296,9 @@ export class LifeSkillPracticePanel extends Component {
         this.place(scrim, 0, 0, 1, 1);
         scrim.on(Node.EventType.TOUCH_END, () => undefined);
         const panel = makeBox(this.node, 'Panel', C_PANEL);
-        this.place(panel, 0.2, 0.18, 0.6, 0.64);
+        const rootUi = this.node.getComponent(UITransform)!;
+        const pr = centeredPanel(rootUi.width, rootUi.height, 0.6, 0.64, 1.45);
+        placeBox(panel, pr.x, pr.y, pr.w, pr.h);
 
         this.bubbleBox = makeBox(panel, 'LineBubble', C_BUBBLE);
         this.bubbleLb = makeLabel(this.bubbleBox, 'Text', 24, C_BUBBLE_TEXT);
@@ -319,7 +322,9 @@ export class LifeSkillPracticePanel extends Component {
         this.hintLb = this.text(play, 'Hint', 0.05, 0.76, 0.9, 0.08, 24, C_SUB);
         // 「？」鈕：重看這個玩法的說明（PROG-2-12535）
         this.howToBtn = makeHowToHelpButton(play, 0, 0, howToTr((k, fb) => this.tf(k, fb))(HOWTO_KEYS.help), () => this.showHowTo(false), 56);
-        this.place(this.howToBtn, 0.86, 0.84, 0.1, 0.07);
+        this.place(this.howToBtn, 0.86, 0.82, 0.1, 0.09);
+        const helpUi = this.howToBtn.getComponent(UITransform)!;
+        fitLabel(this.howToBtn.getChildByName('Text')!.getComponent(Label)!, helpUi.width, helpUi.height);
         this.heatTrack = makeBox(play, 'HeatTrack', C_TRACK);
         this.place(this.heatTrack, 0.1, 0.5, 0.8, 0.07);
         this.heatHot = makeBox(this.heatTrack, 'HeatHot', C_HOT);
