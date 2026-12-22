@@ -26794,12 +26794,68 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "",
+      "id": "PROG-2-12616",
+      "title": "生活圈結親與生子：存檔欄位、純邏輯與道場候補名單（待使用者審）",
+      "owner": "ClaudeCode_claude-sonnet-5",
+      "priority": "P1",
+      "status": "done",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-22",
+      "created_by_agent": "ClaudeCode_claude-sonnet-5",
+      "started_at": "2026-12-22T09:21:00+08:00",
+      "started_by_agent": "ClaudeCode_claude-sonnet-5",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "生活圈武將之間「好感→知己→結親→生子」。好感≥70 才能成知己並結親（初版數值，life-bonds.json）；可選存檔欄位 lifeBonds、lifeChildren，空時不寫；子嗣只進道場候補名單讀取介面，不直接成為可招募武將；同步白名單補兩欄。不含畫面接線。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "舊檔缺欄位讀入為空，空資料不寫欄位",
+        "未成年、近親、重婚不得結親",
+        "子嗣不進武將名冊",
+        "tsc 0 錯"
+      ],
+      "deliverables": [
+        "assets/scripts/core/life/LifeBonds.ts",
+        "assets/resources/data/life-bonds.json",
+        "assets/scripts/core/managers/GameSession.ts",
+        "assets/scripts/core/services/PlayerSaveService.ts",
+        "server/schema/sync06-patch-whitelist.ts",
+        "tests/LifeBonds.test.ts"
+      ],
+      "notes": "2026-12-22 | 狀態: done | 驗證: tsc 0 錯；相關 8 檔單測 54 過 2 敗（v13 既有 lifeWishClaimed 白名單缺口，PR #5167 修） | 變更: 純邏輯與存檔欄位，draft PR 待使用者審 | 阻塞: 勿合，待使用者審",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
-    "done": 423,
+    "done": 424,
     "in_progress": 36,
     "open": 138,
-    "total": 597
+    "total": 598
   }
 }

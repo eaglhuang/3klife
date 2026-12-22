@@ -1,0 +1,176 @@
+/**
+ * LifeBonds — 生活圈武將之間「好感→知己→結親→生子」（PROG-2-12616），純邏輯，不依賴 cc。
+ *
+ * - 好感沿用武將配對友誼（FriendshipService.getPair），本檔不另存好感值。
+ * - 存檔只有兩個選填欄位：lifeBonds（每一對最多一筆，結親後由 confidant 改為 married）、lifeChildren。
+ *   空陣列不寫；舊檔缺值視為空；壞資料丟棄。
+ * - 子嗣只進「道場候補名單」（dojoCandidatesOf），不進武將名冊、不可招募。
+ * 門檻在 resources/data/life-bonds.json（初版數值）。
+ * 玩家自己的姻緣（LifeMarriage／家眷名冊）是另一條線，本檔不碰。
+ */
+import lifeBondsData from '../../../resources/data/life-bonds.json';
+
+export type LifeBondKind = 'confidant' | 'married';
+
+export interface LifeBond {
+    /** a、b 依字串排序（a < b），同一對只有一種寫法 */
+    a: string;
+    b: string;
+    kind: LifeBondKind;
+    /** 成為知己／結親當下的季序 */
+    seasonIndex: number;
+}
+
+export interface LifeChild {
+    parentA: string;
+    parentB: string;
+    childId: string;
+    /** 出生季序 */
+    seasonIndex: number;
+}
+
+/** 道場候補名單的一筆（唯讀）；不是可招募武將 */
+export interface DojoCandidate {
+    readonly childId: string;
+    readonly parentA: string;
+    readonly parentB: string;
+    readonly bornSeasonIndex: number;
+}
+
+export interface LifeBondsConfig {
+    confidantMinFriendship: number;
+    marriageMinAge: number;
+    firstChildMinSeasonsMarried: number;
+    childIntervalSeasons: number;
+    maxChildrenPerCouple: number;
+}
+
+export const LIFE_BONDS_CONFIG: LifeBondsConfig = lifeBondsData as LifeBondsConfig;
+
+/** 判定用的人物資料，由呼叫端從名冊取 */
+export interface LifeBondPerson {
+    id: string;
+    age?: number;
+    female: boolean;
+    fatherId?: string;
+    motherId?: string;
+    /** 走不了這條線：暫停成親名單、已是玩家家眷配偶 */
+    unavailable?: boolean;
+}
+
+export type LifeBondReason =
+    | 'invalidPair' | 'unavailable' | 'kin' | 'lowFriendship' | 'alreadyConfidant' | 'notConfidant'
+    | 'alreadyMarried' | 'sameGender' | 'underage' | 'notMarried' | 'tooSoon' | 'childCap';
+
+export type LifeBondResult = { ok: true; bonds: LifeBond[] } | { ok: false; reason: LifeBondReason };
+export type LifeChildResult = { ok: true; children: LifeChild[]; child: LifeChild } | { ok: false; reason: LifeBondReason };
+
+function ordered(a: string, b: string): [string, string] {
+    return a < b ? [a, b] : [b, a];
+}
+
+export function lifeBondOf(bonds: readonly LifeBond[], a: string, b: string): LifeBond | null {
+    const [x, y] = ordered(a, b);
+    return bonds.find((bond) => bond.a === x && bond.b === y) ?? null;
+}
+
+export function lifeSpouseOf(bonds: readonly LifeBond[], id: string): string | null {
+    const bond = bonds.find((it) => it.kind === 'married' && (it.a === id || it.b === id));
+    return bond ? (bond.a === id ? bond.b : bond.a) : null;
+}
+
+/** 親子、同父或同母視為近親 */
+function isKin(a: LifeBondPerson, b: LifeBondPerson): boolean {
+    return a.fatherId === b.id || a.motherId === b.id || b.fatherId === a.id || b.motherId === a.id
+        || (!!a.fatherId && a.fatherId === b.fatherId) || (!!a.motherId && a.motherId === b.motherId);
+}
+
+export function becomeConfidants(
+    bonds: readonly LifeBond[],
+    a: LifeBondPerson,
+    b: LifeBondPerson,
+    friendship: number,
+    seasonIndex: number,
+    cfg: LifeBondsConfig = LIFE_BONDS_CONFIG,
+): LifeBondResult {
+    if (!a.id || !b.id || a.id === b.id) return { ok: false, reason: 'invalidPair' };
+    if (lifeBondOf(bonds, a.id, b.id)) return { ok: false, reason: 'alreadyConfidant' };
+    if (!(friendship >= cfg.confidantMinFriendship)) return { ok: false, reason: 'lowFriendship' };
+    const [x, y] = ordered(a.id, b.id);
+    return { ok: true, bonds: [...bonds, { a: x, b: y, kind: 'confidant', seasonIndex }] };
+}
+
+/** 結親：先是知己、好感仍達標、雙方成年、一男一女、非近親、雙方都未婚 */
+export function marryConfidants(
+    bonds: readonly LifeBond[],
+    a: LifeBondPerson,
+    b: LifeBondPerson,
+    friendship: number,
+    seasonIndex: number,
+    cfg: LifeBondsConfig = LIFE_BONDS_CONFIG,
+): LifeBondResult {
+    if (!a.id || !b.id || a.id === b.id) return { ok: false, reason: 'invalidPair' };
+    const bond = lifeBondOf(bonds, a.id, b.id);
+    if (!bond) return { ok: false, reason: 'notConfidant' };
+    if (lifeSpouseOf(bonds, a.id) || lifeSpouseOf(bonds, b.id)) return { ok: false, reason: 'alreadyMarried' };
+    if (a.unavailable || b.unavailable) return { ok: false, reason: 'unavailable' };
+    // 年齡不明一律不放行
+    if (!((a.age ?? 0) >= cfg.marriageMinAge && (b.age ?? 0) >= cfg.marriageMinAge)) return { ok: false, reason: 'underage' };
+    if (a.female === b.female) return { ok: false, reason: 'sameGender' };
+    if (isKin(a, b)) return { ok: false, reason: 'kin' };
+    if (!(friendship >= cfg.confidantMinFriendship)) return { ok: false, reason: 'lowFriendship' };
+    return { ok: true, bonds: bonds.map((it) => (it === bond ? { ...it, kind: 'married', seasonIndex } : it)) };
+}
+
+export function haveLifeChild(
+    bonds: readonly LifeBond[],
+    children: readonly LifeChild[],
+    a: string,
+    b: string,
+    seasonIndex: number,
+    cfg: LifeBondsConfig = LIFE_BONDS_CONFIG,
+): LifeChildResult {
+    const bond = lifeBondOf(bonds, a, b);
+    if (!bond || bond.kind !== 'married') return { ok: false, reason: 'notMarried' };
+    const own = children.filter((c) => c.parentA === bond.a && c.parentB === bond.b);
+    if (own.length >= cfg.maxChildrenPerCouple) return { ok: false, reason: 'childCap' };
+    const readyAt = own.length === 0
+        ? bond.seasonIndex + cfg.firstChildMinSeasonsMarried
+        : Math.max(...own.map((c) => c.seasonIndex)) + cfg.childIntervalSeasons;
+    if (seasonIndex < readyAt) return { ok: false, reason: 'tooSoon' };
+    const child: LifeChild = { parentA: bond.a, parentB: bond.b, childId: `lifechild:${bond.a}:${bond.b}:${own.length + 1}`, seasonIndex };
+    return { ok: true, children: [...children, child], child };
+}
+
+export function dojoCandidatesOf(children: readonly LifeChild[]): DojoCandidate[] {
+    return children.map((c) => ({ childId: c.childId, parentA: c.parentA, parentB: c.parentB, bornSeasonIndex: c.seasonIndex }));
+}
+
+const isId = (value: unknown): value is string => typeof value === 'string' && value.length > 0;
+const isSeason = (value: unknown): value is number => typeof value === 'number' && Number.isInteger(value) && value >= 0;
+
+/** 讀檔整理：同一對只留一筆（married 優先） */
+export function normalizeLifeBonds(raw: unknown): LifeBond[] {
+    if (!Array.isArray(raw)) return [];
+    const byPair = new Map<string, LifeBond>();
+    for (const item of raw as Array<Partial<LifeBond> | null>) {
+        if (!item || !isId(item.a) || !isId(item.b) || item.a === item.b || !isSeason(item.seasonIndex)) continue;
+        if (item.kind !== 'confidant' && item.kind !== 'married') continue;
+        const [a, b] = ordered(item.a, item.b);
+        const key = `${a}|${b}`;
+        if (byPair.get(key)?.kind === 'married') continue;
+        byPair.set(key, { a, b, kind: item.kind, seasonIndex: item.seasonIndex });
+    }
+    return [...byPair.values()];
+}
+
+/** 讀檔整理：childId 重複只留第一筆 */
+export function normalizeLifeChildren(raw: unknown): LifeChild[] {
+    if (!Array.isArray(raw)) return [];
+    const byId = new Map<string, LifeChild>();
+    for (const item of raw as Array<Partial<LifeChild> | null>) {
+        if (!item || !isId(item.parentA) || !isId(item.parentB) || !isId(item.childId) || !isSeason(item.seasonIndex)) continue;
+        if (!byId.has(item.childId)) byId.set(item.childId, { parentA: item.parentA, parentB: item.parentB, childId: item.childId, seasonIndex: item.seasonIndex });
+    }
+    return [...byId.values()];
+}
