@@ -560,5 +560,9 @@
   "life.wedding_guest.leave": "离开",
   "life.wedding_guest.bless_line": "恭喜恭喜，祝你白头偕老！",
   "life.wedding_guest.toast_line": "干了这杯！",
-  "life.wedding_guest.chat_line": "今天人多，茶都不够喝。"
+  "life.wedding_guest.chat_line": "今天人多，茶都不够喝。",
+  "life.play.divination.hint2": "翻开三张卦牌，带“反”的吉凶要对调，再看吉多还是凶多。五卦都解对才算成功。",
+  "life.play.rope.hint2": "左、右两颗钮交替点，连点同一颗会打结倒退。断股时两秒内点“补股”。时间到没搓完就失败。",
+  "life.play.spear_drill.hint2": "稻草人亮起就点对应位置刺。一直闪烁的是假靶，刺错就白费一回合。",
+  "life.play.staff2.hint2": "敌棍打来前先看方位，在时限内点对应位置格挡。挡错边也算失手，连击时限会变短。"
 }

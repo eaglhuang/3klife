@@ -6,5 +6,8 @@
   "ui.academy.flow.challenge.season_toast": "今季の挑戦：{0}",
   "ui.academy.training.challenge_capped": "適性の上限",
   "academy.stat_delta.cap_aptitude": "適性の上限",
-  "academy.stat_delta.cap_stat": "上限到達"
+  "academy.stat_delta.cap_stat": "上限到達",
+  "ui.academy.flow.canteen.short": "食堂",
+  "ui.academy.flow.canteen.effect_energy": "体力 +{0}",
+  "ui.academy.flow.canteen.effect_mood": "気分 +{0}"
 }

@@ -1,0 +1,11 @@
+{
+  "season_show.parade.trade": "{a}の商隊が{b}へ",
+  "season_show.parade.gift": "{a}が{b}へ贈り物",
+  "season_show.parade.diplomacy": "{a}の使節が{b}訪問",
+  "season_show.parade.summit": "{a}と{b}が会盟",
+  "season_show.parade.capturedFrom": "{a}が{b}から{city}を奪取",
+  "season_show.parade.defectionFrom": "{city}が{b}を離れ{a}へ",
+  "season_show.parade.provinceFlip": "{p}の主交代：{a}→{b}",
+  "season_show.parade.provinceTaken": "{p}は{b}の領地に",
+  "season_show.parade.ownerCount": "今季{n}城が交代"
+}

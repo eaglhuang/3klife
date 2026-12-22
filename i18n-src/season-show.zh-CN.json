@@ -1,0 +1,11 @@
+{
+  "season_show.parade.trade": "{a}的商队前往{b}做买卖",
+  "season_show.parade.gift": "{a}派人给{b}送礼",
+  "season_show.parade.diplomacy": "{a}的使节拜访{b}",
+  "season_show.parade.summit": "{a}与{b}会盟商议",
+  "season_show.parade.capturedFrom": "{a}从{b}手中拿下{city}",
+  "season_show.parade.defectionFrom": "{city}离开{b}，倒向{a}",
+  "season_show.parade.provinceFlip": "{p}易主：{a} → {b}",
+  "season_show.parade.provinceTaken": "{p}归{b}所有",
+  "season_show.parade.ownerCount": "本季易主 {n} 城"
+}

@@ -560,5 +560,9 @@
   "life.wedding_guest.leave": "Leave",
   "life.wedding_guest.bless_line": "Congrats! Stay together!",
   "life.wedding_guest.toast_line": "Bottoms up!",
-  "life.wedding_guest.chat_line": "Busy day, tea ran out!"
+  "life.wedding_guest.chat_line": "Busy day, tea ran out!",
+  "life.play.divination.hint2": "Flip 3 slips; \"reversed\" ones swap luck. Judge which side wins. Get all 5 right.",
+  "life.play.rope.hint2": "Alternate left and right; repeats knot and set you back. Tap \"Mend\" within 2s of a break. Finish in time.",
+  "life.play.spear_drill.hint2": "Stab where the dummy lights up. Flickering ones are decoys; a miss wastes the turn.",
+  "life.play.staff2.hint2": "Watch the side, then block in time. Wrong side counts as a miss. Combos shorten the timer."
 }

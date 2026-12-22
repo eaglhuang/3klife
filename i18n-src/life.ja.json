@@ -560,5 +560,9 @@
   "life.wedding_guest.leave": "立ち去る",
   "life.wedding_guest.bless_line": "ご結婚おめでとう！",
   "life.wedding_guest.toast_line": "この一杯、乾杯！",
-  "life.wedding_guest.chat_line": "大入りでお茶が足りん。"
+  "life.wedding_guest.chat_line": "大入りでお茶が足りん。",
+  "life.play.divination.hint2": "卦札を3枚めくり、「反」は吉凶を逆に。吉と凶どちらが多いか判断。5卦すべて正解で成功。",
+  "life.play.rope.hint2": "左右を交互に押す。連打は結び目で後退。切れたら2秒内に「補修」。時間内に未完成なら失敗。",
+  "life.play.spear_drill.hint2": "藁人形が光った位置を突く。点滅し続けるのは偽物。誤ると1回無駄。",
+  "life.play.staff2.hint2": "棍の来る方向を見て時間内に防ぐ。逆側は失敗。連撃では猶予が短くなる。"
 }

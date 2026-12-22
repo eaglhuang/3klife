@@ -1,0 +1,11 @@
+{
+  "season_show.parade.trade": "{a} trades at {b}",
+  "season_show.parade.gift": "{a} sends {b} a gift",
+  "season_show.parade.diplomacy": "{a} envoy visits {b}",
+  "season_show.parade.summit": "{a} and {b} confer",
+  "season_show.parade.capturedFrom": "{a} takes {city} from {b}",
+  "season_show.parade.defectionFrom": "{city} leaves {b} for {a}",
+  "season_show.parade.provinceFlip": "{p}: {a} → {b}",
+  "season_show.parade.provinceTaken": "{p} goes to {b}",
+  "season_show.parade.ownerCount": "{n} cities changed hands"
+}
