@@ -1024,7 +1024,8 @@
                 },
                 "height": 40,
                 "text": "轉蛋",
-                "styleSlot": "do.label.button"
+                "styleSlot": "do.label.button",
+                "fontSize": 28
               }
             ]
           },
@@ -1051,7 +1052,8 @@
                 },
                 "height": 40,
                 "text": "重置",
-                "styleSlot": "do.label.button"
+                "styleSlot": "do.label.button",
+                "fontSize": 28
               }
             ]
           },
@@ -1078,7 +1080,8 @@
                 },
                 "height": 40,
                 "text": "確認",
-                "styleSlot": "do.label.button"
+                "styleSlot": "do.label.button",
+                "fontSize": 28
               }
             ]
           }
