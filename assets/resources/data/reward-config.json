@@ -143,6 +143,20 @@
       "presentation": { "type": "instant", "args": {}, "skippable": true }
     },
     {
+      "id": "BUNDLE_DAILY_JADE_LOGIN",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "gems", "amount": 50 }],
+      "sources": ["login"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_DAILY_JADE_STREAK",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "gems", "amount": 175 }],
+      "sources": ["login"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
       "id": "BUNDLE_SUPPORT_TICKET_LOGIN7",
       "kind": "reward",
       "effects": [{ "kind": "currency", "id": "mentorTickets", "amount": 1 }],

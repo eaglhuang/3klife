@@ -269,6 +269,11 @@ export class ServiceLoader {
 
         this.battle.setEventSystem(this.event);
         this.game.setEventSystem(this.event);
+        // 每日靈玉入帳提示：圖示＋數字為主（靈玉 +50；連登滿週另標連登加贈）
+        this.event.on(GAME_SESSION_EVENTS.DailyJadeGranted, (payload: { amount: number; streak: boolean }) => {
+            const key = payload.streak ? 'toast.daily_jade_streak' : 'toast.daily_jade';
+            this.event.emit('SHOW_TOAST', { message: this.i18n.t(key, String(payload.amount)), duration: 2.5 });
+        });
         // 戰場招式名走 i18n（battle.skill_name.<id>）；語系切換後 t() 即時反映
         setBattleSkillNameTranslator((key, ...args) => this.i18n.t(key, ...args));
         this.effect.setup(this.pool);
