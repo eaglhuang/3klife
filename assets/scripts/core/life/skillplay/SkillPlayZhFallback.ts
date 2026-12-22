@@ -35,6 +35,7 @@ const ZH: Record<string, string> = {
     "life.play.farming.hint2": "插滿一整排。播種頭沿田格走，經過田格中央時點「插秧」。點歪了會算失誤。",
     "life.play.flute.hint2": "跟著音點按孔。按住吹氣出聲，孔一、孔二組合出四個音。氣用完要放開換氣。",
     "life.play.stargazing.hint2": "照亮點順序連線，把整個星座連起來。點錯了算失誤，雲飄過會遮住星點。",
+    "life.play.massage.hint2": "按住「推行」沿背前進；到痠痛點按住「按壓」，手掌變紅就先放手再按，按太久會喊痛。",
     "life.play.beekeeping.hint2": "按住燻煙讓蜜蜂安靜，條變橘就先放手，燻過頭不出蜜。蜜格出現且夠安靜時才取蜜，否則會被叮。",
     "life.endcard.fishing.good": "魚自己跳進簍子，你是釣神本人。",
     "life.endcard.fishing.ok": "釣到了，不算大魚，但晚飯有著落。",

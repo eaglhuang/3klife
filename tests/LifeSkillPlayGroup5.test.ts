@@ -177,6 +177,27 @@ export function createLifeSkillPlayGroup5Suite(): TestSuite {
         assert.equals('0', inst.view().statusArgs[2], '變紅時還沒喊痛');
     });
 
+    suite.test('推拿、釣魚、刷馬：不看畫面亂點，過關不到兩成', () => {
+        for (const id of ['massage', 'fishing', 'horse_care']) {
+            const rng = makeRng(`${id}-spam`);
+            const cs = findSkillPlay(id)!.def.controls;
+            let pass = 0;
+            for (let k = 0; k < 300; k++) {
+                const inst = mk(id, `${id}-spam-${k}`);
+                const held: Record<string, boolean> = {};
+                for (let n = 0; n < 2100 && !inst.finished(); n++) {
+                    if (n % 15 === 0) {
+                        const c = cs[Math.floor(rng() * cs.length)];
+                        if (c.kind === 'hold') { held[c.id] = !held[c.id]; inst.press(c.id, held[c.id]); } else inst.press(c.id, true);
+                    }
+                    inst.tick(0.02);
+                }
+                if (inst.result()?.outcome !== 'fail') pass += 1;
+            }
+            assert.isTrue(pass <= 60, `${id} 亂點 300 局過關 ${pass} 局`);
+        }
+    });
+
     suite.test('採買：籃子裝滿最佳組合後成交即成功；不裝直接成交失敗', () => {
         const seed = 'trade-a';
         let solved = false;

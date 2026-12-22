@@ -33,7 +33,7 @@ const controls: PlayControl[] = [
 ];
 
 export const MASSAGE_DEF: SkillPlayDef = {
-    skillId: 'massage', nameKey: 'life.play.massage.name', hintKey: 'life.play.massage.hint',
+    skillId: 'massage', nameKey: 'life.play.massage.name', hintKey: 'life.play.massage.hint2',
     coreOp: '按住推行沿背前進，遇到痠痛點按住按壓舒緩',
     twist: '每局隨機痠痛點位置；按壓太久會喊痛',
     expGame: 'medicine', durationSec: 40, art, controls,

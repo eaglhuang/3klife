@@ -1,0 +1,12 @@
+{
+  "task": "PROG-2-12013",
+  "requests": [
+    {
+      "key": "life.play.massage.hint2",
+      "zhTW": "按住「推行」沿背前進；到痠痛點按住「按壓」，手掌變紅就先放手再按，按太久會喊痛。",
+      "screen": "life",
+      "maxWidth": 60,
+      "note": "生活技能玩法 massage 的操作說明；手掌會先變紅提醒放手，取代舊鍵 life.play.massage.hint。"
+    }
+  ]
+}
