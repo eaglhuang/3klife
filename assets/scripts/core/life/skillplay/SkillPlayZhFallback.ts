@@ -19,6 +19,7 @@ const ZH: Record<string, string> = {
     "life.play.paper3.lift": "起簾",
     "life.play.rope.hint2": "左、右兩顆鈕交替點，連點同一顆會打結倒退。斷股時兩秒內點「補股」。時間到沒搓完就失敗。",
     "life.play.pottery.hint2": "按住拉坯往上拉；坯身歪過頭就拉不動，要點「左扶」「右扶」扶正，歪太久會垮。",
+    "life.play.paper3.hint2": "往漿薄的那邊拖，把漿晃勻；過標線先停手，等長條變綠再按「起簾」，太早會破。",
     "life.play.ferry3.hint": "往後斜拖再放開撐一篙；避開漩渦礁石，靠上渡口。",
     "life.play.ferry3.status": "航程 {0}%　船身 {1}/{2}",
     "life.play.ferry3.left_calm": "水流往左，平緩",
