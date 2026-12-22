@@ -34,6 +34,14 @@ let currentPolicy: number | null = null;
 let battleFixedHeight = false;
 let applyNow: (() => void) | null = null;
 
+/**
+ * 別處（OrientationManager 換設計解析度）直接改了策略時回報，讓快取跟實際一致。
+ * 沒回報的話：直式 547 寬（固定高）縮到 375 寬該改固定寬，快取卻以為早就是固定寬而跳過，左右就被裁掉。
+ */
+export function noteAppliedResolutionPolicy(policy: number): void {
+    currentPolicy = policy;
+}
+
 /** 戰場開始／離開時呼叫；已安裝時立即重套策略 */
 export function setBattleFixedHeightPolicy(on: boolean): void {
     battleFixedHeight = on;

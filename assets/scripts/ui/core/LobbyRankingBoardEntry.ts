@@ -8,6 +8,7 @@
  * Unity 對照：一顆掛在 HUD 角落的 Button，由 HUD Manager 決定何時顯示。
  */
 import { BlockInputEvents, Color, Component, Graphics, Label, Layers, Node, UITransform, _decorator } from 'cc';
+import { peekOrientation } from './OrientationManager';
 
 const { ccclass } = _decorator;
 
@@ -29,12 +30,12 @@ function findSubMenu(canvas: Node): Node | null {
     return null;
 }
 
-/** 版面（畫面中心為原點的偏移）：貼左緣、離底 156px，位於底欄之上、頭像列之下 */
+/** 版面（畫面中心為原點的偏移）：貼左緣，放在許願祭壇（下緣離底 148）下方、底欄（左緣 440）左邊的空位 */
 export const LOBBY_RANKING_ENTRY_LAYOUT = {
     width: 150,
     height: 52,
-    marginLeft: 12,
-    marginBottom: 156,
+    marginLeft: 24,
+    marginBottom: 84,
     fontSize: 22,
 } as const;
 
@@ -61,7 +62,8 @@ class LobbyRankingEntryKeeper extends Component {
         if (!btn || !btn.isValid) return;
         const hall = this.node.getChildByName(HALL_NODE);
         const blocked = this.node.children.some((c) => c !== btn && c.active && !!c.getComponent(BlockInputEvents));
-        const visible = !!hall && hall.active && !blocked && !this._subMenuOpen();
+        // 直屏的風雲榜收在 ☰ 選單裡，角落再放一顆會壓到「推進一季」
+        const visible = peekOrientation() !== 'portrait' && !!hall && hall.active && !blocked && !this._subMenuOpen();
         if (btn.active !== visible) btn.active = visible;
         if (!visible) return;
         const want = Math.min(this.node.children.length - 1, hall!.getSiblingIndex() + 1);
@@ -101,8 +103,8 @@ export class LobbyRankingBoardEntry {
         btn.addChild(textNode);
         canvas.addChild(btn);
         const canvasUi = canvas.getComponent(UITransform);
-        const cw = canvasUi?.contentSize.width ?? 1920;
-        const ch = canvasUi?.contentSize.height ?? 1080;
+        const cw = canvasUi?.width ?? 1920;
+        const ch = canvasUi?.height ?? 1080;
         btn.setPosition(-cw / 2 + marginLeft + width / 2, -ch / 2 + marginBottom + height / 2, 0);
         btn.on(Node.EventType.TOUCH_END, onOpen);
         const keeper = canvas.getComponent(LobbyRankingEntryKeeper) ?? canvas.addComponent(LobbyRankingEntryKeeper);

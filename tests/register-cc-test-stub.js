@@ -252,6 +252,8 @@ const baseCcStub = {
   renderer: {},
   utils: {},
   primitives: {},
+  // 沒有這組常數時，比較縮放策略的測試會變成 undefined 等於 undefined，永遠通過
+  ResolutionPolicy: { EXACT_FIT: 0, NO_BORDER: 1, SHOW_ALL: 2, FIXED_HEIGHT: 3, FIXED_WIDTH: 4 },
   view: {
     getVisibleSize: () => ({ width: 1920, height: 1080 }),
     getFrameSize: () => ({ width: 1920, height: 1080 }),
