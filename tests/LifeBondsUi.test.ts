@@ -84,6 +84,26 @@ export function createLifeBondsUiSuite(): TestSuite {
         assert.equals(true, /^life\.bond\.born\.[1-3]$/.test(pickLineKey('life.bond.born', BOND_LINE_VARIANTS, 'x')));
     });
 
+    suite.test('沒開街上時過了 4 季，進街補生一名，且只有一名', () => {
+        const bonds = bondsOf('married'); // 結親於第 2 季
+        let children: LifeChild[] = [];
+        let season = 2; // 之後都沒進街、也沒檢查
+        const host = {
+            lifeBonds: bonds,
+            haveLifeBondChild(a: string, b: string) {
+                const out = haveLifeChild(bonds, children, a, b, season);
+                if (!out.ok) return { ok: false, reason: out.reason };
+                children = out.children;
+                return { ok: true, childId: out.child.childId };
+            },
+        };
+        season = 2 + LIFE_BONDS_CONFIG.firstChildMinSeasonsMarried;
+        assert.equals(1, collectSeasonBirths(host).length, '進街補生一名');
+        assert.equals(0, collectSeasonBirths(host).length, '再進街不會多生');
+        assert.equals(0, collectSeasonBirths(host).length);
+        assert.equals(1, children.length);
+    });
+
     suite.test('道場候補名單：最新在前、季數不為負、唯讀來源', () => {
         const kids: LifeChild[] = [
             { parentA: 'g_a', parentB: 'g_b', childId: 'c1', seasonIndex: 3 },

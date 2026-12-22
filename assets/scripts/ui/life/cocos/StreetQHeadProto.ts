@@ -72,6 +72,13 @@ import type { BubbleKind, BubbleRequest, HeadSourceChoice, StreetCastEntry, Stre
 import { orderByBubblePriority } from '../StreetQHeadModel';
 import { STREET_LINE_BUBBLE_EVENT } from '../StreetBubbleEvents';
 import { LifeBondsStreetLink } from './LifeBondsStreetLink';
+import { lifeBondOffersOf, openLifeBondsPanel } from './LifeBondsPanel';
+import { STREET_PAIR_MENU_EVENT } from '../StreetPairMenuEvents';
+import type { StreetPairMenuPayload } from '../StreetPairMenuEvents';
+import { PAIR_ACTION_FRIENDSHIP_ID, PAIR_ACTION_ICON, menuActions, relationKindOf } from '../StreetPairMenuModel';
+import type { PairAction } from '../StreetPairMenuModel';
+import { StreetNeedPanelView } from './StreetNeedPanelView';
+import { StreetPairMenuView } from './StreetPairMenuView';
 import type { StreetLineBubblePayload } from '../StreetBubbleEvents';
 import type { Translate } from './LifePanelView';
 import { makeBox, makeLabel, placeBox, fitLabel } from './LifeUiKit';
@@ -190,6 +197,11 @@ export class StreetQHeadProto extends Component {
     /** 外部事件來的一句台詞泡泡（抓起／丟下反應）：同時最多一句，逾時自動收掉 */
     private lineBubble: { actor: Actor; text: string; left: number } | null = null;
     private unsubLineBubble: (() => void) | null = null;
+    private unsubPairMenu: (() => void) | null = null;
+    /** 點武將彈窗下方的四需求條；人際選單（兩位武將相遇／抓放到彼此旁邊） */
+    private needPanel: StreetNeedPanelView | null = null;
+    private pairMenu: StreetPairMenuView | null = null;
+    private pairMenuActors: [Actor, Actor] | null = null;
     private fallbackBook: LifeSkillBook | null = null;
     private bubbles: BubbleNode[] = [];
     private shown: ShownBubble[] = [];
@@ -225,6 +237,9 @@ export class StreetQHeadProto extends Component {
         this.buildAll();
         this.unsubLineBubble = services().event.on<StreetLineBubblePayload>(STREET_LINE_BUBBLE_EVENT, (p) => this.showLineBubble(p.actorId, p.text ?? ''));
         this.bondLink.start(this.t);
+        // 換季多半發生在別的畫面：進街時補檢查一次（靠季數判斷，重複呼叫不會多生）
+        this.bondLink.onSeasonAdvanced(this.t);
+        this.unsubPairMenu = services().event.on<StreetPairMenuPayload>(STREET_PAIR_MENU_EVENT, (p) => this.openPairMenuById(p.aId, p.bId));
     }
 
     // ───────────────────────────── 建構 ─────────────────────────────
@@ -357,6 +372,7 @@ export class StreetQHeadProto extends Component {
         mk('StreetBtnRight', 80, 80, '▶', () => this.nudge(900));
         mk('StreetBtnBack', 190, 56, this.t('life.street.back'), () => this.onExit());
         this.buildPopup();
+        this.buildPairMenu();
         this.hintBox = makeBox(root, 'StreetHint', new Color(0, 0, 0, 120));
         const hint = makeLabel(this.hintBox, 'Text', 24, new Color(255, 255, 255, 240));
         hint.string = this.t('life.street.hint');
@@ -506,6 +522,7 @@ export class StreetQHeadProto extends Component {
             if (d < g.D * 0.9 && d < bd) { bd = d; best = a; }
         }
         if (best && this.wishReady.has(best.cast.id)) { void this.claimWish(best); return; }
+        if (best && best.talk && this.openPairMenu(best.talk.a, best.talk.b)) return;
         if (best && this.tapPeer(best)) return;
         if (best) { best.nameLeft = NAME_SHOW_SEC; this.openPopup(best); }
     }
@@ -867,6 +884,8 @@ export class StreetQHeadProto extends Component {
         const close = panel.getChildByName('Close')!;
         placeBox(close, 230, 130, 56, 56);
         close.getComponent(UITransform)!.setAnchorPoint(0.5, 0.5);
+        this.needPanel = new StreetNeedPanelView(panel, this.needCfg, (k) => this.t(k));
+        this.needPanel.node.setPosition(0, -160 - 54 - 4, 0);
     }
 
     /** 缺譯時回退到中文備援（讀取端不顯示 key） */
@@ -897,6 +916,7 @@ export class StreetQHeadProto extends Component {
             this.popupHead.node.active = !animated && !!frame;
         }
         this.popupName!.string = this.t(a.cast.nameKey);
+        this.needPanel?.show(this.needBook.get(a.cast.id));
         this.popupVenue!.string = this.venueName(a.venue);
         this.popupLastId = null;
         this.popupLine!.string = this.nextLine();
@@ -950,6 +970,66 @@ export class StreetQHeadProto extends Component {
         if (!this.popup || !this.popupActor) return;
         this.popupVenue!.string = this.venueName(this.popupActor.venue);
         this.popupActor.nameLeft = NAME_SHOW_SEC;
+    }
+
+    // ───────────────────────────── 人際選單 ─────────────────────────────
+
+    private buildPairMenu(): void {
+        this.pairMenu = new StreetPairMenuView(this.node, (act) => this.pairPick(act), () => this.closePairMenu(), () => this.openBondPanel());
+    }
+
+    private openPairMenuById(aId: string, bId: string): void {
+        const a = this.actors.find((x) => x.cast.id === aId);
+        const b = this.actors.find((x) => x.cast.id === bId);
+        if (a && b) this.openPairMenu(a, b);
+    }
+
+    /** 開選單；沒有遊戲工作階段（單獨預覽）或沒有可做的選項時回 false */
+    private openPairMenu(a: Actor, b: Actor): boolean {
+        const s = this.sessionOrNull();
+        if (!s || !this.pairMenu || a === b) return false;
+        const kind = relationKindOf(s.pairAffinity(a.cast.id, b.cast.id));
+        const actions = menuActions(kind);
+        // 知己／結親鈕獨立於好感判斷：有可做項目才出現，就算沒有其他選項選單也要能開
+        const bondOffer = lifeBondOffersOf(s, a.cast.id, b.cast.id)[0];
+        if (actions.length === 0 && !bondOffer) return false;
+        this.closePopup();
+        this.pairMenuActors = [a, b];
+        this.pairMenu.open(this.t(a.cast.nameKey), this.t(b.cast.nameKey), kind, actions, bondOffer?.icon);
+        return true;
+    }
+
+    /** 人際選單的 ☆／♥ 鈕：關選單，開知己／結親小面板；成功後刷新頭上標記 */
+    private openBondPanel(): void {
+        const pair = this.pairMenuActors;
+        const s = this.sessionOrNull();
+        this.closePairMenu();
+        if (!pair || !s) return;
+        openLifeBondsPanel(this.node, {
+            t: this.t,
+            aId: pair[0].cast.id,
+            bId: pair[1].cast.id,
+            host: s,
+            nameOf: (id) => { const x = this.actors.find((it) => it.cast.id === id); return x ? this.t(x.cast.nameKey) : id; },
+            onDone: () => this.bondLink.refreshBadges(s.lifeBonds),
+        });
+    }
+
+    private closePairMenu(): void {
+        this.pairMenu?.close();
+        this.pairMenuActors = null;
+    }
+
+    /** 選項效果只走現有好感 API（友誼行為表），數值與每季上限由表決定 */
+    private pairPick(act: PairAction): void {
+        const pair = this.pairMenuActors;
+        const s = this.sessionOrNull();
+        const id = PAIR_ACTION_FRIENDSHIP_ID[act];
+        this.closePairMenu();
+        if (!pair || !s || !id) return;
+        const r = s.applyFriendshipAction(id, pair[0].cast.id, pair[1].cast.id);
+        const sign = r.delta > 0 ? '+' : '';
+        this.showLineBubble(pair[0].cast.id, `${PAIR_ACTION_ICON[act]} ${sign}${r.delta}`);
     }
 
     private closePopup(): void {
@@ -1297,6 +1377,8 @@ export class StreetQHeadProto extends Component {
         this.bondLink.destroy();
         this.unsubLineBubble?.();
         this.unsubLineBubble = null;
+        this.unsubPairMenu?.();
+        this.unsubPairMenu = null;
         this.lineBubble = null;
         this.releasePopupView();
         for (const asset of this.heldAssets) asset.decRef();
