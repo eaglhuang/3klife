@@ -151,9 +151,13 @@ export function resolveBattleButtonVisual(theme: BattleButtonTheme, variant: Bat
         thickness = 0;
         bodyOffsetY = -theme.pressedOffset;
     } else if (state === 'disabled') {
+        // 停用一律用 secondary 色系去色：亮金去色後會變刺眼亮白；不畫框線
+        const sec = theme.variants.secondary;
         const t = theme.disabledDesaturate;
-        top = desaturate(top, t); bottom = desaturate(bottom, t); border = desaturate(border, t);
-        text = desaturate(text, t); icon = desaturate(icon, t);
+        top = desaturate(parseHexColor(sec.top), t); bottom = desaturate(parseHexColor(sec.bottom), t);
+        border = desaturate(parseHexColor(sec.border), t);
+        text = desaturate(parseHexColor(sec.text), t); icon = desaturate(parseHexColor(sec.icon), t);
+        thickness = 0;
         opacity = theme.disabledOpacity;
     }
     return { top, bottom, border, text, icon, highlight, glow, thickness, bodyOffsetY, opacity };

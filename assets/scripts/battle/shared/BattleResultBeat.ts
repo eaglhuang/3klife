@@ -50,3 +50,17 @@ export function shouldHoldBeforeResult(data: { retreated?: boolean; timeUp?: boo
     const playerRetreat = data.retreated === true && data.timeUp !== true && data.cause !== 'time-up';
     return !playerRetreat;
 }
+
+/**
+ * 最後一擊等待（@spec A3，使用者 2026-12-22 裁定）：敵方回合內分出勝負，先把演出佇列播完再結算。
+ * pollMs：檢查佇列是否播完的間隔；maxMs：逾時上限，動畫沒結束也一定會結算。
+ */
+export const FINAL_BLOW_WAIT = Object.freeze({ pollMs: 100, maxMs: 8000 });
+
+/**
+ * 要不要先等最後一擊演出播完：只有敵方回合、演出還在播、且不是玩家要求跳過（cause 'auto'：極速決戰／略過）
+ * 才等；玩家主動撤退也不等（他已經知道結果）。
+ */
+export function shouldPlayOutFinalBlow(data: { retreated?: boolean; timeUp?: boolean; cause?: string }, ctx: { enemyTurn: boolean; draining: boolean }): boolean {
+    return ctx.enemyTurn && ctx.draining && data.cause !== 'auto' && shouldHoldBeforeResult(data);
+}

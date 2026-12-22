@@ -1,104 +1,140 @@
-// @spec-source → 生活技能專屬玩法企劃表 farming（種田的）；PROG-2-12013
+// @spec-source → 生活技能專屬玩法企劃表 farming（種田的）；PROG-2-12013；拖曳改版（總 PM 12/22）
 /**
- * FarmingPlay — 種田「插秧節奏」
- * 一排 8 個田格，水牛拉犁的播種頭沿田格往前走；播種頭經過田格中央時點「插秧」就種下一株。
- * 點錯位置（不在田格前）算歪了一株（失誤）。
- * 專屬變化：隨機天氣——雨天田軟（判定寬，一次就種好）；旱天田硬（要點兩下才插得進去，判定窄）。
+ * FarmingPlay — 種田「拖秧入田」
+ * 水牛拉著一排 8 個田格往左走，走出畫面後會從右邊繞回來。從左下的秧把拖一株秧苗，放在空田格正中央就種下。
+ * 放歪、或放在種過的格子上都算歪一株（失誤）；沒拖到田裡就放手，秧苗回到秧把，不算失誤。
+ * 專屬變化：隨機天氣——雨天田走得慢、判定寬；旱天走得快、判定窄（數值見設定檔）。
  */
+import tuning from '../../../../../resources/data/skill-play-farming.json';
 import type { ArtPart, PlayControl, PlayView, PartState, SkillPlayDef, SkillPlayEntry, SkillPlayInstance, PlayResult } from '../SkillPlayTypes';
 import { clamp } from '../SkillPlayTypes';
+import type { DragInput } from '../SkillPlayDrag';
 
 export const FARM_CELLS = 8;
-export const FARM_MISS_OK = 2;
-const WEATHER = {
-    rain: { window: 0.4, need: 1, speed: 0.6 },
-    normal: { window: 0.3, need: 1, speed: 0.7 },
-    dry: { window: 0.24, need: 2, speed: 0.8 },
-} as const;
+export const FARM_MISS_OK: number = tuning.missOk;
+/** 秧把中心與田格列中心（操作區 0..1 座標，左下為原點） */
+export const FARM_TRAY = { x: 0.16, y: 0.16 };
+export const FARM_ROW_Y = 0.62;
+const PITCH = 0.2;
+const CELL = { w: 0.17, h: 0.3 };
+const SEED = { w: 0.1, h: 0.18 };
+const TRAY_REACH = 0.15;
+/** 田格中心超出這個範圍就不畫、也種不到 */
+const EDGE = 0.09;
+type Weather = 'rain' | 'normal' | 'dry';
 
-const cellArt: ArtPart[] = Array.from({ length: FARM_CELLS }, (_, i) => ({
-    id: `cell${i}`, slot: 'target' as const, shape: 'paddy_cell' as const, source: 'vector' as const,
-    fx: 0.04 + i * 0.118, fy: 0.36, fw: 0.1, fh: 0.3, missingArt: i === 0 ? '田地格（水田一格，可插秧）' : undefined,
-}));
 const art: ArtPart[] = [
     { id: 'bg', slot: 'background', shape: 'range_field', sprite: 'life/skill-art/popups/farming', source: 'existing', fx: 0, fy: 0, fw: 1, fh: 1 },
-    ...cellArt,
-    { id: 'seed', slot: 'tool', shape: 'seedling', source: 'vector', fx: 0.02, fy: 0.72, fw: 0.1, fh: 0.16, missingArt: '秧苗（一小把綠苗）' },
-    { id: 'mud', slot: 'feedback', shape: 'mud_splash', source: 'vector', fx: 0.04, fy: 0.3, fw: 0.1, fh: 0.12, missingArt: '泥點（三幀飛濺）' },
+    ...Array.from({ length: FARM_CELLS }, (_, i): ArtPart => ({
+        id: `cell${i}`, slot: 'target', shape: 'paddy_cell', source: 'vector',
+        fx: 0.5 - CELL.w / 2, fy: FARM_ROW_Y - CELL.h / 2, fw: CELL.w, fh: CELL.h, missingArt: i === 0 ? '田地格（水田一格，可插秧）' : undefined,
+    })),
+    ...Array.from({ length: FARM_CELLS }, (_, i): ArtPart => ({
+        id: `plant${i}`, slot: 'target', shape: 'seedling', source: 'vector',
+        fx: 0.5 - SEED.w / 2, fy: FARM_ROW_Y - SEED.h / 2, fw: SEED.w, fh: SEED.h,
+    })),
+    ...[-0.05, 0, 0.05].map((dx, i): ArtPart => ({
+        id: `bundle${i}`, slot: 'tool', shape: 'seedling', source: 'vector',
+        fx: FARM_TRAY.x + dx - 0.06, fy: FARM_TRAY.y - 0.12, fw: 0.12, fh: 0.24, missingArt: i === 0 ? '秧把（一束秧苗）' : undefined,
+    })),
+    { id: 'mud', slot: 'feedback', shape: 'mud_splash', source: 'vector', fx: 0.44, fy: 0.44, fw: 0.12, fh: 0.12, missingArt: '泥點（三幀飛濺）' },
+    { id: 'seed', slot: 'tool', shape: 'seedling', source: 'vector', fx: 0.5 - SEED.w / 2, fy: 0.5 - SEED.h / 2, fw: SEED.w, fh: SEED.h, missingArt: '秧苗（一小把綠苗）' },
 ];
 const controls: PlayControl[] = [
-    { id: 'plant', labelKey: 'life.play.farming.plant', kind: 'tap', shape: 'seedling', fx: 0.3, fy: 0.05, fw: 0.4, fh: 0.22, tint: 'green' },
+    { id: 'field', labelKey: '', kind: 'drag', shape: 'drag_area', fx: 0, fy: 0, fw: 1, fh: 1 },
 ];
 
 export const FARM_DEF: SkillPlayDef = {
-    skillId: 'farming', nameKey: 'life.play.farming.name', hintKey: 'life.play.farming.hint2',
-    coreOp: '跟著播種頭的節奏，在田格中央點插秧',
-    twist: '隨機天氣（雨天田軟一次就插好；旱天田硬要點兩下）；點歪的算失誤',
+    skillId: 'farming', nameKey: 'life.play.farming.name', hintKey: 'life.play.farming.hint3',
+    coreOp: '從秧把拖秧苗，放進移動田格的正中央',
+    twist: '隨機天氣（雨天田走得慢、判定寬；旱天走得快、判定窄）；放歪的算失誤',
     expGame: 'pack', durationSec: 40, art, controls,
 };
 
 class FarmingInstance implements SkillPlayInstance {
     private t = 0;
-    private head = 0;
-    private readonly fill: number[] = new Array(FARM_CELLS).fill(0);
     private misses = 0;
-    private flash = 0;
-    private readonly weather: keyof typeof WEATHER;
+    private readonly planted: boolean[] = new Array(FARM_CELLS).fill(false);
+    private readonly weather: Weather;
+    private readonly offset: number;
+    private held: { x: number; y: number } | null = null;
+    private mud = { x: 0.5, y: 0.5, left: 0 };
     private done: PlayResult | null = null;
 
     constructor(rng: () => number) {
         const r = rng();
         this.weather = r < 0.33 ? 'rain' : r < 0.66 ? 'normal' : 'dry';
+        this.offset = rng() * PITCH * FARM_CELLS;
     }
 
-    private get cfg() { return WEATHER[this.weather]; }
+    private get cfg(): { speed: number; window: number } { return tuning[this.weather]; }
+
+    /** 第 i 格目前的中心 x（一排繞圈走） */
+    private cellX(i: number): number {
+        const span = PITCH * FARM_CELLS;
+        const raw = (i * PITCH + this.offset - this.t * this.cfg.speed) % span;
+        return (raw + span) % span - PITCH / 2;
+    }
+
+    private shown(i: number): boolean { const x = this.cellX(i); return x >= EDGE && x <= 1 - EDGE; }
+
+    private count(): number { return this.planted.filter(Boolean).length; }
 
     tick(dt: number): void {
         if (this.done || !(dt > 0)) return;
         this.t += dt;
-        this.flash = Math.max(0, this.flash - dt);
-        this.head = (this.head + this.cfg.speed * dt) % FARM_CELLS;
-        const filled = this.fill.reduce((a, b) => a + Math.min(b, this.cfg.need), 0);
-        if (filled >= FARM_CELLS * this.cfg.need) this.finish(this.misses <= FARM_MISS_OK ? 'clear' : 'crooked');
-        else if (this.misses > 4) this.finish('lost');
+        this.mud.left = Math.max(0, this.mud.left - dt);
+        if (this.count() >= FARM_CELLS) this.finish(this.misses <= FARM_MISS_OK ? 'clear' : 'crooked');
+        else if (this.misses > tuning.missMax) this.finish('lost');
         else if (this.t >= FARM_DEF.durationSec) this.finish('timeout');
     }
 
-    press(id: string, down: boolean): void {
-        if (this.done || !down || id !== 'plant') return;
-        const near = Math.round(this.head);
-        const c = near % FARM_CELLS;
-        if (Math.abs(this.head - near) <= this.cfg.window && this.fill[c] < this.cfg.need) {
-            this.fill[c] += 1;
-            this.flash = 0.35;
-        } else {
-            this.misses += 1;
+    press(): void { /* 只用拖曳 */ }
+
+    drag(id: string, d: DragInput): void {
+        if (this.done || id !== 'field') return;
+        if (d.phase === 'start') {
+            this.held = Math.hypot(d.x - FARM_TRAY.x, d.y - FARM_TRAY.y) <= TRAY_REACH ? { x: d.x, y: d.y } : null;
+            return;
         }
+        if (!this.held) return;
+        this.held = { x: d.x, y: d.y };
+        if (d.phase === 'end') this.drop(d.x, d.y);
+        if (d.phase === 'end' || d.phase === 'cancel') this.held = null;
+    }
+
+    private drop(x: number, y: number): void {
+        if (Math.abs(y - FARM_ROW_Y) > CELL.h / 2) return; // 沒放到田裡：秧苗回秧把
+        this.mud = { x, y, left: 0.35 };
+        const i = this.planted.findIndex((p, k) => !p && this.shown(k) && Math.abs(this.cellX(k) - x) <= this.cfg.window);
+        if (i >= 0) this.planted[i] = true;
+        else this.misses += 1;
     }
 
     private finish(why: string): void {
-        const filled = this.fill.reduce((a, b) => a + Math.min(b, this.cfg.need), 0) / (FARM_CELLS * this.cfg.need);
         let outcome: PlayResult['outcome'] = 'fail';
         if (why === 'clear') outcome = 'success';
-        else if (why === 'crooked') outcome = 'draw';
-        else if (why === 'timeout' && filled >= 0.75) outcome = 'draw';
+        else if (why === 'crooked' || (why === 'timeout' && this.count() >= tuning.drawCells)) outcome = 'draw';
+        this.held = null;
         this.done = { outcome, bonusRatio: why === 'clear' ? clamp(1 - this.misses / 4, 0, 1) : 0, endedBy: why };
     }
 
     view(): PlayView {
         const parts: PartState[] = [];
         for (let i = 0; i < FARM_CELLS; i++) {
-            const f = Math.min(this.fill[i], this.cfg.need) / this.cfg.need;
-            parts.push({ id: `cell${i}`, value: f, tint: f >= 1 ? 'good' : f > 0 ? 'ok' : 'none' });
+            const dx = this.cellX(i) - 0.5;
+            const visible = this.shown(i);
+            parts.push({ id: `cell${i}`, dx, visible, value: this.planted[i] ? 1 : 0, tint: this.planted[i] ? 'good' : 'none' });
+            parts.push({ id: `plant${i}`, dx, visible: visible && this.planted[i] });
         }
-        parts.push({ id: 'seed', dx: (this.head / FARM_CELLS) * 0.88 });
-        parts.push({ id: 'mud', dx: (this.head / FARM_CELLS) * 0.88, visible: this.flash > 0 });
-        const filled = this.fill.reduce((a, b) => a + Math.min(b, this.cfg.need), 0);
+        parts.push({ id: 'mud', dx: this.mud.x - 0.5, dy: this.mud.y - 0.5, visible: this.mud.left > 0 });
+        parts.push({ id: 'seed', dx: (this.held?.x ?? 0.5) - 0.5, dy: (this.held?.y ?? 0.5) - 0.5, visible: this.held !== null });
+        const n = this.count();
         return {
             parts,
-            statusKey: 'life.play.farming.status', statusArgs: [String(filled), String(FARM_CELLS * this.cfg.need), String(this.misses)],
-            progress: filled,
-            twistKey: `life.play.farming.twist.${this.weather}`, twistArgs: [],
+            statusKey: 'life.play.farming.status', statusArgs: [String(n), String(FARM_CELLS), String(this.misses)],
+            progress: n / FARM_CELLS,
+            twistKey: `life.play.farming.twist2.${this.weather}`, twistArgs: [],
         };
     }
 

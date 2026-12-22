@@ -44,6 +44,7 @@ export class LobbyScreenRetention {
             try {
                 node.active = false; // 先停用，讓元件在 onDisable 自行退訂
                 purgeForeignListeners(node);
+                dropRebuildCallbacks(node);
                 cache.park(KEY_PREFIX + hostName, node, { version });
             } catch (error) {
                 console.warn('[LobbyScreenRetention] 停放失敗，回大廳會重建', hostName, error);
@@ -51,6 +52,14 @@ export class LobbyScreenRetention {
             }
         }
         this._hosts.clear();
+    }
+}
+
+/** 停放期間方向改變時畫面照樣重建，但舊大廳已銷毀，不可再回呼；回大廳掛載時會重新設定。 */
+export function dropRebuildCallbacks(node: Node): void {
+    for (const comp of node.components) {
+        const host = comp as unknown as { onOrientationRebuilt?: unknown };
+        if (host.onOrientationRebuilt) host.onOrientationRebuilt = null;
     }
 }
 

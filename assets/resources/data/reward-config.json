@@ -143,6 +143,125 @@
       "presentation": { "type": "instant", "args": {}, "skippable": true }
     },
     {
+      "id": "BUNDLE_DAILY_JADE_LOGIN",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "gems", "amount": 50 }],
+      "sources": ["login"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_DAILY_JADE_STREAK",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "gems", "amount": 175 }],
+      "sources": ["login"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_DAILY_JADE_OUTING",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "gems", "amount": 100 }],
+      "sources": ["outing"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_OUTING_BOX_GRAIN_200",
+      "kind": "reward",
+      "effects": [{ "kind": "grain", "amount": 200 }],
+      "sources": ["outing"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_OUTING_BOX_GOLD_120",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "gold", "amount": 120 }],
+      "sources": ["outing"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_OUTING_BOX_GOLD_200",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "gold", "amount": 200 }],
+      "sources": ["outing"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_OUTING_BOX_GOLD_350",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "gold", "amount": 350 }],
+      "sources": ["outing"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_OUTING_BOX_GRAIN_350",
+      "kind": "reward",
+      "effects": [{ "kind": "grain", "amount": 350 }],
+      "sources": ["outing"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_OUTING_BOX_FAME_3",
+      "kind": "reward",
+      "effects": [{ "kind": "boxFame", "amount": 3 }],
+      "sources": ["outing"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_OUTING_BOX_GENERALEXP_80",
+      "kind": "reward",
+      "effects": [{ "kind": "boxGeneralExp", "amount": 80 }],
+      "sources": ["outing"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_OUTING_BOX_GENERALEXP_150",
+      "kind": "reward",
+      "effects": [{ "kind": "boxGeneralExp", "amount": 150 }],
+      "sources": ["outing"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_OUTING_BOX_OFFICEREXP_100",
+      "kind": "reward",
+      "effects": [{ "kind": "boxOfficerExp", "amount": 100 }],
+      "sources": ["outing"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_OUTING_BOX_FAME_6",
+      "kind": "reward",
+      "effects": [{ "kind": "boxFame", "amount": 6 }],
+      "sources": ["outing"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_OUTING_BOX_TROOPS_150",
+      "kind": "reward",
+      "effects": [{ "kind": "boxTroops", "amount": 150 }],
+      "sources": ["outing"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_OUTING_BOX_GENERALEXP_250",
+      "kind": "reward",
+      "effects": [{ "kind": "boxGeneralExp", "amount": 250 }],
+      "sources": ["outing"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_OUTING_BOX_FAME_10",
+      "kind": "reward",
+      "effects": [{ "kind": "boxFame", "amount": 10 }],
+      "sources": ["outing"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_OUTING_BOX_TROOPS_250",
+      "kind": "reward",
+      "effects": [{ "kind": "boxTroops", "amount": 250 }],
+      "sources": ["outing"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
       "id": "BUNDLE_SUPPORT_TICKET_LOGIN7",
       "kind": "reward",
       "effects": [{ "kind": "currency", "id": "mentorTickets", "amount": 1 }],

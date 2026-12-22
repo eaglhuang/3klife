@@ -44,6 +44,16 @@ export function createDojoEntryFlagSuite(): TestSuite {
         assert.isTrue(src.includes("this._resolveGeneralDetailRuntimeTab('Bloodline')"));
     });
 
+    suite.test('道場入口收掉直屏新武將詳情再切命頁；載入中關閉也要作廢', () => {
+        const read = (p: string) => fs.readFileSync(path.resolve(__dirname, '../assets/scripts/ui', p), 'utf8').replace(/\r\n/g, '\n');
+        assert.isTrue(read('scenes/LobbyScene.ts').includes("showLegacyTab(this._resolveGeneralDetailRuntimeTab('Bloodline'))"));
+        const show = read('components/GeneralDetailComposite.ts').split('async showLegacyTab(')[1].split('\n    }\n')[0];
+        assert.isTrue(show.indexOf('closeGeneralDetailPortraitScreen()') >= 0);
+        assert.isTrue(show.indexOf('closeGeneralDetailPortraitScreen()') < show.indexOf('_switchToDs3Tab'));
+        const close = read('general-detail/GeneralDetailPortraitWire.ts').split('function closeGeneralDetailPortraitScreen')[1];
+        assert.isTrue(close.indexOf('generation++') < close.indexOf('if (!open) return;'));
+    });
+
     return suite;
 }
 

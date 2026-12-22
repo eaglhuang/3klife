@@ -15,6 +15,10 @@ import { DiaryPanel, buildDiary, returnBubble, skillExpReward } from './OutingLi
 import type { BoardTask } from './OutingBoard';
 
 export interface OutingResult {
+    /** 這次出巡的種子（任務 id＋存檔種子）；盲盒入帳的冪等鍵用 */
+    seed: string;
+    /** 出巡武將 id（沒有就空字串） */
+    actorId: string;
     perfect: boolean;
     wins: number;
     stages: number;
@@ -30,8 +34,9 @@ export interface OutingOptionView { key: string; label: string; effectsText: str
 const PERSONALITY_MAP: Record<string, OutingPersonality> = { Brave: 'bold', Loyal: 'cautious', Wise: 'crafty', Playful: 'merchant' };
 
 /** 既有武將設定轉成出巡用的角色；缺值用保守預設 */
-export function actorFromGeneral(g: { name?: string; personality?: { type?: string }; str?: number; lea?: number; int?: number; cha?: number }): OutingActor {
+export function actorFromGeneral(g: { id?: string; name?: string; personality?: { type?: string }; str?: number; lea?: number; int?: number; cha?: number }): OutingActor {
     return {
+        ...(g.id ? { id: g.id } : {}),
         name: g.name ?? '無名',
         personality: PERSONALITY_MAP[g.personality?.type ?? ''] ?? 'cautious',
         stats: { str: g.str ?? 50, lea: g.lea ?? 50, int: g.int ?? 50, cha: g.cha ?? 50 },
@@ -95,6 +100,8 @@ export class OutingSession {
         const perfect = log.length > 0 && wins === log.length;
         const kind = boxKindFor(this.boxTable, this.difficulty);
         return {
+            seed: this.run.seed,
+            actorId: this.actor.id ?? '',
             perfect, wins, stages: log.length,
             rewardMult: OUTING_REWARD_MULT[this.task.distance],
             box: perfect && kind ? rollBox(this.boxTable, kind, this.run.seed) : null,

@@ -28,6 +28,12 @@ import type { RumorRecord } from '../../core/world/SeasonShowTypes';
 import type { RevealedRumor } from '../../core/world/SeasonShowHeadlines';
 import { diplomacyShowEvents, type DiplomacyWorldEvent } from '../../core/world/SeasonShowWorldDiplomacy';
 import { setParadeAboutYou } from '../../core/world/ParadeAboutYou';
+import { ownerChangeFxOn } from '../../core/world/OwnerChangeFx';
+import { PARADE_TEXTS } from '../../core/world/SeasonParade';
+import { setSeasonWorldNews, worldNewsLines } from '../../core/world/SeasonWorldNews';
+import { cityZhFallback } from '../../core/world/CityZhNames';
+import { cityName } from './anim/WorldMapCityNames';
+import { isKnownLord, seasonLordName, TRIBE_CAMPS } from './SeasonLordNames';
 import { PLAYER_OWNER_ID } from '../../core/systems/HallMapOwnership';
 import { relationTier, type NationState } from '../../core/systems/RivalNations';
 import { RECENT_EVENT_SEASONS, recordsFromGraded, type CityEventRecord } from '../../core/world/CityRecentEvents';
@@ -241,6 +247,24 @@ function buildSeasonSink(
             if (g.faction) factionOf[g.id] = g.faction;
         }
         const swapPool = Array.from(new Set(Object.values(world.startOwners))).sort();
+        const newsOf = (graded: SeasonCycleStep['graded'], rumors: RumorRecord[]): string[] => {
+            // 小報寫不出來時照舊出刊，不能連累換季
+            try {
+                return worldNewsLines(tuning as SeasonShowStageTuning, {
+                    events: graded, rumors, pos: () => null, cityOwner: new Map(),
+                    cityName: (id) => {
+                        const c = worldGeo.cityById(id);
+                        return c ? cityName(c) : cityZhFallback(id);
+                    },
+                    lordName: seasonLordName,
+                    text: (key) => tr(key, PARADE_TEXTS[key] ?? key),
+                    ...(ownerChangeFxOn(tuning) ? { ownerChange: { isKnown: isKnownLord } } : {}),
+                }, TRIBE_CAMPS);
+            } catch (e) {
+                console.warn('[SeasonCycleMount] 天下大事寫不進小報，略過這季', e);
+                return [];
+            }
+        };
         let rumorState: RumorFeedState = EMPTY_RUMOR_FEED;
         // 大勢事件在換季中段才產生，晚於 sink：旗標開時先扣住本季演出，等結算通知再併入
         let held: (() => void) | null = null;
@@ -278,6 +302,8 @@ function buildSeasonSink(
                 const shown = canShow() && showStep(entryOf(), tuning as SeasonShowStageTuning, { ...step, graded }, feed.rumorRecords, feed.revealed, publish);
                 if (shown) pendingReveal = publish;
                 else { syncOwners(); reveal(mapVisible(recs), step.seasonIndex); }
+                // 沒播演出（直式、關掉自動演出）：本季大事改寫進季末小報；播了就不重複寫
+                setSeasonWorldNews(session.clanUuid, step.seasonIndex, shown ? [] : newsOf(graded, feed.rumorRecords));
             };
             if (!onWorldReport || !session.peekWorldEvents || !worldDiplomacyOn(tuning)) {
                 show(step.graded);

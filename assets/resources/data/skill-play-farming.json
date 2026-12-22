@@ -1,0 +1,17 @@
+{
+  "rain": {
+    "speed": 0.1,
+    "window": 0.05
+  },
+  "normal": {
+    "speed": 0.13,
+    "window": 0.043
+  },
+  "dry": {
+    "speed": 0.16,
+    "window": 0.037
+  },
+  "missOk": 2,
+  "missMax": 5,
+  "drawCells": 6
+}
