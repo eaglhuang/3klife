@@ -9,7 +9,8 @@ import {
     type AlbumData, type InstructorAlbumSource,
 } from '../assets/scripts/core/gacha/InstructorAlbumModel';
 import { SPEC_STAT_TO_TRAINING } from '../assets/scripts/core/models/MentorSupportSchema';
-import { albumGeom, albumMaxScrollRow } from '../assets/scripts/ui/coreux/AlbumLayout';
+import { albumGeom, albumMaxScrollRow, albumNameParts } from '../assets/scripts/ui/coreux/AlbumLayout';
+import { ALBUM_DRAG_TAP_PX, AlbumDragScroll, albumDragRow } from '../assets/scripts/ui/coreux/AlbumDrag';
 import { AlbumFlow } from '../assets/scripts/ui/coreux/AlbumFlow';
 import { ALBUM_TEXT } from '../assets/scripts/ui/coreux/AlbumText';
 import { instructorAlbumDemoEnabled, instructorAlbumEnabled, INSTRUCTOR_ALBUM_ON } from '../assets/scripts/ui/coreux/AlbumPage';
@@ -165,6 +166,79 @@ export function createInstructorAlbumSuite(): TestSuite {
             const src = fs.readFileSync(path.join(ROOT, `assets/scripts/ui/coreux/${f}.ts`), 'utf8');
             assert.isTrue(!/\.set\(|saveData|SAVE_VERSION|localStorage|grantItem|item\.grant/.test(src), f);
         }
+    });
+
+    suite.test('拖曳：換算成整列、往上拖＝往下捲、夾在 0 到最大列', () => {
+        assert.equals(3, albumDragRow(2, -100, 100, 10));
+        assert.equals(1, albumDragRow(2, 100, 100, 10));
+        assert.equals(0, albumDragRow(2, 900, 100, 10));
+        assert.equals(10, albumDragRow(2, -9000, 100, 10));
+        assert.equals(0, albumDragRow(0, -40, 100, 0));
+        assert.equals(2, albumDragRow(2, 30, 100, 10));
+    });
+
+    suite.test('拖曳：未過門檻不算拖曳、點擊照常；過門檻才捲，放手後仍擋點擊', () => {
+        const d = new AlbumDragScroll();
+        d.begin(500, 0);
+        assert.equals(null, d.move(500 - ALBUM_DRAG_TAP_PX + 1, 100, 5));
+        assert.equals(false, d.dragged);
+        d.end();
+        assert.equals(false, d.dragged);
+        d.begin(500, 0);
+        assert.equals(2, d.move(300, 100, 5));
+        assert.equals(true, d.dragged);
+        d.end();
+        assert.equals(true, d.dragged);
+        d.begin(100, 2);
+        assert.equals(false, d.dragged);
+    });
+
+    suite.test('拖曳：超出邊界夾住；沒東西可捲時不算拖曳；放手後不再動', () => {
+        const d = new AlbumDragScroll();
+        d.begin(500, 1);
+        assert.equals(5, d.move(-5000, 100, 5));
+        assert.equals(null, d.move(-6000, 100, 5));
+        d.end();
+        assert.equals(null, d.move(0, 100, 5));
+        d.begin(500, 0);
+        assert.equals(null, d.move(100, 100, 0));
+        assert.equals(false, d.dragged);
+    });
+
+    suite.test('流程：拖曳直接到列數（夾範圍）；詳情開著不動；「支援卡」鈕回傳 support', () => {
+        const flow = new AlbumFlow({ data: DATA, source: SOURCE({}) });
+        flow.draw(390, 844);
+        const max = flow.maxScrollRow();
+        assert.isTrue(max > 2);
+        assert.equals('render', flow.scrollTo(2));
+        assert.equals(2, flow.scrollRow);
+        assert.equals('none', flow.scrollTo(2));
+        assert.equals('render', flow.scrollTo(max + 50));
+        assert.equals(max, flow.scrollRow);
+        flow.act('card:ICARD_ZHAO_YUN');
+        assert.equals('none', flow.scrollTo(0));
+        flow.act('overlayClose');
+        assert.equals('support', flow.act('support'));
+        assert.equals(max, flow.scrollRow);
+    });
+
+    suite.test('卡名：「·」前是武將名、後是卡名；沒有「·」整串當名字', () => {
+        assert.equals('祝融夫人', albumNameParts('祝融夫人·烤肉攤').main);
+        assert.equals('烤肉攤', albumNameParts('祝融夫人·烤肉攤').sub);
+        assert.equals('', albumNameParts('趙雲').sub);
+        assert.equals('趙雲', albumNameParts('趙雲').main);
+    });
+
+    suite.test('格子：同名卡下方小字顯示卡名；未知持有（紅顏池）畫「？」角標；支援卡鈕在', () => {
+        const flow = new AlbumFlow({ data: DATA, source: SOURCE({}), lookup: () => '祝融夫人·烤肉攤' });
+        const items = flow.draw(390, 844).items;
+        assert.isTrue(items.some((i) => i.k === 'text' && i.text === '烤肉攤'));
+        assert.isTrue(items.some((i) => i.k === 'text' && i.text === '祝融夫人'));
+        assert.isTrue(items.some((i) => i.k === 'button' && i.name === 'BtnAlbumSupport' && i.action === 'support'));
+        // 第一頁可見的卡：角標數＝其中持有未知的張數（沒有的卡不畫角標）
+        const g = flow.geom();
+        const visible = buildAlbumCards(DATA, SOURCE({})).slice(0, g.rows * g.cols);
+        assert.equals(visible.filter((c) => !c.known).length, items.filter((i) => i.k === 'text' && i.text === '？').length);
     });
 
     suite.test('翻譯申請檔與備援表同值；沿用舊字與正式語系檔同值', () => {

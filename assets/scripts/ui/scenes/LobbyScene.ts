@@ -10919,6 +10919,12 @@ export class LobbyScene extends Component {
         }, 0);
     }
 
+    /** 圖鑑的「支援卡」鈕：疊開原本的持有清單；圖鑑留在底下，清單關掉就回到圖鑑（沒有卡時 open() 自己提示） */
+    private _openSupportListOverAlbum(): void {
+        if (!this._mentorHoldings) this._showNotOpenYet();
+        void this._mentorHoldings?.open();
+    }
+
     /** 教官卡圖鑑（唯讀，PROG-2-12645）：旗標 INSTRUCTOR_ALBUM_ON／?instructorAlbum=1 才進來；擁有與星等讀物品庫存與舊教官卡存檔，不寫回 */
     private async _openInstructorAlbum(): Promise<void> {
         const [cards, aliases, art, academy, mentor] = await Promise.all([
@@ -10943,6 +10949,7 @@ export class LobbyScene extends Component {
         const page = new AlbumPage(parent, {
             data, source, demo, lookup: (key, ...args) => services().i18n.t(key, ...args),
             bringToFront: (node) => this._bringNodeToFront(node),
+            onSupportList: () => this._openSupportListOverAlbum(),
             onClosed: () => { page.node.destroy(); },
         });
         page.open();
