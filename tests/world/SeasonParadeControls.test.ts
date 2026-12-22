@@ -1,0 +1,281 @@
+/**
+ * SeasonParadeLayer 控制測試（季末天下演出）：全部略過、連按與關閉、演出中直式／橫式切換。
+ * 跑的是真正的 SeasonParadeLayer（cc 測試替身），腳本用 buildShowScript 產生。
+ * 加速（兩倍速）只存在 SeasonShowLayer，沒有接到現行演出上，這裡不測。
+ */
+import * as fs from 'fs';
+import * as path from 'path';
+import type * as CcMock from '../cc.mock';
+import { assert, TestSuite } from '../TestRunner';
+
+/**
+ * 用 tests/cc.mock.ts 當 cc（執行時的 register 替身沒有 Node.addChild／walk，會讓版面建不起來）。
+ * 缺的靜態成員補在這裡：Sprite.SizeMode（臉的版面用到）。不改共用的 mock 檔。
+ */
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const cc = require('../cc.mock') as typeof CcMock;
+if (!cc.Sprite.SizeMode) cc.Sprite.SizeMode = { NONE: 0, SIMPLE: 1, SLICED: 2, TILED: 3, FILLED: 4, CUSTOM: 0 };
+// 頭像素材在測試裡一律「找不到」，版面走回預設字（與正式環境缺圖時相同路徑）
+const mockAny = cc as unknown as Record<string, unknown>;
+if (!mockAny.resources) mockAny.resources = { load: (_p: string, _t: unknown, cb: (e: unknown, a: unknown) => void) => cb(new Error('no asset in test'), null) };
+type Node = CcMock.Node;
+const Node = cc.Node;
+import type { SeasonParadeHost, SeasonParadeLayer as SeasonParadeLayerType } from '../../assets/scripts/ui/world/SeasonParadeLayer';
+import { buildShowScript, type ShowScript, type SeasonShowStageTuning } from '../../assets/scripts/core/world/SeasonShowStage';
+import { demoGraded, demoRevealed, demoRumors } from '../../assets/scripts/core/world/SeasonShowDemoData';
+import { captureOf } from '../../assets/scripts/core/world/SeasonShowCityCapture';
+import type { GradedEvent } from '../../assets/scripts/core/world/SeasonShowTypes';
+
+const TUNING_PATH = path.join(__dirname, '..', '..', 'assets', 'resources', 'data', 'season-show-tuning.json');
+
+/**
+ * 載入真正的 SeasonParadeLayer，但把 WorldMapI18n 換成回傳預設中文的替身：
+ * 原模組會拉進整個 ServiceLoader（遊戲系統全部），在測試替身下會卡住。
+ * 替身的 tr 與沒載入語系時的真實行為相同（回傳 fallback）。
+ */
+function loadParadeLayerClass(): typeof SeasonParadeLayerType {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const Module = require('module');
+    const target = require.resolve('../../assets/scripts/ui/world/SeasonParadeLayer');
+    const origLoad = Module._load;
+    const cached = require.cache[target];
+    delete require.cache[target];
+    Module._load = function (request: string, parent: unknown, isMain: boolean) {
+        if (request === 'cc') return cc;
+        if (typeof request === 'string' && request.endsWith('WorldMapI18n')) return { tr: (_k: string, fallback: string) => fallback };
+        return origLoad.call(this, request, parent, isMain);
+    };
+    try {
+        return require(target).SeasonParadeLayer;
+    } finally {
+        Module._load = origLoad;
+        delete require.cache[target];
+        if (cached) require.cache[target] = cached;
+    }
+}
+
+/** 每座城給一個固定座標（同一城每次都一樣），不會因為缺座標而漏事件 */
+function pointOf(id: string): { x: number; y: number } {
+    let h = 0;
+    for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) % 997;
+    return { x: 0.1 + (h % 80) / 100, y: 0.1 + ((h * 7) % 80) / 100 };
+}
+
+const GEO = {
+    cities: [],
+    roads: [],
+    cityById: (id: string) => ({ id, nameKey: `city.${id}` }),
+    cityPoint: (id: string) => pointOf(id),
+};
+
+const OWNERS = new Map<string, { colorHex: string; nationId?: string }>([
+    ['xuchang', { colorHex: '#2f6fb8', nationId: 'cao_cao' }],
+    ['chengdu', { colorHex: '#b8322a', nationId: 'liu_bei' }],
+]);
+
+/** 大事件多一點，讓步數夠多（至少三步）；另加兩筆易主與一筆叛變 */
+function fixtureGraded(): GradedEvent[] {
+    const extra: GradedEvent[] = [
+        { event: { id: 'x_cap1', kind: 'city_captured', cityId: 'xiapi', actorIds: ['cao_cao', 'liu_bei'], magnitude: 3 }, grade: 'B', ruleId: 't' },
+        { event: { id: 'x_cap2', kind: 'defection', cityId: 'chenliu', actorIds: ['liu_bei', 'cao_cao'], magnitude: 2 }, grade: 'B', ruleId: 't' },
+        { event: { id: 'x_cap3', kind: 'city_captured', cityId: 'ye', actorIds: ['sun_quan', 'yuan_shao'], magnitude: 4 }, grade: 'A', ruleId: 't' },
+    ];
+    return [...demoGraded(), ...extra];
+}
+
+function loadTuning(): SeasonShowStageTuning {
+    return JSON.parse(fs.readFileSync(TUNING_PATH, 'utf8')) as SeasonShowStageTuning;
+}
+
+/** 在子樹裡找名字相符的節點，點最後一個（最新掛上的） */
+function tapNamed(root: Node, name: string): boolean {
+    const found: Node[] = [];
+    root.walk((n) => { if (n.name === name) found.push(n); });
+    const hit = found[found.length - 1];
+    if (!hit) return false;
+    hit.emit(Node.EventType.TOUCH_END);
+    return true;
+}
+
+class Harness {
+    readonly root = new Node('root');
+    readonly content = new Node('content');
+    readonly script: ShowScript;
+    readonly layer: SeasonParadeLayerType;
+    W = 1280;
+    H = 720;
+    captured: string[] = [];
+    finished = 0;
+    done = 0;
+    showing: boolean[] = [];
+    centers = 0;
+
+    constructor() {
+        const tuning = loadTuning();
+        this.script = buildShowScript({ tuning, graded: fixtureGraded(), rumorRecords: demoRumors(), revealed: demoRevealed() });
+        const self = this;
+        const host: SeasonParadeHost = {
+            root: this.root,
+            content: this.content,
+            mapW: 2000,
+            mapH: 1200,
+            geo: () => GEO as never,
+            mapScale: () => 1,
+            unitsPerPt: () => 1,
+            frame: () => ({ W: self.W, H: self.H, barH: 60, closeX: self.W / 2 - 40, closeY: self.H / 2 - 30, closeW: 60 }),
+            owners: () => OWNERS,
+            centerOn: () => { self.centers++; },
+            panNow: () => ({ x: 0, y: 0 }),
+            setShowing: (on: boolean) => { self.showing.push(on); },
+            done: () => { self.done++; },
+            resetView: () => { /* 測試不需要 */ },
+        };
+        const Layer = loadParadeLayerClass();
+        this.layer = new Layer(host);
+        this.layer.start({
+            script: this.script,
+            tuning,
+            onCityCaptured: (c) => { this.captured.push(c.eventId); },
+            onFinish: () => { this.finished++; },
+        } as never);
+        this.stepSec = this.layer.parade!.stepSec;
+    }
+
+    /** 每步秒數（建好時記下，之後 stop 不影響） */
+    readonly stepSec: number;
+
+    /** 播完一步：過了這步的秒數 */
+    advanceStep(): void {
+        this.layer.update(this.stepSec + 0.01);
+    }
+
+    /** 這一局應該派送的易主事件（腳本裡所有 city_captured／defection） */
+    expectedCaptures(): string[] {
+        const out: string[] = [];
+        this.script.events.forEach((g) => {
+            const c = captureOf(g);
+            if (c) out.push(c.eventId);
+        });
+        return out.sort();
+    }
+}
+
+function sortedCopy(xs: string[]): string[] {
+    return xs.slice().sort();
+}
+
+export function createSeasonParadeControlsSuite(): TestSuite {
+    const suite = new TestSuite('SeasonParadeControls');
+
+    suite.test('全部略過：第一步、中間（半步處）、最後一步都直接到清單，易主各通知一次', () => {
+        const probe = new Harness();
+        const steps = probe.layer.parade!.steps.length;
+        assert.isTrue(steps >= 3, `步數太少，無法覆蓋首／中／末：${steps}`);
+        const cases: { at: number; partial: boolean }[] = [
+            { at: 0, partial: true },
+            { at: Math.floor(steps / 2), partial: true },
+            { at: steps - 1, partial: false },
+        ];
+        for (const c of cases) {
+            const h = new Harness();
+            for (let i = 0; i < c.at; i++) h.advanceStep();
+            if (c.partial) h.layer.update(h.stepSec * 0.5);
+            assert.equals(c.at, h.layer.step, `應停在第 ${c.at} 步`);
+            assert.isTrue(tapNamed(h.root, 'skip'), '找不到「全部略過」鈕');
+            assert.equals(steps, h.layer.step, '略過後應在清單');
+            assert.isTrue(h.layer.running, '清單還開著');
+            assert.equals(1, h.finished, '完成回呼只叫一次');
+            assert.equals(0, h.done, '還沒按完成，不該離開');
+            assert.isTrue(JSON.stringify(sortedCopy(h.captured)) === JSON.stringify(h.expectedCaptures()),
+                `易主通知應與腳本一致且不重複：${h.captured.join(',')}`);
+            // 清單期間再跑時間，不會再派送或換步
+            const before = h.centers;
+            for (let i = 0; i < 5; i++) h.layer.update(h.stepSec);
+            assert.equals(steps, h.layer.step);
+            assert.equals(before, h.centers);
+            assert.equals(h.expectedCaptures().length, h.captured.length, '清單期間不重複派送');
+        }
+    });
+
+    suite.test('連按兩次略過：完成回呼只一次、易主不重複；略過後按完成只收一次', () => {
+        const h = new Harness();
+        h.advanceStep();
+        assert.isTrue(tapNamed(h.root, 'skip'));
+        assert.isTrue(tapNamed(h.root, 'skip'), '第二次略過不應丟掉清單');
+        assert.equals(1, h.finished);
+        assert.equals(h.expectedCaptures().length, h.captured.length, '連按不應重複派送');
+        assert.isTrue(tapNamed(h.root, 'done'), '清單的完成鈕應還在');
+        assert.equals(1, h.done);
+        assert.isFalse(h.layer.running);
+        assert.isFalse(tapNamed(h.root, 'done'), '完成後介面已收，不應還能再按');
+        assert.equals(1, h.done);
+        assert.equals(1, h.finished);
+        assert.equals(false, h.showing[h.showing.length - 1], '完成後演出狀態要收回');
+    });
+
+    suite.test('演出中直接關地圖（stop）：不丟例外、易主補派一次、之後不再動，onFinish 不會被叫', () => {
+        const h = new Harness();
+        h.advanceStep();
+        h.advanceStep();
+        h.layer.stop();
+        assert.isFalse(h.layer.running);
+        assert.equals(h.expectedCaptures().length, h.captured.length, '關閉時剩下的易主要補齊且只一次');
+        assert.isTrue(JSON.stringify(sortedCopy(h.captured)) === JSON.stringify(h.expectedCaptures()));
+        const centersAfterStop = h.centers;
+        for (let i = 0; i < 5; i++) h.layer.update(h.stepSec);
+        assert.equals(centersAfterStop, h.centers, '關閉後計時不再平移');
+        assert.equals(-1, h.layer.step);
+        h.layer.stop();
+        h.layer.dispose();
+        h.layer.dispose();
+        assert.equals(0, h.finished, '關地圖不算完成（目前行為，見回報）');
+        assert.equals(h.expectedCaptures().length, h.captured.length, '重複 stop／dispose 不重複派送');
+    });
+
+    suite.test('演出中由橫轉直、直轉橫：不丟例外、不重頭播、結束後歸屬正確', () => {
+        const h = new Harness();
+        h.advanceStep();
+        assert.equals(1, h.layer.step);
+        // 橫 → 直（演到第一步之後）
+        h.W = 720;
+        h.H = 1280;
+        h.layer.update(0.016);
+        assert.equals(1, h.layer.step, '轉向不應讓步數回到第一步');
+        assert.isTrue(h.layer.running);
+        // 直 → 橫，再接著播完
+        h.W = 1280;
+        h.H = 720;
+        h.layer.update(0.016);
+        assert.equals(1, h.layer.step);
+        const steps = h.layer.parade!.steps.length;
+        for (let i = 1; i < steps; i++) h.advanceStep();
+        assert.equals(steps, h.layer.step, '接著播完應進清單');
+        assert.equals(1, h.finished, '完成回呼只一次');
+        assert.isTrue(JSON.stringify(sortedCopy(h.captured)) === JSON.stringify(h.expectedCaptures()),
+            `轉向後易主通知應一致不重複：${h.captured.join(',')}`);
+    });
+
+    suite.test('清單中轉向：仍在清單、完成回呼不重叫，完成鈕仍可用', () => {
+        const h = new Harness();
+        assert.isTrue(tapNamed(h.root, 'skip'));
+        h.W = 720;
+        h.H = 1280;
+        h.layer.update(0.016);
+        assert.equals(h.layer.parade!.steps.length, h.layer.step, '轉向後仍在清單');
+        assert.equals(1, h.finished, '轉向不重叫完成');
+        assert.isTrue(tapNamed(h.root, 'done'), '轉向後完成鈕應還在');
+        assert.equals(1, h.done);
+        assert.isFalse(h.layer.running);
+    });
+
+    suite.test('無轉向的完整播放作基準：播完進清單、易主一次、完成回呼一次', () => {
+        const h = new Harness();
+        const steps = h.layer.parade!.steps.length;
+        for (let i = 0; i < steps; i++) h.advanceStep();
+        assert.equals(steps, h.layer.step);
+        assert.equals(1, h.finished);
+        assert.isTrue(JSON.stringify(sortedCopy(h.captured)) === JSON.stringify(h.expectedCaptures()));
+    });
+
+    return suite;
+}
