@@ -82,5 +82,10 @@ export function createFullscreenPageGateSuite(): TestSuite {
         assert.equals('', [...missing].join(','));
     });
 
+    suite.test('新手教學開著時算面板開啟：首年目標條要收起，不壓在教學說明上（v55 橫式）', () => {
+        assert.isTrue(isLobbyPanelOpen([{ name: 'OnboardingTutorialHost', activeInHierarchy: true }]));
+        assert.isTrue(!isLobbyPanelOpen([{ name: 'OnboardingTutorialHost', activeInHierarchy: false }]), '教學關掉後目標條回來');
+    });
+
     return suite;
 }

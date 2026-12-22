@@ -6,7 +6,7 @@ import { services } from '../../../core/managers/ServiceLoader';
 import { withBreedFallback, type BreedTextLookup } from '../../core/BreedingTexts';
 import { seasonDisplayText } from '../../core/SeasonTexts';
 import { computeSubMenuCenterX, type LobbyHallDockId, type LobbyHallScreenBinder } from '../../core/LobbyHallScreenBinder';
-import type { LobbyCategoryId, SubMenuLayout } from '../../core/LobbyCityHubController';
+import { SUB_MENU_BTN_W, type LobbyCategoryId, type SubMenuLayout } from '../../core/LobbyCityHubController';
 
 /** 結緣與開獎文案：走 i18n，語系表未載入時退回 zh-TW 預設（PROG-2-0526 / 0527） */
 export function breedText(): BreedTextLookup {
@@ -36,7 +36,8 @@ export function applySubMenuLayout(menu: Node, layout: SubMenuLayout): void {
         const btn = menu.getChildByName(`BtnSub${i}`);
         const widget = btn?.getComponent(Widget);
         if (widget) widget.left = layout.buttonLefts[i];
-        if (btn && layout.buttonWidth !== undefined) btn.getComponent(UITransform)?.setContentSize(layout.buttonWidth, btn.getComponent(UITransform)?.height ?? 64);
+        const ui = btn?.getComponent(UITransform);
+        if (ui) ui.setContentSize(layout.buttonWidth ?? SUB_MENU_BTN_W, ui.height);
     }
     const realign = (node: Node): void => {
         node.getComponent(Widget)?.updateAlignment();
