@@ -47,7 +47,7 @@ let START: Readonly<Record<string, string>> = {};
 
 class FakeSession {
     sink: Sink = null;
-    readonly playerHallMapSeat = 'yanzhou';
+    readonly playerHallMapSeat = 'yan';
     rivals = { nations: [{ id: 'shu', relation: 80, allied: true }, { id: 'wei', relation: -100, allied: false }, { id: 'wu', relation: 0, allied: false }] };
     constructor(public clanUuid: string, public seasonsElapsed = 0) {}
     setSeasonWorldSink(sink: Sink): void { this.sink = sink; }
