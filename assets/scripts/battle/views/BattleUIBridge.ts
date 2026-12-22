@@ -1854,7 +1854,9 @@ export class BattleUIBridge {
   public blockIfDefenseUndeployed(kind: 'end_turn'): boolean {
     if (!this.isDefenseDeployBlocked()) return false;
     const lookup = withDefenseGuideFallback((key, zh, ...args) => services().i18n.tr(key, zh, ...args));
-    this.ctx.deployRuntime?.showToast(lookup(`ui.battle.defense.blocked_${kind}`), 3);
+    // 點了沒反應只剩角落提示 → 改成置中紅字明確說明（尚未部署部隊），兵種卡同時輕閃（同一般未部署路徑）
+    this.ctx.deployRuntime?.showToast(lookup(`ui.battle.defense.blocked_${kind}`), 3, { placement: 'center', color: new Color(255, 70, 60, 255) });
+    if (kind === 'end_turn') this.ctx.battleScenePanel?.flashTroopCards?.();
     return true;
   }
   /** 自動代打中（TurnFlowManager 據此在每回合開始後自動結束回合，PROG-2-9707） */
