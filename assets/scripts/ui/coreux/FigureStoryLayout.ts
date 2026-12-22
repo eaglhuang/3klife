@@ -3,7 +3,7 @@
  * FigureStoryLayout — 店內劇情模式（純 TS）：店景變暗、左側大頭照一排（說話的人亮框，點別人就換人說）、
  * 下方對話框（名牌、一句話、選項鈕）。直橫屏同一個結構。字串由呼叫端備好（已翻譯）。
  */
-import { UX_MIN, uxFitText, uxFrame, uxTextWidth, type UxFrame, type UxInsets, type UxItem } from './UxDraw';
+import { UX_MIN, uxFitText, uxFrame, uxTextWidth, type UxBox, type UxButton, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
 
 export interface FigureStoryPerson { readonly id: string; readonly headId: string; readonly name: string }
 
@@ -94,4 +94,20 @@ export function figureStoryScreen(width: number, height: number, view: FigureSto
     });
     out.push({ k: 'button', name: 'BtnStoryLeave', action: 'leave', style: 'dark', label: view.leaveLabel, size, ...cell(n - 1) });
     return { frame: f, items: out };
+}
+
+/** 劇情畫面的空處（邏輯單位，左上為原點）：需求條放這裡。上緣＝標題列底；下緣＝對話框上緣再往上 40；
+ *  頭像直排（左側欄）時左緣＝頭像右緣，橫排時下緣＝頭像最上緣。放不下（寬或高 ≤ 0）回傳 null。 */
+export function storyFreeRect(items: readonly UxItem[], frame: UxFrame): UxRect | null {
+    const header = items.find((d): d is UxBox => d.k === 'box' && d.style === 'header');
+    const panel = items.find((d): d is UxBox => d.k === 'box' && d.style === 'panel');
+    if (!header || !panel) return null;
+    const heads = items.filter((d): d is UxButton => d.k === 'button' && d.action.startsWith('who:'));
+    const row = heads.length > 1 && heads.every((t) => t.y === heads[0].y);
+    const top = header.y + header.h;
+    const bottom = row ? Math.min(...heads.map((t) => t.y)) : panel.y - 40;
+    const left = !row && heads.length ? Math.max(...heads.map((t) => t.x + t.w)) : frame.safe.x;
+    const right = frame.safe.x + frame.safe.w;
+    if (right - left <= 0 || bottom - top <= 0) return null;
+    return { x: left, y: top, w: right - left, h: bottom - top };
 }

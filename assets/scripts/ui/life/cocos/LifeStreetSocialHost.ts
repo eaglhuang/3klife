@@ -123,6 +123,12 @@ export class LifeStreetSocialHost {
     }
 
     /** 關掉選單與需求條（點空白處、離開街道時） */
+    /** 只收需求條（劇情畫面關閉時用，不動選單） */
+    public hideNeeds(): void {
+        this.needPanel.node.active = false;
+        this.needsLeft = 0;
+    }
+
     public dismiss(): void {
         this.closePairMenu();
         this.needPanel.node.active = false;

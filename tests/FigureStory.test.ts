@@ -1,7 +1,7 @@
 /** FigureStory — 店內劇情模式版面（PROG-2-12766） */
 import { assert, TestSuite } from './TestRunner';
 import { checkUxScreen, UX_TEST_SIZES } from './coreux/uxScreenCheck';
-import { figureStoryScreen, storyPeopleShown, type FigureStoryView } from '../assets/scripts/ui/coreux/FigureStoryLayout';
+import { figureStoryScreen, storyFreeRect, storyPeopleShown, type FigureStoryView } from '../assets/scripts/ui/coreux/FigureStoryLayout';
 
 const people = ['典韋', '甘寧', '張飛', '張郃', '夏侯惇之少主', '曹操', '步練師'].map((name, i) => ({ id: `p${i}`, headId: 'zhang-fei', name }));
 const view = (over: Partial<FigureStoryView> = {}): FigureStoryView => ({
@@ -38,6 +38,18 @@ export function createFigureStorySuite(): TestSuite {
             const panel = items.find((d) => d.k === 'box' && d.style === 'panel')!;
             for (const t of tiles) assert.isTrue(t.x + t.w <= panel.x || t.y + t.h <= panel.y, `${s.w}x${s.h} 頭像被對話框蓋到`);
             assert.isTrue(items.some((d) => d.k === 'text' && d.text === v.note), '交情小字要畫出來');
+        }
+    });
+    suite.test('需求條的空處不和標題列、對話框、頭像重疊（回 null 也可以）', () => {
+        const hit = (a: { x: number; y: number; w: number; h: number }, b: { x: number; y: number; w: number; h: number }) =>
+            a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+        for (const s of UX_TEST_SIZES) {
+            const { frame, items } = figureStoryScreen(s.w, s.h, view(), s.insets);
+            const r = storyFreeRect(items, frame);
+            if (!r) continue;
+            const others = items.filter((d) => (d.k === 'box' && (d.style === 'header' || d.style === 'panel')) || (d.k === 'button' && d.action.startsWith('who:')));
+            assert.isTrue(others.length > 0, '應有標題列、對話框與頭像');
+            for (const o of others) assert.isTrue(!hit(r, o), `${s.w}x${s.h} 空處蓋到 ${o.k}`);
         }
     });
     suite.test('放不下時保留說話的人，其餘照原順序', () => {

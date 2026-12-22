@@ -1275,7 +1275,8 @@ export class LifeProtoScene extends Component {
         if (!visit || !hud || visit.phase !== 'searching') {
             this.firstGuide?.notify('actor_opened');
             if (visit) this.openTalk(hit); else this.chatBubble(hit);
-            this.social?.showNeeds(hit.id); // 說話頁開好之後再顯示，需求條才在最上層
+            // 劇情畫面開著時不顯示需求條（會蓋到對話框、頭像欄）；先用 fallback，storyFreeRect 暫不接
+            if (!this.talk) this.social?.showNeeds(hit.id);
             return;
         }
         const name = this.nameOf(hit.id);
@@ -1501,6 +1502,7 @@ export class LifeProtoScene extends Component {
     private closeTalk(): void {
         this.giftPanel?.hide();
         this.giftPanel = null;
+        this.social?.hideNeeds();
         this.talk?.close();
         this.talk = null;
     }
@@ -1534,6 +1536,7 @@ export class LifeProtoScene extends Component {
 
     /** 送禮結果寫在台詞框；好感與扣作品由 GameSession 做（和人物頁送禮同一支） */
     private async giveGift(realId: string, uid: string): Promise<void> {
+        const talk = this.talk; // 送禮是 await；回來時若已換人或關掉，就不寫到別人的台詞框
         this.giftPanel?.hide();
         const res = await services().session.giftLifeWork(realId, uid);
         let line = this.t('ui.gift.failed');
@@ -1546,9 +1549,9 @@ export class LifeProtoScene extends Component {
                 line = source.pick(realId, tag, res.level)?.text ?? line;
             }
         }
-        if (!this.isValid || !this.talk) return;
-        this.talk.setLine(line);
-        this.talk.setBond(this.bondRatio(realId));
+        if (!this.isValid || !talk || this.talk !== talk) return;
+        talk.setLine(line);
+        talk.setBond(this.bondRatio(realId));
     }
 
     private figurePathOf(id: string): string | null {

@@ -7,7 +7,7 @@
  * 只負責畫面：字串、底圖路徑、交情字都由呼叫端給（這裡不碰 i18n）。
  */
 import { Node } from 'cc';
-import { figureStoryScreen, type FigureStoryPerson, type FigureStoryView } from '../../coreux/FigureStoryLayout';
+import { figureStoryScreen, storyFreeRect, type FigureStoryPerson, type FigureStoryView } from '../../coreux/FigureStoryLayout';
 import { UxPage } from '../../coreux/UxPage';
 
 export interface StreetStoryOptions {
@@ -27,6 +27,9 @@ export interface StreetStoryOptions {
     /** 點擊回報：'action:i'、'leave'、'who:<id>' */
     onAction: (action: string) => void;
 }
+
+/** 空處（畫面像素，原點在畫面中心、y 向上）：left＝左緣，top＝上緣 */
+export interface StoryArea { left: number; top: number; w: number; h: number }
 
 export class LifeStreetStory {
     public readonly root: Node;
@@ -67,6 +70,17 @@ export class LifeStreetStory {
             this.root.removeFromParent();
             this.root.destroy();
         }
+    }
+
+    /** 需求條可放的空處（畫面像素）；劇情畫面關了或放不下時回 null */
+    public needArea(): StoryArea | null {
+        if (this.closed || !this.root.isValid) return null;
+        const { width, height, insets } = this.page.size();
+        const { frame, items } = figureStoryScreen(width, height, this.view(), insets);
+        const r = storyFreeRect(items, frame);
+        if (!r) return null;
+        const k = frame.scale;
+        return { left: r.x * k - width / 2, top: height / 2 - r.y * k, w: r.w * k, h: r.h * k };
     }
 
     private view(): FigureStoryView {
