@@ -4,12 +4,13 @@
  * 地面圖＋各自獨立的建築，版面在 data/life-market-map.json；鏡頭與點選判斷在 LifeMarketMapModel。
  *  - 單指拖曳、雙指或滾輪縮放；沒拖動的短按＝點店家。
  *  - 沒有建築圖的景點畫成小攤；spot 為 null 的是背景建築，不寫店名、點了沒反應。
+ *  - 點在小人旁邊算戳他，不進店；店名牌本身仍可點。
  *  - 路上的小人是 LifeCityQHeadLayer，會自己收走點在小人身上的觸控。
  *  - 圖片直接載貼圖，離開地圖時在 onDestroy 歸還。
  */
 import { _decorator, Color, Component, EventMouse, EventTouch, Graphics, Node, resources, Size, Sprite, SpriteFrame, Texture2D, UITransform, Vec3 } from 'cc';
 import mapJson from '../../../../resources/data/life-market-map.json';
-import { clampCam, shopAt, startCam, zoomAt } from '../LifeMarketMapModel';
+import { clampCam, shopAt, SIGN_FONT, signAt, signBox, startCam, zoomAt } from '../LifeMarketMapModel';
 import type { MapCam, MapSize, MarketMapFile, MarketShop } from '../LifeMarketMapModel';
 import { LifeCityQHeadLayer } from './LifeCityQHeadLayer';
 import { makeLabel, newUiNode } from './LifeUiKit';
@@ -28,7 +29,8 @@ const MAP_SIZE: MapSize = { w: MAP.width, h: MAP.height };
 const DIR = 'life/market_map';
 /** 手指移動超過這麼多就算拖曳，不算點店 */
 const TAP_SLOP = 12;
-const LABEL_FS = 18;
+/** 小人的點擊範圍至少這麼寬（畫面單位，直徑） */
+const HEAD_TAP = 88;
 const C_GROUND = new Color(150, 128, 92, 255);
 const C_PLATE = new Color(74, 42, 22, 235);
 const C_PLATE_PREP = new Color(84, 84, 92, 235);
@@ -60,6 +62,9 @@ export class LifeMarketMapView extends Component {
     private readonly fingers = new Map<number, { x: number; y: number }>();
     /** 這次按下後手指走了多遠；雙指過就不算點 */
     private moved = 0;
+    private people!: LifeCityQHeadLayer;
+    /** 按下時旁邊的小人；放開時他可能已經走開了 */
+    private aimed: string | null = null;
     private readonly sprites: Sprite[] = [];
     private readonly frames: SpriteFrame[] = [];
     private readonly textures: Texture2D[] = [];
@@ -87,8 +92,12 @@ export class LifeMarketMapView extends Component {
             if (s.art) this.picture(s.art, s.x - s.w / 2, s.base, s.w, s.h);
             else this.stall(s);
         }
+        const signs = MAP.shops.filter((s) => this.signText(s) !== '').map((s) => {
+            const b = signBox(s, this.signText(s), MAP_SIZE);
+            return [b.x / MAP.width, b.y / MAP.height, (b.x + b.w) / MAP.width, (b.y + b.h) / MAP.height] as const;
+        });
+        this.people = LifeCityQHeadLayer.mount(this.world, { x: 0, y: 0, w: MAP.width, h: MAP.height }, { ...MAP.roads, signs }, (k, zh) => host.tr(k, zh));
         for (const s of MAP.shops) this.plate(s);
-        LifeCityQHeadLayer.mount(this.world, { x: 0, y: 0, w: MAP.width, h: MAP.height }, MAP.roads, (k, zh) => host.tr(k, zh));
         this.moveCam(cam ? clampCam(cam, view, MAP_SIZE) : startCam(view, MAP_SIZE));
 
         this.node.on(Node.EventType.TOUCH_START, this.onStart, this);
@@ -121,9 +130,14 @@ export class LifeMarketMapView extends Component {
     }
 
     private onStart(e: EventTouch): void {
-        if (this.fingers.size === 0) this.moved = 0;
-        else this.moved = Infinity;
-        this.fingers.set(e.getID() ?? 0, this.toLocal(e));
+        const p = this.toLocal(e);
+        if (this.fingers.size === 0) {
+            this.moved = 0;
+            // 明確點在店名牌上就是要進店，不算戳旁邊的人
+            const { k, x, y } = this.cam;
+            this.aimed = signAt(MAP.shops, this.cam, p.x, p.y) ? null : this.people.headNear((p.x - x) / k, (p.y - y) / k, HEAD_TAP / 2 / k);
+        } else this.moved = Infinity;
+        this.fingers.set(e.getID() ?? 0, p);
     }
 
     private onMove(e: EventTouch): void {
@@ -150,6 +164,8 @@ export class LifeMarketMapView extends Component {
 
     private onEnd(e: EventTouch): void {
         if (!this.fingers.delete(e.getID() ?? 0) || this.fingers.size > 0 || this.moved >= TAP_SLOP) return;
+        if (this.aimed) { this.people.poke(this.aimed); return; }
+        if (this.people.justPoked) return;
         const p = this.toLocal(e);
         const s = shopAt(MAP.shops, this.cam, p.x, p.y);
         if (s?.spot) this.host.onSpot(s.spot);
@@ -237,16 +253,20 @@ export class LifeMarketMapView extends Component {
         }
     }
 
+    /** 店名牌的字；背景建築是空字串 */
+    private signText(s: MarketShop): string {
+        const spot = s.spot ? this.host.spot(s.spot) : null;
+        if (!spot) return '';
+        return spot.preparing ? `${spot.name}・${this.host.tr('life.citymap.preparing', '籌備中')}` : spot.name;
+    }
+
     private plate(s: MarketShop): void {
         const spot = s.spot ? this.host.spot(s.spot) : null;
         if (!spot) return;
-        const text = spot.preparing ? `${spot.name}・${this.host.tr('life.citymap.preparing', '籌備中')}` : spot.name;
-        let units = 0;
-        for (const ch of text) units += ch.charCodeAt(0) < 0x2e80 ? 0.56 : 1;
-        const w = units * LABEL_FS + LABEL_FS;
-        const h = LABEL_FS * 1.5;
-        const n = newUiNode(`Plate_${s.id}`, this.world);
-        n.setPosition(Math.max(2, Math.min(MAP.width - w - 2, s.label[0] - w / 2)), Math.min(MAP.height - h - 2, s.label[1] - h / 2), 0);
+        const text = this.signText(s);
+        const { x, y, w, h } = signBox(s, text, MAP_SIZE);
+        const n = newUiNode(`Plate_${s.id}`, this.people.signs);
+        n.setPosition(x, y, 0);
         const g = n.addComponent(Graphics);
         g.fillColor = spot.preparing ? C_PLATE_PREP : C_PLATE;
         g.strokeColor = C_PLATE_LINE;
@@ -254,7 +274,7 @@ export class LifeMarketMapView extends Component {
         g.roundRect(0, 0, w, h, 6);
         g.fill();
         g.stroke();
-        const lb = makeLabel(n, 'Text', LABEL_FS, C_TEXT);
+        const lb = makeLabel(n, 'Text', SIGN_FONT, C_TEXT);
         lb.string = text;
         lb.node.setPosition(0, 0, 0);
         lb.node.getComponent(UITransform)!.setContentSize(w, h);

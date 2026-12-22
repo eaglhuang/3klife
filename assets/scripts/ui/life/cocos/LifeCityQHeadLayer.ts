@@ -3,6 +3,7 @@
  *
  * 行為全在 LifeCityQHeadModel；這裡只負責載頭像、依狀態擺位、把手勢轉成「戳／抓／放」。
  *  - 只有小人自己的節點收觸控，點空地或建築仍會傳到底下的地圖（拖曳、進店）。
+ *  - signs 節點夾在小人與泡泡之間：店名掛在這裡，就不會被小人蓋住。
  *  - 短按＝戳；按住 0.3 秒或拖動＝抓起。
  *  - 兩位宿敵鬥嘴時，兩人中間出現「勸和」鈕。
  *  - 換頁時會整層重建，貼圖在 onDestroy 歸還。
@@ -45,6 +46,7 @@ export class LifeCityQHeadLayer extends Component {
     private readonly frames: SpriteFrame[] = [];
     private press: { id: string; touch: number; x: number; y: number; sec: number; held: boolean } | null = null;
     private order = '';
+    private signNode!: Node;
     private calm!: Node;
     private calmId = '';
 
@@ -57,6 +59,17 @@ export class LifeCityQHeadLayer extends Component {
         return layer;
     }
 
+    /** 店名牌掛這裡：蓋在小人上面、泡泡下面 */
+    public get signs(): Node { return this.signNode; }
+
+    /** 剛戳過小人，先別進店 */
+    public get justPoked(): boolean { return this.model.justPoked; }
+
+    /** 點在誰身上或旁邊（這一層的座標） */
+    public headNear(x: number, y: number, minReach: number): string | null { return this.model.headNear(x, y, minReach); }
+
+    public poke(id: string): void { this.model.poke(id); }
+
     private init(map: CityMapRect, roads: CityRoads, tr: (key: string, zh: string) => string): void {
         this.tr = tr;
         this.mapW = map.w;
@@ -67,6 +80,7 @@ export class LifeCityQHeadLayer extends Component {
         const cast = all.map((c) => ({ c, r: Math.random() })).sort((a, b) => a.r - b.r).slice(0, roads.count).map((v) => v.c);
         this.model = new LifeCityQHeadModel(file, roads, map.w, map.h, cast.map((c) => c.id));
         const crowd = newUiNode('Crowd', this.node);
+        this.signNode = newUiNode('Signs', this.node);
         const over = newUiNode('Over', this.node); // 泡泡與表情永遠在所有人上面
         for (const c of cast) this.heads.set(c.id, this.buildHead(c, crowd, over));
         this.buildCalm();

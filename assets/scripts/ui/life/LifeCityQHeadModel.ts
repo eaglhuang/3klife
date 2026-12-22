@@ -20,6 +20,8 @@ export interface CityRoads {
     readonly nodes: Readonly<Record<string, CityPoint>>;
     readonly edges: readonly (readonly [string, string])[];
     readonly buildings: readonly CityBuilding[];
+    /** 招牌：左、下、右、上；小人會讓開，臉和名牌不躲在招牌後面 */
+    readonly signs?: readonly (readonly [number, number, number, number])[];
 }
 /** 兩人互動或撞上後的一種結局：a＝主動方，b＝另一方 */
 export interface CityPairScene { readonly emoteA: CityEmote; readonly emoteB: CityEmote; readonly a: CityLine; readonly b: CityLine }
@@ -89,11 +91,27 @@ const SHAKE_STEP = 0.35;
 const SHAKE_TURNS = 5;
 const SHAKE_WINDOW = 2;
 const LINE_SEC = 2.2;
+/** 錯身讓位（都以頭寬計）：左右比 LANE_FULL 近就要上下錯開 LANE_GAP（一顆頭加名牌）；比 LANE_START 近就開始讓 */
+const LANE_FULL = 1.08;
+const LANE_START = 2;
+const LANE_GAP = 1.42;
+/** 面對面的兩人左右至少隔多遠 */
+const FACE_GAP = 1.08;
+const LANE_MAX = 2.5;
+/** 讓位與回到路上的速度（頭寬／秒） */
+const LANE_SPEED = 2.2;
+const LANE_BACK = 0.8;
+/** 點在小人中心多遠以內算戳他（頭寬） */
+const TAP_REACH = 1.1;
+/** 剛戳過人的這段時間不進店 */
+const POKE_GUARD_SEC = 0.5;
 
 interface Agent {
     id: string;
     state: CityQState;
     x: number; y: number;
+    /** 讓位的偏移；畫面位置＝x+ox、y+oy */
+    ox: number; oy: number;
     from: string; to: string; t: number;
     /** 要去哪個路口（通常是某家店前） */
     goal: string;
@@ -123,6 +141,7 @@ export class LifeCityQHeadModel {
     /** 店前的路口 */
     private readonly stops: string[] = [];
     private pointer = { x: 0, y: 0 };
+    private sincePoke = Infinity;
 
     constructor(
         private readonly file: CityQHeadFile,
@@ -155,7 +174,7 @@ export class LifeCityQHeadModel {
             const flip = i % 2 === 1;
             const pace = file.cast.find((c) => c.id === id);
             const a: Agent = {
-                id, state: 'walk', x: 0, y: 0, from: flip ? e[1] : e[0], to: flip ? e[0] : e[1], t: flip ? 1 - at : at, goal: '', speed: pace?.speed ?? 0.6, pause: pace?.pause ?? 0.3, clock: rng() * 2, left: 0, dir: 1,
+                id, state: 'walk', x: 0, y: 0, ox: 0, oy: 0, from: flip ? e[1] : e[0], to: flip ? e[0] : e[1], t: flip ? 1 - at : at, goal: '', speed: pace?.speed ?? 0.6, pause: pace?.pause ?? 0.3, clock: rng() * 2, left: 0, dir: 1,
                 pokes: 0, pokeLeft: 0, cooldown: 2, emote: null, emoteLeft: 0, line: null, lineLeft: 0, fly: null, push: 1, building: '', partner: null, quarrel: false, next: null,
                 shake: { lastX: 0, way: 0, turns: 0, left: 0, dizzy: false },
             };
@@ -163,13 +182,31 @@ export class LifeCityQHeadModel {
             this.newGoal(a);
             this.follow(a);
         });
+        this.makeRoom(Infinity); // 開場就站開
     }
 
     public get headSize(): number { return this.head; }
 
+    /** 剛戳過小人：這時候點到店不進去，免得連戳時誤進店 */
+    public get justPoked(): boolean { return this.sincePoke < POKE_GUARD_SEC; }
+
+    /** 點在誰身上或旁邊（取最近的）；minReach＝至少要多寬容（地圖單位） */
+    public headNear(x: number, y: number, minReach = 0): string | null {
+        let best: string | null = null;
+        let min = Math.max(TAP_REACH * this.head, minReach);
+        for (const v of this.views()) {
+            if (!v.visible) continue;
+            const low = v.y + this.head * 0.5;
+            const dy = y - Math.max(low, Math.min(low + v.hop, y)); // 跳起來時，腳下和空中都算
+            const d = Math.hypot(x - v.x, dy);
+            if (d <= min) { min = d; best = v.id; }
+        }
+        return best;
+    }
+
     /** 遠的在前、近的在後（照這個順序畫，近的會蓋住遠的）；被抓著的永遠最後 */
     public views(): CityQView[] {
-        const depth = (a: Agent): number => (a.state === 'held' ? -1 : a.y);
+        const depth = (a: Agent): number => (a.state === 'held' ? -1 : a.y + a.oy);
         return this.agents.slice().sort((p, q) => depth(q) - depth(p)).map((a) => this.viewOf(a));
     }
 
@@ -177,6 +214,84 @@ export class LifeCityQHeadModel {
         const dt = Math.min(dtRaw, 0.1); // 切回分頁時不要一次跳太遠
         for (const a of this.agents) this.step(a, dt);
         this.checkBumps();
+        this.sincePoke += dt;
+        this.makeRoom(dt);
+    }
+
+    /** 靠太近的人互相讓開、也避開招牌，頭和名牌都不疊；只改畫面位置，走路路線不變 */
+    private makeRoom(dt: number): void {
+        const h = this.head;
+        const list = this.agents.filter((a) => a.state !== 'held' && a.state !== 'fly' && a.state !== 'chase' && a.state !== 'inside');
+        const back = Math.min(1, dt) * LANE_BACK * h;
+        const ease = (v: number): number => Math.sign(v) * Math.max(0, Math.abs(v) - back);
+        const want = list.map((a) => ({ a, x: ease(a.ox), y: ease(a.oy) }));
+        for (let pass = 0; pass < 16; pass++) {
+            for (let i = 0; i < want.length; i++) {
+                for (let j = i + 1; j < want.length; j++) {
+                    const p = want[i];
+                    const q = want[j];
+                    const dx = q.a.x + q.x - p.a.x - p.x;
+                    const dy = q.a.y + q.y - p.a.y - p.y;
+                    if (p.a.partner === q.a.id) {
+                        const lack = FACE_GAP * h - Math.abs(dx);
+                        if (lack <= 0) continue;
+                        const side = dx < 0 ? -1 : 1;
+                        p.x -= (side * lack) / 2;
+                        q.x += (side * lack) / 2;
+                        continue;
+                    }
+                    const near = Math.min(1, (LANE_START - Math.abs(dx) / h) / (LANE_START - LANE_FULL));
+                    const lack = near * LANE_GAP * h - Math.abs(dy);
+                    if (near <= 0 || lack <= 0) continue;
+                    const side = dy < 0 ? -1 : 1;
+                    p.y -= (side * lack) / 2;
+                    q.y += (side * lack) / 2;
+                }
+            }
+            for (const w of want) {
+                this.dodgeSigns(w);
+                w.x = this.keepIn(w.x, w.a.x, h * 0.55, this.mapW - h * 0.55);
+                w.y = this.keepIn(w.y, w.a.y, h * 0.42, this.mapH - h * 1.05);
+            }
+        }
+        const step = LANE_SPEED * h * dt;
+        for (const { a, x, y } of want) {
+            a.ox += Math.max(-step, Math.min(step, x - a.ox));
+            a.oy += Math.max(-step, Math.min(step, y - a.oy));
+        }
+    }
+
+    /** 壓到招牌就往最近的一邊挪開（人的範圍＝頭加腳下的名牌） */
+    private dodgeSigns(w: { a: Agent; x: number; y: number }): void {
+        const h = this.head;
+        for (const [l, b, r, t] of this.roads.signs ?? []) {
+            const x = w.a.x + w.x;
+            const y = w.a.y + w.y;
+            const left = x + h * 0.52 - l * this.mapW;
+            const right = r * this.mapW - x + h * 0.52;
+            const down = y + h * 1.02 - b * this.mapH;
+            const up = t * this.mapH - y + h * 0.42;
+            const min = Math.min(left, right, down, up);
+            if (min <= 0) continue;
+            if (min === left) w.x -= left;
+            else if (min === right) w.x += right;
+            else if (min === down) w.y -= down;
+            else w.y += up;
+        }
+    }
+
+    /** 讓位不超過上限，也不出地圖 */
+    private keepIn(off: number, base: number, lo: number, hi: number): number {
+        const max = LANE_MAX * this.head;
+        return Math.max(Math.min(0, Math.max(-max, lo - base)), Math.min(Math.max(0, Math.min(max, hi - base)), off));
+    }
+
+    /** 讓位偏移併進實際位置（要離開路面時） */
+    private settle(a: Agent): void {
+        a.x += a.ox;
+        a.y += a.oy;
+        a.ox = 0;
+        a.oy = 0;
     }
 
     /** 手指位置（追手指與抓起時用） */
@@ -189,10 +304,12 @@ export class LifeCityQHeadModel {
         const a = this.find(id);
         if (!a || a.state === 'held' || a.state === 'fly' || a.state === 'inside' || a.state === 'chase') return;
         this.release(a);
+        this.sincePoke = 0;
         a.pokes = a.pokeLeft > 0 ? a.pokes + 1 : 1;
         a.pokeLeft = POKE_WINDOW;
         if (a.pokes >= POKES_TO_ANGER) {
             a.pokes = 0;
+            this.settle(a);
             this.enter(a, 'chase', CHASE_SEC);
             this.show(a, 'anger', this.pick(this.file.angry), CHASE_SEC);
             return;
@@ -218,6 +335,7 @@ export class LifeCityQHeadModel {
         const a = this.find(id);
         if (!a || a.state === 'inside' || a.state === 'fly') return false;
         this.release(a);
+        this.settle(a);
         this.enter(a, 'held', 0);
         a.shake = { lastX: this.pointer.x, way: 0, turns: 0, left: 0, dizzy: false };
         this.show(a, 'exclaim', this.pick(this.file.grabbed));
@@ -231,10 +349,11 @@ export class LifeCityQHeadModel {
         const dizzy = a.shake.dizzy;
         const other = this.nearestFree(a);
         if (other) {
+            this.settle(other);
             const side = a.x < other.x ? -1 : 1;
-            const spot = this.snap(other.x + side * this.head * 1.05, other.y);
+            const spot = this.snap(other.x + side * this.head * FACE_GAP, other.y);
             // 路太窄時貼著對方站，仍保持左右分開
-            const ex = Math.abs(spot.x - other.x) < this.head * 0.8 ? other.x + side * this.head : spot.x;
+            const ex = Math.abs(spot.x - other.x) < this.head * FACE_GAP ? other.x + side * this.head * FACE_GAP : spot.x;
             other.partner = a.id;
             a.partner = other.id;
             this.enter(other, 'talk', 9);
@@ -496,6 +615,7 @@ export class LifeCityQHeadModel {
     }
 
     private flyTo(a: Agent, ex: number, ey: number, dur: number, height: number, then: () => void): void {
+        this.settle(a);
         a.fly = { sx: a.x, sy: a.y, ex, ey, dur, height: height * this.head, then };
         if (Math.abs(ex - a.x) > 1) a.dir = ex > a.x ? 1 : -1;
         this.enter(a, 'fly', 0);
@@ -522,7 +642,7 @@ export class LifeCityQHeadModel {
         let min = DROP_NEAR * this.head;
         for (const b of this.agents) {
             if (b === a || (b.state !== 'walk' && b.state !== 'idle')) continue;
-            const d = Math.hypot(a.x - b.x, a.y - b.y);
+            const d = Math.hypot(a.x - b.x - b.ox, a.y - b.y - b.oy);
             if (d < min) { min = d; best = b; }
         }
         return best;
@@ -564,7 +684,7 @@ export class LifeCityQHeadModel {
 
     private viewOf(a: Agent): CityQView {
         const h = this.head;
-        let x = a.x;
+        let x = a.x + a.ox;
         let hop = 0;
         let rot = 0;
         let squash = 1;
@@ -598,6 +718,6 @@ export class LifeCityQHeadModel {
             x += a.push * h * 0.45 * Math.sin((k * Math.PI) / 2) * Math.min(1, (1.6 - c) / 0.4);
             rot = -a.push * 20 * (1 - k);
         }
-        return { id: a.id, state: a.state, x, y: a.y, hop, rot, squash, dir: a.dir, visible: a.state !== 'inside', emote: a.emote, line: a.line, quarrel: a.quarrel ? a.partner : null };
+        return { id: a.id, state: a.state, x, y: a.y + a.oy, hop, rot, squash, dir: a.dir, visible: a.state !== 'inside', emote: a.emote, line: a.line, quarrel: a.quarrel ? a.partner : null };
     }
 }

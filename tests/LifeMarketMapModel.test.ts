@@ -4,7 +4,7 @@
 import { TestSuite, assert } from './TestRunner';
 import * as fs from 'fs';
 import * as path from 'path';
-import { clampCam, shopAt, startCam, zoomAt } from '../assets/scripts/ui/life/LifeMarketMapModel';
+import { clampCam, shopAt, signAt, startCam, zoomAt } from '../assets/scripts/ui/life/LifeMarketMapModel';
 import type { MapCam, MapSize, MarketMapFile } from '../assets/scripts/ui/life/LifeMarketMapModel';
 import { spotsInZone } from '../assets/scripts/core/life/citymap/LifeCityZones';
 import type { CityMapData } from '../assets/scripts/core/life/citymap/LifeCityMap';
@@ -77,6 +77,8 @@ export function createLifeMarketMapModelSuite(): TestSuite {
                     const lp = { px: lx * cam.k + cam.x, py: ly * cam.k + cam.y };
                     const hitLabel = shopAt(MARKET.shops, cam, lp.px, lp.py);
                     assert.equals(shop.id, hitLabel?.id ?? null, `${name} ${label} 點店名牌回傳 ${hitLabel?.id}`);
+                    assert.equals(shop.id, signAt(MARKET.shops, cam, lp.px, lp.py)?.id ?? null, `${name} ${label} ${shop.id} signAt 沒認到店名牌`);
+                    assert.equals(null, signAt(MARKET.shops, cam, shop.x * k + cam.x, (shop.base + shop.h * 0.3) * k + cam.y), `${name} ${label} ${shop.id} 建築本身不算店名牌`);
 
                     const bx = shop.x;
                     const by = shop.base + shop.h * 0.3;

@@ -48,12 +48,30 @@ export function zoomAt(cam: MapCam, factor: number, px: number, py: number, view
     return clampCam({ k, x: px - (px - cam.x) * r, y: py - (py - cam.y) * r }, view, map);
 }
 
-/** 畫面上一點點到哪家店；店名牌優先，重疊時取前面（較低）的建築 */
-export function shopAt(shops: readonly MarketShop[], cam: MapCam, px: number, py: number): MarketShop | null {
+export const SIGN_FONT = 18;
+
+/** 店名牌的左下角與大小（地圖單位），不超出地圖 */
+export function signBox(shop: MarketShop, text: string, map: MapSize): { x: number; y: number; w: number; h: number } {
+    let units = 0;
+    for (const ch of text) units += ch.charCodeAt(0) < 0x2e80 ? 0.56 : 1;
+    const w = units * SIGN_FONT + SIGN_FONT;
+    const h = SIGN_FONT * 1.5;
+    return { x: Math.max(2, Math.min(map.w - w - 2, shop.label[0] - w / 2)), y: Math.min(map.h - h - 2, shop.label[1] - h / 2), w, h };
+}
+
+/** 點在哪家的店名牌上 */
+export function signAt(shops: readonly MarketShop[], cam: MapCam, px: number, py: number): MarketShop | null {
     const x = (px - cam.x) / cam.k;
     const y = (py - cam.y) / cam.k;
-    const named = shops.find((s) => s.spot !== null && Math.abs(x - s.label[0]) <= LABEL_HALF_W && Math.abs(y - s.label[1]) <= LABEL_HALF_H);
+    return shops.find((s) => s.spot !== null && Math.abs(x - s.label[0]) <= LABEL_HALF_W && Math.abs(y - s.label[1]) <= LABEL_HALF_H) ?? null;
+}
+
+/** 畫面上一點點到哪家店；店名牌優先，重疊時取前面（較低）的建築 */
+export function shopAt(shops: readonly MarketShop[], cam: MapCam, px: number, py: number): MarketShop | null {
+    const named = signAt(shops, cam, px, py);
     if (named) return named;
+    const x = (px - cam.x) / cam.k;
+    const y = (py - cam.y) / cam.k;
     const hits = shops.filter((s) => Math.abs(x - s.x) <= s.w * 0.46 && y >= s.base && y <= s.base + s.h * 0.94);
     return hits.length > 0 ? hits.reduce((a, b) => (b.base < a.base ? b : a)) : null;
 }

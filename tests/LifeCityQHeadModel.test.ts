@@ -6,15 +6,25 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { LifeCityQHeadModel } from '../assets/scripts/ui/life/LifeCityQHeadModel';
 import type { CityQHeadFile, CityQView, CityRoads } from '../assets/scripts/ui/life/LifeCityQHeadModel';
+import { signBox } from '../assets/scripts/ui/life/LifeMarketMapModel';
 import type { MarketMapFile } from '../assets/scripts/ui/life/LifeMarketMapModel';
+import { isPreparing } from '../assets/scripts/core/life/citymap/LifeCityMap';
+import type { CityMapData } from '../assets/scripts/core/life/citymap/LifeCityMap';
 
 
 const DATA_DIR = path.join(__dirname, '..', 'assets', 'resources', 'data');
 const FILE = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'life-city-qheads.json'), 'utf8')) as CityQHeadFile;
 const MARKET = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'life-market-map.json'), 'utf8')) as MarketMapFile;
-const ROADS: CityRoads = MARKET.roads;
 const W = MARKET.width;
 const H = MARKET.height;
+const SPOTS = (JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'life-city-map.luoyang.json'), 'utf8')) as CityMapData).spots;
+/** 和畫面一樣把店名牌交給小人避開 */
+const SIGNS = MARKET.shops.filter((s) => s.spot !== null).map((s) => {
+    const spot = SPOTS.find((v) => v.id === s.spot)!;
+    const b = signBox(s, isPreparing(spot) ? `${spot.name}・籌備中` : spot.name, { w: W, h: H });
+    return [b.x / W, b.y / H, (b.x + b.w) / W, (b.y + b.h) / H] as const;
+});
+const ROADS: CityRoads = { ...MARKET.roads, signs: SIGNS };
 /** 與 cocos/LifeCityEmoteArt 的 PAINT 十二種表情一致 */
 const EMOTES = ['heart', 'anger', 'sweat', 'exclaim', 'question', 'music', 'sleep', 'tear', 'starry', 'dizzy', 'hungry', 'coin'];
 const DT = 1 / 30;
@@ -209,8 +219,91 @@ export function createLifeCityQHeadModelSuite(): TestSuite {
         }
     });
 
-    suite.test('走路：腳底貼路、座標不是 NaN，且會發生撞開（最多 180 秒）', () => {
-        const { m } = make(2);
+    suite.test('互相讓開：12 人走 3 分鐘，兩人頭像疊住的畫面少於 8%，讓位不會瞬間跳動', () => {
+        let frames = 0;
+        let bad = 0;
+        for (const seed of [3, 17, 29]) {
+            const { m, head } = make(seed);
+            let old = new Map<string, CityQView>();
+            for (let i = 0; i < 180 / DT; i++) {
+                m.update(DT);
+                const vs = m.views();
+                const ground = vs.filter((v) => v.visible && v.state !== 'fly');
+                frames++;
+                if (ground.some((a, k) => ground.slice(k + 1).some((b) => hyp(a.x, a.y, b.x, b.y) < head * 0.9))) bad++;
+                for (const v of vs) {
+                    const p = old.get(v.id);
+                    if (p && p.state === 'walk' && v.state === 'walk') assert.isTrue(hyp(p.x, p.y, v.x, v.y) < head * 0.15, `${v.id} 一格跳太遠`);
+                    assert.isTrue(v.x > 0 && v.x < W && v.y >= 0 && v.y < H, `${v.id} 走出地圖`);
+                }
+                old = new Map(vs.map((v) => [v.id, v] as [string, CityQView]));
+            }
+        }
+        assert.isTrue(bad / frames < 0.08, `疊住的畫面占 ${((bad / frames) * 100).toFixed(1)}%`);
+    });
+
+    suite.test('避開招牌：臉的中心躲在店名牌後面的時間少於 2%', () => {
+        let seen = 0;
+        let hidden = 0;
+        for (const seed of [4, 21]) {
+            const { m, head } = make(seed);
+            for (let i = 0; i < 180 / DT; i++) {
+                m.update(DT);
+                for (const v of m.views()) {
+                    if (!v.visible || v.state === 'fly') continue;
+                    seen++;
+                    const x = v.x / W;
+                    const y = (v.y + head * 0.5) / H;
+                    if (SIGNS.some(([l, b, r, t]) => x > l && x < r && y > b && y < t)) hidden++;
+                }
+            }
+        }
+        assert.isTrue(hidden / seen < 0.02, `臉被招牌擋住 ${((hidden / seen) * 100).toFixed(1)}%`);
+    });
+
+    suite.test('沒戳準也算戳他：點在旁邊一個頭寬內選到最近的人，遠處選不到，進屋的人選不到', () => {
+        const id = IDS[0];
+        const { m, head } = make(5, [id]);
+        const v = view(m, id);
+        const cy = v.y + head * 0.5;
+        for (const [dx, dy] of [[0, 0], [head, 0], [-head, 0], [0, head], [0, -head]]) assert.equals(id, m.headNear(v.x + dx, cy + dy), `偏 ${dx},${dy}`);
+        assert.equals(null, m.headNear(v.x + head * 1.3, cy), '離太遠不該選到');
+        assert.equals(id, m.headNear(v.x + head * 1.3, cy, head * 1.5), 'minReach 要能放寬');
+        const opera = ROADS.buildings.find((b) => b.id === 'opera')!;
+        m.grab(id);
+        m.movePointer(((opera.rect[0] + opera.rect[2]) / 2) * W, ((opera.rect[1] + opera.rect[3]) / 2) * H);
+        m.update(DT);
+        assert.equals('visit', m.drop(id));
+        run(m, 1);
+        const inside = view(m, id);
+        assert.isFalse(inside.visible, '應該進屋了');
+        assert.equals(null, m.headNear(inside.x, inside.y + head * 0.5), '屋裡的人不該選到');
+    });
+
+    suite.test('剛戳過 0.5 秒內 justPoked 為真，之後恢復；連戳會重新計時', () => {
+        const { m } = make(6);
+        assert.isFalse(m.justPoked, '還沒戳');
+        m.poke(IDS[0]);
+        assert.isTrue(m.justPoked);
+        run(m, 0.4);
+        assert.isTrue(m.justPoked, '0.4 秒還要擋');
+        m.poke(IDS[0]);
+        run(m, 0.4);
+        assert.isTrue(m.justPoked, '重新計時');
+        run(m, 0.2);
+        assert.isFalse(m.justPoked, '0.6 秒後放行');
+    });
+
+    suite.test('走路：獨自走時腳底貼路；人多時會讓位但離路不超過 2.5 個頭寬、座標不是 NaN，且會發生撞開（最多 180 秒）', () => {
+        const alone = new LifeCityQHeadModel(FILE, MARKET.roads, W, H, [IDS[0]], rngOf(2));
+        for (let i = 0; i < 60 / DT; i++) {
+            alone.update(DT);
+            const v = view(alone, IDS[0]);
+            if (v.state === 'walk') assert.isTrue(roadDist(v.x, v.y) < 1, `獨自走卻離路 ${roadDist(v.x, v.y).toFixed(2)} px`);
+        }
+        const { m, head } = make(2);
+        let sumOff = 0;
+        let walks = 0;
         let sawBump = false;
         let frames = 0;
         const maxFrames = 180 / DT;
@@ -223,11 +316,14 @@ export function createLifeCityQHeadModelSuite(): TestSuite {
                 if (v.state === 'bump') sawBump = true;
                 if (v.state === 'walk') {
                     const d = roadDist(v.x, v.y);
-                    assert.isTrue(d < 1, `${v.id} 離路 ${d.toFixed(2)} px（第 ${frames} 幀）`);
+                    sumOff += d;
+                    walks++;
+                    assert.isTrue(d < head * 2.5 + 1, `${v.id} 離路 ${d.toFixed(2)} px（第 ${frames} 幀）`);
                 }
             }
         }
         assert.isTrue(sawBump, '180 秒內沒有撞開');
+        assert.isTrue(sumOff / walks < head, `平均離路 ${(sumOff / walks / head).toFixed(2)} 個頭寬，太遠`);
     });
 
     suite.test('逛店：會走到不同店前停下 4～9 秒，有時說一句，走的是最短路網', () => {
