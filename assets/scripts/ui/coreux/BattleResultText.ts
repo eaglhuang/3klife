@@ -41,7 +41,7 @@ export const BATTLE_RESULT_TEXT = Object.freeze({
     'ui.bresult.reason.lose.general': '主將倒下，我軍潰敗。',
     'ui.bresult.reason.lose.fortress': '敵軍攻破我方城寨。',
     'ui.bresult.reason.lose.time_up': '時限到仍未破敵，鳴金撤兵。',
-    'ui.bresult.reason.lose.retreat': '玩家主動撤退，保留兵力。',
+    'ui.bresult.reason.lose.retreat': '我軍主動撤退，先保住兵力。',
     'ui.bresult.report.title': '戰報',
     'ui.bresult.report.back': '回戰果',
     'ui.bresult.report.sub.win3': '大勝，三顆星',

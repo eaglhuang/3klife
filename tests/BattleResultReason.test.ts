@@ -1,3 +1,5 @@
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { battleResultView } from '../assets/scripts/ui/coreux/BattleResultModel';
 import { battleResultScreen } from '../assets/scripts/ui/coreux/BattleResultLayout';
@@ -34,8 +36,20 @@ export function createBattleResultReasonSuite(): TestSuite {
         assert.equals('主將倒下，我軍潰敗。', lose({ result: 'enemy-win', cause: 'general' }).whereLost.join('|'));
         assert.equals('敵軍攻破我方城寨。', lose({ result: 'enemy-win', cause: 'fortress' }).whereLost.join('|'));
         assert.equals('時限到仍未破敵，鳴金撤兵。', lose({ result: 'enemy-win', cause: 'time-up', retreated: true }).whereLost.join('|'));
-        assert.equals('玩家主動撤退，保留兵力。', lose({ result: 'enemy-win', retreated: true }).whereLost.join('|'));
+        assert.equals('我軍主動撤退，先保住兵力。', lose({ result: 'enemy-win', retreated: true }).whereLost.join('|'));
         assert.equals(1, lose({ result: 'enemy-win', cause: 'general' }).whereLost.length);
+    });
+
+    suite.test('平手：有一句說明，不留空白', () => {
+        assert.equals(t('ui.bresult.fallback.draw'), battleResultInputOf(src({ result: 'draw' })).whereLost.join('|'));
+    });
+
+    suite.test('多語：主因與整頁文字都走翻譯查詢', () => {
+        const lookup = (key: string): string => `EN:${key}`;
+        const input = battleResultInputOf(src({ result: 'enemy-win', cause: 'general' }, { lookup }));
+        assert.equals('EN:ui.bresult.reason.lose.general', input.whereLost.join('|'));
+        const popup = readFileSync(join(__dirname, '../assets/scripts/ui/components/ResultPopupComposite.ts'), 'utf8');
+        assert.isTrue(/battleResultInputOf\(\{\s*lookup,/.test(popup) && popup.includes('}, lookup);'), '結算窗要把翻譯查詢傳給轉接與頁面');
     });
 
     suite.test('主句優先：結算窗已算好的說明（援兵救場等）照用，不被結構化主因蓋掉', () => {

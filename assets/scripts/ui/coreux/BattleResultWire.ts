@@ -111,7 +111,7 @@ export function battleResultInputOf(src: WireSources): BattleResultInput {
         rewards: v ? wireLoot(v.loot) : [],
         // 沒打贏：勝負說明放「這場輸在哪裡」，下一步建議放「怎麼贏」；沒有就不畫。「還是有收穫」沒有資料，不畫
         howToWin: outcome !== 'win' && src.nextStep ? [src.nextStep] : [],
-        whereLost: outcome === 'lose' ? [line || t('ui.bresult.fallback.lose')] : [],
+        whereLost: outcome === 'win' ? [] : [line || t(outcome === 'lose' ? 'ui.bresult.fallback.lose' : 'ui.bresult.fallback.draw')],
         keep: [],
         report: { goals: [], highlight: null, stats: wireStats(src.highlights), why: line },
         replayAllowed: src.replayAllowed,

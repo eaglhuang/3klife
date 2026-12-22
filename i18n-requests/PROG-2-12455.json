@@ -313,6 +313,6 @@
     { "key": "ui.bresult.reason.lose.general", "zhTW": "主將倒下，我軍潰敗。", "screen": "battle_result", "maxWidth": 16, "note": "沒打贏的主因：主將倒下。" },
     { "key": "ui.bresult.reason.lose.fortress", "zhTW": "敵軍攻破我方城寨。", "screen": "battle_result", "maxWidth": 12, "note": "沒打贏的主因：城寨被破。" },
     { "key": "ui.bresult.reason.lose.time_up", "zhTW": "時限到仍未破敵，鳴金撤兵。", "screen": "battle_result", "maxWidth": 24, "note": "沒打贏的主因：時限到。" },
-    { "key": "ui.bresult.reason.lose.retreat", "zhTW": "玩家主動撤退，保留兵力。", "screen": "battle_result", "maxWidth": 24, "note": "沒打贏的主因：主動撤退。" }
+    { "key": "ui.bresult.reason.lose.retreat", "zhTW": "我軍主動撤退，先保住兵力。", "screen": "battle_result", "maxWidth": 24, "note": "沒打贏的主因：主動撤退。" }
   ]
 }
