@@ -112,3 +112,31 @@ export class SessionTrainFx {
         return Math.round(after - this._deltas[i].amount * (1 - easeOutCubic(t)));
     }
 }
+
+/** 本次訓練的判語來源：只看引擎寫入的真實結果（不從增量推斷） */
+export type TrainVerdict = 'failed' | 'capped' | null;
+
+export interface TrainResultSnapshot {
+    /** 第幾回合（引擎 lastTrainFx.turn） */
+    turn: number;
+    failed: boolean;
+}
+
+/**
+ * 判斷「剛按下修習後」的結果是不是這一次的：
+ * - now 為 null（沒有結果）→ 不是本回合，沒有判語；
+ * - before 有值且回合相同 → 是按下前就存在的舊結果（例如讀檔重進、休息後殘留），不採用；
+ * - 其餘為本次訓練結果：失敗 → 'failed'；成功但增量為 0（五維已滿或上限）→ 'capped'（中性字，不寫失敗）。
+ * current 表示 now 是否屬於本次按下的修習；只有 current 時 failed 才會被帶進動畫。
+ */
+export function resolveTrainResult(
+    before: TrainResultSnapshot | null,
+    now: TrainResultSnapshot | null,
+    gainCount: number,
+): { current: boolean; failed: boolean; verdict: TrainVerdict } {
+    const current = now !== null && (before === null || now.turn !== before.turn);
+    if (!current || now === null) return { current: false, failed: false, verdict: null };
+    if (now.failed) return { current, failed: true, verdict: 'failed' };
+    return { current, failed: false, verdict: gainCount === 0 ? 'capped' : null };
+}
+

@@ -58,6 +58,13 @@
       "note": "修業頁訓練失敗時，加號列位置顯示的紅字狀態（不顯示加號）。"
     },
     {
+      "key": "ui.academy.session.capped",
+      "zhTW": "已達上限，這次沒有增加",
+      "screen": "academy-session",
+      "maxWidth": 16,
+      "note": "修業頁訓練成功但五維已滿或達上限（增量為 0）時的中性字，不寫失敗。"
+    },
+    {
       "key": "ui.academy.session.help_close",
       "zhTW": "知道了",
       "screen": "academy-session",

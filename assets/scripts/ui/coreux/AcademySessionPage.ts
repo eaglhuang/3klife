@@ -14,7 +14,8 @@
 import { Color, Label, Node, Tween, tween, UIOpacity, UITransform } from 'cc';
 import { academySessionScreen, type AcademySessionFxView, type SessionChipAnchor } from './AcademySessionLayout';
 import { academySessionPageView, type AcademySessionInput, type SessionTextLookup } from './AcademySessionPageModel';
-import { SessionTrainFx } from './AcademySessionTrainFx';
+import { resolveTrainResult, SessionTrainFx, type TrainResultSnapshot, type TrainVerdict } from './AcademySessionTrainFx';
+import type { IAcademyTrainFx } from '../../core/systems/nurture/AcademyCoursePlacement';
 import { sessionHelpModel, sessionTextLookup } from './AcademySessionHelp';
 import { UxPage, type UxPageSize } from './UxPage';
 import type { UxFrame } from './UxDraw';
@@ -37,6 +38,8 @@ export interface AcademySessionPageHost {
      * 宿主執行並更新狀態，之後頁面會重畫（PROG-2-12520）
      */
     onAct(action: string): void;
+    /** 最近一次訓練的真實結果（宿主由 sessionReadout.lastTrainFx 讀）；沒有接就不顯示判語 */
+    lastTrain?: () => IAcademyTrainFx | null;
     /** 按「暫離（進度保留）」：關閉本頁 */
     onLeave(): void;
     onClosed?: () => void;
@@ -62,6 +65,10 @@ export function openAcademySessionPage(parent: Node, host: AcademySessionPageHos
     let ghosts: TrainGhost[] = [];
     /** 進行中的 tween 目標（停止時用它找回） */
     let clock: { ms: number } | null = null;
+    /** 按下修習當下的結果（用來分辨新舊：同一回合的殘留不採用） */
+    let pendingBefore: TrainResultSnapshot | null = null;
+    /** 本次訓練的判語；任何動作都會清掉，讀檔重進頁面一開始就是 null */
+    let verdict: TrainVerdict = null;
 
     const flowLookup = (key: string): string => host.lookup(key) ?? key;
     const text = sessionTextLookup(flowLookup);
@@ -80,6 +87,8 @@ export function openAcademySessionPage(parent: Node, host: AcademySessionPageHos
     const cancelFx = (): void => {
         fx.cancel();
         pendingTrain = null;
+        pendingBefore = null;
+        verdict = null;
         stopClock();
         clearGhosts();
     };
@@ -138,13 +147,23 @@ export function openAcademySessionPage(parent: Node, host: AcademySessionPageHos
         page.render();
     };
 
-    /** 宿主狀態已改變且有待處理的修習：依增量開始動畫（沒有增量＝失敗，只顯示失敗字） */
+    /** 讀宿主給的最近結果，轉成比對用的最小形狀 */
+    const readLast = (): TrainResultSnapshot | null => {
+        const last = host.lastTrain?.() ?? null;
+        return last ? { turn: last.turn, failed: last.failed } : null;
+    };
+
+    /** 宿主狀態已改變且有待處理的修習：只採用本次的真實結果（失敗／已達上限），再依增量開始動畫 */
     const syncTrainResult = (input: AcademySessionInput): void => {
         if (pendingTrain === null) return;
         if (JSON.stringify(input) === pendingTrain) return;
+        const before = pendingBefore;
         pendingTrain = null;
+        pendingBefore = null;
         const deltas = (input.extra?.trainDeltas ?? []).map((d) => ({ stat: d.stat, amount: amountOfDelta(d.text) }));
-        fx.start(deltas, deltas.length === 0);
+        const res = resolveTrainResult(before, readLast(), deltas.length);
+        verdict = res.verdict;
+        fx.start(deltas, res.failed);
         if (fx.running) startClock();
     };
 
@@ -156,6 +175,8 @@ export function openAcademySessionPage(parent: Node, host: AcademySessionPageHos
             valueOf: (stat, after) => fx.valueOf(stat, after),
             failed: fx.failed,
             failText: text('ui.academy.session.train_failed'),
+            capped: verdict === 'capped',
+            capText: text('ui.academy.session.capped'),
             help: { open: helpOpen, title: helpModel.title, body: helpModel.body, closeLabel: text('ui.academy.session.help_close') },
         };
         const screen = academySessionScreen(width, height, academySessionPageView(input, host.lookup), insets, fxView);
@@ -184,7 +205,10 @@ export function openAcademySessionPage(parent: Node, host: AcademySessionPageHos
         }
         // 任何會改狀態的動作都先取消進行中的結算動畫（連點、休息、換頁）
         cancelFx();
-        if (action === 'train') pendingTrain = JSON.stringify(host.load());
+        if (action === 'train') {
+            pendingTrain = JSON.stringify(host.load());
+            pendingBefore = readLast();
+        }
         host.onAct(action);
         page.render();
     });

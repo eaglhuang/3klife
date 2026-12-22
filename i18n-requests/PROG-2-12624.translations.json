@@ -11,7 +11,8 @@
       "ui.academy.help.session.ring_on": "Enabled, calculated from settings",
       "ui.academy.help.session.ring_off": "Not yet available; no bonus for now",
       "ui.academy.session.train_failed": "Training failed; no growth this time",
-      "ui.academy.session.help_close": "Got it"
+      "ui.academy.session.help_close": "Got it",
+      "ui.academy.session.capped": "Reached the cap; no increase this time"
     },
     "ja": {
       "ui.academy.flow.canteen.short": "食堂",
@@ -22,7 +23,8 @@
       "ui.academy.help.session.ring_on": "有効（設定から計算）",
       "ui.academy.help.session.ring_off": "未開放、現時点では加算なし",
       "ui.academy.session.train_failed": "訓練失敗、今回は成長なし",
-      "ui.academy.session.help_close": "わかった"
+      "ui.academy.session.help_close": "わかった",
+      "ui.academy.session.capped": "上限に達し、今回は増加なし"
     },
     "zh-CN": {
       "ui.academy.flow.canteen.short": "食堂",
@@ -33,7 +35,8 @@
       "ui.academy.help.session.ring_on": "已开放，依设定计算",
       "ui.academy.help.session.ring_off": "目前未开放，暂无加成",
       "ui.academy.session.train_failed": "训练失败，这次没有成长",
-      "ui.academy.session.help_close": "知道了"
+      "ui.academy.session.help_close": "知道了",
+      "ui.academy.session.capped": "已达上限，这次没有增加"
     }
   }
 }

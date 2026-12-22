@@ -6,6 +6,7 @@
  */
 import { assert, TestSuite } from './TestRunner';
 import {
+    resolveTrainResult,
     SessionTrainFx,
     TRAIN_FX_RISE_MS,
     TRAIN_FX_RISE_PX,
@@ -138,6 +139,34 @@ export function createAcademySessionTrainFxSuite(): TestSuite {
         assert.isFalse(fx.isCurrent(g));
         assert.equals(2, fx.deltas.length, '靜態加號列所需的增量仍在');
         assert.equals(null, fx.chipState(1));
+    });
+
+    suite.test('判語（滿值成功）：新回合、增量為 0、未失敗 → capped，不是 failed', () => {
+        const r = resolveTrainResult({ turn: 4, failed: false }, { turn: 5, failed: false }, 0);
+        assert.isTrue(r.current);
+        assert.isFalse(r.failed);
+        assert.equals('capped', r.verdict ?? 'none');
+    });
+
+    suite.test('判語（失敗）：新回合失敗 → failed，動畫不排加號', () => {
+        const r = resolveTrainResult({ turn: 4, failed: false }, { turn: 5, failed: true }, 0);
+        assert.isTrue(r.current);
+        assert.isTrue(r.failed);
+        assert.equals('failed', r.verdict ?? 'none');
+    });
+
+    suite.test('判語（失敗後休息）：休息後沒有新回合，上一次的失敗結果不再採用', () => {
+        const stale = { turn: 5, failed: true };
+        const r = resolveTrainResult(stale, stale, 0);
+        assert.isFalse(r.current);
+        assert.isFalse(r.failed);
+        assert.equals('none', r.verdict ?? 'none');
+    });
+
+    suite.test('判語（沒有結果）：引擎沒有回傳本次結果 → 不顯示判語', () => {
+        const r = resolveTrainResult(null, null, 2);
+        assert.isFalse(r.current);
+        assert.equals('none', r.verdict ?? 'none');
     });
 
     return suite;

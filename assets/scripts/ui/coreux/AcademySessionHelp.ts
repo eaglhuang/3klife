@@ -19,6 +19,7 @@ export const SESSION_HELP_FALLBACK_ZH: Readonly<Record<string, string>> = {
     'ui.academy.help.session.ring_on': '已開放，依設定計算',
     'ui.academy.help.session.ring_off': '目前未開放，暫無加成',
     'ui.academy.session.train_failed': '訓練失敗，這次沒有成長',
+    'ui.academy.session.capped': '已達上限，這次沒有增加',
     'ui.academy.session.help_close': '知道了',
 };
 

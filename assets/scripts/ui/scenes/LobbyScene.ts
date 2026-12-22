@@ -8497,6 +8497,7 @@ export class LobbyScene extends Component {
         if (this._academySessionPage) { this._academySessionPage.render(); return; }
         this._academySessionPage = openAcademySessionPage(this.node, {
             load: () => academySessionInputOf(flow.sessionReadout),
+            lastTrain: () => flow.sessionReadout?.lastTrainFx ?? null,
             lookup: (key) => { const v = services().i18n.t(key); return v && v !== key ? v : undefined; },
             onAct: (action) => { void flow.sessionAction(action); },
             onLeave: () => { void flow.leave(); },

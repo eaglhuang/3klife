@@ -185,6 +185,8 @@ export interface AcademySessionReadout {
     canTrain: boolean;
     /** 新頁完整內容（疲勞字、課程卡、商店、事件面板）；最近一次畫面刷新時算好 */
     extra: AcademySessionExtra;
+    /** 最近一次訓練的結果（唯讀）；休息或還沒訓練過為 null。修業頁用它判斷「訓練失敗／已達上限」 */
+    readonly lastTrainFx: IAcademyTrainFx | null;
 }
 
 export interface AcademyButtonBinding {
@@ -2325,6 +2327,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             canRest: idle,
             canTrain: idle && this._selected !== null,
             extra: this._sessionExtra ?? this._buildSessionExtraNow(snap),
+            lastTrainFx: getAcademyLastTrainFx(snap as AcademyStateSnapshot),
         };
     }
 

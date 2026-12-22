@@ -62,6 +62,8 @@ const NO_FX: AcademySessionFxView = {
     valueOf: (_stat, after) => after,
     failed: false,
     failText: '訓練失敗',
+    capped: false,
+    capText: '已達上限',
     help: { open: false, title: '修業說明', body: '內文', closeLabel: '知道了' },
 };
 
@@ -208,6 +210,29 @@ export function createAcademySessionPageFxSuite(): TestSuite {
     suite.test('說明模組原始碼不寫死中文（中文後備字集中在 AcademySessionHelp，且只在註解外）', () => {
         const helpButton = fs.readFileSync(path.join(ROOT, 'assets', 'scripts', 'ui', 'core', 'AcademyHelpButton.ts'), 'utf8');
         assert.isFalse(/[\u4e00-\u9fff]/.test(helpButton.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '')));
+    });
+
+    suite.test('滿值成功（五維已滿或上限）：顯示中性「已達上限」，不出現失敗字、沒有加號', () => {
+        const s = screenOf(extraOf({ trainDeltas: [] }), { capped: true, capText: '已達上限，這次沒有增加' });
+        const all = texts(s.items).map((t) => t.text);
+        assert.isTrue(all.includes('已達上限，這次沒有增加'), '已達上限字要出現');
+        assert.isFalse(all.some((t) => t.includes('訓練失敗')), '不寫失敗');
+        assert.isFalse(all.some((t) => t.startsWith('+')), '不畫加號');
+        assert.equals(0, s.chips.length);
+    });
+
+    suite.test('失敗：顯示失敗字，不出現已達上限字', () => {
+        const s = screenOf(extraOf({ trainDeltas: [] }), { failed: true, failText: '訓練失敗，這次沒有成長', capped: false, capText: '已達上限，這次沒有增加' });
+        const all = texts(s.items).map((t) => t.text);
+        assert.isTrue(all.includes('訓練失敗，這次沒有成長'));
+        assert.isFalse(all.includes('已達上限，這次沒有增加'));
+    });
+
+    suite.test('沒有結果（休息後、讀檔重進）：兩種判語都不出現', () => {
+        const s = screenOf(extraOf({ trainDeltas: [] }));
+        const all = texts(s.items).map((t) => t.text);
+        assert.isFalse(all.some((t) => t.includes('訓練失敗')));
+        assert.isFalse(all.some((t) => t.includes('已達上限')));
     });
 
     return suite;

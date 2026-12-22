@@ -27,6 +27,9 @@ export interface AcademySessionFxView {
     /** 本次訓練失敗：加號列換成失敗狀態字，不畫加號 */
     failed: boolean;
     failText: string;
+    /** 成功但增量為 0（五維已滿或上限）：中性字，不寫失敗 */
+    capped: boolean;
+    capText: string;
     help: SessionHelpView;
 }
 
@@ -189,8 +192,9 @@ function sessionFull(f: UxFrame, v: AcademySessionPageView, ex: AcademySessionEx
     const textLines = [ex.energyLine, ex.hintLine, ex.notice].filter((t) => t !== '');
     const deltas = ex.trainDeltas ?? [];
     const failed = !!fx?.failed;
+    const capped = !failed && !!fx?.capped;
     const chipH = p ? 28 : 56;
-    const showChips = deltas.length > 0 || failed;
+    const showChips = deltas.length > 0 || failed || capped;
     const chipsH = showChips ? chipH + 6 : 0;
     const headH = 8 + titleH + 6 + weekH + 6 + (goalLines.length + textLines.length) * lh + chipsH + 8;
     out.push({ k: 'box', style: 'paper', x: lx, y: cy, w: leftW, h: headH });
@@ -236,6 +240,8 @@ function sessionFull(f: UxFrame, v: AcademySessionPageView, ex: AcademySessionEx
     if (failed) {
         // 失敗：只有一行狀態字，沒有圖示與加號
         line(out, fx?.failText ?? '', fs, 'red', { x: lx + 12, y: wy, w: inkW, h: chipH }, true);
+    } else if (capped) {
+        line(out, fx?.capText ?? '', fs, 'brown', { x: lx + 12, y: wy, w: inkW, h: chipH }, true);
     } else if (deltas.length > 0) {
         let dx = lx + 12;
         deltas.forEach((d) => {
