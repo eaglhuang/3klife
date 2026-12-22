@@ -167,7 +167,7 @@ const DRAW_BASE: Partial<Record<VectorShapeId, (g: G, w: number, h: number, s: S
         fillPoly(g, s.tint === 'good' ? col(250, 220, 90) : col(220, 220, 220), [[w * 0.1, h], [w * 0.0, h * 0.8], [w * 0.2, h * 0.8]]);
         fillCircle(g, col(60, 60, 60), w / 2, h / 2, Math.max(2, w * 0.1));
     },
-    breath_gauge: (g, w, h, s) => { vGauge(g, w, h, s.value, col(120, 190, 230)); },
+    breath_gauge: (g, w, h, s) => { vGauge(g, w, h, s.value, s.tint === 'good' ? col(110, 210, 130) : s.tint === 'hot' ? col(240, 120, 60) : col(120, 190, 230)); },
     chess_board: (g, w, h) => {
         cellWood(g, w, h, col(190, 150, 90));
     },
@@ -209,7 +209,7 @@ const DRAW_BASE: Partial<Record<VectorShapeId, (g: G, w: number, h: number, s: S
         line(g, col(150, 100, 60), 3, w * 0.04, h * 0.86, w * 0.96, h * 0.86);
         fillCircle(g, col(190, 60, 50), w * 0.92, h * 0.9, 5);
     },
-    burn_gauge: (g, w, h, s) => { vGauge(g, w, h, s.value, s.tint === 'bad' ? col(70, 40, 36) : col(240, 150, 70)); },
+    burn_gauge: (g, w, h, s) => { vGauge(g, w, h, s.value, s.tint === 'hot' ? col(230, 70, 60) : s.tint === 'bad' ? col(70, 40, 36) : col(240, 150, 70)); },
     fan: (g, w, h) => {
         fillPoly(g, col(245, 235, 200), [[w * 0.5, h * 0.1], [w * 0.95, h * 0.85], [w * 0.05, h * 0.85]]);
         line(g, col(150, 100, 60), 4, w * 0.5, h * 0.1, w * 0.5, h * 0.0);
