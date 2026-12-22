@@ -9,6 +9,7 @@
 import type { GradedEvent, RumorRecord, ShowGrade } from './SeasonShowTypes';
 import type { RevealedRumor } from './SeasonShowHeadlines';
 import { CITY_CAPTURED_KIND, CITY_DEFECTION_KIND } from './SeasonShowCityCapture';
+import { aboutYouOf, ABOUT_RANK, KEEP_WHEN_NONE, summarizeKinds, type AboutYouContext } from './ParadeAboutYou';
 
 export type ParadeType = 'attack' | 'ally' | 'truce' | 'raid' | 'disaster' | 'good' | 'trade' | 'envoy' | 'other';
 
@@ -44,6 +45,10 @@ export interface Parade {
     readonly reveals: string[];
     /** 本季易主的城數；只有開啟易主動態時才有 */
     readonly ownerChanges?: number;
+    /** 「和你有關」模式：沒進 steps、只在清單與摘要出現的 items 索引（易主城仍要由呼叫端更新歸屬） */
+    readonly collapsed?: number[];
+    /** 收起事件的一行摘要（沒有收起事件為 ''） */
+    readonly summary?: string;
 }
 
 export interface ParadeInput {
@@ -60,6 +65,8 @@ export interface ParadeInput {
     text(key: string): string;
     /** 易主動態（PROG-2-12620）：給了才寫出「從誰手中」與易主城數；回傳這個 id 叫不叫得出名字 */
     ownerChange?: { isKnown(lord: string): boolean };
+    /** 和你有關（選填）：給了才把玩家／盟友／宿敵的事件排前面逐一演，其餘收成一行；沒給行為不變 */
+    aboutYou?: AboutYouContext;
 }
 
 export const MAX_SINGLE_STEPS = 8;
@@ -91,6 +98,16 @@ export const PARADE_TEXTS: Readonly<Record<string, string>> = {
     'season_show.parade.gift': '{a}派人給{b}送禮',
     'season_show.parade.diplomacy': '{a}的使節拜訪{b}',
     'season_show.parade.summit': '{a}與{b}會盟商議',
+    'season_show.parade.summary': '其餘諸侯：{list}',
+    'season_show.parade.sum.war': '交戰',
+    'season_show.parade.sum.alliance': '結盟',
+    'season_show.parade.sum.truce': '議和',
+    'season_show.parade.sum.trade': '通商',
+    'season_show.parade.sum.gift': '送禮',
+    'season_show.parade.sum.diplomacy': '往來',
+    'season_show.parade.sum.disaster': '災變',
+    'season_show.parade.sum.good': '喜事',
+    'season_show.parade.sum.other': '其他',
     'season_show.parade.rumor': '（傳聞）{text}',
     'season_show.parade.confirmed': '先前的傳聞：證實了',
     'season_show.parade.refuted': '先前的傳聞：原來是訛傳',
@@ -179,8 +196,9 @@ export function buildParade(input: ParadeInput, tribeCamps: Readonly<Record<stri
             city,
         });
         if (rumor) text = fill('season_show.parade.rumor', { text });
-        const item: ParadeItem = { eventId: e.id, lord, type, from: from !== to ? from : null, to, text, mine: !!e.involvesPlayer || g.grade === 'S', rumor, tribe };
-        return { item, rank: GRADE_RANK[g.grade], magnitude: e.magnitude ?? 0 };
+        const about = input.aboutYou ? aboutYouOf(e, input.aboutYou, (id) => input.cityOwner.get(id)) : null;
+        const item: ParadeItem = { eventId: e.id, lord, type, from: from !== to ? from : null, to, text, mine: !!e.involvesPlayer || g.grade === 'S' || about === 'you', rumor, tribe };
+        return { item, rank: GRADE_RANK[g.grade], magnitude: e.magnitude ?? 0, about, kind: e.kind };
     });
 
     // 同一諸侯連在一起；有玩家相關的諸侯排最前，再看分級與規模
@@ -191,22 +209,41 @@ export function buildParade(input: ParadeInput, tribeCamps: Readonly<Record<stri
         if (arr) arr.push(b);
         else byLord.set(key, [b]);
     }
+    const aboutRank = (b: typeof built[number]): number => (b.about ? ABOUT_RANK[b.about] : 0);
     const order = (a: typeof built[number], b: typeof built[number]): number =>
-        Number(b.item.mine) - Number(a.item.mine) || b.rank - a.rank || b.magnitude - a.magnitude || (a.item.eventId < b.item.eventId ? -1 : 1);
+        aboutRank(b) - aboutRank(a) || Number(b.item.mine) - Number(a.item.mine) || b.rank - a.rank || b.magnitude - a.magnitude || (a.item.eventId < b.item.eventId ? -1 : 1);
     const lists = Array.from(byLord.values()).map((l) => l.slice().sort(order)).sort((a, b) => order(a[0], b[0]));
 
     const items: ParadeItem[] = [];
+    const flat: typeof built = [];
     const groups: ParadeGroup[] = lists.map((list) => {
-        const indexes = list.map((b) => items.push(b.item) - 1);
+        const indexes = list.map((b) => { flat.push(b); return items.push(b.item) - 1; });
         return { lord: list[0].item.lord, tribe: list[0].item.tribe, mine: list.some((b) => b.item.mine), indexes };
     });
-    const steps = items.length <= MAX_SINGLE_STEPS ? items.map((_i, i) => [i]) : groups.map((g) => g.indexes);
+    let steps = items.length <= MAX_SINGLE_STEPS ? items.map((_i, i) => [i]) : groups.map((g) => g.indexes);
+    let collapsed: number[] | undefined;
+    let summary: string | undefined;
+    if (input.aboutYou) {
+        const keep = new Set<number>();
+        flat.forEach((b, i) => { if (b.about || b.item.mine) keep.add(i); });
+        if (keep.size === 0) {
+            // 都和你無關：挑最重要的幾筆照演，不變成空演出
+            flat.map((b, i) => ({ b, i }))
+                .sort((x, y) => y.b.rank - x.b.rank || y.b.magnitude - x.b.magnitude || (x.b.item.eventId < y.b.item.eventId ? -1 : 1))
+                .slice(0, KEEP_WHEN_NONE).forEach((x) => keep.add(x.i));
+        }
+        collapsed = flat.map((_b, i) => i).filter((i) => !keep.has(i));
+        summary = summarizeKinds(collapsed.map((i) => flat[i].kind), (k) => input.text(k));
+        const kept = groups.map((g) => g.indexes.filter((i) => keep.has(i))).filter((l) => l.length > 0);
+        steps = keep.size <= MAX_SINGLE_STEPS ? kept.reduce<number[]>((a, l) => a.concat(l), []).map((i) => [i]) : kept;
+    }
     const stepSec = Math.min(STEP_MAX_SEC, Math.max(STEP_MIN_SEC, TOTAL_SEC / Math.max(1, steps.length)));
     const reveals = (input.revealed ?? []).map((r) => input.text(
         r.record.verdict === 'refuted' ? 'season_show.parade.refuted' : 'season_show.parade.confirmed'));
-    if (!input.ownerChange) return { items, groups, steps, stepSec, reveals };
+    const extra = collapsed ? { collapsed, summary: summary ?? '' } : {};
+    if (!input.ownerChange) return { items, groups, steps, stepSec, reveals, ...extra };
     const changed = new Set(input.events
         .filter((g) => g.grade !== 'D' && (g.event.kind === CITY_CAPTURED_KIND || g.event.kind === CITY_DEFECTION_KIND))
         .map((g) => g.event.cityId));
-    return { items, groups, steps, stepSec, reveals, ownerChanges: changed.size };
+    return { items, groups, steps, stepSec, reveals, ownerChanges: changed.size, ...extra };
 }
