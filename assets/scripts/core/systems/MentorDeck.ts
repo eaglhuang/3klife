@@ -50,11 +50,16 @@ export function sanitizeMentorDeck(deck: MentorDeck, cards: readonly MentorCard[
 }
 
 /** 輪換第 slot 格：依清單順序換到下一位沒放在其他格的教官；最後一位之後回到空格 */
-export function cycleMentorDeckSlot(deck: MentorDeck, cards: readonly MentorCard[], slot: number): MentorDeck {
+export function cycleMentorDeckSlot(
+    deck: MentorDeck, cards: readonly MentorCard[], slot: number,
+    /** 選用：這張卡能不能放進這格（others＝其他格已放的 uid）；不給＝全部可放（PROG-2-12620 用來擋同一武將兩張） */
+    canUse?: (uid: string, others: readonly string[]) => boolean,
+): MentorDeck {
     if (slot < 0 || slot >= MENTOR_DECK_SIZE) return deck;
     const clean = sanitizeMentorDeck(deck, cards);
     const usedElsewhere = new Set(clean.filter((uid, i) => i !== slot && uid) as string[]);
-    const choices: Array<string | null> = [null, ...cards.map((card) => card.uid).filter((uid) => !usedElsewhere.has(uid))];
+    const others = [...usedElsewhere];
+    const choices: Array<string | null> = [null, ...cards.map((card) => card.uid).filter((uid) => !usedElsewhere.has(uid) && (!canUse || canUse(uid, others) || uid === clean[slot]))];
     const current = choices.indexOf(clean[slot]);
     const next = choices[(current + 1) % choices.length];
     return clean.map((uid, i) => (i === slot ? next : uid));

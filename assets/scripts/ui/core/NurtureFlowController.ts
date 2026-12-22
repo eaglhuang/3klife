@@ -77,6 +77,7 @@ import { type BreedTextLookup, fallbackBreedText } from './BreedingTexts';
 import { getTacticTpCost } from '../../core/systems/SortieDeploy';
 import { learnTpCost } from '../../core/systems/FactorTacticLinkage';
 import { hasMatchingGreenFactor, tacticLearnThreshold, type TacticLearnBlock, type TacticLearnCheck } from '../../core/systems/TacticLearning';
+import { canAddToDeck, deckBlockedReason } from '../../core/systems/nurture/AcademyInstructorDeck';
 import { tacticLoadoutCapacity } from '../../core/systems/TacticLoadout';
 import { battleIntelligenceOf } from '../../core/systems/BattleRoster';
 import { DELEGATE_POLICIES, DELEGATE_POLICY_LABEL, type DelegatePolicy } from '../../core/systems/AutoNurture';
@@ -388,8 +389,12 @@ export class NurtureFlowController {
 
     /** 點入場編成第 slot 格：換成下一位可用教官，最後一位之後回到空格 */
     cycleDeckSlot(slot: number): void {
-        this._deck = cycleMentorDeckSlot(this._deck ?? defaultMentorDeck(this._deckCandidates), this._deckCandidates, slot);
-        this._notice = '';
+        const before = this._deck ?? defaultMentorDeck(this._deckCandidates);
+        this._deck = cycleMentorDeckSlot(before, this._deckCandidates, slot, (uid, others) => canAddToDeck(others, uid));
+        // 同一武將的另一張已在編組：該卡被跳過，告訴玩家原因
+        const others = this._deck.filter((u, i) => i !== slot && u) as string[];
+        const skipped = this._deckCandidates.map((c) => c.uid).filter((u) => !others.includes(u)).map((u) => deckBlockedReason(others, u)).find((r) => r !== null);
+        this._notice = skipped ?? '';
     }
 
     get deck(): MentorDeck {

@@ -25,6 +25,7 @@ import {
 } from './AcademyBorrowedSupport';
 import { ACADEMY_BORROWED_DECK_MAX_PER_RUN } from './AcademyBorrowedDeck';
 import { MENTOR_DECK_SIZE } from '../MentorDeck';
+import { canAddToDeck, findDeckDuplicatePersons } from './AcademyInstructorDeck';
 
 /** 編組群組規則（對應 academy-borrow-rules.json 的新增欄位；建議值，待 PM 校準） */
 export interface AcademyBorrowGroupRules {
@@ -104,7 +105,8 @@ export function listBorrowCandidates(
 
         const check = checkBorrowable(ledger, rules, { borrowerId, snapshot: snap, turn });
         const card = buildBorrowedSupportCard(snap, rules, turn);
-        const alreadyInGroup = owned.has(snap.generalId);
+        // 同一武將（personId）的另一張卡在自有格也算已在編組（PROG-2-12620）
+        const alreadyInGroup = owned.has(snap.generalId) || !canAddToDeck([...owned], snap.generalId);
         rows.push({
             cardKey,
             ownerId: snap.ownerId,
@@ -183,6 +185,10 @@ export function validateAcademyEnrollGroup(
         } else if (duplicateGeneralIds.indexOf(id) < 0) {
             duplicateGeneralIds.push(id);
         }
+    }
+    // 同一武將（personId）的兩張不同卡也算重複（例：趙雲 R 與趙雲 SSR）；只在新編組確認時檢查，舊存檔的編組不會被改動
+    for (const dup of findDeckDuplicatePersons([...seenIds])) {
+        for (const id of dup.cardIds) if (duplicateGeneralIds.indexOf(id) < 0) duplicateGeneralIds.push(id);
     }
     if (duplicateGeneralIds.length > 0) errors.push('DUPLICATE_GENERAL');
 

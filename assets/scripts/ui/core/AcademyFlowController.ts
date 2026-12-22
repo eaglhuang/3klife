@@ -30,6 +30,7 @@ import { applyLastGraduateToSnapshot } from '../../core/systems/nurture/AcademyC
 import { SECRET_ROUTE_CONFIG } from '../../core/systems/nurture/AcademySecretRoutes';
 import { tr } from '../world/anim/WorldMapI18n';
 import { applyOriginTalent } from '../../core/systems/nurture/AcademyOriginTalent';
+import { canAddToDeck, deckBlockedReason } from '../../core/systems/nurture/AcademyInstructorDeck';
 import { academyEnrollRules, checkEnrollAge, enrollBlockReason, shouldRecommendAncestor } from '../../core/systems/nurture/AcademyEnrollRules';
 import {
     ACADEMY_ENERGY_MAX,
@@ -702,7 +703,10 @@ export class AcademyFlowController<H extends AcademyHostLike> {
 
     public async cycleMentor(slot: number): Promise<void> {
         if (this._guest) return;
-        this._deck = cycleMentorDeckSlot(this._deck ?? preferredMentorDeck(this._candidates, this._ancestorUidSet()), this._candidates, slot);
+        this._deck = cycleMentorDeckSlot(this._deck ?? preferredMentorDeck(this._candidates, this._ancestorUidSet()), this._candidates, slot, (uid, others) => canAddToDeck(others, uid));
+        // 同一武將的另一張已在編組：該卡被跳過，告訴玩家原因
+        const others = this._deck.filter((u, i) => i !== slot && u) as string[];
+        this._notice = this._candidates.map((c) => c.uid).filter((u) => !others.includes(u)).map((u) => deckBlockedReason(others, u)).find((r) => r !== null) ?? '';
         this._refreshEnroll();
     }
 
