@@ -5,17 +5,35 @@
     "en": {
       "ui.academy.flow.canteen.short": "Canteen",
       "ui.academy.flow.canteen.effect_energy": "Energy +{0}",
-      "ui.academy.flow.canteen.effect_mood": "Mood +{0}"
+      "ui.academy.flow.canteen.effect_mood": "Mood +{0}",
+      "ui.academy.help.session.title": "Academy guide",
+      "ui.academy.help.session.body": "Training raises the matching stat and the number bar climbs with it. Mood changes the gain percentage; when mood is low, rest first. Friendship training: when a same-school mentor's bond reaches rainbow ({0}) and you train at their specialty course, that course's gain is multiplied by {1}. Bond rings: single ({2}, silver thin ring), double ({3}, gold double ring), rainbow ({0}, five-color ring). Single and double ring training bonus: {4}.",
+      "ui.academy.help.session.ring_on": "Enabled, calculated from settings",
+      "ui.academy.help.session.ring_off": "Not yet available; no bonus for now",
+      "ui.academy.session.train_failed": "Training failed; no growth this time",
+      "ui.academy.session.help_close": "Got it"
     },
     "ja": {
       "ui.academy.flow.canteen.short": "食堂",
       "ui.academy.flow.canteen.effect_energy": "体力 +{0}",
-      "ui.academy.flow.canteen.effect_mood": "気分 +{0}"
+      "ui.academy.flow.canteen.effect_mood": "気分 +{0}",
+      "ui.academy.help.session.title": "修業の説明",
+      "ui.academy.help.session.body": "訓練では対応する五能力が上がり、数字バーも一緒に伸びます。気分の高低で上昇量の割合が変わるため、気分が低いときはまず休息してください。友情訓練：同門の教官の絆が虹の輪（{0}）に達し、得意科目を選ぶと、その科目の上昇量が {1} 倍になります。絆の輪：単輪（{2}、銀灰の細い輪）、双輪（{3}、金の二重輪）、虹輪（{0}、五色の輪）。単輪・双輪の訓練ボーナス：{4}。",
+      "ui.academy.help.session.ring_on": "有効（設定から計算）",
+      "ui.academy.help.session.ring_off": "未開放、現時点では加算なし",
+      "ui.academy.session.train_failed": "訓練失敗、今回は成長なし",
+      "ui.academy.session.help_close": "わかった"
     },
     "zh-CN": {
       "ui.academy.flow.canteen.short": "食堂",
       "ui.academy.flow.canteen.effect_energy": "精力 +{0}",
-      "ui.academy.flow.canteen.effect_mood": "心情 +{0}"
+      "ui.academy.flow.canteen.effect_mood": "心情 +{0}",
+      "ui.academy.help.session.title": "修业说明",
+      "ui.academy.help.session.body": "训练会让对应的五维增加，数字条会跟着往上加。心情高低会改变增量的百分比，心情低落时先休息。友情训练：同门教官羁绊达彩圈（{0}）且站得意课时，该课效果乘以 {1} 倍。羁绊圈：单圈（{2}，银灰细环）、双圈（{3}，金色双环）、彩圈（{0}，五色环）。单圈、双圈的训练加成：{4}。",
+      "ui.academy.help.session.ring_on": "已开放，依设定计算",
+      "ui.academy.help.session.ring_off": "目前未开放，暂无加成",
+      "ui.academy.session.train_failed": "训练失败，这次没有成长",
+      "ui.academy.session.help_close": "知道了"
     }
   }
 }

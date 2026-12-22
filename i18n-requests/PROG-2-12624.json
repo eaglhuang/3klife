@@ -21,6 +21,48 @@
       "screen": "academy-session",
       "maxWidth": 8,
       "note": "食堂菜名右側的效果短語；{0} 為回復量（正整數）。與菜名同一行，英文請越短越好。"
+    },
+    {
+      "key": "ui.academy.help.session.title",
+      "zhTW": "修業說明",
+      "screen": "academy-session",
+      "maxWidth": 8,
+      "note": "修業頁右上「？」說明面板標題。"
+    },
+    {
+      "key": "ui.academy.help.session.body",
+      "zhTW": "訓練會讓對應的五維增加，數字條會跟著往上加。心情高低會改變增量的百分比，心情低落時先休息。友情訓練：同門教官羈絆達彩圈（{0}）且站得意課時，該課效果乘以 {1} 倍。羈絆圈：單圈（{2}，銀灰細環）、雙圈（{3}，金色雙環）、彩圈（{0}，五色環）。單圈、雙圈的訓練加成：{4}。",
+      "screen": "academy-session",
+      "maxWidth": 200,
+      "note": "修業頁說明內文；{0} 彩圈門檻（引擎 resonance.bondMin，現為 80）、{1} 友情訓練倍率（resonance.bonusPct/100，現為 1.65）、{2} 單圈門檻、{3} 雙圈門檻、{4} 下一行的單圈雙圈加成狀態。數字由程式帶入，請保留佔位符。"
+    },
+    {
+      "key": "ui.academy.help.session.ring_on",
+      "zhTW": "已開放，依設定計算",
+      "screen": "academy-session",
+      "maxWidth": 16,
+      "note": "{4} 的狀態字：單圈雙圈訓練加成開啟時用（目前預設關，不會顯示）。"
+    },
+    {
+      "key": "ui.academy.help.session.ring_off",
+      "zhTW": "目前未開放，暫無加成",
+      "screen": "academy-session",
+      "maxWidth": 16,
+      "note": "{4} 的狀態字：單圈雙圈訓練加成關閉（預設）時用。"
+    },
+    {
+      "key": "ui.academy.session.train_failed",
+      "zhTW": "訓練失敗，這次沒有成長",
+      "screen": "academy-session",
+      "maxWidth": 16,
+      "note": "修業頁訓練失敗時，加號列位置顯示的紅字狀態（不顯示加號）。"
+    },
+    {
+      "key": "ui.academy.session.help_close",
+      "zhTW": "知道了",
+      "screen": "academy-session",
+      "maxWidth": 6,
+      "note": "修業頁說明面板的關閉鈕。"
     }
   ]
 }
