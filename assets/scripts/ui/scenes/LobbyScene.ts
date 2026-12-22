@@ -2239,7 +2239,9 @@ export class LobbyScene extends Component {
         this._outingFlow?.close();
         const season = services().session.gameTime.totalSeasonsElapsed;
         const roster = this._generals.map((g) => ({ name: g.name, personality: g.personality, str: g.str, lea: g.lea, int: g.int, cha: g.cha }));
-        this._outingFlow = new OutingFlow(this.node, roster, 'lobby', 'season' + season, () => { this._outingFlow = null; }, (r) => this._applyOutingResult(season, r));
+        this._outingFlow = new OutingFlow(this.node, roster, 'lobby', 'season' + season, () => { this._outingFlow = null; }, (r) => this._applyOutingResult(season, r),
+            // 滿分盲盒真的入帳（reward.claim，冪等鍵含出巡種子）；顯示的就是入帳的
+            (box, seed) => services().session.claimOutingBox(box.type, box.amount, seed));
         void this._outingFlow.open();
     }
 
@@ -2249,6 +2251,8 @@ export class LobbyScene extends Component {
     /** 出巡結束：結果換變動量，套每季 ±10 上限後寫回民心（其他欄位待州層欄位） */
     private _applyOutingResult(season: number, r: { wins: number; stages: number; rewardMult: number; perfect: boolean }): void {
         const session = services().session;
+        // 每天第一次完成出巡任務 +靈玉（同日第二次不給；連線模式先不發）
+        void session.claimOutingDailyJade(Date.now());
         if (this._outingSeasonApplied.season !== season) this._outingSeasonApplied = { season, applied: {} };
         const res = applyWriteback(
             { morale: session.cityMorale, security: 50, grain: 50, favor: 50 },

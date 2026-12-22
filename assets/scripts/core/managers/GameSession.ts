@@ -382,7 +382,8 @@ import { EMPTY_PERFORMANCE, type BattlePerformance, type BattleRecordLike } from
 import { buildBattleSnapshot, type BattleSnapshot } from '../systems/BattleSnapshot';
 import { leaderboardEntryOf, rankLeaderboard, type LeaderboardMetric, type LeaderboardEntry } from '../systems/BattleLeaderboard';
 import { hasTacticNoteReward, milestoneBundleId } from '../systems/MilestoneRewards';
-import { DAILY_JADE_CONFIG, dailyJadeClaims } from '../systems/DailyJadeSources';
+import { DAILY_JADE_CONFIG, dailyJadeAmountOf, dailyJadeClaims, dailyOutingJadeClaim } from '../systems/DailyJadeSources';
+import { outingBoxBundleId, outingBoxGrantKey, type BoxRewardType } from '../outing/MysteryBox';
 import { firstBattleTicketClaim, FIRST_BATTLE_TICKET_AMOUNT, graduationTicketClaim, loginTicketClaim, termTicketClaims, type SupportTicketClaim } from '../systems/SupportTicketSources';
 import { awakenHiddenFactors } from '../systems/HiddenFactorAwakening';
 import { captiveFemaleSourceOf, createPowRecord, createPrisonState, normalizePrisonState, captureMetaFields, prisonCapacityOf, prisonYieldOneSeason, resolvePowDecision, rollFutureReturns, rollPrisonTreasureDonors, type PowDecision, type PowRecord, type PowResolution, type PrisonState } from '../systems/PrisonerOfWar';
@@ -4111,9 +4112,8 @@ export class GameSession implements AcademyRecordPort {
                 if (isApiFail(res)) { console.warn(`[GameSession] 每日靈玉領取失敗 ${claim.grantKey} ${res.errorCode} ${res.message}`); continue; }
                 const replayed = res.replayed === true || (res.result as { replayed?: boolean } | undefined)?.replayed === true;
                 if (replayed) continue;
-                const isStreak = claim.bundleId === DAILY_JADE_CONFIG.streak.bundleId;
-                amount += isStreak ? DAILY_JADE_CONFIG.streak.amount : DAILY_JADE_CONFIG.login.amount;
-                if (isStreak) streak = true;
+                amount += dailyJadeAmountOf(claim.bundleId);
+                if (claim.bundleId === DAILY_JADE_CONFIG.streak.bundleId) streak = true;
             } catch (error) {
                 console.warn('[GameSession] 每日靈玉領取例外', error);
             }
@@ -4125,6 +4125,32 @@ export class GameSession implements AcademyRecordPort {
      * 連線券免費來源（SUP-11）：逐份經 reward.claim 入帳（張數在 reward-config.json 的 BUNDLE_SUPPORT_TICKET_*）。
      * grantKey 讓重送冪等；沒綁 API（純邏輯測試）就不發；失敗只記警告、不擋結業或登入。
      */
+    /** 每天第一次完成出巡任務 +靈玉（出巡結束時呼叫）；同日第二次、連點都由 grantKey 擋下；連線模式先不發 */
+    public async claimOutingDailyJade(epochMs: number): Promise<void> {
+        const claim = dailyOutingJadeClaim(loginDayOf(epochMs));
+        if (claim) await this._claimDailyJade([claim]);
+    }
+
+    /**
+     * 出巡滿分盲盒入帳：經 reward.claim 的 BUNDLE_OUTING_BOX_*；冪等鍵含出巡種子，同一次出巡只入帳一次（重送回同一結果）。
+     * 回實際入帳量（糧草滿倉會被截斷）；沒綁 API、套件不存在或失敗回 null。
+     */
+    public async claimOutingBox(type: string, amount: number, seed: string): Promise<number | null> {
+        if (!this._rewardApi) return null;
+        try {
+            const res = await this._rewardApi.cmd('reward.claim', {
+                bundleId: outingBoxBundleId(type as BoxRewardType, amount), grantKey: outingBoxGrantKey(seed), source: { kind: 'outing', ref: seed },
+            });
+            if (isApiFail(res)) { console.warn(`[GameSession] 出巡盲盒入帳失敗 ${res.errorCode} ${res.message}`); return null; }
+            const plan = (res.result as { plan?: Array<{ applied?: { amount?: unknown } }> } | undefined)?.plan;
+            const applied = plan?.[0]?.applied?.amount;
+            return typeof applied === 'number' ? applied : amount;
+        } catch (error) {
+            console.warn('[GameSession] 出巡盲盒入帳例外', error);
+            return null;
+        }
+    }
+
     private async _claimSupportTickets(claims: readonly SupportTicketClaim[]): Promise<void> {
         if (!this._rewardApi) return;
         for (const claim of claims) {

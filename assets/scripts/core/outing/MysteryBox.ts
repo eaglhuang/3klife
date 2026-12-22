@@ -75,3 +75,38 @@ export function boxKindForToday(table: MysteryBoxTable, difficulty: string, open
     if (limit === undefined || openedToday < limit) return kind;
     return table.overflowKind ?? 'pouch';
 }
+
+/**
+ * 目前接得到帳的獎勵種類（走 reward.claim：黃金＝錢包 gold、糧草＝grain 效果）。
+ * 其餘種類（名聲、武將／官職經驗、兵力、各種卡）還沒有入帳 handler：開盒前先從獎池拿掉，
+ * 避免畫面寫「盒子裡是 X」卻沒有真的給。接好 handler 後把種類加進這裡即可。
+ */
+export const BOX_CLAIMABLE_TYPES: readonly BoxRewardType[] = Object.freeze(['grain', 'gold'] as BoxRewardType[]);
+
+/**
+ * 只留接得到帳的項目（權重相對值不變、重新正規化）。
+ * 某一盒一項都不剩（例：血統盒目前只有血統資源與傳承卡）時，暫時借用 overflowKind（預設小錦囊盒）的可入帳項目，盒名不變；
+ * 等對應 handler 接好再還原。連借用的盒也沒有可入帳項目才丟錯。
+ */
+export function restrictBoxTable(table: MysteryBoxTable, allowed: readonly BoxRewardType[] = BOX_CLAIMABLE_TYPES): MysteryBoxTable {
+    const only = (k: BoxKind): BoxEntry[] => table.kinds[k].entries.filter((e) => allowed.indexOf(e.type) >= 0);
+    const fallbackKind = table.overflowKind ?? 'pouch';
+    const kinds = {} as Record<BoxKind, BoxDef>;
+    for (const k of Object.keys(table.kinds) as BoxKind[]) {
+        let entries = only(k);
+        if (entries.length === 0) entries = only(fallbackKind);
+        if (entries.length === 0) throw new Error(`MysteryBox: ${k} 沒有可入帳的獎項`);
+        kinds[k] = { ...table.kinds[k], entries };
+    }
+    return { ...table, kinds };
+}
+
+/** 盒子獎項對應的獎勵套件 id（reward-config.json 的 BUNDLE_OUTING_BOX_*）；測試鎖住每個獎項都有套件 */
+export function outingBoxBundleId(type: BoxRewardType, amount: number): string {
+    return `BUNDLE_OUTING_BOX_${type.toUpperCase()}_${amount}`;
+}
+
+/** 冪等鍵：同一次出巡（任務＋存檔種子）只入帳一次 */
+export function outingBoxGrantKey(seed: string): string {
+    return `outing-box:${seed}`;
+}

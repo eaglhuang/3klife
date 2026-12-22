@@ -13,7 +13,7 @@ import { GameSession, GAME_SESSION_EVENTS, InMemoryRosterStore } from '../assets
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
-import { DAILY_JADE_CONFIG, dailyJadeClaims } from '../assets/scripts/core/systems/DailyJadeSources';
+import { DAILY_JADE_CONFIG, dailyJadeClaims, dailyOutingJadeClaim } from '../assets/scripts/core/systems/DailyJadeSources';
 import { normalizeRewardConfig } from '../assets/scripts/shared/reward/RewardConfig';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -72,7 +72,11 @@ export function createDailyJadeSourcesSuite(): TestSuite {
         assert.equals(dailyJadeJson.login.amount, byId[DAILY_JADE_CONFIG.login.bundleId].amount);
         assert.equals(dailyJadeJson.streak.amount, byId[DAILY_JADE_CONFIG.streak.bundleId].amount);
         assert.equals(7, DAILY_JADE_CONFIG.streak.period);
-        assert.equals(false, dailyJadeJson.dailyTasksAllDone.enabled, '每日任務加碼沒有紀錄欄位，先不發');
+        assert.equals(100, dailyJadeJson.outingFirst.amount);
+        assert.equals(100, DAILY_JADE_CONFIG.outingFirst.amount);
+        const outing = rewardConfig.bundles.find((b) => b.id === DAILY_JADE_CONFIG.outingFirst.bundleId)!;
+        assert.equals('gems', (outing.effects[0] as { id: string }).id);
+        assert.equals(100, (outing.effects[0] as { amount: number }).amount);
     });
 
     suite.test('純函式：每天一份登入；整週再加一份；0 天或關閉不發；鍵含日期', () => {
@@ -139,6 +143,27 @@ export function createDailyJadeSourcesSuite(): TestSuite {
     suite.test('沒綁獎勵 API 的純邏輯用法：登入不報錯、不發', async () => {
         const { session, wallet } = await rig({ bindApi: false });
         session.recordLoginAt(DAY_ONE); await settle();
+        assert.equals(0, wallet.balance('gems'));
+    });
+
+    suite.test('出巡：每天第一次完成 +100；同日第二次、連點不給；跨日再給；不影響登入的 50', async () => {
+        const { session, wallet, toasts } = await rig();
+        await session.claimOutingDailyJade(DAY_ONE); await settle();
+        assert.equals(100, wallet.balance('gems'));
+        assert.equals(100, toasts[0].amount);
+        await session.claimOutingDailyJade(DAY_ONE + 3_600_000);
+        await session.claimOutingDailyJade(DAY_ONE + 3_600_000);
+        assert.equals(100, wallet.balance('gems'), '同日第二次出巡不給');
+        await session.claimOutingDailyJade(DAY_ONE + DAY_MS);
+        assert.equals(200, wallet.balance('gems'), '跨日再給');
+        session.recordLoginAt(DAY_ONE + DAY_MS); await settle();
+        assert.equals(250, wallet.balance('gems'), '登入 50 與出巡 100 各領各的');
+        assert.equals(null, dailyOutingJadeClaim('2026-12-01', { ...DAILY_JADE_CONFIG, outingFirst: { ...DAILY_JADE_CONFIG.outingFirst, enabled: false } }));
+    });
+
+    suite.test('出巡：連線模式不發', async () => {
+        const { session, wallet } = await rig({ serverLinked: true });
+        await session.claimOutingDailyJade(DAY_ONE);
         assert.equals(0, wallet.balance('gems'));
     });
 

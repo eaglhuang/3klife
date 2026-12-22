@@ -572,6 +572,17 @@ export class ServiceLoader {
         // 支援卡發放（PROG-2-9242）：入學／傳承／傳承滿轉學分都走 item.* 命令；卡表與規則用 getter，設定重載後立即生效
         this.localApi.registerRewardEffect(SUPPORT_CARD_EFFECT_KIND, createSupportCardHandler(() => ({ cards: this.supportCards, rules: this.supportRules })));
         // 台詞成就「有感而發」（PROG-2-9864）：效果 insight 只加友誼（走友誼框架），成就與已見紀錄由 recordInsightDialogue 寫進 rewardMeta
+        // 糧草獎勵（出巡盲盒）：府庫軍糧入帳，滿倉截斷以實際入帳量為準；失敗回滾時扣回
+        this.localApi.registerRewardEffect('grain', (effect) => {
+            const amount = typeof effect.amount === 'number' ? Math.trunc(effect.amount) : 0;
+            if (amount <= 0) throw new Error('grain 效果缺少糧草量');
+            const { applied } = this.session.creditMilitaryFood(amount);
+            return {
+                applied: { ...effect, amount: applied },
+                trace: [`GRAIN+${applied}`],
+                undo: async () => { this.session.creditMilitaryFood(-applied); },
+            };
+        });
         this.localApi.registerRewardEffect('insight', (effect, env) => {
             const generalId = env.source?.ref ?? '';
             const amount = typeof effect.friendship === 'number' ? effect.friendship : 0;

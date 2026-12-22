@@ -15,6 +15,8 @@ import { DiaryPanel, buildDiary, returnBubble, skillExpReward } from './OutingLi
 import type { BoardTask } from './OutingBoard';
 
 export interface OutingResult {
+    /** 這次出巡的種子（任務 id＋存檔種子）；盲盒入帳的冪等鍵用 */
+    seed: string;
     perfect: boolean;
     wins: number;
     stages: number;
@@ -95,6 +97,7 @@ export class OutingSession {
         const perfect = log.length > 0 && wins === log.length;
         const kind = boxKindFor(this.boxTable, this.difficulty);
         return {
+            seed: this.run.seed,
             perfect, wins, stages: log.length,
             rewardMult: OUTING_REWARD_MULT[this.task.distance],
             box: perfect && kind ? rollBox(this.boxTable, kind, this.run.seed) : null,

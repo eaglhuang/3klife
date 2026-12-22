@@ -14,6 +14,8 @@ export interface DailyJadeConfig {
     skipWhenServerLinked: boolean;
     login: { bundleId: string; amount: number };
     streak: { bundleId: string; period: number; amount: number };
+    /** 每天第一次完成出巡任務 */
+    outingFirst: { enabled: boolean; bundleId: string; amount: number };
 }
 
 export const DAILY_JADE_CONFIG: Readonly<DailyJadeConfig> = Object.freeze({
@@ -21,7 +23,16 @@ export const DAILY_JADE_CONFIG: Readonly<DailyJadeConfig> = Object.freeze({
     skipWhenServerLinked: dailyJadeData.skipWhenServerLinked,
     login: dailyJadeData.login,
     streak: dailyJadeData.streak,
+    outingFirst: dailyJadeData.outingFirst,
 });
+
+/** 套件對應的靈玉量（入帳提示用）；不認識的套件回 0 */
+export function dailyJadeAmountOf(bundleId: string, config: Readonly<DailyJadeConfig> = DAILY_JADE_CONFIG): number {
+    if (bundleId === config.login.bundleId) return config.login.amount;
+    if (bundleId === config.streak.bundleId) return config.streak.amount;
+    if (bundleId === config.outingFirst.bundleId) return config.outingFirst.amount;
+    return 0;
+}
 
 /** 這次登入該領的靈玉套件：每天登入一份；連續登入每滿 period 天再加一份。day 是 UTC+8 日期字串（loginDayOf） */
 export function dailyJadeClaims(consecutiveDays: number, day: string, config: Readonly<DailyJadeConfig> = DAILY_JADE_CONFIG): SupportTicketClaim[] {
@@ -33,4 +44,10 @@ export function dailyJadeClaims(consecutiveDays: number, day: string, config: Re
         claims.push({ bundleId: config.streak.bundleId, grantKey: `daily-jade:streak:${day}`, source: { kind: 'login', ref: day } });
     }
     return claims;
+}
+
+/** 每天第一次完成出巡任務：回一份套件（同日重送由 grantKey 擋）；關閉回 null。day 是 UTC+8 日期字串 */
+export function dailyOutingJadeClaim(day: string, config: Readonly<DailyJadeConfig> = DAILY_JADE_CONFIG): SupportTicketClaim | null {
+    if (!config.enabled || !config.outingFirst.enabled) return null;
+    return { bundleId: config.outingFirst.bundleId, grantKey: `daily-jade:outing:${day}`, source: { kind: 'outing', ref: day } };
 }
