@@ -155,5 +155,47 @@ export function createFigureStorySuite(): TestSuite {
         assert.equals('p4,p5,p6', storyPeopleShown(people, 'p6', 3).map((q) => q.id).join(','));
         assert.equals('p0,p1,p2', storyPeopleShown(people, 'p1', 3).map((q) => q.id).join(','));
     });
+    suite.test('版面位置：標題列與對話框各一個、名牌不用 panel、箭頭與頭像對齊、標題列與頭像之間留白', () => {
+        const errs: string[] = [];
+        for (const s of STORY_SIZES) for (const n of [3, 4, 6, 8]) {
+            const v = view({ people: castOf(n), speakerId: `p${Math.floor(n / 2)}`, note: '交情 3' });
+            const { frame: f, items } = figureStoryScreen(s.w, s.h, v, s.insets);
+            const at = `${s.w}x${s.h}${f.portrait ? '直' : '橫'} n=${n}`;
+            const boxes = items.filter((d): d is Box => d.k === 'box');
+            const count = (st: string): number => boxes.filter((d) => d.style === st).length;
+            if (count('header') !== 1) errs.push(`${at} 標題列數量 ${count('header')}`);
+            if (count('panel') !== 1) errs.push(`${at} 對話框數量 ${count('panel')}`);
+            if (count('tag') !== 1) errs.push(`${at} 名牌數量 ${count('tag')}`);
+            const hdr = boxes.find((d) => d.style === 'header');
+            const panel = boxes.find((d) => d.style === 'panel');
+            if (!hdr || !panel) { errs.push(`${at} 缺標題列或對話框`); continue; }
+            const tiles = items.filter((d): d is Btn => d.k === 'button' && d.name.startsWith('BtnStoryWho'));
+            const arrows = items.filter((d): d is Btn => d.k === 'button' && (d.name === 'BtnStoryPrev' || d.name === 'BtnStoryNext'));
+            for (const b of [...tiles, ...arrows]) if (!b.action.startsWith('who:')) errs.push(`${at} action 不是 who: ${b.name}`);
+            if (arrows.length) {
+                if (f.portrait) {
+                    const top = Math.min(...tiles.map((t) => t.y));
+                    const bottom = Math.max(...tiles.map((t) => t.y + t.h));
+                    for (const a of arrows) if (a.y < top - 0.5 || a.y + a.h > bottom + 0.5) errs.push(`${at} 直式箭頭不在頭像列上下緣內`);
+                } else {
+                    const left = Math.min(...tiles.map((t) => t.x));
+                    const right = Math.max(...tiles.map((t) => t.x + t.w));
+                    for (const a of arrows) if (a.x < left - 0.5 || a.x + a.w > right + 0.5) errs.push(`${at} 橫式箭頭不在頭像欄內`);
+                }
+            }
+            // 留白區：直式＝標題列底到最高頭像上緣；橫式＝頭像欄右邊、標題列底以下、對話框上緣往上 40 以上
+            const hb = hdr.y + hdr.h;
+            const col = [...tiles, ...arrows];
+            const zone: UxRect = f.portrait
+                ? { x: f.safe.x, y: hb, w: f.safe.w, h: Math.min(...tiles.map((t) => t.y)) - hb }
+                : { x: Math.max(...col.map((t) => t.x + t.w)), y: hb, w: f.safe.x + f.safe.w - Math.max(...col.map((t) => t.x + t.w)), h: panel.y - 40 - hb };
+            if (zone.w <= 0 || zone.h <= 0) { errs.push(`${at} 留白區不存在`); continue; }
+            for (const d of items) {
+                if (d.k === 'image' || (d.k === 'box' && (d.style === 'cover' || d.style === 'header'))) continue;
+                if (hit(d, zone)) errs.push(`${at} 留白區有元件 ${d.k}`);
+            }
+        }
+        assert.equals('', errs.slice(0, 5).join(' | '));
+    });
     return suite;
 }
