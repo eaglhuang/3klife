@@ -70,6 +70,7 @@ const ZH: Record<string, string> = {
     "life.play.jade2.hint": "點綠色雜質逐一磨掉，白色玉心紋路不能碰，碰到會裂。",
     "life.play.jade2.status": "剩餘雜質 {0}　裂痕 {1}/2",
     "life.play.jade2.twist.few": "玉心紋路少，比較好磨",
+    "life.play.riddles.hint2": "看謎面，限時內點中答案燈。四題全對成功，錯一題平手，答錯後多掛黑燈干擾。",
     "life.play.jade2.twist.many": "玉心紋路多，要小心避開",
     "life.play.painting2.name": "潑墨作畫",
     "life.play.drumming.hint2": "拍點經過判定線時敲對應的鼓。敲錯面不算中，沒拍點時亂敲超過三次就失敗。",
