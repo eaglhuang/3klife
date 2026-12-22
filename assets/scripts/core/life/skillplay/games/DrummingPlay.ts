@@ -34,7 +34,7 @@ const controls: PlayControl[] = [
 export const DRUM_DEF: SkillPlayDef = {
     skillId: 'drumming', nameKey: 'life.play.drumming.name', hintKey: 'life.play.drumming.hint2',
     coreOp: '拍點經過判定線時，敲對應的那面鼓',
-    twist: '左右節奏型每場隨機；後半段加速；沒拍點時亂敲算多敲，多敲三次就失敗',
+    twist: '左右節奏型每場隨機；後半段加速；沒拍點時亂敲算多敲，多敲超過三次就失敗',
     expGame: 'timing', durationSec: 30, art, controls,
 };
 
