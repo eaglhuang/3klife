@@ -9,7 +9,7 @@
 import { Color, Label, Node, UITransform } from 'cc';
 import { isFemale } from '../../../core/systems/BreedingSystem';
 import { isMarriageBlocked } from '../../../core/life/LifeMarriage';
-import type { LifeBond, LifeBondPerson, LifeBondReason } from '../../../core/life/LifeBonds';
+import { isLifeBondsEnabled, type LifeBond, type LifeBondPerson, type LifeBondReason } from '../../../core/life/LifeBonds';
 import { BOND_LINE_VARIANTS, bondOffersFor, pickLineKey, type BondOffer } from '../LifeBondsUiModel';
 import { fitLabel, makeBox, makeLabel, newUiNode, onTapButton, placeBox, setBoxColor } from './LifeUiKit';
 import type { Translate } from './LifePanelView';
@@ -87,6 +87,8 @@ export function lifeBondPersonOf(host: LifeBondsHost, id: string): LifeBondPerso
 
 /** 這一對現在的可做項目（面板與測試共用） */
 export function lifeBondOffersOf(host: LifeBondsHost, aId: string, bId: string): BondOffer[] {
+    // 功能旗標關閉（伺服器白名單部署前）時不給任何項目，選單不出現鈕
+    if (!isLifeBondsEnabled()) return [];
     const a = lifeBondPersonOf(host, aId);
     const b = lifeBondPersonOf(host, bId);
     if (!a || !b) return [];
