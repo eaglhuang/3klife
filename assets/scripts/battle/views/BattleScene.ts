@@ -53,6 +53,8 @@ import { loadAllyAidBattleTuning } from '../../core/systems/diplomacy/AllyAidArr
 import { DefenseDeployGuide } from './DefenseDeployGuide';
 import { endTurnShouldConfirm } from '../shared/EndTurnDeployGate';
 import { BattlePhoneHud } from '../../ui/components/BattlePhoneHud';
+import { activeBattlePhoneFrame } from '../../ui/core/BattlePhoneFrame';
+import { PhonePortraitBoard } from './PhonePortraitBoard';
 import { EnemyIntentView } from './EnemyIntentView';
 import { TroopType } from '../../core/config/Constants';
 import { AI_USABLE_TYPES } from '../controllers/EnemyAI';
@@ -487,6 +489,8 @@ export class BattleScene extends Component {
         BattlePhoneHud.mount(canvas, {
           featRows: () => this.battleUIBridge?.featRows ?? [],
           intent: () => this.enemyIntentView?.texts ?? { short: '', full: '' },
+          atHome: () => this._phoneBoard?.atHome ?? true,
+          goHome: () => this._phoneBoard?.goHome(),
         });
       }
       this.ctrl.publishEnemyIntent();
@@ -560,7 +564,10 @@ export class BattleScene extends Component {
           setInfoPanelBottomLimit: (y) => this.battleScenePanel?.setUnitInfoBottomLimit?.(y),
         });
       }
-      this._deployPanelRuntime?.registerDragHoverCallback?.((point) => this.boardRenderer?.setDeployHoverCell(point ? this._raycastBoardCell(point.x, point.y) : null));
+      this._deployPanelRuntime?.registerDragHoverCallback?.((point) => {
+        this.boardRenderer?.setDeployHoverCell(point ? this._raycastBoardCell(point.x, point.y) : null);
+        this._phoneBoard?.onDragPoint(point);
+      });
       UCUFLogger.info(LogCategory.BATTLE, `[BattleScene] deployRuntime 已連結: ${!!this._deployPanelRuntime}`);
 
       const snap = services().battle.getSnapshot();
@@ -642,6 +649,7 @@ export class BattleScene extends Component {
       this.sceneBackground = await initSceneBackground(this.node.scene!, backgroundId);
       // 棋盤上移讓位：棋盤與底圖同一個相似變換，最下排綠格不被底排蓋住（PROG-2-10567）
       await applyBoardViewLayout(this.node.scene!, this.boardRenderer, this.sceneBackground);
+      if (canvas) this._mountPhoneBoard(canvas);
       SceneLoadProgress.step();
       // 切換背景是開發用按鈕，正式打包不顯示（PROG-2-1086）
       if (!isBattleCaptureMode && DEV) {
@@ -791,6 +799,8 @@ export class BattleScene extends Component {
   }
 
   onDestroy(): void {
+    this._phoneBoard?.dispose();
+    this._phoneBoard = null;
     this._portraitPan?.detach();
     this._portraitPan = null;
     peekOrientationManager()?.popLock('battle');
@@ -1119,6 +1129,23 @@ export class BattleScene extends Component {
     this.turnFlowManager?.onGeneralDuelRequest();
   }
 
+  /** 手機直拿的戰場鏡頭；其他裝置掛著但不作用 */
+  private _phoneBoard: PhonePortraitBoard | null = null;
+
+  private _mountPhoneBoard(canvas: Node): void {
+    const c = this.sceneContext;
+    this._phoneBoard = PhonePortraitBoard.mount(canvas, {
+      camera: () => this.getMainCamera(),
+      board: () => this.boardRenderer,
+      background: () => this.sceneBackground,
+      acting: () => c.isAdvancingTurn || c.isDrainingCombatVisual || c.combatVisualQueue.length > 0,
+      dragging: () => this._deployPanelRuntime?.dragging === true,
+      cancelDrag: () => this._deployPanelRuntime?.cancelDrag?.(),
+      hover: (x, y) => this.boardRenderer?.setDeployHoverCell(this._raycastBoardCell(x, y)),
+      restore: () => applyBoardViewLayout(this.node.scene!, this.boardRenderer, this.sceneBackground),
+    });
+  }
+
   private _raycastBoardCell(screenX: number, screenY: number): { lane: number; depth: number } | null {
 
     const cam = this.getMainCamera();
@@ -1143,7 +1170,9 @@ export class BattleScene extends Component {
 
     const candidates: Array<{ lane: number; depth: number } | null> = [];
     candidates.push(raycastCell(screenX, screenY));
-    if (Math.abs(corrected.x - screenX) > 0.01 || Math.abs(corrected.y - screenY) > 0.01) {
+    // 手機直拿：棋盤有一部分在畫面外，換算過的備用點會打到看不見的格子，只信原始座標
+    const portraitPhone = activeBattlePhoneFrame()?.layout.orientation === 'portrait';
+    if (!portraitPhone && (Math.abs(corrected.x - screenX) > 0.01 || Math.abs(corrected.y - screenY) > 0.01)) {
       candidates.push(raycastCell(corrected.x, corrected.y));
     }
 

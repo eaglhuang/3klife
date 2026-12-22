@@ -7,6 +7,7 @@
     { "key": "battle.phone.own_hp", "zhTW": "我城 {0}/{1}", "screen": "battle", "maxWidth": 18, "note": "手機戰場血條：我方城防目前值／上限" },
     { "key": "battle.phone.enemy_hp", "zhTW": "敵城 {0}/{1}", "screen": "battle", "maxWidth": 18, "note": "手機戰場血條：敵方城防目前值／上限" },
     { "key": "battle.phone.can_cast", "zhTW": "可發動", "screen": "battle", "maxWidth": 6, "note": "主將頭像下方小標：有主動技可以用" },
+    { "key": "battle.phone.home", "zhTW": "回到我方", "screen": "battle", "maxWidth": 8, "note": "手機直拿：戰場移回我方這一側的按鈕" },
     { "key": "battle.phone.no_skill", "zhTW": "無主動技", "screen": "battle", "maxWidth": 10, "note": "副將面板：這位武將沒有主動技" },
     { "key": "battle.intent.short.master", "zhTW": "敵情：可能走{0}（把握很高）", "screen": "battle", "maxWidth": 28, "note": "手機戰場敵情短句，{0} 為路線" },
     { "key": "battle.intent.short.advanced", "zhTW": "敵情：可能走{0}（把握不低）", "screen": "battle", "maxWidth": 28, "note": "同上" },

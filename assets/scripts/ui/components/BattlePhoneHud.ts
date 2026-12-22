@@ -2,7 +2,7 @@
 /**
  * BattlePhoneHud — 手機戰場的介面總管。
  *
- * 只在畫面短邊小於 600 px 時作用（目前先開橫拿，直拿等鏡頭限制完成再開）：
+ * 只在畫面短邊小於 600 px 時作用；直拿另有 PhonePortraitBoard 管戰場鏡頭：
  *   1. 既有按鈕（加速、自動、計謀、出陣、奧義、結束回合）沿用，只搬位置與放大，行為不變。
  *   2. 桌機的頂欄、資源列、軍師摘要、輔助將領排收起，改畫戰況鈕、血條格、鼓舞條、主將頭像。
  *   3. 選單、戰況、副將三個面板同時只開一個；開著時擋住戰場，點空白處關閉。
@@ -13,7 +13,7 @@
 import { _decorator, BlockInputEvents, Button, Color, Component, Graphics, Label, Mask, Node, Sprite, UITransform, Vec3, view, Widget } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { battleTr } from '../../core/managers/BattleTr';
-import type { PhoneRect } from '../../core/systems/BattlePhoneLayout';
+import { PHONE_PORTRAIT_SWITCH, type PhoneRect } from '../../core/systems/BattlePhoneLayout';
 import type { SupportSlotView } from '../../core/systems/BattleSupportRow';
 import { findNodeDeep } from '../core/BattleTouchEnlargeApplier';
 import {
@@ -35,6 +35,9 @@ const { ccclass } = _decorator;
 export interface BattlePhoneHudHost {
     featRows(): readonly string[];
     intent(): { short: string; full: string };
+    /** 直拿：戰場是否停在我方這一側、移回我方 */
+    atHome(): boolean;
+    goHome(): void;
 }
 
 type PanelId = 'none' | 'menu' | 'help' | 'status' | 'officer' | 'log';
@@ -54,6 +57,7 @@ const ORANGE = new Color(255, 176, 120, 255);
 const MUTED = new Color(180, 170, 155, 255);
 const RED = new Color(196, 36, 32, 255);
 const PLATE = new Color(18, 13, 10, 225);
+const BACKDROP = new Color(24, 18, 14, 255);
 const PLATE_EDGE = new Color(150, 116, 60, 255);
 const OWN_BAR = new Color(84, 132, 190, 255);
 const ENEMY_BAR = new Color(186, 36, 40, 255);
@@ -66,6 +70,8 @@ export class BattlePhoneHud extends Component {
     private _base: Node | null = null;
     private _overlay: Node | null = null;
     private _officerBtn: Node | null = null;
+    private _homeBtn: Node | null = null;
+    private _plates: Node | null = null;
     private _panel: PanelId = 'none';
     private _panelSig = '';
     private _drawSig = '';
@@ -107,8 +113,7 @@ export class BattlePhoneHud extends Component {
     private readonly _tick = (): void => {
         if (!this._host || !this._canvas?.isValid) return;
         const measured = measureBattlePhoneFrame();
-        // 直拿還沒有鏡頭限制，先維持轉橫提示
-        const next = measured?.layout.orientation === 'landscape' ? measured : null;
+        const next = measured?.layout.orientation === 'landscape' || PHONE_PORTRAIT_SWITCH.enabled ? measured : null;
         const changed = (next?.key ?? '') !== (activeBattlePhoneFrame()?.key ?? '');
         if (changed) this._switch(next);
         const frame = activeBattlePhoneFrame();
@@ -120,7 +125,8 @@ export class BattlePhoneHud extends Component {
         this._openPanel('none');
         this._base?.destroy();
         this._overlay?.destroy();
-        this._base = this._overlay = this._officerBtn = null;
+        this._plates?.destroy();
+        this._base = this._overlay = this._officerBtn = this._homeBtn = this._plates = null;
         this._drawSig = '';
         restorePhoneFits();
         setActiveBattlePhoneFrame(next);
@@ -140,6 +146,12 @@ export class BattlePhoneHud extends Component {
             const node = findNodeDeep(this._canvas, name);
             const rect = frame.layout.buttons[slot];
             if (node && rect) fitToPhoneRect(node, frame, rect, this._canvas);
+        }
+        this._orderPlates();
+        if (this._homeBtn) {
+            // 將領面板貼著戰場底邊，會壓到這顆鈕
+            this._homeBtn.active = this._panel !== 'officer';
+            this._homeBtn.getComponent(BattleButtonStyle)?.setDisabled(this._host!.atHome());
         }
         this._refresh(frame);
         if (this._panel === 'log') this._placeLog(frame);
@@ -184,12 +196,47 @@ export class BattlePhoneHud extends Component {
         officer.addComponent(Button).transition = Button.Transition.NONE;
         officer.on(Button.EventType.CLICK, () => this._later(() => this._toggle('officer')), this);
 
+        if (buttons.home) {
+            this._homeBtn = this._button('Home', base, frame, buttons.home, { variant: 'secondary', captionKey: 'battle.phone.home' },
+                () => { this._host?.goHome(); this._homeBtn?.getComponent(BattleButtonStyle)?.setDisabled(true); }, battleTr('battle.phone.home', '回到我方'));
+        }
+        if (frame.layout.orientation === 'portrait') this._buildPlates(frame);
+
         const action = this._canvas.getChildByName('ActionCommandPanel');
         // 主將彈卡掛在輔助排底下；原本層級低於兵卡，手機上要疊在上面才看得到
         const row = this._find(BattleSupportRowComposite)?.node;
         if (row && action && row.parent === action.parent && row.getSiblingIndex() < action.getSiblingIndex()) row.setSiblingIndex(action.getSiblingIndex());
         this._overlay = this._root('BattlePhoneOverlay', action);
         this._overlay.active = false;
+    }
+
+    /** 直拿：戰場上下用底板蓋住，人物與特效不會跑進操作區 */
+    private _buildPlates(frame: BattlePhoneFrame): void {
+        const b = frame.layout.board;
+        const w = frame.width / frame.unitsPerPx;
+        const h = frame.height / frame.unitsPerPx;
+        const root = this._plates = this._root('BattlePhonePlates', null);
+        for (const [name, r] of [['Top', { x: 0, y: 0, w, h: b.y }], ['Bottom', { x: 0, y: b.y + b.h, w, h: h - b.y - b.h }]] as const) {
+            const node = this._node(name, root, frame, r);
+            node.addComponent(BlockInputEvents);
+            const g = this._pen(node);
+            const c = phoneRectToCanvas(frame, r);
+            g.fillColor = BACKDROP;
+            g.rect(-c.w / 2, -c.h / 2, c.w, c.h);
+            g.fill();
+        }
+        this._orderPlates();
+    }
+
+    /** 底板要在單位疊層之上、所有介面之下；單位疊層可能比底板晚建 */
+    private _orderPlates(): void {
+        const plates = this._plates;
+        if (!plates?.isValid) return;
+        const below = this._canvas.getChildByName('DeployLaneHint') ?? this._canvas.getChildByName('UnitOverlayRoot');
+        const at = below ? below.getSiblingIndex() : -1;
+        const now = plates.getSiblingIndex();
+        if (now === at + 1) return;
+        plates.setSiblingIndex(now < at ? at : at + 1);
     }
 
     /** 每 0.25 秒把目前數值寫回常駐元件；內容沒變就不重畫 */
@@ -448,7 +495,7 @@ export class BattlePhoneHud extends Component {
             this._text(box, `Name${i}`, frame, local({ x: castRect.x, y: nameY, w: castRect.w, h: Math.max(14, castRect.y - nameY - 1) }), p, 13, IVORY).string = v.name;
             if (canCast) {
                 this._button(`Cast${i}`, box, frame, castRect, { variant: 'gold', captionKey: 'battle.support.card.activate', fontSize: 16 },
-                    () => row?.onActivate?.(v.role), battleTr('battle.support.card.activate', '發動'), p);
+                    () => { this._openPanel('none'); row?.onActivate?.(v.role); }, battleTr('battle.support.card.activate', '發動'), p);
                 return;
             }
             const note = v.state === 'disabled' ? battleTr('battle.support.badge.disabled', '失能')

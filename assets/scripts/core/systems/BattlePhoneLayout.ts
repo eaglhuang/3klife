@@ -39,6 +39,8 @@ export interface BattlePhoneLayout {
 }
 
 export const PHONE_SHORT_SIDE_MAX = 600;
+/** 直拿戰場的總開關；關掉就回到「請把手機轉橫」，橫拿不受影響 */
+export const PHONE_PORTRAIT_SWITCH = { enabled: true };
 export const PHONE_MIN_TOUCH = 48;
 export const PHONE_MIN_GAP = 8;
 /** 沒有瀏海時左右至少留的邊距 */
@@ -196,6 +198,11 @@ export function phoneTallyRects(layout: BattlePhoneLayout, count: number): Phone
     }
     const w = (last.x + last.w - first.x - PHONE_MIN_GAP * (count - 1)) / count;
     return range(count).map((i) => rect(first.x + i * (w + PHONE_MIN_GAP), first.y, w, first.h));
+}
+
+/** 這個尺寸的手機可以直拿打（平板仍要轉橫） */
+export function supportsPortraitBattle(width: number, height: number): boolean {
+    return PHONE_PORTRAIT_SWITCH.enabled && height > width && isPhoneBattleScreen(width, height);
 }
 
 /** 平板、電腦回 null（維持原版面） */

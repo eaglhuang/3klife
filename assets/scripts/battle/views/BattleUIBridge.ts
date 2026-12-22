@@ -65,6 +65,7 @@ import { UCUFLogger, LogCategory } from "../../core/utils/UCUFLogger";
 import { awaitWithTimeout } from "../../core/utils/AwaitGuard";
 import type { TeachingSpiritInput } from '../../core/systems/TeachingSpiritTalisman';
 import { BlockInputEvents, Button, Color, Component, EventKeyboard, EventMouse, EventTouch, Input, KeyCode, Node, UITransform, input, view } from 'cc';
+import { isBoardPanning } from '../shared/BattleBoardFocus';
 import { decideTileBuffTap, isEmptyTerrainTap, pointInRect, TILE_BUFF_TAP_SLOP_PX, watchUiTaps } from './TileBuffInfoCard';
 import { deployCellHint } from '../shared/DeployCellHint';
 import { decideNewbieTapDeploy } from '../shared/NewbieTapDeploy';
@@ -2896,9 +2897,13 @@ export class BattleUIBridge {
 
   /** 點到的螢幕位置是否落在可互動 UI 上；只在短點擊時才呼叫（PROG-2-10858） */
   private _isOnInteractiveUi(screenX: number, screenY: number, anchor: Node | null | undefined): boolean {
+    // 觸控座標是螢幕實體像素，介面外框是設計座標；手機高解析度螢幕兩者差好幾倍，要先換算
+    const vp = view.getViewportRect?.();
+    const x = (screenX - (vp?.x ?? 0)) / (view.getScaleX?.() || 1);
+    const y = (screenY - (vp?.y ?? 0)) / (view.getScaleY?.() || 1);
     return this._collectInteractiveUi(anchor).some((n) => {
       const box = n.getComponent(UITransform)?.getBoundingBoxToWorld();
-      return !!box && pointInRect(screenX, screenY, box);
+      return !!box && pointInRect(x, y, box);
     });
   }
 
@@ -2981,6 +2986,8 @@ export class BattleUIBridge {
   private handleBoardRelease(screenX: number, screenY: number): void {
     // cut-in 播放中：這次點擊只用來跳過，不能點穿到棋盤落子或選目標
     if (isUltCutinPlaying()) return;
+    // 手機直拿拖曳戰場後的放手，不算點格子
+    if (isBoardPanning()) return;
     if (this.ctx.skillTargetingFlow?.isPending) {
       this.ctx.skillTargetingFlow.handleSkillTargetClick(screenX, screenY);
       return;
