@@ -83,7 +83,7 @@ import type { WalletBalanceResult } from '../../../shared/api/ApiCommands';
 import type { EncounterSilverPort } from '../../../core/life/LifeEncounterSettlement';
 import { pickFirstMeetGeneral } from '../../../core/dialogue/FirstMeet';
 import { loadRecruitLine } from '../../../core/dialogue/RecruitLineSpeech';
-import { SLOT_REAL_SECONDS, absoluteLifeSeason, seasonOfQuarter, slotOfSeq } from '../../../core/life/LifeClock';
+import { absoluteLifeSeason, seasonOfQuarter, slotOfSeq } from '../../../core/life/LifeClock';
 import type { LifeData, LifeGeneralState, LifeSnapshot } from '../../../core/life/types';
 import { actorChatKey, pickHeadWithParents, type HeadPick } from '../LifeActorHead';
 import { pickFigureAt, spreadStreetPeople, STREET_FIGURE_FRAC, STREET_PASSERBY_READY, streetFigureHeight } from '../LifeStreetFigure';
@@ -98,6 +98,8 @@ import { buildFindRoster } from '../FindPersonFacts';
 import type { FindPersonFacts } from '../FindPersonFacts';
 import type { FindPersonEntry } from '../FindPersonResolver';
 import { infoPanelLayout } from '../LifeLayoutMetrics';
+import { SlotPacer, canSkipSlot, placeSlotSkipButton, slotSkipBlockedRects } from '../LifeSlotSkip';
+import { LifeSlotSkipView } from './LifeSlotSkipView';
 import { resolveLifeUiLayout, ScenePanelController, sceneLobbyBackVisible } from '../ScenePanelController';
 import { runLifeMarketSlot, runLifeSkillUpPraise } from '../LifeMarketRunner';
 import {
@@ -442,7 +444,10 @@ export class LifeProtoScene extends Component {
     private closedLeaveLeft = 0;
     /** 橫式大街超過 6 位的人：不站出來，改列頭像欄 */
     private streetOverflow = new Set<string>();
-    private autoAcc = 0;
+    /** 時段計時與市集計時分開（跳過時段只動時段計時，市集照真實 90 秒） */
+    private readonly pacer = new SlotPacer();
+    private slotSkip: LifeSlotSkipView | null = null;
+    private slotSkipShown = false;
     private anim!: QAnimManager;
     private headPool!: ReturnType<typeof createQHeadPool>;
     private symbols!: QSymbolView;
@@ -596,6 +601,7 @@ export class LifeProtoScene extends Component {
         this.quarter = cfg.clock.startQuarter;
         this.startQuarter = cfg.clock.startQuarter;
         this.slotSeq = cfg.clock.startSlotSeq;
+        this.pacer.resetAll(this.slotSeq);
 
         // 世界層（以畫面中心為原點）
         this.worldNode = newUiNode('LifeWorld', root);
@@ -685,6 +691,7 @@ export class LifeProtoScene extends Component {
         this.buildDebugBar();
         if (!this.opts.visit) this.buildLobbyBack();
         void LifeTreasuryBar.mount(this.node).then((bar) => { this.treasuryBar = bar; this.layoutTreasuryBar(); this.showMoneyFor(this.practiceSceneId); });
+        if (this.opts.visit) this.slotSkip = new LifeSlotSkipView(this.node, { tr: (k, f, ...a) => this.tr(k, f, ...a), onPress: () => this.onSlotSkipPress() });
         this.fadeBox = makeBox(root, 'Fade', new Color(0, 0, 0, 255));
         this.fadeOpacity = this.fadeBox.addComponent(UIOpacity);
         this.fadeOpacity.opacity = 0;
@@ -1265,6 +1272,7 @@ export class LifeProtoScene extends Component {
     private layoutTreasuryBar(): void {
         if (!this.treasuryBar) return;
         this.treasuryBar.layout(this.w, this.h, resolveLifeUiLayout(this.w, this.h).slotBadge);
+        this.layoutSlotSkip();
     }
 
     /** 生活層原型（非市井大街）的返回大廳鈕；位置由 relayout 放在右下角 */
@@ -2178,17 +2186,21 @@ export class LifeProtoScene extends Component {
 
     // ───────────────────────────── 時鐘、切換 ─────────────────────────────
 
-    private advanceSlot(manual: boolean): void {
+    /** 換時段。withMarket＝false 時不跑市集（跳過、或市集計時還沒滿）；除錯手動換段維持舊行為：換段同時結算市集 */
+    private advanceSlot(manual: boolean, withMarket = manual): void {
         this.slotSeq++;
         this.recompute(manual);
         this.refreshSignClosed();
-        this.tickMarket();
+        if (withMarket) {
+            this.pacer.resetBoth();
+            this.tickMarket();
+        }
     }
 
     /** 市場時段推進：在市場的武將依決策買賣；有街頭稱讚就用底部台詞條顯示 */
     private tickMarket(): void {
         const actors = this.actors.map((a) => ({ realId: this.realIdOfActor(a.id), sceneId: a.sceneId }));
-        const text = runLifeMarketSlot({ season: this.absSeason(), slotSeq: this.slotSeq, actors, cityId: this.opts.cityId });
+        const text = runLifeMarketSlot({ season: this.absSeason(), slotSeq: this.pacer.nextMarketSeq(), actors, cityId: this.opts.cityId });
         if (text) this.showHintLine(text);
     }
 
@@ -2240,6 +2252,60 @@ export class LifeProtoScene extends Component {
         return out;
     }
 
+    private slotSkipConfirmOpen(): boolean {
+        return !!this.slotSkip?.confirmOpen;
+    }
+
+    /** 目前能不能跳過（劇情、小玩法、練習、彈窗、抓著人、奇遇進行中都不行） */
+    private slotSkipAllowed(): boolean {
+        const visit = this.opts.visit;
+        const has = (n: string): boolean => this.node.getChildByName(n)?.active === true;
+        return canSkipSlot({
+            ready: this.built && !!visit && this.cfg.clock.autoAdvance && !!this.slotSkip,
+            storyOpen: !!(this.talk || this.marriagePage || this.streetChat || this.weddingGuest) || has('FigureStory'),
+            shopGameOpen: has(SHOP_GAME_PANEL),
+            practiceOpen: has('LifeSkillPractice'),
+            panelOpen: this.anyOverlayOpen() || has('ShopEntry') || !!this.panelCtrl.getView().open,
+            grabbing: this.grab.phase !== 'idle' || !!this.grabbedActor,
+            encounterBusy: !!this.streetEncounter?.busy,
+            firstVisitActive: !!this.escortActor || (!!visit && (visit.phase === 'escort' || visit.phase === 'searching')),
+            confirmOpen: this.slotSkipConfirmOpen(),
+        });
+    }
+
+    /** 排跳過鈕：不可跳過時收起；位置避開徽章、府庫條、頂欄、頭像欄、底部列 */
+    private layoutSlotSkip(): void {
+        const view = this.slotSkip;
+        if (!view) return;
+        const rects = this.treasuryBar?.rects;
+        let rect = null;
+        if (rects && this.slotSkipAllowed()) {
+            rect = placeSlotSkipButton({
+                viewW: this.w, viewH: this.h, badge: resolveLifeUiLayout(this.w, this.h).slotBadge,
+                bar: rects.bar, arrears: rects.arrears, blocked: slotSkipBlockedRects(this.w, this.h),
+            });
+        }
+        this.slotSkipShown = !!rect;
+        view.layoutButton(this.w, this.h, rect);
+    }
+
+    private onSlotSkipPress(): void {
+        const view = this.slotSkip;
+        if (!view || !this.slotSkipAllowed()) return;
+        const slotName = (n: number): string => this.t(`life.panel.slot.${n - 1}`);
+        view.openConfirm(slotOfSeq(this.slotSeq), slotName, () => this.confirmSlotSkip(), () => view.closeConfirm());
+        view.layoutButton(this.w, this.h, null);
+    }
+
+    /** 確認跳過：走同一個換段流程，但不跑市集；冷卻內重複確認只算一次 */
+    private confirmSlotSkip(): void {
+        this.slotSkip?.closeConfirm();
+        if (!this.slotSkipAllowed()) return;
+        if (!this.pacer.confirmSkip()) return;
+        this.advanceSlot(false, false);
+        this.layoutSlotSkip();
+    }
+
     private advanceSeason(): void {
         this.quarter++;
         this.slotSeq = slotOfSeq(this.slotSeq) - 1; // 換季時段序號歸零，但保留目前時段讓畫面不跳
@@ -2247,6 +2313,7 @@ export class LifeProtoScene extends Component {
         this.refreshTimeTint();
         this.backfillPasserby();
         this.applyGround();
+        this.pacer.resetAll(this.slotSeq);
         this.recompute(true, true);
         this.refreshSignClosed();
     }
@@ -2260,7 +2327,7 @@ export class LifeProtoScene extends Component {
         this.refreshStreetFill();
         if (!seasonChanged) this.lighting.setSlot(slotOfSeq(this.slotSeq), manual);
         this.refreshTimeTint();
-        this.autoAcc = 0;
+        this.pacer.resetSlot();
         this.backfillPasserby();
         this.applySnapshot(false);
         this.fillVenueOnEnter(); // 玩家還在店裡時換時段：上一批補位的指令已到期，重新補，店裡才不會突然沒人
@@ -2630,6 +2697,7 @@ export class LifeProtoScene extends Component {
         this.social?.layout(w, h);
         this.firstGuide?.layout(w, h);
         this.layoutTreasuryBar();
+        this.layoutSlotSkip();
         if (this.btnBack && this.btnBackLabel) {
             // 右下角（手機拇指點得到）：寬高隨畫面比例，不低於 56
             const bw = Math.max(180, Math.min(w * 0.14, 260));
@@ -3466,12 +3534,14 @@ export class LifeProtoScene extends Component {
             this.refreshAvatarColumn();
             this.panel.setSize(this.w, this.h);
             this.syncClockUi();
+            this.slotSkip?.relayout();
         }
 
         // 自動換時段（規格：生活層每時段 90 秒）
         if (this.cfg.clock.autoAdvance) {
-            this.autoAcc += dt;
-            if (this.autoAcc >= SLOT_REAL_SECONDS) this.advanceSlot(false);
+            const pt = this.pacer.tick(dt, this.slotSkipConfirmOpen());
+            if (pt.advance) this.advanceSlot(false, false);
+            if (pt.market) this.tickMarket(); // 與舊版同序：先換段、再結算市集；不跳過時兩者同一幀滿
         }
 
         this.hud?.tick(dt);
@@ -3490,6 +3560,7 @@ export class LifeProtoScene extends Component {
         if (this.sortAcc > 0.3) {
             this.sortAcc = 0;
             this.refreshTopBar();
+            this.layoutSlotSkip();
             this.sortActors();
             // 大廳後掛的面板（開場信等）會被拉到最上層；生活層是全螢幕疊層，要一直留在最上面
             const parent = this.node.parent;
@@ -3630,6 +3701,7 @@ export class LifeProtoScene extends Component {
             this.applyGround();
         }
         this.slotSeq = slot - 1;
+        this.pacer.resetAll(this.slotSeq);
         this.refreshTimeTint();
         this.recompute(true, false);
         this.refreshSignClosed();
@@ -3701,6 +3773,8 @@ export class LifeProtoScene extends Component {
         };
         step('social.dispose', () => this.social?.dispose());
         this.social = null;
+        step('slotSkip.destroy', () => { if (this.node.isValid) this.slotSkip?.destroy(); });
+        this.slotSkip = null;
         step('closeTalk', () => this.closeTalk());
         step('streetEncounter.close', () => this.streetEncounter?.close());
         step('passerbyTalk.dispose', () => this.passerbyTalk?.dispose());
