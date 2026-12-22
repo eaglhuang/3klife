@@ -15,6 +15,7 @@ import type { ShowScriptInput } from '../../core/world/SeasonShowStage';
 import { nationName } from './anim/WorldMapNationNames';
 import { applyCityOwnerChange, nationOfActor, parseCityOwnerOverrides, resolveCityOwners } from './anim/WorldMapCityOwners';
 import { historyLines, recordOwnerChange, type CityOwnerHistory } from '../../core/world/CityOwnerHistory';
+import { provinceFlipOf } from '../../core/world/OwnerChangeFx';
 import { exiledLordsOf } from '../../core/world/ExiledLords';
 import { tr } from './anim/WorldMapI18n';
 import { makeSampleJob } from './anim/WorldMapQaHook';
@@ -166,11 +167,18 @@ export class WorldMapEntry {
             const nation = this._nationByColor.get(m.color.toUpperCase());
             if (nation) provinceNation[m.provinceId] = nation;
         }
+        const nationColors = this._nationColors();
         const change = applyCityOwnerChange({
-            cities: this._geo.cities, provinceNation, nationColors: this._nationColors(),
+            cities: this._geo.cities, provinceNation, nationColors,
             overrides: this._cityOverrides, forced: this._cityForced,
         }, cityId, nationId);
         if (!change) return false;
+        if (change.provinceColorChanged) {
+            const before = resolveCityOwners(this._geo.cities, provinceNation, nationColors, this._cityOverrides, this._cityForced);
+            const pid = change.provinceId;
+            const flip = provinceFlipOf(pid, before.provinceColors[pid], change.provinceColors[pid], this._nationByColor);
+            if (flip) this._panel?.noteProvinceFlip(flip);
+        }
         this._cityForced = change.forced;
         this._ownerHistory = recordOwnerChange(this._ownerHistory, cityId, {
             season: this._seasonIndex, fromNation: change.fromNation, toNation: nationId,
