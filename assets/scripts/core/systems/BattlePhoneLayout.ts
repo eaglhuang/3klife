@@ -1,0 +1,166 @@
+// @spec-source → 手機戰場版面規格-1222（使用者 2026-12-22 核可示意圖）
+/**
+ * BattlePhoneLayout — 手機戰場版面（純函式，不依賴 cc）
+ *
+ * 單位是手機螢幕 px，左上角為原點；呼叫端用當下的縮放倍率換成設計單位。
+ * 只在畫面短邊小於 600 px 時使用；平板與電腦維持原版面。
+ *
+ * Unity 對照：像把 RectTransform 的 anchor 與 offset 集中寫在一個函式裡，轉向時整份重算。
+ */
+export interface PhoneRect { x: number; y: number; w: number; h: number }
+export interface PhoneInsets { left: number; right: number; top: number; bottom: number }
+
+/** 常駐元件；可點的至少 48x48、間隔至少 8 */
+export type PhoneHudId =
+    | 'status' | 'speed' | 'auto' | 'menu'
+    | 'tally0' | 'tally1' | 'tally2' | 'tally3'
+    | 'officer' | 'tactics' | 'duel' | 'ultimate' | 'endTurn' | 'home';
+
+export type PhoneMenuId = 'delegate' | 'log' | 'setting' | 'help' | 'exit';
+
+export interface BattlePhoneLayout {
+    orientation: 'landscape' | 'portrait';
+    buttons: Partial<Record<PhoneHudId, PhoneRect>>;
+    /** 不用點：血條那格、鼓舞條、提示訊息 */
+    bars: PhoneRect;
+    spBar: PhoneRect;
+    toast: PhoneRect;
+    /** 直拿時戰場可用的範圍；橫拿為整個畫面 */
+    board: PhoneRect;
+    menuPanel: PhoneRect;
+    menuItems: Record<PhoneMenuId, PhoneRect>;
+    officerPanel: PhoneRect;
+    officerFaces: PhoneRect[];
+    officerCasts: PhoneRect[];
+    officerClose: PhoneRect;
+    tutorial: PhoneRect;
+    tutorialNext: PhoneRect;
+    tutorialFold: PhoneRect;
+}
+
+export const PHONE_SHORT_SIDE_MAX = 600;
+export const PHONE_MIN_TOUCH = 48;
+export const PHONE_MIN_GAP = 8;
+/** 沒有瀏海時左右至少留的邊距 */
+const SIDE_MIN = 12;
+const OFFICER_COUNT = 4;
+
+const rect = (x: number, y: number, w: number, h: number): PhoneRect => ({ x, y, w, h });
+
+export function isPhoneBattleScreen(width: number, height: number): boolean {
+    const short = Math.min(width, height);
+    return short > 0 && short < PHONE_SHORT_SIDE_MAX;
+}
+
+function menuItemsOf(p: PhoneRect): Record<PhoneMenuId, PhoneRect> {
+    const cell = (col: number, row: number): PhoneRect => rect(p.x + 12 + col * 92, p.y + 10 + row * 68, 84, 60);
+    // 退出獨自放右下，與其他鈕隔一格，避免誤按
+    return { delegate: cell(0, 0), log: cell(1, 0), setting: cell(2, 0), help: cell(0, 1), exit: cell(2, 1) };
+}
+
+function tutorialOf(p: PhoneRect): Pick<BattlePhoneLayout, 'tutorial' | 'tutorialNext' | 'tutorialFold'> {
+    const foldX = p.x + p.w - 8 - 48;
+    return { tutorial: p, tutorialNext: rect(foldX - 8 - 84, p.y + 12, 84, 48), tutorialFold: rect(foldX, p.y + 12, 48, 48) };
+}
+
+const range = (n: number): number[] => Array.from({ length: n }, (_, i) => i);
+
+function landscape(w: number, h: number, inset: PhoneInsets): BattlePhoneLayout {
+    const l = Math.max(SIDE_MIN, inset.left);
+    const r = w - Math.max(SIDE_MIN, inset.right);
+    const t = inset.top;
+    const b = h - Math.max(SIDE_MIN, inset.bottom + 3);
+    const barsX = l + 144;
+    const bars = rect(barsX, t + 8, r - 172 - barsX, 48);
+    const toastW = Math.min(340, bars.w);
+    const officerPanel = rect(l + 74, b - 140, 408, 142);
+    const menuPanel = rect(r - 292, t + 64, 292, 148);
+    return {
+        orientation: 'landscape',
+        buttons: {
+            status: rect(l, t + 8, 132, 48),
+            speed: rect(r - 160, t + 8, 48, 48),
+            auto: rect(r - 104, t + 8, 48, 48),
+            menu: rect(r - 48, t + 8, 48, 48),
+            tally0: rect(l, t + 66, 66, 66),
+            tally1: rect(l, t + 140, 66, 66),
+            tally2: rect(l, t + 214, 66, 66),
+            tally3: rect(l, t + 288, 66, 66),
+            officer: rect(l + 88, b - 56, 56, 56),
+            tactics: rect(r - 124, b - 124, 58, 56),
+            duel: rect(r - 58, b - 124, 58, 56),
+            ultimate: rect(r - 216, b - 80, 80, 80),
+            endTurn: rect(r - 124, b - 56, 124, 56),
+        },
+        bars,
+        spBar: rect(r - 100, b - 144, 100, 16),
+        toast: rect(bars.x + (bars.w - toastW) / 2, t + 66, toastW, 30),
+        board: rect(0, 0, w, h),
+        menuPanel,
+        menuItems: menuItemsOf(menuPanel),
+        officerPanel,
+        officerFaces: range(OFFICER_COUNT).map((i) => rect(officerPanel.x + 22 + i * 84, officerPanel.y + 8, 56, 56)),
+        officerCasts: range(OFFICER_COUNT).map((i) => rect(officerPanel.x + 12 + i * 84, officerPanel.y + 86, 76, 48)),
+        officerClose: rect(officerPanel.x + 348, officerPanel.y + 12, 48, 48),
+        ...tutorialOf(rect(l + 74, t + 62, 300, 72)),
+    };
+}
+
+function portrait(w: number, h: number, inset: PhoneInsets): BattlePhoneLayout {
+    const l = Math.max(SIDE_MIN, inset.left);
+    const r = w - Math.max(SIDE_MIN, inset.right);
+    const span = r - l;
+    const t = inset.top;
+    const b = h - inset.bottom;
+    const boardTop = t + 112;
+    const officerY = b - 244;
+    const board = rect(0, boardTop, w, officerY - 7 - boardTop);
+    // 操作列：計謀 58、奧義 80 固定，其餘寬度分給出陣與結束回合
+    const gap = span >= 366 ? 12 : PHONE_MIN_GAP;
+    const rest = span - gap * 3 - 58 - 80;
+    const duelW = Math.round(rest * 0.416);
+    const ultX = l + 58 + gap;
+    const duelX = ultX + 80 + gap;
+    const endX = duelX + duelW + gap;
+    const cardW = (span - PHONE_MIN_GAP * 3) / 4;
+    const tally = (i: number): PhoneRect => rect(l + i * (cardW + PHONE_MIN_GAP), b - 180, cardW, 84);
+    const menuPanel = rect(r - 292, t + 60, 292, 148);
+    // 直拿放不下橫拿的 408 寬，關閉鈕改放上方標題列
+    const officerPanel = rect(l, officerY - 8 - 198, span, 198);
+    const castW = Math.min(76, (span - 16 - PHONE_MIN_GAP * (OFFICER_COUNT - 1)) / OFFICER_COUNT);
+    const step = (span - 16 - castW) / (OFFICER_COUNT - 1);
+    const toastW = Math.min(340, span);
+    return {
+        orientation: 'portrait',
+        buttons: {
+            status: rect(l, t + 4, span - 168, 48),
+            speed: rect(r - 160, t + 4, 48, 48),
+            auto: rect(r - 104, t + 4, 48, 48),
+            menu: rect(r - 48, t + 4, 48, 48),
+            tally0: tally(0), tally1: tally(1), tally2: tally(2), tally3: tally(3),
+            officer: rect(l, officerY, 56, 56),
+            tactics: rect(l, b - 72, 58, 60),
+            ultimate: rect(ultX, b - 84, 80, 80),
+            duel: rect(duelX, b - 72, duelW, 60),
+            endTurn: rect(endX, b - 72, r - endX, 60),
+            home: rect(r - 64, board.y + board.h - 53, 64, 48),
+        },
+        bars: rect(l, t + 60, span, 46),
+        spBar: rect(l + 68, b - 224, span - 68, 16),
+        toast: rect(l + (span - toastW) / 2, boardTop + 6, toastW, 30),
+        board,
+        menuPanel,
+        menuItems: menuItemsOf(menuPanel),
+        officerPanel,
+        officerFaces: range(OFFICER_COUNT).map((i) => rect(l + 8 + (castW - 56) / 2 + i * step, officerPanel.y + 64, 56, 56)),
+        officerCasts: range(OFFICER_COUNT).map((i) => rect(l + 8 + i * step, officerPanel.y + 142, castW, 48)),
+        officerClose: rect(r - 56, officerPanel.y + 8, 48, 48),
+        ...tutorialOf(rect(l, boardTop + 4, span, 72)),
+    };
+}
+
+/** 平板、電腦回 null（維持原版面） */
+export function battlePhoneLayout(width: number, height: number, inset: PhoneInsets): BattlePhoneLayout | null {
+    if (!isPhoneBattleScreen(width, height)) return null;
+    return width >= height ? landscape(width, height, inset) : portrait(width, height, inset);
+}
