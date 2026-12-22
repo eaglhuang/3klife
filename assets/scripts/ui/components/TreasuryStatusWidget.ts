@@ -1,13 +1,14 @@
 /**
  * TreasuryStatusWidget — 大廳府庫常駐小條（PROG-2-10838）：府庫黃金與下季預估薪水；點一下展開明細（稅入、發薪、欠薪名單）。
  *
+ * - 府庫還沒蓋、也沒有上季報告時整條不顯示（開局信件、選將、轉蛋畫面沒有東西蓋住它，會漏出一行無關提示）。
  * - 只顯示，不算數：數字來自 core/economy/PayrollStatusView（buildTreasurySummary），明細來自 formatSeasonPayrollNotices。
  * - 錨點：右上角，寬度隨文字量；展開時明細在摘要下方。
  * - 高度變動時透過 onHeightChanged 通知（欠薪徽章等掛在府庫條下方的元件據此下移，不被明細蓋住）。
  * - 文字全走 i18n。
  */
 import { _decorator, Color, Component, Graphics, Label, Layers, Node, UITransform, Widget } from 'cc';
-import type { TreasurySummaryView } from '../../core/economy/PayrollStatusView';
+import { treasuryBarVisible, type TreasurySummaryView } from '../../core/economy/PayrollStatusView';
 import { services } from '../../core/managers/ServiceLoader';
 
 const { ccclass } = _decorator;
@@ -112,6 +113,7 @@ export class TreasuryStatusWidget extends Component {
         if (!this.summaryLabel || !this.detailLabel || !this.panel) return;
         const t = (key: string, ...args: string[]): string => services().i18n.t(key, ...args);
         const view = this.view;
+        this.node.active = treasuryBarVisible(view, this.detailLines);
         if (!view) {
             this.summaryLabel.string = t('ui.treasury.not_built');
             this.summaryLabel.color = NORMAL_COLOR;
