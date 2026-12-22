@@ -1,4 +1,4 @@
-import { Color, Graphics, Node, UITransform, Vec3, Widget } from 'cc';
+import { Color, Graphics, Label, Node, UITransform, Vec3, Widget } from 'cc';
 import type { UITemplateBinder } from './UITemplateBinder';
 /** 讓邊緣目標的箭頭仍留在可見範圍，不改變真實目標框。 */
 export function tutorialPointerPlacement(x: number, y: number, targetHeight: number, labelWidth: number,
@@ -6,6 +6,10 @@ export function tutorialPointerPlacement(x: number, y: number, targetHeight: num
     const half = labelWidth / 2;
     const center = Math.max(viewportLeft + half + 8, Math.min(viewportRight - half - 8, x));
     return { above: y - targetHeight / 2 - 44 < viewportBottom + 8, offsetX: center - x };
+}
+/** 提示字的框寬：貼著字，框才會置中在目標上（框太寬時，靠邊的目標會把整個框推走，字就指到別的東西） */
+export function tutorialPointerWidth(text: string, fontSize: number, maxWidth: number): number {
+    return Math.max(0, Math.min(maxWidth, Math.ceil(text.length * fontSize * 1.1) + 16));
 }
 /** 圓鈕用圓圈提示：收起四邊框線，改在子節點畫金色圓環（方框套圓鈕看起來像除錯框） */
 export function ringTutorialHighlight(frame: Node | null): void {
@@ -58,7 +62,9 @@ export function placeTutorialTarget(binder: UITemplateBinder | null, target: Nod
     const pointerTransform = pointer?.getComponent(UITransform);
     const pointerWidget = pointer?.getComponent(Widget);
     if (pointerTransform && pointerWidget) {
-        const width = Math.min(600, Math.max(0, parent.width - 16));
+        const label = binder?.getLabel('tutorialPointer');
+        const width = tutorialPointerWidth(label?.string ?? '', label?.fontSize ?? 32, Math.min(600, Math.max(0, parent.width - 16)));
+        if (label) label.horizontalAlign = Label.HorizontalAlign.CENTER;
         pointerTransform.setContentSize(width, 40);
         const pos = tutorialPointerPlacement(frame.position.x, frame.position.y, transform.height, width,
             -parent.width * parent.anchorX, parent.width * (1 - parent.anchorX), -parent.height * parent.anchorY);
@@ -66,7 +72,6 @@ export function placeTutorialTarget(binder: UITemplateBinder | null, target: Nod
         pointerWidget.isAlignTop = pos.above;
         pointerWidget.top = pointerWidget.bottom = -44;
         pointerWidget.horizontalCenter = pos.offsetX;
-        const label = binder?.getLabel('tutorialPointer');
         if (label) label.string = label.string.replace(/[▲▼]/, pos.above ? '▼' : '▲');
     }
     for (const child of frame.children) child.getComponent(Widget)?.updateAlignment();

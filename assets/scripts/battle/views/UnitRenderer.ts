@@ -91,6 +91,7 @@ import { CastJuiceFx } from "./CastJuiceFx";
 import { loadJuicePrefs, loadReduceMotionPref } from "../../core/systems/BattleSettingsView";
 import { deathFadeSec, hitPushPx } from "../shared/ReduceMotionGate";
 import { BATTLE_VISUAL_TIMING, hitScaleNeighborDepth, planHitFeedback, planMoveSegment } from "./BattlePresentationTiming";
+import { ATTACKER_CUE_DOWN_SEC, ATTACKER_CUE_TOTAL_SEC, ATTACKER_CUE_UP_SEC, AttackerCueScaler } from "../shared/AttackerCueScale";
 import { BuffGainEffectPool } from "./effects/BuffGainEffectPool";
 import { compactStatText, statBonusTone, statWithBonusText, type StatBonusTone } from "../shared/StatBonusText";
 import {
@@ -416,6 +417,9 @@ export class UnitRenderer extends Component {
   /** 部隊框錯開（PROG-2-9440）：每幀重用的輸入陣列、各單位最後受擊時間（戰場時鐘） */
   private readonly badgeEntriesBuf: StackBadgeEntry[] = [];
   private readonly lastHitAt = new Map<string, number>();
+  /** 攻擊者閃光的基準與計數（PROG-2-12497 後續：連續出手不逐次放大）；與 attackCueTweens 配對使用。 */
+  private readonly attackCueScaler = new AttackerCueScaler();
+  private readonly attackCueTweens = new WeakMap<Node, Tween<Node>>();
   private badgeClock = 0;
   private unsubVitality: (() => void) | null = null;
   /** 腳下光環節點池（PROG-2-9399），第一次需要時才建立 */
@@ -1135,9 +1139,17 @@ export class UnitRenderer extends Component {
     if (!aView?.worldNode?.isValid || !dView?.worldNode?.isValid) return;
     const vis = aView.visualNode;
     if (vis?.isValid) {
-      const base = vis.scale.clone();
-      const peak = new Vec3(base.x * 1.12, base.y * 1.12, base.z);
-      tween(vis).to(0.07, { scale: peak }).to(0.12, { scale: base }).start();
+      // 基準取原始 scale：閃光進行中再次出手時停掉舊閃光、沿用原始值，不以中途值當基準
+      const start = this.attackCueScaler.begin(vis, { x: vis.scale.x, y: vis.scale.y, z: vis.scale.z });
+      if (start.stopPrevious) {
+        this.attackCueTweens.get(vis)?.stop();
+        vis.setScale(start.base.x, start.base.y, start.base.z);
+      }
+      const peak = new Vec3(start.peak.x, start.peak.y, start.peak.z);
+      const base = new Vec3(start.base.x, start.base.y, start.base.z);
+      const cue = tween(vis).to(ATTACKER_CUE_UP_SEC, { scale: peak }).to(ATTACKER_CUE_DOWN_SEC, { scale: base }).start();
+      this.attackCueTweens.set(vis, cue);
+      this.scheduler.schedule(ATTACKER_CUE_TOTAL_SEC * 1000, () => this.attackCueScaler.end(vis, start.token));
     }
     const parent = aView.worldNode.parent;
     if (!parent) return;
