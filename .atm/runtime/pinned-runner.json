@@ -5,11 +5,11 @@
   "command": "node atm.mjs next --json",
   "status": "replaced",
   "sourceKind": "internal-build-sync",
-  "sourcePath": "C:\\Users\\User\\AppData\\Local\\Temp\\claude\\51b98266c618bdf2\\eb4f6a73-d83d-4304-a8dc-eeed395fafd6\\scratchpad\\atm-0.1.44.mjs",
-  "sha256": "d0aa744a22ebbfc0691a7488c52e7b3941760ceb1fc7c2e1b9e5c767e0930d08",
-  "existingSha256": "5e197760d525b3617af63759f4b9d24e05e1133dc7d52c5368a0874d39ed9202",
-  "sizeBytes": 5392715,
-  "frameworkVersion": "0.0.0",
-  "sourceCommit": "8b3c4ee4bab226bad3754c399c4c2af5205a8b23",
-  "generatedAt": "2026-12-11T20:53:10.869Z"
+  "sourcePath": "C:\\Users\\User\\AppData\\Local\\Temp\\claude\\51b98266c618bdf2\\eb4f6a73-d83d-4304-a8dc-eeed395fafd6\\scratchpad\\sync-build\\atm.mjs",
+  "sha256": "6d3e017b05dfaf740d8557a3ac55e1200720facd5622709f05f9bc9dcb3238fd",
+  "existingSha256": "d0aa744a22ebbfc0691a7488c52e7b3941760ceb1fc7c2e1b9e5c767e0930d08",
+  "sizeBytes": 5607472,
+  "frameworkVersion": "0.1.45",
+  "sourceCommit": "17b41b57da32ed6aad694de4cbe164163f8eb902",
+  "generatedAt": "2026-12-22T10:04:15.614Z"
 }
