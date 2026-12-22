@@ -161,6 +161,43 @@ export function createLifeSkillPlayGroup5Suite(): TestSuite {
         assert.equals('fail', idle.result()!.outcome, '閒置失敗');
     });
 
+    suite.test('推拿：手掌中心對到痠痛點中心時可以按；快喊痛前手掌會變紅', () => {
+        const inst = mk('massage', 'mas-align');
+        const art = findSkillPlay('massage')!.def.art;
+        const center = (id: string): number => { const a = art.find((x) => x.id === id)!; return a.fx + a.fw / 2 + part(inst, id).dx!; };
+        inst.press('stroke', true);
+        for (let k = 0; k < 2000 && center('palm') < center('s0'); k++) inst.tick(0.02);
+        inst.press('stroke', false);
+        inst.press('press', true);
+        step(inst, 0.5);
+        assert.isTrue(part(inst, 's0').value! > 0, '看起來對準就按得到');
+        assert.equals('none', part(inst, 'palm').tint, '剛按還沒變色');
+        step(inst, 0.5);
+        assert.equals('hot', part(inst, 'palm').tint, '快喊痛前先變紅');
+        assert.equals('0', inst.view().statusArgs[2], '變紅時還沒喊痛');
+    });
+
+    suite.test('推拿、釣魚：不看畫面亂點，過關不到兩成', () => {
+        for (const id of ['massage', 'fishing']) {
+            const rng = makeRng(`${id}-spam`);
+            const cs = findSkillPlay(id)!.def.controls;
+            let pass = 0;
+            for (let k = 0; k < 300; k++) {
+                const inst = mk(id, `${id}-spam-${k}`);
+                const held: Record<string, boolean> = {};
+                for (let n = 0; n < 2100 && !inst.finished(); n++) {
+                    if (n % 15 === 0) {
+                        const c = cs[Math.floor(rng() * cs.length)];
+                        if (c.kind === 'hold') { held[c.id] = !held[c.id]; inst.press(c.id, held[c.id]); } else inst.press(c.id, true);
+                    }
+                    inst.tick(0.02);
+                }
+                if (inst.result()?.outcome !== 'fail') pass += 1;
+            }
+            assert.isTrue(pass <= 60, `${id} 亂點 300 局過關 ${pass} 局`);
+        }
+    });
+
     suite.test('採買：籃子裝滿最佳組合後成交即成功；不裝直接成交失敗', () => {
         const seed = 'trade-a';
         let solved = false;

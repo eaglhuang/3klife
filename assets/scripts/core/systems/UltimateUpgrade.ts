@@ -5,7 +5,7 @@
  * 規則：
  *   - 重複抽到同一武將時，本次之前已解鎖的奧義欄位升 1 級；本次新解鎖的欄位從 Lv 1 開始。
  *   - 未解鎖欄位等級為 0；已解鎖但存檔缺等級的欄位視為 Lv 1。
- *   - 奧義圖鑑列出所有已解鎖的奧義，解鎖與否以轉數判定，不信任存檔的 isUnlocked 旗標。
+ *   - 奧義圖鑑列出所有已解鎖的奧義，解鎖與否與戰場同一條規則（轉數夠，或學府提前送）。
  *
  * 暫定：
  *   - 升級上限規格未寫，本卡不設上限；傷害係數 1 + Lv × 0.15 照 UltimateDamage。
@@ -19,7 +19,7 @@ import { isUltimateSlotUnlocked } from './UltimateSlotUnlock';
 
 /** 單一奧義欄位目前的等級；未解鎖為 0，已解鎖缺欄位為 1 */
 export function ultimateLevelOf(
-    slot: Pick<GeneralUltimateSlotConfig, 'unlockReincarnation' | 'ultLevel'>,
+    slot: Pick<GeneralUltimateSlotConfig, 'unlockReincarnation' | 'isUnlocked' | 'ultLevel'>,
     rebirthCount: number | undefined,
 ): number {
     if (!isUltimateSlotUnlocked(slot, rebirthCount)) return 0;

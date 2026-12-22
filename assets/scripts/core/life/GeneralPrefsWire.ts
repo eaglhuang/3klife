@@ -63,6 +63,18 @@ export function effectiveChronotype(
     return profileChronotype;
 }
 
+/**
+ * 精力結算用的作息（drainMulBySlot 只有 day／night 兩張表）：有效作息是 night 才算晚出，early 與 day 都算日間。
+ * 與 effectiveChronotype 同一來源，丟到店家、挑場所、精力結算三處判斷一致。
+ */
+export function energyChronotypeOf(
+    table: GeneralPrefsTable | null | undefined,
+    generalId: string,
+    profileChronotype: 'day' | 'night',
+): 'day' | 'night' {
+    return effectiveChronotype(table, generalId, profileChronotype) === 'night' ? 'night' : 'day';
+}
+
 /** 早出晚歸：早上（時段 1、2）加重，傍晚到晚上照常不縮（晚歸）。 */
 export const EARLY_SLOT_FIT: Readonly<Record<string, number>> = {
     '1': 1.3, '2': 1.15, '3': 1, '4': 1, '5': 1.05, '6': 1, '7': 1,

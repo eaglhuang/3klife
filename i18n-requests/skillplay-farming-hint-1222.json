@@ -1,0 +1,33 @@
+{
+  "task": "PROG-2-12013",
+  "requests": [
+    {
+      "key": "life.play.farming.hint3",
+      "zhTW": "從秧把拖一株秧苗，放進移動田格的正中央。放歪、或放到種過的格子算失誤。八格種滿就完成。",
+      "screen": "life",
+      "maxWidth": 60,
+      "note": "生活技能玩法 farming 拖曳改版的操作說明，取代舊鍵 hint2。"
+    },
+    {
+      "key": "life.play.farming.twist2.rain",
+      "zhTW": "今天下雨，田走得慢，好插",
+      "screen": "life",
+      "maxWidth": 30,
+      "note": "生活技能玩法 farming 拖曳改版的天氣說明，取代舊鍵 twist。"
+    },
+    {
+      "key": "life.play.farming.twist2.normal",
+      "zhTW": "今天天氣平常，看準田格再放手",
+      "screen": "life",
+      "maxWidth": 30,
+      "note": "生活技能玩法 farming 拖曳改版的天氣說明，取代舊鍵 twist。"
+    },
+    {
+      "key": "life.play.farming.twist2.dry",
+      "zhTW": "今天大旱，田走得快，要對得更準",
+      "screen": "life",
+      "maxWidth": 30,
+      "note": "生活技能玩法 farming 拖曳改版的天氣說明，取代舊鍵 twist。"
+    }
+  ]
+}

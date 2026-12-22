@@ -41,6 +41,7 @@ import {
     tallyColumnStackHeight,
     tallyColumnWidth,
     tallyRarityRightInset,
+    tallyShortBadgeWidth,
     TALLY_GRAIN_COST_RGBA,
 } from '../assets/scripts/core/systems/TallyPanelLayout';
 import { CARD_TAP_MAX_MOVE, isCardTap } from '../assets/scripts/ui/components/DeployDragDebug';
@@ -245,15 +246,25 @@ export function createTallyPanelUiSuite(): TestSuite {
     suite.test('缺口徽章：缺兵顯示兵缺口數字，缺糧顯示糧缺口，兩者皆缺兵優先，夠付不顯示', () => {
         const troops = describeDeployShortfall(stateWith({ poolCurrent: 0 }), { troopType: 'infantry' });
         assert.equals('troops', tallyShortBadgeOf(troops, t)!.kind);
-        assert.equals(formatGapShort(troops.troops.gap), tallyShortBadgeOf(troops, t)!.text);
+        assert.equals('缺 ' + formatGapShort(troops.troops.gap), tallyShortBadgeOf(troops, t)!.text);
         const food = describeDeployShortfall(stateWith({ food: 0 }), { troopType: 'infantry' });
         assert.equals('food', tallyShortBadgeOf(food, t)!.kind);
-        assert.equals(String(food.food.gap), tallyShortBadgeOf(food, t)!.text);
+        assert.equals('缺 ' + String(food.food.gap), tallyShortBadgeOf(food, t)!.text);
         const both = describeDeployShortfall(stateWith({ poolCurrent: 0, food: 0 }), { troopType: 'infantry' });
         assert.equals('troops', tallyShortBadgeOf(both, t)!.kind);
         const ok = describeDeployShortfall(stateWith({}), { troopType: 'infantry' });
         assert.equals(null, tallyShortBadgeOf(ok, t));
         assert.equals(null, tallyShortBadgeOf(null, t));
+    });
+
+    suite.test('缺口徽章：數字前綴「缺」，場上已滿仍只顯示單字，膠囊寬度依文字且不小於高度', () => {
+        const sf = describeDeployShortfall(stateWith({ poolCurrent: 0 }), { troopType: 'infantry' });
+        sf.troops.gap = 860;
+        assert.equals('缺 860', tallyShortBadgeOf(sf, t)!.text);
+        assert.equals('滿', tallyShortBadgeOf({ troops: { need: 0, have: 0, gap: 0 }, food: { need: 0, have: 0, gap: 0 }, fieldFull: true, kind: 'field' }, t)!.text);
+        assert.isTrue(tallyShortBadgeWidth('缺 1', 26) >= 26);
+        assert.isTrue(tallyShortBadgeWidth('缺 860', 26) > tallyShortBadgeWidth('缺 1', 26));
+        assert.isTrue(tallyShortBadgeWidth('缺 1.2k', 26) >= tallyShortBadgeWidth('缺 860', 26));
     });
 
     suite.test('缺口徽章：場上已滿用單字、大數字縮成 k', () => {
@@ -266,11 +277,14 @@ export function createTallyPanelUiSuite(): TestSuite {
     });
 
     suite.test('缺口徽章：顯示時品階字右側內縮讓出徽章，不顯示回到版面預設 12', () => {
-        assert.equals(12, tallyRarityRightInset(26, false));
+        assert.equals(12, tallyRarityRightInset(26, false, 26));
         // 徽章右緣內側 = 26 - 26/4 = 19.5，再留 4
-        assert.equals(23.5, tallyRarityRightInset(26, true));
+        assert.equals(23.5, tallyRarityRightInset(26, true, 26));
+        // 膠囊變寬：右側內縮隨寬度增加，品階字讓出整段膠囊
+        assert.equals(53.5, tallyRarityRightInset(56, true, 26));
         const src = fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/components/TigerTallyComposite.ts'), 'utf8');
-        assert.contains(src, 'tallyRarityRightInset(SHORT_BADGE_SIZE, info !== null)');
+        assert.contains(src, 'tallyRarityRightInset(badgeW, info !== null, SHORT_BADGE_SIZE)');
+        assert.contains(src, 'g.roundRect(-badgeW / 2, -SHORT_BADGE_SIZE / 2, badgeW, SHORT_BADGE_SIZE, SHORT_BADGE_SIZE / 2)');
     });
 
     suite.test('糧耗字色：規格鮮黃高亮（RGBA 255,226,92），缺糧仍改紅', () => {

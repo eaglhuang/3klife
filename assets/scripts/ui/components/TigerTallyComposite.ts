@@ -53,7 +53,7 @@ import {
 import { placeTallyPeek, type TallyPeekBounds } from '../../core/systems/TallyPeekLayout';
 import { buildTallyPeek, tallyEffectText, tallyShortBadgeOf } from '../../core/systems/TallyCardPeek';
 import { setNeedDeployHintPeekSuppressed } from './NeedDeployHintComposite';
-import { TALLY_COLUMN_MAX_WIDTH, TALLY_COLUMN_MIN_WIDTH, TALLY_GRAIN_COST_RGBA, tallyCardHeightFor, tallyRarityRightInset } from '../../core/systems/TallyPanelLayout';
+import { TALLY_COLUMN_MAX_WIDTH, TALLY_COLUMN_MIN_WIDTH, TALLY_GRAIN_COST_RGBA, tallyCardHeightFor, tallyRarityRightInset, tallyShortBadgeWidth } from '../../core/systems/TallyPanelLayout';
 
 const { ccclass } = _decorator;
 
@@ -103,8 +103,8 @@ const PEEK_SLIDE_SEC = 0.3;
 const PEEK_SLIDE_DIST = 24;
 /** Selected 浮起／放回的 tween 秒數 */
 const FLOAT_SEC = 0.08;
-/** 狀態小標：第一枚右緣與卡右緣的距離，留給右上角的稀有度字樣（PROG-2-10583） */
-const STATE_TAG_RARITY_INSET = 38;
+/** 狀態小標：第一枚右緣與卡右緣的距離，留給右上角的稀有度字樣（品階字佔右側 12～60，PROG-2-10583） */
+const STATE_TAG_RARITY_INSET = 66;
 /** 狀態小標最多同時顯示幾枚（第三列起會壓到共鳴字樣） */
 const STATE_TAG_MAX_SHOWN = 2;
 /** 卡圖當背景層的基礎暗化（乘色），讓前景文字讀得清楚 */
@@ -205,6 +205,8 @@ export class TigerTallyComposite extends CompositePanel {
         this._flashTween = null;
         this._rainbowSlots.clear();
         this._syncRainbowTimer();
+        // 與 mount 成對解除視窗尺寸監聽
+        view.off('canvas-resize', this._onCanvasResize, this);
         this.unmount();
         this._isMounted = false;
     }
@@ -231,6 +233,9 @@ export class TigerTallyComposite extends CompositePanel {
             this._isMounted = true;
             // 版面（spec）在 buildScreen 之後才寫入卡片高度，掛載完成後要再撐一次觸控下限（PROG-2-10474）
             for (const card of this._cardNodes) this._enforceCardTouchMin(card);
+            // 轉向後版面會覆寫卡片高度，監聽視窗尺寸變動重排（不可重複註冊）
+            view.off('canvas-resize', this._onCanvasResize, this);
+            view.on('canvas-resize', this._onCanvasResize, this);
             // 診斷：mount 完成後記錄位置資訊
             const root = this.node.children[0];
             if (root) {
@@ -241,6 +246,17 @@ export class TigerTallyComposite extends CompositePanel {
             this._isMounted = true;
         }
     }
+
+    /** 視窗尺寸變動（轉向）：版面 Widget 下一拍才對齊，延後 0 秒再重排卡面（PROG-2-10474） */
+    private _onCanvasResize(): void {
+        this.unschedule(this._runCanvasResize);
+        this.scheduleOnce(this._runCanvasResize, 0);
+    }
+
+    private readonly _runCanvasResize = (): void => {
+        if (!this.isValid || !this._isMounted) return;
+        this._populateCards();
+    };
 
     public setCards(cards: TallyCardData[]): void {
         this._cards = cards;
@@ -539,10 +555,11 @@ export class TigerTallyComposite extends CompositePanel {
         const name = `ShortBadge${slot}`;
         let badge = cardNode.getChildByName(name);
         const info = tallyShortBadgeOf(status, tallyText);
-        // 徽章探出右上角時，品階字右側讓出徽章寬，避免蓋住 R／SR／SSR／UR（PROG-2-10881 後的版面修正）
+        // 膠囊寬度依文字而定；品階字右側讓出實際徽章寬度（PROG-2-10881 後的版面修正，PROG-2-12691 改膠囊）
+        const badgeW = info ? tallyShortBadgeWidth(info.text, SHORT_BADGE_SIZE) : SHORT_BADGE_SIZE;
         const rarityWidget = this._slotNode(`RarityLabel${slot}`)?.getComponent(Widget) ?? null;
         if (rarityWidget) {
-            rarityWidget.right = tallyRarityRightInset(SHORT_BADGE_SIZE, info !== null);
+            rarityWidget.right = tallyRarityRightInset(badgeW, info !== null, SHORT_BADGE_SIZE);
             rarityWidget.updateAlignment();
         }
         if (!info) {
@@ -560,7 +577,7 @@ export class TigerTallyComposite extends CompositePanel {
             widget.right = -SHORT_BADGE_SIZE / 4;
             const textNode = new Node('Text');
             textNode.layer = cardNode.layer;
-            textNode.addComponent(UITransform).setContentSize(SHORT_BADGE_SIZE + 12, SHORT_BADGE_SIZE);
+            textNode.addComponent(UITransform);
             const label = textNode.addComponent(Label);
             label.fontSize = 15;
             label.lineHeight = 18;
@@ -571,16 +588,21 @@ export class TigerTallyComposite extends CompositePanel {
             label.verticalAlign = Label.VerticalAlign.CENTER;
             badge.addChild(textNode);
             cardNode.addChild(badge);
-            redrawIfDrawKeyChanged(_drawKeys, badge.getComponent(Graphics)!, 'badge', (g) => {
-                g.fillColor = SHORT_BADGE_FILL;
-                g.strokeColor = SHORT_BADGE_STROKE;
-                g.lineWidth = 2;
-                g.circle(0, 0, SHORT_BADGE_SIZE / 2);
-                g.fill();
-                g.stroke();
-            });
         }
-        const label = badge.getChildByName('Text')?.getComponent(Label);
+        // 膠囊：寬度隨文字變，高度不變；幾何鍵（寬）沒變就不重畫
+        badge.getComponent(UITransform)!.setContentSize(badgeW, SHORT_BADGE_SIZE);
+        const textNode = badge.getChildByName('Text');
+        textNode?.getComponent(UITransform)?.setContentSize(badgeW, SHORT_BADGE_SIZE);
+        redrawIfDrawKeyChanged(_drawKeys, badge.getComponent(Graphics)!, `capsule${badgeW}`, (g) => {
+            g.fillColor = SHORT_BADGE_FILL;
+            g.strokeColor = SHORT_BADGE_STROKE;
+            g.lineWidth = 2;
+            g.roundRect(-badgeW / 2, -SHORT_BADGE_SIZE / 2, badgeW, SHORT_BADGE_SIZE, SHORT_BADGE_SIZE / 2);
+            g.fill();
+            g.stroke();
+        });
+        badge.getComponent(Widget)?.updateAlignment();
+        const label = textNode?.getComponent(Label);
         if (label) label.string = info.text;
         badge.active = true;
         badge.setSiblingIndex(cardNode.children.length - 1);
@@ -1094,6 +1116,8 @@ export class TigerTallyComposite extends CompositePanel {
     private _enforceCardTouchMin(cardNode: Node): void {
         const ui = cardNode.getComponent(UITransform);
         if (!ui) return;
+        // 先讓版面 Widget 還原寬度，再以它為基準撐觸控下限；否則連續轉向會越撐越大（冪等）
+        cardNode.getComponent(Widget)?.updateAlignment();
         const frame = view.getFrameSize();
         const design = view.getDesignResolutionSize();
         const fixedWidth = pickResolutionPolicy(frame.width, frame.height, design.width, design.height) === ResolutionPolicy.FIXED_WIDTH;
@@ -1102,7 +1126,14 @@ export class TigerTallyComposite extends CompositePanel {
         const w = Math.min(Math.max(ui.width, TALLY_COLUMN_MIN_WIDTH), TALLY_COLUMN_MAX_WIDTH);
         const h = tallyCardHeightFor(w);
         // 熱區下限 48 螢幕 px（PROG-2-11210，統一戰場小螢幕門檻）
-        ui.setContentSize(enforceTouchMinDesign(w, scale, BATTLE_HIT_MIN_PX), enforceTouchMinDesign(h, scale, BATTLE_HIT_MIN_PX));
+        const nextW = enforceTouchMinDesign(w, scale, BATTLE_HIT_MIN_PX);
+        const nextH = enforceTouchMinDesign(h, scale, BATTLE_HIT_MIN_PX);
+        if (Math.abs(ui.width - nextW) < 0.5 && Math.abs(ui.height - nextH) < 0.5) return;
+        ui.setContentSize(nextW, nextH);
+        // 卡內圖文的 Widget 不會每幀重算；卡片尺寸一變就要重新對齊，否則名稱、星星、卡圖會與框錯開
+        for (const childWidget of cardNode.getComponentsInChildren(Widget)) {
+            if (childWidget.node !== cardNode) childWidget.updateAlignment();
+        }
     }
 
     private _fitToCard(cardNode: Node, node: Node, theme: TallyCardTheme, scaled: boolean, extra = 1): void {

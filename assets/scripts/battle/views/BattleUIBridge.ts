@@ -22,7 +22,7 @@ import { type LineTranslate, fillTemplate } from '../../core/systems/LineTransla
 import { BATTLE_AFTERMATH_TUNING, formatAftermathLines } from '../../core/systems/BattleAftermath';
 import type { BattleRecordResult } from '../../core/managers/GameSession';
 import { aptitudeToastPayload } from '../../core/systems/AptitudeDialogue';
-import { setBattlePaused, setBattleTimeScale, setEnemyTurnPlayback } from '../../core/systems/BattleTimeScale';
+import { isEnemyTurnPlaybackActive, setBattlePaused, setBattleTimeScale, setEnemyTurnPlayback } from '../../core/systems/BattleTimeScale';
 import { UltCutinDirector } from './UltCutinDirector';
 import { DuelSkipButton, duelPlaybackPlan } from './DuelSkipButton';
 import { clearPendingComboUltimate, takePendingComboUltimate } from '../shared/ComboCutinCap';
@@ -99,7 +99,7 @@ import { resolveBattleSkillProfile } from '../skills/BattleSkillProfiles';
 import { GeneralUnit } from '../../core/models/GeneralUnit';
 import { BattleController } from '../controllers/BattleController';
 import { playTurnBannerOn } from './TurnBannerPresenter';
-import { BATTLE_RESULT_BEAT, battleResultBannerOf, shouldHoldBeforeResult, type BannerTranslate } from '../shared/BattleResultBeat';
+import { BATTLE_RESULT_BEAT, FINAL_BLOW_WAIT, battleResultBannerOf, shouldHoldBeforeResult, shouldPlayOutFinalBlow, type BannerTranslate } from '../shared/BattleResultBeat';
 import type { BattleResult } from '../BattleTypes';
 import { BattleSpecialActionTracker, specialActionDisplayName, toUnitHitObservation, type UnitDamagedPayload } from '../../core/systems/BattleSpecialActions';
 import { strategistHudViewOf } from '../shared/StrategistHudView';
@@ -431,6 +431,10 @@ export class BattleUIBridge {
   /** 戰場世代：離場或再戰就加一，演出的非同步收尾發現世代不同就不再動作 */
   private _battleEpoch = 0;
   private _pendingResultShow: (() => void) | null = null;
+  /** 敵方回合分勝負後等最後一擊演出播完（@spec A3）：待結算的結束資料、輪詢計時器、等待起點（Date.now） */
+  private _finalBlowPending: { result: string; retreated?: boolean; timeUp?: boolean; cause?: string; timeUpVerdict?: TimeUpVerdict } | null = null;
+  private _finalBlowTimer: ReturnType<typeof setTimeout> | null = null;
+  private _finalBlowStartedAt = 0;
   private readonly skillBanner = new SkillNameBanner(() => {
     const hud = this.ctx.hud?.node;
     return hud?.isValid ? (hud.parent?.isValid ? hud.parent : hud) : null;
@@ -775,6 +779,8 @@ export class BattleUIBridge {
   }
 
   public unsubscribeEvents(): void {
+    // 離開戰場時最後一擊還在等：先補做戰後結算（寫名冊與獎勵），跳過遺言與援兵演出（@spec A3）
+    this._flushFinalBlowWait(true);
     this._settleOnLeave();
     // 離開戰場時勝敗停頓還沒走完：不再開結算窗（PROG-2-9427）
     this._cancelResultBeat();
@@ -1000,7 +1006,15 @@ export class BattleUIBridge {
     const c = this.ctx;
     const state = c.ctrl?.state;
     if (!state) return '';
-    const hudInput = strategistHudInputOf(state, this._loadoutGaps, services().session.intel, hlTranslate);
+    // 軍師 HUD 的參謀官取出征編制（PROG-2-12691）：沒派、取不到或丟錯都當未派（顯示「未派軍師」）
+    let sortieStrategist: { name: string; int: number } | null = null;
+    try {
+      const staff = c.pg ? services().session.getSortieSupportSummary(c.pg.id).strategist : null;
+      if (staff) sortieStrategist = { name: battleGeneralDisplayName(staff.id, staff.name, hlTranslate), int: staff.int ?? staff.stats?.int ?? 0 };
+    } catch {
+      sortieStrategist = null;
+    }
+    const hudInput = strategistHudInputOf(state, this._loadoutGaps, services().session.intel, hlTranslate, sortieStrategist);
     const view = strategistHudViewOf(hudInput, state.wisdomMeter, hlTranslate);
     c.strategistHud?.setView(view);
     this._syncSupportRow(hudInput.environmentBonus ?? '');
@@ -2144,6 +2158,8 @@ export class BattleUIBridge {
     const state = this.ctx.ctrl?.state;
     if (!state) return;
     if (state.battleEndAnnounced) {
+      // 等待最後一擊中按撤退：立即結算（@spec A3）
+      if (this._flushFinalBlowWait()) return;
       const popup = this.ctx.resultPopup;
       // 勝敗停頓中按撤退：直接把結算窗開出來，不再等（PROG-2-9427）
       if (this._flushResultBeat()) return;
@@ -2189,8 +2205,25 @@ export class BattleUIBridge {
     }, FIELD_AUTO_BATTLE_JOURNAL[kind], pgId ? [pgId] : []);
   }
 
+  /**
+   * 分出勝負的入口（@spec A3，使用者 2026-12-22 裁定）：敵方回合內分勝負，先把最後一擊的演出播完再結算。
+   * 以前這裡立刻清空演出佇列，最後一擊玩家看不到。玩家撤退、極速決戰／略過（cause 'auto'）照舊立即結算。
+   */
   private _onBattleEnded(data: { result: string; retreated?: boolean; timeUp?: boolean; cause?: string; timeUpVerdict?: TimeUpVerdict }): void {
     this._hideTileBuffInfo();
+    if (!this.duelCapture) {
+      const c = this.ctx;
+      const draining = c.isDrainingCombatVisual || c.combatVisualQueue.length > 0;
+      if (shouldPlayOutFinalBlow(data, { enemyTurn: isEnemyTurnPlaybackActive(), draining })) {
+        this._beginFinalBlowWait(data);
+        return;
+      }
+    }
+    this._continueBattleEnded(data);
+  }
+
+  /** 最後一擊演出收尾後的結算流程（援兵改判、敵將遺言、結算窗）；由 _onBattleEnded 或最後一擊等待結束呼叫 */
+  private _continueBattleEnded(data: { result: string; retreated?: boolean; timeUp?: boolean; cause?: string; timeUpVerdict?: TimeUpVerdict }): void {
     // 新手首敗援兵（PROG-2-10408）：先播約 12 秒演出，結算改判為勝；不符合條件或失敗時照一般結算
     if (!this.duelCapture) {
       const reinforced = this._beginFirstDefeatReinforcement(data);
@@ -2206,6 +2239,52 @@ export class BattleUIBridge {
       }
     }
     this._presentBattleEnded(data, null);
+  }
+
+  /**
+   * 敵方回合分勝負：等最後一擊演出播完（佇列清空）再結算；超過 FINAL_BLOW_WAIT.maxMs 一定結算（@spec A3）。
+   * 用 setTimeout 不用 scene.scheduleOnce，因為戰場暫停時 scheduleOnce 不會走。
+   */
+  private _beginFinalBlowWait(data: { result: string; retreated?: boolean; timeUp?: boolean; cause?: string; timeUpVerdict?: TimeUpVerdict }): void {
+    const c = this.ctx;
+    this._finalBlowPending = data;
+    // 擋住 TurnFlowManager 繼續跑敵方收尾與切回我方回合（finalizeAdvance 看這個旗標）
+    c.isAdvancingTurn = false;
+    // 等待期間不能再部署
+    if (c.deployRuntime) c.deployRuntime.node.active = false;
+    this._finalBlowStartedAt = Date.now();
+    const poll = (): void => {
+      this._finalBlowTimer = null;
+      if (this._finalBlowPending !== data) return;
+      const draining = c.isDrainingCombatVisual || c.combatVisualQueue.length > 0;
+      if (!draining) { this._flushFinalBlowWait(); return; }
+      if (Date.now() - this._finalBlowStartedAt >= FINAL_BLOW_WAIT.maxMs) {
+        UCUFLogger.warn(LogCategory.BATTLE, `[BattleUIBridge] 最後一擊演出超過 ${FINAL_BLOW_WAIT.maxMs} 毫秒仍未播完，照常結算`);
+        this._flushFinalBlowWait();
+        return;
+      }
+      this._finalBlowTimer = setTimeout(poll, FINAL_BLOW_WAIT.pollMs);
+    };
+    this._finalBlowTimer = setTimeout(poll, FINAL_BLOW_WAIT.pollMs);
+  }
+
+  /**
+   * 結束最後一擊等待；回傳是否真的有待結算的資料。
+   * leaving=true（離開戰場）：跳過敵將遺言與援兵演出，但戰後結算仍寫入名冊與獎勵，不然玩家會漏掉獎勵。
+   */
+  private _flushFinalBlowWait(leaving = false): boolean {
+    const data = this._finalBlowPending;
+    if (!data) return false;
+    if (this._finalBlowTimer !== null) clearTimeout(this._finalBlowTimer);
+    this._finalBlowTimer = null;
+    this._finalBlowPending = null;
+    if (!leaving) {
+      this._continueBattleEnded(data);
+      return true;
+    }
+    try { this._presentBattleEnded(data, null, true); }
+    catch (error) { UCUFLogger.error(LogCategory.BATTLE, '[BattleUIBridge] 離場時補做戰後結算失敗', error); }
+    return true;
   }
 
   /** 條件成立才回傳 Promise：resolve 成結算呈現（援兵改判）；resolve null 表示沒走援兵（照一般結算） */

@@ -1,0 +1,628 @@
+{
+  "task": "life-batch-1222",
+  "requests": [
+    {
+      "key": "life.first_guide.step_1",
+      "zhTW": "長按武將，把他抓起來",
+      "screen": "life-street",
+      "maxWidth": 10,
+      "note": "新手引導第 1 步提示：長按武將抓起來（生活圈首次教學，指示文字）。"
+    },
+    {
+      "key": "life.first_guide.step_2",
+      "zhTW": "拖到店家門口，放開",
+      "screen": "life-street",
+      "maxWidth": 9,
+      "note": "新手引導第 2 步提示：把武將拖到店家門口放開（生活圈首次教學）。"
+    },
+    {
+      "key": "life.first_guide.step_3",
+      "zhTW": "點一下武將，看他要什麼",
+      "screen": "life-street",
+      "maxWidth": 11,
+      "note": "新手引導第 3 步提示：點一下武將看他要什麼（生活圈首次教學）。"
+    },
+    {
+      "key": "life.first_guide.skip",
+      "zhTW": "略過",
+      "screen": "life-street",
+      "maxWidth": 2,
+      "note": "新手引導畫面的略過按鈕（生活圈首次教學）。"
+    },
+    {
+      "key": "life.encounter_street.earn_failed",
+      "zhTW": "銀兩入帳失敗，這次的謝禮沒收到",
+      "screen": "life-street",
+      "maxWidth": 15,
+      "note": "街頭遭遇結算時銀兩入帳失敗，接在謝禮台詞後面顯示（{0} 無）。"
+    },
+    {
+      "key": "life.duo.01.a",
+      "zhTW": "軍師，這壺茶俺先乾了！",
+      "screen": "life-street",
+      "maxWidth": 11,
+      "note": "武將互動台詞第 1 組，a 方（aId）；場景 mkt_teahouse，無變數。"
+    },
+    {
+      "key": "life.duo.01.b",
+      "zhTW": "翼德慢些，那是燙的……",
+      "screen": "life-street",
+      "maxWidth": 10,
+      "note": "武將互動台詞第 1 組，b 方（bId）；場景 mkt_teahouse，無變數。"
+    },
+    {
+      "key": "life.duo.02.a",
+      "zhTW": "子龍這桿槍，火候頗精。",
+      "screen": "life-street",
+      "maxWidth": 11,
+      "note": "武將互動台詞第 2 組，a 方（aId）；場景 mkt_smithy，無變數。"
+    },
+    {
+      "key": "life.duo.02.b",
+      "zhTW": "不及將軍青龍刀威震天下。",
+      "screen": "life-street",
+      "maxWidth": 12,
+      "note": "武將互動台詞第 2 組，b 方（bId）；場景 mkt_smithy，無變數。"
+    },
+    {
+      "key": "life.duo.03.a",
+      "zhTW": "誰先趴下誰請這桌！",
+      "screen": "life-street",
+      "maxWidth": 9,
+      "note": "武將互動台詞第 3 組，a 方（aId）；場景 mkt_tavern，無變數。"
+    },
+    {
+      "key": "life.duo.03.b",
+      "zhTW": "怕你不成，再搬三罈來！",
+      "screen": "life-street",
+      "maxWidth": 11,
+      "note": "武將互動台詞第 3 組，b 方（bId）；場景 mkt_tavern，無變數。"
+    },
+    {
+      "key": "life.duo.04.a",
+      "zhTW": "這本舊書，我只出三成價。",
+      "screen": "life-street",
+      "maxWidth": 12,
+      "note": "武將互動台詞第 4 組，a 方（aId）；場景 mkt_bookshop，無變數。"
+    },
+    {
+      "key": "life.duo.04.b",
+      "zhTW": "姑娘算盤，比公府稅吏還精。",
+      "screen": "life-street",
+      "maxWidth": 13,
+      "note": "武將互動台詞第 4 組，b 方（bId）；場景 mkt_bookshop，無變數。"
+    },
+    {
+      "key": "life.duo.05.a",
+      "zhTW": "抓副能立刻再戰的方子！",
+      "screen": "life-street",
+      "maxWidth": 11,
+      "note": "武將互動台詞第 5 組，a 方（aId）；場景 mkt_pharmacy，無變數。"
+    },
+    {
+      "key": "life.duo.05.b",
+      "zhTW": "將軍，你缺的是睡覺不是藥。",
+      "screen": "life-street",
+      "maxWidth": 13,
+      "note": "武將互動台詞第 5 組，b 方（bId）；場景 mkt_pharmacy，無變數。"
+    },
+    {
+      "key": "life.duo.06.a",
+      "zhTW": "老闆，先上十碗牛肉麵！",
+      "screen": "life-street",
+      "maxWidth": 11,
+      "note": "武將互動台詞第 6 組，a 方（aId）；場景 mkt_grocery，無變數。"
+    },
+    {
+      "key": "life.duo.06.b",
+      "zhTW": "哼，吾點十二碗。",
+      "screen": "life-street",
+      "maxWidth": 8,
+      "note": "武將互動台詞第 6 組，b 方（bId）；場景 mkt_grocery，無變數。"
+    },
+    {
+      "key": "life.duo.07.a",
+      "zhTW": "第三節微偏半音。",
+      "screen": "life-street",
+      "maxWidth": 8,
+      "note": "武將互動台詞第 7 組，a 方（aId）；場景 mkt_theater，無變數。"
+    },
+    {
+      "key": "life.duo.07.b",
+      "zhTW": "大都督耳朵真是毒辣。",
+      "screen": "life-street",
+      "maxWidth": 10,
+      "note": "武將互動台詞第 7 組，b 方（bId）；場景 mkt_theater，無變數。"
+    },
+    {
+      "key": "life.duo.08.a",
+      "zhTW": "子敬，這玉佩怕是假的。",
+      "screen": "life-street",
+      "maxWidth": 11,
+      "note": "武將互動台詞第 8 組，a 方（aId）；場景 mkt_pawn，無變數。"
+    },
+    {
+      "key": "life.duo.08.b",
+      "zhTW": "無妨，賣主看來確實缺糧。",
+      "screen": "life-street",
+      "maxWidth": 12,
+      "note": "武將互動台詞第 8 組，b 方（bId）；場景 mkt_pawn，無變數。"
+    },
+    {
+      "key": "life.duo.09.a",
+      "zhTW": "這匹黑馬性子夠烈！",
+      "screen": "life-street",
+      "maxWidth": 9,
+      "note": "武將互動台詞第 9 組，a 方（aId）；場景 mkt_street，無變數。"
+    },
+    {
+      "key": "life.duo.09.b",
+      "zhTW": "少將軍小心它撂蹄子。",
+      "screen": "life-street",
+      "maxWidth": 10,
+      "note": "武將互動台詞第 9 組，b 方（bId）；場景 mkt_street，無變數。"
+    },
+    {
+      "key": "life.duo.11.a",
+      "zhTW": "姊姊，這匹月白紗好美。",
+      "screen": "life-street",
+      "maxWidth": 11,
+      "note": "武將互動台詞第 11 組，a 方（aId）；場景 mkt_tailor，無變數。"
+    },
+    {
+      "key": "life.duo.11.b",
+      "zhTW": "買兩匹，給夫君也裁一件。",
+      "screen": "life-street",
+      "maxWidth": 12,
+      "note": "武將互動台詞第 11 組，b 方（bId）；場景 mkt_tailor，無變數。"
+    },
+    {
+      "key": "life.duo.12.a",
+      "zhTW": "這菜怎麼冒黑煙啊？",
+      "screen": "life-street",
+      "maxWidth": 9,
+      "note": "武將互動台詞第 12 組，a 方（aId）；場景 mkt_grocery，無變數。"
+    },
+    {
+      "key": "life.duo.12.b",
+      "zhTW": "俺放了點機關助燃粉……",
+      "screen": "life-street",
+      "maxWidth": 10,
+      "note": "武將互動台詞第 12 組，b 方（bId）；場景 mkt_grocery，無變數。"
+    },
+    {
+      "key": "life.duo.13.a",
+      "zhTW": "仲達，該你落子了。",
+      "screen": "life-street",
+      "maxWidth": 9,
+      "note": "武將互動台詞第 13 組，a 方（aId）；場景 mkt_teahouse，無變數。"
+    },
+    {
+      "key": "life.duo.13.b",
+      "zhTW": "急什麼，天還沒黑呢。",
+      "screen": "life-street",
+      "maxWidth": 10,
+      "note": "武將互動台詞第 13 組，b 方（bId）；場景 mkt_teahouse，無變數。"
+    },
+    {
+      "key": "life.duo.14.a",
+      "zhTW": "別跑！那隻橘貓偷我髮帶！",
+      "screen": "life-street",
+      "maxWidth": 12,
+      "note": "武將互動台詞第 14 組，a 方（aId）；場景 mkt_street，無變數。"
+    },
+    {
+      "key": "life.duo.14.b",
+      "zhTW": "小姐慢些，交給趙某來！",
+      "screen": "life-street",
+      "maxWidth": 11,
+      "note": "武將互動台詞第 14 組，b 方（bId）；場景 mkt_street，無變數。"
+    },
+    {
+      "key": "life.duo.15.a",
+      "zhTW": "這最後一塊桂花糕——",
+      "screen": "life-street",
+      "maxWidth": 9,
+      "note": "武將互動台詞第 15 組，a 方（aId）；場景 mkt_teahouse，無變數。"
+    },
+    {
+      "key": "life.duo.15.b",
+      "zhTW": "公子既然作詩，糕便歸我。",
+      "screen": "life-street",
+      "maxWidth": 12,
+      "note": "武將互動台詞第 15 組，b 方（bId）；場景 mkt_teahouse，無變數。"
+    },
+    {
+      "key": "life.duo.16.a",
+      "zhTW": "借我試試新打的雙戟！",
+      "screen": "life-street",
+      "maxWidth": 10,
+      "note": "武將互動台詞第 16 組，a 方（aId）；場景 mkt_smithy，無變數。"
+    },
+    {
+      "key": "life.duo.16.b",
+      "zhTW": "小心別砸了老闆鐵砧。",
+      "screen": "life-street",
+      "maxWidth": 10,
+      "note": "武將互動台詞第 16 組，b 方（bId）；場景 mkt_smithy，無變數。"
+    },
+    {
+      "key": "life.duo.17.a",
+      "zhTW": "如今年紀大，拉弓手微顫。",
+      "screen": "life-street",
+      "maxWidth": 12,
+      "note": "武將互動台詞第 17 組，a 方（aId）；場景 mkt_street，無變數。"
+    },
+    {
+      "key": "life.duo.17.b",
+      "zhTW": "老將軍箭法依舊百步穿楊。",
+      "screen": "life-street",
+      "maxWidth": 12,
+      "note": "武將互動台詞第 17 組，b 方（bId）；場景 mkt_street，無變數。"
+    },
+    {
+      "key": "life.duo.18.a",
+      "zhTW": "將軍，能買個糖人給我嗎？",
+      "screen": "life-street",
+      "maxWidth": 12,
+      "note": "武將互動台詞第 18 組，a 方（aId）；場景 mkt_street，無變數。"
+    },
+    {
+      "key": "life.duo.18.b",
+      "zhTW": "全攤都買下，省得排隊。",
+      "screen": "life-street",
+      "maxWidth": 11,
+      "note": "武將互動台詞第 18 組，b 方（bId）；場景 mkt_street，無變數。"
+    },
+    {
+      "key": "life.duo.20.a",
+      "zhTW": "這木環太小，手指卡住了。",
+      "screen": "life-street",
+      "maxWidth": 12,
+      "note": "武將互動台詞第 20 組，a 方（aId）；場景 mkt_street，無變數。"
+    },
+    {
+      "key": "life.duo.20.b",
+      "zhTW": "俺直接把獎品端走算了？",
+      "screen": "life-street",
+      "maxWidth": 11,
+      "note": "武將互動台詞第 20 組，b 方（bId）；場景 mkt_street，無變數。"
+    },
+    {
+      "key": "life.duo.21.a",
+      "zhTW": "喝吾符水，百病全消！",
+      "screen": "life-street",
+      "maxWidth": 10,
+      "note": "武將互動台詞第 21 組，a 方（aId）；場景 mkt_clinic，無變數。"
+    },
+    {
+      "key": "life.duo.21.b",
+      "zhTW": "快把這人請出去，別嚇病患。",
+      "screen": "life-street",
+      "maxWidth": 13,
+      "note": "武將互動台詞第 21 組，b 方（bId）；場景 mkt_clinic，無變數。"
+    },
+    {
+      "key": "life.duo.22.a",
+      "zhTW": "風向右偏，須抬高半寸。",
+      "screen": "life-street",
+      "maxWidth": 11,
+      "note": "武將互動台詞第 22 組，a 方（aId）；場景 mkt_street，無變數。"
+    },
+    {
+      "key": "life.duo.22.b",
+      "zhTW": "受教，這箭果然正中紅心。",
+      "screen": "life-street",
+      "maxWidth": 12,
+      "note": "武將互動台詞第 22 組，b 方（bId）；場景 mkt_street，無變數。"
+    },
+    {
+      "key": "life.duo.24.a",
+      "zhTW": "公明，你袖口沾滿靛藍了。",
+      "screen": "life-street",
+      "maxWidth": 12,
+      "note": "武將互動台詞第 24 組，a 方（aId）；場景 mkt_tailor，無變數。"
+    },
+    {
+      "key": "life.duo.24.b",
+      "zhTW": "無事，洗不掉就當軍服色。",
+      "screen": "life-street",
+      "maxWidth": 12,
+      "note": "武將互動台詞第 24 組，b 方（bId）；場景 mkt_tailor，無變數。"
+    },
+    {
+      "key": "life.duo.25.a",
+      "zhTW": "先生也來測今日吉凶？",
+      "screen": "life-street",
+      "maxWidth": 10,
+      "note": "武將互動台詞第 25 組，a 方（aId）；場景 mkt_street，無變數。"
+    },
+    {
+      "key": "life.duo.25.b",
+      "zhTW": "只是看看攤主有多會編。",
+      "screen": "life-street",
+      "maxWidth": 11,
+      "note": "武將互動台詞第 25 組，b 方（bId）；場景 mkt_street，無變數。"
+    },
+    {
+      "key": "life.duo.26.a",
+      "zhTW": "二弟，多加點蔥花與辣油。",
+      "screen": "life-street",
+      "maxWidth": 12,
+      "note": "武將互動台詞第 26 組，a 方（aId）；場景 mkt_street，無變數。"
+    },
+    {
+      "key": "life.duo.26.b",
+      "zhTW": "大哥請用，熱騰騰正暖胃。",
+      "screen": "life-street",
+      "maxWidth": 12,
+      "note": "武將互動台詞第 26 組，b 方（bId）；場景 mkt_street，無變數。"
+    },
+    {
+      "key": "life.duo.27.a",
+      "zhTW": "這長安東市怎麼越逛越小？",
+      "screen": "life-street",
+      "maxWidth": 12,
+      "note": "武將互動台詞第 27 組，a 方（aId）；場景 mkt_street，無變數。"
+    },
+    {
+      "key": "life.duo.27.b",
+      "zhTW": "將軍，你一直在繞同一個圈。",
+      "screen": "life-street",
+      "maxWidth": 13,
+      "note": "武將互動台詞第 27 組，b 方（bId）；場景 mkt_street，無變數。"
+    },
+    {
+      "key": "life.duo.28.a",
+      "zhTW": "公瑾挑這麼久，給誰買的？",
+      "screen": "life-street",
+      "maxWidth": 12,
+      "note": "武將互動台詞第 28 組，a 方（aId）；場景 mkt_street，無變數。"
+    },
+    {
+      "key": "life.duo.28.b",
+      "zhTW": "閉嘴，你也順手帶一束回去。",
+      "screen": "life-street",
+      "maxWidth": 13,
+      "note": "武將互動台詞第 28 組，b 方（bId）；場景 mkt_street，無變數。"
+    },
+    {
+      "key": "life.duo.29.a",
+      "zhTW": "這根木樑我來扛即可。",
+      "screen": "life-street",
+      "maxWidth": 10,
+      "note": "武將互動台詞第 29 組，a 方（aId）；場景 mkt_carpenter，無變數。"
+    },
+    {
+      "key": "life.duo.29.b",
+      "zhTW": "不必，我做了個省力滑輪。",
+      "screen": "life-street",
+      "maxWidth": 12,
+      "note": "武將互動台詞第 29 組，b 方（bId）；場景 mkt_carpenter，無變數。"
+    },
+    {
+      "key": "life.duo.30.a",
+      "zhTW": "好漂亮，這才叫仲秋佳節！",
+      "screen": "life-street",
+      "maxWidth": 12,
+      "note": "武將互動台詞第 30 組，a 方（aId）；場景 mkt_street，無變數。"
+    },
+    {
+      "key": "life.duo.30.b",
+      "zhTW": "明年我們還一起來看花燈。",
+      "screen": "life-street",
+      "maxWidth": 12,
+      "note": "武將互動台詞第 30 組，b 方（bId）；場景 mkt_street，無變數。"
+    },
+    {
+      "key": "life.bond.title",
+      "zhTW": "知己與姻緣",
+      "screen": "life-bonds",
+      "maxWidth": 5,
+      "note": "生活圈街上知己／結親面板文字（面板標題或按鈕），無變數。"
+    },
+    {
+      "key": "life.bond.confidant",
+      "zhTW": "結為知己",
+      "screen": "life-bonds",
+      "maxWidth": 4,
+      "note": "生活圈街上知己／結親面板文字（面板標題或按鈕），無變數。"
+    },
+    {
+      "key": "life.bond.marry",
+      "zhTW": "結親",
+      "screen": "life-bonds",
+      "maxWidth": 2,
+      "note": "生活圈街上知己／結親面板文字（面板標題或按鈕），無變數。"
+    },
+    {
+      "key": "life.bond.close",
+      "zhTW": "關閉",
+      "screen": "life-bonds",
+      "maxWidth": 2,
+      "note": "生活圈街上知己／結親面板文字（面板標題或按鈕），無變數。"
+    },
+    {
+      "key": "life.bond.none",
+      "zhTW": "此刻沒有可做的事",
+      "screen": "life-bonds",
+      "maxWidth": 8,
+      "note": "生活圈街上知己／結親面板文字（面板標題或按鈕），無變數。"
+    },
+    {
+      "key": "life.bond.done.confidant.1",
+      "zhTW": "今後就是知己了。",
+      "screen": "life-bonds",
+      "maxWidth": 8,
+      "note": "生活圈街上知己／結親面板文字（結為知己或結親成功），無變數。"
+    },
+    {
+      "key": "life.bond.done.confidant.2",
+      "zhTW": "能遇到你，真好。",
+      "screen": "life-bonds",
+      "maxWidth": 8,
+      "note": "生活圈街上知己／結親面板文字（結為知己或結親成功），無變數。"
+    },
+    {
+      "key": "life.bond.done.confidant.3",
+      "zhTW": "心意相通，一言為定。",
+      "screen": "life-bonds",
+      "maxWidth": 10,
+      "note": "生活圈街上知己／結親面板文字（結為知己或結親成功），無變數。"
+    },
+    {
+      "key": "life.bond.done.marry.1",
+      "zhTW": "今日起，我們是一家人了。",
+      "screen": "life-bonds",
+      "maxWidth": 12,
+      "note": "生活圈街上知己／結親面板文字（結為知己或結親成功），無變數。"
+    },
+    {
+      "key": "life.bond.done.marry.2",
+      "zhTW": "願與你白頭偕老。",
+      "screen": "life-bonds",
+      "maxWidth": 8,
+      "note": "生活圈街上知己／結親面板文字（結為知己或結親成功），無變數。"
+    },
+    {
+      "key": "life.bond.done.marry.3",
+      "zhTW": "良緣天定，此生不負。",
+      "screen": "life-bonds",
+      "maxWidth": 10,
+      "note": "生活圈街上知己／結親面板文字（結為知己或結親成功），無變數。"
+    },
+    {
+      "key": "life.bond.decline.1",
+      "zhTW": "這件事……容我再想想。",
+      "screen": "life-bonds",
+      "maxWidth": 10,
+      "note": "生活圈街上知己／結親面板文字（對方婉拒），無變數。"
+    },
+    {
+      "key": "life.bond.decline.2",
+      "zhTW": "你的心意我收下了，只是現在還不行。",
+      "screen": "life-bonds",
+      "maxWidth": 17,
+      "note": "生活圈街上知己／結親面板文字（對方婉拒），無變數。"
+    },
+    {
+      "key": "life.bond.decline.3",
+      "zhTW": "時候未到，莫要心急。",
+      "screen": "life-bonds",
+      "maxWidth": 10,
+      "note": "生活圈街上知己／結親面板文字（對方婉拒），無變數。"
+    },
+    {
+      "key": "life.bond.reason.lowFriendship",
+      "zhTW": "好感還不夠",
+      "screen": "life-bonds",
+      "maxWidth": 5,
+      "note": "生活圈街上知己／結親面板文字（不能結親的原因），無變數。"
+    },
+    {
+      "key": "life.bond.reason.underage",
+      "zhTW": "年紀還不到",
+      "screen": "life-bonds",
+      "maxWidth": 5,
+      "note": "生活圈街上知己／結親面板文字（不能結親的原因），無變數。"
+    },
+    {
+      "key": "life.bond.reason.sameGender",
+      "zhTW": "無法結親",
+      "screen": "life-bonds",
+      "maxWidth": 4,
+      "note": "生活圈街上知己／結親面板文字（不能結親的原因），無變數。"
+    },
+    {
+      "key": "life.bond.reason.kin",
+      "zhTW": "是近親",
+      "screen": "life-bonds",
+      "maxWidth": 3,
+      "note": "生活圈街上知己／結親面板文字（不能結親的原因），無變數。"
+    },
+    {
+      "key": "life.bond.reason.unavailable",
+      "zhTW": "現在不能結親",
+      "screen": "life-bonds",
+      "maxWidth": 6,
+      "note": "生活圈街上知己／結親面板文字（不能結親的原因），無變數。"
+    },
+    {
+      "key": "life.bond.reason.alreadyMarried",
+      "zhTW": "已有姻緣",
+      "screen": "life-bonds",
+      "maxWidth": 4,
+      "note": "生活圈街上知己／結親面板文字（不能結親的原因），無變數。"
+    },
+    {
+      "key": "life.bond.born.1",
+      "zhTW": "與{0}喜得貴子！",
+      "screen": "life-bonds",
+      "maxWidth": 7,
+      "note": "生子泡泡初版短句（街上頭頂），{0} 代表配偶名字。"
+    },
+    {
+      "key": "life.bond.born.2",
+      "zhTW": "家裡添了新丁，{0}笑得合不攏嘴。",
+      "screen": "life-bonds",
+      "maxWidth": 15,
+      "note": "生子泡泡初版短句（街上頭頂），{0} 代表配偶名字。"
+    },
+    {
+      "key": "life.bond.born.3",
+      "zhTW": "和{0}的孩子出生了。",
+      "screen": "life-bonds",
+      "maxWidth": 9,
+      "note": "生子泡泡初版短句（街上頭頂），{0} 代表配偶名字。"
+    },
+    {
+      "key": "lineage.dojo.candidates.title",
+      "zhTW": "候補名單",
+      "screen": "lineage",
+      "maxWidth": 4,
+      "note": "道場候補名單標題，後接人數。"
+    },
+    {
+      "key": "lineage.dojo.candidates.row",
+      "zhTW": "{a}與{b}之子　{n}季",
+      "screen": "lineage",
+      "maxWidth": 10,
+      "note": "道場候補名單的一列，{a}、{b} 為雙親名，{n} 為季數。"
+    },
+    {
+      "key": "life.need.hunger",
+      "zhTW": "飽食",
+      "screen": "life-street",
+      "maxWidth": 2,
+      "note": "需求欄位名稱：飽食（吃飽程度）。"
+    },
+    {
+      "key": "life.need.sleep",
+      "zhTW": "精力",
+      "screen": "life-street",
+      "maxWidth": 2,
+      "note": "需求欄位名稱：精力（睡眠）。"
+    },
+    {
+      "key": "life.need.social",
+      "zhTW": "名望",
+      "screen": "life-street",
+      "maxWidth": 2,
+      "note": "需求欄位名稱：名望（社交）。"
+    },
+    {
+      "key": "life.need.fun",
+      "zhTW": "志向",
+      "screen": "life-street",
+      "maxWidth": 2,
+      "note": "需求欄位名稱：志向（娛樂）。"
+    },
+    {
+      "key": "life.wish.claimed",
+      "zhTW": "金+{0} 糧+{1}",
+      "screen": "life-street",
+      "maxWidth": 6,
+      "note": "心願領取獎勵後頭頂氣泡，{0} 為金幣、{1} 為糧草數量。"
+    }
+  ]
+}

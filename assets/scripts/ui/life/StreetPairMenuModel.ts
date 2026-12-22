@@ -7,15 +7,15 @@ export type PairAction = 'chat' | 'spar' | 'quarrel' | 'gift';
 export type PairRelationKind = 'stranger' | 'friend' | 'rival';
 
 export interface PairRelationConfig {
-    /** relationValue >= 此值 → friend */
+    /** 好感 >= 此值 → friend（知己） */
     friendThreshold: number;
-    /** relationValue <= 此值 → rival */
+    /** 好感 <= 此值 → rival（宿敵）；暫定 -20（好感預設 0、範圍到 -100；待總 PM 最後裁定，可回退） */
     rivalThreshold: number;
 }
 
 export const PAIR_RELATION_DEFAULT_CONFIG: Readonly<PairRelationConfig> = Object.freeze({
-    friendThreshold: 30,
-    rivalThreshold: -30,
+    friendThreshold: 70,
+    rivalThreshold: -20,
 });
 
 export interface PairMenuContext {
@@ -35,6 +35,21 @@ export const PAIR_ACTION_ICON: Readonly<Record<PairAction, string>> = Object.fre
     quarrel: '✖',
     gift: '☺',
 });
+
+/**
+ * 選單選項對應的既有友誼行為（friendship-action-weights.json，經 GameSession.applyFriendshipAction 結算）。
+ * 數值、每季上限與性格倍率全由該表決定，這裡不自訂；沒有現成行為的選項（gift）不列入，選單不顯示。
+ */
+export const PAIR_ACTION_FRIENDSHIP_ID: Readonly<Partial<Record<PairAction, string>>> = Object.freeze({
+    chat: 'dialogue_choice_warm',
+    spar: 'idle_proposal_pair',
+    quarrel: 'dialogue_choice_harsh',
+});
+
+/** 實際要顯示的選項：availableActions 去掉沒有現成好感行為的項目（目前沒有送禮） */
+export function menuActions(kind: PairRelationKind): PairAction[] {
+    return availableActions(kind, { hasGift: true }).filter(a => PAIR_ACTION_FRIENDSHIP_ID[a] !== undefined);
+}
 
 /** 依關係值回圖示類型（邊界值含在內：== friendThreshold 為 friend，== rivalThreshold 為 rival） */
 export function relationKindOf(

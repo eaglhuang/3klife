@@ -87,6 +87,13 @@ export function createBannerPlacementSuite(): TestSuite {
             assert.isFalse(boxesOverlap(toastBox, rowBox));
             assert.isFalse(boxesOverlap(toastBox, stripBox));
         });
+        suite.test(`可視寬 ${vw}：重要提示貼在標題列與軍勢列下方，比一般提示條高（PROG-2-12691）`, () => {
+            const ic = bannerCenterOffset(BATTLE_BANNER_LAYOUT.importantToast, vw, DESIGN_H, 112);
+            const box: Box = { l: vw / 2 + ic.x - 400, t: DESIGN_H / 2 - ic.y - 56, r: vw / 2 + ic.x + 400, b: DESIGN_H / 2 - ic.y + 56 };
+            assert.isFalse(boxesOverlap(box, topBarBox));
+            assert.isFalse(boxesOverlap(box, rowBox));
+            assert.isTrue(ic.y > tc.y);
+        });
     }
 
     suite.test('錨點換算：貼頂時中心在容器上半，貼底時在下半', () => {

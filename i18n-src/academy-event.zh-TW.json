@@ -98,5 +98,7 @@
   "ui.academy.school_event.school_rnd_32.desc": "畢業前，學府牆上貼了一大張紙，讓大家寫話給教官們。",
   "ui.academy.school_event.school_rnd_32.opt.write_thanks": "認真寫一長串感謝",
   "ui.academy.school_event.school_rnd_32.opt.draw_comic": "畫三位教官的搞笑漫畫",
-  "ui.academy.school_event.school_rnd_32.opt.write_promise": "寫下自己的下一步計畫"
+  "ui.academy.school_event.school_rnd_32.opt.write_promise": "寫下自己的下一步計畫",
+  "ui.academy.help.event.title": "季事件說明",
+  "ui.academy.help.event.body": "每季一次的事件，三個選項各有效果圖示與數字。點選項即結算，沒有確認鈕。箭頭向上為提升，向下為減少。"
 }
