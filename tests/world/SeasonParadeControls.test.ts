@@ -20,11 +20,22 @@ const mockAny = cc as unknown as Record<string, unknown>;
 if (!mockAny.resources) mockAny.resources = { load: (_p: string, _t: unknown, cb: (e: unknown, a: unknown) => void) => cb(new Error('no asset in test'), null) };
 type Node = CcMock.Node;
 const Node = cc.Node;
-import type { SeasonParadeHost, SeasonParadeLayer as SeasonParadeLayerType } from '../../assets/scripts/ui/world/SeasonParadeLayer';
 import { buildShowScript, type ShowScript, type SeasonShowStageTuning } from '../../assets/scripts/core/world/SeasonShowStage';
 import { demoGraded, demoRevealed, demoRumors } from '../../assets/scripts/core/world/SeasonShowDemoData';
 import { captureOf } from '../../assets/scripts/core/world/SeasonShowCityCapture';
 import type { GradedEvent } from '../../assets/scripts/core/world/SeasonShowTypes';
+
+/** 不直接 import 畫面層型別：會把整個地圖面板拉進測試型別檢查，cc 測試替身沒有那些成員 */
+interface ParadeLayer {
+    readonly parade: { readonly steps: readonly unknown[]; readonly stepSec: number } | null;
+    readonly step: number;
+    readonly running: boolean;
+    start(opts: { script: ShowScript; tuning: SeasonShowStageTuning; onCityCaptured(c: { eventId: string }): void; onFinish(): void }): void;
+    update(dt: number): void;
+    stop(): void;
+    dispose(): void;
+}
+type ParadeLayerClass = new (host: Record<string, unknown>) => ParadeLayer;
 
 const TUNING_PATH = path.join(__dirname, '..', '..', 'assets', 'resources', 'data', 'season-show-tuning.json');
 
@@ -33,7 +44,7 @@ const TUNING_PATH = path.join(__dirname, '..', '..', 'assets', 'resources', 'dat
  * 原模組會拉進整個 ServiceLoader（遊戲系統全部），在測試替身下會卡住。
  * 替身的 tr 與沒載入語系時的真實行為相同（回傳 fallback）。
  */
-function loadParadeLayerClass(): typeof SeasonParadeLayerType {
+function loadParadeLayerClass(): ParadeLayerClass {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const Module = require('module');
     const target = require.resolve('../../assets/scripts/ui/world/SeasonParadeLayer');
@@ -101,7 +112,7 @@ class Harness {
     readonly root = new Node('root');
     readonly content = new Node('content');
     readonly script: ShowScript;
-    readonly layer: SeasonParadeLayerType;
+    readonly layer: ParadeLayer;
     W = 1280;
     H = 720;
     captured: string[] = [];
@@ -114,7 +125,7 @@ class Harness {
         const tuning = loadTuning();
         this.script = buildShowScript({ tuning, graded: fixtureGraded(), rumorRecords: demoRumors(), revealed: demoRevealed() });
         const self = this;
-        const host: SeasonParadeHost = {
+        const host: Record<string, unknown> = {
             root: this.root,
             content: this.content,
             mapW: 2000,
@@ -137,7 +148,7 @@ class Harness {
             tuning,
             onCityCaptured: (c) => { this.captured.push(c.eventId); },
             onFinish: () => { this.finished++; },
-        } as never);
+        });
         this.stepSec = this.layer.parade!.stepSec;
     }
 
