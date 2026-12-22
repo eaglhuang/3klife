@@ -256,6 +256,7 @@ import { estimateSortiePower } from '../systems/SortiePrediction';
 import { withCareerEp } from '../systems/CareerEp';
 import { BASE_RESOURCE_CAPS, clampResource, goldCapOfLevel } from '../systems/ResourceCap';
 import { aftermathOutcomeOf, formatAftermathLines, planBattleAftermath, quickSortieCost, type BattleAftermathLedger } from '../systems/BattleAftermath';
+import type { VictoryGrant } from '../systems/VictoryRewardGrant';
 import { applyDuelAftermath, duelFallenSpec, planDuelAftermath, type DuelOutcomeRecord } from '../systems/DuelAftermath';
 import { computeDeathBattleScore, settleDeathTallies, TALLY_DEATH_SCORE_TUNING } from '../systems/TallyDeathSettlement';
 import { settleDeathSpiritCards, spiritCardNoticeSpec } from '../systems/SpiritCardDeathSettlement';
@@ -882,6 +883,10 @@ export interface RecordBattleOptions {
     encounterEnemyGeneralId?: string | null;
     /** 極速決戰（不進戰場、沒有出征帳本）：戰損與糧耗改由 BattleAftermath 常數表推估並回扣城市兵源（PROG-2-9149） */
     offBoard?: boolean;
+    /** 勝利結算畫面的入帳單（使用者裁決 2026-12-22）：取代戰後獎懲的勝利預設值，斬敵將名聲一併入帳 */
+    victoryGrant?: VictoryGrant | null;
+    /** 本場戰鬥的識別碼；同一碼只結算一次，重複呼叫不再發任何獎勵 */
+    battleClaimId?: string;
 }
 
 export interface GeneralRankPromotedPayload {
@@ -1064,6 +1069,8 @@ export class GameSession implements AcademyRecordPort {
     private _clock = new GameClock();
     /** 單場戰報快照（PROG-2-0951）：只保留最近一場，記憶體內，不寫入存檔 */
     private _battleSerial = 0;
+    /** 最近結算過的戰鬥識別碼：擋同一場重複入帳（戰鬥不能中途存檔續打，不需要進存檔） */
+    private _lastBattleClaimId: string | null = null;
     private _lastBattleSnapshots: BattleSnapshot[] = [];
     /** 動態關係表（KIN-10）：目前只在記憶體中，存檔欄位另卡接線 */
     public readonly dynamicRelations = new DynamicRelationBook();
@@ -9518,6 +9525,13 @@ export class GameSession implements AcademyRecordPort {
         result: BattleResult,
         options: RecordBattleOptions = {},
     ): Promise<BattleRecordResult> {
+        // 同一場只結算一次：連點、撤退、離場重複進來時不再動任何狀態
+        if (options.battleClaimId && aftermathOutcomeOf(result)) {
+            if (this._lastBattleClaimId === options.battleClaimId) {
+                return { roster: this._roster.getAll(), entries: [], skippedIds: [], awakenings: [], captureNotices: [], aftermathLines: [] };
+            }
+            this._lastBattleClaimId = options.battleClaimId;
+        }
         // 連勝連敗計數（AIS-11）：每場正式戰鬥結算一次
         if (result === 'player-win' || result === 'enemy-win' || result === 'draw') {
             this._aiAdaptiveStreak = nextAiAdaptiveStreak(this._aiAdaptiveStreak, result);
@@ -9594,7 +9608,7 @@ export class GameSession implements AcademyRecordPort {
             if (firstClear) this._emit(GAME_SESSION_EVENTS.FirstBattleCleared, undefined);
             // 沒有可結算的出戰武將（名冊裡找不到主將）時，戰損與戰後獎懲仍要入帳（PROG-2-9149）
             const early = this._applySortieCost(result, options);
-            const earlyAftermath = early.outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(early.outcomeKind, early.lostTroopsApplied, options.defense, early.sortieLoss) : undefined;
+            const earlyAftermath = early.outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(early.outcomeKind, early.lostTroopsApplied, options.defense, early.sortieLoss, options.victoryGrant) : undefined;
             if ((earlyAftermath || early.sortieCost) && this._autoSave && this._save) await this.save();
             return { ...settlement, awakenings: [], captureNotices: [], aftermath: earlyAftermath, aftermathLines: earlyAftermath ? formatAftermathLines(earlyAftermath) : [], ...(firstBattleTickets > 0 ? { firstBattleTickets } : {}), ...(early.sortieCost ? { military: this.military } : {}), ...(early.sortieLossApplied ? { sortieLossApplied: early.sortieLossApplied } : {}) };
         }
@@ -9612,7 +9626,7 @@ export class GameSession implements AcademyRecordPort {
         }
 
         // 戰後獎懲（PROG-2-9149）：糧草、黃金、戰利品入帳，失敗扣民心；教學戰不結算
-        const aftermath = outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(outcomeKind, lostTroopsApplied, options.defense, sortieLoss) : undefined;
+        const aftermath = outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(outcomeKind, lostTroopsApplied, options.defense, sortieLoss, options.victoryGrant) : undefined;
 
         const source = battleExpSource(result);
         const discovery = source ? this._applyDiscoveryExp(source) : undefined;
@@ -9633,7 +9647,8 @@ export class GameSession implements AcademyRecordPort {
         }
         // 武將名聲與將階（官職系統覆寫裁定，PROG-2-1898 暫定）：出陣武將勝 +15、敗 +5，達門檻自動升階
         const rankPromotions: GeneralRankPromotedPayload[] = [];
-        const fameGain = battleFameGain(result);
+        // 斬敵將名聲（勝利結算畫面列出的 +20）只從入帳單來；戰中名聲 inBattleFame 日後若接進來，要扣掉斬將那一筆
+        const fameGain = battleFameGain(result) + (result === 'player-win' ? options.victoryGrant?.slainFame ?? 0 : 0);
         if (fameGain > 0) {
             roster = roster.map((g) => {
                 if (!settlement.entries.some((e) => e.generalId === g.id)) return g;
@@ -9735,7 +9750,7 @@ export class GameSession implements AcademyRecordPort {
      * 戰後獎懲入帳（PROG-2-9149）：糧草（不超過軍備上限）、黃金（走錢包、不超過太守府等級上限）、
      * 戰利品進背包、失敗扣民心；回傳帳本給結算畫面。錢包尚未綁定（沒進過大廳）時黃金不入帳也不提示。
      */
-    private _applyBattleAftermath(outcome: 'win' | 'draw' | 'loss', lostTroops: number, defense?: RecordBattleOptions['defense'], sortieLoss?: { reduced: number; woundedSent: number } | null): BattleAftermathLedger {
+    private _applyBattleAftermath(outcome: 'win' | 'draw' | 'loss', lostTroops: number, defense?: RecordBattleOptions['defense'], sortieLoss?: { reduced: number; woundedSent: number } | null, victoryGrant?: VictoryGrant | null): BattleAftermathLedger {
         const wallet = this._missionWallet;
         const ledger = planBattleAftermath(outcome, {
             food: this._military.food,
@@ -9744,6 +9759,7 @@ export class GameSession implements AcademyRecordPort {
             gold: this.treasuryGold ?? 0,
             goldCap: wallet ? goldCapOfLevel(this._territoryLevel) : 0,
             random: this._random,
+            victory: victoryGrant ?? undefined,
         });
         if (!wallet) { ledger.gold = 0; ledger.goldTruncated = 0; }
         ledger.lostTroops = lostTroops;

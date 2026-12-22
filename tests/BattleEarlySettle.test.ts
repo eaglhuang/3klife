@@ -89,5 +89,38 @@ export function createBattleEarlySettleSuite(): TestSuite {
         assert.equals(0, shown.length);
     });
 
+    suite.test('勝利獎勵：畫面與入帳單同一份，離場結算也帶單，入帳後畫面換實際值', async () => {
+        const { bridge } = setup();
+        delete bridge['_settleRosterBattle'];
+        bridge.ctx.pg = bridge.ctx.ctrl.state.playerGeneral;
+        const session = services().session as any;
+        const original = session.recordBattle;
+        const calls: any[] = [];
+        const shownViews: any[] = [];
+        session.recordBattle = async (_ids: string[], _r: string, options: any) => {
+            calls.push(options);
+            const g = options.victoryGrant;
+            return { entries: [], awakenings: [], captureNotices: [], aftermathLines: [], aftermath: { outcome: 'win', food: 7, foodTruncated: g.food - 7, gold: g.gold, goldTruncated: 0, generalExp: 0, epPerGeneral: 0, morale: 0, loot: [], lostTroops: 0 } };
+        };
+        try {
+            bridge.ctx.resultPopup.updateVictoryView = (v: unknown) => shownViews.push(v);
+            bridge['_settleRosterBattle']('player-win');
+            const view = bridge['_buildVictoryView']({ result: 'player-win' }, false);
+            assert.equals(1, calls.length);
+            const shownQty = (v: any, id: string) => v.loot.find((l: any) => l.itemId === id)?.qtyText;
+            assert.equals(`×${calls[0].victoryGrant.food}`, shownQty(view, 'food'));
+            assert.equals(`×${calls[0].victoryGrant.gold}`, shownQty(view, 'gold'));
+            assert.equals(calls[0].victoryGrant.loot.length + 2, view.loot.length);
+            await flush();
+            assert.isTrue(shownQty(shownViews[0], 'food').startsWith('×7'));
+            const claim = calls[0].battleClaimId;
+            bridge['_settleRosterBattle']('player-win');
+            assert.equals(claim, calls[1].battleClaimId, '同一場識別碼不可變');
+            bridge.resetForRematch();
+            bridge['_settleRosterBattle']('player-win');
+            assert.isTrue(claim !== calls[2].battleClaimId, '再戰是新的一場');
+        } finally { session.recordBattle = original; bridge.unsubscribeEvents(); }
+    });
+
     return suite;
 }
