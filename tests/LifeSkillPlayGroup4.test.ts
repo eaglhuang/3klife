@@ -214,6 +214,37 @@ export function createLifeSkillPlayGroup4Suite(): TestSuite {
         assert.equals(String(2), inst.view().statusArgs[0], '進到第 2 題');
     });
 
+    suite.test('猜燈謎：四題全對才成功；錯一題平手；錯兩題以上失敗', () => {
+        const play = (wrongs: number): PlayResult => {
+            const inst = mk('riddles', `rd-rule-${wrongs}`);
+            let miss = wrongs;
+            for (let n = 0; n < 8 && !inst.finished(); n++) {
+                const m = /opt(\d)$/.exec(inst.view().statusKey)!;
+                const ans = RIDDLE_ANSWER[Number(m[1])];
+                if (miss > 0) { miss -= 1; inst.press(`lan${(ans + 1) % 4}`, true); } else inst.press(`lan${ans}`, true);
+            }
+            return inst.result()!;
+        };
+        assert.equals('success', play(0).outcome, '全對成功');
+        assert.equals('draw', play(1).outcome, '錯一題平手');
+        assert.equals('fail', play(2).outcome, '錯兩題失敗');
+    });
+
+    suite.test('猜燈謎：不看畫面亂點，過關不到兩成', () => {
+        const rng = makeRng('riddles-spam');
+        const ids = findSkillPlay('riddles')!.def.controls.map((c) => c.id);
+        let pass = 0;
+        for (let k = 0; k < 300; k++) {
+            const inst = mk('riddles', `riddles-spam-${k}`);
+            for (let n = 0; n < 4000 && !inst.finished(); n++) {
+                if (n % 15 === 0) inst.press(ids[Math.floor(rng() * ids.length)], true);
+                inst.tick(0.02);
+            }
+            if (inst.result()?.outcome !== 'fail') pass += 1;
+        }
+        assert.isTrue(pass <= 60, `亂點 300 局過關 ${pass} 局`);
+    });
+
     suite.test('寫字：墨乾會斷，該筆算歪；蘸墨可補墨', () => {
         const inst = mk('calligraphy', 'cg-a');
         inst.press('brush', true);

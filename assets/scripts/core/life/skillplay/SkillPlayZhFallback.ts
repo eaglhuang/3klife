@@ -49,6 +49,7 @@ const ZH: Record<string, string> = {
     "life.endcard.default.fail": "今天手感不在，收拾收拾，明天再來。",
     "life.play.poetry.line.draw": "韻腳有押上，句子還不太通順。",
     "life.play.poetry.hint2": "把字塊排成通順的四字句，句尾字要跟右上韻腳牌同色（同一韻部）。順序全對才算佳句。",
+    "life.play.riddles.hint2": "看謎面，限時內點中答案燈。四題全對成功，錯一題平手，答錯後多掛黑燈干擾。",
     "life.play.puppetry.cue": "照這個擺",
     "life.play.painting2.zone": "墨到綠區放手",
     "life.play.decoction.fire": "火勢",
