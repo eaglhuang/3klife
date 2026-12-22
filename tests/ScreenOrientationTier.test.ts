@@ -37,6 +37,9 @@ export function createScreenOrientationTierSuite(): TestSuite {
         assert.deepEqual(parseTierTable({ tiers: { A: 'portrait', B: 'bad', C: 'landscape' } }), { A: 'portrait', C: 'landscape' });
         assert.deepEqual(parseTierTable(null), {});
     });
+    suite.test('卡片寬度放得進直式（1000 以內、置中）的彈窗標 portrait：原尺寸顯示，不縮小也不加黑底', () => {
+        for (const n of ['LineageMilestoneHost', 'FactorFeedbackHost', 'AcademyGraduationHost', 'AcademyInterruptHost', 'MentorCardDetailHost', 'KaimengHost', 'JournalHubHost', 'GeneralJournalHost', 'BattleReviewHost', 'TournamentHost', 'ExtremeTaskHost', 'BondingProposalHost', 'JealousyPopupHost', 'ChildGrowthPopupHost', 'RankUnlockPopupHost', 'SageOracleHost', 'DaughterRouteHost', 'MarriageProposalHost', 'YearReportHost', 'RetireReviewHost', 'SpiritCodexHost', 'UltimateCodexHost', 'LobbyRankingBoardHost', 'SeasonPassHost']) assert.equal(tierOf(n), 'portrait', n);
+    });
     suite.test('大廳殿閒置＝只有常駐節點；開著任何子畫面或彈窗就不算閒置（方向改變先不重載）', () => {
         assert.equal(isHallIdle(IDLE_ACTIVE), true);
         assert.equal(isHallIdle([...IDLE_ACTIVE, 'DailyReportHost']), false);
