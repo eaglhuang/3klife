@@ -95,8 +95,8 @@ function overlap(a: UxRect, b: UxRect): boolean {
 }
 
 function fakeResult(chips: number, withEnc: boolean, helpOpen: boolean): SessionOutingResult {
-    const all = ['str', 'lea', 'int', 'pol', 'cha'].map((k) => ({ group: 'stat' as const, key: k, text: '+12' }));
-    all.push(...[{ group: 'text' as const, key: 'mood', text: '心情+1' }, { group: 'text' as const, key: 'energy', text: '精力-10' }] as never);
+    const all: SessionOutingResult['chips'] = ['str', 'lea', 'int', 'pol', 'cha'].map((k) => ({ group: 'stat' as const, key: k, text: '+12' }));
+    all.push({ group: 'text', key: 'mood', text: '心情+1' }, { group: 'text', key: 'energy', text: '精力-10' });
     return {
         heading: '外出', title: '茶館聽戲得意外之喜', line: '名角一曲唱得熱血沸騰，散場時還和鄰座老先生聊了半天，覺得今天出門真值得。',
         placeIconKey: 'theater', chips: all.slice(0, chips), encounter: withEnc ? '遇見 郭嘉　好感 +5' : '',
@@ -124,7 +124,7 @@ export function createAcademyOutingResultSuite(): TestSuite {
         const m = buildAcademyOutingResultModel(prev, next);
         assert.isTrue(m !== null, '外出後應有結果');
         assert.equals(next.lastOutingEvent!.lineKey, m!.lineKey);
-        assert.equals(Math.round(next.mood - prev.mood), m!.moodDelta);
+        assert.equals(Math.round(next.mood! - prev.mood!), m!.moodDelta);
         assert.equals(Math.round(next.energy - prev.energy), m!.energyDelta);
         assert.equals('teahouse', m!.placeId);
         assert.equals('theater', m!.iconKey);
