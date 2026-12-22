@@ -1,0 +1,36 @@
+{
+  "task": "PROG-2-12615",
+  "note": "Translator-ready zh-CN/en/ja texts for PROG-2-12615.json. zhTW stays in the request file.",
+  "translations": {
+    "en": {
+      "instructor.gacha.rates.title": "Instructor Card Rates",
+      "instructor.gacha.rates.row": "{0}  {1}",
+      "instructor.gacha.pity.rule": "Guaranteed SSR within {0} pulls; the count resets after an SSR",
+      "instructor.gacha.tenpull.rule": "Each 10-pull has at least one {0} or higher",
+      "instructor.gacha.cost.rule": "Tickets are used first; missing pulls are paid with Spirit Jade",
+      "instructor.gacha.duplicate.rule": "Duplicates raise the star by 1; at max star they become shards",
+      "instructor.gacha.dup.star": "Duplicate: now {0} stars",
+      "instructor.gacha.dup.shard": "Max star: converted to {0} shards"
+    },
+    "zh-CN": {
+      "instructor.gacha.rates.title": "教官卡概率公示",
+      "instructor.gacha.rates.row": "{0}　{1}",
+      "instructor.gacha.pity.rule": "累计 {0} 抽必出一张 SSR，出货后重新累计",
+      "instructor.gacha.tenpull.rule": "十连至少一张 {0} 以上",
+      "instructor.gacha.cost.rule": "先用教官券，不够的抽数用灵玉补",
+      "instructor.gacha.duplicate.rule": "重复抽到升一星，满星转成碎片",
+      "instructor.gacha.dup.star": "重复获得，升到 {0} 星",
+      "instructor.gacha.dup.shard": "已满星，转成 {0} 碎片"
+    },
+    "ja": {
+      "instructor.gacha.rates.title": "教官カード提供割合",
+      "instructor.gacha.rates.row": "{0}　{1}",
+      "instructor.gacha.pity.rule": "{0}連以内にSSRを1枚確定。排出後はカウントをリセット",
+      "instructor.gacha.tenpull.rule": "10連は{0}以上を1枚以上確定",
+      "instructor.gacha.cost.rule": "教官券を優先して使用し、足りない回数は霊玉で補います",
+      "instructor.gacha.duplicate.rule": "重複で星+1、最大星では欠片に変換",
+      "instructor.gacha.dup.star": "重複獲得：星{0}に上昇",
+      "instructor.gacha.dup.shard": "最大星のため欠片{0}個に変換"
+    }
+  }
+}

@@ -3,8 +3,10 @@
  * BeekeepingPlay — 養蜂「驅煙取蜜」
  * 按住煙燻器使蜜蜂安靜（安靜度上升）；安靜度會慢慢掉，蜜蜂越來越躁。安靜度低於一定值會被叮。
  * 蜜格出現時，安靜度到 0.6 以上才能取蜜；沒準備好就去取，蜜蜂會群起叮你。
+ * 每取一次蜜蜂群都會躁起來，要再燻；沒有蜜格時亂伸手也會驚動蜂群；燻過頭（安靜度過高）蜜格不會冒出來。
  * 專屬變化：隨機蜂群脾氣（溫馴慢躁、凶悍快躁）；蜜蜂被激怒會暴衝，被叮後要重新燻。
  */
+import tuning from '../../../../../resources/data/skill-play-beekeeping.json';
 import type { ArtPart, PlayControl, PlayView, PartState, SkillPlayDef, SkillPlayEntry, SkillPlayInstance, PlayResult } from '../SkillPlayTypes';
 import { clamp } from '../SkillPlayTypes';
 
@@ -61,7 +63,7 @@ class BeekeepingInstance implements SkillPlayInstance {
         if (this.combReady) {
             this.combLife -= dt;
             if (this.combLife <= 0) { this.combReady = false; this.combTimer = 3; }
-        } else {
+        } else if (this.calm < tuning.overSmokeCalm) {
             this.combTimer -= dt;
             if (this.combTimer <= 0) { this.combReady = true; this.combLife = 3; }
         }
@@ -80,12 +82,14 @@ class BeekeepingInstance implements SkillPlayInstance {
     press(id: string, down: boolean): void {
         if (this.done) return;
         if (id === 'smoke') this.smoking = down;
-        else if (id === 'harvest' && down && this.combReady) {
+        else if (id === 'harvest' && down && !this.combReady) this.calm = Math.max(0, this.calm - tuning.emptyHarvestCalmCost);
+        else if (id === 'harvest' && down) {
             if (this.calm >= BEE_CALM_OK) {
                 this.collected += 1;
                 this.combReady = false;
                 this.combTimer = 2.5;
                 this.harvestFlash = 0.8;
+                this.calm = Math.max(0, this.calm - tuning.harvestCalmCost);
             } else {
                 this.sting();
             }
@@ -102,7 +106,7 @@ class BeekeepingInstance implements SkillPlayInstance {
     view(): PlayView {
         const parts: PartState[] = [
             { id: 'comb', visible: this.combReady, value: this.combLife / 3, tint: this.calm >= BEE_CALM_OK ? 'good' : 'bad' },
-            { id: 'calm', value: this.calm, tint: this.calm >= BEE_CALM_OK ? 'good' : 'bad' },
+            { id: 'calm', value: this.calm, tint: this.calm >= tuning.overSmokeCalm ? 'hot' : this.calm >= BEE_CALM_OK ? 'good' : 'bad' },
             { id: 'smoker', dx: this.smoking ? 0.03 * Math.sin(this.t * 14) : 0, tint: this.smoking ? 'gray' : 'none' },
             { id: 'drip', visible: this.harvestFlash > 0 || this.stingFlash > 0, tint: this.stingFlash > 0 ? 'bad' : 'gold' },
         ];

@@ -1,10 +1,11 @@
 // @spec-source → 生活技能專屬玩法企劃表 rope（編繩）；PROG-2-12013
 /**
  * RopePlay — 編繩「搓繩編股」
- * 左、右兩顆鈕要一緊一鬆交替點（左右左右…）；同一邊連點會打結，進度停住。
+ * 左、右兩顆鈕要一緊一鬆交替點（左右左右…）；同一邊連點會打結，要退回一截重搓；時間內沒搓完就失敗。
  * 搓到一半前後會斷股，斷了要在兩秒內點「補股」，沒補上就永久少一股。
  * 專屬變化：每局隨機繩股數（3 或 4 股），繩越多股要搓越久。
  */
+import tuning from '../../../../../resources/data/skill-play-rope.json';
 import type { ArtPart, PartState, PlayControl, PlayResult, PlayView, SkillPlayDef, SkillPlayEntry, SkillPlayInstance } from '../SkillPlayTypes';
 import { clamp } from '../SkillPlayTypes';
 
@@ -12,7 +13,7 @@ export const ROPE_MEND_SEC = 2;
 export const ROPE_STRANDS = [3, 4] as const;
 
 export function ropeTarget(strands: number): number {
-    return 12 + strands * 2;
+    return strands >= 4 ? tuning.twistsByStrand[4] : tuning.twistsByStrand[3];
 }
 
 /** 依 rng 決定股數與兩次斷股的進度門檻（呼叫順序固定） */
@@ -38,10 +39,10 @@ const controls: PlayControl[] = [
 ];
 
 export const ROPE_DEF: SkillPlayDef = {
-    skillId: 'rope', nameKey: 'life.play.rope.name', hintKey: 'life.play.rope.hint',
+    skillId: 'rope', nameKey: 'life.play.rope.name', hintKey: 'life.play.rope.hint2',
     coreOp: '左右交替點兩顆鈕，節奏要一緊一鬆交替',
     twist: '每局隨機繩股數（3 或 4 股）；斷股要在兩秒內點補股',
-    expGame: 'pack', durationSec: 30, art, controls,
+    expGame: 'pack', durationSec: tuning.durationSec, art, controls,
 };
 
 class RopeInstance implements SkillPlayInstance {
@@ -87,6 +88,7 @@ class RopeInstance implements SkillPlayInstance {
         if (this.last === null) { this.last = id; return; }
         if (this.last === id) {
             this.tangles += 1;
+            this.progress = Math.max(0, this.progress - tuning.tangleCost);
             this.last = id;
             return;
         }

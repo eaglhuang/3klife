@@ -1,0 +1,12 @@
+{
+  "task": "PROG-2-12013",
+  "requests": [
+    {
+      "key": "life.play.spear_drill.hint2",
+      "zhTW": "稻草人亮起就點對應位置刺。一直閃爍的是假靶，刺錯就白費一回合。",
+      "screen": "life",
+      "maxWidth": 60,
+      "note": "生活技能玩法 spear_drill 的操作說明；規則改了，取代舊鍵 life.play.spear_drill.hint。"
+    }
+  ]
+}

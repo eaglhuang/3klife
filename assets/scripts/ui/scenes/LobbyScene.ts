@@ -84,6 +84,8 @@ import { LifeStreetEntryButton } from '../life/cocos/LifeStreetEntry';
 import { FriendshipService } from '../../core/services/FriendshipService';
 import { formatSeasonPayrollNotices, mergePayrollIntoSeasonSections, parseSeasonPayrollConfig, type SeasonPayrollConfig } from '../../core/economy/SeasonPayrollRule';
 import { seasonEndListingLines } from '../../core/economy/GeneralAutoListing';
+import { summarizeWarSeason } from '../../core/systems/WorldWarSummary';
+import type { SeasonWorldReport } from '../../core/systems/WorldStageTypes';
 import { seasonEndNpcBuyLines } from '../../core/economy/NpcMarketBuyer';
 import { seasonEndGrainDelistLines } from '../../core/economy/GrainDepletionDelist';
 import type { IUIManagedController } from '../../shared/interfaces/IUIInterfaces';
@@ -219,7 +221,7 @@ import { HallBoardPanelController, HALL_BOARD_MAX_ROWS } from '../core/HallBoard
 import { hallPlayerOf, officerPromotionScriptLines, OFFICER_ERA_KEPT_LINE } from '../../core/systems/OfficerSnapshot';
 import { loadLobbyHub } from '../../core/systems/HallMissionBoardPresenter';
 import { officerDisplayOf } from '../../core/systems/OfficerDisplay';
-import { LOBBY_ACTION_NOT_OPEN_TEXT, LOBBY_CATEGORIES, LOBBY_SUB_SLOTS, actionAt, lobbyActionName, buildLobbyCityHubView, categoryButtonId, computeSubMenuLayout, switchCityHubCity, toggleCategory, type LobbyActionId, type SubMenuLayout, type LobbyCategoryId } from '../core/LobbyCityHubController';
+import { LOBBY_ACTION_NOT_OPEN_TEXT, LOBBY_CATEGORIES, LOBBY_SUB_SLOTS, actionAt, lobbyActionName, buildLobbyCityHubView, categoryButtonId, computeSubMenuLayout, SUB_MENU_BTN_W, SUB_MENU_BTN_W_PORTRAIT, SUB_MENU_MAX_W, switchCityHubCity, toggleCategory, type LobbyActionId, type SubMenuLayout, type LobbyCategoryId } from '../core/LobbyCityHubController';
 import { parseCityProfileFile, type CityProfile } from '../../core/city/CityProfile';
 import cityProfilesJson from '../../../resources/data/city-profiles.provisional.json';
 import { nurtureGraduationRows } from '../core/NurtureGraduationView';
@@ -2636,7 +2638,7 @@ export class LobbyScene extends Component {
         const subMenuUi = subMenuNode?.getComponent(UITransform);
         if (subMenuUi && view.visibleSubCount > 0) {
             if (subMenuNode && (this._cityHubSubMenuAppliedCount !== view.visibleSubCount || this._cityHubSubMenuAppliedNode !== subMenuNode)) {
-                const layout = computeSubMenuLayout(view.visibleSubCount);
+                const layout = computeSubMenuLayout(view.visibleSubCount, SUB_MENU_MAX_W, peekOrientation() === 'portrait' ? SUB_MENU_BTN_W_PORTRAIT : SUB_MENU_BTN_W);
                 subMenuUi.setContentSize(layout.width, subMenuUi.height);
                 applySubMenuLayout(subMenuNode, layout);
                 this._cityHubSubMenuAppliedCount = view.visibleSubCount;
@@ -7908,7 +7910,18 @@ export class LobbyScene extends Component {
     /** 推進一季並府庫發薪（PROG-2-10651）：薪水扣府庫黃金與軍糧、轉蛋金不動；稅入、發薪、欠薪與警告合併成換季提示 */
     private async _advanceSeasonWithSalaries() {
         const session = services().session;
-        const payload = await session.advanceSeason();
+        // 換季時天下大勢會發季度報告；暫時監聽，只讀事件取征戰戰果摘要（PROG-2-11323）
+        let worldReport: SeasonWorldReport | null = null;
+        const offWorldReport = services().event.on<SeasonWorldReport>(GAME_SESSION_EVENTS.WorldSeasonReport, (r) => { worldReport = r; });
+        let payload: Awaited<ReturnType<GameSession['advanceSeason']>>;
+        try {
+            payload = await session.advanceSeason();
+        } finally {
+            offWorldReport();
+        }
+        const warLines = worldReport
+            ? [summarizeWarSeason(worldReport, (key, ...args) => services().i18n.t(key, ...args), { nameOf: (id) => nationDef(id)?.name ?? id })].filter((l): l is string => l !== null)
+            : [];
         session.reportTodayThree({ type: 'advance-season' });
         this._refreshTodayThree();
         // 季末第 ① 步：武將成品掛單（PROG-2-10897，庫存來源 PROG-2-10901）：依各武將成品庫存規劃並扣貨
@@ -7939,7 +7952,7 @@ export class LobbyScene extends Component {
         // 季末第 ④ 步：赤字安全閥（PROG-2-10980，PROG-2-10985 接線）：糧草見底時未成交食物下架轉糧草（最後一步）
         const delisted = session.applySeasonEndGrainDelist(config);
         const delistLines = seasonEndGrainDelistLines(delisted, (key, ...args) => services().i18n.t(key, ...args));
-        return { ...payload, seasonReportSections: mergePayrollIntoSeasonSections(payload.seasonReportSections ?? [], [...npcBuyLines, ...payrollLines, ...listingLines, ...delistLines]) };
+        return { ...payload, seasonReportSections: mergePayrollIntoSeasonSections(payload.seasonReportSections ?? [], [...warLines, ...npcBuyLines, ...payrollLines, ...listingLines, ...delistLines]) };
     }
 
     /** 今年的年終守城還沒打、而且守城遭遇資料有讀到（讀不到時不擋換季，PROG-2-9426） */

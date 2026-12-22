@@ -4,18 +4,19 @@
  * 畫面中央的箭頭指示下一招的方向（上、右、下、左），跟著節拍線走到拍點時按對應方向鍵出劍。
  * 專屬變化：招式序列隨機；中途換拍（節拍變快）。拍點準確得滿分、稍偏得半分，八招總分 6.5 以上過關。
  */
+import tuning from '../../../../../resources/data/skill-play-sword_dance.json';
 import type { ArtPart, PartState, PlayControl, PlayResult, PlayView, SkillPlayDef, SkillPlayEntry, SkillPlayInstance } from '../SkillPlayTypes';
 import { clamp } from '../SkillPlayTypes';
 
 export const SWORD_MOVES = 8;
-export const SWORD_SUCCESS_SCORE = 6.5;
-export const SWORD_DRAW_SCORE = 4;
+export const SWORD_SUCCESS_SCORE: number = tuning.successScore;
+export const SWORD_DRAW_SCORE: number = tuning.drawScore;
 const BEAT_FIRST = 0.9;
 const BEAT_SLOW = 0.9;
 const BEAT_FAST = 0.65;
 const SWAP_AT = 4;
-const WINDOW = 0.3;
-const PERFECT = 0.12;
+const WINDOW: number = tuning.window;
+const PERFECT: number = tuning.perfect;
 const DIR_KEYS = ['dir_up', 'dir_right', 'dir_down', 'dir_left'];
 
 const art: ArtPart[] = [
