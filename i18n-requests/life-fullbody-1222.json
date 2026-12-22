@@ -217,6 +217,13 @@
       "screen": "life-street",
       "maxWidth": 7,
       "note": "街頭人物彈窗按鈕（觀察）；StreetQHeadProto.ts:1111。"
+    },
+    {
+      "key": "life.rail.child_badge",
+      "zhTW": "子",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "大街/店內頭像欄：孩子借父母的臉時，照片右上角小標；LifeProtoScene.ts refreshAvatarColumn。"
     }
   ]
 }
