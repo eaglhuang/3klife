@@ -301,6 +301,18 @@
       "screen": "battle_result",
       "maxWidth": 7,
       "note": "戰果頁（打贏／沒打贏／戰報）用字。"
-    }
+    },
+    { "key": "ui.bresult.btn.continue", "zhTW": "繼續", "screen": "battle_result", "maxWidth": 2, "note": "戰果頁打贏的回大廳鈕（既有導航）。" },
+    { "key": "ui.bresult.btn.prepare", "zhTW": "回大廳整備", "screen": "battle_result", "maxWidth": 5, "note": "戰果頁沒打贏的回大廳鈕（大廳可調整編隊）。" },
+    { "key": "ui.bresult.reason.head", "zhTW": "這場的勝因", "screen": "battle_result", "maxWidth": 6, "note": "戰果頁打贏沒有首功時的勝因卡卡頭。" },
+    { "key": "ui.bresult.reason.win.general", "zhTW": "敵將被擊破，這場打贏了。", "screen": "battle_result", "maxWidth": 24, "note": "勝因：敵將被擊破。" },
+    { "key": "ui.bresult.reason.win.fortress", "zhTW": "我軍攻破敵方城寨，這場打贏了。", "screen": "battle_result", "maxWidth": 24, "note": "勝因：攻破城寨。" },
+    { "key": "ui.bresult.reason.win.camp", "zhTW": "我軍奪下敵營，敵軍不戰自潰。", "screen": "battle_result", "maxWidth": 24, "note": "勝因：奪營。" },
+    { "key": "ui.bresult.reason.win.time_up", "zhTW": "守滿回合，敵軍鳴金退兵。", "screen": "battle_result", "maxWidth": 24, "note": "勝因：守滿回合。" },
+    { "key": "ui.bresult.reason.win.auto", "zhTW": "極速決戰：敵軍潰散，我軍大獲全勝。", "screen": "battle_result", "maxWidth": 24, "note": "勝因：極速決戰。" },
+    { "key": "ui.bresult.reason.lose.general", "zhTW": "主將倒下，我軍潰敗。", "screen": "battle_result", "maxWidth": 16, "note": "沒打贏的主因：主將倒下。" },
+    { "key": "ui.bresult.reason.lose.fortress", "zhTW": "敵軍攻破我方城寨。", "screen": "battle_result", "maxWidth": 12, "note": "沒打贏的主因：城寨被破。" },
+    { "key": "ui.bresult.reason.lose.time_up", "zhTW": "時限到仍未破敵，鳴金撤兵。", "screen": "battle_result", "maxWidth": 24, "note": "沒打贏的主因：時限到。" },
+    { "key": "ui.bresult.reason.lose.retreat", "zhTW": "玩家主動撤退，保留兵力。", "screen": "battle_result", "maxWidth": 24, "note": "沒打贏的主因：主動撤退。" }
   ]
 }

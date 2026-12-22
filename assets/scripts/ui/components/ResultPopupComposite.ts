@@ -435,7 +435,8 @@ export class ResultPopupComposite extends CompositePanel {
         if (BATTLE_RESULT_SWITCH.enabled && this._amiCard === null && peekOrientation() === 'portrait') {
             const input = battleResultInputOf({
                 show: { result, generalId, retreated, cause },
-                verdict: desc,
+                // 只傳已知的說明（援兵、結束原因）；沒有就空，由 wire 依結束原因挑主因或換中性句，不用「突破防線」等預設句
+                verdict: relief?.summary ?? causeDesc ?? '',
                 nextStep: this._nextStepText,
                 victory: this._victoryView,
                 highlights: this._highlights,
