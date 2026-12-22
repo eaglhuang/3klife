@@ -27,8 +27,8 @@
           "hCenter": true,
           "vCenter": true
         },
-        "width": 800,
-        "height": 600,
+        "width": 1000,
+        "height": 1020,
         "skinSlot": "cg.card.bg",
         "children": [
           {
@@ -36,37 +36,61 @@
             "name": "CgTitle",
             "id": "cgTitle",
             "widget": {
-              "top": 24,
-              "left": 28,
-              "right": 28
+              "top": 28,
+              "left": 32,
+              "right": 32
             },
-            "height": 48,
+            "height": 68,
             "text": "孩子的成長小事",
             "styleSlot": "cg.label.title"
+          },
+          {
+            "type": "container",
+            "name": "CgAvatar",
+            "lazySlot": true,
+            "id": "cgAvatar",
+            "widget": {
+              "top": 116,
+              "left": 32
+            },
+            "width": 200,
+            "height": 200
+          },
+          {
+            "type": "container",
+            "name": "CgParent",
+            "lazySlot": true,
+            "id": "cgParent",
+            "widget": {
+              "top": 228,
+              "left": 152
+            },
+            "width": 96,
+            "height": 96
           },
           {
             "type": "label",
             "name": "CgChild",
             "id": "cgChild",
             "widget": {
-              "top": 80,
-              "left": 28,
-              "right": 28
+              "top": 112,
+              "left": 272,
+              "right": 32
             },
-            "height": 36,
+            "height": 56,
             "text": "",
-            "styleSlot": "cg.label.body"
+            "styleSlot": "cg.label.name"
           },
           {
             "type": "label",
             "name": "CgDesc",
             "id": "cgDesc",
             "widget": {
-              "top": 124,
-              "left": 28,
-              "right": 28
+              "top": 176,
+              "left": 272,
+              "right": 32
             },
-            "height": 40,
+            "height": 144,
             "text": "",
             "styleSlot": "cg.label.body"
           },
@@ -75,11 +99,11 @@
             "name": "CgHint",
             "id": "cgHint",
             "widget": {
-              "top": 172,
-              "left": 28,
-              "right": 28
+              "top": 324,
+              "left": 32,
+              "right": 32
             },
-            "height": 36,
+            "height": 40,
             "text": "",
             "styleSlot": "cg.label.hint"
           },
@@ -88,25 +112,115 @@
             "name": "BtnGrowthA",
             "id": "btnGrowthA",
             "widget": {
-              "top": 224,
-              "left": 28,
-              "right": 28
+              "top": 372,
+              "left": 32
             },
-            "height": 80,
+            "width": 458,
+            "height": 484,
             "skinSlot": "cg.button.bg",
             "children": [
+              {
+                "type": "container",
+                "name": "CgEmblemA",
+                "lazySlot": true,
+                "id": "cgEmblemA",
+                "widget": {
+                  "top": 24,
+                  "hCenter": true
+                },
+                "width": 168,
+                "height": 168
+              },
               {
                 "type": "label",
                 "name": "BtnGrowthALabel",
                 "id": "btnGrowthALabel",
                 "widget": {
-                  "vCenter": true,
-                  "left": 8,
-                  "right": 8
+                  "top": 204,
+                  "left": 16,
+                  "right": 16
                 },
-                "height": 40,
+                "height": 100,
                 "text": "",
-                "styleSlot": "cg.label.button"
+                "styleSlot": "cg.label.action"
+              },
+              {
+                "type": "panel",
+                "name": "CgEffectA1",
+                "id": "cgEffectA1",
+                "widget": {
+                  "top": 316,
+                  "left": 16,
+                  "right": 16
+                },
+                "height": 68,
+                "skinSlot": "cg.chip.bg",
+                "children": [
+                  {
+                    "type": "container",
+                    "name": "CgEffectIconA1",
+                    "lazySlot": true,
+                    "id": "cgEffectIconA1",
+                    "widget": {
+                      "left": 12,
+                      "vCenter": true
+                    },
+                    "width": 56,
+                    "height": 56
+                  },
+                  {
+                    "type": "label",
+                    "name": "CgEffectTextA1",
+                    "id": "cgEffectTextA1",
+                    "widget": {
+                      "vCenter": true,
+                      "left": 80,
+                      "right": 12
+                    },
+                    "height": 44,
+                    "text": "",
+                    "styleSlot": "cg.label.effect"
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "CgEffectA2",
+                "id": "cgEffectA2",
+                "widget": {
+                  "top": 392,
+                  "left": 16,
+                  "right": 16
+                },
+                "height": 68,
+                "skinSlot": "cg.chip.bg",
+                "children": [
+                  {
+                    "type": "container",
+                    "name": "CgEffectIconA2",
+                    "lazySlot": true,
+                    "id": "cgEffectIconA2",
+                    "widget": {
+                      "left": 12,
+                      "vCenter": true
+                    },
+                    "width": 56,
+                    "height": 56
+                  },
+                  {
+                    "type": "label",
+                    "name": "CgEffectTextA2",
+                    "id": "cgEffectTextA2",
+                    "widget": {
+                      "vCenter": true,
+                      "left": 80,
+                      "right": 12
+                    },
+                    "height": 44,
+                    "text": "",
+                    "styleSlot": "cg.label.effect"
+                  }
+                ]
               }
             ]
           },
@@ -115,25 +229,115 @@
             "name": "BtnGrowthB",
             "id": "btnGrowthB",
             "widget": {
-              "top": 320,
-              "left": 28,
-              "right": 28
+              "top": 372,
+              "right": 32
             },
-            "height": 80,
+            "width": 458,
+            "height": 484,
             "skinSlot": "cg.button.bg",
             "children": [
+              {
+                "type": "container",
+                "name": "CgEmblemB",
+                "lazySlot": true,
+                "id": "cgEmblemB",
+                "widget": {
+                  "top": 24,
+                  "hCenter": true
+                },
+                "width": 168,
+                "height": 168
+              },
               {
                 "type": "label",
                 "name": "BtnGrowthBLabel",
                 "id": "btnGrowthBLabel",
                 "widget": {
-                  "vCenter": true,
-                  "left": 8,
-                  "right": 8
+                  "top": 204,
+                  "left": 16,
+                  "right": 16
                 },
-                "height": 40,
+                "height": 100,
                 "text": "",
-                "styleSlot": "cg.label.button"
+                "styleSlot": "cg.label.action"
+              },
+              {
+                "type": "panel",
+                "name": "CgEffectB1",
+                "id": "cgEffectB1",
+                "widget": {
+                  "top": 316,
+                  "left": 16,
+                  "right": 16
+                },
+                "height": 68,
+                "skinSlot": "cg.chip.bg",
+                "children": [
+                  {
+                    "type": "container",
+                    "name": "CgEffectIconB1",
+                    "lazySlot": true,
+                    "id": "cgEffectIconB1",
+                    "widget": {
+                      "left": 12,
+                      "vCenter": true
+                    },
+                    "width": 56,
+                    "height": 56
+                  },
+                  {
+                    "type": "label",
+                    "name": "CgEffectTextB1",
+                    "id": "cgEffectTextB1",
+                    "widget": {
+                      "vCenter": true,
+                      "left": 80,
+                      "right": 12
+                    },
+                    "height": 44,
+                    "text": "",
+                    "styleSlot": "cg.label.effect"
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "CgEffectB2",
+                "id": "cgEffectB2",
+                "widget": {
+                  "top": 392,
+                  "left": 16,
+                  "right": 16
+                },
+                "height": 68,
+                "skinSlot": "cg.chip.bg",
+                "children": [
+                  {
+                    "type": "container",
+                    "name": "CgEffectIconB2",
+                    "lazySlot": true,
+                    "id": "cgEffectIconB2",
+                    "widget": {
+                      "left": 12,
+                      "vCenter": true
+                    },
+                    "width": 56,
+                    "height": 56
+                  },
+                  {
+                    "type": "label",
+                    "name": "CgEffectTextB2",
+                    "id": "cgEffectTextB2",
+                    "widget": {
+                      "vCenter": true,
+                      "left": 80,
+                      "right": 12
+                    },
+                    "height": 44,
+                    "text": "",
+                    "styleSlot": "cg.label.effect"
+                  }
+                ]
               }
             ]
           },
@@ -142,11 +346,11 @@
             "name": "CgMore",
             "id": "cgMore",
             "widget": {
-              "top": 424,
-              "left": 28,
-              "right": 28
+              "bottom": 60,
+              "left": 32,
+              "right": 400
             },
-            "height": 36,
+            "height": 44,
             "text": "",
             "styleSlot": "cg.label.hint"
           },
@@ -155,11 +359,11 @@
             "name": "BtnGrowthClose",
             "id": "btnGrowthClose",
             "widget": {
-              "bottom": 24,
-              "right": 28
+              "bottom": 28,
+              "right": 32
             },
-            "width": 200,
-            "height": 56,
+            "width": 340,
+            "height": 108,
             "skinSlot": "cg.button.bg",
             "children": [
               {
@@ -168,10 +372,10 @@
                 "id": "btnGrowthCloseLabel",
                 "widget": {
                   "vCenter": true,
-                  "left": 8,
-                  "right": 8
+                  "left": 12,
+                  "right": 12
                 },
-                "height": 40,
+                "height": 60,
                 "text": "稍後再說",
                 "styleSlot": "cg.label.button"
               }

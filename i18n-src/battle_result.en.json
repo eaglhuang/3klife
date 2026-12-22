@@ -41,5 +41,17 @@
   "ui.bresult.report.no": "✗",
   "ui.bresult.fallback.win": "You won.",
   "ui.bresult.fallback.lose": "No win.",
-  "ui.bresult.fallback.draw": "It's a draw."
+  "ui.bresult.fallback.draw": "It's a draw.",
+  "ui.bresult.btn.continue": "Go",
+  "ui.bresult.btn.prepare": "Regroup",
+  "ui.bresult.reason.head": "Why We Won",
+  "ui.bresult.reason.win.general": "Enemy general felled. We won.",
+  "ui.bresult.reason.win.fortress": "Their fort fell. We won.",
+  "ui.bresult.reason.win.camp": "We took their camp; they broke.",
+  "ui.bresult.reason.win.time_up": "We held out; the enemy withdrew.",
+  "ui.bresult.reason.win.auto": "Blitz battle: enemy routed!",
+  "ui.bresult.reason.lose.general": "Our leader fell; we routed.",
+  "ui.bresult.reason.lose.fortress": "Our fort fell.",
+  "ui.bresult.reason.lose.time_up": "Time ran out; we withdrew.",
+  "ui.bresult.reason.lose.retreat": "We retreated to save troops."
 }

@@ -11,6 +11,8 @@
  * 不負責：畫面（cocos/LifeStreetEventPanel）、銀兩扣款、好感寫入、技能經驗寫入、武將名稱查表。
  */
 
+import { realGeneralKeyOf } from '../../core/life/LifeWorks';
+
 export interface StreetEventSkillGain {
     readonly id: string;
     readonly exp: number;
@@ -165,7 +167,8 @@ export function normalizeStreetEventState(raw: unknown): StreetEventState {
     const str = (v: unknown): string | null => (typeof v === 'string' && v.length > 0 ? v : null);
     const day = str(r.day);
     const eventId = str(r.eventId);
-    const generalId = str(r.generalId);
+    const rawGeneralId = str(r.generalId);
+    const generalId = rawGeneralId ? realGeneralKeyOf(rawGeneralId) : null;
     if (!day || !eventId || !generalId) return emptyStreetEventState();
     return { day, eventId, generalId, resolved: r.resolved === true };
 }
@@ -176,7 +179,7 @@ export class LifeStreetEventModel {
 
     public constructor(private readonly _data: StreetEventData, state?: StreetEventState) {
         for (const ev of _data.events) this._byId.set(ev.id, ev);
-        this._state = state ? { ...state } : emptyStreetEventState();
+        this._state = state ? { ...state, generalId: state.generalId ? realGeneralKeyOf(state.generalId) : null } : emptyStreetEventState();
     }
 
     public get state(): Readonly<StreetEventState> { return this._state; }
@@ -195,7 +198,7 @@ export class LifeStreetEventModel {
         if (this._data.events.length === 0) return null;
         const rng = makeSeededRng(seed ?? hashSeed(dayKey));
         const ev = this._data.events[Math.min(this._data.events.length - 1, Math.floor(rng() * this._data.events.length))];
-        const generalId = ev.pool[Math.min(ev.pool.length - 1, Math.floor(rng() * ev.pool.length))];
+        const generalId = realGeneralKeyOf(ev.pool[Math.min(ev.pool.length - 1, Math.floor(rng() * ev.pool.length))]);
         this._state = { day: dayKey, eventId: ev.id, generalId, resolved: false };
         return this.viewOf();
     }
@@ -209,6 +212,11 @@ export class LifeStreetEventModel {
         if (!ev || !choice) return null;
         this._state = { ...this._state, resolved: true };
         return { eventId: ev.id, generalId, replyKey: choice.replyKey, effect: choice.effect };
+    }
+
+    /** 套用失敗時還原：當天改回尚未處理（只動記憶體；已存檔的狀態本來就沒被標成已處理） */
+    public reopen(): void {
+        if (this._state.eventId && this._state.generalId) this._state = { ...this._state, resolved: false };
     }
 
     /** 目前待選事件中某選項的效果；沒有待選事件或選項不存在回 null */

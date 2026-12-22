@@ -1,0 +1,20 @@
+{
+  "instructor.album.title": "Mentor Album",
+  "instructor.album.sub": "Tap for details",
+  "instructor.album.progress": "{0} / {1}",
+  "instructor.album.demo": "Test data, not your save",
+  "instructor.album.shards": "Shards",
+  "instructor.album.empty": "No matching cards",
+  "instructor.album.close": "Close",
+  "instructor.album.help.title": "Album Help",
+  "instructor.album.help.1": "Bright = owned; dim = not yet.",
+  "instructor.album.help.2": "Stars = level; dupes raise it.",
+  "instructor.album.help.3": "Shards are one total for all cards. Not saved yet, so \"—\" shows.",
+  "instructor.album.help.4": "Heroine pool isn’t mentor pool; not linked yet.",
+  "instructor.album.owned": "Owned",
+  "instructor.album.notOwned": "Not yet",
+  "instructor.album.unknown": "Not linked yet",
+  "instructor.album.acq.instructor": "From Mentor pulls",
+  "instructor.album.acq.heroine": "Heroine pool, not mentor pool",
+  "instructor.album.acq.other": "Source undecided"
+}

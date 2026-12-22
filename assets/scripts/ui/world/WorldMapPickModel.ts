@@ -31,10 +31,10 @@ export function nearestFrontier(x: number, y: number, pts: readonly FrontierPoin
 }
 
 /** 邊疆部族的說明卡輸入：名字、持有（邊疆部族）、所在州、根據地。只整理資料，不新增事實。 */
-export function frontierCardInput(name: string, provinceNames: readonly string[], homeCityNames: readonly string[]): CityCardInput {
+export function frontierCardInput(name: string, provinceNames: readonly string[], homeCityNames: readonly string[], ownerName = '邊疆部族'): CityCardInput {
     return {
         name,
-        ownerName: '邊疆部族',
+        ownerName,
         hasOwner: true,
         province: provinceNames.join('、'),
         exiledLord: null,
