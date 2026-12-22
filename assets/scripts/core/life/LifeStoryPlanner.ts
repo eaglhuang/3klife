@@ -1,0 +1,635 @@
+/**
+ * LifeStoryPlanner — 生活圈「輪到時選哪件事」的規則引擎（純 TS，不 import cc、不碰存檔）。
+ *
+ * 時機（小事約 30 秒、大事約 5 分鐘）由別的模組決定，這裡只負責：
+ *   1. 先找「接續」：上一件事的 kind／outcome／經過秒數符合，當事人在場且不忙，就接（causeId 指向它）。
+ *      接續不受 pairBlocked／actorBlocked 限制；同一件事只接一次。
+ *   2. 沒有接續，才從一般規則加權抽人、抽店、抽結果。
+ *   3. 回傳 StoryPlan：要發的事件、誰要移動、好感動作代號、心情變化、台詞鍵。
+ * 本檔不 emit、不搬人、不改心情；呼叫端自己做。台詞文字不在這裡（只給 lineKeys）。
+ */
+import type {
+    LifeHappening,
+    LifeHappeningInput,
+    LifeHappeningKind,
+    LifeHappeningLog,
+    LifeHappeningOutcome,
+    LifeHappeningWeight,
+} from './LifeHappening';
+
+export interface StoryActor {
+    id: string;
+    personality: 'Loyal' | 'Brave' | 'Wise' | 'Playful';
+    mood: number; /* -50..50 */
+    needs: { hunger: number; sleep: number; fun: number; social: number }; /* 0..100，<30 為低 */
+    sceneId: string;
+    busy: boolean;
+}
+
+export interface StoryContext {
+    actors: readonly StoryActor[];
+    affinityOf(a: string, b: string): number;
+    openScenes: readonly string[];
+    season: number;
+    slotSeq: number;
+    atSec: number;
+    pairBlocked(a: string, b: string): boolean;
+    actorBlocked(id: string): boolean;
+}
+
+export interface StoryPlan {
+    ruleId: string;
+    input: LifeHappeningInput;
+    moveTo: string | null;
+    targetMoveTo: string | null;
+    affinityActionId: string | null;
+    moodDelta: { actor: number; target: number };
+    lineKeys: { actor: string; target: string | null };
+}
+
+export type LifeStoryNeed = 'hunger' | 'sleep' | 'fun' | 'social';
+export type LifeStoryPersonality = 'Loyal' | 'Brave' | 'Wise' | 'Playful';
+/** 一般規則只能 pick；接續規則取前一件事的人（loser ＝ 輸家，由 spar 結果推） */
+export type LifeStoryActorPick = 'pick' | 'prevActor' | 'prevTarget' | 'third' | 'loser';
+/** none＝自己的事；pick＝隨機挑一個合適的人；chainRival＝同一段前因裡的對手 */
+export type LifeStoryTargetPick = 'none' | 'pick' | 'prevActor' | 'prevTarget' | 'third' | 'chainRival';
+/** peacemaker＝與雙方好感總和最高且不忙；confidantOfPrevActor＝前一件事 actor 的知己（不是 target） */
+export type LifeStoryThird = 'peacemaker' | 'confidantOfPrevActor';
+export type LifeStoryRel = 'any' | 'confidant' | 'rival' | 'normal';
+
+export interface LifeStoryAfter {
+    readonly kinds: readonly LifeHappeningKind[];
+    /** 'success' | 'fail' | 'refused' | 'even' | '*'（任意） */
+    readonly outcomes: readonly string[];
+    readonly minSec: number;
+    readonly maxSec: number;
+}
+
+export interface LifeStoryRule {
+    readonly id: string;
+    readonly kind: LifeHappeningKind;
+    readonly weight: LifeHappeningWeight;
+    readonly scenes: readonly string[];
+    readonly reason: string;
+    readonly outcomes: Readonly<Partial<Record<LifeHappeningOutcome, number>>>;
+    readonly base: number;
+    readonly needBoost: Readonly<Partial<Record<LifeStoryNeed, number>>>;
+    readonly personality: Readonly<Partial<Record<LifeStoryPersonality, number>>>;
+    readonly moodLow: number;
+    readonly moodHigh: number;
+    readonly actor: LifeStoryActorPick;
+    readonly target: LifeStoryTargetPick;
+    readonly targetRel: LifeStoryRel;
+    readonly thirdPick: LifeStoryThird | null;
+    readonly after: LifeStoryAfter | null;
+    readonly chance: number;
+    readonly mood: { readonly actor: number; readonly target: number };
+}
+
+export interface LifeStoryRules {
+    readonly rules: readonly LifeStoryRule[];
+}
+
+// ─── 常數 ───────────────────────────────────────────────────────────────────
+
+const NEED_KEYS: readonly LifeStoryNeed[] = ['hunger', 'sleep', 'fun', 'social'];
+const PERSONALITY_KEYS: readonly LifeStoryPersonality[] = ['Loyal', 'Brave', 'Wise', 'Playful'];
+const OUTCOME_KEYS: readonly LifeHappeningOutcome[] = ['success', 'fail', 'refused', 'even'];
+const AFTER_OUTCOMES: readonly string[] = ['success', 'fail', 'refused', 'even', '*'];
+const WEIGHTS: readonly LifeHappeningWeight[] = ['small', 'big'];
+/** 故事規則可用的事件種類（不做結親、結拜、生子、打工） */
+const STORY_KINDS: readonly LifeHappeningKind[] = [
+    'eat', 'drink', 'drunk', 'rest', 'practice', 'shop', 'stroll', 'show_off', 'mishap',
+    'chat', 'befriend', 'spar', 'gift', 'quarrel', 'banter', 'brawl', 'break_up_fight', 'jealous', 'reconcile',
+];
+const REASONS: readonly string[] = [
+    'need.hunger', 'need.sleep', 'need.fun', 'need.social', 'need.gold',
+    'trait.loyal', 'trait.brave', 'trait.wise', 'trait.playful',
+    'relation.friend', 'relation.rival', 'relation.confidant', 'relation.spouse',
+    'mood.low', 'mood.high',
+    'story.drunk', 'story.drunk_trouble', 'story.stop_fight', 'story.thanks', 'story.apology',
+    'story.jealous', 'story.lost_duel', 'story.rematch', 'story.gift',
+];
+const ACTOR_PICKS: readonly LifeStoryActorPick[] = ['pick', 'prevActor', 'prevTarget', 'third', 'loser'];
+const TARGET_PICKS: readonly LifeStoryTargetPick[] = ['none', 'pick', 'prevActor', 'prevTarget', 'third', 'chainRival'];
+const THIRD_PICKS: readonly LifeStoryThird[] = ['peacemaker', 'confidantOfPrevActor'];
+const REL_PICKS: readonly LifeStoryRel[] = ['any', 'confidant', 'rival', 'normal'];
+
+const STREET = 'mkt_street';
+const LOW_NEED = 30;
+const CONFIDANT_AFF = 70;
+const RIVAL_AFF = -20;
+const MOOD_EDGE = 20;
+const RECENT_LIMIT = 8;
+const FOLLOW_LOOKBACK = 200;
+
+// ─── 讀資料（壞資料略過，不丟例外） ─────────────────────────────────────────
+
+type Obj = Record<string, unknown>;
+
+function asObj(v: unknown): Obj | null {
+    return v !== null && typeof v === 'object' && !Array.isArray(v) ? (v as Obj) : null;
+}
+
+function asList(v: unknown): unknown[] | null {
+    return Array.isArray(v) ? v : null;
+}
+
+function asStr(v: unknown): string | null {
+    return typeof v === 'string' && v.length > 0 ? v : null;
+}
+
+function asNum(v: unknown, def: number): number {
+    return typeof v === 'number' && isFinite(v) ? v : def;
+}
+
+function nonNeg(v: unknown, def: number): number {
+    const n = asNum(v, def);
+    return n < 0 ? def : n;
+}
+
+function clampMood(v: unknown): number {
+    return Math.max(-20, Math.min(20, asNum(v, 0)));
+}
+
+function oneOf<T extends string>(v: unknown, list: readonly T[]): T | null {
+    return typeof v === 'string' && list.indexOf(v as T) >= 0 ? (v as T) : null;
+}
+
+function filterOneOf<T extends string>(v: unknown, list: readonly T[]): T[] {
+    const out: T[] = [];
+    const arr = asList(v);
+    if (!arr) return out;
+    for (let i = 0; i < arr.length; i++) {
+        const s = oneOf(arr[i], list);
+        if (s !== null && out.indexOf(s) < 0) out.push(s);
+    }
+    return out;
+}
+
+function strList(v: unknown): string[] {
+    const out: string[] = [];
+    const arr = asList(v);
+    if (!arr) return out;
+    for (let i = 0; i < arr.length; i++) {
+        const s = asStr(arr[i]);
+        if (s !== null && out.indexOf(s) < 0) out.push(s);
+    }
+    return out;
+}
+
+function readMap<K extends string>(v: unknown, keys: readonly K[]): Partial<Record<K, number>> {
+    const out: Partial<Record<K, number>> = {};
+    const o = asObj(v);
+    if (!o) return out;
+    for (let i = 0; i < keys.length; i++) {
+        const n = o[keys[i]];
+        if (typeof n === 'number' && isFinite(n) && n >= 0) out[keys[i]] = n;
+    }
+    return out;
+}
+
+function outcomeMap(v: unknown): Partial<Record<LifeHappeningOutcome, number>> {
+    const m = readMap(v, OUTCOME_KEYS);
+    let sum = 0;
+    for (let i = 0; i < OUTCOME_KEYS.length; i++) sum += m[OUTCOME_KEYS[i]] ?? 0;
+    return sum > 0 ? m : { success: 1 };
+}
+
+function toAfter(raw: unknown): LifeStoryAfter | null {
+    const a = asObj(raw);
+    if (!a) return null;
+    const kinds = filterOneOf(a.kinds, STORY_KINDS);
+    const outcomes = strList(a.outcomes).filter((s) => AFTER_OUTCOMES.indexOf(s) >= 0);
+    const minSec = asNum(a.minSec, -1);
+    const maxSec = asNum(a.maxSec, -1);
+    if (kinds.length === 0 || outcomes.length === 0 || minSec < 0 || maxSec < minSec) return null;
+    return { kinds, outcomes, minSec, maxSec };
+}
+
+function toRule(raw: unknown): LifeStoryRule | null {
+    const o = asObj(raw);
+    if (!o) return null;
+    const id = asStr(o.id);
+    const kind = oneOf(o.kind, STORY_KINDS);
+    const weight = oneOf(o.weight, WEIGHTS);
+    const reason = asStr(o.reason);
+    const scenes = strList(o.scenes);
+    const actor = oneOf(o.actor, ACTOR_PICKS);
+    const target = oneOf(o.target, TARGET_PICKS);
+    const targetRel = oneOf(o.targetRel === undefined ? 'any' : o.targetRel, REL_PICKS);
+    const thirdPick = oneOf(o.thirdPick, THIRD_PICKS);
+    if (!id || !kind || !weight || !reason || scenes.length === 0 || !actor || !target || !targetRel) return null;
+    if (reason !== null && REASONS.indexOf(reason) < 0) return null;
+
+    let after: LifeStoryAfter | null = null;
+    if (o.after !== undefined && o.after !== null) {
+        after = toAfter(o.after);
+        if (!after) return null;
+    }
+    // 接續規則：角色一定來自前一件事；一般規則：actor 一定 pick、target 只能 none／pick
+    if (after) {
+        if (actor === 'pick') return null;
+    } else if (actor !== 'pick' || (target !== 'none' && target !== 'pick')) {
+        return null;
+    }
+    if ((actor === 'third' || target === 'third') && !thirdPick) return null;
+    if (actor === 'third' && target === 'third') return null;
+
+    const mood = asObj(o.mood);
+    return {
+        id,
+        kind,
+        weight,
+        scenes,
+        reason,
+        outcomes: outcomeMap(o.outcomes),
+        base: nonNeg(o.base, 1),
+        needBoost: readMap(o.needBoost, NEED_KEYS),
+        personality: readMap(o.personality, PERSONALITY_KEYS),
+        moodLow: nonNeg(o.moodLow, 1),
+        moodHigh: nonNeg(o.moodHigh, 1),
+        actor,
+        target,
+        targetRel,
+        thirdPick,
+        after,
+        chance: Math.min(1, nonNeg(o.chance, 1)),
+        mood: { actor: clampMood(mood ? mood.actor : 0), target: clampMood(mood ? mood.target : 0) },
+    };
+}
+
+function hasRuleId(list: readonly LifeStoryRule[], id: string): boolean {
+    for (let i = 0; i < list.length; i++) if (list[i].id === id) return true;
+    return false;
+}
+
+/** 把 life-story-rules.json 的內容整理成可用的規則；壞的那筆略過，不丟例外 */
+export function normalizeLifeStoryRules(raw: unknown): LifeStoryRules {
+    const out: LifeStoryRule[] = [];
+    const root = asObj(raw);
+    const list = asList(root ? root.rules : raw) ?? [];
+    for (let i = 0; i < list.length; i++) {
+        try {
+            const rule = toRule(list[i]);
+            if (rule && !hasRuleId(out, rule.id)) out.push(rule);
+        } catch (_error) {
+            // 壞資料略過
+        }
+    }
+    return { rules: out };
+}
+
+// ─── 共用小工具 ─────────────────────────────────────────────────────────────
+
+function isOpen(ctx: StoryContext, sceneId: string): boolean {
+    return sceneId === STREET || ctx.openScenes.indexOf(sceneId) >= 0;
+}
+
+function openOf(ctx: StoryContext, scenes: readonly string[]): string[] {
+    const out: string[] = [];
+    for (let i = 0; i < scenes.length; i++) {
+        if (isOpen(ctx, scenes[i]) && out.indexOf(scenes[i]) < 0) out.push(scenes[i]);
+    }
+    return out;
+}
+
+function pickOne<T>(list: readonly T[], rnd: () => number): T {
+    const i = Math.floor(rnd() * list.length);
+    return list[Math.min(list.length - 1, Math.max(0, i))];
+}
+
+function findActor(ctx: StoryContext, id: string | null): StoryActor | null {
+    if (id === null) return null;
+    for (let i = 0; i < ctx.actors.length; i++) {
+        if (ctx.actors[i].id === id) return ctx.actors[i];
+    }
+    return null;
+}
+
+function relOf(ctx: StoryContext, a: string, b: string): LifeStoryRel {
+    const v = ctx.affinityOf(a, b);
+    return v >= CONFIDANT_AFF ? 'confidant' : v <= RIVAL_AFF ? 'rival' : 'normal';
+}
+
+function relMatch(rel: LifeStoryRel, actual: LifeStoryRel): boolean {
+    return rel === 'any' || rel === actual;
+}
+
+/** 在哪一間店：本來就在可用的店就不動，否則從開著的店隨機挑一間；全關則 null */
+function chooseScene(ctx: StoryContext, scenes: readonly string[], cur: string, rnd: () => number): string | null {
+    const open = openOf(ctx, scenes);
+    if (open.length === 0) return null;
+    if (open.indexOf(cur) >= 0) return cur;
+    return pickOne(open, rnd);
+}
+
+function mulFor(rule: LifeStoryRule, actor: StoryActor): number {
+    const p = rule.personality[actor.personality];
+    let m = p === undefined ? 1 : p;
+    if (actor.mood <= -MOOD_EDGE) m *= rule.moodLow;
+    else if (actor.mood >= MOOD_EDGE) m *= rule.moodHigh;
+    return m;
+}
+
+function generalWeight(rule: LifeStoryRule, actor: StoryActor): number {
+    let needMul = 1;
+    for (let i = 0; i < NEED_KEYS.length; i++) {
+        const k = NEED_KEYS[i];
+        const b = rule.needBoost[k];
+        if (b !== undefined && actor.needs[k] < LOW_NEED) needMul += b;
+    }
+    return rule.base * needMul * mulFor(rule, actor);
+}
+
+function rollOutcome(rule: LifeStoryRule, rnd: () => number): LifeHappeningOutcome {
+    let total = 0;
+    for (let i = 0; i < OUTCOME_KEYS.length; i++) total += rule.outcomes[OUTCOME_KEYS[i]] ?? 0;
+    let x = rnd() * total;
+    for (let i = 0; i < OUTCOME_KEYS.length; i++) {
+        const w = rule.outcomes[OUTCOME_KEYS[i]];
+        if (w === undefined || w <= 0) continue;
+        x -= w;
+        if (x < 0) return OUTCOME_KEYS[i];
+    }
+    return 'success';
+}
+
+function affinityActionFor(kind: LifeHappeningKind, actorId: string, targetId: string | null, ctx: StoryContext): string | null {
+    if (targetId === null) return null;
+    if (kind === 'reconcile') return 'life_auto_reconcile';
+    if (kind === 'quarrel' || kind === 'brawl') {
+        return ctx.affinityOf(actorId, targetId) <= RIVAL_AFF ? null : 'life_auto_quarrel';
+    }
+    return null;
+}
+
+function buildPlan(
+    rule: LifeStoryRule,
+    actor: StoryActor,
+    target: StoryActor | null,
+    outcome: LifeHappeningOutcome,
+    scene: string,
+    ctx: StoryContext,
+    causeId: string | null,
+    rnd: () => number,
+): StoryPlan {
+    const targetId = target ? target.id : null;
+    const actorLine = rnd() < 0.5 ? 0 : 1;
+    const targetLine = rnd() < 0.5 ? 0 : 1;
+    const input: LifeHappeningInput = {
+        kind: rule.kind,
+        weight: rule.weight,
+        actorId: actor.id,
+        targetId,
+        outcome,
+        sceneId: scene,
+        season: ctx.season,
+        slotSeq: ctx.slotSeq,
+        atSec: ctx.atSec,
+        reason: rule.reason,
+        causeId,
+    };
+    return {
+        ruleId: rule.id,
+        input,
+        moveTo: actor.sceneId === scene ? null : scene,
+        targetMoveTo: target && target.sceneId !== scene ? scene : null,
+        affinityActionId: affinityActionFor(rule.kind, actor.id, targetId, ctx),
+        moodDelta: { actor: rule.mood.actor, target: target ? rule.mood.target : 0 },
+        lineKeys: {
+            actor: 'life.story.' + rule.id + '.actor.' + actorLine,
+            target: target ? 'life.story.' + rule.id + '.target.' + targetLine : null,
+        },
+    };
+}
+
+// ─── 一般規則（沒有前因） ───────────────────────────────────────────────────
+
+/** 一般規則的對象：不忙、不被擋、關係符合 targetRel；沒有就 null */
+function pickOtherFor(rule: LifeStoryRule, actor: StoryActor, ctx: StoryContext, rnd: () => number): StoryActor | null {
+    const pool: StoryActor[] = [];
+    for (let i = 0; i < ctx.actors.length; i++) {
+        const b = ctx.actors[i];
+        if (b.id === actor.id || b.busy || ctx.actorBlocked(b.id) || ctx.pairBlocked(actor.id, b.id)) continue;
+        if (!relMatch(rule.targetRel, relOf(ctx, actor.id, b.id))) continue;
+        pool.push(b);
+    }
+    return pool.length > 0 ? pickOne(pool, rnd) : null;
+}
+
+interface GeneralOption {
+    rule: LifeStoryRule;
+    actor: StoryActor;
+    target: StoryActor | null;
+    w: number;
+}
+
+function tryGeneral(
+    weight: LifeHappeningWeight,
+    ctx: StoryContext,
+    rules: readonly LifeStoryRule[],
+    rnd: () => number,
+): StoryPlan | null {
+    const opts: GeneralOption[] = [];
+    for (let r = 0; r < rules.length; r++) {
+        const rule = rules[r];
+        if (rule.after || rule.weight !== weight) continue;
+        if (openOf(ctx, rule.scenes).length === 0) continue;
+        for (let i = 0; i < ctx.actors.length; i++) {
+            const a = ctx.actors[i];
+            if (a.busy || ctx.actorBlocked(a.id)) continue;
+            let target: StoryActor | null = null;
+            if (rule.target === 'pick') {
+                target = pickOtherFor(rule, a, ctx, rnd);
+                if (!target) continue;
+            }
+            const w = generalWeight(rule, a);
+            if (w > 0) opts.push({ rule, actor: a, target, w });
+        }
+    }
+    let total = 0;
+    for (let i = 0; i < opts.length; i++) total += opts[i].w;
+    if (opts.length === 0 || total <= 0) return null;
+
+    let x = rnd() * total;
+    let chosen = opts[opts.length - 1];
+    for (let i = 0; i < opts.length; i++) {
+        x -= opts[i].w;
+        if (x < 0) {
+            chosen = opts[i];
+            break;
+        }
+    }
+    const scene = chooseScene(ctx, chosen.rule.scenes, chosen.actor.sceneId, rnd);
+    if (scene === null) return null;
+    return buildPlan(chosen.rule, chosen.actor, chosen.target, rollOutcome(chosen.rule, rnd), scene, ctx, null, rnd);
+}
+
+// ─── 接續規則（有前因） ─────────────────────────────────────────────────────
+
+/** 最近的事（當事人或對象在 ctx 裡的），新的在前 */
+function collectRecent(ctx: StoryContext, log: LifeHappeningLog): LifeHappening[] {
+    const out: LifeHappening[] = [];
+    for (let i = 0; i < ctx.actors.length; i++) {
+        const list = log.recentOf(ctx.actors[i].id, RECENT_LIMIT);
+        for (let j = 0; j < list.length; j++) {
+            const e = list[j];
+            let dup = false;
+            for (let k = 0; k < out.length; k++) {
+                if (out[k].id === e.id) {
+                    dup = true;
+                    break;
+                }
+            }
+            if (!dup) out.push(e);
+        }
+    }
+    out.sort((x, y) => y.atSec - x.atSec);
+    return out;
+}
+
+/** 這件事是否已經被接過（log 裡有事件的 causeId 指向它） */
+function hasFollower(ev: LifeHappening, ctx: StoryContext, log: LifeHappeningLog): boolean {
+    const ids: string[] = [ev.actorId];
+    if (ev.targetId !== null) ids.push(ev.targetId);
+    for (let i = 0; i < ctx.actors.length; i++) ids.push(ctx.actors[i].id);
+    for (let i = 0; i < ids.length; i++) {
+        const list = log.recentOf(ids[i], FOLLOW_LOOKBACK);
+        for (let j = 0; j < list.length; j++) {
+            if (list[j].causeId === ev.id) return true;
+        }
+    }
+    return false;
+}
+
+function afterMatches(after: LifeStoryAfter, ev: LifeHappening, ctx: StoryContext): boolean {
+    if (after.kinds.indexOf(ev.kind) < 0) return false;
+    if (after.outcomes.indexOf('*') < 0 && after.outcomes.indexOf(ev.outcome) < 0) return false;
+    const elapsed = ctx.atSec - ev.atSec;
+    return elapsed >= after.minSec && elapsed <= after.maxSec;
+}
+
+/** 第三人：peacemaker 取與雙方好感總和最高者；confidantOfPrevActor 從 a 的知己中隨機 */
+function pickThird(
+    how: LifeStoryThird | null,
+    a: string,
+    b: string | null,
+    ctx: StoryContext,
+    rnd: () => number,
+): StoryActor | null {
+    if (how === null || b === null) return null;
+    let best: StoryActor | null = null;
+    let bestScore = 0;
+    const pool: StoryActor[] = [];
+    for (let i = 0; i < ctx.actors.length; i++) {
+        const c = ctx.actors[i];
+        if (c.busy || c.id === a || c.id === b) continue;
+        if (how === 'peacemaker') {
+            const score = ctx.affinityOf(a, c.id) + ctx.affinityOf(b, c.id);
+            if (best === null || score > bestScore) {
+                best = c;
+                bestScore = score;
+            }
+        } else if (ctx.affinityOf(a, c.id) >= CONFIDANT_AFF) {
+            pool.push(c);
+        }
+    }
+    if (how === 'peacemaker') return best;
+    return pool.length > 0 ? pickOne(pool, rnd) : null;
+}
+
+/** 前因鏈裡最近一次與 prevActor 對打的對手（spar 的兩人） */
+function rivalPartnerId(ev: LifeHappening, log: LifeHappeningLog): string | null {
+    const chain = log.chainOf(ev.id);
+    for (let i = chain.length - 1; i >= 0; i--) {
+        const e = chain[i];
+        if (e.id === ev.id || e.targetId === null) continue;
+        if (e.actorId === ev.actorId && e.targetId !== ev.actorId) return e.targetId;
+        if (e.targetId === ev.actorId && e.actorId !== ev.actorId) return e.actorId;
+    }
+    return null;
+}
+
+function pickChainOther(actor: StoryActor, ctx: StoryContext, rnd: () => number): StoryActor | null {
+    const pool: StoryActor[] = [];
+    for (let i = 0; i < ctx.actors.length; i++) {
+        const b = ctx.actors[i];
+        if (b.id !== actor.id && !b.busy) pool.push(b);
+    }
+    return pool.length > 0 ? pickOne(pool, rnd) : null;
+}
+
+function chainPlan(
+    rule: LifeStoryRule,
+    ev: LifeHappening,
+    ctx: StoryContext,
+    log: LifeHappeningLog,
+    rnd: () => number,
+): StoryPlan | null {
+    const prevA = ev.actorId;
+    const prevT = ev.targetId;
+
+    let actor: StoryActor | null = null;
+    if (rule.actor === 'prevActor') actor = findActor(ctx, prevA);
+    else if (rule.actor === 'prevTarget') actor = findActor(ctx, prevT);
+    else if (rule.actor === 'loser') {
+        actor = findActor(ctx, ev.outcome === 'fail' ? prevA : ev.outcome === 'success' ? prevT : null);
+    } else if (rule.actor === 'third') actor = pickThird(rule.thirdPick, prevA, prevT, ctx, rnd);
+    if (!actor || actor.busy) return null;
+
+    let target: StoryActor | null = null;
+    if (rule.target === 'prevActor') target = findActor(ctx, prevA);
+    else if (rule.target === 'prevTarget') target = findActor(ctx, prevT);
+    else if (rule.target === 'third') target = pickThird(rule.thirdPick, prevA, prevT, ctx, rnd);
+    else if (rule.target === 'chainRival') target = findActor(ctx, rivalPartnerId(ev, log));
+    else if (rule.target === 'pick') target = pickChainOther(actor, ctx, rnd);
+    if (rule.target !== 'none' && (!target || target.busy || target.id === actor.id)) return null;
+
+    const scene = chooseScene(ctx, rule.scenes, actor.sceneId, rnd);
+    if (scene === null) return null;
+    const p = Math.min(1, rule.chance * mulFor(rule, actor));
+    if (rnd() >= p) return null;
+    return buildPlan(rule, actor, target, rollOutcome(rule, rnd), scene, ctx, ev.id, rnd);
+}
+
+function tryChain(
+    weight: LifeHappeningWeight,
+    ctx: StoryContext,
+    log: LifeHappeningLog,
+    rules: readonly LifeStoryRule[],
+    rnd: () => number,
+): StoryPlan | null {
+    const recent = collectRecent(ctx, log);
+    for (let e = 0; e < recent.length; e++) {
+        const ev = recent[e];
+        if (hasFollower(ev, ctx, log)) continue;
+        for (let r = 0; r < rules.length; r++) {
+            const rule = rules[r];
+            if (!rule.after || rule.weight !== weight) continue;
+            if (!afterMatches(rule.after, ev, ctx)) continue;
+            const plan = chainPlan(rule, ev, ctx, log, rnd);
+            if (plan) return plan;
+        }
+    }
+    return null;
+}
+
+// ─── 入口 ───────────────────────────────────────────────────────────────────
+
+/**
+ * 輪到時選一件事。先接續（前因），接不上才從一般規則加權抽。
+ * 回傳 null 表示這一輪沒有合適的事（店沒開、人忙、人數不夠等）。
+ */
+export function planLifeStory(
+    weight: LifeHappeningWeight,
+    ctx: StoryContext,
+    log: LifeHappeningLog,
+    rules: LifeStoryRules,
+    rnd: () => number,
+): StoryPlan | null {
+    const list = rules.rules;
+    const chained = tryChain(weight, ctx, log, list, rnd);
+    if (chained) return chained;
+    return tryGeneral(weight, ctx, list, rnd);
+}
