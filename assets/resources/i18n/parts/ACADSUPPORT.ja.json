@@ -14,6 +14,7 @@
   "ui.academy.supportform.close": "戻る",
   "ui.academy.supportform.error.SLOT_COUNT": "編成の枠数が正しくありません",
   "ui.academy.supportform.error.DUPLICATE_GENERAL": "同じ武将は重複して編成できません",
+  "ui.academy.supportform.error.DUPLICATE_PERSON": "同じ武将は二人編成できません。どちらか一人を入れ替えてください。",
   "ui.academy.supportform.error.TOO_FEW_OWN": "自分のサポートカードは最低 {0} 人必要です",
   "ui.academy.supportform.error.BORROWED_SLOT_OVERFLOW": "借用枠は最大 {0} 人です",
   "ui.academy.supportform.ready": "編成完了、入学できます"

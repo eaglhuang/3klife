@@ -80,6 +80,7 @@ import { academyMentorRarityOf } from '../../core/systems/nurture/AcademyCourseS
 import { ancestorIdsOf, ancestorMentorsFirst, guestScholarMentorCard, isAncestorMentor, isGuestMentorCard, type LineageGeneral } from '../../core/systems/LineageMilestones';
 import { attachAcademyLineageBurst, buildAcademyLineageBurst, type AcademyBurstSourceLike, type AcademyLineageBurstInput } from '../../core/systems/LineageAcademyBridge';
 import { cycleMentorDeckSlot, mentorDeckCards, preferredMentorDeck, sanitizeMentorDeck, type MentorDeck } from '../../core/systems/MentorDeck';
+import { findDeckDuplicatePersons } from '../../core/systems/nurture/AcademyInstructorDeck';
 import {
     academyNameOf,
     academyTextOf,
@@ -139,8 +140,9 @@ import {
     applyAcademySupportOwnPick,
     applyAcademySupportSlotClear,
     buildAcademySupportFormationModel,
-    createEmptyAcademySupportFormation,
     pickAcademySupportConfirm,
+    academySupportBlockNotice,
+    seedAcademySupportOwn,
     ACADEMY_SUPPORT_BORROW_ROWS,
     ACADEMY_SUPPORT_OWN_ROWS,
     ACADEMY_SUPPORT_OWN_SLOTS,
@@ -462,6 +464,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     /** 支援編組宿主與編組中的狀態；null＝沒開 */
     private _formationHost: H | null = null;
     private _formation: { state: AcademySupportFormationState; input: AcademySupportFormationInput } | null = null;
+    /** 編組的暫時提示（點了被擋的列、或撞人原因）；下一次成功編輯時清掉 */
+    private _formationNotice: string | null = null;
     /** 編組已確定，enroll 不再攔截（只在確定鈕觸發的那一次入學有效） */
     private _formationConfirmed = false;
     /** 換法視窗宿主與目前的選擇控制器；null＝沒開 */
@@ -849,6 +853,12 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (elig.blocked) { this._failEnroll(this._t('enroll.err.failed', this._deps.nurtureBlockReasons(child.id).join(','))); return false; }
         const cards = this._chosenMentors();
         if (cards.length === 0) { this._failEnroll(this._t('enroll.err.no_mentor')); return false; }
+        // 同一武將兩張（舊存檔或預設編組）：不自動刪，有編組就開編組讓玩家換掉一張；沒有編組就擋下並提示
+        if (!opts.qa && findDeckDuplicatePersons(cards.map((c) => c.sourceGeneralId)).length > 0) {
+            if (this.openSupportFormation()) return false;
+            this._failEnroll(this._t('enroll.err.duplicate_person'));
+            return false;
+        }
         // 入學前先過支援編組（#3921）：有接編組才攔，確定後由 confirmSupportFormation 再呼叫一次入學
         if (!opts.qa && !this._formationConfirmed && this.openSupportFormation()) return false;
         // 先佔住 busy 再等扣令（扣令是非同步命令），避免連點重複入學
@@ -1915,9 +1925,9 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const own = this._candidates.map((c) => ({ generalId: c.sourceGeneralId, displayName: c.name }));
         const input = host && child ? this._deps.supportFormationInput?.(child.id, own) ?? null : null;
         if (!host || !input) return false;
-        let state = createEmptyAcademySupportFormation();
-        for (const card of this._chosenMentors()) state = applyAcademySupportOwnPick(state, card.sourceGeneralId);
-        this._formation = { state, input };
+        // 照目前教官原樣放入（含撞人的，讓玩家看見並換掉）；不走 applyAcademySupportOwnPick 的擋人
+        this._formation = { state: seedAcademySupportOwn(this._chosenMentors().map((card) => card.sourceGeneralId)), input };
+        this._formationNotice = null;
         this._refreshFormation();
         host.node.active = true;
         this._deps.bringToFront(host);
@@ -1931,27 +1941,38 @@ export class AcademyFlowController<H extends AcademyHostLike> {
 
     private _refreshFormation(): void {
         const model = this._formationModel();
-        if (this._formationHost && model) this._deps.apply(this._formationHost, academySupportFormationView(model, this._lookup));
+        if (this._formationHost && model) this._deps.apply(this._formationHost, academySupportFormationView(model, this._lookup, this._formationNotice));
     }
 
     private _editFormation(edit: (state: Readonly<AcademySupportFormationState>) => AcademySupportFormationState): void {
         const f = this._formation;
         if (!f) return;
         f.state = edit(f.state);
+        this._formationNotice = null;
         this._refreshFormation();
     }
 
     /** 左欄點第 index 張自有支援卡：放進第一個空格，再點取下 */
     public pickSupportOwn(index: number): void {
         const row = this._formationModel()?.ownRows[index];
-        if (row) this._editFormation((state) => applyAcademySupportOwnPick(state, row.generalId));
+        if (!row) return;
+        // 同一武將已在編組：不放入，但點了要看得到原因
+        if (row.blocked) { this._showFormationNotice(academySupportBlockNotice(this._lookup, true)); return; }
+        this._editFormation((state) => applyAcademySupportOwnPick(state, row.generalId));
+    }
+
+    private _showFormationNotice(text: string): void {
+        this._formationNotice = text;
+        this._refreshFormation();
     }
 
     /** 中欄點第 index 位借用候選：不能借的不動 */
     public pickSupportBorrow(index: number): void {
         const model = this._formationModel();
         const row = model?.borrowRows[index];
-        if (model && row) this._editFormation((state) => applyAcademySupportBorrowPick(state, model, row.candidate.cardKey));
+        if (!model || !row) return;
+        if (!row.candidate.canBorrow) { this._showFormationNotice(academySupportBlockNotice(this._lookup, row.candidate.alreadyInGroup)); return; }
+        this._editFormation((state) => applyAcademySupportBorrowPick(state, model, row.candidate.cardKey));
     }
 
     public closeSupportFormation(): void {

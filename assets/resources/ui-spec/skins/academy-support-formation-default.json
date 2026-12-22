@@ -126,6 +126,11 @@
       "verticalAlign": "CENTER",
       "overflow": "SHRINK",
       "isBold": true
+    },
+    "academy.supportform.lock.bg": {
+      "kind": "color-rect",
+      "color": "#3A3A3A",
+      "alpha": 230
     }
   }
 }
