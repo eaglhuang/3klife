@@ -13,6 +13,7 @@ const path = require('path');
 const tableA_fixedRewards = [
   // === 教官券現有來源（嚴格保留 reward-config.json 既有 ID，僅開新檔為新補 ID）===
   { rewardId: 'BUNDLE_SUPPORT_TICKET_NEW_SAVE', itemId: 'mentorTickets', quantity: 10 },       // 開新檔（系統類型：開局，補上來源紀錄）
+  { rewardId: 'BUNDLE_SUPPORT_TICKET_REGISTER', itemId: 'mentorTickets', quantity: 20 },       // 新手任務終關「登錄名冊」（已裁定 12/23，終身 1 次）
   { rewardId: 'BUNDLE_SUPPORT_TICKET_GRAD', itemId: 'mentorTickets', quantity: 10 },           // 現有 reward-config.json:118-122（B以上非S）
   { rewardId: 'BUNDLE_SUPPORT_TICKET_GRAD_S', itemId: 'mentorTickets', quantity: 15 },         // 現有 reward-config.json:125-129（S級，與上列二擇一）
   { rewardId: 'BUNDLE_SUPPORT_TICKET_TERM', itemId: 'mentorTickets', quantity: 5 },            // 現有 reward-config.json:132-136（學府過第18回合）

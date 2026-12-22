@@ -16,6 +16,11 @@
       "quantity": 10
     },
     {
+      "rewardId": "BUNDLE_SUPPORT_TICKET_REGISTER",
+      "itemId": "mentorTickets",
+      "quantity": 20
+    },
+    {
       "rewardId": "BUNDLE_SUPPORT_TICKET_GRAD",
       "itemId": "mentorTickets",
       "quantity": 10
