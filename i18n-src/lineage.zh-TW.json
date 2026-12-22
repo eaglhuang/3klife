@@ -15,5 +15,9 @@
   "lineage.dojo.visit.done": "拜訪完成，今日剩餘 {left} 次",
   "lineage.dojo.card.generation": "傳承世代：第 {n} 代",
   "lineage.dojo.visit": "拜訪道場",
-  "lineage.gacha.drawCard": "抽傳承卡"
+  "lineage.gacha.drawCard": "抽傳承卡",
+  "lineage.trait.unrefined.name": "待琢磨",
+  "lineage.trait.unrefined.desc": "天資尚未成形，經學府或道場磨練可補回。",
+  "lineage.dojo.candidates.title": "候補名單",
+  "lineage.dojo.candidates.row": "{a}與{b}之子　{n}季"
 }
