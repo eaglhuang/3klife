@@ -6,6 +6,7 @@
  */
 import { assert, TestSuite } from './TestRunner';
 import {
+    grantNextExclusiveUltimate,
     isUltimateSlotUnlocked,
     withUltimateUnlockState,
 } from '../assets/scripts/core/systems/UltimateSlotUnlock';
@@ -36,6 +37,26 @@ export function createUltimateSlotUnlockSuite(): TestSuite {
         const input = slotsOneToFive();
         withUltimateUnlockState(input, 3);
         assert.isTrue(input.every((s) => s.isUnlocked === undefined));
+    });
+
+    suite.test('學府送下一招：1 轉送第 2 招，馬上算解鎖，重複抽卡後仍保留', () => {
+        const slots = slotsOneToFive().map((s) => ({ ...s, isExclusive: true }));
+        const grant = grantNextExclusiveUltimate(slots, 1);
+        assert.equals('unlock:ult-x-2:1', `${grant.kind}:${grant.ultimateId}:${grant.level}`);
+        assert.isTrue(isUltimateSlotUnlocked(grant.slots[1], 1));
+        assert.isTrue(slots[1].isUnlocked === undefined, '不修改輸入');
+        const after = withUltimateUnlockState(grant.slots, 1).map((s) => s.isUnlocked);
+        assert.equals('true,true,false,false,false', after.join(','));
+        assert.equals('ult-x-3', grantNextExclusiveUltimate(grant.slots, 1).ultimateId);
+    });
+
+    suite.test('全開或只有一招時升 1 級，先升等級最低的；沒有專屬奧義回 none', () => {
+        const slots = slotsOneToFive().map((s) => ({ ...s, isExclusive: true, ultLevel: s.slot === 1 ? 2 : 1 }));
+        const all = grantNextExclusiveUltimate(slots, 5);
+        assert.equals('level:ult-x-2:2', `${all.kind}:${all.ultimateId}:${all.level}`);
+        const single = grantNextExclusiveUltimate([{ slot: 1, ultimateId: 'u', unlockReincarnation: 1, isExclusive: true }], 1);
+        assert.equals('level:u:2', `${single.kind}:${single.ultimateId}:${single.level}`);
+        assert.equals('none', grantNextExclusiveUltimate(slotsOneToFive(), 1).kind);
     });
 
     return suite;

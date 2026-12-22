@@ -32,6 +32,8 @@ export class EnemyIntentView {
     private _label: Label | null = null;
     private _planned: { turn: number; lanes: readonly number[] } | null = null;
     private _loggedTurn = 0;
+    /** 畫布尺寸變動（轉向）時重算小條位置 */
+    private readonly _onCanvasResize = (): void => { this._render(); };
 
     constructor(
         private readonly _canvas: Node,
@@ -50,6 +52,8 @@ export class EnemyIntentView {
             }),
             events.on(EVENT_NAMES.BattleEnded, () => { this._planned = null; this._render(); }),
         );
+        // 測試可能傳入沒有 on／off 的假節點，用可選呼叫保護
+        this._canvas.on?.(Node.EventType.SIZE_CHANGED, this._onCanvasResize, this);
         void services().resource.loadJson<unknown>('data/enemy-intent', { tags: ['battle'] })
             .then((raw) => { this._config = parseEnemyIntentConfig(raw); this._render(); })
             .catch(() => undefined);
@@ -57,6 +61,7 @@ export class EnemyIntentView {
 
     public dispose(): void {
         for (const unsubscribe of this._unsubscribes.splice(0)) unsubscribe();
+        if (this._canvas.isValid) this._canvas.off?.(Node.EventType.SIZE_CHANGED, this._onCanvasResize, this);
         if (this._node?.isValid) this._node.destroy();
         this._node = null;
         this._label = null;

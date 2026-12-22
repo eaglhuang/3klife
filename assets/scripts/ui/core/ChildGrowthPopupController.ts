@@ -145,6 +145,11 @@ export class ChildGrowthPopupController<H extends MentorHoldingsHostLike> {
         this._pendingOpen = false;
         this._queue = await this._deps.pending();
         if (this._queue.length === 0) return false;
+        // 查詢期間玩家可能已打開整頁（出征編制等）：再確認一次，不行就繼續等
+        if (this._deps.canOpen?.() === false) {
+            this._pendingOpen = true;
+            return false;
+        }
         this._render();
         this._host.node.active = true;
         this._deps.onOpened?.(this._host);

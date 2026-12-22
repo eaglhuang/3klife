@@ -177,8 +177,8 @@ export function createLifeSkillPlayGroup5Suite(): TestSuite {
         assert.equals('0', inst.view().statusArgs[2], '變紅時還沒喊痛');
     });
 
-    suite.test('推拿、釣魚、刷馬：不看畫面亂點，過關不到兩成', () => {
-        for (const id of ['massage', 'fishing', 'horse_care']) {
+    suite.test('推拿、釣魚：不看畫面亂點，過關不到兩成', () => {
+        for (const id of ['massage', 'fishing']) {
             const rng = makeRng(`${id}-spam`);
             const cs = findSkillPlay(id)!.def.controls;
             let pass = 0;

@@ -4,7 +4,7 @@
  *
  * 只讀已在場上的格子效果與回收累計：落石 → 落石機關、營帳 → 營帳、埋伏陷阱 → 陷阱；
  * 本回合危害只列場上正在作用的（火場、水流、深水／陷阱）。對策缺口目前沒有資料來源，由呼叫端補。
- * 場景戰法戰鬥另帶參謀常駐行（主戰場UI §6.3，PROG-2-1758）：戰場沒有獨立參謀官，以我方主將的姓名與智力代表。
+ * 場景戰法戰鬥另帶參謀常駐行（主戰場UI §6.3，PROG-2-1758）：由呼叫端傳入出征參謀官（strategist）；沒派則顯示「未派軍師」。
  * 戰場 HUD 尚無欄位節點；PROG-2-1744 先由 BattleUIBridge 每回合以 strategistHudLogLine 寫進戰場日誌（內容沒變不重寫）。
  *
  * Unity 對照：像 HUD Presenter 的資料轉接器，把 BattleState 轉成 ViewModel。
@@ -16,7 +16,7 @@ import { AMBUSH_TRAP_TILE_NOTE } from './BattleTacticBehavior';
 import { BattleTactic } from '../../core/config/Constants';
 import { identityTranslate, type BattleLabelTranslate } from './BattleDamageSourceLabel';
 import { battleTacticLabel, TERRAIN_LABEL, WEATHER_LABEL } from '../../shared/BattleEntryParams';
-import { TerrainType, Weather } from '../../shared/CommonEnums';
+import { Faction, TerrainType, Weather } from '../../shared/CommonEnums';
 import { battleAptitudeProfileOf, terrainGradeOf, weatherGradeOf } from '../../core/systems/BattleAptitude';
 import { environmentBonusText, type EnvironmentFactor } from '../../core/systems/EnvironmentBonus';
 import { sceneGambitGateOf } from './SceneGambitTrigger';
@@ -31,7 +31,7 @@ const OBJECT_KIND_BY_NOTE: Readonly<Record<string, InteractiveObjectKind>> = {
 };
 
 /** playerIntel：玩家累積情報（GameSession.intel）；有傳且戰法設情報門檻時，參謀常駐行附「情報 目前 / 門檻」（PROG-2-1760） */
-export function strategistHudInputOf(state: BattleState, missingCounters: readonly string[] = [], playerIntel?: number, tr: BattleLabelTranslate = identityTranslate): StrategistHudInput {
+export function strategistHudInputOf(state: BattleState, missingCounters: readonly string[] = [], playerIntel?: number, tr: BattleLabelTranslate = identityTranslate, strategist?: { name: string; int: number } | null): StrategistHudInput {
   const interactiveObjects: InteractiveObjectView[] = [];
   const hazards = new Set<string>();
   for (const effect of state.tileEffects.values()) {
@@ -59,8 +59,9 @@ export function strategistHudInputOf(state: BattleState, missingCounters: readon
     interactiveObjects,
     salvage: { ...state.stageSalvage },
     missingCounters: missingCounters.map((g) => counterTagLabel(g, tr)),
-    executing: state.battleTactic !== BattleTactic.Normal && state.playerGeneral
-      ? { name: state.playerGeneral.name, int: state.playerGeneral.int, tactic: battleTacticLabel(state.battleTactic), ...(intel ? { intel } : {}) }
+    executing: state.battleTactic !== BattleTactic.Normal
+      // 守城戰時我方非攻城，不顯示「攻城戰」；沒派參謀官（strategist 為空）顯示「未派軍師」且不寫智力
+      ? { name: strategist ? strategist.name : tr('battle.strategist.unassigned', '未派軍師'), ...(strategist ? { int: strategist.int } : {}), tactic: state.siegeDefender === Faction.Player && state.battleTactic === BattleTactic.Siege ? tr('battle.tactic.defense_siege', '守城戰') : battleTacticLabel(state.battleTactic), ...(intel ? { intel } : {}) }
       : undefined,
   };
 }

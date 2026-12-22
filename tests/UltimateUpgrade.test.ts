@@ -57,19 +57,20 @@ export function createUltimateUpgradeSuite(): TestSuite {
         assert.equals(2, next[0].ultLevel!);
     });
 
-    suite.test('奧義圖鑑只列已解鎖的奧義，且以轉數判定而非存檔旗標', () => {
+    suite.test('奧義圖鑑只列已解鎖的奧義，轉數夠或學府提前送都算', () => {
         const generals = [
             { id: 'guan-yu', rebirthCount: 2, ultimateSlots: slotsOf().map((slot) => ({ ...slot, isUnlocked: false })) },
-            { id: 'zhao-yun', ultimateSlots: slotsOf().map((slot) => ({ ...slot, isUnlocked: true, ultLevel: 3 })) },
+            { id: 'zhao-yun', ultimateSlots: slotsOf().map((slot) => ({ ...slot, isUnlocked: slot.slot === 1 || slot.slot === 3, ultLevel: 3 })) },
         ];
         const rows = buildUltimateCodex(generals);
-        assert.equals(3, rows.length);
+        assert.equals(4, rows.length);
         assert.equals('guan-yu', rows[0].generalId);
         assert.equals('ult-test-1', rows[0].ultimateId);
         assert.equals(1, rows[0].level);
         assert.equals(2, rows[1].slot);
         assert.equals('zhao-yun', rows[2].generalId);
         assert.equals(3, rows[2].level);
+        assert.equals(3, rows[3].slot);
     });
 
     return suite;

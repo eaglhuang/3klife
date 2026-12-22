@@ -32,6 +32,7 @@ const ZH: Record<string, string> = {
     "life.play.street_stall.hint2": "跟著節拍喊。客人走到窗口時點對應那側的吆喝；太早太晚都會嚇跑熱度。",
     "life.play.cooking.hint2": "照單子順序點食材下鍋；火太旺時快點「搧風」，鍋會焦。",
     "life.play.sword_dance.hint2": "跟著節拍線，到拍點時按箭頭指的方向。方向按錯算失手，拍子沒踩準只得半分。",
+    "life.play.horse_care.hint2": "拖刷子把六片灰塵刷掉，慢慢來回拖，太快馬會煩，刷腿更容易煩。焦躁條過紅線就放手，再輕拍安撫。",
     "life.play.farming.hint3": "從秧把拖一株秧苗，放進移動田格的正中央。放歪、或放到種過的格子算失誤。八格種滿就完成。",
     "life.play.farming.twist2.rain": "今天下雨，田走得慢，好插",
     "life.play.farming.twist2.normal": "今天天氣平常，看準田格再放手",

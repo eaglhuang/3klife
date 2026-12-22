@@ -103,6 +103,8 @@ export class TurnFlowManager {
   public onEndTurn(): void {
     const c = this.ctx;
     if (!c.ctrl || c.isDuelPanelActive) return;
+    // 已分出勝負不再推進（@spec A3：最後一擊等待中不得再跑一回合）
+    if (c.ctrl.state?.battleEndAnnounced) return;
     // 敵方回合行動中：鈕已灰化，點擊仍要有回饋（PROG-2-11120）
     if (c.isAdvancingTurn) {
       c.deployRuntime?.showToast(services().i18n.t('ui.battle.end_turn.enemy_acting'), BATTLE_TURN_FLOW_TIMING.shortToastSec);

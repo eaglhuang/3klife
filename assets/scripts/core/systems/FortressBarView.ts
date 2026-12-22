@@ -34,11 +34,6 @@ export function fortressShareRatio(playerHp: number, enemyHp: number): number {
     return p / total;
 }
 
-/** 我方佔比小字，四捨五入到整數百分比，例如「58%」；不需要額外 i18n 字串 */
-export function fortressSharePercentText(playerHp: number, enemyHp: number): string {
-    return `${Math.round(fortressShareRatio(playerHp, enemyHp) * 100)}%`;
-}
-
 /**
  * 守城戰我方城寨血條文字（PROG-2-9430，總PM 11/21 核准；使用者 11/06 裁決「城寨要血條」）。
  * 血量夾在 0~上限並取整，例如「我方城寨 455／500」。

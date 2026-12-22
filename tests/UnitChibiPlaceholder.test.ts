@@ -1,6 +1,6 @@
 // @spec-source → PROG-2-12123（戰場單位 Spine 載入前先顯示 Q 版替身，過程不載 3D 模型）
 import { assert, TestSuite } from './TestRunner';
-import { UnitChibiPlaceholder, PLACEHOLDER_HEIGHT_PX } from '../assets/scripts/battle/views/UnitChibiPlaceholder';
+import { UnitChibiPlaceholder, PLACEHOLDER_HEIGHT_PX, ENEMY_GENERAL_PLACEHOLDER_SCALE } from '../assets/scripts/battle/views/UnitChibiPlaceholder';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -94,12 +94,17 @@ export function createUnitChibiPlaceholderSuite(): TestSuite {
     const { root, placeholder } = makeRig();
     await placeholder.preload();
     placeholder.sync('t', 'troop', false, 0, 0);
-    placeholder.sync('g', 'general', true, 0, 0);
-    const [t, g] = root.children;
+    placeholder.sync('g', 'general', false, 0, 0);
+    placeholder.sync('e', 'general', true, 0, 0);
+    const [t, g, e] = root.children;
     assert.equals(PLACEHOLDER_HEIGHT_PX.troop, (t.getComponent(FakeUITransform) as FakeUITransform).height);
     assert.equals(PLACEHOLDER_HEIGHT_PX.general, (g.getComponent(FakeUITransform) as FakeUITransform).height);
+    // 敵方主將縮小三成，腳底點不動
+    assert.equals(PLACEHOLDER_HEIGHT_PX.general * ENEMY_GENERAL_PLACEHOLDER_SCALE, (e.getComponent(FakeUITransform) as FakeUITransform).height);
+    assert.equals(0.7, ENEMY_GENERAL_PLACEHOLDER_SCALE);
+    assert.equals(0, e.y);
     assert.equals(1, t.sx);
-    assert.equals(-1, g.sx, '敵方面向左');
+    assert.equals(-1, e.sx, '敵方面向左');
   }));
 
   suite.test('視野外：節點保留但隱藏；destroy 清空', () => withFakeCc(async () => {

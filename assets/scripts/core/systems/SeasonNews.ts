@@ -12,13 +12,16 @@ import type { GeneralPersonalityType } from '../models/GeneralUnit';
 import { fillSlots } from '../mind/MindLineTemplates';
 import { voiceSlots, type VoiceProfile } from '../mind/SpeakerVoice';
 
-export type SeasonNewsTone = 'good' | 'bad' | 'quiet';
+/** world＝自家沒事、但天下有大事 */
+export type SeasonNewsTone = 'good' | 'bad' | 'quiet' | 'world';
+/** 天下大事那幾行的 kind */
+export const WORLD_NEWS_KIND = 'world';
 
 export interface SeasonNewsKindRule {
     /** 越大越前面 */
     priority: number;
     /** 吐槽語氣：good／bad（quiet 只給「本季沒大事」用） */
-    tone: Exclude<SeasonNewsTone, 'quiet'>;
+    tone: Exclude<SeasonNewsTone, 'quiet' | 'world'>;
 }
 
 export interface SeasonNewsRules {
@@ -215,6 +218,8 @@ export interface SeasonNewsHeadline {
     names: string[];
     /** 超出 maxNames 的人數 */
     more: number;
+    /** 已經寫好的整句（天下大事）；有值時不查 key */
+    text?: string;
 }
 
 export interface SeasonNewsIssue {
@@ -231,6 +236,8 @@ export interface SeasonNewsContext {
     fallbackRoasterIds: readonly string[];
     /** 名冊裡仍在的武將 id，用來確認吐槽者還在 */
     rosterIds: ReadonlySet<string>;
+    /** 天下大事的整句（PROG-2-12692）；有的話接在自家頭條後面，不再補「本季沒事」那類補行 */
+    worldNews?: readonly string[];
 }
 
 /** 挑頭條：priority 高者在前，同分人數多者在前，再以種類排序；不足補 filler */
@@ -248,7 +255,9 @@ export function buildSeasonNews(facts: readonly SeasonNewsFact[], rules: Readonl
         names: fact.names.slice(0, rules.maxNames),
         more: Math.max(0, fact.names.length - rules.maxNames),
     }));
-    for (let i = 0; headlines.length < rules.headlineCount; i += 1) {
+    const world = (ctx.worldNews ?? []).filter((line) => line !== '').slice(0, rules.headlineCount);
+    for (const text of world) headlines.push({ kind: WORLD_NEWS_KIND, key: '', names: [], more: 0, text });
+    for (let i = 0; world.length === 0 && headlines.length < rules.headlineCount; i += 1) {
         headlines.push({
             kind: null,
             key: `ui.seasonNews.filler.${((Math.max(0, ctx.seasonIndex) + i) % rules.fillerCount) + 1}`,
@@ -260,11 +269,12 @@ export function buildSeasonNews(facts: readonly SeasonNewsFact[], rules: Readonl
     const top = ranked[0];
     const fromFact = top?.ids.find((id) => ctx.rosterIds.has(id));
     const roasterId = fromFact ?? ctx.fallbackRoasterIds.find((id) => ctx.rosterIds.has(id)) ?? null;
-    return { headlines, roasterId, tone: top ? rules.kinds[top.kind].tone : 'quiet' };
+    return { headlines, roasterId, tone: top ? rules.kinds[top.kind].tone : world.length > 0 ? 'world' : 'quiet' };
 }
 
 /** 一行頭條的最終文字：名字以「、」串接，超出人數接 ui.seasonNews.etc */
 export function formatSeasonNewsHeadline(headline: Readonly<SeasonNewsHeadline>, t: (key: string, ...args: string[]) => string): string {
+    if (headline.text) return headline.text;
     if (headline.kind === null) return t(headline.key);
     const joined = headline.names.join('、') + (headline.more > 0 ? t('ui.seasonNews.etc', String(headline.more)) : '');
     return t(headline.key, joined, String(headline.names.length + headline.more));

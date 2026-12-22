@@ -11,6 +11,7 @@ import { ROCK_SLIDE_TILE_NOTE } from '../assets/scripts/battle/shared/StageSalva
 import { AMBUSH_TRAP_TILE_NOTE } from '../assets/scripts/battle/shared/BattleTacticBehavior';
 import { BattleTactic } from '../assets/scripts/core/config/Constants';
 import type { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
+import { Faction } from '../assets/scripts/shared/CommonEnums';
 
 export function createStrategistHudSourceSuite(): TestSuite {
     const suite = new TestSuite('StrategistHudSource (軍師 HUD 戰場資料來源 PROG-2-1599)');
@@ -39,13 +40,33 @@ export function createStrategistHudSourceSuite(): TestSuite {
         const state = new BattleState();
         state.playerGeneral = { name: '諸葛亮', int: 99 } as unknown as GeneralUnit;
         assert.equals('', buildStrategistHudSummary(strategistHudInputOf(state)).executingTactic);
+        const zhuge = { name: '諸葛亮', int: 99 };
         state.battleTactic = BattleTactic.NightRaid;
-        assert.equals('諸葛亮\n智力 99，執行：夜襲', buildStrategistHudSummary(strategistHudInputOf(state)).executingTactic);
-        assert.equals('諸葛亮\n智力 99，執行：夜襲（情報 32 / 40）', buildStrategistHudSummary(strategistHudInputOf(state, [], 32.6)).executingTactic);
+        assert.equals('諸葛亮\n智力 99，執行：夜襲', buildStrategistHudSummary(strategistHudInputOf(state, [], undefined, undefined, zhuge)).executingTactic);
+        assert.equals('諸葛亮\n智力 99，執行：夜襲（情報 32 / 40）', buildStrategistHudSummary(strategistHudInputOf(state, [], 32.6, undefined, zhuge)).executingTactic);
         state.battleTactic = BattleTactic.FireAttack;
-        assert.equals('諸葛亮\n智力 99，執行：火攻', buildStrategistHudSummary(strategistHudInputOf(state, [], 32)).executingTactic, '無情報門檻不附情報');
-        state.playerGeneral = null;
-        assert.equals(undefined, strategistHudInputOf(state).executing);
+        assert.equals('諸葛亮\n智力 99，執行：火攻', buildStrategistHudSummary(strategistHudInputOf(state, [], 32, undefined, zhuge)).executingTactic, '無情報門檻不附情報');
+        state.battleTactic = BattleTactic.Normal;
+        assert.equals(undefined, strategistHudInputOf(state, [], undefined, undefined, zhuge).executing);
+    });
+
+    suite.test('沒派參謀官：顯示「未派軍師」且不寫智力（PROG-2-12691）', () => {
+        const state = new BattleState();
+        state.playerGeneral = { name: '諸葛亮', int: 99 } as unknown as GeneralUnit;
+        state.battleTactic = BattleTactic.FireAttack;
+        assert.equals('未派軍師\n執行：火攻', buildStrategistHudSummary(strategistHudInputOf(state)).executingTactic);
+        assert.equals('未派軍師\n執行：火攻', buildStrategistHudSummary(strategistHudInputOf(state, [], undefined, undefined, null)).executingTactic);
+        assert.equals(undefined, strategistHudInputOf(state, [], undefined, undefined, null).executing?.int);
+    });
+
+    suite.test('守城戰的戰術名不顯示攻城戰，攻城戰照舊（守城 HUD 1222）', () => {
+        const state = new BattleState();
+        const zhuge = { name: '諸葛亮', int: 99 };
+        state.battleTactic = BattleTactic.Siege;
+        state.siegeDefender = Faction.Player;
+        assert.equals('諸葛亮\n智力 99，執行：守城戰', buildStrategistHudSummary(strategistHudInputOf(state, [], undefined, undefined, zhuge)).executingTactic);
+        state.siegeDefender = Faction.Enemy;
+        assert.equals('諸葛亮\n智力 99，執行：攻城戰', buildStrategistHudSummary(strategistHudInputOf(state, [], undefined, undefined, zhuge)).executingTactic);
     });
 
     suite.test('已擊破的落石列為已回收（PROG-2-1745）', () => {
