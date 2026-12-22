@@ -9,7 +9,7 @@ import {
     pickLayoutId, resolveRegionRect, resolveRegions, validateRegionFile, type RegionFile,
 } from '../assets/scripts/ui/core/OrientationRegions';
 import {
-    computeTouchPadding, computeTouchRoom, expandTouchRect, MIN_TOUCH_TARGET, type TouchRect,
+    computeTouchPadding, computeTouchRoom, expandedAnchor, expandTouchRect, MIN_TOUCH_TARGET, type TouchRect,
 } from '../assets/scripts/ui/core/TouchTargetMath';
 
 const demoFile: RegionFile = JSON.parse(
@@ -198,6 +198,12 @@ export function createOrientationCoreSuite(): TestSuite {
         assert.equals(Infinity, room.top);
         const right: TouchRect = { x: 80, y: 0, width: 60, height: 60 };
         assert.equals(20, computeTouchRoom(own, [right]).right);
+    });
+
+    suite.test('放大點擊範圍時錨點跟著換算，按鈕原點不動', () => {
+        // 寬 40、錨點 0.5，左加 10、右加 38：原點原在 20，新範圍內要在 30／88
+        assert.isTrue(Math.abs(expandedAnchor(0.5, 40, 10, 38) - 30 / 88) < 1e-9);
+        assert.isTrue(Math.abs(expandedAnchor(0.5, 40, 24, 24) - 0.5) < 1e-9);
     });
 
     return suite;

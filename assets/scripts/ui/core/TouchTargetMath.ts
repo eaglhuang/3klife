@@ -91,3 +91,9 @@ export function computeTouchRoom(own: TouchRect, neighbors: readonly TouchRect[]
     }
     return room;
 }
+
+/** 某一軸前後各加 before／after 之後，讓節點原點仍在同一處的新錨點 */
+export function expandedAnchor(anchor: number, size: number, before: number, after: number): number {
+    const total = size + before + after;
+    return total > 0 ? (anchor * size + before) / total : anchor;
+}
