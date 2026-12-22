@@ -38,14 +38,16 @@ function courseOf(stat: AcademyStatKey, input: AcademySessionExtraInput): Sessio
     const { view, stage } = input;
     const c = stage?.courses.find((x) => x.stat === stat);
     const detail = c ? [c.gainText, c.failText, c.bonusText].filter(Boolean).join('　') : '';
-    const mark = c ? (c.rainbowText || '') : '';
-    const mentors = c ? c.mentors.slice(0, MENTOR_SHOWN).map((m) => `${m.name} ${m.bondText}`).join('、') : '';
-    const sub = [mark, mentors || c?.emptyText || '', c?.moreText ?? ''].filter(Boolean).join('　');
+    // 羈絆與彩圈不寫文字：頭像外圈表示級別（AcademyBondRing），列內只留教官名字
+    const shown = c ? c.mentors.slice(0, MENTOR_SHOWN) : [];
+    const mentors = shown.map((m) => m.name).join('、');
+    const sub = [mentors || c?.emptyText || '', c?.moreText ?? ''].filter(Boolean).join('　');
     return {
         action: `course:${stat}`,
         label: textOf(view, `acStat_${stat}`),
         detail,
         sub,
+        mentors: shown.map((m) => ({ id: m.id, name: m.name, bond: m.bond })),
         rainbow: !!c?.rainbow,
         selected: !!c?.selected,
         enabled: view.enabled[`btnAcTrain_${stat}`] === true,
