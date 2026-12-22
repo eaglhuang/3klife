@@ -29,6 +29,8 @@ import {
     clampPan, LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP, PAN_TAP_SLOP, PORTRAIT_STREET_ART, portraitStreetWidth, shopsOffRight, squeezeToWalkBand,
 } from '../LifeStreetPortrait';
 import { LifeStreetStory } from './LifeStreetStory';
+import bodyScaleJson from '../../../../resources/data/life-chibi-body-scale.json';
+import { chibiBodyFit, type ChibiBodyFile } from '../LifeChibiBodyScale';
 import { LifeStreetEncounter } from './LifeStreetEncounter';
 import { encounterTimeOfDay } from '../../../core/life/StreetEncounterPlay';
 import { GiftPickPanel } from '../../components/character-ds3/GiftPickPanel';
@@ -83,7 +85,7 @@ import { loadRecruitLine } from '../../../core/dialogue/RecruitLineSpeech';
 import { SLOT_REAL_SECONDS, absoluteLifeSeason, seasonOfQuarter, slotOfSeq } from '../../../core/life/LifeClock';
 import type { LifeData, LifeGeneralState, LifeSnapshot } from '../../../core/life/types';
 import { actorChatKey, pickPortraitPath } from '../LifeActorHead';
-import { pickFigureAt, spreadStreetPeople, STREET_PASSERBY_READY, streetFigureHeight } from '../LifeStreetFigure';
+import { pickFigureAt, spreadStreetPeople, STREET_FIGURE_FRAC, STREET_PASSERBY_READY, streetFigureHeight } from '../LifeStreetFigure';
 import { LifeVenueRosterRailView } from './LifeVenueRosterRailView';
 import { SceneRegistry } from '../SceneRegistry';
 import { SceneSwitchService } from '../SceneSwitchService';
@@ -1565,7 +1567,8 @@ export class LifeProtoScene extends Component {
             const f = new SpriteFrame();
             f.texture = tex;
             const aspect = tex.height > 0 ? tex.width / tex.height : 0.6;
-            a.view.setFullBody(f, aspect, this.layout.headH, this.bodyH(a));
+            a.view.setFullBody(f, aspect, this.layout.headH, this.bodyH(a), chibiBodyFit(bodyScaleJson as unknown as ChibiBodyFile, a.figure ?? ''));
+            a.view.motionRefH = this.motionRef();
             a.view.root.active = true;
             this.symbols.system.setHeadActivity(a.symId, a.activity);
         });
@@ -1680,7 +1683,13 @@ export class LifeProtoScene extends Component {
         if (!this.actorLayer.active) return null; // 在店裡：街上的人收起來了
         const standing = this.actors.filter((a) => a.view.root.active)
             .map((a) => ({ actor: a, x: a.walker.x, y: a.walker.y, h: this.bodyH(a) }));
-        return pickFigureAt(x, y, standing)?.actor ?? null;
+        return pickFigureAt(x, y, standing, this.h * 0.03)?.actor ?? null;
+    }
+
+    /** 走路晃動的參考身高：大街最近處的身高（直橫式各一個比例），晃幅隨遠近縮放 */
+    private motionRef(): number {
+        const frac = this.isStreetPortrait() ? STREET_FIGURE_FRAC.portrait : STREET_FIGURE_FRAC.landscape;
+        return this.h * frac.near;
     }
 
     private onVisitCompleted(visit: StreetFirstVisit, hud: StreetFirstVisitHud): void {
@@ -2271,6 +2280,7 @@ export class LifeProtoScene extends Component {
         if (!first) {
             for (const a of this.actors) a.view.setFullBodyHeight(this.bodyH(a));
         }
+        for (const a of this.actors) a.view.motionRefH = this.motionRef();
         // 全屏蓋板
         placeBox(this.placeholder, -w / 2, -h / 2, w, h);
         fitLabel(this.placeholderTitle, w, h * 0.12, 0);
