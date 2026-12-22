@@ -35,6 +35,7 @@ import { BattleSkillSourceTranslator } from '../skills/adapters/BattleSkillSourc
 import { BattleSkillDispatcher, type GeneralSkillCastOptions } from '../runtime/BattleSkillDispatcher';
 import { battleSkillDisplayName } from '../../shared/BattleSkillPresentation';
 import { stepDeputyAutoCast, type DeputyPersonality } from '../shared/DeputyAutoCast';
+import { nextCastBatchId } from '../shared/CastBatchOrder';
 import { offlinePersonalityOf } from '../../core/systems/OfflinePersonalityBehavior';
 import { buildUltimateSkills, findAncestorSignatureSkillId, findUltBasePowerTable, findUltimateBattleSkillId, findUltimateDamageDef, findUltimateSpecialRule, findUltimateTeamHealMissingRatio, findUltimateFamily, findUltimateVitalityCostPct } from '../views/BattleSceneLoader';
 import { BattleFlowStateMachine } from './BattleFlowStateMachine';
@@ -773,6 +774,8 @@ export class BattleController {
   /** 冷卻表：冷卻的唯一來源，UI 只讀；進度由戰場回合數驅動 */
   private readonly supportCooldowns = new SupportCooldownTracker();
   private supportActiveDefs = new Map<SupportRole, SupportActiveSkillDef>();
+  /** 各槽主動技的施放者（署名用）：戰法橫幅要寫出副將名字，不是主將 */
+  private supportCasterOf = new Map<SupportRole, { id: string; name: string }>();
 
   /**
    * 登記各槽主動技：槽內武將戰法槽中，戰法庫標 activeSlot 的第一招（略過主戰法，避免同招重複列在計謀盤與底排）。
@@ -781,10 +784,14 @@ export class BattleController {
   public configureSupportActiveSkills(
     slotsByRole: Partial<Record<SupportRole, ReadonlyArray<{ tacticId?: string | null }> | null | undefined>>,
     defaultCooldownTurns: number = DEFAULT_BATTLE_SUPPORT_ROW.defaultActiveCooldownTurns,
+    castersByRole: Partial<Record<SupportRole, { id: string; name: string } | null | undefined>> = {},
   ): void {
     const primary = this.getPlayerSeedTacticDescriptor()?.tacticId ?? null;
     const library = this.tacticDefinitionMap as unknown as ReadonlyMap<string, ActiveTacticDef>;
     for (const role of SUPPORT_ROLES) {
+      const caster = castersByRole[role];
+      if (caster?.id && caster.name) this.supportCasterOf.set(role, { id: caster.id, name: caster.name });
+      else this.supportCasterOf.delete(role);
       const def = resolveSupportActiveSkill(slotsByRole[role], library, defaultCooldownTurns, primary);
       if (!def) { this.supportActiveDefs.delete(role); this.supportCooldowns.unregister(role); continue; }
       const prev = this.supportActiveDefs.get(role);
@@ -807,7 +814,7 @@ export class BattleController {
    * 發動底排主動技（唯一入口，手動與委任共用；規格 §8.2）：檢查就緒 → 施放既有戰法效果 → 寫冷卻。
    * 不耗 SP、不耗計謀點；施放失敗（沒有目標等）不扣冷卻。
    */
-  public activateSupportSkill(role: SupportRole, targetUnitUid: string | null = null): 'ok' | 'none' | 'cooling' | 'failed' | 'locked' {
+  public activateSupportSkill(role: SupportRole, targetUnitUid: string | null = null, castBatchId?: number): 'ok' | 'none' | 'cooling' | 'failed' | 'locked' {
     const def = this.supportActiveDefs.get(role);
     if (!def) return 'none';
     this.supportCooldowns.syncTurn(services().battle.getSnapshot().turn);
@@ -829,11 +836,14 @@ export class BattleController {
       this.supportCooldowns.refund(role);
       return 'failed';
     }
+    const caster = this.supportCasterOf.get(role);
     services().event.emit(EVENT_NAMES.GeneralSkillUsed, {
       faction: Faction.Player,
       skillName: result.battleSkillId,
       skillId: result.battleSkillId,
       sourceType: SkillSourceType.SeedTactic,
+      ...(caster ? { generalName: caster.name, casterGeneralId: caster.id } : {}),
+      ...(castBatchId != null ? { castBatchId } : {}),
     });
     return 'ok';
   }
@@ -884,6 +894,7 @@ export class BattleController {
       commanderHpRatio: commander.maxHp > 0 ? commander.currentHp / commander.maxHp : 1,
     };
     let used = 0;
+    const castBatchId = nextCastBatchId(); // 同一次自動放招的招式共用批次，演出依施放順序排
     for (const [role, entry] of this.deputyAuto) {
       const target = pickDelegateSkillTarget(this.livingUnitsOf(Faction.Enemy));
       used += stepDeputyAutoCast(entry, entry.personality, ctx, entry.seedKey, {
@@ -901,12 +912,12 @@ export class BattleController {
           if (!result.applied) return 'retry';
           services().event.emit(EVENT_NAMES.GeneralSkillUsed, {
             faction: Faction.Player, skillName: skillId, skillId, sourceType: SkillSourceType.Ultimate,
-            casterGeneralId: entry.id, generalName: entry.name,
+            casterGeneralId: entry.id, generalName: entry.name, castBatchId,
             ...(ultimateId ? { ultimateId } : {}),
           });
           return 'applied';
         },
-        castTactic: () => this.activateSupportSkill(role, target),
+        castTactic: () => this.activateSupportSkill(role, target, castBatchId),
       });
     }
     return used;

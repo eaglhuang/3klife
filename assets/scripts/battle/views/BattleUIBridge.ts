@@ -11,6 +11,7 @@
  */
 
 import { ultimateCutinGeneralId } from '../shared/DeputyAutoCast';
+import { batchedFrontInsertIndex, type CastBatchMark } from '../shared/CastBatchOrder';
 import type { GeneralCaptureRecord } from '../../shared/GeneralCaptureContract';
 import { tallyLegendDeploySpec } from '../../core/systems/TallyScripts';
 import { applyQaMixedShortfall, parseQaTallyMode } from '../../core/systems/QaTallyFixture';
@@ -995,7 +996,11 @@ export class BattleUIBridge {
       strategist: commander ? slotsOf(pg) : undefined,
       staff: support.strategist ? slotsOf(support.strategist) : undefined,
       logistics: support.deputy ? slotsOf(support.deputy) : undefined,
-    }, row.defaultActiveCooldownTurns);
+    }, row.defaultActiveCooldownTurns, {
+      strategist: commander ? { id: pg.id, name: pg.name } : null,
+      staff: support.strategist ? { id: support.strategist.id, name: support.strategist.name } : null,
+      logistics: support.deputy ? { id: support.deputy.id, name: support.deputy.name } : null,
+    });
     c.ctrl?.configureDeputyAutoCast({ staff: support.strategist, logistics: support.deputy });
     c.ctrl?.runDeputyAutoCast();
     const activeOf = (role: SupportRole) => {
@@ -1553,7 +1558,7 @@ export class BattleUIBridge {
     setPendingTacticHit({ skillId: data.skillId, group: data.group, cells: data.cells });
   }
 
-  private _onGeneralSkillUsed(data: { faction: Faction; skillId?: string; skillName?: string; sourceType?: SkillSourceType; generalName?: string; ultimateId?: string | null; casterGeneralId?: string }): void {
+  private _onGeneralSkillUsed(data: { faction: Faction; skillId?: string; skillName?: string; sourceType?: SkillSourceType; generalName?: string; ultimateId?: string | null; casterGeneralId?: string; castBatchId?: number }): void {
     this._hideTileBuffInfo();
     if (data.faction === Faction.Player) {
       const skillId = data.skillId ?? data.skillName;
@@ -1581,7 +1586,7 @@ export class BattleUIBridge {
           // cut-in 結束的第一幀：出手頓幀＋全場微震＋白閃，頓完才放傷害飄字（只延後畫面演出，不影響結算）
           await this._playUltReleaseBeat();
           this._presentGeneralSkillUsed(data);
-        }, true);
+        }, true, data.castBatchId);
         this._enqueueEnemyUltTelegraph(data);
         return;
       }
@@ -1613,7 +1618,7 @@ export class BattleUIBridge {
    * 命中與跳字才會等出招特效之後才播（和奧義分鏡同一個做法）。招式名橫幅在蓄力開始時出現。
    * SSR／UR 戰法已有立繪閃現帶招式名，不再疊橫幅。
    */
-  private _castGeneralSkill(data: { faction: Faction; skillId?: string; skillName?: string; sourceType?: SkillSourceType; generalName?: string; ultimateId?: string | null }): void {
+  private _castGeneralSkill(data: { faction: Faction; skillId?: string; skillName?: string; sourceType?: SkillSourceType; generalName?: string; ultimateId?: string | null; castBatchId?: number }): void {
     const skillId = data.skillId ?? data.skillName ?? null;
     if (!skillId) { this._presentGeneralSkillUsed(data); return; }
     const side = data.faction === Faction.Player ? 'player' : 'enemy';
@@ -1642,7 +1647,7 @@ export class BattleUIBridge {
         playBattleAudio(SKILL_CAST_SFX.release.cue, SKILL_CAST_SFX.release.volume);
       }
       this._presentGeneralSkillUsed(data);
-    }, true);
+    }, true, data.castBatchId);
   }
 
   /** 奧義 cut-in 結束後的出手頓幀：頻率與震動、白閃參數由 battle-juice.json 的 cast.ultRelease 決定（UltReleaseBeat）。 */
@@ -2969,16 +2974,25 @@ export class BattleUIBridge {
 
   // ── 戰鬥動畫佇列（委託給 TurnFlowManager 共享 ctx）────────────────────────
 
-  /** front=true：插到佇列最前面（奧義 cut-in 要在同一次施放產生的傷害演出之前） */
-  private _enqueueCombatVisual(label: string, action: () => Promise<void> | void, front = false): void {
+  /** 同一段同步流程連放多招（副將自動放招）時，上一招特寫的歸屬；見 CastBatchOrder */
+  private _castBatchMark: CastBatchMark | null = null;
+
+  /**
+   * front=true：插到佇列前面（奧義 cut-in 要在同一次施放產生的傷害演出之前）。
+   * 帶 castBatchId 的連放多招：第一招插最前面，之後每招插在上一招特寫之後、自己的命中之前，演出照施放順序播。
+   */
+  private _enqueueCombatVisual(label: string, action: () => Promise<void> | void, front = false, castBatchId?: number): void {
     const c = this.ctx;
     const task: CombatVisualTask = {
       id: ++c.combatVisualTaskId,
       label,
       run: action,
     };
-    if (front) c.combatVisualQueue.unshift(task);
-    else c.combatVisualQueue.push(task);
+    if (front) {
+      const at = batchedFrontInsertIndex(c.combatVisualQueue.map((t) => t.id), this._castBatchMark, castBatchId);
+      c.combatVisualQueue.splice(at, 0, task);
+      if (castBatchId != null) this._castBatchMark = { batchId: castBatchId, markTaskId: task.id };
+    } else c.combatVisualQueue.push(task);
     UCUFLogger.debug(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] enqueue id=${task.id} label=${label} queue=${c.combatVisualQueue.length}`);
     if (c.isDrainingCombatVisual) return;
     c.isDrainingCombatVisual = true;
