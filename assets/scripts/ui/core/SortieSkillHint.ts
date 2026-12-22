@@ -41,9 +41,8 @@ export function sortieSkillHintOf(general: SkillSlotSource | undefined, defs: Re
     }
     for (const slot of general.ultimateSlots ?? []) {
         if (!slot.ultimateId) continue;
-        // 解鎖判定與戰場同源（依轉數）；isUnlocked === true 仍視為解鎖（舊資料相容）
-        const unlocked = slot.isUnlocked === true || isUltimateSlotUnlocked(slot, general.rebirthCount);
-        if (unlocked) hint.ultimateIds.push(slot.ultimateId);
+        // 解鎖判定與戰場同源：只看轉數，不信任存檔的 isUnlocked（見 UltimateUpgrade.ts）
+        if (isUltimateSlotUnlocked(slot, general.rebirthCount)) hint.ultimateIds.push(slot.ultimateId);
         else hint.lockedUltimates.push({ id: slot.ultimateId, unlockReincarnation: slot.unlockReincarnation ?? slot.slot });
     }
     return hint;

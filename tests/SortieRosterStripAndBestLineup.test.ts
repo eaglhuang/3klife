@@ -166,6 +166,7 @@ export function createSortieRosterStripSuite(): TestSuite {
     suite.test('底列技能提示：已解鎖奧義與戰法計數，未解鎖只在說明裡標轉數（PROG-2-12588）', () => {
         const g = {
             ...general('g-s', '乙', { PIKEMAN: 'A' }),
+            rebirthCount: 1,
             tacticSlots: [{ slotId: 's1', tacticId: 't1' }, { slotId: 's2', tacticId: 't2' }],
             ultimateSlots: [
                 { slot: 1, ultimateId: 'u1', unlockReincarnation: 1, isUnlocked: true },
@@ -190,6 +191,16 @@ export function createSortieRosterStripSuite(): TestSuite {
         assert.isTrue(body.includes('火計：燒敵陣'));
         assert.isTrue(body.includes('t2'));
         assert.isTrue(buildSortieSkillHintBody(sortieSkillHintOf(undefined), { tactics: new Map(), ultimates: new Map(), describeTactic: () => undefined }).includes('沒有可用'));
+    });
+
+    suite.test('奧義提示：存檔 isUnlocked=true 但轉數不夠，仍列為未解鎖（與戰場同樣只看轉數）', () => {
+        const hint = sortieSkillHintOf({
+            ...general('g-stale', '丙', { PIKEMAN: 'A' }),
+            rebirthCount: 1,
+            ultimateSlots: [{ slot: 2, ultimateId: 'u1', unlockReincarnation: 2, isUnlocked: true }],
+        } as unknown as GeneralConfig);
+        assert.equals(hint.ultimateIds.length, 0);
+        assert.equals(hint.lockedUltimates.map((u) => u.id).join(','), 'u1');
     });
 
     // 奧義提示必須與戰場實際會放的招一致（戰場規則見 BattleSceneLoader.buildUltimateSkills）
