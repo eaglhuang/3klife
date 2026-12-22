@@ -2,7 +2,7 @@
   "ver": "1.0.27",
   "importer": "image",
   "imported": true,
-  "uuid": "e38d9183-91eb-4ede-af75-8878ee9e3df5",
+  "uuid": "4acd0f1c-f7e9-48fb-b86b-3ff24d6043b8",
   "files": [
     ".json",
     ".png"
@@ -10,7 +10,7 @@
   "subMetas": {
     "6c48a": {
       "importer": "texture",
-      "uuid": "e38d9183-91eb-4ede-af75-8878ee9e3df5@6c48a",
+      "uuid": "4acd0f1c-f7e9-48fb-b86b-3ff24d6043b8@6c48a",
       "displayName": "zhao_furen_wu_chibi",
       "id": "6c48a",
       "name": "texture",
@@ -22,7 +22,7 @@
         "mipfilter": "none",
         "anisotropy": 0,
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "e38d9183-91eb-4ede-af75-8878ee9e3df5",
+        "imageUuidOrDatabaseUri": "4acd0f1c-f7e9-48fb-b86b-3ff24d6043b8",
         "visible": false
       },
       "ver": "1.0.22",
@@ -37,6 +37,6 @@
     "type": "texture",
     "fixAlphaTransparencyArtifacts": false,
     "hasAlpha": true,
-    "redirect": "e38d9183-91eb-4ede-af75-8878ee9e3df5@6c48a"
+    "redirect": "4acd0f1c-f7e9-48fb-b86b-3ff24d6043b8@6c48a"
   }
 }

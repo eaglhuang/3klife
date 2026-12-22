@@ -2,7 +2,7 @@
   "ver": "1.0.27",
   "importer": "image",
   "imported": true,
-  "uuid": "fbfb54b6-8ef0-43ec-89b8-7cfe06ceddb6",
+  "uuid": "b8684f85-0753-4c0d-994d-2700f9814fe8",
   "files": [
     ".json",
     ".png"
@@ -10,7 +10,7 @@
   "subMetas": {
     "6c48a": {
       "importer": "texture",
-      "uuid": "fbfb54b6-8ef0-43ec-89b8-7cfe06ceddb6@6c48a",
+      "uuid": "b8684f85-0753-4c0d-994d-2700f9814fe8@6c48a",
       "displayName": "sun_lu_yu_chibi",
       "id": "6c48a",
       "name": "texture",
@@ -22,7 +22,7 @@
         "mipfilter": "none",
         "anisotropy": 0,
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "fbfb54b6-8ef0-43ec-89b8-7cfe06ceddb6",
+        "imageUuidOrDatabaseUri": "b8684f85-0753-4c0d-994d-2700f9814fe8",
         "visible": false
       },
       "ver": "1.0.22",
@@ -37,6 +37,6 @@
     "type": "texture",
     "fixAlphaTransparencyArtifacts": false,
     "hasAlpha": true,
-    "redirect": "fbfb54b6-8ef0-43ec-89b8-7cfe06ceddb6@6c48a"
+    "redirect": "b8684f85-0753-4c0d-994d-2700f9814fe8@6c48a"
   }
 }

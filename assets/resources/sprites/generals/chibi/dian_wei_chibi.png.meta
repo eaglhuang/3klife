@@ -2,7 +2,7 @@
   "ver": "1.0.27",
   "importer": "image",
   "imported": true,
-  "uuid": "30b02ef5-ed44-408b-83c4-8157b45bbf8d",
+  "uuid": "e45dd917-d3c9-47bd-97c8-9e8c9c181137",
   "files": [
     ".json",
     ".png"
@@ -10,7 +10,7 @@
   "subMetas": {
     "6c48a": {
       "importer": "texture",
-      "uuid": "30b02ef5-ed44-408b-83c4-8157b45bbf8d@6c48a",
+      "uuid": "e45dd917-d3c9-47bd-97c8-9e8c9c181137@6c48a",
       "displayName": "dian_wei_chibi",
       "id": "6c48a",
       "name": "texture",
@@ -22,7 +22,7 @@
         "mipfilter": "none",
         "anisotropy": 0,
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "30b02ef5-ed44-408b-83c4-8157b45bbf8d",
+        "imageUuidOrDatabaseUri": "e45dd917-d3c9-47bd-97c8-9e8c9c181137",
         "visible": false
       },
       "ver": "1.0.22",
@@ -37,6 +37,6 @@
     "type": "texture",
     "fixAlphaTransparencyArtifacts": false,
     "hasAlpha": true,
-    "redirect": "30b02ef5-ed44-408b-83c4-8157b45bbf8d@6c48a"
+    "redirect": "e45dd917-d3c9-47bd-97c8-9e8c9c181137@6c48a"
   }
 }

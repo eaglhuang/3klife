@@ -2,7 +2,7 @@
   "ver": "1.0.27",
   "importer": "image",
   "imported": true,
-  "uuid": "fda10927-5a92-423a-9941-f58c5ca3192f",
+  "uuid": "4abe1164-bdea-40c6-b144-2983b9a65460",
   "files": [
     ".json",
     ".png"
@@ -10,7 +10,7 @@
   "subMetas": {
     "6c48a": {
       "importer": "texture",
-      "uuid": "fda10927-5a92-423a-9941-f58c5ca3192f@6c48a",
+      "uuid": "4abe1164-bdea-40c6-b144-2983b9a65460@6c48a",
       "displayName": "gan_ning_chibi",
       "id": "6c48a",
       "name": "texture",
@@ -22,7 +22,7 @@
         "mipfilter": "none",
         "anisotropy": 0,
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "fda10927-5a92-423a-9941-f58c5ca3192f",
+        "imageUuidOrDatabaseUri": "4abe1164-bdea-40c6-b144-2983b9a65460",
         "visible": false
       },
       "ver": "1.0.22",
@@ -37,6 +37,6 @@
     "type": "texture",
     "fixAlphaTransparencyArtifacts": false,
     "hasAlpha": true,
-    "redirect": "fda10927-5a92-423a-9941-f58c5ca3192f@6c48a"
+    "redirect": "4abe1164-bdea-40c6-b144-2983b9a65460@6c48a"
   }
 }

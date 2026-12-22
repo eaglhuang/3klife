@@ -2,7 +2,7 @@
   "ver": "1.0.27",
   "importer": "image",
   "imported": true,
-  "uuid": "c227e936-e57a-4721-873b-198b04823eb0",
+  "uuid": "4780039d-edb9-4464-83c7-be83630bf38b",
   "files": [
     ".json",
     ".png"
@@ -10,7 +10,7 @@
   "subMetas": {
     "6c48a": {
       "importer": "texture",
-      "uuid": "c227e936-e57a-4721-873b-198b04823eb0@6c48a",
+      "uuid": "4780039d-edb9-4464-83c7-be83630bf38b@6c48a",
       "displayName": "pang_tong_chibi",
       "id": "6c48a",
       "name": "texture",
@@ -22,7 +22,7 @@
         "mipfilter": "none",
         "anisotropy": 0,
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "c227e936-e57a-4721-873b-198b04823eb0",
+        "imageUuidOrDatabaseUri": "4780039d-edb9-4464-83c7-be83630bf38b",
         "visible": false
       },
       "ver": "1.0.22",
@@ -37,6 +37,6 @@
     "type": "texture",
     "fixAlphaTransparencyArtifacts": false,
     "hasAlpha": true,
-    "redirect": "c227e936-e57a-4721-873b-198b04823eb0@6c48a"
+    "redirect": "4780039d-edb9-4464-83c7-be83630bf38b@6c48a"
   }
 }

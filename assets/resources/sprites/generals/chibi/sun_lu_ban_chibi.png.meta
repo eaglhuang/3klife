@@ -2,7 +2,7 @@
   "ver": "1.0.27",
   "importer": "image",
   "imported": true,
-  "uuid": "bbf34d4e-8da2-451e-9776-e533d3e483fd",
+  "uuid": "94d2b312-dad5-4990-97de-e31f0b1aebe4",
   "files": [
     ".json",
     ".png"
@@ -10,7 +10,7 @@
   "subMetas": {
     "6c48a": {
       "importer": "texture",
-      "uuid": "bbf34d4e-8da2-451e-9776-e533d3e483fd@6c48a",
+      "uuid": "94d2b312-dad5-4990-97de-e31f0b1aebe4@6c48a",
       "displayName": "sun_lu_ban_chibi",
       "id": "6c48a",
       "name": "texture",
@@ -22,7 +22,7 @@
         "mipfilter": "none",
         "anisotropy": 0,
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "bbf34d4e-8da2-451e-9776-e533d3e483fd",
+        "imageUuidOrDatabaseUri": "94d2b312-dad5-4990-97de-e31f0b1aebe4",
         "visible": false
       },
       "ver": "1.0.22",
@@ -37,6 +37,6 @@
     "type": "texture",
     "fixAlphaTransparencyArtifacts": false,
     "hasAlpha": true,
-    "redirect": "bbf34d4e-8da2-451e-9776-e533d3e483fd@6c48a"
+    "redirect": "94d2b312-dad5-4990-97de-e31f0b1aebe4@6c48a"
   }
 }

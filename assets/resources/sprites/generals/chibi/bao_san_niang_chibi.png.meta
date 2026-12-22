@@ -2,7 +2,7 @@
   "ver": "1.0.27",
   "importer": "image",
   "imported": true,
-  "uuid": "5f975aa2-b7e7-4fbf-9d75-9445d7b29d16",
+  "uuid": "e87d8a09-36dc-4e9a-a622-bcca962c2e4d",
   "files": [
     ".json",
     ".png"
@@ -10,7 +10,7 @@
   "subMetas": {
     "6c48a": {
       "importer": "texture",
-      "uuid": "5f975aa2-b7e7-4fbf-9d75-9445d7b29d16@6c48a",
+      "uuid": "e87d8a09-36dc-4e9a-a622-bcca962c2e4d@6c48a",
       "displayName": "bao_san_niang_chibi",
       "id": "6c48a",
       "name": "texture",
@@ -22,7 +22,7 @@
         "mipfilter": "none",
         "anisotropy": 0,
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "5f975aa2-b7e7-4fbf-9d75-9445d7b29d16",
+        "imageUuidOrDatabaseUri": "e87d8a09-36dc-4e9a-a622-bcca962c2e4d",
         "visible": false
       },
       "ver": "1.0.22",
@@ -37,6 +37,6 @@
     "type": "texture",
     "fixAlphaTransparencyArtifacts": false,
     "hasAlpha": true,
-    "redirect": "5f975aa2-b7e7-4fbf-9d75-9445d7b29d16@6c48a"
+    "redirect": "e87d8a09-36dc-4e9a-a622-bcca962c2e4d@6c48a"
   }
 }

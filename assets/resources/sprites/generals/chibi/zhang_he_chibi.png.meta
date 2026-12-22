@@ -2,7 +2,7 @@
   "ver": "1.0.27",
   "importer": "image",
   "imported": true,
-  "uuid": "2408e68e-78af-4880-aa46-83107dd71bec",
+  "uuid": "c807b405-577d-4321-91bc-ff8ea8d97b66",
   "files": [
     ".json",
     ".png"
@@ -10,7 +10,7 @@
   "subMetas": {
     "6c48a": {
       "importer": "texture",
-      "uuid": "2408e68e-78af-4880-aa46-83107dd71bec@6c48a",
+      "uuid": "c807b405-577d-4321-91bc-ff8ea8d97b66@6c48a",
       "displayName": "zhang_he_chibi",
       "id": "6c48a",
       "name": "texture",
@@ -22,7 +22,7 @@
         "mipfilter": "none",
         "anisotropy": 0,
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "2408e68e-78af-4880-aa46-83107dd71bec",
+        "imageUuidOrDatabaseUri": "c807b405-577d-4321-91bc-ff8ea8d97b66",
         "visible": false
       },
       "ver": "1.0.22",
@@ -37,6 +37,6 @@
     "type": "texture",
     "fixAlphaTransparencyArtifacts": false,
     "hasAlpha": true,
-    "redirect": "2408e68e-78af-4880-aa46-83107dd71bec@6c48a"
+    "redirect": "c807b405-577d-4321-91bc-ff8ea8d97b66@6c48a"
   }
 }

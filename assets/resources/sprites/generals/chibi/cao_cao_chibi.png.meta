@@ -2,7 +2,7 @@
   "ver": "1.0.27",
   "importer": "image",
   "imported": true,
-  "uuid": "5847cf72-1aa4-4b97-9901-536e8d134df7",
+  "uuid": "6f9ec04e-21d1-486d-83aa-c9e00e5cc6ce",
   "files": [
     ".json",
     ".png"
@@ -10,7 +10,7 @@
   "subMetas": {
     "6c48a": {
       "importer": "texture",
-      "uuid": "5847cf72-1aa4-4b97-9901-536e8d134df7@6c48a",
+      "uuid": "6f9ec04e-21d1-486d-83aa-c9e00e5cc6ce@6c48a",
       "displayName": "cao_cao_chibi",
       "id": "6c48a",
       "name": "texture",
@@ -22,7 +22,7 @@
         "mipfilter": "none",
         "anisotropy": 0,
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "5847cf72-1aa4-4b97-9901-536e8d134df7",
+        "imageUuidOrDatabaseUri": "6f9ec04e-21d1-486d-83aa-c9e00e5cc6ce",
         "visible": false
       },
       "ver": "1.0.22",
@@ -37,6 +37,6 @@
     "type": "texture",
     "fixAlphaTransparencyArtifacts": false,
     "hasAlpha": true,
-    "redirect": "5847cf72-1aa4-4b97-9901-536e8d134df7@6c48a"
+    "redirect": "6f9ec04e-21d1-486d-83aa-c9e00e5cc6ce@6c48a"
   }
 }
