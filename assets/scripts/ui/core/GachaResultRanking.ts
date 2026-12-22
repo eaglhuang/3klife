@@ -4,6 +4,7 @@
  * 純函式獨立成檔，讓開場結算與一般抽卡共用，也不必載入整個抽卡流程就能測。
  */
 import type { LocalGachaResultEntry } from '../../core/services/LocalGachaService';
+import { INSTRUCTOR_GACHA_RESULT_POOL_ID } from '../../core/gacha/InstructorGachaScreen';
 import { resolveCommercialBand, type CommercialBand } from '../../core/utils/CommercialRarityBand';
 
 const RARITY_RANK: Readonly<Record<string, number>> = { mythic: 5, legendary: 4, epic: 3, rare: 2, common: 1 };
@@ -30,7 +31,9 @@ export const COMMERCIAL_BAND_TO_DISPLAY_TIER: Readonly<Record<CommercialBand, st
  * 用抽到當下的平衡 tier（entry.rarityTier）加上武將資料算七色，再依 COMMERCIAL_BAND_TO_DISPLAY_TIER 對映。
  * 女將魅力曲線補正已含在 resolveCommercialBand 內。
  */
-export function commercialDisplayTier(entry: Pick<LocalGachaResultEntry, 'general' | 'rarityTier'>): string {
+export function commercialDisplayTier(entry: Pick<LocalGachaResultEntry, 'general' | 'rarityTier'> & { poolId?: string }): string {
+    // 教官卡的稀有度是「卡」的稀有度，不是武將的：沒有五維可推算，直接用抽到的等階
+    if (entry.poolId === INSTRUCTOR_GACHA_RESULT_POOL_ID) return entry.rarityTier;
     const g = entry.general;
     const result = resolveCommercialBand({
         id: g.id, gender: g.gender, characterCategory: g.characterCategory,

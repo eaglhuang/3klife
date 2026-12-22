@@ -19,7 +19,7 @@ import { services } from '../../core/managers/ServiceLoader';
 import { DESTINY_POOL_ID } from '../../core/systems/DestinyPool';
 import { parseGachaMainPools, type GachaCurrencyId, type GachaMainPoolConfig } from '../../core/gacha/GachaApi';
 import type { RewardGachaPort, RewardGachaPullOutcome } from '../../core/gacha/RewardGachaPull';
-import { isInstructorPullCancelled } from '../../core/gacha/InstructorGachaScreen';
+import { isInstructorPullCancelled, portCostText } from '../../core/gacha/InstructorGachaScreen';
 import {
     commercialDisplayTier, countPullResultRarities, coverCropRect, fitContain, heroRarityText, pickTopGachaResult, pullResultRarityLabel,
     raritySummaryCellActives, raritySummarySlots, renderedBoxAspect, heroBustCropRect,
@@ -256,6 +256,8 @@ export class GachaFlowCoordinator {
 
     /** 「再抽」鈕的花費與剩餘；價格讀卡池設定，讀不到就不寫 */
     private async _repullCostText(poolId: string, count: number): Promise<string> {
+        const fromPort = portCostText(this._options.rewardPull?.() ?? null, poolId, count);
+        if (fromPort !== null) return fromPort;
         const wallet = this._options.gachaService.getWalletSnapshot();
         let pool: Pick<GachaMainPoolConfig, 'currencies' | 'singleCost' | 'tenCost'> | undefined;
         if (poolId === GOLD_SUMMON_POOL_ID) pool = { currencies: ['gold'], singleCost: GACHA_GOLD_SUMMON_COST, tenCost: GACHA_GOLD_SUMMON_COST * 10 };

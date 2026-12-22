@@ -79,15 +79,22 @@ export function readInstructorWallet(source: InstructorWalletSource | null | und
 // ── 組合：旗標關時回傳原物件（線上行為不變）────────────
 
 /** 抽卡埠的最小形狀（GachaFlowCoordinator 只用這兩個成員） */
-export interface PullPortLike { handles(poolId: string): boolean }
+export interface PullPortLike { handles(poolId: string): boolean; costText?(count: number, poolId: string): string | null }
 
 /** 旗標關（extra 為 null）時回傳 base 本身；開啟時只攔截 extra.handles 的池，其餘仍交給 base */
 export function composePullPort<P extends PullPortLike>(base: P | null, extra: P | null): P | null {
     if (!extra) return base;
     return {
         handles: (poolId: string) => extra.handles(poolId) || (base?.handles(poolId) ?? false),
+        // 只在被攔截的池是目前的池時才會被問到（見 portCostText）；其他池回 null 照原本算
+        costText: (count: number, poolId: string) => (extra.handles(poolId) ? extra.costText?.(count, poolId) ?? null : null),
         pull: (args: { poolId: string }) => (extra.handles(args.poolId) ? (extra as unknown as { pull(a: unknown): unknown }).pull(args) : (base as unknown as { pull(a: unknown): unknown }).pull(args)),
     } as unknown as P;
+}
+
+/** 再抽鈕的花費：該池走新路徑才由埠給；否則回 null，照原本算 */
+export function portCostText(port: PullPortLike | null, poolId: string, count: number): string | null {
+    return port && port.handles(poolId) && port.costText ? port.costText(count, poolId) : null;
 }
 
 /** 報價：教官池新路徑（port 認得該池）不經舊報價（費用由服務算）；其餘一律交給 base，行為不變 */
@@ -232,6 +239,7 @@ export const INSTRUCTOR_GACHA_TEXT: Record<string, string> = {
     'instructor.gacha.confirm.changed': '內容已變，請重新確認',
     'instructor.gacha.confirm.ticket': '教官券 ×{0}',
     'instructor.gacha.confirm.jade': '靈玉 ×{0}',
+    'instructor.gacha.cost.short': '券{0}',
     'instructor.gacha.confirm.ok': '確定',
     'instructor.gacha.confirm.cancel': '取消',
     'instructor.gacha.pity.progress': '再 {0} 抽必出 SSR',

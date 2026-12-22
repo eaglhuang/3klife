@@ -20,7 +20,8 @@
       "instructor.gacha.result.pity": "Pity",
       "instructor.gacha.result.fail": "Pull failed. Tap again (you will not be charged twice)",
       "instructor.gacha.result.summary": "Shards +{0}",
-      "instructor.gacha.cost.price": "{0} Spirit Jade per pull / {1} Spirit Jade for 10"
+      "instructor.gacha.cost.price": "{0} Spirit Jade per pull / {1} Spirit Jade for 10",
+      "instructor.gacha.cost.short": "{0} Tkt"
     },
     "zh-CN": {
       "instructor.gacha.test.banner": "测试中・不会保存",
@@ -40,7 +41,8 @@
       "instructor.gacha.result.pity": "天井",
       "instructor.gacha.result.fail": "抽卡失败，请再按一次（不会重复扣款）",
       "instructor.gacha.result.summary": "碎片 +{0}",
-      "instructor.gacha.cost.price": "單抽 {0} 靈玉・十連 {1} 靈玉"
+      "instructor.gacha.cost.price": "單抽 {0} 靈玉・十連 {1} 靈玉",
+      "instructor.gacha.cost.short": "券{0}"
     },
     "ja": {
       "instructor.gacha.test.banner": "テスト中・保存されません",
@@ -60,7 +62,8 @@
       "instructor.gacha.result.pity": "天井",
       "instructor.gacha.result.fail": "失敗しました。もう一度押してください（二重課金はありません）",
       "instructor.gacha.result.summary": "欠片 +{0}",
-      "instructor.gacha.cost.price": "1回 {0} 霊玉・10連 {1} 霊玉"
+      "instructor.gacha.cost.price": "1回 {0} 霊玉・10連 {1} 霊玉",
+      "instructor.gacha.cost.short": "券{0}"
     }
   }
 }

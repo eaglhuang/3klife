@@ -315,6 +315,7 @@ import { mergeMentorCards, supportRowsAsMentorCards } from '../../core/systems/S
 import { ADMISSION_TOKEN_ID } from '../../shared/item/ItemConfig';
 import { gachaCostFor, parseGachaMainPools, pickPullCurrency, type GachaApi, type GachaCurrencyId, type GachaMainPoolConfig, type GachaWalletDto } from '../../core/gacha/GachaApi';
 import { gachaApiView, gachaAutoSizeNodes, gachaHeroIdOf, gachaLoadingView, gachaWalletLabelTexts } from '../core/GachaApiTexts';
+import { gachaPityTargetKey, pityProgressLine } from '../../core/systems/GachaPoolGuide';
 import { buildPoolDetailRows, checkGachaAffordable, describeGachaSpend, planGachaButton, syncMainPoolCosts, type GachaButtonKind } from '../../core/gacha/GachaButtonRules';
 import { describeRedFacePayment, pickRedFaceCurrency } from '../../core/systems/GachaCurrency';
 import { buildInstructorRatePage, instructorRatePageEnabled } from '../../core/gacha/InstructorRatePage';
@@ -9618,7 +9619,7 @@ export class LobbyScene extends Component {
             loadJson: <T>(path: string) => this._loadDataJson<T>(path),
             getWallet: () => this._localGachaService.getWalletSnapshot(),
             getUiParent: () => this.node,
-            getHost: () => this._gachaHost?.node ?? null,
+            refreshPool: () => { const p = this._gachaPoolSwitcher?.pool; if (p) void this._applyGachaApiTexts(p); },
             textOf: (key, ...args) => services().i18n.t(key, ...args),
             poolId: MENTOR_POOL_ID,
             getSearch: () => (globalThis as { location?: { search?: string } }).location?.search,
@@ -9629,11 +9630,6 @@ export class LobbyScene extends Component {
     /** 教官池（support）切池後放「機率」入口；其他池或旗標關就藏起來。資源列稍後才建，延後一拍再量空位避免重疊 */
     private _syncInstructorRateButton(host: UIScreenPreviewHost, pool: GachaPoolDef): void {
         const show = pool.key === 'support' && this._instructorRatePageOn();
-        const ig = this._getInstructorGacha();
-        // 新抽卡路徑：天井進度條放在機率入口之後量空位，避免重疊
-        const igShow = pool.key === 'support' && ig.enabled();
-        if (igShow) void ig.ensure().then(() => this.scheduleOnce(() => { if (this._gachaPoolSwitcher?.pool === pool) ig.syncStrip(true); }, 0.7));
-        else ig.syncStrip(false);
         const apply = (): void => {
             if (this._gachaPoolSwitcher?.pool !== pool) return;
             syncInstructorRateEntry(this._gachaHost?.node ?? null, show, services().i18n.t('instructor.gacha.rates.entry') === 'instructor.gacha.rates.entry' ? '機率' : services().i18n.t('instructor.gacha.rates.entry'), () => { void this._showInstructorRatePage(); }, this);
@@ -10784,7 +10780,11 @@ export class LobbyScene extends Component {
         // 各池整頁配色（原稿切池改 body[data-pool]，轉換器依分頁產生變體；沒有變體＝原配色）：只重套變色的 slot（PROG-2-9025）
         await host.applySkinVariant(pool.layoutKey, variants?.[pool.layoutKey]?.slots ?? null);
         if (this._gachaPoolSwitcher?.pool !== pool) return;
-        const view = gachaApiView(pool, dto, wallet, nameOf, Date.now());
+        let view = gachaApiView(pool, dto, wallet, nameOf, Date.now());
+        if (pool.key === 'support' && await this._getInstructorGacha().ensure()) {
+            if (this._gachaPoolSwitcher?.pool !== pool) return;
+            view = this._getInstructorGacha().poolView(view, pool, (current, max) => pityProgressLine({ current, max, targetKey: gachaPityTargetKey(dto.pity.label) }), dto.series.replace(/常設$/, ''));
+        }
         // 動態文字：依內容撐開，並關掉字元快取（CHAR 模式下原稿沒出現過的字畫不出來）
         for (const name of [...gachaAutoSizeNodes(pool), GACHA_NODES.balance]) {
             const node = binder.getNode(name);

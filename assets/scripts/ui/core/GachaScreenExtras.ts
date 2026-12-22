@@ -192,7 +192,12 @@ export function syncInstructorRateEntry(host: Node | null, show: boolean, label:
         node.parent = host;
         node.addComponent(UITransform);
         node.addComponent(SolidBackground).color = new Color(54, 84, 108, 235);
-        const text = node.addComponent(Label);
+        // 底色與文字不能放同一個節點（同節點兩個渲染元件，只會畫出底色）
+        const textNode = new Node('Label');
+        textNode.layer = host.layer;
+        textNode.parent = node;
+        textNode.addComponent(UITransform);
+        const text = textNode.addComponent(Label);
         text.enableWrapText = false;
         text.color = new Color(245, 210, 122, 255);
         text.horizontalAlign = Label.HorizontalAlign.CENTER;
@@ -202,7 +207,8 @@ export function syncInstructorRateEntry(host: Node | null, show: boolean, label:
         node.addComponent(Button);
     }
     node.getComponent(UITransform)?.setContentSize(size.w, size.h);
-    const text = node.getComponent(Label);
+    const text = node.getChildByName('Label')?.getComponent(Label);
+    text?.node.getComponent(UITransform)?.setContentSize(size.w, size.h);
     if (text) { text.string = label; text.fontSize = size.font; text.lineHeight = Math.round(size.font * 1.25); }
     node.setWorldPosition(slot.x + slot.w / 2, slot.y + slot.h / 2, node.worldPosition.z);
     node.off(Button.EventType.CLICK, undefined, owner);

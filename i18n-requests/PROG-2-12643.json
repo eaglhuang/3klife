@@ -126,6 +126,13 @@
       "screen": "instructor-gacha",
       "maxWidth": 22,
       "note": "機率說明頁的價格列；十連價 1350 使用者 12/22 定案，每抽 135 暫定待總PM 確認。"
+    },
+    {
+      "key": "instructor.gacha.cost.short",
+      "zhTW": "券{0}",
+      "screen": "instructor-gacha",
+      "maxWidth": 5,
+      "note": "抽卡鈕窄價格框：「900＋券4」的券數。"
     }
   ]
 }
