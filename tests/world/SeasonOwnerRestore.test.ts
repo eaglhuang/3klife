@@ -1,0 +1,152 @@
+/** 重開遊戲、重進大廳、沒播演出時，大地圖的城池歸屬都要和一路玩下來相同（PROG-2-12627）。 */
+import { resources } from 'cc';
+import * as fs from 'fs';
+import * as path from 'path';
+import { assert, TestSuite } from '../TestRunner';
+
+const RES = path.join(__dirname, '..', '..', 'assets', 'resources');
+const MOUNT = '../../assets/scripts/ui/world/SeasonCycleMount';
+type Sink = ((ctx: { seasonIndex: number }) => void) | null;
+/** 不直接 import 型別：會把整個地圖面板拉進測試型別檢查，cc 測試替身沒有那些成員 */
+interface Mount {
+    mountSeasonAutoShow(session: FakeSession, entry: FakeMap, onWorldReport?: undefined, canShow?: () => boolean): void;
+}
+
+/** 重新載入模組＝重開遊戲（模組內的狀態全部歸零） */
+function boot(): Mount {
+    delete require.cache[require.resolve(MOUNT)];
+    return require(MOUNT) as Mount;
+}
+
+/** 假的大地圖：和真的一樣，播演出時逐城換主，同步時整份換掉 */
+class FakeMap {
+    forced: Record<string, string> = {};
+    shows = 0;
+    /** 演出開始時地圖上的歸屬 */
+    atShowStart: Record<string, string> = {};
+    openSeasonShow(input: { graded: { event: { kind: string; cityId?: string; actorIds?: string[] } }[] }): unknown {
+        this.shows++;
+        this.atShowStart = { ...this.forced };
+        for (const g of input.graded) {
+            if (g.event.kind !== 'city_captured' && g.event.kind !== 'defection') continue;
+            this.forced = { ...this.forced, [g.event.cityId!]: g.event.actorIds![0] };
+        }
+        return {};
+    }
+    syncCityOwners(owners: Record<string, string>): void {
+        this.forced = { ...owners };
+    }
+    /** 和開局不同的城；換走又換回來的城不算 */
+    changed(): string {
+        return Object.keys(this.forced).filter((c) => this.forced[c] !== START[c]).sort().map((c) => `${c}:${this.forced[c]}`).join(',');
+    }
+}
+
+let START: Readonly<Record<string, string>> = {};
+
+class FakeSession {
+    sink: Sink = null;
+    readonly playerHallMapSeat = 'yanzhou';
+    constructor(public clanUuid: string, public seasonsElapsed = 0) {}
+    setSeasonWorldSink(sink: Sink): void { this.sink = sink; }
+    swornState(): { pacts: never[] } { return { pacts: [] }; }
+    advance(): void {
+        const s = this.seasonsElapsed++;
+        this.sink?.({ seasonIndex: s });
+    }
+}
+
+const settle = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
+
+async function play(seasons: number, uuid = 'clan-a', canShow = (): boolean => true): Promise<{ mod: Mount; map: FakeMap; session: FakeSession }> {
+    const mod = boot();
+    const map = new FakeMap();
+    const session = new FakeSession(uuid);
+    mod.mountSeasonAutoShow(session, map, undefined, canShow);
+    await settle();
+    for (let i = 0; i < seasons; i++) session.advance();
+    return { mod, map, session };
+}
+
+export function createSeasonOwnerRestoreSuite(): TestSuite {
+    const suite = new TestSuite('SeasonOwnerRestore');
+    const holder = resources as unknown as { load: unknown };
+    const original = holder.load;
+    const readJson = (p: string): unknown => JSON.parse(fs.readFileSync(path.join(RES, `${p}.json`), 'utf8'));
+    const it = (name: string, run: () => Promise<void>): void => { suite.test(name, async () => {
+        const { buildSeasonCycleWorld } = await import('../../assets/scripts/core/world/SeasonCycleWorld');
+        START = buildSeasonCycleWorld(
+            readJson('data/world-geo.v1') as never,
+            (readJson('data/hall-map/hall-map-events') as { nationSeats: Record<string, string> }).nationSeats,
+            (readJson('data/world-city-owner.v1') as { overrides: Record<string, string> }).overrides,
+        ).startOwners;
+        holder.load = (p: string, _type: unknown, done: (err: unknown, asset: unknown) => void): void => done(null, { json: readJson(p) });
+        try {
+            await run();
+        } finally {
+            holder.load = original;
+        }
+    }); };
+
+    it('第 N 季重開：還沒換季就和一路玩下來相同，再過一季也相同', async () => {
+        for (const n of [1, 8, 20, 40]) {
+            const live = await play(n);
+            const mod = boot();
+            const map = new FakeMap();
+            const session = new FakeSession('clan-a', n);
+            mod.mountSeasonAutoShow(session, map);
+            await settle();
+            assert.isTrue(n < 8 || live.map.changed().length > 0, '測試資料要真的有城換主');
+            assert.equals(live.map.changed(), map.changed(), `第 ${n} 季重開`);
+            assert.equals(0, map.shows, '還原不播演出');
+            live.session.advance();
+            session.advance();
+            assert.equals(live.map.changed(), map.changed(), `第 ${n} 季重開後再過一季`);
+        }
+    });
+
+    it('重進大廳換了新的地圖入口：歸屬還在，之後的演出開在新入口', async () => {
+        const { mod, map, session } = await play(20);
+        const next = new FakeMap();
+        mod.mountSeasonAutoShow(session, next);
+        await settle();
+        assert.equals(map.changed(), next.changed());
+        const before = map.shows;
+        for (let i = 0; i < 4; i++) session.advance();
+        assert.equals(before, map.shows);
+        assert.isTrue(next.shows > 0);
+    });
+
+    it('不播演出（直式）時歸屬照樣更新', async () => {
+        const shown = await play(12);
+        const quiet = await play(12, 'clan-a', () => false);
+        assert.equals(0, quiet.map.shows);
+        assert.equals(shown.map.changed(), quiet.map.changed());
+    });
+
+    it('播演出時不先劇透：開演當下地圖還是上一季的歸屬', async () => {
+        const nineteen = await play(19);
+        const twenty = await play(20);
+        const keep = new FakeMap();
+        keep.forced = twenty.map.atShowStart;
+        assert.equals(nineteen.map.changed(), keep.changed());
+    });
+
+    it('換讀另一份存檔，或同一份退回較早的季：重新推算', async () => {
+        const other = await play(20, 'clan-b');
+        const early = await play(8);
+        const { mod, session } = await play(20);
+        const map = new FakeMap();
+        session.clanUuid = 'clan-b';
+        mod.mountSeasonAutoShow(session, map);
+        await settle();
+        assert.equals(other.map.changed(), map.changed());
+        session.clanUuid = 'clan-a';
+        session.seasonsElapsed = 8;
+        mod.mountSeasonAutoShow(session, map);
+        await settle();
+        assert.equals(early.map.changed(), map.changed());
+    });
+
+    return suite;
+}

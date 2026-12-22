@@ -8287,6 +8287,11 @@ export class GameSession implements AcademyRecordPort {
         this._marketSellSink?.({ seasonIndex: this._clock.state.totalSeasonsElapsed, seed: lifeMarketSeedOf(this.clanUuid, this._clock.state.currentYear) });
     }
 
+    /** 已經過完的季數（唯讀；第一季還沒結束＝0） */
+    public get seasonsElapsed(): number {
+        return this._clock.state.totalSeasonsElapsed;
+    }
+
     /** 換季世界事件接收端（SeasonShowCycle；PROG-2-12278）：預設不掛，不改既有行為。換季時呼叫，帶剛結束那一季的絕對季序（第一次換季＝0，春）。 */
     private _seasonWorldSink: ((ctx: { seasonIndex: number }) => void) | null = null;
     public setSeasonWorldSink(sink: ((ctx: { seasonIndex: number }) => void) | null): void {
