@@ -58,7 +58,7 @@ export const BOND_HINT_MIN_FRIENDSHIP = 50;
 export function bondOffersFor(input: BondOfferInput): BondOffer[] {
     const cfg = input.cfg ?? LIFE_BONDS_CONFIG;
     const bond = lifeBondOf(input.bonds, input.a.id, input.b.id);
-    if (bond?.kind === 'married') return [];
+    if (bond && bond.kind !== 'confidant') return [];
     if (!(input.friendship >= BOND_HINT_MIN_FRIENDSHIP)) return [];
     if (bond) {
         const out = marryConfidants(input.bonds, input.a, input.b, input.friendship, input.seasonIndex, cfg);
@@ -72,7 +72,7 @@ export function bondOffersFor(input: BondOfferInput): BondOffer[] {
 export function bondBadgeOf(bonds: readonly LifeBond[], id: string): { kind: 'confidant' | 'married'; icon: string } | null {
     let kind: 'confidant' | 'married' | null = null;
     for (const b of bonds) {
-        if (b.a !== id && b.b !== id) continue;
+        if (b.kind === 'widowed' || (b.a !== id && b.b !== id)) continue;
         if (b.kind === 'married') { kind = 'married'; break; }
         kind = 'confidant';
     }
@@ -83,6 +83,7 @@ export function bondBadgeOf(bonds: readonly LifeBond[], id: string): { kind: 'co
 export function bondBadgeMap(bonds: readonly LifeBond[]): Map<string, string> {
     const out = new Map<string, string>();
     for (const b of bonds) {
+        if (b.kind === 'widowed') continue;
         for (const id of [b.a, b.b]) {
             if (b.kind === 'married' || !out.has(id)) out.set(id, BOND_BADGE_ICON[b.kind]);
         }

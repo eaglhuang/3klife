@@ -3,8 +3,8 @@
  */
 import { GameSession } from '../assets/scripts/core/managers/GameSession';
 import {
-    becomeConfidants, dojoCandidatesOf, haveLifeChild, isKnownKinPair, LIFE_BONDS_CONFIG, marryConfidants,
-    normalizeLifeBonds, normalizeLifeChildren, setLifeBondsEnabled, settleLifeBirths, type LifeBond, type LifeBondPerson,
+    becomeConfidants, dojoCandidatesOf, haveLifeChild, isKnownKinPair, isLifeMourning, LIFE_BONDS_CONFIG, marryConfidants,
+    normalizeLifeBonds, normalizeLifeChildren, setLifeBondsEnabled, settleLifeBirths, widowLifeBonds, type LifeBond, type LifeBondPerson,
 } from '../assets/scripts/core/life/LifeBonds';
 import { PlayerSaveService, PLAYER_SAVE_KEY } from '../assets/scripts/core/services/PlayerSaveService';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
@@ -228,6 +228,97 @@ export function createLifeBondsSettleSuite(): TestSuite {
             for (let i = 0; i < CFG.childIntervalSeasons + 1; i++) await s.advanceSeason();
             assert.equals(1, s.lifeDojoCandidates().length);
         } finally { setLifeBondsEnabled(null); }
+    });
+
+    return suite;
+}
+
+export function createLifeBondsWidowSuite(): TestSuite {
+    const suite = new TestSuite('LifeBonds 喪偶再婚（使用者 12/22：隔 4 季）');
+    const next: LifeBondPerson = { id: 'g_c', age: 30, female: false };
+
+    /** g_a、g_b 第 2 季成婚，g_a 第 10 季過世；g_b 與 g_c 已是知己 */
+    function widowed(): LifeBond[] {
+        const both = becomeConfidants(married(), bride, next, MIN, 3);
+        if (!both.ok) throw new Error(both.reason);
+        return Array.from(widowLifeBonds(both.bonds, (id) => id === 'g_a', 10));
+    }
+
+    suite.test('過世當季起算 4 季：第 3 季還不行，第 4 季可以再婚', () => {
+        assert.equals(4, CFG.remarryWaitSeasons);
+        const bonds = widowed();
+        assert.equals('mourning', reasonOf(marryConfidants(bonds, bride, next, MIN, 10)));
+        assert.equals('mourning', reasonOf(marryConfidants(bonds, next, bride, MIN, 13)));
+        const again = marryConfidants(bonds, bride, next, MIN, 14);
+        if (!again.ok) throw new Error(again.reason);
+        assert.equals(1, again.bonds.filter((b) => b.kind === 'married').length);
+        assert.equals(1, again.bonds.filter((b) => b.kind === 'widowed').length, '前一段紀錄保留');
+    });
+
+    suite.test('重複登記不會把過世季往後推；配偶都在世或只是知己不受影響', () => {
+        const bonds = widowed();
+        assert.isTrue(widowLifeBonds(bonds, (id) => id === 'g_a', 12) === bonds);
+        assert.isTrue(isLifeMourning(bonds, 'g_b', 13));
+        assert.isFalse(isLifeMourning(bonds, 'g_b', 14));
+        assert.isFalse(isLifeMourning(bonds, 'g_c', 10));
+        const friends = confidants();
+        assert.isTrue(widowLifeBonds(friends, () => true, 5) === friends);
+        const alivePair = married();
+        assert.isTrue(widowLifeBonds(alivePair, () => false, 5) === alivePair);
+    });
+
+    suite.test('喪偶後不再與亡者生子；讀檔保留喪偶紀錄', () => {
+        const bonds = widowed();
+        assert.equals(0, settleLifeBirths(bonds, [], 50, alive).births.length);
+        assert.equals(JSON.stringify(bonds), JSON.stringify(normalizeLifeBonds(JSON.parse(JSON.stringify(bonds)))));
+    });
+
+    suite.test('GameSession：換季老死、移出名冊後仍記得過世季；存讀檔後滿 4 季才能再婚', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const s = new GameSession(61);
+        s.setSaveService(new PlayerSaveService(adapter));
+        s.startNewGame(61);
+        const base = s.roster[0] as unknown as Record<string, unknown>;
+        const mk = (id: string, gender: string, age: number): never => ({ ...base, id, templateId: id, gender, age, status: 'Active', isMentorCard: false }) as never;
+        type Priv = { _roster: { getAll(): Array<{ id: string }>; replaceAll(list: unknown[]): void }; _lifeBonds: LifeBond[]; pairAffinity(a: string, b: string): number };
+        const priv = s as unknown as Priv;
+        priv._roster.replaceAll([mk('g_a', '男', 500), mk('g_b', '女', 25), mk('g_c', '男', 25)]);
+        priv._lifeBonds = [
+            { a: 'g_a', b: 'g_b', kind: 'married', seasonIndex: 0 },
+            { a: 'g_b', b: 'g_c', kind: 'confidant', seasonIndex: 0 },
+        ];
+        setLifeBondsEnabled(true);
+        try {
+            await s.advanceSeason();
+            const died = s.gameTime.totalSeasonsElapsed;
+            assert.equals('widowed', s.lifeBonds[0].kind);
+            assert.equals(died, s.lifeBonds[0].seasonIndex);
+            assert.isTrue(s.isLifeBondMarried('g_b'), '等待期內玩家也不能提親');
+            await s.save();
+            const r = new GameSession(62);
+            r.setSaveService(new PlayerSaveService(adapter));
+            assert.isTrue(await r.load());
+            const rp = r as unknown as Priv;
+            rp.pairAffinity = () => 100;
+            rp._roster.replaceAll(rp._roster.getAll().filter((g) => g.id !== 'g_a'));
+            for (let i = 0; i < CFG.remarryWaitSeasons - 1; i++) await r.advanceSeason();
+            assert.equals('mourning', r.marryLifeConfidants('g_b', 'g_c').reason);
+            await r.advanceSeason();
+            assert.equals(died, r.lifeBonds[0].seasonIndex);
+            assert.isFalse(r.isLifeBondMarried('g_b'));
+            assert.isTrue(r.marryLifeConfidants('g_b', 'g_c').ok);
+        } finally { setLifeBondsEnabled(null); }
+    });
+
+    suite.test('GameSession：陣亡（戰後結算路徑）也會記下過世季', () => {
+        const s = new GameSession(63);
+        s.startNewGame(63);
+        const before = [{ id: 'g_a', templateId: 'g_a', name: '甲', faction: 'player', age: 30, status: 'Active' }];
+        const id = before[0].id;
+        const priv = s as unknown as { _lifeBonds: LifeBond[]; _settleDeaths(b: unknown, a: unknown, season: number): void };
+        priv._lifeBonds = [{ a: id, b: 'zz', kind: 'married', seasonIndex: 0 }];
+        priv._settleDeaths(before, before.map((g) => ({ ...g, status: 'dead' })), 7);
+        assert.equals(JSON.stringify([{ a: id, b: 'zz', kind: 'widowed', seasonIndex: 7 }]), JSON.stringify(s.lifeBonds));
     });
 
     return suite;

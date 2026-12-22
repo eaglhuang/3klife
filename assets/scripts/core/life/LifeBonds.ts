@@ -11,14 +11,15 @@
 import lifeBondsData from '../../../resources/data/life-bonds.json';
 import lifeBondsKinData from '../../../resources/data/life-bonds-kin.json';
 
-export type LifeBondKind = 'confidant' | 'married';
+/** widowed＝配偶已過世；seasonIndex 改記過世那一季 */
+export type LifeBondKind = 'confidant' | 'married' | 'widowed';
 
 export interface LifeBond {
     /** a、b 依字串排序（a < b），同一對只有一種寫法 */
     a: string;
     b: string;
     kind: LifeBondKind;
-    /** 成為知己／結親當下的季序 */
+    /** 成為知己／結親當下的季序；widowed 時為配偶過世的季序 */
     seasonIndex: number;
 }
 
@@ -44,6 +45,8 @@ export interface LifeBondsConfig {
     firstChildMinSeasonsMarried: number;
     childIntervalSeasons: number;
     maxChildrenPerCouple: number;
+    /** 喪偶後要隔幾季才能再婚（從過世那一季起算） */
+    remarryWaitSeasons: number;
     /**
      * 功能旗標（預設 false）。關閉時：不新增知己／結親／生子、不把兩個存檔欄位送上雲端同步；
      * 已存在本機存檔的資料照常讀回、照常寫回本機，不清掉。
@@ -86,7 +89,7 @@ export interface LifeBondPerson {
 
 export type LifeBondReason =
     | 'invalidPair' | 'unavailable' | 'kin' | 'lowFriendship' | 'alreadyConfidant' | 'notConfidant'
-    | 'alreadyMarried' | 'sameGender' | 'underage' | 'notMarried' | 'tooSoon' | 'childCap' | 'disabled';
+    | 'alreadyMarried' | 'mourning' | 'sameGender' | 'underage' | 'notMarried' | 'tooSoon' | 'childCap' | 'disabled';
 
 export type LifeBondResult = { ok: true; bonds: LifeBond[] } | { ok: false; reason: LifeBondReason };
 export type LifeChildResult = { ok: true; children: LifeChild[]; child: LifeChild } | { ok: false; reason: LifeBondReason };
@@ -103,6 +106,20 @@ export function lifeBondOf(bonds: readonly LifeBond[], a: string, b: string): Li
 export function lifeSpouseOf(bonds: readonly LifeBond[], id: string): string | null {
     const bond = bonds.find((it) => it.kind === 'married' && (it.a === id || it.b === id));
     return bond ? (bond.a === id ? bond.b : bond.a) : null;
+}
+
+/**
+ * 配偶過世：把 married 改成 widowed，季序改記過世那一季（死者會被移出名冊，事後推不出來，所以要當下記）。
+ * 已是 widowed 的不再改，重複呼叫安全；沒有變動時回傳原陣列。
+ */
+export function widowLifeBonds(bonds: readonly LifeBond[], isDead: (id: string) => boolean, seasonIndex: number): readonly LifeBond[] {
+    if (!bonds.some((b) => b.kind === 'married' && (isDead(b.a) || isDead(b.b)))) return bonds;
+    return bonds.map((b): LifeBond => (b.kind === 'married' && (isDead(b.a) || isDead(b.b)) ? { ...b, kind: 'widowed', seasonIndex } : b));
+}
+
+/** 喪偶後還在等待期內（多次喪偶以最近一次為準） */
+export function isLifeMourning(bonds: readonly LifeBond[], id: string, seasonIndex: number, cfg: LifeBondsConfig = LIFE_BONDS_CONFIG): boolean {
+    return bonds.some((b) => b.kind === 'widowed' && (b.a === id || b.b === id) && seasonIndex < b.seasonIndex + cfg.remarryWaitSeasons);
 }
 
 interface KinData {
@@ -179,7 +196,7 @@ export function becomeConfidants(
     return { ok: true, bonds: [...bonds, { a: x, b: y, kind: 'confidant', seasonIndex }] };
 }
 
-/** 結親：先是知己、好感仍達標、雙方成年、一男一女、非近親、雙方都未婚 */
+/** 結親：先是知己、好感仍達標、雙方成年、一男一女、非近親、雙方都未婚（喪偶者須過了等待期） */
 export function marryConfidants(
     bonds: readonly LifeBond[],
     a: LifeBondPerson,
@@ -192,6 +209,8 @@ export function marryConfidants(
     const bond = lifeBondOf(bonds, a.id, b.id);
     if (!bond) return { ok: false, reason: 'notConfidant' };
     if (lifeSpouseOf(bonds, a.id) || lifeSpouseOf(bonds, b.id)) return { ok: false, reason: 'alreadyMarried' };
+    if (bond.kind !== 'confidant') return { ok: false, reason: 'notConfidant' };
+    if (isLifeMourning(bonds, a.id, seasonIndex, cfg) || isLifeMourning(bonds, b.id, seasonIndex, cfg)) return { ok: false, reason: 'mourning' };
     if (a.unavailable || b.unavailable) return { ok: false, reason: 'unavailable' };
     // 年齡不明一律不放行
     if (!((a.age ?? 0) >= cfg.marriageMinAge && (b.age ?? 0) >= cfg.marriageMinAge)) return { ok: false, reason: 'underage' };
@@ -274,16 +293,19 @@ export function dojoCandidatesOf(children: readonly LifeChild[]): DojoCandidate[
 const isId = (value: unknown): value is string => typeof value === 'string' && value.length > 0;
 const isSeason = (value: unknown): value is number => typeof value === 'number' && Number.isInteger(value) && value >= 0;
 
-/** 讀檔整理：同一對只留一筆（married 優先） */
+const BOND_KIND_RANK: Readonly<Record<LifeBondKind, number>> = { confidant: 0, married: 1, widowed: 2 };
+
+/** 讀檔整理：同一對只留一筆（widowed > married > confidant） */
 export function normalizeLifeBonds(raw: unknown): LifeBond[] {
     if (!Array.isArray(raw)) return [];
     const byPair = new Map<string, LifeBond>();
     for (const item of raw as Array<Partial<LifeBond> | null>) {
         if (!item || !isId(item.a) || !isId(item.b) || item.a === item.b || !isSeason(item.seasonIndex)) continue;
-        if (item.kind !== 'confidant' && item.kind !== 'married') continue;
+        if (item.kind !== 'confidant' && item.kind !== 'married' && item.kind !== 'widowed') continue;
         const [a, b] = ordered(item.a, item.b);
         const key = `${a}|${b}`;
-        if (byPair.get(key)?.kind === 'married') continue;
+        const kept = byPair.get(key);
+        if (kept && kept.kind !== 'confidant' && BOND_KIND_RANK[kept.kind] >= BOND_KIND_RANK[item.kind]) continue;
         byPair.set(key, { a, b, kind: item.kind, seasonIndex: item.seasonIndex });
     }
     return Array.from(byPair.values());

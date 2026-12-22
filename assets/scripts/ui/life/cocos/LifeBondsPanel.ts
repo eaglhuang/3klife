@@ -60,6 +60,7 @@ const FALLBACK_ZH: Readonly<Record<string, string>> = {
     'life.bond.reason.kin': '是近親',
     'life.bond.reason.unavailable': '現在不能結親',
     'life.bond.reason.alreadyMarried': '已有姻緣',
+    'life.bond.reason.mourning': '喪偶未滿四季',
 };
 
 const C_SCRIM = new Color(0, 0, 0, 150);
