@@ -12,6 +12,7 @@
 import moodEventsJson from '../../../../resources/data/academy-mood-events.json';
 import { ACADEMY_MOOD_STAGES, AcademyMoodActivity, shiftMoodStages } from './AcademyMood';
 import type { AcademyStatKey } from './AcademyTypes';
+import { canonicalOutingPlaceId } from './AcademyOutingPlaces';
 
 export interface AcademyMoodEvent {
     id: string;
@@ -31,6 +32,17 @@ interface AcademyMoodEventsFile {
 }
 
 export const ACADEMY_MOOD_EVENTS: readonly AcademyMoodEvent[] = (moodEventsJson as unknown as AcademyMoodEventsFile).events;
+
+/**
+ * 外出去處對應的事件池：資料 placeActivity 有列的去處走該池（暫定：茶館＝聽戲），其餘走外出池。
+ * 去處寫法不認得時走外出池。
+ */
+export function moodActivityForPlace(placeRaw: string | null | undefined): AcademyMoodActivity {
+    const placeId = canonicalOutingPlaceId(placeRaw);
+    const map = (moodEventsJson as unknown as { placeActivity?: Record<string, string> }).placeActivity ?? {};
+    const hit = placeId !== null && Object.prototype.hasOwnProperty.call(map, placeId) ? map[placeId] : undefined;
+    return hit === 'LISTEN_OPERA' || hit === 'BANQUET' || hit === 'OUTING' ? hit : 'OUTING';
+}
 
 /** 指定活動的事件池（不受開關影響，供資料測試與設計檢視用） */
 export function moodEventsFor(activity: AcademyMoodActivity): AcademyMoodEvent[] {

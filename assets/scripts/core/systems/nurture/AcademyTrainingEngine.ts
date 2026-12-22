@@ -39,7 +39,7 @@ import {
     rollSprain,
     tickInjuryTurn,
 } from './AcademyInjury';
-import { pickAcademyMoodEvent } from './AcademyMoodEvents';
+import { moodActivityForPlace, pickAcademyMoodEvent } from './AcademyMoodEvents';
 import { ACADEMY_EXAM_ANECDOTE_DATA, pickAcademyExamAnecdoteKey } from './AcademyExamAnecdote';
 import examAnecdoteZhTw from '../../../../resources/i18n/parts/ACADEXAM.zh-TW.json';
 import { ACADEMY_MOOD_STAGES, applyMoodToFailRate, applyMoodToSprainRoll, moodAfterTrainFail, recoverTowardNormal, shiftMoodStages } from './AcademyMood';
@@ -512,7 +512,7 @@ function applyAction(state: AcademyStateSnapshot, action: AcademyActionPayload, 
         applyOutingOrRecuperate(state, action.actionType, rng, action.selectedOptionId);
         // 五段心情：外出固定 +1 段，取代出遊事件的心情數值（PROG-2-12602）
         if (ACADEMY_MOOD_STAGES.enabled && action.actionType === 'OUTING') state.mood = shiftMoodStages(moodBeforeOuting, 1);
-        if (ACADEMY_MOOD_STAGES.enabled && action.actionType === 'OUTING') applyOutingMoodEvent(state);
+        if (ACADEMY_MOOD_STAGES.enabled && action.actionType === 'OUTING') applyOutingMoodEvent(state, action.selectedOptionId);
         if (hadCamp && action.actionType === 'OUTING') consumeSummerCampOuting(state);
         if (action.actionType === 'RECUPERATE') cureInjuryAtInfirmary(state);
     } else {
@@ -545,12 +545,12 @@ function pushGraduationExamAnecdote(state: AcademyStateSnapshot): void {
 }
 
 /**
- * 五段心情開啟時，外出後再抽一則心情事件（外出事件池，種子＝本回合 mood-event 標籤，同局同回合必同結果）。
+ * 五段心情開啟時，外出後再抽一則心情事件（依去處選池（茶館＝聽戲，暫定），種子＝本回合 mood-event 標籤，同局同回合必同結果）。
  * 效果：心情段數與點數、五維（正值受上限約束、負值不低於 0）；結果寫一筆紀事。每次外出只呼叫一次。
  * 與外出本身 +1 段疊加（暫定，待總PM 定是否改為取代）。
  */
-function applyOutingMoodEvent(state: AcademyStateSnapshot): void {
-    const ev = pickAcademyMoodEvent('OUTING', academyTurnRng(state, 'mood-event').nextUint32('mood-event'));
+function applyOutingMoodEvent(state: AcademyStateSnapshot, placeId?: string): void {
+    const ev = pickAcademyMoodEvent(moodActivityForPlace(placeId), academyTurnRng(state, 'mood-event').nextUint32('mood-event'));
     if (!ev) return;
     state.mood = clampMood(shiftMoodStages(clampMood(state.mood), ev.stageDelta) + ev.moodDelta);
     for (const key of ACADEMY_STAT_KEYS) {

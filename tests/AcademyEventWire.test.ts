@@ -107,9 +107,29 @@ export function createAcademyEventWireSuite(): TestSuite {
             assert.equals(r.outingTurns.length, entries.length, '整局筆數＝外出次數');
             const turns = entries.map((c) => c.turn);
             assert.equals(turns.length, new Set(turns).size, '同一回合不會有兩筆');
-            const pool = moodEventsFor('OUTING').map((e) => e.zhTW);
-            for (const c of entries) assert.isTrue(pool.indexOf(String(c.descArgs![1])) >= 0, `文字來自外出事件池：${String(c.descArgs![1])}`);
+            const pool = [...moodEventsFor('OUTING'), ...moodEventsFor('LISTEN_OPERA')].map((e) => e.zhTW);
+            for (const c of entries) assert.isTrue(pool.indexOf(String(c.descArgs![1])) >= 0, `文字來自外出／聽戲事件池：${String(c.descArgs![1])}`);
             assert.equals(0, tagged(r.final, EXAM_TAG).length, '趣聞旗標關著不出現');
+        });
+    });
+
+    suite.test('茶館走聽戲池、其餘去處走外出池（暫定對應）；宴會池不會被外出抽到', () => {
+        withFlags(true, false, () => {
+            const opera = moodEventsFor('LISTEN_OPERA').map((e) => e.zhTW);
+            const outing = moodEventsFor('OUTING').map((e) => e.zhTW);
+            const seen = new Set<string>();
+            for (let i = 0; i < 24; i++) {
+                for (const place of PLACES) {
+                    const s = resolveAcademyAction({ ...enroll('wire-place-' + i), currentTurn: 3, energy: 40 }, { actionType: 'OUTING', selectedOptionId: place }, YINGCHUAN_GIMMICK);
+                    const entries = tagged(s, MOOD_TAG);
+                    assert.equals(1, entries.length, place + ' 恰一筆');
+                    const text = String(entries[0].descArgs![1]);
+                    seen.add(text);
+                    const pool = place === 'teahouse' ? opera : outing;
+                    assert.isTrue(pool.indexOf(text) >= 0, place + ' 事件應屬對應池：' + text);
+                }
+            }
+            for (const text of [...opera, ...outing]) assert.isTrue(seen.has(text), '24 個種子內應抽到：' + text);
         });
     });
 
