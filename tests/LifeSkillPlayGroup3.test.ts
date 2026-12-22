@@ -116,6 +116,19 @@ export function createLifeSkillPlayGroup3Suite(): TestSuite {
         });
     }
 
+    suite.test('撐船：往前推不算撐篙；撞沉或偏離時仍有小收穫', () => {
+        const still = mk('ferrying', 'push');
+        still.drag!('river', { phase: 'end', x: 0.5, y: 0.8, startX: 0.5, startY: 0.5, dx: 0, dy: 0.3 });
+        assert.equals(0, still.view().progress);
+        const inst = mk('ferrying', 'lost');
+        for (let k = 0; k < 40 && !inst.finished(); k++) {
+            inst.drag!('river', { phase: 'end', x: 0.9, y: 0.2, startX: 0.5, startY: 0.5, dx: 0.4, dy: -0.2 });
+            inst.tick(0.5);
+        }
+        const r = inst.result()!;
+        assert.isTrue(r.outcome !== 'success' && r.bonusRatio > 0, '失敗也有小收穫');
+    });
+
     suite.test('養蜂：沒有蜜格亂伸手會驚動蜂群；取蜜後要再燻；一直燻不放不能過關', () => {
         const calm = (i: SkillPlayInstance): number => part(i, 'calm')!.value!;
         const early = mk('beekeeping', 'early');
@@ -132,19 +145,6 @@ export function createLifeSkillPlayGroup3Suite(): TestSuite {
         const r = run(hold, (i) => { i.press('smoke', true); if (part(i, 'comb')!.visible) i.press('harvest', true); });
         assert.isTrue(r.outcome !== 'success', '一直燻不放不能過關');
         assert.equals('hot', part(hold, 'calm')!.tint, '燻過頭量條要變色');
-    });
-
-    suite.test('撐船：往前推不算撐篙；撞沉或偏離時仍有小收穫', () => {
-        const still = mk('ferrying', 'push');
-        still.drag!('river', { phase: 'end', x: 0.5, y: 0.8, startX: 0.5, startY: 0.5, dx: 0, dy: 0.3 });
-        assert.equals(0, still.view().progress);
-        const inst = mk('ferrying', 'lost');
-        for (let k = 0; k < 40 && !inst.finished(); k++) {
-            inst.drag!('river', { phase: 'end', x: 0.9, y: 0.2, startX: 0.5, startY: 0.5, dx: 0.4, dy: -0.2 });
-            inst.tick(0.5);
-        }
-        const r = inst.result()!;
-        assert.isTrue(r.outcome !== 'success' && r.bonusRatio > 0, '失敗也有小收穫');
     });
 
     return suite;
