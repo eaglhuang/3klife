@@ -683,8 +683,9 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._content.setScale(s, s, 1);
         this._content.setPosition(this._panX, this._panY - this._barH / 2, 0);
         this._cities?.setDetail(this._zoom);
+        // 牌子節點已除以 zoom 抵銷縮放，這裡只給 fit；再乘 zoom 會重複放大（v55 直式州牌大 2.3 倍疊成一團）
         const ui = this.node.getComponent(UITransform);
-        if (ui) this._cities?.setLabelBoost(cityLabelBoost(this._unitsPerPt(ui.height), this._fit * Math.min(1, this._zoom), LABEL_FONT));
+        if (ui) this._cities?.setLabelBoost(cityLabelBoost(this._unitsPerPt(ui.height), this._fit, LABEL_FONT));
     }
 
     private _clampPan(W: number, H: number): void {
