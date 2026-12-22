@@ -22,11 +22,15 @@ export class StreetPairMenuView {
     private readonly closeLabel: Label;
     private readonly btns: Node[] = [];
     private readonly btnLabels: Label[] = [];
+    /** 知己／結親圖示鈕：獨立於好感選項，只有 open() 給了圖示才顯示（排在選項之後） */
+    private readonly bondBtn: Node;
+    private readonly bondLabel: Label;
+    private bondIcon: string | undefined;
     private viewW = 1080;
     private viewH = 1920;
     private bottomReserve = 0;
 
-    public constructor(parent: Node, onPick: (action: PairAction) => void, onClose: () => void) {
+    public constructor(parent: Node, onPick: (action: PairAction) => void, onClose: () => void, onBond: () => void = () => undefined) {
         const panel = makeBox(parent, 'StreetPairMenu', new Color(28, 26, 36, 240));
         panel.getComponent(UITransform)!.setAnchorPoint(0.5, 0.5);
         panel.active = false;
@@ -46,6 +50,10 @@ export class StreetPairMenuView {
             this.btns.push(b);
             this.btnLabels.push(lb);
         }
+        this.bondBtn = makeBox(panel, 'Act_bond', new Color(150, 80, 110, 235));
+        this.bondLabel = makeLabel(this.bondBtn, 'Text', 44, new Color(255, 255, 255, 255));
+        onTapButton(this.bondBtn, onBond);
+        this.bondBtn.active = false;
     }
 
     /** 畫面尺寸變了就呼叫（bottomReserve＝底欄要讓出的高度）；選單開著時立即重排 */
@@ -64,7 +72,7 @@ export class StreetPairMenuView {
 
     private apply(actions: readonly PairAction[]): void {
         this.visibleActions = actions;
-        const L = computePairMenuLayout(this.viewW, this.viewH, actions.length, { bottomReserve: this.bottomReserve });
+        const L = computePairMenuLayout(this.viewW, this.viewH, actions.length + (this.bondIcon ? 1 : 0), { bottomReserve: this.bottomReserve });
         placeBox(this.node, 0, L.centerY, L.panelW, L.panelH);
         // 子節點錨點在左下，座標相對面板左下角；面板錨點在中心，所以整體減半寬高
         const ox = -L.panelW / 2;
@@ -91,10 +99,20 @@ export class StreetPairMenuView {
             this.btnLabels[i].fontSize = Math.round(L.btnSize * 0.7);
             this.btnLabels[i].lineHeight = Math.round(this.btnLabels[i].fontSize * 1.2);
         });
+        const slot = L.buttons[actions.length];
+        this.bondBtn.active = !!this.bondIcon && !!slot;
+        if (this.bondBtn.active) {
+            this.bondLabel.string = this.bondIcon as string;
+            put(this.bondBtn, slot);
+            fitLabel(this.bondLabel, L.btnSize, L.btnSize, 0);
+            this.bondLabel.fontSize = Math.round(L.btnSize * 0.7);
+            this.bondLabel.lineHeight = Math.round(this.bondLabel.fontSize * 1.2);
+        }
     }
 
     /** 開選單：names 是兩位的顯示名；actions 是要顯示的選項（依序排） */
-    public open(nameA: string, nameB: string, kind: PairRelationKind, actions: readonly PairAction[]): void {
+    public open(nameA: string, nameB: string, kind: PairRelationKind, actions: readonly PairAction[], bondIcon?: string): void {
+        this.bondIcon = bondIcon;
         this.title.string = `${nameA}・${nameB}`;
         this.relation.string = RELATION_ICON[kind];
         this.node.active = true;

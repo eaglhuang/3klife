@@ -201,8 +201,8 @@ import type { SilverLedger } from '../api/localserver/SilverWalletPort';
 import { MARRIAGE_RELATION_GAIN, MATCHMAKER_CLOSED_LABEL, bondAffinityMet, diplomaticSlot, matchmakerCandidates, matchmakerSlot, matchmakerYearOf, relationAllowsAlliance, spouseHomeNationOf, type MatchmakerCandidate } from '../systems/SpouseSources';
 import { isMarriageBlocked } from '../life/LifeMarriage';
 import {
-    becomeConfidants, dojoCandidatesOf, haveLifeChild, isLifeBondsEnabled, lifeSpouseOf, marryConfidants, normalizeLifeBonds, normalizeLifeChildren,
-    type DojoCandidate, type LifeBond, type LifeBondPerson, type LifeBondReason, type LifeChild,
+    becomeConfidants, dojoCandidatesOf, haveLifeChild, isLifeBondsEnabled, isLifeMourning, lifeSpouseOf, marryConfidants, normalizeLifeBonds, normalizeLifeChildren, settleLifeBirths, widowLifeBonds,
+    type DojoCandidate, type LifeBond, type LifeBondPerson, type LifeBondReason, type LifeBirth, type LifeChild,
 } from '../life/LifeBonds';
 import { OccupancyService } from '../../shared/occupancy/OccupancyService';
 import { DEFAULT_LIFE_SKILLS, LifeSkillBook, deriveStartSkills, findLifeSkillDef } from '../life/LifeSkills';
@@ -2604,9 +2604,9 @@ export class GameSession implements AcademyRecordPort {
 
     public get lifeChildren(): LifeChild[] { return this._lifeChildren.map((c) => ({ ...c })); }
 
-    /** 已在生活圈結親（lifeBonds 有配偶）；旗標關閉時本機既有資料仍算數，玩家提親名單與提親入口都據此排除。結拜（sworn）不受影響。 */
+    /** 已在生活圈結親（lifeBonds 有配偶），或喪偶未滿再婚等待期；旗標關閉時本機既有資料仍算數，玩家提親名單與提親入口都據此排除。結拜（sworn）不受影響。 */
     public isLifeBondMarried(generalId: string): boolean {
-        return lifeSpouseOf(this._lifeBonds, generalId) !== null;
+        return lifeSpouseOf(this._lifeBonds, generalId) !== null || isLifeMourning(this._lifeBonds, generalId, this._clock.state.totalSeasonsElapsed);
     }
 
     /** 道場候補名單（唯讀）；子嗣不進武將名冊，不可招募 */
@@ -2647,10 +2647,34 @@ export class GameSession implements AcademyRecordPort {
         return this._applyLifeBond(aId, bId, marryConfidants);
     }
 
+    /** 在名冊、未陣亡、未退役（教官卡）才算在世可生子 */
+    private _lifeBondActive(generalId: string): boolean {
+        const g = this._rosterRead().find((it) => it.id === generalId);
+        return !!g && g.status !== 'dead' && !(g as { isMentorCard?: boolean }).isMentorCard;
+    }
+
+    private _lastLifeBondBirths: LifeBirth[] = [];
+
+    /** 最近一次換季新出生的子嗣（街上泡泡用；每次換季重算，旗標關閉時為空） */
+    public get lastLifeBondBirths(): LifeBirth[] { return this._lastLifeBondBirths.map((b) => ({ ...b })); }
+
+    /**
+     * 換季結算生子（PROG-2-12663）：不靠玩家進街。只改記憶體，存檔由 advanceSeason 結尾那一次 save 一併寫入。
+     * 旗標關閉時什麼都不做。一次跳多季會補齊，出生季＝到期那一季。
+     */
+    private _settleLifeBondBirths(currentSeason: number): void {
+        this._lastLifeBondBirths = [];
+        if (!isLifeBondsEnabled() || this._lifeBonds.length === 0) return;
+        const out = settleLifeBirths(this._lifeBonds, this._lifeChildren, currentSeason, (id) => this._lifeBondActive(id));
+        if (out.births.length === 0) return;
+        this._lifeChildren = out.children;
+        this._lastLifeBondBirths = out.births;
+    }
+
     /** 已結親的一對生子；子嗣只進道場候補名單 */
     public haveLifeBondChild(aId: string, bId: string): { ok: boolean; reason?: LifeBondReason; childId?: string } {
         if (!isLifeBondsEnabled()) return { ok: false, reason: 'disabled' };
-        const out = haveLifeChild(this._lifeBonds, this._lifeChildren, aId, bId, this._clock.state.totalSeasonsElapsed);
+        const out = haveLifeChild(this._lifeBonds, this._lifeChildren, aId, bId, this._clock.state.totalSeasonsElapsed, undefined, (id) => this._lifeBondActive(id));
         if (!out.ok) return { ok: false, reason: out.reason };
         this._lifeChildren = out.children;
         if (this._autoSave && this._save) void this.save();
@@ -3526,6 +3550,8 @@ export class GameSession implements AcademyRecordPort {
     }
 
     private _settleDeaths(before: readonly GeneralConfig[], after: readonly GeneralConfig[], season: number): void {
+        // 生活圈配偶過世（老死、陣亡、斬首都走這裡，此時死者仍在 after 名冊）：記下過世季，供再婚等待期計算
+        this._lifeBonds = [...widowLifeBonds(this._lifeBonds, (id) => after.some((g) => g.id === id && isGeneralDead(g)), season)];
         // 死亡產卡的兵種：武將資料沒有 troopType 時，由適性推出主兵種（PROG-2-0582）
         const withTroop = (general: GeneralConfig) => ({ troopType: mainTroopTypeOf(general.troopAptitude), ...general });
         const result = settleDeathTallies({ holdings: this._tallyHoldings, cards: this._tallyCards }, before.map(withTroop), after.map(withTroop), season);
@@ -8573,6 +8599,7 @@ export class GameSession implements AcademyRecordPort {
         this._settleDeaths(deathBaseline, rosterBeforeLifecycle, advance.current.totalSeasonsElapsed);
         // 退役雙軌（SPI-01）：60 歲可主動榮譽退役；滿 65 歲仍在位的由系統強制轉教官卡
         const forcedRetirements = await this._forceRetireOverAge();
+        this._settleLifeBondBirths(advance.current.totalSeasonsElapsed); // 生活圈結親生子（不靠進街）；存檔併入本次換季結尾那一次
         // 陣亡或退休的武將不再佔著內政任務格
         this._governance = this._governance.filter((a) => roster.some((general) => general.id === a.generalUid && general.status !== 'dead'));
         if (this._autoGovernance) this._fillAutoGovernance();

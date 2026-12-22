@@ -5,5 +5,6 @@
   "firstChildMinSeasonsMarried": 4,
   "childIntervalSeasons": 4,
   "maxChildrenPerCouple": 2,
+  "remarryWaitSeasons": 4,
   "bondsEnabled": false
 }
