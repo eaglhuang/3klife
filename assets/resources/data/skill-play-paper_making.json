@@ -2,8 +2,8 @@
   "good": 0.85,
   "ok": 0.78,
   "flow": 1.2,
-  "level": 0.22,
+  "level": 0.2,
   "back": 1,
-  "sediment": 0.15,
-  "settleSec": 1
+  "sediment": 0.48,
+  "settleSec": 0.6
 }

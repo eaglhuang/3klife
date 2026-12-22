@@ -17,7 +17,7 @@ const ZH: Record<string, string> = {
     "life.play.paper3.hint": "按住往薄的那邊拖，把漿晃勻；過了標線就按「起簾」。",
     "life.play.paper3.status": "均勻度 {0}%　標線 {1}%",
     "life.play.paper3.lift": "起簾",
-    "life.play.paper3.hint2": "往薄的那邊拖漿才會過去，往厚的那邊拖會越堆；漿會沉澱，勻了按「起簾」。",
+    "life.play.paper3.hint2": "往漿薄的那邊拖，把漿晃勻；過標線先停手，等長條變綠再按「起簾」，太早會破。",
     "life.play.ferry3.hint": "往後斜拖再放開撐一篙；避開漩渦礁石，靠上渡口。",
     "life.play.ferry3.status": "航程 {0}%　船身 {1}/{2}",
     "life.play.ferry3.left_calm": "水流往左，平緩",
