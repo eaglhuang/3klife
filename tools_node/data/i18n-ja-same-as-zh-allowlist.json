@@ -615,6 +615,8 @@
     "instructor.gacha.rates.row",
     "instructor.gacha.result.star",
     "instructor.gacha.result.pity",
-    "ui.worldWar.playerName"
+    "ui.worldWar.playerName",
+    "season_show.parade.sum.trade",
+    "ui.mingjing.loading.title"
   ]
 }
