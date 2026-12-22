@@ -1,0 +1,26 @@
+{
+  "task": "PROG-2-12624",
+  "requests": [
+    {
+      "key": "ui.academy.flow.canteen.short",
+      "zhTW": "食堂",
+      "screen": "academy-session",
+      "maxWidth": 4,
+      "note": "修業頁食堂入口鈕第一行標題（第二行放菜名與效果）；請盡量縮到 1 個詞，英文建議 Canteen。"
+    },
+    {
+      "key": "ui.academy.flow.canteen.effect_energy",
+      "zhTW": "精力 +{0}",
+      "screen": "academy-session",
+      "maxWidth": 8,
+      "note": "食堂菜名右側的效果短語；{0} 為回復量（正整數）。與菜名同一行，英文請越短越好。"
+    },
+    {
+      "key": "ui.academy.flow.canteen.effect_mood",
+      "zhTW": "心情 +{0}",
+      "screen": "academy-session",
+      "maxWidth": 8,
+      "note": "食堂菜名右側的效果短語；{0} 為回復量（正整數）。與菜名同一行，英文請越短越好。"
+    }
+  ]
+}

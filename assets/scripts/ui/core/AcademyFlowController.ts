@@ -435,6 +435,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _sessionOpen = false;
     /** 新修業頁用的內容（每次 _refreshSession 重算） */
     private _sessionExtra: AcademySessionExtra | null = null;
+    /** 最近一次訓練各維實際增加量（新修業頁在結算確認前顯示「+N」） */
+    private _trainDeltas: { stat: AcademyStatKey; amount: number }[] = [];
     /** 祈禱演出逾時保底的計時器 */
     private _prayerTimer: ReturnType<typeof setTimeout> | null = null;
     /** 進度評量面板宿主與是否顯示中（flowwire2） */
@@ -1309,6 +1311,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             view,
             stage: stageModel({ snapshot: snap, cards: getAcademyCourseCards(snap), selected: this._selected, mode: this._mode }, this._lookup),
             mode: this._mode,
+            trainDeltas: this._mode === 'settling' ? this._trainDeltas : [],
         });
         this._deps.apply(this._sessionHost, view);
         this._deps.stage?.render(this._sessionHost, { snapshot: snap, cards: getAcademyCourseCards(snap), selected: this._selected, mode: this._mode });
@@ -1394,6 +1397,9 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             if (action.actionType === 'TRAIN' || action.actionType === 'REST') {
                 this._settle = settleOf(before.committed, next, false);
                 this._mode = 'settling';
+                this._trainDeltas = action.actionType === 'TRAIN'
+                    ? ACADEMY_STAT_KEYS.map((stat) => ({ stat, amount: next.stats[stat] - before.committed.stats[stat] })).filter((d) => d.amount > 0)
+                    : [];
             } else {
                 this._manager.acknowledge();
                 await this._persistQuiet();
@@ -2237,6 +2243,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             view,
             stage: stageModel({ snapshot: snap, cards: getAcademyCourseCards(snap), selected: this._selected, mode: this._mode }, this._lookup),
             mode: this._mode,
+            trainDeltas: this._mode === 'settling' ? this._trainDeltas : [],
         });
     }
 

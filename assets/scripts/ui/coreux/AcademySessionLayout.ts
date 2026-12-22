@@ -5,8 +5,8 @@
  * 橫屏：左欄是標題與第 1 季四週格，右欄是教官對話與三顆按鈕（休息／修習／暫離）。
  * 直屏：由上而下同一順序排成一欄。所有文字由 AcademySessionPageModel 先備好，本檔只排版。
  */
-import { uxBackdrop, uxFitText, uxFrame, uxSay, uxTextWidth, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
-import type { AcademySessionExtra, AcademySessionPageView, SessionMenuInput, SessionPanelButton, SessionShopInput, SessionWeekState } from './AcademySessionPageModel';
+import { uxBackdrop, uxFitText, uxFrame, uxSay, uxTextWidth, type UxFrame, type UxInsets, type UxItem, type UxRect, type UxText } from './UxDraw';
+import type { AcademySessionExtra, AcademySessionPageView, SessionCourseInput, SessionMenuInput, SessionPanelButton, SessionShopInput, SessionWeekState } from './AcademySessionPageModel';
 import { bondRingTier } from '../../core/systems/nurture/AcademyBondRing';
 
 export const ACADEMY_SESSION_BG = 'life/scenes/edu_academy';
@@ -110,6 +110,39 @@ function line(out: UxItem[], text: string, size: number, color: 'cream' | 'dim' 
     out.push({ k: 'text', text: sessionClip(text, size, r.w), size, color, bold, x: r.x, y: r.y, w: r.w, h: r.h });
 }
 
+/** 單行：能放就用原字級，放不下先縮字（下限七成五），仍放不下才截 */
+function fitLine(out: UxItem[], text: string, size: number, color: 'cream' | 'dim' | 'ink' | 'brown' | 'hi' | 'red', r: UxRect, bold = false): void {
+    const s = fitOneLineSize(text, r.w, size, Math.round(size * 0.75));
+    line(out, text, s, color, r, bold);
+}
+
+/**
+ * 入口鈕第二行：菜名＋效果放得下就整句；縮到下限（八成）仍放不下，效果收掉只留菜名（效果由說明提供），
+ * 沒有分段資料時才整句縮字後截斷。用資料欄位判斷，不從譯文裡切字。
+ */
+export function entrySub(e: { sub: string; subName?: string; subEffect?: string }, size: number, inner: number): { text: string; size: number } {
+    const min = Math.max(10, Math.round(size * 0.8));
+    const full = e.sub;
+    const fullSize = fitOneLineSize(full, inner, size, min);
+    if (uxTextWidth(full, fullSize) <= inner) return { text: full, size: fullSize };
+    if (e.subName && e.subEffect) {
+        const nameSize = fitOneLineSize(e.subName, inner, size, min);
+        return { text: sessionClip(e.subName, nameSize, inner), size: nameSize };
+    }
+    return { text: sessionClip(full, fullSize, inner), size: fullSize };
+}
+
+/** 孩子立繪放進空位：空位夠大（直屏 88、橫屏 150 以上）才放，依圖片比例縮進框內，不蓋住其他項目 */
+function placePortrait(f: UxFrame, out: UxItem[], id: string, free: UxRect): void {
+    const min = f.portrait ? 88 : 150;
+    const size = Math.min(free.h - GAP_P, f.portrait ? 200 : 300);
+    if (size < min) return;
+    const w = Math.min(free.w, Math.round(size * 0.8));
+    const x = f.portrait ? free.x + (free.w - w) / 2 : free.x;
+    const rect = { x, y: free.y + GAP_P / 2, w, h: size };
+    out.push({ k: 'image', path: '', bright: 1, ...rect, portrait: { id, ...rect, contain: true } });
+}
+
 function sessionFull(f: UxFrame, v: AcademySessionPageView, ex: AcademySessionExtra, out: UxItem[]): void {
     const { x, y, w, h } = f.safe;
     const p = f.portrait;
@@ -125,60 +158,105 @@ function sessionFull(f: UxFrame, v: AcademySessionPageView, ex: AcademySessionEx
     const rowH = p ? 46 : 96;
     const btnH = p ? 44 : 100;
 
-    // 標題紙卡：標題、四週、精力與疲勞字、師承提示、通知
+    // 標題紙卡：標題與心情臉、四週、目標與倒數（各自一行）、精力與疲勞字、師承提示、通知、訓練後的「+N」
     let cy = y + pad;
     const weekH = p ? 36 : 80;
     const titleH = p ? 24 : 44;
-    const lines = [ex.energyLine, ex.hintLine, ex.notice].filter((t) => t !== '');
-    const headH = 8 + titleH + 6 + weekH + 6 + lines.length * lh + 8;
+    const goalLines = ex.goalLines ?? [];
+    const textLines = [ex.energyLine, ex.hintLine, ex.notice].filter((t) => t !== '');
+    const deltas = ex.trainDeltas ?? [];
+    const chipH = p ? 28 : 56;
+    const chipsH = deltas.length > 0 ? chipH + 6 : 0;
+    const headH = 8 + titleH + 6 + weekH + 6 + (goalLines.length + textLines.length) * lh + chipsH + 8;
     out.push({ k: 'box', style: 'paper', x: lx, y: cy, w: leftW, h: headH });
-    out.push({ k: 'text', text: v.title, size: p ? 17 : 34, color: 'ink', bold: true, x: lx + 12, y: cy + 8, w: leftW - 24, h: titleH });
+    // 心情一張臉放在標題列右端；缺圖時改顯示心情文字
+    const moodSize = titleH + (p ? 4 : 8);
+    const moodW = ex.mood ? moodSize + 8 : 0;
+    out.push({ k: 'text', text: v.title, size: p ? 17 : 34, color: 'ink', bold: true, x: lx + 12, y: cy + 8, w: leftW - 24 - moodW, h: titleH });
+    if (ex.mood) {
+        const mx = lx + leftW - 12 - moodSize;
+        const missSize = fitOneLineSize(ex.mood.label, moodSize, fs, 10);
+        out.push({
+            k: 'icon', group: 'mood', key: ex.mood.id, x: mx, y: cy + 4, w: moodSize, h: moodSize,
+            miss: { k: 'text', text: ex.mood.label, size: missSize, color: 'brown', bold: true, align: 'center', x: mx, y: cy + 4 + (moodSize - missSize * 1.4) / 2, w: moodSize, h: missSize * 1.4 },
+        });
+    }
     let wy = cy + 8 + titleH + 6;
     const cw = (leftW - 24 - GAP_P * 3) / 4;
     v.weeks.forEach((wk, i) => {
         const cx = lx + 12 + i * (cw + GAP_P);
         out.push({ k: 'box', style: weekBox(wk.state), x: cx, y: wy, w: cw, h: weekH });
-        out.push({ k: 'text', text: wk.label, size: fs, color: 'cream', bold: true, align: 'center', x: cx, y: wy + weekH * 0.08, w: cw, h: weekH * 0.45 });
-        out.push({ k: 'text', text: wk.stateLabel, size: fs, color: 'cream', align: 'center', x: cx, y: wy + weekH * 0.5, w: cw, h: weekH * 0.45 });
+        out.push({ k: 'text', text: wk.label, size: fs, color: 'cream', bold: true, align: 'center', x: cx, y: wy + weekH * 0.06, w: cw, h: weekH * 0.42 });
+        out.push({ k: 'text', text: wk.stateLabel, size: fs, color: 'cream', align: 'center', x: cx, y: wy + weekH * 0.52, w: cw, h: weekH * 0.42 });
     });
     wy += weekH + 6;
-    // 精力與疲勞字用褐字（疲勞提示在這一行，玩家要看得到）
     const inkW = leftW - 24;
+    // 目標與倒數：期中、夏訓各自一行，沒有資料的行不產生；字太長先縮字再截
+    goalLines.forEach((g) => {
+        fitLine(out, g.text, fs, g.kind === 'summer' ? 'brown' : 'ink', { x: lx + 12, y: wy, w: inkW, h: lh }, g.kind === 'goal');
+        wy += lh;
+    });
+    // 精力與疲勞字用褐字（疲勞提示在這一行，玩家要看得到）
     [[ex.energyLine, 'ink'], [ex.hintLine, 'brown'], [ex.notice, 'red']].forEach(([t, color]) => {
         if (!t) return;
         line(out, t, fs, color as 'ink' | 'brown' | 'red', { x: lx + 12, y: wy, w: inkW, h: lh });
         wy += lh;
     });
+    if (deltas.length > 0) {
+        let dx = lx + 12;
+        deltas.forEach((d) => {
+            const short = ex.courses.find((c) => c.stat === d.stat)?.statShort ?? '';
+            const missSize = fitOneLineSize(short, chipH, fs, 10);
+            const tw = Math.ceil(uxTextWidth(d.text, fs + 4)) + 6;
+            if (dx + chipH + 4 + tw > lx + leftW - 12) return;
+            out.push({
+                k: 'icon', group: 'stat', key: d.stat, x: dx, y: wy, w: chipH, h: chipH,
+                miss: short ? { k: 'text', text: short, size: missSize, color: 'brown', bold: true, align: 'center', x: dx, y: wy + (chipH - missSize * 1.4) / 2, w: chipH, h: missSize * 1.4 } : undefined,
+            });
+            out.push({ k: 'text', text: d.text, size: fs + 4, color: 'red', bold: true, x: dx + chipH + 4, y: wy + (chipH - (fs + 4) * 1.4) / 2, w: tw, h: (fs + 4) * 1.4 });
+            dx += chipH + 4 + tw + 10;
+        });
+    }
     cy += headH + GAP_P;
 
     // 對話
     const dialogH = p ? 64 : Math.min(240, Math.round(h * 0.3));
     uxSay(f, out, { x: lx, y: cy, w: leftW, h: dialogH }, v.speakerLabel, v.dialogue);
     cy += dialogH + GAP_P;
+    // 橫屏左欄對話下方的剩餘空間：放得下才放孩子立繪（見 placePortrait）
+    const leftFree: UxRect = { x: lx, y: cy, w: leftW, h: y + h - pad - cy };
 
     // 右欄（橫屏）或同欄接下去（直屏）：課程／面板／商店
     let ry = p ? cy : y + pad;
     const bottomY = y + h - pad - btnH;
     // 入口鈕兩欄兩列（外出、食堂、夏訓、學識帳本），貼在底列按鈕上方；沒有可見的入口就不留位
     const entries = (ex.entries ?? []).filter((e) => e.visible);
-    const entryH = p ? 40 : 70;
+    // 有第二行（食堂：菜名＋效果）的入口鈕要多一點高度放兩行字
+    const entryH = entries.some((e) => e.sub) ? (p ? 44 : 80) : (p ? 40 : 70);
     // 直屏兩欄兩列；橫屏高度吃緊，四顆排一列
     const entryCols = p ? 2 : Math.max(1, Math.min(4, entries.length));
     const entryRows = Math.ceil(entries.length / entryCols);
     const entriesH = entryRows > 0 ? entryRows * entryH + (entryRows - 1) * GAP_P + GAP_P : 0;
     const regionBottom = bottomY - GAP_P - entriesH;
     const region: UxRect = { x: rx, y: ry, w: rw, h: Math.max(0, regionBottom - ry) };
+    let free: UxRect | null = null;
     if (ex.shop) shopRegion(f, ex.shop, region, out, { fs, lh, rowH, btnH });
     else if (ex.panel) panelRegion(f, ex.panel, region, out, { fs, lh, btnH });
     else if (ex.menu) menuRegion(f, ex.menu, region, out, { fs, lh, btnH });
-    else courseRegion(f, ex, region, out, { fs, rowH });
+    else free = courseRegion(f, ex, region, out, { fs, rowH });
+    // 孩子立繪：只在沒有面板／商店／選單時放，並且只放在空位上（直屏＝課程列下方，橫屏＝左欄對話下方）
+    const portraitSlot = p ? free : (ex.shop || ex.panel || ex.menu ? null : leftFree);
+    if (portraitSlot && ex.portraitId) placePortrait(f, out, ex.portraitId, portraitSlot);
     const ew = (rw - GAP_P * (entryCols - 1)) / entryCols;
     entries.forEach((e, i) => {
         const col = i % entryCols;
         const row = Math.floor(i / entryCols);
+        const inner = ew - (p ? 14 : 30);
+        const label = fitOneLineSize(e.label, inner, fs, Math.round(fs * 0.75));
+        const sub = e.sub ? entrySub(e, p ? fs - 1 : fs - 5, inner) : null;
         out.push({
-            k: 'button', name: `SessionEntry${i}`, action: e.action, style: 'row', label: sessionClip(e.label, fs, ew - 12),
-            ...(e.sub ? { sub: sessionClip(e.sub, fs - 1, ew - 12) } : {}), size: fs, disabled: !e.enabled || !!ex.menu || !!ex.shop || !!ex.panel,
+            k: 'button', name: `SessionEntry${i}`, action: e.action, style: 'row', label: sessionClip(e.label, label, inner),
+            ...(sub ? { sub: sub.text, subSize: sub.size } : {}), size: label, disabled: !e.enabled || !!ex.menu || !!ex.shop || !!ex.panel,
             x: rx + col * (ew + GAP_P), y: bottomY - entriesH + GAP_P + row * (entryH + GAP_P), w: ew, h: entryH,
         });
     });
@@ -198,8 +276,11 @@ function sessionFull(f: UxFrame, v: AcademySessionPageView, ex: AcademySessionEx
 
 interface RegionSizes { fs: number; lh: number; rowH: number; btnH: number }
 
-/** 五張課程卡：屬性與值、預估成長與失敗率，第二行是友情訓練／彩圈與教官羈絆；選中的卡用 rowOn 突顯 */
-function courseRegion(f: UxFrame, ex: AcademySessionExtra, r: UxRect, out: UxItem[], s: Pick<RegionSizes, 'fs' | 'rowH'>): void {
+/**
+ * 五張課程卡：每列左側放五維圖示，數值與預估「+N」放大，失敗率與教官加成縮成次要資訊；右側是教官頭像（外圈＝羈絆）。
+ * 沒有 stat 欄位的課程沿用舊的整句文字排法。回傳課程列下方還剩的空位（放得下孩子立繪就用）。
+ */
+function courseRegion(f: UxFrame, ex: AcademySessionExtra, r: UxRect, out: UxItem[], s: Pick<RegionSizes, 'fs' | 'rowH'>): UxRect | null {
     const gap = f.portrait ? 4 : 8;
     let y = r.y;
     const guideH = f.portrait ? 18 : 40;
@@ -215,11 +296,14 @@ function courseRegion(f: UxFrame, ex: AcademySessionExtra, r: UxRect, out: UxIte
         const step = headSize + 12;
         const stripW = heads.length > 0 ? heads.length * step + 8 : 0;
         const textW = r.w - stripW;
+        const visual = c.stat !== undefined;
         out.push({
             k: 'button', name: `SessionCourse${i}`, action: c.action, style: c.selected ? 'rowOn' : c.rainbow ? 'gold' : 'row',
-            label: sessionClip(detail, s.fs + 1, textW - 16), sub: sessionClip(c.sub, s.fs, textW - 16), size: s.fs + 1, disabled: !c.enabled,
+            ...(visual ? {} : { label: sessionClip(detail, s.fs + 1, textW - 16), sub: sessionClip(c.sub, s.fs, textW - 16) }),
+            size: s.fs + 1, disabled: !c.enabled,
             x: r.x, y: ry, w: r.w, h: rowH,
         });
+        if (visual) courseVisual(f, c, { x: r.x, y: ry, w: textW, h: rowH }, out, s.fs);
         heads.forEach((m, j) => {
             const fromRight = heads.length - 1 - j;
             out.push({
@@ -228,6 +312,43 @@ function courseRegion(f: UxFrame, ex: AcademySessionExtra, r: UxRect, out: UxIte
             });
         });
     });
+    const lastBottom = y + 5 * rowH + 4 * gap;
+    const rest = r.y + r.h - lastBottom - gap;
+    return rest > 0 ? { x: r.x, y: lastBottom + gap, w: r.w, h: rest } : null;
+}
+
+/** 課程列內容（疊在按鈕上）：圖示、大字數值＋成長、次要資訊一行 */
+function courseVisual(f: UxFrame, c: SessionCourseInput, r: UxRect, out: UxItem[], fs: number): void {
+    const p = f.portrait;
+    const iconS = Math.round(r.h - (p ? 10 : 16));
+    const ix = r.x + 8;
+    const iy = r.y + (r.h - iconS) / 2;
+    const short = c.statShort ?? '';
+    const missSize = fitOneLineSize(short, iconS, fs, 10);
+    out.push({
+        k: 'icon', group: 'stat', key: c.stat ?? '', x: ix, y: iy, w: iconS, h: iconS,
+        ...(short ? { miss: { k: 'text', text: short, size: missSize, color: 'cream', bold: true, align: 'center', x: ix, y: iy + (iconS - missSize * 1.4) / 2, w: iconS, h: missSize * 1.4 } as UxText } : {}),
+    });
+    const tx = ix + iconS + 10;
+    const tw = Math.max(0, r.x + r.w - 8 - tx);
+    // 大字：數值與預估成長；小字：失敗率與教官加成（沒有教官時放「沒有教官」提示）
+    let big = p ? fs + 5 : fs + 7;
+    let small = p ? fs : fs - 3;
+    const total = big * 1.3 + small * 1.3;
+    const k = Math.min(1, (r.h - 6) / total);
+    big = Math.max(12, Math.floor(big * k));
+    small = Math.max(10, Math.floor(small * k));
+    const bigH = big * 1.3;
+    const smallH = small * 1.3;
+    const top = r.y + (r.h - bigH - smallH) / 2;
+    const value = String(c.value ?? '');
+    const valueW = Math.ceil(uxTextWidth(value, big)) + 4;
+    out.push({ k: 'text', text: value, size: big, color: 'cream', bold: true, x: tx, y: top, w: Math.min(valueW, tw), h: bigH });
+    if (c.gain && tw > valueW + 8) {
+        out.push({ k: 'text', text: c.gain, size: big, color: 'hi', bold: true, x: tx + valueW + 8, y: top, w: tw - valueW - 8, h: bigH });
+    }
+    const minor = [c.fail, c.bonus].filter(Boolean).join('　') || c.sub;
+    if (minor) fitLine(out, minor, small, 'dim', { x: tx, y: top + bigH, w: tw, h: smallH });
 }
 
 /** 課程列最多畫幾位教官頭像 */
