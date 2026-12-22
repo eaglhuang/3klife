@@ -10,7 +10,7 @@ import type { GradedEvent, RumorRecord, ShowGrade } from './SeasonShowTypes';
 import type { RevealedRumor } from './SeasonShowHeadlines';
 import { CITY_CAPTURED_KIND, CITY_DEFECTION_KIND } from './SeasonShowCityCapture';
 
-export type ParadeType = 'attack' | 'ally' | 'truce' | 'raid' | 'disaster' | 'good' | 'other';
+export type ParadeType = 'attack' | 'ally' | 'truce' | 'raid' | 'disaster' | 'good' | 'trade' | 'envoy' | 'other';
 
 export interface ParadeItem {
     readonly eventId: string;
@@ -81,6 +81,10 @@ export const PARADE_TEXTS: Readonly<Record<string, string>> = {
     'season_show.parade.general_died': '{city}傳來噩耗，名將去世',
     'season_show.parade.general_captured': '{a}在{city}俘虜敵將',
     'season_show.parade.other': '{city}有事發生',
+    'season_show.parade.trade': '{a}的商隊前往{b}做買賣',
+    'season_show.parade.gift': '{a}派人給{b}送禮',
+    'season_show.parade.diplomacy': '{a}的使節拜訪{b}',
+    'season_show.parade.summit': '{a}與{b}會盟商議',
     'season_show.parade.rumor': '（傳聞）{text}',
     'season_show.parade.confirmed': '先前的傳聞：證實了',
     'season_show.parade.refuted': '先前的傳聞：原來是訛傳',
@@ -96,6 +100,8 @@ function typeOf(kind: string): ParadeType {
         case FRONTIER_KIND: return 'raid';
         case 'disaster': case 'unrest': case 'general_died': return 'disaster';
         case 'harvest': case 'festival': return 'good';
+        case 'trade': return 'trade';
+        case 'gift': case 'diplomacy': case 'summit': return 'envoy';
         default: return 'other';
     }
 }
@@ -148,7 +154,7 @@ export function buildParade(input: ParadeInput, tribeCamps: Readonly<Record<stri
         if (to && lord) {
             if (tribe) from = tribeCamps[lord];
             else if (type === 'attack' || type === 'raid') from = nearestOwnedCity(lord, to, input.cityOwner, (id) => input.pos(id));
-            else if (type === 'ally' || type === 'truce') from = nearestOwnedCity(lord, to, input.cityOwner, (id) => input.pos(id));
+            else if (type === 'ally' || type === 'truce' || type === 'trade' || type === 'envoy') from = nearestOwnedCity(lord, to, input.cityOwner, (id) => input.pos(id));
         }
         const rumor = g.grade === 'C' && rumored.has(e.id);
         const city = to ? input.cityName(to) : '';
