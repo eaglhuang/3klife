@@ -19,6 +19,8 @@ export interface AlbumFlowHost {
     data: AlbumData;
     source: InstructorAlbumSource;
     lookup?: UxLookup;
+    /** 測試資料模式（畫面標明） */
+    demo?: boolean;
 }
 
 export type AlbumNext = 'render' | 'close' | 'none';
@@ -73,6 +75,7 @@ export class AlbumFlow {
             rarities: albumRarities(all, INSTRUCTOR_RARITY_ORDER),
             scrollRow: this._scrollRow,
             overlay,
+            demo: this._host.demo,
         }, this._t, insets);
     }
 

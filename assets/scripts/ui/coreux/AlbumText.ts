@@ -6,6 +6,7 @@ export const ALBUM_TEXT = Object.freeze({
     'life.panel.backToLobby': '回大廳',
     'instructor.album.title': '教官圖鑑',
     'instructor.album.sub': '點卡片看詳情',
+    'instructor.album.demo': '測試資料，不是你的存檔',
     'instructor.album.progress': '{0} / {1}',
     'instructor.album.shards': '碎片',
     'instructor.album.empty': '沒有符合的教官卡',

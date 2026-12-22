@@ -19,7 +19,8 @@
       "instructor.album.unknown": "Ownership not linked yet",
       "instructor.album.acq.instructor": "Obtained by pulling in the instructor pool",
       "instructor.album.acq.heroine": "Obtained in the heroine pool, not the instructor pool",
-      "instructor.album.acq.other": "Acquisition not decided yet"
+      "instructor.album.acq.other": "Acquisition not decided yet",
+      "instructor.album.demo": "Test data, not your save"
     },
     "zh-CN": {
       "instructor.album.title": "教官图鉴",
@@ -38,7 +39,8 @@
       "instructor.album.unknown": "持有记录还没接进图鉴",
       "instructor.album.acq.instructor": "在教官池抽卡取得",
       "instructor.album.acq.heroine": "在红颜池取得，不在教官池",
-      "instructor.album.acq.other": "取得方式还没定"
+      "instructor.album.acq.other": "取得方式还没定",
+      "instructor.album.demo": "测试数据，不是你的存档"
     },
     "ja": {
       "instructor.album.title": "教官図鑑",
@@ -57,7 +59,8 @@
       "instructor.album.unknown": "所持記録は未接続",
       "instructor.album.acq.instructor": "教官プールのガチャで入手",
       "instructor.album.acq.heroine": "紅顔プールで入手（教官プール外）",
-      "instructor.album.acq.other": "入手方法は未定"
+      "instructor.album.acq.other": "入手方法は未定",
+      "instructor.album.demo": "テストデータ（セーブではありません）"
     }
   }
 }

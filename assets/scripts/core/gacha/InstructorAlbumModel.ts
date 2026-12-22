@@ -157,6 +157,18 @@ export function albumRarities(cards: readonly AlbumCard[], order: readonly Instr
     return order.filter((r) => cards.some((c) => c.rarity === r));
 }
 
+/** 測試資料來源（只在網址 ?instructorAlbumDemo=1 下使用，不讀不寫任何存檔）：教官池每三張擁有一張，星等 0–5 輪流，其餘沒有 */
+export function albumDemoSource(cards: InstructorCardsFile): InstructorAlbumSource {
+    const pool = cards.cards.filter((c) => c.pools.includes('instructor'));
+    const heroine = new Set(cards.cards.filter((c) => !c.pools.includes('instructor')).map((c) => c.cardId));
+    const star = new Map<string, number>();
+    pool.forEach((c, i) => { if (i % 3 === 0) star.set(c.cardId, (i / 3) % (ALBUM_MAX_STAR + 1)); });
+    return {
+        ownership: (id) => (heroine.has(id) ? { owned: false, star: 0, known: false } : star.has(id) ? { owned: true, star: star.get(id)!, known: true } : { owned: false, star: 0, known: true }),
+        shards: () => null,
+    };
+}
+
 // ── 唯讀來源（接真資料）────────────────────────────────
 
 export interface AlbumItemRow { itemId: string; quantity: number; instance?: { limitBreak?: number } }

@@ -5,14 +5,14 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import {
-    ALBUM_AFFINITY_DIM, ALBUM_DIMS, ALBUM_DIM_ICON, ALBUM_NO_FILTER, albumProgress, albumSourceFromSaves, buildAlbumCards, filterAlbumCards,
+    ALBUM_AFFINITY_DIM, ALBUM_DIMS, ALBUM_DIM_ICON, ALBUM_NO_FILTER, albumDemoSource, albumProgress, albumSourceFromSaves, buildAlbumCards, filterAlbumCards,
     type AlbumData, type InstructorAlbumSource,
 } from '../assets/scripts/core/gacha/InstructorAlbumModel';
 import { SPEC_STAT_TO_TRAINING } from '../assets/scripts/core/models/MentorSupportSchema';
 import { albumGeom, albumMaxScrollRow } from '../assets/scripts/ui/coreux/AlbumLayout';
 import { AlbumFlow } from '../assets/scripts/ui/coreux/AlbumFlow';
 import { ALBUM_TEXT } from '../assets/scripts/ui/coreux/AlbumText';
-import { instructorAlbumEnabled, INSTRUCTOR_ALBUM_ON } from '../assets/scripts/ui/coreux/AlbumPage';
+import { instructorAlbumDemoEnabled, instructorAlbumEnabled, INSTRUCTOR_ALBUM_ON } from '../assets/scripts/ui/coreux/AlbumPage';
 import { checkUxScreen } from './coreux/uxScreenCheck';
 
 const ROOT = path.resolve(__dirname, '..');
@@ -46,6 +46,17 @@ export function createInstructorAlbumSuite(): TestSuite {
         assert.equals(false, instructorAlbumEnabled(''));
         assert.equals(false, instructorAlbumEnabled('?other=1'));
         assert.equals(true, instructorAlbumEnabled('?instructorAlbum=1'));
+    });
+
+    suite.test('測試資料模式：只由網址旗標開；有的彩色、沒有的變暗、有星等；畫面標明', () => {
+        assert.equals(false, instructorAlbumDemoEnabled('?instructorAlbum=1'));
+        assert.equals(true, instructorAlbumDemoEnabled('?instructorAlbumDemo=1'));
+        const cards = buildAlbumCards(DATA, albumDemoSource(DATA.cards));
+        assert.isTrue(cards.some((c) => c.owned && c.star >= 3) && cards.some((c) => !c.owned));
+        const flow = new AlbumFlow({ data: DATA, source: albumDemoSource(DATA.cards), demo: true });
+        const items = flow.draw(390, 844).items;
+        assert.isTrue(items.map((i) => (i.k === 'text' ? i.text : '')).join('|').includes('測試資料'));
+        assert.isTrue(items.some((i) => i.k === 'head' && i.faded) && items.some((i) => i.k === 'head' && !i.faded));
     });
 
     suite.test('卡數與稀有度從資料來，每張都有名字；五維對映與既有表一致', () => {

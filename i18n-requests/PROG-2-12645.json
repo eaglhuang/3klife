@@ -23,6 +23,13 @@
       "note": "教官卡圖鑑畫面文字，白話短句；{0}{1} 為數字。圖示優先，長說明收在說明鈕裡。"
     },
     {
+      "key": "instructor.album.demo",
+      "zhTW": "測試資料，不是你的存檔",
+      "screen": "instructor-album",
+      "maxWidth": 12,
+      "note": "教官卡圖鑑測試資料模式的標示，白話短句。"
+    },
+    {
       "key": "instructor.album.shards",
       "zhTW": "碎片",
       "screen": "instructor-album",

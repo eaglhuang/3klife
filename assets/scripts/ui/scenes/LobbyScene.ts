@@ -481,8 +481,8 @@ import { ACADEMY_SESSION_PORTRAIT_ON, openAcademySessionPage } from '../coreux/A
 import { academySessionInputOf } from '../coreux/AcademySessionPageModel';
 import type { UxPage } from '../coreux/UxPage';
 import { RecruitPage } from '../coreux/RecruitPage';
-import { AlbumPage, instructorAlbumEnabled } from '../coreux/AlbumPage';
-import { albumSourceFromSaves, type AlbumData, type AlbumItemRow } from '../../core/gacha/InstructorAlbumModel';
+import { AlbumPage, instructorAlbumDemoEnabled, instructorAlbumEnabled } from '../coreux/AlbumPage';
+import { albumDemoSource, albumSourceFromSaves, type AlbumData, type AlbumItemRow } from '../../core/gacha/InstructorAlbumModel';
 import { lifeAreaOf, lifeSnapshotNow } from '../coreux/RecruitAreas';
 import { createRecruitHost, recruitLegacyFlag } from '../coreux/RecruitLobbyWire';
 import { slotFromHour } from '../../core/life/LifeClock';
@@ -10930,17 +10930,18 @@ export class LobbyScene extends Component {
         ]);
         if (!cards || !aliases) { this._showToast('教官圖鑑資料載入失敗。'); return; }
         const data: AlbumData = { cards, aliases, artEntries: art?.entries ?? [], academyCards: academy?.cards ?? [], mentorCards: mentor ?? [] };
+        const demo = instructorAlbumDemoEnabled((globalThis as { location?: { search?: string } }).location?.search);
         let rows: AlbumItemRow[] = [];
-        try {
+        if (!demo) try {
             const res = await services().api.query<ItemListResult>('item.list', {});
             if (!isApiFail(res)) rows = res.result.rows as AlbumItemRow[];
         } catch (error) {
             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 圖鑑讀庫存失敗', error);
         }
-        const source = albumSourceFromSaves(cards, aliases, rows, (await services().legacy?.getMentorCards()) ?? []);
+        const source = demo ? albumDemoSource(cards) : albumSourceFromSaves(cards, aliases, rows, (await services().legacy?.getMentorCards()) ?? []);
         const parent = this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node;
         const page = new AlbumPage(parent, {
-            data, source, lookup: (key, ...args) => services().i18n.t(key, ...args),
+            data, source, demo, lookup: (key, ...args) => services().i18n.t(key, ...args),
             bringToFront: (node) => this._bringNodeToFront(node),
             onClosed: () => { page.node.destroy(); },
         });

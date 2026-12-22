@@ -14,10 +14,16 @@ import type { UxLookup } from './UxText';
 export const INSTRUCTOR_ALBUM_ON = false;
 
 export function instructorAlbumEnabled(search?: string): boolean {
-    return INSTRUCTOR_ALBUM_ON || /[?&]instructorAlbum=1(&|$)/.test(search ?? '');
+    return INSTRUCTOR_ALBUM_ON || /[?&]instructorAlbum=1(&|$)/.test(search ?? '') || instructorAlbumDemoEnabled(search);
+}
+
+/** 測試資料網址旗標：?instructorAlbumDemo=1 才用假資料（有的彩色、沒有的變暗、有星等），畫面標明測試資料，不碰存檔 */
+export function instructorAlbumDemoEnabled(search?: string): boolean {
+    return /[?&]instructorAlbumDemo=1(&|$)/.test(search ?? '');
 }
 
 export interface AlbumPageHost {
+    demo?: boolean;
     data: AlbumData;
     source: InstructorAlbumSource;
     lookup?: UxLookup;

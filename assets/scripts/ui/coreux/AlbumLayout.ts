@@ -35,6 +35,8 @@ export interface AlbumView {
     rarities: readonly InstructorRarity[];
     scrollRow: number;
     overlay: AlbumOverlay | null;
+    /** 測試資料模式：標題下方改寫「測試資料」 */
+    demo?: boolean;
 }
 
 const RARITY_BOX: Readonly<Record<InstructorRarity, UxBoxStyle>> = { R: 'rowR', SR: 'rowSR', SSR: 'rowSSR' };
@@ -286,7 +288,7 @@ export function albumScreen(width: number, height: number, v: AlbumView, t: Albu
         return { frame: f, items: out };
     }
     uxHeader(f, out, {
-        back: t('life.panel.backToLobby'), backName: 'BtnAlbumBack', title: t('instructor.album.title'), sub: t('instructor.album.sub'),
+        back: t('life.panel.backToLobby'), backName: 'BtnAlbumBack', title: t('instructor.album.title'), sub: v.demo ? t('instructor.album.demo') : t('instructor.album.sub'),
         right: { label: t('instructor.album.shards'), value: v.shards === null ? '—' : String(v.shards) },
     });
     progress(f, out, g, v, t);
