@@ -13,7 +13,11 @@
       "ui.academy.mood_event.MOOD_OUTING_JUGGLER.line": "巧遇街头杂耍艺人，拍手叫好心情大悦。",
       "ui.academy.mood_event.MOOD_OUTING_RAIN_TEA.line": "半途遇阵雨躲进茶亭，静听雨声意外舒心。",
       "ui.academy.chronicle.tag.outing": "外出见闻",
-      "ui.academy.chronicle.tag.exam": "考场趣闻"
+      "ui.academy.chronicle.tag.exam": "考场趣闻",
+      "ui.academy.outingresult.heading": "外出",
+      "ui.academy.outingresult.help": "外出会让心情变好、恢复精力，偶尔还会遇到人或小事件，数字是这次的变化。",
+      "ui.academy.outingresult.encounter": "遇见 {0}　好感 {1}",
+      "ui.academy.outingresult.close": "关闭"
     },
     "en": {
       "ui.academy.mood_event.MOOD_BANQUET_TOAST.line": "You raise a cup and chat about the state of the realm; laughter fills the table.",
@@ -26,7 +30,11 @@
       "ui.academy.mood_event.MOOD_OUTING_JUGGLER.line": "You run into a street juggler and clap along, delighted.",
       "ui.academy.mood_event.MOOD_OUTING_RAIN_TEA.line": "Caught in a shower, you shelter in a tea pavilion; the rain is oddly soothing.",
       "ui.academy.chronicle.tag.outing": "Outing note",
-      "ui.academy.chronicle.tag.exam": "Exam anecdote"
+      "ui.academy.chronicle.tag.exam": "Exam anecdote",
+      "ui.academy.outingresult.heading": "Outing",
+      "ui.academy.outingresult.help": "Going out lifts your mood and restores energy, and you may meet someone or stumble on a small event. Numbers show this time's changes.",
+      "ui.academy.outingresult.encounter": "Met {0}  Favor {1}",
+      "ui.academy.outingresult.close": "Close"
     },
     "ja": {
       "ui.academy.mood_event.MOOD_BANQUET_TOAST.line": "宴席で杯を挙げ天下の情勢を語り合い、笑い声が絶えない。",
@@ -39,7 +47,11 @@
       "ui.academy.mood_event.MOOD_OUTING_JUGGLER.line": "街角の大道芸に出会い、拍手喝采で気分が弾む。",
       "ui.academy.mood_event.MOOD_OUTING_RAIN_TEA.line": "にわか雨で茶亭に避難し、雨音に思わず心が和らいだ。",
       "ui.academy.chronicle.tag.outing": "外出の出来事",
-      "ui.academy.chronicle.tag.exam": "試験場の小話"
+      "ui.academy.chronicle.tag.exam": "試験場の小話",
+      "ui.academy.outingresult.heading": "外出",
+      "ui.academy.outingresult.help": "外出すると気分が上がり、気力も回復します。人や小さな出来事に出会うこともあります。数字は今回の変化です。",
+      "ui.academy.outingresult.encounter": "{0}に会った　好感 {1}",
+      "ui.academy.outingresult.close": "閉じる"
     }
   }
 }

@@ -77,6 +77,34 @@
       "screen": "academy-chronicle",
       "maxWidth": 6,
       "note": "紀事標籤，結業考場趣聞。"
+    },
+    {
+      "key": "ui.academy.outingresult.heading",
+      "zhTW": "外出",
+      "screen": "academy-outing-result",
+      "maxWidth": 4,
+      "note": "外出結果小視窗標題"
+    },
+    {
+      "key": "ui.academy.outingresult.help",
+      "zhTW": "外出會讓心情變好、恢復精力，偶爾還會遇到人或小事件，數字是這次的變化。",
+      "screen": "academy-outing-result",
+      "maxWidth": 40,
+      "note": "「？」說明文字，長文放這裡"
+    },
+    {
+      "key": "ui.academy.outingresult.encounter",
+      "zhTW": "遇見 {0}　好感 {1}",
+      "screen": "academy-outing-result",
+      "maxWidth": 14,
+      "note": "相遇一行，{0} 人物名、{1} 好感變化"
+    },
+    {
+      "key": "ui.academy.outingresult.close",
+      "zhTW": "關閉",
+      "screen": "academy-outing-result",
+      "maxWidth": 3,
+      "note": "關閉鈕"
     }
   ]
 }

@@ -11,7 +11,9 @@
  *
  * Unity 對照：一個選擇 Popup 的路由表（Router），只決定哪個 View 接哪份 ViewModel，View 本身不知道流程。
  */
-import type { AcademyInterruptKind } from '../../core/systems/nurture/AcademyTypes';
+import type { AcademyInterruptKind, AcademyStateSnapshot } from '../../core/systems/nurture/AcademyTypes';
+import { buildAcademyOutingResultModel } from '../../core/systems/nurture/AcademyOutingResultModel';
+import { academyOutingResultView, type AcademyOutingResultViewState } from './AcademyOutingResultView';
 import { academyEventView, seasonEventDataById, type AcademyEventData } from './AcademyEventView';
 import { academyMidtermView, type AcademyMidtermViewModel } from './AcademyMidtermView';
 import type { AcademyFlowTextLookup, AcademyFlowViewState } from './AcademyFlowView';
@@ -98,4 +100,25 @@ export function academyMidtermPopupView(
         options: snap.interruptOptions,
         picked: picked !== null && snap.interruptOptions.indexOf(picked) >= 0 ? picked : null,
     }, lookup);
+}
+
+/**
+ * 外出結果小視窗的入口旗標（預設關）。關閉時 academyOutingResultPopupOf 一律回 null，外出流程與舊版完全相同。
+ * 掛進 AcademyFlowController 的插入點見 12/22 回報（FlowController 有人在改，這裡不動）。
+ */
+export const ACADEMY_OUTING_RESULT_POPUP: { enabled: boolean } = { enabled: false };
+
+/**
+ * 外出動作剛結算完（前後快照比對）才回傳小視窗內容；旗標關、不是外出、或沒有新外出結果回 null。
+ * 同一次外出只有一次轉換，所以只會出現一次；讀檔重進沒有前後轉換，不會重跳。
+ */
+export function academyOutingResultPopupOf(
+    prev: Readonly<AcademyStateSnapshot>,
+    next: Readonly<AcademyStateSnapshot>,
+    lookup: AcademyFlowTextLookup,
+    helpOpen = false,
+): AcademyOutingResultViewState | null {
+    if (!ACADEMY_OUTING_RESULT_POPUP.enabled) return null;
+    const model = buildAcademyOutingResultModel(prev, next);
+    return model === null ? null : academyOutingResultView(model, lookup, helpOpen);
 }
