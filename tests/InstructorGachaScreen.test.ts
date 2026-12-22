@@ -228,7 +228,7 @@ export function createInstructorGachaScreenSuite(): TestSuite {
         results.forEach((e, i) => assert.equals(tier[r.receipt.cards[i].rarity], commercialDisplayTier(e)));
         assert.equals('epic', commercialDisplayTier(pickTopGachaResult(results)!));
         assert.equals('epic', commercialDisplayTier(results[9]));
-        assert.isTrue(results.every((e) => (e.general.description ?? '') !== ''));
+        assert.isTrue(results.every((e) => ((e.general as unknown as { description?: string }).description ?? '') !== ''));
     });
 
     suite.test('卡池頁欄位改填新規則：50 抽、十連 1350、無 UP；用券混付照報價', () => {
