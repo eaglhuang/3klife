@@ -1,7 +1,7 @@
 {
   "ui.bag.title": "背包",
   "ui.bag.sub": "{0} 种道具",
-  "ui.bag.wishReady": "许愿 有 {0} 个可以领",
+  "ui.bag.wishReady": "许愿有 {0} 个可以领取",
   "ui.bag.tab.consumable": "消耗品",
   "ui.bag.tab.material": "材料",
   "ui.bag.tab.special": "特殊",

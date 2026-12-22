@@ -74,3 +74,9 @@
 ## 第二批（本 PR 不含）
 - #5206、#5154 的條目。
 - `i18n-requests/econ-inherit-rulings-1222.json`（#5228）、養蜂說明卡「條變橘就先放手」、#5209 的鍵。
+
+## 審稿後修正（總 PM）
+- ja 10 條、en 9 條、zh-TW／zh-CN 的 `ui.bag.wishReady` 依審稿修改；`wishReady` 的申請檔、`BagText.ts` 備援字串、`CoreUxBag.test.ts` 期望值同步。
+- `ui.bresult.exp.up` 等依審稿用字後超寬：ja `ui.bresult.exp.up` 7/4、`ui.deployForm.unit.MEDIC` 3/2、`ui.season.transition.summer.08` 14/12；en `life.citymap.zone.edu` 8.5/8、`ui.passerby.teahouse.09` 17.5/8、`.02` 11/7、`.06` 9.5/8、`.07` 11.5/7、`ui.yearEnd.lot.24.p1` 5.5/4、`ui.season.transition.winter.10` 13/12、`ui.newbie.guide.lobby.1` 23.5/23。上面「寬度風險」表不含這些。
+- `life.citymap.citySuffix` 的 en 前導空格保留（`LifeCityMapPanel.ts` 直接串接城名）；`world.map.card.older` 的 `{n}` 由 `CityCardLayout.ts` 替換。
+- 修正後 `tsc` 0 錯；`test:unit` 18503 過、4 失敗（v13 既有）。
