@@ -26,7 +26,7 @@ if (typeof window === 'undefined') {
     const markReportDone = installReportGuard();
     const runner = new TestRunner();
 
-    // 自動掃描 tests/*.test.ts 與 tests/ucuf、mission、world 的 *.test.ts：模組匯出的 create*Suite() 一律註冊。
+    // 自動掃描 tests/*.test.ts 與 tests/ucuf、mission、world、unit/life 的 *.test.ts：模組匯出的 create*Suite() 一律註冊。
     // 新增測試檔不必再改本檔（避免多條 PR 同時在此追加而互相衝突）。
     // Unity 對照：像 Test Runner 自動蒐集 [Test] 屬性，不用手動登記。
     // 刻意不註冊的檔案列在 SKIP（沿用原本未登記的狀態，不改變既有測試數）。
@@ -34,7 +34,7 @@ if (typeof window === 'undefined') {
     const fs = require('fs') as typeof import('fs');
     const SKIP = new Set<string>([]);
     const discovered: string[] = [];
-    for (const dir of ['', 'ucuf', 'mission', 'world']) {
+    for (const dir of ['', 'ucuf', 'mission', 'world', 'unit/life']) {
         const abs = path.join(__dirname, dir);
         for (const f of fs.readdirSync(abs).sort()) {
             if (!f.endsWith('.test.ts')) continue;
