@@ -2089,7 +2089,7 @@ export class LobbyScene extends Component {
             roster: () => session.roster,
             nurtureBlockReasons: (childId) => services().nurture.checkStart(childId).reasons,
             loadMentorCards: async () => await this._loadAllMentorCards(),
-            lockedMentorIds: () => services().nurture.lockedMentorIds(),
+            lockedMentorIds: (childId) => services().nurture.lockedMentorIdsForRetake(childId),
             // 入學令改走物品庫存（PROG-2-9203）：家庭倉庫的 ITEM_ADMISSION_TOKEN；NurtureService.admission 只留給舊培育入口
             tokensLeft: () => session.itemCount(ADMISSION_TOKEN_ID),
             openShop: () => { this._academyShopPending = true; this._openUIOnNextTick(UIID.ShopMain); },

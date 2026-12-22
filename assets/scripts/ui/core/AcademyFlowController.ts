@@ -30,6 +30,7 @@ import { applyLastGraduateToSnapshot } from '../../core/systems/nurture/AcademyC
 import { SECRET_ROUTE_CONFIG } from '../../core/systems/nurture/AcademySecretRoutes';
 import { tr } from '../world/anim/WorldMapI18n';
 import { applyOriginTalent } from '../../core/systems/nurture/AcademyOriginTalent';
+import { canAddToDeck, deckBlockedReason } from '../../core/systems/nurture/AcademyInstructorDeck';
 import { academyEnrollRules, checkEnrollAge, enrollBlockReason, shouldRecommendAncestor } from '../../core/systems/nurture/AcademyEnrollRules';
 import {
     ACADEMY_ENERGY_MAX,
@@ -237,7 +238,7 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     /** 舊培育系統對此子嗣的擋因（NurtureService.checkStart(...).reasons） */
     nurtureBlockReasons(childId: string): readonly string[];
     loadMentorCards(): Promise<MentorCard[]>;
-    lockedMentorIds(): readonly string[];
+    lockedMentorIds(childId?: string): readonly string[];
     tokensLeft(): number;
     /** 入學令不足時的「前往商城」（由大廳接線，開商城主頁） */
     openShop?: () => void;
@@ -723,7 +724,10 @@ export class AcademyFlowController<H extends AcademyHostLike> {
 
     public async cycleMentor(slot: number): Promise<void> {
         if (this._guest) return;
-        this._deck = cycleMentorDeckSlot(this._deck ?? preferredMentorDeck(this._candidates, this._ancestorUidSet()), this._candidates, slot);
+        this._deck = cycleMentorDeckSlot(this._deck ?? preferredMentorDeck(this._candidates, this._ancestorUidSet()), this._candidates, slot, (uid, others) => canAddToDeck(others, uid));
+        // 同一武將的另一張已在編組：該卡被跳過，告訴玩家原因
+        const others = this._deck.filter((u, i) => i !== slot && u) as string[];
+        this._notice = this._candidates.map((c) => c.uid).filter((u) => !others.includes(u)).map((u) => deckBlockedReason(others, u)).find((r) => r !== null) ?? '';
         this._refreshEnroll();
     }
 
@@ -748,7 +752,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     /** 讀可帶入的教官卡：先祖置頂；家中完全沒有教官時由客卿名儒任教 */
     private async _loadMentors(): Promise<void> {
         const child = this._currentChild();
-        const locked = new Set(this._deps.lockedMentorIds());
+        const locked = new Set(this._deps.lockedMentorIds(child?.id));
         this._mentorArchive = await this._deps.loadMentorCards();
         const owned = this._mentorArchive.filter((c) => !locked.has(c.uid));
         const roster = this._deps.roster() as unknown as LineageGeneral[];
