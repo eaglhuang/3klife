@@ -182,5 +182,14 @@
   "lord_voice.g.domestic.greed": "開源節流，庫房要充實。",
   "lord_voice.g.defection.any": "人心向背，原也不稀奇。",
   "lord_voice.g.defection.ambition": "城池來歸，正好壯大我軍。",
-  "lord_voice.g.defection.honor": "背主求榮之人，我不輕信。"
+  "lord_voice.g.defection.honor": "背主求榮之人，我不輕信。",
+  "season_show.parade.icon.attack": "戰",
+  "season_show.parade.icon.ally": "盟",
+  "season_show.parade.icon.truce": "和",
+  "season_show.parade.icon.raid": "掠",
+  "season_show.parade.icon.disaster": "災",
+  "season_show.parade.icon.good": "豐",
+  "season_show.parade.icon.trade": "商",
+  "season_show.parade.icon.envoy": "使",
+  "season_show.parade.icon.other": "事"
 }

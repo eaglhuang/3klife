@@ -182,5 +182,14 @@
   "lord_voice.g.domestic.greed": "収入を増やし出費を抑え、蔵を満たせ。",
   "lord_voice.g.defection.any": "人心の離合など、珍しくもない。",
   "lord_voice.g.defection.ambition": "城が帰順した。我が軍を強くする好機だ。",
-  "lord_voice.g.defection.honor": "主を裏切り栄達を望む者は、信じぬ。"
+  "lord_voice.g.defection.honor": "主を裏切り栄達を望む者は、信じぬ。",
+  "season_show.parade.icon.attack": "戦",
+  "season_show.parade.icon.ally": "盟",
+  "season_show.parade.icon.truce": "和",
+  "season_show.parade.icon.raid": "掠",
+  "season_show.parade.icon.disaster": "災",
+  "season_show.parade.icon.good": "豊",
+  "season_show.parade.icon.trade": "商",
+  "season_show.parade.icon.envoy": "使",
+  "season_show.parade.icon.other": "事"
 }
