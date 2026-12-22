@@ -53,7 +53,7 @@
               "top": 46
             },
             "width": 230,
-            "height": 84,
+            "height": 88,
             "skinSlot": "pow2.back.bg",
             "children": [
               {
@@ -198,7 +198,7 @@
               "right": 24
             },
             "width": 300,
-            "height": 72,
+            "height": 88,
             "skinSlot": "pow2.secondary.bg",
             "children": [
               {
