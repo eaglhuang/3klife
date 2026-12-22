@@ -5,6 +5,7 @@
  * 上鉤度滿就釣到，掉到 0 魚就跑了。
  * 專屬變化：每局隨機一種魚（小魚亂竄、大魚慢但力大、鯉魚會突然衝刺）。
  */
+import tuning from '../../../../../resources/data/skill-play-fishing.json';
 import type { ArtPart, PlayControl, PlayView, PartState, SkillPlayDef, SkillPlayEntry, SkillPlayInstance, PlayResult } from '../SkillPlayTypes';
 import { clamp } from '../SkillPlayTypes';
 
@@ -13,7 +14,7 @@ export const FISH_KINDS = [
     { id: 'big', speed: 0.25, jitter: 0.6, dash: 0 },
     { id: 'carp', speed: 0.35, jitter: 0.9, dash: 0.35 },
 ] as const;
-export const FISH_WINDOW = 0.13;
+export const FISH_WINDOW: number = tuning.window;
 const RISE = 0.7;
 const SINK = 0.55;
 
@@ -70,7 +71,7 @@ class FishingInstance implements SkillPlayInstance {
         this.fish = clamp(this.fish + this.fishV * dt, 0, 1);
         this.bob = clamp(this.bob + (this.holding ? RISE : -SINK) * dt, 0, 1);
         this.over = Math.abs(this.bob - this.fish) <= FISH_WINDOW;
-        this.meter = clamp(this.meter + (this.over ? 0.2 : -0.12) * dt, 0, 1);
+        this.meter = clamp(this.meter + (this.over ? 0.2 : -tuning.drainPerSec) * dt, 0, 1);
         if (this.meter >= 1) this.finish('clear');
         else if (this.meter <= 0) this.finish('escape');
         else if (this.t >= FISH_DEF.durationSec) this.finish('timeout');
