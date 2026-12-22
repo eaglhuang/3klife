@@ -1609,6 +1609,7 @@ export class LifeProtoScene extends Component {
         this.actorTex.delete(a.id);
         const i = this.headTextures.indexOf(tex);
         if (i >= 0) this.headTextures.splice(i, 1);
+        a.view.clearFaceFrames(); // 先讓節點放手，再還圖
         tex.decRef();
     }
 
@@ -3435,6 +3436,7 @@ export class LifeProtoScene extends Component {
         this.venueFigures?.hide();
         this.avatarColumn?.destroy();
         this.avatarColumn = null;
+        for (const a of this.actors) a.view.clearFaceFrames();
         for (const tex of this.headTextures) tex.decRef();
         this.headTextures.length = 0;
         const g = globalThis as Record<string, unknown>;

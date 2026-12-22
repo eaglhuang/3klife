@@ -4,7 +4,7 @@
  * 橫式：左立繪右文字；直式：上立繪下文字。尺寸全用畫面比例。
  */
 import { Color, Graphics, Label, Node, Rect, resources, Sprite, SpriteFrame, Texture2D } from 'cc';
-import { makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
+import { makeBox, makeLabel, newUiNode, placeBox, holdTexture } from './LifeUiKit';
 import { LifeStreetTopBar } from './LifeStreetTopBar';
 import { streetTopBarH } from '../LifePortraitLayout';
 
@@ -94,7 +94,6 @@ export class LifeMarriagePage {
     public close(): void {
         this.texture?.decRef();
         this.texture = null;
-        if (this.bgPath) resources.release(this.bgPath, Texture2D);
         this.bgPath = null;
         if (this.root.isValid) {
             this.root.removeFromParent();
@@ -111,6 +110,7 @@ export class LifeMarriagePage {
         holder.setSiblingIndex(0);
         resources.load(path, Texture2D, (err, tex) => {
             if (err || !tex || !holder.isValid) return;
+            holdTexture(holder, tex);
             const frame = new SpriteFrame();
             frame.texture = tex;
             const sprite = holder.addComponent(Sprite);
@@ -158,6 +158,7 @@ export class LifeMarriagePage {
             placeBox(holder, x + i * slot, y, slot * 0.92, slot * 0.92);
             resources.load(path, Texture2D, (err, tex) => {
                 if (err || !tex || !holder.isValid) return;
+                holdTexture(holder, tex);
                 const frame = new SpriteFrame();
                 frame.texture = tex;
                 const sprite = holder.addComponent(Sprite);

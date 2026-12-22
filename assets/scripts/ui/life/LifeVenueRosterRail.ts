@@ -34,7 +34,7 @@ export interface RosterRailLayout {
 }
 
 /** 橫式預設：上面讓開頂列與尋人提示，下面讓開事件卡 */
-const LAND = { top: 0.2, bottom: 0.175, left: 0.012, faceMin: 0.115, faceMax: 0.15, gap: 0.012, arrow: 0.05 };
+const LAND = { top: 0.2, bottom: 0.175, left: 0.012, faceMin: 0.11, faceMax: 0.15, gap: 0.012, arrow: 0.05 };
 /** 直式預設：讓開頂列與尋人提示；以畫面寬計（faceMaxH 以畫面高計，較矮的手機才不會壓到店招） */
 const PORT = { top: 0.195, side: 0.02, faceMax: 0.125, faceMaxH: 0.056, gap: 0.012, arrow: 0.07 };
 

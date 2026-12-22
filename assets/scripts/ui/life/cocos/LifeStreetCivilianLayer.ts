@@ -171,6 +171,8 @@ export class LifeStreetCivilianLayer extends Component {
     private loadAvatar(view: CivilianNpcView, id: string): void {
         resources.load(qheadTexturePath(id), Texture2D, (err, tex) => {
             if (!this.isValid || err || !tex) return;
+            tex.addRef();
+            view.root.once(Node.EventType.NODE_DESTROYED, () => { tex.decRef(); });
             const frame = new SpriteFrame();
             frame.texture = tex;
             view.setAvatar(frame);

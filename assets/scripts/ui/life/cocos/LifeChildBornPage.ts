@@ -4,7 +4,7 @@
  * 只管畫面；能不能用這個名字由 host.confirm 決定。大廳接線另一張卡做。
  */
 import { Color, EditBox, Node, resources, Sprite, SpriteFrame, Texture2D, UIOpacity } from 'cc';
-import { makeBox, newUiNode, placeBox } from './LifeUiKit';
+import { makeBox, newUiNode, placeBox, holdTexture } from './LifeUiKit';
 import { streetTopBarH } from '../LifePortraitLayout';
 import { LifePageBase, C_CARD, C_EDGE, C_PAPER, C_TEXT, C_SUB, C_TITLE, C_INK } from './LifePageBase';
 import { CHILD_NAME_MAX, ChildNameError } from '../../../core/systems/ChildNaming';
@@ -139,6 +139,7 @@ export class LifeChildBornPage extends LifePageBase {
         placeBox(holder, x, y, w, h);
         resources.load(path, Texture2D, (err, tex) => {
             if (err || !tex || !holder.isValid) return;
+            holdTexture(holder, tex);
             const k = cover ? Math.max(w / tex.width, h / tex.height) : Math.min(w / tex.width, h / tex.height);
             const pic = makeBox(holder, 'Img', new Color(255, 255, 255, 255));
             const pw = tex.width * k;

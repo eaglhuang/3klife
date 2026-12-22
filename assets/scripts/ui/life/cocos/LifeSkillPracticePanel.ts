@@ -44,7 +44,7 @@ import { PRACTICE_QUOTA_CFG, practiceLimitOf } from '../../../core/life/LifeSkil
 import { DEFAULT_LIFE_SKILLS, findLifeSkillDef } from '../../../core/life/LifeSkills';
 import { buildHighPerkRows } from '../LifeSkillPresenter';
 import { drawShape } from './SkillPlayShapes';
-import { fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
+import { fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor, dropUnusedTexture } from './LifeUiKit';
 import { centeredPanel } from '../LifePortraitLayout';
 import type { Translate } from './LifePanelView';
 import type { LifeSkillLineKind } from '../../../core/dialogue/LifeSkillLineService';
@@ -228,7 +228,7 @@ export class LifeSkillPracticePanel extends Component {
     private artFrame: SpriteFrame | null = null;
     private artBadgeLb!: Label;
     /** 目前持有的插圖資源路徑（關閉或換圖時 release） */
-    private artPath = '';
+    private artTex: Texture2D | null = null;
     /** 載入序號：換圖或關閉後，舊的非同步回呼直接丟棄 */
     private artSeq = 0;
 
@@ -417,12 +417,13 @@ export class LifeSkillPracticePanel extends Component {
         resources.load(path, Texture2D, (err, tex) => {
             if (err || !tex) { console.warn(`[LifeSkillPractice] 技能插圖載入失敗 ${skillId}: ${err?.message ?? 'no texture'}`); return; }
             if (seq !== this.artSeq || !this.artSprite?.isValid) {
-                resources.release(path, Texture2D);
+                dropUnusedTexture(tex);
                 return;
             }
             const sf = new SpriteFrame();
             sf.texture = tex;
-            this.artPath = path;
+            tex.addRef();
+            this.artTex = tex;
             this.artFrame = sf;
             this.artSprite.spriteFrame = sf;
             this.artSprite.node.active = true;
@@ -433,11 +434,9 @@ export class LifeSkillPracticePanel extends Component {
     private releaseArt(): void {
         this.artSeq++;
         if (this.artSprite?.isValid) this.artSprite.spriteFrame = null;
-        if (this.artPath) {
-            resources.release(this.artPath, Texture2D);
-            this.artPath = '';
-        }
         if (this.artFrame) { this.artFrame.destroy(); this.artFrame = null; }
+        this.artTex?.decRef();
+        this.artTex = null;
     }
 
     private showPage(p: Page): void {
