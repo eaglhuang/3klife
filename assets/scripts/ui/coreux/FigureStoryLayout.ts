@@ -5,7 +5,7 @@
  * 橫式：頭像直排在左、對話框在右下、按鈕橫排一列。直式：對話框占下半、頭像橫排在名牌正上方並置中、按鈕直排。
  * 一次最多顯示 4 位；超過時顯示 3 位加兩顆箭頭（直式 ◀▶、橫式 ▲▼）。字串由呼叫端備好（已翻譯）。
  */
-import { UX_LINE, UX_MIN, uxFitText, uxFrame, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
+import { UX_LINE, UX_MIN, uxFitText, uxFrame, uxTextWidth, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
 
 export interface FigureStoryPerson { readonly id: string; readonly headId: string; readonly name: string }
 
@@ -47,6 +47,18 @@ function planCast(n: number, fits: (count: number, arrows: boolean) => boolean):
     return { count: 1, arrows: n > 1 };
 }
 
+/** 單行字：從 cap 往下縮到 min；仍放不下就截掉尾巴加「…」 */
+function fitOneLine(text: string, width: number, cap: number, min: number): { size: number; text: string } {
+    for (let s = cap; s >= min; s--) if (uxTextWidth(text, s) <= width) return { size: s, text };
+    const chars = Array.from(text);
+    let t = '…';
+    for (let k = chars.length - 1; k > 0; k--) {
+        t = chars.slice(0, k).join('') + '…';
+        if (uxTextWidth(t, min) <= width) break;
+    }
+    return { size: min, text: t };
+}
+
 type StoryBtn = { name: string; action: string; style: 'gold' | 'dark'; label: string };
 type Slot = { w: number; h: number; arrow?: 'prev' | 'next'; who?: FigureStoryPerson; idx: number; speaker: boolean };
 
@@ -66,7 +78,9 @@ export function figureStoryScreen(width: number, height: number, view: FigureSto
     const speakerW = tileW * SPEAKER_SCALE;
     const speakerH = tileH * SPEAKER_SCALE;
     const colTop = y + headH + 12;
-    const tagS = p ? 64 : 130;
+    // 名牌：橫長條，壓在對話框上緣，一半在框外
+    const tagW = p ? 130 : 260;
+    const tagH = p ? 32 : 60;
     const pad = p ? 14 : 24;
     const btnH = p ? UX_MIN.portrait.tap : 110;
     const btnGap = p ? 8 : 12;
@@ -74,13 +88,13 @@ export function figureStoryScreen(width: number, height: number, view: FigureSto
     const nButtons = view.actions.length + 1;
     const stackH = p ? nButtons * btnH + (nButtons - 1) * btnGap : btnH;
     // 直式對話框最少要放得下兩行台詞；放不下就往上長高
-    const needH = tagS / 2 + 10 + Math.ceil(2 * lineSize * UX_LINE) + 6 + stackH + 12;
+    const needH = tagH / 2 + 10 + Math.ceil(2 * lineSize * UX_LINE) + 6 + stackH + 12;
     const boxBottom = bottom - 14;
     const boxTop = p ? Math.min(y + Math.floor(h / 2), boxBottom - needH) : boxBottom - 330;
     const box: UxRect = p
         ? { x: x + 12, y: boxTop, w: w - 24, h: boxBottom - boxTop }
         : { x: x + 12 + speakerW + 20, y: boxTop, w: w - 24 - speakerW - 20, h: 330 };
-    const tag: UxRect = { x: box.x + (p ? 12 : 24), y: box.y - tagS / 2, w: tagS, h: tagS };
+    const tag: UxRect = { x: box.x + (p ? 12 : 24), y: box.y - tagH / 2, w: tagW, h: tagH };
 
     const fits = (count: number, arrows: boolean): boolean => {
         const items = count + (arrows ? 2 : 0);
@@ -132,10 +146,12 @@ export function figureStoryScreen(width: number, height: number, view: FigureSto
     for (const { s, x: sx, y: sy } of placed) {
         if (s.arrow) {
             const prev = s.arrow === 'prev';
-            out.push({
-                k: 'button', name: prev ? 'BtnStoryPrev' : 'BtnStoryNext', action: `who:${prev ? prevId : nextId}`, style: 'dark',
-                label: p ? (prev ? '◀' : '▶') : (prev ? '▲' : '▼'), size: p ? 20 : 36, x: sx, y: sy, w: s.w, h: s.h,
-            });
+            const name = prev ? 'BtnStoryPrev' : 'BtnStoryNext';
+            const action = `who:${prev ? prevId : nextId}`;
+            // 直式照 repo coreux 翻頁鈕的寫法（icon left/right）；橫式無左右圖示，用 ▲▼ 字
+            out.push(p
+                ? { k: 'button', name, action, style: 'dark', icon: prev ? 'left' : 'right', x: sx, y: sy, w: s.w, h: s.h }
+                : { k: 'button', name, action, style: 'dark', label: prev ? '▲' : '▼', size: 36, x: sx, y: sy, w: s.w, h: s.h });
             continue;
         }
         const q = s.who;
@@ -144,29 +160,24 @@ export function figureStoryScreen(width: number, height: number, view: FigureSto
         out.push({ k: 'head', id: q.headId, square: true, x: sx, y: sy, w: s.w, h: s.w });
         const cap = (p ? 14 : 30) * (s.speaker ? SPEAKER_SCALE : 1);
         const tw = s.w - 4;
-        const chars = Array.from(q.name);
-        const size = Math.min(cap, Math.max(min, Math.floor(tw / Math.max(1, chars.length))));
-        const room = Math.max(1, Math.floor(tw / size));
-        out.push({
-            k: 'text', text: chars.length > room ? chars.slice(0, room).join('') : q.name, size, color: 'cream', align: 'center', valign: 'middle',
-            x: sx + 2, y: sy + s.w, w: tw, h: s.h - s.w,
-        });
+        const nm = fitOneLine(q.name, tw, cap, min);
+        out.push({ k: 'text', text: nm.text, size: nm.size, color: 'cream', align: 'center', valign: 'middle', x: sx + 2, y: sy + s.w, w: tw, h: s.h - s.w });
     }
 
     const speaker = view.people.find((q) => q.id === view.speakerId);
     out.push({ k: 'box', style: 'panel', x: box.x, y: box.y, w: box.w, h: box.h });
-    out.push({ k: 'box', style: 'tag', x: tag.x, y: tag.y, w: tagS, h: tagS });
-    const tagIn = tagS - 12;
-    const tagFit = uxFitText(speaker?.name ?? '', tagIn, tagIn, p ? 17 : 34, min);
-    out.push({ k: 'text', text: speaker?.name ?? '', size: tagFit.size, bold: true, color: 'hi', align: 'center', valign: 'middle', wrap: true, x: tag.x + 6, y: tag.y + 6, w: tagIn, h: tagIn });
+    out.push({ k: 'box', style: 'tag', x: tag.x, y: tag.y, w: tagW, h: tagH });
+    const tagFit = fitOneLine(speaker?.name ?? '', tagW - 12, p ? 17 : 34, min);
+    out.push({ k: 'text', text: tagFit.text, size: tagFit.size, bold: true, color: 'hi', align: 'center', valign: 'middle', x: tag.x + 6, y: tag.y + 2, w: tagW - 12, h: tagH - 4 });
     if (view.note) {
-        const nx = tag.x + tagS + 12;
+        // 小字放在對話框裡面、邊線下方、名牌右側
+        const nx = tag.x + tagW + 12;
         const nw = box.x + box.w - pad - nx;
-        const nf = uxFitText(view.note, nw, tagS, p ? 14 : 30, min);
-        out.push({ k: 'text', text: view.note, size: nf.size, color: 'dim', wrap: true, valign: 'middle', x: nx, y: tag.y, w: nw, h: tagS });
+        const nf = fitOneLine(view.note, nw, p ? 14 : 30, min);
+        out.push({ k: 'text', text: nf.text, size: nf.size, color: 'cream', valign: 'middle', x: nx, y: box.y + 4, w: nw, h: tagH / 2 });
     }
 
-    const lineY = box.y + tagS / 2 + 10;
+    const lineY = box.y + tagH / 2 + 10;
     const btnBottom = box.y + box.h - (p ? 12 : 17);
     const btnTop = p ? btnBottom - stackH : btnBottom - btnH;
     const lineFit = uxFitText(view.line, box.w - pad * 2, btnTop - 6 - lineY, lineSize, min);

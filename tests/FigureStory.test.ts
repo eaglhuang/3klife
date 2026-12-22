@@ -42,8 +42,9 @@ function storyErrors(size: UxTestSize, v: FigureStoryView): string[] {
     const tag = items.find((d): d is Box => d.k === 'box' && d.style === 'tag');
     const panel = items.find((d): d is Box => d.k === 'box' && d.style === 'panel');
     const line = texts.find((d) => d.text === v.line);
-    const tagText = texts.find((d) => d.color === 'hi' && d.wrap);
-    const note = v.note ? texts.find((d) => d.text === v.note) : undefined;
+    const tagText = texts.find((d) => d.color === 'hi' && d.align === 'center');
+    // 小字：名牌右邊的一行，cream、靠左、不換行
+    const note = v.note ? texts.find((d) => d.color === 'cream' && !d.wrap && d.align === undefined) : undefined;
     if (!tag || !panel || !line || !tagText) return [...errs, `${at} 缺少名牌、對話框或台詞`];
     const n = v.people.length;
     const headH = f.portrait ? 58 : 88;
@@ -99,6 +100,11 @@ function storyErrors(size: UxTestSize, v: FigureStoryView): string[] {
         if (tiles.some((t) => hit(t, note))) errs.push(`${at} 小字蓋到頭像`);
     }
     if (!inside(panel, safe) || !inside(tag, safe)) errs.push(`${at} 對話框或名牌出界`);
+    // 名牌是橫長條：寬至少 3 倍高
+    if (tag.w < 3 * tag.h) errs.push(`${at} 名牌不夠扁：${tag.w}x${tag.h}`);
+    // 小字在對話框裡面：不壓上邊線、不蓋名牌
+    if (note && note.y < panel.y + 1) errs.push(`${at} 小字壓到對話框上邊線`);
+    if (note && hit(note, tag)) errs.push(`${at} 小字蓋到名牌`);
 
     // 箭頭能走到每一位：一直按下一位，要走遍全部人
     if (arrows.length) {
