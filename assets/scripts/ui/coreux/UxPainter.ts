@@ -13,7 +13,7 @@ import { avatarTalkFrameColor } from '../../core/systems/AvatarTalkHead';
 import type { BondRingTier } from '../../core/systems/nurture/AcademyBondRing';
 import { paintBondRing } from '../core/AcademyStageNodes';
 import { academyIconCandidates, loadAcademyIcon } from '../core/AcademyIconMap';
-import { generalGenderOf, loadAvatarTalkHead, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
+import { generalGenderOf, loadAvatarTalkHead, loadGeneralAvatar, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
 import { uxCover, UX_LINE, type UxBox, type UxButton, type UxDot, type UxFrame, type UxHead, type UxIcon, type UxImage, type UxItem, type UxText } from './UxDraw';
 import { UX_BOX, UX_BUTTON, UX_DISABLED, UX_FRAME, UX_HEAD, UX_TEXT, type UxPaint } from './UxStyle';
 
@@ -22,7 +22,7 @@ const hex = (value: string): Color => new Color().fromHEX(value);
 interface Slot { node: Node }
 interface BoxSlot extends Slot { g: Graphics }
 interface TextSlot extends Slot { label: Label }
-interface HeadSlot extends Slot { g: Graphics; face: Sprite; ring: Graphics; bond: Graphics; bondTier: BondRingTier; opacity: UIOpacity; id: string | null; size: number }
+interface HeadSlot extends Slot { g: Graphics; face: Sprite; ring: Graphics; bond: Graphics; bondTier: BondRingTier; opacity: UIOpacity; id: string | null; size: number; square: boolean }
 interface ImageSlot extends Slot { view: Node; mask: Mask | null; bg: Sprite; hero: Sprite; edge: Graphics; path: string; heroId: string; handle: BigImageHandle<SpriteFrame> | null; rect: UxImage | null; failed: boolean; miss: { paper: Graphics; label: Label } | null }
 interface IconSlot extends Slot { sprite: Sprite; opacity: UIOpacity; miss: Label; key: string; loaded: boolean }
 interface ButtonSlot extends Slot { g: Graphics; button: Button; label: Label; sub: Label; action: string; disabled: boolean }
@@ -184,13 +184,14 @@ export class UxPainter {
             face.sizeMode = Sprite.SizeMode.CUSTOM;
             const ring = this._child('Ring', node).addComponent(Graphics);
             const bond = this._child('BondRing', node).addComponent(Graphics);
-            slot = this._heads[i] = { node, g, face, ring, bond, bondTier: 'none', opacity: node.addComponent(UIOpacity), id: null, size: 0 };
+            slot = this._heads[i] = { node, g, face, ring, bond, bondTier: 'none', opacity: node.addComponent(UIOpacity), id: null, size: 0, square: false };
         }
         slot.opacity.opacity = item.faded ? 150 : 255;
         const tier: BondRingTier = item.bond ?? 'none';
-        if (slot.id === item.id && slot.size === item.w && slot.bondTier === tier) return slot;
+        if (slot.id === item.id && slot.size === item.w && slot.bondTier === tier && slot.square === !!item.square) return slot;
         slot.id = item.id;
         slot.size = item.w;
+        slot.square = !!item.square;
         const r = item.w / 2;
         slot.face.spriteFrame = null;
         slot.face.node.getComponent(UITransform)!.setContentSize(item.w * 0.9, item.w * 0.9);
@@ -198,15 +199,25 @@ export class UxPainter {
         this._drawRing(slot.ring, r, undefined);
         slot.bondTier = tier;
         paintBondRing(slot.bond, r, tier);
+        if (slot.square) {
+            slot.ring.clear();
+            slot.g.clear();
+            slot.g.fillColor = new Color(201, 162, 75, 255);
+            slot.g.rect(-r, -r, item.w, item.w);
+            slot.g.fill();
+            slot.g.fillColor = new Color(74, 54, 36, 255);
+            slot.g.rect(-r * 0.94, -r * 0.94, item.w * 0.94, item.w * 0.94);
+            slot.g.fill();
+        }
         const id = item.id;
         if (!id) return slot;
         const same = (): boolean => slot.node.isValid && slot.id === id;
-        void loadAvatarTalkHead(id).then((frame) => {
+        void (slot.square ? loadGeneralAvatar(id, false) : loadAvatarTalkHead(id)).then((frame) => {
             if (!frame || !same()) return;
-            this._drawDisc(slot.g, slot.size / 2, false);
+            if (!slot.square) this._drawDisc(slot.g, slot.size / 2, false);
             slot.face.spriteFrame = frame;
         }).catch(() => undefined);
-        void generalGenderOf(id).then((gender) => { if (same()) this._drawRing(slot.ring, slot.size / 2, gender); }).catch(() => undefined);
+        void generalGenderOf(id).then((gender) => { if (same() && !slot.square) this._drawRing(slot.ring, slot.size / 2, gender); }).catch(() => undefined);
         return slot;
     }
 

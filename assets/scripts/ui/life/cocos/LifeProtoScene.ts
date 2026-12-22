@@ -216,6 +216,7 @@ import type { VenueSlotsFile } from '../LifeVenueSlots';
 import { friendshipTierOf } from '../../../core/services/FriendshipService';
 import type { FriendshipActionAppliedPayload } from '../../../core/systems/FriendshipActionEngine';
 import { shopEntryOf, type ShopEntryFile } from '../LifeShopEntry';
+import { figureStoryScreen, type FigureStoryView } from '../../coreux/FigureStoryLayout';
 import { shopEntryScreen, type ShopEntryView } from '../../coreux/ShopEntryLayout';
 import { DAILY_LOBBY_DIR, GeneralLineService, generalLineAddress, generalLinePath } from '../../../core/dialogue/GeneralLineService';
 import { UCUFLogger, LogCategory } from '../../../core/utils/UCUFLogger';
@@ -2052,17 +2053,24 @@ export class LifeProtoScene extends Component {
             ...(canDo ? [this.tr('life.figure.do', '做事')] : []),
             this.tr('life.figure.talk', '搭話'),
         ];
-        const view: ShopEntryView = {
+        const inShop = this.actors.filter((x) => x.sceneId === venueId);
+        const view: FigureStoryView = {
             bg: `life/scenes/${venueId}`,
             shopName: this.tr(`life.scene.${venueId}`, venueId),
-            keeperName: this.nameOf(a.id),
+            people: (inShop.indexOf(a) >= 0 ? inShop : [a, ...inShop]).map((x) => ({ id: x.id, headId: this.realIdOfActor(x.id), name: this.nameOf(x.id) })),
+            speakerId: a.id,
             line,
             actions,
             leaveLabel: this.tr('life.shop_roster.leave', '離開'),
         };
-        const page = new UxPage(this.node, 'FigureStory', ({ width, height, insets }) => shopEntryScreen(width, height, view, insets), (action) => {
+        const page = new UxPage(this.node, 'FigureStory', ({ width, height, insets }) => figureStoryScreen(width, height, view, insets), (action) => {
             page.hide();
             page.node.destroy();
+            if (action.startsWith('who:')) {
+                const other = this.actors.find((x) => x.id === action.slice(4)) ?? a;
+                this.openFigureStory(other, venueId, this.nextChatLine(other));
+                return;
+            }
             if (action === 'leave') return;
             const idx = Number(action.replace('action:', ''));
             const doIdx = canDo ? 0 : -1;
