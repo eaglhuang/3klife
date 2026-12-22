@@ -70,6 +70,7 @@ import { buildSnapshot, defaultStatesFromRoster } from '../../../core/life/LifeS
 import { DEFAULT_GENERIC_SCENE_LINES, DEFAULT_SKILL_SCENE_LINES, pickSceneLine } from '../../../core/life/LifeSceneLines';
 import type { LineGender } from '../../../core/life/LifeSceneLines';
 import { services } from '../../../core/managers/ServiceLoader';
+import { STREET_PAIR_MENU_EVENT, buildPairMenuPayload } from '../StreetPairMenuEvents';
 import { buildLineBubblePayload, emitLineBubble, hasLineBubbleListener, shouldDrawFallbackBubble, STREET_REACTION_SFX } from '../StreetBubbleEvents';
 import { showLifeHeadBubble } from './LifeHeadBubble';
 import { isApiFail } from '../../../shared/api/ApiProtocol';
@@ -1752,6 +1753,9 @@ export class LifeProtoScene extends Component {
                     // 友誼累計：玩家把武將丟到人旁、對方開口，記在玩家↔被丟的武將（權重表 life_grab_talk，每季上限在表內）
                     const fr = services().session.applyFriendshipAction('life_grab_talk', this.realIdOfActor(a.id));
                     this.showFriendshipGain(a, o.targetId, fr);
+                    // 抓放到彼此旁邊：請街上 overlay 開人際選單（沒開 overlay 時沒人接，無影響）
+                    const pm = buildPairMenuPayload(this.realIdOfActor(a.id), this.realIdOfActor(o.targetId));
+                    if (pm) services().event.emit(STREET_PAIR_MENU_EVENT, pm);
                 }
                 return;
             }
