@@ -5,7 +5,8 @@
  */
 import { Color, Graphics, Label, Node, Rect, resources, Sprite, SpriteFrame, Texture2D } from 'cc';
 import { makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
-import { LifeStreetTopBar, STREET_TOP_BAR_REL } from './LifeStreetTopBar';
+import { LifeStreetTopBar } from './LifeStreetTopBar';
+import { streetTopBarH } from '../LifePortraitLayout';
 
 /** 直式立繪保留的高度比例（全身圖只留到大腿，頭不切） */
 const PORTRAIT_CROP = 0.6;
@@ -58,7 +59,7 @@ export class LifeMarriagePage {
 
         const x = portrait ? -w * 0.46 : -w * 0.05;
         const cw = portrait ? w * 0.92 : w * 0.52;
-        const top = portrait ? -h * 0.02 : h / 2 - h * (STREET_TOP_BAR_REL + 0.06);
+        const top = portrait ? -h * 0.02 : h / 2 - (streetTopBarH(w, h) + h * 0.06);
         const size = Math.round(Math.max(portrait ? h * 0.02 : h * 0.04, Math.min(w, h) * 0.031));
         const boxH = portrait ? h * 0.17 : h * 0.3;
         const border = makeBox(content, 'LineBorder', new Color(170, 132, 72, 255));
@@ -137,7 +138,7 @@ export class LifeMarriagePage {
             sprite.spriteFrame = frame;
             const { w, h } = this;
             const portrait = h > w;
-            const maxH = portrait ? h * (0.49 - STREET_TOP_BAR_REL) : h * (1 - STREET_TOP_BAR_REL);
+            const maxH = portrait ? h * 0.49 - streetTopBarH(w, h) : h - streetTopBarH(w, h);
             // 直式：只取到大腿（頭完整），下半身不畫
             const cropH = portrait ? tex.height * PORTRAIT_CROP : tex.height;
             frame.rect = new Rect(0, 0, tex.width, cropH);

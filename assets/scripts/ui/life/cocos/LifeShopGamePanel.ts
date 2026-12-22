@@ -16,6 +16,7 @@ import {
 } from '../LifeShopGameLogic';
 import type { PackBreakdown, PourCfg, Range, Room, ShopTier } from '../LifeShopGameLogic';
 import { fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
+import { centeredPanel } from '../LifePortraitLayout';
 import type { Translate } from './LifePanelView';
 import type { ShopGainDef, ShopSettleResult } from '../LifeShopGameSettle';
 
@@ -63,6 +64,8 @@ const C_TILE_BAD = new Color(150, 60, 50, 255);
 const C_TRACK = new Color(24, 28, 40, 255);
 const C_ZONE_OK = new Color(200, 170, 80, 255);
 const C_ZONE_GOOD = new Color(230, 80, 50, 255);
+/** 茶館加水：四語說明都寫「綠色區間」，好區間用綠色（鐵匠鋪說明寫紅線，維持紅色） */
+const C_ZONE_POUR = new Color(86, 190, 104, 255);
 const C_MARK = new Color(255, 240, 190, 255);
 const C_TEXT = new Color(255, 255, 255, 255);
 const C_BODY = new Color(240, 236, 228, 255);
@@ -200,12 +203,15 @@ export class LifeShopGamePanel extends Component {
         scrim.on(Node.EventType.TOUCH_START, () => undefined);
         scrim.on(Node.EventType.TOUCH_END, () => undefined);
         const card = makeBox(root, 'Card', C_CARD);
-        this.place(card, 0.2, 0.1, 0.6, 0.8);
+        const rootUi = root.getComponent(UITransform)!;
+        const cr = centeredPanel(rootUi.width, rootUi.height, 0.6, 0.8, 1.1);
+        placeBox(card, cr.x, cr.y, cr.w, cr.h);
         card.on(Node.EventType.TOUCH_END, () => undefined);
 
         this.titleLb = this.label(card, 'Title', 0.06, 0.88, 0.88, 0.09, 40, C_GOLD);
         this.lineLb = this.label(card, 'Line', 0.06, 0.78, 0.88, 0.08, 28, C_BODY);
         this.helpLb = this.label(card, 'Help', 0.06, 0.68, 0.88, 0.09, 24, C_SUB);
+        this.helpLb.enableWrapText = true;
 
         // 玩法區（頁一）
         this.area = newUiNode('Area', card);
@@ -316,6 +322,7 @@ export class LifeShopGamePanel extends Component {
     // 茶樓斟茶：每點一下加一段水量，水位落在好區間時收壺；溢出即失敗
     private startPour(): void {
         this.timingTrack.active = true;
+        setBoxColor(this.timingGood, C_ZONE_POUR);
         this.placeIn(this.timingTrack, this.area, 0.05, 0.3, 0.9, 0.3);
         const place = (n: Node, r: Range) => {
             this.placeIn(n, this.timingTrack, r[0] / 100, 0, (r[1] - r[0]) / 100, 1);

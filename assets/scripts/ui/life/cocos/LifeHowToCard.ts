@@ -52,12 +52,11 @@ export function openHowToCard(parent: Node, w: number, h: number, opts: HowToCar
     const [title, ...body] = opts.lines;
     const titleLb = makeLabel(card, 'Title', 36, hexToColor('7A4A1E'), 'center');
     titleLb.string = title ?? '';
-    titleLb.node.setPosition(0, ch - 60, 0);
     fitLabel(titleLb, cw, 56, 16);
+    titleLb.node.setPosition(16, ch - 68, 0); // fitLabel 會把位置歸零，位置要最後設
     const bodyLb = makeLabel(card, 'Body', 28, hexToColor('3C2814'), 'left');
     bodyLb.enableWrapText = true;
     bodyLb.string = body.join('\n\n');
-    bodyLb.node.setPosition(24, 90, 0);
     fitLabel(bodyLb, cw, ch - 170, 24);
     bodyLb.node.setPosition(24, 90, 0);
     const ok = makeBox(card, 'Ok', hexToColor('B8412C'));

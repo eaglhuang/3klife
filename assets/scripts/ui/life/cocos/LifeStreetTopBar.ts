@@ -3,10 +3,11 @@
  * LifeStreetTopBar — 生活圈玩家畫面最上面那一條
  *
  * 左：回上一頁（寫出要回哪裡）；中：地名與年季時段；右：全畫面唯一一份金錢。
- * 尺寸全用畫面比例；文字由呼叫端給，這裡不碰資料與 i18n。
+ * 尺寸全用畫面比例（直式高度以寬度換算，見 LifePortraitLayout）；文字由呼叫端給，這裡不碰資料與 i18n。
  */
 import { Color, Label, Node } from 'cc';
 import { makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
+import { streetTopBarH, topBarTextColumns } from '../LifePortraitLayout';
 
 export interface StreetTopBarView {
     back: string;
@@ -14,9 +15,6 @@ export interface StreetTopBarView {
     subtitle: string;
     money: string;
 }
-
-/** 列高 = 畫面高 × 此值（其他元件要避開時用） */
-export const STREET_TOP_BAR_REL = 0.117;
 
 export class LifeStreetTopBar {
     private readonly root: Node;
@@ -45,7 +43,7 @@ export class LifeStreetTopBar {
     }
 
     public layout(w: number, h: number): void {
-        const bh = h * STREET_TOP_BAR_REL;
+        const bh = streetTopBarH(w, h);
         const top = h / 2;
         const left = -w / 2;
         placeBox(this.bg, left, top - bh, w, bh);
@@ -57,11 +55,12 @@ export class LifeStreetTopBar {
         placeBox(this.backBorder, bx - 3, by - 3, btnW + 6, btnH + 6);
         placeBox(this.backBtn, bx, by, btnW, btnH);
         this.fit(this.back, 0, 0, btnW, btnH, bh * 0.32);
-        const tx = bx + btnW + w * 0.015;
-        const textW = w * (h > w ? 0.62 : 0.4);
+        const col = topBarTextColumns(w, h, bx + btnW - left);
+        const tx = left + col.titleX;
+        const textW = col.titleW;
         this.fit(this.title, tx, top - bh * 0.62, textW, bh * 0.56, bh * 0.42);
         this.fit(this.subtitle, tx, top - bh * 0.93, textW, bh * 0.3, Math.max(bh * 0.25, Math.min(w, h) * 0.031));
-        this.fit(this.money, w / 2 - w * 0.015 - w * 0.4, top - bh, w * 0.4, bh, bh * 0.33);
+        this.fit(this.money, left + col.moneyX, top - bh, col.moneyW, bh, bh * 0.33);
     }
 
     public refresh(view: StreetTopBarView): void {
