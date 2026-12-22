@@ -77,6 +77,20 @@ export function rolloverSeason(state: StreetEncounterState, season: number): voi
     state.minorActive = [];
 }
 
+/**
+ * 舊存檔：季別曾恆為 1，冷卻與婉拒記錄是用那個假季序寫的。若記錄的季比現在還後面（現在季序較小，例如剛上線的新存檔
+ * 或除錯往回調），夾回「現在」，冷卻照常跑完就解除，不會因為記錄在未來而永久鎖住。
+ */
+export function clampStaleSeasonStamps(data: StreetEncounterData, state: StreetEncounterState, season: number): void {
+    for (const [id, last] of Object.entries(state.lastSeenSeason)) {
+        if (last > season) state.lastSeenSeason[id] = season;
+    }
+    const maxUntil = season + data.limits.declineCooldownSeasons;
+    for (const [id, until] of Object.entries(state.declinedUntil)) {
+        if (until > maxUntil) state.declinedUntil[id] = maxUntil;
+    }
+}
+
 /** 資料檢查：回傳錯誤清單（空＝可用）。小奇遇不得有永久加成，大奇遇必須有。 */
 export function validateStreetEncounters(raw: unknown): string[] {
     const errs: string[] = [];
@@ -122,6 +136,7 @@ function eligible(def: StreetEncounterDef, ctx: RollContext, state: StreetEncoun
  */
 export function rollMinor(data: StreetEncounterData, state: StreetEncounterState, ctx: RollContext, rng: LifeRng): StreetEncounterDef | null {
     rolloverSeason(state, ctx.season);
+    clampStaleSeasonStamps(data, state, ctx.season);
     const lim = data.limits;
     if (state.minorUsed >= lim.minorPerSeason) return null;
     if (state.minorActive.length >= lim.minorSimultaneous) return null;
@@ -154,6 +169,7 @@ export function dismissMinor(state: StreetEncounterState, id: string): void {
  */
 export function rollMajor(data: StreetEncounterData, state: StreetEncounterState, ctx: RollContext, openCount: number, rng: LifeRng): StreetEncounterDef | null {
     rolloverSeason(state, ctx.season);
+    clampStaleSeasonStamps(data, state, ctx.season);
     const lim = data.limits;
     if (state.majorUsed >= lim.majorPerSeason) return null;
     if (openCount >= lim.majorShareCapWithHelp) return null;

@@ -30,6 +30,7 @@ export class UITransform {
     width = 0; height = 0; anchorX = 0.5; anchorY = 0.5;
     setContentSize(w: number, h: number): void { this.width = w; this.height = h; }
     getContentSize() { return { width: this.width, height: this.height }; }
+    get contentSize() { return { width: this.width, height: this.height }; }
     setAnchorPoint(x: number, y: number): void { this.anchorX = x; this.anchorY = y; }
     convertToNodeSpaceAR(_worldPoint: any, _out?: any): any { return _out ?? new Vec3(); }
     convertToWorldSpaceAR(_nodePoint: any, _out?: any): any { return _out ?? new Vec3(); }
@@ -359,7 +360,7 @@ export class Widget {
 export class Font { [key: string]: any; }
 export class JsonAsset { [key: string]: any; }
 export class Asset { [key: string]: any; }
-export class ImageAsset { [key: string]: any; }
+export class ImageAsset { [key: string]: any; constructor(_nativeAsset?: any) {} }
 export class Texture2D {
     [key: string]: any;
     declare static PixelFormat: any;
@@ -428,6 +429,8 @@ export class EventMouse {
 export class EventKeyboard {
     keyCode = 0;
 }
+export enum HorizontalTextAlignment { LEFT = 0, CENTER = 1, RIGHT = 2 }
+export enum VerticalTextAlignment { TOP = 0, CENTER = 1, BOTTOM = 2 }
 export enum KeyCode {
     ESCAPE = 27,
 }

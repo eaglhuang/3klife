@@ -45,7 +45,7 @@ export function isFullscreenPageNode(name: string): boolean {
  * 新增面板時要把宿主名加進這裡、FULLSCREEN_PAGE_NODE_NAMES 或 LOBBY_BASE_NODE_NAMES 其中之一（測試會擋漏登記）。
  */
 export const LOBBY_PANEL_NODE_NAMES: ReadonlySet<string> = new Set([
-    'AcademyGraduationHost', 'AcademyInterruptHost', 'AcademyProgressReviewHost', 'AcademySummerEventHost',
+    'AcademyEventHost', 'AcademyGraduationHost', 'AcademyInterruptHost', 'AcademyMidtermHost', 'AcademyProgressReviewHost', 'AcademySummerEventHost',
     'AcademySupportFormationHost', 'AcademyTacticReplaceHost', 'BattleReviewHost', 'BloodlineMirrorAscensionHost',
     'BloodlineMirrorAwakeningHost', 'BloodlineMirrorLoadingHost', 'BloodlineMirrorUnownedHost',
     'BloodlineVignetteHost', 'BondingProposalHost', 'BondingSetupHost', 'CharacterDs3Host', 'ChildGrowthPopupHost',
@@ -61,7 +61,7 @@ export const LOBBY_PANEL_NODE_NAMES: ReadonlySet<string> = new Set([
     'RivalDiplomacyHost', 'SageOracleHost', 'SandtableTerritoryComposite', 'ScoutPanelHost', 'SeasonChronicleHost',
     'SeasonEventHost', 'SeasonPassHost', 'SeasonReportComposite', 'ShopMainHost', 'SpiritCardDetailHost',
     'SpiritCodexHost', 'SpiritFamilyOverviewHost', 'TournamentHost', 'UltimateCodexHost', 'WarehouseHost',
-    'WishAltarHost', 'YearEndCeremonyHost', 'YearReportHost', 'YouthPickHost',
+    'WishAltarHost', 'WorldMapPanel', 'YearEndCeremonyHost', 'YearReportHost', 'YouthPickHost',
 ]);
 
 /** 大廳本體與常駐元件：不算面板，開著時目標卡照常顯示 */

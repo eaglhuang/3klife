@@ -7,7 +7,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
-import { fitSpanInside, pityLabelLeft } from '../assets/scripts/ui/core/GachaFitRules';
+import { centeredTop, fitSpanInside, pityLabelLeft } from '../assets/scripts/ui/core/GachaFitRules';
 import { placePortraitOnBaseline, setBannerHeadRoom, standardBodyHeight } from '../assets/scripts/ui/core/GachaPortraitBaseline';
 import { applyNodeOverrides, pickNodeOverrides } from '../assets/scripts/ui/core/OrientationRegions';
 
@@ -154,6 +154,11 @@ export function createGachaFitRulesSuite(): TestSuite {
         const parts = of('GachaDs3_span_12').width + of('PullTenCost').width + of('PullTenOriginalCost').width;
         assert.isTrue(of('GachaDs3_div_38').width >= parts + 40, '價格列放不下');
         assert.isTrue(of('GachaDs3_div_38').width <= of('BtnPullTen').width);
+    });
+
+    suite.test('免費重轉沒有花費行時，鈕名垂直置中', () => {
+        assert.equals(18, centeredTop(80, 44));
+        assert.equals(0, centeredTop(40, 44));
     });
 
     return suite;

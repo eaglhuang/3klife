@@ -1,0 +1,124 @@
+{
+  "task": "PROG-2-12643",
+  "requests": [
+    {
+      "key": "instructor.gacha.test.banner",
+      "zhTW": "測試中・不會保存",
+      "screen": "instructor-gacha",
+      "maxWidth": 10,
+      "note": "教官池新抽卡畫面（測試旗標）。"
+    },
+    {
+      "key": "instructor.gacha.confirm.title",
+      "zhTW": "確認抽卡",
+      "screen": "instructor-gacha",
+      "maxWidth": 8,
+      "note": "教官池新抽卡畫面（測試旗標）。"
+    },
+    {
+      "key": "instructor.gacha.confirm.changed",
+      "zhTW": "內容已變，請重新確認",
+      "screen": "instructor-gacha",
+      "maxWidth": 12,
+      "note": "教官池新抽卡畫面（測試旗標）。"
+    },
+    {
+      "key": "instructor.gacha.confirm.ticket",
+      "zhTW": "教官券 ×{0}",
+      "screen": "instructor-gacha",
+      "maxWidth": 9,
+      "note": "教官池新抽卡畫面（測試旗標）。"
+    },
+    {
+      "key": "instructor.gacha.confirm.jade",
+      "zhTW": "靈玉 ×{0}",
+      "screen": "instructor-gacha",
+      "maxWidth": 8,
+      "note": "教官池新抽卡畫面（測試旗標）。"
+    },
+    {
+      "key": "instructor.gacha.confirm.ok",
+      "zhTW": "確定",
+      "screen": "instructor-gacha",
+      "maxWidth": 8,
+      "note": "教官池新抽卡畫面（測試旗標）。"
+    },
+    {
+      "key": "instructor.gacha.confirm.cancel",
+      "zhTW": "取消",
+      "screen": "instructor-gacha",
+      "maxWidth": 8,
+      "note": "教官池新抽卡畫面（測試旗標）。"
+    },
+    {
+      "key": "instructor.gacha.pity.progress",
+      "zhTW": "再 {0} 抽必出 SSR",
+      "screen": "instructor-gacha",
+      "maxWidth": 14,
+      "note": "教官池新抽卡畫面（測試旗標）。"
+    },
+    {
+      "key": "instructor.gacha.short.title",
+      "zhTW": "靈玉不足",
+      "screen": "instructor-gacha",
+      "maxWidth": 8,
+      "note": "教官池新抽卡畫面（測試旗標）。"
+    },
+    {
+      "key": "instructor.gacha.short.by",
+      "zhTW": "還差 {0} 靈玉",
+      "screen": "instructor-gacha",
+      "maxWidth": 10,
+      "note": "教官池新抽卡畫面（測試旗標）。"
+    },
+    {
+      "key": "instructor.gacha.short.close",
+      "zhTW": "知道了",
+      "screen": "instructor-gacha",
+      "maxWidth": 8,
+      "note": "教官池新抽卡畫面（測試旗標）。"
+    },
+    {
+      "key": "instructor.gacha.result.new",
+      "zhTW": "新",
+      "screen": "instructor-gacha",
+      "maxWidth": 8,
+      "note": "教官池新抽卡畫面（測試旗標）。"
+    },
+    {
+      "key": "instructor.gacha.result.star",
+      "zhTW": "★{0}→★{1}",
+      "screen": "instructor-gacha",
+      "maxWidth": 9,
+      "note": "教官池新抽卡畫面（測試旗標）。"
+    },
+    {
+      "key": "instructor.gacha.result.shard",
+      "zhTW": "滿星 碎片+{0}",
+      "screen": "instructor-gacha",
+      "maxWidth": 10,
+      "note": "教官池新抽卡畫面（測試旗標）。"
+    },
+    {
+      "key": "instructor.gacha.result.pity",
+      "zhTW": "天井",
+      "screen": "instructor-gacha",
+      "maxWidth": 8,
+      "note": "教官池新抽卡畫面（測試旗標）。"
+    },
+    {
+      "key": "instructor.gacha.result.fail",
+      "zhTW": "抽卡失敗，請再按一次（不會重複扣款）",
+      "screen": "instructor-gacha",
+      "maxWidth": 20,
+      "note": "教官池新抽卡畫面（測試旗標）。"
+    },
+    {
+      "key": "instructor.gacha.result.summary",
+      "zhTW": "碎片 +{0}",
+      "screen": "instructor-gacha",
+      "maxWidth": 8,
+      "note": "教官池新抽卡畫面（測試旗標）。"
+    }
+  ]
+}

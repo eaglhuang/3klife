@@ -555,6 +555,56 @@ export function createNurtureSuite(): TestSuite {
         assert.throws(() => svc.retake('kid'), '定型後不能重修');
     });
 
+    suite.test('重修教官鎖定：完成的舊會話仍可用同一位教官重修；別人正用的教官照擋，擋下時舊會話與成績單不變', () => {
+        const playOutRest = (svc: NurtureService, id: string) => {
+            for (let i = 0; i < NURTURE_TOTAL_ROUNDS; i++) svc.train(id, 'rest');
+        };
+        const newService = () => {
+            const store = new InMemoryRosterStore([readyChild('kid'), readyChild('other')] as never[]);
+            return new NurtureService(store as never, { random: seeded(3), currentSeason: () => 0, admissionsPerSeason: 5 });
+        };
+
+        // 同一位教官重修：舊會話（完成、鎖著 guan）不擋自己，入學令照扣 1 張
+        const ok = newService();
+        ok.start('kid', [makeMentor('guan')]);
+        playOutRest(ok, 'kid');
+        ok.keepReport('kid');
+        const leftBefore = ok.admissionsLeft();
+        ok.retake('kid', [makeMentor('guan')]);
+        assert.equals(0, ok.getSession('kid')!.round, '同一教官重修開場');
+        sameJson(['guan'], ok.getSession('kid')!.mentors.map((m) => m.id));
+        assert.equals(leftBefore - 1, ok.admissionsLeft(), '重修扣 1 張入學令，與原本相同');
+        assert.equals(1, ok.getState().reportBooks!['kid'].cards.length, '成績單保留');
+
+        // 教官 zhao 正被 other 使用：kid 重修帶 zhao 要擋，舊會話與成績單與入學令都不變
+        const blocked = newService();
+        blocked.start('kid', [makeMentor('guan')]);
+        playOutRest(blocked, 'kid');
+        blocked.keepReport('kid');
+        blocked.start('other', [makeMentor('zhao')]);
+        const snapshot = JSON.stringify(blocked.getState());
+        assert.throws(() => blocked.retake('kid', [makeMentor('guan'), makeMentor('zhao')]), '別人正用的教官要擋');
+        assert.equals(snapshot, JSON.stringify(blocked.getState()), '擋下時舊會話、成績單與入學令不變');
+        assert.equals('completed', blocked.getSession('kid')!.status, '舊會話仍為完成狀態');
+        const kidSessionId = blocked.getSession('kid')!.sessionId;
+        assert.isTrue(blocked.checkStart('kid', [makeMentor('zhao')], kidSessionId).reasons.includes('mentor-locked'), '排除舊會話後，zhao 仍被 other 鎖');
+        assert.isFalse(blocked.checkStart('kid', [makeMentor('guan')], kidSessionId).reasons.includes('mentor-locked'), '舊會話自己的 guan 不擋');
+    });
+
+    suite.test('重修選教官：只排除自己那場已完成且有成績單的舊會話；別人的與進行中的照常鎖定；同一武將兩張不能一起開始', () => {
+        const svc = new NurtureService(new InMemoryRosterStore([readyChild('kid'), readyChild('other')] as never[]) as never, { random: seeded(3), currentSeason: () => 0, admissionsPerSeason: 5 });
+        svc.start('kid', [makeMentor('guan')]);
+        sameJson(['guan'], svc.lockedMentorIdsForRetake('kid'), '進行中的會話照常鎖定');
+        for (let i = 0; i < NURTURE_TOTAL_ROUNDS; i++) svc.train('kid', 'rest');
+        sameJson(['guan'], svc.lockedMentorIdsForRetake('kid'), '完成但沒留成績單：照常鎖定');
+        svc.keepReport('kid');
+        sameJson([], svc.lockedMentorIdsForRetake('kid'), '完成且有成績單：自己那場不鎖');
+        svc.start('other', [makeMentor('zhao')]);
+        sameJson(['zhao'], svc.lockedMentorIdsForRetake('kid'), '別人的會話仍鎖定');
+        sameJson(['guan', 'zhao'], svc.lockedMentorIdsForRetake('other'), '換成別的子嗣看，kid 那場仍鎖定');
+        sameJson(['guan', 'zhao'], svc.lockedMentorIdsForRetake(undefined));
+    });
+
     suite.test('培育事件：受傷時訓練無效並跳過下一回合；跳過回合不消耗精力也不加屬性', () => {
         const child = readyChild('c');
         const base = createNurtureSession({ sessionId: 's', child, mentors: [], startSeason: 0, random: seeded(1) });

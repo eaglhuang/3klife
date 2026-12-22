@@ -5,8 +5,9 @@
  * 這裡只負責版面與按鈕：每 0.1 秒 tick 一次，結束後顯示成績，並把結果交給 onDone。
  * 第一版為靜態畫面（無 Q 頭動畫），文字 key 走 i18n，缺譯用中文 fallback。
  */
-import { Color, Label, Node, sys } from 'cc';
+import { Color, Label, Node } from 'cc';
 import { HOWTO_KEYS, howToLines, markHowToSeen, shouldAutoShowHowTo } from '../LifeHowTo';
+import type { HintStorage } from '../LifeFirstVisitHint';
 import { howToTr, makeHowToHelpButton, openHowToCard } from './LifeHowToCard';
 import { createCookingShopGame, type CookingShopGame, type CookStation, type CookingShopResult } from '../../../core/life/cooking/CookingShopGame';
 import type { CookingShopCfg } from '../../../core/life/cooking/CookingShopBridge';
@@ -20,9 +21,10 @@ const DISH_NAME_KEYS: Record<string, string> = { stew: '燉菜', noodle: '湯麵
 export class LifeCookingShopPanel {
     /** 開一個覆蓋面板；結束（按收工）時呼叫 onDone(result) 並拆除 */
     /** held：個人錢包黃金（做菜結果列顯示「持有金幣 N 金」），不給就不顯示 */
-    static open(parent: Node, w: number, h: number, cfg: CookingShopCfg, tr: CookingTr, onDone: (result: CookingShopResult | null) => void, held?: () => number): void {
+    /** storage：說明卡「已看過」的本機偏好；不給＝無法記住，說明卡仍可顯示（每次進來都會自動跳） */
+    static open(parent: Node, w: number, h: number, cfg: CookingShopCfg, tr: CookingTr, onDone: (result: CookingShopResult | null) => void, held?: () => number, storage?: HintStorage | null): void {
         const game: CookingShopGame = createCookingShopGame({ rng: Math.random, durationSec: cfg.durationSec });
-        new LifeCookingShopPanel(parent, w, h, game, cfg, tr, onDone, held).build();
+        new LifeCookingShopPanel(parent, w, h, game, cfg, tr, onDone, held, storage ?? null).build();
     }
 
     private root: Node | null = null;
@@ -42,6 +44,7 @@ export class LifeCookingShopPanel {
         private readonly tr: CookingTr,
         private readonly onDone: (result: CookingShopResult | null) => void,
         private readonly held?: () => number,
+        private readonly storage: HintStorage | null = null,
     ) {}
 
     private build(): void {
@@ -88,14 +91,10 @@ export class LifeCookingShopPanel {
         if (this.timer === null && !this.game.finished()) this.timer = setInterval(() => this.step(), TICK_SEC * 1000);
     }
 
-    private howToStorage(): { getItem(key: string): string | null; setItem(key: string, value: string): void } | null {
-        try { return sys.localStorage; } catch { return null; }
-    }
-
     /** 回傳是否真的彈出了說明卡（auto 且已看過則不彈） */
     private showHowTo(auto: boolean): boolean {
         const id = 'shop:cooking';
-        const storage = this.howToStorage();
+        const storage = this.storage;
         if (!this.root || (auto && !shouldAutoShowHowTo(storage, id))) return false;
         this.stopTimer();
         const goal = this.tr('life.cooking.howto.goal', '照訂單做菜：上方會列出客人點的菜，依序按「切」「下鍋」，鍋裡煮好了就快按「上菜」；上得慢或漏單會扣評價。');

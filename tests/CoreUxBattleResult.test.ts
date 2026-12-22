@@ -134,7 +134,9 @@ export function createCoreUxBattleResultSuite(): TestSuite {
         assert.equals('主將倒下，我軍潰敗，再接再厲！|換一位更能打的主將。', [input.whereLost[0], input.howToWin[0]].join('|'));
         assert.equals(0, input.keep.length);
         const none = battleResultInputOf({ ...base, show: { result: 'defeat' } });
-        assert.equals('0|0', [none.whereLost.length, none.howToWin.length].join('|'));
+        // 沒有任何說明：主因換中性句（不編「突破防線」），建議仍沒有資料就不畫
+        assert.equals('1|0', [none.whereLost.length, none.howToWin.length].join('|'));
+        assert.equals(t('ui.bresult.fallback.lose'), none.whereLost[0]);
         // 沒有勝負說明時，畫面用預設句，不空白
         assert.equals(t('ui.bresult.fallback.lose'), battleResultView(none, 'report', t).why);
     });

@@ -64,6 +64,8 @@ export interface AftermathContext {
     goldCap: number;
     /** 亂數 0～1，用於戰利品 */
     random: () => number;
+    /** 勝利結算畫面已算好的入帳單（使用者裁決 2026-12-22）：取代本表的勝利獎勵與擲骰，不是再加一份；非勝利忽略 */
+    victory?: Readonly<AftermathReward> & { loot: readonly LootDrop[] };
 }
 
 export interface LootDrop {
@@ -110,13 +112,14 @@ function clampInt(value: number): number {
 
 /** 算出戰後獎懲帳（不改任何狀態）；lostTroops 由呼叫端之後填入 */
 export function planBattleAftermath(outcome: AftermathOutcome, ctx: Readonly<AftermathContext>): BattleAftermathLedger {
-    const reward = BATTLE_AFTERMATH_TUNING.rewards[outcome];
+    const victory = outcome === 'win' ? ctx.victory : undefined;
+    const reward = victory ?? BATTLE_AFTERMATH_TUNING.rewards[outcome];
     const foodRoom = Math.max(0, clampInt(ctx.foodCap) - clampInt(ctx.food));
     const goldRoom = Math.max(0, clampInt(ctx.goldCap) - clampInt(ctx.gold));
     const food = Math.min(reward.food, foodRoom);
     const gold = Math.min(reward.gold, goldRoom);
-    const loot: LootDrop[] = [];
-    if (outcome === 'win') {
+    const loot: LootDrop[] = victory ? victory.loot.map((d) => ({ ...d })) : [];
+    if (outcome === 'win' && !victory) {
         for (const entry of BATTLE_AFTERMATH_TUNING.loot) {
             if (ctx.random() >= entry.chance) continue;
             const span = Math.max(0, entry.max - entry.min);

@@ -1,0 +1,5 @@
+{
+  "ui.save_load_timeout.title": "セーブ読込タイムアウト",
+  "ui.save_load_timeout.body": "読込が長引いています。ブラウザの保存が詰まったかも。再試行してください。",
+  "ui.save_load_timeout.retry": "再試行"
+}

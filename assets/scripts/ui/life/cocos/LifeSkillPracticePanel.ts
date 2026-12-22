@@ -13,8 +13,9 @@
  *    節奏與成敗門檻由 life-skill-practice-mini.json 的 timing 區塊提供，台詞與存檔都以 skillId 為鍵。
  */
 import { withPlayFallback } from '../../../core/life/skillplay/SkillPlayZhFallback';
-import { _decorator, Color, Component, Graphics, Label, Node, Sprite, SpriteFrame, Texture2D, UITransform, resources, sys } from 'cc';
+import { _decorator, Color, Component, Graphics, Label, Node, Sprite, SpriteFrame, Texture2D, UITransform, resources } from 'cc';
 import { HOWTO_KEYS, howToLines, markHowToSeen, shouldAutoShowHowTo } from '../LifeHowTo';
+import type { HintStorage } from '../LifeFirstVisitHint';
 import { howToTr, makeHowToHelpButton, openHowToCard } from './LifeHowToCard';
 import { hasSkillPopupArt, skillPopupArtTexturePath } from '../../../core/life/LifeSkillArtPaths';
 import practiceJson from '../../../../resources/data/life-skill-practice-mini.json';
@@ -139,6 +140,8 @@ export interface PracticeOpenOptions {
     readonly game?: PracticeGameId;
     /** 生活技能 id（存檔與台詞用）；game 為 timing（通用練習）時必填，其餘未填則以 game 為技能 id */
     readonly skillId?: string;
+    /** 說明卡「已看過」的本機偏好（由場景傳入）；不給＝無法記住，說明卡仍可顯示 */
+    readonly storage?: HintStorage | null;
 }
 
 const { ccclass } = _decorator;
@@ -248,6 +251,7 @@ export class LifeSkillPracticePanel extends Component {
     public init(t: Translate, onClose: () => void, opts: PracticeOpenOptions): void {
         this.t = withPlayFallback(t);
         this.onClose = onClose;
+        this.howToStore = opts.storage ?? null;
         this.generalId = opts.generalId;
         this.build();
         this.showPage('pick');
@@ -861,10 +865,7 @@ export class LifeSkillPracticePanel extends Component {
     // ── 怎麼玩說明卡（PROG-2-12535）：每個玩法第一次進入自動彈出，之後點「？」重看；已看過只存本機偏好 ──
     private howToBtn!: Node;
     private howToId = '';
-
-    private howToStorage(): { getItem(key: string): string | null; setItem(key: string, value: string): void } | null {
-        try { return sys.localStorage; } catch { return null; }
-    }
+    private howToStore: HintStorage | null = null;
 
     private armHowTo(gameId: string): void {
         this.howToId = gameId;
@@ -873,7 +874,7 @@ export class LifeSkillPracticePanel extends Component {
 
     private showHowTo(auto: boolean): void {
         if (!this.howToId) return;
-        const storage = this.howToStorage();
+        const storage = this.howToStore;
         if (auto && !shouldAutoShowHowTo(storage, this.howToId)) return;
         const ui = this.node.getComponent(UITransform)!;
         const ht = howToTr((k, fb) => this.tf(k, fb));

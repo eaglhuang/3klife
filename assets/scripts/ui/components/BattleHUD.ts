@@ -17,7 +17,8 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
  * Unity 對照：GameHUDController，監聽事件更新各個 Binding
  */
 import { _decorator, Button, Color, Label, Node, Sprite, UITransform, Vec3 } from 'cc';
-import { portraitPathOf } from '../../core/systems/GeneralArtPaths';
+import { BATTLE_ART_TAG, portraitPathOf } from '../../core/systems/GeneralArtPaths';
+import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
 import { EVENT_NAMES, Faction } from '../../core/config/Constants';
 import { buildBattleSkillEffectMessage, buildBattleSkillUsedMessage } from '../../shared/BattleSkillPresentation';
 import { services } from '../../core/managers/ServiceLoader';
@@ -401,7 +402,9 @@ export class BattleHUD extends UIPreviewBuilder {
             : ++this._enemyPortraitLoadSeq;
 
         const portraitPath = generalId ? this._buildPortraitPath(generalId) : fallbackPath;
-        const spriteFrame = await services().resource.loadSpriteFrame(portraitPath).catch(async (error) => {
+        // 小頭像先用 256 頭像（約 0.25 MB），不再為了一個小圓框載 1024x1536 整張立繪（6.3 MB）
+        const avatarFrame = generalId ? await loadGeneralAvatar(generalId, false).catch(() => null) : null;
+        const spriteFrame = avatarFrame ?? await services().resource.loadSpriteFrame(portraitPath, { tags: [BATTLE_ART_TAG] }).catch(async (error) => {
             if (portraitPath !== fallbackPath) {
                 UCUFLogger.warn(LogCategory.UI, `[BattleHUD] ${side} portrait 載入失敗，退回 placeholder: ${portraitPath}`, error);
             }

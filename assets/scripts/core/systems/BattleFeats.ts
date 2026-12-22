@@ -53,7 +53,7 @@ const DEFAULT_LAYOUT: FeatLayout = {
 
 /** 左側虎符卡欄（設計稿寬 16%）與「尚未部署部隊」提示框，皆為畫面比例（左上原點，依 1920×1080 設計稿換算） */
 export const BATTLE_TALLY_COLUMN_RIGHT = 0.16;
-export const NEED_DEPLOY_HINT_ZONE: Readonly<RatioRect> = { left: 0.151, right: 0.318, top: 0.185, bottom: 0.23 };
+export const NEED_DEPLOY_HINT_ZONE: Readonly<RatioRect> = { left: 0.155, right: 0.311, top: 0.185, bottom: 0.23 };
 
 interface RatioRect { left: number; right: number; top: number; bottom: number }
 

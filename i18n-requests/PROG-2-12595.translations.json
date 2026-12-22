@@ -1,0 +1,18 @@
+{
+  "task": "PROG-2-12595",
+  "note": "Translator-ready zh-CN/en/ja texts for the requests in PROG-2-12595.json. Keys must match requests; zhTW stays in the request file.",
+  "translations": {
+    "en": {
+      "ui.academy.help.event.title": "Event Help",
+      "ui.academy.help.event.body": "One event per season: 3 choices with effect icons and numbers. Tap to settle, no confirm. Up = gain, down = loss."
+    },
+    "zh-CN": {
+      "ui.academy.help.event.title": "季事件说明",
+      "ui.academy.help.event.body": "每季一次的事件，三个选项各有效果图标与数字。点选项即结算，没有确认按钮。箭头向上为提升，向下为减少。"
+    },
+    "ja": {
+      "ui.academy.help.event.title": "季節行事説明",
+      "ui.academy.help.event.body": "季節ごとの行事。3つの選択肢に効果の絵と数値が出ます。選ぶと即確定、確認はありません。上矢印は上昇、下矢印は減少。"
+    }
+  }
+}

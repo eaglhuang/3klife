@@ -10,6 +10,7 @@ import type { LocalGachaResultEntry, LocalGachaService } from '../../core/servic
 import { ActionLogDebugPanel } from '../panels/ActionLogDebugPanel';
 import { SolidBackground } from '../components/SolidBackground';
 import { peekOrientation } from '../core/OrientationManager';
+import { gachaListModalSize, gachaListRowHeight, type GachaListModalSize } from '../../core/gacha/GachaListModalSize';
 import { describeGachaAction } from '../../core/gacha/GachaButtonRules';
 
 interface OverlayState {
@@ -155,21 +156,12 @@ function createButton(
     return { node, label };
 }
 
-/** 紀錄／詳情視窗的尺寸。直屏畫面寬 1080、手機約縮到 0.36 倍：視窗收窄、字放大、關閉鈕留在畫面內 */
-function listModalSize(canvasHeight: number): {
-    panelW: number; panelH: number; headerH: number; bodyW: number; rowW: number; titleFont: number; font: number; closeW: number; closeH: number;
-} {
-    return peekOrientation() === 'portrait'
-        ? { panelW: 1040, panelH: Math.min(1560, canvasHeight - 120), headerH: 130, bodyW: 1000, rowW: 976, titleFont: 44, font: 34, closeW: 200, closeH: 122 }
-        : { panelW: 1180, panelH: 760, headerH: 56, bodyW: 1120, rowW: 1050, titleFont: 24, font: 18, closeW: 110, closeH: 36 };
+/** 紀錄／詳情視窗的尺寸（純資料在 core/gacha/GachaListModalSize.ts，版面測試共用） */
+function listModalSize(canvasHeight: number): GachaListModalSize {
+    return gachaListModalSize(peekOrientation() === 'portrait', canvasHeight);
 }
 
-/** 一列要多高：標題與內文各自換行後的行數（全形字寬＝字級） */
-export function gachaListRowHeight(title: string, detail: string, rowWidth: number, font: number): number {
-    const perLine = Math.max(1, Math.floor((rowWidth - 24) / font));
-    const lines = `${title}\n${detail}`.split('\n').reduce((sum, line) => sum + Math.max(1, Math.ceil([...line].length / perLine)), 0);
-    return Math.max(88, lines * (font + 4) + 24);
-}
+export { gachaListRowHeight };
 
 function createListRow(parent: Node, name: string, width: number, title: string, detail: string, accent: Color, height = 88, font = 18): void {
     const row = new Node(name);

@@ -1,0 +1,12 @@
+{
+  "task": "PROG-2-12013",
+  "requests": [
+    {
+      "key": "life.play.riddles.hint2",
+      "zhTW": "看謎面，限時內點中答案燈。四題全對成功，錯一題平手，答錯後多掛黑燈干擾。",
+      "screen": "life",
+      "maxWidth": 60,
+      "note": "生活技能玩法 riddles 的操作說明；改四題、全對成功、錯一題平手，取代舊鍵 hint。"
+    }
+  ]
+}

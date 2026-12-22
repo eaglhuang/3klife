@@ -31,6 +31,8 @@ export type MarketSaleResult =
         treasuryPart: number;
         /** 入賣家個人錢包的金額。 */
         sellerPart: number;
+        /** 市場交易稅（回收，不入任何帳戶）。 */
+        taxPart: number;
     }
     | { ok: false; reason: WalletRefuseReason };
 
@@ -41,7 +43,7 @@ export function settleMarketSale(
     sale: MarketSaleInput,
 ): MarketSaleResult {
     if (sale.buyerId === sale.sellerId) return { ok: false, reason: 'bad-params' };
-    const built = buildSaleDeltas({ ...sale, treasuryShare: params.saleTreasuryShare });
+    const built = buildSaleDeltas({ ...sale, treasuryShare: params.saleTreasuryShare, taxRate: params.marketTaxRate });
     if (!built.ok) return { ok: false, reason: built.reason };
     const applied = applyWalletDeltas(state, built.batch);
     if (!applied.ok) return { ok: false, reason: applied.reason };
@@ -51,5 +53,6 @@ export function settleMarketSale(
         ledger: applied.ledger,
         treasuryPart: built.treasuryPart,
         sellerPart: built.sellerPart,
+        taxPart: built.taxPart,
     };
 }

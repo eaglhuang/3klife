@@ -77,6 +77,7 @@ import { type BreedTextLookup, fallbackBreedText } from './BreedingTexts';
 import { getTacticTpCost } from '../../core/systems/SortieDeploy';
 import { learnTpCost } from '../../core/systems/FactorTacticLinkage';
 import { hasMatchingGreenFactor, tacticLearnThreshold, type TacticLearnBlock, type TacticLearnCheck } from '../../core/systems/TacticLearning';
+import { canAddToDeck, deckBlockedReason } from '../../core/systems/nurture/AcademyInstructorDeck';
 import { tacticLoadoutCapacity } from '../../core/systems/TacticLoadout';
 import { battleIntelligenceOf } from '../../core/systems/BattleRoster';
 import { DELEGATE_POLICIES, DELEGATE_POLICY_LABEL, type DelegatePolicy } from '../../core/systems/AutoNurture';
@@ -162,6 +163,7 @@ const BLOCK_REASON_TEXT: Record<NurtureBlockReason, string> = {
     'no-admission-token': '本季入學令已用完',
     'too-many-mentors': '教官超過上限',
     'duplicate-mentor': '教官重複指派',
+    'duplicate-person': '同一位武將不能兩張同時上場',
     'mentor-locked': '教官正在別場任教',
 };
 
@@ -193,7 +195,7 @@ export interface NurtureFlowDeps {
     unveiling: Pick<UnveilingService, 'choose'>;
     nurture: Pick<
         NurtureService,
-        | 'checkStart' | 'getSession' | 'startWithCards' | 'train' | 'graduate' | 'abandon' | 'lockedMentorIds' | 'admissionsLeft'
+        | 'checkStart' | 'getSession' | 'startWithCards' | 'train' | 'graduate' | 'abandon' | 'lockedMentorIds' | 'lockedMentorIdsForRetake' | 'admissionsLeft'
         | 'keepReport' | 'retake' | 'commitReport' | 'reportCardCount'
     >;
     /** 退役教官卡來源；正式環境接 LegacyService.getMentorCards */
@@ -338,7 +340,8 @@ export class NurtureFlowController {
 
     /** 重新讀可帶入的教官卡（排除別場培育鎖定的），並整理入場編成；第一次讀時帶預設最強 5 位 */
     async loadDeck(): Promise<void> {
-        const locked = new Set(this._deps.nurture.lockedMentorIds());
+        // 重修時排除自己那場已完成的舊會話，否則同一批教官選不到
+        const locked = new Set(this._deps.nurture.lockedMentorIdsForRetake(this.selectedId));
         const owned = (await this._deps.loadMentorCards()).filter((card) => !locked.has(card.uid));
         // 先祖教官置頂（PROG-2-2204）；及冠直通學府的子嗣在家中沒有可用教官時改由客卿名儒（水鏡先生）任教，入學不會卡死。
         // 一般入口維持「至少帶 1 位教官」（PROG-2-1134）。
@@ -388,8 +391,12 @@ export class NurtureFlowController {
 
     /** 點入場編成第 slot 格：換成下一位可用教官，最後一位之後回到空格 */
     cycleDeckSlot(slot: number): void {
-        this._deck = cycleMentorDeckSlot(this._deck ?? defaultMentorDeck(this._deckCandidates), this._deckCandidates, slot);
-        this._notice = '';
+        const before = this._deck ?? defaultMentorDeck(this._deckCandidates);
+        this._deck = cycleMentorDeckSlot(before, this._deckCandidates, slot, (uid, others) => canAddToDeck(others, uid));
+        // 同一武將的另一張已在編組：該卡被跳過，告訴玩家原因
+        const others = this._deck.filter((u, i) => i !== slot && u) as string[];
+        const skipped = this._deckCandidates.map((c) => c.uid).filter((u) => !others.includes(u)).map((u) => deckBlockedReason(others, u)).find((r) => r !== null);
+        this._notice = skipped ?? '';
     }
 
     get deck(): MentorDeck {

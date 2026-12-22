@@ -127,7 +127,8 @@
                   "left": 8,
                   "right": 8
                 },
-                "height": 28,
+                "height": 40,
+                "fontSize": 28,
                 "text": "婉拒",
                 "styleSlot": "opening.offer.label.button"
               }
@@ -154,7 +155,8 @@
                   "left": 8,
                   "right": 8
                 },
-                "height": 28,
+                "height": 40,
+                "fontSize": 28,
                 "text": "敬請期待",
                 "styleSlot": "opening.offer.label.button"
               }

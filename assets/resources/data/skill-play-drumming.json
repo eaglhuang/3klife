@@ -1,0 +1,8 @@
+{
+  "window": 0.15,
+  "successHits": 11,
+  "drawHits": 9,
+  "strayLimit": 3,
+  "slowGap": 0.8,
+  "fastGap": 0.6
+}

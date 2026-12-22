@@ -13,9 +13,9 @@
 import { academyTextOf, type AcademyFlowTextLookup } from './AcademyFlowView';
 
 /** 目前有說明鈕的畫面；新增畫面時在 ACADEMY_HELP_ENTRIES 補一筆即可 */
-export type AcademyHelpId = 'stage' | 'outing';
+export type AcademyHelpId = 'stage' | 'outing' | 'event';
 
-export const ACADEMY_HELP_IDS: readonly AcademyHelpId[] = ['stage', 'outing'];
+export const ACADEMY_HELP_IDS: readonly AcademyHelpId[] = ['stage', 'outing', 'event'];
 
 export interface AcademyHelpEntry {
     readonly id: AcademyHelpId;
@@ -25,7 +25,7 @@ export interface AcademyHelpEntry {
     readonly bodyKey: string;
 }
 
-/** 說明內容表（資料驅動）：鍵名對應 i18n-requests/PROG-2-12589.json */
+/** 說明內容表（資料驅動）：鍵名對應 i18n-requests（stage／outing 在 PROG-2-12589.json，event 在 PROG-2-12595.json） */
 export const ACADEMY_HELP_ENTRIES: Readonly<Record<AcademyHelpId, AcademyHelpEntry>> = {
     stage: {
         id: 'stage',
@@ -36,6 +36,11 @@ export const ACADEMY_HELP_ENTRIES: Readonly<Record<AcademyHelpId, AcademyHelpEnt
         id: 'outing',
         titleKey: 'ui.academy.help.outing.title',
         bodyKey: 'ui.academy.help.outing.body',
+    },
+    event: {
+        id: 'event',
+        titleKey: 'ui.academy.help.event.title',
+        bodyKey: 'ui.academy.help.event.body',
     },
 };
 

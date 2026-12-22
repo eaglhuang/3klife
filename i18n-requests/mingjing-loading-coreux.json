@@ -1,0 +1,9 @@
+{
+  "task": "feat/mingjing-loading-coreux",
+  "requests": [
+    { "key": "ui.mingjing.loading.title", "zhTW": "命鏡", "screen": "mingjing", "maxWidth": 4, "note": "Title on the loading emblem; the game name, keep as is." },
+    { "key": "ui.mingjing.loading.progress", "zhTW": "載入中 {0}%", "screen": "mingjing", "maxWidth": 9, "note": "Progress label under the bar; {0} is the percent number." },
+    { "key": "ui.mingjing.loading.tip_label", "zhTW": "小提示", "screen": "mingjing", "maxWidth": 4, "note": "Small heading above the loading tip box." },
+    { "key": "ui.mingjing.loading.tip_default", "zhTW": "先到大廳看看今天有什麼事。", "screen": "mingjing", "maxWidth": 30, "note": "Default loading tip, plain everyday wording; no game jargon." }
+  ]
+}

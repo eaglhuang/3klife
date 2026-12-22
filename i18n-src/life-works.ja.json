@@ -1,0 +1,17 @@
+{
+  "life.works.page.count": "全{0}点・新しい順",
+  "life.works.page.count_zero": "全0点",
+  "life.works.page.empty_title": "作品はまだない",
+  "life.works.page.empty_hint": "腕を磨こう。完成品はここに並ぶ。",
+  "life.works.page.go_practice": "大通りで腕磨き",
+  "life.works.page.made_by": "{0}作",
+  "life.works.page.heirloom_hint": "家宝は子孫のもの。贈与も売却も不可。",
+  "life.works.page.sell": "雑貨店で売る",
+  "life.works.page.give": "人に贈る",
+  "life.works.page.to_who": "誰に贈る？",
+  "life.works.page.no_one": "今は贈れる相手がいない",
+  "life.works.page.give_to": "{0}に贈る",
+  "life.works.page.no_return": "贈ると戻らない",
+  "life.works.page.sent": "{0}が「{1}」を受け取った。親しさ+{2}",
+  "life.works.page.swipe": "上下で続きを見る"
+}
