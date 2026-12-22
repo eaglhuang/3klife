@@ -28,7 +28,7 @@ export function createInstructorGachaServiceSuite(): TestSuite {
     function rulesCopy(): InstructorGachaRules { return JSON.parse(JSON.stringify(baseRules)) as InstructorGachaRules; }
     function make(init: ConstructorParameters<typeof InMemoryInstructorGachaStore>[0], rng: () => number, rules: InstructorGachaRules = baseRules, enabled = true) {
         const store = new InMemoryInstructorGachaStore(init);
-        return { store, svc: new InstructorGachaService({ store, rules, pool, rng, enabled }) };
+        return { store, svc: new InstructorGachaService({ store, rules, pool, rng, enabled, allowLocalJadeSpend: true }) };
     }
     function done(o: InstructorPullOutcome) {
         if (o.status !== 'done') throw new Error(`預期 done，實際 ${o.status}`);
@@ -223,6 +223,58 @@ export function createInstructorGachaServiceSuite(): TestSuite {
         assert.equals('failed', svc.upgradeWithShards({ requestId: 'u5', cardId: 'A' }).status);
         assert.equals(100, store.getShards());
         assert.equals(2, store.getOwned('A')!.star);
+    });
+
+    suite.test('花 gems 但宿主未開放本機扣 gems：回 serverRequired，不扣任何東西；只用券不受影響', () => {
+        const store = new InMemoryInstructorGachaStore({ tickets: 4, jade: 5000 });
+        const svc = new InstructorGachaService({ store, rules: baseRules, pool, rng: () => 0.99, enabled: true });
+        const o = svc.pull({ requestId: 's1', count: 10 });
+        assert.equals('serverRequired', o.status);
+        assert.equals(4, store.getTickets());
+        assert.equals(5000, store.getJade());
+        assert.equals(0, store.receiptCount());
+        store.setBalances({ tickets: 10 });
+        assert.equals('done', svc.pull({ requestId: 's2', count: 10 }).status);
+        assert.equals(5000, store.getJade());
+    });
+
+    suite.test('一抽 150 gems 已定案（設定檔），十連不足券時每抽 150', () => {
+        assert.equals(150, baseRules.cost.jadePerPull);
+        const { svc } = make({ tickets: 0, jade: 1500 }, () => 0.99);
+        const q = svc.quote(10);
+        assert.equals(1500, q.breakdown.jadeUsed);
+    });
+
+    suite.test('只讀 gems 餘額：券先扣、不足補 gems；補不起時 gems 與券都不動；同編號重送不重扣', () => {
+        const { store, svc } = make({ tickets: 3, jade: 2 * jadePer }, () => 0.99);
+        const bad = svc.pull({ requestId: 'g0', count: 10, confirm: { ticketsUsed: 3, jadeUsed: 7 * jadePer } });
+        assert.equals('insufficient', bad.status);
+        assert.equals(3, store.getTickets());
+        assert.equals(2 * jadePer, store.getJade());
+        const ok = done(svc.pull({ requestId: 'g1', count: 5, confirm: { ticketsUsed: 3, jadeUsed: 2 * jadePer } }));
+        assert.equals(3, ok.receipt.cost.ticketsUsed);
+        assert.equals(2 * jadePer, ok.receipt.cost.jadeUsed);
+        assert.equals(0, store.getTickets());
+        assert.equals(0, store.getJade());
+        done(svc.pull({ requestId: 'g1', count: 5, confirm: { ticketsUsed: 3, jadeUsed: 2 * jadePer } }));
+        assert.equals(0, store.getJade());
+        assert.equals(1, store.receiptCount());
+    });
+
+    suite.test('壞檔餘額（小數、負數）正規化後可正常抽，不會卡在「餘額已變動」', () => {
+        const { store, svc } = make({ tickets: 2.7, jade: 3 * jadePer + 0.9 }, () => 0.99);
+        const q = svc.quote(5);
+        assert.equals(2, q.breakdown.ticketsUsed);
+        assert.equals(3 * jadePer, q.breakdown.jadeUsed);
+        const r = done(svc.pull({ requestId: 'b1', count: 5, confirm: { ticketsUsed: 2, jadeUsed: 3 * jadePer } }));
+        assert.equals(5, r.receipt.cards.length);
+        assert.equals(0, store.getTickets());
+        assert.equals(0, store.getJade());
+        const neg = make({ tickets: -3, jade: -50 }, () => 0.99);
+        assert.equals('insufficient', neg.svc.pull({ requestId: 'b2', count: 1 }).status);
+        neg.store.setBalances({ tickets: 1 });
+        assert.equals('done', neg.svc.pull({ requestId: 'b3', count: 1 }).status);
+        assert.equals(0, neg.store.getTickets());
     });
 
     return suite;

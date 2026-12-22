@@ -20,8 +20,8 @@ export const DEFAULT_INSTRUCTOR_GACHA_ENABLED = false;
 
 export interface IInstructorWalletPort {
     getTickets(): number;
-    /** 靈玉餘額（存檔欄位 economy.spiritJade 由別人加） */
-    getJade(): number; // 非負整數；缺值（舊存檔）視為 0
+    /** 玩家原本的靈玉錢包（wallet 的 gems，不另開錢包）；非負整數，缺值視為 0。方法名沿用 getJade */
+    getJade(): number;
 }
 
 export interface IInstructorCardsPort {
@@ -93,9 +93,25 @@ export interface InstructorUpgradeReceipt {
 
 export type InstructorGachaReceipt = InstructorPullReceipt | InstructorUpgradeReceipt;
 
+/**
+ * 伺服器版一筆完成的介面（缺口，尚未有伺服器實作，本 PR 不做）。
+ * 現況：server-cf 的 reward.roll 只處理獎池設定裡收 gems 的池，帶 {poolId,count,grantKey,source}，
+ * 不認識教官池、不碰客戶端的連線券 mentorTickets、不管教官卡星等／碎片／回執。
+ * 要讓「扣 gems、扣券、給卡、天井、回執」一次完成，伺服器需要一個命令（暫名 instructor.pull），
+ * 由伺服器持有 gems、教官券、卡片星等、碎片、天井計數與回執，回傳完整回執；不得做成先扣款後給卡兩段。
+ */
+export interface IInstructorServerGachaPort {
+    pull(req: { requestId: string; count: number; confirm?: { ticketsUsed: number; jadeUsed: number } }):
+        Promise<{ ok: true; receipt: InstructorPullReceipt } | { ok: false; reason: 'offline' | 'rejected' | 'needConfirm'; breakdown?: InstructorCostBreakdown; errorCode?: string; message?: string }>;
+    upgradeWithShards(req: { requestId: string; cardId: string }):
+        Promise<{ ok: true; receipt: InstructorUpgradeReceipt } | { ok: false; reason: 'offline' | 'rejected'; errorCode?: string; message?: string }>;
+}
+
 export type InstructorPullOutcome =
     | { status: 'disabled' }
     | { status: 'invalid'; reason: string }
+    /** 這次要花靈玉（gems），但宿主沒開放本機扣 gems（有伺服器時 gems 一律由伺服器扣）；請走 IInstructorServerGachaPort */
+    | { status: 'serverRequired'; breakdown: InstructorCostBreakdown }
     | { status: 'insufficient'; plan: PullCostPlan }
     /** 會花到靈玉：呼叫端確認後用 confirm 重送；confirm 與目前明細不同（餘額或價格變了）會再回一次 needConfirm */
     | { status: 'needConfirm'; breakdown: InstructorCostBreakdown; changed: boolean }
@@ -127,6 +143,12 @@ export interface InstructorGachaServiceDeps {
     pool: InstructorCardEntry[];
     rng: () => number;
     enabled?: boolean;
+    /**
+     * 允許在本機扣 gems（只給「沒有伺服器的純單機版」）；預設 false。
+     * 有伺服器時 gems 由伺服器扣（見 RewardGachaPull 的 serverRoll），客戶端不得自己扣或改寫 gems，
+     * 此時花到靈玉的抽卡回 serverRequired；只用券的抽卡不受影響。
+     */
+    allowLocalJadeSpend?: boolean;
 }
 
 /**
@@ -179,6 +201,7 @@ export class InstructorGachaService {
         if (!plan.affordable) return { status: 'insufficient', plan };
         const breakdown = this.breakdownOf(plan);
 
+        if (breakdown.jadeUsed > 0 && !this.deps.allowLocalJadeSpend) return { status: 'serverRequired', breakdown };
         // 花到靈玉：必須先確認，且確認的明細要跟現在一致，否則重新確認
         if (breakdown.jadeUsed > 0) {
             const c = req.confirm;
@@ -308,9 +331,11 @@ export class InMemoryInstructorGachaStore implements IInstructorGachaStore {
     commit(tx: InstructorGachaCommit): void {
         if (this.failNextCommit) { this.failNextCommit = false; throw new Error('寫入失敗（模擬）'); }
         const s = this.state;
-        if (s.tickets !== tx.expect.tickets || s.jade !== tx.expect.jade || s.shards !== tx.expect.shards) throw new Error('餘額已變動');
+        // 比對與扣款一律用正規化後的餘額（壞檔的小數、負數與服務讀到的一致，不會永遠卡在「餘額已變動」）
+        const base = { tickets: normalizeBalance(s.tickets), jade: normalizeBalance(s.jade), shards: normalizeBalance(s.shards) };
+        if (base.tickets !== tx.expect.tickets || base.jade !== tx.expect.jade || base.shards !== tx.expect.shards) throw new Error('餘額已變動');
         const next: InMemoryInstructorState = JSON.parse(JSON.stringify(s)) as InMemoryInstructorState;
-        next.tickets += tx.ticketsDelta; next.jade += tx.jadeDelta; next.shards += tx.shardsDelta;
+        next.tickets = base.tickets + tx.ticketsDelta; next.jade = base.jade + tx.jadeDelta; next.shards = base.shards + tx.shardsDelta;
         if (next.tickets < 0 || next.jade < 0 || next.shards < 0) throw new Error('餘額不足');
         for (const [id, star] of Object.entries(tx.cardStars)) next.owned[id] = { star };
         next.pity = { ...tx.pity };
