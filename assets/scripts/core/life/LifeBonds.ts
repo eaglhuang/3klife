@@ -43,9 +43,34 @@ export interface LifeBondsConfig {
     firstChildMinSeasonsMarried: number;
     childIntervalSeasons: number;
     maxChildrenPerCouple: number;
+    /**
+     * 功能旗標（預設 false）。關閉時：不新增知己／結親／生子、不把兩個存檔欄位送上雲端同步；
+     * 已存在本機存檔的資料照常讀回、照常寫回本機，不清掉。
+     * 開啟條件：伺服器白名單（sync06-patch-whitelist 的 lifeBonds、lifeChildren）已部署到正式環境之後。
+     */
+    bondsEnabled?: boolean;
 }
 
 export const LIFE_BONDS_CONFIG: LifeBondsConfig = lifeBondsData as LifeBondsConfig;
+
+/** 兩個選填存檔欄位（頂層鍵名）；旗標關閉時只留本機、不上傳 */
+export const LIFE_BONDS_SAVE_ROOTS: readonly string[] = ['lifeBonds', 'lifeChildren'];
+
+let enabledOverride: boolean | null = null;
+
+/** 功能旗標：預設讀 life-bonds.json 的 bondsEnabled（缺值＝關）；測試或遠端設定可用 setLifeBondsEnabled 覆寫，傳 null 還原 */
+export function isLifeBondsEnabled(): boolean {
+    return enabledOverride ?? LIFE_BONDS_CONFIG.bondsEnabled === true;
+}
+
+export function setLifeBondsEnabled(value: boolean | null): void {
+    enabledOverride = value;
+}
+
+/** 旗標關閉時，同步層要留在本機、不送出的頂層欄位；旗標開啟回空 */
+export function lifeBondsHeldBackRoots(): readonly string[] {
+    return isLifeBondsEnabled() ? [] : LIFE_BONDS_SAVE_ROOTS;
+}
 
 /** 判定用的人物資料，由呼叫端從名冊取 */
 export interface LifeBondPerson {
@@ -60,7 +85,7 @@ export interface LifeBondPerson {
 
 export type LifeBondReason =
     | 'invalidPair' | 'unavailable' | 'kin' | 'lowFriendship' | 'alreadyConfidant' | 'notConfidant'
-    | 'alreadyMarried' | 'sameGender' | 'underage' | 'notMarried' | 'tooSoon' | 'childCap';
+    | 'alreadyMarried' | 'sameGender' | 'underage' | 'notMarried' | 'tooSoon' | 'childCap' | 'disabled';
 
 export type LifeBondResult = { ok: true; bonds: LifeBond[] } | { ok: false; reason: LifeBondReason };
 export type LifeChildResult = { ok: true; children: LifeChild[]; child: LifeChild } | { ok: false; reason: LifeBondReason };

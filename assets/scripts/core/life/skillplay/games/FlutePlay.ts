@@ -4,13 +4,14 @@
  * 按住「吹氣」出聲；「孔一」「孔二」兩個按鍵組合出四個音階（0～3）。曲譜每個音停 1.5 秒，音高條要對上目標音。
  * 專屬變化：曲譜隨機（每次只升降一階）；氣會用完，用完就得放開換氣，這段時間不出聲。六個音平均吻合度達標過關。
  */
+import tuning from '../../../../../resources/data/skill-play-flute.json';
 import type { ArtPart, PartState, PlayControl, PlayResult, PlayView, SkillPlayDef, SkillPlayEntry, SkillPlayInstance } from '../SkillPlayTypes';
 import { clamp } from '../SkillPlayTypes';
 
 export const FLUTE_NOTES = 6;
 export const FLUTE_NOTE_SEC = 1.5;
-export const FLUTE_SUCCESS = 0.7;
-export const FLUTE_DRAW = 0.45;
+export const FLUTE_SUCCESS: number = tuning.successRatio;
+export const FLUTE_DRAW: number = tuning.drawRatio;
 const BREATH_MAX = 1;
 const BREATH_USE = 0.3;
 const BREATH_GAIN = 0.6;
