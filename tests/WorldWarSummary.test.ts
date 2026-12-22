@@ -10,11 +10,14 @@ import { createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
 import { directWorldStage } from '../assets/scripts/core/systems/WorldStageDirector';
 import type { SeasonWorldReport, WorldStageEvent } from '../assets/scripts/core/systems/WorldStageTypes';
 import { summarizeWarSeason, type WorldWarTranslate } from '../assets/scripts/core/systems/WorldWarSummary';
+import pendingRequests from '../i18n-requests/PROG-2-11323.json';
 
 const ZH_TW = zhTWRaw as unknown as Record<string, string>;
+/** 申請制：尚未併入語系檔的 zhTW（i18n-requests/PROG-2-11323.json），併入前以此補譯 */
+const PENDING_ZH_TW: Readonly<Record<string, string>> = Object.fromEntries(pendingRequests.requests.map((r) => [r.key, r.zhTW]));
 
-/** 用 zh-TW 字串表套 {0} {1}… 佔位，查不到鍵就回 key 本身（與 i18n 服務行為一致） */
-const zhTranslate: WorldWarTranslate = (key, ...args) => (ZH_TW[key] ?? key).replace(/\{(\d+)\}/g, (_, i: string) => String(args[Number(i)]));
+/** 用 zh-TW 字串表（含待併入申請檔）套 {0} {1}… 佔位，查不到鍵就回 key 本身（與 i18n 服務行為一致） */
+const zhTranslate: WorldWarTranslate = (key, ...args) => (ZH_TW[key] ?? PENDING_ZH_TW[key] ?? key).replace(/\{(\d+)\}/g, (_, i: string) => String(args[Number(i)]));
 
 /** 只回 key 與參數，方便斷言呼叫的是哪一句 */
 const keyTranslate: WorldWarTranslate = (key, ...args) => [key, ...args].join('|');
