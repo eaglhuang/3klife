@@ -63,7 +63,7 @@ export function createDailyJadeSourcesSuite(): TestSuite {
     suite.test('金額放資料檔：登入 50、連登滿週 175，都入 gems，與 daily-jade.json 一致', () => {
         const byId: Record<string, { id: string; amount: number }> = {};
         for (const b of rewardConfig.bundles) {
-            if (b.id.startsWith('BUNDLE_DAILY_JADE_')) byId[b.id] = b.effects[0] as { id: string; amount: number };
+            if (b.id.startsWith('BUNDLE_DAILY_JADE_')) byId[b.id] = b.effects[0] as unknown as { id: string; amount: number };
         }
         assert.equals('gems', byId[DAILY_JADE_CONFIG.login.bundleId].id);
         assert.equals('gems', byId[DAILY_JADE_CONFIG.streak.bundleId].id);
@@ -75,8 +75,8 @@ export function createDailyJadeSourcesSuite(): TestSuite {
         assert.equals(100, dailyJadeJson.outingFirst.amount);
         assert.equals(100, DAILY_JADE_CONFIG.outingFirst.amount);
         const outing = rewardConfig.bundles.find((b) => b.id === DAILY_JADE_CONFIG.outingFirst.bundleId)!;
-        assert.equals('gems', (outing.effects[0] as { id: string }).id);
-        assert.equals(100, (outing.effects[0] as { amount: number }).amount);
+        assert.equals('gems', (outing.effects[0] as unknown as { id: string }).id);
+        assert.equals(100, (outing.effects[0] as unknown as { amount: number }).amount);
     });
 
     suite.test('純函式：每天一份登入；整週再加一份；0 天或關閉不發；鍵含日期', () => {
