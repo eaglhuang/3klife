@@ -13,6 +13,7 @@
     { "key": "battle.intent.short.advanced", "zhTW": "敵情：可能走{0}（把握不低）", "screen": "battle", "maxWidth": 28, "note": "同上" },
     { "key": "battle.intent.short.basic", "zhTW": "敵情：可能走{0}（只是猜測）", "screen": "battle", "maxWidth": 28, "note": "同上" },
     { "key": "battle.intent.short.none", "zhTW": "敵情：可能不增兵", "screen": "battle", "maxWidth": 28, "note": "同上" },
-    { "key": "battle.intent.short.blind", "zhTW": "敵情：看不透", "screen": "battle", "maxWidth": 28, "note": "同上" }
+    { "key": "battle.intent.short.blind", "zhTW": "敵情：看不透", "screen": "battle", "maxWidth": 28, "note": "同上" },
+    { "key": "item.name.mentorTickets", "zhTW": "連線券", "screen": "battle", "maxWidth": 8, "note": "勝利結算戰利品格：第一場仗送的連線券" }
   ]
 }

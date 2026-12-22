@@ -98,7 +98,7 @@ import { recordNewbornFamilyArts } from '../systems/LineageBirthArtWiring';
 import type { AcademyStateSnapshot } from '../systems/nurture/AcademyTypes';
 import { calculatePrestigeGain, clanPrestigeTierOf } from '../systems/GenerationalLegacy';
 import { clanPrestigeBenefitOf } from '../systems/MvpLoopController';
-import { ITEM_VITALITY_PILL } from '../systems/ItemDef';
+import { ITEM_QUICK_RESOLVE_WRIT, ITEM_VITALITY_PILL } from '../systems/ItemDef';
 import { createEmptyMercenaryBundle, normalizeMercenaryBundle, serializeMercenaryBundle, type MercenarySaveBundle } from '../systems/MercenarySaveModel';
 import { clampBondPoints } from '../systems/MercenaryOath';
 import { bondMercenaryToRoster, rarityOfTemplate, statsOfTemplate, type RosterBondResult } from '../systems/MercenaryRoster';
@@ -844,6 +844,10 @@ export interface BattleRecordResult extends BattleSettlement {
     sortieLossApplied?: { wounded: number; killed: number };
     /** 這場戰鬥發的「第一場仗」連線券張數（PROG-2-12389）；只有第一次完成戰鬥才有，結算畫面據此顯示提示 */
     firstBattleTickets?: number;
+    /** 這場戰鬥實際入帳的軍令狀張數（季首勝、Boss 首勝、守城勝）；沒有新發就省略 */
+    quickResolveWrits?: number;
+    /** 這場單挑獲勝入帳的名聲（武將 id → 名聲）；沒有就省略 */
+    duelFame?: Readonly<Record<string, number>>;
 }
 
 /** 心智台詞引用任務牆用的短名（PROG-2-9146） */
@@ -4115,8 +4119,9 @@ export class GameSession implements AcademyRecordPort {
      * 軍令狀免費來源（PROG-2-9709）：Boss 關首勝 ×1、年終守城勝 ×2、每季第一場戰鬥勝利 ×1，經 reward.claim 入帳。
      * grantKey 冪等（同關／同年／同季重送不重領），所以每場勝利都呼叫；沒綁 API 就不發，失敗只記警告、不擋戰後結算。
      */
-    private async _claimQuickResolveWrits(result: BattleResult, options: RecordBattleOptions): Promise<void> {
+    private async _claimQuickResolveWrits(result: BattleResult, options: RecordBattleOptions): Promise<number> {
         const clock = this._clock.state;
+        const before = itemCount(this._inventory, ITEM_QUICK_RESOLVE_WRIT);
         await this._claimSupportTickets(quickResolveWritClaimsFor({
             result,
             stageId: options.stageId,
@@ -4125,6 +4130,8 @@ export class GameSession implements AcademyRecordPort {
             year: clock.currentYear,
             season: clock.currentSeason,
         }));
+        // 重送已領過的不會入帳，所以用庫存差額當實際張數
+        return Math.max(0, itemCount(this._inventory, ITEM_QUICK_RESOLVE_WRIT) - before);
     }
 
     /**
@@ -9787,7 +9794,7 @@ export class GameSession implements AcademyRecordPort {
             });
         }
         await this._claimMilestoneNotes(settlement.entries);
-        await this._claimQuickResolveWrits(result, options);
+        const quickResolveWrits = await this._claimQuickResolveWrits(result, options);
         // 第一次完成戰鬥（勝負平皆算）送連線券 5 張，與開局錢包湊成一次十連（PROG-2-12389）
         const firstBattleTickets = result === 'player-win' || result === 'enemy-win' || result === 'draw' ? await this._claimFirstBattleTickets() : 0;
         if (settlement.entries.length === 0) {
@@ -9802,7 +9809,7 @@ export class GameSession implements AcademyRecordPort {
             const early = this._applySortieCost(result, options);
             const earlyAftermath = early.outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(early.outcomeKind, early.lostTroopsApplied, options.defense, early.sortieLoss, options.victoryGrant) : undefined;
             if ((earlyAftermath || early.sortieCost) && this._autoSave && this._save) await this.save();
-            return { ...settlement, awakenings: [], captureNotices: [], aftermath: earlyAftermath, aftermathLines: earlyAftermath ? formatAftermathLines(earlyAftermath) : [], ...(firstBattleTickets > 0 ? { firstBattleTickets } : {}), ...(early.sortieCost ? { military: this.military } : {}), ...(early.sortieLossApplied ? { sortieLossApplied: early.sortieLossApplied } : {}) };
+            return { ...settlement, awakenings: [], captureNotices: [], aftermath: earlyAftermath, aftermathLines: earlyAftermath ? formatAftermathLines(earlyAftermath) : [], ...(firstBattleTickets > 0 ? { firstBattleTickets } : {}), ...(quickResolveWrits > 0 ? { quickResolveWrits } : {}), ...(early.sortieCost ? { military: this.military } : {}), ...(early.sortieLossApplied ? { sortieLossApplied: early.sortieLossApplied } : {}) };
         }
         // 戰損一律回扣城市兵源（領地治理系統 2026-04-26 裁定第 2 點）：戰場有出征帳本用帳本，極速決戰用常數表推估
         const { outcomeKind, sortieCost, lostTroopsApplied, sortieLoss, sortieLossApplied } = this._applySortieCost(result, options);
@@ -9877,7 +9884,9 @@ export class GameSession implements AcademyRecordPort {
         const captureHandledIds = new Set((options.generalCaptures ?? [])
             .filter((c) => c.capturedFaction === Faction.Player && c.cause === 'duel-slain')
             .map((c) => c.capturedGeneralId));
-        const duel = applyDuelAftermath(roster, planDuelAftermath(options.duelOutcomes ?? [], new Set(roster.map((g) => g.id)), captureHandledIds));
+        const duelPlan = planDuelAftermath(options.duelOutcomes ?? [], new Set(roster.map((g) => g.id)), captureHandledIds);
+        const duelFame = Object.fromEntries(duelPlan.fame.map(({ generalId, gain }) => [generalId, gain]));
+        const duel = applyDuelAftermath(roster, duelPlan);
         roster = duel.roster;
         duel.promotions.forEach(({ generalId, rank }) => rankPromotions.push({ generalId, rank, title: generalRankTitle(rank) }));
         this._tallyNotices.push(...duel.fameNotices);
@@ -9888,7 +9897,7 @@ export class GameSession implements AcademyRecordPort {
         const captured = this._applyGeneralCaptures(roster, options);
         roster = captured.roster;
 
-        const record: BattleRecordResult = { ...settlement, roster, discovery, awakenings, captureNotices: captured.notices, aftermath, aftermathLines: aftermath ? formatAftermathLines(aftermath) : [], ...(firstBattleTickets > 0 ? { firstBattleTickets } : {}), ...(sortieCost ? { military: this.military } : {}), ...(sortieLossApplied ? { sortieLossApplied } : {}) };
+        const record: BattleRecordResult = { ...settlement, roster, discovery, awakenings, captureNotices: captured.notices, aftermath, aftermathLines: aftermath ? formatAftermathLines(aftermath) : [], ...(firstBattleTickets > 0 ? { firstBattleTickets } : {}), ...(quickResolveWrits > 0 ? { quickResolveWrits } : {}), ...(duelPlan.fame.length > 0 ? { duelFame } : {}), ...(sortieCost ? { military: this.military } : {}), ...(sortieLossApplied ? { sortieLossApplied } : {}) };
         this._roster.replaceAll(roster);
         this._clearLeadIfGone();
         this._settleDeaths(beforeRoster, roster, this._clock.state.totalSeasonsElapsed);

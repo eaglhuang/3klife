@@ -113,7 +113,7 @@ import victoryResultConfigJson from '../../../resources/data/battle-victory-resu
 import { heavyCritHitStopExtraSec, hitVolumeScale } from '../shared/BattleHitFeel';
 import { sfxCueVolume } from '../../core/config/SfxVolumeTable';
 import { computeVictoryRewards, type BattleVictoryResultConfig, type VictoryRewards } from '../../core/systems/BattleVictoryRewards';
-import { lostTroopsRateOf, newBattleRewardSeed, payableRewards, rewardsAsGranted, victoryGrantOf } from '../../core/systems/VictoryRewardGrant';
+import { lostTroopsRateOf, newBattleRewardSeed, payableRewards, rewardsAsGranted, rewardsWithExtras, victoryGrantOf } from '../../core/systems/VictoryRewardGrant';
 import { CAREER_EP_MAX, CAREER_EP_PER_WIN } from '../../core/systems/CareerEp';
 import { nextStepFactsFromDefeat, nextStepFactsFromRewards, resolveNextStepHint, type NextStepFacts } from '../../core/systems/VictoryNextStepHint';
 import { buildVictoryBattleResult } from '../../core/systems/BattleVictoryFacts';
@@ -2450,7 +2450,9 @@ export class BattleUIBridge {
     if (!rewards || rewards !== this._victoryRewards) return;
     const granted = settlement.aftermath ? rewardsAsGranted(rewards, settlement.aftermath) : { rewards, capped: undefined };
     const ep = services().session.roster.find((g) => g.id === this.ctx.pg?.id)?.ep ?? null;
-    const view = this._presentVictory(granted.rewards, ep, granted.capped);
+    const maxSlots = (victoryResultConfigJson as unknown as BattleVictoryResultConfig).loot.maxVisibleSlots;
+    const shown = rewardsWithExtras(granted.rewards, settlement, this.ctx.pg?.id ?? null, maxSlots);
+    const view = this._presentVictory(shown, ep, granted.capped);
     if (view) this.ctx.resultPopup?.updateVictoryView?.(view);
   }
 
@@ -2465,7 +2467,7 @@ export class BattleUIBridge {
       };
       const names = {
         general: (id: string) => (pg && id === pg.id ? pg.name : id),
-        item: (id: string) => resolveItemDisplayName(id, t, itemDefOf(id)?.name),
+        item: (id: string) => resolveItemDisplayName(id, t, itemDefOf(id)?.name ?? (id === 'mentorTickets' ? '連線券' : null)),
       };
       // 沒有功業資料的武將沒有可入帳的成長，經驗列不顯示
       const before = this._careerEpBefore;

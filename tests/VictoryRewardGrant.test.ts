@@ -5,7 +5,7 @@ import { TestSuite, assert } from './TestRunner';
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
 import { computeVictoryRewards, type BattleVictoryResultConfig } from '../assets/scripts/core/systems/BattleVictoryRewards';
 import { buildVictoryBattleResult } from '../assets/scripts/core/systems/BattleVictoryFacts';
-import { lostTroopsRateOf, newBattleRewardSeed, payableRewards, rewardsAsGranted, victoryGrantOf } from '../assets/scripts/core/systems/VictoryRewardGrant';
+import { lostTroopsRateOf, newBattleRewardSeed, payableRewards, rewardsAsGranted, rewardsWithExtras, victoryGrantOf } from '../assets/scripts/core/systems/VictoryRewardGrant';
 import { BASE_RESOURCE_CAPS } from '../assets/scripts/core/systems/ResourceCap';
 import { ITEM_BATTLE_NOTE, ITEM_WOOD } from '../assets/scripts/core/systems/ItemDef';
 import { buildVictoryResultPresentation } from '../assets/scripts/ui/components/VictoryResultPresenter';
@@ -124,6 +124,17 @@ export function createVictoryRewardGrantSuite(): TestSuite {
         assert.equals('ui.result.victory.exp.career:12', view.exp[0].levelText);
         assert.equals('ui.result.victory.exp.career_gain:2', view.exp[0].gainText);
         assert.equals(null, view.exp[0].levelUpText);
+    });
+
+    suite.test('另外入帳的軍令狀、連線券、單挑名聲併進畫面；沒有就原樣', () => {
+        const base = payableRewards(rewardsOf(), { teaching: true, commanderInRoster: true });
+        assert.isTrue(rewardsWithExtras(base, {}, 'lead', 8) === base);
+        const shown = rewardsWithExtras(base, { quickResolveWrits: 1, firstBattleTickets: 5, duelFame: { lead: 15, other: 15 } }, 'lead', 8);
+        assert.equals('mentorTickets:5,ITEM_QUICK_RESOLVE_WRIT:1', shown.loot.map((l) => `${l.id}:${l.qty}`).join(','));
+        assert.equals(base.prestige.fame + 15, shown.prestige.fame);
+        const view = buildVictoryResultPresentation(shown, CONFIG, { general: (i) => i, item: (i) => i }, (k) => k, 'lead');
+        assert.equals(null, view.lootEmptyText);
+        assert.equals(2, rewardsWithExtras({ ...base, loot: Array.from({ length: 8 }, () => shown.loot[0]) }, { quickResolveWrits: 1, firstBattleTickets: 5 }, 'lead', 8).lootOverflow);
     });
 
     return suite;
