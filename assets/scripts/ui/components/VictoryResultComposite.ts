@@ -18,9 +18,13 @@ import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import { planVictoryCelebration, type VictoryConfettiConfig, type VictoryPosePlan } from '../../core/systems/VictoryCelebrationPlan';
 import victoryResultConfigJson from '../../../resources/data/battle-victory-result.json';
 import { VictoryConfettiPool } from './VictoryConfettiPool';
+import { applyAvatarKeepRatio } from './AvatarContain';
 import { writeNextStepLine } from './ResultNextStepLine';
 
 const { ccclass } = _decorator;
+
+/** HeroAvatar 框寬佔 heroPoseSlot 寬的比例（result-popup-victory.json：width 90%） */
+const HERO_AVATAR_WIDTH_RATIO = 0.9;
 
 /** 結算窗 screen id（對應 ui-spec/screens/result-popup-victory-screen.json） */
 export const VICTORY_RESULT_SCREEN_ID = 'result-popup-victory-screen';
@@ -68,6 +72,8 @@ export class VictoryResultComposite extends CompositePanel {
     private _handlers: VictoryResultHandlers = {};
     /** 頭像載入序號：舊的非同步載入回來時不覆蓋新結果 */
     private _avatarSeq = 0;
+    /** 目前主將立繪的圖（轉向重排時用來重算比例） */
+    private _heroFrame: SpriteFrame | null = null;
     /** 經驗區標題原文（掛載時的 i18n 結果）；「另有 N 位」附加在它後面，不累加 */
     private _expTitle = '';
     /** 各戰利品格外框目前畫的稀有度（沒變就不重畫） */
@@ -430,12 +436,27 @@ export class VictoryResultComposite extends CompositePanel {
         if (!sprite) return;
         if (!generalId) {
             sprite.spriteFrame = null;
+            this._heroFrame = null;
             return;
         }
         loadGeneralAvatar(generalId)
             .then((frame: SpriteFrame | null) => {
-                if (seq === this._avatarSeq && sprite.isValid && frame) sprite.spriteFrame = frame;
+                if (seq !== this._avatarSeq || !sprite.isValid || !frame) return;
+                this._heroFrame = frame;
+                this.refitHeroAvatar();
             })
             .catch(() => undefined);
+    }
+
+    /**
+     * 主將立繪依「框當下的尺寸」等比重算（轉向重排時由 ResultPopupComposite 呼叫）。
+     * 框 = heroPoseSlot 寬 × HERO_AVATAR_WIDTH_RATIO、高 100%，對應 result-popup-victory.json 的 HeroAvatar 90%／100%。
+     */
+    refitHeroAvatar(): void {
+        const sprite = this._binder?.getSprite('heroAvatar') ?? null;
+        const slot = this._binder?.getNode('heroPoseSlot')?.getComponent(UITransform);
+        if (!sprite || !slot || !this._heroFrame || !sprite.isValid) return;
+        const box = { w: slot.contentSize.width * HERO_AVATAR_WIDTH_RATIO, h: slot.contentSize.height };
+        applyAvatarKeepRatio(sprite, this._heroFrame, box);
     }
 }

@@ -1,7 +1,8 @@
 /**
  * LifeCityQHeadModel — 城市地圖上的 Q 頭小人行為（純邏輯，不依賴 cc）
  *
- * 小人沿分區地圖（data/life-market-map.json）的道路逛店：挑一家、走最短路、在店前停 4～9 秒、偶爾說一句（節奏沿用 prototypes/life-proto）。
+ * 小人沿地圖道路逛店（全城圖用 data/life-city-qhead-roads.json，市井區街區圖用 data/life-market-map.json）：
+ * 挑一家、走最短路、在店前停 4～9 秒、偶爾說一句（節奏沿用 prototypes/life-proto）。
  * 玩家可以戳、連戳、抓起、晃動、丟放。
  *  - 座標：地圖左下為原點、向右向上為正，單位是畫面像素；資料裡的座標是地圖寬高的 0~1。
  *  - 距離與速度都以「頭寬」為單位，換橫式直式或螢幕大小時手感相同。
@@ -20,7 +21,7 @@ export interface CityRoads {
     readonly nodes: Readonly<Record<string, CityPoint>>;
     readonly edges: readonly (readonly [string, string])[];
     readonly buildings: readonly CityBuilding[];
-    /** 招牌：左、下、右、上；小人會讓開，臉和名牌不躲在招牌後面 */
+    /** 招牌：左、下、右、上。有給才會互相讓位並避開招牌（街區圖）；沒給就貼著路走（全城圖） */
     readonly signs?: readonly (readonly [number, number, number, number])[];
 }
 /** 兩人互動或撞上後的一種結局：a＝主動方，b＝另一方 */
@@ -220,6 +221,7 @@ export class LifeCityQHeadModel {
 
     /** 靠太近的人互相讓開、也避開招牌，頭和名牌都不疊；只改畫面位置，走路路線不變 */
     private makeRoom(dt: number): void {
+        if (!this.roads.signs) return;
         const h = this.head;
         const list = this.agents.filter((a) => a.state !== 'held' && a.state !== 'fly' && a.state !== 'chase' && a.state !== 'inside');
         const back = Math.min(1, dt) * LANE_BACK * h;

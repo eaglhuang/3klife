@@ -3,7 +3,7 @@
  * LifeVenueFill — 進店補位挑人（純函式，不依賴 cc）
  *
  * 規則：
- *  - 進店那一刻才補：店內已有 n 位全身小人（n < 2）就補 2-n 位；已有 2 位以上不補。
+ *  - 進店那一刻才補：店內已有 n 位全身小人（n < 3）就補 3-n 位；已有 3 位以上不補。湊不到就少補。
  *  - 候選：有本人全身圖、不在大街、不在店裡、不被玩家指派到別家店、同時段沒被別家店先補走。
  *  - 排序：喜歡這家店（scoreScenes 分數）高者優先，再比好感，再用穩定雜湊（季＋時段＋店 id＋武將 id）決定。不用亂數。
  *  - 打烊的店（時段不在 openSlots）不補。
@@ -17,7 +17,7 @@ import { seasonOfQuarter, slotOfSeq } from '../../core/life/LifeClock';
 import type { LifeData, LifeFaction } from '../../core/life/types';
 
 /** 店內至少要有幾位全身小人 */
-export const VENUE_FILL_MIN = 2;
+export const VENUE_FILL_MIN = 3;
 
 export interface VenueFillCandidate {
     /** 生活層武將 id（底線） */

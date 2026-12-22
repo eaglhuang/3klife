@@ -2,7 +2,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
-import { bodiesCrowded, encounterSpot, fillStreetIds, pickFigureAt, progressChipLayout, spreadStreetPeople, STREET_PASSERBY_READY, streetBodyWidth, streetFigureHeight } from '../assets/scripts/ui/life/LifeStreetFigure';
+import { bodiesCrowded, fillStreetIds, pickFigureAt, progressChipLayout, spreadStreetPeople, STREET_PASSERBY_READY, streetBodyWidth, streetFigureHeight } from '../assets/scripts/ui/life/LifeStreetFigure';
 import { layoutStreet, type Rect, type StreetConfig, type StreetLayout } from '../assets/scripts/ui/life/LifeStreetModel';
 import { LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP, portraitStreetWidth, squeezeToWalkBand } from '../assets/scripts/ui/life/LifeStreetPortrait';
 import { pickPortraitPath } from '../assets/scripts/ui/life/LifeActorHead';
@@ -147,26 +147,6 @@ export function createLifeStreetFigureSuite(): TestSuite {
         }
     });
 
-    suite.test('奇遇人物：找到不與任何人重疊的空位，頭上名牌與驚嘆號不超過頂欄', () => {
-        const w = 1688;
-        const h = 780;
-        const L = streetOf(w, h);
-        const spots = spreadStreetPeople(peopleOf(7), L, h);
-        const bodies = Object.keys(spots).map((k) => ({ x: spots[k].x, y: spots[k].y, h: streetFigureHeight(h, false, spots[k].y) }));
-        const stackH = 60;
-        const topLimit = h / 2 - h * 0.13;
-        const spot = encounterSpot({ viewW: w, viewH: h, portrait: false, panX: 0, ground: L.ground, bodies, stackW: 70, stackH, topLimit });
-        assert.isTrue(spot !== null);
-        if (spot) {
-            assert.isTrue(spot.y + spot.h + stackH <= topLimit);
-            for (const b of bodies) {
-                assert.isTrue(!bodiesCrowded(
-                    { x: spot.x, y: spot.y, h: spot.h + stackH, w: Math.max(streetBodyWidth(h, false, spot.y), 70) },
-                    { x: b.x, y: b.y, h: b.h, w: streetBodyWidth(h, false, b.y) },
-                ));
-            }
-        }
-    });
 
     suite.test('大街補位：街上不到 5 人時從有全身圖的候選補到 5 人（不超過 max），沒圖的不補', () => {
         const cands = [{ id: 'a', hasFigure: false }, { id: 'b', hasFigure: true }, { id: 'c', hasFigure: true }, { id: 'd', hasFigure: true }, { id: 'e', hasFigure: true }, { id: 'f', hasFigure: true }];

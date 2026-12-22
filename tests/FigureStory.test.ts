@@ -2,7 +2,7 @@
 import { assert, TestSuite } from './TestRunner';
 import { checkUxScreen, UX_TEST_SIZES, type UxTestSize } from './coreux/uxScreenCheck';
 import { figureStoryScreen, storyFreeRect, storyPeopleShown, type FigureStoryPerson, type FigureStoryView } from '../assets/scripts/ui/coreux/FigureStoryLayout';
-import { UX_LINE, UX_MIN, type UxItem, type UxRect } from '../assets/scripts/ui/coreux/UxDraw';
+import { UX_LINE, UX_MIN, uxTextRaster, UX_TEXT_RASTER_MAX, type UxItem, type UxRect } from '../assets/scripts/ui/coreux/UxDraw';
 
 const NAMES = ['典韋', '甘寧', '張飛', '張郃', '夏侯惇之少主', '曹操', '步練師', '周瑜'];
 const people = NAMES.slice(0, 7).map((name, i) => ({ id: `p${i}`, headId: 'zhang-fei', name }));
@@ -17,6 +17,11 @@ const STORY_SIZES: readonly UxTestSize[] = [
     ...UX_TEST_SIZES,
     { w: 768, h: 1024, insets: { left: 0, right: 0, top: 24, bottom: 20 } },
     { w: 1024, h: 768, insets: { left: 24, right: 24, top: 0, bottom: 0 } },
+];
+
+/** 直式實機尺寸：390x844、360x800（含瀏海） */
+const PORTRAIT_SIZES: readonly UxTestSize[] = [
+    { w: 390, h: 844 }, { w: 360, h: 800, insets: { left: 0, right: 0, top: 47, bottom: 34 } },
 ];
 
 type Btn = Extract<UxItem, { k: 'button' }>;
@@ -222,6 +227,73 @@ export function createFigureStorySuite(): TestSuite {
             }
         }
         assert.equals('', errs.slice(0, 5).join(' | '));
+    });
+    suite.test('直式對話框高度貼合內容：一句話、兩個選項加離開，占畫面高 28～32%；頭像與名牌跟著上緣', () => {
+        const errs: string[] = [];
+        for (const s of PORTRAIT_SIZES) {
+            const v = view({ line: '大哥，茶涼了，我再去換一壺。', actions: ['做事', '搭話'], note: undefined });
+            const { frame: f, items } = figureStoryScreen(s.w, s.h, v, s.insets);
+            const panel = items.find((d): d is Box => d.k === 'box' && d.style === 'panel')!;
+            const tag = items.find((d): d is Box => d.k === 'box' && d.style === 'tag')!;
+            const ratio = panel.h / f.h;
+            if (ratio < 0.27 || ratio > 0.33) errs.push(`${s.w}x${s.h} 對話框占比 ${ratio.toFixed(3)}`);
+            if (panel.y + panel.h > f.safe.y + f.safe.h - 10) errs.push(`${s.w}x${s.h} 對話框沒貼在底部安全區上方`);
+            const speaker = items.find((d): d is Btn => d.k === 'button' && d.name.startsWith('BtnStoryWho') && d.style === 'rowOn');
+            if (!speaker || Math.abs(speaker.y + speaker.h - (tag.y - 8)) > 0.5) errs.push(`${s.w}x${s.h} 說話者頭像沒貼在名牌上方`);
+        }
+        assert.equals('', errs.slice(0, 5).join(' | '));
+    });
+    suite.test('直式長句不溢出：四行台詞加三個選項加離開、有小字，對話框長高但台詞不蓋到按鈕、不出安全區', () => {
+        const errs: string[] = [];
+        const long = '大哥你來得正好，這把長矛我從昨天磨到現在，刃口總算有點樣子了，只是淬火的火候還拿不準，你幫我看看要再燒多久才好，順便也幫我把旁邊那批鐵料搬到後院去，不然明天早上的訂單會來不及交。';
+        for (const s of [...PORTRAIT_SIZES, { w: 1080, h: 2337 }]) {
+            const v = view({ line: long, actions: ['做事', '搭話', '送禮'], note: '交情 60　還差 40 就可以提親' });
+            const { frame: f, items } = figureStoryScreen(s.w, s.h, v, s.insets);
+            const at = `${s.w}x${s.h} 長句`;
+            errs.push(...checkUxScreen(s, f, items).map((e) => `${at} ${e}`));
+            const line = items.find((d): d is Txt => d.k === 'text' && d.text === long)!;
+            const btns = items.filter((d): d is Btn => d.k === 'button' && (d.name.startsWith('BtnStoryAction') || d.name === 'BtnStoryLeave'));
+            const top = Math.min(...btns.map((b) => b.y));
+            if (line.y + line.h > top - 4) errs.push(`${at} 台詞蓋到按鈕`);
+            const panel = items.find((d): d is Box => d.k === 'box' && d.style === 'panel')!;
+            if (!inside(panel, f.safe)) errs.push(`${at} 對話框出安全區`);
+            const header = items.find((d): d is Box => d.k === 'box' && d.style === 'header')!;
+            const tiles = items.filter((d): d is Btn => d.k === 'button' && d.name.startsWith('BtnStoryWho'));
+            for (const t of tiles) if (t.y < header.y + header.h) errs.push(`${at} 頭像蓋到標題列`);
+        }
+        assert.equals('', errs.slice(0, 5).join(' | '));
+    });
+    suite.test('直式按鈕不重疊、實際至少 44 css px（含 360x800 瀏海）', () => {
+        const errs: string[] = [];
+        for (const s of [...PORTRAIT_SIZES, { w: 1080, h: 2337 }]) for (let a = 0; a <= 3; a++) {
+            const v = view({ actions: ['做事', '搭話', '送禮'].slice(0, a) });
+            const { frame: f, items } = figureStoryScreen(s.w, s.h, v, s.insets);
+            const btns = items.filter((d): d is Btn => d.k === 'button' && !d.name.startsWith('BtnStoryWho'));
+            for (const b of btns) if (Math.min(b.w, b.h) * f.scale < 44 - 0.05) errs.push(`${s.w}x${s.h} 按鈕 ${b.name} 只有 ${(b.h * f.scale).toFixed(1)} css px`);
+            btns.forEach((b, i) => btns.slice(i + 1).forEach((c) => { if (hit(b, c)) errs.push(`${s.w}x${s.h} 按鈕重疊 ${b.name}｜${c.name}`); }));
+        }
+        assert.equals('', errs.slice(0, 5).join(' | '));
+    });
+    suite.test('長句的對話框高度隨行數增加（不是固定高），且仍在畫面內', () => {
+        const short = figureStoryScreen(390, 844, view({ line: '好。', actions: ['做事', '搭話'] })).items.find((d) => d.k === 'box' && d.style === 'panel')!;
+        const longLine = '大哥你來得正好，這把長矛我從昨天磨到現在，刃口總算有點樣子了，只是淬火的火候還拿不準，你幫我看看要再燒多久才好，順便也幫我把旁邊那批鐵料搬到後院去，不然明天早上的訂單會來不及交。';
+        const tall = figureStoryScreen(390, 844, view({ line: longLine, actions: ['做事', '搭話', '送禮'] })).items.find((d) => d.k === 'box' && d.style === 'panel')!;
+        assert.isTrue(tall.h > short.h, '長句應長高');
+        assert.isTrue(tall.y >= 0, '對話框不出畫面上緣');
+    });
+    suite.test('文字點陣倍率：字以實際像素產生（倍率＝scale，上限 3），版面邏輯尺寸不變', () => {
+        assert.equals(UX_TEXT_RASTER_MAX, 3);
+        assert.isTrue(Math.abs(uxTextRaster(2.769) - 2.769) < 1e-9, '1080 寬直式應以 2.769 倍產生');
+        assert.equals(3, uxTextRaster(3.25), '超過上限要封頂');
+        assert.equals(1, uxTextRaster(1));
+        assert.equals(1, uxTextRaster(0.5), '縮小顯示不低於 1（維持現行字級）');
+        assert.equals(1, uxTextRaster(0.92));
+        for (const s of [0.5, 0.92, 1, 1.46, 2.769, 3.25]) {
+            // 點陣倍率 k＝min(scale, 3)；字級×k 再乘節點 1/k，就回到邏輯字級（版面不變）
+            const k = uxTextRaster(s);
+            assert.isTrue(Math.abs(k - Math.min(Math.max(s, 1), 3)) < 1e-9, `scale ${s} 倍率 ${k}`);
+            assert.isTrue(Math.abs(17 * k * (1 / k) - 17) < 1e-9);
+        }
     });
     return suite;
 }

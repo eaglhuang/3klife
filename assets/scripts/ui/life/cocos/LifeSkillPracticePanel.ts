@@ -13,7 +13,7 @@
  *    節奏與成敗門檻由 life-skill-practice-mini.json 的 timing 區塊提供，台詞與存檔都以 skillId 為鍵。
  */
 import { withPlayFallback } from '../../../core/life/skillplay/SkillPlayZhFallback';
-import { _decorator, Color, Component, Graphics, Label, Node, Sprite, SpriteFrame, Texture2D, UITransform, resources } from 'cc';
+import { _decorator, Color, Component, EventTouch, Graphics, Label, Node, Sprite, SpriteFrame, Texture2D, UITransform, resources } from 'cc';
 import { HOWTO_KEYS, howToLines, markHowToSeen, shouldAutoShowHowTo } from '../LifeHowTo';
 import type { HintStorage } from '../LifeFirstVisitHint';
 import { howToTr, makeHowToHelpButton, openHowToCard } from './LifeHowToCard';
@@ -44,10 +44,16 @@ import { PRACTICE_QUOTA_CFG, practiceLimitOf } from '../../../core/life/LifeSkil
 import { DEFAULT_LIFE_SKILLS, findLifeSkillDef } from '../../../core/life/LifeSkills';
 import { buildHighPerkRows } from '../LifeSkillPresenter';
 import { drawShape } from './SkillPlayShapes';
-import { fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
+import { fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor, dropUnusedTexture } from './LifeUiKit';
 import { centeredPanel } from '../LifePortraitLayout';
 import type { Translate } from './LifePanelView';
 import type { LifeSkillLineKind } from '../../../core/dialogue/LifeSkillLineService';
+import {
+    PRACTICE_CLOSE_START_MIN_W_CSS, PRACTICE_TEXT_MIN_CSS, PRACTICE_TOUCH_MIN_CSS,
+    practiceChromeRects, practiceCssToDesign, practiceExpand, practiceRowAboveFits, practiceStageFit, practiceUnit,
+} from '../LifeSkillPracticeFit';
+import type { PracticeChrome, PracticeRect } from '../LifeSkillPracticeFit';
+import { uxFitText } from '../../coreux/UxDraw';
 
 const C_SCRIM = new Color(0, 0, 0, 150);
 const C_PANEL = new Color(28, 32, 44, 250);
@@ -158,6 +164,7 @@ export class LifeSkillPracticePanel extends Component {
     private quotaLb!: Label;
     private state: PracticeRoundState = newPracticeRound();
     private settled = false;
+    private leaving = false;
     /** 本局是不是「純玩玩」：本季次數用完後照樣能玩，但不加熟練度、不出材料 */
     private casual = false;
     /** 本局專屬玩法的結果（結算時換算成品入我的作品；舊機制為 null） */
@@ -228,9 +235,27 @@ export class LifeSkillPracticePanel extends Component {
     private artFrame: SpriteFrame | null = null;
     private artBadgeLb!: Label;
     /** 目前持有的插圖資源路徑（關閉或換圖時 release） */
-    private artPath = '';
+    private artTex: Texture2D | null = null;
     /** 載入序號：換圖或關閉後，舊的非同步回呼直接丟棄 */
     private artSeq = 0;
+    /** 設計尺寸＝開啟時父節點的尺寸；尺寸變了只縮放舞台（stage），不重建節點、不重開局 */
+    private designW = 0;
+    private designH = 0;
+    private stage!: Node;
+    private scrimNode!: Node;
+    private panelW = 0;
+    private panelH = 0;
+    private panelY = 0;
+    /** 每 CSS px 的畫布單位數（畫布短邊 ÷ 390） */
+    private unit = 1;
+    /** 上方一排最近一次的排版（字級重算用） */
+    private chrome: PracticeChrome | null = null;
+    private fit = { scale: 1, x: 0, y: 0 };
+    private resizeParent: Node | null = null;
+    /** 開局前的關閉鈕（點一下開始之前可離開；覆蓋在 StartTap 之上） */
+    private closeStartBox!: Node;
+    /** 有獨立觸控範圍的鈕：畫面不變，觸控範圍補到至少 44 CSS px */
+    private readonly touchHits: { box: Node; hit: Node }[] = [];
 
     /**
      * 開啟練習面板：掛在 parent 底下、覆蓋整個 parent；關閉即銷毀根節點。
@@ -254,9 +279,20 @@ export class LifeSkillPracticePanel extends Component {
         this.onClose = onClose;
         this.howToStore = opts.storage ?? null;
         this.generalId = opts.generalId;
+        const rootUi = this.node.getComponent(UITransform)!;
+        this.designW = rootUi.width;
+        this.designH = rootUi.height;
+        this.fit = practiceStageFit(this.designW, this.designH, this.designW, this.designH);
+        this.unit = practiceUnit(this.designW, this.designH);
         this.build();
+        this.layoutChrome();
+        const parent = this.node.parent;
+        if (parent) {
+            this.resizeParent = parent;
+            parent.on(Node.EventType.SIZE_CHANGED, this.onParentResize, this);
+        }
         this.showPage('pick');
-        if (opts.game) this.start(opts.game, opts.skillId);
+        if (opts.game) this.startGame(opts.game, opts.skillId);
     }
 
     /** 以父節點尺寸的比例定位：fx/fy 為左下角、fw/fh 為寬高（0～1）。 */
@@ -293,11 +329,21 @@ export class LifeSkillPracticePanel extends Component {
 
     private build(): void {
         const scrim = makeBox(this.node, 'Scrim', C_SCRIM);
+        this.scrimNode = scrim;
         this.place(scrim, 0, 0, 1, 1);
-        scrim.on(Node.EventType.TOUCH_END, () => undefined);
-        const panel = makeBox(this.node, 'Panel', C_PANEL);
-        const rootUi = this.node.getComponent(UITransform)!;
-        const pr = centeredPanel(rootUi.width, rootUi.height, 0.6, 0.64, 1.45);
+        // 遮罩永遠蓋滿並攔住觸控（開始與結束都攔）
+        scrim.on(Node.EventType.TOUCH_START, (e: EventTouch) => { e.propagationStopped = true; });
+        scrim.on(Node.EventType.TOUCH_END, (e: EventTouch) => { e.propagationStopped = true; });
+        this.stage = newUiNode('Stage', this.node);
+        placeBox(this.stage, 0, 0, this.designW, this.designH);
+        this.stage.setScale(this.fit.scale, this.fit.scale, 1);
+        this.stage.setPosition(this.fit.x, this.fit.y, 0);
+        const panel = makeBox(this.stage, 'Panel', C_PANEL);
+        // 直式面板改成接近正方的比例（原 1.45 是橫式比例，直式放不下 44 px 的觸控鈕）
+        const pr = centeredPanel(this.designW, this.designH, 0.6, 0.64, this.designH > this.designW ? 0.8 : 1.45);
+        this.panelW = pr.w;
+        this.panelH = pr.h;
+        this.panelY = pr.y;
         placeBox(panel, pr.x, pr.y, pr.w, pr.h);
 
         this.bubbleBox = makeBox(panel, 'LineBubble', C_BUBBLE);
@@ -307,16 +353,16 @@ export class LifeSkillPracticePanel extends Component {
         this.timerLb = this.text(panel, 'Timer', 0.72, 0.9, 0.24, 0.06, 26, C_SUB);
 
         const pick = this.makePage(panel, 'pick');
-        this.pickSmithLb = this.button(pick, 'PickSmithing', 0.05, 0.6, 0.42, 0.12, C_BTN, () => this.start('smithing')).getChildByName('Text')!.getComponent(Label)!;
-        this.pickFishLb = this.button(pick, 'PickFishing', 0.53, 0.6, 0.42, 0.12, C_BTN, () => this.start('fishing')).getChildByName('Text')!.getComponent(Label)!;
-        this.pickCookLb = this.button(pick, 'PickCooking', 0.05, 0.44, 0.42, 0.12, C_BTN, () => this.start('cooking')).getChildByName('Text')!.getComponent(Label)!;
-        this.pickMedLb = this.button(pick, 'PickMedicine', 0.53, 0.44, 0.42, 0.12, C_BTN, () => this.start('medicine')).getChildByName('Text')!.getComponent(Label)!;
-        this.pickCalliLb = this.button(pick, 'PickCalligraphy', 0.05, 0.28, 0.42, 0.12, C_BTN, () => this.start('calligraphy')).getChildByName('Text')!.getComponent(Label)!;
-        this.pickTeaLb = this.button(pick, 'PickTea', 0.53, 0.28, 0.42, 0.12, C_BTN, () => this.start('tea')).getChildByName('Text')!.getComponent(Label)!;
+        this.pickSmithLb = this.button(pick, 'PickSmithing', 0.05, 0.6, 0.42, 0.12, C_BTN, () => this.startGame('smithing')).getChildByName('Text')!.getComponent(Label)!;
+        this.pickFishLb = this.button(pick, 'PickFishing', 0.53, 0.6, 0.42, 0.12, C_BTN, () => this.startGame('fishing')).getChildByName('Text')!.getComponent(Label)!;
+        this.pickCookLb = this.button(pick, 'PickCooking', 0.05, 0.44, 0.42, 0.12, C_BTN, () => this.startGame('cooking')).getChildByName('Text')!.getComponent(Label)!;
+        this.pickMedLb = this.button(pick, 'PickMedicine', 0.53, 0.44, 0.42, 0.12, C_BTN, () => this.startGame('medicine')).getChildByName('Text')!.getComponent(Label)!;
+        this.pickCalliLb = this.button(pick, 'PickCalligraphy', 0.05, 0.28, 0.42, 0.12, C_BTN, () => this.startGame('calligraphy')).getChildByName('Text')!.getComponent(Label)!;
+        this.pickTeaLb = this.button(pick, 'PickTea', 0.53, 0.28, 0.42, 0.12, C_BTN, () => this.startGame('tea')).getChildByName('Text')!.getComponent(Label)!;
         // 採買放在第 5 列左側；關閉鈕與配額字移到下方讓出位置（版面未實機驗）
-        this.pickPackLb = this.button(pick, 'PickPack', 0.05, 0.08, 0.42, 0.09, C_BTN, () => this.start('pack')).getChildByName('Text')!.getComponent(Label)!;
+        this.pickPackLb = this.button(pick, 'PickPack', 0.05, 0.08, 0.42, 0.09, C_BTN, () => this.startGame('pack')).getChildByName('Text')!.getComponent(Label)!;
         this.quotaLb = this.text(pick, 'Quota', 0.1, 0.19, 0.8, 0.06, 24, C_SUB);
-        this.closeLbs.push(this.button(pick, 'CloseA', 0.53, 0.08, 0.42, 0.09, C_CLOSE, () => this.onClose()).getChildByName('Text')!.getComponent(Label)!);
+        this.closeLbs.push(this.touchButton(pick, 'CloseA', 0.53, 0.08, 0.42, 0.09, C_CLOSE, () => this.leave()));
 
         const play = this.makePage(panel, 'playing');
         this.hintLb = this.text(play, 'Hint', 0.05, 0.76, 0.9, 0.08, 24, C_SUB);
@@ -325,6 +371,13 @@ export class LifeSkillPracticePanel extends Component {
         this.place(this.howToBtn, 0.86, 0.82, 0.1, 0.09);
         const helpUi = this.howToBtn.getComponent(UITransform)!;
         fitLabel(this.howToBtn.getChildByName('Text')!.getComponent(Label)!, helpUi.width, helpUi.height);
+        // 開局前的關閉鈕：放在玩法區外（上方一排），點一下開始之前可直接離開
+        this.closeStartBox = makeBox(play, 'CloseStart', C_CLOSE);
+        const csLb = makeLabel(this.closeStartBox, 'Text', 28, C_TEXT);
+        this.closeLbs.push(csLb);
+        this.closeStartBox.on(Node.EventType.TOUCH_START, (e: EventTouch) => { e.propagationStopped = true; });
+        this.closeStartBox.on(Node.EventType.TOUCH_END, (e: EventTouch) => { e.propagationStopped = true; this.leave(); });
+        this.closeStartBox.active = false;
         this.heatTrack = makeBox(play, 'HeatTrack', C_TRACK);
         this.place(this.heatTrack, 0.1, 0.5, 0.8, 0.07);
         this.heatHot = makeBox(this.heatTrack, 'HeatHot', C_HOT);
@@ -383,7 +436,70 @@ export class LifeSkillPracticePanel extends Component {
         this.againBtn = this.button(result, 'Again', 0.05, 0.02, 0.4, 0.1, C_BTN, () => this.playAgain());
         this.againLb = this.againBtn.getChildByName('Text')!.getComponent(Label)!;
         this.againBtn.active = false;
-        this.closeLbs.push(this.button(result, 'CloseB', 0.55, 0.02, 0.4, 0.1, C_CLOSE, () => this.onClose()).getChildByName('Text')!.getComponent(Label)!);
+        this.closeLbs.push(this.touchButton(result, 'CloseB', 0.55, 0.02, 0.4, 0.1, C_CLOSE, () => this.leave()));
+    }
+
+    /** 關閉鈕（有獨立觸控範圍）：畫面尺寸不變，透明觸控節點補到至少 44 CSS px；回傳文字 Label */
+    private touchButton(parent: Node, name: string, fx: number, fy: number, fw: number, fh: number, color: Color, onTap: () => void): Label {
+        const box = makeBox(parent, name, color);
+        this.place(box, fx, fy, fw, fh);
+        const lb = makeLabel(box, 'Text', 28, C_TEXT);
+        const ui = box.getComponent(UITransform)!;
+        fitLabel(lb, ui.width, ui.height);
+        const hit = newUiNode(`${name}Hit`, parent);
+        hit.on(Node.EventType.TOUCH_START, (e: EventTouch) => { e.propagationStopped = true; });
+        hit.on(Node.EventType.TOUCH_END, (e: EventTouch) => { e.propagationStopped = true; onTap(); });
+        this.touchHits.push({ box, hit });
+        return lb;
+    }
+
+    /**
+     * 面板上方一排與開局前大關閉鈕的位置。換算：CSS px → 設計單位 = css × unit ÷ 舞台縮放。
+     * 觸控至少 44 CSS px；開局前關閉鈕寬至少 96 CSS px、字至少 14 CSS px。
+     * 一排預設在面板內最上緣；會蓋到玩法區且上方放得下時，改放到面板外的上方空白處。
+     */
+    private layoutChrome(): void {
+        const u = this.unit;
+        const sc = this.fit.scale;
+        const touch = practiceCssToDesign(PRACTICE_TOUCH_MIN_CSS, u, sc);
+        const closeW = practiceCssToDesign(PRACTICE_CLOSE_START_MIN_W_CSS, u, sc);
+        const rootH = this.node.getComponent(UITransform)!.height;
+        const allowAbove = practiceRowAboveFits(this.fit, this.panelY + this.panelH, touch, rootH);
+        const r = practiceChromeRects(this.panelW, this.panelH, touch, closeW, allowAbove);
+        this.chrome = r;
+        const put = (n: Node, rc: PracticeRect, lb?: Label): void => {
+            placeBox(n, rc.x, rc.y, rc.w, rc.h);
+            if (lb) fitLabel(lb, rc.w, rc.h);
+        };
+        put(this.titleLb.node, r.title, this.titleLb);
+        put(this.timerLb.node, r.timer, this.timerLb);
+        put(this.howToBtn, r.help);
+        put(this.closeStartBox, r.close);
+        // 開局前關閉鈕的字至少 14 CSS px
+        this.closeStartBox.getChildByName('Text')!.getComponent(Label)!.fontSize = practiceCssToDesign(PRACTICE_TEXT_MIN_CSS, u, sc);
+        for (const t of this.touchHits) {
+            const ui = t.box.getComponent(UITransform)!;
+            const rc = practiceExpand({ x: t.box.position.x, y: t.box.position.y, w: ui.width, h: ui.height }, touch, touch);
+            placeBox(t.hit, rc.x, rc.y, rc.w, rc.h);
+        }
+    }
+
+    /** 父節點尺寸變了（例如直拿轉橫拿）：遮罩蓋滿新畫面，舞台等比縮放置中；局面、計時、次數都不動 */
+    private onParentResize(): void {
+        const parent = this.resizeParent;
+        if (!parent || !this.node.isValid) return;
+        const pui = parent.getComponent(UITransform);
+        if (!pui) return;
+        const w = pui.width;
+        const h = pui.height;
+        this.node.getComponent(UITransform)!.setContentSize(w, h);
+        this.node.setPosition(-w * pui.anchorX, -h * pui.anchorY, 0);
+        this.fit = practiceStageFit(w, h, this.designW, this.designH);
+        this.unit = practiceUnit(w, h);
+        this.stage.setPosition(this.fit.x, this.fit.y, 0);
+        this.stage.setScale(this.fit.scale, this.fit.scale, 1);
+        this.place(this.scrimNode, 0, 0, 1, 1);
+        this.layoutChrome();
     }
 
     /** 結算頁右上角的技能彈出插圖框（圖與文字徽章共用同一區） */
@@ -417,12 +533,13 @@ export class LifeSkillPracticePanel extends Component {
         resources.load(path, Texture2D, (err, tex) => {
             if (err || !tex) { console.warn(`[LifeSkillPractice] 技能插圖載入失敗 ${skillId}: ${err?.message ?? 'no texture'}`); return; }
             if (seq !== this.artSeq || !this.artSprite?.isValid) {
-                resources.release(path, Texture2D);
+                dropUnusedTexture(tex);
                 return;
             }
             const sf = new SpriteFrame();
             sf.texture = tex;
-            this.artPath = path;
+            tex.addRef();
+            this.artTex = tex;
             this.artFrame = sf;
             this.artSprite.spriteFrame = sf;
             this.artSprite.node.active = true;
@@ -433,11 +550,9 @@ export class LifeSkillPracticePanel extends Component {
     private releaseArt(): void {
         this.artSeq++;
         if (this.artSprite?.isValid) this.artSprite.spriteFrame = null;
-        if (this.artPath) {
-            resources.release(this.artPath, Texture2D);
-            this.artPath = '';
-        }
         if (this.artFrame) { this.artFrame.destroy(); this.artFrame = null; }
+        this.artTex?.decRef();
+        this.artTex = null;
     }
 
     private showPage(p: Page): void {
@@ -511,6 +626,8 @@ export class LifeSkillPracticePanel extends Component {
     }
 
     protected onDestroy(): void {
+        this.resizeParent?.off(Node.EventType.SIZE_CHANGED, this.onParentResize, this);
+        this.resizeParent = null;
         this.endPlay();
         this.releaseArt();
         this.leaveLines();
@@ -544,7 +661,8 @@ export class LifeSkillPracticePanel extends Component {
         return missing ? this.t('life.practice.timing.name') : name;
     }
 
-    private start(game: PracticeGameId, skillId?: string): void {
+    /** 不可叫 start：引擎會在第一幀自動呼叫同名函式 */
+    private startGame(game: PracticeGameId, skillId?: string): void {
         // 解析不到技能 id（例如通用按時機沒給 skillId）就不開練習，絕不組出含 undefined 的鍵
         const key = practiceSkillIdOf(game, skillId) ?? (game === 'timing' ? null : SKILL_OF[game]);
         if (!key) return;
@@ -615,6 +733,9 @@ export class LifeSkillPracticePanel extends Component {
         for (const n of [this.heatTrack, this.strikeBtn, this.stopBtn, this.holdBtn, this.progressBox, this.progressLb.node, this.tensionBox, ...this.packBtns, ...this.herbBtns]) n.active = false;
         this.showPage('playing');
         this.playView = new LifeSkillPlayView(this.pages.playing!, [0.03, 0.09, 0.94, 0.56], entry, this.t, Math.random, (r) => this.settlePlay(entry, r));
+        // 關閉鈕要蓋在「點一下開始」覆蓋層（StartTap）之上
+        this.closeStartBox.setSiblingIndex(this.closeStartBox.parent!.children.length - 1);
+        this.closeStartBox.active = true;
     }
 
     /** 結算頁「再來一局」：同一個專屬玩法重開（每日配額用完時結算會顯示額度已滿，不會無限刷） */
@@ -626,6 +747,15 @@ export class LifeSkillPracticePanel extends Component {
         if (this.playView) this.playView.destroy();
         this.playView = null;
         this.playEntry = null;
+    }
+
+    /** 離開（開局前、玩法中、結算頁都可按）：只生效一次；玩法中離開＝不結算（不扣次數、不寫熟練度） */
+    private leave(): void {
+        if (this.leaving) return;
+        this.leaving = true;
+        this.settled = true;
+        this.endPlay();
+        this.onClose();
     }
 
     /** 專屬玩法結束：依玩法回報的成敗與加成，沿用該玩法指定的舊機制經驗結算 */
@@ -697,7 +827,25 @@ export class LifeSkillPracticePanel extends Component {
         this.state = setPracticeHolding(this.state, on);
     }
 
+    /** 標題與計時：字不小於 12 CSS px，放不下才縮到 12 為止；字串每幀都可能變（計時），所以每幀重算 */
+    private fitChromeText(): void {
+        const r = this.chrome;
+        if (!r) return;
+        const min = practiceCssToDesign(12, this.unit, this.fit.scale);
+        const apply = (lb: Label, rc: PracticeRect, max: number): void => {
+            const f = uxFitText(lb.string, rc.w, rc.h, max, min);
+            const size = Math.round(f.size);
+            if (lb.fontSize !== size) lb.fontSize = size;
+            lb.lineHeight = Math.round(size * 1.2);
+        };
+        apply(this.titleLb, r.title, Math.max(34, min));
+        apply(this.timerLb, r.timer, Math.max(26, min));
+    }
+
     public update(dt: number): void {
+        this.fitChromeText();
+        // 玩法中（開局前與進行中）都看得到關閉鈕；結算後由結算頁的關閉鈕離開
+        this.closeStartBox.active = this.page === 'playing' && !this.settled;
         if (this.playView && this.playEntry) {
             if (this.page !== 'playing' || this.settled) return;
             // 玩家第一次操作前倒數不走（派工-1217-1500 #1）

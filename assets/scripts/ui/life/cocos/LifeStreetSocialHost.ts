@@ -323,10 +323,14 @@ export class LifeStreetSocialHost {
         this.bubbles.forEach((b) => { if (b.node.isValid) b.node.destroy(); });
         this.bubbles.clear();
         // 頭像節點會還給池子重用：標記要拆掉
+        // 回大廳時頭像根節點可能已先被銷毀（children 為 null）：先確認有效才查子節點，無效就略過
         this.o.presentLifeIds().forEach((id) => {
             const root = this.o.actorRoot(id);
-            root?.getChildByName(BADGE_NODE)?.destroy();
-            root?.getChildByName(BUBBLE_NODE)?.destroy();
+            if (!root || !root.isValid) return;
+            const badge = root.getChildByName(BADGE_NODE);
+            if (badge && badge.isValid) badge.destroy();
+            const bubble = root.getChildByName(BUBBLE_NODE);
+            if (bubble && bubble.isValid) bubble.destroy();
         });
         if (this.bondPanel && this.bondPanel.isValid) this.bondPanel.destroy();
         this.bondPanel = null;

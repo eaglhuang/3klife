@@ -15,7 +15,13 @@ export class Vec3 {
 export class Color {
     constructor(public r = 255, public g = 255, public b = 255, public a = 255) {}
     declare static WHITE: Color;
-    set(r: number, g: number, b: number, a = 255): this { this.r = r; this.g = g; this.b = b; this.a = a; return this; }
+    set(color: Color): this;
+    set(r: number, g: number, b: number, a?: number): this;
+    set(r: number | Color, g = 0, b = 0, a = 255): this {
+        if (typeof r === 'number') { this.r = r; this.g = g; this.b = b; this.a = a; } else { this.r = r.r; this.g = r.g; this.b = r.b; this.a = r.a; }
+        return this;
+    }
+    clone(): Color { return new Color(this.r, this.g, this.b, this.a); }
     /** 與引擎相同：#RRGGBB 或 #RRGGBBAA */
     fromHEX(hex: string): this {
         const h = hex.replace("#", "");
@@ -121,7 +127,7 @@ export class Node {
     /** 測試用：場景根（mock 不建場景，恆為 null） */
     declare scene: any;
     inverseTransformPoint(out: any, _p: any): any { return out ?? new Vec3(); }
-    static readonly EventType = { NODE_DESTROYED: 'node-destroyed', SIZE_CHANGED: 'size-changed', CHILD_ADDED: 'child-added', ACTIVE_IN_HIERARCHY_CHANGED: 'active-in-hierarchy-changed', TOUCH_START: 'touch-start', TOUCH_CANCEL: 'touch-cancel', TOUCH_END: 'touch-end', MOUSE_UP: 'mouse-up' };
+    static readonly EventType = { NODE_DESTROYED: 'node-destroyed', SIZE_CHANGED: 'size-changed', CHILD_ADDED: 'child-added', ACTIVE_IN_HIERARCHY_CHANGED: 'active-in-hierarchy-changed', TOUCH_START: 'touch-start', TOUCH_MOVE: 'touch-move', TOUCH_CANCEL: 'touch-cancel', TOUCH_END: 'touch-end', MOUSE_UP: 'mouse-up', MOUSE_WHEEL: 'mouse-wheel' };
     public children: Node[] = [];
     get components(): any[] { return this._components; }
     destroyAllChildren(): void { /* mock */ }
@@ -310,6 +316,7 @@ export class Canvas {
 }
 
 export class Graphics {
+    enabled = true;
     declare node: Node;
     declare fillColor: Color;
     declare strokeColor: Color;
@@ -367,7 +374,16 @@ export class Texture2D {
     declare static Filter: any;
     declare static WrapMode: any;
 }
-export class SpriteFrame { [key: string]: any; }
+export class SpriteFrame { declare addRef: () => any; declare decRef: (autoRelease?: boolean) => any; [key: string]: any; }
+/** 文字描邊（組件替身） */
+export class LabelOutline { declare node: Node; color = new Color(); width = 1; enabled = true; }
+/** 輸入框（組件替身，只供型別與事件名稱） */
+export class EditBox {
+    static readonly EventType = { EDITING_DID_BEGAN: 'editing-did-began', EDITING_DID_ENDED: 'editing-did-ended', TEXT_CHANGED: 'text-changed', EDITING_RETURN: 'editing-return' };
+    declare node: Node;
+    string = '';
+    [key: string]: any;
+}
 export class Material { [key: string]: any; }
 export class EffectAsset { [key: string]: any; }
 export class MeshRenderer { [key: string]: any; }
@@ -417,11 +433,20 @@ export class ScrollBar {
 
 // ─── 輸入事件（BattleUIBridge 全域點擊／鍵盤監聽用）────────────────────────────
 export class EventTouch {
+    propagationStopped = false;
+    getID(): number | null { return 0; }
+    getUIStartLocation(): Vec2 { return new Vec2(0, 0); }
     getLocation(): { x: number; y: number } {
         return { x: 0, y: 0 };
     }
+    /** 畫布（設計解析度）座標；測試替身固定回傳原點 */
+    getUILocation(): Vec2 {
+        return new Vec2(0, 0);
+    }
 }
 export class EventMouse {
+    getUILocation(): Vec2 { return new Vec2(0, 0); }
+    getScrollY(): number { return 0; }
     getLocation(): { x: number; y: number } {
         return { x: 0, y: 0 };
     }

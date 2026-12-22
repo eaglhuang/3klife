@@ -22,10 +22,10 @@ export interface UxText extends UxRect {
     align?: 'left' | 'center' | 'right'; valign?: 'top' | 'middle'; bold?: boolean; wrap?: boolean;
 }
 /** 武將大頭；id 空字串畫剪影。bond＝教官羈絆圈級（none 或沒給就不畫圈），圈畫在頭像外側 */
-export interface UxHead extends UxRect { k: 'head'; id: string; faded?: boolean; bond?: BondRingTier; /** 方形金框（劇情頭像欄），不畫圓盤與性別圈 */ square?: boolean }
+export interface UxHead extends UxRect { k: 'head'; id: string; faded?: boolean; bond?: BondRingTier; /** 方形金框（劇情頭像欄），不畫圓盤與性別圈 */ square?: boolean; /** 說話的人大頭：優先用半身像裁頭肩（需同時 square），缺圖才退回頭像 */ bust?: boolean }
 /** 圖片；portrait 疊在背景上（立繪），path 空字串＝只有立繪。framed＝裁在框內並加邊；否則鋪滿全畫面當底。
  *  miss＝圖載入失敗時改畫的紙底與名字（座標與其他項目相同） */
-export interface UxImage extends UxRect { k: 'image'; path: string; bright: number; framed?: boolean; portrait?: UxRect & { id: string; contain?: boolean }; miss?: UxText }
+export interface UxImage extends UxRect { k: 'image'; path: string; bright: number; framed?: boolean; portrait?: UxRect & { id: string; contain?: boolean }; miss?: UxText; /** contain＝整張完整放進框（圖示用）；預設 cover（內景裁中央） */ fit?: 'cover' | 'contain'; /** 點圖時觸發的動作（與同列按鈕同一個 action） */ action?: string }
 /**
  * 學府圖示（心情臉、五維圖示）；group／key 對照 academy-icon-map.json。
  * 圖還沒載入或缺圖時改畫 miss 文字（座標與圖示相同），不報錯、不留空格。
@@ -35,6 +35,8 @@ export interface UxIcon extends UxRect { k: 'icon'; group: UxIconGroup; key: str
 export interface UxButton extends UxRect {
     k: 'button'; name: string; action: string; style: UxButtonStyle;
     label?: string; sub?: string; size?: number; icon?: 'left' | 'right'; disabled?: boolean;
+    /** 標籤可換行（置中，行高 UX_LINE；文字框高度用按鈕內高）；預設 false＝單行，行為不變 */
+    wrap?: boolean;
     /** 第二行（sub）字級；沒給就用畫面預設（直屏 13、橫屏 29） */
     subSize?: number;
 }
@@ -74,6 +76,19 @@ export function uxTextWidth(text: string, size: number): number {
 }
 
 export const UX_LINE = 1.45;
+
+/** 按鈕內側留白（設計單位）：直式 12、橫式 28；畫按鈕字與版面算寬度共用這一份 */
+export const UX_BUTTON_PAD = { portrait: 12, landscape: 28 } as const;
+/** 按鈕標籤可用寬度（扣掉內距）；UxPainter 與版面計算都用這個 */
+export function uxButtonInnerW(w: number, portrait: boolean): number {
+    return w - (portrait ? UX_BUTTON_PAD.portrait : UX_BUTTON_PAD.landscape);
+}
+
+/** 文字點陣倍率：字以「實際像素」產生（字級×倍率），節點再縮回 1/倍率；下限 1（縮小顯示維持現行字級），上限 3 避免貼圖過大 */
+export const UX_TEXT_RASTER_MAX = 3;
+export function uxTextRaster(scale: number): number {
+    return Math.min(Math.max(scale, 1), UX_TEXT_RASTER_MAX);
+}
 
 /** 估算換行後的行數；每行留一個字的空間給標點避頭尾 */
 export function uxLineCount(text: string, size: number, width: number): number {
@@ -133,6 +148,12 @@ export function uxPager(f: UxFrame, out: UxItem[], r: UxRect, page: number, page
     out.push({ k: 'button', name: `${name}Prev`, action: 'page:-1', style: 'dark', icon: 'left', disabled: page <= 0, x: r.x, y: r.y, w: bw, h: r.h });
     out.push({ k: 'text', text: `${page + 1} / ${pages}`, size: f.portrait ? 15 : 32, color: 'cream', align: 'center', x: r.x + bw, y: r.y, w: r.w - bw * 2, h: r.h });
     out.push({ k: 'button', name: `${name}Next`, action: 'page:1', style: 'dark', icon: 'right', disabled: page >= pages - 1, x: r.x + r.w - bw, y: r.y, w: bw, h: r.h });
+}
+
+/** 整張放進框內、置中（不裁切）：回傳圖片要畫的矩形 */
+export function uxContain(box: UxRect, imageW: number, imageH: number): UxRect {
+    const s = Math.min(box.w / imageW, box.h / imageH);
+    return { w: imageW * s, h: imageH * s, x: box.x + (box.w - imageW * s) / 2, y: box.y + (box.h - imageH * s) / 2 };
 }
 
 /** 鋪滿（cover）：回傳圖片要畫的矩形，置中、可能超出 box */

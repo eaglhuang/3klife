@@ -8,7 +8,7 @@
  *  - 路上的小人是 LifeCityQHeadLayer，會自己收走點在小人身上的觸控。
  *  - 圖片直接載貼圖，離開地圖時在 onDestroy 歸還。
  */
-import { _decorator, Color, Component, EventMouse, EventTouch, Graphics, Node, resources, Size, Sprite, SpriteFrame, Texture2D, UITransform, Vec3 } from 'cc';
+import { _decorator, Color, Component, EventMouse, EventTouch, Graphics, Node, resources, Sprite, SpriteFrame, Texture2D, UITransform, Vec3 } from 'cc';
 import mapJson from '../../../../resources/data/life-market-map.json';
 import { clampCam, shopAt, SIGN_FONT, signAt, signBox, startCam, zoomAt } from '../LifeMarketMapModel';
 import type { MapCam, MapSize, MarketMapFile, MarketShop } from '../LifeMarketMapModel';
@@ -185,7 +185,7 @@ export class LifeMarketMapView extends Component {
         n.setPosition(x, y, 0);
         const sp = n.addComponent(Sprite);
         sp.sizeMode = Sprite.SizeMode.CUSTOM;
-        n.getComponent(UITransform)!.setContentSize(new Size(w, h));
+        n.getComponent(UITransform)!.setContentSize(w, h);
         this.sprites.push(sp);
         const path = `${DIR}/${name}/texture`;
         resources.load(path, Texture2D, (err, tex) => {

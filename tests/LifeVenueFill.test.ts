@@ -2,7 +2,7 @@
  * LifeVenueFill.test.ts — 進店補位挑人（PROG-2-12761，生活圈美術方案-1220）
  * 讀真實的 life-scenes.json、life-roster.json、life-schedule-config.json、generals.json 與 chibi 資料夾實際圖檔。
  * 候選來源：buildStreetRoster（家臣＋城裡訪客）；擁有名單＝新帳號起始六將（StarterRosterService）。
- * 鎖住：每家營業中的店 × 四個時段補完至少 2 位；同時段重進結果相同；打烊不補；大街上的人不被選；
+ * 鎖住：每家營業中的店 × 四個時段補完至少 3 位（VENUE_FILL_MIN）；同時段重進結果相同；打烊不補；大街上的人不被選；
  * 一人不在兩店；換時段清快取。
  */
 import { TestSuite, assert } from './TestRunner';
@@ -92,11 +92,11 @@ export function createLifeVenueFillSuite(): TestSuite {
     suite.test('資料：新帳號起始六將、候選來源、有全身圖人數', () => {
         assert.lengthEquals(STARTER_GENERAL_IDS.length, starters);
         assert.isTrue(roster.candidates.length >= 1, '候選名單為空');
-        // 目前新帳號有全身圖的人數（照實記錄；少於每店 2 位時見下方 fill 測試）
+        // 目前新帳號有全身圖的人數（照實記錄；少於每店 3 位時見下方 fill 測試）
         assert.isTrue(figureCands.length >= 1, '起始武將沒有任何全身圖');
     });
 
-    suite.test('每家營業中的店 × 四個時段，進店補完至少 2 位（各店獨立進店）', () => {
+    suite.test('每家營業中的店 × 四個時段，進店補完至少 3 位（各店獨立進店）', () => {
         let checked = 0;
         for (const shopId of SHOP_IDS) {
             for (const slot of FOUR_SLOTS) {
@@ -166,12 +166,14 @@ export function createLifeVenueFillSuite(): TestSuite {
         assert.isTrue(open.length > 0, '沒有營業中的店');
     });
 
-    suite.test('店內已有 n 位：只補 2-n 位，2 位以上不補', () => {
+    suite.test('店內已有 n 位：只補 3-n 位，3 位以上不補', () => {
         const slot = FOUR_SLOTS[0];
         const one = pickVenueFill(inputFor('mkt_teahouse', slot - 1, 1, [figureCands[0].id]));
-        assert.isTrue(one.length <= 1, '已有 1 位時補超過 1 位');
+        assert.isTrue(one.length <= VENUE_FILL_MIN - 1, `已有 1 位時補超過 ${VENUE_FILL_MIN - 1} 位`);
         const two = pickVenueFill(inputFor('mkt_teahouse', slot - 1, 1, ['a', 'b']));
-        assert.lengthEquals(0, two, '已有 2 位仍補人');
+        assert.isTrue(two.length <= 1, '已有 2 位時補超過 1 位');
+        const full = pickVenueFill(inputFor('mkt_teahouse', slot - 1, 1, ['a', 'b', 'c']));
+        assert.lengthEquals(0, full, `已有 ${VENUE_FILL_MIN} 位仍補人`);
     });
 
     suite.test('一人不在兩店：同時段先補 A 店，B 店不再拿到同一人', () => {
@@ -192,7 +194,7 @@ export function createLifeVenueFillSuite(): TestSuite {
         assert.isTrue(Object.keys(cache.byShop).indexOf('mkt_teahouse') < 0, '換時段後舊快取未清');
     });
 
-    suite.test('全店可進驗證：四時段依序進全部可進且營業中的店（不含大街），每次進店當下至少 2 位；重進第一家也至少 2 位', () => {
+    suite.test('全店可進驗證：四時段依序進全部可進且營業中的店（不含大街），每次進店當下至少 3 位；重進第一家也至少 3 位', () => {
         const STREET = 'mkt_street';
         const poolIds = readData<{ ids: string[] }>('life-street-visitor-pool.json').ids;
         const starterIds = starters.map((s) => s.id);
@@ -269,7 +271,7 @@ export function createLifeVenueFillSuite(): TestSuite {
             }
         }
         console.log(`[LifeVenueFill] 可進且營業中的店：${shops.length} 家（不含大街）；進店 ${enters} 次，最少 ${minCount} 位；不足 ${failures.length} 次`);
-        assert.isTrue(failures.length === 0, `不足 2 位：${failures.slice(0, 5).join('；')}`);
+        assert.isTrue(failures.length === 0, `不足 ${VENUE_FILL_MIN} 位：${failures.slice(0, 5).join('；')}`);
     });
 
     return suite;

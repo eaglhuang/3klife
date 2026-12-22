@@ -26,6 +26,8 @@ import { enforceTouchMinDesign } from '../core/TouchTargetMin';
 import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import { planResultReveal, touchButtonHeight } from '../../shared/ResultRevealPlan';
 import { VictoryResultComposite } from './VictoryResultComposite';
+import { applyAvatarKeepRatio } from './AvatarContain';
+import { pickResultFitSize } from './ResultFitSize';
 import { resolveResultLayout, victoryReportText, type VictoryResultPresentation } from './VictoryResultPresenter';
 import { NEXT_STEP_NODE_NAME, writeNextStepLine } from './ResultNextStepLine';
 import { BATTLE_RESULT_SWITCH, battleResultInputOf } from '../coreux/BattleResultWire';
@@ -187,11 +189,20 @@ export class ResultPopupComposite extends CompositePanel {
 
     /** 轉橫／轉直時重排結算窗（直屏轉橫後按鈕列掉出畫面，#第12版修錯 2）；只在窗開著時做 */
     private _onCanvasResize = (): void => {
-        if (this._visible && this.node.isValid) this._refitLayout();
+        if (!this._visible || !this.node.isValid) return;
+        this._refitLayout();
+        // 父層 Popup 的尺寸可能晚一影格才跟上畫布，下一影格再重排一次
+        this.scheduleOnce(() => { if (this._visible && this.node.isValid) this._refitLayout(); }, 0);
     };
 
     /** 版面對齊與按鈕列重排；show 與畫面尺寸變動都會呼叫 */
     private _refitLayout(): void {
+        // 轉向後節點尺寸要跟著重設；只在 show 設一次會沿用直式高度（按鈕列掉到畫面外）。
+        // 尺寸優先取畫布可見尺寸（轉向當下即新值），父層較晚更新時不會拿到舊值（ResultFitSize.ts）。
+        const parentTf = this.node.parent?.getComponent(UITransform)?.contentSize;
+        const fit = pickResultFitSize({ w: view.getVisibleSize().width, h: view.getVisibleSize().height },
+            parentTf ? { w: parentTf.width, h: parentTf.height } : null);
+        this.node.getComponent(UITransform)?.setContentSize(fit.w, fit.h);
         stretchWidgetToParent(this.node.getComponent(Widget) ?? this.node.addComponent(Widget));
         const childWidgets = (this.node as unknown as { getComponentsInChildren?: (ctor: typeof Widget) => Widget[] })
             .getComponentsInChildren?.(Widget) ?? [];
@@ -204,6 +215,8 @@ export class ResultPopupComposite extends CompositePanel {
         const subLayouts = (this.node as unknown as { getComponentsInChildren?: (ctor: typeof Layout) => Layout[] })
             .getComponentsInChildren?.(Layout) ?? [];
         for (const layout of subLayouts) layout.updateLayout?.();
+        // 勝利版面的立繪框隨版面變，依當下框尺寸重算比例
+        this._victoryPanel?.refitHeroAvatar();
         this.node.updateWorldTransform?.();
     }
 
@@ -853,8 +866,8 @@ export class ResultPopupComposite extends CompositePanel {
         if (this._avatarPendingId !== (generalId ?? null) || !sprite.isValid) return;
         this._avatarPendingId = null;
         if (frame) {
-            sprite.spriteFrame = frame;
-            sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+            const holder = this._binder?.getNode('AvatarMask')?.getComponent(UITransform);
+            applyAvatarKeepRatio(sprite, frame, { w: holder?.contentSize.width ?? 156, h: holder?.contentSize.height ?? 156 });
         }
         sprite.enabled = true;
     }

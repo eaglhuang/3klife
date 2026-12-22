@@ -80,7 +80,7 @@ export function createLifeSkillPracticeQuotaSuite(): TestSuite {
 
     suite.test('次數用完走「純玩玩」：面板不再擋住開局，結算前先分流、不寫熟練度', () => {
         const src = fs.readFileSync(path.join(__dirname, '..', 'assets', 'scripts', 'ui', 'life', 'cocos', 'LifeSkillPracticePanel.ts'), 'utf8').replace(/\r\n/g, '\n');
-        const start = src.slice(src.indexOf('private start('), src.indexOf('private startPlay('));
+        const start = src.slice(src.indexOf('private startGame('), src.indexOf('private startPlay('));
         assert.isFalse(/practiceRemaining\([^)]*\) <= 0\) \{\s*this\.showPage\('pick'\)/.test(start), '用完不可再退回選單');
         assert.isTrue(start.includes('this.casual = this.isCasual()'));
         const settle = src.slice(src.indexOf('private settleWith('), src.indexOf('private showCasualResult('));

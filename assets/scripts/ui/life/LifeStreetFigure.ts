@@ -71,49 +71,6 @@ export function bodiesCrowded(a: { x: number; y: number; h: number; w: number },
     return hOv > 0.15 * Math.min(a.w, b.w) && vOv > 0;
 }
 
-export interface EncounterSpotOpts {
-    viewW: number;
-    viewH: number;
-    portrait: boolean;
-    /** 世界層水平位移：畫面座標 = 世界座標 + panX */
-    panX: number;
-    ground: Rect;
-    /** 其他人的身體（世界座標，腳底在 y，身高 h） */
-    bodies: readonly { x: number; y: number; h: number }[];
-    /** 頭頂上方要放的名牌＋驚嘆號：寬與高（畫面單位） */
-    stackW: number;
-    stackH: number;
-    /** 名牌＋驚嘆號的頂不能超過這個高度（畫面中心為 0，通常是頂欄下緣） */
-    topLimit: number;
-}
-
-/**
- * 奇遇人物的落點（畫面中心為原點，腳底 y、身高 h）：挑一個身體與頭上標記都不和任何人重疊的空位。
- * 找不到回 null。奇遇人物沒有自己的全身圖，不借武將的圖。
- */
-export function encounterSpot(o: EncounterSpotOpts): { x: number; y: number; h: number } | null {
-    const fxs = [0.5, 0.3, 0.7, 0.18, 0.82, 0.4, 0.6, 0.1, 0.9];
-    const fys = [0.25, 0.4, 0.12, 0.55, 0.7];
-    const g = o.ground;
-    for (const yf of fys) {
-        const y = g.y + g.h * yf;
-        const h = streetFigureHeight(o.viewH, o.portrait, y);
-        const w = BODY_W_FRAC * h;
-        const stackW = Math.max(w, o.stackW);
-        const top = y + h + o.stackH;
-        if (top > o.topLimit) continue;
-        for (const xf of fxs) {
-            const sx = (xf - 0.5) * o.viewW;
-            if (Math.abs(sx) + stackW / 2 > o.viewW / 2) continue;
-            const wx = sx - o.panX;
-            const me = { x: wx, y, h: top - y, w: stackW };
-            const clash = o.bodies.some((b) => bodiesCrowded(me, { x: b.x, y: b.y, h: b.h, w: streetBodyWidth(o.viewH, o.portrait, b.y) }));
-            if (!clash) return { x: sx, y, h };
-        }
-    }
-    return null;
-}
-
 /**
  * 大街補位（純函式）：街上人數不到 min 時，從「有本人全身圖、目前不在大街」的候選依序補進來，最多補到 max。
  * 候選順序即優先序（呼叫端已依親密度等排好）；沒有全身圖的候選不會進來，人不夠就停在較少的人數，剩下留給店。
@@ -135,6 +92,8 @@ export function fillStreetIds(onStreet: readonly string[], candidates: readonly 
 
 /** 首訪進度小標：字級與頂欄副標同公式（min(w,h)×0.031）；超過寬度就在第一個「　」換成兩行 */
 export const CHIP_TOP_FRAC = 0.122;
+/** 直式頂欄較矮，提示貼著頂欄下緣，下面還要排頭像欄 */
+export const CHIP_TOP_FRAC_PORTRAIT = 0.072;
 export const CHIP_MAX_BOTTOM_FRAC = 0.21;
 
 export interface ProgressChipLayout {
@@ -159,10 +118,11 @@ export function progressChipLayout(text: string, w: number, h: number): Progress
     let lines = [text];
     const sp = text.indexOf('　');
     if (!oneLine && sp >= 0) lines = [text.slice(0, sp), text.slice(sp + 1)];
+    const topFrac = portrait ? CHIP_TOP_FRAC_PORTRAIT : CHIP_TOP_FRAC;
     const chipH = lines.length * lineHeight + pad * 2;
     return {
-        text: lines.join('\n'), fontSize, lineHeight, chipW, chipH, topFrac: CHIP_TOP_FRAC,
-        lineCount: lines.length, fits: CHIP_TOP_FRAC * h + chipH <= CHIP_MAX_BOTTOM_FRAC * h,
+        text: lines.join('\n'), fontSize, lineHeight, chipW, chipH, topFrac,
+        lineCount: lines.length, fits: topFrac * h + chipH <= CHIP_MAX_BOTTOM_FRAC * h,
     };
 }
 

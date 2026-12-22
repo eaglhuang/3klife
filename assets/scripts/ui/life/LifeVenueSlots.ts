@@ -2,6 +2,8 @@
  * LifeVenueSlots — 店內全身小人站位與透視縮放（純函式，不依賴 cc；PROG-2-12531）
  *
  * 資料來自 data/life-venue-slots.json：每店 4～6 個站位（場景底圖 0~1 比例）、近大遠小的縮放區間。
+ *  - 站位順序：前 2 格是近處左右兩側，第 3、4 格是遠處。畫面上最多橫式 4 位、直式 3 位（多的不畫，呼叫端列進頭像欄）。
+ *  - 小人圖水平夾在可見畫面內（左右各留可見寬 3%），見 venueFigureClampLeft。
  *  - 站位 y 越大越靠近鏡頭：縮放線性內插，畫面順序（遮擋）由近到遠繪製，近的蓋住遠的。
  *  - 直式：底圖等比裁切不拉長（venueArtRect），站位用 portrait 區塊的可見畫面座標；大小再乘 portraitBoost。
  *  - 同一批人每次進店分到的站位固定（以 id 排序，不隨機），所以畫面不會跳來跳去。
@@ -18,6 +20,12 @@ export interface VenueBubble { readonly key: string; readonly zh: string }
 
 /** 店內底圖的寬高比（life/scenes 都是 1280×720） */
 export const VENUE_ART_ASPECT = 16 / 9;
+
+/** 店內同時畫出的人數上限：橫式 4、直式 3 */
+export const VENUE_FIGURE_CAP_LANDSCAPE = 4;
+export const VENUE_FIGURE_CAP_PORTRAIT = 3;
+/** 小人圖離可見畫面左右邊的留白，占可見寬的比例 */
+export const VENUE_FIGURE_EDGE_FRAC = 0.03;
 
 /** 底圖擺放矩形（畫面中心為原點）；viewW＝可見畫面寬 */
 export interface VenueArtRect { readonly x: number; readonly y: number; readonly w: number; readonly h: number; readonly viewW: number }
@@ -88,14 +96,28 @@ function portraitSlotsInArt(file: VenueSlotsFile, venueId: string, rect: VenueAr
 }
 
 /**
- * 把店內的人排進站位。ids 以字串排序後依序分配（固定），超過站位數的略過。
- * portrait 為 true 時整體再乘 portraitBoost；另外給 rect（venueArtRect 的結果）才改用直式站位。回傳依 order 由遠到近。
+ * 小人圖水平位置：可見畫面中心為 x=0、寬 viewW，左右各留 viewW×VENUE_FIGURE_EDGE_FRAC。
+ * left＝圖的左緣（已含站位錨點位移）、width＝整張圖寬（含兵器）。圖比可用寬還寬就置中。回傳夾好的左緣。
+ */
+export function venueFigureClampLeft(left: number, width: number, viewW: number): number {
+    const margin = viewW * VENUE_FIGURE_EDGE_FRAC;
+    if (width > viewW - margin * 2) return -width / 2;
+    const lo = -viewW / 2 + margin;
+    const hi = viewW / 2 - margin - width;
+    return left < lo ? lo : left > hi ? hi : left;
+}
+
+/**
+ * 把店內的人排進站位。ids 以字串排序後依序分配（固定），超過站位數或人數上限的略過。
+ * portrait 為 true 時整體再乘 portraitBoost、人數上限 3；否則上限 4。另外給 rect（venueArtRect 的結果）才改用直式站位。
+ * 回傳依 order 由遠到近（order 0 ＝最遠＝y 最小的那位）。
  */
 export function placeVenueFigures(file: VenueSlotsFile, venueId: string, ids: readonly string[], portrait: boolean, rect?: VenueArtRect): PlacedFigure[] {
     const slots = portrait && rect ? portraitSlotsInArt(file, venueId, rect) : venueSlotsOf(file, venueId);
     if (slots.length === 0 || ids.length === 0) return [];
     const sorted = ids.slice().sort();
-    const take = Math.min(sorted.length, slots.length);
+    const cap = portrait ? VENUE_FIGURE_CAP_PORTRAIT : VENUE_FIGURE_CAP_LANDSCAPE;
+    const take = Math.min(sorted.length, slots.length, cap);
     const boost = portrait ? file.portraitBoost : 1;
     const placed: Omit<PlacedFigure, 'order'>[] = [];
     for (let i = 0; i < take; i++) {
