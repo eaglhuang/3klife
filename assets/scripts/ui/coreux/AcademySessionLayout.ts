@@ -8,6 +8,7 @@
 import { uxBackdrop, uxFitText, uxFrame, uxSay, uxTextWidth, type UxFrame, type UxInsets, type UxItem, type UxRect, type UxText } from './UxDraw';
 import type { AcademySessionExtra, AcademySessionPageView, SessionCourseInput, SessionMenuInput, SessionPanelButton, SessionShopInput, SessionWeekState } from './AcademySessionPageModel';
 import { trainingRingTier } from '../../core/systems/nurture/AcademyBondRingTraining';
+import { outingResultOverlay } from './AcademyOutingResultLayout';
 import { ACADEMY_HELP_BUTTON_LABEL } from '../core/AcademyHelpButton';
 
 export const ACADEMY_SESSION_BG = 'life/scenes/edu_academy';
@@ -319,6 +320,8 @@ function sessionFull(f: UxFrame, v: AcademySessionPageView, ex: AcademySessionEx
         out.push({ k: 'button', name: b.name, action: b.action, style: b.style, label: b.label, size: fs + (p ? 0 : -3), disabled: !b.enabled, x: rx + i * (bw + GAP_P), y: bottomY, w: bw, h: btnH });
     });
     if (fx?.help.open) helpOverlay(f, fx.help, out);
+    // 外出結果小視窗畫在最上層：蓋住季事件等面板，點關閉後才輪到它們
+    if (ex.outingResult) outingResultOverlay(f, ex.outingResult, out);
 }
 
 /** 說明面板：蓋住整個修業頁內容區，標題、整段內文（縮字到能放下）、關閉鈕（動作同 ？ 鈕，再按一次收起） */

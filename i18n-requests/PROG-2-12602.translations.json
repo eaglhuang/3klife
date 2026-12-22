@@ -17,7 +17,9 @@
       "ui.academy.outingresult.heading": "外出",
       "ui.academy.outingresult.help": "外出会让心情变好、恢复精力，偶尔还会遇到人或小事件，数字是这次的变化。",
       "ui.academy.outingresult.encounter": "遇见 {0}　好感 {1}",
-      "ui.academy.outingresult.close": "关闭"
+      "ui.academy.outingresult.close": "关闭",
+      "ui.academy.outingresult.mood": "心情",
+      "ui.academy.outingresult.energy": "精力"
     },
     "en": {
       "ui.academy.mood_event.MOOD_BANQUET_TOAST.line": "You raise a cup and chat about the state of the realm; laughter fills the table.",
@@ -34,7 +36,9 @@
       "ui.academy.outingresult.heading": "Outing",
       "ui.academy.outingresult.help": "Going out lifts your mood and restores energy, and you may meet someone or stumble on a small event. Numbers show this time's changes.",
       "ui.academy.outingresult.encounter": "Met {0}  Favor {1}",
-      "ui.academy.outingresult.close": "Close"
+      "ui.academy.outingresult.close": "Close",
+      "ui.academy.outingresult.mood": "Mood",
+      "ui.academy.outingresult.energy": "Energy"
     },
     "ja": {
       "ui.academy.mood_event.MOOD_BANQUET_TOAST.line": "宴席で杯を挙げ天下の情勢を語り合い、笑い声が絶えない。",
@@ -51,7 +55,9 @@
       "ui.academy.outingresult.heading": "外出",
       "ui.academy.outingresult.help": "外出すると気分が上がり、気力も回復します。人や小さな出来事に出会うこともあります。数字は今回の変化です。",
       "ui.academy.outingresult.encounter": "{0}に会った　好感 {1}",
-      "ui.academy.outingresult.close": "閉じる"
+      "ui.academy.outingresult.close": "閉じる",
+      "ui.academy.outingresult.mood": "気分",
+      "ui.academy.outingresult.energy": "気力"
     }
   }
 }

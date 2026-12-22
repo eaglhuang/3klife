@@ -104,10 +104,12 @@ import { fastForwardAcademy, type AcademyFastForwardResult } from './AcademyQaFa
 import { getAcademyCourseCards, getAcademyLastTrainFx, type IAcademyTrainFx } from '../../core/systems/nurture/AcademyCoursePlacement';
 import { stageModel, type StageInput } from './AcademyStageView';
 import { academySessionExtraOf } from './AcademySessionExtra';
-import type { AcademySessionExtra } from '../coreux/AcademySessionPageModel';
+import type { AcademySessionExtra, SessionOutingResult } from '../coreux/AcademySessionPageModel';
 import { ACADEMY_INTERRUPT_OPTION_SLOTS, academyInterruptView, isChoiceInterrupt } from './AcademyInterruptView';
 import { ACADEMY_EVENT_BUTTONS, ACADEMY_EVENT_HELP_BUTTON_ID } from './AcademyEventView';
-import { ACADEMY_POPUP_DEFAULT_FLAGS, academyEventPickOption, academyEventPopupView, academyMidtermPopupView, academyPopupKind, type AcademyPopupKind } from './AcademyPopupWire';
+import { academyOutingResultSessionView } from '../coreux/AcademyOutingResultLayout';
+import type { AcademyOutingResultModel } from '../../core/systems/nurture/AcademyOutingResultModel';
+import { academyOutingResultPopupOf, ACADEMY_POPUP_DEFAULT_FLAGS, academyEventPickOption, academyEventPopupView, academyMidtermPopupView, academyPopupKind, type AcademyPopupKind } from './AcademyPopupWire';
 import { ACADEMY_GROWTH_RULES, clampMood } from '../../core/systems/nurture/AcademyGrowthRules';
 import { academyCalendarOf } from '../../core/systems/nurture/AcademyCalendar';
 import { settleSupportBondStep, type SupportBondMentor } from '../../core/systems/nurture/AcademySupportBondChain';
@@ -453,6 +455,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _sessionOpen = false;
     /** 新修業頁用的內容（每次 _refreshSession 重算） */
     private _sessionExtra: AcademySessionExtra | null = null;
+    /** 外出結果小視窗（旗標開且剛外出完才有；點關閉清掉。只存記憶體，讀檔重進不會有） */
+    private _outingResult: { model: AcademyOutingResultModel; helpOpen: boolean } | null = null;
     /** 最近一次訓練各維實際增加量（新修業頁在結算確認前顯示「+N」） */
     private _trainDeltas: { stat: AcademyStatKey; amount: number }[] = [];
     /** 祈禱演出逾時保底的計時器 */
@@ -598,6 +602,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
 
     public closeAll(): void {
         this._sessionOpen = false;
+        this._outingResult = null;
         this._deps.onSessionClosed?.();
         this._resetPrayer();
         this._line = '';
@@ -1402,6 +1407,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             stage: stageModel({ snapshot: snap, cards: getAcademyCourseCards(snap), selected: this._selected, mode: this._mode }, this._lookup),
             mode: this._mode,
             trainDeltas: this._mode === 'settling' ? this._trainDeltas : [],
+            outingResult: this._outingResultView(),
         });
         this._deps.apply(this._sessionHost, view);
         this._deps.stage?.render(this._sessionHost, { snapshot: snap, cards: getAcademyCourseCards(snap), selected: this._selected, mode: this._mode });
@@ -1484,6 +1490,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             this._reportHiddenEvent(next);
             this._reportSecretEvent(next);
             this._reportBreakthrough(next);
+            const outingModel = academyOutingResultPopupOf(before.committed, next);
+            if (outingModel) this._outingResult = { model: outingModel, helpOpen: false };
             if (action.actionType === 'TRAIN' || action.actionType === 'REST') {
                 this._settle = settleOf(before.committed, next, false);
                 this._mode = 'settling';
@@ -2331,6 +2339,12 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         };
     }
 
+    /** 外出結果小視窗的畫面內容；沒有就 null */
+    private _outingResultView(): SessionOutingResult | null {
+        const r = this._outingResult;
+        return r ? academyOutingResultSessionView(r.model, (k) => this._lookup(k), r.helpOpen) : null;
+    }
+
     /** 還沒刷新過畫面就被讀時，現算一份（極少發生：頁面在第一次 apply 之前先讀） */
     private _buildSessionExtraNow(snap: Readonly<AcademyStateSnapshot>): AcademySessionExtra {
         const child = this._deps.roster().find((g) => g.id === snap.childId);
@@ -2346,6 +2360,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             stage: stageModel({ snapshot: snap, cards: getAcademyCourseCards(snap), selected: this._selected, mode: this._mode }, this._lookup),
             mode: this._mode,
             trainDeltas: this._mode === 'settling' ? this._trainDeltas : [],
+            outingResult: this._outingResultView(),
         });
     }
 
@@ -2371,6 +2386,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             case 'skip': await this.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: 'SKIP' }); return;
             case 'decline': await this.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: 'DECLINE' }); return;
             case 'prayerOk': await this.dismissPrayer(); return;
+            case 'outinghelp': if (this._outingResult) { this._outingResult.helpOpen = !this._outingResult.helpOpen; this._refreshSession(); } return;
+            case 'outingresult': this._outingResult = null; this._refreshSession(); return;
             case 'outing': this.openOuting(); return;
             case 'outingclose': this.closeOuting(); return;
             case 'canteen': await this.eatCanteen(); return;

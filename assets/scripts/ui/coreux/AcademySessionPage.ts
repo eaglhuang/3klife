@@ -183,6 +183,11 @@ export function openAcademySessionPage(parent: Node, host: AcademySessionPageHos
         syncGhosts(page.node.getChildByName('UxPainter') ?? page.node, screen.frame, screen.chips);
         return screen;
     }, (action) => {
+        // 外出結果小視窗開著：只有「？」與關閉有反應，其他按鈕（含季事件面板）等關閉後才輪到
+        if (host.load().extra?.outingResult) {
+            if (action === 'outinghelp' || action === 'outingresult') { host.onAct(action); page.render(); }
+            return;
+        }
         if (action === 'help') {
             helpOpen = toggleAcademyHelp(helpOpen ? 'session' : null, 'session') === 'session';
             page.render();

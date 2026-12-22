@@ -105,6 +105,20 @@
       "screen": "academy-outing-result",
       "maxWidth": 3,
       "note": "關閉鈕"
+    },
+    {
+      "key": "ui.academy.outingresult.mood",
+      "zhTW": "心情",
+      "screen": "academy-outing-result",
+      "maxWidth": 3,
+      "note": "關閉鈕"
+    },
+    {
+      "key": "ui.academy.outingresult.energy",
+      "zhTW": "精力",
+      "screen": "academy-outing-result",
+      "maxWidth": 3,
+      "note": "關閉鈕"
     }
   ]
 }
