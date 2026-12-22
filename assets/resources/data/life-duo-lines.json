@@ -1,0 +1,41 @@
+{
+  "schema": "life-duo-lines.v1",
+  "note": "生活圈武將×武將互動 30 則（Antigravity 2026-12-21 原文，未接場景）。條件：個性已刪（兩人已指定）、口渴已刪（無此數值）、心情已刪（無對應需求）；飢餓≥N 轉為 satietyMax=100-N（life-need.json 的 hunger 欄位為飽食，100 為吃飽，會遞減）；精力、好感照原值。結果只記正向／負向，數值由場景端走既有友誼行為表。好感預設 0，範圍 -100～100。",
+  "scales": {
+    "affinity": "-100..100, default 0",
+    "energy": "0..100 (LifeEnergy max)",
+    "satiety": "life-need hunger key, 0..100, 100 = full"
+  },
+  "lines": [
+    { "id": "duo_01", "no": 1, "aId": "zhang-fei", "bId": "zhuge-liang", "venue": "mkt_teahouse", "when": {}, "lines": { "a": "life.duo.01.a", "b": "life.duo.01.b" }, "outcome": "positive", "disabled": false },
+    { "id": "duo_02", "no": 2, "aId": "guan-yu", "bId": "zhao-yun", "venue": "mkt_smithy", "when": { "affinityMin": 40, "energyMin": 50 }, "lines": { "a": "life.duo.02.a", "b": "life.duo.02.b" }, "outcome": "positive", "disabled": false },
+    { "id": "duo_03", "no": 3, "aId": "zhang-fei", "bId": "xu-zhu", "venue": "mkt_tavern", "when": { "satietyMax": 50 }, "lines": { "a": "life.duo.03.a", "b": "life.duo.03.b" }, "outcome": "positive", "disabled": false },
+    { "id": "duo_04", "no": 4, "aId": "zhen-jiang", "bId": "xun-yu", "venue": "mkt_bookshop", "when": { "affinityMin": 20 }, "lines": { "a": "life.duo.04.a", "b": "life.duo.04.b" }, "outcome": "positive", "disabled": false },
+    { "id": "duo_05", "no": 5, "aId": "xiahou-dun", "bId": "hua-tuo", "venue": "mkt_pharmacy", "when": { "energyMax": 40 }, "lines": { "a": "life.duo.05.a", "b": "life.duo.05.b" }, "outcome": "positive", "disabled": false },
+    { "id": "duo_06", "no": 6, "aId": "dian-wei", "bId": "lu-bu", "venue": "mkt_grocery", "when": { "affinityMin": 10, "satietyMax": 30 }, "lines": { "a": "life.duo.06.a", "b": "life.duo.06.b" }, "outcome": "positive", "disabled": false },
+    { "id": "duo_07", "no": 7, "aId": "zhou-yu", "bId": "cai-yan", "venue": "mkt_theater", "when": {}, "lines": { "a": "life.duo.07.a", "b": "life.duo.07.b" }, "outcome": "positive", "disabled": false },
+    { "id": "duo_08", "no": 8, "aId": "jia-xu", "bId": "lu-su", "venue": "mkt_pawn", "when": { "affinityMin": 30 }, "lines": { "a": "life.duo.08.a", "b": "life.duo.08.b" }, "outcome": "positive", "disabled": false },
+    { "id": "duo_09", "no": 9, "aId": "ma-chao", "bId": "pang-de", "venue": "mkt_street", "when": { "affinityMin": 50, "energyMin": 60 }, "lines": { "a": "life.duo.09.a", "b": "life.duo.09.b" }, "outcome": "positive", "disabled": false },
+    { "id": "duo_10", "no": 10, "aId": "fa-zheng", "bId": null, "bName": "陳宮", "venue": "mkt_street", "when": { "affinityMin": 20 }, "lines": { "a": "life.duo.10.a", "b": "life.duo.10.b" }, "outcome": "positive", "disabled": true, "disabledReason": "陳宮 不在 generals.json（僅 outing-cards.json 出現名字），bId 不猜，待補武將 id" },
+    { "id": "duo_11", "no": 11, "aId": "xiao-qiao", "bId": "da-qiao", "venue": "mkt_tailor", "when": { "affinityMin": 70 }, "lines": { "a": "life.duo.11.a", "b": "life.duo.11.b" }, "outcome": "positive", "disabled": false },
+    { "id": "duo_12", "no": 12, "aId": "zhang-fei", "bId": "huang-yue-ying", "venue": "mkt_grocery", "when": { "satietyMax": 40 }, "lines": { "a": "life.duo.12.a", "b": "life.duo.12.b" }, "outcome": "positive", "disabled": false },
+    { "id": "duo_13", "no": 13, "aId": "zhuge-liang", "bId": "sima-yi", "venue": "mkt_teahouse", "when": { "affinityMin": 10 }, "lines": { "a": "life.duo.13.a", "b": "life.duo.13.b" }, "outcome": "positive", "disabled": false },
+    { "id": "duo_14", "no": 14, "aId": "sun-shang-xiang", "bId": "zhao-yun", "venue": "mkt_street", "when": { "affinityMin": 30, "energyMin": 50 }, "lines": { "a": "life.duo.14.a", "b": "life.duo.14.b" }, "outcome": "positive", "disabled": false },
+    { "id": "duo_15", "no": 15, "aId": "cao-zhi", "bId": "zhen-ji", "venue": "mkt_teahouse", "when": { "satietyMax": 60 }, "lines": { "a": "life.duo.15.a", "b": "life.duo.15.b" }, "outcome": "positive", "disabled": false },
+    { "id": "duo_16", "no": 16, "aId": "gan-ning", "bId": "taishi-ci", "venue": "mkt_smithy", "when": { "affinityMin": 30 }, "lines": { "a": "life.duo.16.a", "b": "life.duo.16.b" }, "outcome": "positive", "disabled": false },
+    { "id": "duo_17", "no": 17, "aId": "huang-zhong", "bId": "guan-yu", "venue": "mkt_street", "when": { "affinityMin": 50, "energyMax": 50 }, "lines": { "a": "life.duo.17.a", "b": "life.duo.17.b" }, "outcome": "positive", "disabled": false },
+    { "id": "duo_18", "no": 18, "aId": "diao-chan", "bId": "lu-bu", "venue": "mkt_street", "when": { "affinityMin": 60 }, "lines": { "a": "life.duo.18.a", "b": "life.duo.18.b" }, "outcome": "positive", "disabled": false },
+    { "id": "duo_19", "no": 19, "aId": "li-ru", "bId": "mi-zhu", "venue": "mkt_pawn", "when": { "affinityMax": 20 }, "lines": { "a": "life.duo.19.a", "b": "life.duo.19.b" }, "outcome": "negative", "disabled": true, "disabledReason": "李儒 不在 generals.json，aId 不猜，待補武將 id" },
+    { "id": "duo_20", "no": 20, "aId": "xu-zhu", "bId": "dian-wei", "venue": "mkt_street", "when": { "affinityMin": 60 }, "lines": { "a": "life.duo.20.a", "b": "life.duo.20.b" }, "outcome": "positive", "disabled": false },
+    { "id": "duo_21", "no": 21, "aId": "zhang-jue", "bId": "hua-tuo", "venue": "mkt_clinic", "when": {}, "lines": { "a": "life.duo.21.a", "b": "life.duo.21.b" }, "outcome": "negative", "disabled": false },
+    { "id": "duo_22", "no": 22, "aId": "huang-zhong", "bId": "zhao-yun", "venue": "mkt_street", "when": { "affinityMin": 60 }, "lines": { "a": "life.duo.22.a", "b": "life.duo.22.b" }, "outcome": "positive", "disabled": false },
+    { "id": "duo_23", "no": 23, "aId": "yuan-shu", "bId": null, "bName": "許攸", "venue": "mkt_tavern", "when": {}, "lines": { "a": "life.duo.23.a", "b": "life.duo.23.b" }, "outcome": "negative", "disabled": true, "disabledReason": "許攸 不在 generals.json，bId 不猜，待補武將 id" },
+    { "id": "duo_24", "no": 24, "aId": "zhang-liao", "bId": "xu-huang", "venue": "mkt_tailor", "when": { "affinityMin": 40 }, "lines": { "a": "life.duo.24.a", "b": "life.duo.24.b" }, "outcome": "positive", "disabled": false },
+    { "id": "duo_25", "no": 25, "aId": "jia-xu", "bId": "zhuge-liang", "venue": "mkt_street", "when": { "affinityMin": 20 }, "lines": { "a": "life.duo.25.a", "b": "life.duo.25.b" }, "outcome": "positive", "disabled": false },
+    { "id": "duo_26", "no": 26, "aId": "liu-bei", "bId": "guan-yu", "venue": "mkt_street", "when": { "affinityMin": 80, "satietyMax": 50 }, "lines": { "a": "life.duo.26.a", "b": "life.duo.26.b" }, "outcome": "positive", "disabled": false },
+    { "id": "duo_27", "no": 27, "aId": "han-sui", "bId": "pang-de", "venue": "mkt_street", "when": {}, "lines": { "a": "life.duo.27.a", "b": "life.duo.27.b" }, "outcome": "positive", "disabled": false },
+    { "id": "duo_28", "no": 28, "aId": "zhou-yu", "bId": "sun-ce", "venue": "mkt_street", "when": { "affinityMin": 80 }, "lines": { "a": "life.duo.28.a", "b": "life.duo.28.b" }, "outcome": "positive", "disabled": false },
+    { "id": "duo_29", "no": 29, "aId": "lu-su", "bId": "huang-yue-ying", "venue": "mkt_carpenter", "when": { "affinityMin": 30, "energyMin": 40 }, "lines": { "a": "life.duo.29.a", "b": "life.duo.29.b" }, "outcome": "positive", "disabled": false },
+    { "id": "duo_30", "no": 30, "aId": "sun-shang-xiang", "bId": "da-qiao", "venue": "mkt_street", "when": { "affinityMin": 60 }, "lines": { "a": "life.duo.30.a", "b": "life.duo.30.b" }, "outcome": "positive", "disabled": false }
+  ]
+}

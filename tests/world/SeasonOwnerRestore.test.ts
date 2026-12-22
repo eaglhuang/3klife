@@ -4,6 +4,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from '../TestRunner';
 import { getParadeAboutYou } from '../../assets/scripts/core/world/ParadeAboutYou';
+import { peekSeasonWorldNews } from '../../assets/scripts/core/world/SeasonWorldNews';
 
 const RES = path.join(__dirname, '..', '..', 'assets', 'resources');
 const MOUNT = '../../assets/scripts/ui/world/SeasonCycleMount';
@@ -99,6 +100,24 @@ export function createSeasonOwnerRestoreSuite(): TestSuite {
             aboutYouFirst = false;
         }
     }); };
+
+    it('直式沒播演出：每季大事寫進小報，最多 3 則、句子完整；橫式播了演出就不重複寫', async () => {
+        for (const uuid of ['clan-a', 'clan-b', 'clan-c']) {
+            const { session } = await play(0, uuid, () => false);
+            let filled = 0;
+            for (let s = 0; s < 24; s++) {
+                session.advance();
+                const lines = peekSeasonWorldNews(uuid, s);
+                if (lines.length > 0) filled++;
+                assert.isTrue(lines.length <= 3, `第 ${s} 季 ${lines.length} 則`);
+                for (const l of lines) assert.isFalse(/[{}]|[a-z]{3}/.test(l) || l.includes('天下'), `句子不完整：${l}`);
+            }
+            assert.isTrue(filled >= 12, `24 季只有 ${filled} 季有大事`);
+        }
+        const wide = await play(4);
+        assert.isTrue(wide.map.shows > 0, '橫式要真的有播');
+        for (let s = 0; s < 4; s++) assert.equals(0, peekSeasonWorldNews('clan-a', s).length);
+    });
 
     it('演出中同一張地圖又掛一次：不搶先同步；演完再掛才同步', async () => {
         const { mod, map, session } = await play(8);

@@ -15,8 +15,8 @@ export const FISH_KINDS = [
     { id: 'carp', speed: 0.35, jitter: 0.9, dash: 0.35 },
 ] as const;
 export const FISH_WINDOW: number = tuning.window;
-const RISE = 0.7;
-const SINK = 0.55;
+const RISE: number = tuning.risePerSec;
+const SINK: number = tuning.sinkPerSec;
 
 const art: ArtPart[] = [
     { id: 'bg', slot: 'background', shape: 'pond', sprite: 'life/skill-art/popups/fishing', source: 'existing', fx: 0, fy: 0, fw: 1, fh: 1 },
@@ -71,7 +71,7 @@ class FishingInstance implements SkillPlayInstance {
         this.fish = clamp(this.fish + this.fishV * dt, 0, 1);
         this.bob = clamp(this.bob + (this.holding ? RISE : -SINK) * dt, 0, 1);
         this.over = Math.abs(this.bob - this.fish) <= FISH_WINDOW;
-        this.meter = clamp(this.meter + (this.over ? 0.2 : -tuning.drainPerSec) * dt, 0, 1);
+        this.meter = clamp(this.meter + (this.over ? tuning.gainPerSec : -tuning.drainPerSec) * dt, 0, 1);
         if (this.meter >= 1) this.finish('clear');
         else if (this.meter <= 0) this.finish('escape');
         else if (this.t >= FISH_DEF.durationSec) this.finish('timeout');

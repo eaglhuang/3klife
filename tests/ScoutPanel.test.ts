@@ -37,6 +37,20 @@ const LU_BU = { name: '呂布', title: '飛將' };
 export function createScoutPanelSuite(): TestSuite {
     const suite = new TestSuite('ScoutPanel (戰前偵查面板 LVL-03 PROG-2-2076)');
 
+    suite.test('直式偵察面板：四塊內容、說明、自動補與底部按鈕由上到下互不重疊，按鈕至少 88 高', () => {
+        const nodes: Record<string, any> = {};
+        const walk = (n: any): void => { nodes[n.name] = n; (n.children ?? []).forEach(walk); };
+        walk(JSON.parse(fs.readFileSync('assets/resources/ui-spec/layouts/scout-panel-main.portrait.json', 'utf8')).root);
+        const cardH = nodes.ScoutPanelCard.height as number;
+        const order = ['ScoutTitle', 'ScoutEnemyBlock', 'ScoutMechanicBlock', 'ScoutRiskBlock', 'ScoutLoadoutBlock', 'ScoutLoadoutHelp', 'BtnScoutAutofill', 'BtnScoutCancel'];
+        const top = (n: any): number => n.widget.top ?? cardH - n.widget.bottom - n.height;
+        order.slice(1).forEach((name, i) => {
+            const prev = nodes[order[i]];
+            assert.isTrue(top(prev) + prev.height <= top(nodes[name]), `${order[i]} 壓到 ${name}`);
+        });
+        for (const name of Object.keys(nodes).filter((n) => n.startsWith('Btn') && !n.endsWith('Label'))) assert.isTrue(nodes[name].height >= 88, `${name} 太矮`);
+    });
+
     suite.test('view key 全部對得到 layout 節點 id；screen 指向自己的 layout/skin', () => {
         const layoutIds = ids(readSpec<{ root: SpecNode }>('layouts/scout-panel-main.json').root);
         const ctrl = new ScoutPanelController();

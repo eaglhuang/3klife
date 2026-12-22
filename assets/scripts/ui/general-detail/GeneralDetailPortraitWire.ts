@@ -87,10 +87,10 @@ export async function openGeneralDetailPortraitScreen(host: GeneralDetailPortrai
 
 /** 關掉新畫面（舊畫面 hide 或銷毀時呼叫） */
 export function closeGeneralDetailPortraitScreen(): void {
+    generation++; // 資料還在載入時也要作廢，免得關掉後新畫面才跳出來
     const open = current;
     if (!open) return;
     current = null;
-    generation++;
     open.screen.close();
     if (open.host.onRequestCloseIntercept) open.host.onRequestCloseIntercept = null;
 }

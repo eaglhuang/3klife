@@ -6,5 +6,18 @@
   "world.map.card.sub": "城池说明",
   "world.map.card.back": "返回",
   "world.map.card.history": "易主与边境记录",
-  "world.map.card.older": "更早 {n} 条未列出"
+  "world.map.card.older": "更早 {n} 条未列出",
+  "world.map.card.ev.title": "近三季大事",
+  "world.map.card.ev.player": "你",
+  "world.map.card.ev.captured": "{1}从{2}手中夺得",
+  "world.map.card.ev.defection": "倒向{1}（原属{2}）",
+  "world.map.card.ev.alliance": "{1}与{2}结盟",
+  "world.map.card.ev.trade": "{1}与{2}通商",
+  "world.map.card.ev.gift": "{1}赠礼予{2}",
+  "world.map.card.ev.diplomacy": "{1}与{2}修好",
+  "world.map.card.ev.summit": "{1}与{2}会盟",
+  "world.citylist.stock": "军粮 {wan}万｜兵 {troops}",
+  "world.map.card.garrisonValue": "{troops}（{tag}）",
+  "world.map.card.grainValue": "{wan}万（{tag}）",
+  "world.map.card.frontierOwner": "边疆部族"
 }
