@@ -17,9 +17,20 @@ import {
     portraitCandidates,
 } from '../../core/systems/GeneralArtPaths';
 import { qheadCandidates } from '../../core/systems/AvatarTalkHead';
+import {
+    INSTRUCTOR_CARD_ART_MAP_JSON,
+    instructorArtGeneralIdOf,
+    isInstructorCardId,
+    isInstructorCatalogCardId,
+    catalogCardArtGeneralId,
+    type InstructorCatalogCardRef,
+    type InstructorCardArtEntry,
+} from '../../core/systems/InstructorCardArt';
 
 let _configReady: Promise<void> | null = null;
 let _genders: Promise<Map<string, string>> | null = null;
+let _catalogCards: Promise<readonly InstructorCatalogCardRef[]> | null = null;
+let _instructorEntries: Promise<readonly InstructorCardArtEntry[]> | null = null;
 
 /** 未知頭像要分男女：名將從輕量的 generals-index 取；後代不在索引裡，改查名冊與血統圖。 */
 function genderOf(id: string): Promise<string | undefined> {
@@ -62,6 +73,31 @@ export async function loadGeneralAvatar(idOrPortraitKey: string, withPlaceholder
     const frame = await firstLoadable(avatarCandidates(idOrPortraitKey));
     if (frame || !withPlaceholder) return frame;
     return firstLoadable([avatarPlaceholderPath(await genderOf(generalIdFromKey(idOrPortraitKey)))]);
+}
+
+/** 教官卡載圖對照表（只讀一次；讀不到視為空表，教官卡就走剪影）。 */
+function instructorEntries(): Promise<readonly InstructorCardArtEntry[]> {
+    if (!_instructorEntries) {
+        _instructorEntries = services().resource.loadJson(INSTRUCTOR_CARD_ART_MAP_JSON)
+            .then((raw: any) => (Array.isArray(raw?.entries) ? raw.entries as InstructorCardArtEntry[] : []))
+            .catch(() => [] as InstructorCardArtEntry[]);
+    }
+    return _instructorEntries;
+}
+
+/**
+ * 轉蛋結果卡的載圖 id：教官卡（SUP_）有對應武將時換成武將 id，其餘原樣回傳。
+ * 一般武將不經過對照表，行為與改版前相同。
+ */
+export async function resolveGachaArtId(id: string): Promise<string> {
+    if (isInstructorCatalogCardId(id)) {
+        _catalogCards ??= services().resource.loadJson('data/instructor-cards')
+            .then((raw: any) => (Array.isArray(raw?.cards) ? raw.cards as InstructorCatalogCardRef[] : []))
+            .catch(() => [] as InstructorCatalogCardRef[]);
+        return catalogCardArtGeneralId(id, await _catalogCards);
+    }
+    if (!isInstructorCardId(id)) return id;
+    return instructorArtGeneralIdOf(id, await instructorEntries());
 }
 
 /** 台詞泡泡小 Q 頭：Q 頭 → 既有頭像；都沒有回 null（不補假圖，PROG-2-10470）。 */

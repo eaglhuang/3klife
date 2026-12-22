@@ -28,6 +28,7 @@ import {
   tileBuffSpawnPose,
   type TileBuffSpawnFx,
 } from '../shared/TileBuffVfxMath';
+import { TILE_BUFF_AMOUNT_FONT_SIZE, TILE_BUFF_GLYPH_FONT_SIZE } from '../shared/TileBuffVfxMath';
 import { drawTileStatic, getTileBuffVfxConfig, tileBuffVfxGlyphColor } from './TileBuffVfx';
 import { TileBuffInfoCard, type TileBuffInfoLines } from './TileBuffInfoCard';
 import { TileBuffStepFx, getTileBuffStepFxConfig } from './TileBuffStepFx';
@@ -393,7 +394,7 @@ export class TileBuffMarkers {
     icon.layer = root.layer;
     icon.addComponent(UITransform).setContentSize(RARE_RING_RADIUS * 2, RARE_RING_RADIUS * 2);
     node.addChild(icon);
-    const glyph = this.makeLabel(icon, 'Glyph', 36, 20, Label.HorizontalAlign.CENTER);
+    const glyph = this.makeLabel(icon, 'Glyph', 36, TILE_BUFF_GLYPH_FONT_SIZE, Label.HorizontalAlign.CENTER);
 
     const amountNode = new Node('Amount');
     amountNode.layer = root.layer;
@@ -402,7 +403,7 @@ export class TileBuffMarkers {
     amountTf.setAnchorPoint(0, 0.5);
     icon.addChild(amountNode);
     const amount = amountNode.addComponent(Label);
-    amount.fontSize = 30;
+    amount.fontSize = TILE_BUFF_AMOUNT_FONT_SIZE;
     amount.lineHeight = 34;
     amount.isBold = true;
     amount.horizontalAlign = Label.HorizontalAlign.LEFT;
