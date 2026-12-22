@@ -4,6 +4,16 @@
  */
 import { assert, TestSuite } from './TestRunner';
 import { ROSTER_RAIL_MAX, rosterRailLayout, RosterRailScroll, type RailRect } from '../assets/scripts/ui/life/LifeVenueRosterRail';
+import { portraitStorefront, storefrontRect } from '../assets/scripts/ui/life/BuildingSignModel';
+import { portraitStreetWidth } from '../assets/scripts/ui/life/LifeStreetPortrait';
+import signsCfg from '../assets/resources/data/life-building-signs.json';
+
+/** 兩矩形在 x 或 y 方向至少相隔 g */
+function apart(a: RailRect, b: RailRect, g: number): boolean {
+    const dx = Math.max(b.x - (a.x + a.w), a.x - (b.x + b.w), 0);
+    const dy = Math.max(b.y - (a.y + a.h), a.y - (b.y + b.h), 0);
+    return dx >= g || dy >= g;
+}
 
 const LANDS = [[1920, 1080], [2337, 1080], [1440, 1080]] as const;
 const PORTS = [[1080, 1920], [1080, 2337]] as const;
@@ -81,6 +91,31 @@ export function createLifeVenueRosterRailSuite(): TestSuite {
         assert.equals(1, s.offset);
         s.setRange(3, 3, 100);
         assert.equals(0, s.offset);
+    });
+
+    suite.test('大街頭像欄與店招（實際矩形，含邊框）不重疊、間距 ≥ 畫面高 1.5%、避開尋人提示與底部事件卡', () => {
+        // topFrac 與 LifeProtoScene 的 STREET_RAIL_TOP_* 同步；1688×780 與 2053×1080 為橫式，1080×2337 為直式
+        const cases: Array<[number, number, boolean, number]> = [[1688, 780, false, 0.34], [2053, 1080, false, 0.34], [1080, 2337, true, 0.31]];
+        for (const [w, h, portrait, topFrac] of cases) {
+            const ww = portrait ? portraitStreetWidth(w, h) : w;
+            const list = portrait ? signsCfg.storefronts.portraitSigns : undefined;
+            const edge = Math.max(3, h * 0.005);
+            const panX = (ww - w) / 2; // 直式初始畫面：靠左看雜貨鋪
+            const signs: RailRect[] = signsCfg.storefronts.signs.map((s) => {
+                const r = storefrontRect(portraitStorefront(s as never, list as never), ww, h);
+                return { x: r.x + panX - edge, y: r.y - edge, w: r.w + edge * 2, h: r.h + edge * 2 };
+            });
+            for (const n of [12, 3, 1]) {
+                const lay = rosterRailLayout(n, { w, h, portrait, topFrac });
+                const rects = [...lay.slots, lay.prev, lay.next].filter((r): r is RailRect => r !== null);
+                assert.isTrue(lay.face > 0, `${w}x${h} ${n} 人照片邊長必須為正`);
+                for (const r of rects) {
+                    assert.isTrue(h / 2 - (r.y + r.h) >= 0.21 * h, `${w}x${h} ${n} 人：壓到尋人提示`);
+                    if (!portrait) assert.isTrue(r.y >= -h / 2 + 0.175 * h, `${w}x${h} ${n} 人：壓到底部事件卡`);
+                    for (const s of signs) assert.isTrue(apart(r, s, 0.015 * h), `${w}x${h} ${n} 人：與招牌太近或重疊`);
+                }
+            }
+        }
     });
 
     return suite;

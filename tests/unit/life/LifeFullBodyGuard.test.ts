@@ -10,7 +10,8 @@
  */
 import * as fs from 'fs';
 import * as path from 'path';
-import { PNG } from 'pngjs';
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { PNG } = require('pngjs');
 import { assert, TestSuite } from '../../TestRunner';
 import { STREET_PASSERBY_READY } from '../../../assets/scripts/ui/life/LifeStreetFigure';
 import slotsJson from '../../../assets/resources/data/life-venue-slots.json';

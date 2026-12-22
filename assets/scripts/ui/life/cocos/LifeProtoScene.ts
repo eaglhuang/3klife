@@ -84,8 +84,9 @@ import { pickFirstMeetGeneral } from '../../../core/dialogue/FirstMeet';
 import { loadRecruitLine } from '../../../core/dialogue/RecruitLineSpeech';
 import { SLOT_REAL_SECONDS, absoluteLifeSeason, seasonOfQuarter, slotOfSeq } from '../../../core/life/LifeClock';
 import type { LifeData, LifeGeneralState, LifeSnapshot } from '../../../core/life/types';
-import { actorChatKey, pickPortraitPath } from '../LifeActorHead';
-import { pickFigureAt, spreadStreetPeople, STREET_FIGURE_FRAC, STREET_PASSERBY_READY, streetFigureHeight } from '../LifeStreetFigure';
+import { actorChatKey, pickHeadWithParents, type HeadPick } from '../LifeActorHead';
+import { encounterSpot, pickFigureAt, spreadStreetPeople, STREET_FIGURE_FRAC, STREET_PASSERBY_READY, streetFigureHeight } from '../LifeStreetFigure';
+import { streetFillIds, STREET_FILL_LANDSCAPE_TARGET, STREET_FILL_PORTRAIT_TARGET } from '../StreetVisitorPool';
 import { LifeVenueRosterRailView } from './LifeVenueRosterRailView';
 import { SceneRegistry } from '../SceneRegistry';
 import { SceneSwitchService } from '../SceneSwitchService';
@@ -218,7 +219,9 @@ import { pickVenueFigurePath } from '../LifeVenueFigureArt';
 import { venueCommands } from '../LifeVenueCommand';
 import { syncCommandMarker } from './LifeCommandMarker';
 import { venueArtRect, type VenueSlotsFile } from '../LifeVenueSlots';
-import { friendshipTierOf } from '../../../core/services/FriendshipService';
+import { FriendshipService, friendshipTierOf } from '../../../core/services/FriendshipService';
+import { createVenueFillCache, pickBackfill, VENUE_FILL_MIN, venueFillOnEnter, type VenueFillCandidate, type VenueFillInput } from '../LifeVenueFill';
+import { BloodlineGraph } from '../../../core/services/BloodlineGraph';
 import type { FriendshipActionAppliedPayload } from '../../../core/systems/FriendshipActionEngine';
 import { shopEntryOf, type ShopEntryFile } from '../LifeShopEntry';
 import { figureStoryScreen, type FigureStoryView } from '../../coreux/FigureStoryLayout';
@@ -252,9 +255,9 @@ const PASSERBY_TALK = passerbyTalkJson as PasserbyTalkConfig;
 const LIFE_NEW_STREET_CHAT = false;
 /** 新版「賓客互動」小窗接在喜酒入口前（預設關，PM 12/17） */
 const LIFE_NEW_WEDDING_GUEST = false;
-/** 大街上大頭照欄的上緣（佔畫面高）。數字是為了避開大街的雜貨鋪招牌，不是排版需要；店內不給，用預設 */
-const STREET_RAIL_TOP_PORTRAIT = 0.135;
-const STREET_RAIL_TOP_LANDSCAPE = 0.325;
+/** 大街上大頭照欄的上緣（佔畫面高）。數字是為了避開大街的店招（店招在 life-building-signs.json，直式是 portraitSigns）與上方尋人提示（21%），不是排版需要；店內不給，用預設。測試 LifeVenueRosterRail.test.ts 的招牌用例需同步 */
+const STREET_RAIL_TOP_PORTRAIT = 0.31;
+const STREET_RAIL_TOP_LANDSCAPE = 0.34;
 /** 開：施工中佔位板的場景上，練習熱點移到最上層，不被蓋板擋住（造紙、刻章等；預設關）。 */
 const PRACTICE_SPOT_ABOVE_PLACEHOLDER = false;
 /** 開：練習熱點改用該技能既有的 icon（life/skill-art/<skillId>），沒有圖的仍留色塊；12/20 PM 裁定打開。 */
@@ -420,6 +423,8 @@ export class LifeProtoScene extends Component {
     private quarter = 1;
     private startQuarter = 1;
     private slotSeq = 0;
+    /** 大街補位名單（進街與換時段時重算，同一時段內不變） */
+    private streetFillSet = new Set<string>();
     private autoAcc = 0;
     private anim!: QAnimManager;
     private headPool!: ReturnType<typeof createQHeadPool>;
@@ -498,6 +503,12 @@ export class LifeProtoScene extends Component {
     private btnSeason!: Node;
     private btnSlotLabel!: Label;
     private btnSeasonLabel!: Label;
+    /** 進店補位快取與本時段玩家進過的店（PROG-2-12761；只在記憶體，換時段清空） */
+    private venueFillCache = createVenueFillCache();
+    private venueFillKey = '';
+    private venueEntered: string[] = [];
+    /** 補位派進各店的人（不含玩家拖的）；後備調人時只從這裡調 */
+    private venueFillOwned: Record<string, string[]> = {};
     /** 練習熱區（場景內可點，依 sceneId 顯示；PROG-2-10555） */
     private practiceSpots: { node: Node; label: Label; spot: PracticeSpot }[] = [];
     /** 目前場景切換到的 sceneId，決定哪些熱區可見 */
@@ -670,6 +681,7 @@ export class LifeProtoScene extends Component {
         this.refreshAvatarColumn();
         this.lighting.enter(this.quarter, slotOfSeq(this.slotSeq));
         this.applyGround();
+        this.refreshStreetFill();
         this.applySnapshot(true);
         this.meetFirstTimeGeneral();
         this.syncClockUi();
@@ -936,7 +948,7 @@ export class LifeProtoScene extends Component {
                 id, index: i, view, handle, symId, walker: createWalker(0, 0), sceneId: '', cellIndex: 0,
                 activity: null, arrived: true, clip: 'idle', dir: 1, figure: this.figurePathOf(id), yard: null,
             });
-            this.applyActorFigure(this.actors[this.actors.length - 1]);
+            // 全身圖改按需載入（syncStreetFigures）：spawn 時不先載
         });
         // 兩人聊天符號：最多每個場景一個，預留池（想同時有幾組由人數決定）
         this.maxPairs = Math.floor(this.actors.length / 2);
@@ -986,7 +998,7 @@ export class LifeProtoScene extends Component {
 
     /** 武將這時段要去的店：玩家指令 > 低需求走店 > 原本 snapshot 選擇（兩處讀取都走這裡） */
     private venueChoiceOf(id: string, snap: LifeSnapshot | null): string | undefined {
-        return venueCommands.venueOf(id) ?? this.social?.venueOverrideOf(id) ?? snap?.choices[id]?.sceneId;
+        return venueCommands.venueOf(id) ?? this.social?.venueOverrideOf(id) ?? (this.streetFillSet.has(id) ? STREET_SCENE_ID : undefined) ?? snap?.choices[id]?.sceneId;
     }
 
     /** 人際選單／需求條不能和既有面板、首訪流程、抓取操作疊在一起；allowTalk＝說話頁不算（點武將時需求條與說話頁同時出現） */
@@ -1015,6 +1027,17 @@ export class LifeProtoScene extends Component {
             isBlockedForNeeds: () => this.socialBlocked(true),
         });
         this.social.layout(this.w, this.h);
+    }
+
+    /** 大街補位（進街與換時段各算一次）：街上不到 5 位才從店裡抓回有圖的人；之後同一時段不動 */
+    private refreshStreetFill(): void {
+        this.streetFillSet = new Set<string>();
+        const snap = this.snapshot;
+        if (!snap || !this.opts.roster) return;
+        const figured = new Set(this.actors.filter((a) => !!a.figure).map((a) => a.id));
+        const max = this.isStreetPortrait() ? STREET_FILL_PORTRAIT_TARGET : STREET_FILL_LANDSCAPE_TARGET;
+        const add = streetFillIds(this.actors.map((a) => a.id), (id) => this.venueChoiceOf(id, snap), (id) => figured.has(id), STREET_SCENE_ID, max);
+        add.forEach((id) => this.streetFillSet.add(id));
     }
 
     /** 換時段：需求衰減、低需求者改去對應店、到店回升（snapshot 已算好、尚未套用時呼叫） */
@@ -1295,6 +1318,9 @@ export class LifeProtoScene extends Component {
 
     private readonly chatTaps = new Map<string, number>();
     private readonly headTextures: Texture2D[] = [];
+    /** 按需載入：每位武將目前掛著的貼圖（離開大街就 decRef 放掉）與已在大街載入的人 */
+    private readonly actorTex = new Map<string, Texture2D>();
+    private readonly figureLoaded = new Set<string>();
 
     /** 點 Q 頭：閃一下高亮並跳台詞（走既有提示泡泡） */
     private chatBubble(a: Actor): void {
@@ -1321,7 +1347,7 @@ export class LifeProtoScene extends Component {
         this.talk = new LifeStreetStory(this.node, {
             bg: () => this.streetStoryBg(),
             shopName: this.t('life.sign.mkt_street'),
-            people: people.map((x) => ({ id: x.id, headId: this.realIdOfActor(x.id), name: this.nameOf(x.id) })),
+            people: people.map((x) => ({ id: x.id, headId: this.storyHeadId(x.id), name: this.nameOf(x.id) })),
             speakerId: a.id,
             line: this.nextChatLine(a),
             actions: choices.map((c) => c.label),
@@ -1559,14 +1585,41 @@ export class LifeProtoScene extends Component {
         return p ? `${p}/texture` : null;
     }
 
+    /** 按需載全身圖（每幀輕量檢查）：只有目前在大街上、有圖的人才載；離開大街就放掉自己那一份引用（店內共用同一張貼圖，靠引用計數） */
+    private syncStreetFigures(): void {
+        this.actors.forEach((a) => {
+            const want = a.sceneId === STREET_SCENE_ID && !!a.figure;
+            if (want && !this.figureLoaded.has(a.id)) {
+                this.figureLoaded.add(a.id);
+                this.applyActorFigure(a);
+            } else if (!want && this.figureLoaded.has(a.id)) {
+                this.figureLoaded.delete(a.id);
+                this.releaseActorFigure(a);
+            }
+        });
+    }
+
+    private releaseActorFigure(a: Actor): void {
+        a.view.root.active = false;
+        const tex = this.actorTex.get(a.id);
+        if (!tex) return;
+        this.actorTex.delete(a.id);
+        const i = this.headTextures.indexOf(tex);
+        if (i >= 0) this.headTextures.splice(i, 1);
+        tex.decRef();
+    }
+
     /** 換上 Q 版全身圖；沒有圖的人不站出來（改列左側頭像欄），不再畫圓形 Q 頭 */
     private applyActorFigure(a: Actor): void {
         if (!a.figure) return;
         resources.load(a.figure, Texture2D, (err, tex) => {
             if (err || !tex) return;
             if (!this.isValid || !a.view.root.isValid) return;
+            // 載入途中已離開大街，或已掛過：不重複 addRef
+            if (!this.figureLoaded.has(a.id) || this.actorTex.has(a.id)) return;
             tex.addRef();
             this.headTextures.push(tex);
+            this.actorTex.set(a.id, tex);
             const f = new SpriteFrame();
             f.texture = tex;
             const aspect = tex.height > 0 ? tex.width / tex.height : 0.6;
@@ -1584,7 +1637,18 @@ export class LifeProtoScene extends Component {
 
     /** 玩家大街的散開站位（只排站得出來的人）；原型街回空物件，沿用各店門前的站位 */
     private streetSpots(people: readonly { id: string; sceneId: string; shown: boolean }[]): ReturnType<typeof spreadStreetPeople> {
-        return this.streetBandOn ? spreadStreetPeople(people.filter((p) => p.shown), this.layout) : {};
+        return this.streetBandOn ? spreadStreetPeople(people.filter((p) => p.shown), this.layout, this.h) : {};
+    }
+
+    /** 大街奇遇人物的落點（畫面座標）：避開街上已站好的人；沒有空位回 null */
+    private encounterMarkAt(stackW: number, stackH: number): { x: number; y: number; h: number } | null {
+        if (!this.streetBandOn) return null;
+        // 全身圖按需載入：剛進街時圖還沒好，所以看「人在不在大街」，不看圖顯示了沒
+        const bodies = this.actors.filter((a) => a.sceneId === STREET_SCENE_ID && !!a.figure).map((a) => ({ x: a.walker.x, y: a.walker.y, h: this.bodyH(a) }));
+        return encounterSpot({
+            viewW: this.w, viewH: this.h, portrait: this.isStreetPortrait(), panX: this.panX, ground: this.layout.ground,
+            bodies, stackW, stackH, topLimit: this.h / 2 - this.h * 0.13,
+        });
     }
 
     /** 帶路家臣優先挑站得出來（有全身圖）的；一位都沒有就照原名單 */
@@ -1607,11 +1671,11 @@ export class LifeProtoScene extends Component {
         }
         const targets = this.opts.visit.phase === 'searching' ? this.opts.visit.state.targetIds : [];
         const rank = (a: Actor): number => (targets.indexOf(a.id) >= 0 ? 0 : 1);
-        this.avatarColumn.show(list.slice().sort((x, y) => rank(x) - rank(y) || x.index - y.index).map((a) => ({
-            id: a.id,
-            name: this.nameOf(a.id),
-            avatarPath: pickPortraitPath(this.realIdOfActor(a.id), (p) => resources.getInfoWithPath(p, Texture2D) !== null) ?? '',
-        })), this.avatarRailView(inShop), (id) => this.onAvatarTap(id));
+        this.avatarColumn.show(list.slice().sort((x, y) => rank(x) - rank(y) || x.index - y.index).map((a) => {
+            const hp = this.headPickOf(a.id);
+            // 借來父母的臉時角落加「子」字；名字仍是孩子自己的
+            return { id: a.id, name: this.nameOf(a.id), avatarPath: hp.path ?? '', badge: hp.borrowed ? this.tr('life.rail.child_badge', '子') : undefined };
+        }), this.avatarRailView(inShop), (id) => this.onAvatarTap(id));
     }
 
     /** 頭像欄排版參數；大街要避開招牌，店內用預設 */
@@ -2062,10 +2126,14 @@ export class LifeProtoScene extends Component {
             data: this.lifeData, quarter: this.quarter, slotSeq: this.slotSeq, states: this.states, previous: this.snapshot,
         });
         this.planSocialSlot();
+        this.refreshStreetFill();
         if (!seasonChanged) this.lighting.setSlot(slotOfSeq(this.slotSeq), manual);
         this.autoAcc = 0;
         this.backfillPasserby();
         this.applySnapshot(false);
+        this.fillVenueOnEnter(); // 玩家還在店裡時換時段：上一批補位的指令已到期，重新補，店裡才不會突然沒人
+        this.refreshVenueFigures();
+        this.refreshAvatarColumn();
         this.syncClockUi();
     }
 
@@ -2111,8 +2179,75 @@ export class LifeProtoScene extends Component {
         }
         // 放在佔位判斷之後：有底圖（同步快取或已載入）時蓋過佔位板
         this.applySceneArt(r.sceneId);
+        this.fillVenueOnEnter();
         this.refreshVenueFigures();
         this.refreshAvatarColumn();
+    }
+
+    /**
+     * 進店補位（PROG-2-12761）：店內全身小人不足 2 位，就從 actors 裡有圖、不在大街、沒被指令派到別家的人補。
+     * 只呼叫 venueCommands.assign（同拖人進店的底層），不加好感、任務進度、提示、練習次數；指令只在記憶體、到下一時段清掉。
+     * 玩家本時段進過的店，裡面的人不抽。
+     */
+    private fillVenueOnEnter(): void {
+        const sid = this.practiceSceneId;
+        if (!sid || sid === STREET_SCENE_ID || !this.isShopInterior()) return;
+        const key = `${this.absSeason()}|${this.slotSeq}`;
+        if (this.venueFillKey !== key) {
+            this.venueFillKey = key;
+            this.venueEntered = [];
+            this.venueFillOwned = {};
+        }
+        if (this.venueEntered.indexOf(sid) < 0) this.venueEntered.push(sid);
+        const snap = this.snapshot;
+        const inShop: string[] = [];
+        const streetIds: string[] = [];
+        const candidates: VenueFillCandidate[] = [];
+        for (const a of this.actors) {
+            const where = this.venueChoiceOf(a.id, snap);
+            const hasFig = this.figurePathOf(a.id) !== null;
+            if (where === sid) {
+                if (hasFig) inShop.push(a.id);
+                continue;
+            }
+            if (where === undefined || where === STREET_SCENE_ID) { streetIds.push(a.id); continue; }
+            if (!hasFig || venueCommands.venueOf(a.id) !== null) continue;
+            if (this.venueEntered.indexOf(where) >= 0) continue;
+            candidates.push({
+                id: a.id,
+                faction: this.states.find((s) => s.generalId === a.id)?.faction ?? 'neutral',
+                intimacy: FriendshipService.getInstance().get(this.realIdOfActor(a.id)),
+                hasFigure: true,
+            });
+        }
+        const input: VenueFillInput = {
+            data: this.lifeData, quarter: this.quarter, slotSeq: this.slotSeq, shopId: sid,
+            candidates, inShopFigureIds: inShop, busyIds: streetIds,
+        };
+        const ok = (id: string, shop: string): boolean => {
+            const c = venueCommands.venueOf(id);
+            return c === null || c === shop;
+        };
+        const ids = venueFillOnEnter(this.venueFillCache, input, [], ok);
+        const need = VENUE_FILL_MIN - inShop.length;
+        let backfill: { id: string; from: string }[] = [];
+        if (ids.length < need) {
+            // 後備：候選用完，依進店先後先調最早那家的補位者（玩家拖來的不動）
+            const sources = this.venueEntered.filter((s) => s !== sid).map((s) => ({
+                shopId: s, ids: (this.venueFillOwned[s] ?? []).filter((id) => venueCommands.venueOf(id) === s),
+            }));
+            backfill = pickBackfill(sources, need - ids.length);
+        }
+        const moved = ids.concat(backfill.map((b) => b.id));
+        if (moved.length === 0) return;
+        backfill.forEach((b) => { this.venueFillOwned[b.from] = (this.venueFillOwned[b.from] ?? []).filter((x) => x !== b.id); });
+        moved.forEach((id) => {
+            venueCommands.assign(id, sid);
+            const mine = this.venueFillOwned[sid] ?? [];
+            if (mine.indexOf(id) < 0) mine.push(id);
+            this.venueFillOwned[sid] = mine;
+        });
+        this.applySnapshot(false);
     }
 
     /** 擺底圖：店內直式等比放大、左右裁掉（不拉長），小人層用同一個矩形；大街鋪滿整條街 */
@@ -2170,7 +2305,7 @@ export class LifeProtoScene extends Component {
         const view: FigureStoryView = {
             bg: `life/scenes/${venueId}`,
             shopName: this.tr(`life.scene.${venueId}`, venueId),
-            people: (inShop.indexOf(a) >= 0 ? inShop : [a, ...inShop]).map((x) => ({ id: x.id, headId: this.realIdOfActor(x.id), name: this.nameOf(x.id) })),
+            people: (inShop.indexOf(a) >= 0 ? inShop : [a, ...inShop]).map((x) => ({ id: x.id, headId: this.storyHeadId(x.id), name: this.nameOf(x.id) })),
             speakerId: a.id,
             line,
             actions,
@@ -2994,6 +3129,19 @@ export class LifeProtoScene extends Component {
         return this.opts.roster?.realIdOf[lifeId] ?? realGeneralKeyOf(lifeId);
     }
 
+    /** 頭像來源：本人 → 孩子的父／母（只有孩子有血脈資料會借）→ null（畫面層用通用圖） */
+    private headPickOf(lifeId: string): HeadPick {
+        const realId = this.realIdOfActor(lifeId);
+        let parents: { father: string | null; mother: string | null } | null = null;
+        try { parents = BloodlineGraph.getInstance().getParents(realId); } catch { parents = null; }
+        return pickHeadWithParents(realId, parents, (p) => resources.getInfoWithPath(p, Texture2D) !== null);
+    }
+
+    /** 劇情大頭照的 headId：自己有圖用自己；缺圖又借到父母的臉，就用同一位父母的 id */
+    private storyHeadId(lifeId: string): string {
+        return this.headPickOf(lifeId).sourceId ?? this.realIdOfActor(lifeId);
+    }
+
     private refreshPracticeSpots(): void {
         // 玩家的大街不擺練習方塊（出城逛逛 UX：練習在店內做）
         const hideOnStreet = !!this.opts.visit && this.practiceSceneId === STREET_SCENE_ID;
@@ -3016,6 +3164,7 @@ export class LifeProtoScene extends Component {
             tr: (key, fallback) => this.tr(key, fallback),
             t: this.t,
             storage: lifeHintStorage(),
+            markAt: (stackW, stackH) => this.encounterMarkAt(stackW, stackH),
         });
         const onStreet = this.practiceSceneId === STREET_SCENE_ID && visit.phase !== 'searching';
         this.streetEncounter.setOnStreet(onStreet, this.absSeason(), this.slotSeq, encounterTimeOfDay(slotOfSeq(this.slotSeq) - 1));
@@ -3043,6 +3192,7 @@ export class LifeProtoScene extends Component {
     // ───────────────────────────── 每幀 ─────────────────────────────
 
     public update(dt: number): void {
+        this.syncStreetFigures();
         if (this.sceneLineLeft > 0) {
             this.sceneLineLeft -= dt;
             if (this.sceneLineLeft <= 0) this.hideSceneLine();
