@@ -6,6 +6,11 @@
  */
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import type { CanonicalTacticDefinition, CanonicalUltimateDefinition } from '../../shared/SkillRuntimeContract';
+import { resolveUltimateChoices, type UltimateChoice } from '../../core/systems/UltimateChoice';
+import { isUltimateSlotUnlocked } from '../../core/systems/UltimateSlotUnlock';
+
+/** 通用奧義 id（與 GAME_CONFIG.genericUltimate.skillId 相同；UI 層不引用 Constants，這裡寫字面值，見測試） */
+const GENERIC_ULTIMATE_SKILL_ID = 'generic-all-out-charge';
 
 export interface SortieSkillHint {
     /** 已配置的戰法 id（依槽位順序） */
@@ -14,19 +19,31 @@ export interface SortieSkillHint {
     ultimateIds: string[];
     /** 尚未解鎖的奧義：id 與需要的轉數 */
     lockedUltimates: Array<{ id: string; unlockReincarnation: number }>;
+    /** 戰場實際會放的招（與戰場同一套規則；解鎖奧義為空時是主技能或通用奧義後備） */
+    choices: UltimateChoice[];
 }
 
-type SkillSlotSource = Pick<GeneralConfig, 'tacticSlots' | 'ultimateSlots'>;
+type SkillSlotSource = Pick<GeneralConfig, 'tacticSlots' | 'ultimateSlots'> & Partial<Pick<GeneralConfig, 'rebirthCount' | 'skillId' | 'battlePrimarySkillId'>>;
 
-export function sortieSkillHintOf(general: SkillSlotSource | undefined): SortieSkillHint {
-    const hint: SortieSkillHint = { tacticIds: [], ultimateIds: [], lockedUltimates: [] };
+/**
+ * @param defs 奧義定義（用來讀 battleSkillId）；未載入時傳空 Map，選招會退回主技能。
+ */
+export function sortieSkillHintOf(general: SkillSlotSource | undefined, defs: ReadonlyMap<string, { battleSkillId?: string | null }> = new Map()): SortieSkillHint {
+    const hint: SortieSkillHint = { tacticIds: [], ultimateIds: [], lockedUltimates: [], choices: [] };
     if (!general) return hint;
+    hint.choices = resolveUltimateChoices(
+        { ultimateSlots: general.ultimateSlots ?? [], rebirthCount: general.rebirthCount, skillId: general.skillId, battlePrimarySkillId: general.battlePrimarySkillId },
+        defs,
+        GENERIC_ULTIMATE_SKILL_ID,
+    );
     for (const slot of general.tacticSlots ?? []) {
         if (slot.tacticId) hint.tacticIds.push(slot.tacticId);
     }
     for (const slot of general.ultimateSlots ?? []) {
         if (!slot.ultimateId) continue;
-        if (slot.isUnlocked === true) hint.ultimateIds.push(slot.ultimateId);
+        // 解鎖判定與戰場同源（依轉數）；isUnlocked === true 仍視為解鎖（舊資料相容）
+        const unlocked = slot.isUnlocked === true || isUltimateSlotUnlocked(slot, general.rebirthCount);
+        if (unlocked) hint.ultimateIds.push(slot.ultimateId);
         else hint.lockedUltimates.push({ id: slot.ultimateId, unlockReincarnation: slot.unlockReincarnation ?? slot.slot });
     }
     return hint;
@@ -37,6 +54,8 @@ export interface SortieSkillHintBodyDeps {
     ultimates: ReadonlyMap<string, CanonicalUltimateDefinition>;
     /** 戰法說明文案（descKey → 已翻譯文字；查無翻譯回 undefined） */
     describeTactic: (descKey: string) => string | undefined;
+    /** 招式顯示名（後備招用；應回傳已翻譯的名稱，不可回內部 id）；未給時退回 id */
+    skillName?: (skillId: string) => string;
     /** 介面文案：key → 已翻譯文字；查無翻譯（回傳 key 本身或空）時退回中文預設 */
     label?: (key: string) => string;
 }
@@ -63,15 +82,34 @@ export function sortieHintLabel(key: string, label?: (key: string) => string): s
     return text && text !== key ? text : (DEFAULT_LABELS[key] ?? key);
 }
 
+/** 一招一行：奧義槽用奧義定義的名稱與說明；後備招找同招式的奧義定義，沒有就用招式顯示名。 */
+function choiceLine(choice: UltimateChoice, deps: SortieSkillHintBodyDeps): string {
+    const byUltimate = choice.ultimateId ? deps.ultimates.get(choice.ultimateId) : undefined;
+    const bound = byUltimate ?? [...deps.ultimates.values()].find((u) => u.battleSkillId === choice.skillId);
+    // 奧義槽：用奧義定義的名稱；後備招：用招式顯示名（BattleSkillPresentation／action.getSkill），沒有才用奧義定義名
+    const skillName = deps.skillName?.(choice.skillId);
+    const name = choice.source === 'slot'
+        ? (byUltimate?.name ?? bound?.name ?? skillName ?? choice.skillId)
+        : (skillName && skillName !== choice.skillId ? skillName : (bound?.name ?? skillName ?? choice.skillId));
+    const desc = bound?.description;
+    return desc ? `${name}：${desc}` : name;
+}
+
 /** 詳情子視窗內文：奧義、戰法各一段，每項「名稱：說明」。 */
 export function buildSortieSkillHintBody(hint: SortieSkillHint, deps: SortieSkillHintBodyDeps): string {
     const lines: string[] = [];
     const L = (key: string): string => sortieHintLabel(key, deps.label);
-    if (hint.ultimateIds.length > 0 || hint.lockedUltimates.length > 0) {
+    if (hint.choices.length > 0 || hint.lockedUltimates.length > 0) {
         lines.push(L(SORTIE_SKILL_HINT_KEYS.ultimate));
-        for (const id of hint.ultimateIds) {
-            const u = deps.ultimates.get(id);
-            lines.push(u?.description ? `${u.name}：${u.description}` : (u?.name ?? id));
+        if (hint.ultimateIds.length > 0) {
+            // 已解鎖奧義槽：列奧義定義的名稱與說明（與 choices 的奧義槽一致，不依賴定義是否載入）
+            for (const id of hint.ultimateIds) {
+                const u = deps.ultimates.get(id);
+                lines.push(u?.description ? `${u.name}：${u.description}` : (u?.name ?? id));
+            }
+        } else {
+            // 沒有解鎖奧義：戰場改放主技能或通用奧義（後備招）
+            for (const choice of hint.choices) lines.push(choiceLine(choice, deps));
         }
         for (const locked of hint.lockedUltimates) {
             const name = deps.ultimates.get(locked.id)?.name ?? locked.id;

@@ -192,5 +192,61 @@ export function createSortieRosterStripSuite(): TestSuite {
         assert.isTrue(buildSortieSkillHintBody(sortieSkillHintOf(undefined), { tactics: new Map(), ultimates: new Map(), describeTactic: () => undefined }).includes('沒有可用'));
     });
 
+    // 奧義提示必須與戰場實際會放的招一致（戰場規則見 BattleSceneLoader.buildUltimateSkills）
+    const skillNameOf = (id: string): string => (id === 'zhao-yun-pierce' ? '龍膽突破' : id === 'generic-all-out-charge' ? '全軍突擊' : id);
+
+    suite.test('奧義提示對齊戰場：趙雲型（奧義全未轉生解鎖、有主技能）仍顯示奧標記並列出主技能', () => {
+        const g = {
+            ...general('g-zy', '趙雲', { CAVALRY: 'A' }),
+            skillId: 'zhao-yun-pierce',
+            rebirthCount: 0,
+            ultimateSlots: [1, 2, 3, 4, 5].map((n) => ({ slot: n, ultimateId: `zy-u${n}`, unlockReincarnation: n + 1 })),
+        } as unknown as GeneralConfig;
+        const { ctrl } = controllerFor([g]);
+        assert.isTrue(ctrl.rosterStripCells()[0].ultimateCount > 0);
+        const hint = sortieSkillHintOf(g, new Map([['zy-u1', { id: 'zy-u1', name: '天龍', battleSkillId: 'zhao-yun-pierce' } as never]]));
+        const body = buildSortieSkillHintBody(hint, { tactics: new Map(), ultimates: new Map([['zy-u1', { id: 'zy-u1', name: '天龍' } as never]]), describeTactic: () => undefined, skillName: skillNameOf });
+        assert.isTrue(body.includes('【奧義】'));
+        assert.isTrue(body.includes('龍膽突破'));
+        assert.isFalse(body.includes('zhao-yun-pierce'));
+        assert.isTrue(body.includes('2 轉解鎖'));
+    });
+
+    suite.test('奧義提示對齊戰場：張苞型（無奧義槽、無主技能）仍顯示奧標記並列出通用奧義', () => {
+        const g = general('g-zb', '張苞', { CAVALRY: 'B' });
+        const { ctrl } = controllerFor([g]);
+        assert.isTrue(ctrl.rosterStripCells()[0].ultimateCount > 0);
+        const body = buildSortieSkillHintBody(sortieSkillHintOf(g), { tactics: new Map(), ultimates: new Map(), describeTactic: () => undefined, skillName: skillNameOf });
+        assert.isTrue(body.includes('【奧義】'));
+        assert.isTrue(body.includes('全軍突擊'));
+        assert.isFalse(body.includes('沒有可用'));
+    });
+
+    suite.test('奧義提示對齊戰場：已轉生解鎖型只列解鎖奧義，未解鎖照舊標轉數', () => {
+        const g = {
+            ...general('g-ul', '甲', { PIKEMAN: 'A' }),
+            skillId: 'zhao-yun-pierce',
+            rebirthCount: 2,
+            ultimateSlots: [
+                { slot: 1, ultimateId: 'u1', unlockReincarnation: 1 },
+                { slot: 2, ultimateId: 'u2', unlockReincarnation: 2 },
+                { slot: 3, ultimateId: 'u3', unlockReincarnation: 3 },
+            ],
+        } as unknown as GeneralConfig;
+        const ultimates = new Map<string, never>([
+            ['u1', { id: 'u1', name: '天崩', battleSkillId: 'sk-u1' } as never],
+            ['u2', { id: 'u2', name: '地裂', battleSkillId: null } as never],
+            ['u3', { id: 'u3', name: '三才', battleSkillId: 'sk-u3' } as never],
+        ]);
+        const { ctrl } = controllerFor([g]);
+        assert.isTrue(ctrl.rosterStripCells()[0].ultimateCount > 0);
+        const body = buildSortieSkillHintBody(sortieSkillHintOf(g, ultimates), { tactics: new Map(), ultimates, describeTactic: () => undefined, skillName: skillNameOf });
+        assert.isTrue(body.includes('天崩'));
+        assert.isTrue(body.includes('地裂'));
+        assert.isTrue(body.includes('三才（3 轉解鎖）'));
+        assert.isFalse(body.includes('全軍突擊'));
+        assert.isFalse(body.includes('龍膽突破'));
+    });
+
     return suite;
 }
