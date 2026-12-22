@@ -317,7 +317,10 @@ import { gachaCostFor, parseGachaMainPools, pickPullCurrency, type GachaApi, typ
 import { gachaApiView, gachaAutoSizeNodes, gachaHeroIdOf, gachaLoadingView, gachaWalletLabelTexts } from '../core/GachaApiTexts';
 import { buildPoolDetailRows, checkGachaAffordable, describeGachaSpend, planGachaButton, syncMainPoolCosts, type GachaButtonKind } from '../../core/gacha/GachaButtonRules';
 import { describeRedFacePayment, pickRedFaceCurrency } from '../../core/systems/GachaCurrency';
-import { bindGachaPoolDetail, setGachaTexts, textLabelOf, updateGachaWalletStrip, raiseGachaWalletStrip } from '../core/GachaScreenExtras';
+import { buildInstructorRatePage, instructorRatePageEnabled } from '../../core/gacha/InstructorRatePage';
+import { cardsInPool, type InstructorCardsFile } from '../../core/gacha/InstructorCardCatalog';
+import type { InstructorGachaRules } from '../../core/gacha/InstructorGachaRules';
+import { bindGachaPoolDetail, syncInstructorRateEntry, setGachaTexts, textLabelOf, updateGachaWalletStrip, raiseGachaWalletStrip } from '../core/GachaScreenExtras';
 import { GachaPoolSwitcher } from '../core/GachaPoolSwitcher';
 import { PORTRAIT_GALLERY_PAGE_SIZE } from '../core/PortraitGallery';
 import { FaceMarks, PORTRAIT_FRAME_SPEC, PortraitBodyCenterDoc, PortraitFrameSpec, SHOWCASE_ROW_PORTRAIT_SPEC, buildPortraitHeadReference, fitPortraitByHead, fitPortraitInFrame, fitSilhouetteToFrame, mergeBodyCenters } from '../core/PortraitFrameFit';
@@ -9486,6 +9489,7 @@ export class LobbyScene extends Component {
         this._refreshWalletPreviewState();
         // 右側內容每次切池重新載入，「詳情 ›」要重綁
         bindGachaPoolDetail((name) => host.binder?.getNode(name) ?? null, () => { void this._showGachaPoolDetail(); }, this);
+        this._syncInstructorRateButton(host, pool);
         void this._applyGachaApiTexts(pool);
         if (pool.section && this._gachaRedFace && host.binder) {
             for (let i = 0; i < RED_FACE_SHOW_MAX_ROWS; i++) {
@@ -9587,6 +9591,35 @@ export class LobbyScene extends Component {
         const view = await this._gachaRewardPort?.disclosure(pool.poolId) ?? null;
         if (view) rows.push(...buildRateTableRows(view, (nameKey, entryId) => this._gachaEntryName(nameKey, entryId)));
         showGachaInfoModal(`${dto.name} 詳情`, dto.sub, rows);
+    }
+
+    /** 教官池機率說明頁旗標：預設關（線上教官池還沒接新規則，PROG-2-12618）；網址 ?instructorRatePage=1 才開 */
+    private _instructorRatePageOn(): boolean {
+        return instructorRatePageEnabled((globalThis as { location?: { search?: string } }).location?.search);
+    }
+
+    /** 教官池（support）切池後放「機率」入口；其他池或旗標關就藏起來。資源列稍後才建，延後一拍再量空位避免重疊 */
+    private _syncInstructorRateButton(host: UIScreenPreviewHost, pool: GachaPoolDef): void {
+        const show = pool.key === 'support' && this._instructorRatePageOn();
+        const apply = (): void => {
+            if (this._gachaPoolSwitcher?.pool !== pool) return;
+            syncInstructorRateEntry(this._gachaHost?.node ?? null, show, services().i18n.t('instructor.gacha.rates.entry') === 'instructor.gacha.rates.entry' ? '機率' : services().i18n.t('instructor.gacha.rates.entry'), () => { void this._showInstructorRatePage(); }, this);
+        };
+        if (!show) { apply(); return; }
+        this.scheduleOnce(apply, 0.4);
+    }
+
+    /** 教官池機率說明頁：機率、單張機率、天井與剩餘抽數、十連保底、費用、重複升星與碎片；數字全來自規則檔 */
+    private async _showInstructorRatePage(): Promise<void> {
+        const [rules, cards] = await Promise.all([
+            this._loadDataJson<InstructorGachaRules>('data/instructor-gacha-rules'),
+            this._loadDataJson<InstructorCardsFile>('data/instructor-cards'),
+        ]);
+        if (!rules || !cards) { this._showToast('機率資料載入失敗。'); return; }
+        const dto = (await this._getGachaApi().listPools()).find((p) => p.poolId === this._gachaPoolSwitcher?.pool.poolId);
+        // 暫以教官池目前的保底計數當 pullsSinceTop；抽卡服務接上新規則後改讀服務的天井狀態
+        const page = buildInstructorRatePage(rules, cardsInPool(rules.pool, cards), dto ? dto.pity.current : null, (key, ...args) => services().i18n.t(key, ...args));
+        showGachaInfoModal(page.title, page.summary, page.rows);
     }
 
     /** 機率表的項目名稱：武將項目（general.<id>）查名冊，支援卡項目（nameKey）查卡表；查不到顯示 id */
