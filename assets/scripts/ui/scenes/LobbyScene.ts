@@ -2037,6 +2037,9 @@ export class LobbyScene extends Component {
             mountEnrollHost: (bindings) => this._mountPreviewScreenHost('AcademyEnrollHost', 'academy-enroll-screen', bindings),
             mountSessionHost: (bindings) => this._mountPreviewScreenHost('AcademySessionHost', 'academy-session-screen', bindings),
             mountInterruptHost: (bindings) => this._mountPreviewScreenHost('AcademyInterruptHost', 'academy-interrupt-screen', bindings),
+            // PROG-2-12595：季事件三選項彈窗、期中專用畫面宿主；旗標預設關閉，宿主掛著但不顯示
+            mountEventHost: (bindings) => this._mountPreviewScreenHost('AcademyEventHost', 'academy-event-screen', bindings),
+            mountMidtermHost: (bindings) => this._mountPreviewScreenHost('AcademyMidtermHost', 'academy-midterm-screen', bindings),
             // 進度評量、支援編組、換法三個視窗宿主（PROG-2-11726）：沒掛換法宿主，戰法格滿的季初機遇會一直待決
             mountProgressReviewHost: (bindings) => this._mountPreviewScreenHost('AcademyProgressReviewHost', 'academy-progress-review-screen', bindings),
             mountSupportFormationHost: (bindings) => this._mountPreviewScreenHost('AcademySupportFormationHost', 'academy-support-formation-screen', bindings),
