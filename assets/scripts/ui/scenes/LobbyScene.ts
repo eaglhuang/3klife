@@ -17,8 +17,8 @@ import { getAcademyRival } from '../../core/systems/nurture/AcademyRival';
 import { academyRunCountersOf, settleAcademyAchievements } from '../../core/systems/nurture/AcademyAchievementSettle';
 import type { AcademyGrade } from '../../core/systems/nurture/AcademyGraduation';
 import type { AcademyOugiResult } from '../../core/systems/nurture/AcademyFinalAllocation';
-import { grantNextExclusiveUltimate } from '../../core/systems/UltimateSlotUnlock';
-import { previewExclusiveGrant, ougiGrantLine, applyFinalAllocToGeneral, applyOugiFallback, finalAllocStateFor, generalStatsOf, resolveOugiFor, shouldOpenFinalAlloc, finalAllocSkillName } from '../../core/systems/nurture/AcademyFinalAllocApply';
+import { usefulUltimateGrant } from '../../core/systems/UltimateLevelEffect';
+import { previewExclusiveGrant, ougiGrantLine, withOugiPoints, applyFinalAllocToGeneral, applyOugiFallback, finalAllocStateFor, generalStatsOf, resolveOugiFor, shouldOpenFinalAlloc, finalAllocSkillName } from '../../core/systems/nurture/AcademyFinalAllocApply';
 import { applyInheritedOugi, inheritedOugiLine, pickInheritedOugi } from '../../core/systems/nurture/AcademyInheritedOugi';
 import { openAcademyFinalAllocOverlay } from '../core/AcademyFinalAllocOverlay';
 import { SceneLoadProgress, sceneLoadState } from '../../shared/SceneLoadProgress';
@@ -1940,13 +1940,17 @@ export class LobbyScene extends Component {
             },
             // 期末加點（PROG-2-12508）：結業寫回後先跳加點畫面，確定後套用加點與奧義並存檔
             finalAlloc: async (result) => {
-                const general = result.general;
-                const state = finalAllocStateFor(general);
                 const ultimateName = (id: string): string => services().ultimateNameOf(id) ?? id;
                 const lookup = (key: string): string => services().i18n.t(key);
                 // 孩子優先傳承父母一招專屬奧義；父母都沒有才照原規則升固有技能（使用者 12/22 裁定）
                 const parentOf = (id: string) => services().session.roster.find((g) => g.id === id);
-                const heir = pickInheritedOugi(general, result.grade, parentOf);
+                const heir = pickInheritedOugi(result.general, result.grade, parentOf);
+                // 有專屬奧義直接送；全開而且升級沒有實際作用時，學識點先入帳，這個視窗就能用（總PM 12/22 裁定）
+                await services().ensureUltimateDefinitions();
+                const grantOugi = usefulUltimateGrant((id) => services().ultimateLevelHelpsOf(id));
+                const grantLine = heir ? '' : ougiGrantLine(previewExclusiveGrant(result.general, grantOugi), ultimateName, lookup);
+                const general = heir ? result.general : withOugiPoints(result.general, result.grade, grantOugi);
+                const state = finalAllocStateFor(general);
                 const ougi: AcademyOugiResult = heir
                     ? { unlocked: true, kind: 'exclusive_skill', skillId: heir.ultimateId, reason: null }
                     : resolveOugiFor(general, result.grade);
@@ -1956,9 +1960,9 @@ export class LobbyScene extends Component {
                     stats: generalStatsOf(general), state, ougi,
                     lookup: (key: string): string => services().i18n.t(key),
                     skillName: (id) => finalAllocSkillName(id, skillNameOf, (key) => services().i18n.t(key)),
-                    ougiLine: heirLine || (ougi.unlocked && ougi.kind !== 'innate_upgrade' ? ougiGrantLine(previewExclusiveGrant(general, grantNextExclusiveUltimate), ultimateName, lookup) : ''),
+                    ougiLine: heirLine || (ougi.unlocked && ougi.kind !== 'innate_upgrade' ? grantLine : ''),
                 });
-                const applied = applyFinalAllocToGeneral(general, chosen, result.grade, heir ? undefined : grantNextExclusiveUltimate);
+                const applied = applyFinalAllocToGeneral(general, chosen, result.grade, heir ? undefined : grantOugi);
                 let finalGeneral = heir ? applyInheritedOugi(applied.general, heir) : applied.general;
                 if (!heir && applied.innateUpgradeSkillId) {
                     // 固有技能升級走技能 API；升不了（經驗門檻等）改給專屬奧義，兩者都不行才記警告並提示原因
@@ -1966,7 +1970,7 @@ export class LobbyScene extends Component {
                         holder: { kind: 'general', id: general.id }, skillId: applied.innateUpgradeSkillId,
                     }, { idemKey: `skill.upgrade:academy-ougi:${general.id}:${applied.innateUpgradeSkillId}` });
                     if (isApiFail(res)) {
-                        const fb = applyOugiFallback(finalGeneral, grantNextExclusiveUltimate);
+                        const fb = applyOugiFallback(finalGeneral, grantOugi);
                         if (fb.applied) {
                             finalGeneral = fb.general;
                             services().event.emit('SHOW_TOAST', { message: ougiGrantLine(fb.exclusiveGrant, ultimateName, lookup), duration: 3 });

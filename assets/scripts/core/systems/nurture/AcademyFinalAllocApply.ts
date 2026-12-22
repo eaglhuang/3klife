@@ -11,11 +11,12 @@
 import type { GeneralConfig, GeneralUltimateSlotConfig } from '../../models/GeneralUnit';
 import { syncGrownStatsToDetailSources } from './AcademyGraduation';
 import type { AcademyGrade } from './AcademyGraduation';
-import { createKnowledgeLedger, readSnapshotKnowledgeLedger, spendKnowledge, type AcademyKnowledgeLedger, type KnowledgeEntry } from './AcademyKnowledgeLedger';
+import { createKnowledgeLedger, earnKnowledge, readSnapshotKnowledgeLedger, spendKnowledge, type AcademyKnowledgeLedger, type KnowledgeEntry } from './AcademyKnowledgeLedger';
 import {
     FINAL_ALLOC_STAT_KEYS,
     applyFinalAlloc,
     createFinalAllocState,
+    ougiGrantAllowed,
     resolveAcademyOugi,
     usedPointsOf,
     type AcademyFinalAllocState,
@@ -27,8 +28,11 @@ export const FINAL_ALLOC_LEDGER_REF = 'academy-final-alloc';
 /** 專屬奧義已送過的標記（學識點帳本的 0 點明細，refId＝本字串＋結業季別）；同一次結業有它就不再送，重入與跨重開都擋得住 */
 export const ACADEMY_OUGI_GRANT_REF = 'academy-final-alloc-ougi';
 
-/** 專屬奧義的送法結果：kind none 且 ultimateId 有值是已滿級；ultimateId 為 null 是沒有專屬奧義 */
-export type ExclusiveUltimateGrantKind = 'unlock' | 'level' | 'none';
+/** 奧義全開、而且升哪一招都沒有實際作用時，改送的學識點（總PM 12/22 裁定） */
+export const ACADEMY_OUGI_POINTS = 30;
+
+/** 專屬奧義的送法結果：kind none 且 ultimateId 有值是已滿級；ultimateId 為 null 是沒有專屬奧義；points 是改送學識點 */
+export type ExclusiveUltimateGrantKind = 'unlock' | 'level' | 'points' | 'none';
 
 export interface ExclusiveUltimateGrantOutcome {
     readonly slots: GeneralUltimateSlotConfig[];
@@ -92,11 +96,22 @@ export function withOugiGrantMarker(general: Readonly<GeneralConfig>): GeneralCo
     return { ...general, academyKnowledgeLedger: { ...ledger, entries: [...ledger.entries, marker] } } as GeneralConfig;
 }
 
+/**
+ * 升哪一招都沒用時先把學識點入帳，玩家在同一個加點視窗就能用；不改輸入。
+ * 入帳明細本身帶結業標記，之後不會再送第二次。明細來源沿用既有的 midterm，不新增存檔值。
+ */
+export function withOugiPoints(general: Readonly<GeneralConfig>, grade: AcademyGrade, grant: ExclusiveUltimateGrantFn): GeneralConfig {
+    if (!ougiGrantAllowed(grade) || previewExclusiveGrant(general, grant).kind !== 'points') return general as GeneralConfig;
+    const res = earnKnowledge(general.academyKnowledgeLedger ?? createKnowledgeLedger(), 'midterm', ACADEMY_OUGI_POINTS, { refId: ougiGrantRefOf(general) });
+    return res.ok ? ({ ...general, academyKnowledgeLedger: res.ledger } as GeneralConfig) : (general as GeneralConfig);
+}
+
 /** 真的送專屬奧義（改 next）：有標記就不送；送了就寫標記到學識點帳本 */
 function applyExclusiveGrant(next: GeneralConfig, grant: ExclusiveUltimateGrantFn): AcademyExclusiveGrantResult {
     if (hasOugiGrantMarker(next)) return { kind: 'none', ultimateId: null, level: 0, alreadyGranted: true };
     const out = grant((next.ultimateSlots ?? []).map((s) => ({ ...s })), next.rebirthCount);
-    if (out.kind === 'none') return { kind: 'none', ultimateId: out.ultimateId, level: out.level, alreadyGranted: false };
+    // points 由 withOugiPoints 在加點視窗開啟前入帳，這裡不重複給
+    if (out.kind === 'none' || out.kind === 'points') return { kind: out.kind, ultimateId: out.ultimateId, level: out.level, alreadyGranted: false };
     next.ultimateSlots = out.slots.map((s) => ({ ...s }));
     next.academyKnowledgeLedger = withOugiGrantMarker(next).academyKnowledgeLedger;
     return { kind: out.kind, ultimateId: out.ultimateId, level: out.level, alreadyGranted: false };
@@ -174,7 +189,7 @@ export function applyFinalAllocToGeneral(
             innateUpgradeSkillId = ougi.skillId;
         } else {
             exclusiveGrant = applyExclusiveGrant(next, grant);
-            ougiApplied = exclusiveGrant.kind !== 'none';
+            ougiApplied = exclusiveGrant.kind === 'unlock' || exclusiveGrant.kind === 'level';
         }
     }
     return { general: next, ougi, ougiApplied, exclusiveGrant, innateUpgradeSkillId, spent: usedPointsOf(applied) };
@@ -192,7 +207,7 @@ export function applyOugiFallback(
     if (!exclusiveSkillId) return { general: general as GeneralConfig, applied: false, skillId: null, exclusiveGrant: NOTHING_GRANTED };
     const next = JSON.parse(JSON.stringify(general)) as GeneralConfig;
     const r = applyExclusiveGrant(next, grant);
-    const applied = r.kind !== 'none';
+    const applied = r.kind === 'unlock' || r.kind === 'level';
     return { general: applied ? next : (general as GeneralConfig), applied, skillId: r.ultimateId, exclusiveGrant: r };
 }
 
@@ -207,6 +222,7 @@ export function ougiGrantTextOf(
     if (r.alreadyGranted) return null;
     if (r.kind === 'unlock' && r.ultimateId) return { key: 'ui.academy.finalalloc.ougi.new', params: { name: nameOf(r.ultimateId) } };
     if (r.kind === 'level' && r.ultimateId) return { key: 'ui.academy.finalalloc.ougi.level_up', params: { name: nameOf(r.ultimateId), level: r.level } };
+    if (r.kind === 'points') return { key: 'ui.academy.finalalloc.ougi.points', params: { points: ACADEMY_OUGI_POINTS } };
     if (r.ultimateId) return { key: 'ui.academy.finalalloc.ougi.max_level', params: { name: nameOf(r.ultimateId) } };
     return { key: 'ui.academy.finalalloc.ougi.no_exclusive', params: {} };
 }
@@ -217,6 +233,7 @@ export const ACADEMY_OUGI_TEXT_FALLBACK: Readonly<Record<string, string>> = {
     'ui.academy.finalalloc.ougi.level_up': '奧義 {name} 升到 {level} 級',
     'ui.academy.finalalloc.ougi.max_level': '奧義 {name} 已滿級',
     'ui.academy.finalalloc.ougi.no_exclusive': '這位學生沒有可送的專屬奧義',
+    'ui.academy.finalalloc.ougi.points': '奧義已練到頂，獲得學識點 {points}',
 };
 
 /** 奧義送出結果的完整一句話；已送過回空字串 */
@@ -234,6 +251,7 @@ export const ACADEMY_OUGI_TEXT_I18N_KEYS: readonly string[] = [
     'ui.academy.finalalloc.ougi.level_up',
     'ui.academy.finalalloc.ougi.max_level',
     'ui.academy.finalalloc.ougi.no_exclusive',
+    'ui.academy.finalalloc.ougi.points',
 ];
 
 /**

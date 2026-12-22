@@ -2,9 +2,11 @@
  * AcademyChildOugiPin.test.ts — 孩子結業期末加點與奧義的現況釘值（PROG-2-12508 奧義改版前置）
  *
  * 孩子武將由 BreedingSystem.createChild（正式結緣流程）建立，不手造。
- * 釘住：新生子嗣沒有固有技能、沒有奧義欄位；S／A／B 級在沒有專屬奧義時都不會送奧義。
+ * 釘住：父母沒有技能資料時，新生子嗣沒有固有技能、沒有奧義欄位，傳承奧義格是空的；S／A／B 級在沒有專屬奧義時都不會送奧義。
  */
 import { assert, TestSuite } from './TestRunner';
+import { battleIntelligenceSlotsOf } from '../assets/scripts/core/systems/BattleRoster';
+import { inheritChildSkills } from '../assets/scripts/core/systems/ChildSkillInheritance';
 import type { GeneralConfig, GeneralUltimateSlotConfig } from '../assets/scripts/core/models/GeneralUnit';
 import { createChild, type BreedingGeneral } from '../assets/scripts/core/systems/BreedingSystem';
 import {
@@ -36,11 +38,12 @@ export function realChild(): GeneralConfig {
 export function createAcademyChildOugiPinSuite(): TestSuite {
     const suite = new TestSuite('AcademyChildOugiPin (孩子結業奧義現況)');
 
-    suite.test('createChild 產生的孩子：沒有固有技能、沒有奧義欄位、沒有 inheritedUltimates', () => {
+    suite.test('createChild 產生的孩子：沒有固有技能、沒有奧義欄位，傳承奧義格是空的（父母都沒有技能資料）', () => {
         const kid = realChild() as unknown as Record<string, unknown>;
         assert.isTrue(kid.skillId === undefined);
         assert.isTrue(kid.ultimateSlots === undefined);
-        assert.isTrue(kid.inheritedUltimates === undefined);
+        assert.equals('[]', JSON.stringify(kid.inheritedUltimates));
+        assert.isTrue(kid.tacticSlots === undefined);
         assert.isTrue(kid.rebirthCount === undefined);
     });
 
@@ -99,11 +102,34 @@ export function createAcademyChildOugiPinSuite(): TestSuite {
         assert.equals('dad-2', out.inheritedUltimates![0].ultimateId);
         assert.equals('dad', out.inheritedUltimates![0].sourceParentUid);
         assert.equals(1, out.inheritedUltimates![0].level);
-        assert.isTrue(kid.inheritedUltimates === undefined);
+        assert.equals(0, kid.inheritedUltimates!.length, '不改原物件');
         const restored = JSON.parse(JSON.stringify(out)) as GeneralConfig;
         assert.equals(null, pickOf(dad, undefined, 'S', restored));
         const awakened = { ...kid, inheritedUltimates: out.inheritedUltimates } as unknown as GeneralConfig;
         assert.equals('dad-1', pickOf(dad, undefined, 'S', awakened)!.ultimateId);
+    });
+
+    const tac = (id: string, skillId: string | undefined, ...ids: string[]): GeneralConfig => ({
+        id, name: id, skillId, tacticSlots: ids.map((tacticId, i) => ({ slotId: `slot-${i + 1}`, tacticId, source: 'inborn' })),
+    } as unknown as GeneralConfig);
+
+    suite.test('出生技能：父母各給一招天生戰法，重複改拿母親下一招；固有技能先父後母；傳承奧義格是空的', () => {
+        const kid = inheritChildSkills(tac('dad', undefined, 'a', 'b'), tac('mom', 'mom_skill', 'a', 'c'));
+        assert.equals('a,c', kid.tacticSlots!.map((x) => x.tacticId).join(','));
+        assert.isTrue(kid.tacticSlots!.every((x) => x.source === 'bloodline'));
+        assert.equals('mom_skill', kid.skillId);
+        assert.equals(0, kid.inheritedUltimates!.length);
+        const none = inheritChildSkills(tac('dad', undefined), tac('mom', undefined));
+        assert.isTrue(none.tacticSlots === undefined && !('skillId' in none));
+    });
+
+    suite.test('出戰戰法：孩子自己學會的排前面，父母給的只補空位，不超過智力槽上限', () => {
+        const kid = { id: 'k', int: 100, learnedTactics: ['own_1'], ...inheritChildSkills(tac('dad', undefined, 'a'), tac('mom', undefined, 'c')) } as unknown as GeneralConfig;
+        const slots = battleIntelligenceSlotsOf(kid);
+        assert.equals('own_1', slots[0].tacticId);
+        assert.isTrue(slots.length >= 2 && slots[1].tacticId === 'a');
+        const dull = battleIntelligenceSlotsOf({ ...kid, int: 1 } as unknown as GeneralConfig);
+        assert.isTrue(dull.length === 0 || dull[0].tacticId === 'own_1');
     });
 
     suite.test('傳承文字：缺語系用繁中後備，不露鍵名', () => {

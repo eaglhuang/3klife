@@ -12,14 +12,18 @@ import {
     ACADEMY_OUGI_TEXT_I18N_KEYS,
     applyFinalAllocToGeneral,
     applyOugiFallback,
+    ACADEMY_OUGI_POINTS,
     finalAllocStateFor,
     ougiGrantLine,
     ougiGrantTextOf,
     previewExclusiveGrant,
+    withOugiPoints,
 } from '../assets/scripts/core/systems/nurture/AcademyFinalAllocApply';
 import { INHERITED_OUGI_TEXT_KEY } from '../assets/scripts/core/systems/nurture/AcademyInheritedOugi';
 import { createKnowledgeLedger } from '../assets/scripts/core/systems/nurture/AcademyKnowledgeLedger';
 import { grantNextExclusiveUltimate, isUltimateSlotUnlocked } from '../assets/scripts/core/systems/UltimateSlotUnlock';
+import { ultimateLevelHelps, usefulUltimateGrant } from '../assets/scripts/core/systems/UltimateLevelEffect';
+import ultimateDefs from '../assets/resources/data/master/ultimate-definitions.json';
 import reqOugi from '../i18n-requests/PROG-2-12508-ougi.json';
 import transOugi from '../i18n-requests/PROG-2-12508-ougi.translations.json';
 
@@ -192,6 +196,49 @@ export function createAcademyOugiGrantSuite(): TestSuite {
         assert.equals('ui.academy.finalalloc.ougi.max_level', ougiGrantTextOf({ kind: 'none', ultimateId: 'ex_1', level: 0, alreadyGranted: false }, name)!.key);
         assert.equals('ui.academy.finalalloc.ougi.no_exclusive', ougiGrantTextOf({ kind: 'none', ultimateId: null, level: 0, alreadyGranted: false }, name)!.key);
         assert.equals(null, ougiGrantTextOf({ kind: 'none', ultimateId: null, level: 0, alreadyGranted: true }, name));
+    });
+
+    const useful = usefulUltimateGrant((id) => id === 'ex_3' || id === 'ex_4');
+
+    suite.test('有固有技能也有專屬奧義：直接送專屬，不走固有升級', () => {
+        const g = kidWith(1, five(), { skillId: 'innate_x' });
+        const out = applyFinalAllocToGeneral(g, finalAllocStateFor(g), 'A', useful);
+        assert.equals('exclusive_skill', out.ougi.kind);
+        assert.equals('ex_2', out.exclusiveGrant!.ultimateId, '沒開的招不管升級有沒有用都照送');
+        assert.equals(null, out.innateUpgradeSkillId);
+    });
+
+    suite.test('全開：只在升了有用的招裡挑，升 ex_3，其他招與順序不動', () => {
+        const g = kidWith(5, five());
+        const slots = applyFinalAllocToGeneral(g, finalAllocStateFor(g), 'S', useful).general.ultimateSlots!;
+        assert.equals('ex_1,ex_2,ex_3,ex_4,ex_5', slots.map((s) => s.ultimateId).join(','));
+        assert.equals(',,2,,', slots.map((s) => s.ultLevel ?? '').join(','));
+    });
+
+    suite.test('全開而且升哪一招都沒用：改送學識點 30，奧義欄不動，同一次結業只給一次', () => {
+        const none = usefulUltimateGrant(() => false);
+        const g = kidWith(5, five());
+        assert.equals('points', previewExclusiveGrant(g, none).kind);
+        assert.equals('奧義已練到頂，獲得學識點 30', ougiGrantLine(previewExclusiveGrant(g, none), (i) => i, (k) => k));
+        const paid = withOugiPoints(g, 'A', none);
+        assert.equals(ACADEMY_OUGI_POINTS, finalAllocStateFor(paid).totalPoints);
+        assert.equals(0, finalAllocStateFor(g).totalPoints, '不改輸入');
+        const out = applyFinalAllocToGeneral(paid, finalAllocStateFor(paid), 'A', none);
+        assert.equals(false, out.ougiApplied);
+        assert.equals(JSON.stringify(five()), JSON.stringify(out.general.ultimateSlots));
+        assert.equals(ACADEMY_OUGI_POINTS, withOugiPoints(out.general, 'A', none).academyKnowledgeLedger!.balance);
+        assert.equals(0, withOugiPoints(g, 'B', none).academyKnowledgeLedger!.balance, 'B 級不給');
+        const fresh = kidWith(1, five());
+        assert.equals(0, withOugiPoints(fresh, 'S', none).academyKnowledgeLedger!.balance, '還有沒開的招就送招，不給點');
+    });
+
+    suite.test('正式資料：武力／智力的傷害招升級有用；統率、控制招沒用；查不到定義照原規則', () => {
+        const defs = new Map((ultimateDefs.data as Array<{ id: string; scalingStat?: string; battleSkillId?: string }>).map((d) => [d.id, d]));
+        assert.equals(true, ultimateLevelHelps(defs.get('ult-guan-yu-1')));
+        assert.equals(true, ultimateLevelHelps(defs.get('ult-gan-ning-1')));
+        assert.equals(false, ultimateLevelHelps(defs.get('ult-zhang-fei-1')), '控制招');
+        assert.equals(false, ultimateLevelHelps({ scalingStat: 'lea', battleSkillId: defs.get('ult-guan-yu-1')!.battleSkillId }));
+        assert.equals(true, ultimateLevelHelps(undefined));
     });
 
     suite.test('新字串四語齊全：request 檔的鍵與 translations 的 zh-CN／en／ja 都對得上', () => {
