@@ -395,6 +395,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._closeAfterShow = false;
         try {
             this._show?.stop();
+            this._endOverlayFade();
             this._releaseTerrain();
             this._cities?.clearFaces();
             this._lordFaces.dispose();

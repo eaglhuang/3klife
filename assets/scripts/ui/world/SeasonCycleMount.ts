@@ -44,6 +44,16 @@ export interface SeasonSinkSession {
 /** 訂閱「本季天下大勢已結算」；回傳值不使用（只掛一次） */
 export type WorldReportSubscriber = (listener: () => void) => void;
 
+/**
+ * 歸屬還原旗標：season-show-tuning 的 restoreOwners（預設 false），驗收可用網址 ?restoreOwners=1。
+ * 大廳勢力圖的州色由存檔的各勢力領地數推算，季末世界是另一套只供顯示的推演；兩邊未統一前以存檔為準，不把推演結果蓋回大地圖。
+ */
+function restoreOwnersOn(tuning: unknown): boolean {
+    if ((tuning as { restoreOwners?: boolean }).restoreOwners === true) return true;
+    const search = (globalThis as { location?: { search?: string } }).location?.search ?? '';
+    return /[?&]restoreOwners=1(&|$)/.test(search);
+}
+
 /** 功能旗標：season-show-tuning 的 worldDiplomacy（預設 false），驗收可用網址 ?worldDiplomacyShow=1 */
 function worldDiplomacyOn(tuning: unknown): boolean {
     if ((tuning as { worldDiplomacy?: boolean }).worldDiplomacy === true) return true;
@@ -82,7 +92,7 @@ let live: { session: SeasonSinkSession; clanUuid: string; entry: WorldMapEntry; 
 let forceShow = false;
 
 /**
- * 掛上季末世界。可重複呼叫：同一份存檔只換地圖入口並補上歸屬；換了存檔或退回較早的季才重建。
+ * 掛上季末世界。可重複呼叫：同一份存檔只換地圖入口並補上歸屬；換了存檔、或季數和世界對不上（讀了較早或較晚的檔）就重建。
  * canShow 回 false（直式）時不播演出，歸屬照樣更新。
  */
 export function mountSeasonAutoShow(
@@ -90,7 +100,7 @@ export function mountSeasonAutoShow(
 ): void {
     registerCycleDemoHook(session, entry);
     if (live && live.session === session && live.clanUuid === session.clanUuid
-        && (!live.link || live.link.seasons() <= (session.seasonsElapsed ?? live.link.seasons()))) {
+        && (!live.link || live.link.seasons() === (session.seasonsElapsed ?? live.link.seasons()))) {
         live.entry = entry;
         live.canShow = canShow;
         live.link?.sync();
@@ -160,7 +170,16 @@ function buildSeasonSink(
         const elapsed = session.seasonsElapsed ?? 0;
         if (elapsed > 0) cycle.step(elapsed - 1);
         let cityNation = cycle.state.cityNation;
-        const syncOwners = (): void => entryOf().syncCityOwners(changedOwners(world.startOwners, cityNation));
+        const restore = restoreOwnersOn(tuning);
+        const syncOwners = (owners = cityNation): void => {
+            if (!restore) return;
+            // 地圖入口失效時不能連累本季演出與後面每一季
+            try {
+                entryOf().syncCityOwners(changedOwners(world.startOwners, owners));
+            } catch (e) {
+                console.warn('[SeasonCycleMount] 同步城池歸屬失敗，略過這次', e);
+            }
+        };
         const credibility: CredibilityParams = parseCredibilityParams(grading);
         const rumor: RumorParams = parseRumorParams(grading);
         const worldGeo = createWorldGeo(geo);

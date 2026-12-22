@@ -72,7 +72,11 @@ export function createSeasonOwnerRestoreSuite(): TestSuite {
     const suite = new TestSuite('SeasonOwnerRestore');
     const holder = resources as unknown as { load: unknown };
     const original = holder.load;
-    const readJson = (p: string): unknown => JSON.parse(fs.readFileSync(path.join(RES, `${p}.json`), 'utf8'));
+    let restoreOwners: boolean | undefined = true;
+    const readJson = (p: string): unknown => {
+        const json = JSON.parse(fs.readFileSync(path.join(RES, `${p}.json`), 'utf8'));
+        return p === 'data/season-show-tuning' && restoreOwners !== undefined ? { ...json, restoreOwners } : json;
+    };
     const it = (name: string, run: () => Promise<void>): void => { suite.test(name, async () => {
         const { buildSeasonCycleWorld } = await import('../../assets/scripts/core/world/SeasonCycleWorld');
         START = buildSeasonCycleWorld(
@@ -85,6 +89,7 @@ export function createSeasonOwnerRestoreSuite(): TestSuite {
             await run();
         } finally {
             holder.load = original;
+            restoreOwners = true;
         }
     }); };
 
@@ -146,6 +151,51 @@ export function createSeasonOwnerRestoreSuite(): TestSuite {
         mod.mountSeasonAutoShow(session, map);
         await settle();
         assert.equals(early.map.changed(), map.changed());
+        // 直接讀到較晚的檔：不等下一次換季就要補到位
+        const late = await play(20);
+        session.seasonsElapsed = 20;
+        mod.mountSeasonAutoShow(session, map);
+        await settle();
+        assert.equals(late.map.changed(), map.changed());
+    });
+
+    it('季數對得上時重進大廳不重建世界', async () => {
+        const { mod, session } = await play(5);
+        const sink = session.sink;
+        mod.mountSeasonAutoShow(session, new FakeMap());
+        await settle();
+        assert.isTrue(session.sink === sink);
+    });
+
+    it('地圖入口失效丟例外：不影響後面幾季', async () => {
+        const good = await play(20);
+        const { mod, map, session } = await play(8);
+        const broken = new FakeMap();
+        const warn = console.warn;
+        console.warn = () => undefined;
+        try {
+            broken.syncCityOwners = () => { throw new Error('節點已銷毀'); };
+            broken.openSeasonShow = () => { broken.shows++; return {}; };
+            mod.mountSeasonAutoShow(session, broken);
+            for (let i = 0; i < 12; i++) session.advance();
+        } finally {
+            console.warn = warn;
+        }
+        assert.isTrue(broken.shows > 0, '同步失敗時演出仍要開');
+        mod.mountSeasonAutoShow(session, map);
+        await settle();
+        assert.equals(good.map.changed(), map.changed());
+    });
+
+    it('正式設定（旗標關）：大地圖以存檔的州色為準，重開與直式都不蓋上推演結果', async () => {
+        restoreOwners = undefined;
+        const mod = boot();
+        const map = new FakeMap();
+        const session = new FakeSession('clan-a', 20);
+        mod.mountSeasonAutoShow(session, map, undefined, () => false);
+        await settle();
+        for (let i = 0; i < 4; i++) session.advance();
+        assert.equals(0, Object.keys(map.forced).length);
     });
 
     return suite;
