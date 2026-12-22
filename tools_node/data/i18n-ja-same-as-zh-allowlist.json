@@ -609,6 +609,14 @@
     "ui.yearEnd.lot.grade.shangji",
     "ui.yearEnd.lot.grade.xiaoji",
     "ui.yearEnd.lot.grade.ji",
-    "ui.yearEnd.lot.grade.zhongji"
+    "ui.yearEnd.lot.grade.zhongji",
+    "ui.academy.flow.canteen.short",
+    "instructor.album.progress",
+    "instructor.gacha.rates.row",
+    "instructor.gacha.result.star",
+    "instructor.gacha.result.pity",
+    "ui.worldWar.playerName",
+    "season_show.parade.sum.trade",
+    "ui.mingjing.loading.title"
   ]
 }

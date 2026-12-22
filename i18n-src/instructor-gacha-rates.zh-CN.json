@@ -1,0 +1,15 @@
+{
+  "instructor.gacha.rates.title": "教官卡概率公示",
+  "instructor.gacha.rates.row": "{0}　{1}",
+  "instructor.gacha.pity.rule": "累计 {0} 抽必出一张 SSR，出货后重新累计",
+  "instructor.gacha.tenpull.rule": "十连至少一张 {0} 以上",
+  "instructor.gacha.cost.rule": "先用教官券，不够的抽数用灵玉补",
+  "instructor.gacha.duplicate.rule": "重复抽到升一星，满星转成碎片",
+  "instructor.gacha.rates.entry": "概率",
+  "instructor.gacha.rates.summary": "教官池概率与规则",
+  "instructor.gacha.rates.basis": "公布的是基础概率，不含保底",
+  "instructor.gacha.rates.percard": "池内 {0} 张，每张 {1}",
+  "instructor.gacha.pity.remain": "目前还差 {0} 抽",
+  "instructor.gacha.shard.rule": "满星重复：SSR {0}、SR {1}、R {2} 碎片",
+  "instructor.gacha.shard.use": "碎片只用来补教官升星，不能换 SSR"
+}

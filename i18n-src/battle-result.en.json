@@ -1,5 +1,7 @@
 {
   "battle.ally.settle_relation": "Ally {0} post-battle: relation with us {1}",
   "battle.result.firstBattleTickets": "Link tickets x{0}. Use them on the Instructor pool for a ten-pull.",
-  "ui.battle.shield_granted.float": "Shield +{0}"
+  "ui.battle.shield_granted.float": "Shield +{0}",
+  "ui.result.victory.exp.career": "Deeds {n}",
+  "ui.result.victory.exp.career_gain": "Deeds +{n}"
 }
