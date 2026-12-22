@@ -22,6 +22,7 @@ import { readTeacherGratitude } from '../../../core/systems/nurture/AcademyTeach
 import { buildHousePageLayout, HOUSE_CARD_NAMES, type HousePager } from './LineageHousePageLayout';
 import { lineageCellCenter, lineageCellSize, LINEAGE_LEFT_RESERVE_FRAC, type LineageCellSize } from './LineageTreeCellLayout';
 import { lineageCardDrawEntry } from './LineageCardDrawEntry';
+import { dojoCandidateRowsFromSession, paintDojoCandidates } from './LineageDojoCandidates';
 import {
     addLineageNode, drawLineageFrame, formatLineageText, lineageLabel, paintLineageCard, paintLineageTreePage,
     type LineageTextTranslator,
@@ -206,6 +207,7 @@ function paintHousePage(root: Node, body: Node, state: PagesState): void {
         const text = formatLineageText({ key: 'lineage.house.more', params: { page: pager.page + 1, total: pager.pageCount } }, translate);
         paintButton(button, text, x, y, size.width * 1.4, height * 0.07, false);
     }
+    paintDojoCandidates(body, dojoCandidateRowsFromSession(), width, height, translate);
 }
 
 /** 拜訪次數接到目前存檔（session.dojoVisitCounts／recordDojoVisit）；道場畫面用 localFakeDojoPort(dojoVisitStoreFromSession()) */

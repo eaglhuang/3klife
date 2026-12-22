@@ -1,6 +1,7 @@
 /**
  * StreetPairMenuModel.ts — 「點兩人 → 聊天／切磋／吵架／送禮」選單的純邏輯（無 Cocos 依賴，無中文字串）
- * 文字 fallback 不放這裡；這裡只給 lineKey，由呼叫端查 i18n。
+ * 數值不在這裡算：選項對應的好感變化由 GameSession.applyFriendshipAction（友誼行為表）結算。
+ * 文字 fallback 不放這裡（見 cocos/ 檔）。
  */
 
 export type PairAction = 'chat' | 'spar' | 'quarrel' | 'gift';
@@ -20,12 +21,6 @@ export const PAIR_RELATION_DEFAULT_CONFIG: Readonly<PairRelationConfig> = Object
 
 export interface PairMenuContext {
     hasGift: boolean;
-}
-
-export interface PairActionResult {
-    delta: number;
-    lineKey: string;
-    icon: string;
 }
 
 /** 通用符號，不依賴字型 */
@@ -67,32 +62,4 @@ export function availableActions(kind: PairRelationKind, ctx: PairMenuContext): 
         ? ['quarrel', 'spar']
         : ['chat', 'spar', 'gift'];
     return ctx.hasGift ? actions : actions.filter(a => a !== 'gift');
-}
-
-/**
- * 套用互動的關係變化量。rng 回傳 [0, 1)。
- * chat +3、gift +8、quarrel -6；spar 基本 +2，rng < 0.5 時為 -1。
- * 本函式不做夾限（clamp），是否超出範圍由呼叫端決定。
- */
-export function applyPairAction(
-    action: PairAction,
-    _relationValue: number,
-    rng: () => number,
-): PairActionResult {
-    let delta: number;
-    switch (action) {
-        case 'chat':
-            delta = 3;
-            break;
-        case 'gift':
-            delta = 8;
-            break;
-        case 'quarrel':
-            delta = -6;
-            break;
-        case 'spar':
-            delta = rng() < 0.5 ? -1 : 2;
-            break;
-    }
-    return { delta, lineKey: `life.pair.${action}`, icon: PAIR_ACTION_ICON[action] };
 }
