@@ -30,6 +30,7 @@ import {
 } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 import { createAcademySnapshot } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
 import { SIM36_BOND_ARMS, SIM36_SEEDS, SIM36_STRATEGIES, runSim36, type Sim36RunResult } from './AcademyFullRunSim36.test';
+import { pinLegacyMood } from './AcademyLegacyMoodRules';
 
 /** 規則建議 §三 範例：學子第一年末 */
 function exampleInput(): AcademyGoddessPrayerInput {
@@ -453,5 +454,5 @@ export function createAcademyGoddessPrayerSuite(): TestSuite {
         if (reportPath) fs.writeFileSync(reportPath, md + '\n', 'utf8');
     });
 
-    return suite;
+    return pinLegacyMood(suite, ["sim36 式 64 組"]);
 }

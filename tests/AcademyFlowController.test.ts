@@ -27,6 +27,7 @@ import { academyTutorBonds, isTutorBondUnlocked } from '../assets/scripts/core/s
 import { ACADEMY_ONBOARDING_CONFIG } from '../assets/scripts/core/systems/nurture/AcademyOnboardingGuide';
 import { summerCampStartTurn } from '../assets/scripts/core/systems/nurture/AcademySummerCamp';
 import { ACADEMY_MIDTERM_TURN, type AcademyLegacySupport, type AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
+import { pinLegacyMood } from './AcademyLegacyMoodRules';
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -1281,5 +1282,5 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.isTrue(isTutorBondUnlocked({ currentTurn: 1 }, [999]), '羈絆達門檻 → 第 1 回合就開');
     });
 
-    return suite;
+    return pinLegacyMood(suite, ["季事件彈窗：標題與兩個選項"]);
 }

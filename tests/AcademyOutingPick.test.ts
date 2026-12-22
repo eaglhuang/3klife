@@ -12,6 +12,7 @@ import {
     resolveAcademyAction,
 } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
 import { ACADEMY_ENERGY_MAX, AcademyId, type AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
+import { pinLegacyMood } from './AcademyLegacyMoodRules';
 
 const ROOT = 'a'.repeat(64);
 
@@ -87,5 +88,5 @@ export function createAcademyOutingPickSuite(): TestSuite {
         assert.equals(outingEvents.seasons[3], outingSeasonOf(-1), '負值不出錯（取模）');
     });
 
-    return suite;
+    return pinLegacyMood(suite, ["出遊結算寫入 lastOutingEvent"]);
 }

@@ -45,6 +45,7 @@ import {
     IAcademyGimmickHandler,
     academyPhaseOf,
 } from '../assets/scripts/core/systems/nurture/AcademyTypes';
+import { pinLegacyMood } from './AcademyLegacyMoodRules';
 
 const ADMISSION = {
     worldSeed: 'world-alpha',
@@ -812,5 +813,5 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         }
     });
 
-    return suite;
+    return pinLegacyMood(suite, ["打斷點：第 18 回合前期中", "心情：訓練成功 +3", "第 18 回合期中達標", "第 18 回合期中未達標：精力", "學年挑戰關閉（旗標預設）"]);
 }

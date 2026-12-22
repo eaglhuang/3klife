@@ -22,6 +22,7 @@ import { failRateReductionOf } from '../assets/scripts/core/systems/nurture/Acad
 import { settleYearEndPrayer } from '../assets/scripts/core/systems/nurture/AcademyYearTally';
 import { academyGradeOf, midtermMissRatingDeduction } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
 import { ACADEMY_STAT_KEYS, ACADEMY_YEAR_TURNS, AcademyControlMode, AcademyId, type AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
+import { pinLegacyMood } from './AcademyLegacyMoodRules';
 
 function makeSnapshot(childId: string, extra: Partial<AcademyStateSnapshot> = {}): AcademyStateSnapshot {
     const base = createAcademySnapshot({
@@ -373,5 +374,5 @@ export function createAcademyEngineHooksSuite(): TestSuite {
         assert.equals(1, again.burstState!.history.length, '只有一筆');
     });
 
-    return suite;
+    return pinLegacyMood(suite, ["受傷時訓練失敗率加 failBonusPct"]);
 }

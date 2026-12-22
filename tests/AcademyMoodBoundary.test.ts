@@ -26,6 +26,7 @@ import { buildAcademyOutingPreview } from '../assets/scripts/core/systems/nurtur
 import { encounterChancePct } from '../assets/scripts/core/systems/nurture/AcademyOutingEncounter';
 import { normalizeAcademySnapshotP2 } from '../assets/scripts/core/services/GameAcademySaveStore';
 import { AcademyId, type AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
+import { pinLegacyMood } from './AcademyLegacyMoodRules';
 
 const ADMISSION = {
     worldSeed: 'world-alpha',
@@ -235,5 +236,5 @@ export function createAcademyMoodBoundarySuite(): TestSuite {
         }
     });
 
-    return suite;
+    return pinLegacyMood(suite, ["心情在上限 100 時休息", "心情在上限 100 時，期中達標", "心情在下限 0 時，期中未達標", "舊存檔缺 mood 欄位：休息後", "連續休息（第 1", "連續休息到上限後"]);
 }

@@ -107,8 +107,13 @@ function fakeResult(chips: number, withEnc: boolean, helpOpen: boolean): Session
 export function createAcademyOutingResultSuite(): TestSuite {
     const suite = new TestSuite('AcademyOutingResult (外出結果小視窗)');
 
-    suite.test('旗標預設關：外出後不產生小視窗；網址參數可開可關', () => {
-        assert.isFalse(ACADEMY_OUTING_RESULT_POPUP.enabled);
+    suite.test('旗標預設開（總PM 12/22）；明確關掉時外出後不產生小視窗；網址參數可開可關', () => {
+        assert.isTrue(ACADEMY_OUTING_RESULT_POPUP.enabled);
+        ACADEMY_OUTING_RESULT_POPUP.enabled = false;
+        try { flagOffBody(); } finally { ACADEMY_OUTING_RESULT_POPUP.enabled = true; }
+    });
+
+    const flagOffBody = (): void => {
         const prev = enroll('r1');
         const next = resolveAcademyAction(prev, { actionType: 'OUTING', selectedOptionId: 'market' }, YINGCHUAN_GIMMICK);
         assert.equals(null, academyOutingResultPopupOf(prev, next, ''));
@@ -116,7 +121,7 @@ export function createAcademyOutingResultSuite(): TestSuite {
         assert.isTrue(academyOutingResultOn('?a=2&acadOutingResult=1'));
         assert.isFalse(academyOutingResultOn('?acadOutingResult=0'));
         assert.isTrue(academyOutingResultPopupOf(prev, next, '?acadOutingResult=1') !== null);
-    });
+    };
 
     suite.test('外出後有資料：標題短句、心情與精力變化等於前後相減；去重與讀檔不重跳', () => {
         const prev = enroll('r2');
@@ -173,7 +178,7 @@ export function createAcademyOutingResultSuite(): TestSuite {
             await ctrl.sessionAction('outinghelp');
             assert.isTrue(ctrl.sessionReadout!.extra.outingResult == null, '關了之後重算與連點都不會再出現');
         } finally {
-            ACADEMY_OUTING_RESULT_POPUP.enabled = false;
+            ACADEMY_OUTING_RESULT_POPUP.enabled = true;
         }
     });
 
@@ -186,11 +191,16 @@ export function createAcademyOutingResultSuite(): TestSuite {
             ctrl.closeAll();
             assert.isTrue(ctrl.sessionReadout == null || ctrl.sessionReadout.extra.outingResult == null, '關掉修業後小視窗狀態清空');
         } finally {
-            ACADEMY_OUTING_RESULT_POPUP.enabled = false;
+            ACADEMY_OUTING_RESULT_POPUP.enabled = true;
         }
     });
 
     suite.test('旗標關：正式外出流程完全不出小視窗，其他動作照舊', async () => {
+        ACADEMY_OUTING_RESULT_POPUP.enabled = false;
+        try { await flagOffFlow(); } finally { ACADEMY_OUTING_RESULT_POPUP.enabled = true; }
+    });
+
+    const flagOffFlow = async (): Promise<void> => {
         const { ctrl } = await harness();
         await goOuting(ctrl);
         assert.isTrue(ctrl.sessionReadout!.extra.outingResult == null);
@@ -199,7 +209,7 @@ export function createAcademyOutingResultSuite(): TestSuite {
         assert.isTrue(ctrl.sessionReadout!.extra.outingResult == null);
         const view = academySessionPageView(academySessionInputOf(ctrl.sessionReadout), lookup);
         assert.isTrue(view.rest.enabled, '休息鈕照舊可用');
-    });
+    };
 
     suite.test('排隊：小視窗畫在整頁最上層，關閉後才看得到下面的季事件面板', () => {
         const base = baseExtra();

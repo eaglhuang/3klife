@@ -9,6 +9,7 @@ import { getAcademyCourseCards, getAcademyLastTrainFx, type IAcademyCourseCard }
 import { ACADEMY_COURSE_CONFIG, ACADEMY_MENTOR_TRAINING, academyCourseRoster } from '../assets/scripts/core/systems/nurture/AcademyCourseStation';
 import { SAME_SCHOOL_BONUS_PCT } from '../assets/scripts/core/systems/nurture/AcademySameSchoolTraining';
 import { createAcademySnapshot, resolveAcademyAction } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
+import { pinLegacyMood } from './AcademyLegacyMoodRules';
 import {
     ACADEMY_STAT_KEYS,
     AcademyControlMode,
@@ -319,5 +320,5 @@ export function createAcademyCoursePlacementSuite(): TestSuite {
         assert.equals(1, train(enrolled('fatigue'), 'str').academyFatigue!.consecutiveTraining);
     });
 
-    return suite;
+    return pinLegacyMood(suite, ["疲勞：上一季末結算為疲勞時失敗率"]);
 }

@@ -102,10 +102,10 @@ export function academyMidtermPopupView(
 }
 
 /**
- * 外出結果小視窗的入口旗標（預設關）。關閉時 academyOutingResultPopupOf 一律回 null，外出流程與舊版完全相同。
+ * 外出結果小視窗的入口旗標（總PM 12/22 裁定開啟）。關閉時 academyOutingResultPopupOf 一律回 null，外出流程與舊版完全相同。
  * 網址 ?acadOutingResult=1 也可臨時打開（截圖測試用），=0 強制關。畫面在 coreux/AcademyOutingResultLayout，由 AcademyFlowController 掛上。
  */
-export const ACADEMY_OUTING_RESULT_POPUP: { enabled: boolean } = { enabled: false };
+export const ACADEMY_OUTING_RESULT_POPUP: { enabled: boolean } = { enabled: true };
 
 export const ACADEMY_OUTING_RESULT_URL_PARAM = 'acadOutingResult';
 
