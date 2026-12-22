@@ -9,6 +9,8 @@ import { Button, Color, Graphics, Label, Mask, Node, Sprite, SpriteFrame, UIOpac
 import { getBigImageCache } from '../../core/bigimage/BigImageLoaderCc';
 import type { BigImageHandle } from '../../core/bigimage/BigImageCache';
 import { avatarTalkFrameColor } from '../../core/systems/AvatarTalkHead';
+import type { BondRingTier } from '../../core/systems/nurture/AcademyBondRing';
+import { paintBondRing } from '../core/AcademyStageNodes';
 import { generalGenderOf, loadAvatarTalkHead, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
 import { uxCover, UX_LINE, type UxBox, type UxButton, type UxDot, type UxFrame, type UxHead, type UxImage, type UxItem, type UxText } from './UxDraw';
 import { UX_BOX, UX_BUTTON, UX_DISABLED, UX_FRAME, UX_HEAD, UX_TEXT, type UxPaint } from './UxStyle';
@@ -18,7 +20,7 @@ const hex = (value: string): Color => new Color().fromHEX(value);
 interface Slot { node: Node }
 interface BoxSlot extends Slot { g: Graphics }
 interface TextSlot extends Slot { label: Label }
-interface HeadSlot extends Slot { g: Graphics; face: Sprite; ring: Graphics; opacity: UIOpacity; id: string | null; size: number }
+interface HeadSlot extends Slot { g: Graphics; face: Sprite; ring: Graphics; bond: Graphics; bondTier: BondRingTier; opacity: UIOpacity; id: string | null; size: number }
 interface ImageSlot extends Slot { view: Node; mask: Mask | null; bg: Sprite; hero: Sprite; edge: Graphics; path: string; heroId: string; handle: BigImageHandle<SpriteFrame> | null; rect: UxImage | null; failed: boolean; miss: { paper: Graphics; label: Label } | null }
 interface ButtonSlot extends Slot { g: Graphics; button: Button; label: Label; sub: Label; action: string; disabled: boolean }
 
@@ -174,10 +176,12 @@ export class UxPainter {
             const face = this._child('Face', node).addComponent(Sprite);
             face.sizeMode = Sprite.SizeMode.CUSTOM;
             const ring = this._child('Ring', node).addComponent(Graphics);
-            slot = this._heads[i] = { node, g, face, ring, opacity: node.addComponent(UIOpacity), id: null, size: 0 };
+            const bond = this._child('BondRing', node).addComponent(Graphics);
+            slot = this._heads[i] = { node, g, face, ring, bond, bondTier: 'none', opacity: node.addComponent(UIOpacity), id: null, size: 0 };
         }
         slot.opacity.opacity = item.faded ? 150 : 255;
-        if (slot.id === item.id && slot.size === item.w) return slot;
+        const tier: BondRingTier = item.bond ?? 'none';
+        if (slot.id === item.id && slot.size === item.w && slot.bondTier === tier) return slot;
         slot.id = item.id;
         slot.size = item.w;
         const r = item.w / 2;
@@ -185,6 +189,8 @@ export class UxPainter {
         slot.face.node.getComponent(UITransform)!.setContentSize(item.w * 0.9, item.w * 0.9);
         this._drawDisc(slot.g, r, true);
         this._drawRing(slot.ring, r, undefined);
+        slot.bondTier = tier;
+        paintBondRing(slot.bond, r, tier);
         const id = item.id;
         if (!id) return slot;
         const same = (): boolean => slot.node.isValid && slot.id === id;

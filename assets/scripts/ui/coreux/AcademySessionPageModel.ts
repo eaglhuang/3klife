@@ -14,6 +14,12 @@ export type SessionWeekState = 'done' | 'current' | 'todo';
 export type SessionTextLookup = (key: string) => string | undefined;
 
 /** 課程卡一列（五維各一張）：文字都由流程端用語系鍵組好，頁面只排版 */
+export interface SessionCourseMentor {
+    id: string;
+    name: string;
+    bond: number;
+}
+
 export interface SessionCourseInput {
     /** 點下去送出的動作，例：course:str */
     action: string;
@@ -21,8 +27,10 @@ export interface SessionCourseInput {
     label: string;
     /** 預估成長／失敗率／加成 */
     detail: string;
-    /** 第二行：友情訓練或彩圈標示、教官與羈絆（沒有教官時為空氣文字） */
+    /** 第二行：教官名字（沒有教官時為空氣文字）；羈絆以頭像外圈呈現，不再寫在文字裡 */
     sub: string;
+    /** 列內畫頭像用的教官（最多 2 位）；羈絆值決定頭像外圈級別 */
+    mentors?: SessionCourseMentor[];
     /** 有彩圈或友情訓練 */
     rainbow: boolean;
     selected: boolean;
