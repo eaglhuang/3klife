@@ -195,7 +195,7 @@ export interface NurtureFlowDeps {
     unveiling: Pick<UnveilingService, 'choose'>;
     nurture: Pick<
         NurtureService,
-        | 'checkStart' | 'getSession' | 'startWithCards' | 'train' | 'graduate' | 'abandon' | 'lockedMentorIds' | 'admissionsLeft'
+        | 'checkStart' | 'getSession' | 'startWithCards' | 'train' | 'graduate' | 'abandon' | 'lockedMentorIds' | 'lockedMentorIdsForRetake' | 'admissionsLeft'
         | 'keepReport' | 'retake' | 'commitReport' | 'reportCardCount'
     >;
     /** 退役教官卡來源；正式環境接 LegacyService.getMentorCards */
@@ -340,7 +340,8 @@ export class NurtureFlowController {
 
     /** 重新讀可帶入的教官卡（排除別場培育鎖定的），並整理入場編成；第一次讀時帶預設最強 5 位 */
     async loadDeck(): Promise<void> {
-        const locked = new Set(this._deps.nurture.lockedMentorIds());
+        // 重修時排除自己那場已完成的舊會話，否則同一批教官選不到
+        const locked = new Set(this._deps.nurture.lockedMentorIdsForRetake(this.selectedId));
         const owned = (await this._deps.loadMentorCards()).filter((card) => !locked.has(card.uid));
         // 先祖教官置頂（PROG-2-2204）；及冠直通學府的子嗣在家中沒有可用教官時改由客卿名儒（水鏡先生）任教，入學不會卡死。
         // 一般入口維持「至少帶 1 位教官」（PROG-2-1134）。

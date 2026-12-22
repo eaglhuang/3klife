@@ -236,7 +236,7 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     /** 舊培育系統對此子嗣的擋因（NurtureService.checkStart(...).reasons） */
     nurtureBlockReasons(childId: string): readonly string[];
     loadMentorCards(): Promise<MentorCard[]>;
-    lockedMentorIds(): readonly string[];
+    lockedMentorIds(childId?: string): readonly string[];
     tokensLeft(): number;
     /** 入學令不足時的「前往商城」（由大廳接線，開商城主頁） */
     openShop?: () => void;
@@ -731,7 +731,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     /** 讀可帶入的教官卡：先祖置頂；家中完全沒有教官時由客卿名儒任教 */
     private async _loadMentors(): Promise<void> {
         const child = this._currentChild();
-        const locked = new Set(this._deps.lockedMentorIds());
+        const locked = new Set(this._deps.lockedMentorIds(child?.id));
         this._mentorArchive = await this._deps.loadMentorCards();
         const owned = this._mentorArchive.filter((c) => !locked.has(c.uid));
         const roster = this._deps.roster() as unknown as LineageGeneral[];

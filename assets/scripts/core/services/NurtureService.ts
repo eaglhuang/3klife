@@ -237,8 +237,21 @@ export class NurtureService {
         return this._state.sessions.map((s) => ({ ...s }));
     }
 
-    lockedMentorIds(): string[] {
-        return this._state.sessions.flatMap((s) => s.mentors.map((m) => m.id));
+    /** 進行中會話鎖定的教官；exceptSessionId 給重修用，排除要被取代的那一場舊會話 */
+    lockedMentorIds(exceptSessionId?: string): string[] {
+        return this._state.sessions
+            .filter((s) => s.sessionId !== exceptSessionId)
+            .flatMap((s) => s.mentors.map((m) => m.id));
+    }
+
+    /**
+     * 這個子嗣重修時可選的教官：只排除「他自己那場已完成、留有成績單」的舊會話（那場即將被重修取代），
+     * 別人的會話與他自己進行中的會話照常鎖定。沒有符合的舊會話時等同 lockedMentorIds()。
+     */
+    lockedMentorIdsForRetake(childId: string | null | undefined): string[] {
+        const old = childId ? this._state.sessions.find((s) => s.childId === childId && s.status === 'completed') : undefined;
+        const kept = old && childId ? (this._state.reportBooks?.[childId]?.cards.length ?? 0) > 0 : false;
+        return this.lockedMentorIds(kept ? old?.sessionId : undefined);
     }
 
     admissionsLeft(): number {
@@ -266,7 +279,8 @@ export class NurtureService {
         this._state.admission = { season, used: this._state.admission.used - 1 };
     }
 
-    checkStart(childId: string, mentors: readonly TrainingMentor[] = []): NurtureEligibility {
+    /** ignoreSessionId 只給重修：該場舊會話的教官不算鎖定，其他會話照常鎖 */
+    checkStart(childId: string, mentors: readonly TrainingMentor[] = [], ignoreSessionId?: string): NurtureEligibility {
         const reasons: NurtureBlockReason[] = [];
         const child = this._find(childId);
         if (!child) {
@@ -295,7 +309,7 @@ export class NurtureService {
         if (new Set(mentors.map((m) => m.id)).size !== mentors.length) reasons.push('duplicate-mentor');
         // 同一武將（personId）的兩張教官卡不能同時上場（PROG-2-12620）；只擋新的開始，進行中的舊會話不重查
         if (findDeckDuplicatePersons(mentors.map((m) => m.id)).length > 0) reasons.push('duplicate-person');
-        const locked = new Set(this.lockedMentorIds());
+        const locked = new Set(this.lockedMentorIds(ignoreSessionId));
         const lockedMentorIds = mentors.filter((m) => locked.has(m.id)).map((m) => m.id);
         if (lockedMentorIds.length > 0) reasons.push('mentor-locked');
 
@@ -522,7 +536,8 @@ export class NurtureService {
         if (session.status !== 'completed') throw new NurtureError(`${childId} 尚未完成，不能重修`);
         const book = this._state.reportBooks?.[childId];
         if (!book || book.cards.length === 0) throw new NurtureError(`${childId} 沒有保留的成績單`);
-        const blocking = this.checkStart(childId, mentors).reasons.filter((reason) => reason !== 'already-nurturing');
+        // 舊會話（已完成、仍鎖著教官）要排除在教官鎖定之外，否則同一位教官無法重修；檢查失敗時不動舊會話與成績單
+        const blocking = this.checkStart(childId, mentors, session.sessionId).reasons.filter((reason) => reason !== 'already-nurturing');
         if (blocking.length > 0) throw new NurtureError(`${childId} 不能重修：${blocking.join(', ')}`);
         this._state.sessions = this._state.sessions.filter((s) => s.sessionId !== session.sessionId);
         return this.start(childId, mentors);
