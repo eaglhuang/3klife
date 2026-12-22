@@ -14,6 +14,7 @@ import type { HintStorage } from '../LifeFirstVisitHint';
 import type { PracticeGameId, PracticeResult } from '../../../core/life/LifeSkillPracticeEngine';
 import { declineEncounter, dismissMinor } from '../../../core/life/StreetEncounterRoller';
 import type { StreetEncounterData, StreetEncounterDef, StreetEncounterState } from '../../../core/life/StreetEncounterRoller';
+import { earnEncounterSilver } from '../../../core/life/StreetEncounterReward';
 import { enterStreetEncounter } from '../../../core/life/StreetEncounterPlay';
 import { createLifeRngFor } from '../../../core/life/LifeClock';
 import { PROTAGONIST_PRACTICE_ID } from '../../../core/life/LifeSkills';
@@ -183,10 +184,12 @@ export class LifeStreetEncounter {
         session.setStreetEncounterState(state);
         this.close();
         const silver = Number(def.reward.silver) || 0;
-        if (silver > 0) await services().api.cmd('wallet.earn', { currency: 'silver', amount: silver, reason: 'street-encounter' });
+        const earned = await earnEncounterSilver(services().api, silver);
         await session.save();
         if (!this.host.parent.isValid || !this.onStreet) return;
-        this.openPage(def, this.host.tr('life.encounter_street.done', '幫上忙了'), `${this.line(def, 'thanks')}\n\n${this.host.tr('life.encounter_street.got', '收到銀兩')} +${silver}`, [
+        this.openPage(def, this.host.tr('life.encounter_street.done', '幫上忙了'), earned === 'failed'
+            ? `${this.line(def, 'thanks')}\n\n${this.host.tr('life.encounter_street.earn_failed', '銀兩入帳失敗，這次的謝禮沒收到')}`
+            : `${this.line(def, 'thanks')}\n\n${this.host.tr('life.encounter_street.got', '收到銀兩')} +${silver}`, [
             { name: 'EncounterTake', title: this.host.tr('life.encounter_street.take', '收下謝禮'), sub: '', primary: true, onTap: () => this.closePage() },
         ]);
     }
