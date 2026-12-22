@@ -916,5 +916,152 @@
       "path": "artwork/temp/2026-12-22-pm-art-review/zou_shi__鄒氏__standing_candidate_0001.png",
       "status": "PM審核候選"
     }
+  ],
+  "reviewManifests": [
+    {
+      "path": "artwork/temp/2026-12-21-bao-san-niang-four-piece/review_manifest.json",
+      "character": "鮑三娘",
+      "generalId": "bao-san-niang"
+    },
+    {
+      "path": "artwork/temp/2026-12-21-bu-lian-shi-four-piece/review_manifest.json",
+      "character": "步練師",
+      "generalId": "bu-lian-shi"
+    },
+    {
+      "path": "artwork/temp/2026-12-21-cai-wenji-four-piece/review_manifest.json",
+      "character": "蔡文姬",
+      "generalId": "cai-wenji"
+    },
+    {
+      "path": "artwork/temp/2026-12-21-cao-hua-four-piece/review_manifest.json",
+      "character": "曹華",
+      "generalId": "cao-hua"
+    },
+    {
+      "path": "artwork/temp/2026-12-21-cao-jie-four-piece/review_manifest.json",
+      "character": "曹節",
+      "generalId": "cao-jie"
+    },
+    {
+      "path": "artwork/temp/2026-12-21-da-qiao-four-piece/review_manifest.json",
+      "character": "大喬",
+      "generalId": "da-qiao"
+    },
+    {
+      "path": "artwork/temp/2026-12-21-dong-bai-four-piece/review_manifest.json",
+      "character": "董白",
+      "generalId": "dong-bai"
+    },
+    {
+      "path": "artwork/temp/2026-12-21-du-shi/review_manifest.json",
+      "character": "杜氏",
+      "generalId": "du-shi"
+    },
+    {
+      "path": "artwork/temp/2026-12-21-fan-shi-four-piece/review_manifest.json",
+      "character": "樊氏",
+      "generalId": null
+    },
+    {
+      "path": "artwork/temp/2026-12-21-fu-huanghou-four-piece/review_manifest.json",
+      "character": "伏皇后",
+      "generalId": "fu-huanghou"
+    },
+    {
+      "path": "artwork/temp/2026-12-21-guan-yin-ping-four-piece/review_manifest.json",
+      "character": "關銀屏",
+      "generalId": "guan-yin-ping"
+    },
+    {
+      "path": "artwork/temp/2026-12-21-guo-nu-wang-four-piece/review_manifest.json",
+      "character": "郭女王",
+      "generalId": "guo-nu-wang"
+    },
+    {
+      "path": "artwork/temp/2026-12-21-high-rarity-female-mothers/pan-shu/review_manifest.json",
+      "character": "潘淑",
+      "generalId": "pan_shu"
+    },
+    {
+      "path": "artwork/temp/2026-12-21-high-rarity-female-mothers/xue-ling-yun/review_manifest.json",
+      "character": "薛靈芸",
+      "generalId": "xue_lingyun"
+    },
+    {
+      "path": "artwork/temp/2026-12-21-lai-ying-er-four-piece/review_manifest.json",
+      "character": "來鶯兒",
+      "generalId": "lai_ying_er"
+    },
+    {
+      "path": "artwork/temp/2026-12-21-sun-lu-ban-four-piece/review_manifest.json",
+      "character": "孫魯班",
+      "generalId": "sun-lu-ban"
+    },
+    {
+      "path": "artwork/temp/2026-12-21-sun-lu-yu-four-piece/review_manifest.json",
+      "character": "孫魯育",
+      "generalId": "sun-lu-yu"
+    },
+    {
+      "path": "artwork/temp/2026-12-21-sun-shang-xiang-four-piece/review_manifest.json",
+      "character": "孫尚香",
+      "generalId": "sun-shang-xiang"
+    },
+    {
+      "path": "artwork/temp/2026-12-21-wang-yi-four-piece/review_manifest.json",
+      "character": "王異",
+      "generalId": "wang-yi"
+    },
+    {
+      "path": "artwork/temp/2026-12-21-xiahou-ling-nv-four-piece/review_manifest.json",
+      "character": "夏侯令女",
+      "generalId": null
+    },
+    {
+      "path": "artwork/temp/2026-12-21-xiahou-shi-four-piece/review_manifest.json",
+      "character": "夏侯氏",
+      "generalId": "xiahou-shi"
+    },
+    {
+      "path": "artwork/temp/2026-12-21-xin-xian-ying-four-piece/review_manifest.json",
+      "character": "辛憲英",
+      "generalId": null
+    },
+    {
+      "path": "artwork/temp/2026-12-21-xu-yun-qi/review_manifest.json",
+      "character": "許允妻（阮氏）",
+      "generalId": null
+    },
+    {
+      "path": "artwork/temp/2026-12-21-zhang-chun-hua-four-piece/review_manifest.json",
+      "character": "張春華",
+      "generalId": "zhang-chun-hua"
+    },
+    {
+      "path": "artwork/temp/2026-12-21-zhang-ning-four-piece/review_manifest.json",
+      "character": "張寧",
+      "generalId": "zhang_ning"
+    },
+    {
+      "path": "artwork/temp/2026-12-21-zhen-ji-four-piece/review_manifest.json",
+      "character": "甄姬",
+      "generalId": "zhen-ji"
+    },
+    {
+      "path": "artwork/temp/2026-12-21-zhen-jiang-four-piece/review_manifest.json",
+      "character": "甄姜",
+      "generalId": "zhen-jiang"
+    },
+    {
+      "path": "artwork/temp/2026-12-21-zhu-rong-furen-four-piece/review_manifest.json",
+      "character": "祝融夫人",
+      "generalId": "zhu-rong-furen"
+    },
+    {
+      "path": "artwork/temp/2026-12-21-zou-shi-four-piece/review_manifest.json",
+      "character": "鄒氏",
+      "generalId": "zou_shi"
+    }
   ]
 }
