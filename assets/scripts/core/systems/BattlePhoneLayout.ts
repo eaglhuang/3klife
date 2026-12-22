@@ -159,6 +159,45 @@ function portrait(w: number, h: number, inset: PhoneInsets): BattlePhoneLayout {
     };
 }
 
+export const PHONE_TUTORIAL_FONT = 13;
+export const PHONE_TUTORIAL_LINE = 17;
+
+/**
+ * 教學卡：短句文字在左、鈕在右（固定高 72）；長句改成文字滿寬在上、鈕在下，卡片往下長，
+ * 最多到戰場範圍的一半高，再長就由文字框縮字。
+ */
+export function phoneTutorialPlan(layout: BattlePhoneLayout, chars: number): { card: PhoneRect; text: PhoneRect; next: PhoneRect; fold: PhoneRect } {
+    const t = layout.tutorial;
+    const sideW = layout.tutorialNext.x - t.x - 12 - 8;
+    const lines = (w: number): number => Math.ceil(chars / Math.max(1, Math.floor(w / PHONE_TUTORIAL_FONT)));
+    if (lines(sideW) * PHONE_TUTORIAL_LINE <= t.h - 8) {
+        return { card: t, text: rect(t.x + 12, t.y + 4, sideW, t.h - 8), next: layout.tutorialNext, fold: layout.tutorialFold };
+    }
+    const textW = t.w - 24;
+    const maxText = layout.board.h / 2 - 72;
+    const textH = Math.min(lines(textW) * PHONE_TUTORIAL_LINE + 4, maxText);
+    const btnY = t.y + 8 + textH + 6;
+    return {
+        card: rect(t.x, t.y, t.w, 8 + textH + 6 + 48 + 8),
+        text: rect(t.x + 12, t.y + 8, textW, textH),
+        next: { ...layout.tutorialNext, y: btnY },
+        fold: { ...layout.tutorialFold, y: btnY },
+    };
+}
+
+/** 兵卡超過 4 張時，把 4 格的總範圍重新均分（橫拿往下排、直拿往右排） */
+export function phoneTallyRects(layout: BattlePhoneLayout, count: number): PhoneRect[] {
+    const first = layout.buttons.tally0!;
+    const last = layout.buttons.tally3!;
+    if (count <= 4) return [first, layout.buttons.tally1!, layout.buttons.tally2!, last].slice(0, Math.max(0, count));
+    if (layout.orientation === 'landscape') {
+        const h = (last.y + last.h - first.y - PHONE_MIN_GAP * (count - 1)) / count;
+        return range(count).map((i) => rect(first.x, first.y + i * (h + PHONE_MIN_GAP), first.w, h));
+    }
+    const w = (last.x + last.w - first.x - PHONE_MIN_GAP * (count - 1)) / count;
+    return range(count).map((i) => rect(first.x + i * (w + PHONE_MIN_GAP), first.y, w, first.h));
+}
+
 /** 平板、電腦回 null（維持原版面） */
 export function battlePhoneLayout(width: number, height: number, inset: PhoneInsets): BattlePhoneLayout | null {
     if (!isPhoneBattleScreen(width, height)) return null;

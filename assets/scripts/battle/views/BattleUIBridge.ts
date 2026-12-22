@@ -898,6 +898,9 @@ export class BattleUIBridge {
     playBattleAudio(faction === Faction.Player ? BATTLE_AUDIO_CUE.turnPlayerStart : BATTLE_AUDIO_CUE.turnEnemyStart, faction === Faction.Player ? 0.6 : undefined);
   }
 
+  /** 戰功清單文字（手機版「戰況」用） */
+  public get featRows(): readonly string[] { return this._feats?.rows ?? []; }
+
   /** QA 掛鉤：展開／收起戰功清單（沒有題目時回 false） */
   public qaSetFeatsOpen(open: boolean): boolean {
     return this._feats ? this._feats.qaSetOpen(open) : false;

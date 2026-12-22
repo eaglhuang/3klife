@@ -115,6 +115,12 @@ export class BattleButtonStyle extends Component {
         this._refresh(true);
     }
 
+    /** 按鈕節點尺寸被改過後重排（手機版面用）；選項不變 */
+    public relayout(): void {
+        this._layoutParts();
+        this._refresh(true);
+    }
+
     /** 目前狀態（測試與除錯用） */
     public getState(): BattleButtonState { return pickBattleButtonState(this._flags); }
 

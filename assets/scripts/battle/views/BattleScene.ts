@@ -52,6 +52,7 @@ import { buildAllyAidBarText } from '../../core/systems/diplomacy/AllyAidBarMode
 import { loadAllyAidBattleTuning } from '../../core/systems/diplomacy/AllyAidArrival';
 import { DefenseDeployGuide } from './DefenseDeployGuide';
 import { endTurnShouldConfirm } from '../shared/EndTurnDeployGate';
+import { BattlePhoneHud } from '../../ui/components/BattlePhoneHud';
 import { EnemyIntentView } from './EnemyIntentView';
 import { TroopType } from '../../core/config/Constants';
 import { AI_USABLE_TYPES } from '../controllers/EnemyAI';
@@ -481,6 +482,13 @@ export class BattleScene extends Component {
       this.turnFlowManager = new TurnFlowManager(this.sceneContext, this, this.battleUIBridge);
       // 敵方下一手預告（PROG-2-11205）：戰前設定都套完才推估第一回合
       if (canvas) this.enemyIntentView = new EnemyIntentView(canvas, this.sceneContext.strategistHud?.node ?? null, () => this.ctrl);
+      // 手機版面（手機戰場版面規格-1222）：平板與電腦不受影響
+      if (canvas) {
+        BattlePhoneHud.mount(canvas, {
+          featRows: () => this.battleUIBridge?.featRows ?? [],
+          intent: () => this.enemyIntentView?.texts ?? { short: '', full: '' },
+        });
+      }
       this.ctrl.publishEnemyIntent();
       this.sceneFlow = new BattleSceneFlow({
         getCtrl: () => this.ctrl,
