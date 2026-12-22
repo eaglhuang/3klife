@@ -26,6 +26,8 @@ function cloneSave<T extends object>(value: T): T {
 export class CloudSaveSync {
     /** 上一次交給伺服器的存檔（delta 的基準）；讀檔後設為讀到的存檔 */
     private baseSave: object | null = null;
+    /** 最近一次本機完整存檔（含被旗標留在本機的欄位）；衝突後伺服器版沒有那些欄位時，用它補回，避免本機資料被清掉 */
+    private lastLocal: Record<string, unknown> | null = null;
     /** 最近一次同步成功的時間（毫秒）；從沒成功過為 null，畫面用來顯示「上次同步時間」 */
     private _lastSyncedAt: number | null = null;
 
@@ -38,18 +40,22 @@ export class CloudSaveSync {
         private readonly sync: CloudSaveSyncPort,
         private readonly session: CloudSaveSyncSessionPort,
         private readonly notifyResolved: () => void,
+        /** 功能旗標關閉時只留本機、不上傳的頂層欄位（lifeBonds、lifeChildren）；未提供＝全部照常同步 */
+        private readonly heldBackRoots: () => readonly string[] = () => [],
     ) {}
 
     /** 讀檔完成：以讀到的存檔作為之後 delta 的基準（只在有伺服器時才需要保存） */
     public onLoaded(snapshot: PlayerSaveSnapshot): void {
         if (!this.sync.isServerConfigured()) return;
         this.baseSave = cloneSave(snapshot);
+        this.lastLocal = cloneSave(snapshot) as unknown as Record<string, unknown>;
     }
 
     /** 存檔完成：有伺服器才送 delta。被略過（同步進行中）時基準不前進，下次一起送。 */
     public async onSaved(snapshot: PlayerSaveSnapshot): Promise<void> {
         if (!this.sync.isServerConfigured()) return;
         const current = cloneSave(snapshot);
+        this.lastLocal = current as unknown as Record<string, unknown>;
         const base = this.baseSave ?? {};
         const outcome = await this.sync.syncDelta(base, current);
         if (outcome.status !== 'skipped') this.baseSave = current;
@@ -59,7 +65,11 @@ export class CloudSaveSync {
     /** 同步衝突已解決：伺服器（或合併後）存檔取代記憶體存檔，並告知玩家 */
     public async onConflictResolved(outcome: SaveSyncOutcome): Promise<void> {
         if (outcome.status !== 'merged' && outcome.status !== 'server-wins') return;
-        const snapshot = outcome.snapshot as PlayerSaveSnapshot;
+        const snapshot = { ...(outcome.snapshot as PlayerSaveSnapshot) } as PlayerSaveSnapshot & Record<string, unknown>;
+        // 旗標關閉的欄位從不上傳，伺服器版本必然沒有；把本機既有的值補回，不被衝突處理清掉
+        for (const root of this.heldBackRoots()) {
+            if (snapshot[root] === undefined && this.lastLocal?.[root] !== undefined) snapshot[root] = cloneSave(this.lastLocal[root] as object);
+        }
         this.baseSave = cloneSave(snapshot);
         this._lastSyncedAt = Date.now();
         await this.session.applySnapshot(snapshot);

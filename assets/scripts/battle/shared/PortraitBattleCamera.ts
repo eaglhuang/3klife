@@ -82,3 +82,19 @@ export function stepPortraitPan(g: PortraitPanGesture, x: number, y: number): { 
 export function endPortraitPan(_g: PortraitPanGesture): PortraitPanGesture {
   return PORTRAIT_PAN_IDLE;
 }
+
+/** 直式戰場視角上限（度）：再大透視變形太重，剩餘寬度交給平移方案 */
+export const PORTRAIT_BATTLE_MAX_FOV_DEG = 75;
+/** 橫式基準長寬比：棋盤左右在此比例下剛好完整入鏡 */
+export const BATTLE_REFERENCE_ASPECT = 16 / 9;
+
+/**
+ * 直式（寬 < 高）時加大垂直 FOV，讓水平可視範圍等同橫式基準，五路與兩邊主將才不會被左右切掉。
+ * 橫式或長寬比無效時原樣回傳；只改顯示，不動格子座標，觸控仍用同一個 Main Camera 換算。
+ */
+export function battleCameraFovForAspect(baseFovDeg: number, aspect: number): number {
+  if (!(baseFovDeg > 0) || !(aspect > 0) || aspect >= 1) return baseFovDeg;
+  const half = (baseFovDeg * Math.PI) / 360;
+  const widened = (Math.atan(Math.tan(half) * (BATTLE_REFERENCE_ASPECT / aspect)) * 360) / Math.PI; // determinism-allow: 只算畫面鏡頭視角，不影響戰鬥狀態
+  return Math.min(PORTRAIT_BATTLE_MAX_FOV_DEG, Math.max(baseFovDeg, widened));
+}

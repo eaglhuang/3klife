@@ -428,6 +428,7 @@ export class LifeProtoScene extends Component {
     private artNode!: Node;
     private artSprite!: Sprite;
     private artPath = '';
+    private artFrame: SpriteFrame | null = null;
     private artToken = 0;
     private actorLayer!: Node;
     private civilians: CivilianStreetLayer | null = null;
@@ -3013,12 +3014,15 @@ export class LifeProtoScene extends Component {
         if (path === this.artPath) { this.setArtVisible(true); return; }
         resources.load(path, SpriteFrame, (err, frame) => {
             if (!this.isValid || token !== this.artToken) {
-                if (!err && frame) resources.release(path, SpriteFrame);
+                // 沒被採用：只在沒人持有時才釋放（別的畫面，例如城市地圖，可能還拿著同一張）
+                if (!err && frame) { frame.addRef(); frame.decRef(); }
                 return;
             }
             if (err || !frame) { this.clearSceneArt(); return; }
             this.releaseSceneArt();
             this.artPath = path;
+            frame.addRef(); // 自己借自己還；不再用 resources.release 強制銷毀，免得連城市地圖正在用的同一張一起放掉
+            this.artFrame = frame;
             this.artSprite.spriteFrame = frame;
             this.setArtVisible(true);
         });
@@ -3031,9 +3035,10 @@ export class LifeProtoScene extends Component {
 
     private releaseSceneArt(): void {
         if (!this.artPath) return;
-        resources.release(this.artPath, SpriteFrame);
         this.artPath = '';
         this.artSprite.spriteFrame = null;
+        this.artFrame?.decRef();
+        this.artFrame = null;
     }
 
     /** 底圖顯示時關掉佔位色塊的繪製（節點保留，點擊區域不變）；底圖隱藏時還原。 */
