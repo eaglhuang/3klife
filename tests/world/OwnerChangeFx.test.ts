@@ -30,10 +30,12 @@ export function createOwnerChangeFxSuite(): TestSuite {
         ev('4', 'alliance', 'ye', ['wei', 'shu']),
     ];
 
-    suite.test('旗標預設關；網址 ownerChangeFx=1 可開', () => {
-        assert.isFalse(ownerChangeFxOn(tuning, ''));
-        assert.isTrue(ownerChangeFxOn(tuning, '?a=1&ownerChangeFx=1'));
-        assert.isFalse(ownerChangeFxOn(tuning, '?ownerChangeFx=10'));
+    suite.test('旗標正式開啟；設定關閉時網址 ownerChangeFx=1 可開', () => {
+        assert.isTrue(ownerChangeFxOn(tuning, ''));
+        const off = { ...tuning, ownerChangeFx: false };
+        assert.isFalse(ownerChangeFxOn(off, ''));
+        assert.isTrue(ownerChangeFxOn(off, '?a=1&ownerChangeFx=1'));
+        assert.isFalse(ownerChangeFxOn(off, '?ownerChangeFx=10'));
         assert.isTrue(ownerChangeFxOn({ ownerChangeFx: true }, ''));
     });
 
