@@ -14,7 +14,11 @@ export type LifeHappeningKind =
     // 兩人的事
     | 'chat' | 'befriend' | 'spar' | 'gift' | 'quarrel' | 'banter' | 'brawl' | 'break_up_fight' | 'jealous' | 'reconcile'
     // 人生大事
-    | 'sworn' | 'propose' | 'marry' | 'birth';
+    | 'sworn' | 'propose' | 'marry' | 'birth'
+    // 花私房錢：請客、亂買、被騙（花掉的金放 effects.gold，負數）
+    | 'treat' | 'splurge' | 'scammed'
+    // 主公插手兩人吵架：extra.choice＝stop（勸架）／watch（看戲）／fan（搧風點火）
+    | 'lord_step_in';
 
 /** 結果：順利／搞砸／被拒絕／不分勝負 */
 export type LifeHappeningOutcome = 'success' | 'fail' | 'refused' | 'even';
@@ -26,7 +30,7 @@ export type LifeHappeningWeight = 'small' | 'big';
 export interface LifeHappeningEffects {
     /** actor 與 target 之間的好感變化 */
     readonly affinity?: number;
-    /** 進 actor 個人錢包（economy.personalGold）的金；打工工錢全歸武將，用這欄 */
+    /** actor 個人錢包（economy.personalGold）的金變化：打工工錢為正、花掉為負 */
     readonly gold?: number;
     /** 玩家銀兩的變化（例：主公請客）；不是工錢 */
     readonly silver?: number;
