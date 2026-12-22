@@ -58,10 +58,10 @@ export function createQSymbolSystemSuite(): TestSuite {
 
     // ---------------------------------------------------------------- 資料
 
-    suite.test('資料：q-symbol-groups.json 可解析，含 6 活動、6 符號組、3 互動符號', () => {
+    suite.test('資料：q-symbol-groups.json 可解析，含 8 活動、8 符號組、3 互動符號（含吵架、和好）', () => {
         const d = loadData();
-        assert.equals(6, Object.keys(d.activities).length);
-        assert.equals(6, Object.keys(d.symbols).length);
+        assert.equals(8, Object.keys(d.activities).length);
+        assert.equals(8, Object.keys(d.symbols).length);
         assert.equals(3, Object.keys(d.pairs).length);
         for (const a of Object.values(d.activities)) assert.isTrue(!!d.symbols[a.symbol]);
     });

@@ -42,7 +42,7 @@ export interface DuoPickInput {
     playedTurn: Readonly<Record<string, number>>;
     turn: number;
     /** 同一則播過後幾回合內不再播，預設 DUO_DEFAULT_COOLDOWN_TURNS。 */
-    cooldownTurns?: number;
+    gapTurns?: number;
     /** 上一則播放的 id，避免連續重播。 */
     lastPlayedId?: string | null;
     /** 回傳 [0, 1) 的亂數來源（固定種子可重現）。 */
@@ -75,7 +75,7 @@ export function isDuoCoolingDown(id: string, input: DuoPickInput): boolean {
     if (input.lastPlayedId === id) return true;
     const last = input.playedTurn[id];
     if (last === undefined) return false;
-    const cooldown = input.cooldownTurns ?? DUO_DEFAULT_COOLDOWN_TURNS;
+    const cooldown = input.gapTurns ?? DUO_DEFAULT_COOLDOWN_TURNS;
     return input.turn - last < cooldown;
 }
 
