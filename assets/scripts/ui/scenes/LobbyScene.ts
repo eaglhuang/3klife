@@ -4273,7 +4273,7 @@ export class LobbyScene extends Component {
         host.node.active = false;
     }
 
-    /** 孩子成長小事可不可以彈：開場、教學、信件結束，且季報、典禮、吃醋與季度推進都沒在進行 */
+    /** 孩子成長小事可不可以彈：開場、教學、信件結束，季報、典禮、吃醋與季度推進都沒在進行，且沒有開著其他整頁或彈窗（例如出征編制） */
     private _canShowChildGrowthPopup(): boolean {
         const session = services().session;
         return canShowSeasonChronicle({
@@ -4281,7 +4281,8 @@ export class LobbyScene extends Component {
             openingInProgress: this._isOpeningInProgress(),
             onboarding: session.onboarding,
             openingLetter: session.openingLetter,
-        }) && !this._advancingSeason && !this._seasonChroniclePopup?.isOpen && !this._ceremonyHost?.node.active && !this._jealousyHost?.node.active;
+        }) && !this._advancingSeason && !this._seasonChroniclePopup?.isOpen && !this._ceremonyHost?.node.active && !this._jealousyHost?.node.active
+            && !isLobbyPanelOpen(this._overlayChildren().filter((c) => c.name !== 'ChildGrowthPopupHost'));
     }
 
     /** 開場、季報等遮擋狀態變動時一併重查（季報彈窗與孩子成長小事彈窗都有待開請求） */
@@ -6347,6 +6348,7 @@ export class LobbyScene extends Component {
             if (step === 'hide') { panel.node.active = false; this._year1HiddenByPanel = true; }
             else if (step === 'show') { this._year1HiddenByPanel = false; void this._settleYear1Goals(); }
         }
+        if (!panelOpen) void this._childGrowthPopup?.refreshAvailability(); // 被整頁擋下的孩子小事，關掉後補開
         const popup = this._wishOffer?.openingOfferPopup;
         if (!popup?.host) return;
         const othersOpen = children.some((c) => c !== popup.host!.node && c.activeInHierarchy && isLobbyPanelNode(c.name));
