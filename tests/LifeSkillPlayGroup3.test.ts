@@ -116,6 +116,25 @@ export function createLifeSkillPlayGroup3Suite(): TestSuite {
         });
     }
 
+    suite.test('刷馬：按著刷子拍、或馬還平靜時拍會受驚；放開後過線再拍才有用', () => {
+        const ag = (i: SkillPlayInstance): number => part(i, 'agitation')!.value!;
+        const calm = mk('horse_care', 'pat-calm');
+        const before = ag(calm);
+        calm.press('pat', true);
+        assert.isTrue(ag(calm) > before, '平靜時拍：焦躁上升');
+        const held = mk('horse_care', 'pat-held');
+        for (; ag(held) < 0.5;) { held.press('brush', true); held.tick(0.05); }
+        const high = ag(held);
+        held.press('pat', true);
+        assert.isTrue(ag(held) > high, '按著刷子拍：焦躁上升');
+        held.press('brush', false);
+        const top = ag(held);
+        held.press('pat', true);
+        assert.isTrue(ag(held) < top, '放開刷子再拍：焦躁下降');
+        const mash = run(mk('horse_care', 'mash'), (i) => { i.press('brush', true); i.press('pat', true); });
+        assert.equals('fail', mash.outcome, '邊刷邊狂拍不能過關');
+    });
+
     suite.test('撐船：往前推不算撐篙；撞沉或偏離時仍有小收穫', () => {
         const still = mk('ferrying', 'push');
         still.drag!('river', { phase: 'end', x: 0.5, y: 0.8, startX: 0.5, startY: 0.5, dx: 0, dy: 0.3 });
@@ -127,6 +146,24 @@ export function createLifeSkillPlayGroup3Suite(): TestSuite {
         }
         const r = inst.result()!;
         assert.isTrue(r.outcome !== 'success' && r.bonusRatio > 0, '失敗也有小收穫');
+    });
+
+    suite.test('養蜂：沒有蜜格亂伸手會驚動蜂群；取蜜後要再燻；一直燻不放不能過關', () => {
+        const calm = (i: SkillPlayInstance): number => part(i, 'calm')!.value!;
+        const early = mk('beekeeping', 'early');
+        const before = calm(early);
+        early.press('harvest', true);
+        assert.isTrue(calm(early) < before, '沒有蜜格時伸手：安靜度下降');
+        const inst = mk('beekeeping', 'take');
+        for (let k = 0; k < 2000 && !(part(inst, 'comb')!.visible && calm(inst) >= 0.6); k++) { inst.press('smoke', calm(inst) < 0.8); inst.tick(0.02); }
+        const ready = calm(inst);
+        inst.press('harvest', true);
+        assert.equals('1', inst.view().statusArgs[0], '取到一格蜜');
+        assert.isTrue(calm(inst) < ready, '取蜜後安靜度下降');
+        const hold = mk('beekeeping', 'hold');
+        const r = run(hold, (i) => { i.press('smoke', true); if (part(i, 'comb')!.visible) i.press('harvest', true); });
+        assert.isTrue(r.outcome !== 'success', '一直燻不放不能過關');
+        assert.equals('hot', part(hold, 'calm')!.tint, '燻過頭量條要變色');
     });
 
     return suite;
