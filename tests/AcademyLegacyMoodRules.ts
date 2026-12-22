@@ -32,3 +32,13 @@ export function pinLegacyMood(suite: TestSuite, names: readonly string[]): TestS
     }
     return suite;
 }
+
+/** 新規則（五段心情＋考場趣聞）明確開著跑：預設就是開，這裡再明確設一次，避免被別的測試殘留的旗標影響。 */
+export function onNewMoodRules<T>(fn: () => T): T {
+    const prev = ACADEMY_MOOD_STAGES.enabled;
+    const anecdote = ACADEMY_EXAM_ANECDOTE_DATA as unknown as { enabled?: boolean };
+    const prevAnecdote = anecdote.enabled;
+    ACADEMY_MOOD_STAGES.enabled = true;
+    anecdote.enabled = true;
+    try { return fn(); } finally { ACADEMY_MOOD_STAGES.enabled = prev; anecdote.enabled = prevAnecdote; }
+}
