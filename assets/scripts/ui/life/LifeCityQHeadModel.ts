@@ -1,0 +1,503 @@
+/**
+ * LifeCityQHeadModel — 城市地圖上的 Q 頭小人行為（純邏輯，不依賴 cc）
+ *
+ * 小人只沿 data/life-city-qheads.json 的道路走；玩家可以戳、連戳、抓起、晃動、丟放。
+ *  - 座標：地圖左下為原點、向右向上為正，單位是畫面像素；資料裡的座標是地圖寬高的 0~1。
+ *  - 距離與速度都以「頭寬」為單位，換橫式直式或螢幕大小時手感相同。
+ *  - 只算狀態，不存檔、不給獎勵；畫面由 cocos/LifeCityQHeadLayer 依 views() 畫。
+ *  - 亂數由呼叫端傳入，方便測試重現。
+ */
+export type CityEmote = 'heart' | 'anger' | 'sweat' | 'exclaim' | 'question' | 'music' | 'sleep' | 'tear' | 'starry' | 'dizzy' | 'hungry' | 'coin';
+
+export interface CityLine { readonly key: string; readonly zh: string }
+export type CityPoint = readonly [number, number];
+export interface CityBuilding { readonly id: string; readonly rect: readonly [number, number, number, number]; readonly door: CityPoint }
+/** headW＝頭寬占地圖寬的比例；nodes＝路口；edges＝哪兩個路口相通；buildings 的 rect＝左、下、右、上 */
+export interface CityRoads {
+    readonly headW: number;
+    readonly nodes: Readonly<Record<string, CityPoint>>;
+    readonly edges: readonly (readonly [string, string])[];
+    readonly buildings: readonly CityBuilding[];
+}
+/** 兩人互動或撞上後的一種結局：a＝主動方，b＝另一方 */
+export interface CityPairScene { readonly emoteA: CityEmote; readonly emoteB: CityEmote; readonly a: CityLine; readonly b: CityLine }
+export interface CityReaction { readonly emote: CityEmote; readonly line: CityLine }
+export interface CityQHeadFile {
+    readonly landscape: CityRoads;
+    readonly portrait: CityRoads;
+    readonly poke: readonly CityReaction[];
+    readonly angry: readonly CityLine[];
+    readonly dizzy: readonly CityLine[];
+    readonly grabbed: readonly CityLine[];
+    readonly meet: readonly CityPairScene[];
+    readonly bump: readonly CityPairScene[];
+    readonly ambient: readonly CityEmote[];
+    /** 從建築出來的反應；鍵＝建築 id */
+    readonly visit: Readonly<Record<string, readonly CityReaction[]>>;
+}
+
+export type CityQState = 'walk' | 'idle' | 'poked' | 'chase' | 'held' | 'fly' | 'dizzy' | 'inside' | 'talk' | 'bump';
+
+export interface CityQView {
+    readonly id: string;
+    readonly state: CityQState;
+    /** 腳底位置（像素） */
+    readonly x: number;
+    readonly y: number;
+    /** 離地高度（像素） */
+    readonly hop: number;
+    /** 傾斜角度，逆時針為正 */
+    readonly rot: number;
+    /** 垂直壓扁拉長倍數，1＝原樣 */
+    readonly squash: number;
+    /** 面向：1 右、-1 左 */
+    readonly dir: 1 | -1;
+    readonly visible: boolean;
+    readonly emote: CityEmote | null;
+    readonly line: CityLine | null;
+}
+
+const WALK_SPEED = 0.95;
+const CHASE_SPEED = 3.4;
+const HOPS_PER_SEC = 1.7;
+const POKE_WINDOW = 1.6;
+const POKES_TO_ANGER = 5;
+const CHASE_SEC = 4;
+const BUMP_DIST = 0.95;
+const BUMP_COOLDOWN = 6;
+const DROP_NEAR = 1.25;
+const SHAKE_STEP = 0.35;
+const SHAKE_TURNS = 5;
+const SHAKE_WINDOW = 2;
+const LINE_SEC = 2.2;
+
+interface Agent {
+    id: string;
+    state: CityQState;
+    x: number; y: number;
+    from: string; to: string; t: number;
+    clock: number;
+    left: number;
+    dir: 1 | -1;
+    pokes: number; pokeLeft: number;
+    cooldown: number;
+    emote: CityEmote | null; emoteLeft: number;
+    line: CityLine | null; lineLeft: number;
+    fly: { sx: number; sy: number; ex: number; ey: number; dur: number; height: number; then: () => void } | null;
+    /** 撞開方向 */
+    push: 1 | -1;
+    building: string;
+    partner: string | null;
+    shake: { lastX: number; way: number; turns: number; left: number; dizzy: boolean };
+}
+
+export class LifeCityQHeadModel {
+    private readonly agents: Agent[] = [];
+    private readonly head: number;
+    private readonly neighbours = new Map<string, string[]>();
+    private pointer = { x: 0, y: 0 };
+
+    constructor(
+        private readonly file: CityQHeadFile,
+        private readonly roads: CityRoads,
+        private readonly mapW: number,
+        private readonly mapH: number,
+        ids: readonly string[],
+        private readonly rng: () => number = Math.random,
+    ) {
+        this.head = roads.headW * mapW;
+        for (const [a, b] of roads.edges) {
+            this.neighbours.set(a, [...(this.neighbours.get(a) ?? []), b]);
+            this.neighbours.set(b, [...(this.neighbours.get(b) ?? []), a]);
+        }
+        // 開場站位：每個人都挑離已站好的人最遠的路面，不會擠在一起
+        const spots: { e: readonly [string, string]; at: number; x: number; y: number }[] = [];
+        for (const e of roads.edges) {
+            const p = this.px(e[0]);
+            const q = this.px(e[1]);
+            for (const at of [0.1, 0.3, 0.5, 0.7, 0.9]) spots.push({ e, at, x: p.x + (q.x - p.x) * at, y: p.y + (q.y - p.y) * at });
+        }
+        ids.forEach((id, i) => {
+            const room = (s: { x: number; y: number }): number => Math.min(Infinity, ...this.agents.map((a) => Math.hypot(a.x - s.x, a.y - s.y)));
+            const { e, at } = spots.reduce((best, s) => (room(s) > room(best) ? s : best));
+            const flip = i % 2 === 1;
+            const a: Agent = {
+                id, state: 'walk', x: 0, y: 0, from: flip ? e[1] : e[0], to: flip ? e[0] : e[1], t: flip ? 1 - at : at, clock: rng() * 2, left: 0, dir: 1,
+                pokes: 0, pokeLeft: 0, cooldown: 2, emote: null, emoteLeft: 0, line: null, lineLeft: 0, fly: null, push: 1, building: '', partner: null,
+                shake: { lastX: 0, way: 0, turns: 0, left: 0, dizzy: false },
+            };
+            this.follow(a);
+            this.agents.push(a);
+        });
+    }
+
+    public get headSize(): number { return this.head; }
+
+    /** 遠的在前、近的在後（照這個順序畫，近的會蓋住遠的）；被抓著的永遠最後 */
+    public views(): CityQView[] {
+        const depth = (a: Agent): number => (a.state === 'held' ? -1 : a.y);
+        return this.agents.slice().sort((p, q) => depth(q) - depth(p)).map((a) => this.viewOf(a));
+    }
+
+    public update(dtRaw: number): void {
+        const dt = Math.min(dtRaw, 0.1); // 切回分頁時不要一次跳太遠
+        for (const a of this.agents) this.step(a, dt);
+        this.checkBumps();
+    }
+
+    /** 手指位置（追手指與抓起時用） */
+    public movePointer(x: number, y: number): void {
+        this.pointer = { x, y };
+    }
+
+    /** 戳一下。連戳五下會生氣追手指 */
+    public poke(id: string): void {
+        const a = this.find(id);
+        if (!a || a.state === 'held' || a.state === 'fly' || a.state === 'inside' || a.state === 'chase') return;
+        this.release(a);
+        a.pokes = a.pokeLeft > 0 ? a.pokes + 1 : 1;
+        a.pokeLeft = POKE_WINDOW;
+        if (a.pokes >= POKES_TO_ANGER) {
+            a.pokes = 0;
+            this.enter(a, 'chase', CHASE_SEC);
+            this.show(a, 'anger', this.pick(this.file.angry), CHASE_SEC);
+            return;
+        }
+        const r = this.pick(this.file.poke);
+        this.enter(a, 'poked', 0.7);
+        this.show(a, r.emote, r.line);
+    }
+
+    /** 抓起；在屋裡或飛行中抓不到 */
+    public grab(id: string): boolean {
+        const a = this.find(id);
+        if (!a || a.state === 'inside' || a.state === 'fly') return false;
+        this.release(a);
+        this.enter(a, 'held', 0);
+        a.shake = { lastX: this.pointer.x, way: 0, turns: 0, left: 0, dizzy: false };
+        this.show(a, 'exclaim', this.pick(this.file.grabbed));
+        return true;
+    }
+
+    /** 放手：旁邊有人就互動，在建築上就彈進門，否則落回最近的路 */
+    public drop(id: string): 'meet' | 'visit' | 'road' | null {
+        const a = this.find(id);
+        if (!a || a.state !== 'held') return null;
+        const dizzy = a.shake.dizzy;
+        const other = this.nearestFree(a);
+        if (other) {
+            const side = a.x < other.x ? -1 : 1;
+            const spot = this.snap(other.x + side * this.head * 1.05, other.y);
+            // 路太窄時貼著對方站，仍保持左右分開
+            const ex = Math.abs(spot.x - other.x) < this.head * 0.8 ? other.x + side * this.head : spot.x;
+            other.partner = a.id;
+            a.partner = other.id;
+            this.enter(other, 'talk', 9);
+            this.flyTo(a, ex, spot.y, 0.3, 0.5, () => this.beginTalk(a, other));
+            return 'meet';
+        }
+        const px = a.x / this.mapW;
+        const py = (a.y + this.head * 0.5) / this.mapH;
+        const b = this.roads.buildings.find((v) => px >= v.rect[0] && px <= v.rect[2] && py >= v.rect[1] && py <= v.rect[3]);
+        const s = this.snap(a.x, a.y);
+        const onRoad = Math.hypot(a.x - s.x, a.y - s.y) < this.head * 0.3; // 店前的路貼著店，腳在路上就算放回路上
+        if (b && !onRoad) {
+            this.flyTo(a, b.door[0] * this.mapW, b.door[1] * this.mapH, 0.55, 1.2, () => {
+                a.building = b.id;
+                a.emote = null;
+                a.line = null;
+                this.enter(a, 'inside', 2 + this.rng() * 2);
+            });
+            return 'visit';
+        }
+        this.flyTo(a, s.x, s.y, 0.4, 0.8, () => {
+            if (!dizzy) { this.toRoad(a); return; }
+            this.enter(a, 'dizzy', 2.6);
+            this.show(a, 'dizzy', this.pick(this.file.dizzy), 2.6);
+        });
+        return 'road';
+    }
+
+    private step(a: Agent, dt: number): void {
+        a.clock += dt;
+        a.cooldown = Math.max(0, a.cooldown - dt);
+        a.pokeLeft = Math.max(0, a.pokeLeft - dt);
+        a.emoteLeft -= dt;
+        if (a.emoteLeft <= 0) a.emote = null;
+        a.lineLeft -= dt;
+        if (a.lineLeft <= 0) a.line = null;
+        switch (a.state) {
+            case 'walk': this.walk(a, dt); return;
+            case 'chase': this.chase(a, dt); return;
+            case 'held': this.hold(a, dt); return;
+            case 'fly': this.flyStep(a, dt); return;
+            default: break;
+        }
+        a.left -= dt;
+        if (a.left > 0) return;
+        if (a.state === 'inside') this.leaveBuilding(a);
+        else if (a.state === 'bump') {
+            this.turnAway(a);
+            this.enter(a, 'idle', 1.5);
+        } else {
+            this.release(a);
+            this.toRoad(a);
+        }
+    }
+
+    private walk(a: Agent, dt: number): void {
+        const p = this.px(a.from);
+        const q = this.px(a.to);
+        const len = Math.max(1, Math.hypot(q.x - p.x, q.y - p.y));
+        a.t += (WALK_SPEED * this.head * dt) / len;
+        if (a.t >= 1) {
+            const all = this.neighbours.get(a.to) ?? [];
+            const onward = all.filter((n) => n !== a.from);
+            const next = onward.length > 0 ? this.pick(onward) : a.from;
+            a.from = a.to;
+            a.to = next;
+            a.t = 0;
+            if (this.rng() < 0.25) {
+                this.enter(a, 'idle', 1.2 + this.rng() * 1.4);
+                this.show(a, this.pick(this.file.ambient), null);
+            }
+        }
+        this.follow(a);
+    }
+
+    private chase(a: Agent, dt: number): void {
+        const dx = this.pointer.x - a.x;
+        const dy = this.pointer.y - this.head * 0.5 - a.y;
+        const d = Math.hypot(dx, dy);
+        const move = CHASE_SPEED * this.head * dt;
+        a.left -= dt;
+        if (d > move) {
+            a.x += (dx / d) * move;
+            a.y += (dy / d) * move;
+            if (Math.abs(dx) > 1) a.dir = dx > 0 ? 1 : -1;
+        }
+        if (a.left <= 0) this.goHome(a);
+    }
+
+    private hold(a: Agent, dt: number): void {
+        const s = a.shake;
+        const dx = this.pointer.x - s.lastX;
+        s.left -= dt;
+        if (s.left <= 0) s.turns = 0;
+        if (Math.abs(dx) >= SHAKE_STEP * this.head) {
+            const way = dx > 0 ? 1 : -1;
+            if (s.way !== 0 && way !== s.way) {
+                s.turns++;
+                s.left = SHAKE_WINDOW;
+            }
+            s.way = way;
+            s.lastX = this.pointer.x;
+        }
+        if (s.turns >= SHAKE_TURNS && !s.dizzy) {
+            s.dizzy = true;
+            this.show(a, 'dizzy', this.pick(this.file.dizzy), 60);
+            a.lineLeft = LINE_SEC;
+        }
+        a.x = this.pointer.x;
+        a.y = this.pointer.y - this.head * 0.6;
+    }
+
+    private flyStep(a: Agent, dt: number): void {
+        const f = a.fly!;
+        a.left += dt;
+        const k = Math.min(1, a.left / f.dur);
+        a.x = f.sx + (f.ex - f.sx) * k;
+        a.y = f.sy + (f.ey - f.sy) * k;
+        if (k < 1) return;
+        a.fly = null;
+        f.then();
+    }
+
+    private checkBumps(): void {
+        for (let i = 0; i < this.agents.length; i++) {
+            const a = this.agents[i];
+            if (a.state !== 'walk' || a.cooldown > 0) continue;
+            for (let j = i + 1; j < this.agents.length; j++) {
+                const b = this.agents[j];
+                if (b.state !== 'walk' || b.cooldown > 0) continue;
+                if (Math.hypot(a.x - b.x, a.y - b.y) > BUMP_DIST * this.head) continue;
+                const scene = this.pick(this.file.bump);
+                a.push = a.x <= b.x ? -1 : 1;
+                b.push = a.push === 1 ? -1 : 1;
+                a.partner = b.id;
+                b.partner = a.id;
+                for (const v of [a, b]) {
+                    this.enter(v, 'bump', 1.6);
+                    v.dir = v.push === 1 ? -1 : 1; // 面對面
+                    v.cooldown = BUMP_COOLDOWN;
+                }
+                this.show(a, scene.emoteA, scene.a);
+                this.show(b, scene.emoteB, scene.b);
+                break;
+            }
+        }
+    }
+
+    private beginTalk(a: Agent, b: Agent): void {
+        if (b.state !== 'talk' || b.partner !== a.id) { this.toRoad(a); return; }
+        const scene = this.pick(this.file.meet);
+        this.enter(a, 'talk', 2.8);
+        this.enter(b, 'talk', 2.8);
+        a.dir = a.x < b.x ? 1 : -1;
+        b.dir = a.dir === 1 ? -1 : 1;
+        a.cooldown = BUMP_COOLDOWN;
+        b.cooldown = BUMP_COOLDOWN;
+        this.show(a, scene.emoteA, scene.a, 2.8);
+        this.show(b, scene.emoteB, scene.b, 2.8);
+    }
+
+    private leaveBuilding(a: Agent): void {
+        const list = this.file.visit[a.building] ?? this.file.poke;
+        const r = this.pick(list);
+        this.goHome(a);
+        this.show(a, r.emote, r.line, 2.8);
+    }
+
+    /** 跳回最近的路上接著走 */
+    private goHome(a: Agent): void {
+        const s = this.snap(a.x, a.y);
+        this.flyTo(a, s.x, s.y, 0.45, 0.7, () => this.toRoad(a));
+    }
+
+    private toRoad(a: Agent): void {
+        const s = this.snap(a.x, a.y);
+        const keep = s.from === a.to && s.to === a.from; // 保持原本要走的方向
+        a.from = keep ? s.to : s.from;
+        a.to = keep ? s.from : s.to;
+        a.t = keep ? 1 - s.t : s.t;
+        a.cooldown = Math.max(a.cooldown, 2);
+        this.enter(a, 'walk', 0);
+        this.follow(a);
+    }
+
+    /** 撞完各走各的：正朝對方走的人掉頭 */
+    private turnAway(a: Agent): void {
+        const b = a.partner ? this.find(a.partner) : null;
+        a.partner = null;
+        if (!b) return;
+        const p = this.px(a.from);
+        const q = this.px(a.to);
+        if ((q.x - p.x) * (b.x - a.x) + (q.y - p.y) * (b.y - a.y) <= 0) return;
+        const from = a.from;
+        a.from = a.to;
+        a.to = from;
+        a.t = 1 - a.t;
+    }
+
+    /** 中斷互動時，讓還在等的另一方回去走路 */
+    private release(a: Agent): void {
+        const b = a.partner ? this.find(a.partner) : null;
+        a.partner = null;
+        if (!b || b.partner !== a.id) return;
+        b.partner = null;
+        if (b.state === 'talk') this.toRoad(b);
+    }
+
+    private flyTo(a: Agent, ex: number, ey: number, dur: number, height: number, then: () => void): void {
+        a.fly = { sx: a.x, sy: a.y, ex, ey, dur, height: height * this.head, then };
+        if (Math.abs(ex - a.x) > 1) a.dir = ex > a.x ? 1 : -1;
+        this.enter(a, 'fly', 0);
+    }
+
+    private enter(a: Agent, state: CityQState, left: number): void {
+        a.state = state;
+        a.left = left;
+        a.clock = 0;
+    }
+
+    private show(a: Agent, emote: CityEmote | null, line: CityLine | null, sec = LINE_SEC): void {
+        a.emote = emote;
+        a.emoteLeft = sec;
+        a.line = line;
+        a.lineLeft = sec;
+    }
+
+    private nearestFree(a: Agent): Agent | null {
+        let best: Agent | null = null;
+        let min = DROP_NEAR * this.head;
+        for (const b of this.agents) {
+            if (b === a || (b.state !== 'walk' && b.state !== 'idle')) continue;
+            const d = Math.hypot(a.x - b.x, a.y - b.y);
+            if (d < min) { min = d; best = b; }
+        }
+        return best;
+    }
+
+    /** 離某點最近的道路位置 */
+    private snap(x: number, y: number): { x: number; y: number; from: string; to: string; t: number } {
+        let best = { x, y, from: this.roads.edges[0][0], to: this.roads.edges[0][1], t: 0 };
+        let min = Infinity;
+        for (const [from, to] of this.roads.edges) {
+            const p = this.px(from);
+            const q = this.px(to);
+            const vx = q.x - p.x;
+            const vy = q.y - p.y;
+            const t = Math.max(0, Math.min(1, ((x - p.x) * vx + (y - p.y) * vy) / Math.max(1, vx * vx + vy * vy)));
+            const sx = p.x + vx * t;
+            const sy = p.y + vy * t;
+            const d = Math.hypot(x - sx, y - sy);
+            if (d < min) { min = d; best = { x: sx, y: sy, from, to, t }; }
+        }
+        return best;
+    }
+
+    private follow(a: Agent): void {
+        const p = this.px(a.from);
+        const q = this.px(a.to);
+        a.x = p.x + (q.x - p.x) * a.t;
+        a.y = p.y + (q.y - p.y) * a.t;
+        if (Math.abs(q.x - p.x) > 1) a.dir = q.x > p.x ? 1 : -1;
+    }
+
+    private px(node: string): { x: number; y: number } {
+        const n = this.roads.nodes[node];
+        return { x: n[0] * this.mapW, y: n[1] * this.mapH };
+    }
+
+    private find(id: string): Agent | null { return this.agents.find((a) => a.id === id) ?? null; }
+    private pick<T>(list: readonly T[]): T { return list[Math.min(list.length - 1, Math.floor(this.rng() * list.length))]; }
+
+    private viewOf(a: Agent): CityQView {
+        const h = this.head;
+        let x = a.x;
+        let hop = 0;
+        let rot = 0;
+        let squash = 1;
+        const c = a.clock;
+        if (a.state === 'walk' || a.state === 'chase') {
+            const phase = c * HOPS_PER_SEC * (a.state === 'chase' ? 2 : 1);
+            const up = Math.abs(Math.sin(phase * Math.PI));
+            hop = up * h * 0.26;
+            squash = 0.93 + up * 0.1;
+            rot = Math.sin(phase * Math.PI) * 9;
+        } else if (a.state === 'idle' || a.state === 'talk') {
+            squash = 1 + Math.sin(c * 5) * 0.025;
+            rot = Math.sin(c * 4) * 4;
+        } else if (a.state === 'poked') {
+            const k = Math.min(1, c / 0.7);
+            hop = Math.sin(k * Math.PI) * h * 0.7;
+            squash = k < 0.15 ? 0.8 : 1.05;
+        } else if (a.state === 'held') {
+            rot = a.shake.dizzy ? Math.sin(c * 14) * 22 : Math.sin(c * 8) * 10;
+            squash = 1.06;
+        } else if (a.state === 'dizzy') {
+            rot = Math.sin(c * 5) * 18;
+            x += Math.sin(c * 2.5) * h * 0.12;
+        } else if (a.state === 'fly' && a.fly) {
+            const k = Math.min(1, a.left / a.fly.dur);
+            hop = Math.sin(k * Math.PI) * a.fly.height;
+            rot = -a.dir * 360 * k;
+        } else if (a.state === 'bump') {
+            const k = Math.min(1, c / 0.45);
+            hop = Math.sin(k * Math.PI) * h * 0.4;
+            x += a.push * h * 0.45 * Math.sin((k * Math.PI) / 2) * Math.min(1, (1.6 - c) / 0.4);
+            rot = -a.push * 20 * (1 - k);
+        }
+        return { id: a.id, state: a.state, x, y: a.y, hop, rot, squash, dir: a.dir, visible: a.state !== 'inside', emote: a.emote, line: a.line };
+    }
+}

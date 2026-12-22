@@ -1,0 +1,299 @@
+{
+  "task": "life-city-qheads",
+  "requests": [
+    {
+      "key": "life.cityq.poke.1",
+      "zhTW": "哎喲！",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.poke.2",
+      "zhTW": "誰戳我？",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.poke.3",
+      "zhTW": "嘿嘿，好癢。",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.poke.4",
+      "zhTW": "別鬧啦。",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.poke.5",
+      "zhTW": "今天心情好！",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.poke.6",
+      "zhTW": "戳到我肚子餓了。",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.angry.1",
+      "zhTW": "別跑，手指給我站住！",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.angry.2",
+      "zhTW": "五下了！你死定了！",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.dizzy.1",
+      "zhTW": "天地在轉……",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.dizzy.2",
+      "zhTW": "我看到兩個你……",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.grab.1",
+      "zhTW": "放我下來！",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.grab.2",
+      "zhTW": "哇，好高！",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.meet.1",
+      "zhTW": "好久不見！",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.meet.2",
+      "zhTW": "你越來越俊了！",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.meet.3",
+      "zhTW": "一起哼一段？",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.meet.4",
+      "zhTW": "來，我起音！",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.meet.5",
+      "zhTW": "上次借你的錢呢？",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.meet.6",
+      "zhTW": "呃，風好大……",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.meet.7",
+      "zhTW": "你是不是胖了？",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.meet.8",
+      "zhTW": "你再說一次！",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.meet.9",
+      "zhTW": "我餓了。",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.meet.10",
+      "zhTW": "走，我請客！",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.bump.1",
+      "zhTW": "走路看路！",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.bump.2",
+      "zhTW": "你才看路！",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.bump.3",
+      "zhTW": "對不住！",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.bump.4",
+      "zhTW": "我也沒看路。",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.bump.5",
+      "zhTW": "我的頭……",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.bump.6",
+      "zhTW": "揉揉就好。",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.visit.1",
+      "zhTW": "這齣太精彩了！",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.visit.2",
+      "zhTW": "結局好慘……",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.visit.3",
+      "zhTW": "好茶，順口！",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.visit.4",
+      "zhTW": "坐著坐著睡著了。",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.visit.5",
+      "zhTW": "再、再來一杯……",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.visit.6",
+      "zhTW": "酒逢知己！",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.visit.7",
+      "zhTW": "新衣好看嗎？",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.visit.8",
+      "zhTW": "腰圍又寬了。",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.visit.9",
+      "zhTW": "撿到便宜了！",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.visit.10",
+      "zhTW": "錢包空了……",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.visit.11",
+      "zhTW": "睡得真飽。",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.visit.12",
+      "zhTW": "隔壁打呼一整晚！",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.visit.13",
+      "zhTW": "利息到手！",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.visit.14",
+      "zhTW": "利錢這麼高？",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    }
+  ]
+}
