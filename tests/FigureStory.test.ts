@@ -26,6 +26,20 @@ export function createFigureStorySuite(): TestSuite {
         const bg = figureStoryScreen(844, 390, view()).items.find((d) => d.k === 'image');
         assert.isTrue(!!bg && bg.k === 'image' && bg.bright < 0.6);
     });
+    suite.test('大街劇情：名牌旁有交情小字，三個選項加離開時版面不出錯、頭像不被蓋到', () => {
+        const v = view({ people: people.slice(6), speakerId: 'p6', actions: ['閒聊', '送禮', '提親'], note: '交情 60　還差 40 就可以提親' });
+        for (const s of UX_TEST_SIZES) {
+            const { frame, items } = figureStoryScreen(s.w, s.h, v, s.insets);
+            const errors = checkUxScreen(s, frame, items);
+            assert.equals('', errors.slice(0, 3).join(' | '));
+            const btns = items.filter((d) => d.k === 'button' && d.name.startsWith('BtnStory') && !d.name.startsWith('BtnStoryWho'));
+            assert.equals(4, btns.length);
+            const tiles = items.filter((d) => d.k === 'button' && d.name.startsWith('BtnStoryWho'));
+            const panel = items.find((d) => d.k === 'box' && d.style === 'panel')!;
+            for (const t of tiles) assert.isTrue(t.x + t.w <= panel.x || t.y + t.h <= panel.y, `${s.w}x${s.h} 頭像被對話框蓋到`);
+            assert.isTrue(items.some((d) => d.k === 'text' && d.text === v.note), '交情小字要畫出來');
+        }
+    });
     suite.test('放不下時保留說話的人，其餘照原順序', () => {
         assert.equals('p0,p1,p6', storyPeopleShown(people, 'p6', 3).map((q) => q.id).join(','));
         assert.equals('p0,p1,p2', storyPeopleShown(people, 'p1', 3).map((q) => q.id).join(','));

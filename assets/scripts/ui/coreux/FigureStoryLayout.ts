@@ -3,7 +3,7 @@
  * FigureStoryLayout — 店內劇情模式（純 TS）：店景變暗、左側大頭照一排（說話的人亮框，點別人就換人說）、
  * 下方對話框（名牌、一句話、選項鈕）。直橫屏同一個結構。字串由呼叫端備好（已翻譯）。
  */
-import { UX_MIN, uxFitText, uxFrame, type UxFrame, type UxInsets, type UxItem } from './UxDraw';
+import { UX_MIN, uxFitText, uxFrame, uxTextWidth, type UxFrame, type UxInsets, type UxItem } from './UxDraw';
 
 export interface FigureStoryPerson { readonly id: string; readonly headId: string; readonly name: string }
 
@@ -14,9 +14,11 @@ export interface FigureStoryView {
     people: readonly FigureStoryPerson[];
     speakerId: string;
     line: string;
-    /** 選項（不含離開），最多兩個 */
+    /** 選項（不含離開），最多三個；超過兩個時放不下一列就改兩列 */
     actions: readonly string[];
     leaveLabel: string;
+    /** 名牌同一列靠右的小字（例如交情數字與提示）；沒給就不畫 */
+    note?: string;
 }
 
 /** 頭像欄放不下時挑誰：保持原順序，但說話的人一定在裡面 */
@@ -46,9 +48,20 @@ export function figureStoryScreen(width: number, height: number, view: FigureSto
     const nameH = p ? 20 : 40;
     const tileH = tileW + nameH - (p ? 6 : 14);
     const btnH = p ? 50 : 110;
-    const boxH = p ? 196 : 330;
+    const pad = p ? 14 : 24;
+    const nameRow = p ? 26 : 50;
+    const size = p ? 17 : 32;
+    // 選項鈕：一列放得下就一列（和原來一樣）；四顆放不下字時排成兩列，對話框加高一顆鈕的高度
+    const labels = [...view.actions, view.leaveLabel];
+    const n = labels.length;
+    const boxW = p ? w - 24 : w - 24 - tileW - 20;
+    const oneRowW = (boxW - pad * 2 - gap * (n - 1)) / n;
+    const rows = n > 3 && !labels.every((l) => uxTextWidth(l, size) <= oneRowW - (p ? 12 : 28)) ? 2 : 1;
+    const cols = rows === 2 ? Math.ceil(n / 2) : n;
+    const btnsH = rows * btnH + (rows - 1) * gap;
+    const boxH = (p ? 196 : 330) + (rows === 2 ? btnH + gap : 0);
     // 橫屏頭像欄在對話框左邊、直排到底；直屏對話框占整寬，頭像欄排在它上面
-    const box = p ? { x: x + 12, y: bottom - 14 - boxH, w: w - 24 } : { x: x + 12 + tileW + 20, y: bottom - 14 - boxH, w: w - 24 - tileW - 20 };
+    const box = p ? { x: x + 12, y: bottom - 14 - boxH, w: boxW } : { x: x + 12 + tileW + 20, y: bottom - 14 - boxH, w: boxW };
     const colTop = y + headH + gap;
     const colBottom = p ? box.y - 30 : bottom - 14;
     const max = Math.max(1, Math.floor((colBottom - colTop + gap) / (tileH + gap)));
@@ -65,20 +78,20 @@ export function figureStoryScreen(width: number, height: number, view: FigureSto
     });
 
     const speaker = view.people.find((q) => q.id === view.speakerId);
-    const pad = p ? 14 : 24;
-    const nameRow = p ? 26 : 50;
+    const noteSize = p ? 15 : UX_MIN.landscape.font;
+    const noteW = view.note ? Math.min(box.w - pad * 2, uxTextWidth(view.note, noteSize) + 8) : 0;
     out.push({ k: 'box', style: 'panel', x: box.x, y: box.y, w: box.w, h: boxH });
-    out.push({ k: 'text', text: speaker?.name ?? '', size: p ? 17 : 36, bold: true, color: 'hi', x: box.x + pad, y: box.y + pad * 0.6, w: box.w - pad * 2, h: nameRow });
+    out.push({ k: 'text', text: speaker?.name ?? '', size: p ? 17 : 36, bold: true, color: 'hi', x: box.x + pad, y: box.y + pad * 0.6, w: box.w - pad * 2 - noteW, h: nameRow });
+    if (view.note) out.push({ k: 'text', text: view.note, size: noteSize, color: 'cream', align: 'right', x: box.x + box.w - pad - noteW, y: box.y + pad * 0.6, w: noteW, h: nameRow });
     const lineY = box.y + pad * 0.6 + nameRow + 4;
-    const btnY = box.y + boxH - pad * 0.7 - btnH;
+    const btnY = box.y + boxH - pad * 0.7 - btnsH;
     const fit = uxFitText(view.line, box.w - pad * 2, btnY - lineY - 4, p ? 17 : 34, min);
     out.push({ k: 'text', text: view.line, size: fit.size, color: 'cream', wrap: true, x: box.x + pad, y: lineY, w: box.w - pad * 2, h: fit.height });
-    const n = view.actions.length + 1;
-    const bw = (box.w - pad * 2 - gap * (n - 1)) / n;
-    const size = p ? 17 : 32;
+    const bw = (box.w - pad * 2 - gap * (cols - 1)) / cols;
+    const cell = (i: number): { x: number; y: number; w: number; h: number } => ({ x: box.x + pad + (i % cols) * (bw + gap), y: btnY + Math.floor(i / cols) * (btnH + gap), w: bw, h: btnH });
     view.actions.forEach((label, i) => {
-        out.push({ k: 'button', name: `BtnStoryAction${i}`, action: `action:${i}`, style: 'gold', label, size, x: box.x + pad + i * (bw + gap), y: btnY, w: bw, h: btnH });
+        out.push({ k: 'button', name: `BtnStoryAction${i}`, action: `action:${i}`, style: 'gold', label, size, ...cell(i) });
     });
-    out.push({ k: 'button', name: 'BtnStoryLeave', action: 'leave', style: 'dark', label: view.leaveLabel, size, x: box.x + pad + (n - 1) * (bw + gap), y: btnY, w: bw, h: btnH });
+    out.push({ k: 'button', name: 'BtnStoryLeave', action: 'leave', style: 'dark', label: view.leaveLabel, size, ...cell(n - 1) });
     return { frame: f, items: out };
 }
