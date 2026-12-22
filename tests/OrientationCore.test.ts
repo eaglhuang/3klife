@@ -2,6 +2,7 @@
  * OrientationCore.test.ts — 直橫屏方向解析、區域矩形換算、方向控制器（PROG-2-12281）
  */
 import { assert, TestSuite } from './TestRunner';
+import { cssPerDesignUnit, shortLandscapeFontBoost } from '../assets/scripts/ui/core/ShortLandscapeText';
 import {
     OrientationController, parseMode, resolveOrientation, type OrientationEnv,
 } from '../assets/scripts/ui/core/OrientationCore';
@@ -32,6 +33,14 @@ function makeEnv(frame = { width: 1920, height: 1080 }, pref: string | null = nu
 
 export function createOrientationCoreSuite(): TestSuite {
     const suite = new TestSuite('Orientation (方向解析／區域矩形／控制器)');
+
+    suite.test('矮螢幕橫式放大名牌字；一般螢幕與不合法尺寸不變', () => {
+        const boosted = 16 * shortLandscapeFontBoost(cssPerDesignUnit(812, 375, 1920, 1080), 16);
+        assert.equals(26, Math.round(boosted));
+        assert.equals(1, shortLandscapeFontBoost(cssPerDesignUnit(1920, 1080, 1920, 1080), 16));
+        assert.equals(1, shortLandscapeFontBoost(cssPerDesignUnit(0, 375, 1920, 1080), 16));
+        assert.equals(2, shortLandscapeFontBoost(0.1, 16));
+    });
 
     suite.test('auto 依視窗比；鎖堆疊最上層優先；固定 mode 不看視窗', () => {
         assert.equals('landscape', resolveOrientation('auto', 1920, 1080));
