@@ -1,0 +1,267 @@
+{
+  "schemaVersion": "1.0.0",
+  "tableAVersion": "1.0.0",
+  "tableBVersion": "1.0.0",
+  "generatedAt": "2026-12-22",
+  "scope": [
+    "mentor_ticket",
+    "quest",
+    "battle_reward"
+  ],
+  "tableA_fixedRewards": [
+    {
+      "rewardId": "RWD_MT_WEEKLY_500",
+      "itemId": "mentor_ticket",
+      "quantity": 1
+    },
+    {
+      "rewardId": "RWD_MT_ACADEMY_GRAD_S",
+      "itemId": "mentor_ticket",
+      "quantity": 2
+    },
+    {
+      "rewardId": "RWD_MT_ACADEMY_GRAD_A",
+      "itemId": "mentor_ticket",
+      "quantity": 1
+    },
+    {
+      "rewardId": "RWD_MT_SIGNIN_DAY7",
+      "itemId": "mentor_ticket",
+      "quantity": 2
+    },
+    {
+      "rewardId": "RWD_MT_SIGNIN_DAY28",
+      "itemId": "mentor_ticket",
+      "quantity": 3
+    },
+    {
+      "rewardId": "RWD_MT_FESTIVAL_MILESTONE",
+      "itemId": "mentor_ticket",
+      "quantity": 2
+    },
+    {
+      "rewardId": "RWD_MT_FIRST_CLEAR_STORY",
+      "itemId": "mentor_ticket",
+      "quantity": 1
+    },
+    {
+      "rewardId": "RWD_MT_SHOP_PACK_SMALL",
+      "itemId": "mentor_ticket",
+      "quantity": 3
+    },
+    {
+      "rewardId": "RWD_MT_SHOP_PACK_LARGE",
+      "itemId": "mentor_ticket",
+      "quantity": 10
+    },
+    {
+      "rewardId": "RWD_MT_MONTHLY_CARD_CLAIM",
+      "itemId": "mentor_ticket",
+      "quantity": 1
+    },
+    {
+      "rewardId": "RWD_MT_BLINDBOX_BUY",
+      "itemId": "item_mentor_blindbox",
+      "quantity": 1
+    },
+    {
+      "rewardId": "RWD_Q_DAILY_30",
+      "itemId": "gold",
+      "quantity": 30
+    },
+    {
+      "rewardId": "RWD_Q_DAILY_30",
+      "itemId": "spirit_jade",
+      "quantity": 40
+    },
+    {
+      "rewardId": "RWD_Q_DAILY_60",
+      "itemId": "gold",
+      "quantity": 50
+    },
+    {
+      "rewardId": "RWD_Q_DAILY_60",
+      "itemId": "spirit_jade",
+      "quantity": 60
+    },
+    {
+      "rewardId": "RWD_Q_DAILY_100",
+      "itemId": "gold",
+      "quantity": 70
+    },
+    {
+      "rewardId": "RWD_Q_DAILY_100",
+      "itemId": "spirit_jade",
+      "quantity": 75
+    },
+    {
+      "rewardId": "RWD_Q_WEEKLY_150",
+      "itemId": "gold",
+      "quantity": 120
+    },
+    {
+      "rewardId": "RWD_Q_WEEKLY_150",
+      "itemId": "spirit_jade",
+      "quantity": 80
+    },
+    {
+      "rewardId": "RWD_Q_WEEKLY_350",
+      "itemId": "gold",
+      "quantity": 200
+    },
+    {
+      "rewardId": "RWD_Q_WEEKLY_350",
+      "itemId": "spirit_jade",
+      "quantity": 120
+    },
+    {
+      "rewardId": "RWD_Q_WEEKLY_500",
+      "itemId": "gold",
+      "quantity": 300
+    },
+    {
+      "rewardId": "RWD_Q_WEEKLY_500",
+      "itemId": "spirit_jade",
+      "quantity": 150
+    },
+    {
+      "rewardId": "RWD_Q_WEEKLY_500",
+      "itemId": "mentor_ticket",
+      "quantity": 1
+    },
+    {
+      "rewardId": "RWD_BTL_SKIRMISH_WIN",
+      "itemId": "gold",
+      "quantity": 40
+    },
+    {
+      "rewardId": "RWD_BTL_SKIRMISH_WIN",
+      "itemId": "grain",
+      "quantity": 35
+    },
+    {
+      "rewardId": "RWD_BTL_ELITE_WIN",
+      "itemId": "gold",
+      "quantity": 120
+    },
+    {
+      "rewardId": "RWD_BTL_ELITE_WIN",
+      "itemId": "grain",
+      "quantity": 80
+    },
+    {
+      "rewardId": "RWD_BTL_BOSS_FIRST_CLEAR",
+      "itemId": "spirit_jade",
+      "quantity": 150
+    },
+    {
+      "rewardId": "RWD_BTL_BOSS_FIRST_CLEAR",
+      "itemId": "mentor_ticket",
+      "quantity": 2
+    }
+  ],
+  "tableB_randomPools": [
+    {
+      "randomId": "RND_BTL_SKIRMISH_DROP",
+      "itemId": "iron_ingot",
+      "quantity": 1,
+      "weight": 25
+    },
+    {
+      "randomId": "RND_BTL_SKIRMISH_DROP",
+      "itemId": "healing_herb",
+      "quantity": 1,
+      "weight": 25
+    },
+    {
+      "randomId": "RND_BTL_SKIRMISH_DROP",
+      "itemId": "mentor_ticket",
+      "quantity": 1,
+      "weight": 2
+    },
+    {
+      "randomId": "RND_BTL_SKIRMISH_DROP",
+      "itemId": null,
+      "quantity": 0,
+      "weight": 48
+    },
+    {
+      "randomId": "RND_BTL_ELITE_DROP",
+      "itemId": "fine_weapon_mat",
+      "quantity": 1,
+      "weight": 30
+    },
+    {
+      "randomId": "RND_BTL_ELITE_DROP",
+      "itemId": "inheritance_shard",
+      "quantity": 1,
+      "weight": 20
+    },
+    {
+      "randomId": "RND_BTL_ELITE_DROP",
+      "itemId": "mentor_ticket",
+      "quantity": 1,
+      "weight": 8
+    },
+    {
+      "randomId": "RND_BTL_ELITE_DROP",
+      "itemId": null,
+      "quantity": 0,
+      "weight": 42
+    },
+    {
+      "randomId": "RND_Q_WEEKLY_BONUS",
+      "itemId": "inheritance_mat_box",
+      "quantity": 1,
+      "weight": 45
+    },
+    {
+      "randomId": "RND_Q_WEEKLY_BONUS",
+      "itemId": "mentor_ticket",
+      "quantity": 1,
+      "weight": 25
+    },
+    {
+      "randomId": "RND_Q_WEEKLY_BONUS",
+      "itemId": "spirit_jade",
+      "quantity": 50,
+      "weight": 20
+    },
+    {
+      "randomId": "RND_Q_WEEKLY_BONUS",
+      "itemId": null,
+      "quantity": 0,
+      "weight": 10
+    },
+    {
+      "randomId": "RND_MT_BLINDBOX_OPEN",
+      "itemId": "mentor_ticket",
+      "quantity": 1,
+      "weight": 65
+    },
+    {
+      "randomId": "RND_MT_BLINDBOX_OPEN",
+      "itemId": "mentor_ticket",
+      "quantity": 2,
+      "weight": 25
+    },
+    {
+      "randomId": "RND_MT_BLINDBOX_OPEN",
+      "itemId": "mentor_ticket",
+      "quantity": 5,
+      "weight": 8
+    },
+    {
+      "randomId": "RND_MT_BLINDBOX_OPEN",
+      "itemId": "mentor_ticket",
+      "quantity": 10,
+      "weight": 2
+    }
+  ],
+  "weightCheckSummary": {
+    "RND_BTL_SKIRMISH_DROP": 100,
+    "RND_BTL_ELITE_DROP": 100,
+    "RND_Q_WEEKLY_BONUS": 100,
+    "RND_MT_BLINDBOX_OPEN": 100
+  }
+}
