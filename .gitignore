@@ -145,3 +145,5 @@ assets/resources/spine/soldiers.meta
 # 小兵共用圖集（由 pack-soldier-shared-atlas.js 從私有 Spine 美術產生）
 assets/resources/spine-shared/
 assets/resources/spine-shared.meta
+# Temporary snapshot written by ATM tasks audit
+.atm/runtime/tasks-audit-last.json

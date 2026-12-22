@@ -273,7 +273,11 @@ export function createLifeSkillPlayGroup1Suite(): TestSuite {
         for (const seed of ['pm-a', 'pm-b', 'pm-c']) {
             const inst = mk('paper_making', seed);
             assert.isTrue(inst.view().progress! < 0.65, `起始不均 ${seed}`);
-            for (let k = 0; k < 20 && inst.view().progress! < 0.86; k++) shake(inst);
+            // 沒過標線就晃；過了就停手等長條變綠
+            for (let k = 0; k < 900 && !inst.finished() && part(inst, 'meter')!.tint !== 'good'; k++) {
+                if (k % 20 === 0 && inst.view().progress! < 0.86) shake(inst);
+                inst.tick(0.02);
+            }
             inst.press('lift', true);
             assert.isTrue(inst.result()?.outcome === 'success', seed);
         }
@@ -284,6 +288,34 @@ export function createLifeSkillPlayGroup1Suite(): TestSuite {
         inst.press('lift', true);
         assert.isTrue(inst.result()!.outcome === 'fail' && inst.result()!.bonusRatio > 0, '失敗也有小收穫');
         assert.equals('timeout', run(mk('paper_making', 'pm-c'), () => undefined).endedBy, '閒置逾時');
+    });
+
+    suite.test('造紙：漿還在晃就起簾算失敗', () => {
+        const inst = mk('paper_making', 'pm-b');
+        for (let k = 0; k < 20 && inst.view().progress! < 0.86; k++) shake(inst);
+        inst.press('lift', true);
+        assert.equals('fail', inst.result()!.outcome, '剛晃完就起簾');
+    });
+
+    suite.test('造紙：不看畫面亂拖亂點，300 局過關不到兩成', () => {
+        const rng = makeRng('paper-spam');
+        let pass = 0;
+        for (let k = 0; k < 300; k++) {
+            const inst = mk('paper_making', `paper-spam-${k}`);
+            let px = 0.5, py = 0.5;
+            inst.drag!('shake', { phase: 'start', x: px, y: py, startX: px, startY: py, dx: 0, dy: 0 });
+            for (let n = 0; n < 1100 && !inst.finished(); n++) {
+                if (n % 15 === 0) {
+                    const x = rng(), y = rng();
+                    inst.drag!('shake', { phase: 'move', x, y, startX: 0.5, startY: 0.5, dx: x - px, dy: y - py });
+                    px = x; py = y;
+                    if (rng() < 0.15) inst.press('lift', true);
+                }
+                inst.tick(0.02);
+            }
+            if (inst.result()?.outcome !== 'fail') pass += 1;
+        }
+        assert.isTrue(pass <= 60, `亂點 300 局過關 ${pass} 局`);
     });
 
     return suite;

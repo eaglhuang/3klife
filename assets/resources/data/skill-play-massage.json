@@ -1,0 +1,8 @@
+{
+  "reach": 0.05,
+  "strokeSpeed": 0.155,
+  "reliefRate": 0.5,
+  "pressMaxSec": 1.2,
+  "pressWarnSec": 0.7,
+  "ouchMax": 3
+}

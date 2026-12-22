@@ -1,0 +1,6 @@
+{
+  "ui.worldWar.summary.base": "本季征战 {0} 场，{1} 与 {2} 交手，双方共折损兵力 {3}。",
+  "ui.worldWar.summary.withGrain": "本季征战 {0} 场，{1} 与 {2} 交手，双方共折损兵力 {3}，{1} 另抢得粮草 {4}。",
+  "ui.worldWar.summary.noLoss": "本季征战 {0} 场，{1} 与 {2} 互相试探，没有伤亡。",
+  "ui.worldWar.playerName": "主公"
+}

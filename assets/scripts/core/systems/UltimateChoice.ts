@@ -13,6 +13,8 @@ export interface UltimateChoiceSlot {
     slot: number;
     ultimateId: string;
     unlockReincarnation: number;
+    /** 學府提前送的奧義為 true */
+    isUnlocked?: boolean;
 }
 
 export interface UltimateChoiceGeneral {

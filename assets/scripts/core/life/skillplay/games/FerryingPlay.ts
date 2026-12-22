@@ -1,21 +1,22 @@
 // @spec-source → 生活技能專屬玩法企劃表 ferrying（撐船）；改版「斜拖撐篙」（總 PM 12/17 審過）
 /**
  * FerryingPlay — 撐船「斜拖撐篙」
- * 手指往後（下方）斜拖放開＝撐一篙，船往反方向走。水流一直把船推偏，撞到漩渦或礁石掉一顆心。
- * 靠進渡口為成功（掉兩顆心以上算平手），偏出渡口不多算平手；心掉光或逾時失敗，依走過的距離給小收穫。
+ * 手指往後（下方）斜拖放開＝撐一篙，船往反方向走。水流一直把船推偏，撞到漩渦或礁石掉一顆心（數值見設定檔）。
+ * 沒撞到又對準渡口為成功；撞過一次或停得稍偏算平手；撞兩次、沒靠上渡口或逾時失敗，依走過的距離給小收穫。
  */
+import tuning from '../../../../../resources/data/skill-play-ferrying.json';
 import type { ArtPart, PartState, PlayControl, PlayResult, PlayView, SkillPlayDef, SkillPlayEntry, SkillPlayInstance } from '../SkillPlayTypes';
 import { clamp } from '../SkillPlayTypes';
 import type { DragInput } from '../SkillPlayDrag';
 
-export const FERRY_HEARTS = 3;
-export const FERRY_HIT = 0.11;
+export const FERRY_HEARTS: number = tuning.hearts;
+export const FERRY_HIT: number = tuning.hitRadius;
 export const FERRY_DOCK_X = 0.6;
-const DOCK_OK = 0.14;
-const DOCK_NEAR = 0.3;
-const COOLDOWN = 0.4;
+const DOCK_OK: number = tuning.dockOk;
+const DOCK_NEAR: number = tuning.dockNear;
+const COOLDOWN: number = tuning.cooldownSec;
 const MIN_PULL = 0.06;
-const CURRENT = { calm: 0.012, strong: 0.028 } as const;
+const CURRENT: { readonly calm: number; readonly strong: number } = { calm: tuning.currentCalm, strong: tuning.currentStrong };
 /** 障礙在航程上的進度位置 */
 export const FERRY_HAZARD_AT = [0.3, 0.52, 0.74] as const;
 /** 船中心的畫面高度 */
@@ -23,7 +24,7 @@ const boatY = (progress: number): number => 0.14 + progress * 0.68;
 
 const art: ArtPart[] = [
     { id: 'bg', slot: 'background', shape: 'pond', sprite: 'life/skill-art/popups/ferrying', source: 'existing', fx: 0, fy: 0, fw: 1, fh: 1 },
-    { id: 'dock', slot: 'target', shape: 'dock', source: 'vector', fx: FERRY_DOCK_X - 0.14, fy: 0.86, fw: 0.28, fh: 0.12, missingArt: '渡口' },
+    { id: 'dock', slot: 'target', shape: 'dock', source: 'vector', fx: FERRY_DOCK_X - 0.1, fy: 0.86, fw: 0.2, fh: 0.12, missingArt: '渡口' },
     ...FERRY_HAZARD_AT.map((at, i): ArtPart => ({ id: `hazard${i}`, slot: 'target', shape: i === 1 ? 'knot' : 'whirlpool', source: 'vector', fx: 0.4, fy: boatY(at) - 0.06, fw: 0.2, fh: 0.12, missingArt: i === 1 ? '礁石' : '漩渦' })),
     { id: 'boat', slot: 'target', shape: 'boat', source: 'vector', fx: 0.4, fy: boatY(0) - 0.08, fw: 0.2, fh: 0.16, missingArt: '俯視小船' },
     { id: 'pole', slot: 'tool', shape: 'pole', source: 'vector', fx: 0.44, fy: boatY(0) - 0.14, fw: 0.12, fh: 0.2, missingArt: '竹篙' },
@@ -34,7 +35,7 @@ const controls: PlayControl[] = [
 ];
 
 export const FERRY_DEF: SkillPlayDef = {
-    skillId: 'ferrying', nameKey: 'life.play.ferrying.name', hintKey: 'life.play.ferry3.hint',
+    skillId: 'ferrying', nameKey: 'life.play.ferrying.name', hintKey: 'life.play.ferry3.hint2',
     coreOp: '往後斜拖撐一篙，順著水流避開漩渦礁石靠上渡口',
     twist: '每局隨機水流方向強弱與障礙位置',
     expGame: 'fishing', durationSec: 40, art, controls,

@@ -51,6 +51,15 @@ export function createBattleRightUiB1Suite(): TestSuite {
     const suite = new TestSuite('BattleRightUiB1 (戰場右側 UI B1 版面＋B2 統一按鈕 PROG-2-10133)');
 
     // ── 1. 主題 ──────────────────────────────────────────────
+    suite.test('禁用：一律用 secondary 色系去色，框線收掉（亮金不再刺眼）', () => {
+        const d = resolveBattleButtonVisual(T, 'gold', 'disabled');
+        const s = resolveBattleButtonVisual(T, 'secondary', 'disabled');
+        assert.equals(0, d.thickness);
+        assert.equals(JSON.stringify(s.top), JSON.stringify(d.top));
+        assert.equals(JSON.stringify(s.border), JSON.stringify(d.border));
+        assert.equals(JSON.stringify(s.text), JSON.stringify(d.text));
+    });
+
     suite.test('按下：本體下移、陰影收掉、亮度 ×0.85', () => {
         const n = resolveBattleButtonVisual(T, 'secondary', 'normal');
         const p = resolveBattleButtonVisual(T, 'secondary', 'pressed');

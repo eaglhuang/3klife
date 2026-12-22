@@ -71,6 +71,11 @@ export interface DestinyOpeningDeps {
      * 取不到（獎池沒載入、API 失敗）回 null，改用本機抽法。提供時 rollAsync／rerollAsync 優先走它。
      */
     rollRound?: () => Promise<readonly string[] | null>;
+    /**
+     * 新局剛開好（startNewGame 清空一切之後）、存檔之前呼叫，每次真正開新局只一次；存檔失敗重試不會再呼叫。
+     * 開局出身禮物要放這裡：放在選出身那一步會被 startNewGame 洗掉。失敗只通知畫面，不影響開局。
+     */
+    onNewGame?: (coreId: StarterGeneralId) => Promise<void> | void;
     /** 鎖定並開局後呼叫，通常是存檔。 */
     onStarted: (coreId: StarterGeneralId) => Promise<void> | void;
     /** 開局或存檔失敗時通知畫面（顯示給玩家），訊息已含原因；沒提供時只寫進 message。 */
@@ -176,6 +181,9 @@ export class DestinyOpeningController {
             const coreId = await startNewGameFromDestiny(this._deps.session, this._deps.seed(), this._deps.generals(), this._state, beautyId, this._youthId);
             this._startedId = coreId;
             this._beautyId = beautyId;
+            if (this._deps.onNewGame) {
+                try { await this._deps.onNewGame(coreId); } catch (error) { this._reportError('開局禮物發放失敗', error); }
+            }
             this._lastMessage = beautyId ? `紅顏 ${this._nameOf(beautyId)} 前來相會，已加入名冊，可到「武將 → 結緣」配對` : '';
         } catch (error) {
             // 開局失敗：退回「已抽未鎖」，讓玩家能再按確定（沿用已選少年），不卡死在鎖定終態

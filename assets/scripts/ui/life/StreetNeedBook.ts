@@ -77,6 +77,13 @@ export class StreetNeedBook {
     }
 }
 
+/** 人在某家店：該店對得上的每項需求回升一次 satisfyAmount（進店與不走動的喝酒、跳舞者每時段結算共用） */
+export function satisfyNeedsAtVenue(book: StreetNeedBook, actorId: string, venue: string, cfg: StreetNeedConfig = DEFAULT_STREET_NEED): void {
+    for (const k of NEED_KEYS) {
+        if (cfg.needScenes[k].indexOf(venue) >= 0) book.satisfy(actorId, k, cfg.satisfyAmount, cfg);
+    }
+}
+
 /**
  * 依低需求挑店：只從 availableKeys 內挑；該需求無對應店（或皆不在 availableKeys）回 undefined。
  * 每次呼叫只呼叫一次 rng()。

@@ -207,6 +207,7 @@ import { dispatchClickMessage, dispatchSettleToast } from '../../core/systems/Di
 
 /** 倉庫擴容費用：規格（doc_spec_0017）只寫「付費或任務解鎖」，暫定每次 5000 黃金 */
 import type { SeasonAdvancedPayload } from '../../core/managers/GameSession';
+import { peekSeasonWorldNews } from '../../core/world/SeasonWorldNews';
 import { bloodlineBirthLines } from '../../core/systems/BloodlineBirthLines';
 import type { DiscoveryGain } from '../../core/systems/DiscoveryProgress';
 import { discoveryPhaseUnlockLines } from '../../core/systems/DiscoveryProgress';
@@ -248,7 +249,9 @@ import { ancestralInheritToastText, newAncestralInheritViews } from '../core/Aca
 import { buildAcademyEmptyGuardViewState, academyEnrollCandidateAges, type AcademyEmptyGuardViewState } from '../core/AcademyEmptyGuardView';
 import { academyEnrollRules } from '../../core/systems/nurture/AcademyEnrollRules';
 import { ClanShrineController } from '../core/ClanShrineController';
-import { ChildGrowthPopupController, type ChildGrowthResolveOutcome } from '../core/ChildGrowthPopupController';
+import { ChildGrowthPopupController, growthParentId, type ChildGrowthResolveOutcome } from '../core/ChildGrowthPopupController';
+import { paintChildGrowthArt } from '../core/ChildGrowthPopupArt';
+import { BloodlineGraph } from '../../core/services/BloodlineGraph';
 import type { FamilyChildLedgerResult, FamilyInfantCareResult, FamilyPatInfantResult, FamilyPrenatalBlessingResult, FamilyPrenatalStatusResult, FamilyGrowthEventsResult, FamilyResolveGrowthEventResult, FamilyTalkToChildResult } from '../../shared/api/ApiCommands';
 import { claimToddlerBond, normalizeToddlerPool, TODDLER_POOL_JSON } from '../../core/fun/FunToddlerBark';
 import { oathGiftLine } from '../../core/systems/BloodlineOathGift';
@@ -2248,8 +2251,10 @@ export class LobbyScene extends Component {
     private _openOuting(): void {
         this._outingFlow?.close();
         const season = services().session.gameTime.totalSeasonsElapsed;
-        const roster = this._generals.map((g) => ({ name: g.name, personality: g.personality, str: g.str, lea: g.lea, int: g.int, cha: g.cha }));
-        this._outingFlow = new OutingFlow(this.node, roster, 'lobby', 'season' + season, () => { this._outingFlow = null; }, (r) => this._applyOutingResult(season, r));
+        const roster = this._generals.map((g) => ({ id: g.id, name: g.name, personality: g.personality, str: g.str, lea: g.lea, int: g.int, cha: g.cha }));
+        this._outingFlow = new OutingFlow(this.node, roster, 'lobby', 'season' + season, () => { this._outingFlow = null; }, (r) => this._applyOutingResult(season, r),
+            // 滿分盲盒真的入帳（reward.claim，冪等鍵含出巡種子）；顯示的就是入帳的
+            (box, seed, actorId) => services().session.claimOutingBox(box.type, box.amount, seed, actorId));
         void this._outingFlow.open();
     }
 
@@ -2259,6 +2264,8 @@ export class LobbyScene extends Component {
     /** 出巡結束：結果換變動量，套每季 ±10 上限後寫回民心（其他欄位待州層欄位） */
     private _applyOutingResult(season: number, r: { wins: number; stages: number; rewardMult: number; perfect: boolean }): void {
         const session = services().session;
+        // 每天第一次完成出巡任務 +靈玉（同日第二次不給；連線模式先不發）
+        void session.claimOutingDailyJade(Date.now());
         if (this._outingSeasonApplied.season !== season) this._outingSeasonApplied = { season, applied: {} };
         const res = applyWriteback(
             { morale: session.cityMorale, security: 50, grain: 50, favor: 50 },
@@ -4267,7 +4274,7 @@ export class LobbyScene extends Component {
         host.node.active = false;
     }
 
-    /** 孩子成長小事可不可以彈：開場、教學、信件結束，且季報、典禮、吃醋與季度推進都沒在進行 */
+    /** 孩子成長小事可不可以彈：開場、教學、信件結束，季報、典禮、吃醋與季度推進都沒在進行，且沒有開著其他整頁或彈窗（例如出征編制） */
     private _canShowChildGrowthPopup(): boolean {
         const session = services().session;
         return canShowSeasonChronicle({
@@ -4275,7 +4282,8 @@ export class LobbyScene extends Component {
             openingInProgress: this._isOpeningInProgress(),
             onboarding: session.onboarding,
             openingLetter: session.openingLetter,
-        }) && !this._advancingSeason && !this._seasonChroniclePopup?.isOpen && !this._ceremonyHost?.node.active && !this._jealousyHost?.node.active;
+        }) && !this._advancingSeason && !this._seasonChroniclePopup?.isOpen && !this._ceremonyHost?.node.active && !this._jealousyHost?.node.active
+            && !isLobbyPanelOpen(this._overlayChildren().filter((c) => c.name !== 'ChildGrowthPopupHost'));
     }
 
     /** 開場、季報等遮擋狀態變動時一併重查（季報彈窗與孩子成長小事彈窗都有待開請求） */
@@ -4291,14 +4299,14 @@ export class LobbyScene extends Component {
     private async _mountChildGrowthPopup(): Promise<void> {
         const popup = new ChildGrowthPopupController<UIScreenPreviewHost>({
             mountHost: (bindings) => this._mountPreviewScreenHost('ChildGrowthPopupHost', 'child-growth-popup-screen', bindings),
-            apply: (host, view) => { if (host.binder) applyFlowView(host.binder, view); },
+            apply: (host, view) => { if (host.binder) { applyFlowView(host.binder, view); paintChildGrowthArt(host.binder, view.art); } },
             pending: async () => {
                 const res = await services().api.query<FamilyGrowthEventsResult>('family.growthEvents', {});
                 return isApiFail(res) ? [] : res.result.pending;
             },
             childInfo: (childId) => {
                 const child = services().session.roster.find((g) => g.id === childId);
-                return child ? { name: child.name, age: Math.floor((child.age ?? 0) + 1e-9) } : null;
+                return child ? { name: child.name, age: Math.floor((child.age ?? 0) + 1e-9), parentId: growthParentId(child, BloodlineGraph.getInstance().getParents(childId), services().session.roster) } : null;
             },
             resolve: async (childId, eventId, optionId): Promise<ChildGrowthResolveOutcome> => {
                 const res = await services().api.cmd<FamilyResolveGrowthEventResult>('family.resolveGrowthEvent', { childId, eventId, optionId });
@@ -6341,6 +6349,7 @@ export class LobbyScene extends Component {
             if (step === 'hide') { panel.node.active = false; this._year1HiddenByPanel = true; }
             else if (step === 'show') { this._year1HiddenByPanel = false; void this._settleYear1Goals(); }
         }
+        if (!panelOpen) void this._childGrowthPopup?.refreshAvailability(); // 被整頁擋下的孩子小事，關掉後補開
         const popup = this._wishOffer?.openingOfferPopup;
         if (!popup?.host) return;
         const othersOpen = children.some((c) => c !== popup.host!.node && c.activeInHierarchy && isLobbyPanelNode(c.name));
@@ -7881,6 +7890,7 @@ export class LobbyScene extends Component {
                 // 主將優先，其次成年武將，最後連少年（開局只有幼苗）也行：小報一定有人吐槽
                 fallbackRoasterIds: [session.leadGeneralId ?? '', ...after.filter(isAdult).map((g) => g.id), ...after.filter((g) => g.status !== 'dead' && !(g as { isMentorCard?: boolean }).isMentorCard).map((g) => g.id)],
                 rosterIds,
+                worldNews: peekSeasonWorldNews(session.clanUuid, advance.previous.totalSeasonsElapsed),
             });
             const t = (key: string): string => services().i18n.t(key);
             const roaster = after.find((g) => g.id === issue.roasterId);
@@ -11030,7 +11040,7 @@ export class LobbyScene extends Component {
         this._lobbyHall?.hideBubble();
         this.scheduleOnce(() => {
             void this._openCharacterFormalPanel(config)
-                .then(() => this._detailPanel?.switchTab(this._resolveGeneralDetailRuntimeTab('Bloodline')));
+                .then(() => this._detailPanel?.showLegacyTab(this._resolveGeneralDetailRuntimeTab('Bloodline')));
         }, 0);
     }
 

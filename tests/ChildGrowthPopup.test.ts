@@ -7,6 +7,7 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { assert, TestSuite } from './TestRunner';
+import { isLobbyPanelOpen } from '../assets/scripts/ui/core/FullscreenPageGate';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 import {
     addChildInteraction,
@@ -26,7 +27,8 @@ import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStora
 import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
 import type { FamilyChildLedgerResult, FamilyGrowthEventView, FamilyTalkToChildResult } from '../assets/scripts/shared/api/ApiCommands';
 import { isApiFail } from '../assets/scripts/shared/api/ApiProtocol';
-import { ChildGrowthPopupController, childGrowthPopupView, type ChildGrowthPopupView, type ChildGrowthResolveOutcome } from '../assets/scripts/ui/core/ChildGrowthPopupController';
+import { ChildGrowthPopupController, childGrowthPopupView, growthParentId, type ChildGrowthPopupView, type ChildGrowthResolveOutcome } from '../assets/scripts/ui/core/ChildGrowthPopupController';
+import { GROWTH_OPTION_ART, splitGrowthLabel } from '../assets/scripts/ui/core/ChildGrowthPopupIcons';
 import { childTalkView } from '../assets/scripts/ui/core/ChildTalkView';
 import { ClanShrineController } from '../assets/scripts/ui/core/ClanShrineController';
 import type { ClanShrineView } from '../assets/scripts/ui/core/ClanShrineView';
@@ -219,11 +221,46 @@ export function createChildGrowthPopupSuite(): TestSuite {
         assert.equals('偷吃灶糖', v.texts.cgTitle);
         assert.equals('小曹（9 歲）', v.texts.cgChild);
         assert.equals(zhTw['bloodline.event.y3.desc'], v.texts.cgDesc);
-        assert.equals('嚴厲訓斥（政略 +1、好感 -2）', v.texts.btnGrowthALabel);
-        assert.equals('分他一半（好感 +5、圖鑑碎片 +1）', v.texts.btnGrowthBLabel);
+        assert.equals('嚴厲訓斥', v.texts.btnGrowthALabel);
+        assert.equals('政略 +1', v.texts.cgEffectTextA1);
+        assert.equals('好感 -2', v.texts.cgEffectTextA2);
+        assert.equals('分他一半', v.texts.btnGrowthBLabel);
+        assert.equals('圖鑑碎片 +1', v.texts.cgEffectTextB2);
+        assert.equals('cross', v.art.A.emblem);
+        assert.equals('check', v.art.B.emblem);
+        assert.isTrue(v.actives.cgEffectB2);
+        assert.isFalse(childGrowthPopupView(EVENT_2, { name: 'x', age: 9 }, 0, t).actives.cgEffectB2, '只有一項效果時收起第二列');
         assert.equals('還有 2 件小事等你處理', v.texts.cgMore);
         assert.equals('', childGrowthPopupView(EVENT, { name: 'x', age: 9 }, 0, t).texts.cgMore);
         assert.isTrue(v.enabled.btnGrowthA && v.enabled.btnGrowthB);
+    });
+
+    suite.test('示意圖：每個事件都有圖，且與事件資料、四語文字的效果項數一致', () => {
+        const ICON_OF: Record<string, string> = { str: 'strength', int: 'intelligence', pol: 'politics', cha: 'charisma', favor: 'heart', silver: 'silver', epithetFragments: 'shard', prestige: 'prestige', friendUnlocked: 'friend' };
+        const growth = readJson('assets/resources/data/master/bloodline-y3y5-events.json').events as any[];
+        const prenatal = readJson('assets/resources/data/fun-prenatal-family.json').events as any[];
+        for (const event of [...growth, ...prenatal]) {
+            const art = GROWTH_OPTION_ART[event.id];
+            assert.isTrue(!!art, `${event.id} 沒有配圖`);
+            for (const option of event.options as any[]) {
+                const icons = art[option.id as 'A' | 'B'].effects;
+                if (option.effects) assert.equals(Object.keys(option.effects).map((k) => ICON_OF[k]).join(), icons.join(), `${event.id}.${option.id} 圖與效果不符`);
+                for (const lang of ['zh-TW', 'zh-CN', 'en', 'ja']) {
+                    const split = splitGrowthLabel((readJson(`assets/resources/i18n/${lang}.json`) as Record<string, string>)[option.labelKey]);
+                    assert.isTrue(split.action !== '' && split.effects.length === icons.length, `${lang} ${option.labelKey} 拆出 ${split.effects.length} 項，圖有 ${icons.length} 個`);
+                }
+            }
+        }
+    });
+
+    suite.test('頭像角落的父母小頭：血統優先、開局少主看名字、待產事件不放', () => {
+        const roster = [{ id: 'zhang-fei', name: '張飛' }, { id: 'kid', name: '張飛之少主' }];
+        const none = { father: null, mother: null };
+        assert.equals('zhang-fei', growthParentId(roster[1], none, roster));
+        assert.equals('zhang-fei', growthParentId({ id: 'k2', name: '張苞' }, { father: 'gone', mother: 'zhang-fei' }, roster), '先用還在名冊裡的那位');
+        assert.equals(null, growthParentId({ id: 'k3', name: '路人' }, none, roster));
+        assert.equals('zhang-fei', childGrowthPopupView(EVENT, { name: 'x', age: 9, parentId: 'zhang-fei' }, 0, t).art.parentId);
+        assert.equals(null, childGrowthPopupView({ ...EVENT, eventId: 'PF_01' }, { name: 'x', age: 9, parentId: 'zhang-fei' }, 0, t).art.parentId);
     });
 
     suite.test('彈窗觸發：有待決事件才開；沒有就不開；守衛不允許時合併成待開、解除後補開一次', async () => {
@@ -244,6 +281,27 @@ export function createChildGrowthPopupSuite(): TestSuite {
         assert.isTrue(guarded.ctrl.isOpen);
         assert.equals(1, guarded.applied.length);
         assert.isFalse(await guarded.ctrl.refreshAvailability(), '待開請求只補一次');
+    });
+
+    suite.test('查詢期間玩家打開整頁（出征編制）：先不彈，整頁關掉後補開一次', async () => {
+        let checks = 0;
+        let sortieOpen = false;
+        const p = popupSetup([EVENT], { canOpen: () => { const ok = !sortieOpen; if (++checks === 1) sortieOpen = true; return ok; } });
+        await p.ctrl.mount();
+        assert.isFalse(await p.ctrl.open());
+        assert.isFalse(p.ctrl.isOpen);
+        assert.isFalse(await p.ctrl.refreshAvailability());
+        sortieOpen = false;
+        assert.isTrue(await p.ctrl.refreshAvailability());
+        assert.isTrue(p.ctrl.isOpen);
+    });
+
+    suite.test('大廳接線：開窗守衛看其他整頁與彈窗、排除自己；整頁都關了會補開', () => {
+        const src = readFileSync(join(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        assert.isTrue(src.includes("!isLobbyPanelOpen(this._overlayChildren().filter((c) => c.name !== 'ChildGrowthPopupHost'))"));
+        assert.isTrue(src.includes('if (!panelOpen) void this._childGrowthPopup?.refreshAvailability();'));
+        assert.isTrue(isLobbyPanelOpen([{ name: 'SortieSetupHost', activeInHierarchy: true }]));
+        assert.isFalse(isLobbyPanelOpen([{ name: 'SortieSetupHost', activeInHierarchy: false }, { name: 'LobbyHallHost', activeInHierarchy: true }]));
     });
 
     suite.test('選項入帳：點 A 呼叫 resolve 並 Toast 結果；還有下一件就接著顯示，沒有就收起', async () => {
@@ -357,7 +415,8 @@ export function createChildGrowthPopupSuite(): TestSuite {
     suite.test('畫面規格：彈窗與祠堂的節點 id 齊全，皮膚登記 settle 家族；四語系 key 與佔位符一致', () => {
         const popup = new Set<string>();
         collectIds(readJson('assets/resources/ui-spec/layouts/child-growth-popup-main.json').root, popup);
-        for (const id of ['cgTitle', 'cgChild', 'cgDesc', 'cgHint', 'cgMore', 'btnGrowthA', 'btnGrowthB', 'btnGrowthClose', 'btnGrowthALabel', 'btnGrowthBLabel', 'btnGrowthCloseLabel']) {
+        for (const id of ['cgTitle', 'cgChild', 'cgDesc', 'cgHint', 'cgMore', 'btnGrowthA', 'btnGrowthB', 'btnGrowthClose', 'btnGrowthALabel', 'btnGrowthBLabel', 'btnGrowthCloseLabel',
+            'cgAvatar', 'cgEmblemA', 'cgEmblemB', 'cgEffectA1', 'cgEffectA2', 'cgEffectB1', 'cgEffectB2', 'cgEffectIconA1', 'cgEffectTextA1', 'cgEffectIconB2', 'cgEffectTextB2']) {
             assert.isTrue(popup.has(id), `彈窗缺節點 ${id}`);
         }
         const shrine = new Set<string>();
