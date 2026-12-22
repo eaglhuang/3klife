@@ -18,6 +18,9 @@ export class QHeadView implements IQActor {
     readonly head: Node;
     private readonly shadowOpacity: UIOpacity;
     private readonly gfx: Graphics;
+    /** 影子相對預設大小的倍率（全身小人的影子跟著身高放大縮小） */
+    private shadowK = 1;
+    private fullBodyAspect = 0;
     /** 頭高 H（像素）：通道 y 以 H 為單位，所以頭大頭小不必改參數 */
     headH = 60;
     /** 頭離地的高度（像素）：頭下面接一個小身體時用，預設 0＝頭貼地 */
@@ -48,7 +51,7 @@ export class QHeadView implements IQActor {
      * 頭像還回池、或退回彩色方塊頭時呼叫，避免 Sprite 還握著已被快取銷毀的舊圖（updateUVs 空值）。
      */
     clearFaceFrames(): void {
-        for (const path of ['QImg', 'Disc/Img']) {
+        for (const path of ['QImg', 'Disc/Img', 'FullBody']) {
             let n: Node | null = this.head;
             for (const seg of path.split('/')) n = n ? n.getChildByName(seg) : null;
             const sp = n?.getComponent(Sprite);
@@ -114,6 +117,7 @@ export class QHeadView implements IQActor {
     setup(color: Color, headH: number): void {
         this.clearFaceFrames();
         this._hideBadge();
+        this._hideFullBody();
         this.headH = headH;
         const g = this.gfx;
         g.clear();
@@ -133,6 +137,51 @@ export class QHeadView implements IQActor {
         if (oldDisc) oldDisc.active = false;
         this.shadow.setPosition(0, 0, 0);
         this.head.setPosition(0, headH * 0.5, 0);
+    }
+
+    private _hideFullBody(): void {
+        this.shadowK = 1;
+        this.fullBodyAspect = 0;
+        const n = this.head.getChildByName('FullBody');
+        if (n) n.active = false;
+    }
+
+    /**
+     * 換成「Q 版全身圖」外觀：腳底對齊根節點、腳下一片影子，不畫圓框（有透視的場景用）。
+     * unit 是動畫位移的單位（走路彈跳的幅度），身高另外用 setFullBodyHeight 隨遠近調整。
+     */
+    setFullBody(frame: SpriteFrame, aspect: number, unit: number, bodyH: number): void {
+        this._hideBadge();
+        this.gfx.clear();
+        const disc = this.head.getChildByName('Disc');
+        if (disc) disc.active = false;
+        let n = this.head.getChildByName('FullBody');
+        if (!n) {
+            n = new Node('FullBody');
+            n.addComponent(UITransform).setAnchorPoint(0.5, 0);
+            n.addComponent(Sprite).sizeMode = Sprite.SizeMode.CUSTOM;
+            this.head.addChild(n);
+        }
+        n.layer = this.head.layer;
+        n.active = true;
+        n.setPosition(0, 0, 0);
+        n.getComponent(Sprite)!.spriteFrame = frame;
+        this.headH = unit;
+        this.lift = -unit * 0.5; // 頭節點原點落在腳底，壓扁與傾斜都以腳為支點
+        this.fullBodyAspect = aspect;
+        this.setFullBodyHeight(bodyH);
+        this.shadow.setPosition(0, 0, 0);
+        this.head.setPosition(0, 0, 0);
+    }
+
+    get hasFullBody(): boolean { return this.fullBodyAspect > 0; }
+
+    setFullBodyHeight(bodyH: number): void {
+        if (this.fullBodyAspect <= 0) return;
+        const ui = this.head.getChildByName('FullBody')?.getComponent(UITransform);
+        if (!ui || Math.abs(ui.height - bodyH) < 0.5) return;
+        ui.setContentSize(bodyH * this.fullBodyAspect, bodyH);
+        this.shadowK = (bodyH * 0.24) / 26; // 影子原圖半寬 26
     }
 
     /**
@@ -300,7 +349,7 @@ export class QHeadView implements IQActor {
         this.head.setPosition(0, this.lift + h * 0.5 + ch.y * h, 0);
         this.head.angle = ch.rot;
         this.head.setScale(ch.scaleX * ch.flipX, ch.scaleY, 1);
-        this.shadow.setScale(ch.shadowScale, ch.shadowScale, 1);
+        this.shadow.setScale(ch.shadowScale * this.shadowK, ch.shadowScale * this.shadowK, 1);
         this.shadowOpacity.opacity = Math.round(255 * ch.shadowAlpha);
     }
 }

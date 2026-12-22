@@ -2,11 +2,12 @@
  * LifeVenueFigureLayer.ts — 店內全身小人層（PROG-2-12532）
  *
  *  - 進店（非大街）時，在場景底圖上依站位放武將的 Q 版全身圖：近大遠小、近的蓋住遠的（站位與縮放見 LifeVenueSlots）。
- *  - 沒有 Q 版圖的人不畫（呼叫端沿用現況小圓點頭像），所以缺圖不會壞畫面。
+ *  - 沒有 Q 版圖的人不畫（呼叫端改列左側頭像欄），所以缺圖不會壞畫面。
+ *  - 每個人腳下有一片影子，站在地上才不會像浮著。
  *  - 點小人回呼 onTap(id)；觸控要 TOUCH_START 與 TOUCH_END 都接，否則點擊會穿到底下的場景。
  *  - 節點每次 show 重建，hide 時釋放貼圖引用；show 以 token 擋掉過時的非同步載入。
  */
-import { Color, Node, resources, Sprite, SpriteFrame, Texture2D } from 'cc';
+import { Color, Graphics, Node, resources, Sprite, SpriteFrame, Texture2D } from 'cc';
 import { makeBox, newUiNode, placeBox } from './LifeUiKit';
 import { placeVenueFigures, type VenueSlotsFile } from '../LifeVenueSlots';
 
@@ -31,7 +32,7 @@ export class LifeVenueFigureLayer {
         this.root.active = false;
     }
 
-    /** 回傳實際會畫的角色 id（呼叫端據此隱藏它們原本的小圓點頭像） */
+    /** 回傳實際會畫的角色 id（其餘由呼叫端列進頭像欄） */
     public show(venueId: string, entries: readonly VenueFigureEntry[], rect: VenueFigureRect, portrait: boolean, slots: VenueSlotsFile, onTap: (id: string) => void): string[] {
         this.hide();
         if (entries.length === 0) return [];
@@ -64,6 +65,14 @@ export class LifeVenueFigureLayer {
                 const fw = fh * aspect;
                 // 腳底置中對齊站位點（節點原點在左下）
                 placeBox(node, cx - fw / 2, footY, fw, fh);
+                // 影子要在自己腳下、又不能蓋到比較遠的人：排在自己正前一格
+                const shadow = newUiNode(`Shadow_${e.id}`, this.root);
+                const g = shadow.addComponent(Graphics);
+                g.fillColor = new Color(0, 0, 0, 95);
+                g.ellipse(0, 0, fh * 0.24, fh * 0.055);
+                g.fill();
+                shadow.setPosition(cx, footY + fh * 0.02, 0);
+                shadow.setSiblingIndex(node.getSiblingIndex());
                 node.active = true;
             });
         }

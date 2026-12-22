@@ -24,6 +24,12 @@ export function pickActorHeadPath(realId: string, exists: (path: string) => bool
     return null;
 }
 
+/** 左側頭像欄（方形）用：立繪頭像優先，沒有才用 Q 頭 */
+export function pickPortraitPath(realId: string, exists: (path: string) => boolean): string | null {
+    for (const p of actorHeadPaths(realId).reverse()) if (exists(p)) return p;
+    return null;
+}
+
 /** 點 Q 頭跳的台詞鍵：同一人連點會輪流換句 */
 export function actorChatKey(actorId: string, tapCount: number): string {
     let h = 0;

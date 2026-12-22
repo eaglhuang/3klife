@@ -91,6 +91,8 @@ export interface StreetRosterInput {
     maxActors: number;
     /** 最多放幾位訪客 */
     maxVisitors: number;
+    /** 有沒有 Q 版全身圖：訪客優先挑有圖的，才能站上街與店內（沒給就不分） */
+    hasFigure?: (realId: string) => boolean;
 }
 
 const FACTIONS = ['shu', 'wei', 'wu', 'neutral'];
@@ -123,9 +125,11 @@ export function buildStreetRoster(input: StreetRosterInput): StreetRoster {
     const maxVisitors = Math.max(0, Math.min(input.maxVisitors, input.maxActors));
     const retainerCap = Math.max(0, input.maxActors - maxVisitors);
     const retainers = input.retainers.slice().sort(byIntimacy(input.intimacyOf)).slice(0, retainerCap);
+    const figureRank = (g: RealGeneral): number => (input.hasFigure?.(g.id) ? 1 : 0);
     // 家臣不足時，空出的名額讓給訪客（家臣滿額時剛好剩 maxVisitors 個）
     const visitorCap = Math.max(0, input.maxActors - retainers.length);
-    const visitors = input.visitors.filter((g) => !ownedIds.has(g.id)).slice().sort(byIntimacy(input.intimacyOf)).slice(0, visitorCap);
+    const visitors = input.visitors.filter((g) => !ownedIds.has(g.id)).slice()
+        .sort((a, b) => figureRank(b) - figureRank(a) || byIntimacy(input.intimacyOf)(a, b)).slice(0, visitorCap);
     const push = (g: RealGeneral, kind: 'retainer' | 'visitor'): void => {
         const lifeId = toLifeId(g.id);
         if (out.realIdOf[lifeId]) return;

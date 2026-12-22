@@ -8,7 +8,7 @@
  *  - 進入：生活層疊在大廳上（回大廳就銷毀疊層，大廳不動）；帶真實家臣名冊與性別，接首訪任務；
  *  - 只在幕府大廳顯示：跟著 LobbyHallHost 的顯示與層級走，別的全螢幕面板蓋上來就一起被蓋住。
  */
-import { _decorator, Color, Component, director, Layers, Node, UITransform, Vec3, Widget } from 'cc';
+import { _decorator, Color, Component, director, Layers, Node, resources, Texture2D, UITransform, Vec3, Widget } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import { withTapSfx } from '../../core/UiTapSfx';
 import { FriendshipService } from '../../../core/services/FriendshipService';
@@ -22,6 +22,7 @@ import {
     buildStreetRoster, claimStreetFirstVisitReward, markStreetRewardClaimed, openStreetFirstVisit, streetEntryState, toLifeId,
 } from '../StreetEntry';
 import type { RealGeneral } from '../StreetEntry';
+import { chibiPathOf } from '../LifeVenueFigureArt';
 import { LifeProtoScene } from './LifeProtoScene';
 import { peekOrientation } from '../../core/OrientationManager';
 import { streetEntryGate } from '../../core/LobbyOverlayRules';
@@ -250,6 +251,7 @@ export class LifeStreetEntryButton extends Component {
                 intimacyOf: (id) => friendship.get(id),
                 maxActors: budget.maxActors,
                 maxVisitors: 4,
+                hasFigure: (id) => resources.getInfoWithPath(`${chibiPathOf(id)}/texture`, Texture2D) !== null,
             });
             const visit = openStreetFirstVisit();
             const layer = new Node(LAYER_NODE);
