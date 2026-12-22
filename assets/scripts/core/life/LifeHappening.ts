@@ -26,7 +26,9 @@ export type LifeHappeningWeight = 'small' | 'big';
 export interface LifeHappeningEffects {
     /** actor 與 target 之間的好感變化 */
     readonly affinity?: number;
-    /** 進 actor 個人荷包的銀兩（打工工錢全歸武將） */
+    /** 進 actor 個人錢包（economy.personalGold）的金；打工工錢全歸武將，用這欄 */
+    readonly gold?: number;
+    /** 玩家銀兩的變化（例：主公請客）；不是工錢 */
     readonly silver?: number;
 }
 
