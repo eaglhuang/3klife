@@ -8,7 +8,7 @@ import { makeRng } from '../assets/scripts/core/life/LifeSeedRng';
 import { findSkillPlay } from '../assets/scripts/core/life/skillplay/SkillPlayRegistry';
 import type { PartState, PlayResult, SkillPlayInstance } from '../assets/scripts/core/life/skillplay/SkillPlayTypes';
 import { SpearDrillInstance } from '../assets/scripts/core/life/skillplay/games/SpearDrillPlay';
-import { daggerHits, daggerLanding } from '../assets/scripts/core/life/skillplay/games/DaggerPlay';
+import { DAGGER_DRAW_HITS, DAGGER_SUCCESS_HITS, daggerHits, daggerLanding } from '../assets/scripts/core/life/skillplay/games/DaggerPlay';
 import { fluePitch } from '../assets/scripts/core/life/skillplay/games/FlutePlay';
 import { singCurve } from '../assets/scripts/core/life/skillplay/games/SingingPlay';
 import { PUPPET_POSES } from '../assets/scripts/core/life/skillplay/games/PuppetryPlay';
@@ -115,6 +115,33 @@ export function createLifeSkillPlayGroup6Suite(): TestSuite {
         assert.isTrue(inst.finished(), '三刀後結束');
         assert.isTrue(['success', 'draw', 'fail'].includes(inst.result()!.outcome), '結果合法');
         assert.equals('clear', inst.result()!.endedBy);
+    });
+
+    suite.test('擲刀：三刀全中成功、中兩刀平手、只中一刀失敗', () => {
+        const d = findSkillPlay('dagger')!.def;
+        assert.equals(3, DAGGER_SUCCESS_HITS, '全中才成功');
+        assert.equals(2, DAGGER_DRAW_HITS, '兩刀平手');
+        assert.isTrue(d.hintKey.endsWith('hint2'), '說明已換新鍵');
+    });
+
+    suite.test('擲刀：不看畫面亂點，過關不到兩成', () => {
+        const rng = makeRng('dagger-spam');
+        const ids = findSkillPlay('dagger')!.def.controls.map((c) => c.id);
+        let pass = 0;
+        for (let k = 0; k < 300; k++) {
+            const inst = mk('dagger', `dagger-spam-${k}`);
+            const held: Record<string, boolean> = {};
+            for (let n = 0; n < 2000 && !inst.finished(); n++) {
+                if (n % 15 === 0) {
+                    const id = ids[Math.floor(rng() * ids.length)];
+                    held[id] = !held[id];
+                    inst.press(id, held[id]);
+                }
+                inst.tick(0.02);
+            }
+            if (inst.result()?.outcome !== 'fail') pass += 1;
+        }
+        assert.isTrue(pass <= 60, `亂點 300 局過關 ${pass} 局`);
     });
 
     suite.test('劍舞：拍點準時按對應方向八招全滿分過關；全按錯方向失敗', () => {

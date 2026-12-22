@@ -73,6 +73,7 @@ const ZH: Record<string, string> = {
     "life.play.painting2.next.water": "下一筆：水（墨偏淡）",
     "life.play.painting2.next.tree": "下一筆：樹（墨最濃）",
     "life.play.painting2.next.done": "畫完了",
+    "life.play.dagger.hint2": "按住左右調角度，按住蓄力、放開擲出；靶心很窄，三刀要中兩刀才過關。",
     "life.play.painting2.twist": "每局濃淡帶微調；墨太濃留白不足也算不過",
     "life.play.painting2.brush": "畫筆（按住蓄墨）",
     "life.play.staff2.name": "棍影格擋",
