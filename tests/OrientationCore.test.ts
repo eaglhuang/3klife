@@ -9,6 +9,8 @@ import {
     pickLayoutId, resolveRegionRect, resolveRegions, validateRegionFile, type RegionFile,
 } from '../assets/scripts/ui/core/OrientationRegions';
 
+import { cssPerDesignUnit, shortLandscapeFontBoost } from '../assets/scripts/ui/core/ShortLandscapeText';
+
 const demoFile: RegionFile = JSON.parse(
     require('fs').readFileSync(require('path').join(__dirname, '../assets/resources/ui-spec/regions/orientation-demo.regions.json'), 'utf8'),
 );
@@ -147,6 +149,14 @@ export function createOrientationCoreSuite(): TestSuite {
         focused = false;
         ctl.refresh();
         assert.equals('landscape', ctl.orientation);
+    });
+
+    suite.test('矮螢幕橫式放大名牌字；一般螢幕與不合法尺寸不變', () => {
+        const boosted = 16 * shortLandscapeFontBoost(cssPerDesignUnit(812, 375, 1920, 1080), 16);
+        assert.equals(26, Math.round(boosted));
+        assert.equals(1, shortLandscapeFontBoost(cssPerDesignUnit(1920, 1080, 1920, 1080), 16));
+        assert.equals(1, shortLandscapeFontBoost(cssPerDesignUnit(0, 375, 1920, 1080), 16));
+        assert.equals(2, shortLandscapeFontBoost(0.1, 16));
     });
 
     return suite;
