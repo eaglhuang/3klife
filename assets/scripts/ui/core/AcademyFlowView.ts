@@ -278,6 +278,8 @@ export interface AcademyFlowViewState {
     actives: Record<string, boolean>;
     enabled: Record<string, boolean>;
     fills?: Record<string, number>;
+    /** 只給新修業頁（coreux）用的分段文字；不對應 ui-spec 節點，舊畫面套用時忽略 */
+    pageTexts?: Record<string, string>;
     /** 新手引導要框起來的節點 id；null＝收起高亮框，欄位不存在＝不處理（PROG-2-11725） */
     highlight?: string | null;
 }
@@ -810,6 +812,7 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
     Object.assign(texts, moodHint.texts);
     actives.moodHintBar = idle && moodHint.actives.moodHintBar === true;
     // 食堂：可操作回合顯示本回合推薦菜，點了套用小回復；吃過的回合鈕變灰並改顯示「已用餐」
+    const pageTexts: Record<string, string> = {};
     const dish = vm.mode === 'graduated' || s.graduated ? null : canteenDishOfTurn(s);
     if (dish) {
         const eaten = canteenEaten(s);
@@ -819,9 +822,9 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         enabled.btnAcCanteen = idle && !eaten;
         // 新修業頁入口鈕分段資料：標題、菜名、效果各自一欄（吃過後第二行改「已用餐：菜名」，沒有效果欄）
         const dishName = academyTextOf(lookup, dish.nameKey);
-        texts.acCanteenShort = t('canteen.short');
-        texts.acCanteenName = eaten ? t('canteen.eaten', dishName) : dishName;
-        texts.acCanteenEffect = eaten ? '' : t(dish.effect.stat === 'energy' ? 'canteen.effect_energy' : 'canteen.effect_mood', dish.effect.amount);
+        pageTexts.acCanteenShort = t('canteen.short');
+        pageTexts.acCanteenName = eaten ? t('canteen.eaten', dishName) : dishName;
+        pageTexts.acCanteenEffect = eaten ? '' : t(dish.effect.stat === 'energy' ? 'canteen.effect_energy' : 'canteen.effect_mood', dish.effect.amount);
     }
     actives.btnAcCanteen = dish !== null;
     // 學識點帳本：入口鈕常駐，面板由 ledgerOpen 控制
@@ -905,7 +908,7 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
     // 疲勞（AcademyFatigue）：主畫面會覆寫精力行，所以合併後再接上；連續訓練 1 回合以上才顯示
     const fatigueText = academyFatigueText(lookup, s.academyFatigue);
     if (fatigueText && merged.acSessEnergy !== undefined) merged.acSessEnergy += `　${fatigueText}`;
-    return { texts: merged, actives, enabled, fills: { ...fills, ...home.fills }, highlight };
+    return { texts: merged, actives, enabled, fills: { ...fills, ...home.fills }, highlight, pageTexts };
 }
 
 /** 夏訓方針選擇的資料（回合、精力、進行中／已完成狀態都讀快照） */

@@ -196,9 +196,10 @@ function summerMenuOf(view: AcademyFlowViewState): SessionMenuInput {
  * 舊畫面資料沒有分段欄位時退回整句（acCanteenLabel）。
  */
 function canteenEntryOf(view: AcademyFlowViewState): SessionEntryButton {
-    const short = textOf(view, 'acCanteenShort');
-    const name = textOf(view, 'acCanteenName');
-    const effect = textOf(view, 'acCanteenEffect');
+    const page = view.pageTexts ?? {};
+    const short = page.acCanteenShort ?? '';
+    const name = page.acCanteenName ?? '';
+    const effect = page.acCanteenEffect ?? '';
     const base = { action: 'canteen', enabled: view.enabled.btnAcCanteen === true, visible: view.actives.btnAcCanteen === true };
     if (short === '' || name === '') return { ...base, label: textOf(view, 'acCanteenLabel'), sub: '' };
     return { ...base, label: short, sub: [name, effect].filter(Boolean).join('　'), subName: name, subEffect: effect };
