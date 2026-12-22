@@ -174,6 +174,8 @@ export class SeasonParadeLayer {
     private _destroyed = false;
     /** 這一步要跳的整州易主通知（州 id → 內容），泡泡畫好後才擺，避免互相蓋住 */
     private _flips = new Map<string, { flip: ProvinceFlip; name: string; x: number; y: number }>();
+    /** 這一步已經跳出來的通知內容；轉向或縮放重建畫面後照樣補畫 */
+    private _shownFlips: { flip: ProvinceFlip; name: string; x: number; y: number }[] = [];
     private _notices: Node[] = [];
     private _bubbleBox: { x0: number; x1: number; y0: number; y1: number } | null = null;
 
@@ -273,9 +275,18 @@ export class SeasonParadeLayer {
         const f = this._host.frame();
         const size = this._sizeKey(f);
         if (size !== this._lastSize) {
+            const again = this._shownFlips;
             this._build();
-            if (this._listing) this._showList();
-            else this._enterStep(this._step);
+            if (this._listing) {
+                this._showList();
+                return;
+            }
+            this._enterStep(this._step);
+            // 易主只派送一次，重建後不會再通知，這裡把還在畫面上的通知補回來
+            if (again.length > 0) {
+                again.forEach((n) => this._flips.set(n.flip.provinceId, n));
+                this._drawNotices();
+            }
             return;
         }
         if (this._panTo) {
@@ -521,6 +532,7 @@ export class SeasonParadeLayer {
     private _clearNotices(): void {
         destroyAlive(this._notices);
         this._notices = [];
+        this._shownFlips = [];
         this._flips.clear();
     }
 
@@ -548,6 +560,7 @@ export class SeasonParadeLayer {
             node.setScale(s, s, 1);
             this._notices.push(node);
         });
+        this._shownFlips = Array.from(this._flips.values());
         this._flips.clear();
     }
 

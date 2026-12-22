@@ -117,9 +117,11 @@ export function mountSeasonAutoShow(
     registerCycleDemoHook(session, entry);
     if (live && live.session === session && live.clanUuid === session.clanUuid
         && (!live.link || live.link.seasons() === (session.seasonsElapsed ?? live.link.seasons()))) {
+        const sameMap = live.entry === entry;
         live.entry = entry;
         live.canShow = canShow;
-        live.link?.sync();
+        // 同一張地圖還在播演出：這一季的換主由演出逐城播，現在同步會提前全部換色
+        if (!(sameMap && entry.isSeasonShowRunning)) live.link?.sync();
         return;
     }
     const mine: NonNullable<typeof live> = { session, clanUuid: session.clanUuid, entry, canShow, link: null };

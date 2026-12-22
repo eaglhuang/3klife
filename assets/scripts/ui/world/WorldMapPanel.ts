@@ -249,6 +249,10 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         return this.node.active;
     }
 
+    get isSeasonShowRunning(): boolean {
+        return this._show?.running ?? false;
+    }
+
     protected onLoad(): void {
         const root = this.node;
         // 底色（全螢幕暗色）

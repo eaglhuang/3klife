@@ -21,6 +21,7 @@ function boot(): Mount {
 
 /** 假的大地圖：和真的一樣，播演出時逐城換主，同步時整份換掉 */
 class FakeMap {
+    isSeasonShowRunning = false;
     forced: Record<string, string> = {};
     shows = 0;
     /** 演出開始時地圖上的歸屬 */
@@ -98,6 +99,22 @@ export function createSeasonOwnerRestoreSuite(): TestSuite {
             aboutYouFirst = false;
         }
     }); };
+
+    it('演出中同一張地圖又掛一次：不搶先同步；演完再掛才同步', async () => {
+        const { mod, map, session } = await play(8);
+        const settled = map.changed();
+        assert.isTrue(settled.length > 0, '測試資料要真的有城換主');
+        map.forced = {};
+        map.isSeasonShowRunning = true;
+        mod.mountSeasonAutoShow(session, map);
+        assert.equals('', map.changed(), '演出中不該整份換色');
+        const other = new FakeMap();
+        mod.mountSeasonAutoShow(session, other);
+        assert.equals(settled, other.changed(), '換了新地圖就要同步');
+        map.isSeasonShowRunning = false;
+        mod.mountSeasonAutoShow(session, map);
+        assert.equals(settled, map.changed(), '演完後照常同步');
+    });
 
     it('第 N 季重開：還沒換季就和一路玩下來相同，再過一季也相同', async () => {
         for (const n of [1, 8, 20, 40]) {
