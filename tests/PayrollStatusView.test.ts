@@ -12,6 +12,7 @@ import {
     parsePayrollStatusUiParams,
     rosterArrearsBadgeView,
     type PayrollStatusUiParams,
+    treasuryBarVisible,
 } from '../assets/scripts/core/economy/PayrollStatusView';
 import type { SeasonPayrollConfig } from '../assets/scripts/core/economy/SeasonPayrollRule';
 import { salaryOfRank } from '../assets/scripts/core/systems/GeneralSalary';
@@ -183,6 +184,11 @@ export function createPayrollStatusViewSuite(): TestSuite {
         const view = rosterArrearsBadgeView(roster, CONFIG, { ...PARAMS, displayMode: 'worst' });
         assert.equals(undefined, view.headcount);
         assert.equals(3, view.arrears);
+    });
+
+    suite.test('府庫還沒蓋、也沒有上季報告：府庫條不顯示；有明細就顯示', () => {
+        assert.isFalse(treasuryBarVisible(null, []));
+        assert.isTrue(treasuryBarVisible(null, ['上季發薪']));
     });
 
     return suite;

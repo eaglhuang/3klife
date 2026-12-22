@@ -7,8 +7,9 @@
  * 只做顯示：不改勢力模擬與勝負，季節結算不等演出。畫面尺寸用「螢幕點」設計，再乘每點的設計單位。
  */
 import { BlockInputEvents, Color, Graphics, Label, Layers, Node, Sprite, UIOpacity, UITransform } from 'cc';
-import { buildParade, PARADE_TEXTS, type Parade, type ParadeItem } from '../../core/world/SeasonParade';
+import { buildParade, PARADE_TEXTS, type Parade, type ParadeInput, type ParadeItem } from '../../core/world/SeasonParade';
 import { createCaptureTracker, type CaptureTracker } from '../../core/world/SeasonShowCityCapture';
+import { getParadeAboutYou } from '../../core/world/ParadeAboutYou';
 import { ownerChangeFxOn, PROVINCE_NOTICE_SEC, type ProvinceFlip } from '../../core/world/OwnerChangeFx';
 import type { ShowScript } from '../../core/world/SeasonShowStage';
 import { destroyAlive, isAlive, runAllSafely } from '../../core/world/SafeTeardown';
@@ -173,6 +174,8 @@ export class SeasonParadeLayer {
     private _destroyed = false;
     /** 這一步要跳的整州易主通知（州 id → 內容），泡泡畫好後才擺，避免互相蓋住 */
     private _flips = new Map<string, { flip: ProvinceFlip; name: string; x: number; y: number }>();
+    /** 這一步已經跳出來的通知內容；轉向或縮放重建畫面後照樣補畫 */
+    private _shownFlips: { flip: ProvinceFlip; name: string; x: number; y: number }[] = [];
     private _notices: Node[] = [];
     private _bubbleBox: { x0: number; x1: number; y0: number; y1: number } | null = null;
 
@@ -215,6 +218,7 @@ export class SeasonParadeLayer {
             },
             lordName: (lord, tribe) => this._lordName(lord, tribe),
             text: t,
+            ...this._aboutYouInput(cityOwner),
             ...(ownerChangeFxOn(opts.tuning) ? { ownerChange: { isKnown: (l: string) => !!nationName(l) || l in RULER_ZH } } : {}),
         }, TRIBE_CAMPS);
         this._host.resetView();
@@ -222,6 +226,14 @@ export class SeasonParadeLayer {
         this._build();
         if (this._parade.steps.length === 0) this._showList();
         else this._enterStep(0);
+    }
+
+    /** 和你有關：接線處用 setParadeAboutYou 設定；沒設定就回空，演出照舊 */
+    private _aboutYouInput(cityOwner: ReadonlyMap<string, string>): { aboutYou?: NonNullable<ParadeInput['aboutYou']> } {
+        const ctx = getParadeAboutYou();
+        if (!ctx) return {};
+        const playerCityIds = ctx.playerCityIds ?? Array.from(cityOwner).filter(([, o]) => o === ctx.playerLordId).map(([id]) => id);
+        return { aboutYou: { ...ctx, playerCityIds } };
     }
 
     stop(): void {
@@ -263,9 +275,18 @@ export class SeasonParadeLayer {
         const f = this._host.frame();
         const size = this._sizeKey(f);
         if (size !== this._lastSize) {
+            const again = this._shownFlips;
             this._build();
-            if (this._listing) this._showList();
-            else this._enterStep(this._step);
+            if (this._listing) {
+                this._showList();
+                return;
+            }
+            this._enterStep(this._step);
+            // 易主只派送一次，重建後不會再通知，這裡把還在畫面上的通知補回來
+            if (again.length > 0) {
+                again.forEach((n) => this._flips.set(n.flip.provinceId, n));
+                this._drawNotices();
+            }
             return;
         }
         if (this._panTo) {
@@ -511,6 +532,7 @@ export class SeasonParadeLayer {
     private _clearNotices(): void {
         destroyAlive(this._notices);
         this._notices = [];
+        this._shownFlips = [];
         this._flips.clear();
     }
 
@@ -538,6 +560,7 @@ export class SeasonParadeLayer {
             node.setScale(s, s, 1);
             this._notices.push(node);
         });
+        this._shownFlips = Array.from(this._flips.values());
         this._flips.clear();
     }
 
@@ -615,6 +638,7 @@ export class SeasonParadeLayer {
         const ui = this._ui;
         if (!parade || !ui) return;
         this._listing = true;
+        this._flushCollapsed();
         this._step = parade.steps.length;
         this._panTo = null;
         this._flushCaptures();
@@ -647,7 +671,8 @@ export class SeasonParadeLayer {
             heights[c] += b.h;
         }
         const countH = parade.ownerChanges ? 22 : 0;
-        const extra = countH + parade.reveals.length * 20 + (blocks.length === 0 ? 24 : 0);
+        const sumH = parade.summary ? 20 : 0;
+        const extra = countH + sumH + parade.reveals.length * 20 + (blocks.length === 0 ? 24 : 0);
         const boxW = Math.max(280, Math.min(availW, cols * colW + 24));
         const boxH = 44 + Math.max(0, ...heights) + extra + 52;
         const k = Math.min(1, availH / boxH, availW / boxW);
@@ -684,6 +709,10 @@ export class SeasonParadeLayer {
             }
         });
         let y = listTop - Math.max(0, ...heights) - 10;
+        if (parade.summary) {
+            label(box, parade.summary, 13, 0, y, INK);
+            y -= 20;
+        }
         for (const line of parade.reveals) {
             label(box, line, 13, 0, y, INK);
             y -= 20;
@@ -704,6 +733,16 @@ export class SeasonParadeLayer {
         if (!this._finished) {
             this._finished = true;
             this._opts?.onFinish?.();
+        }
+    }
+
+    /** 被收成摘要的易主事件不會逐步播到：清單出現時一次補上歸屬，地圖才不漏城 */
+    private _flushCollapsed(): void {
+        const parade = this._parade;
+        if (!parade?.collapsed) return;
+        for (const i of parade.collapsed) {
+            const c = this._captures?.take(parade.items[i].eventId);
+            if (c && isAlive(this._host.content)) this._opts?.onCityCaptured?.(c);
         }
     }
 
