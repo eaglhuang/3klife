@@ -30,6 +30,8 @@ export interface BattleResultInput {
     talk: { name: string; line: string } | null;
     exp: readonly ResultExpInput[];
     rewards: readonly ResultRewardInput[];
+    /** true＝打贏頁不畫獎勵與武將經驗兩塊 */
+    hideRewards?: boolean;
     /** 沒打贏：怎麼贏、這場輸在哪裡（各自幾行）、還是有收穫 */
     howToWin: readonly string[];
     whereLost: readonly string[];
@@ -61,6 +63,7 @@ export interface BattleResultView {
     expMore: string | null;
     rewardsHead: string;
     rewards: ResultRewardView[];
+    hideRewards: boolean;
     rewardsNone: string;
     howHead: string;
     howToWin: string[];
@@ -140,6 +143,7 @@ export function battleResultView(input: BattleResultInput, mode: ResultMode, t: 
         rewardsHead: t('ui.bresult.rewards.head'),
         rewards: input.rewards.map((r) => ({ id: r.id, label: r.label, value: r.value, dest: t(`ui.bresult.dest.${r.dest}`), destKind: r.dest })),
         rewardsNone: t('ui.bresult.rewards.none'),
+        hideRewards: input.hideRewards === true,
         howHead: t('ui.bresult.lose.how'), howToWin: [...input.howToWin],
         whereHead: t('ui.bresult.lose.where'), whereLost: [...input.whereLost],
         keepHead: t('ui.bresult.lose.keep'), keep: [...input.keep],

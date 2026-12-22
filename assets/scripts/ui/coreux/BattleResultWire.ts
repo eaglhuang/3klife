@@ -21,6 +21,7 @@ export interface WireVictoryView {
     heroName: string | null;
     exp: readonly { generalId: string; name: string; levelText: string; gainText: string; barRatio: number; mvpText: string | null; levelUpText: string | null }[];
     loot: readonly { itemId: string; name: string; qtyText: string }[];
+    rewardsHidden?: boolean;
 }
 
 export interface WireShowResult { result: string; generalId?: string; retreated?: boolean; cause?: string }
@@ -80,6 +81,7 @@ export function battleResultInputOf(src: WireSources): BattleResultInput {
         talk: null,
         exp: v ? wireExp(v) : [],
         rewards: v ? wireLoot(v.loot) : [],
+        hideRewards: v?.rewardsHidden === true,
         // 沒打贏：勝負說明放「這場輸在哪裡」，下一步建議放「怎麼贏」；沒有就不畫。「還是有收穫」沒有資料，不畫
         howToWin: outcome !== 'win' && src.nextStep ? [src.nextStep] : [],
         whereLost: outcome !== 'win' && verdict ? [verdict] : [],

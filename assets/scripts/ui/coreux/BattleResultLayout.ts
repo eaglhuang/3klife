@@ -159,7 +159,7 @@ function mainPortrait(f: UxFrame, out: UxItem[], view: BattleResultView, t: Batt
 
     // 面板高度（由下往上）
     const panels: { h: number; draw: (r: UxRect) => void }[] = [];
-    if (win) {
+    if (win && !view.hideRewards) {
         const rows = Math.max(1, Math.ceil(Math.min(view.rewards.length, 6) / colsOf(true)));
         const rewardsH = view.rewards.length === 0 ? z.headH + 30 : z.headH + rows * z.cellH + (rows - 1) * z.gap + 10;
         panels.push({ h: rewardsH, draw: (r) => {
@@ -174,7 +174,7 @@ function mainPortrait(f: UxFrame, out: UxItem[], view: BattleResultView, t: Batt
     }
     const avail = (n: number): number => cursor - top - titleH - sayH - n - z.gap * (panels.length + 2);
     let consumed = panels.reduce((s, q) => s + q.h, 0);
-    if (win) {
+    if (win && !view.hideRewards) {
         // 經驗列：先放 3 列，主將空間不夠就減
         let rowsN = Math.min(view.exp.length, 3);
         const more = view.expMore ? 20 : 0;
@@ -187,7 +187,7 @@ function mainPortrait(f: UxFrame, out: UxItem[], view: BattleResultView, t: Batt
             if (view.expMore) out.push({ k: 'text', text: view.expMore, size: z.small, color: 'dim', x: r.x + z.pad, y: r.y + r.h - 26, w: r.w - z.pad * 2, h: 20 });
         } });
         consumed += expH;
-    } else {
+    } else if (!win) {
         const blocks: { head: string; lines: string[]; kind: 'text' | 'keep' }[] = [
             { head: view.howHead, lines: view.howToWin, kind: 'text' },
             { head: view.whereHead, lines: view.whereLost, kind: 'text' },
@@ -252,30 +252,34 @@ function mainLandscape(f: UxFrame, out: UxItem[], view: BattleResultView, t: Bat
     buttons(f, out, { x: colX, y: btnY, w: colW, h: z.btnH }, view, t);
     let cursor = btnY - z.gap;
     if (view.outcome === 'win') {
-        const rows = Math.max(1, Math.ceil(Math.min(view.rewards.length, 8) / colsOf(false)));
-        const cellH = 140;
-        const rewardsH = view.rewards.length === 0 ? z.headH + 60 : z.headH + rows * cellH + (rows - 1) * z.gap + 14;
-        cursor -= rewardsH;
-        const r = { x: colX, y: cursor, w: colW, h: rewardsH };
-        panel(out, r, view.rewardsHead, false);
-        if (view.rewards.length === 0) out.push({ k: 'text', text: view.rewardsNone, size: z.small, color: 'dim', x: r.x + z.pad, y: r.y + z.headH, w: r.w - z.pad * 2, h: 40 });
-        else rewardCells(out, view.rewards, { x: r.x + 10, y: r.y + z.headH, w: r.w - 20, h: r.h - z.headH - 12 }, false);
-        cursor -= z.gap;
+        if (!view.hideRewards) {
+            const rows = Math.max(1, Math.ceil(Math.min(view.rewards.length, 8) / colsOf(false)));
+            const cellH = 140;
+            const rewardsH = view.rewards.length === 0 ? z.headH + 60 : z.headH + rows * cellH + (rows - 1) * z.gap + 14;
+            cursor -= rewardsH;
+            const r = { x: colX, y: cursor, w: colW, h: rewardsH };
+            panel(out, r, view.rewardsHead, false);
+            if (view.rewards.length === 0) out.push({ k: 'text', text: view.rewardsNone, size: z.small, color: 'dim', x: r.x + z.pad, y: r.y + z.headH, w: r.w - z.pad * 2, h: 40 });
+            else rewardCells(out, view.rewards, { x: r.x + 10, y: r.y + z.headH, w: r.w - 20, h: r.h - z.headH - 12 }, false);
+            cursor -= z.gap;
+        }
         if (view.firstHead) {
             const ch = causeHeight(view, colW, z.small);
             cursor -= ch;
             causeCard(out, view, { x: colX, y: cursor, w: colW, h: ch }, z.small);
             cursor -= z.gap;
         }
-        const more = view.expMore ? 40 : 0;
-        const availH = cursor - top - z.headH - more - 14;
-        const rowsN = Math.max(1, Math.min(view.exp.length, Math.floor(availH / (z.rowH + 8))));
-        view.exp.splice(rowsN);
-        const expH = z.headH + rowsN * (z.rowH + 8) + more + 14;
-        const er = { x: colX, y: cursor - expH, w: colW, h: expH };
-        panel(out, er, view.expHead, false);
-        expRows(out, view, { x: er.x + 10, y: er.y + z.headH, w: er.w - 20, h: 0 }, z.rowH, false);
-        if (view.expMore) out.push({ k: 'text', text: view.expMore, size: z.small, color: 'dim', x: er.x + z.pad, y: er.y + er.h - 46, w: er.w - z.pad * 2, h: 38 });
+        if (!view.hideRewards) {
+            const more = view.expMore ? 40 : 0;
+            const availH = cursor - top - z.headH - more - 14;
+            const rowsN = Math.max(1, Math.min(view.exp.length, Math.floor(availH / (z.rowH + 8))));
+            view.exp.splice(rowsN);
+            const expH = z.headH + rowsN * (z.rowH + 8) + more + 14;
+            const er = { x: colX, y: cursor - expH, w: colW, h: expH };
+            panel(out, er, view.expHead, false);
+            expRows(out, view, { x: er.x + 10, y: er.y + z.headH, w: er.w - 20, h: 0 }, z.rowH, false);
+            if (view.expMore) out.push({ k: 'text', text: view.expMore, size: z.small, color: 'dim', x: er.x + z.pad, y: er.y + er.h - 46, w: er.w - z.pad * 2, h: 38 });
+        }
     } else {
         const blocks = [
             { head: view.keepHead, kind: 'keep' as const, lines: view.keep.map((k) => `${k.label}\t${k.value}`) },
