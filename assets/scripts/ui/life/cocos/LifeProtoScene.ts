@@ -66,7 +66,8 @@ import { buildSnapshot, defaultStatesFromRoster } from '../../../core/life/LifeS
 import { DEFAULT_GENERIC_SCENE_LINES, DEFAULT_SKILL_SCENE_LINES, pickSceneLine } from '../../../core/life/LifeSceneLines';
 import type { LineGender } from '../../../core/life/LifeSceneLines';
 import { services } from '../../../core/managers/ServiceLoader';
-import { buildLineBubblePayload, emitLineBubble, STREET_REACTION_SFX } from '../StreetBubbleEvents';
+import { buildLineBubblePayload, emitLineBubble, hasLineBubbleListener, shouldDrawFallbackBubble, STREET_REACTION_SFX } from '../StreetBubbleEvents';
+import { showLifeHeadBubble } from './LifeHeadBubble';
 import { isApiFail } from '../../../shared/api/ApiProtocol';
 import type { WalletBalanceResult } from '../../../shared/api/ApiCommands';
 import type { EncounterSilverPort } from '../../../core/life/LifeEncounterSettlement';
@@ -1692,7 +1693,11 @@ export class LifeProtoScene extends Component {
         // 同時：頭上泡泡（事件匯流，街上 overlay 開著才看得到）＋原本的 toast＋反應音效
         const say = (who: Actor, line: string) => {
             services().event.emit('SHOW_TOAST', { message: `${this.nameOf(who.id)}：${line}`, duration: 2.5 });
-            emitLineBubble(buildLineBubblePayload(who.id, line, { sfx: STREET_REACTION_SFX }));
+            const payload = buildLineBubblePayload(who.id, line, { sfx: STREET_REACTION_SFX });
+            const hasReceiver = hasLineBubbleListener();
+            emitLineBubble(payload);
+            // 街上沒開（沒有 StreetQHeadProto 接收）時，直接畫在武將頭上；toast 已照常顯示
+            if (shouldDrawFallbackBubble(hasReceiver, payload)) showLifeHeadBubble(who.view.root, who.id, line, this.layout.headH + 4);
         };
         const n = this.chatTaps.get(a.id) ?? 0;
         const home = () => { a.walker.x = this.grabOrigin.x; a.walker.y = this.grabOrigin.y; a.view.root.setPosition(a.walker.x, a.walker.y, 0); };

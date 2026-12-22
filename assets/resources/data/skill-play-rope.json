@@ -1,0 +1,8 @@
+{
+  "durationSec": 11,
+  "twistsByStrand": {
+    "3": 15,
+    "4": 26
+  },
+  "tangleCost": 1
+}

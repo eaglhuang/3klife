@@ -1,0 +1,12 @@
+{
+  "task": "PROG-2-12013",
+  "requests": [
+    {
+      "key": "life.play.divination.hint2",
+      "zhTW": "翻開三張卦牌，帶「反」的吉凶要對調，再看吉多還是凶多。五卦都解對才算成功。",
+      "screen": "life",
+      "maxWidth": 60,
+      "note": "生活技能玩法 divination 的操作說明；規則改了，取代舊鍵 life.play.divination.hint。"
+    }
+  ]
+}

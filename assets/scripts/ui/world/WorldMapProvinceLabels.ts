@@ -14,6 +14,14 @@ export interface OwnerLike {
     readonly nationId?: string;
 }
 
+/** 旗號底色偏淺（例如「我軍」米白）時字要用深色，否則淺字疊淺底看不清 */
+export function plateNeedsDarkText(hex: string): boolean {
+    const m = /^#?([0-9a-fA-F]{6})$/.exec(hex);
+    if (!m) return true;
+    const n = parseInt(m[1], 16);
+    return 0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) > 165;
+}
+
 /** 州內城的多數持有者；同票取先出現的。沒有具名持有者回 null。 */
 export function provinceOwner(cityIds: readonly string[], owners: ReadonlyMap<string, OwnerLike>): OwnerLike | null {
     const count = new Map<string, { n: number; owner: OwnerLike }>();
