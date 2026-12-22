@@ -69,6 +69,8 @@ export interface SeasonEventGenInput {
     readonly params: SeasonEventGenParams;
     /** 勢力強度覆蓋（兵力等）；沒給的勢力用持有城推導 */
     readonly strengthOverride?: Readonly<Record<string, number>>;
+    /** 不會被攻下也不會倒戈的城（玩家根據地州）；模擬裡沒有玩家，不擋的話會演出玩家的城被別人拿走 */
+    readonly shieldedCityIds?: readonly string[];
 }
 
 export interface SeasonEventGenResult {
@@ -157,6 +159,7 @@ export function generateSeasonEvents(input: SeasonEventGenInput): SeasonEventGen
     const rng = new SeededRandom(((season + 1) * 2654435761 + input.seed * 40503) >>> 0);
     const cityById: Record<string, GenCity> = {};
     input.cities.forEach((c) => { cityById[c.id] = c; });
+    const shielded = new Set(input.shieldedCityIds ?? []);
     const adj: Record<string, string[]> = {};
     input.roads.forEach((r) => {
         if (!cityById[r.from] || !cityById[r.to]) return;
@@ -269,7 +272,7 @@ export function generateSeasonEvents(input: SeasonEventGenInput): SeasonEventGen
         const cands: Array<{ from: string; to: string; p: number }> = [];
         borderPairs(att).forEach(([from, to]) => {
             const def = owner[to];
-            if (seenTarget[to] || changedNow[to] || allied(att, def)) return;
+            if (shielded.has(to) || seenTarget[to] || changedNow[to] || allied(att, def)) return;
             if (changedSeason[to] !== undefined && season - changedSeason[to] <= params.attack.recentLossCooldownSeasons) return;
             const ratio = strength[att] / Math.max(strength[def], 0.5);
             if (ratio < params.attack.minRatio) return;
@@ -305,7 +308,7 @@ export function generateSeasonEvents(input: SeasonEventGenInput): SeasonEventGen
     let defectCount = 0;
     Object.keys(alive).sort().forEach((n) => {
         nationCities(n).forEach((cid) => {
-            if (defectCount >= params.defection.maxPerSeason || changedNow[cid] || owner[cid] !== n) return;
+            if (defectCount >= params.defection.maxPerSeason || shielded.has(cid) || changedNow[cid] || owner[cid] !== n) return;
             const foreign = (adj[cid] ?? []).filter((o) => owner[o] && owner[o] !== n);
             if (foreign.length === 0) return;
             const weak = strength[n] <= params.defection.weakOwnerStrength ? params.defection.pWeakOwner : 0;

@@ -25,6 +25,8 @@ class FakeMap {
     isSeasonShowRunning = false;
     forced: Record<string, string> = {};
     shows = 0;
+    /** 演出中易主的城 */
+    taken: string[] = [];
     /** 演出開始時地圖上的歸屬 */
     atShowStart: Record<string, string> = {};
     openSeasonShow(input: { graded: { event: { kind: string; cityId?: string; actorIds?: string[] } }[] }): unknown {
@@ -32,6 +34,7 @@ class FakeMap {
         this.atShowStart = { ...this.forced };
         for (const g of input.graded) {
             if (g.event.kind !== 'city_captured' && g.event.kind !== 'defection') continue;
+            this.taken.push(g.event.cityId!);
             this.forced = { ...this.forced, [g.event.cityId!]: g.event.actorIds![0] };
         }
         return {};
@@ -51,7 +54,7 @@ let START: Readonly<Record<string, string>> = {};
 
 class FakeSession {
     sink: Sink = null;
-    readonly playerHallMapSeat = 'yan';
+    playerHallMapSeat = 'yan';
     rivals = { nations: [{ id: 'shu', relation: 80, allied: true }, { id: 'wei', relation: -100, allied: false }, { id: 'wu', relation: 0, allied: false }] };
     constructor(public clanUuid: string, public seasonsElapsed = 0) {}
     setSeasonWorldSink(sink: Sink): void { this.sink = sink; }
@@ -268,6 +271,30 @@ export function createSeasonOwnerRestoreSuite(): TestSuite {
         assert.isTrue(on.events.every((e) => e.season > 19), '只留近三季');
         restoreOwners = undefined;
         assert.equals(0, owned(await reopen()));
+    });
+
+    it('玩家根據地州的城：演出和資訊卡都不出現被攻下或倒戈，其他州照常', async () => {
+        const geo = readJson('data/world-geo.v1') as { cities: { id: string; province: string }[] };
+        let others = 0;
+        for (const seat of ['yu', 'yan']) {
+            const home = geo.cities.filter((c) => c.province === seat).map((c) => c.id);
+            for (const uuid of ['clan-a', 'clan-b', 'clan-c', 'clan-d']) {
+                const mod = boot();
+                const map = new FakeMap();
+                const session = new FakeSession(uuid);
+                session.playerHallMapSeat = seat;
+                mod.mountSeasonAutoShow(session, map, undefined, () => true);
+                await settle();
+                for (let i = 0; i < 40; i++) {
+                    session.advance();
+                    const own = (map.events as readonly { kind: string; cityId?: string }[]).filter((e) => (e.kind === 'captured' || e.kind === 'defection') && home.includes(e.cityId ?? ''));
+                    assert.equals(0, own.length, `${seat}/${uuid} 第 ${i} 季資訊卡`);
+                }
+                assert.equals('', map.taken.filter((c) => home.includes(c)).join(','), `${seat}/${uuid} 演出`);
+                others += map.taken.length;
+            }
+        }
+        assert.isTrue(others > 0, '其他州要照常易主');
     });
 
     return suite;

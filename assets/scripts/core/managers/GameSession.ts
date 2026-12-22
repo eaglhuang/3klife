@@ -93,7 +93,8 @@ import { applyAcademyGraduation } from '../systems/nurture/AcademyGraduation';
 import { settleAcademyGraduation } from '../systems/nurture/AcademyGraduationSettle';
 import { readLastGraduate, type AcademyLastGraduate } from '../systems/nurture/AcademyCohortCarryover';
 import type { AcademyKnowledgeLedger } from '../systems/nurture/AcademyKnowledgeLedger';
-import { buildGraduationSettleInput, usesGraduationSettle, type AcademyGraduationWireResult } from '../systems/nurture/AcademyGraduationWire';
+import { type AcademyGraduationWireResult } from '../systems/nurture/AcademyGraduationWire';
+import { academyGraduationWireResultOf, academyLastGraduateOf, prepareAcademyGraduation, stampAcademyGraduate } from '../systems/nurture/AcademyGraduationRule';
 import { recordNewbornFamilyArts } from '../systems/LineageBirthArtWiring';
 import type { AcademyStateSnapshot } from '../systems/nurture/AcademyTypes';
 import { calculatePrestigeGain, clanPrestigeTierOf } from '../systems/GenerationalLegacy';
@@ -192,7 +193,7 @@ import type { HallVolunteerTask } from '../systems/HallVolunteer';
 import type { SessionSaveService } from '../api/localserver/ApiSaveGateway';
 import type { SkillHost } from '../api/localserver/SkillCommands';
 import { SkillService } from '../../shared/skill/SkillService';
-import type { AcademyHost } from '../api/localserver/AcademyHostCommands';
+import type { AcademyGraduateIo, AcademyHost } from '../api/localserver/AcademyHostCommands';
 import type { OccupancyHost } from '../api/localserver/OccupancyCommands';
 import type { EnrollOutcome as SpouseSourceOutcome, FamilyHost } from '../api/localserver/FamilyCommands';
 import { ApiError } from '../../shared/api/ApiErrors';
@@ -1902,66 +1903,44 @@ export class GameSession implements AcademyRecordPort {
      * TODO(PROG-2-9191)：名冊其餘欄位與清紀錄改走 task.settle，不再直接改 _academyRecord／replaceAll。
      */
     public async graduateFromAcademy(generalId: string, snapshot: Readonly<AcademyStateSnapshot>): Promise<AcademyGraduationWireResult | null> {
+        return this._graduateFromAcademy(generalId, snapshot, null);
+    }
+
+    /**
+     * academy.graduate 處理器用（PROG-2-12701）：同一份結業規則，但戰法授予、連線券、落盤改走處理器直呼出口。
+     * 處理器裡不能再用 api.cmd 排隊（串行佇列會死結，見 AcademyHost.persist 的說明）。
+     */
+    public async graduateFromAcademyVia(generalId: string, snapshot: Readonly<AcademyStateSnapshot>, io: AcademyGraduateIo): Promise<AcademyGraduationWireResult | null> {
+        return this._graduateFromAcademy(generalId, snapshot, io);
+    }
+
+    private async _graduateFromAcademy(generalId: string, snapshot: Readonly<AcademyStateSnapshot>, io: AcademyGraduateIo | null): Promise<AcademyGraduationWireResult | null> {
         const record = this._academyRecord;
         const ownsRecord = !!record && record.committed.graduated && record.committed.childId === generalId;
         const general = this._roster.getAll().find((g) => g.id === generalId);
         if (!general) {
             if (ownsRecord) {
                 this._setAcademyRecord(null);
-                if (this._autoSave && this._save) await this.save();
+                if (this._autoSave && this._save) await this.save(io?.save);
             }
             return null;
         }
-        // 帶年度累計的新快照走結算入口（祈禱→評級→師恩→因子，重入安全）；舊存檔維持直接結業（PROG-2-11505）
-        // 父母因子傳承：來源取父母武將的結業因子與世代表；承姓出身欄位一併帶進，結算後存回子嗣
-        const sources = [(general as { fatherId?: string }).fatherId, (general as { motherId?: string }).motherId].flatMap((pid) => {
-            const parent = pid ? this._roster.getAll().find((g) => g.id === pid) : undefined;
-            return parent ? [{ sourceId: parent.id, factors: parent.academyGraduationFactors, generations: parent.academyFactorGenerations }] : [];
-        });
-        const useSettle = usesGraduationSettle(snapshot);
-        const settleInput = useSettle ? buildGraduationSettleInput(snapshot) : null;
-        if (settleInput && sources.length > 0) {
-            settleInput.inheritance = {
-                rootSeedHex: general.id, sources,
-                surnameFromId: general.surnameFromId, surnameOriginId: general.surnameOriginId, primaryOriginId: general.primaryOriginId,
-            };
-        }
-        const settled = settleInput ? settleAcademyGraduation(general, snapshot, settleInput) : null;
-        const applied = settled ? settled.factors.graduation : applyAcademyGraduation(general, snapshot, { tacticsGrantedBySkillApi: true, greenCandidates: snapshot.academyHintCandidates });
+        // 結業計算抽成純規則（AcademyGraduationRule，伺服器重演共用；PROG-2-12701）
+        const plan = prepareAcademyGraduation(general, this._roster.getAll(), snapshot);
+        const applied = plan.applied;
         // 先授予戰法：失敗就整個結業不前進（名冊、紀錄都沒動）
-        await this._grantSkills(generalId, applied.newTactics, 'academy', `skill.grant:academy:${generalId}:${applied.newTactics.join('|')}`);
+        await this._grantSkills(generalId, applied.newTactics, 'academy', `skill.grant:academy:${generalId}:${applied.newTactics.join('|')}`, io);
         const granted = this._roster.getAll().find((g) => g.id === generalId) ?? general;
-        const stamped = {
-            ...applied.general,
-            learnedTactics: granted.learnedTactics,
-            skillMeta: granted.skillMeta,
-            // 結業時清掉「持續到結業」的調整值（期中方針 policy:*）
-            skillModifiers: (granted.skillModifiers ?? []).filter((m) => m.until !== 'graduation'),
-            graduationRating: applied.grade,
-            graduatedSeason: this._clock.state.totalSeasonsElapsed,
-            // 師恩存武將身上（道場傳承資料），結業清學府紀錄後仍在
-            // 傳承到的因子（結算已併進 settled.general）；stamped 以 applied.general 為底，不補子嗣身上就沒有
-            ...(settled?.general.academyGraduationFactors ? { academyGraduationFactors: settled.general.academyGraduationFactors } : {}),
-            ...(settled?.snapshot.factorGenerations ? { academyFactorGenerations: settled.snapshot.factorGenerations } : {}),
-            // 結業稱號（結算依學府與評級查表）：stamped 以 applied.general 為底，不補會整條丟掉，傳承頁讀不到
-            ...(settled?.graduationTitleId ? { academyGraduationTitleId: settled.graduationTitleId } : {}),
-            ...(settled?.teacherGratitude ? { academyTeacherGratitude: settled.teacherGratitude } : {}),
-        } as GeneralConfig;
-        // 結算後的快照與步驟交呼叫端（畫面逐步演出）；學府紀錄結業後本來就清，不回寫
-        const result: AcademyGraduationWireResult = settled ? { ...applied, general: stamped, snapshot: settled.snapshot, steps: settled.steps } : { ...applied, general: stamped };
+        const stamped = stampAcademyGraduate(plan, granted, this._clock.state.totalSeasonsElapsed);
+        const result = academyGraduationWireResultOf(plan, stamped);
         // 連線券來源（SUP-11）：結業一次（冪等鍵含學員），S 評級領較多；入帳走 reward.claim
-        await this._claimSupportTickets([graduationTicketClaim(generalId, applied.grade)]);
+        await this._claimSupportTickets([graduationTicketClaim(generalId, applied.grade)], io);
         this._roster.replaceAll(this._roster.getAll().map((g) => (g.id === generalId ? stamped : g)));
         // 屆次傳承：留下這一屆的評級、師恩等級與最高羈絆教官，下一屆入學時換成起跑加成（旗標預設關）
-        this._lastAcademyGraduate = readLastGraduate({
-            titleId: `academy-graduate:${generalId}`,
-            grade: applied.grade,
-            mentorGratitudeLevel: settled?.snapshot.mentorGratitude?.level ?? 0,
-            topMentorId: settled?.teacherGratitude?.mentorId ?? null,
-        });
+        this._lastAcademyGraduate = academyLastGraduateOf(generalId, plan);
         if (ownsRecord) this._setAcademyRecord(null);
         if (this._autoSave && this._save) {
-            await this.save();
+            await this.save(io?.save);
         }
         return result;
     }
@@ -2901,6 +2880,7 @@ export class GameSession implements AcademyRecordPort {
             port: this,
             persist: async (via) => { if (this.hasSaveService) await this.save(via); },
             clanUuid: () => this.clanUuid,
+            graduate: (generalId, snapshot, io) => this.graduateFromAcademyVia(generalId, snapshot, io),
         };
     }
 
@@ -2936,13 +2916,15 @@ export class GameSession implements AcademyRecordPort {
         this._skillService = null;
     }
 
-    private async _grantSkills(generalId: string, skillIds: readonly string[], source: string, idemKey: string): Promise<void> {
+    private async _grantSkills(generalId: string, skillIds: readonly string[], source: string, idemKey: string, io: AcademyGraduateIo | null = null): Promise<void> {
         if (skillIds.length === 0) return;
         const holder = { kind: 'general' as const, id: generalId };
         if (!this._skillApi) {
             this._ensureSkillService().grant(holder, skillIds, source);
             return;
         }
+        // 命令處理器裡：直呼 skill.grant 處理器（失敗會拋 ApiError），不排佇列
+        if (io) { await io.invoke('skill.grant', { holder, skillIds: [...skillIds], source }); return; }
         const res = await this._skillApi.cmd('skill.grant', { holder, skillIds: [...skillIds], source }, { idemKey });
         if (isApiFail(res)) throw new Error(`[GameSession] skill.grant 失敗 ${res.errorCode} ${res.reason}：${res.message}`);
     }
@@ -4252,9 +4234,14 @@ export class GameSession implements AcademyRecordPort {
         }
     }
 
-    private async _claimSupportTickets(claims: readonly SupportTicketClaim[]): Promise<void> {
+    private async _claimSupportTickets(claims: readonly SupportTicketClaim[], io: AcademyGraduateIo | null = null): Promise<void> {
         if (!this._rewardApi) return;
         for (const claim of claims) {
+            if (io) {
+                // 命令處理器裡：直呼 reward.claim 處理器；領取失敗不擋結業（與排佇列版同）
+                try { await io.invoke('reward.claim', { bundleId: claim.bundleId, grantKey: claim.grantKey, source: claim.source }); } catch (error) { console.warn(`[GameSession] 連線券領取失敗 ${claim.grantKey}`, error); }
+                continue;
+            }
             try {
                 const res = await this._rewardApi.cmd('reward.claim', { bundleId: claim.bundleId, grantKey: claim.grantKey, source: claim.source });
                 if (isApiFail(res)) console.warn(`[GameSession] 連線券領取失敗 ${claim.grantKey} ${res.errorCode} ${res.message}`);

@@ -6,5 +6,8 @@
   "battle.ally.arrived_lanes": "Ally {0}'s reinforcements arrived on lane {1}!",
   "battle.tutorial.auto_advance": "Once deployed, the turn ends automatically. You deploy again after the enemy acts.",
   "battle.rotate.back": "Not Now",
-  "battle.rotate.siege_cost": "Siege lifespan cost is not refunded"
+  "battle.rotate.siege_cost": "Siege lifespan cost is not refunded",
+  "battle.tactic.defense_siege": "Defense",
+  "battle.strategist.unassigned": "No Advisor",
+  "battle.tally.short_count": "Need {0}"
 }
