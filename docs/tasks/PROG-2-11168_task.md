@@ -1,11 +1,13 @@
 ---
 id: PROG-2-11168
 title: 非戰場音效掛點（UI 點擊、轉蛋出貨、獲得物品＋其餘 key 留空待音檔）
-status: in-progress
+status: done
 owner: ClaudeCode_claude-opus-5-5
 created_by_agent: ClaudeCode_claude-opus-5-5
 started_by_agent: ClaudeCode_claude-opus-5-5
 started_at: 2026-12-08T15:30:00+08:00
+finished_at: 2026-12-16T12:00:00+08:00
+notes: 音效掛點已合併（#4597 efad33df0a）；大廳與非戰場 key 掛點完成，clip 留空待 Antigravity 音檔。
 ---
 
 # PROG-2-11168 非戰場音效掛點
