@@ -19,6 +19,7 @@ import { services } from '../../core/managers/ServiceLoader';
 import { DESTINY_POOL_ID } from '../../core/systems/DestinyPool';
 import { parseGachaMainPools, type GachaCurrencyId, type GachaMainPoolConfig } from '../../core/gacha/GachaApi';
 import type { RewardGachaPort, RewardGachaPullOutcome } from '../../core/gacha/RewardGachaPull';
+import { isInstructorPullCancelled } from '../../core/gacha/InstructorGachaScreen';
 import {
     commercialDisplayTier, countPullResultRarities, coverCropRect, fitContain, heroRarityText, pickTopGachaResult, pullResultRarityLabel,
     raritySummaryCellActives, raritySummarySlots, renderedBoxAspect, heroBustCropRect,
@@ -26,7 +27,7 @@ import {
 import { buildHeroSlotAliases, buildResultSlotAliases, gachaCardStars, gachaLayoutNodeSlotId, toGachaCardTier } from './GachaResultCardTheme';
 import { gachaResultBadges, gachaResultText, gachaResultTitle, type GachaResultBadge, type GachaResultTextKey } from '../../core/systems/GachaResultTexts';
 import { GACHA_GOLD_SUMMON_COST, repullSpend, syncMainPoolCosts } from '../../core/gacha/GachaButtonRules';
-import { loadGeneralAvatar, loadGeneralPortrait } from './GeneralAvatarLoader';
+import { loadGeneralAvatar, loadGeneralPortrait, resolveGachaArtId } from './GeneralAvatarLoader';
 import { bindAvatarTalk } from './AvatarTalkBubble';
 import { MissionSceneArt } from '../mission/MissionScreenBase';
 import { DRAW_RESULT_SWITCH } from '../coreux/DrawResultModel';
@@ -95,7 +96,7 @@ export interface GachaFlowCoordinatorOptions {
      * 抽取改走共通 API（GCH-R4）：旗標開啟且獎池已載入時回傳轉接，該池就走 reward.roll；回 null 走舊規則。
      * rewardQuote 依餘額與價格表決定這次付哪種貨幣、付多少；餘額不足時丟錯（訊息直接顯示給玩家）。
      */
-    rewardPull?: () => RewardGachaPort | null;
+    rewardPull?: () => Pick<RewardGachaPort, 'handles' | 'pull'> | null;
     rewardQuote?: (poolId: string, drawCount: number) => Promise<{ currency: GachaCurrencyId; cost: number }>;
     /** 走共通 API 抽完（入冊、扣款都完成）後、顯示結果前通知，讓大廳記下入冊結果給提示用 */
     onRewardPulled?: (outcome: RewardGachaPullOutcome) => void;
@@ -193,6 +194,7 @@ export class GachaFlowCoordinator {
                 markShown();
             }
         } catch (error) {
+            if (isInstructorPullCancelled(error)) return; // 使用者取消或餘額不足（已提示）：不是錯誤
             this._emitError(error, failMessage);
         }
     }
@@ -829,7 +831,7 @@ export class GachaFlowCoordinator {
             const height = cardBox.height - (frameHost.getChildByName(`${id}_plate`)?.getComponent(UITransform)?.height ?? 64) - 6;
             portraitNode.getComponent(UITransform)!.setContentSize(width, height);
             portraitNode.setPosition(0, cardBox.height * 0.5 - height * 0.5 - 6, 0);
-            void loadGeneralAvatar(entry.general.id).then((frame) => {
+            void resolveGachaArtId(entry.general.id).then((artId) => (artId === entry.general.id ? loadGeneralAvatar(entry.general.id) : loadGeneralAvatar(artId))).then((frame) => {
                 if (seq !== this._cardPortraitSeq || !sprite.isValid || !frame) return;
                 sprite.sizeMode = Sprite.SizeMode.CUSTOM;
                 sprite.trim = false;
@@ -854,7 +856,7 @@ export class GachaFlowCoordinator {
         // 新立繪載完前先藏起來：不讓版面預設圖或上一位冒充這次的主角
         const seq = ++this._heroPortraitSeq;
         sprite.enabled = false;
-        void loadGeneralPortrait(generalId).then((frame) => frame ?? loadGeneralAvatar(generalId)).then((frame) => {
+        void resolveGachaArtId(generalId).then((artId) => loadGeneralPortrait(artId).then((frame) => frame ?? loadGeneralAvatar(artId))).then((frame) => {
             if (seq !== this._heroPortraitSeq || !sprite.isValid || !frame) return;
             sprite.sizeMode = Sprite.SizeMode.CUSTOM;
             sprite.trim = false;

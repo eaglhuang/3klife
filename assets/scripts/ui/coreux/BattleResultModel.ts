@@ -79,6 +79,9 @@ export interface BattleResultView {
     /** 打贏主頁的首功武將卡：有首功武將才有；勝因句由戰況模板（report.why）產生 */
     firstHead: string | null;
     cause: string | null;
+    /** 勝因卡：有首功走首功卡；打贏沒有首功也要有一句勝因（cardHead 是卡頭、cardLine 是那一句） */
+    cardHead: string | null;
+    cardLine: string | null;
     replayAllowed: boolean;
 }
 
@@ -122,8 +125,12 @@ export function battleResultView(input: BattleResultInput, mode: ResultMode, t: 
     const mvp = outcome === 'win' ? input.exp.find((e) => e.mvp) : undefined;
     const firstHead = mvp ? t('ui.bresult.cause.head', mvp.name) : null;
     const cause = firstHead ? t('ui.bresult.cause.line', safeWhyLine(outcome, input.report.why, t)) : null;
+    const why = safeWhyLine(outcome, input.report.why, t);
+    // 打贏沒有首功也要有一句勝因；沒打贏的主因走「這場輸在哪裡」，不放在勝因卡
+    const cardHead = firstHead ?? (outcome === 'win' ? t('ui.bresult.reason.head') : null);
+    const cardLine = cause ?? (outcome === 'win' ? why : null);
     return {
-        firstHead, cause,
+        firstHead, cause, cardHead, cardLine,
         outcome, mode,
         title: t(outcome === 'win' ? (win3 ? 'ui.bresult.title.win3' : 'ui.bresult.title.win.exclaim') : outcome === 'lose' ? 'ui.bresult.title.lose' : 'ui.bresult.title.draw'),
         stars: outcome === 'win' ? [stars >= 1, stars >= 2, stars >= 3] : [],

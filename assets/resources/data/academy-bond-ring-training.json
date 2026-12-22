@@ -1,0 +1,7 @@
+{
+  "ver": "1.0",
+  "_note": "教官羈絆圈的訓練效果（PROG-2-12620）。全部為 PM 暫定值，待 PM 定案。enabled 預設 false：關閉時引擎結果與改版前逐位元相同。單圈（羈絆 40～59）與雙圈（60～79）各給一個「百分點」加成，加進該教官站課的訓練加成（與稀有度加成同一池、同一個 trainBoostCapPct 上限）；彩圈（80 以上）沿用既有友情訓練（academy-mentor-training-config.json 的 resonance.bonusPct，有冷卻／上限／保底），不再另疊。彩圈這回合沒亮（冷卻、整局上限或失敗保底之外）時，退回雙圈的加成。只有該教官這回合站到這一課才算。",
+  "enabled": false,
+  "singlePct": 5,
+  "doublePct": 10
+}

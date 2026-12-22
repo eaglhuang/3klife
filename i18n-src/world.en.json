@@ -1,0 +1,8 @@
+{
+  "world.map.card.population": "People",
+  "world.map.card.garrison": "Troops",
+  "world.map.card.grain": "Grain",
+  "world.map.card.provisional": "Est.",
+  "world.citylist.title": "{0}｜Cities ({1})",
+  "world.citylist.empty": "No cities yet"
+}

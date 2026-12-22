@@ -4,8 +4,9 @@
  *
  * Unity 對照：像一個靜態 UI 工廠（建 Text／Image／Graphics），避免兩支元件各寫一份。
  */
-import { Color, Graphics, ImageAsset, Label, LabelOutline, Node, Sprite, SpriteFrame, Texture2D, UIOpacity, UITransform } from 'cc';
+import { Color, Graphics, ImageAsset, Label, Node, Sprite, SpriteFrame, Texture2D, UIOpacity, UITransform } from 'cc';
 import { glowPixels, hueRgb, rainbowRingPixels, rayPixels, sparkPixels, type FxPixels } from './AcademyFxPixels';
+import { ACADEMY_BOND_RING_CONFIG, type BondRingTier } from '../../core/systems/nurture/AcademyBondRing';
 
 export const STAGE_COLORS = {
     panel: '#1A1E26',
@@ -53,9 +54,10 @@ export function childLabel(parent: Node, name: string, size: number, hex: string
         label.lineHeight = Math.round(size * 1.2);
         label.isBold = bold;
         if (outlineHex) {
-            const outline = node.addComponent(LabelOutline);
-            outline.color = colorOf(outlineHex);
-            outline.width = Math.max(2, Math.round(size / 14));
+            // Cocos 3.8.2 起描邊改用 Label 自身屬性（LabelOutline 已 deprecated）
+            label.enableOutline = true;
+            label.outlineColor = colorOf(outlineHex);
+            label.outlineWidth = Math.max(2, Math.round(size / 14));
         }
         if (width > 0) {
             node.getComponent(UITransform)!.setContentSize(width, label.lineHeight);
@@ -69,6 +71,37 @@ export function childLabel(parent: Node, name: string, size: number, hex: string
 export function childGraphics(parent: Node, name: string): Graphics {
     const node = childNode(parent, name);
     return node.getComponent(Graphics) ?? node.addComponent(Graphics);
+}
+
+/**
+ * 教官羈絆圈（頭像外側）：單圈銀灰、雙圈內深金外亮金、彩圈五色分段＋外側金框。
+ * 色碼與門檻來自 academy-bond-rings.json（AcademyBondRing）；none 只清空不畫。
+ */
+export function paintBondRing(g: Graphics, r: number, tier: BondRingTier): void {
+    g.clear();
+    if (tier === 'none') return;
+    const cfg = ACADEMY_BOND_RING_CONFIG;
+    const width = Math.max(2, r * 0.07);
+    const arc = (radius: number, hex: string, lineWidth: number, from: number, to: number): void => {
+        g.strokeColor = colorOf(hex);
+        g.lineWidth = lineWidth;
+        g.arc(0, 0, radius, from, to, false);
+        g.stroke();
+    };
+    const full = Math.PI * 2;
+    if (tier === 'single') {
+        arc(r * 1.1, cfg.single.color, width, 0, full);
+        return;
+    }
+    if (tier === 'double') {
+        arc(r * 1.1, cfg.double.inner, width, 0, full);
+        arc(r * 1.2, cfg.double.outer, width, 0, full);
+        return;
+    }
+    const colors = cfg.rainbow.colors;
+    const seg = full / colors.length;
+    colors.forEach((c, i) => arc(r * 1.13, c, width * 1.4, -Math.PI / 2 + i * seg, -Math.PI / 2 + (i + 1) * seg));
+    arc(r * 1.24, cfg.double.outer, width, 0, full);
 }
 
 export function opacityOf(node: Node): UIOpacity {
@@ -87,7 +120,7 @@ export function fxFrame(kind: FxTextureKind): SpriteFrame {
     const cached = frames[kind];
     if (cached && cached.isValid) return cached;
     const px = PIXELS[kind]();
-    const image = new ImageAsset({ _data: px.data, _compressed: false, width: px.width, height: px.height, format: Texture2D.PixelFormat.RGBA8888 } as never);
+    const image = new ImageAsset({ _data: px.data, _compressed: false, width: px.width, height: px.height, format: Texture2D.PixelFormat.RGBA8888 });
     const texture = new Texture2D();
     texture.image = image;
     const frame = new SpriteFrame();

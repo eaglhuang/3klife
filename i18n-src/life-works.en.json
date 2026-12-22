@@ -1,0 +1,17 @@
+{
+  "life.works.page.count": "{0} total, newest first",
+  "life.works.page.count_zero": "0 items",
+  "life.works.page.empty_title": "No works yet",
+  "life.works.page.empty_hint": "Go practice. Finished works show up here.",
+  "life.works.page.go_practice": "Go Practice",
+  "life.works.page.made_by": "By {0}",
+  "life.works.page.heirloom_hint": "Heirlooms stay: no gifts or sales.",
+  "life.works.page.sell": "Sell at the Store",
+  "life.works.page.give": "Give Away",
+  "life.works.page.to_who": "Give to whom?",
+  "life.works.page.no_one": "No one to give it to now",
+  "life.works.page.give_to": "Give to {0}",
+  "life.works.page.no_return": "No taking gifts back",
+  "life.works.page.sent": "{0} accepted \"{1}\". Rapport +{2}",
+  "life.works.page.swipe": "Swipe for more"
+}
