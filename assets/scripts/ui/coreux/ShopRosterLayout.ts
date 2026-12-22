@@ -79,7 +79,7 @@ export function shopRosterScreen(width: number, height: number, view: ShopRoster
         const tx = col.x + rpad + head + (p ? 10 : 20);
         const tw = col.x + col.w - rpad - tx;
         out.push({ k: 'box', style: 'row', x: col.x, y: cy, w: col.w, h: rowH });
-        out.push({ k: 'head', id: row.id, x: col.x + rpad, y: cy + (rowH - head) / 2, w: head, h: head });
+        out.push({ k: 'head', id: row.id, square: true, x: col.x + rpad, y: cy + (rowH - head) / 2, w: head, h: head });
         const nameH = p ? 24 : 40;
         const lineH = p ? 22 : 36;
         const ty = cy + (rowH - nameH - lineH) / 2;
