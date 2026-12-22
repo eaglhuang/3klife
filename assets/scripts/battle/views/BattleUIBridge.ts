@@ -112,7 +112,7 @@ import { sfxCueVolume } from '../../core/config/SfxVolumeTable';
 import { computeVictoryRewards, type BattleVictoryResultConfig } from '../../core/systems/BattleVictoryRewards';
 import { nextStepFactsFromDefeat, nextStepFactsFromRewards, resolveNextStepHint, type NextStepFacts } from '../../core/systems/VictoryNextStepHint';
 import { buildVictoryBattleResult } from '../../core/systems/BattleVictoryFacts';
-import { buildVictoryResultPresentation, resolveItemDisplayName, type VictoryResultPresentation } from '../../ui/components/VictoryResultPresenter';
+import { buildVictoryResultPresentation, hideVictoryRewards, resolveItemDisplayName, VICTORY_REWARDS_HIDDEN, type VictoryResultPresentation } from '../../ui/components/VictoryResultPresenter';
 import { itemDefOf } from '../../core/systems/ItemDef';
 
 import { isHeavyHit, BATTLE_TURN_FLOW_TIMING, BATTLE_VISUAL_TIMING } from './BattlePresentationTiming';
@@ -2281,7 +2281,7 @@ export class BattleUIBridge {
         cityCaptured: false,
       });
       const rewards = computeVictoryRewards(facts, config);
-      this._victoryNextStep = this._nextStepText(nextStepFactsFromRewards(rewards, { isFirstBattle, retreated: false }));
+      this._victoryNextStep = this._nextStepText(nextStepFactsFromRewards(VICTORY_REWARDS_HIDDEN ? { ...rewards, exp: [], loot: [] } : rewards, { isFirstBattle, retreated: false }));
       const t = (key: string, params?: Record<string, string | number>): string => {
         let text = services().i18n.t(key);
         for (const [name, value] of Object.entries(params ?? {})) text = text.split(`{${name}}`).join(String(value));
@@ -2291,7 +2291,8 @@ export class BattleUIBridge {
         general: (id: string) => (pg && id === pg.id ? pg.name : id),
         item: (id: string) => resolveItemDisplayName(id, t, itemDefOf(id)?.name),
       };
-      return buildVictoryResultPresentation(rewards, config, names, t, pg?.id ?? null);
+      const view = buildVictoryResultPresentation(rewards, config, names, t, pg?.id ?? null);
+      return VICTORY_REWARDS_HIDDEN ? hideVictoryRewards(view) : view;
     } catch (error) {
       UCUFLogger.error(LogCategory.BATTLE, '[BattleUIBridge] 勝利結算資料組裝失敗，改走舊版結算', error);
       return null;

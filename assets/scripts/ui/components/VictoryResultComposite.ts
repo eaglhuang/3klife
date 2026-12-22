@@ -198,6 +198,8 @@ export class VictoryResultComposite extends CompositePanel {
         for (let i = 0; i < 3; i++) this._drawStar(i, view.starsFilled[i]);
         this._setButtonText('lootMore', view.lootAllText ?? '');
 
+        // 獎勵區整塊收起：武將經驗與戰利品都在中欄
+        this._setActive('centerColumn', view.rewardsHidden !== true);
         binder.setActives({
             prestigeFame: view.prestige.fameText !== null,
             prestigeRankUp: view.prestige.rankUpText !== null,

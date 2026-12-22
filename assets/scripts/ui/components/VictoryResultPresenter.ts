@@ -92,6 +92,19 @@ export interface VictoryResultPresentation {
         factionText: string | null;
         worldText: string | null;
     };
+    /** true＝整個獎勵區（武將經驗、戰利品、聲望）不畫，只留勝負、星數與戰況 */
+    rewardsHidden?: boolean;
+}
+
+/** 獎勵數字接上入帳之前先不顯示，避免畫面寫了卻沒拿到（使用者裁決 2026-12-22）；接上後改回 false */
+export const VICTORY_REWARDS_HIDDEN = true;
+
+/** 拿掉獎勵區的內容；勝負、星數、主將照舊 */
+export function hideVictoryRewards(view: VictoryResultPresentation): VictoryResultPresentation {
+    return {
+        ...view, rewardsHidden: true, exp: [], expMoreText: null, loot: [], lootAllText: null, lootEmptyText: null,
+        prestige: { fameText: null, rankUpText: null, cityText: null, factionText: null, worldText: null },
+    };
 }
 
 function expBarRatio(exp: VictoryExpResult): number {
