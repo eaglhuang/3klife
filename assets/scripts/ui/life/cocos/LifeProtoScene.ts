@@ -84,7 +84,7 @@ import { SLOT_REAL_SECONDS, absoluteLifeSeason, seasonOfQuarter, slotOfSeq } fro
 import type { LifeData, LifeGeneralState, LifeSnapshot } from '../../../core/life/types';
 import { actorChatKey, pickPortraitPath } from '../LifeActorHead';
 import { pickFigureAt, spreadStreetPeople, STREET_PASSERBY_READY, streetFigureHeight } from '../LifeStreetFigure';
-import { LifeAvatarColumn } from './LifeAvatarColumn';
+import { LifeVenueRosterRailView } from './LifeVenueRosterRailView';
 import { SceneRegistry } from '../SceneRegistry';
 import { SceneSwitchService } from '../SceneSwitchService';
 import type { SceneSwitchResult } from '../SceneSwitchService';
@@ -211,11 +211,11 @@ import type { PasserbyLineService } from '../../../core/dialogue/PasserbyLineSer
 import passerbyTalkJson from '../../../../resources/data/street-passerby-talk.json';
 import shopEntryJson from '../../../../resources/data/life-shop-entry.json';
 import venueSlotsJson from '../../../../resources/data/life-venue-slots.json';
-import { LifeVenueFigureLayer, type VenueFigureEntry } from './LifeVenueFigureLayer';
+import { LifeVenueFigureLayer, type VenueFigureEntry, type VenueFigureRect } from './LifeVenueFigureLayer';
 import { pickVenueFigurePath } from '../LifeVenueFigureArt';
 import { venueCommands } from '../LifeVenueCommand';
 import { syncCommandMarker } from './LifeCommandMarker';
-import type { VenueSlotsFile } from '../LifeVenueSlots';
+import { venueArtRect, type VenueSlotsFile } from '../LifeVenueSlots';
 import { friendshipTierOf } from '../../../core/services/FriendshipService';
 import type { FriendshipActionAppliedPayload } from '../../../core/systems/FriendshipActionEngine';
 import { shopEntryOf, type ShopEntryFile } from '../LifeShopEntry';
@@ -453,7 +453,7 @@ export class LifeProtoScene extends Component {
     /** 店內全身小人層（PROG-2-12532） */
     private venueFigures: LifeVenueFigureLayer | null = null;
     /** 左側頭像欄：在場但沒有全身圖（或站位滿了）的武將 */
-    private avatarColumn: LifeAvatarColumn | null = null;
+    private avatarColumn: LifeVenueRosterRailView | null = null;
     private passerbyTalk: PasserbyTalkLayer | null = null;
     private glowLayer!: Node;
     private starsLayer!: Node;
@@ -1573,17 +1573,18 @@ export class LifeProtoScene extends Component {
         if (!inShop && !this.isPlayerStreet()) { this.avatarColumn?.hide(); return; }
         const list = this.actors.filter((a) => (inShop ? a.sceneId === this.practiceSceneId && !this.figureShown.has(a.id) : !a.figure));
         if (!this.avatarColumn) {
-            this.avatarColumn = new LifeAvatarColumn(this.node);
             // 排在街景之上、其他面板與按鈕之下
-            this.avatarColumn.contentNode.setSiblingIndex(this.worldNode.getSiblingIndex() + 1);
+            const host = newUiNode('RosterRailHost', this.node);
+            this.avatarColumn = new LifeVenueRosterRailView(host);
+            host.setSiblingIndex(this.worldNode.getSiblingIndex() + 1);
         }
         const targets = this.opts.visit.phase === 'searching' ? this.opts.visit.state.targetIds : [];
         const rank = (a: Actor): number => (targets.indexOf(a.id) >= 0 ? 0 : 1);
         this.avatarColumn.show(list.slice().sort((x, y) => rank(x) - rank(y) || x.index - y.index).map((a) => ({
             id: a.id,
             name: this.nameOf(a.id),
-            head: pickPortraitPath(this.realIdOfActor(a.id), (p) => resources.getInfoWithPath(p, Texture2D) !== null),
-        })), this.w, this.h, (id) => this.onAvatarTap(id));
+            avatarPath: pickPortraitPath(this.realIdOfActor(a.id), (p) => resources.getInfoWithPath(p, Texture2D) !== null) ?? '',
+        })), { w: this.w, h: this.h, portrait: this.h > this.w }, (id) => this.onAvatarTap(id));
     }
 
     private onAvatarTap(id: string): void {
@@ -2073,6 +2074,16 @@ export class LifeProtoScene extends Component {
         this.refreshAvatarColumn();
     }
 
+    /** 擺底圖：店內直式等比放大、左右裁掉（不拉長），小人層用同一個矩形；大街鋪滿整條街 */
+    private placeSceneArt(): VenueFigureRect {
+        const ww = this.worldW;
+        const r = this.isShopInterior()
+            ? venueArtRect(venueSlotsJson as unknown as VenueSlotsFile, this.practiceSceneId, this.w, this.h)
+            : { x: -ww / 2, y: -this.h / 2, w: ww, h: this.h };
+        placeBox(this.artNode, r.x, r.y, r.w, r.h);
+        return r;
+    }
+
     /** 目前真的站在店裡的人（其餘列在左側頭像欄） */
     private figureShown = new Set<string>();
 
@@ -2089,15 +2100,15 @@ export class LifeProtoScene extends Component {
         const onStreet = !this.opts.visit || this.isPlayerStreet();
         this.actorLayer.active = onStreet && !inShop;
         this.symbols.container.active = onStreet && !inShop;
+        const art = this.placeSceneArt();
         if (!inShop) return;
         const entries: VenueFigureEntry[] = [];
         for (const a of this.actors) {
             if (a.sceneId !== this.practiceSceneId || !a.figure) continue;
             entries.push({ id: a.id, path: a.figure.replace(/\/texture$/, ''), sortKey: this.realIdOfActor(a.id) });
         }
-        const ww = this.worldW;
-        const shown = layer.show(this.practiceSceneId, entries, { x: -ww / 2, y: -this.h / 2, w: ww, h: this.h }, this.h > this.w,
-            venueSlotsJson as unknown as VenueSlotsFile, (id) => this.onVenueFigureTap(id));
+        const shown = layer.show(this.practiceSceneId, entries, art, this.h > this.w,
+            venueSlotsJson as unknown as VenueSlotsFile, (id) => this.onVenueFigureTap(id), (key, zh) => this.tr(key, zh));
         for (const id of shown) this.figureShown.add(id);
     }
 
@@ -2199,7 +2210,7 @@ export class LifeProtoScene extends Component {
             : this.streetBandOn ? squeezeToWalkBand(base, h, LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP) : base;
         const L = this.layout;
         this.worldNode.setPosition(this.panX, 0, 0);
-        placeBox(this.artNode, -ww / 2, -h / 2, ww, h);
+        this.placeSceneArt();
         placeBox(this.skyBox, -ww / 2, -h / 2, ww, h);
         placeBox(this.groundBox, L.ground.x, L.ground.y, L.ground.w, L.ground.h);
         this.civilians?.place(L.ground);
@@ -3239,7 +3250,8 @@ export class LifeProtoScene extends Component {
         this.passerbyTalk = null;
         this.releaseSceneArt();
         this.venueFigures?.hide();
-        this.avatarColumn?.hide();
+        this.avatarColumn?.destroy();
+        this.avatarColumn = null;
         for (const tex of this.headTextures) tex.decRef();
         this.headTextures.length = 0;
         const g = globalThis as Record<string, unknown>;

@@ -2,7 +2,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
-import { avatarColumnPage, pickFigureAt, spreadStreetPeople, STREET_PASSERBY_READY, streetFigureHeight } from '../assets/scripts/ui/life/LifeStreetFigure';
+import { pickFigureAt, spreadStreetPeople, STREET_PASSERBY_READY, streetFigureHeight } from '../assets/scripts/ui/life/LifeStreetFigure';
 import { layoutStreet, type StreetConfig } from '../assets/scripts/ui/life/LifeStreetModel';
 import { LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP, portraitStreetWidth, squeezeToWalkBand } from '../assets/scripts/ui/life/LifeStreetPortrait';
 import { pickPortraitPath } from '../assets/scripts/ui/life/LifeActorHead';
@@ -49,15 +49,6 @@ export function createLifeStreetFigureSuite(): TestSuite {
         assert.equals('front', pickFigureAt(10, 150, [back, front])?.id);
         assert.equals('back', pickFigureAt(0, 290, [back, front])?.id);
         assert.equals(null, pickFigureAt(500, 100, [back, front]));
-    });
-
-    suite.test('頭像欄：放得下全列；放不下時每頁留一格，翻完每個人都看得到', () => {
-        const all = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
-        assert.equals(0, avatarColumnPage(all, 7, 0).rest);
-        const seen = new Set<string>();
-        for (let p = 0; p < 3; p++) avatarColumnPage(all, 4, p).items.forEach((x) => seen.add(x));
-        assert.equals(7, seen.size);
-        assert.equals('a', avatarColumnPage(all, 4, 3).items[0]);
     });
 
     suite.test('頭像欄用方形立繪頭像優先', () => {

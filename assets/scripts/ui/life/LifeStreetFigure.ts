@@ -63,14 +63,3 @@ export function pickFigureAt<T extends { x: number; y: number; h: number }>(px: 
     }
     return best;
 }
-
-/** 頭像欄一頁放不下時的分頁：最後一格留給「看下一批」 */
-export function avatarColumnPage<T>(items: readonly T[], capacity: number, page: number): { items: T[]; rest: number } {
-    if (capacity <= 0) return { items: [], rest: items.length };
-    if (items.length <= capacity) return { items: items.slice(), rest: 0 };
-    const per = Math.max(1, capacity - 1);
-    const pages = Math.ceil(items.length / per);
-    const start = (((page % pages) + pages) % pages) * per;
-    const shown = items.slice(start, start + per);
-    return { items: shown, rest: items.length - shown.length };
-}
