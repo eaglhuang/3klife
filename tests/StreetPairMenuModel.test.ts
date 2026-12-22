@@ -18,15 +18,21 @@ export function createStreetPairMenuModelSuite(): TestSuite {
         assert.equals('stranger', relationKindOf(69));
     });
 
-    suite.test('門檻：rival 邊界 20 含在內，21 不是（不用負值）', () => {
-        assert.equals('rival', relationKindOf(20));
-        assert.equals('rival', relationKindOf(0));
-        assert.equals('stranger', relationKindOf(21));
+    suite.test('門檻：rival 邊界 -20 含在內，-19 不是；好感 0＝普通', () => {
+        assert.equals('rival', relationKindOf(-20));
+        assert.equals('rival', relationKindOf(-100));
+        assert.equals('stranger', relationKindOf(-19));
+        assert.equals('stranger', relationKindOf(0));
     });
 
-    suite.test('門檻：預設 70／20，rival 不為負', () => {
+    suite.test('好感預設 0 的新武將是普通關係，選單有聊天', () => {
+        assert.equals('stranger', relationKindOf(0));
+        assert.isTrue(menuActions(relationKindOf(0)).indexOf('chat') >= 0);
+    });
+
+    suite.test('門檻：預設 70／-20（暫定，待總 PM 最後裁定）', () => {
         assert.equals(70, PAIR_RELATION_DEFAULT_CONFIG.friendThreshold);
-        assert.equals(20, PAIR_RELATION_DEFAULT_CONFIG.rivalThreshold);
+        assert.equals(-20, PAIR_RELATION_DEFAULT_CONFIG.rivalThreshold);
     });
 
     suite.test('門檻：可注入自訂 cfg', () => {

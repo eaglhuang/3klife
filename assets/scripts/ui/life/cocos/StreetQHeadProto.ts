@@ -512,6 +512,17 @@ export class StreetQHeadProto extends Component {
         set('StreetBtnLeft', -this.w / 2 + 14, -this.h / 2 + 120);
         set('StreetBtnRight', this.w / 2 - 94, -this.h / 2 + 120);
         this.hintBox.setPosition(-320, -this.h / 2 + 18, 0);
+        this.layoutNeedPanel();
+        this.layoutPairMenu();
+    }
+
+    /** 需求面板：依畫面尺寸算版面，底欄上方留白（彈窗高 320＝半高 160） */
+    private layoutNeedPanel(): void {
+        this.needPanel?.layout(this.w, this.h, 0, 160, Math.round(this.h * 0.2));
+    }
+
+    private layoutPairMenu(): void {
+        this.pairMenu?.layout(this.w, this.h, Math.round(this.h * 0.2));
     }
 
     private onTap(e: EventTouch): void {
@@ -902,7 +913,7 @@ export class StreetQHeadProto extends Component {
         placeBox(close, 230, 130, 56, 56);
         close.getComponent(UITransform)!.setAnchorPoint(0.5, 0.5);
         this.needPanel = new StreetNeedPanelView(panel, this.needCfg, (k) => this.t(k));
-        this.needPanel.node.setPosition(0, -160 - 54 - 4, 0);
+        this.layoutNeedPanel();
     }
 
     /** 缺譯時回退到中文備援（讀取端不顯示 key） */
@@ -993,6 +1004,7 @@ export class StreetQHeadProto extends Component {
 
     private buildPairMenu(): void {
         this.pairMenu = new StreetPairMenuView(this.node, (act) => this.pairPick(act), () => this.closePairMenu(), () => this.openBondPanel());
+        this.layoutPairMenu();
     }
 
     private openPairMenuById(aId: string, bId: string): void {

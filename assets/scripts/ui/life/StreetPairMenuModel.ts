@@ -9,13 +9,13 @@ export type PairRelationKind = 'stranger' | 'friend' | 'rival';
 export interface PairRelationConfig {
     /** 好感 >= 此值 → friend（知己） */
     friendThreshold: number;
-    /** 好感 <= 此值 → rival（宿敵）；總 PM 裁定不用負值 */
+    /** 好感 <= 此值 → rival（宿敵）；暫定 -20（好感預設 0、範圍到 -100；待總 PM 最後裁定，可回退） */
     rivalThreshold: number;
 }
 
 export const PAIR_RELATION_DEFAULT_CONFIG: Readonly<PairRelationConfig> = Object.freeze({
     friendThreshold: 70,
-    rivalThreshold: 20,
+    rivalThreshold: -20,
 });
 
 export interface PairMenuContext {
