@@ -148,14 +148,27 @@ export function createLifeSkillPlayGroup3Suite(): TestSuite {
         assert.isTrue(r.outcome !== 'success' && r.bonusRatio > 0, '失敗也有小收穫');
     });
 
-    suite.test('養蜂：沒有蜜格亂伸手會驚動蜂群；取蜜後要再燻；一直燻不放不能過關', () => {
+    suite.test('撐船：不看畫面亂拖，過關不到兩成', () => {
+        const rng = makeRng('ferry-spam');
+        let pass = 0;
+        for (let k = 0; k < 300; k++) {
+            const inst = mk('ferrying', `ferry-spam-${k}`);
+            for (let n = 0; n < 2100 && !inst.finished(); n++) {
+                if (n % 15 === 0) inst.drag!('river', { phase: 'end', x: 0.5, y: 0.5, startX: 0.5, startY: 0.5, dx: rng() * 0.8 - 0.4, dy: rng() * 0.8 - 0.4 });
+                inst.tick(0.02);
+            }
+            if (inst.result()?.outcome !== 'fail') pass += 1;
+        }
+        assert.isTrue(pass <= 60, `亂拖 300 局過關 ${pass} 局`);
+    });
+
+    suite.test('養蜂：沒有蜜格亂伸手會被叮；取蜜後要再燻；一直燻不放不能過關', () => {
         const calm = (i: SkillPlayInstance): number => part(i, 'calm')!.value!;
         const early = mk('beekeeping', 'early');
-        const before = calm(early);
         early.press('harvest', true);
-        assert.isTrue(calm(early) < before, '沒有蜜格時伸手：安靜度下降');
+        assert.equals('1', early.view().statusArgs[2], '沒有蜜格時伸手：被叮一次');
         const inst = mk('beekeeping', 'take');
-        for (let k = 0; k < 2000 && !(part(inst, 'comb')!.visible && calm(inst) >= 0.6); k++) { inst.press('smoke', calm(inst) < 0.8); inst.tick(0.02); }
+        for (let k = 0; k < 2000 && !(part(inst, 'comb')!.visible && calm(inst) >= 0.6); k++) { inst.press('smoke', calm(inst) < 0.68); inst.tick(0.02); }
         const ready = calm(inst);
         inst.press('harvest', true);
         assert.equals('1', inst.view().statusArgs[0], '取到一格蜜');
@@ -193,6 +206,25 @@ export function createLifeSkillPlayGroup3Suite(): TestSuite {
             const inst = mk('foraging', `fg-spam-${k}`);
             for (let n = 0; n < 4000 && !inst.finished(); n++) {
                 if (n % 15 === 0) inst.press(`patch${Math.floor(rng() * 6)}`, true);
+                inst.tick(0.02);
+            }
+            if (inst.result()?.outcome !== 'fail') pass += 1;
+        }
+        assert.isTrue(pass <= 60, `亂點 300 局過關 ${pass} 局`);
+    });
+
+    suite.test('養蜂：不看畫面亂點（按住放開隨機切換），過關不到兩成', () => {
+        const rng = makeRng('bee-spam');
+        const cs = findSkillPlay('beekeeping')!.def.controls;
+        let pass = 0;
+        for (let k = 0; k < 300; k++) {
+            const inst = mk('beekeeping', `bee-spam-${k}`);
+            const held: Record<string, boolean> = {};
+            for (let n = 0; n < 3000 && !inst.finished(); n++) {
+                if (n % 40 === 0) {
+                    const c = cs[Math.floor(rng() * cs.length)];
+                    if (c.kind === 'hold') { held[c.id] = !held[c.id]; inst.press(c.id, held[c.id]); } else { inst.press(c.id, true); inst.press(c.id, false); }
+                }
                 inst.tick(0.02);
             }
             if (inst.result()?.outcome !== 'fail') pass += 1;

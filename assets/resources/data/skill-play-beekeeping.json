@@ -1,5 +1,7 @@
 {
   "harvestCalmCost": 0.3,
-  "emptyHarvestCalmCost": 0.2,
-  "overSmokeCalm": 0.9
+  "overSmokeCalm": 0.73,
+  "combLife": 1.7,
+  "temperGentle": 0.07,
+  "temperWild": 0.14
 }
