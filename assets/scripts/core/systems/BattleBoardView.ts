@@ -130,3 +130,43 @@ export function boardViewTextureUv(t: BoardViewTransform, x: number, y: number):
     const [tx, ty, ox, oy] = t.tilingOffset;
     return { u: x * tx + ox, v: y * ty + oy };
 }
+
+// ─── 寬視窗底圖對齊（戰場底圖 BGMesh 與棋盤同一座標系）────────────────────────
+
+/** 底圖設計長寬比 16:9（BGMesh 的 Quad 寬高由此推得）。 */
+export const BG_DESIGN_ASPECT = 16 / 9;
+
+/**
+ * 寬視窗係數 k = max(1, 視窗長寬比 / 16:9)；窄於或等於 16:9 時為 1。
+ *
+ * 為何不放大底圖：舊做法把底圖整張等比放大以蓋住寬視窗，但 3D 棋盤（Main Camera）不會跟著放大，
+ * 兩者比例失配，格線就對不上底圖磚線（寬視窗錯位）。
+ * 新做法：底圖高度仍是可視高（不放大），水平多出的部分靠 tiling 補償 + 鏡射重複補滿，
+ * 使畫面中央 16:9 區域的取樣與 k=1 完全相同。
+ */
+export function computeBackgroundWideFactor(screenAspect: number): number {
+    if (!(Number.isFinite(screenAspect) && screenAspect > 0)) return 1;
+    return Math.max(1, screenAspect / BG_DESIGN_ASPECT);
+}
+
+/** BGMesh Quad 縮放 [x, y, z]：高度恆為可視高 2（orthoHeight=1），y 取負號翻轉 UV；寬度 = 2*16/9*k。 */
+export function computeBackgroundMeshScale(k: number): [number, number, number] {
+    return [2 * BG_DESIGN_ASPECT * k, -2, 1];
+}
+
+/**
+ * 底圖材質 tilingOffset：先取棋盤變換（恆等為 [1,1,0,0]），再套寬視窗係數 k 的水平補償。
+ * 公式：[tx*k, ty, ox + tx*(1-k)/2, oy]；k=1 時與棋盤變換完全相同。
+ */
+export function computeBackgroundTilingOffset(
+    t: BoardViewTransform | null,
+    k: number,
+): [number, number, number, number] {
+    const [tx, ty, ox, oy] = t ? t.tilingOffset : [1, 1, 0, 0];
+    return [tx * k, ty, ox + tx * (1 - k) / 2, oy];
+}
+
+/** 底圖貼圖是否需要 MIRRORED_REPEAT：寬視窗露出的水平邊，或棋盤變換露出的邊；否則維持 REPEAT。 */
+export function backgroundNeedsMirror(t: BoardViewTransform | null, k: number): boolean {
+    return k > 1 || (t !== null && !t.identity);
+}

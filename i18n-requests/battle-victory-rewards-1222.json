@@ -1,0 +1,19 @@
+{
+  "task": "battle-victory-rewards-1222",
+  "requests": [
+    {
+      "key": "ui.result.victory.exp.career",
+      "zhTW": "功業 {n}",
+      "screen": "battle-result",
+      "maxWidth": 8,
+      "note": "勝利結算武將列：目前的生平功業（EP，0～100）。"
+    },
+    {
+      "key": "ui.result.victory.exp.career_gain",
+      "zhTW": "功業 +{n}",
+      "screen": "battle-result",
+      "maxWidth": 8,
+      "note": "勝利結算武將列：這場實際增加的生平功業，取代原本沒有存檔的「+N 經驗」。"
+    }
+  ]
+}

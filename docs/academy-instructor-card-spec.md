@@ -88,10 +88,10 @@
 
 ## 9. 未決事項
 
-1. 編組時同一 `personId` 的多張卡能否同時上場（例：趙雲 R 與趙雲 SSR）：未決，待PM／使用者定。
+1. ~~編組時同一 `personId` 的多張卡能否同時上場~~：已裁定**不能**（見 §11）。
 2. 9 張名士類（無對應武將）的美術：沿用剪影或另畫（`#5208` 的 `instructor-card-art-map.json` 處理）。
 3. 紅顏池與教官池是否合併：本 PR 僅以 `pools` 標記，不改現有卡池行為。
-4. 碎片用途（兌換／突破素材）尚未定。
+4. ~~碎片用途~~：已裁定只用來補教官升星，不能換 SSR（見 §11）。
 
 ## 10. 後續小 PR 拆分建議與依賴
 
@@ -105,3 +105,17 @@
 | 6 | 付費畫面：靈玉購買抽數（只買抽數） | 2、3、PM 定價 |
 | 7 | 舊讀取者逐步改吃統一 id（academy／mentor 載入處呼叫別名層） | 1 |
 | 8 | 編組畫面與羈絆圈（6 張牌組） | 7 |
+
+## 11. 已裁定事項（PROG-2-12618）
+
+1. **同一 personId 的兩張卡不能同時編組**（例：趙雲 R 與趙雲 SSR 只能上一張；紅顏卡與教官卡同人也算同一人）。純函式 `findDuplicatePersonIds(cardIds, cards)`、`canAddToFormation(formation, candidateId, cards)` 在 `InstructorFormation.ts`，編組畫面與存檔驗證都用它。
+2. **機率 SSR 3%／SR 17%／R 80%、滿星重複轉碎片 SSR 30／SR 15／R 5 為 PM 暫定值**，改數字只動 `instructor-gacha-rules.json`。
+3. **碎片只用來補教官升星，不能換 SSR。**
+4. **一抽靈玉 150 仍是占位，待使用者定價**；機率說明頁不顯示靈玉價格。
+5. **personId 一致**：同一人在教官卡與紅顏卡必須同一個 personId，且對得到武將的就必須是 `generals.json` 的 id（甄姬 `zhen-ji`、蔡琰 `cai-yan`、黃月英 `huang-yue-ying`）。只有 9 張名士卡（`sima_hui` 等）沒有對應武將。紅顏池的舊 slug（`zhen-mi`、`cai-wenji`、`huang-yueying`）只留在別名表，不再當 personId。cardId 與稀有度不變。
+
+## 12. 機率說明頁（PROG-2-12618）
+
+- 入口：轉蛋畫面（gacha-ds3，玩家實際看到的那套；`gacha-main`、`gacha-screen`、`gacha-preview-main` 為舊版不使用）教官池（`mentor-pool`）的「機率」鈕，位置由執行期量測空位決定，找不到空位就不顯示。
+- 內容：`buildInstructorRatePage(rules, pool, pullsSinceTop, textOf)`，全部數字來自 `getPublicRateView` 與 `instructor-gacha-rules.json`；註明公布的是基礎機率、不含天井。
+- **旗標預設關**（`instructorRatePageEnabled`，網址 `?instructorRatePage=1` 才開）：線上教官池（`POOL_SUPPORT`）目前仍是 UP 池，SSR 軟 50 硬 90、SR 硬 10、只收教官券、抽到的是 25 張學府支援卡、重複走傳承 +1／學分，**還不是本規格的規則**。等 §10 第 3 項抽卡服務接上新規則後，才把預設改為開。

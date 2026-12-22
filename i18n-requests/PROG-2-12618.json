@@ -1,0 +1,54 @@
+{
+  "task": "PROG-2-12618",
+  "requests": [
+    {
+      "key": "instructor.gacha.rates.entry",
+      "zhTW": "機率",
+      "screen": "instructor-gacha-rates",
+      "maxWidth": 4,
+      "note": "教官池畫面入口鈕字樣。"
+    },
+    {
+      "key": "instructor.gacha.rates.summary",
+      "zhTW": "教官池機率與規則",
+      "screen": "instructor-gacha-rates",
+      "maxWidth": 12,
+      "note": "機率說明窗的說明列。"
+    },
+    {
+      "key": "instructor.gacha.rates.basis",
+      "zhTW": "公布的是基礎機率，不含天井",
+      "screen": "instructor-gacha-rates",
+      "maxWidth": 16,
+      "note": "機率說明窗第一列；強調公布值不含天井。"
+    },
+    {
+      "key": "instructor.gacha.rates.percard",
+      "zhTW": "池內 {0} 張，每張 {1}",
+      "screen": "instructor-gacha-rates",
+      "maxWidth": 16,
+      "note": "某稀有度的卡數與單張機率；{0} 張數，{1} 百分比。"
+    },
+    {
+      "key": "instructor.gacha.pity.remain",
+      "zhTW": "目前還差 {0} 抽",
+      "screen": "instructor-gacha-rates",
+      "maxWidth": 10,
+      "note": "天井剩餘抽數；{0} 為數字。"
+    },
+    {
+      "key": "instructor.gacha.shard.rule",
+      "zhTW": "滿星重複：SSR {0}、SR {1}、R {2} 碎片",
+      "screen": "instructor-gacha-rates",
+      "maxWidth": 24,
+      "note": "滿星重複轉碎片數量；{0}{1}{2} 依序 SSR／SR／R。"
+    },
+    {
+      "key": "instructor.gacha.shard.use",
+      "zhTW": "碎片只用來補教官升星，不能換 SSR",
+      "screen": "instructor-gacha-rates",
+      "maxWidth": 20,
+      "note": "碎片用途說明。"
+    }
+  ]
+}
