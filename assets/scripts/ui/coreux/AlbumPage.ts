@@ -41,7 +41,7 @@ export class AlbumPage {
         this._page = new UxPage(parent, 'InstructorAlbumPage', ({ width, height, insets }) => this._flow.draw(width, height, insets), (action) => this.act(action));
         this.node = this._page.node;
         // 滾輪捲動：一格滾輪＝一列；觸控用換頁鈕
-        this.node.on(Node.EventType.MOUSE_WHEEL, (event: { getScrollY(): number }) => {
+        this.node.on('mouse-wheel', (event: { getScrollY(): number }) => {
             const dy = event.getScrollY();
             if (dy !== 0 && this._flow.act(`scroll:${dy < 0 ? 1 : -1}`) === 'render') this._page.render();
         });
