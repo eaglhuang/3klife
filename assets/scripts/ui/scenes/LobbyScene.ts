@@ -9077,7 +9077,7 @@ export class LobbyScene extends Component {
         const lobbyMainController = this._createLobbyMainController();
         const generalListController = this._createGeneralListController();
         const generalDetailController = this._createGeneralDetailController();
-        const shopMainController = this._createPreviewScreenController(this._shop.shopMainHost, 'shop-main-screen', () => {
+        const shopMainController = this._createPreviewScreenController(this._shop.shopMainHost, this._shop.shopScreenId, () => {
             this._shop.openShopMain();
             this._refreshShopMain();
         });
