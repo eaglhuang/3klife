@@ -1,20 +1,21 @@
 /**
  * LifeStreetSpread — 橫式大街的全身小人站位（純函式，不依賴 cc）
  *
- * 只排「站在大街上」的人（呼叫端先過濾掉店裡的人），同時站 4～6 位：近處、遠處各半，左中右平均分散。
- * 左側讓開頭像欄（用 rosterRailLayout 算），右下讓開按鈕列；左右各留半個身寬。
- * 每人的走動範圍收在自己那一格內，走動也不會又擠回左邊。直式不走這裡（沿用 spreadStreetPeople）。
+ * 只排「站在大街上」的人（呼叫端先過濾掉店裡的人），最多 6 位：近處、遠處交錯。
+ * 第一位貼左邊界（頭像欄右緣＋半個身寬）、最後一位貼右邊界，其餘在兩端之間等距排列，
+ * 所以左右兩端一定有人（人數 ≥ 2 時）。左端的人只在左側四分之一內走動、右端的人只在右側四分之一內走動。
+ * 左側讓開頭像欄（用 rosterRailLayout 算），右下讓開按鈕列。直式不走這裡（沿用 spreadStreetPeople）。
  */
 import type { Rect } from './LifeStreetModel';
-import { streetBodyWidth } from './LifeStreetFigure';
+import { streetBodyWidth, streetFigureHeight } from './LifeStreetFigure';
 import { LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP } from './LifeStreetPortrait';
 import { ROSTER_RAIL_MAX, rosterRailLayout } from './LifeVenueRosterRail';
 import { uiUnitH } from './LifePortraitLayout';
 
-/** 右下按鈕列（與 LifeProtoScene.layoutPlayerButtons 橫式同一組比例） */
 /** 橫式大街最多同時站幾位全身小人（超過的改列頭像欄） */
 export const LANDSCAPE_STREET_FIGURE_MAX = 6;
 
+/** 右下按鈕列（與 LifeProtoScene.layoutPlayerButtons 橫式同一組比例） */
 const BTN_REL = [0.17, 0.1, 0.105] as const;
 const BTN_RIGHT_MARGIN = 0.015;
 const BTN_GAP = 0.013;
@@ -25,6 +26,11 @@ const NEAR_FRAC = 0.12;
 const FAR_FRAC = 0.88;
 
 export interface StreetSpot { x: number; y: number; yard: Rect }
+
+/** 點選半寬＝身高 × 0.36（同 LifeStreetFigure.pickFigureAt） */
+const TAP_HALF_FRAC = 0.36;
+/** 「左端／右端」＝離畫面中心超過街寬的這個比例（四分之一）以外的範圍 */
+export const LANDSCAPE_END_FRAC = 0.25;
 
 /** 橫式站位可用範圍（畫面中心為原點、y 向上） */
 export interface LandscapeSpreadBounds {
@@ -46,8 +52,8 @@ export function landscapeSpreadBounds(W: number, H: number): LandscapeSpreadBoun
     const sumW = BTN_REL.reduce((s, r) => s + r * W, 0);
     const btnLeft = W / 2 - BTN_RIGHT_MARGIN * W - sumW - (BTN_REL.length - 1) * BTN_GAP * W;
     const button: Rect = { x: btnLeft, y: -H / 2 + BTN_BOTTOM * H, w: sumW + (BTN_REL.length - 1) * BTN_GAP * W, h: bh };
-    // 身寬取走動帶最近處（最大）的一半：左右各留半個身寬
-    const halfBody = streetBodyWidth(H, false, ground.y) / 2;
+    // 左右各留「點選半寬」：與 pickFigureAt 的點選範圍同一比例（0.36 × 身高），點得到的範圍也不會被頭像欄蓋住
+    const halfBody = TAP_HALF_FRAC * streetFigureHeight(H, false, ground.y);
     let xMax = W / 2 - halfBody;
     // 按鈕列若高過走動帶底緣，身體會跟它重疊，這時站位右緣也要讓開按鈕列
     if (button.y + button.h > ground.y) xMax = Math.min(xMax, button.x - halfBody);
@@ -55,8 +61,8 @@ export function landscapeSpreadBounds(W: number, H: number): LandscapeSpreadBoun
 }
 
 /**
- * 橫式大街站位：ids 依字母序排（同一批人每次結果一樣），第 i 位在第 i 格的中央，
- * 偶數位在近處、奇數位在遠處。每人的走動範圍是自己那一格扣掉身寬，不會碰到鄰居。
+ * 橫式大街站位：ids 依字母序排（同一批人每次結果一樣），第一位在左端、最後一位在右端、中間等距，
+ * 偶數位在近處、奇數位在遠處。每人的走動範圍與鄰居之間讓出一個身寬，不會碰到鄰居。
  */
 export function spreadLandscapeFigures(ids: readonly string[], W: number, H: number): Record<string, StreetSpot> {
     const out: Record<string, StreetSpot> = {};
@@ -65,16 +71,26 @@ export function spreadLandscapeFigures(ids: readonly string[], W: number, H: num
     const g = b.ground;
     // 超過上限的人不排進來（呼叫端改列頭像欄）；依 id 排序，結果固定
     const sorted = ids.slice().sort((a, c) => (a < c ? -1 : a > c ? 1 : 0)).slice(0, LANDSCAPE_STREET_FIGURE_MAX);
-    const slotW = Math.max(0, b.xMax - b.xMin) / sorted.length;
+    const n = sorted.length;
+    // 站位 x：第一位在左邊界、最後一位在右邊界，中間等距（n=1 放中央）
+    const xs = sorted.map((_, i) => (n === 1 ? (b.xMin + b.xMax) / 2 : b.xMin + ((b.xMax - b.xMin) * i) / (n - 1)));
+    // 身寬取最寬值（腳在走動帶最低處）：相鄰兩人的走動段之間讓出一個身寬，身體不會疊到
+    const bw = streetBodyWidth(H, false, g.y);
+    const endX = W * LANDSCAPE_END_FRAC;
     sorted.forEach((id, i) => {
-        const x = b.xMin + slotW * (i + 0.5);
+        const x = xs[i];
         const y = g.y + g.h * (i % 2 === 0 ? NEAR_FRAC : FAR_FRAC);
         const band = g.h * 0.1;
         const y0 = Math.max(g.y, y - band);
         const top = Math.min(g.y + g.h, y + band);
-        // 走動範圍收在自己那一格內（身體最寬時是腳在最低處）
-        const half = Math.max(0, slotW / 2 - streetBodyWidth(H, false, y0) / 2);
-        out[id] = { x, y, yard: { x: x - half, y: y0, w: half * 2, h: top - y0 } };
+        // 走動段（左右界）：中間人＝與鄰居中點各退半個身寬；左端只在左四分之一、右端只在右四分之一
+        let lo = i === 0 ? b.xMin : (xs[i - 1] + x) / 2 + bw / 2;
+        let hi = i === n - 1 ? b.xMax : (x + xs[i + 1]) / 2 - bw / 2;
+        if (n > 1 && i === 0) hi = Math.max(x, Math.min(hi, -endX));
+        if (n > 1 && i === n - 1) lo = Math.min(x, Math.max(lo, endX));
+        lo = Math.min(lo, x);
+        hi = Math.max(hi, x);
+        out[id] = { x, y, yard: { x: lo, y: y0, w: hi - lo, h: top - y0 } };
     });
     return out;
 }

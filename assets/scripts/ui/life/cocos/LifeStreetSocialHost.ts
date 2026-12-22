@@ -15,7 +15,7 @@ import { isLifeBondsEnabled } from '../../../core/life/LifeBonds';
 import type { FriendshipActionSkipReason } from '../../../core/systems/FriendshipActionEngine';
 import { STREET_LINE_BUBBLE_EVENT } from '../StreetBubbleEvents';
 import type { StreetLineBubblePayload } from '../StreetBubbleEvents';
-import { PAIR_ACTION_FRIENDSHIP_ID, PAIR_ACTION_ICON, menuActions, relationKindOf } from '../StreetPairMenuModel';
+import { PAIR_ACTION_FRIENDSHIP_ID, PAIR_ACTION_ICON, menuActions, pairPickFriendshipId, relationKindOf } from '../StreetPairMenuModel';
 import type { PairAction } from '../StreetPairMenuModel';
 import { DEFAULT_STREET_NEED, StreetNeedBook } from '../StreetNeedBook';
 import {
@@ -169,10 +169,14 @@ export class LifeStreetSocialHost {
     private pairPick(act: PairAction): void {
         const pair = this.pair;
         const s = this.session();
-        const id = PAIR_ACTION_FRIENDSHIP_ID[act];
         this.closePairMenu();
-        if (!pair || !s || !id) return;
-        const r = s.applyFriendshipAction(id, this.o.realIdOf(pair[0]), this.o.realIdOf(pair[1]));
+        if (!pair || !s || !PAIR_ACTION_FRIENDSHIP_ID[act]) return;
+        const aReal = this.o.realIdOf(pair[0]);
+        const bReal = this.o.realIdOf(pair[1]);
+        const id = pairPickFriendshipId(act, relationKindOf(s.pairAffinity(aReal, bReal)));
+        // 不套用好感（宿敵鬥嘴）：只給演出圖示，不顯示數值
+        if (!id) { this.showHeadBubble(pair[0], PAIR_ACTION_ICON[act]); return; }
+        const r = s.applyFriendshipAction(id, aReal, bReal);
         if (!r.applied) { this.showHeadBubble(pair[0], this.blockedText(r.reason)); return; }
         if (s.hasSaveService) void s.save().catch(() => undefined);
         const sign = r.delta > 0 ? '+' : '';
