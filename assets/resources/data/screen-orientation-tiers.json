@@ -42,6 +42,8 @@
     "SpiritCardDetailHost": "scalable",
     "UltimateCodexHost": "scalable",
     "ClanShrineHost": "portrait",
+    "SpiritFamilyOverviewHost": "portrait",
+    "BloodlineMirrorLoadingHost": "portrait",
     "HonorWallHost": "portrait",
     "WishAltarHost": "portrait",
     "WarehouseHost": "scalable",
