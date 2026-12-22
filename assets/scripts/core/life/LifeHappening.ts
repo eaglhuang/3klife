@@ -18,7 +18,9 @@ export type LifeHappeningKind =
     // 花私房錢：請客、亂買、被騙（花掉的金放 effects.gold，負數）
     | 'treat' | 'splurge' | 'scammed'
     // 主公插手兩人吵架：extra.choice＝stop（勸架）／watch（看戲）／fan（搧風點火）
-    | 'lord_step_in';
+    | 'lord_step_in'
+    // 告白、絕交（小劇場）；不聽主公指令
+    | 'confess' | 'break_up' | 'refuse_order';
 
 /** 結果：順利／搞砸／被拒絕／不分勝負 */
 export type LifeHappeningOutcome = 'success' | 'fail' | 'refused' | 'even';
