@@ -1,0 +1,24 @@
+{
+  "task": "PROG-2-12508-ougi",
+  "note": "Translator-ready zh-CN/en/ja texts for PROG-2-12508-ougi.json. zhTW stays in the request file.",
+  "translations": {
+    "zh-CN": {
+      "ui.academy.finalalloc.ougi.new": "获得新奥义：{name}",
+      "ui.academy.finalalloc.ougi.level_up": "奥义 {name} 升到 {level} 级",
+      "ui.academy.finalalloc.ougi.max_level": "奥义 {name} 已满级",
+      "ui.academy.finalalloc.ougi.no_exclusive": "这位学生没有可送的专属奥义"
+    },
+    "en": {
+      "ui.academy.finalalloc.ougi.new": "New ougi acquired: {name}",
+      "ui.academy.finalalloc.ougi.level_up": "{name} upgraded to Lv {level}",
+      "ui.academy.finalalloc.ougi.max_level": "{name} is at max level",
+      "ui.academy.finalalloc.ougi.no_exclusive": "This student has no exclusive ougi to grant"
+    },
+    "ja": {
+      "ui.academy.finalalloc.ougi.new": "新しい奥義を獲得：{name}",
+      "ui.academy.finalalloc.ougi.level_up": "奥義「{name}」がLv {level}に上昇",
+      "ui.academy.finalalloc.ougi.max_level": "奥義「{name}」は最大レベルです",
+      "ui.academy.finalalloc.ougi.no_exclusive": "この生徒には与えられる専用奥義がありません"
+    }
+  }
+}
