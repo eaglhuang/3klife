@@ -2,8 +2,554 @@
   "schemaVersion": 1,
   "pullRequest": 5204,
   "base": "integration/v13",
-  "generatedFrom": "PR changed PNG paths",
+  "generatedFrom": "PR changed PNG paths plus missing PNGs migrated from Codex art branches",
   "entries": [
+    {
+      "character": "鮑三娘",
+      "set": "Q版全身",
+      "path": "artwork/temp/2026-12-21-bao-san-niang-four-piece/bao_san_niang__鮑三娘__chibi_full_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "鮑三娘",
+      "set": "劇情半身",
+      "path": "artwork/temp/2026-12-21-bao-san-niang-four-piece/bao_san_niang__鮑三娘__story_halfbody_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "步練師",
+      "set": "Q版全身",
+      "path": "artwork/temp/2026-12-21-bu-lian-shi-four-piece/bu_lian_shi__步練師__chibi_full_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "步練師",
+      "set": "劇情半身",
+      "path": "artwork/temp/2026-12-21-bu-lian-shi-four-piece/bu_lian_shi__步練師__story_halfbody_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "蔡文姬",
+      "set": "Q版全身",
+      "path": "artwork/temp/2026-12-21-cai-wenji-four-piece/cai_wenji__蔡文姬__chibi_full_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "蔡文姬",
+      "set": "劇情半身",
+      "path": "artwork/temp/2026-12-21-cai-wenji-four-piece/cai_wenji__蔡文姬__story_halfbody_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "曹華",
+      "set": "Q版全身",
+      "path": "artwork/temp/2026-12-21-cao-hua-four-piece/cao_hua__曹華__chibi_full_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "曹華",
+      "set": "劇情半身",
+      "path": "artwork/temp/2026-12-21-cao-hua-four-piece/cao_hua__曹華__story_halfbody_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "曹節",
+      "set": "Q版全身",
+      "path": "artwork/temp/2026-12-21-cao-jie-four-piece/cao_jie__曹節__chibi_full_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "曹節",
+      "set": "劇情半身",
+      "path": "artwork/temp/2026-12-21-cao-jie-four-piece/cao_jie__曹節__story_halfbody_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "大喬",
+      "set": "頭像",
+      "path": "artwork/temp/2026-12-21-da-qiao-four-piece/da_qiao__大喬__avatar_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "大喬",
+      "set": "Q版全身",
+      "path": "artwork/temp/2026-12-21-da-qiao-four-piece/da_qiao__大喬__chibi_full_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "大喬",
+      "set": "劇情半身",
+      "path": "artwork/temp/2026-12-21-da-qiao-four-piece/da_qiao__大喬__story_halfbody_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "董白",
+      "set": "Q版全身",
+      "path": "artwork/temp/2026-12-21-dong-bai-four-piece/dong_bai__董白__chibi_full_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "董白",
+      "set": "劇情半身",
+      "path": "artwork/temp/2026-12-21-dong-bai-four-piece/dong_bai__董白__story_halfbody_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "杜氏",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-21-du-shi/du_shi__杜氏__standing_candidate_0003.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "樊氏",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-21-fan-shi-four-piece/fan_shi__樊氏__standing_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "伏皇后",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-21-fu-huanghou-four-piece/fu_huanghou__伏皇后__standing_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "關銀屏",
+      "set": "頭像",
+      "path": "artwork/temp/2026-12-21-guan-yin-ping-four-piece/guan_yin_ping__關銀屏__avatar_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "關銀屏",
+      "set": "Q版全身",
+      "path": "artwork/temp/2026-12-21-guan-yin-ping-four-piece/guan_yin_ping__關銀屏__chibi_full_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "關銀屏",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-21-guan-yin-ping-four-piece/guan_yin_ping__關銀屏__standing_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "關銀屏",
+      "set": "劇情半身",
+      "path": "artwork/temp/2026-12-21-guan-yin-ping-four-piece/guan_yin_ping__關銀屏__story_halfbody_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "郭女王",
+      "set": "Q版全身",
+      "path": "artwork/temp/2026-12-21-guo-nu-wang-four-piece/guo_nu_wang__郭女王__chibi_full_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "郭女王",
+      "set": "劇情半身",
+      "path": "artwork/temp/2026-12-21-guo-nu-wang-four-piece/guo_nu_wang__郭女王__story_halfbody_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "郭女王",
+      "set": "劇情半身",
+      "path": "artwork/temp/2026-12-21-guo-nu-wang-four-piece/guo_nu_wang__郭女王__story_halfbody_candidate_0002.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "潘淑",
+      "set": "Q版全身",
+      "path": "artwork/temp/2026-12-21-high-rarity-female-mothers/pan-shu/delivery-four-piece-0001/pan_shu__潘淑__chibi_full_candidate_0003.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "潘淑",
+      "set": "頭像",
+      "path": "artwork/temp/2026-12-21-high-rarity-female-mothers/pan-shu/pan_shu__潘淑__avatar_candidate_0004.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "潘淑",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-21-high-rarity-female-mothers/pan-shu/pan_shu__潘淑__standing_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "潘淑",
+      "set": "劇情半身",
+      "path": "artwork/temp/2026-12-21-high-rarity-female-mothers/pan-shu/pan_shu__潘淑__story_halfbody_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "薛靈芸",
+      "set": "頭像",
+      "path": "artwork/temp/2026-12-21-high-rarity-female-mothers/xue-ling-yun/xue_lingyun__薛靈芸__avatar_candidate_0002.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "薛靈芸",
+      "set": "Q版全身",
+      "path": "artwork/temp/2026-12-21-high-rarity-female-mothers/xue-ling-yun/xue_lingyun__薛靈芸__chibi_full_candidate_0002.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "薛靈芸",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-21-high-rarity-female-mothers/xue-ling-yun/xue_lingyun__薛靈芸__standing_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "薛靈芸",
+      "set": "劇情半身",
+      "path": "artwork/temp/2026-12-21-high-rarity-female-mothers/xue-ling-yun/xue_lingyun__薛靈芸__story_halfbody_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "來鶯兒",
+      "set": "頭像",
+      "path": "artwork/temp/2026-12-21-lai-ying-er-four-piece/lai_ying_er__來鶯兒__avatar_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "來鶯兒",
+      "set": "Q版全身",
+      "path": "artwork/temp/2026-12-21-lai-ying-er-four-piece/lai_ying_er__來鶯兒__chibi_full_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "來鶯兒",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-21-lai-ying-er-four-piece/lai_ying_er__來鶯兒__standing_candidate_0002.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "來鶯兒",
+      "set": "劇情半身",
+      "path": "artwork/temp/2026-12-21-lai-ying-er-four-piece/lai_ying_er__來鶯兒__story_halfbody_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "孫魯班",
+      "set": "Q版全身",
+      "path": "artwork/temp/2026-12-21-sun-lu-ban-four-piece/sun_lu_ban__孫魯班__chibi_full_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "孫魯班",
+      "set": "Q版全身",
+      "path": "artwork/temp/2026-12-21-sun-lu-ban-four-piece/sun_lu_ban__孫魯班__chibi_full_candidate_0002.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "孫魯班",
+      "set": "劇情半身",
+      "path": "artwork/temp/2026-12-21-sun-lu-ban-four-piece/sun_lu_ban__孫魯班__story_halfbody_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "孫魯班",
+      "set": "劇情半身",
+      "path": "artwork/temp/2026-12-21-sun-lu-ban-four-piece/sun_lu_ban__孫魯班__story_halfbody_candidate_0002.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "孫魯育",
+      "set": "Q版全身",
+      "path": "artwork/temp/2026-12-21-sun-lu-yu-four-piece/sun_lu_yu__孫魯育__chibi_full_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "孫魯育",
+      "set": "Q版全身",
+      "path": "artwork/temp/2026-12-21-sun-lu-yu-four-piece/sun_lu_yu__孫魯育__chibi_full_candidate_0002.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "孫魯育",
+      "set": "小頭像（舊規格候選）",
+      "path": "artwork/temp/2026-12-21-sun-lu-yu-four-piece/sun_lu_yu__孫魯育__small_avatar_candidate_0008.png",
+      "status": "舊規格候選，待PM確認",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "孫魯育",
+      "set": "劇情半身",
+      "path": "artwork/temp/2026-12-21-sun-lu-yu-four-piece/sun_lu_yu__孫魯育__story_halfbody_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "孫魯育",
+      "set": "劇情半身",
+      "path": "artwork/temp/2026-12-21-sun-lu-yu-four-piece/sun_lu_yu__孫魯育__story_halfbody_candidate_0003.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "孫尚香",
+      "set": "頭像",
+      "path": "artwork/temp/2026-12-21-sun-shang-xiang-four-piece/sun_shang_xiang__孫尚香__avatar_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "孫尚香",
+      "set": "Q版全身",
+      "path": "artwork/temp/2026-12-21-sun-shang-xiang-four-piece/sun_shang_xiang__孫尚香__chibi_full_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "孫尚香",
+      "set": "劇情半身",
+      "path": "artwork/temp/2026-12-21-sun-shang-xiang-four-piece/sun_shang_xiang__孫尚香__story_halfbody_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "王異",
+      "set": "頭像",
+      "path": "artwork/temp/2026-12-21-wang-yi-four-piece/wang_yi__王異__avatar_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "王異",
+      "set": "Q版全身",
+      "path": "artwork/temp/2026-12-21-wang-yi-four-piece/wang_yi__王異__chibi_full_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "王異",
+      "set": "劇情半身",
+      "path": "artwork/temp/2026-12-21-wang-yi-four-piece/wang_yi__王異__story_halfbody_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "夏侯令女",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-21-xiahou-ling-nv-four-piece/xiahou_ling_nv__夏侯令女__standing_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "夏侯氏",
+      "set": "頭像",
+      "path": "artwork/temp/2026-12-21-xiahou-shi-four-piece/xiahou_shi__夏侯氏__avatar_candidate_0004.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "夏侯氏",
+      "set": "Q版全身",
+      "path": "artwork/temp/2026-12-21-xiahou-shi-four-piece/xiahou_shi__夏侯氏__chibi_full_candidate_0002.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "夏侯氏",
+      "set": "劇情半身",
+      "path": "artwork/temp/2026-12-21-xiahou-shi-four-piece/xiahou_shi__夏侯氏__story_halfbody_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "辛憲英",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-21-xin-xian-ying-four-piece/xin_xian_ying__辛憲英__standing_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "許允妻",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-21-xu-yun-qi/xu_yun_qi__許允妻__standing_candidate_0005.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "張春華",
+      "set": "Q版全身",
+      "path": "artwork/temp/2026-12-21-zhang-chun-hua-four-piece/zhang_chun_hua__張春華__chibi_full_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "張春華",
+      "set": "劇情半身",
+      "path": "artwork/temp/2026-12-21-zhang-chun-hua-four-piece/zhang_chun_hua__張春華__story_halfbody_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "張寧",
+      "set": "頭像",
+      "path": "artwork/temp/2026-12-21-zhang-ning-four-piece/zhang_ning__張寧__avatar_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "張寧",
+      "set": "Q版全身",
+      "path": "artwork/temp/2026-12-21-zhang-ning-four-piece/zhang_ning__張寧__chibi_full_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "張寧",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-21-zhang-ning-four-piece/zhang_ning__張寧__standing_candidate_0003.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "張寧",
+      "set": "劇情半身",
+      "path": "artwork/temp/2026-12-21-zhang-ning-four-piece/zhang_ning__張寧__story_halfbody_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "甄姬",
+      "set": "頭像",
+      "path": "artwork/temp/2026-12-21-zhen-ji-four-piece/zhen_ji__甄姬__avatar_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "甄姬",
+      "set": "Q版全身",
+      "path": "artwork/temp/2026-12-21-zhen-ji-four-piece/zhen_ji__甄姬__chibi_full_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "甄姬",
+      "set": "劇情半身",
+      "path": "artwork/temp/2026-12-21-zhen-ji-four-piece/zhen_ji__甄姬__story_halfbody_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "甄姜",
+      "set": "頭像",
+      "path": "artwork/temp/2026-12-21-zhen-jiang-four-piece/zhen_jiang__甄姜__avatar_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "甄姜",
+      "set": "Q版全身",
+      "path": "artwork/temp/2026-12-21-zhen-jiang-four-piece/zhen_jiang__甄姜__chibi_full_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "甄姜",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-21-zhen-jiang-four-piece/zhen_jiang__甄姜__standing_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "甄姜",
+      "set": "劇情半身",
+      "path": "artwork/temp/2026-12-21-zhen-jiang-four-piece/zhen_jiang__甄姜__story_halfbody_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "祝融夫人",
+      "set": "頭像",
+      "path": "artwork/temp/2026-12-21-zhu-rong-furen-four-piece/zhu_rong_furen__祝融夫人__avatar_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "祝融夫人",
+      "set": "Q版全身",
+      "path": "artwork/temp/2026-12-21-zhu-rong-furen-four-piece/zhu_rong_furen__祝融夫人__chibi_full_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "祝融夫人",
+      "set": "劇情半身",
+      "path": "artwork/temp/2026-12-21-zhu-rong-furen-four-piece/zhu_rong_furen__祝融夫人__story_halfbody_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "鄒氏",
+      "set": "頭像",
+      "path": "artwork/temp/2026-12-21-zou-shi-four-piece/zou_shi__鄒氏__avatar_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "鄒氏",
+      "set": "Q版全身",
+      "path": "artwork/temp/2026-12-21-zou-shi-four-piece/zou_shi__鄒氏__chibi_full_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "鄒氏",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-21-zou-shi-four-piece/zou_shi__鄒氏__standing_candidate_0004.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
+    {
+      "character": "鄒氏",
+      "set": "劇情半身",
+      "path": "artwork/temp/2026-12-21-zou-shi-four-piece/zou_shi__鄒氏__story_halfbody_candidate_0001.png",
+      "status": "PM審核候選（由舊美術分支搬入）",
+      "sourceBranch": "codex/art-consolidated-20261221-xiahou-shi"
+    },
     {
       "character": "昂母劉氏",
       "set": "全身立繪",
