@@ -56,6 +56,7 @@ const ZH: Record<string, string> = {
     "life.play.puppetry.cue": "照這個擺",
     "life.play.painting2.zone": "墨到綠區放手",
     "life.play.decoction.fire": "火勢",
+    "life.play.dagger.hint2": "按住左右調角度，按住蓄力、放開擲向移動靶。三刀全中成功，中兩刀平手。",
     "life.play.decoction.zone": "藥方區間",
     "life.play.dyeing.sample": "染成這個色",
     "life.play.carving2.name": "刀走輪廓",
