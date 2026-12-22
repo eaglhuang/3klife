@@ -20,6 +20,8 @@ export class ResourceManager {
   
   // 管理資源綁定的標籤
   private pathTags = new Map<string, Set<string>>();
+  /** tag -> path -> borrow count */
+  private tagBorrows = new Map<string, Map<string, number>>();
 
   /** 連動的記憶體管理器（由 ServiceLoader.initialize() 注入） */
   private memoryManager: MemoryManager | null = null;
@@ -89,6 +91,21 @@ export class ResourceManager {
     }
     const set = this.pathTags.get(path)!;
     tags.forEach(t => set.add(t));
+  }
+
+  /** one borrow per tagged load */
+  private recordTagBorrow(path: string, tags?: string[]): void {
+    if (!tags || tags.length === 0) return;
+    for (const tag of tags) {
+      let byPath = this.tagBorrows.get(tag);
+      if (!byPath) { byPath = new Map(); this.tagBorrows.set(tag, byPath); }
+      byPath.set(path, (byPath.get(path) ?? 0) + 1);
+    }
+  }
+
+  /** for tests */
+  public tagBorrowCount(tag: string, path: string): number {
+    return this.tagBorrows.get(tag)?.get(path) ?? 0;
   }
 
   public loadJson<T = any>(path: string, options?: LoadOptions): Promise<T> {
@@ -201,6 +218,7 @@ export class ResourceManager {
 
   public loadSpriteFrame(path: string, options?: LoadOptions): Promise<SpriteFrame> {
     this.tagAsset(path, options?.tags);
+    this.recordTagBorrow(path, options?.tags);
 
     const normalizedPath = this.normalizeResourcePath(path);
     const cacheKey = normalizedPath.endsWith('/spriteFrame') ? normalizedPath : `${normalizedPath}/spriteFrame`;
@@ -377,9 +395,18 @@ export class ResourceManager {
       }
     });
 
+    // release only what this tag borrowed
+    const borrows = this.tagBorrows.get(tag);
     pathsToRelease.forEach(path => {
-      this.releaseAsset(path);
+      const times = Math.max(1, borrows?.get(path) ?? 1);
+      for (let i = 0; i < times; i++) this.releaseAsset(path);
+      const tags = this.pathTags.get(path);
+      if (tags) {
+        tags.delete(tag);
+        if (tags.size === 0) this.pathTags.delete(path);
+      }
     });
+    this.tagBorrows.delete(tag);
   }
 
   /**

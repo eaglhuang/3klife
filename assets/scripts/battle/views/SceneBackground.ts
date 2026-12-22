@@ -82,6 +82,16 @@ export class SceneBackground extends Component {
 
     onDestroy(): void {
         view.off("canvas-resize", this.applyBGMeshCover, this);
+        // 自己 new 出來的貼圖與材質：不銷毀會每場戰鬥多留約 4 MB（ImageAsset 仍由 resources 快取持有，不受影響）
+        // 延到下一個 tick：同一幀還沒收完的渲染不要讀到已銷毀的貼圖
+        const tex = this.bgTexture;
+        const mat = this.bgMaterial;
+        this.bgTexture = null;
+        this.bgMaterial = null;
+        setTimeout(() => {
+            if (tex?.isValid) tex.destroy();
+            if (mat?.isValid) mat.destroy();
+        }, 0);
     }
 
     // ─── 公開 API ──────────────────────────────────────────────────────────────
