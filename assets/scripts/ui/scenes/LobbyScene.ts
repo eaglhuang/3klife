@@ -16,7 +16,8 @@ import { buildAcademyRunRecapText } from '../../core/systems/nurture/AcademyRunR
 import { getAcademyRival } from '../../core/systems/nurture/AcademyRival';
 import { academyRunCountersOf, settleAcademyAchievements } from '../../core/systems/nurture/AcademyAchievementSettle';
 import type { AcademyGrade } from '../../core/systems/nurture/AcademyGraduation';
-import { applyFinalAllocToGeneral, applyOugiFallback, finalAllocStateFor, generalStatsOf, resolveOugiFor, shouldOpenFinalAlloc, finalAllocSkillName } from '../../core/systems/nurture/AcademyFinalAllocApply';
+import { grantNextExclusiveUltimate } from '../../core/systems/UltimateSlotUnlock';
+import { previewExclusiveGrant, ougiGrantLine, applyFinalAllocToGeneral, applyOugiFallback, finalAllocStateFor, generalStatsOf, resolveOugiFor, shouldOpenFinalAlloc, finalAllocSkillName } from '../../core/systems/nurture/AcademyFinalAllocApply';
 import { openAcademyFinalAllocOverlay } from '../core/AcademyFinalAllocOverlay';
 import { SceneLoadProgress, sceneLoadState } from '../../shared/SceneLoadProgress';
 import { LobbyMountScheduler, normalizeLobbyMountConfig, type LobbyMountConfig, type LobbyMountEntry, type LobbyMountEnv } from '../core/LobbyMountScheduler';
@@ -1941,12 +1942,15 @@ export class LobbyScene extends Component {
                 const state = finalAllocStateFor(general);
                 const ougi = resolveOugiFor(general, result.grade);
                 if (!shouldOpenFinalAlloc(state, ougi)) return null;
+                const ultimateName = (id: string): string => services().ultimateNameOf(id) ?? id;
+                const lookup = (key: string): string => services().i18n.t(key);
                 const chosen = await openAcademyFinalAllocOverlay(this.node, {
                     stats: generalStatsOf(general), state, ougi,
                     lookup: (key: string): string => services().i18n.t(key),
                     skillName: (id) => finalAllocSkillName(id, skillNameOf, (key) => services().i18n.t(key)),
+                    ougiLine: ougi.unlocked && ougi.kind !== 'innate_upgrade' ? ougiGrantLine(previewExclusiveGrant(general, grantNextExclusiveUltimate), ultimateName, lookup) : '',
                 });
-                const applied = applyFinalAllocToGeneral(general, chosen, result.grade);
+                const applied = applyFinalAllocToGeneral(general, chosen, result.grade, grantNextExclusiveUltimate);
                 let finalGeneral = applied.general;
                 if (applied.innateUpgradeSkillId) {
                     // 固有技能升級走技能 API；升不了（經驗門檻等）改給專屬奧義，兩者都不行才記警告並提示原因
@@ -1954,9 +1958,10 @@ export class LobbyScene extends Component {
                         holder: { kind: 'general', id: general.id }, skillId: applied.innateUpgradeSkillId,
                     }, { idemKey: `skill.upgrade:academy-ougi:${general.id}:${applied.innateUpgradeSkillId}` });
                     if (isApiFail(res)) {
-                        const fb = applyOugiFallback(finalGeneral);
+                        const fb = applyOugiFallback(finalGeneral, grantNextExclusiveUltimate);
                         if (fb.applied) {
                             finalGeneral = fb.general;
+                            services().event.emit('SHOW_TOAST', { message: ougiGrantLine(fb.exclusiveGrant, ultimateName, lookup), duration: 3 });
                         } else {
                             console.warn('[LobbyScene] 學府奧義：固有升級失敗且無專屬奧義', res.reason);
                             services().event.emit('SHOW_TOAST', { message: services().i18n.t('ui.academy.finalalloc.ougi.locked_no_skill'), duration: 3 });

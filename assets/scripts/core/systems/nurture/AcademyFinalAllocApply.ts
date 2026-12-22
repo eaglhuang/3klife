@@ -24,7 +24,7 @@ import {
 import type { AcademyStateSnapshot, AcademyStats } from './AcademyTypes';
 
 export const FINAL_ALLOC_LEDGER_REF = 'academy-final-alloc';
-/** 專屬奧義已送過的標記（學識點帳本的 0 點明細，refId）；有它就不再送，重入與跨重開都擋得住 */
+/** 專屬奧義已送過的標記（學識點帳本的 0 點明細，refId＝本字串＋結業季別）；同一次結業有它就不再送，重入與跨重開都擋得住 */
 export const ACADEMY_OUGI_GRANT_REF = 'academy-final-alloc-ougi';
 
 /** 專屬奧義的送法結果：kind none 且 ultimateId 有值是已滿級；ultimateId 為 null 是沒有專屬奧義 */
@@ -61,9 +61,16 @@ export interface AcademyExclusiveGrantResult {
 
 const NOTHING_GRANTED: AcademyExclusiveGrantResult = { kind: 'none', ultimateId: null, level: 0, alreadyGranted: false };
 
-/** 武將是否已有專屬奧義送過的標記 */
+/** 這一次結業的標記：帶結業季別，日後再結業一次不會被上一次的標記擋住 */
+export function ougiGrantRefOf(general: Readonly<GeneralConfig>): string {
+    const season = (general as { graduatedSeason?: unknown }).graduatedSeason;
+    return typeof season === 'number' ? `${ACADEMY_OUGI_GRANT_REF}:${season}` : ACADEMY_OUGI_GRANT_REF;
+}
+
+/** 這一次結業是否已送過專屬奧義 */
 export function hasOugiGrantMarker(general: Readonly<GeneralConfig>): boolean {
-    return (general.academyKnowledgeLedger?.entries ?? []).some((e) => e.refId === ACADEMY_OUGI_GRANT_REF);
+    const ref = ougiGrantRefOf(general);
+    return (general.academyKnowledgeLedger?.entries ?? []).some((e) => e.refId === ref);
 }
 
 /**
@@ -85,7 +92,7 @@ function applyExclusiveGrant(next: GeneralConfig, grant: ExclusiveUltimateGrantF
     if (out.kind === 'none') return { kind: 'none', ultimateId: out.ultimateId, level: out.level, alreadyGranted: false };
     next.ultimateSlots = out.slots.map((s) => ({ ...s }));
     const ledger = next.academyKnowledgeLedger ?? createKnowledgeLedger();
-    const marker: KnowledgeEntry = { kind: 'spend', category: 'tactic', amount: 0, balanceAfter: ledger.balance, refId: ACADEMY_OUGI_GRANT_REF };
+    const marker: KnowledgeEntry = { kind: 'spend', category: 'tactic', amount: 0, balanceAfter: ledger.balance, refId: ougiGrantRefOf(next) };
     next.academyKnowledgeLedger = { ...ledger, entries: [...ledger.entries, marker] };
     return { kind: out.kind, ultimateId: out.ultimateId, level: out.level, alreadyGranted: false };
 }
@@ -197,6 +204,23 @@ export function ougiGrantTextOf(
     if (r.kind === 'level' && r.ultimateId) return { key: 'ui.academy.finalalloc.ougi.level_up', params: { name: nameOf(r.ultimateId), level: r.level } };
     if (r.ultimateId) return { key: 'ui.academy.finalalloc.ougi.max_level', params: { name: nameOf(r.ultimateId) } };
     return { key: 'ui.academy.finalalloc.ougi.no_exclusive', params: {} };
+}
+
+/** 語系檔還沒收錄時的繁中後備字（與 i18n-requests 相同） */
+export const ACADEMY_OUGI_TEXT_FALLBACK: Readonly<Record<string, string>> = {
+    'ui.academy.finalalloc.ougi.new': '獲得新奧義：{name}',
+    'ui.academy.finalalloc.ougi.level_up': '奧義 {name} 升到 {level} 級',
+    'ui.academy.finalalloc.ougi.max_level': '奧義 {name} 已滿級',
+    'ui.academy.finalalloc.ougi.no_exclusive': '這位學生沒有可送的專屬奧義',
+};
+
+/** 奧義送出結果的完整一句話；已送過回空字串 */
+export function ougiGrantLine(r: AcademyExclusiveGrantResult, nameOf: (id: string) => string, lookup: (key: string) => string): string {
+    const t = ougiGrantTextOf(r, nameOf);
+    if (!t) return '';
+    const got = lookup(t.key);
+    const template = got && got !== t.key ? got : ACADEMY_OUGI_TEXT_FALLBACK[t.key];
+    return template.replace(/\{(\w+)\}/g, (m, k: string) => String(t.params[k] ?? m));
 }
 
 /** 上面 ougiGrantTextOf 會用到的全部 i18n 鍵（新字串走 i18n-requests/PROG-2-12508-ougi.json） */

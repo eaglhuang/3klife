@@ -92,6 +92,19 @@ export function createAcademyGraduationSaveSuite(): TestSuite {
         assert.equals(37, second.roster.find((x) => x.id === 'child-a')!.academyKnowledgeLedger?.balance);
     });
 
+    suite.test('期末加點寫回：加點照傳入值，技能欄位保留名冊現值（舊副本不洗掉剛升的技能）', async () => {
+        const session = makeSession(new MemoryStorageAdapter());
+        await session.graduateFromAcademy('child-a', snapshot());
+        const live = JSON.parse(JSON.stringify(session.roster.find((x) => x.id === 'child-a'))) as GeneralConfig;
+        assert.isTrue(live.skillMeta !== undefined);
+        const stale = { ...live, str: 999, learnedTactics: [], skillMeta: undefined } as unknown as GeneralConfig;
+        assert.isTrue(await session.saveAcademyFinalAllocGeneral(stale));
+        const g = session.roster.find((x) => x.id === 'child-a')!;
+        assert.equals(999, g.str);
+        assert.isTrue((g.learnedTactics ?? []).indexOf('TAC_LIAODI_JIXIAN') >= 0);
+        assert.equals(JSON.stringify(live.skillMeta), JSON.stringify(g.skillMeta));
+    });
+
     suite.test('查無武將回傳 null；未結業拋錯且名冊不變', async () => {
         const session = makeSession(new MemoryStorageAdapter());
         assert.equals(null, await session.graduateFromAcademy('nobody', snapshot()));

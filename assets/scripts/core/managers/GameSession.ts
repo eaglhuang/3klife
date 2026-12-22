@@ -1974,7 +1974,10 @@ export class GameSession implements AcademyRecordPort {
     /** 期末加點寫回（PROG-2-12508）：用套好加點與奧義的武將覆蓋名冊並存檔；查無武將回 false */
     public async saveAcademyFinalAllocGeneral(general: GeneralConfig): Promise<boolean> {
         if (!this._roster.getAll().some((g) => g.id === general.id)) return false;
-        this._roster.replaceAll(this._roster.getAll().map((g) => (g.id === general.id ? general : g)));
+        // 技能欄位以名冊現值為準：固有技能升級剛寫進名冊，傳入的是升級前的副本，整筆覆蓋會把升級洗掉
+        this._roster.replaceAll(this._roster.getAll().map((g) => (g.id === general.id
+            ? { ...general, learnedTactics: g.learnedTactics, skillMeta: g.skillMeta, skillModifiers: g.skillModifiers }
+            : g)));
         if (this._autoSave && this._save) await this.save();
         return true;
     }
