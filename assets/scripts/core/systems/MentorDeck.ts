@@ -58,7 +58,7 @@ export function cycleMentorDeckSlot(
     if (slot < 0 || slot >= MENTOR_DECK_SIZE) return deck;
     const clean = sanitizeMentorDeck(deck, cards);
     const usedElsewhere = new Set(clean.filter((uid, i) => i !== slot && uid) as string[]);
-    const others = [...usedElsewhere];
+    const others = Array.from(usedElsewhere);
     const choices: Array<string | null> = [null, ...cards.map((card) => card.uid).filter((uid) => !usedElsewhere.has(uid) && (!canUse || canUse(uid, others) || uid === clean[slot]))];
     const current = choices.indexOf(clean[slot]);
     const next = choices[(current + 1) % choices.length];
