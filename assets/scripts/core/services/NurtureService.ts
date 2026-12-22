@@ -63,6 +63,7 @@ import { mentorBoundaryViolations, MentorBoundaryViolation } from '../systems/Me
 import { familyStudyBlock, familyStudyCandidates, type FamilyStudyBlock, type FamilyStudyCandidate } from '../systems/FamilyStudy';
 import { applyStudyCandidate, atavismCandidates, mergeStudyCandidates, studyRoundCost } from '../systems/Atavism';
 import { maternalCandidates } from '../systems/MaternalStudy';
+import { findDeckDuplicatePersons } from '../systems/nurture/AcademyInstructorDeck';
 
 /** 每季入學令數量；規格只說「每季限 N 張」，暫定 2 */
 export const DEFAULT_ADMISSIONS_PER_SEASON = 2;
@@ -80,6 +81,7 @@ export type NurtureBlockReason =
     | 'no-admission-token'
     | 'too-many-mentors'
     | 'duplicate-mentor'
+    | 'duplicate-person'
     | 'mentor-locked';
 
 export interface NurtureEligibility {
@@ -291,6 +293,8 @@ export class NurtureService {
 
         if (mentors.length > NURTURE_MENTOR_SLOTS) reasons.push('too-many-mentors');
         if (new Set(mentors.map((m) => m.id)).size !== mentors.length) reasons.push('duplicate-mentor');
+        // 同一武將（personId）的兩張教官卡不能同時上場（PROG-2-12620）；只擋新的開始，進行中的舊會話不重查
+        if (findDeckDuplicatePersons(mentors.map((m) => m.id)).length > 0) reasons.push('duplicate-person');
         const locked = new Set(this.lockedMentorIds());
         const lockedMentorIds = mentors.filter((m) => locked.has(m.id)).map((m) => m.id);
         if (lockedMentorIds.length > 0) reasons.push('mentor-locked');

@@ -163,6 +163,7 @@ const BLOCK_REASON_TEXT: Record<NurtureBlockReason, string> = {
     'no-admission-token': '本季入學令已用完',
     'too-many-mentors': '教官超過上限',
     'duplicate-mentor': '教官重複指派',
+    'duplicate-person': '同一位武將不能兩張同時上場',
     'mentor-locked': '教官正在別場任教',
 };
 
