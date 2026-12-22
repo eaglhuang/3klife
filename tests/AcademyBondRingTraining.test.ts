@@ -40,7 +40,7 @@ function enrolled(seed: string, bond: number): AcademyStateSnapshot {
 /** 回合 2 起郭嘉站在有人的那一課 */
 function guoStat(s: AcademyStateSnapshot): AcademyStatKey {
     const st = stationAcademyCourses(s);
-    return ACADEMY_STAT_KEYS.find((k) => st[k].mentors.length > 0)!;
+    return ACADEMY_STAT_KEYS.find((k) => st[k].mentors.length > 0) ?? 'int';
 }
 
 function withFlag<T>(on: boolean, fn: () => T): T {

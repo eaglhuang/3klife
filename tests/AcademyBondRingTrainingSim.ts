@@ -16,8 +16,8 @@ export function runBondRingGame(seed: string, bond: number): AcademyStateSnapsho
         worldSeed: seed, clanUuid: 'clan-ring', childId: 'child-ring', academyId: AcademyId.YINGCHUAN, admissionTurn: 60,
         initialStats: { str: 20, lea: 40, int: 60, pol: 55, cha: 40 }, controlMode: AcademyControlMode.MANUAL,
     }, G);
-    const ids = ['guo-jia', 'xun-yu', 'zhao-yun'];
-    const defs = ids.map((id) => ({ ...(YINGCHUAN_MENTOR_CATALOG.find((m) => m.generalId === id) ?? YINGCHUAN_MENTOR_CATALOG[0]), initialBond: bond }));
+    const ids = YINGCHUAN_MENTOR_CATALOG.slice(0, 3).map((m) => m.generalId);
+    const defs = ids.map((id) => ({ ...YINGCHUAN_MENTOR_CATALOG.find((m) => m.generalId === id)!, initialBond: bond }));
     let s = assignYingchuanMentors(base, defs);
     for (let steps = 0; steps < MAX_STEPS && !s.graduated; steps++) {
         if (s.pendingInterrupt) {
