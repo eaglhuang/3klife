@@ -48,6 +48,9 @@ import { buildSnapshot, defaultStatesFromRoster } from '../../../core/life/LifeS
 import { slotOfSeq } from '../../../core/life/LifeClock';
 import { DEFAULT_LIFE_ENERGY, LifeEnergyBook } from '../../../core/life/LifeEnergy';
 import { pickRestBias } from '../../../core/life/LifeEnergyVenueBias';
+import { pickPersonaVenue } from '../StreetPersonaVenue';
+import type { PersonaVenueConfig } from '../StreetPersonaVenue';
+import personaVenueJson from '../../../../resources/data/life-persona-venue.json';
 import { StreetNeedBook, pickNeedVenue, NEED_KEYS } from '../StreetNeedBook';
 import { isWishBadgeVisible, wishBadgeIcon, wishStatsOf } from '../StreetWishBadge';
 import type { StreetNeedConfig } from '../StreetNeedBook';
@@ -703,6 +706,11 @@ export class StreetQHeadProto extends Component {
         const low = this.needBook.lowest(a.cast.id, this.needCfg);
         const needVenue = low ? pickNeedVenue(low.need, keys, () => r, this.needCfg) : undefined;
         if (needVenue) return needVenue;
+        // 史實個性偏好（約 40% 採用）；無偏好或未過機率閘才落回隨機
+        let seq = 0;
+        const pr = () => hash01(`${a.cast.id}:persona:${Math.floor(this.elapsed * 3)}:${seq++}`);
+        const persona = pickPersonaVenue(a.cast.id, keys, pr, personaVenueJson as unknown as PersonaVenueConfig);
+        if (persona) return persona;
         return pickRestBias(keys, this.energyBook.level(a.cast.id), () => r, DEFAULT_LIFE_ENERGY);
     }
 
