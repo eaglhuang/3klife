@@ -42,6 +42,7 @@ import { LobbyHallThemeNodeView } from './LobbyHallThemeNodeView';
 import { findUcufNode } from './UcufNodeLookup';
 import { WorldMapEntry } from '../world/WorldMapEntry';
 import { mountSeasonAutoShow } from '../world/SeasonCycleMount';
+import { GAME_SESSION_EVENTS } from '../../core/managers/GameSession';
 import { peekOrientation } from './OrientationManager';
 import { ensurePortraitAvatarSprite, mountPortraitHudIcons, placePortraitHallTime, setDockBadge, setPortraitAvatarFrame, type PortraitHudIconDeps } from './LobbyPortraitHud';
 
@@ -216,11 +217,13 @@ export class LobbyHallScreenBinder {
         // 換季自動演季末天下（PROG-2-12294）：地圖資料載入後才掛 sink
         try {
             // 直屏先跳過天下地圖演出，換季只給文字季報（總 PM 12/16）；勢力圖可由左側小鈕手動開
-            if (peekOrientation() !== 'portrait') mountSeasonAutoShow(services().session, this._worldMap);
+            if (peekOrientation() !== 'portrait') mountSeasonAutoShow(services().session, this._worldMap, (fn) => { services().event.on(GAME_SESSION_EVENTS.WorldSeasonReport, fn); });
         } catch {
             /* 季序旁路掛不上不擋大廳（測試環境或服務未就緒） */
         }
         if (WorldMapEntry.demoFlagged()) setTimeout(() => this._worldMap.runDemoIfFlagged(), 1500);
+        // QA 掛鉤（?qaWorldMap=1，僅預覽模式）：進大廳後自動開天下大地圖
+        if (WorldMapEntry.qaOpenFlagged()) setTimeout(() => this._worldMap.open(), 1500);
         // 設計稿牆上寫死的範例任務不可被玩家看到或點到：真任務資料到之前先收成載入狀態（PROG-2-9130）
         this.setWallsLoading();
         this._bindBubbleChoices();

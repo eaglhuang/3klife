@@ -3,8 +3,10 @@
  * HorseCarePlay — 養馬「刷馬安撫」
  * 按住刷毛就刷馬、刷毛進度累積；焦躁條超過紅線（0.6）就刷不動，要放開刷子、輕拍安撫降焦躁。
  * 焦躁條滿了馬會踢人（踢一次扣一條命，踢兩次失敗）。刷滿全身即完成。
+ * 拍的時機要對：刷子還按著、或馬還很平靜時亂拍，馬會受驚，焦躁反而上升。
  * 專屬變化：每局隨機馬性（暴躁：焦躁漲得快；溫順：比較好刷）。
  */
+import tuning from '../../../../../resources/data/skill-play-horse_care.json';
 import type { ArtPart, PlayControl, PlayView, PartState, SkillPlayDef, SkillPlayEntry, SkillPlayInstance, PlayResult } from '../SkillPlayTypes';
 import { clamp } from '../SkillPlayTypes';
 
@@ -39,6 +41,7 @@ class HorseCareInstance implements SkillPlayInstance {
     private pats = 0;
     private brushing = false;
     private kickFlash = 0;
+    private startleFlash = 0;
     private readonly rate: number;
     private readonly temper: 'hot' | 'gentle';
     private done: PlayResult | null = null;
@@ -52,9 +55,12 @@ class HorseCareInstance implements SkillPlayInstance {
         if (this.done || !(dt > 0)) return;
         this.t += dt;
         this.kickFlash = Math.max(0, this.kickFlash - dt);
+        this.startleFlash = Math.max(0, this.startleFlash - dt);
         this.agitation += this.rate * dt;
-        if (this.brushing && this.agitation < HORSE_RED) this.progress = clamp(this.progress + 0.18 * dt, 0, 1);
-        else if (this.brushing) this.agitation += 0.1 * dt;
+        if (this.brushing && this.agitation < HORSE_RED) {
+            this.progress = clamp(this.progress + 0.18 * dt, 0, 1);
+            this.agitation += tuning.brushAgitationPerSec * dt;
+        } else if (this.brushing) this.agitation += tuning.overRedAgitationPerSec * dt;
         if (this.agitation >= 1) {
             this.kicks += 1;
             this.kickFlash = 0.8;
@@ -69,7 +75,12 @@ class HorseCareInstance implements SkillPlayInstance {
     press(id: string, down: boolean): void {
         if (this.done) return;
         if (id === 'brush') this.brushing = down;
-        else if (id === 'pat' && down) { this.pats += 1; this.agitation = Math.max(0, this.agitation - 0.35); }
+        else if (id === 'pat' && down) {
+            this.pats += 1;
+            const startled = this.brushing || this.agitation < tuning.patMinAgitation;
+            if (startled) { this.agitation += tuning.startleAgitation; this.startleFlash = 0.4; }
+            else this.agitation = Math.max(0, this.agitation - tuning.patCalm);
+        }
     }
 
     private finish(why: string): void {
@@ -81,8 +92,8 @@ class HorseCareInstance implements SkillPlayInstance {
 
     view(): PlayView {
         const parts: PartState[] = [
-            { id: 'horse', dx: this.kickFlash > 0 ? 0.02 * Math.sin(this.t * 40) : 0, tint: this.agitation >= HORSE_RED ? 'bad' : 'good' },
-            { id: 'agitation', value: this.agitation, tint: this.agitation >= HORSE_RED ? 'bad' : 'ok' },
+            { id: 'horse', dx: this.kickFlash > 0 || this.startleFlash > 0 ? 0.02 * Math.sin(this.t * 40) : 0, tint: this.agitation >= HORSE_RED ? 'bad' : 'good' },
+            { id: 'agitation', value: this.agitation, tint: this.agitation >= HORSE_RED ? 'hot' : 'ok' },
             { id: 'brush', dx: this.brushing ? 0.06 * Math.sin(this.t * 9) : 0, visible: true },
             { id: 'sweat', visible: this.brushing && this.agitation < HORSE_RED },
         ];

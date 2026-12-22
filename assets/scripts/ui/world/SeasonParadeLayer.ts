@@ -69,10 +69,10 @@ const UI_TEXTS: Readonly<Record<string, string>> = {
 };
 
 const ICON_ZH: Readonly<Record<ParadeItem['type'], string>> = {
-    attack: '戰', ally: '盟', truce: '和', raid: '掠', disaster: '災', good: '豐', other: '事',
+    attack: '戰', ally: '盟', truce: '和', raid: '掠', disaster: '災', good: '豐', trade: '商', envoy: '使', other: '事',
 };
 const TYPE_HEX: Readonly<Record<ParadeItem['type'], string>> = {
-    attack: '#b8322a', ally: '#2f6fb8', truce: '#4f8a5b', raid: '#8a3f9a', disaster: '#6a4a3a', good: '#b88a24', other: '#6f6458',
+    attack: '#b8322a', ally: '#2f6fb8', truce: '#4f8a5b', raid: '#8a3f9a', disaster: '#6a4a3a', good: '#b88a24', trade: '#1f7f7a', envoy: '#3f5fa0', other: '#6f6458',
 };
 
 /** 其他事件淡到六成 */

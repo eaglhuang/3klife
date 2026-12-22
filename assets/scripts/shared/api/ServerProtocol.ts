@@ -327,12 +327,29 @@ export interface SavePullResponse {
     saveRev: number;
     aRev: number;
     authority: AuthorityState;
+    /** 伺服器有沒有 B 級分片（SRV-14 第 5.1 節）：missing＝還沒搬家，請客戶端送一次 save.full */
+    bstate: 'missing' | 'ready';
 }
 
 /** POST /api/v1/save/full 的 result */
 export interface SaveFullResponse {
     hash: string;
     saveRev: number;
+    /** B 級分片處理結果（SRV-14 第 5.1、5.3 節） */
+    bstate: SaveFullBStateResult;
+}
+
+export interface SaveFullBStateResult {
+    /** true＝第一次搬家；false＝檢查點 */
+    migrated: boolean;
+    /** 這次寫入的分片數 */
+    stored: number;
+    /** 超過大小上限被拒收的分片（E714） */
+    rejected: string[];
+    /** owned 分片與伺服器不一致、伺服器不採用的分片（E712） */
+    diverged: string[];
+    /** 本次檢查點對應的 ackSeq（bstate_base_seq） */
+    baseSeq: number;
 }
 
 /** PlayerAuthority.grant 的輸入（訂單或收據發貨；SRV-02 §6.1 兩段式發貨的 DO 端） */
