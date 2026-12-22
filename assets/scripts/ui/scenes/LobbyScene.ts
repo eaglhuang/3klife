@@ -248,7 +248,9 @@ import { ancestralInheritToastText, newAncestralInheritViews } from '../core/Aca
 import { buildAcademyEmptyGuardViewState, academyEnrollCandidateAges, type AcademyEmptyGuardViewState } from '../core/AcademyEmptyGuardView';
 import { academyEnrollRules } from '../../core/systems/nurture/AcademyEnrollRules';
 import { ClanShrineController } from '../core/ClanShrineController';
-import { ChildGrowthPopupController, type ChildGrowthResolveOutcome } from '../core/ChildGrowthPopupController';
+import { ChildGrowthPopupController, growthParentId, type ChildGrowthResolveOutcome } from '../core/ChildGrowthPopupController';
+import { paintChildGrowthArt } from '../core/ChildGrowthPopupArt';
+import { BloodlineGraph } from '../../core/services/BloodlineGraph';
 import type { FamilyChildLedgerResult, FamilyInfantCareResult, FamilyPatInfantResult, FamilyPrenatalBlessingResult, FamilyPrenatalStatusResult, FamilyGrowthEventsResult, FamilyResolveGrowthEventResult, FamilyTalkToChildResult } from '../../shared/api/ApiCommands';
 import { claimToddlerBond, normalizeToddlerPool, TODDLER_POOL_JSON } from '../../core/fun/FunToddlerBark';
 import { oathGiftLine } from '../../core/systems/BloodlineOathGift';
@@ -4281,14 +4283,14 @@ export class LobbyScene extends Component {
     private async _mountChildGrowthPopup(): Promise<void> {
         const popup = new ChildGrowthPopupController<UIScreenPreviewHost>({
             mountHost: (bindings) => this._mountPreviewScreenHost('ChildGrowthPopupHost', 'child-growth-popup-screen', bindings),
-            apply: (host, view) => { if (host.binder) applyFlowView(host.binder, view); },
+            apply: (host, view) => { if (host.binder) { applyFlowView(host.binder, view); paintChildGrowthArt(host.binder, view.art); } },
             pending: async () => {
                 const res = await services().api.query<FamilyGrowthEventsResult>('family.growthEvents', {});
                 return isApiFail(res) ? [] : res.result.pending;
             },
             childInfo: (childId) => {
                 const child = services().session.roster.find((g) => g.id === childId);
-                return child ? { name: child.name, age: Math.floor((child.age ?? 0) + 1e-9) } : null;
+                return child ? { name: child.name, age: Math.floor((child.age ?? 0) + 1e-9), parentId: growthParentId(child, BloodlineGraph.getInstance().getParents(childId), services().session.roster) } : null;
             },
             resolve: async (childId, eventId, optionId): Promise<ChildGrowthResolveOutcome> => {
                 const res = await services().api.cmd<FamilyResolveGrowthEventResult>('family.resolveGrowthEvent', { childId, eventId, optionId });
