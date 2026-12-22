@@ -8,10 +8,23 @@ import {
     computeTouchPadding, computeTouchRoom, expandedAnchor, type TouchRect,
 } from './TouchTargetMath';
 
+/** 引擎 3.8.8 UITransform 用到的欄位（測試用型別宣告沒有這幾個） */
+interface HitTransform {
+    readonly contentSize: { width: number; height: number };
+    readonly anchorPoint: { x: number; y: number };
+    hitTest(screenPoint: Vec2, windowId?: number): boolean;
+}
+interface PlacedNode {
+    readonly worldScale: { x: number; y: number };
+    readonly worldPosition: { x: number; y: number };
+}
+const asPlaced = (node: Node): PlacedNode => node as unknown as PlacedNode;
+const hitTransformOf = (node: Node): HitTransform | null => node.getComponent(UITransform) as unknown as HitTransform | null;
+
 /** 節點自己的範圍（世界座標，不含子節點） */
-function worldRect(node: Node, transform: UITransform): TouchRect {
-    const scale = node.worldScale;
-    const pos = node.worldPosition;
+function worldRect(node: Node, transform: HitTransform): TouchRect {
+    const scale = asPlaced(node).worldScale;
+    const pos = asPlaced(node).worldPosition;
     const width = transform.contentSize.width * Math.abs(scale.x);
     const height = transform.contentSize.height * Math.abs(scale.y);
     return { x: pos.x - transform.anchorPoint.x * width, y: pos.y - transform.anchorPoint.y * height, width, height };
@@ -19,20 +32,20 @@ function worldRect(node: Node, transform: UITransform): TouchRect {
 
 /** 掛在可點按鈕節點上（建構時呼叫一次）。相鄰的其他按鈕會限制擴張到中線。 */
 export function installMinTouchTarget(node: Node): void {
-    const transform = node.getComponent(UITransform);
+    const transform = hitTransformOf(node);
     if (!transform || typeof transform.hitTest !== 'function') return;
-    const base = transform.hitTest.bind(transform) as (p: Vec2, windowId?: number) => boolean;
-    (transform as unknown as { hitTest: (p: Vec2, windowId?: number) => boolean }).hitTest = (point: Vec2, windowId?: number): boolean => {
+    const base = transform.hitTest.bind(transform);
+    transform.hitTest = (point: Vec2, windowId?: number): boolean => {
         if (base(point, windowId)) return true;
         if (peekOrientation() !== 'portrait') return false;
         const own = worldRect(node, transform);
-        const sx = Math.abs(node.worldScale.x);
-        const sy = Math.abs(node.worldScale.y);
+        const sx = Math.abs(asPlaced(node).worldScale.x);
+        const sy = Math.abs(asPlaced(node).worldScale.y);
         if (own.width <= 0 || own.height <= 0) return false;
         const neighbors: TouchRect[] = [];
         for (const sib of node.parent?.children ?? []) {
             if (sib === node || !sib.active || !sib.getComponent(Button)) continue;
-            const t = sib.getComponent(UITransform);
+            const t = hitTransformOf(sib);
             if (t) neighbors.push(worldRect(sib, t));
         }
         const pad = computeTouchPadding(own, computeTouchRoom(own, neighbors));
@@ -45,16 +58,16 @@ export function installMinTouchTarget(node: Node): void {
         const { width, height } = size;
         const { x: ax, y: ay } = anchor;
         try {
-            (size as { width: number }).width = width + padX / sx;
-            (size as { height: number }).height = height + padY / sy;
-            (anchor as { x: number }).x = expandedAnchor(ax, width, pad.left / sx, pad.right / sx);
-            (anchor as { y: number }).y = expandedAnchor(ay, height, pad.bottom / sy, pad.top / sy);
+            size.width = width + padX / sx;
+            size.height = height + padY / sy;
+            anchor.x = expandedAnchor(ax, width, pad.left / sx, pad.right / sx);
+            anchor.y = expandedAnchor(ay, height, pad.bottom / sy, pad.top / sy);
             return base(point, windowId);
         } finally {
-            (size as { width: number }).width = width;
-            (size as { height: number }).height = height;
-            (anchor as { x: number }).x = ax;
-            (anchor as { y: number }).y = ay;
+            size.width = width;
+            size.height = height;
+            anchor.x = ax;
+            anchor.y = ay;
         }
     };
 }
