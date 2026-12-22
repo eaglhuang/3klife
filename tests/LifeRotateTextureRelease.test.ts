@@ -10,6 +10,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { ResourceManager } from '../assets/scripts/core/systems/ResourceManager';
 import { LifeVenueRosterRailView } from '../assets/scripts/ui/life/cocos/LifeVenueRosterRailView';
+import { shopRosterScreen } from '../assets/scripts/ui/coreux/ShopRosterLayout';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const LIFE_DIR = path.resolve(__dirname, '../assets/scripts/ui/life');
@@ -115,6 +116,50 @@ export function createLifeRotateTextureReleaseSuite(): TestSuite {
             flush(store);
             assert.equals('', brokenDraws(root).join(','), '離開生活圈後，大廳的頭像還在');
         });
+    });
+
+    /** 大街店門確認頁開著轉向：頁面用真的排版，轉向時清掉大頭照再向資源管理員重拿（同 UxPainter 的做法） */
+    async function rotateShopDoor(hold: boolean): Promise<string[]> {
+        const bad: string[] = [];
+        await withFakeEngine(async (store) => {
+            const rm = new ResourceManager();
+            if (!hold) (rm as any).holdWrappedTexture = () => undefined; // 對照組：修正前的行為
+            const root = new FakeNode('Root');
+            const ids = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+            const base = (id: string): string => `sprites/generals/avatars/${id}_avatar`;
+            const rail = new LifeVenueRosterRailView(root as any);
+            const items = ids.map((id) => ({ id, name: id, avatarPath: `${base(id)}/texture` }));
+            // 店裡坐著的是頭像欄後段的人：直式看得到、橫式格數變少就被還掉
+            const view = { bg: 'life/scenes/mkt_tavern', shopName: '店', sub: '', rows: ['d', 'e', 'f'].map((id) => ({ id, name: id, activity: null })), keeperLine: '', keeperSurname: '店', more: () => '', idle: '', enterLabel: '', leaveLabel: '' };
+            const heads = new Map<string, FakeNode>();
+            for (let i = 0; i < 10; i++) {
+                const portrait = i % 2 === 0;
+                const size = portrait ? { w: 1080, h: 2337 } : { w: 1688, h: 780 };
+                rail.show(items, portrait ? { ...size, portrait } : { ...size, portrait, topFrac: 0.34 }, () => undefined);
+                heads.forEach((n) => { n.active = false; n.getComponent((cc as any).Sprite).spriteFrame = null; });
+                flush(store);
+                const wanted = shopRosterScreen(size.w, size.h, view).items.filter((x) => x.k === 'head') as Array<{ id: string }>;
+                assert.isTrue(wanted.length > 0, '店門頁要真的有大頭照');
+                for (const { id } of wanted) {
+                    let n = heads.get(id);
+                    if (!n) { n = new FakeNode(`Head_${id}`); n.addComponent((cc as any).Sprite); root.addChild(n); heads.set(id, n); }
+                    n.active = true;
+                    n.getComponent((cc as any).Sprite).spriteFrame = await rm.loadSpriteFrame(base(id));
+                }
+                brokenDraws(root).forEach((name) => bad.push(`${i + 1}${portrait ? '橫轉直' : '直轉橫'}:${name}`));
+            }
+            rail.destroy();
+        });
+        return bad;
+    }
+
+    suite.test('店門確認頁開著直橫切換 10 次：清單大頭照都是好圖', async () => {
+        assert.equals('', (await rotateShopDoor(true)).join(','));
+    });
+
+    suite.test('對照組：資源管理員不登記持有時，第一次直轉橫就用到壞圖', async () => {
+        const bad = await rotateShopDoor(false);
+        assert.isTrue((bad[0] ?? '').startsWith('2直轉橫'), `實際：${bad.join(',')}`);
     });
 
     suite.test('資源管理員全部歸還後，不再持有貼圖', async () => {
