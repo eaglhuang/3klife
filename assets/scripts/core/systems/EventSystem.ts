@@ -28,6 +28,11 @@ export class EventSystem {
     this.listeners.set(eventName, nextHandlers);
   }
 
+  /** 這個事件目前有沒有人監聽（發送端用來判斷要不要自己備援顯示） */
+  public hasListeners(eventName: string): boolean {
+    return (this.listeners.get(eventName)?.length ?? 0) > 0;
+  }
+
   public emit<T = any>(eventName: string, payload?: T): void {
     const handlers = this.listeners.get(eventName);
     if (!handlers) {
