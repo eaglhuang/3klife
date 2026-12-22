@@ -26,6 +26,7 @@ import {
 } from './GachaResultRanking';
 import { buildHeroSlotAliases, buildResultSlotAliases, gachaCardStars, gachaLayoutNodeSlotId, toGachaCardTier } from './GachaResultCardTheme';
 import { gachaResultBadges, gachaResultText, gachaResultTitle, type GachaResultBadge, type GachaResultTextKey } from '../../core/systems/GachaResultTexts';
+import { centeredTop } from './GachaFitRules';
 import { GACHA_GOLD_SUMMON_COST, repullSpend, syncMainPoolCosts } from '../../core/gacha/GachaButtonRules';
 import { loadGeneralAvatar, loadGeneralPortrait, resolveGachaArtId } from './GeneralAvatarLoader';
 import { bindAvatarTalk } from './AvatarTalkBubble';
@@ -474,6 +475,7 @@ export class GachaFlowCoordinator {
         }
         this._stageHeroReveal(binder, topResult !== null, flow.hideHeroAfterReveal === true);
         this._styleRepullButton(binder, repull !== null);
+        if (!flow.costText) this._centerRepullLabel(binder);
         // 展示區跟著「目前顯示的武將」走：初始是主角，點結果卡換人；提示橫幅與台詞此時才出現（PROG-2-9143）
         this._showcaseId = topResult ? topResult.general.id : null;
         this._showcaseResults = results;
@@ -768,6 +770,20 @@ export class GachaFlowCoordinator {
         Promise.resolve(action()).catch((error) => {
             UCUFLogger.warn(LogCategory.LIFECYCLE, '[GachaFlowCoordinator] repull action failed', error);
         }).then(() => { this._resultRepullPending = false; });
+    }
+
+    /** 沒有花費那行字（宿命池免費重轉）時，鈕名放大並移到鈕的正中，不貼著上緣 */
+    private _centerRepullLabel(binder: any): void {
+        const span: Node | null = binder.getNode ? binder.getNode('GachaPullResult_span_2') : null;
+        const label = span?.getComponent(Label);
+        const widget = span?.getComponent(Widget);
+        const own = span?.getComponent(UITransform);
+        const button = span?.parent?.getComponent(UITransform);
+        if (!label || !widget || !own || !button) return;
+        label.fontSize = Math.max(label.fontSize, 28);
+        label.lineHeight = Math.max(label.lineHeight, 36);
+        widget.top = centeredTop(button.height, own.height);
+        widget.updateAlignment();
     }
 
     /** 可按的再抽／免費重轉用亮金字；skin 的深墨字配上沒有底圖的按鈕看起來像停用（#2107） */
