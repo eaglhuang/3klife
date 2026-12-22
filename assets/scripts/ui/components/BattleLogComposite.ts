@@ -215,6 +215,9 @@ export class BattleLogComposite extends CompositePanel {
         // BtnLogToggle：規格 §2.5 的 32×32「📋」收合鈕（日誌收合後只剩它）；與頂欄戰報鈕同一個狀態
         const btnLogToggle = binder.getNode('BtnLogToggle');
         if (btnLogToggle) {
+            // 錨點 (1,1) 會讓按鈕圖只畫在右上象限而被切出畫面，改中心錨點後重排 Widget
+            btnLogToggle.getComponent(UITransform)?.setAnchorPoint(0.5, 0.5);
+            btnLogToggle.getComponent(Widget)?.updateAlignment();
             const inset = Math.max(0, ((btnLogToggle.getComponent(UITransform)?.width ?? 72) - BATTLE_LOG_TOGGLE_VISUAL_SIZE) / 2);
             this._fnStyles.set('BtnLogToggle', BattleButtonStyle.attach(btnLogToggle, {
                 variant: 'secondary', icon: 'log', iconLayout: 'center', iconSize: 22, insetX: inset, insetY: inset,

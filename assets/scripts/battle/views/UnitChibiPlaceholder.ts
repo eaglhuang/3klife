@@ -10,6 +10,12 @@ export const PLACEHOLDER_HEIGHT_PX = { troop: 120, general: 230 } as const;
 
 export type PlaceholderKind = keyof typeof PLACEHOLDER_HEIGHT_PX;
 
+/**
+ * 敵方主將的 Q 版替身高度係數（PROG-2-12691）：敵方主將替身比小兵大很多，乘 0.7（約縮小三成）。
+ * 只縮替身圖高度，腳底中點不動（不浮空）；我方主將、有 Spine 的武將與小兵都不乘。
+ */
+export const ENEMY_GENERAL_PLACEHOLDER_SCALE = 0.7;
+
 /** 敵方染成偏紅，玩家方保持原色。 */
 const ENEMY_TINT = new Color(255, 170, 170, 255);
 const PLAYER_TINT = new Color(255, 255, 255, 255);
@@ -115,7 +121,8 @@ export class UnitChibiPlaceholder {
   }
 
   private apply(node: Node, kind: PlaceholderKind, isEnemy: boolean): void {
-    const height = PLACEHOLDER_HEIGHT_PX[kind];
+    const scale = kind === 'general' && isEnemy ? ENEMY_GENERAL_PLACEHOLDER_SCALE : 1;
+    const height = PLACEHOLDER_HEIGHT_PX[kind] * scale;
     const size = this.frame?.originalSize;
     const width = size && size.height > 0 ? height * size.width / size.height : height * 0.5;
     const transform = node.getComponent(UITransform);

@@ -14,7 +14,7 @@
     { "id": "noGeneralLost", "group": "feat-aim", "rule": "winNoGeneralDown", "value": 0, "bundleId": "", "silver": 0 }
   ],
   "layout": {
-    "chip": { "x": 0.245, "y": 0.296, "width": 0.13, "height": 0.05 },
+    "chip": { "x": 0.226, "y": 0.296, "width": 0.13, "height": 0.05 },
     "panel": { "x": 0.305, "y": 0.505, "width": 0.28, "rowHeight": 0.055 },
     "openSeconds": 6
   }
