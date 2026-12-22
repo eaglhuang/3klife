@@ -910,7 +910,9 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
             const pr = PROVINCES.find((q) => q.id === pid);
             return pr ? tr(`world.province.${pr.id}`, pr.name) : pid;
         });
-        const input = frontierCardInput(TRIBE_NAMES[hit] ?? hit, provs, []);
+        const input = frontierCardInput(
+                tr(`world.frontier.${hit}`, TRIBE_NAMES[hit] ?? hit), provs, [], tr('world.map.card.frontierOwner', '邊疆部族'),
+            );
         const page = openCityCardPage(this.node, { input, labels: this._cardLabels(), enabled: true, onClosed: () => { this._selected = null; } });
         return page !== null;
     }
@@ -943,7 +945,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         const n = PROVINCES.length;
         const pname = (p: { id: string; name: string } | undefined) => (p ? tr(`world.province.${p.id}`, p.name) : provId);
         const garrison = garrisonIndex(garrisonJson);
-        const cities = citiesOfProvince(all, provId).map((c) => ({ id: c.id, name: cityName(c), color: this._owners.get(c.id)?.colorHex, grain: grainText(garrison.get(c.id)) }));
+        const cities = citiesOfProvince(all, provId).map((c) => ({ id: c.id, name: cityName(c), color: this._owners.get(c.id)?.colorHex, grain: grainText(garrison.get(c.id), tr) }));
         const prev = PROVINCES[(idx - 1 + n) % n];
         const next = PROVINCES[(idx + 1) % n];
         return {
@@ -986,7 +988,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
                 province: prov ? tr(`world.province.${prov.id}`, prov.name) : city.province,
                 exiledLord: lord ? (nationName(lord) ?? lord) : null,
                 lines: [...frontierLines, ...hist, ...(this._recentEv.get(city.id) ?? [])],
-                stats: { population: null, ...garrisonCardStats(garrisonIndex(garrisonJson).get(city.id), tr('world.map.card.provisional', '暫定')) },
+                stats: { population: null, ...garrisonCardStats(garrisonIndex(garrisonJson).get(city.id), tr('world.map.card.provisional', '暫定'), tr) },
             },
             labels: this._cardLabels(),
             onClosed: () => { this._selected = null; },
