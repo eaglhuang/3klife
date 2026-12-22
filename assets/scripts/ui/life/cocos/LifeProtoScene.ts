@@ -68,6 +68,8 @@ import type { LineGender } from '../../../core/life/LifeSceneLines';
 import { services } from '../../../core/managers/ServiceLoader';
 import { buildLineBubblePayload, emitLineBubble, STREET_REACTION_SFX } from '../StreetBubbleEvents';
 import { STREET_PAIR_MENU_EVENT, buildPairMenuPayload } from '../StreetPairMenuEvents';
+import { LifeStreetSocialHost } from './LifeStreetSocialHost';
+import { isSocialBlocked } from '../LifeStreetSocialModel';
 import { isApiFail } from '../../../shared/api/ApiProtocol';
 import type { WalletBalanceResult } from '../../../shared/api/ApiCommands';
 import type { EncounterSilverPort } from '../../../core/life/LifeEncounterSettlement';
@@ -480,6 +482,8 @@ export class LifeProtoScene extends Component {
     private walletHud: WalletHud | null = null;
     private topBar: LifeStreetTopBar | null = null;
     private talk: LifeTalkPage | null = null;
+    /** 人際選單／結親／需求條控制器（PROG-2-12680） */
+    private social: LifeStreetSocialHost | null = null;
     private marriagePage: LifeMarriagePage | null = null;
     private streetChat: UxPage | null = null;
     private weddingGuest: UxPage | null = null;
@@ -644,6 +648,7 @@ export class LifeProtoScene extends Component {
         this.panel.setSize(this.w, this.h);
         if (this.opts.visit) this.panel.hidePrototypeChrome();
         this.buildStreetExtras();
+        this.buildSocialHost();
         this.buildWorksButton();
         this.buildCityMapButton();
         this.onSwitched(initialSwitch);
@@ -913,7 +918,7 @@ export class LifeProtoScene extends Component {
         const slot = slotOfSeq(this.slotSeq);
         const byScene: Record<string, Actor[]> = {};
         for (const a of this.actors) {
-            const sceneId = venueCommands.venueOf(a.id) ?? snap.choices[a.id]?.sceneId ?? this.cfg.venues[0];
+            const sceneId = this.venueChoiceOf(a.id, snap) ?? this.cfg.venues[0];
             const cell = cellOf(this.layout, sceneId) ?? this.layout.cells[0];
             const sid = cell.sceneId;
             (byScene[sid] = byScene[sid] ?? []).push(a);
@@ -940,6 +945,53 @@ export class LifeProtoScene extends Component {
             });
         }
         this.refreshPairs();
+    }
+
+    /** 武將這時段要去的店：玩家指令 > 低需求走店 > 原本 snapshot 選擇（兩處讀取都走這裡） */
+    private venueChoiceOf(id: string, snap: LifeSnapshot | null): string | undefined {
+        return venueCommands.venueOf(id) ?? this.social?.venueOverrideOf(id) ?? snap?.choices[id]?.sceneId;
+    }
+
+    /** 人際選單／需求條不能和既有面板、首訪流程、抓取操作疊在一起；allowTalk＝說話頁不算（點武將時需求條與說話頁同時出現） */
+    private socialBlocked(allowTalk: boolean): boolean {
+        const panels = ['LifeFindPage', 'LifeWorksPanel', 'LifeCityMapPanel', 'LifeSkillPractice', SHOP_PANEL, SHOP_GAME_PANEL, MARKET_SELL_PANEL, LISTING_BOARD_PANEL, ENCOUNTER_PANEL, HORSE_PANEL, STABLE_PANEL];
+        const visit = this.opts.visit;
+        return isSocialBlocked({
+            overlayOpen: (!allowTalk && !!this.talk) || !!this.marriagePage || !!this.streetChat || !!this.weddingGuest || !!this.streetEncounter?.busy
+                || panels.some((n) => this.node.getChildByName(n)?.active === true),
+            firstVisitActive: !!this.escortActor || (!!visit && (visit.phase === 'escort' || visit.phase === 'searching')),
+            grabbing: this.grab.phase !== 'idle' || !!this.grabbedActor,
+            offStreet: !!this.practiceSceneId && this.practiceSceneId !== STREET_SCENE_ID,
+        });
+    }
+
+    private buildSocialHost(): void {
+        this.social = new LifeStreetSocialHost({
+            parent: this.node,
+            t: this.t,
+            nameOf: (id) => this.nameOf(id),
+            realIdOf: (id) => this.realIdOfActor(id),
+            presentLifeIds: () => this.actors.map((a) => a.id),
+            actorRoot: (id) => this.actors.find((a) => a.id === id)?.view.root ?? null,
+            headH: () => this.layout.headH,
+            isBlocked: () => this.socialBlocked(false),
+            isBlockedForNeeds: () => this.socialBlocked(true),
+        });
+        this.social.layout(this.w, this.h);
+    }
+
+    /** 換時段：需求衰減、低需求者改去對應店、到店回升（snapshot 已算好、尚未套用時呼叫） */
+    private planSocialSlot(): void {
+        const snap = this.snapshot;
+        if (!this.social || !snap) return;
+        const venues = this.cfg.venues;
+        const scenes = this.lifeData.scenes.scenes
+            .filter((sc) => venues.indexOf(sc.id) >= 0)
+            .map((sc) => ({ id: sc.id, capacity: sc.capacity, openSlots: sc.openSlots }));
+        this.social.planSlot(
+            this.actors.map((a) => ({ id: a.id, baseVenue: snap.choices[a.id]?.sceneId ?? venues[0], ordered: venueCommands.venueOf(a.id) !== null })),
+            scenes, slotOfSeq(this.slotSeq), `${this.quarter}:${this.slotSeq}`,
+        );
     }
 
     private setActivity(a: Actor, activity: string | null): void {
@@ -979,7 +1031,7 @@ export class LifeProtoScene extends Component {
             name: this.nameOf(a.id),
             faction: this.lifeData.roster.generals.find((g) => g.id === a.id)?.faction
                 ?? this.opts.roster?.lifeRoster.find((g) => g.id === a.id)?.faction ?? '',
-            sceneId: venueCommands.venueOf(a.id) ?? snap?.choices[a.id]?.sceneId ?? a.sceneId,
+            sceneId: this.venueChoiceOf(a.id, snap) ?? a.sceneId,
             activityId: symbolOf(activityOf(this.cfg, a.sceneId, slotOfSeq(this.slotSeq))),
             nextSceneId: next?.choices[a.id]?.sceneId,
         })), this.opts.find);
@@ -1166,6 +1218,7 @@ export class LifeProtoScene extends Component {
         const hud = this.hud;
         const ui = this.node.getComponent(UITransform);
         if (!ui || this.talk || this.marriagePage || this.streetEncounter?.busy) return; // 說話頁開著時，冒泡上來的點擊不再挑下面的人
+        if (this.social?.isPanelOpen()) { this.social.dismiss(); return; } // 人際選單／結親面板開著：點空白處只關面板
         const loc = e.getUILocation();
         const local = ui.convertToNodeSpaceAR(new Vec3(loc.x, loc.y, 0));
         const hit = this.actorAt(local.x - this.panX, local.y);
@@ -1173,6 +1226,7 @@ export class LifeProtoScene extends Component {
         // 非首訪找人階段：點 Q 頭跳一句台詞泡泡（同一人連點換句）
         if (!visit || !hud || visit.phase !== 'searching') {
             if (visit) this.openTalk(hit); else this.chatBubble(hit);
+            this.social?.showNeeds(hit.id); // 說話頁開好之後再顯示，需求條才在最上層
             return;
         }
         const name = this.nameOf(hit.id);
@@ -1538,7 +1592,7 @@ export class LifeProtoScene extends Component {
     }
 
     private onGrabPress(e: EventTouch): void {
-        if (!this.grabEnabled || !this.built) return;
+        if (!this.grabEnabled || !this.built || this.social?.isPanelOpen()) return;
         const p = this.streetPointOf(e);
         this.grabPressUi = { x: p.x, y: p.y };
         const hit = this.actorAt(p.x, p.y);
@@ -1713,8 +1767,12 @@ export class LifeProtoScene extends Component {
                     const fr = services().session.applyFriendshipAction('life_grab_talk', this.realIdOfActor(a.id));
                     this.showFriendshipGain(a, o.targetId, fr);
                     // 抓放到彼此旁邊：請街上 overlay 開人際選單（沒開 overlay 時沒人接，無影響）
-                    const pm = buildPairMenuPayload(this.realIdOfActor(a.id), this.realIdOfActor(o.targetId));
-                    if (pm) services().event.emit(STREET_PAIR_MENU_EVENT, pm);
+                    // 直接叫控制器（id 在控制器內轉成名冊 id）；沒有控制器時才發事件給別的 overlay
+                    if (this.social) this.social.openPairMenu(a.id, o.targetId);
+                    else {
+                        const pm = buildPairMenuPayload(this.realIdOfActor(a.id), this.realIdOfActor(o.targetId));
+                        if (pm) services().event.emit(STREET_PAIR_MENU_EVENT, pm);
+                    }
                 }
                 return;
             }
@@ -1848,6 +1906,7 @@ export class LifeProtoScene extends Component {
         this.snapshot = buildSnapshot({
             data: this.lifeData, quarter: this.quarter, slotSeq: this.slotSeq, states: this.states, previous: this.snapshot,
         });
+        this.planSocialSlot();
         if (!seasonChanged) this.lighting.setSlot(slotOfSeq(this.slotSeq), manual);
         this.autoAcc = 0;
         this.backfillPasserby();
@@ -2083,6 +2142,7 @@ export class LifeProtoScene extends Component {
         }
         this.hud?.layout(w, h);
         this.firstHint?.layout(w, h);
+        this.social?.layout(w, h);
         this.layoutTreasuryBar();
         if (this.btnBack && this.btnBackLabel) {
             // 右下角（手機拇指點得到）：寬高隨畫面比例，不低於 56
@@ -2825,6 +2885,7 @@ export class LifeProtoScene extends Component {
         }
         if (!this.built) return;
         dt = Math.min(dt, 0.1);
+        this.social?.tick(dt);
         const ui = this.node.getComponent(UITransform)!;
         const cs = ui.contentSize;
         if (cs.width > 0 && cs.height > 0 && (Math.abs(cs.width - this.w) > 0.5 || Math.abs(cs.height - this.h) > 0.5)) {
@@ -3052,6 +3113,8 @@ export class LifeProtoScene extends Component {
     }
 
     public onDestroy(): void {
+        this.social?.dispose();
+        this.social = null;
         this.closeTalk();
         this.streetEncounter?.close();
         this.passerbyTalk?.dispose();
