@@ -63,10 +63,14 @@
 ## 測試結果
 - `npx tsc -p tsconfig.test.json --noEmit`：0 錯。
 - `i18n-shards.js` 漂移檢查、`i18n-requests-check.js`（3836 條，0 警告）：通過。
-- `npm run test:unit`：18502 過、5 失敗、4 略過。
+- `npm run test:unit`（分支 `i18n-translation/steward-1222`，`I18N_BASE_REF=origin/integration/v13`）：18503 過、4 失敗、4 略過。
   - 4 個在未改動的 v13 上同樣失敗：api-bypass 棘輪、生活技能「純玩玩」分流、sync06 白名單兩項。
-  - 1 個是 i18n 權限閘：只認 `i18n-translation/` 開頭的分支（或政策表列名的管理員）。本分支名不符，權限表沒有改。用 `I18N_BRANCH=i18n-translation/steward-1222` 模擬執行權限檢查無錯誤。
+  - i18n 權限閘在本分支通過；權限表沒有改。（同一份內容在非翻譯管理員分支上會被擋。）
 - `i18n-dup-zhtw-check.js`：135 個警告（新鍵與既有鍵中文相同；鍵由各功能卡指定，本批照收）。
 
 ## 流程備註
 - 本次派工沒有任務卡，未上鎖，也未另開 ATM 卡。
+
+## 第二批（本 PR 不含）
+- #5206、#5154 的條目。
+- `i18n-requests/econ-inherit-rulings-1222.json`（#5228）、養蜂說明卡「條變橘就先放手」、#5209 的鍵。
