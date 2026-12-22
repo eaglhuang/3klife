@@ -18,6 +18,8 @@ export interface RatioRect { x: number; y: number; width: number; height: number
 
 export interface BattleBannerLayout {
     toast: BannerAlignRule;
+    /** 重要提示（例如殘局爆發，會壓暗戰場）：貼在標題列與軍勢列下方，不停在戰場中央（PROG-2-12691） */
+    importantToast: BannerAlignRule;
     skillBanner: BannerAlignRule;
     /** 敵方回合「敵軍行動中」細帶（PROG-2-10564）；enemy-thinking-main.json 的 widget 與這裡同值，由單測鎖住 */
     enemyThinking: BannerAlignRule;
@@ -32,6 +34,7 @@ export interface BattleBannerLayout {
  */
 export const BATTLE_BANNER_LAYOUT: BattleBannerLayout = {
     toast: { anchor: 'top', insetRatio: 0.31, xOffsetRatio: -0.04 },
+    importantToast: { anchor: 'top', insetRatio: 0.235, xOffsetRatio: 0 },
     enemyThinking: { anchor: 'top', insetRatio: 0.235, xOffsetRatio: 0 },
     // PROG-2-10459：招式名橫幅改畫面正中央短橫幅（11/18 裁決；不再貼頂空帶）
     skillBanner: { anchor: 'center', insetRatio: 0, xOffsetRatio: 0 },
