@@ -829,7 +829,7 @@ export class GachaFlowCoordinator {
             const height = cardBox.height - (frameHost.getChildByName(`${id}_plate`)?.getComponent(UITransform)?.height ?? 64) - 6;
             portraitNode.getComponent(UITransform)!.setContentSize(width, height);
             portraitNode.setPosition(0, cardBox.height * 0.5 - height * 0.5 - 6, 0);
-            void resolveGachaArtId(entry.general.id).then((artId) => loadGeneralAvatar(artId)).then((frame) => {
+            void resolveGachaArtId(entry.general.id).then((artId) => (artId === entry.general.id ? loadGeneralAvatar(entry.general.id) : loadGeneralAvatar(artId))).then((frame) => {
                 if (seq !== this._cardPortraitSeq || !sprite.isValid || !frame) return;
                 sprite.sizeMode = Sprite.SizeMode.CUSTOM;
                 sprite.trim = false;
