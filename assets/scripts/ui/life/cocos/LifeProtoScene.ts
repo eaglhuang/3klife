@@ -194,7 +194,8 @@ function consumeRuleOf(venueId: string): ConsumeShopRule | null {
 }
 import { clampMood, consumeAtShop, type ShopConsumeRule } from '../../../core/life/ShopConsume';
 import cookingShopJson from '../../../../resources/data/life-cooking-shop.json';
-import { cookingRewardOf, cookingShopOf, type CookingShopCfg, type CookingShopFile } from '../../../core/life/cooking/CookingShopBridge';
+import { cookLimitOf, cookingRewardOf, cookingShopOf, type CookingShopCfg, type CookingShopFile } from '../../../core/life/cooking/CookingShopBridge';
+import { sideGainOpen } from '../../../core/life/LifeSideGainBook';
 import { LifeCookingShopPanel } from './LifeCookingShopPanel';
 import { shopKeeperBusyFallback, shopKeeperSurname } from './LifeShopKeeperText';
 import type { PasserbyLineService } from '../../../core/dialogue/PasserbyLineService';
@@ -2461,20 +2462,28 @@ export class LifeProtoScene extends Component {
         services().event.emit('SHOW_TOAST', { message: this.tOrZh('life.market_trade.talk_soon', '買賣玩法尚未開放'), duration: 2 });
     }
 
-    /** 打工：花行動點（記憶體計數，每季每人定額，尚未存檔），給金幣與技能經驗 */
+    /** 副玩法經驗提示：數字只用回傳的 gained；沒有入帳就說原因（已到上限等），不顯示設定值 */
+    private sideExpPhrase(out: { ok: boolean; gained: number; capped: boolean } | null): string {
+        if (out && out.ok && out.gained > 0) return this.tOrZh('life.side.exp.gained', '經驗 +{0}').replace('{0}', String(out.gained));
+        if (out && out.ok && out.capped) return this.tOrZh('life.side.exp.capped', '技能已到上限，沒有經驗');
+        return this.tOrZh('life.side.exp.none', '這次沒有經驗');
+    }
+
+    /** 打工：花行動點（次數存 GameSession 的副玩法計數，每季每人定額，離開大街不歸零），給金幣與技能經驗；不扣季練習次數 */
     private doWorkshopWork(a: Actor, rule: WorkshopRule): void {
-        const key = `${a.id}|ap|${this.quarter}`;
-        const spent = this.consumeCounts.get(key) ?? 0;
+        const session = services().session;
+        const gid = this.realIdOfActor(a.id);
+        const spent = session.sideGainUsed(gid, 'workshop');
         if (spent + rule.actionPointCost > rule.actionPointsPerSeason) {
             services().event.emit('SHOW_TOAST', { message: this.tOrZh('life.workshop.ap_out', '這季行動點用完了'), duration: 2 });
             return;
         }
-        this.consumeCounts.set(key, spent + rule.actionPointCost);
+        session.spendSideGain(gid, 'workshop', rule.actionPointCost);
         services().wallet.credit('gold', rule.goldReward);
-        services().session.applyLifeSkillPractice(this.realIdOfActor(a.id), rule.skillId, { game: 'workshop', outcome: 'success', bonusRatio: 1, exp: rule.exp });
+        const out = session.applyLifeSkillPractice(gid, rule.skillId, { game: 'workshop', outcome: 'success', bonusRatio: 1, exp: rule.exp }, { consumeQuota: false });
         this.refreshWalletHud();
         services().event.emit('SHOW_TOAST', {
-            message: this.tOrZh('life.workshop.done', '打工完成：金 +{0}，經驗 +{1}').replace('{0}', String(rule.goldReward)).replace('{1}', String(rule.exp)),
+            message: this.tOrZh('life.side.workshop.done', '打工完成：金 +{0}，{1}').replace('{0}', String(rule.goldReward)).replace('{1}', this.sideExpPhrase(out)),
             duration: 2.5,
         });
     }
@@ -2486,18 +2495,18 @@ export class LifeProtoScene extends Component {
         services().event.emit('SHOW_TOAST', { message: this.tOrZh('life.workshop.play_soon', '技能玩法尚未開放'), duration: 2 });
     }
 
-    /** 聽書：加說書說唱經驗（免費），每季次數有上限；計數與消費共用 consumeCounts（鍵帶 listen 前綴） */
+    /** 聽書：加說書說唱經驗（免費），每季每位武將次數有上限（GameSession 副玩法計數，離開大街不歸零）；不扣季練習次數 */
     private listenStory(a: Actor, venueId: string, rule: StorytellerRule): void {
-        const key = `${a.id}|listen|${venueId}|${this.quarter}`;
-        const soFar = this.consumeCounts.get(key) ?? 0;
-        if (soFar >= rule.perSeasonLimit) {
+        const session = services().session;
+        const gid = this.realIdOfActor(a.id);
+        if (session.sideGainUsed(gid, 'listen') >= rule.perSeasonLimit) {
             services().event.emit('SHOW_TOAST', { message: this.tOrZh('life.storyteller.limit', '這季聽書的次數已滿'), duration: 2 });
             return;
         }
-        this.consumeCounts.set(key, soFar + 1);
-        services().session.applyLifeSkillPractice(this.realIdOfActor(a.id), rule.skillId, { game: 'storytelling', outcome: 'success', bonusRatio: 1, exp: rule.exp });
+        session.spendSideGain(gid, 'listen', 1);
+        const out = session.applyLifeSkillPractice(gid, rule.skillId, { game: 'storytelling', outcome: 'success', bonusRatio: 1, exp: rule.exp }, { consumeQuota: false });
         services().event.emit('SHOW_TOAST', {
-            message: this.tOrZh('life.storyteller.listen.done', '聽完書，說書說唱經驗 +{0}').replace('{0}', String(rule.exp)),
+            message: this.tOrZh('life.side.listen.done', '聽完書，{0}').replace('{0}', this.sideExpPhrase(out)),
             duration: 2.5,
         });
     }
@@ -2525,24 +2534,33 @@ export class LifeProtoScene extends Component {
         const generalId = present ? this.realIdOfActor(present.id) : (this.pickStandInGeneral()?.id ?? PROTAGONIST_PRACTICE_ID);
         LifeCookingShopPanel.open(this.node, this.w, this.h, cfg, (k, fb) => this.tOrZh(k, fb), (result) => {
             if (!result) return;
-            this.applyCookingReward(present?.id ?? null, generalId, cookingRewardOf(result, cfg));
+            this.applyCookingReward(present?.id ?? null, generalId, cookingRewardOf(result, cfg), cookLimitOf(cfg));
         }, () => this.groceryWalletPort().balance('gold'));
     }
 
-    /** 烹飪獎勵入帳：金幣走錢包、心情走該武將狀態（夾在 ±50）、烹飪經驗走 applyLifeSkillPractice */
-    private applyCookingReward(actorId: string | null, generalId: string | undefined, reward: { gold: number; mood: number; exp: number }): void {
-        if (reward.gold > 0) services().wallet.credit('gold', reward.gold);
+    /** 烹飪獎勵入帳（PM 定案）：每季每位武將煮菜上限 limit 次，每次煮菜（不論經驗多寡）算一次。
+     * 次數內：金幣、心情、經驗都給（經驗走 applyLifeSkillPractice，不扣季練習次數）。
+     * 超過：不給金幣與經驗，心情照給，提示「本季客人都招呼完了」。 */
+    private applyCookingReward(actorId: string | null, generalId: string | undefined, reward: { gold: number; mood: number; exp: number }, limit: number): void {
+        const session = services().session;
         const st = actorId ? this.states.find((s) => s.generalId === actorId) : undefined;
         if (st && reward.mood !== 0) st.mood = clampMood((st.mood ?? 0) + reward.mood);
-        if (generalId && reward.exp > 0) {
-            services().session.applyLifeSkillPractice(generalId, 'cooking', { game: 'cooking', outcome: 'success', bonusRatio: 1, exp: reward.exp });
+        const capped = !!generalId && !sideGainOpen(session.sideGainUsed(generalId ?? '', 'cooking'), limit);
+        let message: string;
+        if (capped) {
+            message = this.tOrZh('life.side.cook.capped', '本季客人都招呼完了，心情 +{0}').replace('{0}', String(reward.mood));
+        } else {
+            let out: { ok: boolean; gained: number; capped: boolean } | null = null;
+            if (generalId) session.spendSideGain(generalId, 'cooking', 1);
+            if (reward.gold > 0) services().wallet.credit('gold', reward.gold);
+            if (generalId && reward.exp > 0) {
+                out = session.applyLifeSkillPractice(generalId, 'cooking', { game: 'cooking', outcome: 'success', bonusRatio: 1, exp: reward.exp }, { consumeQuota: false });
+            }
+            message = this.tOrZh('life.side.cook.reward', '金 +{0}，心情 +{1}，{2}')
+                .replace('{0}', String(reward.gold)).replace('{1}', String(reward.mood)).replace('{2}', this.sideExpPhrase(out));
         }
         this.refreshWalletHud();
-        services().event.emit('SHOW_TOAST', {
-            message: this.tOrZh('life.cooking.reward', '金 +{0}，心情 +{1}，烹飪經驗 +{2}')
-                .replace('{0}', String(reward.gold)).replace('{1}', String(reward.mood)).replace('{2}', String(reward.exp)),
-            duration: 2.5,
-        });
+        services().event.emit('SHOW_TOAST', { message, duration: 2.5 });
     }
 
     private openShopGame(venueId: string): void {
@@ -2705,7 +2723,7 @@ export class LifeProtoScene extends Component {
         if (o.effect.skill) {
             // 資料裡寫的是分類／標籤，先換成真技能 id；換不到就略過，免得白扣季練習次數
             const skillId = resolveStreetEventSkillId(o.effect.skill.id);
-            if (skillId) session.applyLifeSkillPractice(o.generalId, skillId, { game: skillId as PracticeGameId, outcome: 'success', bonusRatio: 1, exp: o.effect.skill.exp });
+            if (skillId) session.applyLifeSkillPractice(o.generalId, skillId, { game: skillId as PracticeGameId, outcome: 'success', bonusRatio: 1, exp: o.effect.skill.exp }, { consumeQuota: false });
         }
         await session.save();
         return true;

@@ -204,6 +204,7 @@ import { DEFAULT_LIFE_SKILLS, LifeSkillBook, deriveStartSkills, findLifeSkillDef
 import { LIFE_WISHES_CONFIG, deriveWish, isLifeWishClaimed, isWishDone, lifeWishRewardOf, normalizeLifeWishClaimed, withLifeWishClaimed } from '../life/LifeWishes';
 import { LifeWorksLedger, type LifeWork, mergeLifeSkillsSave, splitLifeSkillsSave } from '../life/LifeWorks';
 import { consumePracticeQuota, emptyPracticeQuota, practiceRemaining, PRACTICE_QUOTA_CFG, seasonKeyOf, type PracticeQuotaState } from '../life/LifeSkillPracticeQuota';
+import { LifeSideGainBook, type SideGainSource } from '../life/LifeSideGainBook';
 import { applyPracticeResult } from '../life/LifeSkillPracticeSave';
 import type { ApplyPracticeOutcome } from '../life/LifeSkillPracticeSave';
 import type { PracticeResult as LifeSkillPracticeResult } from '../life/LifeSkillPracticeEngine';
@@ -2496,13 +2497,15 @@ export class GameSession implements AcademyRecordPort {
     public get lifeSkills(): LifeSkillBook { return this._lifeSkills; }
 
     /** 生活技能最小練習結算寫回（PROG-2-10555）：經驗經 applyPracticeResult 寫入帳本，成功才自動存檔 */
-    public applyLifeSkillPractice(generalId: string, skillId: string, result: LifeSkillPracticeResult): ApplyPracticeWithGrant {
+    public applyLifeSkillPractice(generalId: string, skillId: string, result: LifeSkillPracticeResult, options: { consumeQuota?: boolean } = {}): ApplyPracticeWithGrant {
         // 技能 id 不存在就直接擋下，不要先扣掉季練習次數
         if (!findLifeSkillDef(DEFAULT_LIFE_SKILLS, skillId)) {
             return { ok: false, reason: 'invalidSkill', save: undefined, skillId, gained: 0, expBefore: 0, expAfter: 0, levelBefore: 0, levelAfter: 0, leveledUp: false, capped: false, productGrant: null };
         }
+        // consumeQuota 預設 true；false 時不檢查也不扣季練習次數（副玩法：打工、聽書、煮菜、街頭事件）
         const season = this._practiceSeasonKey();
-        const quota = this._devQuotaUnlimited ? { ok: true as const, state: this._practiceQuota } : consumePracticeQuota(this._practiceQuota, season, generalId, PRACTICE_QUOTA_CFG);
+        const consume = options.consumeQuota !== false;
+        const quota = this._devQuotaUnlimited || !consume ? { ok: true as const, state: this._practiceQuota } : consumePracticeQuota(this._practiceQuota, season, generalId, PRACTICE_QUOTA_CFG);
         if (!quota.ok) {
             return { ok: false, reason: 'quotaExhausted', save: undefined, skillId, gained: 0, expBefore: 0, expAfter: 0, levelBefore: 0, levelAfter: 0, leveledUp: false, capped: false, productGrant: null };
         }
@@ -2519,6 +2522,19 @@ export class GameSession implements AcademyRecordPort {
         const grant = planPracticeProductGrant(skillId, result.outcome);
         if (this._autoSave && this._save) void this.save();
         return { ...out, productGrant: grant.ok ? { itemId: grant.itemId, count: grant.count } : null };
+    }
+
+    /** 副玩法本季次數（打工、聽書、煮菜）：只存記憶體、不進存檔；季別鍵用真實季序（同練習次數） */
+    private _sideGain: LifeSideGainBook = new LifeSideGainBook();
+
+    /** 副玩法本季已用量（單位由呼叫端定） */
+    public sideGainUsed(generalId: string, source: SideGainSource): number {
+        return this._sideGain.used(this._practiceSeasonKey(), generalId, source);
+    }
+
+    /** 副玩法記一筆用量（換季自動作廢舊計數） */
+    public spendSideGain(generalId: string, source: SideGainSource, units: number): void {
+        this._sideGain.spend(this._practiceSeasonKey(), generalId, source, units);
     }
 
     /** 開發旗標專用（?lifeProto&resetQuota=1，限本機預覽）：練習次數不設限。用旗標而非一次性清零，避免之後讀檔把次數蓋回去 */
@@ -4395,6 +4411,7 @@ export class GameSession implements AcademyRecordPort {
         this._tallyLoyalty = {};
         this._lifeSkills = new LifeSkillBook();
         this._practiceQuota = emptyPracticeQuota();
+        this._sideGain.reset();
         this._lifeWorks = new LifeWorksLedger();
         this._groceryMarket = EMPTY_GROCERY_MARKET;
         this._stable = EMPTY_STABLE;
@@ -10530,6 +10547,7 @@ export class GameSession implements AcademyRecordPort {
         this._lifeSkills = new LifeSkillBook(undefined, undefined, lifeSave.exp);
         this._lifeWorks = new LifeWorksLedger(undefined, undefined, undefined, lifeSave.works);
         this._practiceQuota = lifeSave.quota;
+        this._sideGain.reset();
         this._groceryMarket = normalizeGroceryMarket(snapshot.groceryMarket);
         this._allyAid = normalizeAllyAidSave(snapshot.allyAid, (allyAidTuningData as { historyLimit: number }).historyLimit).save;
         this._seasonDigest = normalizeSeasonDigest(snapshot.seasonDigest);
