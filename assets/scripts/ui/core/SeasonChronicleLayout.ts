@@ -15,7 +15,15 @@ export const CHRONICLE_SIDE_MARGIN = 48;
 /** 關閉鈕：卡片右上內縮（design px）與按鈕尺寸 */
 export const CHRONICLE_CLOSE_INSET = { top: 20, right: 24 } as const;
 /** 觸控目標：375 寬直屏下高度須 ≥ 44 螢幕 px（design 高 ≥ 128） */
-export const CHRONICLE_CLOSE_SIZE: ChronicleSize = { width: 160, height: 128 };
+export const CHRONICLE_CLOSE_SIZE: ChronicleSize = { width: 200, height: 128 };
+/** 直屏卡片高度（season-chronicle-main.portrait.json）：字放大後比橫屏高；沒有奇遇時收到世家風雲框下緣（356+300）再留 32 */
+export const CHRONICLE_PORTRAIT_CARD_HEIGHT = Object.freeze({ full: 1348, noEncounter: 688 });
+
+/** 依方向與有沒有市井奇遇決定卡片高度；landscapeHeight＝橫屏版算好的高度 */
+export function chronicleCardHeightFor(portrait: boolean, hasEncounter: boolean, landscapeHeight: number): number {
+    if (!portrait) return landscapeHeight;
+    return hasEncounter ? CHRONICLE_PORTRAIT_CARD_HEIGHT.full : CHRONICLE_PORTRAIT_CARD_HEIGHT.noEncounter;
+}
 
 /** 卡片寬度 = min(偏好寬, 設計寬 − 左右邊距)，直屏不會超出畫布 */
 export function chronicleCardWidth(

@@ -65,6 +65,40 @@ export function createLifeSkillPlayGroup6Suite(): TestSuite {
         assert.equals('fail', r2.outcome, '只刺假靶，一次也沒中');
     });
 
+    suite.test('耍槍：假靶會閃爍、真靶穩定亮；刺沒亮的靶算失手', () => {
+        const inst = new SpearDrillInstance(makeRng('spear-c'));
+        let realOff = 0, fakeOff = 0, fakeSeen = 0;
+        for (let n = 0; n < 2000 && !inst.finished(); n++) {
+            const p = inst.peek();
+            if (p.real >= 0 && part(inst, `dummy${p.real}`).value !== 1) realOff += 1;
+            if (p.fake >= 0) { fakeSeen += 1; if (part(inst, `dummy${p.fake}`).value === 0) fakeOff += 1; }
+            inst.tick(0.02);
+        }
+        assert.equals(0, realOff, '真靶一直亮');
+        assert.isTrue(fakeSeen > 0 && fakeOff > 0 && fakeOff < fakeSeen, '假靶忽明忽暗');
+
+        const miss = new SpearDrillInstance(makeRng('spear-d'));
+        while (miss.peek().real < 0) miss.tick(0.02);
+        miss.press(`stab${(miss.peek().real + 1) % 3}`, true);
+        assert.equals(-1, miss.peek().real, '刺錯直接結束這回合');
+        assert.equals('0', miss.view().statusArgs[2], '沒有命中');
+    });
+
+    suite.test('耍槍：不看畫面亂點，過關不到兩成', () => {
+        const rng = makeRng('spear_drill-spam');
+        const ids = findSkillPlay('spear_drill')!.def.controls.map((c) => c.id);
+        let pass = 0;
+        for (let k = 0; k < 300; k++) {
+            const inst = mk('spear_drill', `spear_drill-spam-${k}`);
+            for (let n = 0; n < 4000 && !inst.finished(); n++) {
+                if (n % 15 === 0) inst.press(ids[Math.floor(rng() * ids.length)], true);
+                inst.tick(0.02);
+            }
+            if (inst.result()?.outcome !== 'fail') pass += 1;
+        }
+        assert.isTrue(pass <= 60, `亂點 300 局過關 ${pass} 局`);
+    });
+
     suite.test('角力：左右交替推並在爆發時按穩住可以推出對手；閒置會被推出圈外', () => {
         const inst = mk('wrestling', 'wr-a');
         let lastSide = 0;
@@ -95,6 +129,29 @@ export function createLifeSkillPlayGroup6Suite(): TestSuite {
 
         const r2 = run(mk('staff', 'st-b'), () => {});
         assert.equals('fail', r2.outcome, '不格擋全部失手');
+    });
+
+    suite.test('使棍：擋錯邊算一次失手', () => {
+        const inst = mk('staff', 'st-c');
+        while (!part(inst, 'cue').visible) inst.tick(0.02);
+        const side = Math.round((part(inst, 'cue').dx ?? 0) / 0.3) + 1;
+        inst.press(`block${(side + 1) % 3}`, true);
+        assert.equals('1', inst.view().statusArgs[2], '失手 1 次');
+    });
+
+    suite.test('使棍：不看畫面亂點，過關不到兩成', () => {
+        const rng = makeRng('staff-spam');
+        const ids = findSkillPlay('staff')!.def.controls.map((c) => c.id);
+        let pass = 0;
+        for (let k = 0; k < 300; k++) {
+            const inst = mk('staff', `staff-spam-${k}`);
+            for (let n = 0; n < 4000 && !inst.finished(); n++) {
+                if (n % 15 === 0) inst.press(ids[Math.floor(rng() * ids.length)], true);
+                inst.tick(0.02);
+            }
+            if (inst.result()?.outcome !== 'fail') pass += 1;
+        }
+        assert.isTrue(pass <= 60, `亂點 300 局過關 ${pass} 局`);
     });
 
     suite.test('擲刀：落點由角度加力道偏差決定；標準力道時落點等於角度', () => {

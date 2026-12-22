@@ -3,10 +3,14 @@
  * 驗證：直屏卡片寬度不超過設計寬、關閉鈕中心在 375×812 與 1280×720 的可視範圍內、
  * backdrop／Esc 共用的關閉閘門只觸發一次關閉。
  */
+import * as fs from 'fs';
+import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import {
     CHRONICLE_CARD_HEIGHT,
     CHRONICLE_CLOSE_SIZE,
+    CHRONICLE_PORTRAIT_CARD_HEIGHT,
+    chronicleCardHeightFor,
     CHRONICLE_PORTRAIT_DESIGN,
     chronicleCardWidth,
     containScale,
@@ -91,6 +95,39 @@ export function createSeasonChronicleLayoutSuite(): TestSuite {
         const dismiss = makeChronicleDismiss(() => false, () => { calls++; });
         assert.isFalse(dismiss(), '未開啟不觸發');
         assert.equals<number>(0, calls, 'close 不被呼叫');
+    });
+
+    suite.test('直屏版面：卡片內各列互不相疊、都在卡片裡，字在 375 寬至少約 10 點（v55 收起季報被蓋一半）', () => {
+        type N = { name: string; type: string; widget: Record<string, number>; width?: number; height: number; styleSlot?: string; children?: N[] };
+        const read = (f: string) => JSON.parse(fs.readFileSync(path.resolve('assets/resources/ui-spec', f), 'utf8'));
+        const card = (read('layouts/season-chronicle-main.portrait.json').root.children as N[]).find((n) => n.name === 'SeasonChronicleCard')!;
+        assert.equals<number>(CHRONICLE_PORTRAIT_CARD_HEIGHT.full, card.height);
+        const boxes = card.children!.map((n) => {
+            const w = n.width ?? card.width! - n.widget.left - n.widget.right;
+            const x = n.widget.left ?? card.width! - n.widget.right - w;
+            const y = n.widget.top ?? card.height - n.widget.bottom - n.height;
+            return { name: n.name, x0: x, y0: y, x1: x + w, y1: y + n.height };
+        });
+        boxes.forEach((a, i) => {
+            assert.isTrue(a.x0 >= 0 && a.y0 >= 0 && a.x1 <= card.width! && a.y1 <= card.height, `${a.name} 超出卡片`);
+            for (const b of boxes.slice(i + 1)) {
+                assert.isFalse(a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1, `${a.name} 與 ${b.name} 相疊`);
+            }
+        });
+        const gossip = boxes.find((b) => b.name === 'SeasonChronicleGossipBox')!;
+        assert.isTrue(gossip.y1 <= CHRONICLE_PORTRAIT_CARD_HEIGHT.noEncounter, '沒有奇遇時世家風雲仍在卡片內');
+        const slots = read('skins/season-chronicle-default.json').slots as Record<string, { fontSize: number }>;
+        const walk = (n: N): void => {
+            if (n.styleSlot) assert.isTrue((slots[n.styleSlot].fontSize * 375) / 1080 >= 10, `${n.name} 字太小`);
+            n.children?.forEach(walk);
+        };
+        walk(card);
+    });
+
+    suite.test('卡片高度依方向：橫屏照舊，直屏用放大版', () => {
+        assert.equals<number>(354, chronicleCardHeightFor(false, false, 354));
+        assert.equals<number>(CHRONICLE_PORTRAIT_CARD_HEIGHT.full, chronicleCardHeightFor(true, true, 720));
+        assert.equals<number>(CHRONICLE_PORTRAIT_CARD_HEIGHT.noEncounter, chronicleCardHeightFor(true, false, 354));
     });
 
     return suite;
