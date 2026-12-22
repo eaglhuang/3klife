@@ -199,6 +199,10 @@ import { ApiError } from '../../shared/api/ApiErrors';
 import type { SilverLedger } from '../api/localserver/SilverWalletPort';
 import { MARRIAGE_RELATION_GAIN, MATCHMAKER_CLOSED_LABEL, bondAffinityMet, diplomaticSlot, matchmakerCandidates, matchmakerSlot, matchmakerYearOf, relationAllowsAlliance, spouseHomeNationOf, type MatchmakerCandidate } from '../systems/SpouseSources';
 import { isMarriageBlocked } from '../life/LifeMarriage';
+import {
+    becomeConfidants, dojoCandidatesOf, haveLifeChild, isLifeBondsEnabled, lifeSpouseOf, marryConfidants, normalizeLifeBonds, normalizeLifeChildren,
+    type DojoCandidate, type LifeBond, type LifeBondPerson, type LifeBondReason, type LifeChild,
+} from '../life/LifeBonds';
 import { OccupancyService } from '../../shared/occupancy/OccupancyService';
 import { DEFAULT_LIFE_SKILLS, LifeSkillBook, deriveStartSkills, findLifeSkillDef } from '../life/LifeSkills';
 import { LIFE_WISHES_CONFIG, deriveWish, isLifeWishClaimed, isWishDone, lifeWishRewardOf, normalizeLifeWishClaimed, withLifeWishClaimed } from '../life/LifeWishes';
@@ -399,7 +403,7 @@ import { giftToFemale, normalizeFemaleSystemState, type FemaleSystemState } from
 import { giftTagsOfSkills, giftTasteOf, giftWorkDelta, type GiftWorkLevel } from '../systems/GiftWorkAffection';
 import { unveilDueGenerals, UnveilingEvent, UnveilingGeneral, UNVEILING_AGE, GENERAL_STATUS_UNVEILED } from '../systems/Unveiling';
 import { injectCatalystFactor, markCatalystUsed, type CatalystGeneral } from '../systems/GeneCatalyst';
-import { advanceBreedingSeason, clampRosterPregnancySeasons, holdPregnancyVigor } from '../systems/BreedingSystem';
+import { advanceBreedingSeason, clampRosterPregnancySeasons, holdPregnancyVigor, isFemale, type BreedingGeneral } from '../systems/BreedingSystem';
 import { DynamicRelationBook, battleComradePairs, type DynamicRelationResult } from '../systems/KinDynamicRelations';
 import { claimAllSeasonPass, createSeasonPassState, isDefaultSeasonPassState, mockSeasonPassLevelUp, normalizeSeasonPassState, type SeasonPassReward, type SeasonPassState } from '../systems/SeasonPass';
 import { normalizePendingSceneGambit, pendingSceneGambitOfTask, resolveSceneGambit, type PendingSceneGambit, type SceneGambitOutcome } from '../systems/HallSceneGambit';
@@ -2198,7 +2202,7 @@ export class GameSession implements AcademyRecordPort {
     /** 說話頁要不要出提親：回傳 null＝走不了結緣；否則回傳門檻 */
     public bondMarriageThreshold(generalId: string): number | null {
         const config = this._familyConfig;
-        if (!config || isMarriageBlocked(generalId) || this._family.get(generalId)) return null;
+        if (!config || isMarriageBlocked(generalId) || this._family.get(generalId) || this.isLifeBondMarried(generalId)) return null;
         let general: GeneralConfig | undefined = this._roster.getAll().find((g) => g.id === generalId);
         if (!general && this._rivalOfficerOrigin(generalId)) general = this._generalTemplates.find((g) => g.id === generalId);
         return general?.gender === '女' ? config.bondAffinityToMarry : null;
@@ -2213,6 +2217,8 @@ export class GameSession implements AcademyRecordPort {
         const config = this._familyConfig;
         if (!config) return { ok: false, reason: 'no-config' };
         if (isMarriageBlocked(generalId)) return { ok: false, reason: 'not-eligible' };
+        // 已在生活圈與別的武將結親者不能再被玩家提親（PROG-2-12616）；擋在執行入口，不只藏畫面
+        if (this.isLifeBondMarried(generalId)) return { ok: false, reason: 'not-eligible' };
         let general: GeneralConfig | undefined = this._roster.getAll().find((g) => g.id === generalId);
         let rivalOrigin: string | null = null;
         if (!general) {
@@ -2604,6 +2610,67 @@ export class GameSession implements AcademyRecordPort {
         this._lifeWishClaimed = withLifeWishClaimed(this._lifeWishClaimed, generalId);
         if (this._autoSave && this._save) await this.save();
         return { ok: true, gold: reward.gold, grain: food };
+    }
+
+    /** 武將之間的知己／結親與子嗣（存檔欄位 lifeBonds、lifeChildren，選填；舊檔缺值＝空，版號不升） */
+    private _lifeBonds: LifeBond[] = [];
+    private _lifeChildren: LifeChild[] = [];
+
+    public get lifeBonds(): LifeBond[] { return this._lifeBonds.map((b) => ({ ...b })); }
+
+    public get lifeChildren(): LifeChild[] { return this._lifeChildren.map((c) => ({ ...c })); }
+
+    /** 已在生活圈結親（lifeBonds 有配偶）；旗標關閉時本機既有資料仍算數，玩家提親名單與提親入口都據此排除。結拜（sworn）不受影響。 */
+    public isLifeBondMarried(generalId: string): boolean {
+        return lifeSpouseOf(this._lifeBonds, generalId) !== null;
+    }
+
+    /** 道場候補名單（唯讀）；子嗣不進武將名冊，不可招募 */
+    public lifeDojoCandidates(): DojoCandidate[] { return dojoCandidatesOf(this._lifeChildren); }
+
+    private _lifeBondPerson(generalId: string): LifeBondPerson | null {
+        const general = this._rosterRead().find((g) => g.id === generalId);
+        if (!general) return null;
+        return {
+            id: general.id,
+            age: general.age,
+            female: isFemale(general),
+            fatherId: (general as BreedingGeneral).fatherId,
+            motherId: (general as BreedingGeneral).motherId,
+            unavailable: isMarriageBlocked(generalId) || this.isSpouse(generalId),
+        };
+    }
+
+    private _applyLifeBond(aId: string, bId: string, step: typeof becomeConfidants): { ok: boolean; reason?: LifeBondReason | 'notInRoster' } {
+        if (!isLifeBondsEnabled()) return { ok: false, reason: 'disabled' };
+        const a = this._lifeBondPerson(aId);
+        const b = this._lifeBondPerson(bId);
+        if (!a || !b) return { ok: false, reason: 'notInRoster' };
+        const out = step(this._lifeBonds, a, b, this.pairAffinity(aId, bId), this._clock.state.totalSeasonsElapsed);
+        if (!out.ok) return { ok: false, reason: out.reason };
+        this._lifeBonds = out.bonds;
+        if (this._autoSave && this._save) void this.save();
+        return { ok: true };
+    }
+
+    /** 名冊上兩位武將好感達標結為知己 */
+    public becomeLifeConfidants(aId: string, bId: string): { ok: boolean; reason?: LifeBondReason | 'notInRoster' } {
+        return this._applyLifeBond(aId, bId, becomeConfidants);
+    }
+
+    /** 知己結親 */
+    public marryLifeConfidants(aId: string, bId: string): { ok: boolean; reason?: LifeBondReason | 'notInRoster' } {
+        return this._applyLifeBond(aId, bId, marryConfidants);
+    }
+
+    /** 已結親的一對生子；子嗣只進道場候補名單 */
+    public haveLifeBondChild(aId: string, bId: string): { ok: boolean; reason?: LifeBondReason; childId?: string } {
+        if (!isLifeBondsEnabled()) return { ok: false, reason: 'disabled' };
+        const out = haveLifeChild(this._lifeBonds, this._lifeChildren, aId, bId, this._clock.state.totalSeasonsElapsed);
+        if (!out.ok) return { ok: false, reason: out.reason };
+        this._lifeChildren = out.children;
+        if (this._autoSave && this._save) void this.save();
+        return { ok: true, childId: out.child.childId };
     }
 
     /** 收服名駒寫進馬廄：已擁有或資料表沒有此馬回 false；新收進且有自動存檔就存一次。 */
@@ -4406,6 +4473,8 @@ export class GameSession implements AcademyRecordPort {
         this._groceryMarket = EMPTY_GROCERY_MARKET;
         this._stable = EMPTY_STABLE;
         this._lifeWishClaimed = [];
+        this._lifeBonds = [];
+        this._lifeChildren = [];
         this._allyAid = createDefaultAllyAidSave();
         this._tallyHoldings = createTallyHoldings([]);
         this._tallyCards = {};
@@ -10319,8 +10388,8 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /** 領地治理欄位（PROG-2-0975）：只寫入非預設值，舊檔格式與預設狀態的快照不變。 */
-    private lifespanSaveFields(): Pick<PlayerSaveSnapshot, 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed'> {
-        const fields: Pick<PlayerSaveSnapshot, 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed'> = {};
+    private lifespanSaveFields(): Pick<PlayerSaveSnapshot, 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren'> {
+        const fields: Pick<PlayerSaveSnapshot, 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren'> = {};
         if (this._magistrateUid) fields.magistrateUid = this._magistrateUid;
         if (this._territoryLevel > 1) fields.territoryLevel = this._territoryLevel;
         fields.cityEconomy = { ...this._cityEconomy };
@@ -10376,6 +10445,8 @@ export class GameSession implements AcademyRecordPort {
         if (idleSave) fields.idleProposals = idleSave;
         if (!isEmptyStable(this._stable)) fields.stable = { famousHorseIds: [...this._stable.famousHorseIds] };
         if (this._lifeWishClaimed.length > 0) fields.lifeWishClaimed = [...this._lifeWishClaimed];
+        if (this._lifeBonds.length > 0) fields.lifeBonds = this.lifeBonds;
+        if (this._lifeChildren.length > 0) fields.lifeChildren = this.lifeChildren;
         return fields;
     }
 
@@ -10428,6 +10499,8 @@ export class GameSession implements AcademyRecordPort {
         this._restoreIdleProposals(snapshot.idleProposals);
         this._stable = normalizeStableSave(snapshot.stable);
         this._lifeWishClaimed = normalizeLifeWishClaimed(snapshot.lifeWishClaimed);
+        this._lifeBonds = normalizeLifeBonds(snapshot.lifeBonds);
+        this._lifeChildren = normalizeLifeChildren(snapshot.lifeChildren);
     }
 
     /**
