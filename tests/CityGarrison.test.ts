@@ -55,5 +55,19 @@ export function createCityGarrisonSuite(): TestSuite {
         }
     });
 
+    suite.test('有譯文時整句照譯文格式：可改用完整數字，不留中文單位', () => {
+        const en: Record<string, string> = {
+            'world.citylist.stock': 'Grain {grain} | Troops {troops}',
+            'world.map.card.garrisonValue': '{troops} ({tag})',
+            'world.map.card.grainValue': '{grain} ({tag})',
+        };
+        const t = (key: string, zhTW: string): string => en[key] ?? zhTW;
+        const r = { cityId: 'x', tier: 'famous', capital: false, troops: 11800, grain: 139300 };
+        assert.equals('Grain 139,300 | Troops 11,800', grainText(r, t));
+        const s = garrisonCardStats(r, 'est.', t);
+        assert.equals('11,800 (est.)', s.garrison);
+        assert.equals('139,300 (est.)', s.grain);
+    });
+
     return suite;
 }
