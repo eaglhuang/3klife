@@ -1,7 +1,7 @@
 {
-  "_note": "城市地圖市集區的 Q 頭小人。座標是地圖寬高的 0~1，左下為原點。nodes＝路口（腳底位置），edges＝相通的路口，buildings 的 rect＝左、下、右、上，door＝門口。visit 的鍵＝建築 id。cast 的 box＝頭像有畫到的範圍（左、上、寬、高，原圖像素），h＝顯示高度是頭寬的幾倍。台詞為暫用版，等完整台詞替換。",
+  "_note": "城市地圖市集區的 Q 頭小人。座標是地圖寬高的 0~1，左下為原點。nodes＝路口（腳底位置），edges＝相通的路口，buildings 的 rect＝左、下、右、上，door＝門口。visit 的鍵＝建築 id。cast 的 box＝頭像有畫到的範圍（左、上、寬、高，原圖像素），h＝頭像顯示高度的加權，speed＝每秒走幾個頭寬，pause＝路口停一下的機率。台詞為暫用版，等完整台詞替換。",
   "landscape": {
-    "headW": 0.036,
+    "headW": 0.037,
     "nodes": {
       "a": [0.38, 0.4],
       "b": [0.425, 0.355],
@@ -145,48 +145,80 @@
   "cast": [
     {
       "id": "diao_chan",
+      "name": { "key": "life.street.name.diao_chan", "zh": "貂蟬" },
+      "female": true,
+      "speed": 0.5,
+      "pause": 0.35,
       "path": "sprites/generals/qhead/diao_chan_qhead",
       "box": [81, 125, 350, 375],
       "h": 1.1
     },
     {
       "id": "lu_bu",
+      "name": { "key": "life.cityq.name.lu_bu", "zh": "呂布" },
+      "female": false,
+      "speed": 0.75,
+      "pause": 0.15,
       "path": "sprites/generals/qhead/lu_bu_qhead",
       "box": [7, 13, 226, 242],
       "h": 1.35
     },
     {
       "id": "drunkard",
+      "name": { "key": "life.cityq.name.drunkard", "zh": "醉漢" },
+      "female": false,
+      "speed": 0.4,
+      "pause": 0.6,
       "path": "life/street/npc_qheads/drunkard",
       "box": [0, 8, 241, 248],
       "h": 1.15
     },
     {
       "id": "xiao_qiao",
+      "name": { "key": "life.cityq.name.xiao_qiao", "zh": "小喬" },
+      "female": true,
+      "speed": 0.65,
+      "pause": 0.4,
       "path": "sprites/generals/qhead/xiao_qiao_qhead",
       "box": [81, 135, 350, 365],
       "h": 1.1
     },
     {
       "id": "zhao_yun",
+      "name": { "key": "life.street.name.zhao_yun", "zh": "趙雲" },
+      "female": false,
+      "speed": 0.7,
+      "pause": 0.15,
       "path": "sprites/generals/qhead/zhao_yun_qhead",
       "box": [81, 111, 350, 389],
       "h": 1.3
     },
     {
       "id": "scholar",
+      "name": { "key": "life.cityq.name.scholar", "zh": "書生" },
+      "female": false,
+      "speed": 0.5,
+      "pause": 0.45,
       "path": "life/street/npc_qheads/scholar",
       "box": [28, 0, 220, 250],
       "h": 1.25
     },
     {
       "id": "sun_quan",
+      "name": { "key": "life.cityq.name.sun_quan", "zh": "孫權" },
+      "female": false,
+      "speed": 0.55,
+      "pause": 0.3,
       "path": "sprites/generals/qhead/sun_quan_qhead",
       "box": [48, 25, 160, 209],
       "h": 1.3
     },
     {
       "id": "blacksmith",
+      "name": { "key": "life.cityq.name.blacksmith", "zh": "鐵匠" },
+      "female": false,
+      "speed": 0.6,
+      "pause": 0.2,
       "path": "life/street/npc_qheads/blacksmith",
       "box": [10, 13, 234, 243],
       "h": 1.15
@@ -282,7 +314,32 @@
       "b": { "key": "life.cityq.bump.6", "zh": "揉揉就好。" }
     }
   ],
-  "ambient": ["music", "sleep", "hungry", "question", "starry", "coin"],
+  "stroll": [
+    {
+      "emote": "music",
+      "line": { "key": "life.cityq.stroll.1", "zh": "今天逛點什麼好？" }
+    },
+    {
+      "emote": "sleep",
+      "line": { "key": "life.cityq.stroll.2", "zh": "走得有點睏了。" }
+    },
+    {
+      "emote": "hungry",
+      "line": { "key": "life.cityq.stroll.3", "zh": "好香，哪家在煮？" }
+    },
+    {
+      "emote": "question",
+      "line": { "key": "life.cityq.stroll.4", "zh": "這家是新開的嗎？" }
+    },
+    {
+      "emote": "starry",
+      "line": { "key": "life.cityq.stroll.5", "zh": "這條街真熱鬧！" }
+    },
+    {
+      "emote": "coin",
+      "line": { "key": "life.cityq.stroll.6", "zh": "掌櫃，便宜點嘛。" }
+    }
+  ],
   "visit": {
     "theater": [
       {

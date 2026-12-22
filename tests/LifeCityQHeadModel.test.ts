@@ -137,19 +137,19 @@ export function createLifeCityQHeadModelSuite(): TestSuite {
             ...FILE.angry,
             ...FILE.dizzy,
             ...FILE.grabbed,
-            ...FILE.meet.flatMap((s) => [s.a, s.b]),
-            ...FILE.bump.flatMap((s) => [s.a, s.b]),
-            ...Object.values(FILE.visit).flatMap((list) => list.map((r) => r.line)),
+            ...([] as any[]).concat(...FILE.meet.map((s) => [s.a, s.b])),
+            ...([] as any[]).concat(...FILE.bump.map((s) => [s.a, s.b])),
+            ...([] as any[]).concat(...Object.values(FILE.visit).map((list) => list.map((r) => r.line))),
         ];
         for (const l of lines) keys.push(l.key);
         assert.equals(keys.length, new Set(keys).size, '台詞 key 有重複');
 
         const emotes = [
             ...FILE.poke.map((r) => r.emote),
-            ...FILE.meet.flatMap((s) => [s.emoteA, s.emoteB]),
-            ...FILE.bump.flatMap((s) => [s.emoteA, s.emoteB]),
-            ...FILE.ambient,
-            ...Object.values(FILE.visit).flatMap((list) => list.map((r) => r.emote)),
+            ...([] as any[]).concat(...FILE.meet.map((s) => [s.emoteA, s.emoteB])),
+            ...([] as any[]).concat(...FILE.bump.map((s) => [s.emoteA, s.emoteB])),
+            ...FILE.stroll.map((r) => r.emote),
+            ...([] as any[]).concat(...Object.values(FILE.visit).map((list) => list.map((r) => r.emote))),
         ];
         emotes.forEach((e) => used.add(e));
         for (const e of EMOTES) assert.isTrue(used.has(e), `表情 ${e} 資料裡沒用到`);
@@ -195,6 +195,32 @@ export function createLifeCityQHeadModelSuite(): TestSuite {
         }
     });
 
+    suite.test('逛店：會走到不同店前停下 4～9 秒，有時說一句，走的是最短路網', () => {
+        for (const o of ['landscape', 'portrait'] as const) {
+            const { m } = make(o, 21);
+            const stays: number[] = [];
+            const places = new Set<string>();
+            const since = new Map<string, number>();
+            let talked = 0;
+            for (let f = 0; f < 240 * 30; f++) {
+                m.update(DT);
+                for (const v of m.views()) {
+                    if (v.state === 'idle') {
+                        if (!since.has(v.id)) { since.set(v.id, f); if (v.line) talked++; }
+                    } else if (since.has(v.id)) {
+                        const sec = (f - since.get(v.id)!) * DT;
+                        since.delete(v.id);
+                        if (sec > 3.9) { stays.push(sec); places.add(`${Math.round(v.x / 30)},${Math.round(v.y / 30)}`); }
+                    }
+                }
+            }
+            assert.isTrue(stays.length >= 16, `${o} 只停了 ${stays.length} 次`);
+            assert.isTrue(stays.every((t) => t < 9.3), `${o} 停太久 ${Math.max(...stays)}`);
+            assert.isTrue(places.size >= 5, `${o} 只去過 ${places.size} 處`);
+            assert.isTrue(talked >= 5, `${o} 只說了 ${talked} 次`);
+        }
+    });
+
     suite.test('戳一下：進入 poked，有表情與台詞，約 1 秒後回到 walk', () => {
         const { m } = make('landscape', 3);
         const id = IDS[0];
@@ -204,7 +230,7 @@ export function createLifeCityQHeadModelSuite(): TestSuite {
         assert.isTrue(v.emote !== null && EMOTES.includes(v.emote), `表情 ${v.emote}`);
         assert.isTrue(v.line !== null && v.line.zh.length > 0, '沒有台詞');
         run(m, 1.0);
-        assert.equals('walk', view(m, id).state);
+        assert.isTrue(['walk', 'idle'].includes(view(m, id).state), '沒回到路上');
     });
 
     suite.test('連戳五下（1.6 秒內）→ chase，追向手指，約 4 秒後回到路上走', () => {
@@ -223,7 +249,7 @@ export function createLifeCityQHeadModelSuite(): TestSuite {
         const d1 = hyp(view(m, id).x, view(m, id).y, target.x, target.y - head * 0.5);
         assert.isTrue(d1 < d0, `追不近：${d0.toFixed(1)} → ${d1.toFixed(1)}`);
         run(m, 4.5);
-        assert.equals('walk', view(m, id).state);
+        assert.isTrue(['walk', 'idle'].includes(view(m, id).state), '沒回到路上');
     });
 
     suite.test('抓起跟著手指；左右來回晃 6 次以上 → dizzy；放在空路落地後 dizzy，之後回 walk', () => {
@@ -248,7 +274,7 @@ export function createLifeCityQHeadModelSuite(): TestSuite {
         run(m, 0.9);
         assert.equals('dizzy', view(m, id).state, '落地後不是 dizzy');
         run(m, 3.0);
-        assert.equals('walk', view(m, id).state, '之後沒回 walk');
+        assert.isTrue(['walk', 'idle'].includes(view(m, id).state), '之後沒回 walk');
     });
 
     suite.test('抓起放到另一個走路的小人旁 → meet；落地後兩人 talk、面對面、有台詞，之後都回 walk', () => {
@@ -266,8 +292,8 @@ export function createLifeCityQHeadModelSuite(): TestSuite {
         assert.equals(-va.dir, vb.dir, '沒面對面（朝向不相反）');
         assert.isTrue(va.line !== null && vb.line !== null, '沒有台詞');
         run(m, 4.0);
-        assert.equals('walk', view(m, a).state);
-        assert.equals('walk', view(m, b).state);
+        assert.isTrue(['walk', 'idle'].includes(view(m, a).state), '沒回到路上');
+        assert.isTrue(['walk', 'idle'].includes(view(m, b).state), '沒回到路上');
     });
 
     suite.test('抓起放到戲台中央 → visit；進屋後 visible=false，過幾秒出來有台詞並回 walk', () => {
@@ -293,7 +319,7 @@ export function createLifeCityQHeadModelSuite(): TestSuite {
         // 出來後先飛回路上（fly），落地的那一刻應為 walk（之後可能走到路口停下來 idle，不算錯）
         let flyLeft = 0;
         while (view(m, id).state === 'fly' && flyLeft < 2 / DT) { m.update(DT); flyLeft++; }
-        assert.equals('walk', view(m, id).state, '出來後沒回 walk');
+        assert.isTrue(['walk', 'idle'].includes(view(m, id).state), '出來後沒回 walk');
     });
 
     suite.test('meet 途中戳走另一方（落地前、落地後兩種時機）→ 10 秒內兩人都不卡在 talk／fly', () => {

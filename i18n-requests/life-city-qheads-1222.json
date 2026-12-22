@@ -2,6 +2,48 @@
   "task": "life-city-qheads",
   "requests": [
     {
+      "key": "life.cityq.name.lu_bu",
+      "zhTW": "呂布",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.name.drunkard",
+      "zhTW": "醉漢",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.name.xiao_qiao",
+      "zhTW": "小喬",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.name.scholar",
+      "zhTW": "書生",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.name.sun_quan",
+      "zhTW": "孫權",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.name.blacksmith",
+      "zhTW": "鐵匠",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
       "key": "life.cityq.poke.1",
       "zhTW": "哎喲！",
       "screen": "life",
@@ -193,6 +235,48 @@
     {
       "key": "life.cityq.bump.6",
       "zhTW": "揉揉就好。",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.stroll.1",
+      "zhTW": "今天逛點什麼好？",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.stroll.2",
+      "zhTW": "走得有點睏了。",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.stroll.3",
+      "zhTW": "好香，哪家在煮？",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.stroll.4",
+      "zhTW": "這家是新開的嗎？",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.stroll.5",
+      "zhTW": "這條街真熱鬧！",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"
+    },
+    {
+      "key": "life.cityq.stroll.6",
+      "zhTW": "掌櫃，便宜點嘛。",
       "screen": "life",
       "maxWidth": 14,
       "note": "城市地圖 Q 頭小人頭上的短句（暫用台詞）。"

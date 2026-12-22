@@ -9,13 +9,13 @@
 import { _decorator, Color, Component, EventMouse, EventTouch, Graphics, input, Input, Label, Node, Rect, resources, Sprite, SpriteFrame, Texture2D, UITransform, Vec3 } from 'cc';
 import dataJson from '../../../../resources/data/life-city-qheads.json';
 import { LifeCityQHeadModel } from '../LifeCityQHeadModel';
-import type { CityQHeadFile, CityQView } from '../LifeCityQHeadModel';
+import type { CityLine, CityQHeadFile, CityQView } from '../LifeCityQHeadModel';
 import { paintCityEmote } from './LifeCityEmoteArt';
 import { makeLabel, newUiNode } from './LifeUiKit';
 
-/** 頭像：box＝有畫到的範圍（左、上、寬、高，原圖像素）；h＝顯示高度是頭寬的幾倍 */
-interface CastEntry { readonly id: string; readonly path: string; readonly box: readonly [number, number, number, number]; readonly h: number }
-interface HeadNodes { root: Node; shadow: Node; img: Node; tall: number; emote: Node; bubble: Node; text: Label; shownEmote: string; shownLine: string; bubbleW: number }
+/** 頭像：box＝有畫到的範圍（左、上、寬、高，原圖像素）；h＝顯示高度的加權，帽飾高的人大一點、會冒出圓框 */
+interface CastEntry { readonly id: string; readonly path: string; readonly box: readonly [number, number, number, number]; readonly h: number; readonly female: boolean; readonly name: CityLine }
+interface HeadNodes { root: Node; shadow: Node; token: Node; img: Node; tall: number; emote: Node; bubble: Node; text: Label; shownEmote: string; shownLine: string; bubbleW: number }
 export interface CityMapRect { readonly x: number; readonly y: number; readonly w: number; readonly h: number }
 
 const LONG_PRESS_SEC = 0.3;
@@ -23,6 +23,11 @@ const DRAG_START = 0.4;
 const C_BUBBLE = new Color(255, 250, 236, 245);
 const C_LINE = new Color(96, 60, 34, 255);
 const C_TEXT = new Color(62, 38, 24, 255);
+const C_DISC = new Color(42, 36, 29, 255);
+const C_RING_M = new Color(127, 211, 255, 255);
+const C_RING_F = new Color(255, 111, 174, 255);
+const C_NAME_BG = new Color(20, 14, 8, 190);
+const C_NAME = new Color(255, 248, 230, 255);
 const C_SHADOW = new Color(40, 24, 12, 95);
 
 const { ccclass } = _decorator;
@@ -90,23 +95,36 @@ export class LifeCityQHeadLayer extends Component {
 
     private buildHead(c: CastEntry, crowd: Node, over: Node): HeadNodes {
         const size = this.model.headSize;
-        const tall = size * c.h;
-        const wide = (tall * c.box[2]) / c.box[3];
+        const faceH = size * 0.85 * c.h;
+        const faceW = (faceH * c.box[2]) / c.box[3];
+        const tall = Math.max(size, faceH + size * 0.04);
         const root = newUiNode(`Q_${c.id}`, crowd);
         const ui = root.getComponent(UITransform)!;
         ui.setAnchorPoint(0.5, 0);
-        ui.setContentSize(Math.max(wide, 56), Math.max(tall, 56)); // 手指最小好按範圍
+        ui.setContentSize(Math.max(size, 56), Math.max(tall, 56)); // 手指最小好按範圍
         const shadow = newUiNode('Shadow', root);
         const sg = shadow.addComponent(Graphics);
         sg.fillColor = C_SHADOW;
         sg.ellipse(0, 0, size * 0.4, size * 0.12);
         sg.fill();
-        const img = newUiNode('Img', root);
+        // 名牌在腳下；圓框與頭像一起彈跳、搖擺
+        this.buildName(root, this.tr(c.name.key, c.name.zh));
+        const token = newUiNode('Token', root);
+        const tg = token.addComponent(Graphics);
+        tg.fillColor = C_DISC;
+        tg.circle(0, size / 2, size / 2);
+        tg.fill();
+        tg.strokeColor = c.female ? C_RING_F : C_RING_M;
+        tg.lineWidth = Math.max(3, size * 0.06);
+        tg.circle(0, size / 2, size / 2);
+        tg.stroke();
+        const img = newUiNode('Img', token);
+        img.setPosition(0, size * 0.04, 0);
         const iu = img.getComponent(UITransform)!;
         iu.setAnchorPoint(0.5, 0);
         const sp = img.addComponent(Sprite);
         sp.sizeMode = Sprite.SizeMode.CUSTOM;
-        iu.setContentSize(wide, tall);
+        iu.setContentSize(faceW, faceH);
         const emote = newUiNode('Emote', over);
         emote.addComponent(Graphics);
         const bubble = newUiNode('Bubble', over);
@@ -118,7 +136,23 @@ export class LifeCityQHeadLayer extends Component {
         root.on(Node.EventType.TOUCH_MOVE, (e: EventTouch) => this.onMove(e));
         root.on(Node.EventType.TOUCH_END, (e: EventTouch) => this.onEnd(e, true));
         root.on(Node.EventType.TOUCH_CANCEL, (e: EventTouch) => this.onEnd(e, false));
-        return { root, shadow, img, tall, emote, bubble, text, shownEmote: '', shownLine: '', bubbleW: 0 };
+        return { root, shadow, token, img, tall, emote, bubble, text, shownEmote: '', shownLine: '', bubbleW: 0 };
+    }
+
+    private buildName(root: Node, name: string): void {
+        const fs = Math.max(14, Math.round(this.model.headSize * 0.27));
+        const w = name.length * fs + fs * 0.8;
+        const h = fs * 1.35;
+        const tag = newUiNode('Name', root);
+        tag.setPosition(0, -h - 2, 0);
+        const g = tag.addComponent(Graphics);
+        g.fillColor = C_NAME_BG;
+        g.roundRect(-w / 2, 0, w, h, 4);
+        g.fill();
+        const lb = makeLabel(tag, 'Text', fs, C_NAME);
+        lb.string = name;
+        lb.node.setPosition(-w / 2, 0, 0);
+        lb.node.getComponent(UITransform)!.setContentSize(w, h);
     }
 
     private loadHead(c: CastEntry, sp: Sprite): void {
@@ -201,9 +235,10 @@ export class LifeCityQHeadLayer extends Component {
         const lift = Math.min(1, v.hop / size);
         h.shadow.setScale(1 - lift * 0.35, 1 - lift * 0.35, 1);
         h.shadow.active = v.state !== 'held';
-        h.img.setPosition(0, v.hop, 0);
-        h.img.setScale(v.dir * (2 - v.squash), v.squash, 1); // 頭像原圖朝右
-        h.img.angle = v.rot;
+        h.token.setPosition(0, v.hop, 0);
+        h.token.setScale(2 - v.squash, v.squash, 1);
+        h.token.angle = v.rot;
+        h.img.setScale(v.dir, 1, 1); // 頭像原圖朝右
 
         const top = v.y + v.hop + h.tall;
         const r = Math.max(11, size * 0.27);

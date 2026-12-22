@@ -1,7 +1,8 @@
 /**
  * LifeCityQHeadModel — 城市地圖上的 Q 頭小人行為（純邏輯，不依賴 cc）
  *
- * 小人只沿 data/life-city-qheads.json 的道路走；玩家可以戳、連戳、抓起、晃動、丟放。
+ * 小人沿 data/life-city-qheads.json 的道路逛店：挑一家、走最短路、在店前停 4～9 秒、偶爾說一句（節奏沿用 prototypes/life-proto）。
+ * 玩家可以戳、連戳、抓起、晃動、丟放。
  *  - 座標：地圖左下為原點、向右向上為正，單位是畫面像素；資料裡的座標是地圖寬高的 0~1。
  *  - 距離與速度都以「頭寬」為單位，換橫式直式或螢幕大小時手感相同。
  *  - 只算狀態，不存檔、不給獎勵；畫面由 cocos/LifeCityQHeadLayer 依 views() 畫。
@@ -31,7 +32,10 @@ export interface CityQHeadFile {
     readonly grabbed: readonly CityLine[];
     readonly meet: readonly CityPairScene[];
     readonly bump: readonly CityPairScene[];
-    readonly ambient: readonly CityEmote[];
+    /** 在店前停下時說的話 */
+    readonly stroll: readonly CityReaction[];
+    /** 每人的步調：speed＝每秒走幾個頭寬，pause＝走到路口停一下的機率 */
+    readonly cast: readonly { readonly id: string; readonly speed: number; readonly pause: number }[];
     /** 從建築出來的反應；鍵＝建築 id */
     readonly visit: Readonly<Record<string, readonly CityReaction[]>>;
 }
@@ -57,9 +61,10 @@ export interface CityQView {
     readonly line: CityLine | null;
 }
 
-const WALK_SPEED = 0.95;
 const CHASE_SPEED = 3.4;
-const HOPS_PER_SEC = 1.7;
+/** 每走一個頭寬彈幾下 */
+const HOPS_PER_HEAD = 3.4;
+const STROLL_LINE_CHANCE = 0.6;
 const POKE_WINDOW = 1.6;
 const POKES_TO_ANGER = 5;
 const CHASE_SEC = 4;
@@ -76,6 +81,9 @@ interface Agent {
     state: CityQState;
     x: number; y: number;
     from: string; to: string; t: number;
+    /** 要去哪個路口（通常是某家店前） */
+    goal: string;
+    speed: number; pause: number;
     clock: number;
     left: number;
     dir: 1 | -1;
@@ -95,6 +103,8 @@ export class LifeCityQHeadModel {
     private readonly agents: Agent[] = [];
     private readonly head: number;
     private readonly neighbours = new Map<string, string[]>();
+    /** 店前的路口 */
+    private readonly stops: string[] = [];
     private pointer = { x: 0, y: 0 };
 
     constructor(
@@ -110,6 +120,11 @@ export class LifeCityQHeadModel {
             this.neighbours.set(a, [...(this.neighbours.get(a) ?? []), b]);
             this.neighbours.set(b, [...(this.neighbours.get(b) ?? []), a]);
         }
+        for (const b of roads.buildings) {
+            const d = (n: string): number => Math.hypot(this.px(n).x - b.door[0] * mapW, this.px(n).y - b.door[1] * mapH);
+            const near = Object.keys(roads.nodes).reduce((best, n) => (d(n) < d(best) ? n : best));
+            if (!this.stops.includes(near)) this.stops.push(near);
+        }
         // 開場站位：每個人都挑離已站好的人最遠的路面，不會擠在一起
         const spots: { e: readonly [string, string]; at: number; x: number; y: number }[] = [];
         for (const e of roads.edges) {
@@ -121,13 +136,15 @@ export class LifeCityQHeadModel {
             const room = (s: { x: number; y: number }): number => Math.min(Infinity, ...this.agents.map((a) => Math.hypot(a.x - s.x, a.y - s.y)));
             const { e, at } = spots.reduce((best, s) => (room(s) > room(best) ? s : best));
             const flip = i % 2 === 1;
+            const pace = file.cast.find((c) => c.id === id);
             const a: Agent = {
-                id, state: 'walk', x: 0, y: 0, from: flip ? e[1] : e[0], to: flip ? e[0] : e[1], t: flip ? 1 - at : at, clock: rng() * 2, left: 0, dir: 1,
+                id, state: 'walk', x: 0, y: 0, from: flip ? e[1] : e[0], to: flip ? e[0] : e[1], t: flip ? 1 - at : at, goal: '', speed: pace?.speed ?? 0.6, pause: pace?.pause ?? 0.3, clock: rng() * 2, left: 0, dir: 1,
                 pokes: 0, pokeLeft: 0, cooldown: 2, emote: null, emoteLeft: 0, line: null, lineLeft: 0, fly: null, push: 1, building: '', partner: null,
                 shake: { lastX: 0, way: 0, turns: 0, left: 0, dizzy: false },
             };
-            this.follow(a);
             this.agents.push(a);
+            this.newGoal(a);
+            this.follow(a);
         });
     }
 
@@ -237,7 +254,8 @@ export class LifeCityQHeadModel {
         if (a.left > 0) return;
         if (a.state === 'inside') this.leaveBuilding(a);
         else if (a.state === 'bump') {
-            this.turnAway(a);
+            a.partner = null;
+            this.newGoal(a); // 撞完各走各的
             this.enter(a, 'idle', 1.5);
         } else {
             this.release(a);
@@ -249,17 +267,27 @@ export class LifeCityQHeadModel {
         const p = this.px(a.from);
         const q = this.px(a.to);
         const len = Math.max(1, Math.hypot(q.x - p.x, q.y - p.y));
-        a.t += (WALK_SPEED * this.head * dt) / len;
+        a.t += (a.speed * this.head * dt) / len;
         if (a.t >= 1) {
-            const all = this.neighbours.get(a.to) ?? [];
-            const onward = all.filter((n) => n !== a.from);
-            const next = onward.length > 0 ? this.pick(onward) : a.from;
-            a.from = a.to;
-            a.to = next;
-            a.t = 0;
-            if (this.rng() < 0.25) {
-                this.enter(a, 'idle', 1.2 + this.rng() * 1.4);
-                this.show(a, this.pick(this.file.ambient), null);
+            const here = a.to;
+            if (here === a.goal) {
+                // 到店前：停一陣子，有時說一句
+                a.from = here;
+                a.to = (this.neighbours.get(here) ?? [a.from])[0];
+                a.t = 0;
+                this.enter(a, 'idle', 4 + this.rng() * 5);
+                if (this.rng() < STROLL_LINE_CHANCE) {
+                    const r = this.pick(this.file.stroll);
+                    this.show(a, r.emote, r.line, 2.6);
+                }
+                this.newGoal(a);
+            } else {
+                const dist = this.distances(a.goal);
+                const cost = (n: string): number => this.span(here, n) + (dist.get(n) ?? Infinity);
+                a.to = (this.neighbours.get(here) ?? [a.from]).reduce((best, n) => (cost(n) < cost(best) ? n : best));
+                a.from = here;
+                a.t = 0;
+                if (this.rng() < a.pause) this.enter(a, 'idle', 1.2 + this.rng() * 2.2); // 半路看看四周
             }
         }
         this.follow(a);
@@ -366,27 +394,44 @@ export class LifeCityQHeadModel {
 
     private toRoad(a: Agent): void {
         const s = this.snap(a.x, a.y);
-        const keep = s.from === a.to && s.to === a.from; // 保持原本要走的方向
-        a.from = keep ? s.to : s.from;
-        a.to = keep ? s.from : s.to;
-        a.t = keep ? 1 - s.t : s.t;
+        // 從落點走向目標較近的那一頭
+        const dist = this.distances(a.goal);
+        const len = this.span(s.from, s.to);
+        const back = s.t * len + (dist.get(s.from) ?? 0) < (1 - s.t) * len + (dist.get(s.to) ?? 0);
+        a.from = back ? s.to : s.from;
+        a.to = back ? s.from : s.to;
+        a.t = back ? 1 - s.t : s.t;
         a.cooldown = Math.max(a.cooldown, 2);
         this.enter(a, 'walk', 0);
         this.follow(a);
     }
 
-    /** 撞完各走各的：正朝對方走的人掉頭 */
-    private turnAway(a: Agent): void {
-        const b = a.partner ? this.find(a.partner) : null;
-        a.partner = null;
-        if (!b) return;
-        const p = this.px(a.from);
-        const q = this.px(a.to);
-        if ((q.x - p.x) * (b.x - a.x) + (q.y - p.y) * (b.y - a.y) <= 0) return;
-        const from = a.from;
-        a.from = a.to;
-        a.to = from;
-        a.t = 1 - a.t;
+    /** 挑下一家店；盡量挑沒有人要去的，免得擠在同一個門口 */
+    private newGoal(a: Agent): void {
+        const free = (n: string): boolean => n !== a.goal && this.agents.every((b) => b === a || b.goal !== n);
+        const shops = this.stops.filter(free);
+        const anywhere = Object.keys(this.roads.nodes).filter(free);
+        a.goal = this.pick(shops.length > 0 ? shops : anywhere.length > 0 ? anywhere : this.stops);
+    }
+
+    /** 每個路口到目標的最短路長（路口很少，直接反覆放寬） */
+    private distances(goal: string): Map<string, number> {
+        const dist = new Map<string, number>([[goal, 0]]);
+        for (let changed = true; changed;) {
+            changed = false;
+            for (const [p, q] of this.roads.edges) {
+                const len = this.span(p, q);
+                for (const [u, v] of [[p, q], [q, p]]) {
+                    const d = (dist.get(u) ?? Infinity) + len;
+                    if (d < (dist.get(v) ?? Infinity)) { dist.set(v, d); changed = true; }
+                }
+            }
+        }
+        return dist;
+    }
+
+    private span(p: string, q: string): number {
+        return Math.hypot(this.px(p).x - this.px(q).x, this.px(p).y - this.px(q).y);
     }
 
     /** 中斷互動時，讓還在等的另一方回去走路 */
@@ -470,11 +515,11 @@ export class LifeCityQHeadModel {
         let squash = 1;
         const c = a.clock;
         if (a.state === 'walk' || a.state === 'chase') {
-            const phase = c * HOPS_PER_SEC * (a.state === 'chase' ? 2 : 1);
-            const up = Math.abs(Math.sin(phase * Math.PI));
-            hop = up * h * 0.26;
-            squash = 0.93 + up * 0.1;
-            rot = Math.sin(phase * Math.PI) * 9;
+            const chase = a.state === 'chase';
+            const swing = Math.sin(c * (chase ? 4 : a.speed * HOPS_PER_HEAD) * Math.PI);
+            hop = Math.abs(swing) * h * (chase ? 0.3 : 0.15);
+            squash = 0.96 + Math.abs(swing) * 0.06;
+            rot = swing * (chase ? 10 : 6);
         } else if (a.state === 'idle' || a.state === 'talk') {
             squash = 1 + Math.sin(c * 5) * 0.025;
             rot = Math.sin(c * 4) * 4;
