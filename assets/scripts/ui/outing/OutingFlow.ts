@@ -7,7 +7,7 @@
  */
 import { JsonAsset, Node, resources } from 'cc';
 import { OutingCardPool } from '../../core/outing/OutingCardPool';
-import { MysteryBoxTable, parseMysteryBoxTable } from '../../core/outing/MysteryBox';
+import { MysteryBoxTable, parseMysteryBoxTable, restrictBoxTable } from '../../core/outing/MysteryBox';
 import { BoardTask, BoardGeneral, generateBoard, recommendLineup } from '../../core/outing/OutingBoard';
 import { OutingResult, OutingSession, actorFromGeneral } from '../../core/outing/OutingSession';
 import { OutingPanel } from './OutingPanel';
@@ -42,14 +42,20 @@ export class OutingFlow {
     constructor(host: Node, private readonly _roster: readonly OutingRosterEntry[], private readonly _saveSeed: string,
         private readonly _seasonSeed: string, private readonly _onClose: () => void,
         /** 出巡結束時回報（寫回州郡由接線端決定；沒給就只顯示） */
-        private readonly _onFinished?: (r: OutingResult) => void) {
+        private readonly _onFinished?: (r: OutingResult) => void,
+        /** 開盲盒入帳（走 reward.claim；冪等鍵由呼叫端用 seed 組）。回實際入帳量，失敗回 null。沒給就維持只顯示（舊行為），獎池不裁減 */
+        private readonly _claimBox?: (box: { type: string; amount: number }, seed: string) => Promise<number | null>) {
         this._panel = new OutingPanel(host);
     }
 
     public async open(): Promise<void> {
         try {
             if (!this._pool) this._pool = OutingCardPool.fromJson(await loadJson('data/outing-cards') as never);
-            if (!this._box) this._box = parseMysteryBoxTable(await loadJson('data/mystery-box'));
+            if (!this._box) {
+                const table = parseMysteryBoxTable(await loadJson('data/mystery-box'));
+                // 有接入帳才開盲盒：只留接得到帳的獎項，畫面寫的就是真正入帳的
+                this._box = this._claimBox ? restrictBoxTable(table) : table;
+            }
         } catch (err) {
             console.warn('[OutingFlow] 資料載入失敗', err);
             this._panel.show('出巡', '出巡資料暫時讀不到，稍後再試。', [{ label: '關閉', onClick: () => this.close() }]);
@@ -122,9 +128,24 @@ export class OutingFlow {
         const box = r.box;
         const boxName = this._box?.kinds[box.kind]?.name ?? box.kind;
         this._panel.show(title, `${lines}\n\n${r.bubble}\n\n滿分！獲得一個「${boxName}」`, [
-            { label: `打開「${boxName}」`, highlight: true, onClick: () => this._showBoxReveal(boxName, box) },
+            { label: `打開「${boxName}」`, highlight: true, onClick: () => { void this._openBox(boxName, box, r.seed); } },
             ...tail,
         ]);
+    }
+
+    private async _openBox(boxName: string, box: { type: string; amount: number }, seed: string): Promise<void> {
+        if (!this._claimBox) { this._showBoxReveal(boxName, box); return; }
+        let applied: number | null = null;
+        try { applied = await this._claimBox(box, seed); } catch (err) { console.warn('[OutingFlow] 盲盒入帳例外', err); }
+        if (applied === null) {
+            this._panel.show(`打開「${boxName}」`, '這個盒子暫時打不開，稍後再試。', [
+                { label: '再試一次', highlight: true, onClick: () => { void this._openBox(boxName, box, seed); } },
+                { label: '關閉', onClick: () => this.close() },
+            ]);
+            return;
+        }
+        // 顯示入帳實際數量（糧草滿倉會被截斷，以真正入帳為準）；重送回同一結果
+        this._showBoxReveal(boxName, { type: box.type, amount: applied });
     }
 
     private _showBoxReveal(boxName: string, box: { type: string; amount: number }): void {

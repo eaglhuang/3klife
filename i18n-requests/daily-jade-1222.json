@@ -1,0 +1,7 @@
+{
+  "task": "feat/daily-jade-1222",
+  "requests": [
+    { "key": "toast.daily_jade", "zhTW": "靈玉 +{0}", "screen": "toast", "maxWidth": 8, "note": "每日登入領到靈玉的提示；{0} 為數量（50）。圖示為主，文字越短越好。" },
+    { "key": "toast.daily_jade_streak", "zhTW": "連登滿七天　靈玉 +{0}", "screen": "toast", "maxWidth": 14, "note": "連續登入滿 7 天，當天登入 50 加連登 175 的合計提示；{0} 為當次總數（225）。" }
+  ]
+}
