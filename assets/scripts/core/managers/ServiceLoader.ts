@@ -25,6 +25,7 @@ import { DialogueSystem } from "../dialogue/DialogueSystem";
 import { DIALOGUE_MOOD_RULES_JSON } from "../dialogue/DialogueContextBuilder";
 import { SceneManager } from "./SceneManager";
 import { GameManager } from "./GameManager";
+import { registerOutingBoxEffects } from "../outing/OutingBoxEffects";
 import { GameSession, GAME_SESSION_EVENTS, InMemoryRosterStore } from "./GameSession";
 import type { RosterStore, HallMissionWallet } from "./GameSession";
 import { loadMissionDataBundle } from "../mission/MissionLoader";
@@ -586,6 +587,8 @@ export class ServiceLoader {
                 undo: async () => { this.session.creditMilitaryFood(-applied); },
             };
         });
+        // 出巡盲盒的其餘獎項：名聲、城市兵源、官職經驗、武將生平功業（實際入帳量為準，見 OutingBoxEffects）
+        registerOutingBoxEffects((kind, handler) => this.localApi!.registerRewardEffect(kind, handler), this.session);
         this.localApi.registerRewardEffect('insight', (effect, env) => {
             const generalId = env.source?.ref ?? '';
             const amount = typeof effect.friendship === 'number' ? effect.friendship : 0;

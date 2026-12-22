@@ -13,6 +13,7 @@ import { OutingResult, OutingSession, actorFromGeneral } from '../../core/outing
 import { OutingPanel } from './OutingPanel';
 
 export interface OutingRosterEntry {
+    id?: string;
     name: string;
     personality?: { type?: string };
     str?: number; lea?: number; int?: number; cha?: number;
@@ -44,7 +45,7 @@ export class OutingFlow {
         /** 出巡結束時回報（寫回州郡由接線端決定；沒給就只顯示） */
         private readonly _onFinished?: (r: OutingResult) => void,
         /** 開盲盒入帳（走 reward.claim；冪等鍵由呼叫端用 seed 組）。回實際入帳量，失敗回 null。沒給就維持只顯示（舊行為），獎池不裁減 */
-        private readonly _claimBox?: (box: { type: string; amount: number }, seed: string) => Promise<number | null>) {
+        private readonly _claimBox?: (box: { type: string; amount: number }, seed: string, actorId: string) => Promise<number | null>) {
         this._panel = new OutingPanel(host);
     }
 
@@ -128,32 +129,41 @@ export class OutingFlow {
         const box = r.box;
         const boxName = this._box?.kinds[box.kind]?.name ?? box.kind;
         this._panel.show(title, `${lines}\n\n${r.bubble}\n\n滿分！獲得一個「${boxName}」`, [
-            { label: `打開「${boxName}」`, highlight: true, onClick: () => { void this._openBox(boxName, box, r.seed); } },
+            { label: `打開「${boxName}」`, highlight: true, onClick: () => { void this._openBox(boxName, box, r.seed, r.actorId); } },
             ...tail,
         ]);
     }
 
-    private async _openBox(boxName: string, box: { type: string; amount: number }, seed: string): Promise<void> {
+    private async _openBox(boxName: string, box: { type: string; amount: number }, seed: string, actorId: string): Promise<void> {
         if (!this._claimBox) { this._showBoxReveal(boxName, box); return; }
         let applied: number | null = null;
-        try { applied = await this._claimBox(box, seed); } catch (err) { console.warn('[OutingFlow] 盲盒入帳例外', err); }
+        try { applied = await this._claimBox(box, seed, actorId); } catch (err) { console.warn('[OutingFlow] 盲盒入帳例外', err); }
         if (applied === null) {
             this._panel.show(`打開「${boxName}」`, '這個盒子暫時打不開，稍後再試。', [
-                { label: '再試一次', highlight: true, onClick: () => { void this._openBox(boxName, box, seed); } },
+                { label: '再試一次', highlight: true, onClick: () => { void this._openBox(boxName, box, seed, actorId); } },
                 { label: '關閉', onClick: () => this.close() },
             ]);
+            return;
+        }
+        if (applied === 0) {
+            this._panel.show(`打開「${boxName}」`, `盒子裡是：${this._boxLabel(box.type, box.amount)}\n已經滿額了，這次沒有入帳。`,
+                [{ label: '再看任務板', onClick: () => this._showBoard() }, { label: '關閉', onClick: () => this.close() }]);
             return;
         }
         // 顯示入帳實際數量（糧草滿倉會被截斷，以真正入帳為準）；重送回同一結果
         this._showBoxReveal(boxName, { type: box.type, amount: applied });
     }
 
-    private _showBoxReveal(boxName: string, box: { type: string; amount: number }): void {
+    private _boxLabel(type: string, amount: number): string {
         const names: Record<string, string> = {
-            grain: '糧草', gold: '黃金', fame: '名聲', generalExp: '武將經驗', officerExp: '官職經驗', troops: '兵力',
+            grain: '糧草', gold: '黃金', fame: '名聲', generalExp: '武將生平功業', officerExp: '官職經驗', troops: '兵力',
             generalCard: '武將卡', legacyCard: '傳承卡', bloodlineResource: '血統資源',
         };
-        const what = `${names[box.type] ?? box.type} ×${box.amount}`;
+        return `${names[type] ?? type} ×${amount}`;
+    }
+
+    private _showBoxReveal(boxName: string, box: { type: string; amount: number }): void {
+        const what = this._boxLabel(box.type, box.amount);
         this._panel.show(`打開「${boxName}」`, `盒子裡是：${what}`,
             [{ label: '再看任務板', onClick: () => this._showBoard() }, { label: '關閉', onClick: () => this.close() }]);
     }
