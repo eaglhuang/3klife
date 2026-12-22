@@ -1,5 +1,5 @@
 /**
- * LifeCityQHeadModel.test.ts — 城市地圖 Q 頭小人行為（純邏輯，只用公開方法）
+ * LifeCityQHeadModel.test.ts — 城市大地圖上的 Q 頭小人行為（純邏輯，只用公開方法）
  */
 import { TestSuite, assert } from './TestRunner';
 import * as fs from 'fs';
@@ -7,18 +7,36 @@ import * as path from 'path';
 import { LifeCityQHeadModel } from '../assets/scripts/ui/life/LifeCityQHeadModel';
 import type { CityQHeadFile, CityQView, CityRoads } from '../assets/scripts/ui/life/LifeCityQHeadModel';
 
+const DATA_DIR = path.join(__dirname, '..', 'assets', 'resources', 'data');
+const FILE = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'life-city-qheads.json'), 'utf8')) as CityQHeadFile;
 type Orient = 'landscape' | 'portrait';
-type RawFile = CityQHeadFile & { cast: { id: string; path: string; box: number[]; h: number }[] };
-
-const DATA = path.join(__dirname, '..', 'assets', 'resources', 'data', 'life-city-qheads.json');
-const FILE = JSON.parse(fs.readFileSync(DATA, 'utf8')) as RawFile;
-const MAP: Record<Orient, [number, number]> = { landscape: [1252, 626], portrait: [700, 1296] };
+const CITY = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'life-city-qhead-roads.json'), 'utf8')) as Record<Orient, CityRoads>;
+/** 每條測試橫式、直式各跑一次，開跑前由 both() 換成該方向的路網與地圖大小 */
+let ROADS: CityRoads = CITY.landscape;
+let W = 1252;
+let H = 626;
 /** 與 cocos/LifeCityEmoteArt 的 PAINT 十二種表情一致 */
 const EMOTES = ['heart', 'anger', 'sweat', 'exclaim', 'question', 'music', 'sleep', 'tear', 'starry', 'dizzy', 'hungry', 'coin'];
 const DT = 1 / 30;
-const IDS = FILE.cast.map((c) => c.id);
+/** 上場的人：cast 前 ROADS.count 位 */
+const IDS = FILE.cast.slice(0, ROADS.count).map((c) => c.id);
+
+/** 找一對 IDS 裡沒有專屬對話的人 */
+function freePair(): [string, string] {
+    for (const a of IDS) {
+        for (const b of IDS) {
+            if (a !== b && !FILE.pairs.some((p) => p.ids.includes(a) && p.ids.includes(b))) return [a, b];
+        }
+    }
+    throw new Error('找不到沒有 pairs 的兩人');
+}
 
 /** 固定種子的亂數（mulberry32） */
+/** lib 沒有 flatMap，自己攤平一層 */
+function flat<T>(xs: readonly (readonly T[])[]): T[] {
+    return ([] as T[]).concat(...xs.map((x) => [...x]));
+}
+
 function rngOf(seed: number): () => number {
     let s = seed >>> 0;
     return () => {
@@ -30,11 +48,9 @@ function rngOf(seed: number): () => number {
     };
 }
 
-function make(o: Orient, seed: number): { m: LifeCityQHeadModel; roads: CityRoads; W: number; H: number; head: number } {
-    const roads = FILE[o];
-    const [W, H] = MAP[o];
-    const m = new LifeCityQHeadModel(FILE, roads, W, H, IDS, rngOf(seed));
-    return { m, roads, W, H, head: m.headSize };
+function make(seed: number, ids: readonly string[] = IDS, file: CityQHeadFile = FILE): { m: LifeCityQHeadModel; head: number } {
+    const m = new LifeCityQHeadModel(file, ROADS, W, H, ids, rngOf(seed));
+    return { m, head: m.headSize };
 }
 
 function run(m: LifeCityQHeadModel, sec: number): void {
@@ -57,11 +73,11 @@ function hyp(ax: number, ay: number, bx: number, by: number): number {
 }
 
 /** 點到所有路段的最短距離（像素） */
-function roadDist(roads: CityRoads, W: number, H: number, x: number, y: number): number {
+function roadDist(x: number, y: number): number {
     let best = Infinity;
-    for (const [a, b] of roads.edges) {
-        const p = { x: roads.nodes[a][0] * W, y: roads.nodes[a][1] * H };
-        const q = { x: roads.nodes[b][0] * W, y: roads.nodes[b][1] * H };
+    for (const [a, b] of ROADS.edges) {
+        const p = { x: ROADS.nodes[a][0] * W, y: ROADS.nodes[a][1] * H };
+        const q = { x: ROADS.nodes[b][0] * W, y: ROADS.nodes[b][1] * H };
         const vx = q.x - p.x;
         const vy = q.y - p.y;
         const t = Math.max(0, Math.min(1, ((x - p.x) * vx + (y - p.y) * vy) / Math.max(1, vx * vx + vy * vy)));
@@ -70,13 +86,13 @@ function roadDist(roads: CityRoads, W: number, H: number, x: number, y: number):
     return best;
 }
 
-/** 路上候選點（路口＋各路段中點）中，離其他小人最遠的一點 */
-function emptySpot(m: LifeCityQHeadModel, roads: CityRoads, W: number, H: number, exclude: string): { x: number; y: number } {
+/** 路上候選點（路口＋各路段等分點）中，離其他小人最遠的一點 */
+function emptySpot(m: LifeCityQHeadModel, exclude: string): { x: number; y: number } {
     const others = m.views().filter((v) => v.id !== exclude);
     const cands: { x: number; y: number }[] = [];
-    for (const [a, b] of roads.edges) {
-        const p = [roads.nodes[a][0] * W, roads.nodes[a][1] * H];
-        const q = [roads.nodes[b][0] * W, roads.nodes[b][1] * H];
+    for (const [a, b] of ROADS.edges) {
+        const p = [ROADS.nodes[a][0] * W, ROADS.nodes[a][1] * H];
+        const q = [ROADS.nodes[b][0] * W, ROADS.nodes[b][1] * H];
         for (let k = 0; k <= 20; k++) cands.push({ x: p[0] + ((q[0] - p[0]) * k) / 20, y: p[1] + ((q[1] - p[1]) * k) / 20 });
     }
     let best = cands[0];
@@ -89,18 +105,18 @@ function emptySpot(m: LifeCityQHeadModel, roads: CityRoads, W: number, H: number
 }
 
 /** 地圖上離 (x, y) 最遠的路口位置 */
-function farthestNode(roads: CityRoads, W: number, H: number, x: number, y: number): { x: number; y: number } {
+function farthestNode(x: number, y: number): { x: number; y: number } {
     let best = { x: 0, y: 0 };
     let bestD = -1;
-    for (const n of Object.keys(roads.nodes)) {
-        const p = { x: roads.nodes[n][0] * W, y: roads.nodes[n][1] * H };
+    for (const n of Object.keys(ROADS.nodes)) {
+        const p = { x: ROADS.nodes[n][0] * W, y: ROADS.nodes[n][1] * H };
         const d = hyp(x, y, p.x, p.y);
         if (d > bestD) { bestD = d; best = p; }
     }
     return best;
 }
 
-/** 兩人相遇前置：A 被抓起丟到 B 旁邊，回傳 drop 結果 */
+/** 抓起 a 丟到 b 旁邊，回傳 drop 結果 */
 function dropNextTo(m: LifeCityQHeadModel, head: number, a: string, b: string): 'meet' | 'visit' | 'road' | null {
     const bv = view(m, b);
     m.grab(a);
@@ -111,118 +127,154 @@ function dropNextTo(m: LifeCityQHeadModel, head: number, a: string, b: string): 
 
 export function createLifeCityQHeadModelSuite(): TestSuite {
     const suite = new TestSuite('LifeCityQHeadModel');
-
-    suite.test('資料：橫直兩套路口引用正確、整張連通、建築都有反應、台詞 key 不重複、cast 8 人', () => {
-        const used = new Set<string>();
-        const keys: string[] = [];
+    const both = (name: string, body: () => void): void => {
         for (const o of ['landscape', 'portrait'] as const) {
-            const r = FILE[o];
-            const nodes = Object.keys(r.nodes);
-            for (const [a, b] of r.edges) assert.isTrue(a in r.nodes && b in r.nodes, `${o} 路段 ${a}-${b} 缺路口`);
-            const adj = new Map<string, string[]>(nodes.map((n) => [n, []]));
-            for (const [a, b] of r.edges) { adj.get(a)!.push(b); adj.get(b)!.push(a); }
-            const seen = new Set([nodes[0]]);
-            const queue = [nodes[0]];
-            while (queue.length) {
-                const n = queue.shift()!;
-                for (const nb of adj.get(n) ?? []) if (!seen.has(nb)) { seen.add(nb); queue.push(nb); }
-            }
-            assert.equals(nodes.length, seen.size, `${o} 路網不連通`);
-            for (const b of r.buildings) {
-                assert.isTrue((FILE.visit[b.id]?.length ?? 0) > 0, `${o} 建築 ${b.id} 沒有反應`);
-            }
+            suite.test(`${o}：${name}`, () => {
+                ROADS = CITY[o];
+                [W, H] = o === 'landscape' ? [1252, 626] : [700, 1296];
+                body();
+            });
         }
+    };
+
+    both('資料：路口引用正確、整張連通、建築有反應、台詞 key 不重複、表情合法、cast 與上街人數正確', () => {
+        const nodes = Object.keys(ROADS.nodes);
+        for (const [a, b] of ROADS.edges) assert.isTrue(a in ROADS.nodes && b in ROADS.nodes, `路段 ${a}-${b} 缺路口`);
+        const adj = new Map<string, string[]>(nodes.map((n) => [n, []]));
+        for (const [a, b] of ROADS.edges) { adj.get(a)!.push(b); adj.get(b)!.push(a); }
+        const seen = new Set([nodes[0]]);
+        const queue = [nodes[0]];
+        while (queue.length) {
+            const n = queue.shift()!;
+            for (const nb of adj.get(n) ?? []) if (!seen.has(nb)) { seen.add(nb); queue.push(nb); }
+        }
+        assert.equals(nodes.length, seen.size, '路網不連通');
+
+        assert.isTrue(FILE.visitAny.length > 0, 'visitAny 是空的');
+        for (const b of ROADS.buildings) {
+            assert.isTrue((FILE.visit[b.id]?.length ?? 0) > 0 || FILE.visitAny.length > 0, `建築 ${b.id} 沒有反應`);
+        }
+
+        const castPoke = flat(FILE.cast.map((c) => c.poke));
+        const pairLines = flat(FILE.pairs.map((p) => [p.a, p.b]));
         const lines = [
             ...FILE.poke.map((r) => r.line),
+            ...castPoke.map((r) => r.line),
             ...FILE.angry,
             ...FILE.dizzy,
             ...FILE.grabbed,
-            ...([] as any[]).concat(...FILE.meet.map((s) => [s.a, s.b])),
-            ...([] as any[]).concat(...FILE.bump.map((s) => [s.a, s.b])),
-            ...([] as any[]).concat(...Object.values(FILE.visit).map((list) => list.map((r) => r.line))),
+            ...flat(FILE.meet.map((s) => [s.a, s.b])),
+            ...flat(FILE.bump.map((s) => [s.a, s.b])),
+            ...FILE.stroll.map((r) => r.line),
+            ...pairLines,
+            FILE.mediate.a,
+            FILE.mediate.b,
+            ...FILE.visitAny.map((r) => r.line),
+            ...flat(Object.values(FILE.visit).map((list) => list.map((r) => r.line))),
         ];
-        for (const l of lines) keys.push(l.key);
+        const keys = lines.map((l) => l.key);
         assert.equals(keys.length, new Set(keys).size, '台詞 key 有重複');
 
         const emotes = [
             ...FILE.poke.map((r) => r.emote),
-            ...([] as any[]).concat(...FILE.meet.map((s) => [s.emoteA, s.emoteB])),
-            ...([] as any[]).concat(...FILE.bump.map((s) => [s.emoteA, s.emoteB])),
+            ...castPoke.map((r) => r.emote),
+            ...flat(FILE.meet.map((s) => [s.emoteA, s.emoteB])),
+            ...flat(FILE.bump.map((s) => [s.emoteA, s.emoteB])),
             ...FILE.stroll.map((r) => r.emote),
-            ...([] as any[]).concat(...Object.values(FILE.visit).map((list) => list.map((r) => r.emote))),
+            ...flat(FILE.pairs.map((p) => [p.emoteA, p.emoteB])),
+            FILE.mediate.emoteA,
+            FILE.mediate.emoteB,
+            ...FILE.visitAny.map((r) => r.emote),
+            ...flat(Object.values(FILE.visit).map((list) => list.map((r) => r.emote))),
         ];
-        emotes.forEach((e) => used.add(e));
+        const used = new Set<string>(emotes);
+        used.add('dizzy'); // 晃暈時由程式直接用
         for (const e of EMOTES) assert.isTrue(used.has(e), `表情 ${e} 資料裡沒用到`);
         for (const e of used) assert.isTrue(EMOTES.includes(e), `未知表情 ${e}`);
 
-        assert.equals(8, FILE.cast.length, 'cast 人數');
-        assert.equals(8, new Set(FILE.cast.map((c) => c.id)).size, 'cast id 重複');
+        const castIds = FILE.cast.map((c) => c.id);
+        assert.equals(castIds.length, new Set(castIds).size, 'cast id 重複');
+        assert.equals(8, ROADS.count, '上街人數');
+        assert.isTrue(ROADS.count <= FILE.cast.length, '上街人數大於 cast 人數');
+        assert.equals(ROADS.count, IDS.length, '上場人數');
+        for (const p of FILE.pairs) {
+            for (const id of p.ids) assert.isTrue(castIds.includes(id), `pairs 的 ${id} 不在 cast 裡`);
+        }
     });
 
-    suite.test('開場：橫直兩套，任兩人距離都大於 0.6 個頭寬', () => {
-        for (const o of ['landscape', 'portrait'] as const) {
-            const { m, head } = make(o, 11);
-            const vs = m.views();
-            for (let i = 0; i < vs.length; i++) {
-                for (let j = i + 1; j < vs.length; j++) {
-                    const d = hyp(vs[i].x, vs[i].y, vs[j].x, vs[j].y);
-                    assert.isTrue(d > 0.6 * head, `${o} ${vs[i].id}-${vs[j].id} 開場距離 ${d.toFixed(1)} 太近`);
-                }
+    both('開場：任兩人距離都大於 0.6 個頭寬', () => {
+        const { m, head } = make(11);
+        const vs = m.views();
+        for (let i = 0; i < vs.length; i++) {
+            for (let j = i + 1; j < vs.length; j++) {
+                const d = hyp(vs[i].x, vs[i].y, vs[j].x, vs[j].y);
+                assert.isTrue(d > 0.6 * head, `${vs[i].id}-${vs[j].id} 開場距離 ${d.toFixed(1)} 太近`);
             }
         }
     });
 
-    suite.test('走路：腳底貼路、座標不是 NaN，且會發生撞開（橫直兩種，最多 180 秒）', () => {
-        for (const o of ['landscape', 'portrait'] as const) {
-            const { m, roads, W, H } = make(o, 2);
-            let sawBump = false;
-            let frames = 0;
-            const maxFrames = 180 / DT;
-            // 先跑滿 60 秒；之後若還沒撞過，最多放寬到 180 秒
-            while (frames < maxFrames && (frames < 60 / DT || !sawBump)) {
-                m.update(DT);
-                frames++;
-                for (const v of m.views()) {
-                    assert.isTrue(finite(v), `${o} ${v.id} 數值 NaN`);
-                    if (v.state === 'bump') sawBump = true;
-                    if (v.state === 'walk') {
-                        const d = roadDist(roads, W, H, v.x, v.y);
-                        assert.isTrue(d < 1, `${o} ${v.id} 離路 ${d.toFixed(2)} px（第 ${frames} 幀）`);
-                    }
+    both('走路：腳底貼路、座標不是 NaN，且會發生撞開（最多 180 秒）', () => {
+        const { m } = make(2);
+        let sawBump = false;
+        let frames = 0;
+        const maxFrames = 180 / DT;
+        // 先跑滿 60 秒；之後若還沒撞過，最多放寬到 180 秒
+        while (frames < maxFrames && (frames < 60 / DT || !sawBump)) {
+            m.update(DT);
+            frames++;
+            for (const v of m.views()) {
+                assert.isTrue(finite(v), `${v.id} 數值 NaN`);
+                if (v.state === 'bump') sawBump = true;
+                if (v.state === 'walk') {
+                    const d = roadDist(v.x, v.y);
+                    assert.isTrue(d < 1, `${v.id} 離路 ${d.toFixed(2)} px（第 ${frames} 幀）`);
                 }
             }
-            assert.isTrue(sawBump, `${o} 180 秒內沒有撞開`);
         }
+        assert.isTrue(sawBump, '180 秒內沒有撞開');
     });
 
-    suite.test('逛店：會走到不同店前停下 4～9 秒，有時說一句，走的是最短路網', () => {
-        for (const o of ['landscape', 'portrait'] as const) {
-            const { m } = make(o, 21);
-            const stays: number[] = [];
-            const places = new Set<string>();
-            const since = new Map<string, number>();
-            let talked = 0;
-            for (let f = 0; f < 240 * 30; f++) {
-                m.update(DT);
-                for (const v of m.views()) {
-                    if (v.state === 'idle') {
-                        if (!since.has(v.id)) { since.set(v.id, f); if (v.line) talked++; }
-                    } else if (since.has(v.id)) {
-                        const sec = (f - since.get(v.id)!) * DT;
-                        since.delete(v.id);
-                        if (sec > 3.9) { stays.push(sec); places.add(`${Math.round(v.x / 30)},${Math.round(v.y / 30)}`); }
-                    }
+    both('逛店：會走到不同店前停下 4～9 秒，有時說一句，走的是最短路網', () => {
+        const { m } = make(21);
+        const stays: number[] = [];
+        const places = new Set<string>();
+        const since = new Map<string, number>();
+        let talked = 0;
+        for (let f = 0; f < 240 * 30; f++) {
+            m.update(DT);
+            for (const v of m.views()) {
+                if (v.state === 'idle') {
+                    if (!since.has(v.id)) { since.set(v.id, f); if (v.line) talked++; }
+                } else if (since.has(v.id)) {
+                    const sec = (f - since.get(v.id)!) * DT;
+                    since.delete(v.id);
+                    if (sec > 3.9) { stays.push(sec); places.add(`${Math.round(v.x / 30)},${Math.round(v.y / 30)}`); }
                 }
             }
-            assert.isTrue(stays.length >= 16, `${o} 只停了 ${stays.length} 次`);
-            assert.isTrue(stays.every((t) => t < 9.3), `${o} 停太久 ${Math.max(...stays)}`);
-            assert.isTrue(places.size >= 5, `${o} 只去過 ${places.size} 處`);
-            assert.isTrue(talked >= 5, `${o} 只說了 ${talked} 次`);
         }
+        assert.isTrue(stays.length >= 16, `只停了 ${stays.length} 次`);
+        assert.isTrue(stays.every((t) => t < 9.3), `停太久 ${Math.max(...stays)}`);
+        assert.isTrue(places.size >= 5, `只去過 ${places.size} 處`);
+        assert.isTrue(talked >= 5, `只說了 ${talked} 次`);
     });
 
-    suite.test('戳一下：進入 poked，有表情與台詞，約 1 秒後回到 walk', () => {
-        const { m } = make('landscape', 3);
+    both('走路的人平均不會每個路口都停：60 秒內 walk 狀態占比 > 0.25', () => {
+        const { m } = make(31);
+        let walk = 0;
+        let total = 0;
+        for (let f = 0; f < 60 / DT; f++) {
+            m.update(DT);
+            for (const v of m.views()) {
+                total++;
+                if (v.state === 'walk') walk++;
+            }
+        }
+        const ratio = walk / total;
+        assert.isTrue(ratio > 0.25, `walk 占比只有 ${ratio.toFixed(2)}`);
+    });
+
+    both('戳一下：進入 poked，有表情與台詞，約 1 秒後回到 walk', () => {
+        const { m } = make(3);
         const id = IDS[0];
         m.poke(id);
         const v = view(m, id);
@@ -233,11 +285,22 @@ export function createLifeCityQHeadModelSuite(): TestSuite {
         assert.isTrue(['walk', 'idle'].includes(view(m, id).state), '沒回到路上');
     });
 
-    suite.test('連戳五下（1.6 秒內）→ chase，追向手指，約 4 秒後回到路上走', () => {
-        const { m, roads, W, H, head } = make('portrait', 4);
+    both('有自己台詞的人被戳，說的是自己 poke 裡的句子', () => {
+        for (const id of IDS) {
+            const own = FILE.cast.find((c) => c.id === id)!.poke;
+            if (own.length === 0) continue;
+            const { m } = make(3);
+            m.poke(id);
+            const line = view(m, id).line;
+            assert.isTrue(line !== null && own.some((r) => r.line.key === line.key), `${id} 說的不是自己的 poke：${line?.zh}`);
+        }
+    });
+
+    both('連戳五下（1.6 秒內）→ chase，追向手指，約 4 秒後回到路上走', () => {
+        const { m, head } = make(4);
         const id = IDS[0];
         const start = view(m, id);
-        const target = farthestNode(roads, W, H, start.x, start.y);
+        const target = farthestNode(start.x, start.y);
         m.movePointer(target.x, target.y);
         for (let k = 0; k < 5; k++) {
             m.poke(id);
@@ -252,12 +315,12 @@ export function createLifeCityQHeadModelSuite(): TestSuite {
         assert.isTrue(['walk', 'idle'].includes(view(m, id).state), '沒回到路上');
     });
 
-    suite.test('抓起跟著手指；左右來回晃 6 次以上 → dizzy；放在空路落地後 dizzy，之後回 walk', () => {
-        const { m, roads, W, H, head } = make('landscape', 5);
+    both('抓起跟著手指；左右來回晃 6 次以上 → dizzy；放在空路落地後 dizzy，之後回 walk', () => {
+        const { m, head } = make(5);
         const id = IDS[0];
         assert.isTrue(m.grab(id), 'grab 失敗');
         // 先找一處離其他小人最遠的路面點，讓放手時是空路
-        const sp = emptySpot(m, roads, W, H, id);
+        const sp = emptySpot(m, id);
         m.movePointer(sp.x, sp.y + head * 0.6);
         m.update(DT);
         const held = view(m, id);
@@ -277,10 +340,9 @@ export function createLifeCityQHeadModelSuite(): TestSuite {
         assert.isTrue(['walk', 'idle'].includes(view(m, id).state), '之後沒回 walk');
     });
 
-    suite.test('抓起放到另一個走路的小人旁 → meet；落地後兩人 talk、面對面、有台詞，之後都回 walk', () => {
-        const { m, head } = make('portrait', 6);
-        const a = IDS[0];
-        const b = IDS[4];
+    both('抓起放到沒有專屬對話的人旁 → meet；落地後兩人 talk、面對面、有台詞，之後都回 walk', () => {
+        const [a, b] = freePair();
+        const { m, head } = make(6);
         const res = dropNextTo(m, head, a, b);
         assert.equals('meet', res);
         run(m, 0.5);
@@ -296,16 +358,16 @@ export function createLifeCityQHeadModelSuite(): TestSuite {
         assert.isTrue(['walk', 'idle'].includes(view(m, b).state), '沒回到路上');
     });
 
-    suite.test('抓起放到戲台中央 → visit；進屋後 visible=false，過幾秒出來有台詞並回 walk', () => {
-        const { m, W, H, head } = make('landscape', 7);
+    both('抓起放到 opera（戲台）中央 → visit；進屋後 visible=false，過幾秒出來有台詞並回 walk', () => {
         const id = IDS[1];
-        const theater = FILE.landscape.buildings.find((b) => b.id === 'theater')!;
-        const cx = ((theater.rect[0] + theater.rect[2]) / 2) * W;
-        const cy = ((theater.rect[1] + theater.rect[3]) / 2) * H;
+        const { m, head } = make(7, [id]); // 只放一人，免得旁邊剛好有人變成聊天
+        const opera = ROADS.buildings.find((b) => b.id === 'opera')!;
+        const cx = ((opera.rect[0] + opera.rect[2]) / 2) * W;
+        const cy = ((opera.rect[1] + opera.rect[3]) / 2) * H;
         assert.isTrue(m.grab(id), 'grab 失敗');
         m.movePointer(cx, cy + head * 0.6);
         m.update(DT);
-        assert.equals('visit', m.drop(id), '戲台中央應 visit');
+        assert.equals('visit', m.drop(id), 'opera 中央應 visit');
         run(m, 1.3);
         let v = view(m, id);
         assert.equals('inside', v.state);
@@ -315,18 +377,17 @@ export function createLifeCityQHeadModelSuite(): TestSuite {
         v = view(m, id);
         assert.isTrue(v.state !== 'inside', '6 秒內沒出來');
         assert.equals(true, v.visible, '出來後不可見');
-        assert.isTrue(v.line !== null && FILE.visit.theater.some((r) => r.line.key === v.line!.key), '出來沒有戲台台詞');
-        // 出來後先飛回路上（fly），落地的那一刻應為 walk（之後可能走到路口停下來 idle，不算錯）
+        assert.isTrue(v.line !== null && FILE.visit.opera.some((r) => r.line.key === v.line!.key), '出來沒有戲台台詞');
+        // 出來後先飛回路上（fly），落地後應為 walk（之後可能走到路口停下來 idle，不算錯）
         let flyLeft = 0;
         while (view(m, id).state === 'fly' && flyLeft < 2 / DT) { m.update(DT); flyLeft++; }
         assert.isTrue(['walk', 'idle'].includes(view(m, id).state), '出來後沒回 walk');
     });
 
-    suite.test('meet 途中戳走另一方（落地前、落地後兩種時機）→ 10 秒內兩人都不卡在 talk／fly', () => {
+    both('meet 途中戳走另一方（落地前、落地後兩種時機）→ 10 秒內兩人都不卡在 talk／fly', () => {
+        const [a, b] = freePair();
         for (const pokeAt of [0.1, 0.6]) {
-            const { m, head } = make('portrait', 8);
-            const a = IDS[0];
-            const b = IDS[4];
+            const { m, head } = make(8);
             assert.equals('meet', dropNextTo(m, head, a, b));
             run(m, pokeAt);
             m.poke(b);
@@ -338,10 +399,61 @@ export function createLifeCityQHeadModelSuite(): TestSuite {
         }
     });
 
-    suite.test('長時間亂操作 5 分鐘後放手再跑 15 秒：沒有 NaN、沒有人卡住（橫直兩種）', () => {
-        for (const o of ['landscape', 'portrait'] as const) {
-            const seed = o === 'landscape' ? 91 : 92;
-            const { m, W, H } = make(o, seed);
+    both('專屬對話：把 pairs 某一對（只帶這兩人）丟在一起 → talk；ids[0] 先說 a，約 1.5 秒後 ids[1] 接 b；散場後回 walk/idle', () => {
+        const PAIR = FILE.pairs.find((p) => !p.rival)!;
+        const [pa, pb] = PAIR.ids;
+        const { m, head } = make(51, [pa, pb], { ...FILE, pairs: [PAIR] });
+        // 故意讓 ids[1] 被抓起丟到 ids[0] 旁邊，確認開口順序仍是 ids[0] 先
+        assert.equals('meet', dropNextTo(m, head, pb, pa));
+        run(m, 0.45);
+        const va = view(m, pa);
+        const vb = view(m, pb);
+        assert.equals('talk', va.state);
+        assert.equals('talk', vb.state);
+        assert.isTrue(va.line !== null && va.line.key === PAIR.a.key, `ids[0] 沒先說 a：${va.line?.zh}`);
+        assert.equals(PAIR.emoteA, va.emote, 'ids[0] 表情不對');
+        assert.equals(null, vb.line, 'ids[1] 不該太早接話');
+        run(m, 1.2);
+        assert.equals(null, view(m, pb).line, 'ids[1] 接話太早（不到 1.5 秒）');
+        run(m, 0.6);
+        const vb2 = view(m, pb);
+        assert.isTrue(vb2.line !== null && vb2.line.key === PAIR.b.key, `ids[1] 沒接 b：${vb2.line?.zh}`);
+        assert.equals(PAIR.emoteB, vb2.emote, 'ids[1] 表情不對');
+        run(m, 4.5);
+        assert.isTrue(['walk', 'idle'].includes(view(m, pa).state), 'ids[0] 散場沒回路上');
+        assert.isTrue(['walk', 'idle'].includes(view(m, pb).state), 'ids[1] 散場沒回路上');
+    });
+
+    both('鬥嘴勸和：rival 對話中 quarrel 是對方 id，mediate 回 true 後兩人說 mediate 的句子且 quarrel 變 null；非 rival 或沒在說話時 mediate 回 false', () => {
+        const RIVAL = FILE.pairs.find((p) => p.rival)!;
+        const [ra, rb] = RIVAL.ids;
+        const { m, head } = make(41, [ra, rb], { ...FILE, pairs: [RIVAL] });
+        assert.equals(false, m.mediate(ra), '還沒說話就勸和回了 true');
+        assert.equals('meet', dropNextTo(m, head, ra, rb));
+        run(m, 0.5);
+        assert.equals(rb, view(m, ra).quarrel, 'a 的 quarrel 不是對方');
+        assert.equals(ra, view(m, rb).quarrel, 'b 的 quarrel 不是對方');
+        assert.equals(true, m.mediate(ra), '鬥嘴中勸和應回 true');
+        const va = view(m, ra);
+        const vb = view(m, rb);
+        assert.equals(FILE.mediate.a.key, va.line?.key, 'a 沒說勸和的句子');
+        assert.equals(FILE.mediate.b.key, vb.line?.key, 'b 沒說勸和的句子');
+        assert.equals(null, va.quarrel, '勸和後 a 仍在鬥嘴');
+        assert.equals(null, vb.quarrel, '勸和後 b 仍在鬥嘴');
+
+        // 非 rival：說話中勸和也回 false
+        const NORMAL = FILE.pairs.find((p) => !p.rival)!;
+        const [na, nb] = NORMAL.ids;
+        const { m: m2, head: h2 } = make(42, [na, nb], { ...FILE, pairs: [NORMAL] });
+        assert.equals('meet', dropNextTo(m2, h2, na, nb));
+        run(m2, 0.5);
+        assert.equals(null, view(m2, na).quarrel, '非 rival 不該有 quarrel');
+        assert.equals(false, m2.mediate(na), '非 rival 勸和應回 false');
+    });
+
+    both('長時間亂操作 5 分鐘後放手再跑 15 秒：沒有 NaN、沒有人卡住', () => {
+        for (const seed of [91, 92]) {
+            const { m } = make(seed);
             const rnd = rngOf(seed + 1000);
             const steps = Math.round(300 / DT);
             for (let i = 0; i < steps; i++) {
@@ -352,15 +464,21 @@ export function createLifeCityQHeadModelSuite(): TestSuite {
                 else if (u < 0.06) m.grab(id);
                 else if (u < 0.09) m.drop(id);
                 m.update(DT);
-                if (i % 30 === 0) for (const v of m.views()) assert.isTrue(finite(v), `${o} 第 ${i} 幀 ${v.id} NaN`);
+                if (i % 30 === 0) for (const v of m.views()) assert.isTrue(finite(v), `seed ${seed} 第 ${i} 幀 ${v.id} NaN`);
             }
             // 放手
             m.movePointer(0, 0);
             for (const id of IDS) m.drop(id);
             run(m, 15);
+            // 這時可能剛好有人在相遇聊天，所以看接下來 12 秒內每個人都回到過路上
+            const free = new Set<string>();
+            for (let i = 0; i < 12 / DT; i++) {
+                m.update(DT);
+                for (const v of m.views()) if (v.state === 'walk' || v.state === 'idle') free.add(v.id);
+            }
             for (const v of m.views()) {
-                assert.isTrue(finite(v), `${o} 收尾 ${v.id} NaN`);
-                assert.isTrue(!['held', 'fly', 'talk', 'inside', 'chase'].includes(v.state), `${o} ${v.id} 卡在 ${v.state}`);
+                assert.isTrue(finite(v), `seed ${seed} 收尾 ${v.id} NaN`);
+                assert.isTrue(free.has(v.id), `seed ${seed} ${v.id} 卡在 ${v.state}`);
             }
         }
     });

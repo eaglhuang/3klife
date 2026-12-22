@@ -1,7 +1,7 @@
 /**
  * LifeCityQHeadModel — 城市地圖上的 Q 頭小人行為（純邏輯，不依賴 cc）
  *
- * 小人沿 data/life-city-qheads.json 的道路逛店：挑一家、走最短路、在店前停 4～9 秒、偶爾說一句（節奏沿用 prototypes/life-proto）。
+ * 小人沿城市地圖（data/life-city-qhead-roads.json）的道路逛店：挑一家、走最短路、在店前停 4～9 秒、偶爾說一句（節奏沿用 prototypes/life-proto）。
  * 玩家可以戳、連戳、抓起、晃動、丟放。
  *  - 座標：地圖左下為原點、向右向上為正，單位是畫面像素；資料裡的座標是地圖寬高的 0~1。
  *  - 距離與速度都以「頭寬」為單位，換橫式直式或螢幕大小時手感相同。
@@ -13,19 +13,21 @@ export type CityEmote = 'heart' | 'anger' | 'sweat' | 'exclaim' | 'question' | '
 export interface CityLine { readonly key: string; readonly zh: string }
 export type CityPoint = readonly [number, number];
 export interface CityBuilding { readonly id: string; readonly rect: readonly [number, number, number, number]; readonly door: CityPoint }
-/** headW＝頭寬占地圖寬的比例；nodes＝路口；edges＝哪兩個路口相通；buildings 的 rect＝左、下、右、上 */
+/** headW＝頭寬占地圖寬的比例；count＝同時上街幾人；nodes＝路口；edges＝哪兩個路口相通；buildings 的 rect＝左、下、右、上 */
 export interface CityRoads {
     readonly headW: number;
+    readonly count: number;
     readonly nodes: Readonly<Record<string, CityPoint>>;
     readonly edges: readonly (readonly [string, string])[];
     readonly buildings: readonly CityBuilding[];
 }
 /** 兩人互動或撞上後的一種結局：a＝主動方，b＝另一方 */
 export interface CityPairScene { readonly emoteA: CityEmote; readonly emoteB: CityEmote; readonly a: CityLine; readonly b: CityLine }
+/** 指定兩人相遇時的對話：ids[0] 說 a，ids[1] 接 b；rival＝鬥嘴，玩家可以勸和 */
+export interface CityPairTalk extends CityPairScene { readonly ids: readonly [string, string]; readonly rival: boolean }
 export interface CityReaction { readonly emote: CityEmote; readonly line: CityLine }
 export interface CityQHeadFile {
-    readonly landscape: CityRoads;
-    readonly portrait: CityRoads;
+    /** 沒有自己台詞的人用這些 */
     readonly poke: readonly CityReaction[];
     readonly angry: readonly CityLine[];
     readonly dizzy: readonly CityLine[];
@@ -34,8 +36,13 @@ export interface CityQHeadFile {
     readonly bump: readonly CityPairScene[];
     /** 在店前停下時說的話 */
     readonly stroll: readonly CityReaction[];
-    /** 每人的步調：speed＝每秒走幾個頭寬，pause＝走到路口停一下的機率 */
-    readonly cast: readonly { readonly id: string; readonly speed: number; readonly pause: number }[];
+    readonly pairs: readonly CityPairTalk[];
+    /** 勸和後兩人說的話 */
+    readonly mediate: CityPairScene;
+    /** 每人的步調：speed＝每秒走幾個頭寬，pause＝每走 PAUSE_SPAN 個頭寬停一下的機率；poke＝自己的台詞 */
+    readonly cast: readonly { readonly id: string; readonly speed: number; readonly pause: number; readonly poke: readonly CityReaction[] }[];
+    /** 沒有專屬反應的建築用這些 */
+    readonly visitAny: readonly CityReaction[];
     /** 從建築出來的反應；鍵＝建築 id */
     readonly visit: Readonly<Record<string, readonly CityReaction[]>>;
 }
@@ -59,8 +66,15 @@ export interface CityQView {
     readonly visible: boolean;
     readonly emote: CityEmote | null;
     readonly line: CityLine | null;
+    /** 正在跟誰鬥嘴、可以勸和；沒有就是 null */
+    readonly quarrel: string | null;
 }
 
+const PAUSE_SPAN = 4;
+const TALK_SEC = 2.8;
+const PAIR_TALK_SEC = 5;
+/** 對方接話前等多久 */
+const REPLY_SEC = 1.5;
 const CHASE_SPEED = 3.4;
 /** 每走一個頭寬彈幾下 */
 const HOPS_PER_HEAD = 3.4;
@@ -96,6 +110,9 @@ interface Agent {
     push: 1 | -1;
     building: string;
     partner: string | null;
+    quarrel: boolean;
+    /** 等一下才說的話 */
+    next: { sec: number; emote: CityEmote; line: CityLine } | null;
     shake: { lastX: number; way: number; turns: number; left: number; dizzy: boolean };
 }
 
@@ -139,7 +156,7 @@ export class LifeCityQHeadModel {
             const pace = file.cast.find((c) => c.id === id);
             const a: Agent = {
                 id, state: 'walk', x: 0, y: 0, from: flip ? e[1] : e[0], to: flip ? e[0] : e[1], t: flip ? 1 - at : at, goal: '', speed: pace?.speed ?? 0.6, pause: pace?.pause ?? 0.3, clock: rng() * 2, left: 0, dir: 1,
-                pokes: 0, pokeLeft: 0, cooldown: 2, emote: null, emoteLeft: 0, line: null, lineLeft: 0, fly: null, push: 1, building: '', partner: null,
+                pokes: 0, pokeLeft: 0, cooldown: 2, emote: null, emoteLeft: 0, line: null, lineLeft: 0, fly: null, push: 1, building: '', partner: null, quarrel: false, next: null,
                 shake: { lastX: 0, way: 0, turns: 0, left: 0, dizzy: false },
             };
             this.agents.push(a);
@@ -180,9 +197,20 @@ export class LifeCityQHeadModel {
             this.show(a, 'anger', this.pick(this.file.angry), CHASE_SEC);
             return;
         }
-        const r = this.pick(this.file.poke);
+        const own = this.file.cast.find((c) => c.id === id)?.poke ?? [];
+        const r = this.pick(own.length > 0 ? own : this.file.poke);
         this.enter(a, 'poked', 0.7);
         this.show(a, r.emote, r.line);
+    }
+
+    /** 勸和：鬥嘴中的兩人各退一步。不影響好感 */
+    public mediate(id: string): boolean {
+        const a = this.find(id);
+        const b = a?.partner ? this.find(a.partner) : null;
+        if (!a || !b || !a.quarrel || a.state !== 'talk' || b.state !== 'talk') return false;
+        const s = this.file.mediate;
+        this.talk(a, b, s, TALK_SEC, false);
+        return true;
     }
 
     /** 抓起；在屋裡或飛行中抓不到 */
@@ -243,6 +271,10 @@ export class LifeCityQHeadModel {
         if (a.emoteLeft <= 0) a.emote = null;
         a.lineLeft -= dt;
         if (a.lineLeft <= 0) a.line = null;
+        if (a.next) {
+            a.next.sec -= dt;
+            if (a.next.sec <= 0) this.show(a, a.next.emote, a.next.line, a.left); // 說到散場
+        }
         switch (a.state) {
             case 'walk': this.walk(a, dt); return;
             case 'chase': this.chase(a, dt); return;
@@ -287,7 +319,7 @@ export class LifeCityQHeadModel {
                 a.to = (this.neighbours.get(here) ?? [a.from]).reduce((best, n) => (cost(n) < cost(best) ? n : best));
                 a.from = here;
                 a.t = 0;
-                if (this.rng() < a.pause) this.enter(a, 'idle', 1.2 + this.rng() * 2.2); // 半路看看四周
+                if (this.rng() < a.pause * Math.min(1, len / (PAUSE_SPAN * this.head))) this.enter(a, 'idle', 1.2 + this.rng() * 2.2); // 半路看看四周
             }
         }
         this.follow(a);
@@ -349,6 +381,8 @@ export class LifeCityQHeadModel {
                 const b = this.agents[j];
                 if (b.state !== 'walk' || b.cooldown > 0) continue;
                 if (Math.hypot(a.x - b.x, a.y - b.y) > BUMP_DIST * this.head) continue;
+                const pair = this.pairOf(a, b);
+                if (pair) { this.talk(pair.first, pair.second, pair.scene, PAIR_TALK_SEC, pair.scene.rival, REPLY_SEC); break; }
                 const scene = this.pick(this.file.bump);
                 a.push = a.x <= b.x ? -1 : 1;
                 b.push = a.push === 1 ? -1 : 1;
@@ -368,19 +402,37 @@ export class LifeCityQHeadModel {
 
     private beginTalk(a: Agent, b: Agent): void {
         if (b.state !== 'talk' || b.partner !== a.id) { this.toRoad(a); return; }
-        const scene = this.pick(this.file.meet);
-        this.enter(a, 'talk', 2.8);
-        this.enter(b, 'talk', 2.8);
-        a.dir = a.x < b.x ? 1 : -1;
-        b.dir = a.dir === 1 ? -1 : 1;
-        a.cooldown = BUMP_COOLDOWN;
-        b.cooldown = BUMP_COOLDOWN;
-        this.show(a, scene.emoteA, scene.a, 2.8);
-        this.show(b, scene.emoteB, scene.b, 2.8);
+        const pair = this.pairOf(a, b);
+        if (pair) this.talk(pair.first, pair.second, pair.scene, PAIR_TALK_SEC, pair.scene.rival, REPLY_SEC);
+        else this.talk(a, b, this.pick(this.file.meet), TALK_SEC, false);
+    }
+
+    /** 這兩人有沒有專屬對話；first 先開口 */
+    private pairOf(a: Agent, b: Agent): { first: Agent; second: Agent; scene: CityPairTalk } | null {
+        const has = this.file.pairs.filter((p) => p.ids.includes(a.id) && p.ids.includes(b.id));
+        if (has.length === 0) return null;
+        const scene = this.pick(has);
+        return scene.ids[0] === a.id ? { first: a, second: b, scene } : { first: b, second: a, scene };
+    }
+
+    /** 兩人面對面說話；reply＞0 時 b 晚一點才接話 */
+    private talk(a: Agent, b: Agent, s: CityPairScene, sec: number, quarrel: boolean, reply = 0): void {
+        for (const [v, o] of [[a, b], [b, a]]) {
+            this.enter(v, 'talk', sec);
+            v.partner = o.id;
+            v.dir = v.x < o.x || (v.x === o.x && v === a) ? 1 : -1;
+            v.cooldown = sec + BUMP_COOLDOWN;
+            v.quarrel = quarrel;
+        }
+        this.show(a, s.emoteA, s.a, sec);
+        if (reply > 0) {
+            this.show(b, null, null);
+            b.next = { sec: reply, emote: s.emoteB, line: s.b };
+        } else this.show(b, s.emoteB, s.b, sec);
     }
 
     private leaveBuilding(a: Agent): void {
-        const list = this.file.visit[a.building] ?? this.file.poke;
+        const list = this.file.visit[a.building] ?? this.file.visitAny;
         const r = this.pick(list);
         this.goHome(a);
         this.show(a, r.emote, r.line, 2.8);
@@ -453,6 +505,8 @@ export class LifeCityQHeadModel {
         a.state = state;
         a.left = left;
         a.clock = 0;
+        a.quarrel = false;
+        a.next = null;
     }
 
     private show(a: Agent, emote: CityEmote | null, line: CityLine | null, sec = LINE_SEC): void {
@@ -460,6 +514,7 @@ export class LifeCityQHeadModel {
         a.emoteLeft = sec;
         a.line = line;
         a.lineLeft = sec;
+        a.next = null;
     }
 
     private nearestFree(a: Agent): Agent | null {
@@ -543,6 +598,6 @@ export class LifeCityQHeadModel {
             x += a.push * h * 0.45 * Math.sin((k * Math.PI) / 2) * Math.min(1, (1.6 - c) / 0.4);
             rot = -a.push * 20 * (1 - k);
         }
-        return { id: a.id, state: a.state, x, y: a.y, hop, rot, squash, dir: a.dir, visible: a.state !== 'inside', emote: a.emote, line: a.line };
+        return { id: a.id, state: a.state, x, y: a.y, hop, rot, squash, dir: a.dir, visible: a.state !== 'inside', emote: a.emote, line: a.line, quarrel: a.quarrel ? a.partner : null };
     }
 }
