@@ -15,20 +15,20 @@ function createRng(seed) {
   };
 }
 
-// 每日任務點數上限 100（寶箱節點：30 / 60 / 100），每週上限 500（節點：150 / 350 / 500）
+// 已裁定 12/22：每日任務滿額約 175 靈玉（40 + 60 + 75 = 175）；每週滿額 350 靈玉（80 + 120 + 150）
 function dailyRewards(pts) {
   let gold = 0, jade = 0;
-  if (pts >= 30) { gold += 30; jade += 1; }
-  if (pts >= 60) { gold += 50; jade += 1.5; }
-  if (pts >= 100) { gold += 70; jade += 2; } // 滿額合計 150 金 + 4.5 靈玉（精準對齊 A 項！）
+  if (pts >= 30) { gold += 30; jade += 40; }
+  if (pts >= 60) { gold += 50; jade += 60; }
+  if (pts >= 100) { gold += 70; jade += 75; } // 滿額合計 150 金 + 175 靈玉
   return { gold, jade };
 }
 
 function weeklyRewards(pts) {
   let gold = 0, jade = 0;
-  if (pts >= 150) { gold += 120; jade += 4; }
-  if (pts >= 350) { gold += 200; jade += 6; }
-  if (pts >= 500) { gold += 300; jade += 10; } // 每週滿額合計 620 金 + 20 靈玉
+  if (pts >= 150) { gold += 120; jade += 80; }
+  if (pts >= 350) { gold += 200; jade += 120; }
+  if (pts >= 500) { gold += 300; jade += 150; } // 每週滿額合計 620 金 + 350 靈玉
   return { gold, jade };
 }
 
@@ -66,7 +66,7 @@ function run() {
     }
     const avgJade = (jades.reduce((a, b) => a + b, 0) / NUM_PLAYERS).toFixed(1);
     const avgGold = (golds.reduce((a, b) => a + b, 0) / NUM_PLAYERS).toFixed(0);
-    console.log(`${c.name} => 30天平均靈玉: ${avgJade}（約 ${(avgJade / 90).toFixed(2)} 次主池十連） | 黃金: ${avgGold}`);
+    console.log(`${c.name} => 30天平均靈玉: ${avgJade}（約 ${(avgJade / 1350).toFixed(2)} 次主池十連，單抽150/十連1350） | 黃金: ${avgGold}`);
   }
 }
 

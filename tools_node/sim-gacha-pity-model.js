@@ -54,12 +54,13 @@ function simulatePool(name, cfg, seed) {
   console.log(`撞硬保底(${cfg.hardPity})比例: ${((hardPityHits / Math.max(1, hitDistances.length)) * 100).toFixed(2)}%`);
 }
 
-simulatePool('名將／支援卡教官池（主卡池）', {
+// 已裁定 12/22：主池一抽 150、十連 1350、硬保底 50 抽（軟保底 35 抽起 +6%/抽）
+simulatePool('名將／支援卡教官池（主卡池，50抽硬保底）', {
   baseSSR: 0.015,
   baseSR: 0.12,
-  softPityStart: 50,
-  softPityStep: 0.04,
-  hardPity: 80,
+  softPityStart: 35,
+  softPityStep: 0.06,
+  hardPity: 50,
 }, 20261226);
 
 simulatePool('市集／節慶盲盒（小池）', {
