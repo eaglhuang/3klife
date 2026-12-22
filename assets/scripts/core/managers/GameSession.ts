@@ -428,6 +428,7 @@ import economyWalletData from '../../../resources/data/economy-wallet.provisiona
 const SALE_WALLET_PARAMS: EconomyWalletParams = {
     saleTreasuryShare: economyWalletData.saleTreasuryShare,
     foodToGrainRatePerUnit: economyWalletData.foodToGrainRatePerUnit,
+    marketTaxRate: economyWalletData.marketTaxRate,
 };
 import { parsePoorShareParams, resolvePoorShare, type PoorShareEffect } from '../economy/PoorShareEffect';
 import poorShareData from '../../../resources/data/poor-share.provisional.json';

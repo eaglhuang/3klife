@@ -27,12 +27,18 @@ export interface MarketSellPriceV1 {
 export interface LifeMarketSellConfigV1 {
     schema: typeof LIFE_MARKET_SELL_SCHEMA;
     currency: string;
+    /** 店鋪收購價占賣價的比例（12/22 使用者裁定價差 40% → 0.6）；prices 內的 silver 視為店鋪賣價。 */
+    buybackRatio: number;
     prices: MarketSellPriceV1[];
 }
+
+/** 收購比例後備值（JSON 缺欄位時使用；與 life-market-sell.json 一致）。 */
+export const DEFAULT_BUYBACK_RATIO = 0.6;
 
 export const DEFAULT_LIFE_MARKET_SELL: LifeMarketSellConfigV1 = Object.freeze({
     schema: LIFE_MARKET_SELL_SCHEMA,
     currency: LIFE_MARKET_CURRENCY,
+    buybackRatio: DEFAULT_BUYBACK_RATIO,
     prices: Object.freeze([
         Object.freeze({ itemId: 'ITEM_SHOP_STEEL_BLADE', silver: 24 }),
         Object.freeze({ itemId: 'ITEM_SHOP_SILK_BOLT', silver: 20 }),
@@ -59,7 +65,9 @@ export function normalizeLifeMarketSellConfig(raw: unknown): LifeMarketSellConfi
         seen.add(r.itemId);
         prices.push({ itemId: r.itemId, silver: r.silver });
     }
-    return { schema: LIFE_MARKET_SELL_SCHEMA, currency: LIFE_MARKET_CURRENCY, prices };
+    const ratio = typeof src.buybackRatio === 'number' && Number.isFinite(src.buybackRatio) && src.buybackRatio > 0 && src.buybackRatio <= 1
+        ? src.buybackRatio : DEFAULT_BUYBACK_RATIO;
+    return { schema: LIFE_MARKET_SELL_SCHEMA, currency: LIFE_MARKET_CURRENCY, buybackRatio: ratio, prices };
 }
 
 /** 收購單價；不在收購表的物品回 null（＝收不進來）。 */
@@ -93,7 +101,9 @@ export function sellUnitSilver(
 ): number | null {
     const base = findSellPrice(config, itemId);
     if (base === null) return null;
-    return quote(base, itemId, ctx.seasonIndex, ctx.seed, {}, market);
+    const quoted = quote(base, itemId, ctx.seasonIndex, ctx.seed, {}, market);
+    // 收購價 = 行情賣價 × buybackRatio，最少 1 銀兩。
+    return Math.max(1, Math.round(quoted * config.buybackRatio));
 }
 
 /** 該物品今日行情分級（偏高／偏低／平穩），給面板顯示用。 */

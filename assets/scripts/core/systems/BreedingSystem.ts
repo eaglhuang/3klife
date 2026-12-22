@@ -14,6 +14,7 @@
  * Unity 對照：像 BreedingRules 這種純 C# static class，輸入兩份 GeneralData 與 System.Random，
  * 回傳新的 GeneralData；寫回名冊與存檔交給上層 Service（BreedingService）。
  */
+import { clampCardBonus } from './InheritanceRulings';
 import type { LineageAcademyInput } from './LineageAcademyBridge';
 import { clanMarriageBlock } from './ClanMarriageRule';
 import { diversityOfPair } from './DiversityFactor';
@@ -517,6 +518,8 @@ export interface CreateChildInput {
     random: RandomSource;
     dictionary?: FactorDictionary;
     birthSeason?: number;
+    /** 傳承卡單項加成（12/22 裁定上限 +10，由 clampCardBonus 夾制）；省略即不加。只影響最終五維，不另存。 */
+    cardBonus?: Partial<Record<keyof GeneralStatsConfig, number>>;
 }
 
 /** 父母同一 Bloodline_ID 視為同源血脈，子嗣 Vitality_Max × 0.7 */
@@ -604,6 +607,12 @@ export function createChild(input: CreateChildInput): BreedingGeneral {
     for (const key of STAT_KEYS) {
         const base = childBaseStat(statOf(father, key), statOf(mother, key), ep.ep);
         stats[key] = key === 'luk' ? base : applyEpBonus(base, Math.round(rollEpBonus(legacyEp, input.random) * (input.diversity ?? 1)));
+    }
+    if (input.cardBonus) {
+        for (const key of STAT_KEYS) {
+            const bonus = clampCardBonus(input.cardBonus[key] ?? 0);
+            if (bonus > 0) stats[key] = (stats[key] ?? 0) + bonus;
+        }
     }
     const genes = toGeneConfigs(input.factors, input.dictionary);
     // LUK 上限依子嗣自身的紫因子計算（LUK-03，PROG-2-1166）
