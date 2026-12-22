@@ -8,12 +8,15 @@
 import { _decorator, Color, Component, Label, Node, resources, Sprite, SpriteFrame, UITransform } from 'cc';
 import cityJson from '../../../../resources/data/life-city-map.luoyang.json';
 import catalogJson from '../../../../resources/data/life-skill-catalog.json';
+import qheadRoadsJson from '../../../../resources/data/life-city-qhead-roads.json';
 import areasJson from '../../../../resources/data/life-city-map-areas.json';
 import { findSpot, isPreparing, jumpToSpot, navStart, resolveSpotAction } from '../../../core/life/citymap/LifeCityMap';
 import { CITY_ZONES, fitMap, spotsInZone } from '../../../core/life/citymap/LifeCityZones';
 import type { CityMapData, CityNavState, CitySpot, CitySpotAction } from '../../../core/life/citymap/LifeCityMap';
 import { sceneArtPath } from '../../../core/life/LifeSceneArt';
 import { ArtRefKeeper } from '../ArtRefKeeper';
+import type { CityRoads } from '../LifeCityQHeadModel';
+import { LifeCityQHeadLayer } from './LifeCityQHeadLayer';
 import { fitLabel, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
 import type { Translate } from './LifePanelView';
 
@@ -215,6 +218,9 @@ export class LifeCityMapPanel extends Component {
                 this.button('Here', C_HERE, this.tr('life.citymap.here', '你在這裡'), inMap(plateH * 1.8), zy + zh - plateH * 0.5, plateH * 3.6, plateH, open);
             }
         }
+
+        LifeCityQHeadLayer.mount(this.content, { x: x0, y: y0, w: size.w, h: size.h },
+            (portrait ? qheadRoadsJson.portrait : qheadRoadsJson.landscape) as unknown as CityRoads, (k, zh) => this.tr(k, zh));
 
         const bar = makeBox(this.content, 'TopBar', C_PANEL);
         this.put(bar, w / 2, h - barH / 2, w, barH);
