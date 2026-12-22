@@ -84,7 +84,7 @@ export function sortieHintLabel(key: string, label?: (key: string) => string): s
 /** 一招一行：奧義槽用奧義定義的名稱與說明；後備招找同招式的奧義定義，沒有就用招式顯示名。 */
 function choiceLine(choice: UltimateChoice, deps: SortieSkillHintBodyDeps): string {
     const byUltimate = choice.ultimateId ? deps.ultimates.get(choice.ultimateId) : undefined;
-    const bound = byUltimate ?? [...deps.ultimates.values()].find((u) => u.battleSkillId === choice.skillId);
+    const bound = byUltimate ?? Array.from(deps.ultimates.values()).find((u) => u.battleSkillId === choice.skillId);
     // 奧義槽：用奧義定義的名稱；後備招：用招式顯示名（BattleSkillPresentation／action.getSkill），沒有才用奧義定義名
     const skillName = deps.skillName?.(choice.skillId);
     const name = choice.source === 'slot'
