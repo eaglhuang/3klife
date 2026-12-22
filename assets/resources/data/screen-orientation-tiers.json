@@ -60,7 +60,7 @@
     "KaimengHost": "scalable",
     "BondingSetupHost": "scalable",
     "NurtureFlowHost": "scalable",
-    "AcademyEnrollHost": "scalable",
+    "AcademyEnrollHost": "portrait",
     "AcademySessionHost": "scalable",
     "SortieSetupHost": "portrait",
     "QuickSortieHost": "portrait",
