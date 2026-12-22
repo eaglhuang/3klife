@@ -1,0 +1,21 @@
+{
+  "sourcePrompt": "generated candidate 2026-12-21",
+  "character_id": "fu-huanghou",
+  "reviewNotes": [
+    "PM核准母圖後才衍生劇情半身、頭像與Q版。",
+    "女性胸腰胯比例依貂蟬standing_0005作參照，只取比例。",
+    "125px確認全身完整；250px確認臉部年齡感與衣料層次；PNG alpha範圍0–254。"
+  ],
+  "character": "伏皇后",
+  "sets": [
+    {
+      "size": "1024x1536",
+      "status": "candidate; pending PM approval",
+      "path": "artwork/temp/2026-12-21-fu-huanghou-four-piece/fu_huanghou__伏皇后__standing_candidate_0001.png",
+      "set": "fullbody"
+    }
+  ],
+  "designNotes": "晚漢伏皇后青年成人立繪；26–29歲觀感；半寫實動漫臉、相對寫實絲料。深桑葚與暖象牙主色，金色裝飾集中於領口、腰扣與衣緣；手持窄幅奏疏，三分之四站姿。透明背景，頭到鞋完整。",
+  "status": "fullbody mother candidate pending PM review"
+}
+

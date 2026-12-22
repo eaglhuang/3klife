@@ -1,0 +1,57 @@
+{
+  "generalId": "wang-yi",
+  "bodyReference": "artwork/general-art-library/standing/diao_chan__貂蟬__standing_0005.png",
+  "reviewStatus": "ready-for-pm-review",
+  "generalName": "王異",
+  "sourceStanding": {
+    "path": "artwork/general-art-library/standing/wang_yi__王異__standing_0002.png",
+    "status": "existing-integrated",
+    "size": "1024x1536"
+  },
+  "sets": [
+    {
+      "path": "artwork/general-art-library/standing/wang_yi__王異__standing_0002.png",
+      "set": "fullbody",
+      "status": "existing-integrated",
+      "size": "1024x1536"
+    },
+    {
+      "path": "artwork\\temp\\2026-12-21-wang-yi-four-piece\\wang_yi__王異__story_halfbody_candidate_0001.png",
+      "set": "story_halfbody",
+      "status": "candidate",
+      "size": "720x960",
+      "cropRect": [
+        152,
+        0,
+        720,
+        960
+      ]
+    },
+    {
+      "path": "artwork\\temp\\2026-12-21-wang-yi-four-piece\\wang_yi__王異__avatar_candidate_0001.png",
+      "set": "avatar",
+      "status": "candidate",
+      "size": "256x256",
+      "cropRect": [
+        430,
+        0,
+        520,
+        520
+      ]
+    },
+    {
+      "path": "artwork\\temp\\2026-12-21-wang-yi-four-piece\\wang_yi__王異__chibi_full_candidate_0001.png",
+      "set": "chibi_fullbody",
+      "status": "candidate",
+      "size": "237x512",
+      "alpha": true
+    }
+  ],
+  "reviewNotes": [
+    "王異全身母圖沿用 master 既有 standing_0002。",
+    "Q版保留 compact 深色編髮、藍銅甲衣與筆直長槍，以髮型與配色區別於關銀屏。",
+    "女性身材比例參照貂蟬 standing_0005 僅作胸腰胯校準。",
+    "Q版減少大片甲片上的密集鉚點和紋樣，保留肩甲、腰扣與膝甲重點。",
+    "半身與頭像由同一既有母圖裁切，候選留在 artwork/temp 待 PM 審核。"
+  ]
+}

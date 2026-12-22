@@ -1,0 +1,39 @@
+{
+  "character": "郭女王",
+  "character_id": "guo-nu-wang",
+  "status": "fullbody redraw paused by user; Q fullbody imported via PR #5192; story halfbody candidate pending PM review",
+  "sets": [
+    {
+      "set": "fullbody",
+      "path": "artwork/general-art-library/standing/guo_nu_wang__郭女王__standing_0002.png",
+      "size": "512x768",
+      "status": "existing-integrated legacy delivered asset retained"
+    },
+    {
+      "set": "story_halfbody",
+      "path": "artwork/temp/2026-12-21-guo-nu-wang-four-piece/guo_nu_wang__郭女王__story_halfbody_candidate_0001.png",
+      "size": "720x960",
+      "status": "candidate; crop-only from integrated standing_0002 to waist-lower edge; upscaled from legacy source"
+    },
+    {
+      "set": "avatar",
+      "path": "artwork/general-art-library/avatars/guo_nu_wang__郭女王__avatar_0002.png",
+      "size": "256x256",
+      "status": "existing-integrated"
+    },
+    {
+      "set": "chibi_fullbody",
+      "path": "artwork/temp/2026-12-21-guo-nu-wang-four-piece/guo_nu_wang__郭女王__chibi_full_candidate_0001.png",
+      "size": "470x512",
+      "status": "formal imported via PR #5192 to integration/v13; blob matches temp candidate",
+      "importedPath": "artwork/general-art-library/chibi/guo_nu_wang__郭女王__chibi_0001.png"
+    }
+  ],
+  "reviewNotes": [
+    "The new story halfbody is a crop-only derivative from the integrated legacy standing image; it was resized to the 12/20 720x960 canvas and needs PM review for crop quality.",
+    "The integrated fullbody remains at its previously delivered 512x768 legacy size and was not redrawn.",
+    "The avatar is the existing integrated 256x256 asset.",
+    "The Q fullbody is a new 470x512 transparent candidate derived from the same character design.",
+    "User paused new Guo Nuwang fullbody redraw. The chibi candidate blob is already formally imported via PR #5192; its temporary copy remains for provenance and is not a second import request."
+  ]
+}

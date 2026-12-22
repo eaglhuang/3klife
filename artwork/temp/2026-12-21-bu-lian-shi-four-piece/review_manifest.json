@@ -1,0 +1,20 @@
+{
+  "character": "步練師",
+  "character_id": "bu-lian-shi",
+  "status": "待PM審核",
+  "bodyReference": "artwork/general-art-library/standing/diao_chan__貂蟬__standing_0005.png",
+  "approvedFullbodySource": "artwork/general-art-library/standing/bu_lian_shi__步練師__standing_0002.png",
+  "sets": [
+    {"set":"fullbody","path":"artwork/general-art-library/standing/bu_lian_shi__步練師__standing_0002.png","size":"1024x1536","status":"existing-integrated"},
+    {"set":"story_halfbody","path":"artwork/temp/2026-12-21-bu-lian-shi-four-piece/bu_lian_shi__步練師__story_halfbody_candidate_0001.png","size":"720x960","status":"candidate","source":"standing_0002 crop-only","cropRect":[180,0,700,933]},
+    {"set":"avatar","path":"artwork/general-art-library/small_avatars/bu_lian_shi__步練師__small_avatar_0004.png","size":"256x256","status":"existing-review-pending","sourceStandingVersion":"0002","cropRect":[352,0,320,270]},
+    {"set":"chibi_fullbody","path":"artwork/temp/2026-12-21-bu-lian-shi-four-piece/bu_lian_shi__步練師__chibi_full_candidate_0001.png","size":"221x512","status":"candidate","alpha":true,"source":"image_gen: Bu Lianshi integrated fullbody + Diao Chan standing_0005 body-proportion reference + user-approved chibi proportion/angle reference"}
+  ],
+  "reviewNotes": [
+    "身材曲線只參照貂蟬 standing_0005，不借用臉、服裝、髮型、配色或姿勢。",
+    "劇情半身由已整合母圖裁切，保留原臉與衣裝；250px 檢查見右手接近畫面下緣，請 PM 判斷此構圖可否接受，或需改成收手姿勢。",
+    "256x256 頭像沿用既有 small_avatar_0004，但該版本仍標記 review-pending，未改寫或宣稱通過。",
+    "Q版依使用者核准的頭身比例和側身朝前角度；透明原圖四角 alpha=0，縮圖確認團扇與鞋靴完整。",
+    "候選留在 artwork/temp，未移入正式美術區。"
+  ]
+}
