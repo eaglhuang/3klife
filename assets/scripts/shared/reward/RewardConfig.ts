@@ -422,10 +422,14 @@ function normalizePrice(raw: unknown): Record<string, { single: number; ten: num
     return out;
 }
 
-/** 照獎池價格算這次要付多少（十連用十連價，其他抽數＝單抽價×抽數）；沒有這種貨幣的價格回 null */
-export function poolPriceOf(pool: RewardPoolDef, currency: string, count: number): number | null {
+/**
+ * 照獎池價格算這次要付多少（十連用十連價，其他抽數＝單抽價×抽數）；沒有這種貨幣的價格回 null。
+ * tenPull：這幾抽是十連用券抵掉後剩下的，每抽＝十連價 ÷ 10（使用者 2026-12-22 裁定）。
+ */
+export function poolPriceOf(pool: RewardPoolDef, currency: string, count: number, tenPull = false): number | null {
     const p = pool.price[currency];
     if (!p) return null;
+    if (tenPull) return Math.ceil((p.ten * count) / 10);
     return count === 10 ? p.ten : p.single * count;
 }
 
