@@ -4,11 +4,24 @@
  *  - 進店（非大街）時，在場景底圖上依站位放武將的 Q 版全身圖：近大遠小、近的蓋住遠的（站位與縮放見 LifeVenueSlots）。
  *  - 沒有 Q 版圖的人不畫（呼叫端沿用現況小圓點頭像），所以缺圖不會壞畫面。
  *  - 點小人回呼 onTap(id)；觸控要 TOUCH_START 與 TOUCH_END 都接，否則點擊會穿到底下的場景。
+ *  - 每人一組節點：腳下影子＋身體（輕微呼吸，腳底不動）；泡泡另放最上層，不會被近處的人蓋住。
+ *  - 店裡有設泡泡（life-venue-slots.json 的 bubbles）時，由最先分到站位的人隔幾秒冒一次；say() 可讓指定的人說話。
  *  - 節點每次 show 重建，hide 時釋放貼圖引用；show 以 token 擋掉過時的非同步載入。
  */
-import { Color, Node, resources, Sprite, SpriteFrame, Texture2D } from 'cc';
-import { makeBox, newUiNode, placeBox } from './LifeUiKit';
-import { placeVenueFigures, type VenueSlotsFile } from '../LifeVenueSlots';
+import { Color, Graphics, Node, resources, Sprite, SpriteFrame, Texture2D, Tween, tween, Vec3 } from 'cc';
+import { fitLabel, hexToColor, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
+import { placeVenueFigures, type VenueArtRect, type VenueSlotsFile } from '../LifeVenueSlots';
+
+/** 呼吸：半個週期的秒數與身高伸縮幅度 */
+const BREATH_HALF_SEC = 1.3;
+const BREATH_SCALE = 1.018;
+/** 店內泡泡：出現秒數與間隔秒數 */
+const BUBBLE_SEC = 2.2;
+const BUBBLE_GAP_SEC = 3.5;
+const SHADOW = new Color(0, 0, 0, 95);
+const BUBBLE_FILL = hexToColor('FFF8E7');
+const BUBBLE_EDGE = hexToColor('C8B48A');
+const BUBBLE_TEXT = hexToColor('3A2E1F');
 
 export interface VenueFigureEntry {
     /** 場景內角色 id（點擊回呼用） */
@@ -19,12 +32,20 @@ export interface VenueFigureEntry {
     readonly sortKey: string;
 }
 
-export interface VenueFigureRect { readonly x: number; readonly y: number; readonly w: number; readonly h: number }
+export interface VenueFigureRect { readonly x: number; readonly y: number; readonly w: number; readonly h: number; /** 可見畫面寬（venueArtRect 會給）；直式要有它才用直式站位 */ readonly viewW?: number }
+
+/** 已載入的小人：頭頂位置（泡泡用） */
+interface ShownFigure { readonly cx: number; readonly headY: number; readonly unit: number }
 
 export class LifeVenueFigureLayer {
     private readonly root: Node;
     private token = 0;
     private textures: Texture2D[] = [];
+    private readonly bodies: Node[] = [];
+    private readonly figures = new Map<string, ShownFigure>();
+    private bubbleRoot: Node | null = null;
+    private bubble: Node | null = null;
+    private viewHalfW = 0;
 
     constructor(parent: Node) {
         this.root = newUiNode('VenueFigures', parent);
@@ -32,25 +53,32 @@ export class LifeVenueFigureLayer {
     }
 
     /** 回傳實際會畫的角色 id（呼叫端據此隱藏它們原本的小圓點頭像） */
-    public show(venueId: string, entries: readonly VenueFigureEntry[], rect: VenueFigureRect, portrait: boolean, slots: VenueSlotsFile, onTap: (id: string) => void): string[] {
+    public show(venueId: string, entries: readonly VenueFigureEntry[], rect: VenueFigureRect, portrait: boolean, slots: VenueSlotsFile, onTap: (id: string) => void, tr?: (key: string, zh: string) => string): string[] {
         this.hide();
         if (entries.length === 0) return [];
         const bySortKey = new Map(entries.map((e) => [e.sortKey, e]));
-        const placed = placeVenueFigures(slots, venueId, entries.map((e) => e.sortKey), portrait);
+        const placed = placeVenueFigures(slots, venueId, entries.map((e) => e.sortKey), portrait, rect.viewW ? rect as VenueArtRect : undefined);
         if (placed.length === 0) return [];
         const token = ++this.token;
         this.root.active = true;
+        this.viewHalfW = (rect.viewW ?? rect.w) / 2;
+        const bubble = slots.bubbles?.[venueId];
+        const speaker = bySortKey.get(entries.map((e) => e.sortKey).sort()[0])?.id;
+        // 先建：貼圖已快取時載入回呼可能立刻執行；下面每人依序插到它前面，所以泡泡永遠在最上層
+        this.bubbleRoot = newUiNode('Bubbles', this.root);
         const shown: string[] = [];
         for (const p of placed) {
             const e = bySortKey.get(p.id);
             if (!e) continue;
             shown.push(e.id);
             const fh = p.heightFrac * rect.h;
-            const node = makeBox(this.root, `Fig_${e.id}`, new Color(255, 255, 255, 255));
-            node.active = false;
+            const group = newUiNode(`Fig_${e.id}`, this.root);
+            group.active = false;
+            const shadow = newUiNode('Shadow', group);
+            const node = makeBox(group, 'Body', new Color(255, 255, 255, 255));
             const cx = rect.x + p.x * rect.w;
             const footY = rect.y + (1 - p.y) * rect.h;
-            node.setSiblingIndex(p.order);
+            group.setSiblingIndex(p.order);
             node.on(Node.EventType.TOUCH_START, () => undefined);
             node.on(Node.EventType.TOUCH_END, () => onTap(e.id));
             resources.load(`${e.path}/texture`, Texture2D, (err, tex) => {
@@ -62,17 +90,94 @@ export class LifeVenueFigureLayer {
                 node.getComponent(Sprite)!.spriteFrame = f;
                 const aspect = tex.width > 0 && tex.height > 0 ? tex.width / tex.height : 0.5;
                 const fw = fh * aspect;
-                // 腳底置中對齊站位點（節點原點在左下）
+                // 腳底置中對齊站位點（節點原點在左下，所以只伸縮高度時腳不會動）
                 placeBox(node, cx - fw / 2, footY, fw, fh);
-                node.active = true;
+                shadow.setPosition(cx, footY, 0);
+                const g = shadow.addComponent(Graphics);
+                g.fillColor = SHADOW;
+                g.ellipse(0, 0, fw * 0.36, fw * 0.09);
+                g.fill();
+                group.active = true;
+                this.bodies.push(node);
+                this.breathe(node, p.order * 0.35);
+                this.figures.set(e.id, { cx, headY: footY + fh, unit: rect.h });
+                if (bubble && e.id === speaker) this.chatter(e.id, tr ? tr(bubble.key, bubble.zh) : bubble.zh, token);
             });
         }
         return shown;
     }
 
+    /** 讓店內某人頭上冒一句話，seconds 秒後消失；新的一句會取代舊的。沒畫出來的人回 false */
+    public say(id: string, text: string, seconds = BUBBLE_SEC): boolean {
+        const f = this.figures.get(id);
+        const root = this.bubbleRoot;
+        if (!f || !root?.isValid || !text) return false;
+        this.clearBubble();
+        const font = Math.round(f.unit * 0.03);
+        const h = Math.round(font * 1.9);
+        const w = Math.min(this.viewHalfW * 1.6, Math.max(font * 4, Array.from(text).length * font + font * 1.6));
+        const box = newUiNode('Bubble', root);
+        const x = Math.max(-this.viewHalfW + 8, Math.min(this.viewHalfW - w - 8, f.cx - w / 2));
+        const tail = Math.round(font * 0.45);
+        placeBox(box, x, f.headY + tail + 4, w, h);
+        const g = box.addComponent(Graphics);
+        const tx = Math.max(tail * 2, Math.min(w - tail * 2, f.cx - x));
+        g.fillColor = BUBBLE_FILL;
+        g.strokeColor = BUBBLE_EDGE;
+        g.lineWidth = 2;
+        g.roundRect(0, 0, w, h, h * 0.3);
+        g.fill();
+        g.stroke();
+        g.moveTo(tx - tail, 1);
+        g.lineTo(tx, -tail);
+        g.lineTo(tx + tail, 1);
+        g.close();
+        g.fill();
+        const lb = makeLabel(box, 'Text', font, BUBBLE_TEXT);
+        lb.string = text;
+        fitLabel(lb, w, h, font * 0.5);
+        this.bubble = box;
+        tween(box).delay(seconds).call(() => { if (this.bubble === box) this.clearBubble(); }).start();
+        return true;
+    }
+
+    /** 店內背景泡泡：說一次、停幾秒、再說；換店或離開（token 變了）就停 */
+    private chatter(id: string, text: string, token: number): void {
+        const root = this.bubbleRoot;
+        if (token !== this.token || !root?.isValid) return;
+        if (!this.bubble) this.say(id, text); // 有人正在說話就讓他說完
+        tween(root).delay(BUBBLE_SEC + BUBBLE_GAP_SEC).call(() => this.chatter(id, text, token)).start();
+    }
+
+    private breathe(node: Node, delaySec: number): void {
+        const loop = (): void => {
+            if (!node.isValid) return;
+            tween(node)
+                .to(BREATH_HALF_SEC, { scale: new Vec3(1, BREATH_SCALE, 1) }, { easing: 'sineInOut' })
+                .to(BREATH_HALF_SEC, { scale: new Vec3(1, 1, 1) }, { easing: 'sineInOut' })
+                .call(loop)
+                .start();
+        };
+        tween(node).delay(delaySec).call(loop).start();
+    }
+
+    private clearBubble(): void {
+        const b = this.bubble;
+        this.bubble = null;
+        if (!b) return;
+        Tween.stopAllByTarget(b);
+        if (b.isValid) b.destroy();
+    }
+
     public hide(): void {
         this.token++;
         this.root.active = false;
+        this.clearBubble();
+        if (this.bubbleRoot) Tween.stopAllByTarget(this.bubbleRoot);
+        this.bubbleRoot = null;
+        for (const b of this.bodies) Tween.stopAllByTarget(b);
+        this.bodies.length = 0;
+        this.figures.clear();
         for (const c of this.root.children.slice()) c.destroy();
         for (const t of this.textures) t.decRef();
         this.textures = [];

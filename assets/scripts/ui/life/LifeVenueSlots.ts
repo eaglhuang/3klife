@@ -3,12 +3,24 @@
  *
  * 資料來自 data/life-venue-slots.json：每店 4～6 個站位（場景底圖 0~1 比例）、近大遠小的縮放區間。
  *  - 站位 y 越大越靠近鏡頭：縮放線性內插，畫面順序（遮擋）由近到遠繪製，近的蓋住遠的。
- *  - 直式時小人再放大 portraitBoost 倍（PM 裁定 1.2）。
+ *  - 直式：底圖等比裁切不拉長（venueArtRect），站位用 portrait 區塊的可見畫面座標；大小再乘 portraitBoost。
  *  - 同一批人每次進店分到的站位固定（以 id 排序，不隨機），所以畫面不會跳來跳去。
  *  - 缺資料或沒人時回空陣列，呼叫端維持現況畫法。
  *  - 本檔不含玩家可見文字。
  */
 export interface VenueSlot { readonly x: number; readonly y: number }
+
+/** 直式：centerX＝畫面中央對到底圖的橫向位置（0~1）；slots 的 x＝可見畫面的 0~1，y＝底圖的 0~1 */
+export interface VenuePortraitSlots { readonly centerX: number; readonly slots: readonly VenueSlot[] }
+
+/** 店內泡泡：翻譯鍵與中文（翻譯未入表前顯示中文） */
+export interface VenueBubble { readonly key: string; readonly zh: string }
+
+/** 店內底圖的寬高比（life/scenes 都是 1280×720） */
+export const VENUE_ART_ASPECT = 16 / 9;
+
+/** 底圖擺放矩形（畫面中心為原點）；viewW＝可見畫面寬 */
+export interface VenueArtRect { readonly x: number; readonly y: number; readonly w: number; readonly h: number; readonly viewW: number }
 
 export interface VenueSlotsFile {
     readonly scaleFar: number;
@@ -20,6 +32,8 @@ export interface VenueSlotsFile {
     readonly bodyHeightFrac: number;
     readonly default: readonly VenueSlot[];
     readonly venues: Readonly<Record<string, readonly VenueSlot[]>>;
+    readonly portrait?: { readonly default: VenuePortraitSlots; readonly venues: Readonly<Record<string, VenuePortraitSlots>> };
+    readonly bubbles?: Readonly<Record<string, VenueBubble>>;
 }
 
 export interface PlacedFigure {
@@ -49,12 +63,36 @@ export function venueSlotsOf(file: VenueSlotsFile, venueId: string): readonly Ve
     return own && own.length > 0 ? own : file.default;
 }
 
+function portraitOf(file: VenueSlotsFile, venueId: string): VenuePortraitSlots | null {
+    const own = file.portrait?.venues[venueId];
+    return own && own.slots.length > 0 ? own : file.portrait?.default ?? null;
+}
+
+/**
+ * 店內底圖要放的位置：橫式填滿畫面；直式等比放大到畫面高、左右裁掉，中央對準該店的 centerX（不露邊）。
+ * 底圖節點與小人層要用同一個矩形，小人才會站在畫裡的地上。
+ */
+export function venueArtRect(file: VenueSlotsFile, venueId: string, viewW: number, viewH: number): VenueArtRect {
+    if (!(viewH > viewW)) return { x: -viewW / 2, y: -viewH / 2, w: viewW, h: viewH, viewW };
+    const w = Math.max(viewW, viewH * VENUE_ART_ASPECT);
+    const cx = portraitOf(file, venueId)?.centerX ?? 0.5;
+    const x = Math.min(-viewW / 2, Math.max(viewW / 2 - w, -cx * w));
+    return { x, y: -viewH / 2, w, h: viewH, viewW };
+}
+
+/** 直式站位換成底圖 0~1 座標（rect 來自 venueArtRect） */
+function portraitSlotsInArt(file: VenueSlotsFile, venueId: string, rect: VenueArtRect): readonly VenueSlot[] {
+    const p = portraitOf(file, venueId);
+    if (!p) return venueSlotsOf(file, venueId);
+    return p.slots.map((s) => ({ x: ((s.x - 0.5) * rect.viewW - rect.x) / rect.w, y: s.y }));
+}
+
 /**
  * 把店內的人排進站位。ids 以字串排序後依序分配（固定），超過站位數的略過。
- * portrait 為 true 時整體再乘 portraitBoost。回傳依 order 由遠到近。
+ * portrait 為 true 時整體再乘 portraitBoost；另外給 rect（venueArtRect 的結果）才改用直式站位。回傳依 order 由遠到近。
  */
-export function placeVenueFigures(file: VenueSlotsFile, venueId: string, ids: readonly string[], portrait: boolean): PlacedFigure[] {
-    const slots = venueSlotsOf(file, venueId);
+export function placeVenueFigures(file: VenueSlotsFile, venueId: string, ids: readonly string[], portrait: boolean, rect?: VenueArtRect): PlacedFigure[] {
+    const slots = portrait && rect ? portraitSlotsInArt(file, venueId, rect) : venueSlotsOf(file, venueId);
     if (slots.length === 0 || ids.length === 0) return [];
     const sorted = ids.slice().sort();
     const take = Math.min(sorted.length, slots.length);
