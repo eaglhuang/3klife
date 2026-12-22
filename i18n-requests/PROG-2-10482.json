@@ -1,0 +1,33 @@
+{
+  "task": "PROG-2-10482",
+  "requests": [
+    {
+      "key": "season_show.parade.trade",
+      "zhTW": "{a}的商隊前往{b}做買賣",
+      "screen": "season-show",
+      "maxWidth": 20,
+      "note": "季末演出的商隊／使節說明文字"
+    },
+    {
+      "key": "season_show.parade.gift",
+      "zhTW": "{a}派人給{b}送禮",
+      "screen": "season-show",
+      "maxWidth": 20,
+      "note": "季末演出的商隊／使節說明文字"
+    },
+    {
+      "key": "season_show.parade.diplomacy",
+      "zhTW": "{a}的使節拜訪{b}",
+      "screen": "season-show",
+      "maxWidth": 20,
+      "note": "季末演出的商隊／使節說明文字"
+    },
+    {
+      "key": "season_show.parade.summit",
+      "zhTW": "{a}與{b}會盟商議",
+      "screen": "season-show",
+      "maxWidth": 20,
+      "note": "季末演出的商隊／使節說明文字"
+    }
+  ]
+}

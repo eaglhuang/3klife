@@ -21,6 +21,7 @@ import { parseRumorParams, type RumorParams } from '../../core/world/SeasonShowR
 import { EMPTY_RUMOR_FEED, feedRumorSeason, type RumorFeedState } from '../../core/world/SeasonRumorFeed';
 import type { RumorRecord } from '../../core/world/SeasonShowTypes';
 import type { RevealedRumor } from '../../core/world/SeasonShowHeadlines';
+import { diplomacyShowEvents, type DiplomacyWorldEvent } from '../../core/world/SeasonShowWorldDiplomacy';
 import { isSeasonAutoShowOn } from './SeasonAutoShowPref';
 import type { WorldMapEntry } from './WorldMapEntry';
 import { tr } from './anim/WorldMapI18n';
@@ -32,6 +33,18 @@ export interface SeasonSinkSession {
     readonly playerHallMapSeat: string;
     /** 結義狀態（GameSession.swornState）：結義耳目依此推導 */
     swornState(): { readonly pacts: readonly SwornPactLike[] };
+    /** 季事件總線（唯讀）；大勢外交併入演出用 */
+    peekWorldEvents?(): readonly DiplomacyWorldEvent[];
+}
+
+/** 訂閱「本季天下大勢已結算」；回傳值不使用（只掛一次） */
+export type WorldReportSubscriber = (listener: () => void) => void;
+
+/** 功能旗標：season-show-tuning 的 worldDiplomacy（預設 false），驗收可用網址 ?worldDiplomacyShow=1 */
+function worldDiplomacyOn(tuning: unknown): boolean {
+    if ((tuning as { worldDiplomacy?: boolean }).worldDiplomacy === true) return true;
+    const search = (globalThis as { location?: { search?: string } }).location?.search ?? '';
+    return /[?&]worldDiplomacyShow=1(&|$)/.test(search);
 }
 
 const SEASON_NAMES = ['春季', '夏季', '秋季', '冬季'];
@@ -56,11 +69,11 @@ let mounted = false;
 let forceShow = false;
 
 /** 只掛一次（同一個 session）。 */
-export function mountSeasonAutoShow(session: SeasonSinkSession, entry: WorldMapEntry): void {
+export function mountSeasonAutoShow(session: SeasonSinkSession, entry: WorldMapEntry, onWorldReport?: WorldReportSubscriber): void {
     if (mounted) return;
     mounted = true;
     registerCycleDemoHook(session, entry);
-    buildSeasonSink(session, entry).then((sink) => {
+    buildSeasonSink(session, entry, onWorldReport).then((sink) => {
         session.setSeasonWorldSink(sink);
     }).catch(() => {
         mounted = false;
@@ -90,7 +103,7 @@ function registerCycleDemoHook(session: SeasonSinkSession, entry: WorldMapEntry)
     };
 }
 
-function buildSeasonSink(session: SeasonSinkSession, entry: WorldMapEntry): Promise<(ctx: { seasonIndex: number }) => void> {
+function buildSeasonSink(session: SeasonSinkSession, entry: WorldMapEntry, onWorldReport?: WorldReportSubscriber): Promise<(ctx: { seasonIndex: number }) => void> {
     return Promise.all([
         loadJson('data/world-geo.v1'),
         loadJson('data/world-city-owner.v1'),
@@ -124,7 +137,12 @@ function buildSeasonSink(session: SeasonSinkSession, entry: WorldMapEntry): Prom
         }
         const swapPool = Array.from(new Set(Object.values(world.startOwners))).sort();
         let rumorState: RumorFeedState = EMPTY_RUMOR_FEED;
+        // 大勢事件在換季中段才產生，晚於 sink：旗標開時先扣住本季演出，等結算通知再併入
+        let held: (() => void) | null = null;
+        onWorldReport?.(() => { const run = held; held = null; run?.(); });
         return createSeasonCycleSink(cycle, (step) => {
+            held?.();
+            held = null;
             // 耳目每季重新推導：結義會隨玩家行動變動
             const ears = deriveEarsPlanB({
                 playerCityId: homeCityIds[0],
@@ -137,7 +155,18 @@ function buildSeasonSink(session: SeasonSinkSession, entry: WorldMapEntry): Prom
                 ears, hops, credibility, rumor, swapPool, state: rumorState,
             });
             rumorState = feed.state;
-            showStep(entry, tuning as SeasonShowStageTuning, step, feed.rumorRecords, feed.revealed);
+            const show = (graded: SeasonCycleStep['graded']): void =>
+                showStep(entry, tuning as SeasonShowStageTuning, { ...step, graded }, feed.rumorRecords, feed.revealed);
+            if (!onWorldReport || !session.peekWorldEvents || !worldDiplomacyOn(tuning)) {
+                show(step.graded);
+                return;
+            }
+            const release = (): void => {
+                const season = step.seasonIndex + 1;
+                const world = (session.peekWorldEvents?.() ?? []).filter((e) => e.season === season);
+                show([...step.graded, ...diplomacyShowEvents(world, (n) => worldGeo.seatCityOf(n), homeCityIds[0])]);
+            };
+            held = release;
         });
     });
 }
