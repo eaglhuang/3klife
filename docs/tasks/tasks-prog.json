@@ -26748,7 +26748,7 @@
       "title": "直式畫面修正：少年投靠框邊距、季事件框放大置中",
       "owner": "ClaudeCode_opus-5-5",
       "priority": "P1",
-      "status": "in-progress",
+      "status": "done",
       "type": "implementation",
       "phase": "M0",
       "created": "2026-12-21",
@@ -26772,7 +26772,7 @@
         "assets/resources/ui-spec/layouts/season-event-main.portrait.json",
         "assets/resources/ui-spec/screens/season-event-screen.json"
       ],
-      "notes": "2026-12-21 | 狀態: in-progress | 驗證: pending | 變更: 側輔組開卡並開工 | 阻塞: 無",
+      "notes": "2026-12-21 | 狀態: done | 驗證: validate-ui-specs 通過；單測無新失敗（總 PM 本機複測）；直式截圖由總 PM 下一版打包補拍 | 變更: PR #5185 已合併（youth-pick 直式寬度、season-event 直式版面、兩宿主標 portrait） | 阻塞: 無",
       "brief": {
         "style": "classic",
         "label": "",
