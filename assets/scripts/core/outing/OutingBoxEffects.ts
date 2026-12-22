@@ -6,6 +6,7 @@
  * 武將卡、傳承卡、血統資源目前沒有存檔欄位可放，不在這裡（見 BOX_CLAIMABLE_TYPES）。
  */
 import type { RewardEffectHandler } from '../api/localserver/RewardCommands';
+import type { RewardEffectDef } from '../../shared/reward/RewardConfig';
 
 /** 宿主介面（GameSession 的對應方法）；測試也用它 */
 export interface OutingBoxHost {
@@ -18,7 +19,7 @@ export interface OutingBoxHost {
 /** 名冊只有生平功業（EP），沿用任務結算的折法：每 40 點經驗折 1 點 EP */
 export const GENERAL_EXP_PER_EP = 40;
 
-function boxAmount(effect: { amount?: unknown }): number {
+function boxAmount(effect: RewardEffectDef): number {
     const n = typeof effect.amount === 'number' ? Math.trunc(effect.amount) : 0;
     if (n <= 0) throw new Error('盲盒獎勵缺少數量');
     return n;
