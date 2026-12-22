@@ -413,6 +413,10 @@ export class BattleUIBridge {
   /** 進行中的全屏演出；離開戰場時由 unsubscribeEvents 收掉，避免計時器在場景切走後才觸發 */
   private _lastWordsStage: EnemyLastWordsStage | null = null;
   private _reinforceOverlay: FirstDefeatReinforcementOverlay | null = null;
+  /** 勝負已定、但還在等全屏演出播完才結算的戰果；結算開始即清空 */
+  private _pendingSettle: { result: string; cause?: string; relieved?: boolean } | null = null;
+  /** 戰場世代：離場或再戰就加一，演出的非同步收尾發現世代不同就不再動作 */
+  private _battleEpoch = 0;
   private _pendingResultShow: (() => void) | null = null;
   private readonly skillBanner = new SkillNameBanner(() => {
     const hud = this.ctx.hud?.node;
@@ -741,7 +745,24 @@ export class BattleUIBridge {
     }
   }
 
+  /** 演出中離場：當場寫回一次結算（不開窗、不播特效），並讓演出的收尾作廢，避免之後對已離開的戰場再結算 */
+  private _settleOnLeave(): void {
+    this._battleEpoch += 1;
+    const pending = this._pendingSettle;
+    this._pendingSettle = null;
+    if (!pending) return;
+    // 援兵演出已開始＝首敗旗標已用掉，結算必須照改判的勝利
+    const relieved = pending.relieved === true || this._reinforceOverlay !== null;
+    const result = relieved ? 'player-win' : pending.result;
+    try {
+      this._settleRosterBattle(result as BattleResult);
+      this._feats?.settle(result, relieved, pending.cause);
+    } catch (error) { UCUFLogger.error(LogCategory.BATTLE, '[BattleUIBridge] 離場結算寫回失敗', error); }
+    this._freeRetryActive = false;
+  }
+
   public unsubscribeEvents(): void {
+    this._settleOnLeave();
     // 離開戰場時勝敗停頓還沒走完：不再開結算窗（PROG-2-9427）
     this._cancelResultBeat();
     setBattlePaused(false);
@@ -1952,6 +1973,8 @@ export class BattleUIBridge {
     this.ultCutin.resetBattle();
     this._freeRetryActive = false;
     this._deployNextTurnHintShown = false;
+    this._pendingSettle = null;
+    this._battleEpoch += 1;
     this._cancelResultBeat();
   }
 
@@ -2109,6 +2132,12 @@ export class BattleUIBridge {
       const popup = this.ctx.resultPopup;
       // 勝敗停頓中按撤退：直接把結算窗開出來，不再等（PROG-2-9427）
       if (this._flushResultBeat()) return;
+      // 援兵或敵將遺言演出中按撤退：還沒結算，不可直接開窗；把演出快轉完，收尾會照常結算開窗
+      if (this._pendingSettle) {
+        this._lastWordsStage?.dispose();
+        this._reinforceOverlay?.skip();
+        return;
+      }
       if (popup && !popup.node.active) {
         const last = this._lastEndedPayload ?? { result: 'enemy-win', retreated: true };
         void popup.showResult(last.result, undefined, this.ctx.pg?.id, last.retreated === true, last.cause);
@@ -2151,7 +2180,10 @@ export class BattleUIBridge {
     if (!this.duelCapture) {
       const reinforced = this._beginFirstDefeatReinforcement(data);
       if (reinforced) {
+        const epoch = this._battleEpoch;
+        this._pendingSettle = { result: data.result, cause: data.cause };
         void reinforced.then((relief) => {
+          if (epoch !== this._battleEpoch) return;
           if (relief === null) this._presentBattleEnded(data, null);
           else this._presentBattleEnded({ ...data, result: 'player-win' }, relief);
         });
@@ -2184,9 +2216,11 @@ export class BattleUIBridge {
     const session = services().session;
     const i18n = services().i18n;
     const t = (key: string, ...args: string[]): string => i18n.t(key, ...args);
+    const epoch = this._battleEpoch;
     try {
       // 劇本設定（story-config）只在 loadBloodlineRuleTables 載入，戰場入口不會先載，這裡先補載（重複呼叫不重載）
       await services().loadBloodlineRuleTables();
+      if (epoch !== this._battleEpoch) return null;
       // 先由劇情框架寫入旗標（只觸發一次）；失敗就不演出，照一般結算。
       // 此時旗標只在記憶體，演出後由戰後結算的存檔落盤：演出中斷重開不會留下半套；
       // 獎勵一律在旗標之後入帳，任何含獎勵的存檔都帶旗標，重播不會重複發放（PROG-2-10601）
@@ -2195,6 +2229,8 @@ export class BattleUIBridge {
         UCUFLogger.warn(LogCategory.BATTLE, '[BattleUIBridge] 首敗援兵劇情觸發失敗，照一般結算');
         return null;
       }
+      // 等待期間已離場：不在離開的場景上建演出
+      if (epoch !== this._battleEpoch) return null;
       const statSum = (g: GeneralUnit | null | undefined): number => (g ? g.str + g.int + g.lea : 0);
       const input: AmiDefeatInput = {
         playerDeploys: this._defeatStats.playerRecs, enemyDeploys: this._defeatStats.enemyRecs,
@@ -2234,8 +2270,10 @@ export class BattleUIBridge {
 
   /** 戰後敵將說幾句：劇情式大面板逐句顯示（點一下下一句、可跳過），說完才出結算；資料讀失敗就直接略過，不擋結算 */
   private async _playEnemyLastWords(enemy: GeneralUnit, outcome: EnemyLastWordsOutcome): Promise<void> {
+    const epoch = this._battleEpoch;
     try {
       const book = await services().resource.loadJson(ENEMY_LAST_WORDS_JSON) as EnemyLastWordsBook;
+      if (epoch !== this._battleEpoch) return;
       const lines = pickEnemyLastWords({
         book, generalId: enemy.id, outcome, gender: enemy.gender,
         personality: personalityTypeOf(enemy as unknown as Parameters<typeof personalityTypeOf>[0]),
@@ -2333,10 +2371,15 @@ export class BattleUIBridge {
       const enemy = this.ctx.ctrl?.state.getGeneral(Faction.Enemy);
       const outcome = enemyLastWordsOutcomeOf(data.result);
       if (enemy && outcome && !enemy.isDead()) {
-        void this._playEnemyLastWords(enemy, outcome).then(() => this._presentBattleEnded(data, relief, true));
+        const epoch = this._battleEpoch;
+        this._pendingSettle = { result: data.result, cause: data.cause, relieved: relief !== null };
+        void this._playEnemyLastWords(enemy, outcome).then(() => {
+          if (epoch === this._battleEpoch) this._presentBattleEnded(data, relief, true);
+        });
         return;
       }
     }
+    this._pendingSettle = null;
     const c = this.ctx;
     const effectKey = resolveBattleResultEffectKey(data.result);
     if (effectKey) {
