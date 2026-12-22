@@ -19,6 +19,7 @@ import { services } from '../../core/managers/ServiceLoader';
 import { DESTINY_POOL_ID } from '../../core/systems/DestinyPool';
 import { parseGachaMainPools, type GachaCurrencyId, type GachaMainPoolConfig } from '../../core/gacha/GachaApi';
 import type { RewardGachaPort, RewardGachaPullOutcome } from '../../core/gacha/RewardGachaPull';
+import { isInstructorPullCancelled } from '../../core/gacha/InstructorGachaScreen';
 import {
     commercialDisplayTier, countPullResultRarities, coverCropRect, fitContain, heroRarityText, pickTopGachaResult, pullResultRarityLabel,
     raritySummaryCellActives, raritySummarySlots, renderedBoxAspect, heroBustCropRect,
@@ -95,7 +96,7 @@ export interface GachaFlowCoordinatorOptions {
      * 抽取改走共通 API（GCH-R4）：旗標開啟且獎池已載入時回傳轉接，該池就走 reward.roll；回 null 走舊規則。
      * rewardQuote 依餘額與價格表決定這次付哪種貨幣、付多少；餘額不足時丟錯（訊息直接顯示給玩家）。
      */
-    rewardPull?: () => RewardGachaPort | null;
+    rewardPull?: () => Pick<RewardGachaPort, 'handles' | 'pull'> | null;
     rewardQuote?: (poolId: string, drawCount: number) => Promise<{ currency: GachaCurrencyId; cost: number }>;
     /** 走共通 API 抽完（入冊、扣款都完成）後、顯示結果前通知，讓大廳記下入冊結果給提示用 */
     onRewardPulled?: (outcome: RewardGachaPullOutcome) => void;
@@ -193,6 +194,7 @@ export class GachaFlowCoordinator {
                 markShown();
             }
         } catch (error) {
+            if (isInstructorPullCancelled(error)) return; // 使用者取消或餘額不足（已提示）：不是錯誤
             this._emitError(error, failMessage);
         }
     }
