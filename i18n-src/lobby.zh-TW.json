@@ -1,0 +1,5 @@
+{
+  "ui.save_load_timeout.title": "存檔讀取逾時",
+  "ui.save_load_timeout.body": "讀取存檔花太久，可能是瀏覽器的本機儲存被卡住。請按重試再試一次。",
+  "ui.save_load_timeout.retry": "重試"
+}

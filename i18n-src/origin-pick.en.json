@@ -1,0 +1,23 @@
+{
+  "ui.origin.seat.ji": "Ji",
+  "ui.origin.flow.title": "Where did you wake up?",
+  "ui.origin.flow.step1": "Step 1 of 2: Pick your base",
+  "ui.origin.flow.title2": "On waking, who did you say you were?",
+  "ui.origin.flow.step2": "Step 2 of 2: Pick an identity",
+  "ui.origin.flow.settle": "Settle in {0}",
+  "ui.origin.flow.local": "Common here",
+  "ui.origin.flow.reselect": "Change Region",
+  "ui.origin.flow.famous": "Famous for {0}",
+  "ui.origin.flow.cover": "Exposure Risk {0}",
+  "ui.origin.flow.gift": "Carrying: {0}",
+  "ui.origin.flow.gift_silver": "Silver {0}",
+  "ui.origin.flow.gift_items": "Items: {0}",
+  "ui.origin.flow.say_as": "Say you're: {0}",
+  "ui.origin.flow.confirm_title": "Claim to be: {0}?",
+  "ui.origin.flow.confirm_line1": "Base: {0}. Origin: {1}.",
+  "ui.origin.flow.confirm_line2": "This can't be changed.",
+  "ui.origin.flow.no": "Think Again",
+  "ui.origin.flow.yes": "Confirm",
+  "ui.origin.flow.prev": "Prev. Province",
+  "ui.origin.flow.next": "Next Province"
+}

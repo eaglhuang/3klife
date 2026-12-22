@@ -21,6 +21,7 @@ function boot(): Mount {
 
 /** 假的大地圖：和真的一樣，播演出時逐城換主，同步時整份換掉 */
 class FakeMap {
+    isSeasonShowRunning = false;
     forced: Record<string, string> = {};
     shows = 0;
     /** 演出開始時地圖上的歸屬 */
@@ -34,6 +35,8 @@ class FakeMap {
         }
         return {};
     }
+    events: readonly { kind: string; season: number }[] = [];
+    setCityRecentEvents(records: readonly { kind: string; season: number }[]): void { this.events = records; }
     syncCityOwners(owners: Record<string, string>): void {
         this.forced = { ...owners };
     }
@@ -96,6 +99,22 @@ export function createSeasonOwnerRestoreSuite(): TestSuite {
             aboutYouFirst = false;
         }
     }); };
+
+    it('演出中同一張地圖又掛一次：不搶先同步；演完再掛才同步', async () => {
+        const { mod, map, session } = await play(8);
+        const settled = map.changed();
+        assert.isTrue(settled.length > 0, '測試資料要真的有城換主');
+        map.forced = {};
+        map.isSeasonShowRunning = true;
+        mod.mountSeasonAutoShow(session, map);
+        assert.equals('', map.changed(), '演出中不該整份換色');
+        const other = new FakeMap();
+        mod.mountSeasonAutoShow(session, other);
+        assert.equals(settled, other.changed(), '換了新地圖就要同步');
+        map.isSeasonShowRunning = false;
+        mod.mountSeasonAutoShow(session, map);
+        assert.equals(settled, map.changed(), '演完後照常同步');
+    });
 
     it('第 N 季重開：還沒換季就和一路玩下來相同，再過一季也相同', async () => {
         for (const n of [1, 8, 20, 40]) {
@@ -212,6 +231,24 @@ export function createSeasonOwnerRestoreSuite(): TestSuite {
         aboutYouFirst = false;
         await play(1);
         assert.isTrue(getParadeAboutYou() === null);
+    });
+
+    it('近三季大事：還原開時重開列得出易主；旗標關時沒在地圖上演過的易主不列', async () => {
+        const reopen = async (): Promise<FakeMap> => {
+            const mod = boot();
+            const map = new FakeMap();
+            const session = new FakeSession('clan-a', 20);
+            mod.mountSeasonAutoShow(session, map, undefined, () => false);
+            await settle();
+            for (let i = 0; i < 3; i++) session.advance();
+            return map;
+        };
+        const owned = (m: FakeMap): number => m.events.filter((e) => e.kind === 'captured' || e.kind === 'defection').length;
+        const on = await reopen();
+        assert.isTrue(owned(on) > 0, '測試資料要真的有易主');
+        assert.isTrue(on.events.every((e) => e.season > 19), '只留近三季');
+        restoreOwners = undefined;
+        assert.equals(0, owned(await reopen()));
     });
 
     return suite;

@@ -14,6 +14,12 @@ export type SessionWeekState = 'done' | 'current' | 'todo';
 export type SessionTextLookup = (key: string) => string | undefined;
 
 /** 課程卡一列（五維各一張）：文字都由流程端用語系鍵組好，頁面只排版 */
+export interface SessionCourseMentor {
+    id: string;
+    name: string;
+    bond: number;
+}
+
 export interface SessionCourseInput {
     /** 點下去送出的動作，例：course:str */
     action: string;
@@ -21,13 +27,36 @@ export interface SessionCourseInput {
     label: string;
     /** 預估成長／失敗率／加成 */
     detail: string;
-    /** 第二行：友情訓練或彩圈標示、教官與羈絆（沒有教官時為空氣文字） */
+    /** 第二行：教官名字（沒有教官時為空氣文字）；羈絆以頭像外圈呈現，不再寫在文字裡 */
     sub: string;
+    /** 列內畫頭像用的教官（最多 2 位）；羈絆值決定頭像外圈級別 */
+    mentors?: SessionCourseMentor[];
     /** 有彩圈或友情訓練 */
     rainbow: boolean;
     selected: boolean;
     enabled: boolean;
+    /** 五維代號（str／int／lea／pol／cha）；有這個欄位課程列才用「圖示＋放大數字」排法，沒有就走舊的文字排法 */
+    stat?: string;
+    /** 單字簡稱（圖示缺圖時退回的文字） */
+    statShort?: string;
+    /** 該維目前數值 */
+    value?: number;
+    /** 預估成長（例：+3），放大顯示 */
+    gain?: string;
+    /** 失敗率文字（次要資訊，沒有就空字串） */
+    fail?: string;
+    /** 教官加成文字（次要資訊，沒有就空字串） */
+    bonus?: string;
 }
+
+/** 目前心情一檔：id 是心情檔代號（EXCELLENT／GOOD／NORMAL／LOW），label 是缺圖時退回的文字 */
+export interface SessionMood { id: string; label: string }
+
+/** 目標與倒數的一行：goal＝目前目標與期中倒數，summer＝夏訓剩餘回合；沒有資料的行不產生 */
+export interface SessionGoalLine { kind: 'goal' | 'summer'; text: string }
+
+/** 訓練後某一維的「+N」 */
+export interface SessionDelta { stat: string; text: string }
 
 /** 面板上的一顆按鈕 */
 export interface SessionPanelButton { action: string; label: string; enabled: boolean; picked?: boolean }
@@ -58,7 +87,12 @@ export interface SessionShopInput {
 }
 
 /** 修業頁入口鈕（外出、食堂、夏訓、學識帳本）：label 是短名，sub 是第二行說明 */
-export interface SessionEntryButton { action: string; label: string; sub: string; enabled: boolean; visible: boolean }
+export interface SessionEntryButton {
+    action: string; label: string; sub: string; enabled: boolean; visible: boolean;
+    /** 第二行的兩段資料（食堂：菜名、效果）；排版放不下整句時依序捨棄效果，不用正規式切譯文 */
+    subName?: string;
+    subEffect?: string;
+}
 
 /** 選單面板一列（外出去處、夏訓方針）：標題、說明、效果、不能選的原因 */
 export interface SessionMenuRow { action: string; title: string; desc: string; effect: string; reason: string; enabled: boolean }
@@ -90,6 +124,14 @@ export interface AcademySessionExtra {
     entries?: SessionEntryButton[];
     /** 外出、夏訓、帳本選單；開著時蓋住課程卡 */
     menu?: SessionMenuInput | null;
+    /** 目前心情（一張臉）；沒給就不畫 */
+    mood?: SessionMood | null;
+    /** 目標與倒數各自一行；已過期、沒有夏訓的行不會出現在陣列裡 */
+    goalLines?: SessionGoalLine[];
+    /** 孩子立繪的人物代號；空字串不畫 */
+    portraitId?: string;
+    /** 剛訓練完、尚未確認結算時的五維「+N」；平常為空陣列 */
+    trainDeltas?: SessionDelta[];
 }
 
 export interface AcademySessionInput {

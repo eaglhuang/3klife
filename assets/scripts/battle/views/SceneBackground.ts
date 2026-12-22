@@ -6,8 +6,13 @@ import {
     MeshRenderer, Material, ImageAsset, Texture2D, JsonAsset, resources, gfx, Vec4
 } from "cc";
 import { utils, primitives, view } from "cc";
-import { coverFitSize } from "../../ui/core/LoadingBackgroundFit";
-import type { BoardViewTransform } from "../../core/systems/BattleBoardView";
+import {
+    type BoardViewTransform,
+    backgroundNeedsMirror,
+    computeBackgroundMeshScale,
+    computeBackgroundTilingOffset,
+    computeBackgroundWideFactor,
+} from "../../core/systems/BattleBoardView";
 
 const { ccclass } = _decorator;
 
@@ -69,6 +74,9 @@ export class SceneBackground extends Component {
     /** 棋盤上移讓位的相似變換（PROG-2-10567）；恆等或尚未設定時為 null */
     private boardView: BoardViewTransform | null = null;
 
+    /** 寬視窗係數 k = max(1, 視窗長寬比/16:9)；窄於 16:9 時為 1（見 computeBackgroundWideFactor） */
+    private wideK = 1;
+
     /** 天氣特效根節點（預留給未來雨、雪、陰影等效果） */
     private weatherRoot: Node | null = null;
 
@@ -99,24 +107,34 @@ export class SceneBackground extends Component {
     /**
      * 套用棋盤上移讓位的相似變換：底圖與棋盤（Main Camera 視口）同縮放同平移，格線才貼得上磚線。
      * 用材質 tilingOffset 做、不動 BGCamera 與天氣粒子；露出的邊用鏡射重複貼圖填滿。
-     * 恆等變換時還原成 tiling(1,1)/offset(0,0)，貼圖維持原本的重複模式。
+     * 恆等變換（且視窗不寬於 16:9）時還原成 tiling(1,1)/offset(0,0)，貼圖回到一般重複模式。
      */
     applyBoardView(t: BoardViewTransform): void {
         this.boardView = t.identity ? null : t;
         this.syncBoardView();
     }
 
-    /** 目前套用的底圖 tilingOffset（量測與測試用） */
+    /**
+     * 目前棋盤變換的底圖 tilingOffset（不含寬視窗補償 k；量測與測試用）。
+     * 實際送進材質的值見 computeBackgroundTilingOffset(棋盤變換, k)。
+     */
     get tilingOffset(): readonly number[] {
         return this.boardView ? this.boardView.tilingOffset : [1, 1, 0, 0];
     }
 
+    /**
+     * 把「棋盤變換 + 寬視窗係數 k」換算成材質 tilingOffset，並依需要切換貼圖 wrap 模式。
+     * 每次畫布尺寸改變（canvas-resize）、套用棋盤變換、換貼圖時都要呼叫，才能在變回窄視窗時正確還原。
+     */
     private syncBoardView(): void {
         const t = this.boardView;
-        const [tx, ty, ox, oy] = t ? t.tilingOffset : [1, 1, 0, 0];
+        const [tx, ty, ox, oy] = computeBackgroundTilingOffset(t, this.wideK);
         this.bgMaterial?.setProperty("tilingOffset", new Vec4(tx, ty, ox, oy));
-        if (t && this.bgTexture) {
-            this.bgTexture.setWrapMode(Texture2D.WrapMode.MIRRORED_REPEAT, Texture2D.WrapMode.MIRRORED_REPEAT);
+        if (this.bgTexture) {
+            const mode = backgroundNeedsMirror(t, this.wideK)
+                ? Texture2D.WrapMode.MIRRORED_REPEAT
+                : Texture2D.WrapMode.REPEAT;
+            this.bgTexture.setWrapMode(mode, mode);
             // 材質綁定的是舊取樣器：只改貼圖的 wrap 不會生效，必須重新綁定貼圖
             this.bgMaterial?.setProperty("mainTexture", this.bgTexture);
         }
@@ -178,7 +196,7 @@ export class SceneBackground extends Component {
         meshNode.layer = SceneBackground.BG_LAYER;
         meshNode.setPosition(0, 0, 0);
 
-        // 以 16:9 比例縮放 Quad，使其完整填滿 orthoHeight=1 的正交視野：
+        // 以 16:9 比例縮放 Quad，使其完整填滿 orthoHeight=1 的正交視野（寬視窗由 applyBGMeshCover 再補）：
         // 垂直可見範圍 = 2 世界單位 → meshScaleY=2（負號翻轉 UV，修正貼圖上下顛倒）
         // 水平可見範圍 = 2*(16/9) ≈ 3.556 → meshScaleX=3.556
         // 對照 Unity：primitives.quad() UV (0,0) 在左下，但引擎座標 Y 朝上，需翻轉
@@ -208,16 +226,22 @@ export class SceneBackground extends Component {
     }
 
     /**
-     * 底圖以 cover 方式蓋住可視區：寬於 16:9 的視窗（如 812×375）放大高度、上下裁掉一點，
-     * 不再在左右留黑邊；比 16:9 窄或相同時與原本縮放完全一致。
+     * 依視窗長寬比設定底圖 Quad 與材質 tiling（canvas-resize 時重算）。
+     *
+     * 寬於 16:9 的視窗（如 812×375）不再把底圖整張等比放大：棋盤（3D Main Camera）不會跟著放大，
+     * 底圖一放大就與格線錯位。改為 Quad 高度維持可視高、寬度 = 2*16/9*k，
+     * 水平多出的部分用 tiling 補償 + 鏡射重複補滿，中央 16:9 區域的取樣與窄視窗時完全相同。
+     * 窄於或等於 16:9 時 k=1，與原本的縮放結果一致。
      */
     private applyBGMeshCover(): void {
         if (!this.bgMeshNode) return;
         const visible = view.getVisibleSize();
         const screenAspect = visible.width > 0 && visible.height > 0 ? visible.width / visible.height : 16 / 9;
-        const cover = coverFitSize(16, 9, screenAspect, 1);
-        // 可視高 = 2 世界單位（orthoHeight=1）；y 取負號翻轉 UV
-        this.bgMeshNode.setScale(2 * cover.width, -2 * cover.height, 1);
+        this.wideK = computeBackgroundWideFactor(screenAspect);
+        const [sx, sy, sz] = computeBackgroundMeshScale(this.wideK);
+        this.bgMeshNode.setScale(sx, sy, sz);
+        // tiling 也依 k 重算（寬視窗補償）；尚未套材質時 syncBoardView 會略過
+        this.syncBoardView();
     }
 
     /** 建立天氣特效根節點（目前為空，供未來擴充） */

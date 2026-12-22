@@ -1,0 +1,22 @@
+{
+  "ui.academy.graduation_event.GRAD_LAST_LESSON.title": "最後の講義",
+  "ui.academy.graduation_event.GRAD_LAST_LESSON.line": "老教官は巻を閉じ微笑む。「今後は天下が試験場だ」",
+  "ui.academy.graduation_event.GRAD_LAST_LESSON.opt_1": "師に拝礼",
+  "ui.academy.graduation_event.GRAD_LAST_LESSON.opt_2": "兵法の難問を聞く",
+  "ui.academy.graduation_event.GRAD_FAREWELL_RIVAL.title": "級友の餞",
+  "ui.academy.graduation_event.GRAD_FAREWELL_RIVAL.line": "宿敵が木札を投げる。「他に負けるな。戦場で決着だ！」",
+  "ui.academy.graduation_event.GRAD_FAREWELL_RIVAL.opt_1": "返礼する",
+  "ui.academy.graduation_event.GRAD_FAREWELL_RIVAL.opt_2": "笑って挑戦",
+  "ui.academy.graduation_event.GRAD_BANQUET.title": "修了の宴",
+  "ui.academy.graduation_event.GRAD_BANQUET.line": "食堂にご馳走。級友と杯を掲げ修了を祝う。",
+  "ui.academy.graduation_event.GRAD_BANQUET.opt_1": "教官に献杯",
+  "ui.academy.graduation_event.GRAD_BANQUET.opt_2": "食べて談笑",
+  "ui.academy.graduation_event.GRAD_PACK_UP.title": "荷造り",
+  "ui.academy.graduation_event.GRAD_PACK_UP.line": "箱の底に入学時の練習帳。歪んだ字に思わず笑う。",
+  "ui.academy.graduation_event.GRAD_PACK_UP.opt_1": "秘蔵する",
+  "ui.academy.graduation_event.GRAD_PACK_UP.opt_2": "後輩に言葉を贈る",
+  "ui.academy.graduation_event.GRAD_GATE_LOOK_BACK.title": "校門回望",
+  "ui.academy.graduation_event.GRAD_GATE_LOOK_BACK.line": "朝日が書院の額を照らす。襟を正し、学府を発つ。",
+  "ui.academy.graduation_event.GRAD_GATE_LOOK_BACK.opt_1": "胸を張り出立",
+  "ui.academy.graduation_event.GRAD_GATE_LOOK_BACK.opt_2": "師訓を黙記"
+}

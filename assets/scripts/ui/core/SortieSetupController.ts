@@ -538,7 +538,7 @@ export class SortieSetupController {
                 reasonText: entry.primaryReasonKey ? this._t(entry.primaryReasonKey) : null,
                 fixText: entry.primaryReasonKey ? this._t(`${entry.primaryReasonKey}.fix`) : null,
                 tacticCount: hint.tacticIds.length,
-                ultimateCount: hint.ultimateIds.length,
+                ultimateCount: hint.ultimateIds.length || hint.choices.length,
             };
         });
     }
