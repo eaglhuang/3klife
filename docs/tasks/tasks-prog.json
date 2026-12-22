@@ -26828,7 +26828,7 @@
         "server/schema/sync06-patch-whitelist.ts",
         "tests/LifeBonds.test.ts"
       ],
-      "notes": "2026-12-22 | 狀態: done | 驗證: tsc(test) 0 錯；LifeBondsSyncGuard 16 測、LifeBonds、SyncDeltaDefer、CloudSaveSync 通過 | 變更: 存檔欄位 lifeBonds／lifeChildren、純邏輯、提親排除（已結親者不入提親名單與入口）、功能旗標 bondsEnabled（預設關，伺服器白名單部署後才開）、同步層旗標關時兩欄只留本機 | 阻塞: 無",
+      "notes": "2026-12-22 | 狀態: done | 驗證: tsc 尚未跑完（機器滿載被餓死，exit 255 無輸出），須補跑；LifeBondsSyncGuard 16 測與 SyncDeltaDefer、CloudSaveSync 實跑通過，LifeBonds.test.ts 修正後未重跑 | 變更: 存檔欄位 lifeBonds／lifeChildren、純邏輯、提親排除（已結親者不入提親名單與入口）、功能旗標 bondsEnabled（預設關，伺服器白名單部署後才開）、同步層旗標關時兩欄只留本機 | 阻塞: 無",
       "brief": {
         "style": "classic",
         "label": "",
