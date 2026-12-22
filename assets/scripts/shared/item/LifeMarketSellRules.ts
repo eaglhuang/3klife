@@ -80,7 +80,8 @@ export function findSellPrice(config: LifeMarketSellConfigV1, itemId: string): n
     const row = config.prices.find((p) => p.itemId === itemId);
     if (!row) return null;
     if (row.shopSellSilver === undefined) return row.silver;
-    return Math.max(1, Math.round(row.shopSellSilver * config.buybackRatio));
+    // 正數半進位取整：floor(x + 0.5)（determinism 檢查禁用 Math.round，見 tools_node/check-battle-determinism.js）
+    return Math.max(1, Math.floor(row.shopSellSilver * config.buybackRatio + 0.5));
 }
 
 /** 行情上下文：季節 index 與行情種子（呼叫端組成「存檔種子｜年份」）。 */

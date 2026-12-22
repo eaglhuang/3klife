@@ -94,8 +94,9 @@ export function sellMarketListing(input: MarketSellInput): MarketSellResult {
     });
     if (!matched.ok) return { ok: false, reason: matched.reason };
 
-    // NPC 掛單不收稅
-    const params = matched.matched.sellerId.startsWith('npc:') ? { ...input.params, marketTaxRate: 0 } : input.params;
+    // 交易稅只收玩家與武將之間的買賣：賣方或買方是 NPC（掛單 NPC、特產 NPC 採購）一律不收
+    const npcInvolved = matched.matched.sellerId.startsWith('npc:') || input.buyerId.startsWith('npc:');
+    const params = npcInvolved ? { ...input.params, marketTaxRate: 0 } : input.params;
     const settled = settleMarketSale(input.economy, params, {
         eventId: input.eventId,
         buyerId: input.buyerId,
