@@ -1,0 +1,11 @@
+{
+  "ui.drawres.keep": "收下",
+  "ui.drawres.again": "再抽一次",
+  "ui.drawres.hint": "点一位武将，看他的详情",
+  "ui.drawres.detail": "武将详情",
+  "ui.drawres.detailSub": "第 {0} 位，共 {1} 位",
+  "ui.drawres.list": "回结果",
+  "ui.drawres.prev": "上一位",
+  "ui.drawres.next": "下一位",
+  "ui.drawres.heart": "心里话：{0}"
+}

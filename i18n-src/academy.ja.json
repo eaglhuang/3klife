@@ -1,3 +1,24 @@
 {
-  "academy.lineage.factor_generation": "第{0}代"
+  "academy.lineage.factor_generation": "第{0}代",
+  "ui.academy.session.title": "学府修業・第 {0} 季",
+  "ui.academy.session.week": "第 {0} 週",
+  "ui.academy.session.week_done": "完了",
+  "ui.academy.session.week_now": "今週",
+  "ui.academy.session.week_todo": "未到来",
+  "ui.academy.session.mentor": "教官：{0}",
+  "ui.academy.session.mentor_none": "教官なし",
+  "ui.academy.session.btn_rest": "休息",
+  "ui.academy.session.btn_train": "修練",
+  "ui.academy.festival.r1.win": "澄んだ一曲に満座が驚き総立ち。客演の名師も頷く。",
+  "ui.academy.festival.r1.normal": "礼に適う堅実な演技で初試を通過。次への土台は十分。",
+  "ui.academy.festival.r1.lose": "初舞台の緊張で調子が乱れた。まだ巻き返せる。",
+  "ui.academy.festival.r2.win": "金の虹輪が書院を照らす！同窓と響き合い能力急上昇！",
+  "ui.academy.festival.r2.normal": "琴と剣を地道に修めて少し上達。教官の励ましを得た。",
+  "ui.academy.festival.r2.lose": "連日の疲れで授業についていけない。早めに茶で休もう。",
+  "ui.academy.festival.r3.win": "難題を鮮やかに解き宿敵も脱帽。喝采が桂花の林に響く！",
+  "ui.academy.festival.r3.normal": "宿敵と一進一退。長所が光り、客席がざわめく。",
+  "ui.academy.festival.r3.lose": "勝負所で僅かに及ばず。次こそ取り返すと心に誓う。",
+  "ui.academy.festival.r4.win": "月下の発表で首席に！この青春の佳話は町中の語り草！",
+  "ui.academy.festival.r4.normal": "無事に完走し修了の賞を獲得。友情と成長を得た。",
+  "ui.academy.festival.r4.lose": "桂冠は逃したが、この経験を糧にいつか必ず雪辱を！"
 }

@@ -1,0 +1,22 @@
+{
+  "life.find.page.title": "Find",
+  "life.find.page.subtitle": "Tap one to see them on the map",
+  "life.find.page.no_one": "No one you know is in town",
+  "life.find.page.more": "Next Row",
+  "life.find.page.all": "See Everyone",
+  "life.find.page.go": "Go See Them",
+  "life.find.page.go_area": "Visit Area",
+  "life.find.page.all_title": "Everyone",
+  "life.find.page.count": "{0} in town",
+  "life.find.page.search_hint": "Name, faction, or title",
+  "life.find.page.try_again": "Try another name or clear all",
+  "life.find.page.tap_hint": "Tap one to locate on the map.",
+  "life.find.page.city_only": "In town, spot unknown",
+  "life.find.page.ask_more": "Ask at Teahouse to find him now",
+  "life.find.page.maybe": "Maybe at {0}",
+  "life.find.page.at": "At {0}",
+  "life.find.page.which_shop": "Which shop: unknown",
+  "life.find.page.next": "Next: {0}",
+  "life.find.page.friend": "You're close, so you know more",
+  "life.find.page.inquire": "Ask at Teahouse"
+}

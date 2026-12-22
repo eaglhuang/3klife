@@ -1,0 +1,13 @@
+{
+  "life.citymap.zone.gov": "Gov. Quarter",
+  "life.citymap.zone.edu": "Temples",
+  "life.citymap.zone.mil": "Barracks",
+  "life.citymap.zone.mkt": "Market Quarter",
+  "life.citymap.zone.home": "Homes",
+  "life.citymap.zone.out": "Countryside",
+  "life.citymap.zone.mtn": "Mountain Wilds",
+  "life.citymap.count": "{0} spots",
+  "life.citymap.here": "You are here",
+  "life.citymap.tapHint": "Tap a place to zoom in",
+  "life.citymap.citySuffix": " City"
+}

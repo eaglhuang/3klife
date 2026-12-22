@@ -1,0 +1,18 @@
+{
+  "life.child.page.back": "家に戻る",
+  "life.child.page.title": "子が生まれた",
+  "life.child.page.sub_boy": "待つこと{0}季、男の子！",
+  "life.child.page.sub_girl": "待つこと{0}季、女の子！",
+  "life.child.page.line_boy": "この元気さ、きっとあなたより走り回りますよ！",
+  "life.child.page.line_girl": "この元気さ、きっとあなたより走り回りますよ！",
+  "life.child.page.ask_boy": "良い名をつけてあげて。",
+  "life.child.page.ask_girl": "良い名をつけてあげて。",
+  "life.child.page.hint": "子の名前（2～4文字）",
+  "life.child.page.swap": "別の名前",
+  "life.child.page.ok": "この名にする",
+  "life.child.page.err_tooShort": "名前が短すぎます",
+  "life.child.page.err_tooLong": "名前が長すぎます",
+  "life.child.page.err_surname": "父か母の姓にしてください",
+  "life.child.page.err_blocked": "別の字に",
+  "life.child.page.err_notFound": "この名はもう決まっています"
+}
