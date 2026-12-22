@@ -144,10 +144,12 @@ export function createDeputyAutoCastSuite(): TestSuite {
         stepDeputyAutoCast(p, 'Brave', { turn: 2, commanderHpRatio: 1 }, 'k', hooks);
         assert.equals(`${u},${t}`, '3,4');
     });
-    suite.test('接線：奧義被精力擋記下回合（每回合提示一次），沒目標回 no-target', () => {
+    suite.test('接線：副將用自己的資料放奧義；被精力擋只提示一次；沒目標回 no-target', () => {
         const fs = require('fs');
         const ctrl = fs.readFileSync('assets/scripts/battle/controllers/BattleController.ts', 'utf8');
-        assert.contains(ctrl, 'if (result.blockedReason === \'vitality-restricted\') this.deputyVitalityBlockTurn = ctx.turn;');
+        assert.contains(ctrl, 'casterGeneral: entry.unit,');
+        assert.contains(ctrl, 'quietBlock: entry.vitalityNoticed,');
+        assert.contains(ctrl, 'if (result.blockedReason === \'vitality-restricted\') entry.vitalityNoticed = true;');
         assert.contains(ctrl, 'if (!target) return \'no-target\';');
     });
     return suite;

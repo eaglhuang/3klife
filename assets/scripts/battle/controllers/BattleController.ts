@@ -15,7 +15,7 @@ import {
   Weather,
   BattleTactic,
 } from "../../core/config/Constants";
-import { GeneralUnit } from "../../core/models/GeneralUnit";
+import { GeneralUnit, type GeneralConfig } from "../../core/models/GeneralUnit";
 import type { AiDifficulty } from "../../core/systems/AiSpCharge";
 import type { AiDifficultyEntry, AiIqLevel } from "../../core/systems/AiDifficultyTable";
 import { aiShouldUseUltimate, raiseIqToFloor, type AiUltimateRules } from '../../core/systems/AiUltimateDecision';
@@ -859,9 +859,12 @@ export class BattleController {
     tacticDone: boolean;
     ultTriedTurn: number;
     tacticTriedTurn: number;
+    /** 副將本人的戰場資料：放奧義扣他的精力、用他的能力值（使用者裁決 2026-12-22） */
+    unit: GeneralUnit;
+    startVitality: number;
+    /** 「精力不足」已提示過；本場同一位副將只提示一次 */
+    vitalityNoticed: boolean;
   }>();
-  /** 精力擋奧義的回合（-1＝沒有）：同回合只提示一次、其餘副將同回合不再試 */
-  private deputyVitalityBlockTurn = -1;
 
   /**
    * 登記兩位副將（參謀官 staff、後勤官 logistics）的自動施放資料。可重複呼叫：同一位武將不重置「已放」旗標。
@@ -877,6 +880,8 @@ export class BattleController {
       const prev = this.deputyAuto.get(role);
       if (prev && prev.id === g.id) continue;
       const ultimate = buildUltimateSkills(g as unknown as GeneralUnit)[0];
+      // 戰場上用他自己的一份資料，扣精力不動名冊，戰後才寫回
+      const unit = new GeneralUnit({ ...(g as unknown as GeneralConfig), faction: Faction.Player });
       this.deputyAuto.set(role, {
         id: g.id,
         name: String((g as { name?: unknown }).name ?? ''),
@@ -887,8 +892,20 @@ export class BattleController {
         tacticDone: false,
         ultTriedTurn: -1,
         tacticTriedTurn: -1,
+        unit,
+        startVitality: unit.vitality,
+        vitalityNoticed: false,
       });
     }
+  }
+
+  /** 本場扣過精力的副將與剩餘精力，戰後寫回名冊；沒放過奧義的副將不列 */
+  public getDeputyVitalityAfterBattle(): Record<string, number> {
+    const out: Record<string, number> = {};
+    for (const entry of this.deputyAuto.values()) {
+      if (entry.unit.vitality < entry.startVitality) out[entry.id] = entry.unit.vitality;
+    }
+    return out;
   }
 
   /** 檢查兩位副將是否到了施放時機；回傳這次實際放出的招數。每回合開頭與登記後各呼叫一次 */
@@ -909,16 +926,16 @@ export class BattleController {
           const { skillId, ultimateId } = entry.ultimate;
           if (!isBattleSkillImplemented(skillId)) return 'unavailable';
           if (!target) return 'no-target'; // 沒目標不算嘗試（開場登記時敵人可能還沒出現）
-          // 同回合已被精力擋過：不再試，避免每次 HUD 同步都跳一次「精力不足」（提示一回合最多一次）
-          if (this.deputyVitalityBlockTurn === ctx.turn) return 'retry';
           const result = this.castBattleSkill(Faction.Player, {
             battleSkillId: skillId,
             ultimateId,
             targetMode: resolveBattleSkillTargetMode(skillId, BattleSkillTargetMode.EnemyAll),
             targetUnitUid: target,
+            casterGeneral: entry.unit,
+            quietBlock: entry.vitalityNoticed,
           }, SkillSourceType.Ultimate);
           if (!result.applied) {
-            if (result.blockedReason === 'vitality-restricted') this.deputyVitalityBlockTurn = ctx.turn;
+            if (result.blockedReason === 'vitality-restricted') entry.vitalityNoticed = true;
             return 'retry';
           }
           services().event.emit(EVENT_NAMES.GeneralSkillUsed, {

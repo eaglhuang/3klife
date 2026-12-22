@@ -2479,7 +2479,8 @@ export class BattleUIBridge {
     const deployedTallyIds = this.ctx.ctrl?.deployedTallyIds ?? [];
     // 戰鬥結束時主將的精力（已扣奧義成本）是結算的基準，戰後再扣 30（PM 裁定，2026-10-14）
     const battleVitality = this.ctx.ctrl?.state.playerGeneral?.vitality;
-    const vitalityAfterBattle = battleVitality !== undefined ? { [pgId]: battleVitality } : undefined;
+    // 副將放奧義扣的是自己的精力：一併寫回，但不收主將的出戰消耗（使用者裁決 2026-12-22）
+    const vitalityAfterBattle = { ...(this.ctx.ctrl?.getDeputyVitalityAfterBattle() ?? {}), ...(battleVitality !== undefined ? { [pgId]: battleVitality } : {}) };
     const pgUnit = this.ctx.ctrl?.state.playerGeneral;
     const hpRatioAfterBattle = pgUnit && pgUnit.maxHp > 0 ? { [pgId]: pgUnit.currentHp / pgUnit.maxHp } : undefined;
     // inBattleFame：戰中入帳的名聲（不含單挑，戰後結算已有）；戰場外接好之前 recordBattle 不認這一欄，先用變數帶過去（PROG-2-9395）
