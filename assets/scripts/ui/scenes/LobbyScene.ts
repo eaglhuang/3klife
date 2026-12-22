@@ -11028,7 +11028,7 @@ export class LobbyScene extends Component {
         this._lobbyHall?.hideBubble();
         this.scheduleOnce(() => {
             void this._openCharacterFormalPanel(config)
-                .then(() => this._detailPanel?.switchTab(this._resolveGeneralDetailRuntimeTab('Bloodline')));
+                .then(() => this._detailPanel?.showLegacyTab(this._resolveGeneralDetailRuntimeTab('Bloodline')));
         }, 0);
     }
 
