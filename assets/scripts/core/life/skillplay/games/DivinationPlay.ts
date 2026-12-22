@@ -1,15 +1,16 @@
 // @spec-source → 生活技能專屬玩法企劃表 divination（算命）；PROG-2-12013
 /**
  * DivinationPlay — 算命「卜卦選象」
- * 每卦翻開 3 張卦牌，每張牌吉（+1）或凶（−1）；帶「反」字的牌會把吉凶對調。
- * 三張全翻開後，依加總的吉凶（正吉負凶）選「吉」或「凶」。兩卦都解對算成功，一卦對算平手。
+ * 每卦翻開 3 張卦牌，每張牌吉（+1）或凶（−1）；帶「反」字的牌，要把牌面的吉凶對調來算。
+ * 三張全翻開後，依加總的吉凶（正吉負凶）選「吉」或「凶」。解對幾卦算成功／平手見設定檔。
  * 專屬變化：每局卦牌與反轉隨機；卦牌未全翻前不能下結論。
  */
+import tuning from '../../../../../resources/data/skill-play-divination.json';
 import type { ArtPart, PlayControl, PlayView, PartState, PlayResult, SkillPlayDef, SkillPlayEntry, SkillPlayInstance } from '../SkillPlayTypes';
 
-const ROUNDS = 2;
+const ROUNDS: number = tuning.rounds;
 const CARDS = 3;
-const DUR = 30;
+const DUR: number = tuning.durationSec;
 
 const art: ArtPart[] = [
     { id: 'bg', slot: 'background', shape: 'tea_table', sprite: 'life/skill-art/popups/divination', source: 'existing', fx: 0, fy: 0, fw: 1, fh: 1, missingArt: '卜卦彈出插圖（龜甲與籤筒）' },
@@ -27,7 +28,7 @@ controls.push({ id: 'good', labelKey: 'life.play.divination.good', kind: 'tap', 
 controls.push({ id: 'bad', labelKey: 'life.play.divination.bad', kind: 'tap', shape: 'button', fx: 0.54, fy: 0.02, fw: 0.36, fh: 0.16, tint: 'gray' });
 
 export const DIVINATION_DEF: SkillPlayDef = {
-    skillId: 'divination', nameKey: 'life.play.divination.name', hintKey: 'life.play.divination.hint',
+    skillId: 'divination', nameKey: 'life.play.divination.name', hintKey: 'life.play.divination.hint2',
     coreOp: '翻開三張卦牌，依加總的吉凶選「吉」或「凶」',
     twist: '卦牌有反轉，會把吉凶對調；三張未全翻開不能下結論',
     expGame: 'medicine', durationSec: DUR, art, controls,
@@ -81,7 +82,7 @@ class DivinationInstance implements SkillPlayInstance {
         if (id === answer) this.wins += 1;
         this.round += 1;
         if (this.round >= ROUNDS) {
-            this.finish('readings', this.wins === ROUNDS ? 'success' : this.wins === 1 ? 'draw' : 'fail');
+            this.finish('readings', this.wins >= tuning.successWins ? 'success' : this.wins >= tuning.drawWins ? 'draw' : 'fail');
         } else {
             this.dealRound();
         }
@@ -96,12 +97,12 @@ class DivinationInstance implements SkillPlayInstance {
         const parts: PartState[] = [];
         for (let i = 0; i < CARDS; i++) {
             const shown = this.revealed[i];
-            parts.push({ id: `card${i}`, tint: shown ? (this.face(i) > 0 ? 'good' : 'bad') : 'none', text: shown ? `${this.reversed[i] ? '反·' : ''}${this.face(i) > 0 ? '吉' : '凶'}` : '？' });
+            parts.push({ id: `card${i}`, tint: shown ? (this.pol[i] > 0 ? 'good' : 'bad') : 'none', text: shown ? `${this.reversed[i] ? '反·' : ''}${this.pol[i] > 0 ? '吉' : '凶'}` : '？' });
         }
         // 三張沒翻完不能下結論：吉／凶鈕變灰
         const ready = this.revealed.every(Boolean);
         parts.push({ id: 'good', tint: ready ? 'good' : 'gray' }, { id: 'bad', tint: ready ? 'bad' : 'gray' });
-        // 金光標出剛翻開的反轉牌（牌面已對調）
+        // 金光標出剛翻開的反轉牌（牌面是原本的吉凶，玩家自己對調）
         const r = this.lastReveal;
         parts.push({ id: 'glow', dx: Math.max(0, r) * 0.3 - 0.22, dy: 0, visible: r >= 0 && this.reversed[r] });
         return {
