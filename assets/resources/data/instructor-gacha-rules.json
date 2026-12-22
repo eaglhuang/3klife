@@ -1,0 +1,31 @@
+{
+  "schema": "instructor-gacha-rules.v1",
+  "pendingPricing": true,
+  "pendingPricingNote": "待PM定價：所有數字都是占位值，不是定案。使用者只裁定規則（券優先靈玉補、天井 50、重複升星、滿星轉碎片、靈玉只買抽數、機率公開）。",
+  "pool": "instructor",
+  "pullCount": { "single": 1, "ten": 10 },
+  "cost": {
+    "ticketItem": "mentorTicket",
+    "ticketPerPull": 1,
+    "jadePerPull": 150
+  },
+  "rates": { "SSR": 0.03, "SR": 0.17, "R": 0.8 },
+  "pity": {
+    "hardPity": 50,
+    "hardPityRarity": "SSR",
+    "tenPullMinRarity": "SR"
+  },
+  "star": {
+    "maxStar": 5,
+    "starPerDuplicate": 1,
+    "shardsOnMaxDuplicate": { "SSR": 30, "SR": 15, "R": 5 }
+  },
+  "textKeys": {
+    "ratesTitle": "instructor.gacha.rates.title",
+    "rateRow": "instructor.gacha.rates.row",
+    "pityRule": "instructor.gacha.pity.rule",
+    "tenPullRule": "instructor.gacha.tenpull.rule",
+    "costRule": "instructor.gacha.cost.rule",
+    "duplicateRule": "instructor.gacha.duplicate.rule"
+  }
+}

@@ -203,6 +203,8 @@ import shopEntryJson from '../../../../resources/data/life-shop-entry.json';
 import venueSlotsJson from '../../../../resources/data/life-venue-slots.json';
 import { LifeVenueFigureLayer, type VenueFigureEntry } from './LifeVenueFigureLayer';
 import { pickVenueFigurePath } from '../LifeVenueFigureArt';
+import { venueCommands } from '../LifeVenueCommand';
+import { syncCommandMarker } from './LifeCommandMarker';
 import type { VenueSlotsFile } from '../LifeVenueSlots';
 import { friendshipTierOf } from '../../../core/services/FriendshipService';
 import type { FriendshipActionAppliedPayload } from '../../../core/systems/FriendshipActionEngine';
@@ -911,7 +913,7 @@ export class LifeProtoScene extends Component {
         const slot = slotOfSeq(this.slotSeq);
         const byScene: Record<string, Actor[]> = {};
         for (const a of this.actors) {
-            const sceneId = snap.choices[a.id]?.sceneId ?? this.cfg.venues[0];
+            const sceneId = venueCommands.venueOf(a.id) ?? snap.choices[a.id]?.sceneId ?? this.cfg.venues[0];
             const cell = cellOf(this.layout, sceneId) ?? this.layout.cells[0];
             const sid = cell.sceneId;
             (byScene[sid] = byScene[sid] ?? []).push(a);
@@ -934,6 +936,7 @@ export class LifeProtoScene extends Component {
                 const act = activityOf(this.cfg, sid, slot);
                 if (a.arrived) this.setActivity(a, act);
                 else this.setActivity(a, null);
+                syncCommandMarker(a.view.root, venueCommands.venueOf(a.id) !== null, this.layout.headH);
             });
         }
         this.refreshPairs();
@@ -976,7 +979,7 @@ export class LifeProtoScene extends Component {
             name: this.nameOf(a.id),
             faction: this.lifeData.roster.generals.find((g) => g.id === a.id)?.faction
                 ?? this.opts.roster?.lifeRoster.find((g) => g.id === a.id)?.faction ?? '',
-            sceneId: snap?.choices[a.id]?.sceneId ?? a.sceneId,
+            sceneId: venueCommands.venueOf(a.id) ?? snap?.choices[a.id]?.sceneId ?? a.sceneId,
             activityId: symbolOf(activityOf(this.cfg, a.sceneId, slotOfSeq(this.slotSeq))),
             nextSceneId: next?.choices[a.id]?.sceneId,
         })), this.opts.find);
@@ -1725,6 +1728,8 @@ export class LifeProtoScene extends Component {
                 const enterKey = (lifeGrabTargetsJson as { venues: Record<string, { lineIds: { enter: string } }> }).venues[o.venueId]?.lineIds.enter ?? 'life.grab.venue.enter';
                 const line = this.grabLine(a, grabLineSituation(o), this.tr(enterKey, '進去看看。')) ?? '';
                 say(a, line);
+                venueCommands.assign(a.id, o.venueId);
+                this.applySnapshot(false);
                 this.openVenueChoice(a, o.venueId);
                 return;
             }
@@ -1733,6 +1738,8 @@ export class LifeProtoScene extends Component {
                 const other = this.actors.find((t) => t.id === o.occupantId);
                 say(a, this.tr('life.grab.venue.meet', '咦，你也在這兒。'));
                 if (other) this.flashActor(other);
+                venueCommands.assign(a.id, o.venueId);
+                this.applySnapshot(false);
                 return;
             }
             case 'item_look':
@@ -1837,6 +1844,7 @@ export class LifeProtoScene extends Component {
     }
 
     private recompute(manual: boolean, seasonChanged = false): void {
+        venueCommands.clear(); // 換時段：玩家指令到期
         this.snapshot = buildSnapshot({
             data: this.lifeData, quarter: this.quarter, slotSeq: this.slotSeq, states: this.states, previous: this.snapshot,
         });

@@ -1,0 +1,33 @@
+{
+  "task": "PROG-2-11323",
+  "requests": [
+    {
+      "key": "ui.worldWar.summary.base",
+      "zhTW": "本季征戰 {0} 場，{1} 與 {2} 交手，雙方共折損兵力 {3}。",
+      "screen": "world_war",
+      "maxWidth": 40,
+      "note": "天下大勢季末戰果一行摘要（WorldWarSummary.ts；LobbyScene._advanceSeasonWithSalaries）。{0} 場數、{1} 發起方、{2} 對手、{3} 合計折損兵力。"
+    },
+    {
+      "key": "ui.worldWar.summary.withGrain",
+      "zhTW": "本季征戰 {0} 場，{1} 與 {2} 交手，雙方共折損兵力 {3}，{1} 另搶得糧草 {4}。",
+      "screen": "world_war",
+      "maxWidth": 50,
+      "note": "同上，主角搶得糧草時使用。{4} 為搶得糧草數量。"
+    },
+    {
+      "key": "ui.worldWar.summary.noLoss",
+      "zhTW": "本季征戰 {0} 場，{1} 與 {2} 互相試探，沒有傷亡。",
+      "screen": "world_war",
+      "maxWidth": 36,
+      "note": "同上，本季征戰全無折損時使用。語氣較輕，表示試探。"
+    },
+    {
+      "key": "ui.worldWar.playerName",
+      "zhTW": "主公",
+      "screen": "world_war",
+      "maxWidth": 4,
+      "note": "玩家勢力在天下大勢戰果摘要中的稱呼（WorldWarSummary.ts 玩家勢力名）。"
+    }
+  ]
+}

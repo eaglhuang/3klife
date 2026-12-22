@@ -200,7 +200,7 @@ import type { SilverLedger } from '../api/localserver/SilverWalletPort';
 import { MARRIAGE_RELATION_GAIN, MATCHMAKER_CLOSED_LABEL, bondAffinityMet, diplomaticSlot, matchmakerCandidates, matchmakerSlot, matchmakerYearOf, relationAllowsAlliance, spouseHomeNationOf, type MatchmakerCandidate } from '../systems/SpouseSources';
 import { isMarriageBlocked } from '../life/LifeMarriage';
 import {
-    becomeConfidants, dojoCandidatesOf, haveLifeChild, marryConfidants, normalizeLifeBonds, normalizeLifeChildren,
+    becomeConfidants, dojoCandidatesOf, haveLifeChild, isLifeBondsEnabled, lifeSpouseOf, marryConfidants, normalizeLifeBonds, normalizeLifeChildren,
     type DojoCandidate, type LifeBond, type LifeBondPerson, type LifeBondReason, type LifeChild,
 } from '../life/LifeBonds';
 import { OccupancyService } from '../../shared/occupancy/OccupancyService';
@@ -2195,7 +2195,7 @@ export class GameSession implements AcademyRecordPort {
     /** 說話頁要不要出提親：回傳 null＝走不了結緣；否則回傳門檻 */
     public bondMarriageThreshold(generalId: string): number | null {
         const config = this._familyConfig;
-        if (!config || isMarriageBlocked(generalId) || this._family.get(generalId)) return null;
+        if (!config || isMarriageBlocked(generalId) || this._family.get(generalId) || this.isLifeBondMarried(generalId)) return null;
         let general: GeneralConfig | undefined = this._roster.getAll().find((g) => g.id === generalId);
         if (!general && this._rivalOfficerOrigin(generalId)) general = this._generalTemplates.find((g) => g.id === generalId);
         return general?.gender === '女' ? config.bondAffinityToMarry : null;
@@ -2210,6 +2210,8 @@ export class GameSession implements AcademyRecordPort {
         const config = this._familyConfig;
         if (!config) return { ok: false, reason: 'no-config' };
         if (isMarriageBlocked(generalId)) return { ok: false, reason: 'not-eligible' };
+        // 已在生活圈與別的武將結親者不能再被玩家提親（PROG-2-12616）；擋在執行入口，不只藏畫面
+        if (this.isLifeBondMarried(generalId)) return { ok: false, reason: 'not-eligible' };
         let general: GeneralConfig | undefined = this._roster.getAll().find((g) => g.id === generalId);
         let rivalOrigin: string | null = null;
         if (!general) {
@@ -2611,6 +2613,11 @@ export class GameSession implements AcademyRecordPort {
 
     public get lifeChildren(): LifeChild[] { return this._lifeChildren.map((c) => ({ ...c })); }
 
+    /** 已在生活圈結親（lifeBonds 有配偶）；旗標關閉時本機既有資料仍算數，玩家提親名單與提親入口都據此排除。結拜（sworn）不受影響。 */
+    public isLifeBondMarried(generalId: string): boolean {
+        return lifeSpouseOf(this._lifeBonds, generalId) !== null;
+    }
+
     /** 道場候補名單（唯讀）；子嗣不進武將名冊，不可招募 */
     public lifeDojoCandidates(): DojoCandidate[] { return dojoCandidatesOf(this._lifeChildren); }
 
@@ -2628,6 +2635,7 @@ export class GameSession implements AcademyRecordPort {
     }
 
     private _applyLifeBond(aId: string, bId: string, step: typeof becomeConfidants): { ok: boolean; reason?: LifeBondReason | 'notInRoster' } {
+        if (!isLifeBondsEnabled()) return { ok: false, reason: 'disabled' };
         const a = this._lifeBondPerson(aId);
         const b = this._lifeBondPerson(bId);
         if (!a || !b) return { ok: false, reason: 'notInRoster' };
@@ -2650,6 +2658,7 @@ export class GameSession implements AcademyRecordPort {
 
     /** 已結親的一對生子；子嗣只進道場候補名單 */
     public haveLifeBondChild(aId: string, bId: string): { ok: boolean; reason?: LifeBondReason; childId?: string } {
+        if (!isLifeBondsEnabled()) return { ok: false, reason: 'disabled' };
         const out = haveLifeChild(this._lifeBonds, this._lifeChildren, aId, bId, this._clock.state.totalSeasonsElapsed);
         if (!out.ok) return { ok: false, reason: out.reason };
         this._lifeChildren = out.children;

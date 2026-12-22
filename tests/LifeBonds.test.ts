@@ -4,7 +4,7 @@
 import { GameSession } from '../assets/scripts/core/managers/GameSession';
 import {
     becomeConfidants, dojoCandidatesOf, haveLifeChild, LIFE_BONDS_CONFIG, marryConfidants,
-    normalizeLifeBonds, normalizeLifeChildren, type LifeBond, type LifeBondPerson,
+    normalizeLifeBonds, normalizeLifeChildren, setLifeBondsEnabled, type LifeBond, type LifeBondPerson,
 } from '../assets/scripts/core/life/LifeBonds';
 import { PlayerSaveService, PLAYER_SAVE_KEY } from '../assets/scripts/core/services/PlayerSaveService';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
@@ -128,7 +128,8 @@ export function createLifeBondsSaveSuite(): TestSuite {
     suite.test('名冊外的人物不成立', () => {
         const s = new GameSession(45);
         s.startNewGame(45);
-        assert.equals('notInRoster', s.becomeLifeConfidants('nobody_a', 'nobody_b').reason);
+        setLifeBondsEnabled(true);
+        try { assert.equals('notInRoster', s.becomeLifeConfidants('nobody_a', 'nobody_b').reason); } finally { setLifeBondsEnabled(null); }
     });
 
     suite.test('同步白名單接受兩個欄位且型別為陣列', () => {

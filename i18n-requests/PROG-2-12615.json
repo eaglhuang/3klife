@@ -1,0 +1,13 @@
+{
+  "task": "PROG-2-12615",
+  "requests": [
+    { "key": "instructor.gacha.rates.title", "zhTW": "教官卡機率公開", "screen": "instructor-gacha-rates", "maxWidth": 10, "note": "教官卡抽卡機率說明頁標題。" },
+    { "key": "instructor.gacha.rates.row", "zhTW": "{0}　{1}", "screen": "instructor-gacha-rates", "maxWidth": 10, "note": "機率一列：{0} 是稀有度（SSR／SR／R），{1} 是百分比（例 3%）。" },
+    { "key": "instructor.gacha.pity.rule", "zhTW": "累計 {0} 抽必出一張 SSR，出貨後重新累計", "screen": "instructor-gacha-rates", "maxWidth": 22, "note": "天井規則說明；{0} 為天井抽數（目前 50）。" },
+    { "key": "instructor.gacha.tenpull.rule", "zhTW": "十連至少一張 {0} 以上", "screen": "instructor-gacha-rates", "maxWidth": 14, "note": "十連保底說明；{0} 為稀有度（SR）。" },
+    { "key": "instructor.gacha.cost.rule", "zhTW": "先用教官券，不夠的抽數用靈玉補", "screen": "instructor-gacha-rates", "maxWidth": 16, "note": "費用規則說明。靈玉只能買抽數，不能直接買卡。" },
+    { "key": "instructor.gacha.duplicate.rule", "zhTW": "重複抽到升一星，滿星轉成碎片", "screen": "instructor-gacha-rates", "maxWidth": 15, "note": "重複卡處理說明。" },
+    { "key": "instructor.gacha.dup.star", "zhTW": "重複獲得，升到 {0} 星", "screen": "instructor-gacha-result", "maxWidth": 10, "note": "十連結果卡上的小標；{0} 為新星等。" },
+    { "key": "instructor.gacha.dup.shard", "zhTW": "已滿星，轉成 {0} 碎片", "screen": "instructor-gacha-result", "maxWidth": 11, "note": "十連結果卡上的小標；{0} 為碎片數。" }
+  ]
+}
