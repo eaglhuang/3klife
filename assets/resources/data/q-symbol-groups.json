@@ -29,7 +29,9 @@
     "drink": { "symbol": "S04", "face": "drunk", "blushByAlcohol": true, "bodyClip": "idle" },
     "read":  { "symbol": "S05", "face": "focus", "bodyClip": "idle" },
     "tea":   { "symbol": "S10", "face": "smile", "bodyClip": "idle" },
-    "idle":  { "symbol": "S50", "face": "default", "bodyClip": "idle" }
+    "idle":  { "symbol": "S50", "face": "default", "bodyClip": "idle" },
+    "quarrel":   { "symbol": "S60", "face": "angry", "bodyClip": "idle" },
+    "reconcile": { "symbol": "S61", "face": "smile", "bodyClip": "idle" }
   },
   "symbols": {
     "S01": {
@@ -71,6 +73,19 @@
         { "part": "dot", "motion": "bounce", "count": 3, "period": 1.2, "amp": 0.15, "stagger": 0.15, "spread": 0.28, "size": 0.5 }
       ],
       "tint": "#D8D8D8", "lod1": "primary", "lod2": "static"
+    },
+    "S60": {
+      "layers": [
+        { "part": "anger", "motion": "pulse", "period": 0.5, "amp": 0.2, "primary": true, "size": 1.2, "tint": "#FF5A4D" },
+        { "part": "bolt", "motion": "spark", "count": 3, "period": 0.8, "radius": 0.5, "size": 0.7, "tint": "#FFE14D" }
+      ],
+      "tint": "#FFFFFF", "lod1": "primary", "lod2": "static"
+    },
+    "S61": {
+      "layers": [
+        { "part": "heart", "motion": "pulse", "period": 1.6, "amp": 0.1, "primary": true, "size": 1.0, "tint": "#8FD3A8" }
+      ],
+      "tint": "#FFFFFF", "lod1": "primary", "lod2": "static"
     }
   },
   "pairs": {

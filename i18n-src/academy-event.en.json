@@ -98,5 +98,7 @@
   "ui.academy.school_event.school_rnd_32.desc": "Before graduation, a big sheet goes up on the wall for everyone to write to the instructors.",
   "ui.academy.school_event.school_rnd_32.opt.write_thanks": "Write a long, sincere thanks",
   "ui.academy.school_event.school_rnd_32.opt.draw_comic": "Draw a funny comic of the three",
-  "ui.academy.school_event.school_rnd_32.opt.write_promise": "Write down my next-step plan"
+  "ui.academy.school_event.school_rnd_32.opt.write_promise": "Write down my next-step plan",
+  "ui.academy.help.event.title": "Event Help",
+  "ui.academy.help.event.body": "One event per season: 3 choices with effect icons and numbers. Tap to settle, no confirm. Up = gain, down = loss."
 }

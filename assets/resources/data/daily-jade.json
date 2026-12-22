@@ -1,0 +1,22 @@
+{
+  "schema": "daily-jade.v1",
+  "provisional": true,
+  "_comment": "每日靈玉（總PM 12/22 定案，一抽 150、平均一天約 175）。金額以 reward-config.json 的 BUNDLE_DAILY_JADE_* 為準（入帳走 reward.claim），這裡的 amount 只供顯示與測試鎖住一致。連線模式（有遊戲伺服器位址）先不發：gems 抽卡由伺服器扣款，會用伺服器餘額蓋掉本機餘額，需伺服器補發後才能開。",
+  "enabled": true,
+  "skipWhenServerLinked": true,
+  "login": {
+    "bundleId": "BUNDLE_DAILY_JADE_LOGIN",
+    "amount": 50
+  },
+  "streak": {
+    "bundleId": "BUNDLE_DAILY_JADE_STREAK",
+    "period": 7,
+    "amount": 175
+  },
+  "outingFirst": {
+    "enabled": true,
+    "bundleId": "BUNDLE_DAILY_JADE_OUTING",
+    "amount": 100,
+    "_comment": "每天第一次完成出巡任務 +100（不要求滿分）；grantKey 含日期，同日第二次出巡不再給。取代原本『每日任務全完成』（專案沒有每日任務紀錄）。"
+  }
+}

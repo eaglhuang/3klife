@@ -1,0 +1,12 @@
+{
+  "task": "PROG-2-12013",
+  "requests": [
+    {
+      "key": "life.play.stargazing.hint3",
+      "zhTW": "從金色的星拖線到亮綠的星，放手就連上。線碰到雲、碰到別的星或放錯地方會斷，算失誤。",
+      "screen": "life",
+      "maxWidth": 60,
+      "note": "生活技能玩法 stargazing 拖曳改版的操作說明，取代舊鍵 hint2。"
+    }
+  ]
+}

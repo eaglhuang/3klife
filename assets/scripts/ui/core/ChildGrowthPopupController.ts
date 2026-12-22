@@ -9,6 +9,7 @@
  */
 import { isPrenatalFamilyEventId } from '../../core/fun/FunPrenatalFamily';
 import type { FamilyGrowthEventView } from '../../shared/api/ApiCommands';
+import { growthOptionArt, splitGrowthLabel, type GrowthOptionArt } from './ChildGrowthPopupIcons';
 import type { MentorHoldingsButtonBinding, MentorHoldingsHostLike } from './MentorHoldingsController';
 
 export type GrowthPopupTranslate = (key: string, ...args: string[]) => string;
@@ -17,6 +18,8 @@ export interface ChildGrowthPopupView {
     texts: Record<string, string>;
     actives: Record<string, boolean>;
     enabled: Record<string, boolean>;
+    /** 頭像與示意圖要畫什麼（由 ChildGrowthPopupArt 畫） */
+    art: { childId: string; parentId: string | null; A: GrowthOptionArt; B: GrowthOptionArt };
 }
 
 export const GROWTH_OPTION_BUTTON_IDS = { A: 'btnGrowthA', B: 'btnGrowthB' } as const;
@@ -25,9 +28,22 @@ export interface ChildGrowthChildInfo {
     name: string;
     /** 整歲 */
     age: number;
+    /** 父或母的武將 id（頭像角落放小頭，孩子多半沒有自己的畫像）；查不到不給 */
+    parentId?: string | null;
 }
 
-/** 彈窗畫面文字：選項文字直接用事件資料的 label（含效果摘要），其餘走 i18n */
+/** 孩子的父或母：先查血統，開局的少主沒登記血統就看名字「○○之少主」 */
+export function growthParentId(
+    child: { id: string; name: string },
+    parents: { father: string | null; mother: string | null },
+    roster: readonly { id: string; name: string }[],
+): string | null {
+    const ids = [parents.father, parents.mother].filter((id): id is string => !!id);
+    return ids.find((id) => roster.some((g) => g.id === id)) ?? ids[0]
+        ?? roster.find((g) => g.id !== child.id && g.name !== '' && child.name.startsWith(`${g.name}之`))?.id ?? null;
+}
+
+/** 彈窗畫面文字：選項文字用事件資料的 label，拆成「做什麼」（大字）與「效果」（每項一列、配小圖），其餘走 i18n */
 export function childGrowthPopupView(
     event: FamilyGrowthEventView,
     child: ChildGrowthChildInfo,
@@ -38,6 +54,16 @@ export function childGrowthPopupView(
         const option = event.options.find((o) => o.id === id);
         return option ? t(option.labelKey) : '';
     };
+    const parts = { A: splitGrowthLabel(labelOf('A')), B: splitGrowthLabel(labelOf('B')) };
+    const effectTexts: Record<string, string> = {};
+    const actives: Record<string, boolean> = {};
+    for (const id of ['A', 'B'] as const) {
+        for (const n of [1, 2]) {
+            const text = parts[id].effects[n - 1] ?? '';
+            effectTexts[`cgEffectText${id}${n}`] = text;
+            actives[`cgEffect${id}${n}`] = text !== '';
+        }
+    }
     return {
         texts: {
             cgTitle: t(event.titleKey),
@@ -45,13 +71,15 @@ export function childGrowthPopupView(
             cgChild: isPrenatalFamilyEventId(event.eventId) ? t('ui.child.growth.mother', child.name) : t('ui.child.growth.child', child.name, String(child.age)),
             cgDesc: t(event.descKey),
             cgHint: t('ui.child.growth.hint'),
-            btnGrowthALabel: labelOf('A'),
-            btnGrowthBLabel: labelOf('B'),
+            btnGrowthALabel: parts.A.action,
+            btnGrowthBLabel: parts.B.action,
+            ...effectTexts,
             cgMore: remainingAfter > 0 ? t('ui.child.growth.more', String(remainingAfter)) : '',
             btnGrowthCloseLabel: t('ui.child.growth.close'),
         },
-        actives: {},
+        actives,
         enabled: { [GROWTH_OPTION_BUTTON_IDS.A]: true, [GROWTH_OPTION_BUTTON_IDS.B]: true },
+        art: { childId: event.childId, parentId: isPrenatalFamilyEventId(event.eventId) ? null : child.parentId ?? null, A: growthOptionArt(event.eventId, 'A'), B: growthOptionArt(event.eventId, 'B') },
     };
 }
 

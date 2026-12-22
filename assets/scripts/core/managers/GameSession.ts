@@ -387,6 +387,8 @@ import { EMPTY_PERFORMANCE, type BattlePerformance, type BattleRecordLike } from
 import { buildBattleSnapshot, type BattleSnapshot } from '../systems/BattleSnapshot';
 import { leaderboardEntryOf, rankLeaderboard, type LeaderboardMetric, type LeaderboardEntry } from '../systems/BattleLeaderboard';
 import { hasTacticNoteReward, milestoneBundleId } from '../systems/MilestoneRewards';
+import { DAILY_JADE_CONFIG, dailyJadeAmountOf, dailyJadeClaims, dailyOutingJadeClaim } from '../systems/DailyJadeSources';
+import { outingBoxBundleId, outingBoxGrantKey, type BoxRewardType } from '../outing/MysteryBox';
 import { firstBattleTicketClaim, FIRST_BATTLE_TICKET_AMOUNT, graduationTicketClaim, loginTicketClaim, termTicketClaims, type SupportTicketClaim } from '../systems/SupportTicketSources';
 import { awakenHiddenFactors } from '../systems/HiddenFactorAwakening';
 import { captiveFemaleSourceOf, createPowRecord, createPrisonState, normalizePrisonState, captureMetaFields, prisonCapacityOf, prisonYieldOneSeason, resolvePowDecision, rollFutureReturns, rollPrisonTreasureDonors, type PowDecision, type PowRecord, type PowResolution, type PrisonState } from '../systems/PrisonerOfWar';
@@ -433,6 +435,7 @@ import economyWalletData from '../../../resources/data/economy-wallet.provisiona
 const SALE_WALLET_PARAMS: EconomyWalletParams = {
     saleTreasuryShare: economyWalletData.saleTreasuryShare,
     foodToGrainRatePerUnit: economyWalletData.foodToGrainRatePerUnit,
+    marketTaxRate: economyWalletData.marketTaxRate,
 };
 import { parsePoorShareParams, resolvePoorShare, type PoorShareEffect } from '../economy/PoorShareEffect';
 import poorShareData from '../../../resources/data/poor-share.provisional.json';
@@ -572,6 +575,8 @@ export interface DaughterAwaitingRoute {
 }
 
 export const GAME_SESSION_EVENTS = {
+    /** payload: { amount: number; streak: boolean }（每日靈玉新入帳；amount 為本次新入帳總額，streak 代表含連登滿週加贈；UI 據此出提示） */
+    DailyJadeGranted: 'game-session-daily-jade-granted',
     /** payload: SeasonAdvancedPayload */
     SeasonAdvanced: 'game-session-season-advanced',
     /** payload: { tiers: number[] }（大廳任務結算後官職晉升，OFC-08 提示用） */
@@ -4184,10 +4189,69 @@ export class GameSession implements AcademyRecordPort {
         return this._firstBattleTicketGranted;
     }
 
+    /** 連線模式判斷：有遊戲伺服器位址就代表 gems 抽卡由伺服器扣款（伺服器餘額會覆蓋本機 gems）。測試可用 setDailyJadeServerProbe 換掉 */
+    private _dailyJadeServerProbe: () => boolean = () => {
+        try { return services().serverGachaRoll() !== null; } catch { return false; }
+    };
+
+    public setDailyJadeServerProbe(probe: () => boolean): void {
+        this._dailyJadeServerProbe = probe;
+    }
+
+    /**
+     * 每日靈玉入帳：逐份經 reward.claim（金額在 reward-config.json 的 BUNDLE_DAILY_JADE_*），重送回「已領過」不重複入帳；
+     * 連線模式（伺服器會覆蓋本機 gems）不發；有新入帳才發 DailyJadeGranted 讓畫面出提示。失敗只記警告、不擋登入。
+     */
+    private async _claimDailyJade(claims: readonly SupportTicketClaim[]): Promise<void> {
+        if (!this._rewardApi || claims.length === 0) return;
+        if (DAILY_JADE_CONFIG.skipWhenServerLinked && this._dailyJadeServerProbe()) return;
+        let amount = 0;
+        let streak = false;
+        for (const claim of claims) {
+            try {
+                const res = await this._rewardApi.cmd('reward.claim', { bundleId: claim.bundleId, grantKey: claim.grantKey, source: claim.source });
+                if (isApiFail(res)) { console.warn(`[GameSession] 每日靈玉領取失敗 ${claim.grantKey} ${res.errorCode} ${res.message}`); continue; }
+                const replayed = res.replayed === true || (res.result as { replayed?: boolean } | undefined)?.replayed === true;
+                if (replayed) continue;
+                amount += dailyJadeAmountOf(claim.bundleId);
+                if (claim.bundleId === DAILY_JADE_CONFIG.streak.bundleId) streak = true;
+            } catch (error) {
+                console.warn('[GameSession] 每日靈玉領取例外', error);
+            }
+        }
+        if (amount > 0) this._emit(GAME_SESSION_EVENTS.DailyJadeGranted, { amount, streak });
+    }
+
     /**
      * 連線券免費來源（SUP-11）：逐份經 reward.claim 入帳（張數在 reward-config.json 的 BUNDLE_SUPPORT_TICKET_*）。
      * grantKey 讓重送冪等；沒綁 API（純邏輯測試）就不發；失敗只記警告、不擋結業或登入。
      */
+    /** 每天第一次完成出巡任務 +靈玉（出巡結束時呼叫）；同日第二次、連點都由 grantKey 擋下；連線模式先不發 */
+    public async claimOutingDailyJade(epochMs: number): Promise<void> {
+        const claim = dailyOutingJadeClaim(loginDayOf(epochMs));
+        if (claim) await this._claimDailyJade([claim]);
+    }
+
+    /**
+     * 出巡滿分盲盒入帳：經 reward.claim 的 BUNDLE_OUTING_BOX_*；冪等鍵含出巡種子，同一次出巡只入帳一次（重送回同一結果）。
+     * 回實際入帳量（糧草滿倉會被截斷）；沒綁 API、套件不存在或失敗回 null。
+     */
+    public async claimOutingBox(type: string, amount: number, seed: string, actorId = ''): Promise<number | null> {
+        if (!this._rewardApi) return null;
+        try {
+            const res = await this._rewardApi.cmd('reward.claim', {
+                bundleId: outingBoxBundleId(type as BoxRewardType, amount), grantKey: outingBoxGrantKey(seed), source: { kind: 'outing', ref: type === 'generalExp' ? actorId : seed },
+            });
+            if (isApiFail(res)) { console.warn(`[GameSession] 出巡盲盒入帳失敗 ${res.errorCode} ${res.message}`); return null; }
+            const plan = (res.result as { plan?: Array<{ applied?: { amount?: unknown } }> } | undefined)?.plan;
+            const applied = plan?.[0]?.applied?.amount;
+            return typeof applied === 'number' ? applied : amount;
+        } catch (error) {
+            console.warn('[GameSession] 出巡盲盒入帳例外', error);
+            return null;
+        }
+    }
+
     private async _claimSupportTickets(claims: readonly SupportTicketClaim[]): Promise<void> {
         if (!this._rewardApi) return;
         for (const claim of claims) {
@@ -4466,6 +4530,7 @@ export class GameSession implements AcademyRecordPort {
         this._leadGeneralId = null;
         this._sortieSupport = { strategistUid: null, deputyUid: null };
         this._sortiePresets = {};
+        this._streetEnergyRuntime = {};
         this._travel = null;
         this._countdown = null;
         this._discoveryLevel = 1;
@@ -5782,6 +5847,43 @@ export class GameSession implements AcademyRecordPort {
         return { applied: value - before, value };
     }
 
+    /** 名聲入帳（出巡盲盒）：夾在 0～名聲上限，回實際入帳量。不寫檔 */
+    public creditFame(amount: number): number {
+        const before = this._fame;
+        this._fame = Math.max(0, Math.min(BASE_RESOURCE_CAPS.fame, before + Math.trunc(amount)));
+        return this._fame - before;
+    }
+
+    /** 城市兵源入帳（出巡盲盒）：夾在 0～兵源上限，回實際入帳量。不寫檔 */
+    public creditCityTroops(amount: number): number {
+        const before = this._military.cityTroops;
+        const value = Math.max(0, Math.min(this._military.cityTroopsCap, before + Math.trunc(amount)));
+        this._military = { ...this._military, cityTroops: value };
+        return value - before;
+    }
+
+    /** 官職經驗入帳（出巡盲盒）：照數量加，不套月卡加成（顯示與入帳一致）；可能晉升。負數不處理。不寫檔 */
+    public creditOfficerExp(amount: number): number {
+        const gain = Math.max(0, Math.floor(amount));
+        if (gain === 0) return 0;
+        const result = addOfficerExp(this._officerState, gain);
+        this._officerState = result.state;
+        this._recordSandtableUnlockReached();
+        for (const tier of result.promotedTiers) this._seasonActivity.officerPromotions.push(rankTitleOf(tier));
+        if (result.promotedTiers.length > 0) this._emit(GAME_SESSION_EVENTS.OfficerPromoted, { tiers: result.promotedTiers });
+        return gain;
+    }
+
+    /** 生平功業（EP）入帳（出巡盲盒的武將經驗）：名冊只有這個欄位；滿 100 或名冊沒這位／沒有 ep 欄位回 0。不寫檔 */
+    public creditGeneralEp(generalId: string, ep: number): number {
+        const all = this._roster.getAll();
+        const target = all.find((g) => g.id === generalId);
+        if (!target || ep <= 0) return 0;
+        const { general, gained } = withCareerEp(target, Math.floor(ep));
+        if (gained > 0) this._roster.replaceAll(all.map((g) => (g.id === generalId ? general : g)));
+        return gained;
+    }
+
     /** 測試工具 2.0：直接設定數值（recruitRegen／woundedCamp／discoveryLevel）；不寫檔 */
     public debugSetStat(key: 'recruitRegen' | 'woundedCamp' | 'discoveryLevel', value: number): number {
         const next = Math.max(0, Math.trunc(value));
@@ -6344,6 +6446,8 @@ export class GameSession implements AcademyRecordPort {
         // 連線券來源（SUP-11）：連續登入每滿 7 天 +1；冪等鍵含日期，同日重複登入不重領
         const loginTicket = loginTicketClaim(this._loginStreak.consecutiveDays, loginDayOf(epochMs));
         if (loginTicket) void this._claimSupportTickets([loginTicket]);
+        // 每日靈玉：登入 +50、連登每滿 7 天再 +175（grantKey 含日期，同日重開／改時間／連點只入帳一次）；連線模式先不發
+        void this._claimDailyJade(dailyJadeClaims(this._loginStreak.consecutiveDays, loginDayOf(epochMs)));
         // 舊檔已打過第一仗卻沒領過連線券：進大廳補發一次（冪等鍵保證只入帳一次，PROG-2-12389）
         void this.backfillFirstBattleTickets().catch((error) => console.warn('[GameSession] 第一場連線券補發例外', error));
         // 每日免費入學令已退場（PROG-2-9206）：入學令只由季結的 item.settlePeriodic 發放；登入日高水位仍保留給離線行為判斷與舊存檔相容
@@ -8418,6 +8522,17 @@ export class GameSession implements AcademyRecordPort {
     /** 街頭奇遇狀態寫入（抽選函式改完後呼叫；存檔隨 snapshot 帶出） */
     public setStreetEncounterState(state: StreetEncounterState): void {
         this._streetEncounter = normalizeStreetEncounterState(state);
+    }
+
+    /** 街頭武將精力（只在記憶體、不進存檔）：離開大街再進來沿用；開新局與讀檔時清空 */
+    private _streetEnergyRuntime: Record<string, number> = {};
+
+    public get streetEnergyRuntime(): Readonly<Record<string, number>> {
+        return this._streetEnergyRuntime;
+    }
+
+    public setStreetEnergyRuntime(values: Record<string, number>): void {
+        this._streetEnergyRuntime = { ...values };
     }
 
     public get lifeEncounterModel(): LifeEncounterModel {
@@ -10632,6 +10747,7 @@ export class GameSession implements AcademyRecordPort {
         if (!snapshot) {
             return false;
         }
+        this._streetEnergyRuntime = {};
         await this.applySnapshot(snapshot);
         if (this._requireSave().lastLoadRecoveredFromBackup()) {
             this._emit(GAME_SESSION_EVENTS.LoadRecoveredFromBackup, snapshot);

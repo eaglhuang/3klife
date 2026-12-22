@@ -17,6 +17,16 @@ export function seasonOfQuarter(quarter: number): LifeSeason {
     return SEASONS[idx];
 }
 
+/**
+ * 絕對季序（與 GameSession 的 gameTime.totalSeasonsElapsed 同一算法）：街頭奇遇冷卻、市集行情與種子、稱讚每季上限、
+ * 每季消費次數都用它。quarterOffset 是場景內 debug 換季累計的季數（正常為 0），讓除錯換季仍會讓這些計數換季。
+ */
+export function absoluteLifeSeason(totalSeasonsElapsed: number, quarterOffset = 0): number {
+    const base = Number.isFinite(totalSeasonsElapsed) ? Math.max(0, Math.floor(totalSeasonsElapsed)) : 0;
+    const off = Number.isFinite(quarterOffset) ? Math.floor(quarterOffset) : 0;
+    return Math.max(0, base + off);
+}
+
 /** 時段序號（本季內從 0 累計）→ 時段 1～7。 */
 export function slotOfSeq(slotSeq: number): LifeSlot {
     const s = Math.floor(slotSeq);

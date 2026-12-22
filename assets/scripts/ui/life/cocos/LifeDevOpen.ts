@@ -18,7 +18,7 @@ import { devResetQuotaAllowed } from '../../../core/life/skillplay/DevQuotaGuard
 import { services } from '../../../core/managers/ServiceLoader';
 import { findSkillPlay } from '../../../core/life/skillplay/SkillPlayRegistry';
 import { LifeSkillPracticePanel } from './LifeSkillPracticePanel';
-import { LifeProtoScene } from './LifeProtoScene';
+import { LifeProtoScene, lifeHintStorage } from './LifeProtoScene';
 import { openBondDevPanel } from './LifeBondsDevOpen';
 import { installBigImageProbe } from '../../../core/bigimage/BigImageProbe';
 
@@ -51,7 +51,7 @@ export function listLifeDevPanels(): string[] {
 
 function openPractice(ctx: LifeDevPanelContext, skillId: string | null, generalId: string): boolean {
     const entry = findSkillPlay(skillId);
-    LifeSkillPracticePanel.open(ctx.layer, ctx.t, () => undefined, entry ? { generalId, game: entry.def.expGame, skillId: skillId! } : { generalId });
+    LifeSkillPracticePanel.open(ctx.layer, ctx.t, () => undefined, entry ? { generalId, game: entry.def.expGame, skillId: skillId!, storage: lifeHintStorage() } : { generalId, storage: lifeHintStorage() });
     return true;
 }
 

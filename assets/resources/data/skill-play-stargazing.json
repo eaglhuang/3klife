@@ -1,0 +1,9 @@
+{
+  "linkRadius": 0.05,
+  "wrongRadius": 0.06,
+  "cloudSpeedMin": 0.12,
+  "cloudSpeedSpan": 0.08,
+  "missOk": 2,
+  "missMax": 3,
+  "drawStars": 5
+}
