@@ -5,6 +5,7 @@
  */
 import type { Node } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
+import { getBattleSkillPresentation } from '../../../shared/BattleSkillPresentation';
 import { GAME_SESSION_EVENTS } from '../../../core/managers/GameSession';
 import { TROOP_COUNTER_MAP } from '../../../core/config/Constants';
 import { buildTallyCardCatalog } from '../../../core/config/TallyCardCatalog';
@@ -258,10 +259,15 @@ async function openSortieSkillHint(ctx: LobbySortieSetupContext, cell: SortieStr
     try {
         const [tactics, ultimates] = await Promise.all([loadTacticDefinitionMap(), loadUltimateDefinitionMap()]);
         const general = (services().session.roster ?? ctx.generals).find((g) => g.id === cell.id);
-        const body = buildSortieSkillHintBody(sortieSkillHintOf(general), {
+        const body = buildSortieSkillHintBody(sortieSkillHintOf(general, ultimates), {
             tactics,
             ultimates,
             label: (key) => services().i18n.t(key),
+            // 後備招名稱：招式顯示名；沒翻譯時改用 action 的技能名，仍沒有才退回 id
+            skillName: (skillId) => {
+                const presented = getBattleSkillPresentation(skillId).name;
+                return presented !== skillId ? presented : (services().action.getSkill(skillId)?.label ?? skillId);
+            },
             describeTactic: (key) => {
                 const text = services().i18n.t(key);
                 return text === key ? undefined : text;

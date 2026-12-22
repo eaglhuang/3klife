@@ -278,6 +278,8 @@ export interface AcademyFlowViewState {
     actives: Record<string, boolean>;
     enabled: Record<string, boolean>;
     fills?: Record<string, number>;
+    /** 只給新修業頁（coreux）用的分段文字；不對應 ui-spec 節點，舊畫面套用時忽略 */
+    pageTexts?: Record<string, string>;
     /** 新手引導要框起來的節點 id；null＝收起高亮框，欄位不存在＝不處理（PROG-2-11725） */
     highlight?: string | null;
 }
@@ -296,6 +298,10 @@ export const ACADEMY_FLOW_PENDING_ZH_TW: Readonly<Record<string, string>> = {
     'ui.academy.flow.shop.quick_tier.SHARP': '敏學',
     'ui.academy.flow.enroll.legacy_hint': '師承提示：{0}（Lv1）',
     // 直屏修業頁：外出／食堂／夏訓／學識帳本入口與商店回饋（翻譯管理員收錄前先走中文）
+    // 食堂入口鈕拆兩行：第一行「食堂」，第二行菜名＋效果（直屏／橫屏都不截字）
+    'ui.academy.flow.canteen.short': '食堂',
+    'ui.academy.flow.canteen.effect_energy': '精力 +{0}',
+    'ui.academy.flow.canteen.effect_mood': '心情 +{0}',
     'ui.academy.flow.sess.ledger_turn_row': '第 {0} 回合・{1}・{2} {3}（餘 {4}）',
     'ui.academy.flow.shop.bought': '學會了：{0}（花 {1} 點）',
     'ui.academy.flow.shop.upgraded': '學堂升到 {0} 級（花 {1} 點）',
@@ -806,6 +812,7 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
     Object.assign(texts, moodHint.texts);
     actives.moodHintBar = idle && moodHint.actives.moodHintBar === true;
     // 食堂：可操作回合顯示本回合推薦菜，點了套用小回復；吃過的回合鈕變灰並改顯示「已用餐」
+    const pageTexts: Record<string, string> = {};
     const dish = vm.mode === 'graduated' || s.graduated ? null : canteenDishOfTurn(s);
     if (dish) {
         const eaten = canteenEaten(s);
@@ -813,6 +820,11 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
             ? t('canteen.eaten', academyTextOf(lookup, dish.nameKey))
             : t(dish.effect.stat === 'energy' ? 'canteen.offer_energy' : 'canteen.offer_mood', academyTextOf(lookup, dish.nameKey), dish.effect.amount);
         enabled.btnAcCanteen = idle && !eaten;
+        // 新修業頁入口鈕分段資料：標題、菜名、效果各自一欄（吃過後第二行改「已用餐：菜名」，沒有效果欄）
+        const dishName = academyTextOf(lookup, dish.nameKey);
+        pageTexts.acCanteenShort = t('canteen.short');
+        pageTexts.acCanteenName = eaten ? t('canteen.eaten', dishName) : dishName;
+        pageTexts.acCanteenEffect = eaten ? '' : t(dish.effect.stat === 'energy' ? 'canteen.effect_energy' : 'canteen.effect_mood', dish.effect.amount);
     }
     actives.btnAcCanteen = dish !== null;
     // 學識點帳本：入口鈕常駐，面板由 ledgerOpen 控制
@@ -896,7 +908,7 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
     // 疲勞（AcademyFatigue）：主畫面會覆寫精力行，所以合併後再接上；連續訓練 1 回合以上才顯示
     const fatigueText = academyFatigueText(lookup, s.academyFatigue);
     if (fatigueText && merged.acSessEnergy !== undefined) merged.acSessEnergy += `　${fatigueText}`;
-    return { texts: merged, actives, enabled, fills: { ...fills, ...home.fills }, highlight };
+    return { texts: merged, actives, enabled, fills: { ...fills, ...home.fills }, highlight, pageTexts };
 }
 
 /** 夏訓方針選擇的資料（回合、精力、進行中／已完成狀態都讀快照） */

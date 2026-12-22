@@ -20,6 +20,7 @@ import { SolidBackground } from '../components/SolidBackground';
 import { UISkinResolver } from './UISkinResolver';
 import { UIPreviewStyleBuilder } from './UIPreviewStyleBuilder';
 import type { UILayoutNodeSpec } from './UISpecTypes';
+import { installMinTouchTarget } from './TouchTargetHitArea';
 import { UIPreviewDiagnostics } from './UIPreviewDiagnostics';
 import { UIPreviewLayoutBuilder } from './UIPreviewLayoutBuilder';
 import { resolveLabelText, type LabelTextSpec } from './UILabelText';
@@ -155,6 +156,7 @@ export class UIPreviewNodeFactory {
         const button = node.getComponent(Button) || node.addComponent(Button);
         button.target = node;
         await this._buildButtonVisuals(node, spec, button);
+        installMinTouchTarget(node);
     }
 
     /**
@@ -166,6 +168,7 @@ export class UIPreviewNodeFactory {
         toggle.target = node;
         toggle.isChecked = false;
         await this._buildButtonVisuals(node, spec, toggle);
+        installMinTouchTarget(node);
     }
 
     private async _buildButtonVisuals(node: Node, spec: UILayoutNodeSpec, button: Button): Promise<void> {

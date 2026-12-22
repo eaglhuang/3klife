@@ -15,6 +15,7 @@ import {
 import { loadBattleControlPrefs } from "../../core/systems/BattleSettingsView";
 import { UCUFLogger, LogCategory } from "../../core/utils/UCUFLogger";
 import { services } from "../../core/managers/ServiceLoader";
+import { BATTLE_ART_TAG } from "../../core/systems/GeneralArtPaths";
 import { installBattleSfxGate, uninstallBattleSfxGate, startBattleBgm } from "../shared/BattleAudio";
 import { tallyBattleInfoOf } from "../../core/systems/TigerTallyStar";
 import type { TigerTallyCard } from "../../core/models/TigerTallyCard";
@@ -808,6 +809,8 @@ export class BattleScene extends Component {
     this.battleUIBridge = null;
     this.turnFlowManager = null;
     this.sceneFlow = null;
+    // 還掉戰鬥中借的立繪／半身像（只還帶 battle-art 標籤、且只扣自己借的次數；別的畫面持有的圖不受影響）
+    try { services().resource.releaseByTag(BATTLE_ART_TAG); } catch { /* 服務已拆除就略過 */ }
   }
 
   /**

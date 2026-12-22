@@ -8,6 +8,7 @@
  *
  * Unity 對照：同 AcademyCourseLayout，只輸出畫面清單，由 UxPainter 畫出來。
  */
+// PROG-2-12595 確認：本檔無程式引用（僅自身定義），事件彈窗與期中畫面已改由 core/AcademyPopupWire.ts 經 AcademyEventView／AcademyMidtermView 接線；依卡內規定只標註、不刪。
 import { uxBackdrop, uxFrame, type UxFrame, type UxInsets, type UxItem } from './UxDraw';
 
 export const ACADEMY_EVENT_BG = 'life/scenes/edu_academy';

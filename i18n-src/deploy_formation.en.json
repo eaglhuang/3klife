@@ -1,0 +1,19 @@
+{
+  "ui.deployForm.title": "Sortie",
+  "ui.deployForm.sub": "Lead: {0}",
+  "ui.deployForm.enemy": "Foe: {0}",
+  "ui.deployForm.advice": "Tip: {0}",
+  "ui.deployForm.empty": "+ Hero",
+  "ui.deployForm.role.commander": "Lead",
+  "ui.deployForm.troops": "Army {0}",
+  "ui.deployForm.btn.go": "Go",
+  "ui.deployForm.btn.best": "Auto",
+  "ui.deployForm.unit.INFANTRY": "Foot",
+  "ui.deployForm.unit.ARCHER": "Bow",
+  "ui.deployForm.unit.PIKE": "Pike",
+  "ui.deployForm.unit.SHIELD": "Shield",
+  "ui.deployForm.unit.CAVALRY": "Cav",
+  "ui.deployForm.unit.NAVY": "Navy",
+  "ui.deployForm.unit.SIEGE": "Siege",
+  "ui.deployForm.unit.MEDIC": "Medic"
+}

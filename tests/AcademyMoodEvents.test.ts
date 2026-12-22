@@ -72,9 +72,12 @@ export function createAcademyMoodEventsSuite(): TestSuite {
         }
     });
 
-    suite.test('文案：請求鍵不得已存在於 zh-TW 語系檔（避免覆蓋既有文字）', () => {
+    suite.test('文案：請求鍵若已收錄於 zh-TW 語系檔，內容需與申請一致（避免覆蓋既有文字）', () => {
         const table = zhTWLocale as unknown as Record<string, string>;
-        for (const e of events) assert.isTrue(!(e.lineKey in table), `${e.lineKey} 尚未存在於 zh-TW`);
+        const requested = new Map(requestFile.requests.map((r) => [r.key, r.zhTW] as const));
+        for (const e of events) {
+            if (e.lineKey in table) assert.equals(requested.get(e.lineKey), table[e.lineKey], `${e.lineKey} zh-TW 與申請一致`);
+        }
     });
 
     suite.test('旗標關閉：任何活動、任何種子都抽不出事件', () => {

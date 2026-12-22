@@ -8,7 +8,7 @@
     "restoreDelaySec": 0.35
   },
   "statusBadge": {
-    "turnsFontSize": 22,
+    "turnsFontSize": 25,
     "stackFontSize": 22,
     "turnsColor": [255, 255, 255, 255],
     "stackColor": [255, 220, 90, 255],

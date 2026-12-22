@@ -6,6 +6,8 @@
  *
  * Unity 對照：像 IMGUI 的指令清單，Painter 再把它對應到物件池裡的節點。
  */
+import type { BondRingTier } from '../../core/systems/nurture/AcademyBondRing';
+
 export interface UxInsets { left: number; right: number; top: number; bottom: number }
 export interface UxRect { x: number; y: number; w: number; h: number }
 
@@ -19,11 +21,17 @@ export interface UxText extends UxRect {
     k: 'text'; text: string; size: number; color: UxTextColor;
     align?: 'left' | 'center' | 'right'; valign?: 'top' | 'middle'; bold?: boolean; wrap?: boolean;
 }
-/** 武將大頭；id 空字串畫剪影 */
-export interface UxHead extends UxRect { k: 'head'; id: string; faded?: boolean }
+/** 武將大頭；id 空字串畫剪影。bond＝教官羈絆圈級（none 或沒給就不畫圈），圈畫在頭像外側 */
+export interface UxHead extends UxRect { k: 'head'; id: string; faded?: boolean; bond?: BondRingTier }
 /** 圖片；portrait 疊在背景上（立繪），path 空字串＝只有立繪。framed＝裁在框內並加邊；否則鋪滿全畫面當底。
  *  miss＝圖載入失敗時改畫的紙底與名字（座標與其他項目相同） */
-export interface UxImage extends UxRect { k: 'image'; path: string; bright: number; framed?: boolean; portrait?: UxRect & { id: string }; miss?: UxText }
+export interface UxImage extends UxRect { k: 'image'; path: string; bright: number; framed?: boolean; portrait?: UxRect & { id: string; contain?: boolean }; miss?: UxText }
+/**
+ * 學府圖示（心情臉、五維圖示）；group／key 對照 academy-icon-map.json。
+ * 圖還沒載入或缺圖時改畫 miss 文字（座標與圖示相同），不報錯、不留空格。
+ */
+export type UxIconGroup = 'stat' | 'training' | 'mood' | 'outing';
+export interface UxIcon extends UxRect { k: 'icon'; group: UxIconGroup; key: string; faded?: boolean; miss?: UxText }
 export interface UxButton extends UxRect {
     k: 'button'; name: string; action: string; style: UxButtonStyle;
     label?: string; sub?: string; size?: number; icon?: 'left' | 'right'; disabled?: boolean;
@@ -32,7 +40,7 @@ export interface UxButton extends UxRect {
 }
 /** 實心圓點（勢力色點等）；color 為 #RRGGBB */
 export interface UxDot extends UxRect { k: 'dot'; color: string }
-export type UxItem = UxBox | UxText | UxHead | UxImage | UxButton | UxDot;
+export type UxItem = UxBox | UxText | UxHead | UxImage | UxButton | UxDot | UxIcon;
 
 export interface UxFrame {
     portrait: boolean;

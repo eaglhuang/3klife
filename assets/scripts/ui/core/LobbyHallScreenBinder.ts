@@ -216,8 +216,12 @@ export class LobbyHallScreenBinder {
         this._bindTap('lobby-hall-screen.sandbox', () => this._worldMap.open());
         // 換季自動演季末天下（PROG-2-12294）：地圖資料載入後才掛 sink
         try {
-            // 直屏先跳過天下地圖演出，換季只給文字季報（總 PM 12/16）；勢力圖可由左側小鈕手動開
-            if (peekOrientation() !== 'portrait') mountSeasonAutoShow(services().session, this._worldMap, (fn) => { services().event.on(GAME_SESSION_EVENTS.WorldSeasonReport, fn); });
+            // 直屏先跳過天下地圖演出，換季只給文字季報（總 PM 12/16）；勢力圖可由左側小鈕手動開，所以歸屬照樣要更新
+            mountSeasonAutoShow(
+                services().session, this._worldMap,
+                (fn) => { services().event.on(GAME_SESSION_EVENTS.WorldSeasonReport, fn); },
+                () => peekOrientation() !== 'portrait',
+            );
         } catch {
             /* 季序旁路掛不上不擋大廳（測試環境或服務未就緒） */
         }

@@ -3,6 +3,7 @@ import { GENERAL_LABEL_TO_FOOT } from '../shared/UnitPresentationConfig';
 import { Node, Sprite, SpriteFrame, UITransform } from 'cc';
 import { avatarCandidates, battleCandidates, loadFirstAvailableArtCandidate, portraitCandidates } from '../../core/systems/GeneralArtPaths';
 import { services } from '../../core/managers/ServiceLoader';
+import { BATTLE_ART_TAG } from '../../core/systems/GeneralArtPaths';
 
 /**
  * 主將沒有 Spine 素材（或素材載不起來）時的 2D 後備外觀：立繪站牌。
@@ -72,7 +73,7 @@ export class GeneralPortraitStandee {
     entry.loading = true;
     void loadFirstAvailableArtCandidate<SpriteFrame>(
       standeeArtCandidates(entry.generalId),
-      (path) => services().resource.loadSpriteFrame(path).catch(() => null),
+      (path) => services().resource.loadSpriteFrame(path, { tags: [BATTLE_ART_TAG] }).catch(() => null),
     ).then((frame) => {
       entry.loading = false;
       const parent = this.getParent();

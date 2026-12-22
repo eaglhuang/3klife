@@ -1,0 +1,12 @@
+{
+  "ui.hanchi.title": "Lotus Gala",
+  "ui.hanchi.skill.qin": "Qin",
+  "ui.hanchi.skill.qi": "Go",
+  "ui.hanchi.skill.shu": "Ink",
+  "ui.hanchi.skill.hua": "Art",
+  "ui.hanchi.skill.wu": "Dance",
+  "ui.hanchi.skill.cha": "Tea",
+  "ui.hanchi.result.announce": "Season {0} Lotus Gala Results",
+  "ui.hanchi.mark.shiming": "Known",
+  "ui.hanchi.hint.bondThreshold": "Bond at {0} familiarity"
+}

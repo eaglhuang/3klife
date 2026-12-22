@@ -69,6 +69,9 @@ export function portraitCandidates(idOrPortraitKey: string): string[] {
 }
 
 /** 主要立繪路徑（同步場合用，例如 view model）。 */
+/** 戰鬥中載入的大圖（立繪、半身像）用的資源標籤；BattleScene 離場時 releaseByTag 一次還掉自己借的。 */
+export const BATTLE_ART_TAG = 'battle-art';
+
 export function portraitPathOf(idOrPortraitKey: string): string {
     return portraitCandidates(idOrPortraitKey)[0];
 }

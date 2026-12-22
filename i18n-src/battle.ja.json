@@ -4,5 +4,7 @@
   "battle.allybar.arrived": "同盟 {0}：参戦中",
   "battle.allybar.resting": "同盟 {0}：負傷で撤退療養",
   "battle.ally.arrived_lanes": "同盟{0}の援軍が第{1}路に到着！",
-  "battle.tutorial.auto_advance": "配置が終わるとターンは自動で終了します。敵軍の行動後、次のターンで再び配置できます。"
+  "battle.tutorial.auto_advance": "配置が終わるとターンは自動で終了します。敵軍の行動後、次のターンで再び配置できます。",
+  "battle.rotate.back": "やめる",
+  "battle.rotate.siege_cost": "攻城で消費した主将の寿命は戻りません"
 }

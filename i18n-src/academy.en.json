@@ -1,3 +1,24 @@
 {
-  "academy.lineage.factor_generation": "Gen {0}"
+  "academy.lineage.factor_generation": "Gen {0}",
+  "ui.academy.session.title": "Academy · Season {0}",
+  "ui.academy.session.week": "Week {0}",
+  "ui.academy.session.week_done": "Done",
+  "ui.academy.session.week_now": "Now",
+  "ui.academy.session.week_todo": "Later",
+  "ui.academy.session.mentor": "Mentor: {0}",
+  "ui.academy.session.mentor_none": "No mentor",
+  "ui.academy.session.btn_rest": "Rest",
+  "ui.academy.session.btn_train": "Train",
+  "ui.academy.festival.r1.win": "Your song stuns the hall; even guest masters nod along!",
+  "ui.academy.festival.r1.normal": "Steady and proper, you pass the first trial with ease.",
+  "ui.academy.festival.r1.lose": "Debut nerves shake your pace. Time to rally!",
+  "ui.academy.festival.r2.win": "Gold rings light the hall! Your stats soar with peers.",
+  "ui.academy.festival.r2.normal": "Patient zither and sword drills earn a kind word.",
+  "ui.academy.festival.r2.lose": "Worn out, you fall behind. Best rest over tea soon.",
+  "ui.academy.festival.r3.win": "You crack it! Your rival bows as cheers ring through.",
+  "ui.academy.festival.r3.normal": "You and your rival stay even. The crowd buzzes.",
+  "ui.academy.festival.r3.lose": "Just edged out. Next round's mine.",
+  "ui.academy.festival.r4.win": "Top of the list under the moon! The whole city cheers!",
+  "ui.academy.festival.r4.normal": "You finish with honors, true friends and solid growth.",
+  "ui.academy.festival.r4.lose": "The laurel slipped by, but you'll be back stronger!"
 }

@@ -177,6 +177,8 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     private _cardH = CARD_H;
     /** 城 id → 近 3 季易主行（WorldMapEntry 組好文字送進來） */
     private _history = new Map<string, readonly string[]>();
+    /** 資訊卡「近三季大事」段（城 id → 已組好的文字行，含標題） */
+    private _recentEv = new Map<string, readonly string[]>();
     private _exiled: readonly ExiledLord[] = [];
     private _title: Label | null = null;
     private _closeBtn: Node | null = null;
@@ -245,6 +247,10 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
 
     get isOpen(): boolean {
         return this.node.active;
+    }
+
+    get isSeasonShowRunning(): boolean {
+        return this._show?.running ?? false;
     }
 
     protected onLoad(): void {
@@ -395,6 +401,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._closeAfterShow = false;
         try {
             this._show?.stop();
+            this._endOverlayFade();
             this._releaseTerrain();
             this._cities?.clearFaces();
             this._lordFaces.dispose();
@@ -977,7 +984,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
                 hasOwner: !!owner,
                 province: prov ? tr(`world.province.${prov.id}`, prov.name) : city.province,
                 exiledLord: lord ? (nationName(lord) ?? lord) : null,
-                lines: [...frontierLines, ...hist],
+                lines: [...frontierLines, ...hist, ...(this._recentEv.get(city.id) ?? [])],
                 stats: { population: null, ...garrisonCardStats(garrisonIndex(garrisonJson).get(city.id), tr('world.map.card.provisional', '暫定')) },
             },
             labels: this._cardLabels(),
@@ -1001,7 +1008,8 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         // 流亡君主所在州：州座仍在、勢力失城（PROG-2-12300），資訊卡標在最上面
         const lord = exiledLordAt(this._exiled, city.province);
         const frontierLines = this._frontierRecent.get(city.id) ?? [];
-        const lines = lord ? [`${tr('world.map.card.exiled', '流亡君主駐此')}：${nationName(lord) ?? lord}`, ...frontierLines, ...hist] : [...frontierLines, ...hist];
+        const recentEv = this._recentEv.get(city.id) ?? [];
+        const lines = lord ? [`${tr('world.map.card.exiled', '流亡君主駐此')}：${nationName(lord) ?? lord}`, ...frontierLines, ...hist, ...recentEv] : [...frontierLines, ...hist, ...recentEv];
         if (this._cardHist) this._cardHist.string = lines.join('\n');
         this._layoutCard(lines.length);
         this._card.active = true;
@@ -1057,6 +1065,12 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
 
     public setCityOwnerHistory(lines: Readonly<Record<string, readonly string[]>>): void {
         this._history = new Map(Object.entries(lines));
+        if (this._selected && this._card?.active) this._showCard(this._selected);
+    }
+
+    /** 資訊卡的近三季大事（城 id → 文字行）；沒給或空陣列的城不顯示該段。卡片正開著時立即更新。 */
+    public setCityRecentEvents(lines: Readonly<Record<string, readonly string[]>>): void {
+        this._recentEv = new Map(Object.entries(lines));
         if (this._selected && this._card?.active) this._showCard(this._selected);
     }
 

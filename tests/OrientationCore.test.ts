@@ -2,12 +2,16 @@
  * OrientationCore.test.ts — 直橫屏方向解析、區域矩形換算、方向控制器（PROG-2-12281）
  */
 import { assert, TestSuite } from './TestRunner';
+import { cssPerDesignUnit, shortLandscapeFontBoost } from '../assets/scripts/ui/core/ShortLandscapeText';
 import {
     OrientationController, parseMode, resolveOrientation, type OrientationEnv,
 } from '../assets/scripts/ui/core/OrientationCore';
 import {
     pickLayoutId, resolveRegionRect, resolveRegions, validateRegionFile, type RegionFile,
 } from '../assets/scripts/ui/core/OrientationRegions';
+import {
+    computeTouchPadding, computeTouchRoom, expandedAnchor, expandTouchRect, MIN_TOUCH_TARGET, type TouchRect,
+} from '../assets/scripts/ui/core/TouchTargetMath';
 
 const demoFile: RegionFile = JSON.parse(
     require('fs').readFileSync(require('path').join(__dirname, '../assets/resources/ui-spec/regions/orientation-demo.regions.json'), 'utf8'),
@@ -29,6 +33,14 @@ function makeEnv(frame = { width: 1920, height: 1080 }, pref: string | null = nu
 
 export function createOrientationCoreSuite(): TestSuite {
     const suite = new TestSuite('Orientation (方向解析／區域矩形／控制器)');
+
+    suite.test('矮螢幕橫式放大名牌字；一般螢幕與不合法尺寸不變', () => {
+        const boosted = 16 * shortLandscapeFontBoost(cssPerDesignUnit(812, 375, 1920, 1080), 16);
+        assert.equals(26, Math.round(boosted));
+        assert.equals(1, shortLandscapeFontBoost(cssPerDesignUnit(1920, 1080, 1920, 1080), 16));
+        assert.equals(1, shortLandscapeFontBoost(cssPerDesignUnit(0, 375, 1920, 1080), 16));
+        assert.equals(2, shortLandscapeFontBoost(0.1, 16));
+    });
 
     suite.test('auto 依視窗比；鎖堆疊最上層優先；固定 mode 不看視窗', () => {
         assert.equals('landscape', resolveOrientation('auto', 1920, 1080));
@@ -147,6 +159,60 @@ export function createOrientationCoreSuite(): TestSuite {
         focused = false;
         ctl.refresh();
         assert.equals('landscape', ctl.orientation);
+    });
+
+    suite.test('點擊範圍：小於 88 會放大到 88（寬高都補），已達標不變', () => {
+        const open = { left: Infinity, right: Infinity, top: Infinity, bottom: Infinity };
+        const small = computeTouchPadding({ width: 60, height: 60 }, open);
+        assert.equals(MIN_TOUCH_TARGET, 60 + small.left + small.right);
+        assert.equals(MIN_TOUCH_TARGET, 60 + small.top + small.bottom);
+        assert.equals(14, small.left);
+        assert.equals(14, small.top);
+        const big = computeTouchPadding({ width: 200, height: 120 }, open);
+        assert.equals(0, big.left + big.right + big.top + big.bottom);
+        const exact = computeTouchPadding({ width: 88, height: 88 }, open);
+        assert.equals(0, exact.left + exact.right + exact.top + exact.bottom);
+    });
+
+    suite.test('點擊範圍：靠邊或相鄰空間不足時只擴到中線，剩餘量轉給另一側', () => {
+        // 下方貼著邊界（room 0）：全部補到上方
+        const edge = computeTouchPadding({ width: 200, height: 60 }, { left: Infinity, right: Infinity, top: Infinity, bottom: 0 });
+        assert.equals(0, edge.bottom);
+        assert.equals(28, edge.top);
+        // 只有 10 的空間：每側最多 5，補不滿也不超過
+        const tight = computeTouchPadding({ width: 60, height: 60 }, { left: 10, right: 10, top: 10, bottom: 10 });
+        assert.equals(5, tight.left);
+        assert.equals(5, tight.right);
+        assert.equals(5, tight.top);
+        assert.equals(5, tight.bottom);
+    });
+
+    suite.test('點擊範圍：相鄰兩顆按鈕擴張後不重疊（各吃到中線）', () => {
+        const a: TouchRect = { x: 0, y: 0, width: 60, height: 200 };
+        const b: TouchRect = { x: 70, y: 0, width: 60, height: 200 };
+        const padA = computeTouchPadding(a, computeTouchRoom(a, [b]));
+        const padB = computeTouchPadding(b, computeTouchRoom(b, [a]));
+        const ea = expandTouchRect(a, padA);
+        const eb = expandTouchRect(b, padB);
+        assert.isTrue(ea.x + ea.width <= eb.x, '擴張後 A 的右緣不可超過 B 的左緣');
+        assert.equals(65, ea.x + ea.width);
+        assert.equals(65, eb.x);
+    });
+
+    suite.test('點擊範圍：只看有垂直或水平重疊的鄰居，遠處的鄰居不影響', () => {
+        const own: TouchRect = { x: 0, y: 0, width: 60, height: 60 };
+        const far: TouchRect = { x: 80, y: 500, width: 60, height: 60 };
+        const room = computeTouchRoom(own, [far]);
+        assert.equals(Infinity, room.right);
+        assert.equals(Infinity, room.top);
+        const right: TouchRect = { x: 80, y: 0, width: 60, height: 60 };
+        assert.equals(20, computeTouchRoom(own, [right]).right);
+    });
+
+    suite.test('放大點擊範圍時錨點跟著換算，按鈕原點不動', () => {
+        // 寬 40、錨點 0.5，左加 10、右加 38：原點原在 20，新範圍內要在 30／88
+        assert.isTrue(Math.abs(expandedAnchor(0.5, 40, 10, 38) - 30 / 88) < 1e-9);
+        assert.isTrue(Math.abs(expandedAnchor(0.5, 40, 24, 24) - 0.5) < 1e-9);
     });
 
     return suite;
