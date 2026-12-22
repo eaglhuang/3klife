@@ -7,7 +7,7 @@
  *  - 一頁：台詞＋3 個選項＋回應＋效果說明＋離開鈕；節點一次建好，之後只改文字與顯示；
  *  - 版面以父節點相對位置定位（不寫死螢幕像素）；文字全走 i18n（t 由外部注入）；
  *  - 銀兩不夠的選項顯示灰色、說明「銀兩不足」，不能點（不會把當天標成已處理）。
- *  - 結算交給 onOutcome（銀兩、好感、技能經驗由呼叫端套用），回傳 false 代表銀兩不夠、整件未生效。
+ *  - 結算交給 onOutcome（銀兩、好感、技能經驗由呼叫端套用），applied=false 代表銀兩不夠、整件未生效，當天不存成已處理。
  * 存檔：狀態經注入的 store 寫入 GameSession 存檔（PROG-2-12016，不再用 localStorage）。
  */
 import { _decorator, Color, Component, Label, Node } from 'cc';
@@ -15,6 +15,8 @@ import streetEventJson from '../../../../resources/data/life-street-events.json'
 import {
     LifeStreetEventModel, canAffordStreetEffect, dayKeyOf, emptyStreetEventState, validateStreetEventData,
 } from '../LifeStreetEventModel';
+import { StreetEventPicker } from '../LifeStreetEventApply';
+import type { StreetEventApplyResult } from '../LifeStreetEventApply';
 import type { StreetEventData, StreetEventOutcome, StreetEventState, StreetEventView } from '../LifeStreetEventModel';
 import { fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 import type { Translate } from './LifePanelView';
@@ -48,8 +50,8 @@ export interface StreetEventOpenOpts {
     /** 目前銀兩餘額（用來決定哪些選項能點） */
     silverBalance: () => Promise<number>;
     nameOf: (generalId: string) => string;
-    /** 結算：回傳 false 代表銀兩不夠、整件未生效 */
-    onOutcome: (outcome: StreetEventOutcome) => Promise<boolean>;
+    /** 結算：applied=false 代表銀兩不夠、整件未生效（當天不算處理，可重選）；skillApplied 決定要不要顯示技能經驗 */
+    onOutcome: (outcome: StreetEventOutcome) => Promise<StreetEventApplyResult>;
     /** 預設用本地日期；測試或特殊情境可注入 */
     dayKey?: string;
 }
@@ -60,7 +62,10 @@ const { ccclass } = _decorator;
 export class LifeStreetEventPanel extends Component {
     private t: Translate = (k) => k;
     private nameOf: (generalId: string) => string = (id) => id;
-    private onOutcome: (outcome: StreetEventOutcome) => Promise<boolean> = async () => true;
+    private onOutcome: (outcome: StreetEventOutcome) => Promise<StreetEventApplyResult> = async () => ({ applied: true, friendshipApplied: true, skillApplied: true });
+    /** 結算中：擋連點重複套用 */
+    private readonly picker = new StreetEventPicker();
+    private dayKey = '';
     private store: StreetEventStore | null = null;
     private silverBalanceOf: () => Promise<number> = async () => 0;
     /** 各選項目前是否可選（銀兩夠）；尚未查到餘額前一律不可選 */
@@ -131,6 +136,7 @@ export class LifeStreetEventPanel extends Component {
     }
 
     private showDay(dayKey: string): void {
+        this.dayKey = dayKey;
         const view = this.model.drawForDay(dayKey);
         this.saveState();
         this.replyLb.string = '';
@@ -170,21 +176,24 @@ export class LifeStreetEventPanel extends Component {
         this.hintLb.string = short ? this.t('life.street_event.silver_short') : '';
     }
 
-    /** 點了第 i 個選項：結算、顯示回應與效果、交給呼叫端套用。 */
+    /** 點了第 i 個選項：先套用，套用成功（applied===true）才把當天存成已處理並顯示回應；失敗就還原讓玩家重選。連點由 picker 擋。 */
     private async pick(index: number): Promise<void> {
-        if (!this.view || !this.affordable[index]) return;
+        if (this.picker.busy || !this.view || !this.affordable[index]) return;
         const choice = this.view.choices[index];
         if (!choice) return;
-        const outcome = this.model.choose(choice.id);
-        if (!outcome) return;
-        this.saveState();
         this.view = null;
         this.setChoicesVisible(false);
+        const r = await this.picker.pick(this.model, choice.id, (o) => this.onOutcome(o), () => this.saveState());
+        if (r.status === 'busy') return;
+        if (!this.node.isValid) return;
+        if (r.status !== 'applied' || !r.outcome || !r.result) {
+            this.showDay(this.dayKey);
+            if (r.status === 'failed') this.hintLb.string = this.t('life.encounter.not_applied');
+            return;
+        }
         this.lineLb.string = '';
-        this.replyLb.string = this.fillName(this.t(outcome.replyKey), outcome.generalId);
-        this.hintLb.string = this.effectText(outcome);
-        const applied = await this.onOutcome(outcome);
-        if (!applied) this.hintLb.string = this.t('life.encounter.not_applied');
+        this.replyLb.string = this.fillName(this.t(r.outcome.replyKey), r.outcome.generalId);
+        this.hintLb.string = this.effectText(r.outcome, r.result);
     }
 
     private setChoicesVisible(on: boolean): void {
@@ -199,13 +208,13 @@ export class LifeStreetEventPanel extends Component {
         return text.replace(/\{name\}/g, this.nameOf(generalId));
     }
 
-    private effectText(o: StreetEventOutcome): string {
+    private effectText(o: StreetEventOutcome, result: StreetEventApplyResult): string {
         const parts: string[] = [];
         const f = o.effect.friendship ?? 0;
         const s = o.effect.silver ?? 0;
-        if (f !== 0) parts.push(this.t('life.street_event.friendship', f > 0 ? `+${f}` : `${f}`));
+        if (f !== 0 && result.friendshipApplied) parts.push(this.t('life.street_event.friendship', f > 0 ? `+${f}` : `${f}`));
         if (s !== 0) parts.push(this.t('life.street_event.silver', s > 0 ? `+${s}` : `${s}`));
-        if (o.effect.skill) parts.push(this.t('life.street_event.skill_exp', `${o.effect.skill.exp}`));
+        if (o.effect.skill && result.skillApplied) parts.push(this.t('life.street_event.skill_exp', `${o.effect.skill.exp}`));
         return parts.join('　');
     }
 

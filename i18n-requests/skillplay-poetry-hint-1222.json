@@ -1,0 +1,12 @@
+{
+  "task": "PROG-2-12013",
+  "requests": [
+    {
+      "key": "life.play.poetry.hint3",
+      "zhTW": "字塊依序排成通順四字句，句尾押韻。兩句排對成功，只對一句平手，只押韻不算。",
+      "screen": "life",
+      "maxWidth": 60,
+      "note": "生活技能玩法 poetry 的操作說明；規則改為順序全對才算過，取代舊鍵 hint2。"
+    }
+  ]
+}

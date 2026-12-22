@@ -1,0 +1,19 @@
+{
+  "ui.deployForm.title": "出陣編成",
+  "ui.deployForm.sub": "主将：{0}",
+  "ui.deployForm.enemy": "敵軍：{0}",
+  "ui.deployForm.advice": "推奨：{0}",
+  "ui.deployForm.empty": "＋武将選択",
+  "ui.deployForm.role.commander": "主将",
+  "ui.deployForm.troops": "兵力 {0}",
+  "ui.deployForm.btn.go": "出陣",
+  "ui.deployForm.btn.best": "おまかせ",
+  "ui.deployForm.unit.INFANTRY": "歩兵",
+  "ui.deployForm.unit.ARCHER": "弓兵",
+  "ui.deployForm.unit.PIKE": "槍兵",
+  "ui.deployForm.unit.SHIELD": "盾兵",
+  "ui.deployForm.unit.CAVALRY": "騎兵",
+  "ui.deployForm.unit.NAVY": "水軍",
+  "ui.deployForm.unit.SIEGE": "攻城",
+  "ui.deployForm.unit.MEDIC": "衛生兵"
+}

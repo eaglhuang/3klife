@@ -98,5 +98,7 @@
   "ui.academy.school_event.school_rnd_32.desc": "卒業前、学府の壁に大きな紙が貼られ、教官たちへの言葉を皆で書く。",
   "ui.academy.school_event.school_rnd_32.opt.write_thanks": "心を込めて長い感謝を書く",
   "ui.academy.school_event.school_rnd_32.opt.draw_comic": "三人の教官の面白い漫画を描く",
-  "ui.academy.school_event.school_rnd_32.opt.write_promise": "自分の次の計画を書き記す"
+  "ui.academy.school_event.school_rnd_32.opt.write_promise": "自分の次の計画を書き記す",
+  "ui.academy.help.event.title": "季節行事説明",
+  "ui.academy.help.event.body": "季節ごとの行事。3つの選択肢に効果の絵と数値が出ます。選ぶと即確定、確認はありません。上矢印は上昇、下矢印は減少。"
 }

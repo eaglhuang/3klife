@@ -11,6 +11,7 @@
  * - 聲望列沒有可顯示內容時整列隱藏（回傳 null）。
  */
 import type { BattleVictoryResultConfig, VictoryExpResult, VictoryRewards } from '../../core/systems/BattleVictoryRewards';
+import { CAREER_EP_MAX } from '../../core/systems/CareerEp';
 
 /** 翻譯函式（與 services().i18n.t 同形）；缺鍵時呼叫端自行處理 */
 export type VictoryTranslate = (key: string, params?: Record<string, string | number>) => string;
@@ -29,6 +30,10 @@ export interface VictoryPresentationContext {
     cityName?: string;
     /** 被擊敗勢力名稱（已翻譯）與實力變化量 */
     faction?: { name: string; delta: number };
+    /** 武將 id → 生平功業 EP（名冊唯一會存檔的成長值）；有傳時經驗列改顯示功業，不顯示沒有存檔的戰鬥等級 */
+    careerEp?: Readonly<Record<string, { before: number; after: number }>>;
+    /** 被倉庫上限截掉的貨幣 id，數量後面加「（已滿）」 */
+    capped?: ReadonlySet<string>;
 }
 
 export const VICTORY_EXP_VISIBLE_MAX = 4;
@@ -104,13 +109,23 @@ function buildExpCells(
     rewards: VictoryRewards,
     names: VictoryNameResolver,
     t: VictoryTranslate,
+    careerEp: VictoryPresentationContext['careerEp'],
 ): { cells: VictoryExpCellView[]; more: number } {
     const ranked = rewards.exp
         .map((exp, index) => ({ exp, index }))
         .sort((a, b) => (b.exp.gained - a.exp.gained) || (a.index - b.index))
         .map((entry) => entry.exp);
     const shown = ranked.slice(0, VICTORY_EXP_VISIBLE_MAX);
-    const cells = shown.map((exp): VictoryExpCellView => ({
+    const cells = shown.map((exp): VictoryExpCellView => careerEp?.[exp.generalId] ? {
+        generalId: exp.generalId,
+        name: names.general(exp.generalId),
+        levelText: t('ui.result.victory.exp.career', { n: careerEp[exp.generalId].after }),
+        gainText: t('ui.result.victory.exp.career_gain', { n: careerEp[exp.generalId].after - careerEp[exp.generalId].before }),
+        barRatio: Math.min(1, Math.max(0, careerEp[exp.generalId].after / CAREER_EP_MAX)),
+        mvpText: exp.mvp ? t('ui.result.victory.exp.mvp') : null,
+        levelUpText: null,
+        nearText: null,
+    } : {
         generalId: exp.generalId,
         name: names.general(exp.generalId),
         levelText: t('ui.result.victory.exp.level', { n: exp.levelAfter }),
@@ -123,7 +138,7 @@ function buildExpCells(
         nearText: exp.nearLevelUp && exp.expNeeded !== null
             ? t('ui.result.victory.exp.near', { need: exp.expNeeded })
             : null,
-    }));
+    });
     return { cells, more: Math.max(0, ranked.length - shown.length) };
 }
 
@@ -169,7 +184,7 @@ export function buildVictoryResultPresentation(
     context: VictoryPresentationContext = {},
 ): VictoryResultPresentation {
     const stars = rewards.stars;
-    const { cells: exp, more: expMore } = buildExpCells(rewards, names, t);
+    const { cells: exp, more: expMore } = buildExpCells(rewards, names, t, context.careerEp);
     const visibleLoot = rewards.loot.slice(0, config.loot.maxVisibleSlots);
     const overflow = rewards.lootOverflow;
 
@@ -187,7 +202,7 @@ export function buildVictoryResultPresentation(
                 itemId: drop.id,
                 name,
                 iconText: Array.from(name)[0] ?? '',
-                qtyText: `×${drop.qty}`,
+                qtyText: `×${drop.qty}${context.capped?.has(drop.id) ? t('ui.result.victory.loot.capped') : ''}`,
                 rarity: drop.rarity,
                 glow: drop.glow,
             };

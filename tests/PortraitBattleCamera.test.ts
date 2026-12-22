@@ -5,6 +5,8 @@ import {
   dragPortraitPan,
   portraitBattleBlocksRotate,
   portraitPanLimit,
+  battleCameraFovForAspect,
+  PORTRAIT_BATTLE_MAX_FOV_DEG,
 } from '../assets/scripts/battle/shared/PortraitBattleCamera';
 
 export function createPortraitBattleCameraSuite(): TestSuite {
@@ -38,6 +40,15 @@ export function createPortraitBattleCameraSuite(): TestSuite {
     assert.equals(-10, dragPortraitPan(0, 10, 1, 100));
     assert.equals(-100, dragPortraitPan(0, 500, 1, 100));
     assert.equals(100, dragPortraitPan(0, -500, 1, 100));
+  });
+
+  suite.test('橫式與無效長寬比維持原視角，直式加大且不超過上限', () => {
+    assert.equals(30, battleCameraFovForAspect(30, 16 / 9));
+    assert.equals(30, battleCameraFovForAspect(30, 1));
+    assert.equals(30, battleCameraFovForAspect(30, 0));
+    const w = battleCameraFovForAspect(30, 9 / 16);
+    assert.isTrue(w > 30 && w <= PORTRAIT_BATTLE_MAX_FOV_DEG);
+    assert.equals(PORTRAIT_BATTLE_MAX_FOV_DEG, battleCameraFovForAspect(30, 375 / 812));
   });
 
   return suite;

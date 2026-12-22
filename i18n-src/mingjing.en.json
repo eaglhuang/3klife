@@ -1,0 +1,6 @@
+{
+  "ui.mingjing.loading.title": "Mirror",
+  "ui.mingjing.loading.progress": "Loading {0}%",
+  "ui.mingjing.loading.tip_label": "Tip",
+  "ui.mingjing.loading.tip_default": "Check the lobby for today’s news."
+}

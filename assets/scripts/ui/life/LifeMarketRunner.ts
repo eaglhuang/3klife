@@ -122,6 +122,7 @@ export function runLifeMarketSlot(input: {
         treasuryGrain: economy.treasury.grain,
         params: TRADE_PARAMS,
         treasuryShare: WALLET.saleTreasuryShare,
+        taxRate: WALLET.marketTaxRate,
         priceDrift: { config: DRIFT, cityId: city.cityId },
         rng: createSeededRng(`market|${input.season}|${input.slotSeq}`),
     });

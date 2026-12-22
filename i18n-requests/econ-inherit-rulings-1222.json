@@ -1,0 +1,19 @@
+{
+  "task": "docs/econ-inherit-rulings-1222",
+  "requests": [
+    {
+      "key": "lineage.trait.unrefined.name",
+      "zhTW": "待琢磨",
+      "screen": "lineage",
+      "maxWidth": 4,
+      "note": "傳承子嗣的負向突變特性名稱（使用者 12/22 裁定：顯示為可克服的待琢磨，不隱藏）。標籤用。"
+    },
+    {
+      "key": "lineage.trait.unrefined.desc",
+      "zhTW": "天資尚未成形，經學府或道場磨練可補回。",
+      "screen": "lineage",
+      "maxWidth": 20,
+      "note": "待琢磨特性的說明，提示可透過學府／道場克服。tooltip 用，30 字內。"
+    }
+  ]
+}

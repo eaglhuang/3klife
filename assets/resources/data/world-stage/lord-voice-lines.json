@@ -1,0 +1,734 @@
+{
+  "version": 1,
+  "$note": "諸侯口吻短句。dedicated[勢力][kind]＝專屬句；generic[kind][軸或 any]＝個性通用句。key 與 i18n-requests/PROG-2-12648.json 對應；由 LordVoice.ts 選句。",
+  "dedicated": {
+    "wei": {
+      "war": {
+        "key": "lord_voice.d.wei.war",
+        "text": "兵貴神速，先下手者得天下。"
+      },
+      "alliance": {
+        "key": "lord_voice.d.wei.alliance",
+        "text": "結盟可以，先看你有何用處。"
+      },
+      "truce": {
+        "key": "lord_voice.d.wei.truce",
+        "text": "暫且罷兵，等我養足了再算。"
+      },
+      "summit": {
+        "key": "lord_voice.d.wei.summit",
+        "text": "會盟？不過是借酒探你底細。"
+      },
+      "gift": {
+        "key": "lord_voice.d.wei.gift",
+        "text": "禮我收下，人情你自己掂量。"
+      },
+      "trade": {
+        "key": "lord_voice.d.wei.trade",
+        "text": "有利可圖才換，無用之物免談。"
+      }
+    },
+    "shu": {
+      "war": {
+        "key": "lord_voice.d.shu.war",
+        "text": "不得已而用兵，願少傷百姓。"
+      },
+      "alliance": {
+        "key": "lord_voice.d.shu.alliance",
+        "text": "同心協力，匡扶漢室，備願與君共進退。"
+      },
+      "truce": {
+        "key": "lord_voice.d.shu.truce",
+        "text": "能不戰便不戰，百姓已苦。"
+      },
+      "summit": {
+        "key": "lord_voice.d.shu.summit",
+        "text": "備願開誠相見，坐下慢慢談。"
+      },
+      "gift": {
+        "key": "lord_voice.d.shu.gift",
+        "text": "厚意心領，他日必當相報。"
+      },
+      "trade": {
+        "key": "lord_voice.d.shu.trade",
+        "text": "有無相通，兩家都好過日子。"
+      }
+    },
+    "wu": {
+      "war": {
+        "key": "lord_voice.d.wu.war",
+        "text": "江東子弟不輕出，出則求勝。"
+      },
+      "alliance": {
+        "key": "lord_voice.d.wu.alliance",
+        "text": "唇齒相依，合則兩利，孤應了。"
+      },
+      "truce": {
+        "key": "lord_voice.d.wu.truce",
+        "text": "能省刀兵錢糧，何樂不為。"
+      },
+      "summit": {
+        "key": "lord_voice.d.wu.summit",
+        "text": "設宴相會，利害當面算清。"
+      },
+      "gift": {
+        "key": "lord_voice.d.wu.gift",
+        "text": "禮重情重，孤記在帳上了。"
+      },
+      "trade": {
+        "key": "lord_voice.d.wu.trade",
+        "text": "買賣公道，兩邊都不吃虧。"
+      }
+    },
+    "lvbu": {
+      "war": {
+        "key": "lord_voice.d.lvbu.war",
+        "text": "誰擋我，我便戟下見真章！"
+      },
+      "alliance": {
+        "key": "lord_voice.d.lvbu.alliance",
+        "text": "好處給夠，我便與你同進退。"
+      },
+      "truce": {
+        "key": "lord_voice.d.lvbu.truce",
+        "text": "先停手，等我手癢再說。"
+      },
+      "summit": {
+        "key": "lord_voice.d.lvbu.summit",
+        "text": "酒肉備好沒有？少說廢話。"
+      },
+      "gift": {
+        "key": "lord_voice.d.lvbu.gift",
+        "text": "這份禮夠重，我記你一回。"
+      },
+      "trade": {
+        "key": "lord_voice.d.lvbu.trade",
+        "text": "價錢說得好聽，金子先拿來。"
+      }
+    },
+    "yuan": {
+      "war": {
+        "key": "lord_voice.d.yuan.war",
+        "text": "我兵多將廣，何懼之有！"
+      },
+      "alliance": {
+        "key": "lord_voice.d.yuan.alliance",
+        "text": "結盟也要講排場，才配得上門第。"
+      },
+      "truce": {
+        "key": "lord_voice.d.yuan.truce",
+        "text": "暫且罷兵，容我再議議。"
+      },
+      "summit": {
+        "key": "lord_voice.d.yuan.summit",
+        "text": "會盟要擺得體面，才不辱門第。"
+      },
+      "gift": {
+        "key": "lord_voice.d.yuan.gift",
+        "text": "禮倒也周到，我心中歡喜。"
+      },
+      "trade": {
+        "key": "lord_voice.d.yuan.trade",
+        "text": "做買賣有失體面，不如免了。"
+      }
+    },
+    "liuzhang": {
+      "war": {
+        "key": "lord_voice.d.liuzhang.war",
+        "text": "兵凶戰危，還是守住家門吧。"
+      },
+      "alliance": {
+        "key": "lord_voice.d.liuzhang.alliance",
+        "text": "結個盟也好，有人幫著守。"
+      },
+      "truce": {
+        "key": "lord_voice.d.liuzhang.truce",
+        "text": "休兵最好，我實在不想再打。"
+      },
+      "summit": {
+        "key": "lord_voice.d.liuzhang.summit",
+        "text": "會盟之事，容我與眾人商量。"
+      },
+      "gift": {
+        "key": "lord_voice.d.liuzhang.gift",
+        "text": "這禮太重，叫我如何是好。"
+      },
+      "trade": {
+        "key": "lord_voice.d.liuzhang.trade",
+        "text": "蜀中物產多，換些穩當的就好。"
+      }
+    },
+    "mateng": {
+      "war": {
+        "key": "lord_voice.d.mateng.war",
+        "text": "西涼兒郎不畏死，只問該不該。"
+      },
+      "alliance": {
+        "key": "lord_voice.d.mateng.alliance",
+        "text": "馬某一諾，至死不改。"
+      },
+      "truce": {
+        "key": "lord_voice.d.mateng.truce",
+        "text": "休戰可以，說了便要算數。"
+      },
+      "summit": {
+        "key": "lord_voice.d.mateng.summit",
+        "text": "有話直說，何必兜圈子。"
+      },
+      "gift": {
+        "key": "lord_voice.d.mateng.gift",
+        "text": "厚禮不敢當，酒倒可喝一碗。"
+      },
+      "trade": {
+        "key": "lord_voice.d.mateng.trade",
+        "text": "換馬換糧都成，講實在價錢。"
+      }
+    },
+    "nanman": {
+      "war": {
+        "key": "lord_voice.d.nanman.war",
+        "text": "山裡漢子，打了再說！"
+      },
+      "alliance": {
+        "key": "lord_voice.d.nanman.alliance",
+        "text": "喝了這碗酒，便是自家兄弟。"
+      },
+      "truce": {
+        "key": "lord_voice.d.nanman.truce",
+        "text": "打夠了，坐下喝兩碗。"
+      },
+      "summit": {
+        "key": "lord_voice.d.nanman.summit",
+        "text": "圍著火堆，咱們慢慢聊。"
+      },
+      "gift": {
+        "key": "lord_voice.d.nanman.gift",
+        "text": "好東西！孟獲記住你了。"
+      },
+      "trade": {
+        "key": "lord_voice.d.nanman.trade",
+        "text": "拿山貨換你的鹽布，公平。"
+      }
+    },
+    "dongzhuo": {
+      "war": {
+        "key": "lord_voice.d.dongzhuo.war",
+        "text": "敢不聽話？大軍開到你門前！"
+      },
+      "alliance": {
+        "key": "lord_voice.d.dongzhuo.alliance",
+        "text": "跟著我，少不了你榮華富貴。"
+      },
+      "truce": {
+        "key": "lord_voice.d.dongzhuo.truce",
+        "text": "且慢動手，先擺宴再說。"
+      },
+      "summit": {
+        "key": "lord_voice.d.dongzhuo.summit",
+        "text": "備下酒宴歌舞，坐下吃喝。"
+      },
+      "gift": {
+        "key": "lord_voice.d.dongzhuo.gift",
+        "text": "這禮還算識相，本相國收了。"
+      },
+      "trade": {
+        "key": "lord_voice.d.dongzhuo.trade",
+        "text": "好貨先送進我府裡，價錢再說。"
+      }
+    },
+    "sunjian": {
+      "war": {
+        "key": "lord_voice.d.sunjian.war",
+        "text": "老夫身先士卒，眾將隨我衝！"
+      },
+      "alliance": {
+        "key": "lord_voice.d.sunjian.alliance",
+        "text": "孫某認你這朋友，刀山同上。"
+      },
+      "truce": {
+        "key": "lord_voice.d.sunjian.truce",
+        "text": "暫且收兵，傷好了再戰。"
+      },
+      "summit": {
+        "key": "lord_voice.d.sunjian.summit",
+        "text": "少說空話，要結盟便痛快些。"
+      },
+      "gift": {
+        "key": "lord_voice.d.sunjian.gift",
+        "text": "禮不必多，這份心意我領。"
+      },
+      "trade": {
+        "key": "lord_voice.d.sunjian.trade",
+        "text": "買賣我不懂，找別人去談。"
+      }
+    },
+    "liubiao": {
+      "war": {
+        "key": "lord_voice.d.liubiao.war",
+        "text": "荊州只求太平，不願輕啟戰端。"
+      },
+      "alliance": {
+        "key": "lord_voice.d.liubiao.alliance",
+        "text": "結盟自保，各守疆界便好。"
+      },
+      "truce": {
+        "key": "lord_voice.d.liubiao.truce",
+        "text": "罷兵最好，且喝茶談談。"
+      },
+      "summit": {
+        "key": "lord_voice.d.liubiao.summit",
+        "text": "請君共論經史，也論天下。"
+      },
+      "gift": {
+        "key": "lord_voice.d.liubiao.gift",
+        "text": "厚禮愧領，容我回敬一份。"
+      },
+      "trade": {
+        "key": "lord_voice.d.liubiao.trade",
+        "text": "荊襄糧米充足，換什麼都行。"
+      }
+    },
+    "gongsunzan": {
+      "war": {
+        "key": "lord_voice.d.gongsunzan.war",
+        "text": "白馬義從出陣，無人能擋！"
+      },
+      "alliance": {
+        "key": "lord_voice.d.gongsunzan.alliance",
+        "text": "肯與我並肩殺敵，便是朋友。"
+      },
+      "truce": {
+        "key": "lord_voice.d.gongsunzan.truce",
+        "text": "歇兵？等我白馬餵飽再說。"
+      },
+      "summit": {
+        "key": "lord_voice.d.gongsunzan.summit",
+        "text": "要談就快談，我坐不久。"
+      },
+      "gift": {
+        "key": "lord_voice.d.gongsunzan.gift",
+        "text": "禮我收了，可別當我好欺。"
+      },
+      "trade": {
+        "key": "lord_voice.d.gongsunzan.trade",
+        "text": "換馬換糧，不許以次充好。"
+      }
+    },
+    "taoqian": {
+      "war": {
+        "key": "lord_voice.d.taoqian.war",
+        "text": "老朽不願動兵，實在迫不得已。"
+      },
+      "alliance": {
+        "key": "lord_voice.d.taoqian.alliance",
+        "text": "老朽願結此盟，彼此照應。"
+      },
+      "truce": {
+        "key": "lord_voice.d.taoqian.truce",
+        "text": "罷兵最好，百姓也能喘口氣。"
+      },
+      "summit": {
+        "key": "lord_voice.d.taoqian.summit",
+        "text": "請坐請坐，有話慢慢談。"
+      },
+      "gift": {
+        "key": "lord_voice.d.taoqian.gift",
+        "text": "厚禮實不敢當，老朽愧受了。"
+      },
+      "trade": {
+        "key": "lord_voice.d.taoqian.trade",
+        "text": "有來有往，兩家百姓都得利。"
+      }
+    },
+    "kongrong": {
+      "war": {
+        "key": "lord_voice.d.kongrong.war",
+        "text": "以禮不能服者，方不得已用兵。"
+      },
+      "alliance": {
+        "key": "lord_voice.d.kongrong.alliance",
+        "text": "同守名節，共扶朝廷，融願結盟。"
+      },
+      "truce": {
+        "key": "lord_voice.d.kongrong.truce",
+        "text": "止戈為武，願與君罷兵言和。"
+      },
+      "summit": {
+        "key": "lord_voice.d.kongrong.summit",
+        "text": "備下清茶，與君論論禮義。"
+      },
+      "gift": {
+        "key": "lord_voice.d.kongrong.gift",
+        "text": "君子之交，何勞厚禮相贈。"
+      },
+      "trade": {
+        "key": "lord_voice.d.kongrong.trade",
+        "text": "以物易物，重在你情我願。"
+      }
+    }
+  },
+  "generic": {
+    "war": {
+      "aggression": {
+        "key": "lord_voice.g.war.aggression",
+        "text": "手癢多時，這仗打定了！"
+      },
+      "ambition": {
+        "key": "lord_voice.g.war.ambition",
+        "text": "想要天下，就得先出兵。"
+      },
+      "greed": {
+        "key": "lord_voice.g.war.greed",
+        "text": "打下他的地盤，錢糧都歸我。"
+      },
+      "honor": {
+        "key": "lord_voice.g.war.honor",
+        "text": "他背信在先，我才出兵。"
+      },
+      "cunning": {
+        "key": "lord_voice.g.war.cunning",
+        "text": "先設圈套，等他自己上鉤。"
+      },
+      "charm": {
+        "key": "lord_voice.g.war.charm",
+        "text": "出兵也要旌旗鮮明，威風凜凜。"
+      },
+      "caution": {
+        "key": "lord_voice.g.war.caution",
+        "text": "先看清虛實，不可貿然出兵。"
+      }
+    },
+    "alliance": {
+      "aggression": {
+        "key": "lord_voice.g.alliance.aggression",
+        "text": "有人並肩殺敵，倒也痛快。"
+      },
+      "ambition": {
+        "key": "lord_voice.g.alliance.ambition",
+        "text": "先結此盟，日後再圖大事。"
+      },
+      "greed": {
+        "key": "lord_voice.g.alliance.greed",
+        "text": "結盟有利可圖，我便答應。"
+      },
+      "honor": {
+        "key": "lord_voice.g.alliance.honor",
+        "text": "一言為定，絕不背盟。"
+      },
+      "cunning": {
+        "key": "lord_voice.g.alliance.cunning",
+        "text": "結盟只是權宜，各懷心思罷了。"
+      },
+      "charm": {
+        "key": "lord_voice.g.alliance.charm",
+        "text": "好說好說，幾杯酒下去便成。"
+      },
+      "caution": {
+        "key": "lord_voice.g.alliance.caution",
+        "text": "結盟總比單打獨鬥安穩。"
+      }
+    },
+    "truce": {
+      "aggression": {
+        "key": "lord_voice.g.truce.aggression",
+        "text": "暫且歇手，下回再分高下。"
+      },
+      "ambition": {
+        "key": "lord_voice.g.truce.ambition",
+        "text": "先罷兵，等我兵強馬壯。"
+      },
+      "greed": {
+        "key": "lord_voice.g.truce.greed",
+        "text": "打下去太費錢糧，不如罷了。"
+      },
+      "honor": {
+        "key": "lord_voice.g.truce.honor",
+        "text": "既已言和，便不再相攻。"
+      },
+      "cunning": {
+        "key": "lord_voice.g.truce.cunning",
+        "text": "停戰是計，且看他怎麼出牌。"
+      },
+      "charm": {
+        "key": "lord_voice.g.truce.charm",
+        "text": "化干戈為玉帛，豈不體面。"
+      },
+      "caution": {
+        "key": "lord_voice.g.truce.caution",
+        "text": "休兵息戰，各自安穩最好。"
+      }
+    },
+    "summit": {
+      "aggression": {
+        "key": "lord_voice.g.summit.aggression",
+        "text": "三言兩語談妥，談不攏便開打。"
+      },
+      "ambition": {
+        "key": "lord_voice.g.summit.ambition",
+        "text": "會盟是階梯，我要站得更高。"
+      },
+      "greed": {
+        "key": "lord_voice.g.summit.greed",
+        "text": "會盟能得什麼好處，先說來聽。"
+      },
+      "honor": {
+        "key": "lord_voice.g.summit.honor",
+        "text": "當面立約，便是一世承諾。"
+      },
+      "cunning": {
+        "key": "lord_voice.g.summit.cunning",
+        "text": "席上多聽少說，探他虛實。"
+      },
+      "charm": {
+        "key": "lord_voice.g.summit.charm",
+        "text": "筵席要擺得風光，賓主盡歡。"
+      },
+      "caution": {
+        "key": "lord_voice.g.summit.caution",
+        "text": "會盟之地，須先查個清楚。"
+      }
+    },
+    "gift": {
+      "aggression": {
+        "key": "lord_voice.g.gift.aggression",
+        "text": "好，這份心意我收下。"
+      },
+      "ambition": {
+        "key": "lord_voice.g.gift.ambition",
+        "text": "收你這份禮，日後要用你。"
+      },
+      "greed": {
+        "key": "lord_voice.g.gift.greed",
+        "text": "好東西，儘管多送幾份來。"
+      },
+      "honor": {
+        "key": "lord_voice.g.gift.honor",
+        "text": "受人之禮，必當回報。"
+      },
+      "cunning": {
+        "key": "lord_voice.g.gift.cunning",
+        "text": "無事獻殷勤，看你想要什麼。"
+      },
+      "charm": {
+        "key": "lord_voice.g.gift.charm",
+        "text": "這禮甚合我意，多謝多謝。"
+      },
+      "caution": {
+        "key": "lord_voice.g.gift.caution",
+        "text": "先收著，且看你有何用意。"
+      }
+    },
+    "trade": {
+      "aggression": {
+        "key": "lord_voice.g.trade.aggression",
+        "text": "換糧換馬都行，別囉嗦。"
+      },
+      "ambition": {
+        "key": "lord_voice.g.trade.ambition",
+        "text": "做買賣為了養兵，將來有用。"
+      },
+      "greed": {
+        "key": "lord_voice.g.trade.greed",
+        "text": "價錢好說，利要多分我些。"
+      },
+      "honor": {
+        "key": "lord_voice.g.trade.honor",
+        "text": "買賣講信用，童叟無欺。"
+      },
+      "cunning": {
+        "key": "lord_voice.g.trade.cunning",
+        "text": "這筆買賣，我早算過了。"
+      },
+      "charm": {
+        "key": "lord_voice.g.trade.charm",
+        "text": "精美貨色，才配得上我。"
+      },
+      "caution": {
+        "key": "lord_voice.g.trade.caution",
+        "text": "小筆交易先試試，穩妥為上。"
+      }
+    },
+    "victory": {
+      "any": {
+        "key": "lord_voice.g.victory.any",
+        "text": "此戰得勝，全靠將士用命。"
+      },
+      "aggression": {
+        "key": "lord_voice.g.victory.aggression",
+        "text": "乘勝追擊，不給他喘息！"
+      },
+      "caution": {
+        "key": "lord_voice.g.victory.caution",
+        "text": "勝而不驕，且先收攏兵馬。"
+      }
+    },
+    "defeat": {
+      "any": {
+        "key": "lord_voice.g.defeat.any",
+        "text": "一時失利，來日再戰。"
+      },
+      "aggression": {
+        "key": "lord_voice.g.defeat.aggression",
+        "text": "敗了？再點兵，再殺回去！"
+      },
+      "honor": {
+        "key": "lord_voice.g.defeat.honor",
+        "text": "兵敗是我之過，不推給旁人。"
+      }
+    },
+    "marriage": {
+      "any": {
+        "key": "lord_voice.g.marriage.any",
+        "text": "兩家結親，從此如一家人。"
+      },
+      "ambition": {
+        "key": "lord_voice.g.marriage.ambition",
+        "text": "聯姻是為了拉攏，也是借力。"
+      },
+      "honor": {
+        "key": "lord_voice.g.marriage.honor",
+        "text": "既許婚約，必不相負。"
+      }
+    },
+    "diplomacy": {
+      "any": {
+        "key": "lord_voice.g.diplomacy.any",
+        "text": "遣使通好，總比動刀兵強。"
+      },
+      "cunning": {
+        "key": "lord_voice.g.diplomacy.cunning",
+        "text": "派使者去，順便打探虛實。"
+      },
+      "charm": {
+        "key": "lord_voice.g.diplomacy.charm",
+        "text": "使節備了薄禮，禮數周到。"
+      }
+    },
+    "scheme": {
+      "any": {
+        "key": "lord_voice.g.scheme.any",
+        "text": "暗中布置，不可讓人知曉。"
+      },
+      "cunning": {
+        "key": "lord_voice.g.scheme.cunning",
+        "text": "此計環環相扣，他逃不掉。"
+      },
+      "honor": {
+        "key": "lord_voice.g.scheme.honor",
+        "text": "暗中使計，非我所願。"
+      }
+    },
+    "intel": {
+      "any": {
+        "key": "lord_voice.g.intel.any",
+        "text": "派人探聽消息，知己知彼。"
+      },
+      "cunning": {
+        "key": "lord_voice.g.intel.cunning",
+        "text": "耳目遍佈四方，無事能瞞我。"
+      },
+      "caution": {
+        "key": "lord_voice.g.intel.caution",
+        "text": "多探幾回，確認無誤再動。"
+      }
+    },
+    "assassination": {
+      "any": {
+        "key": "lord_voice.g.assassination.any",
+        "text": "暗殺之事，只能悄悄辦。"
+      },
+      "aggression": {
+        "key": "lord_voice.g.assassination.aggression",
+        "text": "派刺客去，免得他礙事。"
+      },
+      "honor": {
+        "key": "lord_voice.g.assassination.honor",
+        "text": "暗箭傷人，我不屑為。"
+      }
+    },
+    "beauty_show": {
+      "any": {
+        "key": "lord_voice.g.beauty_show.any",
+        "text": "擺開歌舞，請賓客共賞。"
+      },
+      "charm": {
+        "key": "lord_voice.g.beauty_show.charm",
+        "text": "美人如雲，這場盛會要最體面！"
+      },
+      "greed": {
+        "key": "lord_voice.g.beauty_show.greed",
+        "text": "這盛會花錢不少，也要賺得回。"
+      }
+    },
+    "disaster": {
+      "any": {
+        "key": "lord_voice.g.disaster.any",
+        "text": "天降災禍，先賑濟百姓。"
+      },
+      "caution": {
+        "key": "lord_voice.g.disaster.caution",
+        "text": "災後先查倉廩，再作打算。"
+      },
+      "honor": {
+        "key": "lord_voice.g.disaster.honor",
+        "text": "災情由我擔著，不讓百姓受苦。"
+      }
+    },
+    "unrest": {
+      "any": {
+        "key": "lord_voice.g.unrest.any",
+        "text": "境內不安，須設法安撫。"
+      },
+      "aggression": {
+        "key": "lord_voice.g.unrest.aggression",
+        "text": "亂民作亂，派兵鎮壓便是。"
+      },
+      "honor": {
+        "key": "lord_voice.g.unrest.honor",
+        "text": "民怨由我而起，我來安撫。"
+      }
+    },
+    "barbarian": {
+      "any": {
+        "key": "lord_voice.g.barbarian.any",
+        "text": "邊境外族來犯，不可輕忽。"
+      },
+      "aggression": {
+        "key": "lord_voice.g.barbarian.aggression",
+        "text": "外族敢來？正好迎頭痛擊。"
+      },
+      "charm": {
+        "key": "lord_voice.g.barbarian.charm",
+        "text": "外族來朝，以禮相待便好。"
+      }
+    },
+    "domestic": {
+      "any": {
+        "key": "lord_voice.g.domestic.any",
+        "text": "先把家裡的事辦妥。"
+      },
+      "caution": {
+        "key": "lord_voice.g.domestic.caution",
+        "text": "屯糧修城，穩紮穩打。"
+      },
+      "greed": {
+        "key": "lord_voice.g.domestic.greed",
+        "text": "開源節流，庫房要充實。"
+      }
+    },
+    "defection": {
+      "any": {
+        "key": "lord_voice.g.defection.any",
+        "text": "人心向背，原也不稀奇。"
+      },
+      "ambition": {
+        "key": "lord_voice.g.defection.ambition",
+        "text": "城池來歸，正好壯大我軍。"
+      },
+      "honor": {
+        "key": "lord_voice.g.defection.honor",
+        "text": "背主求榮之人，我不輕信。"
+      }
+    }
+  }
+}

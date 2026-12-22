@@ -10,6 +10,8 @@ import reactionData from '../../../resources/data/life-pickplace-scene-reactions
 import { baseAffinity } from './LifeFactors';
 import { DEFAULT_LIFE_ENERGY, energyLevel, isRestScene } from './LifeEnergy';
 import type { LifeEnergyConfig } from './LifeEnergy';
+import { effectiveChronotype } from './GeneralPrefsWire';
+import type { GeneralPrefsTable } from './GeneralPrefs';
 import type { LifeSceneDef, ResolvedLifeProfile } from './types';
 
 export type PickPlaceKind = 'love' | 'neutral' | 'hate' | 'closed' | 'full' | 'tooTired';
@@ -43,6 +45,8 @@ export interface PickPlaceInput {
     occupants: number;
     /** 武將精力（沒給＝不看疲勞） */
     energy?: number;
+    /** 武將喜好表：作息（晚出）與挑場所同一套判斷（effectiveChronotype）；沒給＝照 life-profile */
+    prefs?: GeneralPrefsTable | null;
     /** 性格代號（Brave／Loyal 有台詞變體），沒給＝無變體 */
     trait?: string;
 }
@@ -90,7 +94,7 @@ export function resolvePickPlace(
     input: PickPlaceInput, cfg: PickPlaceConfig = DEFAULT_PICKPLACE, energyCfg: LifeEnergyConfig = DEFAULT_LIFE_ENERGY,
 ): PickPlaceResult {
     const raw = baseAffinity(input.profile, input.scene);
-    if (!sceneIsOpen(input.scene, input.slot, input.profile.chronotype === 'night')) return build(cfg, 'closed', raw, input, 'pickDrag');
+    if (!sceneIsOpen(input.scene, input.slot, effectiveChronotype(input.prefs, input.profile.generalId, input.profile.chronotype) === 'night')) return build(cfg, 'closed', raw, input, 'pickDrag');
     if (input.occupants >= input.scene.capacity) return build(cfg, 'full', raw, input, 'pickDrag');
 
     const rest = isRestScene(energyCfg, input.scene);

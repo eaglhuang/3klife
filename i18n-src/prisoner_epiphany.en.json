@@ -1,0 +1,8 @@
+{
+  "ui.epiphany.title": "Learn it for {0} Gold?",
+  "ui.epiphany.line1": "A freed captive taught you.",
+  "ui.epiphany.line2": "\"Learn\" spends Gold. You have {0}.",
+  "ui.epiphany.no": "Not yet",
+  "ui.epiphany.yes": "Learn",
+  "ui.epiphany.none": "No new insight. No charge."
+}

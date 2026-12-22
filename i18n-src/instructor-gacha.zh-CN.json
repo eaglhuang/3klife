@@ -1,0 +1,19 @@
+{
+  "instructor.gacha.test.banner": "测试中・不会保存",
+  "instructor.gacha.confirm.title": "确认抽卡",
+  "instructor.gacha.confirm.changed": "内容已变，请重新确认",
+  "instructor.gacha.confirm.ticket": "教官券 ×{0}",
+  "instructor.gacha.confirm.jade": "灵玉 ×{0}",
+  "instructor.gacha.confirm.ok": "确定",
+  "instructor.gacha.confirm.cancel": "取消",
+  "instructor.gacha.pity.progress": "再 {0} 抽必出 SSR",
+  "instructor.gacha.short.title": "灵玉不足",
+  "instructor.gacha.short.by": "还差 {0} 灵玉",
+  "instructor.gacha.short.close": "知道了",
+  "instructor.gacha.result.new": "新",
+  "instructor.gacha.result.star": "★{0}→★{1}",
+  "instructor.gacha.result.shard": "满星 碎片+{0}",
+  "instructor.gacha.result.pity": "天井",
+  "instructor.gacha.result.fail": "抽卡失败，请再按一次（不会重复扣款）",
+  "instructor.gacha.result.summary": "碎片 +{0}"
+}

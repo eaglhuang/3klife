@@ -344,6 +344,14 @@ export class ResultPopupComposite extends CompositePanel {
         this._victoryView = view;
     }
 
+    /** 入帳完成後改用實際入帳值（倉庫滿會被截）；窗已開就原地更新文字，沒開就等 showResult 用 */
+    public updateVictoryView(view: VictoryResultPresentation): void {
+        if (this._victoryView === null) return;
+        this._victoryView = view;
+        this._newPage?.updateRewards(view);
+        if (this._visible && this._victoryPanel?.node.active) this._showVictoryPanel(view);
+    }
+
     /** 勝利版面顯示時收起舊結算卡（保留暗幕 Overlay）；舊版路徑整包還原。 */
     private _setClassicVisible(classic: boolean): void {
         for (const child of this.node.children) {
@@ -433,9 +441,12 @@ export class ResultPopupComposite extends CompositePanel {
         // 頭像跟掛載同時開始載；結算窗開出來時還沒載好就先藏著（PROG-2-9427）
         // 阿米敗戰小教學卡目前只畫在舊結算卡上：有卡就先走舊畫面，新頁上的卡位待設計圖後再接（#4796 派工 12:50）
         if (BATTLE_RESULT_SWITCH.enabled && this._amiCard === null && peekOrientation() === 'portrait') {
+            const lookup = (key: string, ...args: string[]): string => services().i18n?.t(key, ...args) ?? key;
             const input = battleResultInputOf({
+                lookup,
                 show: { result, generalId, retreated, cause },
-                verdict: desc,
+                // 只傳已知的說明（援兵、結束原因）；沒有就空，由 wire 依結束原因挑主因或換中性句，不用「突破防線」等預設句
+                verdict: relief?.summary ?? causeDesc ?? '',
                 nextStep: this._nextStepText,
                 victory: this._victoryView,
                 highlights: this._highlights,
@@ -444,7 +455,7 @@ export class ResultPopupComposite extends CompositePanel {
             this._newPage ??= new BattleResultPage(this.node, {
                 onRetry: () => this._onClickReplay(),
                 onLobby: () => this._onClickBack(),
-            });
+            }, lookup);
             this._newPage.open(input);
             return;
         }

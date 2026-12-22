@@ -23,6 +23,8 @@ export const BOOST_BONUS = 0.25;
 export const KEY_CARD_RATE = 0.5;
 
 export interface OutingActor {
+    /** 名冊武將 id；盲盒的武將經驗要記到這位身上（沒有就不入帳） */
+    id?: string;
     name: string;
     personality: OutingPersonality;
     /** 豪勇局看 str/lea，商路局看 cha/int */

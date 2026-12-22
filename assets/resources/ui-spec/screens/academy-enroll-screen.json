@@ -5,6 +5,7 @@
   "layer": "Popup",
   "bundle": "lobby_ui",
   "layout": "academy-enroll-main",
+  "layoutPortrait": "academy-enroll-main.portrait",
   "skin": "nurture-flow-default",
   "validation": {
     "devices": [

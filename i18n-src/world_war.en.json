@@ -1,0 +1,6 @@
+{
+  "ui.worldWar.summary.base": "{0} battles this season: {1} vs {2}. Total troops lost: {3}.",
+  "ui.worldWar.summary.withGrain": "{0} battles this season: {1} vs {2}. Troops lost: {3}. {1} also seized {4} grain.",
+  "ui.worldWar.summary.noLoss": "{0} battles this season: {1} and {2} probed each other. No losses.",
+  "ui.worldWar.playerName": "My Lord"
+}

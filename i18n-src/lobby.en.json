@@ -1,0 +1,5 @@
+{
+  "ui.save_load_timeout.title": "Save Load Timed Out",
+  "ui.save_load_timeout.body": "Loading is slow; browser storage may be stuck. Tap Retry.",
+  "ui.save_load_timeout.retry": "Retry"
+}

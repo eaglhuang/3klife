@@ -5,7 +5,8 @@ import { IDeployRuntimeLike } from '../../shared/interfaces/IBattleUIComponents'
 // 所有函數僅依賴傳入的 Cocos Node 參數，不持有 BattleScene 實例引用。
 // Unity 對照：BattleCameraSetup + BattleSceneInitializer 靜態工具類別
 
-import { Camera, Layers, Node, UITransform, Sprite, Button, Label, Color, JsonAsset, Rect, Vec3, resources } from "cc";
+import { Camera, Layers, Node, UITransform, Sprite, Button, Label, Color, JsonAsset, Rect, Vec3, resources, view } from "cc";
+import { battleCameraFovForAspect } from "../shared/PortraitBattleCamera";
 
 import { BattleTactic, TroopType } from "../../core/config/Constants";
 import { SceneBackground } from "./SceneBackground";
@@ -46,6 +47,26 @@ export function troopName(type: TroopType): string {
  * @param sceneRoot  `this.node.scene!` — 場景根節點
  * @param canvas     `this.getCanvasNode()` — Canvas 節點（可為 null）
  */
+const BATTLE_BASE_FOV_DEG = 30;
+
+/** 直式視窗加大垂直 FOV（橫式不變），見 battleCameraFovForAspect */
+function applyPortraitAwareFov(cam: Camera): void {
+  const vis = view.getVisibleSize();
+  if (!(vis.width > 0) || !(vis.height > 0)) return;
+  cam.fov = battleCameraFovForAspect(BATTLE_BASE_FOV_DEG, vis.width / vis.height);
+}
+
+let fovResizeHandler: (() => void) | null = null;
+function bindFovToCanvasResize(cam: Camera): void {
+  if (fovResizeHandler) view.off('canvas-resize', fovResizeHandler);
+  const handler = (): void => {
+    if (!cam.isValid) { view.off('canvas-resize', handler); if (fovResizeHandler === handler) fovResizeHandler = null; return; }
+    applyPortraitAwareFov(cam);
+  };
+  fovResizeHandler = handler;
+  view.on('canvas-resize', handler);
+}
+
 export function setupCameraForBoard(sceneRoot: Node, canvas: Node | null): void {
   // ── 尋找場景中預設的 Main Camera 來作為 3D 棋盤攝影機 ──────────────
   // 對照 Unity：直接調整預設的 Main Camera，不要再額外建新的 Camera 避免重複。
@@ -63,7 +84,9 @@ export function setupCameraForBoard(sceneRoot: Node, canvas: Node | null): void 
 
   // 透視投影，固定使用對齊示意圖後的相機參數
   cam.projection = Camera.ProjectionType.PERSPECTIVE;
-  cam.fov        = 30;
+  cam.fov        = BATTLE_BASE_FOV_DEG;
+  applyPortraitAwareFov(cam);
+  bindFovToCanvasResize(cam);
   cam.near       = 0.5;
   cam.far        = 500;
 
