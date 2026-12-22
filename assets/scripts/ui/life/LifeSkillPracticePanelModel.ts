@@ -373,3 +373,14 @@ export function practiceSkillIdOf(game: PracticeGameId | null, skillId?: string 
     if (game === 'smithing' || game === 'fishing') return game;
     return null;
 }
+
+/** 直式面板寬高比：橫式約 1.67，直式略高一點讓操作鈕好按，但不會把圖案拉長 */
+export const PORTRAIT_PANEL_ASPECT = 1.4;
+
+/** 練習面板在畫面內的位置（0～1 比例，左下角起算）：橫式維持原版面；直式放寬到近滿版，並依寬度決定高度 */
+export function practicePanelRect(viewW: number, viewH: number): { fx: number; fy: number; fw: number; fh: number } {
+    if (!(viewH > viewW)) return { fx: 0.2, fy: 0.18, fw: 0.6, fh: 0.64 };
+    const fw = 0.96;
+    const fh = Math.min(0.64, (viewW * fw) / PORTRAIT_PANEL_ASPECT / viewH);
+    return { fx: (1 - fw) / 2, fy: (1 - fh) / 2, fw, fh };
+}

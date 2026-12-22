@@ -33,7 +33,7 @@ import { services } from '../../../core/managers/ServiceLoader';
 import { goodOfSkill, grantPracticeProductViaApi } from '../../../core/economy/LifeProductStock';
 import {
     heatAt, HeatTune, isHot, isStrikeGame, newPracticeRound, packCommitRound, packToggleRound, pickHerbPracticeRound, pourPracticeRound,
-    practicePerformanceOf, remainingSec, setPracticeHolding, SMITH_HOT_MAX, SMITH_HOT_MIN, settlementProgress, practiceSkillIdOf,
+    practicePanelRect, practicePerformanceOf, remainingSec, setPracticeHolding, SMITH_HOT_MAX, SMITH_HOT_MIN, settlementProgress, practiceSkillIdOf,
     startPracticeRound, stopPourPracticeRound, tapPracticeRound, tickPracticeRound,
 } from '../LifeSkillPracticePanelModel';
 import type {
@@ -295,7 +295,9 @@ export class LifeSkillPracticePanel extends Component {
         this.place(scrim, 0, 0, 1, 1);
         scrim.on(Node.EventType.TOUCH_END, () => undefined);
         const panel = makeBox(this.node, 'Panel', C_PANEL);
-        this.place(panel, 0.2, 0.18, 0.6, 0.64);
+        const view = this.node.getComponent(UITransform)!;
+        const pr = practicePanelRect(view.width, view.height);
+        this.place(panel, pr.fx, pr.fy, pr.fw, pr.fh);
 
         this.bubbleBox = makeBox(panel, 'LineBubble', C_BUBBLE);
         this.bubbleLb = makeLabel(this.bubbleBox, 'Text', 24, C_BUBBLE_TEXT);

@@ -11,6 +11,7 @@ import {
     FISH_PROGRESS_PER_SEC, PRACTICE_DURATION_SEC, SMITH_HEAT_PERIOD_SEC,
     heatAt, isHot, newPracticeRound, practicePerformanceOf, setPracticeHolding, settlementProgress,
     SMITH_TUNE, startPracticeRound, tapPracticeRound, tickPracticeRound, practiceSkillIdOf,
+    PORTRAIT_PANEL_ASPECT, practicePanelRect,
 } from '../assets/scripts/ui/life/LifeSkillPracticePanelModel';
 import { DEFAULT_LIFE_SKILLS as LIFE_CFG, DEFAULT_LIFE_SKILLS_PROFILE as PROF, findLifeSkillDef, lifeSkillDefs } from '../assets/scripts/core/life/LifeSkills';
 import { parseLifeSkillPracticeConfig, resolvePractice } from '../assets/scripts/core/life/LifeSkillPracticeEngine';
@@ -143,6 +144,17 @@ export function createLifeSkillPracticePanelModelSuite(): TestSuite {
         const top = settlementProgress(LIFE_CFG, curve[curve.length - 1], curve);
         assert.equals(curve.length, top.level);
         assert.isTrue(top.maxed);
+    });
+
+    suite.test('練習面板版面：橫式不變；直式近滿版且不被拉長', () => {
+        const land = practicePanelRect(1920, 1080);
+        assert.isTrue(land.fx === 0.2 && land.fy === 0.18 && land.fw === 0.6 && land.fh === 0.64, '橫式維持原版面');
+        for (const [w, h] of [[1080, 1920], [1080, 2340], [768, 1024]]) {
+            const r = practicePanelRect(w, h);
+            const aspect = (r.fw * w) / (r.fh * h);
+            assert.isTrue(Math.abs(aspect - PORTRAIT_PANEL_ASPECT) < 0.01, `${w}x${h} 寬高比 ${aspect.toFixed(2)}`);
+            assert.isTrue(r.fw >= 0.9 && r.fx >= 0 && r.fy >= 0 && r.fx + r.fw <= 1 && r.fy + r.fh <= 1, `${w}x${h} 不出畫面`);
+        }
     });
 
     return suite;
