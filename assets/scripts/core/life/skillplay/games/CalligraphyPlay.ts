@@ -6,6 +6,7 @@
  * 三筆都穩且墨不斷算成功；兩筆穩算平手；其餘失敗。30 秒內沒寫完算失敗。
  * 專屬變化：每局字帖的三筆長度隨機，帶寬也隨機。
  */
+import tuning from '../../../../../resources/data/skill-play-calligraphy.json';
 import type { ArtPart, PlayControl, PlayView, PartState, PlayResult, SkillPlayDef, SkillPlayEntry, SkillPlayInstance } from '../SkillPlayTypes';
 import { clamp } from '../SkillPlayTypes';
 
@@ -51,9 +52,9 @@ class CalligraphyInstance implements SkillPlayInstance {
 
     constructor(rng: () => number) {
         for (let k = 0; k < STROKES; k++) {
-            const lo = 0.8 + rng() * 0.6;
+            const lo = tuning.bandStartMin + rng() * 0.6;
             this.lo.push(lo);
-            this.hi.push(lo + 0.5);
+            this.hi.push(lo + tuning.bandSec);
         }
     }
 
