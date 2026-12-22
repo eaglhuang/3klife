@@ -200,6 +200,17 @@ export class WorldMapEntry {
         return true;
     }
 
+    /**
+     * 整份換成季末世界目前的歸屬（只含和開局不同的城；PROG-2-12627）：重開遊戲、重進大廳、沒播演出時用。
+     * 只換顏色與持有者，不播插旗、不寫易主紀錄。
+     */
+    syncCityOwners(changed: Readonly<Record<string, string>>): void {
+        const ids = Object.keys(changed);
+        if (ids.length === Object.keys(this._cityForced).length && ids.every((c) => this._cityForced[c] === changed[c])) return;
+        this._cityForced = { ...changed };
+        this._applyMarks();
+    }
+
     /** 示範用：先把城池歸屬設成指定勢力（沒有大廳勢力圖時，失城易主才知道「從誰手上」）。 */
     seedCityOwner(cityId: string, nationId: string): void {
         this._cityForced = { ...this._cityForced, [cityId]: nationId };
