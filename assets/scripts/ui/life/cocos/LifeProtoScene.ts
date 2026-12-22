@@ -223,7 +223,7 @@ import streetPasserbyJson from '../../../../resources/data/street-passerby-backf
 const { ccclass } = _decorator;
 
 /** 本機偏好（首次提示的已看進度）；localStorage 不可用時回 null，提示照常顯示但不記錄 */
-function lifeHintStorage(): { getItem(key: string): string | null; setItem(key: string, value: string): void } | null {
+export function lifeHintStorage(): { getItem(key: string): string | null; setItem(key: string, value: string): void } | null {
     try {
         return sys.localStorage;
     } catch {
@@ -435,6 +435,7 @@ export class LifeProtoScene extends Component {
     private artNode!: Node;
     private artSprite!: Sprite;
     private artPath = '';
+    private artFrame: SpriteFrame | null = null;
     private artToken = 0;
     private actorLayer!: Node;
     private civilians: CivilianStreetLayer | null = null;
@@ -2299,7 +2300,7 @@ export class LifeProtoScene extends Component {
         // 沒有武將在場時，提示條說清楚這次是誰在練、經驗記給誰
         if (!present) this.showHintLine(stand ? this.t('life.practice.standIn', stand.name ?? stand.id) : this.t('life.practice.soloHint'));
         const levelBefore = services().session.lifeSkills.levels(generalId)[spot.skillId] ?? 0;
-        LifeSkillPracticePanel.open(this.node, this.t, () => this.onPracticeClosed(generalId, spot.skillId, levelBefore), { generalId, game: spot.game, skillId: spot.skillId });
+        LifeSkillPracticePanel.open(this.node, this.t, () => this.onPracticeClosed(generalId, spot.skillId, levelBefore), { generalId, game: spot.game, skillId: spot.skillId, storage: lifeHintStorage() });
     }
 
     /** 場景無人時代練的武將：名冊中第一位「沒死、沒被出征／傳承／學府等占用」的；都不行回 null（交給主角） */
@@ -2564,7 +2565,7 @@ export class LifeProtoScene extends Component {
         LifeCookingShopPanel.open(this.node, this.w, this.h, cfg, (k, fb) => this.tOrZh(k, fb), (result) => {
             if (!result) return;
             this.applyCookingReward(present?.id ?? null, generalId, cookingRewardOf(result, cfg));
-        }, () => this.groceryWalletPort().balance('gold'));
+        }, () => this.groceryWalletPort().balance('gold'), lifeHintStorage());
     }
 
     /** 烹飪獎勵入帳：金幣走錢包、心情走該武將狀態（夾在 ±50）、烹飪經驗走 applyLifeSkillPractice */
@@ -2667,7 +2668,7 @@ export class LifeProtoScene extends Component {
     private openSkillPractice(): void {
         if (this.node.getChildByName('LifeSkillPractice')) return;
         const generalId = this.pickStandInGeneral()?.id ?? PROTAGONIST_PRACTICE_ID;
-        LifeSkillPracticePanel.open(this.node, this.t, () => undefined, { generalId });
+        LifeSkillPracticePanel.open(this.node, this.t, () => undefined, { generalId, storage: lifeHintStorage() });
     }
 
     /** 市集掛單看板（唯讀）：節點現建，資料由面板重讀 market.list.query */
@@ -2826,6 +2827,7 @@ export class LifeProtoScene extends Component {
             size: () => ({ w: this.w, h: this.h }),
             tr: (key, fallback) => this.tr(key, fallback),
             t: this.t,
+            storage: lifeHintStorage(),
         });
         const onStreet = this.practiceSceneId === STREET_SCENE_ID && visit.phase !== 'searching';
         this.streetEncounter.setOnStreet(onStreet, this.absSeason(), this.slotSeq, encounterTimeOfDay(slotOfSeq(this.slotSeq) - 1));
@@ -3045,12 +3047,15 @@ export class LifeProtoScene extends Component {
         if (path === this.artPath) { this.setArtVisible(true); return; }
         resources.load(path, SpriteFrame, (err, frame) => {
             if (!this.isValid || token !== this.artToken) {
-                if (!err && frame) resources.release(path, SpriteFrame);
+                // 沒被採用：只在沒人持有時才釋放（別的畫面，例如城市地圖，可能還拿著同一張）
+                if (!err && frame) { frame.addRef(); frame.decRef(); }
                 return;
             }
             if (err || !frame) { this.clearSceneArt(); return; }
             this.releaseSceneArt();
             this.artPath = path;
+            frame.addRef(); // 自己借自己還；不再用 resources.release 強制銷毀，免得連城市地圖正在用的同一張一起放掉
+            this.artFrame = frame;
             this.artSprite.spriteFrame = frame;
             this.setArtVisible(true);
         });
@@ -3063,9 +3068,10 @@ export class LifeProtoScene extends Component {
 
     private releaseSceneArt(): void {
         if (!this.artPath) return;
-        resources.release(this.artPath, SpriteFrame);
         this.artPath = '';
         this.artSprite.spriteFrame = null;
+        this.artFrame?.decRef();
+        this.artFrame = null;
     }
 
     /** 底圖顯示時關掉佔位色塊的繪製（節點保留，點擊區域不變）；底圖隱藏時還原。 */

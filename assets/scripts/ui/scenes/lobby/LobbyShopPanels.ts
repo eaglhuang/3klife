@@ -9,6 +9,8 @@ import { ITEM_SHOP_OFFERS } from '../../../core/systems/ItemShopPricing';
 import type { UIScreenPreviewHost } from '../../components/UIScreenPreviewHost';
 import { applyFlowView } from '../../core/NurtureFlowViewApplier';
 import { ShopMainController } from '../../core/ShopMainController';
+import { ShopChooseController, SHOP_TABS, SHOP_TILE_SLOTS, type ShopChooseView } from '../../core/ShopChooseController';
+import { peekOrientation } from '../../core/OrientationManager';
 import type { ScreenButtonBinding } from './LobbyConstants';
 
 /** What the Shop panels need from the scene (implemented by LobbyScene). */
@@ -27,10 +29,15 @@ export interface LobbyShopContext {
 export class LobbyShopPanels {
     shopMainHost: UIScreenPreviewHost | null = null;
     private _shopMain: ShopMainController | null = null;
+    /** 直式才用的新商城（shop-choose-screen，掛在同一個 ShopMainHost 上）；橫式維持舊 shop-main-screen */
+    private _shopChoose: ShopChooseController | null = null;
+    /** ShopMain 這個 UI 要顯示的畫面 id；直式為 shop-choose-screen */
+    shopScreenId = 'shop-main-screen';
 
     constructor(private readonly ctx: LobbyShopContext) {}
 
     async mountShopMain(): Promise<void> {
+        if (peekOrientation() === 'portrait') { await this._mountShopChoose(); return; }
         this._shopMain = new ShopMainController({
             gems: () => this.ctx.gems(),
             owned: (itemId) => services().session.itemCount(itemId),
@@ -43,6 +50,29 @@ export class LobbyShopPanels {
         ]);
     }
 
+    private async _mountShopChoose(): Promise<void> {
+        const choose = new ShopChooseController({
+            gems: () => this.ctx.gems(),
+            owned: (itemId) => services().session.itemCount(itemId),
+            spendGems: (amount) => this.ctx.spendGems(amount),
+            grant: (itemId, quantity) => this.ctx.grantItem(itemId, quantity, 'SHOP'),
+            translate: (key, fallback) => { const text = services().i18n.t(key); return text && text !== key ? text : fallback; },
+        });
+        this._shopChoose = choose;
+        this.shopScreenId = 'shop-choose-screen';
+        const after = (): void => { this.refreshShopMain(); };
+        const bindings: ScreenButtonBinding[] = [
+            { buttonId: 'btnShopBack', handler: () => { choose.cancel(); this.ctx.returnToLobbyHall(); } },
+            { buttonId: 'btnShopBuy', handler: () => { choose.askBuy(); after(); } },
+            { buttonId: 'btnShopNo', handler: () => { choose.cancel(); after(); } },
+            { buttonId: 'btnShopYes', handler: () => { void choose.confirmBuy().then(() => { this.ctx.refreshWalletPreviewState(); after(); }); } },
+        ];
+        for (let i = 0; i < SHOP_TILE_SLOTS; i++) bindings.push({ buttonId: `btnShopTile${i}`, handler: () => { choose.select(i); after(); } });
+        SHOP_TABS.forEach((tab, i) => bindings.push({ buttonId: `btnShopTab${i}`, handler: () => { choose.selectTab(tab); after(); } }));
+        this.shopMainHost = await this.ctx.mountPreviewScreenHost('ShopMainHost', 'shop-choose-screen', bindings);
+        this.shopMainHost.onOrientationRebuilt = () => { after(); };
+    }
+
     private async onTapShopOffer(index: number): Promise<void> {
         await this._shopMain?.tapOffer(index);
         this.ctx.refreshWalletPreviewState();
@@ -51,10 +81,13 @@ export class LobbyShopPanels {
 
     openShopMain(): void {
         this._shopMain?.open();
+        this._shopChoose?.open();
     }
 
     refreshShopMain(): void {
         const binder = this.shopMainHost?.binder;
-        if (binder && this._shopMain) applyFlowView(binder, this._shopMain.getView());
+        if (!binder) return;
+        if (this._shopChoose) applyFlowView(binder, this._shopChoose.getView() as ShopChooseView);
+        else if (this._shopMain) applyFlowView(binder, this._shopMain.getView());
     }
 }

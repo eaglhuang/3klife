@@ -502,6 +502,83 @@
                 "id": "eventFoot",
                 "text": "",
                 "styleSlot": "academy.event.label.foot"
+              },
+              {
+                "type": "button",
+                "name": "AcademyEventHelpBtn",
+                "widget": {
+                  "left": "91%",
+                  "right": "1%",
+                  "top": "0%",
+                  "bottom": "90%"
+                },
+                "id": "eventHelpBtn",
+                "skinSlot": "academy.event.option.hit",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcademyEventHelpBtnLabel",
+                    "widget": {
+                      "left": "0%",
+                      "right": "0%",
+                      "top": "0%",
+                      "bottom": "0%"
+                    },
+                    "id": "eventHelpBtnLabel",
+                    "text": "?",
+                    "styleSlot": "academy.event.label.title"
+                  }
+                ]
+              },
+              {
+                "type": "container",
+                "name": "AcademyEventHelpPanel",
+                "widget": {
+                  "left": "18%",
+                  "right": "18%",
+                  "top": "22%",
+                  "bottom": "30%"
+                },
+                "id": "eventHelpPanel",
+                "children": [
+                  {
+                    "type": "panel",
+                    "name": "AcademyEventHelpPanelBg",
+                    "widget": {
+                      "left": "0%",
+                      "right": "0%",
+                      "top": "0%",
+                      "bottom": "0%"
+                    },
+                    "skinSlot": "academy.event.option.bg"
+                  },
+                  {
+                    "type": "label",
+                    "name": "AcademyEventHelpTitle",
+                    "widget": {
+                      "left": "5%",
+                      "right": "5%",
+                      "top": "6%",
+                      "bottom": "70%"
+                    },
+                    "id": "eventHelpTitle",
+                    "text": "",
+                    "styleSlot": "academy.event.label.title"
+                  },
+                  {
+                    "type": "label",
+                    "name": "AcademyEventHelpBody",
+                    "widget": {
+                      "left": "5%",
+                      "right": "5%",
+                      "top": "32%",
+                      "bottom": "8%"
+                    },
+                    "id": "eventHelpBody",
+                    "text": "",
+                    "styleSlot": "academy.event.label.effect"
+                  }
+                ]
               }
             ]
           }

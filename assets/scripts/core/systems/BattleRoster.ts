@@ -303,7 +303,10 @@ export interface SettleBattleRequest {
     seasonId?: string;
     /** 各出戰武將本場表現（擊殺 / 傷害 / 承傷 / 治療）；沒有的武將只記勝敗 */
     performance?: Readonly<Record<string, BattlePerformance>>;
-    /** 戰鬥結束時各武將的精力（已扣奧義成本）；有提供時以此為基準再扣 BATTLE_VITALITY_COST，沒有則用名冊值 */
+    /**
+     * 戰鬥結束時各武將的精力（已扣奧義成本）；出戰武將以此為基準再扣 BATTLE_VITALITY_COST，沒有則用名冊值。
+     * 不在 deployedIds 的武將（放過奧義的副將）只寫回這個值，不扣出戰消耗、不記戰績。
+     */
     vitalityAfterBattle?: Readonly<Record<string, number>>;
 }
 
@@ -317,7 +320,11 @@ export function settleBattle(roster: readonly GeneralConfig[], request: SettleBa
     const found = new Set<string>();
     const entries: BattleSettlementEntry[] = [];
     const next = roster.map((general) => {
-        if (!ids.has(general.id)) return { ...general };
+        if (!ids.has(general.id)) {
+            const left = request.vitalityAfterBattle?.[general.id];
+            if (left === undefined || isTrialMercenary(general)) return { ...general };
+            return { ...general, vitality: Math.max(0, Math.min(vitalityOf(general as BattleRosterGeneral), left)) };
+        }
         found.add(general.id);
         // 試用傭兵（MERC-06）：出戰不計精力、戰績、功勳，名冊原樣保留
         if (isTrialMercenary(general)) return { ...general };

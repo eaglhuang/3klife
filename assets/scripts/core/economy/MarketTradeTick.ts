@@ -53,6 +53,8 @@ export interface MarketTradeInput {
     params: TradeDecisionParams;
     /** 府庫分成比例（取自 EconomyWalletParams.saleTreasuryShare）。 */
     treasuryShare: number;
+    /** 市場交易稅率（取自 EconomyWalletParams.marketTaxRate）；省略視為 0。NPC 掛單不收稅。 */
+    taxRate?: number;
     /** 市場價格浮動（季節、近期賣出數）：注入後 NPC 掛單的單價每時段重算。 */
     priceDrift?: MarketPriceDrift;
     rng: () => number;
@@ -184,6 +186,7 @@ export function runMarketTradeSlot(input: MarketTradeInput): MarketTradeOutput {
             eventId: `market:${input.season}:${input.timestamp}:${buyIndex}`,
             timestamp: input.timestamp,
             treasuryShare: isNpc ? 1 : input.treasuryShare,
+            taxRate: isNpc ? 0 : input.taxRate,
         });
         if (!matched.ok) { report.rejected++; continue; }
         const applied = applyWalletDeltas(economy, matched.batch);

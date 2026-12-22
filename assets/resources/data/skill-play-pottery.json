@@ -1,0 +1,13 @@
+{
+  "pullPerSec": 0.14,
+  "nudge": 0.15,
+  "wobbleLimit": 0.3,
+  "collapseSec": 4,
+  "okSec": 1,
+  "drawSec": 2.5,
+  "driftBase": 0.15,
+  "driftVary": 0.1,
+  "driftGrow": 0.6,
+  "pullTilt": 0.35,
+  "bias": 0.25
+}

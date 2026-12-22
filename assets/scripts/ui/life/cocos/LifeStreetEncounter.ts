@@ -10,6 +10,7 @@ import { makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
 import { LifeTalkPage } from './LifeTalkPage';
 import type { TalkPageButton } from './LifeTalkPage';
 import { LifeSkillPracticePanel } from './LifeSkillPracticePanel';
+import type { HintStorage } from '../LifeFirstVisitHint';
 import type { PracticeGameId, PracticeResult } from '../../../core/life/LifeSkillPracticeEngine';
 import { declineEncounter, dismissMinor } from '../../../core/life/StreetEncounterRoller';
 import type { StreetEncounterData, StreetEncounterDef, StreetEncounterState } from '../../../core/life/StreetEncounterRoller';
@@ -35,6 +36,8 @@ export interface StreetEncounterHost {
     /** 缺譯時回傳 fallback */
     readonly tr: (key: string, fallback: string) => string;
     readonly t: (key: string, ...args: string[]) => string;
+    /** 說明卡「已看過」的本機偏好；沒傳就無法記住（說明卡仍會顯示） */
+    readonly storage?: HintStorage | null;
 }
 
 export class LifeStreetEncounter {
@@ -163,6 +166,7 @@ export class LifeStreetEncounter {
             generalId: PROTAGONIST_PRACTICE_ID,
             game,
             skillId,
+            storage: this.host.storage ?? null,
         }) as unknown as SettleHook;
         // 練習面板沒有對外回報成敗；在這個實例上接一層（面板檔案不動，tests 鎖住方法名）
         const settle = panel.settleWith.bind(panel);

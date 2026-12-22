@@ -2,5 +2,18 @@
   "world.map.seasonAuto.on": "Auto Show: On",
   "world.map.seasonAuto.off": "Auto Show: Off",
   "season_show.auto.label": "Season {0}",
-  "world.map.card.exiled": "Exiled lord here"
+  "world.map.card.exiled": "Exiled lord here",
+  "world.map.card.sub": "City Info",
+  "world.map.card.back": "Back",
+  "world.map.card.history": "Owner & Border Log",
+  "world.map.card.older": "{n} older not shown",
+  "world.map.card.ev.title": "3-Season Events",
+  "world.map.card.ev.player": "You",
+  "world.map.card.ev.captured": "{1} seized it from {2}",
+  "world.map.card.ev.defection": "Joined {1} (was {2})",
+  "world.map.card.ev.alliance": "{1} and {2} allied",
+  "world.map.card.ev.trade": "{1}-{2} trade pact",
+  "world.map.card.ev.gift": "{1} sent {2} gifts",
+  "world.map.card.ev.diplomacy": "{1}, {2} mend ties",
+  "world.map.card.ev.summit": "{1}-{2} summit"
 }

@@ -13,6 +13,7 @@ import { findSpot, isPreparing, jumpToSpot, navStart, resolveSpotAction } from '
 import { CITY_ZONES, fitMap, spotsInZone } from '../../../core/life/citymap/LifeCityZones';
 import type { CityMapData, CityNavState, CitySpot, CitySpotAction } from '../../../core/life/citymap/LifeCityMap';
 import { sceneArtPath } from '../../../core/life/LifeSceneArt';
+import { ArtRefKeeper } from '../ArtRefKeeper';
 import { fitLabel, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
 import type { Translate } from './LifePanelView';
 
@@ -58,6 +59,8 @@ export class LifeCityMapPanel extends Component {
     private artSprites: Sprite[] = [];
     private tipLabel: Label | null = null;
     private artToken = 0;
+    /** 自己借的場景圖：紙底與地圖留到關閉，景點圖只留目前和上一張（每張 1280x720 約 3.7 MB） */
+    private readonly artRefs = new ArtRefKeeper<SpriteFrame>(2);
 
     /** 以中心點定位（LifeUiKit 的節點錨點在左下角，placeBox 吃的是左下角座標）。 */
     private put(n: Node, cx: number, cy: number, w: number, h: number): void {
@@ -66,6 +69,7 @@ export class LifeCityMapPanel extends Component {
 
     protected onDestroy(): void {
         this.releaseArt();
+        this.artRefs.releaseAll();
     }
 
     /**
@@ -182,14 +186,14 @@ export class LifeCityMapPanel extends Component {
         const barH = h * (portrait ? 0.09 : 0.13);
         const paper = makeBox(this.content, 'Paper', C_PARCHMENT);
         this.put(paper, w / 2, h / 2, w, h);
-        this.loadArt(paper, 'life/scenes/city_map_paper/spriteFrame');
+        this.loadArt(paper, 'life/scenes/city_map_paper/spriteFrame', true);
         const cfg = portrait ? areasJson.portrait : areasJson.landscape;
         const size = fitMap(cfg.imageWidth, cfg.imageHeight, w, h - barH);
         const x0 = (w - size.w) / 2;
         const y0 = (h - barH - size.h) / 2;
         const art = makeBox(this.content, 'MapArt', C_PARCHMENT);
         this.put(art, w / 2, y0 + size.h / 2, size.w, size.h);
-        this.loadArt(art, `life/scenes/city_map_${portrait ? 'p' : 'l'}/spriteFrame`);
+        this.loadArt(art, `life/scenes/city_map_${portrait ? 'p' : 'l'}/spriteFrame`, true);
 
         const plateH = Math.max(32, Math.min(size.w, size.h) * 0.06);
         for (const z of cfg.areas) {
@@ -280,12 +284,13 @@ export class LifeCityMapPanel extends Component {
     }
 
     /** 場景圖存在就貼上，缺圖保留色塊占位；換頁時由 releaseArt 釋放。 */
-    private loadArt(box: Node, path: string | null): void {
+    private loadArt(box: Node, path: string | null, permanent = false): void {
         if (!path) return;
         const token = this.artToken; // 換頁才作廢；同一頁可以同時載多張
         resources.load(path, SpriteFrame, (err, frame) => {
             if (err || !frame) return;
-            if (!this.isValid || !box.isValid || token !== this.artToken) return;
+            if (!this.isValid || !box.isValid || token !== this.artToken) { this.artRefs.discard(frame); return; }
+            this.artRefs.adopt(path, frame, permanent);
             this.artPath = path;
             const sp = box.getComponent(Sprite);
             if (!sp) return;

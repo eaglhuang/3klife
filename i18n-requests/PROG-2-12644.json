@@ -1,0 +1,15 @@
+{
+  "task": "PROG-2-12644",
+  "requests": [
+    { "key": "season_show.parade.summary", "zhTW": "其餘諸侯：{list}", "screen": "season-show", "maxWidth": 24, "note": "季末清單一行摘要；list 為「交戰 3、結盟 1」" },
+    { "key": "season_show.parade.sum.war", "zhTW": "交戰", "screen": "season-show", "maxWidth": 4, "note": "摘要類別" },
+    { "key": "season_show.parade.sum.alliance", "zhTW": "結盟", "screen": "season-show", "maxWidth": 4, "note": "摘要類別（含結親）" },
+    { "key": "season_show.parade.sum.truce", "zhTW": "議和", "screen": "season-show", "maxWidth": 4, "note": "摘要類別" },
+    { "key": "season_show.parade.sum.trade", "zhTW": "通商", "screen": "season-show", "maxWidth": 4, "note": "摘要類別" },
+    { "key": "season_show.parade.sum.gift", "zhTW": "送禮", "screen": "season-show", "maxWidth": 4, "note": "摘要類別" },
+    { "key": "season_show.parade.sum.diplomacy", "zhTW": "往來", "screen": "season-show", "maxWidth": 4, "note": "摘要類別（使節、會盟）" },
+    { "key": "season_show.parade.sum.disaster", "zhTW": "災變", "screen": "season-show", "maxWidth": 4, "note": "摘要類別" },
+    { "key": "season_show.parade.sum.good", "zhTW": "喜事", "screen": "season-show", "maxWidth": 4, "note": "摘要類別" },
+    { "key": "season_show.parade.sum.other", "zhTW": "其他", "screen": "season-show", "maxWidth": 4, "note": "摘要類別" }
+  ]
+}

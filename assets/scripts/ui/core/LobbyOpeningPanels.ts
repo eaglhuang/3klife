@@ -13,6 +13,7 @@ import { OPENING_BEAUTY_POOL_ID, rollOpeningBeauty } from '../../core/systems/Op
 import { isYouthGeneral } from '../../core/services/StarterYouthService';
 import { applyFlowView } from './NurtureFlowViewApplier';
 import { services } from '../../core/managers/ServiceLoader';
+import { grantPlayerOriginGift } from './PlayerOriginOpening';
 import { loadRecruitLine, topRarityGeneralId } from '../../core/dialogue/RecruitLineSpeech';
 
 /** Scene supplies the existing Cocos host; tests need only these used capabilities. */
@@ -172,7 +173,7 @@ export class LobbyOpeningPanels {
         this._ports.bringToFront(host.node);
         if (host.binder) {
             const text = this._ports.openingLetterText?.() ?? { title: '', body: '' };
-            // 信裡寫「就按下：啟動宿命轉蛋」，按鈕字要跟信對得上；沒給 button 就維持版面原字
+            // 信裡寫「就按下：XXX」，按鈕字要跟信對得上（字由語系鍵 copy.letter.opening.button 決定，12/22 起改中性字，見 i18n-requests/newbie-opening-1222.json）；沒給 button 就維持版面原字
             host.binder.setTexts({ openingLetterTitle: text.title, openingLetterBody: text.body, ...(text.button ? { btnCloseOpeningLetterLabel: text.button } : {}) });
         }
     }
@@ -210,6 +211,8 @@ export class LobbyOpeningPanels {
             rollRound: this._ports.rollDestinyRound ? () => this._ports.rollDestinyRound!() : undefined,
             pickYouth: this._ports.pickStarterYouth ? options => this._ports.pickStarterYouth!(options) : undefined,
             onError: message => this._ports.showToast?.(message),
+            // 出身禮物：選出身那步只記 id，新局開好（被 startNewGame 洗過）之後才發，且每次開新局只發一次
+            onNewGame: () => grantPlayerOriginGift(session.playerOriginId),
             onStarted: async () => {
                 if (session.hasSaveService) await session.save();
                 const beautyId = this._destiny?.beautyId;

@@ -31,7 +31,7 @@ function stateWith(treasuryGold: number, personalGold: Record<string, number>): 
 export function createLifeSplitPovertySuite(): TestSuite {
     const suite = new TestSuite('LifeSplitPoverty (成交分帳入府庫＋清貧共苦 PROG-2-10849)');
 
-    suite.test('成交分帳：參數檔 80% 時府庫得八成、賣家得兩成，買方扣足，金總量守恆', () => {
+    suite.test('成交分帳：參數檔 5% 交易稅先扣（回收，不入帳）；其餘 95% 府庫八成、賣家兩成，買方扣足，金總量守恆（扣稅部分計為回收）', () => {
         const params = parseEconomyWalletParams(readJson('economy-wallet.provisional.json'));
         assert.equals(true, params !== null);
         if (!params) return;
@@ -41,12 +41,15 @@ export function createLifeSplitPovertySuite(): TestSuite {
         });
         assert.equals(true, result.ok);
         if (!result.ok) return;
-        assert.equals(80, result.treasuryPart);
-        assert.equals(20, result.sellerPart);
-        assert.equals(80, result.state.treasury.gold);
-        assert.equals(20, result.state.personalGold.seller);
+        // 算法：稅 = round(100 × 5%) = 5（回收，不入任何帳戶）；淨額 95 → 府庫 round(95 × 0.8) = 76，賣家 19
+        assert.equals(5, result.taxPart);
+        assert.equals(76, result.treasuryPart);
+        assert.equals(19, result.sellerPart);
+        assert.equals(76, result.state.treasury.gold);  // 府庫入帳 76＋稅 5，稅再由回收扣除
+        assert.equals(19, result.state.personalGold.seller);
         assert.equals(0, result.state.personalGold.buyer);
-        assert.equals(totalGold(before), totalGold(result.state));
+        // 守恆：買方付出的 100 = 府庫 76 + 賣家 19 + 回收稅 5
+        assert.equals(totalGold(before), totalGold(result.state) + result.taxPart);
         assert.equals(true, result.ledger.length >= 2);
     });
 
