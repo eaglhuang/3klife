@@ -9,10 +9,10 @@
 import type { Rect, StreetLayout } from './LifeStreetModel';
 import { LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP, PORTRAIT_WALK_BOTTOM, PORTRAIT_WALK_TOP } from './LifeStreetPortrait';
 
-/** 小人高度占畫面高的比例：站在走動帶最遠處／最近處 */
+/** 小人高度占畫面高的比例：站在走動帶最遠處／最近處（大街透視明顯，遠處約為近處的三分之一） */
 export const STREET_FIGURE_FRAC = {
-    landscape: { far: 0.13, near: 0.27 },
-    portrait: { far: 0.115, near: 0.2 },
+    landscape: { far: 0.1, near: 0.3 },
+    portrait: { far: 0.07, near: 0.2 },
 } as const;
 
 /** 沒有全身圖的路人不上街（灰圓圈拿掉）；等路人全身圖入庫再改 true */
@@ -54,11 +54,15 @@ export function spreadStreetPeople(people: readonly StreetPerson[], layout: Stre
     return out;
 }
 
-/** 點到誰：點在身體範圍內的人裡，挑站得最靠近鏡頭（畫面上蓋住別人）的那位 */
-export function pickFigureAt<T extends { x: number; y: number; h: number }>(px: number, py: number, figures: readonly T[]): T | null {
+/**
+ * 點到誰：點在身體範圍內的人裡，挑站得最靠近鏡頭（畫面上蓋住別人）的那位。
+ * minHalfW（選填，預設 0）＝左右點選半寬的下限，遠處小人太小時用來放寬點選；不傳行為不變。
+ */
+export function pickFigureAt<T extends { x: number; y: number; h: number }>(px: number, py: number, figures: readonly T[], minHalfW = 0): T | null {
     let best: T | null = null;
     for (const f of figures) {
-        if (Math.abs(px - f.x) > f.h * 0.36 || py < f.y - f.h * 0.06 || py > f.y + f.h * 1.05) continue;
+        const halfW = Math.max(f.h * 0.36, minHalfW);
+        if (Math.abs(px - f.x) > halfW || py < f.y - f.h * 0.06 || py > f.y + f.h * 1.05) continue;
         if (!best || f.y < best.y) best = f;
     }
     return best;

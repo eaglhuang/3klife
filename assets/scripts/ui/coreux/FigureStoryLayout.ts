@@ -170,11 +170,11 @@ export function figureStoryScreen(width: number, height: number, view: FigureSto
     const tagFit = fitOneLine(speaker?.name ?? '', tagW - 12, p ? 17 : 34, min);
     out.push({ k: 'text', text: tagFit.text, size: tagFit.size, bold: true, color: 'hi', align: 'center', valign: 'middle', x: tag.x + 6, y: tag.y + 2, w: tagW - 12, h: tagH - 4 });
     if (view.note) {
-        // 小字放在對話框裡面、邊線下方、名牌右側
+        // 小字放在對話框裡面、邊線下方、名牌同一列靠右（對方介面：名牌同一列靠右的小字）
         const nx = tag.x + tagW + 12;
         const nw = box.x + box.w - pad - nx;
         const nf = fitOneLine(view.note, nw, p ? 14 : 30, min);
-        out.push({ k: 'text', text: nf.text, size: nf.size, color: 'cream', valign: 'middle', x: nx, y: box.y + 4, w: nw, h: tagH / 2 });
+        out.push({ k: 'text', text: nf.text, size: nf.size, color: 'cream', align: 'right', valign: 'middle', x: nx, y: box.y + 4, w: nw, h: tagH / 2 });
     }
 
     const lineY = box.y + tagH / 2 + 10;

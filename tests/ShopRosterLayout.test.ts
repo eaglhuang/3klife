@@ -32,6 +32,7 @@ export function createShopRosterLayoutSuite(): TestSuite {
         const { items } = shopRosterScreen(390, 844, { ...BASE, rows: MANY });
         const more = items.some((i) => i.k === 'text' && /還有 \d+ 位/.test((i as { text: string }).text));
         assert.isTrue(more);
+        assert.isTrue(items.filter((i) => i.k === 'head').every((i) => (i as { square?: boolean }).square === true));
         const empty = shopRosterScreen(390, 844, { ...BASE, sub: '店裡沒人', rows: [], keeperLine: '店主：正在擦桌、換新茶葉' });
         assert.isTrue(empty.items.some((i) => i.k === 'text' && (i as { text: string }).text === '店主：正在擦桌、換新茶葉'));
         assert.isTrue(!empty.items.some((i) => i.k === 'button' && (i as { label?: string }).label === '離開' && (i as { name: string }).name !== 'BtnRosterLeave'));

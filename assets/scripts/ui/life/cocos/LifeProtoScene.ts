@@ -28,7 +28,9 @@ import bondingConfig from '../../../../resources/data/master/bonding-config.json
 import {
     clampPan, LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP, PAN_TAP_SLOP, PORTRAIT_STREET_ART, portraitStreetWidth, shopsOffRight, squeezeToWalkBand,
 } from '../LifeStreetPortrait';
-import { LifeTalkPage } from './LifeTalkPage';
+import { LifeStreetStory } from './LifeStreetStory';
+import bodyScaleJson from '../../../../resources/data/life-chibi-body-scale.json';
+import { chibiBodyFit, type ChibiBodyFile } from '../LifeChibiBodyScale';
 import { LifeStreetEncounter } from './LifeStreetEncounter';
 import { encounterTimeOfDay } from '../../../core/life/StreetEncounterPlay';
 import { GiftPickPanel } from '../../components/character-ds3/GiftPickPanel';
@@ -83,7 +85,7 @@ import { loadRecruitLine } from '../../../core/dialogue/RecruitLineSpeech';
 import { SLOT_REAL_SECONDS, absoluteLifeSeason, seasonOfQuarter, slotOfSeq } from '../../../core/life/LifeClock';
 import type { LifeData, LifeGeneralState, LifeSnapshot } from '../../../core/life/types';
 import { actorChatKey, pickPortraitPath } from '../LifeActorHead';
-import { pickFigureAt, spreadStreetPeople, STREET_PASSERBY_READY, streetFigureHeight } from '../LifeStreetFigure';
+import { pickFigureAt, spreadStreetPeople, STREET_FIGURE_FRAC, STREET_PASSERBY_READY, streetFigureHeight } from '../LifeStreetFigure';
 import { LifeVenueRosterRailView } from './LifeVenueRosterRailView';
 import { SceneRegistry } from '../SceneRegistry';
 import { SceneSwitchService } from '../SceneSwitchService';
@@ -250,6 +252,9 @@ const PASSERBY_TALK = passerbyTalkJson as PasserbyTalkConfig;
 const LIFE_NEW_STREET_CHAT = false;
 /** 新版「賓客互動」小窗接在喜酒入口前（預設關，PM 12/17） */
 const LIFE_NEW_WEDDING_GUEST = false;
+/** 大街上大頭照欄的上緣（佔畫面高）。數字是為了避開大街的雜貨鋪招牌，不是排版需要；店內不給，用預設 */
+const STREET_RAIL_TOP_PORTRAIT = 0.135;
+const STREET_RAIL_TOP_LANDSCAPE = 0.325;
 /** 開：施工中佔位板的場景上，練習熱點移到最上層，不被蓋板擋住（造紙、刻章等；預設關）。 */
 const PRACTICE_SPOT_ABOVE_PLACEHOLDER = false;
 /** 開：練習熱點改用該技能既有的 icon（life/skill-art/<skillId>），沒有圖的仍留色塊；12/20 PM 裁定打開。 */
@@ -499,7 +504,7 @@ export class LifeProtoScene extends Component {
     private practiceSceneId = '';
     private walletHud: WalletHud | null = null;
     private topBar: LifeStreetTopBar | null = null;
-    private talk: LifeTalkPage | null = null;
+    private talk: LifeStreetStory | null = null;
     /** 人際選單／結親／需求條控制器（PROG-2-12680） */
     private social: LifeStreetSocialHost | null = null;
     private marriagePage: LifeMarriagePage | null = null;
@@ -1302,32 +1307,50 @@ export class LifeProtoScene extends Component {
     private openTalk(a: Actor): void {
         this.closeTalk();
         const realId = this.realIdOfActor(a.id);
-        const file = realId.replace(/-/g, '_');
         const name = this.nameOf(a.id);
         if (LIFE_NEW_STREET_CHAT) { this.openStreetChat(a, name); return; }
-        const sceneId = this.practiceSceneId || STREET_SCENE_ID;
-        const place = this.t(sceneId === STREET_SCENE_ID ? 'life.sign.mkt_street' : `life.scene.${sceneId}`);
-        this.talk = new LifeTalkPage(this.node, this.w, this.h, {
-            texts: {
-                back: `‹ ${this.t(sceneId === STREET_SCENE_ID ? 'life.sign.mkt_street' : `life.scene.${sceneId}`)}`,
-                title: this.tr('life.talk.title', '和{0}說話', name),
-                subtitle: `${place}　${this.t(`life.panel.slot.${slotOfSeq(this.slotSeq) - 1}`)}`,
-                name,
-                bondLabel: this.tr('life.talk.bond', '交情'),
-            },
-            portraitPaths: [`sprites/generals/${file}_portrait/texture`, `sprites/generals/avatars/${file}_avatar/texture`],
-            bond: this.bondRatio(realId),
-            bondNote: this.courtshipNote(realId),
+        // 選項：閒聊、送禮、（交情夠才有）提親；離開另外給
+        const choices: Array<{ label: string; run: () => void }> = [
+            { label: this.tr('life.talk.chat', '閒聊'), run: () => this.talk?.setLine(this.nextChatLine(a)) },
+            { label: this.t('ui.gift.button'), run: () => this.openTalkGift(realId) },
+        ];
+        if (this.courtship(realId).status === 'ready') choices.push({ label: this.tr('life.marriage.propose', '提親'), run: () => this.openProposal(a, realId) });
+        // 人名單用大街上的武將；說話的人一定在裡面
+        const people = this.actors.some((x) => x.id === a.id) ? this.actors : [a, ...this.actors];
+        this.talk = new LifeStreetStory(this.node, {
+            bg: () => this.streetStoryBg(),
+            shopName: this.t('life.sign.mkt_street'),
+            people: people.map((x) => ({ id: x.id, headId: this.realIdOfActor(x.id), name: this.nameOf(x.id) })),
+            speakerId: a.id,
             line: this.nextChatLine(a),
-            onBack: () => this.closeTalk(),
-            buttons: [
-                { name: 'TalkChat', title: this.tr('life.talk.chat', '閒聊'), sub: this.tr('life.talk.chat_sub', '聊兩句'), primary: true, onTap: () => this.talk?.setLine(this.nextChatLine(a)) },
-                { name: 'TalkGift', title: this.t('ui.gift.button'), sub: this.tr('life.talk.gift_sub', '挑一樣東西當禮物'), onTap: () => this.openTalkGift(realId) },
-                ...(this.courtship(realId).status === 'ready'
-                    ? [{ name: 'TalkPropose', title: this.tr('life.marriage.propose', '提親'), sub: this.tr('life.marriage.propose_sub', '送一對玉佩'), onTap: () => this.openProposal(a, realId) }]
-                    : []),
-            ],
+            actions: choices.map((c) => c.label),
+            leaveLabel: this.tr('life.shop_roster.leave', '離開'),
+            noteOf: (ratio) => this.talkNote(realId, ratio),
+            bond: this.bondRatio(realId),
+            onAction: (action) => {
+                if (action === 'leave') { this.closeTalk(); return; }
+                if (action.startsWith('who:')) {
+                    const other = this.actors.find((x) => x.id === action.slice(4));
+                    if (other) this.openTalk(other);
+                    return;
+                }
+                choices[Number(action.replace('action:', ''))]?.run();
+            },
         });
+    }
+
+    /** 大街底圖：直式用直式街景，橫式用一般大街；路徑去掉 /spriteFrame（UxPainter 會自己補） */
+    private streetStoryBg(): string {
+        const path = this.isStreetPortrait() ? PORTRAIT_STREET_ART : (sceneArtPath(STREET_SCENE_ID) ?? '');
+        return path.replace(/\/spriteFrame$/, '');
+    }
+
+    /** 名牌旁的小字：交情數字，後面接提親提示（有的話） */
+    private talkNote(realId: string, ratio: number): string {
+        const parts = [`${this.tr('life.talk.bond', '交情')} ${Math.round(ratio * 100)}`];
+        const c = this.courtshipNote(realId);
+        if (c) parts.push(c);
+        return parts.join('　');
     }
 
     private courtship(realId: string): ReturnType<typeof courtshipStatus> {
@@ -1544,7 +1567,8 @@ export class LifeProtoScene extends Component {
             const f = new SpriteFrame();
             f.texture = tex;
             const aspect = tex.height > 0 ? tex.width / tex.height : 0.6;
-            a.view.setFullBody(f, aspect, this.layout.headH, this.bodyH(a));
+            a.view.setFullBody(f, aspect, this.layout.headH, this.bodyH(a), chibiBodyFit(bodyScaleJson as unknown as ChibiBodyFile, a.figure ?? ''));
+            a.view.motionRefH = this.motionRef();
             a.view.root.active = true;
             this.symbols.system.setHeadActivity(a.symId, a.activity);
         });
@@ -1584,7 +1608,15 @@ export class LifeProtoScene extends Component {
             id: a.id,
             name: this.nameOf(a.id),
             avatarPath: pickPortraitPath(this.realIdOfActor(a.id), (p) => resources.getInfoWithPath(p, Texture2D) !== null) ?? '',
-        })), { w: this.w, h: this.h, portrait: this.h > this.w }, (id) => this.onAvatarTap(id));
+        })), this.avatarRailView(inShop), (id) => this.onAvatarTap(id));
+    }
+
+    /** 頭像欄排版參數；大街要避開招牌，店內用預設 */
+    private avatarRailView(inShop: boolean): { w: number; h: number; portrait: boolean; topFrac?: number } {
+        const portrait = this.h > this.w;
+        const base = { w: this.w, h: this.h, portrait };
+        if (inShop) return base;
+        return { ...base, topFrac: portrait ? STREET_RAIL_TOP_PORTRAIT : STREET_RAIL_TOP_LANDSCAPE };
     }
 
     private onAvatarTap(id: string): void {
@@ -1651,7 +1683,13 @@ export class LifeProtoScene extends Component {
         if (!this.actorLayer.active) return null; // 在店裡：街上的人收起來了
         const standing = this.actors.filter((a) => a.view.root.active)
             .map((a) => ({ actor: a, x: a.walker.x, y: a.walker.y, h: this.bodyH(a) }));
-        return pickFigureAt(x, y, standing)?.actor ?? null;
+        return pickFigureAt(x, y, standing, this.h * 0.03)?.actor ?? null;
+    }
+
+    /** 走路晃動的參考身高：大街最近處的身高（直橫式各一個比例），晃幅隨遠近縮放 */
+    private motionRef(): number {
+        const frac = this.isStreetPortrait() ? STREET_FIGURE_FRAC.portrait : STREET_FIGURE_FRAC.landscape;
+        return this.h * frac.near;
     }
 
     private onVisitCompleted(visit: StreetFirstVisit, hud: StreetFirstVisitHud): void {
@@ -2242,6 +2280,7 @@ export class LifeProtoScene extends Component {
         if (!first) {
             for (const a of this.actors) a.view.setFullBodyHeight(this.bodyH(a));
         }
+        for (const a of this.actors) a.view.motionRefH = this.motionRef();
         // 全屏蓋板
         placeBox(this.placeholder, -w / 2, -h / 2, w, h);
         fitLabel(this.placeholderTitle, w, h * 0.12, 0);

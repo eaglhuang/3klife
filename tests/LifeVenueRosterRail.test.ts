@@ -58,6 +58,21 @@ export function createLifeVenueRosterRailSuite(): TestSuite {
         assert.isTrue(s.scrollBy(1));
     });
 
+    suite.test('大街避開招牌：直式 topFrac 0.135、橫式 0.325 時欄的位置正確（3 人與 8 人）', () => {
+        for (const n of [3, 8]) {
+            const pl = rosterRailLayout(n, { w: 1080, h: 2337, portrait: true, topFrac: 0.135 });
+            const pRects: RailRect[] = [...pl.slots, pl.prev, pl.next].filter((r): r is RailRect => r !== null);
+            const pBottom = Math.min(...pRects.map((r) => r.y));
+            const pTop = Math.max(...pRects.map((r) => r.y + r.h));
+            assert.isTrue(2337 / 2 - pBottom < 491, `直式 ${n} 人下緣距頂 ${2337 / 2 - pBottom}`);
+            assert.isTrue(2337 / 2 - pTop > 286, `直式 ${n} 人上緣距頂 ${2337 / 2 - pTop}`);
+            const ll = rosterRailLayout(n, { w: 2053, h: 1080, portrait: false, topFrac: 0.325 });
+            const lRects: RailRect[] = [...ll.slots, ll.prev, ll.next].filter((r): r is RailRect => r !== null);
+            const lTop = Math.max(...lRects.map((r) => r.y + r.h));
+            assert.isTrue(1080 / 2 - lTop > 338, `橫式 ${n} 人上緣距頂 ${1080 / 2 - lTop}`);
+        }
+    });
+
     suite.test('人數變少時拉回範圍內', () => {
         const s = new RosterRailScroll();
         s.setRange(10, 6, 100);
