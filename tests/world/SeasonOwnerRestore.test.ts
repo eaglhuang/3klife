@@ -3,6 +3,7 @@ import { resources } from 'cc';
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from '../TestRunner';
+import { getParadeAboutYou } from '../../assets/scripts/core/world/ParadeAboutYou';
 
 const RES = path.join(__dirname, '..', '..', 'assets', 'resources');
 const MOUNT = '../../assets/scripts/ui/world/SeasonCycleMount';
@@ -47,6 +48,7 @@ let START: Readonly<Record<string, string>> = {};
 class FakeSession {
     sink: Sink = null;
     readonly playerHallMapSeat = 'yanzhou';
+    rivals = { nations: [{ id: 'shu', relation: 80, allied: true }, { id: 'wei', relation: -100, allied: false }, { id: 'wu', relation: 0, allied: false }] };
     constructor(public clanUuid: string, public seasonsElapsed = 0) {}
     setSeasonWorldSink(sink: Sink): void { this.sink = sink; }
     swornState(): { pacts: never[] } { return { pacts: [] }; }
@@ -73,9 +75,10 @@ export function createSeasonOwnerRestoreSuite(): TestSuite {
     const holder = resources as unknown as { load: unknown };
     const original = holder.load;
     let restoreOwners: boolean | undefined = true;
+    let aboutYouFirst = false;
     const readJson = (p: string): unknown => {
         const json = JSON.parse(fs.readFileSync(path.join(RES, `${p}.json`), 'utf8'));
-        return p === 'data/season-show-tuning' && restoreOwners !== undefined ? { ...json, restoreOwners } : json;
+        return p === 'data/season-show-tuning' && restoreOwners !== undefined ? { ...json, restoreOwners, aboutYouFirst } : json;
     };
     const it = (name: string, run: () => Promise<void>): void => { suite.test(name, async () => {
         const { buildSeasonCycleWorld } = await import('../../assets/scripts/core/world/SeasonCycleWorld');
@@ -90,6 +93,7 @@ export function createSeasonOwnerRestoreSuite(): TestSuite {
         } finally {
             holder.load = original;
             restoreOwners = true;
+            aboutYouFirst = false;
         }
     }); };
 
@@ -196,6 +200,18 @@ export function createSeasonOwnerRestoreSuite(): TestSuite {
         await settle();
         for (let i = 0; i < 4; i++) session.advance();
         assert.equals(0, Object.keys(map.forced).length);
+    });
+
+    it('先演和你有關的事：旗標開時每季帶入自家城、盟友、宿敵；旗標關時清掉', async () => {
+        aboutYouFirst = true;
+        await play(1);
+        const ctx = getParadeAboutYou();
+        assert.equals('shu', ctx?.allyIds.join(','));
+        assert.equals('wei', ctx?.rivalIds.join(','));
+        assert.isTrue((ctx?.playerCityIds?.length ?? 0) > 0, '要有自家州的城');
+        aboutYouFirst = false;
+        await play(1);
+        assert.isTrue(getParadeAboutYou() === null);
     });
 
     return suite;

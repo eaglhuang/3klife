@@ -24,6 +24,9 @@ import { EMPTY_RUMOR_FEED, feedRumorSeason, type RumorFeedState } from '../../co
 import type { RumorRecord } from '../../core/world/SeasonShowTypes';
 import type { RevealedRumor } from '../../core/world/SeasonShowHeadlines';
 import { diplomacyShowEvents, type DiplomacyWorldEvent } from '../../core/world/SeasonShowWorldDiplomacy';
+import { setParadeAboutYou } from '../../core/world/ParadeAboutYou';
+import { PLAYER_OWNER_ID } from '../../core/systems/HallMapOwnership';
+import { relationTier, type NationState } from '../../core/systems/RivalNations';
 import { isSeasonAutoShowOn } from './SeasonAutoShowPref';
 import type { WorldMapEntry } from './WorldMapEntry';
 import { tr } from './anim/WorldMapI18n';
@@ -39,6 +42,8 @@ export interface SeasonSinkSession {
     readonly seasonsElapsed?: number;
     /** 季事件總線（唯讀）；大勢外交併入演出用 */
     peekWorldEvents?(): readonly DiplomacyWorldEvent[];
+    /** 諸侯邦交（GameSession.rivals）；「先演和你有關的事」用來認盟友與宿敵 */
+    readonly rivals?: { readonly nations: readonly Pick<NationState, 'id' | 'relation' | 'allied'>[] };
 }
 
 /** 訂閱「本季天下大勢已結算」；回傳值不使用（只掛一次） */
@@ -52,6 +57,13 @@ function restoreOwnersOn(tuning: unknown): boolean {
     if ((tuning as { restoreOwners?: boolean }).restoreOwners === true) return true;
     const search = (globalThis as { location?: { search?: string } }).location?.search ?? '';
     return /[?&]restoreOwners=1(&|$)/.test(search);
+}
+
+/** 先演和你有關的事：season-show-tuning 的 aboutYouFirst（預設 false），驗收可用網址 ?aboutYouFirst=1 */
+function aboutYouFirstOn(tuning: unknown): boolean {
+    if ((tuning as { aboutYouFirst?: boolean }).aboutYouFirst === true) return true;
+    const search = (globalThis as { location?: { search?: string } }).location?.search ?? '';
+    return /[?&]aboutYouFirst=1(&|$)/.test(search);
 }
 
 /** 功能旗標：season-show-tuning 的 worldDiplomacy（預設 false），驗收可用網址 ?worldDiplomacyShow=1 */
@@ -214,6 +226,11 @@ function buildSeasonSink(
             });
             rumorState = feed.state;
             const show = (graded: SeasonCycleStep['graded']): void => {
+                // 邦交每季會變，開演前重新認一次；旗標關時清掉，演出照舊
+                const idsOf = (tier: string): string[] => (session.rivals?.nations ?? []).filter((n) => relationTier(n) === tier).map((n) => n.id);
+                setParadeAboutYou(aboutYouFirstOn(tuning)
+                    ? { playerLordId: PLAYER_OWNER_ID, playerCityIds: homeCityIds, allyIds: idsOf('ally'), rivalIds: idsOf('nemesis') }
+                    : null);
                 const shown = canShow() && showStep(entryOf(), tuning as SeasonShowStageTuning, { ...step, graded }, feed.rumorRecords, feed.revealed);
                 if (!shown) syncOwners();
             };
