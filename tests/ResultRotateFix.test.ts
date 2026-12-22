@@ -4,7 +4,8 @@ import { assert, TestSuite } from './TestRunner';
 import { battleResultView, type BattleResultInput } from '../assets/scripts/ui/coreux/BattleResultModel';
 import { battleResultScreen } from '../assets/scripts/ui/coreux/BattleResultLayout';
 import { battleResultText } from '../assets/scripts/ui/coreux/BattleResultText';
-import { containScale } from '../assets/scripts/ui/components/AvatarContain';
+import { containScale, fitKeepRatioSize } from '../assets/scripts/ui/components/AvatarContain';
+import { pickResultFitSize } from '../assets/scripts/ui/components/ResultFitSize';
 
 const t = battleResultText();
 
@@ -52,6 +53,36 @@ export function createResultRotateFixSuite(): TestSuite {
     suite.test('立繪等比縮放：無效尺寸回 1', () => {
         assert.equals(1, containScale(0, 100, 300, 600));
         assert.equals(1, containScale(100, 100, 0, 600));
+    });
+
+    suite.test('立繪框尺寸改變（轉向）後，圖仍保持原比例', () => {
+        const frameW = 300, frameH = 600;
+        for (const [bw, bh] of [[156, 156], [140, 200], [400, 120], [90, 300]]) {
+            const r = fitKeepRatioSize(bw, bh, frameW, frameH);
+            assert.isTrue(Math.abs(r.w / r.h - frameW / frameH) < 1e-9, `框 ${bw}x${bh} 比例被改動`);
+            assert.isTrue(r.w <= bw + 1e-9 && r.h <= bh + 1e-9, `框 ${bw}x${bh} 超出`);
+        }
+    });
+
+    suite.test('結算重排尺寸優先取畫布可見尺寸，父層較晚更新時不用舊值', () => {
+        const stale = { w: 844, h: 390 };
+        const visible = { w: 390, h: 844 };
+        assert.equals(390, pickResultFitSize(visible, stale).w);
+        assert.equals(844, pickResultFitSize(visible, stale).h);
+        assert.equals(390, pickResultFitSize(null, { w: 390, h: 844 }).w);
+        assert.equals(1920, pickResultFitSize(null, null).w);
+    });
+
+    suite.test('直→橫→直連續轉向，每次用可見尺寸排版，按鈕列都在畫面內', () => {
+        const sizes = [[390, 844], [844, 390], [390, 844], [844, 390]];
+        let stale = { w: 390, h: 844 };
+        for (const [w, h] of sizes) {
+            const fit = pickResultFitSize({ w, h }, stale); // 父層仍是上一個方向的尺寸
+            assert.equals(w, fit.w, `轉向後寬度沒跟上 ${w}x${h}`);
+            assert.equals(h, fit.h, `轉向後高度沒跟上 ${w}x${h}`);
+            assertButtonsInside(fit.w, fit.h);
+            stale = { w, h };
+        }
     });
 
     suite.test('viewport meta 有 minimum-scale=1 且不鎖縮放', () => {
