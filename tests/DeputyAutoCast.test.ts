@@ -116,5 +116,39 @@ export function createDeputyAutoCastSuite(): TestSuite {
         assert.contains(bridge, 'batchedFrontInsertIndex(c.combatVisualQueue.map((t) => t.id), this._castBatchMark, castBatchId)');
         assert.contains(bridge, 'strategist: commander ? { id: pg.id, name: pg.name } : null');
     });
+    suite.test('同回合重複呼叫 10 次：奧義、戰法各只嘗試一次（被精力擋或冷卻中不重試，不會每次同步都跳提示）', () => {
+        const p = { ultimateDone: false, tacticDone: false, ultTriedTurn: -1, tacticTriedTurn: -1 };
+        let u = 0; let t = 0;
+        const hooks = { castUltimate: () => { u += 1; return 'retry' as const; }, castTactic: () => { t += 1; return 'cooling' as const; } };
+        for (let i = 0; i < 10; i++) stepDeputyAutoCast(p, 'Brave', { turn: 2, commanderHpRatio: 1 }, 'k', hooks);
+        assert.equals(`${u},${t}`, '1,1');
+    });
+    suite.test('下一回合會再試：同一位副將隔回合後奧義、戰法各再試一次', () => {
+        const p = { ultimateDone: false, tacticDone: false, ultTriedTurn: -1, tacticTriedTurn: -1 };
+        let u = 0; let t = 0;
+        const hooks = { castUltimate: () => { u += 1; return 'retry' as const; }, castTactic: () => { t += 1; return 'cooling' as const; } };
+        for (let i = 0; i < 3; i++) stepDeputyAutoCast(p, 'Brave', { turn: 2, commanderHpRatio: 1 }, 'k', hooks);
+        assert.equals(`${u},${t}`, '1,1');
+        for (let i = 0; i < 3; i++) stepDeputyAutoCast(p, 'Brave', { turn: 3, commanderHpRatio: 1 }, 'k', hooks);
+        assert.equals(`${u},${t}`, '2,2');
+    });
+    suite.test('無目標（no-target）不算嘗試：同回合可再試；試過一次（retry）之後同回合不再試', () => {
+        const p = { ultimateDone: false, tacticDone: false, ultTriedTurn: -1, tacticTriedTurn: -1 };
+        let u = 0; let t = 0;
+        const hooks = { castUltimate: () => { u += 1; return u <= 2 ? 'no-target' as const : 'retry' as const; }, castTactic: () => { t += 1; return 'no-target' as const; } };
+        stepDeputyAutoCast(p, 'Brave', { turn: 2, commanderHpRatio: 1 }, 'k', hooks);
+        stepDeputyAutoCast(p, 'Brave', { turn: 2, commanderHpRatio: 1 }, 'k', hooks);
+        assert.equals(`${u},${t}`, '2,2');
+        stepDeputyAutoCast(p, 'Brave', { turn: 2, commanderHpRatio: 1 }, 'k', hooks);
+        assert.equals(`${u},${t}`, '3,3');
+        stepDeputyAutoCast(p, 'Brave', { turn: 2, commanderHpRatio: 1 }, 'k', hooks);
+        assert.equals(`${u},${t}`, '3,4');
+    });
+    suite.test('接線：奧義被精力擋記下回合（每回合提示一次），沒目標回 no-target', () => {
+        const fs = require('fs');
+        const ctrl = fs.readFileSync('assets/scripts/battle/controllers/BattleController.ts', 'utf8');
+        assert.contains(ctrl, 'if (result.blockedReason === \'vitality-restricted\') this.deputyVitalityBlockTurn = ctx.turn;');
+        assert.contains(ctrl, 'if (!target) return \'no-target\';');
+    });
     return suite;
 }

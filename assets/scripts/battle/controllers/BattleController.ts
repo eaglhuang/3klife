@@ -857,7 +857,11 @@ export class BattleController {
     ultimate: { skillId: string; ultimateId: string } | null;
     ultimateDone: boolean;
     tacticDone: boolean;
+    ultTriedTurn: number;
+    tacticTriedTurn: number;
   }>();
+  /** 精力擋奧義的回合（-1＝沒有）：同回合只提示一次、其餘副將同回合不再試 */
+  private deputyVitalityBlockTurn = -1;
 
   /**
    * 登記兩位副將（參謀官 staff、後勤官 logistics）的自動施放資料。可重複呼叫：同一位武將不重置「已放」旗標。
@@ -881,6 +885,8 @@ export class BattleController {
         ultimate: ultimate ? { skillId: ultimate.skillId, ultimateId: ultimate.ultimateId ?? '' } : null,
         ultimateDone: !ultimate,
         tacticDone: false,
+        ultTriedTurn: -1,
+        tacticTriedTurn: -1,
       });
     }
   }
@@ -902,14 +908,19 @@ export class BattleController {
           if (!entry.ultimate) return 'unavailable';
           const { skillId, ultimateId } = entry.ultimate;
           if (!isBattleSkillImplemented(skillId)) return 'unavailable';
-          if (!target) return 'retry';
+          if (!target) return 'no-target'; // 沒目標不算嘗試（開場登記時敵人可能還沒出現）
+          // 同回合已被精力擋過：不再試，避免每次 HUD 同步都跳一次「精力不足」（提示一回合最多一次）
+          if (this.deputyVitalityBlockTurn === ctx.turn) return 'retry';
           const result = this.castBattleSkill(Faction.Player, {
             battleSkillId: skillId,
             ultimateId,
             targetMode: resolveBattleSkillTargetMode(skillId, BattleSkillTargetMode.EnemyAll),
             targetUnitUid: target,
           }, SkillSourceType.Ultimate);
-          if (!result.applied) return 'retry';
+          if (!result.applied) {
+            if (result.blockedReason === 'vitality-restricted') this.deputyVitalityBlockTurn = ctx.turn;
+            return 'retry';
+          }
           services().event.emit(EVENT_NAMES.GeneralSkillUsed, {
             faction: Faction.Player, skillName: skillId, skillId, sourceType: SkillSourceType.Ultimate,
             casterGeneralId: entry.id, generalName: entry.name, castBatchId,
@@ -917,7 +928,11 @@ export class BattleController {
           });
           return 'applied';
         },
-        castTactic: () => this.activateSupportSkill(role, target, castBatchId),
+        castTactic: () => {
+          const r = this.activateSupportSkill(role, target, castBatchId);
+          // 沒目標（且不是自動就能放的 ok／none）不算嘗試
+          return !target && r !== 'ok' && r !== 'none' ? 'no-target' : r;
+        },
       });
     }
     return used;
