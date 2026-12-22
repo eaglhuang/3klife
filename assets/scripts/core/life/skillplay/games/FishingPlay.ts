@@ -46,7 +46,7 @@ class FishingInstance implements SkillPlayInstance {
     private retarget = 0;
     private dash = 0;
     private holding = false;
-    private meter = 0.65; // 閒置約 5.4 秒才跑掉（開場至少 5 秒不失敗）
+    private meter: number = tuning.startMeter; // 除以 drainPerSec 要 ≥5（開場至少 5 秒不失敗）
     private over = false;
     private done: PlayResult | null = null;
     private readonly kind: (typeof FISH_KINDS)[number];

@@ -1,4 +1,5 @@
 {
   "window": 0.13,
-  "drainPerSec": 0.1
+  "drainPerSec": 0.1,
+  "startMeter": 0.55
 }
