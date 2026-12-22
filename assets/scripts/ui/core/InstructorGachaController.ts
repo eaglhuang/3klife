@@ -11,7 +11,7 @@ import type { Node } from 'cc';
 import { cardsInPool, type InstructorCardsFile } from '../../core/gacha/InstructorCardCatalog';
 import type { InstructorGachaRules } from '../../core/gacha/InstructorGachaRules';
 import {
-    InstructorGachaSession, instructorGachaTestEnabled, pityProgressView, resultNoticeText,
+    InstructorGachaSession, instructorGachaTestEnabled, parseInstructorTestParams, screenText, pityProgressView, resultNoticeText,
     type InstructorWalletSource, type ScreenTextOf,
 } from '../../core/gacha/InstructorGachaScreen';
 import { InstructorPullPort } from '../../core/gacha/InstructorGachaPort';
@@ -61,7 +61,7 @@ export class InstructorGachaController {
         if (pool.length === 0) return false;
         this.rules = rules;
         const session = new InstructorGachaSession({
-            rules, pool, wallet: this.deps.getWallet(), rng: Math.random,
+            rules, pool, wallet: this.deps.getWallet(), test: parseInstructorTestParams(this.deps.getSearch(), rules), rng: Math.random,
             newRequestId: () => `igr-${Date.now().toString(36)}-${(this.seq++).toString(36)}-${Math.floor(Math.random() * 1e9).toString(36)}`,
         });
         this.session = session;
@@ -84,6 +84,6 @@ export class InstructorGachaController {
     syncStrip(show: boolean): void {
         if (!this.session || !this.rules) { syncInstructorPityStrip(this.deps.getHost(), false, '', 0); return; }
         const v = pityProgressView(this.session.pity, this.rules, this.deps.textOf);
-        syncInstructorPityStrip(this.deps.getHost(), show && this.enabled(), v.text, v.ratio);
+        syncInstructorPityStrip(this.deps.getHost(), show && this.enabled(), `${v.text}\n${screenText(this.deps.textOf, 'instructor.gacha.test.banner')}`, v.ratio);
     }
 }

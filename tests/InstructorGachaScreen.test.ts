@@ -10,9 +10,11 @@ import type { InstructorGachaRules } from '../assets/scripts/core/gacha/Instruct
 import { buildInstructorRatePage } from '../assets/scripts/core/gacha/InstructorRatePage';
 import {
     InstructorGachaSession, composePullPort, describePulledCard, instructorGachaTestEnabled, isInstructorPullCancelled,
-    pityProgressView, readInstructorWallet, resultNoticeText, routeQuote,
+    pityProgressView, readInstructorWallet, parseInstructorTestParams, INSTRUCTOR_TEST_MAX, resultNoticeText, routeQuote,
     type InstructorConfirmView, type InstructorGachaUi, type InstructorShortView,
 } from '../assets/scripts/core/gacha/InstructorGachaScreen';
+import { catalogCardArtGeneralId, isInstructorCatalogCardId } from '../assets/scripts/core/systems/InstructorCardArt';
+import { avatarCandidates, configureGeneralArtPaths } from '../assets/scripts/core/systems/GeneralArtPaths';
 import { InstructorPullPort, receiptToResults } from '../assets/scripts/core/gacha/InstructorGachaPort';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -229,6 +231,69 @@ export function createInstructorGachaScreenSuite(): TestSuite {
         await s.run(4, ui([], newLog()));
         const on = buildInstructorRatePage(rules, pool, s.pity.pullsSinceTop, text);
         assert.isTrue(on.rows.some((r) => r.detail === `還差${rules.pity.hardPity - 4}`));
+    });
+
+    suite.test('測試參數：旗標沒開一律忽略；非數字、負數、小數、過大值被擋或夾住', () => {
+        assert.equals(0, Object.keys(parseInstructorTestParams('?testGems=500', rules)).length);
+        const on = (q: string) => parseInstructorTestParams(`?instructorGachaTest=1&${q}`, rules);
+        assert.equals(500, on('testGems=500').gems);
+        assert.isTrue(on('testGems=abc').gems === undefined);
+        assert.isTrue(on('testGems=-5').gems === undefined);
+        assert.isTrue(on('testGems=1.5').gems === undefined);
+        assert.isTrue(on('testGems=').gems === undefined);
+        assert.equals(INSTRUCTOR_TEST_MAX, on('testGems=99999999').gems);
+        assert.isTrue(on('testGems=9999999999999').gems === undefined);
+        assert.equals(rules.pity.hardPity - 1, on('testPity=999').pity);
+        assert.equals(rules.star.maxStar, on('testStar=99').star);
+        assert.equals(3, on('testTickets=3&testStar=0').tickets);
+    });
+
+    suite.test('測試參數：testGems 與 testTickets 覆蓋錢包，只進記憶體', () => {
+        idSeq = 0;
+        const s = new InstructorGachaSession({ rules, pool, wallet: { mentorTickets: 9, gems: 9 }, test: { tickets: 0, gems: 3 * jade }, rng: () => 0.99, newRequestId: () => 'r' });
+        assert.equals(0, s.balances().tickets);
+        assert.equals(3 * jade, s.balances().jade);
+    });
+
+    suite.test('測試參數：testPity 讓天井只差一抽，下一抽必出 SSR 並標天井', async () => {
+        const s = new InstructorGachaSession({ rules, pool, wallet: null, test: { tickets: 5, pity: rules.pity.hardPity - 1 }, rng: () => 0.99, newRequestId: () => 'r1' });
+        assert.equals(1, pityProgressView(s.pity, rules).remaining);
+        const r = await s.run(1, ui([], newLog()));
+        if (r.status !== 'done') throw new Error('應完成');
+        assert.equals('SSR', r.receipt.cards[0].rarity);
+        assert.isTrue(r.receipt.cards[0].byPity);
+    });
+
+    suite.test('測試參數：testStar 讓每張卡已持有——中間星等升星、滿星轉碎片', async () => {
+        const mk = (star: number) => new InstructorGachaSession({ rules, pool, wallet: null, test: { tickets: 1, star }, rng: () => 0.5, newRequestId: () => 'r' });
+        const up = await mk(2).run(1, ui([], newLog()));
+        if (up.status !== 'done') throw new Error('應完成');
+        assert.equals(2, up.receipt.cards[0].starBefore);
+        assert.equals(3, up.receipt.cards[0].starAfter);
+        const full = await mk(rules.star.maxStar).run(1, ui([], newLog()));
+        if (full.status !== 'done') throw new Error('應完成');
+        assert.isTrue(full.receipt.cards[0].shardsGained > 0);
+        assert.isTrue(full.receipt.shardsGained > 0);
+    });
+
+    suite.test('結果頭像：ICARD_* 換成 personId 去載圖；列出每張卡是否有現成頭像檔', () => {
+        const root = path.resolve(__dirname, '..');
+        configureGeneralArtPaths(readJson('general-art-paths.json'));
+        const missing: string[] = [];
+        for (const c of cards.cards) {
+            assert.isTrue(isInstructorCatalogCardId(c.cardId), c.cardId);
+            const artId = catalogCardArtGeneralId(c.cardId, cards.cards);
+            assert.equals(c.personId ?? c.cardId, artId);
+            const has = avatarCandidates(artId).some((rel) => fs.existsSync(path.join(root, 'assets/resources', `${rel}.png`)));
+            if (!has) missing.push(`${c.cardId}(${c.name})`);
+        }
+        // eslint-disable-next-line no-console
+        console.log(`      [頭像] 沒有現成頭像檔（走剪影）${missing.length} 張：${missing.join('、')}`);
+        for (const must of ['ICARD_ZHAO_YUN', 'ICARD_ZHEN_MI', 'ICARD_CAI_WENJI', 'ICARD_HUANG_YUEYING']) {
+            assert.isFalse(missing.some((m) => m.startsWith(must + '(')), `${must} 應有頭像`);
+        }
+        assert.equals('ICARD_UNKNOWN', catalogCardArtGeneralId('ICARD_UNKNOWN', cards.cards));
+        assert.equals('zhao-yun', catalogCardArtGeneralId('zhao-yun', cards.cards));
     });
 
     return suite;

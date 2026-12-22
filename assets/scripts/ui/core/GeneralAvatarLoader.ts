@@ -21,11 +21,15 @@ import {
     INSTRUCTOR_CARD_ART_MAP_JSON,
     instructorArtGeneralIdOf,
     isInstructorCardId,
+    isInstructorCatalogCardId,
+    catalogCardArtGeneralId,
+    type InstructorCatalogCardRef,
     type InstructorCardArtEntry,
 } from '../../core/systems/InstructorCardArt';
 
 let _configReady: Promise<void> | null = null;
 let _genders: Promise<Map<string, string>> | null = null;
+let _catalogCards: Promise<readonly InstructorCatalogCardRef[]> | null = null;
 let _instructorEntries: Promise<readonly InstructorCardArtEntry[]> | null = null;
 
 /** 未知頭像要分男女：名將從輕量的 generals-index 取；後代不在索引裡，改查名冊與血統圖。 */
@@ -86,6 +90,12 @@ function instructorEntries(): Promise<readonly InstructorCardArtEntry[]> {
  * 一般武將不經過對照表，行為與改版前相同。
  */
 export async function resolveGachaArtId(id: string): Promise<string> {
+    if (isInstructorCatalogCardId(id)) {
+        _catalogCards ??= services().resource.loadJson('data/instructor-cards')
+            .then((raw: any) => (Array.isArray(raw?.cards) ? raw.cards as InstructorCatalogCardRef[] : []))
+            .catch(() => [] as InstructorCatalogCardRef[]);
+        return catalogCardArtGeneralId(id, await _catalogCards);
+    }
     if (!isInstructorCardId(id)) return id;
     return instructorArtGeneralIdOf(id, await instructorEntries());
 }

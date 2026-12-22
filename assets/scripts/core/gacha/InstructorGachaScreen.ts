@@ -34,6 +34,38 @@ export function instructorGachaTestEnabled(search: string | null | undefined, st
 /** 新路徑結果的 poolId（讓大廳的舊教官卡後續流程認出「這是測試結果」而略過） */
 export const INSTRUCTOR_GACHA_RESULT_POOL_ID = 'instructor-gacha-test';
 
+// ── 測試餘額參數（只在旗標開啟時有效；只影響記憶體內的測試存放）──────
+
+export interface InstructorTestParams { tickets?: number; gems?: number; pity?: number; star?: number }
+
+/** 餘額上限：擋過大值 */
+export const INSTRUCTOR_TEST_MAX = 100000;
+
+function digitsParam(search: string | null | undefined, name: string): number | undefined {
+    const m = new RegExp(`(?:^|[?&])${name}=([^&]*)`).exec(search ?? '');
+    if (!m) return undefined;
+    let raw: string;
+    try { raw = decodeURIComponent(m[1]); } catch { return undefined; }
+    // 只收純數字：非數字、負數、小數、空字串一律忽略（回 undefined＝照玩家錢包／預設）
+    if (!/^\d{1,9}$/.test(raw)) return undefined;
+    return Number(raw);
+}
+
+/**
+ * 讀網址測試參數：testTickets、testGems（0～INSTRUCTOR_TEST_MAX，過大值夾到上限）、
+ * testPity（0～hardPity-1，天井前一抽＝hardPity-1）、testStar（0～maxStar：讓池內每張卡都已持有且為該星等，用來重現升星與滿星碎片）。
+ * 旗標沒開時一律回空物件。
+ */
+export function parseInstructorTestParams(search: string | null | undefined, rules: InstructorGachaRules): InstructorTestParams {
+    if (!instructorGachaTestEnabled(search)) return {};
+    const out: InstructorTestParams = {};
+    const t = digitsParam(search, 'testTickets'); if (t !== undefined) out.tickets = Math.min(t, INSTRUCTOR_TEST_MAX);
+    const g = digitsParam(search, 'testGems'); if (g !== undefined) out.gems = Math.min(g, INSTRUCTOR_TEST_MAX);
+    const p = digitsParam(search, 'testPity'); if (p !== undefined) out.pity = Math.min(p, Math.max(0, rules.pity.hardPity - 1));
+    const s = digitsParam(search, 'testStar'); if (s !== undefined) out.star = Math.min(s, rules.star.maxStar);
+    return out;
+}
+
 // ── 錢包讀取（集中一處，之後換扣款來源只改這裡）─────────
 
 export interface InstructorWalletSource { mentorTickets?: number; gems?: number }
@@ -108,6 +140,8 @@ export interface InstructorGachaSessionDeps {
     rules: InstructorGachaRules;
     pool: InstructorCardEntry[];
     wallet: InstructorWalletSource | null;
+    /** 測試參數（已清洗）：覆蓋錢包起始值、天井、持有星等；只進記憶體 */
+    test?: InstructorTestParams;
     rng: () => number;
     newRequestId: () => string;
 }
@@ -121,7 +155,12 @@ export class InstructorGachaSession {
 
     constructor(private readonly deps: InstructorGachaSessionDeps) {
         const w = readInstructorWallet(deps.wallet);
-        this.store = new InMemoryInstructorGachaStore({ tickets: w.tickets, jade: w.jade });
+        const t = deps.test ?? {};
+        const owned: Record<string, { star: number }> = {};
+        if (t.star !== undefined) for (const c of deps.pool) owned[c.cardId] = { star: t.star };
+        this.store = new InMemoryInstructorGachaStore({
+            tickets: t.tickets ?? w.tickets, jade: t.gems ?? w.jade, owned, pity: { pullsSinceTop: t.pity ?? 0 },
+        });
         this.service = new InstructorGachaService({ store: this.store, rules: deps.rules, pool: deps.pool, rng: deps.rng, enabled: true,
             // 測試用記憶體版：只在記憶體副本扣 gems，不碰玩家真實錢包；正式版 gems 由伺服器扣（IInstructorServerGachaPort）
             allowLocalJadeSpend: true,

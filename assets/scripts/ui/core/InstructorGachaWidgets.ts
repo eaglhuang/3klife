@@ -61,7 +61,7 @@ export function syncInstructorPityStrip(host: Node | null, show: boolean, text: 
     const hostUi = host.getComponent(UITransform);
     if (!hostUi) return;
     const portrait = peekOrientation() === 'portrait';
-    const size = portrait ? { w: 520, h: 110, font: 36 } : { w: 300, h: 50, font: 20 };
+    const size = portrait ? { w: 560, h: 170, font: 36 } : { w: 320, h: 76, font: 18 };
     if (node) node.active = false;
     const hostBox = hostUi.getBoundingBoxToWorld();
     const bounds = { x: hostBox.x, y: hostBox.y, w: hostBox.width, h: hostBox.height };
@@ -88,7 +88,7 @@ export function syncInstructorPityStrip(host: Node | null, show: boolean, text: 
         label.enableWrapText = false;
         label.color = new Color(245, 210, 122, 255);
         label.horizontalAlign = Label.HorizontalAlign.CENTER;
-        label.verticalAlign = Label.VerticalAlign.TOP;
+        label.verticalAlign = Label.VerticalAlign.CENTER;
         label.overflow = Label.Overflow.SHRINK;
         label.cacheMode = Label.CacheMode.NONE;
         const bar = new Node(BAR_NODE);

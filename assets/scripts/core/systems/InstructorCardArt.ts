@@ -29,3 +29,22 @@ export function instructorArtGeneralIdOf(id: string, entries: readonly Instructo
     const hit = entries.find((entry) => entry.cardId === id);
     return hit?.generalId ? hit.generalId : id;
 }
+
+/** 統一教官卡（instructor-cards.json，ICARD_ 開頭）；結果項目的 id 維持卡號，只在載圖時換成人物 id */
+export function isInstructorCatalogCardId(id: string): boolean {
+    return id.startsWith('ICARD_');
+}
+
+export interface InstructorCatalogCardRef {
+    readonly cardId: string;
+    readonly personId: string | null;
+}
+
+/**
+ * ICARD_* → 載圖用的名冊武將 id（personId）。查不到卡或沒有 personId 就原樣回傳（走剪影）。
+ * personId 與武將 id 一致（#5251 已統一，如 zhen-ji、cai-yan、huang-yue-ying）；名士類的 personId 沒有頭像檔，載圖端自然落到剪影。
+ */
+export function catalogCardArtGeneralId(id: string, cards: readonly InstructorCatalogCardRef[]): string {
+    if (!isInstructorCatalogCardId(id)) return id;
+    return cards.find((c) => c.cardId === id)?.personId ?? id;
+}
