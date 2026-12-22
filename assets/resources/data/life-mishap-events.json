@@ -29,5 +29,12 @@
       "effect": { "friendship": 0, "silver": 0 },
       "weight": 3
     }
+  ],
+  "history": [
+    { "id": "hist_wen_jiu_zhan_hua_xiong", "icon": "⚔", "lineKey": "life.mishap.hist.wen_jiu", "actors": ["guan_yu"], "weight": 2 },
+    { "id": "hist_zhu_jiu_lun_ying_xiong", "icon": "☁", "lineKey": "life.mishap.hist.zhu_jiu", "actors": ["liu_bei", "cao_cao"], "weight": 2 },
+    { "id": "hist_san_gu_mao_lu", "icon": "？", "lineKey": "life.mishap.hist.san_gu", "actors": ["liu_bei", "zhuge_liang"], "weight": 2 },
+    { "id": "hist_chang_ban_po", "icon": "⚔", "lineKey": "life.mishap.hist.changban", "actors": ["zhao_yun"], "weight": 2 },
+    { "id": "hist_jie_jian", "icon": "☁", "lineKey": "life.mishap.hist.jie_jian", "actors": ["zhuge_liang"], "weight": 1 }
   ]
 }
