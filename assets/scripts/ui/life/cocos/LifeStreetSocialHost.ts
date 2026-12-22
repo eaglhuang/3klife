@@ -12,6 +12,7 @@ import { Color, Label, Node, UITransform } from 'cc';
 import { GAME_SESSION_EVENTS } from '../../../core/managers/GameSession';
 import { services } from '../../../core/managers/ServiceLoader';
 import { isLifeBondsEnabled } from '../../../core/life/LifeBonds';
+import type { FriendshipActionSkipReason } from '../../../core/systems/FriendshipActionEngine';
 import { STREET_LINE_BUBBLE_EVENT } from '../StreetBubbleEvents';
 import type { StreetLineBubblePayload } from '../StreetBubbleEvents';
 import { PAIR_ACTION_FRIENDSHIP_ID, PAIR_ACTION_ICON, menuActions, relationKindOf } from '../StreetPairMenuModel';
@@ -28,6 +29,12 @@ import { StreetPairMenuView } from './StreetPairMenuView';
 import { makeBox, makeLabel, placeBox } from './LifeUiKit';
 import type { Translate } from './LifePanelView';
 
+const PAIR_BLOCKED_DEFAULT: [string, string] = ['life.street.pair.unavailable', '現在沒辦法這樣做'];
+const PAIR_BLOCKED_ZH: Partial<Record<FriendshipActionSkipReason, [string, string]>> = {
+    'season-cap': ['life.street.pair.seasonCap', '這季已經做過很多次了'],
+    cooldown: ['life.street.pair.cooldown', '過陣子再說吧'],
+    'no-change': ['life.street.pair.noChange', '關係沒有變化'],
+};
 const BADGE_NODE = 'LifeBondBadge';
 const BUBBLE_NODE = 'LifeSocialBubble';
 const BUBBLE_SHOW_SEC = 3;
@@ -160,8 +167,17 @@ export class LifeStreetSocialHost {
         this.closePairMenu();
         if (!pair || !s || !id) return;
         const r = s.applyFriendshipAction(id, this.o.realIdOf(pair[0]), this.o.realIdOf(pair[1]));
+        if (!r.applied) { this.showHeadBubble(pair[0], this.blockedText(r.reason)); return; }
+        if (s.hasSaveService) void s.save().catch(() => undefined);
         const sign = r.delta > 0 ? '+' : '';
         this.showHeadBubble(pair[0], `${PAIR_ACTION_ICON[act]} ${sign}${r.delta}`);
+    }
+
+    /** 好感行為沒生效的原因（缺譯時用中文後備） */
+    private blockedText(reason: FriendshipActionSkipReason | undefined): string {
+        const row = (reason && PAIR_BLOCKED_ZH[reason]) || PAIR_BLOCKED_DEFAULT;
+        const s = this.o.t(row[0]);
+        return !s || s === row[0] ? row[1] : s;
     }
 
     /** ☆／♥ 鈕：關選單，開知己／結親面板；成功後刷新頭上標記 */
