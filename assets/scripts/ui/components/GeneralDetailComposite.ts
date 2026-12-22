@@ -275,6 +275,13 @@ export class GeneralDetailComposite extends CompositePanel {
         this._syncDs3TabVisualState();
     }
 
+    /** 指定要看舊畫面的某個分頁（例：道場入口看命頁）：收掉直屏新畫面，切頁並填好內容 */
+    public async showLegacyTab(tab: TabKey): Promise<void> {
+        closeGeneralDetailPortraitScreen();
+        if (this._isDs3Active()) await this._switchToDs3Tab(tab, null);
+        else await this.switchTab(tab);
+    }
+
     /** 直屏新畫面的裝備頁：切到裝備分頁，回傳裝著裝備內容的舊節點（ContentSlot） */
     public async showEquipSlotForPortrait(): Promise<Node | null> {
         if (!this._isDs3Active()) {

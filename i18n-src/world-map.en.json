@@ -15,5 +15,9 @@
   "world.map.card.ev.trade": "{1}-{2} trade pact",
   "world.map.card.ev.gift": "{1} sent {2} gifts",
   "world.map.card.ev.diplomacy": "{1}, {2} mend ties",
-  "world.map.card.ev.summit": "{1}-{2} summit"
+  "world.map.card.ev.summit": "{1}-{2} summit",
+  "world.citylist.stock": "Grain {grain}｜Troops {troops}",
+  "world.map.card.garrisonValue": "{troops} ({tag})",
+  "world.map.card.grainValue": "{grain} ({tag})",
+  "world.map.card.frontierOwner": "Border Tribe"
 }

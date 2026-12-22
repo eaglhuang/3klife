@@ -15,5 +15,9 @@
   "lineage.dojo.visit.done": "Visit done. {left} left today",
   "lineage.dojo.card.generation": "Generation: {n}",
   "lineage.dojo.visit": "Visit Dojo",
-  "lineage.gacha.drawCard": "Draw Lineage"
+  "lineage.gacha.drawCard": "Draw Lineage",
+  "lineage.trait.unrefined.name": "Unhoned",
+  "lineage.trait.unrefined.desc": "Raw talent. Academy or dojo fixes it.",
+  "lineage.dojo.candidates.title": "Waitlist",
+  "lineage.dojo.candidates.row": "{a} & {b}'s heir　{n}S"
 }

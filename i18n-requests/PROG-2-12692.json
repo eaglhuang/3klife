@@ -1,0 +1,40 @@
+{
+  "task": "PROG-2-12692",
+  "requests": [
+    {
+      "key": "ui.seasonNews.worldTitle",
+      "zhTW": "天下大事",
+      "screen": "season-news",
+      "maxWidth": 6,
+      "note": "季末小報裡「別家諸侯發生的事」那一段的小標"
+    },
+    {
+      "key": "ui.seasonNews.roast.world.Brave",
+      "zhTW": "外頭打得這麼熱鬧，{self}的手都癢了，主公什麼時候輪到我們？",
+      "screen": "season-news",
+      "maxWidth": 30,
+      "note": "小報吐槽：自家沒事、天下有大事；勇猛。{self} 是武將自稱，請保留"
+    },
+    {
+      "key": "ui.seasonNews.roast.world.Wise",
+      "zhTW": "別家忙成一團，{self}只管先記下誰欠誰人情。",
+      "screen": "season-news",
+      "maxWidth": 30,
+      "note": "同上；機智。{self} 是武將自稱，請保留"
+    },
+    {
+      "key": "ui.seasonNews.roast.world.Loyal",
+      "zhTW": "外頭再亂，{self}也守著城，主公放心。",
+      "screen": "season-news",
+      "maxWidth": 30,
+      "note": "同上；忠厚。{self} 是武將自稱，請保留"
+    },
+    {
+      "key": "ui.seasonNews.roast.world.Playful",
+      "zhTW": "別家的熱鬧最好看了，{self}已經備好瓜子！",
+      "screen": "season-news",
+      "maxWidth": 30,
+      "note": "同上；愛玩。{self} 是武將自稱，請保留"
+    }
+  ]
+}

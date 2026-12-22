@@ -1,11 +1,15 @@
 {
-  "brushPerSec": 0.18,
   "hotPerSec": 0.1,
   "gentlePerSec": 0.05,
   "kickLimit": 2,
-  "brushAgitationPerSec": 0.12,
-  "overRedAgitationPerSec": 0.65,
-  "patCalm": 0.35,
+  "brushAgitationPerSec": 0.2,
+  "overRedAgitationPerSec": 0.7,
+  "patCalm": 0.25,
   "patMinAgitation": 0.4,
-  "startleAgitation": 0.25
+  "startleAgitation": 0.25,
+  "cleanLength": 0.9,
+  "dustRadius": 0.075,
+  "fastSpeed": 0.9,
+  "fastAgitationPerSec": 0.8,
+  "legFactor": 2
 }

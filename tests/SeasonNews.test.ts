@@ -24,6 +24,11 @@ import {
     type SeasonNewsInput,
 } from '../assets/scripts/core/systems/SeasonNews';
 
+import { peekSeasonWorldNews, setSeasonWorldNews, worldNewsLines } from '../assets/scripts/core/world/SeasonWorldNews';
+import { PARADE_TEXTS } from '../assets/scripts/core/world/SeasonParade';
+import type { HeadlineConfig } from '../assets/scripts/core/world/SeasonShowHeadlines';
+import type { GradedEvent, ShowGrade } from '../assets/scripts/core/world/SeasonShowTypes';
+
 const root = path.resolve(__dirname, '..');
 const LOCALES = ['zh-TW', 'zh-CN', 'en', 'ja'];
 
@@ -76,6 +81,55 @@ export function createSeasonNewsSuite(): TestSuite {
         assert.equals('quiet', buildSeasonNews([], rules, ctxOf()).tone);
         assert.equals('good', buildSeasonNews([fact('birth', 'a')], rules, ctxOf()).tone);
         assert.equals('bad', buildSeasonNews([fact('battle_lose', 'a')], rules, ctxOf()).tone);
+    });
+
+    suite.test('有天下大事：接在自家頭條後面、不補「本季沒事」；最多 3 則；沒有大事照舊補行', () => {
+        const quiet = buildSeasonNews([], rules, { ...ctxOf(), worldNews: ['一', '二', '三', '四'] });
+        same(['一', '二', '三'], quiet.headlines.map((h) => formatSeasonNewsHeadline(h, t)));
+        assert.isFalse(quiet.headlines.some((h) => h.kind === null), '不該有補行');
+        assert.equals('world', quiet.tone, '吐槽不能說「沒新聞」');
+        const both = buildSeasonNews([fact('birth', 'a')], rules, { ...ctxOf(), worldNews: ['一'] });
+        same(['birth', 'world'], both.headlines.map((h) => h.kind));
+        assert.equals('good', both.tone);
+        same(JSON.parse(JSON.stringify(buildSeasonNews([], rules, ctxOf()))), JSON.parse(JSON.stringify(buildSeasonNews([], rules, { ...ctxOf(), worldNews: [] }))));
+    });
+
+    suite.test('緊湊排法：各行由上往下不重疊，不壓到報頭分隔線與吐槽框', () => {
+        // 小報元件會拉進 services，延後載入
+        const { compactNewsLayout } = require('../assets/scripts/ui/components/SeasonNewsPopup') as { compactNewsLayout(h: number, w: number): { home: Row[]; caption: Row; world: Row[]; size: number } };
+        type Row = { fy: number; fh: number };
+        for (let h = 0; h <= 3; h++) for (let w = 1; w <= 3; w++) {
+            const plan = compactNewsLayout(h, w);
+            const rows = [...plan.home, plan.caption, ...plan.world];
+            assert.equals(h + 1 + w, rows.length);
+            let floor = 0.7501;
+            for (const r of rows) {
+                assert.isTrue(r.fy + r.fh / 2 <= floor + 1e-9, `${h}/${w} 重疊`);
+                assert.isTrue(plan.size * 1.3 <= r.fh, `${h}/${w} 字比行高`);
+                floor = r.fy - r.fh / 2;
+            }
+            assert.isTrue(floor >= 0.2899, `${h}/${w} 壓到吐槽框`);
+            assert.isTrue(plan.size >= 0.033, `${h}/${w} 字太小`);
+        }
+    });
+
+    suite.test('天下大事的句子與演出相同，挑法沿用頭條規則；別季或別份存檔取不到', () => {
+        const tuning = JSON.parse(fs.readFileSync(path.join(root, 'assets/resources/data/season-show-tuning.json'), 'utf8')) as HeadlineConfig;
+        const ev = (id: string, grade: ShowGrade, kind: string, actorIds: string[], magnitude = 1): GradedEvent => ({
+            grade, event: { id, kind, seasonIndex: 0, cityId: 'c1', actorIds, magnitude },
+        } as unknown as GradedEvent);
+        const input = {
+            events: [ev('1', 'B', 'harvest', []), ev('2', 'A', 'city_captured', ['x', 'y']), ev('3', 'A', 'alliance', ['x', 'y']), ev('4', 'B', 'raid', ['y'], 0), ev('5', 'D', 'war', ['x'])],
+            pos: () => null, cityOwner: new Map<string, string>(), cityName: () => '安定',
+            lordName: (l: string) => (l === 'x' ? '董卓' : '馬騰'), text: (k: string) => PARADE_TEXTS[k] ?? k,
+            ownerChange: { isKnown: () => true },
+        };
+        same(['董卓從馬騰手中拿下安定', '董卓與馬騰結盟，成了盟友', '安定豐收，糧倉滿了'], worldNewsLines(tuning, input, {}));
+        same([], worldNewsLines(tuning, { ...input, events: [] }, {}));
+        setSeasonWorldNews('save', 4, ['一']);
+        same(['一'], peekSeasonWorldNews('save', 4));
+        same([], peekSeasonWorldNews('save', 5));
+        same([], peekSeasonWorldNews('other', 4));
     });
 
     suite.test('TC-NEWS-05 日誌只取剛結束的季及之後；舊季、未收錄前綴不入報；婚嫁需 marriage 標記', () => {

@@ -182,5 +182,14 @@
   "lord_voice.g.domestic.greed": "Earn more, spend less. Fill the coffers.",
   "lord_voice.g.defection.any": "Hearts shift. That is nothing strange.",
   "lord_voice.g.defection.ambition": "A city joins us. Our army grows stronger.",
-  "lord_voice.g.defection.honor": "I don't trust one who sells out his lord."
+  "lord_voice.g.defection.honor": "I don't trust one who sells out his lord.",
+  "season_show.parade.icon.attack": "W",
+  "season_show.parade.icon.ally": "A",
+  "season_show.parade.icon.truce": "T",
+  "season_show.parade.icon.raid": "R",
+  "season_show.parade.icon.disaster": "D",
+  "season_show.parade.icon.good": "G",
+  "season_show.parade.icon.trade": "Tr",
+  "season_show.parade.icon.envoy": "E",
+  "season_show.parade.icon.other": "Ev"
 }

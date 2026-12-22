@@ -571,5 +571,14 @@
   "life.play.foraging.hint2": "点可食的草采进篮子，避开毒草。采满 9 株过关，误采两次就失败。",
   "life.play.poetry.hint3": "字块依序排成通顺四字句，句尾押韵。两句排对成功，只对一句平手，只押韵不算。",
   "life.play.pottery.hint2": "按住拉坯往上拉；坯身歪过头就拉不动，要点“左扶”“右扶”扶正，歪太久会垮。",
-  "life.play.riddles.hint2": "看谜面，限时内点中答案灯。四题全对成功，错一题平手，答错后多挂黑灯干扰。"
+  "life.play.riddles.hint2": "看谜面，限时内点中答案灯。四题全对成功，错一题平手，答错后多挂黑灯干扰。",
+  "life.play.farming.hint3": "从秧把拖一株秧苗，放进移动田格的正中央。放歪、或放到种过的格子算失误。八格种满就完成。",
+  "life.play.farming.twist2.rain": "今天下雨，田走得慢，好插",
+  "life.play.farming.twist2.normal": "今天天气平常，看准田格再放手",
+  "life.play.farming.twist2.dry": "今天大旱，田走得快，要对得更准",
+  "life.play.ferry3.hint2": "往后斜拖再放开撑一篙。水流会推船，撞漩涡礁石一次平手，两次翻船；要对准渡口靠岸。",
+  "life.play.massage.hint2": "按住“推行”沿背前进；到酸痛点按住“按压”，手掌变红就先放手再按，按太久会喊痛。",
+  "life.play.paper3.hint2": "往浆薄的那边拖，把浆晃匀；过标线先停手，等长条变绿再按“起帘”，太早会破。",
+  "life.play.stargazing.hint3": "从金色的星拖线到亮绿的星，放手就连上。线碰到云、碰到别的星或放错地方会断，算失误。",
+  "life.play.sword_dance.hint2": "跟着节拍线，到拍点时按箭头指的方向。方向按错算失手，拍子没踩准只得半分。"
 }

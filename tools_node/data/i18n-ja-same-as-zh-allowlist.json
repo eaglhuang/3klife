@@ -617,6 +617,16 @@
     "instructor.gacha.result.pity",
     "ui.worldWar.playerName",
     "season_show.parade.sum.trade",
-    "ui.mingjing.loading.title"
+    "ui.mingjing.loading.title",
+    "life.need.sleep",
+    "life.wish.claimed",
+    "world.map.card.garrisonValue",
+    "season_show.parade.icon.ally",
+    "season_show.parade.icon.truce",
+    "season_show.parade.icon.raid",
+    "season_show.parade.icon.disaster",
+    "season_show.parade.icon.trade",
+    "season_show.parade.icon.envoy",
+    "season_show.parade.icon.other"
   ]
 }

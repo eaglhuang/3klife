@@ -15,5 +15,9 @@
   "lineage.dojo.visit.done": "訪問完了、本日残り{left}回",
   "lineage.dojo.card.generation": "伝承世代：第{n}代",
   "lineage.dojo.visit": "道場を訪問",
-  "lineage.gacha.drawCard": "伝承カードを引く"
+  "lineage.gacha.drawCard": "伝承カードを引く",
+  "lineage.trait.unrefined.name": "要研鑽",
+  "lineage.trait.unrefined.desc": "素質は未熟。学府か道場で鍛えれば補える。",
+  "lineage.dojo.candidates.title": "候補名簿",
+  "lineage.dojo.candidates.row": "{a}と{b}の子　{n}季"
 }

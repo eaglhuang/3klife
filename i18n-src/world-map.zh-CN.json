@@ -15,5 +15,9 @@
   "world.map.card.ev.trade": "{1}与{2}通商",
   "world.map.card.ev.gift": "{1}赠礼予{2}",
   "world.map.card.ev.diplomacy": "{1}与{2}修好",
-  "world.map.card.ev.summit": "{1}与{2}会盟"
+  "world.map.card.ev.summit": "{1}与{2}会盟",
+  "world.citylist.stock": "军粮 {wan}万｜兵 {troops}",
+  "world.map.card.garrisonValue": "{troops}（{tag}）",
+  "world.map.card.grainValue": "{wan}万（{tag}）",
+  "world.map.card.frontierOwner": "边疆部族"
 }
