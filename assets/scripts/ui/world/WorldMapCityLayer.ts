@@ -11,7 +11,7 @@
 import { Color, Graphics, Label, Node, Sprite, SpriteFrame, UITransform } from 'cc';
 import type { CityTier, WorldCity, WorldGeo } from './anim/WorldMapContracts';
 import { cityName } from './anim/WorldMapCityNames';
-import { CITY_NAME_ZOOM, placeBoxes, provinceOwner } from './WorldMapProvinceLabels';
+import { CITY_NAME_ZOOM, placeBoxes, plateNeedsDarkText, provinceOwner } from './WorldMapProvinceLabels';
 import { provinceByRange, provinceLabelAt, type ProvinceLabelBox, type ProvinceRangePt } from './WorldMapTapRules';
 
 export interface CityOwnerMark {
@@ -50,6 +50,7 @@ const EXILE_CLOTH = new Color(120, 52, 40, 255);
 const INK = new Color(42, 31, 20, 255);
 const EVENT_GOLD = new Color(214, 170, 74, 255);
 const LABEL_INK = new Color(60, 42, 26, 255);
+const OWNER_LIGHT = new Color(255, 246, 224, 255);
 
 function hexColor(hex: string, alpha = 255): Color {
     const m = /^#?([0-9a-fA-F]{6})$/.exec(hex);
@@ -366,7 +367,7 @@ export class WorldMapCityLayer {
                     return l;
                 };
                 const name = label(PROV_FONT, LABEL_INK);
-                const owner = label(OWNER_FONT, new Color(255, 246, 224, 255));
+                const owner = label(OWNER_FONT, OWNER_LIGHT);
                 const faceNode = new Node('face');
                 faceNode.layer = this._host.layer;
                 faceNode.addComponent(UITransform);
@@ -418,6 +419,7 @@ export class WorldMapCityLayer {
         slot.name.node.setPosition(0, nameY, 0);
         slot.owner.node.active = !!ownerHex;
         if (!ownerHex) return;
+        slot.owner.color = plateNeedsDarkText(ownerHex) ? LABEL_INK : OWNER_LIGHT;
         const ownerW = this._ownerWidth(slot);
         const ownerY = -PROV_PLATE_H / 2;
         g.fillColor = hexColor(ownerHex);

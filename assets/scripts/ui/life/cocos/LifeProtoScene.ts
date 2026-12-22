@@ -13,6 +13,8 @@
  */
 import { _decorator, Color, Component, EventTouch, JsonAsset, Label, Node, resources, Sprite, SpriteFrame, sys, Texture2D, UIOpacity, UITransform, Vec3, Widget } from 'cc';
 import { LifeFirstVisitHintView } from './LifeFirstVisitHintView';
+import { LifeFirstGuideView } from './LifeFirstGuideView';
+import { HOWTO_CARD_NODE } from './LifeHowToCard';
 import { LifeTreasuryBar } from './LifeTreasuryBar';
 import { LifeStreetTopBar } from './LifeStreetTopBar';
 import { applyPracticeSpotIcon } from './PracticeSpotIcon';
@@ -67,7 +69,8 @@ import { buildSnapshot, defaultStatesFromRoster } from '../../../core/life/LifeS
 import { DEFAULT_GENERIC_SCENE_LINES, DEFAULT_SKILL_SCENE_LINES, pickSceneLine } from '../../../core/life/LifeSceneLines';
 import type { LineGender } from '../../../core/life/LifeSceneLines';
 import { services } from '../../../core/managers/ServiceLoader';
-import { buildLineBubblePayload, emitLineBubble, STREET_REACTION_SFX } from '../StreetBubbleEvents';
+import { buildLineBubblePayload, emitLineBubble, hasLineBubbleListener, shouldDrawFallbackBubble, STREET_REACTION_SFX } from '../StreetBubbleEvents';
+import { showLifeHeadBubble } from './LifeHeadBubble';
 import { isApiFail } from '../../../shared/api/ApiProtocol';
 import type { WalletBalanceResult } from '../../../shared/api/ApiCommands';
 import type { EncounterSilverPort } from '../../../core/life/LifeEncounterSettlement';
@@ -365,6 +368,8 @@ export class LifeProtoScene extends Component {
     private opts: StreetSceneOptions = {};
     private hud: StreetFirstVisitHud | null = null;
     private firstHint: LifeFirstVisitHintView | null = null;
+    private firstGuide: LifeFirstGuideView | null = null;
+    private firstGuideAcc = 0;
     private escortActor: Actor | null = null;
     /** 抓起武將丟過去：開關（PM 裁示預設開）；操作狀態與被抓的人 */
     private grabEnabled = true;
@@ -656,6 +661,8 @@ export class LifeProtoScene extends Component {
             this.firstHint = new LifeFirstVisitHintView(this.node, this.t, lifeHintStorage());
             this.firstHint.layout(this.w, this.h);
             this.firstHint.show();
+            this.firstGuide = new LifeFirstGuideView(this.node, (k, f) => this.tr(k, f), lifeHintStorage());
+            this.firstGuide.layout(this.w, this.h);
         }
         // 每天第一次進生活圈：市井大街小事（三選一；同一天不重抽）
         if (!this.opts.visit) {
@@ -1179,6 +1186,7 @@ export class LifeProtoScene extends Component {
         if (!hit) { this.passerbyTalk?.tap(local.x - this.panX, local.y); return; }
         // 非首訪找人階段：點 Q 頭跳一句台詞泡泡（同一人連點換句）
         if (!visit || !hud || visit.phase !== 'searching') {
+            this.firstGuide?.notify('actor_opened');
             if (visit) this.openTalk(hit); else this.chatBubble(hit);
             return;
         }
@@ -1608,12 +1616,30 @@ export class LifeProtoScene extends Component {
         }
     }
 
+    /** 第一次引導：每 0.5 秒檢查一次有無武將／店家與是否被其他視窗擋住（只讀狀態，不改玩法） */
+    private tickFirstGuide(dt: number): void {
+        const g = this.firstGuide;
+        if (!g || g.done) return;
+        this.firstGuideAcc += dt;
+        if (this.firstGuideAcc < 0.5) return;
+        this.firstGuideAcc = 0;
+        const parent = this.node.parent;
+        const overlayOpen = !!(this.talk || this.marriagePage || this.streetEncounter?.busy
+            || this.node.getChildByName('LifeStreetEventPanel')?.active || this.node.getChildByName(HOWTO_CARD_NODE)?.active
+            || parent?.children.some((c) => c !== this.node && c.active && /letter/i.test(c.name)));
+        g.tick(
+            { hasActor: this.actors.length > 0, hasVenue: Object.keys((lifeGrabTargetsJson as { venues: Record<string, unknown> }).venues).length > 0 },
+            { streetFirstVisit: !!this.opts.visit, firstHintVisible: !!this.firstHint?.visible, overlayOpen, dragging: this.grabbedActor !== null },
+        );
+    }
+
     private beginGrab(a: Actor): void {
         this.loadGrabFile(this.realIdOfActor(a.id));
         this.grabbedActor = a;
         this.grabOrigin = { x: a.walker.x, y: a.walker.y };
         this.grabClock = 0;
         this.grabIgnoreEnd = true;
+        this.firstGuide?.notify('grabbed');
         a.view.root.setScale(1.15, 1.15, 1);
         this.flashActor(a);
         const pu = this.grabLine(a, 'picked_up', null);
@@ -1700,7 +1726,11 @@ export class LifeProtoScene extends Component {
         // 同時：頭上泡泡（事件匯流，街上 overlay 開著才看得到）＋原本的 toast＋反應音效
         const say = (who: Actor, line: string) => {
             services().event.emit('SHOW_TOAST', { message: `${this.nameOf(who.id)}：${line}`, duration: 2.5 });
-            emitLineBubble(buildLineBubblePayload(who.id, line, { sfx: STREET_REACTION_SFX }));
+            const payload = buildLineBubblePayload(who.id, line, { sfx: STREET_REACTION_SFX });
+            const hasReceiver = hasLineBubbleListener();
+            emitLineBubble(payload);
+            // 街上沒開（沒有 StreetQHeadProto 接收）時，直接畫在武將頭上；toast 已照常顯示
+            if (shouldDrawFallbackBubble(hasReceiver, payload)) showLifeHeadBubble(who.view.root, who.id, line, this.layout.headH + 4);
         };
         const n = this.chatTaps.get(a.id) ?? 0;
         const home = () => { a.walker.x = this.grabOrigin.x; a.walker.y = this.grabOrigin.y; a.view.root.setPosition(a.walker.x, a.walker.y, 0); };
@@ -1734,6 +1764,7 @@ export class LifeProtoScene extends Component {
                 say(a, line);
                 venueCommands.assign(a.id, o.venueId);
                 this.applySnapshot(false);
+                this.firstGuide?.notify('dropped_venue');
                 this.openVenueChoice(a, o.venueId);
                 return;
             }
@@ -1744,6 +1775,7 @@ export class LifeProtoScene extends Component {
                 if (other) this.flashActor(other);
                 venueCommands.assign(a.id, o.venueId);
                 this.applySnapshot(false);
+                this.firstGuide?.notify('dropped_venue');
                 return;
             }
             case 'item_look':
@@ -2087,6 +2119,7 @@ export class LifeProtoScene extends Component {
         }
         this.hud?.layout(w, h);
         this.firstHint?.layout(w, h);
+        this.firstGuide?.layout(w, h);
         this.layoutTreasuryBar();
         if (this.btnBack && this.btnBackLabel) {
             // 右下角（手機拇指點得到）：寬高隨畫面比例，不低於 56
@@ -2843,6 +2876,7 @@ export class LifeProtoScene extends Component {
 
         this.hud?.tick(dt);
         this.tickGrab(dt);
+        this.tickFirstGuide(dt);
         this.stepActors(dt);
         this.civilians?.tick(dt);
         this.passerbyTalk?.tick(dt);
