@@ -1,3 +1,24 @@
 {
-  "academy.lineage.factor_generation": "第{0}代"
+  "academy.lineage.factor_generation": "第{0}代",
+  "ui.academy.session.title": "学府修业·第 {0} 季",
+  "ui.academy.session.week": "第 {0} 周",
+  "ui.academy.session.week_done": "已完成",
+  "ui.academy.session.week_now": "本周",
+  "ui.academy.session.week_todo": "未到",
+  "ui.academy.session.mentor": "教官：{0}",
+  "ui.academy.session.mentor_none": "无教官",
+  "ui.academy.session.btn_rest": "休息",
+  "ui.academy.session.btn_train": "修习",
+  "ui.academy.festival.r1.win": "一曲清音惊四座，满堂学子起立喝彩，连客串名师也频频点头。",
+  "ui.academy.festival.r1.normal": "表现稳健合于礼法，顺利完成初试，为后续角逐打下好基础。",
+  "ui.academy.festival.r1.lose": "初登盛会难免紧张，节奏微乱，所幸尚有余地急起直追。",
+  "ui.academy.festival.r2.win": "金光彩圈照亮书院，与同窗激荡出绝妙火花，属性突飞猛进！",
+  "ui.academy.festival.r2.normal": "按部就班研习琴剑，略有小成，赢得教官一声温和勉励。",
+  "ui.academy.festival.r2.lose": "连日操劳略显疲态，没能跟上堂上节奏，得早点喝茶歇息。",
+  "ui.academy.festival.r3.win": "巧破难题惊艳全场，同代宿敌不禁抱拳服气，掌声震响桂花林！",
+  "ui.academy.festival.r3.normal": "与宿敌你来我往不相上下，各展所长，台下议论纷纷。",
+  "ui.academy.festival.r3.lose": "关键一招略逊半筹，心有不甘，暗下决心下回合定要扳回。",
+  "ui.academy.festival.r4.win": "月下放榜高居榜首！桃李彩光满天，全城传颂这段青春佳话！",
+  "ui.academy.festival.r4.normal": "顺利完赛捧回结业嘉奖，收获同窗情谊与扎实成长，不虚此行。",
+  "ui.academy.festival.r4.lose": "虽与桂冠擦肩而过，但历经风华洗礼，来日定能卷土重来！"
 }

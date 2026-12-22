@@ -42,6 +42,8 @@ export interface Parade {
     readonly stepSec: number;
     /** 上季傳聞的揭曉（只進清單） */
     readonly reveals: string[];
+    /** 本季易主的城數；只有開啟易主動態時才有 */
+    readonly ownerChanges?: number;
 }
 
 export interface ParadeInput {
@@ -56,6 +58,8 @@ export interface ParadeInput {
     lordName(lord: string, tribe: boolean): string;
     /** 翻譯（key → 預設繁中由呼叫端提供） */
     text(key: string): string;
+    /** 易主動態（PROG-2-12620）：給了才寫出「從誰手中」與易主城數；回傳這個 id 叫不叫得出名字 */
+    ownerChange?: { isKnown(lord: string): boolean };
 }
 
 export const MAX_SINGLE_STEPS = 8;
@@ -67,6 +71,8 @@ export const FRONTIER_KIND = 'raid';
 export const PARADE_TEXTS: Readonly<Record<string, string>> = {
     'season_show.parade.captured': '{a}攻打{city}，拿下了',
     'season_show.parade.defection': '{city}倒向{a}',
+    'season_show.parade.capturedFrom': '{a}從{b}手中拿下{city}',
+    'season_show.parade.defectionFrom': '{city}離開{b}，倒向{a}',
     'season_show.parade.war': '{a}攻打{city}，雙方交戰',
     'season_show.parade.warWin': '{a}攻打{city}，打贏了',
     'season_show.parade.warLose': '{a}攻打{city}，退兵了',
@@ -138,6 +144,14 @@ export function nearestOwnedCity(
     return best;
 }
 
+/** 易主事件且說得出原主：改用帶原主的句子。 */
+function ownerChangeKey(g: GradedEvent, isKnown: (lord: string) => boolean): string | null {
+    const [to, from] = g.event.actorIds ?? [];
+    if (!to || !from || to === from || !isKnown(from)) return null;
+    if (g.event.kind === CITY_CAPTURED_KIND) return 'season_show.parade.capturedFrom';
+    return g.event.kind === CITY_DEFECTION_KIND ? 'season_show.parade.defectionFrom' : null;
+}
+
 export function buildParade(input: ParadeInput, tribeCamps: Readonly<Record<string, string>>): Parade {
     const rumored = new Set((input.rumors ?? []).map((r) => r.truthEventId ?? r.sourceEventId));
     const fill = (key: string, p: Record<string, string>): string =>
@@ -158,7 +172,8 @@ export function buildParade(input: ParadeInput, tribeCamps: Readonly<Record<stri
         }
         const rumor = g.grade === 'C' && rumored.has(e.id);
         const city = to ? input.cityName(to) : '';
-        let text = fill(textKey(g), {
+        const fromKey = input.ownerChange ? ownerChangeKey(g, (id) => input.ownerChange!.isKnown(id)) : null;
+        let text = fill(fromKey ?? textKey(g), {
             a: lord ? input.lordName(lord, tribe) : '',
             b: actors[1] ? input.lordName(actors[1], false) : '',
             city,
@@ -189,5 +204,9 @@ export function buildParade(input: ParadeInput, tribeCamps: Readonly<Record<stri
     const stepSec = Math.min(STEP_MAX_SEC, Math.max(STEP_MIN_SEC, TOTAL_SEC / Math.max(1, steps.length)));
     const reveals = (input.revealed ?? []).map((r) => input.text(
         r.record.verdict === 'refuted' ? 'season_show.parade.refuted' : 'season_show.parade.confirmed'));
-    return { items, groups, steps, stepSec, reveals };
+    if (!input.ownerChange) return { items, groups, steps, stepSec, reveals };
+    const changed = new Set(input.events
+        .filter((g) => g.grade !== 'D' && (g.event.kind === CITY_CAPTURED_KIND || g.event.kind === CITY_DEFECTION_KIND))
+        .map((g) => g.event.cityId));
+    return { items, groups, steps, stepSec, reveals, ownerChanges: changed.size };
 }

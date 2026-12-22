@@ -14,6 +14,8 @@ import { buildChronicleDigestNote, buildMissionDigestNote, planSeasonAdvanceFlow
 import { applyFlowView } from '../../core/NurtureFlowViewApplier';
 import { SeasonEventPopupController } from '../../core/SeasonEventPopupController';
 import { canShowSeasonChronicle, SeasonChroniclePopupController } from '../../core/SeasonChroniclePopupController';
+import { chronicleCardHeightFor } from '../../core/SeasonChronicleLayout';
+import { peekOrientation } from '../../core/OrientationManager';
 import { SeasonPassController } from '../../core/SeasonPassController';
 import { digestText, SEASON_DIGEST_TEXTS } from '../../components/mind/SeasonDigestView';
 import type { MindRequestPanel } from '../../components/mind/MindRequestPanel';
@@ -91,7 +93,7 @@ export async function mountSeasonChroniclePopup(ctx: LobbySeasonPopupsContext): 
         apply: (host, view) => {
             if (!host.binder) return;
             applyFlowView(host.binder, view);
-            resizeChronicleCard(host.binder.getNode('chronicleCard'), view.cardHeight);
+            resizeChronicleCard(host.binder.getNode('chronicleCard'), chronicleCardHeightFor(peekOrientation() === 'portrait', view.actives.encounterBox, view.cardHeight));
         },
         state: () => services().session.seasonChronicle,
         archive: () => services().session.chronicleArchive,

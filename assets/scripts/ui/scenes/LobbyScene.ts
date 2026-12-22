@@ -221,7 +221,7 @@ import { HallBoardPanelController, HALL_BOARD_MAX_ROWS } from '../core/HallBoard
 import { hallPlayerOf, officerPromotionScriptLines, OFFICER_ERA_KEPT_LINE } from '../../core/systems/OfficerSnapshot';
 import { loadLobbyHub } from '../../core/systems/HallMissionBoardPresenter';
 import { officerDisplayOf } from '../../core/systems/OfficerDisplay';
-import { LOBBY_ACTION_NOT_OPEN_TEXT, LOBBY_CATEGORIES, LOBBY_SUB_SLOTS, actionAt, lobbyActionName, buildLobbyCityHubView, categoryButtonId, computeSubMenuLayout, switchCityHubCity, toggleCategory, type LobbyActionId, type SubMenuLayout, type LobbyCategoryId } from '../core/LobbyCityHubController';
+import { LOBBY_ACTION_NOT_OPEN_TEXT, LOBBY_CATEGORIES, LOBBY_SUB_SLOTS, actionAt, lobbyActionName, buildLobbyCityHubView, categoryButtonId, computeSubMenuLayout, SUB_MENU_BTN_W, SUB_MENU_BTN_W_PORTRAIT, SUB_MENU_MAX_W, switchCityHubCity, toggleCategory, type LobbyActionId, type SubMenuLayout, type LobbyCategoryId } from '../core/LobbyCityHubController';
 import { parseCityProfileFile, type CityProfile } from '../../core/city/CityProfile';
 import cityProfilesJson from '../../../resources/data/city-profiles.provisional.json';
 import { nurtureGraduationRows } from '../core/NurtureGraduationView';
@@ -317,8 +317,13 @@ import { gachaCostFor, parseGachaMainPools, pickPullCurrency, type GachaApi, typ
 import { gachaApiView, gachaAutoSizeNodes, gachaHeroIdOf, gachaLoadingView, gachaWalletLabelTexts } from '../core/GachaApiTexts';
 import { buildPoolDetailRows, checkGachaAffordable, describeGachaSpend, planGachaButton, syncMainPoolCosts, type GachaButtonKind } from '../../core/gacha/GachaButtonRules';
 import { describeRedFacePayment, pickRedFaceCurrency } from '../../core/systems/GachaCurrency';
-import { bindGachaPoolDetail, setGachaTexts, textLabelOf, updateGachaWalletStrip, raiseGachaWalletStrip } from '../core/GachaScreenExtras';
+import { buildInstructorRatePage, instructorRatePageEnabled } from '../../core/gacha/InstructorRatePage';
+import { cardsInPool, type InstructorCardsFile } from '../../core/gacha/InstructorCardCatalog';
+import type { InstructorGachaRules } from '../../core/gacha/InstructorGachaRules';
+import { bindGachaPoolDetail, syncInstructorRateEntry, setGachaTexts, textLabelOf, updateGachaWalletStrip, raiseGachaWalletStrip } from '../core/GachaScreenExtras';
 import { GachaPoolSwitcher } from '../core/GachaPoolSwitcher';
+import { InstructorGachaController } from '../core/InstructorGachaController';
+import { INSTRUCTOR_GACHA_RESULT_POOL_ID, routeQuote, composePullPort } from '../../core/gacha/InstructorGachaScreen';
 import { PORTRAIT_GALLERY_PAGE_SIZE } from '../core/PortraitGallery';
 import { FaceMarks, PORTRAIT_FRAME_SPEC, PortraitBodyCenterDoc, PortraitFrameSpec, SHOWCASE_ROW_PORTRAIT_SPEC, buildPortraitHeadReference, fitPortraitByHead, fitPortraitInFrame, fitSilhouetteToFrame, mergeBodyCenters } from '../core/PortraitFrameFit';
 import { LobbyOpeningPanels } from '../core/LobbyOpeningPanels';
@@ -481,6 +486,8 @@ import { ACADEMY_SESSION_PORTRAIT_ON, openAcademySessionPage } from '../coreux/A
 import { academySessionInputOf } from '../coreux/AcademySessionPageModel';
 import type { UxPage } from '../coreux/UxPage';
 import { RecruitPage } from '../coreux/RecruitPage';
+import { AlbumPage, instructorAlbumDemoEnabled, instructorAlbumEnabled } from '../coreux/AlbumPage';
+import { albumDemoSource, albumSourceFromSaves, type AlbumData, type AlbumItemRow } from '../../core/gacha/InstructorAlbumModel';
 import { lifeAreaOf, lifeSnapshotNow } from '../coreux/RecruitAreas';
 import { createRecruitHost, recruitLegacyFlag } from '../coreux/RecruitLobbyWire';
 import { slotFromHour } from '../../core/life/LifeClock';
@@ -2037,6 +2044,9 @@ export class LobbyScene extends Component {
             mountEnrollHost: (bindings) => this._mountPreviewScreenHost('AcademyEnrollHost', 'academy-enroll-screen', bindings),
             mountSessionHost: (bindings) => this._mountPreviewScreenHost('AcademySessionHost', 'academy-session-screen', bindings),
             mountInterruptHost: (bindings) => this._mountPreviewScreenHost('AcademyInterruptHost', 'academy-interrupt-screen', bindings),
+            // PROG-2-12595：季事件三選項彈窗、期中專用畫面宿主；旗標預設關閉，宿主掛著但不顯示
+            mountEventHost: (bindings) => this._mountPreviewScreenHost('AcademyEventHost', 'academy-event-screen', bindings),
+            mountMidtermHost: (bindings) => this._mountPreviewScreenHost('AcademyMidtermHost', 'academy-midterm-screen', bindings),
             // 進度評量、支援編組、換法三個視窗宿主（PROG-2-11726）：沒掛換法宿主，戰法格滿的季初機遇會一直待決
             mountProgressReviewHost: (bindings) => this._mountPreviewScreenHost('AcademyProgressReviewHost', 'academy-progress-review-screen', bindings),
             mountSupportFormationHost: (bindings) => this._mountPreviewScreenHost('AcademySupportFormationHost', 'academy-support-formation-screen', bindings),
@@ -2083,7 +2093,7 @@ export class LobbyScene extends Component {
             roster: () => session.roster,
             nurtureBlockReasons: (childId) => services().nurture.checkStart(childId).reasons,
             loadMentorCards: async () => await this._loadAllMentorCards(),
-            lockedMentorIds: () => services().nurture.lockedMentorIds(),
+            lockedMentorIds: (childId) => services().nurture.lockedMentorIdsForRetake(childId),
             // 入學令改走物品庫存（PROG-2-9203）：家庭倉庫的 ITEM_ADMISSION_TOKEN；NurtureService.admission 只留給舊培育入口
             tokensLeft: () => session.itemCount(ADMISSION_TOKEN_ID),
             openShop: () => { this._academyShopPending = true; this._openUIOnNextTick(UIID.ShopMain); },
@@ -2638,7 +2648,7 @@ export class LobbyScene extends Component {
         const subMenuUi = subMenuNode?.getComponent(UITransform);
         if (subMenuUi && view.visibleSubCount > 0) {
             if (subMenuNode && (this._cityHubSubMenuAppliedCount !== view.visibleSubCount || this._cityHubSubMenuAppliedNode !== subMenuNode)) {
-                const layout = computeSubMenuLayout(view.visibleSubCount);
+                const layout = computeSubMenuLayout(view.visibleSubCount, SUB_MENU_MAX_W, peekOrientation() === 'portrait' ? SUB_MENU_BTN_W_PORTRAIT : SUB_MENU_BTN_W);
                 subMenuUi.setContentSize(layout.width, subMenuUi.height);
                 applySubMenuLayout(subMenuNode, layout);
                 this._cityHubSubMenuAppliedCount = view.visibleSubCount;
@@ -9077,7 +9087,7 @@ export class LobbyScene extends Component {
         const lobbyMainController = this._createLobbyMainController();
         const generalListController = this._createGeneralListController();
         const generalDetailController = this._createGeneralDetailController();
-        const shopMainController = this._createPreviewScreenController(this._shop.shopMainHost, 'shop-main-screen', () => {
+        const shopMainController = this._createPreviewScreenController(this._shop.shopMainHost, this._shop.shopScreenId, () => {
             this._shop.openShopMain();
             this._refreshShopMain();
         });
@@ -9486,6 +9496,7 @@ export class LobbyScene extends Component {
         this._refreshWalletPreviewState();
         // 右側內容每次切池重新載入，「詳情 ›」要重綁
         bindGachaPoolDetail((name) => host.binder?.getNode(name) ?? null, () => { void this._showGachaPoolDetail(); }, this);
+        this._syncInstructorRateButton(host, pool);
         void this._applyGachaApiTexts(pool);
         if (pool.section && this._gachaRedFace && host.binder) {
             for (let i = 0; i < RED_FACE_SHOW_MAX_ROWS; i++) {
@@ -9520,6 +9531,11 @@ export class LobbyScene extends Component {
         const plan = planGachaButton(pool.key, kind);
         this._gachaPullPending = true;
         try {
+            // 教官池新抽卡路徑（測試旗標）：餘額檢查與確認都由新路徑自己做，不走舊價格表
+            if (poolIndex === GACHA_POOL_INDEX.support && plan.run === 'pool' && await this._getInstructorGacha().ensure()) {
+                await this._runSupportSummon(plan.count);
+                return;
+            }
             await this._loadGachaMainPools();
             const config = this._gachaMainPools.find((entry) => entry.poolId === pool.poolId) ?? null;
             const wallet = await this._getGachaApi().getWallet();
@@ -9587,6 +9603,55 @@ export class LobbyScene extends Component {
         const view = await this._gachaRewardPort?.disclosure(pool.poolId) ?? null;
         if (view) rows.push(...buildRateTableRows(view, (nameKey, entryId) => this._gachaEntryName(nameKey, entryId)));
         showGachaInfoModal(`${dto.name} 詳情`, dto.sub, rows);
+    }
+
+    /** 教官池機率說明頁旗標：預設關（線上教官池還沒接新規則，PROG-2-12618）；網址 ?instructorRatePage=1 才開 */
+    private _instructorRatePageOn(): boolean {
+        return instructorRatePageEnabled((globalThis as { location?: { search?: string } }).location?.search) || this._getInstructorGacha().enabled();
+    }
+
+    /** 教官池新抽卡路徑（測試旗標 ?instructorGachaTest=1，預設關；記憶體版、不寫存檔，PROG-2-12643） */
+    private _instructorGacha: InstructorGachaController | null = null;
+    private _getInstructorGacha(): InstructorGachaController {
+        this._instructorGacha ??= new InstructorGachaController({
+            loadJson: <T>(path: string) => this._loadDataJson<T>(path),
+            getWallet: () => this._localGachaService.getWalletSnapshot(),
+            getUiParent: () => this.node,
+            getHost: () => this._gachaHost?.node ?? null,
+            textOf: (key, ...args) => services().i18n.t(key, ...args),
+            poolId: MENTOR_POOL_ID,
+            getSearch: () => (globalThis as { location?: { search?: string } }).location?.search,
+        });
+        return this._instructorGacha;
+    }
+
+    /** 教官池（support）切池後放「機率」入口；其他池或旗標關就藏起來。資源列稍後才建，延後一拍再量空位避免重疊 */
+    private _syncInstructorRateButton(host: UIScreenPreviewHost, pool: GachaPoolDef): void {
+        const show = pool.key === 'support' && this._instructorRatePageOn();
+        const ig = this._getInstructorGacha();
+        // 新抽卡路徑：天井進度條放在機率入口之後量空位，避免重疊
+        const igShow = pool.key === 'support' && ig.enabled();
+        if (igShow) void ig.ensure().then(() => this.scheduleOnce(() => { if (this._gachaPoolSwitcher?.pool === pool) ig.syncStrip(true); }, 0.7));
+        else ig.syncStrip(false);
+        const apply = (): void => {
+            if (this._gachaPoolSwitcher?.pool !== pool) return;
+            syncInstructorRateEntry(this._gachaHost?.node ?? null, show, services().i18n.t('instructor.gacha.rates.entry') === 'instructor.gacha.rates.entry' ? '機率' : services().i18n.t('instructor.gacha.rates.entry'), () => { void this._showInstructorRatePage(); }, this);
+        };
+        if (!show) { apply(); return; }
+        this.scheduleOnce(apply, 0.4);
+    }
+
+    /** 教官池機率說明頁：機率、單張機率、天井與剩餘抽數、十連保底、費用、重複升星與碎片；數字全來自規則檔 */
+    private async _showInstructorRatePage(): Promise<void> {
+        const [rules, cards] = await Promise.all([
+            this._loadDataJson<InstructorGachaRules>('data/instructor-gacha-rules'),
+            this._loadDataJson<InstructorCardsFile>('data/instructor-cards'),
+        ]);
+        if (!rules || !cards) { this._showToast('機率資料載入失敗。'); return; }
+        // 「還差幾抽」只讀新抽卡服務的天井狀態；服務旗標關閉時不顯示這一行（不可用舊教官池的保底計數配 50 抽）
+        await this._getInstructorGacha().ensure();
+        const page = buildInstructorRatePage(rules, cardsInPool(rules.pool, cards), this._getInstructorGacha().pullsSinceTop(), (key, ...args) => services().i18n.t(key, ...args));
+        showGachaInfoModal(page.title, page.summary, page.rows);
     }
 
     /** 機率表的項目名稱：武將項目（general.<id>）查名冊，支援卡項目（nameKey）查卡表；查不到顯示 id */
@@ -10862,14 +10927,17 @@ export class LobbyScene extends Component {
             tenPullHeaderText: '本地轉蛋結果 · 十連抽',
             // 各池呈現（標題、貨幣、再抽方式）讀池設定，所有抽卡走轉蛋系統（PROG-2-9020）
             loadPools: () => this._loadDataJson<GachaConfig[]>('data/gacha-config'),
-            onAfterPullSuccess: (results, shown) => { this._gachaPullSettled = this._onGachaPullSuccess(results, shown); },
-            newIdsOf: (results) => results[0]?.poolId === MENTOR_POOL_ID ? null : new Set((this._gachaEnrollResult?.added ?? []).map((general) => general.id)),
+            onAfterPullSuccess: (results, shown) => {
+                // 教官池新路徑（測試旗標）：不走舊教官卡入帳／提示，只在結果頁告知列標明測試
+                if (results[0]?.poolId === INSTRUCTOR_GACHA_RESULT_POOL_ID) { this._getGachaFlowCoordinator().setResultNotice(this._getInstructorGacha().takeNotice()); return; }
+                this._gachaPullSettled = this._onGachaPullSuccess(results, shown); },
+            newIdsOf: (results) => results[0]?.poolId === MENTOR_POOL_ID || results[0]?.poolId === INSTRUCTOR_GACHA_RESULT_POOL_ID ? null : new Set((this._gachaEnrollResult?.added ?? []).map((general) => general.id)),
             introOf: (generalId) => tellRecruitIntro(generalId),
             translate: (key, ...args) => services().i18n.t(key, ...args),
             onViewStarUp: () => { void this.openPendingStarUpBatch(); },
             onBackToLobby: () => { services().event.emit('HIDE_TOAST', { key: GACHA_SHOWCASE_TOAST_KEY }); this.returnToLobbyHall(); },
-            rewardPull: () => this._gachaRewardPort,
-            rewardQuote: (poolId, drawCount) => this._quoteGachaReward(poolId, drawCount),
+            rewardPull: () => composePullPort(this._gachaRewardPort, this._instructorGacha?.port ?? null),
+            rewardQuote: (poolId, drawCount) => routeQuote(poolId, drawCount, this._instructorGacha?.port ?? null, { currency: 'gems' as const, cost: 0 }, (id, n) => this._quoteGachaReward(id, n)),
             onRewardPulled: (outcome) => this._onGachaRewardPulled(outcome),
             // 展示到哪位武將才跳哪位的提示（PROG-2-9143）；等入冊與重複分流都做完才算得出轉生結果
             bannerLinesOf: async (generalId) => {
@@ -10910,10 +10978,40 @@ export class LobbyScene extends Component {
     /** 「支援卡」按鈕 */
     /** 「支援」：開我的教官卡列表（ui/support-card 預製件不存在，PROG-2-1097） */
     public onClickSupportCard() {
+        if (instructorAlbumEnabled((globalThis as { location?: { search?: string } }).location?.search)) { void this._openInstructorAlbum(); return; }
         this.scheduleOnce(() => {
             if (!this._mentorHoldings) this._showNotOpenYet();
             void this._mentorHoldings?.open();
         }, 0);
+    }
+
+    /** 教官卡圖鑑（唯讀，PROG-2-12645）：旗標 INSTRUCTOR_ALBUM_ON／?instructorAlbum=1 才進來；擁有與星等讀物品庫存與舊教官卡存檔，不寫回 */
+    private async _openInstructorAlbum(): Promise<void> {
+        const [cards, aliases, art, academy, mentor] = await Promise.all([
+            this._loadDataJson<AlbumData['cards']>('data/instructor-cards'),
+            this._loadDataJson<AlbumData['aliases']>('data/instructor-card-aliases'),
+            this._loadDataJson<{ entries: AlbumData['artEntries'] }>('data/instructor-card-art-map'),
+            this._loadDataJson<{ cards: AlbumData['academyCards'] }>('data/academy-support-cards'),
+            this._loadDataJson<AlbumData['mentorCards']>('data/mentor-support-cards'),
+        ]);
+        if (!cards || !aliases) { this._showToast('教官圖鑑資料載入失敗。'); return; }
+        const data: AlbumData = { cards, aliases, artEntries: art?.entries ?? [], academyCards: academy?.cards ?? [], mentorCards: mentor ?? [] };
+        const demo = instructorAlbumDemoEnabled((globalThis as { location?: { search?: string } }).location?.search);
+        let rows: AlbumItemRow[] = [];
+        if (!demo) try {
+            const res = await services().api.query<ItemListResult>('item.list', {});
+            if (!isApiFail(res)) rows = res.result.rows as AlbumItemRow[];
+        } catch (error) {
+            UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 圖鑑讀庫存失敗', error);
+        }
+        const source = demo ? albumDemoSource(cards) : albumSourceFromSaves(cards, aliases, rows, (await services().legacy?.getMentorCards()) ?? []);
+        const parent = this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node;
+        const page = new AlbumPage(parent, {
+            data, source, demo, lookup: (key, ...args) => services().i18n.t(key, ...args),
+            bringToFront: (node) => this._bringNodeToFront(node),
+            onClosed: () => { page.node.destroy(); },
+        });
+        page.open();
     }
 
     /** ☰道場總覽：改導到「看其他道場」（武將命頁的道場分頁）。以領頭武將開人物頁並切到命頁；無武將時不動作。 */

@@ -1,0 +1,6 @@
+{
+  "ui.general.star_rank.title": "星 阶",
+  "ui.general.star_rank.cards": "同名卡 {0}／{1}",
+  "ui.general.star_rank.full": "已满 5 星",
+  "ui.general.star_rank.detail": "再抽到 {0} 张{1}并选“升星”，就升到 {2} 星"
+}

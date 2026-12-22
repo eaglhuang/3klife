@@ -57,13 +57,18 @@ export function deputyShouldFire(personality: DeputyPersonality, ctx: DeputyAuto
 export interface DeputyCastProgress {
     ultimateDone: boolean;
     tacticDone: boolean;
+    /** 奧義最近一次「真的嘗試」的回合（-1＝還沒試）；同回合只試一次，下一回合才再試 */
+    ultTriedTurn?: number;
+    /** 戰法最近一次「真的嘗試」的回合（-1＝還沒試） */
+    tacticTriedTurn?: number;
 }
 
-export type DeputyUltimateResult = 'applied' | 'unavailable' | 'retry';
-export type DeputyTacticResult = 'ok' | 'none' | 'cooling' | 'failed' | 'locked';
+/** applied=放出去了；unavailable=這招放不出，不用再試；retry=這回合試過但現在不行；no-target=沒有目標，不算嘗試 */
+export type DeputyUltimateResult = 'applied' | 'unavailable' | 'retry' | 'no-target';
+export type DeputyTacticResult = 'ok' | 'none' | 'cooling' | 'failed' | 'locked' | 'no-target';
 
 export interface DeputyCastHooks {
-    /** 嘗試放奧義：applied=放出去了；unavailable=這招放不出（未實作等），不用再試；retry=現在不行，之後再試 */
+    /** 嘗試放奧義 */
     castUltimate(): DeputyUltimateResult;
     /** 嘗試放戰法（底排主動技入口的回傳值） */
     castTactic(): DeputyTacticResult;
@@ -82,13 +87,16 @@ export function stepDeputyAutoCast(
 ): number {
     if ((progress.ultimateDone && progress.tacticDone) || !deputyShouldFire(personality, ctx, seedKey)) return 0;
     let used = 0;
-    if (!progress.ultimateDone) {
+    // 每回合每招最多試一次（被擋的提示也只因此出現一次）；沒有目標不算嘗試，同回合可再試
+    if (!progress.ultimateDone && progress.ultTriedTurn !== ctx.turn) {
         const r = hooks.castUltimate();
+        if (r !== 'no-target') progress.ultTriedTurn = ctx.turn;
         if (r === 'applied') { progress.ultimateDone = true; used += 1; }
         else if (r === 'unavailable') progress.ultimateDone = true;
     }
-    if (!progress.tacticDone) {
+    if (!progress.tacticDone && progress.tacticTriedTurn !== ctx.turn) {
         const r = hooks.castTactic();
+        if (r !== 'no-target') progress.tacticTriedTurn = ctx.turn;
         if (r === 'ok') { progress.tacticDone = true; used += 1; }
         else if (r === 'none') progress.tacticDone = true;
     }
