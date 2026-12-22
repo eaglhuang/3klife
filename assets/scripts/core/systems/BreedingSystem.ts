@@ -687,6 +687,8 @@ export interface BreedingRequest {
     maxFactors?: number;
     /** 選填：學府結業轉出的道場輸入（師恩加成＋結業因子進池）；不傳＝舊行為 */
     academyInput?: LineageAcademyInput | null;
+    /** 選填：傳承卡單項加成（單項上限 +10，由 createChild 夾制）；不傳＝不加。目前沒有現成資料來源，由呼叫端提供。 */
+    cardBonus?: CreateChildInput['cardBonus'];
     isHistoricalPair?: AffinityResolver;
     /** 選填：兩族近 6 名已成材子代滑動窗內通婚次數（門風契合 K 用） */
     qualifiedMarriagesInWindow?: number;
@@ -981,6 +983,7 @@ function runBreeding(request: BreedingRequest): Omit<BreedingResult, 'breedingMo
         random: request.random,
         dictionary: request.dictionary,
         birthSeason: request.birthSeason,
+        cardBonus: request.cardBonus,
     });
     stampAncestralPeaks(child, request, pedigree, profiles);
     const pinkAncestorCounts = pinkFactorAncestorCounts(pedigree, profiles);

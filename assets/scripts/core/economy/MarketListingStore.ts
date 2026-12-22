@@ -73,6 +73,8 @@ export type MarketSellResult =
         treasuryPart: number;
         /** 入賣家個人錢包的金額（兩成）。 */
         sellerPart: number;
+        /** 市場交易稅（回收，不入任何帳戶）；NPC 掛單為 0。 */
+        taxPart: number;
         ledger: WalletDelta[];
     }
     | { ok: false; reason: MarketSellRefuse };
@@ -92,7 +94,9 @@ export function sellMarketListing(input: MarketSellInput): MarketSellResult {
     });
     if (!matched.ok) return { ok: false, reason: matched.reason };
 
-    const settled = settleMarketSale(input.economy, input.params, {
+    // NPC 掛單不收稅
+    const params = matched.matched.sellerId.startsWith('npc:') ? { ...input.params, marketTaxRate: 0 } : input.params;
+    const settled = settleMarketSale(input.economy, params, {
         eventId: input.eventId,
         buyerId: input.buyerId,
         sellerId: matched.matched.sellerId,
@@ -109,6 +113,7 @@ export function sellMarketListing(input: MarketSellInput): MarketSellResult {
         price: matched.price,
         treasuryPart: settled.treasuryPart,
         sellerPart: settled.sellerPart,
+        taxPart: settled.taxPart,
         ledger: settled.ledger,
     };
 }

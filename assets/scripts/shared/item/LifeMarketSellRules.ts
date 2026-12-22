@@ -21,13 +21,16 @@ export const LIFE_MARKET_CURRENCY = 'silver';
 
 export interface MarketSellPriceV1 {
     itemId: string;
+    /** 收購基價（銀兩）。沒有 shopSellSilver 的物品（店裡沒賣）直接用它，不打折。 */
     silver: number;
+    /** 選填：店鋪賣給玩家的價（銀兩）。有填就代表店裡有賣，收購基價改為 shopSellSilver × buybackRatio（至少 1）。 */
+    shopSellSilver?: number;
 }
 
 export interface LifeMarketSellConfigV1 {
     schema: typeof LIFE_MARKET_SELL_SCHEMA;
     currency: string;
-    /** 店鋪收購價占賣價的比例（12/22 使用者裁定價差 40% → 0.6）；prices 內的 silver 視為店鋪賣價。 */
+    /** 店鋪收購價占賣價的比例（12/22 使用者裁定價差 40% → 0.6）；只套用在有 shopSellSilver 的物品。 */
     buybackRatio: number;
     prices: MarketSellPriceV1[];
 }
@@ -63,17 +66,21 @@ export function normalizeLifeMarketSellConfig(raw: unknown): LifeMarketSellConfi
         if (typeof r.silver !== 'number' || !Number.isInteger(r.silver) || r.silver <= 0) continue;
         if (seen.has(r.itemId)) continue;
         seen.add(r.itemId);
-        prices.push({ itemId: r.itemId, silver: r.silver });
+        const shop = r.shopSellSilver;
+        if (shop !== undefined && (typeof shop !== 'number' || !Number.isInteger(shop) || shop <= 0)) continue;
+        prices.push(shop === undefined ? { itemId: r.itemId, silver: r.silver } : { itemId: r.itemId, silver: r.silver, shopSellSilver: shop });
     }
     const ratio = typeof src.buybackRatio === 'number' && Number.isFinite(src.buybackRatio) && src.buybackRatio > 0 && src.buybackRatio <= 1
         ? src.buybackRatio : DEFAULT_BUYBACK_RATIO;
     return { schema: LIFE_MARKET_SELL_SCHEMA, currency: LIFE_MARKET_CURRENCY, buybackRatio: ratio, prices };
 }
 
-/** 收購單價；不在收購表的物品回 null（＝收不進來）。 */
+/** 收購基價；不在收購表的物品回 null（＝收不進來）。店裡有賣的物品＝店鋪賣價 × buybackRatio（至少 1），沒賣的維持表內收購價。 */
 export function findSellPrice(config: LifeMarketSellConfigV1, itemId: string): number | null {
     const row = config.prices.find((p) => p.itemId === itemId);
-    return row ? row.silver : null;
+    if (!row) return null;
+    if (row.shopSellSilver === undefined) return row.silver;
+    return Math.max(1, Math.round(row.shopSellSilver * config.buybackRatio));
 }
 
 /** 行情上下文：季節 index 與行情種子（呼叫端組成「存檔種子｜年份」）。 */
@@ -101,9 +108,7 @@ export function sellUnitSilver(
 ): number | null {
     const base = findSellPrice(config, itemId);
     if (base === null) return null;
-    const quoted = quote(base, itemId, ctx.seasonIndex, ctx.seed, {}, market);
-    // 收購價 = 行情賣價 × buybackRatio，最少 1 銀兩。
-    return Math.max(1, Math.round(quoted * config.buybackRatio));
+    return quote(base, itemId, ctx.seasonIndex, ctx.seed, {}, market);
 }
 
 /** 該物品今日行情分級（偏高／偏低／平穩），給面板顯示用。 */

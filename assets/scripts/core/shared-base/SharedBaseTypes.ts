@@ -110,11 +110,6 @@ export interface EconomySaveSlice {
     marketListings?: MarketListing[];
     /** 市場成交紀錄（近期賣出數供物價波動使用；舊檔缺鍵即空陣列）。 */
     marketRecords?: MarketTradeRecord[];
-    /**
-     * 靈玉（付費貨幣），12/22 使用者裁定：獨立欄位 economy.spiritJade，不併入 treasury。
-     * 舊檔缺鍵讀成 0（normalizeEconomySlice）；不升 SAVE_VERSION。
-     */
-    spiritJade?: number;
 }
 
 /** 一筆市場成交紀錄（由 MarketTradeTick 寫入）。 */
@@ -224,11 +219,6 @@ export type { AcademyId, AcademyStats } from '../systems/nurture/AcademyTypes';
 // 舊檔相容：缺鍵補預設值（X03 遷移測試使用）
 // ---------------------------------------------------------------------------
 
-/** 靈玉讀取：非有限數、負數一律回退 0；小數無條件捨去。 */
-export function normalizeSpiritJade(raw: unknown): number {
-    return typeof raw === 'number' && Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 0;
-}
-
 /** 讀取 economy 分區；缺欄位或型別錯誤時逐欄回退到預設值，不拋錯。 */
 export function normalizeEconomySlice(raw: unknown): EconomySaveSlice {
     const src = (raw && typeof raw === 'object' ? raw : {}) as Partial<EconomySaveSlice>;
@@ -241,7 +231,6 @@ export function normalizeEconomySlice(raw: unknown): EconomySaveSlice {
             grain: num(treasury.grain, ECONOMY_SAVE_DEFAULT.treasury.grain),
         },
         personalGold: { ...personal },
-        spiritJade: normalizeSpiritJade(src.spiritJade),
         ...(Array.isArray(src.marketListings) ? { marketListings: src.marketListings.map((e) => ({ ...e })) } : {}),
         ...(Array.isArray(src.marketRecords) ? { marketRecords: src.marketRecords.map((e) => ({ ...e })) } : {}),
     };

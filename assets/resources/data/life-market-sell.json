@@ -4,6 +4,7 @@
   "currency": "silver",
   "provisional": true,
   "buybackRatio": 0.6,
+  "_buybackNote": "12/22 使用者裁定：店鋪賣價和收購價差 40%。有 shopSellSilver（店裡有賣）的物品收購價＝shopSellSilver×buybackRatio；沒有的（店裡沒賣）維持 silver 不打折。目前查遍所有商店價格表，這 6 項都沒有店鋪在賣，所以全部維持原收購價。",
   "prices": [
     { "itemId": "ITEM_SHOP_STEEL_BLADE", "silver": 24 },
     { "itemId": "ITEM_SHOP_SILK_BOLT", "silver": 20 },

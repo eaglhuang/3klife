@@ -7,9 +7,17 @@ import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { applyWalletDeltas, buildSaleDeltas, parseEconomyWalletParams, createEmptyWalletState } from '../assets/scripts/core/economy/EconomyWalletModel';
 import { settleMarketSale } from '../assets/scripts/core/economy/MarketSaleSettlement';
-import { normalizeEconomySlice, normalizeSpiritJade } from '../assets/scripts/core/shared-base/SharedBaseTypes';
+import type { EconomySaveSlice, MarketListing } from '../assets/scripts/core/shared-base/SharedBaseTypes';
+import { guardEconomySlice } from '../assets/scripts/core/economy/EconomySaveGuard';
+import { matchListing } from '../assets/scripts/core/economy/MarketListingModel';
+import { sellMarketListing } from '../assets/scripts/core/economy/MarketListingStore';
+import { runMarketTradeSlot } from '../assets/scripts/core/economy/MarketTradeTick';
+import { parseTradeDecisionParams } from '../assets/scripts/core/economy/GeneralTradeDecision';
+import type { TradeCityProfile, TradeGoodRef } from '../assets/scripts/core/economy/GeneralTradeDecision';
+import { createChild } from '../assets/scripts/core/systems/BreedingSystem';
+import type { BreedingGeneral } from '../assets/scripts/core/systems/BreedingSystem';
 import {
-    DEFAULT_LIFE_MARKET_SELL, normalizeLifeMarketSellConfig, sellQuote, sellUnitSilver,
+    DEFAULT_LIFE_MARKET_SELL, findSellPrice, normalizeLifeMarketSellConfig, sellQuote, sellUnitSilver,
 } from '../assets/scripts/shared/item/LifeMarketSellRules';
 import { quote, DEFAULT_MARKET_PRICE_CONFIG } from '../assets/scripts/shared/economy/MarketPriceFluctuation';
 import {
@@ -29,17 +37,33 @@ export function createEconomyInheritRulings1222Suite(): TestSuite {
         assert.equals(raw.buybackRatio, DEFAULT_LIFE_MARKET_SELL.buybackRatio);
     });
 
-    suite.test('店鋪收購單價＝行情賣價 × 0.6（四捨五入、至少 1）；總價隨之改變', () => {
+    suite.test('店裡沒賣的物品：收購價維持原表，不打折（現有 6 項都沒有店鋪在賣）', () => {
+        const raw = readJson('assets/resources/data/life-market-sell.json');
+        const cfg = normalizeLifeMarketSellConfig(raw);
+        for (const row of raw.prices) {
+            assert.equals(row.silver, findSellPrice(cfg, row.itemId));
+            assert.equals(undefined, row.shopSellSilver);
+        }
         const id = DEFAULT_LIFE_MARKET_SELL.prices[0].itemId;
         const base = DEFAULT_LIFE_MARKET_SELL.prices[0].silver;
-        const full = quote(base, id, 0, 'default', {}, DEFAULT_MARKET_PRICE_CONFIG);
-        assert.equals(Math.max(1, Math.round(full * 0.6)), sellUnitSilver(DEFAULT_LIFE_MARKET_SELL, id));
+        assert.equals(quote(base, id, 0, 'default', {}, DEFAULT_MARKET_PRICE_CONFIG), sellUnitSilver(DEFAULT_LIFE_MARKET_SELL, id));
         const q = sellQuote(DEFAULT_LIFE_MARKET_SELL, id, 2, 5);
         assert.equals(true, q.ok);
         if (q.ok) assert.equals(q.unitSilver * 2, q.total);
-        const cheap = normalizeLifeMarketSellConfig({ ...readJson('assets/resources/data/life-market-sell.json'), buybackRatio: 0.0001 });
-        // 非法比例（<=0 以外但極小仍合法）不會把單價壓到 0
-        assert.equals(true, (sellUnitSilver(cheap, id) ?? 0) >= 1);
+    });
+
+    suite.test('店裡有賣的物品（有 shopSellSilver）：收購價＝店鋪賣價×0.6，四捨五入、至少 1', () => {
+        const cfg = normalizeLifeMarketSellConfig({
+            schema: 'life-market-sell.v1', currency: 'silver', buybackRatio: 0.6,
+            prices: [{ itemId: 'A', silver: 99, shopSellSilver: 40 }, { itemId: 'B', silver: 5, shopSellSilver: 1 }, { itemId: 'C', silver: 12 }],
+        });
+        assert.equals(24, findSellPrice(cfg, 'A'));
+        assert.equals(1, findSellPrice(cfg, 'B'));
+        assert.equals(12, findSellPrice(cfg, 'C'));
+        assert.equals(null, findSellPrice(cfg, 'Z'));
+        // 壞的店鋪賣價整列丟掉
+        const bad = normalizeLifeMarketSellConfig({ schema: 'life-market-sell.v1', currency: 'silver', prices: [{ itemId: 'A', silver: 9, shopSellSilver: -3 }] });
+        assert.equals(0, bad.prices.length);
     });
 
     suite.test('市場交易稅 5%：JSON 值、參數解析、非法值拒絕', () => {
@@ -77,28 +101,6 @@ export function createEconomyInheritRulings1222Suite(): TestSuite {
         assert.equals(true, taxed.batch.some((e) => e.consumption === 'market-tax'));
         const applied = applyWalletDeltas({ ...createEmptyWalletState(), personalGold: { b: 100 } }, taxed.batch);
         assert.equals(true, applied.ok);
-    });
-
-    suite.test('靈玉獨立欄位 economy.spiritJade：舊檔缺鍵為 0；壞值回 0；小數捨去；既有欄位不受影響', () => {
-        const old = normalizeEconomySlice({ treasury: { gold: 7, grain: 3 }, personalGold: { a: 1 } });
-        assert.equals(0, old.spiritJade);
-        assert.equals(7, old.treasury.gold);
-        assert.equals(0, normalizeEconomySlice(undefined).spiritJade);
-        assert.equals(120, normalizeEconomySlice({ spiritJade: 120 }).spiritJade);
-        assert.equals(0, normalizeSpiritJade(-5));
-        assert.equals(0, normalizeSpiritJade('9'));
-        assert.equals(0, normalizeSpiritJade(NaN));
-        assert.equals(4, normalizeSpiritJade(4.9));
-        // 不併入府庫
-        assert.equals(undefined, (old.treasury as any).spiritJade);
-    });
-
-    suite.test('錢包 apply 後 spiritJade 原樣保留（不被錢包流程洗掉）', () => {
-        const start = { ...createEmptyWalletState(), spiritJade: 33, personalGold: { b: 100 } };
-        const params = parseEconomyWalletParams(readJson('assets/resources/data/economy-wallet.provisional.json'))!;
-        const r = settleMarketSale(start, params, { eventId: 'E', buyerId: 'b', sellerId: 's', price: 50, timestamp: 1, itemLabel: 'x' });
-        assert.equals(true, r.ok);
-        if (r.ok) assert.equals(33, (r.state as any).spiritJade);
     });
 
     suite.test('傳承卡上限 +10：JSON 與後備一致；超過夾到 10、負數與壞值為 0', () => {
@@ -142,6 +144,116 @@ export function createEconomyInheritRulings1222Suite(): TestSuite {
         assert.equals(JSON.stringify(['stats', 'parentIds']), JSON.stringify(Object.keys(saved)));
         saved.parentIds.push('z');
         assert.equals(2, child.parentIds.length);
+    });
+
+
+    const WALLET = parseEconomyWalletParams(readJson('assets/resources/data/economy-wallet.provisional.json'))!;
+    const listing = (id: string, sellerId: string, price: number): MarketListing => ({
+        id, sellerId, itemId: 'good_smithing', count: 1, unitPriceGold: price, buyerId: null, settledAt: null, createdSeason: 1,
+    } as MarketListing);
+    const eco = (gold: number, personal: Record<string, number>): EconomySaveSlice => ({ treasury: { gold, grain: 0 }, personalGold: { ...personal } });
+
+    suite.test('存檔→讀檔→過季→成交：金額正確（讀檔不丟欄位、成交收稅後守恆）', () => {
+        const saved = JSON.stringify(eco(1000, { buyer: 500, seller: 20 }));
+        const loaded = guardEconomySlice(JSON.parse(saved));
+        assert.equals(1000, loaded.treasury.gold);
+        assert.equals(500, loaded.personalGold.buyer);
+        const sold = sellMarketListing({
+            listings: [listing('L1', 'seller', 200)], economy: loaded, params: WALLET,
+            listingId: 'L1', buyerId: 'buyer', settledSeason: 5, eventId: 'E1', timestamp: 1,
+        });
+        assert.equals(true, sold.ok);
+        if (!sold.ok) return;
+        assert.equals(10, sold.taxPart);
+        assert.equals(152, sold.treasuryPart);
+        assert.equals(38, sold.sellerPart);
+        assert.equals(300, sold.economy.personalGold.buyer);
+        assert.equals(58, sold.economy.personalGold.seller);
+        assert.equals(1152, sold.economy.treasury.gold);
+        // 回傳數字與實際帳面一致：買方少 200 = 府庫多 152 + 賣方多 38 + 稅 10
+        assert.equals(200, (1152 - 1000) + (58 - 20) + sold.taxPart);
+    });
+
+    suite.test('自動撮合（matchListing）：武將賣給武將收稅，批次含 market-tax 回收且回傳的入帳數字與批次一致', () => {
+        const m = matchListing({
+            listings: [listing('L1', 'seller', 200)], listingId: 'L1', buyerId: 'buyer', settledSeason: 5, eventId: 'E', timestamp: 1,
+            treasuryShare: 0.8, taxRate: 0.05,
+        });
+        assert.equals(true, m.ok);
+        if (!m.ok) return;
+        assert.equals(10, m.taxPart);
+        assert.equals(152, m.treasuryPart);
+        assert.equals(38, m.sellerPart);
+        const applied = applyWalletDeltas(eco(0, { buyer: 500 }), m.batch);
+        assert.equals(true, applied.ok);
+        if (applied.ok) {
+            assert.equals(152, applied.state.treasury.gold);
+            assert.equals(38, applied.state.personalGold.seller);
+            assert.equals(300, applied.state.personalGold.buyer);
+        }
+        // 不傳稅率＝舊行為
+        const old = matchListing({ listings: [listing('L1', 'seller', 200)], listingId: 'L1', buyerId: 'buyer', settledSeason: 5, eventId: 'E', timestamp: 1, treasuryShare: 0.8 });
+        assert.equals(true, old.ok);
+        if (old.ok) assert.equals(0, old.taxPart);
+    });
+
+    suite.test('自動撮合（MarketTradeTick）：武將作品成交收 5% 稅；NPC 掛單全額入府庫不收稅', () => {
+        const PARAMS = parseTradeDecisionParams(readJson('assets/resources/data/general-trade-decision.provisional.json'));
+        const CITY: TradeCityProfile = { cityId: 'city_a', specialties: ['good_smithing'], priceOffset: { arms: 1, food: 1 } };
+        const GOODS: TradeGoodRef[] = [{ itemId: 'good_smithing', category: 'arms', basePrice: 100 }];
+        const gen = (id: string, gold: number, products: any[] = []) => ({ generalId: id, personality: 'Brave' as const, personalGold: gold, products });
+        // NPC：府庫收到的 = 成交價
+        const npcOut = runMarketTradeSlot({
+            season: 4, timestamp: 1, economy: eco(0, { G2: 100000 }), listings: [], records: [],
+            generals: [gen('G2', 100000)], city: CITY, goods: GOODS, treasuryGrain: 5000,
+            params: PARAMS, treasuryShare: 0.8, taxRate: 0.05, rng: () => 0,
+        });
+        assert.equals(1, npcOut.report.bought);
+        assert.equals(npcOut.newRecords[0].price, npcOut.economy.treasury.gold);
+        // 武將作品：府庫八成＋賣方兩成都從扣稅後的淨額分
+        const work = { productId: 'P1', itemId: 'good_smithing', kind: 'other', category: 'arms', count: 1, unitPriceGold: 500, work: { workId: 'W-1', skillId: 'smithing', rarity: 'rare' } };
+        const out = runMarketTradeSlot({
+            season: 4, timestamp: 2, economy: eco(0, { G1: 0, G2: 100000 }), listings: [], records: [],
+            generals: [gen('G1', 0, [work]), gen('G2', 100000)], city: CITY, goods: GOODS, treasuryGrain: 5000,
+            params: PARAMS, treasuryShare: 0.8, taxRate: 0.05, rng: () => 0,
+        });
+        const sale = out.newRecords.find((r) => r.sellerId === 'G1');
+        assert.equals(true, sale !== undefined);
+        if (!sale) return;
+        const tax = Math.round(sale.price * 0.05);
+        const net = sale.price - tax;
+        const treasuryPart = Math.round(net * 0.8);
+        assert.equals(true, tax > 0);
+        assert.equals(net - treasuryPart, out.economy.personalGold.G1);
+        const npcSales = out.newRecords.filter((r) => r.sellerId.startsWith('npc:')).reduce((a, r) => a + r.price, 0);
+        assert.equals(npcSales + treasuryPart, out.economy.treasury.gold);
+    });
+
+    suite.test('NPC 掛單走手動成交（sellMarketListing）不收稅', () => {
+        const sold = sellMarketListing({
+            listings: [listing('L1', 'npc:city_a', 200)], economy: eco(0, { buyer: 500 }), params: WALLET,
+            listingId: 'L1', buyerId: 'buyer', settledSeason: 5, eventId: 'E2', timestamp: 1,
+        });
+        assert.equals(true, sold.ok);
+        if (sold.ok) assert.equals(0, sold.taxPart);
+    });
+
+    suite.test('生子：有傳承卡加成多加（上限 +10）、沒卡與舊行為相同、LUK 上限照舊', () => {
+        const person = (id: string, g: '男' | '女') => ({ id, name: id, faction: 'shu', gender: g, age: 30, hp: 1000, vitality: 100, maxVitality: 100, str: 60, int: 60, lea: 60, pol: 60, cha: 60, luk: 40 }) as unknown as BreedingGeneral;
+        const make = (cardBonus?: Record<string, number>) => createChild({
+            id: 'c', father: person('f', '男'), mother: person('m', '女'), ep: { ep: 80 } as never, factors: [],
+            pedigree: {} as never, random: () => 0.5, cardBonus,
+        } as never);
+        const none = make();
+        const noneExplicit = make(undefined);
+        assert.equals(none.str, noneExplicit.str);
+        const card = make({ str: 4, int: 25, luk: 50 });
+        assert.equals((none.str ?? 0) + 4, card.str);
+        assert.equals((none.int ?? 0) + 10, card.int);
+        assert.equals(none.pol, card.pol);
+        // LUK 仍被上限夾住：加成不會讓 LUK 超過沒加成時的上限
+        assert.equals(true, (card.luk ?? 0) >= (none.luk ?? 0));
+        assert.equals(true, (card.luk ?? 0) <= 100);
     });
 
     return suite;
