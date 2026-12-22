@@ -10,11 +10,12 @@
  * 紀錄存放與存檔落盤由宿主（單機＝GameSession）提供，這裡不碰存檔後端與 GameSession。純邏輯，不 import cc。
  */
 import type {
-    RngIssueSeedResult, SaveReadResult, SaveWriteResult,
+    AcademyStepCmdResult, RngIssueSeedResult, SaveReadResult, SaveWriteResult,
 } from '../../../shared/api/ApiCommands';
 import { ApiError } from '../../../shared/api/ApiErrors';
 import { GameAcademySaveStore, type AcademyRecordPort, type PersistedAcademyRecord } from '../../services/GameAcademySaveStore';
 import type { AcademySaveRecord } from '../../systems/nurture/AcademyAntiSLManager';
+import { AcademyStepRejected, applyAcademyStep, assertAcademyStepArgs, type AcademyStepArgs } from '../../systems/nurture/AcademyStepRule';
 import type { SessionSaveService } from './ApiSaveGateway';
 import type { LocalApiAdapter } from './LocalApiAdapter';
 
@@ -36,6 +37,12 @@ export const RNG_SCOPE_ACADEMY_WORLD = 'academy.world';
 const SAVE_READ_ARGS = ['domain'];
 const SAVE_WRITE_ARGS = ['domain', 'record'];
 const RNG_ARGS = ['scope'];
+const STEP_ARGS = ['action', 'supportBondMentors'];
+
+function rejected(error: unknown): never {
+    if (error instanceof AcademyStepRejected) throw new ApiError(error.code, error.message);
+    throw error;
+}
 
 function rejectExtra(args: Record<string, unknown>, allowed: readonly string[]): void {
     const extra = Object.keys(args).find((k) => allowed.indexOf(k) < 0);
@@ -75,6 +82,28 @@ export function registerAcademyHostCommands(adapter: LocalApiAdapter, getHost: (
             throw new ApiError('SAVE_FAILED', error instanceof Error ? error.message : String(error));
         }
         const result: SaveWriteResult = { domain: 'academy', saved: true };
+        return { result, events: [{ evt: 'save.rev' }] };
+    });
+
+    // 學府培育一步（PROG-2-12700）：套純規則、整份落盤；落盤失敗還原成走這一步之前並回 E190
+    adapter.register('academy.step', async (args) => {
+        rejectExtra(args, STEP_ARGS);
+        const stepArgs = args as unknown as AcademyStepArgs;
+        try { assertAcademyStepArgs(stepArgs); } catch (error) { rejected(error); }
+        const host = hostOf();
+        const store = new GameAcademySaveStore(host.port);
+        const previous = store.read();
+        if (!previous) throw new ApiError('ACADEMY_NO_RECORD', '沒有進行中的修業');
+        let next: PersistedAcademyRecord;
+        try { next = applyAcademyStep(previous, stepArgs).record; } catch (error) { rejected(error); }
+        try {
+            store.write(next);
+            await host.persist({ save: async (snapshot) => { await adapter.invoke('save.full', { snapshot }); } });
+        } catch (error) {
+            store.restore(previous);
+            throw new ApiError('SAVE_FAILED', error instanceof Error ? error.message : String(error));
+        }
+        const result: AcademyStepCmdResult = { record: store.read() };
         return { result, events: [{ evt: 'save.rev' }] };
     });
 
