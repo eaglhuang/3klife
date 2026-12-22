@@ -1918,7 +1918,8 @@ export class LobbyScene extends Component {
     private async _mountAcademyGraduation(): Promise<void> {
         this._academyGraduation = new AcademyGraduationController<UIScreenPreviewHost>({
             mountHost: (bindings) => this._mountPreviewScreenHost('AcademyGraduationHost', 'academy-graduation-result-screen', bindings),
-            graduate: (generalId, snapshot) => services().session.graduateFromAcademy(generalId, snapshot),
+            // 結業改送 academy.graduate（PROG-2-12701）：快照取自權威端修業紀錄，畫面端只帶學員
+            graduate: (generalId) => new AcademyApiClient(services().api).graduate(generalId),
             view: () => ({
                 lookup: (key: string): string => services().i18n.t(key),
                 tacticName: (id) => skillNameOf(id) ?? this._academyTacticNames?.get(id) ?? inspiredTacticName(id),
