@@ -3,7 +3,7 @@ import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
 
 import { readLobbySceneSources } from './helpers/readLobbySceneSources';
-const { computeSubMenuLayout, SUB_MENU_BTN_W } = require('../assets/scripts/ui/core/LobbyCityHubController');
+const { computeSubMenuLayout, SUB_MENU_BTN_W, SUB_MENU_BTN_W_PORTRAIT, SUB_MENU_MAX_W } = require('../assets/scripts/ui/core/LobbyCityHubController');
 
 export function createLobbySubMenuLayoutSuite(): TestSuite {
     const suite = new TestSuite('LobbySubMenuLayout');
@@ -51,6 +51,18 @@ export function createLobbySubMenuLayoutSuite(): TestSuite {
         assert.isTrue(src.includes('applySubMenuLayout(subMenuNode, layout)'));
         assert.isTrue(src.includes('_cityHubSubMenuAppliedCount !== view.visibleSubCount'));
         assert.isTrue(src.includes('realign(child)'));
+    });
+
+    suite.test('直屏 1～7 個按鈕：用直屏按鈕寬計算，不互相疊、不超出面板與畫面', () => {
+        const json = JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/resources/ui-spec/layouts/lobby-city-hub-main.portrait.json'), 'utf8'));
+        assert.isTrue(JSON.stringify(json).includes(`"width":${SUB_MENU_BTN_W_PORTRAIT},"height":96`), '常數要與直屏版面檔按鈕寬一致');
+        for (let n = 1; n <= 7; n++) {
+            const l = computeSubMenuLayout(n, SUB_MENU_MAX_W, SUB_MENU_BTN_W_PORTRAIT);
+            const w = l.buttonWidth ?? SUB_MENU_BTN_W;
+            for (let i = 1; i < n; i++) assert.isTrue(l.buttonLefts[i] - l.buttonLefts[i - 1] >= w + 12, `n=${n} 相疊`);
+            assert.isTrue(l.buttonLefts[n - 1] + w <= l.width, `n=${n} 超出面板`);
+            assert.isTrue(l.width <= 1080, `n=${n} 超出畫面`);
+        }
     });
 
     return suite;
