@@ -144,3 +144,8 @@ function rosterArrearsSummaryView(
     if (headcount === 0) return { visible: false, tone: 'owed', arrears: 0, headcount: 0 };
     return { visible: true, tone: anyDanger ? 'danger' : 'owed', arrears: longest, headcount };
 }
+
+/** 府庫條要不要顯示：府庫蓋好（有摘要）或有上季發薪明細才顯示 */
+export function treasuryBarVisible(view: TreasurySummaryView | null, detailLines: readonly string[]): boolean {
+    return view !== null || detailLines.length > 0;
+}

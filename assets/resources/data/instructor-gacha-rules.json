@@ -1,7 +1,7 @@
 {
   "schema": "instructor-gacha-rules.v1",
   "pendingPricing": true,
-  "pendingPricingNote": "待PM定價：所有數字都是占位值，不是定案。使用者只裁定規則（券優先靈玉補、天井 50、重複升星、滿星轉碎片、靈玉只買抽數、機率公開）。",
+  "pendingPricingNote": "已定案：一抽 150 靈玉（玩家原本的 gems 錢包）、天井 50、券優先靈玉補、重複升星至 5、滿星轉碎片、靈玉只買抽數。仍待PM定價：各稀有度機率與滿星碎片數、碎片升星價格（shardsToUpgrade＝null）。",
   "pool": "instructor",
   "pullCount": { "single": 1, "ten": 10 },
   "cost": {
@@ -18,6 +18,8 @@
   "star": {
     "maxStar": 5,
     "starPerDuplicate": 1,
+    "shardsToUpgradeNote": "待定：碎片補教官升星，每一星要幾碎片（長度 maxStar 的陣列，第 i 項＝從 i 星升到 i+1 星）。null＝未開放，服務回 unavailable。不要自己編數字。",
+    "shardsToUpgrade": null,
     "shardsOnMaxDuplicate": { "SSR": 30, "SR": 15, "R": 5 }
   },
   "textKeys": {

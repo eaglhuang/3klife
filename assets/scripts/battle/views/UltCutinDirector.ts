@@ -24,6 +24,7 @@ import {
 import { abortAllUltCutins, playUltCutin, type CutinCuePlayer, type UltCutinOutcome, type UltCutinPlayArgs } from '../../ui/core/UltCutinOverlay';
 import { setBattlePaused } from '../../core/systems/BattleTimeScale';
 import { services } from '../../core/managers/ServiceLoader';
+import { BATTLE_ART_TAG } from '../../core/systems/GeneralArtPaths';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { awaitWithTimeout } from '../../core/utils/AwaitGuard';
 import { getBattleUiFeedback } from '../shared/BattleUiFeedback';
@@ -239,7 +240,7 @@ export class UltCutinDirector {
     const key = cutinFileKey(generalId);
     const cached = this.busts.get(key);
     if (cached) return cached;
-    const loadFrame = this.deps.loadSpriteFrame ?? ((path: string) => services().resource.loadSpriteFrame(path));
+    const loadFrame = this.deps.loadSpriteFrame ?? ((path: string) => services().resource.loadSpriteFrame(path, { tags: [BATTLE_ART_TAG] }));
     const loading = (async (): Promise<BustPick | null> => {
       const sources: Array<{ source: BustPick['source']; paths: string[] }> = [
         { source: 'bust', paths: bustCandidates(generalId) },
@@ -327,7 +328,7 @@ export class UltCutinDirector {
   private loadFrame(imageKey: string): Promise<void> {
     let pending = this.frameLoads.get(imageKey);
     if (!pending) {
-      const load = this.deps.loadSpriteFrame ?? ((path: string) => services().resource.loadSpriteFrame(path));
+      const load = this.deps.loadSpriteFrame ?? ((path: string) => services().resource.loadSpriteFrame(path, { tags: [BATTLE_ART_TAG] }));
       pending = load(cutinImagePath(imageKey))
         .then((frame) => { this.frames.set(imageKey, frame); })
         .catch(() => { this.frames.set(imageKey, null); });

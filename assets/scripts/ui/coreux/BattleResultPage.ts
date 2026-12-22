@@ -7,6 +7,7 @@
 import type { Node } from 'cc';
 import { battleResultView, type BattleResultInput, type ResultMode } from './BattleResultModel';
 import { battleResultScreen } from './BattleResultLayout';
+import { wireExp, wireLoot, type WireVictoryView } from './BattleResultWire';
 import { battleResultText, type BattleResultT } from './BattleResultText';
 import { UxPage } from './UxPage';
 import type { UxLookup } from './UxText';
@@ -34,6 +35,13 @@ export class BattleResultPage {
         this._input = input;
         this._mode = 'main';
         this._page.show();
+        this._page.render();
+    }
+
+    /** 入帳完成後原地更新獎勵與經驗，不換頁；頁面沒開或不是勝利就不動 */
+    public updateRewards(view: WireVictoryView): void {
+        if (!this._input || !this._page.node.active || this._input.outcome !== 'win') return;
+        this._input = { ...this._input, exp: wireExp(view), rewards: wireLoot(view.loot) };
         this._page.render();
     }
 

@@ -555,6 +555,22 @@ export class SyncManager {
     /** 測試與除錯用：目前待補送的頂層欄位 */
     public getDeferredRoots(): string[] { return Array.from(this.deferredRoots); }
 
+    /**
+     * 功能旗標關閉時要留在本機、不送出的頂層欄位（例如 lifeBonds、lifeChildren，PROG-2-12616）。
+     * 傳回空陣列＝照常同步。被留住的欄位記入 deferredRoots，旗標開啟且伺服器接受後以最新值補送一次。
+     */
+    private heldBackRoots: () => readonly string[] = () => [];
+
+    public setHeldBackRoots(provider: () => readonly string[]): void { this.heldBackRoots = provider; }
+
+    /** 拿掉被留住的頂層欄位（不改原物件）；沒有要拿的就原物件回傳 */
+    private withoutHeldBack<T extends object>(save: T, held: readonly string[]): T {
+        if (held.length === 0) return save;
+        const out: Record<string, unknown> = { ...(save as Record<string, unknown>) };
+        for (const root of held) delete out[root];
+        return out as T;
+    }
+
     /** delta patch 佇列（最多 10 筆，超過收成一筆，網路恢復時全量同步）*/
     private deltaPatchQueue: unknown[] = [];
     private readonly DELTA_QUEUE_MAX = 10;
@@ -570,7 +586,7 @@ export class SyncManager {
         if (this.isSyncing || !this.isServerConfigured()) return { status: 'skipped' };
         if (!this.network?.isOnline) {
             UCUFLogger.info(LogCategory.DATA, '[SyncManager] offline - queuing delta patch');
-            this._enqueueDeltaPatch(baseSave, currentSave);
+            this._enqueueDeltaPatch(this.withoutHeldBack(baseSave, this.heldBackRoots()), this.withoutHeldBack(currentSave, this.heldBackRoots()));
             return { status: 'queued' };
         }
 
@@ -580,8 +596,17 @@ export class SyncManager {
         try {
             // 動態引入以避免循環依賴
             const { DeltaPatchBuilder } = await import('../services/DeltaPatchBuilder');
+            // 功能旗標關閉的欄位：只留本機，不進 patch，也不補送；記入待補送，旗標開啟後再送
+            const held = this.heldBackRoots();
+            const fullCurrent = currentSave;
+            if (held.length > 0) {
+                for (const r of held) if ((fullCurrent as Record<string, unknown>)[r] !== undefined) this.deferredRoots.add(r);
+                baseSave = this.withoutHeldBack(baseSave, held);
+                currentSave = this.withoutHeldBack(currentSave, held);
+            }
+            const activeDeferred = new Set(Array.from(this.deferredRoots).filter((r) => !held.includes(r)));
             let patches = withDeferredRoots(
-                DeltaPatchBuilder.build(baseSave, currentSave) as SyncJsonPatch[], this.deferredRoots, currentSave,
+                DeltaPatchBuilder.build(baseSave, currentSave) as SyncJsonPatch[], activeDeferred, fullCurrent,
             );
             const sentCount = this.actionRecords.length;
             let response = await this.postDelta(patches);
@@ -750,7 +775,7 @@ export class SyncManager {
                 deviceId: this.deviceId,
                 sessionToken: this.sessionSecret,
                 baseHash: this.anchorHash,
-                saveData,
+                saveData: this.withoutHeldBack(saveData, this.heldBackRoots()),
                 clientTimestamp: Date.now(),
             };
 

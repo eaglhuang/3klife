@@ -36,7 +36,7 @@ export interface BattleUiFeedbackConfig {
 export const DEFAULT_BATTLE_UI_FEEDBACK: BattleUiFeedbackConfig = {
   nameplate: { combatAlpha: 1, fadeOutSec: 0.12, fadeInSec: 0.3, restoreDelaySec: 0.35 },
   statusBadge: {
-    turnsFontSize: 22, stackFontSize: 22, turnsColor: [255, 255, 255, 255], stackColor: [255, 220, 90, 255],
+    turnsFontSize: 25, stackFontSize: 22, turnsColor: [255, 255, 255, 255], stackColor: [255, 220, 90, 255],
     outlineColor: [20, 10, 20, 255], outlineWidth: 3, stackPrefix: '×', stackFloatSuffix: ' ×',
   },
   ultPlaceholder: {

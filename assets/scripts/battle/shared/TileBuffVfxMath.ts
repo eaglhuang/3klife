@@ -9,6 +9,11 @@
  * Unity 對照：Tier 查表是 ScriptableObject 取值；插槽表是 ParticleSystem 池的「誰在用哪一個」登記簿。
  */
 
+/** 格子 buff 字字級（棋盤座標，世界縮放 1）：「命」等圖示字 20→24，有效 ≥24px；圖示圓 36 內放得下，不溢出 */
+export const TILE_BUFF_GLYPH_FONT_SIZE = 24;
+/** 格子 buff 數量字（×2、×4）字級：維持 30，≥24px */
+export const TILE_BUFF_AMOUNT_FONT_SIZE = 30;
+
 export interface TileBuffTier { minFactor: number }
 
 /** 倍數落在第幾級（0 起算）：取 minFactor 不超過倍數的最後一級 */

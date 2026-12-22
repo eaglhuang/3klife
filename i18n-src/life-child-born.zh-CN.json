@@ -1,0 +1,18 @@
+{
+  "life.child.page.back": "回家中",
+  "life.child.page.title": "孩子出生了",
+  "life.child.page.sub_boy": "等了 {0} 季，是个男孩",
+  "life.child.page.sub_girl": "等了 {0} 季，是个女孩",
+  "life.child.page.line_boy": "你看他精神多好，以后一定比你还能跑！",
+  "life.child.page.line_girl": "你看她精神多好，以后一定比你还能跑！",
+  "life.child.page.ask_boy": "快帮他取个好名字。",
+  "life.child.page.ask_girl": "快帮她取个好名字。",
+  "life.child.page.hint": "孩子的名字（2 到 4 个字）",
+  "life.child.page.swap": "换一个",
+  "life.child.page.ok": "就叫这个名字",
+  "life.child.page.err_tooShort": "名字太短了",
+  "life.child.page.err_tooLong": "名字太长了",
+  "life.child.page.err_surname": "要跟着爹或娘的姓",
+  "life.child.page.err_blocked": "换个字吧",
+  "life.child.page.err_notFound": "这个名字已经定下来了"
+}

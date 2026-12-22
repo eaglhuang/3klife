@@ -1,0 +1,22 @@
+{
+  "ui.academy.graduation_event.GRAD_LAST_LESSON.title": "Last Class",
+  "ui.academy.graduation_event.GRAD_LAST_LESSON.line": "The old mentor smiles: \"The world is your exam now.\"",
+  "ui.academy.graduation_event.GRAD_LAST_LESSON.opt_1": "Deep Bow",
+  "ui.academy.graduation_event.GRAD_LAST_LESSON.opt_2": "Ask a War Riddle",
+  "ui.academy.graduation_event.GRAD_FAREWELL_RIVAL.title": "Farewell",
+  "ui.academy.graduation_event.GRAD_FAREWELL_RIVAL.line": "Your rival tosses a tag: \"Lose to no one till we clash!\"",
+  "ui.academy.graduation_event.GRAD_FAREWELL_RIVAL.opt_1": "Repay",
+  "ui.academy.graduation_event.GRAD_FAREWELL_RIVAL.opt_2": "Dare a Duel",
+  "ui.academy.graduation_event.GRAD_BANQUET.title": "Feast",
+  "ui.academy.graduation_event.GRAD_BANQUET.line": "A feast! Peers toast each other's success.",
+  "ui.academy.graduation_event.GRAD_BANQUET.opt_1": "Toast Mentors",
+  "ui.academy.graduation_event.GRAD_BANQUET.opt_2": "Feast & Chat",
+  "ui.academy.graduation_event.GRAD_PACK_UP.title": "Packing",
+  "ui.academy.graduation_event.GRAD_PACK_UP.line": "Your first workbook! What crooked writing.",
+  "ui.academy.graduation_event.GRAD_PACK_UP.opt_1": "Keep It",
+  "ui.academy.graduation_event.GRAD_PACK_UP.opt_2": "Note for Juniors",
+  "ui.academy.graduation_event.GRAD_GATE_LOOK_BACK.title": "Goodbye",
+  "ui.academy.graduation_event.GRAD_GATE_LOOK_BACK.line": "Dawn lights the plaque. Robe fixed, you set out.",
+  "ui.academy.graduation_event.GRAD_GATE_LOOK_BACK.opt_1": "Stride Out",
+  "ui.academy.graduation_event.GRAD_GATE_LOOK_BACK.opt_2": "Reflect"
+}

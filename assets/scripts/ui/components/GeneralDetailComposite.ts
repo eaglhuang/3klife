@@ -159,7 +159,7 @@ export class GeneralDetailComposite extends CompositePanel {
                 activeTab: this._activeTab,
                 screenId: 'character-ds3-main',
             });
-            // 直屏新畫面（開關預設關，關著或橫屏時函式直接回 false）
+            // 直屏新畫面（橫屏時函式直接回 false）
             void openGeneralDetailPortraitScreen(this, config);
             return;
         }

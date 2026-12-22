@@ -86,5 +86,46 @@ export function createShopChooseSuite(): TestSuite {
         const t2 = tile(L.root);
         assert.isTrue(t2.widget.left + t2.width + 560 + 30 <= 1920, '三欄格子加說明欄不超出橫式寬度');
     });
+
+    suite.test('分頁列四個；預設道具頁六格；切頁只換內容、選中歸零；確認中不能切', () => {
+        const { c } = rig();
+        c.select(3);
+        let v = c.getView();
+        assert.equals('傳承券,武將,道具,外觀', [0, 1, 2, 3].map((i) => v.texts[`shopTabLabel${i}`]).join(','));
+        assert.isTrue(v.actives.shopTabSel2 && !v.actives.shopTabSel0);
+        assert.isTrue(c.selectTab('general'));
+        v = c.getView();
+        assert.equals(0, c.selected);
+        for (let i = 0; i < 6; i++) assert.isFalse(v.actives[`btnShopTile${i}`]);
+        assert.isFalse(c.select(0));
+        assert.isFalse(c.askBuy());
+        assert.isTrue(c.selectTab('item'));
+        c.askBuy();
+        assert.isFalse(c.selectTab('voucher'));
+        c.cancel();
+        c.selectTab('voucher');
+        c.open();
+        assert.equals('item', c.tab);
+    });
+
+    suite.test('直式版面：格子與分頁不超出 1080 寬、不壓到說明欄；點擊高度至少 88', () => {
+        const L = JSON.parse(fs.readFileSync(path.join(SPEC, 'layouts', 'shop-choose-main.portrait.json'), 'utf8'));
+        const all: any[] = [];
+        const walk = (n: any): void => { all.push(n); (n.children ?? []).forEach(walk); };
+        walk(L.root);
+        const byId = (id: string): any => all.find((n) => n.id === id);
+        const detailTop = 1920 - byId('shopDetail').height;
+        for (let i = 0; i < 6; i++) {
+            const t = byId(`btnShopTile${i}`);
+            assert.isTrue(t.widget.left + t.width <= 1080, `格子 ${i} 超出寬度`);
+            assert.isTrue(t.widget.top + t.height <= detailTop, `格子 ${i} 壓到說明欄`);
+        }
+        for (let i = 0; i < 4; i++) {
+            const b = byId(`btnShopTab${i}`);
+            assert.isTrue(b.widget.left + b.width <= 1080 && b.height >= 88, `分頁 ${i} 太小或超出`);
+        }
+        assert.isTrue(byId('shopTabs').widget.top >= byId('shopHeader').height, '分頁列在標題列下面');
+        assert.isTrue(byId('btnShopBuy').height >= 88);
+    });
     return suite;
 }

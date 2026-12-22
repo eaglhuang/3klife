@@ -11,6 +11,7 @@
  */
 
 import { ultimateCutinGeneralId } from '../shared/DeputyAutoCast';
+import { batchedFrontInsertIndex, type CastBatchMark } from '../shared/CastBatchOrder';
 import type { GeneralCaptureRecord } from '../../shared/GeneralCaptureContract';
 import { tallyLegendDeploySpec } from '../../core/systems/TallyScripts';
 import { applyQaMixedShortfall, parseQaTallyMode } from '../../core/systems/QaTallyFixture';
@@ -18,7 +19,8 @@ import type { SupportRole } from '../../core/systems/BattleSupportRow';
 import { battleCellLabel, battleDamageSourceLabel, battleEndLogLine } from '../shared/BattleDamageSourceLabel';
 import { formatTallyLine, type TallyTranslate } from '../../core/systems/TallyLineSpec';
 import { type LineTranslate, fillTemplate } from '../../core/systems/LineTranslate';
-import { formatAftermathLines } from '../../core/systems/BattleAftermath';
+import { BATTLE_AFTERMATH_TUNING, formatAftermathLines } from '../../core/systems/BattleAftermath';
+import type { BattleRecordResult } from '../../core/managers/GameSession';
 import { aptitudeToastPayload } from '../../core/systems/AptitudeDialogue';
 import { isEnemyTurnPlaybackActive, setBattlePaused, setBattleTimeScale, setEnemyTurnPlayback } from '../../core/systems/BattleTimeScale';
 import { UltCutinDirector } from './UltCutinDirector';
@@ -85,7 +87,7 @@ import { milestoneAnnouncementLines } from '../../core/systems/BattleMilestoneSc
 import { buildTacticTooltipRows, formatTacticTooltip } from '../../core/systems/TacticTooltipInfo';
 import { DEFAULT_BATTLE_SUPPORT_ROW } from '../../core/systems/BattleSupportRow';
 import type { CanonicalTacticDefinition } from '../../shared/SkillRuntimeContract';
-import { DEPLOY_SUGGESTION_CANDIDATES, formatSortieLossLines, formatSortieSummary, isSortiePoolExhausted, SORTIE_POOL_EXHAUSTED_LINE } from '../../core/systems/SortieDeploy';
+import { DEPLOY_SUGGESTION_CANDIDATES, formatSortieLossLines, formatSortieSummary, isSortiePoolExhausted, SORTIE_POOL_EXHAUSTED_LINE, type SortieSummary } from '../../core/systems/SortieDeploy';
 import { cellarProtectionText } from '../../ui/core/DailySubsidyNotice';
 import { generalNameMapOf, relationEventLogLine } from '../../ui/core/RelationEventLogText';
 import type { RelationEventHit } from '../../core/systems/RelationEvents';
@@ -109,7 +111,9 @@ import { IBattleHUDLike, IBattleLogLike, IDuelChallengeLike, IResultPopupLike, I
 import victoryResultConfigJson from '../../../resources/data/battle-victory-result.json';
 import { heavyCritHitStopExtraSec, hitVolumeScale } from '../shared/BattleHitFeel';
 import { sfxCueVolume } from '../../core/config/SfxVolumeTable';
-import { computeVictoryRewards, type BattleVictoryResultConfig } from '../../core/systems/BattleVictoryRewards';
+import { computeVictoryRewards, type BattleVictoryResultConfig, type VictoryRewards } from '../../core/systems/BattleVictoryRewards';
+import { lostTroopsRateOf, newBattleRewardSeed, payableRewards, rewardsAsGranted, victoryGrantOf } from '../../core/systems/VictoryRewardGrant';
+import { CAREER_EP_MAX, CAREER_EP_PER_WIN } from '../../core/systems/CareerEp';
 import { nextStepFactsFromDefeat, nextStepFactsFromRewards, resolveNextStepHint, type NextStepFacts } from '../../core/systems/VictoryNextStepHint';
 import { buildVictoryBattleResult } from '../../core/systems/BattleVictoryFacts';
 import { buildVictoryResultPresentation, resolveItemDisplayName, type VictoryResultPresentation } from '../../ui/components/VictoryResultPresenter';
@@ -267,6 +271,12 @@ function generalSideLabelOf(faction: Faction): string {
   return faction === Faction.Player ? hlTranslate('battle.log.general_player', '我方主將') : hlTranslate('battle.log.general_enemy', '敵方主將');
 }
 
+/** 勝利結算新增文字的繁中備用（四語由翻譯管理員補） */
+const VICTORY_TEXT_FALLBACK: Readonly<Record<string, string>> = {
+  'ui.result.victory.exp.career': '功業 {n}',
+  'ui.result.victory.exp.career_gain': '功業 +{n}',
+};
+
 export const retreatLogLine = (): string => hlTranslate('battle.retreat.log', '我軍鳴金收兵，撤出戰場');
 
 /**
@@ -363,6 +373,10 @@ export class BattleUIBridge {
   private _defeatAdvice: DefeatReason | null = null;
   /** 勝利結算的「下一步建議」文字：_buildVictoryView 組勝利資料時一併算好，null＝沒有（PROG-2-11603） */
   private _victoryNextStep: string | null = null;
+  /** 本場勝利獎勵（畫面與入帳同一份）、開戰時抽的掉落種子、結算前的主將功業 */
+  private _victoryRewards: VictoryRewards | null = null;
+  private _battleRewardSeed = newBattleRewardSeed();
+  private _careerEpBefore: number | null = null;
   /** 這一場是不是阿米的免費重打（PROG-2-10322）：戰敗不扣體力資源、不記統計；打贏照常結算 */
   private _freeRetryActive = false;
   /** 本場是否已提示過「剛部署的部隊下回合才行動」（PROG-2-9302，只提示一次避免洗版） */
@@ -412,6 +426,10 @@ export class BattleUIBridge {
   /** 進行中的全屏演出；離開戰場時由 unsubscribeEvents 收掉，避免計時器在場景切走後才觸發 */
   private _lastWordsStage: EnemyLastWordsStage | null = null;
   private _reinforceOverlay: FirstDefeatReinforcementOverlay | null = null;
+  /** 勝負已定、但還在等全屏演出播完才結算的戰果；結算開始即清空 */
+  private _pendingSettle: { result: string; cause?: string; relieved?: boolean } | null = null;
+  /** 戰場世代：離場或再戰就加一，演出的非同步收尾發現世代不同就不再動作 */
+  private _battleEpoch = 0;
   private _pendingResultShow: (() => void) | null = null;
   /** 敵方回合分勝負後等最後一擊演出播完（@spec A3）：待結算的結束資料、輪詢計時器、等待起點（Date.now） */
   private _finalBlowPending: { result: string; retreated?: boolean; timeUp?: boolean; cause?: string; timeUpVerdict?: TimeUpVerdict } | null = null;
@@ -744,9 +762,26 @@ export class BattleUIBridge {
     }
   }
 
+  /** 演出中離場：當場寫回一次結算（不開窗、不播特效），並讓演出的收尾作廢，避免之後對已離開的戰場再結算 */
+  private _settleOnLeave(): void {
+    this._battleEpoch += 1;
+    const pending = this._pendingSettle;
+    this._pendingSettle = null;
+    if (!pending) return;
+    // 援兵演出已開始＝首敗旗標已用掉，結算必須照改判的勝利
+    const relieved = pending.relieved === true || this._reinforceOverlay !== null;
+    const result = relieved ? 'player-win' : pending.result;
+    try {
+      this._settleRosterBattle(result as BattleResult, pending.cause);
+      this._feats?.settle(result, relieved, pending.cause);
+    } catch (error) { UCUFLogger.error(LogCategory.BATTLE, '[BattleUIBridge] 離場結算寫回失敗', error); }
+    this._freeRetryActive = false;
+  }
+
   public unsubscribeEvents(): void {
     // 離開戰場時最後一擊還在等：先補做戰後結算（寫名冊與獎勵），跳過遺言與援兵演出（@spec A3）
     this._flushFinalBlowWait(true);
+    this._settleOnLeave();
     // 離開戰場時勝敗停頓還沒走完：不再開結算窗（PROG-2-9427）
     this._cancelResultBeat();
     setBattlePaused(false);
@@ -1009,7 +1044,11 @@ export class BattleUIBridge {
       strategist: commander ? slotsOf(pg) : undefined,
       staff: support.strategist ? slotsOf(support.strategist) : undefined,
       logistics: support.deputy ? slotsOf(support.deputy) : undefined,
-    }, row.defaultActiveCooldownTurns);
+    }, row.defaultActiveCooldownTurns, {
+      strategist: commander ? { id: pg.id, name: pg.name } : null,
+      staff: support.strategist ? { id: support.strategist.id, name: support.strategist.name } : null,
+      logistics: support.deputy ? { id: support.deputy.id, name: support.deputy.name } : null,
+    });
     c.ctrl?.configureDeputyAutoCast({ staff: support.strategist, logistics: support.deputy });
     c.ctrl?.runDeputyAutoCast();
     const activeOf = (role: SupportRole) => {
@@ -1567,7 +1606,7 @@ export class BattleUIBridge {
     setPendingTacticHit({ skillId: data.skillId, group: data.group, cells: data.cells });
   }
 
-  private _onGeneralSkillUsed(data: { faction: Faction; skillId?: string; skillName?: string; sourceType?: SkillSourceType; generalName?: string; ultimateId?: string | null; casterGeneralId?: string }): void {
+  private _onGeneralSkillUsed(data: { faction: Faction; skillId?: string; skillName?: string; sourceType?: SkillSourceType; generalName?: string; ultimateId?: string | null; casterGeneralId?: string; castBatchId?: number }): void {
     this._hideTileBuffInfo();
     if (data.faction === Faction.Player) {
       const skillId = data.skillId ?? data.skillName;
@@ -1595,7 +1634,7 @@ export class BattleUIBridge {
           // cut-in 結束的第一幀：出手頓幀＋全場微震＋白閃，頓完才放傷害飄字（只延後畫面演出，不影響結算）
           await this._playUltReleaseBeat();
           this._presentGeneralSkillUsed(data);
-        }, true);
+        }, true, data.castBatchId);
         this._enqueueEnemyUltTelegraph(data);
         return;
       }
@@ -1627,7 +1666,7 @@ export class BattleUIBridge {
    * 命中與跳字才會等出招特效之後才播（和奧義分鏡同一個做法）。招式名橫幅在蓄力開始時出現。
    * SSR／UR 戰法已有立繪閃現帶招式名，不再疊橫幅。
    */
-  private _castGeneralSkill(data: { faction: Faction; skillId?: string; skillName?: string; sourceType?: SkillSourceType; generalName?: string; ultimateId?: string | null }): void {
+  private _castGeneralSkill(data: { faction: Faction; skillId?: string; skillName?: string; sourceType?: SkillSourceType; generalName?: string; ultimateId?: string | null; castBatchId?: number }): void {
     const skillId = data.skillId ?? data.skillName ?? null;
     if (!skillId) { this._presentGeneralSkillUsed(data); return; }
     const side = data.faction === Faction.Player ? 'player' : 'enemy';
@@ -1656,7 +1695,7 @@ export class BattleUIBridge {
         playBattleAudio(SKILL_CAST_SFX.release.cue, SKILL_CAST_SFX.release.volume);
       }
       this._presentGeneralSkillUsed(data);
-    }, true);
+    }, true, data.castBatchId);
   }
 
   /** 奧義 cut-in 結束後的出手頓幀：頻率與震動、白閃參數由 battle-juice.json 的 cast.ultRelease 決定（UltReleaseBeat）。 */
@@ -1960,7 +1999,11 @@ export class BattleUIBridge {
     this.highlights.reset();
     this.ultCutin.resetBattle();
     this._freeRetryActive = false;
+    this._battleRewardSeed = newBattleRewardSeed();
+    this._victoryRewards = null;
     this._deployNextTurnHintShown = false;
+    this._pendingSettle = null;
+    this._battleEpoch += 1;
     this._cancelResultBeat();
   }
 
@@ -2120,8 +2163,12 @@ export class BattleUIBridge {
       const popup = this.ctx.resultPopup;
       // 勝敗停頓中按撤退：直接把結算窗開出來，不再等（PROG-2-9427）
       if (this._flushResultBeat()) return;
-      // 敵將遺言／援兵演出進行中：演出播完自己會結算，這裡不再補開，避免結算窗開兩次（@spec A3）
-      if (this._lastWordsStage || this._reinforceOverlay) return;
+      // 援兵或敵將遺言演出中按撤退：還沒結算，不可直接開窗；把演出快轉完，收尾會照常結算開窗
+      if (this._pendingSettle) {
+        this._lastWordsStage?.dispose();
+        this._reinforceOverlay?.skip();
+        return;
+      }
       if (popup && !popup.node.active) {
         const last = this._lastEndedPayload ?? { result: 'enemy-win', retreated: true };
         void popup.showResult(last.result, undefined, this.ctx.pg?.id, last.retreated === true, last.cause);
@@ -2181,7 +2228,10 @@ export class BattleUIBridge {
     if (!this.duelCapture) {
       const reinforced = this._beginFirstDefeatReinforcement(data);
       if (reinforced) {
+        const epoch = this._battleEpoch;
+        this._pendingSettle = { result: data.result, cause: data.cause };
         void reinforced.then((relief) => {
+          if (epoch !== this._battleEpoch) return;
           if (relief === null) this._presentBattleEnded(data, null);
           else this._presentBattleEnded({ ...data, result: 'player-win' }, relief);
         });
@@ -2260,9 +2310,11 @@ export class BattleUIBridge {
     const session = services().session;
     const i18n = services().i18n;
     const t = (key: string, ...args: string[]): string => i18n.t(key, ...args);
+    const epoch = this._battleEpoch;
     try {
       // 劇本設定（story-config）只在 loadBloodlineRuleTables 載入，戰場入口不會先載，這裡先補載（重複呼叫不重載）
       await services().loadBloodlineRuleTables();
+      if (epoch !== this._battleEpoch) return null;
       // 先由劇情框架寫入旗標（只觸發一次）；失敗就不演出，照一般結算。
       // 此時旗標只在記憶體，演出後由戰後結算的存檔落盤：演出中斷重開不會留下半套；
       // 獎勵一律在旗標之後入帳，任何含獎勵的存檔都帶旗標，重播不會重複發放（PROG-2-10601）
@@ -2271,6 +2323,8 @@ export class BattleUIBridge {
         UCUFLogger.warn(LogCategory.BATTLE, '[BattleUIBridge] 首敗援兵劇情觸發失敗，照一般結算');
         return null;
       }
+      // 等待期間已離場：不在離開的場景上建演出
+      if (epoch !== this._battleEpoch) return null;
       const statSum = (g: GeneralUnit | null | undefined): number => (g ? g.str + g.int + g.lea : 0);
       const input: AmiDefeatInput = {
         playerDeploys: this._defeatStats.playerRecs, enemyDeploys: this._defeatStats.enemyRecs,
@@ -2310,8 +2364,10 @@ export class BattleUIBridge {
 
   /** 戰後敵將說幾句：劇情式大面板逐句顯示（點一下下一句、可跳過），說完才出結算；資料讀失敗就直接略過，不擋結算 */
   private async _playEnemyLastWords(enemy: GeneralUnit, outcome: EnemyLastWordsOutcome): Promise<void> {
+    const epoch = this._battleEpoch;
     try {
       const book = await services().resource.loadJson(ENEMY_LAST_WORDS_JSON) as EnemyLastWordsBook;
+      if (epoch !== this._battleEpoch) return;
       const lines = pickEnemyLastWords({
         book, generalId: enemy.id, outcome, gender: enemy.gender,
         personality: personalityTypeOf(enemy as unknown as Parameters<typeof personalityTypeOf>[0]),
@@ -2342,13 +2398,28 @@ export class BattleUIBridge {
   private _buildVictoryView(data: { result: string; retreated?: boolean; cause?: string }, isFirstBattle: boolean): VictoryResultPresentation | null {
     this._victoryNextStep = null;
     if (data.result !== 'player-win' || data.retreated === true || data.cause === 'auto') return null;
+    const rewards = this._victoryRewards;
+    if (!rewards) return null;
+    this._victoryNextStep = this._nextStepText(nextStepFactsFromRewards({ ...rewards, exp: rewards.exp.map((e) => ({ ...e, levelUp: false })) }, { isFirstBattle, retreated: false }));
+    const ep = this._careerEpBefore;
+    // 入帳是非同步：先放預估值（勝場 EP＋經驗折算），入帳回來由 _refreshVictoryView 換成實際值
+    const after = ep === null ? null : Math.max(ep, Math.min(CAREER_EP_MAX, ep + CAREER_EP_PER_WIN + (this.ctx.teachingSpirit ? 0 : Math.floor((rewards.exp[0]?.gained ?? 0) / BATTLE_AFTERMATH_TUNING.generalExpPerEp))));
+    return this._presentVictory(rewards, after, undefined);
+  }
+
+  /**
+   * 本場勝利獎勵，開戰種子固定、一場只算一次；入帳與畫面都用這一份。非勝利、撤退、極速決戰回 null（走戰後獎懲預設值）。
+   * 必須在 highlights.reset() 之前呼叫（首功取自戰報重點）。
+   */
+  private _computeVictoryRewards(result: string, cause: string | undefined, sortie: SortieSummary | null): VictoryRewards | null {
+    if (result !== 'player-win' || cause === 'auto') return null;
     try {
-      const state = this.ctx.ctrl?.state;
       const pg = this.ctx.pg;
-      const eg = state?.getGeneral(Faction.Enemy) ?? this.ctx.eg;
+      const eg = this.ctx.ctrl?.state?.getGeneral(Faction.Enemy) ?? this.ctx.eg;
       const top = this.highlights.topUnit();
       const battle = services().battle;
-      const config = victoryResultConfigJson as unknown as BattleVictoryResultConfig;
+      const roster = services().session.roster.find((g) => g.id === pg?.id);
+      this._careerEpBefore = typeof roster?.ep === 'number' ? roster.ep : null;
       const facts = buildVictoryBattleResult({
         outcome: 'win',
         commanderId: pg?.id,
@@ -2358,13 +2429,33 @@ export class BattleUIBridge {
         enemyCommandersSlain: eg && eg.isDead() ? 1 : 0,
         // 戰報首功只有武將名，對得上出戰主將才給首功加成
         mvpGeneralId: pg && top && top.name === pg.name ? pg.id : undefined,
+        lostTroopsRate: lostTroopsRateOf(sortie),
         bossOrInvasionWin: false,
         cityCaptured: false,
       });
-      const rewards = computeVictoryRewards(facts, config);
-      this._victoryNextStep = this._nextStepText(nextStepFactsFromRewards(rewards, { isFirstBattle, retreated: false }));
+      const rewards = computeVictoryRewards(facts, victoryResultConfigJson as unknown as BattleVictoryResultConfig, { seed: this._battleRewardSeed });
+      return payableRewards(rewards, { teaching: Boolean(this.ctx.teachingSpirit), commanderInRoster: roster !== undefined });
+    } catch (error) {
+      UCUFLogger.error(LogCategory.BATTLE, '[BattleUIBridge] 勝利獎勵計算失敗，改用戰後獎懲預設值', error);
+      return null;
+    }
+  }
+
+  /** 入帳回來：把已開或待開的勝利畫面換成實際入帳值；已換下一場就不動 */
+  private _refreshVictoryView(rewards: VictoryRewards | null, settlement: BattleRecordResult): void {
+    if (!rewards || rewards !== this._victoryRewards) return;
+    const granted = settlement.aftermath ? rewardsAsGranted(rewards, settlement.aftermath) : { rewards, capped: undefined };
+    const ep = services().session.roster.find((g) => g.id === this.ctx.pg?.id)?.ep ?? null;
+    const view = this._presentVictory(granted.rewards, ep, granted.capped);
+    if (view) this.ctx.resultPopup?.updateVictoryView?.(view);
+  }
+
+  private _presentVictory(rewards: VictoryRewards, epAfter: number | null, capped: ReadonlySet<string> | undefined): VictoryResultPresentation | null {
+    try {
+      const pg = this.ctx.pg;
+      const config = victoryResultConfigJson as unknown as BattleVictoryResultConfig;
       const t = (key: string, params?: Record<string, string | number>): string => {
-        let text = services().i18n.t(key);
+        let text = hlTranslate(key, VICTORY_TEXT_FALLBACK[key] ?? key);
         for (const [name, value] of Object.entries(params ?? {})) text = text.split(`{${name}}`).join(String(value));
         return text;
       };
@@ -2372,7 +2463,10 @@ export class BattleUIBridge {
         general: (id: string) => (pg && id === pg.id ? pg.name : id),
         item: (id: string) => resolveItemDisplayName(id, t, itemDefOf(id)?.name),
       };
-      return buildVictoryResultPresentation(rewards, config, names, t, pg?.id ?? null);
+      // 沒有功業資料的武將沒有可入帳的成長，經驗列不顯示
+      const before = this._careerEpBefore;
+      const careerEp = pg && before !== null && epAfter !== null ? { [pg.id]: { before, after: epAfter } } : {};
+      return buildVictoryResultPresentation({ ...rewards, exp: rewards.exp.filter((e) => careerEp[e.generalId]) }, config, names, t, pg?.id ?? null, { careerEp, capped });
     } catch (error) {
       UCUFLogger.error(LogCategory.BATTLE, '[BattleUIBridge] 勝利結算資料組裝失敗，改走舊版結算', error);
       return null;
@@ -2409,10 +2503,15 @@ export class BattleUIBridge {
       const enemy = this.ctx.ctrl?.state.getGeneral(Faction.Enemy);
       const outcome = enemyLastWordsOutcomeOf(data.result);
       if (enemy && outcome && !enemy.isDead()) {
-        void this._playEnemyLastWords(enemy, outcome).then(() => this._presentBattleEnded(data, relief, true));
+        const epoch = this._battleEpoch;
+        this._pendingSettle = { result: data.result, cause: data.cause, relieved: relief !== null };
+        void this._playEnemyLastWords(enemy, outcome).then(() => {
+          if (epoch === this._battleEpoch) this._presentBattleEnded(data, relief, true);
+        });
         return;
       }
     }
+    this._pendingSettle = null;
     const c = this.ctx;
     const effectKey = resolveBattleResultEffectKey(data.result);
     if (effectKey) {
@@ -2430,7 +2529,7 @@ export class BattleUIBridge {
     // 首戰要在結算寫回（會把 firstBattleCleared 設成 true）之前判定
     const isFirstBattle = !services().session.firstBattleCleared;
     let details: string[] = [];
-    try { details = this._settleRosterBattle(data.result as BattleResult); }
+    try { details = this._settleRosterBattle(data.result as BattleResult, data.cause); }
     catch (error) { UCUFLogger.error(LogCategory.BATTLE, '[BattleUIBridge] 戰後結算寫回失敗，仍顯示結果彈窗', error); }
     // 回合用盡而獲勝（教學戰）：補一行說明，免得玩家不知道為什麼突然贏了
     // 依戰果判定（PROG-2-9423）：寫出雙方戰果百分比，玩家才知道差多少
@@ -2526,7 +2625,9 @@ export class BattleUIBridge {
    * 戰後結算寫回名冊（精力、戰績、功勳、城市兵源與糧草）並擲覺醒；名冊裡沒有的內建武將會被略過。
    * 回傳給結果彈窗的結算摘要行（出征軍勢六項 + 本場戰績）；內建 demo 戰鬥只有本場戰績（擊殺、回合，PROG-2-1871）。
    */
-  private _settleRosterBattle(result: BattleResult): string[] {
+  private _settleRosterBattle(result: BattleResult, cause?: string): string[] {
+    this._victoryRewards = null;
+    this._careerEpBefore = null;
     const actions = this.specialActions.finish(result);
     this.specialActions.reset();
     const performance = this.performance.snapshot();
@@ -2555,7 +2656,8 @@ export class BattleUIBridge {
     const deployedTallyIds = this.ctx.ctrl?.deployedTallyIds ?? [];
     // 戰鬥結束時主將的精力（已扣奧義成本）是結算的基準，戰後再扣 30（PM 裁定，2026-10-14）
     const battleVitality = this.ctx.ctrl?.state.playerGeneral?.vitality;
-    const vitalityAfterBattle = battleVitality !== undefined ? { [pgId]: battleVitality } : undefined;
+    // 副將放奧義扣的是自己的精力：一併寫回，但不收主將的出戰消耗（使用者裁決 2026-12-22）
+    const vitalityAfterBattle = { ...(this.ctx.ctrl?.getDeputyVitalityAfterBattle() ?? {}), ...(battleVitality !== undefined ? { [pgId]: battleVitality } : {}) };
     const pgUnit = this.ctx.ctrl?.state.playerGeneral;
     const hpRatioAfterBattle = pgUnit && pgUnit.maxHp > 0 ? { [pgId]: pgUnit.currentHp / pgUnit.maxHp } : undefined;
     // inBattleFame：戰中入帳的名聲（不含單挑，戰後結算已有）；戰場外接好之前 recordBattle 不認這一欄，先用變數帶過去（PROG-2-9395）
@@ -2566,7 +2668,9 @@ export class BattleUIBridge {
     const defense = this.ctx.ctrl?.state.siegeDefender === Faction.Player
       ? { moraleOnVictory: this.ctx.ctrl.defenseBattle.moraleOnVictory, playerGeneralsDown: pgUnit?.isDead() ?? false, defeatMoraleDelta: this.ctx.ctrl.defenseBattle.defeatMoraleDelta, routPopulationLossRatio: this.ctx.ctrl.defenseBattle.routPopulationLossRatio }
       : null;
-    const battleOptions = { specialActions, sortie, performance: { [pgId]: performance }, stageId, deployedTallyIds, vitalityAfterBattle, hpRatioAfterBattle, stageSalvage: this.ctx.ctrl?.state.stageSalvage, teachingSpirit: this.ctx.teachingSpirit, duelOutcomes: this.duelOutcomes, generalCaptures: this.generalCaptures, encounterEnemyGeneralId: this.ctx.eg?.id ?? null, inBattleFame, defense };
+    const victoryRewards = this._computeVictoryRewards(result, cause, fieldSortie);
+    this._victoryRewards = victoryRewards;
+    const battleOptions = { victoryGrant: victoryRewards ? victoryGrantOf(victoryRewards) : null, battleClaimId: `battle-${this._battleRewardSeed}`, specialActions, sortie, performance: { [pgId]: performance }, stageId, deployedTallyIds, vitalityAfterBattle, hpRatioAfterBattle, stageSalvage: this.ctx.ctrl?.state.stageSalvage, teachingSpirit: this.ctx.teachingSpirit, duelOutcomes: this.duelOutcomes, generalCaptures: this.generalCaptures, encounterEnemyGeneralId: this.ctx.eg?.id ?? null, inBattleFame, defense };
     // 盟軍援兵戰後結算（doc_spec_1596 §6）：有邀請盟軍才結算，寫冷卻、休養與邦交變化
     const allyRef = this.ctx.ctrl?.getAllyAidRef();
     // 結算結果要回到結算彈窗（原本丟掉，周瑜等盟軍不會出現在彈窗）
@@ -2578,6 +2682,7 @@ export class BattleUIBridge {
       details.push(allyAidSettleLine);
     }
     void services().session.recordBattle([pgId], result, battleOptions).then((settlement) => {
+      this._refreshVictoryView(victoryRewards, settlement);
       // 主將被擒的君主處置結果（PROG-2-9140）：寫進戰報並加進結算細項
       const captureLines = (settlement.captureNotices ?? []).map((line) => formatTallyLine(line, this._tallyTranslate));
       for (const line of captureLines) this.appendLog(line);
@@ -3050,16 +3155,25 @@ export class BattleUIBridge {
 
   // ── 戰鬥動畫佇列（委託給 TurnFlowManager 共享 ctx）────────────────────────
 
-  /** front=true：插到佇列最前面（奧義 cut-in 要在同一次施放產生的傷害演出之前） */
-  private _enqueueCombatVisual(label: string, action: () => Promise<void> | void, front = false): void {
+  /** 同一段同步流程連放多招（副將自動放招）時，上一招特寫的歸屬；見 CastBatchOrder */
+  private _castBatchMark: CastBatchMark | null = null;
+
+  /**
+   * front=true：插到佇列前面（奧義 cut-in 要在同一次施放產生的傷害演出之前）。
+   * 帶 castBatchId 的連放多招：第一招插最前面，之後每招插在上一招特寫之後、自己的命中之前，演出照施放順序播。
+   */
+  private _enqueueCombatVisual(label: string, action: () => Promise<void> | void, front = false, castBatchId?: number): void {
     const c = this.ctx;
     const task: CombatVisualTask = {
       id: ++c.combatVisualTaskId,
       label,
       run: action,
     };
-    if (front) c.combatVisualQueue.unshift(task);
-    else c.combatVisualQueue.push(task);
+    if (front) {
+      const at = batchedFrontInsertIndex(c.combatVisualQueue.map((t) => t.id), this._castBatchMark, castBatchId);
+      c.combatVisualQueue.splice(at, 0, task);
+      if (castBatchId != null) this._castBatchMark = { batchId: castBatchId, markTaskId: task.id };
+    } else c.combatVisualQueue.push(task);
     UCUFLogger.debug(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] enqueue id=${task.id} label=${label} queue=${c.combatVisualQueue.length}`);
     if (c.isDrainingCombatVisual) return;
     c.isDrainingCombatVisual = true;

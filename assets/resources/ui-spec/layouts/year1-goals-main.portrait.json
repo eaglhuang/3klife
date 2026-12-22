@@ -40,6 +40,7 @@
               "left": 24
             },
             "height": 42,
+            "fontSize": 28,
             "text": "首年目標　第 1 步／共 6 步",
             "styleSlot": "y1.label.progress",
             "width": 700,
@@ -94,7 +95,7 @@
               "right": 20
             },
             "width": 210,
-            "height": 84,
+            "height": 88,
             "skinSlot": "y1.button.bg",
             "children": [
               {

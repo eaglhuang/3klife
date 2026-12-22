@@ -1,0 +1,9 @@
+{
+  "_note": "生活圈武將之間「知己→結親→生子」門檻（PROG-2-12616）。初版數值，待使用者審。bondsEnabled＝功能旗標，預設關；伺服器白名單（lifeBonds、lifeChildren）部署後才改 true。好感＝武將配對友誼（friendshipPairs）。",
+  "confidantMinFriendship": 70,
+  "marriageMinAge": 18,
+  "firstChildMinSeasonsMarried": 4,
+  "childIntervalSeasons": 4,
+  "maxChildrenPerCouple": 2,
+  "bondsEnabled": false
+}

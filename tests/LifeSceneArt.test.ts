@@ -42,7 +42,7 @@ export function createLifeSceneArtSuite(): TestSuite {
         const src = fs.readFileSync(SCENE_SRC, 'utf8');
         assert.isTrue(src.includes('sceneArtPath('), 'LifeProtoScene 未使用 sceneArtPath');
         assert.isTrue(src.includes('resources.load('), 'LifeProtoScene 未載入底圖');
-        assert.isTrue(src.includes('resources.release('), '場景切換未釋放底圖');
+        assert.isTrue(src.includes('releaseSceneArt(') && src.includes('decRef()'), '場景切換未釋放底圖');
         assert.isTrue(src.includes('setArtVisible('), '底圖顯示時未隱藏佔位色塊');
     });
 

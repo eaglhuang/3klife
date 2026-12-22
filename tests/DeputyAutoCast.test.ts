@@ -1,6 +1,22 @@
 // 副將依個性自動施放時機（PROG-2-12597）
 import { TestSuite, assert } from './TestRunner';
 import { ultimateCutinGeneralId, stepDeputyAutoCast, deputyShouldFire, playfulFireTurn, DEPUTY_PLAYFUL_MIN_TURN, DEPUTY_PLAYFUL_MAX_TURN } from '../assets/scripts/battle/shared/DeputyAutoCast';
+import { batchedFrontInsertIndex, nextCastBatchId, type CastBatchMark } from '../assets/scripts/battle/shared/CastBatchOrder';
+
+/** 模擬橋接層佇列：每招先排命中（同步推進尾端），再用 batchedFrontInsertIndex 插特寫；回傳佇列標籤 */
+function simulateCasts(casts: number, batchId: number | undefined): string[] {
+    const queue: Array<{ id: number; label: string }> = [];
+    let seq = 0;
+    let mark: CastBatchMark | null = null;
+    for (let n = 1; n <= casts; n++) {
+        queue.push({ id: ++seq, label: `H${n}` });
+        const id = ++seq;
+        const at = batchedFrontInsertIndex(queue.map((t) => t.id), mark, batchId);
+        queue.splice(at, 0, { id, label: `C${n}` });
+        if (batchId != null) mark = { batchId, markTaskId: id };
+    }
+    return queue.map((t) => t.label);
+}
 
 export function createDeputyAutoCastSuite(): TestSuite {
     const suite = new TestSuite('DeputyAutoCast (副將個性施放時機 PROG-2-12597)');
@@ -69,6 +85,72 @@ export function createDeputyAutoCastSuite(): TestSuite {
         const bridge = fs.readFileSync('assets/scripts/battle/views/BattleUIBridge.ts', 'utf8');
         assert.contains(ctrl, 'casterGeneralId: entry.id');
         assert.contains(bridge, 'ultimateCutinGeneralId(data.casterGeneralId');
+    });
+    suite.test('連放四招（張苞奧義、戰法；趙雲奧義、戰法）：演出依施放順序，每招命中跟在自己的特寫後', () => {
+        assert.equals(simulateCasts(4, nextCastBatchId()).join(','), 'C1,H1,C2,H2,C3,H3,C4,H4');
+    });
+    suite.test('單招：與修正前相同（特寫插最前面，命中在後）', () => {
+        assert.equals(simulateCasts(1, nextCastBatchId()).join(','), 'C1,H1');
+    });
+    suite.test('玩家手動與敵方預告：沒有批次就一律插最前面，順序不變', () => {
+        assert.equals(batchedFrontInsertIndex([3, 4], null, undefined), 0);
+        assert.equals(batchedFrontInsertIndex([3, 4], { batchId: 7, markTaskId: 2 }, undefined), 0);
+        assert.equals(simulateCasts(2, undefined).join(','), 'C2,C1,H1,H2');
+    });
+    suite.test('批次第一招（前一招屬於不同批次）仍插最前面', () => {
+        assert.equals(batchedFrontInsertIndex([5, 6], { batchId: 1, markTaskId: 4 }, 2), 0);
+    });
+    suite.test('佇列已在消化中：同批次下一招插在剩下的上一招特寫之後、本招命中之前', () => {
+        // 上一招特寫（id 2）已播走，只剩本招命中 id 5
+        assert.equals(batchedFrontInsertIndex([5], { batchId: 9, markTaskId: 2 }, 9), 0);
+        // 上一招命中 id 1、上一招特寫 id 2 還在佇列，本招命中 id 3
+        assert.equals(batchedFrontInsertIndex([1, 2, 3], { batchId: 9, markTaskId: 2 }, 9), 2);
+    });
+    suite.test('接線：副將署名（generalName／casterGeneralId）、同批次 castBatchId、橋接層用 batchedFrontInsertIndex 入列', () => {
+        const fs = require('fs');
+        const ctrl = fs.readFileSync('assets/scripts/battle/controllers/BattleController.ts', 'utf8');
+        const bridge = fs.readFileSync('assets/scripts/battle/views/BattleUIBridge.ts', 'utf8');
+        assert.contains(ctrl, 'generalName: caster.name, casterGeneralId: caster.id');
+        assert.contains(ctrl, 'activateSupportSkill(role, target, castBatchId)');
+        assert.contains(ctrl, 'casterGeneralId: entry.id, generalName: entry.name, castBatchId');
+        assert.contains(bridge, 'batchedFrontInsertIndex(c.combatVisualQueue.map((t) => t.id), this._castBatchMark, castBatchId)');
+        assert.contains(bridge, 'strategist: commander ? { id: pg.id, name: pg.name } : null');
+    });
+    suite.test('同回合重複呼叫 10 次：奧義、戰法各只嘗試一次（被精力擋或冷卻中不重試，不會每次同步都跳提示）', () => {
+        const p = { ultimateDone: false, tacticDone: false, ultTriedTurn: -1, tacticTriedTurn: -1 };
+        let u = 0; let t = 0;
+        const hooks = { castUltimate: () => { u += 1; return 'retry' as const; }, castTactic: () => { t += 1; return 'cooling' as const; } };
+        for (let i = 0; i < 10; i++) stepDeputyAutoCast(p, 'Brave', { turn: 2, commanderHpRatio: 1 }, 'k', hooks);
+        assert.equals(`${u},${t}`, '1,1');
+    });
+    suite.test('下一回合會再試：同一位副將隔回合後奧義、戰法各再試一次', () => {
+        const p = { ultimateDone: false, tacticDone: false, ultTriedTurn: -1, tacticTriedTurn: -1 };
+        let u = 0; let t = 0;
+        const hooks = { castUltimate: () => { u += 1; return 'retry' as const; }, castTactic: () => { t += 1; return 'cooling' as const; } };
+        for (let i = 0; i < 3; i++) stepDeputyAutoCast(p, 'Brave', { turn: 2, commanderHpRatio: 1 }, 'k', hooks);
+        assert.equals(`${u},${t}`, '1,1');
+        for (let i = 0; i < 3; i++) stepDeputyAutoCast(p, 'Brave', { turn: 3, commanderHpRatio: 1 }, 'k', hooks);
+        assert.equals(`${u},${t}`, '2,2');
+    });
+    suite.test('無目標（no-target）不算嘗試：同回合可再試；試過一次（retry）之後同回合不再試', () => {
+        const p = { ultimateDone: false, tacticDone: false, ultTriedTurn: -1, tacticTriedTurn: -1 };
+        let u = 0; let t = 0;
+        const hooks = { castUltimate: () => { u += 1; return u <= 2 ? 'no-target' as const : 'retry' as const; }, castTactic: () => { t += 1; return 'no-target' as const; } };
+        stepDeputyAutoCast(p, 'Brave', { turn: 2, commanderHpRatio: 1 }, 'k', hooks);
+        stepDeputyAutoCast(p, 'Brave', { turn: 2, commanderHpRatio: 1 }, 'k', hooks);
+        assert.equals(`${u},${t}`, '2,2');
+        stepDeputyAutoCast(p, 'Brave', { turn: 2, commanderHpRatio: 1 }, 'k', hooks);
+        assert.equals(`${u},${t}`, '3,3');
+        stepDeputyAutoCast(p, 'Brave', { turn: 2, commanderHpRatio: 1 }, 'k', hooks);
+        assert.equals(`${u},${t}`, '3,4');
+    });
+    suite.test('接線：副將用自己的資料放奧義；被精力擋只提示一次；沒目標回 no-target', () => {
+        const fs = require('fs');
+        const ctrl = fs.readFileSync('assets/scripts/battle/controllers/BattleController.ts', 'utf8');
+        assert.contains(ctrl, 'casterGeneral: entry.unit,');
+        assert.contains(ctrl, 'quietBlock: entry.vitalityNoticed,');
+        assert.contains(ctrl, 'if (result.blockedReason === \'vitality-restricted\') entry.vitalityNoticed = true;');
+        assert.contains(ctrl, 'if (!target) return \'no-target\';');
     });
     return suite;
 }
