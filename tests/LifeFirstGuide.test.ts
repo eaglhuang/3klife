@@ -6,7 +6,7 @@
 import { assert, TestSuite } from './TestRunner';
 import {
     FIRST_GUIDE_STEPS, FIRST_GUIDE_STORAGE_KEY, FRESH_FIRST_GUIDE, applyGuideEvent, currentGuideStep, firstGuideRect,
-    firstGuideIconRect, firstGuideSkipRect, FIRST_GUIDE_TOP_BAR_REL, guideVisible, loadFirstGuide, normalizeFirstGuide, resolveGuideAvailability, saveFirstGuide, skipFirstGuide,
+    firstGuideIconRect, firstGuideSkipRect, FIRST_GUIDE_TOP_BAR_REL, guideVisible, loadFirstGuide, normalizeFirstGuide, resolveGuideAvailability, saveFirstGuide, skipFirstGuide, streetFirstVisitBlocksGuide,
 } from '../assets/scripts/ui/life/LifeFirstGuide';
 import type { FirstGuideState, GuideBlockedContext } from '../assets/scripts/ui/life/LifeFirstGuide';
 import type { HintStorage } from '../assets/scripts/ui/life/LifeFirstVisitHint';
@@ -102,6 +102,19 @@ export function createLifeFirstGuideSuite(): TestSuite {
             assert.isTrue(r.w - ic.w - k.w > 100, `${w}x${h} 文字區太窄`);
             assert.isTrue(r.h >= 44, `${w}x${h} 泡泡高不足 44`);
         }
+    });
+
+    suite.test('街景首訪：帶路／尋找中擋住引導，完成後不擋；未開始或無資料不擋；完成後的引導可出現', () => {
+        assert.isTrue(streetFirstVisitBlocksGuide('escort'));
+        assert.isTrue(streetFirstVisitBlocksGuide('searching'));
+        assert.isFalse(streetFirstVisitBlocksGuide('done'));
+        assert.isFalse(streetFirstVisitBlocksGuide('locked'));
+        assert.isFalse(streetFirstVisitBlocksGuide(null));
+        const fresh = { ...FRESH_FIRST_GUIDE };
+        assert.isFalse(guideVisible(fresh, { ...FREE, streetFirstVisit: streetFirstVisitBlocksGuide('searching') }));
+        assert.isTrue(guideVisible(fresh, { ...FREE, streetFirstVisit: streetFirstVisitBlocksGuide('done') }));
+        const seen = skipFirstGuide(fresh);
+        assert.isFalse(guideVisible(seen, { ...FREE, streetFirstVisit: streetFirstVisitBlocksGuide('done') }));
     });
 
     return suite;

@@ -14,6 +14,7 @@
 import { _decorator, Color, Component, EventTouch, JsonAsset, Label, Node, resources, Sprite, SpriteFrame, sys, Texture2D, UIOpacity, UITransform, Vec3, Widget } from 'cc';
 import { LifeFirstVisitHintView } from './LifeFirstVisitHintView';
 import { LifeFirstGuideView } from './LifeFirstGuideView';
+import { streetFirstVisitBlocksGuide } from '../LifeFirstGuide';
 import { HOWTO_CARD_NODE } from './LifeHowToCard';
 import { LifeTreasuryBar } from './LifeTreasuryBar';
 import { LifeStreetTopBar } from './LifeStreetTopBar';
@@ -661,9 +662,10 @@ export class LifeProtoScene extends Component {
             this.firstHint = new LifeFirstVisitHintView(this.node, this.t, lifeHintStorage());
             this.firstHint.layout(this.w, this.h);
             this.firstHint.show();
-            this.firstGuide = new LifeFirstGuideView(this.node, (k, f) => this.tr(k, f), lifeHintStorage());
-            this.firstGuide.layout(this.w, this.h);
         }
+        // 三步引導：街景首訪也建立，但首訪帶路／尋找中由 tickFirstGuide 擋住，完成後才出現（已看過或略過則不再出現）
+        this.firstGuide = new LifeFirstGuideView(this.node, (k, f) => this.tr(k, f), lifeHintStorage());
+        this.firstGuide.layout(this.w, this.h);
         // 每天第一次進生活圈：市井大街小事（三選一；同一天不重抽）
         if (!this.opts.visit) {
             LifeStreetEventPanel.openToday(this.node, {
@@ -1629,7 +1631,7 @@ export class LifeProtoScene extends Component {
             || parent?.children.some((c) => c !== this.node && c.active && /letter/i.test(c.name)));
         g.tick(
             { hasActor: this.actors.length > 0, hasVenue: Object.keys((lifeGrabTargetsJson as { venues: Record<string, unknown> }).venues).length > 0 },
-            { streetFirstVisit: !!this.opts.visit, firstHintVisible: !!this.firstHint?.visible, overlayOpen, dragging: this.grabbedActor !== null },
+            { streetFirstVisit: streetFirstVisitBlocksGuide(this.opts.visit?.phase ?? null), firstHintVisible: !!this.firstHint?.visible, overlayOpen, dragging: this.grabbedActor !== null },
         );
     }
 

@@ -110,6 +110,14 @@ export function guideVisible(state: FirstGuideState, blocked: GuideBlockedContex
     return !(blocked.streetFirstVisit || blocked.firstHintVisible || blocked.overlayOpen || blocked.dragging);
 }
 
+/**
+ * 街景首訪是否還在進行中（帶路或尋找中）：進行中引導不可疊出來；
+ * 首訪完成（done）後才接著出現；沒有開始首訪（locked）或沒有首訪資料（null）則不擋。
+ */
+export function streetFirstVisitBlocksGuide(phase: string | null): boolean {
+    return phase === 'escort' || phase === 'searching';
+}
+
 export function loadFirstGuide(storage: HintStorage | null): FirstGuideState {
     if (!storage) return { ...FRESH_FIRST_GUIDE };
     try {
