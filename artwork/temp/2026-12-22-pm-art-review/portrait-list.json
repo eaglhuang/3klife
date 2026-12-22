@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "pullRequest": 5204,
   "base": "integration/v13",
-  "generatedFrom": "PR changed PNG paths plus missing PNGs migrated from Codex art branches",
+  "generatedFrom": "PR changed PNG paths plus migrated Codex art branch assets and per-general review manifests",
   "entries": [
     {
       "character": "鮑三娘",
@@ -696,6 +696,734 @@
     },
     {
       "character": "卞夫人",
+      "set": "頭像（舊庫候選）",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/avatars/bian_fu_ren__卞夫人__avatar_0003.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/avatars/bian_fu_ren__卞夫人__avatar_0003.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "蔡琰",
+      "set": "頭像（舊庫候選）",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/avatars/cai_yan__蔡琰__avatar_0002.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/avatars/cai_yan__蔡琰__avatar_0002.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "蔡琰",
+      "set": "頭像（舊庫候選）",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/avatars/cai_yan__蔡琰__avatar_0004.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/avatars/cai_yan__蔡琰__avatar_0004.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "蔡琰",
+      "set": "頭像（舊庫候選）",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/avatars/cai_yan__蔡琰__avatar_0005.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/avatars/cai_yan__蔡琰__avatar_0005.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "花鬘",
+      "set": "頭像（舊庫候選）",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/avatars/hua_man__花鬘__avatar_0005.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/avatars/hua_man__花鬘__avatar_0005.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "馬雲騄",
+      "set": "頭像（舊庫候選）",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/avatars/ma_yun_lu__馬雲騄__avatar_0008.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/avatars/ma_yun_lu__馬雲騄__avatar_0008.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "王異",
+      "set": "頭像（舊庫候選）",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/avatars/wang_yi__王異__avatar_0004.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/avatars/wang_yi__王異__avatar_0004.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "卞夫人",
+      "set": "戰鬥姿勢選配",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/battle/bian_fu_ren__卞夫人__battle_0002.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/battle/bian_fu_ren__卞夫人__battle_0002.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "蔡文姬",
+      "set": "戰鬥姿勢選配",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/battle/cai_wenji__蔡文姬__battle_0005.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/battle/cai_wenji__蔡文姬__battle_0005.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "蔡琰",
+      "set": "戰鬥姿勢選配",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/battle/cai_yan__蔡琰__battle_0002.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/battle/cai_yan__蔡琰__battle_0002.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "蔡琰",
+      "set": "戰鬥姿勢選配",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/battle/cai_yan__蔡琰__battle_0003.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/battle/cai_yan__蔡琰__battle_0003.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "蔡琰",
+      "set": "戰鬥姿勢選配",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/battle/cai_yan__蔡琰__battle_0004.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/battle/cai_yan__蔡琰__battle_0004.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "蔡琰",
+      "set": "戰鬥姿勢選配",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/battle/cai_yan__蔡琰__battle_0005.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/battle/cai_yan__蔡琰__battle_0005.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "典韋",
+      "set": "戰鬥姿勢選配",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/battle/dian_wei__典韋__battle_0004.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/battle/dian_wei__典韋__battle_0004.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "貂蟬",
+      "set": "戰鬥姿勢選配",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/battle/diao_chan__貂蟬__battle_0006.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/battle/diao_chan__貂蟬__battle_0006.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "貂蟬",
+      "set": "戰鬥姿勢選配",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/battle/diao_chan__貂蟬__battle_0007.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/battle/diao_chan__貂蟬__battle_0007.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "關銀屏",
+      "set": "戰鬥姿勢選配",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/battle/guan_yin_ping__關銀屏__battle_0005.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/battle/guan_yin_ping__關銀屏__battle_0005.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "關銀屏",
+      "set": "戰鬥姿勢選配",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/battle/guan_yin_ping__關銀屏__battle_0006.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/battle/guan_yin_ping__關銀屏__battle_0006.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "花鬘",
+      "set": "戰鬥姿勢選配",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/battle/hua_man__花鬘__battle_0004.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/battle/hua_man__花鬘__battle_0004.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "黃月英",
+      "set": "戰鬥姿勢選配",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/battle/huang_yue_ying__黃月英__battle_0006.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/battle/huang_yue_ying__黃月英__battle_0006.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "黃月英",
+      "set": "戰鬥姿勢選配",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/battle/huang_yue_ying__黃月英__battle_0008.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/battle/huang_yue_ying__黃月英__battle_0008.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "黃月英",
+      "set": "戰鬥姿勢選配",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/battle/huang_yue_ying__黃月英__battle_0009.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/battle/huang_yue_ying__黃月英__battle_0009.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "黃月英",
+      "set": "戰鬥姿勢選配",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/battle/huang_yue_ying__黃月英__battle_0010.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/battle/huang_yue_ying__黃月英__battle_0010.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "黃月英",
+      "set": "戰鬥姿勢選配",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/battle/huang_yue_ying__黃月英__battle_0011.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/battle/huang_yue_ying__黃月英__battle_0011.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "賈詡",
+      "set": "戰鬥姿勢選配",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/battle/jia_xu__賈詡__battle_0002.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/battle/jia_xu__賈詡__battle_0002.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "呂玲綺",
+      "set": "戰鬥姿勢選配",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/battle/lu_ling_qi__呂玲綺__battle_0004.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/battle/lu_ling_qi__呂玲綺__battle_0004.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "呂玲綺",
+      "set": "戰鬥姿勢選配",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/battle/lu_ling_qi__呂玲綺__battle_0006.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/battle/lu_ling_qi__呂玲綺__battle_0006.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "呂玲綺",
+      "set": "戰鬥姿勢選配",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/battle/lu_ling_qi__呂玲綺__battle_0007.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/battle/lu_ling_qi__呂玲綺__battle_0007.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "呂玲綺",
+      "set": "戰鬥姿勢選配",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/battle/lu_ling_qi__呂玲綺__battle_0008.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/battle/lu_ling_qi__呂玲綺__battle_0008.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "馬超",
+      "set": "戰鬥姿勢選配",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/battle/ma_chao__馬超__battle_0003.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/battle/ma_chao__馬超__battle_0003.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "馬雲騄",
+      "set": "戰鬥姿勢選配",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/battle/ma_yun_lu__馬雲騄__battle_0005.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/battle/ma_yun_lu__馬雲騄__battle_0005.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "王異",
+      "set": "戰鬥姿勢選配",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/battle/wang_yi__王異__battle_0003.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/battle/wang_yi__王異__battle_0003.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "吳國太",
+      "set": "戰鬥姿勢選配",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/battle/wu_guo_tai__吳國太__battle_0001.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/battle/wu_guo_tai__吳國太__battle_0001.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "荀彧",
+      "set": "戰鬥姿勢選配",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/battle/xun_yu__荀彧__battle_0003.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/battle/xun_yu__荀彧__battle_0003.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "張春華",
+      "set": "戰鬥姿勢選配",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/battle/zhang_chun_hua__張春華__battle_0003.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/battle/zhang_chun_hua__張春華__battle_0003.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "張春華",
+      "set": "戰鬥姿勢選配",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/battle/zhang_chun_hua__張春華__battle_0004.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/battle/zhang_chun_hua__張春華__battle_0004.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "張遼",
+      "set": "戰鬥姿勢選配",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/battle/zhang_liao__張遼__battle_0002.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/battle/zhang_liao__張遼__battle_0002.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "張星彩",
+      "set": "戰鬥姿勢選配",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/battle/zhang_xing_cai__張星彩__battle_0001.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/battle/zhang_xing_cai__張星彩__battle_0001.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "甄姬",
+      "set": "戰鬥姿勢選配",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/battle/zhen_ji__甄姬__battle_0004.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/battle/zhen_ji__甄姬__battle_0004.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "諸葛亮",
+      "set": "戰鬥姿勢選配",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/battle/zhuge_liang__諸葛亮__battle_0004.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/battle/zhuge_liang__諸葛亮__battle_0004.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "鮑三娘",
+      "set": "舊規格半身",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/bust/bao_san_niang__鮑三娘__bust_0001.png",
+      "status": "舊規格候選，待PM判定",
+      "sourcePath": "artwork/general-art-library/bust/bao_san_niang__鮑三娘__bust_0001.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "卞夫人",
+      "set": "舊規格半身",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/bust/bian_fu_ren__卞夫人__bust_0001.png",
+      "status": "舊規格候選，待PM判定",
+      "sourcePath": "artwork/general-art-library/bust/bian_fu_ren__卞夫人__bust_0001.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "蔡氏",
+      "set": "舊規格半身",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/bust/cai_shi__蔡氏__bust_0001.png",
+      "status": "舊規格候選，待PM判定",
+      "sourcePath": "artwork/general-art-library/bust/cai_shi__蔡氏__bust_0001.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "曹憲",
+      "set": "舊規格半身",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/bust/cao_xian__曹憲__bust_0001.png",
+      "status": "舊規格候選，待PM判定",
+      "sourcePath": "artwork/general-art-library/bust/cao_xian__曹憲__bust_0001.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "董白",
+      "set": "舊規格半身",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/bust/dong_bai__董白__bust_0001.png",
+      "status": "舊規格候選，待PM判定",
+      "sourcePath": "artwork/general-art-library/bust/dong_bai__董白__bust_0001.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "樊氏",
+      "set": "舊規格半身",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/bust/fan_shi__樊氏__bust_0001.png",
+      "status": "舊規格候選，待PM判定",
+      "sourcePath": "artwork/general-art-library/bust/fan_shi__樊氏__bust_0001.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "甘氏",
+      "set": "舊規格半身",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/bust/gan_shi__甘氏__bust_0001.png",
+      "status": "舊規格候選，待PM判定",
+      "sourcePath": "artwork/general-art-library/bust/gan_shi__甘氏__bust_0001.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "郭嘉",
+      "set": "舊規格半身",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/bust/guo_jia__郭嘉__bust_0001.png",
+      "status": "舊規格候選，待PM判定",
+      "sourcePath": "artwork/general-art-library/bust/guo_jia__郭嘉__bust_0001.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "郭女王",
+      "set": "舊規格半身",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/bust/guo_nu_wang__郭女王__bust_0001.png",
+      "status": "舊規格候選，待PM判定",
+      "sourcePath": "artwork/general-art-library/bust/guo_nu_wang__郭女王__bust_0001.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "花鬘",
+      "set": "舊規格半身",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/bust/hua_man__花鬘__bust_0004.png",
+      "status": "舊規格候選，待PM判定",
+      "sourcePath": "artwork/general-art-library/bust/hua_man__花鬘__bust_0004.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "糜氏",
+      "set": "舊規格半身",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/bust/mi_shi__糜氏__bust_0001.png",
+      "status": "舊規格候選，待PM判定",
+      "sourcePath": "artwork/general-art-library/bust/mi_shi__糜氏__bust_0001.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "太史慈",
+      "set": "舊規格半身",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/bust/taishi_ci__太史慈__bust_0001.png",
+      "status": "舊規格候選，待PM判定",
+      "sourcePath": "artwork/general-art-library/bust/taishi_ci__太史慈__bust_0001.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "王異",
+      "set": "舊規格半身",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/bust/wang_yi__王異__bust_0001.png",
+      "status": "舊規格候選，待PM判定",
+      "sourcePath": "artwork/general-art-library/bust/wang_yi__王異__bust_0001.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "夏侯令女",
+      "set": "舊規格半身",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/bust/xiahou_ling_nv__夏侯令女__bust_0001.png",
+      "status": "舊規格候選，待PM判定",
+      "sourcePath": "artwork/general-art-library/bust/xiahou_ling_nv__夏侯令女__bust_0001.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "蔡琰",
+      "set": "舊規格半身",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/busts/cai_yan__蔡琰__bust_0004.png",
+      "status": "舊規格候選，待PM判定",
+      "sourcePath": "artwork/general-art-library/busts/cai_yan__蔡琰__bust_0004.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "馬雲騄",
+      "set": "舊規格半身",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/busts/ma_yun_lu__馬雲騄__bust_0004.png",
+      "status": "舊規格候選，待PM判定",
+      "sourcePath": "artwork/general-art-library/busts/ma_yun_lu__馬雲騄__bust_0004.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "王異",
+      "set": "舊規格半身",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/busts/wang_yi__王異__bust_0003.png",
+      "status": "舊規格候選，待PM判定",
+      "sourcePath": "artwork/general-art-library/busts/wang_yi__王異__bust_0003.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "張遼",
+      "set": "舊規格半身",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/busts/zhang_liao__張遼__bust_0002.png",
+      "status": "舊規格候選，待PM判定",
+      "sourcePath": "artwork/general-art-library/busts/zhang_liao__張遼__bust_0002.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "夏侯氏",
+      "set": "舊規格小頭像",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/consolidated-archive/3060-26fbac22f6/xiahou_shi__夏侯氏__small_avatar_0002.png",
+      "status": "舊規格候選，待PM判定",
+      "sourcePath": "artwork/general-art-library/consolidated-archive/3060-26fbac22f6/xiahou_shi__夏侯氏__small_avatar_0002.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "夏侯氏",
+      "set": "戰鬥姿勢選配",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/consolidated-archive/3060-8b99c6448c/xiahou_shi__夏侯氏__battle_0002.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/consolidated-archive/3060-8b99c6448c/xiahou_shi__夏侯氏__battle_0002.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "夏侯氏",
+      "set": "全身立繪（舊庫候選）",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/consolidated-archive/3060-b62a7b554d/xiahou_shi__夏侯氏__standing_0003.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/consolidated-archive/3060-b62a7b554d/xiahou_shi__夏侯氏__standing_0003.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "夏侯氏",
+      "set": "頭像（舊庫候選）",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/consolidated-archive/3060-fe1170edfd/xiahou_shi__夏侯氏__avatar_0003.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/consolidated-archive/3060-fe1170edfd/xiahou_shi__夏侯氏__avatar_0003.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "貂蟬",
+      "set": "頭像（舊庫候選）",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/consolidated-archive/3073-18d4f51f46/diao_chan__貂蟬__avatar_0004.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/consolidated-archive/3073-18d4f51f46/diao_chan__貂蟬__avatar_0004.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "貂蟬",
+      "set": "舊規格半身",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/consolidated-archive/3073-727c2cb0d4/diao_chan__貂蟬__bust_0004.png",
+      "status": "舊規格候選，待PM判定",
+      "sourcePath": "artwork/general-art-library/consolidated-archive/3073-727c2cb0d4/diao_chan__貂蟬__bust_0004.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "貂蟬",
+      "set": "全身立繪（舊庫候選）",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/consolidated-archive/3073-7dd787a4fe/diao_chan__貂蟬__standing_0004.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/consolidated-archive/3073-7dd787a4fe/diao_chan__貂蟬__standing_0004.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "貂蟬",
+      "set": "戰鬥姿勢選配",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/consolidated-archive/3073-8d8e4da241/diao_chan__貂蟬__battle_0005.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/consolidated-archive/3073-8d8e4da241/diao_chan__貂蟬__battle_0005.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "張春華",
+      "set": "舊規格半身",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/consolidated-archive/3494-8a20c652c8/zhang_chun_hua__張春華__bust_0002.png",
+      "status": "舊規格候選，待PM判定",
+      "sourcePath": "artwork/general-art-library/consolidated-archive/3494-8a20c652c8/zhang_chun_hua__張春華__bust_0002.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "董卓",
+      "set": "舊 Q 頭（不作新規格正選）",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/consolidated-archive/3587-521be25490/dong_zhuo_qhead.png",
+      "status": "舊規格候選，待PM判定",
+      "sourcePath": "artwork/general-art-library/consolidated-archive/3587-521be25490/dong_zhuo_qhead.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "孔融",
+      "set": "舊 Q 頭（不作新規格正選）",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/consolidated-archive/3587-65d4970dc2/kong_rong_qhead.png",
+      "status": "舊規格候選，待PM判定",
+      "sourcePath": "artwork/general-art-library/consolidated-archive/3587-65d4970dc2/kong_rong_qhead.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "陶謙",
+      "set": "舊 Q 頭（不作新規格正選）",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/consolidated-archive/3587-82a7b5430b/tao_qian_qhead.png",
+      "status": "舊規格候選，待PM判定",
+      "sourcePath": "artwork/general-art-library/consolidated-archive/3587-82a7b5430b/tao_qian_qhead.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "公孫瓚",
+      "set": "舊 Q 頭（不作新規格正選）",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/consolidated-archive/3587-906cdcfbe3/gong_sun_zan_qhead.png",
+      "status": "舊規格候選，待PM判定",
+      "sourcePath": "artwork/general-art-library/consolidated-archive/3587-906cdcfbe3/gong_sun_zan_qhead.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "孫堅",
+      "set": "舊 Q 頭（不作新規格正選）",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/consolidated-archive/3587-a55019d849/sun_jian_qhead.png",
+      "status": "舊規格候選，待PM判定",
+      "sourcePath": "artwork/general-art-library/consolidated-archive/3587-a55019d849/sun_jian_qhead.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "劉表",
+      "set": "舊 Q 頭（不作新規格正選）",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/consolidated-archive/3587-af82449ed9/liu_biao_qhead.png",
+      "status": "舊規格候選，待PM判定",
+      "sourcePath": "artwork/general-art-library/consolidated-archive/3587-af82449ed9/liu_biao_qhead.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "袁紹",
+      "set": "舊 Q 頭（不作新規格正選）",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/consolidated-archive/3882-433da3a2dd/yuan_shao_qhead.png",
+      "status": "舊規格候選，待PM判定",
+      "sourcePath": "artwork/general-art-library/consolidated-archive/3882-433da3a2dd/yuan_shao_qhead.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "曹操",
+      "set": "舊 Q 頭（不作新規格正選）",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/consolidated-archive/3882-55c07e197f/cao_cao_qhead.png",
+      "status": "舊規格候選，待PM判定",
+      "sourcePath": "artwork/general-art-library/consolidated-archive/3882-55c07e197f/cao_cao_qhead.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "馬騰",
+      "set": "舊 Q 頭（不作新規格正選）",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/consolidated-archive/3882-5b612d1795/ma_teng_qhead.png",
+      "status": "舊規格候選，待PM判定",
+      "sourcePath": "artwork/general-art-library/consolidated-archive/3882-5b612d1795/ma_teng_qhead.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "孟獲",
+      "set": "舊 Q 頭（不作新規格正選）",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/consolidated-archive/3882-67fdd5150f/meng_huo_qhead.png",
+      "status": "舊規格候選，待PM判定",
+      "sourcePath": "artwork/general-art-library/consolidated-archive/3882-67fdd5150f/meng_huo_qhead.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "劉璋",
+      "set": "舊 Q 頭（不作新規格正選）",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/consolidated-archive/3882-909867a399/liu_zhang_qhead.png",
+      "status": "舊規格候選，待PM判定",
+      "sourcePath": "artwork/general-art-library/consolidated-archive/3882-909867a399/liu_zhang_qhead.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "劉備",
+      "set": "舊 Q 頭（不作新規格正選）",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/consolidated-archive/3882-c0a9104fb7/liu_bei_qhead.png",
+      "status": "舊規格候選，待PM判定",
+      "sourcePath": "artwork/general-art-library/consolidated-archive/3882-c0a9104fb7/liu_bei_qhead.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "呂布",
+      "set": "舊 Q 頭（不作新規格正選）",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/consolidated-archive/3882-df82048179/lu_bu_qhead.png",
+      "status": "舊規格候選，待PM判定",
+      "sourcePath": "artwork/general-art-library/consolidated-archive/3882-df82048179/lu_bu_qhead.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "孫權",
+      "set": "舊 Q 頭（不作新規格正選）",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/consolidated-archive/3882-f5e914e852/sun_quan_qhead.png",
+      "status": "舊規格候選，待PM判定",
+      "sourcePath": "artwork/general-art-library/consolidated-archive/3882-f5e914e852/sun_quan_qhead.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "關銀屏",
+      "set": "戰鬥姿勢選配",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/consolidated-archive/4515-0adce267ee/guan_yin_ping__關銀屏__battle_0007.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/consolidated-archive/4515-0adce267ee/guan_yin_ping__關銀屏__battle_0007.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "關銀屏",
+      "set": "全身立繪（舊庫候選）",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/consolidated-archive/4515-4b32ea9e62/guan_yin_ping__關銀屏__standing_0005.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/consolidated-archive/4515-4b32ea9e62/guan_yin_ping__關銀屏__standing_0005.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "關銀屏",
+      "set": "舊規格小頭像",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/consolidated-archive/4515-6b1c140ad8/guan_yin_ping__關銀屏__small_avatar_0005.png",
+      "status": "舊規格候選，待PM判定",
+      "sourcePath": "artwork/general-art-library/consolidated-archive/4515-6b1c140ad8/guan_yin_ping__關銀屏__small_avatar_0005.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "關銀屏",
+      "set": "頭像（舊庫候選）",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/consolidated-archive/4515-73d0066a49/guan_yin_ping__關銀屏__avatar_0005.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/consolidated-archive/4515-73d0066a49/guan_yin_ping__關銀屏__avatar_0005.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "大喬",
+      "set": "頭像（舊庫候選）",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/consolidated-archive/857-4102639bf0/da_qiao_avatar.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/consolidated-archive/857-4102639bf0/da_qiao_avatar.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "大喬",
+      "set": "全身立繪（舊庫候選）",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/consolidated-archive/857-c8dc2c9ee2/da_qiao_portrait.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/consolidated-archive/857-c8dc2c9ee2/da_qiao_portrait.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "董卓",
+      "set": "舊 Q 頭（不作新規格正選）",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/consolidated-archive/no-pr-aa54f2ce73/dong_zhuo_qhead.png",
+      "status": "舊規格候選，待PM判定",
+      "sourcePath": "artwork/general-art-library/consolidated-archive/no-pr-aa54f2ce73/dong_zhuo_qhead.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "孫堅",
+      "set": "舊 Q 頭（不作新規格正選）",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/consolidated-archive/no-pr-abb6b568b8/sun_jian_qhead.png",
+      "status": "舊規格候選，待PM判定",
+      "sourcePath": "artwork/general-art-library/consolidated-archive/no-pr-abb6b568b8/sun_jian_qhead.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "蔡琰",
+      "set": "舊規格小頭像",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/small_avatars/cai_yan__蔡琰__small_avatar_0004.png",
+      "status": "舊規格候選，待PM判定",
+      "sourcePath": "artwork/general-art-library/small_avatars/cai_yan__蔡琰__small_avatar_0004.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "卞夫人",
+      "set": "全身立繪（舊庫候選）",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/standing/bian_fu_ren__卞夫人__standing_0003.png",
+      "status": "舊整併分支候選，待PM審核",
+      "sourcePath": "artwork/general-art-library/standing/bian_fu_ren__卞夫人__standing_0003.png",
+      "sourceBranch": "codex/art-consolidated"
+    },
+    {
+      "character": "卞夫人",
       "set": "頭像",
       "path": "artwork/temp/2026-12-22-pm-art-review/legacy/bian_fu_ren__卞夫人__avatar_legacy_400x400.png",
       "status": "舊規格留存，不作正選"
@@ -1062,6 +1790,48 @@
       "path": "artwork/temp/2026-12-21-zou-shi-four-piece/review_manifest.json",
       "character": "鄒氏",
       "generalId": "zou_shi"
+    }
+  ],
+  "companionMetas": [
+    {
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/consolidated-archive/3587-13d5d075a9/sun_jian_qhead.png.meta",
+      "sourcePath": "artwork/general-art-library/consolidated-archive/3587-13d5d075a9/sun_jian_qhead.png.meta"
+    },
+    {
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/consolidated-archive/3587-24900a9bcc/tao_qian_qhead.png.meta",
+      "sourcePath": "artwork/general-art-library/consolidated-archive/3587-24900a9bcc/tao_qian_qhead.png.meta"
+    },
+    {
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/consolidated-archive/3587-46e4ca0575/dong_zhuo_qhead.png.meta",
+      "sourcePath": "artwork/general-art-library/consolidated-archive/3587-46e4ca0575/dong_zhuo_qhead.png.meta"
+    },
+    {
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/consolidated-archive/3587-8d6c831431/gong_sun_zan_qhead.png.meta",
+      "sourcePath": "artwork/general-art-library/consolidated-archive/3587-8d6c831431/gong_sun_zan_qhead.png.meta"
+    },
+    {
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/consolidated-archive/3587-bacf4b3d42/liu_biao_qhead.png.meta",
+      "sourcePath": "artwork/general-art-library/consolidated-archive/3587-bacf4b3d42/liu_biao_qhead.png.meta"
+    },
+    {
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/consolidated-archive/3587-ca25b49db7/kong_rong_qhead.png.meta",
+      "sourcePath": "artwork/general-art-library/consolidated-archive/3587-ca25b49db7/kong_rong_qhead.png.meta"
+    },
+    {
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/consolidated-archive/857-83b9b6b218/da_qiao_avatar.png.meta",
+      "sourcePath": "artwork/general-art-library/consolidated-archive/857-83b9b6b218/da_qiao_avatar.png.meta"
+    },
+    {
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/consolidated-archive/857-f81559ec1e/da_qiao_portrait.png.meta",
+      "sourcePath": "artwork/general-art-library/consolidated-archive/857-f81559ec1e/da_qiao_portrait.png.meta"
+    },
+    {
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/consolidated-archive/no-pr-361a542324/sun_jian_qhead.png.meta",
+      "sourcePath": "artwork/general-art-library/consolidated-archive/no-pr-361a542324/sun_jian_qhead.png.meta"
+    },
+    {
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy-library/consolidated-archive/no-pr-c02d79dba4/dong_zhuo_qhead.png.meta",
+      "sourcePath": "artwork/general-art-library/consolidated-archive/no-pr-c02d79dba4/dong_zhuo_qhead.png.meta"
     }
   ]
 }
