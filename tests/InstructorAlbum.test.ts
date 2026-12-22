@@ -99,7 +99,18 @@ export function createInstructorAlbumSuite(): TestSuite {
         const cards = buildAlbumCards(DATA, SOURCE({ ICARD_ZHAO_YUN_MENTOR: 1, ICARD_ZHUGE_LIANG_MENTOR: 0 }));
         assert.equals(2, albumProgress(cards).owned);
         assert.equals(2, filterAlbumCards(cards, { ...ALBUM_NO_FILTER, owned: 'have' }).length);
-        assert.equals(TOTAL - 2, filterAlbumCards(cards, { ...ALBUM_NO_FILTER, owned: 'none' }).length);
+        // 持有未知的卡（紅顏池）：已有／未有都不含，只在不篩或稀有度、五維篩選時出現
+        const mixed = buildAlbumCards(DATA, {
+            ownership: (id) => (id === 'ICARD_DA_QIAO_HEROINE' ? { owned: false, star: 0, known: false } : { owned: false, star: 0, known: true }),
+            shards: () => null,
+        });
+        const u = mixed.find((c) => c.cardId === 'ICARD_DA_QIAO_HEROINE')!;
+        assert.equals(false, u.known);
+        assert.isTrue(!filterAlbumCards(mixed, { ...ALBUM_NO_FILTER, owned: 'none' }).some((c) => c.cardId === u.cardId));
+        assert.isTrue(!filterAlbumCards(mixed, { ...ALBUM_NO_FILTER, owned: 'have' }).some((c) => c.cardId === u.cardId));
+        assert.equals(mixed.length, filterAlbumCards(mixed, ALBUM_NO_FILTER).length);
+        assert.isTrue(filterAlbumCards(mixed, { ...ALBUM_NO_FILTER, rarity: u.rarity }).some((c) => c.cardId === u.cardId));
+        assert.isTrue(filterAlbumCards(mixed, { ...ALBUM_NO_FILTER, dim: u.dims[0] }).some((c) => c.cardId === u.cardId));
         const ssr = filterAlbumCards(cards, { ...ALBUM_NO_FILTER, rarity: 'SSR' });
         assert.isTrue(ssr.length > 0 && ssr.every((c) => c.rarity === 'SSR'));
         const int = filterAlbumCards(cards, { ...ALBUM_NO_FILTER, dim: 'int' });
