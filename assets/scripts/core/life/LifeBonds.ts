@@ -186,7 +186,7 @@ export function normalizeLifeBonds(raw: unknown): LifeBond[] {
         if (byPair.get(key)?.kind === 'married') continue;
         byPair.set(key, { a, b, kind: item.kind, seasonIndex: item.seasonIndex });
     }
-    return [...byPair.values()];
+    return Array.from(byPair.values());
 }
 
 /** 讀檔整理：childId 重複只留第一筆 */
@@ -197,5 +197,5 @@ export function normalizeLifeChildren(raw: unknown): LifeChild[] {
         if (!item || !isId(item.parentA) || !isId(item.parentB) || !isId(item.childId) || !isSeason(item.seasonIndex)) continue;
         if (!byId.has(item.childId)) byId.set(item.childId, { parentA: item.parentA, parentB: item.parentB, childId: item.childId, seasonIndex: item.seasonIndex });
     }
-    return [...byId.values()];
+    return Array.from(byId.values());
 }
