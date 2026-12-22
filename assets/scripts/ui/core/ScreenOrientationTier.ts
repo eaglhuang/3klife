@@ -32,7 +32,7 @@ export function findLandscapeOnlyHost(activeHostNames: readonly string[], orient
 }
 
 /** 大廳殿在最上層、沒有子畫面或彈窗時 Canvas 上會啟用的常駐節點；其餘啟用中的宿主都代表「玩家正看著別的東西」 */
-const HALL_IDLE_HOSTS: ReadonlySet<string> = new Set(['Camera', 'SubLabel', 'Background', 'TreasuryStatusWidget', 'HonorWallEntry', '__ui-backdrop', 'LobbyMainHost', 'SeasonHudHost', 'CityHubHost', 'DeckSelectHost', 'LeadSelectHost', 'LobbyHallHost', 'StreetEntryButton', 'LobbyRankingEntryButton', 'Year1GoalsHost', 'LordInteractionHost', 'ToastContainer', 'RotateToLandscapeHost', 'PortraitMenuHost']);
+const HALL_IDLE_HOSTS: ReadonlySet<string> = new Set(['Camera', 'SubLabel', 'Background', 'TreasuryStatusWidget', 'HonorWallEntry', '__ui-backdrop', 'LobbyMainHost', 'SeasonHudHost', 'CityHubHost', 'DeckSelectHost', 'LeadSelectHost', 'LobbyHallHost', 'StreetEntryButton', 'LobbyRankingEntryButton', 'BtnMindMailbox', 'Year1GoalsHost', 'LordInteractionHost', 'ToastContainer', 'RotateToLandscapeHost', 'PortraitMenuHost']);
 
 /** 啟用中的宿主是否全是殿內常駐節點（此時方向改變直接重載大廳不會丟東西） */
 export function isHallIdle(activeHostNames: readonly string[]): boolean {
