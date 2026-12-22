@@ -1,13 +1,127 @@
 /** FigureStory — 店內劇情模式版面（PROG-2-12766） */
 import { assert, TestSuite } from './TestRunner';
-import { checkUxScreen, UX_TEST_SIZES } from './coreux/uxScreenCheck';
-import { figureStoryScreen, storyFreeRect, storyPeopleShown, type FigureStoryView } from '../assets/scripts/ui/coreux/FigureStoryLayout';
+import { checkUxScreen, UX_TEST_SIZES, type UxTestSize } from './coreux/uxScreenCheck';
+import { figureStoryScreen, storyFreeRect, storyPeopleShown, type FigureStoryPerson, type FigureStoryView } from '../assets/scripts/ui/coreux/FigureStoryLayout';
+import { UX_LINE, UX_MIN, type UxItem, type UxRect } from '../assets/scripts/ui/coreux/UxDraw';
 
-const people = ['典韋', '甘寧', '張飛', '張郃', '夏侯惇之少主', '曹操', '步練師'].map((name, i) => ({ id: `p${i}`, headId: 'zhang-fei', name }));
+const NAMES = ['典韋', '甘寧', '張飛', '張郃', '夏侯惇之少主', '曹操', '步練師', '周瑜'];
+const people = NAMES.slice(0, 7).map((name, i) => ({ id: `p${i}`, headId: 'zhang-fei', name }));
+const castOf = (n: number): FigureStoryPerson[] => Array.from({ length: n }, (_, i) => ({ id: `p${i}`, headId: 'zhang-fei', name: NAMES[i % NAMES.length] }));
 const view = (over: Partial<FigureStoryView> = {}): FigureStoryView => ({
     bg: 'life/scenes/mkt_smithy', shopName: '鐵匠鋪', people, speakerId: 'p6',
     line: '這爐火燒得正旺，大哥的長矛還差一道淬火，誰來搭把手？', actions: ['做事', '搭話'], leaveLabel: '離開', ...over,
 });
+
+/** 額外的螢幕：含安全區的 768x1024、1024x768 */
+const STORY_SIZES: readonly UxTestSize[] = [
+    ...UX_TEST_SIZES,
+    { w: 768, h: 1024, insets: { left: 0, right: 0, top: 24, bottom: 20 } },
+    { w: 1024, h: 768, insets: { left: 24, right: 24, top: 0, bottom: 0 } },
+];
+
+type Btn = Extract<UxItem, { k: 'button' }>;
+type Txt = Extract<UxItem, { k: 'text' }>;
+type Box = Extract<UxItem, { k: 'box' }>;
+
+const hit = (a: UxRect, b: UxRect): boolean =>
+    Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 0.5 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 0.5;
+const inside = (r: UxRect, s: UxRect): boolean =>
+    r.x >= s.x - 0.5 && r.y >= s.y - 0.5 && r.x + r.w <= s.x + s.w + 0.5 && r.y + r.h <= s.y + s.h + 0.5;
+
+/** 一張劇情畫面的全部檢查；回傳錯誤訊息（空陣列代表通過） */
+function storyErrors(size: UxTestSize, v: FigureStoryView): string[] {
+    const { frame: f, items } = figureStoryScreen(size.w, size.h, v, size.insets);
+    const at = `${size.w}x${size.h}${size.insets ? '(瀏海)' : ''} n=${v.people.length} 說話=${v.speakerId} 動作=${v.actions.length} 小字=${!!v.note}`;
+    const errs = checkUxScreen(size, f, items).map((e) => `${at} ${e}`);
+    const safe = f.safe;
+    const tiles = items.filter((d): d is Btn => d.k === 'button' && d.name.startsWith('BtnStoryWho'));
+    const arrows = items.filter((d): d is Btn => d.k === 'button' && (d.name === 'BtnStoryPrev' || d.name === 'BtnStoryNext'));
+    const actions = items.filter((d): d is Btn => d.k === 'button' && (d.name.startsWith('BtnStoryAction') || d.name === 'BtnStoryLeave'));
+    const heads = items.filter((d) => d.k === 'head');
+    const texts = items.filter((d): d is Txt => d.k === 'text');
+    const tag = items.find((d): d is Box => d.k === 'box' && d.style === 'tag');
+    const panel = items.find((d): d is Box => d.k === 'box' && d.style === 'panel');
+    const line = texts.find((d) => d.text === v.line);
+    const tagText = texts.find((d) => d.color === 'hi' && d.align === 'center');
+    // 小字：名牌右邊的一行，cream、靠左、不換行
+    const note = v.note ? texts.find((d) => d.color === 'cream' && !d.wrap && d.align === 'right') : undefined;
+    if (!tag || !panel || !line || !tagText) return [...errs, `${at} 缺少名牌、對話框或台詞`];
+    const n = v.people.length;
+    const headH = f.portrait ? 58 : 88;
+
+    // 人數與箭頭：4 位以內全部顯示；超過就 3 位加兩顆箭頭
+    if (n <= 4) {
+        if (tiles.length !== n || arrows.length !== 0) errs.push(`${at} 4 位以內應全顯示且無箭頭：${tiles.length}`);
+    } else if (tiles.length !== 3 || arrows.length !== 2) errs.push(`${at} 超過 4 位應顯示 3 位加箭頭：${tiles.length}/${arrows.length}`);
+
+    // 說話的人一定看得到、且較大
+    const speakerTile = tiles.find((t) => t.style === 'rowOn' && t.action === `who:${v.speakerId}`);
+    if (!speakerTile) errs.push(`${at} 說話的人不在頭像欄`);
+    else for (const t of tiles) if (t !== speakerTile && !(speakerTile.w > t.w)) errs.push(`${at} 說話的人沒有較大`);
+
+    // 頭像：方形、點擊尺寸 ≥ 44 css px、在某個頭像格內
+    for (const hd of heads) {
+        if (hd.k !== 'head') continue;
+        if (Math.min(hd.w, hd.h) * f.scale < 44 - 0.05) errs.push(`${at} 頭像太小 ${(Math.min(hd.w, hd.h) * f.scale).toFixed(1)}`);
+        if (!inside(hd, safe)) errs.push(`${at} 頭像出界`);
+        if (!tiles.some((t) => inside(hd, t))) errs.push(`${at} 頭像不在頭像格內`);
+    }
+
+    // 箭頭：指向說話者的上一位或下一位（頭尾循環）
+    if (arrows.length) {
+        const i = v.people.findIndex((q) => q.id === v.speakerId);
+        const prev = arrows.find((d) => d.name === 'BtnStoryPrev');
+        const next = arrows.find((d) => d.name === 'BtnStoryNext');
+        if (prev?.action !== `who:${v.people[(i - 1 + n) % n]?.id}`) errs.push(`${at} 上一位箭頭錯`);
+        if (next?.action !== `who:${v.people[(i + 1) % n]?.id}`) errs.push(`${at} 下一位箭頭錯`);
+    }
+
+    // 頭像格、箭頭：在安全區內、不蓋到頂列、名牌、台詞、小字、對話框
+    for (const t of [...tiles, ...arrows]) {
+        if (!inside(t, safe)) errs.push(`${at} 頭像格出界：${t.name}`);
+        if (t.y < safe.y + headH - 0.5) errs.push(`${at} 頭像格蓋到頂列：${t.name}`);
+        if (hit(t, panel) || hit(t, tag) || hit(t, line) || (note && hit(t, note))) errs.push(`${at} 頭像格互相蓋到：${t.name}`);
+    }
+    // 按鈕：在對話框內，不蓋到名牌與台詞；點擊尺寸由 checkUxScreen 檢查
+    for (const a of actions) {
+        if (!inside(a, panel)) errs.push(`${at} 按鈕不在對話框內：${a.name}`);
+        if (hit(a, tag) || hit(a, line) || (note && hit(a, note))) errs.push(`${at} 按鈕蓋到名牌或台詞：${a.name}`);
+    }
+    // 台詞：在對話框內、不被名牌與小字蓋到，且至少放得下兩行
+    if (!inside(line, panel)) errs.push(`${at} 台詞出界`);
+    if (hit(line, tag) || (note && hit(line, note))) errs.push(`${at} 台詞被名牌或小字蓋到`);
+    const btnTop = Math.min(...actions.map((a) => a.y));
+    if (btnTop - 6 - line.y < 2 * (f.portrait ? UX_MIN.portrait.font : UX_MIN.landscape.font) * UX_LINE - 1) errs.push(`${at} 台詞區放不下兩行`);
+    // 名牌文字在名牌內；小字在安全區內、不蓋到頭像
+    if (!inside(tagText, tag)) errs.push(`${at} 名牌字出框`);
+    if (note) {
+        if (!inside(note, safe)) errs.push(`${at} 小字出界`);
+        if (hit(note, tag)) errs.push(`${at} 小字蓋到名牌`);
+        if (tiles.some((t) => hit(t, note))) errs.push(`${at} 小字蓋到頭像`);
+    }
+    if (!inside(panel, safe) || !inside(tag, safe)) errs.push(`${at} 對話框或名牌出界`);
+    // 名牌是橫長條：寬至少 3 倍高
+    if (tag.w < 3 * tag.h) errs.push(`${at} 名牌不夠扁：${tag.w}x${tag.h}`);
+    // 小字在對話框裡面：不壓上邊線、不蓋名牌
+    if (note && note.y < panel.y + 1) errs.push(`${at} 小字壓到對話框上邊線`);
+    if (note && hit(note, tag)) errs.push(`${at} 小字蓋到名牌`);
+
+    // 箭頭能走到每一位：一直按下一位，要走遍全部人
+    if (arrows.length) {
+        const seen = new Set<number>();
+        let cur = 0;
+        for (let k = 0; k < n; k++) {
+            seen.add(cur);
+            const next = figureStoryScreen(size.w, size.h, { ...v, speakerId: `p${cur}` }, size.insets).items
+                .find((d): d is Btn => d.k === 'button' && d.name === 'BtnStoryNext');
+            const id = next?.action.slice('who:'.length) ?? '';
+            cur = v.people.findIndex((q) => q.id === id);
+            if (cur < 0) { errs.push(`${at} 下一位箭頭指向不存在的人`); break; }
+        }
+        if (seen.size !== n) errs.push(`${at} 箭頭走不到每一位：${seen.size}/${n}`);
+    }
+    return errs;
+}
 
 export function createFigureStorySuite(): TestSuite {
     const suite = new TestSuite('FigureStory（店內劇情模式）');
@@ -21,6 +135,16 @@ export function createFigureStorySuite(): TestSuite {
             for (const t of tiles) assert.isTrue(t.x + t.w <= panel.x || t.y + t.h <= panel.y, `${s.w}x${s.h} 頭像被對話框蓋到`);
             assert.isTrue(tiles.some((t) => t.k === 'button' && t.action === 'who:p6' && t.style === 'rowOn'), '說話的人一定在頭像欄');
         }
+    });
+    suite.test('1～8 人、每人輪流說話、1～3 個動作、有無小字：版面與箭頭都成立', () => {
+        const errs: string[] = [];
+        for (const s of STORY_SIZES) for (let n = 1; n <= 8; n++) for (let a = 1; a <= 3; a++) for (const note of [undefined, '交情 3 ／ 可提親']) {
+            const actions = ['做事', '搭話', '送禮'].slice(0, a);
+            for (let sp = 0; sp < n; sp++) {
+                errs.push(...storyErrors(s, view({ people: castOf(n), speakerId: `p${sp}`, actions, note })));
+            }
+        }
+        assert.equals('', errs.slice(0, 5).join(' | '));
     });
     suite.test('背景比店舖頁暗', () => {
         const bg = figureStoryScreen(844, 390, view()).items.find((d) => d.k === 'image');
@@ -52,9 +176,52 @@ export function createFigureStorySuite(): TestSuite {
             for (const o of others) assert.isTrue(!hit(r, o), `${s.w}x${s.h} 空處蓋到 ${o.k}`);
         }
     });
-    suite.test('放不下時保留說話的人，其餘照原順序', () => {
-        assert.equals('p0,p1,p6', storyPeopleShown(people, 'p6', 3).map((q) => q.id).join(','));
+    suite.test('放不下時保留說話的人，取連續視窗（說話的人在第二位）', () => {
+        // 舊版：保留說話的人、其餘照原順序；新版：連續三位，說話的人一定在內
+        assert.equals('p4,p5,p6', storyPeopleShown(people, 'p6', 3).map((q) => q.id).join(','));
         assert.equals('p0,p1,p2', storyPeopleShown(people, 'p1', 3).map((q) => q.id).join(','));
+    });
+    suite.test('版面位置：標題列與對話框各一個、名牌不用 panel、箭頭與頭像對齊、標題列與頭像之間留白', () => {
+        const errs: string[] = [];
+        for (const s of STORY_SIZES) for (const n of [3, 4, 6, 8]) {
+            const v = view({ people: castOf(n), speakerId: `p${Math.floor(n / 2)}`, note: '交情 3' });
+            const { frame: f, items } = figureStoryScreen(s.w, s.h, v, s.insets);
+            const at = `${s.w}x${s.h}${f.portrait ? '直' : '橫'} n=${n}`;
+            const boxes = items.filter((d): d is Box => d.k === 'box');
+            const count = (st: string): number => boxes.filter((d) => d.style === st).length;
+            if (count('header') !== 1) errs.push(`${at} 標題列數量 ${count('header')}`);
+            if (count('panel') !== 1) errs.push(`${at} 對話框數量 ${count('panel')}`);
+            if (count('tag') !== 1) errs.push(`${at} 名牌數量 ${count('tag')}`);
+            const hdr = boxes.find((d) => d.style === 'header');
+            const panel = boxes.find((d) => d.style === 'panel');
+            if (!hdr || !panel) { errs.push(`${at} 缺標題列或對話框`); continue; }
+            const tiles = items.filter((d): d is Btn => d.k === 'button' && d.name.startsWith('BtnStoryWho'));
+            const arrows = items.filter((d): d is Btn => d.k === 'button' && (d.name === 'BtnStoryPrev' || d.name === 'BtnStoryNext'));
+            for (const b of [...tiles, ...arrows]) if (!b.action.startsWith('who:')) errs.push(`${at} action 不是 who: ${b.name}`);
+            if (arrows.length) {
+                if (f.portrait) {
+                    const top = Math.min(...tiles.map((t) => t.y));
+                    const bottom = Math.max(...tiles.map((t) => t.y + t.h));
+                    for (const a of arrows) if (a.y < top - 0.5 || a.y + a.h > bottom + 0.5) errs.push(`${at} 直式箭頭不在頭像列上下緣內`);
+                } else {
+                    const left = Math.min(...tiles.map((t) => t.x));
+                    const right = Math.max(...tiles.map((t) => t.x + t.w));
+                    for (const a of arrows) if (a.x < left - 0.5 || a.x + a.w > right + 0.5) errs.push(`${at} 橫式箭頭不在頭像欄內`);
+                }
+            }
+            // 留白區：直式＝標題列底到最高頭像上緣；橫式＝頭像欄右邊、標題列底以下、對話框上緣往上 40 以上
+            const hb = hdr.y + hdr.h;
+            const col = [...tiles, ...arrows];
+            const zone: UxRect = f.portrait
+                ? { x: f.safe.x, y: hb, w: f.safe.w, h: Math.min(...tiles.map((t) => t.y)) - hb }
+                : { x: Math.max(...col.map((t) => t.x + t.w)), y: hb, w: f.safe.x + f.safe.w - Math.max(...col.map((t) => t.x + t.w)), h: panel.y - 40 - hb };
+            if (zone.w <= 0 || zone.h <= 0) { errs.push(`${at} 留白區不存在`); continue; }
+            for (const d of items) {
+                if (d.k === 'image' || (d.k === 'box' && (d.style === 'cover' || d.style === 'header'))) continue;
+                if (hit(d, zone)) errs.push(`${at} 留白區有元件 ${d.k}`);
+            }
+        }
+        assert.equals('', errs.slice(0, 5).join(' | '));
     });
     return suite;
 }

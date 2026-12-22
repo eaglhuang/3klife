@@ -1,9 +1,11 @@
 // @spec-source → 生活圈美術方案-1220 方案 A 劇情模式；PROG-2-12766
 /**
- * FigureStoryLayout — 店內劇情模式（純 TS）：店景變暗、左側大頭照一排（說話的人亮框，點別人就換人說）、
- * 下方對話框（名牌、一句話、選項鈕）。直橫屏同一個結構。字串由呼叫端備好（已翻譯）。
+ * FigureStoryLayout — 店內劇情模式（純 TS）：店景變暗；說話的人頭像放大（其他人一般大小），名字在照片下方。
+ * 對話框左上有名牌（壓在框上緣），名牌右邊可放一行小字（交情數字與提示）。
+ * 橫式：頭像直排在左、對話框在右下、按鈕橫排一列。直式：對話框占下半、頭像橫排在名牌正上方並置中、按鈕直排。
+ * 一次最多顯示 4 位；超過時顯示 3 位加兩顆箭頭（直式 ◀▶、橫式 ▲▼）。字串由呼叫端備好（已翻譯）。
  */
-import { UX_MIN, uxFitText, uxFrame, uxTextWidth, type UxBox, type UxButton, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
+import { UX_LINE, UX_MIN, uxFitText, uxFrame, uxTextWidth, type UxBox, type UxButton, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
 
 export interface FigureStoryPerson { readonly id: string; readonly headId: string; readonly name: string }
 
@@ -14,20 +16,51 @@ export interface FigureStoryView {
     people: readonly FigureStoryPerson[];
     speakerId: string;
     line: string;
-    /** 選項（不含離開），最多三個；超過兩個時放不下一列就改兩列 */
+    /** 選項（不含離開），最多三個；離開另外算一顆 */
     actions: readonly string[];
     leaveLabel: string;
-    /** 名牌同一列靠右的小字（例如交情數字與提示）；沒給就不畫 */
+    /** 名牌右邊的小字（交情數字與提示）；沒給就不畫 */
     note?: string;
 }
 
-/** 頭像欄放不下時挑誰：保持原順序，但說話的人一定在裡面 */
+/** 同時最多顯示幾位；超過就顯示 CAST_MAX-1 位加兩顆箭頭 */
+export const STORY_CAST_MAX = 4;
+/** 說話的人頭像放大倍率 */
+const SPEAKER_SCALE = 1.35;
+
+/** 頭像欄要顯示的連續視窗：一定包含說話的人；人數超過 max 時從說話的人左邊一位開始 */
 export function storyPeopleShown(people: readonly FigureStoryPerson[], speakerId: string, max: number): FigureStoryPerson[] {
-    const head = people.slice(0, Math.max(1, max));
-    const speaker = people.find((q) => q.id === speakerId);
-    if (speaker && head.indexOf(speaker) < 0) head[head.length - 1] = speaker;
-    return head;
+    const n = people.length;
+    if (n === 0) return [];
+    const cap = Math.max(1, Math.min(max, n));
+    const at = Math.max(0, people.findIndex((q) => q.id === speakerId));
+    const start = Math.max(0, Math.min(n - cap, cap > 1 ? at - 1 : at));
+    return people.slice(start, start + cap);
 }
+
+interface CastPlan { readonly count: number; readonly arrows: boolean }
+
+/** 先試 4 位不加箭頭；放不下或超過 4 位就改用箭頭，人數從多到少試 */
+function planCast(n: number, fits: (count: number, arrows: boolean) => boolean): CastPlan {
+    if (n <= STORY_CAST_MAX && fits(n, false)) return { count: n, arrows: false };
+    for (let v = Math.min(STORY_CAST_MAX - 1, n - 1); v >= 1; v--) if (fits(v, true)) return { count: v, arrows: true };
+    return { count: 1, arrows: n > 1 };
+}
+
+/** 單行字：從 cap 往下縮到 min；仍放不下就截掉尾巴加「…」 */
+function fitOneLine(text: string, width: number, cap: number, min: number): { size: number; text: string } {
+    for (let s = cap; s >= min; s--) if (uxTextWidth(text, s) <= width) return { size: s, text };
+    const chars = Array.from(text);
+    let t = '…';
+    for (let k = chars.length - 1; k > 0; k--) {
+        t = chars.slice(0, k).join('') + '…';
+        if (uxTextWidth(t, min) <= width) break;
+    }
+    return { size: min, text: t };
+}
+
+type StoryBtn = { name: string; action: string; style: 'gold' | 'dark'; label: string };
+type Slot = { w: number; h: number; arrow?: 'prev' | 'next'; who?: FigureStoryPerson; idx: number; speaker: boolean };
 
 export function figureStoryScreen(width: number, height: number, view: FigureStoryView, insets?: UxInsets): { frame: UxFrame; items: UxItem[] } {
     const f = uxFrame(width, height, insets);
@@ -35,8 +68,74 @@ export function figureStoryScreen(width: number, height: number, view: FigureSto
     const { x, y, w, h } = f.safe;
     const bottom = y + h;
     const min = p ? UX_MIN.portrait.font : UX_MIN.landscape.font;
-    const gap = p ? 8 : 12;
-    const headH = p ? 58 : 100;
+    const gap = p ? 6 : 8;
+    const headH = p ? 58 : 88;
+    // 頭像是方形，邊長與按鈕的最小點擊尺寸相同（換算後 ≥ 44 css px）
+    const tileW = p ? 72 : UX_MIN.landscape.tap;
+    const nameH = p ? 18 : 30;
+    const tileH = tileW + nameH;
+    const arrowTap = p ? UX_MIN.portrait.tap : UX_MIN.landscape.tap;
+    const speakerW = tileW * SPEAKER_SCALE;
+    const speakerH = tileH * SPEAKER_SCALE;
+    const colTop = y + headH + 12;
+    // 名牌：橫長條，壓在對話框上緣，一半在框外
+    const tagW = p ? 130 : 260;
+    const tagH = p ? 32 : 60;
+    const pad = p ? 14 : 24;
+    const btnH = p ? UX_MIN.portrait.tap : 110;
+    const btnGap = p ? 8 : 12;
+    const lineSize = p ? 17 : 34;
+    const nButtons = view.actions.length + 1;
+    const stackH = p ? nButtons * btnH + (nButtons - 1) * btnGap : btnH;
+    // 直式對話框最少要放得下兩行台詞；放不下就往上長高
+    const needH = tagH / 2 + 10 + Math.ceil(2 * lineSize * UX_LINE) + 6 + stackH + 12;
+    const boxBottom = bottom - 14;
+    const boxTop = p ? Math.min(y + Math.floor(h / 2), boxBottom - needH) : boxBottom - 330;
+    const box: UxRect = p
+        ? { x: x + 12, y: boxTop, w: w - 24, h: boxBottom - boxTop }
+        : { x: x + 12 + speakerW + 20, y: boxTop, w: w - 24 - speakerW - 20, h: 330 };
+    const tag: UxRect = { x: box.x + (p ? 12 : 24), y: box.y - tagH / 2, w: tagW, h: tagH };
+
+    const fits = (count: number, arrows: boolean): boolean => {
+        const items = count + (arrows ? 2 : 0);
+        const tiles = (count - 1) * (p ? tileW : tileH) + (p ? speakerW : speakerH);
+        const along = tiles + (arrows ? 2 * arrowTap : 0) + (items - 1) * gap;
+        return p ? along <= w - 24 : along <= bottom - 10 - colTop;
+    };
+    const plan = planCast(view.people.length, fits);
+    const shown = storyPeopleShown(view.people, view.speakerId, plan.count);
+    const n = view.people.length;
+    const at = Math.max(0, view.people.findIndex((q) => q.id === view.speakerId));
+    const prevId = view.people[(at - 1 + n) % n]?.id ?? view.speakerId;
+    const nextId = view.people[(at + 1) % n]?.id ?? view.speakerId;
+
+    const slots: Slot[] = [];
+    const arrowW = p ? arrowTap : speakerW;
+    if (plan.arrows) slots.push({ w: arrowW, h: arrowTap, arrow: 'prev', idx: -1, speaker: false });
+    shown.forEach((q, i) => {
+        const sp = q.id === view.speakerId;
+        slots.push({ w: sp ? speakerW : tileW, h: sp ? speakerH : tileH, who: q, idx: i, speaker: sp });
+    });
+    if (plan.arrows) slots.push({ w: arrowW, h: arrowTap, arrow: 'next', idx: -1, speaker: false });
+
+    // 頭像與名牌的位置：直式橫排、底邊貼齊名牌上方並置中；橫式直排、靠左對齊
+    const placed: { s: Slot; x: number; y: number }[] = [];
+    if (p) {
+        const rowBottom = tag.y - 8;
+        const total = slots.reduce((a, s) => a + s.w, 0) + gap * (slots.length - 1);
+        let cx = x + (w - total) / 2;
+        for (const s of slots) {
+            placed.push({ s, x: cx, y: s.arrow ? rowBottom - speakerH / 2 - arrowTap / 2 : rowBottom - s.h });
+            cx += s.w + gap;
+        }
+    } else {
+        let cy = colTop;
+        for (const s of slots) {
+            placed.push({ s, x: x + 12 + (speakerW - s.w) / 2, y: cy });
+            cy += s.h + gap;
+        }
+    }
+
     const out: UxItem[] = [
         { k: 'box', style: 'cover', x: 0, y: 0, w: f.w, h: f.h },
         { k: 'image', path: view.bg, bright: 0.45, x: 0, y: 0, w: f.w, h: f.h },
@@ -44,55 +143,60 @@ export function figureStoryScreen(width: number, height: number, view: FigureSto
         { k: 'text', text: view.shopName, size: p ? 20 : 36, bold: true, color: 'hi', x: x + 14, y: y + 8, w: w - 28, h: headH - 16 },
     ];
 
-    const tileW = p ? 84 : 150;
-    const nameH = p ? 20 : 40;
-    const tileH = tileW + nameH - (p ? 6 : 14);
-    const btnH = p ? 50 : 110;
-    const pad = p ? 14 : 24;
-    const nameRow = p ? 26 : 50;
-    const size = p ? 17 : 32;
-    // 選項鈕：一列放得下就一列（和原來一樣）；四顆放不下字時排成兩列，對話框加高一顆鈕的高度
-    const labels = [...view.actions, view.leaveLabel];
-    const n = labels.length;
-    const boxW = p ? w - 24 : w - 24 - tileW - 20;
-    const oneRowW = (boxW - pad * 2 - gap * (n - 1)) / n;
-    const rows = n > 3 && !labels.every((l) => uxTextWidth(l, size) <= oneRowW - (p ? 12 : 28)) ? 2 : 1;
-    const cols = rows === 2 ? Math.ceil(n / 2) : n;
-    const btnsH = rows * btnH + (rows - 1) * gap;
-    const boxH = (p ? 196 : 330) + (rows === 2 ? btnH + gap : 0);
-    // 橫屏頭像欄在對話框左邊、直排到底；直屏對話框占整寬，頭像欄排在它上面
-    const box = p ? { x: x + 12, y: bottom - 14 - boxH, w: boxW } : { x: x + 12 + tileW + 20, y: bottom - 14 - boxH, w: boxW };
-    const colTop = y + headH + gap;
-    const colBottom = p ? box.y - 30 : bottom - 14;
-    const max = Math.max(1, Math.floor((colBottom - colTop + gap) / (tileH + gap)));
-    storyPeopleShown(view.people, view.speakerId, max).forEach((q, i) => {
-        const ty = colTop + i * (tileH + gap);
-        const pad = p ? 5 : 8;
-        const side = tileH - nameH - pad * 2;
-        out.push({ k: 'button', name: `BtnStoryWho${i}`, action: `who:${q.id}`, style: q.id === view.speakerId ? 'rowOn' : 'row', x: x + 12, y: ty, w: tileW, h: tileH });
-        out.push({ k: 'head', id: q.headId, square: true, x: x + 12 + (tileW - side) / 2, y: ty + pad, w: side, h: side });
-        const fit = Math.min(p ? 14 : 30, Math.max(min, Math.floor((tileW - 8) / Math.max(1, Array.from(q.name).length))));
-        const chars = Array.from(q.name);
-        const room = Math.floor((tileW - 8) / fit);
-        out.push({ k: 'text', text: chars.length > room ? chars.slice(0, room).join('') : q.name, size: fit, color: 'cream', align: 'center', valign: 'middle', x: x + 16, y: ty + tileH - nameH, w: tileW - 8, h: nameH - 2 });
-    });
+    for (const { s, x: sx, y: sy } of placed) {
+        if (s.arrow) {
+            const prev = s.arrow === 'prev';
+            const name = prev ? 'BtnStoryPrev' : 'BtnStoryNext';
+            const action = `who:${prev ? prevId : nextId}`;
+            // 直式照 repo coreux 翻頁鈕的寫法（icon left/right）；橫式無左右圖示，用 ▲▼ 字
+            out.push(p
+                ? { k: 'button', name, action, style: 'dark', icon: prev ? 'left' : 'right', x: sx, y: sy, w: s.w, h: s.h }
+                : { k: 'button', name, action, style: 'dark', label: prev ? '▲' : '▼', size: 36, x: sx, y: sy, w: s.w, h: s.h });
+            continue;
+        }
+        const q = s.who;
+        if (!q) continue;
+        out.push({ k: 'button', name: `BtnStoryWho${s.idx}`, action: `who:${q.id}`, style: s.speaker ? 'rowOn' : 'row', x: sx, y: sy, w: s.w, h: s.h });
+        out.push({ k: 'head', id: q.headId, square: true, x: sx, y: sy, w: s.w, h: s.w });
+        const cap = (p ? 14 : 30) * (s.speaker ? SPEAKER_SCALE : 1);
+        const tw = s.w - 4;
+        const nm = fitOneLine(q.name, tw, cap, min);
+        out.push({ k: 'text', text: nm.text, size: nm.size, color: 'cream', align: 'center', valign: 'middle', x: sx + 2, y: sy + s.w, w: tw, h: s.h - s.w });
+    }
 
     const speaker = view.people.find((q) => q.id === view.speakerId);
-    const noteSize = p ? 15 : UX_MIN.landscape.font;
-    const noteW = view.note ? Math.min(box.w - pad * 2, uxTextWidth(view.note, noteSize) + 8) : 0;
-    out.push({ k: 'box', style: 'panel', x: box.x, y: box.y, w: box.w, h: boxH });
-    out.push({ k: 'text', text: speaker?.name ?? '', size: p ? 17 : 36, bold: true, color: 'hi', x: box.x + pad, y: box.y + pad * 0.6, w: box.w - pad * 2 - noteW, h: nameRow });
-    if (view.note) out.push({ k: 'text', text: view.note, size: noteSize, color: 'cream', align: 'right', x: box.x + box.w - pad - noteW, y: box.y + pad * 0.6, w: noteW, h: nameRow });
-    const lineY = box.y + pad * 0.6 + nameRow + 4;
-    const btnY = box.y + boxH - pad * 0.7 - btnsH;
-    const fit = uxFitText(view.line, box.w - pad * 2, btnY - lineY - 4, p ? 17 : 34, min);
-    out.push({ k: 'text', text: view.line, size: fit.size, color: 'cream', wrap: true, x: box.x + pad, y: lineY, w: box.w - pad * 2, h: fit.height });
-    const bw = (box.w - pad * 2 - gap * (cols - 1)) / cols;
-    const cell = (i: number): { x: number; y: number; w: number; h: number } => ({ x: box.x + pad + (i % cols) * (bw + gap), y: btnY + Math.floor(i / cols) * (btnH + gap), w: bw, h: btnH });
-    view.actions.forEach((label, i) => {
-        out.push({ k: 'button', name: `BtnStoryAction${i}`, action: `action:${i}`, style: 'gold', label, size, ...cell(i) });
+    out.push({ k: 'box', style: 'panel', x: box.x, y: box.y, w: box.w, h: box.h });
+    out.push({ k: 'box', style: 'tag', x: tag.x, y: tag.y, w: tagW, h: tagH });
+    const tagFit = fitOneLine(speaker?.name ?? '', tagW - 12, p ? 17 : 34, min);
+    out.push({ k: 'text', text: tagFit.text, size: tagFit.size, bold: true, color: 'hi', align: 'center', valign: 'middle', x: tag.x + 6, y: tag.y + 2, w: tagW - 12, h: tagH - 4 });
+    if (view.note) {
+        // 小字放在對話框裡面、邊線下方、名牌同一列靠右（對方介面：名牌同一列靠右的小字）
+        const nx = tag.x + tagW + 12;
+        const nw = box.x + box.w - pad - nx;
+        const nf = fitOneLine(view.note, nw, p ? 14 : 30, min);
+        out.push({ k: 'text', text: nf.text, size: nf.size, color: 'cream', align: 'right', valign: 'middle', x: nx, y: box.y + 4, w: nw, h: tagH / 2 });
+    }
+
+    const lineY = box.y + tagH / 2 + 10;
+    const btnBottom = box.y + box.h - (p ? 12 : 17);
+    const btnTop = p ? btnBottom - stackH : btnBottom - btnH;
+    const lineFit = uxFitText(view.line, box.w - pad * 2, btnTop - 6 - lineY, lineSize, min);
+    out.push({ k: 'text', text: view.line, size: lineFit.size, color: 'cream', wrap: true, x: box.x + pad, y: lineY, w: box.w - pad * 2, h: lineFit.height });
+
+    const btns: StoryBtn[] = [
+        ...view.actions.map((label, i): StoryBtn => ({ name: `BtnStoryAction${i}`, action: `action:${i}`, style: 'gold', label })),
+        { name: 'BtnStoryLeave', action: 'leave', style: 'dark', label: view.leaveLabel },
+    ];
+    const bw = (box.w - pad * 2 - btnGap * (nButtons - 1)) / nButtons;
+    btns.forEach((b, i) => {
+        out.push({
+            k: 'button', name: b.name, action: b.action, style: b.style, label: b.label, size: p ? 17 : 32,
+            x: p ? box.x + pad : box.x + pad + i * (bw + btnGap),
+            y: p ? btnBottom - (nButtons - i) * btnH - (nButtons - i - 1) * btnGap : btnBottom - btnH,
+            w: p ? box.w - pad * 2 : bw,
+            h: btnH,
+        });
     });
-    out.push({ k: 'button', name: 'BtnStoryLeave', action: 'leave', style: 'dark', label: view.leaveLabel, size, ...cell(n - 1) });
     return { frame: f, items: out };
 }
 
@@ -103,7 +207,7 @@ export function storyFreeRect(items: readonly UxItem[], frame: UxFrame): UxRect 
     const panel = items.find((d): d is UxBox => d.k === 'box' && d.style === 'panel');
     if (!header || !panel) return null;
     const heads = items.filter((d): d is UxButton => d.k === 'button' && d.action.startsWith('who:'));
-    const row = heads.length > 1 && heads.every((t) => t.y === heads[0].y);
+    const row = heads.some((t) => t.x + t.w > panel.x); // 說話的人頭像較大，不能用 y 相同來判斷橫排
     const top = header.y + header.h;
     const bottom = row ? Math.min(...heads.map((t) => t.y)) : panel.y - 40;
     const left = !row && heads.length ? Math.max(...heads.map((t) => t.x + t.w)) : frame.safe.x;
