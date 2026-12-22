@@ -192,7 +192,7 @@ export class InstructorGachaSession {
                     case 'failed': return { status: 'failed', reason: out.reason };
                     case 'insufficient': {
                         this.active = null;
-                        const jadeNeed = out.plan.jadePulls * this.deps.rules.cost.jadePerPull;
+                        const jadeNeed = out.plan.jadeNeed;
                         const view: InstructorShortView = {
                             ticketsHave: this.store.getTickets(), jadeHave: this.store.getJade(), jadeNeed, shortBy: out.plan.jadeShortage,
                         };
