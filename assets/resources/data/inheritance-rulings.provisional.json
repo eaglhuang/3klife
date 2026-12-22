@@ -1,0 +1,12 @@
+{
+  "schema": "inheritance-rulings.v1",
+  "provisional": true,
+  "_comment": "傳承數值裁定（使用者 12/22）：傳承卡單項加成上限 +10；負向突變以可克服的「待琢磨」特性顯示，不隱藏；存檔只存最終五維與 parentIds，不存中間計算值。數值只改本檔。規格：人物傳承數值模型_B項 §五。",
+  "cardBonusCap": 10,
+  "unrefinedTrait": {
+    "traitId": "trait_unrefined",
+    "nameKey": "lineage.trait.unrefined.name",
+    "descKey": "lineage.trait.unrefined.desc",
+    "overcomeVia": ["academy", "dojo"]
+  }
+}

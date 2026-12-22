@@ -3,14 +3,14 @@
   "note": "Translator-ready zh-CN/en/ja texts for PROG-2-12615.json. zhTW stays in the request file.",
   "translations": {
     "en": {
-      "instructor.gacha.rates.title": "Instructor Card Rates",
+      "instructor.gacha.rates.title": "Mentor Odds",
       "instructor.gacha.rates.row": "{0}  {1}",
-      "instructor.gacha.pity.rule": "Guaranteed SSR within {0} pulls; the count resets after an SSR",
-      "instructor.gacha.tenpull.rule": "Each 10-pull has at least one {0} or higher",
-      "instructor.gacha.cost.rule": "Tickets are used first; missing pulls are paid with Spirit Jade",
-      "instructor.gacha.duplicate.rule": "Duplicates raise the star by 1; at max star they become shards",
-      "instructor.gacha.dup.star": "Duplicate: now {0} stars",
-      "instructor.gacha.dup.shard": "Max star: converted to {0} shards"
+      "instructor.gacha.pity.rule": "SSR within {0} pulls; then reset",
+      "instructor.gacha.tenpull.rule": "10-pull: 1 {0} or better",
+      "instructor.gacha.cost.rule": "Tickets first, then Gems",
+      "instructor.gacha.duplicate.rule": "Dupe: +1 star; max: shards",
+      "instructor.gacha.dup.star": "Dupe: {0} stars",
+      "instructor.gacha.dup.shard": "Max: {0} shards"
     },
     "zh-CN": {
       "instructor.gacha.rates.title": "教官卡概率公示",
@@ -23,14 +23,14 @@
       "instructor.gacha.dup.shard": "已满星，转成 {0} 碎片"
     },
     "ja": {
-      "instructor.gacha.rates.title": "教官カード提供割合",
+      "instructor.gacha.rates.title": "教官カード確率",
       "instructor.gacha.rates.row": "{0}　{1}",
-      "instructor.gacha.pity.rule": "{0}連以内にSSRを1枚確定。排出後はカウントをリセット",
-      "instructor.gacha.tenpull.rule": "10連は{0}以上を1枚以上確定",
-      "instructor.gacha.cost.rule": "教官券を優先して使用し、足りない回数は霊玉で補います",
-      "instructor.gacha.duplicate.rule": "重複で星+1、最大星では欠片に変換",
-      "instructor.gacha.dup.star": "重複獲得：星{0}に上昇",
-      "instructor.gacha.dup.shard": "最大星のため欠片{0}個に変換"
+      "instructor.gacha.pity.rule": "{0}連でSSR確定。排出後リセット",
+      "instructor.gacha.tenpull.rule": "10連で{0}以上1枚",
+      "instructor.gacha.cost.rule": "券を優先、不足分は霊玉",
+      "instructor.gacha.duplicate.rule": "重複は星+1、満星は欠片",
+      "instructor.gacha.dup.star": "重複で星{0}",
+      "instructor.gacha.dup.shard": "満星：欠片{0}"
     }
   }
 }

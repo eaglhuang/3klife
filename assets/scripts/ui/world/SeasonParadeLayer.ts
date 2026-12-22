@@ -381,7 +381,7 @@ export class SeasonParadeLayer {
             const mover = mk(node, 'mover');
             const mg = mover.addComponent(Graphics);
             panel(mg, -11, -11, 22, 22, hex(TYPE_HEX[item.type]), CREAM, 11, 2);
-            label(mover, ICON_ZH[item.type], 13, 0, 0, CREAM);
+            label(mover, tr(`season_show.parade.icon.${item.type}`, ICON_ZH[item.type]), 13, 0, 0, CREAM);
             mover.setScale(s, s, 1);
             if (a) tags.push([item.from!, a]);
             tags.push([item.to!, b]);

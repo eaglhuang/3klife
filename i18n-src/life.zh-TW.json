@@ -560,5 +560,16 @@
   "life.wedding_guest.leave": "離開",
   "life.wedding_guest.bless_line": "恭喜恭喜，祝你白頭偕老！",
   "life.wedding_guest.toast_line": "乾了這杯！",
-  "life.wedding_guest.chat_line": "今天人多，茶都不夠喝。"
+  "life.wedding_guest.chat_line": "今天人多，茶都不夠喝。",
+  "life.play.divination.hint2": "翻開三張卦牌，帶「反」的吉凶要對調，再看吉多還是凶多。五卦都解對才算成功。",
+  "life.play.rope.hint2": "左、右兩顆鈕交替點，連點同一顆會打結倒退。斷股時兩秒內點「補股」。時間到沒搓完就失敗。",
+  "life.play.spear_drill.hint2": "稻草人亮起就點對應位置刺。一直閃爍的是假靶，刺錯就白費一回合。",
+  "life.play.staff2.hint2": "敵棍打來前先看方位，在時限內點對應位置格擋。擋錯邊也算失手，連擊時限會變短。",
+  "life.play.beekeeping.hint2": "按住燻煙讓蜜蜂安靜，條變橘就先放手，燻過頭不出蜜。蜜格出現且夠安靜時才取蜜，否則會被叮。",
+  "life.play.dagger.hint2": "按住左右調角度，按住蓄力、放開擲向移動靶。三刀全中成功，中兩刀平手。",
+  "life.play.drumming.hint2": "拍點經過判定線時敲對應的鼓。敲錯面不算中，沒拍點時亂敲超過三次就失敗。",
+  "life.play.foraging.hint2": "點可食的草採進籃子，避開毒草。採滿 9 株過關，誤採兩次就失敗。",
+  "life.play.poetry.hint3": "字塊依序排成通順四字句，句尾押韻。兩句排對成功，只對一句平手，只押韻不算。",
+  "life.play.pottery.hint2": "按住拉坯往上拉；坯身歪過頭就拉不動，要點「左扶」「右扶」扶正，歪太久會垮。",
+  "life.play.riddles.hint2": "看謎面，限時內點中答案燈。四題全對成功，錯一題平手，答錯後多掛黑燈干擾。"
 }

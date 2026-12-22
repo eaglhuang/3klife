@@ -768,8 +768,9 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._content.setScale(s, s, 1);
         this._content.setPosition(this._panX, this._panY - this._barH / 2, 0);
         this._cities?.setDetail(this._zoom);
+        // 牌子節點已除以 zoom 抵銷縮放，這裡只給 fit；再乘 zoom 會重複放大（v55 直式州牌大 2.3 倍疊成一團）
         const ui = this.node.getComponent(UITransform);
-        if (ui) this._cities?.setLabelBoost(cityLabelBoost(this._unitsPerPt(ui.height), this._fit * Math.min(1, this._zoom), LABEL_FONT));
+        if (ui) this._cities?.setLabelBoost(cityLabelBoost(this._unitsPerPt(ui.height), this._fit, LABEL_FONT));
     }
 
     private _clampPan(W: number, H: number): void {
@@ -909,7 +910,9 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
             const pr = PROVINCES.find((q) => q.id === pid);
             return pr ? tr(`world.province.${pr.id}`, pr.name) : pid;
         });
-        const input = frontierCardInput(TRIBE_NAMES[hit] ?? hit, provs, []);
+        const input = frontierCardInput(
+                tr(`world.frontier.${hit}`, TRIBE_NAMES[hit] ?? hit), provs, [], tr('world.map.card.frontierOwner', '邊疆部族'),
+            );
         const page = openCityCardPage(this.node, { input, labels: this._cardLabels(), enabled: true, onClosed: () => { this._selected = null; } });
         return page !== null;
     }
@@ -942,7 +945,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         const n = PROVINCES.length;
         const pname = (p: { id: string; name: string } | undefined) => (p ? tr(`world.province.${p.id}`, p.name) : provId);
         const garrison = garrisonIndex(garrisonJson);
-        const cities = citiesOfProvince(all, provId).map((c) => ({ id: c.id, name: cityName(c), color: this._owners.get(c.id)?.colorHex, grain: grainText(garrison.get(c.id)) }));
+        const cities = citiesOfProvince(all, provId).map((c) => ({ id: c.id, name: cityName(c), color: this._owners.get(c.id)?.colorHex, grain: grainText(garrison.get(c.id), tr) }));
         const prev = PROVINCES[(idx - 1 + n) % n];
         const next = PROVINCES[(idx + 1) % n];
         return {
@@ -985,7 +988,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
                 province: prov ? tr(`world.province.${prov.id}`, prov.name) : city.province,
                 exiledLord: lord ? (nationName(lord) ?? lord) : null,
                 lines: [...frontierLines, ...hist, ...(this._recentEv.get(city.id) ?? [])],
-                stats: { population: null, ...garrisonCardStats(garrisonIndex(garrisonJson).get(city.id), tr('world.map.card.provisional', '暫定')) },
+                stats: { population: null, ...garrisonCardStats(garrisonIndex(garrisonJson).get(city.id), tr('world.map.card.provisional', '暫定'), tr) },
             },
             labels: this._cardLabels(),
             onClosed: () => { this._selected = null; },
