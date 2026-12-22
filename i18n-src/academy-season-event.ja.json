@@ -1,0 +1,22 @@
+{
+  "ui.academy.season_event.SE_SUMMER_LAMP_READING.title": "蓮池夜読",
+  "ui.academy.season_event.SE_SUMMER_LAMP_READING.line": "蝉の声の中、蓮池で夜更けの復習に誘われた。",
+  "ui.academy.season_event.SE_SUMMER_LAMP_READING.opt_1": "喜び読む",
+  "ui.academy.season_event.SE_SUMMER_LAMP_READING.opt_2": "早く寝る",
+  "ui.academy.season_event.SE_SUMMER_WATERMELON.title": "スイカ涼",
+  "ui.academy.season_event.SE_SUMMER_WATERMELON.line": "教官の冷やしスイカ。兵法を暗唱した者から。",
+  "ui.academy.season_event.SE_SUMMER_WATERMELON.opt_1": "即答暗唱",
+  "ui.academy.season_event.SE_SUMMER_WATERMELON.opt_2": "先を譲る",
+  "ui.academy.season_event.SE_SUMMER_RAIN_SHELTER.title": "雨宿り",
+  "ui.academy.season_event.SE_SUMMER_RAIN_SHELTER.line": "午後の雷雨。回廊で老先生の昔話を聞く。",
+  "ui.academy.season_event.SE_SUMMER_RAIN_SHELTER.opt_1": "書き留め",
+  "ui.academy.season_event.SE_SUMMER_RAIN_SHELTER.opt_2": "一休み",
+  "ui.academy.season_event.SE_SUMMER_DUEL_FIELD.title": "速さ比べ",
+  "ui.academy.season_event.SE_SUMMER_DUEL_FIELD.line": "炎天下の槍稽古。宿敵が手拭いを手にあと十本勝負。",
+  "ui.academy.season_event.SE_SUMMER_DUEL_FIELD.opt_1": "挑戦受諾",
+  "ui.academy.season_event.SE_SUMMER_DUEL_FIELD.opt_2": "笑って茶",
+  "ui.academy.season_event.SE_SUMMER_FIREFLY_WISH.title": "蛍に願う",
+  "ui.academy.season_event.SE_SUMMER_FIREFLY_WISH.line": "蛍舞う夏の夜。今年の願いを書き、竹灯籠に託す。",
+  "ui.academy.season_event.SE_SUMMER_FIREFLY_WISH.opt_1": "報国を書く",
+  "ui.academy.season_event.SE_SUMMER_FIREFLY_WISH.opt_2": "平安を書く"
+}

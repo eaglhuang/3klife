@@ -276,7 +276,7 @@ export function createLifeMarketSellSuite(): TestSuite {
         const n = /private openSkillPractice\(\): void \{[\s\S]*?\r?\n    \}\r?\n/.exec(src);
         assert.isTrue(!!n, '找不到 openSkillPractice');
         // 不指定 game：停在選項頁；名冊沒有可用武將時由主角補位（一定開得出面板，不會沒反應）
-        assert.isTrue(/LifeSkillPracticePanel\.open\(this\.node, this\.t, \(\) => undefined, \{ generalId \}\)/.test(n![0]), '未開練習選項頁');
+        assert.isTrue(/LifeSkillPracticePanel\.open\(this\.node, this\.t, \(\) => undefined, \{ generalId, storage: lifeHintStorage\(\) \}\)/.test(n![0]), '未開練習選項頁');
         assert.isTrue(n![0].includes('PROTAGONIST_PRACTICE_ID'), '名冊沒有可用武將時未由主角補位');
         assert.isTrue((n![0].match(/return;/g) ?? []).length === 1, '除了「面板已開」的防重入，不應有提前返回而沒反應的分支');
     });

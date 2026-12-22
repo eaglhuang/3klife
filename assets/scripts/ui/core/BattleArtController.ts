@@ -5,6 +5,7 @@ import { loadGeneralAvatar } from './GeneralAvatarLoader';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { EVENT_NAMES } from '../../core/config/Constants';
 import { services } from '../../core/managers/ServiceLoader';
+import { BATTLE_ART_TAG } from '../../core/systems/GeneralArtPaths';
 
 export type BattleArtSide = 'player' | 'enemy';
 
@@ -40,7 +41,7 @@ export class BattleArtController {
     public loadTacticFlash(generalId: string): Promise<SpriteFrame | null> {
         return loadFirstAvailableArtCandidate(
             [...battleCandidates(generalId), portraitPathOf(generalId)],
-            (path) => services().resource.loadSpriteFrame(path).catch(() => null),
+            (path) => services().resource.loadSpriteFrame(path, { tags: [BATTLE_ART_TAG] }).catch(() => null),
         );
     }
 
@@ -59,7 +60,7 @@ export class BattleArtController {
         if (generalId) {
             spriteFrame = await loadGeneralAvatar(generalId, false);
             if (!spriteFrame) {
-                spriteFrame = await resource.loadSpriteFrame(portraitPathOf(generalId)).catch(() => null);
+                spriteFrame = await resource.loadSpriteFrame(portraitPathOf(generalId), { tags: [BATTLE_ART_TAG] }).catch(() => null);
                 if (!spriteFrame) UCUFLogger.warn(LogCategory.UI, `[BattleHUDComposite] ${side} 立繪載入失敗：${generalId}`);
             }
         }

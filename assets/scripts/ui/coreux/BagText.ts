@@ -10,7 +10,7 @@ export const BAG_TEXT = Object.freeze({
     'shopChoose.owned': '手上有 {0} 個',
     'ui.bag.title': '背包',
     'ui.bag.sub': '{0} 種道具',
-    'ui.bag.wishReady': '許願 有 {0} 個可以領',
+    'ui.bag.wishReady': '許願有 {0} 個可以領取',
     'ui.bag.tab.consumable': '消耗品',
     'ui.bag.tab.material': '材料',
     'ui.bag.tab.special': '特殊',

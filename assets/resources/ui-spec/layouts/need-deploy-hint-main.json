@@ -5,9 +5,9 @@
   "root": {
     "type": "panel",
     "name": "NeedDeployHintRoot",
-    "width": 320,
+    "width": 300,
     "height": 48,
-    "widget": { "top": 200, "left": 290 },
+    "widget": { "top": 200, "left": "15.5%" },
     "skinSlot": "needDeploy.bg",
     "children": [
       {

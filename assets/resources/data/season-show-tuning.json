@@ -5,6 +5,7 @@
   "worldDiplomacy": true,
   "ownerChangeFx": true,
   "restoreOwners": false,
+  "aboutYouFirst": false,
   "segments": {
     "entry": { "seconds": 1.5 },
     "worldMove": { "min": 10, "perEvent": 1, "max": 16, "maxCards": 6 },

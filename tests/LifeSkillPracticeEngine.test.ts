@@ -124,6 +124,11 @@ export function createLifeSkillPracticeEngineSuite(): TestSuite {
         assert.equals(20, computePracticeExp(cfg, 'smithing', 'draw', Number.NaN));
     });
 
+    suite.test('經驗：失敗沒有加成，表現分再高也不會比平手多', () => {
+        assert.equals(10, computePracticeExp(cfg, 'smithing', 'fail', 1));
+        assert.isTrue(computePracticeExp(cfg, 'medicine', 'fail', 1) < computePracticeExp(cfg, 'medicine', 'draw', 0));
+    });
+
     suite.test('resolvePractice：給定 bonusRatio 時不取用 rng，結果確定', () => {
         let called = false;
         const rng = () => { called = true; return 0; };

@@ -31,7 +31,7 @@ export const ONBOARDING_ACTIONS = {
         labelKey: 'ui.onboarding.fate.label',
         textKey: 'ui.onboarding.fate.action',
         label: '資源列',
-        text: '右上資源列：金是黃金，用於日常養成；銀兩是家族私房錢，養家與子嗣開銷用；玉是玉璧，用於召喚與購物；糧供出征部署；兵是城池可用兵力。數量以畫面即時顯示為準。',
+        text: '資源列：金是黃金，用於日常養成；銀兩是家族私房錢，養家與子嗣開銷用；玉是玉璧，用於召喚與購物；糧供出征部署；兵是城池可用兵力。數量以畫面即時顯示為準。',
     },
     growth: {
         target: 'btnCatSortie',

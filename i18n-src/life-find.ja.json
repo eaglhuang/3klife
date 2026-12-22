@@ -1,0 +1,22 @@
+{
+  "life.find.page.title": "人探し",
+  "life.find.page.subtitle": "選ぶと地図で示します",
+  "life.find.page.no_one": "今この城に知人はいない",
+  "life.find.page.more": "次の列",
+  "life.find.page.all": "全員を見る",
+  "life.find.page.go": "会いに行く",
+  "life.find.page.go_area": "この区へ行く",
+  "life.find.page.all_title": "全員",
+  "life.find.page.count": "城内に{0}人",
+  "life.find.page.search_hint": "名前・勢力・官職を入力",
+  "life.find.page.try_again": "別の名で検索、または消して全表示",
+  "life.find.page.tap_hint": "選ぶと地図に戻って示します。",
+  "life.find.page.city_only": "城内、場所は不明",
+  "life.find.page.ask_more": "茶屋で聞けば、今季の居場所が分かる",
+  "life.find.page.maybe": "{0}かも",
+  "life.find.page.at": "{0}にいる",
+  "life.find.page.which_shop": "どの店かは不明",
+  "life.find.page.next": "次は{0}へ",
+  "life.find.page.friend": "親しいので少し詳しい",
+  "life.find.page.inquire": "茶屋で聞き込み"
+}

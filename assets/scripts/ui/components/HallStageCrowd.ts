@@ -15,6 +15,7 @@
  */
 import { _decorator, Color, Component, Label, LabelOutline, Node, resources, Sprite, SpriteFrame, sp, Tween, tween, UITransform, Vec3 } from 'cc';
 import { peekOrientation } from '../core/OrientationManager';
+import { landscapeFontSize } from '../core/ShortLandscapeText';
 import { services } from '../../core/managers/ServiceLoader';
 import type { HallStagePlacement } from '../../core/systems/HallStagePlanner';
 import { HallMarkStyle, HallStageDecor, hallStageCrowdPose } from '../../core/systems/HallStageCrowdPose';
@@ -350,7 +351,7 @@ export class HallStageCrowd extends Component {
         }
 
         // 名牌等小人載完、站位算好才建立（#2107-3）：先建會停在原點，載入慢時幾張名牌疊在畫面中間
-        const tag = this._makeLabel(`tag-${placement.generalId}`, this._tagText(placement), peekOrientation() === 'portrait' ? PORTRAIT_TAG_FONT : 16, TAG_COLOR);
+        const tag = this._makeLabel(`tag-${placement.generalId}`, this._tagText(placement), peekOrientation() === 'portrait' ? PORTRAIT_TAG_FONT : landscapeFontSize(16), TAG_COLOR);
         const mark = placement.hasTaskMark ? this._makeMark(placement, decor) : null;
         const pose = hallStageCrowdPose(placement, placement.height, decor, index);
         const data = this._wanderData;
@@ -420,7 +421,7 @@ export class HallStageCrowd extends Component {
         }
         this.node.addChild(body);
 
-        const tag = this._makeLabel(`tag-${placement.generalId}`, this._tagText(placement), peekOrientation() === 'portrait' ? PORTRAIT_TAG_FONT : 16, TAG_COLOR);
+        const tag = this._makeLabel(`tag-${placement.generalId}`, this._tagText(placement), peekOrientation() === 'portrait' ? PORTRAIT_TAG_FONT : landscapeFontSize(16), TAG_COLOR);
         const mark = placement.hasTaskMark ? this._makeMark(placement, decor) : null;
         // 輪替進場的人先放在場外，走動模擬接手後自己走進來；第一批直接站在站位上
         const at = arrive

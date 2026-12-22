@@ -1,0 +1,12 @@
+{
+  "ui.hanchi.title": "荷池才艺会",
+  "ui.hanchi.skill.qin": "琴",
+  "ui.hanchi.skill.qi": "棋",
+  "ui.hanchi.skill.shu": "书",
+  "ui.hanchi.skill.hua": "画",
+  "ui.hanchi.skill.wu": "舞",
+  "ui.hanchi.skill.cha": "茶",
+  "ui.hanchi.result.announce": "第{0}季荷池才艺会结果",
+  "ui.hanchi.mark.shiming": "识得",
+  "ui.hanchi.hint.bondThreshold": "结识度达 {0} 可结缘"
+}

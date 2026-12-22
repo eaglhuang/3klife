@@ -286,7 +286,8 @@ export function computePracticeExp(
     const rule = config.games[game];
     const ratio = Math.min(1, Math.max(0, Number.isFinite(bonusRatio) ? bonusRatio : 0));
     const base = Math.floor(rule.baseExp * config.outcomeMultipliers[outcome]);
-    const bonus = Math.round(rule.maxBonusExp * ratio);
+    // 失敗不給加成：否則表現分高的失敗會拿得比平手多
+    const bonus = outcome === 'fail' ? 0 : Math.round(rule.maxBonusExp * ratio);
     return base + bonus;
 }
 
