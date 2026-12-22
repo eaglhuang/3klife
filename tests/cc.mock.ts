@@ -359,7 +359,7 @@ export class Widget {
 export class Font { [key: string]: any; }
 export class JsonAsset { [key: string]: any; }
 export class Asset { [key: string]: any; }
-export class ImageAsset { [key: string]: any; }
+export class ImageAsset { [key: string]: any; constructor(_nativeAsset?: any) {} }
 export class Texture2D {
     [key: string]: any;
     declare static PixelFormat: any;
