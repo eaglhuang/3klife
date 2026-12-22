@@ -2,14 +2,19 @@
 /**
  * ForagingPlay — 採野菜「辨草採摘」
  * 六叢草會陸續冒出來，每叢草的葉色可能是可食的（能採），也可能是毒草（碰了就算失誤）。
- * 點可食的採進籃子；過一陣子沒採就枯掉，不算錯。採滿 5 株且失誤不超過一次即完成。
+ * 點可食的採進籃子；過一陣子沒採就枯掉，不算錯。採滿 9 株且失誤不超過一次即完成，誤採兩次就失敗；草叢枯得快、毒草比較多。
  * 專屬變化：隨機今日可食植物；毒草有時長得跟可食的很像（葉色只差一點點）。
  */
+import tuning from '../../../../../resources/data/skill-play-foraging.json';
 import type { ArtPart, PlayControl, PlayView, PartState, SkillPlayDef, SkillPlayEntry, SkillPlayInstance, PlayResult } from '../SkillPlayTypes';
 import { clamp } from '../SkillPlayTypes';
 
-export const FORAGE_GOAL = 5;
-export const FORAGE_MISS_OK = 1;
+export const FORAGE_GOAL: number = tuning.goal;
+export const FORAGE_MISS_OK: number = tuning.missOk;
+const FAIL_MISTAKES: number = tuning.failMistakes;
+const PATCH_LIFE: number = tuning.life;
+const SPAWN_GAP: number = tuning.spawnGap;
+const POISON_RATIO: number = tuning.poisonRatio;
 const SLOTS = 6;
 
 const PATCH_X = [0.06, 0.36, 0.66, 0.06, 0.36, 0.66];
@@ -30,7 +35,7 @@ const controls: PlayControl[] = Array.from({ length: SLOTS }, (_, i) => ({
 }));
 
 export const FORAGE_DEF: SkillPlayDef = {
-    skillId: 'foraging', nameKey: 'life.play.foraging.name', hintKey: 'life.play.foraging.hint',
+    skillId: 'foraging', nameKey: 'life.play.foraging.name', hintKey: 'life.play.foraging.hint2',
     coreOp: '從冒出的草叢中，點可食的採進籃子，避開毒草',
     twist: '隨機今日可食植物；毒草有時長得很像，葉色只差一點',
     expGame: 'medicine', durationSec: 35, art, controls,
@@ -63,16 +68,16 @@ class ForagingInstance implements SkillPlayInstance {
         }
         this.spawnTimer -= dt;
         if (this.spawnTimer <= 0) {
-            this.spawnTimer = 1.0;
+            this.spawnTimer = SPAWN_GAP;
             const empty = this.patches.map((p, i) => (p.kind === null ? i : -1)).filter((i) => i >= 0);
             if (empty.length > 0) {
                 const i = empty[Math.floor(this.rng() * empty.length) % empty.length];
-                this.patches[i] = { kind: this.rng() < 0.5 ? 'edible' : 'poison', life: 2.2 };
+                this.patches[i] = { kind: this.rng() < POISON_RATIO ? 'poison' : 'edible', life: PATCH_LIFE };
             }
         }
         if (this.picked >= FORAGE_GOAL) this.finish(this.mistakes <= FORAGE_MISS_OK ? 'clear' : 'rough');
-        else if (this.mistakes >= 2) this.finish('poisoned');
-        else if (this.t >= FORAGE_DEF.durationSec) this.finish(this.picked >= 3 ? 'short' : 'timeout');
+        else if (this.mistakes >= FAIL_MISTAKES) this.finish('poisoned');
+        else if (this.t >= FORAGE_DEF.durationSec) this.finish(this.picked >= tuning.drawPicked ? 'short' : 'timeout');
     }
 
     press(id: string, down: boolean): void {
@@ -97,7 +102,7 @@ class ForagingInstance implements SkillPlayInstance {
         const parts: PartState[] = this.patches.map((p, i) => {
             if (p.kind === null) return { id: `patch${i}`, visible: false };
             const poisonTint = this.lookalike ? 'item1' : 'black';
-            return { id: `patch${i}`, visible: true, value: clamp(p.life / 2.2, 0, 1), tint: p.kind === 'edible' ? 'green' : poisonTint } as PartState;
+            return { id: `patch${i}`, visible: true, value: clamp(p.life / PATCH_LIFE, 0, 1), tint: p.kind === 'edible' ? 'green' : poisonTint } as PartState;
         });
         parts.push({ id: 'basket', value: this.picked / FORAGE_GOAL });
         parts.push({ id: 'leaf', visible: this.flash > 0 });

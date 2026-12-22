@@ -158,7 +158,33 @@ export function createLifeSkillPlayGroup1Suite(): TestSuite {
     suite.test('燒陶：不拉坯會逾時失敗', () => {
         const r = run(mk('pottery', 'pt-b'), () => undefined);
         assert.equals('fail', r.outcome, '閒置失敗');
-        assert.equals('timeout', r.endedBy, '逾時');
+        assert.isTrue(r.endedBy === 'timeout' || r.endedBy === 'collapse', '逾時或坯身垮掉');
+    });
+
+    suite.test('燒陶：坯身歪過頭拉不動，要先扶正', () => {
+        const inst = mk('pottery', 'pt-d');
+        inst.press('pull', true);
+        let tilted = false;
+        for (let k = 0; k < 400 && !tilted; k++) { inst.tick(0.02); tilted = Math.abs(part(inst, 'clay').dx! / 0.12) > 0.3; }
+        assert.isTrue(tilted, '不扶會歪過頭');
+        const h = part(inst, 'clay').value!;
+        inst.tick(0.1);
+        assert.isTrue(Math.abs(part(inst, 'clay').value! - h) < 1e-9, '歪過頭時高度不增加');
+    });
+
+    suite.test('燒陶：不看畫面亂點，300 局過關不到兩成', () => {
+        const rng = makeRng('pot-spam');
+        const ids = findSkillPlay('pottery')!.def.controls.map((c) => c.id);
+        let pass = 0;
+        for (let k = 0; k < 300; k++) {
+            const inst = mk('pottery', `pot-spam-${k}`);
+            for (let n = 0; n < 2000 && !inst.finished(); n++) {
+                if (n % 20 === 0) inst.press(ids[Math.floor(rng() * ids.length)], true);
+                inst.tick(0.02);
+            }
+            if (inst.result()?.outcome !== 'fail') pass += 1;
+        }
+        assert.isTrue(pass <= 60, `亂點 300 局過關 ${pass} 局`);
     });
 
     // ---- 編繩 ----
