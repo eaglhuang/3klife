@@ -173,6 +173,7 @@ export class LifeVenueRosterRailView {
         for (const cell of this.cells) {
             const got = this.frames.get(cell.path);
             cell.face.active = got !== undefined;
+            cell.initial.node.active = got === undefined; // 頭像多半去背，字會從後面透出來
             cell.face.getComponent(Sprite)!.spriteFrame = got?.frame ?? getWhiteFrame();
         }
     }

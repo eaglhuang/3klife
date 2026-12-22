@@ -35,8 +35,8 @@ export interface RosterRailLayout {
 
 /** 橫式預設：上面讓開頂列與尋人提示，下面讓開事件卡 */
 const LAND = { top: 0.2, bottom: 0.175, left: 0.012, faceMin: 0.115, faceMax: 0.15, gap: 0.012, arrow: 0.05 };
-/** 直式預設：讓開頂列與尋人提示；以畫面寬計 */
-const PORT = { top: 0.195, side: 0.02, faceMax: 0.15, gap: 0.012, arrow: 0.07 };
+/** 直式預設：讓開頂列與尋人提示；以畫面寬計（faceMaxH 以畫面高計，較矮的手機才不會壓到店招） */
+const PORT = { top: 0.195, side: 0.02, faceMax: 0.125, faceMaxH: 0.056, gap: 0.012, arrow: 0.07 };
 
 export function rosterRailLayout(count: number, view: RosterRailView): RosterRailLayout {
     return view.portrait ? portraitLayout(count, view) : landscapeLayout(count, view);
@@ -74,7 +74,7 @@ function portraitLayout(count: number, view: RosterRailView): RosterRailLayout {
     const visible = Math.min(count, ROSTER_RAIL_MAX);
     const lead = overflow ? arrow + gap : 0;
     const space = w * (1 - PORT.side * 2) - lead * 2;
-    const face = Math.min(PORT.faceMax * w, (space - gap * (ROSTER_RAIL_MAX - 1)) / ROSTER_RAIL_MAX);
+    const face = Math.min(PORT.faceMax * w, PORT.faceMaxH * h, (space - gap * (ROSTER_RAIL_MAX - 1)) / ROSTER_RAIL_MAX);
     const left = -w / 2 + PORT.side * w;
     const y = topY - face;
     const slots = Array.from({ length: visible }, (_, i) => ({ x: left + lead + i * (face + gap), y, w: face, h: face }));

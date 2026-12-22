@@ -39,8 +39,6 @@ export interface StreetEncounterHost {
     readonly t: (key: string, ...args: string[]) => string;
     /** 說明卡「已看過」的本機偏好；沒傳就無法記住（說明卡仍會顯示） */
     readonly storage?: HintStorage | null;
-    /** 奇遇人物的落點（畫面中心為原點，腳底 y、身高 h）：依街上已站好的人挑空位；回 null 用預設位置 */
-    readonly markAt?: (stackW: number, stackH: number) => { x: number; y: number; h: number } | null;
 }
 
 export class LifeStreetEncounter {
@@ -100,22 +98,7 @@ export class LifeStreetEncounter {
         // 直式：高度以寬度換算、提示條加寬並疊在底部按鈕上方（橫式數值不變）
         const p = isPortrait(w, h);
         const u = uiUnitH(w, h);
-        // 驚嘆號邊長為舊版六成；點選範圍另用透明方塊撐到 44 px 以上
-        const mark = u * 0.054;
-        const hit = Math.max(44, mark);
-        const nameFs = u * 0.03;
-        const nameH = u * 0.048;
-        const gap = u * 0.01;
-        // 名牌寬＝文字寬＋少許邊距（每字約一個字級）
-        const nameW = Math.max(nameFs * 2.5, Array.from(this.nameOf(def)).length * nameFs + nameFs * 0.9);
-        // 奇遇人物沒有自己的全身圖：依街上已站好的人挑空位，身高照該位置的透視算；找不到就用預設位置
-        const spot = this.host.markAt?.(nameW, gap + nameH + gap + mark) ?? { x: w * 0.1, y: -h * 0.25, h: u * 0.3 };
-        const headTop = spot.y + spot.h;
-        const nameY = headTop + gap;
-        const markY = nameY + nameH + gap;
-        this.box(layer, 'Mark', spot.x - mark / 2, markY, mark, mark, new Color(196, 44, 32, 255), '!', mark * 0.65, open);
-        this.box(layer, 'MarkHit', spot.x - hit / 2, markY + mark / 2 - hit / 2, hit, hit, new Color(0, 0, 0, 0), '', 0, open);
-        this.box(layer, 'MarkName', spot.x - nameW / 2, nameY, nameW, nameH, new Color(40, 28, 20, 230), this.nameOf(def), nameFs, open);
+        // 街坊沒有自己的全身圖：路面上不放名牌與驚嘆號（會像掛在旁邊的武將身上），只留下方提示卡
         const bx = -w / 2 + w * 0.015, by = -h / 2 + h * 0.03 + (p ? u * 0.13 : 0);
         const barW = w * (p ? 0.97 : 0.33), textW = w * (p ? 0.64 : 0.2), goW = w * (p ? 0.27 : 0.1);
         this.box(layer, 'Bar', bx, by, barW, u * 0.13, new Color(255, 244, 218, 250), '', 0, open);

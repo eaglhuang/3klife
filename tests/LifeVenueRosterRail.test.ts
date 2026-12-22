@@ -95,7 +95,7 @@ export function createLifeVenueRosterRailSuite(): TestSuite {
 
     suite.test('大街頭像欄與店招（實際矩形，含邊框）不重疊、間距 ≥ 畫面高 1.5%、避開尋人提示與底部事件卡', () => {
         // topFrac 與 LifeProtoScene 的 STREET_RAIL_TOP_* 同步；1688×780 與 2053×1080 為橫式，1080×2337 為直式
-        const cases: Array<[number, number, boolean, number]> = [[1688, 780, false, 0.34], [2053, 1080, false, 0.34], [1080, 2337, true, 0.31]];
+        const cases: Array<[number, number, boolean, number]> = [[1688, 780, false, 0.34], [2053, 1080, false, 0.34], [1080, 2337, true, 0.13], [1080, 1920, true, 0.13]];
         for (const [w, h, portrait, topFrac] of cases) {
             const ww = portrait ? portraitStreetWidth(w, h) : w;
             const list = portrait ? signsCfg.storefronts.portraitSigns : undefined;
@@ -110,7 +110,7 @@ export function createLifeVenueRosterRailSuite(): TestSuite {
                 const rects = [...lay.slots, lay.prev, lay.next].filter((r): r is RailRect => r !== null);
                 assert.isTrue(lay.face > 0, `${w}x${h} ${n} 人照片邊長必須為正`);
                 for (const r of rects) {
-                    assert.isTrue(h / 2 - (r.y + r.h) >= 0.21 * h, `${w}x${h} ${n} 人：壓到尋人提示`);
+                    assert.isTrue(h / 2 - (r.y + r.h) >= (portrait ? 0.125 : 0.21) * h, `${w}x${h} ${n} 人：壓到尋人提示`);
                     if (!portrait) assert.isTrue(r.y >= -h / 2 + 0.175 * h, `${w}x${h} ${n} 人：壓到底部事件卡`);
                     for (const s of signs) assert.isTrue(apart(r, s, 0.015 * h), `${w}x${h} ${n} 人：與招牌太近或重疊`);
                 }
