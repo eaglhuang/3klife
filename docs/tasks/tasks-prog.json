@@ -26794,12 +26794,59 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "doc_task_6996",
+      "id": "PROG-2-12617",
+      "title": "抓放指派武將去店家（玩家下指令）",
+      "owner": "ClaudeCode_claude-sonnet-5",
+      "priority": "P1",
+      "status": "done",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-22",
+      "created_by_agent": "ClaudeCode_claude-sonnet-5",
+      "started_at": "2026-12-22T09:23:41+08:00",
+      "started_by_agent": "ClaudeCode_claude-sonnet-5",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "長按抓起街頭武將丟到店家門口即指定他去那間並停留到下一時段，壓過排程/需求/個性；指令只存記憶體，頭上小圖示表示受指派。",
+      "related": [],
+      "depends": [],
+      "acceptance": [],
+      "deliverables": [
+        "assets/scripts/ui/life/LifeVenueCommand.ts",
+        "tests/LifeVenueCommand.test.ts"
+      ],
+      "notes": "2026-12-22 | 狀態: done | 驗證: tsc(test) 0 錯；單元測試 18506 過、4 失敗（本卡未改的既有項目）；畫面未驗收、截圖未附 | 變更: 抓放指派武將去店家（生活層＋大街疊層）、頭上小旗子 | 阻塞: 無（PR 待合併）",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
-    "done": 423,
+    "done": 424,
     "in_progress": 36,
     "open": 138,
-    "total": 597
+    "total": 598
   }
 }
