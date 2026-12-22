@@ -76,8 +76,7 @@
                   "left": 8,
                   "right": 8
                 },
-                "height": 36,
-                "fontSize": 28,
+                "height": 28,
                 "text": "收起季報",
                 "styleSlot": "season.chronicle.label.button"
               }
@@ -91,7 +90,7 @@
               "top": 20,
               "right": 334
             },
-            "height": 88,
+            "height": 48,
             "width": 130,
             "skinSlot": "season.chronicle.page.bg",
             "children": [
@@ -118,7 +117,7 @@
               "top": 20,
               "right": 196
             },
-            "height": 88,
+            "height": 48,
             "width": 130,
             "skinSlot": "season.chronicle.page.bg",
             "children": [
@@ -262,7 +261,7 @@
               "bottom": 24,
               "left": 24
             },
-            "height": 88,
+            "height": 48,
             "width": 420,
             "skinSlot": "season.chronicle.button.bg",
             "children": [
@@ -289,7 +288,7 @@
               "bottom": 24,
               "right": 24
             },
-            "height": 88,
+            "height": 48,
             "width": 420,
             "skinSlot": "season.chronicle.button.bg",
             "children": [
