@@ -98,5 +98,76 @@ export function createFigureStoryBustSuite(): TestSuite {
         assert.isTrue(src.indexOf('bustImg.trim = false') >= 0, 'UxPainter 要設 bustImg.trim = false');
     });
 
+    const HEAD_DATA_PATH = path.join(__dirname, '..', 'assets', 'resources', 'data', 'story-head-crop.json');
+    const GENERALS = path.join(__dirname, '..', 'assets', 'resources', 'sprites', 'generals');
+    /** 讀 PNG 檔頭的寬高（IHDR，不解碼） */
+    const pngSize = (file: string): [number, number] => {
+        const b = fs.readFileSync(file);
+        return [b.readUInt32BE(16), b.readUInt32BE(20)];
+    };
+    const headEntries = (): Record<string, { cx?: number; top?: number; ratio?: number }> =>
+        JSON.parse(fs.readFileSync(HEAD_DATA_PATH, 'utf8')).entries;
+
+    suite.test('微調表：立繪與高 bust 查得到資料；真半身沒列的圖查不到（走統一比例）', () => {
+        assert.isTrue(storyHeadCropAdjust('sprites/generals/zhuge_liang_portrait.png') !== undefined, '立繪 zhuge_liang_portrait 有資料');
+        assert.isTrue(storyHeadCropAdjust('sprites/generals/bust/lu_bu_bust.png') !== undefined, '高 bust lu_bu_bust 有資料');
+        assert.isTrue(storyHeadCropAdjust('sprites/generals/bust/no_such_bust.png') === undefined, '沒列的圖回 undefined');
+        assert.isTrue(Object.keys(headEntries()).length >= 200, '資料至少 200 筆（立繪 + 高 bust）');
+    });
+
+    suite.test('資料：每筆的裁切框都在圖內（邊長 ≥1、x/y ≥0、不超出右下）', () => {
+        let checked = 0;
+        for (const [k, e] of Object.entries(headEntries())) {
+            if (e.ratio === undefined) continue; // zhang_xing_cai_bust 只調 cx，沿用統一比例
+            const isBust = k.endsWith('_bust');
+            const file = isBust ? path.join(GENERALS, 'bust', `${k}.png`) : path.join(GENERALS, `${k}.png`);
+            if (!fs.existsSync(file)) continue;
+            const [w, h] = pngSize(file);
+            const c = storyBustCrop(w, h, isBust ? 'bust' : 'portrait', e);
+            assert.isTrue(c.side >= 1 && c.x >= 0 && c.y >= 0 && c.x + c.side <= w && c.y + c.side <= h, `${k} 裁切框在圖內`);
+            checked++;
+        }
+        assert.isTrue(checked >= 200, `實際檢查 ${checked} 筆`);
+    });
+
+    suite.test('校正檔：每筆都有對應圖，未刪除的框在圖內', () => {
+        const manualPath = path.join(__dirname, '..', 'tools_node', 'gen-story-head-crop-manual.json');
+        const manual: Record<string, { cx?: number; top?: number; ratio?: number; drop?: boolean }> = JSON.parse(fs.readFileSync(manualPath, 'utf8'));
+        const entries = headEntries();
+        let n = 0;
+        for (const [k, v] of Object.entries(manual)) {
+            const isBust = k.endsWith('_bust');
+            const file = isBust ? path.join(GENERALS, 'bust', `${k}.png`) : path.join(GENERALS, `${k}.png`);
+            assert.isTrue(fs.existsSync(file), `${k} 要有對應圖`);
+            if (v.drop) continue;
+            const e = entries[k];
+            assert.isTrue(e !== undefined, `${k} 校正後應在資料內`);
+            const [w, h] = pngSize(file);
+            const c = storyBustCrop(w, h, isBust ? 'bust' : 'portrait', e);
+            assert.isTrue(c.x >= 0 && c.y >= 0 && c.x + c.side <= w && c.y + c.side <= h, `${k} 框在圖內`);
+            n++;
+        }
+        assert.isTrue(n >= 1, '至少一筆未刪除的校正');
+    });
+
+    suite.test('校正回填：wu_tugu、wang_shuang、xu_zhu 立繪有手調框（不在刪除名單）', () => {
+        const entries = headEntries();
+        for (const k of ['wu_tugu_portrait', 'wang_shuang_portrait', 'xu_zhu_portrait']) {
+            assert.isTrue(entries[k] !== undefined && entries[k].ratio !== undefined, `${k} 要有手調 ratio`);
+        }
+    });
+
+    suite.test('沒列的圖走統一比例：裁切框與不帶微調時相同', () => {
+        for (const [w, h] of SIZES) {
+            for (const kind of ['bust', 'portrait'] as const) {
+                const plain = storyBustCrop(w, h, kind);
+                const via = storyBustCrop(w, h, kind, storyHeadCropAdjust('sprites/generals/bust/no_such_bust.png'));
+                assert.equals(plain.side, via.side, `${kind} ${w}x${h} 邊長`);
+                assert.equals(plain.x, via.x, `${kind} ${w}x${h} x`);
+                assert.equals(plain.y, via.y, `${kind} ${w}x${h} y`);
+            }
+        }
+    });
+
     return suite;
 }

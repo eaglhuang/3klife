@@ -5,6 +5,7 @@
  * 橫式：頭像直排在左、對話框在右下、按鈕橫排一列。直式：對話框占下半、頭像橫排在名牌正上方並置中、按鈕直排。
  * 一次最多顯示 4 位；超過時顯示 3 位加兩顆箭頭（直式 ◀▶、橫式 ▲▼）。字串由呼叫端備好（已翻譯）。
  */
+import headCropJson from '../../../resources/data/story-head-crop.json';
 import { UX_LINE, UX_MIN, uxFitText, uxFrame, uxTextWidth, type UxBox, type UxButton, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
 
 export interface FigureStoryPerson { readonly id: string; readonly headId: string; readonly name: string }
@@ -42,15 +43,13 @@ export const STORY_BUST_TALL_MIN_H = 700;
 /** 單張圖的裁切微調：cx＝頭中心的水平位置（0～1）、top＝裁切框上緣（0～1，圖高比例）、ratio＝邊長比例（覆蓋預設）。 */
 export interface StoryHeadCropAdjust { readonly cx?: number; readonly top?: number; readonly ratio?: number }
 
-/** 目視抽查後偏掉的圖：鍵是圖名（不含路徑與 .png，例如 zhang_xing_cai_bust）。沒列的用預設（水平置中、圖頂、依規則的比例）。 */
-export const STORY_HEAD_CROP_ADJUST: Readonly<Record<string, StoryHeadCropAdjust>> = {
-    zhang_xing_cai_bust: { cx: 0.34 },
-};
+/** 離線腳本產生的裁切資料（tools_node/gen-story-head-crop.py，依圖的 alpha 找人物、膚色區找臉）；真半身沒列就走統一比例。 */
+const HEAD_CROP_DATA: { readonly entries: Readonly<Record<string, StoryHeadCropAdjust>> } = headCropJson as unknown as { entries: Record<string, StoryHeadCropAdjust> };
 
 /** 依圖路徑（可含資料夾、.png）查微調表；查不到回 undefined。 */
 export function storyHeadCropAdjust(path: string): StoryHeadCropAdjust | undefined {
     const stem = (path.replace(/\\/g, '/').split('/').pop() ?? '').replace(/\.png$/i, '');
-    return Object.prototype.hasOwnProperty.call(STORY_HEAD_CROP_ADJUST, stem) ? STORY_HEAD_CROP_ADJUST[stem] : undefined;
+    return Object.prototype.hasOwnProperty.call(HEAD_CROP_DATA.entries, stem) ? HEAD_CROP_DATA.entries[stem] : undefined;
 }
 
 /** 半身像的裁切框（圖片像素座標，左上為原點）。純函式，不依賴 cc。 */
