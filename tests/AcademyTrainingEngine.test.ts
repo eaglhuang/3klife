@@ -45,6 +45,7 @@ import {
     IAcademyGimmickHandler,
     academyPhaseOf,
 } from '../assets/scripts/core/systems/nurture/AcademyTypes';
+import { onNewMoodRules, pinLegacyMood } from './AcademyLegacyMoodRules';
 
 const ADMISSION = {
     worldSeed: 'world-alpha',
@@ -812,5 +813,57 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         }
     });
 
-    return suite;
+    suite.test('【新規則】打斷點序列不變；結業多一筆考場趣聞紀事（SCHOOL_EVENT，恰一筆，位於弱冠禮之後、結業之前）', () => onNewMoodRules(() => {
+        let state = createAcademySnapshot(ADMISSION);
+        const seen: string[] = [];
+        for (let guard = 0; guard < 200 && !state.graduated; guard++) {
+            if (state.pendingInterrupt && state.pendingInterrupt !== 'SEASON_EVENT') seen.push(`${state.pendingInterrupt}@${state.currentTurn}`);
+            state = resolveAcademyAction(state, nextAction(state));
+        }
+        assert.equals('MIDTERM@18,COMING_OF_AGE@27,GRADUATION@36', seen.join(','));
+        const milestones = ['TRAIN_FAILED', 'SEASON_EVENT', 'MIDTERM_MET', 'MIDTERM_MISSED', 'TALENT_AWAKEN', 'TRAIN_SPRAIN', 'INJURY_HEALED', 'GODDESS_PRAYER', 'OPPORTUNITY_GRANTED', 'MASTER_HINT'];
+        assert.equals('MIDTERM_CHOICE,COMING_OF_AGE,SCHOOL_EVENT,GRADUATION', state.chronicles.map((c) => c.kind).filter((k) => milestones.indexOf(k as string) < 0).join(','));
+        const anecdotes = state.chronicles.filter((c) => c.kind === 'SCHOOL_EVENT');
+        assert.equals(1, anecdotes.length);
+        assert.equals('ui.academy.chronicle.tag.exam', String((anecdotes[0].descArgs ?? [])[0]));
+    }));
+
+    suite.test('【新規則】全程（三組種子、36 回合）：逐步心情照段位表手算，同種子兩次完全一致，結業一筆趣聞', () => onNewMoodRules(() => {
+        // 段下限 [0,10,30,60,80]，段中點 [5,20,45,70,90]（academy-mood.json）。以下為獨立手算公式，不呼叫引擎的心情函式。
+        const stageOf = (m: number): number => (m >= 80 ? 4 : m >= 60 ? 3 : m >= 30 ? 2 : m >= 10 ? 1 : 0);
+        const anchor = [5, 20, 45, 70, 90];
+        const restTo = (m: number): number => { const s = stageOf(m); return s === 2 ? m : anchor[s < 2 ? s + 1 : s - 1]; };
+        const failTo = (m: number): number => { const s = stageOf(m); return s === 0 ? m : anchor[s - 1]; };
+        const run = (ws: string): AcademyStateSnapshot => {
+            let st = createAcademySnapshot({ ...ADMISSION, worldSeed: ws, controlMode: AcademyControlMode.AUTO });
+            let checked = 0;
+            for (let g = 0; g < 200 && !st.graduated; g++) {
+                const prev = st;
+                let kind: 'REST' | 'TRAIN' | 'OTHER' = 'OTHER';
+                if (prev.pendingInterrupt) st = resolveAcademyAction(prev, { actionType: 'RESOLVE_INTERRUPT', selectedOptionId: prev.interruptOptions[0] });
+                else if (prev.energy < 25) { kind = 'REST'; st = resolveAcademyAction(prev, { actionType: 'REST' }); }
+                else { kind = 'TRAIN'; st = resolveAcademyAction(prev, { actionType: 'TRAIN', targetStat: ACADEMY_STAT_KEYS[prev.currentTurn % 5] }); }
+                assert.isTrue((st.mood as number) >= 0 && (st.mood as number) <= 100, `${ws} 心情在 0~100`);
+                // 期中（第 17→18 回合）有 ±10 點，季事件、傷病等另有心情來源：只核對沒有其他心情來源的單純訓練／休息步
+                const plain = kind !== 'OTHER' && prev.currentTurn !== 17 && !st.pendingInterrupt
+                    && st.chronicles.slice(prev.chronicles.length).every((c) => c.kind === 'TRAIN_FAILED');
+                if (!plain) continue;
+                const m = prev.mood as number;
+                const failed = st.chronicles.length > prev.chronicles.length;
+                const want = kind === 'REST' ? restTo(m) : failed ? failTo(m) : Math.min(100, m + 3);
+                assert.equals(want, st.mood, `${ws} 第 ${prev.currentTurn} 回合 ${kind}${failed ? '失敗' : ''} 心情 ${m}`);
+                checked++;
+            }
+            assert.isTrue(checked >= 10, `${ws} 至少核對 10 步，實際 ${checked}`);
+            return st;
+        };
+        for (const ws of ['world-alpha', 'world-beta', 'world-gamma']) {
+            const a = run(ws);
+            assert.equals(36, a.currentTurn, `${ws} 回合`);
+            assert.equals(JSON.stringify(a), JSON.stringify(run(ws)), `${ws} 同種子重跑完全一致`);
+            assert.equals(1, a.chronicles.filter((c) => c.kind === 'SCHOOL_EVENT').length, `${ws} 一筆考場趣聞`);
+        }
+    }));
+
+    return pinLegacyMood(suite, ["打斷點：第 18 回合前期中", "心情：訓練成功 +3", "第 18 回合期中達標", "第 18 回合期中未達標：精力", "學年挑戰關閉（旗標預設）"]);
 }

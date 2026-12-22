@@ -29,8 +29,8 @@ export interface AcademyMoodStageRules {
 
 export const ACADEMY_MOOD_STAGE_RULES: AcademyMoodStageRules = moodJson as unknown as AcademyMoodStageRules;
 
-/** 功能開關：預設關閉，不改現有平衡 */
-export const ACADEMY_MOOD_STAGES: { enabled: boolean } = { enabled: false };
+/** 功能開關：總PM 12/22 裁定開啟（五段心情、外出 +1 段） */
+export const ACADEMY_MOOD_STAGES: { enabled: boolean } = { enabled: true };
 
 const TOP_STAGE = 4;
 

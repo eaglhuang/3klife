@@ -27,6 +27,7 @@ import { academyTutorBonds, isTutorBondUnlocked } from '../assets/scripts/core/s
 import { ACADEMY_ONBOARDING_CONFIG } from '../assets/scripts/core/systems/nurture/AcademyOnboardingGuide';
 import { summerCampStartTurn } from '../assets/scripts/core/systems/nurture/AcademySummerCamp';
 import { ACADEMY_MIDTERM_TURN, type AcademyLegacySupport, type AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
+import { onNewMoodRules, pinLegacyMood } from './AcademyLegacyMoodRules';
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -1281,6 +1282,41 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.isTrue(isTutorBondUnlocked({ currentTurn: 1 }, [999]), '羈絆達門檻 → 第 1 回合就開');
     });
 
+    suite.test('【新規則】季事件彈窗：標題與兩個選項有字（題庫事件在測試的恆等語系下顯示語系鍵）；沒點選按確認不結算，點 B 再確認就結算 B', async () => onNewMoodRules(async () => {
+        const h = await harness({ interrupt: true });
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        await stepTo(h, 'SEASON_EVENT');
+        const eventId = h.port.record!.committed.seasonEventPending!;
+        // 入學有一半機率先接連鎖開頭（段 id 不在一般季事件池）；兩種都要能選、能結算
+        const poolDef = ACADEMY_GROWTH_RULES.seasonEvent.pool.find((e) => e.id === eventId);
+        const def = poolDef ?? { title: '', options: [{ label: '' }, { label: '' }] };
+        const shown = h.interruptHost.last!;
+        assert.isTrue(h.interruptHost.node.active);
+        assert.equals('季事件', shown.texts.interruptTitle);
+        // 新規則下同一份測試種子會抽到題庫事件（舊規則是連鎖開頭）；測試的語系查詢是恆等函式，題庫事件顯示的是語系鍵
+        if (poolDef) assert.isTrue([def.title, `ui.academy.flow.season.${eventId}.title`].indexOf(shown.texts.interruptBody) >= 0, `標題 ${shown.texts.interruptBody}`);
+        assert.isTrue(shown.actives.interruptOption0 && shown.actives.interruptOption1);
+        if (poolDef) assert.isTrue([def.options[1].label, `ui.academy.flow.season.${eventId}.b`].indexOf(shown.texts.interruptOptionLabel1) >= 0, `選項B ${shown.texts.interruptOptionLabel1}`);
+
+        h.clickers.interruptConfirm();
+        await flush();
+        assert.equals('SEASON_EVENT', h.port.record!.committed.pendingInterrupt, '沒點選不可結算');
+
+        h.clickers.interruptOption1();
+        h.clickers.interruptConfirm();
+        await flush();
+        const after = h.port.record!.committed;
+        assert.isFalse(after.pendingInterrupt === 'SEASON_EVENT');
+        if (poolDef) {
+            assert.isTrue((after.seasonEventDoneIds ?? []).indexOf(eventId) >= 0);
+            assert.contains(after.chronicles.map((c) => (c.descArgs ?? []).join('|')).join('／'), def.options[1].label);
+        } else {
+            assert.isTrue((after.eventChainTriggered ?? []).some((t) => t.segmentId === eventId), '連鎖段記入已觸發');
+        }
+        assert.isFalse(h.interruptHost.node.active);
+    }));
+
     suite.test('培育一步改送 academy.step：權威端紀錄＝畫面端紀錄，失敗不推進（PROG-2-12700）', async () => {
         resetAcademyEnrollRules();
         const h = await harness({ roster: [child({ age: 15 })] });
@@ -1315,5 +1351,5 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.isTrue(await h.ctrl.act({ actionType: 'REST' }), '恢復後可以繼續');
     });
 
-    return suite;
+    return pinLegacyMood(suite, ["季事件彈窗：標題與兩個選項"]);
 }

@@ -22,6 +22,7 @@ import { failRateReductionOf } from '../assets/scripts/core/systems/nurture/Acad
 import { settleYearEndPrayer } from '../assets/scripts/core/systems/nurture/AcademyYearTally';
 import { academyGradeOf, midtermMissRatingDeduction } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
 import { ACADEMY_STAT_KEYS, ACADEMY_YEAR_TURNS, AcademyControlMode, AcademyId, type AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
+import { onNewMoodRules, pinLegacyMood } from './AcademyLegacyMoodRules';
 
 function makeSnapshot(childId: string, extra: Partial<AcademyStateSnapshot> = {}): AcademyStateSnapshot {
     const base = createAcademySnapshot({
@@ -373,5 +374,24 @@ export function createAcademyEngineHooksSuite(): TestSuite {
         assert.equals(1, again.burstState!.history.length, '只有一筆');
     });
 
-    return suite;
+    suite.test('【新規則】受傷時失敗率 +20 點再扣該段成功率修正（手算：max(0, 基礎+20−修正)）', () => onNewMoodRules(() => {
+        // 基礎失敗率＝0.6×((70−精力)/70)²；精力 100 為 0，精力 30 為 0.6×(40/70)²＝0.1959
+        // 心情段修正：極差 −20、差 −10、普通 0、好 +10、極好 +20（academy-mood.json trainSuccessModPct）；失敗率＝max(0, 基礎 − 修正/100)
+        const rows: Array<{ energy: number; mood: number; clean: number; hurt: number }> = [
+            { energy: 100, mood: 45, clean: 0, hurt: 0.2 },        // 普通：0 → 0+0.2
+            { energy: 100, mood: 60, clean: 0, hurt: 0.1 },        // 好 +10：max(0,0−0.1)=0；max(0,0.2−0.1)=0.1
+            { energy: 100, mood: 5, clean: 0.2, hurt: 0.4 },       // 極差 −20：0+0.2；0.2+0.2
+            { energy: 30, mood: 45, clean: 0.1959, hurt: 0.3959 }, // 普通：0.1959；+0.2
+            { energy: 30, mood: 80, clean: 0, hurt: 0.1959 },      // 極好 +20：max(0,0.1959−0.2)=0；0.1959+0.2−0.2
+        ];
+        for (const r of rows) {
+            const base = { ...makeSnapshot('fail-rate-new', { energy: r.energy }), mood: r.mood };
+            const hurt = { ...base, injury: { kind: 'sprain' as const, turnsLeft: 2 } };
+            const tag = `精力${r.energy} 心情${r.mood}`;
+            assert.isTrue(Math.abs(previewAcademyTrain(base, 'int', 0).failRate - r.clean) < 0.001, `${tag} 無傷失敗率`);
+            assert.isTrue(Math.abs(previewAcademyTrain(hurt, 'int', 0).failRate - r.hurt) < 0.001, `${tag} 受傷失敗率`);
+        }
+    }));
+
+    return pinLegacyMood(suite, ["受傷時訓練失敗率加 failBonusPct"]);
 }

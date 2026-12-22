@@ -30,6 +30,8 @@ export function createInstructorGachaScreenSuite(): TestSuite {
     const rules = readJson<InstructorGachaRules>('instructor-gacha-rules.json');
     const pool = cardsInPool(rules.pool, cards);
     const jade = rules.cost.jadePerPull;
+    /** 十連每一抽靈玉（暫定 1350÷10＝135） */
+    const tenJade = rules.cost.jadeTen / rules.pullCount.ten;
 
     let idSeq = 0;
     function make(wallet: { mentorTickets?: number; gems?: number }, rng: () => number = () => 0.99) {
@@ -98,28 +100,29 @@ export function createInstructorGachaScreenSuite(): TestSuite {
     });
 
     suite.test('要花靈玉：跳確認列明用幾張券、幾靈玉；取消就不扣', async () => {
-        const s = make({ mentorTickets: 4, gems: 10 * jade });
+        const s = make({ mentorTickets: 4, gems: 10 * tenJade });
         const log = newLog();
         const r = await s.run(10, ui([false], log));
         assert.equals('cancelled', r.status);
         assert.equals(1, log.confirms.length);
         assert.equals(4, log.confirms[0].breakdown.ticketsUsed);
-        assert.equals(6 * jade, log.confirms[0].breakdown.jadeUsed);
+        assert.equals(6 * tenJade, log.confirms[0].breakdown.jadeUsed);
         assert.isFalse(log.confirms[0].changed);
         assert.equals(4, s.balances().tickets);
-        assert.equals(10 * jade, s.balances().jade);
+        assert.equals(10 * tenJade, s.balances().jade);
         assert.equals(0, s.store.receiptCount());
         assert.isTrue(s.pendingRequestId === null);
     });
 
     suite.test('確認後才扣；結果列出十張', async () => {
-        const s = make({ mentorTickets: 4, gems: 10 * jade });
+        const s = make({ mentorTickets: 4, gems: 10 * tenJade });
         const r = await s.run(10, ui([true], newLog()));
         assert.equals('done', r.status);
         if (r.status !== 'done') return;
         assert.equals(10, r.receipt.cards.length);
         assert.equals(0, s.balances().tickets);
-        assert.equals(4 * jade, s.balances().jade);
+        // 4 張券＋6 抽靈玉（每抽 135）：靈玉剩 10 抽價減 6 抽價
+        assert.equals(4 * tenJade, s.balances().jade);
     });
 
     suite.test('確認視窗開著時餘額變了：提示內容已變並重新確認', async () => {

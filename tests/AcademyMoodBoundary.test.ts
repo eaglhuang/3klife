@@ -26,6 +26,7 @@ import { buildAcademyOutingPreview } from '../assets/scripts/core/systems/nurtur
 import { encounterChancePct } from '../assets/scripts/core/systems/nurture/AcademyOutingEncounter';
 import { normalizeAcademySnapshotP2 } from '../assets/scripts/core/services/GameAcademySaveStore';
 import { AcademyId, type AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
+import { onNewMoodRules, pinLegacyMood } from './AcademyLegacyMoodRules';
 
 const ADMISSION = {
     worldSeed: 'world-alpha',
@@ -235,5 +236,58 @@ export function createAcademyMoodBoundarySuite(): TestSuite {
         }
     });
 
-    return suite;
+    // ── 新規則（五段心情）對應舊規則釘值案例；期望值全由 academy-mood.json 的段位表手算 ──
+    // 段下限 [0,10,30,60,80]，段中點（落點）[5,20,45,70,90]；普通段（30~59）休息不動；其他段往普通靠 1 段落到該段中點。
+
+    suite.test('【新規則】休息：往普通靠 1 段（100→70、80→70、60→45、59→59、45→45、30→30、29→45、10→45、9→20、0→20）', () => onNewMoodRules(() => {
+        const table: Array<[number, number]> = [[100, 70], [80, 70], [60, 45], [59, 59], [45, 45], [30, 30], [29, 45], [10, 45], [9, 20], [0, 20]];
+        for (const [from, to] of table) {
+            const next = resolveAcademyAction({ ...withMood(createAcademySnapshot(ADMISSION), from), currentTurn: 3 }, { actionType: 'REST' });
+            assert.equals(to, moodOf(next), `心情 ${from} 休息後`);
+        }
+    }));
+
+    suite.test('【新規則】舊存檔缺 mood：視為初始 60（好）休息後落到普通段中點 45；連續休息 45、45、45、45；從 5 起為 20、45、45、45', () => onNewMoodRules(() => {
+        const legacy = JSON.parse(JSON.stringify(createAcademySnapshot(ADMISSION))) as Record<string, unknown>;
+        delete legacy.mood;
+        const loaded = normalizeAcademySnapshotP2(legacy as unknown as AcademyStateSnapshot);
+        assert.equals(45, moodOf(resolveAcademyAction(loaded, { actionType: 'REST' })));
+        const run = (start: number): number[] => {
+            let s: AcademyStateSnapshot = withMood(createAcademySnapshot(ADMISSION), start);
+            const seen: number[] = [];
+            for (let turn = 1; turn <= 4; turn++) { s = resolveAcademyAction({ ...s, currentTurn: turn }, { actionType: 'REST' }); seen.push(moodOf(s)); }
+            return seen;
+        };
+        assert.equals('45,45,45,45', run(MOOD.initial).join(','));
+        assert.equals('20,45,45,45', run(5).join(','));
+    }));
+
+    suite.test('【新規則】期中：休息先落段再 ±10 點（達標 100→70→80、60→45→55；未達標 0→20→10、60→45→35）', () => onNewMoodRules(() => {
+        const rich = (m: number) => ({ ...withMood(createAcademySnapshot(ADMISSION), m), currentTurn: 17, stats: { str: 124, lea: 124, int: 124, pol: 124, cha: 124 } });
+        const poor = (m: number) => ({ ...withMood(createAcademySnapshot({ ...ADMISSION, initialEnergy: 50 }), m), currentTurn: 17, stats: { str: 10, lea: 10, int: 10, pol: 10, cha: 10 } });
+        assert.equals(80, moodOf(resolveAcademyAction(rich(100), { actionType: 'REST' })));
+        assert.equals(55, moodOf(resolveAcademyAction(rich(60), { actionType: 'REST' })));
+        assert.equals(10, moodOf(resolveAcademyAction(poor(0), { actionType: 'REST' })));
+        assert.equals(35, moodOf(resolveAcademyAction(poor(60), { actionType: 'REST' })));
+    }));
+
+    suite.test('【新規則】訓練：成功 +3 點（60→63、100 夾在 100）；失敗 −1 段（60→45、20→5、5 維持 5）', () => onNewMoodRules(() => {
+        let sawFail = false;
+        let sawOk = false;
+        for (let i = 0; i < 40; i++) {
+            const seed = { ...ADMISSION, worldSeed: `mood-train-${i}` };
+            for (const [from, ok, fail] of [[60, 63, 45], [20, 23, 5], [5, 8, 5]] as Array<[number, number, number]>) {
+                const base = { ...withMood(createAcademySnapshot(seed), from), energy: 0 }; // 精力 0：基礎失敗率 0.6，成敗都會出現
+                const next = resolveAcademyAction(base, { actionType: 'TRAIN', targetStat: 'str' });
+                const failed = next.chronicles.some((c) => c.kind === 'TRAIN_FAILED');
+                assert.equals(failed ? fail : ok, moodOf(next), `心情 ${from} 訓練${failed ? '失敗' : '成功'}後`);
+                if (failed) sawFail = true; else sawOk = true;
+            }
+        }
+        assert.isTrue(sawFail && sawOk, '40 個種子內成功與失敗都應出現');
+        const top = resolveAcademyAction({ ...withMood(createAcademySnapshot(ADMISSION), 100), energy: 100 }, { actionType: 'TRAIN', targetStat: 'str' });
+        assert.equals(100, moodOf(top), '精力滿時基礎失敗率 0，扣掉心情修正仍 0，必成功：100+3 夾回 100');
+    }));
+
+    return pinLegacyMood(suite, ["心情在上限 100 時休息", "心情在上限 100 時，期中達標", "心情在下限 0 時，期中未達標", "舊存檔缺 mood 欄位：休息後", "連續休息（第 1", "連續休息到上限後"]);
 }

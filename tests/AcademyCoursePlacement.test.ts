@@ -9,6 +9,7 @@ import { getAcademyCourseCards, getAcademyLastTrainFx, type IAcademyCourseCard }
 import { ACADEMY_COURSE_CONFIG, ACADEMY_MENTOR_TRAINING, academyCourseRoster } from '../assets/scripts/core/systems/nurture/AcademyCourseStation';
 import { SAME_SCHOOL_BONUS_PCT } from '../assets/scripts/core/systems/nurture/AcademySameSchoolTraining';
 import { createAcademySnapshot, resolveAcademyAction } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
+import { onNewMoodRules, pinLegacyMood } from './AcademyLegacyMoodRules';
 import {
     ACADEMY_STAT_KEYS,
     AcademyControlMode,
@@ -319,5 +320,21 @@ export function createAcademyCoursePlacementSuite(): TestSuite {
         assert.equals(1, train(enrolled('fatigue'), 'str').academyFatigue!.consecutiveTraining);
     });
 
-    return suite;
+    suite.test('【新規則】疲勞失敗率 +10 點再扣心情段修正（手算：max(0, 0+10−修正)）', () => onNewMoodRules(() => {
+        // 精力滿（基礎失敗率 0）。疲勞 +10；修正：極差 −20、差 −10、普通 0、好 +10
+        const rows: Array<{ mood: number; clean: number; tired: number }> = [
+            { mood: 45, clean: 0, tired: 10 },  // 普通
+            { mood: 60, clean: 0, tired: 0 },   // 好 +10：max(0,0−10)=0；max(0,10−10)=0（疲勞被好心情抵銷）
+            { mood: 20, clean: 10, tired: 20 }, // 差 −10：0+10；10+10
+            { mood: 5, clean: 20, tired: 30 },  // 極差 −20：0+20；10+20
+        ];
+        for (const r of rows) {
+            const s = { ...enrolled('fatigue-new'), mood: r.mood };
+            assert.equals(r.clean, getAcademyCourseCards(s)[0].failRatePct, `心情${r.mood} 無疲勞`);
+            s.academyFatigue = { consecutiveTraining: 5, settledLevel: 'EXHAUSTED' };
+            assert.equals(r.tired, getAcademyCourseCards(s)[0].failRatePct, `心情${r.mood} 疲勞`);
+        }
+    }));
+
+    return pinLegacyMood(suite, ["疲勞：上一季末結算為疲勞時失敗率"]);
 }

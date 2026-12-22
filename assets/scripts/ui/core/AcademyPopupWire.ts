@@ -11,7 +11,8 @@
  *
  * Unity 對照：一個選擇 Popup 的路由表（Router），只決定哪個 View 接哪份 ViewModel，View 本身不知道流程。
  */
-import type { AcademyInterruptKind } from '../../core/systems/nurture/AcademyTypes';
+import type { AcademyInterruptKind, AcademyStateSnapshot } from '../../core/systems/nurture/AcademyTypes';
+import { buildAcademyOutingResultModel, type AcademyOutingResultModel } from '../../core/systems/nurture/AcademyOutingResultModel';
 import { academyEventView, seasonEventDataById, type AcademyEventData } from './AcademyEventView';
 import { academyMidtermView, type AcademyMidtermViewModel } from './AcademyMidtermView';
 import type { AcademyFlowTextLookup, AcademyFlowViewState } from './AcademyFlowView';
@@ -98,4 +99,34 @@ export function academyMidtermPopupView(
         options: snap.interruptOptions,
         picked: picked !== null && snap.interruptOptions.indexOf(picked) >= 0 ? picked : null,
     }, lookup);
+}
+
+/**
+ * 外出結果小視窗的入口旗標（總PM 12/22 裁定開啟）。關閉時 academyOutingResultPopupOf 一律回 null，外出流程與舊版完全相同。
+ * 網址 ?acadOutingResult=1 也可臨時打開（截圖測試用），=0 強制關。畫面在 coreux/AcademyOutingResultLayout，由 AcademyFlowController 掛上。
+ */
+export const ACADEMY_OUTING_RESULT_POPUP: { enabled: boolean } = { enabled: true };
+
+export const ACADEMY_OUTING_RESULT_URL_PARAM = 'acadOutingResult';
+
+/** 旗標與網址參數合併後，小視窗是否啟用；search 可傳入方便測試，預設讀目前網址 */
+export function academyOutingResultOn(search?: string): boolean {
+    let q = search;
+    if (q === undefined) q = typeof location !== 'undefined' ? location.search : '';
+    const m = new RegExp('[?&]' + ACADEMY_OUTING_RESULT_URL_PARAM + '=([01])').exec(q);
+    if (m) return m[1] === '1';
+    return ACADEMY_OUTING_RESULT_POPUP.enabled;
+}
+
+/**
+ * 外出動作剛結算完（前後快照比對）才回傳小視窗資料；旗標關、不是外出、或沒有新外出結果回 null。
+ * 同一次外出只有一次轉換，所以只會出現一次；讀檔重進沒有前後轉換，不會重跳。
+ */
+export function academyOutingResultPopupOf(
+    prev: Readonly<AcademyStateSnapshot>,
+    next: Readonly<AcademyStateSnapshot>,
+    search?: string,
+): AcademyOutingResultModel | null {
+    if (!academyOutingResultOn(search)) return null;
+    return buildAcademyOutingResultModel(prev, next);
 }

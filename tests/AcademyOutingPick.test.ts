@@ -12,6 +12,7 @@ import {
     resolveAcademyAction,
 } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
 import { ACADEMY_ENERGY_MAX, AcademyId, type AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
+import { onNewMoodRules, pinLegacyMood } from './AcademyLegacyMoodRules';
 
 const ROOT = 'a'.repeat(64);
 
@@ -87,5 +88,17 @@ export function createAcademyOutingPickSuite(): TestSuite {
         assert.equals(outingEvents.seasons[3], outingSeasonOf(-1), '負值不出錯（取模）');
     });
 
-    return suite;
+    suite.test('【新規則】外出：心情固定 +1 段（50→70，100 維持 100），事件不再改心情；精力仍加事件回復量', () => onNewMoodRules(() => {
+        const s = fresh();
+        s.energy = 40;
+        s.mood = 50; // 普通段（30~59）→ +1 段＝好段中點 70
+        const expected = pickAcademyOutingEvent(s.inheritSeedHex ?? `${s.clanUuid}|${s.childId}|${s.academyId}`, s.currentTurn, 0);
+        const after = resolveAcademyAction(s, { actionType: 'OUTING' });
+        assert.equals(70, after.mood, '普通 +1 段落到好段中點 70');
+        assert.equals(40 + expected.energyGain, after.energy, '精力加事件回復量');
+        const top = resolveAcademyAction({ ...fresh(), energy: 40, mood: 100 }, { actionType: 'OUTING' });
+        assert.equals(100, top.mood, '已在最高段不變');
+    }));
+
+    return pinLegacyMood(suite, ["出遊結算寫入 lastOutingEvent"]);
 }
