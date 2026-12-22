@@ -17,7 +17,11 @@ import { stageModel } from '../assets/scripts/ui/core/AcademyStageView';
 import type { AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 
 const ROOT = path.resolve(__dirname, '..');
-const REQUEST_FILE = path.join(ROOT, 'i18n-requests', 'PROG-2-12589.json');
+/** 說明鍵分別由各卡的請求檔申請：stage／outing 在 12589，季事件說明在 12595（卡 B） */
+const REQUEST_FILES = [
+    path.join(ROOT, 'i18n-requests', 'PROG-2-12589.json'),
+    path.join(ROOT, 'i18n-requests', 'PROG-2-12595.json'),
+];
 const HELP_SOURCE = path.join(ROOT, 'assets', 'scripts', 'ui', 'core', 'AcademyHelpButton.ts');
 
 /** 語系未載入時 lookup 原樣回傳鍵名 */
@@ -33,8 +37,10 @@ const fakeLookup = (key: string): string => {
 };
 
 function loadRequestKeys(): string[] {
-    const doc = JSON.parse(fs.readFileSync(REQUEST_FILE, 'utf8')) as { requests: { key: string; zhTW: string }[] };
-    return doc.requests.map((r) => r.key);
+    return REQUEST_FILES.flatMap((file) => {
+        const doc = JSON.parse(fs.readFileSync(file, 'utf8')) as { requests: { key: string; zhTW: string }[] };
+        return doc.requests.map((r) => r.key);
+    });
 }
 
 /** 最小快照：stageModel 只讀到的欄位，其餘用空值填滿 */
@@ -63,7 +69,7 @@ export function createAcademyHelpButtonSuite(): TestSuite {
         }
     });
 
-    suite.test('說明文字鍵都已列在 i18n-requests/PROG-2-12589.json（禁止直接改 locale）', () => {
+    suite.test('說明文字鍵都已列在各卡的 i18n-requests 請求檔（12589／12595；禁止直接改 locale）', () => {
         const requested = loadRequestKeys();
         for (const id of ACADEMY_HELP_IDS) {
             const entry = ACADEMY_HELP_ENTRIES[id];

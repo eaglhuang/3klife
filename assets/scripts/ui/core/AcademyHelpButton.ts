@@ -25,7 +25,7 @@ export interface AcademyHelpEntry {
     readonly bodyKey: string;
 }
 
-/** 說明內容表（資料驅動）：鍵名對應 i18n-requests/PROG-2-12589.json */
+/** 說明內容表（資料驅動）：鍵名對應 i18n-requests（stage／outing 在 PROG-2-12589.json，event 在 PROG-2-12595.json） */
 export const ACADEMY_HELP_ENTRIES: Readonly<Record<AcademyHelpId, AcademyHelpEntry>> = {
     stage: {
         id: 'stage',
