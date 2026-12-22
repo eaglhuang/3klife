@@ -273,8 +273,11 @@ export function createLifeSkillPlayGroup1Suite(): TestSuite {
         for (const seed of ['pm-a', 'pm-b', 'pm-c']) {
             const inst = mk('paper_making', seed);
             assert.isTrue(inst.view().progress! < 0.65, `起始不均 ${seed}`);
-            for (let k = 0; k < 20 && inst.view().progress! < 0.86; k++) shake(inst);
-            for (let k = 0; k < 60; k++) inst.tick(0.02);
+            // 沒過標線就晃；過了就停手等長條變綠
+            for (let k = 0; k < 900 && !inst.finished() && part(inst, 'meter')!.tint !== 'good'; k++) {
+                if (k % 20 === 0 && inst.view().progress! < 0.86) shake(inst);
+                inst.tick(0.02);
+            }
             inst.press('lift', true);
             assert.isTrue(inst.result()?.outcome === 'success', seed);
         }

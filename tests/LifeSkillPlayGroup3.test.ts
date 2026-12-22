@@ -148,6 +148,20 @@ export function createLifeSkillPlayGroup3Suite(): TestSuite {
         assert.isTrue(r.outcome !== 'success' && r.bonusRatio > 0, '失敗也有小收穫');
     });
 
+    suite.test('撐船：不看畫面亂拖，過關不到兩成', () => {
+        const rng = makeRng('ferry-spam');
+        let pass = 0;
+        for (let k = 0; k < 300; k++) {
+            const inst = mk('ferrying', `ferry-spam-${k}`);
+            for (let n = 0; n < 2100 && !inst.finished(); n++) {
+                if (n % 15 === 0) inst.drag!('river', { phase: 'end', x: 0.5, y: 0.5, startX: 0.5, startY: 0.5, dx: rng() * 0.8 - 0.4, dy: rng() * 0.8 - 0.4 });
+                inst.tick(0.02);
+            }
+            if (inst.result()?.outcome !== 'fail') pass += 1;
+        }
+        assert.isTrue(pass <= 60, `亂拖 300 局過關 ${pass} 局`);
+    });
+
     suite.test('養蜂：沒有蜜格亂伸手會驚動蜂群；取蜜後要再燻；一直燻不放不能過關', () => {
         const calm = (i: SkillPlayInstance): number => part(i, 'calm')!.value!;
         const early = mk('beekeeping', 'early');

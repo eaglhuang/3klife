@@ -21,6 +21,7 @@ const ZH: Record<string, string> = {
     "life.play.pottery.hint2": "按住拉坯往上拉；坯身歪過頭就拉不動，要點「左扶」「右扶」扶正，歪太久會垮。",
     "life.play.paper3.hint2": "往漿薄的那邊拖，把漿晃勻；過標線先停手，等長條變綠再按「起簾」，太早會破。",
     "life.play.ferry3.hint": "往後斜拖再放開撐一篙；避開漩渦礁石，靠上渡口。",
+    "life.play.ferry3.hint2": "往後斜拖再放開撐一篙。水流會推船，撞漩渦礁石一次平手，兩次翻船；要對準渡口靠岸。",
     "life.play.ferry3.status": "航程 {0}%　船身 {1}/{2}",
     "life.play.ferry3.left_calm": "水流往左，平緩",
     "life.play.ferry3.left_strong": "水流往左，湍急",
