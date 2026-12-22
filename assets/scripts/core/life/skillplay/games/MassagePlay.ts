@@ -5,20 +5,27 @@
  * 按壓超過一定時間就會喊痛（力道太大），喊痛三次失敗。走完全程或三處都舒緩即結束。
  * 專屬變化：每局隨機痠痛點位置（每處間距不同）。
  */
+import tuning from '../../../../../resources/data/skill-play-massage.json';
 import type { ArtPart, PartState, PlayControl, PlayResult, PlayView, SkillPlayDef, SkillPlayEntry, SkillPlayInstance } from '../SkillPlayTypes';
 
 export const MASS_SPOTS = 3;
-export const MASS_OUCH_MAX = 3;
-const STROKE_SPEED = 0.12;
-const RELIEF_RATE = 0.5;
-const PRESS_MAX = 1.2;
-const REACH = 0.05;
+export const MASS_OUCH_MAX: number = tuning.ouchMax;
+const STROKE_SPEED: number = tuning.strokeSpeed;
+const RELIEF_RATE: number = tuning.reliefRate;
+const PRESS_MAX: number = tuning.pressMaxSec;
+/** 快要喊痛時手掌先變紅，讓玩家看得出該放手 */
+const PRESS_WARN: number = tuning.pressWarnSec;
+const REACH: number = tuning.reach;
+/** 手掌中心走過的寬度（痠痛點用同一把尺，看起來對準就是真的對準） */
+const TRAVEL = 0.84;
+const PALM_CENTER = 0.09;
+const SPOT_W = REACH * 2 * TRAVEL;
 
 const art: ArtPart[] = [
     { id: 'bg', slot: 'background', shape: 'massage_back', sprite: 'life/skill-art/popups/massage', source: 'existing', fx: 0, fy: 0, fw: 1, fh: 1 },
     { id: 'palm', slot: 'tool', shape: 'palm', source: 'vector', fx: 0.02, fy: 0.56, fw: 0.14, fh: 0.3, missingArt: '雙手' },
     { id: 'steam', slot: 'feedback', shape: 'steam', source: 'vector', fx: 0.05, fy: 0.3, fw: 0.9, fh: 0.2, missingArt: '氣流' },
-    ...[0, 1, 2].map((i): ArtPart => ({ id: `s${i}`, slot: 'target', shape: 'sore_spot', source: 'vector', fx: 0.1, fy: 0.42, fw: 0.08, fh: 0.14, missingArt: '痠痛點' })),
+    ...[0, 1, 2].map((i): ArtPart => ({ id: `s${i}`, slot: 'target', shape: 'sore_spot', source: 'vector', fx: PALM_CENTER - SPOT_W / 2, fy: 0.42, fw: SPOT_W, fh: 0.14, missingArt: '痠痛點' })),
 ];
 const controls: PlayControl[] = [
     { id: 'stroke', labelKey: 'life.play.massage.stroke', kind: 'hold', shape: 'hand', fx: 0.02, fy: 0.02, fw: 0.45, fh: 0.2, tint: 'cold' },
@@ -96,9 +103,9 @@ class MassageInstance implements SkillPlayInstance {
 
     view(): PlayView {
         const parts: PartState[] = [
-            { id: 'palm', dx: this.pos * 0.84 },
+            { id: 'palm', dx: this.pos * TRAVEL, tint: this.pressHeld >= PRESS_WARN ? 'hot' : 'none' },
             { id: 'steam', visible: this.steam > 0, value: this.steam / 0.3 },
-            ...this.spots.map((_, i): PartState => ({ id: `s${i}`, dx: this.spots[i] * 0.84, value: this.relief[i] })),
+            ...this.spots.map((_, i): PartState => ({ id: `s${i}`, dx: this.spots[i] * TRAVEL, value: this.relief[i] })),
         ];
         return {
             parts,

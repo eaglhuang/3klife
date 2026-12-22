@@ -11,8 +11,8 @@ import type { ArtPart, PlayControl, PlayView, PartState, SkillPlayDef, SkillPlay
 import { clamp } from '../SkillPlayTypes';
 
 export const HORSE_RED = 0.6;
-export const HORSE_KICK_LIMIT = 2;
-const TEMPER = { hot: 0.1, gentle: 0.05 } as const;
+export const HORSE_KICK_LIMIT: number = tuning.kickLimit;
+const TEMPER: { readonly hot: number; readonly gentle: number } = { hot: tuning.hotPerSec, gentle: tuning.gentlePerSec };
 
 const art: ArtPart[] = [
     { id: 'bg', slot: 'background', shape: 'tea_table', source: 'existing', fx: 0, fy: 0, fw: 1, fh: 1 },
@@ -58,7 +58,7 @@ class HorseCareInstance implements SkillPlayInstance {
         this.startleFlash = Math.max(0, this.startleFlash - dt);
         this.agitation += this.rate * dt;
         if (this.brushing && this.agitation < HORSE_RED) {
-            this.progress = clamp(this.progress + 0.18 * dt, 0, 1);
+            this.progress = clamp(this.progress + tuning.brushPerSec * dt, 0, 1);
             this.agitation += tuning.brushAgitationPerSec * dt;
         } else if (this.brushing) this.agitation += tuning.overRedAgitationPerSec * dt;
         if (this.agitation >= 1) {
