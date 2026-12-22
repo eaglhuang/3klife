@@ -185,10 +185,14 @@ function buildSeasonSink(
             (hall as { nationSeats?: Record<string, string> }).nationSeats ?? {},
             (owners as { overrides?: Record<string, string> }).overrides ?? {},
         );
+        const seat = session.playerHallMapSeat;
+        const homeCityIds = world.cities.filter((c) => c.province === seat).map((c) => c.id);
         const cycle = createSeasonCycle({
             world, params: normalizeGenParams(genRaw), seed: seasonSeedOf(session.clanUuid), startSeason: 0,
             // 邊疆部族劫掠：只用於演出與季末小報（PROG-2-12335），不改城池／兵力／存檔
             frontier: normalizeRaidParams(raidRaw),
+            // 玩家根據地州的城不演被攻下或倒戈（PROG-2-12767），演出、小報、資訊卡同一份來源
+            shieldedCityIds: homeCityIds,
         });
         // 補算到上一季（不播演出）；結果由玩家 id 與季數決定，和一路玩下來相同
         const elapsed = session.seasonsElapsed ?? 0;
@@ -232,8 +236,6 @@ function buildSeasonSink(
         const rumor: RumorParams = parseRumorParams(grading);
         const worldGeo = createWorldGeo(geo);
         const hops: HopsFinder = hopsFromWorldGeo(worldGeo);
-        const seat = session.playerHallMapSeat;
-        const homeCityIds = world.cities.filter((c) => c.province === seat).map((c) => c.id);
         if (dipOn && session.peekWorldEvents) {
             const evs = session.peekWorldEvents();
             for (let s = Math.max(0, elapsed - RECENT_EVENT_SEASONS); s < elapsed; s++) {
