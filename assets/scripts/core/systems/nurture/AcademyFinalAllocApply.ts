@@ -85,15 +85,20 @@ export function previewExclusiveGrant(
     return { kind: out.kind, ultimateId: out.ultimateId, level: out.level, alreadyGranted: false };
 }
 
+/** 記下這一次結業已送過奧義（學識點帳本的 0 點明細）；不改輸入 */
+export function withOugiGrantMarker(general: Readonly<GeneralConfig>): GeneralConfig {
+    const ledger = general.academyKnowledgeLedger ?? createKnowledgeLedger();
+    const marker: KnowledgeEntry = { kind: 'spend', category: 'tactic', amount: 0, balanceAfter: ledger.balance, refId: ougiGrantRefOf(general) };
+    return { ...general, academyKnowledgeLedger: { ...ledger, entries: [...ledger.entries, marker] } } as GeneralConfig;
+}
+
 /** 真的送專屬奧義（改 next）：有標記就不送；送了就寫標記到學識點帳本 */
 function applyExclusiveGrant(next: GeneralConfig, grant: ExclusiveUltimateGrantFn): AcademyExclusiveGrantResult {
     if (hasOugiGrantMarker(next)) return { kind: 'none', ultimateId: null, level: 0, alreadyGranted: true };
     const out = grant((next.ultimateSlots ?? []).map((s) => ({ ...s })), next.rebirthCount);
     if (out.kind === 'none') return { kind: 'none', ultimateId: out.ultimateId, level: out.level, alreadyGranted: false };
     next.ultimateSlots = out.slots.map((s) => ({ ...s }));
-    const ledger = next.academyKnowledgeLedger ?? createKnowledgeLedger();
-    const marker: KnowledgeEntry = { kind: 'spend', category: 'tactic', amount: 0, balanceAfter: ledger.balance, refId: ougiGrantRefOf(next) };
-    next.academyKnowledgeLedger = { ...ledger, entries: [...ledger.entries, marker] };
+    next.academyKnowledgeLedger = withOugiGrantMarker(next).academyKnowledgeLedger;
     return { kind: out.kind, ultimateId: out.ultimateId, level: out.level, alreadyGranted: false };
 }
 

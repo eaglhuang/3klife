@@ -16,8 +16,10 @@ import { buildAcademyRunRecapText } from '../../core/systems/nurture/AcademyRunR
 import { getAcademyRival } from '../../core/systems/nurture/AcademyRival';
 import { academyRunCountersOf, settleAcademyAchievements } from '../../core/systems/nurture/AcademyAchievementSettle';
 import type { AcademyGrade } from '../../core/systems/nurture/AcademyGraduation';
+import type { AcademyOugiResult } from '../../core/systems/nurture/AcademyFinalAllocation';
 import { grantNextExclusiveUltimate } from '../../core/systems/UltimateSlotUnlock';
 import { previewExclusiveGrant, ougiGrantLine, applyFinalAllocToGeneral, applyOugiFallback, finalAllocStateFor, generalStatsOf, resolveOugiFor, shouldOpenFinalAlloc, finalAllocSkillName } from '../../core/systems/nurture/AcademyFinalAllocApply';
+import { applyInheritedOugi, inheritedOugiLine, pickInheritedOugi } from '../../core/systems/nurture/AcademyInheritedOugi';
 import { openAcademyFinalAllocOverlay } from '../core/AcademyFinalAllocOverlay';
 import { SceneLoadProgress, sceneLoadState } from '../../shared/SceneLoadProgress';
 import { LobbyMountScheduler, normalizeLobbyMountConfig, type LobbyMountConfig, type LobbyMountEntry, type LobbyMountEnv } from '../core/LobbyMountScheduler';
@@ -1935,19 +1937,25 @@ export class LobbyScene extends Component {
             finalAlloc: async (result) => {
                 const general = result.general;
                 const state = finalAllocStateFor(general);
-                const ougi = resolveOugiFor(general, result.grade);
-                if (!shouldOpenFinalAlloc(state, ougi)) return null;
                 const ultimateName = (id: string): string => services().ultimateNameOf(id) ?? id;
                 const lookup = (key: string): string => services().i18n.t(key);
+                // 孩子優先傳承父母一招專屬奧義；父母都沒有才照原規則升固有技能（使用者 12/22 裁定）
+                const parentOf = (id: string) => services().session.roster.find((g) => g.id === id);
+                const heir = pickInheritedOugi(general, result.grade, parentOf);
+                const ougi: AcademyOugiResult = heir
+                    ? { unlocked: true, kind: 'exclusive_skill', skillId: heir.ultimateId, reason: null }
+                    : resolveOugiFor(general, result.grade);
+                if (!shouldOpenFinalAlloc(state, ougi)) return null;
+                const heirLine = heir ? inheritedOugiLine(parentOf(heir.sourceParentUid)?.name ?? '', ultimateName(heir.ultimateId), lookup) : '';
                 const chosen = await openAcademyFinalAllocOverlay(this.node, {
                     stats: generalStatsOf(general), state, ougi,
                     lookup: (key: string): string => services().i18n.t(key),
                     skillName: (id) => finalAllocSkillName(id, skillNameOf, (key) => services().i18n.t(key)),
-                    ougiLine: ougi.unlocked && ougi.kind !== 'innate_upgrade' ? ougiGrantLine(previewExclusiveGrant(general, grantNextExclusiveUltimate), ultimateName, lookup) : '',
+                    ougiLine: heirLine || (ougi.unlocked && ougi.kind !== 'innate_upgrade' ? ougiGrantLine(previewExclusiveGrant(general, grantNextExclusiveUltimate), ultimateName, lookup) : ''),
                 });
-                const applied = applyFinalAllocToGeneral(general, chosen, result.grade, grantNextExclusiveUltimate);
-                let finalGeneral = applied.general;
-                if (applied.innateUpgradeSkillId) {
+                const applied = applyFinalAllocToGeneral(general, chosen, result.grade, heir ? undefined : grantNextExclusiveUltimate);
+                let finalGeneral = heir ? applyInheritedOugi(applied.general, heir) : applied.general;
+                if (!heir && applied.innateUpgradeSkillId) {
                     // 固有技能升級走技能 API；升不了（經驗門檻等）改給專屬奧義，兩者都不行才記警告並提示原因
                     const res = await services().api.cmd('skill.upgrade', {
                         holder: { kind: 'general', id: general.id }, skillId: applied.innateUpgradeSkillId,

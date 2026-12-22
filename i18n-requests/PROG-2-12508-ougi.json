@@ -28,6 +28,13 @@
       "screen": "academy-graduation-result",
       "maxWidth": 16,
       "note": "學府結業結算／期末加點畫面：武將沒有專屬奧義，結業不送奧義。"
+    },
+    {
+      "key": "ui.academy.finalalloc.ougi.inherited",
+      "zhTW": "傳承{parent}的奧義：{name}",
+      "screen": "academy-graduation-result",
+      "maxWidth": 18,
+      "note": "學府期末加點畫面：孩子結業傳承父母一招專屬奧義。{parent} 為父或母的名字，{name} 為奧義名稱。"
     }
   ]
 }

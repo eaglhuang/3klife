@@ -105,8 +105,13 @@ export interface AcademyOugiResult {
     readonly reason: 'grade_too_low' | 'no_skill' | null;
 }
 
+/** 評級是否達到結業送奧義的門檻 */
+export function ougiGrantAllowed(grade: AcademyGrade): boolean {
+    return (GRADE_RANK[grade] ?? 0) >= GRADE_RANK[FINAL_ALLOC_OUGI_MIN_GRADE];
+}
+
 export function resolveAcademyOugi(input: AcademyOugiInput): AcademyOugiResult {
-    if ((GRADE_RANK[input.grade] ?? 0) < GRADE_RANK[FINAL_ALLOC_OUGI_MIN_GRADE]) {
+    if (!ougiGrantAllowed(input.grade)) {
         return { unlocked: false, kind: null, skillId: null, reason: 'grade_too_low' };
     }
     if (input.innateSkillId) {
