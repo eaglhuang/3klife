@@ -1,0 +1,7 @@
+{
+  "ver": "1.0",
+  "thresholds": { "single": 40, "double": 60, "rainbow": 80 },
+  "single": { "color": "#B4B2A9" },
+  "double": { "inner": "#BA7517", "outer": "#EF9F27" },
+  "rainbow": { "colors": ["#E24B4A", "#EF9F27", "#97C459", "#378ADD", "#7F77DD"] }
+}

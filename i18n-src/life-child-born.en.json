@@ -1,0 +1,18 @@
+{
+  "life.child.page.back": "Go Home",
+  "life.child.page.title": "A Child Is Born",
+  "life.child.page.sub_boy": "After {0} seasons, a boy!",
+  "life.child.page.sub_girl": "After {0} seasons, a girl!",
+  "life.child.page.line_boy": "So lively! He'll surely outrun you one day!",
+  "life.child.page.line_girl": "So lively! She'll surely outrun you one day!",
+  "life.child.page.ask_boy": "Give him a good name.",
+  "life.child.page.ask_girl": "Give her a good name.",
+  "life.child.page.hint": "Child's name (2–4 characters)",
+  "life.child.page.swap": "Another",
+  "life.child.page.ok": "Use This Name",
+  "life.child.page.err_tooShort": "Name too short",
+  "life.child.page.err_tooLong": "Name too long",
+  "life.child.page.err_surname": "Use a parent's surname",
+  "life.child.page.err_blocked": "Try another",
+  "life.child.page.err_notFound": "The name is already set"
+}

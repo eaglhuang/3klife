@@ -16,7 +16,14 @@ import {
     computeBoardViewTransform,
     mapBoardViewPoint,
     parseBattleBoardViewConfig,
+    backgroundNeedsMirror,
+    computeBackgroundMeshScale,
+    computeBackgroundTilingOffset,
+    computeBackgroundWideFactor,
+    BG_DESIGN_ASPECT,
+    type BoardViewTransform,
 } from '../assets/scripts/core/systems/BattleBoardView';
+import { coverFitSize } from '../assets/scripts/ui/core/LoadingBackgroundFit';
 
 const fs = require('fs');
 const path = require('path');
@@ -145,6 +152,116 @@ export function createBattleBoardViewSuite(): TestSuite {
         assert.isTrue(t.scale > CFG.minScale);
         assert.isTrue(mapBoardViewPoint(t, 0.5, 0.25).y >= CFG.topRatio - 1e-6);
         assert.isTrue(mapBoardViewPoint(t, 0.5, bottom).y <= CFG.bottomRatio + 1e-6);
+    });
+
+    // ─── 寬視窗底圖對齊：底圖不放大、棋盤與底圖座標一致 ───
+
+    /** 模型：世界座標（orthoHeight=1，可視高 2）→ 底圖貼圖座標；Quad 為單位方形（uv 0..1，中心在原點） */
+    const texCoord = (quad: readonly number[], tiling: readonly number[], X: number, Y: number) => {
+        const u = X / quad[0] + 0.5;
+        const v = Y / quad[1] + 0.5;
+        return { u: u * tiling[0] + tiling[2], v: v * tiling[1] + tiling[3] };
+    };
+    /** 舊做法：底圖隨寬度等比放大（cover），高度跟著放大；tiling 只用棋盤變換 */
+    const oldQuad = (a: number): [number, number] => {
+        const k = Math.max(1, a / BG_DESIGN_ASPECT);
+        return [2 * BG_DESIGN_ASPECT * k, -2 * k];
+    };
+    const fakeBoard = (tiling: [number, number, number, number]): BoardViewTransform => ({
+        identity: false,
+        scale: 1 / tiling[0],
+        offsetY: 0,
+        viewport: { x: 0, y: 0, width: 1, height: 1 },
+        tilingOffset: tiling,
+    });
+    /** 中央 16:9 區域（X∈[-16/9,16/9]、Y∈[-1,1]）內的取樣點 */
+    const CENTER_SAMPLES: Array<[number, number]> = [];
+    for (let i = 0; i <= 8; i++) for (let j = 0; j <= 6; j++) {
+        CENTER_SAMPLES.push([-BG_DESIGN_ASPECT + (2 * BG_DESIGN_ASPECT * i) / 8, -1 + (2 * j) / 6]);
+    }
+    const WIDE_ASPECTS = [2.2222, 2.0, 21 / 9, 2.4];
+    const BOARD_CASES: Array<{ label: string; t: BoardViewTransform | null }> = [
+        { label: '無棋盤變換', t: null },
+        { label: '有棋盤變換', t: computeBoardViewTransform(MEASURED, CFG) },
+    ];
+
+    suite.test('k=1（窄於或等於 16:9）：與原本 cover 縮放一致，tiling 與棋盤變換完全相同', () => {
+        for (const a of [1.0, 1.2, 4 / 3, BG_DESIGN_ASPECT]) {
+            assert.equals(1, computeBackgroundWideFactor(a));
+            const cover = coverFitSize(16, 9, a, 1);
+            const s = computeBackgroundMeshScale(1);
+            assert.isTrue(Math.abs(s[0] - 2 * cover.width) < 1e-9, `a=${a} 寬`);
+            assert.isTrue(Math.abs(s[1] + 2 * cover.height) < 1e-9, `a=${a} 高`);
+            assert.isTrue(s[2] === 1);
+            assert.equals(JSON.stringify([1, 1, 0, 0]), JSON.stringify(computeBackgroundTilingOffset(null, 1)));
+            assert.isFalse(backgroundNeedsMirror(null, 1));
+            const t = computeBoardViewTransform(MEASURED, CFG);
+            assert.equals(JSON.stringify(t.tilingOffset), JSON.stringify(computeBackgroundTilingOffset(t, 1)));
+            assert.isTrue(backgroundNeedsMirror(t, 1));
+        }
+        assert.equals(1, computeBackgroundWideFactor(NaN));
+        assert.equals(1, computeBackgroundWideFactor(0));
+    });
+
+    suite.test('寬視窗 k：a=2.2222 時 tiling 換算為 [1.48585, 1.18868, -0.242926, -0.064508]（棋盤變換 [1.18868,1.18868,-0.094341,-0.064508]）', () => {
+        const k = computeBackgroundWideFactor(2.2222);
+        assert.isTrue(Math.abs(k - 1.25) < 1e-3, `k=${k}`);
+        const board = fakeBoard([1.18868, 1.18868, -0.094341, -0.064508]);
+        const got = computeBackgroundTilingOffset(board, k);
+        const want = [1.48585, 1.18868, -0.242926, -0.064508];
+        for (let i = 0; i < 4; i++) {
+            assert.isTrue(Math.abs(got[i] - want[i]) < 1e-4, `[${i}] got=${got[i]} want=${want[i]}`);
+        }
+        // 底圖高度不放大：Quad 高度維持 2，寬度 = 2*16/9*k
+        const s = computeBackgroundMeshScale(k);
+        assert.isTrue(Math.abs(s[1] + 2) < 1e-12);
+        assert.isTrue(Math.abs(s[0] - 2 * BG_DESIGN_ASPECT * k) < 1e-12);
+        assert.isTrue(backgroundNeedsMirror(null, k));
+    });
+
+    suite.test('不變量（新做法）：寬視窗下，中央 16:9 區域同一螢幕位置的貼圖座標與 k=1 相同', () => {
+        for (const a of WIDE_ASPECTS) {
+            const k = computeBackgroundWideFactor(a);
+            assert.isTrue(k > 1, `a=${a} 應為寬視窗`);
+            for (const { label, t } of BOARD_CASES) {
+                const ref = { q: computeBackgroundMeshScale(1), tl: computeBackgroundTilingOffset(t, 1) };
+                const wide = { q: computeBackgroundMeshScale(k), tl: computeBackgroundTilingOffset(t, k) };
+                for (const [X, Y] of CENTER_SAMPLES) {
+                    const r = texCoord(ref.q, ref.tl, X, Y);
+                    const w = texCoord(wide.q, wide.tl, X, Y);
+                    assert.isTrue(Math.abs(r.u - w.u) < 1e-9 && Math.abs(r.v - w.v) < 1e-9,
+                        `${label} a=${a} (${X},${Y}) ref=${r.u},${r.v} wide=${w.u},${w.v}`);
+                }
+            }
+        }
+    });
+
+    suite.test('不變量在舊做法下不成立（確認測試確實能抓到錯位）', () => {
+        for (const a of WIDE_ASPECTS) {
+            let maxDiff = 0;
+            for (const { t } of BOARD_CASES) {
+                const ref = { q: computeBackgroundMeshScale(1), tl: computeBackgroundTilingOffset(t, 1) };
+                const oldTl = t ? t.tilingOffset : [1, 1, 0, 0];
+                for (const [X, Y] of CENTER_SAMPLES) {
+                    const r = texCoord(ref.q, ref.tl, X, Y);
+                    const o = texCoord(oldQuad(a), oldTl, X, Y);
+                    maxDiff = Math.max(maxDiff, Math.abs(r.u - o.u), Math.abs(r.v - o.v));
+                }
+            }
+            assert.isTrue(maxDiff > 0.01, `a=${a} 舊做法應錯位，maxDiff=${maxDiff}`);
+        }
+    });
+
+    suite.test('視窗從寬變回窄：tiling 與 mesh 還原為 k=1 結果，不需鏡射', () => {
+        const t = computeBoardViewTransform(MEASURED, CFG);
+        const k = computeBackgroundWideFactor(2.2222);
+        assert.isTrue(computeBackgroundTilingOffset(t, k)[0] !== t.tilingOffset[0]);
+        const back = computeBackgroundWideFactor(1.5);
+        assert.equals(1, back);
+        assert.equals(JSON.stringify(t.tilingOffset), JSON.stringify(computeBackgroundTilingOffset(t, back)));
+        assert.equals(JSON.stringify([1, 1, 0, 0]), JSON.stringify(computeBackgroundTilingOffset(null, back)));
+        assert.isFalse(backgroundNeedsMirror(null, back));
+        assert.isTrue(backgroundNeedsMirror(null, computeBackgroundWideFactor(2.2222)));
     });
 
     return suite;

@@ -62,6 +62,10 @@ export interface GeneralSkillCastOptions {
   targetMode?: BattleSkillTargetMode;
   targetUnitUid?: string | null;
   targetTileId?: string | null;
+  /** 由副將施放（使用者裁決 2026-12-22）：精力、能力值、每場一次都算在他身上；不給就是該陣營主將 */
+  casterGeneral?: GeneralUnit | null;
+  /** 被擋下時不跳提示（副將同一個原因本場只提示一次） */
+  quietBlock?: boolean;
 }
 
 export interface BattleSkillDispatcherContext {
@@ -98,6 +102,9 @@ export class BattleSkillDispatcher {
   private readonly usedUltimates = new Set<string>();
   /** 本場已發動英靈附體的陣營（PROG-2-1587，每場一次） */
   private readonly ancestralSpiritUsed = new Set<Faction>();
+  /** 施放期間的副將；null 代表由主將施放。只在 withDeputyCaster 內有值 */
+  private deputyCaster: GeneralUnit | null = null;
+  private quietBlock = false;
 
   constructor(
     private readonly context: BattleSkillDispatcherContext,
@@ -114,6 +121,29 @@ export class BattleSkillDispatcher {
     casterFaction: Faction,
     options: GeneralSkillCastOptions = {},
   ): SkillExecutionResult {
+    const deputy = options.casterGeneral ?? null;
+    if (!deputy) return this.dispatchDirect(skillId, sourceType, casterFaction, options);
+    this.deputyCaster = deputy;
+    this.quietBlock = options.quietBlock === true;
+    try {
+      return this.dispatchDirect(skillId, sourceType, casterFaction, options);
+    } finally {
+      this.deputyCaster = null;
+      this.quietBlock = false;
+    }
+  }
+
+  /** 該陣營這次的施放者：副將施放期間是副將，其餘是主將 */
+  private casterGeneralOf(faction: Faction): GeneralUnit | null {
+    return this.deputyCaster && this.deputyCaster.faction === faction ? this.deputyCaster : this.context.state.getGeneral(faction);
+  }
+
+  private dispatchDirect(
+    skillId: string | null,
+    sourceType: SkillSourceType,
+    casterFaction: Faction,
+    options: GeneralSkillCastOptions,
+  ): SkillExecutionResult {
     if (!skillId) {
       return {
         requestId: `${casterFaction}:missing-skill`,
@@ -124,7 +154,7 @@ export class BattleSkillDispatcher {
         battleLogLines: ['Missing general skill id'],
       };
     }
-    const general = this.context.state.getGeneral(casterFaction);
+    const general = this.casterGeneralOf(casterFaction);
     if (!general) {
       return {
         requestId: `${casterFaction}:${skillId}`,
@@ -249,7 +279,7 @@ export class BattleSkillDispatcher {
           unitId: unit.id,
           amount: gained,
           hp: unit.currentHp,
-          sourceId: this.context.state.getGeneral(casterFaction)?.id ?? 'unknown',
+          sourceId: this.casterGeneralOf(casterFaction)?.id ?? 'unknown',
           lane: unit.lane,
           depth: unit.depth,
           teamRecover: true,
@@ -485,7 +515,7 @@ export class BattleSkillDispatcher {
 
   /** 被擋下的原因只給玩家看；AI 被擋下時會改選別招，不寫戰報（PROG-2-1781） */
   private noticeBlockedForPlayer(request: BattleSkillRequest, line: string): void {
-    if (this.resolveCasterGeneral(request)?.faction !== Faction.Player) return;
+    if (this.quietBlock || this.resolveCasterGeneral(request)?.faction !== Faction.Player) return;
     services().event.emit(EVENT_NAMES.BattleSkillNotice, line);
   }
 
@@ -502,7 +532,8 @@ export class BattleSkillDispatcher {
 
   /** 組合奧義（PROG-2-1588 暫定）：施放者是主將，且己方存活部隊的來源武將是組合搭檔 */
   private findCombo(request: BattleSkillRequest) {
-    if (request.sourceType !== SkillSourceType.Ultimate || !this.context.getUnitSourceGeneralId) return null;
+    // 組合奧義限主將施放，副將放招不套用
+    if (this.deputyCaster || request.sourceType !== SkillSourceType.Ultimate || !this.context.getUnitSourceGeneralId) return null;
     const general = this.resolveCasterGeneral(request);
     if (!general) return null;
     const allies: Array<string | null> = [];
@@ -540,7 +571,9 @@ export class BattleSkillDispatcher {
   private usedUltimateKey(request: BattleSkillRequest): string | null {
     if (request.sourceType !== SkillSourceType.Ultimate || !request.ultimateId) return null;
     const general = this.resolveCasterGeneral(request);
-    return general ? `${general.faction}:${request.ultimateId}` : null;
+    if (!general) return null;
+    // 主將與副將各算各的：同一招不互相擋
+    return this.deputyCaster ? `${general.faction}:${general.id}:${request.ultimateId}` : `${general.faction}:${request.ultimateId}`;
   }
 
   /** 奧義生效後扣精力（PROG-2-0429）：只在 applied 時扣，被擋或沒有目標不扣 */
@@ -552,7 +585,8 @@ export class BattleSkillDispatcher {
     if (!general) return;
     const before = general.vitality;
     general.vitality = spendUltimateVitality(general.vitality, general.maxVitality, pct);
-    if (general.vitality !== before) {
+    // 這個事件只帶陣營，畫面會當成主將的精力；副將扣的是自己的，不發
+    if (general.vitality !== before && general !== this.deputyCaster) {
       services().event.emit(EVENT_NAMES.GeneralVitalityChanged, { faction: general.faction, vitality: general.vitality, maxVitality: general.maxVitality, before });
     }
   }
@@ -562,7 +596,7 @@ export class BattleSkillDispatcher {
     const caster = this.context.state.units.get(request.ownerUid) ?? null;
     const faction = caster?.faction ?? (request.ownerUid as Faction);
     if (faction !== Faction.Player && faction !== Faction.Enemy) return null;
-    return this.context.state.getGeneral(faction);
+    return this.casterGeneralOf(faction);
   }
 
   /**
@@ -639,7 +673,7 @@ export class BattleSkillDispatcher {
         return cells;
       },
       getUnit: (unitId: string) => state.units.get(unitId) ?? null,
-      getCasterGeneral: (casterFaction: Faction) => state.getGeneral(casterFaction),
+      getCasterGeneral: (casterFaction: Faction) => this.casterGeneralOf(casterFaction),
       restoreFactionVitality: (faction: Faction, ratio: number) => {
         // 對酒當歌（ULT-08 補缺）：精力回復取整數，封頂精力上限
         const general = state.getGeneral(faction);
