@@ -22,7 +22,9 @@ import { tr } from './anim/WorldMapI18n';
 import { makeSampleJob } from './anim/WorldMapQaHook';
 import { isQaWorldMapOpenRequested } from './WorldMapQaOpen';
 import type { AnimKind, WorldGeo } from './anim/WorldMapContracts';
-import { cityEventIdsOf } from '../../core/world/CityEventMarks';
+import { cityEventIdsOf, withBattleTargetCity } from '../../core/world/CityEventMarks';
+import garrisonJson from '../../../resources/data/city-garrison-grain.provisional.json';
+import { garrisonIndex } from './CityGarrison';
 import type { HallMapEvent } from '../../core/systems/HallMapFocusPlanner';
 
 /** 城池易主插旗動畫秒數（暫定 provisional） */
@@ -91,6 +93,11 @@ export class WorldMapEntry {
         return layer;
     }
 
+    /** 季末演出（含結尾清單）還開著；這時歸屬由演出逐城播，不要整份同步。 */
+    get isSeasonShowRunning(): boolean {
+        return this._panel?.isSeasonShowRunning ?? false;
+    }
+
     /** 目前季序（絕對季序，0 起算；春夏秋冬 = 0～3）；資訊卡的易主紀錄用它算「去年秋」。 */
     setSeasonIndex(season: number | null): void {
         this._seasonIndex = season;
@@ -141,7 +148,9 @@ export class WorldMapEntry {
     private _applyCityEvents(): void {
         if (!this._panel || !this._geo) return;
         const geo = this._geo;
-        this._panel.setCityEvents(cityEventIdsOf(this._events, (p) => geo.capitalOf(p)));
+        const garrison = garrisonIndex(garrisonJson);
+        const events = withBattleTargetCity(this._events, geo, (id) => garrison.get(id)?.troops);
+        this._panel.setCityEvents(cityEventIdsOf(events, (p) => geo.capitalOf(p)));
     }
 
     /** 網址帶 worldMapDemo=1 時自動開啟並試播三種動畫。 */

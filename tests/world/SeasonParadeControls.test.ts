@@ -34,6 +34,7 @@ interface ParadeLayer {
     update(dt: number): void;
     stop(): void;
     dispose(): void;
+    noteProvinceFlip(flip: { provinceId: string; from: string | null; to: string }, name: string, x: number, y: number): void;
 }
 type ParadeLayerClass = new (host: Record<string, unknown>) => ParadeLayer;
 
@@ -146,7 +147,10 @@ class Harness {
         this.layer.start({
             script: this.script,
             tuning,
-            onCityCaptured: (c) => { this.captured.push(c.eventId); },
+            onCityCaptured: (c) => {
+                this.captured.push(c.eventId);
+                this.layer.noteProvinceFlip({ provinceId: `p_${c.eventId}`, from: 'liu_bei', to: 'cao_cao' }, '徐州', 0, 0);
+            },
             onFinish: () => { this.finished++; },
         });
         this.stepSec = this.layer.parade!.stepSec;
@@ -206,6 +210,34 @@ export function createSeasonParadeControlsSuite(): TestSuite {
             assert.equals(before, h.centers);
             assert.equals(h.expectedCaptures().length, h.captured.length, '清單期間不重複派送');
         }
+    });
+
+    suite.test('整州易主通知：轉向後補回同樣張數，換下一步就收掉', () => {
+        const h = new Harness();
+        const notices = (): number => {
+            let n = 0;
+            h.content.walk((x) => { if (x.name === 'province_notice') n++; });
+            return n;
+        };
+        const steps = h.layer.parade!.steps.length;
+        for (let i = 0; i < steps && notices() === 0; i++) h.advanceStep();
+        const before = notices();
+        const sent = h.captured.length;
+        assert.isTrue(before > 0, '測試資料要有一步跳出通知');
+        h.W = 720;
+        h.H = 1280;
+        h.layer.update(0.01);
+        assert.equals(before, notices(), '轉向後通知要還在');
+        assert.equals(sent, h.captured.length, '轉向不重複派送易主');
+        h.W = 1280;
+        h.H = 720;
+        h.layer.update(0.01);
+        assert.equals(before, notices(), '再轉回來也還在，不加倍');
+        tapNamed(h.root, 'skip');
+        assert.equals(0, notices(), '進清單後不留通知');
+        h.W = 720;
+        h.layer.update(0.01);
+        assert.equals(0, notices(), '清單中轉向不會把舊通知叫回來');
     });
 
     suite.test('連按兩次略過：完成回呼只一次、易主不重複；略過後按完成只收一次', () => {
