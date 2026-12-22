@@ -1,7 +1,7 @@
 <!-- doc_id: doc_spec_1686 -->
 # 人物傳承數值模型（B 項：血統雙層遺傳與三代膨脹檢查）
 
-> **對照規格**：`家族傳承雙層規格書.md`、`血統傳承G1–G4`、`跨三代血脈因子傳承世代成就與高級貨幣發放規格書.md`
+> **對照規格**：`家族傳承雙層規格書.md`（`doc_spec_1495`）、`結親與生子數學模型_E項.md`（`doc_spec_1714`）、`學府養成數學模型_C項.md`（`doc_spec_1712`）、`血統傳承G1–G4`
 > **可重跑模擬腳本**：`tools_node/sim-inheritance-model.js`（執行：`node tools_node/sim-inheritance-model.js`，固定種子 `20261222`）
 > **性質**：僅提出數學模型與 `provisional` 建議值，不修改任何 `assets/` 內數值 JSON。
 
