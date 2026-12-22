@@ -197,7 +197,7 @@ export function createLifeSkillPlayGroup4Suite(): TestSuite {
 
     suite.test('作詩：只押韻但順序不對不算過（fail）', () => {
         const r = run(mk('poetry', 'po-rule'), poetryLazyBot, 0.02, 40);
-        assert.isTrue(r.outcome !== 'success', '亂序不成功');
+        assert.equals('fail', r.outcome, '順序不對就失敗');
     });
 
     suite.test('作詩：不看畫面亂點，過關不到兩成', () => {
