@@ -1,0 +1,374 @@
+{
+  "schemaVersion": 1,
+  "pullRequest": 5204,
+  "base": "integration/v13",
+  "generatedFrom": "PR changed PNG paths",
+  "entries": [
+    {
+      "character": "昂母劉氏",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-22-pm-art-review/ang_mu_liu_shi__昂母劉氏__standing_candidate_0002.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "卞夫人",
+      "set": "頭像",
+      "path": "artwork/temp/2026-12-22-pm-art-review/bian_fu_ren__卞夫人__avatar_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "卞夫人",
+      "set": "戰鬥姿勢選配",
+      "path": "artwork/temp/2026-12-22-pm-art-review/bian_fu_ren__卞夫人__battle_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "卞夫人",
+      "set": "Q版全身",
+      "path": "artwork/temp/2026-12-22-pm-art-review/bian_fu_ren__卞夫人__chibi_full_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "卞夫人",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-22-pm-art-review/bian_fu_ren__卞夫人__standing_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "卞夫人",
+      "set": "劇情半身",
+      "path": "artwork/temp/2026-12-22-pm-art-review/bian_fu_ren__卞夫人__story_halfbody_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "貂蟬",
+      "set": "頭像",
+      "path": "artwork/temp/2026-12-22-pm-art-review/diao_chan__貂蟬__avatar_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "貂蟬",
+      "set": "Q版全身",
+      "path": "artwork/temp/2026-12-22-pm-art-review/diao_chan__貂蟬__chibi_full_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "貂蟬",
+      "set": "劇情半身",
+      "path": "artwork/temp/2026-12-22-pm-art-review/diao_chan__貂蟬__story_halfbody_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "丁夫人",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-22-pm-art-review/ding_furen__丁夫人__standing_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "董貴人",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-22-pm-art-review/dong_gui_ren__董貴人__standing_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "董宜",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-22-pm-art-review/dong_yi__董宜__standing_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "杜氏",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-22-pm-art-review/du_shi__杜氏__standing_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "馮氏",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-22-pm-art-review/feng_shi__馮氏__standing_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "伏皇后",
+      "set": "頭像",
+      "path": "artwork/temp/2026-12-22-pm-art-review/fu_huanghou__伏皇后__avatar_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "伏皇后",
+      "set": "Q版全身",
+      "path": "artwork/temp/2026-12-22-pm-art-review/fu_huanghou__伏皇后__chibi_full_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "伏皇后",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-22-pm-art-review/fu_huanghou__伏皇后__standing_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "伏皇后",
+      "set": "劇情半身",
+      "path": "artwork/temp/2026-12-22-pm-art-review/fu_huanghou__伏皇后__story_halfbody_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "張讓子婦",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-22-pm-art-review/he_fu_ren_mei__張讓子婦__standing_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "何夫人",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-22-pm-art-review/he_furen__何夫人__standing_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "後張皇后",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-22-pm-art-review/hou_zhang_huanghou__後張皇后__standing_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "敬哀張皇后",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-22-pm-art-review/jing_ai_zhang__敬哀張皇后__standing_candidate_0002.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "來鶯兒",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-22-pm-art-review/lai_ying_er__來鶯兒__standing_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "來鶯兒",
+      "set": "劇情半身",
+      "path": "artwork/temp/2026-12-22-pm-art-review/lai_ying_er__來鶯兒__story_halfbody_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "卞夫人",
+      "set": "頭像",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy/bian_fu_ren__卞夫人__avatar_legacy_400x400.png",
+      "status": "舊規格留存，不作正選"
+    },
+    {
+      "character": "卞夫人",
+      "set": "舊半身",
+      "path": "artwork/temp/2026-12-22-pm-art-review/legacy/bian_fu_ren__卞夫人__bust_legacy_640x500.png",
+      "status": "舊規格留存，不作正選"
+    },
+    {
+      "character": "劉夫人",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-22-pm-art-review/liu_furen_yuan__劉夫人__standing_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "毛皇后",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-22-pm-art-review/mao_huanghou__毛皇后__standing_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "穆皇后吳氏",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-22-pm-art-review/mu_huanghou_wu__穆皇后吳氏__standing_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "南匈奴公主",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-22-pm-art-review/nan_xiongnu_gongzhu__南匈奴公主__standing_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "潘淑",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-22-pm-art-review/pan_shu__潘淑__standing_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "全惠解",
+      "set": "頭像",
+      "path": "artwork/temp/2026-12-22-pm-art-review/quan_hui_jie__全惠解__avatar_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "全惠解",
+      "set": "Q版全身",
+      "path": "artwork/temp/2026-12-22-pm-art-review/quan_hui_jie__全惠解__chibi_full_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "全惠解",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-22-pm-art-review/quan_hui_jie__全惠解__standing_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "全惠解",
+      "set": "劇情半身",
+      "path": "artwork/temp/2026-12-22-pm-art-review/quan_hui_jie__全惠解__story_halfbody_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "唐姬",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-22-pm-art-review/tang_ji__唐姬__standing_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "",
+      "set": "未知",
+      "path": "artwork/temp/2026-12-22-pm-art-review/unassigned__chibi_full_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "王夫人",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-22-pm-art-review/wang_furen_wu__王夫人__standing_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "王悅",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-22-pm-art-review/wang_yue__王悅__standing_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "西羌公主",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-22-pm-art-review/xi_qiang_gongzhu__西羌公主__standing_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "夏侯徽",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-22-pm-art-review/xiahou_hui__夏侯徽__standing_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "鮮卑公主",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-22-pm-art-review/xianbei_gongzhu__鮮卑公主__standing_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "薛靈芸",
+      "set": "頭像",
+      "path": "artwork/temp/2026-12-22-pm-art-review/xue_lingyun__薛靈芸__avatar_candidate_0002.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "薛靈芸",
+      "set": "Q版全身",
+      "path": "artwork/temp/2026-12-22-pm-art-review/xue_lingyun__薛靈芸__chibi_full_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "薛靈芸",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-22-pm-art-review/xue_lingyun__薛靈芸__standing_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "薛靈芸",
+      "set": "劇情半身",
+      "path": "artwork/temp/2026-12-22-pm-art-review/xue_lingyun__薛靈芸__story_halfbody_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "荀采",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-22-pm-art-review/xun_cai__荀采__standing_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "嚴氏",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-22-pm-art-review/yan_shi__嚴氏__standing_candidate_0002.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "尹夫人",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-22-pm-art-review/yin_furen__尹夫人__standing_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "張昌蒲",
+      "set": "頭像",
+      "path": "artwork/temp/2026-12-22-pm-art-review/zhang_chang_pu__張昌蒲__avatar_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "張昌蒲",
+      "set": "頭像",
+      "path": "artwork/temp/2026-12-22-pm-art-review/zhang_chang_pu__張昌蒲__avatar_candidate_0005.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "張昌蒲",
+      "set": "Q版全身",
+      "path": "artwork/temp/2026-12-22-pm-art-review/zhang_chang_pu__張昌蒲__chibi_full_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "張昌蒲",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-22-pm-art-review/zhang_chang_pu__張昌蒲__standing_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "張昌蒲",
+      "set": "劇情半身",
+      "path": "artwork/temp/2026-12-22-pm-art-review/zhang_chang_pu__張昌蒲__story_halfbody_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "張寧",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-22-pm-art-review/zhang_ning__張寧__standing_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "趙夫人",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-22-pm-art-review/zhao_furen__趙夫人__standing_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "甄薑",
+      "set": "頭像",
+      "path": "artwork/temp/2026-12-22-pm-art-review/zhen_jiang__甄薑__avatar_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "甄薑",
+      "set": "Q版全身",
+      "path": "artwork/temp/2026-12-22-pm-art-review/zhen_jiang__甄薑__chibi_full_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "甄薑",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-22-pm-art-review/zhen_jiang__甄薑__standing_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "甄薑",
+      "set": "劇情半身",
+      "path": "artwork/temp/2026-12-22-pm-art-review/zhen_jiang__甄薑__story_halfbody_candidate_0001.png",
+      "status": "PM審核候選"
+    },
+    {
+      "character": "鄒氏",
+      "set": "全身立繪",
+      "path": "artwork/temp/2026-12-22-pm-art-review/zou_shi__鄒氏__standing_candidate_0001.png",
+      "status": "PM審核候選"
+    }
+  ]
+}
