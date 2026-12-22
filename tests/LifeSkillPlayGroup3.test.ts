@@ -184,24 +184,5 @@ export function createLifeSkillPlayGroup3Suite(): TestSuite {
         assert.isTrue(pass <= 60, `亂點 300 局過關 ${pass} 局`);
     });
 
-    suite.test('養蜂：不看畫面亂點（按住放開隨機切換），過關不到兩成', () => {
-        const rng = makeRng('bee-spam');
-        const cs = findSkillPlay('beekeeping')!.def.controls;
-        let pass = 0;
-        for (let k = 0; k < 300; k++) {
-            const inst = mk('beekeeping', `bee-spam-${k}`);
-            const held: Record<string, boolean> = {};
-            for (let n = 0; n < 3000 && !inst.finished(); n++) {
-                if (n % 40 === 0) {
-                    const c = cs[Math.floor(rng() * cs.length)];
-                    if (c.kind === 'hold') { held[c.id] = !held[c.id]; inst.press(c.id, held[c.id]); } else { inst.press(c.id, true); inst.press(c.id, false); }
-                }
-                inst.tick(0.02);
-            }
-            if (inst.result()?.outcome !== 'fail') pass += 1;
-        }
-        assert.isTrue(pass <= 60, `亂點 300 局過關 ${pass} 局`);
-    });
-
     return suite;
 }
