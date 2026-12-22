@@ -15,6 +15,7 @@ import type { ShowScriptInput } from '../../core/world/SeasonShowStage';
 import { nationName } from './anim/WorldMapNationNames';
 import { applyCityOwnerChange, nationOfActor, parseCityOwnerOverrides, resolveCityOwners } from './anim/WorldMapCityOwners';
 import { historyLines, recordOwnerChange, type CityOwnerHistory } from '../../core/world/CityOwnerHistory';
+import { recentEventLines, type CityEventRecord } from '../../core/world/CityRecentEvents';
 import { provinceFlipOf } from '../../core/world/OwnerChangeFx';
 import { exiledLordsOf } from '../../core/world/ExiledLords';
 import { tr } from './anim/WorldMapI18n';
@@ -46,6 +47,9 @@ export class WorldMapEntry {
     /** 逐城近 3 筆易主紀錄（PROG-2-12274）與目前季序（0 起算；不知道時 null，紀錄只顯示原→新） */
     private _ownerHistory: CityOwnerHistory = {};
     private _seasonIndex: number | null = null;
+    /** 資訊卡「近三季大事」：已可公開的紀錄與目前季序（播演出的那一季演完才併入，不提前劇透） */
+    private _recentRecords: readonly CityEventRecord[] = [];
+    private _recentCurrent: number | null = null;
 
     constructor(private readonly _fallbackParent: Node) {}
 
@@ -65,6 +69,7 @@ export class WorldMapEntry {
         this._loadNations();
         this._loadCityOwners();
         this._applyMarks();
+        this._pushRecentEvents();
         return panel;
     }
 
@@ -101,6 +106,25 @@ export class WorldMapEntry {
             if (l.length > 0) lines[cityId] = l;
         });
         this._panel.setCityOwnerHistory(lines);
+        this._pushRecentEvents();
+    }
+
+    /** 換成最新的可公開大事紀錄（current＝最後一個已公開的季序）；重進大廳時整份重送。 */
+    setCityRecentEvents(records: readonly CityEventRecord[], current: number | null): void {
+        this._recentRecords = records;
+        this._recentCurrent = current;
+        this._pushRecentEvents();
+    }
+
+    private _pushRecentEvents(): void {
+        if (!this._panel) return;
+        const lines: Record<string, string[]> = {};
+        const cities = new Set(this._recentRecords.map((r) => r.cityId));
+        cities.forEach((cityId) => {
+            const l = recentEventLines(this._recentRecords, cityId, this._recentCurrent, this._ownerHistory, nationName, tr);
+            if (l.length > 0) lines[cityId] = l;
+        });
+        this._panel.setCityRecentEvents(lines);
     }
 
     setMarks(marks: readonly HallMapOwnerMark[]): void {
