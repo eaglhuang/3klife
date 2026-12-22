@@ -1,8 +1,9 @@
 {
-  "schemaVersion": "1.0.0",
-  "tableAVersion": "1.0.0",
-  "tableBVersion": "1.0.0",
+  "schemaVersion": "1.1.0",
+  "tableAVersion": "1.1.0",
+  "tableBVersion": "1.1.0",
   "generatedAt": "2026-12-22",
+  "note": "保留 assets/resources/data/reward-config.json 既有 ID，不重命名；正式欄位名稱以 Duet 提案經總PM 核可為準。",
   "scope": [
     "mentor_ticket",
     "quest",
@@ -10,172 +11,162 @@
   ],
   "tableA_fixedRewards": [
     {
-      "rewardId": "RWD_MT_WEEKLY_500",
-      "itemId": "mentor_ticket",
-      "quantity": 1
-    },
-    {
-      "rewardId": "RWD_MT_ACADEMY_GRAD_S",
-      "itemId": "mentor_ticket",
-      "quantity": 2
-    },
-    {
-      "rewardId": "RWD_MT_ACADEMY_GRAD_A",
-      "itemId": "mentor_ticket",
-      "quantity": 1
-    },
-    {
-      "rewardId": "RWD_MT_SIGNIN_DAY7",
-      "itemId": "mentor_ticket",
-      "quantity": 2
-    },
-    {
-      "rewardId": "RWD_MT_SIGNIN_DAY28",
-      "itemId": "mentor_ticket",
-      "quantity": 3
-    },
-    {
-      "rewardId": "RWD_MT_FESTIVAL_MILESTONE",
-      "itemId": "mentor_ticket",
-      "quantity": 2
-    },
-    {
-      "rewardId": "RWD_MT_FIRST_CLEAR_STORY",
-      "itemId": "mentor_ticket",
-      "quantity": 1
-    },
-    {
-      "rewardId": "RWD_MT_SHOP_PACK_SMALL",
-      "itemId": "mentor_ticket",
-      "quantity": 3
-    },
-    {
-      "rewardId": "RWD_MT_SHOP_PACK_LARGE",
-      "itemId": "mentor_ticket",
+      "rewardId": "BUNDLE_SUPPORT_TICKET_NEW_SAVE",
+      "itemId": "mentorTickets",
       "quantity": 10
     },
     {
-      "rewardId": "RWD_MT_MONTHLY_CARD_CLAIM",
-      "itemId": "mentor_ticket",
+      "rewardId": "BUNDLE_SUPPORT_TICKET_GRAD",
+      "itemId": "mentorTickets",
+      "quantity": 10
+    },
+    {
+      "rewardId": "BUNDLE_SUPPORT_TICKET_GRAD_S",
+      "itemId": "mentorTickets",
+      "quantity": 15
+    },
+    {
+      "rewardId": "BUNDLE_SUPPORT_TICKET_TERM",
+      "itemId": "mentorTickets",
+      "quantity": 5
+    },
+    {
+      "rewardId": "BUNDLE_SUPPORT_TICKET_FIRST_BATTLE",
+      "itemId": "mentorTickets",
+      "quantity": 5
+    },
+    {
+      "rewardId": "BUNDLE_SUPPORT_TICKET_LOGIN7",
+      "itemId": "mentorTickets",
       "quantity": 1
     },
     {
-      "rewardId": "RWD_MT_BLINDBOX_BUY",
-      "itemId": "item_mentor_blindbox",
+      "rewardId": "BUNDLE_MT_FESTIVAL_MILESTONE",
+      "itemId": "mentorTickets",
+      "quantity": 2
+    },
+    {
+      "rewardId": "BUNDLE_MT_MONTHLY_CARD_CLAIM",
+      "itemId": "mentorTickets",
       "quantity": 1
     },
     {
-      "rewardId": "RWD_Q_DAILY_30",
+      "rewardId": "BUNDLE_MT_SHOP_PACK_SMALL",
+      "itemId": "mentorTickets",
+      "quantity": 3
+    },
+    {
+      "rewardId": "BUNDLE_MT_SHOP_PACK_LARGE",
+      "itemId": "mentorTickets",
+      "quantity": 10
+    },
+    {
+      "rewardId": "BUNDLE_MT_BLINDBOX_BUY",
+      "itemId": "ITEM_MENTOR_BLINDBOX",
+      "quantity": 1
+    },
+    {
+      "rewardId": "BUNDLE_Q_DAILY_30",
       "itemId": "gold",
       "quantity": 30
     },
     {
-      "rewardId": "RWD_Q_DAILY_30",
-      "itemId": "spirit_jade",
+      "rewardId": "BUNDLE_Q_DAILY_30",
+      "itemId": "spiritJade",
       "quantity": 40
     },
     {
-      "rewardId": "RWD_Q_DAILY_60",
+      "rewardId": "BUNDLE_Q_DAILY_60",
       "itemId": "gold",
       "quantity": 50
     },
     {
-      "rewardId": "RWD_Q_DAILY_60",
-      "itemId": "spirit_jade",
+      "rewardId": "BUNDLE_Q_DAILY_60",
+      "itemId": "spiritJade",
       "quantity": 60
     },
     {
-      "rewardId": "RWD_Q_DAILY_100",
+      "rewardId": "BUNDLE_Q_DAILY_100",
       "itemId": "gold",
       "quantity": 70
     },
     {
-      "rewardId": "RWD_Q_DAILY_100",
-      "itemId": "spirit_jade",
+      "rewardId": "BUNDLE_Q_DAILY_100",
+      "itemId": "spiritJade",
       "quantity": 75
     },
     {
-      "rewardId": "RWD_Q_WEEKLY_150",
+      "rewardId": "BUNDLE_Q_WEEKLY_150",
       "itemId": "gold",
       "quantity": 120
     },
     {
-      "rewardId": "RWD_Q_WEEKLY_150",
-      "itemId": "spirit_jade",
+      "rewardId": "BUNDLE_Q_WEEKLY_150",
+      "itemId": "spiritJade",
       "quantity": 80
     },
     {
-      "rewardId": "RWD_Q_WEEKLY_350",
+      "rewardId": "BUNDLE_Q_WEEKLY_350",
       "itemId": "gold",
       "quantity": 200
     },
     {
-      "rewardId": "RWD_Q_WEEKLY_350",
-      "itemId": "spirit_jade",
+      "rewardId": "BUNDLE_Q_WEEKLY_350",
+      "itemId": "spiritJade",
       "quantity": 120
     },
     {
-      "rewardId": "RWD_Q_WEEKLY_500",
+      "rewardId": "BUNDLE_Q_WEEKLY_500",
       "itemId": "gold",
       "quantity": 300
     },
     {
-      "rewardId": "RWD_Q_WEEKLY_500",
-      "itemId": "spirit_jade",
+      "rewardId": "BUNDLE_Q_WEEKLY_500",
+      "itemId": "spiritJade",
       "quantity": 150
     },
     {
-      "rewardId": "RWD_Q_WEEKLY_500",
-      "itemId": "mentor_ticket",
+      "rewardId": "BUNDLE_Q_WEEKLY_500",
+      "itemId": "mentorTickets",
       "quantity": 1
     },
     {
-      "rewardId": "RWD_BTL_SKIRMISH_WIN",
-      "itemId": "gold",
+      "rewardId": "BUNDLE_BATTLE_FEAT_EASY",
+      "itemId": "silver",
+      "quantity": 20
+    },
+    {
+      "rewardId": "BUNDLE_BATTLE_FEAT_HARD",
+      "itemId": "silver",
       "quantity": 40
     },
     {
-      "rewardId": "RWD_BTL_SKIRMISH_WIN",
-      "itemId": "grain",
-      "quantity": 35
-    },
-    {
-      "rewardId": "RWD_BTL_ELITE_WIN",
+      "rewardId": "BUNDLE_BTL_ELITE_WIN",
       "itemId": "gold",
       "quantity": 120
     },
     {
-      "rewardId": "RWD_BTL_ELITE_WIN",
+      "rewardId": "BUNDLE_BTL_ELITE_WIN",
       "itemId": "grain",
       "quantity": 80
-    },
-    {
-      "rewardId": "RWD_BTL_BOSS_FIRST_CLEAR",
-      "itemId": "spirit_jade",
-      "quantity": 150
-    },
-    {
-      "rewardId": "RWD_BTL_BOSS_FIRST_CLEAR",
-      "itemId": "mentor_ticket",
-      "quantity": 2
     }
   ],
   "tableB_randomPools": [
     {
       "randomId": "RND_BTL_SKIRMISH_DROP",
-      "itemId": "iron_ingot",
+      "itemId": "ITEM_IRON_INGOT",
       "quantity": 1,
       "weight": 25
     },
     {
       "randomId": "RND_BTL_SKIRMISH_DROP",
-      "itemId": "healing_herb",
+      "itemId": "ITEM_HEALING_HERB",
       "quantity": 1,
       "weight": 25
     },
     {
       "randomId": "RND_BTL_SKIRMISH_DROP",
-      "itemId": "mentor_ticket",
+      "itemId": "mentorTickets",
       "quantity": 1,
       "weight": 2
     },
@@ -187,19 +178,19 @@
     },
     {
       "randomId": "RND_BTL_ELITE_DROP",
-      "itemId": "fine_weapon_mat",
+      "itemId": "ITEM_FINE_WEAPON_MAT",
       "quantity": 1,
       "weight": 30
     },
     {
       "randomId": "RND_BTL_ELITE_DROP",
-      "itemId": "inheritance_shard",
+      "itemId": "ITEM_INHERITANCE_SHARD",
       "quantity": 1,
       "weight": 20
     },
     {
       "randomId": "RND_BTL_ELITE_DROP",
-      "itemId": "mentor_ticket",
+      "itemId": "mentorTickets",
       "quantity": 1,
       "weight": 8
     },
@@ -211,19 +202,19 @@
     },
     {
       "randomId": "RND_Q_WEEKLY_BONUS",
-      "itemId": "inheritance_mat_box",
+      "itemId": "ITEM_INHERITANCE_MAT_BOX",
       "quantity": 1,
       "weight": 45
     },
     {
       "randomId": "RND_Q_WEEKLY_BONUS",
-      "itemId": "mentor_ticket",
+      "itemId": "mentorTickets",
       "quantity": 1,
       "weight": 25
     },
     {
       "randomId": "RND_Q_WEEKLY_BONUS",
-      "itemId": "spirit_jade",
+      "itemId": "spiritJade",
       "quantity": 50,
       "weight": 20
     },
@@ -235,25 +226,25 @@
     },
     {
       "randomId": "RND_MT_BLINDBOX_OPEN",
-      "itemId": "mentor_ticket",
+      "itemId": "mentorTickets",
       "quantity": 1,
       "weight": 65
     },
     {
       "randomId": "RND_MT_BLINDBOX_OPEN",
-      "itemId": "mentor_ticket",
+      "itemId": "mentorTickets",
       "quantity": 2,
       "weight": 25
     },
     {
       "randomId": "RND_MT_BLINDBOX_OPEN",
-      "itemId": "mentor_ticket",
+      "itemId": "mentorTickets",
       "quantity": 5,
       "weight": 8
     },
     {
       "randomId": "RND_MT_BLINDBOX_OPEN",
-      "itemId": "mentor_ticket",
+      "itemId": "mentorTickets",
       "quantity": 10,
       "weight": 2
     }
