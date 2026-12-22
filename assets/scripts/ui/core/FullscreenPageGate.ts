@@ -56,7 +56,7 @@ export const LOBBY_PANEL_NODE_NAMES: ReadonlySet<string> = new Set([
     'ItemBagHost', 'JealousyPopupHost', 'JobChangeHost', 'JournalHubHost', 'KaimengHost', 'LineageMilestoneHost',
     'LobbyLeaderboardComposite', 'LobbyMissionDetailDialogComposite', 'LobbyRankingBoardHost',
     'MarriageProposalHost', 'MentorBorrowHost', 'MentorCardDetailHost', 'MentorHoldingsHost', 'MercenaryPanelHost',
-    'NurtureFlowHost', 'OathHallHost', 'OpeningIntroHost', 'OpeningOfferHost', 'PrisonerPopupHost', 'QuickSortieHost',
+    'NurtureFlowHost', 'OathHallHost', 'OnboardingTutorialHost', 'OpeningIntroHost', 'OpeningOfferHost', 'PrisonerPopupHost', 'QuickSortieHost',
     'RankUnlockPopupHost', 'RecruitHallHost', 'RedFaceShowcaseHost', 'RelationGraphHost', 'RetireReviewHost',
     'RivalDiplomacyHost', 'SageOracleHost', 'SandtableTerritoryComposite', 'ScoutPanelHost', 'SeasonChronicleHost',
     'SeasonEventHost', 'SeasonPassHost', 'SeasonReportComposite', 'ShopMainHost', 'SpiritCardDetailHost',
