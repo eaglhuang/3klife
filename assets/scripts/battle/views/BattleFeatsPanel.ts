@@ -31,6 +31,10 @@ export class BattleFeatsPanel {
     private layout: FeatLayout | null = null;
     private content: FeatPanelContent = { chip: '', rows: [] };
     private readonly close = (): void => { this.setOpen(false); };
+    /** 父節點尺寸變動（轉向）：chip 有顯示才重畫 */
+    private readonly onResize = (): void => { if (this.chip?.node.active) this.draw(); };
+    /** 目前掛 SIZE_CHANGED 的父節點（節點重建時要先解除） */
+    private boundParent: Node | null = null;
 
     constructor(private readonly scheduler: Component, private readonly anchor: () => Node | null) {}
 
@@ -64,12 +68,21 @@ export class BattleFeatsPanel {
         const hud = this.anchor();
         const parent = hud?.parent;
         if (!hud?.isValid || !parent?.isValid) return false;
+        this.bindResize(parent);
         this.chip = this.makeBox('BattleFeatsChip', parent, hud);
         this.panel = this.makeBox('BattleFeatsPanel', parent, hud);
         this.panel.node.active = false;
         this.chip.node.on(Node.EventType.TOUCH_END, () => { this.setOpen(!this.panel?.node.active); });
         this.panel.node.on(Node.EventType.TOUCH_END, this.close);
         return true;
+    }
+
+    /** 同一個 parent 只登記一次；換了 parent 就先解除舊的 */
+    private bindResize(parent: Node): void {
+        if (this.boundParent && this.boundParent !== parent) this.boundParent.off(Node.EventType.SIZE_CHANGED, this.onResize, this);
+        this.boundParent = parent;
+        parent.off(Node.EventType.SIZE_CHANGED, this.onResize, this);
+        parent.on(Node.EventType.SIZE_CHANGED, this.onResize, this);
     }
 
     private makeBox(name: string, parent: Node, hud: Node): Box {

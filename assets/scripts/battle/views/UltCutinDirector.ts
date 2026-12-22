@@ -6,7 +6,7 @@
  * 規則：
  *   - 武將有專屬分鏡（data/ult-cutin/index.json 有列名、設定與分鏡圖可載入）→ 播專屬分鏡。
  *   - 沒列名、設定缺檔、分鏡圖都沒匯入 → 改播暫代演出（PROG-2-9352）：用該武將既有半身像斜切入場，
- *     沒有半身像就退成剪影底板（PROG-2-10880）；玩家畫面不顯示「待替換」字樣，開發用的登記清單與 log 照舊。
+ *     半身像沒有就試全身立繪，都沒有才退成剪影底板（PROG-2-10880）；玩家畫面不顯示「待替換」字樣，開發用的登記清單與 log 照舊。
  *   - 連續多個奧義依序播，不重疊。
  *   - 載入拖太久（逾時）就當沒有專屬分鏡；整段演出另有真實時間硬上限，到點強制收掉疊層、恢復戰場，不讓回合流程卡住。
  *
@@ -14,7 +14,7 @@
  */
 import { SpriteFrame, Texture2D, type Node } from 'cc';
 import type { CutinConfig } from '../../shared/cutin/cutinCore';
-import { bustCandidates } from '../../core/systems/GeneralArtPaths';
+import { bustCandidates, portraitCandidates } from '../../core/systems/GeneralArtPaths';
 import {
   CUTIN_HARD_TIMEOUT_MS, CUTIN_INDEX_PATH, CUTIN_LOAD_TIMEOUT_MS, CutinReplayTracker, PLACEHOLDER_CUTIN_ENABLED,
   PLACEHOLDER_CUTIN_IMAGE_KEY, PLACEHOLDER_CUTIN_TEXT, buildPlaceholderCutinConfig, cutinConfigPath, cutinFileKey, cutinImagePath, cutinIndexHas,
@@ -97,6 +97,9 @@ function makeSilhouetteFrame(): SpriteFrame | null {
   }
 }
 
+/** 暫代圖的人物圖來源：半身像優先，沒有再用全身立繪 */
+type BustPick = { frame: SpriteFrame; source: 'bust' | 'portrait' };
+
 export class UltCutinDirector {
   private index: CutinIndex | null | undefined;
   private indexLoading: Promise<CutinIndex | null> | null = null;
@@ -104,8 +107,8 @@ export class UltCutinDirector {
   /** imageKey → 已載入的圖；null 代表試過、沒有這張（不再重試） */
   private readonly frames = new Map<string, SpriteFrame | null>();
   private readonly frameLoads = new Map<string, Promise<void>>();
-  /** 武將 id → 半身像（沒有則 null）；暫代演出用，試過一次就記住 */
-  private readonly busts = new Map<string, Promise<SpriteFrame | null>>();
+  /** 武將 id → 人物圖（半身像，沒有則全身立繪，都沒有則 null）；暫代演出用，試過一次就記住 */
+  private readonly busts = new Map<string, Promise<BustPick | null>>();
   private readonly tracker = new CutinReplayTracker();
   private chain: Promise<unknown> = Promise.resolve();
   private placeholderFrame: SpriteFrame | null | undefined;
@@ -199,18 +202,19 @@ export class UltCutinDirector {
     }
     if (!PLACEHOLDER_CUTIN_ENABLED || token.cancelled || !parent.isValid) return 'unplayable';
 
-    // 半身像優先（PROG-2-10880）：沒有就退成剪影底板；載入同樣有時限，逾時當沒有
-    const bust = await awaitWithTimeout<SpriteFrame | null>(this.ensureBust(generalId), this.deps.loadTimeoutMs ?? CUTIN_LOAD_TIMEOUT_MS, null,
+    // 半身像優先（PROG-2-10880）：沒有就試全身立繪，再沒有退成剪影底板；載入同樣有時限，逾時當沒有
+    const bust = await awaitWithTimeout<BustPick | null>(this.ensureBust(generalId), this.deps.loadTimeoutMs ?? CUTIN_LOAD_TIMEOUT_MS, null,
       { label: `ult-cutin:bust:${generalId}`, warn: (m) => this.warn(m) });
     if (token.cancelled || !parent.isValid) return 'unplayable';
     const silhouette = bust ? null : await this.ensureSilhouette();
     if (token.cancelled || !parent.isValid) return 'unplayable';
-    const frame = bust ?? silhouette ?? this.getPlaceholderFrame();
+    const frame = bust?.frame ?? silhouette ?? this.getPlaceholderFrame();
+    const artLabel = bust ? (bust.source === 'bust' ? '半身像' : '立繪') : '剪影';
     if (!frame) return 'unplayable';
     const name = opts.generalName?.trim() || generalId;
     if (placeholderCutinRegistry.note(generalId, name)) {
       // 開發用警告（玩家看不到）：提醒補專屬分鏡圖
-      this.warn(`[UltCutin] 暫代演出：${name}（${generalId}）還沒有專屬奧義分鏡圖（${PLACEHOLDER_CUTIN_TEXT}），請補圖＋設定並加進 data/ult-cutin/index.json；半身像：${bust ? '有' : '無，用剪影底板'}`);
+      this.warn(`[UltCutin] 暫代演出：${name}（${generalId}）還沒有專屬奧義分鏡圖（${PLACEHOLDER_CUTIN_TEXT}），請補圖＋設定並加進 data/ult-cutin/index.json；暫代圖用：${artLabel}`);
     }
     return play({
       parent,
@@ -227,19 +231,28 @@ export class UltCutinDirector {
     });
   }
 
-  /** 半身像：沿用既有立繪資源的候選路徑（GeneralArtPaths），依序試；全部失敗回 null，不丟例外 */
-  private ensureBust(generalId: string): Promise<SpriteFrame | null> {
+  /**
+   * 人物圖：先依序試半身像候選（bustCandidates）；全部載不到再依序試全身立繪（portraitCandidates，
+   * 例：張苞沒有半身圖但有 sprites/generals/zhang_bao_portrait）；都沒有回 null，呼叫端改走剪影。不丟例外。
+   */
+  private ensureBust(generalId: string): Promise<BustPick | null> {
     const key = cutinFileKey(generalId);
     const cached = this.busts.get(key);
     if (cached) return cached;
     const loadFrame = this.deps.loadSpriteFrame ?? ((path: string) => services().resource.loadSpriteFrame(path));
-    const loading = (async (): Promise<SpriteFrame | null> => {
-      for (const path of bustCandidates(generalId)) {
-        try {
-          const frame = await loadFrame(path);
-          if (frame) return frame;
-        } catch {
-          // 這個候選不存在或載入失敗：試下一個
+    const loading = (async (): Promise<BustPick | null> => {
+      const sources: Array<{ source: BustPick['source']; paths: string[] }> = [
+        { source: 'bust', paths: bustCandidates(generalId) },
+        { source: 'portrait', paths: portraitCandidates(generalId) },
+      ];
+      for (const { source, paths } of sources) {
+        for (const path of paths) {
+          try {
+            const frame = await loadFrame(path);
+            if (frame) return { frame, source };
+          } catch {
+            // 這個候選不存在或載入失敗：試下一個
+          }
         }
       }
       return null;

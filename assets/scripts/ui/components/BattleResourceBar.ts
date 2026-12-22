@@ -117,6 +117,8 @@ export class BattleResourceBar extends Component {
     private snapshot: ResourceSnapshot | null = null;
     private previewCost: { troopCost: number; foodCost: number } | null = null;
     private laidOutFor = '';
+    /** 監聽尺寸變動的父節點（onDestroy 要解除） */
+    private hostNode: Node | null = null;
 
     /** 目前是否顯示軍勢（非名冊出征不顯示） */
     public get troopsVisible(): boolean {
@@ -151,6 +153,9 @@ export class BattleResourceBar extends Component {
         this.sections = [this.buildSection('troops', battleGlyphLabel('兵', glyphTr)), this.buildSection('food', battleGlyphLabel('糧', glyphTr))];
         this.buildTip();
         this.applyTexts();
+        // 直式／橫式跟著父節點尺寸（轉向）重排；父節點可能為 null
+        this.hostNode = this.node.parent;
+        this.hostNode?.on(Node.EventType.SIZE_CHANGED, this.onHostResize, this);
         this.enabled = false;
     }
 
@@ -212,6 +217,17 @@ export class BattleResourceBar extends Component {
         this.laidOutFor = '';
         this.layout();
         this.redrawBars();
+    }
+
+    /** 父節點尺寸變動（轉向）：重算直式／橫式版面與進度條 */
+    private readonly onHostResize = (): void => {
+        this.layout();
+        this.redrawBars();
+    };
+
+    protected onDestroy(): void {
+        if (this.hostNode?.isValid) this.hostNode.off(Node.EventType.SIZE_CHANGED, this.onHostResize, this);
+        this.hostNode = null;
     }
 
     /** 軍勢／糧草目前值與總量；沒有 troops 就把軍勢整項藏起來（舊路徑） */

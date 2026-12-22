@@ -88,6 +88,6 @@ export function formatGapShort(n: number): string {
 export function tallyShortBadgeOf(sf: DeployShortfall | null | undefined, t: TallyPeekText): TallyShortBadge | null {
     if (!sf || sf.kind === 'ok') return null;
     if (sf.kind === 'field') return { kind: 'field', text: t('ui.tally.badge.field') };
-    if (sf.troops.gap > 0) return { kind: 'troops', text: formatGapShort(sf.troops.gap) };
-    return { kind: 'food', text: formatGapShort(sf.food.gap) };
+    if (sf.troops.gap > 0) return { kind: 'troops', text: t('battle.tally.short_count', formatGapShort(sf.troops.gap)) };
+    return { kind: 'food', text: t('battle.tally.short_count', formatGapShort(sf.food.gap)) };
 }

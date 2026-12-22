@@ -27,7 +27,7 @@ import { UITemplateBinder } from '../core/UITemplateBinder';
 import { BattleSettingsComposite } from './BattleSettingsComposite';
 import { SolidBackground } from './SolidBackground';
 import { isVitalityBarGrayed, vitalityBarRatio } from '../../core/systems/VitalityBarView';
-import { DEFENSE_FORTRESS_WARN_RATIO, FORTRESS_BAR_ROW, FORTRESS_MAX_HP, defenseFortressBarText, fortressBarRatio, fortressSharePercentText } from '../../core/systems/FortressBarView';
+import { DEFENSE_FORTRESS_WARN_RATIO, FORTRESS_BAR_ROW, FORTRESS_MAX_HP, defenseFortressBarText, fortressBarRatio } from '../../core/systems/FortressBarView';
 import { foodLabelText } from '../../core/systems/FoodLabelText';
 import { BattleButtonStyle } from './BattleButtonStyle';
 import { nudgeExitX, type ExitNudgeState } from './BattleOperationGate';
@@ -51,11 +51,13 @@ const FORTRESS_TRACK_COLOR = new Color(18, 18, 26, 235);
 /** 陣地條金邊（與 HUD 面板同一金色） */
 const FORTRESS_FRAME_COLOR = new Color(212, 170, 80, 255);
 const VITALITY_TRACK_COLOR = new Color(0, 0, 0, 160);
-/** 守城戰我方城寨血條（PROG-2-9430）：頂欄正下方置中 */
+/** 守城戰我方城寨血條（PROG-2-9430）：占用我方陣地條的位置（FORTRESS_BAR_ROW），守城時隱藏我方陣地條 */
 const DEFENSE_BAR_NODE = 'DefenseFortressBar';
-const DEFENSE_BAR_WIDTH = 520;
-const DEFENSE_BAR_HEIGHT = 30;
-const DEFENSE_BAR_TOP = 96;
+const DEFENSE_BAR_WIDTH = FORTRESS_BAR_ROW.barWidth;
+const DEFENSE_BAR_HEIGHT = 26;
+const DEFENSE_BAR_TOP = FORTRESS_BAR_ROW.top;
+/** 我方陣地條的水平中心（與 _ensureFortressBars 同算法） */
+const DEFENSE_BAR_CENTER_X = -(FORTRESS_BAR_ROW.barWidth + FORTRESS_BAR_ROW.gap) / 2;
 const DEFENSE_BAR_TRACK_COLOR = new Color(10, 14, 28, 200);
 const DEFENSE_BAR_WARN_COLOR = new Color(225, 70, 55, 255);
 /** 頂列「季節・天氣」標籤的節點名（版面與色票在 data/battle-env-chip.json） */
@@ -342,8 +344,6 @@ export class BattleHUDComposite extends CompositePanel {
         if (faction === Faction.Player) this._playerFortressHp = hp;
         else                            this._enemyFortressHp  = hp;
         this._renderFortress(faction);
-        // 我方佔比依雙方血量計算，敵方血量變動時我方標籤也要重繪
-        if (faction === Faction.Enemy) this._renderFortress(Faction.Player);
         if (faction === Faction.Player) this._renderDefenseFortressBar(dropped);
     }
 
@@ -884,7 +884,7 @@ export class BattleHUDComposite extends CompositePanel {
         widget.isAlignTop = true;
         widget.top = DEFENSE_BAR_TOP;
         widget.isAlignHorizontalCenter = true;
-        widget.horizontalCenter = 0;
+        widget.horizontalCenter = DEFENSE_BAR_CENTER_X;
         widget.updateAlignment();
 
         const fill = new Node('Fill');
@@ -900,7 +900,8 @@ export class BattleHUDComposite extends CompositePanel {
         node.addChild(text);
         text.addComponent(UITransform).setContentSize(DEFENSE_BAR_WIDTH, DEFENSE_BAR_HEIGHT);
         const label = text.addComponent(Label);
-        label.fontSize = 22;
+        // 條寬 320，字級 20 放得下「我方城寨 500／500」
+        label.fontSize = 20;
         label.lineHeight = DEFENSE_BAR_HEIGHT;
         label.isBold = true;
         label.horizontalAlign = Label.HorizontalAlign.CENTER;
@@ -915,16 +916,28 @@ export class BattleHUDComposite extends CompositePanel {
         return true;
     }
 
+    /** 守城血條顯示時隱藏我方陣地條（含金邊），不顯示時恢復；無根節點時不動 */
+    private _setPlayerFortressBarShown(shown: boolean): void {
+        const root = this._rootNode;
+        if (!root?.isValid) return;
+        const bar = root.getChildByPath('PlayerFortressBar');
+        const frame = root.getChildByPath('PlayerFortressBarFrame');
+        if (bar) bar.active = shown;
+        if (frame) frame.active = shown;
+    }
+
     /** 畫守城血條；掉血時血條輕震一下提醒玩家城寨被打 */
     private _renderDefenseFortressBar(dropped: boolean): void {
         if (!this._buildCompleted && !this._rootNode) return;
         if (!this._defenseBarVisible) {
             if (this._defenseBarNode?.isValid) this._defenseBarNode.active = false;
+            this._setPlayerFortressBarShown(true);
             return;
         }
         if (!this._ensureDefenseFortressBar()) return;
         const node = this._defenseBarNode!;
         node.active = true;
+        this._setPlayerFortressBarShown(false);
         bringNodeToFront(node);
         const ratio = fortressBarRatio(this._playerFortressHp, this._defenseBarMaxHp);
         this._setBarFillRatio(this._defenseBarFill, DEFENSE_BAR_WIDTH, ratio);
@@ -944,9 +957,7 @@ export class BattleHUDComposite extends CompositePanel {
         this._setBarFillRatio(isPlayer ? this._playerFortressFill : this._enemyFortressFill, isPlayer ? this._playerFortressTotalW : this._enemyFortressTotalW, fortressBarRatio(hp));
         const label = isPlayer ? this._playerFortressBarLabel : this._enemyFortressBarLabel;
         if (label) {
-            const base = `${services().i18n.t(isPlayer ? 'ui.battle.fortress.ours' : 'ui.battle.fortress.enemy')}  ${hp} / ${FORTRESS_MAX_HP}`;
-            // 我方標籤尾端附上我方佔比（我方／(我方+敵方)），敵方標籤不變
-            label.string = isPlayer ? `${base}  ${fortressSharePercentText(this._playerFortressHp, this._enemyFortressHp)}` : base;
+            label.string = `${services().i18n.t(isPlayer ? 'ui.battle.fortress.ours' : 'ui.battle.fortress.enemy')}  ${hp} / ${FORTRESS_MAX_HP}`;
         }
     }
 
