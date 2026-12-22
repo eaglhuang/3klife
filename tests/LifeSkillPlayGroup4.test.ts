@@ -195,6 +195,25 @@ export function createLifeSkillPlayGroup4Suite(): TestSuite {
         assert.equals('fail', bad.result()!.outcome, '兩句皆不押韻失敗');
     });
 
+    suite.test('作詩：只押韻但順序不對不算過（fail）', () => {
+        const r = run(mk('poetry', 'po-rule'), poetryLazyBot, 0.02, 40);
+        assert.isTrue(r.outcome !== 'success', '亂序不成功');
+    });
+
+    suite.test('作詩：不看畫面亂點，過關不到兩成', () => {
+        const rng = makeRng('poetry-spam');
+        let pass = 0;
+        for (let k = 0; k < 300; k++) {
+            const inst = mk('poetry', `poetry-spam-${k}`);
+            for (let n = 0; n < 2000 && !inst.finished(); n++) {
+                if (n % 15 === 0) inst.press(`t${Math.floor(rng() * 6)}`, true);
+                inst.tick(0.02);
+            }
+            if (inst.result()?.outcome !== 'fail') pass += 1;
+        }
+        assert.isTrue(pass <= 60, `亂點 300 局過關 ${pass} 局`);
+    });
+
     suite.test('卜卦：未全翻開不能下結論；反轉牌會把吉凶對調（金光標出）', () => {
         const inst = mk('divination', 'dv-a');
         inst.press('good', true);

@@ -2,9 +2,10 @@
 /**
  * PoetryPlay — 作詩「拼詩押韻」
  * 池中有 6 個字塊（每塊帶一種韻部顏色）。每句依序點 4 個字塊排成一句，句尾字要押本局的韻腳。
- * 連兩句都押韻算成功；一句押韻算平手；30 秒內沒排完算失敗。
+ * 兩句順序都全對算成功；只對一句算平手（只押韻但順序不對不算）；30 秒內沒排完算失敗。門檻見設定檔。
  * 專屬變化：每局韻腳不同（紅／綠／藍三部之一）；每句的字塊池都保證有 2 塊押韻。
  */
+import tuning from '../../../../../resources/data/skill-play-poetry.json';
 import type { ArtPart, PlayControl, PlayView, PartState, PlayResult, PartTint, SkillPlayDef, SkillPlayEntry, SkillPlayInstance } from '../SkillPlayTypes';
 
 export const POEM_TILES = 6;
@@ -44,7 +45,7 @@ for (let k = 0; k < POEM_LINE; k++) {
 }
 
 export const POETRY_DEF: SkillPlayDef = {
-    skillId: 'poetry', nameKey: 'life.play.poetry.name', hintKey: 'life.play.poetry.hint2',
+    skillId: 'poetry', nameKey: 'life.play.poetry.name', hintKey: 'life.play.poetry.hint3',
     coreOp: '把字塊排成通順的四字句，句尾字要押韻；順序全對才算佳句',
     twist: '每局韻腳不同（紅、綠、藍三部之一）；每題有一句固定正解，順序全對才算佳句',
     expGame: 'calligraphy', durationSec: 30, art, controls,
@@ -58,7 +59,6 @@ class PoetryInstance implements SkillPlayInstance {
     private picked: string[] = [];
     private shown: string[] = [];
     private lineIdx = 0;
-    private rhymed = 0;
     private perfect = 0;
     private lastSlot = -1;
     private usedLines: string[] = [];
@@ -107,15 +107,13 @@ class PoetryInstance implements SkillPlayInstance {
         this.picked.push(ch);
         this.lastSlot = this.picked.length - 1;
         if (this.picked.length < POEM_LINE) return;
-        if (RHYME_CHARS[this.rhyme].includes(ch)) this.rhymed += 1;
         if (this.picked.join('') === this.line) this.perfect += 1;
         this.shown = this.picked.slice();
         this.lineIdx += 1;
         if (this.lineIdx >= POEM_LINES) {
-            // 押韻就算過；兩句順序都全對才是「佳句」（success、多給熟練度）
-            if (this.perfect === POEM_LINES) this.finish('lines', 'success', 0.8);
-            else if (this.rhymed === POEM_LINES) this.finish('lines', 'draw', 0.3);
-            else if (this.rhymed === 1) this.finish('lines', 'draw', 0.15);
+            // 只押韻不算過：要整句順序對（佳句）才算數，亂點幾乎過不了
+            if (this.perfect >= tuning.perfectForSuccess) this.finish('lines', 'success', 0.8);
+            else if (this.perfect >= tuning.perfectForDraw) this.finish('lines', 'draw', 0.3);
             else this.finish('lines', 'fail', 0);
         } else {
             this.newPool();
