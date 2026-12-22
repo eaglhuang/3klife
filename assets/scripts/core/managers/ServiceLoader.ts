@@ -19,6 +19,7 @@ import { NetworkService } from "../systems/NetworkService";
 import { SyncManager, EVENT_SAVE_CONFLICT_RESOLVED } from "../systems/SyncManager";
 import type { SaveSyncOutcome } from "../systems/SyncManager";
 import { CloudSaveSync } from "./CloudSaveSync";
+import { lifeBondsHeldBackRoots } from "../life/LifeBonds";
 import { NpcMemoryAdapter } from "../dialogue/NpcMemoryAdapter";
 import { DialogueSystem } from "../dialogue/DialogueSystem";
 import { DIALOGUE_MOOD_RULES_JSON } from "../dialogue/DialogueContextBuilder";
@@ -429,7 +430,9 @@ export class ServiceLoader {
     private wireCloudSave(): void {
         const cloud = new CloudSaveSync(this.sync, this.session, () => {
             this.event.emit('SHOW_TOAST', { message: this.i18n.t('toast.save_synced_latest'), duration: 3 });
-        });
+        }, lifeBondsHeldBackRoots);
+        // 生活圈結親生子旗標關閉時，兩個存檔欄位只留本機（PROG-2-12616）
+        this.sync.setHeldBackRoots(lifeBondsHeldBackRoots);
         this.cloudSave = cloud;
         this.event.on(GAME_SESSION_EVENTS.Loaded, (snapshot: PlayerSaveSnapshot) => cloud.onLoaded(snapshot));
         this.event.on(GAME_SESSION_EVENTS.Saved, (snapshot: PlayerSaveSnapshot) => { void cloud.onSaved(snapshot); });

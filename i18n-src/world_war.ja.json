@@ -1,0 +1,6 @@
+{
+  "ui.worldWar.summary.base": "今季の戦い{0}回。{1}と{2}が交戦し、両軍の兵損は{3}。",
+  "ui.worldWar.summary.withGrain": "今季の戦い{0}回。{1}と{2}が交戦し、兵損は{3}。{1}は兵糧{4}も奪取。",
+  "ui.worldWar.summary.noLoss": "今季の戦い{0}回。{1}と{2}は様子見で、死傷なし。",
+  "ui.worldWar.playerName": "主公"
+}

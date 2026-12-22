@@ -83,6 +83,13 @@ export function createSeasonCycle(opts: {
 }
 
 /** 把本季事件併進季末演出輸入（帶 seasonIndex）；base 的其他欄位（tuning、傳聞…）原樣保留 */
+/** 和開局不同主的城（城 id → 目前勢力）；大地圖還原歸屬用，不含沒變的城。 */
+export function changedOwners(start: Readonly<Record<string, string>>, now: Readonly<Record<string, string>>): Record<string, string> {
+    const out: Record<string, string> = {};
+    Object.keys(now).forEach((c) => { if (now[c] !== start[c]) out[c] = now[c]; });
+    return out;
+}
+
 export function toShowScriptInput(base: Omit<ShowScriptInput, 'graded' | 'seasonIndex'> & { graded?: GradedEvent[] }, step: SeasonCycleStep): ShowScriptInput {
     return { ...base, graded: (base.graded ?? []).concat(step.graded), seasonIndex: step.seasonIndex };
 }

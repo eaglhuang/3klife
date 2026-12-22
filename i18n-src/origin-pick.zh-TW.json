@@ -1,0 +1,23 @@
+{
+  "ui.origin.seat.ji": "冀州",
+  "ui.origin.flow.title": "你是在哪裡醒來的？",
+  "ui.origin.flow.step1": "第 1 步，共 2 步．選你的根據地",
+  "ui.origin.flow.title2": "醒來時，你說你是誰？",
+  "ui.origin.flow.step2": "第 2 步，共 2 步．選一個身分",
+  "ui.origin.flow.settle": "就在{0}落腳",
+  "ui.origin.flow.local": "本地多",
+  "ui.origin.flow.reselect": "重選地區",
+  "ui.origin.flow.famous": "出名的是{0}",
+  "ui.origin.flow.cover": "露餡風險 {0}",
+  "ui.origin.flow.gift": "身上帶著：{0}",
+  "ui.origin.flow.gift_silver": "銀兩 {0}",
+  "ui.origin.flow.gift_items": "道具 {0} 件",
+  "ui.origin.flow.say_as": "就說是{0}",
+  "ui.origin.flow.confirm_title": "就說是{0}？",
+  "ui.origin.flow.confirm_line1": "根據地在{0}，出身是{1}。",
+  "ui.origin.flow.confirm_line2": "選了就不能改。",
+  "ui.origin.flow.no": "再想想",
+  "ui.origin.flow.yes": "就這樣",
+  "ui.origin.flow.prev": "上一州",
+  "ui.origin.flow.next": "下一州"
+}

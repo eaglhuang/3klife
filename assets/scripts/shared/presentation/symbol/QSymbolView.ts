@@ -97,6 +97,18 @@ export class QSymbolView {
     dispose(): void {
         this.system.dispose();
         if (this.container.isValid) this.container.destroy();
+        // 圖集貼圖（512x512 約 1 MB）與切出來的 SpriteFrame 都是自己 new 的，不銷毀每進一次生活圈就多留一份
+        // 延到下一個 tick：同一幀的節點銷毀與渲染收完後才放，不讓畫面讀到已銷毀的貼圖
+        const frames = Array.from(this.frames.values());
         this.frames.clear();
+        setTimeout(() => {
+            const textures = new Set<Texture2D>();
+            for (const frame of frames) {
+                const tex = frame.texture as Texture2D | null;
+                if (tex) textures.add(tex);
+                if (frame.isValid) frame.destroy();
+            }
+            for (const tex of textures) if (tex.isValid) tex.destroy();
+        }, 0);
     }
 }

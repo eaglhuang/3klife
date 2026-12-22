@@ -66,7 +66,8 @@ import { buildSnapshot, defaultStatesFromRoster } from '../../../core/life/LifeS
 import { DEFAULT_GENERIC_SCENE_LINES, DEFAULT_SKILL_SCENE_LINES, pickSceneLine } from '../../../core/life/LifeSceneLines';
 import type { LineGender } from '../../../core/life/LifeSceneLines';
 import { services } from '../../../core/managers/ServiceLoader';
-import { buildLineBubblePayload, emitLineBubble, STREET_REACTION_SFX } from '../StreetBubbleEvents';
+import { buildLineBubblePayload, emitLineBubble, hasLineBubbleListener, shouldDrawFallbackBubble, STREET_REACTION_SFX } from '../StreetBubbleEvents';
+import { showLifeHeadBubble } from './LifeHeadBubble';
 import { isApiFail } from '../../../shared/api/ApiProtocol';
 import type { WalletBalanceResult } from '../../../shared/api/ApiCommands';
 import type { EncounterSilverPort } from '../../../core/life/LifeEncounterSettlement';
@@ -427,6 +428,7 @@ export class LifeProtoScene extends Component {
     private artNode!: Node;
     private artSprite!: Sprite;
     private artPath = '';
+    private artFrame: SpriteFrame | null = null;
     private artToken = 0;
     private actorLayer!: Node;
     private civilians: CivilianStreetLayer | null = null;
@@ -1692,7 +1694,11 @@ export class LifeProtoScene extends Component {
         // 同時：頭上泡泡（事件匯流，街上 overlay 開著才看得到）＋原本的 toast＋反應音效
         const say = (who: Actor, line: string) => {
             services().event.emit('SHOW_TOAST', { message: `${this.nameOf(who.id)}：${line}`, duration: 2.5 });
-            emitLineBubble(buildLineBubblePayload(who.id, line, { sfx: STREET_REACTION_SFX }));
+            const payload = buildLineBubblePayload(who.id, line, { sfx: STREET_REACTION_SFX });
+            const hasReceiver = hasLineBubbleListener();
+            emitLineBubble(payload);
+            // 街上沒開（沒有 StreetQHeadProto 接收）時，直接畫在武將頭上；toast 已照常顯示
+            if (shouldDrawFallbackBubble(hasReceiver, payload)) showLifeHeadBubble(who.view.root, who.id, line, this.layout.headH + 4);
         };
         const n = this.chatTaps.get(a.id) ?? 0;
         const home = () => { a.walker.x = this.grabOrigin.x; a.walker.y = this.grabOrigin.y; a.view.root.setPosition(a.walker.x, a.walker.y, 0); };
@@ -3008,12 +3014,15 @@ export class LifeProtoScene extends Component {
         if (path === this.artPath) { this.setArtVisible(true); return; }
         resources.load(path, SpriteFrame, (err, frame) => {
             if (!this.isValid || token !== this.artToken) {
-                if (!err && frame) resources.release(path, SpriteFrame);
+                // 沒被採用：只在沒人持有時才釋放（別的畫面，例如城市地圖，可能還拿著同一張）
+                if (!err && frame) { frame.addRef(); frame.decRef(); }
                 return;
             }
             if (err || !frame) { this.clearSceneArt(); return; }
             this.releaseSceneArt();
             this.artPath = path;
+            frame.addRef(); // 自己借自己還；不再用 resources.release 強制銷毀，免得連城市地圖正在用的同一張一起放掉
+            this.artFrame = frame;
             this.artSprite.spriteFrame = frame;
             this.setArtVisible(true);
         });
@@ -3026,9 +3035,10 @@ export class LifeProtoScene extends Component {
 
     private releaseSceneArt(): void {
         if (!this.artPath) return;
-        resources.release(this.artPath, SpriteFrame);
         this.artPath = '';
         this.artSprite.spriteFrame = null;
+        this.artFrame?.decRef();
+        this.artFrame = null;
     }
 
     /** 底圖顯示時關掉佔位色塊的繪製（節點保留，點擊區域不變）；底圖隱藏時還原。 */

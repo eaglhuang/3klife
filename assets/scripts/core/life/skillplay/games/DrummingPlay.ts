@@ -1,19 +1,21 @@
 // @spec-source → 生活技能專屬玩法企劃表 drumming（擊鼓的）；PROG-2-12013
 /**
  * DrummingPlay — 擊鼓「跟拍」
- * 左右兩面鼓，節奏譜上的拍點依序經過判定線，該敲哪面就點哪面；拍點準時判定寬度為 ±0.2 秒。
- * 專屬變化：節奏型隨機（左右順序每場不同）；後半段加速。十二拍中命中九拍以上過關。
+ * 左右兩面鼓，節奏譜上的拍點依序經過判定線，該敲哪面就點哪面；拍點準時判定寬度見設定檔。
+ * 專屬變化：節奏型隨機（左右順序每場不同）；後半段加速。敲錯面算沒中；沒有拍點時亂敲算多敲，多敲太多直接失敗。
  */
+import tuning from '../../../../../resources/data/skill-play-drumming.json';
 import type { ArtPart, PartState, PlayControl, PlayResult, PlayView, SkillPlayDef, SkillPlayEntry, SkillPlayInstance } from '../SkillPlayTypes';
 import { clamp } from '../SkillPlayTypes';
 
 export const DRUM_BEATS = 12;
-export const DRUM_SUCCESS_HITS = 9;
-export const DRUM_DRAW_HITS = 6;
-const SLOW_GAP = 0.8;
-const FAST_GAP = 0.6;
+export const DRUM_SUCCESS_HITS: number = tuning.successHits;
+export const DRUM_DRAW_HITS: number = tuning.drawHits;
+export const DRUM_STRAY_LIMIT: number = tuning.strayLimit;
+const SLOW_GAP: number = tuning.slowGap;
+const FAST_GAP: number = tuning.fastGap;
 const FAST_FROM = 6;
-const WINDOW = 0.2;
+const WINDOW: number = tuning.window;
 const FIRST_AT = 1.0;
 
 const art: ArtPart[] = [
@@ -30,9 +32,9 @@ const controls: PlayControl[] = [
 ];
 
 export const DRUM_DEF: SkillPlayDef = {
-    skillId: 'drumming', nameKey: 'life.play.drumming.name', hintKey: 'life.play.drumming.hint',
+    skillId: 'drumming', nameKey: 'life.play.drumming.name', hintKey: 'life.play.drumming.hint2',
     coreOp: '拍點經過判定線時，敲對應的那面鼓',
-    twist: '左右節奏型每場隨機；後半段加速；十二拍中中九拍過關',
+    twist: '左右節奏型每場隨機；後半段加速；沒拍點時亂敲算多敲，多敲超過三次就失敗',
     expGame: 'timing', durationSec: 30, art, controls,
 };
 
@@ -42,6 +44,7 @@ class DrummingInstance implements SkillPlayInstance {
     private t = 0;
     private readonly beats: Beat[] = [];
     private hits = 0;
+    private strays = 0;
     private lastFlash = 0;
     private lastSide = 0;
     private done: PlayResult | null = null;
@@ -83,7 +86,11 @@ class DrummingInstance implements SkillPlayInstance {
             if (b.judged || Math.abs(this.t - b.at) > WINDOW) continue;
             if (!best || Math.abs(this.t - b.at) < Math.abs(this.t - best.at)) best = b;
         }
-        if (!best) return;
+        if (!best) {
+            this.strays += 1;
+            if (this.strays > DRUM_STRAY_LIMIT) this.finish('flail');
+            return;
+        }
         best.judged = true;
         this.lastSide = side;
         this.lastFlash = 0.3;
@@ -92,7 +99,7 @@ class DrummingInstance implements SkillPlayInstance {
     }
 
     private finish(why: string): void {
-        const outcome = this.hits >= DRUM_SUCCESS_HITS ? 'success' : this.hits >= DRUM_DRAW_HITS ? 'draw' : 'fail';
+        const outcome = why === 'flail' ? 'fail' : this.hits >= DRUM_SUCCESS_HITS ? 'success' : this.hits >= DRUM_DRAW_HITS ? 'draw' : 'fail';
         this.done = { outcome, bonusRatio: clamp(this.hits / DRUM_BEATS, 0, 1), endedBy: why };
     }
 

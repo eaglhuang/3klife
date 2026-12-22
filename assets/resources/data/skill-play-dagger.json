@@ -1,0 +1,9 @@
+{
+  "hitRadius": 0.24,
+  "successHits": 3,
+  "drawHits": 2,
+  "ampMin": 0.4,
+  "ampMax": 0.8,
+  "speedMin": 1.2,
+  "speedMax": 2.2
+}

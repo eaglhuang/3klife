@@ -1,0 +1,20 @@
+{
+  "instructor.album.title": "教官图鉴",
+  "instructor.album.sub": "点卡片看详情",
+  "instructor.album.progress": "{0} / {1}",
+  "instructor.album.demo": "测试数据，不是你的存档",
+  "instructor.album.shards": "碎片",
+  "instructor.album.empty": "没有符合的教官卡",
+  "instructor.album.close": "关闭",
+  "instructor.album.help.title": "图鉴说明",
+  "instructor.album.help.1": "亮的是已经抽到的卡，暗的还没有。",
+  "instructor.album.help.2": "星星是目前的星等，重复抽到会升星。",
+  "instructor.album.help.3": "碎片是所有卡共用的一个总数；目前还没有存档字段，所以先显示“—”。",
+  "instructor.album.help.4": "红颜池的卡不在教官池，持有记录还没接进图鉴。",
+  "instructor.album.owned": "已拥有",
+  "instructor.album.notOwned": "还没有",
+  "instructor.album.unknown": "持有记录还没接进图鉴",
+  "instructor.album.acq.instructor": "在教官池抽卡取得",
+  "instructor.album.acq.heroine": "在红颜池取得，不在教官池",
+  "instructor.album.acq.other": "取得方式还没定"
+}

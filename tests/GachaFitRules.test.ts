@@ -7,7 +7,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
-import { fitSpanInside, pityLabelLeft } from '../assets/scripts/ui/core/GachaFitRules';
+import { centeredTop, fitSpanInside, pityLabelLeft } from '../assets/scripts/ui/core/GachaFitRules';
 import { placePortraitOnBaseline, setBannerHeadRoom, standardBodyHeight } from '../assets/scripts/ui/core/GachaPortraitBaseline';
 import { applyNodeOverrides, pickNodeOverrides } from '../assets/scripts/ui/core/OrientationRegions';
 
@@ -142,6 +142,23 @@ export function createGachaFitRulesSuite(): TestSuite {
         } finally { setBannerHeadRoom(0); }
         assert.equals(1000, standardBodyHeight(frame));
         assert.equals(before.scale, placePortraitOnBaseline(bounds, frame).scale);
+    });
+
+    suite.test('直屏：輪播圓點在保底框下方不相疊，十連價格列放得下圖示、現價與原價', () => {
+        const ov = readJson(path.join(LAYOUTS, 'screens', 'gacha-ds3.json')).portraitOverrides as Record<string, any>;
+        const of = (name: string): any => Object.entries(ov).filter(([k]) => k.split(',').includes(name)).reduce((a, [, v]) => ({ ...a, ...v }), {});
+        const rail = of('PoolTabRail'); const copy = of('GachaDs3_div_5');
+        const copyBottom = of('GachaDs3_div_1').widget.bottom + copy.widget.bottom;
+        // 文案區實際內容可能比框高（往下溢出約 36），至少留 40
+        assert.isTrue(copyBottom - (rail.widget.bottom + rail.height) >= 40, '圓點與文案區太近');
+        const parts = of('GachaDs3_span_12').width + of('PullTenCost').width + of('PullTenOriginalCost').width;
+        assert.isTrue(of('GachaDs3_div_38').width >= parts + 40, '價格列放不下');
+        assert.isTrue(of('GachaDs3_div_38').width <= of('BtnPullTen').width);
+    });
+
+    suite.test('免費重轉沒有花費行時，鈕名垂直置中', () => {
+        assert.equals(18, centeredTop(80, 44));
+        assert.equals(0, centeredTop(40, 44));
     });
 
     return suite;

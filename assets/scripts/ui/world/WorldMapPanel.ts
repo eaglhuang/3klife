@@ -23,6 +23,7 @@ import {
     Sprite,
     SpriteFrame,
     Texture2D,
+    UIOpacity,
     UITransform,
     Vec2,
     Vec3,
@@ -34,6 +35,7 @@ import {
     view,
 } from 'cc';
 import provincesJson from '../../../resources/data/hall-map/han13-provinces.json';
+import { crossFade, ownerChangeFxOn, type ProvinceFlip } from '../../core/world/OwnerChangeFx';
 import type { CityCapture } from '../../core/world/SeasonShowCityCapture';
 import { WorldMapAnimLayer } from './WorldMapAnimLayer';
 import { FrontierSilhouetteLayer, parseFrontier } from './anim/FrontierSilhouetteLayer';
@@ -155,6 +157,11 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     private _terrain: Sprite | null = null;
     private _overlay: Sprite | null = null;
     private _overlayTex: Texture2D | null = null;
+    /** 易主動態（PROG-2-12620）：開著時換州色用漸變；舊的一層淡出後釋放，同時最多兩張貼圖 */
+    private _ownerFx = false;
+    private _fadeSprite: Sprite | null = null;
+    private _fadeTex: Texture2D | null = null;
+    private _fadeT = 0;
     private _cities: WorldMapCityLayer | null = null;
     private _frontier: FrontierSilhouetteLayer | null = null;
     /** 本季部族近況（事發城 id → 已組好的文字行）；只用於資訊卡，不進存檔 */
@@ -170,6 +177,8 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     private _cardH = CARD_H;
     /** 城 id → 近 3 季易主行（WorldMapEntry 組好文字送進來） */
     private _history = new Map<string, readonly string[]>();
+    /** 資訊卡「近三季大事」段（城 id → 已組好的文字行，含標題） */
+    private _recentEv = new Map<string, readonly string[]>();
     private _exiled: readonly ExiledLord[] = [];
     private _title: Label | null = null;
     private _closeBtn: Node | null = null;
@@ -238,6 +247,10 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
 
     get isOpen(): boolean {
         return this.node.active;
+    }
+
+    get isSeasonShowRunning(): boolean {
+        return this._show?.running ?? false;
     }
 
     protected onLoad(): void {
@@ -348,6 +361,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._show = null;
         this._releaseTerrain();
         this._lordFaces.dispose();
+        this._endOverlayFade();
         this._overlayTex?.destroy();
         this._overlayTex = null;
     }
@@ -387,6 +401,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._closeAfterShow = false;
         try {
             this._show?.stop();
+            this._endOverlayFade();
             this._releaseTerrain();
             this._cities?.clearFaces();
             this._lordFaces.dispose();
@@ -457,8 +472,11 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
      */
     public setOwnership(opts: { provinceColors?: Record<string, string>; cityOwners?: Record<string, CityOwnerMark> }): void {
         if (opts.provinceColors) {
-            this._provinceColors = PROVINCES.map((p) => opts.provinceColors?.[p.id] ?? null);
-            this._rebuildOverlay();
+            const next = PROVINCES.map((p) => opts.provinceColors?.[p.id] ?? null);
+            // 易主動態開著時，只有城換主、州色沒變就不重畫（重畫會打斷漸變）
+            const same = this._ownerFx && !!this._overlayTex && next.every((c, i) => c === this._provinceColors[i]);
+            this._provinceColors = next;
+            if (!same) this._rebuildOverlay();
         }
         if (opts.cityOwners) {
             this._owners = new Map(Object.entries(opts.cityOwners));
@@ -477,6 +495,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     protected update(dt: number): void {
         if (!this.node.active) return;
         this._anim?.update(dt);
+        this._tickOverlayFade(dt);
         this._show?.update(dt);
         if (this._showing) this._keepOnTop();
         this._cities?.refreshFaces();
@@ -556,9 +575,75 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._overlayTex = tex;
         this._overlay.spriteFrame = sf;
         fitSpriteToSize(this._overlay, MAP_W, MAP_H);
+        if (this._ownerFx && old && oldFrame && this._beginOverlayFade(old, oldFrame)) return;
         // 舊貼圖與包它的 SpriteFrame 一起釋放，重畫州色不累積
         if (oldFrame && oldFrame.isValid) oldFrame.destroy();
         old?.destroy();
+    }
+
+    /**
+     * 把舊州色留在上面一層淡出。回傳 false＝這張舊圖沒被收下，由呼叫端釋放：
+     * 同一刻連續換好幾次（全部略過）時保留最早那張，只漸變一次。
+     */
+    private _beginOverlayFade(tex: Texture2D, frame: SpriteFrame): boolean {
+        if (!this._overlay || (this._fadeTex && this._fadeT === 0)) return false;
+        this._endOverlayFade();
+        const below = this._overlay.node;
+        const node = child(below.parent!, 'province_tint_fade', MAP_W, MAP_H);
+        node.setSiblingIndex(below.getSiblingIndex() + 1);
+        this._fadeSprite = node.addComponent(Sprite);
+        this._fadeSprite.spriteFrame = frame;
+        fitSpriteToSize(this._fadeSprite, MAP_W, MAP_H);
+        this._fadeTex = tex;
+        this._fadeT = 0;
+        this._applyOverlayFade();
+        return true;
+    }
+
+    private _applyOverlayFade(): boolean {
+        const f = crossFade(this._fadeT);
+        const set = (s: Sprite | null, a: number): void => {
+            if (s) (s.getComponent(UIOpacity) ?? s.addComponent(UIOpacity)).opacity = a;
+        };
+        set(this._overlay, f.next);
+        set(this._fadeSprite, f.prev);
+        return f.done;
+    }
+
+    private _tickOverlayFade(dt: number): void {
+        if (!this._fadeTex) return;
+        this._fadeT += dt;
+        if (this._applyOverlayFade()) this._endOverlayFade();
+    }
+
+    /** 收掉淡出層並釋放舊貼圖；沒有在漸變時不做事。 */
+    private _endOverlayFade(): void {
+        if (!this._fadeTex) return;
+        const op = this._overlay?.isValid ? this._overlay.getComponent(UIOpacity) : null;
+        if (op) op.opacity = 255;
+        const sprite = this._fadeSprite;
+        if (sprite?.isValid) {
+            const frame = sprite.spriteFrame;
+            sprite.spriteFrame = null;
+            frame?.destroy();
+            sprite.node.destroy();
+        }
+        this._fadeTex.destroy();
+        this._fadeSprite = null;
+        this._fadeTex = null;
+        this._fadeT = 0;
+    }
+
+    /** 整州換主（州底色的勢力變了）：演出中在該州跳一則通知；易主動態沒開時不做事。 */
+    public noteProvinceFlip(flip: ProvinceFlip): void {
+        if (!this._ownerFx || !this._geo) return;
+        const seed = PROVINCE_SEEDS.find((p) => p.id === flip.provinceId);
+        const pts = this._geo.cities.filter((c) => c.province === flip.provinceId)
+            .map((c) => this._geo!.cityPoint(c.id)).filter((p): p is NonNullable<typeof p> => !!p);
+        if (!seed || pts.length === 0) return;
+        const x = pts.reduce((n, p) => n + p.x, 0) / pts.length;
+        const y = pts.reduce((n, p) => n + p.y, 0) / pts.length;
+        this._show?.noteProvinceFlip(flip, tr(`world.province.${seed.id}`, seed.name), (x - 0.5) * MAP_W, (0.5 - y) * MAP_H);
     }
 
     private _relayout(): void {
@@ -899,7 +984,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
                 hasOwner: !!owner,
                 province: prov ? tr(`world.province.${prov.id}`, prov.name) : city.province,
                 exiledLord: lord ? (nationName(lord) ?? lord) : null,
-                lines: [...frontierLines, ...hist],
+                lines: [...frontierLines, ...hist, ...(this._recentEv.get(city.id) ?? [])],
                 stats: { population: null, ...garrisonCardStats(garrisonIndex(garrisonJson).get(city.id), tr('world.map.card.provisional', '暫定')) },
             },
             labels: this._cardLabels(),
@@ -923,7 +1008,8 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         // 流亡君主所在州：州座仍在、勢力失城（PROG-2-12300），資訊卡標在最上面
         const lord = exiledLordAt(this._exiled, city.province);
         const frontierLines = this._frontierRecent.get(city.id) ?? [];
-        const lines = lord ? [`${tr('world.map.card.exiled', '流亡君主駐此')}：${nationName(lord) ?? lord}`, ...frontierLines, ...hist] : [...frontierLines, ...hist];
+        const recentEv = this._recentEv.get(city.id) ?? [];
+        const lines = lord ? [`${tr('world.map.card.exiled', '流亡君主駐此')}：${nationName(lord) ?? lord}`, ...frontierLines, ...hist, ...recentEv] : [...frontierLines, ...hist, ...recentEv];
         if (this._cardHist) this._cardHist.string = lines.join('\n');
         this._layoutCard(lines.length);
         this._card.active = true;
@@ -982,6 +1068,12 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         if (this._selected && this._card?.active) this._showCard(this._selected);
     }
 
+    /** 資訊卡的近三季大事（城 id → 文字行）；沒給或空陣列的城不顯示該段。卡片正開著時立即更新。 */
+    public setCityRecentEvents(lines: Readonly<Record<string, readonly string[]>>): void {
+        this._recentEv = new Map(Object.entries(lines));
+        if (this._selected && this._card?.active) this._showCard(this._selected);
+    }
+
     private _hideCard(): void {
         this._selected = null;
         if (this._card) this._card.active = false;
@@ -1018,6 +1110,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
                 done: () => { if (this._closeAfterShow) this.hide(); },
             });
         }
+        this._ownerFx = ownerChangeFxOn(input.tuning);
         this._show.start({ script, tuning: input.tuning, ...extra, onCityCaptured: extra.onCityCaptured ?? this.onCityCaptured ?? undefined });
         return this._show;
     }

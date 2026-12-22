@@ -49,3 +49,8 @@ export function pityLabelLeft(trackWidth: number, fillWidth: number, labelWidth:
     const raw = fits ? fillWidth - labelWidth - pad : fillWidth + pad;
     return Math.min(maxLeft, Math.max(pad, raw));
 }
+
+/** 子節點在容器內垂直置中時的上邊距；容器比子節點矮時貼齊上緣 */
+export function centeredTop(containerH: number, childH: number): number {
+    return Math.max(0, (containerH - childH) / 2);
+}
