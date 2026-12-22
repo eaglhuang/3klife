@@ -3,7 +3,7 @@
   "requests": [
     {
       "key": "life.play.dagger.hint2",
-      "zhTW": "按住左右調角度，按住蓄力、放開擲出；靶心很窄，三刀要中兩刀才過關。",
+      "zhTW": "按住左右調角度，按住蓄力、放開擲向移動靶。三刀全中成功，中兩刀平手。",
       "screen": "life",
       "maxWidth": 60,
       "note": "生活技能玩法 dagger 的操作說明；規則改了，取代舊鍵 life.play.dagger.hint。"

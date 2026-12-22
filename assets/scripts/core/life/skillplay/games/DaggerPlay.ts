@@ -2,7 +2,7 @@
 /**
  * DaggerPlay — 擲刀「中靶」
  * 按住「左移／右移」調整出刀角度，按住「蓄力」讓力道慢慢上來，放開就擲出；靶會左右來回移動。
- * 專屬變化：每場靶的擺幅與速度隨機；力道太大或太小都會偏離，要抓準角度與力道的配合。靶心判定窄；3 刀全中成功、中 2 刀平手，只中 1 刀算失敗。
+ * 專屬變化：每場靶的擺幅與速度隨機；力道太大或太小都會偏離，要抓準角度與力道的配合。3 刀全中成功、中 2 刀平手，只中 1 刀算失敗。
  */
 import tuning from '../../../../../resources/data/skill-play-dagger.json';
 import type { ArtPart, PartState, PlayControl, PlayResult, PlayView, SkillPlayDef, SkillPlayEntry, SkillPlayInstance } from '../SkillPlayTypes';
@@ -43,7 +43,7 @@ const controls: PlayControl[] = [
 export const DAGGER_DEF: SkillPlayDef = {
     skillId: 'dagger', nameKey: 'life.play.dagger.name', hintKey: 'life.play.dagger.hint2',
     coreOp: '按住調角度與蓄力，放開擲出飛刀',
-    twist: '每場靶的擺幅與速度隨機；力道偏離標準會讓刀落偏；靶心判定窄，三刀中至少兩刀才過關',
+    twist: '每場靶的擺幅與速度隨機；力道偏離標準會讓刀落偏；三刀全中成功，中兩刀平手',
     expGame: 'timing', durationSec: 30, art, controls,
 };
 
