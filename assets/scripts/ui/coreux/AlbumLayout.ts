@@ -133,7 +133,9 @@ function cardTile(f: UxFrame, out: UxItem[], c: AlbumCardView, r: UxRect, key: s
     out.push({ k: 'head', id: c.headId, faded: !c.owned, x: r.x + (r.w - hs) / 2, y: r.y + pad, w: hs, h: hs });
     const nameH = p ? 19 : 40;
     const nameY = r.y + pad + hs + (p ? 3 : 4);
-    out.push({ k: 'text', text: c.label, size: fitSize(c.label, r.w - 6, p ? 14 : 30, font), bold: true, color: c.owned ? 'cream' : 'dim', align: 'center', x: r.x + 3, y: nameY, w: r.w - 6, h: nameH });
+    // 名字太長（例「祝融夫人·烤肉攤」）時格子上只放「·」前面的名字，完整名字在詳情
+    const shown = uxTextWidth(c.label, font) > r.w - 6 ? c.label.split('·')[0] : c.label;
+    out.push({ k: 'text', text: shown, size: fitSize(shown, r.w - 6, p ? 14 : 30, font), bold: true, color: c.owned ? 'cream' : 'dim', align: 'center', x: r.x + 3, y: nameY, w: r.w - 6, h: nameH });
     const icon = p ? 20 : 34;
     const iconY = nameY + nameH + (p ? 3 : 4);
     dimIcons(out, c.dims, r.x + 4, iconY, r.w - 8, icon, c.owned ? 1 : 0.45);

@@ -90,7 +90,7 @@ export function createInstructorAlbumSuite(): TestSuite {
         assert.equals(false, src.ownership('ICARD_SIMA_HUI').owned, '數量 0 不算');
         assert.equals(5, src.ownership('ICARD_LU_ZHI').star);
         assert.equals(false, src.ownership('ICARD_GUAN_YU_MENTOR').owned, '退役來源不算教官池抽到');
-        assert.equals(false, src.ownership('ICARD_DIAO_CHAN_HEROINE').known, '紅顏池查不到持有紀錄');
+        assert.equals(false, src.ownership('ICARD_DA_QIAO_HEROINE').known, '紅顏池查不到持有紀錄');
         assert.equals(null, src.shards(), '碎片沒有存檔欄位，不編數字');
     });
 
@@ -125,7 +125,7 @@ export function createInstructorAlbumSuite(): TestSuite {
             flow.act('fd:str'); flow.act('fo:none'); check('未有');
             flow.act('fo:none');
             flow.act('card:ICARD_ZHAO_YUN_MENTOR'); check('詳情');
-            flow.act('overlayClose'); flow.act('card:ICARD_DIAO_CHAN_HEROINE'); check('詳情紅顏');
+            flow.act('overlayClose'); flow.act('card:ICARD_DA_QIAO_HEROINE'); check('詳情紅顏');
             flow.act('overlayClose'); flow.act('card:ICARD_SIMA_HUI'); check('詳情名士');
             flow.act('overlayClose'); flow.act('help'); check('說明');
         }
