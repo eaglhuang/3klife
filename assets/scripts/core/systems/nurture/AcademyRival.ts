@@ -6,7 +6,10 @@
  * 玩家分數與勁敵分數相差在 drawMargin 內視為平手。數值全在 academy-rivals.json。
  */
 import rivalsJson from '../../../../resources/data/academy-rivals.json';
-import { ACADEMY_STAT_KEYS, type AcademyStateSnapshot, type AcademyStatKey, type AcademyStats } from './AcademyTypes';
+import { ACADEMY_STAT_KEYS, ACADEMY_TOTAL_TURNS, type AcademyStateSnapshot, type AcademyStatKey, type AcademyStats } from './AcademyTypes';
+import { ACADEMY_GROWTH_RULES } from './AcademyGrowthRules';
+import { AcademyRng } from './AcademyDeterministicRng';
+import { deriveRngSeed } from '../../../shared/foundation/DeterministicRng';
 
 export type AcademyRivalExam = 'midterm' | 'final';
 /** 勝負為玩家視角。 */
@@ -125,4 +128,19 @@ export function withRivalWinRecorded(snapshot: Readonly<AcademyStateSnapshot>, r
     const turns = snapshot.rivalWinTurns ?? [];
     if (turns.indexOf(result.round) >= 0) return snapshot as AcademyStateSnapshot;
     return { ...snapshot, rivalWinTurns: [...turns, result.round] };
+}
+
+/**
+ * 期中、期末（最後一回合）當回合的勁敵比分；其他回合為 null。
+ * 台詞抽選走學府確定性 rng（由 prngSeedHex 衍生，SL 重播結果一致；PROG-2-12564）。
+ * 原在 AcademyFlowController，PROG-2-12700 搬進純規則，伺服器重演 academy.step 用同一份。
+ */
+export function rivalResultOf(prev: Readonly<AcademyStateSnapshot>, next: Readonly<AcademyStateSnapshot>): AcademyRivalResult | null {
+    const exam: AcademyRivalExam | null = prev.currentTurn === ACADEMY_GROWTH_RULES.midtermGoal.turn ? 'midterm'
+        : prev.currentTurn === ACADEMY_TOTAL_TURNS ? 'final' : null;
+    if (!exam) return null;
+    const total = ACADEMY_STAT_KEYS.reduce((sum, key) => sum + next.stats[key], 0);
+    const session = new AcademyRng(deriveRngSeed(prev.prngSeedHex, 'academy-rival', prev.currentTurn, exam));
+    const rng = (): number => session.nextUint32('rival-line') / 0x100000000;
+    return resolveRivalExam(next.academyId, prev.currentTurn, exam, total, rng);
 }
