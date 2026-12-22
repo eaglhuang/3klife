@@ -514,11 +514,12 @@ export class SeasonParadeLayer {
         this._flips.clear();
     }
 
-    /** 整州易主通知：擺在州的位置；會壓到說明泡泡時移到城名牌下面。 */
+    /** 整州易主通知：擺在州的位置；會壓到說明泡泡時移到城名牌下面，多張依序往下排。 */
     private _drawNotices(): void {
         if (!this._world) return;
         const s = this._pt();
         const h = 30;
+        let moved = 0;
         this._flips.forEach(({ flip, name, x, y }) => {
             const text = fill(t(flip.from ? 'season_show.parade.provinceFlip' : 'season_show.parade.provinceTaken'), {
                 p: name, a: flip.from ? this._lordName(flip.from, false) : '', b: this._lordName(flip.to, false),
@@ -529,7 +530,7 @@ export class SeasonParadeLayer {
             const box = this._bubbleBox;
             const hit = !!box && px + half > box.x0 && px - half < box.x1 && y + (h / 2) * s > box.y0 && y - (h / 2) * s < box.y1;
             const below = box ? box.y0 - (62 + h / 2) * s : y;
-            const py = Math.max(-this._host.mapH / 2 + (h / 2) * s, hit ? below : y);
+            const py = Math.max(-this._host.mapH / 2 + (h / 2) * s, hit ? below - moved++ * (h + 4) * s : y);
             const node = mk(this._world!, 'province_notice');
             panel(node.addComponent(Graphics), -w / 2, -h / 2, w, h, hex(this._lordHex(flip.to, false)), GOLD, 8, 2);
             label(node, text, 16, 0, 0, CREAM);

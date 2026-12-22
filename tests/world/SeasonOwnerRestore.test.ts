@@ -3,6 +3,7 @@ import { resources } from 'cc';
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from '../TestRunner';
+import { getParadeAboutYou } from '../../assets/scripts/core/world/ParadeAboutYou';
 
 const RES = path.join(__dirname, '..', '..', 'assets', 'resources');
 const MOUNT = '../../assets/scripts/ui/world/SeasonCycleMount';
@@ -20,6 +21,7 @@ function boot(): Mount {
 
 /** 假的大地圖：和真的一樣，播演出時逐城換主，同步時整份換掉 */
 class FakeMap {
+    isSeasonShowRunning = false;
     forced: Record<string, string> = {};
     shows = 0;
     /** 演出開始時地圖上的歸屬 */
@@ -33,6 +35,8 @@ class FakeMap {
         }
         return {};
     }
+    events: readonly { kind: string; season: number }[] = [];
+    setCityRecentEvents(records: readonly { kind: string; season: number }[]): void { this.events = records; }
     syncCityOwners(owners: Record<string, string>): void {
         this.forced = { ...owners };
     }
@@ -46,7 +50,8 @@ let START: Readonly<Record<string, string>> = {};
 
 class FakeSession {
     sink: Sink = null;
-    readonly playerHallMapSeat = 'yanzhou';
+    readonly playerHallMapSeat = 'yan';
+    rivals = { nations: [{ id: 'shu', relation: 80, allied: true }, { id: 'wei', relation: -100, allied: false }, { id: 'wu', relation: 0, allied: false }] };
     constructor(public clanUuid: string, public seasonsElapsed = 0) {}
     setSeasonWorldSink(sink: Sink): void { this.sink = sink; }
     swornState(): { pacts: never[] } { return { pacts: [] }; }
@@ -72,7 +77,12 @@ export function createSeasonOwnerRestoreSuite(): TestSuite {
     const suite = new TestSuite('SeasonOwnerRestore');
     const holder = resources as unknown as { load: unknown };
     const original = holder.load;
-    const readJson = (p: string): unknown => JSON.parse(fs.readFileSync(path.join(RES, `${p}.json`), 'utf8'));
+    let restoreOwners: boolean | undefined = true;
+    let aboutYouFirst = false;
+    const readJson = (p: string): unknown => {
+        const json = JSON.parse(fs.readFileSync(path.join(RES, `${p}.json`), 'utf8'));
+        return p === 'data/season-show-tuning' && restoreOwners !== undefined ? { ...json, restoreOwners, aboutYouFirst } : json;
+    };
     const it = (name: string, run: () => Promise<void>): void => { suite.test(name, async () => {
         const { buildSeasonCycleWorld } = await import('../../assets/scripts/core/world/SeasonCycleWorld');
         START = buildSeasonCycleWorld(
@@ -85,8 +95,26 @@ export function createSeasonOwnerRestoreSuite(): TestSuite {
             await run();
         } finally {
             holder.load = original;
+            restoreOwners = true;
+            aboutYouFirst = false;
         }
     }); };
+
+    it('演出中同一張地圖又掛一次：不搶先同步；演完再掛才同步', async () => {
+        const { mod, map, session } = await play(8);
+        const settled = map.changed();
+        assert.isTrue(settled.length > 0, '測試資料要真的有城換主');
+        map.forced = {};
+        map.isSeasonShowRunning = true;
+        mod.mountSeasonAutoShow(session, map);
+        assert.equals('', map.changed(), '演出中不該整份換色');
+        const other = new FakeMap();
+        mod.mountSeasonAutoShow(session, other);
+        assert.equals(settled, other.changed(), '換了新地圖就要同步');
+        map.isSeasonShowRunning = false;
+        mod.mountSeasonAutoShow(session, map);
+        assert.equals(settled, map.changed(), '演完後照常同步');
+    });
 
     it('第 N 季重開：還沒換季就和一路玩下來相同，再過一季也相同', async () => {
         for (const n of [1, 8, 20, 40]) {
@@ -146,6 +174,81 @@ export function createSeasonOwnerRestoreSuite(): TestSuite {
         mod.mountSeasonAutoShow(session, map);
         await settle();
         assert.equals(early.map.changed(), map.changed());
+        // 直接讀到較晚的檔：不等下一次換季就要補到位
+        const late = await play(20);
+        session.seasonsElapsed = 20;
+        mod.mountSeasonAutoShow(session, map);
+        await settle();
+        assert.equals(late.map.changed(), map.changed());
+    });
+
+    it('季數對得上時重進大廳不重建世界', async () => {
+        const { mod, session } = await play(5);
+        const sink = session.sink;
+        mod.mountSeasonAutoShow(session, new FakeMap());
+        await settle();
+        assert.isTrue(session.sink === sink);
+    });
+
+    it('地圖入口失效丟例外：不影響後面幾季', async () => {
+        const good = await play(20);
+        const { mod, map, session } = await play(8);
+        const broken = new FakeMap();
+        const warn = console.warn;
+        console.warn = () => undefined;
+        try {
+            broken.syncCityOwners = () => { throw new Error('節點已銷毀'); };
+            broken.openSeasonShow = () => { broken.shows++; return {}; };
+            mod.mountSeasonAutoShow(session, broken);
+            for (let i = 0; i < 12; i++) session.advance();
+        } finally {
+            console.warn = warn;
+        }
+        assert.isTrue(broken.shows > 0, '同步失敗時演出仍要開');
+        mod.mountSeasonAutoShow(session, map);
+        await settle();
+        assert.equals(good.map.changed(), map.changed());
+    });
+
+    it('正式設定（旗標關）：大地圖以存檔的州色為準，重開與直式都不蓋上推演結果', async () => {
+        restoreOwners = undefined;
+        const mod = boot();
+        const map = new FakeMap();
+        const session = new FakeSession('clan-a', 20);
+        mod.mountSeasonAutoShow(session, map, undefined, () => false);
+        await settle();
+        for (let i = 0; i < 4; i++) session.advance();
+        assert.equals(0, Object.keys(map.forced).length);
+    });
+
+    it('先演和你有關的事：旗標開時每季帶入自家城、盟友、宿敵；旗標關時清掉', async () => {
+        aboutYouFirst = true;
+        await play(1);
+        const ctx = getParadeAboutYou();
+        assert.equals('shu', ctx?.allyIds.join(','));
+        assert.equals('wei', ctx?.rivalIds.join(','));
+        assert.isTrue((ctx?.playerCityIds?.length ?? 0) > 0, '要有自家州的城');
+        aboutYouFirst = false;
+        await play(1);
+        assert.isTrue(getParadeAboutYou() === null);
+    });
+
+    it('近三季大事：還原開時重開列得出易主；旗標關時沒在地圖上演過的易主不列', async () => {
+        const reopen = async (): Promise<FakeMap> => {
+            const mod = boot();
+            const map = new FakeMap();
+            const session = new FakeSession('clan-a', 20);
+            mod.mountSeasonAutoShow(session, map, undefined, () => false);
+            await settle();
+            for (let i = 0; i < 3; i++) session.advance();
+            return map;
+        };
+        const owned = (m: FakeMap): number => m.events.filter((e) => e.kind === 'captured' || e.kind === 'defection').length;
+        const on = await reopen();
+        assert.isTrue(owned(on) > 0, '測試資料要真的有易主');
+        assert.isTrue(on.events.every((e) => e.season > 19), '只留近三季');
+        restoreOwners = undefined;
+        assert.equals(0, owned(await reopen()));
     });
 
     return suite;
