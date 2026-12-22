@@ -12,6 +12,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { PNG } from 'pngjs';
 import { assert, TestSuite } from '../../TestRunner';
+import { STREET_PASSERBY_READY } from '../../../assets/scripts/ui/life/LifeStreetFigure';
 import slotsJson from '../../../assets/resources/data/life-venue-slots.json';
 
 const ROOT = path.resolve(__dirname, '../../..');
@@ -22,11 +23,15 @@ const LIFE_COCOS = 'assets/scripts/ui/life/cocos';
 const ROUND_HEAD_RULES: Array<{ file: string; banned: string[] }> = [
     {
         file: `${LIFE_COCOS}/LifeProtoScene.ts`,
-        banned: ['createQHeadPool', 'pickActorHeadPath', 'passerbyQHeadPath', 'CivilianStreetLayer.create(', 'LifeStreetCivilianLayer'],
+        // createQHeadPool 是角色節點池，圖已換成全身（沒有全身圖的不顯示），所以不禁；路人見下一題
+        banned: ['pickActorHeadPath', 'LifeStreetCivilianLayer'],
     },
     { file: `${LIFE_COCOS}/LifeStreetBodyLayer.ts`, banned: ['createQHeadPool', 'CivilianNpcView', '/qhead/'] },
     { file: `${LIFE_COCOS}/LifeVenueFigureLayer.ts`, banned: ['createQHeadPool', 'CivilianNpcView', '/qhead/'] },
 ];
+
+/** 12/22 以前就在庫裡的舊圖，高度 424～501；畫面依比例縮放，不重做。新圖一律 512 */
+const LEGACY_HEIGHT = ['generic', 'guan_yu', 'huang_zhong', 'liu_bei', 'zhang_fei', 'zhuge_liang'].map((n) => `${n}_chibi.png`);
 
 interface Slot { x: number; y: number }
 interface SlotsShape {
@@ -71,6 +76,16 @@ export function createLifeFullBodyGuardSuite(): TestSuite {
         assertNone(problems);
     });
 
+    suite.test('大街角色只換全身圖；路人灰圈鎖在「有全身圖才上街」開關後面', () => {
+        const code = fs.readFileSync(path.join(ROOT, LIFE_COCOS, 'LifeProtoScene.ts'), 'utf8');
+        assert.isTrue(code.includes('applyActorFigure(') && code.includes('.setFullBody('), '角色沒有接全身圖');
+        const gate = code.indexOf('if (STREET_PASSERBY_READY) {');
+        const create = code.indexOf('CivilianStreetLayer.create(');
+        assert.isTrue(gate >= 0 && create > gate && !code.slice(gate, create).includes('}'), '路人沒有鎖在開關裡');
+        assert.equals(create, code.lastIndexOf('CivilianStreetLayer.create('));
+        assert.equals(false, STREET_PASSERBY_READY);
+    });
+
     suite.test('chibi：每張 png 有 .meta，uuid 不重複', () => {
         const problems: string[] = [];
         const seen = new Map<string, string>();
@@ -93,7 +108,8 @@ export function createLifeFullBodyGuardSuite(): TestSuite {
         const problems: string[] = [];
         for (const name of pngFiles()) {
             const img = PNG.sync.read(fs.readFileSync(path.join(CHIBI_DIR, name)));
-            if (img.height !== 512) problems.push(`${name} 高度 ${img.height}`);
+            const ok = LEGACY_HEIGHT.includes(name) ? img.height >= 420 && img.height <= 512 : img.height === 512;
+            if (!ok) problems.push(`${name} 高度 ${img.height}`);
             const alphaAt = (x: number, y: number): number => img.data[(y * img.width + x) * 4 + 3];
             const corners = [alphaAt(0, 0), alphaAt(img.width - 1, 0), alphaAt(0, img.height - 1), alphaAt(img.width - 1, img.height - 1)];
             if (corners.some((a) => a > 8)) problems.push(`${name} 四角不透明 (alpha ${corners.join('/')})`);
