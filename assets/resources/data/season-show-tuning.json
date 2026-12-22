@@ -3,6 +3,7 @@
   "provisional": true,
   "note": "季末天下演出時長、頭條、手機上限。數值皆暫定，見 docs/season-turn-world-show.md §3、§7、§9",
   "worldDiplomacy": false,
+  "ownerChangeFx": false,
   "segments": {
     "entry": { "seconds": 1.5 },
     "worldMove": { "min": 10, "perEvent": 1, "max": 16, "maxCards": 6 },

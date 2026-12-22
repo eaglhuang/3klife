@@ -84,5 +84,6 @@
   "life.encounter_street.accept_sub": "Take on this task",
   "life.encounter_street.done": "Helped out",
   "life.encounter_street.got": "Received Silver",
-  "life.encounter_street.take": "Accept reward"
+  "life.encounter_street.take": "Accept reward",
+  "life.street.swipe_more": "Swipe: {0} more shops ›"
 }

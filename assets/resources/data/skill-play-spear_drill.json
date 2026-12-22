@@ -1,0 +1,7 @@
+{
+  "lightSec": 0.9,
+  "paceVary": 0.45,
+  "successHits": 7,
+  "drawHits": 5,
+  "fakeBlinkSec": 0.12
+}

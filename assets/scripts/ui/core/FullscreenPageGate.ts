@@ -45,7 +45,7 @@ export function isFullscreenPageNode(name: string): boolean {
  * 新增面板時要把宿主名加進這裡、FULLSCREEN_PAGE_NODE_NAMES 或 LOBBY_BASE_NODE_NAMES 其中之一（測試會擋漏登記）。
  */
 export const LOBBY_PANEL_NODE_NAMES: ReadonlySet<string> = new Set([
-    'AcademyGraduationHost', 'AcademyInterruptHost', 'AcademyProgressReviewHost', 'AcademySummerEventHost',
+    'AcademyEventHost', 'AcademyGraduationHost', 'AcademyInterruptHost', 'AcademyMidtermHost', 'AcademyProgressReviewHost', 'AcademySummerEventHost',
     'AcademySupportFormationHost', 'AcademyTacticReplaceHost', 'BattleReviewHost', 'BloodlineMirrorAscensionHost',
     'BloodlineMirrorAwakeningHost', 'BloodlineMirrorLoadingHost', 'BloodlineMirrorUnownedHost',
     'BloodlineVignetteHost', 'BondingProposalHost', 'BondingSetupHost', 'CharacterDs3Host', 'ChildGrowthPopupHost',
@@ -56,7 +56,7 @@ export const LOBBY_PANEL_NODE_NAMES: ReadonlySet<string> = new Set([
     'ItemBagHost', 'JealousyPopupHost', 'JobChangeHost', 'JournalHubHost', 'KaimengHost', 'LineageMilestoneHost',
     'LobbyLeaderboardComposite', 'LobbyMissionDetailDialogComposite', 'LobbyRankingBoardHost',
     'MarriageProposalHost', 'MentorBorrowHost', 'MentorCardDetailHost', 'MentorHoldingsHost', 'MercenaryPanelHost',
-    'NurtureFlowHost', 'OathHallHost', 'OpeningIntroHost', 'OpeningOfferHost', 'PrisonerPopupHost', 'QuickSortieHost',
+    'NurtureFlowHost', 'OathHallHost', 'OnboardingTutorialHost', 'OpeningIntroHost', 'OpeningOfferHost', 'PrisonerPopupHost', 'QuickSortieHost',
     'RankUnlockPopupHost', 'RecruitHallHost', 'RedFaceShowcaseHost', 'RelationGraphHost', 'RetireReviewHost',
     'RivalDiplomacyHost', 'SageOracleHost', 'SandtableTerritoryComposite', 'ScoutPanelHost', 'SeasonChronicleHost',
     'SeasonEventHost', 'SeasonPassHost', 'SeasonReportComposite', 'ShopMainHost', 'SpiritCardDetailHost',

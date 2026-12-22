@@ -8,6 +8,7 @@ import { assert, TestSuite } from './TestRunner';
 import { AnnualRankingManager } from '../assets/scripts/core/systems/annual_ranking/AnnualRankingManager';
 import { LobbyRankingBoardView } from '../assets/scripts/core/systems/annual_ranking/LobbyRankingBoardView';
 import { RankingContext, AnnualRankingConfig } from '../assets/scripts/core/systems/annual_ranking/AnnualRankingTypes';
+import { LOBBY_RANKING_ENTRY_LAYOUT } from '../assets/scripts/ui/core/LobbyRankingBoardEntry';
 import { LobbyRankingBoardController, LOBBY_RANKING_ROWS } from '../assets/scripts/ui/core/LobbyRankingBoardController';
 
 const ROOT = path.resolve(__dirname, '..');
@@ -164,6 +165,16 @@ export function createLobbyRankingBoardControllerSuite(): TestSuite {
                 assert.notContains(dict[k], '系統');
             }
         }
+    });
+
+    suite.test('大廳入口鈕：落在許願祭壇下方、底欄左邊，不壓任何一塊（v55 壓到祭壇第一格）', () => {
+        const nodes: Record<string, any> = {};
+        const walk = (n: any): void => { if (n._ucufId) nodes[n._ucufId] = n; (n.children ?? []).forEach(walk); };
+        walk(readJson('assets/resources/ui-spec/layouts/lobby-hall-screen.layout.json').root);
+        const altar = nodes['lobby-hall-screen.altar']; const dock = nodes['lobby-hall-screen.dock'];
+        const L = LOBBY_RANKING_ENTRY_LAYOUT;
+        assert.isTrue(L.marginBottom + L.height <= 1080 - altar.widget.top - altar.height, '壓到祭壇');
+        assert.isTrue(L.marginLeft + L.width <= dock.widget.left, '壓到底欄');
     });
 
     return suite;

@@ -525,5 +525,14 @@ export function createYear1GoalsSuite(): TestSuite {
         assert.isTrue(JSON.stringify(layout).includes('"hCenter"'));
     });
 
+    suite.test('首年目標條不蓋住大廳「天下勢力圖」標題', () => {
+        const load = (f: string): any => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets/resources/ui-spec/layouts', f), 'utf8')).root;
+        const find = (n: any, name: string): any => n.name === name ? n : (n.children ?? []).map((c: any) => find(c, name)).find(Boolean);
+        const card = find(load('year1-goals-main.json'), 'Year1GoalsCard');
+        for (const f of ['lobby-hall-screen.json', 'lobby-hall-screen.layout.json']) {
+            assert.isTrue(find(load(f), 'LobbyHallScreen_div_57').widget.top >= card.widget.top + card.height, f);
+        }
+    });
+
     return suite;
 }

@@ -2,16 +2,17 @@
 /**
  * StaffPlay — 棍影「格擋」
  * 敵棍從左、中、右打來，畫面先亮方位提示，在時限內點對應方位格擋；沒擋住就挨一下。
- * 專屬變化：攻擊序列隨機；約三成的攻擊是連擊，提示時限縮短、間隔變短。八次中失手（沒擋住）不超過 2 次過關。
+ * 專屬變化：攻擊序列隨機；約三成的攻擊是連擊，提示時限縮短、間隔變短。擋錯方向也算失手。八次中失手的上限見設定檔。
  */
+import tuning from '../../../../../resources/data/skill-play-staff.json';
 import type { ArtPart, PartState, PlayControl, PlayResult, PlayView, SkillPlayDef, SkillPlayEntry, SkillPlayInstance } from '../SkillPlayTypes';
 import { clamp } from '../SkillPlayTypes';
 
 export const STAFF_ATTACKS = 8;
-export const STAFF_SUCCESS_FAILS = 2;
-export const STAFF_DRAW_FAILS = 4;
-const WINDOW_NORMAL = 0.9;
-const WINDOW_COMBO = 0.6;
+export const STAFF_SUCCESS_FAILS: number = tuning.successFails;
+export const STAFF_DRAW_FAILS: number = tuning.drawFails;
+const WINDOW_NORMAL: number = tuning.windowNormal;
+const WINDOW_COMBO: number = tuning.windowCombo;
 const COMBO_CHANCE = 0.3;
 const GAP_NORMAL = 1.0;
 const GAP_COMBO = 0.3;
@@ -31,14 +32,14 @@ const controls: PlayControl[] = [0, 1, 2].map((i) => ({
 }));
 
 export const STAFF_DEF: SkillPlayDef = {
-    skillId: 'staff', nameKey: 'life.play.staff2.name', hintKey: 'life.play.staff2.hint',
+    skillId: 'staff', nameKey: 'life.play.staff2.name', hintKey: 'life.play.staff2.hint2',
     coreOp: '敵棍打來前看方位，點對應位置格擋',
-    twist: '攻擊序列隨機；三成為連擊，時限變短；八次中失手不超過兩次過關',
+    twist: '攻擊序列隨機；三成為連擊，時限變短；擋錯方向也算失手',
     expGame: 'timing', durationSec: 30, art, controls,
 };
 
 /** 一次攻擊：方位 0 左、1 中、2 右；window 為格擋時限 */
-interface Attack { side: number; left: number; window: number; }
+interface Attack { side: number; left: number; window: number; combo: boolean; }
 
 class StaffInstance implements SkillPlayInstance {
     private t = 0;
@@ -52,18 +53,18 @@ class StaffInstance implements SkillPlayInstance {
     private flashBlock = false;
     private done: PlayResult | null = null;
 
-    constructor(private readonly rng: () => number) {}
+    /** 每局敵手快慢不同：提示時限乘上的倍率 */
+    private readonly pace: number;
+
+    constructor(private readonly rng: () => number) { this.pace = 1 + (rng() * 2 - 1) * tuning.paceVary; }
 
     /** 測試用：目前攻擊方位（沒有攻擊回 -1） */
     peekSide(): number { return this.attack ? this.attack.side : -1; }
 
     private spawn(): void {
         const combo = this.count > 0 && this.rng() < COMBO_CHANCE;
-        this.attack = {
-            side: Math.min(2, Math.floor(this.rng() * 3)),
-            left: combo ? WINDOW_COMBO : WINDOW_NORMAL,
-            window: combo ? WINDOW_COMBO : WINDOW_NORMAL,
-        };
+        const window = (combo ? WINDOW_COMBO : WINDOW_NORMAL) * this.pace;
+        this.attack = { side: Math.min(2, Math.floor(this.rng() * 3)), left: window, window, combo };
         this.gap = combo ? GAP_COMBO : GAP_NORMAL;
     }
 
@@ -97,7 +98,7 @@ class StaffInstance implements SkillPlayInstance {
         const m = /^block(\d)$/.exec(id);
         if (!m) return;
         const side = Number(m[1]);
-        if (side === this.attack.side) this.resolve(true);
+        this.resolve(side === this.attack.side);
     }
 
     private finish(why: string): void {
@@ -115,7 +116,7 @@ class StaffInstance implements SkillPlayInstance {
         return {
             parts,
             statusKey: 'life.play.staff2.status', statusArgs: [String(Math.min(this.count + 1, STAFF_ATTACKS)), String(STAFF_ATTACKS), String(this.fails)],
-            twistKey: this.attack && this.attack.window < WINDOW_NORMAL ? 'life.play.staff2.twist.combo' : 'life.play.staff2.twist.normal', twistArgs: [],
+            twistKey: this.attack && this.attack.combo ? 'life.play.staff2.twist.combo' : 'life.play.staff2.twist.normal', twistArgs: [],
         };
     }
 
