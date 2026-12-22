@@ -48,7 +48,7 @@ export class LifeFigureStoryPage {
     public constructor(private readonly parent: Node) {
         this.root = newUiNode('LifeFigureStoryPage', parent);
         this.back = makeBox(this.root, 'Back', BACK);
-        for (const type of [Node.EventType.TOUCH_START, Node.EventType.TOUCH_MOVE, Node.EventType.TOUCH_END]) this.back.on(type, () => undefined);
+        for (const type of [Node.EventType.TOUCH_START, Node.EventType.TOUCH_END]) this.back.on(type, () => undefined);
         this.bg = makeBox(this.root, 'Scene', WHITE);
         this.dim = makeBox(this.root, 'Dim', DIM);
         this.content = newUiNode('Content', this.root);
