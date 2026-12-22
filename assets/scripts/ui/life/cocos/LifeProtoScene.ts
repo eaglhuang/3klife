@@ -3213,7 +3213,7 @@ export class LifeProtoScene extends Component {
             hasGeneral: (id) => session.roster.some((g) => g.id === id),
             settle: ({ generalId, friendship, silver }) => session.settleLifeEncounter({ sceneId: 'street', generalId, reply: '', effect: { friendship, silver } }, this.encounterSilverPort()),
             practice: (generalId, skillId, exp) => session.applyLifeSkillPractice(generalId, skillId, { game: skillId as PracticeGameId, outcome: 'success', bonusRatio: 1, exp }),
-            save: () => session.save(),
+            save: async () => { await session.save(); },
         });
     }
 

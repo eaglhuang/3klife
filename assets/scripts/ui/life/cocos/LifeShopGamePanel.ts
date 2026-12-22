@@ -165,7 +165,7 @@ export class LifeShopGamePanel extends Component {
         this.shopId = sceneId;
         this.def = def;
         this.build();
-        this.start();
+        this.startGame();
     }
 
     // ───────────────────────────── 建構 ─────────────────────────────
@@ -271,7 +271,8 @@ export class LifeShopGamePanel extends Component {
 
     // ───────────────────────────── 流程 ─────────────────────────────
 
-    private start(): void {
+    /** 不可叫 start：引擎會在第一幀自動呼叫同名函式，會害整局重發一次 */
+    private startGame(): void {
         const t = this.t;
         this.titleLb.string = t(`life.scene.${this.shopId}`);
         this.lineLb.string = t(this.def.lineKey);

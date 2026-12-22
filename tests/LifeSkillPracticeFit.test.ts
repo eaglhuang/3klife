@@ -39,7 +39,7 @@ const CANVASES: readonly { w: number; h: number }[] = [
 ];
 
 /** 開局尺寸 → 轉向後的螢幕尺寸（含直拿轉橫拿、橫拿轉直拿） */
-const SCENES: readonly { open: { w: number; h: number }; screen: { w: number; h: number }; name: string }[] = [];
+const SCENES: { open: { w: number; h: number }; screen: { w: number; h: number }; name: string }[] = [];
 for (const o of CANVASES) for (const s of CANVASES) SCENES.push({ open: o, screen: s, name: `開${o.w}x${o.h}→${s.w}x${s.h}` });
 
 interface Layout {

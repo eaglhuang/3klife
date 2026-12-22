@@ -288,7 +288,7 @@ export class LifeSkillPracticePanel extends Component {
             parent.on(Node.EventType.SIZE_CHANGED, this.onParentResize, this);
         }
         this.showPage('pick');
-        if (opts.game) this.start(opts.game, opts.skillId);
+        if (opts.game) this.startGame(opts.game, opts.skillId);
     }
 
     /** 以父節點尺寸的比例定位：fx/fy 為左下角、fw/fh 為寬高（0～1）。 */
@@ -349,14 +349,14 @@ export class LifeSkillPracticePanel extends Component {
         this.timerLb = this.text(panel, 'Timer', 0.72, 0.9, 0.24, 0.06, 26, C_SUB);
 
         const pick = this.makePage(panel, 'pick');
-        this.pickSmithLb = this.button(pick, 'PickSmithing', 0.05, 0.6, 0.42, 0.12, C_BTN, () => this.start('smithing')).getChildByName('Text')!.getComponent(Label)!;
-        this.pickFishLb = this.button(pick, 'PickFishing', 0.53, 0.6, 0.42, 0.12, C_BTN, () => this.start('fishing')).getChildByName('Text')!.getComponent(Label)!;
-        this.pickCookLb = this.button(pick, 'PickCooking', 0.05, 0.44, 0.42, 0.12, C_BTN, () => this.start('cooking')).getChildByName('Text')!.getComponent(Label)!;
-        this.pickMedLb = this.button(pick, 'PickMedicine', 0.53, 0.44, 0.42, 0.12, C_BTN, () => this.start('medicine')).getChildByName('Text')!.getComponent(Label)!;
-        this.pickCalliLb = this.button(pick, 'PickCalligraphy', 0.05, 0.28, 0.42, 0.12, C_BTN, () => this.start('calligraphy')).getChildByName('Text')!.getComponent(Label)!;
-        this.pickTeaLb = this.button(pick, 'PickTea', 0.53, 0.28, 0.42, 0.12, C_BTN, () => this.start('tea')).getChildByName('Text')!.getComponent(Label)!;
+        this.pickSmithLb = this.button(pick, 'PickSmithing', 0.05, 0.6, 0.42, 0.12, C_BTN, () => this.startGame('smithing')).getChildByName('Text')!.getComponent(Label)!;
+        this.pickFishLb = this.button(pick, 'PickFishing', 0.53, 0.6, 0.42, 0.12, C_BTN, () => this.startGame('fishing')).getChildByName('Text')!.getComponent(Label)!;
+        this.pickCookLb = this.button(pick, 'PickCooking', 0.05, 0.44, 0.42, 0.12, C_BTN, () => this.startGame('cooking')).getChildByName('Text')!.getComponent(Label)!;
+        this.pickMedLb = this.button(pick, 'PickMedicine', 0.53, 0.44, 0.42, 0.12, C_BTN, () => this.startGame('medicine')).getChildByName('Text')!.getComponent(Label)!;
+        this.pickCalliLb = this.button(pick, 'PickCalligraphy', 0.05, 0.28, 0.42, 0.12, C_BTN, () => this.startGame('calligraphy')).getChildByName('Text')!.getComponent(Label)!;
+        this.pickTeaLb = this.button(pick, 'PickTea', 0.53, 0.28, 0.42, 0.12, C_BTN, () => this.startGame('tea')).getChildByName('Text')!.getComponent(Label)!;
         // 採買放在第 5 列左側；關閉鈕與配額字移到下方讓出位置（版面未實機驗）
-        this.pickPackLb = this.button(pick, 'PickPack', 0.05, 0.08, 0.42, 0.09, C_BTN, () => this.start('pack')).getChildByName('Text')!.getComponent(Label)!;
+        this.pickPackLb = this.button(pick, 'PickPack', 0.05, 0.08, 0.42, 0.09, C_BTN, () => this.startGame('pack')).getChildByName('Text')!.getComponent(Label)!;
         this.quotaLb = this.text(pick, 'Quota', 0.1, 0.19, 0.8, 0.06, 24, C_SUB);
         this.closeLbs.push(this.touchButton(pick, 'CloseA', 0.53, 0.08, 0.42, 0.09, C_CLOSE, () => this.onClose()));
 
@@ -656,7 +656,8 @@ export class LifeSkillPracticePanel extends Component {
         return missing ? this.t('life.practice.timing.name') : name;
     }
 
-    private start(game: PracticeGameId, skillId?: string): void {
+    /** 不可叫 start：引擎會在第一幀自動呼叫同名函式 */
+    private startGame(game: PracticeGameId, skillId?: string): void {
         // 解析不到技能 id（例如通用按時機沒給 skillId）就不開練習，絕不組出含 undefined 的鍵
         const key = practiceSkillIdOf(game, skillId) ?? (game === 'timing' ? null : SKILL_OF[game]);
         if (!key) return;
