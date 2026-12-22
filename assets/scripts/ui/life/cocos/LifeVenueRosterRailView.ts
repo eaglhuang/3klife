@@ -70,7 +70,7 @@ export class LifeVenueRosterRailView {
     }
 
     public hide(): void {
-        this.root.active = false;
+        if (this.root.isValid) this.root.active = false;
         this.items = [];
         this.itemsKey = '';
         this.scroll.reset();
@@ -170,6 +170,8 @@ export class LifeVenueRosterRailView {
     }
 
     private paintFaces(): void {
+        // 根節點已銷毀時不碰子節點（只留下資料，畫面已不存在）
+        if (!this.root.isValid) return;
         for (const cell of this.cells) {
             const got = this.frames.get(cell.path);
             cell.face.active = got !== undefined;

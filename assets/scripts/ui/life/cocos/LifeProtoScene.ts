@@ -1734,7 +1734,7 @@ export class LifeProtoScene extends Component {
         this.actorTex.delete(a.id);
         const i = this.headTextures.indexOf(tex);
         if (i >= 0) this.headTextures.splice(i, 1);
-        a.view.clearFaceFrames(); // 先讓節點放手，再還圖
+        if (a.view.root.isValid) a.view.clearFaceFrames(); // 先讓節點放手，再還圖
         tex.decRef();
     }
 
@@ -3690,30 +3690,42 @@ export class LifeProtoScene extends Component {
         }
     }
 
+    /**
+     * 離開大廳（場景銷毀）：每個清理步驟各自隔開，一步出錯只記 console.error（附步驟名）並繼續後面的步驟，
+     * 不靜默吞掉，也不往外拋（否則後面的貼圖釋放、還池都不會做，且每幀重發）。
+     * 節點已銷毀（isValid 為 false）的頭像不還池、不再碰節點；貼圖 decRef 每張只做一次。
+     */
     public onDestroy(): void {
-        this.social?.dispose();
+        const step = (name: string, fn: () => void): void => {
+            try { fn(); } catch (e) { console.error(`[LifeProtoScene.onDestroy] ${name} 失敗`, e); }
+        };
+        step('social.dispose', () => this.social?.dispose());
         this.social = null;
-        this.closeTalk();
-        this.streetEncounter?.close();
-        this.passerbyTalk?.dispose();
+        step('closeTalk', () => this.closeTalk());
+        step('streetEncounter.close', () => this.streetEncounter?.close());
+        step('passerbyTalk.dispose', () => this.passerbyTalk?.dispose());
         this.passerbyTalk = null;
-        this.releaseSceneArt();
-        this.venueFigures?.hide();
-        this.avatarColumn?.destroy();
+        step('releaseSceneArt', () => this.releaseSceneArt());
+        step('venueFigures.hide', () => this.venueFigures?.hide());
+        step('avatarColumn.destroy', () => this.avatarColumn?.destroy());
         this.avatarColumn = null;
-        for (const a of this.actors) a.view.clearFaceFrames();
-        for (const tex of this.headTextures) tex.decRef();
-        this.headTextures.length = 0;
+        for (const a of this.actors) step(`clearFaceFrames:${a.id}`, () => { if (a.view.root.isValid) a.view.clearFaceFrames(); });
+        // 先清空清單與對照，再逐張 decRef：每張只放一次
+        const texs = this.headTextures.splice(0, this.headTextures.length);
+        this.actorTex.clear();
+        for (const tex of texs) step('headTexture.decRef', () => tex.decRef());
         const g = globalThis as Record<string, unknown>;
         if (g['__lifeProto'] && (g['__lifeProto'] as { scene?: unknown }).scene === this) delete g['__lifeProto'];
         for (const a of this.actors) {
-            this.symbols?.system.remove(a.symId);
-            this.anim?.unregister(a.handle);
-            a.view.root.removeFromParent();
-            this.headPool?.release(a.view);
+            const alive = a.view.root.isValid;
+            step(`system.remove:${a.id}`, () => this.symbols?.system.remove(a.symId));
+            step(`anim.unregister:${a.id}`, () => this.anim?.unregister(a.handle));
+            if (alive) step(`root.removeFromParent:${a.id}`, () => a.view.root.removeFromParent());
+            // 已銷毀的頭像不還池（節點不能再被重用）
+            if (alive) step(`headPool.release:${a.id}`, () => this.headPool?.release(a.view));
         }
         this.actors.length = 0;
-        this.overlays?.releaseAll();
-        this.symbols?.dispose();
+        step('overlays.releaseAll', () => this.overlays?.releaseAll());
+        step('symbols.dispose', () => this.symbols?.dispose());
     }
 }

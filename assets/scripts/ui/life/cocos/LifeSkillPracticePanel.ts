@@ -164,6 +164,7 @@ export class LifeSkillPracticePanel extends Component {
     private quotaLb!: Label;
     private state: PracticeRoundState = newPracticeRound();
     private settled = false;
+    private leaving = false;
     /** 本局是不是「純玩玩」：本季次數用完後照樣能玩，但不加熟練度、不出材料 */
     private casual = false;
     /** 本局專屬玩法的結果（結算時換算成品入我的作品；舊機制為 null） */
@@ -361,7 +362,7 @@ export class LifeSkillPracticePanel extends Component {
         // 採買放在第 5 列左側；關閉鈕與配額字移到下方讓出位置（版面未實機驗）
         this.pickPackLb = this.button(pick, 'PickPack', 0.05, 0.08, 0.42, 0.09, C_BTN, () => this.startGame('pack')).getChildByName('Text')!.getComponent(Label)!;
         this.quotaLb = this.text(pick, 'Quota', 0.1, 0.19, 0.8, 0.06, 24, C_SUB);
-        this.closeLbs.push(this.touchButton(pick, 'CloseA', 0.53, 0.08, 0.42, 0.09, C_CLOSE, () => this.onClose()));
+        this.closeLbs.push(this.touchButton(pick, 'CloseA', 0.53, 0.08, 0.42, 0.09, C_CLOSE, () => this.leave()));
 
         const play = this.makePage(panel, 'playing');
         this.hintLb = this.text(play, 'Hint', 0.05, 0.76, 0.9, 0.08, 24, C_SUB);
@@ -375,7 +376,7 @@ export class LifeSkillPracticePanel extends Component {
         const csLb = makeLabel(this.closeStartBox, 'Text', 28, C_TEXT);
         this.closeLbs.push(csLb);
         this.closeStartBox.on(Node.EventType.TOUCH_START, (e: EventTouch) => { e.propagationStopped = true; });
-        this.closeStartBox.on(Node.EventType.TOUCH_END, (e: EventTouch) => { e.propagationStopped = true; this.onClose(); });
+        this.closeStartBox.on(Node.EventType.TOUCH_END, (e: EventTouch) => { e.propagationStopped = true; this.leave(); });
         this.closeStartBox.active = false;
         this.heatTrack = makeBox(play, 'HeatTrack', C_TRACK);
         this.place(this.heatTrack, 0.1, 0.5, 0.8, 0.07);
@@ -435,7 +436,7 @@ export class LifeSkillPracticePanel extends Component {
         this.againBtn = this.button(result, 'Again', 0.05, 0.02, 0.4, 0.1, C_BTN, () => this.playAgain());
         this.againLb = this.againBtn.getChildByName('Text')!.getComponent(Label)!;
         this.againBtn.active = false;
-        this.closeLbs.push(this.touchButton(result, 'CloseB', 0.55, 0.02, 0.4, 0.1, C_CLOSE, () => this.onClose()));
+        this.closeLbs.push(this.touchButton(result, 'CloseB', 0.55, 0.02, 0.4, 0.1, C_CLOSE, () => this.leave()));
     }
 
     /** 關閉鈕（有獨立觸控範圍）：畫面尺寸不變，透明觸控節點補到至少 44 CSS px；回傳文字 Label */
@@ -748,6 +749,15 @@ export class LifeSkillPracticePanel extends Component {
         this.playEntry = null;
     }
 
+    /** 離開（開局前、玩法中、結算頁都可按）：只生效一次；玩法中離開＝不結算（不扣次數、不寫熟練度） */
+    private leave(): void {
+        if (this.leaving) return;
+        this.leaving = true;
+        this.settled = true;
+        this.endPlay();
+        this.onClose();
+    }
+
     /** 專屬玩法結束：依玩法回報的成敗與加成，沿用該玩法指定的舊機制經驗結算 */
     private settlePlay(entry: SkillPlayEntry, r: PlayResult): void {
         if (this.settled) return;
@@ -834,8 +844,8 @@ export class LifeSkillPracticePanel extends Component {
 
     public update(dt: number): void {
         this.fitChromeText();
-        // 開局前（點一下開始之前）才顯示關閉鈕；開始後隱藏，離開走結算或既有的關閉鈕
-        this.closeStartBox.active = this.page === 'playing' && !!this.playView && !this.playView.clockRunning && !this.settled;
+        // 玩法中（開局前與進行中）都看得到關閉鈕；結算後由結算頁的關閉鈕離開
+        this.closeStartBox.active = this.page === 'playing' && !this.settled;
         if (this.playView && this.playEntry) {
             if (this.page !== 'playing' || this.settled) return;
             // 玩家第一次操作前倒數不走（派工-1217-1500 #1）

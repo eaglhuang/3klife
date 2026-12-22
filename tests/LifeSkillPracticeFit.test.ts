@@ -136,11 +136,11 @@ export function createLifeSkillPracticeFitSuite(): TestSuite {
         assert.isTrue(Math.abs((r.x + r.w / 2) - 20) < 1e-9 && Math.abs((r.y + r.h / 2) - 16) < 1e-9, '中心應不動');
     });
 
-    suite.test('接線守衛：開局前關閉鈕只在點一下開始之前顯示，按它直接走 onClose、攔住事件，不開始也不扣次數', () => {
+    suite.test('接線守衛：玩法中關閉鈕一直顯示，按它走 leave（只一次）、攔住事件，不結算也不扣次數', () => {
         const panel = read(PANEL);
         const play = read(PLAY);
-        assert.isTrue(panel.indexOf("this.closeStartBox.active = this.page === 'playing' && !!this.playView && !this.playView.clockRunning && !this.settled;") >= 0, '顯示條件');
-        assert.isTrue(/closeStartBox\.on\(Node\.EventType\.TOUCH_END,[^\n]*propagationStopped = true;\s*this\.onClose\(\);/.test(panel), '關閉鈕 TOUCH_END 攔住並走 onClose');
+        assert.isTrue(panel.indexOf("this.closeStartBox.active = this.page === 'playing' && !this.settled;") >= 0, '玩法中（開局前與進行中）都顯示');
+        assert.isTrue(/closeStartBox\.on\(Node\.EventType\.TOUCH_END,[^\n]*propagationStopped = true;\s*this\.leave\(\);/.test(panel), '關閉鈕 TOUCH_END 攔住並走 leave（只一次）');
         assert.isTrue(panel.indexOf('closeStartBox.on(Node.EventType.TOUCH_START, (e: EventTouch) => { e.propagationStopped = true; });') >= 0, '關閉鈕 TOUCH_START 攔住');
         const setSib = panel.indexOf('this.closeStartBox.setSiblingIndex(');
         const playNew = panel.indexOf('this.playView = new LifeSkillPlayView(');

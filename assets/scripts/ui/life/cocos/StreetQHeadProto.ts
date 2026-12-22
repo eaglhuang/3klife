@@ -1637,7 +1637,8 @@ export class StreetQHeadProto extends Component {
         for (const a of this.actors) {
             this.anim.unregister(a.handle);
             this.symbols.system.remove(a.symId);
-            this.headPool.release(a.view);
+            // 節點已銷毀就不還池（不能再重用）
+            if (a.view.root.isValid) this.headPool.release(a.view);
         }
         this.symbols.dispose();
         delete (globalThis as Record<string, unknown>)['__streetQ'];

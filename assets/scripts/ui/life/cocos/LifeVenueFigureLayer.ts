@@ -180,16 +180,19 @@ export class LifeVenueFigureLayer {
 
     public hide(): void {
         this.token++;
-        this.root.active = false;
+        // 根節點可能已先被銷毀（children 為 null）：節點操作只在有效時做，貼圖仍照樣放掉
+        const alive = this.root.isValid;
+        if (alive) this.root.active = false;
         this.clearBubble();
         if (this.bubbleRoot) Tween.stopAllByTarget(this.bubbleRoot);
         this.bubbleRoot = null;
         for (const b of this.bodies) Tween.stopAllByTarget(b);
         this.bodies.length = 0;
         this.figures.clear();
-        for (const c of this.root.children.slice()) c.destroy();
-        for (const t of this.textures) t.decRef();
+        if (alive) for (const c of this.root.children.slice()) { if (c.isValid) c.destroy(); }
+        const texs = this.textures;
         this.textures = [];
+        for (const t of texs) t.decRef();
     }
 
     public destroy(): void {
