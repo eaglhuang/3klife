@@ -19,6 +19,7 @@
 import { computeSeasonalPrice } from '../../core/economy/SeasonalPriceDrift';
 import type { SeasonalPriceConfig, PriceTrend } from '../../core/economy/SeasonalPriceDrift';
 import { clampTo, seededUnit } from '../../core/economy/PriceFormula';
+import { capPriceMultiplier, capPriceRise } from './PriceRiseCap';
 import type { MarketListing } from '../../core/shared-base/SharedBaseTypes';
 
 export interface MarketPriceConfig {
@@ -102,7 +103,7 @@ export function priceMultiplier(
     const event = (options.eventId !== undefined ? config.eventMultipliers[options.eventId] : undefined) ?? 1;
 
     const raw = seasonal * (1 + jitter) * event;
-    const clamped = Math.min(config.maxMultiplier, Math.max(config.minMultiplier, raw));
+    const clamped = capPriceMultiplier(Math.min(config.maxMultiplier, Math.max(config.minMultiplier, raw)));
     return Math.round(clamped * 10000) / 10000;
 }
 
@@ -120,7 +121,8 @@ export function quote(
 ): number {
     if (!Number.isFinite(basePrice) || basePrice <= 0) return 0;
     const multiplier = priceMultiplier(itemId, seasonIndex, seed, options, config);
-    return Math.max(1, Math.round(basePrice * multiplier));
+    // 取整後再套漲幅上限（≤ 基價 1.35 倍，且至少為基價本身）
+    return capPriceRise(basePrice, Math.max(1, Math.round(basePrice * multiplier)));
 }
 
 /** 倍率分級：偏高／偏低／平穩。 */
@@ -327,7 +329,8 @@ export function quoteMarketPrice(
         price = clampTo(price, Math.ceil(prev * (1 - cap)), Math.floor(prev * (1 + cap)));
         price = clampTo(price, lo, hi);
     }
-    price = Math.max(1, price);
+    // 最後一步才套本上限（舊存檔的高價也會被壓回來）；跌幅不受影響
+    price = Math.max(1, capPriceRise(input.basePrice, price));
 
     const ref = prev !== null && prev !== undefined && prev > 0 ? prev : input.basePrice;
     const ratio = price / ref - 1;

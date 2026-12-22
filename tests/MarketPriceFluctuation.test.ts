@@ -11,6 +11,7 @@ import {
     priceMultiplier,
     quote,
 } from '../assets/scripts/shared/economy/MarketPriceFluctuation';
+import { MAX_PRICE_MULTIPLIER } from '../assets/scripts/shared/economy/PriceRiseCap';
 
 const DATA_PATH = path.join(__dirname, '..', 'assets', 'resources', 'data', 'market-price-fluctuation.json');
 
@@ -47,7 +48,8 @@ export function createMarketPriceFluctuationSuite(): TestSuite {
             ...DEFAULT_MARKET_PRICE_CONFIG,
             eventMultipliers: { crazy: 9 },
         };
-        assert.equals(cfg.maxMultiplier, priceMultiplier('rice', 0, 'x', { eventId: 'crazy' }, cfg));
+        // 裁定漲幅上限 35%：倍率再被夾在 MAX_PRICE_MULTIPLIER（1.35）以內
+        assert.equals(MAX_PRICE_MULTIPLIER, priceMultiplier('rice', 0, 'x', { eventId: 'crazy' }, cfg));
         const cfgLow: MarketPriceConfig = { ...DEFAULT_MARKET_PRICE_CONFIG, eventMultipliers: { crash: 0.01 } };
         assert.equals(cfgLow.minMultiplier, priceMultiplier('rice', 0, 'x', { eventId: 'crash' }, cfgLow));
     });
