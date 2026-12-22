@@ -29,7 +29,8 @@ const PARAMS = {
   goldSalaryPerHeroPerDay: 18,  // 武將每日平均薪資攤提（金）
   activeHeroesBase: 6,          // 平均在城活躍武將數
   goldShopSinkRatio: 0.35,      // 商店消費/強化/維護回收比例
-  goldMarketTaxRate: 0.0,       // PM 暫定交易稅 0%
+  goldMarketTaxRate: 0.05,      // 已裁定 12/22：市場交易稅 5%
+  goldShopBuybackRatio: 0.60,   // 已裁定 12/22：店鋪收購價 60%（價差 40%）
   goldInflationTarget: 5000,    // 通膨軟上限基準（金）
   goldSinkBoostMax: 0.25,       // 通膨回收加速上限（+25%）
 
@@ -90,14 +91,15 @@ function runSimulation() {
       const pm = priceMultiplier(demand, supply, eventMult, 1.0);
       priceSamples.push(pm.final);
 
-      // 1. 黃金產出與消耗（含通膨軟上限回收）
+      // 1. 黃金產出與消耗（含通膨軟上限回收 + 5% 市場交易稅）
       const goldIn = (PARAMS.goldSkillBasePerDay * pm.sd + PARAMS.goldTaxPerDay) * activity;
+      const marketTaxOut = (PARAMS.goldSkillBasePerDay * pm.sd * activity) * PARAMS.goldMarketTaxRate;
       const salaryOut = heroes * PARAMS.goldSalaryPerHeroPerDay;
       const inflationBoost = gold > PARAMS.goldInflationTarget
         ? Math.min(PARAMS.goldSinkBoostMax, ((gold - PARAMS.goldInflationTarget) / PARAMS.goldInflationTarget) * 0.25)
         : 0;
       const shopSink = goldIn * (PARAMS.goldShopSinkRatio + inflationBoost);
-      gold = gold + goldIn - salaryOut - shopSink;
+      gold = gold + goldIn - marketTaxOut - salaryOut - shopSink;
       if (gold < 0) {
         deficitDays++;
         gold = 0;
