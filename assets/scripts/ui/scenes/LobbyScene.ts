@@ -2238,10 +2238,10 @@ export class LobbyScene extends Component {
     private _openOuting(): void {
         this._outingFlow?.close();
         const season = services().session.gameTime.totalSeasonsElapsed;
-        const roster = this._generals.map((g) => ({ name: g.name, personality: g.personality, str: g.str, lea: g.lea, int: g.int, cha: g.cha }));
+        const roster = this._generals.map((g) => ({ id: g.id, name: g.name, personality: g.personality, str: g.str, lea: g.lea, int: g.int, cha: g.cha }));
         this._outingFlow = new OutingFlow(this.node, roster, 'lobby', 'season' + season, () => { this._outingFlow = null; }, (r) => this._applyOutingResult(season, r),
             // 滿分盲盒真的入帳（reward.claim，冪等鍵含出巡種子）；顯示的就是入帳的
-            (box, seed) => services().session.claimOutingBox(box.type, box.amount, seed));
+            (box, seed, actorId) => services().session.claimOutingBox(box.type, box.amount, seed, actorId));
         void this._outingFlow.open();
     }
 

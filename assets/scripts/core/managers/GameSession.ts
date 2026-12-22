@@ -4135,11 +4135,11 @@ export class GameSession implements AcademyRecordPort {
      * 出巡滿分盲盒入帳：經 reward.claim 的 BUNDLE_OUTING_BOX_*；冪等鍵含出巡種子，同一次出巡只入帳一次（重送回同一結果）。
      * 回實際入帳量（糧草滿倉會被截斷）；沒綁 API、套件不存在或失敗回 null。
      */
-    public async claimOutingBox(type: string, amount: number, seed: string): Promise<number | null> {
+    public async claimOutingBox(type: string, amount: number, seed: string, actorId = ''): Promise<number | null> {
         if (!this._rewardApi) return null;
         try {
             const res = await this._rewardApi.cmd('reward.claim', {
-                bundleId: outingBoxBundleId(type as BoxRewardType, amount), grantKey: outingBoxGrantKey(seed), source: { kind: 'outing', ref: seed },
+                bundleId: outingBoxBundleId(type as BoxRewardType, amount), grantKey: outingBoxGrantKey(seed), source: { kind: 'outing', ref: type === 'generalExp' ? actorId : seed },
             });
             if (isApiFail(res)) { console.warn(`[GameSession] 出巡盲盒入帳失敗 ${res.errorCode} ${res.message}`); return null; }
             const plan = (res.result as { plan?: Array<{ applied?: { amount?: unknown } }> } | undefined)?.plan;
@@ -5741,6 +5741,43 @@ export class GameSession implements AcademyRecordPort {
         const value = Math.max(0, Math.min(this._military.foodCap, before + Math.trunc(amount)));
         this._military = { ...this._military, food: value };
         return { applied: value - before, value };
+    }
+
+    /** 名聲入帳（出巡盲盒）：夾在 0～名聲上限，回實際入帳量。不寫檔 */
+    public creditFame(amount: number): number {
+        const before = this._fame;
+        this._fame = Math.max(0, Math.min(BASE_RESOURCE_CAPS.fame, before + Math.trunc(amount)));
+        return this._fame - before;
+    }
+
+    /** 城市兵源入帳（出巡盲盒）：夾在 0～兵源上限，回實際入帳量。不寫檔 */
+    public creditCityTroops(amount: number): number {
+        const before = this._military.cityTroops;
+        const value = Math.max(0, Math.min(this._military.cityTroopsCap, before + Math.trunc(amount)));
+        this._military = { ...this._military, cityTroops: value };
+        return value - before;
+    }
+
+    /** 官職經驗入帳（出巡盲盒）：照數量加，不套月卡加成（顯示與入帳一致）；可能晉升。負數不處理。不寫檔 */
+    public creditOfficerExp(amount: number): number {
+        const gain = Math.max(0, Math.floor(amount));
+        if (gain === 0) return 0;
+        const result = addOfficerExp(this._officerState, gain);
+        this._officerState = result.state;
+        this._recordSandtableUnlockReached();
+        for (const tier of result.promotedTiers) this._seasonActivity.officerPromotions.push(rankTitleOf(tier));
+        if (result.promotedTiers.length > 0) this._emit(GAME_SESSION_EVENTS.OfficerPromoted, { tiers: result.promotedTiers });
+        return gain;
+    }
+
+    /** 生平功業（EP）入帳（出巡盲盒的武將經驗）：名冊只有這個欄位；滿 100 或名冊沒這位／沒有 ep 欄位回 0。不寫檔 */
+    public creditGeneralEp(generalId: string, ep: number): number {
+        const all = this._roster.getAll();
+        const target = all.find((g) => g.id === generalId);
+        if (!target || ep <= 0) return 0;
+        const { general, gained } = withCareerEp(target, Math.floor(ep));
+        if (gained > 0) this._roster.replaceAll(all.map((g) => (g.id === generalId ? general : g)));
+        return gained;
     }
 
     /** 測試工具 2.0：直接設定數值（recruitRegen／woundedCamp／discoveryLevel）；不寫檔 */

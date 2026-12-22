@@ -81,7 +81,7 @@ export function boxKindForToday(table: MysteryBoxTable, difficulty: string, open
  * 其餘種類（名聲、武將／官職經驗、兵力、各種卡）還沒有入帳 handler：開盒前先從獎池拿掉，
  * 避免畫面寫「盒子裡是 X」卻沒有真的給。接好 handler 後把種類加進這裡即可。
  */
-export const BOX_CLAIMABLE_TYPES: readonly BoxRewardType[] = Object.freeze(['grain', 'gold'] as BoxRewardType[]);
+export const BOX_CLAIMABLE_TYPES: readonly BoxRewardType[] = Object.freeze(['grain', 'gold', 'fame', 'troops', 'officerExp', 'generalExp'] as BoxRewardType[]);
 
 /**
  * 只留接得到帳的項目（權重相對值不變、重新正規化）。
