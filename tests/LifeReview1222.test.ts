@@ -1,5 +1,5 @@
 /**
- * LifeReview1222.test.ts — 生活圈審查 1222（PROG-2-12600）
+ * LifeReview1222.test.ts — 生活圈審查 1222（PROG-2-12661）
  * 季序（街頭奇遇、市集、稱讚、消費次數）、街頭事件武將 id、技能經驗顯示、套用後才存、wallet.earn 失敗、
  * 作息一致、街頭挑店順序（用真實設定檔）、不走動者需求回補、精力記憶體保留。
  */
@@ -46,7 +46,7 @@ const okDeps = (log: string[], over: Partial<StreetEventApplyDeps> = {}): Street
 const outcome = (generalId: string, effect: StreetEventOutcome['effect']): StreetEventOutcome => ({ eventId: 'e', generalId, replyKey: 'life.street_event.x', effect });
 
 export function createLifeReview1222Suite(): TestSuite {
-    const suite = new TestSuite('LifeReview1222 (生活圈審查 PROG-2-12600)');
+    const suite = new TestSuite('LifeReview1222 (生活圈審查 PROG-2-12661)');
 
     // ── 1/2/9 季序 ──
     suite.test('絕對季序：取遊戲時鐘的 totalSeasonsElapsed，debug 換季偏移會加上去，壞值退 0', () => {
@@ -159,6 +159,19 @@ export function createLifeReview1222Suite(): TestSuite {
     });
 
     // ── 5 套用後才存＋擋連點 ──
+    suite.test('銀兩已入帳但存檔失敗：仍算已生效，不可重選而重複領', async () => {
+        const m = new LifeStreetEventModel(EVENTS);
+        m.drawForDay('2026-12-22', 3);
+        const log: string[] = [];
+        const deps = okDeps(log, { save: async () => { throw new Error('disk'); } });
+        const picker = new StreetEventPicker();
+        const paid = () => applyStreetEventOutcome(outcome('liu-bei', { silver: 10 }), deps);
+        assert.equals('applied', (await picker.pick(m, 'a', paid, () => log.push('mark'))).status);
+        assert.isTrue(m.state.resolved);
+        assert.equals('none', (await picker.pick(m, 'b', paid, () => log.push('mark'))).status);
+        assert.equals(1, log.filter((l) => l.startsWith('settle')).length, '只入帳一次');
+    });
+
     suite.test('套用成功才存當天已處理；失敗不存、可重選', async () => {
         const m = new LifeStreetEventModel(EVENTS);
         m.drawForDay('2026-12-22', 3);

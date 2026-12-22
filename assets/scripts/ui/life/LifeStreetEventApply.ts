@@ -42,9 +42,20 @@ export async function applyStreetEventOutcome(o: StreetEventOutcome, deps: Stree
     if (known && o.effect.skill) {
         // 資料裡寫的是分類／標籤，先換成真技能 id；換不到就略過，免得白扣季練習次數
         const skillId = resolveStreetEventSkillId(o.effect.skill.id);
-        if (skillId) skillApplied = deps.practice(generalId, skillId, o.effect.skill.exp)?.ok === true;
+        if (skillId) {
+            try {
+                skillApplied = deps.practice(generalId, skillId, o.effect.skill.exp)?.ok === true;
+            } catch {
+                skillApplied = false;
+            }
+        }
     }
-    await deps.save();
+    // 銀兩與好感到這裡已入帳：之後存檔失敗也算已生效，否則玩家重選會重複領
+    try {
+        await deps.save();
+    } catch {
+        // 記憶體狀態已更新，下次存檔會一起寫入
+    }
     return { applied: true, friendshipApplied: friendship !== 0, skillApplied };
 }
 
