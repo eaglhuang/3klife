@@ -18,6 +18,7 @@ import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import { planVictoryCelebration, type VictoryConfettiConfig, type VictoryPosePlan } from '../../core/systems/VictoryCelebrationPlan';
 import victoryResultConfigJson from '../../../resources/data/battle-victory-result.json';
 import { VictoryConfettiPool } from './VictoryConfettiPool';
+import { applyAvatarKeepRatio } from './AvatarContain';
 import { writeNextStepLine } from './ResultNextStepLine';
 
 const { ccclass } = _decorator;
@@ -434,7 +435,7 @@ export class VictoryResultComposite extends CompositePanel {
         }
         loadGeneralAvatar(generalId)
             .then((frame: SpriteFrame | null) => {
-                if (seq === this._avatarSeq && sprite.isValid && frame) sprite.spriteFrame = frame;
+                if (seq === this._avatarSeq && sprite.isValid && frame) applyAvatarKeepRatio(sprite, frame);
             })
             .catch(() => undefined);
     }

@@ -26,6 +26,7 @@ import { enforceTouchMinDesign } from '../core/TouchTargetMin';
 import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import { planResultReveal, touchButtonHeight } from '../../shared/ResultRevealPlan';
 import { VictoryResultComposite } from './VictoryResultComposite';
+import { applyAvatarKeepRatio } from './AvatarContain';
 import { resolveResultLayout, victoryReportText, type VictoryResultPresentation } from './VictoryResultPresenter';
 import { NEXT_STEP_NODE_NAME, writeNextStepLine } from './ResultNextStepLine';
 import { BATTLE_RESULT_SWITCH, battleResultInputOf } from '../coreux/BattleResultWire';
@@ -192,6 +193,9 @@ export class ResultPopupComposite extends CompositePanel {
 
     /** 版面對齊與按鈕列重排；show 與畫面尺寸變動都會呼叫 */
     private _refitLayout(): void {
+        // 轉向後父層尺寸已變，節點自身尺寸要跟著重設；只在 show 設一次會沿用直式高度（按鈕列掉到畫面外）
+        const parentSize = this.node.parent?.getComponent(UITransform)?.contentSize;
+        if (parentSize) this.node.getComponent(UITransform)?.setContentSize(parentSize.width, parentSize.height);
         stretchWidgetToParent(this.node.getComponent(Widget) ?? this.node.addComponent(Widget));
         const childWidgets = (this.node as unknown as { getComponentsInChildren?: (ctor: typeof Widget) => Widget[] })
             .getComponentsInChildren?.(Widget) ?? [];
@@ -853,8 +857,7 @@ export class ResultPopupComposite extends CompositePanel {
         if (this._avatarPendingId !== (generalId ?? null) || !sprite.isValid) return;
         this._avatarPendingId = null;
         if (frame) {
-            sprite.spriteFrame = frame;
-            sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+            applyAvatarKeepRatio(sprite, frame);
         }
         sprite.enabled = true;
     }
