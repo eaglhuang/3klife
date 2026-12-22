@@ -7,6 +7,7 @@ import {
 } from '../assets/scripts/core/life/LifeBonds';
 import {
     bondBadgeMap, bondBadgeOf, pickLineKey, BOND_LINE_VARIANTS, bondOffersFor, birthBubbleOf, collectSeasonBirths, dojoCandidateRows, BOND_BADGE_ICON,
+    BOND_HINT_MIN_FRIENDSHIP,
 } from '../assets/scripts/ui/life/LifeBondsUiModel';
 import { TestSuite, assert } from './TestRunner';
 
@@ -28,7 +29,11 @@ export function createLifeBondsUiSuite(): TestSuite {
 
     suite.test('好感不足不給項目；達標給知己；知己給結親；已結親沒有項目', () => {
         const base = { a: groom, b: bride, seasonIndex: 3 };
-        assert.equals(0, bondOffersFor({ ...base, bonds: [], friendship: MIN - 1 }).length);
+        assert.equals(0, bondOffersFor({ ...base, bonds: [], friendship: BOND_HINT_MIN_FRIENDSHIP - 1 }).length, '低於 50 完全不顯示');
+        const gray = bondOffersFor({ ...base, bonds: [], friendship: MIN - 1 });
+        assert.equals(1, gray.length, '50～69 顯示灰鈕');
+        assert.equals(false, gray[0].enabled, '灰鈕不能按');
+        assert.equals('lowFriendship', gray[0].reason);
         const first = bondOffersFor({ ...base, bonds: [], friendship: MIN });
         assert.equals('confidant', first[0].kind);
         assert.equals(true, first[0].enabled);

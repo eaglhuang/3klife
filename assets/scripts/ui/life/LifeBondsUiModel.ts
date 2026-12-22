@@ -46,18 +46,24 @@ export interface BondOfferInput {
 }
 
 /**
+ * 好感低於此值時完全不顯示知己／結親鈕（避免每次都看到）；達到此值但未到知己門檻（70）時給灰鈕＋原因。
+ * 門檻 70 來自 life-bonds.json 的 confidantMinFriendship，這裡只定下限。
+ */
+export const BOND_HINT_MIN_FRIENDSHIP = 50;
+
+/**
  * 這一對現在能做什麼：已是知己（未結親）→ 只給「結親」；已結親 → 沒有項目；其餘給「知己」。
- * 只試算，不寫入。好感未達知己門檻時整組不給（街上不顯示按鈕）。
+ * 只試算，不寫入。好感低於 BOND_HINT_MIN_FRIENDSHIP 整組不給；介於其間的項目 enabled 為 false（灰鈕，帶原因）。
  */
 export function bondOffersFor(input: BondOfferInput): BondOffer[] {
     const cfg = input.cfg ?? LIFE_BONDS_CONFIG;
     const bond = lifeBondOf(input.bonds, input.a.id, input.b.id);
     if (bond?.kind === 'married') return [];
+    if (!(input.friendship >= BOND_HINT_MIN_FRIENDSHIP)) return [];
     if (bond) {
         const out = marryConfidants(input.bonds, input.a, input.b, input.friendship, input.seasonIndex, cfg);
         return [{ kind: 'marry', icon: BOND_BADGE_ICON.married, enabled: out.ok, ...(out.ok ? {} : { reason: out.reason }) }];
     }
-    if (!(input.friendship >= cfg.confidantMinFriendship)) return [];
     const out = becomeConfidants(input.bonds, input.a, input.b, input.friendship, input.seasonIndex, cfg);
     return [{ kind: 'confidant', icon: BOND_BADGE_ICON.confidant, enabled: out.ok, ...(out.ok ? {} : { reason: out.reason }) }];
 }
