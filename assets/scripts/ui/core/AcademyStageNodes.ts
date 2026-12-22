@@ -4,7 +4,7 @@
  *
  * Unity 對照：像一個靜態 UI 工廠（建 Text／Image／Graphics），避免兩支元件各寫一份。
  */
-import { Color, Graphics, ImageAsset, Label, LabelOutline, Node, Sprite, SpriteFrame, Texture2D, UIOpacity, UITransform } from 'cc';
+import { Color, Graphics, ImageAsset, Label, Node, Sprite, SpriteFrame, Texture2D, UIOpacity, UITransform } from 'cc';
 import { glowPixels, hueRgb, rainbowRingPixels, rayPixels, sparkPixels, type FxPixels } from './AcademyFxPixels';
 import { ACADEMY_BOND_RING_CONFIG, type BondRingTier } from '../../core/systems/nurture/AcademyBondRing';
 
@@ -54,9 +54,10 @@ export function childLabel(parent: Node, name: string, size: number, hex: string
         label.lineHeight = Math.round(size * 1.2);
         label.isBold = bold;
         if (outlineHex) {
-            const outline = node.addComponent(LabelOutline);
-            outline.color = colorOf(outlineHex);
-            outline.width = Math.max(2, Math.round(size / 14));
+            // Cocos 3.8.2 起描邊改用 Label 自身屬性（LabelOutline 已 deprecated）
+            label.enableOutline = true;
+            label.outlineColor = colorOf(outlineHex);
+            label.outlineWidth = Math.max(2, Math.round(size / 14));
         }
         if (width > 0) {
             node.getComponent(UITransform)!.setContentSize(width, label.lineHeight);
@@ -119,7 +120,7 @@ export function fxFrame(kind: FxTextureKind): SpriteFrame {
     const cached = frames[kind];
     if (cached && cached.isValid) return cached;
     const px = PIXELS[kind]();
-    const image = new ImageAsset({ _data: px.data, _compressed: false, width: px.width, height: px.height, format: Texture2D.PixelFormat.RGBA8888 } as never);
+    const image = new ImageAsset({ _data: px.data, _compressed: false, width: px.width, height: px.height, format: Texture2D.PixelFormat.RGBA8888 });
     const texture = new Texture2D();
     texture.image = image;
     const frame = new SpriteFrame();

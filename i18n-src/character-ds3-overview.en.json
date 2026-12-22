@@ -1,0 +1,6 @@
+{
+  "ui.general.star_rank.title": "Star Rank",
+  "ui.general.star_rank.cards": "Copies {0}/{1}",
+  "ui.general.star_rank.full": "Max 5 Stars",
+  "ui.general.star_rank.detail": "Draw {0} more {1} and pick \"Star Up\" to reach {2} stars"
+}
