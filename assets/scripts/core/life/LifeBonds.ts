@@ -9,6 +9,7 @@
  * 玩家自己的姻緣（LifeMarriage／家眷名冊）是另一條線，本檔不碰。
  */
 import lifeBondsData from '../../../resources/data/life-bonds.json';
+import lifeBondsKinData from '../../../resources/data/life-bonds-kin.json';
 
 export type LifeBondKind = 'confidant' | 'married';
 
@@ -104,9 +105,62 @@ export function lifeSpouseOf(bonds: readonly LifeBond[], id: string): string | n
     return bond ? (bond.a === id ? bond.b : bond.a) : null;
 }
 
-/** 親子、同父或同母視為近親 */
+interface KinData {
+    parentChild: ReadonlyArray<{ parent: string; child: string }>;
+    extra: ReadonlyArray<{ kind: string; a: string; b: string }>;
+}
+
+let kinPairs: Set<string> | null = null;
+
+/** 史書記載的一等、二等親（親子、兄弟姊妹、祖孫、叔姑甥姪）；由 life-bonds-kin.json 推得，只算一次 */
+function knownKinPairs(): Set<string> {
+    if (kinPairs) return kinPairs;
+    const data = lifeBondsKinData as KinData;
+    const pairs = new Set<string>();
+    const parentsOf = new Map<string, string[]>();
+    const siblings = new Map<string, Set<string>>();
+    const add = (x: string, y: string): void => { if (x !== y) pairs.add(ordered(x, y).join('|')); };
+    const link = (x: string, y: string): void => {
+        if (x === y) return;
+        if (!siblings.has(x)) siblings.set(x, new Set<string>());
+        if (!siblings.has(y)) siblings.set(y, new Set<string>());
+        siblings.get(x)!.add(y);
+        siblings.get(y)!.add(x);
+    };
+    data.parentChild.forEach((r) => {
+        add(r.parent, r.child);
+        parentsOf.set(r.child, [...(parentsOf.get(r.child) ?? []), r.parent]);
+    });
+    parentsOf.forEach((parents, child) => {
+        // 同父或同母：同一位家長的子女互為手足
+        data.parentChild.forEach((r) => {
+            if (parents.indexOf(r.parent) >= 0 && r.child !== child) link(child, r.child);
+        });
+    });
+    data.extra.forEach((r) => {
+        if (r.kind === 'sibling') link(r.a, r.b);
+        else if (r.kind === 'grandparent' || r.kind === 'uncle') add(r.a, r.b);
+    });
+    siblings.forEach((set, x) => { set.forEach((y) => add(x, y)); });
+    // 祖孫：父母的父母；叔姑甥姪：父母的手足
+    parentsOf.forEach((parents, child) => {
+        parents.forEach((parent) => {
+            (parentsOf.get(parent) ?? []).forEach((grand) => add(grand, child));
+            siblings.get(parent)?.forEach((uncle) => add(uncle, child));
+        });
+    });
+    kinPairs = pairs;
+    return pairs;
+}
+
+/** 史書明載的近親（資料表）；測試與外部檢查用 */
+export function isKnownKinPair(idA: string, idB: string): boolean {
+    return knownKinPairs().has(ordered(idA, idB).join('|'));
+}
+
+/** 親子、同父或同母視為近親；內建武將沒有 fatherId／motherId，另查近親對照表 */
 function isKin(a: LifeBondPerson, b: LifeBondPerson): boolean {
-    return a.fatherId === b.id || a.motherId === b.id || b.fatherId === a.id || b.motherId === a.id
+    return isKnownKinPair(a.id, b.id) || a.fatherId === b.id || a.motherId === b.id || b.fatherId === a.id || b.motherId === a.id
         || (!!a.fatherId && a.fatherId === b.fatherId) || (!!a.motherId && a.motherId === b.motherId);
 }
 
@@ -147,6 +201,12 @@ export function marryConfidants(
     return { ok: true, bonds: bonds.map((it) => (it === bond ? { ...it, kind: 'married', seasonIndex } : it)) };
 }
 
+function childReadyAt(bond: LifeBond, own: readonly LifeChild[], cfg: LifeBondsConfig): number {
+    return own.length === 0
+        ? bond.seasonIndex + cfg.firstChildMinSeasonsMarried
+        : Math.max(...own.map((c) => c.seasonIndex)) + Math.max(1, cfg.childIntervalSeasons);
+}
+
 export function haveLifeChild(
     bonds: readonly LifeBond[],
     children: readonly LifeChild[],
@@ -154,17 +214,57 @@ export function haveLifeChild(
     b: string,
     seasonIndex: number,
     cfg: LifeBondsConfig = LIFE_BONDS_CONFIG,
+    isActive?: (id: string) => boolean,
 ): LifeChildResult {
     const bond = lifeBondOf(bonds, a, b);
     if (!bond || bond.kind !== 'married') return { ok: false, reason: 'notMarried' };
+    // 雙方任一位死亡、退役或不在名冊就不再生子
+    if (isActive && !(isActive(bond.a) && isActive(bond.b))) return { ok: false, reason: 'unavailable' };
     const own = children.filter((c) => c.parentA === bond.a && c.parentB === bond.b);
     if (own.length >= cfg.maxChildrenPerCouple) return { ok: false, reason: 'childCap' };
-    const readyAt = own.length === 0
-        ? bond.seasonIndex + cfg.firstChildMinSeasonsMarried
-        : Math.max(...own.map((c) => c.seasonIndex)) + cfg.childIntervalSeasons;
+    const readyAt = childReadyAt(bond, own, cfg);
     if (seasonIndex < readyAt) return { ok: false, reason: 'tooSoon' };
+    if (own.some((c) => c.seasonIndex === seasonIndex)) return { ok: false, reason: 'tooSoon' };
     const child: LifeChild = { parentA: bond.a, parentB: bond.b, childId: `lifechild:${bond.a}:${bond.b}:${own.length + 1}`, seasonIndex };
     return { ok: true, children: [...children, child], child };
+}
+
+/** 換季結算：這次新出生的孩子 */
+export interface LifeBirth {
+    parentA: string;
+    parentB: string;
+    childId: string;
+    /** 出生季序（補生時為到期的那一季，不一定是現在） */
+    seasonIndex: number;
+}
+
+/**
+ * 換季結算生子：每對已結親、雙方都在世且在名冊的夫妻，到期就生；一次跳多季會補齊，
+ * 出生季用到期的那一季。首胎婚後 firstChildMinSeasonsMarried 季、之後每隔 childIntervalSeasons 季、最多 maxChildrenPerCouple 個。
+ * 純函式，不寫存檔；呼叫端把回傳的 children 收下即可。
+ */
+export function settleLifeBirths(
+    bonds: readonly LifeBond[],
+    children: readonly LifeChild[],
+    currentSeason: number,
+    isActive: (id: string) => boolean,
+    cfg: LifeBondsConfig = LIFE_BONDS_CONFIG,
+): { children: LifeChild[]; births: LifeBirth[] } {
+    let all: LifeChild[] = Array.from(children);
+    const births: LifeBirth[] = [];
+    bonds.forEach((bond) => {
+        if (bond.kind !== 'married' || !isActive(bond.a) || !isActive(bond.b)) return;
+        let own = all.filter((c) => c.parentA === bond.a && c.parentB === bond.b);
+        while (own.length < cfg.maxChildrenPerCouple) {
+            const readyAt = childReadyAt(bond, own, cfg);
+            if (currentSeason < readyAt) break;
+            const child: LifeChild = { parentA: bond.a, parentB: bond.b, childId: `lifechild:${bond.a}:${bond.b}:${own.length + 1}`, seasonIndex: readyAt };
+            all = [...all, child];
+            own = [...own, child];
+            births.push({ parentA: bond.a, parentB: bond.b, childId: child.childId, seasonIndex: readyAt });
+        }
+    });
+    return { children: all, births };
 }
 
 export function dojoCandidatesOf(children: readonly LifeChild[]): DojoCandidate[] {
