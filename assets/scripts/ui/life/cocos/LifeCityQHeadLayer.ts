@@ -90,7 +90,7 @@ export class LifeCityQHeadLayer extends Component {
         input.off(Input.EventType.TOUCH_START, this.onPointer, this);
         input.off(Input.EventType.TOUCH_MOVE, this.onPointer, this);
         input.off(Input.EventType.MOUSE_MOVE, this.onPointer, this);
-        for (const h of this.heads.values()) {
+        for (const h of Array.from(this.heads.values())) {
             const sp = h.img?.isValid ? h.img.getComponent(Sprite) : null;
             if (sp) sp.spriteFrame = null; // 先拆掉再還貼圖，避免畫到已釋放的圖
         }
