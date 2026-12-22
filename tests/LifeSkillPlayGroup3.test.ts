@@ -116,6 +116,25 @@ export function createLifeSkillPlayGroup3Suite(): TestSuite {
         });
     }
 
+    suite.test('刷馬：按著刷子拍、或馬還平靜時拍會受驚；放開後過線再拍才有用', () => {
+        const ag = (i: SkillPlayInstance): number => part(i, 'agitation')!.value!;
+        const calm = mk('horse_care', 'pat-calm');
+        const before = ag(calm);
+        calm.press('pat', true);
+        assert.isTrue(ag(calm) > before, '平靜時拍：焦躁上升');
+        const held = mk('horse_care', 'pat-held');
+        for (; ag(held) < 0.5;) { held.press('brush', true); held.tick(0.05); }
+        const high = ag(held);
+        held.press('pat', true);
+        assert.isTrue(ag(held) > high, '按著刷子拍：焦躁上升');
+        held.press('brush', false);
+        const top = ag(held);
+        held.press('pat', true);
+        assert.isTrue(ag(held) < top, '放開刷子再拍：焦躁下降');
+        const mash = run(mk('horse_care', 'mash'), (i) => { i.press('brush', true); i.press('pat', true); });
+        assert.equals('fail', mash.outcome, '邊刷邊狂拍不能過關');
+    });
+
     suite.test('撐船：往前推不算撐篙；撞沉或偏離時仍有小收穫', () => {
         const still = mk('ferrying', 'push');
         still.drag!('river', { phase: 'end', x: 0.5, y: 0.8, startX: 0.5, startY: 0.5, dx: 0, dy: 0.3 });
