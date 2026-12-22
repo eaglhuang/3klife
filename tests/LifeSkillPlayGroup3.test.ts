@@ -8,6 +8,7 @@ import { makeRng } from '../assets/scripts/core/life/LifeSeedRng';
 import { findSkillPlay } from '../assets/scripts/core/life/skillplay/SkillPlayRegistry';
 import type { PlayResult, SkillPlayInstance, PartState } from '../assets/scripts/core/life/skillplay/SkillPlayTypes';
 import { FARM_CELLS, FARM_ROW_Y, FARM_TRAY } from '../assets/scripts/core/life/skillplay/games/FarmingPlay';
+import { HORSE_DUST } from '../assets/scripts/core/life/skillplay/games/HorseCarePlay';
 import { STAR_SLOTS } from '../assets/scripts/core/life/skillplay/games/StargazingPlay';
 
 const GROUP3 = ['horse_care', 'farming', 'hunting', 'woodcutting', 'beekeeping', 'foraging', 'stargazing', 'ferrying'];
@@ -38,10 +39,20 @@ function dragPath(i: SkillPlayInstance, id: string, pts: number[][]): void {
 
 /** 各項的腳本玩家（只讀畫面狀態，不偷看內部變數） */
 const BOTS: Record<string, Bot> = {
-    horse_care: (i) => {
-        const ag = part(i, 'agitation')!.value!;
-        if (ag >= 0.55) { i.press('brush', false); i.press('pat', true); } else i.press('brush', true);
-    },
+    horse_care: (() => {
+        let down = false, n = 0;
+        return (i) => {
+            const ag = part(i, 'agitation')!.value!;
+            const k = HORSE_DUST.findIndex((_, m) => part(i, `dust${m}_0`)!.visible);
+            if (k < 0) return;
+            n += 1;
+            const x = HORSE_DUST[k].x + ((n % 20) < 10 ? -0.05 + (n % 20) * 0.01 : 0.05 - ((n % 20) - 10) * 0.01), y = HORSE_DUST[k].y;
+            const send = (phase: 'start' | 'move' | 'end'): void => i.drag!('body', { phase, x, y, startX: x, startY: y, dx: 0, dy: 0 });
+            if (ag >= 0.52) { if (down) send('end'); down = false; i.press('pat', true); return; }
+            send(down ? 'move' : 'start');
+            down = true;
+        };
+    })(),
     farming: (i) => {
         for (let k = 0; k < FARM_CELLS; k++) {
             const c = part(i, `cell${k}`)!;
@@ -148,16 +159,38 @@ export function createLifeSkillPlayGroup3Suite(): TestSuite {
         calm.press('pat', true);
         assert.isTrue(ag(calm) > before, '平靜時拍：焦躁上升');
         const held = mk('horse_care', 'pat-held');
-        for (; ag(held) < 0.5;) { held.press('brush', true); held.tick(0.05); }
+        held.drag!('body', { phase: 'start', x: 0.4, y: 0.58, startX: 0.4, startY: 0.58, dx: 0, dy: 0 });
+        for (; ag(held) < 0.5;) held.tick(0.05);
         const high = ag(held);
         held.press('pat', true);
         assert.isTrue(ag(held) > high, '按著刷子拍：焦躁上升');
-        held.press('brush', false);
+        held.drag!('body', { phase: 'end', x: 0.4, y: 0.58, startX: 0.4, startY: 0.58, dx: 0, dy: 0 });
         const top = ag(held);
         held.press('pat', true);
         assert.isTrue(ag(held) < top, '放開刷子再拍：焦躁下降');
-        const mash = run(mk('horse_care', 'mash'), (i) => { i.press('brush', true); i.press('pat', true); });
-        assert.equals('fail', mash.outcome, '邊刷邊狂拍不能過關');
+    });
+
+    suite.test('刷馬：慢慢來回拖才刷得掉；拖太快刷不掉還更焦躁；刷腿焦躁漲得快', () => {
+        /** 在某片灰塵上來回拖 1 秒，回傳 [剩多少灰塵, 焦躁] */
+        const rub = (k: number, speed: number): number[] => {
+            const i = mk('horse_care', 'rub');
+            const p = HORSE_DUST[k];
+            const ev = (phase: 'start' | 'move', x: number): void => i.drag!('body', { phase, x, y: p.y, startX: p.x, startY: p.y, dx: 0, dy: 0 });
+            let x = p.x, dir = 1;
+            ev('start', x);
+            for (let n = 0; n < 50; n++) {
+                x += dir * speed * 0.02;
+                if (Math.abs(x - p.x) >= 0.05) dir = x > p.x ? -1 : 1;
+                ev('move', x);
+                i.tick(0.02);
+            }
+            return [part(i, `dust${k}_0`)!.value!, part(i, 'agitation')!.value!];
+        };
+        const slow = rub(2, 0.3), fast = rub(2, 2.5), leg = rub(4, 0.3);
+        assert.isTrue(slow[0] < 0.75, `慢慢拖刷得掉：剩 ${slow[0]}`);
+        assert.isTrue(fast[0] > slow[0], '拖太快刷得比較少');
+        assert.isTrue(fast[1] > slow[1], '拖太快比較焦躁');
+        assert.isTrue(leg[1] > slow[1], '刷腿比較焦躁');
     });
 
     suite.test('撐船：往前推不算撐篙；撞沉或偏離時仍有小收穫', () => {
@@ -229,6 +262,28 @@ export function createLifeSkillPlayGroup3Suite(): TestSuite {
             }
             assert.isTrue(pass <= 40, `${id} 亂拖 200 局過關 ${pass} 局`);
         }
+    });
+
+    suite.test('刷馬：不看畫面一直亂刷亂拍，過關不到兩成', () => {
+        const rng = makeRng('horse-spam');
+        let pass = 0;
+        for (let k = 0; k < 200; k++) {
+            const inst = mk('horse_care', `horse-spam-${k}`);
+            const speed = 0.4 + rng() * 1.6;
+            let x = 0.4, y = 0.5, tx = 0.4, ty = 0.5, down = false;
+            const ev = (phase: 'start' | 'move' | 'end'): void => inst.drag!('body', { phase, x, y, startX: x, startY: y, dx: 0, dy: 0 });
+            for (let n = 0; n < 1600 && !inst.finished(); n++) {
+                const d = Math.hypot(tx - x, ty - y);
+                if (d < 0.03) { tx = 0.15 + rng() * 0.5; ty = 0.28 + rng() * 0.4; }
+                else { x += (tx - x) / d * Math.min(d, speed * 0.02); y += (ty - y) / d * Math.min(d, speed * 0.02); }
+                ev(down ? 'move' : 'start');
+                down = true;
+                if (n % 40 === 39) { ev('end'); down = false; if (rng() < 0.5) inst.press('pat', true); }
+                inst.tick(0.02);
+            }
+            if (inst.result()?.outcome !== 'fail') pass += 1;
+        }
+        assert.isTrue(pass <= 40, `亂刷 200 局過關 ${pass} 局`);
     });
 
     suite.test('撐船：不看畫面亂拖，過關不到兩成', () => {
