@@ -51,6 +51,23 @@ export function createLifeStreetFigureSuite(): TestSuite {
         assert.equals(null, pickFigureAt(500, 100, [back, front]));
     });
 
+    suite.test('大街遠近落差：橫直式最遠處身高不到最近處的 40%', () => {
+        for (const portrait of [false, true]) {
+            const H = portrait ? 2337 : 1080;
+            const near = streetFigureHeight(H, portrait, -H * 2);
+            const far = streetFigureHeight(H, portrait, H * 2);
+            assert.isTrue(far < near * 0.4);
+        }
+    });
+
+    suite.test('點選寬限：遠處小人傳 minHalfW 才放寬左右範圍，不傳行為不變', () => {
+        const tiny = { x: 0, y: 0, h: 20, id: 'tiny' };
+        assert.equals(null, pickFigureAt(10, 10, [tiny]));
+        assert.equals(null, pickFigureAt(10, 10, [tiny], 0));
+        assert.equals('tiny', pickFigureAt(10, 10, [tiny], 12)?.id);
+        assert.equals('tiny', pickFigureAt(5, 10, [tiny])?.id);
+    });
+
     suite.test('頭像欄用方形立繪頭像優先', () => {
         assert.isTrue((pickPortraitPath('zhao-yun', () => true) ?? '').includes('avatars/zhao_yun_avatar'));
         assert.equals(null, pickPortraitPath('zhao-yun', () => false));
