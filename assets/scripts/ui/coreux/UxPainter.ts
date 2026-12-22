@@ -14,7 +14,7 @@ import type { BondRingTier } from '../../core/systems/nurture/AcademyBondRing';
 import { paintBondRing } from '../core/AcademyStageNodes';
 import { academyIconCandidates, loadAcademyIcon } from '../core/AcademyIconMap';
 import { generalGenderOf, loadAvatarTalkHead, loadGeneralAvatar, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
-import { uxCover, UX_LINE, type UxBox, type UxButton, type UxDot, type UxFrame, type UxHead, type UxIcon, type UxImage, type UxItem, type UxText } from './UxDraw';
+import { uxCover, uxTextRaster, UX_LINE, type UxBox, type UxButton, type UxDot, type UxFrame, type UxHead, type UxIcon, type UxImage, type UxItem, type UxText } from './UxDraw';
 import { UX_BOX, UX_BUTTON, UX_DISABLED, UX_FRAME, UX_HEAD, UX_TEXT, type UxPaint } from './UxStyle';
 
 const hex = (value: string): Color => new Color().fromHEX(value);
@@ -63,6 +63,7 @@ export class UxPainter {
             }
             slot.node.active = true;
             this._place(slot.node, item.x, item.y, item.w, item.h);
+            if (item.k === 'text') this._sharpen(slot.node, item.w, item.h);
             slot.node.setSiblingIndex(order);
         });
         this._hide(this._boxes, used.box);
@@ -100,6 +101,18 @@ export class UxPainter {
         const f = this._frame!;
         node.getComponent(UITransform)!.setContentSize(w, h);
         node.setPosition(x + w / 2 - f.w / 2, f.h / 2 - y - h / 2, 0);
+    }
+
+    /** 文字點陣倍率：字級、行高照這個倍率放大產生，節點縮回 1/倍率，版面仍是邏輯尺寸（不糊） */
+    private _raster(): number {
+        return uxTextRaster(this._frame?.scale ?? 1);
+    }
+
+    /** 文字節點：內容框放大成 w×k、h×k，節點縮 1/k；位置仍用邏輯座標 */
+    private _sharpen(node: Node, w: number, h: number): void {
+        const k = this._raster();
+        node.setScale(1 / k, 1 / k, 1);
+        node.getComponent(UITransform)!.setContentSize(w * k, h * k);
     }
 
     private _paint(g: Graphics, w: number, h: number, paint: UxPaint): void {
@@ -165,9 +178,10 @@ export class UxPainter {
     }
 
     private _writeText(label: Label, item: UxText): void {
+        const k = this._raster();
         label.enableWrapText = !!item.wrap;
-        label.fontSize = item.size;
-        label.lineHeight = Math.round(item.size * (item.wrap ? UX_LINE : 1.25));
+        label.fontSize = item.size * k;
+        label.lineHeight = Math.round(item.size * (item.wrap ? UX_LINE : 1.25) * k);
         label.isBold = !!item.bold;
         label.color = hex(UX_TEXT[item.color]);
         label.horizontalAlign = item.align === 'center' ? Label.HorizontalAlign.CENTER : item.align === 'right' ? Label.HorizontalAlign.RIGHT : Label.HorizontalAlign.LEFT;
@@ -236,7 +250,7 @@ export class UxPainter {
         const text = item.miss;
         slot.miss.node.active = !!text && !slot.loaded;
         if (text) {
-            slot.miss.node.getComponent(UITransform)!.setContentSize(text.w, text.h);
+            this._sharpen(slot.miss.node, text.w, text.h);
             slot.miss.node.setPosition(text.x + text.w / 2 - item.x - item.w / 2, item.y + item.h / 2 - text.y - text.h / 2, 0);
             this._writeText(slot.miss, text);
         }
@@ -346,7 +360,7 @@ export class UxPainter {
         const { paper, label } = slot.miss;
         paper.node.active = true;
         this._paint(paper, item.w, item.h, UX_BOX.paper);
-        label.node.getComponent(UITransform)!.setContentSize(text.w, text.h);
+        this._sharpen(label.node, text.w, text.h);
         label.node.setPosition(text.x + text.w / 2 - item.x - item.w / 2, item.y + item.h / 2 - text.y - text.h / 2, 0);
         this._writeText(label, text);
     }
@@ -458,13 +472,14 @@ export class UxPainter {
     }
 
     private _buttonLabel(label: Label, text: string, size: number, color: string, w: number, x: number, y: number, bold: boolean): void {
+        const k = this._raster();
         label.node.active = text !== '';
         label.string = text;
-        label.fontSize = size;
-        label.lineHeight = Math.round(size * 1.25);
+        label.fontSize = size * k;
+        label.lineHeight = Math.round(size * 1.25 * k);
         label.isBold = bold;
         label.color = hex(color);
-        label.node.getComponent(UITransform)!.setContentSize(Math.max(1, w), Math.round(size * 1.35));
+        this._sharpen(label.node, Math.max(1, w), Math.round(size * 1.35));
         label.node.setPosition(x, y, 0);
     }
 }

@@ -75,6 +75,12 @@ export function uxTextWidth(text: string, size: number): number {
 
 export const UX_LINE = 1.45;
 
+/** 文字點陣倍率：字以「實際像素」產生（字級×倍率），節點再縮回 1/倍率；下限 1（縮小顯示維持現行字級），上限 3 避免貼圖過大 */
+export const UX_TEXT_RASTER_MAX = 3;
+export function uxTextRaster(scale: number): number {
+    return Math.min(Math.max(scale, 1), UX_TEXT_RASTER_MAX);
+}
+
 /** 估算換行後的行數；每行留一個字的空間給標點避頭尾 */
 export function uxLineCount(text: string, size: number, width: number): number {
     const usable = Math.max(size, width - size * 0.6);

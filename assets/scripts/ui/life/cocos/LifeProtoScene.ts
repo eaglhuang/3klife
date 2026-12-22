@@ -86,6 +86,7 @@ import { SLOT_REAL_SECONDS, absoluteLifeSeason, seasonOfQuarter, slotOfSeq } fro
 import type { LifeData, LifeGeneralState, LifeSnapshot } from '../../../core/life/types';
 import { actorChatKey, pickHeadWithParents, type HeadPick } from '../LifeActorHead';
 import { pickFigureAt, spreadStreetPeople, STREET_FIGURE_FRAC, STREET_PASSERBY_READY, streetFigureHeight } from '../LifeStreetFigure';
+import { spreadLandscapeFigures } from '../LifeStreetSpread';
 import { streetFillIds, STREET_FILL_LANDSCAPE_TARGET, STREET_FILL_PORTRAIT_TARGET } from '../StreetVisitorPool';
 import { LifeVenueRosterRailView } from './LifeVenueRosterRailView';
 import { SceneRegistry } from '../SceneRegistry';
@@ -137,6 +138,8 @@ import { claimShopReward, settleShopPlay } from '../LifeShopGameSettle';
 import type { ShopSettlePorts, ShopSettleResult } from '../LifeShopGameSettle';
 import practiceSpotsJson from '../../../../resources/data/life-practice-hotspots.json';
 import { PRACTICE_GAME_IDS } from '../../../core/life/LifeSkillPracticeEngine';
+import { figureStoryPlan } from './LifeFigureStoryPlan';
+import { LifeTimeTint } from './LifeTimeTint';
 import type { PracticeGameId } from '../../../core/life/LifeSkillPracticeEngine';
 import type { Translate } from './LifePanelView';
 import { fitLabel, hexToColor, makeBox, makeLabel, newUiNode, placeBox, setBoxColor, onTapButton } from './LifeUiKit';
@@ -220,7 +223,7 @@ import { venueCommands } from '../LifeVenueCommand';
 import { syncCommandMarker } from './LifeCommandMarker';
 import { venueArtRect, type VenueSlotsFile } from '../LifeVenueSlots';
 import { FriendshipService, friendshipTierOf } from '../../../core/services/FriendshipService';
-import { createVenueFillCache, pickBackfill, VENUE_FILL_MIN, venueFillOnEnter, type VenueFillCandidate, type VenueFillInput } from '../LifeVenueFill';
+import { createVenueFillCache, isShopOpenAt, pickBackfill, VENUE_FILL_MIN, venueFillOnEnter, type VenueFillCandidate, type VenueFillInput } from '../LifeVenueFill';
 import { BloodlineGraph } from '../../../core/services/BloodlineGraph';
 import type { FriendshipActionAppliedPayload } from '../../../core/systems/FriendshipActionEngine';
 import { shopEntryOf, type ShopEntryFile } from '../LifeShopEntry';
@@ -427,11 +430,18 @@ export class LifeProtoScene extends Component {
     private slotSeq = 0;
     /** 大街補位名單（進街與換時段時重算，同一時段內不變） */
     private streetFillSet = new Set<string>();
+    /** 玩家在店內時段跨到打烊：等面板關了再回大街；倒數中則是先顯示「打烊了」 */
+    private closedPending = false;
+    private closedLeaveLeft = 0;
+    /** 橫式大街超過 6 位的人：不站出來，改列頭像欄 */
+    private streetOverflow = new Set<string>();
     private autoAcc = 0;
     private anim!: QAnimManager;
     private headPool!: ReturnType<typeof createQHeadPool>;
     private symbols!: QSymbolView;
     private lighting!: SceneLightingController;
+    /** 時段光線（傍晚淡橘、夜深藍）：蓋在底圖與小人之上、介面之下 */
+    private timeTint?: LifeTimeTint;
     private overlays!: OverlayLifecycle;
     private overlayLoader!: LayerOverlayLoader;
     private registry!: SceneRegistry;
@@ -452,6 +462,8 @@ export class LifeProtoScene extends Component {
     private panMoved = 0;
     private panLastX = 0;
     private swipeHint: Label | null = null;
+    private swipeHintBg: Node | null = null;
+    private swipeHintKey = '';
     private skyBox!: Node;
     private groundBox!: Node;
     /** 場景底圖（生活場景背景圖）；缺圖時隱藏，保留既有佔位色塊 */
@@ -512,7 +524,7 @@ export class LifeProtoScene extends Component {
     /** 補位派進各店的人（不含玩家拖的）；後備調人時只從這裡調 */
     private venueFillOwned: Record<string, string[]> = {};
     /** 練習熱區（場景內可點，依 sceneId 顯示；PROG-2-10555） */
-    private practiceSpots: { node: Node; label: Label; spot: PracticeSpot }[] = [];
+    private practiceSpots: { node: Node; label: Label; spot: PracticeSpot; hit: Node }[] = [];
     /** 目前場景切換到的 sceneId，決定哪些熱區可見 */
     private practiceSceneId = '';
     private walletHud: WalletHud | null = null;
@@ -628,6 +640,7 @@ export class LifeProtoScene extends Component {
             lightTargets,
             lifecycle: this.overlays,
         });
+        this.timeTint = new LifeTimeTint(this.worldNode, table);
 
         // 動畫管理器、Q 頭
         const budget = budgetJson as unknown as QAnimBudget;
@@ -683,6 +696,7 @@ export class LifeProtoScene extends Component {
         }
         this.refreshAvatarColumn();
         this.lighting.enter(this.quarter, slotOfSeq(this.slotSeq));
+        this.refreshTimeTint();
         this.applyGround();
         this.refreshStreetFill();
         this.applySnapshot(true);
@@ -827,6 +841,7 @@ export class LifeProtoScene extends Component {
 
     /** 點店面：切到該場景（有底圖就顯示底圖、有練習熱區就出現）；沒有內容給一句提示 */
     private onVenueTap(sceneId: string): void {
+        if (this.venueClosedNow(sceneId)) { this.showClosedLine(); return; }
         const r = this.service.switchTo(sceneId, { slot: slotOfSeq(this.slotSeq) - 1 });
         if (!r.ok) {
             this.sceneLineLabel.string = this.t('life.scene.underConstruction');
@@ -837,6 +852,51 @@ export class LifeProtoScene extends Component {
         }
         this.onSwitched(r);
         this.greetShopkeeper(sceneId);
+    }
+
+    /** 大街上的店這時段打烊（openSlots 沒有這一時段）；街道本身與沒有資料的場景不算 */
+    private venueClosedNow(sceneId: string): boolean {
+        if (sceneId === STREET_SCENE_ID || this.cfg.venues.indexOf(sceneId) < 0) return false;
+        if (!this.lifeData.scenes.scenes.some((s) => s.id === sceneId)) return false;
+        return !isShopOpenAt(this.lifeData, sceneId, slotOfSeq(this.slotSeq));
+    }
+
+    /** 打烊提示：沿用既有鍵 life.pickplace.closed，走場景提示列 */
+    private showClosedLine(): void {
+        this.sceneLineLabel.string = this.t('life.pickplace.closed');
+        this.sceneLineLabel.node.active = true;
+        this.sceneLineBg.active = true;
+        this.sceneLineLeft = 3;
+    }
+
+    /** 換時段後玩家還在店裡、店打烊：記下待回大街（不中斷任何面板） */
+    private checkClosedAfterSlot(): void {
+        if (this.practiceSceneId && this.venueClosedNow(this.practiceSceneId)) this.closedPending = true;
+    }
+
+    /** 打烊回大街：先等面板關完，顯示「打烊了」、倒數 1.5 秒，再回大街；倒數中又開面板就暫停回去 */
+    private tickClosedLeave(dt: number): void {
+        if (!this.closedPending && this.closedLeaveLeft <= 0) return;
+        // 等待期間玩家自己離開，或店又開門了：不用再趕
+        if (!this.practiceSceneId || !this.venueClosedNow(this.practiceSceneId)) { this.closedPending = false; this.closedLeaveLeft = 0; return; }
+        if (this.closedPending && !this.anyOverlayOpen()) {
+            this.closedPending = false;
+            this.showClosedLine();
+            this.closedLeaveLeft = 1.5;
+        }
+        if (this.closedLeaveLeft > 0) {
+            if (this.anyOverlayOpen()) { this.closedLeaveLeft = 0; this.closedPending = true; return; }
+            this.closedLeaveLeft -= dt;
+            if (this.closedLeaveLeft <= 0) { this.closedLeaveLeft = 0; this.enterScene(STREET_SCENE_ID); }
+        }
+    }
+
+    /** 有面板、對話、結親、劇情等疊層開著（開著時不把人趕回大街） */
+    private anyOverlayOpen(): boolean {
+        const panels = ['LifeFindPage', 'LifeWorksPanel', 'LifeCityMapPanel', 'LifeSkillPractice', 'ShopRoster', SHOP_PANEL, SHOP_GAME_PANEL,
+            'GroceryShopPanel', 'CookingShopPanel', 'FigureStory', HORSE_PANEL, STABLE_PANEL, MARKET_SELL_PANEL, LISTING_BOARD_PANEL, ENCOUNTER_PANEL];
+        return !!this.talk || !!this.marriagePage || !!this.streetChat || !!this.weddingGuest || !!this.streetEncounter?.busy
+            || !!this.social?.isPanelOpen() || panels.some((n) => this.node.getChildByName(n)?.active === true);
     }
 
     /** 進店：店主說一句（沒有店主的店不說）；同一店主不重複最近 3 句 */
@@ -914,9 +974,11 @@ export class LifeProtoScene extends Component {
             const label = makeLabel(node, 'Text', 22, new Color(255, 240, 190, 255));
             label.string = this.t(spot.labelKey);
             node.active = false;
+            // 觸控範圍另用透明子節點（至少 44 CSS px），木牌外觀不變
+            const hit = newUiNode('Hit', node);
             // 雜貨鋪熱區先開三分頁面板；做豆腐改在面板的「練手藝」分頁（PROG-2-11275）
-            node.on(Node.EventType.TOUCH_END, () => (spot.skillId === 'tofu' ? this.openGroceryShop(spot) : this.onPracticeSpot(spot)));
-            return { node, label, spot };
+            hit.on(Node.EventType.TOUCH_END, () => (spot.skillId === 'tofu' ? this.openGroceryShop(spot) : this.onPracticeSpot(spot)));
+            return { node, label, spot, hit };
         });
         this.refreshWalletHud();
         const sbox = newUiNode('LifeStats', this.node);
@@ -1309,14 +1371,17 @@ export class LifeProtoScene extends Component {
         const res = visit.markFound(hit.id);
         if (!res.newlyFound) {
             if (!visit.state.foundIds.includes(hit.id)) hud.showLine(this.t('life.street_first.not_target', name));
-            return;
+        } else {
+            const gender = this.candidateOf(hit.id)?.gender ?? 'm';
+            hud.showLine(this.t(streetLineKey('life.street_first.found', gender), name));
+            hud.refresh((id) => this.nameOf(id));
+            this.flashActor(hit);
+            saveStreetFirstVisit(visit);
+            // 完成只更新 hud 文字與獎勵入帳，不開畫面，所以不擋劇情頁
+            if (res.completed) this.onVisitCompleted(visit, hud);
         }
-        const gender = this.candidateOf(hit.id)?.gender ?? 'm';
-        hud.showLine(this.t(streetLineKey('life.street_first.found', gender), name));
-        hud.refresh((id) => this.nameOf(id));
-        this.flashActor(hit);
-        saveStreetFirstVisit(visit);
-        if (res.completed) this.onVisitCompleted(visit, hud);
+        // 找人階段一律開劇情頁（目標、非目標、已找過都一樣）
+        this.openTalk(hit);
     }
 
     private readonly chatTaps = new Map<string, number>();
@@ -1591,7 +1656,7 @@ export class LifeProtoScene extends Component {
     /** 按需載全身圖（每幀輕量檢查）：只有目前在大街上、有圖的人才載；離開大街就放掉自己那一份引用（店內共用同一張貼圖，靠引用計數） */
     private syncStreetFigures(): void {
         this.actors.forEach((a) => {
-            const want = a.sceneId === STREET_SCENE_ID && !!a.figure;
+            const want = a.sceneId === STREET_SCENE_ID && !!a.figure && !this.streetOverflow.has(a.id);
             if (want && !this.figureLoaded.has(a.id)) {
                 this.figureLoaded.add(a.id);
                 this.applyActorFigure(a);
@@ -1641,7 +1706,17 @@ export class LifeProtoScene extends Component {
 
     /** 玩家大街的散開站位（只排站得出來的人）；原型街回空物件，沿用各店門前的站位 */
     private streetSpots(people: readonly { id: string; sceneId: string; shown: boolean }[]): ReturnType<typeof spreadStreetPeople> {
-        return this.streetBandOn ? spreadStreetPeople(people.filter((p) => p.shown), this.layout, this.h) : {};
+        this.streetOverflow = new Set<string>();
+        if (!this.streetBandOn) return {};
+        // 橫式只排「站在大街上」的人；店裡的人不佔格（否則街上的人會擠在左邊）
+        if (!this.layout.portrait) {
+            const onStreet = people.filter((p) => p.shown && p.sceneId === STREET_SCENE_ID).map((p) => p.id);
+            const spots = spreadLandscapeFigures(onStreet, this.w, this.h);
+            // 排不下的（超過上限）不站出來，改列頭像欄
+            onStreet.forEach((id) => { if (!spots[id]) this.streetOverflow.add(id); });
+            return spots;
+        }
+        return spreadStreetPeople(people.filter((p) => p.shown), this.layout, this.h);
     }
 
     /** 帶路家臣優先挑站得出來（有全身圖）的；一位都沒有就照原名單 */
@@ -1655,7 +1730,7 @@ export class LifeProtoScene extends Component {
         if (!this.opts.visit) return;
         const inShop = this.isShopInterior();
         if (!inShop && !this.isPlayerStreet()) { this.avatarColumn?.hide(); return; }
-        const list = this.actors.filter((a) => (inShop ? a.sceneId === this.practiceSceneId && !this.figureShown.has(a.id) : !a.figure));
+        const list = this.actors.filter((a) => (inShop ? a.sceneId === this.practiceSceneId && !this.figureShown.has(a.id) : !a.figure || this.streetOverflow.has(a.id)));
         if (!this.avatarColumn) {
             // 排在街景之上、其他面板與按鈕之下
             const host = newUiNode('RosterRailHost', this.node);
@@ -2096,7 +2171,7 @@ export class LifeProtoScene extends Component {
         }
         out.push(...(this.signs?.signRects() ?? []));
         // 這些掛在畫面上、不跟著街滑動，換算成街的座標
-        for (const n of [this.btnCityMap, this.btnFind, this.btnWorks, this.sceneLineBg, this.swipeHint?.node]) {
+        for (const n of [this.btnCityMap, this.btnFind, this.btnWorks, this.sceneLineBg, this.swipeHintBg]) {
             if (!n?.active) continue;
             const s = n.getComponent(UITransform)!.contentSize;
             out.push({ x: n.position.x - this.panX, y: n.position.y, w: s.width, h: s.height });
@@ -2108,6 +2183,7 @@ export class LifeProtoScene extends Component {
         this.quarter++;
         this.slotSeq = slotOfSeq(this.slotSeq) - 1; // 換季時段序號歸零，但保留目前時段讓畫面不跳
         this.lighting.setQuarter(this.quarter);
+        this.refreshTimeTint();
         this.backfillPasserby();
         this.applyGround();
         this.recompute(true, true);
@@ -2121,10 +2197,13 @@ export class LifeProtoScene extends Component {
         this.planSocialSlot();
         this.refreshStreetFill();
         if (!seasonChanged) this.lighting.setSlot(slotOfSeq(this.slotSeq), manual);
+        this.refreshTimeTint();
         this.autoAcc = 0;
         this.backfillPasserby();
         this.applySnapshot(false);
         this.fillVenueOnEnter(); // 玩家還在店裡時換時段：上一批補位的指令已到期，重新補，店裡才不會突然沒人
+        // 玩家在店裡、這時段打烊：等面板關了再回大街（不中斷練習、劇情、對話、結親）
+        this.checkClosedAfterSlot();
         this.refreshVenueFigures();
         this.refreshAvatarColumn();
         this.syncClockUi();
@@ -2185,6 +2264,8 @@ export class LifeProtoScene extends Component {
     private fillVenueOnEnter(): void {
         const sid = this.practiceSceneId;
         if (!sid || sid === STREET_SCENE_ID || !this.isShopInterior()) return;
+        // 打烊就不補人（也不從別家後備調人進來）
+        if (!isShopOpenAt(this.lifeData, sid, slotOfSeq(this.slotSeq))) return;
         const key = `${this.absSeason()}|${this.slotSeq}`;
         if (this.venueFillKey !== key) {
             this.venueFillKey = key;
@@ -2243,6 +2324,41 @@ export class LifeProtoScene extends Component {
         this.applySnapshot(false);
     }
 
+    /**
+     * 練習熱區：座標是底圖的 0～1 比例。店內直式底圖等比放大、左右裁掉，所以要用 venueArtRect 的矩形換算（否則偏離物件）。
+     * 字不縮：字級至少 24 畫布單位且至少 12 CSS px（CSS px＝短邊／390）；木牌放不下字就加寬，觸控範圍至少 44 CSS px；不出畫面。
+     */
+    private layoutPracticeSpots(ww: number, h: number): void {
+        const rect = this.isShopInterior()
+            ? venueArtRect(venueSlotsJson as unknown as VenueSlotsFile, this.practiceSceneId, this.w, this.h)
+            : { x: -ww / 2, y: -h / 2, w: ww, h, viewW: this.w };
+        const css = Math.min(this.w, this.h) / 390;
+        const fontPx = Math.max(24, Math.ceil(12 * css));
+        const pad = fontPx * 0.6;
+        const hitMin = 44 * css;
+        for (const ps of this.practiceSpots) {
+            const sx = rect.x + ps.spot.x * rect.w;
+            const sy = rect.y + ps.spot.y * rect.h;
+            const sw = ps.spot.w * rect.w;
+            const sh = ps.spot.h * rect.h;
+            const text = ps.label.string;
+            const textW = fontPx * Array.from(text).length + pad * 2;
+            const boxW = Math.min(this.w, Math.max(sw, textW));
+            const boxH = Math.max(sh, fontPx * 2.2);
+            const cx = Math.min(this.w / 2 - boxW / 2, Math.max(-this.w / 2 + boxW / 2, sx + sw / 2));
+            const bx = cx - boxW / 2;
+            const by = sy + sh / 2 - boxH / 2;
+            placeBox(ps.node, bx, by, boxW, boxH);
+            ps.label.fontSize = fontPx;
+            ps.label.lineHeight = Math.ceil(fontPx * 1.25);
+            ps.label.overflow = Label.Overflow.NONE;
+            fitLabel(ps.label, boxW, boxH, 0);
+            const hitW = Math.max(boxW, hitMin);
+            const hitH = Math.max(boxH, hitMin);
+            placeBox(ps.hit, (boxW - hitW) / 2, (boxH - hitH) / 2, hitW, hitH);
+        }
+    }
+
     /** 擺底圖：店內直式等比放大、左右裁掉（不拉長），小人層用同一個矩形；大街鋪滿整條街 */
     private placeSceneArt(): VenueFigureRect {
         const ww = this.worldW;
@@ -2287,13 +2403,26 @@ export class LifeProtoScene extends Component {
         if (a) this.openFigureStory(a, this.practiceSceneId, this.nextChatLine(a));
     }
 
+    /** 依目前季度與時段更新時段光線（大街與店內共用；轉向後 relayout 會再呼叫） */
+    private refreshTimeTint(): void {
+        this.timeTint?.apply(seasonOfQuarter(this.quarter) as LightingSeason, slotOfSeq(this.slotSeq));
+    }
+
+    /** 店內小人劇情頁的練習熱區：該店第一個可開練習的熱區（不含豆腐、烹飪類入口——煮菜入口刻意關閉）；沒有回 null */
+    private figureStorySpot(venueId: string): PracticeSpot | null {
+        for (const { spot } of this.practiceSpots) {
+            if (spot.sceneId !== venueId || spot.skillId === 'tofu' || spot.skillId.startsWith('cooking')) continue;
+            if (PRACTICE_GAME_IDS.includes(spot.game)) return spot;
+        }
+        return null;
+    }
+
     private openFigureStory(a: Actor, venueId: string, line: string): void {
         this.node.getChildByName('FigureStory')?.destroy();
         const canDo = this.venueChoiceButtons(a, venueId).length > 0;
-        const actions = [
-            ...(canDo ? [this.tr('life.figure.do', '做事')] : []),
-            this.tr('life.figure.talk', '搭話'),
-        ];
+        const spot = canDo ? null : this.figureStorySpot(venueId);
+        const plan = figureStoryPlan(canDo, spot ? this.t(spot.labelKey) : null, this.tr('life.figure.do', '做事'), this.tr('life.figure.talk', '搭話'));
+        const actions = plan.labels;
         const inShop = this.actors.filter((x) => x.sceneId === venueId);
         const view: FigureStoryView = {
             bg: `life/scenes/${venueId}`,
@@ -2314,8 +2443,9 @@ export class LifeProtoScene extends Component {
             }
             if (action === 'leave') return;
             const idx = Number(action.replace('action:', ''));
-            const doIdx = canDo ? 0 : -1;
-            if (idx === doIdx) this.openVenueChoice(a, venueId);
+            const kind = plan.kinds[idx];
+            if (kind === 'do') this.openVenueChoice(a, venueId);
+            else if (kind === 'practice' && spot) this.onPracticeSpot(spot);
             else this.openFigureStory(a, venueId, this.nextChatLine(a));
         });
         page.show();
@@ -2381,6 +2511,8 @@ export class LifeProtoScene extends Component {
         this.worldNode.setPosition(this.panX, 0, 0);
         this.placeSceneArt();
         placeBox(this.skyBox, -ww / 2, -h / 2, ww, h);
+        this.timeTint?.setSize(ww, h);
+        this.refreshTimeTint();
         placeBox(this.groundBox, L.ground.x, L.ground.y, L.ground.w, L.ground.h);
         this.civilians?.place(L.ground);
         this.passerbyTalk?.hideAll();
@@ -2429,12 +2561,7 @@ export class LifeProtoScene extends Component {
         this.sceneLineLabel.node.getComponent(UITransform)!.setAnchorPoint(0.5, 0.5);
         this.sceneLineLabel.node.setPosition(0, lineY, 0);
         if (this.fadeBox) placeBox(this.fadeBox, -w / 2, -h / 2, w, h);
-        for (const ps of this.practiceSpots) {
-            const sx = -ww / 2 + ps.spot.x * ww;
-            const sy = -h / 2 + ps.spot.y * h;
-            placeBox(ps.node, sx, sy, ps.spot.w * ww, ps.spot.h * h);
-            fitLabel(ps.label, ps.spot.w * ww, ps.spot.h * h, 4);
-        }
+        this.layoutPracticeSpots(ww, h);
         this.hud?.layout(w, h);
         this.firstHint?.layout(w, h);
         this.social?.layout(w, h);
@@ -2506,14 +2633,42 @@ export class LifeProtoScene extends Component {
     private refreshSwipeHint(): void {
         const cfg = (buildingSignsJson as unknown as BuildingSignConfig).storefronts;
         const n = this.isStreetPortrait() ? shopsOffRight((cfg.portraitSigns ?? []).map((e) => e.x), this.worldW, this.w, this.panX) : 0;
-        if (!n) { if (this.swipeHint) this.swipeHint.node.active = false; return; }
-        if (!this.swipeHint) {
-            this.swipeHint = makeLabel(this.node, 'SwipeHint', 30, new Color(255, 244, 214, 255), 'right');
+        // 疊層（店門確認、劇情、說話、練習等）開著時隱藏
+        if (!n || this.anyOverlayOpen()) {
+            if (this.swipeHint) this.swipeHint.node.active = false;
+            if (this.swipeHintBg) this.swipeHintBg.active = false;
+            return;
+        }
+        // 每幀都會進來：家數、尺寸、文字沒變就只把它顯示出來
+        const text = this.tOrZh('life.street.swipe_more', '往右滑還有 {0} 家 ›').replace('{0}', String(n));
+        const key = `${text}|${this.w}|${this.h}`;
+        if (key === this.swipeHintKey && this.swipeHint && this.swipeHintBg) {
+            this.swipeHintBg.active = true;
+            this.swipeHint.node.active = true;
+            return;
+        }
+        this.swipeHintKey = key;
+        if (!this.swipeHint || !this.swipeHintBg) {
+            this.swipeHintBg = makeBox(this.node, 'SwipeHintBg', new Color(0, 0, 0, 150));
+            this.swipeHint = makeLabel(this.swipeHintBg, 'SwipeHint', 30, new Color(255, 244, 214, 255), 'center');
             outlineLabel(this.swipeHint);
         }
+        const css = Math.min(this.w, this.h) / 390;
+        const fontPx = Math.max(14, Math.ceil(14 * css));
+        this.swipeHint.fontSize = fontPx;
+        this.swipeHint.lineHeight = Math.ceil(fontPx * 1.25);
+        this.swipeHint.overflow = Label.Overflow.NONE;
+        this.swipeHint.string = text;
+        const pad = fontPx * 0.6;
+        const bgW = Math.min(this.w * 0.9, fontPx * Array.from(text).length + pad * 2);
+        const bgH = fontPx * 2;
+        // 右緣、上半部（招牌列與頭像欄之下），不攔觸控
+        const bgX = this.w / 2 - bgW - this.w * 0.02;
+        const bgY = this.h / 2 - this.h * 0.3 - bgH / 2;
+        placeBox(this.swipeHintBg, bgX, bgY, bgW, bgH);
+        this.swipeHintBg.active = true;
         this.swipeHint.node.active = true;
-        this.swipeHint.string = this.tOrZh('life.street.swipe_more', '往右滑還有 {0} 家 ›').replace('{0}', String(n));
-        placeBox(this.swipeHint.node, this.w / 2 - this.w * 0.64, -this.h / 2 + this.h * 0.5, this.w * 0.62, this.h * 0.035);
+        fitLabel(this.swipeHint, bgW, bgH, 0);
     }
 
     /** 開發旗標用（LifeDevOpen）：直接打開街上的面板；回傳是否已開 */
@@ -2639,6 +2794,8 @@ export class LifeProtoScene extends Component {
     private onBuildingTap(venueId: string): void {
         if (this.grab.phase !== 'idle' && this.grab.phase !== 'pressing') return; // 抓著時點建築＝丟下，不進店（丟下由 onStreetTap 處理）
         if (this.panMoved > PAN_TAP_SLOP) return;
+        // 打烊的店：在店門確認頁之前就擋下（不進店、不開確認頁）
+        if (this.venueClosedNow(venueId)) { this.showClosedLine(); return; }
         if (this.node.getChildByName(SHOP_PANEL) || this.node.getChildByName('LifeSkillPractice')) return;
         if (this.node.getChildByName(SHOP_GAME_PANEL)) return;
         // 進店前先看店裡有誰（開關關著就直接進原本的店面選單）；「進去」再回到這裡走原流程
@@ -2930,6 +3087,7 @@ export class LifeProtoScene extends Component {
 
     /** 切進指定場景（與地圖面板同一條切換路徑） */
     private enterScene(sceneId: string): void {
+        if (this.venueClosedNow(sceneId)) { this.showClosedLine(); return; }
         this.closeTalk();
         const r = this.service.switchTo(sceneId, { slot: slotOfSeq(this.slotSeq) - 1 });
         if (r.ok) this.onSwitched(r);
@@ -3136,6 +3294,7 @@ export class LifeProtoScene extends Component {
     }
 
     private refreshPracticeSpots(): void {
+        this.layoutPracticeSpots(this.worldW, this.h); // 每家店的底圖對位不同，換店要重算
         // 玩家的大街不擺練習方塊（出城逛逛 UX：練習在店內做）
         const hideOnStreet = !!this.opts.visit && this.practiceSceneId === STREET_SCENE_ID;
         for (const ps of this.practiceSpots) {
@@ -3191,6 +3350,7 @@ export class LifeProtoScene extends Component {
         }
         if (!this.built) return;
         dt = Math.min(dt, 0.1);
+        this.tickClosedLeave(dt);
         this.social?.tick(dt);
         const ui = this.node.getComponent(UITransform)!;
         const cs = ui.contentSize;
@@ -3221,6 +3381,7 @@ export class LifeProtoScene extends Component {
         this.anim.update(dt);
         this.symbols.tick(dt);
         this.lighting.update(dt);
+        this.refreshSwipeHint();
         this.updateOverlays(dt);
 
         this.sortAcc += dt;
@@ -3367,6 +3528,7 @@ export class LifeProtoScene extends Component {
             this.applyGround();
         }
         this.slotSeq = slot - 1;
+        this.refreshTimeTint();
         this.recompute(true, false);
     }
 

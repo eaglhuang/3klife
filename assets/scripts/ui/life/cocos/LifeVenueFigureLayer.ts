@@ -5,14 +5,15 @@
  *  - 沒有 Q 版圖的人不畫（呼叫端沿用現況小圓點頭像），所以缺圖不會壞畫面。
  *  - 點小人回呼 onTap(id)；觸控要 TOUCH_START 與 TOUCH_END 都接，否則點擊會穿到底下的場景。
  *  - 每人一組節點：腳下影子＋身體（輕微呼吸，腳底不動）；泡泡另放最上層，不會被近處的人蓋住。
- *  - 店裡有設泡泡（life-venue-slots.json 的 bubbles）時，由最先分到站位的人隔幾秒冒一次；say() 可讓指定的人說話。
+ *  - 店裡有設泡泡（life-venue-slots.json 的 bubbles）時，由實際畫出的人中最遠的那位（y 最小）隔幾秒冒一次；say() 可讓指定的人說話。
+ *  - 圖載入後水平夾在可見畫面內（左右各留 3%），影子與泡泡跟著新位置。
  *  - 節點每次 show 重建，hide 時釋放貼圖引用；show 以 token 擋掉過時的非同步載入。
  */
 import { Color, Graphics, Node, resources, Sprite, SpriteFrame, Texture2D, Tween, tween, Vec3 } from 'cc';
 import { fitLabel, hexToColor, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
 import bodyScaleJson from '../../../../resources/data/life-chibi-body-scale.json';
 import { chibiBodyFit, type ChibiBodyFile } from '../LifeChibiBodyScale';
-import { placeVenueFigures, type VenueArtRect, type VenueSlotsFile } from '../LifeVenueSlots';
+import { placeVenueFigures, venueFigureClampLeft, type VenueArtRect, type VenueSlotsFile } from '../LifeVenueSlots';
 
 /** 呼吸：半個週期的秒數與身高伸縮幅度 */
 const BREATH_HALF_SEC = 1.3;
@@ -63,9 +64,11 @@ export class LifeVenueFigureLayer {
         if (placed.length === 0) return [];
         const token = ++this.token;
         this.root.active = true;
-        this.viewHalfW = (rect.viewW ?? rect.w) / 2;
+        const viewW = rect.viewW ?? rect.w;
+        this.viewHalfW = viewW / 2;
         const bubble = slots.bubbles?.[venueId];
-        const speaker = bySortKey.get(entries.map((e) => e.sortKey).sort()[0])?.id;
+        // placed 依 y 由小到大，第一位就是實際畫出的人中最遠的那位（只有一人就是他）
+        const speaker = bySortKey.get(placed[0].id)?.id;
         // 先建：貼圖已快取時載入回呼可能立刻執行；下面每人依序插到它前面，所以泡泡永遠在最上層
         this.bubbleRoot = newUiNode('Bubbles', this.root);
         const shown: string[] = [];
@@ -93,9 +96,11 @@ export class LifeVenueFigureLayer {
                 node.getComponent(Sprite)!.spriteFrame = f;
                 const aspect = tex.width > 0 && tex.height > 0 ? tex.width / tex.height : 0.5;
                 const fw = fh * aspect;
-                // 腳底與身體中線對齊站位點（節點原點在左下，所以只伸縮高度時腳不會動）
-                placeBox(node, cx - fw * fit.centerX, footY - fh * fit.footDrop, fw, fh);
-                shadow.setPosition(cx, footY, 0);
+                // 腳底與身體中線對齊站位點（節點原點在左下，所以只伸縮高度時腳不會動）；整張圖（含兵器）水平夾在可見畫面內
+                const left = venueFigureClampLeft(cx - fw * fit.centerX, fw, viewW);
+                const figX = left + fw * fit.centerX;
+                placeBox(node, left, footY - fh * fit.footDrop, fw, fh);
+                shadow.setPosition(figX, footY, 0);
                 const shadowR = p.heightFrac * rect.h * 0.2; // 依身高，不依圖寬：長兵器不會把影子撐大
                 const g = shadow.addComponent(Graphics);
                 g.fillColor = SHADOW;
@@ -104,7 +109,7 @@ export class LifeVenueFigureLayer {
                 group.active = true;
                 this.bodies.push(node);
                 this.breathe(node, p.order * 0.35);
-                this.figures.set(e.id, { cx, headY: footY + fh * (1 - fit.footDrop), unit: rect.h });
+                this.figures.set(e.id, { cx: figX, headY: footY + fh * (1 - fit.footDrop), unit: rect.h });
                 if (bubble && e.id === speaker) this.chatter(e.id, tr ? tr(bubble.key, bubble.zh) : bubble.zh, token);
             });
         }

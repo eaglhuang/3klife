@@ -87,10 +87,14 @@ export function figureStoryScreen(width: number, height: number, view: FigureSto
     const lineSize = p ? 17 : 34;
     const nButtons = view.actions.length + 1;
     const stackH = p ? nButtons * btnH + (nButtons - 1) * btnGap : btnH;
-    // 直式對話框最少要放得下兩行台詞；放不下就往上長高
-    const needH = tagH / 2 + 10 + Math.ceil(2 * lineSize * UX_LINE) + 6 + stackH + 12;
     const boxBottom = bottom - 14;
-    const boxTop = p ? Math.min(y + Math.floor(h / 2), boxBottom - needH) : boxBottom - 330;
+    // 直式對話框：高度貼合內容（台詞按實際行數算，最多占畫面高 30%），至少占畫面高 28%，
+    // 且至少放得下兩行最小字（與下方檢查一致）；頭像列與名牌跟著對話框上緣走，框變高時頭像一起往下，不留空。
+    const needMin = tagH / 2 + 10 + Math.ceil(2 * min * UX_LINE) + 6 + stackH + 12;
+    const boxMin = p ? Math.max(Math.ceil(f.h * 0.28), needMin) : 0;
+    const lineFit0 = p ? uxFitText(view.line, w - 24 - pad * 2, Math.round(f.h * 0.3), lineSize, min) : null;
+    const needH = p ? tagH / 2 + 10 + lineFit0!.height + 6 + stackH + 12 : 0;
+    const boxTop = p ? boxBottom - Math.max(boxMin, needH) : boxBottom - 330;
     const box: UxRect = p
         ? { x: x + 12, y: boxTop, w: w - 24, h: boxBottom - boxTop }
         : { x: x + 12 + speakerW + 20, y: boxTop, w: w - 24 - speakerW - 20, h: 330 };
