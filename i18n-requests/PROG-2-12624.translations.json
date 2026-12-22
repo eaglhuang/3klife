@@ -1,0 +1,21 @@
+{
+  "task": "PROG-2-12624",
+  "note": "Translator-ready zh-CN/en/ja texts for the requests in PROG-2-12624.json. Keys must match requests; zhTW stays in the request file.",
+  "translations": {
+    "en": {
+      "ui.academy.flow.canteen.short": "Canteen",
+      "ui.academy.flow.canteen.effect_energy": "Energy +{0}",
+      "ui.academy.flow.canteen.effect_mood": "Mood +{0}"
+    },
+    "ja": {
+      "ui.academy.flow.canteen.short": "食堂",
+      "ui.academy.flow.canteen.effect_energy": "体力 +{0}",
+      "ui.academy.flow.canteen.effect_mood": "気分 +{0}"
+    },
+    "zh-CN": {
+      "ui.academy.flow.canteen.short": "食堂",
+      "ui.academy.flow.canteen.effect_energy": "精力 +{0}",
+      "ui.academy.flow.canteen.effect_mood": "心情 +{0}"
+    }
+  }
+}

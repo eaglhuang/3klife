@@ -296,6 +296,10 @@ export const ACADEMY_FLOW_PENDING_ZH_TW: Readonly<Record<string, string>> = {
     'ui.academy.flow.shop.quick_tier.SHARP': '敏學',
     'ui.academy.flow.enroll.legacy_hint': '師承提示：{0}（Lv1）',
     // 直屏修業頁：外出／食堂／夏訓／學識帳本入口與商店回饋（翻譯管理員收錄前先走中文）
+    // 食堂入口鈕拆兩行：第一行「食堂」，第二行菜名＋效果（直屏／橫屏都不截字）
+    'ui.academy.flow.canteen.short': '食堂',
+    'ui.academy.flow.canteen.effect_energy': '精力 +{0}',
+    'ui.academy.flow.canteen.effect_mood': '心情 +{0}',
     'ui.academy.flow.sess.ledger_turn_row': '第 {0} 回合・{1}・{2} {3}（餘 {4}）',
     'ui.academy.flow.shop.bought': '學會了：{0}（花 {1} 點）',
     'ui.academy.flow.shop.upgraded': '學堂升到 {0} 級（花 {1} 點）',
@@ -813,6 +817,11 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
             ? t('canteen.eaten', academyTextOf(lookup, dish.nameKey))
             : t(dish.effect.stat === 'energy' ? 'canteen.offer_energy' : 'canteen.offer_mood', academyTextOf(lookup, dish.nameKey), dish.effect.amount);
         enabled.btnAcCanteen = idle && !eaten;
+        // 新修業頁入口鈕分段資料：標題、菜名、效果各自一欄（吃過後第二行改「已用餐：菜名」，沒有效果欄）
+        const dishName = academyTextOf(lookup, dish.nameKey);
+        texts.acCanteenShort = t('canteen.short');
+        texts.acCanteenName = eaten ? t('canteen.eaten', dishName) : dishName;
+        texts.acCanteenEffect = eaten ? '' : t(dish.effect.stat === 'energy' ? 'canteen.effect_energy' : 'canteen.effect_mood', dish.effect.amount);
     }
     actives.btnAcCanteen = dish !== null;
     // 學識點帳本：入口鈕常駐，面板由 ledgerOpen 控制

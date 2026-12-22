@@ -12,8 +12,8 @@ import type { AcademyFlowViewState } from './AcademyFlowView';
 import { KNOWLEDGE_SHOP_ROW_SLOTS } from './AcademyKnowledgeShopView';
 import type { StageModel } from './AcademyStageView';
 import type {
-    AcademySessionExtra, SessionCourseInput, SessionEntryButton, SessionMenuInput, SessionMenuRow, SessionPanelButton,
-    SessionPanelInput, SessionShopInput, SessionShopRow,
+    AcademySessionExtra, SessionCourseInput, SessionDelta, SessionEntryButton, SessionGoalLine, SessionMenuInput, SessionMenuRow,
+    SessionMood, SessionPanelButton, SessionPanelInput, SessionShopInput, SessionShopRow,
 } from '../coreux/AcademySessionPageModel';
 import { ACADEMY_OUTING_MENU_SLOTS } from './AcademyOutingMenuView';
 import { ACADEMY_SUMMER_CAMP_SELECT_SLOTS } from './AcademySummerCampSelectView';
@@ -28,6 +28,8 @@ export interface AcademySessionExtraInput {
     /** 舞台模型（課程卡的預估、羈絆、友情訓練）；沒有就不列課程 */
     stage: StageModel | null;
     mode: 'idle' | 'settling' | 'interrupt' | 'graduated';
+    /** 剛訓練完（結算確認前）各維實際增加量；平常不給或空陣列 */
+    trainDeltas?: readonly { stat: AcademyStatKey; amount: number }[];
 }
 
 function textOf(view: AcademyFlowViewState, id: string): string {
@@ -46,6 +48,13 @@ function courseOf(stat: AcademyStatKey, input: AcademySessionExtraInput): Sessio
         action: `course:${stat}`,
         label: textOf(view, `acStat_${stat}`),
         detail,
+        // 圖示＋放大數字的排法用資料（數值、預估成長、失敗率、教官加成各自一欄），不從譯文切字
+        stat,
+        statShort: stage?.stats.find((x) => x.stat === stat)?.shortLabel ?? '',
+        value: stage?.stats.find((x) => x.stat === stat)?.value ?? 0,
+        gain: c?.gainText ?? '',
+        fail: c?.failText ?? '',
+        bonus: c?.bonusText ?? '',
         sub,
         mentors: shown.map((m) => ({ id: m.id, name: m.name, bond: m.bond })),
         rainbow: !!c?.rainbow,
@@ -182,6 +191,19 @@ function summerMenuOf(view: AcademyFlowViewState): SessionMenuInput {
     };
 }
 
+/**
+ * 食堂入口鈕：第一行只寫「食堂」，第二行放菜名與效果（欄位各自一份資料，由 AcademyFlowView 備好）。
+ * 舊畫面資料沒有分段欄位時退回整句（acCanteenLabel）。
+ */
+function canteenEntryOf(view: AcademyFlowViewState): SessionEntryButton {
+    const short = textOf(view, 'acCanteenShort');
+    const name = textOf(view, 'acCanteenName');
+    const effect = textOf(view, 'acCanteenEffect');
+    const base = { action: 'canteen', enabled: view.enabled.btnAcCanteen === true, visible: view.actives.btnAcCanteen === true };
+    if (short === '' || name === '') return { ...base, label: textOf(view, 'acCanteenLabel'), sub: '' };
+    return { ...base, label: short, sub: [name, effect].filter(Boolean).join('　'), subName: name, subEffect: effect };
+}
+
 /** 入口鈕：外出、食堂、夏訓（窗口內或進行中才有）、學識帳本 */
 function entriesOf(view: AcademyFlowViewState): SessionEntryButton[] {
     const a = view.actives;
@@ -190,13 +212,34 @@ function entriesOf(view: AcademyFlowViewState): SessionEntryButton[] {
     const summerStatus = textOf(view, 'acSummerStatus');
     return [
         { action: 'outing', label: textOf(view, 'acOutingLabel'), sub: '', enabled: e.btnAcOuting === true, visible: a.btnAcOuting === true },
-        { action: 'canteen', label: textOf(view, 'acCanteenLabel'), sub: '', enabled: e.btnAcCanteen === true, visible: a.btnAcCanteen === true },
+        canteenEntryOf(view),
         {
             action: 'summer', label: summerOn ? textOf(view, 'acSummerLabel') : summerStatus, sub: '',
             enabled: e.btnAcSummerCamp === true, visible: summerOn || summerStatus !== '',
         },
         { action: 'ledger', label: textOf(view, 'acLedgerLabel'), sub: '', enabled: e.btnAcLedger === true, visible: a.btnAcLedger === true },
     ];
+}
+
+/** 目前心情：心情檔代號與缺圖時的文字（版面只有四檔，極低歸入低落） */
+function moodOf(view: AcademyFlowViewState, stage: StageModel | null): SessionMood | null {
+    if (!stage) return null;
+    const id = stage.moodId === 'VERY_LOW' ? 'LOW' : stage.moodId;
+    return { id, label: textOf(view, `acMoodChip_${id}`) };
+}
+
+/** 目標與倒數各自一行；沒有資料（已過期的倒數、沒有夏訓）就不產生，不佔位 */
+function goalLinesOf(stage: StageModel | null): SessionGoalLine[] {
+    if (!stage) return [];
+    const lines: SessionGoalLine[] = [];
+    const goal = [stage.goal.title, stage.goal.left].filter(Boolean).join('　');
+    if (goal) lines.push({ kind: 'goal', text: goal });
+    if (stage.summerLeft) lines.push({ kind: 'summer', text: stage.summerLeft });
+    return lines;
+}
+
+function deltasOf(deltas: readonly { stat: AcademyStatKey; amount: number }[]): SessionDelta[] {
+    return deltas.filter((d) => d.amount > 0).map((d) => ({ stat: d.stat, text: `+${d.amount}` }));
 }
 
 export function academySessionExtraOf(input: AcademySessionExtraInput): AcademySessionExtra {
@@ -215,6 +258,10 @@ export function academySessionExtraOf(input: AcademySessionExtraInput): AcademyS
             visible: view.actives.btnAcShop === true,
         },
         entries: entriesOf(view),
+        mood: moodOf(view, stage),
+        goalLines: goalLinesOf(stage),
+        portraitId: stage?.childId ?? '',
+        trainDeltas: deltasOf(input.trainDeltas ?? []),
         menu: view.actives.acLedgerBox ? ledgerMenuOf(view)
             : view.actives.acOutingMenuRoot ? outingMenuOf(view)
                 : view.actives.acSummerSelectRoot ? summerMenuOf(view) : null,
