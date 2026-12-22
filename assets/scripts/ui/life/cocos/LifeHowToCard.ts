@@ -5,8 +5,9 @@
  *  - makeHelpButton：右上小「？」鈕，點了呼叫 onTap（呼叫端再 open 重看）。
  *  - 節點全用 newUiNode（UI_2D 層）；根節點原點在畫面中央，所以以 -w/2,-h/2 放置。
  */
-import { Color, Node } from 'cc';
+import { Color, Node, UITransform } from 'cc';
 import { fitLabel, hexToColor, makeBox, makeLabel, newUiNode, onTapButton, placeBox } from './LifeUiKit';
+import { uxFitText } from '../../coreux/UxDraw';
 
 export const HOWTO_CARD_NODE = 'LifeHowToCard';
 
@@ -34,6 +35,24 @@ export interface HowToCardOpts {
 
 export function openHowToCard(parent: Node, w: number, h: number, opts: HowToCardOpts): Node {
     parent.getChildByName(HOWTO_CARD_NODE)?.destroy();
+    let cur = buildHowToCard(parent, w, h, opts);
+    let W = w;
+    let H = h;
+    // 卡片開著時轉向：依父節點新尺寸重建（卡片只有文字，重建不影響局面，也不呼叫 onClose）
+    const onResize = (): void => {
+        if (!cur.isValid) { parent.off(Node.EventType.SIZE_CHANGED, onResize); return; }
+        const pui = parent.getComponent(UITransform);
+        if (!pui || (pui.width === W && pui.height === H)) return;
+        W = pui.width;
+        H = pui.height;
+        cur.destroy();
+        cur = buildHowToCard(parent, W, H, opts);
+    };
+    parent.on(Node.EventType.SIZE_CHANGED, onResize);
+    return cur;
+}
+
+function buildHowToCard(parent: Node, w: number, h: number, opts: HowToCardOpts): Node {
     const root = newUiNode(HOWTO_CARD_NODE, parent);
     placeBox(root, opts.centered === false ? 0 : -w / 2, opts.centered === false ? 0 : -h / 2, w, h);
     const dim = makeBox(root, 'Dim', new Color(0, 0, 0, 170));
@@ -50,13 +69,22 @@ export function openHowToCard(parent: Node, w: number, h: number, opts: HowToCar
     placeBox(card, (w - cw) / 2, (h - ch) / 2, cw, ch);
     onTapButton(card, () => undefined); // 點卡片本體不關
     const [title, ...body] = opts.lines;
+    // 字級：不小於 12 CSS px（CSS px = 畫布短邊 ÷ 390）；放不下就縮字，不出框
+    const unit = Math.max(1, Math.min(w, h)) / 390;
+    const minFont = 12 * unit;
     const titleLb = makeLabel(card, 'Title', 36, hexToColor('7A4A1E'), 'center');
     titleLb.string = title ?? '';
+    const titleFit = uxFitText(titleLb.string, cw - 32, 56, Math.max(36, minFont), minFont);
+    titleLb.fontSize = Math.round(titleFit.size);
+    titleLb.lineHeight = Math.round(titleFit.size * 1.2);
     fitLabel(titleLb, cw, 56, 16);
     titleLb.node.setPosition(16, ch - 68, 0); // fitLabel 會把位置歸零，位置要最後設
     const bodyLb = makeLabel(card, 'Body', 28, hexToColor('3C2814'), 'left');
     bodyLb.enableWrapText = true;
     bodyLb.string = body.join('\n\n');
+    const bodyFit = uxFitText(bodyLb.string, cw - 48, ch - 170, Math.max(28, minFont), minFont);
+    bodyLb.fontSize = Math.round(bodyFit.size);
+    bodyLb.lineHeight = Math.round(bodyFit.size * 1.45);
     fitLabel(bodyLb, cw, ch - 170, 24);
     bodyLb.node.setPosition(24, 90, 0);
     const ok = makeBox(card, 'Ok', hexToColor('B8412C'));
@@ -64,6 +92,7 @@ export function openHowToCard(parent: Node, w: number, h: number, opts: HowToCar
     onTapButton(ok, close);
     const okLb = makeLabel(ok, 'Text', 30, new Color(255, 255, 255, 255), 'center');
     okLb.string = opts.okText;
+    okLb.fontSize = Math.round(uxFitText(okLb.string, 164, 44, Math.max(30, minFont), minFont).size);
     fitLabel(okLb, 180, 60);
     return root;
 }

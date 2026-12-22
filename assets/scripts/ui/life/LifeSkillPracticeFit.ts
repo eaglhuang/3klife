@@ -54,20 +54,24 @@ export interface PracticeChrome {
 /**
  * 上方一排（標題、計時、「？」、開局前的大關閉鈕）。面板左下為原點、設計單位。
  * - 預設放在面板最上緣裡面；若它會蓋到玩法區頂部（> 面板高 65%）且 allowAbove（上方放得下），改放到面板外的上方。
- * - 「？」與關閉鈕各為 touch 見方（關閉鈕寬 closeW），標題與計時填滿中間。
+ * - 「？」與關閉鈕在下排（關閉鈕寬 closeW）；標題與計時在上排（高 touch×0.6）。
  */
 export function practiceChromeRects(panelW: number, panelH: number, touch: number, closeW: number, allowAbove: boolean): PracticeChrome {
     const m = PRACTICE_MARGIN;
-    const inside = panelH - m - touch;
-    const above = allowAbove && inside < panelH * PRACTICE_PLAY_TOP_FRAC;
-    const top = above ? panelH + m : inside;
-    const close: PracticeRect = { x: panelW - m - closeW, y: top, w: closeW, h: touch };
-    const help: PracticeRect = { x: close.x - m - touch, y: top, w: touch, h: touch };
-    const titleX = m;
-    const titleW = Math.max(0, (help.x - m - m) * 0.55);
-    const title: PracticeRect = { x: titleX, y: top, w: titleW, h: touch };
-    const timerX = titleX + titleW + m;
-    const timer: PracticeRect = { x: timerX, y: top, w: Math.max(0, help.x - m - timerX), h: touch };
+    // 兩排：下排「？」與關閉鈕（觸控高）；上排標題與計時（獨占整寬，字才放得下 12 CSS px）
+    const titleH = touch * 0.6;
+    const btnInside = panelH - m - touch;
+    const titleInside = btnInside - m - titleH;
+    const above = allowAbove && titleInside < panelH * PRACTICE_PLAY_TOP_FRAC;
+    const btnY = above ? panelH + m + titleH + m : btnInside;
+    const titleY = above ? panelH + m : titleInside;
+    const close: PracticeRect = { x: panelW - m - closeW, y: btnY, w: closeW, h: touch };
+    const help: PracticeRect = { x: close.x - m - touch, y: btnY, w: touch, h: touch };
+    const fullW = Math.max(0, panelW - m * 2);
+    const titleW = fullW * 0.5;
+    const title: PracticeRect = { x: m, y: titleY, w: titleW, h: titleH };
+    const timerX = m + titleW + m;
+    const timer: PracticeRect = { x: timerX, y: titleY, w: Math.max(0, panelW - m - timerX), h: titleH };
     return { title, timer, help, close, above };
 }
 
@@ -77,6 +81,7 @@ export function practiceChromeRects(panelW: number, panelH: number, touch: numbe
  */
 export function practiceRowAboveFits(fit: PracticeStageFit, panelTop: number, touch: number, rootH: number): boolean {
     const m = PRACTICE_MARGIN;
-    const screenTop = fit.y + (panelTop + m + touch) * fit.scale;
+    // 上方整塊高度：下排 touch + 間距 + 上排 touch×0.6 + 間距
+    const screenTop = fit.y + (panelTop + m + touch * 1.6 + m) * fit.scale;
     return screenTop <= rootH + 1e-6;
 }

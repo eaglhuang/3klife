@@ -10,13 +10,14 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
+import { uxFitText } from '../assets/scripts/ui/coreux/UxDraw';
 import {
     PRACTICE_CLOSE_START_MIN_W_CSS, PRACTICE_MARGIN, PRACTICE_PLAY_TOP_FRAC, PRACTICE_TEXT_MIN_CSS, PRACTICE_TOUCH_MIN_CSS,
     PracticeRect, practiceChromeRects, practiceCssToDesign, practiceExpand, practiceRowAboveFits, practiceStageFit, practiceUnit,
 } from '../assets/scripts/ui/life/LifeSkillPracticeFit';
 
 const ROOT = path.resolve(__dirname, '..');
-const read = (rel: string): string => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+const read = (rel: string): string => fs.readFileSync(path.join(ROOT, rel), 'utf8').replace(/\r\n/g, '\n');
 const PANEL = 'assets/scripts/ui/life/cocos/LifeSkillPracticePanel.ts';
 const PLAY = 'assets/scripts/ui/life/cocos/LifeSkillPlayView.ts';
 
@@ -169,6 +170,57 @@ export function createLifeSkillPracticeFitSuite(): TestSuite {
         assert.equals(1, panel.split('resources.load(').length - 1, '面板只有既有的插圖載入一處');
         assert.isTrue(panel.indexOf('dropUnusedTexture(tex)') >= 0, '換圖失效用 dropUnusedTexture');
         assert.isTrue((play.match(/holdTexture\(/g) ?? []).length >= 2, '玩法區圖用 holdTexture');
+    });
+
+    return suite;
+}
+
+/** 說明卡與上方字級：字不小於 12 CSS px（畫布短邊 ÷ 390）、代表性長度不出框；橫向與轉向都要對 */
+const TEXT_SAMPLE = {
+    title: '趁熱打鐵',
+    body: '目標是把鐵胚打到指定形狀，點擊節奏要準，失誤太多會扣分。'.repeat(3),
+    timer: '▶ 120s',
+};
+export function createLifeSkillPracticeTextSuite(): TestSuite {
+    const suite = new TestSuite('LifeSkillPracticeFit 字級（說明卡與上方一排）');
+
+    suite.test('說明卡：標題、內文、按鈕字不小於 12 CSS px，代表性長度不出框（直橫與三種畫布）', () => {
+        const errs: string[] = [];
+        for (const c of [...CANVASES, { w: 390, h: 844 }]) {
+            const u = practiceUnit(c.w, c.h);
+            const minFont = 12 * u;
+            const cw = Math.min(c.w * 0.86, 760);
+            const ch = Math.min(c.h * 0.7, 520);
+            const title = uxFitText(TEXT_SAMPLE.title, cw - 32, 56, 36, minFont);
+            const body = uxFitText(TEXT_SAMPLE.body, cw - 48, ch - 170, Math.max(28, minFont), minFont);
+            if (!title.fits) errs.push(`${c.w}x${c.h} 標題不合`);
+            if (!body.fits) errs.push(`${c.w}x${c.h} 內文不合`);
+            if (body.size < minFont - 1e-6) errs.push(`${c.w}x${c.h} 內文字小於 12 CSS px`);
+        }
+        assert.equals('', errs.join(' | '));
+    });
+
+    suite.test('上方一排：標題與計時字不小於 12 CSS px 且不出框（三種畫布、直橫與轉向）', () => {
+        const errs: string[] = [];
+        for (const sc of SCENES) {
+            const L = layoutOf(sc.open, sc.screen);
+            const min = practiceCssToDesign(12, L.unit, L.scale);
+            const t = uxFitText(TEXT_SAMPLE.title, L.rects.title.w, L.rects.title.h, Math.max(34, min), min);
+            const tm = uxFitText(TEXT_SAMPLE.timer, L.rects.timer.w, L.rects.timer.h, Math.max(26, min), min);
+            if (!t.fits || t.size < min - 1e-6) errs.push(`${sc.name} 標題放不下`);
+            if (!tm.fits || tm.size < min - 1e-6) errs.push(`${sc.name} 計時放不下`);
+        }
+        assert.equals('', errs.slice(0, 4).join(' | '));
+    });
+
+    suite.test('接線守衛：說明卡與練習面板有字級重算', () => {
+        const card = read('assets/scripts/ui/life/cocos/LifeHowToCard.ts');
+        assert.isTrue(card.indexOf("import { uxFitText } from '../../coreux/UxDraw';") >= 0, '說明卡用 uxFitText');
+        assert.isTrue(card.indexOf('const minFont = 12 * unit;') >= 0, '說明卡最小字 12 CSS px');
+        assert.isTrue(card.indexOf('parent.on(Node.EventType.SIZE_CHANGED, onResize);') >= 0, '說明卡開著時轉向會重排');
+        assert.isTrue(card.indexOf('cur = buildHowToCard(parent, W, H, opts);') >= 0, '重排只重建卡片，不呼叫 onClose');
+        const panel = read(PANEL);
+        assert.isTrue(panel.indexOf('this.fitChromeText();') >= 0, '每幀重算標題與計時字級');
     });
 
     return suite;

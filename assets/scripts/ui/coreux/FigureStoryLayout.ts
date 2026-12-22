@@ -27,6 +27,64 @@ export interface FigureStoryView {
 export const STORY_CAST_MAX = 4;
 /** 說話的人頭像放大倍率 */
 const SPEAKER_SCALE = 1.35;
+/** 劇情大頭圖的種類：bust＝半身像（腿部以上）；portrait＝全身立繪（備援） */
+export type StoryHeadArtKind = 'bust' | 'portrait';
+
+/** 半身像（高 < 700，真半身）的裁切邊長比例 */
+export const STORY_BUST_HEAD_RATIO = 0.75;
+/** 腿部以上的半身像（高 ≥ 700）的裁切邊長比例 */
+export const STORY_BUST_TALL_RATIO = 0.42;
+/** 全身立繪的裁切邊長比例（只取頭與上身） */
+export const STORY_PORTRAIT_HEAD_RATIO = 0.28;
+/** 半身像高度分界：低於此值算真半身 */
+export const STORY_BUST_TALL_MIN_H = 700;
+
+/** 單張圖的裁切微調：cx＝頭中心的水平位置（0～1）、top＝裁切框上緣（0～1，圖高比例）、ratio＝邊長比例（覆蓋預設）。 */
+export interface StoryHeadCropAdjust { readonly cx?: number; readonly top?: number; readonly ratio?: number }
+
+/** 目視抽查後偏掉的圖：鍵是圖名（不含路徑與 .png，例如 zhang_xing_cai_bust）。沒列的用預設（水平置中、圖頂、依規則的比例）。 */
+export const STORY_HEAD_CROP_ADJUST: Readonly<Record<string, StoryHeadCropAdjust>> = {
+    zhang_xing_cai_bust: { cx: 0.34 },
+};
+
+/** 依圖路徑（可含資料夾、.png）查微調表；查不到回 undefined。 */
+export function storyHeadCropAdjust(path: string): StoryHeadCropAdjust | undefined {
+    const stem = (path.replace(/\\/g, '/').split('/').pop() ?? '').replace(/\.png$/i, '');
+    return Object.prototype.hasOwnProperty.call(STORY_HEAD_CROP_ADJUST, stem) ? STORY_HEAD_CROP_ADJUST[stem] : undefined;
+}
+
+/** 半身像的裁切框（圖片像素座標，左上為原點）。純函式，不依賴 cc。 */
+export interface StoryBustCrop { readonly x: number; readonly y: number; readonly side: number }
+
+/** 依圖種與圖高挑預設邊長比例：立繪 0.28；半身像高 < 700 用 0.75，否則 0.42。 */
+export function storyHeadRatio(imgH: number, kind: StoryHeadArtKind = 'bust'): number {
+    if (kind === 'portrait') return STORY_PORTRAIT_HEAD_RATIO;
+    return imgH < STORY_BUST_TALL_MIN_H ? STORY_BUST_HEAD_RATIO : STORY_BUST_TALL_RATIO;
+}
+
+/**
+ * 劇情大頭裁切：取圖上方的正方形（邊長 = 圖高 × 比例，不超過圖寬），水平中心 = cx、上緣 = top。
+ * 不變形、不超出圖。kind 由呼叫端傳入（路徑決定是半身像還是立繪），不靠尺寸猜。
+ */
+export function storyBustCrop(imgW: number, imgH: number, kind: StoryHeadArtKind = 'bust', adj?: StoryHeadCropAdjust): StoryBustCrop {
+    const w = Math.max(1, Math.floor(imgW));
+    const h = Math.max(1, Math.floor(imgH));
+    const ratio = adj?.ratio ?? storyHeadRatio(h, kind);
+    const side = Math.max(1, Math.min(w, h, Math.round(h * ratio)));
+    const cx = adj?.cx ?? 0.5;
+    const top = adj?.top ?? 0;
+    const x = Math.max(0, Math.min(w - side, Math.round(cx * w - side / 2)));
+    const y = Math.max(0, Math.min(h - side, Math.round(top * h)));
+    return { x, y, side };
+}
+
+/** 把裁切框放進正方形視窗（邊長 viewSize）：回傳整張圖的顯示尺寸與圖中心相對視窗中心的位移（Cocos 座標，y 向上）。 */
+export function storyBustPlace(imgW: number, imgH: number, crop: StoryBustCrop, viewSize: number): { w: number; h: number; dx: number; dy: number } {
+    const k = viewSize / crop.side;
+    const cx = crop.x + crop.side / 2;
+    const cy = crop.y + crop.side / 2;
+    return { w: imgW * k, h: imgH * k, dx: (imgW / 2 - cx) * k, dy: -(imgH / 2 - cy) * k };
+}
 
 /** 頭像欄要顯示的連續視窗：一定包含說話的人；人數超過 max 時從說話的人左邊一位開始 */
 export function storyPeopleShown(people: readonly FigureStoryPerson[], speakerId: string, max: number): FigureStoryPerson[] {
@@ -161,7 +219,8 @@ export function figureStoryScreen(width: number, height: number, view: FigureSto
         const q = s.who;
         if (!q) continue;
         out.push({ k: 'button', name: `BtnStoryWho${s.idx}`, action: `who:${q.id}`, style: s.speaker ? 'rowOn' : 'row', x: sx, y: sy, w: s.w, h: s.h });
-        out.push({ k: 'head', id: q.headId, square: true, x: sx, y: sy, w: s.w, h: s.w });
+        // 說話的人用半身像裁頭肩（bust）；同頁其他人維持小頭像
+        out.push({ k: 'head', id: q.headId, square: true, bust: s.speaker || undefined, x: sx, y: sy, w: s.w, h: s.w });
         const cap = (p ? 14 : 30) * (s.speaker ? SPEAKER_SCALE : 1);
         const tw = s.w - 4;
         const nm = fitOneLine(q.name, tw, cap, min);

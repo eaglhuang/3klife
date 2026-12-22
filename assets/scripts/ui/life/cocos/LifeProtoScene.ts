@@ -44,6 +44,7 @@ import { realGeneralKeyOf, workDisplayName } from '../../../core/life/LifeWorks'
 import streetJson from '../../../../resources/data/life-proto-street.json';
 import buildingSignsJson from '../../../../resources/data/life-building-signs.json';
 import { BuildingSignsPanel } from './BuildingSignsPanel';
+import { listenCountsAfter, listenToast, practiceExpHint, workshopToast } from './LifePracticeHint';
 import type { BuildingSignConfig } from '../BuildingSignModel';
 import symbolJson from '../../../../resources/data/q-symbol-groups.json';
 import clipsJson from '../../../../resources/data/q-motion-clips.json';
@@ -157,7 +158,8 @@ import { passerbyOccupation, type PasserbyTalkConfig, type TalkRect } from '../.
 import { passerbyQHeadPath } from '../../civilian/PasserbyQHead';
 import { shopkeeperSpeaker } from '../../../core/dialogue/ShopkeeperLines';
 import { UxPage } from '../../coreux/UxPage';
-import { shopRosterScreen, type ShopRosterView } from '../../coreux/ShopRosterLayout';
+import { shopRosterPlayIcon, shopRosterScreen, type ShopRosterDirect, type ShopRosterView } from '../../coreux/ShopRosterLayout';
+import { shopEntryFlags, shopEntryItems, shopRosterRoute, type ShopRosterRoute } from '../LifeShopEntryKinds';
 import { streetChatScreen, type StreetChatView } from '../../coreux/StreetChatLayout';
 import { weddingGuestWindow } from '../../coreux/WeddingGuestLayout';
 import { SHOP_ROSTER_ENABLED, shopRoster } from '../LifeShopRoster';
@@ -384,7 +386,11 @@ interface PracticeSpot {
     readonly h: number;
 }
 
+/** 店家入口（舊對話框與店門頁共用）：play＝進店玩一次、look＝進店看看、extra＝其他入口、close＝關閉 */
+type ShopEntry = { id?: string; kind: 'play' | 'look' | 'extra' | 'close'; label: string; onTap?: () => void };
+
 @ccclass('LifeProtoScene')
+
 export class LifeProtoScene extends Component {
     private readonly cfg = streetJson as unknown as StreetConfig;
     private t: Translate = (k) => k;
@@ -827,10 +833,31 @@ export class LifeProtoScene extends Component {
             enterLabel: this.tr('life.shop_roster.enter', '進去'),
             leaveLabel: this.tr('life.shop_roster.leave', '離開'),
         };
+        // 店門頁：玩一次／看看放大按鈕（有示意圖）、其他入口（最多 2 顆）與關閉並排在最下一列；
+        // 入口 3 顆以上，或沒有任何入口的店，維持「進去」→ 舊對話框（與店內選單同一份清單）
+        const entries = this.shopEntryButtons(venueId);
+        const hasArt = !!this.registry.getScene(venueId)?.hasArt;
+        const tapList: (() => void)[] = entries ? entries.map((e) => e.onTap ?? (() => undefined)) : [() => this.enterScene(venueId)];
+        const kinds: ShopEntry['kind'][] = entries ? entries.map((e) => e.kind) : ['look'];
+        const labels: string[] = entries ? entries.map((e) => e.label) : [view.enterLabel];
+        if (this.shopRosterRouteOf(venueId, entries, hasArt) === 'direct') {
+            const heroes = kinds.map((k, i) => ({ k, i })).filter((x) => x.k === 'play' || x.k === 'look');
+            const extras = kinds.map((k, i) => ({ k, i })).filter((x) => x.k === 'extra');
+            const single = heroes.length === 1 && extras.length === 0;
+            const acts: ShopRosterDirect[] = [
+                ...heroes.map(({ k, i }) => ({ action: `entry:${i}`, label: single ? view.enterLabel : labels[i], icon: k === 'play' ? (shopRosterPlayIcon(venueId) ?? view.bg) : view.bg })),
+                ...extras.map(({ i }) => ({ action: `entry:${i}`, label: labels[i] })),
+            ];
+            if (acts.length > 0) {
+                view.direct = acts;
+                view.closeLabel = this.t('life.street_shop.close');
+            }
+        }
         const page = new UxPage(this.node, 'ShopRoster', ({ width, height, insets }) => shopRosterScreen(width, height, view, insets), (action) => {
             page.hide();
             page.node.destroy();
-            if (action === 'enter') {
+            if (action.indexOf('entry:') === 0) tapList[Number(action.slice(6))]?.();
+            else if (action === 'enter') {
                 this.rosterBypass = true;
                 try { this.onBuildingTap(venueId); } finally { this.rosterBypass = false; }
             }
@@ -859,6 +886,12 @@ export class LifeProtoScene extends Component {
         if (sceneId === STREET_SCENE_ID || this.cfg.venues.indexOf(sceneId) < 0) return false;
         if (!this.lifeData.scenes.scenes.some((s) => s.id === sceneId)) return false;
         return !isShopOpenAt(this.lifeData, sceneId, slotOfSeq(this.slotSeq));
+    }
+
+    /** 大街招牌：這時段打烊的店招牌變暗、掛小牌；開門就恢復（只在大街才有招牌，其他場景無作用） */
+    private refreshSignClosed(): void {
+        if (!this.signs || !this.cfg || !this.lifeData) return;
+        this.signs.setClosed(this.cfg.venues.filter((id: string) => this.venueClosedNow(id)));
     }
 
     /** 打烊提示：沿用既有鍵 life.pickplace.closed，走場景提示列 */
@@ -2121,6 +2154,7 @@ export class LifeProtoScene extends Component {
     private advanceSlot(manual: boolean): void {
         this.slotSeq++;
         this.recompute(manual);
+        this.refreshSignClosed();
         this.tickMarket();
     }
 
@@ -2187,6 +2221,7 @@ export class LifeProtoScene extends Component {
         this.backfillPasserby();
         this.applyGround();
         this.recompute(true, true);
+        this.refreshSignClosed();
     }
 
     private recompute(manual: boolean, seasonChanged = false): void {
@@ -2533,6 +2568,7 @@ export class LifeProtoScene extends Component {
             if (this.glowBoxes[i]) placeBox(this.glowBoxes[i], b.x + b.w / 2 - g / 2, b.y + b.h * 0.1, g, g);
         });
         this.signs?.relayout(ww, h, portrait);
+        this.refreshSignClosed();
         this.starBoxes.forEach((s, i) => {
             const u = ((i * 0.6180339) % 1);
             const v = ((i * 0.3819660 + 0.11) % 1);
@@ -2790,6 +2826,45 @@ export class LifeProtoScene extends Component {
         if (text) this.showHintLine(text);
     }
 
+    /** 店家入口清單（舊對話框與店門頁共用，順序與內容同舊版）。kind：play＝進店玩一次、look＝進店看看、extra＝其他入口、close＝關閉；不屬於這個分支回傳 null */
+    private shopEntryButtons(venueId: string): ShopEntry[] | null {
+        const hasArt = !!this.registry.getScene(venueId)?.hasArt;
+        const person = this.actors.find((x) => x.arrived && x.sceneId === venueId) ?? null;
+        const spots = this.practiceSpots.filter(({ spot }) => spot.sceneId === venueId && spot.skillId !== 'tofu');
+        // 入口種類與順序由純函式決定（同一份設定；店門頁路線也用它）；這裡只負責把每顆接上動作
+        const items = shopEntryItems({ venueId, hasPerson: !!person, hasArt, practiceSpots: spots.length });
+        if (items === null) return null;
+        const f = shopEntryFlags(venueId);
+        const buttons: ShopEntry[] = [];
+        if (f.game) buttons.push({ id: 'play', kind: 'play', label: this.t('life.shop_game.play'), onTap: () => this.openShopGame(venueId) });
+        // 雜貨鋪：「出售成品」入口（收購行情走 life-market-sell.json）
+        if (f.sellHere) buttons.push({ id: 'market_sell', kind: 'extra', label: this.t('life.market_sell.title'), onTap: () => this.openMarketSell() });
+        // 雜貨鋪：「看市集」唯讀掛單看板（market.list.query）
+        if (f.sellHere) buttons.push({ id: 'listing_board', kind: 'extra', label: this.t('life.listing_board.title'), onTap: () => this.openListingBoard() });
+        // 店內選單（與拖武將進店的小選單同一組按鈕）
+        if (f.sellHere || f.consume || f.story || f.work || f.trade || f.bank) {
+            for (const b of this.venueChoiceButtons(person, venueId)) buttons.push({ ...b, kind: 'extra' });
+        }
+        if (f.stableHere) buttons.push({ id: 'horse_market', kind: 'extra', label: this.tOrZh('life.horse.title', '馬市'), onTap: () => this.openHorsePanel() });
+        if (f.stableHere) buttons.push({ id: 'stable', kind: 'extra', label: this.tOrZh('life.stable.title', '馬廄'), onTap: () => this.openStable() });
+        // 臨時入口（PROG-2-12397）：大街不擺練習方塊後，行商議價等直接列在雜貨鋪選單
+        if (f.sellHere) {
+            spots.forEach(({ spot }, n) => buttons.push({ id: `spot:${n}`, kind: 'extra', label: this.t(spot.labelKey), onTap: () => this.onPracticeSpot(spot) }));
+        }
+        if (hasArt) buttons.push({ id: 'look', kind: 'look', label: this.t('life.shop_game.enter'), onTap: () => this.enterScene(venueId) });
+        buttons.push({ id: 'close', kind: 'close', label: this.t('life.street_shop.close') });
+        // 保險：按鈕順序與純函式不一致時回報（按鈕仍照實際組出來的顯示）
+        const built = buttons.filter((b) => b.kind !== 'close').map((b) => b.id).join('|');
+        if (built !== items.map((x) => x.id).join('|')) console.warn(`[shopEntry] ${venueId} 按鈕與入口清單不一致`);
+        return buttons;
+    }
+
+    /** 店門頁路線：用純函式判斷（direct＝店門頁直接放大按鈕；legacy＝「進去」→ 舊對話框） */
+    private shopRosterRouteOf(venueId: string, entries: ShopEntry[] | null, hasArt: boolean): ShopRosterRoute {
+        const items = entries ? entries.filter((e) => e.kind !== 'close').map((e) => ({ id: e.id ?? '', kind: e.kind === 'close' ? 'extra' as const : e.kind })) : null;
+        return shopRosterRoute(items, hasArt);
+    }
+
     /** 點街上的店：有美術的場景直接進；尚未開張（無美術）的跳小面板，說明與台詞都走資料檔與 i18n */
     private onBuildingTap(venueId: string): void {
         if (this.grab.phase !== 'idle' && this.grab.phase !== 'pressing') return; // 抓著時點建築＝丟下，不進店（丟下由 onStreetTap 處理）
@@ -2816,28 +2891,11 @@ export class LifeProtoScene extends Component {
         const tradeHere = !!marketTradeRuleOf(venueId);
         const bankHere = !!bankExchangeRuleOf(venueId);
         if (game || sellHere || stableHere || storyHere || workHere || tradeHere || bankHere) {
-            const buttons: { label: string; onTap?: () => void }[] = [];
-            if (game) buttons.push({ label: this.t('life.shop_game.play'), onTap: () => this.openShopGame(venueId) });
-            // 雜貨鋪：「出售成品」入口（收購行情走 life-market-sell.json）
-            if (sellHere) buttons.push({ label: this.t('life.market_sell.title'), onTap: () => this.openMarketSell() });
-            // 雜貨鋪：「看市集」唯讀掛單看板（market.list.query）
-            if (sellHere) buttons.push({ label: this.t('life.listing_board.title'), onTap: () => this.openListingBoard() });
-            // 雜貨鋪：花錢吃東西（需店裡有人）與進去做菜（開關開著才有），與拖武將進店的小選單同一組按鈕
-            if (sellHere || consumeRuleOf(venueId) || storyHere || workHere || tradeHere || bankHere) buttons.push(...this.venueChoiceButtons(this.actors.find((x) => x.arrived && x.sceneId === venueId) ?? null, venueId));
-            if (stableHere) buttons.push({ label: this.tOrZh('life.horse.title', '馬市'), onTap: () => this.openHorsePanel() });
-            if (stableHere) buttons.push({ label: this.tOrZh('life.stable.title', '馬廄'), onTap: () => this.openStable() });
-            // 臨時入口（PROG-2-12397）：大街不擺練習方塊後，行商議價等直接列在雜貨鋪選單
-            if (sellHere) {
-                for (const { spot } of this.practiceSpots) {
-                    if (spot.sceneId === venueId && spot.skillId !== 'tofu') buttons.push({ label: this.t(spot.labelKey), onTap: () => this.onPracticeSpot(spot) });
-                }
-            }
-            if (hasArt) buttons.push({ label: this.t('life.shop_game.enter'), onTap: () => this.enterScene(venueId) });
-            buttons.push({ label: this.t('life.street_shop.close') });
+            const entries = this.shopEntryButtons(venueId) ?? [];
             this.openInfoPanel(SHOP_PANEL, {
                 title: this.t(`life.scene.${venueId}`),
                 body: this.t(game?.lineKey ?? cfg.shopLines?.[venueId] ?? cfg.shopDefaultLine ?? 'life.street_shop.default'),
-                buttons,
+                buttons: entries.map(({ label, onTap }) => ({ label, onTap })),
             });
             return;
         }
@@ -2871,8 +2929,8 @@ export class LifeProtoScene extends Component {
      * 練習人選與點練習熱區相同：場景內在場的武將，無人則用名冊第一位。
      */
     /** 雜貨鋪的小選單按鈕（不含離開）：花錢吃東西（要有武將才算在他身上）、進去做菜（開關開著才有） */
-    private venueChoiceButtons(a: Actor | null, venueId: string): { label: string; onTap?: () => void }[] {
-        const out: { label: string; onTap?: () => void }[] = [];
+    private venueChoiceButtons(a: Actor | null, venueId: string): { label: string; onTap?: () => void; id: string }[] {
+        const out: { label: string; onTap?: () => void; id: string }[] = [];
         const rule = consumeRuleOf(venueId);
         if (rule && a) {
             // 動詞依店型（food 吃東西、tea 品茶）；數值與店型都在 life-shop-consume.json
@@ -2880,34 +2938,34 @@ export class LifeProtoScene extends Component {
                 ? this.tr('life.shop.consume.verb.tea', '品茶')
                 : this.tr('life.shop.consume.verb.food', '吃東西');
             const label = this.tr('life.shop.consume.menu', '花 {0} 金{1}（心情+{2}）', String(rule.goldCost), verb, String(rule.moodDelta));
-            out.push({ label, onTap: () => this.consumeAtVenue(a, venueId) });
+            out.push({ id: 'consume', label, onTap: () => this.consumeAtVenue(a, venueId) });
         }
         const cooking = cookingShopOf(cookingShopJson as unknown as CookingShopFile, venueId);
-        if (cooking) out.push({ label: this.tOrZh('life.cooking.enter', '進去做菜'), onTap: () => this.openCookingShop(venueId, cooking) });
+        if (cooking) out.push({ id: 'cooking', label: this.tOrZh('life.cooking.enter', '進去做菜'), onTap: () => this.openCookingShop(venueId, cooking) });
         const story = storytellerRuleOf(venueId);
         if (story) {
             if (a) {
                 const label = this.tOrZh('life.storyteller.listen', '聽書（說書說唱經驗 +{0}）').replace('{0}', String(story.exp));
-                out.push({ label, onTap: () => this.listenStory(a, venueId, story) });
+                out.push({ id: 'story_listen', label, onTap: () => this.listenStory(a, venueId, story) });
             }
-            out.push({ label: this.tOrZh('life.storyteller.enter', '進去講書'), onTap: () => this.onStorytellerEnter() });
+            out.push({ id: 'story_enter', label: this.tOrZh('life.storyteller.enter', '進去講書'), onTap: () => this.onStorytellerEnter() });
         }
         const work = workshopRuleOf(venueId);
         if (work) {
             if (a) {
                 const label = this.tOrZh('life.workshop.work', '打工賺錢（花 {0} 行動點，金 +{1}，經驗 +{2}）')
                     .replace('{0}', String(work.actionPointCost)).replace('{1}', String(work.goldReward)).replace('{2}', String(work.exp));
-                out.push({ label, onTap: () => this.doWorkshopWork(a, work) });
+                out.push({ id: 'work_labor', label, onTap: () => this.doWorkshopWork(a, work) });
             }
-            out.push({ label: this.tOrZh('life.workshop.play', '進去玩技能玩法'), onTap: () => this.onWorkshopPlay(venueId, work) });
+            out.push({ id: 'work_play', label: this.tOrZh('life.workshop.play', '進去玩技能玩法'), onTap: () => this.onWorkshopPlay(venueId, work) });
         }
         if (marketTradeRuleOf(venueId)) {
-            out.push({ label: this.tOrZh('life.market_trade.shop', '逛街買東西'), onTap: () => this.openMarketTradeShop() });
-            out.push({ label: this.tOrZh('life.market_trade.talk', '進去談買賣'), onTap: () => this.onMarketTalkHook() });
+            out.push({ id: 'trade_shop', label: this.tOrZh('life.market_trade.shop', '逛街買東西'), onTap: () => this.openMarketTradeShop() });
+            out.push({ id: 'trade_talk', label: this.tOrZh('life.market_trade.talk', '進去談買賣'), onTap: () => this.onMarketTalkHook() });
         }
         if (bankExchangeRuleOf(venueId)) {
-            out.push({ label: this.tOrZh('life.bank.exchange', '換錢（金幣⇄糧草）'), onTap: () => this.showBankRateReference() });
-            out.push({ label: this.tOrZh('life.bank.talk', '進去談事'), onTap: () => this.onBankTalkHook() });
+            out.push({ id: 'bank_exchange', label: this.tOrZh('life.bank.exchange', '換錢（金幣⇄糧草）'), onTap: () => this.showBankRateReference() });
+            out.push({ id: 'bank_talk', label: this.tOrZh('life.bank.talk', '進去談事'), onTap: () => this.onBankTalkHook() });
         }
         return out;
     }
@@ -2983,12 +3041,11 @@ export class LifeProtoScene extends Component {
         }
         this.consumeCounts.set(key, spent + rule.actionPointCost);
         services().wallet.credit('gold', rule.goldReward);
-        services().session.applyLifeSkillPractice(this.realIdOfActor(a.id), rule.skillId, { game: 'workshop', outcome: 'success', bonusRatio: 1, exp: rule.exp });
+        // 經驗以實際回傳為準（清貧打折、接近上限會變少；次數用完或滿級另外說明）
+        const tr = (k: string, zh: string): string => this.tOrZh(k, zh);
+        const out = services().session.applyLifeSkillPractice(this.realIdOfActor(a.id), rule.skillId, { game: 'workshop', outcome: 'success', bonusRatio: 1, exp: rule.exp });
         this.refreshWalletHud();
-        services().event.emit('SHOW_TOAST', {
-            message: this.tOrZh('life.workshop.done', '打工完成：金 +{0}，經驗 +{1}').replace('{0}', String(rule.goldReward)).replace('{1}', String(rule.exp)),
-            duration: 2.5,
-        });
+        services().event.emit('SHOW_TOAST', { message: workshopToast(rule.goldReward, practiceExpHint(out, tr), tr), duration: 2.5 });
     }
 
     /** 進去玩技能玩法：接技能玩法組既有入口（同技能的練習點）；沒有就給佔位提示 */
@@ -3006,12 +3063,12 @@ export class LifeProtoScene extends Component {
             services().event.emit('SHOW_TOAST', { message: this.tOrZh('life.storyteller.limit', '這季聽書的次數已滿'), duration: 2 });
             return;
         }
-        this.consumeCounts.set(key, soFar + 1);
-        services().session.applyLifeSkillPractice(this.realIdOfActor(a.id), rule.skillId, { game: 'storytelling', outcome: 'success', bonusRatio: 1, exp: rule.exp });
-        services().event.emit('SHOW_TOAST', {
-            message: this.tOrZh('life.storyteller.listen.done', '聽完書，說書說唱經驗 +{0}').replace('{0}', String(rule.exp)),
-            duration: 2.5,
-        });
+        // 先入帳；只有真的加到經驗才扣該季次數（失敗不扣）
+        const tr = (k: string, zh: string): string => this.tOrZh(k, zh);
+        const out = services().session.applyLifeSkillPractice(this.realIdOfActor(a.id), rule.skillId, { game: 'storytelling', outcome: 'success', bonusRatio: 1, exp: rule.exp });
+        const hint = practiceExpHint(out, tr);
+        this.consumeCounts.set(key, listenCountsAfter(soFar, hint));
+        services().event.emit('SHOW_TOAST', { message: listenToast(out.gained, hint, tr), duration: 2.5 });
     }
 
     /** 進去講書：玩法入口留空，目前只給佔位提示 */
@@ -3302,6 +3359,7 @@ export class LifeProtoScene extends Component {
             if (PRACTICE_SPOT_ABOVE_PLACEHOLDER && ps.node.active) ps.node.setSiblingIndex(this.node.children.length - 1);
         }
         this.signs?.setScene(this.practiceSceneId);
+        this.refreshSignClosed();
         this.refreshStreetEncounter();
         this.showMoneyFor(this.practiceSceneId);
     }
@@ -3530,6 +3588,7 @@ export class LifeProtoScene extends Component {
         this.slotSeq = slot - 1;
         this.refreshTimeTint();
         this.recompute(true, false);
+        this.refreshSignClosed();
     }
 
     /**

@@ -52,7 +52,8 @@ import {
     PRACTICE_CLOSE_START_MIN_W_CSS, PRACTICE_TEXT_MIN_CSS, PRACTICE_TOUCH_MIN_CSS,
     practiceChromeRects, practiceCssToDesign, practiceExpand, practiceRowAboveFits, practiceStageFit, practiceUnit,
 } from '../LifeSkillPracticeFit';
-import type { PracticeRect } from '../LifeSkillPracticeFit';
+import type { PracticeChrome, PracticeRect } from '../LifeSkillPracticeFit';
+import { uxFitText } from '../../coreux/UxDraw';
 
 const C_SCRIM = new Color(0, 0, 0, 150);
 const C_PANEL = new Color(28, 32, 44, 250);
@@ -246,6 +247,8 @@ export class LifeSkillPracticePanel extends Component {
     private panelY = 0;
     /** 每 CSS px 的畫布單位數（畫布短邊 ÷ 390） */
     private unit = 1;
+    /** 上方一排最近一次的排版（字級重算用） */
+    private chrome: PracticeChrome | null = null;
     private fit = { scale: 1, x: 0, y: 0 };
     private resizeParent: Node | null = null;
     /** 開局前的關閉鈕（點一下開始之前可離開；覆蓋在 StartTap 之上） */
@@ -462,6 +465,7 @@ export class LifeSkillPracticePanel extends Component {
         const rootH = this.node.getComponent(UITransform)!.height;
         const allowAbove = practiceRowAboveFits(this.fit, this.panelY + this.panelH, touch, rootH);
         const r = practiceChromeRects(this.panelW, this.panelH, touch, closeW, allowAbove);
+        this.chrome = r;
         const put = (n: Node, rc: PracticeRect, lb?: Label): void => {
             placeBox(n, rc.x, rc.y, rc.w, rc.h);
             if (lb) fitLabel(lb, rc.w, rc.h);
@@ -813,7 +817,23 @@ export class LifeSkillPracticePanel extends Component {
         this.state = setPracticeHolding(this.state, on);
     }
 
+    /** 標題與計時：字不小於 12 CSS px，放不下才縮到 12 為止；字串每幀都可能變（計時），所以每幀重算 */
+    private fitChromeText(): void {
+        const r = this.chrome;
+        if (!r) return;
+        const min = practiceCssToDesign(12, this.unit, this.fit.scale);
+        const apply = (lb: Label, rc: PracticeRect, max: number): void => {
+            const f = uxFitText(lb.string, rc.w, rc.h, max, min);
+            const size = Math.round(f.size);
+            if (lb.fontSize !== size) lb.fontSize = size;
+            lb.lineHeight = Math.round(size * 1.2);
+        };
+        apply(this.titleLb, r.title, Math.max(34, min));
+        apply(this.timerLb, r.timer, Math.max(26, min));
+    }
+
     public update(dt: number): void {
+        this.fitChromeText();
         // 開局前（點一下開始之前）才顯示關閉鈕；開始後隱藏，離開走結算或既有的關閉鈕
         this.closeStartBox.active = this.page === 'playing' && !!this.playView && !this.playView.clockRunning && !this.settled;
         if (this.playView && this.playEntry) {
