@@ -1,0 +1,10 @@
+{
+  "task": "PROG-2-12620",
+  "requests": [
+    { "key": "season_show.parade.capturedFrom", "zhTW": "{a}從{b}手中拿下{city}", "screen": "season-show", "maxWidth": 22, "note": "季末演出說明；a 新主、b 原主" },
+    { "key": "season_show.parade.defectionFrom", "zhTW": "{city}離開{b}，倒向{a}", "screen": "season-show", "maxWidth": 22, "note": "季末演出說明；a 新主、b 原主" },
+    { "key": "season_show.parade.provinceFlip", "zhTW": "{p}易主：{a} → {b}", "screen": "season-show", "maxWidth": 20, "note": "整州換主通知；p 州名、a 原主、b 新主" },
+    { "key": "season_show.parade.provinceTaken", "zhTW": "{p}歸{b}所有", "screen": "season-show", "maxWidth": 16, "note": "原本無主的州第一次有主" },
+    { "key": "season_show.parade.ownerCount", "zhTW": "本季易主 {n} 城", "screen": "season-show", "maxWidth": 16, "note": "季末清單第一行" }
+  ]
+}

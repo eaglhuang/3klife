@@ -6,7 +6,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { createWorldGeo } from '../assets/scripts/core/world/WorldGeo';
 import { cityLabelBoost, coverFit, homeZoom } from '../assets/scripts/ui/world/WorldMapTopBar';
-import { placeBoxes, type LabelBox } from '../assets/scripts/ui/world/WorldMapProvinceLabels';
+import { placeBoxes, plateNeedsDarkText, type LabelBox } from '../assets/scripts/ui/world/WorldMapProvinceLabels';
 
 const MAP = { minX: -640, maxX: 640, minY: -480, maxY: 480 };
 
@@ -78,6 +78,11 @@ export function createWorldMapProvinceLabelsSuite(): TestSuite {
             const moved = (Math.hypot(a.x - src[i].x, a.y - src[i].y) * fit * zoom) / upp;
             assert.equals(true, moved <= 90, `第 ${i} 塊離本州 ${moved.toFixed(0)} 點`);
         });
+    });
+
+    suite.test('旗號底色偏淺時用深色字（我軍米白底看不清），深底維持淺字', () => {
+        assert.isTrue(plateNeedsDarkText('#f2e6cc'));
+        for (const hex of ['#c0392b', '#1f618d', '#6a1b9a', '#1e8449']) assert.isFalse(plateNeedsDarkText(hex), hex);
     });
 
     return suite;

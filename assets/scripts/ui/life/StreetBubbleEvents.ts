@@ -33,6 +33,16 @@ export function buildLineBubblePayload(actorId: string, text?: string, opts: { i
     return payload;
 }
 
+/** 現在有沒有人聽頭上泡泡事件（街上 StreetQHeadProto 開著才有） */
+export function hasLineBubbleListener(): boolean {
+    return services().event.hasListeners(STREET_LINE_BUBBLE_EVENT);
+}
+
+/** 純判斷：沒有接收者（街上沒開）且這句有字，發送端要自己在武將頭上畫備援泡泡 */
+export function shouldDrawFallbackBubble(hasReceiver: boolean, payload: StreetLineBubblePayload | null): boolean {
+    return !hasReceiver && payload !== null;
+}
+
 /** 發一句頭上泡泡；有 sfx 就順便播音效（playUiSfx 對未知 key 靜默，不需 hasClip） */
 export function emitLineBubble(payload: StreetLineBubblePayload | null): void {
     if (!payload) return;

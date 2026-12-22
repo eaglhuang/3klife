@@ -39,7 +39,7 @@
           "vCenter": true
         },
         "width": 960,
-        "height": 720,
+        "height": 1348,
         "skinSlot": "season.chronicle.card.bg",
         "children": [
           {
@@ -47,13 +47,13 @@
             "name": "SeasonChronicleTitle",
             "id": "chronicleTitle",
             "widget": {
-              "top": 20,
-              "left": 24,
-              "right": 480
+              "top": 24,
+              "left": 32,
+              "right": 240
             },
-            "height": 48,
+            "height": 56,
             "text": "",
-            "styleSlot": "season.chronicle.label.title"
+            "styleSlot": "season.chronicle.portrait.label.title"
           },
           {
             "type": "button",
@@ -64,7 +64,7 @@
               "right": 24
             },
             "height": 128,
-            "width": 160,
+            "width": 200,
             "skinSlot": "season.chronicle.close.bg",
             "children": [
               {
@@ -72,13 +72,13 @@
                 "name": "SeasonChronicleCloseLabel",
                 "id": "closeChronicleLabel",
                 "widget": {
-                  "top": 50,
+                  "top": 43,
                   "left": 8,
                   "right": 8
                 },
-                "height": 28,
+                "height": 42,
                 "text": "收起季報",
-                "styleSlot": "season.chronicle.label.button"
+                "styleSlot": "season.chronicle.portrait.label.button"
               }
             ]
           },
@@ -87,11 +87,11 @@
             "name": "SeasonChroniclePrev",
             "id": "btnChroniclePrev",
             "widget": {
-              "top": 20,
-              "right": 334
+              "top": 88,
+              "left": 32
             },
-            "height": 48,
-            "width": 130,
+            "height": 76,
+            "width": 170,
             "skinSlot": "season.chronicle.page.bg",
             "children": [
               {
@@ -99,13 +99,13 @@
                 "name": "SeasonChroniclePrevLabel",
                 "id": "chroniclePrevLabel",
                 "widget": {
-                  "top": 10,
+                  "top": 17,
                   "left": 8,
                   "right": 8
                 },
-                "height": 28,
+                "height": 42,
                 "text": "",
-                "styleSlot": "season.chronicle.label.button"
+                "styleSlot": "season.chronicle.portrait.label.button"
               }
             ]
           },
@@ -114,11 +114,11 @@
             "name": "SeasonChronicleNext",
             "id": "btnChronicleNext",
             "widget": {
-              "top": 20,
-              "right": 196
+              "top": 88,
+              "left": 218
             },
-            "height": 48,
-            "width": 130,
+            "height": 76,
+            "width": 170,
             "skinSlot": "season.chronicle.page.bg",
             "children": [
               {
@@ -126,13 +126,13 @@
                 "name": "SeasonChronicleNextLabel",
                 "id": "chronicleNextLabel",
                 "widget": {
-                  "top": 10,
+                  "top": 17,
                   "left": 8,
                   "right": 8
                 },
-                "height": 28,
+                "height": 42,
                 "text": "",
-                "styleSlot": "season.chronicle.label.button"
+                "styleSlot": "season.chronicle.portrait.label.button"
               }
             ]
           },
@@ -140,11 +140,11 @@
             "type": "panel",
             "name": "SeasonChronicleTrendBox",
             "widget": {
-              "top": 84,
+              "top": 180,
               "left": 24,
               "right": 24
             },
-            "height": 80,
+            "height": 160,
             "skinSlot": "season.chronicle.row.bg",
             "children": [
               {
@@ -152,13 +152,13 @@
                 "name": "SeasonChronicleTrend",
                 "id": "chronicleTrend",
                 "widget": {
-                  "top": 10,
-                  "left": 16,
-                  "right": 16
+                  "top": 11,
+                  "left": 20,
+                  "right": 20
                 },
-                "height": 60,
+                "height": 138,
                 "text": "",
-                "styleSlot": "season.chronicle.label.body"
+                "styleSlot": "season.chronicle.portrait.label.body"
               }
             ]
           },
@@ -166,11 +166,11 @@
             "type": "panel",
             "name": "SeasonChronicleGossipBox",
             "widget": {
-              "top": 180,
+              "top": 356,
               "left": 24,
               "right": 24
             },
-            "height": 150,
+            "height": 300,
             "skinSlot": "season.chronicle.row.bg",
             "children": [
               {
@@ -178,13 +178,13 @@
                 "name": "SeasonChronicleGossip",
                 "id": "chronicleGossip",
                 "widget": {
-                  "top": 10,
-                  "left": 16,
-                  "right": 16
+                  "top": 12,
+                  "left": 20,
+                  "right": 20
                 },
-                "height": 130,
+                "height": 276,
                 "text": "",
-                "styleSlot": "season.chronicle.label.body"
+                "styleSlot": "season.chronicle.portrait.label.body"
               }
             ]
           },
@@ -193,24 +193,24 @@
             "name": "SeasonChronicleEncounterTitle",
             "id": "encounterTitle",
             "widget": {
-              "top": 348,
-              "left": 24,
-              "right": 24
+              "top": 680,
+              "left": 32,
+              "right": 32
             },
-            "height": 36,
+            "height": 50,
             "text": "",
-            "styleSlot": "season.chronicle.label.heading"
+            "styleSlot": "season.chronicle.portrait.label.heading"
           },
           {
             "type": "panel",
             "name": "SeasonChronicleEncounterBox",
             "id": "encounterBox",
             "widget": {
-              "top": 392,
+              "top": 744,
               "left": 24,
               "right": 24
             },
-            "height": 200,
+            "height": 420,
             "skinSlot": "season.chronicle.row.bg",
             "children": [
               {
@@ -228,26 +228,26 @@
                     "name": "SeasonChronicleEncounterDesc",
                     "id": "encounterDesc",
                     "widget": {
-                      "top": 10,
-                      "left": 16,
-                      "right": 16
+                      "top": 16,
+                      "left": 20,
+                      "right": 20
                     },
-                    "height": 64,
+                    "height": 138,
                     "text": "",
-                    "styleSlot": "season.chronicle.label.body"
+                    "styleSlot": "season.chronicle.portrait.label.body"
                   },
                   {
                     "type": "label",
                     "name": "SeasonChronicleEncounterNote",
                     "id": "encounterNote",
                     "widget": {
-                      "top": 84,
-                      "left": 16,
-                      "right": 16
+                      "top": 168,
+                      "left": 20,
+                      "right": 20
                     },
-                    "height": 104,
+                    "height": 240,
                     "text": "",
-                    "styleSlot": "season.chronicle.label.note"
+                    "styleSlot": "season.chronicle.portrait.label.note"
                   }
                 ]
               }
@@ -258,11 +258,11 @@
             "name": "SeasonChronicleEncounterB",
             "id": "btnEncounterB",
             "widget": {
-              "bottom": 24,
+              "bottom": 32,
               "left": 24
             },
-            "height": 48,
-            "width": 420,
+            "height": 128,
+            "width": 440,
             "skinSlot": "season.chronicle.button.bg",
             "children": [
               {
@@ -270,13 +270,13 @@
                 "name": "SeasonChronicleEncounterBLabel",
                 "id": "encounterOptionBLabel",
                 "widget": {
-                  "top": 10,
+                  "top": 43,
                   "left": 8,
                   "right": 8
                 },
-                "height": 28,
+                "height": 42,
                 "text": "",
-                "styleSlot": "season.chronicle.label.button"
+                "styleSlot": "season.chronicle.portrait.label.button"
               }
             ]
           },
@@ -285,11 +285,11 @@
             "name": "SeasonChronicleEncounterA",
             "id": "btnEncounterA",
             "widget": {
-              "bottom": 24,
+              "bottom": 32,
               "right": 24
             },
-            "height": 48,
-            "width": 420,
+            "height": 128,
+            "width": 440,
             "skinSlot": "season.chronicle.button.bg",
             "children": [
               {
@@ -297,13 +297,13 @@
                 "name": "SeasonChronicleEncounterALabel",
                 "id": "encounterOptionALabel",
                 "widget": {
-                  "top": 10,
+                  "top": 43,
                   "left": 8,
                   "right": 8
                 },
-                "height": 28,
+                "height": 42,
                 "text": "",
-                "styleSlot": "season.chronicle.label.button"
+                "styleSlot": "season.chronicle.portrait.label.button"
               }
             ]
           }

@@ -9,6 +9,7 @@
 import { BlockInputEvents, Color, Graphics, Label, Layers, Node, Sprite, UIOpacity, UITransform } from 'cc';
 import { buildParade, PARADE_TEXTS, type Parade, type ParadeItem } from '../../core/world/SeasonParade';
 import { createCaptureTracker, type CaptureTracker } from '../../core/world/SeasonShowCityCapture';
+import { ownerChangeFxOn, PROVINCE_NOTICE_SEC, type ProvinceFlip } from '../../core/world/OwnerChangeFx';
 import type { ShowScript } from '../../core/world/SeasonShowStage';
 import { destroyAlive, isAlive, runAllSafely } from '../../core/world/SafeTeardown';
 import type { SeasonShowStartOptions } from './SeasonShowLayer';
@@ -66,13 +67,16 @@ const UI_TEXTS: Readonly<Record<string, string>> = {
     'season_show.parade.done': '完成',
     'season_show.parade.quiet': '這一季天下無事',
     'season_show.parade.worldGroup': '天下',
+    'season_show.parade.provinceFlip': '{p}易主：{a} → {b}',
+    'season_show.parade.provinceTaken': '{p}歸{b}所有',
+    'season_show.parade.ownerCount': '本季易主 {n} 城',
 };
 
 const ICON_ZH: Readonly<Record<ParadeItem['type'], string>> = {
-    attack: '戰', ally: '盟', truce: '和', raid: '掠', disaster: '災', good: '豐', other: '事',
+    attack: '戰', ally: '盟', truce: '和', raid: '掠', disaster: '災', good: '豐', trade: '商', envoy: '使', other: '事',
 };
 const TYPE_HEX: Readonly<Record<ParadeItem['type'], string>> = {
-    attack: '#b8322a', ally: '#2f6fb8', truce: '#4f8a5b', raid: '#8a3f9a', disaster: '#6a4a3a', good: '#b88a24', other: '#6f6458',
+    attack: '#b8322a', ally: '#2f6fb8', truce: '#4f8a5b', raid: '#8a3f9a', disaster: '#6a4a3a', good: '#b88a24', trade: '#1f7f7a', envoy: '#3f5fa0', other: '#6f6458',
 };
 
 /** 其他事件淡到六成 */
@@ -167,6 +171,10 @@ export class SeasonParadeLayer {
     private _panTo: { x: number; y: number } | null = null;
     private _lastSize = '';
     private _destroyed = false;
+    /** 這一步要跳的整州易主通知（州 id → 內容），泡泡畫好後才擺，避免互相蓋住 */
+    private _flips = new Map<string, { flip: ProvinceFlip; name: string; x: number; y: number }>();
+    private _notices: Node[] = [];
+    private _bubbleBox: { x0: number; x1: number; y0: number; y1: number } | null = null;
 
     constructor(host: SeasonParadeHost) {
         this._host = host;
@@ -207,6 +215,7 @@ export class SeasonParadeLayer {
             },
             lordName: (lord, tribe) => this._lordName(lord, tribe),
             text: t,
+            ...(ownerChangeFxOn(opts.tuning) ? { ownerChange: { isKnown: (l: string) => !!nationName(l) || l in RULER_ZH } } : {}),
         }, TRIBE_CAMPS);
         this._host.resetView();
         this._host.setShowing(true);
@@ -233,6 +242,12 @@ export class SeasonParadeLayer {
         if (this._destroyed) return;
         this.stop();
         this._destroyed = true;
+    }
+
+    /** 整州換主（開啟易主動態時由面板通知）；「全部略過」與清單時不逐一跳。 */
+    noteProvinceFlip(flip: ProvinceFlip, name: string, x: number, y: number): void {
+        if (!this._parade || this._listing) return;
+        this._flips.set(flip.provinceId, { flip, name, x, y });
     }
 
     /** 點一下快轉 */
@@ -265,6 +280,7 @@ export class SeasonParadeLayer {
         }
         if (this._listing) return;
         this._t += dt;
+        if (this._notices.length > 0 && this._t >= PROVINCE_NOTICE_SEC) this._clearNotices();
         if (this._t >= parade.stepSec) this._next();
     }
 
@@ -317,6 +333,8 @@ export class SeasonParadeLayer {
         this._world = null;
         this._ui = null;
         this._bubble = null;
+        this._bubbleBox = null;
+        this._notices = [];
         this._face = null;
     }
 
@@ -445,6 +463,7 @@ export class SeasonParadeLayer {
             tag.getComponent(UIOpacity)!.opacity = lit.has(id) ? 255 : DIM_ALPHA;
             tag.setSiblingIndex(this._world!.children.length - 1);
         });
+        this._clearNotices();
         parade.steps[step].forEach((i) => {
             const c = this._captures?.take(parade.items[i].eventId);
             if (c) this._opts?.onCityCaptured?.(c);
@@ -462,12 +481,14 @@ export class SeasonParadeLayer {
             this._panTo = focus;
         }
         this._drawBubble(items, focus, top);
+        this._drawNotices();
         this._drawHeader(items[0], step, parade.steps.length);
     }
 
     private _drawBubble(items: ParadeItem[], focus: { x: number; y: number } | null, top: number): void {
         destroyAlive([this._bubble]);
         this._bubble = null;
+        this._bubbleBox = null;
         if (!focus || !this._world) return;
         const s = this._pt();
         const lines = items.map((i) => i.text);
@@ -484,6 +505,39 @@ export class SeasonParadeLayer {
         node.setPosition(x, y, 0);
         node.setScale(s, s, 1);
         this._bubble = node;
+        this._bubbleBox = { x0: x - half, x1: x + half, y0: y, y1: y + h * s };
+    }
+
+    private _clearNotices(): void {
+        destroyAlive(this._notices);
+        this._notices = [];
+        this._flips.clear();
+    }
+
+    /** 整州易主通知：擺在州的位置；會壓到說明泡泡時移到城名牌下面。 */
+    private _drawNotices(): void {
+        if (!this._world) return;
+        const s = this._pt();
+        const h = 30;
+        this._flips.forEach(({ flip, name, x, y }) => {
+            const text = fill(t(flip.from ? 'season_show.parade.provinceFlip' : 'season_show.parade.provinceTaken'), {
+                p: name, a: flip.from ? this._lordName(flip.from, false) : '', b: this._lordName(flip.to, false),
+            });
+            const w = textW(text, 16) + 28;
+            const half = (w / 2) * s;
+            const px = Math.max(-this._host.mapW / 2 + half, Math.min(this._host.mapW / 2 - half, x));
+            const box = this._bubbleBox;
+            const hit = !!box && px + half > box.x0 && px - half < box.x1 && y + (h / 2) * s > box.y0 && y - (h / 2) * s < box.y1;
+            const below = box ? box.y0 - (62 + h / 2) * s : y;
+            const py = Math.max(-this._host.mapH / 2 + (h / 2) * s, hit ? below : y);
+            const node = mk(this._world!, 'province_notice');
+            panel(node.addComponent(Graphics), -w / 2, -h / 2, w, h, hex(this._lordHex(flip.to, false)), GOLD, 8, 2);
+            label(node, text, 16, 0, 0, CREAM);
+            node.setPosition(px, py, 0);
+            node.setScale(s, s, 1);
+            this._notices.push(node);
+        });
+        this._flips.clear();
     }
 
     private _button(parent: Node, name: string, key: string, x: number, y: number, w: number, onTap: () => void): void {
@@ -565,6 +619,7 @@ export class SeasonParadeLayer {
         this._flushCaptures();
         destroyAlive([this._bubble]);
         this._bubble = null;
+        this._clearNotices();
         for (const ac of this._actors) ac.node.getComponent(UIOpacity)!.opacity = DIM_ALPHA;
         this._drawHeader(null, 0, 0);
 
@@ -590,7 +645,8 @@ export class SeasonParadeLayer {
             columns[c].push(b);
             heights[c] += b.h;
         }
-        const extra = parade.reveals.length * 20 + (blocks.length === 0 ? 24 : 0);
+        const countH = parade.ownerChanges ? 22 : 0;
+        const extra = countH + parade.reveals.length * 20 + (blocks.length === 0 ? 24 : 0);
         const boxW = Math.max(280, Math.min(availW, cols * colW + 24));
         const boxH = 44 + Math.max(0, ...heights) + extra + 52;
         const k = Math.min(1, availH / boxH, availW / boxW);
@@ -602,9 +658,11 @@ export class SeasonParadeLayer {
         panel(box.addComponent(Graphics), -boxW / 2, -boxH / 2, boxW, boxH, PAPER, GOLD, 12, 2);
         const top = boxH / 2;
         label(box, t('season_show.parade.listTitle'), 18, 0, top - 22, INK);
+        if (parade.ownerChanges) label(box, fill(t('season_show.parade.ownerCount'), { n: parade.ownerChanges }), 14, 0, top - 46, INK);
+        const listTop = top - 44 - countH;
         const x0 = -(cols * colW) / 2;
         columns.forEach((col, c) => {
-            let y = top - 44;
+            let y = listTop;
             for (const { g, h } of col) {
                 const x = Math.max(-boxW / 2 + 14, x0 + c * colW + 8);
                 const name = g.lord ? this._lordName(g.lord, g.tribe) : t('season_show.parade.worldGroup');
@@ -624,7 +682,7 @@ export class SeasonParadeLayer {
                 y -= h;
             }
         });
-        let y = top - 44 - Math.max(0, ...heights) - 10;
+        let y = listTop - Math.max(0, ...heights) - 10;
         for (const line of parade.reveals) {
             label(box, line, 13, 0, y, INK);
             y -= 20;
