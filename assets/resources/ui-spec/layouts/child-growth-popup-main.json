@@ -47,6 +47,7 @@
           {
             "type": "container",
             "name": "CgAvatar",
+            "lazySlot": true,
             "id": "cgAvatar",
             "widget": {
               "top": 116,
@@ -58,6 +59,7 @@
           {
             "type": "container",
             "name": "CgParent",
+            "lazySlot": true,
             "id": "cgParent",
             "widget": {
               "top": 228,
@@ -120,6 +122,7 @@
               {
                 "type": "container",
                 "name": "CgEmblemA",
+                "lazySlot": true,
                 "id": "cgEmblemA",
                 "widget": {
                   "top": 24,
@@ -156,6 +159,7 @@
                   {
                     "type": "container",
                     "name": "CgEffectIconA1",
+                    "lazySlot": true,
                     "id": "cgEffectIconA1",
                     "widget": {
                       "left": 12,
@@ -194,6 +198,7 @@
                   {
                     "type": "container",
                     "name": "CgEffectIconA2",
+                    "lazySlot": true,
                     "id": "cgEffectIconA2",
                     "widget": {
                       "left": 12,
@@ -234,6 +239,7 @@
               {
                 "type": "container",
                 "name": "CgEmblemB",
+                "lazySlot": true,
                 "id": "cgEmblemB",
                 "widget": {
                   "top": 24,
@@ -270,6 +276,7 @@
                   {
                     "type": "container",
                     "name": "CgEffectIconB1",
+                    "lazySlot": true,
                     "id": "cgEffectIconB1",
                     "widget": {
                       "left": 12,
@@ -308,6 +315,7 @@
                   {
                     "type": "container",
                     "name": "CgEffectIconB2",
+                    "lazySlot": true,
                     "id": "cgEffectIconB2",
                     "widget": {
                       "left": 12,
