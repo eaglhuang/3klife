@@ -219,7 +219,7 @@ import { HallBoardPanelController, HALL_BOARD_MAX_ROWS } from '../core/HallBoard
 import { hallPlayerOf, officerPromotionScriptLines, OFFICER_ERA_KEPT_LINE } from '../../core/systems/OfficerSnapshot';
 import { loadLobbyHub } from '../../core/systems/HallMissionBoardPresenter';
 import { officerDisplayOf } from '../../core/systems/OfficerDisplay';
-import { LOBBY_ACTION_NOT_OPEN_TEXT, LOBBY_CATEGORIES, LOBBY_SUB_SLOTS, actionAt, lobbyActionName, buildLobbyCityHubView, categoryButtonId, computeSubMenuLayout, switchCityHubCity, toggleCategory, type LobbyActionId, type SubMenuLayout, type LobbyCategoryId } from '../core/LobbyCityHubController';
+import { LOBBY_ACTION_NOT_OPEN_TEXT, LOBBY_CATEGORIES, LOBBY_SUB_SLOTS, actionAt, lobbyActionName, buildLobbyCityHubView, categoryButtonId, computeSubMenuLayout, SUB_MENU_BTN_W, SUB_MENU_BTN_W_PORTRAIT, SUB_MENU_MAX_W, switchCityHubCity, toggleCategory, type LobbyActionId, type SubMenuLayout, type LobbyCategoryId } from '../core/LobbyCityHubController';
 import { parseCityProfileFile, type CityProfile } from '../../core/city/CityProfile';
 import cityProfilesJson from '../../../resources/data/city-profiles.provisional.json';
 import { nurtureGraduationRows } from '../core/NurtureGraduationView';
@@ -2636,7 +2636,7 @@ export class LobbyScene extends Component {
         const subMenuUi = subMenuNode?.getComponent(UITransform);
         if (subMenuUi && view.visibleSubCount > 0) {
             if (subMenuNode && (this._cityHubSubMenuAppliedCount !== view.visibleSubCount || this._cityHubSubMenuAppliedNode !== subMenuNode)) {
-                const layout = computeSubMenuLayout(view.visibleSubCount);
+                const layout = computeSubMenuLayout(view.visibleSubCount, SUB_MENU_MAX_W, peekOrientation() === 'portrait' ? SUB_MENU_BTN_W_PORTRAIT : SUB_MENU_BTN_W);
                 subMenuUi.setContentSize(layout.width, subMenuUi.height);
                 applySubMenuLayout(subMenuNode, layout);
                 this._cityHubSubMenuAppliedCount = view.visibleSubCount;
