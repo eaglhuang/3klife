@@ -32,6 +32,8 @@ import {
 } from '../../../assets/scripts/shared/api/ServerProtocol';
 import { SqlWalletPort } from './ports/SqlWalletPort';
 import { SqlSaveStore, type SnapshotRow } from './ports/SqlSaveStore';
+import { SqlBStateStore } from './BStateStore';
+import { B_REPLAYERS, runBReplays, type BReplayer } from '../commands/BReplayRunner';
 import { decideConfigVer, loadConfigVersions } from '../commands/ConfigVersions';
 import { COMMAND_ARCHIVE_BATCH, DEFAULT_RETENTION, commandArchiveCutoff, commandArchiveKey, type RetentionPolicy } from '../retention/Retention';
 import { DEFAULT_COMMAND_POLICY, judgeBatch, refillCredit, type BatchAdjustment, type BatchAnomaly, type CommandPolicy } from '../commands/BatchJudge';
@@ -481,7 +483,46 @@ export class PlayerAuthority extends DurableObject<Env> {
         for (const seq of run.pending) sql.exec("UPDATE command_log SET status = 'pending_replay' WHERE seq = ?", seq);
         const adjusted: BatchAdjustment[] = [];
         for (const v of this.applyVerdicts(run.verdicts, now, anomalies)) adjusted.push({ seq: v.seq, reason: API_ERRORS.REPLAY_MISMATCH.code });
-        return { anomalies, adjusted: this.commandPolicy.enforce === 'clamp' ? adjusted : [], pending: run.pending.length > 0 };
+        // 有狀態 B 級重演（SRV-14 第 5.2、9.2 節，PROG-2-12614）：寫 owned 分片的命令在伺服器分片上執行
+        const bRun = this.replayBState(rows, seeds, badSeed, now, anomalies, queued);
+        for (const v of this.applyVerdicts(bRun.verdicts, now, anomalies)) adjusted.push({ seq: v.seq, reason: API_ERRORS.REPLAY_MISMATCH.code });
+        return { anomalies, adjusted: this.commandPolicy.enforce === 'clamp' ? adjusted : [], pending: run.pending.length > 0 || bRun.pending };
+    }
+
+    /**
+     * 一段 B 級重演：在同一個交易裡寫回改過的 owned 分片、推進 bstate_replay_seq、標 pending；
+     * 中途例外整段不寫；積壓超過上限就降 mirror。還沒登錄任何重演器時什麼都不做。
+     */
+    private replayBState(
+        rows: readonly { seq: number; record: CommandRecord; status: string }[],
+        seeds: ReadonlyMap<number, string | number>,
+        badSeed: ReadonlySet<number>,
+        now: number,
+        anomalies: BatchAnomaly[],
+        queued: number,
+        registry: Readonly<Record<string, BReplayer>> = B_REPLAYERS,
+    ): { verdicts: ReplayVerdict[]; pending: boolean } {
+        if (Object.keys(registry).length === 0) return { verdicts: [], pending: false };
+        const store = new SqlBStateStore(this.ctx.storage.sql);
+        if (!store.hasAny()) return { verdicts: [], pending: false };
+        const items = [];
+        for (const row of rows) {
+            if (row.status !== 'logged') break;
+            if (!registry[row.record.name] || badSeed.has(row.seq)) continue;
+            items.push({ record: row.record, seed: seeds.get(row.seq) });
+        }
+        if (items.length === 0) return { verdicts: [], pending: false };
+        const run = runBReplays(items, store.loadState(), {
+            budgetMs: this.replayPolicy.cpuBudgetMs, now, registry, pendingBefore: queued,
+        });
+        for (const a of run.anomalies) anomalies.push(a);
+        if (run.aborted) return { verdicts: [], pending: false };
+        this.ctx.storage.transactionSync(() => {
+            if (run.lastSeq !== null) store.writeBack(run.writes, run.lastSeq, RULE_VER, now);
+            if (run.demote.length > 0) store.demote(run.demote);
+            for (const seq of run.pending) this.ctx.storage.sql.exec("UPDATE command_log SET status = 'pending_replay' WHERE seq = ?", seq);
+        });
+        return { verdicts: run.verdicts, pending: run.pending.length > 0 };
     }
 
     /** 重演環境：預先讀這批用到的配表包（R2，async），保底讀 reward_pity（PROG-2-12525） */
@@ -590,12 +631,17 @@ export class PlayerAuthority extends DurableObject<Env> {
         const wallet = this.wallet().snapshot();
         const authorityWallet: Record<string, number> = {};
         for (const c of PAID_CURRENCIES) authorityWallet[c] = wallet[c] ?? 0;
+        const bstate = new SqlBStateStore(this.ctx.storage.sql);
+        const raw = row ? JSON.parse(row.body) as unknown : null;
+        // owned 分片以伺服器為準組回（SRV-14 第 5.6 節）；換裝置拿到伺服器認可的進度
+        const snapshot = raw && typeof raw === 'object' && !Array.isArray(raw) ? bstate.mergeOwned(raw as Record<string, unknown>) : raw;
         return this.okResult(req.reqId, {
-            snapshot: row ? JSON.parse(row.body) : null,
+            snapshot,
             anchorHash: row ? row.body_hash : null,
             saveRev,
             aRev,
             authority: { wallet: authorityWallet },
+            bstate: bstate.hasAny() ? 'ready' : 'missing',
         }, now, saveRev, aRev);
     }
 
@@ -612,16 +658,35 @@ export class PlayerAuthority extends DurableObject<Env> {
         const forbidden = findAuthorityField(snapshot);
         if (forbidden) return fail(API_ERRORS.FORBIDDEN_FIELD, `快照不得帶 A 級欄位 ${forbidden}`);
 
+        // 檢查點帶 ackSeq（快照當下已確認的最後一筆命令）；沒帶就用伺服器目前的確認水位（SRV-14 第 5.3 節）
+        const rawAck = asRecord(req.body).args && asRecord(asRecord(req.body).args).ackSeq;
+        const ackSeq = typeof rawAck === 'number' && Number.isInteger(rawAck) && rawAck >= 0 ? rawAck : this.metaInt('cmd_acked_seq');
+        const bstate = new SqlBStateStore(this.ctx.storage.sql);
+        if (bstate.isStale(ackSeq)) {
+            return fail(API_ERRORS.CHECKPOINT_STALE, `檢查點 ackSeq ${ackSeq} 早於伺服器水位 ${bstate.baseSeq()}，整份忽略`);
+        }
+
         const hash = hashSnapshot(snapshot);
         const text = JSON.stringify(snapshot);
         const rev = this.metaInt('save_rev') + 1;
-        const archived = new SqlSaveStore(this.ctx.storage.sql).insert(rev, text, hash, now);
-        this.setMeta('save_rev', String(rev));
-        const out = this.okResult<SaveFullResponse>(req.reqId, { hash, saveRev: rev }, now, rev, this.metaInt('a_rev'));
-        this.ctx.storage.sql.exec(
-            'INSERT INTO idempotency (idem_key, response_json, created_at) VALUES (?, ?, ?)',
-            idemKey, JSON.stringify(out), now,
-        );
+        let archived: SnapshotRow[] = [];
+        let applied!: ReturnType<SqlBStateStore['apply']>;
+        let out!: ApiResult<SaveFullResponse>;
+        this.ctx.storage.transactionSync(() => {
+            archived = new SqlSaveStore(this.ctx.storage.sql).insert(rev, text, hash, now);
+            this.setMeta('save_rev', String(rev));
+            applied = bstate.apply(snapshot as Record<string, unknown>, ackSeq, RULE_VER, now);
+            const { anomalies: _anomalies, ...summary } = applied;
+            out = this.okResult<SaveFullResponse>(req.reqId, { hash, saveRev: rev, bstate: summary }, now, rev, this.metaInt('a_rev'));
+            this.ctx.storage.sql.exec(
+                'INSERT INTO idempotency (idem_key, response_json, created_at) VALUES (?, ?, ?)',
+                idemKey, JSON.stringify(out), now,
+            );
+        });
+        for (const a of applied.anomalies) {
+            await this.env.DB.prepare('INSERT INTO anomaly_log (player_id, code, detail_json, created_at) VALUES (?, ?, ?, ?)')
+                .bind(req.playerId, a.code, JSON.stringify(a.detail), now).run();
+        }
         if (archived.length > 0) await this.archiveSnapshots(archived);
         return out;
     }
