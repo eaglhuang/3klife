@@ -121,6 +121,11 @@ export const TALLY_CARD_TEXT_FALLBACK_ZH_TW: Readonly<Record<string, string>> = 
     'ui.tally.peek.limit': '全場限調遣 {0} 隊',
     'ui.tally.badge.field': '滿',
 };
+/** 已送翻譯需求（i18n-requests/mobile-battle-hud-1222.json）、四語檔還沒收錄的 key；收錄後移進上面那張表 */
+export const TALLY_CARD_TEXT_PENDING_ZH_TW: Readonly<Record<string, string>> = {
+    // 缺口徽章（缺兵、缺糧共用）
+    'battle.tally.short_count': '缺 {0}',
+};
 export const TALLY_CARD_TEXT_KEYS = Object.keys(TALLY_CARD_TEXT_FALLBACK_ZH_TW);
 
 export type TallyCardTextLookup = (key: string, ...args: string[]) => string;
@@ -130,7 +135,7 @@ export function withTallyCardTextFallback(lookup?: TallyCardTextLookup): TallyCa
     return (key, ...args) => {
         const localized = lookup ? lookup(key, ...args) : key;
         if (localized !== key) return localized;
-        const template = TALLY_CARD_TEXT_FALLBACK_ZH_TW[key];
+        const template = TALLY_CARD_TEXT_FALLBACK_ZH_TW[key] ?? TALLY_CARD_TEXT_PENDING_ZH_TW[key];
         if (template === undefined) return key;
         return template.replace(/\{(\d+)\}/g, (_m, i: string) => args[Number(i)] ?? '');
     };

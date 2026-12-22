@@ -152,9 +152,12 @@ async function runScenario(sc: Scenario): Promise<void> {
     };
 
     let npcBoughtTotal = 0;
+    /** 武將互市收的市場交易稅（5%，回收＝自黃金總量移除，不入任何帳戶）累計 */
+    let marketTaxTotal = 0;
     for (let season = 1; season <= SEASONS; season++) {
         const tag = `[${sc.label}] 第 ${season} 季`;
         const goldBefore = goldTotal(sim.econ);
+        const marketTaxAtSeasonStart = marketTaxTotal;
         const foodBefore = sim.food;
         const itemsBefore: Record<string, number> = {};
         for (const item of [...ITEMS, RICE]) itemsBefore[item] = itemTotal(sim, item);
@@ -318,8 +321,14 @@ async function runScenario(sc: Scenario): Promise<void> {
             if (!res.ok) continue;
             const price = lst.count * lst.unitPriceGold;
             assert.equals(price, res.price, `${tag} 成交價不等於數量×單價`);
-            assert.equals(Math.round(price * params.saleTreasuryShare), res.treasuryPart, `${tag} 府庫分成不精確`);
-            assert.equals(price - res.treasuryPart, res.sellerPart, `${tag} 賣方分成不精確`);
+            // 算法：稅 = round(價 × 稅率)（回收）；淨額 = 價 − 稅，府庫 = round(淨額 × 分成)，賣方 = 淨額 − 府庫
+            const taxRate = params.marketTaxRate ?? 0;
+            const expectTax = Math.round(price * taxRate);
+            const expectTreasury = Math.round((price - expectTax) * params.saleTreasuryShare);
+            assert.equals(expectTax, res.taxPart, `${tag} 交易稅不精確`);
+            assert.equals(expectTreasury, res.treasuryPart, `${tag} 府庫分成不精確`);
+            assert.equals(price - res.taxPart - res.treasuryPart, res.sellerPart, `${tag} 賣方分成不精確`);
+            marketTaxTotal += res.taxPart;
             sim.listings = res.listings;
             sim.econ = res.economy;
             addInv(sim.inv, buyer, lst.itemId, lst.count);
@@ -346,7 +355,9 @@ async function runScenario(sc: Scenario): Promise<void> {
         assert.equals(sim.settledSales, settled.length, `${tag} 成交計數與已成交掛單數不符`);
 
         // 全局守恆（整季）：黃金變化 ＝ 商業稅 + NPC 外部注入；內部互市不改總量
-        assert.equals(taxGold + npcGold, goldTotal(sim.econ) - goldBefore, `${tag} 整季黃金守恆失敗（外部注入對不上）`);
+        // 交易稅是已記錄的回收（消耗），整季黃金變化要減掉它
+        const seasonMarketTax = marketTaxTotal - marketTaxAtSeasonStart;
+        assert.equals(taxGold + npcGold - seasonMarketTax, goldTotal(sim.econ) - goldBefore, `${tag} 整季黃金守恆失敗（外部注入與回收對不上）`);
         // 成品守恆（背包＋未成交掛單）：本季生產 2 件輪替成品（無消耗）；米生產 1 份/武將，換糧消耗 ＝ foodGained ÷ 比率
         const convertedRice = foodGained / params.foodToGrainRatePerUnit;
         assert.equals(GENERALS.length - convertedRice, itemTotal(sim, RICE) - itemsBefore[RICE], `${tag} 米的守恆失敗`);

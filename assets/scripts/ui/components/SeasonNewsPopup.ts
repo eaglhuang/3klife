@@ -11,7 +11,8 @@
  */
 import { Color, Graphics, Label, Node, Tween, tween, UITransform, Vec3, Widget } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
-import { formatSeasonNewsHeadline, type SeasonNewsHeadline } from '../../core/systems/SeasonNews';
+import { formatSeasonNewsHeadline, WORLD_NEWS_KIND, type SeasonNewsHeadline } from '../../core/systems/SeasonNews';
+import { tr } from '../world/anim/WorldMapI18n';
 import { peekOrientation } from '../core/OrientationManager';
 import { hidePopupSpeaker, showPopupSpeaker, type PopupSpeakerPlacement } from '../core/PopupGeneralSpeaker';
 
@@ -22,7 +23,37 @@ export const SEASON_NEWS_PAPER_RATIO_PORTRAIT = { width: 0.94, height: 0.62 } as
 const SHADE_PORTRAIT = new Color(14, 10, 6, 244);
 /** 頭條各行中心高度（底板高度比例，0＝底、1＝頂） */
 const HEADLINE_Y = [0.68, 0.54, 0.40] as const;
+/** 頭條行的行高與字級（底板高度比例） */
+const HEADLINE_ROW = { fh: 0.12, size: 0.044 } as const;
+/** 有天下大事時改用緊湊排法：自家頭條最多 3 行、天下大事最多 3 行，中間一行小標 */
+const WORLD_ROWS = 3;
+/** 緊湊排法的上下緣（底板高度比例）：報頭分隔線下方到吐槽框上方 */
+const COMPACT_TOP = 0.75;
+const COMPACT_BOTTOM = 0.29;
 const SPEAKER_SLOT = 'news';
+
+export interface CompactNewsLayout {
+    /** 各行中心高度與行高（底板高度比例） */
+    home: { fy: number; fh: number }[];
+    caption: { fy: number; fh: number };
+    world: { fy: number; fh: number }[];
+    /** 字級（底板高度比例） */
+    size: number;
+}
+
+/** 自家頭條句子長，留兩行高；天下大事與小標各一行高。行數少時不撐滿，從上往下排 */
+export function compactNewsLayout(home: number, world: number): CompactNewsLayout {
+    const unit = Math.min(0.06, (COMPACT_TOP - COMPACT_BOTTOM) / (home * 2 + 1 + world));
+    let top = COMPACT_TOP;
+    const take = (n: number): { fy: number; fh: number } => {
+        const fh = unit * n;
+        top -= fh;
+        return { fy: top + fh / 2, fh };
+    };
+    const homeRows = Array.from({ length: home }, () => take(2));
+    const caption = take(1);
+    return { home: homeRows, caption, world: Array.from({ length: world }, () => take(1)), size: Math.min(0.044, unit / 1.35) };
+}
 const SPEAKER_PLACEMENT: PopupSpeakerPlacement = {
     avatarX: 0.12, avatarY: 0.17, avatarSize: 0.22,
     bubble: { x: 0.58, y: 0.17, width: 0.7, height: 0.2 },
@@ -74,6 +105,10 @@ export class SeasonNewsPopup {
     private _closeBg!: Graphics;
     private _closeBgNode!: Node;
     private _rows: PlacedLabel[] = [];
+    private _worldCaption!: PlacedLabel;
+    private _worldRows: PlacedLabel[] = [];
+    /** 目前這期的行數；world 為 0 時用原本三行的排法 */
+    private _counts = { home: 0, world: 0 };
     private _resolve: (() => void) | null = null;
     private _host: Node | null = null;
 
@@ -88,11 +123,18 @@ export class SeasonNewsPopup {
         this._closeLabel.label.string = t('ui.close');
         this._edition.label.string = t('ui.seasonNews.edition', String(view.issueNo), view.seasonLabel);
         this._hint.label.string = t('ui.seasonNews.hint');
-        this._rows.forEach((row, i) => {
-            const headline = view.headlines[i];
+        const world = view.headlines.filter((h) => h.kind === WORLD_NEWS_KIND);
+        const home = view.headlines.filter((h) => h.kind !== WORLD_NEWS_KIND);
+        const put = (rows: PlacedLabel[], list: readonly SeasonNewsHeadline[]): void => rows.forEach((row, i) => {
+            const headline = list[i];
             row.node.active = !!headline;
             row.label.string = headline ? `◆ ${formatSeasonNewsHeadline(headline, t)}` : '';
         });
+        put(this._rows, home);
+        put(this._worldRows, world);
+        this._counts = { home: Math.min(home.length, this._rows.length), world: Math.min(world.length, this._worldRows.length) };
+        this._worldCaption.node.active = world.length > 0;
+        this._worldCaption.label.string = tr('ui.seasonNews.worldTitle', '天下大事');
         root.active = true;
         root.setSiblingIndex(host.children.length - 1);
         this._layout();
@@ -149,7 +191,9 @@ export class SeasonNewsPopup {
 
         this._masthead = this._placed(paper, 'Masthead', 0.5, 0.9, 0.9, 0.13, 0.085, INK, Label.HorizontalAlign.CENTER);
         this._edition = this._placed(paper, 'Edition', 0.5, 0.815, 0.9, 0.06, 0.036, INK_SOFT, Label.HorizontalAlign.CENTER);
-        this._rows = HEADLINE_Y.map((fy, i) => this._placed(paper, `Headline${i + 1}`, 0.5, fy, 0.86, 0.12, 0.044, INK, Label.HorizontalAlign.LEFT));
+        this._rows = HEADLINE_Y.map((fy, i) => this._placed(paper, `Headline${i + 1}`, 0.5, fy, 0.86, HEADLINE_ROW.fh, HEADLINE_ROW.size, INK, Label.HorizontalAlign.LEFT));
+        this._worldCaption = this._placed(paper, 'WorldCaption', 0.5, 0.5, 0.86, 0.05, 0.036, ACCENT, Label.HorizontalAlign.LEFT);
+        this._worldRows = Array.from({ length: WORLD_ROWS }, (_v, i) => this._placed(paper, `WorldNews${i + 1}`, 0.5, 0.5, 0.86, 0.05, 0.036, INK, Label.HorizontalAlign.LEFT));
         this._hint = this._placed(paper, 'Hint', 0.36, 0.035, 0.6, 0.05, 0.034, INK_SOFT, Label.HorizontalAlign.CENTER);
         this._closeBgNode = this._child(paper, 'CloseBg');
         this._closeBg = this._closeBgNode.addComponent(Graphics);
@@ -225,12 +269,22 @@ export class SeasonNewsPopup {
         this._rules.lineTo(lx1, ly1);
         this._rules.stroke();
 
-        for (const item of [this._masthead, this._edition, this._hint, this._closeLabel, ...this._rows]) {
+        const compact = this._counts.world > 0;
+        if (compact) {
+            const plan = compactNewsLayout(this._counts.home, this._counts.world);
+            const place = (item: PlacedLabel, at: { fy: number; fh: number } | undefined): void => { if (at) Object.assign(item, at, { size: plan.size }); };
+            this._rows.forEach((row, i) => place(row, plan.home[i]));
+            place(this._worldCaption, plan.caption);
+            this._worldRows.forEach((row, i) => place(row, plan.world[i]));
+        } else {
+            this._rows.forEach((row, i) => Object.assign(row, HEADLINE_ROW, { fy: HEADLINE_Y[i] }));
+        }
+        for (const item of [this._masthead, this._edition, this._hint, this._closeLabel, this._worldCaption, ...this._rows, ...this._worldRows]) {
             const [x, y] = at(item.fx, item.fy);
             item.node.setPosition(x, y, 0);
             item.node.getComponent(UITransform)!.setContentSize(Math.round(item.fw * w), Math.round(item.fh * h));
             // 直屏：頭條行拉高（可折兩行）、字級以寬度為準放大，閱讀才夠大
-            const tall = portrait && this._rows.includes(item);
+            const tall = portrait && !compact && this._rows.includes(item);
             if (tall) item.node.getComponent(UITransform)!.setContentSize(Math.round(item.fw * w), Math.round(item.fh * h * 1.1));
             item.label.fontSize = Math.max(14, Math.round(item.size * h));
             item.label.lineHeight = Math.round(item.label.fontSize * 1.3);

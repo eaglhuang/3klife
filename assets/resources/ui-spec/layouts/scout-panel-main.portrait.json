@@ -62,7 +62,7 @@
             "name": "ScoutEnemyBlock",
             "id": "scoutEnemyBlock",
             "widget": {
-              "top": 96,
+              "top": 112,
               "left": 48,
               "right": 48
             },
@@ -78,7 +78,7 @@
                   "left": 24,
                   "right": 24
                 },
-                "height": 34,
+                "height": 52,
                 "text": "敵首情報",
                 "styleSlot": "scout.label.heading",
                 "fontSize": 40,
@@ -89,11 +89,11 @@
                 "name": "ScoutEnemyBody",
                 "id": "scoutEnemyBody",
                 "widget": {
-                  "top": 54,
+                  "top": 72,
                   "left": 24,
                   "right": 24
                 },
-                "height": 150,
+                "height": 196,
                 "text": "",
                 "styleSlot": "scout.label.body",
                 "fontSize": 38,
@@ -106,7 +106,7 @@
             "name": "ScoutMechanicBlock",
             "id": "scoutMechanicBlock",
             "widget": {
-              "top": 224,
+              "top": 408,
               "left": 48,
               "right": 48
             },
@@ -122,7 +122,7 @@
                   "left": 24,
                   "right": 24
                 },
-                "height": 34,
+                "height": 52,
                 "text": "核心機制",
                 "styleSlot": "scout.label.heading",
                 "fontSize": 40,
@@ -133,11 +133,11 @@
                 "name": "ScoutMechanicBody",
                 "id": "scoutMechanicBody",
                 "widget": {
-                  "top": 54,
+                  "top": 72,
                   "left": 24,
                   "right": 24
                 },
-                "height": 150,
+                "height": 196,
                 "text": "",
                 "styleSlot": "scout.label.body",
                 "fontSize": 38,
@@ -150,7 +150,7 @@
             "name": "ScoutRiskBlock",
             "id": "scoutRiskBlock",
             "widget": {
-              "top": 352,
+              "top": 704,
               "left": 48,
               "right": 48
             },
@@ -166,7 +166,7 @@
                   "left": 24,
                   "right": 24
                 },
-                "height": 34,
+                "height": 52,
                 "text": "風險標籤",
                 "styleSlot": "scout.label.heading",
                 "fontSize": 40,
@@ -177,11 +177,11 @@
                 "name": "ScoutRiskBody",
                 "id": "scoutRiskBody",
                 "widget": {
-                  "top": 54,
+                  "top": 72,
                   "left": 24,
                   "right": 24
                 },
-                "height": 150,
+                "height": 196,
                 "text": "",
                 "styleSlot": "scout.label.body",
                 "fontSize": 38,
@@ -194,7 +194,7 @@
             "name": "ScoutLoadoutBlock",
             "id": "scoutLoadoutBlock",
             "widget": {
-              "top": 480,
+              "top": 1000,
               "left": 48,
               "right": 48
             },
@@ -210,7 +210,7 @@
                   "left": 24,
                   "right": 24
                 },
-                "height": 34,
+                "height": 52,
                 "text": "推薦檢核",
                 "styleSlot": "scout.label.heading",
                 "fontSize": 40,
@@ -221,11 +221,11 @@
                 "name": "ScoutLoadoutReady",
                 "id": "scoutLoadoutReady",
                 "widget": {
-                  "top": 54,
+                  "top": 72,
                   "left": 24,
                   "right": 24
                 },
-                "height": 150,
+                "height": 196,
                 "text": "",
                 "styleSlot": "scout.label.ready",
                 "fontSize": 38,
@@ -236,11 +236,11 @@
                 "name": "ScoutLoadoutMissing",
                 "id": "scoutLoadoutMissing",
                 "widget": {
-                  "top": 54,
+                  "top": 72,
                   "left": 24,
                   "right": 24
                 },
-                "height": 150,
+                "height": 196,
                 "text": "",
                 "styleSlot": "scout.label.missing",
                 "fontSize": 38,
@@ -251,11 +251,11 @@
                 "name": "ScoutLoadoutRisk",
                 "id": "scoutLoadoutRisk",
                 "widget": {
-                  "top": 54,
+                  "top": 72,
                   "left": 24,
                   "right": 24
                 },
-                "height": 150,
+                "height": 196,
                 "text": "",
                 "styleSlot": "scout.label.risk",
                 "fontSize": 38,
@@ -266,11 +266,11 @@
                 "name": "ScoutLoadoutNone",
                 "id": "scoutLoadoutNone",
                 "widget": {
-                  "top": 54,
+                  "top": 72,
                   "left": 24,
                   "right": 24
                 },
-                "height": 150,
+                "height": 196,
                 "text": "",
                 "styleSlot": "scout.label.body",
                 "fontSize": 38,
@@ -283,11 +283,11 @@
             "name": "BtnScoutCancel",
             "id": "btnScoutCancel",
             "widget": {
-              "bottom": 36,
-              "left": 160
+              "bottom": 32,
+              "left": 48
             },
-            "width": 320,
-            "height": 72,
+            "width": 440,
+            "height": 104,
             "skinSlot": "scout.button.cancel.bg",
             "children": [
               {
@@ -312,11 +312,11 @@
             "name": "BtnScoutSortie",
             "id": "btnScoutSortie",
             "widget": {
-              "bottom": 36,
-              "right": 160
+              "bottom": 32,
+              "right": 48
             },
-            "width": 320,
-            "height": 72,
+            "width": 440,
+            "height": 104,
             "skinSlot": "scout.button.sortie.bg",
             "children": [
               {
@@ -341,11 +341,11 @@
             "name": "ScoutLoadoutHelp",
             "id": "scoutLoadoutHelp",
             "widget": {
-              "top": 610,
+              "top": 1300,
               "left": 48,
               "right": 48
             },
-            "height": 72,
+            "height": 92,
             "text": "",
             "styleSlot": "scout.label.body",
             "fontSize": 38,
@@ -356,11 +356,11 @@
             "name": "ScoutAutofillNote",
             "id": "scoutAutofillNote",
             "widget": {
-              "top": 696,
+              "top": 1400,
               "left": 372,
               "right": 48
             },
-            "height": 56,
+            "height": 88,
             "text": "",
             "styleSlot": "scout.label.body",
             "fontSize": 38,
@@ -371,11 +371,11 @@
             "name": "BtnScoutAutofill",
             "id": "btnScoutAutofill",
             "widget": {
-              "top": 696,
+              "top": 1400,
               "left": 48
             },
             "width": 300,
-            "height": 56,
+            "height": 88,
             "skinSlot": "scout.button.cancel.bg",
             "children": [
               {
@@ -449,11 +449,11 @@
                     "name": "BtnScoutConfirmNo",
                     "id": "btnScoutConfirmNo",
                     "widget": {
-                      "bottom": 40,
-                      "left": 60
+                      "bottom": 36,
+                      "left": 48
                     },
-                    "width": 280,
-                    "height": 68,
+                    "width": 310,
+                    "height": 100,
                     "skinSlot": "scout.button.cancel.bg",
                     "children": [
                       {
@@ -478,11 +478,11 @@
                     "name": "BtnScoutConfirmYes",
                     "id": "btnScoutConfirmYes",
                     "widget": {
-                      "bottom": 40,
-                      "right": 60
+                      "bottom": 36,
+                      "right": 48
                     },
-                    "width": 280,
-                    "height": 68,
+                    "width": 310,
+                    "height": 100,
                     "skinSlot": "scout.button.risk.bg",
                     "children": [
                       {

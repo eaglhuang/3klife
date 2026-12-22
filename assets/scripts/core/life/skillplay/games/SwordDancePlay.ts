@@ -2,7 +2,7 @@
 /**
  * SwordDancePlay — 劍舞「跟拍連招」
  * 畫面中央的箭頭指示下一招的方向（上、右、下、左），跟著節拍線走到拍點時按對應方向鍵出劍。
- * 專屬變化：招式序列隨機；中途換拍（節拍變快）。拍點準確得滿分、稍偏得半分，八招總分 6.5 以上過關。
+ * 專屬變化：招式序列隨機；中途換拍（節拍變快）。拍點準確得滿分、稍偏得半分；拍點附近出錯招算失手，八招總分達標過關。
  */
 import tuning from '../../../../../resources/data/skill-play-sword_dance.json';
 import type { ArtPart, PartState, PlayControl, PlayResult, PlayView, SkillPlayDef, SkillPlayEntry, SkillPlayInstance } from '../SkillPlayTypes';
@@ -34,7 +34,7 @@ const controls: PlayControl[] = [
 ];
 
 export const SWORD_DEF: SkillPlayDef = {
-    skillId: 'sword_dance', nameKey: 'life.play.sword_dance.name', hintKey: 'life.play.sword_dance.hint',
+    skillId: 'sword_dance', nameKey: 'life.play.sword_dance.name', hintKey: 'life.play.sword_dance.hint2',
     coreOp: '依箭頭順序點方向，踩準拍點',
     twist: '招式序列隨機；第五招起中途換拍，節拍變快',
     expGame: 'timing', durationSec: 30, art, controls,
@@ -83,9 +83,15 @@ class SwordDanceInstance implements SkillPlayInstance {
     press(id: string, down: boolean): void {
         if (this.done || !down || this.move >= SWORD_MOVES) return;
         const k = DIR_KEYS.indexOf(id);
-        if (k < 0 || k !== this.seq[this.move]) return;
+        if (k < 0) return;
         const gap = Math.abs(this.t - this.beatAt[this.move]);
         if (gap > WINDOW) return;
+        if (k !== this.seq[this.move]) {
+            // 拍點附近出錯招：這一招直接失手
+            this.lastGood = 0;
+            this.move += 1;
+            return;
+        }
         const pts = gap <= PERFECT ? 1 : 0.5;
         this.score += pts;
         this.lastGood = pts;

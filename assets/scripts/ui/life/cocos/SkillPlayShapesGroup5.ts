@@ -102,8 +102,8 @@ export const DRAW_GROUP5: Partial<Record<VectorShapeId, (g: G, w: number, h: num
         for (let i = 0; i < 4; i++) rect(g, c, w * (0.24 + i * 0.13), h * 0.0, w * 0.1, h * 0.36, w * 0.05);
         rect(g, c, 0, h * 0.42, w * 0.3, h * 0.16, h * 0.08);
     },
-    palm: (g, w, h) => {
-        const c = col(240, 205, 175);
+    palm: (g, w, h, s) => {
+        const c = s.tint === 'hot' ? col(235, 95, 70) : col(240, 205, 175);
         disc(g, c, w * 0.5, h * 0.55, w * 0.32);
         for (let i = 0; i < 5; i++) seg(g, c, w * 0.1, w * (0.2 + i * 0.15), h * 0.2, w * (0.2 + i * 0.15), h * 0.02);
     },

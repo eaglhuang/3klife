@@ -170,3 +170,19 @@ export function computeBackgroundTilingOffset(
 export function backgroundNeedsMirror(t: BoardViewTransform | null, k: number): boolean {
     return k > 1 || (t !== null && !t.identity);
 }
+
+/** 兩側暗漸層的寬度（佔畫面寬）與最外緣的不透明度 */
+export const BG_SIDE_SHADE = Object.freeze({ fade: 0.06, maxAlpha: 0.6 });
+
+/**
+ * 鏡射補邊的暗漸層：回傳畫面橫向位置 x（0 左～1 右）的不透明度。
+ * 原圖範圍（uv 0～1）內為 0；超出原圖的部分由接縫起漸暗，蓋住鏡射重複的圖樣。
+ * 只看水平方向；tilingX/offsetX 為 computeBackgroundTilingOffset 的 tx 與 ox。
+ */
+export function backgroundSideShadeAlpha(x: number, tilingX: number, offsetX: number): number {
+    if (!(tilingX > 0)) return 0;
+    const u = x * tilingX + offsetX;
+    const outside = Math.max(0, -u, u - 1) / tilingX;
+    const t = Math.min(1, outside / BG_SIDE_SHADE.fade);
+    return BG_SIDE_SHADE.maxAlpha * t * t * (3 - 2 * t);
+}

@@ -22,6 +22,7 @@ import { BattleController } from '../assets/scripts/battle/controllers/BattleCon
 import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
 import { Faction } from '../assets/scripts/core/config/Constants';
 import { services } from '../assets/scripts/core/managers/ServiceLoader';
+import { portraitCandidates } from '../assets/scripts/core/systems/GeneralArtPaths';
 // Cocos view 模組使用 CLI register-cc-test-stub；不將整個 Editor UI 型別樹引入 headless tsconfig。
 const { UltCutinDirector, SILHOUETTE_FALLBACK_PATH } = require('../assets/scripts/battle/views/UltCutinDirector');
 const { TurnFlowManager } = require('../assets/scripts/battle/views/TurnFlowManager');
@@ -314,6 +315,30 @@ export function createUltCutinPlaceholderSuite(): TestSuite {
         await director.play('cao-cao', PARENT, { generalName: '曹操' });
         assert.equals(BUST, plays[0].frames(PLACEHOLDER_CUTIN_IMAGE_KEY));
         assert.isFalse(loaded.includes(SILHOUETTE_FALLBACK_PATH), '有半身像就不該去載剪影資源');
+        placeholderCutinRegistry.clear();
+    });
+
+    suite.test('沒有半身像但有立繪：用立繪，不載剪影', async () => {
+        placeholderCutinRegistry.clear();
+        const PORTRAIT = { tag: 'portrait' };
+        const loaded: string[] = [];
+        const plays: PlayArgs[] = [];
+        const warnings: string[] = [];
+        const director = new UltCutinDirector({
+            loadJson: () => Promise.resolve({ generals: [] }),
+            loadSpriteFrame: (path: string) => {
+                loaded.push(path);
+                return path === portraitCandidates('zhang-bao')[0] ? Promise.resolve(PORTRAIT) : Promise.reject(new Error('no bust'));
+            },
+            play: (args: PlayArgs) => { plays.push(args); return Promise.resolve('played'); },
+            setPaused: () => undefined,
+            makePlaceholderFrame: () => FRAME,
+            warn: (m: string) => warnings.push(m),
+        });
+        await director.play('zhang-bao', PARENT, { generalName: '張苞' });
+        assert.equals(PORTRAIT, plays[0].frames(PLACEHOLDER_CUTIN_IMAGE_KEY));
+        assert.isFalse(loaded.includes(SILHOUETTE_FALLBACK_PATH), '有立繪就不該去載剪影資源');
+        assert.isTrue(warnings.some((w) => w.includes('立繪')), '警告要說明用的是立繪');
         placeholderCutinRegistry.clear();
     });
 

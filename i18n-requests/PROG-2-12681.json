@@ -1,0 +1,96 @@
+{
+  "task": "PROG-2-12681",
+  "requests": [
+    {
+      "key": "season_show.parade.icon.attack",
+      "zhTW": "戰",
+      "screen": "season-show",
+      "maxWidth": 1,
+      "note": "季末演出地圖上移動小人的圓形字章：交戰。只放得下一個全形字；英文請用 1～2 個字母"
+    },
+    {
+      "key": "season_show.parade.icon.ally",
+      "zhTW": "盟",
+      "screen": "season-show",
+      "maxWidth": 1,
+      "note": "季末演出地圖上移動小人的圓形字章：結盟。只放得下一個全形字；英文請用 1～2 個字母"
+    },
+    {
+      "key": "season_show.parade.icon.truce",
+      "zhTW": "和",
+      "screen": "season-show",
+      "maxWidth": 1,
+      "note": "季末演出地圖上移動小人的圓形字章：議和。只放得下一個全形字；英文請用 1～2 個字母"
+    },
+    {
+      "key": "season_show.parade.icon.raid",
+      "zhTW": "掠",
+      "screen": "season-show",
+      "maxWidth": 1,
+      "note": "季末演出地圖上移動小人的圓形字章：部族劫掠。只放得下一個全形字；英文請用 1～2 個字母"
+    },
+    {
+      "key": "season_show.parade.icon.disaster",
+      "zhTW": "災",
+      "screen": "season-show",
+      "maxWidth": 1,
+      "note": "季末演出地圖上移動小人的圓形字章：天災、民變。只放得下一個全形字；英文請用 1～2 個字母"
+    },
+    {
+      "key": "season_show.parade.icon.good",
+      "zhTW": "豐",
+      "screen": "season-show",
+      "maxWidth": 1,
+      "note": "季末演出地圖上移動小人的圓形字章：喜事、豐收。只放得下一個全形字；英文請用 1～2 個字母"
+    },
+    {
+      "key": "season_show.parade.icon.trade",
+      "zhTW": "商",
+      "screen": "season-show",
+      "maxWidth": 1,
+      "note": "季末演出地圖上移動小人的圓形字章：通商。只放得下一個全形字；英文請用 1～2 個字母"
+    },
+    {
+      "key": "season_show.parade.icon.envoy",
+      "zhTW": "使",
+      "screen": "season-show",
+      "maxWidth": 1,
+      "note": "季末演出地圖上移動小人的圓形字章：使節往來。只放得下一個全形字；英文請用 1～2 個字母"
+    },
+    {
+      "key": "season_show.parade.icon.other",
+      "zhTW": "事",
+      "screen": "season-show",
+      "maxWidth": 1,
+      "note": "季末演出地圖上移動小人的圓形字章：其他。只放得下一個全形字；英文請用 1～2 個字母"
+    },
+    {
+      "key": "world.citylist.stock",
+      "zhTW": "兵糧 {wan}萬｜兵 {troops}",
+      "screen": "world-map",
+      "maxWidth": 14,
+      "note": "州城名單每列簡述。{wan}＝以萬為單位的兵糧（13.9）、{grain}＝完整數字（139,300）、{troops}＝守軍。英文請用 {grain}，不要用 {wan}"
+    },
+    {
+      "key": "world.map.card.garrisonValue",
+      "zhTW": "{troops}（{tag}）",
+      "screen": "world-map",
+      "maxWidth": 12,
+      "note": "城池資訊卡守軍數；{tag}＝「暫定」（world.map.card.provisional）"
+    },
+    {
+      "key": "world.map.card.grainValue",
+      "zhTW": "{wan}萬（{tag}）",
+      "screen": "world-map",
+      "maxWidth": 12,
+      "note": "城池資訊卡兵糧數；{wan}＝以萬為單位、{grain}＝完整數字。英文請用 {grain}"
+    },
+    {
+      "key": "world.map.card.frontierOwner",
+      "zhTW": "邊疆部族",
+      "screen": "world-map",
+      "maxWidth": 6,
+      "note": "點邊疆部族時資訊卡的「持有」欄"
+    }
+  ]
+}

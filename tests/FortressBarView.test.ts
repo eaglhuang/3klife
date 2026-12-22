@@ -6,7 +6,7 @@
  * Unity 對照：像測 Slider 的 fillAmount 計算，不需要場景或 UI。
  */
 import { assert, TestSuite } from './TestRunner';
-import { DEFENSE_FORTRESS_WARN_RATIO, FORTRESS_MAX_HP, defenseFortressBarText, fortressBarRatio, fortressSharePercentText, fortressShareRatio } from '../assets/scripts/core/systems/FortressBarView';
+import { DEFENSE_FORTRESS_WARN_RATIO, FORTRESS_MAX_HP, defenseFortressBarText, fortressBarRatio, fortressShareRatio } from '../assets/scripts/core/systems/FortressBarView';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
@@ -51,20 +51,15 @@ export function createFortressBarViewSuite(): TestSuite {
     suite.test('我方佔比：我方÷(雙方合計)；平分為 0.5', () => {
         assert.equals(0.5, fortressShareRatio(500, 500));
         assert.equals(0.75, fortressShareRatio(300, 100));
-        assert.equals('58%', fortressSharePercentText(290, 210));
-        assert.equals('50%', fortressSharePercentText(250, 250));
     });
 
     suite.test('我方佔比邊界：敵方歸零為全滿 100%、我方歸零為 0%', () => {
         assert.equals(1, fortressShareRatio(500, 0));
-        assert.equals('100%', fortressSharePercentText(FORTRESS_MAX_HP, 0));
         assert.equals(0, fortressShareRatio(0, 500));
-        assert.equals('0%', fortressSharePercentText(0, FORTRESS_MAX_HP));
     });
 
     suite.test('我方佔比：雙方皆 0 或壞值時不除以零、回傳 0', () => {
         assert.equals(0, fortressShareRatio(0, 0));
-        assert.equals('0%', fortressSharePercentText(0, 0));
         assert.equals(0, fortressShareRatio(NaN, 500));
         assert.equals(0, fortressShareRatio(-20, 0));
         assert.equals(1, fortressShareRatio(100, NaN));

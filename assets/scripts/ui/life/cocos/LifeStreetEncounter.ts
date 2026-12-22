@@ -10,9 +10,11 @@ import { makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
 import { LifeTalkPage } from './LifeTalkPage';
 import type { TalkPageButton } from './LifeTalkPage';
 import { LifeSkillPracticePanel } from './LifeSkillPracticePanel';
+import type { HintStorage } from '../LifeFirstVisitHint';
 import type { PracticeGameId, PracticeResult } from '../../../core/life/LifeSkillPracticeEngine';
 import { declineEncounter, dismissMinor } from '../../../core/life/StreetEncounterRoller';
 import type { StreetEncounterData, StreetEncounterDef, StreetEncounterState } from '../../../core/life/StreetEncounterRoller';
+import { earnEncounterSilver } from '../../../core/life/StreetEncounterReward';
 import { enterStreetEncounter } from '../../../core/life/StreetEncounterPlay';
 import { createLifeRngFor } from '../../../core/life/LifeClock';
 import { PROTAGONIST_PRACTICE_ID } from '../../../core/life/LifeSkills';
@@ -34,6 +36,8 @@ export interface StreetEncounterHost {
     /** 缺譯時回傳 fallback */
     readonly tr: (key: string, fallback: string) => string;
     readonly t: (key: string, ...args: string[]) => string;
+    /** 說明卡「已看過」的本機偏好；沒傳就無法記住（說明卡仍會顯示） */
+    readonly storage?: HintStorage | null;
 }
 
 export class LifeStreetEncounter {
@@ -162,6 +166,7 @@ export class LifeStreetEncounter {
             generalId: PROTAGONIST_PRACTICE_ID,
             game,
             skillId,
+            storage: this.host.storage ?? null,
         }) as unknown as SettleHook;
         // 練習面板沒有對外回報成敗；在這個實例上接一層（面板檔案不動，tests 鎖住方法名）
         const settle = panel.settleWith.bind(panel);
@@ -179,10 +184,12 @@ export class LifeStreetEncounter {
         session.setStreetEncounterState(state);
         this.close();
         const silver = Number(def.reward.silver) || 0;
-        if (silver > 0) await services().api.cmd('wallet.earn', { currency: 'silver', amount: silver, reason: 'street-encounter' });
+        const earned = await earnEncounterSilver(services().api, silver);
         await session.save();
         if (!this.host.parent.isValid || !this.onStreet) return;
-        this.openPage(def, this.host.tr('life.encounter_street.done', '幫上忙了'), `${this.line(def, 'thanks')}\n\n${this.host.tr('life.encounter_street.got', '收到銀兩')} +${silver}`, [
+        this.openPage(def, this.host.tr('life.encounter_street.done', '幫上忙了'), earned === 'failed'
+            ? `${this.line(def, 'thanks')}\n\n${this.host.tr('life.encounter_street.earn_failed', '銀兩入帳失敗，這次的謝禮沒收到')}`
+            : `${this.line(def, 'thanks')}\n\n${this.host.tr('life.encounter_street.got', '收到銀兩')} +${silver}`, [
             { name: 'EncounterTake', title: this.host.tr('life.encounter_street.take', '收下謝禮'), sub: '', primary: true, onTap: () => this.closePage() },
         ]);
     }

@@ -1,6 +1,6 @@
 // @spec-source → Issue #2120；PROG-2-9018 大廳介面停放前拔外來監聽
 import { assert, TestSuite } from './TestRunner';
-import { purgeForeignListeners } from '../assets/scripts/ui/scenes/LobbyScreenRetention';
+import { dropRebuildCallbacks, purgeForeignListeners } from '../assets/scripts/ui/scenes/LobbyScreenRetention';
 
 interface Info { callback: () => void; target?: unknown }
 function fakeTree() {
@@ -40,6 +40,14 @@ export function createLobbyScreenRetentionSuite(): TestSuite {
     suite.test('沒有事件處理器的節點不會出錯', () => {
         const root: any = { components: [], walk: (fn: (n: unknown) => void) => fn(root) };
         assert.equals(0, purgeForeignListeners(root));
+    });
+
+    suite.test('停放時清掉方向重建回呼，不再呼叫已銷毀的大廳', () => {
+        const host = { onOrientationRebuilt: () => { throw new Error('舊大廳已銷毀'); } };
+        const plain = {};
+        dropRebuildCallbacks({ components: [plain, host] } as unknown as Parameters<typeof dropRebuildCallbacks>[0]);
+        assert.isTrue(host.onOrientationRebuilt === null);
+        assert.equals(0, Object.keys(plain).length);
     });
 
     return suite;

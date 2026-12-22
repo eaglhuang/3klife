@@ -17,8 +17,8 @@
     "cg.label.title": {
       "kind": "label-style",
       "font": "fonts/notosans_tc/notosans_tc",
-      "fontSize": 32,
-      "lineHeight": 40,
+      "fontSize": 52,
+      "lineHeight": 65,
       "color": "secondaryLight",
       "overflow": "CLAMP",
       "isBold": true
@@ -26,26 +26,58 @@
     "cg.label.body": {
       "kind": "label-style",
       "font": "fonts/notosans_tc/notosans_tc",
-      "fontSize": 24,
-      "lineHeight": 30,
+      "fontSize": 38,
+      "lineHeight": 48,
       "color": "secondaryLight",
       "overflow": "SHRINK"
     },
     "cg.label.hint": {
       "kind": "label-style",
       "font": "fonts/notosans_tc/notosans_tc",
-      "fontSize": 20,
-      "lineHeight": 26,
+      "fontSize": 30,
+      "lineHeight": 38,
       "color": "secondaryLight",
       "overflow": "SHRINK"
     },
     "cg.label.button": {
       "kind": "label-style",
       "font": "fonts/notosans_tc/notosans_tc",
-      "fontSize": 24,
-      "lineHeight": 30,
+      "fontSize": 42,
+      "lineHeight": 52,
       "color": "secondaryLight",
       "overflow": "SHRINK"
+    },
+    "cg.label.name": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 42,
+      "lineHeight": 50,
+      "color": "secondaryLight",
+      "overflow": "SHRINK",
+      "isBold": true
+    },
+    "cg.label.action": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 42,
+      "lineHeight": 50,
+      "color": "secondaryLight",
+      "overflow": "SHRINK",
+      "isBold": true
+    },
+    "cg.label.effect": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 36,
+      "lineHeight": 43,
+      "color": "secondaryLight",
+      "overflow": "SHRINK",
+      "isBold": true
+    },
+    "cg.chip.bg": {
+      "kind": "color-rect",
+      "color": "surfaceParchment",
+      "alpha": 255
     }
   }
 }

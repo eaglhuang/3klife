@@ -67,10 +67,28 @@ function clampInto(b: LabelBox, bounds: LabelBounds): LabelBox {
     return { x, y, w: b.w, h: b.h };
 }
 
+/** 由近到遠一圈圈找第一個放得下的位置（每圈 16 個方向，從正下方開始）；16 個牌高以內都沒有就回 null。 */
+function nearestFree(start: LabelBox, ok: (b: LabelBox) => boolean): LabelBox | null {
+    if (ok(start)) return start;
+    const step = start.h / 4;
+    if (!(step > 0)) return null;
+    for (let ring = 1; ring <= 64; ring++) {
+        for (let k = 0; k < 16; k++) {
+            // 0, 1, -1, 2, -2…：先正下方，再往兩側展開到正上方
+            const side = k % 2 === 1 ? (k + 1) / 2 : -k / 2;
+            const ang = -Math.PI / 2 + (side * Math.PI) / 8;
+            const c: LabelBox = { x: start.x + Math.cos(ang) * step * ring, y: start.y + Math.sin(ang) * step * ring, w: start.w, h: start.h };
+            if (ok(c)) return c;
+        }
+    }
+    return null;
+}
+
 /**
  * 依序放置（中心座標，y 向上）：與已放的重疊就讓開。回傳新座標，不改輸入。
  * - 不給 bounds：與舊版相同，一律往下讓開。
- * - 給 bounds：先往下；下方會出地圖框就改試往上、再試往左右；都放不下就夾回框內（允許少量重疊）。
+ * - 給 bounds：原位放得下就原位；放不下就由近到遠找最近的空位（同距離先往下），牌子不會被推離本州太遠；
+ *   附近都沒空位才退回沿四個方向讓開，再不行就夾回框內（允許少量重疊）。
  */
 export function placeBoxes(boxes: readonly LabelBox[], gap = 2, bounds?: LabelBounds): LabelBox[] {
     const placed: LabelBox[] = [];
@@ -91,6 +109,11 @@ export function placeBoxes(boxes: readonly LabelBox[], gap = 2, bounds?: LabelBo
         const down = shiftAway(start, 0, -1);
         if (!bounds) {
             placed.push(down);
+            continue;
+        }
+        const near = nearestFree(start, (c) => insideBounds(c, bounds) && fits(c));
+        if (near) {
+            placed.push(near);
             continue;
         }
         const options = [down, shiftAway(start, 0, 1), shiftAway(start, 1, 0), shiftAway(start, -1, 0)];

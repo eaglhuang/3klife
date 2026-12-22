@@ -52,7 +52,8 @@ export interface StrategistHudInput {
 /** 參謀常駐行的資料：執行者姓名、智力、場景戰法名稱 */
 export interface StrategistExecution {
     name: string;
-    int: number;
+    /** 智力；沒派軍師時不帶，參謀常駐行就不寫「智力…，」 */
+    int?: number;
     tactic: string;
     /** 情報需求（主戰場UI §6.3，PROG-2-1760）：只有設情報門檻的戰法才帶 */
     intel?: { current: number; required: number };
@@ -147,7 +148,8 @@ export function strategistHudBannerLine(input: StrategistHudInput, tr: HudLabelT
 function executingTacticOf(executing: StrategistExecution | undefined): string {
     if (!executing) return '';
     const intel = executing.intel ? `（情報 ${executing.intel.current} / ${executing.intel.required}）` : '';
-    return `${executing.name}\n智力 ${executing.int}，執行：${executing.tactic}${intel}`;
+    const int = executing.int !== undefined ? `智力 ${executing.int}，` : '';
+    return `${executing.name}\n${int}執行：${executing.tactic}${intel}`;
 }
 
 /** 依物件類別列出各狀態數量，例如「營帳：存活 2、已回收 1」；沒有的類別不列。 */
