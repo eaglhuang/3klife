@@ -1,0 +1,19 @@
+{
+  "instructor.gacha.test.banner": "テスト・保存なし",
+  "instructor.gacha.confirm.title": "召喚確認",
+  "instructor.gacha.confirm.changed": "内容変更。再確認を",
+  "instructor.gacha.confirm.ticket": "教官券×{0}",
+  "instructor.gacha.confirm.jade": "霊玉×{0}",
+  "instructor.gacha.confirm.ok": "決定",
+  "instructor.gacha.confirm.cancel": "キャンセル",
+  "instructor.gacha.pity.progress": "あと{0}回でSSR",
+  "instructor.gacha.short.title": "霊玉が不足",
+  "instructor.gacha.short.by": "霊玉あと{0}",
+  "instructor.gacha.short.close": "OK",
+  "instructor.gacha.result.new": "NEW",
+  "instructor.gacha.result.star": "★{0}→★{1}",
+  "instructor.gacha.result.shard": "満星 欠片+{0}",
+  "instructor.gacha.result.pity": "天井",
+  "instructor.gacha.result.fail": "失敗。再試行を（二重課金なし）",
+  "instructor.gacha.result.summary": "欠片 +{0}"
+}

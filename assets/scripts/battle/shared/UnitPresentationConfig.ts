@@ -61,12 +61,30 @@ function clips(tier: 'general' | 'soldier', attackDuration: number): Record<Unit
     dodge: clip('dodge', 0.6), fall: clip('fall', 1.8),
   };
 }
-const generals: Record<string, { name: string; footX: number }> = {
+/**
+ * 步戰 Spine 旗標（孫策，sun_ce）：預設關閉，關閉時武將不走骨架、維持立牌（與加入此項前完全相同）。
+ * 沿用 SpineSharedAtlas／SpineAtlasMerge 的做法：程式可用 setSunCeSpineEnabled 切換，網址 ?spineSunCe=1|0 優先於預設。
+ * 素材（spine/generals/sun_ce/sun_ce）是私有美術，不進公開倉庫；素材缺檔時照一般缺素材流程退回立牌。
+ */
+let sunCeOverride: boolean | null = null;
+export function setSunCeSpineEnabled(enabled: boolean | null): void { sunCeOverride = enabled; }
+export function isSunCeSpineEnabled(): boolean {
+  if (sunCeOverride !== null) return sunCeOverride;
+  try {
+    const q = typeof location !== 'undefined' ? /[?&]spineSunCe=([01])/.exec(location.search) : null;
+    if (q) return q[1] === '1';
+  } catch { /* 無 location 環境 */ }
+  return false;
+}
+const generals: Record<string, { name: string; footX: number; gate?: () => boolean }> = {
   zhao_yun: { name: 'zhao_v2', footX: 4.5 }, zhang_fei: { name: 'char2', footX: 15 },
   guan_yu: { name: 'guan_yu', footX: 9 }, lu_bu: { name: 'lu_bu', footX: 9 },
   // Q 版四將（Grok 匯入，PROG-2-12561）：骨架檔名與資料夾同名；footX 暫估 9（與關羽、呂布同），實點後再調。
   da_qiao: { name: 'da_qiao', footX: 9 }, zhuge_liang: { name: 'zhuge_liang', footX: 9 },
   taishi_ci: { name: 'taishi_ci', footX: 9 }, sima_yi: { name: 'sima_yi', footX: 9 },
+  // 孫策（步戰 r3，spine-trial grok/q_cx_sun_ce_battle_spine_r3）：動作名與通用武將動作一致（dash_in／retreat／duel_attack／hit／dodge／fall／idle），不需對照。
+  // footX 4.5 = 雙腳 IK 目標（r_foot_ik x=-120、l_foot_ik x=129）中點，暫定，待試接實點。
+  sun_ce: { name: 'sun_ce', footX: 4.5, gate: isSunCeSpineEnabled },
 };
 /**
  * 騎馬武將（PROG-2-9738、PROG-2-9993）：騎馬是「騎術」資格（使用者 11/23 裁決），武將資料的 ridingTier > 0 就騎馬，與帶什麼兵種無關；
@@ -194,6 +212,7 @@ export function generalSpineConfig(id: string, templateId?: string | null, ridin
   const key = template && generals[template] ? template : id.toLowerCase().replace(/-/g, '_');
   const art = generals[key];
   if (!art) return null;
+  if (art.gate && !art.gate()) return null;
   if (ridingTier > 0) {
     const mounted = mountedGeneralConfig(key, ridingTier, hasFailed);
     if (mounted) return mounted;

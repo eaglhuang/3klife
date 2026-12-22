@@ -1,0 +1,43 @@
+{
+  "task": "mobile-battle-hud-1222",
+  "requests": [
+    {
+      "key": "battle.tactic.defense_siege",
+      "zhTW": "守城戰",
+      "screen": "battle",
+      "maxWidth": 6,
+      "note": "戰場策士 HUD 的戰術名稱：守城戰時我方為守方，不顯示「攻城戰」。與既有「攻城戰」同級用詞。"
+    },
+    {
+      "key": "battle.strategist.unassigned",
+      "zhTW": "未派軍師",
+      "screen": "battle",
+      "maxWidth": 6,
+      "note": "戰場軍師 HUD 的參謀位置沒派出征參謀官時顯示；執行行為「未派軍師\\n執行：守城戰」，不寫智力。"
+    },
+    {
+      "key": "battle.tally.short_count",
+      "zhTW": "缺 {0}",
+      "screen": "battle",
+      "maxWidth": 8,
+      "note": "戰法槽計數不足時的提示，{0} 為缺的數量（由另一位代理使用）。"
+    }
+  ],
+  "translations": {
+    "zh-CN": {
+      "battle.tactic.defense_siege": "守城战",
+      "battle.strategist.unassigned": "未派军师",
+      "battle.tally.short_count": "缺 {0}"
+    },
+    "en": {
+      "battle.tactic.defense_siege": "City Defense",
+      "battle.strategist.unassigned": "No strategist",
+      "battle.tally.short_count": "Need {0}"
+    },
+    "ja": {
+      "battle.tactic.defense_siege": "籠城戦",
+      "battle.strategist.unassigned": "軍師なし",
+      "battle.tally.short_count": "不足 {0}"
+    }
+  }
+}

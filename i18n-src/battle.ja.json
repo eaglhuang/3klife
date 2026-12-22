@@ -6,5 +6,8 @@
   "battle.ally.arrived_lanes": "同盟{0}の援軍が第{1}路に到着！",
   "battle.tutorial.auto_advance": "配置が終わるとターンは自動で終了します。敵軍の行動後、次のターンで再び配置できます。",
   "battle.rotate.back": "やめる",
-  "battle.rotate.siege_cost": "攻城で消費した主将の寿命は戻りません"
+  "battle.rotate.siege_cost": "攻城で消費した主将の寿命は戻りません",
+  "battle.tactic.defense_siege": "守城戦",
+  "battle.strategist.unassigned": "軍師なし",
+  "battle.tally.short_count": "不足 {0}"
 }

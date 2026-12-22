@@ -1,0 +1,12 @@
+{
+  "task": "PROG-2-12013",
+  "requests": [
+    {
+      "key": "life.play.horse_care.hint2",
+      "zhTW": "拖刷子把六片灰塵刷掉，慢慢來回拖，太快馬會煩，刷腿更容易煩。焦躁條過紅線就放手，再輕拍安撫。",
+      "screen": "life",
+      "maxWidth": 60,
+      "note": "生活技能玩法 horse_care 拖曳改版的操作說明，取代舊鍵 life.play.horse_care.hint。"
+    }
+  ]
+}

@@ -47,10 +47,26 @@ export const TALLY_GRAIN_COST_RGBA: readonly [number, number, number, number] = 
 export const TALLY_RARITY_RIGHT_DEFAULT = 12;
 
 /**
- * 缺口徽章探出卡右上角（widget right = -徽章寬/4，徽章寬 = size），其右側內縮 = size - size/4。
- * 徽章顯示時品階字右側讓出徽章寬再留 4 單位間距，避免蓋住「R／SR／SSR／UR」；不顯示時回到版面 JSON 的 12。
+ * 缺口徽章（膠囊形）寬度：依文字估寬（CJK 字 1 em、空白 0.35 em、其餘 0.62 em），左右各留半個高度的一半內距；
+ * 寬度不小於高度（圓形下限）。高度不變，字級以 fontSize 計（最小 15）。
  */
-export function tallyRarityRightInset(badgeSize: number, badgeShown: boolean): number {
+export function tallyShortBadgeWidth(text: string, badgeHeight: number, fontSize = 15): number {
+    let em = 0;
+    for (const ch of text) {
+        const cp = ch.codePointAt(0) ?? 0;
+        if (cp >= 0x2e80) em += 1;
+        else if (ch === ' ') em += 0.35;
+        else em += 0.62;
+    }
+    const size = Math.max(15, fontSize);
+    return Math.max(badgeHeight, Math.ceil(em * size + badgeHeight / 2));
+}
+
+/**
+ * 缺口徽章探出卡右上角（widget right = -徽章高/4，徽章右緣內側 = width - height/4）。
+ * 徽章顯示時品階字右側讓出徽章實際寬度再留 4 單位間距，避免蓋住「R／SR／SSR／UR」；不顯示時回到版面 JSON 的 12。
+ */
+export function tallyRarityRightInset(badgeWidth: number, badgeShown: boolean, badgeHeight: number): number {
     if (!badgeShown) return TALLY_RARITY_RIGHT_DEFAULT;
-    return badgeSize - badgeSize / 4 + 4;
+    return badgeWidth - badgeHeight / 4 + 4;
 }

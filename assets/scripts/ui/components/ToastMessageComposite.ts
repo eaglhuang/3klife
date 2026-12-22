@@ -276,8 +276,8 @@ export class ToastMessageComposite extends CompositePanel {
         }
 
         this.node.active = true;
-        this._placeToastRoot(toast.center);
         const important = toast.level === 'important';
+        this._placeToastRoot(toast.center, important);
         if (important) this._showDim();
         else this._hideDim();
         const opacity = this.node.getComponent(UIOpacity) ?? this.node.addComponent(UIOpacity);
@@ -327,8 +327,8 @@ export class ToastMessageComposite extends CompositePanel {
         return { width: size.width, height: size.height, origin: canvasNode ? canvasNode.worldPosition : new Vec3() };
     }
 
-    /** 依規則把 ToastRoot 放到標題列之下的空帶；center 時放畫布正中央（棋盤與底排之間）。 */
-    private _placeToastRoot(center = false): void {
+    /** 依規則把 ToastRoot 放到標題列之下的空帶；重要提示再往上貼齊軍勢列下緣；center 時放畫布正中央（棋盤與底排之間）。 */
+    private _placeToastRoot(center = false, important = false): void {
         const root = this.node.getChildByName('ToastRoot');
         if (!root) return;
         const { width, height, origin } = this._canvasMetrics();
@@ -337,7 +337,7 @@ export class ToastMessageComposite extends CompositePanel {
             return;
         }
         const ui = root.getComponent(UITransform);
-        const o = bannerCenterOffset(BATTLE_BANNER_LAYOUT.toast, width, height, ui?.height ?? 0);
+        const o = bannerCenterOffset(important ? BATTLE_BANNER_LAYOUT.importantToast : BATTLE_BANNER_LAYOUT.toast, width, height, ui?.height ?? 0);
         root.setWorldPosition(origin.x + o.x, origin.y + o.y, 0);
     }
 
@@ -388,7 +388,9 @@ export class ToastMessageComposite extends CompositePanel {
         const visit = (n: Node): void => {
             if (!n.activeInHierarchy || n === this.node || n === this._dim) return;
             const tf = n.getComponent(UITransform);
-            if (tf && BATTLE_HUD_REGIONS.has(n.name)) {
+            // 透明容器不算 HUD 區域（子節點仍走訪）；避免暗幕避開整片棋盤留下亮框
+            const isTransparentContainer = n.name === 'DeployRoot' || n.name === 'DeployPanelRoot';
+            if (tf && BATTLE_HUD_REGIONS.has(n.name) && !isTransparentContainer) {
                 const b = tf.getBoundingBoxToWorld();
                 // 手機直式時 HUD 版面比畫布寬，量出的框會超出畫布：夾回 0～1 再用
                 const x0 = Math.max(0, (b.x - left) / width), x1 = Math.min(1, (b.x + b.width - left) / width);

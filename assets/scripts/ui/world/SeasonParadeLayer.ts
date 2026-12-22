@@ -17,7 +17,7 @@ import type { SeasonShowStartOptions } from './SeasonShowLayer';
 import type { WorldGeo } from './anim/WorldMapContracts';
 import { cityName } from './anim/WorldMapCityNames';
 import { cityZhFallback } from '../../core/world/CityZhNames';
-import { nationName } from './anim/WorldMapNationNames';
+import { isKnownLord, seasonLordName, TRIBE_CAMPS } from './SeasonLordNames';
 import { WorldMapFaces } from './anim/WorldMapQFaces';
 import { tr } from './anim/WorldMapI18n';
 
@@ -46,17 +46,6 @@ export interface SeasonParadeHost {
 }
 
 /** 部族寨城（來犯箭頭的起點） */
-export const TRIBE_CAMPS: Readonly<Record<string, string>> = {
-    xiongnu: 'meixi', qiang: 'qiangying', nanman: 'nanzhai', wuhuan: 'liucheng', xianbei: 'xianbeizhai', shanyue: 'shanyuezhai',
-};
-const TRIBE_ZH: Readonly<Record<string, string>> = { xiongnu: '匈奴', qiang: '羌', nanman: '南蠻', wuhuan: '烏桓', xianbei: '鮮卑', shanyue: '山越' };
-/** 範例資料用的君主 id → 名字 */
-const RULER_ZH: Readonly<Record<string, string>> = {
-    cao_cao: '曹操', liu_bei: '劉備', sun_quan: '孫權', yuan_shao: '袁紹', liu_zhang: '劉璋', ma_teng: '馬騰', lu_bu: '呂布',
-    meng_huo: '孟獲', dong_zhuo: '董卓', sun_jian: '孫堅', liu_biao: '劉表', gong_sun_zan: '公孫瓚', gongsun_zan: '公孫瓚',
-    tao_qian: '陶謙', kong_rong: '孔融',
-};
-
 const UI_TEXTS: Readonly<Record<string, string>> = {
     'season_show.parade.turn': '{name}的行動　{n}／{total}',
     'season_show.parade.world': '天下大事　{n}／{total}',
@@ -219,7 +208,7 @@ export class SeasonParadeLayer {
             lordName: (lord, tribe) => this._lordName(lord, tribe),
             text: t,
             ...this._aboutYouInput(cityOwner),
-            ...(ownerChangeFxOn(opts.tuning) ? { ownerChange: { isKnown: (l: string) => !!nationName(l) || l in RULER_ZH } } : {}),
+            ...(ownerChangeFxOn(opts.tuning) ? { ownerChange: { isKnown: isKnownLord } } : {}),
         }, TRIBE_CAMPS);
         this._host.resetView();
         this._host.setShowing(true);
@@ -313,10 +302,7 @@ export class SeasonParadeLayer {
     }
 
     private _lordName(lord: string, tribe: boolean): string {
-        if (tribe) return tr(`world.frontier.${lord}`, TRIBE_ZH[lord] ?? lord);
-        const n = nationName(lord);
-        if (n) return n.replace(/(軍|军)$/, '');
-        return RULER_ZH[lord] ?? tr('season_show.parade.worldGroup', '天下');
+        return seasonLordName(lord, tribe);
     }
 
     private _lordHex(lord: string, tribe: boolean): string {
@@ -329,7 +315,7 @@ export class SeasonParadeLayer {
     /** 有固定君主臉的勢力才顯示頭像（部族與沒有素材的不拿別人的臉代替） */
     private _hasFace(lord: string, tribe: boolean): boolean {
         if (tribe || !lord || lord === 'player') return false;
-        return !!nationName(lord) || lord in RULER_ZH;
+        return isKnownLord(lord);
     }
 
     private _point(cityId: string): { x: number; y: number } | null {
@@ -381,7 +367,7 @@ export class SeasonParadeLayer {
             const mover = mk(node, 'mover');
             const mg = mover.addComponent(Graphics);
             panel(mg, -11, -11, 22, 22, hex(TYPE_HEX[item.type]), CREAM, 11, 2);
-            label(mover, ICON_ZH[item.type], 13, 0, 0, CREAM);
+            label(mover, tr(`season_show.parade.icon.${item.type}`, ICON_ZH[item.type]), 13, 0, 0, CREAM);
             mover.setScale(s, s, 1);
             if (a) tags.push([item.from!, a]);
             tags.push([item.to!, b]);

@@ -45,17 +45,17 @@ import { parseLightingTable } from '../../../shared/presentation/lighting/Lighti
 import { SceneLightingController } from '../../../shared/presentation/lighting/SceneLightingController';
 import type { ILightingTintTarget } from '../../../shared/presentation/lighting/SceneLightingController';
 import { buildSnapshot, defaultStatesFromRoster } from '../../../core/life/LifeSceneChooser';
-import { slotOfSeq, dayOfSeq } from '../../../core/life/LifeClock';
+import { energyChronotypeOf } from '../../../core/life/GeneralPrefsWire';
+import { absoluteLifeSeason, slotOfSeq, dayOfSeq } from '../../../core/life/LifeClock';
 import { pickSlotMishap } from '../../../core/life/LifeMishapSlot';
 import type { MishapSlotData } from '../../../core/life/LifeMishapSlot';
 import mishapJson from '../../../../resources/data/life-mishap-events.json';
 import { MISHAP_FALLBACK_ZH } from './StreetMishapFallbackZh';
 import { DEFAULT_LIFE_ENERGY, LifeEnergyBook } from '../../../core/life/LifeEnergy';
-import { pickRestBias } from '../../../core/life/LifeEnergyVenueBias';
-import { pickPersonaVenue } from '../StreetPersonaVenue';
+import { pickVenueByPriority } from '../StreetVenuePicker';
 import type { PersonaVenueConfig } from '../StreetPersonaVenue';
 import personaVenueJson from '../../../../resources/data/life-persona-venue.json';
-import { StreetNeedBook, pickNeedVenue, NEED_KEYS } from '../StreetNeedBook';
+import { StreetNeedBook, satisfyNeedsAtVenue } from '../StreetNeedBook';
 import { isWishBadgeVisible, wishBadgeIcon, wishStatsOf } from '../StreetWishBadge';
 import type { StreetNeedConfig } from '../StreetNeedBook';
 import needJson from '../../../../resources/data/life-need.json';
@@ -78,12 +78,27 @@ import {
 import type { BubbleKind, BubbleRequest, HeadSourceChoice, StreetCastEntry, StreetDialogue, StreetQHeadConfig, Walker } from '../StreetQHeadModel';
 import { orderByBubblePriority } from '../StreetQHeadModel';
 import { STREET_LINE_BUBBLE_EVENT } from '../StreetBubbleEvents';
+import { LifeBondsStreetLink } from './LifeBondsStreetLink';
+import { lifeBondOffersOf, openLifeBondsPanel } from './LifeBondsPanel';
+import { STREET_PAIR_MENU_EVENT } from '../StreetPairMenuEvents';
+import type { StreetPairMenuPayload } from '../StreetPairMenuEvents';
+import { PAIR_ACTION_FRIENDSHIP_ID, PAIR_ACTION_ICON, menuActions, relationKindOf } from '../StreetPairMenuModel';
+import type { PairAction } from '../StreetPairMenuModel';
+import type { FriendshipActionSkipReason } from '../../../core/systems/FriendshipActionEngine';
+import { StreetNeedPanelView } from './StreetNeedPanelView';
+import { StreetPairMenuView } from './StreetPairMenuView';
 import type { StreetLineBubblePayload } from '../StreetBubbleEvents';
 import type { Translate } from './LifePanelView';
 import { makeBox, makeLabel, placeBox, fitLabel } from './LifeUiKit';
 import { SpriteTintTargetBox } from './LifeTintTargets';
 import { venueCommands } from '../LifeVenueCommand';
 import { syncCommandMarker } from './LifeCommandMarker';
+import { AutoInteractBook, DEFAULT_AUTO_INTERACT, autoInteractFriendshipAction, decideAutoInteract, duoCandidatePairs, startAutoRun, startDuoRun, tickAutoRun } from '../StreetAutoInteractModel';
+import { createDuoLineProvider } from '../StreetDuoLineAdapter';
+import duoJson from '../../../../resources/data/life-duo-lines.json';
+import { LIFE_DUO_LINES_ZH } from './LifeDuoLinesZh';
+import type { DuoLine } from '../LifeDuoLines';
+import type { AutoActorView, AutoInteractKind, AutoLineProvider, AutoRun, DuoLineProvider } from '../StreetAutoInteractModel';
 
 const { ccclass } = _decorator;
 
@@ -92,6 +107,11 @@ const MAX_TALKS = 2;
 const ENERGY_TICK_SEC = 0.5;
 const CLICK_MOVE_PX = 10;
 const NAME_SHOW_SEC = 2.2;
+/** 點武將彈窗的尺寸（設計單位，中心為原點）；需求面板寬度與它同寬 */
+const POPUP_W = 560;
+const POPUP_H = 320;
+/** 彈窗開著時需求數值的刷新間隔（秒） */
+const POPUP_NEED_REFRESH_SEC = 0.25;
 const PEER_SCAN_SEC = 0.5;
 const PRAISE_SHOW_SEC = 6;
 /** 心願圖示重新判斷的間隔（秒）；領取後會立刻重判 */
@@ -137,6 +157,10 @@ interface Actor {
     seed: number;
     /** 在店裡的剩餘秒數（>0＝隱身在店內；不參與碰面、點選與泡泡） */
     inside: number;
+    /** 進行中的自主互動（吵架／和好／喝茶／雙人台詞）；只存記憶體 */
+    auto: AutoRun | null;
+    /** 玩家正抓著（外部呼叫 setHeld） */
+    held: boolean;
 }
 
 interface BubbleNode {
@@ -168,9 +192,10 @@ export class StreetQHeadProto extends Component {
     private snapshot: LifeSnapshot | null = null;
     private slotSeq = 0;
     /** 精力真資料（QLIFE-01 6.10）：切時段時依武將所在場景結算 */
-    private readonly energyBook = new LifeEnergyBook();
+    private energyBook = new LifeEnergyBook();
     private lifeData: LifeData | null = null;
     private quarter = 1;
+    private startQuarter = 1;
 
     private w = 1920;
     private h = 1080;
@@ -191,15 +216,32 @@ export class StreetQHeadProto extends Component {
     /** 人生心願：達成且尚未領取的武將 id（記憶體，每 WISH_SCAN_SEC 重判） */
     private wishReady = new Set<string>();
     private wishScanAcc = 0;
+    private bondLink = new LifeBondsStreetLink();
     /** 武將四需求（記憶體、不進存檔）：低於門檻時自己去對應店 */
     private readonly needCfg = needJson as unknown as StreetNeedConfig;
     private readonly needBook = new StreetNeedBook(this.needCfg);
     /** 外部事件來的一句台詞泡泡（抓起／丟下反應）：同時最多一句，逾時自動收掉 */
     private lineBubble: { actor: Actor; text: string; left: number } | null = null;
     private unsubLineBubble: (() => void) | null = null;
+    private unsubPairMenu: (() => void) | null = null;
+    /** 點武將彈窗下方的四需求條；人際選單（兩位武將相遇／抓放到彼此旁邊） */
+    private needPanel: StreetNeedPanelView | null = null;
+    private pairMenu: StreetPairMenuView | null = null;
+    private pairMenuActors: [Actor, Actor] | null = null;
     /** 街頭小劇場：上一次已判定的時段序號（每時段最多判一次；不進存檔、不改數值） */
     private lastMishapSlotSeq = -1;
     private fallbackBook: LifeSkillBook | null = null;
+    /** 武將自主互動：記憶、進行中清單、掃描計時、可選的台詞提供者（雙人台詞／單句 key） */
+    private readonly autoBook = new AutoInteractBook();
+    private autoRuns: AutoRun[] = [];
+    private autoAcc = 0;
+    private autoSeq = 0;
+    private duoProvider: DuoLineProvider | null = createDuoLineProvider((duoJson as unknown as { lines: DuoLine[] }).lines, {
+        turn: () => this.slotSeq,
+        satietyOf: (id) => this.needBook.get(id).hunger,
+        energyOf: (id) => this.energyBook.raw(id),
+    });
+    private autoLineProvider: AutoLineProvider | null = null;
     private bubbles: BubbleNode[] = [];
     private shown: ShownBubble[] = [];
     private hintBox!: Node;
@@ -214,6 +256,8 @@ export class StreetQHeadProto extends Component {
     private popupActor: Actor | null = null;
     private popupLastId: string | null = null;
     private popupSeed = 0;
+    /** 距離下次刷新彈窗需求數值的秒數 */
+    private popupNeedLeft = 0;
     /** 彈窗裡會動的 Q 頭：從同一個 Q 頭池借一個 view，用 master 既有動作（idle／nod）；借不到時退回靜態頭像 */
     private popupView: QHeadView | null = null;
     private popupHandle: ActorHandle = INVALID_HANDLE;
@@ -231,8 +275,14 @@ export class StreetQHeadProto extends Component {
     public init(t: Translate, onExit: () => void): void {
         this.t = t;
         this.onExit = onExit;
+        // 精力只在記憶體跨進場保留（不進存檔）：離開大街再進來接著上次的值
+        this.energyBook = new LifeEnergyBook(DEFAULT_LIFE_ENERGY, services().session.streetEnergyRuntime);
         this.buildAll();
         this.unsubLineBubble = services().event.on<StreetLineBubblePayload>(STREET_LINE_BUBBLE_EVENT, (p) => this.showLineBubble(p.actorId, p.text ?? ''));
+        this.bondLink.start(this.t);
+        // 換季多半發生在別的畫面：進街時補檢查一次（靠季數判斷，重複呼叫不會多生）
+        this.bondLink.onSeasonAdvanced(this.t);
+        this.unsubPairMenu = services().event.on<StreetPairMenuPayload>(STREET_PAIR_MENU_EVENT, (p) => this.openPairMenuById(p.aId, p.bId));
     }
 
     // ───────────────────────────── 建構 ─────────────────────────────
@@ -252,6 +302,7 @@ export class StreetQHeadProto extends Component {
         const cfg = this.cfg;
         const street = streetJson as unknown as StreetConfig;
         this.quarter = street.clock.startQuarter;
+        this.startQuarter = street.clock.startQuarter;
         this.slotSeq = street.clock.startSlotSeq;
 
         // 世界層：以全景中心為原點、y 向上；整體縮放到「整條街高度剛好填滿畫面高度」
@@ -365,6 +416,7 @@ export class StreetQHeadProto extends Component {
         mk('StreetBtnRight', 80, 80, '▶', () => this.nudge(900));
         mk('StreetBtnBack', 190, 56, this.t('life.street.back'), () => this.onExit());
         this.buildPopup();
+        this.buildPairMenu();
         this.hintBox = makeBox(root, 'StreetHint', new Color(0, 0, 0, 120));
         const hint = makeLabel(this.hintBox, 'Text', 24, new Color(255, 255, 255, 240));
         hint.string = this.t('life.street.hint');
@@ -440,7 +492,7 @@ export class StreetQHeadProto extends Component {
             const symId = this.symbols.system.addHead({ x: 0, y: 0, size: cfg.head.sizePx, activity: null, seed: c.id });
             const a: Actor = {
                 cast: c, index: i, view, handle, symId, walker, state: 'idle', timer: 0.4 + i * 0.25, clip: 'idle', dir: i % 2 === 0 ? 1 : -1,
-                activity: null, cooldown: 0, hold: 0, sipT: 1 + i * 0.7, jumpT: 0.5 + i * 0.6, venue, nameLeft: 0, talk: null, seed: hash01(c.id), inside: 0,
+                activity: null, cooldown: 0, hold: 0, sipT: 1 + i * 0.7, jumpT: 0.5 + i * 0.6, venue, nameLeft: 0, talk: null, seed: hash01(c.id), inside: 0, auto: null, held: false,
             };
             this.anim.play(handle, 'idle');
             this.anim.setFacing(handle, a.dir);
@@ -499,6 +551,17 @@ export class StreetQHeadProto extends Component {
         set('StreetBtnLeft', -this.w / 2 + 14, -this.h / 2 + 120);
         set('StreetBtnRight', this.w / 2 - 94, -this.h / 2 + 120);
         this.hintBox.setPosition(-320, -this.h / 2 + 18, 0);
+        this.layoutNeedPanel();
+        this.layoutPairMenu();
+    }
+
+    /** 需求面板：依畫面尺寸算版面（寬同彈窗），放在彈窗下／上／左／右，都放不下就隱藏；避開底欄 */
+    private layoutNeedPanel(): void {
+        this.needPanel?.layout(this.w, this.h, POPUP_W / 2, POPUP_H / 2, Math.round(this.h * 0.2));
+    }
+
+    private layoutPairMenu(): void {
+        this.pairMenu?.layout(this.w, this.h, Math.round(this.h * 0.2));
     }
 
     private onTap(e: EventTouch): void {
@@ -515,9 +578,28 @@ export class StreetQHeadProto extends Component {
             const d = Math.hypot(g.wx - wx, g.wy + g.lift + g.D / 2 - wy);
             if (d < g.D * 0.9 && d < bd) { bd = d; best = a; }
         }
-        if (best && this.wishReady.has(best.cast.id)) { void this.claimWish(best); return; }
-        if (best && this.tapPeer(best)) return;
-        if (best) { best.nameLeft = NAME_SHOW_SEC; this.openPopup(best); }
+        if (!best) {
+            // 點在空白處：關掉彈窗與人際選單（點在它們自己的面板上不算空白）；拖動街景不會走到這裡（見 bindTouch）
+            if (!this.isOverOverlay(p)) { this.closePopup(); this.closePairMenu(); }
+            return;
+        }
+        if (this.wishReady.has(best.cast.id)) { void this.claimWish(best); return; }
+        if (best.talk && this.openPairMenu(best.talk.a, best.talk.b)) return;
+        if (this.tapPeer(best)) return;
+        best.nameLeft = NAME_SHOW_SEC;
+        this.openPopup(best);
+    }
+
+    /** 點位是否落在開著的彈窗、需求面板或人際選單上（這些面板是 root 的子節點，點它們不應關掉彼此） */
+    private isOverOverlay(p: { x: number; y: number }): boolean {
+        for (const n of [this.popup, this.needPanel?.node, this.pairMenu?.node]) {
+            if (!n || !n.active) continue;
+            const ut = n.getComponent(UITransform);
+            if (!ut) continue;
+            const l = ut.convertToNodeSpaceAR(new Vec3(p.x, p.y, 0));
+            if (Math.abs(l.x) <= ut.contentSize.width / 2 && Math.abs(l.y) <= ut.contentSize.height / 2) return true;
+        }
+        return false;
     }
 
     /** 生活技能帳本：與人物頁共用遊戲存檔那一本；沒有遊戲工作階段（單獨預覽）時用自己的 */
@@ -540,8 +622,10 @@ export class StreetQHeadProto extends Component {
         const practiced = settleStreetSlot(this.skillBook(), this.skillActors(), (id) => this.energyBook.level(id));
         for (const a of this.actors) {
             const sc = data.scenes.scenes.find((x) => x.id === a.venue);
-            if (sc) this.energyBook.applySlot(a.cast.id, sc, slot, resolveProfile(data.profiles, a.cast.id).chronotype);
+            if (sc) this.energyBook.applySlot(a.cast.id, sc, slot, energyChronotypeOf(data.prefs, a.cast.id, resolveProfile(data.profiles, a.cast.id).chronotype));
             this.needBook.tick(a.cast.id, 1, this.needCfg);
+            // 喝酒、跳舞的人不走動也不進店，所在店對得上的需求每時段照進店量補，需求面板才不會只減不增
+            if (a.cast.role === 'drinker' || a.cast.role === 'jumper') satisfyNeedsAtVenue(this.needBook, a.cast.id, a.venue, this.needCfg);
         }
         this.rollPraise(practiced);
     }
@@ -553,7 +637,7 @@ export class StreetQHeadProto extends Component {
             const candidates = this.actors
                 .filter((a) => a.cast.id !== castId && a.talk === null)
                 .map((a) => ({ generalId: a.cast.id, personality: this.personalityOf(a.cast.id), gender: (a.cast.gender === 'F' ? 'female' : 'male') as StreetPraiseGender }));
-            const hit = this.praise.tryPraiseAny(candidates, { skillId: top.skillId, skillLevel: top.levelAfter }, this.quarter, this.elapsed * 1000);
+            const hit = this.praise.tryPraiseAny(candidates, { skillId: top.skillId, skillLevel: top.levelAfter }, absoluteLifeSeason(services().session.gameTime.totalSeasonsElapsed, this.quarter - this.startQuarter), this.elapsed * 1000);
             if (hit) {
                 this.praiseBubble = { actor: this.byId(hit.speakerId), text: this.t(hit.textKey), left: PRAISE_SHOW_SEC };
                 return;
@@ -578,6 +662,7 @@ export class StreetQHeadProto extends Component {
         const s = this.sessionOrNull();
         this.wishReady.clear();
         if (!s) return;
+        this.bondLink.refreshBadges(s.lifeBonds);
         const roster = s.roster;
         const friendIds = roster.map((g) => g.id);
         const skillIds = DEFAULT_LIFE_SKILLS.skills.map((k) => k.id);
@@ -637,6 +722,15 @@ export class StreetQHeadProto extends Component {
         const actor = this.actors.find((a) => a.cast.id === actorId);
         if (!actor || !text) return;
         this.lineBubble = { actor, text, left: LINE_BUBBLE_SHOW_SEC };
+    }
+
+    /** 彈窗開著時定時刷新四需求數值（街上時間照常流動，數值會變） */
+    private tickPopupNeeds(dt: number): void {
+        if (!this.popupActor || !this.popup?.active) return;
+        this.popupNeedLeft -= dt;
+        if (this.popupNeedLeft > 0) return;
+        this.popupNeedLeft = POPUP_NEED_REFRESH_SEC;
+        this.needPanel?.show(this.needBook.get(this.popupActor.cast.id));
     }
 
     private tickLineBubble(dt: number): void {
@@ -726,33 +820,35 @@ export class StreetQHeadProto extends Component {
     }
 
     private pickVenue(a: Actor): string {
-        // 玩家指令壓過排程、需求與個性（抓放指派；下一時段到期）
+        // 玩家指令壓過需求、個性與作息（抓放指派；下一時段到期）；順序見 StreetVenuePicker
         const ordered = venueCommands.venueOf(a.cast.id);
-        if (ordered && this.cfg.venues[ordered]) return ordered;
-        const scheduled = this.scheduledVenue(a);
-        if (scheduled) return scheduled;
         const keys = Object.keys(this.cfg.venues).filter((k) => k !== a.venue);
         const r = hash01(`${a.cast.id}:${Math.floor(this.elapsed * 3)}`);
-        // 作息之後、隨機之前：有低需求就去對應店（無對應店才落回隨機）
-        const low = this.needBook.lowest(a.cast.id, this.needCfg);
-        const needVenue = low ? pickNeedVenue(low.need, keys, () => r, this.needCfg) : undefined;
-        if (needVenue) return needVenue;
-        // 史實個性偏好（約 40% 採用）；無偏好或未過機率閘才落回隨機
         let seq = 0;
-        const pr = () => hash01(`${a.cast.id}:persona:${Math.floor(this.elapsed * 3)}:${seq++}`);
-        const persona = pickPersonaVenue(a.cast.id, keys, pr, personaVenueJson as unknown as PersonaVenueConfig);
-        if (persona) return persona;
-        return pickRestBias(keys, this.energyBook.level(a.cast.id), () => r, DEFAULT_LIFE_ENERGY);
+        const low = this.needBook.lowest(a.cast.id, this.needCfg);
+        return pickVenueByPriority({
+            generalId: a.cast.id,
+            ordered: ordered && this.cfg.venues[ordered] ? ordered : null,
+            keys,
+            lowNeed: low?.need,
+            needCfg: this.needCfg,
+            needRoll: r,
+            personaCfg: personaVenueJson as unknown as PersonaVenueConfig,
+            personaRng: () => hash01(`${a.cast.id}:persona:${Math.floor(this.elapsed * 3)}:${seq++}`),
+            scheduled: () => this.scheduledVenue(a),
+            energyLevel: this.energyBook.level(a.cast.id),
+            restRoll: r,
+        }).venue;
     }
 
     /** 到店面門口後依機率進店：隱身停留（仍算在該場景，生活技能照常結算） */
     private enterShop(a: Actor): void {
         const stay = planShopVisit(this.cfg, a.cast.id, a.venue, a.cast.role ?? 'stroller', Math.floor(this.elapsed));
-        if (stay === null || a.talk) return;
-        for (const k of NEED_KEYS) {
-            if (this.needCfg.needScenes[k].indexOf(a.venue) >= 0) this.needBook.satisfy(a.cast.id, k, this.needCfg.satisfyAmount, this.needCfg);
-        }
+        if (stay === null || a.talk || (a.auto && a.auto.kind !== 'tea')) return;
+        satisfyNeedsAtVenue(this.needBook, a.cast.id, a.venue, this.needCfg);
         a.inside = stay;
+        // 進店隱身：若彈窗正顯示他，關掉（否則會對著看不見的人）
+        if (this.popupActor === a) this.closePopup();
         a.view.root.active = false;
         this.symbols.system.setOnScreen(a.symId, false);
         this.setActivity(a, null);
@@ -820,6 +916,122 @@ export class StreetQHeadProto extends Component {
         this.updatePeers(dt);
     }
 
+    // ───────────────────────────── 武將自主互動 ─────────────────────────────
+
+    /** 玩家抓起／放下某位武將：被抓著的不會被自主互動打斷，抓起時進行中的互動立刻取消 */
+    public setHeld(actorId: string, held: boolean): void {
+        const a = this.actors.find((x) => x.cast.id === actorId);
+        if (!a) return;
+        a.held = held;
+        if (held && a.auto) this.endAuto(a.auto, false);
+    }
+
+    /** 台詞線接入點：雙人台詞（兩人要互動時先問，有回傳就由兩人依序說兩句） */
+    public setDuoLineProvider(p: DuoLineProvider | null): void { this.duoProvider = p; }
+
+    /** 台詞線接入點：單句（互動種類→文字）；沒設定就只演出圖示 */
+    public setAutoLineProvider(p: AutoLineProvider | null): void { this.autoLineProvider = p; }
+
+    private autoView(a: Actor): AutoActorView {
+        const venueOrdered = venueCommands.venueOf(a.cast.id) !== null;
+        const bubbled = this.wishReady.has(a.cast.id) || this.lineBubble?.actor === a || this.praiseBubble?.actor === a || this.peers.some((p) => p.a === a || p.b === a);
+        return {
+            id: a.cast.id, x: a.walker.x, y: a.walker.y, venue: a.venue,
+            busy: a.held || venueOrdered || bubbled || !!a.auto || a.inside > 0 || a.state === 'talk' || a.cast.role === 'jumper' || a.cast.role === 'drinker',
+            needLow: !!this.needBook.lowest(a.cast.id, this.needCfg),
+        };
+    }
+
+    private tickAuto(dt: number): void {
+        const cfg = DEFAULT_AUTO_INTERACT;
+        for (const run of this.autoRuns.slice()) {
+            const a = this.byId(run.aId);
+            const b = this.byId(run.bId);
+            if (venueCommands.venueOf(run.aId) || venueCommands.venueOf(run.bId)) { this.endAuto(run, false); continue; }
+            const arrived = (x: Actor) => x.venue === cfg.tea.venue && x.state !== 'walk';
+            const ev = tickAutoRun(run, dt, arrived(a) && arrived(b));
+            if (ev === 'begin-act') {
+                for (const x of [a, b]) { x.hold = cfg.tea.durationSec; this.setActivity(x, cfg.tea.symbolActivity); }
+            } else if (ev === 'abort') this.endAuto(run, false);
+            else if (ev === 'finish') this.endAuto(run, true);
+            else if (run.kind === 'duo' && run.lineKeys) {
+                const first = run.left > (this.cfg.talk.lineSec);
+                const key = first ? run.lineKeys[0] : run.lineKeys[1];
+                this.showLineBubble(first ? run.aId : run.bId, this.tOrZh(key, LIFE_DUO_LINES_ZH[key] ?? ''));
+            }
+        }
+        this.autoAcc += dt;
+        if (this.autoAcc < cfg.scanSec) return;
+        this.autoAcc = 0;
+        const actors = this.actors.map((x) => this.autoView(x));
+        const s = this.sessionOrNull();
+        const input = {
+            now: this.elapsed, slotSeq: this.slotSeq, actors,
+            friendship: (x: string, y: string) => (s ? s.pairAffinity(x, y) : 0),
+            teaVenueOpen: !!this.cfg.venues[cfg.tea.venue],
+        };
+        if (this.duoProvider) {
+            for (const [pa, pb] of duoCandidatePairs(input, this.autoBook, cfg)) {
+                if (hash01(`duoroll:${this.autoSeq++}:${Math.floor(this.elapsed * 10)}`) >= cfg.duo.chance) continue;
+                if (this.beginAuto(null, pa.id, pb.id, input.friendship(pa.id, pb.id))) return;
+            }
+        }
+        const d = decideAutoInteract(input, this.autoBook, () => hash01(`auto:${this.autoSeq++}:${Math.floor(this.elapsed * 10)}`));
+        if (!d) return;
+        this.beginAuto(d.kind, d.aId, d.bId, s ? s.pairAffinity(d.aId, d.bId) : 0);
+    }
+
+    /** kind＝null 表示只問雙人台詞（沒有台詞回 false）；有 kind 時先問台詞，沒有才演圖示 */
+    private beginAuto(kind: AutoInteractKind | null, aId: string, bId: string, friendship: number): boolean {
+        const cfg = DEFAULT_AUTO_INTERACT;
+        const a = this.byId(aId);
+        const b = this.byId(bId);
+        const rng = () => hash01(`duo:${this.autoSeq++}:${Math.floor(this.elapsed * 10)}`);
+        const pick = this.duoProvider?.({ aId, bId, venueId: a.venue, needLow: !!this.needBook.lowest(aId, this.needCfg) && !!this.needBook.lowest(bId, this.needCfg), friendship, rng }) ?? null;
+        if (!pick && !kind) return false;
+        const run = pick ? startDuoRun(pick, this.cfg.talk.lineSec) : startAutoRun({ kind: kind!, aId, bId }, cfg);
+        if (pick) this.autoBook.recordDuo(aId, bId, this.elapsed, this.slotSeq, cfg);
+        else this.autoBook.record({ kind: kind!, aId, bId }, this.elapsed, this.slotSeq, cfg);
+        this.autoRuns.push(run);
+        a.auto = run;
+        b.auto = run;
+        if (kind === 'tea' && !pick) {
+            for (const x of [a, b]) { x.hold = 9999; this.walkTo(x, cfg.tea.venue, this.cfg.stroll.spreadPx); }
+            return true;
+        }
+        // 吵架／和好／雙人台詞：兩人靠攏、面對面，原地演出
+        const need = this.cfg.head.sizePx * perspectiveScale(this.cfg, a.walker.y) * this.cfg.skill.gatherGapD;
+        const to = gatherTargets(a.walker.x, b.walker.x, need);
+        for (const [x, tx] of [[a, to.ax], [b, to.bx]] as Array<[Actor, number]>) {
+            x.walker.path = [{ x: clampWalkX(this.cfg, tx), y: x.walker.y }];
+            x.state = 'walk';
+            x.hold = run.left + 1;
+            if (!pick) this.setActivity(x, cfg[kind as 'quarrel' | 'reconcile'].symbolActivity);
+        }
+        if (!pick) {
+            const line = kind ? this.autoLineProvider?.(kind, aId, bId) : null;
+            if (line) this.showLineBubble(aId, line);
+        }
+        return true;
+    }
+
+    /** 結束互動：清圖示與暫留；喝茶完成才結算好感（只走友誼行為表，沒有對應行為就不改） */
+    private endAuto(run: AutoRun, completed: boolean): void {
+        this.autoRuns.splice(this.autoRuns.indexOf(run), 1);
+        for (const id of [run.aId, run.bId]) {
+            const x = this.byId(id);
+            if (x.auto !== run) continue;
+            x.auto = null;
+            x.hold = 0;
+            x.timer = 0.3;
+            this.setActivity(x, null);
+        }
+        if (!completed || run.kind === 'duo') return;
+        const action = autoInteractFriendshipAction(run.kind);
+        const s = this.sessionOrNull();
+        if (action && s) s.applyFriendshipAction(action, run.aId, run.bId);
+    }
+
     // ───────────────────────────── 同道中人 ─────────────────────────────
 
     private updatePeers(dt: number): void {
@@ -840,7 +1052,7 @@ export class StreetQHeadProto extends Component {
         if (!found) return;
         const a = this.actors.find((x) => x.cast.id === found.aId)!;
         const b = this.actors.find((x) => x.cast.id === found.bId)!;
-        if (a.inside > 0 || b.inside > 0) return; // 有人在店裡：下一輪再配對
+        if (a.inside > 0 || b.inside > 0 || a.auto || b.auto) return; // 有人在店裡或正在自主互動：下一輪再配對
         this.peerCooling.set(pairKey(found.aId, found.bId), sk.peerCooldownSec);
         const need = this.cfg.head.sizePx * perspectiveScale(this.cfg, a.walker.y) * sk.gatherGapD;
         const to = gatherTargets(a.walker.x, b.walker.x, need);
@@ -857,7 +1069,7 @@ export class StreetQHeadProto extends Component {
     private buildPopup(): void {
         const root = this.node;
         const panel = makeBox(root, 'StreetCharPopup', new Color(28, 26, 36, 235));
-        placeBox(panel, 0, 0, 560, 320);
+        placeBox(panel, 0, 0, POPUP_W, POPUP_H);
         panel.getComponent(UITransform)!.setAnchorPoint(0.5, 0.5);
         panel.active = false;
         this.popup = panel;
@@ -902,6 +1114,8 @@ export class StreetQHeadProto extends Component {
         const close = panel.getChildByName('Close')!;
         placeBox(close, 230, 130, 56, 56);
         close.getComponent(UITransform)!.setAnchorPoint(0.5, 0.5);
+        this.needPanel = new StreetNeedPanelView(panel, this.needCfg, (k) => this.t(k));
+        this.layoutNeedPanel();
     }
 
     /** 缺譯時回退到中文備援（讀取端不顯示 key） */
@@ -921,6 +1135,7 @@ export class StreetQHeadProto extends Component {
 
     private openPopup(a: Actor): void {
         if (!this.popup) return;
+        this.closePairMenu();
         this.popupActor = a;
         this.popupSeed = a.seed * 1000 + Math.floor(this.elapsed * 10);
         const pick = this.choices.get(a.cast.id);
@@ -932,6 +1147,7 @@ export class StreetQHeadProto extends Component {
             this.popupHead.node.active = !animated && !!frame;
         }
         this.popupName!.string = this.t(a.cast.nameKey);
+        this.needPanel?.show(this.needBook.get(a.cast.id));
         this.popupVenue!.string = this.venueName(a.venue);
         this.popupLastId = null;
         this.popupLine!.string = this.nextLine();
@@ -985,6 +1201,83 @@ export class StreetQHeadProto extends Component {
         if (!this.popup || !this.popupActor) return;
         this.popupVenue!.string = this.venueName(this.popupActor.venue);
         this.popupActor.nameLeft = NAME_SHOW_SEC;
+    }
+
+    // ───────────────────────────── 人際選單 ─────────────────────────────
+
+    private buildPairMenu(): void {
+        this.pairMenu = new StreetPairMenuView(this.node, (act) => this.pairPick(act), () => this.closePairMenu(), () => this.openBondPanel());
+        this.layoutPairMenu();
+    }
+
+    private openPairMenuById(aId: string, bId: string): void {
+        const a = this.actors.find((x) => x.cast.id === aId);
+        const b = this.actors.find((x) => x.cast.id === bId);
+        if (a && b) this.openPairMenu(a, b);
+    }
+
+    /** 開選單；沒有遊戲工作階段（單獨預覽）或沒有可做的選項時回 false */
+    private openPairMenu(a: Actor, b: Actor): boolean {
+        const s = this.sessionOrNull();
+        if (!s || !this.pairMenu || a === b) return false;
+        const kind = relationKindOf(s.pairAffinity(a.cast.id, b.cast.id));
+        const actions = menuActions(kind);
+        // 知己／結親鈕獨立於好感判斷：有可做項目才出現，就算沒有其他選項選單也要能開
+        const bondOffer = lifeBondOffersOf(s, a.cast.id, b.cast.id)[0];
+        if (actions.length === 0 && !bondOffer) return false;
+        this.closePopup();
+        this.pairMenuActors = [a, b];
+        this.pairMenu.open(this.t(a.cast.nameKey), this.t(b.cast.nameKey), kind, actions, bondOffer?.icon);
+        return true;
+    }
+
+    /** 人際選單的 ☆／♥ 鈕：關選單，開知己／結親小面板；成功後刷新頭上標記 */
+    private openBondPanel(): void {
+        const pair = this.pairMenuActors;
+        const s = this.sessionOrNull();
+        this.closePairMenu();
+        if (!pair || !s) return;
+        openLifeBondsPanel(this.node, {
+            t: this.t,
+            aId: pair[0].cast.id,
+            bId: pair[1].cast.id,
+            host: s,
+            nameOf: (id) => { const x = this.actors.find((it) => it.cast.id === id); return x ? this.t(x.cast.nameKey) : id; },
+            onDone: () => this.bondLink.refreshBadges(s.lifeBonds),
+        });
+    }
+
+    private closePairMenu(): void {
+        this.pairMenu?.close();
+        this.pairMenuActors = null;
+    }
+
+    /** 選項效果只走現有好感 API（友誼行為表），數值與每季上限由表決定 */
+    private pairPick(act: PairAction): void {
+        const pair = this.pairMenuActors;
+        const s = this.sessionOrNull();
+        const id = PAIR_ACTION_FRIENDSHIP_ID[act];
+        this.closePairMenu();
+        if (!pair || !s || !id) return;
+        const r = s.applyFriendshipAction(id, pair[0].cast.id, pair[1].cast.id);
+        if (!r.applied) {
+            // 次數用完／冷卻中／沒有變化：不顯示「♥ 0」，改說明原因
+            this.showLineBubble(pair[0].cast.id, this.pairBlockedText(r.reason));
+            return;
+        }
+        if (s.hasSaveService) void s.save().catch(() => undefined);
+        const sign = r.delta > 0 ? '+' : '';
+        this.showLineBubble(pair[0].cast.id, `${PAIR_ACTION_ICON[act]} ${sign}${r.delta}`);
+    }
+
+    /** 友誼行為沒生效時給玩家看的原因（i18n 缺譯就用中文後備） */
+    private pairBlockedText(reason: FriendshipActionSkipReason | undefined): string {
+        switch (reason) {
+            case 'season-cap': return this.tOrZh('life.street.pair.seasonCap', '這季已經做過很多次了');
+            case 'cooldown': return this.tOrZh('life.street.pair.cooldown', '過陣子再說吧');
+            case 'no-change': return this.tOrZh('life.street.pair.noChange', '關係沒有變化');
+            default: return this.tOrZh('life.street.pair.unavailable', '現在沒辦法這樣做');
+        }
     }
 
     private closePopup(): void {
@@ -1051,10 +1344,10 @@ export class StreetQHeadProto extends Component {
         if (this.talks.length >= MAX_TALKS) return;
         for (let i = 0; i < this.actors.length; i++) {
             const a = this.actors[i];
-            if (a.state === 'talk' || a.inside > 0 || a.cooldown > 0 || a.cast.role === 'jumper') continue;
+            if (a.state === 'talk' || a.inside > 0 || a.cooldown > 0 || a.auto || a.held || a.cast.role === 'jumper') continue;
             for (let j = i + 1; j < this.actors.length; j++) {
                 const b = this.actors[j];
-                if (b.state === 'talk' || b.inside > 0 || b.cooldown > 0 || b.cast.role === 'jumper') continue;
+                if (b.state === 'talk' || b.inside > 0 || b.cooldown > 0 || b.auto || b.held || b.cast.role === 'jumper') continue;
                 if (canMeet(cfg, a.walker, b.walker)) { this.startTalk(a, b); break; }
             }
         }
@@ -1120,9 +1413,11 @@ export class StreetQHeadProto extends Component {
             this.applyCamera();
         }
         this.stepActors(dt);
+        this.tickAuto(dt);
         this.tickPraise(dt);
         this.tickLineBubble(dt);
         this.scanWish(dt);
+        this.tickPopupNeeds(dt);
         this.anim.update(dt);
         this.symbols.tick(dt);
         this.symbols.system.setFocus(-this.px / this.scale, 0, this.w / this.scale);
@@ -1197,11 +1492,17 @@ export class StreetQHeadProto extends Component {
         }
         // 低需求小圖示：只在該武將頭上沒有其他泡泡時顯示（沿用 praise 種類，不新增 kind）
         for (const a of this.actors) {
-            if (out.some((b) => b.actor === a)) continue;
+            if (out.some((b) => b.actor === a) || a.auto) continue;
             if (this.wishReady.has(a.cast.id)) out.push({ id: `wish:${a.cast.id}`, actor: a, text: wishBadgeIcon(), kind: 'praise' });
         }
+        // 知己／結親小標記（☆／♥）：同樣只在頭上沒有其他泡泡時顯示
         for (const a of this.actors) {
             if (out.some((b) => b.actor === a)) continue;
+            const bondIcon = this.bondLink.badgeOf(a.cast.id);
+            if (bondIcon) out.push({ id: `bond:${a.cast.id}`, actor: a, text: bondIcon, kind: 'praise' });
+        }
+        for (const a of this.actors) {
+            if (out.some((b) => b.actor === a) || a.auto) continue;
             const low = this.needBook.lowest(a.cast.id, this.needCfg);
             if (low) out.push({ id: `need:${a.cast.id}`, actor: a, text: this.needCfg.icons[low.need], kind: 'praise' });
         }
@@ -1323,8 +1624,12 @@ export class StreetQHeadProto extends Component {
     }
 
     protected onDestroy(): void {
+        this.bondLink.destroy();
+        services().session.setStreetEnergyRuntime(this.energyBook.snapshot());
         this.unsubLineBubble?.();
         this.unsubLineBubble = null;
+        this.unsubPairMenu?.();
+        this.unsubPairMenu = null;
         this.lineBubble = null;
         this.releasePopupView();
         for (const asset of this.heldAssets) asset.decRef();

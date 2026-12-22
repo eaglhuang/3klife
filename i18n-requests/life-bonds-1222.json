@@ -1,0 +1,19 @@
+{
+  "task": "life-bonds-1222",
+  "requests": [
+    {
+      "key": "life.bond.reason.needFriendship",
+      "zhTW": "好感要到 {n}",
+      "screen": "life",
+      "maxWidth": 18,
+      "note": "生活圈武將知己／結親；不能結親的原因"
+    },
+    {
+      "key": "life.bond.reason.mourning",
+      "zhTW": "喪偶未滿四季",
+      "screen": "life",
+      "maxWidth": 18,
+      "note": "生活圈武將知己／結親；不能結親的原因"
+    }
+  ]
+}

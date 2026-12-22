@@ -82,5 +82,28 @@ export function createMirrorAmbientMotionSuite(): TestSuite {
         assert.equals(String(MIRROR_AMBIENT_TICK_SEC), intervals.join(','));
     });
 
+    suite.test('直橫切換重建節點後，driver 不碰已銷毀的節點，改套到新節點（12/22 進戰場凍結）', () => {
+        const { root, spirit } = tree();
+        const specs = [{ id: 'spiritFlicker' as const, nodeName: 'SpiritHero', periodSec: 4, minFactor: 0.5, phase: 0 }];
+        const driver = new MirrorAmbientDriver(root, specs);
+        // 比照引擎：銷毀後 isValid 為 false，再取元件會丟例外
+        Object.defineProperty(spirit, 'isValid', { value: false });
+        spirit.getComponent = () => { throw new Error('destroyed'); };
+        root.children.splice(root.children.indexOf(spirit), 1);
+        driver.tick(1); // 重建中：一個節點都找不到
+        const rebuilt = new Node('SpiritHero');
+        rebuilt.addComponent(UIOpacity).opacity = 200;
+        root.children.push(rebuilt);
+        driver.tick(1);
+        assert.equals(100, rebuilt.getComponent(UIOpacity)!.opacity);
+    });
+
+    suite.test('同一個 host 重複啟動只排程一次', () => {
+        let count = 0;
+        const host = { node: tree().root, schedule: () => { count++; } };
+        assert.isTrue(startMirrorAmbientMotion(host) === startMirrorAmbientMotion(host));
+        assert.equals(1, count);
+    });
+
     return suite;
 }

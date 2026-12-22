@@ -29,11 +29,18 @@ function findByName(root: Node, name: string): Node | null {
 export class MirrorAmbientDriver {
     private _elapsed = 0;
     private readonly _targets: AmbientTarget[] = [];
+    private readonly _expected: number;
 
-    constructor(root: Node, specs: readonly MirrorAmbientEffectSpec[] = MIRROR_AMBIENT_EFFECTS) {
-        for (const spec of specs) {
-            const node = findByName(root, spec.nodeName);
-            if (node) this._targets.push({ spec, node, base: 255, written: null });
+    constructor(private readonly _root: Node, private readonly _specs: readonly MirrorAmbientEffectSpec[] = MIRROR_AMBIENT_EFFECTS) {
+        this._collect();
+        this._expected = this._targets.length;
+    }
+
+    private _collect(): void {
+        this._targets.length = 0;
+        for (const spec of this._specs) {
+            const node = findByName(this._root, spec.nodeName);
+            if (node && node.isValid !== false) this._targets.push({ spec, node, base: 255, written: null });
         }
     }
 
@@ -42,7 +49,10 @@ export class MirrorAmbientDriver {
     }
 
     tick(dt: number): void {
+        if (this._root.isValid === false) return;
         this._elapsed += dt;
+        // 直橫切換會銷毀並重建畫面節點：重新找一次。排程裡丟例外會讓整個遊戲停在這一格
+        if (this._targets.length < this._expected || this._targets.some((target) => target.node.isValid === false)) this._collect();
         for (const target of this._targets) {
             const opacity = target.node.getComponent(UIOpacity) ?? target.node.addComponent(UIOpacity);
             if (target.written === null || opacity.opacity !== target.written) target.base = opacity.opacity;
@@ -59,9 +69,14 @@ export interface MirrorAmbientHost {
     schedule(callback: () => void, interval?: number): void;
 }
 
-/** 掛在命鏡 screen host 上；host 未啟用時 Cocos 排程會暫停 */
+const drivers = new WeakMap<Node, MirrorAmbientDriver>();
+
+/** 掛在命鏡 screen host 上；停放後取回的 host 排程還在，沿用原本的 driver，不重複排程 */
 export function startMirrorAmbientMotion(host: MirrorAmbientHost): MirrorAmbientDriver {
+    const running = drivers.get(host.node);
+    if (running) return running;
     const driver = new MirrorAmbientDriver(host.node);
+    if (driver.targetCount > 0) drivers.set(host.node, driver);
     if (driver.targetCount > 0) host.schedule(() => driver.tick(MIRROR_AMBIENT_TICK_SEC), MIRROR_AMBIENT_TICK_SEC);
     return driver;
 }

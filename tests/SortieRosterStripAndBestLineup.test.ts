@@ -193,14 +193,14 @@ export function createSortieRosterStripSuite(): TestSuite {
         assert.isTrue(buildSortieSkillHintBody(sortieSkillHintOf(undefined), { tactics: new Map(), ultimates: new Map(), describeTactic: () => undefined }).includes('沒有可用'));
     });
 
-    suite.test('奧義提示：存檔 isUnlocked=true 但轉數不夠，仍列為未解鎖（與戰場同樣只看轉數）', () => {
+    suite.test('奧義提示：學府提前送的奧義（isUnlocked=true、轉數不夠）列為可用，與戰場一致', () => {
         const hint = sortieSkillHintOf({
             ...general('g-stale', '丙', { PIKEMAN: 'A' }),
             rebirthCount: 1,
             ultimateSlots: [{ slot: 2, ultimateId: 'u1', unlockReincarnation: 2, isUnlocked: true }],
         } as unknown as GeneralConfig);
-        assert.equals(hint.ultimateIds.length, 0);
-        assert.equals(hint.lockedUltimates.map((u) => u.id).join(','), 'u1');
+        assert.equals(hint.ultimateIds.join(','), 'u1');
+        assert.equals(hint.lockedUltimates.length, 0);
     });
 
     // 奧義提示必須與戰場實際會放的招一致（戰場規則見 BattleSceneLoader.buildUltimateSkills）

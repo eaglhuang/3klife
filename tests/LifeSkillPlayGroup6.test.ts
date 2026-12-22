@@ -220,6 +220,31 @@ export function createLifeSkillPlayGroup6Suite(): TestSuite {
         assert.equals('fail', wrong.outcome, '全按錯方向失敗');
     });
 
+    suite.test('劍舞：拍點附近按錯方向算一招失手', () => {
+        const inst = mk('sword_dance', 'sw-c');
+        const dirKeys = ['dir_up', 'dir_right', 'dir_down', 'dir_left'];
+        while ((part(inst, 'beat').value ?? 0) < 0.98) inst.tick(0.02);
+        const d = Math.round((part(inst, 'cue').value ?? 0) * 4) % 4;
+        inst.press(dirKeys[(d + 1) % 4], true);
+        assert.equals('2', inst.view().statusArgs[0], '錯招後直接換下一招');
+        assert.equals('0', inst.view().statusArgs[2], '沒得分');
+    });
+
+    suite.test('劍舞：不看畫面亂點，過關不到兩成', () => {
+        const rng = makeRng('sword-spam');
+        const ids = findSkillPlay('sword_dance')!.def.controls.map((c) => c.id);
+        let pass = 0;
+        for (let k = 0; k < 300; k++) {
+            const inst = mk('sword_dance', `sword-spam-${k}`);
+            for (let n = 0; n < 2000 && !inst.finished(); n++) {
+                if (n % 15 === 0) inst.press(ids[Math.floor(rng() * ids.length)], true);
+                inst.tick(0.02);
+            }
+            if (inst.result()?.outcome !== 'fail') pass += 1;
+        }
+        assert.isTrue(pass <= 60, `亂點 300 局過關 ${pass} 局`);
+    });
+
     suite.test('吹笛：孔一孔二組合出四個音；跟著曲譜吹可過關，閒置失敗', () => {
         assert.equals(0, fluePitch(false, false), '無孔為 0');
         assert.equals(3, fluePitch(true, true), '兩孔皆按為 3');

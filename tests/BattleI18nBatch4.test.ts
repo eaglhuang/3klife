@@ -93,7 +93,7 @@ export function createBattleI18nBatch4Suite(): TestSuite {
         assert.isFalse(hud.includes("hazards.add('火場延燒')"));
 
         const bridge = read('assets/scripts/battle/views/BattleUIBridge.ts');
-        assert.isTrue(bridge.includes('services().session.intel, hlTranslate);'));
+        assert.isTrue(bridge.includes('services().session.intel, hlTranslate, sortieStrategist);'));
         assert.isTrue(bridge.includes('hpDelta: data.hpDelta, tr: hlTranslate }'));
 
         const loader = read('assets/scripts/battle/views/BattleSceneLoader.ts');

@@ -1,0 +1,15 @@
+{
+  "instructor.gacha.rates.title": "Mentor Odds",
+  "instructor.gacha.rates.row": "{0}  {1}",
+  "instructor.gacha.pity.rule": "SSR within {0} pulls; then reset",
+  "instructor.gacha.tenpull.rule": "10-pull: 1 {0} or better",
+  "instructor.gacha.cost.rule": "Tickets first, then Gems",
+  "instructor.gacha.duplicate.rule": "Dupe: +1 star; max: shards",
+  "instructor.gacha.rates.entry": "Odds",
+  "instructor.gacha.rates.summary": "Mentor Odds & Rules",
+  "instructor.gacha.rates.basis": "Base odds, without pity",
+  "instructor.gacha.rates.percard": "{0} cards, {1} each",
+  "instructor.gacha.pity.remain": "{0} to go",
+  "instructor.gacha.shard.rule": "Max dupes: SSR {0}, SR {1}, R {2}",
+  "instructor.gacha.shard.use": "Shards boost mentor stars, not SSR"
+}

@@ -41,5 +41,17 @@
   "ui.bresult.report.no": "✗",
   "ui.bresult.fallback.win": "この戦は勝利",
   "ui.bresult.fallback.lose": "勝てず終い",
-  "ui.bresult.fallback.draw": "この戦は引分"
+  "ui.bresult.fallback.draw": "この戦は引分",
+  "ui.bresult.btn.continue": "次",
+  "ui.bresult.btn.prepare": "戻って整備",
+  "ui.bresult.reason.head": "勝因",
+  "ui.bresult.reason.win.general": "敵将を討ち、勝利。",
+  "ui.bresult.reason.win.fortress": "敵の城寨を破り、勝利。",
+  "ui.bresult.reason.win.camp": "敵陣を奪い、敵は自壊。",
+  "ui.bresult.reason.win.time_up": "守り抜き、敵は撤退。",
+  "ui.bresult.reason.win.auto": "速攻決戦：敵は潰走、大勝利。",
+  "ui.bresult.reason.lose.general": "主将が倒れ、敗走。",
+  "ui.bresult.reason.lose.fortress": "城寨を破られた。",
+  "ui.bresult.reason.lose.time_up": "時間切れで撤退。",
+  "ui.bresult.reason.lose.retreat": "兵力温存のため撤退。"
 }

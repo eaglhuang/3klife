@@ -6,5 +6,8 @@
   "ui.academy.flow.challenge.season_toast": "本季挑戰：{0}",
   "ui.academy.training.challenge_capped": "已達適性上限",
   "academy.stat_delta.cap_aptitude": "已達適性上限",
-  "academy.stat_delta.cap_stat": "屬性已滿"
+  "academy.stat_delta.cap_stat": "屬性已滿",
+  "ui.academy.flow.canteen.short": "食堂",
+  "ui.academy.flow.canteen.effect_energy": "精力 +{0}",
+  "ui.academy.flow.canteen.effect_mood": "心情 +{0}"
 }

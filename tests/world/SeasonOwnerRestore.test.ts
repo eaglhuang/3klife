@@ -4,6 +4,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from '../TestRunner';
 import { getParadeAboutYou } from '../../assets/scripts/core/world/ParadeAboutYou';
+import { peekSeasonWorldNews } from '../../assets/scripts/core/world/SeasonWorldNews';
 
 const RES = path.join(__dirname, '..', '..', 'assets', 'resources');
 const MOUNT = '../../assets/scripts/ui/world/SeasonCycleMount';
@@ -24,6 +25,8 @@ class FakeMap {
     isSeasonShowRunning = false;
     forced: Record<string, string> = {};
     shows = 0;
+    /** 演出中易主的城 */
+    taken: string[] = [];
     /** 演出開始時地圖上的歸屬 */
     atShowStart: Record<string, string> = {};
     openSeasonShow(input: { graded: { event: { kind: string; cityId?: string; actorIds?: string[] } }[] }): unknown {
@@ -31,6 +34,7 @@ class FakeMap {
         this.atShowStart = { ...this.forced };
         for (const g of input.graded) {
             if (g.event.kind !== 'city_captured' && g.event.kind !== 'defection') continue;
+            this.taken.push(g.event.cityId!);
             this.forced = { ...this.forced, [g.event.cityId!]: g.event.actorIds![0] };
         }
         return {};
@@ -50,7 +54,7 @@ let START: Readonly<Record<string, string>> = {};
 
 class FakeSession {
     sink: Sink = null;
-    readonly playerHallMapSeat = 'yan';
+    playerHallMapSeat = 'yan';
     rivals = { nations: [{ id: 'shu', relation: 80, allied: true }, { id: 'wei', relation: -100, allied: false }, { id: 'wu', relation: 0, allied: false }] };
     constructor(public clanUuid: string, public seasonsElapsed = 0) {}
     setSeasonWorldSink(sink: Sink): void { this.sink = sink; }
@@ -99,6 +103,24 @@ export function createSeasonOwnerRestoreSuite(): TestSuite {
             aboutYouFirst = false;
         }
     }); };
+
+    it('直式沒播演出：每季大事寫進小報，最多 3 則、句子完整；橫式播了演出就不重複寫', async () => {
+        for (const uuid of ['clan-a', 'clan-b', 'clan-c']) {
+            const { session } = await play(0, uuid, () => false);
+            let filled = 0;
+            for (let s = 0; s < 24; s++) {
+                session.advance();
+                const lines = peekSeasonWorldNews(uuid, s);
+                if (lines.length > 0) filled++;
+                assert.isTrue(lines.length <= 3, `第 ${s} 季 ${lines.length} 則`);
+                for (const l of lines) assert.isFalse(/[{}]|[a-z]{3}/.test(l) || l.includes('天下'), `句子不完整：${l}`);
+            }
+            assert.isTrue(filled >= 12, `24 季只有 ${filled} 季有大事`);
+        }
+        const wide = await play(4);
+        assert.isTrue(wide.map.shows > 0, '橫式要真的有播');
+        for (let s = 0; s < 4; s++) assert.equals(0, peekSeasonWorldNews('clan-a', s).length);
+    });
 
     it('演出中同一張地圖又掛一次：不搶先同步；演完再掛才同步', async () => {
         const { mod, map, session } = await play(8);
@@ -249,6 +271,30 @@ export function createSeasonOwnerRestoreSuite(): TestSuite {
         assert.isTrue(on.events.every((e) => e.season > 19), '只留近三季');
         restoreOwners = undefined;
         assert.equals(0, owned(await reopen()));
+    });
+
+    it('玩家根據地州的城：演出和資訊卡都不出現被攻下或倒戈，其他州照常', async () => {
+        const geo = readJson('data/world-geo.v1') as { cities: { id: string; province: string }[] };
+        let others = 0;
+        for (const seat of ['yu', 'yan']) {
+            const home = geo.cities.filter((c) => c.province === seat).map((c) => c.id);
+            for (const uuid of ['clan-a', 'clan-b', 'clan-c', 'clan-d']) {
+                const mod = boot();
+                const map = new FakeMap();
+                const session = new FakeSession(uuid);
+                session.playerHallMapSeat = seat;
+                mod.mountSeasonAutoShow(session, map, undefined, () => true);
+                await settle();
+                for (let i = 0; i < 40; i++) {
+                    session.advance();
+                    const own = (map.events as readonly { kind: string; cityId?: string }[]).filter((e) => (e.kind === 'captured' || e.kind === 'defection') && home.includes(e.cityId ?? ''));
+                    assert.equals(0, own.length, `${seat}/${uuid} 第 ${i} 季資訊卡`);
+                }
+                assert.equals('', map.taken.filter((c) => home.includes(c)).join(','), `${seat}/${uuid} 演出`);
+                others += map.taken.length;
+            }
+        }
+        assert.isTrue(others > 0, '其他州要照常易主');
     });
 
     return suite;
