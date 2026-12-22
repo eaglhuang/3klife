@@ -253,7 +253,7 @@ export function buildSkills(ctx: GeneralDetailContext): SkillsView {
     const ids = general.tacticSlots?.length ? general.tacticSlots.map((slot) => slot.tacticId) : general.learnedTactics ?? [];
     const slots = general.ultimateSlots ?? [];
     const life = general.rebirthCount ?? 1;
-    const opened = slots.filter((slot) => (ctx.ultimates.get(slot.ultimateId)?.unlockReincarnation ?? slot.unlockReincarnation ?? slot.slot) <= life);
+    const opened = slots.filter((slot) => slot.isUnlocked === true || (ctx.ultimates.get(slot.ultimateId)?.unlockReincarnation ?? slot.unlockReincarnation ?? slot.slot) <= life);
     const left = slots.length - opened.length;
     return {
         tactics: ids.map((id) => {

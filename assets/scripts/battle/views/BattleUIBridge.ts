@@ -2815,7 +2815,7 @@ export class BattleUIBridge {
 
   /** 點天氣小標：顯示該天氣程式實際生效的效果（一行，走 toast） */
   private showWeatherHint(weather: string | null): void {
-    const text = weatherBattleHint((key, zh, ...args) => services().i18n.tr(key, zh, ...args), weather);
+    const text = weatherBattleHint((key, ...args) => services().i18n.t(key, ...args), weather);
     if (text) this.ctx.deployRuntime?.showToast(text, 3);
   }
 
@@ -2956,7 +2956,7 @@ export class BattleUIBridge {
       // 點空地格（沒有 buff）：顯示該地形程式實際生效的效果（一行，走 toast）
       renderer.hideTileBuffInfo();
       const terrain = state?.getCell(cell.lane, cell.depth)?.terrain ?? null;
-      const text = terrainBattleHint((key, zh, ...args) => services().i18n.tr(key, zh, ...args), terrain);
+      const text = terrainBattleHint((key, ...args) => services().i18n.t(key, ...args), terrain);
       if (text) this.ctx.deployRuntime?.showToast(text, 3);
       return;
     }
