@@ -1,0 +1,856 @@
+{
+  "schema": "instructor-cards.v1",
+  "note": "統一教官卡索引（PROG-2-12615）：只放身分／稀有度／池別／舊 id 對照；細部數值仍在三份舊檔，由 dataRef 指回。一張卡一個 cardId，同一武將多張共用 personId；稀有度等於來源稀有度（只經 epic/legendary/rare 對映）。",
+  "cards": [
+    {
+      "cardId": "ICARD_SIMA_HUI",
+      "kind": "sage",
+      "rarity": "SSR",
+      "personId": "sima_hui",
+      "name": "司馬徽",
+      "nameKey": "support.card.SUP_SIMA_HUI.name",
+      "artKey": "supcard_sima_hui",
+      "pools": [
+        "instructor"
+      ],
+      "legacy": {
+        "academyCardId": "SUP_SIMA_HUI",
+        "itemId": "ITEM_SUPCARD_SIMA_HUI"
+      },
+      "dataRef": {
+        "academy": "SUP_SIMA_HUI"
+      }
+    },
+    {
+      "cardId": "ICARD_PANG_DEGONG",
+      "kind": "sage",
+      "rarity": "SR",
+      "personId": "pang_degong",
+      "name": "龐德公",
+      "nameKey": "support.card.SUP_PANG_DEGONG.name",
+      "artKey": "supcard_pang_degong",
+      "pools": [
+        "instructor"
+      ],
+      "legacy": {
+        "academyCardId": "SUP_PANG_DEGONG",
+        "itemId": "ITEM_SUPCARD_PANG_DEGONG"
+      },
+      "dataRef": {
+        "academy": "SUP_PANG_DEGONG"
+      }
+    },
+    {
+      "cardId": "ICARD_ZHENG_XUAN",
+      "kind": "sage",
+      "rarity": "SSR",
+      "personId": "zheng_xuan",
+      "name": "鄭玄",
+      "nameKey": "support.card.SUP_ZHENG_XUAN.name",
+      "artKey": "supcard_zheng_xuan",
+      "pools": [
+        "instructor"
+      ],
+      "legacy": {
+        "academyCardId": "SUP_ZHENG_XUAN",
+        "itemId": "ITEM_SUPCARD_ZHENG_XUAN"
+      },
+      "dataRef": {
+        "academy": "SUP_ZHENG_XUAN"
+      }
+    },
+    {
+      "cardId": "ICARD_LU_ZHI",
+      "kind": "sage",
+      "rarity": "SR",
+      "personId": "lu_zhi",
+      "name": "盧植",
+      "nameKey": "support.card.SUP_LU_ZHI.name",
+      "artKey": "supcard_lu_zhi",
+      "pools": [
+        "instructor"
+      ],
+      "legacy": {
+        "academyCardId": "SUP_LU_ZHI",
+        "itemId": "ITEM_SUPCARD_LU_ZHI"
+      },
+      "dataRef": {
+        "academy": "SUP_LU_ZHI"
+      }
+    },
+    {
+      "cardId": "ICARD_MA_RONG",
+      "kind": "sage",
+      "rarity": "R",
+      "personId": "ma_rong",
+      "name": "馬融",
+      "nameKey": "support.card.SUP_MA_RONG.name",
+      "artKey": "supcard_ma_rong",
+      "pools": [
+        "instructor"
+      ],
+      "legacy": {
+        "academyCardId": "SUP_MA_RONG",
+        "itemId": "ITEM_SUPCARD_MA_RONG"
+      },
+      "dataRef": {
+        "academy": "SUP_MA_RONG"
+      }
+    },
+    {
+      "cardId": "ICARD_HUA_TUO",
+      "kind": "sage",
+      "rarity": "SSR",
+      "personId": "hua-tuo",
+      "name": "華佗",
+      "nameKey": "support.card.SUP_HUA_TUO.name",
+      "artKey": "supcard_hua_tuo",
+      "pools": [
+        "instructor"
+      ],
+      "legacy": {
+        "academyCardId": "SUP_HUA_TUO",
+        "itemId": "ITEM_SUPCARD_HUA_TUO"
+      },
+      "dataRef": {
+        "academy": "SUP_HUA_TUO"
+      }
+    },
+    {
+      "cardId": "ICARD_ZUO_CI",
+      "kind": "sage",
+      "rarity": "SR",
+      "personId": "zuo-ci",
+      "name": "左慈",
+      "nameKey": "support.card.SUP_ZUO_CI.name",
+      "artKey": "supcard_zuo_ci",
+      "pools": [
+        "instructor"
+      ],
+      "legacy": {
+        "academyCardId": "SUP_ZUO_CI",
+        "itemId": "ITEM_SUPCARD_ZUO_CI"
+      },
+      "dataRef": {
+        "academy": "SUP_ZUO_CI"
+      }
+    },
+    {
+      "cardId": "ICARD_GUAN_LU",
+      "kind": "sage",
+      "rarity": "R",
+      "personId": "guan_lu",
+      "name": "管輅",
+      "nameKey": "support.card.SUP_GUAN_LU.name",
+      "artKey": "supcard_guan_lu",
+      "pools": [
+        "instructor"
+      ],
+      "legacy": {
+        "academyCardId": "SUP_GUAN_LU",
+        "itemId": "ITEM_SUPCARD_GUAN_LU"
+      },
+      "dataRef": {
+        "academy": "SUP_GUAN_LU"
+      }
+    },
+    {
+      "cardId": "ICARD_SUN_WU",
+      "kind": "sage",
+      "rarity": "SSR",
+      "personId": "sun_wu",
+      "name": "孫武",
+      "nameKey": "support.card.SUP_SUN_WU.name",
+      "artKey": "supcard_sun_wu",
+      "pools": [
+        "instructor"
+      ],
+      "legacy": {
+        "academyCardId": "SUP_SUN_WU",
+        "itemId": "ITEM_SUPCARD_SUN_WU"
+      },
+      "dataRef": {
+        "academy": "SUP_SUN_WU"
+      }
+    },
+    {
+      "cardId": "ICARD_SUN_BIN",
+      "kind": "sage",
+      "rarity": "SR",
+      "personId": "sun_bin",
+      "name": "孫臏",
+      "nameKey": "support.card.SUP_SUN_BIN.name",
+      "artKey": "supcard_sun_bin",
+      "pools": [
+        "instructor"
+      ],
+      "legacy": {
+        "academyCardId": "SUP_SUN_BIN",
+        "itemId": "ITEM_SUPCARD_SUN_BIN"
+      },
+      "dataRef": {
+        "academy": "SUP_SUN_BIN"
+      }
+    },
+    {
+      "cardId": "ICARD_WU_QI",
+      "kind": "sage",
+      "rarity": "R",
+      "personId": "wu_qi",
+      "name": "吳起",
+      "nameKey": "support.card.SUP_WU_QI.name",
+      "artKey": "supcard_wu_qi",
+      "pools": [
+        "instructor"
+      ],
+      "legacy": {
+        "academyCardId": "SUP_WU_QI",
+        "itemId": "ITEM_SUPCARD_WU_QI"
+      },
+      "dataRef": {
+        "academy": "SUP_WU_QI"
+      }
+    },
+    {
+      "cardId": "ICARD_GUAN_YU",
+      "kind": "general",
+      "rarity": "SSR",
+      "personId": "guan-yu",
+      "name": "關羽·夜讀",
+      "nameKey": "support.card.SUP_GUAN_YU.name",
+      "artKey": "supcard_guan_yu",
+      "pools": [
+        "instructor"
+      ],
+      "legacy": {
+        "academyCardId": "SUP_GUAN_YU",
+        "itemId": "ITEM_SUPCARD_GUAN_YU"
+      },
+      "dataRef": {
+        "academy": "SUP_GUAN_YU"
+      }
+    },
+    {
+      "cardId": "ICARD_ZHUGE_LIANG",
+      "kind": "general",
+      "rarity": "SSR",
+      "personId": "zhuge-liang",
+      "name": "諸葛亮·草廬",
+      "nameKey": "support.card.SUP_ZHUGE_LIANG.name",
+      "artKey": "supcard_zhuge_liang",
+      "pools": [
+        "instructor"
+      ],
+      "legacy": {
+        "academyCardId": "SUP_ZHUGE_LIANG",
+        "itemId": "ITEM_SUPCARD_ZHUGE_LIANG"
+      },
+      "dataRef": {
+        "academy": "SUP_ZHUGE_LIANG"
+      }
+    },
+    {
+      "cardId": "ICARD_XU_SHU",
+      "kind": "general",
+      "rarity": "SR",
+      "personId": "xu-shu",
+      "name": "徐庶·單福",
+      "nameKey": "support.card.SUP_XU_SHU.name",
+      "artKey": "supcard_xu_shu",
+      "pools": [
+        "instructor"
+      ],
+      "legacy": {
+        "academyCardId": "SUP_XU_SHU",
+        "itemId": "ITEM_SUPCARD_XU_SHU"
+      },
+      "dataRef": {
+        "academy": "SUP_XU_SHU"
+      }
+    },
+    {
+      "cardId": "ICARD_ZHOU_YU",
+      "kind": "general",
+      "rarity": "SR",
+      "personId": "zhou-yu",
+      "name": "周瑜·曲有誤",
+      "nameKey": "support.card.SUP_ZHOU_YU.name",
+      "artKey": "supcard_zhou_yu",
+      "pools": [
+        "instructor"
+      ],
+      "legacy": {
+        "academyCardId": "SUP_ZHOU_YU",
+        "itemId": "ITEM_SUPCARD_ZHOU_YU"
+      },
+      "dataRef": {
+        "academy": "SUP_ZHOU_YU"
+      }
+    },
+    {
+      "cardId": "ICARD_LV_MENG",
+      "kind": "general",
+      "rarity": "SR",
+      "personId": "lu-meng",
+      "name": "呂蒙·三日不見",
+      "nameKey": "support.card.SUP_LV_MENG.name",
+      "artKey": "supcard_lv_meng",
+      "pools": [
+        "instructor"
+      ],
+      "legacy": {
+        "academyCardId": "SUP_LV_MENG",
+        "itemId": "ITEM_SUPCARD_LV_MENG"
+      },
+      "dataRef": {
+        "academy": "SUP_LV_MENG"
+      }
+    },
+    {
+      "cardId": "ICARD_SIMA_YI",
+      "kind": "general",
+      "rarity": "SR",
+      "personId": "sima-yi",
+      "name": "司馬懿·病假中",
+      "nameKey": "support.card.SUP_SIMA_YI.name",
+      "artKey": "supcard_sima_yi",
+      "pools": [
+        "instructor"
+      ],
+      "legacy": {
+        "academyCardId": "SUP_SIMA_YI",
+        "itemId": "ITEM_SUPCARD_SIMA_YI"
+      },
+      "dataRef": {
+        "academy": "SUP_SIMA_YI"
+      }
+    },
+    {
+      "cardId": "ICARD_ZHANG_FEI",
+      "kind": "general",
+      "rarity": "R",
+      "personId": "zhang-fei",
+      "name": "張飛·畫室",
+      "nameKey": "support.card.SUP_ZHANG_FEI.name",
+      "artKey": "supcard_zhang_fei",
+      "pools": [
+        "instructor"
+      ],
+      "legacy": {
+        "academyCardId": "SUP_ZHANG_FEI",
+        "itemId": "ITEM_SUPCARD_ZHANG_FEI"
+      },
+      "dataRef": {
+        "academy": "SUP_ZHANG_FEI"
+      }
+    },
+    {
+      "cardId": "ICARD_ZHAO_YUN",
+      "kind": "general",
+      "rarity": "R",
+      "personId": "zhao-yun",
+      "name": "趙雲·全勤獎",
+      "nameKey": "support.card.SUP_ZHAO_YUN.name",
+      "artKey": "supcard_zhao_yun",
+      "pools": [
+        "instructor"
+      ],
+      "legacy": {
+        "academyCardId": "SUP_ZHAO_YUN",
+        "itemId": "ITEM_SUPCARD_ZHAO_YUN"
+      },
+      "dataRef": {
+        "academy": "SUP_ZHAO_YUN"
+      }
+    },
+    {
+      "cardId": "ICARD_CAI_WENJI",
+      "kind": "beauty",
+      "rarity": "SSR",
+      "personId": "cai-yan",
+      "name": "蔡文姬",
+      "nameKey": "support.card.SUP_CAI_WENJI.name",
+      "artKey": "supcard_cai_wenji",
+      "pools": [
+        "instructor"
+      ],
+      "legacy": {
+        "academyCardId": "SUP_CAI_WENJI",
+        "itemId": "ITEM_SUPCARD_CAI_WENJI"
+      },
+      "dataRef": {
+        "academy": "SUP_CAI_WENJI"
+      }
+    },
+    {
+      "cardId": "ICARD_HUANG_YUEYING",
+      "kind": "beauty",
+      "rarity": "SR",
+      "personId": "huang-yue-ying",
+      "name": "黃月英",
+      "nameKey": "support.card.SUP_HUANG_YUEYING.name",
+      "artKey": "supcard_huang_yueying",
+      "pools": [
+        "instructor"
+      ],
+      "legacy": {
+        "academyCardId": "SUP_HUANG_YUEYING",
+        "itemId": "ITEM_SUPCARD_HUANG_YUEYING"
+      },
+      "dataRef": {
+        "academy": "SUP_HUANG_YUEYING"
+      }
+    },
+    {
+      "cardId": "ICARD_DIAO_CHAN",
+      "kind": "beauty",
+      "rarity": "SR",
+      "personId": "diao-chan",
+      "name": "貂蟬·連環計",
+      "nameKey": "support.card.SUP_DIAO_CHAN.name",
+      "artKey": "supcard_diao_chan",
+      "pools": [
+        "instructor"
+      ],
+      "legacy": {
+        "academyCardId": "SUP_DIAO_CHAN",
+        "itemId": "ITEM_SUPCARD_DIAO_CHAN"
+      },
+      "dataRef": {
+        "academy": "SUP_DIAO_CHAN"
+      }
+    },
+    {
+      "cardId": "ICARD_SUN_SHANGXIANG",
+      "kind": "beauty",
+      "rarity": "SR",
+      "personId": "sun-shang-xiang",
+      "name": "孫尚香·娘家班",
+      "nameKey": "support.card.SUP_SUN_SHANGXIANG.name",
+      "artKey": "supcard_sun_shangxiang",
+      "pools": [
+        "instructor"
+      ],
+      "legacy": {
+        "academyCardId": "SUP_SUN_SHANGXIANG",
+        "itemId": "ITEM_SUPCARD_SUN_SHANGXIANG"
+      },
+      "dataRef": {
+        "academy": "SUP_SUN_SHANGXIANG"
+      }
+    },
+    {
+      "cardId": "ICARD_ZHEN_MI",
+      "kind": "beauty",
+      "rarity": "R",
+      "personId": "zhen-ji",
+      "name": "甄宓·洛神",
+      "nameKey": "support.card.SUP_ZHEN_MI.name",
+      "artKey": "supcard_zhen_mi",
+      "pools": [
+        "instructor"
+      ],
+      "legacy": {
+        "academyCardId": "SUP_ZHEN_MI",
+        "itemId": "ITEM_SUPCARD_ZHEN_MI"
+      },
+      "dataRef": {
+        "academy": "SUP_ZHEN_MI"
+      }
+    },
+    {
+      "cardId": "ICARD_ZHURONG",
+      "kind": "beauty",
+      "rarity": "R",
+      "personId": "zhu-rong-furen",
+      "name": "祝融夫人·烤肉攤",
+      "nameKey": "support.card.SUP_ZHURONG.name",
+      "artKey": "supcard_zhurong",
+      "pools": [
+        "instructor"
+      ],
+      "legacy": {
+        "academyCardId": "SUP_ZHURONG",
+        "itemId": "ITEM_SUPCARD_ZHURONG"
+      },
+      "dataRef": {
+        "academy": "SUP_ZHURONG"
+      }
+    },
+    {
+      "cardId": "ICARD_ZHAO_YUN_MENTOR",
+      "kind": "mentor",
+      "rarity": "SSR",
+      "personId": "zhao-yun",
+      "name": "趙雲",
+      "nameKey": "instructor.card.ICARD_ZHAO_YUN_MENTOR.name",
+      "artKey": null,
+      "pools": [
+        "instructor"
+      ],
+      "legacy": {
+        "mentorSupportId": "SUP_ZHAO_SSR_01",
+        "mentorGeneralId": "zhao-yun"
+      },
+      "dataRef": {
+        "mentor": "zhao-yun"
+      }
+    },
+    {
+      "cardId": "ICARD_ZHUGE_LIANG_MENTOR",
+      "kind": "mentor",
+      "rarity": "SR",
+      "personId": "zhuge-liang",
+      "name": "諸葛亮",
+      "nameKey": "instructor.card.ICARD_ZHUGE_LIANG_MENTOR.name",
+      "artKey": null,
+      "pools": [
+        "instructor"
+      ],
+      "legacy": {
+        "mentorSupportId": "SUP_ZHUGE_SR_01",
+        "mentorGeneralId": "zhuge-liang"
+      },
+      "dataRef": {
+        "mentor": "zhuge-liang"
+      }
+    },
+    {
+      "cardId": "ICARD_GUAN_YU_MENTOR",
+      "kind": "mentor",
+      "rarity": "SSR",
+      "personId": "guan-yu",
+      "name": "關羽",
+      "nameKey": "instructor.card.ICARD_GUAN_YU_MENTOR.name",
+      "artKey": null,
+      "pools": [
+        "instructor"
+      ],
+      "legacy": {
+        "mentorSupportId": "SUP_GUAN_SSR_01",
+        "mentorGeneralId": "guan-yu"
+      },
+      "dataRef": {
+        "mentor": "guan-yu"
+      }
+    },
+    {
+      "cardId": "ICARD_ZHANG_FEI_MENTOR",
+      "kind": "mentor",
+      "rarity": "SSR",
+      "personId": "zhang-fei",
+      "name": "張飛",
+      "nameKey": "instructor.card.ICARD_ZHANG_FEI_MENTOR.name",
+      "artKey": null,
+      "pools": [
+        "instructor"
+      ],
+      "legacy": {
+        "mentorSupportId": "SUP_ZHANG_SSR_01",
+        "mentorGeneralId": "zhang-fei"
+      },
+      "dataRef": {
+        "mentor": "zhang-fei"
+      }
+    },
+    {
+      "cardId": "ICARD_LU_BU_MENTOR",
+      "kind": "mentor",
+      "rarity": "SSR",
+      "personId": "lu-bu",
+      "name": "呂布",
+      "nameKey": "instructor.card.ICARD_LU_BU_MENTOR.name",
+      "artKey": null,
+      "pools": [
+        "instructor"
+      ],
+      "legacy": {
+        "mentorSupportId": "SUP_LVBU_SSR_01",
+        "mentorGeneralId": "lu-bu"
+      },
+      "dataRef": {
+        "mentor": "lu-bu"
+      }
+    },
+    {
+      "cardId": "ICARD_ZHOU_YU_MENTOR",
+      "kind": "mentor",
+      "rarity": "SSR",
+      "personId": "zhou-yu",
+      "name": "周瑜",
+      "nameKey": "instructor.card.ICARD_ZHOU_YU_MENTOR.name",
+      "artKey": null,
+      "pools": [
+        "instructor"
+      ],
+      "legacy": {
+        "mentorSupportId": "SUP_ZHOUYU_SR_01",
+        "mentorGeneralId": "zhou-yu"
+      },
+      "dataRef": {
+        "mentor": "zhou-yu"
+      }
+    },
+    {
+      "cardId": "ICARD_PANG_TONG_MENTOR",
+      "kind": "mentor",
+      "rarity": "SR",
+      "personId": "pang-tong",
+      "name": "龐統",
+      "nameKey": "instructor.card.ICARD_PANG_TONG_MENTOR.name",
+      "artKey": null,
+      "pools": [
+        "instructor"
+      ],
+      "legacy": {
+        "mentorSupportId": "SUP_PANG_SSR_01",
+        "mentorGeneralId": "pang-tong"
+      },
+      "dataRef": {
+        "mentor": "pang-tong"
+      }
+    },
+    {
+      "cardId": "ICARD_SUN_CE_MENTOR",
+      "kind": "mentor",
+      "rarity": "SR",
+      "personId": "sun-ce",
+      "name": "孫策",
+      "nameKey": "instructor.card.ICARD_SUN_CE_MENTOR.name",
+      "artKey": null,
+      "pools": [
+        "instructor"
+      ],
+      "legacy": {
+        "mentorSupportId": "SUP_SUNCE_SR_01",
+        "mentorGeneralId": "sun-ce"
+      },
+      "dataRef": {
+        "mentor": "sun-ce"
+      }
+    },
+    {
+      "cardId": "ICARD_ZHANG_LIAO_MENTOR",
+      "kind": "mentor",
+      "rarity": "SR",
+      "personId": "zhang-liao",
+      "name": "張遼",
+      "nameKey": "instructor.card.ICARD_ZHANG_LIAO_MENTOR.name",
+      "artKey": null,
+      "pools": [
+        "instructor"
+      ],
+      "legacy": {
+        "mentorSupportId": "SUP_ZHANGLIAO_SR_01",
+        "mentorGeneralId": "zhang-liao"
+      },
+      "dataRef": {
+        "mentor": "zhang-liao"
+      }
+    },
+    {
+      "cardId": "ICARD_LING_TONG_MENTOR",
+      "kind": "mentor",
+      "rarity": "R",
+      "personId": "ling-tong",
+      "name": "凌統",
+      "nameKey": "instructor.card.ICARD_LING_TONG_MENTOR.name",
+      "artKey": null,
+      "pools": [
+        "instructor"
+      ],
+      "legacy": {
+        "mentorSupportId": "SUP_LINGTONG_R_01",
+        "mentorGeneralId": "ling-tong"
+      },
+      "dataRef": {
+        "mentor": "ling-tong"
+      }
+    },
+    {
+      "cardId": "ICARD_XU_SHENG_MENTOR",
+      "kind": "mentor",
+      "rarity": "R",
+      "personId": "xu-sheng",
+      "name": "徐盛",
+      "nameKey": "instructor.card.ICARD_XU_SHENG_MENTOR.name",
+      "artKey": null,
+      "pools": [
+        "instructor"
+      ],
+      "legacy": {
+        "mentorSupportId": "SUP_XUSHENG_R_01",
+        "mentorGeneralId": "xu-sheng"
+      },
+      "dataRef": {
+        "mentor": "xu-sheng"
+      }
+    },
+    {
+      "cardId": "ICARD_ZHANG_BAO_MENTOR",
+      "kind": "mentor",
+      "rarity": "R",
+      "personId": "zhang-bao",
+      "name": "張苞",
+      "nameKey": "instructor.card.ICARD_ZHANG_BAO_MENTOR.name",
+      "artKey": null,
+      "pools": [
+        "instructor"
+      ],
+      "legacy": {
+        "mentorSupportId": "SUP_ZHANGBAO_R_01",
+        "mentorGeneralId": "zhang-bao"
+      },
+      "dataRef": {
+        "mentor": "zhang-bao"
+      }
+    },
+    {
+      "cardId": "ICARD_XUN_YU_MENTOR",
+      "kind": "mentor",
+      "rarity": "SR",
+      "personId": "xun-yu",
+      "name": "荀彧",
+      "nameKey": "instructor.card.ICARD_XUN_YU_MENTOR.name",
+      "artKey": null,
+      "pools": [
+        "instructor"
+      ],
+      "legacy": {
+        "mentorSupportId": "SUP_XUNYU_SR_01",
+        "mentorGeneralId": "xun-yu"
+      },
+      "dataRef": {
+        "mentor": "xun-yu"
+      }
+    },
+    {
+      "cardId": "ICARD_GUO_JIA_MENTOR",
+      "kind": "mentor",
+      "rarity": "SSR",
+      "personId": "guo-jia",
+      "name": "郭嘉",
+      "nameKey": "instructor.card.ICARD_GUO_JIA_MENTOR.name",
+      "artKey": null,
+      "pools": [
+        "instructor"
+      ],
+      "legacy": {
+        "mentorSupportId": "SUP_GUOJIA_SSR_01",
+        "mentorGeneralId": "guo-jia"
+      },
+      "dataRef": {
+        "mentor": "guo-jia"
+      }
+    },
+    {
+      "cardId": "ICARD_LIU_BEI_MENTOR",
+      "kind": "mentor",
+      "rarity": "SSR",
+      "personId": "liu-bei",
+      "name": "劉備",
+      "nameKey": "instructor.card.ICARD_LIU_BEI_MENTOR.name",
+      "artKey": null,
+      "pools": [
+        "instructor"
+      ],
+      "legacy": {
+        "mentorSupportId": "SUP_LIUBEI_SSR_01",
+        "mentorGeneralId": "liu-bei"
+      },
+      "dataRef": {
+        "mentor": "liu-bei"
+      }
+    },
+    {
+      "cardId": "ICARD_DA_QIAO_HEROINE",
+      "kind": "heroine",
+      "rarity": "SR",
+      "personId": "da-qiao",
+      "name": "大喬",
+      "nameKey": "instructor.card.ICARD_DA_QIAO_HEROINE.name",
+      "artKey": null,
+      "pools": [
+        "heroine"
+      ],
+      "legacy": {
+        "supportCardId": "da-qiao"
+      },
+      "dataRef": {
+        "support": "da-qiao"
+      }
+    },
+    {
+      "cardId": "ICARD_XIAO_QIAO_HEROINE",
+      "kind": "heroine",
+      "rarity": "SSR",
+      "personId": "xiao-qiao",
+      "name": "小喬",
+      "nameKey": "instructor.card.ICARD_XIAO_QIAO_HEROINE.name",
+      "artKey": null,
+      "pools": [
+        "heroine"
+      ],
+      "legacy": {
+        "supportCardId": "xiao-qiao"
+      },
+      "dataRef": {
+        "support": "xiao-qiao"
+      }
+    },
+    {
+      "cardId": "ICARD_ZHEN_MI_HEROINE",
+      "kind": "heroine",
+      "rarity": "SSR",
+      "personId": "zhen-mi",
+      "name": "甄宓",
+      "nameKey": "instructor.card.ICARD_ZHEN_MI_HEROINE.name",
+      "artKey": null,
+      "pools": [
+        "heroine"
+      ],
+      "legacy": {
+        "supportCardId": "zhen-mi"
+      },
+      "dataRef": {
+        "support": "zhen-mi"
+      }
+    },
+    {
+      "cardId": "ICARD_HUANG_YUEYING_HEROINE",
+      "kind": "heroine",
+      "rarity": "SR",
+      "personId": "huang-yueying",
+      "name": "黃月英",
+      "nameKey": "instructor.card.ICARD_HUANG_YUEYING_HEROINE.name",
+      "artKey": null,
+      "pools": [
+        "heroine"
+      ],
+      "legacy": {
+        "supportCardId": "huang-yueying"
+      },
+      "dataRef": {
+        "support": "huang-yueying"
+      }
+    },
+    {
+      "cardId": "ICARD_CAI_WENJI_HEROINE",
+      "kind": "heroine",
+      "rarity": "R",
+      "personId": "cai-wenji",
+      "name": "蔡文姬",
+      "nameKey": "instructor.card.ICARD_CAI_WENJI_HEROINE.name",
+      "artKey": null,
+      "pools": [
+        "heroine"
+      ],
+      "legacy": {
+        "supportCardId": "cai-wenji"
+      },
+      "dataRef": {
+        "support": "cai-wenji"
+      }
+    }
+  ]
+}

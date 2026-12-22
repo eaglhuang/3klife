@@ -48,6 +48,9 @@ import { buildSnapshot, defaultStatesFromRoster } from '../../../core/life/LifeS
 import { slotOfSeq } from '../../../core/life/LifeClock';
 import { DEFAULT_LIFE_ENERGY, LifeEnergyBook } from '../../../core/life/LifeEnergy';
 import { pickRestBias } from '../../../core/life/LifeEnergyVenueBias';
+import { pickPersonaVenue } from '../StreetPersonaVenue';
+import type { PersonaVenueConfig } from '../StreetPersonaVenue';
+import personaVenueJson from '../../../../resources/data/life-persona-venue.json';
 import { StreetNeedBook, pickNeedVenue, NEED_KEYS } from '../StreetNeedBook';
 import { isWishBadgeVisible, wishBadgeIcon, wishStatsOf } from '../StreetWishBadge';
 import type { StreetNeedConfig } from '../StreetNeedBook';
@@ -75,6 +78,8 @@ import type { StreetLineBubblePayload } from '../StreetBubbleEvents';
 import type { Translate } from './LifePanelView';
 import { makeBox, makeLabel, placeBox, fitLabel } from './LifeUiKit';
 import { SpriteTintTargetBox } from './LifeTintTargets';
+import { venueCommands } from '../LifeVenueCommand';
+import { syncCommandMarker } from './LifeCommandMarker';
 
 const { ccclass } = _decorator;
 
@@ -420,7 +425,8 @@ export class StreetQHeadProto extends Component {
             this.actorLayer.addChild(view.root);
             const handle = this.anim.register(view);
             if (handle === INVALID_HANDLE) { this.headPool.release(view); return; }
-            const venue = c.forceVenue ?? this.snapshot?.choices[c.id]?.sceneId ?? cfg.plazaVenue;
+            const ordered = venueCommands.venueOf(c.id);
+            const venue = ordered ?? c.forceVenue ?? this.snapshot?.choices[c.id]?.sceneId ?? cfg.plazaVenue;
             const vp = venuePoint(cfg, venue);
             const k = perVenue[venue] = (perVenue[venue] ?? 0) + 1;
             const slot = crowdSlot(cfg, vp.lane, k - 1);
@@ -433,7 +439,8 @@ export class StreetQHeadProto extends Component {
             this.anim.play(handle, 'idle');
             this.anim.setFacing(handle, a.dir);
             if (c.role === 'drinker') this.setActivity(a, cfg.drink.symbolActivity);
-            if (c.firstGoto) this.walkTo(a, c.firstGoto, 0);
+            if (c.firstGoto && !ordered) this.walkTo(a, c.firstGoto, 0);
+            syncCommandMarker(view.root, ordered !== null, cfg.head.sizePx);
             this.actors.push(a);
         });
         // 讓喝酒的兩位面對面
@@ -641,6 +648,8 @@ export class StreetQHeadProto extends Component {
     private setSlot(slot: number): void {
         this.settleEnergy(slotOfSeq(this.slotSeq));
         this.slotSeq = slot - 1;
+        venueCommands.clear(); // 換時段：玩家指令到期
+        for (const a of this.actors) syncCommandMarker(a.view.root, false, this.cfg.head.sizePx);
         this.lighting.setSlot(slot, true);
         this.syncSlotLabel();
     }
@@ -695,6 +704,9 @@ export class StreetQHeadProto extends Component {
     }
 
     private pickVenue(a: Actor): string {
+        // 玩家指令壓過排程、需求與個性（抓放指派；下一時段到期）
+        const ordered = venueCommands.venueOf(a.cast.id);
+        if (ordered && this.cfg.venues[ordered]) return ordered;
         const scheduled = this.scheduledVenue(a);
         if (scheduled) return scheduled;
         const keys = Object.keys(this.cfg.venues).filter((k) => k !== a.venue);
@@ -703,6 +715,11 @@ export class StreetQHeadProto extends Component {
         const low = this.needBook.lowest(a.cast.id, this.needCfg);
         const needVenue = low ? pickNeedVenue(low.need, keys, () => r, this.needCfg) : undefined;
         if (needVenue) return needVenue;
+        // 史實個性偏好（約 40% 採用）；無偏好或未過機率閘才落回隨機
+        let seq = 0;
+        const pr = () => hash01(`${a.cast.id}:persona:${Math.floor(this.elapsed * 3)}:${seq++}`);
+        const persona = pickPersonaVenue(a.cast.id, keys, pr, personaVenueJson as unknown as PersonaVenueConfig);
+        if (persona) return persona;
         return pickRestBias(keys, this.energyBook.level(a.cast.id), () => r, DEFAULT_LIFE_ENERGY);
     }
 

@@ -85,9 +85,9 @@ export function createLifeSkillPracticeQuotaSuite(): TestSuite {
         assert.isTrue(start.includes('this.casual = this.isCasual()'));
         const settle = src.slice(src.indexOf('private settleWith('), src.indexOf('private showCasualResult('));
         assert.isTrue(settle.indexOf('if (this.casual)') > 0 && settle.indexOf('if (this.casual)') < settle.indexOf('applyLifeSkillPractice('), '純玩玩要在寫回前分流');
-        assert.isTrue(src.includes("'life.practice.casual.result'") && src.includes("'life.practice.casual.pick'"));
+        assert.isTrue(src.includes("'life.practice.casual.short'") && src.includes("'life.practice.casual.pick'"));
         const shop = fs.readFileSync(path.join(__dirname, '..', 'assets', 'scripts', 'ui', 'life', 'cocos', 'LifeShopGamePanel.ts'), 'utf8');
-        assert.isTrue(shop.includes("'life.practice.casual.result'") && shop.includes("'life.practice.casual.note'"), '商店小遊戲用完文字要與練習面板一致');
+        assert.isTrue(shop.includes("'life.practice.casual.result'") && shop.includes("'life.practice.casual.note'"), '商店小遊戲用完文字');
     });
 
     suite.test('存檔欄位：讀取保留合法計數，壞檔視為空', () => {
