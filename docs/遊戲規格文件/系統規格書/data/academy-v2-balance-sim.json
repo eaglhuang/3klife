@@ -1,0 +1,132 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-23",
+  "runsPerProfile": 1000,
+  "results": [
+    {
+      "profileId": "F2P_R_SR",
+      "name": "平民卡組（R/SR 混搭）",
+      "runs": 1000,
+      "totalStat": {
+        "median": 698,
+        "p90": 736,
+        "max": 776
+      },
+      "maxSingleTurnGain": {
+        "median": 25,
+        "p90": 30,
+        "max": 38
+      },
+      "avgPerRun": {
+        "rainbowTurns": 12.08,
+        "multiRainbowTurns": 2.25,
+        "triplePlusTurns": 0,
+        "negativeStatusesInflicted": 2.38,
+        "infirmaryTurns": 2.31,
+        "minorFails": 0.92,
+        "severeFails": 0.01,
+        "slackingSkips": 0
+      },
+      "gradeDistributionPct": {
+        "S_ge641": 95.7,
+        "A_609_640": 3.6,
+        "B_574_608": 0.6,
+        "C_lt574": 0.1
+      }
+    },
+    {
+      "profileId": "STANDARD_SSR",
+      "name": "標準卡組（4 SSR + 2 SR）",
+      "runs": 1000,
+      "totalStat": {
+        "median": 756,
+        "p90": 794,
+        "max": 850
+      },
+      "maxSingleTurnGain": {
+        "median": 52,
+        "p90": 62,
+        "max": 67
+      },
+      "avgPerRun": {
+        "rainbowTurns": 11.71,
+        "multiRainbowTurns": 4.48,
+        "triplePlusTurns": 1.78,
+        "negativeStatusesInflicted": 2.37,
+        "infirmaryTurns": 2.28,
+        "minorFails": 1.02,
+        "severeFails": 0.07,
+        "slackingSkips": 0
+      },
+      "gradeDistributionPct": {
+        "S_ge641": 99.9,
+        "A_609_640": 0.1,
+        "B_574_608": 0,
+        "C_lt574": 0
+      }
+    },
+    {
+      "profileId": "WHALE_SSR_PLUS_GUEST",
+      "name": "頂配卡組（4 滿破 SSR + 2 SSR + 客座臨時教官）",
+      "runs": 1000,
+      "totalStat": {
+        "median": 842,
+        "p90": 890,
+        "max": 956
+      },
+      "maxSingleTurnGain": {
+        "median": 71,
+        "p90": 88,
+        "max": 96
+      },
+      "avgPerRun": {
+        "rainbowTurns": 13.06,
+        "multiRainbowTurns": 5.62,
+        "triplePlusTurns": 2.88,
+        "negativeStatusesInflicted": 2.4,
+        "infirmaryTurns": 2.32,
+        "minorFails": 1.11,
+        "severeFails": 0.09,
+        "slackingSkips": 0
+      },
+      "gradeDistributionPct": {
+        "S_ge641": 100,
+        "A_609_640": 0,
+        "B_574_608": 0,
+        "C_lt574": 0
+      }
+    }
+  ],
+  "guestInviteMatrixPct": [
+    {
+      "affinity": 60,
+      "FAVORITE": 50,
+      "NORMAL": 30,
+      "DISLIKE": 5
+    },
+    {
+      "affinity": 70,
+      "FAVORITE": 62,
+      "NORMAL": 42,
+      "DISLIKE": 17
+    },
+    {
+      "affinity": 80,
+      "FAVORITE": 74,
+      "NORMAL": 54,
+      "DISLIKE": 29
+    },
+    {
+      "affinity": 90,
+      "FAVORITE": 86,
+      "NORMAL": 66,
+      "DISLIKE": 41
+    },
+    {
+      "affinity": 100,
+      "FAVORITE": 95,
+      "NORMAL": 78,
+      "DISLIKE": 53
+    }
+  ]
+}
