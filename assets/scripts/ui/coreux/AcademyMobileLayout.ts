@@ -215,7 +215,7 @@ export function academyMobileScreen(
     // 右側直排陪練 Q 頭：全部會來的陪練
     const colTop = headerBottom + 10;
     const colBottom = chipY - 4;
-    columnHeads(out, fx, regions, mobile.mentors, sx + sw - 10, colTop, colBottom, T('full', '滿'));
+    columnHeads(out, fx, regions, mobile.mentors.filter((m) => !m.noHead), sx + sw - 10, colTop, colBottom, T('full', '滿'));
 
     // 本課 +N（大橘字描白邊，浮在對應能力上方）
     const cellGap = 4;
@@ -276,12 +276,13 @@ export function academyMobileScreen(
         out.push({ k: 'text', text: mc?.name ?? c.label, size: nameSize, color: 'cream', tint: '#ffffff', outline: INK_EDGE, bold: true, align: 'center', x: r.x, y: r.y + d * 0.09 + iconS, w: d, h: nameSize + 5 });
         if (mc) out.push({ k: 'text', text: `+${mc.gain}`, size: c.selected ? 17 : FONT, color: 'hi', outline: INK_EDGE, bold: true, align: 'center', x: r.x, y: r.y + d * 0.09 + iconS + nameSize + 3, w: d, h: FONT + 5 });
         // 來這堂課的陪練小頭像
-        const mentors = (mc?.mentors ?? []).slice(0, 2);
+        const mentors = (mc?.mentors ?? []).filter((m) => !m.noHead).slice(0, 2);
         const hs = c.selected ? 30 : 24;
         mentors.forEach((m, j) => {
             const hr = rectOf(r.x + d - hs + 2 - j * (hs - 4), r.y - 8 + j * 3, hs, hs);
-            if (m.burst) fx.push({ key: `mini:${stat}:${m.id}`, kind: 'mini', ...hr, head: { k: 'head', id: m.id, ...hr } });
-            else out.push({ k: 'head', id: m.id, ...hr });
+            const head: UxHead = { k: 'head', id: m.id, hideIfMissing: true, ...hr };
+            if (m.burst) fx.push({ key: `mini:${stat}:${j}:${m.id}`, kind: 'mini', ...hr, head });
+            else out.push(head);
         });
         if (c.enabled) {
             out.push({ k: 'image', path: '', bright: 1, ...r, action: c.selected ? 'train' : c.action });
@@ -356,10 +357,10 @@ function columnHeads(
     for (let i = 0; i < n; i++) {
         const m = mentors[i];
         const y = top + i * slot;
-        // 米色外框
-        out.push({ k: 'dot', color: '#f7ecd0', x: x - 3, y: y - 3, w: head + 6, h: head + 6 });
-        if (m.burst) fx.push({ key: `col:${m.id}`, kind: 'column', x, y, w: head, h: head, head: { k: 'head', id: m.id, x, y, w: head, h: head } });
-        else out.push({ k: 'head', id: m.id, x, y, w: head, h: head });
+        // 頭像圖載到才畫（圓盤與性別圈一起）；載不到就留空，不畫灰影
+        const item: UxHead = { k: 'head', id: m.id, hideIfMissing: true, x, y, w: head, h: head };
+        if (m.burst) fx.push({ key: `col:${i}:${m.id}`, kind: 'column', x, y, w: head, h: head, head: item });
+        else out.push(item);
         if (m.specialty) {
             out.push({ k: 'dot', color: '#f7ecd0', x: x - 8, y: y - 4, w: 24, h: 24 });
             out.push({ k: 'dot', color: MOBILE_STAT_COLOR[m.specialty], x: x - 6, y: y - 2, w: 20, h: 20 });

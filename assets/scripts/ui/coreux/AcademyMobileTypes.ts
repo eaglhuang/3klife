@@ -73,6 +73,8 @@ export interface MobileCourseMentor {
     bonusPct: number;
     /** 蓄勢爆發（引擎 rainbow） */
     burst: boolean;
+    /** 沒有對應人物的支援卡：不畫頭像 */
+    noHead?: boolean;
 }
 
 /** 一堂課的預估 */
@@ -100,6 +102,8 @@ export interface MobileMentor {
     burst: boolean;
     /** 目前被排在哪一堂課 */
     stat: AcademyStatKey;
+    /** 沒有對應人物的支援卡：不畫頭像 */
+    noHead?: boolean;
 }
 
 export interface AcademyMobileData {

@@ -6,8 +6,9 @@ import { academySessionPageView, type AcademySessionExtra, type AcademySessionIn
 import { academySessionScreen } from '../assets/scripts/ui/coreux/AcademySessionLayout';
 import { academyMobileEligible, academyMobileScreen, type MobileArt, type MobileRegion } from '../assets/scripts/ui/coreux/AcademyMobileLayout';
 import type { AcademyMobileData, AcademyStatKey, MobileMentor } from '../assets/scripts/ui/coreux/AcademyMobileTypes';
-import { uxImageStem, type UxButton, type UxImage, type UxItem, type UxText } from '../assets/scripts/ui/coreux/UxDraw';
+import { uxImageStem, type UxHead, type UxButton, type UxImage, type UxItem, type UxText } from '../assets/scripts/ui/coreux/UxDraw';
 import { courseIconOf, sceneOf } from '../assets/scripts/ui/coreux/AcademyMobileArt';
+import { mentorArtIdOf } from '../assets/scripts/ui/core/AcademyMobileData';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -95,6 +96,20 @@ export function createAcademyMobileLayoutSuite(): TestSuite {
         const ex = extra('str', 5, { mobile: { ...mobile(), statCap: 0 } });
         assert.isTrue(has(ex, '60'));
         assert.isFalse(has(ex, '60/0'));
+    });
+
+    suite.test('陪練頭像：駐院名師與支援卡換成人物 id；沒有對應人物的卡不畫', () => {
+        assert.equals(mentorArtIdOf('resident-xun-yu'), 'xun-yu');
+        assert.equals(mentorArtIdOf('SUP_HUA_TUO'), 'hua-tuo');
+        assert.equals(mentorArtIdOf('SUP_SIMA_HUI'), null);
+        assert.equals(mentorArtIdOf('zhao-yun'), 'zhao-yun');
+        const data = mobile(3);
+        data.mentors[0].noHead = true;
+        for (const c of data.courses) for (const m of c.mentors) if (m.id === 'm0') m.noHead = true;
+        const screen = build(390, 844, extra('str', 3, { mobile: data }));
+        const heads = [...screen.items, ...screen.fx.map((a) => a.head!)].filter((i) => i?.k === 'head') as UxHead[];
+        assert.isTrue(heads.length > 0);
+        assert.isTrue(heads.every((x) => x.id !== 'm0' && x.hideIfMissing === true));
     });
 
     for (const [w, h] of SIZES) {

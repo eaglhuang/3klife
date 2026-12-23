@@ -24,7 +24,7 @@ interface Slot { node: Node }
 interface BoxSlot extends Slot { g: Graphics }
 interface TextSlot extends Slot { label: Label }
 /** bust＝說話的人大頭用半身像：bustView 是遮罩方框，bustImg 放整張半身像（裁頭肩靠位移與放大）；handle 由 BigImageCache 持有；gen 讓晚到的回呼作廢 */
-interface HeadSlot extends Slot { g: Graphics; face: Sprite; ring: Graphics; bond: Graphics; bondTier: BondRingTier; opacity: UIOpacity; id: string | null; size: number; square: boolean; bust: boolean; gen: number; bustView: Node; bustImg: Sprite; bustHandle: BigImageHandle<SpriteFrame> | null }
+interface HeadSlot extends Slot { g: Graphics; face: Sprite; ring: Graphics; bond: Graphics; hide: boolean; bondTier: BondRingTier; opacity: UIOpacity; id: string | null; size: number; square: boolean; bust: boolean; gen: number; bustView: Node; bustImg: Sprite; bustHandle: BigImageHandle<SpriteFrame> | null }
 interface ImageSlot extends Slot { view: Node; mask: Mask | null; bg: Sprite; hero: Sprite; edge: Graphics; path: string; want: string; heroId: string; handle: BigImageHandle<SpriteFrame> | null; rect: UxImage | null; failed: boolean; miss: { paper: Graphics; label: Label } | null; tapOn: boolean; tap: () => void; down: () => void; up: () => void }
 interface IconSlot extends Slot { sprite: Sprite; opacity: UIOpacity; miss: Label; key: string; loaded: boolean }
 interface ButtonSlot extends Slot { g: Graphics; button: Button; label: Label; sub: Label; action: string; disabled: boolean }
@@ -246,23 +246,25 @@ export class UxPainter {
             bustView.active = false;
             const ring = this._child('Ring', node).addComponent(Graphics);
             const bond = this._child('BondRing', node).addComponent(Graphics);
-            slot = this._heads[i] = { node, g, face, ring, bond, bondTier: 'none', opacity: node.addComponent(UIOpacity), id: null, size: 0, square: false, bust: false, gen: 0, bustView, bustImg, bustHandle: null };
+            slot = this._heads[i] = { node, g, face, ring, bond, hide: false, bondTier: 'none', opacity: node.addComponent(UIOpacity), id: null, size: 0, square: false, bust: false, gen: 0, bustView, bustImg, bustHandle: null };
         }
         slot.opacity.opacity = item.faded ? 150 : 255;
         const tier: BondRingTier = item.bond ?? 'none';
         const bust = !!item.bust && !!item.square;
-        if (slot.id === item.id && slot.size === item.w && slot.bondTier === tier && slot.square === !!item.square && slot.bust === bust) return slot;
+        const hide = !!item.hideIfMissing;
+        if (slot.id === item.id && slot.size === item.w && slot.bondTier === tier && slot.square === !!item.square && slot.bust === bust && slot.hide === hide) return slot;
         // 換人、換大小、換圖種：先讓半身像節點放手再還圖；同時作廢舊人的晚到回呼
         this._releaseBust(slot);
         slot.id = item.id;
         slot.size = item.w;
         slot.square = !!item.square;
         slot.bust = bust;
+        slot.hide = hide;
         const r = item.w / 2;
         slot.face.spriteFrame = null;
         slot.face.node.getComponent(UITransform)!.setContentSize(item.w * 0.9, item.w * 0.9);
-        this._drawDisc(slot.g, r, true);
-        this._drawRing(slot.ring, r, undefined);
+        if (hide) { slot.g.clear(); slot.ring.clear(); }
+        else { this._drawDisc(slot.g, r, true); this._drawRing(slot.ring, r, undefined); }
         slot.bondTier = tier;
         paintBondRing(slot.bond, r, tier);
         if (slot.square) {
@@ -279,16 +281,18 @@ export class UxPainter {
         if (!id) return slot;
         const gen = slot.gen;
         const same = (): boolean => slot.node.isValid && slot.gen === gen;
+        const ring = (): void => { void generalGenderOf(id).then((gender) => { if (same() && !slot.square) this._drawRing(slot.ring, slot.size / 2, gender); }).catch(() => undefined); };
         const showAvatar = (): void => {
             void (slot.square ? loadGeneralAvatar(id, false) : loadAvatarTalkHead(id)).then((frame) => {
                 if (!frame || !same()) return;
                 if (!slot.square) this._drawDisc(slot.g, slot.size / 2, false);
                 slot.face.spriteFrame = frame;
+                if (slot.hide) ring();
             }).catch(() => undefined);
         };
         if (bust) this._loadBust(slot, id, same, showAvatar);
         else showAvatar();
-        void generalGenderOf(id).then((gender) => { if (same() && !slot.square) this._drawRing(slot.ring, slot.size / 2, gender); }).catch(() => undefined);
+        if (!hide) ring();
         return slot;
     }
 

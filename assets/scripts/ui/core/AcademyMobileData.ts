@@ -9,6 +9,34 @@ import { readSnapshotKnowledgeLedger } from '../../core/systems/nurture/AcademyK
 import { statLabelText, type AcademyFlowTextLookup } from './AcademyFlowView';
 import { statGradeOf } from './AcademyStageView';
 import type { AcademyMobileData, MobileCourse, MobileMentor } from '../coreux/AcademyMobileTypes';
+import { ACADEMY_COURSE_CONFIG } from '../../core/systems/nurture/AcademyCourseStation';
+import { catalogCardArtGeneralId, instructorArtGeneralIdOf, isInstructorCardId, isInstructorCatalogCardId, type InstructorCardArtEntry, type InstructorCatalogCardRef } from '../../core/systems/InstructorCardArt';
+import cardArtJson from '../../../resources/data/instructor-card-art-map.json';
+import catalogJson from '../../../resources/data/instructor-cards.json';
+
+/**
+ * 陪練 id → 找頭像用的武將 id。站課名單的 id 不一定是武將 id：駐院名師是 resident-*（用 baseId），
+ * 支援卡是 SUP_* / ICARD_*（用卡片對應的人物）。沒有對應人物的卡回 null（畫面不畫頭像）。
+ */
+export function mentorArtIdOf(id: string): string | null {
+    const resident = ACADEMY_COURSE_CONFIG.residents.find((r) => r.id === id);
+    if (resident) return resident.baseId;
+    if (isInstructorCardId(id)) {
+        const hit = instructorArtGeneralIdOf(id, cardArtJson.entries as readonly InstructorCardArtEntry[]);
+        return hit === id ? null : hit;
+    }
+    if (isInstructorCatalogCardId(id)) {
+        const hit = catalogCardArtGeneralId(id, catalogJson.cards as unknown as readonly InstructorCatalogCardRef[]);
+        return hit === id ? null : hit;
+    }
+    return id;
+}
+
+/** 有頭像對象就換成武將 id；沒有就保留原 id 並標記不畫頭像 */
+function headRef(id: string): { id: string; noHead?: boolean } {
+    const art = mentorArtIdOf(id);
+    return art ? { id: art } : { id, noHead: true };
+}
 
 export interface AcademyMobileDataInput {
     snapshot: Readonly<AcademyStateSnapshot>;
@@ -29,7 +57,7 @@ export function academyMobileDataOf(input: AcademyMobileDataInput): AcademyMobil
             failPct: c?.failRatePct ?? 0,
             bonusPct: c?.bonusPct ?? 0,
             burst: !!c?.rainbow,
-            mentors: (c?.mentors ?? []).map((m) => ({ id: m.id, name: m.name, bonusPct: m.bonusPct, burst: m.rainbow })),
+            mentors: (c?.mentors ?? []).map((m) => ({ ...headRef(m.id), name: m.name, bonusPct: m.bonusPct, burst: m.rainbow })),
         };
     });
     const mentors: MobileMentor[] = [];
@@ -38,7 +66,7 @@ export function academyMobileDataOf(input: AcademyMobileDataInput): AcademyMobil
         for (const m of cards.find((x) => x.stat === stat)?.mentors ?? []) {
             if (seen.has(m.id)) continue;
             seen.add(m.id);
-            mentors.push({ id: m.id, name: m.name, bond: Math.max(0, Math.min(100, m.bond)), specialty: m.isSpecialty ? stat : null, burst: m.rainbow, stat });
+            mentors.push({ ...headRef(m.id), name: m.name, bond: Math.max(0, Math.min(100, m.bond)), specialty: m.isSpecialty ? stat : null, burst: m.rainbow, stat });
         }
     }
     // 彩圈（爆發）的人排前面，其次好感高的
