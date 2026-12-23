@@ -66,3 +66,31 @@ export function clampAvatarFrameLevel(level?: number | null): number {
 export function avatarFrameLevelText(level?: number | null): string {
     return String(clampAvatarFrameLevel(level));
 }
+
+let pickerOverride: boolean | null = null;
+/** 程式切換武將名單格子用 AvatarFrame；傳 null 回到預設（關）。 */
+export function setAvatarFramePickerEnabled(enabled: boolean | null): void { pickerOverride = enabled; }
+/**
+ * 武將名單格子是否改用 AvatarFrame。預設關（維持 GeneralRingAvatar 原樣）。
+ * 網址 ?avatarFramePicker=1 可開（QA 對照用）；setAvatarFramePickerEnabled 可程式切換。
+ */
+export function isAvatarFramePickerEnabled(): boolean {
+    if (pickerOverride !== null) return pickerOverride;
+    try {
+        const q = typeof location !== 'undefined' ? /[?&]avatarFramePicker=([01])/.exec(location.search) : null;
+        if (q) return q[1] === '1';
+    } catch { /* 無 location 環境 */ }
+    return false;
+}
+
+export type PickerCellAvatarKind = 'ring' | 'frame';
+
+/** 名單格子用哪種頭像元件：旗標開 → AvatarFrame，關 → 原 GeneralRingAvatar。 */
+export function pickerCellAvatarKind(enabled: boolean): PickerCellAvatarKind {
+    return enabled ? 'frame' : 'ring';
+}
+
+/** 名單格子 → AvatarFrame 的資料：等級數字取將階（與圈數同為 0–5）；名字由格子自己的 Label 顯示，所以不傳。 */
+export function pickerCellFrameView(row: { id: string; tier: number }): { generalId: string; level: number; name: null } {
+    return { generalId: row.id, level: row.tier, name: null };
+}
