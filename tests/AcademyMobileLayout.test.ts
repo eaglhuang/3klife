@@ -6,7 +6,10 @@ import { academySessionPageView, type AcademySessionExtra, type AcademySessionIn
 import { academySessionScreen } from '../assets/scripts/ui/coreux/AcademySessionLayout';
 import { academyMobileEligible, academyMobileScreen, type MobileArt, type MobileRegion } from '../assets/scripts/ui/coreux/AcademyMobileLayout';
 import type { AcademyMobileData, AcademyStatKey, MobileMentor } from '../assets/scripts/ui/coreux/AcademyMobileTypes';
-import type { UxButton, UxImage, UxItem, UxText } from '../assets/scripts/ui/coreux/UxDraw';
+import { uxImageStem, type UxButton, type UxImage, type UxItem, type UxText } from '../assets/scripts/ui/coreux/UxDraw';
+import { courseIconOf, sceneOf } from '../assets/scripts/ui/coreux/AcademyMobileArt';
+import * as fs from 'fs';
+import * as path from 'path';
 
 const STATS: AcademyStatKey[] = ['str', 'lea', 'int', 'pol', 'cha'];
 const NAMES: Record<AcademyStatKey, string> = { str: '武力', lea: '統率', int: '智力', pol: '政治', cha: '魅力' };
@@ -76,6 +79,15 @@ const SIZES: [number, number][] = [[390, 844], [412, 892], [360, 640]];
 
 export function createAcademyMobileLayoutSuite(): TestSuite {
     const suite = new TestSuite('AcademyMobileLayout (學府手機版選課)');
+
+    suite.test('場景與課程圖示：去掉 /spriteFrame 後指到 resources 內實際存在的圖', () => {
+        for (const stat of STATS) {
+            for (const p of [sceneOf(stat)[0], courseIconOf(stat)[0]]) {
+                const file = path.join(__dirname, '..', 'assets', 'resources', `${uxImageStem(p)}.png`);
+                assert.isTrue(fs.existsSync(file), `缺圖 ${file}`);
+            }
+        }
+    });
 
     for (const [w, h] of SIZES) {
         suite.test(`${w}x${h}：重要元素都在畫面內且互不重疊`, () => {

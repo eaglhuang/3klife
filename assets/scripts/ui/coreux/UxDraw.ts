@@ -117,6 +117,11 @@ export function uxFitText(text: string, width: number, maxHeight: number, size: 
     }
 }
 
+/** BigImageCache 的載入器會自己補 `/spriteFrame`；帶著尾巴的路徑（sceneArtPath、學府圖示表）要先去掉，否則載兩層而失敗 */
+export function uxImageStem(path: string): string {
+    return path.replace(/\/spriteFrame$/, '');
+}
+
 /** 整頁底：先鋪深色，背景圖還在載入時不會透出後面的大廳 */
 export function uxBackdrop(f: UxFrame, path: string, bright = 0.42): UxItem[] {
     const full = { x: 0, y: 0, w: f.w, h: f.h };
