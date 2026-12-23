@@ -173,6 +173,10 @@ export function resolveHallLandscapeText(cfg: Readonly<HallLandscapeChromeConfig
         specs.push(box(chip, 196, 60, { padLeft: 12 }), text(name, nameW), text(value, 172 - nameW));
     }
 
+    // Top-bar date line (「第 N 年 季 · 晝」) and the caption under the map; widen the title column so the date fits in one line
+    specs.push({ name: id('div_8'), width: 360 }, { name: id('div_9'), width: 360 }, box('div_10', 360, line, { font }));
+    specs.push(box('span_53', 240, line, { font }));
+
     // Officer title and advance-season button
     specs.push(box('div_4', 640, 84, { alignLeft: 0 }), box('div_5', 528, 2 * line, { alignLeft: 92 }), text('div_6', 528), text('div_7', 528));
     // The avatar layer is widget-stretched with fixed margins: keep it 72 square at the left of the wider title box

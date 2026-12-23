@@ -200,6 +200,17 @@ export function createHallLandscapeFitSuite(): TestSuite {
         assert.equals(105, of('div_18').height);
     });
 
+    suite.test('892x412: top-bar date (div_10) and map caption (span_53) are at least 12 CSS px', () => {
+        const cfg = (hallThemeJson as unknown as { landscape: { chrome: Parameters<typeof resolveHallLandscapeText>[0] } }).landscape.chrome;
+        const scale = 412 / 1080;
+        const specs = resolveHallLandscapeText(cfg, scale);
+        for (const n of ['div_10', 'span_53']) {
+            const s = specs.filter((x) => x.name === `LobbyHallScreen_${n}`)[0];
+            assert.equals(true, s !== undefined, n);
+            assert.equals(true, s.font! * scale >= 12, n);
+        }
+    });
+
     suite.test('892x412: enlarged cards, altar and advance button stay inside their bounds', () => {
         const cfg = (hallThemeJson as unknown as { landscape: { chrome: Parameters<typeof resolveHallLandscapeText>[0] } }).landscape.chrome;
         const specs = resolveHallLandscapeText(cfg, 412 / 1080);
