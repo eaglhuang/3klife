@@ -29,6 +29,8 @@ export interface FindHost {
     realIdOf: (id: string) => string;
     /** 武將設定（真實 id）；只有「頭像框」旗標開時用來算稀有度，沒給就用銅框 */
     generalOf?: (realId: string) => GeneralConfig | undefined;
+    /** 武將等級只讀玩家存檔（與武將詳情頁同欄位 level）；讀不到回 undefined，角落不畫數字 */
+    levelOf?: (realId: string) => number | undefined;
     /** 過去找人：帶去此人所在的場景（generalId 為生活層 id，給鏡頭對焦用） */
     go: (sceneId: string, generalId: string) => void;
     /** 去茶館打聽一個人；沒有接存檔（開發原型）就不給鈕 */
@@ -152,7 +154,7 @@ export class LifeFindPage extends LifePageBase {
         frame.render({
             generalId: row.generalId,
             rarityTier: row.rarityTier,
-            level: row.level,
+            level: this.host.levelOf?.(realId),
             name: row.name,
             nameOverlay: row.nameOverlay,
             dim: row.dim,

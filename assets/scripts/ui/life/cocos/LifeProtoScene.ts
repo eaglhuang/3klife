@@ -1114,6 +1114,7 @@ export class LifeProtoScene extends Component {
             search: (q) => resolver.search(this.findRoster(), q, this.opts.find?.intel() ?? this.cfg.intel, (k) => this.t(k)),
             realIdOf: (id) => this.realIdOfActor(id),
             generalOf: (realId) => (generalsJson as unknown as GeneralConfig[]).find((g) => g.id === realId),
+            levelOf: (realId) => services().session.roster.find((g) => g.id === realId)?.level,
             inquire: this.opts.find ? (id) => this.opts.find!.inquire(id) : undefined,
             go: (sceneId) => this.onVenueTap(sceneId),
             onClose: () => undefined,
