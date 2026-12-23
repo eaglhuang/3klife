@@ -15,6 +15,8 @@ function fakeScene(visit: StreetFirstVisit): { self: Fake; calls: string[] } {
     const self: Fake = Object.create(LifeProtoScene.prototype);
     self.opts = { visit };
     self.cfg = { names: {} };
+    self.greeting = Object.create(null); // 打招呼狀態（點人停步轉身），這裡只驗流程
+    self.anim = { setFacing: () => undefined, play: () => undefined };
     self.t = (k: string) => k;
     self.hud = { showLine: () => undefined, refresh: () => undefined, showComplete: () => undefined };
     self.flashActor = () => { calls.push('flash'); };
