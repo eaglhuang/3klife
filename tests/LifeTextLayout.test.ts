@@ -4,6 +4,9 @@
 import { TestSuite, assert } from './TestRunner';
 import { fitText, layoutAffinityFloat, layoutBubble, liftedBubbleY, textWidth, wrapText } from '../assets/scripts/ui/life/LifeTextLayout';
 import { layoutLordChoice } from '../assets/scripts/ui/life/LifeLordStepIn';
+import { encounterBarRect, layoutMailEnvelope } from '../assets/scripts/ui/life/LifeMailEnvelopeLayout';
+import { layoutFindButton } from '../assets/scripts/ui/life/LifeFindButtonLayout';
+import { isPortrait, uiUnitH } from '../assets/scripts/ui/life/LifePortraitLayout';
 import { LIFE_LORD_LINES_ZH } from '../assets/scripts/ui/life/cocos/LifeLordLinesZh';
 
 const SIZES: Array<[number, number]> = [[412, 892], [892, 412]];
@@ -58,6 +61,14 @@ export function createLifeTextLayoutSuite(): TestSuite {
         assert.isTrue(f.x === 20, '中間');
         assert.isTrue(f.y <= f.maxY, '起點');
         assert.isTrue(f.maxY + 35 / 2 <= Math.min(a.bodyH, b.y + b.bodyH) + 4, '頂端低於泡泡底');
+    });
+
+    suite.test('信封鈕讓開「過去看看」提示卡', () => {
+        SIZES.forEach(([w, h]) => {
+            const bar = encounterBarRect(w, h, uiUnitH(w, h), isPortrait(w, h));
+            const box = layoutMailEnvelope(w, h, layoutFindButton(w, h), [bar]);
+            assert.isTrue(box.fits && !hit(box, bar), `${w}x${h}`);
+        });
     });
 
     return suite;

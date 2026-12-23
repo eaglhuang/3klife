@@ -33,8 +33,17 @@ export const LIFE_STORY_ID_MAX_LEN = 64;
 /** 原因代號、選項等短文字的長度上限 */
 const TEXT_MAX_LEN = 48;
 
+/** 信件回覆：知道了／送點錢／叫他回來 */
+export type LifeLetterReply = 'ack' | 'gift' | 'recall';
+
+/** 一件事兩邊各說一封信的回覆標記；缺值＝沒回過（舊檔）。ra＝當事人那封，rt＝對象那封 */
+export interface LifeStoryReplyMarks {
+    ra?: LifeLetterReply;
+    rt?: LifeLetterReply;
+}
+
 /** 一對武將之間的一件事（精簡） */
-export interface LifeStoryPairEvent {
+export interface LifeStoryPairEvent extends LifeStoryReplyMarks {
     kind: LifeHappeningKind;
     outcome: LifeHappeningOutcome;
     season: number;
@@ -45,7 +54,7 @@ export interface LifeStoryPairEvent {
 }
 
 /** 一件大事；causeIndex 為同一份 big 清單內前因的位置，無或已丟棄為 null */
-export interface LifeStoryBigEvent {
+export interface LifeStoryBigEvent extends LifeStoryReplyMarks {
     kind: LifeHappeningKind;
     outcome: LifeHappeningOutcome;
     actorId: string;
@@ -86,6 +95,13 @@ export function isEmptyLifeStory(state: LifeStoryState): boolean {
 
 export function isEmptyLifeGossip(state: LifeGossipState): boolean {
     return Object.keys(state.seen).length === 0 && state.claimed.length === 0;
+}
+
+const isReply = (v: unknown): v is LifeLetterReply => v === 'ack' || v === 'gift' || v === 'recall';
+
+function readReplyMarks(raw: Record<string, unknown>, into: LifeStoryReplyMarks): void {
+    if (isReply(raw.ra)) into.ra = raw.ra;
+    if (isReply(raw.rt)) into.rt = raw.rt;
 }
 
 /** 兩人的 key：正式 id 由小到大（與 LifeBonds 的排序一致） */
@@ -138,6 +154,7 @@ function readPairEvent(raw: unknown): LifeStoryPairEvent | null {
     if (typeof actorIsFirst !== 'boolean' || !isText(ruleId)) return null;
     const ev: LifeStoryPairEvent = { kind, outcome, season, actorIsFirst, ruleId };
     if (typeof choice === 'string' && choice.length <= TEXT_MAX_LEN) ev.choice = choice;
+    readReplyMarks(raw, ev);
     return ev;
 }
 
@@ -152,6 +169,7 @@ function readBigEvent(raw: unknown): LifeStoryBigEvent | null {
         kind, outcome, actorId, targetId: targetId === null ? null : (targetId as string), sceneId, season, slotSeq, reason, causeIndex: null, ruleId,
     };
     if (typeof choice === 'string' && choice.length <= TEXT_MAX_LEN) ev.choice = choice;
+    readReplyMarks(raw, ev);
     return ev;
 }
 
@@ -280,6 +298,71 @@ export function lastPairEvents(state: LifeStoryState, a: string, b: string): Lif
 export function recentBig(state: LifeStoryState, limit: number = LIFE_STORY_BIG_MAX): LifeStoryBigEvent[] {
     const n = Math.max(0, Math.min(limit, state.big.length));
     return state.big.slice(state.big.length - n).reverse().map((ev) => ({ ...ev }));
+}
+
+/** 指向存檔裡某封信背後的那件事（不靠清單位置，重載與截斷後仍指到同一件） */
+export interface LifeLetterRef {
+    readonly actorId: string;
+    readonly targetId: string | null;
+    readonly season: number;
+    readonly kind: string;
+    readonly outcome: string;
+    readonly ruleId: string;
+    /** 只有自己的事（targetId 為 null）才比對；兩人事 pairs 沒存時段，填 null */
+    readonly slotSeq: number | null;
+    /** 內容完全相同的幾件事裡，由新往舊的第幾件（0＝最新）；pairs 與 big 各自由新往舊數 */
+    readonly nth: number;
+    /** 當事人那封或對象那封 */
+    readonly side: 'actor' | 'target';
+}
+
+/** 這封信在 pairs 與 big 裡的副本（回傳的是清單位置） */
+function letterSpots(state: LifeStoryState, ref: LifeLetterRef): { key: string; pairAt: number; bigAt: number } {
+    let key = '';
+    let pairAt = -1;
+    if (ref.targetId !== null) {
+        key = lifePairKey(ref.actorId, ref.targetId);
+        const list = hasOwn(state.pairs, key) ? state.pairs[key] : [];
+        const actorIsFirst = ref.actorId < ref.targetId;
+        let seen = 0;
+        for (let i = list.length - 1; i >= 0 && pairAt < 0; i--) {
+            const ev = list[i];
+            if (ev.season === ref.season && ev.kind === ref.kind && ev.outcome === ref.outcome && ev.ruleId === ref.ruleId
+                && ev.actorIsFirst === actorIsFirst && seen++ === ref.nth) pairAt = i;
+        }
+    }
+    let bigAt = -1;
+    let seen = 0;
+    for (let i = state.big.length - 1; i >= 0 && bigAt < 0; i--) {
+        const ev = state.big[i];
+        if (ev.actorId === ref.actorId && ev.targetId === ref.targetId && ev.season === ref.season && ev.kind === ref.kind
+            && ev.outcome === ref.outcome && ev.ruleId === ref.ruleId && (ref.slotSeq === null || ev.slotSeq === ref.slotSeq)
+            && seen++ === ref.nth) bigAt = i;
+    }
+    return { key, pairAt, bigAt };
+}
+
+const markOf = (ev: LifeStoryReplyMarks | undefined, side: LifeLetterRef['side']): LifeLetterReply | null =>
+    (ev ? (side === 'actor' ? ev.ra : ev.rt) : undefined) ?? null;
+
+/** 這封信回過沒有（任一副本有標記就算） */
+export function lifeLetterReplyOf(state: LifeStoryState, ref: LifeLetterRef): LifeLetterReply | null {
+    const at = letterSpots(state, ref);
+    return markOf(at.pairAt < 0 ? undefined : state.pairs[at.key][at.pairAt], ref.side)
+        ?? markOf(at.bigAt < 0 ? undefined : state.big[at.bigAt], ref.side);
+}
+
+/** 記下回覆（不改傳入物件）。那件事已不在、或已回過：changed=false */
+export function markLifeLetterReplied(state: LifeStoryState, ref: LifeLetterRef, reply: LifeLetterReply): { state: LifeStoryState; changed: boolean } {
+    const at = letterSpots(state, ref);
+    if ((at.pairAt < 0 && at.bigAt < 0) || lifeLetterReplyOf(state, ref) !== null) return { state, changed: false };
+    const mark: LifeStoryReplyMarks = ref.side === 'actor' ? { ra: reply } : { rt: reply };
+    const pairs: Record<string, LifeStoryPairEvent[]> = {};
+    Object.keys(state.pairs).forEach((key) => { pairs[key] = state.pairs[key].slice(); });
+    const big = state.big.slice();
+    if (at.pairAt >= 0) pairs[at.key][at.pairAt] = { ...pairs[at.key][at.pairAt], ...mark };
+    if (at.bigAt >= 0) big[at.bigAt] = { ...big[at.bigAt], ...mark };
+    return { state: fitStory({ pairs, big }), changed: true };
 }
 
 /** 就地截到 max 筆：丟第一次看到的季最早的（同季則丟先加入的） */

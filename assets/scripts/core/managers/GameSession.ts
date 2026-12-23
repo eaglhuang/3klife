@@ -24,7 +24,8 @@
  */
 import { normalizeLordDeedState, resolveLordBondId, record as lordBondRecordFn, recent as lordBondRecentFn, summary as lordBondSummaryFn, exportText as lordBondExportFn, type LordDeedInput, type LordDeedRecordResult, type LordDeedState, type LordDeedSummary } from '../../shared/LordDeedsStore';
 import type { LordDeedRecord } from '../../shared/LordDeedsCodec';
-import { addLifeEvent, applyLifeDeaths, inheritGrudges, lifeTierFor, normalizeLifeProfileSave, putRelation, readLifeProfile, topInteractionIds, updateLifeProfile, type KinContext, type LifeProfileState } from '../../shared/LifeProfileStore';
+import { addLifeEvent, applyLifeDeaths, inheritGrudges, lifeTierFor, normalizeLifeProfileSave, putRelation, readLifeEncounters, readLifeProfile, recordLifeEncounters, topInteractionIds, updateLifeProfile, type KinContext, type LifeProfileState } from '../../shared/LifeProfileStore';
+import type { EncounterRecord } from '../../shared/LifeSchedule';
 import { emptyLifeProfile, type LifeEventType, type LifeProfile, type LifeTier } from '../../shared/LifeProfileCodec';
 import { adaptRelationSeeds, type RelationSeedTable } from '../../shared/HeroRelationSeeds';
 import { lifeEnemyDeathsOfBattle, lifeKillersOfBattle } from '../systems/LifeProfileBattle';
@@ -212,8 +213,9 @@ import {
     type DojoCandidate, type LifeBond, type LifeBondPerson, type LifeBondReason, type LifeBirth, type LifeChild,
 } from '../life/LifeBonds';
 import {
-    emptyLifeGossip, emptyLifeStory, isEmptyLifeGossip, isEmptyLifeStory, LifeStoryCauseMemory, markGossipSeen, normalizeLifeGossip, normalizeLifeStory,
+    emptyLifeGossip, emptyLifeStory, isEmptyLifeGossip, isEmptyLifeStory, LifeStoryCauseMemory, markGossipSeen, markLifeLetterReplied, normalizeLifeGossip, normalizeLifeStory,
     recordLifeStoryDetailed, type LifeGossipState, type LifeStoryState,
+    type LifeLetterRef, type LifeLetterReply,
 } from '../life/LifeStorySave';
 import type { LifeHappening } from '../life/LifeHappening';
 import { OccupancyService } from '../../shared/occupancy/OccupancyService';
@@ -2648,6 +2650,13 @@ export class GameSession implements AcademyRecordPort {
         return this.lifeProfileOf(generalId) ?? emptyLifeProfile(this._lifeTierOf(generalId, new Set(topInteractionIds(this._lordDeeds))));
     }
 
+    /** 全城撞上紀錄（排作息時當 encounterLog 傳入；seasonIndex 用目前累計季數） */
+    public lifeEncounterLog(): EncounterRecord[] { return readLifeEncounters(this._lordDeeds); }
+    /** 把排出來的撞上併回存檔；today 是目前遊戲日，沒有新的也可呼叫（清過季的） */
+    public recordLifeEncounters(records: readonly EncounterRecord[], today: number): void {
+        recordLifeEncounters(this._lordDeeds, records, this._clock.state.totalSeasonsElapsed, today);
+    }
+
     /** 主公與武將互動：完成處記一筆；內部出錯吞掉，不讓原動作失敗（season 取自時鐘，atSec 為牆上時間秒）。 */
     private _noteLordBond(rawId: string, input: Omit<LordDeedInput, 'season' | 'atSec'>): void {
         const key = this._lordBondKey(rawId);
@@ -2717,6 +2726,15 @@ export class GameSession implements AcademyRecordPort {
      * 生活圈發生一件已結算的事：記入事件紀錄（兩人事進 pairs、大事進 big）。
      * 只改記憶體；內容有變才算。大事若有自動存檔就存一次，小事等既有的存檔時機。
      */
+    /** 回信：「已回覆」標記與府庫扣款（economy）同一步寫進記憶體，之後同一份存檔帶出；回過或那件事已不在回 false，兩者都不動 */
+    public replyLifeLetter(ref: LifeLetterRef, reply: LifeLetterReply, economy?: EconomySaveSlice): boolean {
+        const out = markLifeLetterReplied(this._lifeStory, ref, reply);
+        if (!out.changed) return false;
+        this._lifeStory = out.state;
+        if (economy) this.commitEconomySlice(economy);
+        return true;
+    }
+
     public recordLifeStory(happening: LifeHappening): void {
         const causeIndex = this._lifeStoryCause.causeIndexOf(happening.causeId);
         const out = recordLifeStoryDetailed(this._lifeStory, happening, { causeIndex });

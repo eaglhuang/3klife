@@ -1,4 +1,6 @@
 import { TestSuite, assert } from './TestRunner';
+import { Node } from 'cc';
+import { isResultNodeOpen, setRotateOverlaySuppressor, shouldShowRotateOverlay } from '../assets/scripts/ui/core/RotateOverlaySuppress';
 import { needsRotate, shouldShowRotateGate } from '../assets/scripts/battle/views/BattleRotateGate';
 
 export function createBattleRotateGateSuite(): TestSuite {
@@ -30,6 +32,39 @@ export function createBattleRotateGateSuite(): TestSuite {
   suite.test('不需轉橫就不顯示；下一場狀態重置後會再顯示', () => {
     assert.isTrue(!shouldShowRotateGate({ ...base, needsRotate: false }));
     assert.isTrue(shouldShowRotateGate({ ...base, continuedThisBattle: false }));
+  });
+
+  // 實際結算頁：Canvas/Popup 節點（掛 ResultPopupComposite），顯示時 active=true
+  const makePopup = (): Node => {
+    const n = new Node('Popup');
+    Object.defineProperty(n, 'isValid', { get: () => true });
+    Object.defineProperty(n, 'activeInHierarchy', { get: () => n.active });
+    n.active = false;
+    return n;
+  };
+  suite.test('方向管理器轉橫遮罩：橫式開打→結算顯示→轉直，不顯示', () => {
+    const popup = makePopup();
+    let ended = false;
+    setRotateOverlaySuppressor(() => isResultNodeOpen(popup) || ended);
+    try {
+      assert.isTrue(!shouldShowRotateOverlay(false, false)); // 橫式
+      ended = true; popup.active = true; // 打完、結算顯示
+      assert.isTrue(!shouldShowRotateOverlay(true, false)); // 轉直
+    } finally { setRotateOverlaySuppressor(null); }
+  });
+  suite.test('方向管理器轉橫遮罩：結算關閉後再轉直，照常顯示', () => {
+    const popup = makePopup();
+    setRotateOverlaySuppressor(() => isResultNodeOpen(popup));
+    try {
+      popup.active = true;
+      assert.isTrue(!shouldShowRotateOverlay(true, false));
+      popup.active = false; // 關閉結算（重打）
+      assert.isTrue(shouldShowRotateOverlay(true, false));
+      assert.isTrue(!shouldShowRotateOverlay(true, true)); // 按過仍要繼續仍不顯示
+    } finally { setRotateOverlaySuppressor(null); }
+  });
+  suite.test('未註冊抑制器（大廳等）轉直照常顯示', () => {
+    assert.isTrue(shouldShowRotateOverlay(true, false));
   });
 
   return suite;

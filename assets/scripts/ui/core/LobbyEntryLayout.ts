@@ -46,6 +46,18 @@ export function entryButtonLayout(orientation: EntryOrientation = 'landscape'): 
 /** 「出去逛逛」入口（LifeStreetEntry）尺寸與位置：Widget 百分比錨點，與該檔案同一份數值 */
 export const STREET_ENTRY_LAYOUT = { width: 264, height: 84, rightFrac: 0.02, bottomFrac: 0.115 };
 
+/**
+ * 橫屏榮譽牆入口的 bottom：放在「出去逛逛」上緣之上至少 gap。
+ * 逛逛鈕以中心放大（streetScale），上緣以最保守算法 = 下緣 + 高 + 放大多出的半邊；
+ * 不低於原本的 224（1920x1080 不變），小視窗逛逛鈕放大時才往上推。直屏不用這個。
+ */
+export function honorBottomLandscape(canvasH: number, streetScale: number, gap: number): number {
+    const s = streetScale >= 1 && Number.isFinite(streetScale) ? streetScale : 1;
+    const st = STREET_ENTRY_LAYOUT;
+    const streetTop = st.bottomFrac * canvasH + st.height + (s - 1) * st.height / 2;
+    return Math.max(ENTRY_LAYOUT_LANDSCAPE.bottom, Math.ceil(streetTop + Math.max(0, gap)));
+}
+
 export interface LobbyRect { x: number; y: number; w: number; h: number }
 
 /** 以左下為原點的矩形（設計解析度 px），供「大廳按鈕兩兩不重疊」測試使用 */

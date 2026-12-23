@@ -155,6 +155,11 @@ export function firstGuideRect(parentW: number, parentH: number, topBarRel: numb
     return { x, y, w, h };
 }
 
+/** 泡泡文字字級（畫布單位）：至少 15 CSS px（畫布短邊當 390 CSS px），小畫布不低於 24 */
+export function firstGuideFontSize(parentW: number, parentH: number): number {
+    return Math.max(24, Math.ceil(15 * Math.max(1, Math.min(parentW, parentH) / 390)));
+}
+
 /** 手勢圖示區：泡泡左側的正方形（邊長 = 泡泡高的 80%） */
 export function firstGuideIconRect(b: GuideRect): GuideRect {
     const s = b.h * 0.8;

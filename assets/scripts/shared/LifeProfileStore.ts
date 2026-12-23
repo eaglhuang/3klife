@@ -13,10 +13,13 @@ import {
     type LifeCause, type LifeEvent, type LifeEventType, type LifeProfile, type LifeRelation, type LifeTier, type LifeTrait,
 } from './LifeProfileCodec';
 import type { RelationSeedTable } from './HeroRelationSeeds';
+import { ENCOUNTER_LIMIT, SCHEDULE_PERIODS, type EncounterRecord } from './LifeSchedule';
 
 export interface LifeProfileSave {
     d?: string;
     p?: Record<string, string>;
+    /** 撞上紀錄（只留節流要用的）：自己.仇人.日.季.時段,…；編號沿用 lordDict */
+    e?: string;
 }
 
 /** 字典（lordDict）與檔案放在一起的狀態；GameSession 傳入互動底層狀態＋lifeProfile */
@@ -32,7 +35,7 @@ export const LIFE_TIER_LIMITS: Readonly<Record<LifeTier, { relations: number; ev
 /** 細的最多幾位 */
 export const LIFE_FINE_LIMIT = 100;
 /** lifeProfile 加 lordDict 的硬上限（位元組） */
-export const LIFE_BYTES_LIMIT = 40 * 1024;
+export const LIFE_BYTES_LIMIT = 36 * 1024;
 /** 超過上限時一次壓到這裡，免得每次寫入都重壓 */
 const LIFE_BYTES_TARGET = LIFE_BYTES_LIMIT - 1536;
 
@@ -59,8 +62,10 @@ export function normalizeLifeProfileSave(raw: unknown): LifeProfileSave | undefi
     if (src.p && typeof src.p === 'object' && !Array.isArray(src.p)) {
         for (const [id, s] of Object.entries(src.p)) if (typeof s === 'string' && s !== '') p[id] = s;
     }
-    if (Object.keys(p).length === 0) return undefined;
-    return { ...(typeof src.d === 'string' && src.d !== '' ? { d: src.d } : {}), p };
+    const log = typeof src.e === 'string' && src.e !== '' ? src.e : undefined;
+    const some = Object.keys(p).length > 0;
+    if (!some && !log) return undefined;
+    return { ...(typeof src.d === 'string' && src.d !== '' ? { d: src.d } : {}), ...(some ? { p } : {}), ...(log ? { e: log } : {}) };
 }
 
 const stampOf = (ids: readonly string[]): string => `${ids.length.toString(36)}.${dictChecksum(ids.join(','))}`;
@@ -150,7 +155,7 @@ const VITAL_EVENTS: ReadonlySet<LifeEventType> = new Set<LifeEventType>(['kinDea
 const sizeOf = (state: LifeProfileState): number => (state.lifeProfile ? JSON.stringify(state.lifeProfile).length + (state.lordDict?.length ?? 0) : 0);
 
 /**
- * 超過 40 KB 時分段縮到目標以下（每段做完就檢查）：
+ * 超過 36 KB 時分段縮到目標以下（每段做完就檢查）：
  * 舊代備份 → 淡又久沒動的關係縮成一行 → 大事去掉對象 → 丟次要大事 → 丟地點與技能 → 丟已縮成一行的關係。
  * 重要關係（isVitalRelation）與親人過世、結義、結親大事永遠保留；只剩重要的仍超過就維持原樣。
  */
@@ -161,7 +166,7 @@ export function compactLifeProfiles(state: LifeProfileState): number {
     for (const [id, s] of Object.entries(state.lifeProfile.p)) if (!id.includes(KEPT)) map[id] = s;
     const dict = decodeLordDict(state.lordDict);
     if (!dict.readable || !stampMatches(state.lifeProfile.d, dict.ids)) return size;
-    state.lifeProfile = { d: state.lifeProfile.d, p: map };
+    state.lifeProfile = { ...state.lifeProfile, p: map };
     size = sizeOf(state);
     const all = Object.keys(map).map((id) => ({ id, p: decodeLifeProfile(map[id], dict.ids) })).filter((x): x is { id: string; p: LifeProfile } => !!x.p);
     const rewrite = (x: { id: string; p: LifeProfile }): void => {
@@ -195,6 +200,65 @@ export function compactLifeProfiles(state: LifeProfileState): number {
     return sizeOf(state);
 }
 
+/** 撞上紀錄最多幾對（每對只留最近一筆，超過丟最舊） */
+export const ENCOUNTER_LOG_LIMIT = 60;
+
+/** 字典沒換代時才沿用紀錄（編號才指得到同一人） */
+const carriedLog = (state: LifeProfileState, dictIds: readonly string[]): string | undefined =>
+    (state.lifeProfile?.e && stampMatches(state.lifeProfile.d, dictIds) ? state.lifeProfile.e : undefined);
+
+/** 讀撞上紀錄（不改狀態）；沒有或讀不懂的略過 */
+export function readLifeEncounters(state: LifeProfileState): EncounterRecord[] {
+    const raw = state.lifeProfile?.e;
+    if (typeof raw !== 'string') return [];
+    const dict = decodeLordDict(state.lordDict);
+    if (!dict.readable || !stampMatches(state.lifeProfile?.d, dict.ids)) return [];
+    const out: EncounterRecord[] = [];
+    for (const item of raw.split(',')) {
+        const m = /^([0-9a-z]+)\.([0-9a-z]+)\.([0-9a-z]+)\.([0-9a-z]+)\.([0-4])(?:\.([0-9a-z]+))?$/.exec(item);
+        if (!m) continue;
+        const selfId = dict.ids[parseInt(m[1], 36)];
+        const enemyId = dict.ids[parseInt(m[2], 36)];
+        if (selfId === undefined || enemyId === undefined) continue;
+        out.push({ selfId, enemyId, day: parseInt(m[3], 36), season: parseInt(m[4], 36), period: SCHEDULE_PERIODS[Number(m[5])], ...(m[6] ? { count: parseInt(m[6], 36) } : {}) });
+    }
+    return out;
+}
+
+/**
+ * 併入新的撞上紀錄並清掉過季的。每對只存最近一筆，本季次數記在該筆上。season 是目前累計季數、today 是目前遊戲日（跨季累加、不歸零）；
+ * 上一季只留還在「同一對至少隔幾天」之內的。
+ */
+export function recordLifeEncounters(state: LifeProfileState, added: readonly EncounterRecord[], season: number, today: number): void {
+    rebaseIfDictChanged(state);
+    const latest = new Map<string, EncounterRecord>();
+    for (const r of readLifeEncounters(state).concat(added.slice().sort((a, b) => a.day - b.day))) {
+        const key = r.selfId < r.enemyId ? `${r.selfId}|${r.enemyId}` : `${r.enemyId}|${r.selfId}`;
+        const prev = latest.get(key);
+        if (prev && r.day <= prev.day) continue;
+        const count = (r.count ?? 1) + (prev && prev.season === r.season ? prev.count ?? 1 : 0);
+        latest.set(key, count > 1 ? { ...r, count } : r);
+    }
+    const kept = Array.from(latest.values())
+        .filter((r) => r.season >= season || (r.season === season - 1 && today - r.day < ENCOUNTER_LIMIT.pairGapDays))
+        .sort((a, b) => a.day - b.day)
+        .slice(-ENCOUNTER_LOG_LIMIT);
+    if (kept.length === 0) {
+        if (!state.lifeProfile?.e) return;
+        const rest: LifeProfileSave = { ...state.lifeProfile };
+        delete rest.e;
+        state.lifeProfile = rest.p ? rest : undefined;
+        return;
+    }
+    const dictIds = internLordDictIds(state, kept.reduce<string[]>((out, r) => out.concat(r.selfId, r.enemyId), []));
+    rebaseIfDictChanged(state);
+    const index = new Map(dictIds.map((id, i) => [id, i.toString(36)]));
+    const log = kept.map((r) => `${index.get(r.selfId)}.${index.get(r.enemyId)}.${r.day.toString(36)}.${r.season.toString(36)}.${SCHEDULE_PERIODS.indexOf(r.period)}${r.count ? `.${r.count.toString(36)}` : ''}`).join(',');
+    const p = state.lifeProfile?.p;
+    state.lifeProfile = { d: stampOf(dictIds), ...(p ? { p } : {}), e: log };
+    if (sizeOf(state) > LIFE_BYTES_LIMIT) compactLifeProfiles(state);
+}
+
 /** 唯一寫入點：讀出（沒有就建）→ 修改 → 裁切 → 寫回。tier 只升不降 */
 export function updateLifeProfile(state: LifeProfileState, id: string, tier: LifeTier, change: (p: LifeProfile) => void): LifeProfile | null {
     if (!id || id.includes(KEPT)) return null;
@@ -217,7 +281,8 @@ export function updateLifeProfile(state: LifeProfileState, id: string, tier: Lif
     const dictIds = internLordDictIds(state, targets);
     // internLordDictIds 可能剛把壞字典換代
     rebaseIfDictChanged(state);
-    state.lifeProfile = { d: stampOf(dictIds), p: { ...(state.lifeProfile?.p ?? {}), [id]: encodeLifeProfile(p, dictIds) } };
+    const log = carriedLog(state, dictIds);
+    state.lifeProfile = { d: stampOf(dictIds), p: { ...(state.lifeProfile?.p ?? {}), [id]: encodeLifeProfile(p, dictIds) }, ...(log ? { e: log } : {}) };
     if (sizeOf(state) > LIFE_BYTES_LIMIT) compactLifeProfiles(state);
     return p;
 }
@@ -349,6 +414,8 @@ export interface LifeDeathResult {
     grudges: Array<{ who: string; against: string; cause: LifeCause }>;
     /** 親人被殺但查不到兇手（不產生仇人） */
     missingKiller: string[];
+    /** 每位該難過的人與分量（含不寫進檔案的普通朋友） */
+    weights: Array<{ who: string; victim: string; weight: number }>;
 }
 
 /** 死亡完成處呼叫：親友記「親人過世」；知道兇手時產生仇人 */
@@ -357,11 +424,13 @@ export function applyLifeDeaths(
     tierOf: (id: string) => LifeTier = () => 'mid',
     seeds?: RelationSeedTable,
 ): LifeDeathResult {
-    const out: LifeDeathResult = { mourners: [], grudges: [], missingKiller: [] };
+    const out: LifeDeathResult = { mourners: [], grudges: [], missingKiller: [], weights: [] };
     for (const death of deaths) {
         let missing = false;
         for (const id of livingIds) {
             if (id === death.victimId) continue;
+            const weight = mourningWeight(state, ctx, id, death.victimId);
+            if (weight > 0) out.weights.push({ who: id, victim: death.victimId, weight });
             const friend = readLifeProfile(state, id)?.relations.some((r) => r.target === death.victimId && r.kind === 'companion' && r.strength >= FRIEND_STRENGTH) === true;
             const kin: KinKind | 'friend' | null = kinKindOf(ctx, id, death.victimId) ?? (friend ? 'friend' : null);
             if (!kin) continue;
@@ -386,6 +455,17 @@ export function applyLifeDeaths(
         if (missing) out.missingKiller.push(death.victimId);
     }
     return out;
+}
+
+/** 喪親分量（作息用）：血親、配偶、結義 1；好友 0.6；普通朋友 0.3；沒交情 0 */
+export const MOURNING_WEIGHT = { kin: 1, friend: 0.6, acquaintance: 0.3 } as const;
+export function mourningWeight(state: LifeProfileState, ctx: KinContext, self: string, victim: string): number {
+    if (self === victim) return 0;
+    if (kinKindOf(ctx, self, victim)) return MOURNING_WEIGHT.kin;
+    const r = readLifeProfile(state, self)?.relations.find((x) => x.target === victim);
+    if (r?.kind === 'sworn' || r?.kind === 'married') return MOURNING_WEIGHT.kin;
+    if (r?.kind !== 'companion' || r.strength <= 0) return 0;
+    return r.strength >= FRIEND_STRENGTH ? MOURNING_WEIGHT.friend : MOURNING_WEIGHT.acquaintance;
 }
 
 /** 子女繼承父母的仇：強度對折，會慢慢淡（原因 I） */
