@@ -29,6 +29,10 @@
       "base": 1, "lineRule": "chat_teahouse", "actor": "pick", "target": "pick", "targetRel": "normal", "affinityAction": "life_auto_greet", "outcomes": { "success": 4, "refused": 1 }, "mood": { "actor": 1, "target": 1 } },
     { "id": "eat_together", "kind": "eat", "weight": "small", "scenes": ["mkt_tavern", "mkt_teahouse"], "reason": "relation.confidant",
       "base": 1, "needBoost": { "hunger": 6 }, "lineRule": "eat_tavern", "actor": "pick", "target": "pick", "targetRel": "confidant", "affinityAction": "life_auto_eat_together", "outcomes": { "success": 1 }, "mood": { "actor": 2, "target": 2 } },
+    { "id": "debt_unpaid", "kind": "borrow", "weight": "small", "scenes": ["mkt_teahouse", "mkt_street"], "reason": "need.gold",
+      "base": 0.6, "actor": "pick", "target": "pick", "targetRel": "any", "targetShort": true, "affinityAction": "life_auto_quarrel",
+      "lines": { "actor": "life.story.grudge_after_quarrel.actor.0", "target": "life.story.grudge_after_quarrel.target.0" },
+      "outcomes": { "fail": 1 }, "mood": { "actor": -3, "target": -1 } },
     { "id": "befriend_teahouse", "kind": "befriend", "weight": "small", "scenes": ["mkt_teahouse"], "reason": "relation.friend",
       "base": 1, "needBoost": { "social": 2 }, "actor": "pick", "target": "pick", "targetRel": "normal", "outcomes": { "success": 2, "refused": 1 }, "mood": { "actor": 1, "target": 1 } },
 

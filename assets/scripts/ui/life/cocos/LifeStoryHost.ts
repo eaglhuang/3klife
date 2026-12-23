@@ -16,7 +16,7 @@ import type { LifeStoryPairEvent, LifeStoryState } from '../../../core/life/Life
 import { whyOf } from '../../../core/life/LifeWhy';
 import rulesJson from '../../../../resources/data/life-story-rules.json';
 import {
-    buildStoryActors, buildStoryContext, carriedMemoriesOf, commitStory, emoteOfWhyIcon, StoryClock, StoryPerformance, storyRealId, theaterOf, whyVariant,
+    buildStoryActors, buildStoryContext, carriedMemoriesOf, commitStory, emoteOfWhyIcon, StoryClock, StoryPerformance, storyRealId, theaterOf, isShortOfMoney, whyVariant,
 } from '../LifeStoryFlow';
 import { pickPortraitPath } from '../LifeActorHead';
 import type { StoryCue, StoryTiming } from '../LifeStoryFlow';
@@ -72,6 +72,8 @@ export interface LifeStoryHostOpts {
     affinityOf(realA: string, realB: string): number;
     applyFriendship(actionId: string, realActor: string, realTarget: string): void;
     addMood(lifeId: string, delta: number): void;
+    /** 選填：武將私房錢（還沒有帳回 null）；只用來判斷手頭緊，不扣款 */
+    purseOf?(realId: string): number | null;
     /** 走去某場景的站位；沒有這個場景回 false */
     walkTo(lifeId: string, sceneId: string): boolean;
     bodyH(lifeId: string): number;
@@ -241,7 +243,8 @@ export class LifeStoryHost {
         const sources = list.map((a) => {
             const dup = Object.prototype.hasOwnProperty.call(this.realToLife, a.realId);
             if (!dup) this.realToLife[a.realId] = a.lifeId;
-            return { realId: a.realId, rawPersonality: a.rawPersonality, mood: a.mood, needs: a.needs, sceneId: a.sceneId, busy: a.busy || dup || !a.root || !a.root.isValid };
+            return { realId: a.realId, rawPersonality: a.rawPersonality, mood: a.mood, needs: a.needs, sceneId: a.sceneId, busy: a.busy || dup || !a.root || !a.root.isValid,
+                short: isShortOfMoney(this.o.purseOf ? this.o.purseOf(a.realId) : null, this.log.recentOf(a.realId, 3).filter((e) => e.actorId === a.realId)) };
         });
         const ctx = buildStoryContext({
             actors: buildStoryActors(sources),
@@ -274,6 +277,8 @@ export class LifeStoryHost {
         const played: StoryPlan = spot ? { ...plan, moveTo: null, targetMoveTo: null } : plan;
         if (spot && layer) this.buildStageViews(layer.node, layer.w, layer.h, spot);
         if (spot && plan.input.kind === 'quarrel') this.showAnger(life);
+        // 借錢不還：只有被欠的那位冒火
+        if (spot && plan.input.kind === 'borrow') this.showAnger({ actor: life.actor, target: null });
         if (layer && lay && this.o.watching()
             && shouldAskLord(this.lordAsked, plan.input.actorId, plan.input.targetId, this.o.season(), plan.input.kind, lay.fits)) {
             this.lordAsked[lordAskKey(plan.input.actorId, plan.input.targetId ?? '', this.o.season())] = true;
@@ -540,7 +545,7 @@ export class LifeStoryHost {
         if (!life) return;
         for (let i = 0; i < cues.length; i++) {
             const cue = cues[i];
-            if (cue === 'start') { this.clearIcon(); this.showIcon(life.actor, perf.plan); if (life.target) this.showIcon(life.target, perf.plan); }
+            if (cue === 'start') { this.clearIcon(); this.showIcon(life.actor, perf.plan); if (life.target) this.showIcon(life.target, perf.plan, perf.plan.input.kind === 'borrow' ? 'sorry' : undefined); }
             else if (cue === 'walk') { if (!this.startWalk(perf, life)) { this.cancelStory(); return; } }
             else if (cue === 'say') { this.clearIcon(); this.say(life.actor, perf.plan.lineKeys.actor); this.react(life.actor, perf.plan); }
             else if (cue === 'reply') { if (life.target && perf.plan.lineKeys.target) { this.say(life.target, perf.plan.lineKeys.target); this.react(life.target, perf.plan); } }
@@ -551,7 +556,7 @@ export class LifeStoryHost {
 
     private react(lifeId: string, plan: StoryPlan): void {
         if (!this.staged) return;
-        this.o.stage?.react(lifeId, plan.input.kind === 'quarrel' && plan.input.outcome === 'fail' ? 'shake' : 'hop');
+        this.o.stage?.react(lifeId, (plan.input.kind === 'quarrel' || plan.input.kind === 'borrow') && plan.input.outcome === 'fail' ? 'shake' : 'hop');
     }
 
     private startWalk(perf: StoryPerformance, life: { actor: string; target: string | null }): boolean {
@@ -569,7 +574,7 @@ export class LifeStoryHost {
         const t = plan.input.targetId;
         const before = t === null ? 0 : this.o.affinityOf(plan.input.actorId, t);
         const res = commitStory(plan, {
-            emit: (input) => this.log.emit({ ...input, extra: { ...(input.extra ?? {}), rule: plan.ruleId } }),
+            emit: (input) => this.log.emit({ ...input, extra: { ...(input.extra ?? {}), rule: plan.ruleId, ...(plan.recordRule ? { ruleId: plan.recordRule } : {}) } }),
             applyFriendship: (id, a, b) => this.o.applyFriendship(id, a, b),
             addMood: (real, d) => { const life = this.realToLife[real]; if (life) this.o.addMood(life, d); },
         });
@@ -678,7 +683,7 @@ export class LifeStoryHost {
         return a && a.root && a.root.isValid ? a.root : null;
     }
 
-    private showIcon(lifeId: string, plan: StoryPlan): void {
+    private showIcon(lifeId: string, plan: StoryPlan, override?: 'sorry'): void {
         const root = this.rootOf(lifeId);
         const info = whyOf(plan.input.reason);
         if (!root || !info) return;
@@ -687,7 +692,7 @@ export class LifeStoryHost {
         const n = newUiNode(ICON_NODE, root);
         n.setPosition(0, this.o.bodyH(lifeId) + r * 1.2, 0);
         n.addComponent(Graphics);
-        paintCityEmote(n.getComponent(Graphics)!, emoteOfWhyIcon(info.icon), r);
+        paintCityEmote(n.getComponent(Graphics)!, emoteOfWhyIcon(override ?? info.icon), r);
     }
 
     private clearIcon(): void {

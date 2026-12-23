@@ -1296,6 +1296,7 @@ export class LifeProtoScene extends Component {
             slotSeq: () => this.slotSeq,
             affinityOf: (a, b) => services().session.pairAffinity(a, b),
             applyFriendship: (id, a, b) => { services().session.applyFriendshipAction(id, a, b); },
+            purseOf: (id) => { const e = services().session.economySlice; return e ? e.personalGold[id] ?? 0 : null; },
             readStory: () => services().session.lifeStory,
             recordStory: (h) => services().session.recordLifeStory(h),
             lordLayer: () => this.lordLayer(),

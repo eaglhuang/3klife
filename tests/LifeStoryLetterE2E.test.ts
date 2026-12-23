@@ -164,7 +164,7 @@ export function createLifeStoryLetterE2ESuite(): TestSuite {
         let hit: SimResult | null = null;
         for (let s = 1; s <= SEEDS && !hit; s++) {
             const r = simulate(s, true);
-            if (r.quarrelSec !== null && r.reconcileSec !== null) hit = r;
+            if (r.quarrelSec !== null && r.reconcileSec !== null && r.pairFound) hit = r;
         }
         assert.isTrue(hit !== null, '1 小時內用 40 個種子都沒跑出吵架再和好');
         const r = hit as unknown as SimResult;

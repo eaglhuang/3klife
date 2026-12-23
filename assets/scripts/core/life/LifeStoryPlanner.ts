@@ -24,6 +24,8 @@ export interface StoryActor {
     needs: { hunger: number; sleep: number; fun: number; social: number }; /* 0..100，<30 為低 */
     sceneId: string;
     busy: boolean;
+    /** 手頭緊：荷包快空，或剛花過錢（借錢不還的對象條件） */
+    short?: boolean;
 }
 
 export interface StoryContext {
@@ -45,6 +47,8 @@ export interface StoryPlan {
     affinityActionId: string | null;
     moodDelta: { actor: number; target: number };
     lineKeys: { actor: string; target: string | null };
+    /** 存檔紀錄改用這個規則 id（讀信頁才找得到句子） */
+    recordRule?: string;
 }
 
 export type LifeStoryNeed = 'hunger' | 'sleep' | 'fun' | 'social';
@@ -88,6 +92,10 @@ export interface LifeStoryRule {
     readonly lineRule: string;
     /** 有對象時套的好感代號（權重表 perSeasonCap 管每季上限）；沒寫就照舊由 kind 決定 */
     readonly affinityAction: string | null;
+    /** 對象要手頭緊（short）或個性貪玩愛花 */
+    readonly targetShort: boolean;
+    /** 指定沿用的現有台詞鍵（優先於 lineRule） */
+    readonly lines: { readonly actor: string; readonly target: string } | null;
 }
 
 export interface LifeStoryRules {
@@ -104,7 +112,7 @@ const WEIGHTS: readonly LifeHappeningWeight[] = ['small', 'big'];
 /** 故事規則可用的事件種類（不做結親、結拜、生子、打工） */
 const STORY_KINDS: readonly LifeHappeningKind[] = [
     'eat', 'drink', 'drunk', 'rest', 'practice', 'shop', 'stroll', 'show_off', 'mishap',
-    'chat', 'befriend', 'spar', 'gift', 'quarrel', 'banter', 'brawl', 'break_up_fight', 'jealous', 'reconcile',
+    'chat', 'befriend', 'spar', 'gift', 'quarrel', 'banter', 'brawl', 'break_up_fight', 'jealous', 'reconcile', 'borrow',
 ];
 const REASONS: readonly string[] = [
     'need.hunger', 'need.sleep', 'need.fun', 'need.social', 'need.gold',
@@ -241,6 +249,9 @@ function toRule(raw: unknown): LifeStoryRule | null {
     if (actor === 'third' && target === 'third') return null;
 
     const mood = asObj(o.mood);
+    const lines = asObj(o.lines);
+    const actorKey = lines ? asStr(lines.actor) : null;
+    const targetKey = lines ? asStr(lines.target) : null;
     return {
         id,
         kind,
@@ -262,6 +273,8 @@ function toRule(raw: unknown): LifeStoryRule | null {
         mood: { actor: clampMood(mood ? mood.actor : 0), target: clampMood(mood ? mood.target : 0) },
         lineRule: asStr(o.lineRule) ?? id,
         affinityAction: asStr(o.affinityAction),
+        targetShort: o.targetShort === true,
+        lines: actorKey && targetKey ? { actor: actorKey, target: targetKey } : null,
     };
 }
 
@@ -397,6 +410,7 @@ function buildPlan(
         causeId,
     };
     return {
+        ...(rule.lines ? { recordRule: rule.lines.actor.split('.')[2] } : {}),
         ruleId: rule.id,
         input,
         moveTo: actor.sceneId === scene ? null : scene,
@@ -406,8 +420,8 @@ function buildPlan(
             : affinityActionFor(rule.kind, actor.id, targetId, ctx),
         moodDelta: { actor: rule.mood.actor, target: target ? rule.mood.target : 0 },
         lineKeys: {
-            actor: 'life.story.' + rule.lineRule + '.actor.' + actorLine,
-            target: target ? 'life.story.' + rule.lineRule + '.target.' + targetLine : null,
+            actor: rule.lines ? rule.lines.actor : 'life.story.' + rule.lineRule + '.actor.' + actorLine,
+            target: !target ? null : rule.lines ? rule.lines.target : 'life.story.' + rule.lineRule + '.target.' + targetLine,
         },
     };
 }
@@ -421,6 +435,7 @@ function pickOtherFor(rule: LifeStoryRule, actor: StoryActor, ctx: StoryContext,
         const b = ctx.actors[i];
         if (b.id === actor.id || b.busy || ctx.actorBlocked(b.id) || ctx.pairBlocked(actor.id, b.id)) continue;
         if (!relMatch(rule.targetRel, relOf(ctx, actor.id, b.id))) continue;
+        if (rule.targetShort && !b.short && b.personality !== 'Playful') continue;
         pool.push(b);
     }
     return pool.length > 0 ? pickOne(pool, rnd) : null;

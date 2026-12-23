@@ -4,7 +4,7 @@
 import { TestSuite, assert } from './TestRunner';
 import { LifeStoryHost } from '../assets/scripts/ui/life/cocos/LifeStoryHost';
 import type { StoryHostActor } from '../assets/scripts/ui/life/cocos/LifeStoryHost';
-import { StoryPerformance, theaterOf } from '../assets/scripts/ui/life/LifeStoryFlow';
+import { isShortOfMoney, StoryPerformance, theaterOf } from '../assets/scripts/ui/life/LifeStoryFlow';
 import type { StoryTheater } from '../assets/scripts/ui/life/LifeStoryFlow';
 import { emptyLifeStory, recordLifeStory, type LifeStoryState } from '../assets/scripts/core/life/LifeStorySave';
 import type { LifeHappening } from '../assets/scripts/core/life/LifeHappening';
@@ -87,6 +87,7 @@ function runUntil(want: StoryTheater, skip = false): Hit | null {
             bodyH: () => 100,
             headH: () => 20,
             rnd: mulberry32(seed),
+            purseOf: () => 0,
             readStory: () => JSON.parse(JSON.stringify(state)) as LifeStoryState,
             recordStory: (h) => { state = recordLifeStory(state, h); events.push(h); },
             stage: {
@@ -134,6 +135,15 @@ export function createLifeStoryTheaterSuite(): TestSuite {
 
     suite.test('吵架：正式排程演出約 10 秒並記錄', () => { assertTheater('quarrel'); });
     suite.test('和好：正式排程演出約 10 秒並記錄', () => { assertTheater('reconcile'); });
+
+    suite.test('借錢不還：手頭緊時由正式排程演出，存檔沿用現有台詞的規則 id，不動錢', () => {
+        const h = assertTheater('borrow');
+        const pair = [h.event.actorId, h.event.targetId as string].sort().join('|');
+        assert.isTrue(h.state.pairs[pair].some((e) => e.kind === 'borrow' && e.ruleId === 'grudge_after_quarrel'), '讀信頁靠這個 id 找句子');
+        assert.equals(undefined, h.event.effects.gold, '不移動任何錢');
+        assert.isTrue(isShortOfMoney(0, []) && !isShortOfMoney(null, []) && !isShortOfMoney(500, []), '荷包條件');
+        assert.isTrue(isShortOfMoney(500, [{ kind: 'shop', outcome: 'fail' }]), '剛亂花也算');
+    });
 
     suite.test('跳過：立刻收場，事情只結算一次', () => {
         const h = runUntil('quarrel', true);

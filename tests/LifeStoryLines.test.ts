@@ -24,6 +24,7 @@ function expectedKeys(): string[] {
     const rules = (JSON.parse(fs.readFileSync(RULES_FILE, 'utf8')) as { rules: Array<{ id: string; target: string; lineRule?: string }> }).rules;
     const out: string[] = [];
     for (const r of rules) {
+        if ((r as { lines?: unknown }).lines) continue; // 直接指到現有台詞鍵，不新增
         const lr = r.lineRule ?? r.id;
         out.push(`life.story.${lr}.actor.0`, `life.story.${lr}.actor.1`);
         if (r.target !== 'none') out.push(`life.story.${lr}.target.0`, `life.story.${lr}.target.1`);

@@ -58,6 +58,18 @@ export interface StoryActorSource {
     sceneId: string;
     /** 看不到（沒全身圖、列在頭像欄）、沒走到位、被抓、帶路中、演出中：都算忙 */
     busy: boolean;
+    /** 手頭緊（見 isShortOfMoney） */
+    short?: boolean;
+}
+
+/** 私房錢低於這個數算手頭緊 */
+export const STORY_LOW_PURSE = 30;
+const SPEND_KINDS: readonly string[] = ['drink', 'treat', 'splurge', 'scammed'];
+
+/** 手頭緊：荷包快空（null＝還沒有帳，不算），或最近的事是花錢／亂買虧了。只讀，不動任何錢 */
+export function isShortOfMoney(purse: number | null, recent: readonly Pick<LifeHappening, 'kind' | 'outcome'>[]): boolean {
+    if (purse !== null && purse < STORY_LOW_PURSE) return true;
+    return recent.some((e) => SPEND_KINDS.indexOf(e.kind) >= 0 || (e.kind === 'shop' && e.outcome === 'fail'));
 }
 
 export function buildStoryActors(list: readonly StoryActorSource[]): StoryActor[] {
@@ -71,6 +83,7 @@ export function buildStoryActors(list: readonly StoryActorSource[]): StoryActor[
             needs: { ...s.needs },
             sceneId: s.sceneId,
             busy: s.busy,
+            short: s.short === true,
         });
     }
     return out;
