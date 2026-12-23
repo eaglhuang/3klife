@@ -95,9 +95,8 @@ export function createBondMoraleServerVerifySuite(): TestSuite {
         assert.equals(0, noClaim.warnings.length);
     });
 
-    suite.test('伺服器查詢：由存檔 friendshipPairs 取值；沒存檔或沒欄位＝無資料', () => {
+    suite.test('伺服器查詢：由存檔 friendshipPairs 取值；沒存檔或無法解析＝無資料', () => {
         assert.isFalse(bondPairLookupFromSnapshot(undefined).available);
-        assert.isFalse(bondPairLookupFromSnapshot('{}').available);
         assert.isFalse(bondPairLookupFromSnapshot('not json').available);
         const lk = bondPairLookupFromSnapshot(JSON.stringify({ friendshipPairs: { 'a|b': 85 } }));
         assert.isTrue(lk.available);
@@ -142,20 +141,45 @@ export function createBondMoraleServerVerifySuite(): TestSuite {
         assert.equals(0, r2.warnings.length);
     });
 
-    suite.test('friendshipPairs 整份缺（無欄位）：unverified 警示', () => {
-        const lk = bondPairLookupFromSnapshot(JSON.stringify({ other: 1 }));
-        assert.isFalse(lk.available);
-        const r = replayRankBattle(baseLog({ kind: 'field', roster: ['a', 'b'], bonus: 2 }), roster(), lk.pairValue, lk.available);
-        assert.equals(0, r.bondMoraleBonus);
-        assert.equals(1, r.warnings.length);
-        assert.equals(BOND_MORALE_UNVERIFIED_WARNING, r.warnings[0]);
+    suite.test('快照有效但沒有 friendshipPairs 鍵：verified 0，無 unverified 警示（客戶端好感表為空時會省略此鍵）', () => {
+        for (const body of ['{}', JSON.stringify({ other: 1 })]) {
+            const lk = bondPairLookupFromSnapshot(body);
+            assert.isTrue(lk.available);
+            assert.equals(0, lk.pairValue('a', 'b'));
+            const r = replayRankBattle(baseLog({ kind: 'field', roster: ['a', 'b'], bonus: 0 }), roster(), lk.pairValue, lk.available);
+            assert.equals(0, r.bondMoraleBonus);
+            assert.equals(0, r.warnings.length);
+            assert.isFalse(r.warnings.includes(BOND_MORALE_UNVERIFIED_WARNING));
+        }
     });
 
-    suite.test('沒有快照（undefined／null）：unverified 警示', () => {
-        for (const body of [undefined, null]) {
+    suite.test('沒有快照（undefined／null／空字串）：unverified 警示', () => {
+        for (const body of [undefined, null, '']) {
             const lk = bondPairLookupFromSnapshot(body);
             assert.isFalse(lk.available);
             const r = replayRankBattle(baseLog({ kind: 'field', roster: ['a', 'b'], bonus: 2 }), roster(), lk.pairValue, lk.available);
+            assert.equals(0, r.bondMoraleBonus);
+            assert.equals(1, r.warnings.length);
+            assert.equals(BOND_MORALE_UNVERIFIED_WARNING, r.warnings[0]);
+        }
+    });
+
+    suite.test('快照無法解析：unverified 警示', () => {
+        for (const body of ['not json', '{"friendshipPairs":']) {
+            const lk = bondPairLookupFromSnapshot(body);
+            assert.isFalse(lk.available);
+            const r = replayRankBattle(baseLog({ kind: 'field', roster: ['a', 'b'], bonus: 2 }), roster(), lk.pairValue, lk.available);
+            assert.equals(1, r.warnings.length);
+            assert.equals(BOND_MORALE_UNVERIFIED_WARNING, r.warnings[0]);
+        }
+    });
+
+    suite.test('friendshipPairs 鍵存在但不是一般物件（null、陣列、字串、數字）：unverified 警示', () => {
+        for (const v of [null, [], [['a|b', 85]], 'a|b', 85, true]) {
+            const lk = bondPairLookupFromSnapshot(JSON.stringify({ friendshipPairs: v }));
+            assert.isFalse(lk.available);
+            const r = replayRankBattle(baseLog({ kind: 'field', roster: ['a', 'b'], bonus: 2 }), roster(), lk.pairValue, lk.available);
+            assert.equals(0, r.bondMoraleBonus);
             assert.equals(1, r.warnings.length);
             assert.equals(BOND_MORALE_UNVERIFIED_WARNING, r.warnings[0]);
         }

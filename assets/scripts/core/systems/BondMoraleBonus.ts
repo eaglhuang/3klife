@@ -94,7 +94,8 @@ export function verifyBondMoraleInput(input: Readonly<BondMoraleInput>, pairValu
 /**
  * 感情加成的伺服器端配對好感查詢：只讀玩家最新 save_snapshot 的 `friendshipPairs`
  * （客戶端 GameSession.exportPairs 寫入，鍵為「小id|大id」，與 FriendshipService._pairKey 同）。
- * 沒有快照或快照沒有 friendshipPairs（從沒同步或舊檔）→ available=false，呼叫端回 'bond_morale_unverified'。
+ * 沒有快照、快照無法解析、或 friendshipPairs 不是物件 → available=false，呼叫端回 'bond_morale_unverified'；
+ * 快照有效但沒有 friendshipPairs 鍵 → available=true（全部 0）。細節見 bondPairLookupFromSnapshot。
  */
 export interface BondPairLookup {
     readonly available: boolean;
@@ -106,21 +107,33 @@ export const BOND_FRIENDSHIP_MIN = -100;
 export const BOND_FRIENDSHIP_MAX = 100;
 
 /**
- * 可用性：快照 friendshipPairs 是「存在的物件」即 available（缺的配對視為 0）；
- * 整份 friendshipPairs 缺（無快照／無欄位／非物件）才 available=false。
+ * 可用性（伺服器判定，三種明確結果）：
+ * - 快照存在且可解析，但沒有 friendshipPairs 鍵 → VERIFIED，每對都是 0。
+ *   原因：客戶端在好感表為空時會省略這個鍵（不是寫成 {}），所以「沒有鍵」代表「確定沒有好感」，
+ *   刪掉鍵最多只會讓加成變 0，不會讓玩家多拿加成，因此可以當作已核對。
+ * - friendshipPairs 是一般物件 → VERIFIED，缺的配對視為 0。
+ * - UNVERIFIED（available=false，呼叫端回 'bond_morale_unverified'）只在這幾種情況：
+ *   沒有快照（undefined／空字串）、快照無法解析、快照根不是物件、
+ *   friendshipPairs 鍵存在但不是一般物件（null、陣列、字串、數字等）。
  * 每個配對值：必須是有限數字，夾到 [-100, 100]；非數字（字串、NaN、null、物件）視為缺，取 0。
  */
 export function bondPairLookupFromSnapshot(body: string | undefined | null): BondPairLookup {
     const none: BondPairLookup = { available: false, pairValue: () => 0 };
     if (!body) return none;
-    let pairs: unknown;
+    let root: unknown;
     try {
-        pairs = (JSON.parse(body) as { friendshipPairs?: unknown } | null)?.friendshipPairs;
+        root = JSON.parse(body);
     } catch {
         return none;
     }
-    if (!pairs || typeof pairs !== 'object' || Array.isArray(pairs)) return none;
-    const map = pairs as Record<string, unknown>;
+    if (!root || typeof root !== 'object' || Array.isArray(root)) return none;
+    const obj = root as Record<string, unknown>;
+    let map: Record<string, unknown> = {};
+    if ('friendshipPairs' in obj) {
+        const pairs = obj.friendshipPairs;
+        if (!pairs || typeof pairs !== 'object' || Array.isArray(pairs)) return none;
+        map = pairs as Record<string, unknown>;
+    }
     return {
         available: true,
         pairValue: (a, b) => {
