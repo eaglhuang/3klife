@@ -5,7 +5,8 @@
  */
 import { TestSuite, assert as A } from './TestRunner';
 import {
-    WORK_MINI_TOUCH_MIN, rectInside, rectsOverlap, workMiniLayout, type WorkMiniRect,
+    WORK_MINI_LABEL_PAD, WORK_MINI_SAFE, WORK_MINI_TOUCH_MIN, rectInSafe, rectInside, rectsOverlap,
+    workMiniLayout, workMiniTextWidth, type WorkMiniRect,
 } from '../assets/scripts/core/life/work/WorkMiniGameLayout';
 
 const assert = { isTrue: A.isTrue, equals: (actual: unknown, expected: unknown) => A.equals(expected, actual) };
@@ -63,11 +64,39 @@ export function createWorkMiniGameLayoutSuite(): TestSuite {
             assert.isTrue(true);
         });
 
-        suite.test(`${tag}：玩法區有可玩的面積（寬高 ≥ 120px）`, () => {
-            const v = workMiniLayout(vw, vh).visual;
-            assert.isTrue(v.w >= 120 && v.h >= 120);
+        suite.test(`${tag}：所有元件都在安全框內（四邊內縮 ${WORK_MINI_SAFE}px，不貼邊、不被瀏海裁）`, () => {
+            for (const [name, r] of namedRects(vw, vh)) {
+                if (!rectInSafe(r, vw, vh)) throw new Error(`${name} 貼邊或超出安全框`);
+            }
+            assert.isTrue(true);
+        });
+
+        suite.test(`${tag}：返回鍵與大按鈕的文字放得進按鈕（以最長譯文估寬）`, () => {
+            const l = workMiniLayout(vw, vh);
+            // 離開：zh-TW／en／ja／zh-CN 最長者；收竿／錘：中文
+            const leaveLongest = Math.max(
+                workMiniTextWidth('離開', 30), workMiniTextWidth('Leave', 30),
+                workMiniTextWidth('立ち去る', 30), workMiniTextWidth('离开', 30),
+            );
+            assert.isTrue(leaveLongest <= l.leave.w - 2 * WORK_MINI_LABEL_PAD);
+            assert.isTrue(workMiniTextWidth('收竿', 40) <= l.hit.w - 2 * WORK_MINI_LABEL_PAD);
+            assert.isTrue(workMiniTextWidth('錘', 40) <= l.hit.w - 2 * WORK_MINI_LABEL_PAD);
         });
     }
+
+    suite.test('橫式 844x390：右欄（玩法條／浮標）離右緣有安全距離，不貼邊', () => {
+        const l = workMiniLayout(844, 390);
+        const right = l.visual.x + l.visual.w / 2;
+        assert.isTrue(right <= 844 / 2 - WORK_MINI_SAFE);
+        assert.isTrue(l.visual.x - l.visual.w / 2 > 0);
+    });
+
+    suite.test('橫式 844x390：標題、玩法、結果都在左半邊（與右欄分欄）', () => {
+        const l = workMiniLayout(844, 390);
+        for (const r of [l.top, l.info, l.result]) {
+            assert.isTrue(r.x + r.w / 2 <= 0);
+        }
+    });
 
     return suite;
 }

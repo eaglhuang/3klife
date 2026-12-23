@@ -17,8 +17,9 @@ import {
     type SmithyRun, type WorkMiniGrade,
 } from '../../../core/life/work/WorkMiniGameRules';
 import {
-    workMiniLayout, type WorkMiniLayout, type WorkMiniRect,
+    WORK_MINI_LABEL_PAD, workMiniLayout, type WorkMiniLayout, type WorkMiniRect,
 } from '../../../core/life/work/WorkMiniGameLayout';
+import { workMiniZhTw } from '../../../core/life/work/WorkMiniGameText';
 import {
     FISHING_RULES, createFishingRun, fishingGrade, swingFishing, tickFishing,
     type FishingRun,
@@ -41,17 +42,27 @@ const RESULT_HOLD_SEC = 1.6;
 /** 結算後顯示用的工錢鍵順序：grade 0/1/2 對應 flop/ok/great */
 const GRADE_GOLD_KEY = ['flop', 'ok', 'great'] as const;
 
-/** 取翻譯；多語系未載入或缺鍵時回傳 key 本身。{0} {1} 之類由呼叫端代換。 */
+/** 代換 {0} {1} ... */
+function fillArgs(s: string, args: ReadonlyArray<string>): string {
+    let out = s;
+    args.forEach((a, i) => { out = out.split(`{${i}}`).join(a); });
+    return out;
+}
+
+/**
+ * 取文字：有譯文用譯文；沒有就用 WORK_MINI_ZH_TW 的繁中原文（i18n.tr 保底，不露出 key）。
+ * {0} {1} 之類由這裡代換。
+ */
 function txt(key: string, ...args: Array<string | number>): string {
-    let s = key;
+    const zh = workMiniZhTw(key);
+    const a = args.map(String);
     try {
-        const t = services().i18n?.t(key);
-        if (t && t !== key) s = t;
+        const i18n = services().i18n;
+        return i18n ? i18n.tr(key, zh, ...a) : fillArgs(zh, a);
     } catch {
-        /* 服務未就緒：沿用 key */
+        /* 服務未就緒：用繁中原文 */
+        return fillArgs(zh, a);
     }
-    args.forEach((a, i) => { s = s.split(`{${i}}`).join(String(a)); });
-    return s;
 }
 
 function kindOf(shopId: string): Kind | null {
@@ -105,6 +116,9 @@ class WorkMiniGameView extends Component {
         this.lay = workMiniLayout(this.vw, this.vh);
         const ui = root.getComponent(UITransform) ?? root.addComponent(UITransform);
         ui.setContentSize(this.vw, this.vh);
+        // 原點固定在畫面中心：版面算法都以中心為 0,0（不依賴 host 的錨點）
+        ui.setAnchorPoint(0.5, 0.5);
+        root.setPosition(0, 0, 0);
 
         const bg = new Node('Bg');
         bg.layer = root.layer;
@@ -116,7 +130,8 @@ class WorkMiniGameView extends Component {
         bgG.rect(-this.vw / 2, -this.vh / 2, this.vw, this.vh);
         bgG.fill();
 
-        this.lblTop = this.makeLabel(root, 'Top', this.lay.top, 34);
+        const land = this.lay.orientation === 'landscape';
+        this.lblTop = this.makeLabel(root, 'Top', this.lay.top, land ? 30 : 34);
         this.lblInfo = this.makeLabel(root, 'Info', this.lay.info, 26);
         this.lblInfo.string = [
             txt(this.k('howto_short')),
@@ -130,7 +145,7 @@ class WorkMiniGameView extends Component {
         root.addChild(barNode);
         this.g = barNode.getComponent(Graphics)!;
 
-        this.lblResult = this.makeLabel(root, 'Result', this.lay.result, 34);
+        this.lblResult = this.makeLabel(root, 'Result', this.lay.result, land ? 30 : 34);
         const hitKey = this.kind === 'smithy' ? 'work.mini.smithy.hit' : 'work.mini.fishing.hit';
         this.makeButton(root, txt(hitKey), this.lay.hit, 40, () => this.onHit());
         // 返回鍵在右上
@@ -143,6 +158,7 @@ class WorkMiniGameView extends Component {
         n.layer = parent.layer;
         n.addComponent(UITransform).setContentSize(r.w, r.h);
         const lbl = n.addComponent(Label);
+        lbl.string = '';
         lbl.fontSize = size;
         lbl.lineHeight = Math.round(size * 1.3);
         lbl.overflow = Label.Overflow.RESIZE_HEIGHT;
@@ -161,10 +177,15 @@ class WorkMiniGameView extends Component {
         bg.fill();
         const tl = new Node('Text');
         tl.layer = parent.layer;
-        tl.addComponent(UITransform).setContentSize(r.w - 20, r.h - 20);
+        tl.addComponent(UITransform).setContentSize(r.w - 2 * WORK_MINI_LABEL_PAD, r.h - 2 * WORK_MINI_LABEL_PAD);
         const lbl = tl.addComponent(Label);
         lbl.string = label;
         lbl.fontSize = fontSize;
+        lbl.lineHeight = Math.round(fontSize * 1.2);
+        lbl.horizontalAlign = Label.HorizontalAlign.CENTER;
+        lbl.verticalAlign = Label.VerticalAlign.CENTER;
+        // 文字比按鈕寬就縮小字級，不溢出按鈕與畫面
+        lbl.overflow = Label.Overflow.SHRINK;
         n.addChild(tl);
         n.setPosition(r.x, r.y, 0);
         n.on(Node.EventType.TOUCH_START, onClick, this);
@@ -177,6 +198,10 @@ class WorkMiniGameView extends Component {
         if (this.smithy) tickSmithy(this.smithy, this.elapsedMs);
         else if (this.fishing) tickFishing(this.fishing, this.elapsedMs);
         this.draw();
+        // 結果欄：開場先空白，遊戲進行中才寫「等魚／咬鉤」提示
+        if (this.phase === 'play' && this.fishing) {
+            this.lblResult.string = txt(this.k(this.fishingLit() ? 'bite' : 'wait'));
+        }
         this.checkEnd();
     }
 
@@ -274,9 +299,6 @@ class WorkMiniGameView extends Component {
     private drawFishing(): void {
         const run = this.fishing!;
         const lit = this.fishingLit();
-        if (this.phase === 'play') {
-            this.lblResult.string = txt(this.k(lit ? 'bite' : 'wait'));
-        }
         const g = this.g;
         g.clear();
         const v = this.lay.visual;
