@@ -16,7 +16,11 @@ import { fitLabel, hexToColor, makeBox, makeLabel, newUiNode, placeBox } from '.
 import bodyScaleJson from '../../../../resources/data/life-chibi-body-scale.json';
 import { chibiBodyFit, type ChibiBodyFile } from '../LifeChibiBodyScale';
 import { placeVenueFigures, venueFigureClampLeft, type VenueArtRect, type VenueSlotsFile } from '../LifeVenueSlots';
+import { shopActIcon, type ShopAct, type ShopScenePlan, type ShopSceneTalk } from '../LifeShopScene';
 
+/** 店內動作：第一組對話開始的延遲秒數、動作的小節奏（打鐵、舉杯、點頭、端茶） */
+const TALK_START_SEC = 1.5;
+const TALK_IDLE_SEC = 0.6;
 /** 呼吸：半個週期的秒數與身高伸縮幅度 */
 const BREATH_HALF_SEC = 1.3;
 const BREATH_SCALE = 1.018;
@@ -62,7 +66,7 @@ export class LifeVenueFigureLayer {
     }
 
     /** 回傳實際會畫的角色 id（呼叫端據此隱藏它們原本的小圓點頭像） */
-    public show(venueId: string, entries: readonly VenueFigureEntry[], rect: VenueFigureRect, portrait: boolean, slots: VenueSlotsFile, onTap: (id: string) => void, tr?: (key: string, zh: string) => string): string[] {
+    public show(venueId: string, entries: readonly VenueFigureEntry[], rect: VenueFigureRect, portrait: boolean, slots: VenueSlotsFile, onTap: (id: string) => void, tr?: (key: string, zh: string) => string, plan?: ShopScenePlan): string[] {
         this.hide();
         if (entries.length === 0) return [];
         const bySortKey = new Map(entries.map((e) => [e.sortKey, e]));
@@ -73,8 +77,11 @@ export class LifeVenueFigureLayer {
         const viewW = rect.viewW ?? rect.w;
         this.viewHalfW = viewW / 2;
         const bubble = slots.bubbles?.[venueId];
+        // 有兩人對話時由對話接管泡泡，背景泡泡不再冒
+        const talks = plan?.talks ?? [];
+        const acts: Readonly<Record<string, ShopAct>> = plan?.acts ?? {};
         // placed 依 y 由小到大，第一位就是實際畫出的人中最遠的那位（只有一人就是他）
-        const speaker = bySortKey.get(placed[0].id)?.id;
+        const speaker = talks.length > 0 ? undefined : bySortKey.get(placed[0].id)?.id;
         // 先建：貼圖已快取時載入回呼可能立刻執行；下面每人依序插到它前面，所以泡泡永遠在最上層
         this.bubbleRoot = newUiNode('Bubbles', this.root);
         const shown: string[] = [];
@@ -117,6 +124,7 @@ export class LifeVenueFigureLayer {
                     this.bodies.push(node);
                     this.breathe(node, p.order * 0.35);
                     this.figures.set(e.id, { cx: figX, headY: footY + fh * (1 - fit.footDrop), unit: rect.h });
+                    this.decorate(node, group, venueId, acts[e.id] ?? 'idle', { cx: figX, headY: footY + fh * (1 - fit.footDrop), fh }, p.order, token);
                     if (bubble && e.id === speaker) this.chatter(e.id, tr ? tr(bubble.key, bubble.zh) : bubble.zh, token);
                 });
             };
@@ -145,10 +153,90 @@ export class LifeVenueFigureLayer {
                 this.walkViews.push(view);
                 group.active = true;
                 this.figures.set(e.id, { cx: bodyX, headY: footY + fh, unit: rect.h });
+                this.decorate(view.node, group, venueId, acts[e.id] ?? 'idle', { cx: bodyX, headY: footY + fh, fh }, p.order, token);
                 if (bubble && e.id === speaker) this.chatter(e.id, tr ? tr(bubble.key, bubble.zh) : bubble.zh, token);
             });
         }
+        if (talks.length > 0) this.startTalk(talks[0], tr, token);
         return shown;
+    }
+
+    /**
+     * 店內動作（程式動畫）：鐵匠打鐵＝上下敲；酒館喝酒＝舉杯搖晃；茶館聊天＝點頭；端茶端酒＝小步側移。
+     * 動作掛在身體節點上（只動位置或角度，不碰呼吸的縮放）；頭上放一個動作圖示。idle 不動。
+     */
+    private decorate(target: Node, group: Node, venueId: string, act: ShopAct, at: { cx: number; headY: number; fh: number }, order: number, token: number): void {
+        if (act === 'idle' || !target.isValid) return;
+        const amp = at.fh * 0.03;
+        const phase = order * 0.3;
+        this.bodies.push(target); // hide() 會停掉這裡的 tween
+        if (act === 'smith') {
+            tween(target).delay(phase).by(0.2, { position: new Vec3(0, -amp, 0) }, { easing: 'quadOut' }).by(0.2, { position: new Vec3(0, amp, 0) }, { easing: 'quadIn' }).delay(0.5).union().repeatForever().start();
+        } else if (act === 'drink') {
+            tween(target).delay(phase).to(0.6, { eulerAngles: new Vec3(0, 0, 5) }, { easing: 'sineInOut' }).to(0.6, { eulerAngles: new Vec3(0, 0, -5) }, { easing: 'sineInOut' }).to(0.3, { eulerAngles: new Vec3(0, 0, 0) }).delay(0.6).union().repeatForever().start();
+        } else if (act === 'chat') {
+            tween(target).delay(phase).by(0.5, { position: new Vec3(0, amp * 0.6, 0) }, { easing: 'sineInOut' }).by(0.5, { position: new Vec3(0, -amp * 0.6, 0) }, { easing: 'sineInOut' }).delay(1.4).union().repeatForever().start();
+        } else if (act === 'serve') {
+            tween(target).delay(phase).by(0.7, { position: new Vec3(amp, 0, 0) }, { easing: 'sineInOut' }).by(0.7, { position: new Vec3(-amp, 0, 0) }, { easing: 'sineInOut' }).delay(0.5).union().repeatForever().start();
+        }
+        const icon = shopActIcon(venueId, act);
+        if (icon) this.addActIcon(group, icon, at, token);
+    }
+
+    /** 頭上的動作圖示（resources 小圖；載不到就不畫） */
+    private addActIcon(group: Node, icon: string, at: { cx: number; headY: number; fh: number }, token: number): void {
+        const s = at.fh * 0.22;
+        const n = makeBox(group, 'ActIcon', new Color(255, 255, 255, 255));
+        placeBox(n, at.cx - s / 2, at.headY + s * 0.1, s, s);
+        resources.load(`${icon}/texture`, Texture2D, (err, tex) => {
+            if (err || !tex || token !== this.token || !n.isValid) return;
+            tex.addRef();
+            this.textures.push(tex);
+            const f = new SpriteFrame();
+            f.texture = tex;
+            n.getComponent(Sprite)!.spriteFrame = f;
+        });
+    }
+
+    /** 兩人面對面輪流冒泡：A 說、隔一拍 B 說，循環；換店或離開（token 變了）就停 */
+    private startTalk(talk: ShopSceneTalk, tr: ((key: string, zh: string) => string) | undefined, token: number): void {
+        const root = this.bubbleRoot;
+        if (token !== this.token || !root?.isValid) return;
+        const seq: [string, string][] = [
+            [talk.aId, tr ? tr(talk.keyA, talk.textA) : talk.textA],
+            [talk.bId, tr ? tr(talk.keyB, talk.textB) : talk.textB],
+        ];
+        const step = (i: number): void => {
+            if (token !== this.token) return;
+            const [id, text] = seq[i % 2];
+            this.say(id, text);
+            const r = this.bubbleRoot;
+            if (!r?.isValid) return;
+            tween(r).delay(BUBBLE_SEC + TALK_IDLE_SEC).call(() => step(i + 1)).start();
+        };
+        tween(root).delay(TALK_START_SEC).call(() => step(0)).start();
+    }
+
+    /** 沒有人在店裡時的一句說明（畫在可見畫面中央，泡泡樣式）；hide 時一併收掉 */
+    public showHint(text: string, rect: VenueFigureRect): void {
+        this.hide();
+        if (!text) return;
+        this.root.active = true;
+        const font = Math.round(rect.h * 0.03);
+        const h = Math.round(font * 2.2);
+        const w = Math.min(rect.w * 0.8, Math.max(font * 8, Array.from(text).length * font + font * 2));
+        const box = newUiNode('Hint', this.root);
+        placeBox(box, rect.x + rect.w / 2 - w / 2, rect.y + rect.h * 0.5 - h / 2, w, h);
+        const g = box.addComponent(Graphics);
+        g.fillColor = BUBBLE_FILL;
+        g.strokeColor = BUBBLE_EDGE;
+        g.lineWidth = 2;
+        g.roundRect(0, 0, w, h, h * 0.3);
+        g.fill();
+        g.stroke();
+        const lb = makeLabel(box, 'Text', font, BUBBLE_TEXT);
+        lb.string = text;
+        fitLabel(lb, w, h, font * 0.5);
     }
 
     /** 讓店內某人頭上冒一句話，seconds 秒後消失；新的一句會取代舊的。沒畫出來的人回 false */

@@ -44,6 +44,10 @@ import { realGeneralKeyOf, workDisplayName } from '../../../core/life/LifeWorks'
 import streetJson from '../../../../resources/data/life-proto-street.json';
 import { layoutLordChoice } from '../LifeLordStepIn';
 import buildingSignsJson from '../../../../resources/data/life-building-signs.json';
+import duoLinesJson from '../../../../resources/data/life-duo-lines.json';
+import { planShopScene, type ShopScenePerson } from '../LifeShopScene';
+import { LIFE_SHOP_SCENE_ZH } from './LifeShopSceneZh';
+import type { DuoLine } from '../LifeDuoLines';
 import { BuildingSignsPanel } from './BuildingSignsPanel';
 import { listenCountsAfter, listenToast, practiceExpHint } from './LifePracticeHint';
 import type { BuildingSignConfig } from '../BuildingSignModel';
@@ -626,6 +630,8 @@ export class LifeProtoScene extends Component {
     private workActing: Actor | null = null;
     /** 演出用的頭部錨點（掛在武將節點底下，演完清掉） */
     private workAnchor: Node | null = null;
+    /** 本時段已在店裡打過工的武將（換時段清空）；店內據此改做端茶、打鐵等動作 */
+    private readonly workedHere = new Set<string>();
     private workDeskCache: LifeWorkDesk | null = null;
     private findShown = false;
     /** 疊層頁面的關閉方法（節點名 → close），「帶我去」時照這裡關，不直接 destroy */
@@ -921,7 +927,7 @@ export class LifeProtoScene extends Component {
             name: this.nameOf(a.id),
             sceneId: a.sceneId,
             arrived: a.arrived,
-            activity: a.activity ? this.tr(`life.activity.${a.activity}`, '') || null : null,
+            activity: a.activity ? this.tr(`life.activity.${a.activity}`, LIFE_SHOP_SCENE_ZH[`life.activity.${a.activity}`] ?? '') || null : null,
         })), venueId);
         const shopName = this.tr(`life.scene.${venueId}`, venueId);
         const view: ShopRosterView = {
@@ -2933,6 +2939,7 @@ export class LifeProtoScene extends Component {
 
     private recompute(manual: boolean, seasonChanged = false): void {
         venueCommands.clear(); // 換時段：玩家指令到期
+        this.workedHere.clear(); // 換時段：打工的人回到平常的動作
         this.story?.onSlotChanged(); // 還在演的事取消
         this.snapshot = this.scheduleProvider.snapshot({
             data: this.lifeData, quarter: this.quarter, slotSeq: this.slotSeq, states: this.states, previous: this.snapshot,
@@ -3131,13 +3138,22 @@ export class LifeProtoScene extends Component {
         const art = this.placeSceneArt();
         if (!inShop) return;
         const entries: VenueFigureEntry[] = [];
+        const people: ShopScenePerson[] = [];
+        const slotNow = slotOfSeq(this.slotSeq);
         for (const a of this.actors) {
             if (a.sceneId !== this.practiceSceneId || !a.figure) continue;
             entries.push({ id: a.id, path: a.figure.replace(/\/texture$/, ''), sortKey: this.realIdOfActor(a.id), walk: this.walkSheetOf(a.id) });
+            people.push({ id: a.id, realId: this.realIdOfActor(a.id), activity: activityOf(this.cfg, this.practiceSceneId, slotNow), working: this.workedHere.has(a.id) });
         }
+        const duoLines = (duoLinesJson as unknown as { lines: DuoLine[] }).lines;
+        const plan = planShopScene(this.practiceSceneId, people, duoLines, (k) => LIFE_SHOP_SCENE_ZH[k] ?? k);
         const shown = layer.show(this.practiceSceneId, entries, art, this.h > this.w,
-            venueSlotsJson as unknown as VenueSlotsFile, (id) => this.onVenueFigureTap(id), (key, zh) => this.tr(key, zh));
+            venueSlotsJson as unknown as VenueSlotsFile, (id) => this.onVenueFigureTap(id), (key, zh) => this.tr(key, zh), plan);
         for (const id of shown) this.figureShown.add(id);
+        // 店裡沒人：給一句說明（有人但沒全身圖的，人在左側頭像欄，不算沒人）
+        if (!this.actors.some((a) => a.sceneId === this.practiceSceneId)) {
+            layer.showHint(this.tr('life.shop.empty_hint', LIFE_SHOP_SCENE_ZH['life.shop.empty_hint']), art);
+        }
     }
 
     /** 點店內小人：進劇情畫面（PROG-2-12533）：店景當底、武將名與一句話、做事／搭話／離開 */
@@ -3848,6 +3864,7 @@ export class LifeProtoScene extends Component {
         }
         const r = out.result;
         this.workActing = a;
+        this.workedHere.add(a.id);
         const anchor = newUiNode('LifeWorkAnchor', a.view.root);
         anchor.setPosition(0, this.bodyH(a) - this.layout.headH * 0.5, 0); // 頭的中心
         this.workAnchor = anchor;
