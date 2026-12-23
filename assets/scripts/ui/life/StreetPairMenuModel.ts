@@ -41,6 +41,16 @@ export const PAIR_ACTION_FRIENDSHIP_ID: Readonly<Partial<Record<PairAction, stri
     quarrel: 'dialogue_choice_harsh',
 });
 
+/**
+ * 選單選項要套用的好感行為 id（經 GameSession.applyFriendshipAction 結算）。
+ * 裁定：宿敵相遇只鬥嘴，不扣好感 → rival 的 quarrel 回 null（呼叫端不套用、不顯示數值）；
+ * 其他關係與其他動作照 PAIR_ACTION_FRIENDSHIP_ID。沒有現成行為的動作（gift）也回 null。
+ */
+export function pairPickFriendshipId(act: PairAction, kind: PairRelationKind): string | null {
+    if (act === 'quarrel' && kind === 'rival') return null;
+    return PAIR_ACTION_FRIENDSHIP_ID[act] ?? null;
+}
+
 /** 實際要顯示的選項：availableActions 去掉沒有現成好感行為的項目（目前沒有送禮） */
 export function menuActions(kind: PairRelationKind): PairAction[] {
     return availableActions(kind, { hasGift: true }).filter(a => PAIR_ACTION_FRIENDSHIP_ID[a] !== undefined);

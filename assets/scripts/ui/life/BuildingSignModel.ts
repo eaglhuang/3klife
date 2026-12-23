@@ -132,6 +132,28 @@ export function pressedScale(style: BuildingSignStyle): number {
     return style.pressScale;
 }
 
+/** 字寬（em）：半形（ASCII）算半個字，其他字算一個字；用來估小牌寬度（英文 Closed 不會超出）。 */
+export function textWidthEm(text: string): number {
+    return Array.from(text).reduce((em, ch) => em + (ch.charCodeAt(0) < 0x80 ? 0.5 : 1), 0);
+}
+
+/**
+ * 打烊小牌：CSS px＝畫布短邊÷390；字 13 CSS px（不低於 12）。寬度依文字實際字寬＋左右留白。
+ * 掛在招牌正下方、置中；放不下時夾在畫面內（左右留 2 CSS px，下緣不低於畫面底）。回傳絕對座標（原點畫面中心，同 storefrontRect）。
+ */
+export function closedTagRect(board: Rect, w: number, h: number, text: string): { rect: Rect; fontPx: number } {
+    const css = Math.min(w, h) / 390;
+    const fontPx = Math.max(12 * css, Math.round(13 * css));
+    const plateH = fontPx + 8 * css;
+    const plateW = textWidthEm(text) * fontPx + 10 * css;
+    const gap = 2 * css;
+    const margin = 2 * css;
+    const cx = board.x + board.w / 2;
+    const x = Math.max(-w / 2 + margin, Math.min(cx - plateW / 2, w / 2 - margin - plateW));
+    const y = Math.max(-h / 2 + margin, board.y - gap - plateH);
+    return { rect: { x, y, w: plateW, h: plateH }, fontPx };
+}
+
 /** 檢查：每個街上場景都有招牌、圖示部件都存在、名稱 key 都有填 */
 export function validateSignConfig(cfg: BuildingSignConfig, venues: readonly string[], iconParts: readonly string[]): string[] {
     const problems: string[] = [];

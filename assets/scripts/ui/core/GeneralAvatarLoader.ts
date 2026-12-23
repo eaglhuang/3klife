@@ -123,6 +123,15 @@ export async function loadGeneralPortrait(idOrPortraitKey: string): Promise<Spri
     return firstLoadable(portraitCandidates(idOrPortraitKey));
 }
 
+/** 劇情大頭的候選圖路徑（不載圖）：半身像優先，沒有才用立繪（同一套裁頭肩）；呼叫端依序交給 BigImageCache，全部失敗才退回頭像。 */
+export async function generalHeadArtPaths(id: string): Promise<Array<{ path: string; kind: 'bust' | 'portrait' }>> {
+    await ensureConfig();
+    return [
+        ...bustCandidates(id).map((path) => ({ path, kind: 'bust' as const })),
+        ...portraitCandidates(id).map((path) => ({ path, kind: 'portrait' as const })),
+    ];
+}
+
 /** 半身像（劇情／演出）：半身像 → 沒有就回 null，由呼叫端退回立繪並遮罩。 */
 export async function loadGeneralBust(id: string): Promise<SpriteFrame | null> {
     await ensureConfig();

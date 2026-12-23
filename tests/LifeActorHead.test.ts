@@ -1,5 +1,5 @@
 import { TestSuite, assert } from './TestRunner';
-import { actorChatKey, actorHeadPaths, pickActorHeadPath, ACTOR_CHAT_LINE_COUNT } from '../assets/scripts/ui/life/LifeActorHead';
+import { actorChatKey, actorHeadPaths, pickActorHeadPath, pickHeadWithParents, ACTOR_CHAT_LINE_COUNT } from '../assets/scripts/ui/life/LifeActorHead';
 
 export function createLifeActorHeadSuite(): TestSuite {
     const suite = new TestSuite('LifeActorHead (PROG-2-11913)');
@@ -16,6 +16,36 @@ export function createLifeActorHeadSuite(): TestSuite {
         const keys = new Set<string>();
         for (let i = 0; i < ACTOR_CHAT_LINE_COUNT; i++) keys.add(actorChatKey('liu_bei', i));
         assert.equals(ACTOR_CHAT_LINE_COUNT, keys.size);
+    });
+    const has = (ids: string[]) => (p: string): boolean => ids.some((id) => p.includes(`${id}_`));
+    const kidOf = { father: 'zhang-fei', mother: 'mi-fu-ren' };
+    suite.test('孩子自己沒圖就借父親的臉（borrowed、sourceId 指父親）', () => {
+        const r = pickHeadWithParents('zhang-bao', kidOf, has(['zhang_fei']));
+        assert.isTrue(r.borrowed, '應為借用');
+        assert.equals('zhang-fei', r.sourceId);
+        assert.isTrue(r.path !== null && r.path.includes('zhang_fei_'), '圖應是父親的');
+    });
+    suite.test('父親也沒圖就借母親的臉', () => {
+        const r = pickHeadWithParents('zhang-bao', kidOf, has(['mi_fu_ren']));
+        assert.isTrue(r.borrowed);
+        assert.equals('mi-fu-ren', r.sourceId);
+    });
+    suite.test('父母都沒圖回 null，不借', () => {
+        const r = pickHeadWithParents('zhang-bao', kidOf, () => false);
+        assert.equals(null, r.path);
+        assert.isTrue(!r.borrowed);
+        assert.equals(null, r.sourceId);
+    });
+    suite.test('孩子本人有圖就用本人，不借', () => {
+        const r = pickHeadWithParents('zhang-bao', kidOf, has(['zhang_bao', 'zhang_fei']));
+        assert.isTrue(!r.borrowed);
+        assert.equals(null, r.sourceId);
+        assert.isTrue(r.path !== null && r.path.includes('zhang_bao_'));
+    });
+    suite.test('一般武將（沒有父母資料）缺圖不借別人的臉', () => {
+        const r = pickHeadWithParents('liu-bei', null, has(['zhang_fei']));
+        assert.equals(null, r.path);
+        assert.isTrue(!r.borrowed);
     });
     return suite;
 }

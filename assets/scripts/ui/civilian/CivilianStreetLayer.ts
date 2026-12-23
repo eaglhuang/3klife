@@ -135,7 +135,9 @@ export class CivilianStreetLayer {
     private loadAvatar(view: CivilianNpcView, path: string | null): void {
         if (!path) return;
         resources.load(path, Texture2D, (err, tex) => {
-            if (err || !tex) return;
+            if (err || !tex || !view.root.isValid) return;
+            tex.addRef();
+            view.root.once(Node.EventType.NODE_DESTROYED, () => { tex.decRef(); });
             const frame = new SpriteFrame();
             frame.texture = tex;
             view.setAvatar(frame);
