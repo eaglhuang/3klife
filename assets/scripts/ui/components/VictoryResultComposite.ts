@@ -90,14 +90,15 @@ export class VictoryResultComposite extends CompositePanel {
     private _cardBaseSpacing = -1;
 
     /** 掛載（只掛一次）並寫入本場結算。 */
-    async show(view: VictoryResultPresentation, handlers: VictoryResultHandlers = {}): Promise<void> {
+    async show(view: VictoryResultPresentation, handlers: VictoryResultHandlers = {}, celebrate = true): Promise<void> {
         this._handlers = handlers;
         if (!this._mounting) {
             this._mounting = this.mount(VICTORY_RESULT_SCREEN_ID);
         }
         await this._mounting;
         this.apply(view);
-        this.celebrate(true);
+        // 轉向重建時不重播彩帶
+        if (celebrate) this.celebrate(true);
     }
 
     /**

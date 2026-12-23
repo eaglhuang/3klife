@@ -27,7 +27,7 @@ import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import { planResultReveal, touchButtonHeight } from '../../shared/ResultRevealPlan';
 import { VictoryResultComposite } from './VictoryResultComposite';
 import { applyAvatarKeepRatio } from './AvatarContain';
-import { pickResultFitSize } from './ResultFitSize';
+import { pickResultFitSize, victoryPanelNeedsRebuild, type FitSize } from './ResultFitSize';
 import { resolveResultLayout, victoryReportText, type VictoryResultPresentation } from './VictoryResultPresenter';
 import { NEXT_STEP_NODE_NAME, writeNextStepLine } from './ResultNextStepLine';
 import { BATTLE_RESULT_SWITCH, battleResultInputOf } from '../coreux/BattleResultWire';
@@ -133,6 +133,9 @@ function detailStyleFor(cssScale: number, theme: ThemeService | null = null): De
     };
 }
 
+/** 轉向後等這麼久（秒）再重建勝利版面，拖拉視窗時不會每一格都重建 */
+const VICTORY_REBUILD_DELAY_SEC = 0.12;
+
 @ccclass('ResultPopupComposite')
 export class ResultPopupComposite extends CompositePanel {
     private _binder: UITemplateBinder | null = null;
@@ -186,6 +189,10 @@ export class ResultPopupComposite extends CompositePanel {
     private _newPage: BattleResultPage | null = null;
     /** 勝利版面子節點（獎勵置中版），第一次勝利時才建立 */
     private _victoryPanel: VictoryResultComposite | null = null;
+    /** 勝利版面建立當下的畫面尺寸；尺寸變了要整張重建（百分比列高只在建立時換算） */
+    private _victoryBuiltSize: FitSize | null = null;
+    /** 正在背後重建勝利版面，避免同時建兩張 */
+    private _victoryRebuilding = false;
 
     /** 轉橫／轉直時重排結算窗（直屏轉橫後按鈕列掉出畫面，#第12版修錯 2）；只在窗開著時做 */
     private _onCanvasResize = (): void => {
@@ -193,7 +200,43 @@ export class ResultPopupComposite extends CompositePanel {
         this._refitLayout();
         // 父層 Popup 的尺寸可能晚一影格才跟上畫布，下一影格再重排一次
         this.scheduleOnce(() => { if (this._visible && this.node.isValid) this._refitLayout(); }, 0);
+        // 等尺寸穩定再重建勝利版面（同一個 callback 重複排程只會跑一次）
+        this.unschedule(this._rebuildVictoryPanelIfResized);
+        this.scheduleOnce(this._rebuildVictoryPanelIfResized, VICTORY_REBUILD_DELAY_SEC);
     };
+
+    /** 畫面尺寸與建立時不同就重建勝利版面；新版面好了才收掉舊的，失敗就留著舊的 */
+    private _rebuildVictoryPanelIfResized = (): void => {
+        const old = this._victoryPanel;
+        const data = this._victoryView;
+        if (this._victoryRebuilding || !this._visible || !this.node.isValid || !data || !old?.node.active) return;
+        if (!victoryPanelNeedsRebuild(this._victoryBuiltSize, this._visibleSize())) return;
+        this._victoryRebuilding = true;
+        const next = this._createVictoryPanel();
+        void this._fillVictoryPanel(next, data, false)
+            .then(() => {
+                this._victoryRebuilding = false;
+                if (!this.node.isValid) return;
+                old.unmount();
+                old.node.destroy();
+                if (!this._visible) { next.node.active = false; return; }
+                this._refitLayout();
+                // 重建途中又轉向一次，或入帳後資料更新過，再補一次
+                if (this._victoryView && this._victoryView !== data) this._showVictoryPanel(this._victoryView);
+                this._rebuildVictoryPanelIfResized();
+            })
+            .catch((error) => {
+                this._victoryRebuilding = false;
+                UCUFLogger.warn(LogCategory.BATTLE, '[ResultPopupComposite] 轉向後重建勝利版面失敗，沿用原版面', error);
+                this._victoryPanel = old;
+                if (next.node.isValid) next.node.destroy();
+            });
+    };
+
+    private _visibleSize(): FitSize {
+        const size = view.getVisibleSize();
+        return { w: size.width, h: size.height };
+    }
 
     /** 版面對齊與按鈕列重排；show 與畫面尺寸變動都會呼叫 */
     private _refitLayout(): void {
@@ -379,27 +422,44 @@ export class ResultPopupComposite extends CompositePanel {
 
     /** 建立（只一次）勝利版面子節點並顯示；失敗就還原舊版，玩家仍有結果與出口。 */
     private _showVictoryPanel(view: VictoryResultPresentation): void {
-        if (!this._victoryPanel) {
-            const node = new Node(VICTORY_PANEL_NODE);
-            node.layer = this.node.layer;
-            node.addComponent(UITransform);
-            this.node.addChild(node);
-            stretchWidgetToParent(node.addComponent(Widget));
-            this._victoryPanel = node.addComponent(VictoryResultComposite);
+        // 上一場建的版面若是另一個方向的尺寸，這一場直接重建
+        const stale = this._victoryPanel;
+        if (stale && !this._visible && !this._victoryRebuilding
+            && victoryPanelNeedsRebuild(this._victoryBuiltSize, this._visibleSize())) {
+            stale.unmount();
+            stale.node.destroy();
+            this._victoryPanel = null;
         }
-        const panel = this._victoryPanel;
+        const panel = this._victoryPanel ?? this._createVictoryPanel();
         panel.node.active = true;
-        panel.setReplayAllowed(this._replayAllowed);
-        panel.setNextStep(this._nextStepText);
-        // 戰報（首功、勝因）：沿用結算窗的戰報重點列（Issue #4849）
-        panel.setReportText(victoryReportText(this._highlights));
-        panel.show(view, {
-            onHome: () => this._onClickBack(),
-            onAgain: () => this._onClickReplay(),
-        }).catch((error) => {
+        this._fillVictoryPanel(panel, view, true).catch((error) => {
             UCUFLogger.warn(LogCategory.BATTLE, '[ResultPopupComposite] 勝利結算版面掛載失敗，改回舊版', error);
             this._setClassicVisible(true);
         });
+    }
+
+    /** 新增一張空的勝利版面節點，記下建立當下的畫面尺寸 */
+    private _createVictoryPanel(): VictoryResultComposite {
+        const node = new Node(VICTORY_PANEL_NODE);
+        node.layer = this.node.layer;
+        const tf = node.addComponent(UITransform);
+        const size = this._visibleSize();
+        if (size.w > 0 && size.h > 0) tf.setContentSize(size.w, size.h);
+        this.node.addChild(node);
+        stretchWidgetToParent(node.addComponent(Widget));
+        this._victoryBuiltSize = size;
+        this._victoryPanel = node.addComponent(VictoryResultComposite);
+        return this._victoryPanel;
+    }
+
+    private _fillVictoryPanel(panel: VictoryResultComposite, data: VictoryResultPresentation, celebrate: boolean): Promise<void> {
+        panel.setNextStep(this._nextStepText);
+        // 戰報（首功、勝因）：沿用結算窗的戰報重點列（Issue #4849）
+        panel.setReportText(victoryReportText(this._highlights));
+        return panel.show(data, {
+            onHome: () => this._onClickBack(),
+            onAgain: () => this._onClickReplay(),
+        }, celebrate).then(() => panel.setReplayAllowed(this._replayAllowed));
     }
 
     public hide(): void {
