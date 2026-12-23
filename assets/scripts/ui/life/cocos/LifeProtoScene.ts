@@ -42,6 +42,7 @@ import { applyStreetEventOutcome } from '../LifeStreetEventApply';
 import type { StreetEventApplyResult } from '../LifeStreetEventApply';
 import { realGeneralKeyOf, workDisplayName } from '../../../core/life/LifeWorks';
 import streetJson from '../../../../resources/data/life-proto-street.json';
+import { layoutLordChoice } from '../LifeLordStepIn';
 import buildingSignsJson from '../../../../resources/data/life-building-signs.json';
 import { BuildingSignsPanel } from './BuildingSignsPanel';
 import { listenCountsAfter, listenToast, practiceExpHint } from './LifePracticeHint';
@@ -301,6 +302,13 @@ const PASSERBY_TALK = passerbyTalkJson as PasserbyTalkConfig;
 const LIFE_NEW_STREET_CHAT = false;
 /** 新版「賓客互動」小窗接在喜酒入口前（預設關，PM 12/17） */
 const LIFE_NEW_WEDDING_GUEST = false;
+/** 劇情站位：目的地、面向、剩餘走路秒數、反應動作、原位 */
+interface StoryHold {
+    x: number; y: number; dir: number; left: number;
+    react: 'shake' | 'hop' | null; reactT: number;
+    homeX: number; homeY: number;
+}
+
 /** 大街上大頭照欄的上緣（佔畫面高）。數字是為了避開大街的店招（店招在 life-building-signs.json，直式是 portraitSigns；直式排在店招上方，才不蓋店門）與上方尋人提示，不是排版需要；店內不給，用預設。測試 LifeVenueRosterRail.test.ts 的招牌用例需同步 */
 const STREET_RAIL_TOP_PORTRAIT = 0.13;
 const STREET_RAIL_TOP_LANDSCAPE = 0.34;
@@ -448,6 +456,8 @@ export class LifeProtoScene extends Component {
     private firstHint: LifeFirstVisitHintView | null = null;
     private firstGuide: LifeFirstGuideView | null = null;
     private firstGuideAcc = 0;
+    /** 吵架／和好中被帶到一起的兩人 */
+    private storyHold: Record<string, StoryHold> = Object.create(null);
     private escortActor: Actor | null = null;
     /** 抓起武將丟過去：開關（PM 裁示預設開）；操作狀態與被抓的人 */
     private grabEnabled = true;
@@ -1282,6 +1292,12 @@ export class LifeProtoScene extends Component {
             readStory: () => services().session.lifeStory,
             recordStory: (h) => services().session.recordLifeStory(h),
             lordLayer: () => this.lordLayer(),
+            nameOf: (id) => this.nameOf(id),
+            stage: {
+                begin: (a, b) => this.beginStoryStage(find(a), find(b)),
+                react: (id, kind) => { const h = this.storyHold[id]; if (h) { h.react = kind; h.reactT = 0; } },
+                end: () => this.endStoryStage(),
+            },
             addMood: (lifeId, delta) => {
                 const st = this.states.find((s) => s.generalId === lifeId);
                 if (st) st.mood = clampMood((st.mood ?? 0) + delta);
@@ -1297,6 +1313,59 @@ export class LifeProtoScene extends Component {
         if (!this.built || this.isShopInterior()) return null;
         const find = layoutFindButton(this.w, this.h, this.findAvoid);
         return { node: this.node, w: this.w, h: this.h, avoid: [...this.findAvoid, { x: find.x, y: find.y, w: find.w, h: find.h }] };
+    }
+
+    /** 吵架／和好：兩人走到畫面中間（三選一上方）面對面；只在大街。回傳兩人站定範圍（畫面座標） */
+    private beginStoryStage(a: Actor | undefined, b: Actor | undefined): FindRect | null {
+        const layer = this.lordLayer();
+        if (!a || !b || !layer) return null;
+        this.endStoryStage();
+        const panel = layoutLordChoice(this.w, this.h, layer.avoid).panel;
+        const y = Math.min(this.h * 0.04, Math.max((a.walker.y + b.walker.y) / 2, panel.y + panel.h + 4));
+        const bodyH = this.streetBandOn ? streetFigureHeight(this.h, this.isStreetPortrait(), y) : this.layout.headH * 2;
+        const gap = bodyH * 0.7;
+        const half = this.w / 2 - gap;
+        const cx = Math.max(-half - this.panX, Math.min(half - this.panX, (a.walker.x + b.walker.x) / 2));
+        const pair = a.walker.x <= b.walker.x ? [a, b] : [b, a];
+        pair.forEach((p, i) => {
+            const dir = i === 0 ? 1 : -1;
+            this.storyHold[p.id] = { x: cx - dir * gap / 2, y, dir, left: 1.2, react: null, reactT: 0, homeX: p.walker.x, homeY: p.walker.y };
+        });
+        this.firstGuideAcc = 0.5; // 下一幀就收教學條
+        return { x: cx + this.panX - gap * 1.2, y: y - bodyH * 0.15, w: gap * 2.4, h: bodyH * 1.6 };
+    }
+
+    private endStoryStage(): void {
+        for (const a of this.actors) {
+            const hold = this.storyHold[a.id];
+            if (hold && a !== this.grabbedActor) setWalkTarget(a.walker, hold.homeX, hold.homeY);
+        }
+        this.storyHold = Object.create(null);
+    }
+
+    private stepStoryHold(a: Actor, hold: StoryHold, dt: number): void {
+        const moving = hold.left > 0;
+        if (moving) {
+            const k = Math.min(1, dt / hold.left);
+            a.walker.x += (hold.x - a.walker.x) * k;
+            a.walker.y += (hold.y - a.walker.y) * k;
+            hold.left -= dt;
+        }
+        const clip = moving ? 'walk' : 'idle';
+        if (a.clip !== clip) { a.clip = clip; this.anim.play(a.handle, clip); }
+        const dir = moving && Math.abs(hold.x - a.walker.x) > 1 ? (hold.x < a.walker.x ? -1 : 1) : hold.dir;
+        if (a.dir !== dir) { a.dir = dir as typeof a.dir; this.anim.setFacing(a.handle, a.dir); }
+        const bodyH = this.bodyH(a);
+        let ox = 0;
+        let oy = 0;
+        if (hold.react && hold.reactT < 0.8) {
+            hold.reactT += dt;
+            if (hold.react === 'shake') ox = Math.sin(hold.reactT * 40) * bodyH * 0.05;
+            else oy = Math.abs(Math.sin(hold.reactT * 10)) * bodyH * 0.14;
+        }
+        a.view.root.setPosition(a.walker.x + ox, a.walker.y + oy, 0);
+        a.view.setFullBodyHeight(bodyH);
+        this.symbols.system.move(a.symId, a.walker.x, a.walker.y + bodyH + this.layout.headH * 0.45, this.layout.headH);
     }
 
     /** 劇情走位：沿用 applySnapshot 的走法（走過去、不瞬移）；沒有這個場景的格子回 false */
@@ -2499,7 +2568,7 @@ export class LifeProtoScene extends Component {
         if (this.firstGuideAcc < 0.5) return;
         this.firstGuideAcc = 0;
         const parent = this.node.parent;
-        const overlayOpen = !!(this.talk || this.marriagePage || this.streetEncounter?.busy
+        const overlayOpen = !!(this.talk || this.marriagePage || this.streetEncounter?.busy || this.story?.isDrama()
             || this.node.getChildByName('LifeStreetEventPanel')?.active || this.node.getChildByName(HOWTO_CARD_NODE)?.active
             || parent?.children.some((c) => c !== this.node && c.active && /letter/i.test(c.name)));
         g.tick(
@@ -4227,6 +4296,8 @@ export class LifeProtoScene extends Component {
                 this.symbols.system.move(a.symId, p.x, p.y + this.bodyH(a) + L.headH * 0.45, L.headH);
                 continue;
             }
+            const hold = this.storyHold[a.id];
+            if (hold) { this.stepStoryHold(a, hold, dt); continue; }
             const cell = L.cells[a.cellIndex];
             const stationary = isStationary(activityOf(cfg, a.sceneId, slot)) && a.arrived;
             const before = a.walker.phase;

@@ -11,6 +11,10 @@ import { rectsOverlap, layoutFindButton } from '../assets/scripts/ui/life/LifeFi
 import type { Rect } from '../assets/scripts/ui/life/LifeFindButtonLayout';
 import { LIFE_LORD_LINES_ZH } from '../assets/scripts/ui/life/cocos/LifeLordLinesZh';
 import type { StoryPlan } from '../assets/scripts/core/life/LifeStoryPlanner';
+import { buildThreads } from '../assets/scripts/ui/life/LifeChatModel';
+import { LifeHappeningLog } from '../assets/scripts/core/life/LifeHappening';
+import { emptyLifeStory, recordLifeStory } from '../assets/scripts/core/life/LifeStorySave';
+import { LIFE_STORY_LINES_ZH } from '../assets/scripts/ui/life/cocos/LifeStoryLinesZh';
 
 const HOST = 'assets/scripts/ui/life/cocos/LifeStoryHost.ts';
 const SCENE = 'assets/scripts/ui/life/cocos/LifeProtoScene.ts';
@@ -119,6 +123,40 @@ export function createLifeStoryLordStepInSuite(): TestSuite {
         assert.contains(s, 'lordLayer: () => this.lordLayer()');
         assert.contains(s, 'public debugStoryPair(kind: \'quarrel\' | \'reconcile\')');
         assert.contains(s, 'public debugLordPick(');
+    });
+
+    suite.test('三選一在下半部、不蓋上方列；字高至少按鈕高三成；兩側有頭像與名字', () => {
+        const sizes: Array<[number, number]> = [[390, 844], [844, 390], [960, 640], [1280, 960]];
+        sizes.forEach(([w, h]) => {
+            const lay = layoutLordChoice(w, h, []);
+            assert.isTrue(lay.fits, `fits ${w}x${h}`);
+            assert.isTrue(lay.panel.y + lay.panel.h <= h * 0.1, `下半部 ${w}x${h}`);
+            assert.isTrue(lay.font >= lay.buttons[0].h * 0.3 - 0.001, `字級 ${w}x${h}`);
+            assert.lengthEquals(2, lay.avatars, 'avatars');
+            lay.avatars.concat(lay.names, [lay.title]).forEach((r) => {
+                assert.isTrue(inside(r, w, h), `inside ${w}x${h}`);
+                lay.buttons.forEach((b) => assert.isFalse(rectsOverlap(b, r), `不蓋按鈕 ${w}x${h}`));
+            });
+        });
+    });
+
+    suite.test('真實吵架／和好規則結算後，來信頁兩人都收得到信', () => {
+        ['quarrel_after_jealous', 'reconcile_after_quarrel'].forEach((ruleId) => {
+            const kind = ruleId.indexOf('quarrel_after') === 0 ? 'quarrel' : 'reconcile';
+            const ev = new LifeHappeningLog().emit({ ...quarrelPlan().input, kind, extra: { rule: ruleId } });
+            const story = recordLifeStory(emptyLifeStory(), ev);
+            const threads = buildThreads(
+                { story: () => story, live: () => [], requests: () => [] },
+                { has: (k) => !!LIFE_STORY_LINES_ZH[k], line: (k) => LIFE_STORY_LINES_ZH[k] ?? '' },
+            );
+            assert.lengthEquals(2, threads, ruleId);
+            assert.isTrue(threads[0].bubbles.length > 0, ruleId);
+        });
+    });
+
+    suite.test('主公版台詞泡泡有字、吵架時收教學條', () => {
+        assert.contains(read(HOST), 'LIFE_STORY_LINES_ZH[key] ?? LIFE_LORD_LINES_ZH[key]');
+        assert.contains(read(SCENE), 'this.story?.isDrama()');
     });
 
     return suite;

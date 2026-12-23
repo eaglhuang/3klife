@@ -10,7 +10,7 @@
 import type { LifeHappeningOutcome } from '../../core/life/LifeHappening';
 import type { StoryPlan } from '../../core/life/LifeStoryPlanner';
 import type { Rect } from './LifeFindButtonLayout';
-import { unitOf } from './LifeFindButtonLayout';
+import { layoutFindButton, unitOf } from './LifeFindButtonLayout';
 
 export const LORD_CHOICES = ['stop', 'watch', 'fan'] as const;
 export type LordChoice = typeof LORD_CHOICES[number];
@@ -66,18 +66,25 @@ export function applyLordChoice(plan: StoryPlan, choice: LordChoice): StoryPlan 
     };
 }
 
-/** 主公插手版面：三顆按鈕 + 上方一行標題 */
+/** 主公插手版面：三顆按鈕、標題、左右兩位頭像與名字；放在畫面下半（底部按鈕列之上） */
 export interface LordChoiceLayout {
     panel: Rect;
     /** 順序同 LORD_CHOICES：stop、watch、fan */
     buttons: Rect[];
+    title: Rect;
+    avatars: Rect[];
+    names: Rect[];
+    /** 按鈕與標題字級：按鈕高的三成 */
+    font: number;
     fits: boolean;
 }
 
-const BTN_W = 104;
-const BTN_H = 96;
+const BTN_W = 108;
+const BTN_H = 84;
 const BTN_GAP = 8;
-const TITLE_H = 26;
+const TITLE_H = 32;
+const AV = 56;
+const NAME_H = 20;
 const PAD = 8;
 const MARGIN = 12;
 const STEP = 8;
@@ -92,33 +99,38 @@ function insideCanvas(r: Rect, w: number, h: number): boolean {
 
 export function layoutLordChoice(w: number, h: number, avoid: readonly Rect[] = []): LordChoiceLayout {
     const u0 = unitOf(w, h);
-    const natW = (3 * BTN_W + 2 * BTN_GAP + 2 * PAD);
-    // 太窄時整組等比縮小，保證左右不超出
+    const rowW = 3 * BTN_W + 2 * BTN_GAP;
+    const sideW = rowW + 2 * (AV + BTN_GAP) + 2 * PAD;
+    // 夠寬：頭像放按鈕左右；否則頭像放在按鈕上方兩側
+    const sides = w / u0 >= sideW + 2 * MARGIN;
+    const natW = sides ? sideW : rowW + 2 * PAD;
+    const headH = sides ? TITLE_H : AV + NAME_H;
     const k = Math.min(1, (w - 2 * MARGIN * u0) / (natW * u0));
     const u = u0 * k;
-    const bw = BTN_W * u;
-    const bh = BTN_H * u;
-    const gap = BTN_GAP * u;
-    const pad = PAD * u;
     const pw = natW * u;
-    const ph = TITLE_H * u + bh + 2 * pad;
-    const step = STEP * u;
+    const ph = (headH + BTN_H + 2 * PAD) * u;
     const left = -pw / 2;
     const top = h / 2 - MARGIN * u0;
-    for (let y = top - ph; y >= -h / 2 + MARGIN * u0; y -= step) {
-        const panel: Rect = { x: left, y, w: pw, h: ph };
-        if (!insideCanvas(panel, w, h)) continue;
-        let hit = false;
-        for (let i = 0; i < avoid.length; i++) {
-            if (overlaps(panel, avoid[i])) { hit = true; break; }
+    // 先從底部按鈕列之上往上找；放不下（矮畫面）再從最底找
+    const find = layoutFindButton(w, h);
+    const starts = [find.y + find.h + PAD * u, -h / 2 + MARGIN * u0];
+    for (let s = 0; s < starts.length; s++) {
+        for (let y = starts[s]; y + ph <= top; y += STEP * u) {
+            const panel: Rect = { x: left, y, w: pw, h: ph };
+            if (!insideCanvas(panel, w, h) || avoid.some((r) => overlaps(panel, r))) continue;
+            const bx = left + PAD * u + (sides ? (AV + BTN_GAP) * u : 0);
+            const by = y + PAD * u;
+            const buttons = [0, 1, 2].map((i): Rect => ({ x: bx + i * (BTN_W + BTN_GAP) * u, y: by, w: BTN_W * u, h: BTN_H * u }));
+            const avX = [left + PAD * u, left + pw - (PAD + AV) * u];
+            const nameY = sides ? by + (BTN_H - AV - NAME_H) / 2 * u : by + BTN_H * u;
+            const names = avX.map((x): Rect => ({ x, y: nameY, w: AV * u, h: NAME_H * u }));
+            const avatars = avX.map((x): Rect => ({ x, y: nameY + NAME_H * u, w: AV * u, h: AV * u }));
+            const title: Rect = sides
+                ? { x: bx, y: by + BTN_H * u, w: rowW * u, h: TITLE_H * u }
+                : { x: left + (PAD + AV) * u, y: by + (BTN_H + NAME_H) * u, w: pw - 2 * (PAD + AV) * u, h: TITLE_H * u };
+            return { panel, buttons, title, avatars, names, font: BTN_H * 0.3 * u, fits: true };
         }
-        if (hit) continue;
-        const buttons: Rect[] = [];
-        for (let i = 0; i < 3; i++) {
-            buttons.push({ x: left + pad + i * (bw + gap), y: y + pad, w: bw, h: bh });
-        }
-        return { panel, buttons, fits: true };
     }
-    const fallback: Rect = { x: left, y: -h / 2, w: pw, h: ph };
-    return { panel: fallback, buttons: [], fits: false };
+    const none: Rect = { x: left, y: -h / 2, w: pw, h: ph };
+    return { panel: none, buttons: [], title: none, avatars: [], names: [], font: 0, fits: false };
 }

@@ -71,7 +71,9 @@ export class LifeLettersPage extends LifePageBase {
         const cur = threads.find((t) => t.generalId === this.picked) ?? threads[0];
         if (!cur) {
             const c = lay.chat;
-            this.text('Empty', this.zh('life.letters.empty'), c.x, c.y, c.w, c.h, lay.font, C_SUB);
+            this.round('EmptyCard', c.x, c.y, c.w, c.h, C_PAPER);
+            this.drawMailbox(c.x + c.w / 2, c.y + c.h * 0.6, Math.min(c.w, c.h) * 0.45);
+            this.text('Empty', this.zh('life.letters.empty_mail'), c.x, c.y + c.h * 0.12, c.w, lay.font * 2.4, lay.font * 1.3, C_INK);
             return;
         }
         if (this.picked !== cur.generalId) {
@@ -86,6 +88,26 @@ export class LifeLettersPage extends LifePageBase {
         this.drawRail(lay.rail, lay.portrait, threads, lay.font);
         this.drawChat(lay.chat, cur, lay.font);
         this.drawActions(lay.actions, cur);
+    }
+
+    /** 信箱插圖（程式畫）：柱子、圓頂箱、投信口、旗子 */
+    private drawMailbox(cx: number, cy: number, s: number): void {
+        const n = newUiNode('Mailbox', this.content);
+        placeBox(n, cx, cy, s, s);
+        const g = n.addComponent(Graphics);
+        g.fillColor = C_EDGE;
+        g.rect(-s * 0.06, -s * 0.55, s * 0.12, s * 0.4);
+        g.fill();
+        g.fillColor = C_CARD;
+        g.roundRect(-s * 0.45, -s * 0.2, s * 0.9, s * 0.6, s * 0.25);
+        g.fill();
+        g.fillColor = C_PAPER;
+        g.rect(-s * 0.22, s * 0.14, s * 0.44, s * 0.06);
+        g.fill();
+        g.fillColor = C_DOT;
+        g.rect(s * 0.45, s * 0.05, s * 0.05, s * 0.5);
+        g.rect(s * 0.5, s * 0.37, s * 0.2, s * 0.18);
+        g.fill();
     }
 
     private drawRail(rail: Rect, portrait: boolean, threads: LifeChatThread[], font: number): void {

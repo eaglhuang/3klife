@@ -5,6 +5,10 @@
  */
 export const LIFE_LORD_LINES_ZH: Readonly<Record<string, string>> = {
     'life.lord.ask': '主公要插手嗎？',
+    'life.lord.title_pair': '{a} 和 {b} 吵起來了！',
+    'life.lord.affinity.up': '好感 +{n}',
+    'life.lord.affinity.down': '好感 -{n}',
+    'life.lord.affinity.same': '好感不變',
     'life.lord.choice.stop': '勸架',
     'life.lord.choice.watch': '看戲',
     'life.lord.choice.fan': '搧風點火',

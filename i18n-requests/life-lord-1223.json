@@ -84,6 +84,41 @@
       "screen": "life",
       "maxWidth": 18,
       "note": "主公插手吵架台詞（搧風點火版）。"
+    },
+    {
+      "key": "life.lord.title_pair",
+      "zhTW": "{a} 和 {b} 吵起來了！",
+      "screen": "life",
+      "maxWidth": 18,
+      "note": "三選一標題；{a}{b} 為武將名。"
+    },
+    {
+      "key": "life.lord.affinity.up",
+      "zhTW": "好感 +{n}",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "好感增加浮字。"
+    },
+    {
+      "key": "life.lord.affinity.down",
+      "zhTW": "好感 -{n}",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "好感減少浮字。"
+    },
+    {
+      "key": "life.lord.affinity.same",
+      "zhTW": "好感不變",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "好感不變浮字。"
+    },
+    {
+      "key": "life.letters.empty_mail",
+      "zhTW": "武將們還沒寫信來",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "來信頁沒有信時。"
     }
   ]
 }

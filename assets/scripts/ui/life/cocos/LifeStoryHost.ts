@@ -6,7 +6,7 @@
  * 事件只存記憶體；中途換時段、被抓、進劇情、離場都取消（不 emit、不扣好感、不留圖示與泡泡）。
  * 純邏輯在 ../LifeStoryFlow.ts；中文後備在 LifeStoryLinesZh.ts、LifeWhyFallbackZh.ts。
  */
-import { EventTouch, Graphics, Label, Node, UITransform } from 'cc';
+import { EventTouch, Graphics, Label, Node, resources, Sprite, SpriteFrame, Texture2D, UITransform } from 'cc';
 import { LifeHappeningLog } from '../../../core/life/LifeHappening';
 import type { LifeHappening, LifeHappeningInput, LifeHappeningWeight } from '../../../core/life/LifeHappening';
 import { LifeStoryDirector } from '../../../core/life/LifeStoryDirector';
@@ -18,13 +18,15 @@ import rulesJson from '../../../../resources/data/life-story-rules.json';
 import {
     buildStoryActors, buildStoryContext, carriedMemoriesOf, commitStory, emoteOfWhyIcon, StoryClock, StoryPerformance, storyRealId, whyVariant,
 } from '../LifeStoryFlow';
-import type { StoryCue } from '../LifeStoryFlow';
+import { pickPortraitPath } from '../LifeActorHead';
+import type { StoryCue, StoryTiming } from '../LifeStoryFlow';
 import { LIFE_STORY_LINES_ZH } from './LifeStoryLinesZh';
 import { LIFE_WHY_FALLBACK_ZH } from './LifeWhyFallbackZh';
 import { paintCityEmote } from './LifeCityEmoteArt';
 import { fitLabel, hexToColor, makeLabel, newUiNode, placeBox } from './LifeUiKit';
 import { applyLordChoice, LORD_CHOICE_SEC, LORD_CHOICES, layoutLordChoice, lordAskKey, lordEventOutcome, shouldAskLord } from '../LifeLordStepIn';
-import type { LordChoice } from '../LifeLordStepIn';
+import type { LordChoice, LordChoiceLayout } from '../LifeLordStepIn';
+import { layoutFindButton } from '../LifeFindButtonLayout';
 import type { Rect } from '../LifeFindButtonLayout';
 import { LIFE_LORD_LINES_ZH } from './LifeLordLinesZh';
 import type { StoryPlan } from '../../../core/life/LifeStoryPlanner';
@@ -81,7 +83,25 @@ export interface LifeStoryHostOpts {
     recordStory?(h: LifeHappening): void;
     /** 選填：吵架時主公可插手的版面（大街才給；回 null 就不問）。avoid 含找人鈕等，不可蓋住 */
     lordLayer?(): { node: Node; w: number; h: number; avoid: Rect[] } | null;
+    /** 選填：三選一上顯示的名字 */
+    nameOf?(lifeId: string): string;
+    /** 選填：吵架／和好時讓兩人走到一起面對面；begin 回兩人站定後的範圍（版面座標），不能演回 null */
+    stage?: {
+        begin(a: string, b: string): Rect | null;
+        react(lifeId: string, kind: 'shake' | 'hop'): void;
+        end(): void;
+    };
 }
+
+/** 兩人走到一起所需秒數（三選一在這之後才跳出來） */
+const GATHER_SEC = 1.4;
+/** 走到一起演的吵架／和好：台詞短一點，結尾留久讓結果看得到 */
+const STAGED_TIMING: Readonly<StoryTiming> = { iconSec: GATHER_SEC, walkMaxSec: 12, sayHoldSec: 1.3, replyHoldSec: 1.3, tailSec: 2.6 };
+/** 主公選完：已經站好，馬上回話 */
+const PICKED_TIMING: Readonly<StoryTiming> = { ...STAGED_TIMING, iconSec: 0.2 };
+const ANGER_NODE = 'LifeStoryAnger';
+const FLOAT_NODE = 'LifeStoryFloat';
+const LORD_ART: Readonly<Record<LordChoice, string>> = { stop: 'brawl_mediate', watch: 'brawl_watch', fan: 'brawl_instigate' };
 
 /** 等主公選擇中的一件吵架（演出還沒開始；排程器仍視為演出中） */
 interface LordPending {
@@ -90,7 +110,10 @@ interface LordPending {
     slotSeq: number;
     life: { actor: string; target: string | null };
     left: number;
-    node: Node;
+    /** 三選一畫面；兩人還在走過去時是 null */
+    node: Node | null;
+    gather: number;
+    dim: Node | null;
 }
 
 export interface StoryDebugView {
@@ -120,6 +143,9 @@ export class LifeStoryHost {
     private lordPending: LordPending | null = null;
     /** 這一件吵架主公選了什麼（只有問過才有值；commit 時記 lord_step_in） */
     private perfChoice: LordChoice | null = null;
+    /** 目前這件事兩人有走到一起演 */
+    private staged = false;
+    private floats: Node[] = [];
 
     public constructor(private readonly o: LifeStoryHostOpts) {
         this.rnd = o.rnd ?? Math.random;
@@ -136,6 +162,8 @@ export class LifeStoryHost {
         if (this.disposed) return;
         const watching = this.o.watching();
         this.clock.advance(dt, watching);
+        this.floats = this.floats.filter((n) => n.isValid);
+        this.floats.forEach((n) => n.setPosition(n.position.x, n.position.y + dt * this.o.headH() * 0.25, 0));
         const pend = this.lordPending;
         if (pend) { this.tickLord(pend, dt, watching); return; }
         const perf = this.perf;
@@ -185,7 +213,8 @@ export class LifeStoryHost {
         if (!a || !b) return false;
         const atSec = this.clock.atSec;
         const quarrel = kind === 'quarrel';
-        const ruleId = quarrel ? 'debug_quarrel' : 'reconcile_after_quarrel';
+        // 用真的規則 id，來信頁才找得到台詞
+        const ruleId = quarrel ? 'quarrel_after_jealous' : 'reconcile_after_quarrel';
         const plan: StoryPlan = {
             ruleId,
             input: {
@@ -237,13 +266,23 @@ export class LifeStoryHost {
     private adoptPlan(weight: LifeHappeningWeight, plan: StoryPlan, life: { actor: string; target: string | null }): boolean {
         const layer = this.o.lordLayer ? this.o.lordLayer() : null;
         const lay = layer && plan.input.kind === 'quarrel' ? layoutLordChoice(layer.w, layer.h, layer.avoid) : null;
+        const drama = plan.input.kind === 'quarrel' || plan.input.kind === 'reconcile';
+        const spot = drama && life.target && this.o.stage && this.o.watching() ? this.o.stage.begin(life.actor, life.target) : null;
+        this.staged = !!spot;
+        // 走到一起演就在原地講，不再各自走去別處
+        const played: StoryPlan = spot ? { ...plan, moveTo: null, targetMoveTo: null } : plan;
+        if (spot && plan.input.kind === 'quarrel') this.showAnger(life);
         if (layer && lay && this.o.watching()
             && shouldAskLord(this.lordAsked, plan.input.actorId, plan.input.targetId, this.o.season(), plan.input.kind, lay.fits)) {
             this.lordAsked[lordAskKey(plan.input.actorId, plan.input.targetId ?? '', this.o.season())] = true;
-            this.lordPending = { weight, plan, slotSeq: this.o.slotSeq(), life, left: LORD_CHOICE_SEC, node: this.buildLordPanel(layer.node, lay.panel, lay.buttons) };
+            this.lordPending = {
+                weight, plan: played, slotSeq: this.o.slotSeq(), life, left: LORD_CHOICE_SEC,
+                node: null, gather: spot ? GATHER_SEC : 0, dim: spot ? this.buildDim(layer.node, layer.w, layer.h, spot) : null,
+            };
+            if (!spot) this.lordPending.node = this.buildLordPanel(layer.node, lay, life);
             return true;
         }
-        this.perf = new StoryPerformance(weight, plan, this.o.slotSeq());
+        this.perf = new StoryPerformance(weight, played, this.o.slotSeq(), spot ? STAGED_TIMING : undefined);
         this.perfLife = life;
         this.perfReported = false;
         return true;
@@ -253,6 +292,15 @@ export class LifeStoryHost {
         if (p.slotSeq !== this.o.slotSeq() || this.o.interrupted([p.life.actor, p.life.target ?? ''])) { this.cancelLord(); return; }
         // 開著別的頁或小遊戲：不再等，當看戲照常演（演出本身會暫停）
         if (!watching) { this.resolveLord('watch'); return; }
+        if (!p.node) {
+            p.gather -= typeof dt === 'number' && dt > 0 ? dt : 0;
+            if (p.gather > 0) return;
+            const layer = this.o.lordLayer ? this.o.lordLayer() : null;
+            const lay = layer ? layoutLordChoice(layer.w, layer.h, layer.avoid) : null;
+            if (!layer || !lay || !lay.fits) { this.resolveLord('watch'); return; }
+            p.node = this.buildLordPanel(layer.node, lay, p.life);
+            return;
+        }
         p.left -= typeof dt === 'number' && dt > 0 ? Math.min(dt, 1) : 0;
         if (p.left <= 0) this.resolveLord('watch');
     }
@@ -262,10 +310,10 @@ export class LifeStoryHost {
         const p = this.lordPending;
         if (!p) return;
         this.lordPending = null;
-        if (p.node.isValid) p.node.destroy();
+        this.closeLordViews(p);
         this.perfChoice = choice;
         // TODO lordDeeds 呼叫點：主公插手的紀錄要接功績時，從這裡讀 choice（目前只在事件簿記 lord_step_in，不另存）
-        this.perf = new StoryPerformance(p.weight, applyLordChoice(p.plan, choice), this.o.slotSeq());
+        this.perf = new StoryPerformance(p.weight, applyLordChoice(p.plan, choice), this.o.slotSeq(), this.staged ? PICKED_TIMING : undefined);
         this.perfLife = p.life;
         this.perfReported = false;
     }
@@ -280,35 +328,65 @@ export class LifeStoryHost {
         const p = this.lordPending;
         if (!p) return;
         this.lordPending = null;
-        if (p.node.isValid) p.node.destroy();
+        this.closeLordViews(p);
+        this.clearStage(p.life);
         this.director.done(p.weight, null, this.clock.atSec);
     }
 
-    /** 三顆配圖大按鈕（程式畫的暫代圖示）；座標都在畫布中心原點下 */
-    private buildLordPanel(parent: Node, panel: Rect, buttons: Rect[]): Node {
+    private closeLordViews(p: LordPending): void {
+        if (p.node && p.node.isValid) p.node.destroy();
+        if (p.dim && p.dim.isValid) p.dim.destroy();
+    }
+
+    /** 兩人以外的畫面壓暗（不吃觸控） */
+    private buildDim(parent: Node, w: number, h: number, spot: Rect): Node {
+        const root = newUiNode('LifeStoryDim', parent);
+        const g = root.addComponent(Graphics);
+        g.fillColor = hexToColor('000000', 100);
+        const x0 = Math.max(-w / 2, spot.x);
+        const x1 = Math.min(w / 2, spot.x + spot.w);
+        const y0 = Math.max(-h / 2, spot.y);
+        const y1 = Math.min(h / 2, spot.y + spot.h);
+        g.rect(-w / 2, -h / 2, w, y0 + h / 2);
+        g.rect(-w / 2, y1, w, h / 2 - y1);
+        g.rect(-w / 2, y0, x0 + w / 2, y1 - y0);
+        g.rect(x1, y0, w / 2 - x1, y1 - y0);
+        g.fill();
+        return root;
+    }
+
+    /** 三顆配圖大按鈕（圖載不到時保留程式畫的暫代圖示）＋兩位當事人頭像與名字 */
+    private buildLordPanel(parent: Node, lay: LordChoiceLayout, life: { actor: string; target: string | null }): Node {
         const root = newUiNode('LifeLordChoice', parent);
-        const title = makeLabel(root, 'Title', FONT_SIZE, BUBBLE_TEXT);
-        title.string = this.lineLordText('life.lord.ask');
-        placeBox(title.node, panel.x, panel.y + panel.h - 26, panel.w, 26);
+        const nameOf = (id: string): string => (this.o.nameOf ? this.o.nameOf(id) : '');
+        const ids = [life.actor, life.target ?? ''];
+        const back = newUiNode('Back', root);
+        placeBox(back, lay.panel.x, lay.panel.y, lay.panel.w, lay.panel.h);
+        this.roundBox(back, lay.panel.w, lay.panel.h, 'FFF6E0');
+        const title = this.lineLordText('life.lord.title_pair').replace('{a}', nameOf(ids[0])).replace('{b}', nameOf(ids[1]));
+        this.label(root, 'Title', title, lay.title, Math.min(lay.font, lay.title.w / Math.max(1, Array.from(title).length) * 1.1));
+        lay.avatars.forEach((r, i) => {
+            const av = newUiNode(`Avatar_${i}`, root);
+            placeBox(av, r.x, r.y, r.w, r.h);
+            this.roundBox(av, r.w, r.h, 'E8D9BC');
+            const realId = this.o.actors().find((a) => a.lifeId === ids[i])?.realId ?? ids[i];
+            const path = pickPortraitPath(realId, (p) => resources.getInfoWithPath(p, Texture2D) !== null);
+            if (path) this.loadPicture(av, path, r.w / 2, r.h / 2, r.w * 0.92);
+            this.label(root, `Name_${i}`, nameOf(ids[i]), lay.names[i], lay.names[i].h * 0.85);
+        });
         const fills = ['F3D6C9', 'E6EEF5', 'F7E7B5'];
-        for (let i = 0; i < LORD_CHOICES.length && i < buttons.length; i++) {
+        for (let i = 0; i < LORD_CHOICES.length && i < lay.buttons.length; i++) {
             const choice = LORD_CHOICES[i];
-            const r = buttons[i];
+            const r = lay.buttons[i];
             const btn = newUiNode(`LifeLordBtn_${choice}`, root);
             placeBox(btn, r.x, r.y, r.w, r.h);
-            const g = btn.addComponent(Graphics);
-            g.fillColor = hexToColor(fills[i]);
-            g.strokeColor = BUBBLE_EDGE;
-            g.lineWidth = 2;
-            g.roundRect(0, 0, r.w, r.h, 12);
-            g.fill();
-            g.stroke();
-            paintLordIcon(g, choice, r.w / 2, r.h * 0.62, Math.min(r.w, r.h) * 0.2);
-            const lb = makeLabel(btn, 'Text', FONT_SIZE, BUBBLE_TEXT);
-            lb.string = this.lineLordText(`life.lord.choice.${choice}`);
-            placeBox(lb.node, 0, 0, r.w, r.h * 0.3);
-            lb.node.setPosition(r.w / 2, r.h * 0.15, 0);
-            fitLabel(lb, r.w, r.h * 0.3, 4);
+            this.roundBox(btn, r.w, r.h, fills[i]);
+            const textH = lay.font * 1.25;
+            const size = r.h - textH - 4;
+            const icon = newUiNode('Icon', btn);
+            paintLordIcon(icon.addComponent(Graphics), choice, r.w / 2, textH + size / 2, size * 0.4);
+            this.loadPicture(btn, `life/street/${LORD_ART[choice]}`, r.w / 2, textH + size / 2, size, icon);
+            this.label(btn, 'Text', this.lineLordText(`life.lord.choice.${choice}`), { x: 0, y: 0, w: r.w, h: textH }, lay.font);
             const stop = (e: EventTouch): void => { e.propagationStopped = true; };
             btn.on(Node.EventType.TOUCH_START, (e: EventTouch) => stop(e));
             btn.on(Node.EventType.TOUCH_END, (e: EventTouch) => { stop(e); this.resolveLord(choice); });
@@ -316,8 +394,108 @@ export class LifeStoryHost {
         return root;
     }
 
+    private roundBox(n: Node, w: number, h: number, hex: string): void {
+        const g = n.addComponent(Graphics);
+        g.fillColor = hexToColor(hex);
+        g.strokeColor = BUBBLE_EDGE;
+        g.lineWidth = 2;
+        g.roundRect(0, 0, w, h, 12);
+        g.fill();
+        g.stroke();
+    }
+
+    private label(parent: Node, name: string, text: string, r: Rect, font: number): void {
+        const lb = makeLabel(parent, name, Math.round(font), BUBBLE_TEXT);
+        lb.string = text;
+        lb.lineHeight = Math.round(font * 1.2);
+        fitLabel(lb, r.w, r.h);
+        lb.node.setPosition(r.x + r.w / 2, r.y + r.h / 2, 0);
+    }
+
+    /** 圖載到才蓋上（並收掉暫代圖示）；載不到什麼都不做 */
+    private loadPicture(parent: Node, path: string, cx: number, cy: number, size: number, placeholder?: Node): void {
+        resources.load(`${path}/texture`, Texture2D, (err, tex) => {
+            if (err || !tex || !parent.isValid) return;
+            const holder = newUiNode('Picture', parent);
+            const frame = new SpriteFrame();
+            frame.texture = tex;
+            const sp = holder.addComponent(Sprite);
+            sp.sizeMode = Sprite.SizeMode.CUSTOM;
+            sp.spriteFrame = frame;
+            const k = size / Math.max(tex.width, tex.height);
+            placeBox(holder, cx - tex.width * k / 2, cy - tex.height * k / 2, tex.width * k, tex.height * k);
+            if (placeholder && placeholder.isValid) placeholder.active = false;
+        });
+    }
+
     private lineLordText(key: string): string {
         return this.o.tr(key, LIFE_LORD_LINES_ZH[key] ?? '');
+    }
+
+    /** 台詞與浮字：跟大街按鈕、招牌同級的字 */
+    private bigFont(): number {
+        const layer = this.o.lordLayer ? this.o.lordLayer() : null;
+        return layer ? Math.max(FONT_SIZE, Math.round(layoutFindButton(layer.w, layer.h).h * 0.36)) : FONT_SIZE;
+    }
+
+    /** 兩人頭上的怒氣符號（程式畫） */
+    private showAnger(life: { actor: string; target: string | null }): void {
+        [life.actor, life.target ?? ''].forEach((id) => {
+            const root = this.rootOf(id);
+            if (!root) return;
+            const r = Math.max(12, this.o.headH() * 0.4);
+            const n = newUiNode(ANGER_NODE, root);
+            n.setPosition(r * 1.2, this.o.bodyH(id), 0);
+            const g = n.addComponent(Graphics);
+            g.strokeColor = hexToColor('D62828');
+            g.lineWidth = Math.max(3, r * 0.3);
+            [[1, 1], [-1, 1], [-1, -1], [1, -1]].forEach(([sx, sy]) => {
+                g.moveTo(sx * r, sy * r * 0.3);
+                g.lineTo(sx * r * 0.3, sy * r * 0.3);
+                g.lineTo(sx * r * 0.3, sy * r);
+            });
+            g.stroke();
+        });
+    }
+
+    /** 好感加減浮字 */
+    private floatAffinity(n: number): void {
+        const life = this.perfLife;
+        if (!life) return;
+        const key = n > 0 ? 'up' : n < 0 ? 'down' : 'same';
+        const text = this.lineLordText(`life.lord.affinity.${key}`).replace('{n}', String(Math.abs(n)));
+        const font = this.bigFont();
+        [life.actor, life.target ?? ''].forEach((id) => {
+            const root = this.rootOf(id);
+            if (!root) return;
+            const node = newUiNode(FLOAT_NODE, root);
+            node.setPosition(0, this.o.bodyH(id) * 0.4, 0);
+            const lb = makeLabel(node, 'Text', font, hexToColor(n > 0 ? '1E7B34' : n < 0 ? 'C0392B' : '6B5B45'));
+            lb.string = text;
+            lb.enableOutline = true;
+            lb.outlineColor = BUBBLE_FILL;
+            lb.outlineWidth = Math.max(2, Math.round(font * 0.12));
+            fitLabel(lb, font * 8, font * 1.4);
+            lb.node.setPosition(0, 0, 0);
+            this.floats.push(node);
+        });
+    }
+
+    /** 收掉走到一起的演出（怒氣、浮字），兩人回原位 */
+    private clearStage(life: { actor: string; target: string | null }): void {
+        [life.actor, life.target ?? ''].forEach((id) => {
+            this.removeChild(id, ANGER_NODE);
+            this.removeChild(id, FLOAT_NODE);
+        });
+        this.floats = [];
+        if (this.staged) this.o.stage?.end();
+        this.staged = false;
+    }
+
+    /** 正在演吵架或和好（教學條要先收起來） */
+    public isDrama(): boolean {
+        const k = this.lordPending ? this.lordPending.plan.input.kind : this.perf?.plan.input.kind;
+        return k === 'quarrel' || k === 'reconcile';
     }
 
     private moversArrived(perf: StoryPerformance): boolean {
@@ -341,11 +519,16 @@ export class LifeStoryHost {
             const cue = cues[i];
             if (cue === 'start') { this.clearIcon(); this.showIcon(life.actor, perf.plan); if (life.target) this.showIcon(life.target, perf.plan); }
             else if (cue === 'walk') { if (!this.startWalk(perf, life)) { this.cancelStory(); return; } }
-            else if (cue === 'say') { this.clearIcon(); this.say(life.actor, perf.plan.lineKeys.actor); }
-            else if (cue === 'reply') { if (life.target && perf.plan.lineKeys.target) this.say(life.target, perf.plan.lineKeys.target); }
+            else if (cue === 'say') { this.clearIcon(); this.say(life.actor, perf.plan.lineKeys.actor); this.react(life.actor, perf.plan); }
+            else if (cue === 'reply') { if (life.target && perf.plan.lineKeys.target) { this.say(life.target, perf.plan.lineKeys.target); this.react(life.target, perf.plan); } }
             else if (cue === 'commit') this.commit(perf);
             else if (cue === 'end') { this.clearVisuals(); this.perf = null; this.perfLife = null; this.perfChoice = null; }
         }
+    }
+
+    private react(lifeId: string, plan: StoryPlan): void {
+        if (!this.staged) return;
+        this.o.stage?.react(lifeId, plan.input.kind === 'quarrel' && plan.input.outcome === 'fail' ? 'shake' : 'hop');
     }
 
     private startWalk(perf: StoryPerformance, life: { actor: string; target: string | null }): boolean {
@@ -360,12 +543,15 @@ export class LifeStoryHost {
 
     private commit(perf: StoryPerformance): void {
         const plan = perf.plan;
+        const t = plan.input.targetId;
+        const before = t === null ? 0 : this.o.affinityOf(plan.input.actorId, t);
         const res = commitStory(plan, {
             emit: (input) => this.log.emit({ ...input, extra: { ...(input.extra ?? {}), rule: plan.ruleId } }),
             applyFriendship: (id, a, b) => this.o.applyFriendship(id, a, b),
             addMood: (real, d) => { const life = this.realToLife[real]; if (life) this.o.addMood(life, d); },
         });
         this.perfReported = true;
+        if (this.staged && t !== null) this.floatAffinity(Math.round(this.o.affinityOf(plan.input.actorId, t) - before));
         this.director.done(perf.weight, res.event ?? { actorId: plan.input.actorId, targetId: plan.input.targetId }, this.clock.atSec);
         // 結算後只記一次；好感、心情已在 commitStory 套完，record 本身不再動它們
         if (res.event) this.record(res.event);
@@ -495,7 +681,7 @@ export class LifeStoryHost {
     }
 
     private lineText(key: string): string {
-        return this.o.tr(key, LIFE_STORY_LINES_ZH[key] ?? '');
+        return this.o.tr(key, LIFE_STORY_LINES_ZH[key] ?? LIFE_LORD_LINES_ZH[key] ?? '');
     }
 
     private say(lifeId: string, key: string): void {
@@ -507,20 +693,32 @@ export class LifeStoryHost {
         const root = this.rootOf(lifeId);
         if (!root || !text) return;
         this.removeChild(lifeId, BUBBLE_NODE);
-        const w = Math.min(MAX_W, Math.max(MIN_W, Array.from(text).length * FONT_SIZE + PAD_X * 2));
+        const font = this.bigFont();
+        const len = Array.from(text).length;
+        const perLine = Math.max(1, Math.min(len, 9));
+        const w = Math.max(MIN_W, perLine * font + PAD_X * 2);
+        const boxH = Math.ceil(len / perLine) * font * 1.3 + font * 0.5;
+        // 兩人靠很近：後回話的在下面，先說的往上讓
+        const life = this.perfLife;
+        const other = life ? (life.actor === lifeId ? life.target : life.actor) : null;
+        const prev = other ? this.rootOf(other)?.getChildByName(BUBBLE_NODE) : null;
+        if (prev && prev.isValid) prev.setPosition(prev.position.x, prev.position.y + boxH + 6, 0);
         const box = newUiNode(BUBBLE_NODE, root);
         box.setPosition(-w / 2, this.o.bodyH(lifeId) + 4, 0);
-        box.getComponent(UITransform)?.setContentSize(w, BOX_H);
+        box.getComponent(UITransform)?.setContentSize(w, boxH);
         const g = box.addComponent(Graphics);
         g.fillColor = BUBBLE_FILL;
         g.strokeColor = BUBBLE_EDGE;
         g.lineWidth = 2;
-        g.roundRect(0, 0, w, BOX_H, 10);
+        g.roundRect(0, 0, w, boxH, 10);
         g.fill();
         g.stroke();
-        const lb: Label = makeLabel(box, 'Text', FONT_SIZE, BUBBLE_TEXT);
+        const lb: Label = makeLabel(box, 'Text', font, BUBBLE_TEXT);
+        lb.lineHeight = Math.round(font * 1.3);
         lb.string = text;
-        fitLabel(lb, w, BOX_H, PAD_X);
+        fitLabel(lb, w, boxH, PAD_X);
+        lb.enableWrapText = true;
+        lb.node.setPosition(w / 2, boxH / 2, 0);
     }
 
     private clearVisuals(): void {
@@ -533,6 +731,7 @@ export class LifeStoryHost {
             this.removeChild(id, ICON_NODE);
             this.removeChild(id, BUBBLE_NODE);
         }
+        this.clearStage(life);
     }
 
     // ───────────────────────────── 對外查詢 ─────────────────────────────

@@ -10,4 +10,5 @@ export const LIFE_LETTERS_ZH: Readonly<Record<string, string>> = {
     'life.letters.this_season': '本季',
     'life.letters.ago': '{0} 季前',
     'life.letters.empty': '還沒有消息',
+    'life.letters.empty_mail': '武將們還沒寫信來',
 };
