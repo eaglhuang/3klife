@@ -37,7 +37,8 @@ export interface ClaimTables {
 
 /** 領取紀錄：fixed 的 sourceCode 就是 A 表的獎勵ID；random 另帶隨機ID */
 export type ClaimRecord =
-    | { readonly kind: 'fixed'; readonly sourceCode: string; readonly claimIndex: number; readonly tableVer: number }
+    /** rewardId 省略時＝sourceCode（舊寫法）；兩層紀錄的 sourceCode 是「系統類型|來源ID」，rewardId 另帶 */
+    | { readonly kind: 'fixed'; readonly sourceCode: string; readonly claimIndex: number; readonly tableVer: number; readonly rewardId?: string }
     | { readonly kind: 'random'; readonly sourceCode: string; readonly claimIndex: number; readonly tableVer: number; readonly randomId: string };
 
 /** 抽取雜湊的版本前綴；改抽取方式要換前綴（舊紀錄才能用舊方式重算） */
@@ -65,7 +66,8 @@ export function pickRandomRow(
 }
 
 function claimKey(c: ClaimRecord): string {
-    return `${c.kind}|${c.sourceCode}|${c.claimIndex}`;
+    const ref = c.kind === 'fixed' ? (c.rewardId ?? c.sourceCode) : c.randomId;
+    return `${c.kind}|${c.sourceCode}|${ref}|${c.claimIndex}`;
 }
 
 /** 去掉重複送的同一筆（保留第一筆） */
@@ -92,7 +94,8 @@ export function fixedLedgerTotal(itemId: string, claims: readonly ClaimRecord[],
         if (c.kind !== 'fixed') continue;
         const t = tables[c.tableVer];
         if (!t) continue;
-        for (const row of t.fixed) if (row.rewardId === c.sourceCode && row.itemId === itemId) total += validCount(row.count);
+        const rewardId = c.rewardId ?? c.sourceCode;
+        for (const row of t.fixed) if (row.rewardId === rewardId && row.itemId === itemId) total += validCount(row.count);
     }
     return total;
 }
