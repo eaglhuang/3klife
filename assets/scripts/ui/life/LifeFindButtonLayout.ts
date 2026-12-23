@@ -76,3 +76,35 @@ export function layoutFindButton(w: number, h: number, avoid: readonly Rect[] = 
     }
     return { x: right, y: bottom, w: size.w, h: size.h, fits: false, portrait: size.portrait };
 }
+
+export interface BottomRowLayout {
+    /** 找人鈕（固定右下角，不因其他鈕而移動） */
+    find: FindButtonBox;
+    /** 其他底部鈕，由找人鈕往左排（最靠近找人鈕的在第一個） */
+    others: Rect[];
+}
+
+/**
+ * 底部一列：找人鈕固定在右下角，其他鈕（rels＝各鈕寬度佔畫面寬的比例）在它左邊由右往左排，
+ * 高度與 y 跟找人鈕相同。鈕太多、放不下時等比例縮窄，不會超出左緣，也不與找人鈕重疊。
+ */
+export function layoutBottomRow(w: number, h: number, rels: readonly number[]): BottomRowLayout {
+    const find = layoutFindButton(w, h, []);
+    const u = unitOf(w, h);
+    const gap = GAP * u;
+    const left = -w / 2 + MARGIN * u;
+    const avail = find.x - gap - left;
+    let sumRel = 0;
+    for (let i = 0; i < rels.length; i++) sumRel += rels[i];
+    const room = avail - rels.length * gap;
+    const scale = sumRel > 0 && room > 0 ? Math.min(1, room / (sumRel * w)) : 0;
+    const others: Rect[] = [];
+    let right = find.x - gap;
+    for (let i = 0; i < rels.length; i++) {
+        const bw = rels[i] * w * scale;
+        const x = right - bw;
+        others.push({ x, y: find.y, w: bw, h: find.h });
+        right = x - gap;
+    }
+    return { find, others };
+}

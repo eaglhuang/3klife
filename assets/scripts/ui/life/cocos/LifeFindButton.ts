@@ -18,7 +18,11 @@ export interface LifeFindButtonOptions {
 }
 
 export interface LifeFindButtonHandle {
+    /** 按鈕節點（場景用來排層級、算避讓矩形） */
+    readonly node: Node;
     setVisible(visible: boolean): void;
+    /** 移到同層最上面（蓋在開著的頁面上） */
+    toFront(): void;
     relayout(w: number, h: number, avoid?: Rect[]): void;
     destroy(): void;
 }
@@ -55,6 +59,12 @@ export class LifeFindButton {
         relayout(w, h);
 
         return {
+            node,
+            toFront(): void {
+                if (!node.isValid || !node.parent) return;
+                const last = node.parent.children.length - 1;
+                if (node.getSiblingIndex() !== last) node.setSiblingIndex(last);
+            },
             setVisible(v: boolean): void {
                 visible = v;
                 relayout(w, h);

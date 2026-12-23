@@ -98,6 +98,11 @@ export class LifeCityMapPanel extends Component {
         return panel;
     }
 
+    /** 關閉（與右上「關閉」鈕同一段邏輯：拆節點並通知外面） */
+    public close(): void {
+        this.onClose();
+    }
+
     public init(t: Translate, host: CityMapHost, w: number, h: number, onClose: () => void): void {
         this.t = t;
         this.host = host;

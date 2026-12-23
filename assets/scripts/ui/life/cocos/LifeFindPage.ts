@@ -23,7 +23,8 @@ export interface FindHost {
     /** 依搜尋字回傳每個人「看得到的內容」；空字串＝全部 */
     search: (query: string) => FindResultView[];
     realIdOf: (id: string) => string;
-    go: (sceneId: string) => void;
+    /** 過去找人：帶去此人所在的場景（generalId 為生活層 id，給鏡頭對焦用） */
+    go: (sceneId: string, generalId: string) => void;
     /** 去茶館打聽一個人；沒有接存檔（開發原型）就不給鈕 */
     inquire?: (generalId: string) => void;
     onClose: () => void;
@@ -150,7 +151,7 @@ export class LifeFindPage extends LifePageBase {
         }
         if (!jump) return;
         const go = cur.level === 1 ? this.tr('life.find.page.go_area', '去這區看看') : this.tr('life.find.page.go', '過去找人');
-        this.button('Go', go, x + cw - bw - gap, y + ch * 0.12, bw, ch * 0.76, true, () => { this.close(); this.host.go(jump.sceneId); });
+        this.button('Go', go, x + cw - bw - gap, y + ch * 0.12, bw, ch * 0.76, true, () => { this.close(); this.host.go(jump.sceneId, cur.generalId); });
     }
 
     private renderAll(): void {

@@ -18,4 +18,7 @@ export const LIFE_WHEREABOUTS_ZH: Readonly<Record<string, string>> = {
     'life.where.back_unknown': '回來時間未定',
     'life.where.itin': '今日：{0}',
     'life.where.itin_sep': '、',
+    'life.find.visit.none': '找不到他的行蹤。',
+    'life.find.visit.away': '他現在不在街上，去不了。',
+    'life.find.visit.failed': '那裡現在去不了。',
 };

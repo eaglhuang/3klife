@@ -98,7 +98,14 @@ import { SceneRegistry } from '../SceneRegistry';
 import { SceneSwitchService } from '../SceneSwitchService';
 import type { SceneSwitchResult } from '../SceneSwitchService';
 import { FindPersonResolver } from '../FindPersonResolver';
-import { buildFindRoster } from '../FindPersonFacts';
+import { buildAwayFindRoster, buildFindRoster } from '../FindPersonFacts';
+import { LifeFindButton } from './LifeFindButton';
+import type { LifeFindButtonHandle } from './LifeFindButton';
+import { layoutBottomRow, type Rect as FindRect } from '../LifeFindButtonLayout';
+import { FIND_BUTTON_SHOW_PAGES, findButtonVisible, findPagesToClose, planVisit } from '../LifeFindButtonPages';
+import { LIFE_WHEREABOUTS_ZH } from './LifeWhereaboutsZh';
+import { dayItinerary } from '../../../core/life/LifeWhereabouts';
+import { LifeListingBoardPanel } from './LifeListingBoardPanel';
 import type { FindPersonFacts } from '../FindPersonFacts';
 import type { FindPersonEntry } from '../FindPersonResolver';
 import { infoPanelLayout } from '../LifeLayoutMetrics';
@@ -282,6 +289,8 @@ const WEDDING_GUEST_QHEADS = ['guest_older_man', 'guest_older_woman', 'guest_you
 function cfgVenueIds(cfg: { venues: string[] }): string[] { return cfg.venues; }
 const SLOT_COUNT = 7;
 /** 街上店家小面板／練習無人提示面板的節點名 */
+/** 找人鈕要避開的頁面按鈕節點名（關閉、返回、主要操作鈕；面板本體不算） */
+const FIND_AVOID_BUTTON_NAMES: readonly string[] = ['Close', 'Back', 'EmptyBack', 'Confirm', 'Sell', 'Give', 'SellOne', 'SellAll', 'Buy', 'Enter', 'Here', 'Go', 'GuideBtn', 'PracticeBtn', 'Btn'];
 const SHOP_PANEL = 'LifeShopPanel';
 /** 錢莊兌換失敗原因的備用文字（i18n 缺鍵時用） */
 const BANK_EXCHANGE_REASON_ZH: Record<string, string> = {
@@ -558,8 +567,14 @@ export class LifeProtoScene extends Component {
     private weddingGuest: UxPage | null = null;
     private streetEncounter: LifeStreetEncounter | null = null;
     private giftPanel: GiftPickPanel | null = null;
-    private btnFind: Node | null = null;
-    private btnFindLabel: Label | null = null;
+    /** 共用找人鈕（大街與店內；由 refreshFindButton 依開著的頁面決定顯示） */
+    private findBtn: LifeFindButtonHandle | null = null;
+    private findShown = false;
+    /** 疊層頁面的關閉方法（節點名 → close），「帶我去」時照這裡關，不直接 destroy */
+    private pageClosers: Record<string, () => void> = {};
+    /** 目前找人鈕避讓的矩形（疊著要放的頁面時，頁面按鈕的位置） */
+    private findAvoid: FindRect[] = [];
+    private findAvoidKey = '';
     private statsLabel!: Label;
     private statsAcc = 0;
     private sortAcc = 0;
@@ -676,7 +691,7 @@ export class LifeProtoScene extends Component {
             registry: this.registry,
             service: this.service,
             resolver: new FindPersonResolver(this.registry),
-            roster: () => this.findRoster(),
+            roster: () => this.findRoster(false),
             t: (k) => this.t(k),
             intel: () => this.opts.find?.intel() ?? cfg.intel,
             onBackToLobby: () => this.onExit(),
@@ -691,7 +706,8 @@ export class LifeProtoScene extends Component {
             onSwitched: (r) => this.onSwitched(r),
             onOpenChange: (open) => {
                 // 抽屜開著時底部按鈕會蓋住分頁與清單，先收起
-                for (const b of [this.btnBack, this.btnWorks, this.btnFind, this.btnCityMap]) if (b) b.active = sceneLobbyBackVisible(open);
+                for (const b of [this.btnBack, this.btnWorks, this.btnCityMap]) if (b) b.active = sceneLobbyBackVisible(open);
+                this.refreshFindButton();
             },
         });
         this.buildDebugBar();
@@ -1293,14 +1309,15 @@ export class LifeProtoScene extends Component {
         }
     }
 
-    private findRoster(): FindPersonEntry[] {
+    /** 找人名單；withItinerary 時每人附本日行程（開找人頁時算一次，搜尋不重算）；不在街上的家臣接在後面 */
+    private findRoster(withItinerary = true): FindPersonEntry[] {
         const snap = this.snapshot;
         // 下一時段的落點用同一套作息引擎先算一次（不動目前的快照）
         const next = snap && buildSnapshot({
             data: this.lifeData, quarter: this.quarter, slotSeq: this.slotSeq + 1, states: this.states, previous: snap,
         });
         const symbolOf = (act: string): string => symbolJson.activities[act as keyof typeof symbolJson.activities]?.symbol ?? 'S50';
-        return buildFindRoster(this.actors.map((a) => ({
+        const roster = buildFindRoster(this.actors.map((a) => ({
             id: a.id,
             name: this.nameOf(a.id),
             faction: this.lifeData.roster.generals.find((g) => g.id === a.id)?.faction
@@ -1309,6 +1326,16 @@ export class LifeProtoScene extends Component {
             activityId: symbolOf(activityOf(this.cfg, a.sceneId, slotOfSeq(this.slotSeq))),
             nextSceneId: next?.choices[a.id]?.sceneId,
         })), this.opts.find);
+        if (withItinerary) {
+            roster.forEach((e) => {
+                e.itinerary = dayItinerary({
+                    data: this.lifeData, quarter: this.quarter, states: this.states, personId: e.generalId,
+                    currentSlotSeq: this.slotSeq, currentSceneId: e.sceneId || null,
+                });
+            });
+        }
+        const roster2 = this.opts.roster;
+        return roster.concat(buildAwayFindRoster(roster2?.awayIds ?? [], roster2?.names ?? {}, roster2?.awayFaction ?? {}, this.opts.find));
     }
 
     // ───────────────────────────── 首訪任務（大廳「出去逛逛」入口） ─────────────────────────────
@@ -1326,28 +1353,22 @@ export class LifeProtoScene extends Component {
         return this.opts.roster?.candidates.find((c) => c.id === id);
     }
 
-    /** 玩家畫面底部三顆：由右往左 打開城市地圖（主鈕）、找人、我的作品 */
+    /** 玩家畫面底部：找人鈕固定右下角；城市地圖、我的作品由它往左排（同一列、同高） */
     private layoutPlayerButtons(w: number, h: number): void {
-        const p = isPortrait(w, h); // 直式：按鈕加寬、高度以寬度換算，避免拉成瘦高
-        const bh = uiUnitH(w, h) * 0.11;
-        const gap = w * 0.013;
-        const y = -h / 2 + h * 0.03;
-        let right = w / 2 - w * 0.015;
-        const row: [Node | null, Label | null, number][] = [
-            [this.btnCityMap, this.btnCityMapLabel, p ? 0.36 : 0.17],
-            [this.btnFind, this.btnFindLabel, p ? 0.27 : 0.1],
-            [this.btnWorks, this.btnWorksLabel, p ? 0.3 : 0.105],
-        ];
-        for (const [btn, label, rel] of row) {
-            if (!btn || !label) continue;
-            const bw = w * rel;
-            right -= bw;
-            placeBox(btn, right, y, bw, bh);
-            label.fontSize = Math.round(bh * 0.33);
-            label.lineHeight = Math.round(bh * 0.4);
-            fitLabel(label, bw, bh, 6);
-            right -= gap;
-        }
+        const p = isPortrait(w, h); // 直式：按鈕加寬，高度跟找人鈕一致
+        const row = layoutBottomRow(w, h, [p ? 0.36 : 0.17, p ? 0.3 : 0.105]);
+        this.findBtn?.relayout(w, h, this.findAvoid);
+        const pairs: [Node | null, Label | null][] = [[this.btnCityMap, this.btnCityMapLabel], [this.btnWorks, this.btnWorksLabel]];
+        pairs.forEach((pair, i) => {
+            const btn = pair[0];
+            const label = pair[1];
+            const r = row.others[i];
+            if (!btn || !label || !r) return;
+            placeBox(btn, r.x, r.y, r.w, r.h);
+            label.fontSize = Math.round(r.h * 0.33);
+            label.lineHeight = Math.round(r.h * 0.4);
+            fitLabel(label, r.w, r.h, 6);
+        });
     }
 
     /** 府庫條貼在時段徽章正下方（同一份版面解析，不會蓋到徽章） */
@@ -1370,19 +1391,130 @@ export class LifeProtoScene extends Component {
     private openFind(): void {
         if (this.node.getChildByName('LifeFindPage')) return;
         const resolver = new FindPersonResolver(this.registry);
+        // 行程只在開頁時算一次；搜尋每打一字都用這一份
+        const roster = this.findRoster(true);
         LifeFindPage.open(this.node, this.w, this.h, {
             t: this.t,
-            search: (q) => resolver.search(this.findRoster(), q, this.opts.find?.intel() ?? this.cfg.intel, (k) => this.t(k)),
+            search: (q) => resolver.search(roster, q, this.opts.find?.intel() ?? this.cfg.intel, (k) => this.t(k)),
             realIdOf: (id) => this.realIdOfActor(id),
             inquire: this.opts.find ? (id) => this.opts.find!.inquire(id) : undefined,
-            go: (sceneId) => this.onVenueTap(sceneId),
+            go: (_sceneId, lifeId) => { this.visitLife(lifeId); },
             onClose: () => undefined,
+        });
+        this.refreshFindButton();
+    }
+
+    /** 找人「帶我去」與之後信箱共用：正式武將 id（如 zhang-fei）→ 找出他目前場所並切過去；回傳是否成功 */
+    public visitGeneral(generalId: string): boolean {
+        return this.visitLife(this.lifeIdOf(generalId));
+    }
+
+    private lifeIdOf(generalId: string): string {
+        const map = this.opts.roster?.realIdOf ?? {};
+        const hit = Object.keys(map).find((k) => map[k] === generalId);
+        return hit ?? generalId.replace(/-/g, '_');
+    }
+
+    private findHint(key: string): void {
+        this.showHintLine(this.tOrZh(key, LIFE_WHEREABOUTS_ZH[key] ?? key));
+    }
+
+    private visitLife(lifeId: string): boolean {
+        const plan = planVisit(lifeId, this.actors.map((x) => ({ id: x.id, sceneId: x.sceneId })),
+            (id) => this.venueChoiceOf(id, this.snapshot), this.opts.roster?.awayIds ?? []);
+        if (plan.kind === 'away') { this.findHint('life.find.visit.away'); return false; }
+        if (plan.kind === 'none') { this.findHint('life.find.visit.none'); return false; }
+        const sceneId = plan.sceneId;
+        if (this.venueClosedNow(sceneId)) { this.showClosedLine(); return false; }
+        // 切過去前先關掉下面疊著的頁面（找人頁自己已關）
+        this.closeFindStack();
+        this.closeTalk();
+        const r = this.service.switchTo(sceneId, { slot: slotOfSeq(this.slotSeq) - 1, focus: 'actor', focusGeneralId: lifeId });
+        if (!r.ok) { this.findHint('life.find.visit.failed'); return false; }
+        this.onSwitched(r);
+        this.panel.refresh();
+        if (ENCOUNTER_SCENES.has(sceneId)) this.openEncounter(sceneId);
+        this.refreshFindButton();
+        return true;
+    }
+
+    /** 關掉疊著、找人鈕會蓋住的頁面：只走各頁自己的 close（沒登記關閉方法的頁面不動） */
+    private closeFindStack(): void {
+        const names = findPagesToClose(this.openPageNames());
+        names.forEach((n) => {
+            const close = this.pageClosers[n];
+            delete this.pageClosers[n];
+            if (close) close();
+        });
+    }
+
+    private openPageNames(): string[] {
+        return this.node.children.filter((c) => c.active).map((c) => c.name);
+    }
+
+    /** 找人鈕是否被進行中的流程擋住（結親、奇遇、首訪護送、跳過確認、抓人） */
+    private findBlocked(): boolean {
+        const visit = this.opts.visit;
+        return !!this.marriagePage || !!this.weddingGuest || !!this.streetChat || !!this.streetEncounter?.busy
+            || !!this.escortActor || (!!visit && (visit.phase === 'escort' || visit.phase === 'searching'))
+            || this.slotSkipConfirmOpen() || this.grab.phase !== 'idle' || !!this.grabbedActor;
+    }
+
+    /** 每幀依目前開著的頁面決定找人鈕顯示；顯示時移到最上層（蓋在要放的頁面上） */
+    private refreshFindButton(): void {
+        const btn = this.findBtn;
+        if (!btn || !this.built) return;
+        const shown = findButtonVisible({
+            street: !!this.opts.visit,
+            blocked: this.findBlocked(),
+            drawerOpen: this.panelCtrl.getView().open,
+            openNames: this.openPageNames(),
+        });
+        if (shown !== this.findShown) {
+            this.findShown = shown;
+            btn.setVisible(shown);
+        }
+        if (shown) {
+            btn.toFront();
+            const avoid: FindRect[] = [];
+            this.openPageNames().forEach((n) => {
+                const page = this.node.getChildByName(n);
+                if (page && FIND_BUTTON_SHOW_PAGES.indexOf(n) >= 0) this.collectButtonRects(page, avoid);
+            });
+            const key = JSON.stringify(avoid);
+            if (key !== this.findAvoidKey) {
+                this.findAvoidKey = key;
+                this.findAvoid = avoid;
+                btn.relayout(this.w, this.h, avoid);
+            }
+        }
+    }
+
+    /** 收集節點底下（含子節點）名為頁面按鈕的矩形，換算成場景座標（中心為原點，x、y 為左下角） */
+    private collectButtonRects(node: Node, out: FindRect[]): void {
+        node.children.forEach((c) => {
+            if (!c.active) return;
+            const ut = c.getComponent(UITransform);
+            if (ut && FIND_AVOID_BUTTON_NAMES.indexOf(c.name) >= 0) {
+                // 沿父節點累加位移到場景根（與 passerbyAvoidRects 同一套座標）
+                let ox = 0;
+                let oy = 0;
+                let p: Node | null = c;
+                while (p && p !== this.node) {
+                    ox += p.position.x;
+                    oy += p.position.y;
+                    p = p.parent;
+                }
+                const cs = ut.contentSize;
+                out.push({ x: ox - cs.width * ut.anchorX, y: oy - cs.height * ut.anchorY, w: cs.width, h: cs.height });
+            }
+            this.collectButtonRects(c, out);
         });
     }
 
     private openWorks(): void {
         if (this.node.getChildByName('LifeWorksPanel')) return;
-        LifeWorksPanel.open(this.node, this.w, this.h, {
+        const panel = LifeWorksPanel.open(this.node, this.w, this.h, {
             t: this.t,
             nameOf: (id) => services().session.roster.find((g) => g.id === id)?.name ?? this.nameOf(id),
             people: () => this.actors.map((a) => ({ id: this.realIdOfActor(a.id), name: this.nameOf(a.id) })),
@@ -1390,6 +1522,7 @@ export class LifeProtoScene extends Component {
             onSell: () => this.openMarketSell(),
             onClose: () => undefined,
         });
+        this.pageClosers['LifeWorksPanel'] = () => panel.close();
     }
 
     /** 「我的作品」入口：開作品清單與同步按鈕（LifeWorksPanel） */
@@ -1412,7 +1545,7 @@ export class LifeProtoScene extends Component {
         label.string = key && key !== 'life.citymap.title' ? key : '城市地圖';
         btn.on(Node.EventType.TOUCH_END, () => {
             if (this.node.getChildByName('LifeCityMapPanel')) return;
-            LifeCityMapPanel.open(this.node, this.t, {
+            const map = LifeCityMapPanel.open(this.node, this.t, {
                 canEnter: (id) => !!this.registry.getScene(id),
                 // 進景點只換場景，不自動彈視窗；讓玩家先看到畫面，點熱區才開技能面板
                 onEnter: (id) => { this.enterScene(id); },
@@ -1421,6 +1554,7 @@ export class LifeProtoScene extends Component {
                     return `${this.t('UI_SHOP_TAB_GOLD')} ${session.treasuryGold ?? session.gachaWalletSave?.gold ?? 0}\n${this.t('ui.resource.silver')} ${session.silverLedger.silverBalance()}`;
                 },
             }, () => undefined);
+            this.pageClosers['LifeCityMapPanel'] = () => map.close();
         });
         this.btnCityMap = btn;
         this.btnCityMapLabel = label;
@@ -1434,14 +1568,10 @@ export class LifeProtoScene extends Component {
             if (this.practiceSceneId === STREET_SCENE_ID) this.onExit();
             else this.enterScene(STREET_SCENE_ID);
         });
-        const find = makeBox(this.node, 'LifeFindEntry', new Color(78, 54, 38, 245));
-        const findLabel = makeLabel(find, 'Text', 26, new Color(255, 240, 210, 255));
-        findLabel.string = this.t('life.panel.tab.find');
-        find.on(Node.EventType.TOUCH_END, () => this.openFind());
-        this.btnFind = find;
-        this.btnFindLabel = findLabel;
+        this.findBtn = LifeFindButton.mount(this.node, this.w, this.h, { t: this.t, onTap: () => this.openFind() });
         this.hud = new StreetFirstVisitHud(this.node, this.opts.visit, this.t);
         this.relayout();
+        this.refreshFindButton();
         // 淡入蓋板留在最上面
         this.fadeBox.setSiblingIndex(this.node.children.length - 1);
     }
@@ -2329,7 +2459,7 @@ export class LifeProtoScene extends Component {
         }
         out.push(...(this.signs?.signRects() ?? []));
         // 這些掛在畫面上、不跟著街滑動，換算成街的座標
-        for (const n of [this.btnCityMap, this.btnFind, this.btnWorks, this.sceneLineBg, this.swipeHintBg]) {
+        for (const n of [this.btnCityMap, this.findBtn?.node ?? null, this.btnWorks, this.sceneLineBg, this.swipeHintBg]) {
             if (!n?.active) continue;
             const s = n.getComponent(UITransform)!.contentSize;
             out.push({ x: n.position.x - this.panX, y: n.position.y, w: s.width, h: s.height });
@@ -2665,6 +2795,8 @@ export class LifeProtoScene extends Component {
         });
         page.show();
         page.render();
+        // 關閉＝與故事頁「離開」同一段邏輯
+        this.pageClosers['FigureStory'] = () => { page.hide(); page.node.destroy(); };
     }
 
     /** 進場景：場景內有武將且其生活技能夠等級時，顯示該技能的場景台詞；否則不顯示。 */
@@ -2924,6 +3056,7 @@ export class LifeProtoScene extends Component {
         const svc = services();
         const port = this.groceryWalletPort();
         const close = (): void => { this.node.getChildByName('GroceryShopPanel')?.destroy(); };
+        this.pageClosers['GroceryShopPanel'] = close;
         const controller = new GroceryShopController({
             cfg: parseGroceryShopConfig(groceryShopJson),
             seasonCfg: parseSeasonalPriceConfig(seasonalPriceJson),
@@ -3380,7 +3513,9 @@ export class LifeProtoScene extends Component {
         const root = newUiNode(STABLE_PANEL, this.node);
         root.getComponent(UITransform)!.setContentSize(this.w, this.h);
         root.setPosition(-this.w / 2, -this.h / 2, 0); // 場景根節點原點在中心，面板自己以左下為原點
-        root.addComponent(LifeStablePanel).open({ t: this.t, onClose: () => { if (root.isValid) root.destroy(); }, stable: services().session.stable });
+        const stable = root.addComponent(LifeStablePanel);
+        stable.open({ t: this.t, onClose: () => { if (root.isValid) root.destroy(); }, stable: services().session.stable });
+        this.pageClosers[STABLE_PANEL] = () => stable.close();
     }
 
     /** 雜貨鋪收購面板：節點現建，行情與銀兩由面板讀權威端 */
@@ -3391,6 +3526,7 @@ export class LifeProtoScene extends Component {
         const panel = root.addComponent(LifeMarketSellPanel);
         // 庫房沒成品時，空狀態的「去看生活技能」：面板先關閉，再開生活技能練習選項頁（PROG-2-11030 接線）
         panel.open({ t: this.t, onClose: () => { if (root.isValid) root.destroy(); }, onGoSkills: () => this.openSkillPractice() });
+        this.pageClosers[MARKET_SELL_PANEL] = () => panel.close();
     }
 
     /** 生活技能入口（無指定玩法，停在選項頁）：練習人選與熱區相同，名冊第一位；名冊空則給「無人可練」引導 */
@@ -3403,7 +3539,8 @@ export class LifeProtoScene extends Component {
     /** 市集掛單看板（唯讀）：節點現建，資料由面板重讀 market.list.query */
     private openListingBoard(): void {
         if (this.node.getChildByName(LISTING_BOARD_PANEL)) return;
-        openListingBoardNode(this.node, LISTING_BOARD_PANEL, this.t);
+        const root = openListingBoardNode(this.node, LISTING_BOARD_PANEL, this.t);
+        this.pageClosers[LISTING_BOARD_PANEL] = () => root.getComponent(LifeListingBoardPanel)?.close();
     }
 
     /** 地點偶遇：在場武將的一次對話，結果（好感、銀兩）由面板回傳，這裡只顯示 */
@@ -3599,6 +3736,7 @@ export class LifeProtoScene extends Component {
     // ───────────────────────────── 每幀 ─────────────────────────────
 
     public update(dt: number): void {
+        this.refreshFindButton();
         this.syncStreetFigures();
         if (this.sceneLineLeft > 0) {
             this.sceneLineLeft -= dt;
@@ -3858,6 +3996,8 @@ export class LifeProtoScene extends Component {
         const step = (name: string, fn: () => void): void => {
             try { fn(); } catch (e) { console.error(`[LifeProtoScene.onDestroy] ${name} 失敗`, e); }
         };
+        step('findBtn.destroy', () => this.findBtn?.destroy());
+        this.findBtn = null;
         step('story.dispose', () => this.story?.dispose());
         this.story = null;
         step('social.dispose', () => this.social?.dispose());

@@ -105,6 +105,27 @@
       "screen": "life",
       "maxWidth": 1,
       "note": "找人：本日行程地點之間的分隔符。"
+    },
+    {
+      "key": "life.find.visit.none",
+      "zhTW": "找不到他的行蹤。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "找人「帶我去」：找不到此人所在地時的提示。"
+    },
+    {
+      "key": "life.find.visit.away",
+      "zhTW": "他現在不在街上，去不了。",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "找人「帶我去」：此人不在街上（出任務、上課等）時的提示。"
+    },
+    {
+      "key": "life.find.visit.failed",
+      "zhTW": "那裡現在去不了。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "找人「帶我去」：切換場景失敗時的提示。"
     }
   ]
 }
