@@ -260,7 +260,7 @@ export class LifeLettersPage extends LifePageBase {
                 this.host.replies.mark(b.id, 'gift');
                 this.notice = this.zh('life.letters.reply.gift', String(LETTER_GIFT_GOLD), this.host.nameOf(b.speakerId));
             } else {
-                this.notice = this.zh(`life.letters.gift_refuse.${plan ? plan.reason : 'bad-amount'}`, String(LETTER_GIFT_GOLD));
+                this.notice = this.zh(`life.letters.gift_refuse.${(plan ? plan.reason : 'bad-amount').replace(/-/g, '_')}`, String(LETTER_GIFT_GOLD));
             }
             this.render();
         };

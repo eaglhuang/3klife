@@ -114,21 +114,21 @@
       "note": "回過「叫他回來」後的一行字。"
     },
     {
-      "key": "life.letters.gift_refuse.insufficient-treasury",
+      "key": "life.letters.gift_refuse.insufficient_treasury",
       "zhTW": "府庫黃金不夠，送不出 {0} 金（沒有扣款）",
       "screen": "life",
       "maxWidth": 20,
       "note": "府庫不足時的說明，不扣款。"
     },
     {
-      "key": "life.letters.gift_refuse.no-treasury",
+      "key": "life.letters.gift_refuse.no_treasury",
       "zhTW": "府庫還沒開帳，首次發薪前不能送錢",
       "screen": "life",
       "maxWidth": 20,
       "note": "府庫尚未建立時的說明，不收不付。"
     },
     {
-      "key": "life.letters.gift_refuse.bad-amount",
+      "key": "life.letters.gift_refuse.bad_amount",
       "zhTW": "送不出（金額不對）",
       "screen": "life",
       "maxWidth": 12,

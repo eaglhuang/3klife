@@ -17,7 +17,7 @@ export const LIFE_LETTERS_ZH: Readonly<Record<string, string>> = {
     'life.letters.reply.ack': '已知道了',
     'life.letters.reply.gift': '已送 {0} 金到{1}的私房錢（一封只能送一次）',
     'life.letters.reply.recall': '已派人去找他',
-    'life.letters.gift_refuse.insufficient-treasury': '府庫黃金不夠，送不出 {0} 金（沒有扣款）',
-    'life.letters.gift_refuse.no-treasury': '府庫還沒開帳，首次發薪前不能送錢',
-    'life.letters.gift_refuse.bad-amount': '送不出（金額不對）',
+    'life.letters.gift_refuse.insufficient_treasury': '府庫黃金不夠，送不出 {0} 金（沒有扣款）',
+    'life.letters.gift_refuse.no_treasury': '府庫還沒開帳，首次發薪前不能送錢',
+    'life.letters.gift_refuse.bad_amount': '送不出（金額不對）',
 };
