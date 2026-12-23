@@ -127,7 +127,7 @@ import { spreadLandscapeFigures } from '../LifeStreetSpread';
 import { CHAT_BYE_SEC, createMotionState, planStrolls, settleStopped, streetMotionField, tickChat } from '../LifeStreetMotion';
 import { shouldAvoidEachOther } from '../../../core/life/LifeQuarrelAvoid';
 import type { ChatEvent, MotionPerson } from '../LifeStreetMotion';
-import { streetFillIds, STREET_FILL_LANDSCAPE_TARGET, STREET_FILL_PORTRAIT_TARGET } from '../StreetVisitorPool';
+import { canLeaveStreet, streetFillIds, STREET_FILL_LANDSCAPE_TARGET, STREET_FILL_PORTRAIT_TARGET } from '../StreetVisitorPool';
 import { LifeVenueRosterRailView } from './LifeVenueRosterRailView';
 import { SceneRegistry } from '../SceneRegistry';
 import { SceneSwitchService } from '../SceneSwitchService';
@@ -147,7 +147,8 @@ import { LifeListingBoardPanel } from './LifeListingBoardPanel';
 import type { FindPersonFacts } from '../FindPersonFacts';
 import type { FindPersonEntry } from '../FindPersonResolver';
 import { infoPanelLayout } from '../LifeLayoutMetrics';
-import { SlotPacer, canSkipSlot, placeSlotSkipButton, slotSkipBlockedRects, storySkipRect, cssUnit } from '../LifeSlotSkip';
+import { SlotPacer, canSkipSlot, canWatchStory, placeSlotSkipButton, slotSkipBlockedRects, storySkipRect, cssUnit } from '../LifeSlotSkip';
+import type { SlotSkipState } from '../LifeSlotSkip';
 import { LifeSlotSkipView } from './LifeSlotSkipView';
 import { resolveLifeUiLayout, ScenePanelController, sceneLobbyBackVisible } from '../ScenePanelController';
 import { runLifeMarketSlot, runLifeSkillUpPraise } from '../LifeMarketRunner';
@@ -1306,7 +1307,9 @@ export class LifeProtoScene extends Component {
         if (!snap || !this.opts.roster) return;
         const figured = new Set(this.actors.filter((a) => !!a.figure).map((a) => a.id));
         const max = this.isStreetPortrait() ? STREET_FILL_PORTRAIT_TARGET : STREET_FILL_LANDSCAPE_TARGET;
-        const add = streetFillIds(this.actors.map((a) => a.id), (id) => this.venueChoiceOf(id, snap), (id) => figured.has(id), STREET_SCENE_ID, max);
+        const add = streetFillIds(this.actors.map((a) => a.id), (id) => this.venueChoiceOf(id, snap) ?? this.cfg.venues[0],
+            // 社交改道去店裡的人抓不回來（覆寫順序在補位之前），不列入可補名單
+            (id) => figured.has(id) && (this.social?.venueOverrideOf(id) ?? STREET_SCENE_ID) === STREET_SCENE_ID, STREET_SCENE_ID, max);
         add.forEach((id) => this.streetFillSet.add(id));
     }
 
@@ -1335,9 +1338,9 @@ export class LifeProtoScene extends Component {
             })),
             openScenes: () => this.cfg.venues.filter((id: string) => !this.venueClosedNow(id)),
             // 能跳過時段的條件（沒有疊層、劇情、小遊戲、練習、彈窗、抓人、奇遇、首訪、確認頁）＋人在大街或店內
-            watching: () => this.built && !!this.practiceSceneId && this.slotSkipAllowed(),
+            watching: () => this.built && !!this.practiceSceneId && canWatchStory(this.slotSkipState()),
             openingState: () => ({
-                clear: this.built && !!this.practiceSceneId && !this.isShopInterior() && this.slotSkipAllowed(true),
+                clear: this.built && !!this.practiceSceneId && !this.isShopInterior() && canWatchStory(this.slotSkipState(true)),
                 escorting: !!this.escortActor || this.opts.visit?.phase === 'escort',
             }),
             bringOnStage: (count) => this.actors
@@ -1472,6 +1475,10 @@ export class LifeProtoScene extends Component {
         const cell = a ? cellOf(this.layout, sceneId) : null;
         if (!a || !cell) return false;
         if (a.sceneId === cell.sceneId) return true;
+        // 走掉會讓大街少於目標人數：留在原地講
+        const onStreet = this.actors.filter((x) => !!x.figure && x.sceneId === STREET_SCENE_ID).length;
+        const target = this.isStreetPortrait() ? STREET_FILL_PORTRAIT_TARGET : STREET_FILL_LANDSCAPE_TARGET;
+        if (this.streetBandOn && a.sceneId === STREET_SCENE_ID && !canLeaveStreet(onStreet, target)) return true;
         a.sceneId = cell.sceneId;
         a.cellIndex = cell.index;
         const spots = this.streetSpots(this.actors.map((x) => ({ id: x.id, sceneId: x.sceneId, shown: !!x.figure })));
@@ -3006,12 +3013,17 @@ export class LifeProtoScene extends Component {
     }
 
     /** 目前能不能跳過（劇情、小玩法、練習、彈窗、抓著人、奇遇進行中都不行） */
-    private slotSkipAllowed(ignoreVisit = false): boolean {
+    private slotSkipAllowed(): boolean {
+        return canSkipSlot(this.slotSkipState());
+    }
+
+    private slotSkipState(ignoreVisit = false): SlotSkipState {
         const visit = this.opts.visit;
         const has = (n: string): boolean => this.node.getChildByName(n)?.active === true;
-        return canSkipSlot({
+        return {
             ready: this.built && !!visit && this.cfg.clock.autoAdvance && !!this.slotSkip,
-            storyOpen: !!(this.talk || this.marriagePage || this.streetChat || this.weddingGuest) || has('FigureStory') || !!this.storyZoom || !!this.story?.isPerforming(),
+            storyOpen: !!(this.talk || this.marriagePage || this.streetChat || this.weddingGuest) || has('FigureStory'),
+            performing: !!this.storyZoom || !!this.story?.isPerforming(),
             shopGameOpen: has(SHOP_GAME_PANEL),
             practiceOpen: has('LifeSkillPractice'),
             panelOpen: this.anyOverlayOpen() || has('ShopEntry') || !!this.panelCtrl.getView().open || this.mindPanelOpen(),
@@ -3019,7 +3031,7 @@ export class LifeProtoScene extends Component {
             encounterBusy: !!this.streetEncounter?.busy,
             firstVisitActive: !ignoreVisit && (!!this.escortActor || (!!visit && (visit.phase === 'escort' || visit.phase === 'searching'))),
             confirmOpen: this.slotSkipConfirmOpen(),
-        });
+        };
     }
 
     /** 排跳過鈕：不可跳過時收起；位置避開徽章、府庫條、頂欄、頭像欄、底部列 */
