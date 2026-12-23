@@ -126,8 +126,11 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         now: () => Date.now(),
         commit: (id, sec) => this._handlers?.onDwell?.(id, sec),
     });
-    private readonly _onHide = (): void => { this._dwell.setForeground(false); };
-    private readonly _onShow = (): void => { this._dwell.setForeground(true); };
+    /** 遊戲前景與本畫面是否露出（外層 onMore 藏起時為 false）；兩者都成立才計時 */
+    private _gameFg = true;
+    private _panelShown = true;
+    private readonly _onHide = (): void => { this._gameFg = false; this._applyDwell(); };
+    private readonly _onShow = (): void => { this._gameFg = true; this._applyDwell(); };
 
     constructor(parent: Node) {
         super(parent, 'GeneralDetailScreen');
@@ -155,6 +158,16 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         scroll.vertical = true;
         scroll.horizontal = false;
         this._embedScroll.active = false;
+    }
+
+    private _applyDwell(): void {
+        this._dwell.setForeground(this._gameFg && this._panelShown);
+    }
+
+    /** 外層把本畫面藏起來（例如 onMore）時呼叫 false 暫停停留；露出時呼叫 true 續算。看不到就不算。 */
+    public setDwellVisible(on: boolean): void {
+        this._panelShown = on;
+        this._applyDwell();
     }
 
     private _startDwell(): void {

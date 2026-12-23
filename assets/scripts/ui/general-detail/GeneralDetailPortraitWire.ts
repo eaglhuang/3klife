@@ -145,9 +145,11 @@ function handlersOf(): GeneralDetailHandlers {
         onMore: () => {
             // 藏起新畫面露出舊畫面；舊畫面的返回鈕再叫回來
             screen.node.active = false;
+            screen.setDwellVisible(false);
             open.host.onRequestCloseIntercept = () => {
                 open.host.onRequestCloseIntercept = null;
                 screen.node.active = true;
+                screen.setDwellVisible(true);
                 screen.refresh();
                 return true;
             };
