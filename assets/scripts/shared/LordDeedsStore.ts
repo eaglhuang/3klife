@@ -1,17 +1,22 @@
 /**
  * LordDeedsStore — 主公與武將互動的四個統一介面（純函式，操作傳入的存檔狀態，不碰 cc）。
- *   record  唯一寫入；只改該武將的字串（遇到壞串會把原字串搬到保留鍵，見下）
+ *   record  唯一寫入；只改該武將的明細字串（新增對象時才重寫整份字典）
  *   recent  最近幾筆
  *   summary 終身總結＋推算（公式集中在本檔，不另存）
- *   exportText 只含代號與數字
+ *   exportText 只含代號與數字；每位武將只帶他用到的對象
  *
- * 存檔欄位：lordDeeds[武將id] 明細字串、lordSum[武將id] 總結字串（皆由 LordDeedsCodec 與本檔產生）。
+ * 存檔欄位：
+ *   lordDict        整份存檔共用的對象字典（LordDeedsCodec.encodeLordDict，選填）
+ *   lordDeeds[武將id] 明細字串（不含字典，對象用字典編號）
+ *   lordSum[武將id]   總結字串
  * 流水號：每位武將一條連續序號，首筆序號存在字串裡，其餘依順序加次數推回；擠掉最舊時首筆序號跟著加。
  *
- * 壞串處理：明細或總結讀不懂時，原字串一字不差搬到保留鍵 `<武將id>~keptN`（N 從 1 起，不覆蓋既有保留鍵），
- *   該武將另起新串，之後照常記。新串的流水號起點必須不撞舊號：
- *   明細可讀 → 承接其最大流水號；總結可讀 → 用總結的事件總次數；兩者都壞 → 以 atSec 為基準的大數起點（見 FALLBACK_SEQ_BASE）。
+ * 壞字典處理：lordDict 檢查碼不符或格式壞時，字典原字串搬到保留鍵 `lordDict~keptN`（放在 lordDeeds 裡，N 從 1 起、不覆蓋既有），
+ *   每位武將的明細原樣搬到 `<武將id>~keptN`，然後另起新字典，之後照常記。
+ *   新串的流水號起點不撞舊號：明細可讀 → 承接其最大流水號；總結可讀 → 用總結的事件總次數；兩者都壞 → 以 atSec 為基準的大數起點（見 FALLBACK_SEQ_BASE）。
  *   保留鍵只供人工或日後救援，recent／summary／exportText 一律略過。
+ *
+ * 壞串處理（單一武將）：明細或總結讀不懂時，原字串搬到 `<武將id>~keptN`，該武將另起新串。
  *
  * 總結字串（版本 1）：版本|停留秒|最近相處日|目前連續天數|最長連續天數|動作清單
  *   動作清單每項：動作代號（見 LORD_ACTION_CODES）次數 首次季 首次分 最近季 最近分（base36，逗號分隔）
@@ -26,15 +31,17 @@
 import {
     LORD_ACTION_CODES,
     LORD_DEEDS_PER_GENERAL,
-    LORD_DEED_CODEC_VERSION,
     LORD_RESULT_CODES,
     STAY_SEC_CAP,
     decodeLordDeeds,
+    decodeLordDict,
     encodeLordDeeds,
+    encodeLordDict,
     type LordDeedRecord,
 } from './LordDeedsCodec';
 
 export interface LordDeedState {
+    lordDict?: string;
     lordDeeds?: Record<string, string>;
     lordSum?: Record<string, string>;
 }
@@ -75,6 +82,8 @@ export const LORD_SUM_VERSION = 1;
 export const FALLBACK_SEQ_BASE = 2 ** 40;
 
 const KEPT_MARK = '~kept';
+/** 壞字典搬移後的保留鍵前綴（放在 lordDeeds 裡） */
+const LORD_DICT_KEY = 'lordDict';
 
 /** 保留鍵（壞串搬移後的位置）：recent／summary／exportText 一律略過 */
 export function isKeptKey(id: string): boolean {
@@ -122,7 +131,12 @@ export function normalizeLordDeedState(raw: unknown): LordDeedState {
     const src = (raw ?? {}) as LordDeedState;
     const lordDeeds = pick(src.lordDeeds);
     const lordSum = pick(src.lordSum);
-    return { ...(lordDeeds ? { lordDeeds } : {}), ...(lordSum ? { lordSum } : {}) };
+    const lordDict = typeof src.lordDict === 'string' && src.lordDict !== '' ? src.lordDict : undefined;
+    return {
+        ...(lordDict ? { lordDict } : {}),
+        ...(lordDeeds ? { lordDeeds } : {}),
+        ...(lordSum ? { lordSum } : {}),
+    };
 }
 
 interface ParsedSummary {
@@ -171,14 +185,28 @@ export function resolveLordBondId(raw: string, rosterIds: ReadonlySet<string>, m
     return formal && rosterIds.has(formal) ? formal : null;
 }
 
-/** 找一個不存在的保留鍵：<id>~kept1、~kept2… */
+/** 找一個不存在的保留鍵：<id>~kept1、~kept2…（不覆蓋既有） */
 function keptKeyFor(map: Record<string, string>, id: string): string {
     let n = 1;
     while (`${id}${KEPT_MARK}${n}` in map) n++;
     return `${id}${KEPT_MARK}${n}`;
 }
 
-/** 寫入一筆（唯一寫入點）。只改 generalId 那一格（壞串時另加一個保留鍵）。 */
+/**
+ * 字典壞了：字典原字串搬到 lordDict~keptN；每位武將的明細原樣搬到 <id>~keptN；清掉 lordDict，之後另起新字典。
+ * 既有的保留鍵一律保留不動；總結不動。
+ */
+function breakDictionary(state: LordDeedState): void {
+    const src = state.lordDeeds ?? {};
+    const out: Record<string, string> = {};
+    for (const [id, s] of Object.entries(src)) if (isKeptKey(id)) out[id] = s;
+    for (const [id, s] of Object.entries(src)) if (!isKeptKey(id)) out[keptKeyFor(out, id)] = s;
+    if (state.lordDict !== undefined) out[keptKeyFor(out, LORD_DICT_KEY)] = state.lordDict;
+    state.lordDeeds = Object.keys(out).length > 0 ? out : undefined;
+    delete state.lordDict;
+}
+
+/** 寫入一筆（唯一寫入點）。只改 generalId 那一格（壞串時另加保留鍵）；新增對象時才重寫字典。 */
 export function record(state: LordDeedState, generalId: string, input: LordDeedInput): LordDeedRecordResult {
     if (isKeptKey(generalId)) return { ok: false, reason: 'badInput' };
     if (!KNOWN_KIND.has(input.kind)) return { ok: false, reason: 'unknownKind' };
@@ -190,18 +218,26 @@ export function record(state: LordDeedState, generalId: string, input: LordDeedI
     const minute = Math.floor(input.atSec / 60);
     const day = Math.floor(input.atSec / DAY_SEC);
 
+    // 整份字典先檢查；壞了就整份搬走，另起新字典
+    let dict = decodeLordDict(state.lordDict);
+    if (!dict.readable) {
+        breakDictionary(state);
+        dict = { readable: true, ids: [] };
+    }
+    const dictIds = dict.ids;
+
     const deedsRaw = state.lordDeeds?.[generalId];
     const sumRaw = state.lordSum?.[generalId];
-    let deeds = decodeLordDeeds(deedsRaw);
-    let sum = parseSummary(sumRaw);
-
-    // 流水號起點：不能撞舊號。能讀到的歷史取最大值；讀不到任何歷史（兩份都壞）才用大數基準。
     const deedsHasRaw = deedsRaw !== undefined && deedsRaw !== '';
     const sumHasRaw = sumRaw !== undefined && sumRaw !== '';
-    const deedMax = deeds.readable && deeds.records.length > 0 ? deeds.firstSeq + deeds.records.reduce((a, r) => a + r.count, 0) - 1 : (deeds.readable ? deeds.firstSeq - 1 : 0);
+    // 流水號地板只看明細字串的標頭與次數（不需字典）
+    const header = decodeLordDeeds(deedsRaw);
+    const deedMax = deedsHasRaw && header.readable ? header.firstSeq + header.records.reduce((a, r) => a + r.count, 0) - 1 : 0;
+    let deeds = decodeLordDeeds(deedsRaw, dictIds);
+    let sum = parseSummary(sumRaw);
     const sumTotal = [...sum.actions.values()].reduce((a, x) => a + x.count, 0);
-    const knownFloor = Math.max(deedsHasRaw && deeds.readable ? deedMax : 0, sumHasRaw && sum.readable ? sumTotal : 0);
-    const anyHistory = (deedsHasRaw && deeds.readable) || (sumHasRaw && sum.readable);
+    const knownFloor = Math.max(deedMax, sumHasRaw && sum.readable ? sumTotal : 0);
+    const anyHistory = (deedsHasRaw && header.readable) || (sumHasRaw && sum.readable);
     const unknownHistory = !anyHistory && (deedsHasRaw || sumHasRaw);
 
     // 壞串：原字串一字不差搬到保留鍵，該武將另起新串
@@ -211,9 +247,16 @@ export function record(state: LordDeedState, generalId: string, input: LordDeedI
     }
     if (!deeds.readable) {
         state.lordDeeds = { ...(state.lordDeeds ?? {}), [keptKeyFor(state.lordDeeds ?? {}, generalId)]: deedsRaw! };
-        deeds = decodeLordDeeds(undefined);
+        deeds = decodeLordDeeds(undefined, dictIds);
     }
     const startSeq = unknownHistory ? FALLBACK_SEQ_BASE + Math.floor(input.atSec) : knownFloor + 1;
+
+    // 新對象才追加到字典尾端（只增不改、不重排）
+    let dictChanged = false;
+    if (target !== '' && !dictIds.includes(target)) {
+        dictIds.push(target);
+        dictChanged = true;
+    }
 
     const records = deeds.records;
     let firstSeq = records.length === 0 ? startSeq : deeds.firstSeq;
@@ -229,7 +272,8 @@ export function record(state: LordDeedState, generalId: string, input: LordDeedI
         firstSeq += records[0].count;
         records.shift();
     }
-    state.lordDeeds = { ...(state.lordDeeds ?? {}), [generalId]: encodeLordDeeds(firstSeq, records) };
+    if (dictChanged) state.lordDict = encodeLordDict(dictIds);
+    state.lordDeeds = { ...(state.lordDeeds ?? {}), [generalId]: encodeLordDeeds(firstSeq, records, dictIds) };
 
     const prev = sum.actions.get(input.kind);
     sum.actions.set(input.kind, prev
@@ -245,11 +289,13 @@ export function record(state: LordDeedState, generalId: string, input: LordDeedI
     return { ok: true };
 }
 
-/** 最近幾筆，最新在前；filter 可指定動作名稱或判斷函式；保留鍵回空 */
+/** 最近幾筆，最新在前；filter 可指定動作名稱或判斷函式；保留鍵回空；字典壞了回空 */
 export function recent(state: LordDeedState, generalId: string, n: number, filter?: string | ((r: LordDeedRecord) => boolean)): LordDeedRecord[] {
     if (isKeptKey(generalId)) return [];
-    const d = decodeLordDeeds(state.lordDeeds?.[generalId]);
-    if (!d.readable || n <= 0) return [];
+    const dict = decodeLordDict(state.lordDict);
+    if (!dict.readable || n <= 0) return [];
+    const d = decodeLordDeeds(state.lordDeeds?.[generalId], dict.ids);
+    if (!d.readable) return [];
     const pass = typeof filter === 'string' ? (r: LordDeedRecord) => r.kind === filter : (filter ?? (() => true));
     const out: LordDeedRecord[] = [];
     for (let i = d.records.length - 1; i >= 0 && out.length < n; i--) {
@@ -274,9 +320,22 @@ export function summary(state: LordDeedState, generalId: string): LordDeedSummar
     };
 }
 
-/** 給分析用的純代號與數字文字，每位武將一行：id \t 明細 \t 總結；保留鍵略過 */
+/**
+ * 給分析用的純代號與數字文字，每位武將一行：id \t 本武將的小字典 \t 明細 \t 總結；保留鍵略過。
+ * 小字典只含該武將明細用到的對象（依整份字典的順序），明細的對象編號改指小字典。
+ * 整份字典讀不懂時，小字典與明細留空。
+ */
 export function exportText(state: LordDeedState, generalIds?: readonly string[]): string {
+    const dict = decodeLordDict(state.lordDict);
     const ids = (generalIds ?? [...new Set([...Object.keys(state.lordDeeds ?? {}), ...Object.keys(state.lordSum ?? {})])].sort())
         .filter((id) => !isKeptKey(id));
-    return ids.map((id) => `${id}\t${state.lordDeeds?.[id] ?? ''}\t${state.lordSum?.[id] ?? ''}`).join('\n');
+    return ids.map((id) => {
+        const sum = state.lordSum?.[id] ?? '';
+        if (!dict.readable) return `${id}\t\t\t${sum}`;
+        const d = decodeLordDeeds(state.lordDeeds?.[id], dict.ids);
+        if (!d.readable || d.records.length === 0) return `${id}\t\t\t${sum}`;
+        const used = new Set(d.records.map((r) => r.target).filter((t) => t !== ''));
+        const local = dict.ids.filter((t) => used.has(t));
+        return `${id}\t${encodeLordDict(local)}\t${encodeLordDeeds(d.firstSeq, d.records, local)}\t${sum}`;
+    }).join('\n');
 }

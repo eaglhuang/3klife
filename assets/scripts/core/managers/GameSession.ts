@@ -2513,7 +2513,7 @@ export class GameSession implements AcademyRecordPort {
         if (!out.ok || !out.save) return { ...out, productGrant: null };
         this._lifeSkills = new LifeSkillBook(undefined, undefined, splitLifeSkillsSave(out.save).exp);
         this._practiceQuota = quota.state;
-        this._noteLordBond(generalId, { kind: 'practice', result: result.outcome === 'success' ? 'success' : result.outcome === 'fail' ? 'fail' : 'even' });
+        this._noteLordBond(generalId, { kind: 'practice', target: skillId, result:result.outcome === 'success' ? 'success' : result.outcome === 'fail' ? 'fail' : 'even' });
         // 練習成品入庫意圖（每技能一種成品，依 outcome 查產出表；不合法或產出為 0 則為 null）。
         // 庫存寫入不在這裡做：呼叫端經 services().api.cmd('item.grant') 寫入（共用 API 唯一寫入口）。
         const grant = planPracticeProductGrant(skillId, result.outcome);
@@ -9950,7 +9950,7 @@ export class GameSession implements AcademyRecordPort {
         roster = duel.roster;
         duel.promotions.forEach(({ generalId, rank }) => {
             rankPromotions.push({ generalId, rank, title: generalRankTitle(rank) });
-            this._noteLordBond(generalId, { kind: 'promoted' });
+            this._noteLordBond(generalId, { kind: 'promoted', target: `rank-${rank}` });
         });
         this._tallyNotices.push(...duel.fameNotices);
         for (const dead of duel.fallen) {
@@ -10575,8 +10575,8 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /** 領地治理欄位（PROG-2-0975）：只寫入非預設值，舊檔格式與預設狀態的快照不變。 */
-    private lifespanSaveFields(): Pick<PlayerSaveSnapshot, 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren'> {
-        const fields: Pick<PlayerSaveSnapshot, 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren'> = {};
+    private lifespanSaveFields(): Pick<PlayerSaveSnapshot, 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren'> {
+        const fields: Pick<PlayerSaveSnapshot, 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren'> = {};
         if (this._magistrateUid) fields.magistrateUid = this._magistrateUid;
         if (this._territoryLevel > 1) fields.territoryLevel = this._territoryLevel;
         fields.cityEconomy = { ...this._cityEconomy };
@@ -10635,6 +10635,7 @@ export class GameSession implements AcademyRecordPort {
         if (this._lifeBonds.length > 0) fields.lifeBonds = this.lifeBonds;
         if (this._lifeChildren.length > 0) fields.lifeChildren = this.lifeChildren;
         const lordSave = normalizeLordDeedState(this._lordDeeds);
+        if (lordSave.lordDict) fields.lordDict = lordSave.lordDict;
         if (lordSave.lordDeeds) fields.lordDeeds = lordSave.lordDeeds;
         if (lordSave.lordSum) fields.lordSum = lordSave.lordSum;
         return fields;

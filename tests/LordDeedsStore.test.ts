@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
-import { decodeLordDeeds, encodeLordDeeds, LORD_DEEDS_PER_GENERAL, STAY_SEC_CAP, type LordDeedRecord } from '../assets/scripts/shared/LordDeedsCodec';
+import { decodeLordDeeds, decodeLordDict, encodeLordDeeds, encodeLordDict, LORD_DEEDS_PER_GENERAL, STAY_SEC_CAP, type LordDeedRecord } from '../assets/scripts/shared/LordDeedsCodec';
 import { exportText, FALLBACK_SEQ_BASE, normalizeLordDeedState, record, recent, resolveLordBondId, summary, type LordDeedState } from '../assets/scripts/shared/LordDeedsStore';
 
 const DAY = 86400;
@@ -16,8 +16,9 @@ export function createLordDeedsStoreSuite(): TestSuite {
             { kind: 'practice', target: '', result: '', season: 3, minute: 90, count: 4, stay: 120, seq: 6 },
             { kind: 'work', target: '_', result: 'fail', season: 2, minute: 500, count: 1, stay: 0, seq: 10 },
         ];
-        const text = encodeLordDeeds(5, recs);
-        const back = decodeLordDeeds(text);
+        const dict = ['a|b,c', '_'];
+        const text = encodeLordDeeds(5, recs, dict);
+        const back = decodeLordDeeds(text, dict);
         assert.isTrue(back.readable, '可讀');
         assert.equals(5, back.firstSeq, '首筆流水號');
         assert.equals(3, back.records.length, '筆數');
@@ -40,11 +41,11 @@ export function createLordDeedsStoreSuite(): TestSuite {
     });
 
     suite.test('未知動作代號原樣保留，編回去還是一樣', () => {
-        const text = '1|1|1|0||Q__';
-        const d = decodeLordDeeds(text);
+        const text = '1|1|1|0|Q__';
+        const d = decodeLordDeeds(text, []);
         assert.isTrue(d.readable, 'Q 是未知動作但格式合法');
         assert.equals('Q', d.records[0].kind, '未知代號原樣');
-        assert.equals(text, encodeLordDeeds(d.firstSeq, d.records), '編回相同');
+        assert.equals(text, encodeLordDeeds(d.firstSeq, d.records, []), '編回相同');
     });
 
     suite.test('record：同人同季同動作同結果連續 → 合併，次數加、時間取最新', () => {
@@ -139,7 +140,8 @@ export function createLordDeedsStoreSuite(): TestSuite {
         record(s, 'g9', { kind: 'work', season: 1, atSec: at(1) });
         const line = exportText(s).split('\t');
         assert.equals('g9', line[0], 'id');
-        assert.isTrue(/^[0-9a-z|,;_%-]*$/.test(line[1]), '明細只含代號與數字');
+        assert.isTrue(/^[0-9a-z|,;_%-]*$/.test(line[2]), '明細只含代號與數字');
+        assert.isTrue(/^[0-9a-z|,;_%-]*$/.test(line[1]), '小字典只含代號與數字');
     });
 
 
@@ -229,6 +231,80 @@ export function createLordDeedsStoreSuite(): TestSuite {
         const s: LordDeedState = {};
         record(s, 'cao-cao', { kind: 'equip', target: 'gear-sword-1', season: 2, atSec: at(2) });
         assert.equals('gear-sword-1', recent(s, 'cao-cao', 1)[0].target, '裝備代號記在對象欄');
+    });
+
+    const dictOf = (s: LordDeedState): string[] => decodeLordDict(s.lordDict).ids;
+
+    suite.test('字典：整份共用，新對象追加在尾端，舊對象不重排', () => {
+        const s: LordDeedState = {};
+        record(s, 'g1', { kind: 'gift', target: 'recipe-x', season: 1, atSec: at(1) });
+        record(s, 'g2', { kind: 'gift', target: 'recipe-y', season: 1, atSec: at(2) });
+        record(s, 'g1', { kind: 'gift', target: 'recipe-x', season: 1, atSec: at(3) });
+        assert.equals('recipe-x,recipe-y', dictOf(s).join(','), '依首次出現追加');
+        assert.equals('recipe-x', recent(s, 'g1', 9)[0].target, 'g1 對象還原（同季同對象已合併）');
+        assert.equals('recipe-y', recent(s, 'g2', 9)[0].target, 'g2 對象還原');
+        assert.isFalse((s.lordDeeds!['g1'] ?? '').includes('recipe'), '明細字串不含字典文字');
+    });
+
+    suite.test('字典：沒有新對象時不重寫字典字串；record 只改該武將的明細', () => {
+        const s: LordDeedState = {};
+        record(s, 'g1', { kind: 'gift', target: 'recipe-x', season: 1, atSec: at(1) });
+        const dictBefore = s.lordDict;
+        record(s, 'g2', { kind: 'gift', target: 'recipe-x', season: 1, atSec: at(2) });
+        assert.equals(dictBefore, s.lordDict, '沒新增對象 → 字典字串不變');
+    });
+
+    suite.test('壞字典：字典原字串搬到 lordDict~kept1，每位武將明細原樣搬到 <id>~keptN，另起新字典', () => {
+        const s: LordDeedState = {};
+        record(s, 'g1', { kind: 'gift', target: 'recipe-x', season: 1, atSec: at(1) });
+        record(s, 'g2', { kind: 'gift', target: 'recipe-y', season: 1, atSec: at(2) });
+        const oldDeeds1 = s.lordDeeds!['g1'];
+        const oldDeeds2 = s.lordDeeds!['g2'];
+        const oldDict = s.lordDict!;
+        s.lordDict = oldDict.replace('recipe-x', 'recipe-z'); // 內容被改 → 檢查碼不符
+        assert.equals(true, record(s, 'g1', { kind: 'work', season: 1, atSec: at(3) }).ok, '壞字典後照常記');
+        assert.equals(oldDict.replace('recipe-x', 'recipe-z'), s.lordDeeds!['lordDict~kept1'], '壞字典原字串保留');
+        assert.equals(oldDeeds1, s.lordDeeds!['g1~kept1'], 'g1 明細原樣搬走');
+        assert.equals(oldDeeds2, s.lordDeeds!['g2~kept1'], 'g2 明細原樣搬走');
+        assert.equals(1, recent(s, 'g1', 9).length, '新串只有新互動');
+        assert.equals(0, recent(s, 'g2', 9).length, 'g2 新串尚無紀錄');
+        assert.equals(2, summary(s, 'g1').actions.length, '總結不受影響（g1 有 gift 與 work 兩種）');
+    });
+
+    suite.test('壞字典連壞兩次：第二份保留用 kept2，不覆蓋第一份', () => {
+        const s: LordDeedState = {};
+        record(s, 'g1', { kind: 'gift', target: 'recipe-x', season: 1, atSec: at(1) });
+        s.lordDict = 'broken|one';
+        record(s, 'g1', { kind: 'gift', target: 'recipe-x', season: 1, atSec: at(2) });
+        const second = s.lordDict!;
+        assert.isTrue(decodeLordDict(second).readable, '重起的新字典可讀');
+        s.lordDict = 'broken|two';
+        record(s, 'g1', { kind: 'work', season: 1, atSec: at(3) });
+        assert.equals('broken|one', s.lordDeeds!['lordDict~kept1'], '第一份不動');
+        assert.equals('broken|two', s.lordDeeds!['lordDict~kept2'], '第二份另存');
+        assert.isTrue(s.lordDeeds!['g1~kept2'] !== undefined, '明細第二份也另存');
+        assert.equals(1, recent(s, 'g1', 9).length, '新串照常記');
+    });
+
+    suite.test('壞字典後流水號不撞號：新串接在舊總結之後', () => {
+        const s: LordDeedState = {};
+        for (let i = 0; i < 3; i++) record(s, 'g1', { kind: 'work', season: i, atSec: at(i) });
+        s.lordDict = 'broken|x';
+        record(s, 'g1', { kind: 'work', season: 9, atSec: at(9) });
+        const d = decodeLordDeeds(s.lordDeeds!['g1']);
+        assert.equals(4, d.firstSeq, '舊總結三次，新串從 4 起');
+    });
+
+    suite.test('匯出只帶該武將用到的對象（小字典）', () => {
+        const s: LordDeedState = {};
+        record(s, 'g1', { kind: 'gift', target: 'recipe-x', season: 1, atSec: at(1) });
+        record(s, 'g2', { kind: 'gift', target: 'recipe-y', season: 1, atSec: at(2) });
+        record(s, 'g2', { kind: 'gift', target: 'recipe-z', season: 1, atSec: at(3) });
+        const line = exportText(s, ['g2']).split('\t');
+        assert.equals('g2', line[0], 'id');
+        assert.equals('recipe-y,recipe-z', decodeLordDict(line[1]).ids.join(','), '只帶 g2 用到的兩個');
+        const back = decodeLordDeeds(line[2], decodeLordDict(line[1]).ids);
+        assert.equals('recipe-y', back.records[0].target, '匯出的編號指小字典內的對象');
     });
 
     return suite;

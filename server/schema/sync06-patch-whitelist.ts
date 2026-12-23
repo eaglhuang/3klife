@@ -185,6 +185,7 @@ export const SYNC_PATCH_ROOT_KEYS: readonly string[] = [
     'payrollGiftLog',
     'lifeBonds',
     'lifeChildren',
+    'lordDict',
     'lordDeeds',
     'lordSum',
 ];
@@ -413,6 +414,7 @@ export const SYNC_ROOT_KEY_KINDS: Readonly<Record<string, SyncRootValueKind>> = 
     friendshipActionLog: 'object',
     lifeBonds: 'array',
     lifeChildren: 'array',
+    lordDict: 'string',
     lordDeeds: 'object',
     lordSum: 'object',
 };

@@ -377,6 +377,8 @@ export interface PlayerSaveSnapshot {
     lordDeeds?: Record<string, string>;
     /** 同上的終身總結字串；缺值＝空，版號不升 */
     lordSum?: Record<string, string>;
+    /** 整份存檔共用的主公互動對象字典（LordDeedsCodec，PROG-2-12772）；缺值＝空，版號不升 */
+    lordDict?: string;
     /** 極速決戰每日次數與天下征鋒 Boss 關勝利紀錄（PROG-2-9709）；選填，舊檔缺值視為今日未用、Boss 關未勝過，版號不升 */
     quickResolve?: QuickResolveSave;
     /** 季度通行證 Mock（ECO-13）；全新狀態不寫入 */
@@ -979,7 +981,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(normalizeLifeWishClaimed(snapshot.lifeWishClaimed).length > 0 ? { lifeWishClaimed: normalizeLifeWishClaimed(snapshot.lifeWishClaimed) } : {}),
         ...(normalizeLifeBonds(snapshot.lifeBonds).length > 0 ? { lifeBonds: normalizeLifeBonds(snapshot.lifeBonds) } : {}),
         ...(normalizeLifeChildren(snapshot.lifeChildren).length > 0 ? { lifeChildren: normalizeLifeChildren(snapshot.lifeChildren) } : {}),
-        ...normalizeLordDeedState({ lordDeeds: snapshot.lordDeeds, lordSum: snapshot.lordSum }),
+        ...normalizeLordDeedState({ lordDict: snapshot.lordDict, lordDeeds: snapshot.lordDeeds, lordSum: snapshot.lordSum }),
         ...(normalizeShrineOfferingDay(snapshot.shrineOfferingDay) !== null ? { shrineOfferingDay: normalizeShrineOfferingDay(snapshot.shrineOfferingDay)! } : {}),
         ...(!isDefaultQuickResolveState(normalizeQuickResolveSave(snapshot.quickResolve)) ? { quickResolve: quickResolveSaveOf(normalizeQuickResolveSave(snapshot.quickResolve)) } : {}),
         ...(!isDefaultSeasonPassState(normalizeSeasonPassState(snapshot.seasonPass)) ? { seasonPass: normalizeSeasonPassState(snapshot.seasonPass) } : {}),

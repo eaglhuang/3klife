@@ -1,17 +1,21 @@
 /**
  * LordDeedsCodec — 主公與武將互動明細的字串編解碼（純 TS，不依賴 cc 或客戶端模組；日後可原樣搬到伺服器）。
  *
- * 每位武將一個字串（存檔 lordDeeds[武將id]）：
- *   版本|首筆流水號|基準季|基準分鐘|對象字典|紀錄;紀錄;…
+ * 整份存檔共用一份對象字典（存檔欄位 lordDict，選填）：
+ *   版本|檢查碼|id,id,…
+ *   - 版本：目前 1。檢查碼：對後段（已跳脫的 id 串）算的 32 位 FNV-1a，base36；不符即壞字典。
+ *   - 只增不改、不重排：新對象依首次出現追加在最後；編號 = 在字典中的位置（0 起）。
+ *   - 跳脫：id 裡的 % | , ; 與整個 id 恰為 _ 時，寫成 %XX。空字串 id 不允許。
+ *
+ * 每位武將一個字串（存檔 lordDeeds[武將id]），不含字典：
+ *   版本|首筆流水號|基準季|基準分鐘|紀錄;紀錄;…
  *   - 版本：目前 1。認不得的版本，或任何一筆壞掉，整串原樣保留（opaque），不解析、不改寫。
  *   - 首筆流水號：這位武將第一筆紀錄的流水號（base36）。其餘紀錄的流水號 = 前一筆 + 前一筆的次數，順序推回，不另存。
  *   - 基準季、基準分鐘：等於第一筆的季與分鐘；之後每筆存與前一筆的差。
  *   - 時間精度到分鐘（atSec 取整除 60）。
- *   - 對象字典：本字串內出現過的對象 id，依字典序排列、各列一次；紀錄用序號指它。沒有對象用 _。
- *   - 跳脫：id 裡的 % | , ; 與整個 id 恰為 _ 時，寫成 %XX。
  *
  * 每筆紀錄（順序固定，零值省略）：
- *   動作一字 + 結果一字 + 對象（字典序號 base36，或 _） + [D季差] + [M分鐘差] + [C次數] + [S停留秒]
+ *   動作一字 + 結果一字 + 對象（字典編號 base36，或 _） + [D季差] + [M分鐘差] + [C次數] + [S停留秒]
  *   D／M 為與前一筆的差（可為負，前面加 -）；C 只在次數大於 1 時出現；S 只在停留大於 0 時出現。
  *   大寫字母是標記，不會跟 base36（小寫）混淆。
  *
@@ -90,6 +94,12 @@ export interface DecodedLordDeeds {
     opaque?: string;
 }
 
+export interface DecodedLordDict {
+    /** 字典是否可讀（檢查碼相符、格式正確）；空值視為可讀的空字典 */
+    readable: boolean;
+    ids: string[];
+}
+
 function escapeId(id: string): string {
     if (id === NONE) return '%5F';
     return id.replace(/%/g, '%25').replace(/\|/g, '%7C').replace(/,/g, '%2C').replace(/;/g, '%3B');
@@ -99,8 +109,8 @@ function unescapeId(raw: string): string {
     return raw.replace(/%3B/g, ';').replace(/%2C/g, ',').replace(/%7C/g, '|').replace(/%5F/g, NONE).replace(/%25/g, '%');
 }
 
-const INT36 = /^-?[0-9a-z]+$/;
 const UINT36 = /^[0-9a-z]+$/;
+const INT36 = /^-?[0-9a-z]+$/;
 const RECORD = /^(.)(.)([0-9a-z]+|_)((?:[DMCS]-?[0-9a-z]+)*)$/;
 const MARK = /([DMCS])(-?[0-9a-z]+)/g;
 
@@ -114,10 +124,38 @@ function fromBase36(raw: string): number | null {
     return Number.isFinite(n) ? n : null;
 }
 
-/** 把一位武將的紀錄編成字串；records 為空時回傳空字串（呼叫端應刪掉該欄） */
-export function encodeLordDeeds(firstSeq: number, records: readonly LordDeedRecord[]): string {
+/** 字典檢查碼：32 位 FNV-1a，base36 */
+export function dictChecksum(text: string): string {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < text.length; i++) {
+        h ^= text.charCodeAt(i);
+        h = Math.imul(h, 0x01000193);
+    }
+    return (h >>> 0).toString(36);
+}
+
+/** 把對象字典編成字串（ids 順序即編號）；ids 為空回傳 版本|檢查碼| */
+export function encodeLordDict(ids: readonly string[]): string {
+    const body = ids.map(escapeId).join(',');
+    return [String(LORD_DEED_CODEC_VERSION), dictChecksum(body), body].join('|');
+}
+
+/** 解字典。從不丟例外；檢查碼不符、版本不認得、格式壞、有重複或空 id，都回傳 readable=false */
+export function decodeLordDict(raw: unknown): DecodedLordDict {
+    if (typeof raw !== 'string' || raw === '') return { readable: true, ids: [] };
+    const parts = raw.split('|');
+    if (parts.length !== 3 || Number(parts[0]) !== LORD_DEED_CODEC_VERSION || parts[1] !== dictChecksum(parts[2])) return { readable: false, ids: [] };
+    const ids = parts[2] === '' ? [] : parts[2].split(',').map(unescapeId);
+    if (ids.some((id) => id === '') || new Set(ids).size !== ids.length) return { readable: false, ids: [] };
+    return { readable: true, ids };
+}
+
+/**
+ * 把一位武將的紀錄編成字串；records 為空時回傳空字串（呼叫端應刪掉該欄）。
+ * dict 為整份存檔的對象字典；紀錄的對象必須已在字典內（呼叫端先追加），否則丟錯。
+ */
+export function encodeLordDeeds(firstSeq: number, records: readonly LordDeedRecord[], dict: readonly string[]): string {
     if (records.length === 0) return '';
-    const dict = [...new Set(records.map((r) => r.target).filter((t) => t !== ''))].sort();
     const index = new Map(dict.map((t, i) => [t, i]));
     const base = records[0];
     let prevSeason = base.season;
@@ -125,7 +163,12 @@ export function encodeLordDeeds(firstSeq: number, records: readonly LordDeedReco
     const body = records.map((r) => {
         const action = LORD_ACTION_CODES[r.kind] ?? r.kind;
         const result = r.result === '' ? NONE : (LORD_RESULT_CODES[r.result] ?? r.result);
-        const target = r.target === '' ? NONE : toBase36(index.get(r.target)!);
+        let target = NONE;
+        if (r.target !== '') {
+            const idx = index.get(r.target);
+            if (idx === undefined) throw new Error(`lordDeeds: target not in dict: ${r.target}`);
+            target = toBase36(idx);
+        }
         let s = `${action}${result}${target}`;
         const dSeason = r.season - prevSeason;
         const dMinute = r.minute - prevMinute;
@@ -137,23 +180,24 @@ export function encodeLordDeeds(firstSeq: number, records: readonly LordDeedReco
         prevMinute = r.minute;
         return s;
     });
-    const dictText = dict.map(escapeId).join(',');
-    return [String(LORD_DEED_CODEC_VERSION), toBase36(firstSeq), toBase36(base.season), toBase36(base.minute), dictText, body.join(';')].join('|');
+    return [String(LORD_DEED_CODEC_VERSION), toBase36(firstSeq), toBase36(base.season), toBase36(base.minute), body.join(';')].join('|');
 }
 
-/** 解回紀錄。從不丟例外；任何一筆壞掉或版本不認得，整串 opaque（readable=false） */
-export function decodeLordDeeds(raw: unknown): DecodedLordDeeds {
+/**
+ * 解回紀錄。從不丟例外；任何一筆壞掉或版本不認得，整串 opaque（readable=false）。
+ * dict 省略時只讀流水號與次數（對象欄留空、不檢查編號範圍），用來估最大流水號。
+ */
+export function decodeLordDeeds(raw: unknown, dict?: readonly string[]): DecodedLordDeeds {
     const opaque = (version: number): DecodedLordDeeds => ({ readable: false, version, firstSeq: 0, records: [], opaque: typeof raw === 'string' ? raw : '' });
     if (typeof raw !== 'string' || raw === '') return { readable: true, version: LORD_DEED_CODEC_VERSION, firstSeq: 0, records: [] };
     const parts = raw.split('|');
     const version = Number(parts[0]);
-    if (version !== LORD_DEED_CODEC_VERSION || parts.length !== 6) return opaque(version);
+    if (version !== LORD_DEED_CODEC_VERSION || parts.length !== 5) return opaque(version);
     const firstSeq = fromBase36(parts[1]);
     const baseSeason = fromBase36(parts[2]);
     const baseMinute = fromBase36(parts[3]);
     if (firstSeq === null || baseSeason === null || baseMinute === null || firstSeq < 0) return opaque(version);
-    const dict = parts[4] === '' ? [] : parts[4].split(',').map(unescapeId);
-    const rawRecords = parts[5] === '' ? [] : parts[5].split(';');
+    const rawRecords = parts[4] === '' ? [] : parts[4].split(';');
     const records: LordDeedRecord[] = [];
     let season = baseSeason;
     let minute = baseMinute;
@@ -165,8 +209,10 @@ export function decodeLordDeeds(raw: unknown): DecodedLordDeeds {
         if (m[3] !== NONE) {
             if (!UINT36.test(m[3])) return opaque(version);
             const idx = parseInt(m[3], 36);
-            if (idx >= dict.length) return opaque(version);
-            target = dict[idx];
+            if (dict !== undefined) {
+                if (idx >= dict.length) return opaque(version);
+                target = dict[idx];
+            }
         }
         let dSeason = 0;
         let dMinute = 0;
