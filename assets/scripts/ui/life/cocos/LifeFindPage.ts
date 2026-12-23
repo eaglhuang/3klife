@@ -15,6 +15,7 @@ import { gridWindow } from '../LifeWorksListModel';
 import { findSentence } from './LifeFindSentence';
 import { makeBox, newUiNode, placeBox } from './LifeUiKit';
 import { streetTopBarH } from '../LifePortraitLayout';
+import { findCardButtonRect, findCardRect, findMapRect, findSideButtonH, findSideRect, findViewRect, type FindRect } from '../LifeFindPageLayout';
 import { LifePageBase, C_CARD, C_EDGE, C_PICK, C_PICK_EDGE, C_PAPER, C_TEXT, C_SUB, C_TITLE, C_INK } from './LifePageBase';
 import type { Translate } from './LifePanelView';
 
@@ -76,13 +77,15 @@ export class LifeFindPage extends LifePageBase {
             this.tr('life.find.page.subtitle', '點一位，地圖上會指給你看'), () => this.close());
         const top = h / 2 - streetTopBarH(w, h);
         const gap = Math.min(w, h) * 0.02;
-        const side = portrait ? { x: -w / 2, y: -h / 2, w, h: h * 0.2 } : { x: w / 2 - w * 0.16, y: -h / 2, w: w * 0.16, h: top + h / 2 };
-        const view = portrait ? { x: -w / 2, y: side.y + side.h, w, h: top - side.y - side.h } : { x: -w / 2, y: -h / 2, w: w - side.w, h: top + h / 2 };
+        const side = findSideRect(w, h, top);
+        const view = findViewRect(w, h, top, side);
+        const cardR = findCardRect(view, w, h, gap);
+        const mapR = findMapRect(view, cardR, gap, portrait);
 
         const art = portrait ? { w: 810, h: 1500, areas: areasJson.portrait.areas } : { w: 1600, h: 800, areas: areasJson.landscape.areas };
-        const map = fitMap(art.w, art.h, view.w, view.h);
-        const mx = view.x + (view.w - map.w) / 2;
-        const my = view.y + (view.h - map.h) / 2;
+        const map = fitMap(art.w, art.h, mapR.w, mapR.h);
+        const mx = mapR.x + (mapR.w - map.w) / 2;
+        const my = mapR.y + (mapR.h - map.h) / 2;
         this.mapArt(portrait ? 'life/scenes/city_map_p/spriteFrame' : 'life/scenes/city_map_l/spriteFrame', mx, my, map.w, map.h);
 
         const zoneId = cur?.jump ? zoneOfSpot({ sceneId: cur.jump.sceneId } as Parameters<typeof zoneOfSpot>[0]) : '';
@@ -94,7 +97,7 @@ export class LifeFindPage extends LifePageBase {
             this.box('Spot', cx - size / 2, cy - size / 2, size, size, C_PICK, C_PICK_EDGE);
             if (cur.showAvatar) this.picture(this.head(cur.generalId), cx - size * 0.45, cy - size * 0.45, size * 0.9);
         }
-        if (cur) this.card(cur, view, gap);
+        if (cur) this.card(cur, cardR, gap);
         else this.text('NoOne', this.tr('life.find.page.no_one', '現在城裡沒有認識的人'), view.x, view.y + view.h / 2, view.w, h * 0.08, h * 0.035, C_TEXT);
 
         this.box('Side', side.x, side.y, side.w, side.h, C_CARD, C_EDGE);
@@ -102,7 +105,7 @@ export class LifeFindPage extends LifePageBase {
         const rows = portrait ? 1 : 3;
         const win = gridWindow(people.length, cols, rows, this.topRow);
         this.topRow = win.topRow;
-        const btnH = portrait ? side.h * 0.3 : h * 0.11;
+        const btnH = findSideButtonH(w, h, side);
         const more = people.length > cols * rows;
         const arrowW = portrait && more ? w * 0.08 : 0;
         const moreH = !portrait && more ? btnH * 0.9 : 0;
@@ -126,32 +129,28 @@ export class LifeFindPage extends LifePageBase {
             () => { this.all = true; this.topRow = 0; this.query = ''; this.render(); });
     }
 
-    private card(cur: FindResultView, view: { x: number; y: number; w: number }, gap: number): void {
-        const { h } = this;
-        const portrait = h > this.w;
-        const cw = view.w * (portrait ? 0.94 : 0.74);
-        const ch = portrait ? h * 0.1 : h * 0.16;
-        const x = view.x + (view.w - cw) / 2;
-        const y = view.y + gap;
+    private card(cur: FindResultView, cardR: FindRect, gap: number): void {
+        const { x, y, w: cw, h: ch } = cardR;
         this.box('Card', x, y, cw, ch, C_PAPER, C_EDGE);
         const size = ch * 0.76;
         this.picture(this.head(cur.generalId), x + gap, y + (ch - size) / 2, size); // 臉和名字一樣是公開的
         const say = findSentence(cur, (k, ...a) => this.host.t(k, ...a), (k, f, ...a) => this.tr(k, f, ...a));
         // 不在街上的人不能去茶館打聽（人不在城裡），只寫在哪與何時回來
         const inquire = !cur.jump && !cur.away ? this.host.inquire : undefined;
-        const bw = cur.jump || inquire ? cw * 0.3 : 0;
+        const btn = findCardButtonRect(cardR, gap);
+        const bw = cur.jump || inquire ? btn.w : 0;
         const tx = x + gap * 2 + size;
         const tw = x + cw - bw - gap * 2 - tx;
         this.text('Where', say.title, tx, y + ch * 0.48, tw, ch * 0.34, ch * 0.22, C_INK, 'left');
         this.text('Doing', say.sub, tx, y + ch * 0.16, tw, ch * 0.3, ch * 0.17, C_INK, 'left');
         const jump = cur.jump;
         if (inquire) {
-            this.button('Ask', this.tr('life.find.page.inquire', '去茶館打聽'), x + cw - bw - gap, y + ch * 0.12, bw, ch * 0.76, true,
+            this.button('Ask', this.tr('life.find.page.inquire', '去茶館打聽'), btn.x, btn.y, btn.w, btn.h, true,
                 () => { inquire(cur.generalId); this.render(); });
         }
         if (!jump) return;
         const go = cur.level === 1 ? this.tr('life.find.page.go_area', '去這區看看') : this.tr('life.find.page.go', '過去找人');
-        this.button('Go', go, x + cw - bw - gap, y + ch * 0.12, bw, ch * 0.76, true, () => { this.close(); this.host.go(jump.sceneId, cur.generalId); });
+        this.button('Go', go, btn.x, btn.y, btn.w, btn.h, true, () => { this.close(); this.host.go(jump.sceneId, cur.generalId); });
     }
 
     private renderAll(): void {
