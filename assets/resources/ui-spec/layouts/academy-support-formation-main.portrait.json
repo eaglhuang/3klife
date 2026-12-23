@@ -1,0 +1,1225 @@
+{
+  "id": "academy-support-formation-main.portrait",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 390,
+    "designHeight": 844
+  },
+  "root": {
+    "type": "container",
+    "name": "AcademySupportFormationRoot",
+    "widget": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "children": [
+      {
+        "type": "panel",
+        "name": "SupportFormationBackdrop",
+        "widget": {
+          "left": "0.0%",
+          "right": "0.0%",
+          "top": "0.0%",
+          "bottom": "0.0%"
+        },
+        "skinSlot": "academy.supportform.m.backdrop.bg",
+        "children": []
+      },
+      {
+        "type": "panel",
+        "name": "SupportFormationFrame",
+        "widget": {
+          "left": "2.051%",
+          "right": "2.051%",
+          "top": "0.948%",
+          "bottom": "0.948%"
+        },
+        "skinSlot": "academy.supportform.m.frame.bg",
+        "children": []
+      },
+      {
+        "type": "panel",
+        "name": "SupportFormationPaper",
+        "widget": {
+          "left": "3.077%",
+          "right": "3.077%",
+          "top": "1.422%",
+          "bottom": "1.422%"
+        },
+        "skinSlot": "academy.supportform.m.paper.bg",
+        "children": []
+      },
+      {
+        "type": "panel",
+        "name": "SupportFormationBand",
+        "widget": {
+          "left": "3.077%",
+          "right": "3.077%",
+          "top": "1.422%",
+          "bottom": "88.152%"
+        },
+        "skinSlot": "academy.supportform.m.title.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "SupportFormationTitle",
+            "widget": {
+              "left": "3.279%",
+              "right": "31.148%",
+              "top": "9.091%",
+              "bottom": "50.0%"
+            },
+            "id": "supportFormationTitle",
+            "text": "",
+            "styleSlot": "academy.supportform.m.label.title"
+          },
+          {
+            "type": "label",
+            "name": "SupportFormationHint",
+            "widget": {
+              "left": "3.279%",
+              "right": "31.148%",
+              "top": "52.273%",
+              "bottom": "11.364%"
+            },
+            "id": "supportFormationHint",
+            "text": "",
+            "styleSlot": "academy.supportform.m.label.hint"
+          },
+          {
+            "type": "button",
+            "name": "SupportFormationClose",
+            "widget": {
+              "left": "72.678%",
+              "right": "3.279%",
+              "top": "14.773%",
+              "bottom": "14.773%"
+            },
+            "id": "supportFormationClose",
+            "skinSlot": "academy.supportform.m.back.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "SupportFormationCloseLabel",
+                "widget": {
+                  "left": "0.0%",
+                  "right": "0.0%",
+                  "top": "0.0%",
+                  "bottom": "0.0%"
+                },
+                "id": "supportFormationCloseLabel",
+                "text": "",
+                "styleSlot": "academy.supportform.m.label.button"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "label",
+        "name": "SupportSlotsHeader",
+        "widget": {
+          "left": "6.154%",
+          "right": "9.231%",
+          "top": "12.796%",
+          "bottom": "83.649%"
+        },
+        "id": "supportSlotsHeader",
+        "text": "",
+        "styleSlot": "academy.supportform.m.label.section"
+      },
+      {
+        "type": "button",
+        "name": "SupportSlot0",
+        "widget": {
+          "left": "6.154%",
+          "right": "52.821%",
+          "top": "17.062%",
+          "bottom": "71.564%"
+        },
+        "id": "supportSlot0",
+        "skinSlot": "academy.supportform.m.seat.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "SupportSlotName0",
+            "widget": {
+              "left": "6.25%",
+              "right": "6.25%",
+              "top": "8.333%",
+              "bottom": "39.583%"
+            },
+            "id": "supportSlotName0",
+            "text": "",
+            "styleSlot": "academy.supportform.m.label.name"
+          },
+          {
+            "type": "panel",
+            "name": "SupportSlotFilled0",
+            "widget": {
+              "left": "0.0%",
+              "right": "96.25%",
+              "top": "0.0%",
+              "bottom": "0.0%"
+            },
+            "id": "supportSlotFilled0",
+            "skinSlot": "academy.supportform.m.accent.bg",
+            "children": []
+          }
+        ]
+      },
+      {
+        "type": "button",
+        "name": "SupportSlot1",
+        "widget": {
+          "left": "49.744%",
+          "right": "9.231%",
+          "top": "17.062%",
+          "bottom": "71.564%"
+        },
+        "id": "supportSlot1",
+        "skinSlot": "academy.supportform.m.seat.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "SupportSlotName1",
+            "widget": {
+              "left": "6.25%",
+              "right": "6.25%",
+              "top": "8.333%",
+              "bottom": "39.583%"
+            },
+            "id": "supportSlotName1",
+            "text": "",
+            "styleSlot": "academy.supportform.m.label.name"
+          },
+          {
+            "type": "panel",
+            "name": "SupportSlotFilled1",
+            "widget": {
+              "left": "0.0%",
+              "right": "96.25%",
+              "top": "0.0%",
+              "bottom": "0.0%"
+            },
+            "id": "supportSlotFilled1",
+            "skinSlot": "academy.supportform.m.accent.bg",
+            "children": []
+          }
+        ]
+      },
+      {
+        "type": "button",
+        "name": "SupportSlot2",
+        "widget": {
+          "left": "6.154%",
+          "right": "52.821%",
+          "top": "29.384%",
+          "bottom": "59.242%"
+        },
+        "id": "supportSlot2",
+        "skinSlot": "academy.supportform.m.seat.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "SupportSlotName2",
+            "widget": {
+              "left": "6.25%",
+              "right": "6.25%",
+              "top": "8.333%",
+              "bottom": "39.583%"
+            },
+            "id": "supportSlotName2",
+            "text": "",
+            "styleSlot": "academy.supportform.m.label.name"
+          },
+          {
+            "type": "panel",
+            "name": "SupportSlotFilled2",
+            "widget": {
+              "left": "0.0%",
+              "right": "96.25%",
+              "top": "0.0%",
+              "bottom": "0.0%"
+            },
+            "id": "supportSlotFilled2",
+            "skinSlot": "academy.supportform.m.accent.bg",
+            "children": []
+          }
+        ]
+      },
+      {
+        "type": "button",
+        "name": "SupportSlot3",
+        "widget": {
+          "left": "49.744%",
+          "right": "9.231%",
+          "top": "29.384%",
+          "bottom": "59.242%"
+        },
+        "id": "supportSlot3",
+        "skinSlot": "academy.supportform.m.seat.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "SupportSlotName3",
+            "widget": {
+              "left": "6.25%",
+              "right": "6.25%",
+              "top": "8.333%",
+              "bottom": "39.583%"
+            },
+            "id": "supportSlotName3",
+            "text": "",
+            "styleSlot": "academy.supportform.m.label.name"
+          },
+          {
+            "type": "panel",
+            "name": "SupportSlotFilled3",
+            "widget": {
+              "left": "0.0%",
+              "right": "96.25%",
+              "top": "0.0%",
+              "bottom": "0.0%"
+            },
+            "id": "supportSlotFilled3",
+            "skinSlot": "academy.supportform.m.accent.bg",
+            "children": []
+          }
+        ]
+      },
+      {
+        "type": "button",
+        "name": "SupportSlot4",
+        "widget": {
+          "left": "6.154%",
+          "right": "52.821%",
+          "top": "41.706%",
+          "bottom": "46.919%"
+        },
+        "id": "supportSlot4",
+        "skinSlot": "academy.supportform.m.seat.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "SupportSlotName4",
+            "widget": {
+              "left": "6.25%",
+              "right": "6.25%",
+              "top": "8.333%",
+              "bottom": "39.583%"
+            },
+            "id": "supportSlotName4",
+            "text": "",
+            "styleSlot": "academy.supportform.m.label.name"
+          },
+          {
+            "type": "panel",
+            "name": "SupportSlotFilled4",
+            "widget": {
+              "left": "0.0%",
+              "right": "96.25%",
+              "top": "0.0%",
+              "bottom": "0.0%"
+            },
+            "id": "supportSlotFilled4",
+            "skinSlot": "academy.supportform.m.accent.bg",
+            "children": []
+          }
+        ]
+      },
+      {
+        "type": "button",
+        "name": "SupportSlotBorrow",
+        "widget": {
+          "left": "49.744%",
+          "right": "9.231%",
+          "top": "41.706%",
+          "bottom": "46.919%"
+        },
+        "id": "supportSlotBorrow",
+        "skinSlot": "academy.supportform.m.seat.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "SupportSlotBorrowName",
+            "widget": {
+              "left": "6.25%",
+              "right": "6.25%",
+              "top": "8.333%",
+              "bottom": "39.583%"
+            },
+            "id": "supportSlotBorrowName",
+            "text": "",
+            "styleSlot": "academy.supportform.m.label.name"
+          }
+        ]
+      },
+      {
+        "type": "label",
+        "name": "SupportFormationError",
+        "widget": {
+          "left": "6.154%",
+          "right": "9.231%",
+          "top": "86.256%",
+          "bottom": "10.19%"
+        },
+        "id": "supportFormationError",
+        "text": "",
+        "styleSlot": "academy.supportform.m.label.error"
+      },
+      {
+        "type": "scroll-view",
+        "name": "SupportCandidateList",
+        "widget": {
+          "left": "6.154%",
+          "right": "9.231%",
+          "top": "54.028%",
+          "bottom": "14.455%"
+        },
+        "skinSlot": "academy.supportform.m.list.bg",
+        "children": [
+          {
+            "type": "container",
+            "name": "SupportCandidateContent",
+            "widget": {
+              "left": 0,
+              "right": 0,
+              "top": 0
+            },
+            "height": 1600,
+            "children": [
+              {
+                "type": "label",
+                "name": "SupportOwnHeader",
+                "widget": {
+                  "left": "0.0%",
+                  "right": "0.0%",
+                  "top": "0.0%",
+                  "bottom": "97.875%"
+                },
+                "id": "supportOwnHeader",
+                "text": "",
+                "styleSlot": "academy.supportform.m.label.section"
+              },
+              {
+                "type": "label",
+                "name": "SupportOwnEmpty",
+                "widget": {
+                  "left": "0.0%",
+                  "right": "0.0%",
+                  "top": "2.125%",
+                  "bottom": "95.75%"
+                },
+                "id": "supportOwnEmpty",
+                "text": "",
+                "styleSlot": "academy.supportform.m.label.empty"
+              },
+              {
+                "type": "button",
+                "name": "SupportPickOwn0",
+                "widget": {
+                  "left": "0.0%",
+                  "right": "0.0%",
+                  "top": "4.5%",
+                  "bottom": "89.5%"
+                },
+                "id": "supportPickOwn0",
+                "skinSlot": "academy.supportform.m.card.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "SupportPickOwnName0",
+                    "widget": {
+                      "left": "3.636%",
+                      "right": "27.879%",
+                      "top": "8.333%",
+                      "bottom": "50.0%"
+                    },
+                    "id": "supportPickOwnName0",
+                    "text": "",
+                    "styleSlot": "academy.supportform.m.label.name"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SupportPickOwnSelected0",
+                    "widget": {
+                      "left": "0.0%",
+                      "right": "98.182%",
+                      "top": "0.0%",
+                      "bottom": "0.0%"
+                    },
+                    "id": "supportPickOwnSelected0",
+                    "skinSlot": "academy.supportform.m.accent.bg",
+                    "children": []
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SupportPickOwnLock0",
+                    "widget": {
+                      "left": "74.545%",
+                      "right": "3.636%",
+                      "top": "8.333%",
+                      "bottom": "62.5%"
+                    },
+                    "id": "supportPickOwnLock0",
+                    "skinSlot": "academy.supportform.lock.bg",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "SupportPickOwn1",
+                "widget": {
+                  "left": "0.0%",
+                  "right": "0.0%",
+                  "top": "11.0%",
+                  "bottom": "83.0%"
+                },
+                "id": "supportPickOwn1",
+                "skinSlot": "academy.supportform.m.card.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "SupportPickOwnName1",
+                    "widget": {
+                      "left": "3.636%",
+                      "right": "27.879%",
+                      "top": "8.333%",
+                      "bottom": "50.0%"
+                    },
+                    "id": "supportPickOwnName1",
+                    "text": "",
+                    "styleSlot": "academy.supportform.m.label.name"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SupportPickOwnSelected1",
+                    "widget": {
+                      "left": "0.0%",
+                      "right": "98.182%",
+                      "top": "0.0%",
+                      "bottom": "0.0%"
+                    },
+                    "id": "supportPickOwnSelected1",
+                    "skinSlot": "academy.supportform.m.accent.bg",
+                    "children": []
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SupportPickOwnLock1",
+                    "widget": {
+                      "left": "74.545%",
+                      "right": "3.636%",
+                      "top": "8.333%",
+                      "bottom": "62.5%"
+                    },
+                    "id": "supportPickOwnLock1",
+                    "skinSlot": "academy.supportform.lock.bg",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "SupportPickOwn2",
+                "widget": {
+                  "left": "0.0%",
+                  "right": "0.0%",
+                  "top": "17.5%",
+                  "bottom": "76.5%"
+                },
+                "id": "supportPickOwn2",
+                "skinSlot": "academy.supportform.m.card.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "SupportPickOwnName2",
+                    "widget": {
+                      "left": "3.636%",
+                      "right": "27.879%",
+                      "top": "8.333%",
+                      "bottom": "50.0%"
+                    },
+                    "id": "supportPickOwnName2",
+                    "text": "",
+                    "styleSlot": "academy.supportform.m.label.name"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SupportPickOwnSelected2",
+                    "widget": {
+                      "left": "0.0%",
+                      "right": "98.182%",
+                      "top": "0.0%",
+                      "bottom": "0.0%"
+                    },
+                    "id": "supportPickOwnSelected2",
+                    "skinSlot": "academy.supportform.m.accent.bg",
+                    "children": []
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SupportPickOwnLock2",
+                    "widget": {
+                      "left": "74.545%",
+                      "right": "3.636%",
+                      "top": "8.333%",
+                      "bottom": "62.5%"
+                    },
+                    "id": "supportPickOwnLock2",
+                    "skinSlot": "academy.supportform.lock.bg",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "SupportPickOwn3",
+                "widget": {
+                  "left": "0.0%",
+                  "right": "0.0%",
+                  "top": "24.0%",
+                  "bottom": "70.0%"
+                },
+                "id": "supportPickOwn3",
+                "skinSlot": "academy.supportform.m.card.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "SupportPickOwnName3",
+                    "widget": {
+                      "left": "3.636%",
+                      "right": "27.879%",
+                      "top": "8.333%",
+                      "bottom": "50.0%"
+                    },
+                    "id": "supportPickOwnName3",
+                    "text": "",
+                    "styleSlot": "academy.supportform.m.label.name"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SupportPickOwnSelected3",
+                    "widget": {
+                      "left": "0.0%",
+                      "right": "98.182%",
+                      "top": "0.0%",
+                      "bottom": "0.0%"
+                    },
+                    "id": "supportPickOwnSelected3",
+                    "skinSlot": "academy.supportform.m.accent.bg",
+                    "children": []
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SupportPickOwnLock3",
+                    "widget": {
+                      "left": "74.545%",
+                      "right": "3.636%",
+                      "top": "8.333%",
+                      "bottom": "62.5%"
+                    },
+                    "id": "supportPickOwnLock3",
+                    "skinSlot": "academy.supportform.lock.bg",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "SupportPickOwn4",
+                "widget": {
+                  "left": "0.0%",
+                  "right": "0.0%",
+                  "top": "30.5%",
+                  "bottom": "63.5%"
+                },
+                "id": "supportPickOwn4",
+                "skinSlot": "academy.supportform.m.card.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "SupportPickOwnName4",
+                    "widget": {
+                      "left": "3.636%",
+                      "right": "27.879%",
+                      "top": "8.333%",
+                      "bottom": "50.0%"
+                    },
+                    "id": "supportPickOwnName4",
+                    "text": "",
+                    "styleSlot": "academy.supportform.m.label.name"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SupportPickOwnSelected4",
+                    "widget": {
+                      "left": "0.0%",
+                      "right": "98.182%",
+                      "top": "0.0%",
+                      "bottom": "0.0%"
+                    },
+                    "id": "supportPickOwnSelected4",
+                    "skinSlot": "academy.supportform.m.accent.bg",
+                    "children": []
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SupportPickOwnLock4",
+                    "widget": {
+                      "left": "74.545%",
+                      "right": "3.636%",
+                      "top": "8.333%",
+                      "bottom": "62.5%"
+                    },
+                    "id": "supportPickOwnLock4",
+                    "skinSlot": "academy.supportform.lock.bg",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "SupportPickOwn5",
+                "widget": {
+                  "left": "0.0%",
+                  "right": "0.0%",
+                  "top": "37.0%",
+                  "bottom": "57.0%"
+                },
+                "id": "supportPickOwn5",
+                "skinSlot": "academy.supportform.m.card.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "SupportPickOwnName5",
+                    "widget": {
+                      "left": "3.636%",
+                      "right": "27.879%",
+                      "top": "8.333%",
+                      "bottom": "50.0%"
+                    },
+                    "id": "supportPickOwnName5",
+                    "text": "",
+                    "styleSlot": "academy.supportform.m.label.name"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SupportPickOwnSelected5",
+                    "widget": {
+                      "left": "0.0%",
+                      "right": "98.182%",
+                      "top": "0.0%",
+                      "bottom": "0.0%"
+                    },
+                    "id": "supportPickOwnSelected5",
+                    "skinSlot": "academy.supportform.m.accent.bg",
+                    "children": []
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SupportPickOwnLock5",
+                    "widget": {
+                      "left": "74.545%",
+                      "right": "3.636%",
+                      "top": "8.333%",
+                      "bottom": "62.5%"
+                    },
+                    "id": "supportPickOwnLock5",
+                    "skinSlot": "academy.supportform.lock.bg",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "SupportPickOwn6",
+                "widget": {
+                  "left": "0.0%",
+                  "right": "0.0%",
+                  "top": "43.5%",
+                  "bottom": "50.5%"
+                },
+                "id": "supportPickOwn6",
+                "skinSlot": "academy.supportform.m.card.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "SupportPickOwnName6",
+                    "widget": {
+                      "left": "3.636%",
+                      "right": "27.879%",
+                      "top": "8.333%",
+                      "bottom": "50.0%"
+                    },
+                    "id": "supportPickOwnName6",
+                    "text": "",
+                    "styleSlot": "academy.supportform.m.label.name"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SupportPickOwnSelected6",
+                    "widget": {
+                      "left": "0.0%",
+                      "right": "98.182%",
+                      "top": "0.0%",
+                      "bottom": "0.0%"
+                    },
+                    "id": "supportPickOwnSelected6",
+                    "skinSlot": "academy.supportform.m.accent.bg",
+                    "children": []
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SupportPickOwnLock6",
+                    "widget": {
+                      "left": "74.545%",
+                      "right": "3.636%",
+                      "top": "8.333%",
+                      "bottom": "62.5%"
+                    },
+                    "id": "supportPickOwnLock6",
+                    "skinSlot": "academy.supportform.lock.bg",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "SupportPickOwn7",
+                "widget": {
+                  "left": "0.0%",
+                  "right": "0.0%",
+                  "top": "50.0%",
+                  "bottom": "44.0%"
+                },
+                "id": "supportPickOwn7",
+                "skinSlot": "academy.supportform.m.card.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "SupportPickOwnName7",
+                    "widget": {
+                      "left": "3.636%",
+                      "right": "27.879%",
+                      "top": "8.333%",
+                      "bottom": "50.0%"
+                    },
+                    "id": "supportPickOwnName7",
+                    "text": "",
+                    "styleSlot": "academy.supportform.m.label.name"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SupportPickOwnSelected7",
+                    "widget": {
+                      "left": "0.0%",
+                      "right": "98.182%",
+                      "top": "0.0%",
+                      "bottom": "0.0%"
+                    },
+                    "id": "supportPickOwnSelected7",
+                    "skinSlot": "academy.supportform.m.accent.bg",
+                    "children": []
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SupportPickOwnLock7",
+                    "widget": {
+                      "left": "74.545%",
+                      "right": "3.636%",
+                      "top": "8.333%",
+                      "bottom": "62.5%"
+                    },
+                    "id": "supportPickOwnLock7",
+                    "skinSlot": "academy.supportform.lock.bg",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "label",
+                "name": "SupportBorrowHeader",
+                "widget": {
+                  "left": "0.0%",
+                  "right": "0.0%",
+                  "top": "56.5%",
+                  "bottom": "41.375%"
+                },
+                "id": "supportBorrowHeader",
+                "text": "",
+                "styleSlot": "academy.supportform.m.label.section"
+              },
+              {
+                "type": "label",
+                "name": "SupportBorrowEmpty",
+                "widget": {
+                  "left": "0.0%",
+                  "right": "0.0%",
+                  "top": "58.625%",
+                  "bottom": "39.25%"
+                },
+                "id": "supportBorrowEmpty",
+                "text": "",
+                "styleSlot": "academy.supportform.m.label.empty"
+              },
+              {
+                "type": "button",
+                "name": "SupportPickBorrow0",
+                "widget": {
+                  "left": "0.0%",
+                  "right": "0.0%",
+                  "top": "61.0%",
+                  "bottom": "33.0%"
+                },
+                "id": "supportPickBorrow0",
+                "skinSlot": "academy.supportform.m.card.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "SupportPickBorrowName0",
+                    "widget": {
+                      "left": "3.636%",
+                      "right": "3.636%",
+                      "top": "8.333%",
+                      "bottom": "50.0%"
+                    },
+                    "id": "supportPickBorrowName0",
+                    "text": "",
+                    "styleSlot": "academy.supportform.m.label.name"
+                  },
+                  {
+                    "type": "label",
+                    "name": "SupportPickBorrowReason0",
+                    "widget": {
+                      "left": "3.636%",
+                      "right": "3.636%",
+                      "top": "52.083%",
+                      "bottom": "10.417%"
+                    },
+                    "id": "supportPickBorrowReason0",
+                    "text": "",
+                    "styleSlot": "academy.supportform.m.label.reason"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SupportPickBorrowSelected0",
+                    "widget": {
+                      "left": "0.0%",
+                      "right": "98.182%",
+                      "top": "0.0%",
+                      "bottom": "0.0%"
+                    },
+                    "id": "supportPickBorrowSelected0",
+                    "skinSlot": "academy.supportform.m.accent.bg",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "SupportPickBorrow1",
+                "widget": {
+                  "left": "0.0%",
+                  "right": "0.0%",
+                  "top": "67.5%",
+                  "bottom": "26.5%"
+                },
+                "id": "supportPickBorrow1",
+                "skinSlot": "academy.supportform.m.card.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "SupportPickBorrowName1",
+                    "widget": {
+                      "left": "3.636%",
+                      "right": "3.636%",
+                      "top": "8.333%",
+                      "bottom": "50.0%"
+                    },
+                    "id": "supportPickBorrowName1",
+                    "text": "",
+                    "styleSlot": "academy.supportform.m.label.name"
+                  },
+                  {
+                    "type": "label",
+                    "name": "SupportPickBorrowReason1",
+                    "widget": {
+                      "left": "3.636%",
+                      "right": "3.636%",
+                      "top": "52.083%",
+                      "bottom": "10.417%"
+                    },
+                    "id": "supportPickBorrowReason1",
+                    "text": "",
+                    "styleSlot": "academy.supportform.m.label.reason"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SupportPickBorrowSelected1",
+                    "widget": {
+                      "left": "0.0%",
+                      "right": "98.182%",
+                      "top": "0.0%",
+                      "bottom": "0.0%"
+                    },
+                    "id": "supportPickBorrowSelected1",
+                    "skinSlot": "academy.supportform.m.accent.bg",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "SupportPickBorrow2",
+                "widget": {
+                  "left": "0.0%",
+                  "right": "0.0%",
+                  "top": "74.0%",
+                  "bottom": "20.0%"
+                },
+                "id": "supportPickBorrow2",
+                "skinSlot": "academy.supportform.m.card.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "SupportPickBorrowName2",
+                    "widget": {
+                      "left": "3.636%",
+                      "right": "3.636%",
+                      "top": "8.333%",
+                      "bottom": "50.0%"
+                    },
+                    "id": "supportPickBorrowName2",
+                    "text": "",
+                    "styleSlot": "academy.supportform.m.label.name"
+                  },
+                  {
+                    "type": "label",
+                    "name": "SupportPickBorrowReason2",
+                    "widget": {
+                      "left": "3.636%",
+                      "right": "3.636%",
+                      "top": "52.083%",
+                      "bottom": "10.417%"
+                    },
+                    "id": "supportPickBorrowReason2",
+                    "text": "",
+                    "styleSlot": "academy.supportform.m.label.reason"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SupportPickBorrowSelected2",
+                    "widget": {
+                      "left": "0.0%",
+                      "right": "98.182%",
+                      "top": "0.0%",
+                      "bottom": "0.0%"
+                    },
+                    "id": "supportPickBorrowSelected2",
+                    "skinSlot": "academy.supportform.m.accent.bg",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "SupportPickBorrow3",
+                "widget": {
+                  "left": "0.0%",
+                  "right": "0.0%",
+                  "top": "80.5%",
+                  "bottom": "13.5%"
+                },
+                "id": "supportPickBorrow3",
+                "skinSlot": "academy.supportform.m.card.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "SupportPickBorrowName3",
+                    "widget": {
+                      "left": "3.636%",
+                      "right": "3.636%",
+                      "top": "8.333%",
+                      "bottom": "50.0%"
+                    },
+                    "id": "supportPickBorrowName3",
+                    "text": "",
+                    "styleSlot": "academy.supportform.m.label.name"
+                  },
+                  {
+                    "type": "label",
+                    "name": "SupportPickBorrowReason3",
+                    "widget": {
+                      "left": "3.636%",
+                      "right": "3.636%",
+                      "top": "52.083%",
+                      "bottom": "10.417%"
+                    },
+                    "id": "supportPickBorrowReason3",
+                    "text": "",
+                    "styleSlot": "academy.supportform.m.label.reason"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SupportPickBorrowSelected3",
+                    "widget": {
+                      "left": "0.0%",
+                      "right": "98.182%",
+                      "top": "0.0%",
+                      "bottom": "0.0%"
+                    },
+                    "id": "supportPickBorrowSelected3",
+                    "skinSlot": "academy.supportform.m.accent.bg",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "SupportPickBorrow4",
+                "widget": {
+                  "left": "0.0%",
+                  "right": "0.0%",
+                  "top": "87.0%",
+                  "bottom": "7.0%"
+                },
+                "id": "supportPickBorrow4",
+                "skinSlot": "academy.supportform.m.card.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "SupportPickBorrowName4",
+                    "widget": {
+                      "left": "3.636%",
+                      "right": "3.636%",
+                      "top": "8.333%",
+                      "bottom": "50.0%"
+                    },
+                    "id": "supportPickBorrowName4",
+                    "text": "",
+                    "styleSlot": "academy.supportform.m.label.name"
+                  },
+                  {
+                    "type": "label",
+                    "name": "SupportPickBorrowReason4",
+                    "widget": {
+                      "left": "3.636%",
+                      "right": "3.636%",
+                      "top": "52.083%",
+                      "bottom": "10.417%"
+                    },
+                    "id": "supportPickBorrowReason4",
+                    "text": "",
+                    "styleSlot": "academy.supportform.m.label.reason"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SupportPickBorrowSelected4",
+                    "widget": {
+                      "left": "0.0%",
+                      "right": "98.182%",
+                      "top": "0.0%",
+                      "bottom": "0.0%"
+                    },
+                    "id": "supportPickBorrowSelected4",
+                    "skinSlot": "academy.supportform.m.accent.bg",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "SupportPickBorrow5",
+                "widget": {
+                  "left": "0.0%",
+                  "right": "0.0%",
+                  "top": "93.5%",
+                  "bottom": "0.5%"
+                },
+                "id": "supportPickBorrow5",
+                "skinSlot": "academy.supportform.m.card.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "SupportPickBorrowName5",
+                    "widget": {
+                      "left": "3.636%",
+                      "right": "3.636%",
+                      "top": "8.333%",
+                      "bottom": "50.0%"
+                    },
+                    "id": "supportPickBorrowName5",
+                    "text": "",
+                    "styleSlot": "academy.supportform.m.label.name"
+                  },
+                  {
+                    "type": "label",
+                    "name": "SupportPickBorrowReason5",
+                    "widget": {
+                      "left": "3.636%",
+                      "right": "3.636%",
+                      "top": "52.083%",
+                      "bottom": "10.417%"
+                    },
+                    "id": "supportPickBorrowReason5",
+                    "text": "",
+                    "styleSlot": "academy.supportform.m.label.reason"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SupportPickBorrowSelected5",
+                    "widget": {
+                      "left": "0.0%",
+                      "right": "98.182%",
+                      "top": "0.0%",
+                      "bottom": "0.0%"
+                    },
+                    "id": "supportPickBorrowSelected5",
+                    "skinSlot": "academy.supportform.m.accent.bg",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "button",
+        "name": "SupportFormationConfirm",
+        "widget": {
+          "left": "6.154%",
+          "right": "9.231%",
+          "top": "90.521%",
+          "bottom": "1.896%"
+        },
+        "id": "supportFormationConfirm",
+        "skinSlot": "academy.supportform.confirm.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "SupportFormationConfirmLabel",
+            "widget": {
+              "left": "0.0%",
+              "right": "0.0%",
+              "top": "0.0%",
+              "bottom": "0.0%"
+            },
+            "id": "supportFormationConfirmLabel",
+            "text": "",
+            "styleSlot": "academy.supportform.m.label.button"
+          }
+        ]
+      }
+    ]
+  }
+}
