@@ -9,7 +9,7 @@
  * - Q 頭：qheadCandidates → avatarCandidates → 未知頭像（與 AvatarTalkHead／GeneralAvatarLoader 同順序）
  * - Q 版全身：sprites/generals/chibi/<file>_chibi，只列 CHIBI_GENERAL_IDS 內有檔的武將
  *
- * 學員只用學府現用的一般立繪與半身像，不加任何其他風格的立繪路徑。
+ * 學員是未成年角色：只用逐張看過、衣著完整端莊的本人立繪（MODEST_STUDENT_PORTRAIT_IDS），不加任何其他風格的立繪路徑。
  */
 import { sceneArtPath } from '../../core/life/LifeSceneArt';
 import {
@@ -17,6 +17,7 @@ import {
     avatarPlaceholderPath,
     bustCandidates,
     generalIdFromKey,
+    portraitCandidates,
     resolveGeneralPortraitResources,
 } from '../../core/systems/GeneralArtPaths';
 import { qheadCandidates } from '../../core/systems/AvatarTalkHead';
@@ -81,21 +82,82 @@ export function studentStageOf(age?: number | null): StudentStage {
 const STUDENT_DIR = 'sprites/generals/students';
 
 /**
- * 學員圖路徑（只回學員自己的圖，永遠不落到武將立繪）。
- * 檔名：sprites/generals/students/student_{child|teen}_{f|m}_{full|chibi}
- * 沒有圖檔時回空陣列，呼叫端改畫剪影（依性別、髮型區分，淡金邊）。
+ * 可以放在學生位置的本人立繪（2026-12-24 逐張看過：衣著完整端莊）。新增立繪要先看過才能加進來。
+ * 不合格不用：低胸、露腿、露肩、貼身挑逗姿勢的女性立繪（見提交說明）。
  */
-export function studentHeroOf(_id: string, target?: { gender?: string | null; age?: number | null }): string[] {
-    const g = studentGenderOf(target?.gender);
-    const stage = studentStageOf(target?.age);
-    return [`${STUDENT_DIR}/student_${stage}_${g}_full`];
+export const MODEST_STUDENT_PORTRAIT_IDS: readonly string[] = [
+    'ahui-nan', 'bian-fu-ren', 'bu-lian-shi', 'bu-zhi', 'cao-ang', 'cao-cao', 'cao-hong', 'cao-pi',
+    'cao-ren', 'cao-xian', 'cao-xiu', 'cao-zhang', 'cao-zhi', 'chen-dao', 'chen-qun', 'chen-tai',
+    'chen-wu', 'chen-zhi', 'cheng-bing', 'cheng-pu', 'cheng-yu', 'deng-ai', 'deng-zhi', 'dian-wei',
+    'ding-feng', 'dong-tu-na', 'dong-yun', 'dong-zhao', 'dong-zhuo', 'du-qiong', 'e-huan', 'fa-zheng',
+    'fei-guan', 'fei-shi', 'fei-yi', 'fu-shou', 'fu-tong', 'gan-ning', 'gao-gan', 'gao-lan',
+    'gongsun-yuan', 'gongsun-zan', 'gou-fu', 'gu-yong', 'guan-ning', 'guan-suo', 'guan-xing', 'guan-yin-ping',
+    'guan-yu', 'guo-huai', 'guo-jia', 'guo-tu', 'han-dang', 'han-hao', 'han-sui', 'han-xuan',
+    'he-qi', 'hu-zun', 'hua-tuo', 'hua-xin', 'huang-gai', 'huang-quan', 'huang-zhong', 'huo-yi',
+    'jia-xu', 'jian-yong', 'jiang-wan', 'jiang-wei', 'jin-huan-san-jie', 'jin-xuan', 'ju-shou', 'ke-bi-neng',
+    'kong-rong', 'le-jin', 'li-dian', 'li-hui', 'li-yan', 'liao-hua', 'liao-li', 'ling-tong',
+    'liu-ba', 'liu-bao', 'liu-bei', 'liu-biao', 'liu-chen', 'liu-du', 'liu-feng', 'liu-yan',
+    'liu-ye', 'liu-zhang', 'lu-bu', 'lu-kang', 'lu-meng', 'lu-su', 'lu-xun', 'lu-yin',
+    'luo-xian', 'lv-dai', 'lv-fan', 'lv-kai', 'ma-chao', 'ma-dai', 'ma-liang', 'ma-teng',
+    'ma-yun-lu', 'ma-zhong', 'man-chong', 'mao-jie', 'meng-da', 'meng-huo', 'mi-heng', 'mi-shi',
+    'mi-zhu', 'mu-lu-da-wang', 'pan-jun', 'pan-zhang', 'pang-de', 'pang-tong', 'peng-yang', 'qin-mi',
+    'quan-cong', 'sha-mo-ke', 'shen-pei', 'sima-hui', 'sima-shi', 'sima-yi', 'sima-zhao', 'sun-ce',
+    'sun-hao', 'sun-huan', 'sun-jian', 'sun-jun', 'sun-li', 'sun-qian', 'sun-quan', 'sun-shao',
+    'sun-sheng', 'sun-yi', 'taishi-ci', 'tao-qian', 'tian-chou', 'tian-feng', 'wang-hun', 'wang-ji',
+    'wang-lang', 'wang-ping', 'wang-shuang', 'wei-yan', 'wei-zhao', 'wen-chou', 'wen-pin', 'wen-qin',
+    'wu-ban', 'wu-guo-tai', 'wu-tugu', 'xi-zhi-cai', 'xiahou-dun', 'xiahou-ling-nv', 'xiahou-yuan', 'xu-huang',
+    'xu-sheng', 'xu-shi', 'xu-shu', 'xu-zhu', 'xue-zong', 'xun-you', 'xun-yu', 'yan-liang',
+    'yang-yi', 'yi-ji', 'yin-mo', 'yu-fan', 'yu-ji', 'yu-jin', 'yuan-shang', 'yuan-shao',
+    'yuan-shu', 'yuan-tan', 'yuan-xi', 'zhang-bao', 'zhang-bao-enemy', 'zhang-fei', 'zhang-he', 'zhang-jue',
+    'zhang-liang-enemy', 'zhang-liao', 'zhang-lu', 'zhang-nan', 'zhang-xian', 'zhang-xiu', 'zhang-yi', 'zhang-yi-shu',
+    'zhang-zhao', 'zhao-e', 'zhao-fan', 'zhao-yun', 'zhong-hui', 'zhou-tai', 'zhou-yu', 'zhu-bao',
+    'zhu-huan', 'zhu-ji', 'zhu-jun', 'zhu-ran', 'zhu-rong', 'zhu-yi', 'zhuge-jin', 'zhuge-ke',
+    'zhuge-liang', 'zuo-ci',
+];
+
+const MODEST_SET: ReadonlySet<string> = new Set(MODEST_STUDENT_PORTRAIT_IDS);
+
+/** 沒有本人圖時的剪影底圖：衣著完整的長袍全身立繪（壓暗後看不出是誰） */
+const SHADOW_BASE_ID: Readonly<Record<StudentGender, string>> = { m: 'zhuge-liang', f: 'bu-lian-shi' };
+
+/** 剪影的深褐色（乘在圖上）、淡金邊顏色，以及金邊的偏移方向（乘上邊寬） */
+export const STUDENT_SHADOW_RGB = [46, 30, 20] as const;
+export const STUDENT_RIM_RGB = [246, 214, 140] as const;
+export const STUDENT_RIM_OFFSETS: readonly (readonly [number, number])[] = [[1, 0], [0.5, 0.87], [-0.5, 0.87], [-1, 0], [-0.5, -0.87], [0.5, -0.87]];
+
+/** 學員本人可用的武將 id；子嗣沒有本人圖、或本人立繪不合格時回 null */
+function ownArtId(id: string): string | null {
+    const general = generalIdFromKey(id);
+    return MODEST_SET.has(general) ? general : null;
 }
 
-/** 學員 Q 版全身候選路徑；沒有圖回空陣列（呼叫端畫剪影）。 */
-export function studentChibiOf(_id: string, target?: { gender?: string | null; age?: number | null }): string[] {
+export function studentShadowOf(target?: { gender?: string | null; age?: number | null }): string {
+    return portraitCandidates(SHADOW_BASE_ID[studentGenderOf(target?.gender)])[0];
+}
+
+/**
+ * 學員大圖候選：students 目錄的學員圖 → 本人立繪（審過才有）→ 剪影底圖（呼叫端要壓暗，見 studentShadowOf）。
+ * 檔名：sprites/generals/students/student_{child|teen}_{f|m}_{full|chibi}
+ */
+export function studentHeroOf(id: string, target?: { gender?: string | null; age?: number | null }): string[] {
     const g = studentGenderOf(target?.gender);
     const stage = studentStageOf(target?.age);
-    return [`${STUDENT_DIR}/student_${stage}_${g}_chibi`];
+    const own = ownArtId(id);
+    return [`${STUDENT_DIR}/student_${stage}_${g}_full`, ...(own ? portraitCandidates(own) : []), studentShadowOf(target)];
+}
+
+/** 學員 Q 版全身候選：students 目錄 → 本人 Q 版（審過立繪的人才用）。 */
+export function studentChibiOf(id: string, target?: { gender?: string | null; age?: number | null }): string[] {
+    const g = studentGenderOf(target?.gender);
+    const stage = studentStageOf(target?.age);
+    const own = ownArtId(id);
+    return [`${STUDENT_DIR}/student_${stage}_${g}_chibi`, ...(own ? chibiOf(own) : [])];
+}
+
+/** 名牌小頭像：只有本人（審過）才有；沒有就不畫 */
+export function studentHeadOf(id: string): string[] {
+    const own = ownArtId(id);
+    return own ? avatarCandidates(own) : [];
 }
 
 /** Q 頭候選路徑：Q 頭 → 既有頭像 → 未知頭像（依性別）。 */

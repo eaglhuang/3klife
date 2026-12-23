@@ -10,7 +10,6 @@
 import { uxFitText, uxFrame, uxTextWidth, type UxFrame, type UxHead, type UxInsets, type UxItem, type UxPaintSpec, type UxRect } from './UxDraw';
 import { sessionText, type AcademySessionExtra, type AcademySessionPageView, type SessionCourseInput, type SessionTextLookup } from './AcademySessionPageModel';
 import { entrySub, fitOneLineSize, sessionClip } from './AcademySessionLayout';
-import { studentGenderOf, studentStageOf } from './AcademyMobileArt';
 import type { AcademyMobileData, AcademyStatKey, MobileCourse, MobileMentor } from './AcademyMobileTypes';
 
 /** 圖路徑來源（正式用 AcademyMobileArt；測試可塞假的） */
@@ -18,6 +17,8 @@ export interface MobileArt {
     sceneOf(stat: AcademyStatKey): string[];
     courseIconOf(stat: AcademyStatKey): string[];
     studentHeroOf(id: string, target?: { gender?: string | null; age?: number | null }): string[];
+    studentShadowOf(target?: { gender?: string | null; age?: number | null }): string;
+    studentHeadOf(id: string): string[];
 }
 
 export interface AcademyMobileOptions {
@@ -183,7 +184,7 @@ export function academyMobileScreen(
 
     // 學員大立繪：頭頂約在畫面兩成高，往下鋪到底（下半身被五圍與圓鈕蓋住）
     const heroTop = Math.max(headerBottom, sy + sh * HERO_TOP);
-    out.push(studentImage(opts.art, mobile, 'hero', rectOf(sx, heroTop, sw, Math.max(1, barY + barH - heroTop))));
+    out.push(studentImage(opts.art, mobile, rectOf(sx, heroTop, sw, Math.max(1, barY + barH - heroTop))));
 
     // 所選課的斜角色帶（圖示、課名、蓄勢爆發）與台詞泡泡
     let bannerBottom = headerBottom;
@@ -330,7 +331,7 @@ export function academyMobileScreen(
     }
 
     // 確認結算：矮卡蓋在圓鈕與最下排的位置
-    if (panelKind === 'confirm' && panel) confirmSheet(out, regions, panel, mobile, circleTop - 4, barY + barH, sx, sw);
+    if (panelKind === 'confirm' && panel) confirmSheet(out, regions, panel, mobile, circleTop - 4, barY + barH, sx, sw, opts.art);
     else if (opts.menuOpen) menuSheet(out, regions, ex, f, barY, sx, sw, T('menu', '選單'), T('menu_close', '關閉'));
     return { frame: f, items: out, fx, regions };
 }
@@ -351,19 +352,17 @@ function imageOf(paths: string[]): { path: string; alts?: string[] } {
     return paths.length > 0 ? { path: paths[0], ...(paths.length > 1 ? { alts: paths.slice(1) } : {}) } : { path: '' };
 }
 
-function silhouetteOf(mobile: AcademyMobileData): { gender: 'f' | 'm'; stage: 'child' | 'teen' } {
-    return { gender: studentGenderOf(mobile.studentGender), stage: studentStageOf(mobile.studentAge) };
+/** 學生大圖：學員圖 → 本人立繪 → 壓暗的剪影底圖 */
+function studentImage(art: MobileArt, mobile: AcademyMobileData, r: UxRect): UxItem {
+    const target = { gender: mobile.studentGender, age: mobile.studentAge };
+    const paths = art.studentHeroOf(mobile.studentArtId ?? mobile.studentId, target);
+    return { k: 'image', ...imageOf(paths), bright: 1, fit: 'hero', shadowPath: art.studentShadowOf(target), ...r };
 }
 
-/** 學生大圖：只用學生自己的圖；沒圖畫剪影，絕不用武將立繪 */
-function studentImage(art: MobileArt, mobile: AcademyMobileData, fit: 'hero' | 'cover', r: UxRect): UxItem {
-    const paths = art.studentHeroOf(mobile.studentId, { gender: mobile.studentGender, age: mobile.studentAge });
-    return { k: 'image', ...imageOf(paths), bright: 1, fit, silhouette: silhouetteOf(mobile), ...r };
-}
-
-/** 名牌上的學生小頭像位置：學生沒有頭像圖，畫頭肩剪影 */
-function studentPlate(mobile: AcademyMobileData, r: UxRect): UxItem {
-    return { k: 'image', path: '', bright: 1, silhouette: { ...silhouetteOf(mobile), bust: true }, ...r };
+/** 名牌上的學生小頭像：有本人頭像才畫 */
+function studentPlate(art: MobileArt, mobile: AcademyMobileData, r: UxRect): UxItem[] {
+    const paths = art.studentHeadOf(mobile.studentArtId ?? mobile.studentId);
+    return paths.length > 0 ? [{ k: 'image', ...imageOf(paths), bright: 1, ...r }] : [];
 }
 
 /** 右側直排陪練 Q 頭：高度不夠時縮小到 34，再不夠只畫放得下的並標「+N」 */
@@ -426,7 +425,7 @@ function eventScreen(out: UxItem[], regions: MobileRegion[], f: UxFrame, mobile:
     // 左上名牌：頭像＋名字
     const nameW = Math.max(TAP * 2, Math.min(200, helpX - 8 - (sx + PAD)));
     out.push({ k: 'box', style: 'panel', ...rectOf(sx + PAD, top, nameW, TAP) });
-    out.push(studentPlate(mobile, rectOf(sx + PAD + 4, top + 4, TAP - 8, TAP - 8)));
+    out.push(...studentPlate(opts.art, mobile, rectOf(sx + PAD + 4, top + 4, TAP - 8, TAP - 8)));
     txt(out, mobile.studentName, 18, 'cream', rectOf(sx + PAD + TAP, top, nameW - TAP - 8, TAP), { bold: true, align: 'left' });
     // 右上：？與返回（位置維持）
     out.push({ k: 'button', name: 'MobileHelp', action: 'help', style: 'dark', label: '？', size: 22, x: helpX, y: top + 4, w: TAP, h: TAP });
@@ -443,7 +442,7 @@ function eventScreen(out: UxItem[], regions: MobileRegion[], f: UxFrame, mobile:
     const dialogH = pad + titleH + bodyH + pad;
     const dialogY = btnTop - gap - dialogH;
     const heroTop = top + TAP + 8;
-    out.push(studentImage(opts.art, mobile, 'cover', rectOf(sx, heroTop, sw, Math.max(1, dialogY - heroTop))));
+    out.push(studentImage(opts.art, mobile, rectOf(sx, heroTop, sw, Math.max(1, dialogY - heroTop))));
     // 下方台詞框
     const dx = sx + PAD;
     const dw = sw - PAD * 2;
@@ -471,7 +470,7 @@ function eventScreen(out: UxItem[], regions: MobileRegion[], f: UxFrame, mobile:
 }
 
 /** 結算確認矮卡：米色卡＋左上斜角色帶（學員頭像與名字）＋內文置中＋全寬金鈕 */
-function confirmSheet(out: UxItem[], regions: MobileRegion[], panel: NonNullable<AcademySessionExtra['panel']>, mobile: AcademyMobileData, top: number, bottom: number, sx: number, sw: number): void {
+function confirmSheet(out: UxItem[], regions: MobileRegion[], panel: NonNullable<AcademySessionExtra['panel']>, mobile: AcademyMobileData, top: number, bottom: number, sx: number, sw: number, art: MobileArt): void {
     const pad = 12;
     const btnH = 60;
     const ribbonH = 36;
@@ -482,7 +481,7 @@ function confirmSheet(out: UxItem[], regions: MobileRegion[], panel: NonNullable
     out.push({ k: 'image', path: '', bright: 1, x, y: top, w, h, action: 'noop' });
     const rw = Math.min(w - 40, Math.max(150, Math.ceil(uxTextWidth(mobile.studentName, 18)) + 80));
     out.push({ k: 'box', style: 'tag', paint: RIBBON, slant: 16, x, y: top + 10, w: rw, h: ribbonH });
-    out.push(studentPlate(mobile, rectOf(x + 8, top + 12, ribbonH - 4, ribbonH - 4)));
+    out.push(...studentPlate(art, mobile, rectOf(x + 8, top + 12, ribbonH - 4, ribbonH - 4)));
     txt(out, mobile.studentName, 18, 'cream', rectOf(x + ribbonH + 12, top + 15, rw - ribbonH - 34, ribbonH - 10), { bold: true, align: 'left' });
     const bodyY = top + 10 + ribbonH + 6;
     const bodyH = top + h - pad - btnH - 8 - bodyY;

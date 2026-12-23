@@ -42,6 +42,7 @@ export interface AcademyMobileDataInput {
     snapshot: Readonly<AcademyStateSnapshot>;
     cards: readonly IAcademyCourseCard[];
     studentName: string;
+    studentPortraitKey?: string | null;
     studentGender?: string | null;
     studentAge?: number | null;
     lookup: AcademyFlowTextLookup;
@@ -76,6 +77,7 @@ export function academyMobileDataOf(input: AcademyMobileDataInput): AcademyMobil
     const turn = Math.min(s.currentTurn, ACADEMY_TOTAL_TURNS);
     return {
         studentId: s.childId,
+        studentArtId: input.studentPortraitKey?.trim() || s.childId,
         studentName: input.studentName,
         studentGender: input.studentGender,
         studentAge: input.studentAge,

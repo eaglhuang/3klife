@@ -16,7 +16,7 @@ import { ACADEMY_MOBILE_UI_ON, type AcademyMobileData, type AcademyStatKey, type
 import { academyMobileEligible, academyMobileScreen, type MobileArt } from './AcademyMobileLayout';
 import { MobileRainbowFx } from './AcademyMobileFx';
 import { academyMobilePanelScreen } from './AcademyMobilePanels';
-import { courseIconOf, sceneOf, studentHeroOf } from './AcademyMobileArt';
+import { courseIconOf, sceneOf, studentHeadOf, studentHeroOf, studentShadowOf } from './AcademyMobileArt';
 import { openAcademyLessonScene } from './AcademyMobileLessonScene';
 import { splitLessonGain, type LessonMentorInput } from './AcademyLessonSplit';
 import { academySessionScreen, type AcademySessionFxView, type SessionChipAnchor } from './AcademySessionLayout';
@@ -64,7 +64,7 @@ function amountOfDelta(text: string): number {
 }
 
 /** 手機版圖路徑：正式用 AcademyMobileArt */
-const MOBILE_ART: MobileArt = { sceneOf, courseIconOf, studentHeroOf };
+const MOBILE_ART: MobileArt = { sceneOf, courseIconOf, studentHeroOf, studentShadowOf, studentHeadOf };
 
 /** 按下訓練當下的快照：結算後陪練名單會變，演出要用訓練前的人與數字 */
 interface MobileTrainPre {
@@ -146,6 +146,7 @@ export function openAcademySessionPage(parent: Node, host: AcademySessionPageHos
         const after = post.stats.find((x) => x.stat === pre.stat)?.value ?? pre.before + total;
         const lessonInput: LessonSceneInput = {
             studentId: post.studentId,
+            studentArtId: post.studentArtId,
             studentName: post.studentName,
             studentGender: post.studentGender,
             studentAge: post.studentAge,
@@ -237,6 +238,8 @@ export function openAcademySessionPage(parent: Node, host: AcademySessionPageHos
     const syncTrainResult = (input: AcademySessionInput): void => {
         if (!flow.pending) return;
         const deltas: TrainDelta[] = (input.extra?.trainDeltas ?? []).map((d) => ({ stat: d.stat, amount: amountOfDelta(d.text) }));
+        // 手機版：送出中（忙碌、台詞清空）畫面字串也會變，結果還沒到不能結算，否則演出全是 0、沒有陪練
+        if (mobileNow && deltas.length === 0 && !input.extra?.panel?.buttons.some((b) => b.action === 'confirm')) return;
         const st = flow.settle(JSON.stringify(input), readLast(), deltas);
         if (!st) return;
         verdict = st.verdict;

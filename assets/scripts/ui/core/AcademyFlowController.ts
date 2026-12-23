@@ -204,6 +204,8 @@ export interface AcademyChildLike {
     id: string;
     name: string;
     age?: number;
+    /** 本人立繪的 id（學府手機版用） */
+    portraitKey?: string;
     /** 性別（學府手機版挑學生圖與剪影用） */
     gender?: string;
     status?: string;
@@ -1431,7 +1433,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             mode: this._mode,
             trainDeltas: this._mode === 'settling' ? this._trainDeltas : [],
             outingResult: this._outingResultView(),
-            mobile: academyMobileDataOf({ snapshot: snap, cards: getAcademyCourseCards(snap), studentName: child?.name ?? snap.childId, studentGender: child?.gender, studentAge: child?.age, lookup: this._lookup }),
+            mobile: academyMobileDataOf({ snapshot: snap, cards: getAcademyCourseCards(snap), studentName: child?.name ?? snap.childId, studentPortraitKey: child?.portraitKey, studentGender: child?.gender, studentAge: child?.age, lookup: this._lookup }),
         });
         this._deps.apply(this._sessionHost, view);
         this._deps.stage?.render(this._sessionHost, { snapshot: snap, cards: getAcademyCourseCards(snap), selected: this._selected, mode: this._mode });
@@ -2404,7 +2406,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             mode: this._mode,
             trainDeltas: this._mode === 'settling' ? this._trainDeltas : [],
             outingResult: this._outingResultView(),
-            mobile: academyMobileDataOf({ snapshot: snap, cards: getAcademyCourseCards(snap), studentName: child?.name ?? snap.childId, studentGender: child?.gender, studentAge: child?.age, lookup: this._lookup }),
+            mobile: academyMobileDataOf({ snapshot: snap, cards: getAcademyCourseCards(snap), studentName: child?.name ?? snap.childId, studentPortraitKey: child?.portraitKey, studentGender: child?.gender, studentAge: child?.age, lookup: this._lookup }),
         });
     }
 

@@ -17,6 +17,8 @@ const ART: MobileArt = {
     sceneOf: (s) => [`life/scenes/${s}`],
     courseIconOf: (s) => [`icons/${s}`],
     studentHeroOf: (id) => [`hero/${id}`],
+    studentShadowOf: () => 'hero/shadow',
+    studentHeadOf: () => [],
 };
 const NO_I18N = (): undefined => undefined;
 const VIEW = {} as unknown as AcademySessionPageView;
