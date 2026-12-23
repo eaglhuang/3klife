@@ -6,7 +6,7 @@
 import { TestSuite, assert as A } from './TestRunner';
 import {
     WORK_MINI_LABEL_PAD, WORK_MINI_SAFE, WORK_MINI_TOUCH_MIN, rectInSafe, rectInside, rectsOverlap,
-    workMiniLayout, workMiniTextWidth, type WorkMiniRect,
+    workMiniFontSizes, workMiniLayout, workMiniTextWidth, type WorkMiniRect,
 } from '../assets/scripts/core/life/work/WorkMiniGameLayout';
 
 const assert = { isTrue: A.isTrue, equals: (actual: unknown, expected: unknown) => A.equals(expected, actual) };
@@ -97,6 +97,29 @@ export function createWorkMiniGameLayoutSuite(): TestSuite {
             assert.isTrue(r.x + r.w / 2 <= 0);
         }
     });
+
+    suite.test('橫式字級：info 37、top／result 40；直式沿用 26／34／34', () => {
+        const h = workMiniFontSizes('landscape');
+        assert.equals(h.info, 37);
+        assert.equals(h.top, 40);
+        assert.equals(h.result, 40);
+        const p = workMiniFontSizes('portrait');
+        assert.equals(p.info, 26);
+        assert.equals(p.top, 34);
+        assert.equals(p.result, 34);
+    });
+
+    for (const [vw, vh] of [[412, 892], [892, 412]] as Array<[number, number]>) {
+        suite.test(`${vw}x${vh}：離開鈕與返回鍵在安全框右上、不重疊、不被裁`, () => {
+            const l = workMiniLayout(vw, vh);
+            assert.isTrue(rectInSafe(l.leave, vw, vh));
+            assert.isTrue(l.leave.x > 0 && l.leave.y > 0);
+            for (const [name, r] of namedRects(vw, vh)) {
+                if (name === 'leave') continue;
+                assert.isTrue(!rectsOverlap(l.leave, r));
+            }
+        });
+    }
 
     return suite;
 }
