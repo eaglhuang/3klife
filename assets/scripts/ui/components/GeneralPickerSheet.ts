@@ -14,11 +14,16 @@ import {
     PickerLayout, PickerRect, pickerButtonRects, pickerContentWidth, pickerLayout, pickerPoolSize, pickerRevealOffset, pickerVisibleRange,
 } from '../core/GeneralPickerLayout';
 import { GeneralRingAvatar } from './GeneralRingAvatar';
+import { AvatarFrame } from './AvatarFrame';
+import { isAvatarFramePickerEnabled, pickerCellAvatarKind, pickerCellFrameView, PickerCellAvatarKind } from '../core/AvatarFrameModel';
 
 interface Cell {
     node: Node;
     bg: Graphics;
-    avatar: GeneralRingAvatar;
+    /** 旗標關閉時使用；開啟時為 null */
+    avatar: GeneralRingAvatar | null;
+    /** 旗標開啟時使用 AvatarFrame；關閉時為 null */
+    frame: AvatarFrame | null;
     name: Label;
     status: Label;
     index: number;
@@ -35,6 +40,12 @@ const C = {
 };
 const hex = (value: string): Color => new Color().fromHEX(value);
 
+/** 清掉格子上的頭像（兩種元件只會有一個存在） */
+const clearCellAvatar = (cell: Cell): void => {
+    cell.avatar?.clear();
+    cell.frame?.clear();
+};
+
 export class GeneralPickerSheet {
     public readonly node: Node;
     private readonly _parent: Node;
@@ -47,6 +58,8 @@ export class GeneralPickerSheet {
     private readonly _after: Label;
     private readonly _diff: Label;
     private readonly _speaker: GeneralRingAvatar;
+    /** 名單格子用哪種頭像元件；建構時讀一次，預設關（沿用 GeneralRingAvatar） */
+    private readonly _cellKind: PickerCellAvatarKind = pickerCellAvatarKind(isAvatarFramePickerEnabled());
     private readonly _bubble: Graphics;
     private readonly _speakerName: Label;
     private readonly _speakerRank: Label;
@@ -128,7 +141,7 @@ export class GeneralPickerSheet {
         this._speaker.clear();
         for (const cell of this._cells) {
             cell.index = -1;
-            cell.avatar.clear();
+            clearCellAvatar(cell);
         }
         this._view = null;
         this._handlers = null;
@@ -306,7 +319,7 @@ export class GeneralPickerSheet {
             if (used.has(cell) || cell.index < 0) continue;
             cell.index = -1;
             cell.node.active = false;
-            cell.avatar.clear();
+            clearCellAvatar(cell);
         }
     }
 
@@ -319,10 +332,18 @@ export class GeneralPickerSheet {
         cell.node.getComponent(UITransform)!.setContentSize(S.w, S.h);
         cell.node.setPosition(listPad + index * S.pitch + S.w / 2, 0, 0);
         this._box(cell.bg, S.w, S.h, 22, on ? C.cellOn : C.cell, on ? C.cellEdge : undefined);
-        cell.avatar.resize(S.avatar);
-        cell.avatar.node.setPosition(0, S.h / 2 - S.avatarY, 0);
-        cell.avatar.render({ generalId: row.id, tier: row.tier, gain: row.gain, gainText: row.gainText, raising: row.raising });
-        cell.avatar.setDim(!!row.dim);
+        if (cell.frame) {
+            // 名單格子改用 AvatarFrame：等級數字取將階（與圈數同為 0–5），名字由格子自己的 Label 顯示
+            cell.frame.resize(S.avatar);
+            cell.frame.node.setPosition(0, S.h / 2 - S.avatarY, 0);
+            cell.frame.render(pickerCellFrameView(row));
+        } else {
+            const avatar = cell.avatar!;
+            avatar.resize(S.avatar);
+            avatar.node.setPosition(0, S.h / 2 - S.avatarY, 0);
+            avatar.render({ generalId: row.id, tier: row.tier, gain: row.gain, gainText: row.gainText, raising: row.raising });
+            avatar.setDim(!!row.dim);
+        }
         cell.name.string = row.name;
         cell.name.color = hex(row.dim ? C.offText : C.title);
         cell.name.node.setPosition(0, S.h / 2 - S.nameY, 0);
@@ -338,7 +359,8 @@ export class GeneralPickerSheet {
         const bg = this._child('Bg', node).addComponent(Graphics);
         const cell: Cell = {
             node, bg,
-            avatar: new GeneralRingAvatar(node, 134),
+            avatar: this._cellKind === 'ring' ? new GeneralRingAvatar(node, 134) : null,
+            frame: this._cellKind === 'frame' ? new AvatarFrame(node, 134) : null,
             name: this._label('Name', node, 30, C.title, 'center', true),
             status: this._label('Status', node, 25, C.sub, 'center'),
             index: -1,

@@ -28,6 +28,7 @@ export function missionContextOf(session: GameSession, tr: MissionTr): MissionDe
         hiddenRevealIntel: balance.hiddenRevealIntel,
         intelMarks: [balance.intelBands.vague, balance.intelBands.clear],
         statsOf: (id) => facts.get(id),
+        generalOf: (id) => roster.get(id),
         personalityOf: (id) => {
             const general = roster.get(id);
             return general && personalityTypeOf(general as unknown as Parameters<typeof personalityTypeOf>[0]);
