@@ -106,6 +106,38 @@ export function createSeasonParadeMarksSuite(): TestSuite {
         t.layer.stop();
         assert.isTrue(!t.world(), 'world removed');
     }));
+    s.test('說明泡泡與易主通知：各倍率淨縮放 1、互不重疊、清單時收掉', () => spy(() => {
+        const t = setup(1280, 720, 1.85);
+        const flip = { provinceId: 'p1', from: 'a', to: 'c' } as never;
+        const bubbles = () => t.world().children.filter((n) => n.active && n.name === 'bubble') as N[];
+        const notes = () => t.world().children.filter((n) => n.active && n.name === 'province_notice') as N[];
+        for (const scale of [0.2, 0.5, 1, 4]) {
+            t.view.scale = scale;
+            t.layer.noteProvinceFlip(flip, 'P', 0, 0);
+            t.inner._drawNotices();
+            t.inner._animate();
+            const b = bubbles();
+            const ns = notes();
+            assert.equals(b.length, 1, 'bubble shown');
+            assert.equals(ns.length, 1, 'notice shown');
+            for (const n of [...b, ...ns]) assert.isTrue(Math.abs(n.sx * scale - 1) < 1e-9, 'net scale');
+            // 通知不壓到泡泡（內容座標；寬高已乘設計單位，故除以倍率）
+            const box = t.inner._bubbleBox;
+            const half = t.inner._notices[0].w / (2 * scale);
+            const hh = (30 / 2) * t.inner._markUnit() / scale;
+            const px = ns[0].px;
+            const py = ns[0].py;
+            const hit = px + half > box.x0 && px - half < box.x1 && py + hh > box.y0 && py - hh < box.y1;
+            assert.isTrue(!hit, 'notice clear of bubble');
+            t.inner._clearNotices();
+        }
+        t.layer.update(0); // 倍率變了：先重建
+        t.layer.noteProvinceFlip(flip, 'P', 0, 0);
+        t.inner._drawNotices();
+        t.layer.update(5); // 步驟走完 → 清單
+        assert.isTrue(t.inner._bubble === null && t.inner._bubbleAt === null && t.inner._bubbleBox === null, 'bubble gone on list');
+        assert.equals(t.inner._notices.length, 0, 'notice gone on list');
+    }));
     s.test('名牌與字章互不重疊', () => spy(() => {
         const t = setup(1280, 720, 1.85);
         const [p, q] = t.shown().filter((n) => n.name.startsWith('city_'));

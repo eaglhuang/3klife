@@ -2,7 +2,7 @@
  * SeasonParadeLayer — 季末天下演出畫面（PROG-2-12403）。
  *
  * - 說明自動輪播；地圖上一次只標輪到的那一件（箭頭、字章、城名牌），換下一件前淡出；清單出現時地圖上不留標記。
- * - 城名牌與字章固定螢幕大小：內容用畫面設計單位畫，節點每幀反向抵銷地圖縮放（淨縮放 1，字不會糊），彼此讓位不重疊。
+ * - 城名牌、字章、說明泡泡、易主通知固定螢幕大小：內容用畫面設計單位畫，節點每幀反向抵銷地圖縮放（淨縮放 1，字不會糊），彼此讓位不重疊。
  * - 上方標題列顯示輪到哪位諸侯（頭像、旗色、「的行動　n／N」）；點一下快轉到下一則。
  * - 演完出「這一季發生的事」清單，高度跟內容走。
  * 只做顯示：不改勢力模擬與勝負，季節結算不等演出。畫面尺寸用「螢幕點」設計，再乘每點的設計單位。
@@ -77,6 +77,8 @@ const SUB_MIN_SEC = 1.2;
 /** 城名牌高（設計單位前的點數）與佔畫面高的上限 */
 const TAG_H = 18;
 const TAG_MAX_RATIO = 0.05;
+/** 易主通知高（設計單位前的點數） */
+const NOTICE_H = 30;
 
 /** 中心點＋寬高 */
 export interface MarkBox { x: number; y: number; w: number; h: number }
@@ -187,8 +189,11 @@ export class SeasonParadeLayer {
     private _flips = new Map<string, { flip: ProvinceFlip; name: string; x: number; y: number }>();
     /** 這一步已經跳出來的通知內容；轉向或縮放重建畫面後照樣補畫 */
     private _shownFlips: { flip: ProvinceFlip; name: string; x: number; y: number }[] = [];
-    private _notices: Node[] = [];
+    /** 易主通知節點；w 已乘畫面設計單位，x／y 是州城的地圖座標，每幀由 _placeCallouts 擺 */
+    private _notices: { node: Node; w: number; x: number; y: number }[] = [];
     private _bubbleBox: { x0: number; x1: number; y0: number; y1: number } | null = null;
+    /** 說明泡泡的錨點與大小（w／h 已乘畫面設計單位），每幀由 _placeCallouts 擺 */
+    private _bubbleAt: { x: number; y: number; w: number; h: number; top: number } | null = null;
 
     constructor(host: SeasonParadeHost) {
         this._host = host;
@@ -380,6 +385,7 @@ export class SeasonParadeLayer {
         this._ui = null;
         this._bubble = null;
         this._bubbleBox = null;
+        this._bubbleAt = null;
         this._notices = [];
         this._face = null;
     }
@@ -513,6 +519,36 @@ export class SeasonParadeLayer {
             const along = twoWay ? 0.5 + 0.25 * Math.sin(this._clock * 3) : 0.1 + 0.75 * phase;
             seal(ac.a.x + dx * along, ac.a.y + dy * along);
         }
+        this._placeCallouts();
+    }
+
+    /** 說明泡泡與整州易主通知：節點大小在建立時已乘畫面設計單位，這裡每幀反向抵銷地圖縮放（淨縮放 1），並依當下倍率擺位置、互不蓋住 */
+    private _placeCallouts(): void {
+        const mapW = this._host.mapW;
+        const mapH = this._host.mapH;
+        const k = 1 / Math.max(0.01, this._host.mapScale());
+        const m = this._markUnit() * k;
+        const b = this._bubbleAt;
+        if (this._bubble && b) {
+            const half = (b.w / 2) * k;
+            const x = Math.max(-mapW / 2 + half, Math.min(mapW / 2 - half, b.x));
+            const y = Math.min(mapH / 2 - b.h * k, b.top + 28 * m);
+            this._bubble.setScale(k, k, 1);
+            this._bubble.setPosition(x, y, 0);
+            this._bubbleBox = { x0: x - half, x1: x + half, y0: y, y1: y + b.h * k };
+        }
+        const hh = (NOTICE_H / 2) * m;
+        let moved = 0;
+        for (const n of this._notices) {
+            const half = (n.w / 2) * k;
+            const box = this._bubbleBox;
+            const px = Math.max(-mapW / 2 + half, Math.min(mapW / 2 - half, n.x));
+            const hit = !!box && px + half > box.x0 && px - half < box.x1 && n.y + hh > box.y0 && n.y - hh < box.y1;
+            const below = box ? box.y0 - (62 + NOTICE_H / 2) * m : n.y;
+            const py = Math.max(-mapH / 2 + hh, hit ? below - moved++ * (NOTICE_H + 4) * m : n.y);
+            n.node.setScale(k, k, 1);
+            n.node.setPosition(px, py, 0);
+        }
     }
 
     private _enterStep(step: number): void {
@@ -553,27 +589,24 @@ export class SeasonParadeLayer {
         destroyAlive([this._bubble]);
         this._bubble = null;
         this._bubbleBox = null;
+        this._bubbleAt = null;
         if (!focus || !this._world) return;
-        const s = this._pt();
+        const u = this._markUnit();
+        const fs = Math.round(16 * u);
         const lines = items.map((i) => i.text);
-        const w = Math.max(...lines.map((l) => textW(l, 16))) + 28;
-        const h = lines.length * 22 + 14;
+        const w = Math.max(...lines.map((l) => textW(l, fs))) + 28 * u;
+        const h = lines.length * 22 * u + 14 * u;
         const node = mk(this._world, 'bubble');
         const g = node.addComponent(Graphics);
-        panel(g, -w / 2, 0, w, h, PAPER, hex(this._lordHex(items[0].lord, items[0].tribe)), 10, 3);
-        lines.forEach((l, i) => label(node, l, 16, 0, h - 18 - i * 22, INK));
-        // 泡泡留在地圖內：靠邊時往內收
-        const half = (w / 2) * s;
-        const x = Math.max(-this._host.mapW / 2 + half, Math.min(this._host.mapW / 2 - half, focus.x));
-        const y = Math.min(this._host.mapH / 2 - h * s, top + 28 * s);
-        node.setPosition(x, y, 0);
-        node.setScale(s, s, 1);
+        panel(g, -w / 2, 0, w, h, PAPER, hex(this._lordHex(items[0].lord, items[0].tribe)), 10 * u, 3 * u);
+        lines.forEach((l, i) => label(node, l, fs, 0, h - 18 * u - i * 22 * u, INK));
         this._bubble = node;
-        this._bubbleBox = { x0: x - half, x1: x + half, y0: y, y1: y + h * s };
+        this._bubbleAt = { x: focus.x, y: focus.y, w, h, top };
+        this._placeCallouts();
     }
 
     private _clearNotices(): void {
-        destroyAlive(this._notices);
+        destroyAlive(this._notices.map((n) => n.node));
         this._notices = [];
         this._shownFlips = [];
         this._flips.clear();
@@ -582,29 +615,22 @@ export class SeasonParadeLayer {
     /** 整州易主通知：擺在州的位置；會壓到說明泡泡時移到城名牌下面，多張依序往下排。 */
     private _drawNotices(): void {
         if (!this._world) return;
-        const s = this._pt();
-        const h = 30;
-        let moved = 0;
+        const u = this._markUnit();
+        const fs = Math.round(16 * u);
         this._flips.forEach(({ flip, name, x, y }) => {
             const text = fill(t(flip.from ? 'season_show.parade.provinceFlip' : 'season_show.parade.provinceTaken'), {
                 p: name, a: flip.from ? this._lordName(flip.from, false) : '', b: this._lordName(flip.to, false),
             });
-            const w = textW(text, 16) + 28;
-            const half = (w / 2) * s;
-            const px = Math.max(-this._host.mapW / 2 + half, Math.min(this._host.mapW / 2 - half, x));
-            const box = this._bubbleBox;
-            const hit = !!box && px + half > box.x0 && px - half < box.x1 && y + (h / 2) * s > box.y0 && y - (h / 2) * s < box.y1;
-            const below = box ? box.y0 - (62 + h / 2) * s : y;
-            const py = Math.max(-this._host.mapH / 2 + (h / 2) * s, hit ? below - moved++ * (h + 4) * s : y);
+            const w = textW(text, fs) + 28 * u;
+            const h = NOTICE_H * u;
             const node = mk(this._world!, 'province_notice');
-            panel(node.addComponent(Graphics), -w / 2, -h / 2, w, h, hex(this._lordHex(flip.to, false)), GOLD, 8, 2);
-            label(node, text, 16, 0, 0, CREAM);
-            node.setPosition(px, py, 0);
-            node.setScale(s, s, 1);
-            this._notices.push(node);
+            panel(node.addComponent(Graphics), -w / 2, -h / 2, w, h, hex(this._lordHex(flip.to, false)), GOLD, 8 * u, 2 * u);
+            label(node, text, fs, 0, 0, CREAM);
+            this._notices.push({ node, w, x, y });
         });
         this._shownFlips = Array.from(this._flips.values());
         this._flips.clear();
+        this._placeCallouts();
     }
 
     private _button(parent: Node, name: string, key: string, x: number, y: number, w: number, onTap: () => void): void {
@@ -687,6 +713,8 @@ export class SeasonParadeLayer {
         this._flushCaptures();
         destroyAlive([this._bubble]);
         this._bubble = null;
+        this._bubbleAt = null;
+        this._bubbleBox = null;
         this._clearNotices();
         this._animate(); // _listing 已開：地圖上的標記全部收掉
         this._drawHeader(null, 0, 0);
