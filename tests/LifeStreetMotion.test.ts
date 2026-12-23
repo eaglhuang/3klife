@@ -10,7 +10,8 @@ import type { StreetConfig } from '../assets/scripts/ui/life/LifeStreetModel';
 import { LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP, portraitStreetWidth, squeezeToWalkBand } from '../assets/scripts/ui/life/LifeStreetPortrait';
 import { spreadStreetPeople } from '../assets/scripts/ui/life/LifeStreetFigure';
 import { createHabitState, tickHabit } from '../assets/scripts/ui/life/LifeStreetHabits';
-import { clearance, createMotionState, planStrolls, streetMotionField, tickChat } from '../assets/scripts/ui/life/LifeStreetMotion';
+import { clearance, createMotionState, planStrolls, settleStopped, streetMotionField, tickChat } from '../assets/scripts/ui/life/LifeStreetMotion';
+import type { MotionPerson } from '../assets/scripts/ui/life/LifeStreetMotion';
 
 const cfg = streetJson as unknown as StreetConfig;
 const DT = 1 / 30;
@@ -109,6 +110,80 @@ export function createLifeStreetMotionSuite(): TestSuite {
                 assert.isTrue(r.lines >= r.lengths.length * 3);
                 for (const s of r.lengths) assert.isTrue(s >= 8 && s <= 12);
             }
+        });
+    }
+
+    return suite;
+}
+
+/** 加上生活感、點人打招呼（停在原地）：回傳任兩個停下的人持續疊住的最長秒數 */
+function simulateStops(W: number, H: number, seed: number): { worst: number; why: string } {
+    const portrait = H > W;
+    const base = layoutStreet(portrait ? portraitStreetWidth(W, H) : W, H, cfg);
+    const L = portrait ? squeezeToWalkBand(base, H) : squeezeToWalkBand(base, H, LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP);
+    const field = streetMotionField(L, W, H, portrait ? (L.ground.w / (1 - 2 * cfg.layout.marginXRel) - W) / 2 : 0);
+    const ids = ['p0', 'p1', 'p2', 'p3', 'p4'];
+    const spots = spreadStreetPeople(ids.map((id) => ({ id, sceneId: cfg.venues[0] })), L, H);
+    const people = ids.map((id) => ({ id, walker: createWalker(spots[id].x, spots[id].y), held: false }));
+    const motion = createMotionState();
+    const habits = createHabitState();
+    const rnd = seeded(seed);
+    const greet: Record<string, number> = {};
+    const since: Record<string, number> = {};
+    let worst = 0;
+    let why = '';
+    let nextGreet = 3;
+    for (let t = 0; t < 180; t += DT) {
+        nextGreet -= DT;
+        if (nextGreet <= 0) {
+            nextGreet = 2 + rnd() * 3;
+            const p = people[Math.floor(rnd() * people.length)];
+            if (p.id !== habits.active?.id && !greet[p.id]) {
+                greet[p.id] = 2.5;
+                settleStopped(field, p.walker, people.filter((o) => o.id !== p.id && (greet[o.id] > 0 || o.id === habits.active?.id
+                    || o.id === motion.chat?.aId || o.id === motion.chat?.bId))
+                    .map((o) => (o.walker.phase === 'walk' && !(greet[o.id] > 0) ? { x: o.walker.tx, y: o.walker.ty } : o.walker)));
+            }
+        }
+        const now = (): MotionPerson[] => people.map((p) => ({ ...p, held: greet[p.id] > 0, stopped: greet[p.id] > 0 }));
+        const talking = motion.chat;
+        tickHabit(habits, field, now().map((p) => (talking && (p.id === talking.aId || p.id === talking.bId) ? { ...p, held: true } : p)), DT, { blocked: false, rnd });
+        const list = now().map((p) => (p.id === habits.active?.id ? { ...p, held: true } : p));
+        const r = tickChat(motion, field, list, DT, { blocked: false, walkSpeed: cfg.walk.speedPxPerSec, rnd });
+        planStrolls(motion, field, list, DT, rnd);
+        for (const p of people) {
+            if (greet[p.id] > 0) { greet[p.id] -= DT; continue; }
+            stepWalker(p.walker, DT, { speed: r.speeds[p.id] ?? cfg.walk.speedPxPerSec, idleMinSec: 0, idleMaxSec: 0, stationary: true, yard: L.ground, headH: L.headH, wanderPx: 0, seed: p.id });
+        }
+        for (let i = 0; i < people.length; i++) for (let j = i + 1; j < people.length; j++) {
+            const a = people[i];
+            const b = people[j];
+            const key = `${i}-${j}`;
+            const stop = (p: typeof a): boolean => greet[p.id] > 0 || p.walker.phase === 'idle';
+            const c = clearance(field, a.walker.x, a.walker.y, b.walker.x, b.walker.y) / field.bodyW(Math.min(a.walker.y, b.walker.y));
+            since[key] = stop(a) && stop(b) && c < -0.05 ? (since[key] ?? 0) + DT : 0;
+            if (since[key] > worst) {
+                worst = since[key];
+                const tag = (p: typeof a): string => (greet[p.id] > 0 ? 'greet' : p.id === habits.active?.id ? habits.active.kind
+                    : motion.chat && (p.id === motion.chat.aId || p.id === motion.chat.bId) ? `chat-${motion.chat.phase}` : 'idle');
+                why = `${tag(a)}+${tag(b)} t=${t.toFixed(1)} c=${c.toFixed(2)}`;
+            }
+        }
+    }
+    return { worst, why };
+}
+
+export function createLifeStreetStopSuite(): TestSuite {
+    const suite = new TestSuite('LifeStreetMotion（任何停下都守一身寬）');
+
+    for (const [W, H] of VIEWS) {
+        suite.test(`${W}x${H}：看攤、休息、聊天、招呼、進出店口停下都不疊`, () => {
+            const bad: string[] = [];
+            for (let seed = 1; seed <= 24; seed++) {
+                const r = simulateStops(W, H, seed * 977);
+                if (r.worst > 0.5) bad.push(`${seed}:${r.worst.toFixed(1)}s ${r.why}`);
+            }
+            assert.equals('', bad.join(' | '));
         });
     }
 

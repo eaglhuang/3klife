@@ -26,7 +26,7 @@ import type { StoryCue, StoryTiming } from '../LifeStoryFlow';
 import { LIFE_STORY_LINES_ZH } from './LifeStoryLinesZh';
 import { LIFE_WHY_FALLBACK_ZH } from './LifeWhyFallbackZh';
 import { paintCityEmote } from './LifeCityEmoteArt';
-import { fitLabel, hexToColor, makeLabel, newUiNode, placeBox } from './LifeUiKit';
+import { fitLabel, hexToColor, makeLabel, newUiNode, placeBox, cropFace } from './LifeUiKit';
 import { bubbleMaxWidth, paintBubble } from './LifeHeadBubble';
 import { applyLordChoice, LORD_CHOICE_SEC, LORD_CHOICES, layoutLordChoice, lordAskKey, lordEventOutcome, shouldAskLord } from '../LifeLordStepIn';
 import type { LordChoice, LordChoiceLayout } from '../LifeLordStepIn';
@@ -584,9 +584,10 @@ export class LifeStoryHost {
             frame.texture = tex;
             const sp = holder.addComponent(Sprite);
             sp.sizeMode = Sprite.SizeMode.CUSTOM;
+            const art = cropFace(frame, path, tex);
             sp.spriteFrame = frame;
-            const k = size / Math.max(tex.width, tex.height);
-            placeBox(holder, cx - tex.width * k / 2, cy - tex.height * k / 2, tex.width * k, tex.height * k);
+            const k = size / Math.max(art.width, art.height);
+            placeBox(holder, cx - art.width * k / 2, cy - art.height * k / 2, art.width * k, art.height * k);
             if (placeholder && placeholder.isValid) placeholder.active = false;
         });
     }

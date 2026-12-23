@@ -35,6 +35,8 @@ export interface MotionPerson {
     readonly walker: WalkerState;
     /** 被別的演出佔住（抓起、打招呼、小劇場、帶路、頭上有泡泡）：不派新目標，只當障礙物 */
     readonly held: boolean;
+    /** 被演出停在原地（招呼、小劇場、打工）：walker 還掛著走路目標，但佔的是腳下 */
+    readonly stopped?: boolean;
 }
 
 export interface MotionField {
@@ -110,7 +112,7 @@ export function createMotionState(): MotionState {
 
 /** 這個人佔的位置：走路中看目的地，站著看腳下 */
 function claimOf(p: MotionPerson): { x: number; y: number } {
-    return p.walker.phase === 'walk' ? { x: p.walker.tx, y: p.walker.ty } : { x: p.walker.x, y: p.walker.y };
+    return p.walker.phase === 'walk' && !p.stopped ? { x: p.walker.tx, y: p.walker.ty } : { x: p.walker.x, y: p.walker.y };
 }
 
 /** 兩點之間扣掉一個身寬後的餘裕；負數＝太擠 */
@@ -120,6 +122,23 @@ export function clearance(field: MotionField, ax: number, ay: number, bx: number
 
 function rowY(field: MotionField, row: number): number {
     return field.y0 + (field.y1 - field.y0) * ROWS[row];
+}
+
+/** 要在這裡停下的人和停著的人太擠：左右挪到最近的空位（沒有空位就不動） */
+export function settleStopped(field: MotionField, self: { x: number; y: number }, others: readonly { x: number; y: number }[]): boolean {
+    const free = (x: number): boolean => others.every((o) => clearance(field, x, self.y, o.x, o.y) >= -1);
+    if (free(self.x)) return false;
+    let best: number | null = null;
+    for (const o of others) {
+        const need = (field.bodyW(self.y) + field.bodyW(o.y)) / 2;
+        for (const x of [o.x - need, o.x + need]) {
+            if (x < field.x0 || x > field.x1 || !free(x)) continue;
+            if (best === null || Math.abs(x - self.x) < Math.abs(best - self.x)) best = x;
+        }
+    }
+    if (best === null) return false;
+    self.x = best;
+    return true;
 }
 
 /** 挑一個和別人都隔得開的目的地；擠到沒有空位就回最寬的那個 */
@@ -223,12 +242,26 @@ function pickPair(field: MotionField, people: readonly MotionPerson[]): [MotionP
 }
 
 /** 兩人面對面的站位（a 在左、b 在右），整組夾在畫面與街內 */
-export function meetingSpots(field: MotionField, a: WalkerState, b: WalkerState): { ax: number; bx: number; y: number } {
+export function meetingSpots(
+    field: MotionField, a: WalkerState, b: WalkerState, taken: readonly { x: number; y: number }[] = [],
+): { ax: number; bx: number; y: number } | null {
     const y = rowY(field, 1);
     const gap = field.bodyW(y) * 1.05;
     const lo = Math.max(field.x0, field.viewL + field.bodyW(y) / 2) + gap / 2;
     const hi = Math.min(field.x1, field.viewR - field.bodyW(y) / 2) - gap / 2;
-    const mid = Math.max(lo, Math.min(hi, (a.x + b.x) / 2));
+    let mid = Math.max(lo, Math.min(hi, (a.x + b.x) / 2));
+    // 有人停著（或正要去停）的地方不約：找最近、兩個站位都空著的中點
+    const free = (m: number): boolean => taken.every((o) => [m - gap / 2, m + gap / 2].every((x) => clearance(field, x, y, o.x, o.y) >= -1));
+    if (!free(mid)) {
+        const want = mid;
+        let best: number | null = null;
+        for (let i = 0; i <= 48; i++) {
+            const m = lo + ((hi - lo) * i) / 48;
+            if (free(m) && (best === null || Math.abs(m - want) < Math.abs(best - want))) best = m;
+        }
+        if (best === null) return null;
+        mid = best;
+    }
     return { ax: mid - gap / 2, bx: mid + gap / 2, y };
 }
 
@@ -249,7 +282,8 @@ export function tickChat(
         const pair = pickPair(field, people);
         if (!pair) { state.chatIn = CHAT_RETRY_SEC; return { events, speeds }; }
         const [a, b] = pair;
-        const m = meetingSpots(field, a.walker, b.walker);
+        const m = meetingSpots(field, a.walker, b.walker, people.filter((p) => p.held).map(claimOf));
+        if (!m) { state.chatIn = CHAT_RETRY_SEC; return { events, speeds }; }
         const far = Math.max(Math.hypot(m.ax - a.walker.x, m.y - a.walker.y), Math.hypot(m.bx - b.walker.x, m.y - b.walker.y));
         const approachSec = Math.max(APPROACH_MIN_SEC, Math.min(APPROACH_MAX_SEC, far / o.walkSpeed));
         setWalkTarget(a.walker, m.ax, m.y);

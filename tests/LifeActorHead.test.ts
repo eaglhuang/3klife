@@ -1,5 +1,5 @@
 import { TestSuite, assert } from './TestRunner';
-import { actorChatKey, actorHeadPaths, pickActorHeadPath, pickHeadWithParents, ACTOR_CHAT_LINE_COUNT } from '../assets/scripts/ui/life/LifeActorHead';
+import { actorChatKey, actorHeadPaths, faceCropOf, pickActorHeadPath, pickPortraitPath, pickHeadWithParents, ACTOR_CHAT_LINE_COUNT } from '../assets/scripts/ui/life/LifeActorHead';
 
 export function createLifeActorHeadSuite(): TestSuite {
     const suite = new TestSuite('LifeActorHead (PROG-2-11913)');
@@ -11,6 +11,14 @@ export function createLifeActorHeadSuite(): TestSuite {
     });
     suite.test('連字號的武將 id 換成底線才找得到圖檔', () => {
         assert.equals('sprites/generals/avatars/zhang_he_avatar/texture', actorHeadPaths('zhang-he')[1]);
+    });
+    suite.test('沒頭像的武將改用 Q 版全身圖裁臉', () => {
+        const chibi = actorHeadPaths('pan-shu')[2];
+        assert.equals(chibi, pickPortraitPath('pan-shu', (p) => p === chibi));
+        assert.equals(chibi, pickHeadWithParents('pan-shu', null, (p) => p === chibi).path);
+        const c = faceCropOf(chibi, 275, 512)!;
+        assert.isTrue(c.y === 0 && c.size === 246 && c.x === 14, JSON.stringify(c));
+        assert.equals(null, faceCropOf(actorHeadPaths('pan-shu')[0], 275, 512));
     });
     suite.test('台詞鍵在範圍內且連點會換句', () => {
         const keys = new Set<string>();
