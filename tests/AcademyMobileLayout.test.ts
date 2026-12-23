@@ -89,6 +89,14 @@ export function createAcademyMobileLayoutSuite(): TestSuite {
         }
     });
 
+    suite.test('屬性卡顯示目前值／上限；沒有上限資料就只顯示目前值', () => {
+        const has = (ex: AcademySessionExtra, t: string): boolean => texts(build(390, 844, ex).items).some((x) => x.text === t);
+        assert.isTrue(has(extra('str'), '60/500'));
+        const ex = extra('str', 5, { mobile: { ...mobile(), statCap: 0 } });
+        assert.isTrue(has(ex, '60'));
+        assert.isFalse(has(ex, '60/0'));
+    });
+
     for (const [w, h] of SIZES) {
         suite.test(`${w}x${h}：重要元素都在畫面內且互不重疊`, () => {
             const screen = build(w, h, extra('str'));

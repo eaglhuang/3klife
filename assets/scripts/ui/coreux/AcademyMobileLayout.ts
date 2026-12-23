@@ -235,7 +235,7 @@ export function academyMobileScreen(
         out.push({ k: 'box', style: on ? 'rowOn' : 'row', paint: on ? CARD_ON : CARD, ...r });
         out.push({ k: 'text', text: s.name, size: FONT, color: 'ink', tint: MOBILE_STAT_COLOR[s.stat], bold: true, align: 'center', x: r.x, y: r.y + 3, w: r.w, h: 18 });
         txt(out, s.grade, 24, 'ink', rectOf(r.x, r.y + 20, r.w, 26), { bold: true });
-        txt(out, String(s.value), FONT, 'ink', rectOf(r.x, r.y + 44, r.w, 18), { bold: true });
+        txt(out, mobile.statCap > 0 ? `${s.value}/${mobile.statCap}` : String(s.value), FONT, 'ink', rectOf(r.x + 1, r.y + 44, r.w - 2, 18), { bold: true });
         reg(`stat${i}`, r);
     });
     {
