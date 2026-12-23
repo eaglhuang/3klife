@@ -27,6 +27,7 @@ import type { RealGeneral } from '../StreetEntry';
 import { chibiPathOf } from '../LifeVenueFigureArt';
 import { pickStreetVisitorIds, streetActorCap } from '../StreetVisitorPool';
 import { LifeProtoScene } from './LifeProtoScene';
+import { getHallStreetInset, getHallStreetScale } from '../../../core/systems/HallLandscapeChrome';
 import { peekOrientation } from '../../core/OrientationManager';
 import { streetEntryGate } from '../../core/LobbyOverlayRules';
 import { hexToColor, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
@@ -132,7 +133,30 @@ export class LifeStreetEntryButton extends Component {
         // 整顆鈕以左下為原點排版，位置交給 Widget；內容偏移半個尺寸讓中心對齊
         for (const c of root.children) c.setPosition(c.position.x - btnW() / 2, c.position.y - btnH() / 2, 0);
         root.on(Node.EventType.TOUCH_END, withTapSfx(() => this.onTap()));
+        this.applyLandscapeChrome();
         this.refresh(true);
+    }
+
+    /**
+     * 橫屏：依資料檔的 CSS 像素下限放大整顆鈕（node scale），並讓右緣不小於左右安全區；直屏不動。
+     * 數值由 LobbyHallScreenBinder 依視窗算好放進 HallLandscapeChrome，這裡只讀。
+     */
+    private applyLandscapeChrome(): void {
+        if (isPortrait()) return;
+        const s = getHallStreetScale();
+        if (this.node.scale.x !== s) this.node.setScale(s, s, 1);
+        const w = this.node.getComponent(Widget);
+        if (!w) return;
+        const inset = getHallStreetInset();
+        // 預設右緣 2%（百分比）；安全區比它大時改用絕對距離
+        if (inset > 0) {
+            const frac = 0.02 * this.canvas.getComponent(UITransform)!.width;
+            const right = Math.max(frac, inset);
+            if (w.isAbsoluteRight && w.right === right) return;
+            w.isAbsoluteRight = true;
+            w.right = right;
+            w.updateAlignment();
+        }
     }
 
     /** 街門：兩根柱子＋橫梁＋屋簷＋門洞 */
@@ -215,6 +239,7 @@ export class LifeStreetEntryButton extends Component {
         this.acc += dt;
         if (this.acc < POLL_SEC) return;
         this.acc = 0;
+        this.applyLandscapeChrome();
         this.refresh();
     }
 

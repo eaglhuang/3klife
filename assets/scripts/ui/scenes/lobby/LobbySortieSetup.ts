@@ -63,6 +63,10 @@ export async function mountSortieSetup(ctx: LobbySortieSetupContext): Promise<vo
     const sortie = new SortieSetupController({
         session: services().session,
         isTutorialBattle: () => isTutorialBattle(services().session.clearedStageIds),
+        bondHint: {
+            battleKind: () => ctx.currentEncounter()?.battleKind,
+            pairAffinity: (a, b) => services().session.pairAffinity(a, b),
+        },
         getEnemyGeneral: () => {
             const enemyId = ctx.currentEncounter()?.enemyGeneralId;
             return enemyId ? ctx.generals.find((g) => g.id === enemyId) ?? null : null;
