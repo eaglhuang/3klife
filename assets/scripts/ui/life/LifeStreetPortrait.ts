@@ -17,8 +17,22 @@ export const LANDSCAPE_WALK_TOP = 0.43;
 /** 手指移動超過這個距離就當成滑街，不當點擊 */
 export const PAN_TAP_SLOP = 16;
 
+/**
+ * 直屏大街攝影機開關（預設關）。開了：直拿時世界高度＝橫屏世界高度、寬度＝橫屏世界寬度，
+ * 縮放與人物大小同橫屏，上下留白置中，左右照舊滑動。關閉時行為與原本的直式大街完全相同。
+ */
+export const STREET_PORTRAIT_CAM_MATCH_LANDSCAPE_HEIGHT = false;
+/** 橫屏大街的世界尺寸（設計單位，與 PortraitScaleFit 的橫式設計寬高相同） */
+export const LANDSCAPE_WORLD_W = 1920;
+export const LANDSCAPE_WORLD_H = 1080;
+
 export function portraitStreetWidth(viewW: number, viewH: number): number {
     return viewH > viewW ? Math.max(viewW, viewH * PORTRAIT_ART_ASPECT) : viewW;
+}
+
+/** 攝影機開啟時，直拿大街的世界寬高（只在直拿、開關開時用） */
+export function camMatchWorldSize(): { w: number; h: number } {
+    return { w: LANDSCAPE_WORLD_W, h: LANDSCAPE_WORLD_H };
 }
 
 /** 世界層的水平位移：正值看左邊；夾在兩端不露黑邊 */

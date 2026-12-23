@@ -1,5 +1,5 @@
 import { TestSuite, assert } from './TestRunner';
-import { clampPan, LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP, portraitStreetWidth, shopsOffRight, squeezeToWalkBand, PORTRAIT_WALK_BOTTOM, PORTRAIT_WALK_TOP } from '../assets/scripts/ui/life/LifeStreetPortrait';
+import { camMatchWorldSize, clampPan, LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP, LANDSCAPE_WORLD_H, LANDSCAPE_WORLD_W, portraitStreetWidth, shopsOffRight, squeezeToWalkBand, PORTRAIT_WALK_BOTTOM, PORTRAIT_WALK_TOP, STREET_PORTRAIT_CAM_MATCH_LANDSCAPE_HEIGHT } from '../assets/scripts/ui/life/LifeStreetPortrait';
 import signsJson from '../assets/resources/data/life-building-signs.json';
 
 export function createLifeStreetPortraitSuite(): TestSuite {
@@ -14,6 +14,16 @@ export function createLifeStreetPortraitSuite(): TestSuite {
         assert.equals((ww - W) / 2, clampPan(1e9, ww, W));
         assert.equals(-(ww - W) / 2, clampPan(-1e9, ww, W));
         assert.equals(0, clampPan(50, 1280, 1280));
+    });
+
+    suite.test('直屏攝影機開關預設關；開了世界尺寸＝橫屏尺寸，直拿左右仍可滑且不露邊', () => {
+        assert.isFalse(STREET_PORTRAIT_CAM_MATCH_LANDSCAPE_HEIGHT);
+        const cam = camMatchWorldSize();
+        assert.equals(LANDSCAPE_WORLD_W, cam.w);
+        assert.equals(LANDSCAPE_WORLD_H, cam.h);
+        assert.isTrue(cam.w > W);
+        assert.equals((cam.w - W) / 2, clampPan(1e9, cam.w, W));
+        assert.equals(0, clampPan(0, cam.w, W));
     });
 
     suite.test('五家店都有直式招牌與店門：不出框、店門互不重疊、手機上點得到', () => {
