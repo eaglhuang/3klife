@@ -74,9 +74,9 @@ export function buildAcademyOutingResultModel(
 }
 
 /**
- * 這次外出結果要不要跳彈窗：有相遇（特別事件）或心情段位升降才跳，其餘只用一行浮字帶過。
- * 一般外出事件（只有五維小幅變化、心情同段）不跳彈窗，避免每次外出都被打斷。
+ * 這次外出結果要不要跳彈窗：只有「有相遇或特別事件」才跳。
+ * 外出固定升一段心情，段位升降不能當條件（否則每次都跳）；心情升降一律走浮字，不開彈窗。
  */
 export function academyOutingResultNeedsPopup(model: Readonly<AcademyOutingResultModel>): boolean {
-    return model.encounter !== null || model.moodStageDelta !== 0;
+    return model.encounter !== null;
 }

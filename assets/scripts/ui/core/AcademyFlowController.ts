@@ -1482,7 +1482,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             this._reportSecretEvent(next);
             this._reportBreakthrough(next);
             const outingModel = academyOutingResultPopupOf(before.committed, next);
-            // 只有「有相遇或心情段位升降」才跳彈窗；其餘外出結果用一行浮字帶過（結業彈窗不在此處，照舊）
+            // 只有「有相遇或特別事件」才跳彈窗；心情升降與其餘外出結果一律用一行浮字帶過（結業彈窗不在此處，照舊）
             if (outingModel) {
                 if (academyOutingResultNeedsPopup(outingModel)) this._outingResult = { model: outingModel, helpOpen: false };
                 else this._deps.toast(academyTextOf(this._lookup, outingModel.titleKey));
