@@ -42,10 +42,10 @@
             "name": "ArtBg1",
             "id": "artBg1",
             "widget": {
-              "top": 9,
-              "left": 9,
-              "right": 9,
-              "bottom": 9
+              "top": 8.1,
+              "left": 8.1,
+              "right": 8.1,
+              "bottom": 8.1
             },
             "skinSlot": "tally.card.art",
             "_doc": "卡圖墊在框圖下面當背景層（規格 0355：287x142 背景層＋暗角）；執行期染暗、剪影時染黑。",
@@ -74,19 +74,19 @@
             "name": "UnitTypeBadge1",
             "id": "unitTypeBadge1",
             "widget": {
-              "left": 5,
-              "top": 5
+              "left": 0.5,
+              "top": 0.5
             },
-            "width": 30,
-            "height": 30,
+            "width": 42.1,
+            "height": 42.1,
             "skinSlot": "tally.badge.type",
             "children": [
               {
                 "type": "label",
                 "name": "BadgeText1",
                 "id": "badgeText1",
-                "width": 30,
-                "height": 30,
+                "width": 42.1,
+                "height": 42.1,
                 "styleSlot": "tally.label.badge",
                 "bind": "tally[0].unitTypeBadge",
                 "active": false
@@ -98,11 +98,11 @@
             "name": "UnitName1",
             "id": "unitName1",
             "widget": {
-              "left": 40,
-              "right": 62,
-              "top": 7
+              "left": 15.9,
+              "bottom": 11.2
             },
-            "height": 24,
+            "width": 131.1,
+            "height": 26.2,
             "styleSlot": "tally.label.name"
           },
           {
@@ -110,11 +110,11 @@
             "name": "RarityLabel1",
             "id": "rarityLabel1",
             "widget": {
-              "right": 12,
-              "top": 7
+              "hCenter": 0,
+              "top": -3.7
             },
-            "width": 48,
-            "height": 24,
+            "width": 52.4,
+            "height": 23.4,
             "styleSlot": "tally.label.rarity",
             "bind": "tally[0].rarity"
           },
@@ -123,11 +123,11 @@
             "name": "UnitSub1",
             "id": "unitSub1",
             "widget": {
-              "left": 14,
-              "right": 82,
-              "top": 31
+              "left": 15.9,
+              "top": 58.1
             },
-            "height": 24,
+            "width": 140.5,
+            "height": 17.8,
             "styleSlot": "tally.label.owner",
             "active": true
           },
@@ -136,11 +136,11 @@
             "name": "DeployedFlag1",
             "id": "deployedFlag1",
             "widget": {
-              "right": 12,
-              "top": 31
+              "left": 50.6,
+              "top": 22.5
             },
-            "width": 66,
-            "height": 24,
+            "width": 65.6,
+            "height": 17.8,
             "styleSlot": "tally.label.flag",
             "active": false
           },
@@ -149,11 +149,11 @@
             "name": "StarsLabel1",
             "id": "starsLabel1",
             "widget": {
-              "left": 14,
-              "top": 55
+              "left": 15.9,
+              "top": 78.7
             },
-            "width": 110,
-            "height": 24,
+            "width": 112.4,
+            "height": 17.8,
             "styleSlot": "tally.label.stars"
           },
           {
@@ -161,11 +161,11 @@
             "name": "InfuseBadge1",
             "id": "infuseBadge1",
             "widget": {
-              "right": 12,
-              "top": 55
+              "left": 50.6,
+              "top": 40.3
             },
-            "width": 52,
-            "height": 24,
+            "width": 52.4,
+            "height": 17.8,
             "styleSlot": "tally.label.infuse",
             "active": false
           },
@@ -174,11 +174,11 @@
             "name": "CostBadge1",
             "id": "costBadge1",
             "widget": {
-              "left": 14,
-              "bottom": 8
+              "right": 3.7,
+              "bottom": 3.7
             },
-            "width": 64,
-            "height": 24,
+            "width": 39.3,
+            "height": 39.3,
             "styleSlot": "tally.label.cost"
           },
           {
@@ -186,11 +186,11 @@
             "name": "ResonanceLabel1",
             "id": "resonanceLabel1",
             "widget": {
-              "right": 12,
-              "bottom": 8
+              "right": 43.1,
+              "bottom": 11.2
             },
-            "width": 100,
-            "height": 24,
+            "width": 74.9,
+            "height": 18.7,
             "styleSlot": "tally.label.resonance"
           },
           {
@@ -221,10 +221,10 @@
             "name": "ArtBg2",
             "id": "artBg2",
             "widget": {
-              "top": 9,
-              "left": 9,
-              "right": 9,
-              "bottom": 9
+              "top": 8.1,
+              "left": 8.1,
+              "right": 8.1,
+              "bottom": 8.1
             },
             "skinSlot": "tally.card.art",
             "_doc": "卡圖墊在框圖下面當背景層（規格 0355：287x142 背景層＋暗角）；執行期染暗、剪影時染黑。",
@@ -253,19 +253,19 @@
             "name": "UnitTypeBadge2",
             "id": "unitTypeBadge2",
             "widget": {
-              "left": 5,
-              "top": 5
+              "left": 0.5,
+              "top": 0.5
             },
-            "width": 30,
-            "height": 30,
+            "width": 42.1,
+            "height": 42.1,
             "skinSlot": "tally.badge.type",
             "children": [
               {
                 "type": "label",
                 "name": "BadgeText2",
                 "id": "badgeText2",
-                "width": 30,
-                "height": 30,
+                "width": 42.1,
+                "height": 42.1,
                 "styleSlot": "tally.label.badge",
                 "bind": "tally[1].unitTypeBadge",
                 "active": false
@@ -277,11 +277,11 @@
             "name": "UnitName2",
             "id": "unitName2",
             "widget": {
-              "left": 40,
-              "right": 62,
-              "top": 7
+              "left": 15.9,
+              "bottom": 11.2
             },
-            "height": 24,
+            "width": 131.1,
+            "height": 26.2,
             "styleSlot": "tally.label.name"
           },
           {
@@ -289,11 +289,11 @@
             "name": "RarityLabel2",
             "id": "rarityLabel2",
             "widget": {
-              "right": 12,
-              "top": 7
+              "hCenter": 0,
+              "top": -3.7
             },
-            "width": 48,
-            "height": 24,
+            "width": 52.4,
+            "height": 23.4,
             "styleSlot": "tally.label.rarity",
             "bind": "tally[1].rarity"
           },
@@ -302,11 +302,11 @@
             "name": "UnitSub2",
             "id": "unitSub2",
             "widget": {
-              "left": 14,
-              "right": 82,
-              "top": 31
+              "left": 15.9,
+              "top": 58.1
             },
-            "height": 24,
+            "width": 140.5,
+            "height": 17.8,
             "styleSlot": "tally.label.owner",
             "active": true
           },
@@ -315,11 +315,11 @@
             "name": "DeployedFlag2",
             "id": "deployedFlag2",
             "widget": {
-              "right": 12,
-              "top": 31
+              "left": 50.6,
+              "top": 22.5
             },
-            "width": 66,
-            "height": 24,
+            "width": 65.6,
+            "height": 17.8,
             "styleSlot": "tally.label.flag",
             "active": false
           },
@@ -328,11 +328,11 @@
             "name": "StarsLabel2",
             "id": "starsLabel2",
             "widget": {
-              "left": 14,
-              "top": 55
+              "left": 15.9,
+              "top": 78.7
             },
-            "width": 110,
-            "height": 24,
+            "width": 112.4,
+            "height": 17.8,
             "styleSlot": "tally.label.stars"
           },
           {
@@ -340,11 +340,11 @@
             "name": "InfuseBadge2",
             "id": "infuseBadge2",
             "widget": {
-              "right": 12,
-              "top": 55
+              "left": 50.6,
+              "top": 40.3
             },
-            "width": 52,
-            "height": 24,
+            "width": 52.4,
+            "height": 17.8,
             "styleSlot": "tally.label.infuse",
             "active": false
           },
@@ -353,11 +353,11 @@
             "name": "CostBadge2",
             "id": "costBadge2",
             "widget": {
-              "left": 14,
-              "bottom": 8
+              "right": 3.7,
+              "bottom": 3.7
             },
-            "width": 64,
-            "height": 24,
+            "width": 39.3,
+            "height": 39.3,
             "styleSlot": "tally.label.cost"
           },
           {
@@ -365,11 +365,11 @@
             "name": "ResonanceLabel2",
             "id": "resonanceLabel2",
             "widget": {
-              "right": 12,
-              "bottom": 8
+              "right": 43.1,
+              "bottom": 11.2
             },
-            "width": 100,
-            "height": 24,
+            "width": 74.9,
+            "height": 18.7,
             "styleSlot": "tally.label.resonance"
           },
           {
@@ -400,10 +400,10 @@
             "name": "ArtBg3",
             "id": "artBg3",
             "widget": {
-              "top": 9,
-              "left": 9,
-              "right": 9,
-              "bottom": 9
+              "top": 8.1,
+              "left": 8.1,
+              "right": 8.1,
+              "bottom": 8.1
             },
             "skinSlot": "tally.card.art",
             "_doc": "卡圖墊在框圖下面當背景層（規格 0355：287x142 背景層＋暗角）；執行期染暗、剪影時染黑。",
@@ -432,19 +432,19 @@
             "name": "UnitTypeBadge3",
             "id": "unitTypeBadge3",
             "widget": {
-              "left": 5,
-              "top": 5
+              "left": 0.5,
+              "top": 0.5
             },
-            "width": 30,
-            "height": 30,
+            "width": 42.1,
+            "height": 42.1,
             "skinSlot": "tally.badge.type",
             "children": [
               {
                 "type": "label",
                 "name": "BadgeText3",
                 "id": "badgeText3",
-                "width": 30,
-                "height": 30,
+                "width": 42.1,
+                "height": 42.1,
                 "styleSlot": "tally.label.badge",
                 "bind": "tally[2].unitTypeBadge",
                 "active": false
@@ -456,11 +456,11 @@
             "name": "UnitName3",
             "id": "unitName3",
             "widget": {
-              "left": 40,
-              "right": 62,
-              "top": 7
+              "left": 15.9,
+              "bottom": 11.2
             },
-            "height": 24,
+            "width": 131.1,
+            "height": 26.2,
             "styleSlot": "tally.label.name"
           },
           {
@@ -468,11 +468,11 @@
             "name": "RarityLabel3",
             "id": "rarityLabel3",
             "widget": {
-              "right": 12,
-              "top": 7
+              "hCenter": 0,
+              "top": -3.7
             },
-            "width": 48,
-            "height": 24,
+            "width": 52.4,
+            "height": 23.4,
             "styleSlot": "tally.label.rarity",
             "bind": "tally[2].rarity"
           },
@@ -481,11 +481,11 @@
             "name": "UnitSub3",
             "id": "unitSub3",
             "widget": {
-              "left": 14,
-              "right": 82,
-              "top": 31
+              "left": 15.9,
+              "top": 58.1
             },
-            "height": 24,
+            "width": 140.5,
+            "height": 17.8,
             "styleSlot": "tally.label.owner",
             "active": true
           },
@@ -494,11 +494,11 @@
             "name": "DeployedFlag3",
             "id": "deployedFlag3",
             "widget": {
-              "right": 12,
-              "top": 31
+              "left": 50.6,
+              "top": 22.5
             },
-            "width": 66,
-            "height": 24,
+            "width": 65.6,
+            "height": 17.8,
             "styleSlot": "tally.label.flag",
             "active": false
           },
@@ -507,11 +507,11 @@
             "name": "StarsLabel3",
             "id": "starsLabel3",
             "widget": {
-              "left": 14,
-              "top": 55
+              "left": 15.9,
+              "top": 78.7
             },
-            "width": 110,
-            "height": 24,
+            "width": 112.4,
+            "height": 17.8,
             "styleSlot": "tally.label.stars"
           },
           {
@@ -519,11 +519,11 @@
             "name": "InfuseBadge3",
             "id": "infuseBadge3",
             "widget": {
-              "right": 12,
-              "top": 55
+              "left": 50.6,
+              "top": 40.3
             },
-            "width": 52,
-            "height": 24,
+            "width": 52.4,
+            "height": 17.8,
             "styleSlot": "tally.label.infuse",
             "active": false
           },
@@ -532,11 +532,11 @@
             "name": "CostBadge3",
             "id": "costBadge3",
             "widget": {
-              "left": 14,
-              "bottom": 8
+              "right": 3.7,
+              "bottom": 3.7
             },
-            "width": 64,
-            "height": 24,
+            "width": 39.3,
+            "height": 39.3,
             "styleSlot": "tally.label.cost"
           },
           {
@@ -544,11 +544,11 @@
             "name": "ResonanceLabel3",
             "id": "resonanceLabel3",
             "widget": {
-              "right": 12,
-              "bottom": 8
+              "right": 43.1,
+              "bottom": 11.2
             },
-            "width": 100,
-            "height": 24,
+            "width": 74.9,
+            "height": 18.7,
             "styleSlot": "tally.label.resonance"
           },
           {
@@ -579,10 +579,10 @@
             "name": "ArtBg4",
             "id": "artBg4",
             "widget": {
-              "top": 9,
-              "left": 9,
-              "right": 9,
-              "bottom": 9
+              "top": 8.1,
+              "left": 8.1,
+              "right": 8.1,
+              "bottom": 8.1
             },
             "skinSlot": "tally.card.art",
             "_doc": "卡圖墊在框圖下面當背景層（規格 0355：287x142 背景層＋暗角）；執行期染暗、剪影時染黑。",
@@ -611,19 +611,19 @@
             "name": "UnitTypeBadge4",
             "id": "unitTypeBadge4",
             "widget": {
-              "left": 5,
-              "top": 5
+              "left": 0.5,
+              "top": 0.5
             },
-            "width": 30,
-            "height": 30,
+            "width": 42.1,
+            "height": 42.1,
             "skinSlot": "tally.badge.type",
             "children": [
               {
                 "type": "label",
                 "name": "BadgeText4",
                 "id": "badgeText4",
-                "width": 30,
-                "height": 30,
+                "width": 42.1,
+                "height": 42.1,
                 "styleSlot": "tally.label.badge",
                 "bind": "tally[3].unitTypeBadge",
                 "active": false
@@ -635,11 +635,11 @@
             "name": "UnitName4",
             "id": "unitName4",
             "widget": {
-              "left": 40,
-              "right": 62,
-              "top": 7
+              "left": 15.9,
+              "bottom": 11.2
             },
-            "height": 24,
+            "width": 131.1,
+            "height": 26.2,
             "styleSlot": "tally.label.name"
           },
           {
@@ -647,11 +647,11 @@
             "name": "RarityLabel4",
             "id": "rarityLabel4",
             "widget": {
-              "right": 12,
-              "top": 7
+              "hCenter": 0,
+              "top": -3.7
             },
-            "width": 48,
-            "height": 24,
+            "width": 52.4,
+            "height": 23.4,
             "styleSlot": "tally.label.rarity",
             "bind": "tally[3].rarity"
           },
@@ -660,11 +660,11 @@
             "name": "UnitSub4",
             "id": "unitSub4",
             "widget": {
-              "left": 14,
-              "right": 82,
-              "top": 31
+              "left": 15.9,
+              "top": 58.1
             },
-            "height": 24,
+            "width": 140.5,
+            "height": 17.8,
             "styleSlot": "tally.label.owner",
             "active": true
           },
@@ -673,11 +673,11 @@
             "name": "DeployedFlag4",
             "id": "deployedFlag4",
             "widget": {
-              "right": 12,
-              "top": 31
+              "left": 50.6,
+              "top": 22.5
             },
-            "width": 66,
-            "height": 24,
+            "width": 65.6,
+            "height": 17.8,
             "styleSlot": "tally.label.flag",
             "active": false
           },
@@ -686,11 +686,11 @@
             "name": "StarsLabel4",
             "id": "starsLabel4",
             "widget": {
-              "left": 14,
-              "top": 55
+              "left": 15.9,
+              "top": 78.7
             },
-            "width": 110,
-            "height": 24,
+            "width": 112.4,
+            "height": 17.8,
             "styleSlot": "tally.label.stars"
           },
           {
@@ -698,11 +698,11 @@
             "name": "InfuseBadge4",
             "id": "infuseBadge4",
             "widget": {
-              "right": 12,
-              "top": 55
+              "left": 50.6,
+              "top": 40.3
             },
-            "width": 52,
-            "height": 24,
+            "width": 52.4,
+            "height": 17.8,
             "styleSlot": "tally.label.infuse",
             "active": false
           },
@@ -711,11 +711,11 @@
             "name": "CostBadge4",
             "id": "costBadge4",
             "widget": {
-              "left": 14,
-              "bottom": 8
+              "right": 3.7,
+              "bottom": 3.7
             },
-            "width": 64,
-            "height": 24,
+            "width": 39.3,
+            "height": 39.3,
             "styleSlot": "tally.label.cost"
           },
           {
@@ -723,11 +723,11 @@
             "name": "ResonanceLabel4",
             "id": "resonanceLabel4",
             "widget": {
-              "right": 12,
-              "bottom": 8
+              "right": 43.1,
+              "bottom": 11.2
             },
-            "width": 100,
-            "height": 24,
+            "width": 74.9,
+            "height": 18.7,
             "styleSlot": "tally.label.resonance"
           },
           {

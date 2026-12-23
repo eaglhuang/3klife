@@ -43,9 +43,6 @@ export function tallyColumnStackHeight(cardWidth: number, count = 4, spacing = 1
 /** 糧耗字色（虎符卡面規格 §1.1 第 2 項：鮮黃色高亮），RGBA */
 export const TALLY_GRAIN_COST_RGBA: readonly [number, number, number, number] = [255, 226, 92, 255];
 
-/** 品階字（RarityLabel）在版面 JSON 的右側內縮（設計單位） */
-export const TALLY_RARITY_RIGHT_DEFAULT = 12;
-
 /**
  * 缺口徽章（膠囊形）寬度：依文字估寬（CJK 字 1 em、空白 0.35 em、其餘 0.62 em），左右各留半個高度的一半內距；
  * 寬度不小於高度（圓形下限）。高度不變，字級以 fontSize 計（最小 15）。
@@ -60,13 +57,4 @@ export function tallyShortBadgeWidth(text: string, badgeHeight: number, fontSize
     }
     const size = Math.max(15, fontSize);
     return Math.max(badgeHeight, Math.ceil(em * size + badgeHeight / 2));
-}
-
-/**
- * 缺口徽章探出卡右上角（widget right = -徽章高/4，徽章右緣內側 = width - height/4）。
- * 徽章顯示時品階字右側讓出徽章實際寬度再留 4 單位間距，避免蓋住「R／SR／SSR／UR」；不顯示時回到版面 JSON 的 12。
- */
-export function tallyRarityRightInset(badgeWidth: number, badgeShown: boolean, badgeHeight: number): number {
-    if (!badgeShown) return TALLY_RARITY_RIGHT_DEFAULT;
-    return badgeWidth - badgeHeight / 4 + 4;
 }

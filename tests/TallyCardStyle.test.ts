@@ -19,6 +19,10 @@ import {
     validateTallyCardTheme,
     withTallyCardTextFallback,
 } from '../assets/scripts/core/systems/TallyCardStyle';
+import {
+    TALLY_FRAME_A_BOXES,
+    tallyFrameABoxFor,
+} from '../assets/scripts/core/systems/TallyCardFrameALayout';
 
 const fs = require('fs');
 const path = require('path');
@@ -166,6 +170,53 @@ export function createTallyCardStyleSuite(): TestSuite {
         // 欄寬 14%（1920 基準 268.8）× 142/287 ≈ 133（誤差 1px 內）
         assert.equals('14%', layout.root.width);
         assert.isTrue(Math.abs(1920 * 0.14 * 142 / 287 - 133) <= 1);
+    });
+
+    suite.test('鑄金印璽：七階都有正式框圖（含 meta、2 倍尺寸＝卡面加四周留白）', () => {
+        const theme = readJson('assets/resources/ui-spec/tiger-tally-card-theme.json');
+        assert.equals(0, validateTallyCardTheme(theme).length);
+        assert.equals(10, theme.frameMargin);
+        const ids = Object.keys(theme.frameTiers);
+        assert.equals(7, ids.length);
+        for (const id of ids) {
+            const frame = theme.frameTiers[id].frame;
+            assert.equals(`ui/tiger-tally/theme/tally_frame_${id}`, frame);
+            const png = path.join(__dirname, '..', 'assets/resources', `${frame}.png`);
+            // sparse checkout 可能沒展開美術；有展開才驗檔頭尺寸
+            if (!fs.existsSync(png)) continue;
+            const head = fs.readFileSync(png);
+            assert.equals((theme.cardWidth + 2 * theme.frameMargin) * 2, head.readUInt32BE(16), `${id} 寬`);
+            assert.equals((theme.cardHeight + 2 * theme.frameMargin) * 2, head.readUInt32BE(20), `${id} 高`);
+            assert.isTrue(fs.existsSync(`${png}.meta`), `${id} 缺 meta`);
+        }
+    });
+
+    suite.test('鑄金印璽：版面 JSON 等於設計稿座標換算到 1920 基準卡寬（4 張一致）', () => {
+        const layout = readJson('assets/resources/ui-spec/layouts/tiger-tally-main.json');
+        layout.root.children.forEach((card: any, idx: number) => {
+            for (const name of Object.keys(TALLY_FRAME_A_BOXES)) {
+                const node = card.children.find((c: any) => c.name === `${name}${idx + 1}`);
+                const box = tallyFrameABoxFor(name, 1920 * 0.14)!;
+                const widget: any = {};
+                if (box.h === 'center') widget.hCenter = 0; else widget[box.h] = box.x;
+                widget[box.v] = box.y;
+                assert.equals(JSON.stringify(widget), JSON.stringify(node.widget), `${name}${idx + 1} 位置`);
+                assert.equals(box.width, node.width, `${name}${idx + 1} 寬`);
+                assert.equals(box.height, node.height, `${name}${idx + 1} 高`);
+            }
+        });
+    });
+
+    suite.test('鑄金印璽：位置與字級隨卡寬等比換算；圓幣只放糧耗數字', () => {
+        const full = tallyFrameABoxFor('CostBadge', 287)!;
+        const half = tallyFrameABoxFor('CostBadge', 143.5)!;
+        assert.equals(42, full.width);
+        assert.equals(21, half.width);
+        assert.equals(2, half.x);
+        assert.equals(10, half.font);
+        assert.equals(null, tallyFrameABoxFor('Nope', 287));
+        assert.equals('185', buildTallyCardFaceB(src({ starLevel: 2 })).costText);
+        assert.equals('0', buildTallyCardFaceB(src({ collectionState: 'LOCKED' })).costText);
     });
 
     return suite;
