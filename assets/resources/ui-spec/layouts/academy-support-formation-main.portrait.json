@@ -6,8 +6,8 @@
     "fitHeight": true,
     "safeArea": true,
     "safeAreaConstrained": true,
-    "designWidth": 390,
-    "designHeight": 844
+    "designWidth": 1080,
+    "designHeight": 1920
   },
   "root": {
     "type": "container",
@@ -393,7 +393,7 @@
               "right": 0,
               "top": 0
             },
-            "height": 1600,
+            "height": 4431,
             "children": [
               {
                 "type": "label",
