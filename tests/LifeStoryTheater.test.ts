@@ -11,24 +11,28 @@ import type { LifeHappening } from '../assets/scripts/core/life/LifeHappening';
 import type { StoryPlan } from '../assets/scripts/core/life/LifeStoryPlanner';
 import { Graphics, Label, Node, UITransform } from 'cc';
 
-function patchStubNoops(): void {
-    const up = UITransform.prototype as unknown as Record<string, unknown>;
-    if (typeof up.setAnchorPoint !== 'function') up.setAnchorPoint = function (): void { /* no-op */ };
-    const np = Node.prototype as unknown as Record<string, unknown>;
-    if (typeof np.addChild !== 'function') {
-        np.addChild = function (this: Node, c: Node): void {
-            (this as unknown as { children: Node[] }).children.push(c);
-            (c as unknown as { parent: Node }).parent = this;
-        };
-    }
-    if (typeof np.setPosition !== 'function') np.setPosition = function (): void { /* no-op */ };
-    if (typeof np.destroy !== 'function') np.destroy = function (): boolean { return true; };
-    const gp = Graphics.prototype as unknown as Record<string, unknown>;
-    ['moveTo', 'lineTo', 'close', 'stroke', 'fill', 'circle', 'ellipse', 'rect', 'roundRect', 'arc', 'bezierCurveTo', 'quadraticCurveTo', 'clear'].forEach((m) => {
-        if (typeof gp[m] !== 'function') gp[m] = function (): void { /* no-op */ };
+/**
+ * stub 沒有的 cc 方法：只補成 no-op。回傳還原函式，只刪掉這次新補的方法，
+ * 避免汙染共用的 cc 替身（其他測試會因此失敗）。
+ */
+function patchStubNoops(): () => void {
+    const added: Array<[Record<string, unknown>, string]> = [];
+    const fill = (proto: unknown, name: string, fn: unknown): void => {
+        const p = proto as Record<string, unknown>;
+        if (typeof p[name] !== 'function') { p[name] = fn; added.push([p, name]); }
+    };
+    fill(UITransform.prototype, 'setAnchorPoint', function (): void { /* no-op */ });
+    fill(Node.prototype, 'addChild', function (this: Node, c: Node): void {
+        (this as unknown as { children: Node[] }).children.push(c);
+        (c as unknown as { parent: Node }).parent = this;
     });
-    const lp = Label.prototype as unknown as Record<string, unknown>;
-    if (typeof lp.updateRenderData !== 'function') lp.updateRenderData = function (): void { /* no-op */ };
+    fill(Node.prototype, 'setPosition', function (): void { /* no-op */ });
+    fill(Node.prototype, 'destroy', function (): boolean { return true; });
+    ['moveTo', 'lineTo', 'close', 'stroke', 'fill', 'circle', 'ellipse', 'rect', 'roundRect', 'arc', 'bezierCurveTo', 'quadraticCurveTo', 'clear'].forEach((m) => {
+        fill(Graphics.prototype, m, function (): void { /* no-op */ });
+    });
+    fill(Label.prototype, 'updateRenderData', function (): void { /* no-op */ });
+    return (): void => { for (const [p, n] of added) delete p[n]; };
 }
 
 function mulberry32(seed: number): () => number {
@@ -57,7 +61,15 @@ const DT = 0.25;
 
 /** 跑正式排程直到演出指定的小劇場；skip＝一開演就按跳過 */
 function runUntil(want: StoryTheater, skip = false): Hit | null {
-    patchStubNoops();
+    const restoreStub = patchStubNoops();
+    try {
+        return runUntilBody(want, skip);
+    } finally {
+        restoreStub();
+    }
+}
+
+function runUntilBody(want: StoryTheater, skip: boolean): Hit | null {
     for (let seed = 1; seed <= 60; seed++) {
         const nodes: Record<string, Node> = {};
         IDS.forEach((i) => { const n = new Node('L' + i); Object.defineProperty(n, 'isValid', { value: true }); nodes['L' + i] = n; });

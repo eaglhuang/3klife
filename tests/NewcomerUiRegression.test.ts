@@ -53,7 +53,8 @@ export function createNewcomerUiRegressionSuite(): TestSuite {
         const src = read('assets/scripts/ui/scenes/LoadingScene.ts');
         assert.contains(src, 'sceneLoadingProgressText(completedCount, totalCount)');
         assert.contains(src, 'PrimaryActionButton: false');
-        assert.contains(src, 'carousel.next(); this._refreshSceneLoadingProgress();');
+        assert.contains(src, 'const entry = carousel.next();');
+        assert.contains(src, 'this._refreshSceneLoadingProgress();');
         assert.contains(src, 'hostNode.active = false');
     });
     suite.test('宿命台詞不壓住第二排卡片，稱號字級不縮回 22', () => {

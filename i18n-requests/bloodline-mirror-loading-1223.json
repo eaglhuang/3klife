@@ -1,0 +1,6 @@
+{
+  "task": "bloodline-mirror-loading-1223",
+  "requests": [
+    { "key": "loading.progress.preparing", "zhTW": "準備中：已完成 {0} 項", "screen": "loading", "maxWidth": 12, "note": "場景載入時總數未知的進度文字，{0} 為已完成項數；白話說明還在準備，不寫技術用語。" }
+  ]
+}

@@ -20,6 +20,8 @@ export interface LifeProfileSave {
     p?: Record<string, string>;
     /** 撞上紀錄（只留節流要用的）：自己.仇人.日.季.時段,…；編號沿用 lordDict */
     e?: string;
+    /** 新生兒出生快照：孩子.11字元,…；編號沿用 lordDict，字典換代即作廢 */
+    n?: string;
 }
 
 /** 字典（lordDict）與檔案放在一起的狀態；GameSession 傳入互動底層狀態＋lifeProfile */
@@ -36,7 +38,9 @@ export const LIFE_TIER_LIMITS: Readonly<Record<LifeTier, { relations: number; ev
 export const LIFE_FINE_LIMIT = 100;
 /** lifeProfile 加 lordDict 的硬上限（位元組） */
 export const LIFE_BYTES_LIMIT = 36 * 1024;
-/** 超過上限時一次壓到這裡，免得每次寫入都重壓 */
+/** 超過這裡就開始壓（比硬上限早 1500 位元組，寫入後仍留餘裕） */
+export const LIFE_BYTES_START = LIFE_BYTES_LIMIT - 1500;
+/** 超過開始線時一次壓到這裡，免得每次寫入都重壓 */
 const LIFE_BYTES_TARGET = LIFE_BYTES_LIMIT - 1536;
 
 /** 半進位取整（determinism 檢查禁用 Math.round，見 tools_node/check-battle-determinism.js） */
@@ -64,8 +68,9 @@ export function normalizeLifeProfileSave(raw: unknown): LifeProfileSave | undefi
     }
     const log = typeof src.e === 'string' && src.e !== '' ? src.e : undefined;
     const some = Object.keys(p).length > 0;
-    if (!some && !log) return undefined;
-    return { ...(typeof src.d === 'string' && src.d !== '' ? { d: src.d } : {}), ...(some ? { p } : {}), ...(log ? { e: log } : {}) };
+    const born = typeof src.n === 'string' && src.n !== '' ? src.n : undefined;
+    if (!some && !log && !born) return undefined;
+    return { ...(typeof src.d === 'string' && src.d !== '' ? { d: src.d } : {}), ...(some ? { p } : {}), ...(log ? { e: log } : {}), ...(born ? { n: born } : {}) };
 }
 
 const stampOf = (ids: readonly string[]): string => `${ids.length.toString(36)}.${dictChecksum(ids.join(','))}`;
@@ -104,9 +109,13 @@ function keptKey(map: Record<string, string>, id: string): string {
 /** 字典換代：所有現行字串搬到保留鍵，另寫不含對象的版本 */
 function rebaseIfDictChanged(state: LifeProfileState): void {
     const save = state.lifeProfile;
-    if (!save?.p) return;
+    if (!save) return;
     const dict = decodeLordDict(state.lordDict);
     if (dict.readable && stampMatches(save.d, dict.ids)) return;
+    if (!save.p) {
+        if (save.n !== undefined) state.lifeProfile = undefined;
+        return;
+    }
     const next: Record<string, string> = {};
     for (const [id, s] of Object.entries(save.p)) if (id.includes(KEPT)) next[id] = s;
     for (const [id, s] of Object.entries(save.p)) {
@@ -161,7 +170,7 @@ const sizeOf = (state: LifeProfileState): number => (state.lifeProfile ? JSON.st
  */
 export function compactLifeProfiles(state: LifeProfileState): number {
     let size = sizeOf(state);
-    if (size <= LIFE_BYTES_LIMIT || !state.lifeProfile?.p) return size;
+    if (size <= LIFE_BYTES_START || !state.lifeProfile?.p) return size;
     const map: Record<string, string> = {};
     for (const [id, s] of Object.entries(state.lifeProfile.p)) if (!id.includes(KEPT)) map[id] = s;
     const dict = decodeLordDict(state.lordDict);
@@ -203,9 +212,48 @@ export function compactLifeProfiles(state: LifeProfileState): number {
 /** 撞上紀錄最多幾對（每對只留最近一筆，超過丟最舊） */
 export const ENCOUNTER_LOG_LIMIT = 60;
 
-/** 字典沒換代時才沿用紀錄（編號才指得到同一人） */
-const carriedLog = (state: LifeProfileState, dictIds: readonly string[]): string | undefined =>
-    (state.lifeProfile?.e && stampMatches(state.lifeProfile.d, dictIds) ? state.lifeProfile.e : undefined);
+/** 字典沒換代時才沿用紀錄與快照（編號才指得到同一人） */
+const carried = (state: LifeProfileState, dictIds: readonly string[]): Pick<LifeProfileSave, 'e' | 'n'> => {
+    const save = state.lifeProfile;
+    if (!save || !stampMatches(save.d, dictIds)) return {};
+    return { ...(save.e ? { e: save.e } : {}), ...(save.n ? { n: save.n } : {}) };
+};
+
+/** 出生快照最多幾位；超過丟最舊（那位退回照父母重算） */
+export const NEWBORN_SNAPSHOT_LIMIT = 32;
+
+function newbornEntries(state: LifeProfileState): Array<[string, string]> {
+    const raw = state.lifeProfile?.n;
+    if (typeof raw !== 'string') return [];
+    const dict = decodeLordDict(state.lordDict);
+    if (!dict.readable || !stampMatches(state.lifeProfile?.d, dict.ids)) return [];
+    return raw.split(',').reduce<Array<[string, string]>>((out, item) => {
+        const [index, code] = item.split('.');
+        const id = dict.ids[parseInt(index, 36)];
+        if (id !== undefined && code) out.push([id, code]);
+        return out;
+    }, []);
+}
+
+export function readNewbornSnapshot(state: LifeProfileState, childId: string): string | null {
+    return newbornEntries(state).find((x) => x[0] === childId)?.[1] ?? null;
+}
+
+/** 記一位新生兒的快照（出生時寫一次，已有就不改）；keep 回 false 的舊紀錄順手清掉 */
+export function putNewbornSnapshot(state: LifeProfileState, childId: string, code: string, keep: (id: string) => boolean = () => true): void {
+    if (!childId) return;
+    rebaseIfDictChanged(state);
+    const list = newbornEntries(state);
+    if (list.some((x) => x[0] === childId)) return;
+    const next = list.filter((x) => keep(x[0])).concat([[childId, code]]).slice(-NEWBORN_SNAPSHOT_LIMIT);
+    const dictIds = internLordDictIds(state, next.map((x) => x[0]));
+    rebaseIfDictChanged(state);
+    const index = new Map(dictIds.map((id, i) => [id, i.toString(36)]));
+    const p = state.lifeProfile?.p;
+    const log = carried(state, dictIds).e;
+    state.lifeProfile = { d: stampOf(dictIds), ...(p ? { p } : {}), ...(log ? { e: log } : {}), n: next.map((x) => `${index.get(x[0])}.${x[1]}`).join(',') };
+    if (sizeOf(state) > LIFE_BYTES_START) compactLifeProfiles(state);
+}
 
 /** 讀撞上紀錄（不改狀態）；沒有或讀不懂的略過 */
 export function readLifeEncounters(state: LifeProfileState): EncounterRecord[] {
@@ -247,7 +295,7 @@ export function recordLifeEncounters(state: LifeProfileState, added: readonly En
         if (!state.lifeProfile?.e) return;
         const rest: LifeProfileSave = { ...state.lifeProfile };
         delete rest.e;
-        state.lifeProfile = rest.p ? rest : undefined;
+        state.lifeProfile = rest.p || rest.n ? rest : undefined;
         return;
     }
     const dictIds = internLordDictIds(state, kept.reduce<string[]>((out, r) => out.concat(r.selfId, r.enemyId), []));
@@ -255,8 +303,9 @@ export function recordLifeEncounters(state: LifeProfileState, added: readonly En
     const index = new Map(dictIds.map((id, i) => [id, i.toString(36)]));
     const log = kept.map((r) => `${index.get(r.selfId)}.${index.get(r.enemyId)}.${r.day.toString(36)}.${r.season.toString(36)}.${SCHEDULE_PERIODS.indexOf(r.period)}${r.count ? `.${r.count.toString(36)}` : ''}`).join(',');
     const p = state.lifeProfile?.p;
-    state.lifeProfile = { d: stampOf(dictIds), ...(p ? { p } : {}), e: log };
-    if (sizeOf(state) > LIFE_BYTES_LIMIT) compactLifeProfiles(state);
+    const born = carried(state, dictIds).n;
+    state.lifeProfile = { d: stampOf(dictIds), ...(p ? { p } : {}), e: log, ...(born ? { n: born } : {}) };
+    if (sizeOf(state) > LIFE_BYTES_START) compactLifeProfiles(state);
 }
 
 /** 唯一寫入點：讀出（沒有就建）→ 修改 → 裁切 → 寫回。tier 只升不降 */
@@ -281,9 +330,9 @@ export function updateLifeProfile(state: LifeProfileState, id: string, tier: Lif
     const dictIds = internLordDictIds(state, targets);
     // internLordDictIds 可能剛把壞字典換代
     rebaseIfDictChanged(state);
-    const log = carriedLog(state, dictIds);
-    state.lifeProfile = { d: stampOf(dictIds), p: { ...(state.lifeProfile?.p ?? {}), [id]: encodeLifeProfile(p, dictIds) }, ...(log ? { e: log } : {}) };
-    if (sizeOf(state) > LIFE_BYTES_LIMIT) compactLifeProfiles(state);
+    const rest = carried(state, dictIds);
+    state.lifeProfile = { d: stampOf(dictIds), p: { ...(state.lifeProfile?.p ?? {}), [id]: encodeLifeProfile(p, dictIds) }, ...rest };
+    if (sizeOf(state) > LIFE_BYTES_START) compactLifeProfiles(state);
     return p;
 }
 

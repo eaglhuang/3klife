@@ -34,6 +34,13 @@ export function openAcademySupportPage(parent: Node, host: AcademySupportPageHos
     const screen = ({ width, height, insets }: UxPageSize): AcademyGradScreen =>
         academySupportScreen(width, height, supportPageView(inputNow()), insets);
     const page: UxPage = new UxPage(parent, 'AcademySupportPage', screen, (action) => {
+        if (action === 'back') {
+            // 手機版右上返回：不存檔、不交回編組，直接關頁
+            page.hide();
+            page.node.destroy();
+            host.onClosed?.();
+            return;
+        }
         if (action === 'confirm') {
             page.hide();
             page.node.destroy();

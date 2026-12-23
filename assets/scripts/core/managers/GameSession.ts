@@ -24,8 +24,9 @@
  */
 import { normalizeLordDeedState, resolveLordBondId, record as lordBondRecordFn, recent as lordBondRecentFn, summary as lordBondSummaryFn, exportText as lordBondExportFn, type LordDeedInput, type LordDeedRecordResult, type LordDeedState, type LordDeedSummary } from '../../shared/LordDeedsStore';
 import type { LordDeedRecord } from '../../shared/LordDeedsCodec';
-import { addLifeEvent, applyLifeDeaths, inheritGrudges, lifeTierFor, normalizeLifeProfileSave, putRelation, readLifeEncounters, readLifeProfile, recordLifeEncounters, topInteractionIds, updateLifeProfile, type KinContext, type LifeProfileState } from '../../shared/LifeProfileStore';
+import { addLifeEvent, applyLifeDeaths, inheritGrudges, lifeTierFor, normalizeLifeProfileSave, putNewbornSnapshot, putRelation, readLifeEncounters, readNewbornSnapshot, readLifeProfile, recordLifeEncounters, topInteractionIds, updateLifeProfile, type KinContext, type LifeProfileState } from '../../shared/LifeProfileStore';
 import type { EncounterRecord } from '../../shared/LifeSchedule';
+import { encodeNewbornSnapshot, formulaNewbornSource, restoreNewborn, type NewbornBio, type NewbornParent } from '../../shared/LifeNewborn';
 import { emptyLifeProfile, type LifeEventType, type LifeProfile, type LifeTier } from '../../shared/LifeProfileCodec';
 import { adaptRelationSeeds, type RelationSeedTable } from '../../shared/HeroRelationSeeds';
 import { lifeEnemyDeathsOfBattle, lifeKillersOfBattle } from '../systems/LifeProfileBattle';
@@ -3761,7 +3762,49 @@ export class GameSession implements AcademyRecordPort {
             } catch {
                 // 記錄失敗不影響玩法
             }
+            this._noteLifeNewborn(birth.childId, [birth.parentA, birth.parentB]);
         }
+    }
+
+    /** 出生當下把孩子的個性記下來；只改記憶體，和出生本身同一次存檔寫入 */
+    private _noteLifeNewborn(childId: string, parentIds: readonly string[]): void {
+        try {
+            const bio = this._computeNewborn(childId, parentIds);
+            const dead = new Set(this._roster.getAll().filter((g) => isGeneralDead(g)).map((g) => g.id));
+            putNewbornSnapshot(this._lordDeeds, childId, encodeNewbornSnapshot(bio), (id) => !dead.has(id));
+        } catch {
+            // 記錄失敗不影響玩法
+        }
+    }
+
+    private _computeNewborn(childId: string, parentIds: readonly string[]): NewbornBio {
+        const roster = this._roster.getAll();
+        const [first, second] = parentIds.map((id) => ({ id, g: roster.find((x) => x.id === id) ?? this._generalTemplates.find((x) => x.id === id) }));
+        const female = (x: typeof first | undefined): boolean => x?.g?.gender === '女' || x?.g?.gender === 'female';
+        const [father, mother] = female(first) && !female(second) ? [second, first] : [first, second];
+        const facts = (x: typeof first | undefined): NewbornParent | undefined => {
+            if (!x?.g) return undefined;
+            const raw = x.g as unknown as Record<string, unknown>;
+            const stat = (key: 'str' | 'int' | 'pol' | 'cha'): number | undefined => { const v = Number(raw[key] ?? x.g!.stats?.[key]); return Number.isFinite(v) && v > 0 ? v : undefined; };
+            const born = readNewbornSnapshot(this._lordDeeds, x.id);
+            const own = born ? restoreNewborn(x.id, born) : null;
+            return { str: stat('str'), int: stat('int'), pol: stat('pol'), cha: stat('cha'), ...(own ? { innate: own.innate, persona: own.persona, sociability: own.sociability } : {}) };
+        };
+        return formulaNewbornSource.plan({ childId, seed: childId, father: facts(father), mother: facts(mother) });
+    }
+
+    /** 孩子的天生個性：有出生快照照快照，沒有（舊存檔）照目前父母即時算、不寫入；不是誰的孩子回 null */
+    public newbornBioOf(childId: string): NewbornBio | null {
+        const snapshot = readNewbornSnapshot(this._lordDeeds, childId);
+        const restored = snapshot ? restoreNewborn(childId, snapshot) : null;
+        if (restored) return restored;
+        const kin = this._roster.getAll().find((g) => g.id === childId) as (GeneralConfig & { fatherId?: string; motherId?: string }) | undefined;
+        const bond = this._lifeChildren.find((c) => c.childId === childId);
+        const born = this._breedingBirthRecords.find((r) => r.child.UID === childId);
+        const parents = kin?.fatherId || kin?.motherId ? [kin.fatherId ?? '', kin.motherId ?? '']
+            : bond ? [bond.parentA, bond.parentB]
+                : born ? [born.session.Father_UID, born.session.Mother_UID] : null;
+        return parents ? this._computeNewborn(childId, parents) : null;
     }
 
     /** 這次才死的人：親友記「親人過世」，知道兇手時產生仇人。不改名冊與原結果 */
@@ -3861,6 +3904,7 @@ export class GameSession implements AcademyRecordPort {
             this._clock.state.totalSeasonsElapsed,
         );
         this._familySystemUnlockedFlag = true;
+        this._noteLifeNewborn(record.child.UID, [record.session.Father_UID, record.session.Mother_UID]);
         this.recordPlayerLog('GENERAL_BORN');
         this._recordEventJournal('GENERAL_BORN', this._journalSubjects([record.session.Father_UID, record.session.Mother_UID]));
     }

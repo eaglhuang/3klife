@@ -7,6 +7,7 @@
  */
 import { Color, Node } from 'cc';
 import { encounterBarRect } from '../LifeMailEnvelopeLayout';
+import { cssUnit } from '../LifeSlotSkip';
 import { makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
 import { isPortrait, uiUnitH } from '../LifePortraitLayout';
 import { LifeTalkPage } from './LifeTalkPage';
@@ -120,7 +121,7 @@ export class LifeStreetEncounter {
         const node = makeBox(parent, name, color);
         placeBox(node, x, y, w, h);
         if (value) {
-            const lb = makeLabel(node, 'Text', Math.round(size), color.r > 200 && color.g > 150 ? new Color(52, 32, 12, 255) : new Color(255, 240, 210, 255));
+            const lb = makeLabel(node, 'Text', this.readable(size), color.r > 200 && color.g > 150 ? new Color(52, 32, 12, 255) : new Color(255, 240, 210, 255));
             lb.string = value;
             placeBox(lb.node, 0, 0, w, h);
         }
@@ -128,9 +129,18 @@ export class LifeStreetEncounter {
     }
 
     private text(parent: Node, name: string, value: string, x: number, y: number, w: number, h: number, size: number): void {
-        const lb = makeLabel(parent, name, Math.round(size), new Color(52, 32, 12, 255), 'left');
+        const font = this.readable(size);
+        const lb = makeLabel(parent, name, font, new Color(52, 32, 12, 255), 'left');
         lb.string = value;
-        placeBox(lb.node, x, y, w, h);
+        // 框至少一行高，免得自動縮字把字縮回去
+        const lineH = Math.max(h, lb.lineHeight);
+        placeBox(lb.node, x, y - (lineH - h) / 2, w, lineH);
+    }
+
+    /** 路邊事件列的字至少 14 CSS px */
+    private readable(size: number): number {
+        const v = this.host.size();
+        return Math.round(Math.max(size, 14 * cssUnit(v.w, v.h)));
     }
 
     private openPage(def: StreetEncounterDef, title: string, line: string, buttons: TalkPageButton[]): void {

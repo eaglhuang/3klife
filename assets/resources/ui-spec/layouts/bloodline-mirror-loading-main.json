@@ -14,8 +14,8 @@
     "widget": { "top": 0, "bottom": 0, "left": 0, "right": 0 },
     "children": [
       { "type": "image", "name": "MirrorBackground", "widget": { "top": 0, "bottom": 0, "left": 0, "right": 0 }, "skinSlot": "bml.bg.full" },
-      { "type": "image", "name": "PublicHero", "widget": { "top": 88, "bottom": 226, "left": 56 }, "width": "30%", "skinSlot": "bml.hero.public" },
-      { "type": "image", "name": "SpiritHero", "widget": { "top": 88, "bottom": 226, "right": 56 }, "width": "30%", "skinSlot": "bml.hero.spirit" },
+      { "type": "image", "name": "PublicHero", "widget": { "top": 88, "bottom": 226, "left": 56 }, "width": "30%" },
+      { "type": "image", "name": "SpiritHero", "widget": { "top": 88, "bottom": 226, "right": 56 }, "width": "30%" },
       {
         "type": "container",
         "name": "UnownedLayer",

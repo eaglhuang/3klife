@@ -4,8 +4,10 @@
  * 街上 overlay 開著時由 StreetQHeadProto 畫，這裡不重複畫（見 StreetBubbleEvents.shouldDrawFallbackBubble）。
  * 同一武將新泡泡取代舊的；LIFE_HEAD_BUBBLE_SEC 秒後移除。找不到節點時不畫（呼叫端已有 toast）。
  */
-import { Graphics, Label, Node, Tween, tween, UITransform } from 'cc';
+import { Color, Graphics, Label, Node, Tween, tween, UITransform } from 'cc';
 import { layoutBubble } from '../LifeTextLayout';
+import { BUBBLE_MARGIN, placeBubble } from '../LifeBubblePlace';
+import type { BubbleRect, BubbleView } from '../LifeBubblePlace';
 import { fitLabel, hexToColor, makeLabel, newUiNode } from './LifeUiKit';
 
 export const LIFE_HEAD_BUBBLE_SEC = 2.5;
@@ -23,7 +25,71 @@ const MIN_W = 80;
 /** 每位武將目前掛著的泡泡（key＝武將 id），新的來了就先移除舊的 */
 const shown = new Map<string, Node>();
 
-function removeBubble(key: string): void {
+/** zoom＝世界層目前的放大倍率（泡泡反向補償，字不跟著放大）；font＝依畫面大小定的固定字級 */
+export type ScaledView = BubbleView & { zoom?: number; font?: number };
+
+const NO_LIMIT: ScaledView = { l: -1e6, r: 1e6, b: -1e6, t: 1e6 };
+let viewProvider: (() => ScaledView) | null = null;
+const painted: { anchor: Node; box: Node; rect: BubbleRect }[] = [];
+
+/** 由大街場景提供「畫面上看得到的範圍（街的座標）」；null＝不夾限 */
+export function setBubbleView(provider: (() => ScaledView) | null): void {
+    viewProvider = provider;
+    if (!provider) painted.length = 0;
+}
+
+/** 泡泡最寬不超過畫面 */
+export function bubbleMaxWidth(maxW: number): number {
+    const v: ScaledView = viewProvider?.() ?? NO_LIMIT;
+    return Math.min(maxW, (v.r - v.l - BUBBLE_MARGIN * 2) * (v.zoom ?? 1));
+}
+
+/** 在 anchor 上建一個圓角泡泡：夾在畫面內、和別人的泡泡一高一低、尾巴指向說話者 */
+export function paintBubble(anchor: Node, name: string, w: number, h: number, topY: number, fill: Color, edge: Color): Node {
+    for (let i = painted.length - 1; i >= 0; i--) {
+        const p = painted[i];
+        if (p.anchor === anchor || !p.box.isValid || !p.anchor.isValid) painted.splice(i, 1);
+    }
+    const ax = anchor.position?.x ?? 0;
+    const ay = anchor.position?.y ?? 0;
+    const view: ScaledView = viewProvider?.() ?? NO_LIMIT;
+    // 武將節點與世界層的縮放反向抵消：泡泡畫面尺寸固定，夾限也用縮回後的同一尺寸
+    const self = anchor.scale?.x || 1;
+    const k = (view.zoom ?? 1) * self;
+    const at = placeBubble(ax, ay + topY, w / k, h / k, view, painted.map((p) => p.rect));
+    const box = newUiNode(name, anchor);
+    box.setPosition((at.x - ax) / self, (at.y - ay) / self, 0);
+    if (k !== 1) box.setScale(1 / k, 1 / k, 1);
+    box.getComponent(UITransform)?.setContentSize(w, h);
+
+    const g = box.addComponent(Graphics);
+    g.fillColor = fill;
+    g.strokeColor = edge;
+    g.lineWidth = 2;
+    g.roundRect(0, 0, w, h, RADIUS);
+    g.fill();
+    g.stroke();
+    // 尾巴：泡泡在頭上就往下指，被擠到頭下面就往上指
+    const tx = (at.tipX - at.x) * k;
+    const ty = (at.tipY - at.y) * k;
+    if (ty < 0 || ty > h) {
+        const edgeY = ty < 0 ? 1 : h - 1;
+        const base = Math.max(RADIUS + 7, Math.min(w - RADIUS - 7, tx));
+        g.moveTo(base - 7, edgeY);
+        g.lineTo(tx, ty);
+        g.lineTo(base + 7, edgeY);
+        g.fill();
+    }
+    painted.push({ anchor, box, rect: { x: at.x, y: at.y, w: w / k, h: h / k } });
+    return box;
+}
+
+/** 這個武將節點上現在有沒有泡泡（劇情台詞或街上閒聊）：說話時站住 */
+export function hasLifeBubble(anchor: Node): boolean {
+    return !!anchor.getChildByName?.(BUBBLE_NODE_NAME)?.isValid || !!anchor.getChildByName?.('LifeStoryBubble')?.isValid;
+}
+
+export function removeLifeHeadBubble(key: string): void {
     const old = shown.get(key);
     if (!old) return;
     shown.delete(key);
@@ -39,23 +105,14 @@ function removeBubble(key: string): void {
  */
 export function showLifeHeadBubble(anchor: Node | null, key: string, text: string, topY: number): void {
     if (!anchor || !anchor.isValid || !text) return;
-    removeBubble(key);
+    removeLifeHeadBubble(key);
 
-    const lay = layoutBubble(text, FONT_SIZE, PAD_X, MIN_W, MAX_W);
+    const font = Math.max(FONT_SIZE, viewProvider?.().font ?? FONT_SIZE);
+    const lay = layoutBubble(text, font, PAD_X, MIN_W, bubbleMaxWidth(Math.max(MAX_W, font * 9 + PAD_X * 2)));
     const w = lay.w;
-    const box = newUiNode(BUBBLE_NODE_NAME, anchor);
-    box.setPosition(-w / 2, topY, 0);
-    box.getComponent(UITransform)?.setContentSize(w, lay.h);
+    const box = paintBubble(anchor, BUBBLE_NODE_NAME, w, lay.h, topY, FILL, EDGE);
 
-    const g = box.addComponent(Graphics);
-    g.fillColor = FILL;
-    g.strokeColor = EDGE;
-    g.lineWidth = 2;
-    g.roundRect(0, 0, w, lay.h, RADIUS);
-    g.fill();
-    g.stroke();
-
-    const lb: Label = makeLabel(box, 'Text', FONT_SIZE, TEXT);
+    const lb: Label = makeLabel(box, 'Text', font, TEXT);
     lb.lineHeight = lay.lineH;
     lb.string = lay.lines.join('\n');
     fitLabel(lb, w, lay.h, PAD_X);

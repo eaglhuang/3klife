@@ -5,6 +5,7 @@
   "layer": "Popup",
   "bundle": "lobby_ui",
   "layout": "academy-interrupt-main",
+  "layoutPortrait": "academy-interrupt-main.portrait",
   "skin": "nurture-graduation-default",
   "validation": {
     "devices": [

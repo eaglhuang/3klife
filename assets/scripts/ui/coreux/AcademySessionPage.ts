@@ -12,13 +12,21 @@
  * 右上「？」開說明面板，開著時其他按鈕不動作。
  */
 import { Color, Label, Node, Tween, tween, UIOpacity, UITransform } from 'cc';
+import { ACADEMY_MOBILE_UI_ON, type AcademyMobileData, type AcademyStatKey, type LessonSceneInput } from './AcademyMobileTypes';
+import { academyMobileEligible, academyMobileScreen, type MobileArt } from './AcademyMobileLayout';
+import { MobileRainbowFx } from './AcademyMobileFx';
+import { academyMobilePanelScreen } from './AcademyMobilePanels';
+import { courseIconOf, sceneOf, studentHeadOf, studentHeroOf, studentShadowOf } from './AcademyMobileArt';
+import { openAcademyLessonScene } from './AcademyMobileLessonScene';
+import { splitLessonGain, type LessonMentorInput } from './AcademyLessonSplit';
 import { academySessionScreen, type AcademySessionFxView, type SessionChipAnchor } from './AcademySessionLayout';
-import { academySessionPageView, type AcademySessionInput, type SessionTextLookup } from './AcademySessionPageModel';
-import { resolveTrainResult, SessionTrainFx, type TrainResultSnapshot, type TrainVerdict } from './AcademySessionTrainFx';
+import { academySessionPageView, sessionText, type AcademySessionInput, type SessionTextLookup } from './AcademySessionPageModel';
+import { SessionTrainFx, type TrainResultSnapshot, type TrainVerdict } from './AcademySessionTrainFx';
+import { AcademyTrainFlow, trainPressOf, type TrainDelta } from './AcademyTrainFlow';
 import type { IAcademyTrainFx } from '../../core/systems/nurture/AcademyCoursePlacement';
 import { sessionHelpModel, sessionTextLookup } from './AcademySessionHelp';
 import { UxPage, type UxPageSize } from './UxPage';
-import type { UxFrame } from './UxDraw';
+import type { UxFrame, UxItem } from './UxDraw';
 import { UX_TEXT } from './UxStyle';
 import { toggleAcademyHelp } from '../core/AcademyHelpButton';
 
@@ -55,20 +63,59 @@ function amountOfDelta(text: string): number {
     return Number.isFinite(n) ? n : 0;
 }
 
+/** 手機版圖路徑：正式用 AcademyMobileArt */
+const MOBILE_ART: MobileArt = { sceneOf, courseIconOf, studentHeroOf, studentShadowOf, studentHeadOf };
+
+/** 按下訓練當下的快照：結算後陪練名單會變，演出要用訓練前的人與數字 */
+interface MobileTrainPre {
+    mobile: AcademyMobileData;
+    stat: AcademyStatKey;
+    name: string;
+    before: number;
+    base: number;
+    mentors: LessonMentorInput[];
+    /** 訓練前的心情（結算後的心情由 input.extra.mood 取得） */
+    mood: { id: string; label: string } | null;
+}
+
+/** 訓練前快照：從目前選中的課取預估；沒選課、沒手機版資料回 null */
+function captureTrainPre(input: AcademySessionInput): MobileTrainPre | null {
+    const m = input.extra?.mobile;
+    const sel = input.extra?.courses.find((c) => c.selected);
+    if (!m || !sel) return null;
+    const c = m.courses.find((x) => x.stat === sel.stat);
+    if (!c) return null;
+    return {
+        mobile: m, stat: c.stat, name: c.name,
+        before: m.stats.find((x) => x.stat === c.stat)?.value ?? 0,
+        // 不含陪練的基礎量：預估已含加成，倒推只用來分配畫面數字，實際總量用引擎結果
+        base: Math.round((c.gain * 100) / (100 + Math.max(0, c.bonusPct))),
+        mentors: c.mentors.map((x) => ({ id: x.id, name: x.name, burst: x.burst, bonusPct: x.bonusPct })),
+        mood: input.extra?.mood ? { id: input.extra.mood.id, label: input.extra.mood.label } : null,
+    };
+}
+
 export function openAcademySessionPage(parent: Node, host: AcademySessionPageHost, enabled: boolean = ACADEMY_SESSION_COREUX_ON): UxPage | null {
     if (!enabled) return null;
 
     const fx = new SessionTrainFx();
     let helpOpen = false;
     /** 按下修習時的宿主狀態快照；狀態一改變，表示這次訓練結果已到，才開始動畫 */
-    let pendingTrain: string | null = null;
     let ghosts: TrainGhost[] = [];
     /** 進行中的 tween 目標（停止時用它找回） */
     let clock: { ms: number } | null = null;
-    /** 按下修習當下的結果（用來分辨新舊：同一回合的殘留不採用） */
-    let pendingBefore: TrainResultSnapshot | null = null;
     /** 本次訓練的判語；任何動作都會清掉，讀檔重進頁面一開始就是 null */
     let verdict: TrainVerdict = null;
+
+    /** 手機版狀態：選單展開、這一刻是否走手機版、按下訓練時的快照、上課演出 */
+    let menuOpen = false;
+    let mobileNow = false;
+    /** 手機版覆蓋面板（商店、選單、清談手牌、外出結果、說明）這一刻是否走手機版 */
+    let overlayNow = false;
+    let inDraw = false;
+    /** 待處理的修習、上課演出（演出中顯示訓練前資料，播完才換新值）；狀態與順序見 AcademyTrainFlow */
+    const flow = new AcademyTrainFlow<MobileTrainPre, AcademyMobileData>((msg, err) => console.warn(msg, err));
+    let rainbowFx: MobileRainbowFx | null = null;
 
     const flowLookup = (key: string): string => host.lookup(key) ?? key;
     const text = sessionTextLookup(flowLookup);
@@ -83,11 +130,45 @@ export function openAcademySessionPage(parent: Node, host: AcademySessionPageHos
         clock = null;
     };
 
+    /** 收掉上課演出（離頁、切橫式、返回、頁面銷毀）；不再觸發 onDone */
+    const disposeLesson = (): void => flow.dispose();
+    const disposeMobileFx = (): void => {
+        const fxLayer = rainbowFx;
+        rainbowFx = null;
+        if (fxLayer) { try { fxLayer.destroy(); } catch (err) { console.warn('[AcademySessionPage] 蓄勢爆發動態收掉失敗', err); } }
+    };
+
+    /** 引擎已結算：用訓練前快照與引擎結果開演出；演出丟例外就當作播完（由 AcademyTrainFlow 處理） */
+    const startLesson = (input: AcademySessionInput, pre: MobileTrainPre, failed: boolean, deltas: TrainDelta[]): void => {
+        const post = input.extra?.mobile ?? pre.mobile;
+        const total = failed ? 0 : (deltas.find((d) => d.stat === pre.stat)?.amount ?? 0);
+        const T = (key: string, fallback: string): string => sessionText(host.lookup, `ui.academy.mobile.${key}`, fallback);
+        const after = post.stats.find((x) => x.stat === pre.stat)?.value ?? pre.before + total;
+        const lessonInput: LessonSceneInput = {
+            studentId: post.studentId,
+            studentArtId: post.studentArtId,
+            studentName: post.studentName,
+            studentGender: post.studentGender,
+            studentAge: post.studentAge,
+            stat: pre.stat,
+            title: pre.name,
+            failed,
+            split: splitLessonGain(pre.stat, total, pre.base, pre.mentors),
+            extraGains: deltas.filter((d) => d.stat !== pre.stat && d.amount > 0).map((d) => ({ stat: d.stat as AcademyStatKey, amount: d.amount })),
+            before: pre.before,
+            after,
+            cap: post.statCap,
+            texts: { skip: T('skip', '跳過'), speed: T('speed', '加速'), failed: T('missed', '這次沒練成'), burst: T('burst', '蓄勢爆發'), statName: pre.name },
+            // 心情：訓練前快照與結算後的心情都有才填入；缺一邊就不畫
+            ...(pre.mood && input.extra?.mood ? { mood: { before: pre.mood, after: { id: input.extra.mood.id, label: input.extra.mood.label } } } : {}),
+        };
+        flow.playLesson(lessonInput, pre.mobile, (i, done) => openAcademyLessonScene(page.node, i, done), () => { if (!inDraw) page.render(); });
+    };
+
     /** 取消進行中的結算動畫：作廢代數、停 tween、清飄字；之後舊回呼都不再動畫面 */
     const cancelFx = (): void => {
+        flow.cancel();
         fx.cancel();
-        pendingTrain = null;
-        pendingBefore = null;
         verdict = null;
         stopClock();
         clearGhosts();
@@ -155,21 +236,56 @@ export function openAcademySessionPage(parent: Node, host: AcademySessionPageHos
 
     /** 宿主狀態已改變且有待處理的修習：只採用本次的真實結果（失敗／已達上限），再依增量開始動畫 */
     const syncTrainResult = (input: AcademySessionInput): void => {
-        if (pendingTrain === null) return;
-        if (JSON.stringify(input) === pendingTrain) return;
-        const before = pendingBefore;
-        pendingTrain = null;
-        pendingBefore = null;
-        const deltas = (input.extra?.trainDeltas ?? []).map((d) => ({ stat: d.stat, amount: amountOfDelta(d.text) }));
-        const res = resolveTrainResult(before, readLast(), deltas.length);
-        verdict = res.verdict;
-        fx.start(deltas, res.failed);
+        if (!flow.pending) return;
+        const deltas: TrainDelta[] = (input.extra?.trainDeltas ?? []).map((d) => ({ stat: d.stat, amount: amountOfDelta(d.text) }));
+        // 手機版：送出中（忙碌、台詞清空）畫面字串也會變，結果還沒到不能結算，否則演出全是 0、沒有陪練
+        if (mobileNow && deltas.length === 0 && !input.extra?.panel?.buttons.some((b) => b.action === 'confirm')) return;
+        const st = flow.settle(JSON.stringify(input), readLast(), deltas);
+        if (!st) return;
+        verdict = st.verdict;
+        if (st.pre && mobileNow) {
+            // 手機版：演出取代舊的「+N」飄字
+            startLesson(input, st.pre, st.failed, deltas);
+            return;
+        }
+        fx.start(deltas, st.failed);
         if (fx.running) startClock();
     };
 
-    const page: UxPage = new UxPage(parent, 'AcademySessionPage', ({ width, height, insets }: UxPageSize) => {
-        const input = host.load();
+    const drawPage = (width: number, height: number, insets: UxPageSize['insets'], input: AcademySessionInput): { frame: UxFrame; items: UxItem[] } => {
         syncTrainResult(input);
+        if (overlayNow && input.extra?.mobile) {
+            // 手機版覆蓋面板：沿用舊面板的動作與資料；畫不出來（沒有覆蓋）才退回舊版面
+            const help = sessionHelpModel(flowLookup, helpOpen);
+            const panelScreen = academyMobilePanelScreen(width, height, insets, academySessionPageView(input, host.lookup), input.extra, input.extra.mobile, {
+                art: MOBILE_ART, lookup: host.lookup, helpOpen, helpTitle: help.title, helpBody: help.body, helpClose: text('ui.academy.session.help_close'),
+            });
+            if (panelScreen) {
+                if (flow.lessonActive) disposeLesson();
+                disposeMobileFx();
+                menuOpen = false;
+                return panelScreen;
+            }
+        }
+        if (!mobileNow) {
+            // 橫式、旗標關、或這一刻只有舊版面畫得出的面板：停掉上課演出與動態，畫面與原本完全相同
+            if (flow.lessonActive) disposeLesson();
+            disposeMobileFx();
+            menuOpen = false;
+        }
+        if (mobileNow && input.extra?.mobile) {
+            const ex = input.extra;
+            const shown = flow.lessonActive && flow.frozen ? flow.frozen : ex.mobile!;
+            const screen = academyMobileScreen(width, height, academySessionPageView(input, host.lookup), ex, shown, insets, {
+                art: MOBILE_ART, lookup: host.lookup, menuOpen, hidePanel: flow.lessonActive,
+            });
+            // 蓄勢爆發的淡七彩氣流：只在動畫節點上動，不重畫整頁；失敗不影響主畫面
+            try {
+                rainbowFx ??= new MobileRainbowFx(page.node);
+                rainbowFx.sync(screen.frame, screen.fx);
+            } catch (err) { console.warn('[AcademySessionPage] 蓄勢爆發動態失敗', err); disposeMobileFx(); }
+            return screen;
+        }
         const helpModel = sessionHelpModel(flowLookup, helpOpen);
         const fxView: AcademySessionFxView = {
             valueOf: (stat, after) => fx.valueOf(stat, after),
@@ -182,7 +298,18 @@ export function openAcademySessionPage(parent: Node, host: AcademySessionPageHos
         const screen = academySessionScreen(width, height, academySessionPageView(input, host.lookup), insets, fxView);
         syncGhosts(page.node.getChildByName('UxPainter') ?? page.node, screen.frame, screen.chips);
         return screen;
+    };
+
+    const page: UxPage = new UxPage(parent, 'AcademySessionPage', ({ width, height, insets, portrait }: UxPageSize) => {
+        const input = host.load();
+        mobileNow = academyMobileEligible(portrait, input.extra, helpOpen, ACADEMY_MOBILE_UI_ON);
+        const ex = input.extra;
+        overlayNow = !mobileNow && portrait && ACADEMY_MOBILE_UI_ON && !!ex?.mobile && !!ex && (helpOpen || !!ex.shop || !!ex.menu || !!ex.outingResult || (ex.panel?.cards?.length ?? 0) > 0);
+        inDraw = true;
+        try { return drawPage(width, height, insets, input); } finally { inDraw = false; }
     }, (action) => {
+        // 手機版的空操作（面板底下的擋點擊層）
+        if (action === 'noop') return;
         // 外出結果小視窗開著：只有「？」與關閉有反應，其他按鈕（含季事件面板）等關閉後才輪到
         if (host.load().extra?.outingResult) {
             if (action === 'outinghelp' || action === 'outingresult') { host.onAct(action); page.render(); }
@@ -195,7 +322,12 @@ export function openAcademySessionPage(parent: Node, host: AcademySessionPageHos
         }
         // 說明面板開著時，其他按鈕不動作（畫面上也有遮罩）
         if (helpOpen) return;
+        // 上課演出播放中：只有返回有反應（演出自己有跳過鈕）
+        if (flow.lessonActive && action !== 'leave') return;
+        if (action === 'menu') { menuOpen = !menuOpen; page.render(); return; }
+        menuOpen = false;
         if (action === 'leave') {
+            disposeMobileFx();
             cancelFx();
             page.hide();
             page.node.destroy();
@@ -210,13 +342,14 @@ export function openAcademySessionPage(parent: Node, host: AcademySessionPageHos
         }
         // 任何會改狀態的動作都先取消進行中的結算動畫（連點、休息、換頁）
         cancelFx();
-        if (action === 'train') {
-            pendingTrain = JSON.stringify(host.load());
-            pendingBefore = readLast();
+        if (trainPressOf(action) === 'train') {
+            flow.arm(JSON.stringify(host.load()), readLast(), mobileNow ? captureTrainPre(host.load()) : null);
         }
         host.onAct(action);
         page.render();
     });
+    // 頁面被銷毀（暫離、結業、流程關頁）時收掉演出與動態
+    page.node.on(Node.EventType.NODE_DESTROYED, () => { disposeLesson(); disposeMobileFx(); });
     page.show();
     host.bringToFront?.(page.node);
     page.render();

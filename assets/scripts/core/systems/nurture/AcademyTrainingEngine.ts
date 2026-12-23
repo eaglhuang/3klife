@@ -39,9 +39,9 @@ import {
     rollSprain,
     tickInjuryTurn,
 } from './AcademyInjury';
-import { ACADEMY_CHRONICLE_TAG_EXAM, ACADEMY_CHRONICLE_TAG_OUTING, moodActivityForPlace, pickAcademyMoodEvent } from './AcademyMoodEvents';
+import { ACADEMY_CHRONICLE_TAG_EXAM, ACADEMY_CHRONICLE_TAG_MOOD_TURN, ACADEMY_CHRONICLE_TAG_OUTING, moodActivityForPlace, pickAcademyMoodEvent } from './AcademyMoodEvents';
 import { ACADEMY_EXAM_ANECDOTE_DATA, pickAcademyExamAnecdoteKey } from './AcademyExamAnecdote';
-import { ACADEMY_MOOD_STAGES, applyMoodToFailRate, applyMoodToSprainRoll, moodAfterTrainFail, recoverTowardNormal, shiftMoodStages } from './AcademyMood';
+import { ACADEMY_MOOD_STAGES, applyMoodToFailRate, applyMoodToSprainRoll, moodAfterTrainFail, moodAfterTrainSuccessP1, moodAfterTurnEventP1, moodStageGainPct, moodStageOf, pickMoodTurnEvent, recoverOnRestP1, shiftMoodStages } from './AcademyMood';
 import { hasGoddessPrayerFor, type AcademyPrayerMentor } from './AcademyGoddessPrayer';
 import { resetYearTally, settleYearEndPrayer, tallyYearRing, tallyYearTrain } from './AcademyYearTally';
 import {
@@ -504,6 +504,7 @@ function applyAction(state: AcademyStateSnapshot, action: AcademyActionPayload, 
         const moodRules = ACADEMY_GROWTH_RULES.mood;
         if (ACADEMY_MOOD_STAGES.enabled && outcome.failed) state.mood = moodAfterTrainFail(clampMood(state.mood)); // 五段心情：失敗 -1 段（PROG-2-12602）
         else state.mood = clampMood(clampMood(state.mood) + (outcome.failed ? moodRules.trainFailDelta : moodRules.trainSuccessDelta));
+        if (ACADEMY_MOOD_STAGES.enabled && !outcome.failed) state.mood = moodAfterTrainSuccessP1(clampMood(state.mood), moodP1Roll(state, 'train')); // P1：成功後 20% 額外掉 1 段
         injuredNow = rollTrainSprain(state, action.targetStat);
         tallyYearAfterTrain(state, action.targetStat, outcome.fx.rainbow);
     } else if (action.actionType === 'OUTING' || action.actionType === 'RECUPERATE') {
@@ -516,9 +517,10 @@ function applyAction(state: AcademyStateSnapshot, action: AcademyActionPayload, 
         if (action.actionType === 'RECUPERATE') cureInjuryAtInfirmary(state);
     } else {
         state.energy = clampEnergy(state.energy + rollEnergyRange(ACADEMY_GROWTH_RULES.energy.restGain, rng, 'rest-energy'), state.energyMax);
-        state.mood = ACADEMY_MOOD_STAGES.enabled ? recoverTowardNormal(clampMood(state.mood)) : clampMood(clampMood(state.mood) + ACADEMY_GROWTH_RULES.mood.restDelta);
+        state.mood = ACADEMY_MOOD_STAGES.enabled ? recoverOnRestP1(clampMood(state.mood), moodP1Roll(state, 'rest')) : clampMood(clampMood(state.mood) + ACADEMY_GROWTH_RULES.mood.restDelta);
         cureInjuryAtInfirmary(state);
     }
+    if (ACADEMY_MOOD_STAGES.enabled) applyMoodTurnEventP1(state); // P1：每回合相遇或事件 +1／-1 段（有升降才寫紀事，浮字讀紀事）
     applyTermThemeEffects(state, preTerm, action, gainCeiling);
     if (!injuredNow) tickInjuryAtTurnEnd(state);
     if (hadCamp) advanceSummerCamp(state);
@@ -528,6 +530,27 @@ function applyAction(state: AcademyStateSnapshot, action: AcademyActionPayload, 
     gimmick?.onTurnEnd(state, rng);
     endTurn(state, resonance, rng, gimmick);
     mountOutingChainSegment(state);
+}
+
+/** P1 心情擲骰：[0,100)，用該局種子按回合與用途取（同局同回合同結果，不動引擎種子鏈） */
+function moodP1Roll(state: Readonly<AcademyStateSnapshot>, purpose: string): number {
+    const label = `mood-p1-${purpose}`;
+    return academyTurnRng(state, label).nextInt(100, label);
+}
+
+/**
+ * P1 每回合心情起伏：10% 升 1 段、10% 降 1 段（同一擲骰）。段位真的有變才寫一則紀事（附原因句 key），
+ * 畫面層讀這則紀事跳浮字；已在頂／底段推不動時不寫。
+ */
+function applyMoodTurnEventP1(state: AcademyStateSnapshot): void {
+    const before = clampMood(state.mood);
+    const after = moodAfterTurnEventP1(before, moodP1Roll(state, 'turn'));
+    state.mood = after;
+    const diff = moodStageOf(after) - moodStageOf(before);
+    if (diff === 0) return;
+    const ev = pickMoodTurnEvent(diff > 0 ? 'up' : 'down', moodP1Roll(state, 'turn-line'));
+    if (!ev) return;
+    state.chronicles.push({ turn: state.currentTurn, kind: 'SCHOOL_EVENT', title: academyChronicleTitleKey('SCHOOL_EVENT'), description: academyChronicleDescKey('event_pair'), descArgs: [ACADEMY_CHRONICLE_TAG_MOOD_TURN, ev.lineKey], highlightScore: 0 });
 }
 
 /**
@@ -866,7 +889,7 @@ function trainGainParts(state: Readonly<AcademyStateSnapshot>, target: AcademySt
     const bias = 100 + (ACADEMY_STAT_BIAS_PCT[state.academyId][target] ?? 0);
     const policy = midtermPolicyPct(state, target);
     const legacy = 100 + (state.legacySupport?.statBonusPct[target] ?? 0);
-    const moodPct = moodGainPct(state.mood);
+    const moodPct = ACADEMY_MOOD_STAGES.enabled ? moodStageGainPct(clampMood(state.mood)) : moodGainPct(state.mood); // 五段用專用表，關閉時走舊三段表
     // 天賦覺醒後到結業的訓練增益；未覺醒為 100，收益不變
     const awakenPct = state.talentAwakenEffect?.trainGainPct ?? NEUTRAL_PCT;
     const baseGain = Math.floor(Math.floor(((ACADEMY_TUNING.trainBaseGain + variance) * efficiency * bias * bonusPct * policy * legacy) / 10000000000) * moodPct * awakenPct / 10000);

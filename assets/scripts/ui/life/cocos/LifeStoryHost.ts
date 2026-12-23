@@ -7,6 +7,7 @@
  * 純邏輯在 ../LifeStoryFlow.ts；中文後備在 LifeStoryLinesZh.ts、LifeWhyFallbackZh.ts。
  */
 import { EventTouch, Graphics, Label, Node, resources, Sprite, SpriteFrame, Texture2D, UITransform } from 'cc';
+import { SPOT_DIM_ALPHA, SPOT_TEX_SIZE, spotlightPixels, spotlightSquare, spotlightSurround } from '../LifeSpotlight';
 import { LifeHappeningLog } from '../../../core/life/LifeHappening';
 import type { LifeHappening, LifeHappeningInput, LifeHappeningWeight } from '../../../core/life/LifeHappening';
 import { LifeStoryDirector } from '../../../core/life/LifeStoryDirector';
@@ -21,15 +22,18 @@ import {
 } from '../LifeStoryFlow';
 import { ACTOR_CHAT_LINE_COUNT } from '../LifeActorHead';
 import { pickPortraitPath } from '../LifeActorHead';
-import { fitText, layoutAffinityFloat, layoutBubble, liftedBubbleY } from '../LifeTextLayout';
+import { fitText, layoutAffinityFloat, layoutBubble } from '../LifeTextLayout';
 import type { StoryCue, StoryTiming } from '../LifeStoryFlow';
 import { LIFE_STORY_LINES_ZH } from './LifeStoryLinesZh';
 import { LIFE_WHY_FALLBACK_ZH } from './LifeWhyFallbackZh';
 import { paintCityEmote } from './LifeCityEmoteArt';
-import { fitLabel, hexToColor, makeLabel, newUiNode, placeBox } from './LifeUiKit';
+import { fitLabel, hexToColor, makeLabel, newUiNode, placeBox, cropFace } from './LifeUiKit';
+import { bubbleMaxWidth, paintBubble } from './LifeHeadBubble';
 import { applyLordChoice, LORD_CHOICE_SEC, LORD_CHOICES, layoutLordChoice, lordAskKey, lordEventOutcome, shouldAskLord } from '../LifeLordStepIn';
 import type { LordChoice, LordChoiceLayout } from '../LifeLordStepIn';
 import { layoutFindButton } from '../LifeFindButtonLayout';
+import { storySkipRect } from '../LifeSlotSkip';
+import { INTERACTION_MAX_SEC } from '../LifeStreetMotion';
 import type { Rect } from '../LifeFindButtonLayout';
 import { LIFE_LORD_LINES_ZH } from './LifeLordLinesZh';
 import type { StoryPlan } from '../../../core/life/LifeStoryPlanner';
@@ -104,7 +108,8 @@ export interface LifeStoryHostOpts {
         /** zoom＝false：只走到一起，不帶近鏡頭 */
         begin(a: string, b: string, zoom?: boolean): Rect | null;
         react(lifeId: string, kind: 'shake' | 'hop'): void;
-        end(): void;
+        /** partWays＝吵完架：兩人各自背身走開，不回原位 */
+        end(partWays?: boolean): void;
     };
 }
 
@@ -113,7 +118,8 @@ const GATHER_SEC = 1.4;
 /** 小劇場：全程約 10 秒，結尾留久讓結果看得到 */
 const STAGED_TIMING: Readonly<StoryTiming> = { iconSec: GATHER_SEC, walkMaxSec: 12, sayHoldSec: 2.8, replyHoldSec: 2.8, tailSec: 3 };
 /** 主公選完：已經站好，馬上回話 */
-const PICKED_TIMING: Readonly<StoryTiming> = { ...STAGED_TIMING, iconSec: 0.2 };
+// 集合 1.4＋三選一 8＋這段 5.4＝14.8 秒，壓在互動上限內
+const PICKED_TIMING: Readonly<StoryTiming> = { ...STAGED_TIMING, iconSec: 0.2, sayHoldSec: 2, replyHoldSec: 2, tailSec: 1.2 };
 const ANGER_NODE = 'LifeStoryAnger';
 const FLOAT_NODE = 'LifeStoryFloat';
 const LORD_ART: Readonly<Record<LordChoice, string>> = { stop: 'brawl_mediate', watch: 'brawl_watch', fan: 'brawl_instigate' };
@@ -135,6 +141,15 @@ export interface StoryDebugView {
     recent: Array<{ id: string; kind: string; weight: string; actorId: string; targetId: string | null; outcome: string; sceneId: string; reason: string; causeId: string | null; atSec: number }>;
 }
 
+/** 怒氣符號貼著頭：頭頂取全身圖（Head/FullBody）實際圖高與錨點；沒有全身圖就用身高 */
+function angerPosOf(root: Node, bodyH: number, r: number): { x: number; y: number } {
+    const fb = root.getChildByName('Head')?.getChildByName('FullBody');
+    const ui = fb?.getComponent(UITransform);
+    if (!fb || !ui || !(ui.height > 0)) return { x: r * 1.2, y: bodyH };
+    const top = (1 - ui.anchorY) * ui.height;
+    return { x: ui.width * 0.2 + r * 0.5, y: top - r * 0.3 };
+}
+
 export class LifeStoryHost {
     private readonly rules = normalizeLifeStoryRules(rulesJson);
     private readonly rnd: () => number;
@@ -146,6 +161,8 @@ export class LifeStoryHost {
     private perf: StoryPerformance | null = null;
     private perfLife: { actor: string; target: string | null } | null = null;
     private perfReported = false;
+    /** 目前這件事（含等主公）已經過的秒數 */
+    private perfAge = 0;
     private realToLife: Record<string, string> = {};
     private whyCount = 0;
     private disposed = false;
@@ -185,6 +202,7 @@ export class LifeStoryHost {
         this.floats = this.floats.filter((f) => f.node.isValid);
         this.floats.forEach(({ node: n, maxY }) => n.setPosition(n.position?.x ?? 0, Math.min(maxY, (n.position?.y ?? 0) + dt * this.o.headH() * 0.25), 0));
         this.tickOpening();
+        if (this.expire(dt, watching)) return;
         const pend = this.lordPending;
         if (pend) { this.tickLord(pend, dt, watching); return; }
         const perf = this.perf;
@@ -199,6 +217,15 @@ export class LifeStoryHost {
         }
         const weight = this.director.tick(dt, watching);
         if (weight) this.begin(weight);
+    }
+
+    /** 安全網：一件事最長 INTERACTION_MAX_SEC 秒（不管有沒有在看）；看著就照跳過結算，沒看著就取消 */
+    private expire(dt: number, watching: boolean): boolean {
+        if (!this.perf && !this.lordPending) return false;
+        this.perfAge += typeof dt === 'number' && dt > 0 ? Math.min(dt, 1) : 0;
+        if (this.perfAge < INTERACTION_MAX_SEC) return false;
+        if (watching) this.skipStory(); else this.cancelStory();
+        return true;
     }
 
     /** 現在算不算看著：保底演出用較寬的條件（首訪不凍結） */
@@ -232,9 +259,18 @@ export class LifeStoryHost {
         }
         if (picked.length < 2) { this.o.bringOnStage?.(2 - picked.length); return false; }
         const pool = picked.filter((a) => !a.busy).length >= 2 ? picked.filter((a) => !a.busy) : picked.slice(0, 2);
-        const i = this.pick(pool.length);
-        const a = pool[i];
-        const b = pool[(i + 1 + this.pick(pool.length - 1)) % pool.length];
+        let a: StoryHostActor;
+        let b: StoryHostActor;
+        if (due === 'drama') {
+            // 保底吵架：同一對吵完後一個時段內不再吵，改挑另一對；都不行就晚點再試
+            const pr = this.restFreePair(pool);
+            if (!pr) return false;
+            [a, b] = pr;
+        } else {
+            const i = this.pick(pool.length);
+            a = pool[i];
+            b = pool[(i + 1 + this.pick(pool.length - 1)) % pool.length];
+        }
         const plan = due === 'drama' ? this.pairPlan('quarrel', a, b) : this.duoPlan(a, b);
         if (!plan || !this.hasLines(plan)) return false;
         this.realToLife = { [a.realId]: a.lifeId, [b.realId]: b.lifeId };
@@ -243,6 +279,19 @@ export class LifeStoryHost {
         // 走不到一起（版面不能演）就不算，晚點再試
         if (!this.staged) { this.cancelStory(); return false; }
         return true;
+    }
+
+    /** 保底吵架挑一對：略過吵完還在休息的那一對 */
+    private restFreePair(pool: StoryHostActor[]): [StoryHostActor, StoryHostActor] | null {
+        const slot = this.o.slotSeq();
+        const pairs: Array<[StoryHostActor, StoryHostActor]> = [];
+        for (let x = 0; x < pool.length; x++) {
+            for (let y = x + 1; y < pool.length; y++) {
+                if (!this.director.quarrelResting(pool[x].realId, pool[y].realId, slot)) pairs.push([pool[x], pool[y]]);
+            }
+        }
+        if (pairs.length === 0) return null;
+        return pairs[this.pick(pairs.length)];
     }
 
     private pick(n: number): number {
@@ -297,6 +346,7 @@ export class LifeStoryHost {
         const seen = [life.actor, life.target].every((id) => list.some((a) => a.lifeId === id && a.onStage !== false));
         if (!seen) return;
         if (cue === 'commit' && theaterOf(perf.plan.input) !== null) this.opening.noteDrama();
+        if (cue === 'commit' && perf.plan.input.kind === 'quarrel' && perf.plan.input.targetId) this.director.noteQuarrel(perf.plan.input.actorId, perf.plan.input.targetId, this.o.slotSeq());
         else if (this.staged) this.opening.noteDuo();
     }
 
@@ -355,6 +405,7 @@ export class LifeStoryHost {
             atSec,
             pairBlocked: (a, b, t) => this.director.pairBlocked(a, b, t),
             actorBlocked: (id, t) => this.director.actorBlocked(id, t),
+            quarrelResting: (a, b) => this.director.quarrelResting(a, b, this.o.slotSeq()),
         });
         const plan = planLifeStoryWithCarried(weight, ctx, this.log, this.rules, this.rnd, this.carriedFor(sources.map((s) => s.realId)));
         const actorLife = plan ? this.realToLife[plan.input.actorId] : undefined;
@@ -371,6 +422,7 @@ export class LifeStoryHost {
         const layer = this.o.lordLayer ? this.o.lordLayer() : null;
         const lay = layer && plan.input.kind === 'quarrel' ? layoutLordChoice(layer.w, layer.h, layer.avoid) : null;
         const drama = theaterOf(plan.input) !== null;
+        this.perfAge = 0;
         const spot = (drama || this.forced) && life.target && this.o.stage && this.viewing() ? this.o.stage.begin(life.actor, life.target, drama) : null;
         this.staged = !!spot;
         // 走到一起演就在原地講，不再各自走去別處
@@ -406,6 +458,7 @@ export class LifeStoryHost {
             const lay = layer ? layoutLordChoice(layer.w, layer.h, layer.avoid) : null;
             if (!layer || !lay || !lay.fits) { this.resolveLord('watch'); return; }
             p.node = this.buildLordPanel(layer.node, lay, p.life);
+            this.raiseSkip();
             return;
         }
         p.left -= typeof dt === 'number' && dt > 0 ? Math.min(dt, 1) : 0;
@@ -452,12 +505,19 @@ export class LifeStoryHost {
         if (perf) this.runCues(perf, perf.skip());
     }
 
+    /** 跳過鈕永遠在最上層：三選一後開、不可蓋住它 */
+    private raiseSkip(): void {
+        const skip = this.stageNodes[1];
+        if (skip && skip.isValid && skip.parent && typeof skip.setSiblingIndex === 'function') skip.setSiblingIndex(skip.parent.children.length - 1);
+    }
+
     private buildStageViews(parent: Node, w: number, h: number, spot: Rect): void {
         const dim = this.buildDim(parent, w, h, spot);
         const bh = layoutFindButton(w, h).h;
-        const bw = bh * 2.2;
+        const r = storySkipRect(w, h, bh);
+        const bw = r.w;
         const skip = newUiNode('LifeStorySkip', parent);
-        placeBox(skip, w / 2 - bw - bh * 0.3, h / 2 - bh * 2.4, bw, bh);
+        placeBox(skip, r.x, r.y, r.w, r.h);
         this.roundBox(skip, bw, bh, 'FFF6E0');
         this.label(skip, 'Text', this.o.tr('life.theater.skip', '跳過'), { x: 0, y: 0, w: bw, h: bh }, bh * 0.4);
         skip.on(Node.EventType.TOUCH_START, (e: EventTouch) => { e.propagationStopped = true; });
@@ -465,20 +525,23 @@ export class LifeStoryHost {
         this.stageNodes = [dim, skip];
     }
 
-    /** 兩人以外的畫面壓暗（不吃觸控） */
+    /** 兩人以外的畫面壓暗（不吃觸控）：一張放射漸層貼圖＋外圍四塊同 alpha 矩形；貼圖做不出來就整片淡暗幕 */
     private buildDim(parent: Node, w: number, h: number, spot: Rect): Node {
         const root = newUiNode('LifeStoryDim', parent);
         const g = root.addComponent(Graphics);
-        g.fillColor = hexToColor('000000', 100);
-        const x0 = Math.max(-w / 2, spot.x);
-        const x1 = Math.min(w / 2, spot.x + spot.w);
-        const y0 = Math.max(-h / 2, spot.y);
-        const y1 = Math.min(h / 2, spot.y + spot.h);
-        g.rect(-w / 2, -h / 2, w, y0 + h / 2);
-        g.rect(-w / 2, y1, w, h / 2 - y1);
-        g.rect(-w / 2, y0, x0 + w / 2, y1 - y0);
-        g.rect(x1, y0, w / 2 - x1, y1 - y0);
+        const frame = spotFrame();
+        const sq = spotlightSquare(spot);
+        g.fillColor = hexToColor('000000', SPOT_DIM_ALPHA);
+        const boxes = frame ? spotlightSurround(sq, w, h) : [{ x: -w, y: -h, w: w * 2, h: h * 2 }];
+        boxes.forEach((q) => g.rect(q.x, q.y, q.w, q.h));
         g.fill();
+        if (frame) {
+            const light = newUiNode('Light', root);
+            const sprite = light.addComponent(Sprite);
+            sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+            sprite.spriteFrame = frame;
+            placeBox(light, sq.x, sq.y, sq.w, sq.h);
+        }
         return root;
     }
 
@@ -567,9 +630,10 @@ export class LifeStoryHost {
             frame.texture = tex;
             const sp = holder.addComponent(Sprite);
             sp.sizeMode = Sprite.SizeMode.CUSTOM;
+            const art = cropFace(frame, path, tex);
             sp.spriteFrame = frame;
-            const k = size / Math.max(tex.width, tex.height);
-            placeBox(holder, cx - tex.width * k / 2, cy - tex.height * k / 2, tex.width * k, tex.height * k);
+            const k = size / Math.max(art.width, art.height);
+            placeBox(holder, cx - art.width * k / 2, cy - art.height * k / 2, art.width * k, art.height * k);
             if (placeholder && placeholder.isValid) placeholder.active = false;
         });
     }
@@ -591,7 +655,8 @@ export class LifeStoryHost {
             if (!root) return;
             const r = Math.max(12, this.o.headH() * 0.4);
             const n = newUiNode(ANGER_NODE, root);
-            n.setPosition(r * 1.2, this.o.bodyH(id), 0);
+            const p = angerPosOf(root, this.o.bodyH(id), r);
+            n.setPosition(p.x, p.y, 0);
             const g = n.addComponent(Graphics);
             g.strokeColor = hexToColor('D62828');
             g.lineWidth = Math.max(3, r * 0.3);
@@ -641,8 +706,13 @@ export class LifeStoryHost {
         this.floats = [];
         this.stageNodes.forEach((n) => { if (n.isValid) n.destroy(); });
         this.stageNodes = [];
-        if (this.staged) this.o.stage?.end();
+        if (this.staged) this.o.stage?.end(this.perfReported && this.perf?.plan.input.kind === 'quarrel');
         this.staged = false;
+    }
+
+    /** 有事件正在演或在等主公選（大街閒聊要讓路） */
+    public isPerforming(): boolean {
+        return !!this.perf || !!this.lordPending;
     }
 
     /** 正在演小劇場（教學條要先收起來） */
@@ -849,27 +919,10 @@ export class LifeStoryHost {
         if (!root || !text) return;
         this.removeChild(lifeId, BUBBLE_NODE);
         const font = this.bigFont();
-        const lay = layoutBubble(text, font, PAD_X, MIN_W, font * 9 + PAD_X * 2);
+        const lay = layoutBubble(text, font, PAD_X, MIN_W, bubbleMaxWidth(font * 9 + PAD_X * 2));
         const w = lay.w;
         const boxH = lay.h;
-        const boxY = this.o.bodyH(lifeId) + 4;
-        // 兩人靠很近：後回話的在下面，先說的往上讓
-        const life = this.perfLife;
-        const other = life ? (life.actor === lifeId ? life.target : life.actor) : null;
-        const prev = other ? this.rootOf(other)?.getChildByName(BUBBLE_NODE) : null;
-        if (prev && prev.isValid && prev.parent) {
-            prev.setPosition(prev.position?.x ?? 0, liftedBubbleY(prev.parent.position?.y ?? 0, prev.position?.y ?? 0, root.position?.y ?? 0, boxY, boxH, 6), 0);
-        }
-        const box = newUiNode(BUBBLE_NODE, root);
-        box.setPosition(-w / 2, boxY, 0);
-        box.getComponent(UITransform)?.setContentSize(w, boxH);
-        const g = box.addComponent(Graphics);
-        g.fillColor = BUBBLE_FILL;
-        g.strokeColor = BUBBLE_EDGE;
-        g.lineWidth = 2;
-        g.roundRect(0, 0, w, boxH, 10);
-        g.fill();
-        g.stroke();
+        const box = paintBubble(root, BUBBLE_NODE, w, boxH, this.o.bodyH(lifeId) + 4, BUBBLE_FILL, BUBBLE_EDGE);
         const lb: Label = makeLabel(box, 'Text', font, BUBBLE_TEXT);
         lb.lineHeight = lay.lineH;
         lb.string = lay.lines.join('\n');
@@ -949,6 +1002,24 @@ export class LifeStoryHost {
 }
 
 /** 主公三選一的暫代圖示（程式畫）：勸架＝停止牌、看戲＝眼睛、搧風點火＝火苗 */
+/** 聚光圈貼圖只產生一次 */
+let spotCache: SpriteFrame | null = null;
+function spotFrame(): SpriteFrame | null {
+    if (spotCache) return spotCache;
+    try {
+        const texture = new Texture2D();
+        texture.reset({ width: SPOT_TEX_SIZE, height: SPOT_TEX_SIZE, format: Texture2D.PixelFormat.RGBA8888 });
+        texture.uploadData(spotlightPixels(SPOT_TEX_SIZE, SPOT_DIM_ALPHA));
+        const frame = new SpriteFrame();
+        frame.texture = texture;
+        frame.packable = false;
+        spotCache = frame;
+    } catch {
+        return null;
+    }
+    return spotCache;
+}
+
 function paintLordIcon(g: Graphics, choice: LordChoice, cx: number, cy: number, r: number): void {
     g.lineWidth = 2;
     if (choice === 'stop') {

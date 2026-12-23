@@ -223,5 +223,14 @@ export function createLifeStoryDirectorSuite(): TestSuite {
         assert.equals('small', secs(d, 1), '第 8 秒出第一件小事');
     });
 
+    suite.test('吵完的一對：同一時段內不可再吵，隔一個時段後才可；其他對不受影響', () => {
+        const d = new LifeStoryDirector(cfgOf(), MID);
+        d.noteQuarrel('zhang-fei', 'guan-yu', 5);
+        assert.isTrue(d.quarrelResting('zhang-fei', 'guan-yu', 5), '同一時段不可再吵');
+        assert.isTrue(d.quarrelResting('guan-yu', 'zhang-fei', 6), '隔一個時段仍不可（順序無關）');
+        assert.isFalse(d.quarrelResting('zhang-fei', 'guan-yu', 7), '隔一個時段後可再吵');
+        assert.isFalse(d.quarrelResting('zhang-fei', 'liu-bei', 5), '其他對不受影響');
+    });
+
     return suite;
 }

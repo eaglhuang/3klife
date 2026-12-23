@@ -131,6 +131,7 @@ export class Node {
     public children: Node[] = [];
     get components(): any[] { return this._components; }
     destroyAllChildren(): void { /* mock */ }
+    targetOff(_target?: unknown): void { /* mock */ }
     removeFromParent(): void { /* mock */ }
     setParent(value: Node | null, _keepWorldTransform?: boolean): void { this.parent = value; }
     private _parent: Node | null = null;
@@ -319,7 +320,7 @@ export class Canvas {
 }
 
 export class Graphics {
-    enabled = true;
+    enabled = true; isValid = true;
     declare node: Node;
     declare fillColor: Color;
     declare strokeColor: Color;

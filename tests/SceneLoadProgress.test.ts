@@ -13,7 +13,7 @@ export function createSceneLoadProgressSuite(): TestSuite {
     suite.test('零總數、NaN callback 不造假百分比；未知總數保留完成計數', () => {
         const p = new LoadProgressState(); p.begin('大廳'); p.report(1, 0); p.report(NaN, 10); p.step();
         assert.equals(null, p.total); assert.equals(1, p.completed);
-        assert.contains(p.text, '已完成 1 個介面'); assert.isFalse(p.text.includes('%'));
+        assert.contains(p.text, '準備中：已完成 1 項'); assert.isFalse(p.text.includes('%'));
     });
     suite.test('已知階段的完成進度夾在0–100%，下一階段重新計數', () => {
         const p = new LoadProgressState(); p.begin('資源', 2); p.report(8, 2);

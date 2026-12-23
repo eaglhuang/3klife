@@ -131,8 +131,8 @@ export function createShopRosterDirectSuite(): TestSuite {
     suite.test('接線守衛：UxPainter 只有 action 有值的圖掛觸控，沒有 action 就移除', () => {
         const src = fs.readFileSync(path.join(__dirname, '..', 'assets/scripts/ui/coreux/UxPainter.ts'), 'utf8').replace(/\r\n/g, '\n');
         assert.isTrue(src.indexOf('this._setImageTap(slot, !!item.action);') >= 0, '每次 render 依 action 決定');
-        assert.isTrue(src.indexOf('if (on && !slot.tapOn) { slot.view.on(Node.EventType.TOUCH_END, slot.tap); slot.tapOn = true; }') >= 0, '有 action 才掛');
-        assert.isTrue(src.indexOf('else if (!on && slot.tapOn) { slot.view.off(Node.EventType.TOUCH_END, slot.tap); slot.tapOn = false; }') >= 0, 'action 沒了就移除');
+        assert.isTrue(src.indexOf('if (on && !slot.tapOn) { slot.view.on(Node.EventType.TOUCH_START, slot.down); slot.view.on(Node.EventType.TOUCH_END, slot.tap); slot.view.on(Node.EventType.TOUCH_CANCEL, slot.up); slot.tapOn = true; }') >= 0, '有 action 才掛');
+        assert.isTrue(src.indexOf('else if (!on && slot.tapOn) { slot.view.off(Node.EventType.TOUCH_START, slot.down); slot.view.off(Node.EventType.TOUCH_END, slot.tap); slot.view.off(Node.EventType.TOUCH_CANCEL, slot.up); slot.tapOn = false;') >= 0, 'action 沒了就移除');
     });
 
     suite.test('接線守衛：沒有 direct 時仍是舊的進去／離開；LifeProtoScene 直接跑玩一次與看看', () => {
