@@ -66,6 +66,9 @@ interface RawSeed {
     reasonCode?: string;
 }
 
+/** 半進位取整（determinism 檢查禁用 Math.round，見 tools_node/check-battle-determinism.js） */
+const roundHalfUp = (v: number): number => Math.floor(v + 0.5);
+
 const HISTORICAL_TYPE: Readonly<Record<string, string>> = { COUPLE: '結親', SWORN: '結義', RIVAL: '仇' };
 const FEUD_FLOOR = -40;
 
@@ -105,7 +108,7 @@ export function adaptRelationSeeds(seedsRaw: unknown, historicalRaw: unknown): R
         if (!from || !to || from === to) continue;
         const known = existing.get([from, to].sort().join('|'));
         if (known && known !== s.type) { conflicts.push(`${s.id}: ${from}→${to} 種子為${s.type}，既有檔為${known}`); continue; }
-        const strength = Math.max(-100, Math.min(100, Math.round(s.baseIntensity ?? 0)));
+        const strength = Math.max(-100, Math.min(100, roundHalfUp(s.baseIntensity ?? 0)));
         if (s.type === '血緣') {
             const reason = s.reasonCode ?? '';
             // 父子、父女：第一次出現那一列的 fromId 是長輩
@@ -123,7 +126,7 @@ export function adaptRelationSeeds(seedsRaw: unknown, historicalRaw: unknown): R
             const pre = PRECONDITION_EVENTS[event];
             const cause = REASON_CAUSE[s.reasonCode ?? ''];
             if (!pre || !cause || UNDETECTABLE_EVENTS.has(event)) { undetectedEvents.push(`${s.id}:${event}`); continue; }
-            const triggered = Math.max(-100, Math.min(0, Math.round(s.triggeredIntensity ?? -90)));
+            const triggered = Math.max(-100, Math.min(0, roundHalfUp(s.triggeredIntensity ?? -90)));
             upgrades.push({ from, to, strength: triggered, cause, pre: { ...pre, cause } });
         }
     }
