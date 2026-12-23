@@ -6,13 +6,14 @@
  * - 網址旗標（開發用）：?lifeProto=open（進大廳後自動打開生活層）；?lifeProto=street（自動打開市井大街雛形，PROG-2-10258）。
  * 生活層是蓋在大廳上的全螢幕疊層，返回鈕回大廳就銷毀疊層，大廳本身一個節點都不動。
  */
-import { _decorator, Color, Component, Layers, Node } from 'cc';
+import { _decorator, Color, Component, Layers, Node, UITransform } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import { LifeProtoScene } from './LifeProtoScene';
 import { StreetQHeadProto } from './StreetQHeadProto';
 import { currentStreetEntryState } from './LifeStreetEntry';
 import { fitLabel, makeBox, makeLabel, placeBox } from './LifeUiKit';
 import { startLifeDevOpen } from './LifeDevOpen';
+import { LIFE_ENTRY_SIZE, lifeEntryAnchor } from '../../core/LobbyEntryLayout';
 
 const { ccclass } = _decorator;
 
@@ -39,9 +40,23 @@ function queryFlag(): string | null {
 @ccclass('LifeProtoEntryKeeper')
 class LifeProtoEntryKeeper extends Component {
     private btn: Node | null = null;
+    private portraitNow: boolean | null = null;
 
     public bind(btn: Node): void {
         this.btn = btn;
+        this.portraitNow = null;
+    }
+
+    /** 直橫轉向時重新定位（直屏與橫屏的避讓位置不同） */
+    private place(btn: Node): void {
+        const ui = this.node.getComponent(UITransform);
+        const cw = ui?.width ?? 1920;
+        const ch = ui?.height ?? 1080;
+        const portrait = ch > cw;
+        if (portrait === this.portraitNow) return;
+        this.portraitNow = portrait;
+        const a = lifeEntryAnchor(portrait);
+        btn.setPosition(-cw / 2 + a.left + LIFE_ENTRY_SIZE.width / 2, -ch / 2 + a.bottom + LIFE_ENTRY_SIZE.height / 2, 0);
     }
 
     public update(): void {
@@ -51,6 +66,7 @@ class LifeProtoEntryKeeper extends Component {
         const visible = !!hall && hall.active && !this.node.getChildByName(LAYER_NODE);
         if (btn.active !== visible) btn.active = visible;
         if (!visible) return;
+        this.place(btn);
         const want = Math.min(this.node.children.length - 1, hall!.getSiblingIndex() + 1);
         if (btn.getSiblingIndex() !== want) btn.setSiblingIndex(want);
     }
@@ -70,17 +86,12 @@ export class LifeProtoEntry {
         const t = (k: string): string => services().i18n.t(k);
         const btn = makeBox(canvas, ENTRY_NODE, new Color(70, 110, 170, 235));
         btn.layer = Layers.Enum.UI_2D;
-        const w = 190;
-        const h = 56;
+        const w = LIFE_ENTRY_SIZE.width;
+        const h = LIFE_ENTRY_SIZE.height;
         placeBox(btn, 0, 0, w, h);
         const label = makeLabel(btn, 'Text', 22, new Color(255, 255, 255, 255));
         fitLabel(label, w, h, 6);
         label.string = t('life.entry.enter');
-        // 左下角：以 Canvas 實際尺寸換算（錨點 0,0 的方塊座標以 Canvas 中心為原點）
-        const ui = canvas.getComponent('cc.UITransform') as unknown as { contentSize: { width: number; height: number } } | null;
-        const cw = ui?.contentSize.width ?? 1920;
-        const ch = ui?.contentSize.height ?? 1080;
-        btn.setPosition(-cw / 2 + 12, -ch / 2 + 84, 0);
         btn.on(Node.EventType.TOUCH_END, () => LifeProtoEntry.onEntryTap(canvas));
         // 層級守護：大廳之後才加的面板不會把入口鈕蓋住
         let keeper = canvas.getComponent(LifeProtoEntryKeeper);

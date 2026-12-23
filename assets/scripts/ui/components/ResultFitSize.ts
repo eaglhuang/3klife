@@ -10,3 +10,12 @@ export function pickResultFitSize(visible: FitSize | null, parent: FitSize | nul
     if (parent && parent.w > 0 && parent.h > 0) return { w: parent.w, h: parent.h };
     return { w: 1920, h: 1080 };
 }
+
+/**
+ * 勝利版面要不要重建：列高、欄寬是百分比，只在建立當下換算成固定數字，
+ * 畫面尺寸變了 Widget 不會重算這些列（直式建好轉橫，按鈕列會留在直式的高度而掉出畫面）。
+ */
+export function victoryPanelNeedsRebuild(built: FitSize | null, now: FitSize): boolean {
+    if (!built || now.w <= 0 || now.h <= 0) return false;
+    return Math.abs(built.w - now.w) > 1 || Math.abs(built.h - now.h) > 1;
+}

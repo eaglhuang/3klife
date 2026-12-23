@@ -125,6 +125,15 @@ export function createLifeProtoEntryWiringSuite(): TestSuite {
         assert.isTrue(!!p && p[0].includes("status !== 'dead'") && p[0].includes('occupiedGeneralIds()'), '代練人選未跳過已死或被占用者');
     });
 
+    suite.test('無參數網址（沒有 ?lifeProto）時不放「生活」鈕：install 在旗標為 null 時直接 return，放鈕在其後（開發路徑，正式入口是「出去逛逛」）', () => {
+        const src = read(ENTRY_SRC);
+        const install = src.slice(src.indexOf('public static install('), src.indexOf('/** 市井大街 Q 頭生活雛形'));
+        const gate = install.indexOf('if (flag === null) return;');
+        const place = install.indexOf('makeBox(canvas, ENTRY_NODE');
+        assert.isTrue(gate > 0, 'install 缺少無旗標即 return 的閘');
+        assert.isTrue(place > gate, '放鈕程式必須在旗標閘之後');
+    });
+
     suite.test('命中順序：天空觸控層先建、建築本體後建（後建者在上層先命中）；名稱／雪／光層不接觸控', () => {
         const src = read(SCENE_SRC);
         const sky = src.indexOf("makeBox(this.worldNode, 'Sky'");

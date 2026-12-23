@@ -4,7 +4,7 @@
  */
 import { TestSuite, assert } from './TestRunner';
 import {
-    availableActions, menuActions, PAIR_ACTION_FRIENDSHIP_ID, PAIR_ACTION_ICON, PAIR_RELATION_DEFAULT_CONFIG, relationKindOf,
+    availableActions, menuActions, PAIR_ACTION_FRIENDSHIP_ID, PAIR_ACTION_ICON, PAIR_RELATION_DEFAULT_CONFIG, pairPickFriendshipId, relationKindOf,
 } from '../assets/scripts/ui/life/StreetPairMenuModel';
 import weightsJson from '../assets/resources/data/friendship-action-weights.json';
 
@@ -81,6 +81,23 @@ export function createStreetPairMenuModelSuite(): TestSuite {
         assert.equals('⚔', PAIR_ACTION_ICON.spar);
         assert.equals('✖', PAIR_ACTION_ICON.quarrel);
         assert.equals('☺', PAIR_ACTION_ICON.gift);
+    });
+
+    suite.test('鬥嘴：宿敵相遇的 quarrel 不套用好感（回 null）', () => {
+        assert.isTrue(pairPickFriendshipId('quarrel', 'rival') === null);
+    });
+
+    suite.test('鬥嘴：非宿敵的 quarrel 仍是 dialogue_choice_harsh', () => {
+        assert.equals('dialogue_choice_harsh', pairPickFriendshipId('quarrel', 'stranger') as string);
+        assert.equals('dialogue_choice_harsh', pairPickFriendshipId('quarrel', 'friend') as string);
+    });
+
+    suite.test('鬥嘴：宿敵的 spar 與其他動作不變', () => {
+        assert.equals('idle_proposal_pair', pairPickFriendshipId('spar', 'rival') as string);
+        assert.equals('idle_proposal_pair', pairPickFriendshipId('spar', 'stranger') as string);
+        assert.equals('dialogue_choice_warm', pairPickFriendshipId('chat', 'stranger') as string);
+        assert.equals('dialogue_choice_warm', pairPickFriendshipId('chat', 'friend') as string);
+        assert.isTrue(pairPickFriendshipId('gift', 'friend') === null);
     });
 
     return suite;

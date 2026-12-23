@@ -14,6 +14,7 @@
  */
 import type { MarketListing } from '../shared-base/SharedBaseTypes';
 import { clampTo, seededUnit } from './PriceFormula';
+import { capPriceRise } from '../../shared/economy/PriceRiseCap';
 
 export interface SeasonalPriceConfig {
     readonly schema: string;
@@ -153,7 +154,8 @@ export function computeSeasonalPrice(input: SeasonalPriceInput, config: Seasonal
         price = clampTo(price, cLo, cHi);
         price = clampTo(price, globalLo, globalHi);
     }
-    price = Math.max(1, price);
+    // 最後一步才套漲幅上限（≤ 基價 1.35 倍）；舊存檔的高價也會被壓回來，跌幅不受影響
+    price = Math.max(1, capPriceRise(base, price));
 
     const ref = prev !== null && prev !== undefined && prev > 0 ? prev : base;
     const ratio = price / ref - 1;

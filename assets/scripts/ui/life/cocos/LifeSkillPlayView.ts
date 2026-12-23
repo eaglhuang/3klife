@@ -14,7 +14,7 @@ import { drawShape } from './SkillPlayShapes';
 import { PART_ART, partArtColor } from './SkillPlayPartArt';
 import type { PartArtSpec } from './SkillPlayPartArt';
 import type { ShapeStyle } from './SkillPlayShapes';
-import { fitLabel, makeLabel, newUiNode, placeBox } from './LifeUiKit';
+import { fitLabel, makeLabel, newUiNode, placeBox, holdTexture, dropUnusedTexture } from './LifeUiKit';
 import type { Translate } from './LifePanelView';
 
 const C_TEXT = new Color(255, 255, 255, 255);
@@ -75,7 +75,6 @@ export class LifeSkillPlayView {
     private readonly clock = new SkillPlayClock();
     /** 開局「點一下開始」覆蓋層（第一下點擊後隱藏） */
     private readonly startTap: Node;
-    private readonly loaded: string[] = [];
     private alive = true;
 
     /**
@@ -209,8 +208,7 @@ export class LifeSkillPlayView {
         const gen = ++a.gen;
         resources.load(`${path}/texture`, Texture2D, (err, tex) => {
             if (err || !tex) { console.warn(`[SkillPlayView] 零件圖載入失敗 ${path}: ${err?.message ?? 'no texture'}`); return; }
-            this.loaded.push(`${path}/texture`);
-            if (!this.alive || !a.host.isValid || gen !== a.gen) return;
+            if (!this.alive || !a.host.isValid || gen !== a.gen) { dropUnusedTexture(tex); return; }
             for (const o of a.nodes) if (o.isValid) o.destroy();
             a.nodes = [];
             const spec = a.spec;
@@ -220,6 +218,7 @@ export class LifeSkillPlayView {
                 sf.texture = tex;
                 if (spec.crop) sf.rect = new Rect(spec.crop[0], spec.crop[1], spec.crop[2], spec.crop[3]);
                 const n = newUiNode('PartArt', a.host);
+                holdTexture(n, tex);
                 n.setSiblingIndex(i);
                 const sp = n.addComponent(Sprite);
                 sp.sizeMode = Sprite.SizeMode.CUSTOM;
@@ -280,14 +279,14 @@ export class LifeSkillPlayView {
         resources.load(`${path}/texture`, Texture2D, (err, tex) => {
             if (err || !tex) { console.warn(`[SkillPlayView] 主物件插圖載入失敗 ${path}: ${err?.message ?? 'no texture'}`); return; }
             const p = this.parts.get(partId);
-            if (!this.alive || !p || !p.node.isValid) { resources.release(`${path}/texture`, Texture2D); return; }
-            this.loaded.push(`${path}/texture`);
+            if (!this.alive || !p || !p.node.isValid) { dropUnusedTexture(tex); return; }
             const sf = new SpriteFrame();
             sf.texture = tex;
             // 等比放進原圖案框內置中
             const k = Math.min(p.w / tex.width, p.h / tex.height);
             const w = tex.width * k, h = tex.height * k;
             const n = newUiNode('PartArt', p.node);
+            holdTexture(n, tex);
             placeBox(n, (p.w - w) / 2, (p.h - h) / 2, w, h);
             const sp = n.addComponent(Sprite);
             sp.sizeMode = Sprite.SizeMode.CUSTOM;
@@ -301,13 +300,13 @@ export class LifeSkillPlayView {
         // 插圖 png 的 meta 是 texture 型別，沒有 spriteFrame 子資產：載 Texture2D 再包成 SpriteFrame
         resources.load(`${path}/texture`, Texture2D, (err, tex) => {
             if (err || !tex) { console.warn(`[SkillPlayView] 背景圖載入失敗 ${path}: ${err?.message ?? 'no texture'}`); return; }
-            if (!this.alive) { resources.release(`${path}/texture`, Texture2D); return; }
+            if (!this.alive) { dropUnusedTexture(tex); return; }
             const p = this.parts.get(partId);
-            if (!p || !p.node.isValid) { resources.release(`${path}/texture`, Texture2D); return; }
-            this.loaded.push(`${path}/texture`);
+            if (!p || !p.node.isValid) { dropUnusedTexture(tex); return; }
             const sf = new SpriteFrame();
             sf.texture = tex;
             const n = newUiNode('Art', p.node);
+            holdTexture(n, tex);
             placeBox(n, 0, 0, p.w, p.h);
             n.setSiblingIndex(0);
             const sp = n.addComponent(Sprite);
@@ -407,7 +406,5 @@ export class LifeSkillPlayView {
     public destroy(): void {
         this.alive = false;
         if (this.area.isValid) this.area.destroy();
-        for (const k of this.loaded) resources.release(k);
-        this.loaded.length = 0;
     }
 }
