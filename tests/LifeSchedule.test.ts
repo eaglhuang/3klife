@@ -206,7 +206,7 @@ export function createLifeScheduleSuite(): TestSuite {
     suite.test('深仇有行動；和仇人同場同時段只回事件代號與雙方', () => {
         const grudges = [{ targetId: 'lu-bu', strength: -100 }];
         const alone = plan(input({ days: 30, grudges }));
-        const elsewhere = (day: number, period: 'morning' | 'noon' | 'afternoon' | 'evening' | 'night') => ({ day, period, locationId: 'nowhere', activity: 'x', companionId: null, reason: 'innate' as const, reasonRef: null });
+        const elsewhere = (day: number, period: 'morning' | 'noon' | 'afternoon' | 'evening' | 'night'): ReturnType<typeof plan>['slots'][number] => ({ day, period, locationId: 'nowhere', activity: 'x', companionId: null, reason: 'innate' as const, reasonRef: null });
         const around = Array.from({ length: 30 }, (_, i) => elsewhere(i + 1, 'night'));
         assert.isTrue(alone.slots.some((x) => x.activity === 'ask_enemy') && alone.slots.some((x) => x.activity === 'hit_dummy'), '打聽與練木人');
         assert.isTrue(plan(input({ days: 30, grudges: [{ targetId: 'lu-bu', strength: -40 }] })).slots.every((x) => x.reason !== 'grudge'), '宿怨不行動');
