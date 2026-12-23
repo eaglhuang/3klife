@@ -185,3 +185,9 @@ export function slotSkipBlockedRects(w: number, h: number): Rect[] {
     out.push({ x: w * 0.08, y: h * 0.2 - h * 0.0325, w: w * 0.84, h: h * 0.065 });
     return out;
 }
+
+/** 小劇場「跳過」鈕（畫面中心為原點；bh＝找人鈕高）：時段跳過鈕要避開它 */
+export function storySkipRect(w: number, h: number, bh: number): Rect {
+    const bw = bh * 2.2;
+    return { x: w / 2 - bw - bh * 0.3, y: h / 2 - bh * 2.4, w: bw, h: bh };
+}
