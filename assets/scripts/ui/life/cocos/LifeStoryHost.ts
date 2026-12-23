@@ -390,6 +390,7 @@ export class LifeStoryHost {
             atSec,
             pairBlocked: (a, b, t) => this.director.pairBlocked(a, b, t),
             actorBlocked: (id, t) => this.director.actorBlocked(id, t),
+            quarrelResting: (a, b) => this.director.quarrelResting(a, b, this.o.slotSeq()),
         });
         const plan = planLifeStoryWithCarried(weight, ctx, this.log, this.rules, this.rnd, this.carriedFor(sources.map((s) => s.realId)));
         const actorLife = plan ? this.realToLife[plan.input.actorId] : undefined;

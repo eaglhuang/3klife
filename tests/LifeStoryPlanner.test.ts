@@ -360,6 +360,22 @@ export function createLifeStoryPlannerSuite(): TestSuite {
         assert.equals('life_auto_quarrel', normal ? (normal.affinityActionId as string) : 'x');
     });
 
+    suite.test('一般吵架：吵完還在休息的一對不再挑（只有兩人時不吵；沒休息就吵）', () => {
+        const rules = normalizeLifeStoryRules({
+            rules: [
+                { id: 't_normal', kind: 'quarrel', weight: 'small', scenes: ['mkt_street'], reason: 'story.jealous', actor: 'pick', target: 'pick', targetRel: 'normal', outcomes: { fail: 1 } },
+            ],
+        });
+        const A = actor('A');
+        const B = actor('B');
+        const log = new LifeHappeningLog();
+        const resting = { ...ctxOf([A, B]), quarrelResting: () => true };
+        assert.equals(null, planLifeStory('small', resting, log, rules, ZERO), '休息中的那一對不可再吵');
+        const free = { ...ctxOf([A, B]), quarrelResting: () => false };
+        const p = planLifeStory('small', free, log, rules, ZERO);
+        assert.equals('t_normal', p ? p.ruleId : 'null', '沒在休息就可以吵');
+    });
+
     suite.test('餓的人較常去酒樓（統計，固定種子）', () => {
         const rules = loadRules();
         const log = new LifeHappeningLog();
