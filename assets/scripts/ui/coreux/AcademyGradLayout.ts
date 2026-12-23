@@ -11,6 +11,7 @@
  */
 import { uxBackdrop, uxFrame, uxPager, type UxFrame, type UxInsets, type UxItem } from './UxDraw';
 import { academyGradMobileScreen } from './AcademyGradMobileLayout';
+import { academySupportMobileScreen } from './AcademySupportMobileLayout';
 import { ACADEMY_MOBILE_UI_ON } from './AcademyMobileTypes';
 
 export const ACADEMY_GRAD_BG = 'life/scenes/edu_academy';
@@ -74,6 +75,8 @@ export interface AcademySupportView {
     hint?: string;
     confirmLabel: string;
     confirmEnabled: boolean;
+    /** 手機版右上返回鈕的字（沒給＝「返回」）；動作是 back（不確定編組） */
+    backLabel?: string;
 }
 
 /** 候選卡整張可點的最小高度（設計單位，派工 17:00） */
@@ -96,6 +99,8 @@ export function academyGradScreen(width: number, height: number, view: AcademyGr
 
 export function academySupportScreen(width: number, height: number, view: AcademySupportView, insets: UxInsets = { left: 0, right: 0, top: 0, bottom: 0 }): AcademyGradScreen {
     const f = uxFrame(width, height, insets);
+    // 直式且總旗標開：走手機版面（AcademySupportMobileLayout）；原直式版面保留給旗標關閉時
+    if (f.portrait && ACADEMY_MOBILE_UI_ON) return academySupportMobileScreen(width, height, view, insets);
     const out: UxItem[] = uxBackdrop(f, ACADEMY_GRAD_BG, 0.42);
     if (f.portrait) supportPortrait(f, view, out);
     else supportLandscape(f, view, out);

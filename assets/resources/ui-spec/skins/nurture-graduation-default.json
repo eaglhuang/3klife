@@ -54,6 +54,79 @@
       "color": "secondaryLight",
       "overflow": "CLAMP",
       "isBold": true
+    },
+    "academy.interrupt.m.backdrop.bg": {
+      "kind": "color-rect",
+      "color": "#00000099",
+      "alpha": 255
+    },
+    "academy.interrupt.m.stroke.bg": {
+      "kind": "color-rect",
+      "color": "#3B2A17",
+      "alpha": 255
+    },
+    "academy.interrupt.m.paper.bg": {
+      "kind": "color-rect",
+      "color": "#F4E3B5",
+      "alpha": 255
+    },
+    "academy.interrupt.m.band.bg": {
+      "kind": "color-rect",
+      "color": "#B3261E",
+      "alpha": 255
+    },
+    "academy.interrupt.m.option.bg": {
+      "kind": "color-rect",
+      "color": "#E8D5A3",
+      "alpha": 255
+    },
+    "academy.interrupt.m.confirm.bg": {
+      "kind": "color-rect",
+      "color": "#C98A1B",
+      "alpha": 255
+    },
+    "academy.interrupt.m.label.title": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 26,
+      "lineHeight": 32,
+      "color": "#FFFFFF",
+      "overflow": "CLAMP",
+      "isBold": true
+    },
+    "academy.interrupt.m.label.body": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 26,
+      "lineHeight": 36,
+      "color": "#3B2A17",
+      "overflow": "CLAMP"
+    },
+    "academy.interrupt.m.label.hint": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 22,
+      "lineHeight": 28,
+      "color": "#6B5030",
+      "overflow": "CLAMP"
+    },
+    "academy.interrupt.m.label.option": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 22,
+      "lineHeight": 28,
+      "color": "#3B2A17",
+      "overflow": "CLAMP",
+      "isBold": true
+    },
+    "academy.interrupt.m.label.confirm": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 26,
+      "lineHeight": 32,
+      "color": "#3B2A17",
+      "overflow": "CLAMP",
+      "isBold": true
     }
   }
 }
