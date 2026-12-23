@@ -229,7 +229,7 @@ import { emptyQuestState, isEmptyQuestState, normalizeQuestState } from '../../s
 import type { QuestStateV1 } from '../../shared/quest/QuestTypes';
 import { EMPTY_COLLECTION_STATE, isEmptyCollectionState, normalizeCollectionState, type CollectionStateV1 } from '../../shared/collection/CollectionRules';
 import { emptyRewardMeta, isEmptyRewardMeta, normalizeRewardMeta, type RewardMeta } from '../../shared/reward/RewardRules';
-import { emptyRewardLedger, isEmptyRewardLedger, normalizeRewardLedger, recordLedgerClaim, withStartEntry, type RewardLedger } from '../../shared/reward/RewardLedger';
+import { emptyRewardLedger, isEmptyRewardLedger, normalizeRewardLedger, recordLedgerClaim, withStartEntry, type RewardLedger, applyLedgerVerify } from '../../shared/reward/RewardLedger';
 import type { StoryAuthority } from '../api/localserver/StoryCommands';
 import { emptyStoryMeta, isEmptyStoryMeta, normalizeStoryMeta, type StoryMeta } from '../../shared/story/StoryRules';
 import type { IApiClient } from '../../shared/api/IApiClient';
@@ -4351,6 +4351,11 @@ export class GameSession implements AcademyRecordPort {
     /** 兩層領取紀錄（唯讀副本；PROG-2-12703） */
     public get rewardLedger(): RewardLedger {
         return normalizeRewardLedger(this._rewardLedger);
+    }
+
+    /** 套用伺服器核對結果（PROG-2-12706）：只把承認的次數標成已同步；錢包不動，下次存檔一起寫 */
+    public applyLedgerVerify(verified: Readonly<Record<string, number>>, serverNowMs: number): void {
+        this._rewardLedger = applyLedgerVerify(this._rewardLedger, verified, serverNowMs);
     }
 
     /** 劇情 base 的權威狀態 port（PROG-2-9208）：旗標、已看紀錄、打斷佇列隨存檔 storyMeta 保存 */

@@ -122,6 +122,19 @@ export function markLedgerSynced(l: Readonly<RewardLedger>, serverNowMs: number)
     return withSeen({ ...l, entries, lastSyncAt: serverNowMs }, serverNowMs);
 }
 
+/**
+ * 套用伺服器核對結果（PROG-2-12706）：只把伺服器承認的次數標成已同步；超過的留待入帳，
+ * 查不到（沒出現在 verified）的不動；已同步次數只增不減；記伺服器時間。
+ */
+export function applyLedgerVerify(l: Readonly<RewardLedger>, verified: Readonly<Record<string, number>>, serverNowMs: number): RewardLedger {
+    const entries: Record<string, RewardLedgerEntry> = {};
+    for (const [k, e] of Object.entries(l.entries)) {
+        const v = verified[k];
+        entries[k] = typeof v === 'number' && Number.isFinite(v) ? { ...e, syncedCount: Math.max(e.syncedCount, Math.min(e.count, Math.floor(v))) } : e;
+    }
+    return withSeen({ ...l, entries, lastSyncAt: serverNowMs }, serverNowMs);
+}
+
 /** 離線天數；從沒同步過回 null（試玩版、還沒首次連線） */
 export function ledgerOfflineDays(l: Readonly<RewardLedger>, nowMs: number): number | null {
     if (l.lastSyncAt === undefined) return null;

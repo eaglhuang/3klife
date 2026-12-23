@@ -72,7 +72,7 @@ export function rateClassOfRoute(path: string): RateClass | undefined {
     if (path === '/api/v1/shop/order' || path.startsWith('/api/v1/iap/')) return 'pay';
     if (path.startsWith('/pay/')) return 'payCallback';
     if (path.startsWith('/api/v1/dialogue/')) return 'llm';
-    if (path === '/api/v1/cmd' || path === '/api/v1/rank/begin' || path === '/api/v1/rank/submit' || path === '/api/v1/rng/seeds') return 'cmd';
+    if (path === '/api/v1/cmd' || path === '/api/v1/rank/begin' || path === '/api/v1/rank/submit' || path === '/api/v1/rng/seeds' || path === '/api/v1/ledger/verify') return 'cmd';
     if (
         path === '/api/v1/commands' ||
         path === '/api/v1/query' ||

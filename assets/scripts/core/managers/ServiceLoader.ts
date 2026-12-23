@@ -482,6 +482,7 @@ export class ServiceLoader {
             clientVersion: GAME_VERSION_LABEL,
             storage,
             outbox,
+            ledger: { ledger: () => this.session.rewardLedger, applied: (v, now) => this.session.applyLedgerVerify(v, now) },
         });
     }
 

@@ -19,6 +19,7 @@ import { HttpTransport, type FetchLike } from './HttpTransport';
 import { refillSeedPool } from './SeedBatchClient';
 import { refreshConnectGate } from './ConnectPermitClient';
 import { connectGate } from '../ConnectGate';
+import { syncRewardLedger, type LedgerVerifyHook } from './LedgerVerifyClient';
 
 /** 本機鍵值儲存（cc.sys.localStorage、瀏覽器 localStorage 都符合） */
 export interface KeyValueStore {
@@ -56,6 +57,8 @@ export interface ServerLinkOptions {
     seedPurposes?: readonly string[];
     newDeviceId?: () => string;
     now?: () => number;
+    /** 兩層領取紀錄核對（PROG-2-12706）；沒給就不送 */
+    ledger?: LedgerVerifyHook;
 }
 
 /** 伺服器抽 gems 池的參數與結果（PROG-2-12528；伺服器端 PROG-2-12527） */
@@ -237,6 +240,8 @@ export class ServerLink {
         if (seedsRefilled.length > 0) this.saveSeedPool();
         // 強制連線開關（PROG-2-12704）：每次同步更新離線許可；失敗維持原許可，不擋同步
         try { await refreshConnectGate(connectGate, this.transport, this.auth); } catch { /* 許可更新失敗不影響同步 */ }
+        // 領取紀錄核對（PROG-2-12706）：失敗紀錄不動、不擋同步
+        if (this._opts.ledger) { try { await syncRewardLedger(this._opts.ledger, this.transport, this.auth); } catch { /* 核對失敗不影響同步 */ } }
         const upload = await uploadOutbox(this._opts.outbox, this.transport, token, this._state, this._opts.have?.() ?? { config: '' });
         if (this._state.baseRev !== null) this._opts.storage.setItem(SERVER_LINK_KEYS.baseRev, String(this._state.baseRev));
         return { online: upload.kind !== 'offline', signedIn: true, seedsRefilled, upload };

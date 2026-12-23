@@ -146,6 +146,14 @@ export const DO_MIGRATIONS: readonly DoMigration[] = Object.freeze([
             "CREATE TABLE b_state (slice TEXT PRIMARY KEY, body TEXT NOT NULL, body_hash TEXT NOT NULL, ownership TEXT NOT NULL CHECK (ownership IN ('owned','mirror')), applied_seq INTEGER NOT NULL, rule_ver INTEGER NOT NULL, bytes INTEGER NOT NULL, updated_at INTEGER NOT NULL)",
         ],
     },
+    {
+        version: 7,
+        note: 'PROG-2-12706 核對兩層領取紀錄（離線防弊規格書第 16 章）：每個紀錄鍵承認幾次（只增不減），每一批的結果（同一批重送回同樣結果）；玩家存檔格式不變',
+        statements: [
+            'CREATE TABLE ledger_verified (entry_key TEXT PRIMARY KEY, verified INTEGER NOT NULL, updated_at INTEGER NOT NULL)',
+            'CREATE TABLE ledger_batch (batch_id TEXT PRIMARY KEY, result_json TEXT NOT NULL, created_at INTEGER NOT NULL)',
+        ],
+    },
 ]);
 
 export function latestSchemaVersion(migrations: readonly DoMigration[] = DO_MIGRATIONS): number {

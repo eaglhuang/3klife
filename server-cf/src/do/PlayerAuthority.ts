@@ -55,6 +55,8 @@ import { EXPORT_COOLDOWN_MS, EXPORT_LINK_TTL_MS, EXPORT_VERSION, collectD1Export
 import { DO_BACKUP_VERSION, doBackupKey, nextUtcMidnight, utcDayOf } from '../retention/DoBackup';
 import { DEFAULT_DIALOGUE_POLICY, dialogueLinesKvKey, httpNpcBrain, sanitizeLines, utcDay, verifyLookupKeys, type DialoguePolicy, type NpcBrainClient, type VerifiedKey } from '../dialogue/DialogueGateway';
 import { applyRestorePlan, type RestorePlan, type RestoreReport } from '../ops/RestoreFromBackup';
+import { LEDGER_ANOMALY_CODE, LEDGER_VERIFY_MAX_ENTRIES, LEDGER_VERIFY_ROUTE, verifyLedgerEntries } from '../../../assets/scripts/shared/reward/LedgerVerify';
+import { normalizeRewardLedger } from '../../../assets/scripts/shared/reward/RewardLedger';
 
 /** Worker 轉進來的一個請求（已驗 JWT、已過第 2 層限流與綁定門檻） */
 export interface AuthorityRequest {
@@ -174,6 +176,7 @@ export class PlayerAuthority extends DurableObject<Env> {
             case '/api/v1/rank/begin': return { kind: 'api', result: await this.rankBegin(req) };
             case '/api/v1/rank/submit': return { kind: 'api', result: await this.rankSubmit(req) };
             case '/api/v1/rng/seeds': return { kind: 'api', result: this.rngSeeds(req) };
+            case LEDGER_VERIFY_ROUTE: return { kind: 'api', result: await this.ledgerVerify(req) };
             case '/api/v1/account/export': return this.accountExport(req);
             default: return { kind: 'fail', code: 'E104', message: `${req.path} 尚未開放` };
         }
@@ -879,6 +882,41 @@ export class PlayerAuthority extends DurableObject<Env> {
 
     private okResult<T>(reqId: string, result: T, now: number, saveRev: number, aRev: number): ApiOk<T> {
         return { v: API_PROTOCOL_VERSION, reqId, ok: true, saveRev, aRev, serverTime: now, result };
+    }
+
+    // ── 領取紀錄核對（PROG-2-12706，離線防弊規格書第 16 章；總PM 12/23 15:30 三點要求） ──
+
+    /**
+     * 回每筆紀錄伺服器承認幾次。同一批（batchId）重送回原結果、不重記警示；
+     * 承認次數只增不減；超過或對不上只記異常警示，從不回扣減（玩家已拿到的券不動）。
+     */
+    private async ledgerVerify(req: AuthorityRequest): Promise<ApiResult> {
+        const now = this.clock.now();
+        const body = asRecord(req.body);
+        const batchId = typeof body.batchId === 'string' && /^[\w.:-]{1,64}$/.test(body.batchId) ? body.batchId : '';
+        if (!batchId) return this.failResult(req.reqId, API_ERRORS.INVALID_SCHEMA, 'batchId 格式錯誤', now);
+        if (!Array.isArray(body.entries) || body.entries.length > LEDGER_VERIFY_MAX_ENTRIES) {
+            return this.failResult(req.reqId, API_ERRORS.INVALID_SCHEMA, `entries 須為最多 ${LEDGER_VERIFY_MAX_ENTRIES} 筆的陣列`, now);
+        }
+        const sql = this.ctx.storage.sql;
+        const done = sql.exec<{ result_json: string }>('SELECT result_json FROM ledger_batch WHERE batch_id = ?', batchId).toArray()[0];
+        if (done) return this.rankOk(req.reqId, JSON.parse(done.result_json) as unknown, now);
+        const entries = Object.values(normalizeRewardLedger({ v: 1, entries: Object.fromEntries((body.entries as unknown[]).map((e, i) => [String(i), e])) }).entries);
+        const prev: Record<string, number> = {};
+        for (const r of sql.exec<{ entry_key: string; verified: number }>('SELECT entry_key, verified FROM ledger_verified').toArray()) prev[r.entry_key] = Number(r.verified);
+        const out = verifyLedgerEntries(entries, prev);
+        const result = { batchId, ...out, serverNow: now };
+        this.ctx.storage.transactionSync(() => {
+            for (const [k, n] of Object.entries(out.verified)) {
+                if (n > (prev[k] ?? 0)) sql.exec('INSERT INTO ledger_verified (entry_key, verified, updated_at) VALUES (?, ?, ?) ON CONFLICT(entry_key) DO UPDATE SET verified = excluded.verified, updated_at = excluded.updated_at', k, n, now);
+            }
+            sql.exec('INSERT INTO ledger_batch (batch_id, result_json, created_at) VALUES (?, ?, ?)', batchId, JSON.stringify(result), now);
+        });
+        if (out.warnings.length > 0) {
+            await this.env.DB.prepare('INSERT INTO anomaly_log (player_id, code, detail_json, created_at) VALUES (?, ?, ?, ?)')
+                .bind(req.playerId, LEDGER_ANOMALY_CODE, JSON.stringify({ batchId, warnings: out.warnings }), now).run();
+        }
+        return this.rankOk(req.reqId, result, now);
     }
 
     // ── 預發種子（PROG-2-12472，SRV-01 第 6.1 節、SRV-06 第 5.4 節） ──
