@@ -35,7 +35,7 @@ export const LIFE_TIER_LIMITS: Readonly<Record<LifeTier, { relations: number; ev
 /** 細的最多幾位 */
 export const LIFE_FINE_LIMIT = 100;
 /** lifeProfile 加 lordDict 的硬上限（位元組） */
-export const LIFE_BYTES_LIMIT = 40 * 1024;
+export const LIFE_BYTES_LIMIT = 36 * 1024;
 /** 超過上限時一次壓到這裡，免得每次寫入都重壓 */
 const LIFE_BYTES_TARGET = LIFE_BYTES_LIMIT - 1536;
 
@@ -155,7 +155,7 @@ const VITAL_EVENTS: ReadonlySet<LifeEventType> = new Set<LifeEventType>(['kinDea
 const sizeOf = (state: LifeProfileState): number => (state.lifeProfile ? JSON.stringify(state.lifeProfile).length + (state.lordDict?.length ?? 0) : 0);
 
 /**
- * 超過 40 KB 時分段縮到目標以下（每段做完就檢查）：
+ * 超過 36 KB 時分段縮到目標以下（每段做完就檢查）：
  * 舊代備份 → 淡又久沒動的關係縮成一行 → 大事去掉對象 → 丟次要大事 → 丟地點與技能 → 丟已縮成一行的關係。
  * 重要關係（isVitalRelation）與親人過世、結義、結親大事永遠保留；只剩重要的仍超過就維持原樣。
  */
@@ -200,8 +200,8 @@ export function compactLifeProfiles(state: LifeProfileState): number {
     return sizeOf(state);
 }
 
-/** 撞上紀錄最多幾筆（全城一天一筆，正常一季用不滿） */
-export const ENCOUNTER_LOG_LIMIT = 120;
+/** 撞上紀錄最多幾對（每對只留最近一筆，超過丟最舊） */
+export const ENCOUNTER_LOG_LIMIT = 60;
 
 /** 字典沒換代時才沿用紀錄（編號才指得到同一人） */
 const carriedLog = (state: LifeProfileState, dictIds: readonly string[]): string | undefined =>
@@ -215,30 +215,34 @@ export function readLifeEncounters(state: LifeProfileState): EncounterRecord[] {
     if (!dict.readable || !stampMatches(state.lifeProfile?.d, dict.ids)) return [];
     const out: EncounterRecord[] = [];
     for (const item of raw.split(',')) {
-        const m = /^([0-9a-z]+)\.([0-9a-z]+)\.([0-9a-z]+)\.([0-9a-z]+)\.([0-4])$/.exec(item);
+        const m = /^([0-9a-z]+)\.([0-9a-z]+)\.([0-9a-z]+)\.([0-9a-z]+)\.([0-4])(?:\.([0-9a-z]+))?$/.exec(item);
         if (!m) continue;
         const selfId = dict.ids[parseInt(m[1], 36)];
         const enemyId = dict.ids[parseInt(m[2], 36)];
         if (selfId === undefined || enemyId === undefined) continue;
-        out.push({ selfId, enemyId, day: parseInt(m[3], 36), season: parseInt(m[4], 36), period: SCHEDULE_PERIODS[Number(m[5])] });
+        out.push({ selfId, enemyId, day: parseInt(m[3], 36), season: parseInt(m[4], 36), period: SCHEDULE_PERIODS[Number(m[5])], ...(m[6] ? { count: parseInt(m[6], 36) } : {}) });
     }
     return out;
 }
 
 /**
- * 併入新的撞上紀錄並清掉過季的。season 是目前累計季數、today 是目前遊戲日（跨季累加、不歸零）；
+ * 併入新的撞上紀錄並清掉過季的。每對只存最近一筆，本季次數記在該筆上。season 是目前累計季數、today 是目前遊戲日（跨季累加、不歸零）；
  * 上一季只留還在「同一對至少隔幾天」之內的。
  */
 export function recordLifeEncounters(state: LifeProfileState, added: readonly EncounterRecord[], season: number, today: number): void {
     rebaseIfDictChanged(state);
-    const seen = new Set<string>();
-    const kept = readLifeEncounters(state).concat(added).filter((r) => {
-        const key = `${r.selfId}|${r.enemyId}|${r.day}|${r.period}`;
-        const live = r.season >= season || (r.season === season - 1 && today - r.day < ENCOUNTER_LIMIT.pairGapDays);
-        if (!live || seen.has(key)) return false;
-        seen.add(key);
-        return true;
-    }).slice(-ENCOUNTER_LOG_LIMIT);
+    const latest = new Map<string, EncounterRecord>();
+    for (const r of readLifeEncounters(state).concat(added.slice().sort((a, b) => a.day - b.day))) {
+        const key = r.selfId < r.enemyId ? `${r.selfId}|${r.enemyId}` : `${r.enemyId}|${r.selfId}`;
+        const prev = latest.get(key);
+        if (prev && r.day <= prev.day) continue;
+        const count = (r.count ?? 1) + (prev && prev.season === r.season ? prev.count ?? 1 : 0);
+        latest.set(key, count > 1 ? { ...r, count } : r);
+    }
+    const kept = Array.from(latest.values())
+        .filter((r) => r.season >= season || (r.season === season - 1 && today - r.day < ENCOUNTER_LIMIT.pairGapDays))
+        .sort((a, b) => a.day - b.day)
+        .slice(-ENCOUNTER_LOG_LIMIT);
     if (kept.length === 0) {
         if (!state.lifeProfile?.e) return;
         const rest: LifeProfileSave = { ...state.lifeProfile };
@@ -249,7 +253,7 @@ export function recordLifeEncounters(state: LifeProfileState, added: readonly En
     const dictIds = internLordDictIds(state, kept.reduce<string[]>((out, r) => out.concat(r.selfId, r.enemyId), []));
     rebaseIfDictChanged(state);
     const index = new Map(dictIds.map((id, i) => [id, i.toString(36)]));
-    const log = kept.map((r) => `${index.get(r.selfId)}.${index.get(r.enemyId)}.${r.day.toString(36)}.${r.season.toString(36)}.${SCHEDULE_PERIODS.indexOf(r.period)}`).join(',');
+    const log = kept.map((r) => `${index.get(r.selfId)}.${index.get(r.enemyId)}.${r.day.toString(36)}.${r.season.toString(36)}.${SCHEDULE_PERIODS.indexOf(r.period)}${r.count ? `.${r.count.toString(36)}` : ''}`).join(',');
     const p = state.lifeProfile?.p;
     state.lifeProfile = { d: stampOf(dictIds), ...(p ? { p } : {}), e: log };
     if (sizeOf(state) > LIFE_BYTES_LIMIT) compactLifeProfiles(state);
