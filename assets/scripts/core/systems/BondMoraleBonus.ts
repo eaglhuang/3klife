@@ -101,6 +101,15 @@ export interface BondPairLookup {
     readonly pairValue: (a: string, b: string) => number;
 }
 
+/** 友誼合法範圍，與 FriendshipService.ts（_minCap/_maxCap，-100/100）同 */
+export const BOND_FRIENDSHIP_MIN = -100;
+export const BOND_FRIENDSHIP_MAX = 100;
+
+/**
+ * 可用性：快照 friendshipPairs 是「存在的物件」即 available（缺的配對視為 0）；
+ * 整份 friendshipPairs 缺（無快照／無欄位／非物件）才 available=false。
+ * 每個配對值：必須是有限數字，夾到 [-100, 100]；非數字（字串、NaN、null、物件）視為缺，取 0。
+ */
 export function bondPairLookupFromSnapshot(body: string | undefined | null): BondPairLookup {
     const none: BondPairLookup = { available: false, pairValue: () => 0 };
     if (!body) return none;
@@ -117,7 +126,8 @@ export function bondPairLookupFromSnapshot(body: string | undefined | null): Bon
         pairValue: (a, b) => {
             if (!a || !b || a === b) return 0;
             const v = map[a < b ? `${a}|${b}` : `${b}|${a}`];
-            return typeof v === 'number' && Number.isFinite(v) ? v : 0;
+            if (typeof v !== 'number' || !Number.isFinite(v)) return 0;
+            return Math.max(BOND_FRIENDSHIP_MIN, Math.min(BOND_FRIENDSHIP_MAX, v));
         },
     };
 }

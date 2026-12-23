@@ -109,5 +109,57 @@ export function createBondMoraleServerVerifySuite(): TestSuite {
         assert.equals(0, r.warnings.length);
     });
 
+    suite.test('配對值夾到 -100～100（伺服器端）', () => {
+        const hi = bondPairLookupFromSnapshot(JSON.stringify({ friendshipPairs: { 'a|b': 150 } }));
+        assert.equals(100, hi.pairValue('a', 'b'));
+        const lo = bondPairLookupFromSnapshot(JSON.stringify({ friendshipPairs: { 'a|b': -150 } }));
+        assert.equals(-100, lo.pairValue('a', 'b'));
+        const r = replayRankBattle(baseLog({ kind: 'field', roster: ['a', 'b'], bonus: 2 }), roster(), hi.pairValue, hi.available);
+        assert.equals(2, r.bondMoraleBonus);
+        assert.equals(0, r.warnings.length);
+    });
+
+    suite.test('非數字（字串、NaN、null、物件）視為缺：該對取 0，其他對照常', () => {
+        const lk = bondPairLookupFromSnapshot(JSON.stringify({ friendshipPairs: { 'a|b': 'abc', 'a|c': null, 'b|c': { x: 1 }, 'c|d': 90 } }));
+        assert.isTrue(lk.available);
+        assert.equals(0, lk.pairValue('a', 'b'));
+        assert.equals(0, lk.pairValue('a', 'c'));
+        assert.equals(0, lk.pairValue('b', 'c'));
+        assert.equals(90, lk.pairValue('c', 'd'));
+        assert.equals(0, bondPairLookupFromSnapshot(JSON.stringify({ friendshipPairs: { 'a|b': 'abc' } })).pairValue('a', 'b'));
+    });
+
+    suite.test('friendshipPairs 存在但這一對缺：verified 0，無 unverified 警示', () => {
+        const lk = bondPairLookupFromSnapshot(JSON.stringify({ friendshipPairs: { 'a|b': 85 } }));
+        assert.isTrue(lk.available);
+        const r = replayRankBattle(baseLog({ kind: 'field', roster: ['a', 'c'], bonus: 0 }), roster(), lk.pairValue, lk.available);
+        assert.equals(0, r.bondMoraleBonus);
+        assert.equals(0, r.warnings.length);
+        assert.isFalse(r.warnings.includes(BOND_MORALE_UNVERIFIED_WARNING));
+        const empty = bondPairLookupFromSnapshot(JSON.stringify({ friendshipPairs: {} }));
+        assert.isTrue(empty.available);
+        const r2 = replayRankBattle(baseLog({ kind: 'field', roster: ['a', 'c'], bonus: 0 }), roster(), empty.pairValue, empty.available);
+        assert.equals(0, r2.warnings.length);
+    });
+
+    suite.test('friendshipPairs 整份缺（無欄位）：unverified 警示', () => {
+        const lk = bondPairLookupFromSnapshot(JSON.stringify({ other: 1 }));
+        assert.isFalse(lk.available);
+        const r = replayRankBattle(baseLog({ kind: 'field', roster: ['a', 'b'], bonus: 2 }), roster(), lk.pairValue, lk.available);
+        assert.equals(0, r.bondMoraleBonus);
+        assert.equals(1, r.warnings.length);
+        assert.equals(BOND_MORALE_UNVERIFIED_WARNING, r.warnings[0]);
+    });
+
+    suite.test('沒有快照（undefined／null）：unverified 警示', () => {
+        for (const body of [undefined, null]) {
+            const lk = bondPairLookupFromSnapshot(body);
+            assert.isFalse(lk.available);
+            const r = replayRankBattle(baseLog({ kind: 'field', roster: ['a', 'b'], bonus: 2 }), roster(), lk.pairValue, lk.available);
+            assert.equals(1, r.warnings.length);
+            assert.equals(BOND_MORALE_UNVERIFIED_WARNING, r.warnings[0]);
+        }
+    });
+
     return suite;
 }
