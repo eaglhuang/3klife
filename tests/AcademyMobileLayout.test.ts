@@ -229,6 +229,20 @@ export function createAcademyMobileLayoutSuite(): TestSuite {
         }
     });
 
+    suite.test('事件選項：沒有效果欄位單欄置中，有效果欄位才左右兩欄', () => {
+        const panel = { title: '', body: '怎麼辦？', buttons: [{ action: 'eventA', label: '去看看', enabled: true }, { action: 'eventB', label: '婉拒', effect: '智力 +6', enabled: true }] };
+        const screen = build(390, 844, extra(null, 5, { panel }));
+        const [plain, split] = buttons(screen.items).filter((b) => b.action === 'eventA' || b.action === 'eventB');
+        const find = (s: string) => texts(screen.items).find((t) => t.text === s)!;
+        const a = find('去看看');
+        assert.equals(a.align, 'center');
+        assert.isTrue(Math.abs((a.x + a.w / 2) - (plain.x + plain.w / 2)) < 0.5, '標題要在按鈕正中');
+        assert.equals(find('婉拒').align, 'left');
+        const effect = find('智力 +6');
+        assert.equals(effect.align, 'right');
+        assert.isTrue(effect.x >= find('婉拒').x + find('婉拒').w - 0.5 && effect.x + effect.w <= split.x + split.w);
+    });
+
     suite.test('旗標關閉、橫式、舊版面專用面板：不走手機版（行為與原本相同）', () => {
         const ex = extra('str');
         assert.isTrue(academyMobileEligible(true, ex, false, true));
