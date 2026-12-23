@@ -93,6 +93,15 @@ export function dayKeyOf(date: Date): string {
     return `${y}-${m}-${d}`;
 }
 
+/**
+ * 街頭小事卡的縮放比：卡片整張落在可視區（留邊 margin）內，不放大、只縮小。
+ * 可視區寬高為 0 或未知時回傳 1（維持原尺寸）。
+ */
+export function streetPanelFitScale(visibleW: number, visibleH: number, panelW: number, panelH: number, margin = 0.92): number {
+    if (!(visibleW > 0) || !(visibleH > 0) || !(panelW > 0) || !(panelH > 0)) return 1;
+    return Math.min(1, (visibleW * margin) / panelW, (visibleH * margin) / panelH);
+}
+
 /** FNV-1a 32 位元雜湊：字串 → 種子（同字串永遠得到同種子） */
 export function hashSeed(text: string): number {
     let h = 0x811c9dc5;

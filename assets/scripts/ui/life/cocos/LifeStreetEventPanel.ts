@@ -10,10 +10,10 @@
  *  - 結算交給 onOutcome（銀兩、好感、技能經驗由呼叫端套用），applied=false 代表銀兩不夠、整件未生效，當天不存成已處理。
  * 存檔：狀態經注入的 store 寫入 GameSession 存檔（PROG-2-12016，不再用 localStorage）。
  */
-import { _decorator, Color, Component, Label, Node } from 'cc';
+import { _decorator, Color, Component, Label, Node, UITransform, view } from 'cc';
 import streetEventJson from '../../../../resources/data/life-street-events.json';
 import {
-    LifeStreetEventModel, canAffordStreetEffect, dayKeyOf, emptyStreetEventState, validateStreetEventData,
+    LifeStreetEventModel, canAffordStreetEffect, dayKeyOf, emptyStreetEventState, streetPanelFitScale, validateStreetEventData,
 } from '../LifeStreetEventModel';
 import { StreetEventPicker } from '../LifeStreetEventApply';
 import type { StreetEventApplyResult } from '../LifeStreetEventApply';
@@ -58,6 +58,15 @@ export interface StreetEventOpenOpts {
 
 const { ccclass } = _decorator;
 
+/**
+ * newUiNode 預設錨點在左下，子節點座標會從左下算起，整張卡會偏到螢幕中心的右上。
+ * 這個面板的版面以中心為原點設計，所以節點錨點統一改成中心（0.5, 0.5）。
+ */
+function centerAnchor(n: Node): Node {
+    n.getComponent(UITransform)?.setAnchorPoint(0.5, 0.5);
+    return n;
+}
+
 @ccclass('LifeStreetEventPanel')
 export class LifeStreetEventPanel extends Component {
     private t: Translate = (k) => k;
@@ -86,7 +95,18 @@ export class LifeStreetEventPanel extends Component {
      */
     public static openToday(parent: Node, opts: StreetEventOpenOpts): LifeStreetEventPanel | null {
         if (validateStreetEventData(STREET_EVENT_DATA).length > 0) return null;
-        const node = newUiNode('LifeStreetEventPanel', parent);
+        const node = centerAnchor(newUiNode('LifeStreetEventPanel', parent));
+        // 置中並縮到可視區內：離開鈕一定在畫面裡（PM 12/18 裁示）
+        const vs = view.getVisibleSize();
+        const pw = parent.getComponent(UITransform)?.width ?? 0;
+        const ph = parent.getComponent(UITransform)?.height ?? 0;
+        const fit = streetPanelFitScale(
+            pw > 0 ? Math.min(pw, vs.width) : vs.width,
+            ph > 0 ? Math.min(ph, vs.height) : vs.height,
+            PANEL_W, PANEL_H,
+        );
+        node.setPosition(0, 0, 0);
+        node.setScale(fit, fit, 1);
         const panel = node.addComponent(LifeStreetEventPanel);
         panel.build(node, opts);
         panel.showDay(opts.dayKey ?? dayKeyOf(new Date()));
@@ -102,11 +122,12 @@ export class LifeStreetEventPanel extends Component {
         this.silverBalanceOf = opts.silverBalance;
         this.model = new LifeStreetEventModel(STREET_EVENT_DATA, this.loadState());
 
-        const scrim = makeBox(root, 'Scrim', C_SCRIM);
+        const scrim = centerAnchor(makeBox(root, 'Scrim', C_SCRIM));
         placeBox(scrim, 0, 0, 4000, 4000);
-        scrim.on(Node.EventType.TOUCH_END, () => undefined);
+        // 遮罩點空白可關（離開後同一天仍可再開，已抽的那件不變）
+        scrim.on(Node.EventType.TOUCH_END, () => this.node.destroy());
 
-        const panel = makeBox(root, 'Panel', C_PANEL);
+        const panel = centerAnchor(makeBox(root, 'Panel', C_PANEL));
         placeBox(panel, 0, 0, PANEL_W, PANEL_H);
 
         this.titleLb = this.addText(panel, 'Title', 0, PANEL_H / 2 - 40, PANEL_W - 60, 44, 26, C_GOLD);
@@ -116,9 +137,10 @@ export class LifeStreetEventPanel extends Component {
         this.hintLb = this.addText(panel, 'Hint', 0, -4, PANEL_W - 60, 28, 20, C_GOLD);
 
         for (let i = 0; i < CHOICE_COUNT; i++) {
-            const btn = makeBox(panel, `Choice${i}`, C_BTN);
+            const btn = centerAnchor(makeBox(panel, `Choice${i}`, C_BTN));
             placeBox(btn, 0, -70 - i * (BTN_H + BTN_GAP), PANEL_W - 80, BTN_H);
             const lb = makeLabel(btn, 'Text', 24, C_TEXT);
+            centerAnchor(lb.node);
             fitLabel(lb, PANEL_W - 80, BTN_H, 16);
             btn.active = false;
             btn.on(Node.EventType.TOUCH_END, () => { void this.pick(i); });
@@ -126,9 +148,10 @@ export class LifeStreetEventPanel extends Component {
             this.choiceLbs.push(lb);
         }
 
-        const closeBtn = makeBox(panel, 'Close', C_CLOSE);
+        const closeBtn = centerAnchor(makeBox(panel, 'Close', C_CLOSE));
         placeBox(closeBtn, 0, -PANEL_H / 2 + 28, 200, 44);
         const closeLb = makeLabel(closeBtn, 'Text', 24, C_TEXT);
+        centerAnchor(closeLb.node);
         fitLabel(closeLb, 200, 44, 12);
         closeLb.string = this.t('life.street_event.close');
         closeBtn.on(Node.EventType.TOUCH_END, () => this.node.destroy());
@@ -235,9 +258,10 @@ export class LifeStreetEventPanel extends Component {
     }
 
     private addText(parent: Node, name: string, x: number, y: number, w: number, h: number, size: number, color: Color): Label {
-        const n = newUiNode(name, parent);
+        const n = centerAnchor(newUiNode(name, parent));
         placeBox(n, x, y, w, h);
         const lb = makeLabel(n, 'Text', size, color, 'center');
+        centerAnchor(lb.node);
         fitLabel(lb, w, h, 8);
         lb.string = '';
         return lb;
