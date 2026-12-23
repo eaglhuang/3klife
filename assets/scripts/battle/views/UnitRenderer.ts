@@ -2933,6 +2933,11 @@ export class UnitRenderer extends Component {
   /** 佇列清空或治療要讓玩家看血條時：放掉所有淡出計數，名牌馬上開始淡回 */
   public releaseNameplateFade(): void { this.plateFadeAlive()?.releaseNow(); }
   /** 瞄準中的可選目標（單位 id 或 general:<faction>）；名牌規則見 nameplateShown */
+  /** 奧義前搖凍結名單：名單內單位的骨骼動畫暫停（空陣列即解除）。只影響演出。 */
+  public setUltFreezeIds(ids: readonly string[]): void {
+    this.spineUnits.setFrozenIds(ids);
+  }
+
   public setPlateFocus(ids: readonly string[]): void {
     this.plateFocus.clear();
     for (const id of ids) this.plateFocus.add(id);
