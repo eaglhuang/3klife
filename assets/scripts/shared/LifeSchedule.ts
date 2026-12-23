@@ -637,7 +637,7 @@ function addInterlude(input: ScheduleInput, day: number, slots: ScheduleSlot[], 
 }
 
 /** 排一天；history 是今天以前的行程，salt 只在整天撞到前幾天時換一組亂數 */
-function planDay(input: ScheduleInput, day: number, history: readonly ScheduleSlot[], salt: number): ScheduleResult {
+function planDay(input: ScheduleInput, day: number, history: readonly ScheduleSlot[], salt: number, habitSlot?: ScheduleSlot | null): ScheduleResult {
     const s = input.subject;
     const child = s.age < ADULT_AGE;
     const open = input.locations ? new Set(input.locations) : null;
@@ -658,6 +658,8 @@ function planDay(input: ScheduleInput, day: number, history: readonly ScheduleSl
     const foeHere = !!foe && SCHEDULE_PERIODS.some((p) => enemyPlaces(input, day, p).some((o) => o.id === foe.targetId));
     // 同一件事一天最多一次（玩家派的固定格除外）
     const used = new Set<string>();
+    // 招牌習慣今天做不做照「沒有後天偏移」的結果，其他時段不搶
+    if (habitSlot !== undefined && habit) used.add(habit);
     // 一天最多一次邀約：次數少的朋友先開口，挑他一個在外面的時段
     let invite: { id: string; period: SchedulePeriod } | null = null;
     if (!child) {
@@ -688,9 +690,10 @@ function planDay(input: ScheduleInput, day: number, history: readonly ScheduleSl
         }
         const candidates: Array<{ entry: ScheduleEntry; base: number; named: boolean }> = [];
         const table = input.table.base(s.persona, s.role, period, input.season);
-        // 招牌習慣的時段不看後天偏移
-        const subject = named && named.period === period ? { ...s, delta: {} } : s;
-        const view: ScheduleInput = subject === s ? input : { ...input, subject };
+        if (habitSlot && habitSlot.period === period) {
+            out.slots.push({ ...habitSlot });
+            continue;
+        }
         if (table) candidates.push({ entry: table, base: SCORE.table, named: false });
         if (named && named.period === period) candidates.push({ entry: named.entry, base: SCORE.named, named: true });
         for (const c of EXTRAS) {
@@ -729,7 +732,7 @@ function planDay(input: ScheduleInput, day: number, history: readonly ScheduleSl
             // 資料表的「回營」「宿客棧」：已結親者改回家
             const entry = s.married && period === 'night' && c.entry.activity.startsWith('rest_') ? { locationId: HOME_PLACE, activity: 'rest_home', companionRule: 'solo' } : c.entry;
             if ((open && !open.has(entry.locationId)) || blocked(entry.activity) || used.has(entry.activity)) continue;
-            const one = scoreCandidate(eventSlots < SCORE.eventSlotsPerDay ? view : { ...view, events: [] }, day, period, entry, c.base, c.named, recent, salt);
+            const one = scoreCandidate(eventSlots < SCORE.eventSlotsPerDay ? input : { ...input, events: [] }, day, period, entry, c.base, c.named, recent, salt);
             const dup = scored.findIndex((x) => x.entry.activity === entry.activity);
             if (one.entry.activity === 'ask_enemy' || one.entry.activity === 'watch_enemy' || one.entry.activity === 'hit_dummy') { one.reason = 'grudge'; one.ref = foe!.targetId; }
             if (dup < 0) scored.push(one);
@@ -781,11 +784,16 @@ export const formulaScheduleProvider: SyncScheduleProvider = {
         const out: ScheduleResult = { slots: [], nudges: [], encounters: [], invites: [] };
         const history: ScheduleSlot[] = (input.previous ?? []).filter((x) => x.day < input.startDay);
         const log: EncounterRecord[] = (input.encounterLog ?? []).slice();
+        // 史實招牌不受偏移：有偏移時先排一次沒有偏移的，招牌那幾天照抄
+        const named = input.table.named(input.subject.name);
+        const plain = named && Object.values(input.subject.delta).some((v) => !!v)
+            ? formulaScheduleProvider.plan({ ...input, subject: { ...input.subject, delta: {} } }).slots : null;
         for (let day = input.startDay; day < input.startDay + input.days; day++) {
+            const habitSlot = plain ? plain.find((x) => x.day === day && x.period === named!.period && x.activity === named!.entry.activity) ?? null : undefined;
             const taken = new Set<string>();
             for (let d = day - 6; d < day; d++) taken.add(signature(history.filter((x) => x.day === d)));
-            let result = planDay(input, day, history, 0);
-            for (let salt = 1; salt <= 8 && taken.has(signature(result.slots)); salt++) result = planDay(input, day, history, salt);
+            let result = planDay(input, day, history, 0, habitSlot);
+            for (let salt = 1; salt <= 8 && taken.has(signature(result.slots)); salt++) result = planDay(input, day, history, salt, habitSlot);
             settleEncounters(input, result.slots, log, out.encounters);
             for (const x of result.slots) x.whyKey = whyKeyOf(input, x);
             history.push(...result.slots);

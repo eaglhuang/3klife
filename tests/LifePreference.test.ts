@@ -3,6 +3,7 @@ import * as path from 'path';
 import { adaptHeroScheduleTable, type SchedulePersona } from '../assets/scripts/shared/HeroScheduleTable';
 import { INVITE_ACCEPT, adaptPreferenceTables, applyDrift, effectiveDrift } from '../assets/scripts/shared/LifePreference';
 import { decodeLifeProfile, emptyLifeProfile, encodeLifeProfile } from '../assets/scripts/shared/LifeProfileCodec';
+import { effectiveStrength, isVitalRelation } from '../assets/scripts/shared/LifeProfileStore';
 import { formulaScheduleProvider, zeroTraits, type ScheduleInput, type ScheduleSubject } from '../assets/scripts/shared/LifeSchedule';
 import { TestSuite, assert } from './TestRunner';
 
@@ -32,15 +33,27 @@ export function createLifePreferenceSuite(): TestSuite {
         }
     });
 
-    suite.test('招牌習慣時段不受偏移', () => {
-        const period = TABLE.named('關羽')!.period;
+    suite.test('史實招牌習慣不受偏移：做不做、哪天做，有沒有偏移都一樣', () => {
+        const { period, entry } = TABLE.named('關羽')!;
         const delta = { social: 30, fun: 30, rest: 30 };
-        for (let i = 0; i < 200; i++) {
-            const a = plan(input({ seed: `s${i}` })).slots.find((x) => x.period === period)!;
-            const b = plan(input({ seed: `s${i}`, subject: subject({ delta }) })).slots.find((x) => x.period === period)!;
-            // 同一天前面的時段可能先做掉同一件事，這種不算
-            if (a.activity === TABLE.named('關羽')!.entry.activity) assert.equals(a.activity, b.activity, `種子 s${i}`);
+        const days = (extra: Partial<ScheduleInput>): string => plan(input({ days: 30, ...extra })).slots
+            .filter((x) => x.period === period && x.activity === entry.activity).map((x) => x.day).join(',');
+        let total = 0;
+        for (let i = 0; i < 20; i++) {
+            const base = days({ seed: `s${i}` });
+            assert.equals(base, days({ seed: `s${i}`, subject: subject({ delta }) }), `種子 s${i}`);
+            total += base ? base.split(',').length : 0;
         }
+        assert.isTrue(total > 60, `招牌出現 ${total}`);
+    });
+
+    suite.test('新婚影響有天數，關係永久', () => {
+        const marry = [{ type: 'married' as const, day: 1, targetId: 'x', season: 0 }];
+        const late = (events: ScheduleInput['events']) => JSON.stringify(plan(input({ startDay: 60, days: 20, events })).slots);
+        assert.equals(late([]), late(marry), '45 天後作息回到平常');
+        const wife = { target: 'x', kind: 'married' as const, strength: 90, cause: 'N' as const, season: 0 };
+        assert.equals(90, effectiveStrength(wife, 400), '百年後不淡');
+        assert.isTrue(isVitalRelation(wife), '裁切不丟');
     });
 
     suite.test('邀約接受率依個性，同一好友任 7 天最多答應 3 次', () => {
