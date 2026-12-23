@@ -2,11 +2,10 @@
 /**
  * AvatarFrameModel — 頭像框 A 方牌的純資料與純函式（不依賴 cc，可單獨檢查）。
  *
- * 所有色碼、比例、數字樣式集中在 AVATAR_FRAME_TABLE 這一張表；元件（AvatarFrame.ts）只讀這張表，
- * 示意圖與實機用同一組數值。
+ * 所有色碼、透明度、比例、數字與名字樣式集中在 AVATAR_FRAME_TABLE 這一張表；
+ * 元件（AvatarFrame.ts）只讀這張表，示意圖與實機用同一組數值。
  *
  * 框色依等階 rarityTier：common＝銅、rare＝銀、epic＝金、legendary＝金加發光、mythic＝彩光。
- * 金與金發光在小尺寸要分得出來：發光版多一圈外層亮環（HALO），寬度與透明度另外給。
  * 等級（將階 0–5）只取整數並夾在範圍內，文字由 avatarFrameLevelText 產生。
  * 性別內框顏色不在這裡算，沿用 core/systems/AvatarTalkHead 的 avatarTalkFrameColor。
  */
@@ -16,7 +15,7 @@ export type AvatarFrameKind = 'copper' | 'silver' | 'gold' | 'gold_glow' | 'rain
 
 export interface AvatarFrameStyle {
     readonly kind: AvatarFrameKind;
-    /** 主框顏色（彩光時不用，改看 rainbow） */
+    /** 主框顏色（彩光時不用，改看 rainbowHex） */
     readonly ringHex: string;
     /** 彩光的分段色；其他種類為空陣列 */
     readonly rainbowHex: readonly string[];
@@ -32,11 +31,7 @@ export const AVATAR_FRAME_LEVEL_MIN = 0;
 export const AVATAR_FRAME_LEVEL_MAX = 5;
 
 /**
- * 唯一的常數表。顏色是 #rrggbb；比例都是相對「頭像直徑 size」。
- * - kindByTier：rarityTier（武將稀有度）→ 框種類。不是圈上的 0–5 等級。
- * - styles：各框種類的顏色與發光設定
- * - dimHex：變暗時乘上的顏色（白色為不變）；套用到頭像、框、角落數字、名字
- * - level：角落數字（將階）的位置、底圓、描邊、字級
+ * 唯一的常數表。顏色是 #rrggbb；比例都是相對「框邊長 size」（頭像直徑）；px 是設計單位像素。
  */
 export const AVATAR_FRAME_TABLE = Object.freeze({
     kindByTier: Object.freeze({
@@ -53,36 +48,50 @@ export const AVATAR_FRAME_TABLE = Object.freeze({
         gold_glow: { kind: 'gold_glow', ringHex: '#ffc83d', rainbowHex: [], glow: true, haloHex: '#fff6b0', haloWidthRatio: 0.14 },
         rainbow: { kind: 'rainbow', ringHex: '#ffffff', rainbowHex: ['#ff5e5e', '#ffb347', '#ffe066', '#7dff8a', '#5ec8ff', '#c08bff'], glow: true, haloHex: '#ffffff', haloWidthRatio: 0.12 },
     }) as Readonly<Record<AvatarFrameKind, AvatarFrameStyle>>,
-    /** 變暗：每個色道乘上這個值（120 / 255，與 GeneralRingAvatar 相同） */
-    dimHex: '#787878',
-    /** 主框寬、臉的比例、性別內框寬 */
+    /** 框幾何：主框寬、臉的比例、性別內框寬、彩光分段數 */
     ringRatio: 0.07,
     faceRatio: 0.8,
     genderRingRatio: 0.035,
-    /** 彩光分段數 */
     rainbowSegments: 6,
+    /** 變暗：整個元件（頭像、框、數字、名字）亮度乘此值，不改透明度 */
+    dimBrightness: 0.45,
+    /** 互動：可點按下縮放；可點區域最小邊長（px） */
+    pressScale: 0.95,
+    minHitPx: 48,
     level: Object.freeze({
-        /** 角落數字的圓心位置（相對 size，x 向右、y 向下為負） */
-        centerX: 0.42,
-        centerY: -0.42,
-        /** 底圓直徑 ÷ size */
-        badgeRatio: 0.34,
-        badgeHex: '#1d1a14',
-        /** 底圓描邊寬 ÷ size，描邊色 */
-        strokeRatio: 0.025,
-        strokeHex: '#ffe9a8',
-        /** 字級 ÷ size，字色 */
-        fontRatio: 0.22,
+        /** 框邊長小於此值（px）不顯示數字 */
+        hideBelowPx: 48,
+        /** 字高 ÷ 框邊長，最小字高（px） */
+        fontRatio: 0.26,
+        minFontPx: 14,
         textHex: '#ffffff',
-        /** 文字描邊（Label.enableOutline）寬度 ÷ size */
-        outlineRatio: 0.03,
+        /** 文字描邊：深色、2px */
         outlineHex: '#000000',
+        outlineWidthPx: 2,
+        /** 底色黑 70% 圓角小牌；寬高與圓角以字高的倍數算 */
+        badgeHex: '#000000',
+        badgeAlpha: 0.7,
+        badgeWidthEm: 1.6,
+        badgeHeightEm: 1.25,
+        badgeRadiusEm: 0.3,
+        /** 放右下角（名字關閉）；名字開啟時移到右上角，兩者不重疊 */
+        cornerX: 0.42,
+        cornerYBottom: -0.42,
+        cornerYTop: 0.42,
     }),
     name: Object.freeze({
+        /** 名字底條：黑 60%，放底部；高與寬以框邊長的比例算 */
+        barHex: '#000000',
+        barAlpha: 0.6,
+        barHeightRatio: 0.24,
+        barWidthRatio: 0.9,
+        barCenterY: -0.38,
         fontRatio: 0.16,
         textHex: '#ffffff',
-        /** 名字 Label 的位置 ÷ size（y 向下為負） */
-        offsetY: -0.38,
+        /** 最多 4 字；超過時縮字、不截斷（Label SHRINK） */
+        maxChars: 4,
+        /** 預設開；由 AvatarFrameView.nameOverlay 覆寫 */
+        defaultOverlay: true,
     }),
 });
 
@@ -109,6 +118,21 @@ export function avatarFrameLevelText(level?: number | null): string {
     return String(clampAvatarFrameLevel(level));
 }
 
+/** 框邊長 px 小於門檻時不顯示角落數字。 */
+export function avatarFrameShowsLevel(sizePx: number): boolean {
+    return sizePx >= AVATAR_FRAME_TABLE.level.hideBelowPx;
+}
+
+/** 數字字高（px）：框邊長 × 比例，不小於最小字高。 */
+export function avatarFrameLevelFontPx(sizePx: number): number {
+    return Math.max(AVATAR_FRAME_TABLE.level.minFontPx, Math.round(sizePx * AVATAR_FRAME_TABLE.level.fontRatio));
+}
+
+/** 互動區域邊長（px）：不小於 minHitPx。 */
+export function avatarFrameHitSizePx(sizePx: number): number {
+    return Math.max(AVATAR_FRAME_TABLE.minHitPx, sizePx);
+}
+
 let pickerOverride: boolean | null = null;
 /** 程式切換武將名單格子用 AvatarFrame；傳 null 回到預設（關）。 */
 export function setAvatarFramePickerEnabled(enabled: boolean | null): void { pickerOverride = enabled; }
@@ -133,11 +157,11 @@ export function pickerCellAvatarKind(enabled: boolean): PickerCellAvatarKind {
 }
 
 /**
- * 名單格子 → AvatarFrame 的資料：等級數字取將階（與圈數同為 0–5）；名字由格子自己的 Label 顯示，所以不傳。
- * rarityTier 沒給時框是銅色；dim 對應 GeneralPickerRow.dim（不能派的人，整個頭像框變暗）。
+ * 名單格子 → AvatarFrame 的資料：等級數字取將階（與圈數同為 0–5）；名字由格子自己的 Label 顯示，
+ * 所以 name 為 null、nameOverlay 為 false。rarityTier 沒給時框是銅色；dim 對應 GeneralPickerRow.dim（整個頭像框變暗）。
  */
 export function pickerCellFrameView(row: { id: string; tier: number; rarityTier?: GeneralDetailRarityTier | null; dim?: boolean }): {
-    generalId: string; level: number; rarityTier: GeneralDetailRarityTier | null; dim: boolean; name: null;
+    generalId: string; level: number; rarityTier: GeneralDetailRarityTier | null; dim: boolean; name: null; nameOverlay: false;
 } {
     return {
         generalId: row.id,
@@ -145,5 +169,6 @@ export function pickerCellFrameView(row: { id: string; tier: number; rarityTier?
         rarityTier: row.rarityTier ?? null,
         dim: !!row.dim,
         name: null,
+        nameOverlay: false,
     };
 }
