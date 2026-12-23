@@ -133,7 +133,7 @@ export function createLifeProfileStoreSuite(): TestSuite {
         const s: LifeProfileState = {};
         assert.equals(0, refuseTeamChance(s, ctx(), 'liu-bei', 'sun-quan', 0, SEEDS), '不拒絕同隊');
         const r = relationBetween(s, ctx(), 'liu-bei', 'sun-quan', 0, SEEDS)!;
-        assert.equals(-40, r.strength, '宿怨不低於 -40');
+        assert.equals(-20, r.strength, '宿怨照 v2 baseIntensity -20（不低於 -40）');
         assert.isTrue(relationBetween(s, ctx(), 'liu-bei', 'sun-quan', 16, SEEDS)!.strength > -40, '會淡');
         assert.equals(undefined, s.lifeProfile, '底稿不進存檔');
     });
@@ -153,9 +153,14 @@ export function createLifeProfileStoreSuite(): TestSuite {
         assert.equals(0, refuseTeamChance(other, ctx(), 'liu-bei', 'sun-quan', 8, SEEDS), '別人殺的不算孫權頭上');
     });
 
+    suite.test('v2 種子：無低於 -40 的宿怨；呂布斬董卓偵測不到，保持宿怨', () => {
+        assert.equals('', SEEDS.clampedFeuds.join(','), '沒有要夾到 -40 的宿怨');
+        assert.equals('REL_056:EVT_LU_BU_SLAYS_DONG', SEEDS.undetectedEvents.join(','), '列出偵測不到的前提事件');
+    });
+
     suite.test('種子與既有史實檔沒有衝突；衝突時以既有檔為準', () => {
         assert.equals('', SEEDS.conflicts.join(';'), '目前無衝突');
-        const t = adaptRelationSeeds({ seeds: [{ id: 'X', fromId: 'a', toId: 'b', type: '仇', intensity: -90 }] }, { relations: [{ templateA: 'b', templateB: 'a', type: 'SWORN' }] });
+        const t = adaptRelationSeeds({ seeds: [{ id: 'X', fromId: 'a', toId: 'b', type: '仇', baseIntensity: -90 }] }, { relations: [{ templateA: 'b', templateB: 'a', type: 'SWORN' }] });
         assert.equals(1, t.conflicts.length, '列出衝突');
         assert.equals(0, t.feelingsOf('a').length, '不採用');
     });
